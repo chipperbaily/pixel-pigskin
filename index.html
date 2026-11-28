@@ -55,6 +55,8 @@ input{font:inherit;font-size:.9em;padding:.5em;background:var(--c-row);color:#ff
 .pips s{width:.7em;height:1em;background:#2b3a55;text-decoration:none}
 .pips s.f{background:var(--c-g)}
 .row{display:flex;gap:.7em;align-items:center;justify-content:center;flex-wrap:wrap}
+/* v2.62: the NEW LEAGUE screen: rows start at the left with one label column, the explanations are one small line */
+.nlg{width:100%;max-width:34em;margin:0 auto;display:flex;flex-direction:column;gap:.7em}.nlg .row{justify-content:flex-start;gap:.7em}.nlg .row>.sm:first-child{min-width:7.2em;text-align:left}.nlg>.sm{text-align:left}.nlg .nlh{opacity:.75;margin:-.2em 0 .2em 0;line-height:1.3}
 #pd{background:transparent;pointer-events:none;flex-direction:row;justify-content:flex-end;align-items:stretch;padding:0;gap:0;overflow:visible}
 #pdp{pointer-events:auto;width:30%;height:100%;background:rgba(8,12,24,.97);border-left:.2em solid var(--c-line);padding:.6em;display:flex;flex-direction:column;gap:.5em;overflow:auto;text-align:left}
 #pdp .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.35em}
@@ -144,6 +146,8 @@ html{background:var(--c-page)}
 #hp .hph .mh{margin:0}
 .stw{width:100%}.stg{width:100%}.stg .stt{text-align:left;color:var(--c-y);margin:.2em 0 0}#xp .stg .stt{text-align:center}
 .stw .row{justify-content:flex-start;gap:.4em}
+/* v2.62: a line between the settings; DIFFICULTY IN THIS GAME rows */
+.stg .stw{border-bottom:1px solid var(--c-line);padding:.5em 0}.stg .stw:last-child{border-bottom:0}.dfc .dfr{display:flex;justify-content:space-between;gap:.6em;border-top:1px solid var(--c-line);padding:.4em 0;font-size:.8em}.dfc .dfr b{color:var(--c-y);text-align:right}.dfc .spdn{text-align:left;margin:0 0 .2em}
 /* v2.30: the GAME SPEED slider (one row, every copy). Tall enough for a thumb (var(--tp): 44, 52 on an iPad-sized window); pixel-style track and square thumb. */
 .stw .spdc{display:flex;align-items:center;gap:.5em;flex:1 1 17em;min-width:0}
 .stw .spde{font-size:.65em;color:#cfd6ea;flex:none}
@@ -866,7 +870,7 @@ html.lt #app:not(.gm) .fsim .fsh{color:var(--L-ink)}
 <script>
 (function(){
 'use strict';
-const APP_VERSION="2.61"; /* v2.61: LINKED FULL LEAGUES (lg-full 1.4 and lg-cloud 1.2 embedded unchanged): a Full league can be saved to the account and linked to friends; the commissioner runs OPEN THE OFFSEASON, DRAFT, FREE AGENCY and ROSTER CHECK one step at a time, every human makes his wish list or cuts on his own phone, the depth chart is set before game 1 (src/lf.js). Solo Full leagues are unchanged. v2.60: FULL LEAGUES (lg-full 1.3 and lg-std 1.5 embedded unchanged): a third league type next to STANDARD and CLASSIC, 40 players a team (starters and backups, a hurt starter's backup plays), the offseason screens RETIREMENTS, DRAFT, FREE AGENCY, ROSTER CHECK and DEPTH CHART (full.js), UPGRADE TO FULL in SETTINGS, the cloud copy limit 130,000 (CG_MAX).  v2.59: lg-drive 1.5 (late game + stronger styles) embedded unchanged: TWO-MINUTE DRILL, MILKING THE CLOCK, KNEEL, GO FOR IT, spike on the drive banner and the play-by-play; the engine string is "lg-drive 1.5".  v2.58: EXHIBITION > PLAY: DEFENSE ONLY (TEST): you only defend, the computer's offense is brain.js 1.3 (embedded unchanged), one defender can be steered with a finger (dfo.js).  v2.57: lg-std 1.5 (colors) embedded unchanged: NEW shaped leagues get team colors at least 3:1 and delta E 25 apart.  v2.56: THE DEFENSE NOTICES HOW YOU PLAY (my last 8 snaps lean the defense pick, a hint line when it is strong).  v2.55: A NEW LEAGUE NEVER STARTS WITH A QUARTERBACK BELOW 3 OF 10 (ARM, ACCURACY).  v2.54: THE WHOLE LEAGUE IN THE CLOUD (lg-cloud 1.1 from HQ 0.13: personalities, injuries, names, wardrobes, my playbook and options go up; YOUR PLAYERS and who is out come from the cloud).  v2.53: THE MENUS (HOME is the permanent title screen, MY LEAGUES are team-color cards, the team-color header card, a seven-item league menu, SETTINGS in four tabs, one playbook per player).  v2.52: AWAY is always the mirror, WHITE whenever neither color is white-ish, a plainer close-colors warning, random team colors at least 3:1 and delta E 25 apart.  v2.51: TIPS removed (HOW TO PLAY cards cover it), the title screen's QUICK GAME is the one quick start and no EXHIBITION pulse runs behind the title.  v2.50: SHARE GAME STATS row, TIPS cards, first-launch QUICK START.  v2.49: HOW TO PLAY cards (one shared function), title band, motion, SOUND and BUZZ rows, crowd roar, TD confetti, TITLE SCREEN.  v2.46: owner UX audit: bottom action bars, one-tap locker room, kick pull 90 px, pass cancel zone, RESUME snapshots, sentence case, CONTROLS first, yellow = act only, BACKUPS AND CODES.  v2.45: ROSTER screen for Standard leagues (TEAM > ROSTER: age, rating, potential stars, XP, change since last season, a player card with his career), YOUR PLAYERS after the offseason, INJURIES OFF / LOW / NORMAL on NEW LEAGUE (a hurt starter is out 1 to 4 games, a weaker stand-in plays for him in the sim and in your hand-played games), lg-std 1.4 and lg-full 1.2. v2.44: the commissioner of a league in the account moves it on from the phone: ADVANCE WEEK, ADVANCE PLAYOFFS, OFFSEASON with the same checks as HQ (lk.js, no new files). v2.43: v2.43: ACCOUNT (Google sign-in in SETTINGS), SAVE TO MY ACCOUNT on NEW LEAGUE, MY LEAGUES lists the account's leagues too, the cloud layer is HQ's lg-cloud.js embedded unchanged (every league size). v2.42: LEAGUE SHAPES (Standard NFL, COLLEGE, 8 TEAMS and CUSTOM leagues, NEW LEAGUE rows LEAGUE and PLAYERS, team sets and CUSTOMIZE for Standard, RENAME on MY LEAGUES). v2.41: OPPONENT DRIVES NEW / CLASSIC (NEW by default for new games, leagues and installs), the opponent PERSONALITY pick, the SCOUTING line, their blitz on your snaps. v2.40: timeouts (3 a half each, MENU and a chip by the clock), a white flash and a small shake on a tackle (HIT EFFECTS), REMATCH on the exhibition final screen. v2.39: front-view figures (the kick screen) and the new side figure in the play designer instead of the old 12x18 pixel players. v2.38: a more natural body for the smooth players, HOME/AWAY/WHITE from two colors, a sleeves color, your own uniforms. v2.37: lg-drive 1.4 (tune + zone cards) embedded as it is (switch still OFF); the five zone cards get the new touchdown / field-goal rows and six card texts; a result of 8 points (a try for two) and its text; team personalities (sty); a level linked playoff game is decided by the engine's 3-point rule before it is sent. v2.36: lg-drive 1.2 (round 3) embedded as it is (it carries the CALL YOUR DEFENSE tilt itself; switch still OFF); a linked league whose commissioner closed joining shows JOINING IS CLOSED instead of making a slot. v2.35: CALL YOUR DEFENSE: every one of the 14 cards is a real call of its own (DC_T, per-card factors), a short text on each card; lg-drive 1.1 (switch still OFF); a tied playoff game no longer knocks you out; AUTO calls by the rules table. v2.34: the game screen: MENU button (upper left, hidden from the snap), RB box yellow, routes 3 px, no tips after the snap, installed app fullscreen / black-translucent. v2.33: LINKED LEAGUES, the player side (src/lk.js): join a commissioner's league by its code, pull it, play and send games. v2.32: no game change (tests only: drvoff pinned to the .611 speed, hlp over http). Helmet logo, jersey trim and number are still drawn in the play designer and the kick scene, so their LOOK rows stay. */ /* v1.75: THE app version. Bump this one string for every release; the update check on GitHub Pages reads it from the live index.html */
+const APP_VERSION="2.66"; /* v2.66: DEFENSE dial (S.dd, -5..+5): DD() in df.js feeds the five defender terms and the smart scheme picker */ /* v2.65: LEVEL 5 = EVEN: const EVEN=-1 in df.js shifts only the opponent's scoring (classic simOpp and the drive context, so league games too); the DIFFICULTY card shows the shifted number. */ /* v2.64: COLLEGE PLAYOFF OPTIONS (lg-std 1.6, lg-full 1.5 embedded unchanged): PLAYOFFS BY RANK and CONFERENCE PLAYOFFS (2 to 8 teams) in NEW LEAGUE for COLLEGE and custom shapes with no ties; the playoff rounds and names come from the engine (conference rounds first); TOP 25 tab on the league page; bk.js accepts the shape fields pr and cp. */ /* v2.63: lg-cloud 1.3 embedded unchanged (a new league code is 5 digits; old 6-character codes still work); JOIN LEAGUE says so, its code field opens the number keyboard with an ABC / 123 switch. */ /* /* v2.62: PLAYTEST ROUND: arm strength = range only (not ball speed); bullet passes scatter wider; a field goal and an in-bounds play take 5 s off the clock (a late kick no longer ends the game); CLASSIC removed from NEW LEAGUE; quarter length, level and drive direction travel with an account league; SYNC NOW on the standings page. */ /* /* v2.61: LINKED FULL LEAGUES (lg-full 1.4 and lg-cloud 1.2 embedded unchanged): a Full league can be saved to the account and linked to friends; the commissioner runs OPEN THE OFFSEASON, DRAFT, FREE AGENCY and ROSTER CHECK one step at a time, every human makes his wish list or cuts on his own phone, the depth chart is set before game 1 (src/lf.js). Solo Full leagues are unchanged. v2.60: FULL LEAGUES (lg-full 1.3 and lg-std 1.5 embedded unchanged): a third league type next to STANDARD and CLASSIC, 40 players a team (starters and backups, a hurt starter's backup plays), the offseason screens RETIREMENTS, DRAFT, FREE AGENCY, ROSTER CHECK and DEPTH CHART (full.js), UPGRADE TO FULL in SETTINGS, the cloud copy limit 130,000 (CG_MAX).  v2.59: lg-drive 1.5 (late game + stronger styles) embedded unchanged: TWO-MINUTE DRILL, MILKING THE CLOCK, KNEEL, GO FOR IT, spike on the drive banner and the play-by-play; the engine string is "lg-drive 1.5".  v2.58: EXHIBITION > PLAY: DEFENSE ONLY (TEST): you only defend, the computer's offense is brain.js 1.3 (embedded unchanged), one defender can be steered with a finger (dfo.js).  v2.57: lg-std 1.5 (colors) embedded unchanged: NEW shaped leagues get team colors at least 3:1 and delta E 25 apart.  v2.56: THE DEFENSE NOTICES HOW YOU PLAY (my last 8 snaps lean the defense pick, a hint line when it is strong).  v2.55: A NEW LEAGUE NEVER STARTS WITH A QUARTERBACK BELOW 3 OF 10 (ARM, ACCURACY).  v2.54: THE WHOLE LEAGUE IN THE CLOUD (lg-cloud 1.1 from HQ 0.13: personalities, injuries, names, wardrobes, my playbook and options go up; YOUR PLAYERS and who is out come from the cloud).  v2.53: THE MENUS (HOME is the permanent title screen, MY LEAGUES are team-color cards, the team-color header card, a seven-item league menu, SETTINGS in four tabs, one playbook per player).  v2.52: AWAY is always the mirror, WHITE whenever neither color is white-ish, a plainer close-colors warning, random team colors at least 3:1 and delta E 25 apart.  v2.51: TIPS removed (HOW TO PLAY cards cover it), the title screen's QUICK GAME is the one quick start and no EXHIBITION pulse runs behind the title.  v2.50: SHARE GAME STATS row, TIPS cards, first-launch QUICK START.  v2.49: HOW TO PLAY cards (one shared function), title band, motion, SOUND and BUZZ rows, crowd roar, TD confetti, TITLE SCREEN.  v2.46: owner UX audit: bottom action bars, one-tap locker room, kick pull 90 px, pass cancel zone, RESUME snapshots, sentence case, CONTROLS first, yellow = act only, BACKUPS AND CODES.  v2.45: ROSTER screen for Standard leagues (TEAM > ROSTER: age, rating, potential stars, XP, change since last season, a player card with his career), YOUR PLAYERS after the offseason, INJURIES OFF / LOW / NORMAL on NEW LEAGUE (a hurt starter is out 1 to 4 games, a weaker stand-in plays for him in the sim and in your hand-played games), lg-std 1.4 and lg-full 1.2. v2.44: the commissioner of a league in the account moves it on from the phone: ADVANCE WEEK, ADVANCE PLAYOFFS, OFFSEASON with the same checks as HQ (lk.js, no new files). v2.43: v2.43: ACCOUNT (Google sign-in in SETTINGS), SAVE TO MY ACCOUNT on NEW LEAGUE, MY LEAGUES lists the account's leagues too, the cloud layer is HQ's lg-cloud.js embedded unchanged (every league size). v2.42: LEAGUE SHAPES (Standard NFL, COLLEGE, 8 TEAMS and CUSTOM leagues, NEW LEAGUE rows LEAGUE and PLAYERS, team sets and CUSTOMIZE for Standard, RENAME on MY LEAGUES). v2.41: OPPONENT DRIVES NEW / CLASSIC (NEW by default for new games, leagues and installs), the opponent PERSONALITY pick, the SCOUTING line, their blitz on your snaps. v2.40: timeouts (3 a half each, MENU and a chip by the clock), a white flash and a small shake on a tackle (HIT EFFECTS), REMATCH on the exhibition final screen. v2.39: front-view figures (the kick screen) and the new side figure in the play designer instead of the old 12x18 pixel players. v2.38: a more natural body for the smooth players, HOME/AWAY/WHITE from two colors, a sleeves color, your own uniforms. v2.37: lg-drive 1.4 (tune + zone cards) embedded as it is (switch still OFF); the five zone cards get the new touchdown / field-goal rows and six card texts; a result of 8 points (a try for two) and its text; team personalities (sty); a level linked playoff game is decided by the engine's 3-point rule before it is sent. v2.36: lg-drive 1.2 (round 3) embedded as it is (it carries the CALL YOUR DEFENSE tilt itself; switch still OFF); a linked league whose commissioner closed joining shows JOINING IS CLOSED instead of making a slot. v2.35: CALL YOUR DEFENSE: every one of the 14 cards is a real call of its own (DC_T, per-card factors), a short text on each card; lg-drive 1.1 (switch still OFF); a tied playoff game no longer knocks you out; AUTO calls by the rules table. v2.34: the game screen: MENU button (upper left, hidden from the snap), RB box yellow, routes 3 px, no tips after the snap, installed app fullscreen / black-translucent. v2.33: LINKED LEAGUES, the player side (src/lk.js): join a commissioner's league by its code, pull it, play and send games. v2.32: no game change (tests only: drvoff pinned to the .611 speed, hlp over http). Helmet logo, jersey trim and number are still drawn in the play designer and the kick scene, so their LOOK rows stay. */ /* v1.75: THE app version. Bump this one string for every release; the update check on GitHub Pages reads it from the live index.html */
 /* =====================================================================================================
    v1.78 CLOUD SAVE settings (the only place to edit them). The Firebase web config is a public identifier,
    not a secret: the Firestore rules (firestore.rules) protect the data. NEVER put a service-account or admin key here.
@@ -1078,7 +1082,7 @@ $('exh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.d
   openExh()}};
 /* ---------- roster (v1.46): upgrade individual players ---------- */
 const ROS_DEF=()=>{const n=S.names;return[
- {h:'QUARTERBACK',who:n.qb,st:[['qb.arm','ARM STRENGTH',v=>'THROWS UP TO '+stdR1(28+3*v)+' YDS, FASTER BALL'],['qb.acc','ACCURACY',v=>'CATCH RING '+(1.02+.12*v).toFixed(1)+' YD RADIUS']]},
+ {h:'QUARTERBACK',who:n.qb,st:[['qb.arm','ARM STRENGTH',v=>'THROWS UP TO '+stdR1(28+3*v)+' YDS FARTHER'],['qb.acc','ACCURACY',v=>'CATCH RING '+(1.02+.12*v).toFixed(1)+' YD RADIUS']]},
  {h:'WR 1 (TOP)',who:n.wr[0],st:[['wr.0.spd','SPEED',v=>'RUNS '+(7.6+.34*v).toFixed(1)+' YD/S'],['wr.0.cat','CATCHING',v=>'BETTER ODDS ON TIGHT CATCHES']]},
  {h:'WR 2 (BOTTOM)',who:n.wr[1],st:[['wr.1.spd','SPEED',v=>'RUNS '+(7.6+.34*v).toFixed(1)+' YD/S'],['wr.1.cat','CATCHING',v=>'BETTER ODDS ON TIGHT CATCHES']]},
  {h:'WR 3 (SLOT)',who:n.wr[2],st:[['wr.2.spd','SPEED',v=>'RUNS '+(7.6+.34*v).toFixed(1)+' YD/S'],['wr.2.cat','CATCHING',v=>'BETTER ODDS ON TIGHT CATCHES']]},
@@ -1271,7 +1275,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=LGE;   /* Node, th
 //               STD.playSeason(L); STD.offseason(L, STD.newCtx());
 // =============================================================================
 const LGSTD = (function () {
-  const VERSION = 'lg-std 1.5 (colors)';
+  const VERSION = 'lg-std 1.6 (college options)';
 
   // ------------------------------------------------------------ small helpers
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -1458,6 +1462,12 @@ const LGSTD = (function () {
   for (const k of Object.keys(PRESETS)) addBy(PRESETS[k]);
   // The rounds of the playoff: the bracket's rounds, plus the cross-conference final when there are two brackets.
   const poRounds = (S) => log2i(pow2up(S.po / S.br)) + (S.br === 2 ? 1 : 0);
+  // COLLEGE OPTIONS (1.6), only in leagues with no ties (shape.noTie):
+  //   shape.pr = 1   PLAYOFFS BY RANK: the national field is the top of the Top 25 ranking (seeded by it), not conference champions + at-large by record
+  //   shape.cp = N   CONFERENCE PLAYOFFS: the best N teams of every conference (2 to 8, by conference record) play a bracket first; its winner is the
+  //                  conference champion. These are rounds 0.. of the playoff window, the national rounds follow. Both fields are ABSENT when off.
+  const confRounds = (S) => (S && S.cp ? log2i(pow2up(S.cp)) : 0);
+  const allRounds = (S) => confRounds(S) + poRounds(S);
 
   // shapeOf('NFL' | 'COLLEGE' | '8' | 'P8' | undefined | { teams, conferences, divisions, games, playoff }) -> { ok, shape, msg }
   //   '8' / 'P8' / undefined / null -> { ok: true, shape: null } (the 8-team league: store nothing)
@@ -1468,6 +1478,11 @@ const LGSTD = (function () {
       const k = spec.toUpperCase();
       if (!PRESETS[k]) return { ok: false, shape: null, msg: `no league shape called ${spec}` };
       return { ok: true, shape: addBy(clone(PRESETS[k])), msg: '' };
+    }
+    if (spec.preset) {        // { preset: 'COLLEGE', rankPlayoffs: true, confPlayoffs: 4 }: a preset with options
+      const k = String(spec.preset).toUpperCase();
+      if (!PRESETS[k]) return { ok: false, shape: null, msg: `no league shape called ${spec.preset}` };
+      return withOptions(addBy(clone(PRESETS[k])), spec);
     }
     if (spec.k && spec.n && spec.nc && spec.po && spec.games && spec.per !== undefined && spec.by !== undefined) return { ok: true, shape: clone(spec), msg: '' };   // an already finished shape record
     const fail = (msg) => ({ ok: false, shape: null, msg });
@@ -1491,11 +1506,32 @@ const LGSTD = (function () {
     for (let c = 0; c < nc; c++) cn.push(nc === 1 ? 'LEAGUE' : 'CONF ' + String.fromCharCode(65 + c));
     for (let d = 0; d < dv; d++) dn.push('DIV ' + (d + 1));
     const S = { k: 'CUSTOM', n, nc, dv, per: dv ? pc / dv : pc, games, po, br: 1, noTie: !!spec.noTie, hr: Math.max(0, log2i(pow2up(po)) - 1), cn, dn };
-    return { ok: true, shape: addBy(S), msg: '' };
+    return withOptions(addBy(S), spec);
+  }
+  // the college options (see above): spec.rankPlayoffs (true), spec.confPlayoffs (2 to 8). They only work with no ties; a plain message says what is wrong.
+  function withOptions(S, spec) {
+    const fail = (msg) => ({ ok: false, shape: null, msg });
+    const wantPr = !!(spec.rankPlayoffs || spec.pr), cp = spec.confPlayoffs !== undefined ? spec.confPlayoffs : spec.cp;
+    if (wantPr || cp) {
+      if (!S.noTie) return fail('playoffs by rank and conference playoffs are for leagues with no ties');
+    }
+    if (wantPr) S.pr = 1;
+    if (cp) {
+      const pc = perConf(S);
+      if (!Number.isInteger(cp) || cp < 2 || cp > 8) return fail(`${cp} conference playoff teams won't work: use 2 to 8`);
+      if (S.nc < 2) return fail('conference playoffs need at least 2 conferences');
+      if (S.br !== 1) return fail('conference playoffs are not for this league shape');
+      if (cp > pc) return fail(`${cp} teams can't make a conference playoff in a conference of ${pc}`);
+      S.cp = cp;
+    }
+    return { ok: true, shape: S, msg: '' };
   }
   // the name of playoff round r (0 = the first round played), for the game's screens
   function roundName(S, r) {
     if (!S) return ['SEMIFINAL', 'FINAL'][r];
+    const rc = confRounds(S);
+    if (r < rc) { const fe = rc - 1 - r; return fe === 0 ? 'CONF TITLE' : fe === 1 ? 'CONF SEMIFINAL' : 'CONF ROUND ' + (r + 1); }
+    r -= rc;
     if (ROUND_NAMES[S.k]) return ROUND_NAMES[S.k][r];
     const fromEnd = poRounds(S) - 1 - r;
     return fromEnd === 0 ? 'FINAL' : fromEnd === 1 ? 'SEMIFINAL' : fromEnd === 2 ? 'QUARTERFINAL' : 'ROUND ' + (r + 1);
@@ -1682,6 +1718,14 @@ const LGSTD = (function () {
     }
     if (L.ph === 'done' && (!L.po || L.po.ch == null)) bad.push('the playoffs are over but there is no champion');
     if (S.noTie && L.teams.some((t) => t.rc[2] > 0)) bad.push('a tie in a league that has no ties');
+    if (S.pr !== undefined && S.pr !== 1) bad.push('shape.pr must be 1 or absent');
+    if (S.cp !== undefined && (!Number.isInteger(S.cp) || S.cp < 2 || S.cp > Math.min(8, perConf(S)) || S.nc < 2 || S.br !== 1)) bad.push('shape.cp is ' + S.cp);
+    if ((S.pr || S.cp) && !S.noTie) bad.push('playoffs by rank / conference playoffs in a league with ties');
+    if (L.pl !== undefined) {
+      const m = Math.min(25, S.n), okList = (a, len) => Array.isArray(a) && a.length === len && a.every((x) => Number.isInteger(x) && x >= 0 && x < S.n) && new Set(a).size === len;
+      if (!S.noTie) bad.push('a poll in a league with ties');
+      else if (!L.pl || !Number.isInteger(L.pl.w) || !okList(L.pl.r, m) || !(L.pl.p.length === 0 || okList(L.pl.p, m))) bad.push('the poll is not a list of ' + m + ' different teams');
+    }
   }
 
   // The checks that need no files. Returns a list of problems (empty = fine).
@@ -1776,7 +1820,7 @@ const LGSTD = (function () {
     //  divisions: the division winners first (best record first), then the best of the rest (wild cards);
     //  no divisions, several conferences: the conference champions (best conference record) + at-large, the best champions take the byes;
     //  one conference and no divisions: simply the best records.   br 2 = a bracket per conference.
-    function seedBrackets(L, tag) {
+    function seedBrackets(L, tag, champs) {
       const S = L.shape, T = shapeTable(L, tag), perB = S.po / S.br, out = [];
       for (let c = 0; c < S.br; c++) {
         const pool = T.order.filter((i) => S.br === 1 || L.teams[i].cf === c);
@@ -1786,6 +1830,7 @@ const LGSTD = (function () {
           autos = [...groups.values()].sort(T.cmp);
         } else if (S.nc > 1) {
           const groups = new Map(); for (const i of pool.slice().sort(T.cmpConf)) { if (!groups.has(L.teams[i].cf)) groups.set(L.teams[i].cf, i); }
+          if (champs) champs.forEach((id, c) => groups.set(c, id));      // conference playoffs: the winner of the conference bracket is the champion
           autos = [...groups.values()].sort(T.cmp);
         }
         autos = autos.slice(0, perB);
@@ -1795,18 +1840,81 @@ const LGSTD = (function () {
       }
       return out;
     }
-    // the next playoff round of a shaped league, worked out from the seeds and the results so far
+    // ---- THE TOP 25 (leagues with no ties; 1.6). A rating for every team from the games so far, then the best 25 (all of them when fewer).
+    // Each game counts as a capped margin with a win bonus (a win is worth 6 plus 0.6 a point of margin, the margin capped at 24), and the ratings are
+    // solved together (Massey style), so strength of schedule is inside: beating a team that beats everybody counts for more.
+    // One game's weight on the team's own preseason strength is POLL.prior (the first week of the season is that strength alone).
+    const POLL = { win: 6, mult: 0.6, cap: 24, prior: 1, perUnit: 2.7, sweeps: 80, size: 25 };
+    // preseason strength in points a game: the team's offense + defense (the injury list does not matter: the same all season)
+    function pollPrior(L) {
+      const raw = L.teams.map((t) => { const e = effective({ ...t, ro: t.ro.some((p) => p.ou) ? t.ro.map((p) => (p.ou ? { ...p, ou: undefined } : p)) : t.ro }, L.rules); return e.off + e.def; });
+      const m = raw.reduce((a, b) => a + b, 0) / raw.length;
+      return raw.map((x) => POLL.perUnit * (x - m));
+    }
+    // the whole ranking, best first (all teams), from the games of the weeks before `lim` (a week number: regular season + conference rounds)
+    function pollOrder(L, lim) {
+      const n = L.teams.length, s0 = pollPrior(L), g = new Array(n).fill(0), e = new Array(n).fill(0), nb = L.teams.map(() => []);
+      for (const r of L.res) {
+        if (r.wk >= lim) continue;
+        const m = r.sc[0] - r.sc[1]; if (!m) continue;
+        const v = (m > 0 ? 1 : -1) * (POLL.win + POLL.mult * Math.min(Math.abs(m), POLL.cap));
+        g[r.h]++; g[r.a]++; e[r.h] += v; e[r.a] -= v; nb[r.h].push(r.a); nb[r.a].push(r.h);
+      }
+      const x = s0.slice();
+      for (let k = 0; k < POLL.sweeps; k++) for (let i = 0; i < n; i++) { let sum = POLL.prior * s0[i] + e[i]; for (const j of nb[i]) sum += x[j]; x[i] = sum / (g[i] + POLL.prior); }
+      const pd = L.teams.map((t) => t.rc[3] - t.rc[4]);
+      return L.teams.map((t, i) => i).sort((a, b) => x[b] - x[a] || pd[b] - pd[a] || a - b);
+    }
+    const pollLimit = (L) => L.sch.length + confRounds(L.shape);
+    // the league record's poll: L.pl = { w: weeks counted (0 = preseason), r: [team ids, best first, 25 or fewer], p: [the list a week ago, or []] }
+    const hasPoll = (L) => !!(L.shape && L.shape.noTie);
+    function pollTop(L) { return pollOrder(L, pollLimit(L)).slice(0, Math.min(POLL.size, L.teams.length)); }
+    // after one regular-season week or conference round (w = the weeks counted)
+    function pollStep(L, w) { if (!hasPoll(L)) return; const prev = L.pl ? L.pl.r : []; L.pl = { w, r: pollTop(L), p: prev }; }
+    // a new season: the preseason list from strength alone
+    function pollStart(L) { if (!hasPoll(L)) return; L.pl = { w: 0, r: pollTop(L), p: [] }; }
+    // what to show: the saved poll, or (a league saved before 1.6) one worked out now
+    function poll(L) { if (!hasPoll(L)) return null; return L.pl ? clone(L.pl) : { w: L.res.length ? L.wk : 0, r: pollTop(L), p: [] }; }
+
+    // ---- conference playoffs: the best cp teams of every conference by conference record, one bracket each
+    function confBrackets(L) {
+      const S = L.shape, T = shapeTable(L, 0), out = [];
+      for (let c = 0; c < S.nc; c++) out.push(T.order.filter((i) => L.teams[i].cf === c).sort(T.cmpConf).slice(0, S.cp));
+      return out;
+    }
+    // the national field: from the Top 25 ranking (playoffs by rank) or the standings (champions + at-large); champs = the conference bracket winners, when there are any
+    function natSeeds(L, champs) {
+      const S = L.shape;
+      if (S.pr) return [pollOrder(L, pollLimit(L)).slice(0, S.po)];
+      return seedBrackets(L, 0, champs);
+    }
+    // pairs of one round of a list of brackets: m0 teams to start, P = the next power of two (the byes are the first P - m0 seeds of round 0)
+    function bracketPairs(alive, m0, r) {
+      const P = pow2up(m0), b = P - m0, pairs = [];
+      for (const x of alive) { if (r === 0) for (let i = 0; i < (m0 - b) / 2; i++) pairs.push([x[b + i], x[m0 - 1 - i]]); else for (let i = 0; i < x.length / 2; i++) pairs.push([x[i], x[x.length - 1 - i]]); }
+      return pairs;
+    }
+    // the next playoff round of a shaped league, worked out from the seeds and the results so far.
+    // With conference playoffs the first confRounds(S) rounds are the conference brackets (stage 'conf'), then come the national rounds (stage 'nat').
     function shapePoPlan(L) {
-      const S = L.shape, nG = L.sch.length, perB = S.po / S.br, P = pow2up(perB), total = poRounds(S), nbr = log2i(P), b = P - perB;
-      const seeds = L.po ? L.po.seeds : seedBrackets(L, 0), alive = seeds.map((x) => x.slice());
+      const S = L.shape, nG = L.sch.length, rc = confRounds(S), perB = S.po / S.br, P = pow2up(perB), nbr = log2i(P), b = P - perB, total = rc + poRounds(S);
+      const cs = rc ? (L.po && L.po.cs ? L.po.cs : confBrackets(L)) : null, aliveC = cs && cs.map((x) => x.slice());
+      let seeds = L.po && L.po.seeds && L.po.seeds.length ? L.po.seeds : null, alive = seeds && seeds.map((x) => x.slice());
       for (let r = 0; r < total; r++) {
+        const conf = r < rc, rr = r - rc;
+        if (!conf && !alive) {      // the national field is set once the conference brackets are over (or at once, with none)
+          const champs = rc ? aliveC.map((x) => x[0]) : null;
+          seeds = natSeeds(L, champs); alive = seeds.map((x) => x.slice());
+        }
         const pairs = [];
-        if (r < nbr) for (const x of alive) { if (r === 0) for (let i = 0; i < (perB - b) / 2; i++) pairs.push([x[b + i], x[perB - 1 - i]]); else for (let i = 0; i < x.length / 2; i++) pairs.push([x[i], x[x.length - 1 - i]]); }
+        if (conf) pairs.push(...bracketPairs(aliveC, S.cp, r));
+        else if (rr < nbr) pairs.push(...bracketPairs(alive, perB, rr));
         else pairs.push([alive[0][0], alive[1][0]]);
         const rows = L.res.filter((x) => x.wk === nG + r);
-        if (rows.length < pairs.length) return { kind: 'po', week: nG + r, round: r, seeds, pairs, hfa: r < S.hr ? true : null, last: r === total - 1, total };
+        if (rows.length < pairs.length) return { kind: 'po', stage: conf ? 'conf' : 'nat', week: nG + r, round: r, seeds: seeds || [], cs, pairs, hfa: conf ? true : rr < S.hr ? true : null, last: r === total - 1, total };
         const won = new Set(rows.map((x) => (x.sc[0] > x.sc[1] ? x.h : x.a)));
-        if (r < nbr) for (let c = 0; c < alive.length; c++) alive[c] = alive[c].filter((id, ix) => won.has(id) || (r === 0 && ix < b));
+        if (conf) { const pb = S.cp, bb = pow2up(pb) - pb; for (let c = 0; c < aliveC.length; c++) aliveC[c] = aliveC[c].filter((id, ix) => won.has(id) || (r === 0 && ix < bb)); }
+        else if (rr < nbr) for (let c = 0; c < alive.length; c++) alive[c] = alive[c].filter((id, ix) => won.has(id) || (rr === 0 && ix < b));
       }
       return { kind: 'done', week: null, round: null, pairs: [] };
     }
@@ -1837,7 +1945,7 @@ const LGSTD = (function () {
       const rt = ratingFn(L);
       L.sch[w].forEach(([h, a], g) => record(L, w, h, a, scoreGame(L, rt, w, g, h, a, false), false));
       L.wk = w + 1; L.ph = 'reg';
-      injuryStep(L, w);
+      injuryStep(L, w); pollStep(L, w + 1);
     }
     // the score of one regular-season game on its own (for tests): same as inside playWeek
     function gameAt(L, w, g) { const [h, a] = L.sch[w][g]; return scoreGame(L, ratingFn(L), w, g, h, a, false); }
@@ -1908,6 +2016,7 @@ const LGSTD = (function () {
       L.ssn = s + 1; L.wk = 0; L.ph = 'reg'; L.po = null; L.res = [];
       L.teams.forEach((t) => { t.rc = [0, 0, 0, 0, 0]; });
       L.sch = scheduleFor(L.shape, stream(L.rs, L.ssn, K.SCHED));
+      pollStart(L);
       return { retired, report };
     }
 
@@ -1967,6 +2076,7 @@ const LGSTD = (function () {
       for (let k = 0; k < rules.league.burnIn; k++) { playSeason(L); offseason(L, ctx); }
       L.ssn = 1; L.hist = []; L.res = [];
       for (const t of L.teams) for (const p of t.ro) p.cr = [];
+      pollStart(L);
       return L;
     }
 
@@ -2046,11 +2156,11 @@ const LGSTD = (function () {
     const rows = (wk, games) => games.map((g) => ({ wk, h: g.h, a: g.a, sc: [g.sc[0], g.sc[1]], src: g.src }));
 
     // what a finished playoff round does to the league (the semifinal results only go into L.res)
-    function openPlayoffs(L, seeds) { if (!L.po) L.po = { seeds, ch: null, ru: null }; }
+    function openPlayoffs(L, seeds, cs) { if (!L.po) { L.po = { seeds, ch: null, ru: null }; if (cs) L.po.cs = cs; } }
     const isLast = (plan) => (plan.last !== undefined ? plan.last : plan.round === 1);
     function playRoundSim(L, plan) {
       const games = resolve(L, plan.pairs, new Map(), [], PO_WEEK_BASE + PO_FIRST_ROUND + plan.round, true, plan.hfa);
-      openPlayoffs(L, plan.seeds);
+      openPlayoffs(L, plan.seeds, plan.cs);
       for (const g of games) record(L, plan.week, g.h, g.a, g.sc, true, g.src);
       closeRound(L, plan, games);
     }
@@ -2059,7 +2169,17 @@ const LGSTD = (function () {
       if (isLast(plan)) {
         const f = games[0], ch = f.sc[0] > f.sc[1] ? f.h : f.a;
         L.po.ch = ch; L.po.ru = ch === f.h ? f.a : f.h; L.ph = 'done'; L.wk = nG + (plan.total || 2);
-      } else { L.ph = 'reg'; L.wk = nG; injuryStep(L, PO_WEEK_BASE + plan.round); }   // after every round but the last (the offseason clears them)
+      } else {
+        L.ph = 'reg'; L.wk = nG;
+        if (plan.stage === 'conf') {      // a conference round: the poll moves; after the last one the conference champions are known and the national field is set
+          if (plan.round === confRounds(L.shape) - 1) {
+            const champs = []; for (const g of games) champs[L.teams[g.sc[0] > g.sc[1] ? g.h : g.a].cf] = g.sc[0] > g.sc[1] ? g.h : g.a;
+            L.po.cc = champs; L.po.seeds = natSeeds(L, champs);
+          }
+          pollStep(L, nG + plan.round + 1);
+        }
+        injuryStep(L, PO_WEEK_BASE + plan.round);   // after every round but the last (the offseason clears them)
+      }
     }
 
     // ONE regular-season week (the week L.wk). hum = human results; opts = { humans: [team indexes], hold: bool }.
@@ -2076,7 +2196,7 @@ const LGSTD = (function () {
       const games = resolve(L, plan.pairs, byGame, [], w, false);
       for (const g of games) record(L, w, g.h, g.a, g.sc, false, g.src);
       L.wk = w + 1; L.ph = 'reg';
-      injuryStep(L, w);
+      injuryStep(L, w); pollStep(L, w + 1);
       return { held: false, week: w, games: rows(w, games), pending: [], autoSim: pending, xp: xpOfGames(L, games) };
     }
 
@@ -2089,7 +2209,7 @@ const LGSTD = (function () {
       const byGame = matchHum(L, hum, plan.pairs, true), pending = pendingOf(L, byGame, plan.pairs, opts);
       if (opts.hold && pending.length) return { held: true, round: plan.round, games: [], pending, xp: L.teams.map(() => 0), done: false, ch: null, ru: null };
       const games = resolve(L, plan.pairs, byGame, [], PO_WEEK_BASE + PO_FIRST_ROUND + plan.round, true, plan.hfa);
-      openPlayoffs(L, plan.seeds);
+      openPlayoffs(L, plan.seeds, plan.cs);
       for (const g of games) record(L, plan.week, g.h, g.a, g.sc, true, g.src);
       closeRound(L, plan, games);
       return { held: false, round: plan.round, games: rows(plan.week, games), pending: [], autoSim: pending, xp: xpOfGames(L, games), done: isLast(plan), ch: L.po.ch, ru: L.po.ru };
@@ -2128,7 +2248,7 @@ const LGSTD = (function () {
       const games = matchGiven(L, given, plan.pairs, false), w = plan.week;
       for (const g of games) record(L, w, g.h, g.a, g.sc, false, g.src);
       L.wk = w + 1; L.ph = 'reg';
-      injuryStep(L, w);
+      injuryStep(L, w); pollStep(L, w + 1);
       return { week: w, games: rows(w, games), xp: xpOfGames(L, games) };
     }
     // The same for a playoff round (semifinals or the final). The given games must be the round's pairs, better seed at home.
@@ -2136,20 +2256,20 @@ const LGSTD = (function () {
       const plan = nextGames(L);
       if (plan.kind !== 'po') bad('there is no playoff round to apply');
       const games = matchGiven(L, given, plan.pairs, true);
-      openPlayoffs(L, plan.seeds);
+      openPlayoffs(L, plan.seeds, plan.cs);
       for (const g of games) record(L, plan.week, g.h, g.a, g.sc, true, g.src);
       closeRound(L, plan, games);
       return { round: plan.round, games: rows(plan.week, games), xp: xpOfGames(L, games), done: isLast(plan), ch: L.po.ch, ru: L.po.ru };
     }
 
-    return { stream, makeLeague, setInjuries, injured, healAll, injuryStep, playWeek, gameAt, playPlayoffs, playSeason, offseason, applyYear, rank, standings, seedBrackets, shapeOf, roundName, PRESETS,
+    return { stream, makeLeague, setInjuries, injured, healAll, injuryStep, playWeek, gameAt, playPlayoffs, playSeason, offseason, applyYear, rank, standings, seedBrackets, poll, pollStart, pollOrder, shapeOf, roundName, PRESETS,
       playWeekWith, playoffRoundWith, applyWeek, applyPlayoffRound, nextGames, pendingGames, xpSoFar,
       derive, effective, overall, checkLeague, newCtx, engineLeague, INJ, STARTERS, engine: E, version: VERSION };
   }
 
   // ROUND 5: the engine-free helpers the Full league (lg-full.js) reuses, handed out as they are (no code in them changed).
   const parts = { K, checkInj, healAll, TEAM_DEFS, mintId, makeName, stochRound, drawPotential, rookieRatings, newRookie, makeSchedule, scheduleFor, shapeTeamDefs, shapeCol, colOk, cRat, jClose, teamOfId, checkShape, usedIds, tally };
-  return { make, shapeOf, roundName, PRESETS, shapeSchedule, derive, effective, overall, checkLeague, injured, newCtx, engineLeague, parts, INJ, STARTERS, version: VERSION };
+  return { make, shapeOf, roundName, rounds: allRounds, confRounds, PRESETS, shapeSchedule, derive, effective, overall, checkLeague, injured, newCtx, engineLeague, parts, INJ, STARTERS, version: VERSION };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = LGSTD;
 // =============================================================================
@@ -2181,7 +2301,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGSTD;
 //               FULL.STD.playSeason(L); FULL.offseasonFull(L);
 // =============================================================================
 const LGFULL = (function () {
-  const VERSION = 'lg-full 1.4 (wish lists)';
+  const VERSION = 'lg-full 1.5 (college options)';
   const KIND = { DRAFTCLASS: 1010, FAWALK: 1011, BENCH: 1012, AIPICK: 1013, DRAFTORDER: 1014, POOLFADE: 1015 };
   const RESERVED = { CONTRACT: 1020, RESIGN: 1021, TRADEAI: 1030, TRADEPICK: 1031 };       // not used in this round
   // the stage list, as names (a later round inserts 'resign' after 'retire' and a trade window anywhere)
@@ -2590,6 +2710,7 @@ const LGFULL = (function () {
       L.ssn = s + 1; L.wk = 0; L.ph = 'reg'; L.po = null; L.res = []; L.dr = null;
       L.teams.forEach((t) => { t.rc = [0, 0, 0, 0, 0]; });
       L.sch = P.scheduleFor(L.shape, STD.stream(L.rs, L.ssn, P.K.SCHED));
+      STD.pollStart(L);      // a league with no ties starts the season with its preseason Top 25 (nothing for other leagues)
     }
 
     // ------------------------------------------------------------ depth chart
@@ -3586,7 +3707,7 @@ function lgAfterGame(win,tie,cr,mp,op,src){
  if(S.phase==='reg'){lgFinishWeek(S.week,mp,op,src);if(S.week>=LGC().games)lgEndRegular()}
  else{
   const final=L.po.round===LGC().rnd.length-1;lgPoRound(win,mp,op,src);   /* v2.23: the last round is the format's own (3 for NFL and college, 1 for Standard) */
-  if(win){if(final){S.over='champ';S.champs++;cr+=4}else S.round=L.po.round}
+  if(win){if(final){S.over='champ';S.champs++;cr+=4}else S.round=LG().po.round}
   else{S.over='elim';lgSimRestPo()}}
  S.credits+=cr;save();return cr}
 /* v2.22: SIM GAME of my own game: the same seeded stream and the same pair order (first team = the pair's first team) as any other device would use for this game, so the result is the same everywhere. Returns [my score, their score]. */
@@ -3625,7 +3746,7 @@ function lgHub(){$('hub').innerHTML=hbHub();show('hub');hbPosPaint();bkNag()} /*
 
 /* v2.03 UI step 3: LEAGUE. Sub-tabs STANDINGS / SCHEDULE / PLAYOFFS / SCORES live in the shell's #sub strip (sh.js); standings opened from SEASON END (UI.stS, no shell) draw the same strip inline next to a BACK button. Tables sit in a container (.sdc) and show more columns as it gets wider (CSS container queries in head.html), so nothing is tied to a device. There is no streak or team-code data, so no STK and no 3-letter names. */
 const ST={tab:'st',cf:0,key:false};
-const lgSubs=()=>{const L=LG();return[['st','STANDINGS'],['sc','SCHEDULE'],['po','PLAYOFFS'],...(L&&L.scores?[['gm','SCORES']]:[])]};
+const lgSubs=()=>{const L=LG();return[['st','STANDINGS'],...(L&&L.t25&&L.t25.r.length?[['t25','TOP 25']]:[]),['sc','SCHEDULE'],['po','PLAYOFFS'],...(L&&L.scores?[['gm','SCORES']]:[])]};   /* v2.64: TOP 25 for leagues with no ties */
 function lgOpenStand(fromSeason){UI.stS=fromSeason===true;const L=LG();ST.tab='st';ST.cf=L.teams[L.me].conf;lgStand();show('stand')} /* v2.01: fromSeason = opened from SEASON END: no nav shell, keeps its BACK. v2.03: always opens on STANDINGS, in my conference */
 function lgTab(k){ST.tab=k;lgStand();shDraw()}
 /* v1.67: standings look (blue screen, outlined division boxes with W L T, bottom button bar, yellow for my team) */
@@ -3635,6 +3756,7 @@ const lgHouse=`<svg viewBox="0 0 9 8" shape-rendering="crispEdges" fill="#fff">$
 const LG_KIND={'DIVISION RIVAL':'DIV','CONFERENCE':'CONF','INTERCONFERENCE':'INT','NON-CONFERENCE':'NON'};
 const LG_KEYS={st:[['W-L-T','WINS - LOSSES - TIES'],['DIF','POINTS FOR MINUS POINTS AGAINST'],['PF','POINTS FOR'],['PA','POINTS AGAINST'],['CONF','RECORD AGAINST YOUR OWN CONFERENCE'],['STAR','YOUR TEAM'],['MORE','COLUMNS SHOW UP AS THE SCREEN GETS WIDER']],
  sc:[['WK','WEEK OF THE SEASON'],['VS / AT','VS = HOME GAME, AT = AWAY GAME'],['DIV','DIVISION RIVAL'],['CONF','SAME CONFERENCE'],['INT','OTHER CONFERENCE (INTERCONFERENCE)'],['NON','NON-CONFERENCE'],['W / L','YOUR RESULT, YOUR SCORE FIRST'],['NEXT','THE GAME YOU PLAY NEXT']],
+ t25:[['UP / DOWN','PLACES GAINED OR LOST SINCE LAST WEEK'],['NEW','WAS NOT IN LAST WEEK\'S TOP 25'],['STAR','YOUR TEAM']],
  po:[['IN','STILL ALIVE'],['OUT','ELIMINATED, OR MISSED THE PLAYOFFS'],['(CC)','CONFERENCE CHAMPION'],['STAR','YOUR TEAM']],
  gm:[['STAR','YOUR TEAM'],['SCORE','FIRST TEAM LEFT, SECOND TEAM RIGHT']]};
 function lgStand(){
@@ -3655,18 +3777,26 @@ function lgStand(){
  else if(ST.tab==='sc'){
   body=`<section class="sdt"><h3>${hmEsc(T[me].name)} - ${cf.games} GAMES</h3><div class="sdc"><table class="sct"><thead><tr><th>WK</th><th></th><th class="nm">OPPONENT</th><th class="x1">TYPE</th><th class="rs">RESULT</th></tr></thead><tbody>`+L.sched.map((_,w)=>{const o=lgOpp(w,me),r=(L.res||[])[w],nx=!r&&w===S.week&&S.phase==='reg'&&!S.over;
    return`<tr${nx?' class="nx"':''}><td>${w+1}</td><td>${lgHomeWk(w)?'VS':'AT'}</td>${who(o)}<td class="x1">${LG_KIND[lgKind(me,o)]||''}</td><td class="rs ${r?(r[0]==='W'?'win':r[0]==='L'?'lose':''):''}">${r||(nx?'NEXT':'')}</td></tr>`}).join('')+'</tbody></table></div></section>'}
+ else if(ST.tab==='t25'){   /* v2.64: the TOP 25 poll (lg-std 1.6): L.t25 = {w: weeks counted, r: team ids best first, p: the list a week earlier} */
+  const Q=L.t25,pv=Q.p||[],mv=id=>{if(!pv.length)return'';const k=pv.indexOf(id);if(k<0)return`<span class="t25n">NEW</span>`;const d=k-Q.r.indexOf(id);return d>0?`<span class="t25u" aria-label="UP ${d}">&#9650;${d}</span>`:d<0?`<span class="t25d" aria-label="DOWN ${-d}">&#9660;${-d}</span>`:'<span class="t25s" aria-label="NO CHANGE">-</span>'};
+  body=`<section class="sdt${Q.r.includes(me)?' hot':''}"><h3>TOP 25 - ${Q.w?'AFTER WEEK '+Q.w:'PRESEASON'}</h3><div class="sdc"><table class="pot t25"><thead><tr><th class="rk"><span class="vh">RANK</span></th><th class="nm">TEAM</th><th>W-L-T</th><th><span class="vh">MOVE</span></th></tr></thead><tbody>`+
+   Q.r.map((id,i)=>`<tr${id===me?' class="me"':''}><td class="rk">${i+1}</td>${who(id)}<td>${wlt(L.rec[id])}</td><td>${mv(id)}</td></tr>`).join('')+'</tbody></table></div></section>'+
+   (Q.r.includes(me)?'':`<p class="stp">${sc(`YOUR TEAM IS NOT IN THE TOP 25.`)}</p>`)}
  else if(ST.tab==='po'){
   if(!L.po)body=`<p class="stp">${sc(`THE PLAYOFF SEEDS ARE SET AFTER WEEK ${cf.games}.<br>${cf.poTxt}`)}</p>`;
-  else body=L.po.seeds.map((sd,c)=>`<section class="sdt${sd.includes(me)?' hot':''}"><h3>${hmEsc(cf.id==='COL'?'12 TEAM PLAYOFF':cf.one?sd.length+' TEAM PLAYOFF':L.conf[c])}</h3><div class="sdc"><table class="pot"><thead><tr><th class="rk"><span class="vh">SEED</span></th><th class="nm">TEAM</th><th>STATUS</th></tr></thead><tbody>`+
-    sd.map((id,i)=>`<tr${id===me?' class="me"':''}><td class="rk">${i+1}</td>${who(id)}<td>${(col&&(L.po.cc||[]).includes(id)?'(CC) ':'')+(L.po.alive[c].includes(id)||L.champ===id?'IN':'OUT')}</td></tr>`).join('')+'</tbody></table></div></section>').join('')+
-    (L.champ!=null?`<p class="stp gold">${sc(`CHAMPION: ${T[L.champ].name}`)}</p>`:`<p class="stp">${sc(`NEXT ROUND: ${cf.rnd[L.po.round]||''}`)}</p>`)}
+  else{const P=L.po,cfs=P.stage?P.stage==='conf':false;   /* v2.64: a league with conference playoffs shows the conference brackets first, then the national one */
+   const sec=(sd,c,al,head,ccm)=>`<section class="sdt${sd.includes(me)?' hot':''}"><h3>${hmEsc(head)}</h3><div class="sdc"><table class="pot"><thead><tr><th class="rk"><span class="vh">SEED</span></th><th class="nm">TEAM</th><th>STATUS</th></tr></thead><tbody>`+
+    sd.map((id,i)=>`<tr${id===me?' class="me"':''}><td class="rk">${i+1}</td>${who(id)}<td>${((col||P.stage)&&(P.cc||[]).includes(id)&&ccm?'(CC) ':'')+(al[c].includes(id)||L.champ===id?'IN':'OUT')}</td></tr>`).join('')+'</tbody></table></div></section>';
+   body=(P.stage?(cfs?'':sec(P.seeds[0],0,P.alive,'NATIONAL PLAYOFF',true)):P.seeds.map((sd,c)=>sec(sd,c,P.alive,cf.id==='COL'?'12 TEAM PLAYOFF':cf.one?sd.length+' TEAM PLAYOFF':L.conf[c],true)).join(''))+
+    (P.stage?P.cs.map((sd,c)=>sec(sd,c,P.aliveC,(L.conf[c]||'')+' PLAYOFF',false)).join(''):'')+
+    (L.champ!=null?`<p class="stp gold">${sc(`CHAMPION: ${T[L.champ].name}`)}</p>`:`<p class="stp">${sc(`NEXT ROUND: ${cf.rnd[L.po.round]||''}`)}</p>`)}}
  else{
   body=`<section class="sdt"><h3>WEEK ${L.scores.w} RESULTS</h3><div class="sdc"><table class="gmt"><tbody>`+L.scores.games.map(([a,b,pa,pb,sr])=>`<tr${a===me||b===me?' class="me"':''}>${who(a)}<td class="sc">${pa} - ${pb}${S.lnk&&sr&&sr!=='sim'?' <small>H</small>':''}</td>${who(b)}</tr>`).join('')+'</tbody></table></div></section>'}
  const kb=`<button type="button" class="sb keyb${ST.key?' on':''}" data-st="key" aria-expanded="${!!ST.key}">KEY</button>`;
  const key=ST.key?`<dl class="lgkey">${(LG_KEYS[ST.tab]||[]).map(([a,b])=>`<dt>${a==='STAR'?youI:a}</dt><dd>${sc(b)}</dd>`).join('')}</dl>`:'';
  const bare=UI.stS?`<div class="stbare"><button type="button" class="sb" data-st="back" aria-label="BACK">BACK</button><div class="seg" role="tablist" aria-label="Section">${sub.map(([k,l])=>`<button type="button" role="tab" class="sb${ST.tab===k?' on':''}" aria-selected="${ST.tab===k}" data-st="${k}">${l}</button>`).join('')}</div></div>`:'';
  $('stand').innerHTML=`${bare}<div class="stbody">${lnTag()}<div class="sttool">${seg}${kb}</div>${key}${body}</div>`}
-$('stand').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.st;if(!k)return;
+$('stand').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ln){lnHubClick(b.dataset.ln);return}const k=b.dataset.st;if(!k)return;
  if(k==='back'){if(S.over&&$('season').innerHTML)showSeasonEnd();else renderHub();return}
  if(k==='key')ST.key=!ST.key;else if(/^c\d+$/.test(k))ST.cf=+k.slice(1);else ST.tab=k;
  lgStand();shDraw();const f=$('stand').querySelector('[data-st="'+k+'"]');if(f)try{f.focus({preventScroll:true})}catch(x){}};
@@ -3692,15 +3822,29 @@ const STD_CFG={id:'STD',tag:'STANDARD LEAGUE',btn:'STANDARD: 8 TEAMS',nc:1,dv:2,
  help:'8 TEAMS, EACH WITH 23 REAL STARTERS WHO GROW, AGE AND RETIRE. 14 GAMES - PLAY EACH WEEK OR SIM IT. THE TOP 4 TEAMS MAKE A 2 ROUND PLAYOFF. WIN THE PIGSKIN BOWL.'};
 /* ----- v2.42 LEAGUE SHAPES (lg-std 1.3): a Standard league may carry L.shape (NFL, COLLEGE or a custom shape; absent = the 8-team league above, nothing stored). The adapter reads the shape: its own format record (stdCfgOf), the conference and division of every team, conference records,
    the playoff brackets (L.po.seeds is a LIST of brackets, alive per bracket) and the bye. The 8-team path is the code that was here before; a league without L.shape goes through exactly the same lines. ----- */
-const stdRoundsOf=S=>{let p=1;const q=S.po/S.br;while(p<q)p*=2;let r=0;while((1<<r)<p)r++;return r+(S.br===2?1:0)};
+const stdRoundsOf=S=>LGSTD.rounds(S);   /* v2.64 (lg-std 1.6): ALL the playoff rounds, the conference rounds first when CONFERENCE PLAYOFFS is on (the old count was log2 of the national bracket only) */
+/* v2.64 (lg-std 1.6): the playoff of a SHAPED league as the screens see it. With CONFERENCE PLAYOFFS the first rounds are the conference brackets (po0.cs; alive is replayed from the results), the national field (po0.seeds) is set after them.
+   seeds / alive are what is on show now (the conference brackets until the national field is set, then the national one); round counts ALL rounds played; stage is 'conf' or 'nat' (only with conference playoffs); seed = seed number of every team on show. */
+function stdPoReplay(L,po0){
+ const SH=L.shape,nG=L.sch.length,seed={};
+ const rc=LGSTD.confRounds(SH),total=stdRoundsOf(SH),perB=SH.po/SH.br;let P=1;while(P<perB)P*=2;let nbr=0;while((1<<nbr)<P)nbr++;const b=P-perB;
+ const cs=rc?(po0.cs||STD.nextGames(L).cs||[]).map(x=>x.slice()):null,aliveC=cs&&cs.map(x=>x.slice()),pcp=SH.cp|0;let Pc=1;while(Pc<pcp)Pc*=2;const bc=Pc-pcp;
+ const nat=po0.seeds&&po0.seeds.length?po0.seeds.map(x=>x.slice()):null,aliveN=nat&&nat.map(x=>x.slice());let round=0;
+ for(let r=0;r<total;r++){const rows=L.res.filter(x=>x.wk===nG+r);if(!rows.length)break;round=r+1;const won=new Set(rows.map(x=>x.sc[0]>x.sc[1]?x.h:x.a));
+  if(r<rc){for(let c=0;c<aliveC.length;c++)aliveC[c]=aliveC[c].filter((id,ix)=>won.has(id)||(r===0&&ix<bc))}
+  else{const rr=r-rc;if(aliveN&&rr<nbr)for(let c=0;c<aliveN.length;c++)aliveN[c]=aliveN[c].filter((id,ix)=>won.has(id)||(rr===0&&ix<b))}}
+ const seeds=nat||cs||[],alive=nat?aliveN:aliveC||[];
+ seeds.forEach(sd=>sd.forEach((id,i)=>seed[id]=i+1));
+ return{seeds,alive,round,seed,stage:rc?(nat?'nat':'conf'):null,cs,aliveC,cc:po0.cc?po0.cc.filter(x=>x!=null):null}}
 function stdCfgOf(L){
  const S=L&&L.shape;if(!S)return STD_CFG;
  const rnd=Array.from({length:stdRoundsOf(S)},(_,r)=>STD.roundName(S,r)),grp=S.dv?(S.nc>1?S.nc+' CONFERENCES - ':'')+(S.nc*S.dv)+' DIVISIONS':S.nc>1?S.nc+' CONFERENCES OF '+S.per:'ONE LEAGUE';
  const poTxt=S.k==='NFL'?'7 TEAMS PER CONFERENCE: 4 DIVISION WINNERS AND 3 WILD CARDS. SEED 1 GETS A BYE.':S.k==='COLLEGE'?'12 TEAMS: THE 6 CONFERENCE CHAMPIONS (BEST CONFERENCE RECORD) + 6 AT-LARGE TEAMS. THE 4 BEST CHAMPIONS GET A BYE.'
   :'THE '+S.po+' BEST TEAMS MAKE IT'+(S.dv?' (DIVISION WINNERS FIRST)':'')+(S.by?', THE TOP '+S.by+' SEED'+(S.by>1?'S':'')+' GET A BYE':'')+'.';
- return{id:'STD',tag:STD_CFG.tag,btn:'STANDARD',shape:S.k,sid:S.k==='NFL'?'NFL':S.k==='COLLEGE'?'COL':null,nc:S.nc,dv:S.dv||1,per:S.per,games:S.games,byes:S.by,homeRds:S.hr,noTie:!!S.noTie,spread:1,one:S.br===1,cfCol:!S.dv&&S.nc>1,
+ const opt=(S.pr?' THE FIELD IS PICKED FROM THE TOP 25 RANKING.':'')+(S.cp?' EACH CONFERENCE PLAYS A '+S.cp+' TEAM PLAYOFF FIRST; THE CONFERENCE CHAMPIONS GO ON TO THE NATIONAL PLAYOFF.':'');   /* v2.64 */
+ return{id:'STD',tag:STD_CFG.tag,btn:'STANDARD',shape:S.k,sid:S.k==='NFL'?'NFL':S.k==='COLLEGE'?'COL':null,nc:S.nc,dv:S.dv||1,per:S.per,games:S.games,byes:S.by,homeRds:S.hr+LGSTD.confRounds(S),noTie:!!S.noTie,spread:1,one:S.br===1,cfCol:!S.dv&&S.nc>1,
   conf:S.cn.slice(),div:S.dv?S.dn.slice():[''],rnd,champ:S.k==='NFL'?'PIGSKIN BOWL CHAMPIONS!':S.k==='COLLEGE'?'NATIONAL CHAMPIONS!':'LEAGUE CHAMPIONS!',
-  info:S.n+' TEAMS WITH REAL PLAYERS - '+grp+' - '+S.games+' GAMES - '+S.po+' TEAM PLAYOFF.',poTxt,miss:'ONLY '+S.po+' OF THE '+S.n+' TEAMS GET IN.',
+  info:S.n+' TEAMS WITH REAL PLAYERS - '+grp+' - '+S.games+' GAMES - '+S.po+' TEAM PLAYOFF.',poTxt:poTxt+opt,miss:'ONLY '+S.po+' OF THE '+S.n+' TEAMS GET IN.',
   help:S.n+' TEAMS, EACH WITH 23 REAL STARTERS WHO GROW, AGE AND RETIRE. '+S.games+' GAMES - PLAY EACH WEEK OR SIM IT. THE TOP '+S.po+' TEAMS MAKE THE PLAYOFFS.'}}
 function stdMean(a){return a.reduce((s,x)=>s+x,0)/(a.length||1)}
 function stdR1(x){return Math.round(x*10)/10}
@@ -3733,13 +3877,10 @@ function stdView(s){
   if(r.h===me||r.a===me){const mp=r.h===me?r.sc[0]:r.sc[1],op=r.h===me?r.sc[1]:r.sc[0];res[r.wk]=(mp>op?'W ':mp<op?'L ':'T ')+mp+'-'+op+(s.lnk&&r.src!=='sim'?' H':'')}}
  const scores=last>=0?{w:last+1,games:L.res.filter(r=>r.wk===last).map(r=>s.lnk?[r.h,r.a,r.sc[0],r.sc[1],r.src]:[r.h,r.a,r.sc[0],r.sc[1]])}:null;
  let po=null,champ=null;const seed={};
- const po0=L.po||(s.lnk&&L.wk>=nG?{seeds:STD.nextGames(L).seeds,ch:null}:null);
+ const po0=L.po||(s.lnk&&L.wk>=nG?(n=>({seeds:n.seeds,cs:n.cs||undefined,ch:null}))(STD.nextGames(L)):null);
  if(SH&&po0){   /* v2.42: a shaped league: seeds are a list of brackets; alive per bracket is replayed from the results (the same walk as lg-std's own playoff plan) */
-  const seeds=po0.seeds.map(x=>x.slice()),perB=SH.po/SH.br;let P=1;while(P<perB)P*=2;let nbr=0;while((1<<nbr)<P)nbr++;const b=P-perB,alive=seeds.map(x=>x.slice()),total=stdRoundsOf(SH);let round=0;
-  seeds.forEach(sd=>sd.forEach((id,i)=>seed[id]=i+1));
-  for(let r=0;r<total;r++){const rows=L.res.filter(x=>x.wk===nG+r);if(!rows.length)break;round=r+1;const won=new Set(rows.map(x=>x.sc[0]>x.sc[1]?x.h:x.a));
-   if(r<nbr)for(let c=0;c<alive.length;c++)alive[c]=alive[c].filter((id,ix)=>won.has(id)||(r===0&&ix<b))}
-  champ=po0.ch!=null?po0.ch:null;po={seeds,alive,round}}
+  const V=stdPoReplay(L,po0);Object.assign(seed,V.seed);
+  champ=po0.ch!=null?po0.ch:null;po={seeds:V.seeds,alive:V.alive,round:V.round};if(V.stage){po.stage=V.stage;po.cs=V.cs;po.aliveC=V.aliveC;if(V.cc)po.cc=V.cc}}
  else   /* v2.33: a linked league's record is HQ's: after week 14 the playoffs are not opened yet (L.po null); the seeds come from the standings and nothing is changed */
  if(po0){const seeds=po0.seeds,pr=L.res.filter(r=>r.wk>=nG),r0=pr.filter(r=>r.wk===nG),win=r=>r.sc[0]>r.sc[1]?r.h:r.a;
   seeds.forEach((id,i)=>seed[id]=i+1);
@@ -3749,7 +3890,7 @@ function stdView(s){
   po={seeds:[seeds.slice()],alive:[alive],round}}
  const hist=L.hist.map(h=>({s:h.s,id:h.ch}));
  if(champ!=null&&!hist.some(h=>h.s===L.ssn))hist.push({s:L.ssn,id:champ});
- return{name:L.nm,fmt:'STD',cfg,conf:(SH?SH.cn:L.cx&&L.cx.cn?L.cx.cn:STD_CFG.conf).slice(),div:(SH?(SH.dv?SH.dn:['']):L.cx&&L.cx.dn?L.cx.dn:STD_CFG.div).slice(),me,ho:1,teams,sched:L.sch,rec,res,scores,po,seed,champ,hist}}   /* v2.42: names of conferences and divisions from the shape (an 8-team league keeps its own in L.cx once edited) */
+ return{name:L.nm,fmt:'STD',cfg,conf:(SH?SH.cn:L.cx&&L.cx.cn?L.cx.cn:STD_CFG.conf).slice(),div:(SH?(SH.dv?SH.dn:['']):L.cx&&L.cx.dn?L.cx.dn:STD_CFG.div).slice(),me,ho:1,teams,sched:L.sch,rec,res,scores,po,seed,champ,hist,t25:(()=>{try{return STD.poll(L)}catch(e){return null}})()}}   /* v2.64: the TOP 25 poll (lg-std 1.6; null in a league with ties) */   /* v2.42: names of conferences and divisions from the shape (an 8-team league keeps its own in L.cx once edited) */
 /* S.r, S.ro, S.names from my starters: QB arm and acc; RB; WR1 to 3 and TE speed and catching; K accuracy and range; the five linemen's average = the O-line number; the eleven defenders' average = the defense number (the game's own formula, the same arithmetic as STD.derive) */
 function stdRatingsOf(t){     /* v2.24: one team's S.r / S.ro numbers from its starters (the formulas stdDerive always used); also used for the other teams */
  const tv=stdFitTeam(t),qb=stdBy(tv,'QB')[0],rb=stdBy(tv,'RB')[0],te=stdBy(tv,'TE')[0],wr=stdBy(tv,'WR').slice(0,3),k=stdBy(tv,'K')[0];   /* v2.45: a hurt starter is replaced by his stand-in (his name reads STAND-IN QB ...) */
@@ -3805,15 +3946,27 @@ function stdFinishWeek(w,mp,op,src){
  STD.playWeekWith(L,src==='sim'?[]:[{a:me,b:opp,pa:mp,pb:op,src:src||'hand'}]);
  S.week=w+1;stdSync(S);lgSync()}
 function stdEndRegular(){
- const L=S.std;L.po={seeds:L.shape?STD.nextGames(L).seeds:STD.rank(L,0).slice(0,L.rules.league.playoffTeams),ch:null,ru:null};L.wk=L.sch.length;stdSync(S);
- if(!(L.shape?L.po.seeds.some(b=>b.includes(S.stm)):L.po.seeds.includes(S.stm))){stdSimRestPo();S.over='missed';return}
- S.phase='playoff';S.round=0;
- if(L.shape){let g=0;while(L.po.ch==null&&g++<8){const n=STD.nextGames(L);if(n.kind!=='po'||n.pairs.some(p=>p.includes(S.stm)))break;stdPoRound(null)}S.round=S.lg.po?S.lg.po.round:0}}   /* v2.42: a bye seed: the rounds it sits out are played at once */
+ const L=S.std;
+ if(L.shape){const pl=STD.nextGames(L);L.po={seeds:pl.seeds,ch:null,ru:null};if(pl.cs)L.po.cs=pl.cs}   /* v2.64: with conference playoffs the national seeds are [] until the conference rounds are done (the plan carries the conference brackets in cs) */
+ else L.po={seeds:STD.rank(L,0).slice(0,L.rules.league.playoffTeams),ch:null,ru:null};
+ L.wk=L.sch.length;stdSync(S);
+ if(L.shape){   /* v2.42: a bye seed's rounds are played at once. v2.64: so are the conference rounds I am not in; I am out when the national field is set without me, or when the end comes first */
+  let g=0,mine=false;
+  while(L.po.ch==null&&g++<16){const n=STD.nextGames(L);if(n.kind!=='po')break;
+   if(n.pairs.some(p=>p.includes(S.stm))){mine=true;break}
+   if(n.stage!=='conf'&&n.seeds.length&&!n.seeds.some(b=>b.includes(S.stm)))break;
+   stdPoRound(null)}
+  if(!mine){stdSimRestPo();S.over='missed';return}
+  S.phase='playoff';S.round=S.lg.po?S.lg.po.round:0;return}
+ if(!L.po.seeds.includes(S.stm)){stdSimRestPo();S.over='missed';return}
+ S.phase='playoff';S.round=0}
 /* one whole playoff round; hum = my result {mp,op,src} when I am in it. v2.31: STD.playoffRoundWith records it, plays the other game and sets champion, runner-up, phase and week on the final. */
 function stdPoRound(hum){
  const L=S.std,me=S.stm;let hs=[];
  if(hum&&hum.src!=='sim'){const pr=STD.nextGames(L).pairs.find(([h,a])=>h===me||a===me);if(pr)hs=[{a:me,b:pr[0]===me?pr[1]:pr[0],pa:hum.mp,pb:hum.op,src:hum.src||'hand'}]}
- STD.playoffRoundWith(L,hs);stdSync(S)}
+ STD.playoffRoundWith(L,hs);
+ if(L.shape&&hum){let g=0;while(L.po.ch==null&&g++<16){const n=STD.nextGames(L);if(n.kind!=='po'||n.pairs.some(p=>p.includes(me)))break;STD.playoffRoundWith(L,[])}}   /* v2.64: after my game, the rounds I sit out (a national bye after the conference rounds) are played at once */
+ stdSync(S)}
 function stdSimRestPo(){let g=0;while(S.std.po&&S.std.po.ch==null&&g++<8)stdPoRound(null)}
 /* SIM GAME of my own game: the same stream and pair order the league tool (or another device) uses for it. Returns [my score, their score]. */
 function stdSimMy(po){
@@ -3902,13 +4055,17 @@ const LNC=(function(){
    Three parts: (1) a thin ADAPTER over Firestore, (2) PURE functions that turn a Standard league into cloud documents and back,
    (3) the CLOUD OPERATIONS (create, resume, read) written against the adapter only. */
 
-var LG_CLOUD_VERSION = 'lg-cloud 1.2 (HQ 0.15: linked FULL leagues: pool, draft, wish lists, the offseason steps; 1.1 = every field of a phone Standard league)';
+var LG_CLOUD_VERSION = 'lg-cloud 1.4 (HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var CLOUD_FORMAT = 1;                        /* meta.v of the OLD layout (one document per team, 8 teams) */
 var CLOUD_FORMAT_BIG = 2;                    /* meta.v of the NEW layout (meta.lay === 2): one league document + one document per HUMAN team */
-/* the league code: 6 characters. The rules accept [A-HJKMNP-Z2-9]; HQ also leaves out B, S and Z (look like 8, 5 and 2) */
-var CODE_ALPHABET = 'ACDEFGHJKMNPQRTUVWXY23456789';
-var CODE_RULE = /^[A-HJKMNP-Z2-9]{6}$/;
+/* the league code (HQ 0.16): NEW leagues get 5 digits, 10000 to 99999 (the same shape as an online room code). Leagues made before keep their 6
+   characters [A-HJKMNP-Z2-9] (HQ's own draw also left out B, S and Z), and those codes work as before: reading, listing and opening accept BOTH shapes. */
+var CODE_ALPHABET = 'ACDEFGHJKMNPQRTUVWXY23456789';      /* the OLD 6-character draw; kept for older callers, no longer used to make a code */
+var CODE_RULE_OLD = /^[A-HJKMNP-Z2-9]{6}$/;
+var CODE_RULE_NEW = /^[1-9][0-9]{4}$/;
+var CODE_RULE = /^([A-HJKMNP-Z2-9]{6}|[1-9][0-9]{4})$/;
+var CODE_HINT = 'A league code has 5 digits (for example 48213). Leagues made before have 6 letters and digits (for example K7M2QX).';
 var LG_ALPHABET = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 var NTEAMS = 8;                              /* the OLD layout's team count (and the default of a league without meta.n) */
 var NG_OLD = 14;                             /* regular-season weeks of the 8-team league */
@@ -3922,7 +4079,7 @@ function randStr(alpha, n){
   while (out.length < n){ var a = ENV.ints(n); for (var i = 0; i < a.length && out.length < n; i++) if (a[i] < lim) out += alpha.charAt(a[i] % alpha.length); }
   return out;
 }
-ENV.code = function(){ return randStr(CODE_ALPHABET, 6); };
+ENV.code = function(){ return randStr('123456789', 1) + randStr('0123456789', 4); };      /* 5 digits, no leading 0: 90000 codes */
 ENV.lg = function(){ return randStr(LG_ALPHABET, 20); };
 ENV.rs = function(){ return ENV.ints(1)[0] >>> 0; };
 
@@ -4036,11 +4193,13 @@ function encTeam(t, rtd, up, rules){
 function layoutOf(meta){ return meta && meta.lay === 2 ? 2 : 1; }
 function teamCount(meta){ return layoutOf(meta) === 2 ? meta.n : NTEAMS; }
 function weeksOf(meta){ return layoutOf(meta) === 2 && meta.shape ? meta.shape.games : NG_OLD; }
-/* playoff rounds of a league: 2 for the 8-team league (semifinals, final); a shape: log2 of the bracket size, +1 when there are two brackets (same as lg-std) */
+/* playoff rounds of a league: 2 for the 8-team league (semifinals, final); a shape: lg-std's own count (LGSTD.rounds, lg-std 1.6): the conference rounds (shape.cp) PLUS
+   log2 of the bracket size, +1 when there are two brackets. The count of a league with conference playoffs is NOT log2 of the bracket size. */
 function roundsOf(meta){
   var sh = layoutOf(meta) === 2 && meta.shape ? meta.shape : null;
   if (!sh) return 2;
-  var perB = sh.po / sh.br, P = 1, k = 0;
+  if (typeof LGSTD.rounds === 'function') return LGSTD.rounds(sh);
+  var perB = sh.po / sh.br, P = 1, k = 0;                        /* an lg-std before 1.6 (no conference playoffs) */
   while (P < perB){ P *= 2; k++; }
   return k + (sh.br === 2 ? 1 : 0);
 }
@@ -4143,6 +4302,7 @@ function metaOf2(L, uid, now){
   var m = { v: CLOUD_FORMAT_BIG, lay: 2, n: L.teams.length, nm: L.nm, rs: L.rs, season: L.ssn, wk: L.wk, ph: L.ph, rules: JSON.stringify(L.rules), commish: uid,
     opts: {}, hold: false, ovr: [], updatedAt: now, ts: ts, rtd: rtdStrings(L.rtd) };
   if (L.shape) m.shape = JSON.parse(JSON.stringify(L.shape));
+  if (L.pl) m.pl = jcopy(L.pl);                       /* 1.4: the Top 25 (lg-std 1.6, leagues with no ties): { w: weeks counted, r: team ids best first, p: the list a week ago } */
   if (L.cx) m.cx = jcopy(L.cx);                       /* 1.1: renamed conference / division of the 8-team league */
   if (L.inj === 'LOW' || L.inj === 'NORMAL'){ m.inj = L.inj; m.hurt = hurtOf(L); }   /* 1.1: the injury setting and who is out */
   if (L.dp === 'full') Object.assign(m, fullFields(L));                              /* 1.2: dp, the free-agent pool, the draft */
@@ -4215,6 +4375,7 @@ function buildLeague(meta, teamDocs, weekDocs, histDocs){
     rtd: rtdAll.map(function(x){ return [x.s, x.id]; }), teams: teams };
   if (shape) L.shape = JSON.parse(JSON.stringify(shape));
   if (lay2 && meta.cx && typeof meta.cx === 'object') L.cx = jcopy(meta.cx);
+  var savedPl = lay2 && meta.pl && typeof meta.pl === 'object' && Array.isArray(meta.pl.r) ? meta.pl : null;
   if (lay2 && (meta.inj === 'LOW' || meta.inj === 'NORMAL')) L.inj = meta.inj;          /* set BEFORE the weeks are applied: the engine's injury step runs with each week */
   var full = lay2 && meta.dp === 'full';
   if (full){ L.dp = 'full'; L.fa = (meta.fa || []).map(function(q){ return decPlayer(q, rules); }); L.dr = null; }
@@ -4230,6 +4391,7 @@ function buildLeague(meta, teamDocs, weekDocs, histDocs){
   }
   for (var q = r + 1; q < r + 8; q++) if (weekDocs[weekKey(season, 100 + q)]) throw bad(q === 1 ? 'the final is stored without the semifinals' : 'a playoff round is stored without the one before it');
   if (L.inj && meta.hurt && typeof meta.hurt === 'object') applyHurt(L, meta.hurt);      /* what the commissioner stored is the truth (it also covers a setting changed mid-season) */
+  if (savedPl) L.pl = jcopy(savedPl);                          /* 1.4: the Top 25 as the commissioner stored it is the truth too (the replay worked it out from today's rosters; a league saved before lg-std 1.6 has none and keeps the worked-out one) */
   if (full && isOffPhase(meta.ph)){                                  /* 1.2: the offseason: the season's weeks are replayed (the season is over), then the stage and the draft record are set */
     if (L.ph !== 'done' || L.wk !== meta.wk) throw bad('the league says offseason ' + meta.ph + ' but the stored weeks give week ' + L.wk + ' (' + L.ph + ')');
     L.ph = meta.ph; L.dr = meta.dr ? drDec(meta.dr, rules) : null;
@@ -4352,7 +4514,7 @@ async function resumeCreate(ad, plan){
 /* a code -> { lg, commish } or null */
 async function readCode(ad, code){
   code = normCode(code);
-  if (!CODE_RULE.test(code)) throw CloudError('bad', 'A league code has 6 letters and digits (for example K7M2QX).');
+  if (!CODE_RULE.test(code)) throw CloudError('bad', CODE_HINT);
   var g = await ad.get(PATH.code(code));
   return g.exists ? { code: code, lg: g.data.lg, commish: g.data.commish } : null;
 }
@@ -4540,6 +4702,7 @@ async function advanceWeek(ad, lg, o){
     var wdoc = weekDocOf(res.games, o.uid, now);
     var nm = Object.assign({}, m, { wk: L.wk, ph: L.ph, season: L.ssn, hold: false, ovr: [], updatedAt: now }), writes = 2;
     if (L.inj) nm.hurt = hurtOf(L);
+    if (L.pl) nm.pl = jcopy(L.pl);                                    /* 1.4: the Top 25 moves after every week and every conference round */
     delete nm.picks;                                                  /* a choice of a score is used once: the next week starts clean */
     if (parts.tidy){ nm.ts = parts.tidy.ts; parts.tidy.del.forEach(function(k){ tx.del(PATH.team(lg, k)); writes++; }); }
     tx.set(PATH.week(lg, m.season, wkNo), wdoc);
@@ -4671,6 +4834,7 @@ async function runOffseason(ad, lg, o){
       tx.set(PATH.hist(lg, season), histDocOf(row, now));
       nm = Object.assign({}, m, { season: L.ssn, wk: 0, ph: 'reg', hold: false, ovr: [], updatedAt: now, ts: ts, rtd: rtdStrings(L.rtd) });
       if (L.inj) nm.hurt = {};                                                                       /* injuries do not carry into the next season */
+      if (L.pl) nm.pl = jcopy(L.pl);                                                                 /* 1.4: the new season's preseason Top 25 */
       tx.set(PATH.meta(lg), nm);
       writes = nh + 2;
     } else {
@@ -4823,6 +4987,7 @@ async function runFullStep(ad, lg, o){
     var nm = Object.assign({}, m, { season: L.ssn, wk: L.wk, ph: L.ph, hold: false, ovr: [], updatedAt: now, ts: ts, rtd: rtdStrings(L.rtd) });
     delete nm.dr; delete nm.picks; Object.assign(nm, fullFields(L));
     if (L.inj) nm.hurt = {};
+    if (L.pl) nm.pl = jcopy(L.pl);                                                            /* 1.4: a Full league keeps its Top 25 (a new season starts with the preseason list) */
     var writes = nh + 1;
     if (stage === 'open'){ tx.set(PATH.hist(lg, season), histDocOf(L.hist[L.hist.length - 1], now)); writes++; }
     tx.set(PATH.meta(lg), nm);
@@ -4942,7 +5107,7 @@ function championsOf(L){
 /* ===== HQ CLOUD LAYER END ===== */
 return{CloudError:CloudError,classify:classify,cloudMsg:cloudMsg,makeSdkAdapter:makeSdkAdapter,buildLeague:buildLeague,decTeam:decTeam,encPlayer:encPlayer,decPlayer:decPlayer,blOf:blOf,
  rulesOf:rulesOf,weekKey:weekKey,weekDocOf:weekDocOf,gamesOfDoc:gamesOfDoc,histDocOf:histDocOf,histRowOf:histRowOf,PATH:PATH,normCode:normCode,readCode:readCode,readParts:readParts,
- planWeekNo:planWeekNo,ovrKey:ovrKey,CODE_RULE:CODE_RULE,CODE_ALPHABET:CODE_ALPHABET,NTEAMS:NTEAMS,bad:bad,
+ planWeekNo:planWeekNo,ovrKey:ovrKey,CODE_RULE:CODE_RULE,CODE_HINT:CODE_HINT,CODE_ALPHABET:CODE_ALPHABET,NTEAMS:NTEAMS,bad:bad,
  VERSION:LG_CLOUD_VERSION,ENV:ENV,planCreate:planCreate,planOf:planOf,createLeague:createLeague,resumeCreate:resumeCreate,takeSlot:takeSlot,freeSlot:freeSlot,teamCount:teamCount,layoutOf:layoutOf,
  weeksOf:weeksOf,roundsOf:roundsOf,sizeLabel:sizeLabel,isClosed:isClosed,myCloudLeagues:myCloudLeagues,mergeMine:mergeMine,composeTeams:composeTeams,cleanName:cleanName,rtdStrings:rtdStrings,
  readForAdvance:readForAdvance,staleMeta:staleMeta,STALE_TEXT:STALE_TEXT,advanceWeek:advanceWeek,setSimMark:setSimMark,runOffseason:runOffseason,weekSituation:weekSituation,readSubs:readSubs,
@@ -4990,9 +5155,12 @@ function lnDerive(s){
  if(n.kind==='reg'){s.phase='reg';s.week=L.wk;s.round=0;s.over=null}
  else{
   const sh=!!L.shape,sd=n.kind==='po'?n.seeds:L.po.seeds,seeds=sh?[].concat(...sd):sd;s.week=nG;   /* v2.43: a shaped league has one seed list per bracket */
-  if(n.kind==='done')s.over=L.po.ch===me?'champ':seeds.includes(me)?'elim':'missed';
-  else if(!seeds.includes(me)){s.phase='reg';s.round=0;s.over='missed'}
-  else if(sh){s.phase='playoff';s.round=n.round;s.over=n.pairs.some(p=>p.includes(me))?null:L.res.some(r=>r.wk>=nG&&(r.h===me||r.a===me))?'elim':'bye'}   /* v2.43: in a round, out after a loss, or sitting this round out (a bye) */
+  /* v2.64 (lg-std 1.6): with conference playoffs the plan's seeds are [] until the conference rounds are done; who is in what comes from the same replay the league screens use */
+  const V=sh?stdPoReplay(L,L.po||{seeds:n.seeds,cs:n.cs,ch:null}):null,inF=V?[].concat(...V.seeds,...(V.cs||[])):seeds,alive=V?new Set([].concat(...V.alive,...(V.aliveC||[]))):null;
+  if(n.kind==='done')s.over=L.po.ch===me?'champ':inF.includes(me)?'elim':'missed';
+  else if(V&&V.stage==='conf'&&!inF.includes(me)){s.phase='playoff';s.round=n.round;s.over='bye'}   /* not in a conference bracket: waits for the national field */
+  else if(!inF.includes(me)){s.phase='reg';s.round=0;s.over='missed'}
+  else if(sh){s.phase='playoff';s.round=n.round;s.over=n.pairs.some(p=>p.includes(me))?null:alive.has(me)?'bye':'elim'}   /* v2.43: in a round, out after a loss, or sitting this round out (a bye) */
   else if(n.round===0){s.phase='playoff';s.round=0;s.over=null}
   else if(n.pairs[0].includes(me)){s.phase='playoff';s.round=1;s.over=null}
   else{s.phase='playoff';s.round=1;s.over='elim'}
@@ -5019,7 +5187,7 @@ const lnSimMarked=(s,c)=>!!(c&&s.lnk&&s.lnk.lastMeta&&(s.lnk.lastMeta.ovr||[]).i
 /* a code -> what the join screen shows: the league, the teams with who has them */
 async function lnFind(codeRaw){
  const{ad,uid}=await lnConn(),c=await LNC.readCode(ad,codeRaw);
- if(!c)throw LNC.CloudError('bad','There is no league with this code. Check the 6 characters.');
+ if(!c)throw LNC.CloudError('bad','There is no league with this code. '+LNC.CODE_HINT+'');
  const mg=await ad.get(lnPath.meta(c.lg));
  if(!mg.exists)throw LNC.CloudError('missing','This league is no longer in the cloud.');
  const meta=mg.data,n=LNC.teamCount(meta),lay2=LNC.layoutOf(meta)===2,rng=[...Array(n).keys()];
@@ -5225,8 +5393,8 @@ const lnBtn=(act,txt,cls,extra)=>`<button class="btn ${cls||''}" data-ln="${act}
 /* ----- JOIN LEAGUE on MY LEAGUES ----- */
 function lnJoinHtml(){
  const J=HOME.join;
- if(J.step==='code')return`<h1 class="mh" style="font-size:1.3em">JOIN A LINKED LEAGUE</h1><p>${sc(`ENTER THE 6-CHARACTER CODE YOUR COMMISSIONER GAVE YOU. YOU NEED AN INTERNET CONNECTION TO JOIN.`)}</p>
- <div class="row"><input id="lncode" maxlength="9" value="${hmEsc(J.code||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:9em;text-transform:uppercase">${lnBtn('find','FIND LEAGUE','',J.busy?'disabled':'')}${lnBtn('cancel','CANCEL','alt')}</div>
+ if(J.step==='code')return`<h1 class="mh" style="font-size:1.3em">JOIN A LINKED LEAGUE</h1><p>${sc(`ENTER THE 5-DIGIT CODE (OLDER LEAGUES: 6 LETTERS AND DIGITS). YOU NEED AN INTERNET CONNECTION TO JOIN.`)}</p>
+ <div class="row"><input id="lncode" maxlength="9" value="${hmEsc(J.code||'')}" inputmode="${J.kb==='abc'?'text':'numeric'}" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:9em;text-transform:uppercase">${lnBtn('kbd',J.kb==='abc'?'123':'ABC','xs alt','aria-label="'+(J.kb==='abc'?'NUMBER KEYBOARD':'LETTER KEYBOARD, FOR AN OLDER 6-CHARACTER CODE')+'"')}${lnBtn('find','FIND LEAGUE','',J.busy?'disabled':'')}${lnBtn('cancel','CANCEL','alt')}</div>
  <p class="sm" id="lnmsg" role="status">${sc(`${hmEsc(J.busy?'LOOKING...':J.msg||'')}`)}</p>`;
  const I=J.info,m=I.meta,pk=J.pick,wk=m.ph==='reg'&&m.wk<14?'WEEK '+(m.wk+1)+' OF 14':m.wk>=16?'SEASON OVER':'PLAYOFFS';
  return`<h1 class="mh" style="font-size:1.3em">${hmEsc(m.nm)}</h1><p class="sm">${sc(`CODE ${hmEsc(I.code)} - SEASON ${m.season} - ${wk}`)}</p>
@@ -5241,6 +5409,7 @@ async function lnMenu(act,b){
  const J=HOME.join;if(!J||J.busy&&act!=='cancel')return;
  lnJoinRead();
  if(act==='cancel'){HOME.join=null;renderHome();return}
+ if(act==='kbd'){lnJoinRead();const J=HOME.join;if(!J)return;J.kb=J.kb==='abc'?'num':'abc';renderHome();const e=$('lncode');if(e)try{e.focus()}catch(x){};return}   /* v2.63: ABC / 123 beside the code field (number keyboard first) */
  if(act==='back'){HOME.join={step:'code',code:J.code||(J.info&&J.info.code)||'',busy:false,msg:'',nm:J.nm};renderHome();return}
  if(act==='pick'){J.pick=+b.dataset.i;J.msg='';renderHome();return}
  if(act==='find'||act==='refresh'){
@@ -5288,7 +5457,7 @@ function lnWaitHub(){
  <div class="hbr">RECORD ${hbRec(s)}</div>
  <div class="card hbn"><h3>${txt}</h3><p class="sm">${sc(`${sub2}`)}</p>${s.last?`<p>${sc(`LAST: ${hmEsc(s.last)}`)}</p>`:''}</div>
  ${lnPanel()}<div class="card hbw"><h3>TO DO</h3><div class="hbtd">${row('up','UPGRADES','CREDITS TO SPEND')}${row('book','PLAYBOOK','DESIGN YOUR PLAYS')}${row('stand','STANDINGS','SCHEDULE AND PLAYOFFS')}</div></div>`}
-function lnTag(){return S&&S.lnk?`<div class="sm" style="color:#ffd400;margin-bottom:.4em">${sc(`LINKED LEAGUE - LAST SYNCED ${lnClock(S.lnk.lastSync)}`)}</div>`:''}
+function lnTag(){return S&&S.lnk?`<div class="row" style="color:#ffd400;margin-bottom:.4em;align-items:center"><span class="sm" style="flex:1">${sc(`LINKED LEAGUE - LAST SYNCED ${lnClock(S.lnk.lastSync)}`)}</span>${lnBtn('sync',LNK.busy?'SYNCING...':'SYNC NOW','xs alt',LNK.busy?'disabled':'')}</div>`:''}   /* v2.62: a SYNC NOW button next to the time of the last sync, on the standings page */
 /* clicks on the hub card */
 async function lnHubClick(act){
  const s=S;if(!s||!s.lnk)return;
@@ -5472,7 +5641,7 @@ function lnBuy(kind,key,cost){
 /* ---------- v2.54 (lg-cloud 1.1): the extras of MY team go into MY team document: nm, lk, lo (the wardrobe with sleeves and my own uniforms), pb (the playbook, at most 40 plays) and stx (relief, drives). Never ro, cr or up (lnPushUps, above) and never yp or pv (the commissioner's offseason writes those). k.l2 = the league is layout 2 (older leagues are left alone); k.xd = something changed that is not in the cloud yet. A refusal by the rules (not published yet) is silent: nothing is shown, nothing is retried until the next change. ---------- */
 function lnXMark(s){if(s&&s.lnk&&s.lnk.l2){s.lnk.xd=1;lnXSoon()}}
 function lnXSoon(){if(LNK.test||LNK.xt)return;LNK.xt=setTimeout(()=>{LNK.xt=null;if(S&&S.lnk&&S.lnk.xd&&!S.lnk.st)lnFlush({force:true})},4000)}
-const lnStxOf=s=>{const o={},x=s.stx||{};if(x.relief===0||x.relief===1)o.relief=x.relief;if(x.drv===0||x.drv===1)o.drv=x.drv;return o};
+const lnStxOf=s=>{const o={},x=s.stx||{};if(x.relief===0||x.relief===1)o.relief=x.relief;if(x.drv===0||x.drv===1)o.drv=x.drv;if(s.qLen===60||s.qLen===90||s.qLen===150)o.q=s.qLen;if(typeof s.diff==='number'&&s.diff>=1&&s.diff<=10)o.lv=Math.round(s.diff);if(typeof s.flip==='boolean')o.fl=s.flip?1:0;return o};   /* v2.62: the quarter length, the level and the drive direction travel too (5 keys; the rules allow 6) */
 async function lnPushMine(s,c){
  const k=s.lnk,pt=lnPath.team(k.lg,k.idx),t=s.std.teams[s.stm|0],pb=LNC.encPlaybook(pbList(),PBK.libv),lo=LNC.lookOf(t).lo,stx=lnStxOf(s);let out='ok';
  await lnTx(c,async tx=>{
@@ -5490,7 +5659,7 @@ async function lnPushMine(s,c){
 /* what my team document holds goes onto this phone: the options (when nothing of mine waits to be sent) and the playbook (MERGED into the one playbook of this phone, never replacing it). No pb or stx in the document yet: it is mine to send. */
 function lnXApply(s,ch){
  if(!s||!s.lnk||!ch)return;const k=s.lnk,x=LNC.humanExtras(ch);
- if(!k.xd){if(x.stx){const r=x.stx.relief===0||x.stx.relief===1?x.stx.relief:null,d=x.stx.drv===0||x.stx.drv===1?x.stx.drv:null;s.stx=Object.assign({},s.stx);if(r!=null)s.stx.relief=r;if(d!=null)s.stx.drv=d}}
+ if(!k.xd){if(x.stx){const r=x.stx.relief===0||x.stx.relief===1?x.stx.relief:null,d=x.stx.drv===0||x.stx.drv===1?x.stx.drv:null;s.stx=Object.assign({},s.stx);if(r!=null)s.stx.relief=r;if(d!=null)s.stx.drv=d;if(x.stx.q===60||x.stx.q===90||x.stx.q===150)s.qLen=x.stx.q;if(typeof x.stx.lv==='number'&&x.stx.lv>=1&&x.stx.lv<=10)s.diff=Math.round(x.stx.lv);if(x.stx.fl===0||x.stx.fl===1)s.flip=x.stx.fl===1}}
  if(x.plays&&x.plays.length)try{pbMerge(x.plays)}catch(e){}
  if(!ch.pb||!ch.stx)k.xd=1}
 /* write my queued upgrades into MY team chunk: ro, cr and up only, in one transaction that re-reads the chunk (so a chunk is never overwritten with a stale copy) and refuses during a season change */
@@ -5747,7 +5916,12 @@ const HOME={inj:'OFF',tab:'lg',fmt:'STD|NFL',lk:'NFL',pl:'STD',cs:{teams:16,conf
 const hmTabs=[['lg','MY LEAGUES'],['new','NEW LEAGUE'],['ex','EXHIBITION'],['cz','CUSTOMIZE'],['help','HOW TO PLAY']];
 const hmEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* v2.42 LEAGUE SHAPES: the NEW LEAGUE choices. LEAGUE: NFL (32 teams), COLLEGE (60), 8 TEAMS, CUSTOM (steppers). PLAYERS: STANDARD (every team has real players, std.js) or CLASSIC (the old simple league, NFL or college only). */
-const hmSpec=()=>HOME.lk==='NFL'?'NFL':HOME.lk==='COL'?'COLLEGE':HOME.lk==='CUSTOM'?Object.assign({},HOME.cs):undefined;
+const hmBase=()=>HOME.lk==='NFL'?'NFL':HOME.lk==='COL'?'COLLEGE':HOME.lk==='CUSTOM'?Object.assign({},HOME.cs):undefined;
+/* v2.64 COLLEGE PLAYOFF OPTIONS (lg-std 1.6): PLAYOFFS BY RANK (the national field comes from the TOP 25 ranking) and CONFERENCE PLAYOFFS (2 to 8 teams a conference, the champions go on). Only for a league with no ties: COLLEGE and a custom shape with no ties. NFL, 8 TEAMS and a custom shape with ties never show them (and never get them). */
+const hmOptIn=()=>HOME.pl!=='CLS'&&(HOME.lk==='COL'||(HOME.lk==='CUSTOM'&&(r=>r.ok&&!!r.shape.noTie)(STD.shapeOf(Object.assign({},HOME.cs)))));
+const hmWithOpt=()=>{const b=hmBase();if(!hmOptIn()||!(HOME.rk||HOME.cpo))return b;const o={};if(HOME.rk)o.rankPlayoffs=true;if(HOME.cpo)o.confPlayoffs=HOME.cpn||4;return typeof b==='string'?Object.assign({preset:b},o):Object.assign({},b,o)};
+const hmOptMsg=()=>{const w=hmWithOpt();if(w===hmBase())return'';const r=STD.shapeOf(w);return r.ok?'':r.msg};   /* the plain reason when the chosen options cannot work (the league is then made without them) */
+const hmSpec=()=>hmOptMsg()?hmBase():hmWithOpt();
 const hmKeyOf=()=>HOME.pl==='CLS'?(HOME.lk==='COL'?'COL':'NFL'):(HOME.pl==='FULL'?'FULL|':'STD|')+(HOME.lk==='CUSTOM'?'C'+[HOME.cs.teams,HOME.cs.conferences,HOME.cs.divisions,HOME.cs.games,HOME.cs.playoff].join('.'):HOME.lk);
 const hmShape=()=>HOME.pl!=='CLS'?STD.shapeOf(hmSpec()):{ok:true,shape:null,msg:''};   /* v2.60: PLAYERS = STD, FULL or CLS */
 function hmMake(name){
@@ -5756,7 +5930,12 @@ function hmMake(name){
  const L=stdDraft(name,hmSpec(),HOME.pl==='FULL');
  if(HOME.lk==='NFL'||HOME.lk==='COL'){lgThemed(L);stdLookBack(L._std,L)}   /* NFL and COLLEGE start with the REAL-STYLE names */
  return L}
-function hmDraft(){HOME.fmt=hmKeyOf();return HOME.drafts[HOME.fmt]||(HOME.drafts[HOME.fmt]=hmMake(HOME.nm||'PIXEL LEAGUE'))}   /* null when a custom shape cannot work (hmShape says why) */
+/* v2.64: a draft keeps its teams and players when an option is switched: only the two shape fields change (the ranking at the start does not depend on them). What the draft's screens changed (names, colors) goes back into the record first. */
+function hmSyncOpt(L){const std=L&&L._std;if(!std||!std.shape)return L;const r=STD.shapeOf(hmSpec());if(!r.ok||!r.shape)return L;
+ const pr=r.shape.pr?1:0,cp=r.shape.cp||0,sh=std.shape;if((sh.pr?1:0)===pr&&(sh.cp||0)===cp)return L;
+ stdLookBack(std,L);if(pr)sh.pr=1;else delete sh.pr;if(cp)sh.cp=cp;else delete sh.cp;
+ const v=stdView({std,stm:0});Object.defineProperty(v,'_std',{value:std});return v}
+function hmDraft(){HOME.fmt=hmKeyOf();let L=HOME.drafts[HOME.fmt];if(!L)return HOME.drafts[HOME.fmt]=hmMake(HOME.nm||'PIXEL LEAGUE');const n=hmSyncOpt(L);if(n!==L)L=HOME.drafts[HOME.fmt]=n;return L}   /* null when a custom shape cannot work (hmShape says why) */
 function hmName(){const n=$('lgn');if(n)HOME.nm=n.value.toUpperCase();const L=HOME.drafts[HOME.fmt];if(L&&HOME.nm)L.name=HOME.nm}   /* the name box keeps its text when LEAGUE, PLAYERS or a stepper changes the draft */
 function hmPicked(){HOME.pick=0;const L=hmDraft();if(L&&HOME.nm)L.name=HOME.nm;for(const k of Object.keys(HOME.drafts))if(/^(STD|FULL)\|C/.test(k)&&k!==HOME.fmt)delete HOME.drafts[k]}   /* one custom draft is kept at a time */
 function openMenu(){if(S&&!S.sbx)save();UI.hm=true;HOME.ret=null;HOME.tab=rdIdx().length?'lg':'new';HOME.del=null;renderHome();show('menu')}
@@ -5795,29 +5974,35 @@ function hmLeagues(){
 /* ----- tab 2: new league wizard ----- */
 /* v2.45: INJURIES OFF / LOW / NORMAL for a new Standard league (default OFF). A league saved to your account keeps it too. */
 const hmInj=L=>`<div class="row"><span class="sm">${sc(`INJURIES`)}</span>${['OFF','LOW','NORMAL'].map(v=>`<button class="btn xs ${(HOME.inj||'OFF')===v?'on':'alt'}" data-act2="inj" data-iv="${v}" aria-pressed="${(HOME.inj||'OFF')===v}">${v}</button>`).join('')}</div>
- <div class="sm">${HOME.pl==='FULL'?'Players can get hurt between games and miss a few weeks. Their backup plays for them.':'Players can get hurt between games and miss a few weeks. A weaker stand-in plays for them.'}</div>`;   /* plain sentence case on purpose: sc() keeps PLAYS in capitals (a button name) */
+ <div class="sm nlh">${HOME.pl==='FULL'?'Hurt players miss a few weeks. Their backup plays.':'Hurt players miss a few weeks. A weaker stand-in plays.'}</div>`;   /* plain sentence case on purpose: sc() keeps PLAYS in capitals (a button name) */
+/* v2.64: the two playoff options (COLLEGE and custom shapes with no ties) */
+function hmPoOpts(){
+ const tg=(act,on,l)=>`<div class="row"><span class="sm">${sc(l)}</span>${[[0,'OFF'],[1,'ON']].map(([v,t])=>`<button class="btn xs ${(!!on)===!!v?'on':'alt'}" data-act2="${act}" data-iv="${v}" aria-pressed="${(!!on)===!!v}">${t}</button>`).join('')}</div>`,m=hmOptMsg();
+ return tg('rk',HOME.rk,'PLAYOFFS BY RANK')+`<div class="sm nlh">${sc(`THE PLAYOFF TEAMS COME FROM THE TOP 25 RANKING, NOT FROM THE CONFERENCE STANDINGS.`)}</div>`+
+  tg('cpo',HOME.cpo,'CONFERENCE PLAYOFFS')+(HOME.cpo?`<div class="row"><span class="sm">${sc(`TEAMS IN EACH`)}</span><button class="btn xs alt" data-cpn="-1" aria-label="FEWER TEAMS IN EACH CONFERENCE PLAYOFF">-</button><b style="min-width:3em;color:#ffd400">${HOME.cpn||4}</b><button class="btn xs alt" data-cpn="1" aria-label="MORE TEAMS IN EACH CONFERENCE PLAYOFF">+</button></div>`:'')+
+  `<div class="sm nlh">${sc(`EACH CONFERENCE PLAYS ITS OWN PLAYOFF FIRST. THE CONFERENCE CHAMPIONS GO ON TO THE NATIONAL PLAYOFF.`)}</div>`+(m?`<p class="sm" style="color:#ff6b6b" role="alert">${sc(hmEsc(m.toUpperCase()))}</p>`:'')}
 function hmNew(){
  const sh=hmShape(),L=sh.ok?hmDraft():null,cf=L?lgCfg(L):null,cls=HOME.pl==='CLS',cs=HOME.cs;
  const lkb=(k,l)=>`<button class="btn xs ${HOME.lk===k?'on':'alt'}" data-lk="${k}" aria-pressed="${HOME.lk===k}"${cls&&(k==='8'||k==='CUSTOM')?' disabled':''}>${l}</button>`;
  const stp=(k,l,v)=>`<div class="row"><span class="sm" style="min-width:12em">${sc(l)}</span><button class="btn xs alt" data-cs="${k}:-1" aria-label="LESS ${l}">-</button><b style="min-width:3em;color:#ffd400">${v}</b><button class="btn xs alt" data-cs="${k}:1" aria-label="MORE ${l}">+</button></div>`;
- const head=`<div class="row"><span class="sm">${sc(`LEAGUE NAME`)}</span><input id="lgn" maxlength="16" value="${hmEsc(L?L.name:HOME.nm||'PIXEL LEAGUE')}" style="width:13em"></div>
- <div class="row"><span class="sm">${sc(`LEAGUE`)}</span>${lkb('NFL','NFL: 32 TEAMS')}${lkb('COL','COLLEGE: 60 TEAMS')}${lkb('8','8 TEAMS')}${lkb('CUSTOM','CUSTOM')}</div>
- <div class="row"><span class="sm">${sc(`PLAYERS`)}</span><button class="btn xs ${HOME.pl==='STD'?'on':'alt'}" data-pl="STD" aria-pressed="${HOME.pl==='STD'}">STANDARD</button><button class="btn xs ${HOME.pl==='FULL'?'on':'alt'}" data-pl="FULL" aria-pressed="${HOME.pl==='FULL'}">FULL</button><button class="btn xs ${cls?'on':'alt'}" data-pl="CLS" aria-pressed="${cls}">CLASSIC</button></div>
- <div class="sm">${sc(`STANDARD GIVES EVERY TEAM REAL PLAYERS WHO AGE AND GET BETTER. CLASSIC IS THE OLD SIMPLE LEAGUE.`)}</div>
- <div class="sm">${sc(HOME.pl==='FULL'?`FULL: 40 PLAYERS A TEAM, A DRAFT AND FREE AGENCY EVERY OFFSEASON. CAN BE SAVED TO YOUR ACCOUNT AND LINKED TO FRIENDS LIKE A STANDARD LEAGUE.`:`FULL ADDS 40 PLAYERS A TEAM, A DRAFT AND FREE AGENCY EVERY OFFSEASON.`)}</div>
+ const head=`<div class="nlg"><div class="row"><span class="sm">${sc(`LEAGUE NAME`)}</span><input id="lgn" maxlength="16" value="${hmEsc(L?L.name:HOME.nm||'PIXEL LEAGUE')}" style="width:13em"></div>
+ <div class="row"><span class="sm">${sc(`LEAGUE`)}</span>${lkb('NFL','NFL 32')}${lkb('COL','COLLEGE 60')}${lkb('8','8 TEAMS')}${lkb('CUSTOM','CUSTOM')}</div>
+ <div class="row"><span class="sm">${sc(`PLAYERS`)}</span><button class="btn xs ${HOME.pl==='STD'?'on':'alt'}" data-pl="STD" aria-pressed="${HOME.pl==='STD'}">STANDARD</button><button class="btn xs ${HOME.pl==='FULL'?'on':'alt'}" data-pl="FULL" aria-pressed="${HOME.pl==='FULL'}">FULL</button></div>
+ <div class="sm nlh">${sc(HOME.pl==='FULL'?`FULL: 40 PLAYERS A TEAM, A DRAFT AND FREE AGENCY EVERY OFFSEASON. CAN BE LINKED TO FRIENDS.`:`STANDARD: REAL PLAYERS WHO AGE AND GET BETTER. FULL ADDS 40 PLAYERS A TEAM AND A DRAFT.`)}</div>
  ${cls?'':hmInj(L)}
+ ${hmOptIn()?hmPoOpts():''}
  ${HOME.lk==='CUSTOM'&&!cls?`<div class="card" style="flex:none;width:100%;max-width:34em">${stp('teams','TEAMS',cs.teams)+stp('conferences','CONFERENCES',cs.conferences)+stp('divisions','DIVISIONS PER CONFERENCE',cs.divisions?cs.divisions:'NONE')+stp('games','GAMES',cs.games)+stp('playoff','PLAYOFF TEAMS',cs.playoff)}${sh.ok?'':`<p class="sm" style="color:#ff6b6b" role="alert">${sc(hmEsc(sh.msg.toUpperCase()))}</p>`}</div>`:''}`;
- if(!L)return head+`<div class="abar"><button class="btn" disabled>START LEAGUE</button></div>`;
+ if(!L)return head+`<div class="abar"><button class="btn" disabled>START LEAGUE</button></div></div>`;
  const T=L.teams,t=T[HOME.pick]||T[0];
  const conf=c=>`<div class="dv"><h4>${hmEsc(L.conf[c])}</h4>`+Array.from({length:cf.dv},(_,d)=>d).map(d=>(cf.dv>1?`<div class="sm" style="margin:.5em 0 .2em">${sc(`${hmEsc(L.div[d])}`)}</div>`:'')+`<div class="tg">`+lgDivIds(c,d,cf).map(id=>`<button class="tb ${id===HOME.pick?'on':''}" data-pick="${id}"><i style="background:${T[id].col.c};border-color:${T[id].col.d}"></i>${hmEsc(T[id].name)}</button>`).join('')+'</div>').join('')+'</div>';
  return head+`
  ${acSaveRow(cls)}
- <div class="row"><span class="sm">${sc(`TEAM PERSONALITIES`)}</span><button class="btn xs ${HOME.tp===false?'alt':'on'}" data-act2="tp" aria-pressed="${HOME.tp!==false}">${HOME.tp===false?'OFF':'ON'}</button><span class="sm">${sc(`TEAMS GET DIFFERENT HABITS: SOME RUN MORE, SOME PASS MORE, SOME TAKE CHANCES. YOU ARE NOT TOLD WHICH.`)}</span></div>
+ <div class="row"><span class="sm">${sc(`TEAM PERSONALITIES`)}</span><button class="btn xs ${HOME.tp===false?'alt':'on'}" data-act2="tp" aria-pressed="${HOME.tp!==false}">${HOME.tp===false?'OFF':'ON'}</button><span class="sm">${sc(`SOME TEAMS RUN MORE, SOME PASS MORE. YOU ARE NOT TOLD WHICH.`)}</span></div>
  <div class="sm">${sc(`${cf.info} PICK YOUR TEAM:`)}</div>
  <div class="dvg">${L.conf.map((_,c)=>conf(c)).join('')}</div>
  <div class="row"><span class="sm" style="color:${hbInk(t.col.c)}">${sc(`YOU: ${hmEsc(tn(t.name))}`)}</span>
  <button class="btn xs alt" data-act2="reroll">${cf.id==='STD'?'NEW RANDOM PLAYERS':'NEW RANDOM TEAMS'}</button>${cf.id==='STD'&&!cf.sid?'':`<button class="btn xs alt" data-act2="theme">REAL-STYLE TEAMS</button>${(cf.id==='NFL'||cf.sid==='NFL')?'<button class="btn xs alt" data-act2="sifa">SIFA TEAMS</button>':''}`}<button class="btn xs alt" data-act2="cust">CUSTOMIZE</button></div>${HOME.svMsg?`<p class="sm" role="status">${sc(`${hmEsc(HOME.svMsg)}`)}</p>`:''}
- <div class="abar"><button class="btn" data-act2="start" ${HOME.saving?'disabled':''}>${HOME.saving?'SAVING...':'START LEAGUE'}</button></div>`}
+ <div class="abar"><button class="btn" data-act2="start" ${HOME.saving?'disabled':''}>${HOME.saving?'SAVING...':'START LEAGUE'}</button></div></div>`}
 
 /* ----- tab 3: customize (draft league or any saved league) ----- */
 function czTarget(){
@@ -6048,6 +6233,9 @@ $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
  else if(d.del){if(HOME.del===d.del){if(S&&S.id===d.del)S=null;delSlot(d.del);HOME.del=null}else HOME.del=d.del;renderHome()}
  else if(d.pick!=null){hmName();HOME.pick=+d.pick;renderHome()}
  else if(d.act2==='tp'){hmName();HOME.tp=HOME.tp===false;renderHome()}   /* v2.37 */
+ else if(d.act2==='rk'){hmName();HOME.rk=d.iv==='1';renderHome()}   /* v2.64 */
+ else if(d.act2==='cpo'){hmName();HOME.cpo=d.iv==='1';if(!HOME.cpn)HOME.cpn=4;renderHome()}
+ else if(d.cpn){hmName();HOME.cpn=Math.max(2,Math.min(8,(HOME.cpn||4)+(+d.cpn)));renderHome()}
  else if(d.act2==='inj'){hmName();HOME.inj=d.iv==='LOW'||d.iv==='NORMAL'?d.iv:'OFF';renderHome()}   /* v2.45 */
  else if(d.act2==='reroll'){hmName();HOME.drafts[HOME.fmt]=hmMake(HOME.nm||(HOME.drafts[HOME.fmt]||{}).name||'PIXEL LEAGUE');renderHome()}
  else if(d.lk){hmName();if(!(HOME.pl==='CLS'&&(d.lk==='8'||d.lk==='CUSTOM'))){HOME.lk=d.lk;hmPicked()}renderHome()}   /* v2.42 */
@@ -6129,7 +6317,7 @@ async function bkPack(obj,raw){
  const data=bkB64(bytes);return BK_PRE+flag+':'+bkHash(data)+':'+data}
 const bkBad=msg=>({ok:false,msg});
 /* v2.42: a league shape record (lg-std 1.3) is sane: team, conference, division, playoff and game counts in range, names short strings (the rest is STD.checkLeague) */
-const bkShapeOK=H=>H===undefined||(!!H&&typeof H==='object'&&Number.isInteger(H.n)&&H.n>=4&&H.n<=64&&H.n%2===0&&Number.isInteger(H.nc)&&H.nc>=1&&H.nc<=8&&H.n%H.nc===0&&Number.isInteger(H.dv)&&H.dv>=0&&H.dv<=4&&Number.isInteger(H.per)&&H.per>=2&&Number.isInteger(H.games)&&H.games>=6&&H.games<=17&&Number.isInteger(H.po)&&H.po>=2&&H.po<=Math.min(16,H.n)&&(H.br===1||H.br===2)&&Number.isInteger(H.by)&&H.by>=0&&Number.isInteger(H.hr)&&H.hr>=0&&['NFL','COLLEGE','CUSTOM'].includes(H.k)&&Array.isArray(H.cn)&&H.cn.length===H.nc&&H.cn.every(x=>typeof x==='string'&&x.length<=16)&&Array.isArray(H.dn)&&H.dn.length===H.dv&&H.dn.every(x=>typeof x==='string'&&x.length<=16));
+const bkShapeOK=H=>H===undefined||(!!H&&typeof H==='object'&&Number.isInteger(H.n)&&H.n>=4&&H.n<=64&&H.n%2===0&&Number.isInteger(H.nc)&&H.nc>=1&&H.nc<=8&&H.n%H.nc===0&&Number.isInteger(H.dv)&&H.dv>=0&&H.dv<=4&&Number.isInteger(H.per)&&H.per>=2&&Number.isInteger(H.games)&&H.games>=6&&H.games<=17&&Number.isInteger(H.po)&&H.po>=2&&H.po<=Math.min(16,H.n)&&(H.br===1||H.br===2)&&Number.isInteger(H.by)&&H.by>=0&&Number.isInteger(H.hr)&&H.hr>=0&&['NFL','COLLEGE','CUSTOM'].includes(H.k)&&Array.isArray(H.cn)&&H.cn.length===H.nc&&H.cn.every(x=>typeof x==='string'&&x.length<=16)&&Array.isArray(H.dn)&&H.dn.length===H.dv&&H.dn.every(x=>typeof x==='string'&&x.length<=16)&&(H.pr===undefined||H.pr===1)&&(H.cp===undefined||(Number.isInteger(H.cp)&&H.cp>=2&&H.cp<=8&&H.nc>=2)));   /* v2.64: pr (playoffs by rank, 1) and cp (conference playoff teams, 2 to 8) are the two new optional fields (lg-std 1.6) */
 /* does the object look like one of our league saves? (teams, a season, a my-team id) */
 function bkShape(d){
  if(!d||typeof d!=='object'||Array.isArray(d))return false;
@@ -6808,7 +6996,7 @@ let dcOn=0,dcLoaded=false;
 function dcLoad(){dcLoaded=true;try{const o=JSON.parse(localStorage.getItem(DC_KEY)||'null');if(o&&o.v===1&&(o.on===0||o.on===1))dcOn=o.on}catch(e){}}
 function dcIsOn(){if(!dcLoaded)dcLoad();return dcOn===1}
 function dcRow(){const on=dcIsOn();
- return stRow('dcw','CALL YOUR DEFENSE',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-dcs="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'WHEN ON, YOU PICK A DEFENSE EACH TIME THE OPPONENT HAS THE BALL. AUTO CALLS A TEXTBOOK DEFENSE FOR YOU.')}
+ return stRow('dcw','CALL YOUR DEFENSE',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-dcs="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'YOU PICK A DEFENSE EACH TIME THE OPPONENT HAS THE BALL. OFF = AUTO.')}
 function dcSync(){try{const on=dcIsOn();document.querySelectorAll('.dcw [data-dcs]').forEach(b=>{const v=b.dataset.dcs==='1'===on;b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function dcSet(v){if(!dcLoaded)dcLoad();dcOn=v?1:0;
  try{localStorage.setItem(DC_KEY,JSON.stringify({v:1,on:dcOn}))}catch(e){}
@@ -6836,7 +7024,7 @@ let dtCur=1,dtLoaded=false;
 function dtLoad(){dtLoaded=true;try{const o=JSON.parse(localStorage.getItem(DT_KEY)||'null');if(o&&o.v===1&&(o.on===0||o.on===1))dtCur=o.on}catch(e){}}
 function dtIsOn(){if(!dtLoaded)dtLoad();return dtCur===1}
 function dtRow(){const on=dtIsOn();
- return stRow('dtw','PLAY DETAIL',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-dt="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'WHEN ON, EACH RESULT BANNER ALSO SHOWS THE PLAY AND DEFENSE, WHO GOT THE BALL, THE YARDS AND WHO MADE THE STOP. OFF SHOWS ONLY THE RESULT.')}
+ return stRow('dtw','PLAY DETAIL',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-dt="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'THE RESULT BANNER ALSO SHOWS THE PLAY, THE DEFENSE AND WHO MADE THE STOP.')}
 function dtSync(){try{const on=dtIsOn();document.querySelectorAll('.dtw [data-dt]').forEach(b=>{const v=b.dataset.dt==='1'===on;b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function dtSet(v){if(!dtLoaded)dtLoad();dtCur=v?1:0;
  try{localStorage.setItem(DT_KEY,JSON.stringify({v:1,on:dtCur}))}catch(e){}
@@ -6874,8 +7062,8 @@ function pvSet(v){if(!pvLoaded)pvLoad();pvCur=v?1:0;
  pvSync()}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pv]');if(b)pvSet(b.dataset.pv==='1')}catch(x){}});
 /* ----- v2.40: TIMEOUTS and HIT EFFECTS, two per-device on/off settings in localStorage ('pixelPigskin.timeouts', 'pixelPigskin.hitfx') = {v:1,on:0|1}. Default ON; missing, unreadable or unknown = ON. Never part of a save, backup code, export, cloud copy or report. ----- */
-const V240={to:{key:'pixelPigskin.timeouts',cls:'tow',label:'TIMEOUTS',cur:1,ld:false,note:'WHEN ON, EACH TEAM HAS 3 TIMEOUTS A HALF. CALL ONE FROM THE MENU BEFORE A SNAP, OR WITH THE TIMEOUT BUTTON BY THE CLOCK IN THE LAST 2 MINUTES OF A HALF. A TIMEOUT STOPS THE CLOCK. THE OTHER TEAM USES ITS OWN WHEN IT IS BEHIND LATE IN A HALF. NOT USED IN ONLINE GAMES OR OVERTIME. TAKES EFFECT AT ONCE.'},
- sn:{key:'pixelPigskin.scouting',cls:'snw',label:'SCOUTING NOTE',cur:1,ld:false,note:'WHEN ON, A LINE UNDER THE OPPONENT\'S NAME TELLS HOW THAT TEAM PLAYS (FOR EXAMPLE RUNS A LOT, BLITZES A LOT). IT SHOWS ONLY FOR A TEAM WITH A PERSONALITY. TAKES EFFECT AT ONCE.'},
+const V240={to:{key:'pixelPigskin.timeouts',cls:'tow',label:'TIMEOUTS',cur:1,ld:false,note:'3 TIMEOUTS A HALF. CALL ONE FROM THE MENU BEFORE A SNAP, OR FROM THE CLOCK BUTTON IN THE LAST 2 MINUTES. NOT IN ONLINE GAMES OR OVERTIME.'},
+ sn:{key:'pixelPigskin.scouting',cls:'snw',label:'SCOUTING NOTE',cur:1,ld:false,note:'A LINE UNDER THE OPPONENT\'S NAME SAYS HOW THAT TEAM PLAYS (ONLY FOR A TEAM WITH A PERSONALITY).'},
  hx:{key:'pixelPigskin.hitfx',cls:'hxw',label:'HIT EFFECTS',cur:1,ld:false,note:'WHEN ON, A TACKLED PLAYER FLASHES WHITE AND THE FIELD SHAKES A LITTLE. ALWAYS OFF WHEN YOUR DEVICE ASKS FOR REDUCED MOTION. TAKES EFFECT AT ONCE.'}};
 function v24Load(k){const o=V240[k];o.ld=true;try{const j=JSON.parse(localStorage.getItem(o.key)||'null');if(j&&j.v===1&&(j.on===0||j.on===1))o.cur=j.on}catch(e){}}
 function v24On(k){const o=V240[k];if(!o.ld)v24Load(k);return o.cur===1}
@@ -6925,7 +7113,7 @@ function hpCards(where){const C=[['P','PASS',`DRAG THE QB BACK AND LET GO. PULL 
  const tail=where==='MENU'?'Settings are in MENU > SETTINGS.':'Settings are in SETTINGS.'; /* already in sentence case (sc would lower MORE) */
  return`<div class="hpcs">${C.map(c=>`<div class="hpc"><i class="hpi" aria-hidden="true">${c[0]}</i><h4>${c[1]}</h4><p>${sc(c[2])}</p></div>`).join('')}</div><p class="hpn">${tail}</p><p class="hpn hpk">P pass snap - R run - 1-5 quick throw - B bullet - C play call - K punt - F field goal - up/down or W/S steer - space or shift juke - M mute</p>`}
 const HP_TAIL=`<h4>ON A PHONE</h4><p>${sc(`HOLD YOUR PHONE SIDEWAYS. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER.`)}</p>
-<h4>LINKED LEAGUE</h4><p>${sc(`A LINKED LEAGUE IS A LEAGUE YOUR COMMISSIONER RUNS FOR SEVERAL FRIENDS. MY LEAGUES, JOIN LEAGUE: TYPE THE 6-CHARACTER CODE, PICK AN OPEN TEAM.`)}</p>
+<h4>LINKED LEAGUE</h4><p>${sc(`A LINKED LEAGUE IS A LEAGUE YOUR COMMISSIONER RUNS FOR SEVERAL FRIENDS. MY LEAGUES, JOIN LEAGUE: TYPE THE 5-DIGIT CODE (OLDER LEAGUES: 6 LETTERS AND DIGITS), PICK AN OPEN TEAM.`)}</p>
 <p>${sc(`PLAY YOUR GAME AS USUAL. WHEN IT ENDS THE RESULT IS SENT TO THE COMMISSIONER. NO CONNECTION: IT WAITS ON YOUR DEVICE AND IS SENT LATER. THE LEAGUE MOVES ON WHEN THE COMMISSIONER MOVES IT, AND HIS RESULT IS THE REAL ONE.`)}</p>
 <p>${sc(`UPGRADES YOU BUY GO TO YOUR TEAM IN THE CLOUD. LEAVE LEAGUE FREES YOUR TEAM AND KEEPS THE LEAGUE ON THIS DEVICE AS A LOCAL LEAGUE.`)}</p>`;
 const HP_TEXT=()=>`<div class="hph"><h1 class="mh">HOW TO PLAY</h1><button class="btn" data-hp="close">CLOSE</button></div><div class="hpt">${hpCards('MENU')}${HP_TAIL}</div>`;
@@ -6955,7 +7143,7 @@ function xpDraw(msg){const e=xpPanel();if(!G)return;
  const m=msg?`<div class="sm" style="color:#ffd400" id="xpm">${sc(`${hmEsc(msg)}`)}</div>`:'<div id="xpm"></div>';
  e.innerHTML=XP.v==='ask'
   ?`<div class="xpc"><h1 class="mh">ABANDON GAME?</h1><div class="sm" style="line-height:1.7">${sc(`THIS GAME WILL NOT COUNT.${S.sbx?'':' THE SAVED GAME WILL BE DELETED.'}`)}</div><div class="row"><button class="btn" data-xp="no">NO</button><button class="btn alt" data-xp="yes">YES</button></div></div>`
-  :`<div class="xpc"><h1 class="mh">LEAVE THIS GAME?</h1><div class="sm">${sc(`${G.home===false?'AT':'VS'} ${hmEsc(tn(G.opp.name))}`)}</div><div style="font-size:1.3em">${hmEsc(S.name.slice(0,12))} ${G.me} - ${G.op} ${hmEsc(G.opp.name.slice(0,12))}</div><div class="sm">${sc(`${xpQ(G)}`)}</div>${stGroup()}${m}
+  :`<div class="xpc"><h1 class="mh">LEAVE THIS GAME?</h1><div class="sm">${sc(`${G.home===false?'AT':'VS'} ${hmEsc(tn(G.opp.name))}`)}</div><div style="font-size:1.3em">${hmEsc(S.name.slice(0,12))} ${G.me} - ${G.op} ${hmEsc(G.opp.name.slice(0,12))}</div><div class="sm">${sc(`${xpQ(G)}`)}</div>${stGroup()}${dfCard()}${m}
   ${S.sbx||G.online||G.mode!=='presnap'?'':'<button class="btn" data-xp="save">SAVE AND EXIT</button>'}${G.online?'<button class="btn alt" data-xp="olleave">LEAVE GAME</button>':'<button class="btn alt" data-xp="abandon">ABANDON GAME</button>'}<button class="btn alt" data-xp="keep">KEEP PLAYING</button></div>`}
 function xpOpen(viaPause){if(XP.on||HP.on||PC.on||DS.on||!G||(viaPause!==true&&G.mode!=='presnap')||document.querySelector('#app .screen.on'))return; /* v2.06: LEAVE GAME on the PAUSE sheet (or the turn prompt's EXIT) opens it at any moment; SAVE AND EXIT is offered at a pre-snap only */
  try{XP.v='main';XP.fromPz=viaPause===true&&GPZ.on;XP.on=true;xpDraw();const e=$('xp');e.classList.add('on');e.scrollTop=0}catch(x){XP.on=false}}
@@ -7333,7 +7521,7 @@ function hbDiv(L){const t=L.teams[L.me],cf=lgCfg(L),ids=lgOrder(lgDivIds(t.conf,
 /* ----- UPGRADES (v2.05): team ratings and players on ONE screen, one credits line. Was COACH ROOM plus ROSTER. ----- */
 function openCoach(){
  const n=hbBuy(),o=ensureRo();
- $('coach').innerHTML=`<div class="sm hbcr">${sc(`CREDITS ${S.credits}. ${n?n+' UPGRADE'+(n>1?'S':'')+' COST '+S.credits+' OR LESS.':S.credits?'NOT ENOUGH CREDITS FOR ANOTHER UPGRADE.':'NO CREDITS LEFT.'} EARN MORE AFTER EVERY GAME. COST IS THE RATING x 0.7, ROUNDED UP.`)}</div>${S.std&&S.std.dp==='full'?`<div class="sm hbnt">${sc('FULL LEAGUE: CREDITS GO TO YOUR STARTERS ONLY. IF YOU MOVE AN UPGRADED STARTER DOWN THE DEPTH CHART, THE CREDITS YOU SPENT ON HIM HELP NOBODY.')}</div>`:''}
+ $('coach').innerHTML=`<div class="sm hbcr">${sc(`CREDITS ${S.credits}. ${n?n+' UPGRADE'+(n>1?'S':'')+' COST '+S.credits+' OR LESS.':S.credits?'NOT ENOUGH CREDITS FOR ANOTHER UPGRADE.':'NO CREDITS LEFT.'} EARN MORE AFTER EVERY GAME. COST IS THE RATING x 0.7, ROUNDED UP.`)}</div><div class="sm hbcr">${sc(`UPGRADES MAKE OPPONENTS PLAY HARDER.`)}</div>${S.std&&S.std.dp==='full'?`<div class="sm hbnt">${sc('FULL LEAGUE: CREDITS GO TO YOUR STARTERS ONLY. IF YOU MOVE AN UPGRADED STARTER DOWN THE DEPTH CHART, THE CREDITS YOU SPENT ON HIM HELP NOBODY.')}</div>`:''}
  <div class="upg"><div class="card hbw"><h3>TEAM RATINGS</h3>${RK.map(k=>{const v=S.r[k],mx=v>=10,c=upCost(v);return`<div class="hbu"><div class="hbl"><b>${HB_BL[k][0]}</b><span class="sm">${sc(`${HB_BL[k][1]}`)}</span></div><div class="up"><b>${RL[k]}</b>${pips(v)}<span class="sm" style="width:3em;text-align:right">${stdR1(v)}/10</span><button class="btn xs alt buy" data-up="${k}" ${mx||S.credits<c?'disabled':''}>${mx?'MAX':S.credits<c?'NEED '+c:'<b class="gn">+'+c+'</b>'}</button></div></div>`}).join('')}</div>
  <div class="card hbw"><h3>PLAYERS</h3>${ROS_DEF().map(c=>`<div class="hbu"><div class="hbl"><b>${c.h} - ${hmEsc(c.who||'')}</b></div>${c.st.map(([p,l,d])=>{const v=roGet(o,p),mx=v>=10;return`<div class="up"><b>${l}</b>${pips(v)}<button class="btn xs alt buy" data-ru="${p}" ${mx||S.credits<upCost(v)?'disabled':''}>${mx?'MAX':S.credits<upCost(v)?'NEED '+upCost(v):'<b class="gn">+'+upCost(v)+'</b>'}</button></div><div class="sm hbnt">${sc(`${d(v)}`)}</div>`}).join('')}</div>`).join('')}</div></div>`;
  show('coach')}
@@ -7357,9 +7545,10 @@ $('gset').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   else if(a==='upg'||a==='upgyes'||a==='upgno')xoUpTap(a);   /* v2.60: UPGRADE TO FULL */
   return}
  else if(d.ln){lnHubClick(d.ln)}
- else if(d.dl){S.diff=clamp(DIFF()+ +d.dl,1,10);save();openSet()}
- else if(d.dir!=null){S.flip=d.dir==='1';save();openSet()}
- else if(d.q){S.qLen=+d.q;save();openSet()}
+ else if(d.dl){S.diff=clamp(DIFF()+ +d.dl,1,10);save();lnXMark(S);openSet()}
+ else if(d.dd){S.dd=clamp(DD()+ +d.dd,-5,5);save();lnXMark(S);openSet()}  /* v2.66: the DEFENSE dial */
+ else if(d.dir!=null){S.flip=d.dir==='1';save();lnXMark(S);openSet()}
+ else if(d.q){S.qLen=+d.q;save();lnXMark(S);openSet()}
  else if(d.rl!=null&&S.std){stdSetRelief(d.rl==='1');openSet()}
  else if(d.dv!=null){drvSet(d.dv==='1');openSet()}};
 /* ---------- v2.45 ROSTER (Standard leagues, every shape) and the injury lines. A screen of its own, TEAM > ROSTER: each starter of MY team with position, name, age, rating (one decimal), a scout's 1 to 5 star grade of his potential (never the exact number), XP this season and the change since last season; a tap opens his card with his career by season. Nothing here changes a league: it only reads S.std (and S.pv, S.yp, S.gl). Names are never put through sc() (it would lower-case them). ---------- */
@@ -7967,6 +8156,7 @@ function hsLgBody(){
  const s=S;let h=`<div class="card hbw"><h3>THIS LEAGUE</h3>
  <div class="stw"><div class="row"><span class="sm">${sc(`DRIVE`)}</span><button class="btn xs ${s.flip!==false?'alt':'sel'}" data-dir="0">RIGHT &gt;</button><button class="btn xs ${s.flip!==false?'sel':'alt'}" data-dir="1">&lt; LEFT</button></div><div class="sm spdn">${sc(`WHICH WAY YOUR OFFENSE DRIVES ON SCREEN.`)}</div></div>
  <div class="stw"><div class="row"><span class="sm">${sc(`LEVEL`)}</span><button class="btn xs alt" data-dl="-1">-</button><span class="sm">${sc(`${DIFF()} ${dName()}`)}</span><button class="btn xs alt" data-dl="1">+</button></div><div class="sm spdn">${sc(`HOW HARD THE OPPONENT PLAYS. IT COUNTS FOR THE RECORD.`)}</div></div>
+ <div class="stw"><div class="row"><span class="sm">${sc(`DEFENSE`)}</span><button class="btn xs alt" data-dd="-1">-</button><span class="sm">${sc(DD()>0?'+'+DD():DD()===0?'0 NORMAL':String(DD()))}</span><button class="btn xs alt" data-dd="1">+</button></div><div class="sm spdn">${sc(`HOW GOOD YOUR DEFENDERS ARE, -5 TO +5. + MAKES THEM FASTER, QUICKER TO REACT AND BETTER AT THE PASS RUSH. - MAKES THEM WORSE. 0 IS THE NORMAL GAME. IT DOES NOT CHANGE HOW MUCH THE OTHER TEAM SCORES.`)}</div></div>
  ${s.std?`<div class="stw"><div class="row"><span class="sm">${sc(`RELIEF`)}</span><button class="btn xs ${stdRelief()?'sel':'alt'}" data-rl="1">ON</button><button class="btn xs ${stdRelief()?'alt':'sel'}" data-rl="0">OFF</button></div><div class="sm spdn">${sc(`EASIER GAMES FOR A WEAK TEAM: IF YOUR TEAM IS WEAKER THAN THE LEAGUE AVERAGE, THE OPPONENT PLAYS A LITTLE WEAKER. TAKES EFFECT AT THE NEXT DRIVE.`)}</div></div>`:''}
  <div class="stw"><div class="row"><span class="sm">${sc(`OPPONENT DRIVES`)}</span><button class="btn xs ${drvPref()?'sel':'alt'}" data-dv="1" aria-pressed="${drvPref()}">NEW</button><button class="btn xs ${drvPref()?'alt':'sel'}" data-dv="0" aria-pressed="${!drvPref()}">CLASSIC</button></div><div class="sm spdn">${sc(`NEW PLAYS THE OPPONENT LIKE A REAL TEAM: A PASSING TEAM THROWS, A RUNNING TEAM RUNS. CLASSIC IS THE OLD WAY. STARTS WITH YOUR NEXT GAME.`)}</div></div>
  <div class="stw"><div class="row"><span class="sm">${sc(`QUARTER`)}</span>${[60,90,150].map(q=>`<button class="btn xs ${s.qLen===q?'sel':'alt'}" data-q="${q}">${q}S</button>`).join('')}</div><div class="sm spdn">${sc(`HOW LONG EACH QUARTER RUNS.`)}</div></div></div>`;
@@ -8013,9 +8203,9 @@ $('book').onclick=e=>{const b=e.target.closest('button');if(!b)return;
    The game runs on a throwaway copy of the league (S.sbx=1): nothing is saved, no record, no credits, no game log, no saved-game snapshot, and your real leagues are not touched.
    Only the picker's own settings are remembered, under pixelPigskin.exh. The exhibition inside a league (EXHIBITION on the hub) is unchanged. ---------- */
 const XH_KEY='pixelPigskin.exh',DNM=['ROOKIE','ROOKIE','EASY','EASY','PRO','HARD','HARD','ALL-PRO','ALL-PRO','LEGEND'];
-const XH={src:null,me:null,opp:null,site:true,q:90,flip:true,diff:5,drafts:{},cache:{},prev:null,ul:{},more:false,on:false,play:'full',dfa:true};   /* v2.53: ul = the uniforms picked on the EXHIBITION screen (in memory only, key 'league:team'); more / on = the settings card and the ONLINE card are open */
-try{const o=JSON.parse(lsGet(XH_KEY)||'null');if(o&&o.v===1){if(typeof o.src==='string')XH.src=o.src;if(o.site===true||o.site===false||o.site===null)XH.site=o.site;if([60,90,150].includes(o.q))XH.q=o.q;XH.flip=o.flip!==false;if(o.diff>=1&&o.diff<=10)XH.diff=Math.round(o.diff)}}catch(e){}
-const xhSave=()=>lsSet(XH_KEY,JSON.stringify({v:1,src:XH.src,site:XH.site,q:XH.q,flip:XH.flip,diff:XH.diff}));
+const XH={src:null,me:null,opp:null,site:true,q:90,flip:true,diff:5,dd:0,drafts:{},cache:{},prev:null,ul:{},more:false,on:false,play:'full',dfa:true};   /* v2.53: ul = the uniforms picked on the EXHIBITION screen (in memory only, key 'league:team'); more / on = the settings card and the ONLINE card are open */
+try{const o=JSON.parse(lsGet(XH_KEY)||'null');if(o&&o.v===1){if(typeof o.src==='string')XH.src=o.src;if(o.site===true||o.site===false||o.site===null)XH.site=o.site;if([60,90,150].includes(o.q))XH.q=o.q;XH.flip=o.flip!==false;if(o.diff>=1&&o.diff<=10)XH.diff=Math.round(o.diff);if(o.dd>=-5&&o.dd<=5)XH.dd=Math.round(o.dd)}}catch(e){}
+const xhSave=()=>lsSet(XH_KEY,JSON.stringify({v:1,src:XH.src,site:XH.site,q:XH.q,flip:XH.flip,diff:XH.diff,dd:XH.dd}));
 /* the leagues you can pick from: saved leagues (not the old classic ones) and the two formats */
 const xhSaved=()=>rdIdx().filter(e=>/FORMAT/.test(e.fmt||''));
 function xhLeague(){
@@ -8047,7 +8237,7 @@ function hmExh(){
  <div class="row"><span class="sm" style="width:6em">${sc(`RIGHT TEAM`)}</span><select id="xhO" style="min-width:28em;max-width:100%">${xhOpts(sel,x.opp,x.me)}</select><button class="btn xs alt" data-xh="rnd">RANDOM</button></div><div class="row" style="margin-top:.9em">${persBtn('ex','data-xh="pers"')}</div>${scoutHtml(persRec(PERS.ex))}</div>
  <div class="card" ${card}><h3>GAME SETTINGS</h3><div class="row"><span class="sm">${sc(`DRIVE:`)}</span><button class="btn xs ${x.flip?'alt':'sel'}" data-xh="d0">RIGHT &gt;</button><button class="btn xs ${x.flip?'sel':'alt'}" data-xh="d1">&lt; LEFT</button><span class="sm">${sc(`QUARTER:`)}</span>${[60,90,150].map(q=>`<button class="btn xs ${x.q===q?'sel':'alt'}" data-xh="q${q}">${q}S</button>`).join('')}</div>
  <div class="row" style="margin-top:.5em"><span class="sm">${sc(`SITE:`)}</span>${[[true,'HOME'],[false,'AWAY'],[null,'NEUTRAL']].map(([v,t])=>`<button class="btn xs ${x.site===v?'sel':'alt'}" data-xh="s${v}">${t}</button>`).join('')}</div>
- <div class="row" style="margin-top:.9em"><span class="sm">${sc(`LEVEL:`)}</span><button class="btn xs alt" data-xh="dl-1">-</button><span class="sm">${sc(`${x.diff} ${DNM[x.diff-1]}`)}</span><button class="btn xs alt" data-xh="dl1">+</button></div></div>`:'';
+ <div class="row" style="margin-top:.9em"><span class="sm">${sc(`LEVEL (5 = EVEN):`)}</span><button class="btn xs alt" data-xh="dl-1">-</button><span class="sm">${sc(`${x.diff} ${DNM[x.diff-1]}`)}</span><button class="btn xs alt" data-xh="dl1">+</button></div><div class="row" style="margin-top:.5em"><span class="sm">${sc(`DEFENSE (0 = NORMAL):`)}</span><button class="btn xs alt" data-xh="dd-1">-</button><span class="sm">${sc(`${(x.dd||0)>0?'+':''}${x.dd||0}`)}</span><button class="btn xs alt" data-xh="dd1">+</button></div></div>`:'';
  return`<div class="row" style="width:100%;max-width:40em;justify-content:flex-start"><span class="sm">${sc(`LEAGUE`)}</span><select id="xhS" style="flex:1 1 14em;min-width:0;max-width:100%">${leagueOpts}</select>${sel.id?'':'<button class="btn xs alt" data-xh="reroll">NEW TEAMS</button>'}</div>
  <div class="sm" style="max-width:40em">${sc(`${hmEsc(sel.cf.info)}`)}</div>
  ${foHtmlArrows('exh',tm(x.me,0),tm(x.opp,1))}
@@ -8066,7 +8256,7 @@ function xhBuild(){
  L.me=XH.me;s.name=t.name;
  [XH.me,XH.opp].forEach(i=>{const p=XH.ul[XH.src+':'+i],tt=L.teams[i];if(p&&tt){czWd(tt);CZ_C.forEach(([k])=>{tt.wd.sel[k]=Math.max(0,Math.min(p[k],tt.wd[k].length-1))})}}); /* v2.53: the uniforms picked on the EXHIBITION screen go on the throwaway copy */
  if(!keep){s.r={qb:t.off,wr:t.off,rb:t.off,ol:t.off,def:t.def,k:(t.off+t.def)/2};delete s.ro;delete s.uni;s.names=nmRoster()}
- delete s.id;s.sbx=1;s.qLen=XH.q;s.flip=XH.flip;s.diff=XH.diff;
+ delete s.id;s.sbx=1;s.qLen=XH.q;s.flip=XH.flip;s.diff=XH.diff;s.dd=XH.dd||0;
  return s}
 /* v2.50: first launch QUICK START (v2.51: the title screen's QUICK GAME is the same call, xhQuick). Device key pixelPigskin.qs = 1 once the first quick game was started (never in saves, backups or reports). */
 const QS_KEY='pixelPigskin.qs';
@@ -8095,6 +8285,7 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest&&e.target.closes
  else if(v==='d0'||v==='d1'){XH.flip=v==='d1';xhSave()}
  else if(v[0]==='q'){XH.q=+v.slice(1);xhSave()}
  else if(v[0]==='s'&&v.length>1){XH.site=v==='strue'?true:v==='sfalse'?false:null;xhSave()}
+ else if(v==='dd-1'||v==='dd1'){XH.dd=clamp((XH.dd||0)+ +v.slice(2),-5,5);xhSave()}
  else if(v[0]==='d'&&v[1]==='l'){XH.diff=clamp(XH.diff+ +v.slice(2),1,10);xhSave()}
  if(v==='reroll'){XH.me=null;XH.opp=null}
  renderHome()});
@@ -8740,7 +8931,7 @@ function formation(){
 const fgDist=()=>117-G.los;
 const fgPct=()=>clamp(.97-Math.max(0,fgDist()-28)*.022+((RO().k.acc+RO().k.rng)/2-5)*.02,.03,.98);
 function setPresnap(){if(halfDue())return showHalf(secondHalf);if(OL.on&&!OL.go)return olSnap();formation();G.mode='presnap';G.poss='me';updCtl();gsWrite()}
-/* v1.50: with 30 seconds or less left in a half, or in the game, you can kick a field goal on any down. The kick is the last play of the half or game */
+/* v1.50: with 30 seconds or less left in a half, or in the game, you can kick a field goal on any down (v2.62: the kick takes 5 seconds, it no longer ends the half or game by itself) */
 function lateKick(){if(!G||G.ot)return null;const h=G.qLen*2;if(!G.half&&G.clock>h&&G.clock-h<=30)return'half';if(G.half&&G.clock>0&&G.clock<=30)return'end';return null}
 function updCtl(){ /* v2.06: the old button row is gone; what is left is the work that happens when a moment changes. The DOM banner and the corner button follow the game state every frame (ghUpdate in p4.js). */
  const pre=G.mode==='presnap';
@@ -8955,7 +9146,7 @@ function updateLive(dt){
    G.rush.forEach((d,i)=>{d.x=d.x0+(q.x+.9-d.x0)*e;d.y=d.y0+(q.y+(i-(G.rush.length-1)/2)*.8-d.y0)*e;d.vx=k>0?-3:0})}
   for(const[d,r]of G.cover){
    if(p.t<d.delay){d.vx=2.5;d.vy=0;mv(d,dt)}
-   else if(p.phase==='air'&&p.dtrks&&p.dtrks.includes(d)){steer(d,p.land.x,p.land.y,G.wrS*1.15*PRE_DEF,45,dt);mv(d,dt)}
+   else if(p.phase==='air'&&p.dtrks&&p.dtrks.includes(d)){steer(d,p.land.x,p.land.y,G.wrS*1.15*PRE_DEF*dTrk(),45,dt);mv(d,dt)}
    else if(p.phase==='air'&&dst(d,p.land)<5){steer(d,p.land.x,p.land.y,d.spd*.85,30,dt);mv(d,dt)}
    else{steer(d,r.x+1.1,r.y,(r.spd||d.spd)*PRE_DEF*(r===G.recs[4]&&G.lb.includes(d)?.9:1),36,dt);mv(d,dt)}} /* v1.74: man coverage matches the covered receiver's speed */ /* v1.62: a linebacker covering the TE is a little slower than a corner on a wideout */
   for(const[d,z]of G.zone)zoneStep(d,z,p,dt);
@@ -8973,7 +9164,7 @@ function updateLive(dt){
  }
 }
 const CATCH_BASE=.70,INT_OPEN=.80,INT_FAIL=.28, /* v1.86: receivers catch more (base .60 to .70); a defender with no receiver near the ball picks it about 75% of the time (was ~20%); a contested ball ends as an interception about 10% of the time (was ~7%) */
-BUL={spd:1.8,rng:.7,rad:.88,pc:.12}, /* v1.47 bullet pass: much faster ball, shorter range, smaller ring and a lower catch chance */
+BUL={spd:1.8,rng:.7,rad:.88,pc:.12,sg:1.8,sg0:.35}, /* v1.47 bullet pass: much faster ball, shorter range, smaller ring and a lower catch chance */
 catchR=()=>clamp(1.02+.12*RO().qb.acc,.9,2.5)*(G&&G.bullet?BUL.rad:1); /* v1.46: the catch ring grows with the QB's accuracy (1.5 yards at 4) */
 const maxThrow=()=>(28+3*RO().qb.arm)*(G&&G.bullet?BUL.rng:1); /* v1.46: how far the QB can throw (40 yards at arm 4) */
 function limitThrow(x,y){const q=G.qb,m=maxThrow(),d=Math.hypot(x-q.x,y-q.y);return d>m?{x:q.x+(x-q.x)*m/d,y:q.y+(y-q.y)*m/d}:{x,y}} /* the landing ring and the catch radius in yards (v1.36, was 3.6); base of the catch chance (was .56) */
@@ -8995,16 +9186,16 @@ function predictRec(r,t){
  return{x,y:clamp(y,.5,39.5)}}
 const ballK=()=>1+(gameSpeed()-.61)*.6; /* v1.90: the faster the game speed step, the faster the ball flies (v2.30: slider 1 = .93, 3 = 1.0, 10 = 1.23) */
 const THROW_K=.95; /* v1.95: every thrown ball is about 5% slower (normal and bullet, all game speeds) */
-const throwSpd=()=>(20+RO().qb.arm*2.2)*(G&&G.bullet?BUL.spd:1.15)*ballK()*THROW_K;
+const throwSpd=()=>(20+4*2.2)*(G&&G.bullet?BUL.spd:1.15)*ballK()*THROW_K;
 /* v1.61: a pass to a spot more than 10 yards past the line floats: the ball slows up to 18% and the arc gets up to 90% higher (full effect at 25 yards; never on a bullet) */
-const floatF=x=>G&&!G.bullet?clamp((x-G.los-10)/15,0,1):0,airSpd=x=>throwSpd()*(1-.18*floatF(x)); /* v1.49/1.50: normal passes are 15% faster (the bullet is unchanged) */
+const floatF=x=>G&&!G.bullet?clamp((x-G.los-10)/15,0,1):0,airSpd=x=>throwSpd()*(1-.18*floatF(x)); /* v2.62: ARM STRENGTH NO LONGER SPEEDS THE BALL (owner playtest: a stronger arm made the ball too fast to play); it only adds range, so every QB throws at the speed of an arm-4 QB. v1.49/1.50: normal passes are 15% faster (the bullet is unchanged) */
 function toggleBullet(){if(!G||G.mode!=='live'||!G.play||G.play.phase!=='back'||G.play.type!=='pass')return;G.bullet=!G.bullet;updCtl()}
 function leadPoint(r){const q=G.qb;let t=dst(q,r)/airSpd(r.x),p={x:r.x,y:r.y};for(let i=0;i<4;i++){p=predictRec(r,t);t=Math.max(.3,dst(q,p)/airSpd(p.x))}return p}
 function throwTo(r){if(!G||G.mode!=='live'||!G.play||G.play.phase!=='back'||!r)return;const p=leadPoint(r);G.play.it=r;throwAt(p.x,p.y)}
 function throwAt(lx,ly){
  const p=G&&G.play;if(!p||G.mode!=='live'||p.phase!=='back')return;
  {const t=limitThrow(lx,ly);lx=t.x;ly=t.y}
- const q=G.qb,d0=Math.max(1,Math.hypot(lx-q.x,ly-q.y)),sg=(.2+(10-RO().qb.acc)*.06)*(.5+d0/30);
+ const q=G.qb,d0=Math.max(1,Math.hypot(lx-q.x,ly-q.y)),sg0=(.2+(10-RO().qb.acc)*.06)*(.5+d0/30),sg=G.bullet?sg0*BUL.sg+BUL.sg0:sg0; /* v2.62: a bullet pass is less accurate: the landing spot scatters 1.8 times as wide plus a third of a yard */
  const L={x:Math.max(q.x-3,lx+(Math.random()-.5)*2*sg),y:clamp(ly+(Math.random()-.5)*2*sg,.3,39.7)};
  const d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y));
  p.phase='air';p.tt=p.t;updCtl();p.land=L;p.ball={x:q.x,y:q.y,z:0,sx:q.x,sy:q.y,d0:d,t:0,fl:floatF(L.x),dur:Math.max(.3,d/airSpd(L.x))};sfx('throw')}
@@ -9141,7 +9332,7 @@ function endPlay(kind,x){
  else{G.los=nl;G.down++;
   if(G.down>4){showBanner('TURNOVER ON DOWNS','',1.4,()=>oppPossession(100-nl),'#ff6b6b');sfx('bad');return}
   sub=ORD[G.down-1]+' & '+togo()+' - '+spotTxt(nl)}
- G.ro=0;if(!stop&&!G.hold){const c0=G.clock;G.clock=Math.max(0,c0-3);G.ro=c0-G.clock} /* v2.40: remember the run-off, a timeout before the next snap gives it back */
+ G.ro=0;if(!stop&&!G.hold){const c0=G.clock;G.clock=Math.max(0,c0-5);G.ro=c0-G.clock} /* v2.62: a play that ends in bounds runs 5 seconds off the clock (was 3). v2.40: remember the run-off, a timeout before the next snap gives it back */
  showBanner(title,sub,1.0,continueDrive)}
 function continueDrive(){if(G.clock<=0)timeUp();else setPresnap()}
 function scoreTD(){
@@ -9291,7 +9482,7 @@ function teamPower(){return S&&S.std?stdPower():upSpent()}
 function upShift(){const t=teamPower();return t>=0?Math.min(UPCAP,UPSHIFT*t/100):Math.max(RELIEF_CAP,RELIEF_SLOPE*t/100)}
 function simOpp(start,call){
  const o=G.opp,edge=o.off-S.r.def,fb=(start-25)*(start>25?.0100:.0075),fbF=(start-25)*(start>25?.0033:.0025); /* v1.59: where the drive starts matters about twice as much for scoring; v1.95: a good start (past their own 25) is worth about a third more (.0100 TD and .0033 FG per yard); a bad start is unchanged */
- const k=DK(); /* v1.53: difficulty also moves the opponent's scoring drives (5 = unchanged) */
+ const k=DK()-EVEN; /* v1.53: difficulty also moves the opponent's scoring drives. v2.65: shifted by EVEN (df.js): level 5 is now even, not 'unchanged' */
  /* v1.55: a better opponent offense: higher base chances, a steeper rating edge, a two-minute drill when it trails late and clock-killing when it leads */
  const late=G.clock<=G.qLen*1.2,trail=G.op<G.me,lead=G.op>G.me;
  const ha=G.home===false?.025:G.home===true?-.025:0; /* v1.56: the opponent scores a little less on your field */
@@ -9334,7 +9525,7 @@ function drvCtx(start,call){
   start,qLen:G.qLen,clockGame:G.clock,clockHalf:G.ot?undefined:G.clock-line,diff:G.op-G.me,ot:!!G.ot,
   home:G.home===true?-1:G.home===false?1:0,                       /* home flag from the OPPONENT's side: simOpp's +.025 when G.home === false */
   timeouts:{off:0,def:(G.to&&toIsOn()&&!OL.on&&!G.online)?Math.max(0,G.to.me|0):0}, /* v2.59: lg-drive 1.5 reads MY timeouts (def) to decide whether the other side can kneel the game out */
-  tilt:{k:DK(),sh:upShift(),call:call?{id:call.sch,family:DC_FAM[call.sch],style:call.style}:null},
+  tilt:{k:DK()-EVEN,sh:upShift(),call:call?{id:call.sch,family:DC_FAM[call.sch],style:call.style}:null},
   driveStyle:so&&call?call.style:null,keepPlays:true}}
 function simOppDrv(start,call){
  const ctx=drvCtx(start,call),d=LGD.simDrive(ctx,drvRng()),L=d.plays||[],sub=d.sub,n0=L.length;
@@ -9520,11 +9711,11 @@ function kickFire(dx,dy){
  const sxk=a.type==='xp'?110-a.dist:G.los-7;
  G.st[a.type==='xp'?'xp':'fg'][1]++;if(ok)G.st[a.type==='xp'?'xp':'fg'][0]++;
  G.kick={type:a.type,dist:a.dist,t:0,dur:1.5,ok,sx:sxk,fx:short?sxk+reach:110,fy:20+(short?off*reach/a.dist:off)};
- G.ka=null;ctrl.kaim=null;G.mode='kick';if(a.type==='fg')G.clock=Math.max(0,G.clock-4);sfx('throw')}
+ G.ka=null;ctrl.kaim=null;G.mode='kick';if(a.type==='fg'){const fl=G.fgl==='half'?G.qLen*2:0;G.clock=Math.max(fl,G.clock-5);G.fgl=null}sfx('throw')} /* v2.62: a field goal runs 5 seconds off the clock; a late kick no longer ends the half or the game by itself (the half stops at the halftime line, the game at 0) */
 function doKick(type){
  if(!G||G.mode!=='presnap')return;
  hnKick();
- if(type==='fg'){const lk=lateKick();if(lk)G.clock=lk==='half'?G.qLen*2:0;startKickAim('fg');return}
+ if(type==='fg'){G.fgl=lateKick();startKickAim('fg');return}
  const l=G.los,k={type,t:0,dur:1.8},net=clamp(34+RO().k.rng*1.7+rnd(-5,7),24,64);
  k.sx=l-6;k.land=l+net;k.tb=k.land>=100;k.fx=Math.min(k.land,108);k.fy=20+rnd(-5,5);
  G.kick=k;G.mode='kick';G.clock=Math.max(0,G.clock-4);updCtl();sfx('throw')}
@@ -10289,12 +10480,16 @@ function memLean(){
 function pickWeighted(){const b=defBlitz(),L=memLean();if(G)G.lh=L?L.hint:null;let t=0;for(const s of DEFD)t+=(s.w||1)*defLean(s,b)*(L?L.mult(s):1);let r=Math.random()*t;for(const s of DEFD){r-=(s.w||1)*defLean(s,b)*(L?L.mult(s):1);if(r<=0)return s}return DEFD[0]}
 /* ---------- difficulty (v1.51): 1-10, 5 is the normal game. It only changes the defense ---------- */
 const DIFF=()=>clamp(Math.round(S.diff||5),1,10),DK=()=>DIFF()-5;
+/* v2.66 DEFENSE dial: DD() = S.dd, -5..+5, 0 = today; + makes the defenders better (harder), - worse. It moves ONLY the five defender terms and the smart scheme picker (not simOpp, the drive tilt or EVEN). 0 in DEFENSE ONLY. */
+const DD=()=>G&&G.dfo?0:clamp(Math.round(S&&S.dd||0),-5,5);
+/* v2.65 LEVEL 5 = EVEN: EVEN = opponent-scoring offset; + makes the game easier, - harder; about 1.3 points of margin per unit; level 5 equal teams is set from the BOTS chat's level-even report (claude/pixel-pigskin-bots-level-even.md). It is used in TWO places only (simOpp and the drive context tilt in p3.js; the DIFFICULTY card shows the shifted number) and moves ONLY the opponent's scoring, not DK() itself or the five defense terms. Change it here. */
+const EVEN=-1;
 const DNAMES=['ROOKIE','ROOKIE','EASY','EASY','PRO','HARD','HARD','ALL-PRO','ALL-PRO','LEGEND'],dName=()=>DNAMES[DIFF()-1];
-const dTrk=()=>1+.03*DK();      /* how fast defenders close on the ball in the air */
-const dSpd=()=>G&&G.dfo?1:1+.035*DK();     /* top speed of every defender */
-const dReact=()=>G&&G.dfo?1:1-.06*DK();    /* defenders' reaction delay multiplier */
-const dSack=()=>G&&G.dfo?1:1-.05*DK();     /* sack clock multiplier: lower = quicker pass rush */
-const dDisg=()=>clamp(DISGUISE+.08*DK(),.1,.92);  /* how often the defense shows a disguised look */
+const dTrk=()=>G&&G.dfo?1:1+.03*(DK()+DD());      /* how fast defenders close on the ball in the air (v2.62: now used: the defenders who run to the landing spot, p2.js) */
+const dSpd=()=>G&&G.dfo?1:1+.035*(DK()+DD());     /* top speed of every defender */
+const dReact=()=>G&&G.dfo?1:1-.06*(DK()+DD());    /* defenders' reaction delay multiplier */
+const dSack=()=>G&&G.dfo?1:1-.05*(DK()+DD());     /* sack clock multiplier: lower = quicker pass rush */
+const dDisg=()=>clamp(DISGUISE+.08*(DK()+DD()),.1,.92);  /* how often the defense shows a disguised look */
 /* smarter play calls: a defense score from the down, the distance, the field position and how deep your called play goes */
 function playDepth(){let m=0;for(const r of G.recs){if(!r.path)continue;let x=r.x0;for(const p of r.path)x=Math.max(x,p.x);m=Math.max(m,x-G.los)}return m}
 function defScore(d,c){
@@ -10307,7 +10502,7 @@ function defScore(d,c){
 function pickDef(){
  if(G)G.lh=null;   /* v2.56: the lean hint (see pickWeighted) */
  if(DEFFORCE)return DEFD.find(d=>d.id===DEFFORCE)||pickWeighted();
- const k=DK();if(k===0||!G.recs)return pickWeighted();
+ const k=DK()+DD();if(k===0||!G.recs)return pickWeighted();
  const c={togo:Math.max(0,G.fd-G.los),los:G.los,depth:playDepth()};
  const cand=DEFD.map(d=>({d,s:defScore(d,c)+Math.random()*.3})).sort((a,b)=>b.s-a.s);
  if(k>0){if(Math.random()<Math.min(.75,k*.15))return cand[Math.random()<.7?0:1].d}
@@ -10360,6 +10555,21 @@ function zoneStep(d,z,p,dt){
  if(tgt)steer(d,tgt.x+(deep?2.5:.5),tgt.y,d.spd*(deep?.9:.65),24,dt);
  else steer(d,Math.min(l+z.dep,d.x0+p.t*6,108),z.y,d.spd*.7,22,dt);
  mv(d,dt)}
+
+/* v2.62: DIFFICULTY IN THIS GAME: every factor the level and the upgrades apply right now (SETTINGS in a game, and the leave-game panel) */
+function dfCard(){
+ try{
+  if(!S)return'';
+  const k=DK(),pc=x=>(x>=0?'+':'')+Math.round(x*100)+'%',lv=x=>(x>=0?'+':'')+(Math.round(x*10)/10)+' LEVELS',sh=upShift(),t=teamPower(),ex=!!S.sbx,
+  row=(a,b,c)=>`<div class="dfr"><span>${sc(a)}</span><b>${sc(b)}</b></div>${c?`<div class="sm spdn">${sc(c)}</div>`:''}`;
+  return`<div class="stg dfc"><div class="sm stt">${sc('DIFFICULTY IN THIS GAME')}</div>`+
+   row('LEVEL',DIFF()+' '+dName(),'5 IS THE NORMAL GAME. IT CHANGES THE DEFENSE AND HOW MUCH THE OTHER TEAM SCORES.')+
+   row('DEFENDER SPEED',pc(dSpd()-1))+row('DEFENDER REACTION',dReact()===1?'NORMAL':pc(1/dReact()-1)+' QUICKER')+row('PASS RUSH',pc(1/dSack()-1)+' QUICKER')+row('CLOSING ON THE BALL',pc(dTrk()-1))+row('DISGUISED LOOKS',Math.round(dDisg()*100)+'% OF PLAYS')+
+   row('DEFENSE DIAL',(DD()>0?'+':'')+DD()+(DD()?'':' (NORMAL)'),'SET IN SETTINGS. + MAKES THE DEFENDERS BETTER, - WORSE. IT DOES NOT CHANGE HOW MUCH THE OTHER TEAM SCORES.')+
+   row('OPPONENT SCORING',lv(k-EVEN),'THEIR DRIVES SCORE MORE AS THE LEVEL GOES UP.')+
+   (ex?row('UPGRADES','NOT USED','AN EXHIBITION IGNORES UPGRADES.'):row('UPGRADES',lv(Math.max(0,sh)),'UPGRADES MAKE OPPONENTS PLAY HARDER.'+(t>0?' YOUR UPGRADES COUNT AS '+Math.round(t)+' CREDITS.':'')))+
+   (!ex&&sh<0?row('RELIEF',lv(sh),'YOUR TEAM IS WEAKER THAN THE LEAGUE, SO THE OPPONENT PLAYS A LITTLE EASIER.'):'')+
+   `</div>`}catch(e){return''}}
 /* ---------- v2.58 DEFENSE ONLY (TEST): an exhibition mode where you only play defense.
    The computer's offense (brain.js 1.3, embedded unchanged as BRAIN) has the ball every possession from its own 25, with the OPPONENT team's ratings; your team is the defense (your DEFENSE rating).
    It runs on the game's own live play (snap, rush, coverage, catch contests, tackles, interceptions, fumbles) with the sides swapped; only the drive bookkeeping is here (dfoEnd). Kicks resolve by themselves.
@@ -11284,7 +11494,7 @@ function pzSet(){let e=$('pzs');
  if(!e){e=document.createElement('div');e.id='pzs';e.className='screen ovp';e.style.background='rgba(4,7,16,.9)';e.tabIndex=-1;$('app').appendChild(e);
   for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'){x.preventDefault();pzSetClose()}});
   e.addEventListener('click',x=>{if(x.target===e||(x.target.closest&&x.target.closest('[data-pz=back]')))pzSetClose()})}
- e.innerHTML=`<div class="xpc"><h1 class="mh">SETTINGS</h1>${stGroup()}<button class="btn" data-pz="back">BACK</button></div>`;
+ e.innerHTML=`<div class="xpc"><h1 class="mh">SETTINGS</h1>${stGroup()}${dfCard()}<button class="btn" data-pz="back">BACK</button></div>`;
  try{stSync()}catch(x){}
  GPZ.v='set';e.classList.add('on');e.scrollTop=0;try{e.focus()}catch(x){}}
 $('gpz').addEventListener('click',e=>{if(e.target===$('gpz')){pzClose();return}
@@ -11367,6 +11577,6 @@ function fsTry(){if(fsTried)return;if(!(coarse()&&innerHeight>innerWidth))return
 document.addEventListener('pointerup',fsTry,{capture:true});
 UI.ready=true;fit();try{pbList()}catch(e){}openMenu();olBoot();ttlShow();   /* v2.53: the one playbook is read (or merged from the saves, first run) before any league loads; HOME is the permanent title screen */
 requestAnimationFrame(frame);
-window.__pp={LF,lfFull,lfOn,lfDraw,lfStep,lfSave,lfTap,lfDepthOK,lfDepthOpen,lfDepthSave,lfDepthDraw,lfEntries,FULL_RULES,xoOn,xoDraw,xoStart,xoCall,xoFinish,xoCanUp,xoUpTap,xoHint,xoSurplus,xoAutoCut,xoDcOf,xoFull,rrFill,stdFitTeam,openHome,DFO_SK,dfoStart,dfoPtr,dfoEnd,dfoDD,dfoCalled,DFO_N,dfoPbk,BRAIN,dfoObsPre,dfoObsLive,hmOpen,xexOpen,hsSetTab,hsInfo,hsSetTabs,pbList,pbMerge,PBK,HS,lgCol,lgColOk,czColWarn,xhQuick,XH,xhLeave,RUNU:()=>RUNU,xhQsPulse,scoreTD,confetti,roar,buzz,sndSet,bzSet,sfx,ttlShow,hpCards,hbInk,COLORS,cssK,rsz,kickFull,KN,cancelR,gpItems,keyOn,hmBks,whiteLook,pickSix,gsLine,ghUpdate,stdLookBack,stdCfgOf,stdOrder,hmRename,hmDraft,hmMake,hmShape,hmStart,hmName,hmNew,lgStand,lgOpenStand,lgPoTie,lgSimMine,openSet,persRec,persOpen,persTake,PERS,PERS_N,scoutPhrases,scoutTxt,SCOUT_T,defLean,defBlitz,pickWeighted,memLean,memAdd,DEFD,styOpp,styNorm,newFranchise,renderHub,drvPref,openExh,v24Set,setPresnap,EXHset:v=>{EXH=v},mkOpp,pop,toLeft,toCan,toTl,doTimeout,hitGo,hitOn,hitTint,HIT,hitShake,oppTimeouts,figFront,figFMake,figSide,fgFrontSolve,fgFrontDraw,FIGX,FRB,DS_SC,hmPlay,exportCode,bkUnpack,bkCommit,lnMenu,lnLeave,lnFlush,lnBuy,lnPlayLabel,lnHubClick,lnOpen,lnWatch,lnUnwatch,lnAfterGame,lnPlayGo,lnSimGo,lnWaitHub,LN:LNK,LNC,CG,ACC,acSignIn,acSignOut,acFinishRedirect,acRow,acSaveRow,acCreate,hmStartCloud,acLoadList,acOpenCloud,acRows,acMark,acHint,acEmail,lnEnter,lnTakeover,LNA,lnAdv,lnIsCommish,lnSimMine,lnAdvHtml,lnDerive,lnPull,lnFind,lnJoin,lnShape,lnCur,lnLast,lnWeeksOf,lnLocalize,lnKeepLocal,lnPanel,lnJoinHtml,FULL,LGFULL,gsResume,LGD,simOppDrv,drvOn,drvSet,drvCtx,drvMix,drvRng,LGE,bkPack,bkShape,bkInfo,STD,STD_RULES,STD_CFG,stdView,stdSync,stdAttach,stdDerive,stdDraft,stdNew,stdRt,stdGame,stdPoPairs,stdFinishWeek,stdEndRegular,stdPoRound,stdSimRestPo,stdSimMy,stdNewSeason,openRoster,RR,rrInjLine,rrYours,rrList,rrCard,rrHand,stdStars,stdStandIn,stdFitTeam,stdSnap,stdYourSet,STD_POS,hmInj,stdTarget,stdCanUp,stdBuy,lgSimMy,lgAfterGame,lgSeasonEnd,lgSync,lgRt,hbOff,hbBuy,hbHub,upCost,migrate,slotInfo,sqNote,gsWrite,gsPeek,gsMatch,gsRead,newSeason,SAVE_VERSION,odCut,halfDue,timeUp,startMyDrive,pvIsOn,pvSet,PS,PKW,parkWant,parkRun,parkSkip,parkEnd,parkZ,parkCam,parkShot,PARK_MS,PK,parkBuild,parkDraw,figBmp,FIG,SPR_SCALE,figStance,shK,fgSolve,drawP,drawBall,flGet,flSet,fl:{pic:flPic,K:FLK,C:FLC,wear:flWear,names:FL_NAMES},oppDrive,simOpp,PBP,pbpShow,pbpSkip,pbpGo,pbpBtn,upSpent,upSh:upShift,upShift,stdRelief,stdSetRelief,stdCostR,stdOppLine,RELIEF_SLOPE,RELIEF_CAP,STD_NEAR,teamPower,stdLeagueAvg,stdPower,stdCost,stdSpent,stdRatingsOf,UPSHIFT,UPCAP,LK,LV,lkUp,lkEnc,lkDec,lvStep,lvHold,lvGhost,lkEnts,czWarn,lgNextOpp,afSet,OLN_D,OLN_L,defaultUni,outlineRule,uniFix,jClose,dE76,cRat,rLum,cbSim,awayUni,oppAlt,unisSet,afIsOn,unis:()=>RUNU,formation,gpOpen,gpTap,sc,tn,cam:()=>cam,vw:()=>VW,gpKick,camBehind,gpClose,pzOpen,pzClose,pzEsc,cbRect,ghUpdate,goForTwo,gpOn:()=>GPL.on,pzOn:()=>GPZ.on,cbSide:()=>CBS,geo:()=>GEO,gi:()=>GI,BOK,ST,openBook,boDraw,lgStand,lgSubs,drawDefCard,ddLayout,dcCardCanvas,dcCacheClear,DEFD,FM,UI,SHL,shDraw,hmTab,fit,show,hpOpen,rpOpen,cgOpen,bkOpenImport,dcAsk,gsAsk,showSeasonEnd,showHalf,foPlay,foOpen,foDress,foPaint,foBack,foSimShow,FO,openSet,openCoach,openExh,openLook,openHelp,OL,olSend,olTick,olRcPack,rcLines,dtSet,dtIsOn,recap:()=>G&&G.recap,nmRoster,nmMore,HOME,turn:()=>TURN.on,upOn,upSet,isIOS,intercept,RET,glAdd,glBuild,glText,glLogText,glModel,glRating,glOpen,glClose,GL:()=>GL,afterScore,safety,turnover,secondHalf,dcPickStyle,defcall:()=>dcIsOn(),setDefcall:dcSet,dc:()=>({on:DC.on,sel:DC.sel,start:DC.start}),dcGo,dcSelect,dcFactors,dcTend,dcFam:DC_FAM,DEFD,simOpp,oppPossession,speed:()=>{const m=gameSpeed();return{cur:spdN,n:spdN,mult:m,step:SPD_STEP[spdN-1]}},spdMul:SPD_MUL,spdStep:SPD_STEP,czSetColor,czRedraw,czDraw,FIGPV,figPv,setSpeed:spdSet,xpOpen,xpOn:()=>XP.on,gsHas,hints:()=>Object.assign({},hnGet()),hintStr:hnStr,helpOpen:hpOpen,helpClose:hpClose,helpOn:()=>HP.on,TK,resolveCatch,floatF,airSpd,simOpp,getSprite,sx,sy,DX,ctrl:()=>ctrl,pt,rot:()=>ROT,fit,setInsets,insets,version:APP_VERSION,buildReport,openReport:rpOpen,closeReport:rpClose,snapInfo,resumeGame:gsResume,saveNow,updateCheck:nvCheck,setRotPref,renderHub,updCtl,lateKick,NFLC,lgNew,lgSimMine,lgMake,lgOpenStand,openMenu,renderHome,HOME,delSlot,rdIdx,loadSlot,lgPoGames,lgCfg,lgSchedule,lgSeedPO,lgOrder,lgStand,setDef:id=>{DEFFORCE=id||null},setLook:id=>{LOOKFORCE=id||null},DEFD,openCalls,setRoutes,callPlay,openDesigner,routePath,playToRoute,DS:()=>DS,spriteGrid,defaultUni,resetSprites,dress,S:()=>S,G:()=>G,update,snap,camX:()=>cam.x,throwTo,throwAt,kickFire,startKickAim,predictRec,aimLanding,doKick,juke,startGame,newFranchise,endGame,setCtrl:c=>Object.assign(ctrl,c),sim:simOpp,render,renderHub,tiltV2:on=>{DC_TILT_V2=!!on;LGD.tiltV2(on)},tiltTable:()=>DC_T,dcAutoCall,lgPoTie,lgPoCoin,sty:t=>typeof t==='number'?styTeam(t):t&&typeof t==='object'?styNorm(t.sty):null,styNorm,wdFix,lgUni,jClose,olUni,czSet,czWd,czRebuild,czUnis,czUniK,czOwnOf,fgPal,fgDraw,figMake,styFix,styGive,styMake,styClass,styOpp,styMine,STY_CLS};
+window.__pp={DD,dTrk,dSpd,dReact,dSack,dDisg,pickDef,LGSTD,dfCard,LF,lfFull,lfOn,lfDraw,lfStep,lfSave,lfTap,lfDepthOK,lfDepthOpen,lfDepthSave,lfDepthDraw,lfEntries,FULL_RULES,xoOn,xoDraw,xoStart,xoCall,xoFinish,xoCanUp,xoUpTap,xoHint,xoSurplus,xoAutoCut,xoDcOf,xoFull,rrFill,stdFitTeam,openHome,DFO_SK,dfoStart,dfoPtr,dfoEnd,dfoDD,dfoCalled,DFO_N,dfoPbk,BRAIN,dfoObsPre,dfoObsLive,hmOpen,xexOpen,hsSetTab,hsInfo,hsSetTabs,pbList,pbMerge,PBK,HS,lgCol,lgColOk,czColWarn,xhQuick,XH,xhLeave,RUNU:()=>RUNU,xhQsPulse,scoreTD,confetti,roar,buzz,sndSet,bzSet,sfx,ttlShow,hpCards,hbInk,COLORS,cssK,rsz,kickFull,KN,cancelR,gpItems,keyOn,hmBks,whiteLook,pickSix,gsLine,ghUpdate,stdLookBack,stdCfgOf,stdOrder,hmRename,hmDraft,hmMake,hmShape,hmStart,hmName,hmNew,lgStand,lgOpenStand,lgPoTie,lgSimMine,openSet,persRec,persOpen,persTake,PERS,PERS_N,scoutPhrases,scoutTxt,SCOUT_T,defLean,defBlitz,pickWeighted,memLean,memAdd,DEFD,styOpp,styNorm,newFranchise,renderHub,drvPref,openExh,v24Set,setPresnap,EXHset:v=>{EXH=v},mkOpp,pop,toLeft,toCan,toTl,doTimeout,hitGo,hitOn,hitTint,HIT,hitShake,oppTimeouts,figFront,figFMake,figSide,fgFrontSolve,fgFrontDraw,FIGX,FRB,DS_SC,hmPlay,exportCode,bkUnpack,bkCommit,lnMenu,lnLeave,lnFlush,lnBuy,lnPlayLabel,lnHubClick,lnOpen,lnWatch,lnUnwatch,lnAfterGame,lnPlayGo,lnSimGo,lnWaitHub,LN:LNK,LNC,CG,ACC,acSignIn,acSignOut,acFinishRedirect,acRow,acSaveRow,acCreate,hmStartCloud,acLoadList,acOpenCloud,acRows,acMark,acHint,acEmail,lnEnter,lnTakeover,LNA,lnAdv,lnIsCommish,lnSimMine,lnAdvHtml,lnDerive,lnPull,lnFind,lnJoin,lnShape,lnCur,lnLast,lnWeeksOf,lnLocalize,lnKeepLocal,lnPanel,lnJoinHtml,FULL,LGFULL,gsResume,LGD,simOppDrv,drvOn,drvSet,drvCtx,drvMix,drvRng,LGE,bkPack,bkShape,bkInfo,STD,STD_RULES,STD_CFG,stdView,stdSync,stdAttach,stdDerive,stdDraft,stdNew,stdRt,stdGame,stdPoPairs,stdFinishWeek,stdEndRegular,stdPoRound,stdSimRestPo,stdSimMy,stdNewSeason,openRoster,RR,rrInjLine,rrYours,rrList,rrCard,rrHand,stdStars,stdStandIn,stdFitTeam,stdSnap,stdYourSet,STD_POS,hmInj,stdTarget,stdCanUp,stdBuy,lgSimMy,lgAfterGame,lgSeasonEnd,lgSync,lgRt,hbOff,hbBuy,hbHub,upCost,migrate,slotInfo,sqNote,gsWrite,gsPeek,gsMatch,gsRead,newSeason,SAVE_VERSION,odCut,halfDue,timeUp,startMyDrive,pvIsOn,pvSet,PS,PKW,parkWant,parkRun,parkSkip,parkEnd,parkZ,parkCam,parkShot,PARK_MS,PK,parkBuild,parkDraw,figBmp,FIG,SPR_SCALE,figStance,shK,fgSolve,drawP,drawBall,flGet,flSet,fl:{pic:flPic,K:FLK,C:FLC,wear:flWear,names:FL_NAMES},oppDrive,simOpp,PBP,pbpShow,pbpSkip,pbpGo,pbpBtn,upSpent,upSh:upShift,upShift,stdRelief,stdSetRelief,stdCostR,stdOppLine,RELIEF_SLOPE,RELIEF_CAP,STD_NEAR,teamPower,stdLeagueAvg,stdPower,stdCost,stdSpent,stdRatingsOf,UPSHIFT,UPCAP,LK,LV,lkUp,lkEnc,lkDec,lvStep,lvHold,lvGhost,lkEnts,czWarn,lgNextOpp,afSet,OLN_D,OLN_L,defaultUni,outlineRule,uniFix,jClose,dE76,cRat,rLum,cbSim,awayUni,oppAlt,unisSet,afIsOn,unis:()=>RUNU,formation,gpOpen,gpTap,sc,tn,cam:()=>cam,vw:()=>VW,gpKick,camBehind,gpClose,pzOpen,pzClose,pzEsc,cbRect,ghUpdate,goForTwo,gpOn:()=>GPL.on,pzOn:()=>GPZ.on,cbSide:()=>CBS,geo:()=>GEO,gi:()=>GI,BOK,ST,openBook,boDraw,lgStand,lgSubs,drawDefCard,ddLayout,dcCardCanvas,dcCacheClear,DEFD,FM,UI,SHL,shDraw,hmTab,fit,show,hpOpen,rpOpen,cgOpen,bkOpenImport,dcAsk,gsAsk,showSeasonEnd,showHalf,foPlay,foOpen,foDress,foPaint,foBack,foSimShow,FO,openSet,openCoach,openExh,openLook,openHelp,OL,olSend,olTick,olRcPack,rcLines,dtSet,dtIsOn,recap:()=>G&&G.recap,nmRoster,nmMore,HOME,turn:()=>TURN.on,upOn,upSet,isIOS,intercept,RET,glAdd,glBuild,glText,glLogText,glModel,glRating,glOpen,glClose,GL:()=>GL,afterScore,safety,turnover,secondHalf,dcPickStyle,defcall:()=>dcIsOn(),setDefcall:dcSet,dc:()=>({on:DC.on,sel:DC.sel,start:DC.start}),dcGo,dcSelect,dcFactors,dcTend,dcFam:DC_FAM,DEFD,simOpp,oppPossession,speed:()=>{const m=gameSpeed();return{cur:spdN,n:spdN,mult:m,step:SPD_STEP[spdN-1]}},spdMul:SPD_MUL,spdStep:SPD_STEP,czSetColor,czRedraw,czDraw,FIGPV,figPv,setSpeed:spdSet,xpOpen,xpOn:()=>XP.on,gsHas,hints:()=>Object.assign({},hnGet()),hintStr:hnStr,helpOpen:hpOpen,helpClose:hpClose,helpOn:()=>HP.on,TK,resolveCatch,floatF,airSpd,simOpp,getSprite,sx,sy,DX,ctrl:()=>ctrl,pt,rot:()=>ROT,fit,setInsets,insets,version:APP_VERSION,buildReport,openReport:rpOpen,closeReport:rpClose,snapInfo,resumeGame:gsResume,saveNow,updateCheck:nvCheck,setRotPref,renderHub,updCtl,lateKick,NFLC,lgNew,lgSimMine,lgMake,lgOpenStand,openMenu,renderHome,HOME,delSlot,rdIdx,loadSlot,lgPoGames,lgCfg,lgSchedule,lgSeedPO,lgOrder,lgStand,setDef:id=>{DEFFORCE=id||null},setLook:id=>{LOOKFORCE=id||null},DEFD,openCalls,setRoutes,callPlay,openDesigner,routePath,playToRoute,DS:()=>DS,spriteGrid,defaultUni,resetSprites,dress,S:()=>S,G:()=>G,update,snap,camX:()=>cam.x,throwTo,throwAt,kickFire,startKickAim,predictRec,aimLanding,doKick,juke,startGame,newFranchise,endGame,setCtrl:c=>Object.assign(ctrl,c),sim:simOpp,render,renderHub,tiltV2:on=>{DC_TILT_V2=!!on;LGD.tiltV2(on)},tiltTable:()=>DC_T,dcAutoCall,lgPoTie,lgPoCoin,sty:t=>typeof t==='number'?styTeam(t):t&&typeof t==='object'?styNorm(t.sty):null,styNorm,wdFix,lgUni,jClose,olUni,czSet,czWd,czRebuild,czUnis,czUniK,czOwnOf,fgPal,fgDraw,figMake,styFix,styGive,styMake,styClass,styOpp,styMine,STY_CLS};
 })();
 </script></body></html>

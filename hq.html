@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin HQ v0.15</title>
+<title>Pixel Pigskin HQ v0.17</title>
 <style>
 /* Pixel Pigskin HQ v0.3: plain dark theme, system fonts only. */
 :root{
@@ -330,7 +330,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=LGE;   /* Node, th
 //               STD.playSeason(L); STD.offseason(L, STD.newCtx());
 // =============================================================================
 const LGSTD = (function () {
-  const VERSION = 'lg-std 1.5 (colors)';
+  const VERSION = 'lg-std 1.6 (college options)';
 
   // ------------------------------------------------------------ small helpers
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -517,6 +517,12 @@ const LGSTD = (function () {
   for (const k of Object.keys(PRESETS)) addBy(PRESETS[k]);
   // The rounds of the playoff: the bracket's rounds, plus the cross-conference final when there are two brackets.
   const poRounds = (S) => log2i(pow2up(S.po / S.br)) + (S.br === 2 ? 1 : 0);
+  // COLLEGE OPTIONS (1.6), only in leagues with no ties (shape.noTie):
+  //   shape.pr = 1   PLAYOFFS BY RANK: the national field is the top of the Top 25 ranking (seeded by it), not conference champions + at-large by record
+  //   shape.cp = N   CONFERENCE PLAYOFFS: the best N teams of every conference (2 to 8, by conference record) play a bracket first; its winner is the
+  //                  conference champion. These are rounds 0.. of the playoff window, the national rounds follow. Both fields are ABSENT when off.
+  const confRounds = (S) => (S && S.cp ? log2i(pow2up(S.cp)) : 0);
+  const allRounds = (S) => confRounds(S) + poRounds(S);
 
   // shapeOf('NFL' | 'COLLEGE' | '8' | 'P8' | undefined | { teams, conferences, divisions, games, playoff }) -> { ok, shape, msg }
   //   '8' / 'P8' / undefined / null -> { ok: true, shape: null } (the 8-team league: store nothing)
@@ -527,6 +533,11 @@ const LGSTD = (function () {
       const k = spec.toUpperCase();
       if (!PRESETS[k]) return { ok: false, shape: null, msg: `no league shape called ${spec}` };
       return { ok: true, shape: addBy(clone(PRESETS[k])), msg: '' };
+    }
+    if (spec.preset) {        // { preset: 'COLLEGE', rankPlayoffs: true, confPlayoffs: 4 }: a preset with options
+      const k = String(spec.preset).toUpperCase();
+      if (!PRESETS[k]) return { ok: false, shape: null, msg: `no league shape called ${spec.preset}` };
+      return withOptions(addBy(clone(PRESETS[k])), spec);
     }
     if (spec.k && spec.n && spec.nc && spec.po && spec.games && spec.per !== undefined && spec.by !== undefined) return { ok: true, shape: clone(spec), msg: '' };   // an already finished shape record
     const fail = (msg) => ({ ok: false, shape: null, msg });
@@ -550,11 +561,32 @@ const LGSTD = (function () {
     for (let c = 0; c < nc; c++) cn.push(nc === 1 ? 'LEAGUE' : 'CONF ' + String.fromCharCode(65 + c));
     for (let d = 0; d < dv; d++) dn.push('DIV ' + (d + 1));
     const S = { k: 'CUSTOM', n, nc, dv, per: dv ? pc / dv : pc, games, po, br: 1, noTie: !!spec.noTie, hr: Math.max(0, log2i(pow2up(po)) - 1), cn, dn };
-    return { ok: true, shape: addBy(S), msg: '' };
+    return withOptions(addBy(S), spec);
+  }
+  // the college options (see above): spec.rankPlayoffs (true), spec.confPlayoffs (2 to 8). They only work with no ties; a plain message says what is wrong.
+  function withOptions(S, spec) {
+    const fail = (msg) => ({ ok: false, shape: null, msg });
+    const wantPr = !!(spec.rankPlayoffs || spec.pr), cp = spec.confPlayoffs !== undefined ? spec.confPlayoffs : spec.cp;
+    if (wantPr || cp) {
+      if (!S.noTie) return fail('playoffs by rank and conference playoffs are for leagues with no ties');
+    }
+    if (wantPr) S.pr = 1;
+    if (cp) {
+      const pc = perConf(S);
+      if (!Number.isInteger(cp) || cp < 2 || cp > 8) return fail(`${cp} conference playoff teams won't work: use 2 to 8`);
+      if (S.nc < 2) return fail('conference playoffs need at least 2 conferences');
+      if (S.br !== 1) return fail('conference playoffs are not for this league shape');
+      if (cp > pc) return fail(`${cp} teams can't make a conference playoff in a conference of ${pc}`);
+      S.cp = cp;
+    }
+    return { ok: true, shape: S, msg: '' };
   }
   // the name of playoff round r (0 = the first round played), for the game's screens
   function roundName(S, r) {
     if (!S) return ['SEMIFINAL', 'FINAL'][r];
+    const rc = confRounds(S);
+    if (r < rc) { const fe = rc - 1 - r; return fe === 0 ? 'CONF TITLE' : fe === 1 ? 'CONF SEMIFINAL' : 'CONF ROUND ' + (r + 1); }
+    r -= rc;
     if (ROUND_NAMES[S.k]) return ROUND_NAMES[S.k][r];
     const fromEnd = poRounds(S) - 1 - r;
     return fromEnd === 0 ? 'FINAL' : fromEnd === 1 ? 'SEMIFINAL' : fromEnd === 2 ? 'QUARTERFINAL' : 'ROUND ' + (r + 1);
@@ -741,6 +773,14 @@ const LGSTD = (function () {
     }
     if (L.ph === 'done' && (!L.po || L.po.ch == null)) bad.push('the playoffs are over but there is no champion');
     if (S.noTie && L.teams.some((t) => t.rc[2] > 0)) bad.push('a tie in a league that has no ties');
+    if (S.pr !== undefined && S.pr !== 1) bad.push('shape.pr must be 1 or absent');
+    if (S.cp !== undefined && (!Number.isInteger(S.cp) || S.cp < 2 || S.cp > Math.min(8, perConf(S)) || S.nc < 2 || S.br !== 1)) bad.push('shape.cp is ' + S.cp);
+    if ((S.pr || S.cp) && !S.noTie) bad.push('playoffs by rank / conference playoffs in a league with ties');
+    if (L.pl !== undefined) {
+      const m = Math.min(25, S.n), okList = (a, len) => Array.isArray(a) && a.length === len && a.every((x) => Number.isInteger(x) && x >= 0 && x < S.n) && new Set(a).size === len;
+      if (!S.noTie) bad.push('a poll in a league with ties');
+      else if (!L.pl || !Number.isInteger(L.pl.w) || !okList(L.pl.r, m) || !(L.pl.p.length === 0 || okList(L.pl.p, m))) bad.push('the poll is not a list of ' + m + ' different teams');
+    }
   }
 
   // The checks that need no files. Returns a list of problems (empty = fine).
@@ -835,7 +875,7 @@ const LGSTD = (function () {
     //  divisions: the division winners first (best record first), then the best of the rest (wild cards);
     //  no divisions, several conferences: the conference champions (best conference record) + at-large, the best champions take the byes;
     //  one conference and no divisions: simply the best records.   br 2 = a bracket per conference.
-    function seedBrackets(L, tag) {
+    function seedBrackets(L, tag, champs) {
       const S = L.shape, T = shapeTable(L, tag), perB = S.po / S.br, out = [];
       for (let c = 0; c < S.br; c++) {
         const pool = T.order.filter((i) => S.br === 1 || L.teams[i].cf === c);
@@ -845,6 +885,7 @@ const LGSTD = (function () {
           autos = [...groups.values()].sort(T.cmp);
         } else if (S.nc > 1) {
           const groups = new Map(); for (const i of pool.slice().sort(T.cmpConf)) { if (!groups.has(L.teams[i].cf)) groups.set(L.teams[i].cf, i); }
+          if (champs) champs.forEach((id, c) => groups.set(c, id));      // conference playoffs: the winner of the conference bracket is the champion
           autos = [...groups.values()].sort(T.cmp);
         }
         autos = autos.slice(0, perB);
@@ -854,18 +895,81 @@ const LGSTD = (function () {
       }
       return out;
     }
-    // the next playoff round of a shaped league, worked out from the seeds and the results so far
+    // ---- THE TOP 25 (leagues with no ties; 1.6). A rating for every team from the games so far, then the best 25 (all of them when fewer).
+    // Each game counts as a capped margin with a win bonus (a win is worth 6 plus 0.6 a point of margin, the margin capped at 24), and the ratings are
+    // solved together (Massey style), so strength of schedule is inside: beating a team that beats everybody counts for more.
+    // One game's weight on the team's own preseason strength is POLL.prior (the first week of the season is that strength alone).
+    const POLL = { win: 6, mult: 0.6, cap: 24, prior: 1, perUnit: 2.7, sweeps: 80, size: 25 };
+    // preseason strength in points a game: the team's offense + defense (the injury list does not matter: the same all season)
+    function pollPrior(L) {
+      const raw = L.teams.map((t) => { const e = effective({ ...t, ro: t.ro.some((p) => p.ou) ? t.ro.map((p) => (p.ou ? { ...p, ou: undefined } : p)) : t.ro }, L.rules); return e.off + e.def; });
+      const m = raw.reduce((a, b) => a + b, 0) / raw.length;
+      return raw.map((x) => POLL.perUnit * (x - m));
+    }
+    // the whole ranking, best first (all teams), from the games of the weeks before `lim` (a week number: regular season + conference rounds)
+    function pollOrder(L, lim) {
+      const n = L.teams.length, s0 = pollPrior(L), g = new Array(n).fill(0), e = new Array(n).fill(0), nb = L.teams.map(() => []);
+      for (const r of L.res) {
+        if (r.wk >= lim) continue;
+        const m = r.sc[0] - r.sc[1]; if (!m) continue;
+        const v = (m > 0 ? 1 : -1) * (POLL.win + POLL.mult * Math.min(Math.abs(m), POLL.cap));
+        g[r.h]++; g[r.a]++; e[r.h] += v; e[r.a] -= v; nb[r.h].push(r.a); nb[r.a].push(r.h);
+      }
+      const x = s0.slice();
+      for (let k = 0; k < POLL.sweeps; k++) for (let i = 0; i < n; i++) { let sum = POLL.prior * s0[i] + e[i]; for (const j of nb[i]) sum += x[j]; x[i] = sum / (g[i] + POLL.prior); }
+      const pd = L.teams.map((t) => t.rc[3] - t.rc[4]);
+      return L.teams.map((t, i) => i).sort((a, b) => x[b] - x[a] || pd[b] - pd[a] || a - b);
+    }
+    const pollLimit = (L) => L.sch.length + confRounds(L.shape);
+    // the league record's poll: L.pl = { w: weeks counted (0 = preseason), r: [team ids, best first, 25 or fewer], p: [the list a week ago, or []] }
+    const hasPoll = (L) => !!(L.shape && L.shape.noTie);
+    function pollTop(L) { return pollOrder(L, pollLimit(L)).slice(0, Math.min(POLL.size, L.teams.length)); }
+    // after one regular-season week or conference round (w = the weeks counted)
+    function pollStep(L, w) { if (!hasPoll(L)) return; const prev = L.pl ? L.pl.r : []; L.pl = { w, r: pollTop(L), p: prev }; }
+    // a new season: the preseason list from strength alone
+    function pollStart(L) { if (!hasPoll(L)) return; L.pl = { w: 0, r: pollTop(L), p: [] }; }
+    // what to show: the saved poll, or (a league saved before 1.6) one worked out now
+    function poll(L) { if (!hasPoll(L)) return null; return L.pl ? clone(L.pl) : { w: L.res.length ? L.wk : 0, r: pollTop(L), p: [] }; }
+
+    // ---- conference playoffs: the best cp teams of every conference by conference record, one bracket each
+    function confBrackets(L) {
+      const S = L.shape, T = shapeTable(L, 0), out = [];
+      for (let c = 0; c < S.nc; c++) out.push(T.order.filter((i) => L.teams[i].cf === c).sort(T.cmpConf).slice(0, S.cp));
+      return out;
+    }
+    // the national field: from the Top 25 ranking (playoffs by rank) or the standings (champions + at-large); champs = the conference bracket winners, when there are any
+    function natSeeds(L, champs) {
+      const S = L.shape;
+      if (S.pr) return [pollOrder(L, pollLimit(L)).slice(0, S.po)];
+      return seedBrackets(L, 0, champs);
+    }
+    // pairs of one round of a list of brackets: m0 teams to start, P = the next power of two (the byes are the first P - m0 seeds of round 0)
+    function bracketPairs(alive, m0, r) {
+      const P = pow2up(m0), b = P - m0, pairs = [];
+      for (const x of alive) { if (r === 0) for (let i = 0; i < (m0 - b) / 2; i++) pairs.push([x[b + i], x[m0 - 1 - i]]); else for (let i = 0; i < x.length / 2; i++) pairs.push([x[i], x[x.length - 1 - i]]); }
+      return pairs;
+    }
+    // the next playoff round of a shaped league, worked out from the seeds and the results so far.
+    // With conference playoffs the first confRounds(S) rounds are the conference brackets (stage 'conf'), then come the national rounds (stage 'nat').
     function shapePoPlan(L) {
-      const S = L.shape, nG = L.sch.length, perB = S.po / S.br, P = pow2up(perB), total = poRounds(S), nbr = log2i(P), b = P - perB;
-      const seeds = L.po ? L.po.seeds : seedBrackets(L, 0), alive = seeds.map((x) => x.slice());
+      const S = L.shape, nG = L.sch.length, rc = confRounds(S), perB = S.po / S.br, P = pow2up(perB), nbr = log2i(P), b = P - perB, total = rc + poRounds(S);
+      const cs = rc ? (L.po && L.po.cs ? L.po.cs : confBrackets(L)) : null, aliveC = cs && cs.map((x) => x.slice());
+      let seeds = L.po && L.po.seeds && L.po.seeds.length ? L.po.seeds : null, alive = seeds && seeds.map((x) => x.slice());
       for (let r = 0; r < total; r++) {
+        const conf = r < rc, rr = r - rc;
+        if (!conf && !alive) {      // the national field is set once the conference brackets are over (or at once, with none)
+          const champs = rc ? aliveC.map((x) => x[0]) : null;
+          seeds = natSeeds(L, champs); alive = seeds.map((x) => x.slice());
+        }
         const pairs = [];
-        if (r < nbr) for (const x of alive) { if (r === 0) for (let i = 0; i < (perB - b) / 2; i++) pairs.push([x[b + i], x[perB - 1 - i]]); else for (let i = 0; i < x.length / 2; i++) pairs.push([x[i], x[x.length - 1 - i]]); }
+        if (conf) pairs.push(...bracketPairs(aliveC, S.cp, r));
+        else if (rr < nbr) pairs.push(...bracketPairs(alive, perB, rr));
         else pairs.push([alive[0][0], alive[1][0]]);
         const rows = L.res.filter((x) => x.wk === nG + r);
-        if (rows.length < pairs.length) return { kind: 'po', week: nG + r, round: r, seeds, pairs, hfa: r < S.hr ? true : null, last: r === total - 1, total };
+        if (rows.length < pairs.length) return { kind: 'po', stage: conf ? 'conf' : 'nat', week: nG + r, round: r, seeds: seeds || [], cs, pairs, hfa: conf ? true : rr < S.hr ? true : null, last: r === total - 1, total };
         const won = new Set(rows.map((x) => (x.sc[0] > x.sc[1] ? x.h : x.a)));
-        if (r < nbr) for (let c = 0; c < alive.length; c++) alive[c] = alive[c].filter((id, ix) => won.has(id) || (r === 0 && ix < b));
+        if (conf) { const pb = S.cp, bb = pow2up(pb) - pb; for (let c = 0; c < aliveC.length; c++) aliveC[c] = aliveC[c].filter((id, ix) => won.has(id) || (r === 0 && ix < bb)); }
+        else if (rr < nbr) for (let c = 0; c < alive.length; c++) alive[c] = alive[c].filter((id, ix) => won.has(id) || (rr === 0 && ix < b));
       }
       return { kind: 'done', week: null, round: null, pairs: [] };
     }
@@ -896,7 +1000,7 @@ const LGSTD = (function () {
       const rt = ratingFn(L);
       L.sch[w].forEach(([h, a], g) => record(L, w, h, a, scoreGame(L, rt, w, g, h, a, false), false));
       L.wk = w + 1; L.ph = 'reg';
-      injuryStep(L, w);
+      injuryStep(L, w); pollStep(L, w + 1);
     }
     // the score of one regular-season game on its own (for tests): same as inside playWeek
     function gameAt(L, w, g) { const [h, a] = L.sch[w][g]; return scoreGame(L, ratingFn(L), w, g, h, a, false); }
@@ -967,6 +1071,7 @@ const LGSTD = (function () {
       L.ssn = s + 1; L.wk = 0; L.ph = 'reg'; L.po = null; L.res = [];
       L.teams.forEach((t) => { t.rc = [0, 0, 0, 0, 0]; });
       L.sch = scheduleFor(L.shape, stream(L.rs, L.ssn, K.SCHED));
+      pollStart(L);
       return { retired, report };
     }
 
@@ -1026,6 +1131,7 @@ const LGSTD = (function () {
       for (let k = 0; k < rules.league.burnIn; k++) { playSeason(L); offseason(L, ctx); }
       L.ssn = 1; L.hist = []; L.res = [];
       for (const t of L.teams) for (const p of t.ro) p.cr = [];
+      pollStart(L);
       return L;
     }
 
@@ -1105,11 +1211,11 @@ const LGSTD = (function () {
     const rows = (wk, games) => games.map((g) => ({ wk, h: g.h, a: g.a, sc: [g.sc[0], g.sc[1]], src: g.src }));
 
     // what a finished playoff round does to the league (the semifinal results only go into L.res)
-    function openPlayoffs(L, seeds) { if (!L.po) L.po = { seeds, ch: null, ru: null }; }
+    function openPlayoffs(L, seeds, cs) { if (!L.po) { L.po = { seeds, ch: null, ru: null }; if (cs) L.po.cs = cs; } }
     const isLast = (plan) => (plan.last !== undefined ? plan.last : plan.round === 1);
     function playRoundSim(L, plan) {
       const games = resolve(L, plan.pairs, new Map(), [], PO_WEEK_BASE + PO_FIRST_ROUND + plan.round, true, plan.hfa);
-      openPlayoffs(L, plan.seeds);
+      openPlayoffs(L, plan.seeds, plan.cs);
       for (const g of games) record(L, plan.week, g.h, g.a, g.sc, true, g.src);
       closeRound(L, plan, games);
     }
@@ -1118,7 +1224,17 @@ const LGSTD = (function () {
       if (isLast(plan)) {
         const f = games[0], ch = f.sc[0] > f.sc[1] ? f.h : f.a;
         L.po.ch = ch; L.po.ru = ch === f.h ? f.a : f.h; L.ph = 'done'; L.wk = nG + (plan.total || 2);
-      } else { L.ph = 'reg'; L.wk = nG; injuryStep(L, PO_WEEK_BASE + plan.round); }   // after every round but the last (the offseason clears them)
+      } else {
+        L.ph = 'reg'; L.wk = nG;
+        if (plan.stage === 'conf') {      // a conference round: the poll moves; after the last one the conference champions are known and the national field is set
+          if (plan.round === confRounds(L.shape) - 1) {
+            const champs = []; for (const g of games) champs[L.teams[g.sc[0] > g.sc[1] ? g.h : g.a].cf] = g.sc[0] > g.sc[1] ? g.h : g.a;
+            L.po.cc = champs; L.po.seeds = natSeeds(L, champs);
+          }
+          pollStep(L, nG + plan.round + 1);
+        }
+        injuryStep(L, PO_WEEK_BASE + plan.round);   // after every round but the last (the offseason clears them)
+      }
     }
 
     // ONE regular-season week (the week L.wk). hum = human results; opts = { humans: [team indexes], hold: bool }.
@@ -1135,7 +1251,7 @@ const LGSTD = (function () {
       const games = resolve(L, plan.pairs, byGame, [], w, false);
       for (const g of games) record(L, w, g.h, g.a, g.sc, false, g.src);
       L.wk = w + 1; L.ph = 'reg';
-      injuryStep(L, w);
+      injuryStep(L, w); pollStep(L, w + 1);
       return { held: false, week: w, games: rows(w, games), pending: [], autoSim: pending, xp: xpOfGames(L, games) };
     }
 
@@ -1148,7 +1264,7 @@ const LGSTD = (function () {
       const byGame = matchHum(L, hum, plan.pairs, true), pending = pendingOf(L, byGame, plan.pairs, opts);
       if (opts.hold && pending.length) return { held: true, round: plan.round, games: [], pending, xp: L.teams.map(() => 0), done: false, ch: null, ru: null };
       const games = resolve(L, plan.pairs, byGame, [], PO_WEEK_BASE + PO_FIRST_ROUND + plan.round, true, plan.hfa);
-      openPlayoffs(L, plan.seeds);
+      openPlayoffs(L, plan.seeds, plan.cs);
       for (const g of games) record(L, plan.week, g.h, g.a, g.sc, true, g.src);
       closeRound(L, plan, games);
       return { held: false, round: plan.round, games: rows(plan.week, games), pending: [], autoSim: pending, xp: xpOfGames(L, games), done: isLast(plan), ch: L.po.ch, ru: L.po.ru };
@@ -1187,7 +1303,7 @@ const LGSTD = (function () {
       const games = matchGiven(L, given, plan.pairs, false), w = plan.week;
       for (const g of games) record(L, w, g.h, g.a, g.sc, false, g.src);
       L.wk = w + 1; L.ph = 'reg';
-      injuryStep(L, w);
+      injuryStep(L, w); pollStep(L, w + 1);
       return { week: w, games: rows(w, games), xp: xpOfGames(L, games) };
     }
     // The same for a playoff round (semifinals or the final). The given games must be the round's pairs, better seed at home.
@@ -1195,20 +1311,20 @@ const LGSTD = (function () {
       const plan = nextGames(L);
       if (plan.kind !== 'po') bad('there is no playoff round to apply');
       const games = matchGiven(L, given, plan.pairs, true);
-      openPlayoffs(L, plan.seeds);
+      openPlayoffs(L, plan.seeds, plan.cs);
       for (const g of games) record(L, plan.week, g.h, g.a, g.sc, true, g.src);
       closeRound(L, plan, games);
       return { round: plan.round, games: rows(plan.week, games), xp: xpOfGames(L, games), done: isLast(plan), ch: L.po.ch, ru: L.po.ru };
     }
 
-    return { stream, makeLeague, setInjuries, injured, healAll, injuryStep, playWeek, gameAt, playPlayoffs, playSeason, offseason, applyYear, rank, standings, seedBrackets, shapeOf, roundName, PRESETS,
+    return { stream, makeLeague, setInjuries, injured, healAll, injuryStep, playWeek, gameAt, playPlayoffs, playSeason, offseason, applyYear, rank, standings, seedBrackets, poll, pollStart, pollOrder, shapeOf, roundName, PRESETS,
       playWeekWith, playoffRoundWith, applyWeek, applyPlayoffRound, nextGames, pendingGames, xpSoFar,
       derive, effective, overall, checkLeague, newCtx, engineLeague, INJ, STARTERS, engine: E, version: VERSION };
   }
 
   // ROUND 5: the engine-free helpers the Full league (lg-full.js) reuses, handed out as they are (no code in them changed).
   const parts = { K, checkInj, healAll, TEAM_DEFS, mintId, makeName, stochRound, drawPotential, rookieRatings, newRookie, makeSchedule, scheduleFor, shapeTeamDefs, shapeCol, colOk, cRat, jClose, teamOfId, checkShape, usedIds, tally };
-  return { make, shapeOf, roundName, PRESETS, shapeSchedule, derive, effective, overall, checkLeague, injured, newCtx, engineLeague, parts, INJ, STARTERS, version: VERSION };
+  return { make, shapeOf, roundName, rounds: allRounds, confRounds, PRESETS, shapeSchedule, derive, effective, overall, checkLeague, injured, newCtx, engineLeague, parts, INJ, STARTERS, version: VERSION };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = LGSTD;
 </script>
@@ -1242,7 +1358,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGSTD;
 //               FULL.STD.playSeason(L); FULL.offseasonFull(L);
 // =============================================================================
 const LGFULL = (function () {
-  const VERSION = 'lg-full 1.4 (wish lists)';
+  const VERSION = 'lg-full 1.5 (college options)';
   const KIND = { DRAFTCLASS: 1010, FAWALK: 1011, BENCH: 1012, AIPICK: 1013, DRAFTORDER: 1014, POOLFADE: 1015 };
   const RESERVED = { CONTRACT: 1020, RESIGN: 1021, TRADEAI: 1030, TRADEPICK: 1031 };       // not used in this round
   // the stage list, as names (a later round inserts 'resign' after 'retire' and a trade window anywhere)
@@ -1651,6 +1767,7 @@ const LGFULL = (function () {
       L.ssn = s + 1; L.wk = 0; L.ph = 'reg'; L.po = null; L.res = []; L.dr = null;
       L.teams.forEach((t) => { t.rc = [0, 0, 0, 0, 0]; });
       L.sch = P.scheduleFor(L.shape, STD.stream(L.rs, L.ssn, P.K.SCHED));
+      STD.pollStart(L);      // a league with no ties starts the season with its preseason Top 25 (nothing for other leagues)
     }
 
     // ------------------------------------------------------------ depth chart
@@ -1772,7 +1889,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGFULL;
    page makes no network request of any kind. It opens PPSAVE1 backup codes and
    Standard league files as before (read only), and linked leagues from the cloud.
    ===================================================================== */
-var HQ_VERSION = '0.15';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
+var HQ_VERSION = '0.17';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
 
 /* ---------- small helpers (build page parts without innerHTML, so a
    strange name inside a save can never run as code) ---------- */
@@ -2171,6 +2288,7 @@ function buildStd(J, info){
   m.place = {}; m.rank.order.forEach(function(ti, i){ m.place[ti] = i + 1; });
   m.stg = m.shape ? stdGroups(m) : null;
   m.po = m.shape ? poShaped(m) : poState(m);
+  m.poll = pollOf(m);                                   /* HQ 0.17: the Top 25 of a college (no-tie) league */
   return m;
 }
 
@@ -2205,21 +2323,38 @@ function roundTitle(m, r){ try { if (typeof STD !== 'undefined' && STD.roundName
    the same way the league plans them: the top seeds of a bracket skip round 0 (byes), the later rounds pair the best left with the worst left, and the last round
    of a two-bracket league is the cross-conference final. Rounds that cannot be known yet are listed with no games (TBD). Null before the regular season ends. */
 function poShaped(m){
-  var S = m.shape, L = m.L, nG = m.sched.length, po = isObj(L.po) ? L.po : null, brs = null;
+  var S = m.shape, L = m.L, nG = m.sched.length, po = isObj(L.po) ? L.po : null, brs = null, cs = null;
+  var rc = S.cp ? log2i(pow2up(S.cp)) : 0;                              /* HQ 0.17: conference rounds come first (shape.cp teams per conference) */
   if (po && Array.isArray(po.seeds) && Array.isArray(po.seeds[0])) brs = po.seeds;
-  else if (!po && num(L.wk) >= nG && nG){ try { var pl = STD.nextGames(L); if (pl && Array.isArray(pl.seeds) && Array.isArray(pl.seeds[0])) brs = pl.seeds; } catch (e){} }
-  if (!brs) return null;
-  var perB = S.po / S.br, P2 = pow2up(perB), nbr = log2i(P2), b = P2 - perB, total = nbr + (S.br === 2 ? 1 : 0);
-  var alive = brs.map(function(x){ return x.slice(); }), rounds = [], status = {}, byes = {}, seeds = [], seedNo = {}, bracketOf = {};
-  brs.forEach(function(x, bi){ x.forEach(function(id, i){ seeds.push(id); status[id] = 'ALIVE'; seedNo[id] = i + 1; bracketOf[id] = bi; if (b > 0 && i < b) byes[id] = true; }); });
+  if (rc && po && Array.isArray(po.cs) && Array.isArray(po.cs[0])) cs = po.cs;
+  if (!po && num(L.wk) >= nG && nG){ try { var pl = STD.nextGames(L);
+    if (pl && Array.isArray(pl.seeds) && Array.isArray(pl.seeds[0])) brs = pl.seeds;
+    if (rc && pl && Array.isArray(pl.cs) && Array.isArray(pl.cs[0])) cs = pl.cs; } catch (e){} }
+  if (!brs && !cs) return null;
+  var perB = S.po / S.br, P2 = pow2up(perB), nbr = log2i(P2), b = P2 - perB, total = rc + nbr + (S.br === 2 ? 1 : 0);
+  var cp = S.cp || 0, cb = cp ? pow2up(cp) - cp : 0;
+  var alive = brs ? brs.map(function(x){ return x.slice(); }) : null, aliveC = cs ? cs.map(function(x){ return x.slice(); }) : null;
+  var rounds = [], status = {}, byes = {}, seeds = [], seedNo = {}, bracketOf = {}, cseedNo = {}, cbracketOf = {}, cbyes = {}, registered = false;
+  if (cs) cs.forEach(function(x, bi){ x.forEach(function(id, i){ status[id] = 'ALIVE'; cseedNo[id] = i + 1; cbracketOf[id] = bi; if (cb > 0 && i < cb) cbyes[id] = true; }); });
+  function register(){        /* the national field: its teams are alive; a conference bracket team that is not in it is out */
+    registered = true;
+    if (cs) Object.keys(cseedNo).forEach(function(id){ if (status[id] === 'ALIVE') status[id] = 'OUT (NOT IN THE NATIONAL FIELD)'; });
+    brs.forEach(function(x, bi){ x.forEach(function(id, i){ seeds.push(id); status[id] = 'ALIVE'; seedNo[id] = i + 1; bracketOf[id] = bi; if (b > 0 && i < b) byes[id] = true; }); });
+  }
   function win(r){ return r.sc[0] > r.sc[1] ? r.h : r.a; }
   function lose(r){ return r.sc[0] > r.sc[1] ? r.a : r.h; }
-  var open = false, current = total - 1, done = false;
+  var open = false, current = total - 1, done = false, cc = null;
   for (var r = 0; r < total; r++){
-    var rows = m.stdRes.filter(function(x){ return x.wk === nG + r; }), pairs = [], name = roundTitle(m, r);
-    if (open){ rounds.push({r:r, name:name, pairs:[], rows:[], played:false, tbd:true, hfa:null}); continue; }
-    if (r < nbr){ alive.forEach(function(x){
-      if (r === 0){ for (var i = 0; i < (perB - b) / 2; i++) pairs.push([x[b + i], x[perB - 1 - i]]); }
+    var conf = r < rc, rr = r - rc, rows = m.stdRes.filter(function(x){ return x.wk === nG + r; }), pairs = [], name = roundTitle(m, r);
+    if (!conf && !registered && brs) register();
+    if (!open && (conf ? !aliveC : !alive)){ open = true; current = r; }
+    if (open){ rounds.push({r:r, name:name, pairs:[], rows:[], played:false, tbd:true, hfa:null, conf:conf}); continue; }
+    if (conf){
+      aliveC.forEach(function(x){
+        if (r === 0){ for (var i = 0; i < (cp - cb) / 2; i++) pairs.push([x[cb + i], x[cp - 1 - i]]); }
+        else for (var j = 0; j < x.length / 2; j++) pairs.push([x[j], x[x.length - 1 - j]]); });
+    } else if (rr < nbr){ alive.forEach(function(x){
+      if (rr === 0){ for (var i = 0; i < (perB - b) / 2; i++) pairs.push([x[b + i], x[perB - 1 - i]]); }
       else for (var j = 0; j < x.length / 2; j++) pairs.push([x[j], x[x.length - 1 - j]]); }); }
     else pairs.push([alive[0][0], alive[1][0]]);
     var games = pairs.map(function(pr){
@@ -2227,18 +2362,60 @@ function poShaped(m){
       return {h:row ? row.h : pr[0], a:row ? row.a : pr[1], r:row || null};
     });
     var played = rows.length >= pairs.length;
-    rounds.push({r:r, name:name, pairs:games, rows:rows, played:played, tbd:false, hfa:r < S.hr, byeIds:(r === 0 && b > 0) ? seeds.filter(function(id){ return byes[id]; }) : []});
+    rounds.push({r:r, name:name, pairs:games, rows:rows, played:played, tbd:false, conf:conf, hfa:conf ? true : rr < S.hr,
+      byeIds:conf ? ((r === 0 && cb > 0) ? Object.keys(cbyes).map(Number) : []) : ((rr === 0 && b > 0) ? seeds.filter(function(id){ return byes[id]; }) : [])});
     rows.forEach(function(x){ status[lose(x)] = 'OUT (' + name + ')'; });
     if (!played){ open = true; current = r; continue; }
     var won = {}; rows.forEach(function(x){ won[win(x)] = true; });
-    if (r < nbr) for (var c = 0; c < alive.length; c++) alive[c] = alive[c].filter(function(id, ix){ return won[id] || (r === 0 && ix < b); });
-    if (r === total - 1){ done = true; rows.forEach(function(x){ status[win(x)] = 'CHAMPION'; status[lose(x)] = 'RUNNER-UP'; }); }
+    if (conf){
+      for (var c = 0; c < aliveC.length; c++) aliveC[c] = aliveC[c].filter(function(id, ix){ return won[id] || (r === 0 && ix < cb); });
+      if (r === rc - 1) cc = aliveC.map(function(x){ return x[0]; });
+    } else {
+      if (rr < nbr) for (var c2 = 0; c2 < alive.length; c2++) alive[c2] = alive[c2].filter(function(id, ix){ return won[id] || (rr === 0 && ix < b); });
+      if (r === total - 1){ done = true; rows.forEach(function(x){ status[win(x)] = 'CHAMPION'; status[lose(x)] = 'RUNNER-UP'; }); }
+    }
   }
+  if (po && Array.isArray(po.cc)) cc = po.cc;
   var ch = po && po.ch != null ? po.ch : null, ru = po && po.ru != null ? po.ru : null;
   if (ch != null){ status[ch] = 'CHAMPION'; if (ru != null) status[ru] = 'RUNNER-UP'; current = total - 1; }
-  return {shaped:true, seeds:seeds, brackets:brs, rounds:rounds, total:total, status:status, byes:byes, seedNo:seedNo, bracketOf:bracketOf, round:current, ch:ch, ru:ru, done:done || ch != null, opened:!!po};
+  return {shaped:true, seeds:seeds, brackets:brs || [], rounds:rounds, total:total, status:status, byes:byes, seedNo:seedNo, bracketOf:bracketOf, round:current, ch:ch, ru:ru, done:done || ch != null, opened:!!po,
+    rc:rc, cs:cs, cseedNo:cseedNo, cbracketOf:cbracketOf, cbyes:cbyes, cc:cc, fieldSet:!!brs};
+}
+/* HQ 0.17: the Top 25 poll of a no-tie shaped league: the saved one (L.pl = {w, r, p}) or, for a league saved before it, the engine's own poll of the games so far */
+function pollOf(m){
+  var S = m.shape; if (!S || !S.noTie) return null;
+  var L = m.L, n = m.teams.length, pl = (isObj(L.pl) && Array.isArray(L.pl.r)) ? L.pl : null, saved = !!pl;
+  if (!pl){ try { pl = STD.poll(L); } catch (e){ pl = null; } }
+  if (!pl || !Array.isArray(pl.r)) return null;
+  return {w:num(pl.w), r:pl.r.filter(function(i){ return isNum(i) && i >= 0 && i < n; }), p:Array.isArray(pl.p) ? pl.p : [], saved:saved};
+}
+function pollWhen(m, w){
+  var nG = m.sched.length;
+  if (!w) return 'PRESEASON';
+  if (w <= nG) return 'AFTER WEEK ' + w + ' OF ' + nG;
+  return 'AFTER ' + roundTitle(m, w - nG - 1);
+}
+/* the move since the list a week earlier: +3, -2, NEW (not in it), or blank (no list to compare with) */
+function pollMove(po, id, i){
+  if (!po.p.length) return '';
+  var j = po.p.indexOf(id); if (j < 0) return 'NEW';
+  return j === i ? '-' : (j > i ? '+' + (j - i) : '-' + (i - j));
+}
+function pollPanel(main, m){
+  var po = m.poll; if (!po || !po.r.length) return;
+  main.appendChild(el('h2', null, 'TOP ' + po.r.length));
+  main.appendChild(el('p', {class:'note'}, pollWhen(m, po.w) + (m.shape.pr ? '. This ranking picks the national playoff field.' : '.') + (po.saved ? '' : ' (worked out here from the games played; this league file has no saved list.)')));
+  main.appendChild(table([
+    {h:'#', w:'44px', v:function(id, i){ return String(i + 1); }, n:true},
+    {h:'TEAM', v:function(id){ var t = teamById(m, id); return [t ? t.name : '?', (t && t.mine) ? tag('MY TEAM', 'me') : null]; }},
+    {h:(m.shape.nc > 1 ? 'CONF' : ''), hm:true, v:function(id){ var t = teamById(m, id); return t && m.shape.nc > 1 ? confLabel(m, t.conf) : ''; }},
+    {h:'W-L', w:'84px', v:function(id){ var t = teamById(m, id); return t ? t.rec.w + '-' + t.rec.l : ''; }, n:true},
+    {h:'MOVE', w:'70px', v:function(id, i){ return pollMove(po, id, i); }, n:true}
+  ], po.r, {rowClass:function(id){ var t = teamById(m, id); return t && t.mine ? 'me' : ''; }, click:function(id){ var t = teamById(m, id); if (t){ state.selTeam = t.idx; go('team'); } }}));
 }
 function seedOf(P, id){ return P.shaped ? (P.seedNo[id] || 0) : P.seeds.indexOf(id) + 1; }
+/* the seed shown beside a team in one round: its conference seed in a conference round, else its national seed */
+function roundSeed(P, rd, id){ return rd && rd.conf ? (P.cseedNo[id] || 0) : seedOf(P, id); }
 
 /* where the playoffs stand, from `po` and the playoff rows of `res` (week numbers at or above the schedule length) */
 function poState(m){
@@ -2879,6 +3056,8 @@ function vLeagueStd(main){
   if (isNum(L.burn)) tech.push(['Hidden burn-in seasons', String(L.burn)]);
   tech.push(['Engine version', str(STD.version, '-')]);
 
+  /* the Top 25 (a college league) */
+  pollPanel(main, m);
   /* playoffs */
   if (P && P.shaped){ main.appendChild(el('h2', null, 'PLAYOFFS')); bracketView(main, m); }
   else if (P){
@@ -3013,14 +3192,17 @@ function vStandingsStd(main){
 /* ---------- HQ 0.8: standings and playoffs of a shaped league (NFL 32, COLLEGE 60, custom) ---------- */
 function shapeText(m){
   var S = m.shape, nc = S.nc || 1;
-  return m.teamCount + ' teams, ' + (nc > 1 ? nc + ' conferences' : 'one league') + (S.dv ? ' of ' + S.dv + ' divisions' : '') + ', ' + S.games + ' games each, ' + S.po + ' make the playoffs' + (S.noTie ? ', no ties' : '');
+  return m.teamCount + ' teams, ' + (nc > 1 ? nc + ' conferences' : 'one league') + (S.dv ? ' of ' + S.dv + ' divisions' : '') + ', ' + S.games + ' games each, ' + S.po + ' make the playoffs' + (S.noTie ? ', no ties' : '')
+    + (S.pr ? ', playoffs by rank' : '') + (S.cp ? ', conference playoffs (best ' + S.cp + ' of each conference)' : '');
 }
 function confLabel(m, c){ return str(m.confNames[c], (m.shape && m.shape.nc > 1) ? 'Conference ' + (c + 1) : 'League'); }
 function divLabel(m, d){ return str(m.divNames[d], 'Division ' + String.fromCharCode(65 + (d % 26))); }
 function formatText(m){
   var S = m.shape, per = S.po / S.br, byes = S.by || 0;
-  var t = S.po + ' teams make the playoffs' + (S.br === 2 ? ': ' + per + ' from each conference, then the two conference winners meet in the final.' : ' in one bracket.');
-  if (S.dv) t += ' A conference sends its ' + S.dv + ' division winners first (best record first), then the best of the rest as wild cards.';
+  var t = S.po + ' teams make the playoffs' + (S.br === 2 ? ': ' + per + ' from each conference, then the two conference winners meet in the final.' : ' in one bracket' + (S.cp ? ' (after the conference brackets).' : '.'));
+  if (S.cp) t += ' First, the best ' + S.cp + ' teams of each conference (by conference record) play a conference bracket; the conference champions come out of it.';
+  if (S.pr) t += ' The national field is the top ' + S.po + ' of the Top 25 ranking, in rank order, not by record.';
+  else if (S.dv) t += ' A conference sends its ' + S.dv + ' division winners first (best record first), then the best of the rest as wild cards.';
   else if (S.nc > 1) t += ' The ' + S.nc + ' conference champions (best record inside the conference) go in first, the rest are the best other records.';
   else t += ' The best records go in.';
   if (byes) t += (byes === 1 ? ' The top seed' : ' The top ' + byes + ' seeds') + (S.br === 2 ? ' of each conference' : '') + (byes === 1 ? ' skips' : ' skip') + ' the first round (BYE).';
@@ -3030,6 +3212,7 @@ function formatText(m){
 /* HQ 0.12: the PLAYOFFS column says the seed and how: "1 DIV" (division winner), "5 WC" (wild card); with no divisions "1 CONF" (conference champion) or "5 AT LARGE". The order is STD's own seeding. */
 function seedHow(m, n){
   var S = m.shape, nc = S.nc || 1, per = nc / (S.br || 1), lead = S.dv ? S.dv : (nc > 1 ? per : 0);
+  if (S.pr) return 'RANK';                       /* HQ 0.17: playoffs by rank: the seed is the place in the Top 25 */
   if (!lead) return '';
   return n <= lead ? (S.dv ? 'DIV' : 'CONF') : (S.dv ? 'WC' : 'AT LARGE');
 }
@@ -3039,11 +3222,14 @@ function seedText(m, t){
   if (P){
     var n = seedOf(P, t.id);
     if (n) return [n + ' ' + seedHow(m, n) + ' ', (P.brackets.length > 1 ? el('span', {class:'note'}, confLabel(m, P.bracketOf[t.id]) + ' ') : null), P.byes[t.id] ? tag('BYE', 'st') : null, P.status[t.id] ? el('span', {class:'note'}, ' ' + P.status[t.id]) : null];
+    var cn = P.cseedNo && P.cseedNo[t.id];     /* HQ 0.17: in a conference bracket (not in the national field) */
+    if (cn) return ['CONF SEED ' + cn + ' ', P.cbyes[t.id] ? tag('BYE', 'st') : null, P.status[t.id] ? el('span', {class:'note'}, ' ' + P.status[t.id]) : null];
+    if (P.rc && !P.fieldSet) return '';       /* the national field is not set yet: a team outside the conference brackets may still be in it */
     return P.opened || P.done ? 'did not qualify' : '';
   }
   var pr = m.projSeed && m.projSeed[t.id];
-  if (pr) return pr.n + ' ' + seedHow(m, pr.n);
-  if (m.projSeed && m.played){
+  if (pr) return pr.conf ? 'CONF SEED ' + pr.n + ' (NOW)' : pr.n + ' ' + seedHow(m, pr.n) + (m.shape.pr ? ' (NOW)' : '');
+  if (m.projSeed && m.played && !S.pr && !S.cp){
     /* out, but level with a team that is in (same win share and points difference, same bracket): the tiebreak decided */
     var per = (S.nc || 1) / (S.br || 1), bi = Math.floor(t.conf / per), lvl = false;
     m.teams.forEach(function(o){ var q = m.projSeed[o.id]; if (q && q.bi === bi && winShare(o.rec) === winShare(t.rec) && o.rec.pf - o.rec.pa === t.rec.pf - t.rec.pa) lvl = true; });
@@ -3056,19 +3242,30 @@ function bracketView(main, m){
   var P = m.po;
   if (!P.opened && !P.done) main.appendChild(el('p', {class:'note'}, 'The regular season is over. These are the first games the final standings give; the playoffs open when the next week is played.'));
   var byeNames = Object.keys(P.byes).map(function(id){ var t = teamById(m, Number(id)); return t ? t.name : id; });
-  if (byeNames.length) main.appendChild(el('p', {class:'note'}, [tag('BYE', 'st'), ' ' + byeNames.join(', ') + ' skip the first round.']));
+  if (byeNames.length) main.appendChild(el('p', {class:'note'}, [tag('BYE', 'st'), ' ' + byeNames.join(', ') + ' skip the first round' + (P.rc ? ' of the national playoffs' : '') + '.']));
+  var cByeNames = Object.keys(P.cbyes || {}).map(function(id){ var t = teamById(m, Number(id)); return t ? t.name : id; });
+  if (cByeNames.length) main.appendChild(el('p', {class:'note'}, [tag('BYE', 'st'), ' ' + cByeNames.join(', ') + ' skip the first conference round.']));
+  if (P.rc && P.cc && P.cc.length) main.appendChild(el('p', {class:'note'}, 'Conference champions: ' + P.cc.map(function(id, ci){ return confLabel(m, ci) + ' ' + teamName(m, id); }).join(', ') + '.'));
+  if (P.rc && !P.fieldSet) main.appendChild(el('p', {class:'note'}, 'The national field is set when the conference rounds are over' + (m.shape.pr ? ' (the Top 25 ranking then).' : ' (the conference champions first, then the best of the rest).')));
   P.rounds.forEach(function(rd){
     main.appendChild(el('h3', null, rd.name + (rd.tbd ? '' : (rd.hfa ? '  (better seed at home)' : '  (neutral park)'))));
     if (rd.tbd){ main.appendChild(el('p', {class:'note'}, 'Decided by the games before it.')); return; }
     main.appendChild(table([
-      {h:'HOME', v:function(g){ return ['(' + (seedOf(P, g.h) || '-') + ') ', teamLabel(m, g.h)]; }},
-      {h:'AWAY', v:function(g){ return ['(' + (seedOf(P, g.a) || '-') + ') ', teamLabel(m, g.a)]; }},
+      {h:'HOME', v:function(g){ return ['(' + (roundSeed(P, rd, g.h) || '-') + ') ', teamLabel(m, g.h)]; }},
+      {h:'AWAY', v:function(g){ return ['(' + (roundSeed(P, rd, g.a) || '-') + ') ', teamLabel(m, g.a)]; }},
       {h:'SCORE', v:function(g){ return g.r ? g.r.sc[0] + ' - ' + g.r.sc[1] : 'not played yet'; }, n:true},
       {h:'WINNER', v:function(g){ return g.r ? teamName(m, g.r.sc[0] > g.r.sc[1] ? g.r.h : g.r.a) : ''; }}
     ], rd.pairs, {rowClass:function(g){ var a = teamById(m, g.h), b = teamById(m, g.a); return (a && a.mine) || (b && b.mine) ? 'me' : ''; }}));
   });
+  (P.cs || []).forEach(function(br, bi){
+    main.appendChild(el('h3', null, confLabel(m, bi) + ': CONFERENCE BRACKET'));
+    main.appendChild(table([
+      {h:'SEED', v:function(id, i){ return String(i + 1); }, n:true}, {h:'TEAM', v:function(id){ return teamLabel(m, id); }},
+      {h:'', v:function(id){ return P.cbyes[id] ? tag('BYE', 'st') : null; }}, {h:'STATUS', v:function(id){ return P.status[id] || ''; }}
+    ], br, {rowClass:function(id){ var t = teamById(m, id); return t && t.mine ? 'me' : ''; }}));
+  });
   P.brackets.forEach(function(br, bi){
-    main.appendChild(el('h3', null, (P.brackets.length > 1 ? confLabel(m, bi) + ': ' : '') + 'THE FIELD'));
+    main.appendChild(el('h3', null, (P.brackets.length > 1 ? confLabel(m, bi) + ': ' : '') + (P.rc ? 'NATIONAL FIELD' : 'THE FIELD')));
     main.appendChild(table([
       {h:'SEED', v:function(id, i){ return String(i + 1); }, n:true}, {h:'TEAM', v:function(id){ return teamLabel(m, id); }},
       {h:'', v:function(id){ return P.byes[id] ? tag('BYE', 'st') : null; }}, {h:'STATUS', v:function(id){ return P.status[id] || ''; }}
@@ -3081,7 +3278,11 @@ function vStandingsShaped(main){
   add(main, [el('h1', null, 'STANDINGS'), el('p', {class:'sub'}, 'All ' + m.teamCount + ' teams in the order the league uses. ' + (nc > 1 ? 'Pick a conference. ' : '') + 'Click a team to open it.')]);
   myTeamLink(main);
   if (!m.played) main.appendChild(el('div', {class:'msg warn'}, 'No games have been played this season yet, so there is no order: teams are listed by team number.'));
-  if (!P && m.played){ try { var f = {}, ps = {}; STD.seedBrackets(m.L, 0).forEach(function(b, bi){ b.forEach(function(id, k){ f[id] = true; ps[id] = {n:k + 1, bi:bi}; }); }); m.projIds = f; m.projSeed = ps; } catch (e){ m.projIds = null; m.projSeed = null; } }
+  if (!P && m.played){ try { var f = {}, ps = {};
+    if (S.pr){ var pk = pollOf(m); (pk ? pk.r : []).slice(0, S.po).forEach(function(id, k){ f[id] = true; ps[id] = {n:k + 1, bi:0}; }); }       /* HQ 0.17: playoffs by rank: the Top 25 */
+    else if (S.cp){ if (!S.dv) (g.conf || []).forEach(function(ids, ci){ ids.slice(0, S.cp).forEach(function(id, k){ f[id] = true; ps[id] = {n:k + 1, bi:ci, conf:true}; }); }); }   /* conference playoffs: the best of each conference now */
+    else STD.seedBrackets(m.L, 0).forEach(function(b, bi){ b.forEach(function(id, k){ f[id] = true; ps[id] = {n:k + 1, bi:bi}; }); });
+    m.projIds = f; m.projSeed = ps; } catch (e){ m.projIds = null; m.projSeed = null; } }
   var tiedAt = {}; m.rank.order.forEach(function(ti, i){ tiedAt[ti] = m.rank.tied[i]; });
   var cw = confRecs(m);
   var sel = state.selConf;
@@ -3153,7 +3354,9 @@ function vTeamStd(main){
   d.appendChild(el('h2', {style:'margin-top:0'}, [swatch(t.col.c), swatch(t.col.d), t.name, t.mine ? tag('MY TEAM', 'me') : null]));
   var where = groupOf(m, t).label + (m.byDiv ? ' division' : '') + (m.played ? '  |  league place #' + m.place[t.idx] + ' of ' + m.teamCount : '');
   if (P && seedOf(P, t.id) > 0) where += '  |  playoff seed ' + seedOf(P, t.id) + (P.shaped && P.byes[t.id] ? ' (BYE)' : '') + ': ' + P.status[t.id];
-  else if (P) where += '  |  did not make the playoffs';
+  else if (P && P.cseedNo && P.cseedNo[t.id]) where += '  |  conference playoff seed ' + P.cseedNo[t.id] + (P.cbyes[t.id] ? ' (BYE)' : '') + ': ' + P.status[t.id];
+  else if (P && !(P.rc && !P.fieldSet)) where += '  |  did not make the playoffs';
+  if (m.poll){ var pk = m.poll.r.indexOf(t.id); if (pk >= 0) where += '  |  Top 25: #' + (pk + 1); }
   d.appendChild(el('p', {class:'note'}, where));
   var S = t.str, edge = t.edge;
   d.appendChild(cards([['W-L-T', recStr(t.rec)], ['PF', String(t.rec.pf)], ['PA', String(t.rec.pa)], ['DIF', sgn(t.rec.pf - t.rec.pa)],
@@ -3303,8 +3506,9 @@ function vScheduleStd(main){
       addRow(p[0], p[1], r);
     });
   } else {
-    (P.shaped ? (P.rounds[w - nW] ? P.rounds[w - nW].pairs : []) : poPairs(m, w - nW)).forEach(function(pr){
-      addRow(pr.h, pr.a, pr.r, ['(' + seedOf(P, pr.h) + ') ', '(' + seedOf(P, pr.a) + ') ']);
+    var prd = P.shaped ? P.rounds[w - nW] : null;
+    (P.shaped ? (prd ? prd.pairs : []) : poPairs(m, w - nW)).forEach(function(pr){
+      addRow(pr.h, pr.a, pr.r, ['(' + (P.shaped ? roundSeed(P, prd, pr.h) : seedOf(P, pr.h)) + ') ', '(' + (P.shaped ? roundSeed(P, prd, pr.a) : seedOf(P, pr.a)) + ') ']);
     });
   }
   main.appendChild(el('h2', null, wname(w).toUpperCase() + ': ALL GAMES'));
@@ -3368,13 +3572,17 @@ var FULL = LGFULL.make(LGSTD, LGE);
    Three parts: (1) a thin ADAPTER over Firestore, (2) PURE functions that turn a Standard league into cloud documents and back,
    (3) the CLOUD OPERATIONS (create, resume, read) written against the adapter only. */
 
-var LG_CLOUD_VERSION = 'lg-cloud 1.2 (HQ 0.15: linked FULL leagues: pool, draft, wish lists, the offseason steps; 1.1 = every field of a phone Standard league)';
+var LG_CLOUD_VERSION = 'lg-cloud 1.4 (HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var CLOUD_FORMAT = 1;                        /* meta.v of the OLD layout (one document per team, 8 teams) */
 var CLOUD_FORMAT_BIG = 2;                    /* meta.v of the NEW layout (meta.lay === 2): one league document + one document per HUMAN team */
-/* the league code: 6 characters. The rules accept [A-HJKMNP-Z2-9]; HQ also leaves out B, S and Z (look like 8, 5 and 2) */
-var CODE_ALPHABET = 'ACDEFGHJKMNPQRTUVWXY23456789';
-var CODE_RULE = /^[A-HJKMNP-Z2-9]{6}$/;
+/* the league code (HQ 0.16): NEW leagues get 5 digits, 10000 to 99999 (the same shape as an online room code). Leagues made before keep their 6
+   characters [A-HJKMNP-Z2-9] (HQ's own draw also left out B, S and Z), and those codes work as before: reading, listing and opening accept BOTH shapes. */
+var CODE_ALPHABET = 'ACDEFGHJKMNPQRTUVWXY23456789';      /* the OLD 6-character draw; kept for older callers, no longer used to make a code */
+var CODE_RULE_OLD = /^[A-HJKMNP-Z2-9]{6}$/;
+var CODE_RULE_NEW = /^[1-9][0-9]{4}$/;
+var CODE_RULE = /^([A-HJKMNP-Z2-9]{6}|[1-9][0-9]{4})$/;
+var CODE_HINT = 'A league code has 5 digits (for example 48213). Leagues made before have 6 letters and digits (for example K7M2QX).';
 var LG_ALPHABET = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 var NTEAMS = 8;                              /* the OLD layout's team count (and the default of a league without meta.n) */
 var NG_OLD = 14;                             /* regular-season weeks of the 8-team league */
@@ -3388,7 +3596,7 @@ function randStr(alpha, n){
   while (out.length < n){ var a = ENV.ints(n); for (var i = 0; i < a.length && out.length < n; i++) if (a[i] < lim) out += alpha.charAt(a[i] % alpha.length); }
   return out;
 }
-ENV.code = function(){ return randStr(CODE_ALPHABET, 6); };
+ENV.code = function(){ return randStr('123456789', 1) + randStr('0123456789', 4); };      /* 5 digits, no leading 0: 90000 codes */
 ENV.lg = function(){ return randStr(LG_ALPHABET, 20); };
 ENV.rs = function(){ return ENV.ints(1)[0] >>> 0; };
 
@@ -3502,11 +3710,13 @@ function encTeam(t, rtd, up, rules){
 function layoutOf(meta){ return meta && meta.lay === 2 ? 2 : 1; }
 function teamCount(meta){ return layoutOf(meta) === 2 ? meta.n : NTEAMS; }
 function weeksOf(meta){ return layoutOf(meta) === 2 && meta.shape ? meta.shape.games : NG_OLD; }
-/* playoff rounds of a league: 2 for the 8-team league (semifinals, final); a shape: log2 of the bracket size, +1 when there are two brackets (same as lg-std) */
+/* playoff rounds of a league: 2 for the 8-team league (semifinals, final); a shape: lg-std's own count (LGSTD.rounds, lg-std 1.6): the conference rounds (shape.cp) PLUS
+   log2 of the bracket size, +1 when there are two brackets. The count of a league with conference playoffs is NOT log2 of the bracket size. */
 function roundsOf(meta){
   var sh = layoutOf(meta) === 2 && meta.shape ? meta.shape : null;
   if (!sh) return 2;
-  var perB = sh.po / sh.br, P = 1, k = 0;
+  if (typeof LGSTD.rounds === 'function') return LGSTD.rounds(sh);
+  var perB = sh.po / sh.br, P = 1, k = 0;                        /* an lg-std before 1.6 (no conference playoffs) */
   while (P < perB){ P *= 2; k++; }
   return k + (sh.br === 2 ? 1 : 0);
 }
@@ -3609,6 +3819,7 @@ function metaOf2(L, uid, now){
   var m = { v: CLOUD_FORMAT_BIG, lay: 2, n: L.teams.length, nm: L.nm, rs: L.rs, season: L.ssn, wk: L.wk, ph: L.ph, rules: JSON.stringify(L.rules), commish: uid,
     opts: {}, hold: false, ovr: [], updatedAt: now, ts: ts, rtd: rtdStrings(L.rtd) };
   if (L.shape) m.shape = JSON.parse(JSON.stringify(L.shape));
+  if (L.pl) m.pl = jcopy(L.pl);                       /* 1.4: the Top 25 (lg-std 1.6, leagues with no ties): { w: weeks counted, r: team ids best first, p: the list a week ago } */
   if (L.cx) m.cx = jcopy(L.cx);                       /* 1.1: renamed conference / division of the 8-team league */
   if (L.inj === 'LOW' || L.inj === 'NORMAL'){ m.inj = L.inj; m.hurt = hurtOf(L); }   /* 1.1: the injury setting and who is out */
   if (L.dp === 'full') Object.assign(m, fullFields(L));                              /* 1.2: dp, the free-agent pool, the draft */
@@ -3681,6 +3892,7 @@ function buildLeague(meta, teamDocs, weekDocs, histDocs){
     rtd: rtdAll.map(function(x){ return [x.s, x.id]; }), teams: teams };
   if (shape) L.shape = JSON.parse(JSON.stringify(shape));
   if (lay2 && meta.cx && typeof meta.cx === 'object') L.cx = jcopy(meta.cx);
+  var savedPl = lay2 && meta.pl && typeof meta.pl === 'object' && Array.isArray(meta.pl.r) ? meta.pl : null;
   if (lay2 && (meta.inj === 'LOW' || meta.inj === 'NORMAL')) L.inj = meta.inj;          /* set BEFORE the weeks are applied: the engine's injury step runs with each week */
   var full = lay2 && meta.dp === 'full';
   if (full){ L.dp = 'full'; L.fa = (meta.fa || []).map(function(q){ return decPlayer(q, rules); }); L.dr = null; }
@@ -3696,6 +3908,7 @@ function buildLeague(meta, teamDocs, weekDocs, histDocs){
   }
   for (var q = r + 1; q < r + 8; q++) if (weekDocs[weekKey(season, 100 + q)]) throw bad(q === 1 ? 'the final is stored without the semifinals' : 'a playoff round is stored without the one before it');
   if (L.inj && meta.hurt && typeof meta.hurt === 'object') applyHurt(L, meta.hurt);      /* what the commissioner stored is the truth (it also covers a setting changed mid-season) */
+  if (savedPl) L.pl = jcopy(savedPl);                          /* 1.4: the Top 25 as the commissioner stored it is the truth too (the replay worked it out from today's rosters; a league saved before lg-std 1.6 has none and keeps the worked-out one) */
   if (full && isOffPhase(meta.ph)){                                  /* 1.2: the offseason: the season's weeks are replayed (the season is over), then the stage and the draft record are set */
     if (L.ph !== 'done' || L.wk !== meta.wk) throw bad('the league says offseason ' + meta.ph + ' but the stored weeks give week ' + L.wk + ' (' + L.ph + ')');
     L.ph = meta.ph; L.dr = meta.dr ? drDec(meta.dr, rules) : null;
@@ -3818,7 +4031,7 @@ async function resumeCreate(ad, plan){
 /* a code -> { lg, commish } or null */
 async function readCode(ad, code){
   code = normCode(code);
-  if (!CODE_RULE.test(code)) throw CloudError('bad', 'A league code has 6 letters and digits (for example K7M2QX).');
+  if (!CODE_RULE.test(code)) throw CloudError('bad', CODE_HINT);
   var g = await ad.get(PATH.code(code));
   return g.exists ? { code: code, lg: g.data.lg, commish: g.data.commish } : null;
 }
@@ -4006,6 +4219,7 @@ async function advanceWeek(ad, lg, o){
     var wdoc = weekDocOf(res.games, o.uid, now);
     var nm = Object.assign({}, m, { wk: L.wk, ph: L.ph, season: L.ssn, hold: false, ovr: [], updatedAt: now }), writes = 2;
     if (L.inj) nm.hurt = hurtOf(L);
+    if (L.pl) nm.pl = jcopy(L.pl);                                    /* 1.4: the Top 25 moves after every week and every conference round */
     delete nm.picks;                                                  /* a choice of a score is used once: the next week starts clean */
     if (parts.tidy){ nm.ts = parts.tidy.ts; parts.tidy.del.forEach(function(k){ tx.del(PATH.team(lg, k)); writes++; }); }
     tx.set(PATH.week(lg, m.season, wkNo), wdoc);
@@ -4137,6 +4351,7 @@ async function runOffseason(ad, lg, o){
       tx.set(PATH.hist(lg, season), histDocOf(row, now));
       nm = Object.assign({}, m, { season: L.ssn, wk: 0, ph: 'reg', hold: false, ovr: [], updatedAt: now, ts: ts, rtd: rtdStrings(L.rtd) });
       if (L.inj) nm.hurt = {};                                                                       /* injuries do not carry into the next season */
+      if (L.pl) nm.pl = jcopy(L.pl);                                                                 /* 1.4: the new season's preseason Top 25 */
       tx.set(PATH.meta(lg), nm);
       writes = nh + 2;
     } else {
@@ -4289,6 +4504,7 @@ async function runFullStep(ad, lg, o){
     var nm = Object.assign({}, m, { season: L.ssn, wk: L.wk, ph: L.ph, hold: false, ovr: [], updatedAt: now, ts: ts, rtd: rtdStrings(L.rtd) });
     delete nm.dr; delete nm.picks; Object.assign(nm, fullFields(L));
     if (L.inj) nm.hurt = {};
+    if (L.pl) nm.pl = jcopy(L.pl);                                                            /* 1.4: a Full league keeps its Top 25 (a new season starts with the preseason list) */
     var writes = nh + 1;
     if (stage === 'open'){ tx.set(PATH.hist(lg, season), histDocOf(L.hist[L.hist.length - 1], now)); writes++; }
     tx.set(PATH.meta(lg), nm);
@@ -4668,9 +4884,13 @@ function render(){
 }
 
 /* ---------- start screen: panels C and D ---------- */
+/* HQ 0.16: the number keyboard first (a new code is 5 digits); the small ABC / 123 button switches to the letter keyboard for an old 6-character code */
 function codeBox(){
-  return el('input', {type:'text', id:'codeInput', class:'code-in', maxlength:'9', autocomplete:'off', spellcheck:'false', 'aria-label':'League code', placeholder:'LEAGUE CODE',
-    value:state.codeInput || '', oninput:function(e){ state.codeInput = e.target.value; }});
+  return [el('input', {type:'text', id:'codeInput', class:'code-in', maxlength:'9', autocomplete:'off', spellcheck:'false', 'aria-label':'League code (5 digits)', placeholder:'LEAGUE CODE',
+    inputmode:state.codeText ? 'text' : 'numeric', value:state.codeInput || '', oninput:function(e){ state.codeInput = e.target.value; }}),
+    el('button', {type:'button', class:'btn alt', id:'btnCodeKb', title:state.codeText ? 'Number keyboard' : 'Letter keyboard (older leagues have a code with letters)', onclick:function(){
+      var i = document.getElementById('codeInput'); if (i) state.codeInput = i.value; state.codeText = !state.codeText; render();
+      var j = document.getElementById('codeInput'); if (j) try { j.focus(); } catch (e){} }}, state.codeText ? '123' : 'ABC')];
 }
 function cloudPanels(main){
   var a = state.auth, busy = !!state.busy;
@@ -4679,18 +4899,18 @@ function cloudPanels(main){
     add(C, [el('p', {class:'note'}, 'Sign in with Google to see your leagues, the ones you made on the phone too, and to make new ones. Nothing connects until you press a button.'),
       el('div', {class:'row'}, el('button', {type:'button', class:'btn pri', id:'btnGoogle', disabled:busy, onclick:function(){ runBusy('Signing in with Google...', async function(){ await signInGoogle(); setMsg('ok', 'Signed in as ' + (state.auth.email || state.auth.name || 'a Google account') + '.'); }); }}, 'SIGN IN WITH GOOGLE')),
       el('p', {class:'note'}, 'A friend with a league code can watch a league without signing in:'),
-      el('div', {class:'row'}, [codeBox(), el('button', {type:'button', class:'btn', id:'btnWatch', disabled:busy, onclick:function(){
+      el('div', {class:'row'}, codeBox().concat([el('button', {type:'button', class:'btn', id:'btnWatch', disabled:busy, onclick:function(){
         var code = normCode(state.codeInput);
-        if (!CODE_RULE.test(code)){ setMsg('err', 'A league code has 6 letters and digits (for example K7M2QX).'); render(); return; }
+        if (!CODE_RULE.test(code)){ setMsg('err', CODE_HINT); render(); return; }
         runBusy('Opening the league...', async function(){ await signInAnon(); await openByCode(code); }); }}, 'WATCH A LEAGUE'),
-        el('button', {type:'button', class:'btn', id:'btnTrySample', disabled:busy, onclick:function(){ adopt(sampleStd(), {warn:null, from:'the built-in sample'}); }}, 'TRY THE SAMPLE LEAGUE')])]);
+        el('button', {type:'button', class:'btn', id:'btnTrySample', disabled:busy, onclick:function(){ adopt(sampleStd(), {warn:null, from:'the built-in sample'}); }}, 'TRY THE SAMPLE LEAGUE')]))]);
   } else {
     add(C, [el('p', null, [a.kind === 'google' ? 'Signed in as ' : 'Signed in without a name (read only). ', el('b', null, a.kind === 'google' ? (a.email || a.name || 'a Google account') : '')]),
       el('p', {class:'note'}, 'Open a league by its code (you see it as commissioner if it is yours, otherwise read only):'),
-      el('div', {class:'row'}, [codeBox(), el('button', {type:'button', class:'btn', id:'btnOpenCode', disabled:busy, onclick:function(){
+      el('div', {class:'row'}, codeBox().concat([el('button', {type:'button', class:'btn', id:'btnOpenCode', disabled:busy, onclick:function(){
         var code = normCode(state.codeInput);
-        if (!CODE_RULE.test(code)){ setMsg('err', 'A league code has 6 letters and digits (for example K7M2QX).'); render(); return; }
-        runBusy('Opening the league...', async function(){ await openByCode(code); }); }}, 'OPEN BY CODE')]),
+        if (!CODE_RULE.test(code)){ setMsg('err', CODE_HINT); render(); return; }
+        runBusy('Opening the league...', async function(){ await openByCode(code); }); }}, 'OPEN BY CODE')])),
       el('div', {class:'row'}, el('button', {type:'button', class:'btn', id:'btnSignOut', disabled:busy, onclick:function(){ signOutNow(); }}, 'SIGN OUT'))]);
   }
   if (state.busy) C.appendChild(el('div', {class:'msg warn', id:'busyMsg', role:'status'}, state.busy));
