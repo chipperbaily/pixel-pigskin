@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin HQ v0.17</title>
+<title>Pixel Pigskin HQ v0.18</title>
 <style>
 /* Pixel Pigskin HQ v0.3: plain dark theme, system fonts only. */
 :root{
@@ -186,6 +186,17 @@ details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
   #menu .mbtns::-webkit-scrollbar{height:4px}
   #foot{padding:8px 10px}
 }
+
+/* HQ 0.18: the bracket board and the rank number */
+.rk{color:var(--yel);font-weight:700}
+.bkboard{margin-top:8px}.bksec{margin:10px 0 18px}.bksec.hot h3{color:var(--yel)}
+.bkw{display:flex;gap:18px;overflow-x:auto;padding-bottom:8px;align-items:stretch}
+.bkc{flex:none;min-width:230px;display:flex;flex-direction:column;gap:10px;justify-content:space-around}
+.bkh{color:var(--muted);font-size:.85em;letter-spacing:.08em;margin-bottom:2px}
+.bkg{border:2px solid var(--line);background:rgba(0,0,0,.25)}.bkg.tbd{opacity:.6}.bkg.bye{opacity:.85}
+.bkt{display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:.92em;min-height:34px}.bkt+.bkt{border-top:1px solid var(--line)}
+.bkt.w{color:var(--yel);font-weight:700}.bkt.me{background:rgba(255,212,0,.15)}
+.bks{flex:none;min-width:1.6em;text-align:right;color:var(--muted);font-size:.85em}.bkn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bksc{flex:none;min-width:2em;text-align:right}
 </style>
 </head>
 <body>
@@ -1889,7 +1900,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGFULL;
    page makes no network request of any kind. It opens PPSAVE1 backup codes and
    Standard league files as before (read only), and linked leagues from the cloud.
    ===================================================================== */
-var HQ_VERSION = '0.17';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
+var HQ_VERSION = '0.18';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
 
 /* ---------- small helpers (build page parts without innerHTML, so a
    strange name inside a save can never run as code) ---------- */
@@ -2403,7 +2414,7 @@ function pollMove(po, id, i){
 }
 function pollPanel(main, m){
   var po = m.poll; if (!po || !po.r.length) return;
-  main.appendChild(el('h2', null, 'TOP ' + po.r.length));
+  main.appendChild(el('h2', null, rankName(m).toUpperCase()));
   main.appendChild(el('p', {class:'note'}, pollWhen(m, po.w) + (m.shape.pr ? '. This ranking picks the national playoff field.' : '.') + (po.saved ? '' : ' (worked out here from the games played; this league file has no saved list.)')));
   main.appendChild(table([
     {h:'#', w:'44px', v:function(id, i){ return String(i + 1); }, n:true},
@@ -3019,7 +3030,12 @@ function stdPhaseText(m){
   return 'Regular season: ' + Math.min(wp, nG) + ' of ' + nG + ' weeks played';
 }
 function myOverText(o){ return o === 'champ' ? 'CHAMPIONS' : (o === 'elim' ? 'OUT IN THE PLAYOFFS' : (o === 'missed' ? 'MISSED THE PLAYOFFS' : 'IN PROGRESS')); }
-function teamLabel(m, id){ var t = teamById(m, id); return t ? [t.name, t.mine ? tag('MY TEAM', 'me') : null] : 'Team ' + id; }
+/* HQ 0.18: the rank number (#n) beside a team's name in a league with a ranking (the phone shows it on NEXT GAME, standings, schedule, playoffs, scores) */
+function rankOf(m, id){ if (!m || !m.poll) return 0; var i = m.poll.r.indexOf(id); return i < 0 ? 0 : i + 1; }
+function rkEl(m, id){ var n = rankOf(m, id); return n ? el('span', {class:'rk', title:'rank in the ' + rankName(m)}, '#' + n + ' ') : null; }
+function rankName(m){ return m.shape && m.shape.k === 'COLLEGE' ? 'Top 25' : 'Ranking'; }
+function rankPhrase(m){ return m.shape && m.shape.k === 'COLLEGE' ? 'Top 25 ranking' : 'ranking'; }
+function teamLabel(m, id){ var t = teamById(m, id); return t ? [rkEl(m, t.id), t.name, t.mine ? tag('MY TEAM', 'me') : null] : 'Team ' + id; }
 function teamBtn(m, id){
   var t = teamById(m, id); if (!t) return 'Team ' + id;
   return el('button', {type:'button', class:'lnk', onclick:function(){ state.selTeam = t.idx; go('team'); }}, t.name);
@@ -3059,9 +3075,11 @@ function vLeagueStd(main){
   /* the Top 25 (a college league) */
   pollPanel(main, m);
   /* playoffs */
-  if (P && P.shaped){ main.appendChild(el('h2', null, 'PLAYOFFS')); bracketView(main, m); }
+  if (P && P.shaped){ main.appendChild(el('h2', null, 'PLAYOFFS')); main.appendChild(pvToggle()); if (pvGet() === 'b'){ main.appendChild(bracketBoard(m)); if (!P.done) main.appendChild(el('p', {class:'note'}, 'The playoffs are not finished: the champion and runner-up are not decided yet.')); } else bracketView(main, m); }
+  else if (P && pvGet() === 'b' && P.seeds && P.seeds.length >= 4){ main.appendChild(el('h2', null, 'PLAYOFFS')); main.appendChild(pvToggle()); main.appendChild(bracketBoard(m)); if (P.ch == null) main.appendChild(el('p', {class:'note'}, 'The playoffs are not finished: the champion and runner-up are not decided yet.')); }
   else if (P){
     main.appendChild(el('h2', null, 'PLAYOFFS'));
+    main.appendChild(pvToggle());
     var prow = P.seeds.map(function(id, i){
       var parts = [];
       P.r0.forEach(function(r){ if (r.h === id || r.a === id) parts.push('Semifinal ' + resLine(r, id)); });
@@ -3201,7 +3219,7 @@ function formatText(m){
   var S = m.shape, per = S.po / S.br, byes = S.by || 0;
   var t = S.po + ' teams make the playoffs' + (S.br === 2 ? ': ' + per + ' from each conference, then the two conference winners meet in the final.' : ' in one bracket' + (S.cp ? ' (after the conference brackets).' : '.'));
   if (S.cp) t += ' First, the best ' + S.cp + ' teams of each conference (by conference record) play a conference bracket; the conference champions come out of it.';
-  if (S.pr) t += ' The national field is the top ' + S.po + ' of the Top 25 ranking, in rank order, not by record.';
+  if (S.pr) t += ' The national field is the top ' + S.po + ' of the ' + rankPhrase(m) + ', in rank order, not by record.';
   else if (S.dv) t += ' A conference sends its ' + S.dv + ' division winners first (best record first), then the best of the rest as wild cards.';
   else if (S.nc > 1) t += ' The ' + S.nc + ' conference champions (best record inside the conference) go in first, the rest are the best other records.';
   else t += ' The best records go in.';
@@ -3237,6 +3255,87 @@ function seedText(m, t){
   }
   return '';
 }
+/* ---------- HQ 0.18: the BRACKET view (rounds as columns, byes, scores, the winner in bold), look-only; the same model as the tables ---------- */
+var PV_KEY = 'pixelPigskinHQ.pv';
+function pvGet(){ try { if (state.pv == null) state.pv = (window.localStorage && localStorage.getItem(PV_KEY) === 'b') ? 'b' : 't'; } catch (e){ state.pv = 't'; } return state.pv === 'b' ? 'b' : 't'; }
+function pvSet(v){ state.pv = v === 'b' ? 'b' : 't'; try { if (window.localStorage) localStorage.setItem(PV_KEY, state.pv); } catch (e){} }
+/* the groups of the board: [{title, hot, cols:[{name, boxes:[{kind:'game'|'bye'|'tbd', h, a, r, sd, id, seed}]}]}] */
+function bracketGroups(m){
+  var P = m.po, S = m.shape, groups = [];
+  if (!P) return groups;
+  function mine(ids){ return ids.some(function(id){ var t = teamById(m, id); return t && t.mine; }); }
+  function grp(sd, round0, title, rname, gamesOf){
+    var n = sd.length; if (n < 2) return;
+    var Pn = pow2up(n), by = Pn - n, nr = log2i(Pn), cols = [], t = n;
+    for (var k = 0; k < nr; k++){
+      var r = round0 + k, cnt = k === 0 ? (n - by) / 2 : t / 2; t = k === 0 ? cnt + by : cnt;
+      var gs = gamesOf(r).filter(function(g){ return sd.indexOf(g.h) >= 0 && sd.indexOf(g.a) >= 0; }), boxes = [];
+      if (k === 0) sd.slice(0, by).forEach(function(id, i){ boxes.push({kind:'bye', id:id, seed:i + 1}); });
+      gs.forEach(function(g){ boxes.push({kind:'game', h:g.h, a:g.a, r:g.r || null, sd:sd}); });
+      for (var i = gs.length; i < cnt; i++) boxes.push({kind:'tbd'});
+      cols.push({name:rname(r), boxes:boxes});
+    }
+    groups.push({title:title, hot:mine(sd), cols:cols});
+  }
+  if (P.shaped){
+    var rc = P.rc || 0, nbr = log2i(pow2up((S.po || 2) / (S.br || 1)));
+    var gamesOf = function(r){ var rd = P.rounds[r]; return rd && !rd.tbd ? rd.pairs : []; };
+    var rname = function(r){ return P.rounds[r] ? P.rounds[r].name : 'ROUND ' + (r + 1); };
+    (P.cs || []).forEach(function(sd, c){ grp(sd, 0, confLabel(m, c) + ' CONFERENCE PLAYOFF', rname, gamesOf); });
+    (P.brackets || []).forEach(function(sd, c){
+      var many = P.brackets.length > 1;
+      grp(sd, rc, rc ? 'NATIONAL PLAYOFF' + (many ? ': ' + confLabel(m, c) : '') : (many ? confLabel(m, c) + ' PLAYOFF' : S.po + ' TEAM PLAYOFF'), rname, gamesOf);
+    });
+    var endR = rc + nbr;
+    if (P.total > endR){
+      var cols = [];
+      for (var r = endR; r < P.total; r++){
+        var gs = gamesOf(r), bx = gs.map(function(g){ return {kind:'game', h:g.h, a:g.a, r:g.r || null, sd:null}; });
+        if (!gs.length) bx.push({kind:'tbd'});
+        cols.push({name:rname(r), boxes:bx});
+      }
+      groups.push({title:'CHAMPIONSHIP', hot:false, cols:cols});
+    }
+  } else if (P.seeds && P.seeds.length >= 4){
+    var mk = function(round){ return poPairs(m, round).map(function(g){ return {kind:'game', h:g.h, a:g.a, r:g.r || null, sd:P.seeds}; }); };
+    var c0 = mk(0), c1 = mk(1);
+    if (!c1.length) c1.push({kind:'tbd'});
+    groups.push({title:'PLAYOFF', hot:mine(P.seeds), cols:[{name:PO_NAMES[0], boxes:c0}, {name:PO_NAMES[1], boxes:c1}]});
+  }
+  return groups;
+}
+function bracketBoard(m){
+  var wrap = el('div', {class:'bkboard'}), gps = bracketGroups(m), P = m.po;
+  function line(id, seedTxt, sc, win){
+    var t = teamById(m, id), rk = rankOf(m, id);
+    return el('div', {class:'bkt' + (win ? ' w' : '') + ((t && t.mine) ? ' me' : '')}, [
+      el('span', {class:'bks'}, seedTxt), el('span', {class:'bkn'}, [rk ? '#' + rk + ' ' : '', t ? t.name : 'Team ' + id]), el('span', {class:'bksc'}, sc == null ? '' : String(sc))]);
+  }
+  gps.forEach(function(g){
+    var sec = el('section', {class:'bksec' + (g.hot ? ' hot' : '')}, [el('h3', null, g.title)]), row = el('div', {class:'bkw'});
+    g.cols.forEach(function(c){
+      var col = el('div', {class:'bkc'}, [el('div', {class:'bkh'}, c.name)]);
+      c.boxes.forEach(function(b){
+        if (b.kind === 'tbd') col.appendChild(el('div', {class:'bkg tbd'}, el('div', {class:'bkt'}, el('span', {class:'bkn'}, 'TO BE DECIDED'))));
+        else if (b.kind === 'bye') col.appendChild(el('div', {class:'bkg bye'}, line(b.id, String(b.seed), 'BYE', false)));
+        else {
+          var pl = !!b.r, hs = pl ? b.r.sc[0] : null, as = pl ? b.r.sc[1] : null;
+          col.appendChild(el('div', {class:'bkg'}, [line(b.h, b.sd ? String(b.sd.indexOf(b.h) + 1) : '', hs, pl && hs > as), line(b.a, b.sd ? String(b.sd.indexOf(b.a) + 1) : '', as, pl && as > hs)]));
+        }
+      });
+      row.appendChild(col);
+    });
+    sec.appendChild(row); wrap.appendChild(sec);
+  });
+  if (P && P.rc && !P.fieldSet) wrap.appendChild(el('p', {class:'note'}, 'The national field is set when the conference rounds are over.'));
+  if (!gps.length) wrap.appendChild(el('p', {class:'note'}, 'No bracket yet.'));
+  return wrap;
+}
+function pvToggle(){
+  var v = pvGet();
+  function b(k, t){ return el('button', {type:'button', class:'btn', 'data-pv':k, 'aria-pressed':v === k ? 'true' : 'false', onclick:function(){ pvSet(k); render(); }}, t); }
+  return el('div', {class:'row', id:'pvTabs'}, [b('t', 'TABLE'), b('b', 'BRACKET')]);
+}
 /* the playoff rounds of a shaped league as the phone shows them: round by round, with the byes and the seeds */
 function bracketView(main, m){
   var P = m.po;
@@ -3246,7 +3345,7 @@ function bracketView(main, m){
   var cByeNames = Object.keys(P.cbyes || {}).map(function(id){ var t = teamById(m, Number(id)); return t ? t.name : id; });
   if (cByeNames.length) main.appendChild(el('p', {class:'note'}, [tag('BYE', 'st'), ' ' + cByeNames.join(', ') + ' skip the first conference round.']));
   if (P.rc && P.cc && P.cc.length) main.appendChild(el('p', {class:'note'}, 'Conference champions: ' + P.cc.map(function(id, ci){ return confLabel(m, ci) + ' ' + teamName(m, id); }).join(', ') + '.'));
-  if (P.rc && !P.fieldSet) main.appendChild(el('p', {class:'note'}, 'The national field is set when the conference rounds are over' + (m.shape.pr ? ' (the Top 25 ranking then).' : ' (the conference champions first, then the best of the rest).')));
+  if (P.rc && !P.fieldSet) main.appendChild(el('p', {class:'note'}, 'The national field is set when the conference rounds are over' + (m.shape.pr ? ' (the ' + rankPhrase(m) + ' then).' : ' (the conference champions first, then the best of the rest).')));
   P.rounds.forEach(function(rd){
     main.appendChild(el('h3', null, rd.name + (rd.tbd ? '' : (rd.hfa ? '  (better seed at home)' : '  (neutral park)'))));
     if (rd.tbd){ main.appendChild(el('p', {class:'note'}, 'Decided by the games before it.')); return; }
@@ -3298,7 +3397,7 @@ function vStandingsShaped(main){
   }
   function cols(rank, withConf){
     var c = [{h:'#', w:'44px', v:function(t, i){ return m.played ? String(rank === 'overall' ? m.place[t.idx] : i + 1) : '-'; }, n:true},
-      {h:'TEAM', w:'210px', v:function(t){ return [t.name, t.mine ? tag('MY TEAM', 'me') : null]; }}];
+      {h:'TEAM', w:'210px', v:function(t){ return [rkEl(m, t.id), t.name, t.mine ? tag('MY TEAM', 'me') : null]; }}];
     if (rank === 'overall') c.push({h:nc > 1 ? 'CONF' : '', w:'150px', hm:true, v:function(t){ return nc > 1 ? confLabel(m, t.conf) + (S.dv ? ' ' + divLabel(m, t.div) : '') : ''; }});
     c.push({h:'W-L-T', w:'84px', v:function(t){ return recStr(t.rec); }, n:true}, {h:'PCT', w:'64px', hm:true, v:function(t){ return pctStr(t.rec); }, n:true});
     if (withConf) c.push({h:'CONF', w:'70px', hm:true, v:function(t){ var x = cw[t.idx]; return x.w + '-' + x.l + (x.t ? '-' + x.t : ''); }, n:true});
@@ -3356,7 +3455,7 @@ function vTeamStd(main){
   if (P && seedOf(P, t.id) > 0) where += '  |  playoff seed ' + seedOf(P, t.id) + (P.shaped && P.byes[t.id] ? ' (BYE)' : '') + ': ' + P.status[t.id];
   else if (P && P.cseedNo && P.cseedNo[t.id]) where += '  |  conference playoff seed ' + P.cseedNo[t.id] + (P.cbyes[t.id] ? ' (BYE)' : '') + ': ' + P.status[t.id];
   else if (P && !(P.rc && !P.fieldSet)) where += '  |  did not make the playoffs';
-  if (m.poll){ var pk = m.poll.r.indexOf(t.id); if (pk >= 0) where += '  |  Top 25: #' + (pk + 1); }
+  if (m.poll){ var pk = m.poll.r.indexOf(t.id); if (pk >= 0) where += '  |  ' + rankName(m) + ': #' + (pk + 1); }
   d.appendChild(el('p', {class:'note'}, where));
   var S = t.str, edge = t.edge;
   d.appendChild(cards([['W-L-T', recStr(t.rec)], ['PF', String(t.rec.pf)], ['PA', String(t.rec.pa)], ['DIF', sgn(t.rec.pf - t.rec.pa)],
@@ -3513,8 +3612,8 @@ function vScheduleStd(main){
   }
   main.appendChild(el('h2', null, wname(w).toUpperCase() + ': ALL GAMES'));
   main.appendChild(rows.length ? table([
-    {h:'HOME', v:function(x){ return [x.hs, x.h ? x.h.name : '?', (x.h && x.h.mine) ? tag('MY TEAM', 'me') : null]; }},
-    {h:'AWAY', v:function(x){ return [x.as, x.a ? x.a.name : '?', (x.a && x.a.mine) ? tag('MY TEAM', 'me') : null]; }},
+    {h:'HOME', v:function(x){ return [x.hs, x.h ? rkEl(m, x.h.id) : null, x.h ? x.h.name : '?', (x.h && x.h.mine) ? tag('MY TEAM', 'me') : null]; }},
+    {h:'AWAY', v:function(x){ return [x.as, x.a ? rkEl(m, x.a.id) : null, x.a ? x.a.name : '?', (x.a && x.a.mine) ? tag('MY TEAM', 'me') : null]; }},
     {h:'SCORE', v:function(x){ return x.r ? x.r.sc[0] + ' - ' + x.r.sc[1] : 'not played yet'; }, n:true},
     {h:'WINNER', hm:true, v:function(x){ return x.r ? (x.r.sc[0] > x.r.sc[1] ? (x.h ? x.h.name : '?') : (x.r.sc[0] < x.r.sc[1] ? (x.a ? x.a.name : '?') : 'tie')) : ''; }},
     {h:'', v:function(x){ return [x.mine ? tag('MY GAME', 'me') : null, x.r ? srcTag(x.r.src) : null]; }}
@@ -3527,7 +3626,7 @@ function vScheduleStd(main){
     m.stdRes.forEach(function(r){
       if (r.h !== me.id && r.a !== me.id) return;
       var opp = teamById(m, r.h === me.id ? r.a : r.h);
-      mine.push({wk:r.wk, label:r.wk < nW ? 'Week ' + (r.wk + 1) : poName(m, r.wk - nW), opp:opp ? opp.name : '?', site:r.h === me.id ? 'Home' : 'Away', res:resLine(r, me.id), src:r.src});
+      mine.push({wk:r.wk, label:r.wk < nW ? 'Week ' + (r.wk + 1) : poName(m, r.wk - nW), opp:opp ? opp.name : '?', oid:opp ? opp.id : null, site:r.h === me.id ? 'Home' : 'Away', res:resLine(r, me.id), src:r.src});
     });
     /* HQ 0.12: the weeks still to play follow the played ones (result blank); the first of them is the NEXT GAME */
     var seen = {}; mine.forEach(function(r){ seen[r.wk] = true; });
@@ -3536,14 +3635,14 @@ function vScheduleStd(main){
       wkGames.forEach(function(pr){
         if (!Array.isArray(pr) || (pr[0] !== me.id && pr[1] !== me.id) || seen[wk]) return;
         var opp = teamById(m, pr[0] === me.id ? pr[1] : pr[0]); seen[wk] = true;
-        mine.push({wk:wk, label:'Week ' + (wk + 1), opp:opp ? opp.name : '?', site:pr[0] === me.id ? 'Home' : 'Away', res:'', src:null, up:true});
+        mine.push({wk:wk, label:'Week ' + (wk + 1), opp:opp ? opp.name : '?', oid:opp ? opp.id : null, site:pr[0] === me.id ? 'Home' : 'Away', res:'', src:null, up:true});
       });
     });
     if (mine.length){
       mine.sort(function(a, b){ return a.wk - b.wk; });
       var nx = mine.filter(function(r){ return r.up; })[0]; if (nx) nx.next = true;
       main.appendChild(el('h2', null, 'MY GAMES THIS SEASON'));
-      main.appendChild(table([{h:'WHEN', v:function(r){ return [r.label, r.next ? tag('NEXT GAME', 'me') : null]; }}, {h:'OPPONENT', v:function(r){ return r.opp; }}, {h:'SITE', v:function(r){ return r.site; }},
+      main.appendChild(table([{h:'WHEN', v:function(r){ return [r.label, r.next ? tag('NEXT GAME', 'me') : null]; }}, {h:'OPPONENT', v:function(r){ return [r.oid != null ? rkEl(m, r.oid) : null, r.opp]; }}, {h:'SITE', v:function(r){ return r.site; }},
         {h:'RESULT', v:function(r){ return r.res; }, n:true}, {h:'', hm:true, v:function(r){ return r.src ? srcTag(r.src) : null; }}], mine,
         {rowClass:function(r){ return r.next ? 'me' : ''; }, click:function(r){ state.selWeek = r.wk; render(); }}));
     }
