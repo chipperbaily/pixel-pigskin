@@ -367,8 +367,7 @@ html{background:var(--c-page)}
 .sdc .win{color:#6ee26e}.sdc .lose{color:#ff8a8a}
 .sdc .rs{text-align:right}
 .sdc .sc{font-size:var(--t2);width:6.5em}.sdc .gmt td.nm{width:50%}
-.sdc .x1,.sdc .x2{display:none}
-@container dv (min-width:330px){.sdc .x1{display:table-cell}}
+.sdc .x2{display:none}   /* v2.71 A3: PF and PA no longer wait for 330 px: lgFit (lg.js) takes PA, PF, DIF away one by one only when a team name does not fit */
 @container dv (min-width:450px){.sdc .x2{display:table-cell}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .stp{margin:var(--s3) 0;color:#dbe6ff;line-height:1.7;text-align:left}.stp.gold{color:var(--c-y)}
@@ -801,20 +800,34 @@ html.lt #app:not(.gm) #top:not(.tc) .hcb{background:var(--L-hi);color:var(--L-in
 html.lt #app:not(.gm) .tph{color:var(--L-mut);border-color:var(--L-line)}
 #gset{padding-top:var(--s3)}
 /* ===== v2.53 part B: the face-off picture (HOME, NEXT GAME, EXHIBITION, SIM GAME), its tap halves and arrows, the team sheet and the SIM GAME result ===== */
-.fop{position:relative;width:100%;height:170px;flex:none;background:#2a7030;overflow:hidden;box-sizing:border-box}
+.fop{position:relative;width:100%;height:calc(170px + var(--res,0px));flex:none;background:#2a7030;overflow:hidden;box-sizing:border-box}
 .fop canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-@media (orientation:portrait){.fop{height:200px}}
-@media (min-width:800px) and (min-height:700px){.fop{height:280px}}
-.fob{position:absolute;top:0;bottom:0;width:50%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:var(--s2) var(--s3);margin:0;border:0;border-radius:0;box-sizing:border-box;overflow:hidden;background:linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,0) 55%);color:#fff!important;text-align:left;font:inherit;text-shadow:1px 1px 0 #000;min-height:var(--tp)}
+@media (orientation:portrait){.fop{height:calc(200px + var(--res,0px))}}
+@media (min-width:800px) and (min-height:700px){.fop{height:calc(280px + var(--res,0px))}}
+/* v2.71 (Nov 29, 2026): each half carries its name on a dark half-opaque strip (name a size up, one small line), full half width, words never cut. The bottom --res px of the picture belong to the strips (figures stand above). Reason: owner's design review, EXHIBITION names were unreadable in portrait. */
+.fop{--res:0px}
+.fop.fres{--res:70px}
+.fob{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0;margin:0;border:0;border-radius:0;box-sizing:border-box;overflow:hidden;background:none;color:#fff!important;text-align:left;font:inherit;min-height:var(--tp)}
 button.fob{cursor:pointer}
-.fob.l{left:0;width:calc(50% - 4px);align-items:flex-start}.fob.r{right:0;width:calc(50% - 4px);align-items:flex-end;text-align:right}
-.fob b{font-weight:normal;font-size:var(--t1);line-height:1.3;max-width:100%;overflow-wrap:anywhere;color:#fff!important}
-.fob small{font-size:var(--t0);line-height:1.3;max-width:100%;color:#fff!important;opacity:.95;overflow-wrap:anywhere}
+.fob.l{left:0;width:calc(50% - 4px);align-items:stretch}.fob.r{right:0;width:calc(50% - 4px);align-items:stretch;text-align:right}
+.fob .fst{display:flex;flex-direction:column;gap:2px;box-sizing:border-box;width:100%;padding:var(--s2);background:rgba(8,12,24,.74);min-width:0}
+.fob.l .fst{align-items:flex-start}.fob.r .fst{align-items:flex-end}
+#app .fob b{font-weight:normal;font-size:var(--t2);line-height:1.25;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:none;color:#fff!important}
+#app .fob small{font-size:var(--t1);line-height:1.25;max-width:100%;color:#fff!important;opacity:.95;overflow-wrap:normal;word-break:normal;hyphens:none}
 button.fob:focus-visible,.fob .fn:focus-visible,.fob .fa:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
-.fob.fx{flex-direction:row;align-items:flex-end;gap:var(--s2);padding:var(--s2);background:none;text-shadow:none}
-.fob.fx .fa,.fob.fx .fn{font:inherit;color:#fff;background:rgba(8,12,24,.78);border:0;border-radius:0;min-height:var(--tp);cursor:pointer;box-sizing:border-box}
-.fob.fx .fa{flex:none;min-width:var(--tp);padding:0 var(--s2);font-size:var(--t2)}
-.fob.fx .fn{flex:1 1 0;min-width:0;padding:var(--s1) var(--s2);display:flex;flex-direction:column;gap:2px;justify-content:center;text-align:center;align-items:center}
+.fob.fx{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto;align-items:end;align-content:end;column-gap:8px;background:rgba(8,12,24,.78)}
+.fob.fx .fa,.fob.fx .fn{font:inherit;color:#fff;background:none;border:0;border-radius:0;min-height:var(--tp);cursor:pointer;box-sizing:border-box;margin:0;padding:0}
+.fob.fx .fn{grid-column:2;grid-row:1;min-width:0;display:block;background:none;text-align:inherit}
+.fob.fx .fa{min-width:var(--tp);padding:0 var(--s2);font-size:var(--t2);grid-row:1;align-self:end}
+.fob.fx .fp{grid-column:1}.fob.fx .fq{grid-column:3}
+.fob.fx .fn .fst{min-height:var(--tp);justify-content:center;padding:var(--s1) var(--s2)}
+/* portrait phones: the strip takes the whole half, the arrows sit under it at the lower corners */
+@media (max-width:599px){.fop.fxr{--res:128px}
+.fob.fx{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:var(--s2) 0;padding:0 var(--s2) var(--s2);box-sizing:border-box}
+.fob.fx .fn{grid-column:1 / -1;grid-row:1;margin:0 calc(-1*var(--s2))}
+.fob.fx .fn .fst{min-height:0;padding:var(--s2) var(--s3)}
+.fob.fx .fp{grid-column:1;grid-row:2;justify-self:start}.fob.fx .fq{grid-column:2;grid-row:2;justify-self:end}}
+@media (min-width:800px) and (min-height:700px){.fop.fres{--res:84px}}
 .fotl{width:min(100%,38em);height:clamp(84px,24vh,170px);border:4px solid #0b0b12;box-shadow:0 4px 0 rgba(0,0,0,.5)}
 @media (max-height:420px){.fotl{height:clamp(56px,20vh,90px)}}
 .fosim{max-width:34em;margin:var(--s3) auto;border:4px solid #0b0b12}
@@ -841,6 +854,101 @@ html.lt #app:not(.gm) .fosheet .fobtn{background:var(--L-card)}
 html.lt #app:not(.gm) .fres li{border-top-color:var(--L-line)}
 html.lt #app:not(.gm) .fres b{color:var(--L-mut)}
 html.lt #app:not(.gm) .fsim .fsh{color:var(--L-ink)}
+/* ===== v2.71 UI POLISH (Nov 29, 2026; owner's design review). One block, later rules win. ===== */
+.fohint{margin:0;padding:var(--s2) var(--s3) 0;text-align:left}
+/* B19 texture: one static pattern on the page background of the menu screens, never on the game, kick, designer or opponent-drive screens. --tx is the pattern: white at 4% on dark, black at 4% on light (set in html.lt). Cards, buttons and text sit on their own fills and are not touched. */
+:root{--tx:conic-gradient(rgba(255,255,255,.04) 25%,transparent 0 50%,rgba(255,255,255,.04) 0 75%,transparent 0)}
+html.lt{--tx:conic-gradient(rgba(0,0,0,.04) 25%,transparent 0 50%,rgba(0,0,0,.04) 0 75%,transparent 0)}
+#app.sh:not(.gm) .screen{background-image:var(--tx);background-size:8px 8px}
+/* B12 focus ring only for the keyboard: html.kb is set by the first key press and dropped by the next tap or click (sh.js), so a button the game focuses after a tap (HOME's first button, a tab) shows no white ring; the :focus-visible rules above stay for the keyboard. */
+html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-visible{outline:none}
+/* B18 headings: a dark pixel drop shadow on card headings and section titles (2 px, black 60%, no new color) */
+#app:not(.gm) :is(.card>h3,.hpt h4,#menu>h1.mh,.hsec,.stg>h3,.xph){text-shadow:2px 2px 0 rgba(0,0,0,.6)}
+html.lt #app:not(.gm) :is(.card>h3,.hpt h4,#menu>h1.mh,.hsec,.stg>h3,.xph){text-shadow:none}
+/* B5 button stacks: one width (the content width, 360 px at most), centered as a block, label centered, 8 px apart, 44 px taps (52 on iPad) */
+.stk{display:flex;flex-direction:column;align-items:stretch;gap:var(--s2);width:min(100%,360px);margin-left:auto;margin-right:auto;box-sizing:border-box}
+.stk>.btn,.stk>button{width:100%;min-width:0;min-height:var(--tp);margin:0;text-align:center;justify-content:center}
+.stk2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);width:min(100%,360px);margin-left:auto;margin-right:auto;box-sizing:border-box}
+.stk2>.btn,.stk2>button{width:100%;min-width:0;min-height:var(--tp);margin:0;text-align:center}
+.stk2>.btn:only-child{grid-column:1 / -1}
+.exl{width:100%;max-width:40em;text-align:left;align-self:center;box-sizing:border-box}
+/* A2 the league header is ONE row in a phone held upright: team and league line at the left, HOME at the top right, SWITCH beside it (under it, right-aligned, when there is no room). The CREDITS chip and the screen name leave the header there (CREDITS stay on UPGRADES and the TO DO row). */
+#top .hcb{min-height:var(--tp)}
+@media (orientation:portrait) and (max-width:799px){
+ #app:not(.gm) #top{align-items:flex-start;padding-top:calc(var(--pt) + var(--s2));padding-bottom:var(--s2)}
+ #app:not(.gm) #top.tc{flex-wrap:nowrap;row-gap:0}
+ #app:not(.gm) #top.tc .ttl{flex:1 1 0;min-width:0}
+ #app:not(.gm) #top.tc .tcr{flex:none;flex-wrap:nowrap;justify-content:flex-end;align-self:flex-start}
+ #app:not(.gm) #top.tc.sw2 .tcr{flex-direction:column-reverse;align-items:flex-end;gap:var(--s2)}   /* SWITCH under HOME, right-aligned, when the team name would not fit beside both (sh.js shHdrFit) */
+ #app:not(.gm) #top.tc.nw .ttl b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
+ #top .scn,#app:not(.gm) #top.tc .cr{display:none}
+ #top .ttl{padding-top:var(--s1)}
+}
+/* A3 standings: columns leave PA, PF, DIF, CONF in that order when a team name does not fit; a name that still does not fit wraps */
+.sdc table.h1 .cpa,.sdc table.h2 .cpa,.sdc table.h3 .cpa,.sdc table.h4 .cpa,.sdc table.h2 .cpf,.sdc table.h3 .cpf,.sdc table.h4 .cpf,.sdc table.h3 .cdf,.sdc table.h4 .cdf,.sdc table.h4 .ccf{display:none!important}
+.sdc table.wr .tn{white-space:normal;text-overflow:clip;overflow:visible;overflow-wrap:anywhere}
+.sdc table.wr td.nm{max-width:none}
+.sttool.stbot{margin-top:var(--s3)}
+#nav.nl1 button:not(.on) .s{display:none}
+#top .nb{white-space:nowrap}
+/* B2 choice rows: label column on the left, every control starts at the same x. A control that does not fit goes under its label, left-aligned (the flex row wraps it). */
+.crow{--lw:112px;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:var(--s2) var(--s3);width:100%;max-width:100%;box-sizing:border-box;text-align:left}
+.crow>.sm:first-child{flex:0 0 var(--lw);width:var(--lw);min-width:0;margin:0;text-align:left;overflow-wrap:break-word;hyphens:none}
+.crow>.cc{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:var(--s2);min-width:0}
+.crow.g2>.cc{flex:1 1 calc(2*var(--tp) + var(--s2));display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.crow.g2>.cc>.btn{width:100%;min-width:0;margin:0}
+.crow.nm>.cc{flex:1 1 11em}.crow.nm input{width:100%;box-sizing:border-box}
+#xp .stw .crow,#pzs .stw .crow{justify-content:flex-start}
+#xp .stw .spdn,#pzs .stw .spdn{text-align:left}
+.stw .crow>.cc>.spdc{flex:1 1 15em}
+.tabnote{margin:0 0 var(--s2)!important;text-align:left;width:100%}
+.nlg .nlh,.acs>.sm{text-align:left}
+.acs{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2);width:100%;text-align:left}
+.acs>.row{justify-content:flex-start}
+.nlg1{width:100%;text-align:left}
+/* B1 the chosen option of a choice row: white fill, dark text and a small check mark (8 x 8 pixels) before its word. An action button is never white. */
+:is(.btn[aria-pressed="true"],.btn.sel,.btn.xs.on,.stw .btn.xs:not(.alt):not([data-dl]):not([data-a]),.czs .btn.xs:not(.alt),.xpc .row .btn.xs:not(.alt),.sb.on[aria-pressed="true"]):not(.bkc):not(.nock)::before{content:"";display:inline-block;flex:none;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM1 4h1v1H1zM2 5h1v1H2zM3 4h1v1H3zM3 6h1v1H3z' fill='black'/></svg>") center/12px 12px no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM1 4h1v1H1zM2 5h1v1H2zM3 4h1v1H3zM3 6h1v1H3z' fill='black'/></svg>") center/12px 12px no-repeat}
+.btn.on:not(:focus-visible){outline:none}
+/* B5 bottom bar: one button is the content width (360 px at most); a pair is equal width; 8 px apart */
+.abar{gap:var(--s2)}
+.abar>.btn{flex:1 1 calc(var(--tp)*3);max-width:178px}
+.abar>.btn:only-child{max-width:360px}
+.abar>.stk2{width:min(100%,360px)}
+.stk2.mlb>.btn:last-child:nth-child(odd){grid-column:1 / -1}
+/* B15 MY LEAGUES with nothing in it: a small face-off picture and two plain lines */
+.mlz{display:flex;flex-direction:column;align-items:center;gap:var(--s3);margin:var(--s5) 0;width:100%}
+.mlz .fotl.fosm{width:min(100%,16em);height:clamp(56px,14vh,96px);border-width:3px}
+.mlt{margin:0;text-align:center;font-family:var(--rf,system-ui,sans-serif);font-size:max(13px,var(--t1));line-height:1.5;color:var(--c-mut)}
+/* B8 the NEW LEAGUE team picker has one border level: the conference is a heading with a thin divider, division names are small labels, each team button keeps its own border */
+.dvg>.dv{background:none;border:0;padding:0;overflow:visible}
+.dvg>.dv>h4{padding:0 0 var(--s2);margin:0 0 var(--s2);border-bottom:1px solid var(--c-line)}
+html.lt #app:not(.gm) .dvg>.dv{background:none;border:0}
+/* B14 UPGRADES: one row for each rating, the +N button at the right */
+.uprw{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin:var(--s2) 0;padding:var(--s2) 0;border-bottom:1px solid var(--c-line);text-align:left}
+.uprw:last-child{border-bottom:0}
+.uprw .upl{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1);min-width:0;flex:1 1 auto}
+.uprw .upl>b{font-weight:normal;font-size:var(--t1);color:var(--c-head);line-height:1.3}
+.uprw .upe{margin:0!important;text-align:left}
+.uprw .upb{display:flex;align-items:center;gap:var(--s2)}
+.uprw .upb .pips{flex:none}
+.uprw .upn{margin:0!important;min-width:3.6em}
+.uprw .btn.buy{flex:none;min-width:calc(var(--tp)*1.5);min-height:var(--tp);margin:0}
+.btn.buy:disabled{opacity:.72}
+/* B17 the VS card: the number at the end of each bar; a small YOU tag by my team's name */
+#app .pos .pbn{display:flex;align-items:center;justify-content:center;gap:var(--s1)}
+#app .pos .pnm{font-style:normal;font-family:'Atk',sans-serif;font-size:max(13px,var(--t1));color:var(--c-head);min-width:2.2em;text-align:left}
+#app .pos .you1{display:inline-block;margin-left:var(--s2);padding:0 var(--s1);font-size:var(--t0);line-height:1.4;color:var(--c-lab);border:1px solid currentColor;vertical-align:middle}
+/* B6a the NEXT GAME top line is readable text */
+#app .pos .pst{font-family:'Atk',sans-serif;font-weight:400;letter-spacing:0;font-size:max(13px,calc(var(--t1)*1.1))}
+/* B10 HOME buttons: HOW TO PLAY stays on one line at 360 and 390 wide (a little less word spacing and padding, the button text stays 14 px); on a narrower phone all rows are the same height with the label wrapping inside the button */
+@media (max-width:560px){#app #ttl .ttb{gap:var(--s2);width:min(calc(100% + var(--s2)),38em);grid-auto-rows:1fr}
+#app #ttl .ttb .btn{padding:0 var(--s2);word-spacing:-.4em;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center}}
+.exs{display:flex;flex-direction:column;align-items:stretch;gap:var(--s1);width:100%;max-width:40em;text-align:left}
+.exs select{width:100%;max-width:none;min-height:var(--tp);box-sizing:border-box}
+/* B13 nav labels: a small label under each icon (13 px, the readable font) */
+#nav .s{font-family:var(--rf,system-ui,sans-serif);font-size:13px;line-height:1.2;letter-spacing:0}
+@media (max-width:799px) and (orientation:portrait){#nav .s{display:block}}
+@media (orientation:landscape) and (max-height:520px){#nav .s{display:block}}
 </style></head><body>
 <div id="wrap"><div id="app">
 <canvas id="cbg" width="1" height="1" aria-hidden="true"></canvas><canvas id="c" width="640" height="360"></canvas><canvas id="cfg" width="1" height="1" aria-hidden="true"></canvas><canvas id="ctp" width="640" height="360" aria-hidden="true"></canvas>
@@ -880,7 +988,7 @@ html.lt #app:not(.gm) .fsim .fsh{color:var(--L-ink)}
 <script>
 (function(){
 'use strict';
-const APP_VERSION="2.69"; /* v2.66: DEFENSE dial (S.dd, -5..+5): DD() in df.js feeds the five defender terms and the smart scheme picker */ /* v2.65: LEVEL 5 = EVEN: const EVEN=-1 in df.js shifts only the opponent's scoring (classic simOpp and the drive context, so league games too); the DIFFICULTY card shows the shifted number. */ /* v2.64: COLLEGE PLAYOFF OPTIONS (lg-std 1.6, lg-full 1.5 embedded unchanged): PLAYOFFS BY RANK and CONFERENCE PLAYOFFS (2 to 8 teams) in NEW LEAGUE for COLLEGE and custom shapes with no ties; the playoff rounds and names come from the engine (conference rounds first); TOP 25 tab on the league page; bk.js accepts the shape fields pr and cp. */ /* v2.63: lg-cloud 1.3 embedded unchanged (a new league code is 5 digits; old 6-character codes still work); JOIN LEAGUE says so, its code field opens the number keyboard with an ABC / 123 switch. */ /* /* v2.62: PLAYTEST ROUND: arm strength = range only (not ball speed); bullet passes scatter wider; a field goal and an in-bounds play take 5 s off the clock (a late kick no longer ends the game); CLASSIC removed from NEW LEAGUE; quarter length, level and drive direction travel with an account league; SYNC NOW on the standings page. */ /* /* v2.61: LINKED FULL LEAGUES (lg-full 1.4 and lg-cloud 1.2 embedded unchanged): a Full league can be saved to the account and linked to friends; the commissioner runs OPEN THE OFFSEASON, DRAFT, FREE AGENCY and ROSTER CHECK one step at a time, every human makes his wish list or cuts on his own phone, the depth chart is set before game 1 (src/lf.js). Solo Full leagues are unchanged. v2.60: FULL LEAGUES (lg-full 1.3 and lg-std 1.5 embedded unchanged): a third league type next to STANDARD and CLASSIC, 40 players a team (starters and backups, a hurt starter's backup plays), the offseason screens RETIREMENTS, DRAFT, FREE AGENCY, ROSTER CHECK and DEPTH CHART (full.js), UPGRADE TO FULL in SETTINGS, the cloud copy limit 130,000 (CG_MAX).  v2.59: lg-drive 1.5 (late game + stronger styles) embedded unchanged: TWO-MINUTE DRILL, MILKING THE CLOCK, KNEEL, GO FOR IT, spike on the drive banner and the play-by-play; the engine string is "lg-drive 1.5".  v2.58: EXHIBITION > PLAY: DEFENSE ONLY (TEST): you only defend, the computer's offense is brain.js 1.3 (embedded unchanged), one defender can be steered with a finger (dfo.js).  v2.57: lg-std 1.5 (colors) embedded unchanged: NEW shaped leagues get team colors at least 3:1 and delta E 25 apart.  v2.56: THE DEFENSE NOTICES HOW YOU PLAY (my last 8 snaps lean the defense pick, a hint line when it is strong).  v2.55: A NEW LEAGUE NEVER STARTS WITH A QUARTERBACK BELOW 3 OF 10 (ARM, ACCURACY).  v2.54: THE WHOLE LEAGUE IN THE CLOUD (lg-cloud 1.1 from HQ 0.13: personalities, injuries, names, wardrobes, my playbook and options go up; YOUR PLAYERS and who is out come from the cloud).  v2.53: THE MENUS (HOME is the permanent title screen, MY LEAGUES are team-color cards, the team-color header card, a seven-item league menu, SETTINGS in four tabs, one playbook per player).  v2.52: AWAY is always the mirror, WHITE whenever neither color is white-ish, a plainer close-colors warning, random team colors at least 3:1 and delta E 25 apart.  v2.51: TIPS removed (HOW TO PLAY cards cover it), the title screen's QUICK GAME is the one quick start and no EXHIBITION pulse runs behind the title.  v2.50: SHARE GAME STATS row, TIPS cards, first-launch QUICK START.  v2.49: HOW TO PLAY cards (one shared function), title band, motion, SOUND and BUZZ rows, crowd roar, TD confetti, TITLE SCREEN.  v2.46: owner UX audit: bottom action bars, one-tap locker room, kick pull 90 px, pass cancel zone, RESUME snapshots, sentence case, CONTROLS first, yellow = act only, BACKUPS AND CODES.  v2.45: ROSTER screen for Standard leagues (TEAM > ROSTER: age, rating, potential stars, XP, change since last season, a player card with his career), YOUR PLAYERS after the offseason, INJURIES OFF / LOW / NORMAL on NEW LEAGUE (a hurt starter is out 1 to 4 games, a weaker stand-in plays for him in the sim and in your hand-played games), lg-std 1.4 and lg-full 1.2. v2.44: the commissioner of a league in the account moves it on from the phone: ADVANCE WEEK, ADVANCE PLAYOFFS, OFFSEASON with the same checks as HQ (lk.js, no new files). v2.43: v2.43: ACCOUNT (Google sign-in in SETTINGS), SAVE TO MY ACCOUNT on NEW LEAGUE, MY LEAGUES lists the account's leagues too, the cloud layer is HQ's lg-cloud.js embedded unchanged (every league size). v2.42: LEAGUE SHAPES (Standard NFL, COLLEGE, 8 TEAMS and CUSTOM leagues, NEW LEAGUE rows LEAGUE and PLAYERS, team sets and CUSTOMIZE for Standard, RENAME on MY LEAGUES). v2.41: OPPONENT DRIVES NEW / CLASSIC (NEW by default for new games, leagues and installs), the opponent PERSONALITY pick, the SCOUTING line, their blitz on your snaps. v2.40: timeouts (3 a half each, MENU and a chip by the clock), a white flash and a small shake on a tackle (HIT EFFECTS), REMATCH on the exhibition final screen. v2.39: front-view figures (the kick screen) and the new side figure in the play designer instead of the old 12x18 pixel players. v2.38: a more natural body for the smooth players, HOME/AWAY/WHITE from two colors, a sleeves color, your own uniforms. v2.37: lg-drive 1.4 (tune + zone cards) embedded as it is (switch still OFF); the five zone cards get the new touchdown / field-goal rows and six card texts; a result of 8 points (a try for two) and its text; team personalities (sty); a level linked playoff game is decided by the engine's 3-point rule before it is sent. v2.36: lg-drive 1.2 (round 3) embedded as it is (it carries the CALL YOUR DEFENSE tilt itself; switch still OFF); a linked league whose commissioner closed joining shows JOINING IS CLOSED instead of making a slot. v2.35: CALL YOUR DEFENSE: every one of the 14 cards is a real call of its own (DC_T, per-card factors), a short text on each card; lg-drive 1.1 (switch still OFF); a tied playoff game no longer knocks you out; AUTO calls by the rules table. v2.34: the game screen: MENU button (upper left, hidden from the snap), RB box yellow, routes 3 px, no tips after the snap, installed app fullscreen / black-translucent. v2.33: LINKED LEAGUES, the player side (src/lk.js): join a commissioner's league by its code, pull it, play and send games. v2.32: no game change (tests only: drvoff pinned to the .611 speed, hlp over http). Helmet logo, jersey trim and number are still drawn in the play designer and the kick scene, so their LOOK rows stay. */ /* v1.75: THE app version. Bump this one string for every release; the update check on GitHub Pages reads it from the live index.html */
+const APP_VERSION="2.71"; /* v2.66: DEFENSE dial (S.dd, -5..+5): DD() in df.js feeds the five defender terms and the smart scheme picker */ /* v2.65: LEVEL 5 = EVEN: const EVEN=-1 in df.js shifts only the opponent's scoring (classic simOpp and the drive context, so league games too); the DIFFICULTY card shows the shifted number. */ /* v2.64: COLLEGE PLAYOFF OPTIONS (lg-std 1.6, lg-full 1.5 embedded unchanged): PLAYOFFS BY RANK and CONFERENCE PLAYOFFS (2 to 8 teams) in NEW LEAGUE for COLLEGE and custom shapes with no ties; the playoff rounds and names come from the engine (conference rounds first); TOP 25 tab on the league page; bk.js accepts the shape fields pr and cp. */ /* v2.63: lg-cloud 1.3 embedded unchanged (a new league code is 5 digits; old 6-character codes still work); JOIN LEAGUE says so, its code field opens the number keyboard with an ABC / 123 switch. */ /* /* v2.62: PLAYTEST ROUND: arm strength = range only (not ball speed); bullet passes scatter wider; a field goal and an in-bounds play take 5 s off the clock (a late kick no longer ends the game); CLASSIC removed from NEW LEAGUE; quarter length, level and drive direction travel with an account league; SYNC NOW on the standings page. */ /* /* v2.61: LINKED FULL LEAGUES (lg-full 1.4 and lg-cloud 1.2 embedded unchanged): a Full league can be saved to the account and linked to friends; the commissioner runs OPEN THE OFFSEASON, DRAFT, FREE AGENCY and ROSTER CHECK one step at a time, every human makes his wish list or cuts on his own phone, the depth chart is set before game 1 (src/lf.js). Solo Full leagues are unchanged. v2.60: FULL LEAGUES (lg-full 1.3 and lg-std 1.5 embedded unchanged): a third league type next to STANDARD and CLASSIC, 40 players a team (starters and backups, a hurt starter's backup plays), the offseason screens RETIREMENTS, DRAFT, FREE AGENCY, ROSTER CHECK and DEPTH CHART (full.js), UPGRADE TO FULL in SETTINGS, the cloud copy limit 130,000 (CG_MAX).  v2.59: lg-drive 1.5 (late game + stronger styles) embedded unchanged: TWO-MINUTE DRILL, MILKING THE CLOCK, KNEEL, GO FOR IT, spike on the drive banner and the play-by-play; the engine string is "lg-drive 1.5".  v2.58: EXHIBITION > PLAY: DEFENSE ONLY (TEST): you only defend, the computer's offense is brain.js 1.3 (embedded unchanged), one defender can be steered with a finger (dfo.js).  v2.57: lg-std 1.5 (colors) embedded unchanged: NEW shaped leagues get team colors at least 3:1 and delta E 25 apart.  v2.56: THE DEFENSE NOTICES HOW YOU PLAY (my last 8 snaps lean the defense pick, a hint line when it is strong).  v2.55: A NEW LEAGUE NEVER STARTS WITH A QUARTERBACK BELOW 3 OF 10 (ARM, ACCURACY).  v2.54: THE WHOLE LEAGUE IN THE CLOUD (lg-cloud 1.1 from HQ 0.13: personalities, injuries, names, wardrobes, my playbook and options go up; YOUR PLAYERS and who is out come from the cloud).  v2.53: THE MENUS (HOME is the permanent title screen, MY LEAGUES are team-color cards, the team-color header card, a seven-item league menu, SETTINGS in four tabs, one playbook per player).  v2.52: AWAY is always the mirror, WHITE whenever neither color is white-ish, a plainer close-colors warning, random team colors at least 3:1 and delta E 25 apart.  v2.51: TIPS removed (HOW TO PLAY cards cover it), the title screen's QUICK GAME is the one quick start and no EXHIBITION pulse runs behind the title.  v2.50: SHARE GAME STATS row, TIPS cards, first-launch QUICK START.  v2.49: HOW TO PLAY cards (one shared function), title band, motion, SOUND and BUZZ rows, crowd roar, TD confetti, TITLE SCREEN.  v2.46: owner UX audit: bottom action bars, one-tap locker room, kick pull 90 px, pass cancel zone, RESUME snapshots, sentence case, CONTROLS first, yellow = act only, BACKUPS AND CODES.  v2.45: ROSTER screen for Standard leagues (TEAM > ROSTER: age, rating, potential stars, XP, change since last season, a player card with his career), YOUR PLAYERS after the offseason, INJURIES OFF / LOW / NORMAL on NEW LEAGUE (a hurt starter is out 1 to 4 games, a weaker stand-in plays for him in the sim and in your hand-played games), lg-std 1.4 and lg-full 1.2. v2.44: the commissioner of a league in the account moves it on from the phone: ADVANCE WEEK, ADVANCE PLAYOFFS, OFFSEASON with the same checks as HQ (lk.js, no new files). v2.43: v2.43: ACCOUNT (Google sign-in in SETTINGS), SAVE TO MY ACCOUNT on NEW LEAGUE, MY LEAGUES lists the account's leagues too, the cloud layer is HQ's lg-cloud.js embedded unchanged (every league size). v2.42: LEAGUE SHAPES (Standard NFL, COLLEGE, 8 TEAMS and CUSTOM leagues, NEW LEAGUE rows LEAGUE and PLAYERS, team sets and CUSTOMIZE for Standard, RENAME on MY LEAGUES). v2.41: OPPONENT DRIVES NEW / CLASSIC (NEW by default for new games, leagues and installs), the opponent PERSONALITY pick, the SCOUTING line, their blitz on your snaps. v2.40: timeouts (3 a half each, MENU and a chip by the clock), a white flash and a small shake on a tackle (HIT EFFECTS), REMATCH on the exhibition final screen. v2.39: front-view figures (the kick screen) and the new side figure in the play designer instead of the old 12x18 pixel players. v2.38: a more natural body for the smooth players, HOME/AWAY/WHITE from two colors, a sleeves color, your own uniforms. v2.37: lg-drive 1.4 (tune + zone cards) embedded as it is (switch still OFF); the five zone cards get the new touchdown / field-goal rows and six card texts; a result of 8 points (a try for two) and its text; team personalities (sty); a level linked playoff game is decided by the engine's 3-point rule before it is sent. v2.36: lg-drive 1.2 (round 3) embedded as it is (it carries the CALL YOUR DEFENSE tilt itself; switch still OFF); a linked league whose commissioner closed joining shows JOINING IS CLOSED instead of making a slot. v2.35: CALL YOUR DEFENSE: every one of the 14 cards is a real call of its own (DC_T, per-card factors), a short text on each card; lg-drive 1.1 (switch still OFF); a tied playoff game no longer knocks you out; AUTO calls by the rules table. v2.34: the game screen: MENU button (upper left, hidden from the snap), RB box yellow, routes 3 px, no tips after the snap, installed app fullscreen / black-translucent. v2.33: LINKED LEAGUES, the player side (src/lk.js): join a commissioner's league by its code, pull it, play and send games. v2.32: no game change (tests only: drvoff pinned to the .611 speed, hlp over http). Helmet logo, jersey trim and number are still drawn in the play designer and the kick scene, so their LOOK rows stay. */ /* v1.75: THE app version. Bump this one string for every release; the update check on GitHub Pages reads it from the live index.html */
 /* =====================================================================================================
    v1.78 CLOUD SAVE settings (the only place to edit them). The Firebase web config is a public identifier,
    not a secret: the Firestore rules (firestore.rules) protect the data. NEVER put a service-account or admin key here.
@@ -910,7 +1018,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const COLORS=[{c:'#e23b4a',d:'#7a1522'},{c:'#3b7cff',d:'#163a8c'},{c:'#2fc16f',d:'#14633a'},{c:'#ffc324',d:'#8a6200'},{c:'#a45cf0',d:'#4e1c8a'},{c:'#ff7a1a',d:'#8a3a00'},{c:'#18b8a8',d:'#0a5e56'},{c:'#f25cb0',d:'#8a1f5c'}];
 /* ---------- v2.08 UI step 6 part B: sentence case for the readable font ----------
    Descriptive text (notes, labels, sublines, the key) is set in Atkinson Hyperlegible 400 in sentence case. sc(html) works on the text outside tags only: every ALL-CAPS word is lower-cased except the abbreviations from the UI key, single key letters, the names of buttons and tabs a sentence points at, and proper nouns; the team, division and conference names it knows are written as capitalized words; a word that already has a lower-case letter is left alone (so tn(name) can be applied first); the first letter of every sentence is capitalized. Tags and attributes are never touched. Titles, buttons, tabs, team names on their own and numbers stay Press Start 2P in caps and do not go through it. */
-const SC_KEEP=new RegExp("(?<![A-Za-z0-9'])(?:W-L-T|DIF|PF|PA|STK|CONF|DIV|QB|RB|WR|TE|OL|NFL|YDS|CMP|ATT|TD|XP|FG|OT|HEX|URL|PWA|ID|OK|Q[1-4]|V\\d+(?:\\.\\d+)+|[B-HJ-Z]|RESUME GAME|NEW LEAGUE|MY LEAGUES|PLAY GAME|SIM GAME|START LEAGUE|REPORT A PROBLEM|RESTORE FROM CODE|HOW TO PLAY|LEAVE GAME|CALL A PLAY|NEW RANDOM TEAMS|CUSTOMIZE|INSTALL|IMPORT|EXPORT|JUKE|BULLET|PAUSE|MENU|RESUME|STATS|SETTINGS|EXHIBITION)(?![A-Za-z0-9'])","g");
+const SC_KEEP=new RegExp("(?<![A-Za-z0-9'])(?:W-L-T|DIF|PF|PA|STK|CONF|DIV|QB|RB|WR|TE|OL|NFL|YDS|CMP|ATT|TD|XP|FG|OT|HEX|URL|PWA|ID|OK|Q[1-4]|V\\d+(?:\\.\\d+)+|[B-HJ-Z]|RESUME GAME|NEW LEAGUE|MY LEAGUES|PLAY GAME|SIM GAME|START LEAGUE|REPORT A PROBLEM|RESTORE FROM CODE|HOW TO PLAY|LEAVE GAME|CALL A PLAY|NEW RANDOM TEAMS|CUSTOMIZE|INSTALL|IMPORT|EXPORT|JUKE|BULLET|PAUSE|MENU|RESUME|STATS|SETTINGS|EXHIBITION|(?<=FROM THE |from the )HOME(?= SCREEN| screen))(?![A-Za-z0-9'])","g");
 /* v2.46: PLAYS and UPGRADES stay in capitals only where they NAME the button: after TAP, OPEN, PRESS, USE, IN, SEE, HIT, CLOSE or FROM, before BUTTON, SHEET, TAB, SCREEN or ROW, or when the whole text is the word. In a plain sentence ("design your plays", "the computer plays it") they are ordinary words. */
 const SC_BTN=new RegExp("(?<=(?:^|[^A-Za-z0-9'])(?:TAP|OPEN|PRESS|USE|IN|SEE|HIT|CLOSE|FROM|GO TO) )(?:PLAYS|UPGRADES)(?![A-Za-z0-9'])|(?<![A-Za-z0-9'])(?:PLAYS|UPGRADES)(?= (?:BUTTON|SHEET|TAB|SCREEN|ROW)(?![A-Za-z0-9']))","g");
 const SC_NOUN={IPHONE:'iPhone',IPAD:'iPad',SAFARI:'Safari',ANDROID:'Android',CHROME:'Chrome',GITHUB:'GitHub',SIFA:'SIFA',COLLEGE:'college'};
@@ -3522,8 +3630,10 @@ function styFix(d){
  return d}
 /* v2.38: the optional uniform keys. jersey.sleeve must be a #rrggbb color (else it is dropped = SAME AS JERSEY); the marks a (built from the team colors) and o (your own uniform) must be 1 */
 function wdFix(w){if(!w||typeof w!=='object')return w;
+ if('e' in w&&!(Array.isArray(w.e)&&w.e.every(n=>n==='gloves'||n==='shoes')))delete w.e;   /* v2.70: e = gloves / shoes you picked */
  for(const k of['helmet','jersey','pants','socks']){const L=w[k];if(!Array.isArray(L))continue;
   for(const x of L){if(!x||typeof x!=='object')continue;if('a' in x&&x.a!==1)delete x.a;if('o' in x&&x.o!==1)delete x.o;
+   if('e' in x&&!(Array.isArray(x.e)&&x.e.length<=8&&x.e.every(n=>typeof n==='string'&&/^[a-z]{3,8}$/.test(n))))delete x.e;   /* v2.70: e = the fields you picked on a built style */
    if(k==='jersey'&&'sleeve' in x&&!(typeof x.sleeve==='string'&&/^#[0-9a-fA-F]{6}$/.test(x.sleeve)))delete x.sleeve}}
  return w}
 /* the normalized record of league team `id` of the current league, or null (default, none, exhibition, classic, linked) */
@@ -3833,12 +3943,12 @@ function lgStand(){
   if(c===myc)ds.sort((a,b)=>(lgDivIds(c,b,cf).includes(me)?1:0)-(lgDivIds(c,a,cf).includes(me)?1:0)||a-b); /* my division first */
   seg=cf.nc>1?`<div class="seg" role="group" aria-label="CONFERENCE">${L.conf.slice(0,cf.nc).map((n,i)=>`<button type="button" class="sb${i===c?' on':''}" data-st="c${i}" aria-pressed="${i===c}">${hmEsc(n)}</button>`).join('')}</div>`:'';
   body=ds.map(d=>{const ids=lgOrder(lgDivIds(c,d,cf)),hot=ids.includes(me);
-   return`<section class="sdt${hot?' hot':''}"><h3>${hmEsc(L.conf[c]+(cf.dv>1?' '+L.div[d]:''))}</h3><div class="sdc"><table><thead><tr><th class="rk"><span class="vh">RANK</span></th><th class="nm">TEAM</th><th>W-L-T</th>${col?'<th>CONF</th>':'<th class="x2">CONF</th>'}<th>DIF</th><th class="x1">PF</th><th class="x1">PA</th></tr></thead><tbody>`+
+   return`<section class="sdt${hot?' hot':''}"><h3>${hmEsc(L.conf[c]+(cf.dv>1?' '+L.div[d]:''))}</h3><div class="sdc"><table><thead><tr><th class="rk"><span class="vh">RANK</span></th><th class="nm">TEAM</th><th>W-L-T</th>${col?'<th class="ccf">CONF</th>':'<th class="x2 ccf">CONF</th>'}<th class="cdf">DIF</th><th class="x1 cpf">PF</th><th class="x1 cpa">PA</th></tr></thead><tbody>`+
     ids.map((id,i)=>{const r=L.rec[id],df=(r.pf||0)-(r.pa||0);
-     return`<tr${id===me?' class="me"':''}><td class="rk">${i+1}</td>${who(id)}<td>${wlt(r)}</td><td${col?'':' class="x2"'}>${(r.cw||0)+'-'+(r.cl||0)}</td><td>${df>0?'+'+df:df}</td><td class="x1">${r.pf||0}</td><td class="x1">${r.pa||0}</td></tr>`}).join('')+'</tbody></table></div></section>'}).join('')}
+     return`<tr${id===me?' class="me"':''}><td class="rk">${i+1}</td>${who(id)}<td>${wlt(r)}</td><td class="${col?'':'x2 '}ccf">${(r.cw||0)+'-'+(r.cl||0)}</td><td class="cdf">${df>0?'+'+df:df}</td><td class="x1 cpf">${r.pf||0}</td><td class="x1 cpa">${r.pa||0}</td></tr>`}).join('')+'</tbody></table></div></section>'}).join('')}
  else if(ST.tab==='sc'){
-  body=`<section class="sdt"><h3>${hmEsc(T[me].name)} - ${cf.games} GAMES</h3><div class="sdc"><table class="sct"><thead><tr><th>WK</th><th></th><th class="nm">OPPONENT</th><th class="x1">TYPE</th><th class="rs">RESULT</th></tr></thead><tbody>`+L.sched.map((_,w)=>{const o=lgOpp(w,me),r=(L.res||[])[w],nx=!r&&w===S.week&&S.phase==='reg'&&!S.over;
-   return`<tr${nx?' class="nx"':''}><td>${w+1}</td><td>${lgHomeWk(w)?'VS':'AT'}</td>${who(o)}<td class="x1">${LG_KIND[lgKind(me,o)]||''}</td><td class="rs ${r?(r[0]==='W'?'win':r[0]==='L'?'lose':''):''}">${r||(nx?'NEXT':'')}</td></tr>`}).join('')+'</tbody></table></div></section>'}
+  body=`<section class="sdt"><h3>${hmEsc(T[me].name)} - ${cf.games} GAMES</h3><div class="sdc"><table class="sct"><thead><tr><th>WK</th><th></th><th class="nm">OPPONENT</th><th class="x1 cpa">TYPE</th><th class="rs">RESULT</th></tr></thead><tbody>`+L.sched.map((_,w)=>{const o=lgOpp(w,me),r=(L.res||[])[w],nx=!r&&w===S.week&&S.phase==='reg'&&!S.over;
+   return`<tr${nx?' class="nx"':''}><td>${w+1}</td><td>${lgHomeWk(w)?'VS':'AT'}</td>${who(o)}<td class="x1 cpa">${LG_KIND[lgKind(me,o)]||''}</td><td class="rs ${r?(r[0]==='W'?'win':r[0]==='L'?'lose':''):''}">${r||(nx?'NEXT':'')}</td></tr>`}).join('')+'</tbody></table></div></section>'}
  else if(ST.tab==='t25'){   /* v2.64: the TOP 25 poll (lg-std 1.6): L.t25 = {w: weeks counted, r: team ids best first, p: the list a week earlier} */
   const Q=L.t25,pv=Q.p||[],mv=id=>{if(!pv.length)return'';const k=pv.indexOf(id);if(k<0)return`<span class="t25n">NEW</span>`;const d=k-Q.r.indexOf(id);return d>0?`<span class="t25u" aria-label="UP ${d}">&#9650;${d}</span>`:d<0?`<span class="t25d" aria-label="DOWN ${-d}">&#9660;${-d}</span>`:'<span class="t25s" aria-label="NO CHANGE">-</span>'};
   body=`<section class="sdt${Q.r.includes(me)?' hot':''}"><h3>${lgRkName()} - ${Q.w?'AFTER WEEK '+Q.w:'PRESEASON'}</h3><div class="sdc"><table class="pot t25"><thead><tr><th class="rk"><span class="vh">RANK</span></th><th class="nm">TEAM</th><th>W-L-T</th><th><span class="vh">MOVE</span></th></tr></thead><tbody>`+
@@ -3859,7 +3969,18 @@ function lgStand(){
  const kb=`<button type="button" class="sb keyb${ST.key?' on':''}" data-st="key" aria-expanded="${!!ST.key}">KEY</button>`;
  const key=ST.key?`<dl class="lgkey">${(LG_KEYS[ST.tab]||[]).map(([a,b])=>`<dt>${a==='STAR'?youI:a}</dt><dd>${sc(b)}</dd>`).join('')}</dl>`:'';
  const bare=UI.stS?`<div class="stbare"><button type="button" class="sb" data-st="back" aria-label="BACK">BACK</button><div class="seg" role="tablist" aria-label="Section">${sub.map(([k,l])=>`<button type="button" role="tab" class="sb${ST.tab===k?' on':''}" aria-selected="${ST.tab===k}" data-st="${k}">${l}</button>`).join('')}</div></div>`:'';
- $('stand').innerHTML=`${bare}<div class="stbody">${lnTag()}<div class="sttool">${seg}${kb}</div>${key}${body}</div>`}
+ /* v2.71 A3: the conference picker, KEY and the sync row of a linked league sit BELOW the table (the table is what you came for); the TABLE / BRACKET switch of PLAYOFFS stays on top because it changes the view */
+ const top=ST.tab==='po'&&seg?`<div class="sttool">${seg}</div>`:'',bot=`<div class="sttool stbot">${ST.tab==='po'?'':seg}${kb}</div>`;
+ $('stand').innerHTML=`${bare}<div class="stbody">${top}${body}${bot}${key}${lnTag()}</div>`;lgFitSoon()}
+/* v2.71 A3: team names are never cut with "...". When a name does not fit, the columns go in this order: PA, PF, DIF (then CONF); W-L-T always stays; a name that still does not fit wraps to two lines. */
+const LG_HIDE=['h1','h2','h3','h4'];
+function lgFit(){try{const r=$('stand');if(!r||!r.offsetParent&&!r.getClientRects().length)return;
+ const ts=[...r.querySelectorAll('.sdc table')],cut=t=>[...t.querySelectorAll('.tn')].some(e=>e.scrollWidth>e.clientWidth+1);
+ ts.forEach(t=>t.classList.remove('wr',...LG_HIDE));
+ let lv=0;   /* the same columns go on every table of the screen, so the divisions line up */
+ ts.forEach(t=>{if(!t.querySelector('.cpa'))return;let n=0;for(;n<LG_HIDE.length;n++){if(!cut(t))break;t.classList.add(LG_HIDE[n])}lv=Math.max(lv,n);LG_HIDE.forEach(c=>t.classList.remove(c))});
+ ts.forEach(t=>{if(t.querySelector('.cpa'))for(let n=0;n<lv;n++)t.classList.add(LG_HIDE[n]);if(cut(t))t.classList.add('wr')})}catch(e){}}
+function lgFitSoon(){lgFit();try{requestAnimationFrame(lgFit)}catch(e){}if(!lgFitSoon.ro&&window.ResizeObserver&&$('stand')){lgFitSoon.ro=new ResizeObserver(()=>{if(lgFitSoon.w!==$('stand').clientWidth){lgFitSoon.w=$('stand').clientWidth;lgFit()}});lgFitSoon.ro.observe($('stand'))}}
 $('stand').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ln){lnHubClick(b.dataset.ln);return}const k=b.dataset.st;if(!k)return;
  if(k==='back'){if(S.over&&$('season').innerHTML)showSeasonEnd();else renderHub();return}
  if(k==='key')ST.key=!ST.key;else if(k==='pvt'||k==='pvb')lgPvSet(k==='pvb'?'b':'t');else if(/^c\d+$/.test(k))ST.cf=+k.slice(1);else ST.tab=k;
@@ -3978,12 +4099,12 @@ function stdSync(s){
  stdDerive(s);return s}
 function stdAttach(s){return s&&s.std&&typeof s.std==='object'&&s.std.teams?stdSync(s):s}
 
-/* v2.42: what was edited on the adapter (a team's name, its colors, my own uniforms, the league's name, the names of conferences and divisions) goes back into the league record. A wardrobe is only kept when it holds a uniform of your own or a worn style other than HOME (the standard ones are rebuilt from the colors). */
+/* v2.42: what was edited on the adapter (a team's name, its colors, my own uniforms, the league's name, the names of conferences and divisions) goes back into the league record. A wardrobe is only kept when it holds a uniform of your own, a worn style other than HOME, or a color you picked on a built style (v2.70); otherwise the standard ones are rebuilt from the colors. */
 function stdLookBack(std,L){
  if(!std||!L||!L.teams||L.teams.length!==std.teams.length)return;
  L.teams.forEach((t,i)=>{const x=std.teams[i];
   x.nm=String(t.name||x.nm).slice(0,15);x.lk={c:t.col.c,d:t.col.d};
-  let own=false;if(t.wd){try{own=czOwnOf(t.wd).length>0||CZ_C.some(([k])=>t.wd.sel[k]>0)}catch(e){}}
+  let own=false;if(t.wd){try{own=czOwnOf(t.wd).length>0||CZ_C.some(([k])=>t.wd.sel[k]>0)||czEditsOf(t.wd).length>0||(Array.isArray(t.wd.e)&&t.wd.e.length>0)}catch(e){}}   /* v2.70: also when a color was picked on a built style */
   if(own)x.lo={wd:JSON.parse(JSON.stringify(t.wd))};else delete x.lo});
  std.nm=String(L.name||std.nm).slice(0,16);
  const SH=std.shape;
@@ -4114,7 +4235,7 @@ function stdPower(s){s=s||S;
 /* v2.25: one line on the hub: the next opponent's OFF and DEF (the game's own numbers, no edge) and a word against my team. Strength = (OFF + DEF) / 2 for both; WEAKER or STRONGER when it is 0.3 or more apart, otherwise SIMILAR. */
 const STD_NEAR=0.3;
 function stdOppLine(o){const me=(hbOff()+S.r.def)/2,d=(o.off+o.def)/2-me,same=Math.round(o.off)===Math.round(hbOff())&&Math.round(o.def)===Math.round(S.r.def), /* v2.46: when the two teams' bars are equal it says so */ w=same?'':d<=-STD_NEAR?'WEAKER':d>=STD_NEAR?'STRONGER':'SIMILAR';
- return`<div class="sm" style="margin-top:.5em">${sc(`THEIR OFF ${stdR1(o.off)} DEF ${stdR1(o.def)} - ${!w?'ABOUT EVEN':w==='SIMILAR'?'SIMILAR TO YOUR TEAM':w+' THAN YOUR TEAM'}`)}</div>`}
+ return`<div class="sm" style="margin-top:.5em">${sc(`${!w?'ABOUT EVEN':w==='SIMILAR'?'SIMILAR TO YOUR TEAM':w+' THAN YOUR TEAM'}`)}</div>`}
 /* ---------- v2.43: the cloud layer. lg-cloud.js (next file) is HQ's src\lg-cloud.js embedded BYTE FOR BYTE; this head and the tail only wrap it in a function so its names cannot meet the game's names. ---------- */
 const LNC=(function(){
 /* ===== HQ CLOUD LAYER BEGIN =====
@@ -5565,7 +5686,7 @@ function lnAdvHtml(s){
 /* a fresh look before anything is written: pending results go first, then a plain pull. Returns {c, m} or null (the reason is in LNA.msg) */
 async function lnAdvFresh(s){
  let c;try{c=await lnConn()}catch(e){LNA.msg=lnMsg(e);return null}
- if(!c.google){LNA.msg='SIGN IN WITH GOOGLE (SETTINGS) TO MOVE A LEAGUE IN YOUR ACCOUNT.';return null}
+ if(!c.google){LNA.msg='SIGN IN WITH GOOGLE (HOME SCREEN) TO MOVE A LEAGUE IN YOUR ACCOUNT.';return null}
  const n0=s.std.res.length,ssn0=s.std.ssn;   /* what this screen shows: sending my result first pulls too, so the change is measured against the screen, not against the pull */
  if(lnPending(s)){await lnFlush({retry:true});if(S!==s)return null}
  const r=await lnPull();if(S!==s)return null;
@@ -5848,8 +5969,8 @@ function acRow(){
  else if(em){
   btns=ACC.sure?`<button class="btn xs" data-ac="out2" ${ACC.busy?'disabled':''}>YES, SIGN OUT</button><button class="btn xs alt" data-ac="out0">NO</button>`:`<button class="btn xs alt" data-ac="out" ${ACC.busy?'disabled':''}>SIGN OUT</button>`;
   note=`SIGNED IN AS ${hmEsc(em.toUpperCase())}. LEAGUES YOU SAVE TO YOUR ACCOUNT SHOW ON EVERY DEVICE YOU SIGN IN ON.`}
- else{btns=`<button class="btn xs" data-ac="in" ${ACC.busy?'disabled':''}>SIGN IN WITH GOOGLE</button>`;note='SIGN IN SO A LEAGUE YOU START CAN LIVE IN YOUR ACCOUNT AS WELL AS ON THIS PHONE. PLAYING WITHOUT AN ACCOUNT WORKS AS BEFORE.'}
- return`<div class="stw acw"><div class="row"><span class="sm">${sc(`ACCOUNT`)}</span>${btns}</div><div class="sm spdn" role="status">${sc(`${ACC.busy?'WORKING...':(ACC.msg?hmEsc(ACC.msg)+' ':'')+note}`)}</div></div>`}
+ else note='Not signed in. Sign in from the HOME screen.';   /* v2.71 B9: the sign-in BUTTON lives on HOME only; a signed-out phone is pointed there */
+ return`<div class="stw acw">${btns?crow('ACCOUNT',btns):''}<div class="sm spdn" role="status">${sc(`${ACC.busy?'WORKING...':(ACC.msg?hmEsc(ACC.msg)+' ':'')+note}`)}</div></div>`}
 function acRefresh(){
  try{document.querySelectorAll('.hsa').forEach(e=>{e.innerHTML=hsAcctInner()})}catch(e){}   /* v2.67: the line on HOME */
  try{document.querySelectorAll('.acw').forEach(e=>{const t=document.createElement('div');t.innerHTML=acRow();e.replaceWith(t.firstChild)})}catch(e){}
@@ -5921,11 +6042,11 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 setTimeout(()=>{try{acFinishRedirect()}catch(e){}},1200);
 /* ----- NEW LEAGUE: the SAVE TO MY ACCOUNT row and START LEAGUE ----- */
 function acSaveRow(cls){
- const lbl=`<span class="sm">${sc(`SAVE TO MY ACCOUNT`)}</span>`;
- if(cls)return`<div class="row acs">${lbl}<span class="sm">${sc(`CLASSIC LEAGUES STAY ON THIS PHONE.`)}</span></div>`;
- if(!acEmail())return`<div class="row acs">${lbl}<span class="sm">${sc(`SIGN IN TO SAVE TO YOUR ACCOUNT.`)}</span>${acOk()?`<button class="btn xs alt" data-ac="in" ${ACC.busy?'disabled':''}>SIGN IN WITH GOOGLE</button>`:''}</div>`;
+ const lbl=`<span class="sm acl">${sc(`SAVE TO MY ACCOUNT`)}</span>`;   /* v2.71 B6c: the label on its own line, the note under it */
+ if(cls)return`<div class="acs">${lbl}<span class="sm">${sc(`CLASSIC LEAGUES STAY ON THIS PHONE.`)}</span></div>`;
+ if(!acEmail())return`<div class="acs">${lbl}<span class="sm">${sc(`This league is saved on this phone. To also save it to your account, sign in from the HOME screen first.`)}</span></div>`;   /* v2.71 B9: no sign-in button here */
  const on=acSaveOn();
- return`<div class="row acs">${lbl}<button class="btn xs ${on?'on':'alt'}" data-ac="svt" aria-pressed="${on}">${on?'ON':'OFF'}</button><span class="sm">${sc(on?`THE LEAGUE LIVES IN YOUR ACCOUNT AND PLAYS ON EVERY DEVICE YOU SIGN IN ON.`:`THE LEAGUE STAYS ON THIS PHONE ONLY.`)}</span></div>`}
+ return`<div class="acs">${lbl}<div class="row"><button class="btn xs ${on?'on':'alt'}" data-ac="svt" aria-pressed="${on}">${on?'ON':'OFF'}</button></div><span class="sm">${sc(on?`THE LEAGUE LIVES IN YOUR ACCOUNT AND PLAYS ON EVERY DEVICE YOU SIGN IN ON.`:`THE LEAGUE STAYS ON THIS PHONE ONLY.`)}</span></div>`}
 const acWantsCloud=L=>!!(L&&L._std&&HOME.pl!=='CLS'&&acEmail()&&acOk()&&acSaveOn());   /* v2.61: a FULL league can live in the account too (lg-cloud 1.2) */
 /* the new league, in the account: create (league document + code), take my team, enter it like any linked league. Throws; the caller falls back to a phone-only league. */
 async function acCreate(L,pick){
@@ -6038,40 +6159,41 @@ function hmLeagues(){
  if(HOME.join)return lnJoinHtml();   /* v2.33: JOIN LEAGUE (a linked league) */
  const ix=rdIdx();acKick();const ac=acRows(ix);   /* v2.43: the leagues in the account too, each marked ON THIS PHONE / IN YOUR ACCOUNT */
  /* v2.53: MY LEAGUES only picks. Each league is a team-color card (team, league, week, record, STANDARD / SIMPLE / LINKED); a tap opens it. Rename, back up and delete are in SETTINGS > LEAGUE of the open league. */
- const btns=`<div class="row abar"><button class="btn${ix.length||ac.rows?' alt':''}" data-tab="new">NEW LEAGUE</button><button class="btn alt" data-ln="join">JOIN LEAGUE</button><button class="btn alt" data-hm="bks">BACKUPS AND CODES</button></div>`;
- if(!ix.length&&!ac.rows)return`<p style="margin:2em 0">${sc(`NO SAVED LEAGUES YET.<br>START ONE WITH NEW LEAGUE.`)}</p>${ac.line}`+btns;
+ const btns=`<div class="abar"><div class="stk2 mlb"><button class="btn${ix.length||ac.rows?' alt':''}" data-tab="new">NEW LEAGUE</button><button class="btn alt" data-ln="join">JOIN LEAGUE</button><button class="btn alt" data-hm="bks">BACKUPS AND CODES</button></div></div>`;   /* v2.71 B5: one width, the pair equal, centered as a block */
+ if(!ix.length&&!ac.rows)return`<div class="mlz">${foHomeHtml().replace('fop fotl','fop fotl fosm')}<p class="mlt">No saved leagues yet.<br>Start one with NEW LEAGUE, or try EXHIBITION.</p></div>${ac.line}`+btns;   /* v2.71 B15 */
  return'<div class="lgcols"><div class="lgmain"><div class="lst hsl2">'+ix.map(e=>hsCard(e,'data-play',true)).join('')+ac.rows+'</div>'+ac.line+'</div></div>'+btns}
 
 /* ----- tab 2: new league wizard ----- */
 /* v2.45: INJURIES OFF / LOW / NORMAL for a new Standard league (default OFF). A league saved to your account keeps it too. */
-const hmInj=L=>`<div class="row"><span class="sm">${sc(`INJURIES`)}</span>${['OFF','LOW','NORMAL'].map(v=>`<button class="btn xs ${(HOME.inj||'OFF')===v?'on':'alt'}" data-act2="inj" data-iv="${v}" aria-pressed="${(HOME.inj||'OFF')===v}">${v}</button>`).join('')}</div>
+const hmInj=L=>crow('INJURIES',['OFF','LOW','NORMAL'].map(v=>`<button class="btn xs ${(HOME.inj||'OFF')===v?'on':'alt'}" data-act2="inj" data-iv="${v}" aria-pressed="${(HOME.inj||'OFF')===v}">${v}</button>`).join(''))+`
  <div class="sm nlh">${HOME.pl==='FULL'?'Hurt players miss a few weeks. Their backup plays.':'Hurt players miss a few weeks. A weaker stand-in plays.'}</div>`;   /* plain sentence case on purpose: sc() keeps PLAYS in capitals (a button name) */
 /* v2.64: the two playoff options (COLLEGE and custom shapes with no ties) */
 function hmPoOpts(){
- const tg=(act,on,l)=>`<div class="row"><span class="sm">${sc(l)}</span>${[[0,'OFF'],[1,'ON']].map(([v,t])=>`<button class="btn xs ${(!!on)===!!v?'on':'alt'}" data-act2="${act}" data-iv="${v}" aria-pressed="${(!!on)===!!v}">${t}</button>`).join('')}</div>`,m=hmOptMsg();
+ const tg=(act,on,l)=>crow(l,[[0,'OFF'],[1,'ON']].map(([v,t])=>`<button class="btn xs ${(!!on)===!!v?'on':'alt'}" data-act2="${act}" data-iv="${v}" aria-pressed="${(!!on)===!!v}">${t}</button>`).join('')),m=hmOptMsg();
  return tg('rk',HOME.rk,'PLAYOFFS BY RANK')+`<div class="sm nlh">${sc(`THE PLAYOFF TEAMS COME FROM THE ${HOME.lk==='COL'?'TOP 25 ':''}RANKING, NOT FROM THE CONFERENCE STANDINGS.`)}</div>`+
-  tg('cpo',HOME.cpo,'CONFERENCE PLAYOFFS')+(HOME.cpo?`<div class="row"><span class="sm">${sc(`TEAMS IN EACH`)}</span><button class="btn xs alt" data-cpn="-1" aria-label="FEWER TEAMS IN EACH CONFERENCE PLAYOFF">-</button><b style="min-width:3em;color:#ffd400">${HOME.cpn||4}</b><button class="btn xs alt" data-cpn="1" aria-label="MORE TEAMS IN EACH CONFERENCE PLAYOFF">+</button></div>`:'')+
+  tg('cpo',HOME.cpo,'CONFERENCE PLAYOFFS')+(HOME.cpo?crow('TEAMS IN EACH',`<button class="btn xs alt" data-cpn="-1" aria-label="FEWER TEAMS IN EACH CONFERENCE PLAYOFF">-</button><b style="min-width:3em;color:#ffd400">${HOME.cpn||4}</b><button class="btn xs alt" data-cpn="1" aria-label="MORE TEAMS IN EACH CONFERENCE PLAYOFF">+</button>`):'')+
   `<div class="sm nlh">${sc(`EACH CONFERENCE PLAYS ITS OWN PLAYOFF FIRST. THE CONFERENCE CHAMPIONS GO ON TO THE NATIONAL PLAYOFF.`)}</div>`+(m?`<p class="sm" style="color:#ff6b6b" role="alert">${sc(hmEsc(m.toUpperCase()))}</p>`:'')}
 function hmNew(){
  const sh=hmShape(),L=sh.ok?hmDraft():null,cf=L?lgCfg(L):null,cls=HOME.pl==='CLS',cs=HOME.cs;
  const lkb=(k,l)=>`<button class="btn xs ${HOME.lk===k?'on':'alt'}" data-lk="${k}" aria-pressed="${HOME.lk===k}"${cls&&(k==='8'||k==='CUSTOM')?' disabled':''}>${l}</button>`;
- const stp=(k,l,v)=>`<div class="row"><span class="sm" style="min-width:12em">${sc(l)}</span><button class="btn xs alt" data-cs="${k}:-1" aria-label="LESS ${l}">-</button><b style="min-width:3em;color:#ffd400">${v}</b><button class="btn xs alt" data-cs="${k}:1" aria-label="MORE ${l}">+</button></div>`;
- const head=`<div class="nlg"><div class="row"><span class="sm">${sc(`LEAGUE NAME`)}</span><input id="lgn" maxlength="16" value="${hmEsc(L?L.name:HOME.nm||'PIXEL LEAGUE')}" style="width:13em"></div>
- <div class="row"><span class="sm">${sc(`LEAGUE`)}</span>${lkb('NFL','NFL 32')}${lkb('COL','COLLEGE 60')}${lkb('8','8 TEAMS')}${lkb('CUSTOM','CUSTOM')}</div>
- <div class="row"><span class="sm">${sc(`PLAYERS`)}</span><button class="btn xs ${HOME.pl==='STD'?'on':'alt'}" data-pl="STD" aria-pressed="${HOME.pl==='STD'}">STANDARD</button><button class="btn xs ${HOME.pl==='FULL'?'on':'alt'}" data-pl="FULL" aria-pressed="${HOME.pl==='FULL'}">FULL</button></div>
+ const stp=(k,l,v)=>crow(l,`<button class="btn xs alt" data-cs="${k}:-1" aria-label="LESS ${l}">-</button><b style="min-width:3em;color:#ffd400">${v}</b><button class="btn xs alt" data-cs="${k}:1" aria-label="MORE ${l}">+</button>`);
+ const head=`<div class="nlg">${crow('LEAGUE NAME',`<input id="lgn" aria-label="League name" maxlength="16" value="${hmEsc(L?L.name:HOME.nm||'PIXEL LEAGUE')}">`,'nm')}
+ ${crow('LEAGUE',lkb('NFL','NFL 32')+lkb('COL','COLLEGE 60')+lkb('8','8 TEAMS')+lkb('CUSTOM','CUSTOM'),'g2')}
+ ${crow('PLAYERS',`<button class="btn xs ${HOME.pl==='STD'?'on':'alt'}" data-pl="STD" aria-pressed="${HOME.pl==='STD'}">STANDARD</button><button class="btn xs ${HOME.pl==='FULL'?'on':'alt'}" data-pl="FULL" aria-pressed="${HOME.pl==='FULL'}">FULL</button>`)}
  <div class="sm nlh">${sc(HOME.pl==='FULL'?`FULL: 40 PLAYERS A TEAM, A DRAFT AND FREE AGENCY EVERY OFFSEASON. CAN BE LINKED TO FRIENDS.`:`STANDARD: REAL PLAYERS WHO AGE AND GET BETTER. FULL ADDS 40 PLAYERS A TEAM AND A DRAFT.`)}</div>
  ${cls?'':hmInj(L)}
  ${hmOptIn()?hmPoOpts():''}
- ${HOME.lk==='CUSTOM'&&!cls?`<div class="card" style="flex:none;width:100%;max-width:34em">${`<div class="row"><span class="sm" style="min-width:12em">${sc(`TIES`)}</span>${[[1,'ON'],[0,'OFF']].map(([v,t])=>`<button class="btn xs ${(!cs.noTie)===!!v?'on':'alt'}" data-act2="ties" data-iv="${v}" aria-pressed="${(!cs.noTie)===!!v}">${t}</button>`).join('')}</div><div class="sm nlh">${sc(cs.noTie?`NO TIES: A TIED GAME GOES ON UNTIL SOMEONE WINS. THE RANKING AND THE PLAYOFF OPTIONS BELOW ARE ON.`:`TURN TIES OFF TO GET THE RANKING, PLAYOFFS BY RANK AND CONFERENCE PLAYOFFS.`)}</div>`}${stp('teams','TEAMS',cs.teams)+stp('conferences','CONFERENCES',cs.conferences)+stp('divisions','DIVISIONS PER CONFERENCE',cs.divisions?cs.divisions:'NONE')+stp('games','GAMES',cs.games)+stp('playoff','PLAYOFF TEAMS',cs.playoff)}${sh.ok?'':`<p class="sm" style="color:#ff6b6b" role="alert">${sc(hmEsc(sh.msg.toUpperCase()))}</p>`}</div>`:''}`;
+ ${HOME.lk==='CUSTOM'&&!cls?`<div class="card" style="flex:none;width:100%;max-width:34em">${`${crow('TIES',[[1,'ON'],[0,'OFF']].map(([v,t])=>`<button class="btn xs ${(!cs.noTie)===!!v?'on':'alt'}" data-act2="ties" data-iv="${v}" aria-pressed="${(!cs.noTie)===!!v}">${t}</button>`).join(''))}<div class="sm nlh">${sc(cs.noTie?`NO TIES: A TIED GAME GOES ON UNTIL SOMEONE WINS. THE RANKING AND THE PLAYOFF OPTIONS BELOW ARE ON.`:`TURN TIES OFF TO GET THE RANKING, PLAYOFFS BY RANK AND CONFERENCE PLAYOFFS.`)}</div>`}${stp('teams','TEAMS',cs.teams)+stp('conferences','CONFERENCES',cs.conferences)+stp('divisions','DIVISIONS PER CONFERENCE',cs.divisions?cs.divisions:'NONE')+stp('games','GAMES',cs.games)+stp('playoff','PLAYOFF TEAMS',cs.playoff)}${sh.ok?'':`<p class="sm" style="color:#ff6b6b" role="alert">${sc(hmEsc(sh.msg.toUpperCase()))}</p>`}</div>`:''}`;
  if(!L)return head+`<div class="abar"><button class="btn" disabled>START LEAGUE</button></div></div>`;
  const T=L.teams,t=T[HOME.pick]||T[0];
  const conf=c=>`<div class="dv"><h4>${hmEsc(L.conf[c])}</h4>`+Array.from({length:cf.dv},(_,d)=>d).map(d=>(cf.dv>1?`<div class="sm" style="margin:.5em 0 .2em">${sc(`${hmEsc(L.div[d])}`)}</div>`:'')+`<div class="tg">`+lgDivIds(c,d,cf).map(id=>`<button class="tb ${id===HOME.pick?'on':''}" data-pick="${id}"><i style="background:${T[id].col.c};border-color:${T[id].col.d}"></i>${hmEsc(T[id].name)}</button>`).join('')+'</div>').join('')+'</div>';
  return head+`
  ${acSaveRow(cls)}
- <div class="row"><span class="sm">${sc(`TEAM PERSONALITIES`)}</span><button class="btn xs ${HOME.tp===false?'alt':'on'}" data-act2="tp" aria-pressed="${HOME.tp!==false}">${HOME.tp===false?'OFF':'ON'}</button><span class="sm">${sc(`SOME TEAMS RUN MORE, SOME PASS MORE. YOU ARE NOT TOLD WHICH.`)}</span></div>
+ ${crow('TEAM PERSONALITIES',[[0,'OFF'],[1,'ON']].map(([v,t])=>`<button class="btn xs ${(HOME.tp!==false)===!!v?'on':'alt'}" data-act2="tp" data-tv="${v}" aria-pressed="${(HOME.tp!==false)===!!v}">${t}</button>`).join(''))}
+ <div class="sm nlh">${sc(`SOME TEAMS RUN MORE, SOME PASS MORE. YOU ARE NOT TOLD WHICH.`)}</div>
  <div class="sm">${sc(`${cf.info} PICK YOUR TEAM:`)}</div>
  <div class="dvg">${L.conf.map((_,c)=>conf(c)).join('')}</div>
- <div class="row"><span class="sm" style="color:${hbInk(t.col.c)}">${sc(`YOU: ${hmEsc(tn(t.name))}`)}</span>
+ <div class="nlg1"><span class="sm" style="color:${hbInk(t.col.c)}">${sc(`YOU: ${hmEsc(tn(t.name))}`)}</span></div><div class="stk">
  <button class="btn xs alt" data-act2="reroll">${cf.id==='STD'?'NEW RANDOM PLAYERS':'NEW RANDOM TEAMS'}</button>${cf.id==='STD'&&!cf.sid?'':`<button class="btn xs alt" data-act2="theme">REAL-STYLE TEAMS</button>${(cf.id==='NFL'||cf.sid==='NFL')?'<button class="btn xs alt" data-act2="sifa">SIFA TEAMS</button>':''}`}<button class="btn xs alt" data-act2="cust">CUSTOMIZE</button></div>${HOME.svMsg?`<p class="sm" role="status">${sc(`${hmEsc(HOME.svMsg)}`)}</p>`:''}
  <div class="abar"><button class="btn" data-act2="start" ${HOME.saving?'disabled':''}>${HOME.saving?'SAVING...':'START LEAGUE'}</button></div></div>`}
 
@@ -6116,7 +6238,16 @@ function czWd(t,keepIn){
  if(t.two)t.wv=2;
  t.uni=null;return t.wd}
 /* a color change (or RESET UNIFORM, RANDOM COLORS): HOME, AWAY and WHITE are rebuilt from the colors, your own uniforms stay */
-function czRebuild(t){const keep=t.wd?czOwnOf(t.wd):[];t.uni=null;t.wd=null;if(keep.length)czWd(t,keep);return t.wd}
+/* v2.70: a color you picked on HOME, AWAY or WHITE (a style built from the team colors) is marked on that piece, e:['main',...]. A color change no longer wipes it: the styles are rebuilt and your picked colors are put back, and so is the style you were wearing. Only RESET UNIFORM and RANDOM COLORS (reset = true) start over. */
+const czMark=(x,f)=>{const a=Array.isArray(x.e)?x.e:[];if(a.indexOf(f)<0)a.push(f);x.e=a};
+const czUnmark=(x,f)=>{if(Array.isArray(x.e)){x.e=x.e.filter(n=>n!==f);if(!x.e.length)delete x.e}};
+function czEditsOf(w){const out=[];if(!w)return out;czUnis(w).forEach(u=>{if(u.own||!u.built)return;CZ_C.forEach(([k])=>{const x=w[k][u.i];if(x&&Array.isArray(x.e)&&x.e.length){const f={};x.e.forEach(n=>{if(x[n]!=null)f[n]=x[n]});if(Object.keys(f).length)out.push({n:u.n,k,f})}})});return out}
+function czApplyEd(w,ed){ed.forEach(e=>czUnis(w).forEach(u=>{if(u.own||!u.built||u.n!==e.n)return;const x=w[e.k][u.i];if(x){Object.assign(x,e.f);x.e=Object.keys(e.f)}}))}
+function czRebuild(t,reset){const old=t.wd,keep=old?czOwnOf(old):[],ed=reset?[]:czEditsOf(old),
+  worn=old&&!reset?CZ_C.map(([k])=>{const x=old[k][Math.min(old.sel[k],old[k].length-1)];return[k,x&&x.a&&!x.o?x.n:null]}):[];
+ t.uni=null;t.wd=null;if(keep.length||ed.length||worn.length)czWd(t,keep);
+ if(t.wd&&old&&!reset){czApplyEd(t.wd,ed);worn.forEach(([k,n])=>{if(!n)return;const i=t.wd[k].findIndex(x=>x&&x.a&&x.n===n);if(i>=0)t.wd.sel[k]=i});t.wd.gloves=old.gloves;t.wd.shoes=old.shoes;if(old.e)t.wd.e=old.e.slice()}
+ return t.wd}
 const czCur=(t,k)=>{const w=czWd(t);return w[k][w.sel[k]]};
 /* the uniform being edited in the LOOK screen (a number): the one you tapped, else the worn jersey's */
 const czUi=t=>{const w=czWd(t),n=czN(w),u=HOME.cz&&HOME.cz.ut===t.id&&HOME.cz.ui!=null?HOME.cz.ui:w.sel.jersey;return Math.max(0,Math.min(u,n-1))};
@@ -6204,11 +6335,11 @@ function czSetColor(p,val){
  val=String(val).toLowerCase();if(!/^#[0-9a-f]{6}$/.test(val))return false;
  const{L,obj}=czTarget(),t=L.teams[clamp(HOME.cz.team,0,L.teams.length-1)];
  if(p==='c'||p==='d'){t.col={c:t.col.c,d:t.col.d};t.col[p]=val;czRebuild(t);czWd(t)}
- else if(p[0]==='g')czWd(t)[p.slice(2)]=val;
- else czEd(t,HOME.cz.cat||'helmet')[p.slice(2)]=val;
+ else if(p[0]==='g'){const wd=czWd(t),f=p.slice(2);wd[f]=val;czMark(wd,f)}   /* v2.70: gloves and shoes picked are kept too (the old KNOWN BUG: a Standard league dropped them on save) */
+ else{const x=czEd(t,HOME.cz.cat||'helmet'),f=p.slice(2);x[f]=val;if(x.a&&!x.o)czMark(x,f)}   /* v2.70: a color picked on a built style is kept */
  czSave(obj);czRedraw();czSyncSw();return true}
 /* v2.38: SAME AS JERSEY (the sleeve color is removed) */
-function czSleeveSame(){const{L,obj}=czTarget(),t=L.teams[clamp(HOME.cz.team,0,L.teams.length-1)];delete czEd(t,'jersey').sleeve;czSave(obj);czRedraw();czSyncSw();return true}
+function czSleeveSame(){const{L,obj}=czTarget(),t=L.teams[clamp(HOME.cz.team,0,L.teams.length-1)],jx=czEd(t,'jersey');delete jx.sleeve;czUnmark(jx,'sleeve');czSave(obj);czRedraw();czSyncSw();return true}
 /* refresh what shows a color without re-rendering (so no field loses its caret): the swatches, the team dot and the open color sheet */
 function czSyncSw(){const{L}=czTarget(),t=L.teams[clamp(HOME.cz.team,0,L.teams.length-1)];
  document.querySelectorAll('#mbody [data-csw]').forEach(b=>{const p=b.dataset.csw,v=czGet(t,p),tx=czSame(t,p)?'SAME AS JERSEY':v.toUpperCase();b.querySelector('i').style.background=v;b.querySelector('b').textContent=tx;b.setAttribute('aria-label',b.querySelector('span').firstChild.textContent+' color '+tx+'. Change it')});
@@ -6303,7 +6434,7 @@ $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
  else if(d.rn){if(d.rn==='open'){HOME.ren=d.id;HOME.del=null}else if(d.rn==='save'){const n=$('rnn');if(n&&hmRename(d.id,n.value))HOME.ren=null}else HOME.ren=null;renderHome()}
  else if(d.del){if(HOME.del===d.del){if(S&&S.id===d.del)S=null;delSlot(d.del);HOME.del=null}else HOME.del=d.del;renderHome()}
  else if(d.pick!=null){hmName();HOME.pick=+d.pick;renderHome()}
- else if(d.act2==='tp'){hmName();HOME.tp=HOME.tp===false;renderHome()}   /* v2.37 */
+ else if(d.act2==='tp'){hmName();HOME.tp=d.tv!=null?d.tv==='1':HOME.tp===false;renderHome()}   /* v2.37 */
  else if(d.act2==='ties'){hmName();HOME.cs.noTie=d.iv==='0';hmPicked();renderHome()}   /* v2.67: CUSTOM leagues: TIES ON (as before) or OFF, which unlocks the playoff options and the RANKING */
  else if(d.act2==='rk'){hmName();HOME.rk=d.iv==='1';renderHome()}   /* v2.64 */
  else if(d.act2==='cpo'){hmName();HOME.cpo=d.iv==='1';if(!HOME.cpn)HOME.cpn=4;renderHome()}
@@ -6322,12 +6453,12 @@ $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
  else if(d.act2==='start')hmStart();
  else if(d.cz){const{L,obj}=czTarget(),t=L.teams[HOME.cz.team];
   if(d.cz==='rname'){const used=new Set(L.teams.map(x=>x.name));let n;do{n=pick(LG_CITY)+' '+pick(LG_MASC)}while(n.length>15||used.has(n));t.name=n}
-  else if(d.cz==='rcol'){t.col=lgCol(rnd(0,360));czRebuild(t)}
-  else if(d.cz==='runi'){czRebuild(t)}
+  else if(d.cz==='rcol'){t.col=lgCol(rnd(0,360));czRebuild(t,true)}
+  else if(d.cz==='runi'){czRebuild(t,true)}
   else if(d.cz==='theme'){lgThemed(L)}
   else if(d.cz==='sifa'){lgThemed(L,'SIFA')}
   else if(d.cz==='allnames'){lgRollNames(L.teams.length).forEach((n,i)=>L.teams[i].name=n)}
-  else if(d.cz==='allcols'){const h=shuffle(Array.from({length:L.teams.length},(_,i)=>(i*137.508)%360));L.teams.forEach((x,i)=>{x.col=lgCol(h[i]);czRebuild(x)})}
+  else if(d.cz==='allcols'){const h=shuffle(Array.from({length:L.teams.length},(_,i)=>(i*137.508)%360));L.teams.forEach((x,i)=>{x.col=lgCol(h[i]);czRebuild(x,true)})}
   czSave(obj);resetSprites();renderHome()}
  else if(d.wcat){HOME.cz.cat=d.wcat;renderHome()}
  else if(d.wuni!=null||d.wnew||d.wdelu){const{L,obj}=czTarget(),t=L.teams[HOME.cz.team],wd=czWd(t),ui=czUi(t);HOME.cz.ut=t.id;
@@ -7051,7 +7182,9 @@ function spdLoad(){spdLoaded=true;try{const o=JSON.parse(localStorage.getItem(SP
 function gameSpeed(){if(!spdLoaded)spdLoad();return SPD_MUL[spdN-1]||SPD_MUL[SPD_DEF-1]}
 function spdName(){if(!spdLoaded)spdLoad();return spdN+' OF '+SPD_N}
 /* one builder for every settings row (v1.83: GAME SPEED and CALL YOUR DEFENSE share it) and one SETTINGS group for every place they show */
-function stRow(cls,label,btns,note){return`<div class="stw ${cls}"><div class="row"><span class="sm">${sc(`${label}`)}</span>${btns}</div><div class="sm spdn">${sc(`${note}`)}</div></div>`}
+/* v2.71 B2: a choice row = the label in a left column and the controls in a right column that starts at the same x on every row; a long label wraps to two lines; a control that does not fit goes under its label, left-aligned. cls 'g2' = the controls as a 2 x 2 block. */
+const crow=(label,ctl,cls)=>`<div class="row crow${cls?' '+cls:''}"><span class="sm">${sc(`${label}`)}</span><div class="cc">${ctl}</div></div>`;
+function stRow(cls,label,btns,note){return`<div class="stw ${cls}">${crow(label,btns)}<div class="sm spdn">${sc(`${note}`)}</div></div>`}
 function spdRow(){if(!spdLoaded)spdLoad();
  return stRow('spdw','GAME SPEED',`<span class="spdc"><span class="spde">SLOWER</span><input class="spdr" type="range" min="1" max="${SPD_N}" step="1" value="${spdN}" data-spd aria-label="Game speed, 1 slowest to ${SPD_N} fastest" aria-valuetext="${spdN} of ${SPD_N}"><span class="spde">FASTER</span><span class="spdv" aria-hidden="true">${spdN}</span></span>`,'Slowest is 1. Fastest is 10, the original speed. The game clock follows the speed.')}
 /* every row on the page follows the current choice, in place (keyboard focus stays on the slider) */
@@ -7164,7 +7297,7 @@ function sndSync(){try{document.querySelectorAll('.snw [data-snd]').forEach(b=>{
 function bzRow(){return bzCan()?stRow('bzw','BUZZ',SNB('bzw','BUZZ',BZON,'bz'),'YOUR PHONE BUZZES A LITTLE ON TACKLES, SACKS, TURNOVERS AND TOUCHDOWNS.'):''}
 function bzSync(){try{document.querySelectorAll('.bzw [data-bz]').forEach(b=>{const v=(b.dataset.bz==='1')===BZON;b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 document.addEventListener('click',e=>{try{const a=e.target.closest&&e.target.closest('[data-snd]'),b=e.target.closest&&e.target.closest('[data-bz]');if(a){sndSet(a.dataset.snd==='1');sndSync();if(!muted)sfx('catch')}if(b){bzSet(b.dataset.bz==='1');bzSync();if(BZON)buzz(20)}}catch(x){}});
-function sqRow(){return stRow('sqw','SHARE GAME STATS',SNB('sqw','',sqRead().on===1,'sq'),`Sends your games' stats (scores, yards, made-up player names) to the game's owner. No saves, no email.`)}
+function sqRow(){return stRow('sqw','Share game stats',SNB('sqw','',sqRead().on===1,'sq'),`Sends your games' stats (scores, yards, made-up player names) to the game's owner. No saves, no email.`)}
 function sqSync(){try{const on=sqRead().on===1;document.querySelectorAll('.sqw [data-sq]').forEach(b=>{const v=(b.dataset.sq==='1')===on;b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-sq]');if(b){sqSet(b.dataset.sq==='1');sqSync()}}catch(x){}});
 let CFX=7;
@@ -7561,7 +7694,7 @@ function hbUni(side,o){try{
  if(side==='me')return S.lg?(lgUni(S.lg.teams[S.lg.me])||defaultUni(S.lg.teams[S.lg.me].col)):(S.uni||defaultUni(myC()));
  return S.lg?(lgUni(S.lg.teams[o.id])||defaultUni(S.lg.teams[o.id].col,true)):defaultUni(o.cobj,true)}catch(e){return null}}
 function hbPosPaint(){foPaintAll($('hub'))}   /* v2.53: the picture is the face-off picture (fo.js) */
-const hbSide=(side,name,col,rec,sub,off,def)=>`<div class="ps ${side==="me"?"pm":"po"}"><div class="pn" style="color:${hbInk(col.c||col)}">${hmEsc(name)}</div><div class="sm pr">${sc(`${rec}`)}</div>${sub?`<div class="sm pq">${sc(`${sub}`)}</div>`:''}<div class="up"><b>OFFENSE</b>${pips(off)}</div><div class="up"><b>DEFENSE</b>${pips(def)}</div></div>`;
+const hbSide=(side,name,col,rec,sub,off,def)=>`<div class="ps ${side==="me"?"pm":"po"}"><div class="pn" style="color:${hbInk(col.c||col)}">${hmEsc(name)}${side==='me'?'<span class="you1">YOU</span>':''}</div><div class="sm pr">${sc(`${rec}`)}</div>${sub?`<div class="sm pq">${sc(`${sub}`)}</div>`:''}<div class="up"><b>OFFENSE</b><span class="pbn">${pips(off)}<i class="pnm">${stdR1(off)}</i></span></div><div class="up"><b>DEFENSE</b><span class="pbn">${pips(def)}<i class="pnm">${stdR1(def)}</i></span></div></div>`;   /* v2.71 B17: the number at the end of each bar, for both teams */
 const hbDeep=c=>{try{return(c&&c.d)||'#223'}catch(e){return'#223'}};
 function hbHub(){
  if(S.lnk&&S.over)return lnWaitHub();   /* v2.33: a linked league whose season is over for my team */
@@ -7591,11 +7724,13 @@ function hbBar(L){let saved=false;try{saved=!!gsRead()}catch(e){}
 function hbDiv(L){const t=L.teams[L.me],cf=lgCfg(L),ids=lgOrder(lgDivIds(t.conf,t.div,cf));
  return`<div class="card hbw hbd"><h3>${hmEsc(L.conf[t.conf]+(cf.dv>1?' '+L.div[t.div]:''))}</h3>${ids.map((id,i)=>{const x=L.teams[id];return`<div class="hbdr${id===L.me?' me':''}"><span>${i+1}</span><i style="background:${x.col.c}"></i><span class="hbdn">${hmEsc(x.name)}</span><span>${hbRec(L.rec[id])}</span></div>`}).join('')}</div>`}
 /* ----- UPGRADES (v2.05): team ratings and players on ONE screen, one credits line. Was COACH ROOM plus ROSTER. ----- */
+/* v2.71 B14: one row for each rating: its name, the one-line explanation, the bar and the number (3.5/10) on the left, the +N button on the right (44 px tall; a word when it cannot be bought) */
+const upRw=(name,desc,v,btn)=>`<div class="uprw"><div class="upl"><b>${name}</b>${desc?`<span class="sm upe">${desc}</span>`:''}<span class="upb">${pips(v)}<span class="sm upn">${stdR1(v)}/10</span></span></div>${btn}</div>`;
 function openCoach(){
  const n=hbBuy(),o=ensureRo();
  $('coach').innerHTML=`<div class="sm hbcr">${sc(`CREDITS ${S.credits}. ${n?n+' UPGRADE'+(n>1?'S':'')+' COST '+S.credits+' OR LESS.':S.credits?'NOT ENOUGH CREDITS FOR ANOTHER UPGRADE.':'NO CREDITS LEFT.'} EARN MORE AFTER EVERY GAME. COST IS THE RATING x 0.7, ROUNDED UP.`)}</div><div class="sm hbcr">${sc(`UPGRADES MAKE OPPONENTS PLAY HARDER.`)}</div>${S.std&&S.std.dp==='full'?`<div class="sm hbnt">${sc('FULL LEAGUE: CREDITS GO TO YOUR STARTERS ONLY. IF YOU MOVE AN UPGRADED STARTER DOWN THE DEPTH CHART, THE CREDITS YOU SPENT ON HIM HELP NOBODY.')}</div>`:''}
- <div class="upg"><div class="card hbw"><h3>TEAM RATINGS</h3>${RK.map(k=>{const v=S.r[k],mx=v>=10,c=upCost(v);return`<div class="hbu"><div class="hbl"><b>${HB_BL[k][0]}</b><span class="sm">${sc(`${HB_BL[k][1]}`)}</span></div><div class="up"><b>${RL[k]}</b>${pips(v)}<span class="sm" style="width:3em;text-align:right">${stdR1(v)}/10</span><button class="btn xs alt buy" data-up="${k}" ${mx||S.credits<c?'disabled':''}>${mx?'MAX':S.credits<c?'NEED '+c:'<b class="gn">+'+c+'</b>'}</button></div></div>`}).join('')}</div>
- <div class="card hbw"><h3>PLAYERS</h3>${ROS_DEF().map(c=>`<div class="hbu"><div class="hbl"><b>${c.h} - ${hmEsc(c.who||'')}</b></div>${c.st.map(([p,l,d])=>{const v=roGet(o,p),mx=v>=10;return`<div class="up"><b>${l}</b>${pips(v)}<button class="btn xs alt buy" data-ru="${p}" ${mx||S.credits<upCost(v)?'disabled':''}>${mx?'MAX':S.credits<upCost(v)?'NEED '+upCost(v):'<b class="gn">+'+upCost(v)+'</b>'}</button></div><div class="sm hbnt">${sc(`${d(v)}`)}</div>`}).join('')}</div>`).join('')}</div></div>`;
+ <div class="upg"><div class="card hbw"><h3>TEAM RATINGS</h3>${RK.map(k=>{const v=S.r[k],mx=v>=10,c=upCost(v);return upRw(HB_BL[k][0],sc(`${HB_BL[k][1]}`),v,`<button class="btn xs alt buy" data-up="${k}" ${mx||S.credits<c?'disabled':''}>${mx?'MAX':S.credits<c?'NEED '+c:'<b class="gn">+'+c+'</b>'}</button>`)}).join('')}</div>
+ <div class="card hbw"><h3>PLAYERS</h3>${ROS_DEF().map(c=>`<div class="hbu"><div class="hbl"><b>${c.h} - ${hmEsc(c.who||'')}</b></div>${c.st.map(([p,l,d])=>{const v=roGet(o,p),mx=v>=10;return upRw(l,sc(`${d(v)}`),v,`<button class="btn xs alt buy" data-ru="${p}" ${mx||S.credits<upCost(v)?'disabled':''}>${mx?'MAX':S.credits<upCost(v)?'NEED '+upCost(v):'<b class="gn">+'+upCost(v)+'</b>'}</button>`)}).join('')}</div>`).join('')}</div></div>`;
  show('coach')}
 $('coach').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let sel=null;
  if(d.up){const k=d.up,c=upCost(S.r[k]);if(S.std){if(S.credits>=c&&S.r[k]<10&&stdBuy('up',k,c))sel='[data-up="'+k+'"]'}   /* v2.23: a Standard league raises the real players (std.js) */
@@ -8139,19 +8274,27 @@ function shDraw(){
  if(UI.scr==='coach'||UI.scr==='ros')SHL.tm=UI.scr;
  const on=SH_ON[UI.scr];
  const items=hm?[]:SH_LG.filter(x=>(x[0]!=='league'&&x[0]!=='look'||(S&&S.lg))&&(x[0]!=='look'||!S.lnk)); /* a classic game has no standings and nothing to dress; a linked league cannot be dressed */
- nv.innerHTML=items.map(([k,s,l,i])=>`<button type="button" class="${k===on?'on':''}" data-shn="${k}" aria-label="${l}"${k===on?' aria-current="page"':''}>${shIc(i)}<span class="s">${s}</span><span class="l">${l}</span></button>`).join('');
+ nv.innerHTML=items.map(([k,s,l,i])=>`<button type="button" class="${k===on?'on':''}" data-shn="${k}" aria-label="${l}"${k===on?' aria-current="page"':''}>${shIc(i)}<span class="s">${tn(s)}</span><span class="l">${l}</span></button>`).join('');
  const t=UI.scr==='menu'?(SH_HT[HOME.tab]||'PIXEL PIGSKIN'):(SH_TT[UI.scr]||''),tp=$('top');
  if(hm){
   tp.className='';tp.style.removeProperty('--tcp');tp.removeAttribute('style');tp.style.setProperty('--acc','#ffd400');
   tp.innerHTML=`<div class="ttl"><b>${hmEsc(t)}</b><small>PIXEL PIGSKIN</small></div><button type="button" class="hcb" data-shh="home">HOME</button>`}
  else{
   let col=null,ln='',tn1='';
-  try{const L=S.lg?LG():null;col=myC();tn1=S.name;ln=L?`${L.name} - ${lgLabel()} - ${hbRec(L.rec[L.me])}`:`CLASSIC SEASON ${S.season} - ${hbRec(S)}`}catch(e){tn1=S.name||''}
+  try{const L=S.lg?LG():null;col=myC();tn1=S.name;ln=(L?[L.name,lgLabel(),hbRec(L.rec[L.me])]:['CLASSIC SEASON '+S.season,hbRec(S)]).map(x=>`<span class="nb">${hmEsc(x)}</span>`).join(' - ')}catch(e){tn1=S.name||''}   /* v2.71: each part stays whole when the line wraps */
   const cr=S.credits==null?'':S.credits;
   tp.className='tc';tp.setAttribute('style',hsVars(col));
-  tp.innerHTML=`<div class="ttl"><b>${hmEsc(tn1)}</b><small>${sc(`${hmEsc(ln)}`)}</small></div><div class="tcr"><span class="scn">${hmEsc(t)}</span>${cr!==''?`<span class="cr" aria-label="${cr} credits">CREDITS ${cr}</span>`:''}<button type="button" class="hcb" data-shh="home">HOME</button><button type="button" class="hcb" data-shh="sw">SWITCH</button></div>`}
+  tp.innerHTML=`<div class="ttl"><b>${hmEsc(tn1)}</b><small>${sc(ln)}</small></div><div class="tcr"><span class="scn">${hmEsc(t)}</span>${cr!==''?`<span class="cr" aria-label="${cr} credits">CREDITS ${cr}</span>`:''}<button type="button" class="hcb" data-shh="sw">SWITCH</button><button type="button" class="hcb" data-shh="home">HOME</button></div>`}   /* v2.71 A2: HOME is always the far right button (same spot on every HOME screen); SWITCH sits to its left, or under it at 360 (column-reverse) */
+ shNavFit();shHdrFit();
  const sub=hm&&on!=='set'?null:shSubs(on);
  $('sub').innerHTML=sub?sub.map(([k,l])=>`<button type="button" role="tab" class="${shSubOn(on,k)?'on':''}" aria-selected="${shSubOn(on,k)}" data-shs="${k}">${l}</button>`).join(''):''}
+/* v2.71 B13: every nav tab has its label; when the seven labels do not fit in a phone's bottom bar, only the selected tab keeps its label */
+function shNavFit(){try{const nv=$('nav');if(!nv)return;nv.classList.remove('nl1');if(!nv.getClientRects().length)return;
+ if([...nv.querySelectorAll('button')].some(b=>{const s=b.querySelector('.s');return s&&getComputedStyle(s).display!=='none'&&s.scrollWidth>b.clientWidth-2}))nv.classList.add('nl1')}catch(e){}}
+/* v2.71 A2: the league header is one row in a phone held upright. When the team name does not fit beside HOME and SWITCH, SWITCH goes under HOME (right-aligned); when it still does not fit, the name takes two lines. */
+function shHdrFit(){try{const tp=$('top');if(!tp||!tp.classList.contains('tc'))return;tp.classList.remove('sw2','nw');if(!tp.getClientRects().length)return;const b=tp.querySelector('.ttl b');if(!b)return;const cut=()=>b.scrollWidth>b.clientWidth+1;
+ if(cut())tp.classList.add('sw2');if(cut())tp.classList.add('nw')}catch(e){}}
+window.addEventListener('resize',()=>{try{shNavFit();shHdrFit()}catch(e){}});try{if(window.ResizeObserver){if($('nav'))new ResizeObserver(()=>shNavFit()).observe($('nav'));if($('top'))new ResizeObserver(()=>{if(shHdrFit.w!==$('top').clientWidth){shHdrFit.w=$('top').clientWidth;shHdrFit()}}).observe($('top'))}}catch(e){}
 /* after a tab change the page is redrawn, so the focus goes back to the tab that was used (a keyboard user stays where they were) */
 function shFocus(sel){if(!UI.sh||UI.bare)return;const b=document.querySelector(sel+' button.on');if(b)try{b.focus({preventScroll:true})}catch(e){}}
 function shGo(k){const c=UI.scr;UI.hm=false;HS.home=false; /* the league menu: each item opens an existing screen; nothing is rebuilt */
@@ -8163,14 +8306,38 @@ function shGo(k){const c=UI.scr;UI.hm=false;HS.home=false; /* the league menu: e
  else if(k==='exh'){if(c!=='xex')xexOpen()}
  else if(k==='set'){if(c!=='gset'){HS.set='game';openSet();shFocus('#sub');return true}}
  shFocus('#nav')}
-$('nav').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.shn==null)return;if(!shGo(b.dataset.shn))shFocus('#nav')};
+/* v2.71 A4: a tab change (nav tab, sub-tab) opens the new view at the top. A button that redraws the same screen in place keeps the place (v2.70 KEEP THE PLACE below); a tab is not that, so the place is dropped here. The scroller is set again one frame later in case the screen finishes drawing then. */
+function shTop(){try{KP.k=null;const f=()=>document.querySelectorAll('#app .screen,#menu,#mbody,#view').forEach(e=>{if(e.scrollTop)e.scrollTop=0});f();requestAnimationFrame(f)}catch(e){}}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.shn==null)return;if(!shGo(b.dataset.shn))shFocus('#nav');shTop()};
 /* v2.53: HOME (the home screen) and SWITCH (MY LEAGUES) on the header */
 $('top').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.shh)return;if(b.dataset.shh==='home')openHome();else openMenu()};
-$('sub').onclick=e=>{const b=e.target.closest('button'),k=b&&b.dataset.shs;if(!k)return;
- if(UI.scr==='gset'){hsSetTab(k);shFocus('#sub');return}
- if(UI.scr==='stand'){lgTab(k);shFocus('#sub');return}if(UI.scr==='book'){boTab(k);shFocus('#sub');return}
+$('sub').onclick=e=>{const b=e.target.closest('button'),k=b&&b.dataset.shs;if(!k)return;shTop();
+ if(UI.scr==='gset'){hsSetTab(k);shFocus('#sub');shTop();return}
+ if(UI.scr==='stand'){lgTab(k);shFocus('#sub');shTop();return}if(UI.scr==='book'){boTab(k);shFocus('#sub');shTop();return}
  if(k==='coach'){if(UI.scr!=='coach')openCoach()}else if(k==='ros'){if(UI.scr!=='ros')openRoster()}else if(k==='stats'){glOpen();return}
- shFocus('#sub')};
+ shFocus('#sub');shTop()};
+/* v2.71 B12: the focus ring is for the keyboard. html.kb is on after a key press and off after the next tap or click. */
+document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Enter'||e.key===' '||/^Arrow/.test(e.key))document.documentElement.classList.add('kb')},true);
+document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('kb'),true);
+document.addEventListener('mousedown',()=>document.documentElement.classList.remove('kb'),true);
+
+/* ----- v2.70 KEEP THE PLACE. A button tapped on a scrolled screen that is then drawn again in place (NEW LEAGUE, SETTINGS, the team sheets, a tab's own buttons ...) used to snap the screen back to the top. One listener serves every screen: before the screen's own handler it notes the button and its scroller's place; after the handler, when the button was replaced by a new copy of itself and the same screen is showing, it puts the scroller back where it was if the redraw dropped it. A button that is gone (a different screen opened) or still the same node (nothing was drawn again) is left alone. ----- */
+const KP={k:null};
+const kpKey=()=>[UI.scr,typeof HOME!=='undefined'?HOME.tab:'',typeof HOME!=='undefined'&&HOME.cz?HOME.cz.step:''].join('|');
+function kpScroller(e){for(;e&&e!==document.body&&e.nodeType===1;e=e.parentElement){if(e.scrollHeight>e.clientHeight+2){const o=getComputedStyle(e).overflowY;if(o==='auto'||o==='scroll')return e}}return null}
+function kpSig(b){if(b.id)return'#'+b.id.replace(/[^\w-]/g,'\\$&');const a=[...b.attributes].filter(x=>x.name.slice(0,5)==='data-');if(!a.length)return null;return b.tagName.toLowerCase()+a.map(x=>'['+x.name+'="'+String(x.value).replace(/["\\]/g,'\\$&')+'"]').join('')}
+const kpAll=s=>{try{return[...document.querySelectorAll(s)].filter(x=>x.getClientRects().length)}catch(e){return[]}};
+function kpNote(e){KP.k=null;try{const b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b)return;const sc=kpScroller(b);if(!sc||sc.scrollTop<=0||sc.id==='ofs')return;   /* the offseason screens (full.js, lf.js) decide for themselves when a step starts at the top */
+ const sig=kpSig(b);if(!sig)return;
+ KP.k={b,sig,idx:Math.max(0,kpAll(sig).indexOf(b)),st:sc.scrollTop,key:kpKey()}}catch(x){KP.k=null}}
+function kpPost(){const k=KP.k;KP.k=null;if(!k)return false;
+ try{if(k.b.isConnected||k.key!==kpKey())return false;
+  const l=kpAll(k.sig);if(!l.length)return false;const nb=l[Math.min(k.idx,l.length-1)],sc=kpScroller(nb);if(!sc)return false;
+  const want=k.st;if(sc.scrollTop<want-2)sc.scrollTop=want;
+  requestAnimationFrame(()=>{try{if(sc.isConnected&&sc.scrollTop<want-2&&sc.scrollTop<=1)sc.scrollTop=want}catch(x){}});return true}catch(x){return false}}
+document.addEventListener('click',kpNote,true);
+window.addEventListener('click',kpPost);
+document.addEventListener('click',()=>{if(KP.k)setTimeout(kpPost,0)},true);
 /* ---------- v2.53 THE MENUS. HOME is the old title screen (#ttl) made permanent: PIXEL PIGSKIN over a field strip, CONTINUE inside the team-color card of the last-played league, then MY LEAGUES, NEW LEAGUE, EXHIBITION, PLAYBOOK, HOW TO PLAY, SETTINGS. A tap closes it (show() hides it) and opens the screen; every home screen has a HOME button in its header (sh.js, data-shh). UI.hm = "the screen was opened from HOME" (no league menu, a plain header); inside a league the header is the team-color card and the league menu has seven items.
    This file holds: the team-color helpers, the league cards (MY LEAGUES and CONTINUE), SETTINGS with its four tabs (GAME, DISPLAY, DEVICE, LEAGUE), the openers for HOME and the home destinations. Nothing here writes a save except the LEAGUE tab (rename / delete) which uses the old calls. ---------- */
 const HS={set:'game',ren:false,del:false,home:false};   /* home = SETTINGS was opened from HOME (no LEAGUE tab) */
@@ -8226,7 +8393,6 @@ function xexOpen(){
 /* ----- SETTINGS: GAME, DISPLAY, DEVICE and (inside a league) LEAGUE ----- */
 const hsHasLg=()=>!HS.home&&!!(S&&!S.sbx);
 const hsSetTabs=()=>[['game','GAME'],['disp','DISPLAY'],['dev','DEVICE'],...(hsHasLg()?[['lg','LEAGUE']]:[])];
-const hsTp=r=>r?r.replace('</div><div class="sm spdn">','<span class="tph">THIS PHONE</span></div><div class="sm spdn">'):'';   /* a small tag on every row that lives on this phone only */
 function hsLgBody(){
  const s=S;let h=`<div class="card hbw"><h3>THIS LEAGUE</h3>
  <div class="stw"><div class="row"><span class="sm">${sc(`DRIVE`)}</span><button class="btn xs ${s.flip!==false?'alt':'sel'}" data-dir="0">RIGHT &gt;</button><button class="btn xs ${s.flip!==false?'sel':'alt'}" data-dir="1">&lt; LEFT</button></div><div class="sm spdn">${sc(`WHICH WAY YOUR OFFENSE DRIVES ON SCREEN.`)}</div></div>
@@ -8243,9 +8409,10 @@ function hsLgBody(){
  return h}
 const lgNameOf=s=>{try{const L=s.lg||(s.std?stdView(s):null);return L?L.name:s.name}catch(e){return s.name}};
 function hsSetBody(t){
- if(t==='game')return`<div class="stg">${[spdRow(),dcRow(),v24Row('to'),dtRow(),v24Row('sn')].map(hsTp).join('')}</div>`;
- if(t==='disp')return`<div class="stg">${[flRow(),pvRow(),v24Row('hx'),afRow(),thRow(),sndRow(),bzRow()].map(hsTp).join('')}</div>`;
- if(t==='dev')return`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}<div class="row"><button class="btn xs alt" data-cg="open">CLOUD SAVE</button>${cgRestoreBtn('xs alt')}</div></div><div class="stg">${[sqRow(),upRow()].map(hsTp).join('')}</div><div class="row"><button class="btn alt" data-hs="help">HOW TO PLAY</button><button class="btn alt" data-rp="open">REPORT A PROBLEM</button></div><p class="sm">${sc(`VERSION V${APP_VERSION}`)}</p>`;
+ const tab=h=>`<p class="sm tabnote">${sc(h)}</p>`;   /* v2.71 B4: one plain line per tab instead of a THIS PHONE chip on every row (every row on these tabs is a per-device setting with its own localStorage key) */
+ if(t==='game')return tab('Everything on this tab is saved on this phone only.')+`<div class="stg">${[spdRow(),dcRow(),v24Row('to'),dtRow(),v24Row('sn')].join('')}</div>`;
+ if(t==='disp')return tab('Everything on this tab is saved on this phone only.')+`<div class="stg">${[flRow(),pvRow(),v24Row('hx'),afRow(),thRow(),sndRow(),bzRow()].join('')}</div>`;
+ if(t==='dev')return`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}<div class="row"><button class="btn xs alt" data-cg="open">CLOUD SAVE</button>${cgRestoreBtn('xs alt')}</div></div>${tab('The settings below are saved on this phone only.')}<div class="stg">${[sqRow(),upRow()].join('')}</div><div class="stk"><button class="btn alt" data-hs="help">HOW TO PLAY</button><button class="btn alt" data-rp="open">REPORT A PROBLEM</button></div><p class="sm">${sc(`VERSION V${APP_VERSION}`)}</p>`;
  return hsLgBody()}
 function openSet(){
  if(!hsSetTabs().some(x=>x[0]===HS.set))HS.set='game';
@@ -8302,8 +8469,9 @@ function xhOpts(sel,cur,skip){const L=sel.L,cf=sel.cf;let h='';
  return h}
 function hmExh(){
  const sel=xhLeague();xhTeams(sel);const L=sel.L,x=XH,sv=xhSaved();
- const leagueOpts=sv.map(e=>`<option value="${e.id}" ${x.src===e.id?'selected':''}>${hmEsc(e.name)} - ${/COLLEGE/.test(e.fmt)?'COLLEGE':'NFL'} (YOUR LEAGUE)</option>`).join('')
-  +Object.values(LGF).map(f=>`<option value="${f.id}" ${x.src===f.id?'selected':''}>NEW ${f.id==='COL'?'COLLEGE':'NFL'} LEAGUE - ${lgN(f)} TEAMS</option>`).join('');
+ const shN=n=>n.length>12?n.slice(0,11)+'.':n,   /* v2.71 B11: short labels so none is cut at 360 wide */
+  leagueOpts=sv.map(e=>`<option value="${e.id}" ${x.src===e.id?'selected':''}>${hmEsc(shN(e.name))} - ${/COLLEGE/.test(e.fmt)?'COLLEGE':'NFL'}</option>`).join('')
+  +Object.values(LGF).map(f=>`<option value="${f.id}" ${x.src===f.id?'selected':''}>NEW ${f.id==='COL'?'COLLEGE':'NFL'} - ${lgN(f)} TEAMS</option>`).join('');
  const card='style="flex:none;width:100%;max-width:40em"',ed=!!sel.id,inLg=!UI.hm&&S&&sel.id===S.id;
  const tm=(i,s)=>{const t=L.teams[i];return{kind:'xh',t,away:!!s,name:t.name,role:s?'RIGHT TEAM':sel.own===i?'YOUR TEAM':'LEFT TEAM',key:x.src+':'+i,ed,who:s?'RIGHT SIDE.':'LEFT SIDE.',sub:(sel.id?L.name:'NEW LEAGUE')+' - OFF '+t.off.toFixed(1)+' DEF '+t.def.toFixed(1)}};
  const site=x.site===true?'HOME':x.site===false?'AWAY':'NEUTRAL',note=`NO EFFECT ON YOUR RECORD AND NOTHING IS SAVED. ${inLg?'THIS LEAGUE: ':''}LEVEL ${x.diff} ${DNM[x.diff-1]}, ${x.q} SECOND QUARTERS, DRIVE ${x.flip?'LEFT':'RIGHT'}, ${site}.`;
@@ -8313,15 +8481,17 @@ function hmExh(){
  <div class="card" ${card}><h3>GAME SETTINGS</h3><div class="row"><span class="sm">${sc(`DRIVE:`)}</span><button class="btn xs ${x.flip?'alt':'sel'}" data-xh="d0">RIGHT &gt;</button><button class="btn xs ${x.flip?'sel':'alt'}" data-xh="d1">&lt; LEFT</button><span class="sm">${sc(`QUARTER:`)}</span>${[60,90,150].map(q=>`<button class="btn xs ${x.q===q?'sel':'alt'}" data-xh="q${q}">${q}S</button>`).join('')}</div>
  <div class="row" style="margin-top:.5em"><span class="sm">${sc(`SITE:`)}</span>${[[true,'HOME'],[false,'AWAY'],[null,'NEUTRAL']].map(([v,t])=>`<button class="btn xs ${x.site===v?'sel':'alt'}" data-xh="s${v}">${t}</button>`).join('')}</div>
  <div class="row" style="margin-top:.9em"><span class="sm">${sc(`LEVEL (5 = EVEN):`)}</span><button class="btn xs alt" data-xh="dl-1">-</button><span class="sm">${sc(`${x.diff} ${DNM[x.diff-1]}`)}</span><button class="btn xs alt" data-xh="dl1">+</button></div><div class="row" style="margin-top:.5em"><span class="sm">${sc(`DEFENSE (0 = NORMAL):`)}</span><button class="btn xs alt" data-xh="dd-1">-</button><span class="sm">${sc(`${(x.dd||0)>0?'+':''}${x.dd||0}`)}</span><button class="btn xs alt" data-xh="dd1">+</button></div></div>`:'';
- return`<div class="row" style="width:100%;max-width:40em;justify-content:flex-start"><span class="sm">${sc(`LEAGUE`)}</span><select id="xhS" style="flex:1 1 14em;min-width:0;max-width:100%">${leagueOpts}</select>${sel.id?'':'<button class="btn xs alt" data-xh="reroll">NEW TEAMS</button>'}</div>
- <div class="sm" style="max-width:40em">${sc(`${hmEsc(sel.cf.info)}`)}</div>
+ return`<div class="exs"><label class="sm" for="xhS">${sc(`LEAGUE`)}</label><select id="xhS">${leagueOpts}</select></div>
+ <div class="sm exl">${sc(`${hmEsc(sel.cf.info)}`)}</div>
  ${foHtmlArrows('exh',tm(x.me,0),tm(x.opp,1))}
+ <div class="sm exl exhint">${sc(`Tap a team to change it`)}</div>
+ ${sel.id?'':'<div class="stk"><button class="btn xs alt" data-xh="reroll">NEW TEAMS</button></div>'}
  <div class="row" style="width:100%;max-width:40em;justify-content:flex-start" role="group" aria-label="Play"><span class="sm">${sc(`PLAY:`)}</span><button class="btn xs ${x.play==='def'?'alt':'sel'}" data-xh="pf" aria-pressed="${x.play!=='def'}">FULL GAME</button><button class="btn xs ${x.play==='def'?'sel':'alt'}" data-xh="pd" aria-pressed="${x.play==='def'}">DEFENSE ONLY (TEST)</button></div>
- ${x.play==='def'?`<div class="sm" style="max-width:40em">${sc(`You defend every snap. Test mode: no league, no stats.`)}</div><div class="row" style="width:100%;max-width:40em;justify-content:flex-start" role="group" aria-label="Auto switch"><span class="sm">${sc(`AUTO SWITCH:`)}</span><button class="btn xs ${x.dfa?'sel':'alt'}" data-xh="da1" aria-pressed="${x.dfa}">ON</button><button class="btn xs ${x.dfa?'alt':'sel'}" data-xh="da0" aria-pressed="${!x.dfa}">OFF</button><span class="sm">${sc(`AFTER THE THROW THE RING JUMPS TO THE NEAREST DEFENDER`)}</span></div>`:''}
- <div class="sm exnote" style="max-width:40em">${sc(`${note}`)}</div>
- <div class="row"><button class="btn xs alt" data-xh="more" aria-expanded="${x.more}">${x.more?'HIDE GAME SETTINGS AND TEAM LIST':'GAME SETTINGS AND TEAM LIST'}</button></div>${more}
+ ${x.play==='def'?`<div class="sm exl">${sc(`You defend every snap. Test mode: no league, no stats.`)}</div><div class="row" style="width:100%;max-width:40em;justify-content:flex-start" role="group" aria-label="Auto switch"><span class="sm">${sc(`AUTO SWITCH:`)}</span><button class="btn xs ${x.dfa?'sel':'alt'}" data-xh="da1" aria-pressed="${x.dfa}">ON</button><button class="btn xs ${x.dfa?'alt':'sel'}" data-xh="da0" aria-pressed="${!x.dfa}">OFF</button><span class="sm">${sc(`AFTER THE THROW THE RING JUMPS TO THE NEAREST DEFENDER`)}</span></div>`:''}
+ <div class="sm exl exnote">${sc(`${note}`)}</div>
+ <div class="stk"><button class="btn alt" data-xh="ol" aria-expanded="${!!(x.on||OL.pre)}">ONLINE: PLAY A FRIEND</button><button class="btn alt" data-xh="more" aria-expanded="${x.more}">${x.more?'HIDE GAME SETTINGS AND TEAM LIST':'GAME SETTINGS AND TEAM LIST'}</button></div>${more}
  ${x.on||OL.pre?olCard():''}
- <div class="abar" role="group" aria-label="Exhibition actions"><button class="btn alt" data-xh="ol" aria-expanded="${!!(x.on||OL.pre)}">ONLINE: PLAY A FRIEND</button><button class="btn" data-xh="go">KICK OFF</button></div>`}
+ <div class="abar" role="group" aria-label="Exhibition actions"><button class="btn" data-xh="go">KICK OFF</button></div>`}
 /* build the throwaway league save the game will run on */
 function xhBuild(){
  const sel=xhLeague();xhTeams(sel);let s;
@@ -8380,10 +8550,13 @@ function foTurf(x,w,h){
  const lw=Math.max(1,Math.round(w/420));x.fillStyle='rgba(255,255,255,.5)';for(let i=1;i<8;i++)if(i!==4)x.fillRect(Math.round(i*s),0,lw,h);
  x.fillStyle='#4df0ff';x.fillRect(Math.round(w/2)-lw,0,lw*2+1,h)}
 /* the picture itself: ua = the left team's uniform (faces right), ub = the right team's (faces left) */
+/* v2.71: how many px at the bottom of a picture are kept for the name strips (CSS token --res on the picture) */
+const foRes=c=>{try{return Math.max(0,parseFloat(getComputedStyle(c.parentNode).getPropertyValue('--res'))||0)}catch(e){return 0}};
 function foPaint(c,ua,ub,ball){try{
- const W=Math.floor(c.clientWidth),H=Math.floor(c.clientHeight);if(W<40||H<40||!ua||!ub)return false;
- const d=foD();c.width=W*d;c.height=H*d;c._lw=W;const x=c.getContext('2d');if(!x)return false;
- foTurf(x,W*d,H*d);
+ const W=Math.floor(c.clientWidth),H0=Math.floor(c.clientHeight);if(W<40||H0<40||!ua||!ub)return false;
+ const rs=foRes(c),H=Math.max(40,H0-rs);   /* v2.71: the bottom rs px are for the name strips: the figures stand above them */
+ const d=foD();c.width=W*d;c.height=H0*d;c._lw=W;c._lh=H0;const x=c.getContext('2d');if(!x)return false;
+ foTurf(x,W*d,H0*d);
  const bw=FG_W*SPR_SCALE,bh=FG_H*SPR_SCALE,z=Math.min(H*.85/bh,W/(2*(27+bw/2)+4)),sp=Math.max(1,Math.min(2.2,(W/2-8-bw/2*z)/(27*z))),R=Math.round(z*d*100)/100,mid=W/2,gy=H*.88;
  const L=[];
  [ua,ub].forEach((u,s)=>FO_POS.forEach(([pose,dx,dy],i)=>{const ax=Math.abs(dx)>10?Math.abs(dx)*sp:Math.abs(dx);L.push({u,pose,s,tone:FO_TONE[s][i],cx:mid+(s?1:-1)*ax*z,cy:gy+dy*z*.6})}));
@@ -8405,22 +8578,25 @@ function foPlay(){foDress();startGame()}
 const foSel=T=>T.kind==='lg'?(T.t.wd?T.t.wd.sel:foSelDef(T.t,T.away)):(XH.ul[T.key]||foSelDef(T.t,T.away));
 const foTU=T=>T.kind==='cl'?(typeof T.u==='function'?T.u():T.u):T.kind==='xh'?foUni(T.t,T.away,XH.ul[T.key]):foUni(T.t,T.away);
 function foWear(T){try{if(T.kind==='cl')return '';const wd=foWd(T.t),sel=foSel(T),u=czUnis(wd).find(u=>CZ_C.every(([k])=>sel[k]===Math.min(u.i,wd[k].length-1)));return u?u.n:'MIXED'}catch(e){return ''}}
-const foSub=T=>(T.role?T.role+' - ':'')+(T.kind==='cl'?'':foWear(T)+' - TAP TO CHANGE');
+const foSub=(T,short)=>short?(T.role?T.role.replace(/ TEAM$/,'')+' - ':'')+foWear(T):(T.role?T.role+' - ':'')+(T.kind==='cl'?'':foWear(T));
+const foAria=T=>T.name+', '+(T.role?T.role.toLowerCase()+', ':'')+(T.kind==='cl'?'':foWear(T).toLowerCase()+' uniform, tap to change');   /* v2.71: the long text is for screen readers only */
 /* ----- markup: the picture, with two halves that are buttons (tap = the sheet) or plain names; id names the registry entry that gives the picture its teams ----- */
 function foHtml(id,a,b,tap){
  FO.reg[id]={a,b};
- const half=(T,s)=>tap&&T.kind!=='cl'?`<button type="button" class="fob ${s?'r':'l'}" data-fot="${id}:${s}"><b>${hmEsc(T.name)}</b><small>${hmEsc(foSub(T))}</small></button>`:`<div class="fob ${s?'r':'l'}"><b>${hmEsc(T.name)}</b><small>${hmEsc(T.role||'')}</small></div>`;
- return`<div class="fop" data-fo="${id}"><canvas aria-hidden="true"></canvas>${half(a,0)}${half(b,1)}</div>`}
-/* the same with an arrow on each side of each team (EXHIBITION): the name button opens the sheet */
+ const half=(T,s)=>tap&&T.kind!=='cl'?`<button type="button" class="fob ${s?'r':'l'}" data-fot="${id}:${s}"><span class="fst"><b>${hmEsc(T.name)}</b><small>${hmEsc(foSub(T))}</small></span></button>`:`<div class="fob ${s?'r':'l'}"><span class="fst"><b>${hmEsc(T.name)}</b><small>${hmEsc(T.role||'')}</small></span></div>`;
+ return`<div class="fop fres" data-fo="${id}"><canvas aria-hidden="true"></canvas>${half(a,0)}${half(b,1)}</div>${tap?'<p class="sm fohint">Tap a team to change it</p>':''}`}   /* v2.71: the strip keeps one short line; the cue is one line under the picture */
+/* the same with an arrow at each lower corner of each half (EXHIBITION): the name strip opens the sheet. v2.71: the strip is the NEXT GAME one; the long text is the aria-label and a short line under the picture says "Tap a team to change it" */
 function foHtmlArrows(id,a,b){
  FO.reg[id]={a,b};
- const half=(T,s,k)=>`<div class="fob fx ${s?'r':'l'}"><button type="button" class="fa" data-xh="${k}-1" aria-label="Previous team">&lt;</button><button type="button" class="fn" data-fot="${id}:${s}"><b>${hmEsc(T.name)}</b><small>${hmEsc(foSub(T))}</small></button><button type="button" class="fa" data-xh="${k}1" aria-label="Next team">&gt;</button></div>`;
- return`<div class="fop" data-fo="${id}"><canvas aria-hidden="true"></canvas>${half(a,0,'a')}${half(b,1,'b')}</div>`}
-function foPaintOne(e){const r=FO.reg[e.dataset.fo],c=e.querySelector('canvas');if(!r||!c)return;try{foPaint(c,foTU(r.a),foTU(r.b),!e.hasAttribute('data-nb'))}catch(x){}
- if(window.ResizeObserver&&!FO.seen.has(e)){FO.seen.add(e);if(!FO.ro)FO.ro=new ResizeObserver(es=>es.forEach(en=>{const el=en.target,cv=el.querySelector('canvas');if(cv&&Math.floor(cv.clientWidth)!==cv._lw&&document.contains(el))foPaintOne(el)}));FO.ro.observe(e)}}
+ const half=(T,s,k)=>`<div class="fob fx ${s?'r':'l'}"><button type="button" class="fn" data-fot="${id}:${s}" data-fs="1" aria-label="${hmEsc(foAria(T))}"><span class="fst"><b>${hmEsc(T.name)}</b><small>${hmEsc(foSub(T,1))}</small></span></button><button type="button" class="fa fp" data-xh="${k}-1" aria-label="Previous team">&lt;</button><button type="button" class="fa fq" data-xh="${k}1" aria-label="Next team">&gt;</button></div>`;
+ return`<div class="fop fres fxr" data-fo="${id}"><canvas aria-hidden="true"></canvas>${half(a,0,'a')}${half(b,1,'b')}</div>`}
+/* v2.71: a team name that has a word too wide for its strip gets a smaller type (14, then 13, 12, 11, 10 px) instead of being cut or broken mid-word */
+function foFitNames(root){try{(root||document).querySelectorAll('.fob b').forEach(b=>{b.style.fontSize='';if(!b.clientWidth)return;for(const px of[13,12,11,10]){if(b.scrollWidth<=b.clientWidth+1)break;b.style.fontSize=px+'px'}})}catch(e){}}
+function foPaintOne(e){const r=FO.reg[e.dataset.fo],c=e.querySelector('canvas');if(!r||!c)return;foFitNames(e);try{foPaint(c,foTU(r.a),foTU(r.b),!e.hasAttribute('data-nb'))}catch(x){}
+ if(window.ResizeObserver&&!FO.seen.has(e)){FO.seen.add(e);if(!FO.ro)FO.ro=new ResizeObserver(es=>es.forEach(en=>{const el=en.target,cv=el.querySelector('canvas');if(cv&&(Math.floor(cv.clientWidth)!==cv._lw||Math.floor(cv.clientHeight)!==cv._lh)&&document.contains(el))foPaintOne(el)}));FO.ro.observe(e)}}
 function foPaintAll(root){try{(root||document).querySelectorAll('.fop[data-fo]').forEach(foPaintOne)}catch(e){}}
 /* the labels under the team names, after a pick */
-function foRefresh(){try{document.querySelectorAll('.fop[data-fo]').forEach(e=>{const r=FO.reg[e.dataset.fo];if(!r)return;e.querySelectorAll('[data-fot] small').forEach(sm=>{const s=+sm.parentNode.dataset.fot.split(':')[1];sm.textContent=foSub(s?r.b:r.a)})});foPaintAll(document)}catch(e){}}
+function foRefresh(){try{document.querySelectorAll('.fop[data-fo]').forEach(e=>{const r=FO.reg[e.dataset.fo];if(!r)return;e.querySelectorAll('[data-fot] small').forEach(sm=>{const bt=sm.closest('[data-fot]'),s=+bt.dataset.fot.split(':')[1];const T=s?r.b:r.a;sm.textContent=foSub(T,bt&&bt.dataset.fs);if(bt&&bt.dataset.fs)bt.setAttribute('aria-label',foAria(T))})});foPaintAll(document)}catch(e){}}
 /* ----- the HOME picture: the last league's team against another team of that league (the next opponent when that league is open), or two built-in colors ----- */
 const FOH={k:null,u:null};
 function foHomeU(){
@@ -11656,6 +11832,6 @@ function fsTry(){if(fsTried)return;if(!(coarse()&&innerHeight>innerWidth))return
 document.addEventListener('pointerup',fsTry,{capture:true});
 UI.ready=true;fit();try{pbList()}catch(e){}openMenu();olBoot();ttlShow();   /* v2.53: the one playbook is read (or merged from the saves, first run) before any league loads; HOME is the permanent title screen */
 requestAnimationFrame(frame);
-window.__pp={hsAcctInner,lgPvSet,lgRkT,lgRk,lgBracket,LNK,DD,dTrk,dSpd,dReact,dSack,dDisg,pickDef,LGSTD,dfCard,LF,lfFull,lfOn,lfDraw,lfStep,lfSave,lfTap,lfDepthOK,lfDepthOpen,lfDepthSave,lfDepthDraw,lfEntries,FULL_RULES,xoOn,xoDraw,xoStart,xoCall,xoFinish,xoCanUp,xoUpTap,xoHint,xoSurplus,xoAutoCut,xoDcOf,xoFull,rrFill,stdFitTeam,openHome,DFO_SK,dfoStart,dfoPtr,dfoEnd,dfoDD,dfoCalled,DFO_N,dfoPbk,BRAIN,dfoObsPre,dfoObsLive,hmOpen,xexOpen,hsSetTab,hsInfo,hsSetTabs,pbList,pbMerge,PBK,HS,lgCol,lgColOk,czColWarn,xhQuick,XH,xhLeave,RUNU:()=>RUNU,xhQsPulse,scoreTD,confetti,roar,buzz,sndSet,bzSet,sfx,ttlShow,hpCards,hbInk,COLORS,cssK,rsz,kickFull,KN,cancelR,gpItems,keyOn,hmBks,whiteLook,pickSix,gsLine,ghUpdate,stdLookBack,stdCfgOf,stdOrder,hmRename,hmDraft,hmMake,hmShape,hmStart,hmName,hmNew,lgStand,lgOpenStand,lgPoTie,lgSimMine,openSet,persRec,persOpen,persTake,PERS,PERS_N,scoutPhrases,scoutTxt,SCOUT_T,defLean,defBlitz,pickWeighted,memLean,memAdd,DEFD,styOpp,styNorm,newFranchise,renderHub,drvPref,openExh,v24Set,setPresnap,EXHset:v=>{EXH=v},mkOpp,pop,toLeft,toCan,toTl,doTimeout,hitGo,hitOn,hitTint,HIT,hitShake,oppTimeouts,figFront,figFMake,figSide,fgFrontSolve,fgFrontDraw,FIGX,FRB,DS_SC,hmPlay,exportCode,bkUnpack,bkCommit,lnMenu,lnLeave,lnFlush,lnBuy,lnPlayLabel,lnHubClick,lnOpen,lnWatch,lnUnwatch,lnAfterGame,lnPlayGo,lnSimGo,lnWaitHub,LN:LNK,LNC,CG,ACC,acSignIn,acSignOut,acFinishRedirect,acRow,acSaveRow,acCreate,hmStartCloud,acLoadList,acOpenCloud,acRows,acMark,acHint,acEmail,lnEnter,lnTakeover,LNA,lnAdv,lnIsCommish,lnSimMine,lnAdvHtml,lnDerive,lnPull,lnFind,lnJoin,lnShape,lnCur,lnLast,lnWeeksOf,lnLocalize,lnKeepLocal,lnPanel,lnJoinHtml,FULL,LGFULL,gsResume,LGD,simOppDrv,drvOn,drvSet,drvCtx,drvMix,drvRng,LGE,bkPack,bkShape,bkInfo,STD,STD_RULES,STD_CFG,stdView,stdSync,stdAttach,stdDerive,stdDraft,stdNew,stdRt,stdGame,stdPoPairs,stdFinishWeek,stdEndRegular,stdPoRound,stdSimRestPo,stdSimMy,stdNewSeason,openRoster,RR,rrInjLine,rrYours,rrList,rrCard,rrHand,stdStars,stdStandIn,stdFitTeam,stdSnap,stdYourSet,STD_POS,hmInj,stdTarget,stdCanUp,stdBuy,lgSimMy,lgAfterGame,lgSeasonEnd,lgSync,lgRt,hbOff,hbBuy,hbHub,upCost,migrate,slotInfo,sqNote,gsWrite,gsPeek,gsMatch,gsRead,newSeason,SAVE_VERSION,odCut,halfDue,timeUp,startMyDrive,pvIsOn,pvSet,PS,PKW,parkWant,parkRun,parkSkip,parkEnd,parkZ,parkCam,parkShot,PARK_MS,PK,parkBuild,parkDraw,figBmp,FIG,SPR_SCALE,figStance,shK,fgSolve,drawP,drawBall,flGet,flSet,fl:{pic:flPic,K:FLK,C:FLC,wear:flWear,names:FL_NAMES},oppDrive,simOpp,PBP,pbpShow,pbpSkip,pbpGo,pbpBtn,upSpent,upSh:upShift,upShift,stdRelief,stdSetRelief,stdCostR,stdOppLine,RELIEF_SLOPE,RELIEF_CAP,STD_NEAR,teamPower,stdLeagueAvg,stdPower,stdCost,stdSpent,stdRatingsOf,UPSHIFT,UPCAP,LK,LV,lkUp,lkEnc,lkDec,lvStep,lvHold,lvGhost,lkEnts,czWarn,lgNextOpp,afSet,OLN_D,OLN_L,defaultUni,outlineRule,uniFix,jClose,dE76,cRat,rLum,cbSim,awayUni,oppAlt,unisSet,afIsOn,unis:()=>RUNU,formation,gpOpen,gpTap,sc,tn,cam:()=>cam,vw:()=>VW,gpKick,camBehind,gpClose,pzOpen,pzClose,pzEsc,cbRect,ghUpdate,goForTwo,gpOn:()=>GPL.on,pzOn:()=>GPZ.on,cbSide:()=>CBS,geo:()=>GEO,gi:()=>GI,BOK,ST,openBook,boDraw,lgStand,lgSubs,drawDefCard,ddLayout,dcCardCanvas,dcCacheClear,DEFD,FM,UI,SHL,shDraw,hmTab,fit,show,hpOpen,rpOpen,cgOpen,bkOpenImport,dcAsk,gsAsk,showSeasonEnd,showHalf,foPlay,foOpen,foDress,foPaint,foBack,foSimShow,FO,openSet,openCoach,openExh,openLook,openHelp,OL,olSend,olTick,olRcPack,rcLines,dtSet,dtIsOn,recap:()=>G&&G.recap,nmRoster,nmMore,HOME,turn:()=>TURN.on,upOn,upSet,isIOS,intercept,RET,glAdd,glBuild,glText,glLogText,glModel,glRating,glOpen,glClose,GL:()=>GL,afterScore,safety,turnover,secondHalf,dcPickStyle,defcall:()=>dcIsOn(),setDefcall:dcSet,dc:()=>({on:DC.on,sel:DC.sel,start:DC.start}),dcGo,dcSelect,dcFactors,dcTend,dcFam:DC_FAM,DEFD,simOpp,oppPossession,speed:()=>{const m=gameSpeed();return{cur:spdN,n:spdN,mult:m,step:SPD_STEP[spdN-1]}},spdMul:SPD_MUL,spdStep:SPD_STEP,czSetColor,czRedraw,czDraw,FIGPV,figPv,setSpeed:spdSet,xpOpen,xpOn:()=>XP.on,gsHas,hints:()=>Object.assign({},hnGet()),hintStr:hnStr,helpOpen:hpOpen,helpClose:hpClose,helpOn:()=>HP.on,TK,resolveCatch,zoneStep,floatF,airSpd,simOpp,getSprite,sx,sy,DX,ctrl:()=>ctrl,pt,rot:()=>ROT,fit,setInsets,insets,version:APP_VERSION,buildReport,openReport:rpOpen,closeReport:rpClose,snapInfo,resumeGame:gsResume,saveNow,updateCheck:nvCheck,setRotPref,renderHub,updCtl,lateKick,NFLC,lgNew,lgSimMine,lgMake,lgOpenStand,openMenu,renderHome,HOME,delSlot,rdIdx,loadSlot,lgPoGames,lgCfg,lgSchedule,lgSeedPO,lgOrder,lgStand,setDef:id=>{DEFFORCE=id||null},setLook:id=>{LOOKFORCE=id||null},DEFD,openCalls,setRoutes,callPlay,openDesigner,routePath,playToRoute,DS:()=>DS,spriteGrid,defaultUni,resetSprites,dress,S:()=>S,G:()=>G,update,snap,camX:()=>cam.x,throwTo,throwAt,kickFire,startKickAim,predictRec,aimLanding,doKick,juke,startGame,newFranchise,endGame,setCtrl:c=>Object.assign(ctrl,c),sim:simOpp,render,renderHub,tiltV2:on=>{DC_TILT_V2=!!on;LGD.tiltV2(on)},tiltTable:()=>DC_T,dcAutoCall,lgPoTie,lgPoCoin,sty:t=>typeof t==='number'?styTeam(t):t&&typeof t==='object'?styNorm(t.sty):null,styNorm,wdFix,lgUni,jClose,olUni,czSet,czWd,czRebuild,czUnis,czUniK,czOwnOf,fgPal,fgDraw,figMake,styFix,styGive,styMake,styClass,styOpp,styMine,STY_CLS};
+window.__pp={hsAcctInner,lgPvSet,lgRkT,lgRk,lgBracket,LNK,DD,dTrk,dSpd,dReact,dSack,dDisg,pickDef,LGSTD,dfCard,LF,lfFull,lfOn,lfDraw,lfStep,lfSave,lfTap,lfDepthOK,lfDepthOpen,lfDepthSave,lfDepthDraw,lfEntries,FULL_RULES,xoOn,xoDraw,xoStart,xoCall,xoFinish,xoCanUp,xoUpTap,xoHint,xoSurplus,xoAutoCut,xoDcOf,xoFull,rrFill,stdFitTeam,openHome,DFO_SK,dfoStart,dfoPtr,dfoEnd,dfoDD,dfoCalled,DFO_N,dfoPbk,BRAIN,dfoObsPre,dfoObsLive,hmOpen,xexOpen,hsSetTab,hsInfo,hsSetTabs,pbList,pbMerge,PBK,HS,lgCol,lgColOk,czColWarn,xhQuick,XH,xhLeave,RUNU:()=>RUNU,xhQsPulse,scoreTD,confetti,roar,buzz,sndSet,bzSet,sfx,ttlShow,hpCards,hbInk,COLORS,cssK,rsz,kickFull,KN,cancelR,gpItems,keyOn,hmBks,whiteLook,pickSix,gsLine,ghUpdate,stdLookBack,stdCfgOf,stdOrder,hmRename,hmDraft,hmMake,hmShape,hmStart,hmName,hmNew,lgStand,lgOpenStand,lgPoTie,lgSimMine,openSet,persRec,persOpen,persTake,PERS,PERS_N,scoutPhrases,scoutTxt,SCOUT_T,defLean,defBlitz,pickWeighted,memLean,memAdd,DEFD,styOpp,styNorm,newFranchise,renderHub,drvPref,openExh,v24Set,setPresnap,EXHset:v=>{EXH=v},mkOpp,pop,toLeft,toCan,toTl,doTimeout,hitGo,hitOn,hitTint,HIT,hitShake,oppTimeouts,figFront,figFMake,figSide,fgFrontSolve,fgFrontDraw,FIGX,FRB,DS_SC,hmPlay,exportCode,bkUnpack,bkCommit,lnMenu,lnLeave,lnFlush,lnBuy,lnPlayLabel,lnHubClick,lnOpen,lnWatch,lnUnwatch,lnAfterGame,lnPlayGo,lnSimGo,lnWaitHub,LN:LNK,LNC,CG,ACC,acSignIn,acSignOut,acFinishRedirect,acRow,acSaveRow,acCreate,hmStartCloud,acLoadList,acOpenCloud,acRows,acMark,acHint,acEmail,lnEnter,lnTakeover,LNA,lnAdv,lnIsCommish,lnSimMine,lnAdvHtml,lnDerive,lnPull,lnFind,lnJoin,lnShape,lnCur,lnLast,lnWeeksOf,lnLocalize,lnKeepLocal,lnPanel,lnJoinHtml,FULL,LGFULL,gsResume,LGD,simOppDrv,drvOn,drvSet,drvCtx,drvMix,drvRng,LGE,bkPack,bkShape,bkInfo,STD,STD_RULES,STD_CFG,stdView,stdSync,stdAttach,stdDerive,stdDraft,stdNew,stdRt,stdGame,stdPoPairs,stdFinishWeek,stdEndRegular,stdPoRound,stdSimRestPo,stdSimMy,stdNewSeason,openRoster,RR,rrInjLine,rrYours,rrList,rrCard,rrHand,stdStars,stdStandIn,stdFitTeam,stdSnap,stdYourSet,STD_POS,hmInj,stdTarget,stdCanUp,stdBuy,lgSimMy,lgAfterGame,lgSeasonEnd,lgSync,lgRt,hbOff,hbBuy,hbHub,upCost,migrate,slotInfo,sqNote,gsWrite,gsPeek,gsMatch,gsRead,newSeason,SAVE_VERSION,odCut,halfDue,timeUp,startMyDrive,pvIsOn,pvSet,PS,PKW,parkWant,parkRun,parkSkip,parkEnd,parkZ,parkCam,parkShot,PARK_MS,PK,parkBuild,parkDraw,figBmp,FIG,SPR_SCALE,figStance,shK,fgSolve,drawP,drawBall,flGet,flSet,fl:{pic:flPic,K:FLK,C:FLC,wear:flWear,names:FL_NAMES},oppDrive,simOpp,PBP,pbpShow,pbpSkip,pbpGo,pbpBtn,upSpent,upSh:upShift,upShift,stdRelief,stdSetRelief,stdCostR,stdOppLine,RELIEF_SLOPE,RELIEF_CAP,STD_NEAR,teamPower,stdLeagueAvg,stdPower,stdCost,stdSpent,stdRatingsOf,UPSHIFT,UPCAP,LK,LV,lkUp,lkEnc,lkDec,lvStep,lvHold,lvGhost,lkEnts,czWarn,lgNextOpp,afSet,OLN_D,OLN_L,defaultUni,outlineRule,uniFix,jClose,dE76,cRat,rLum,cbSim,awayUni,oppAlt,unisSet,afIsOn,unis:()=>RUNU,formation,gpOpen,gpTap,sc,tn,cam:()=>cam,vw:()=>VW,gpKick,camBehind,gpClose,pzOpen,pzClose,pzEsc,cbRect,ghUpdate,goForTwo,gpOn:()=>GPL.on,pzOn:()=>GPZ.on,cbSide:()=>CBS,geo:()=>GEO,gi:()=>GI,BOK,ST,openBook,boDraw,lgStand,lgSubs,drawDefCard,ddLayout,dcCardCanvas,dcCacheClear,DEFD,FM,UI,SHL,shDraw,hmTab,fit,show,hpOpen,rpOpen,cgOpen,bkOpenImport,dcAsk,gsAsk,showSeasonEnd,showHalf,foPlay,foOpen,foDress,foPaint,foBack,foSimShow,FO,openSet,openCoach,openExh,openLook,openHelp,OL,olSend,olTick,olRcPack,rcLines,dtSet,dtIsOn,recap:()=>G&&G.recap,nmRoster,nmMore,HOME,turn:()=>TURN.on,upOn,upSet,isIOS,intercept,RET,glAdd,glBuild,glText,glLogText,glModel,glRating,glOpen,glClose,GL:()=>GL,afterScore,safety,turnover,secondHalf,dcPickStyle,defcall:()=>dcIsOn(),setDefcall:dcSet,dc:()=>({on:DC.on,sel:DC.sel,start:DC.start}),dcGo,dcSelect,dcFactors,dcTend,dcFam:DC_FAM,DEFD,simOpp,oppPossession,speed:()=>{const m=gameSpeed();return{cur:spdN,n:spdN,mult:m,step:SPD_STEP[spdN-1]}},spdMul:SPD_MUL,spdStep:SPD_STEP,czSetColor,czRedraw,czDraw,FIGPV,figPv,setSpeed:spdSet,xpOpen,xpOn:()=>XP.on,gsHas,hints:()=>Object.assign({},hnGet()),hintStr:hnStr,helpOpen:hpOpen,helpClose:hpClose,helpOn:()=>HP.on,TK,resolveCatch,zoneStep,floatF,airSpd,simOpp,getSprite,sx,sy,DX,ctrl:()=>ctrl,pt,rot:()=>ROT,fit,setInsets,insets,version:APP_VERSION,buildReport,openReport:rpOpen,closeReport:rpClose,snapInfo,resumeGame:gsResume,saveNow,updateCheck:nvCheck,setRotPref,renderHub,updCtl,lateKick,NFLC,lgNew,lgSimMine,lgMake,lgOpenStand,openMenu,renderHome,HOME,delSlot,rdIdx,loadSlot,lgPoGames,lgCfg,lgSchedule,lgSeedPO,lgOrder,lgStand,setDef:id=>{DEFFORCE=id||null},setLook:id=>{LOOKFORCE=id||null},DEFD,openCalls,setRoutes,callPlay,openDesigner,routePath,playToRoute,DS:()=>DS,spriteGrid,defaultUni,resetSprites,dress,S:()=>S,G:()=>G,update,snap,camX:()=>cam.x,throwTo,throwAt,kickFire,startKickAim,predictRec,aimLanding,doKick,juke,startGame,newFranchise,endGame,setCtrl:c=>Object.assign(ctrl,c),sim:simOpp,render,renderHub,tiltV2:on=>{DC_TILT_V2=!!on;LGD.tiltV2(on)},tiltTable:()=>DC_T,dcAutoCall,lgPoTie,lgPoCoin,sty:t=>typeof t==='number'?styTeam(t):t&&typeof t==='object'?styNorm(t.sty):null,styNorm,wdFix,lgUni,jClose,olUni,czSet,czWd,czRebuild,czUnis,czUniK,czOwnOf,czEditsOf,czSleeveSame,kpPost,KP,fgPal,fgDraw,figMake,styFix,styGive,styMake,styClass,styOpp,styMine,STY_CLS,LG,lgFit,shTop,foPaintAll,foRes,foFitNames,shNavFit};
 })();
 </script></body></html>
