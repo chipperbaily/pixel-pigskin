@@ -988,7 +988,7 @@ html.lt #app:not(.gm) .dvg>.dv{background:none;border:0}
 <script>
 (function(){
 'use strict';
-const APP_VERSION="2.74"; /* v2.66: DEFENSE dial (S.dd, -5..+5): DD() in df.js feeds the five defender terms and the smart scheme picker */ /* v2.65: LEVEL 5 = EVEN: const EVEN=-1 in df.js shifts only the opponent's scoring (classic simOpp and the drive context, so league games too); the DIFFICULTY card shows the shifted number. */ /* v2.64: COLLEGE PLAYOFF OPTIONS (lg-std 1.6, lg-full 1.5 embedded unchanged): PLAYOFFS BY RANK and CONFERENCE PLAYOFFS (2 to 8 teams) in NEW LEAGUE for COLLEGE and custom shapes with no ties; the playoff rounds and names come from the engine (conference rounds first); TOP 25 tab on the league page; bk.js accepts the shape fields pr and cp. */ /* v2.63: lg-cloud 1.3 embedded unchanged (a new league code is 5 digits; old 6-character codes still work); JOIN LEAGUE says so, its code field opens the number keyboard with an ABC / 123 switch. */ /* /* v2.62: PLAYTEST ROUND: arm strength = range only (not ball speed); bullet passes scatter wider; a field goal and an in-bounds play take 5 s off the clock (a late kick no longer ends the game); CLASSIC removed from NEW LEAGUE; quarter length, level and drive direction travel with an account league; SYNC NOW on the standings page. */ /* /* v2.61: LINKED FULL LEAGUES (lg-full 1.4 and lg-cloud 1.2 embedded unchanged): a Full league can be saved to the account and linked to friends; the commissioner runs OPEN THE OFFSEASON, DRAFT, FREE AGENCY and ROSTER CHECK one step at a time, every human makes his wish list or cuts on his own phone, the depth chart is set before game 1 (src/lf.js). Solo Full leagues are unchanged. v2.60: FULL LEAGUES (lg-full 1.3 and lg-std 1.5 embedded unchanged): a third league type next to STANDARD and CLASSIC, 40 players a team (starters and backups, a hurt starter's backup plays), the offseason screens RETIREMENTS, DRAFT, FREE AGENCY, ROSTER CHECK and DEPTH CHART (full.js), UPGRADE TO FULL in SETTINGS, the cloud copy limit 130,000 (CG_MAX).  v2.59: lg-drive 1.5 (late game + stronger styles) embedded unchanged: TWO-MINUTE DRILL, MILKING THE CLOCK, KNEEL, GO FOR IT, spike on the drive banner and the play-by-play; the engine string is "lg-drive 1.5".  v2.58: EXHIBITION > PLAY: DEFENSE ONLY (TEST): you only defend, the computer's offense is brain.js 1.3 (embedded unchanged), one defender can be steered with a finger (dfo.js).  v2.57: lg-std 1.5 (colors) embedded unchanged: NEW shaped leagues get team colors at least 3:1 and delta E 25 apart.  v2.56: THE DEFENSE NOTICES HOW YOU PLAY (my last 8 snaps lean the defense pick, a hint line when it is strong).  v2.55: A NEW LEAGUE NEVER STARTS WITH A QUARTERBACK BELOW 3 OF 10 (ARM, ACCURACY).  v2.54: THE WHOLE LEAGUE IN THE CLOUD (lg-cloud 1.1 from HQ 0.13: personalities, injuries, names, wardrobes, my playbook and options go up; YOUR PLAYERS and who is out come from the cloud).  v2.53: THE MENUS (HOME is the permanent title screen, MY LEAGUES are team-color cards, the team-color header card, a seven-item league menu, SETTINGS in four tabs, one playbook per player).  v2.52: AWAY is always the mirror, WHITE whenever neither color is white-ish, a plainer close-colors warning, random team colors at least 3:1 and delta E 25 apart.  v2.51: TIPS removed (HOW TO PLAY cards cover it), the title screen's QUICK GAME is the one quick start and no EXHIBITION pulse runs behind the title.  v2.50: SHARE GAME STATS row, TIPS cards, first-launch QUICK START.  v2.49: HOW TO PLAY cards (one shared function), title band, motion, SOUND and BUZZ rows, crowd roar, TD confetti, TITLE SCREEN.  v2.46: owner UX audit: bottom action bars, one-tap locker room, kick pull 90 px, pass cancel zone, RESUME snapshots, sentence case, CONTROLS first, yellow = act only, BACKUPS AND CODES.  v2.45: ROSTER screen for Standard leagues (TEAM > ROSTER: age, rating, potential stars, XP, change since last season, a player card with his career), YOUR PLAYERS after the offseason, INJURIES OFF / LOW / NORMAL on NEW LEAGUE (a hurt starter is out 1 to 4 games, a weaker stand-in plays for him in the sim and in your hand-played games), lg-std 1.4 and lg-full 1.2. v2.44: the commissioner of a league in the account moves it on from the phone: ADVANCE WEEK, ADVANCE PLAYOFFS, OFFSEASON with the same checks as HQ (lk.js, no new files). v2.43: v2.43: ACCOUNT (Google sign-in in SETTINGS), SAVE TO MY ACCOUNT on NEW LEAGUE, MY LEAGUES lists the account's leagues too, the cloud layer is HQ's lg-cloud.js embedded unchanged (every league size). v2.42: LEAGUE SHAPES (Standard NFL, COLLEGE, 8 TEAMS and CUSTOM leagues, NEW LEAGUE rows LEAGUE and PLAYERS, team sets and CUSTOMIZE for Standard, RENAME on MY LEAGUES). v2.41: OPPONENT DRIVES NEW / CLASSIC (NEW by default for new games, leagues and installs), the opponent PERSONALITY pick, the SCOUTING line, their blitz on your snaps. v2.40: timeouts (3 a half each, MENU and a chip by the clock), a white flash and a small shake on a tackle (HIT EFFECTS), REMATCH on the exhibition final screen. v2.39: front-view figures (the kick screen) and the new side figure in the play designer instead of the old 12x18 pixel players. v2.38: a more natural body for the smooth players, HOME/AWAY/WHITE from two colors, a sleeves color, your own uniforms. v2.37: lg-drive 1.4 (tune + zone cards) embedded as it is (switch still OFF); the five zone cards get the new touchdown / field-goal rows and six card texts; a result of 8 points (a try for two) and its text; team personalities (sty); a level linked playoff game is decided by the engine's 3-point rule before it is sent. v2.36: lg-drive 1.2 (round 3) embedded as it is (it carries the CALL YOUR DEFENSE tilt itself; switch still OFF); a linked league whose commissioner closed joining shows JOINING IS CLOSED instead of making a slot. v2.35: CALL YOUR DEFENSE: every one of the 14 cards is a real call of its own (DC_T, per-card factors), a short text on each card; lg-drive 1.1 (switch still OFF); a tied playoff game no longer knocks you out; AUTO calls by the rules table. v2.34: the game screen: MENU button (upper left, hidden from the snap), RB box yellow, routes 3 px, no tips after the snap, installed app fullscreen / black-translucent. v2.33: LINKED LEAGUES, the player side (src/lk.js): join a commissioner's league by its code, pull it, play and send games. v2.32: no game change (tests only: drvoff pinned to the .611 speed, hlp over http). Helmet logo, jersey trim and number are still drawn in the play designer and the kick scene, so their LOOK rows stay. */ /* v1.75: THE app version. Bump this one string for every release; the update check on GitHub Pages reads it from the live index.html */
+const APP_VERSION="2.75"; /* v2.66: DEFENSE dial (S.dd, -5..+5): DD() in df.js feeds the five defender terms and the smart scheme picker */ /* v2.65: LEVEL 5 = EVEN: const EVEN=-1 in df.js shifts only the opponent's scoring (classic simOpp and the drive context, so league games too); the DIFFICULTY card shows the shifted number. */ /* v2.64: COLLEGE PLAYOFF OPTIONS (lg-std 1.6, lg-full 1.5 embedded unchanged): PLAYOFFS BY RANK and CONFERENCE PLAYOFFS (2 to 8 teams) in NEW LEAGUE for COLLEGE and custom shapes with no ties; the playoff rounds and names come from the engine (conference rounds first); TOP 25 tab on the league page; bk.js accepts the shape fields pr and cp. */ /* v2.63: lg-cloud 1.3 embedded unchanged (a new league code is 5 digits; old 6-character codes still work); JOIN LEAGUE says so, its code field opens the number keyboard with an ABC / 123 switch. */ /* /* v2.62: PLAYTEST ROUND: arm strength = range only (not ball speed); bullet passes scatter wider; a field goal and an in-bounds play take 5 s off the clock (a late kick no longer ends the game); CLASSIC removed from NEW LEAGUE; quarter length, level and drive direction travel with an account league; SYNC NOW on the standings page. */ /* /* v2.61: LINKED FULL LEAGUES (lg-full 1.4 and lg-cloud 1.2 embedded unchanged): a Full league can be saved to the account and linked to friends; the commissioner runs OPEN THE OFFSEASON, DRAFT, FREE AGENCY and ROSTER CHECK one step at a time, every human makes his wish list or cuts on his own phone, the depth chart is set before game 1 (src/lf.js). Solo Full leagues are unchanged. v2.60: FULL LEAGUES (lg-full 1.3 and lg-std 1.5 embedded unchanged): a third league type next to STANDARD and CLASSIC, 40 players a team (starters and backups, a hurt starter's backup plays), the offseason screens RETIREMENTS, DRAFT, FREE AGENCY, ROSTER CHECK and DEPTH CHART (full.js), UPGRADE TO FULL in SETTINGS, the cloud copy limit 130,000 (CG_MAX).  v2.59: lg-drive 1.5 (late game + stronger styles) embedded unchanged: TWO-MINUTE DRILL, MILKING THE CLOCK, KNEEL, GO FOR IT, spike on the drive banner and the play-by-play; the engine string is "lg-drive 1.5".  v2.58: EXHIBITION > PLAY: DEFENSE ONLY (TEST): you only defend, the computer's offense is brain.js 1.3 (embedded unchanged), one defender can be steered with a finger (dfo.js).  v2.57: lg-std 1.5 (colors) embedded unchanged: NEW shaped leagues get team colors at least 3:1 and delta E 25 apart.  v2.56: THE DEFENSE NOTICES HOW YOU PLAY (my last 8 snaps lean the defense pick, a hint line when it is strong).  v2.55: A NEW LEAGUE NEVER STARTS WITH A QUARTERBACK BELOW 3 OF 10 (ARM, ACCURACY).  v2.54: THE WHOLE LEAGUE IN THE CLOUD (lg-cloud 1.1 from HQ 0.13: personalities, injuries, names, wardrobes, my playbook and options go up; YOUR PLAYERS and who is out come from the cloud).  v2.53: THE MENUS (HOME is the permanent title screen, MY LEAGUES are team-color cards, the team-color header card, a seven-item league menu, SETTINGS in four tabs, one playbook per player).  v2.52: AWAY is always the mirror, WHITE whenever neither color is white-ish, a plainer close-colors warning, random team colors at least 3:1 and delta E 25 apart.  v2.51: TIPS removed (HOW TO PLAY cards cover it), the title screen's QUICK GAME is the one quick start and no EXHIBITION pulse runs behind the title.  v2.50: SHARE GAME STATS row, TIPS cards, first-launch QUICK START.  v2.49: HOW TO PLAY cards (one shared function), title band, motion, SOUND and BUZZ rows, crowd roar, TD confetti, TITLE SCREEN.  v2.46: owner UX audit: bottom action bars, one-tap locker room, kick pull 90 px, pass cancel zone, RESUME snapshots, sentence case, CONTROLS first, yellow = act only, BACKUPS AND CODES.  v2.45: ROSTER screen for Standard leagues (TEAM > ROSTER: age, rating, potential stars, XP, change since last season, a player card with his career), YOUR PLAYERS after the offseason, INJURIES OFF / LOW / NORMAL on NEW LEAGUE (a hurt starter is out 1 to 4 games, a weaker stand-in plays for him in the sim and in your hand-played games), lg-std 1.4 and lg-full 1.2. v2.44: the commissioner of a league in the account moves it on from the phone: ADVANCE WEEK, ADVANCE PLAYOFFS, OFFSEASON with the same checks as HQ (lk.js, no new files). v2.43: v2.43: ACCOUNT (Google sign-in in SETTINGS), SAVE TO MY ACCOUNT on NEW LEAGUE, MY LEAGUES lists the account's leagues too, the cloud layer is HQ's lg-cloud.js embedded unchanged (every league size). v2.42: LEAGUE SHAPES (Standard NFL, COLLEGE, 8 TEAMS and CUSTOM leagues, NEW LEAGUE rows LEAGUE and PLAYERS, team sets and CUSTOMIZE for Standard, RENAME on MY LEAGUES). v2.41: OPPONENT DRIVES NEW / CLASSIC (NEW by default for new games, leagues and installs), the opponent PERSONALITY pick, the SCOUTING line, their blitz on your snaps. v2.40: timeouts (3 a half each, MENU and a chip by the clock), a white flash and a small shake on a tackle (HIT EFFECTS), REMATCH on the exhibition final screen. v2.39: front-view figures (the kick screen) and the new side figure in the play designer instead of the old 12x18 pixel players. v2.38: a more natural body for the smooth players, HOME/AWAY/WHITE from two colors, a sleeves color, your own uniforms. v2.37: lg-drive 1.4 (tune + zone cards) embedded as it is (switch still OFF); the five zone cards get the new touchdown / field-goal rows and six card texts; a result of 8 points (a try for two) and its text; team personalities (sty); a level linked playoff game is decided by the engine's 3-point rule before it is sent. v2.36: lg-drive 1.2 (round 3) embedded as it is (it carries the CALL YOUR DEFENSE tilt itself; switch still OFF); a linked league whose commissioner closed joining shows JOINING IS CLOSED instead of making a slot. v2.35: CALL YOUR DEFENSE: every one of the 14 cards is a real call of its own (DC_T, per-card factors), a short text on each card; lg-drive 1.1 (switch still OFF); a tied playoff game no longer knocks you out; AUTO calls by the rules table. v2.34: the game screen: MENU button (upper left, hidden from the snap), RB box yellow, routes 3 px, no tips after the snap, installed app fullscreen / black-translucent. v2.33: LINKED LEAGUES, the player side (src/lk.js): join a commissioner's league by its code, pull it, play and send games. v2.32: no game change (tests only: drvoff pinned to the .611 speed, hlp over http). Helmet logo, jersey trim and number are still drawn in the play designer and the kick scene, so their LOOK rows stay. */ /* v1.75: THE app version. Bump this one string for every release; the update check on GitHub Pages reads it from the live index.html */
 /* =====================================================================================================
    v1.78 CLOUD SAVE settings (the only place to edit them). The Firebase web config is a public identifier,
    not a secret: the Firestore rules (firestore.rules) protect the data. NEVER put a service-account or admin key here.
@@ -1082,7 +1082,11 @@ function rebuildIdx(){const out=[];try{for(let i=0;i<localStorage.length;i++){co
  out.sort((a,b)=>(b.upd||0)-(a.upd||0));wrIdx(out);return out}
 const rdIdx=()=>{const t=lsGet(IDX);if(t==null)return[];try{const a=JSON.parse(t);if(Array.isArray(a))return a}catch(e){}return rebuildIdx()};
 const wrIdx=a=>lsSet(IDX,JSON.stringify(a));
-const slotInfo=s=>{const L=s.lg||(s.std?stdView(s):null);return{id:s.id,name:L?L.name:s.name,team:s.name,fmt:L?lgCfg(L).tag:'CLASSIC 8 GAMES',season:s.season,w:s.w,l:s.l,t:s.t,champs:s.champs||0,upd:Date.now(),...(s.lnk&&s.lnk.code?{lk:s.lnk.code}:{}),...(s.std&&s.std.dp==='full'?{dp:'full'}:{})}}; /* v2.23: a Standard league (S.std) is read through its adapter */
+/* v2.75: WHOSE LEAGUES. A league is stamped (ow) with the Google account that was signed in when it was made or opened here ('' = nobody). Signed in, the screens list only that account's leagues, so a NEW account does not get the leagues that were already on the phone. Signed out, every league on the phone shows. Nothing is deleted or sent anywhere; the others come back when their account (or nobody) is signed in. rdIdx() is still everything: storage code and BACK UP use the full list only where it must. The very first account that ever signs in on a phone adopts the leagues already there (acAdopt). */
+const acKey=em=>{em=String(em||'').toLowerCase();if(!em)return'';let h=2166136261;for(let i=0;i<em.length;i++){h^=em.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return'a'+h.toString(36)};   /* a short fingerprint, never the address itself: the e-mail stays only in the sign-in hint (v2.43 rule) */
+const acOwner=()=>{try{return acKey(acEmail())}catch(e){return''}};
+const rdVis=()=>{const w=acOwner(),a=rdIdx();return w?a.filter(e=>(typeof e.ow==='string'?e.ow:'')===w):a};
+const slotInfo=s=>{const L=s.lg||(s.std?stdView(s):null);return{id:s.id,name:L?L.name:s.name,team:s.name,fmt:L?lgCfg(L).tag:'CLASSIC 8 GAMES',season:s.season,w:s.w,l:s.l,t:s.t,champs:s.champs||0,upd:Date.now(),ow:acOwner(),...(s.lnk&&s.lnk.code?{lk:s.lnk.code}:{}),...(s.std&&s.std.dp==='full'?{dp:'full'}:{})}}; /* v2.23: a Standard league (S.std) is read through its adapter */
 /* write one slot safely: stage in .next and read it back, then rotate the old good value into .bak, then write the real key */
 function writeSlot(o){
  const key=SLOT+o.id,nx=key+'.next';let json;
@@ -1096,7 +1100,7 @@ function writeSlot(o){
  if(cur&&parseSave(cur))lsSet(key+'.bak',cur);           /* only a good value becomes the backup; a failed backup write is not fatal */
  if(!lsSet(key,json))return false;
  const ix=rdIdx(),k=ix.findIndex(e=>e.id===o.id);
- if(k<0)ix.unshift(slotInfo(o));else ix[k]=Object.assign(slotInfo(o),ix[k].exp?{exp:ix[k].exp}:{});   /* keeps the last-export time */
+ if(k<0)ix.unshift(slotInfo(o));else ix[k]=Object.assign(slotInfo(o),ix[k].exp?{exp:ix[k].exp}:{},typeof ix[k].ow==='string'?{ow:ix[k].ow}:{});   /* keeps the last-export time */
  return wrIdx(ix)}
 /* save() is debounced per slot: the first call writes now, further calls inside SAVE_GAP are merged into one trailing write */
 const PEND={},LASTW={};let saveTimer=0;
@@ -1126,7 +1130,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pagehide',saveNow);
 function saveInfo(){const ix=rdIdx(),b={},enc=typeof TextEncoder!=='undefined'?new TextEncoder():null;
  ix.forEach(e=>{const v=lsGet(SLOT+e.id);b[e.id]=v?(enc?enc.encode(v).length:v.length):0});
- return{version:SAVE_VERSION,slotCount:ix.length,bytesPerSlot:b,persisted:PERSISTED}}
+ /* v2.75: the space this game uses on the phone, in characters (that is what the browser counts): the saves, their cached copies (.bak, .next), and everything else */
+ let tot=0,bak=0,nb=0,oth=0,keys=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k)||'',n=k.length+v.length;tot+=n;keys++;if(/\.(bak|next)$/.test(k)){bak+=n;nb++}else if(k.indexOf(SLOT)!==0)oth+=n}}catch(e){}
+ return{version:SAVE_VERSION,slotCount:ix.length,bytesPerSlot:b,persisted:PERSISTED,copies:nb,copyChars:bak,otherChars:oth,totalChars:tot,keys:keys}}
 queueMicrotask(()=>{try{if(window.__pp)window.__pp.saveInfo=saveInfo}catch(e){}});   /* window.__pp is assigned later in the same script, so attach after it runs */
 function migrateOld(){try{const o=localStorage.getItem(OLDKEY);if(o&&!localStorage.getItem('pixelPigskin.migrated')){const s=JSON.parse(o);s.id=newId();localStorage.setItem(SLOT+s.id,JSON.stringify(s));const ix=rdIdx();ix.push(slotInfo(s));wrIdx(ix);localStorage.setItem('pixelPigskin.migrated','1')}}catch(e){}}
 const nm=()=>pick(FN)+'. '+pick(LN);
@@ -4100,12 +4106,15 @@ function stdSync(s){
 function stdAttach(s){return s&&s.std&&typeof s.std==='object'&&s.std.teams?stdSync(s):s}
 
 /* v2.42: what was edited on the adapter (a team's name, its colors, my own uniforms, the league's name, the names of conferences and divisions) goes back into the league record. A wardrobe is only kept when it holds a uniform of your own, a worn style other than HOME, or a color you picked on a built style (v2.70); otherwise the standard ones are rebuilt from the colors. */
+/* v2.75: ONE team's look goes back into the league record (the part of stdLookBack that is per team). A pick made on the face-off sheet saves only that team, so a team that was dressed AWAY in memory for a past game is never kept by accident. */
+function stdLookTeam(std,L,i){
+ const t=L&&L.teams&&L.teams[i],x=std&&std.teams&&std.teams[i];if(!t||!x)return;
+ x.nm=String(t.name||x.nm).slice(0,15);x.lk={c:t.col.c,d:t.col.d};
+ let own=false;if(t.wd){try{own=czOwnOf(t.wd).length>0||CZ_C.some(([k])=>t.wd.sel[k]>0)||czEditsOf(t.wd).length>0||(Array.isArray(t.wd.e)&&t.wd.e.length>0)}catch(e){}}   /* v2.70: also when a color was picked on a built style */
+ if(own)x.lo={wd:JSON.parse(JSON.stringify(t.wd))};else delete x.lo}
 function stdLookBack(std,L){
  if(!std||!L||!L.teams||L.teams.length!==std.teams.length)return;
- L.teams.forEach((t,i)=>{const x=std.teams[i];
-  x.nm=String(t.name||x.nm).slice(0,15);x.lk={c:t.col.c,d:t.col.d};
-  let own=false;if(t.wd){try{own=czOwnOf(t.wd).length>0||CZ_C.some(([k])=>t.wd.sel[k]>0)||czEditsOf(t.wd).length>0||(Array.isArray(t.wd.e)&&t.wd.e.length>0)}catch(e){}}   /* v2.70: also when a color was picked on a built style */
-  if(own)x.lo={wd:JSON.parse(JSON.stringify(t.wd))};else delete x.lo});
+ L.teams.forEach((t,i)=>stdLookTeam(std,L,i));
  std.nm=String(L.name||std.nm).slice(0,16);
  const SH=std.shape;
  if(SH){SH.cn=L.conf.slice(0,SH.nc);if(SH.dv)SH.dn=L.div.slice(0,SH.dv)}
@@ -5331,7 +5340,7 @@ async function lnConn(){
  if(!cgHostOK())throw{cgKind:'net'};
  const s=await cgT(cgLoad()),uid=await cgT(cgUid(s));
  if(!LNK.ad||LNK.adDb!==s.db){const a=LNC.makeSdkAdapter(s.X,s.db),lim=f=>(...x)=>cgT(f(...x));
-  LNK.ad={get:lim(a.get),list:lim(a.list),listWhere:lim(a.listWhere),set:lim(a.set),update:lim(a.update),del:lim(a.del),batch:lim(a.batch),transaction:a.transaction,onSnapshot:a.onSnapshot};LNK.adDb=s.db}
+  LNK.ad={get:lim(a.get),list:lim(a.list),listWhere:lim(a.listWhere),set:lim(a.set),update:lim(a.update),del:lim(a.del),batch:lim(a.batch),transaction:(...x)=>cgT(a.transaction(...x),25000),onSnapshot:a.onSnapshot};LNK.adDb=s.db}
  const u=s.auth.currentUser,g=!!(u&&!u.isAnonymous&&(u.providerData||[]).some(p=>p&&p.providerId==='google.com'));
  return{ad:LNK.ad,uid,email:g&&u.emailVerified&&u.email?String(u.email).toLowerCase():null,google:g}}
 const lnMetaOf=m=>({season:m.season,wk:m.wk,ph:m.ph,ovr:(m.ovr||[]).slice(),hold:!!m.hold,nm:m.nm,u:m.updatedAt||0,cm:typeof m.commish==='string'?m.commish:''});   /* v2.44: cm = the commissioner's id, so the phone knows when the league is its own to advance */
@@ -5889,6 +5898,12 @@ function lnFlush(o){
   if(!lnPending(s)&&!o.force)return{kind:'none'};
   if(k.st)return{kind:'blocked'};
   let c;try{c=await lnConn()}catch(e){return lnFail(s,e)}
+  let xnet=false;
+  if(k.xd&&!k.st){   /* v2.75: MY look (uniforms, playbook, options) goes up BEFORE the league is pulled. A forced pull rebuilds the league from the cloud and used to wipe a uniform picked a few seconds ago, and then the old look was sent back up. */
+   try{const r0=await lnPushMine(s,c);k.xd=0;if(r0==='gone'||r0==='slot')k.xd=0}
+   catch(e){const kd=lnKind(e);if(kd==='net')xnet=true;else k.xd=0}
+   if(S!==s||!s.lnk)return{kind:'none'}}
+  if(xnet){const sc0=()=>{if(!LNK.test&&!LNK.rt)LNK.rt=setTimeout(()=>{LNK.rt=null;if(lnPending(S))lnFlush()},45000)};sc0();return{kind:'offline'}}   /* not sent: do not pull over it, try again soon */
   const r=await lnPull(o.force?{force:true}:{});
   if(S!==s||!s.lnk)return r;
   const sched=()=>{if(!LNK.test&&!LNK.rt)LNK.rt=setTimeout(()=>{LNK.rt=null;if(lnPending(S))lnFlush()},45000)};
@@ -5971,7 +5986,16 @@ function acRow(){
   note=`SIGNED IN AS ${hmEsc(em.toUpperCase())}. LEAGUES YOU SAVE TO YOUR ACCOUNT SHOW ON EVERY DEVICE YOU SIGN IN ON.`}
  else note='Not signed in. Sign in from the HOME screen.';   /* v2.71 B9: the sign-in BUTTON lives on HOME only; a signed-out phone is pointed there */
  return`<div class="stw acw">${btns?crow('ACCOUNT',btns):''}<div class="sm spdn" role="status">${sc(`${ACC.busy?'WORKING...':(ACC.msg?hmEsc(ACC.msg)+' ':'')+note}`)}</div></div>`}
+/* v2.75: WHOSE LEAGUES (see rdVis, p1.js). Device list of the accounts that have signed in on this phone: pixelPigskin.owners = [fingerprints, ...] (never in a save, backup or report). The FIRST account ever adopts the leagues already on the phone (they get its stamp); an account the phone has not seen before gets none of them. */
+const ACC_SEEN='pixelPigskin.owners';
+function acAdopt(email){
+ const who=acKey(email);if(!who)return;
+ let seen=[];try{const a=JSON.parse(localStorage.getItem(ACC_SEEN)||'[]');if(Array.isArray(a))seen=a.filter(x=>typeof x==='string')}catch(e){}
+ if(seen.includes(who))return;
+ if(!seen.length){const ix=rdIdx();let ch=false;ix.forEach(e=>{if(typeof e.ow!=='string'||e.ow===''){e.ow=who;ch=true}});if(ch)wrIdx(ix)}
+ seen.push(who);try{localStorage.setItem(ACC_SEEN,JSON.stringify(seen.slice(-20)))}catch(e){}}
 function acRefresh(){
+ try{const t=document.getElementById('ttl');if(t&&t.classList.contains('on'))ttlShow(true)}catch(e){}   /* v2.75: HOME's CONTINUE card follows the account */
  try{document.querySelectorAll('.hsa').forEach(e=>{e.innerHTML=hsAcctInner()})}catch(e){}   /* v2.67: the line on HOME */
  try{document.querySelectorAll('.acw').forEach(e=>{const t=document.createElement('div');t.innerHTML=acRow();e.replaceWith(t.firstChild)})}catch(e){}
  try{if(UI.scr==='menu'&&(HOME.tab==='lg'||HOME.tab==='new'))renderHome()}catch(e){}}
@@ -5989,7 +6013,7 @@ async function acDone(s,cred,kind){
   if(tr&&tr.signInProvider&&tr.signInProvider!=='google.com'&&cred){await F.signInWithCredential(auth,cred);u=auth.currentUser;tr=await u.getIdTokenResult(true)}}catch(e){}
  const gp=(u.providerData||[]).find(p=>p&&p.providerId==='google.com')||{},email=u.email||gp.email||'';
  if(!email)throw{code:'auth/no-email'};
- acHintSet({email:email,uid:u.uid,name:u.displayName||gp.displayName||''});
+ acHintSet({email:email,uid:u.uid,name:u.displayName||gp.displayName||''});try{acAdopt(email)}catch(e){}
  ACC.msg=kind==='existing'?'THIS GOOGLE ACCOUNT ALREADY HAD AN ID, SO YOU ARE NOW SIGNED IN TO THAT ONE.':'SIGNED IN.';ACC.list=null;ACC.listAt=0;LNK.lastNm=LNK.lastNm||'';
  return u}
 async function acSignIn(){
@@ -6037,8 +6061,10 @@ function acClick(act,b){
  else if(act==='out0'){ACC.sure=false;acRefresh()}
  else if(act==='out2')acSignOut();
  else if(act==='svt'){hmName();HOME.sv=!acSaveOn();renderHome()}
- else if(act==='open')acOpenCloud(b.dataset.lg,b.dataset.code,b.dataset.nm)}
+ else if(act==='open')acOpenCloud(b.dataset.lg,b.dataset.code,b.dataset.nm)
+ else if(act==='rm'){const code=b.dataset.code;if(ACC.rm===code){ACC.rm=null;acDropCloud(code)}else{ACC.rm=code;try{renderHome()}catch(e){}}}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-ac]');if(b)acClick(b.dataset.ac,b)}catch(x){}});
+try{const em0=acEmail();if(em0)acAdopt(em0)}catch(e){}   /* v2.75: a phone that is already signed in when it gets this version: that account keeps the leagues that are here */
 setTimeout(()=>{try{acFinishRedirect()}catch(e){}},1200);
 /* ----- NEW LEAGUE: the SAVE TO MY ACCOUNT row and START LEAGUE ----- */
 function acSaveRow(cls){
@@ -6052,18 +6078,26 @@ const acWantsCloud=L=>!!(L&&L._std&&HOME.pl!=='CLS'&&acEmail()&&acOk()&&acSaveOn
 async function acCreate(L,pick){
  const std=L._std;stdLookBack(std,L);std.nm=L.name||'PIXEL LEAGUE';
  const c=await lnConn();if(!c.google)throw LNC.CloudError('denied','Sign in with Google first.');
+ const step=m=>{HOME.svMsg=m;try{if(UI.scr==='menu'&&HOME.tab==='new'&&HOME.saving)renderHome()}catch(e){}};   /* v2.75: the screen says which step it is on */
  const plan=LNC.planOf(std,c.uid,LNC.ENV.lg(),LNC.ENV.now(),2);
+ step('SAVING TO YOUR ACCOUNT: 1 OF 3, MAKING THE LEAGUE...');
  await LNC.createLeague(c.ad,plan);
  const nm=acNm();
+ step('SAVING TO YOUR ACCOUNT: 2 OF 3, TAKING YOUR TEAM...');
  try{await LNC.takeSlot(c.ad,plan.lg,pick,c.uid,nm)}catch(e){const x=LNC.CloudError(LNC.classify(e)==='other'?'other':LNC.classify(e),LNC.cloudMsg(e),e);x.half=true;throw x}
+ step('SAVING TO YOUR ACCOUNT: 3 OF 3, OPENING IT...');
  const s=await lnEnter(plan.lg,plan.code,pick,nm,c.uid,c.ad);
- try{await lnFlush({force:true})}catch(e){}   /* v2.54: my wardrobe, playbook and options go into my team document at once */
+ /* v2.54: my wardrobe, playbook and options go into my team document at once. v2.75: sent directly. The old call pulled the whole league a second time first (the league had been read a moment before), which doubled the wait on a slow connection. */
+ try{if(s.lnk&&s.lnk.xd){await lnPushMine(s,c);s.lnk.xd=0;save()}}catch(e){}
  return s}
 async function hmStartCloud(L){
  if(HOME.saving)return;const pick=HOME.pick;HOME.saving=true;HOME.svMsg='SAVING TO YOUR ACCOUNT...';renderHome();let s=null,err=null;
  try{s=await acCreate(L,pick)}catch(e){err=e}
  HOME.saving=false;HOME.svMsg='';
- if(s){ACC.list=null;ACC.listAt=0;HOME.inj='OFF';HOME.drafts[HOME.fmt]=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();hmPlay(s.id);notice('SAVED TO YOUR ACCOUNT. CODE '+S.lnk.code);return s}
+ if(s){ACC.list=null;ACC.listAt=0;HOME.inj='OFF';HOME.drafts[HOME.fmt]=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();
+  const kept=!!(s.id&&loadSlot(s.id));   /* v2.75: when this phone could not keep its own copy (storage full), the league is still opened from memory instead of the screen staying on SAVING... */
+  if(kept)hmPlay(s.id);else{S=s;try{stdAttach(S)}catch(e){}resetSprites();renderHub();try{sqKick()}catch(e){}}
+  notice(kept?'SAVED TO YOUR ACCOUNT. CODE '+s.lnk.code:'SAVED TO YOUR ACCOUNT. CODE '+s.lnk.code+'. THIS PHONE HAS NO ROOM FOR A COPY. OPEN IT FROM MY LEAGUES AFTER FREEING SPACE.');return s}
  /* never lose a league: the same league, made on this phone only */
  stdNew(L,pick);HOME.inj='OFF';HOME.drafts[HOME.fmt]=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();renderHub();
  notice('COULD NOT SAVE TO YOUR ACCOUNT ('+String(lnMsg(err)).slice(0,90)+'). THE LEAGUE IS ON THIS PHONE ONLY.');return null}
@@ -6089,9 +6123,19 @@ const acCodes=()=>{const o={};(ACC.list||[]).forEach(r=>{o[r.code]=1});return o}
 function acRows(ix){
  if(!acAccountOn())return{rows:'',line:''};
  const local=ix.map(e=>({lg:e.lg||'',code:e.lk||null})),cloud=(ACC.list||[]).length?LNC.mergeMine(local,ACC.list).filter(r=>r.cloud):[];
- const rows=cloud.map(r=>`<div class="slot"><div style="flex:1;text-align:left"><b>${hmEsc(r.nm)}</b><div class="sm">${sc(`IN YOUR ACCOUNT - CODE ${hmEsc(r.code)}`)}</div></div><button class="btn xs" data-ac="open" data-lg="${hmEsc(r.lg)}" data-code="${hmEsc(r.code)}" data-nm="${hmEsc(r.nm)}" ${ACC.busy?'disabled':''}>OPEN</button></div>`).join('');
+ const rows=cloud.map(r=>`<div class="slot"><div style="flex:1;text-align:left"><b>${hmEsc(r.nm)}</b><div class="sm">${sc(`IN YOUR ACCOUNT - CODE ${hmEsc(r.code)}`)}</div></div><button class="btn xs" data-ac="open" data-lg="${hmEsc(r.lg)}" data-code="${hmEsc(r.code)}" data-nm="${hmEsc(r.nm)}" ${ACC.busy?'disabled':''}>OPEN</button><button class="btn xs alt" data-ac="rm" data-code="${hmEsc(r.code)}" ${ACC.busy?'disabled':''}>${ACC.rm===r.code?'SURE? REMOVE':'REMOVE'}</button></div>`).join('');   /* v2.75: REMOVE takes a league out of the account list (the join code stops working); the league's data stays in the cloud */
  const line=ACC.listBusy&&!ACC.list?'LOOKING FOR THE LEAGUES IN YOUR ACCOUNT...':ACC.listErr==='net'||(typeof navigator!=='undefined'&&navigator.onLine===false&&!LNK.test)?'THE LIST OF LEAGUES IN YOUR ACCOUNT NEEDS A CONNECTION. THE LEAGUES ON THIS PHONE ARE SHOWN.':ACC.listErr==='denied'?'THE CLOUD REFUSED THE LIST OF YOUR ACCOUNT LEAGUES. THE LEAGUES ON THIS PHONE ARE SHOWN.':ACC.listErr?'THE LIST OF YOUR ACCOUNT LEAGUES COULD NOT BE LOADED.':'';
  return{rows:rows,line:line?`<p class="sm" role="status">${sc(`${line}`)}</p>`:''}}
+/* v2.75: take a league out of MY account list. The rules let the commissioner delete the league's code document (leagueCodes/<code>); that is what the list is built from, and the code stops working. The league's own documents stay in the cloud (the rules allow no client delete of them). Never throws; tells the person what happened. */
+async function acDropCloud(code){
+ if(!code||ACC.busy)return false;ACC.busy=true;
+ try{const c=await lnConn();if(!c.google)throw LNC.CloudError('denied','Sign in with Google first.');
+  await c.ad.del(LNC.PATH.code(code));
+  ACC.list=(ACC.list||[]).filter(r=>r.code!==code);ACC.busy=false;
+  try{if(UI.scr==='menu'&&HOME.tab==='lg')renderHome()}catch(e){}
+  notice('REMOVED FROM YOUR ACCOUNT. CODE '+code+' NO LONGER WORKS.');acLoadList(true);return true}
+ catch(e){ACC.busy=false;try{if(UI.scr==='menu'&&HOME.tab==='lg')renderHome()}catch(x){}
+  notice(('COULD NOT REMOVE IT FROM YOUR ACCOUNT ('+String(lnMsg(e)).slice(0,70)+'). IT STILL SHOWS IN MY LEAGUES.').slice(0,160));return false}}
 /* the mark under a league on the phone */
 const acMark=e=>{if(!e.lk)return'ON THIS PHONE';return acCodes()[e.lk]?'ON THIS PHONE - IN YOUR ACCOUNT':'ON THIS PHONE'};
 /* one tap on an account league that is not on this phone: if I already have a team in it I am in; otherwise the usual team list (the join screen) opens */
@@ -6130,7 +6174,7 @@ function hmSyncOpt(L){const std=L&&L._std;if(!std||!std.shape)return L;const r=S
 function hmDraft(){HOME.fmt=hmKeyOf();let L=HOME.drafts[HOME.fmt];if(!L)return HOME.drafts[HOME.fmt]=hmMake(HOME.nm||'PIXEL LEAGUE');const n=hmSyncOpt(L);if(n!==L)L=HOME.drafts[HOME.fmt]=n;return L}   /* null when a custom shape cannot work (hmShape says why) */
 function hmName(){const n=$('lgn');if(n)HOME.nm=n.value.toUpperCase();const L=HOME.drafts[HOME.fmt];if(L&&HOME.nm)L.name=HOME.nm}   /* the name box keeps its text when LEAGUE, PLAYERS or a stepper changes the draft */
 function hmPicked(){HOME.pick=0;const L=hmDraft();if(L&&HOME.nm)L.name=HOME.nm;for(const k of Object.keys(HOME.drafts))if(/^(STD|FULL)\|C/.test(k)&&k!==HOME.fmt)delete HOME.drafts[k]}   /* one custom draft is kept at a time */
-function openMenu(){if(S&&!S.sbx)save();UI.hm=true;HOME.ret=null;HOME.tab=rdIdx().length?'lg':'new';HOME.del=null;renderHome();show('menu')}
+function openMenu(){if(S&&!S.sbx)save();UI.hm=true;HOME.ret=null;HOME.tab=rdVis().length?'lg':'new';HOME.del=null;renderHome();show('menu')}
 function czFocusKey(){const a=document.activeElement;if(!a||a.tagName==='INPUT'||!$('mbody').contains(a))return null;const q=[...a.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${x.value}"]`).join('');return q?'#mbody '+q:null} /* v2.04: a button that re-draws the LOOK tab keeps focus */
 /* v2.05: LOOK under TEAM and HELP under MORE: the same screens as the home tabs (renderHome draws them into #mbody), shown inside the shell with their own screen ids */
 function openLook(){if(!S||!S.lg||S.lnk)return;   /* v2.42: a Standard league can be dressed too (what you change goes back into the league record, std.js stdLookBack); a linked league cannot */
@@ -6157,7 +6201,7 @@ function hmBks(){let e=$('bks');if(!e){e=document.createElement('div');e.id='bks
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hm]');if(!b)return;if(b.dataset.hm==='bks')hmBks()}catch(x){}});
 function hmLeagues(){
  if(HOME.join)return lnJoinHtml();   /* v2.33: JOIN LEAGUE (a linked league) */
- const ix=rdIdx();acKick();const ac=acRows(ix);   /* v2.43: the leagues in the account too, each marked ON THIS PHONE / IN YOUR ACCOUNT */
+ const ix=rdVis();acKick();const ac=acRows(ix);   /* v2.43: the leagues in the account too, each marked ON THIS PHONE / IN YOUR ACCOUNT */
  /* v2.53: MY LEAGUES only picks. Each league is a team-color card (team, league, week, record, STANDARD / SIMPLE / LINKED); a tap opens it. Rename, back up and delete are in SETTINGS > LEAGUE of the open league. */
  const btns=`<div class="abar"><div class="stk2 mlb"><button class="btn${ix.length||ac.rows?' alt':''}" data-tab="new">NEW LEAGUE</button><button class="btn alt" data-ln="join">JOIN LEAGUE</button><button class="btn alt" data-hm="bks">BACKUPS AND CODES</button></div></div>`;   /* v2.71 B5: one width, the pair equal, centered as a block */
  if(!ix.length&&!ac.rows)return`<div class="mlz">${foHomeHtml().replace('fop fotl','fop fotl fosm')}<p class="mlt">No saved leagues yet.<br>Start one with NEW LEAGUE, or try EXHIBITION.</p></div>${ac.line}`+btns;   /* v2.71 B15 */
@@ -6360,7 +6404,7 @@ function czShDraw(){const h=czShHost(),sh=CZSH,{L}=czTarget(),ti=clamp(HOME.cz.t
   <div class="czpal" role="group" aria-label="Palette">${CZ_PAL.map(c=>`<button data-shc="${c}" style="background:${c}" aria-label="${c.toUpperCase()}" aria-pressed="false"><u></u></button>`).join('')}</div>
   ${sh.p==='w:sleeve'?`<div class="row"><button class="btn alt" data-shsame="1" aria-pressed="${czSame(t,sh.p)}">SAME AS JERSEY${czSame(t,sh.p)?' (NOW)':''}</button></div>`:''}
   <div class="row czhexr"><label class="czlb" for="czhex">HEX</label><input id="czhex" maxlength="7" value="${v.toUpperCase()}" autocomplete="off" autocapitalize="characters" spellcheck="false"><label class="btn alt czany">ANY COLOR<input type="color" id="czany" value="${v}"></label></div>`}
- else if(sh.t==='league'){const ix=rdIdx().filter(e=>e.fmt!=='CLASSIC 8 GAMES'&&!e.lk),o=[['draft','NEW LEAGUE (NOT STARTED)']].concat(ix.map(e=>[e.id,e.name+' - '+e.team]));
+ else if(sh.t==='league'){const ix=rdVis().filter(e=>e.fmt!=='CLASSIC 8 GAMES'&&!e.lk),o=[['draft','NEW LEAGUE (NOT STARTED)']].concat(ix.map(e=>[e.id,e.name+' - '+e.team]));
   b=`<div class="czsh-h"><b class="czsh-t">PICK A LEAGUE<small>${sc(`WHICH LEAGUE TO EDIT`)}</small></b><button class="btn alt" data-shback="1" data-first="1">BACK</button><button class="btn" data-shx="1">CLOSE</button></div>
   <div class="czlist">${o.map(([v,l])=>{const on=HOME.cz.src===v;return`<button class="czch wide ${on?'on':''}" data-shlg="${hmEsc(v)}" aria-current="${on}"><span>${hmEsc(l)}</span>${on?'<em>NOW</em>':''}</button>`}).join('')}</div>`}
  else{const cf=lgCfg(L),chip=id=>{const x=T[id],on=id===ti;return`<button class="czch ${on?'on':''}" data-shteam="${id}" aria-current="${on}"><i style="background:${x.col.c};box-shadow:0 0 0 2px ${x.col.d}"></i><span>${hmEsc(x.name)}</span>${on?'<em>NOW</em>':''}</button>`};
@@ -6557,7 +6601,7 @@ async function bkUnpack(text){
 /* export: one league slot, or every slot ('all') in one code */
 async function exportCode(id,opts){
  opts=opts||{};
- if(id==null||id==='all'){const slots=[];for(const e of rdIdx()){const d=loadSlot(e.id);if(d)slots.push(d)}return bkPack({ppBackup:'all',slots,playbook:pbList()},opts.raw)}   /* v2.53: BACK UP ALL LEAGUES carries the one playbook as its own field */
+ if(id==null||id==='all'){const slots=[];for(const e of rdVis()){const d=loadSlot(e.id);if(d)slots.push(d)}return bkPack({ppBackup:'all',slots,playbook:pbList()},opts.raw)}   /* v2.53: BACK UP ALL LEAGUES carries the one playbook as its own field */
  const d=loadSlot(id);if(!d)throw new Error('NO SUCH LEAGUE');return bkPack(d,opts.raw)}
 /* import: always new slots with fresh ids, never overwrites; a repeated name gets " (2)", " (3)" ... */
 function bkCommit(items,pbk){
@@ -6734,7 +6778,7 @@ function buildReport(text){
  add('ROTATION',()=>'ROT '+ROT+', SETTING '+(rotPref()===-1?'FLIP':'AUTO')+', UPRIGHT PLAY '+(upOn()?'ON':'OFF')+', TURN PROMPT '+(TURN.on?'SHOWING':'NO'));
  add('SAFE-AREA INSETS (T R B L)',()=>{const i=insets();return[i.t,i.r,i.b,i.l].map(v=>Math.round(v)).join(' ')});
  add('NETWORK',()=>navigator.onLine===false?'OFFLINE':'ONLINE');
- add('STORAGE',()=>{const s=saveInfo(),b=Object.keys(s.bytesPerSlot).map(k=>s.bytesPerSlot[k]);return s.slotCount+' SLOT'+(s.slotCount===1?'':'S')+', BYTES PER SLOT '+(b.length?b.join(', '):'NONE')+', PERSISTED '+(s.persisted===true?'YES':s.persisted===false?'NO':'UNKNOWN')+', SAVE VERSION '+s.version});
+ add('STORAGE',()=>{const s=saveInfo(),b=Object.keys(s.bytesPerSlot).map(k=>s.bytesPerSlot[k]);return s.slotCount+' SLOT'+(s.slotCount===1?'':'S')+', BYTES PER SLOT '+(b.length?b.join(', '):'NONE')+', CACHED COPIES '+s.copies+' ('+s.copyChars+' CHARACTERS), OTHER DATA '+s.otherChars+' CHARACTERS, TOTAL USED '+s.totalChars+' CHARACTERS IN '+s.keys+' KEYS (ABOUT 5000000 ALLOWED), PERSISTED '+(s.persisted===true?'YES':s.persisted===false?'NO':'UNKNOWN')+', SAVE VERSION '+s.version});
  add('CLOUD COPY',cgReportLine); /* v1.78: only whether a copy exists and when it was last uploaded; never a code */
  add('STATS UPLOAD',sqReportLine); /* v2.16: counts only (n of m sent), never a key or id */
  add('SCREEN NOW',rpScreen);
@@ -6951,7 +6995,7 @@ function cgShow(view,arg){
  let h='';
  if(!cgHostOK()){h=`<h1 class="mh">CLOUD SAVE</h1><div class="sm cgw">${sc(`CLOUD SAVE ONLY WORKS ON THE INSTALLED OR GITHUB VERSION`)}</div><div class="row"><button class="btn alt" data-cg="close">CLOSE</button></div>`}
  else if(view==='list'){
-  const ix=rdIdx();
+  const ix=rdVis();
   h=`<h1 class="mh">CLOUD SAVE</h1><div class="sm cgw">${sc(`A CLOUD COPY OPENS YOUR LEAGUE ON ANOTHER DEVICE WITH A CODE. IT DOES NOT REPLACE FILE BACKUPS (EXPORT).`)}</div>
   <div class="lst">`+(ix.length?ix.map(x=>{const c=cgGet(x.id);
    return`<div class="slot"><div class="nm"><b>${hmEsc(x.name)}</b><div class="sm">${sc(`${hmEsc(tn(x.team))} - SEASON ${x.season}`)}</div><div class="sm">${sc(`${c?'LAST UPLOADED '+hmEsc(cgWhen(c.u)):'NO CLOUD COPY'}`)}</div></div>`+
@@ -7748,7 +7792,7 @@ $('gset').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   if(a==='ren'){HS.ren=true;openSet();const n=$('rnn');if(n)try{n.focus();n.select()}catch(x){}}
   else if(a==='rencancel'){HS.ren=false;openSet()}
   else if(a==='rensave'){const n=$('rnn');if(n&&S&&S.id&&hmRename(S.id,n.value)){HS.ren=false;openSet()}}
-  else if(a==='del'){if(HS.del&&S&&S.id){const id=S.id;S=null;delSlot(id);HS.del=false;openMenu()}else{HS.del=true;openSet()}}
+  else if(a==='del'){if(HS.del&&S&&S.id){const id=S.id,cc=S.lnk&&S.lnk.code&&lnIsCommish(S)?S.lnk.code:null;S=null;delSlot(id);HS.del=false;openMenu();if(cc)acDropCloud(cc)}else{HS.del=true;openSet()}}   /* v2.75: deleting a league that is mine in the account also takes it out of the account list (it came back in MY LEAGUES as IN YOUR ACCOUNT before) */
   else if(a==='delno'){HS.del=false;openSet()}
   else if(a==='help')openHelp();
   else if(a==='upg'||a==='upgyes'||a==='upgno')xoUpTap(a);   /* v2.60: UPGRADE TO FULL */
@@ -8354,7 +8398,7 @@ function hsInfo(e){
  if(d){try{const L=d.lg||(d.std?stdView(d):null);col=L&&L.teams&&L.teams[L.me|0]?L.teams[L.me|0].col:(d.col||COLORS[d.ci|0]);if(L)wk=d.phase==='reg'||d.phase==null?'WEEK '+(((d.week|0)||0)+1):'PLAYOFFS'}catch(x){}}
  const r={team:e.team,league:e.name,wk,rec:e.w+'-'+e.l+(e.t?'-'+e.t:''),tag:e.lk?'LINKED':/CLASSIC/.test(e.fmt||'')?'SIMPLE':e.dp==='full'?'FULL':'STANDARD',col,id:e.id};
  if(!(S&&S.id===e.id))HS_C[k]=r;return r}
-const hsLastIdx=ix=>(ix||rdIdx()).slice().sort((p,q)=>(q.upd||0)-(p.upd||0))[0]||null;
+const hsLastIdx=ix=>(ix||rdVis()).slice().sort((p,q)=>(q.upd||0)-(p.upd||0))[0]||null;
 /* a team-color league card; the tag is only for MY LEAGUES */
 function hsCard(e,attr,tag){const i=hsInfo(e);
  return`<button type="button" class="hsc" ${attr}="${e.id}" style="${hsVars(i.col)}"><span class="hst">${hmEsc(i.team)}</span><span class="hsl">${sc(`${hmEsc(i.league)} - ${i.wk} - ${i.rec}`)}</span>${tag?`<span class="hsg">${i.tag}</span><span class="hsm">${acMark(e)}</span>`:''}</button>`}   /* the marker is the v2.43 one: ON THIS PHONE, or ON THIS PHONE - IN YOUR ACCOUNT for a linked league in the account */
@@ -8362,7 +8406,7 @@ function hsCard(e,attr,tag){const i=hsInfo(e);
 /* v2.67: HOME shows who is signed in (or a SIGN IN button, only where signing in works) and the version */
 const hsAcctInner=()=>{try{const em=acEmail();if(ACC.busy)return`<span class="sm">${sc('WORKING...')}</span>`;if(em)return`<span class="sm">${sc('SIGNED IN AS '+hmEsc(em.toUpperCase()))}</span>`;if(acOk())return`<button class="btn xs alt" data-ac="in">SIGN IN WITH GOOGLE</button>`}catch(e){}return''};
 function ttlShow(force){try{if(OL.pre)return;if(!force&&(navigator.webdriver||/jsdom/i.test(navigator.userAgent))&&!window.__TITLE)return;
-  const e=ttlEl(),ix=rdIdx(),last=hsLastIdx(ix),n=ix.length,pulse=xhQsPulse();
+  const e=ttlEl(),ix=rdVis(),last=hsLastIdx(ix),n=ix.length,pulse=xhQsPulse();
   const ci=last?hsInfo(last):null;
   e.innerHTML=`<div class="ttw"><h1 class="ttn">PIXEL PIGSKIN</h1><div class="tts">FOOTBALL</div>${foHomeHtml()}
   ${ci?`<div class="hsk" style="${hsVars(ci.col)}"><div class="hskt"><b>${hmEsc(ci.team)}</b><small>${sc(`${hmEsc(ci.league)} - ${ci.wk} - ${ci.rec}`)}</small></div><button class="btn" data-tt="cont">CONTINUE</button></div>`:''}
@@ -8370,7 +8414,7 @@ function ttlShow(force){try{if(OL.pre)return;if(!force&&(navigator.webdriver||/j
   <div class="hsf"><span class="hsa">${hsAcctInner()}</span><span class="hsv sm">${sc('V'+APP_VERSION)}</span></div></div>`;
   e.classList.add('on');foPaintAll(e);
   const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}catch(x){}}
-function openHome(){try{if(S&&!S.sbx)save()}catch(e){}UI.hm=true;HOME.tab=rdIdx().length?'lg':'new';HOME.del=null;HOME.join=null;HOME.ret=null;renderHome();show('menu');ttlShow(true)}
+function openHome(){try{if(S&&!S.sbx)save()}catch(e){}UI.hm=true;HOME.tab=rdVis().length?'lg':'new';HOME.del=null;HOME.join=null;HOME.ret=null;renderHome();show('menu');ttlShow(true)}
 /* the home destinations: each one hides HOME (show() does), marks the screen as a home screen (UI.hm) and opens the same screen the league menu uses */
 function hmOpen(k){ttlHide();UI.hm=true;HOME.del=null;HOME.join=null;HOME.ret=null;
  if(k==='lg'||k==='new'){HOME.tab=k;renderHome();show('menu')}
@@ -8380,7 +8424,7 @@ function hmOpen(k){ttlHide();UI.hm=true;HOME.del=null;HOME.join=null;HOME.ret=nu
  else if(k==='set'){HS.set='game';HS.home=true;openSet()}
  try{const b=document.querySelector('#top button[data-shh]');if(b)b.focus({preventScroll:true})}catch(e){}}
 function ttlGo(a){try{
- if(a==='cont'){ttlHide();const ix=rdIdx().slice().sort((p,q)=>(q.upd||0)-(p.upd||0));if(!ix.length){hmOpen('new');return}
+ if(a==='cont'){ttlHide();const ix=rdVis().slice().sort((p,q)=>(q.upd||0)-(p.upd||0));if(!ix.length){hmOpen('new');return}
   let id=ix[0].id,g=false;for(const e of ix){if(gsHas(e.id)){id=e.id;g=true;break}}
   hmPlay(id);if(g)gsResume();return}
  if(a==='ex'){try{lsSet(QS_KEY,'1')}catch(x){}}   /* the first-launch pulse stops after the first tap */
@@ -8407,7 +8451,7 @@ function hsLgBody(){
  if(s.std&&s.std.dp==='std'&&!s.lnk)h+=xoUpCard();   /* v2.60: UPGRADE TO FULL */
  const rn=HS.ren&&!s.lnk;
  h+=`<div class="card hbw"><h3>THIS LEAGUE'S SAVE</h3>${rn?`<div class="row"><span class="sm">${sc(`NEW NAME`)}</span><input id="rnn" maxlength="16" value="${hmEsc(lgNameOf(s))}" style="width:13em" aria-label="League name"><button class="btn xs" data-hs="rensave">SAVE</button><button class="btn xs alt" data-hs="rencancel">CANCEL</button></div>`
-  :`<div class="row">${s.lnk?'':'<button class="btn alt" data-hs="ren">RENAME</button>'}<button class="btn alt" data-bk="hubexp">BACK UP (CODE OR FILE)</button><button class="btn alt" data-hs="del">${HS.del?'SURE? DELETE LEAGUE':'DELETE LEAGUE'}</button>${HS.del?'<button class="btn alt" data-hs="delno">NO</button>':''}</div><div class="sm spdn">${sc(`A BACKUP CODE OR FILE HOLDS THIS LEAGUE. DELETING IT CANNOT BE UNDONE.`)}</div>`}</div>`;
+  :`<div class="row">${s.lnk?'':'<button class="btn alt" data-hs="ren">RENAME</button>'}<button class="btn alt" data-bk="hubexp">BACK UP (CODE OR FILE)</button><button class="btn alt" data-hs="del">${HS.del?'SURE? DELETE LEAGUE':'DELETE LEAGUE'}</button>${HS.del?'<button class="btn alt" data-hs="delno">NO</button>':''}</div><div class="sm spdn">${sc(`A BACKUP CODE OR FILE HOLDS THIS LEAGUE. DELETING IT CANNOT BE UNDONE.${s.lnk&&s.lnk.code&&lnIsCommish(s)?' IT IS ALSO REMOVED FROM YOUR ACCOUNT, AND ITS JOIN CODE STOPS WORKING.':''}`)}</div>`}</div>`;
  return h}
 const lgNameOf=s=>{try{const L=s.lg||(s.std?stdView(s):null);return L?L.name:s.name}catch(e){return s.name}};
 function hsSetBody(t){
@@ -8451,7 +8495,7 @@ const XH={src:null,me:null,opp:null,site:true,q:90,flip:true,diff:5,dd:0,drafts:
 try{const o=JSON.parse(lsGet(XH_KEY)||'null');if(o&&o.v===1){if(typeof o.src==='string')XH.src=o.src;if(o.site===true||o.site===false||o.site===null)XH.site=o.site;if([60,90,150].includes(o.q))XH.q=o.q;XH.flip=o.flip!==false;if(o.diff>=1&&o.diff<=10)XH.diff=Math.round(o.diff);if(o.dd>=-5&&o.dd<=5)XH.dd=Math.round(o.dd)}}catch(e){}
 const xhSave=()=>lsSet(XH_KEY,JSON.stringify({v:1,src:XH.src,site:XH.site,q:XH.q,flip:XH.flip,diff:XH.diff,dd:XH.dd}));
 /* the leagues you can pick from: saved leagues (not the old classic ones) and the two formats */
-const xhSaved=()=>rdIdx().filter(e=>/FORMAT/.test(e.fmt||''));
+const xhSaved=()=>rdVis().filter(e=>/FORMAT/.test(e.fmt||''));
 function xhLeague(){
  const sv=xhSaved();
  if(XH.src==null)XH.src=sv.length?sv[0].id:'NFL'; /* nothing picked yet: your most recent league, or a new NFL one */
@@ -8508,7 +8552,7 @@ function xhBuild(){
 /* v2.50: first launch QUICK START (v2.51: the title screen's QUICK GAME is the same call, xhQuick). Device key pixelPigskin.qs = 1 once the first quick game was started (never in saves, backups or reports). */
 const QS_KEY='pixelPigskin.qs';
 const xhQsDone=()=>{try{return lsGet(QS_KEY)==='1'}catch(e){return true}};
-const xhQsPulse=()=>{try{return !xhQsDone()&&rdIdx().length===0}catch(e){return false}}; /* a device with saves never pulses; v2.51: nor while the title screen is up (its QUICK GAME is the quick start there) */
+const xhQsPulse=()=>{try{return !xhQsDone()&&rdVis().length===0}catch(e){return false}}; /* a device with saves never pulses; v2.51: nor while the title screen is up (its QUICK GAME is the quick start there) */
 function xhQuick(){try{lsSet(QS_KEY,'1')}catch(e){}XH.me=null;XH.opp=null;xhGo(true)}
 function xhGo(full){
  let s;try{s=xhBuild()}catch(e){s=null}
@@ -8602,7 +8646,7 @@ function foRefresh(){try{document.querySelectorAll('.fop[data-fo]').forEach(e=>{
 /* ----- the HOME picture: the last league's team against another team of that league (the next opponent when that league is open), or two built-in colors ----- */
 const FOH={k:null,u:null};
 function foHomeU(){
- try{const last=hsLastIdx(rdIdx());
+ try{const last=hsLastIdx(rdVis());
   if(last){const live=S&&S.id===last.id&&S.lg&&!S.sbx,k=last.id+'|'+(last.upd||0)+'|'+(live?'live':'');if(FOH.k===k&&FOH.u)return FOH.u;
    const d=live?S:parseSave(lsGet(SLOT+last.id)),L=d&&(d.lg||(d.std?stdView(d):null));
    if(L&&L.teams&&L.teams.length>1){const me=L.me|0,t=L.teams[me];let oi=(me+1)%L.teams.length;if(live){try{oi=lgNextOpp().id}catch(e){}}
@@ -8641,6 +8685,7 @@ function foOne(){const c=$('fo1');if(!c||!FO.sh)return;const T=FO.sh.T,u=foTU(T)
  const b=figPv(u,0,'ready',face,R);x.drawImage(b.c,Math.round(W/2*d-b.ax),Math.round(H*.9*d-b.ay))}
 function foSetSel(T,fn){
  if(T.kind==='lg'){const wd=czWd(T.t);fn(wd.sel,wd);if(S&&S.lnk&&S.std&&T.t.id===(S.stm|0))try{stdLookBack(S.std,S.lg);lnXMark(S)}catch(e){}   /* v2.54: my uniform pick in a linked league goes into the record and to my team document */
+  if(S&&S.std&&S.lg&&!S.lnk)try{stdLookTeam(S.std,S.lg,T.t.id|0)}catch(e){}   /* v2.75: in a league on this phone the pick goes into the league record (it was only on the read-only view, so it was gone the next time the league loaded) */
   try{save()}catch(e){}resetSprites()}
  else{const wd=foWd(T.t),s=Object.assign({},foSel(T));fn(s,wd);XH.ul[T.key]=s}}
 function foShClick(e){const b=e.target.closest('button,.czbg');if(!b||!FO.sh)return;const v=b.dataset.fox;if(b.classList.contains('czbg')&&e.target!==b)return;
@@ -11845,6 +11890,6 @@ function fsTry(){if(fsTried)return;if(!(coarse()&&innerHeight>innerWidth))return
 document.addEventListener('pointerup',fsTry,{capture:true});
 UI.ready=true;fit();try{pbList()}catch(e){}openMenu();olBoot();ttlShow();   /* v2.53: the one playbook is read (or merged from the saves, first run) before any league loads; HOME is the permanent title screen */
 requestAnimationFrame(frame);
-window.__pp={FIG,PERF,perfTick,hsAcctInner,lgPvSet,lgRkT,lgRk,lgBracket,LNK,DD,dTrk,dSpd,dReact,dSack,dDisg,pickDef,LGSTD,dfCard,LF,lfFull,lfOn,lfDraw,lfStep,lfSave,lfTap,lfDepthOK,lfDepthOpen,lfDepthSave,lfDepthDraw,lfEntries,FULL_RULES,xoOn,xoDraw,xoStart,xoCall,xoFinish,xoCanUp,xoUpTap,xoHint,xoSurplus,xoAutoCut,xoDcOf,xoFull,rrFill,stdFitTeam,openHome,DFO_SK,dfoStart,dfoPtr,dfoEnd,dfoDD,dfoCalled,DFO_N,dfoPbk,BRAIN,dfoObsPre,dfoObsLive,hmOpen,xexOpen,hsSetTab,hsInfo,hsSetTabs,pbList,pbMerge,PBK,HS,lgCol,lgColOk,czColWarn,xhQuick,XH,xhLeave,RUNU:()=>RUNU,xhQsPulse,scoreTD,confetti,roar,buzz,sndSet,bzSet,sfx,ttlShow,hpCards,hbInk,COLORS,cssK,rsz,kickFull,KN,cancelR,gpItems,keyOn,hmBks,whiteLook,pickSix,gsLine,ghUpdate,stdLookBack,stdCfgOf,stdOrder,hmRename,hmDraft,hmMake,hmShape,hmStart,hmName,hmNew,lgStand,lgOpenStand,lgPoTie,lgSimMine,openSet,persRec,persOpen,persTake,PERS,PERS_N,scoutPhrases,scoutTxt,SCOUT_T,defLean,defBlitz,pickWeighted,memLean,memAdd,DEFD,styOpp,styNorm,newFranchise,renderHub,drvPref,openExh,v24Set,setPresnap,EXHset:v=>{EXH=v},mkOpp,pop,toLeft,toCan,toTl,doTimeout,hitGo,hitOn,hitTint,HIT,hitShake,oppTimeouts,figFront,figFMake,figSide,fgFrontSolve,fgFrontDraw,FIGX,FRB,DS_SC,hmPlay,exportCode,bkUnpack,bkCommit,lnMenu,lnLeave,lnFlush,lnBuy,lnPlayLabel,lnHubClick,lnOpen,lnWatch,lnUnwatch,lnAfterGame,lnPlayGo,lnSimGo,lnWaitHub,LN:LNK,LNC,CG,ACC,acSignIn,acSignOut,acFinishRedirect,acRow,acSaveRow,acCreate,hmStartCloud,acLoadList,acOpenCloud,acRows,acMark,acHint,acEmail,lnEnter,lnTakeover,LNA,lnAdv,lnIsCommish,lnSimMine,lnAdvHtml,lnDerive,lnPull,lnFind,lnJoin,lnShape,lnCur,lnLast,lnWeeksOf,lnLocalize,lnKeepLocal,lnPanel,lnJoinHtml,FULL,LGFULL,gsResume,LGD,simOppDrv,drvOn,drvSet,drvCtx,drvMix,drvRng,LGE,bkPack,bkShape,bkInfo,STD,STD_RULES,STD_CFG,stdView,stdSync,stdAttach,stdDerive,stdDraft,stdNew,stdRt,stdGame,stdPoPairs,stdFinishWeek,stdEndRegular,stdPoRound,stdSimRestPo,stdSimMy,stdNewSeason,openRoster,RR,rrInjLine,rrYours,rrList,rrCard,rrHand,stdStars,stdStandIn,stdFitTeam,stdSnap,stdYourSet,STD_POS,hmInj,stdTarget,stdCanUp,stdBuy,lgSimMy,lgAfterGame,lgSeasonEnd,lgSync,lgRt,hbOff,hbBuy,hbHub,upCost,migrate,slotInfo,sqNote,gsWrite,gsPeek,gsMatch,gsRead,newSeason,SAVE_VERSION,odCut,halfDue,timeUp,startMyDrive,pvIsOn,pvSet,PS,PKW,parkWant,parkRun,parkSkip,parkEnd,parkZ,parkCam,parkShot,PARK_MS,PK,parkBuild,parkDraw,figBmp,FIG,SPR_SCALE,figStance,shK,fgSolve,drawP,drawBall,flGet,flSet,fl:{pic:flPic,K:FLK,C:FLC,wear:flWear,names:FL_NAMES},oppDrive,simOpp,PBP,pbpShow,pbpSkip,pbpGo,pbpBtn,upSpent,upSh:upShift,upShift,stdRelief,stdSetRelief,stdCostR,stdOppLine,RELIEF_SLOPE,RELIEF_CAP,STD_NEAR,teamPower,stdLeagueAvg,stdPower,stdCost,stdSpent,stdRatingsOf,UPSHIFT,UPCAP,LK,LV,lkUp,lkEnc,lkDec,lvStep,lvHold,lvGhost,lkEnts,czWarn,lgNextOpp,afSet,OLN_D,OLN_L,defaultUni,outlineRule,uniFix,jClose,dE76,cRat,rLum,cbSim,awayUni,oppAlt,unisSet,afIsOn,unis:()=>RUNU,formation,gpOpen,gpTap,sc,tn,cam:()=>cam,vw:()=>VW,gpKick,camBehind,gpClose,pzOpen,pzClose,pzEsc,cbRect,ghUpdate,goForTwo,gpOn:()=>GPL.on,pzOn:()=>GPZ.on,cbSide:()=>CBS,geo:()=>GEO,gi:()=>GI,BOK,ST,openBook,boDraw,lgStand,lgSubs,drawDefCard,ddLayout,dcCardCanvas,dcCacheClear,DEFD,FM,UI,SHL,shDraw,hmTab,fit,show,hpOpen,rpOpen,cgOpen,bkOpenImport,dcAsk,gsAsk,showSeasonEnd,showHalf,foPlay,foOpen,foDress,foPaint,foBack,foSimShow,FO,openSet,openCoach,openExh,openLook,openHelp,OL,olSend,olTick,olRcPack,rcLines,dtSet,dtIsOn,recap:()=>G&&G.recap,nmRoster,nmMore,HOME,turn:()=>TURN.on,upOn,upSet,isIOS,intercept,RET,glAdd,glBuild,glText,glLogText,glModel,glRating,glOpen,glClose,GL:()=>GL,afterScore,safety,turnover,secondHalf,dcPickStyle,defcall:()=>dcIsOn(),setDefcall:dcSet,dc:()=>({on:DC.on,sel:DC.sel,start:DC.start}),dcGo,dcSelect,dcFactors,dcTend,dcFam:DC_FAM,DEFD,simOpp,oppPossession,speed:()=>{const m=gameSpeed();return{cur:spdN,n:spdN,mult:m,step:SPD_STEP[spdN-1]}},spdMul:SPD_MUL,spdStep:SPD_STEP,czSetColor,czRedraw,czDraw,FIGPV,figPv,setSpeed:spdSet,xpOpen,xpOn:()=>XP.on,gsHas,hints:()=>Object.assign({},hnGet()),hintStr:hnStr,helpOpen:hpOpen,helpClose:hpClose,helpOn:()=>HP.on,TK,resolveCatch,zoneStep,floatF,airSpd,simOpp,getSprite,sx,sy,DX,ctrl:()=>ctrl,pt,rot:()=>ROT,fit,setInsets,insets,version:APP_VERSION,buildReport,openReport:rpOpen,closeReport:rpClose,snapInfo,resumeGame:gsResume,saveNow,updateCheck:nvCheck,setRotPref,renderHub,updCtl,lateKick,NFLC,lgNew,lgSimMine,lgMake,lgOpenStand,openMenu,renderHome,HOME,delSlot,rdIdx,loadSlot,lgPoGames,lgCfg,lgSchedule,lgSeedPO,lgOrder,lgStand,setDef:id=>{DEFFORCE=id||null},setLook:id=>{LOOKFORCE=id||null},DEFD,openCalls,setRoutes,callPlay,openDesigner,routePath,playToRoute,DS:()=>DS,spriteGrid,defaultUni,resetSprites,dress,S:()=>S,G:()=>G,update,snap,camX:()=>cam.x,throwTo,throwAt,kickFire,startKickAim,predictRec,aimLanding,doKick,juke,startGame,newFranchise,endGame,setCtrl:c=>Object.assign(ctrl,c),sim:simOpp,render,renderHub,tiltV2:on=>{DC_TILT_V2=!!on;LGD.tiltV2(on)},tiltTable:()=>DC_T,dcAutoCall,lgPoTie,lgPoCoin,sty:t=>typeof t==='number'?styTeam(t):t&&typeof t==='object'?styNorm(t.sty):null,styNorm,wdFix,lgUni,jClose,olUni,czSet,czWd,czRebuild,czUnis,czUniK,czOwnOf,czEditsOf,czSleeveSame,kpPost,KP,fgPal,fgDraw,figMake,styFix,styGive,styMake,styClass,styOpp,styMine,STY_CLS,LG,lgFit,shTop,foPaintAll,foRes,foFitNames,shNavFit,FO_POS,figPv,throwSpd};
+window.__pp={acAdopt,rdVis,foSetSel,foDressT,hmStartCloud,acLoadList,ACC,FIG,PERF,perfTick,hsAcctInner,lgPvSet,lgRkT,lgRk,lgBracket,LNK,DD,dTrk,dSpd,dReact,dSack,dDisg,pickDef,LGSTD,dfCard,LF,lfFull,lfOn,lfDraw,lfStep,lfSave,lfTap,lfDepthOK,lfDepthOpen,lfDepthSave,lfDepthDraw,lfEntries,FULL_RULES,xoOn,xoDraw,xoStart,xoCall,xoFinish,xoCanUp,xoUpTap,xoHint,xoSurplus,xoAutoCut,xoDcOf,xoFull,rrFill,stdFitTeam,openHome,DFO_SK,dfoStart,dfoPtr,dfoEnd,dfoDD,dfoCalled,DFO_N,dfoPbk,BRAIN,dfoObsPre,dfoObsLive,hmOpen,xexOpen,hsSetTab,hsInfo,hsSetTabs,pbList,pbMerge,PBK,HS,lgCol,lgColOk,czColWarn,xhQuick,XH,xhLeave,RUNU:()=>RUNU,xhQsPulse,scoreTD,confetti,roar,buzz,sndSet,bzSet,sfx,ttlShow,hpCards,hbInk,COLORS,cssK,rsz,kickFull,KN,cancelR,gpItems,keyOn,hmBks,whiteLook,pickSix,gsLine,ghUpdate,stdLookBack,stdCfgOf,stdOrder,hmRename,hmDraft,hmMake,hmShape,hmStart,hmName,hmNew,lgStand,lgOpenStand,lgPoTie,lgSimMine,openSet,persRec,persOpen,persTake,PERS,PERS_N,scoutPhrases,scoutTxt,SCOUT_T,defLean,defBlitz,pickWeighted,memLean,memAdd,DEFD,styOpp,styNorm,newFranchise,renderHub,drvPref,openExh,v24Set,setPresnap,EXHset:v=>{EXH=v},mkOpp,pop,toLeft,toCan,toTl,doTimeout,hitGo,hitOn,hitTint,HIT,hitShake,oppTimeouts,figFront,figFMake,figSide,fgFrontSolve,fgFrontDraw,FIGX,FRB,DS_SC,hmPlay,exportCode,bkUnpack,bkCommit,lnMenu,lnLeave,lnFlush,lnBuy,lnPlayLabel,lnHubClick,lnOpen,lnWatch,lnUnwatch,lnAfterGame,lnPlayGo,lnSimGo,lnWaitHub,LN:LNK,LNC,CG,ACC,acSignIn,acSignOut,acFinishRedirect,acRow,acSaveRow,acCreate,hmStartCloud,acLoadList,acOpenCloud,acRows,acMark,acHint,acEmail,lnEnter,lnTakeover,LNA,lnAdv,lnIsCommish,lnSimMine,lnAdvHtml,lnDerive,lnPull,lnFind,lnJoin,lnShape,lnCur,lnLast,lnWeeksOf,lnLocalize,lnKeepLocal,lnPanel,lnJoinHtml,FULL,LGFULL,gsResume,LGD,simOppDrv,drvOn,drvSet,drvCtx,drvMix,drvRng,LGE,bkPack,bkShape,bkInfo,STD,STD_RULES,STD_CFG,stdView,stdSync,stdAttach,stdDerive,stdDraft,stdNew,stdRt,stdGame,stdPoPairs,stdFinishWeek,stdEndRegular,stdPoRound,stdSimRestPo,stdSimMy,stdNewSeason,openRoster,RR,rrInjLine,rrYours,rrList,rrCard,rrHand,stdStars,stdStandIn,stdFitTeam,stdSnap,stdYourSet,STD_POS,hmInj,stdTarget,stdCanUp,stdBuy,lgSimMy,lgAfterGame,lgSeasonEnd,lgSync,lgRt,hbOff,hbBuy,hbHub,upCost,migrate,slotInfo,sqNote,gsWrite,gsPeek,gsMatch,gsRead,newSeason,SAVE_VERSION,odCut,halfDue,timeUp,startMyDrive,pvIsOn,pvSet,PS,PKW,parkWant,parkRun,parkSkip,parkEnd,parkZ,parkCam,parkShot,PARK_MS,PK,parkBuild,parkDraw,figBmp,FIG,SPR_SCALE,figStance,shK,fgSolve,drawP,drawBall,flGet,flSet,fl:{pic:flPic,K:FLK,C:FLC,wear:flWear,names:FL_NAMES},oppDrive,simOpp,PBP,pbpShow,pbpSkip,pbpGo,pbpBtn,upSpent,upSh:upShift,upShift,stdRelief,stdSetRelief,stdCostR,stdOppLine,RELIEF_SLOPE,RELIEF_CAP,STD_NEAR,teamPower,stdLeagueAvg,stdPower,stdCost,stdSpent,stdRatingsOf,UPSHIFT,UPCAP,LK,LV,lkUp,lkEnc,lkDec,lvStep,lvHold,lvGhost,lkEnts,czWarn,lgNextOpp,afSet,OLN_D,OLN_L,defaultUni,outlineRule,uniFix,jClose,dE76,cRat,rLum,cbSim,awayUni,oppAlt,unisSet,afIsOn,unis:()=>RUNU,formation,gpOpen,gpTap,sc,tn,cam:()=>cam,vw:()=>VW,gpKick,camBehind,gpClose,pzOpen,pzClose,pzEsc,cbRect,ghUpdate,goForTwo,gpOn:()=>GPL.on,pzOn:()=>GPZ.on,cbSide:()=>CBS,geo:()=>GEO,gi:()=>GI,BOK,ST,openBook,boDraw,lgStand,lgSubs,drawDefCard,ddLayout,dcCardCanvas,dcCacheClear,DEFD,FM,UI,SHL,shDraw,hmTab,fit,show,hpOpen,rpOpen,cgOpen,bkOpenImport,dcAsk,gsAsk,showSeasonEnd,showHalf,foPlay,foOpen,foDress,foPaint,foBack,foSimShow,FO,openSet,openCoach,openExh,openLook,openHelp,OL,olSend,olTick,olRcPack,rcLines,dtSet,dtIsOn,recap:()=>G&&G.recap,nmRoster,nmMore,HOME,turn:()=>TURN.on,upOn,upSet,isIOS,intercept,RET,glAdd,glBuild,glText,glLogText,glModel,glRating,glOpen,glClose,GL:()=>GL,afterScore,safety,turnover,secondHalf,dcPickStyle,defcall:()=>dcIsOn(),setDefcall:dcSet,dc:()=>({on:DC.on,sel:DC.sel,start:DC.start}),dcGo,dcSelect,dcFactors,dcTend,dcFam:DC_FAM,DEFD,simOpp,oppPossession,speed:()=>{const m=gameSpeed();return{cur:spdN,n:spdN,mult:m,step:SPD_STEP[spdN-1]}},spdMul:SPD_MUL,spdStep:SPD_STEP,czSetColor,czRedraw,czDraw,FIGPV,figPv,setSpeed:spdSet,xpOpen,xpOn:()=>XP.on,gsHas,hints:()=>Object.assign({},hnGet()),hintStr:hnStr,helpOpen:hpOpen,helpClose:hpClose,helpOn:()=>HP.on,TK,resolveCatch,zoneStep,floatF,airSpd,simOpp,getSprite,sx,sy,DX,ctrl:()=>ctrl,pt,rot:()=>ROT,fit,setInsets,insets,version:APP_VERSION,buildReport,openReport:rpOpen,closeReport:rpClose,snapInfo,resumeGame:gsResume,saveNow,updateCheck:nvCheck,setRotPref,renderHub,updCtl,lateKick,NFLC,lgNew,lgSimMine,lgMake,lgOpenStand,openMenu,renderHome,HOME,delSlot,rdIdx,loadSlot,lgPoGames,lgCfg,lgSchedule,lgSeedPO,lgOrder,lgStand,setDef:id=>{DEFFORCE=id||null},setLook:id=>{LOOKFORCE=id||null},DEFD,openCalls,setRoutes,callPlay,openDesigner,routePath,playToRoute,DS:()=>DS,spriteGrid,defaultUni,resetSprites,dress,S:()=>S,G:()=>G,update,snap,camX:()=>cam.x,throwTo,throwAt,kickFire,startKickAim,predictRec,aimLanding,doKick,juke,startGame,newFranchise,endGame,setCtrl:c=>Object.assign(ctrl,c),sim:simOpp,render,renderHub,tiltV2:on=>{DC_TILT_V2=!!on;LGD.tiltV2(on)},tiltTable:()=>DC_T,dcAutoCall,lgPoTie,lgPoCoin,sty:t=>typeof t==='number'?styTeam(t):t&&typeof t==='object'?styNorm(t.sty):null,styNorm,wdFix,lgUni,jClose,olUni,czSet,czWd,czRebuild,czUnis,czUniK,czOwnOf,czEditsOf,czSleeveSame,kpPost,KP,fgPal,fgDraw,figMake,styFix,styGive,styMake,styClass,styOpp,styMine,STY_CLS,LG,lgFit,shTop,foPaintAll,foRes,foFitNames,shNavFit,FO_POS,figPv,throwSpd};
 })();
 </script></body></html>
