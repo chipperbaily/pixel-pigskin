@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Pigskin ADMIN v0.24</title>
+<style>
+/* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
+:root{
+  --bg:#eef3fb; --panel:#ffffff; --panel2:#e6edf8; --line:#c3d0e6;
+  --text:#16213d; --muted:#51618a; --cream:#14306b; --sel:#1f5fd6; --ink:#ffffff; --focus:#1f5fd6; --yel:#ffc21a; --grn:#17803d; --amb:#b86e00; --red:#c62828;
+  --fs:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:var(--fs);line-height:1.45}
+#app{display:block;min-height:100vh}
+/* HQ 0.12: the current page = lighter navy, white text, a 4 px white bar on the outer edge. It wins over hover and focus (the text stays white). */
+#right{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh;align-self:stretch}
+main{flex:1;padding:22px 28px 30px;max-width:1180px;width:100%;margin:0 auto}
+footer{padding:10px 28px;color:var(--muted);font-size:.85em;border-top:1px solid var(--line)}
+h1{font-size:1.65em;margin:0 0 4px;letter-spacing:.04em;color:var(--cream)}
+h2{font-size:1.2em;margin:22px 0 8px;color:var(--cream);letter-spacing:.04em}
+h3{font-size:1em;margin:18px 0 6px;color:var(--muted);letter-spacing:.04em}
+p,.note{margin:6px 0}
+.note{color:var(--muted);font-size:.92em}
+.sub{color:var(--muted);margin-bottom:14px}
+button,select,textarea,input{font:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn{background:var(--panel2);color:var(--text);border:2px solid var(--line);padding:9px 16px;min-height:44px;cursor:pointer}
+.btn:hover{background:var(--line)}
+.btn.pri{background:var(--yel);color:#111;border-color:var(--yel);font-weight:700}
+.btn.pri:hover{background:#ffe55c}
+/* HQ 0.12: a selected choice (conference tabs, OFFENSE/DEFENSE, the playbook filters, the source buttons) = white fill, dark text. Yellow is only for the one action on a page and for what is yours. */
+.btn[aria-selected="true"],.btn[aria-pressed="true"],.btn[aria-selected="true"]:hover,.btn[aria-pressed="true"]:hover{background:#fff;color:var(--ink);border-color:#fff;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+select{background:var(--bg);color:var(--text);border:2px solid var(--line);padding:8px 10px;min-height:40px}
+textarea{width:100%;min-height:110px;background:var(--bg);color:var(--text);border:2px solid var(--line);padding:10px;
+  font-family:Consolas,Menlo,monospace;font-size:.85em;resize:vertical}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(24em,100%),1fr));gap:16px}
+.panel{background:var(--panel);border:2px solid var(--line);padding:16px}
+.panel h2{margin-top:0}
+.drop{border:2px dashed var(--line);padding:14px;text-align:center;color:var(--muted);margin-top:10px}
+.drop.over{border-color:var(--yel);color:var(--text)}
+.msg{padding:10px 14px;border:2px solid;margin:12px 0}
+.msg.err{border-color:var(--red);background:#3a1c26}
+.msg.warn{border-color:var(--amb);background:#3a2e14}
+.msg.ok{border-color:var(--grn);background:#17301f}
+.tag{display:inline-block;padding:0 .5em;border:2px solid var(--line);font-size:.75em;vertical-align:middle;letter-spacing:.06em;margin-left:6px;color:var(--text)}
+.tag.me{border-color:var(--yel);color:var(--yel)}
+.tag.st{border-color:var(--grn);color:var(--grn)}
+.tag.bk{color:var(--muted)}
+.tag.rt{border-color:var(--amb);color:var(--amb)}
+.tag.rd{border-color:var(--red);color:var(--red)}
+.tag.star{border-color:var(--cream);background:var(--cream);color:var(--ink);font-weight:700}
+.tag.hs{border-color:var(--line);color:var(--muted);margin-left:.4em}
+.wrap{overflow-x:auto}
+table.tbl{border-collapse:collapse;width:100%;background:var(--panel)}
+.tbl th,.tbl td{padding:.45em .7em;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th{background:var(--panel2);color:var(--muted);font-weight:600;font-size:.82em;letter-spacing:.04em;position:sticky;top:0}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.me td{background:#2b2a14}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:var(--panel2)}
+.tbl tr.sec td{background:var(--panel2);color:var(--cream);font-weight:700;letter-spacing:.05em}
+a.lnk,button.lnk{color:#9cc4ff;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 22px;margin:8px 0;background:var(--panel);padding:14px 18px;border:2px solid var(--line)}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0}
+.split{display:grid;grid-template-columns:17em minmax(0,1fr);gap:18px;align-items:start}
+.tlist{background:var(--panel);border:2px solid var(--line);max-height:76vh;overflow:auto}
+.tlist button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:8px 10px;min-height:40px;
+  background:none;color:var(--text);border:0;border-bottom:1px solid var(--line);cursor:pointer}
+.tlist button:hover{background:var(--panel2)}
+.tlist button.on{background:var(--sel);color:#fff;box-shadow:inset 4px 0 0 #fff;font-weight:700}
+.tlist .gh{padding:6px 10px;background:var(--panel2);color:var(--muted);font-size:.75em;letter-spacing:.06em}
+.sw{display:inline-block;width:22px;height:22px;border:2px solid #fff;vertical-align:middle;margin-right:6px}
+.big{font-size:1.4em;font-weight:700}
+.bar{display:inline-block;width:6em;height:.7em;background:var(--bg);border:1px solid var(--line);vertical-align:middle}
+.bar i{display:block;height:100%;background:var(--grn)}
+.cards{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+.card{background:var(--panel);border:2px solid var(--line);padding:10px 16px;min-width:110px}
+.card b{display:block;font-size:1.4em} .card span{color:var(--muted);font-size:.82em}
+details.key{margin-top:18px;background:var(--panel);border:2px solid var(--line);padding:8px 14px}
+details.key summary{cursor:pointer;color:var(--cream)}
+details.key dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 18px;margin:8px 0 2px}
+details.key dt{color:var(--cream)} details.key dd{margin:0;color:var(--muted)}
+pre{background:var(--panel);border:2px solid var(--line);padding:10px;overflow:auto;max-height:260px;font-size:.8em}
+pre.repbox{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Consolas,Menlo,monospace;font-size:.85em;max-height:70vh;padding:12px;margin:10px 0;user-select:text}
+/* big screens: larger type so it reads from across a room */
+@media (min-width:1500px){ :root{--fs:19px} }
+@media (min-width:1800px){ :root{--fs:21px} }
+/* narrow windows: the menu becomes a row on top */
+@media (max-width:1000px){
+  main{padding:14px 14px 22px}
+  .split{grid-template-columns:1fr}
+  .tlist{max-height:30vh}
+}
+@media (max-width:900px){
+  #app{flex-direction:column;align-items:stretch}
+  #right{min-height:0;align-self:auto}
+}
+
+/* v0.3: online parts */
+input[type=text]{background:var(--bg);color:var(--text);border:2px solid var(--line);padding:8px 10px;min-height:44px;font:inherit}
+input.code-in{text-transform:uppercase;letter-spacing:.2em;width:12.5em;max-width:100%;font-family:Consolas,Menlo,monospace}
+input.name-in{width:min(24em,100%)}
+.codebig{display:inline-block;font-family:Consolas,Menlo,monospace;font-size:2.6em;font-weight:700;letter-spacing:.3em;color:var(--yel);background:var(--panel);border:2px solid var(--yel);padding:.1em .45em .1em .75em}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.danger{border-color:var(--red);color:var(--red)}
+
+.strike{text-decoration:line-through;color:var(--muted)}
+.subline{margin:.2em 0}
+.subline .btn{margin-left:.5em;padding:0 .6em}
+.aboutbox{white-space:pre-wrap;border:2px solid var(--line);padding:.8em;margin:.6em 0;max-width:46em;font:inherit}
+
+/* HQ 0.9: the home screen's collapsed extras */
+details.more{margin-top:20px;border:1px solid var(--line);border-radius:6px;padding:0 12px 12px}
+details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--muted);font-weight:700;letter-spacing:.04em;font-size:13px}
+
+/* HQ 0.9: uniforms */
+#lookCard canvas.uni{display:block;background:#2a7030;width:100%;max-width:340px;height:auto}
+#lookCard .pvrow{margin:8px 0}#lookCard .pvrow b{display:block;margin-bottom:4px}
+.btn.swb{display:inline-flex;align-items:center;gap:8px;min-height:48px;text-align:left}
+.btn.swb.on{outline:3px solid var(--yel)}
+.btn.swb .swbox{display:block;width:26px;height:26px;border:2px solid #fff;flex:none}
+.btn.swb small{color:var(--muted);font-size:11px}
+#lookCard .pal{background:#0a0f1d;padding:8px;margin:8px 0}
+#lookCard .palg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:6px 0}
+#lookCard .palg button.pk{min-width:44px;min-height:44px;padding:0;font-weight:700;font-size:18px;border:2px solid #fff;cursor:pointer}
+/* HQ 0.10: PLAYBOOK */
+.pbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:12px 0}
+.pbcard{display:flex;flex-direction:column;gap:4px;align-items:stretch;background:var(--panel);color:var(--text);border:2px solid var(--line);padding:6px;min-height:44px;cursor:pointer;text-align:left}
+.pbcard:hover,.pbcard:focus-visible{border-color:var(--yel)}
+.pbdia{display:block;width:100%;height:auto;max-width:100%}
+.pbname{font-weight:700;letter-spacing:.04em}
+.pbkind{color:var(--muted);font-size:.8em}
+.pbbig{max-width:560px;margin:10px 0}
+/* HQ 0.11: PLAYBOOK, DEFENSE */
+.dfcv{display:block;width:100%;height:auto;image-rendering:pixelated;background:#2a6034}
+.dfcard .dfcv{max-width:240px;margin:0 auto}
+.dfbig{position:relative;max-width:480px;margin:10px 0}
+.dfbig .dfcv{width:100%}
+.dfov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.dfkey{margin:6px 0 10px 18px;padding:0;color:var(--muted);font-size:.9em}
+#dfKeyBox{margin:8px 0}
+#dfKeyBox summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+
+/* ===== HQ 0.12: phone (under about 700 px) ===== */
+@media (max-width:700px){
+  #main{padding:12px 10px}
+  h1{font-size:1.35em}
+  .tbl th,.tbl td{white-space:normal;padding:.4em .45em}
+  .tbl .hm,.tbl th.hm,.tbl td.hm{display:none}
+  table.tbl.fixed{table-layout:auto}
+  .tbl .pbarw{display:none}
+  .cards{gap:8px}
+  .card{flex:1 1 40%;min-width:0;padding:8px 10px}
+  .row>select,.row>input[type=text]{max-width:100%}
+  .pbgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pbcard svg{width:100%;height:auto;max-height:110px}
+  #foot{padding:8px 10px}
+}
+
+/* HQ 0.18: the bracket board and the rank number */
+.rk{color:var(--yel);font-weight:700}
+.bkboard{margin-top:8px}.bksec{margin:10px 0 18px}.bksec.hot h3{color:var(--yel)}
+.bkw{display:flex;gap:18px;overflow-x:auto;padding-bottom:8px;align-items:stretch}
+.bkc{flex:none;min-width:230px;display:flex;flex-direction:column;gap:10px;justify-content:space-around}
+.bkh{color:var(--muted);font-size:.85em;letter-spacing:.08em;margin-bottom:2px}
+.bkg{border:2px solid var(--line);background:rgba(0,0,0,.25)}.bkg.tbd{opacity:.6}.bkg.bye{opacity:.85}
+.bkt{display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:.92em;min-height:34px}.bkt+.bkt{border-top:1px solid var(--line)}
+.bkt.w{color:var(--yel);font-weight:700}.bkt.me{background:rgba(255,212,0,.15)}
+.bks{flex:none;min-width:1.6em;text-align:right;color:var(--muted);font-size:.85em}.bkn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bksc{flex:none;min-width:2em;text-align:right}
+
+/* ===== HQ 0.20: the bright look ===== */
+.tbl tr.me td{background:#fff3c4}
+.msg.err{background:#fde8e8}.msg.warn{background:#fff4d9}.msg.ok{background:#e5f6ea}
+.tag.me,.rk,.bkt.w{color:#8a5a00}.tag.me{border-color:#d99a00}
+.bkg{background:#f6f9fe}.bkt.me{background:#fff0b8}
+a.lnk,button.lnk{color:#1f5fd6}
+.sw{border-color:#8a99bd}
+.btn{border-radius:8px}
+.btn.pri{color:#1a1a1a}
+.btn[aria-selected="true"],.btn[aria-pressed="true"],.btn[aria-selected="true"]:hover,.btn[aria-pressed="true"]:hover{background:var(--sel);color:#fff;border-color:var(--sel)}
+.panel,.card,.tlist,table.tbl,dl.kv,pre,details.key,.pbcard{box-shadow:0 1px 3px rgba(20,48,107,.08)}
+.panel,.card,.pbcard,dl.kv,pre,details.key,.drop,.msg{border-radius:8px}
+.pbcard:hover,.pbcard:focus-visible{border-color:var(--sel)}
+.codebig{color:#14306b;border-color:var(--sel)}
+.drop.over{border-color:var(--sel)}
+.tbl th{background:#e6edf8;color:#33436b}
+.tbl tr.sec td{background:#dbe6f7;color:#14306b}
+input[type=text]{border-radius:8px}
+footer{background:transparent}
+/* the top bar */
+#menu{position:sticky;top:0;z-index:20;background:#fff;border-bottom:2px solid var(--line);box-shadow:0 2px 10px rgba(20,48,107,.10)}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 22px;background:linear-gradient(90deg,#1747b0,#2a7de1);color:#fff}
+.topbar .brand{font-weight:800;letter-spacing:.1em;font-size:1.05em;color:#fff}
+.secs{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+.secb{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 20px;min-height:44px;font:inherit;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.secb:hover{background:rgba(255,255,255,.28)}
+.secb.on,.secb.on:hover{background:#fff;color:#1747b0;border-color:#fff}
+.acct{display:flex;align-items:center;gap:10px;font-size:.88em;color:#fff;margin-left:auto}
+.acct b{font-weight:700}
+.lnkb{background:none;border:0;padding:4px 6px;font:inherit;font-size:.85em;cursor:pointer;color:inherit;text-decoration:underline;min-height:32px}
+.lgwrap .lnkb{color:var(--muted)}
+.subnav{display:flex;align-items:center;gap:6px;padding:8px 22px;background:#fff;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.subnav .lgn{font-weight:800;color:var(--cream);margin:0 10px 0 12px;white-space:nowrap}
+.subnav .tab{flex:none;background:transparent;color:var(--text);border:0;border-bottom:4px solid transparent;padding:8px 12px;min-height:44px;font:inherit;font-weight:600;letter-spacing:.03em;cursor:pointer;white-space:nowrap}
+.subnav .tab:hover{background:var(--panel2)}
+.subnav .tab.on{color:var(--sel);border-bottom-color:var(--sel);font-weight:800}
+.subnav .tab.back{color:var(--muted);border-bottom-color:transparent;font-weight:700}
+/* the home: cards, one tap opens a league */
+.hero{background:#fff;border:2px solid var(--line);border-radius:12px;padding:22px 26px;margin:14px 0 20px;max-width:46em;box-shadow:0 2px 8px rgba(20,48,107,.08)}
+.hero h2{margin-top:0}
+.bigbtn{font-size:1.1em;padding:12px 26px;min-height:52px}
+.lgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(21em,100%),1fr));gap:16px;margin:14px 0}
+.lgwrap{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.lgcard{display:flex;align-items:center;gap:14px;width:100%;min-height:92px;padding:14px 16px;text-align:left;background:#fff;color:var(--text);border:2px solid var(--line);border-left:8px solid var(--sel);border-radius:12px;font:inherit;cursor:pointer;box-shadow:0 2px 6px rgba(20,48,107,.10);transition:transform .08s,box-shadow .08s}
+.lgcard:hover:not([disabled]),.lgcard:focus-visible{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,48,107,.18);border-color:var(--sel)}
+.lgcard[disabled]{opacity:.6;cursor:wait}
+.lgball{flex:none;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#2a7de1,#1747b0);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.5em}
+.lgtxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lgnm{font-weight:800;font-size:1.15em;color:var(--cream);overflow-wrap:anywhere}
+.lgsub{color:var(--muted);font-size:.8em;letter-spacing:.04em}
+.lgopen{flex:none;color:var(--sel);font-weight:800;letter-spacing:.08em;font-size:.9em}
+@media (max-width:700px){
+  .topbar{padding:8px 10px;gap:8px}.topbar .brand{display:none}.secs{gap:6px}.secb{padding:6px 14px}.acct{width:100%;justify-content:space-between;margin-left:0}
+  .subnav{padding:4px 8px}
+  main{padding:14px 12px 24px}
+}
+
+/* ---------- HQ 0.21: browsing (tabs, game cards, scoreboard, roster list, narrower pages) ---------- */
+.tabs2{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px;border-bottom:2px solid var(--line);padding-bottom:0}
+.t2{font:inherit;font-size:.85em;letter-spacing:.05em;font-weight:700;background:var(--panel2);color:var(--muted);border:2px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;padding:8px 14px;min-height:40px;cursor:pointer;margin-bottom:-2px}
+.t2:hover{background:#fff;color:var(--text)}
+.t2.on{background:var(--panel);color:var(--sel);border-color:var(--line);border-bottom:2px solid var(--panel);box-shadow:inset 0 3px 0 var(--sel)}
+.tabbody{background:var(--panel);border:2px solid var(--line);border-top:none;border-radius:0 0 8px 8px;padding:14px 16px 18px;min-width:0}
+.teampane{min-width:0}
+.split{grid-template-columns:15em minmax(0,1fr)}
+.split2{display:grid;grid-template-columns:19em minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
+.plist{background:var(--panel);border:2px solid var(--line);border-radius:8px;max-height:64vh;overflow:auto;min-width:0}
+.plist.tall{max-height:72vh}
+.plist .gh{padding:5px 10px;background:var(--panel2);color:var(--muted);font-size:.75em;letter-spacing:.06em;position:sticky;top:0}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;min-height:42px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font:inherit;cursor:pointer}
+.prow:hover{background:var(--panel2)}
+.prow.on{background:var(--sel);color:#fff;font-weight:700}
+.prow .pn{display:flex;flex-direction:column;min-width:0}
+.prow .pn small{color:var(--muted);font-weight:400;font-size:.78em}
+.prow.on .pn small{color:#dbe6ff}
+.prow .pv{font-weight:700;font-variant-numeric:tabular-nums}
+.pdetail{min-width:0;border:2px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font:inherit;font-size:.82em;font-weight:700;min-width:40px;min-height:36px;padding:4px 10px;border:2px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);cursor:pointer}
+.chip:hover{background:var(--panel2)}
+.chip.on{background:var(--sel);color:#fff;border-color:var(--sel)}
+.chip.dim{color:var(--muted);background:var(--panel2)} .chip.on.dim{color:#fff;background:var(--sel)}
+.chip.po{border-color:var(--yel)}
+.chiprow{display:flex;align-items:center;gap:10px;margin:8px 0}
+.ggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.gcard{display:block;text-align:left;font:inherit;background:var(--panel);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;min-width:0;box-shadow:0 1px 3px rgba(20,48,107,.08)}
+.gcard:hover{border-color:var(--sel);box-shadow:0 3px 10px rgba(31,95,214,.18)}
+.gcard.me{border-color:var(--yel);box-shadow:inset 4px 0 0 var(--yel)}
+.gcard .gt{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:1.02em}
+.gcard .gt b{font-size:1.3em;font-variant-numeric:tabular-nums}
+.gcard .gt.win{font-weight:700} .gcard .gt:not(.win) .gn{color:var(--muted)}
+.gcard .gfoot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-size:.78em;color:var(--muted);letter-spacing:.05em}
+.gcard .gopen{margin-left:auto;color:var(--sel);font-weight:700}
+.scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;background:linear-gradient(180deg,#fff,var(--panel2));border:2px solid var(--line);border-radius:12px;padding:16px 18px;margin:10px 0}
+.sbteam{text-align:center;min-width:0} .sbname{font-weight:700;font-size:1.1em} .sbsub{color:var(--muted);font-size:.78em;letter-spacing:.05em;margin:3px 0}
+.sbscore{font-size:3em;font-weight:800;color:var(--muted);line-height:1.1;font-variant-numeric:tabular-nums} .sbteam.win .sbscore{color:var(--cream)}
+.sbteam.win .sbname{color:var(--cream)}
+.sbmid{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:.85em}
+.btn.back2{margin:4px 0 0}
+table.cmp td.mid,table.cmp th.mid{text-align:center;color:var(--muted);font-size:.8em;letter-spacing:.05em}
+table.cmp td.bet{font-weight:800;color:var(--grn)}
+table.cmp td.n,table.cmp th.n{text-align:center}
+.tbl tr.gw td:first-child{box-shadow:inset 4px 0 0 var(--grn)} .tbl tr.gl td:first-child{box-shadow:inset 4px 0 0 var(--red)} .tbl tr.gu{color:var(--muted)}
+.tbl th.sortable{cursor:pointer} .tbl th.sortable:hover{color:var(--sel)}
+.gbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:10px;margin:10px 0}
+.gbtn{display:flex;flex-direction:column;gap:3px;text-align:left;font:inherit;background:var(--panel);color:var(--text);border:2px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
+.gbtn:hover{border-color:var(--sel)} .gbtn b{font-size:.75em;letter-spacing:.07em;color:var(--sel)} .gbtn span{font-size:.92em}
+ul.bul{margin:8px 0 8px 1.2em;padding:0} ul.bul li{margin:4px 0}
+details.rawbox pre{max-height:360px;overflow:auto;font-size:.8em;white-space:pre-wrap;word-break:break-word}
+details.season{margin:8px 0} details.season summary{font-weight:700;cursor:pointer}
+@media (max-width:900px){
+  .split2{grid-template-columns:1fr} .plist{max-height:40vh} .ggrid{grid-template-columns:1fr}
+  .scoreboard{grid-template-columns:1fr} .sbscore{font-size:2.4em}
+  .split{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="menu" aria-label="Screens"></nav>
+  <div id="right">
+    <main id="main"></main>
+    <footer id="foot"></footer>
+  </div>
+</div>
+<script id="admin-main">
+/* =====================================================================
+   PIXEL PIGSKIN ADMIN (HQ 0.24): ONE page, ONE Google sign-in, four tabs: REPORTS | BALANCE | LEAGUES AND LOGINS | HEALTH.
+   LOOK ONLY. Every call this page makes to the cloud is a READ (getDoc / getDocs). It has no write, delete or send call anywhere in it.
+   Firebase is loaded ONLY after a button press (SIGN IN WITH GOOGLE). Nothing is stored in this browser.
+   ===================================================================== */
+var CLOUD_CONFIG = {apiKey:"AIzaSyAp3vPyxdsRs7LRcc_iPQRQVNDXJ9W6GUI",authDomain:"pixel-pigskin.firebaseapp.com",projectId:"pixel-pigskin",storageBucket:"pixel-pigskin.firebasestorage.app",messagingSenderId:"1094292197633",appId:"1:1094292197633:web:bb836df9bd720f33140b00"};
+var SDK_BASE = 'https://www.gstatic.com/firebasejs/';
+var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
+var APP_NAME = 'hq-admin';
+var ADMIN_VERSION = '0.24';
+var FREE = {reads:50000, writes:20000, deletes:20000, gib:1};       /* the Spark (free) plan, as assumed: the Firebase console Usage page has the real numbers */
+var REP_LIMIT = 50, BAL_CAP = 10000, PAGE = 500, QUIET_DAYS = 14, WEEK_BX_MAX = 39000, DOC_MAX = 1048576;
+var LINKS = {
+  usage: 'https://console.firebase.google.com/project/pixel-pigskin/usage',
+  auth: 'https://console.firebase.google.com/project/pixel-pigskin/authentication/users',
+  data: 'https://console.firebase.google.com/project/pixel-pigskin/firestore/data',
+  rules: 'https://console.firebase.google.com/project/pixel-pigskin/firestore/rules'
+};
+var TABS = [['reports', 'REPORTS'], ['balance', 'BALANCE'], ['leagues', 'LEAGUES AND LOGINS'], ['health', 'HEALTH']];
+
+/* ---------- small helpers (the page is built from text nodes only: a strange name in the cloud can never run as code) ---------- */
+function add(n, kids){
+  if (kids == null || kids === false) return n;
+  if (!Array.isArray(kids)) kids = [kids];
+  kids.forEach(function(c){
+    if (c == null || c === false) return;
+    if (Array.isArray(c)) add(n, c);
+    else n.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c)));
+  });
+  return n;
+}
+function el(tagName, attrs, kids){
+  var n = document.createElement(tagName);
+  if (attrs) Object.keys(attrs).forEach(function(k){
+    var v = attrs[k];
+    if (v == null || v === false) return;
+    if (k === 'class') n.className = v;
+    else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  });
+  return add(n, kids);
+}
+function tag(text, cls){ return el('span', {class:'tag ' + (cls || '')}, text); }
+function isNum(x){ return typeof x === 'number' && isFinite(x); }
+function isObj(x){ return x && typeof x === 'object' && !Array.isArray(x); }
+function str(x, d){ return (typeof x === 'string' && x) ? x : (isNum(x) ? String(x) : (d || '')); }
+function cards(list){ return el('div', {class:'cards'}, list.map(function(c){ return el('div', {class:'card'}, [el('b', null, c[1]), el('span', null, c[0])]); })); }
+function table(cols, rows, opt){
+  opt = opt || {};
+  var tb = el('table', {class:'tbl', id:opt.id || null}), tr = el('tr');
+  cols.forEach(function(c){ tr.appendChild(el('th', {class:(c.n ? 'n' : '') + (c.hm ? ' hm' : '')}, c.h)); });
+  tb.appendChild(el('thead', null, tr));
+  var body = el('tbody');
+  rows.forEach(function(r, i){
+    var row = el('tr', {class:opt.click ? 'click' : null});
+    if (opt.click) row.addEventListener('click', function(){ opt.click(r); });
+    cols.forEach(function(c){ row.appendChild(el('td', {class:(c.n ? 'n' : '') + (c.hm ? ' hm' : '')}, c.v(r, i))); });
+    body.appendChild(row);
+  });
+  tb.appendChild(body);
+  return el('div', {class:'wrap'}, tb);
+}
+function brTabs(id, list, cur, pick){
+  return el('div', {class:'tabs2', id:id, role:'tablist'}, list.map(function(x){
+    return el('button', {type:'button', role:'tab', class:'t2' + (x[0] === cur ? ' on' : ''), 'data-tab':x[0], 'aria-selected':x[0] === cur ? 'true' : 'false', onclick:function(){ pick(x[0]); }}, x[1]);
+  }));
+}
+function p2(n){ return (n < 10 ? '0' : '') + n; }
+function when(t, secs){
+  if (!isNum(t) || t <= 0) return '-';
+  var d = new Date(t); if (isNaN(d.getTime())) return '-';
+  var s = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  if (secs){ var o = -d.getTimezoneOffset(), a = Math.abs(o); s += ':' + p2(d.getSeconds()) + ' (UTC' + (o < 0 ? '-' : '+') + p2(Math.floor(a / 60)) + ':' + p2(a % 60) + ')'; }
+  return s;
+}
+function dayOf(t){ var d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function cut(s, n){ s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '...' : s; }
+function ago(t, now){
+  if (!isNum(t) || t <= 0) return '-';
+  var s = Math.max(0, Math.round(((now || Date.now()) - t) / 1000));
+  if (s < 90) return s + ' SEC AGO'; if (s < 5400) return Math.round(s / 60) + ' MIN AGO';
+  if (s < 129600) return Math.round(s / 3600) + ' HOURS AGO'; return Math.round(s / 86400) + ' DAYS AGO';
+}
+function classify(e){
+  var c = String((e && (e.code || e.name)) || ''), m = String((e && e.message) || '');
+  if (/permission-denied|PERMISSION_DENIED|unauthenticated/i.test(c + ' ' + m)) return 'denied';
+  if (/resource-exhausted|quota/i.test(c + ' ' + m)) return 'quota';
+  if (/unavailable|deadline-exceeded|network|offline|failed to fetch|timeout/i.test(c + ' ' + m)) return 'net';
+  return 'other';
+}
+function errText(e){
+  var k = classify(e);
+  if (k === 'denied') return 'The cloud refused this read. Either this is not the right Google account, or the rules that allow it are not published yet.';
+  if (k === 'quota') return 'The free daily limit of the cloud was reached. Nothing is lost; try again tomorrow.';
+  if (k === 'net') return 'The connection to the cloud failed. Check the internet connection and try again.';
+  return 'The cloud reported a problem.' + (e && e.message ? ' (' + cut(e.message, 160) + ')' : '');
+}
+
+/* ---------- state ---------- */
+function fresh(){ return {
+  auth:{kind:'none'}, tab:'reports', busy:null, msg:null, reads:0,
+  rp:{status:'idle', rows:[], sel:null, note:null},
+  bal:{status:'idle', note:null, src:null, rows:[], stats:null, progress:0, at:0},
+  lg:{status:'idle', rows:[], note:null, at:0},
+  hl:{status:'idle', rtt:[], probes:[], weeks:[], at:0, note:null}
+}; }
+var state = fresh();
+
+/* ---------- Firebase: loaded on a button press only ---------- */
+function sdkImport(url){ return (typeof window.__hqImport === 'function') ? window.__hqImport(url) : import(url); }
+var FB = {sdk:null, loading:null, watch:false};
+function loadSdk(){
+  if (FB.sdk) return Promise.resolve(FB.sdk);
+  if (!FB.loading) FB.loading = (async function(){
+    var base = SDK_BASE + CLOUD_SDK_VERSION + '/';
+    var mods = await Promise.all([sdkImport(base + 'firebase-app.js'), sdkImport(base + 'firebase-auth.js'), sdkImport(base + 'firebase-firestore.js')]);
+    var A = mods[0], F = mods[1], X = mods[2];
+    var app = A.initializeApp(CLOUD_CONFIG, APP_NAME), auth = F.getAuth(app), db = X.getFirestore(app);
+    try { X.setLogLevel('silent'); } catch (e){}
+    try {   /* local testing only: ?cloudemu=<firestore port>:<auth port>, honoured on localhost and nowhere else */
+      var q = location.hostname === 'localhost' ? new URLSearchParams(location.search).get('cloudemu') : null;
+      if (q){ var pp = q.split(':'); F.connectAuthEmulator(auth, 'http://127.0.0.1:' + (+pp[1] || 9099), {disableWarnings:true}); X.connectFirestoreEmulator(db, '127.0.0.1', +pp[0] || 8080); }
+    } catch (e){}
+    FB.sdk = {A:A, F:F, X:X, app:app, auth:auth, db:db};
+    return FB.sdk;
+  })().catch(function(e){ FB.loading = null; throw e; });
+  return FB.loading;
+}
+function authFromUser(u){
+  if (!u) return {kind:'none'};
+  var g = !u.isAnonymous && (u.providerData || []).some(function(p){ return p && p.providerId === 'google.com'; });
+  return {kind:u.isAnonymous ? 'anon' : (g ? 'google' : 'other'), uid:u.uid, email:u.email || null, name:u.displayName || null};
+}
+async function signIn(){
+  var sdk = await loadSdk();
+  if (sdk.auth.authStateReady) await sdk.auth.authStateReady();
+  var u = sdk.auth.currentUser;
+  if (!u || authFromUser(u).kind !== 'google'){
+    var provider = new sdk.F.GoogleAuthProvider(); provider.setCustomParameters({prompt:'select_account'});
+    u = (await sdk.F.signInWithPopup(sdk.auth, provider)).user;
+  }
+  var keep = state.reads; state = fresh(); state.reads = keep; state.auth = authFromUser(u);
+  if (!FB.watch){ FB.watch = true;
+    sdk.F.onAuthStateChanged(sdk.auth, function(u2){ if (!u2 && state.auth.kind !== 'none'){ state = fresh(); render(); } }); }
+}
+async function signOutNow(){
+  if (FB.sdk){ try { await FB.sdk.F.signOut(FB.sdk.auth); } catch (e){} }
+  state = fresh(); render();
+}
+async function runBusy(text, fn){
+  if (state.busy) return;
+  state.busy = text; state.msg = null; render();
+  try { await fn(); } catch (e){ state.msg = {kind:'err', text:errText(e)}; } finally { state.busy = null; render(); }
+}
+/* the ONE way this page reads: every document it gets back is counted against this session's read total */
+async function readDocs(q){
+  var X = FB.sdk.X, snap = await X.getDocs(q);
+  state.reads += Math.max(1, snap.docs.length);
+  return snap;
+}
+async function readDoc(path){
+  var X = FB.sdk.X, snap = await X.getDoc(X.doc(FB.sdk.db, path));
+  state.reads += 1;
+  return snap;
+}
+
+/* ===================== REPORTS ===================== */
+function repParse(txt){
+  var lines = String(txt || '').split(/\r?\n/), i = 1;
+  while (i < lines.length && !lines[i].trim()) i++;
+  var first = (lines[i] || '').trim().replace(/^WHAT HAPPENED:\s*/i, ''), errLine = null, n = 0, firstErr = '';
+  lines.forEach(function(l){
+    if (errLine === null && /^ERRORS:/.test(l)) errLine = l.trim();
+    else { var m = /^ERROR (\d+):\s*(.*)$/.exec(l); if (m){ n++; if (!firstErr) firstErr = m[2]; } }
+  });
+  var errs = errLine || (n ? 'ERRORS: ' + n + '. FIRST: ' + firstErr : '');
+  return {title:(lines[0] || '').trim(), first:cut(first, 140), errs:cut(errs, 100)};
+}
+function repNorm(id, d){
+  d = isObj(d) ? d : {};
+  var txt = typeof d.txt === 'string' ? d.txt : '', p = repParse(txt);
+  return {id:id, t:isNum(d.t) ? d.t : 0, v:cut(str(d.v, '-'), 12), by:cut(str(d.by, '-'), 12), txt:txt, title:p.title, first:p.first, errs:p.errs};
+}
+function repErrCount(r){ var e = r.errs || '', m = /^ERRORS?:\s*(\d+)/i.exec(e); return m ? +m[1] : (!e || /^ERRORS?:\s*(NONE|0)\b/i.test(e) ? 0 : 1); }
+async function loadReports(){
+  var rp = state.rp, uid = state.auth.uid;
+  if (rp.status === 'loading' || state.auth.kind !== 'google') return;
+  rp.status = 'loading'; rp.note = null;
+  try {
+    var X = FB.sdk.X;
+    var snap = await readDocs(X.query(X.collection(FB.sdk.db, 'users/' + uid + '/reports'), X.orderBy('t', 'desc'), X.limit(REP_LIMIT)));
+    if (state.rp !== rp) return;
+    rp.rows = snap.docs.map(function(d){ return repNorm(d.id, d.data()); }).sort(function(a, b){ return (b.t - a.t) || (a.id < b.id ? 1 : (a.id > b.id ? -1 : 0)); }).slice(0, REP_LIMIT);
+    rp.status = 'ok'; rp.at = Date.now();
+  } catch (e){
+    if (state.rp !== rp) return;
+    var k = classify(e); rp.rows = []; rp.status = k === 'denied' ? 'refused' : (k === 'net' ? 'net' : 'other'); rp.note = errText(e);
+  }
+  if (state.tab === 'reports') render();
+}
+function repSelect(){ try { var b = document.getElementById('repText'), r = document.createRange(); r.selectNodeContents(b); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e){} }
+/* COPY is a browser clipboard action only: it changes nothing in the cloud */
+function repCopy(txt, note){
+  function say(ok){ note.textContent = ok ? 'COPIED.' : 'COULD NOT COPY. THE TEXT IS SELECTED: PRESS CTRL+C.'; }
+  try { if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ say(true); }, function(){ repSelect(); say(false); }); return; } } catch (e){}
+  repSelect(); say(false);
+}
+/* the digest of the loaded reports: how the game is doing out in the field */
+function repDigest(rows){
+  var byV = {}, byBy = {}, byDay = {}, errAll = 0, withErr = 0, last = 0;
+  rows.forEach(function(r){
+    var n = repErrCount(r); errAll += n; if (n) withErr++;
+    var v = byV[r.v] = byV[r.v] || {v:r.v, n:0, e:0, t:0}; v.n++; if (n) v.e++; if (r.t > v.t) v.t = r.t;
+    byBy[r.by] = (byBy[r.by] || 0) + 1;
+    if (r.t > 0){ var dd = dayOf(r.t), d = byDay[dd] = byDay[dd] || {d:dd, n:0, e:0}; d.n++; if (n) d.e++; if (r.t > last) last = r.t; }
+  });
+  var vs = Object.keys(byV).map(function(k){ return byV[k]; }).sort(function(a, b){ return b.t - a.t; });
+  var days = Object.keys(byDay).sort().reverse().map(function(k){ return byDay[k]; }).slice(0, 10);
+  return {n:rows.length, withErr:withErr, errAll:errAll, last:last, phones:Object.keys(byBy).length, versions:vs, days:days};
+}
+function vReports(main){
+  add(main, [el('h1', null, 'REPORTS'), el('p', {class:'sub'}, 'The reports your phone sent with SEND TO ME (Settings > Device > SEND REPORT). Look only: nothing here changes or sends anything.')]);
+  var rp = state.rp;
+  if (rp.status === 'idle') loadReports();
+  var sel = null; if (rp.sel != null) rp.rows.forEach(function(r){ if (r.id === rp.sel) sel = r; }); if (!sel) rp.sel = null;
+  if (sel) return vReportOne(main, sel);
+  var loading = rp.status === 'loading';
+  add(main, el('div', {class:'row'}, el('button', {type:'button', class:'btn', id:'btnRepRefresh', disabled:loading, onclick:function(){ rp.status = 'idle'; render(); }}, 'REFRESH LIST')));
+  if (loading) return add(main, el('div', {class:'msg warn', id:'repBusy', role:'status'}, 'Reading your reports...'));
+  if (rp.status === 'refused') return add(main, el('div', {class:'msg err', id:'repRefused', role:'alert'}, [el('b', null, 'THE REPORTS RULES MAY NOT BE PUBLISHED YET'),
+    el('p', null, 'The cloud refused to show your reports. Publish the reports rules in the Firebase console (Firestore, Rules, replace all, Publish), then press REFRESH LIST. Also check that this is the Google account the phone was signed in with.')]));
+  if (rp.status === 'net') return add(main, el('div', {class:'msg err', id:'repNet', role:'alert'}, 'The connection to the cloud failed. Check the internet connection and press REFRESH LIST.'));
+  if (rp.status === 'other') return add(main, el('div', {class:'msg err', id:'repErr', role:'alert'}, 'The reports could not be read. ' + str(rp.note, '')));
+  if (!rp.rows.length) return add(main, el('p', {class:'note', id:'repEmpty'}, 'No reports yet. Send one from the phone: Settings > Device > SEND REPORT > SEND TO ME.'));
+  var dg = repDigest(rp.rows);
+  add(main, [el('h2', null, 'DIGEST'), el('p', {class:'note'}, 'Worked out from the ' + dg.n + ' newest reports below (at most ' + REP_LIMIT + ').'),
+    el('div', {id:'repDigest'}, [cards([['REPORTS', String(dg.n)], ['WITH ERRORS', String(dg.withErr)], ['ERRORS IN ALL', String(dg.errAll)], ['PHONES', String(dg.phones)], ['LAST REPORT', when(dg.last, false)]]),
+      table([{h:'GAME VERSION', v:function(r){ return r.v; }}, {h:'REPORTS', n:true, v:function(r){ return String(r.n); }}, {h:'WITH ERRORS', n:true, v:function(r){ return String(r.e); }}, {h:'LAST', hm:true, v:function(r){ return when(r.t, false); }}], dg.versions, {id:'repByVersion'}),
+      table([{h:'DAY', v:function(r){ return r.d; }}, {h:'REPORTS', n:true, v:function(r){ return String(r.n); }}, {h:'WITH ERRORS', n:true, v:function(r){ return String(r.e); }}], dg.days, {id:'repByDay'})])]);
+  add(main, [el('h2', null, 'ALL REPORTS'), el('p', {class:'note', id:'repCount'}, rp.rows.length + ' report' + (rp.rows.length === 1 ? '' : 's') + ', newest first. Tap one to read it.')]);
+  add(main, table([
+    {h:'SENT', v:function(r){ return when(r.t, false); }},
+    {h:'V', v:function(r){ return r.v; }},
+    {h:'PHONE', hm:true, v:function(r){ return r.by; }},
+    {h:'WHAT HAPPENED', v:function(r){ return r.first || '-'; }},
+    {h:'ERRORS', v:function(r){ return r.errs || '-'; }},
+    {h:'', v:function(r){ return el('button', {type:'button', class:'btn', 'data-rep':r.id, onclick:function(e){ e.stopPropagation(); rp.sel = r.id; render(); window.scrollTo(0, 0); }}, 'OPEN'); }}
+  ], rp.rows, {id:'repList', click:function(r){ rp.sel = r.id; render(); window.scrollTo(0, 0); }}));
+}
+function vReportOne(main, r){
+  var rp = state.rp, note = el('span', {class:'note', id:'repCopyNote', role:'status'});
+  add(main, el('div', {class:'row'}, [
+    el('button', {type:'button', class:'btn', id:'btnRepBack', onclick:function(){ rp.sel = null; render(); window.scrollTo(0, 0); }}, 'BACK TO THE LIST'),
+    el('button', {type:'button', class:'btn pri', id:'btnRepCopy', onclick:function(){ repCopy(r.txt, note); }}, 'COPY'), note]));
+  add(main, el('p', {class:'note', id:'repMeta'}, 'SENT ' + when(r.t, true) + '. APP VERSION ' + r.v + '. PHONE ' + r.by + '. ' + r.txt.length + ' CHARACTERS.'));
+  add(main, el('pre', {class:'repbox', id:'repText', tabindex:'0', 'aria-label':'The full report'}, r.txt || '(THIS REPORT HAS NO TEXT)'));
+}
+
+/* ===================== BALANCE (game-play balance numbers from the gameStats games) ===================== */
+/* The same reading as tools/export-stats.mjs: the 31 numbers of r (s: 1) or d.g (s: 2), duplicates dropped, testers named T1, T2 ... (the uid never shown). */
+var COLS = ['season', 'week', 'opp', 'home', 'pts_for', 'pts_against', 'overtime', 'level', 'speed_step', 'defense_on',
+  'first_downs', 'turnovers', 'sacks', 'completions', 'attempts', 'pass_yds', 'pass_td', 'interceptions',
+  'rush_att', 'rush_yds', 'rush_td', 'fg_made', 'fg_tried',
+  'rusher_slot', 'rusher_att', 'rusher_yds', 'rusher_td', 'receiver_slot', 'catches', 'rec_yds', 'rec_td'];
+var CI = {}; COLS.forEach(function(c, i){ CI[c] = i; });
+function msOf(t){
+  if (t == null) return null;
+  if (typeof t.toMillis === 'function') return t.toMillis();
+  if (t instanceof Date) return t.getTime();
+  if (typeof t === 'number' && isFinite(t)) return t;
+  var s = t.seconds != null ? t.seconds : t._seconds;
+  if (typeof s === 'number') return s * 1000 + Math.floor(((t.nanoseconds != null ? t.nanoseconds : t._nanoseconds) || 0) / 1e6);
+  return null;
+}
+function prepare(docs){
+  var stats = {read:docs.length, malformed:0, dupSameLeague:0, dupOtherLeague:0, dSkipped:0}, ok = [];
+  docs.forEach(function(d){
+    var x = d.data || {}, t = msOf(x.t);
+    var base = {id:d.id, t:t, u:x.u, l:typeof x.l === 'string' ? x.l : '', v:typeof x.v === 'string' ? x.v : '?', f:typeof x.f === 'string' ? x.f : '?'};
+    if (x.s === 2 || typeof x.d === 'string'){
+      if (typeof x.d !== 'string' || t == null || typeof x.u !== 'string'){ stats.malformed++; return; }
+      var det = null; try { det = JSON.parse(x.d); } catch (e){ det = null; }
+      if (!det || typeof det !== 'object' || Array.isArray(det)){ stats.dSkipped++; return; }
+      var gx = det.g && typeof det.g === 'object' ? det.g : {}, r2 = COLS.map(function(c){ return gx[c]; });
+      base.s = 2; base.d = det; base.key = 'd:' + x.d; base.r = r2.every(isNum) ? r2 : null; base.x = isNum(gx.credits_spent) ? Math.round(gx.credits_spent) : -1; ok.push(base); return;
+    }
+    var r = x.r;
+    if (!Array.isArray(r) || r.length !== 31 || !r.every(isNum) || t == null || typeof x.u !== 'string'){ stats.malformed++; return; }
+    base.s = 1; base.r = r; base.key = 'r:' + JSON.stringify(r); base.x = isNum(x.x) ? Math.round(x.x) : -1; ok.push(base);
+  });
+  ok.sort(function(a, b){ return (a.t - b.t) || (a.id < b.id ? -1 : (a.id > b.id ? 1 : 0)); });
+  var seen = {}, rows = [];
+  ok.forEach(function(g){
+    var first = seen[g.key];
+    if (first){ if (first.l === g.l) stats.dupSameLeague++; else stats.dupOtherLeague++; return; }
+    seen[g.key] = g; rows.push(g);
+  });
+  var alias = {}, nAlias = 0;
+  rows.forEach(function(g){ if (!(g.u in alias)) alias[g.u] = 'T' + (++nAlias); g.tester = alias[g.u]; });
+  stats.kept = rows.length; stats.testers = nAlias; stats.s1 = rows.filter(function(g){ return g.s === 1; }).length; stats.s2 = rows.filter(function(g){ return g.s === 2; }).length;
+  return {rows:rows, stats:stats};
+}
+function csvCell(v){
+  var s = String(v);
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function toCsv(rows){
+  var head = COLS.concat(['credits_spent', 'version', 'format', 'tester', 'time_utc']);
+  return [head.join(',')].concat(rows.filter(function(g){ return g.r; }).map(function(g){
+    return g.r.concat([g.x, g.v, g.f, g.tester, new Date(g.t).toISOString()]).map(csvCell).join(','); })).join('\n') + '\n';
+}
+function toJsonl(rows){
+  return rows.map(function(g){ return JSON.stringify(g.s === 2 ? {s:2, tester:g.tester, time:new Date(g.t).toISOString(), v:g.v, f:g.f, d:g.d}
+    : {s:1, tester:g.tester, time:new Date(g.t).toISOString(), v:g.v, f:g.f, r:g.r, x:g.x}); }).join('\n') + (rows.length ? '\n' : '');
+}
+var BANDS = ['under 20', '20 to 59', '60 and up', 'unknown (-1)'];
+function bandOf(x){ return x < 0 ? 'unknown (-1)' : x < 20 ? 'under 20' : x < 60 ? '20 to 59' : '60 and up'; }
+function fmtName(f){ return f === 'n' ? 'NFL' : f === 'c' ? 'college' : f === 'k' ? 'classic' : f === 's' ? 'Standard' : f; }
+function agg(list){
+  var n = list.length, sum = function(c){ return list.reduce(function(a, g){ return a + g.r[CI[c]]; }, 0); };
+  var w = list.reduce(function(a, g){ return a + (g.r[CI.pts_for] > g.r[CI.pts_against] ? 1 : (g.r[CI.pts_for] === g.r[CI.pts_against] ? 0.5 : 0)); }, 0);
+  return {n:n, pf:sum('pts_for') / n, pa:sum('pts_against') / n, py:sum('pass_yds') / n, ry:sum('rush_yds') / n, to:sum('turnovers') / n, win:100 * w / n};
+}
+function balKey(g){ return 'v' + g.v + '  level ' + g.r[CI.level] + '  ' + fmtName(g.f); }
+function balGroups(rows){
+  var keys = []; rows.forEach(function(g){ var k = balKey(g); if (keys.indexOf(k) < 0) keys.push(k); });
+  keys.sort(function(a, b){ var A = rows.filter(function(g){ return balKey(g) === a; })[0], B = rows.filter(function(g){ return balKey(g) === b; })[0];
+    return (A.v < B.v ? -1 : (A.v > B.v ? 1 : 0)) || (A.r[CI.level] - B.r[CI.level]) || (A.f < B.f ? -1 : (A.f > B.f ? 1 : 0)); });
+  return keys;
+}
+function balTable(id, groups){
+  var body = groups.filter(function(g){ return g[1].length; }).map(function(g){ var a = agg(g[1]); a.label = g[0]; return a; });
+  return table([{h:'GROUP', v:function(a){ return a.label; }}, {h:'GAMES', n:true, v:function(a){ return String(a.n); }}, {h:'PTS FOR', n:true, v:function(a){ return a.pf.toFixed(1); }},
+    {h:'PTS AGAINST', n:true, v:function(a){ return a.pa.toFixed(1); }}, {h:'PASS YDS', n:true, v:function(a){ return a.py.toFixed(1); }}, {h:'RUSH YDS', n:true, v:function(a){ return a.ry.toFixed(1); }},
+    {h:'TURNOVERS', n:true, v:function(a){ return a.to.toFixed(2); }}, {h:'WIN %', n:true, v:function(a){ return a.win.toFixed(0); }}], body, {id:id});
+}
+function tpBand(v){ return v < 0 ? 'below 0' : v === 0 ? '0' : v <= 50 ? '1 to 50' : '51 or more'; }
+async function loadBalanceLive(){
+  var b = state.bal, X = FB.sdk.X, docs = [], last = null;
+  b.status = 'loading'; b.note = null; b.progress = 0; b.src = 'cloud'; render();
+  try {
+    for (;;){
+      var cs = [X.collection(FB.sdk.db, 'gameStats'), X.orderBy(X.documentId()), X.limit(PAGE)];
+      if (last) cs.push(X.startAfter(last));
+      var snap = await readDocs(X.query.apply(X, cs));
+      snap.docs.forEach(function(d){ docs.push({id:d.id, data:d.data()}); });
+      b.progress = docs.length; if (state.tab === 'balance') render();
+      if (snap.docs.length < PAGE) break;
+      last = snap.docs[snap.docs.length - 1];
+      if (docs.length >= BAL_CAP){ b.capped = true; break; }
+    }
+    finishBalance(docs, false);
+  } catch (e){
+    var k = classify(e); b.status = k === 'denied' ? 'refused' : (k === 'net' ? 'net' : 'other'); b.note = errText(e); b.rows = []; b.stats = null;
+  }
+  if (state.tab === 'balance') render();
+}
+function finishBalance(docs, keepNames){
+  var b = state.bal, pr = prepare(docs);
+  if (keepNames) pr.rows.forEach(function(g){ g.tester = String(g.u); });
+  b.rows = pr.rows; b.stats = pr.stats; b.status = 'ok'; b.at = Date.now();
+}
+/* a CSV (the export tool's pixel-pigskin-stats.csv) or a JSONL (pixel-pigskin-games.jsonl) opened from this computer: no cloud, no rules needed */
+function csvLines(text){
+  var out = [], cur = [], cell = '', q = false;
+  for (var i = 0; i < text.length; i++){
+    var ch = text[i];
+    if (q){ if (ch === '"'){ if (text[i + 1] === '"'){ cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ','){ cur.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r'){ if (ch === '\r' && text[i + 1] === '\n') i++; cur.push(cell); cell = ''; if (cur.length > 1 || cur[0] !== '') out.push(cur); cur = []; }
+    else cell += ch;
+  }
+  if (cell !== '' || cur.length){ cur.push(cell); out.push(cur); }
+  return out;
+}
+function docsFromFile(name, text){
+  var docs = [], bad = 0;
+  if (/\.jsonl?$|\.txt$/i.test(name) && !/\.csv$/i.test(name)){
+    text.split(/\r?\n/).forEach(function(line, i){
+      if (!line.trim()) return;
+      var o; try { o = JSON.parse(line); } catch (e){ bad++; return; }
+      if (!isObj(o)){ bad++; return; }
+      var t = Date.parse(o.time);
+      if (o.s === 2 && isObj(o.d)) docs.push({id:'f' + i, data:{s:2, d:JSON.stringify(o.d), t:t, u:str(o.tester, '?'), l:'', v:str(o.v, '?'), f:str(o.f, '?')}});
+      else docs.push({id:'f' + i, data:{s:1, r:o.r, x:o.x, t:t, u:str(o.tester, '?'), l:'', v:str(o.v, '?'), f:str(o.f, '?')}});
+    });
+  } else {
+    var lines = csvLines(text), head = lines.shift() || [];
+    var ix = {}; head.forEach(function(h, i){ ix[h] = i; });
+    lines.forEach(function(c, i){
+      var r = COLS.map(function(k){ return Number(c[ix[k]]); });
+      docs.push({id:'f' + i, data:{s:1, r:r, x:ix.credits_spent != null ? Number(c[ix.credits_spent]) : -1, t:Date.parse(c[ix.time_utc]), u:str(c[ix.tester], '?'), l:'', v:str(c[ix.version], '?'), f:str(c[ix.format], '?')}});
+    });
+  }
+  return {docs:docs, bad:bad};
+}
+function openBalanceFile(file){
+  var b = state.bal, rd = new FileReader();
+  b.status = 'loading'; b.note = null; b.src = 'file'; b.fileName = file.name; render();
+  rd.onload = function(){
+    try { var res = docsFromFile(file.name, String(rd.result || '')); finishBalance(res.docs, true); b.stats.unreadable = res.bad; }
+    catch (e){ b.status = 'other'; b.note = 'That file could not be read as a stats CSV or JSONL.'; }
+    render();
+  };
+  rd.onerror = function(){ b.status = 'other'; b.note = 'That file could not be read.'; render(); };
+  rd.readAsText(file);
+}
+function download(name, text, type){
+  try { var u = URL.createObjectURL(new Blob([text], {type:type})), a = el('a', {href:u, download:name}); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 1000); } catch (e){}
+}
+function vBalance(main){
+  var b = state.bal;
+  add(main, [el('h1', null, 'BALANCE'), el('p', {class:'sub'}, 'Game-play balance numbers from the games the phones sent (the gameStats collection): points, yards and turnovers per game and the win rate, by game version, level and format, and by credits spent. Look only.')]);
+  var loading = b.status === 'loading';
+  add(main, el('div', {class:'row'}, [
+    el('button', {type:'button', class:'btn pri', id:'btnBalLive', disabled:loading || !!state.busy, onclick:function(){ loadBalanceLive(); }}, 'READ FROM THE CLOUD'),
+    el('label', {class:'btn', id:'lblBalFile'}, ['OPEN A FILE (CSV OR JSONL)', el('input', {type:'file', id:'inBalFile', accept:'.csv,.jsonl,.json,.txt', style:'display:none', onchange:function(e){ var f = e.target.files && e.target.files[0]; if (f) openBalanceFile(f); }})])]));
+  add(main, el('p', {class:'note', id:'balCost'}, 'READ FROM THE CLOUD reads every game once (500 at a time, at most ' + BAL_CAP + '): each game counts as one read against the free daily limit. It works only once the owner-only read rule for gameStats is published (see the prompt for the Build chat). OPEN A FILE needs no rules and no reads: use the CSV or JSONL the export tool wrote.'));
+  if (b.status === 'idle') return add(main, el('p', {class:'note', id:'balIdle'}, 'Nothing loaded yet. Pick a source above.'));
+  if (loading) return add(main, el('div', {class:'msg warn', id:'balBusy', role:'status'}, b.src === 'cloud' ? 'Reading the games... ' + b.progress + ' so far.' : 'Reading the file...'));
+  if (b.status === 'refused') return add(main, el('div', {class:'msg err', id:'balRefused', role:'alert'}, [el('b', null, 'THE CLOUD DOES NOT SHOW THE GAMES TO THIS ACCOUNT YET'),
+    el('p', null, 'The gameStats collection can only be written by the phones; reading it needs an owner-only read rule, which is not published (or this is not the owner account). Until then use OPEN A FILE with the export tool\'s CSV or JSONL.')]));
+  if (b.status === 'net' || b.status === 'other') return add(main, el('div', {class:'msg err', id:'balErr', role:'alert'}, str(b.note, 'The games could not be read.')));
+  var st = b.stats, rows = b.rows.filter(function(g){ return g.r; });
+  add(main, [el('h2', null, 'WHAT WAS READ'), el('div', {id:'balStats'}, cards([['READ', String(st.read)], ['KEPT', String(st.kept)], ['DUPLICATES DROPPED', String(st.dupSameLeague + st.dupOtherLeague)], ['UNREADABLE', String(st.malformed + st.dSkipped + (st.unreadable || 0))],
+    ['OLD SHAPE (S 1)', String(st.s1)], ['NEW SHAPE (S 2)', String(st.s2)], ['TESTERS', String(st.testers)]])),
+    el('p', {class:'note'}, (b.src === 'cloud' ? 'From the cloud' + (b.capped ? ' (stopped at ' + BAL_CAP + ' games: more exist)' : '') : 'From the file ' + str(b.fileName, '')) + ', ' + when(b.at, false) + '. Testers are named T1, T2 ...; no account id and no league key is shown.'),
+    el('div', {class:'row'}, [
+      el('button', {type:'button', class:'btn', id:'btnBalCsv', onclick:function(){ download('pixel-pigskin-stats.csv', toCsv(b.rows), 'text/csv'); }}, 'SAVE AS CSV'),
+      el('button', {type:'button', class:'btn', id:'btnBalJsonl', onclick:function(){ download('pixel-pigskin-games.jsonl', toJsonl(b.rows), 'application/x-ndjson'); }}, 'SAVE AS JSONL')])]);
+  if (!rows.length) return add(main, el('p', {class:'note', id:'balNone'}, 'No games to summarize.'));
+  var keys = balGroups(rows);
+  add(main, [el('h2', null, 'BY GAME VERSION, LEVEL AND FORMAT'), el('p', {class:'note'}, 'Points, yards and turnovers are averages per game. WIN % counts a tie as half a win.'),
+    balTable('balMain', keys.map(function(k){ return [k, rows.filter(function(g){ return balKey(g) === k; })]; }).concat([['ALL GAMES', rows]]))]);
+  BANDS.forEach(function(bd, i){
+    var inB = rows.filter(function(g){ return bandOf(g.x) === bd; });
+    if (!inB.length) return;
+    add(main, [el('h2', null, 'CREDITS SPENT ON UPGRADES: ' + bd.toUpperCase()), balTable('balBand' + i, keys.map(function(k){ return [k, inB.filter(function(g){ return balKey(g) === k; })]; }).concat([['ALL IN THIS BAND', inB]]))]);
+  });
+  var std = b.rows.filter(function(g){ return g.s === 2 && g.d && g.d.lg && g.d.lg.type === 'standard'; });
+  if (std.length){
+    var rl = {on:0, off:0, none:0}, tp = {}; std.forEach(function(g){ var v = g.d.lg.relief; rl[v === 1 ? 'on' : (v === 0 ? 'off' : 'none')]++; var k = isNum(g.d.lg.team_power) ? tpBand(g.d.lg.team_power) : 'unknown'; tp[k] = (tp[k] || 0) + 1; });
+    add(main, [el('h2', null, 'STANDARD LEAGUES'), el('p', {class:'note'}, 'In a Standard league credits spent is not what sets the difficulty: team power (against the league average) and the relief setting do.'),
+      el('div', {id:'balStd'}, cards([['STANDARD GAMES', String(std.length)], ['RELIEF ON', String(rl.on)], ['RELIEF OFF', String(rl.off)], ['NO SETTING', String(rl.none)]]
+        .concat(['below 0', '0', '1 to 50', '51 or more', 'unknown'].filter(function(k){ return tp[k]; }).map(function(k){ return ['TEAM POWER ' + k.toUpperCase(), String(tp[k])]; }))))]);
+  }
+}
+
+/* ===================== LEAGUES AND LOGINS (what this account can see) ===================== */
+async function loadLeagues(){
+  var lg = state.lg, X = FB.sdk.X, uid = state.auth.uid;
+  if (lg.status === 'loading') return;
+  lg.status = 'loading'; lg.note = null; lg.rows = [];
+  try {
+    var snap = await readDocs(X.query(X.collection(FB.sdk.db, 'leagueCodes'), X.where('commish', '==', uid))), seen = {}, list = [];
+    snap.docs.forEach(function(d){ var x = d.data() || {}; if (typeof x.lg === 'string' && x.commish === uid && !seen[x.lg]){ seen[x.lg] = 1; list.push({code:d.id, lg:x.lg}); } });
+    list = list.slice(0, 30);
+    var out = await Promise.all(list.map(async function(r){
+      var row = {code:r.code, lg:r.lg, nm:'?', season:null, wk:null, ph:'', n:null, at:0, hold:false, metaSize:0, slots:[], note:null};
+      try {
+        var m = await readDoc('lgs/' + r.lg), d = m.exists() ? m.data() : null;
+        if (d){ row.nm = str(d.nm, '?'); row.season = isNum(d.season) ? d.season : null; row.wk = isNum(d.wk) ? d.wk : null; row.ph = str(d.ph, ''); row.n = isNum(d.n) ? d.n : 8; row.at = isNum(d.updatedAt) ? d.updatedAt : 0; row.hold = d.hold === true; try { row.metaSize = JSON.stringify(d).length; } catch (e){} }
+        else row.note = 'NO LEAGUE DOCUMENT';
+        var ss = await readDocs(X.collection(FB.sdk.db, 'lgs/' + r.lg + '/slots'));
+        row.slots = ss.docs.map(function(s){ var x = s.data() || {}; return {i:s.id, uid:str(x.uid, ''), nm:str(x.nm, 'PLAYER'), g:typeof x.g === 'string' && x.g ? true : false, since:isNum(x.since) ? x.since : 0}; })
+          .sort(function(a, b){ return (+a.i) - (+b.i); });
+      } catch (e){ row.note = classify(e) === 'denied' ? 'REFUSED' : 'COULD NOT READ'; }
+      return row;
+    }));
+    if (state.lg !== lg) return;
+    lg.rows = out; lg.status = 'ok'; lg.at = Date.now();
+  } catch (e){
+    if (state.lg !== lg) return;
+    lg.status = classify(e) === 'denied' ? 'refused' : 'other'; lg.note = errText(e);
+  }
+  if (state.tab === 'leagues') render();
+}
+function lgTotals(rows){
+  var people = {}, slots = 0, google = 0;
+  rows.forEach(function(r){ r.slots.forEach(function(s){ slots++; if (s.uid) people[s.uid] = 1; if (s.g) google++; }); });
+  return {leagues:rows.length, slots:slots, people:Object.keys(people).length, google:google};
+}
+function vLeagues(main){
+  add(main, [el('h1', null, 'LEAGUES AND LOGINS'), el('p', {class:'sub'}, 'The linked leagues this Google account started, and who holds a team in them. Look only.')]);
+  var lg = state.lg;
+  if (lg.status === 'idle') loadLeagues();
+  var loading = lg.status === 'loading';
+  add(main, el('div', {class:'row'}, el('button', {type:'button', class:'btn', id:'btnLgRefresh', disabled:loading, onclick:function(){ lg.status = 'idle'; render(); }}, 'REFRESH')));
+  if (loading) return add(main, el('div', {class:'msg warn', id:'lgBusy', role:'status'}, 'Reading your leagues...'));
+  if (lg.status === 'refused' || lg.status === 'other') return add(main, el('div', {class:'msg err', id:'lgErr', role:'alert'}, str(lg.note, 'The leagues could not be read.')));
+  var t = lgTotals(lg.rows), now = Date.now();
+  add(main, [el('div', {id:'lgTotals'}, cards([['LEAGUES', String(t.leagues)], ['TEAMS TAKEN', String(t.slots)], ['DIFFERENT PEOPLE', String(t.people)], ['TAKEN WITH A GOOGLE ADDRESS', String(t.google)]])),
+    el('p', {class:'note', id:'lgNote'}, 'People are counted by the sign-in each team was taken with, across the leagues listed here. The total number of logins of the whole game (every phone, every account) cannot be read from a web page: only the Firebase console shows it. ')]);
+  add(main, el('p', {class:'note'}, el('a', {href:LINKS.auth, target:'_blank', rel:'noopener', id:'lnkAuthUsers'}, 'OPEN THE FIREBASE CONSOLE: AUTHENTICATION > USERS')));
+  if (!lg.rows.length) return add(main, el('p', {class:'note', id:'lgEmpty'}, 'No linked leagues were started with this account.'));
+  add(main, [el('h2', null, 'MY LEAGUES'), table([
+    {h:'LEAGUE', v:function(r){ return [r.nm, r.hold ? tag('HOLD', 'rt') : null]; }}, {h:'CODE', hm:true, v:function(r){ return r.code; }},
+    {h:'SEASON', n:true, v:function(r){ return r.season == null ? '-' : String(r.season); }}, {h:'WEEK', n:true, v:function(r){ return r.wk == null ? '-' : String(r.wk + 1); }}, {h:'PHASE', hm:true, v:function(r){ return r.ph || '-'; }},
+    {h:'TEAMS', n:true, v:function(r){ return r.n == null ? '-' : String(r.n); }}, {h:'TAKEN', n:true, v:function(r){ return String(r.slots.length); }},
+    {h:'LAST UPDATE', v:function(r){ return r.note ? tag(r.note, 'rd') : ago(r.at, now); }}], lg.rows, {id:'lgTable'})]);
+  var held = []; lg.rows.forEach(function(r){ r.slots.forEach(function(s){ held.push({lg:r.nm, i:s.i, nm:s.nm, g:s.g, since:s.since}); }); });
+  if (held.length) add(main, [el('h2', null, 'WHO HOLDS A TEAM'), table([{h:'LEAGUE', v:function(r){ return r.lg; }}, {h:'TEAM #', n:true, v:function(r){ return String(+r.i + 1); }}, {h:'NAME', v:function(r){ return r.nm; }},
+    {h:'GOOGLE', hm:true, v:function(r){ return r.g ? 'YES' : 'NO'; }}, {h:'TAKEN', hm:true, v:function(r){ return when(r.since, false); }}], held, {id:'lgHeld'})]);
+}
+
+/* ===================== HEALTH ===================== */
+function median(a){ var s = a.slice().sort(function(x, y){ return x - y; }); return s.length ? s[Math.floor(s.length / 2)] : 0; }
+async function probe(name, expect, q){
+  var out = {name:name, expect:expect, got:'', ok:true};
+  try { await readDocs(q); out.got = 'ALLOWED'; } catch (e){ out.got = classify(e) === 'denied' ? 'REFUSED' : 'ERROR'; }
+  out.ok = out.got === 'ALLOWED' ? expect !== 'REFUSED' : (out.got === 'REFUSED' ? expect !== 'ALLOWED' : false);
+  return out;
+}
+async function runHealth(){
+  var hl = state.hl, X = FB.sdk.X, db = FB.sdk.db, uid = state.auth.uid;
+  hl.status = 'loading'; hl.note = null; render();
+  try {
+    hl.rtt = [];
+    for (var i = 0; i < 3; i++){ var t0 = Date.now(); await readDocs(X.query(X.collection(db, 'users/' + uid + '/reports'), X.limit(1))); hl.rtt.push(Date.now() - t0); }
+    hl.probes = [];
+    hl.probes.push(await probe('YOUR REPORTS', 'ALLOWED', X.query(X.collection(db, 'users/' + uid + '/reports'), X.limit(1))));
+    hl.probes.push(await probe('SOMEONE ELSE\'S REPORTS', 'REFUSED', X.query(X.collection(db, 'users/health-probe-not-a-real-account/reports'), X.limit(1))));
+    hl.probes.push(await probe('THE GAMES (GAMESTATS)', 'ALLOWED', X.query(X.collection(db, 'gameStats'), X.limit(1))));
+    hl.probes.push(await probe('YOUR LEAGUE CODES', 'ALLOWED', X.query(X.collection(db, 'leagueCodes'), X.where('commish', '==', uid), X.limit(1))));
+    hl.probes.push(await probe('EVERYONE\'S LEAGUE CODES', 'REFUSED', X.query(X.collection(db, 'leagueCodes'), X.limit(1))));
+    if (state.lg.status !== 'ok'){ state.lg.status = 'idle'; await loadLeagues(); }
+    hl.weeks = [];
+    for (var j = 0; j < state.lg.rows.length; j++){
+      var r = state.lg.rows[j], w = {nm:r.nm, bx:null, metaSize:r.metaSize, at:r.at, hold:r.hold, note:null};
+      if (r.season != null && r.wk != null){
+        try { var ws = await readDoc('lgs/' + r.lg + '/weeks/' + r.season + '-' + r.wk); if (ws.exists()){ var wd = ws.data() || {}; w.bx = typeof wd.bx === 'string' ? wd.bx.length : 0; } } catch (e){ w.note = 'COULD NOT READ'; }
+      }
+      hl.weeks.push(w);
+    }
+    hl.status = 'ok'; hl.at = Date.now();
+  } catch (e){ hl.status = 'other'; hl.note = errText(e); }
+  if (state.tab === 'health') render();
+}
+function vHealth(main){
+  var hl = state.hl, loading = hl.status === 'loading';
+  add(main, [el('h1', null, 'HEALTH'), el('p', {class:'sub'}, 'Is the cloud answering, are the free daily limits safe, are the rules doing their job, and are the leagues alive? Look only: the checks below are a few small reads, run when you press the button.')]);
+  add(main, el('div', {class:'row'}, el('button', {type:'button', class:'btn pri', id:'btnHealth', disabled:loading || !!state.busy, onclick:function(){ runHealth(); }}, hl.status === 'ok' ? 'RUN THE CHECKS AGAIN' : 'RUN THE CHECKS')));
+  var pct = Math.round(100 * state.reads / FREE.reads);
+  add(main, [el('h2', null, 'THIS PAGE\'S READS'), el('div', {id:'hlReads'}, cards([['READS BY THIS PAGE SINCE YOU OPENED IT', String(state.reads)], ['OF THE ASSUMED FREE DAILY LIMIT (' + FREE.reads + ')', pct + '%']])),
+    el('p', {class:'note', id:'hlLimits'}, 'The free (Spark) plan allows about ' + FREE.reads + ' reads, ' + FREE.writes + ' writes and ' + FREE.deletes + ' deletes a day and ' + FREE.gib + ' GiB stored. These are the limits as assumed here; the console shows your real plan and the real use of all phones together: ')]);
+  add(main, el('p', {class:'note'}, [el('a', {href:LINKS.usage, target:'_blank', rel:'noopener', id:'lnkUsage'}, 'FIREBASE CONSOLE: USAGE'), '  ', el('a', {href:LINKS.data, target:'_blank', rel:'noopener', id:'lnkData'}, 'FIRESTORE DATA'),
+    '  ', el('a', {href:LINKS.rules, target:'_blank', rel:'noopener', id:'lnkRules'}, 'RULES'), '  ', el('a', {href:LINKS.auth, target:'_blank', rel:'noopener', id:'lnkAuth'}, 'AUTHENTICATION: USERS')]));
+  if (loading) return add(main, el('div', {class:'msg warn', id:'hlBusy', role:'status'}, 'Running the checks...'));
+  if (hl.status === 'other') add(main, el('div', {class:'msg err', id:'hlErr', role:'alert'}, str(hl.note, 'The checks could not run.')));
+  if (hl.status !== 'ok') return add(main, hl.status === 'idle' ? el('p', {class:'note', id:'hlIdle'}, 'No checks run yet.') : null);
+  var mn = Math.min.apply(null, hl.rtt), md = median(hl.rtt), mx = Math.max.apply(null, hl.rtt);
+  add(main, [el('h2', null, 'CONNECTION'), el('div', {id:'hlRtt'}, cards([['FASTEST ANSWER (MS)', String(mn)], ['MIDDLE (MS)', String(md)], ['SLOWEST (MS)', String(mx)]])),
+    el('p', {class:'note'}, md > 1500 ? 'SLOW: the cloud or this connection is answering slowly.' : 'The cloud answers normally.')]);
+  add(main, [el('h2', null, 'RULES: WHO MAY READ WHAT'), el('p', {class:'note'}, 'Each line tries one small read and says whether the cloud allowed it. The two that should be REFUSED are the ones that keep other people out.'),
+    table([{h:'READ', v:function(p){ return p.name; }}, {h:'SHOULD BE', v:function(p){ return p.expect; }}, {h:'THE CLOUD SAID', v:function(p){ return p.got; }},
+      {h:'', v:function(p){ return p.ok ? tag('OK', 'st') : tag(p.expect === 'ALLOWED' ? 'CHECK THE RULES' : 'TOO OPEN', 'rd'); }}], hl.probes, {id:'hlProbes'})]);
+  var now = Date.now();
+  add(main, [el('h2', null, 'LEAGUES: ALIVE AND NOT TOO BIG'), el('p', {class:'note'}, 'A league is QUIET when nothing was saved for ' + QUIET_DAYS + ' days. The size columns compare a document with the cloud\'s limit (a week\'s box scores 39,000 characters, a league document about 1 MiB).')]);
+  if (!hl.weeks.length) add(main, el('p', {class:'note', id:'hlNoLg'}, 'No linked leagues to check.'));
+  else add(main, table([{h:'LEAGUE', v:function(w){ return w.nm; }}, {h:'LAST UPDATE', v:function(w){ return ago(w.at, now); }},
+    {h:'STATE', v:function(w){ return w.hold ? tag('HOLD', 'rt') : (w.at && now - w.at > QUIET_DAYS * 86400000 ? tag('QUIET', 'rt') : tag('ALIVE', 'st')); }},
+    {h:'LEAGUE DOC', n:true, v:function(w){ return w.metaSize ? Math.round(100 * w.metaSize / DOC_MAX) + '%' : '-'; }},
+    {h:'THIS WEEK\'S BOX SCORES', n:true, v:function(w){ return w.note ? w.note : (w.bx == null ? '-' : w.bx + ' / ' + WEEK_BX_MAX); }}], hl.weeks, {id:'hlLeagues'}));
+  /* load: what the phones are sending, from what this page has already read */
+  var rows = state.rp.rows, days = {}, vers = {};
+  rows.forEach(function(r){ if (r.t > 0){ var d = dayOf(r.t); days[d] = (days[d] || 0) + 1; } vers[r.v] = 1; });
+  state.bal.rows.forEach(function(g){ vers[g.v] = 1; });
+  var dl = Object.keys(days).sort().reverse().slice(0, 7);
+  add(main, [el('h2', null, 'WHAT THE PHONES SEND'), el('p', {class:'note'}, 'From the reports and games this page has loaded (open the REPORTS and BALANCE tabs first).'),
+    el('div', {id:'hlLoad'}, cards([['REPORTS LOADED', String(rows.length)], ['GAMES LOADED', String(state.bal.rows.length)], ['GAME VERSIONS SEEN', Object.keys(vers).sort().join(' ') || '-']])),
+    dl.length ? table([{h:'DAY', v:function(d){ return d; }}, {h:'REPORTS', n:true, v:function(d){ return String(days[d]); }}], dl, {id:'hlDays'}) : null]);
+}
+
+/* ===================== menu, render, start ===================== */
+function renderMenu(){
+  var nav = document.getElementById('menu'); nav.textContent = '';
+  var top = el('div', {class:'topbar'}), secs = el('div', {class:'secs', role:'group', 'aria-label':'Sections'});
+  TABS.forEach(function(x){
+    secs.appendChild(el('button', {type:'button', class:'secb' + (state.tab === x[0] ? ' on' : ''), 'data-sec':x[0], 'aria-current':state.tab === x[0] ? 'page' : null, onclick:function(){ state.tab = x[0]; render(); window.scrollTo(0, 0); }}, x[1]));
+  });
+  var acct = el('div', {class:'acct', id:'whoBox'});
+  if (state.auth.kind === 'google') add(acct, [el('span', null, el('b', null, state.auth.email || state.auth.name || 'Google account')), el('button', {type:'button', class:'lnkb', id:'btnSignOut', onclick:signOutNow}, 'SIGN OUT')]);
+  add(top, [el('div', {class:'brand'}, 'PIXEL PIGSKIN ADMIN'), secs, acct]);
+  nav.appendChild(top);
+}
+function vSignIn(main){
+  add(main, [el('h1', null, 'PIXEL PIGSKIN ADMIN'), el('p', {class:'sub'}, 'Reports, game-play balance, leagues and logins, and the health of the cloud. One page, one sign-in, look only.')]);
+  add(main, el('div', {class:'hero', id:'adminSignIn'}, [el('h2', null, 'SIGN IN WITH THE OWNER ACCOUNT'),
+    el('p', null, 'Use the Google account the phone was signed in with when it sent its reports. This page only reads: it never changes, deletes or sends anything.'),
+    el('button', {type:'button', class:'btn pri bigbtn', id:'btnAdminGoogle', disabled:!!state.busy, onclick:function(){ runBusy('Signing in with Google...', signIn); }}, 'SIGN IN WITH GOOGLE')]));
+  if (state.busy) main.appendChild(el('div', {class:'msg warn', id:'busyMsg', role:'status'}, state.busy));
+  if (state.msg) main.appendChild(el('div', {class:'msg ' + state.msg.kind, role:'alert'}, state.msg.text));
+}
+function render(){
+  renderMenu();
+  var main = document.getElementById('main'); main.textContent = '';
+  if (state.auth.kind !== 'google') vSignIn(main);
+  else {
+    if (state.busy) main.appendChild(el('div', {class:'msg warn', id:'busyMsg', role:'status'}, state.busy));
+    if (state.msg) main.appendChild(el('div', {class:'msg ' + state.msg.kind, role:'alert'}, state.msg.text));
+    ({reports:vReports, balance:vBalance, leagues:vLeagues, health:vHealth})[state.tab](main);
+  }
+  document.getElementById('foot').textContent = 'Pixel Pigskin ADMIN v' + ADMIN_VERSION + '. Look only. Reads by this page: ' + state.reads + '.';
+}
+render();
+
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin HQ v0.23</title>
+<title>Pixel Pigskin HQ v0.24</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -2009,7 +2009,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGFULL;
    page makes no network request of any kind. It opens PPSAVE1 backup codes and
    Standard league files as before (read only), and linked leagues from the cloud.
    ===================================================================== */
-var HQ_VERSION = '0.23';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
+var HQ_VERSION = '0.24';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
 
 /* ---------- small helpers (build page parts without innerHTML, so a
    strange name inside a save can never run as code) ---------- */
@@ -2624,7 +2624,7 @@ function slotName(m, slot){ var p = m.players[slot]; return p ? p.name : SLOT_PO
    4. APP STATE AND SCREENS
    ===================================================================== */
 var state = {m:null, look:null, view:'open', msg:null, pending:null, selTeam:null, selPlayer:null, selSeason:null, selWeek:null, groupFilter:'all', histSeason:null,
-  auth:{kind:'none'}, cl:null, create:null, busy:null, list:[], mine:{status:'none', rows:[]}, rp:{status:'idle', rows:[], sel:null, uid:null, note:null}, rauth:{kind:'none'}, pbAcct:{status:'idle', plays:[], t:0}, lastLg:'standings'};
+  auth:{kind:'none'}, cl:null, create:null, busy:null, list:[], mine:{status:'none', rows:[]}, pbAcct:{status:'idle', plays:[], t:0}, lastLg:'standings'};
 
 /* ---------- OPEN A LEAGUE (start screen) ---------- */
 function setMsg(kind, text){ state.msg = text ? {kind:kind, text:text} : null; }
@@ -4650,13 +4650,12 @@ function championsOf(L){
    ===================================================================== */
 var CLOUD_CONFIG = {apiKey:"AIzaSyAp3vPyxdsRs7LRcc_iPQRQVNDXJ9W6GUI",authDomain:"pixel-pigskin.firebaseapp.com",projectId:"pixel-pigskin",storageBucket:"pixel-pigskin.firebasestorage.app",messagingSenderId:"1094292197633",appId:"1:1094292197633:web:bb836df9bd720f33140b00"};
 var SDK_BASE = 'https://www.gstatic.com/firebasejs/';
-var REP_APP = 'hq-reports';      /* HQ 0.20: the second named app: REPORTS has its own Google sign-in */
 var APP_NAME = 'hq';             /* the NAMED app: the game's own anonymous sign-in (the default app) is never touched */
 var LIST_KEY = 'pphq.leagues.v1';
 var FB = {sdk:null, loading:null, ad:null, authWatch:false};
 
 function sdkImport(url){ return (typeof window.__hqImport === 'function') ? window.__hqImport(url) : import(url); }
-/* one named Firebase app = one sign-in. 'hq' serves LEAGUES and PLAYBOOK; 'hq-reports' serves REPORTS only, so the reports can be read with a different Google account. */
+/* one named Firebase app = one sign-in ('hq': LEAGUES and PLAYBOOK) */
 async function buildSdk(name){
   var base = SDK_BASE + CLOUD_SDK_VERSION + '/';
   var mods = await Promise.all([sdkImport(base + 'firebase-app.js'), sdkImport(base + 'firebase-auth.js'), sdkImport(base + 'firebase-firestore.js')]);
@@ -4678,12 +4677,6 @@ function loadSdk(){
   })().catch(function(e){ FB.loading = null; throw e; });
   return FB.loading;
 }
-var RFB = {sdk:null, loading:null, authWatch:false};
-function loadRepSdk(){
-  if (RFB.sdk) return Promise.resolve(RFB.sdk);
-  if (!RFB.loading) RFB.loading = buildSdk(REP_APP).then(function(s){ RFB.sdk = s; return s; }).catch(function(e){ RFB.loading = null; throw e; });
-  return RFB.loading;
-}
 function authFromUser(u){
   if (!u) return {kind:'none'};
   var g = !u.isAnonymous && (u.providerData || []).some(function(p){ return p && p.providerId === 'google.com'; });
@@ -4697,7 +4690,7 @@ function watchAuth(sdk){
   if (FB.authWatch) return; FB.authWatch = true;
   sdk.F.onAuthStateChanged(sdk.auth, function(u){
     var a = authFromUser(u);
-    if (a.kind === 'none' && state.auth.kind !== 'none'){ leaveLinked(); state.auth = a; state.pbAcct = pbFresh(); if (state.view !== 'reports') state.view = 'open'; render(); }
+    if (a.kind === 'none' && state.auth.kind !== 'none'){ leaveLinked(); state.auth = a; state.pbAcct = pbFresh(); state.view = 'open'; render(); }
   });
 }
 async function signInGoogle(){
@@ -4836,7 +4829,7 @@ async function openListed(e){
 async function signOutNow(){
   leaveLinked(); listClear();
   if (FB.sdk){ try { await FB.sdk.F.signOut(FB.sdk.auth); } catch (e){} }
-  state.auth = {kind:'none'}; state.pbAcct = pbFresh(); state.create = null; state.view = (state.view === 'reports') ? 'reports' : 'open'; state.m = (state.m && state.m.linked) ? null : state.m;
+  state.auth = {kind:'none'}; state.pbAcct = pbFresh(); state.create = null; state.view = 'open'; state.m = (state.m && state.m.linked) ? null : state.m;
   setMsg('ok', 'Signed out. The list of leagues kept in this browser was cleared.');
   render();
 }
@@ -4850,18 +4843,18 @@ function fmtDate(t){ try { return new Date(t).toISOString().slice(0, 10); } catc
 /* ---------- menu and render ---------- */
 var LEAGUE_VIEWS = ['standings', 'schedule', 'team', 'player', 'stats', 'fulloff', 'league', 'champs'];
 function navOf(v){ return v === 'game' ? 'schedule' : v; }      /* HQ 0.21: a game page belongs to SCHEDULE */
-function sectionOf(v){ return v === 'playbook' ? 'playbook' : (v === 'reports' ? 'reports' : 'leagues'); }
+function sectionOf(v){ return v === 'playbook' ? 'playbook' : 'leagues'; }
 function viewOK(id){
-  if (id === 'open' || id === 'playbook' || id === 'reports') return true;
+  if (id === 'open' || id === 'playbook') return true;
   if (id === 'champs') return !!state.cl && !!state.m;
   if (id === 'fulloff') return !!state.m && !!state.m.full;
   if (id === 'game') return !!state.m && !!state.m.std;
   return !!state.m;
 }
-var VIEWS = [['open', 'ALL LEAGUES'], ['standings', 'STANDINGS'], ['schedule', 'SCHEDULE'], ['team', 'TEAMS'], ['player', 'PLAYERS'], ['stats', 'STATS'], ['fulloff', 'POOL AND DRAFT'], ['game', 'GAME'], ['league', 'LEAGUE'], ['champs', 'CHAMPIONS'], ['playbook', 'PLAYBOOK'], ['reports', 'REPORTS']];
+var VIEWS = [['open', 'ALL LEAGUES'], ['standings', 'STANDINGS'], ['schedule', 'SCHEDULE'], ['team', 'TEAMS'], ['player', 'PLAYERS'], ['stats', 'STATS'], ['fulloff', 'POOL AND DRAFT'], ['game', 'GAME'], ['league', 'LEAGUE'], ['champs', 'CHAMPIONS'], ['playbook', 'PLAYBOOK']];
 function go(v){ if (LEAGUE_VIEWS.indexOf(v) >= 0 || v === 'open') state.lastLg = v; state.view = v; render(); window.scrollTo(0, 0); }
-/* HQ 0.20: a bright bar across the top. Three sections: LEAGUES, PLAYBOOK, REPORTS. With a league open, its pages are a second row of tabs. */
-var SECTIONS = [['leagues', 'LEAGUES'], ['playbook', 'PLAYBOOK'], ['reports', 'REPORTS']];
+/* HQ 0.20: a bright bar across the top. Two sections: LEAGUES, PLAYBOOK. With a league open, its pages are a second row of tabs. */
+var SECTIONS = [['leagues', 'LEAGUES'], ['playbook', 'PLAYBOOK']];
 function renderMenu(){
   var nav = document.getElementById('menu'); nav.textContent = '';
   var sec = sectionOf(state.view), top = el('div', {class:'topbar'}), secs = el('div', {class:'secs', role:'group', 'aria-label':'Sections'});
@@ -4870,11 +4863,11 @@ function renderMenu(){
       if (x[0] === 'leagues') go(sec === 'leagues' || !state.m ? 'open' : (viewOK(state.lastLg) ? state.lastLg : 'standings'));      /* from another section: back where you were */
       else go(x[0]); }}, x[1]));
   });
-  var a = sec === 'reports' ? state.rauth : state.auth, acct = el('div', {class:'acct', id:'whoBox'});
+  var a = state.auth, acct = el('div', {class:'acct', id:'whoBox'});
   if (a.kind !== 'none'){
     var who = a.kind === 'google' ? (a.email || a.name || 'Google account') : (a.kind === 'anon' ? 'watching' : 'signed in');
-    add(acct, [el('span', null, [sec === 'reports' ? 'REPORTS: ' : '', el('b', null, who)]),
-      el('button', {type:'button', class:'lnkb', id:sec === 'reports' ? 'btnSignOutReports' : 'btnSignOutMenu', onclick:function(){ if (sec === 'reports') signOutReports(); else signOutNow(); }}, 'SIGN OUT')]);
+    add(acct, [el('span', null, el('b', null, who)),
+      el('button', {type:'button', class:'lnkb', id:'btnSignOutMenu', onclick:function(){ signOutNow(); }}, 'SIGN OUT')]);
   }
   add(top, [el('div', {class:'brand'}, 'PIXEL PIGSKIN HQ'), secs, acct]);
   nav.appendChild(top);
@@ -4894,7 +4887,7 @@ function renderMenu(){
 function render(){
   renderMenu();
   var main = document.getElementById('main'); main.textContent = '';
-  var fn = {open:vOpen, champs:vChamps, league:vLeague, standings:vStandings, team:vTeam, player:vPlayer, schedule:vSchedule, stats:vStats, game:vGame, playbook:vPlaybook, fulloff:vFull, reports:vReports}[state.view];
+  var fn = {open:vOpen, champs:vChamps, league:vLeague, standings:vStandings, team:vTeam, player:vPlayer, schedule:vSchedule, stats:vStats, game:vGame, playbook:vPlaybook, fulloff:vFull}[state.view];
   if (!viewOK(state.view)) fn = vOpen;
   fn(main);
   if (typeof brBxKick === 'function') brBxKick();            /* HQ 0.23: reads the box scores of past seasons (read only) */
@@ -4943,123 +4936,7 @@ function leaguesHome(main){
       runBusy('Opening the league...', async function(){ if (state.auth.kind === 'none') await signInAnon(); await openByCode(code); }); }}, 'OPEN')]))]));
 }
 
-/* ===== HQ REPORTS BEGIN (HQ 0.19) =====
-   The reports the phone sends with SETTINGS > DEVICE > SEND REPORT > SEND TO ME: users/{uid}/reports/{id} = {txt, t, v, by}.
-   HQ 0.20: its own section with its OWN Google sign-in (the second named app 'hq-reports'), so it can be a different Gmail than the leagues.
-   LOOK ONLY. The one thing this page asks the cloud is a single READ (getDocs, newest first, 50). It never writes, deletes, sends or marks anything. */
-var REP_LIMIT = 50;
-function repFresh(uid){ return {status:'idle', rows:[], sel:null, uid:uid || null, note:null}; }
-function repP2(n){ return (n < 10 ? '0' : '') + n; }
-/* date and time in the time zone of this browser; secs adds the seconds and the UTC offset */
-function repWhen(t, secs){
-  if (!isNum(t) || t <= 0) return '-';
-  var d = new Date(t); if (isNaN(d.getTime())) return '-';
-  var s = d.getFullYear() + '-' + repP2(d.getMonth() + 1) + '-' + repP2(d.getDate()) + ' ' + repP2(d.getHours()) + ':' + repP2(d.getMinutes());
-  if (secs){ var o = -d.getTimezoneOffset(), a = Math.abs(o); s += ':' + repP2(d.getSeconds()) + ' (UTC' + (o < 0 ? '-' : '+') + repP2(Math.floor(a / 60)) + ':' + repP2(a % 60) + ')'; }
-  return s;
-}
-function repCut(s, n){ s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '...' : s; }
-/* the report's own words: line 1 is the title, the next line is WHAT HAPPENED, and the ERRORS line (or the ERROR n lines) is the one-line summary */
-function repParse(txt){
-  var lines = String(txt || '').split(/\r?\n/), i = 1;
-  while (i < lines.length && !lines[i].trim()) i++;
-  var first = (lines[i] || '').trim().replace(/^WHAT HAPPENED:\s*/i, ''), errLine = null, n = 0, firstErr = '';
-  lines.forEach(function(l){
-    if (errLine === null && /^ERRORS:/.test(l)) errLine = l.trim();
-    else { var m = /^ERROR (\d+):\s*(.*)$/.exec(l); if (m){ n++; if (!firstErr) firstErr = m[2]; } }
-  });
-  var errs = errLine || (n ? 'ERRORS: ' + n + '. FIRST: ' + firstErr : '');
-  return {title:(lines[0] || '').trim(), first:repCut(first, 140), errs:repCut(errs, 100)};
-}
-function repNorm(id, d){
-  d = isObj(d) ? d : {};
-  var txt = typeof d.txt === 'string' ? d.txt : '', p = repParse(txt);
-  return {id:id, t:isNum(d.t) ? d.t : 0, v:repCut(str(d.v, '-'), 12), by:repCut(str(d.by, '-'), 12), txt:txt, title:p.title, first:p.first, errs:p.errs};
-}
-/* ONE read. Never throws: the answer is in state.rp.status = ok | refused | net | other ('refused' = the new rules are not published yet) */
-async function loadReports(){
-  var rp = state.rp, uid = state.rauth.uid;
-  if (rp.status === 'loading' || state.rauth.kind !== 'google') return;
-  rp.status = 'loading'; rp.uid = uid; rp.note = null;
-  try {
-    var sdk = await loadRepSdk(), X = sdk.X;
-    var snap = await X.getDocs(X.query(X.collection(sdk.db, 'users/' + uid + '/reports'), X.orderBy('t', 'desc'), X.limit(REP_LIMIT)));
-    if (state.rp !== rp) return;
-    rp.rows = snap.docs.map(function(d){ return repNorm(d.id, d.data()); }).sort(function(a, b){ return (b.t - a.t) || (a.id < b.id ? 1 : (a.id > b.id ? -1 : 0)); }).slice(0, REP_LIMIT);
-    rp.status = 'ok';
-  } catch (e){
-    if (state.rp !== rp) return;
-    var k = classify(e); rp.rows = []; rp.status = k === 'denied' ? 'refused' : (k === 'net' ? 'net' : 'other'); rp.note = cloudMsg(e);
-  }
-  if (state.view === 'reports') render();
-}
-function repSelect(){ try { var b = document.getElementById('repText'), r = document.createRange(); r.selectNodeContents(b); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e){} }
-/* COPY is a browser clipboard action only: it changes nothing in the cloud */
-function repCopy(txt, note){
-  function say(ok){ note.textContent = ok ? 'COPIED.' : 'COULD NOT COPY. THE TEXT IS SELECTED: PRESS CTRL+C.'; }
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ say(true); }, function(){ repSelect(); say(false); }); return; }
-  } catch (e){}
-  repSelect(); say(false);
-}
-async function signInReports(){
-  var sdk = await loadRepSdk();
-  if (sdk.auth.authStateReady) await sdk.auth.authStateReady();
-  var u = sdk.auth.currentUser;
-  if (!u || authFromUser(u).kind !== 'google'){
-    var provider = new sdk.F.GoogleAuthProvider(); provider.setCustomParameters({prompt:'select_account'});
-    u = (await sdk.F.signInWithPopup(sdk.auth, provider)).user;
-  }
-  state.rauth = authFromUser(u); state.rp = repFresh(state.rauth.uid);
-  if (!RFB.authWatch){ RFB.authWatch = true;
-    sdk.F.onAuthStateChanged(sdk.auth, function(u2){ var a = authFromUser(u2); if (a.kind === 'none' && state.rauth.kind !== 'none'){ state.rauth = a; state.rp = repFresh(null); render(); } }); }
-}
-async function signOutReports(){
-  if (RFB.sdk){ try { await RFB.sdk.F.signOut(RFB.sdk.auth); } catch (e){} }
-  state.rauth = {kind:'none'}; state.rp = repFresh(null); render();
-}
-function vReports(main){
-  add(main, [el('h1', null, 'REPORTS'), el('p', {class:'sub'}, 'The reports your phone sent with SEND TO ME (Settings > Device > SEND REPORT). Look only: nothing here changes or sends anything.')]);
-  if (state.rauth.kind !== 'google'){
-    add(main, el('div', {class:'hero', id:'repSignIn'}, [el('h2', null, 'SIGN IN TO READ YOUR REPORTS'),
-      el('p', null, 'Reports have their own sign-in. Use the Google account the phone was signed in with when it sent them. It can be a different Gmail than the one for your leagues.'),
-      el('button', {type:'button', class:'btn pri bigbtn', id:'btnRepGoogle', disabled:!!state.busy, onclick:function(){ runBusy('Signing in with Google...', async function(){ await signInReports(); }); }}, 'SIGN IN WITH GOOGLE')]));
-    if (state.busy) main.appendChild(el('div', {class:'msg warn', id:'busyMsg', role:'status'}, state.busy));
-    if (state.msg) main.appendChild(el('div', {class:'msg ' + state.msg.kind, role:'alert'}, state.msg.text));
-    return;
-  }
-  if (state.rp.uid !== state.rauth.uid) state.rp = repFresh(state.rauth.uid);
-  var rp = state.rp;
-  if (rp.status === 'idle') loadReports();
-  var sel = null; if (rp.sel != null) rp.rows.forEach(function(r){ if (r.id === rp.sel) sel = r; }); if (!sel) rp.sel = null;
-  if (sel) return vReportOne(main, sel);
-  var loading = rp.status === 'loading';
-  add(main, el('div', {class:'row'}, el('button', {type:'button', class:'btn', id:'btnRepRefresh', disabled:loading, onclick:function(){ rp.status = 'idle'; render(); }}, 'REFRESH LIST')));
-  if (loading) return add(main, el('div', {class:'msg warn', id:'repBusy', role:'status'}, 'Reading your reports...'));
-  if (rp.status === 'refused') return add(main, el('div', {class:'msg err', id:'repRefused', role:'alert'}, [el('b', null, 'THE NEW RULES MAY NOT BE PUBLISHED YET'),
-    el('p', null, 'The cloud refused to show your reports. Publish firestore.rules.reports2-candidate in the Firebase console (Firestore, Rules, replace all, Publish), then press REFRESH LIST.')]));
-  if (rp.status === 'net') return add(main, el('div', {class:'msg err', id:'repNet', role:'alert'}, 'The connection to the cloud failed. Check the internet connection and press REFRESH LIST.'));
-  if (rp.status === 'other') return add(main, el('div', {class:'msg err', id:'repErr', role:'alert'}, 'The reports could not be read. ' + str(rp.note, '')));
-  if (!rp.rows.length) return add(main, el('p', {class:'note', id:'repEmpty'}, 'No reports yet. Send one from the phone: Settings > Device > SEND REPORT > SEND TO ME.'));
-  add(main, el('p', {class:'note', id:'repCount'}, rp.rows.length + ' report' + (rp.rows.length === 1 ? '' : 's') + ', newest first (at most ' + REP_LIMIT + '). Tap one to read it.'));
-  add(main, table([
-    {h:'SENT', v:function(r){ return repWhen(r.t, false); }},
-    {h:'V', v:function(r){ return r.v; }},
-    {h:'PHONE', hm:true, v:function(r){ return r.by; }},
-    {h:'WHAT HAPPENED', v:function(r){ return r.first || '-'; }},
-    {h:'ERRORS', v:function(r){ return r.errs || '-'; }},
-    {h:'', v:function(r){ return el('button', {type:'button', class:'btn', 'data-rep':r.id, onclick:function(e){ e.stopPropagation(); rp.sel = r.id; render(); window.scrollTo(0, 0); }}, 'OPEN'); }}
-  ], rp.rows, {click:function(r){ rp.sel = r.id; render(); window.scrollTo(0, 0); }}));
-}
-function vReportOne(main, r){
-  var rp = state.rp, note = el('span', {class:'note', id:'repCopyNote', role:'status'});
-  add(main, el('div', {class:'row'}, [
-    el('button', {type:'button', class:'btn', id:'btnRepBack', onclick:function(){ rp.sel = null; render(); window.scrollTo(0, 0); }}, 'BACK TO THE LIST'),
-    el('button', {type:'button', class:'btn pri', id:'btnRepCopy', onclick:function(){ repCopy(r.txt, note); }}, 'COPY'), note]));
-  add(main, el('p', {class:'note', id:'repMeta'}, 'SENT ' + repWhen(r.t, true) + '. APP VERSION ' + r.v + '. PHONE ' + r.by + '. ' + r.txt.length + ' CHARACTERS.'));
-  add(main, el('pre', {class:'repbox', id:'repText', tabindex:'0', 'aria-label':'The full report'}, r.txt || '(THIS REPORT HAS NO TEXT)'));
-}
-/* ===== HQ REPORTS END ===== */
+/* HQ 0.24: the REPORTS section moved to its own page, pigskin-admin.html (reports, balance, leagues and logins, health), so HQ has ONE player login. */
 
 /* HQ 0.20: the commissioner pages (code and slots, the week, audit, offseason, people, about) and every write tool are gone: HQ only looks. */
 function teamName(L, i){ return L.teams[i] ? L.teams[i].nm : '#' + i; }
