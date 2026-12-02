@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin ADMIN v0.26</title>
+<title>Pixel Pigskin ADMIN v0.29</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -287,6 +287,38 @@ details.season{margin:8px 0} details.season summary{font-weight:700;cursor:point
   .scoreboard{grid-template-columns:1fr} .sbscore{font-size:2.4em}
   .split{grid-template-columns:1fr}
 }
+
+/* ---------- HQ 0.28: LIBRARY on one screen: bar, play list | the play | the routes; the rest is below ---------- */
+main.wide{max-width:none;padding:10px 14px 14px}
+.libscr{display:flex;flex-direction:column;height:calc(100vh - 130px);min-height:460px;gap:8px}
+body.libonly .libscr{height:calc(100vh - 80px)}
+.libbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.libttl{letter-spacing:.1em;color:var(--cream);margin-right:6px}
+.libgap{flex:1}
+.libcount{font-size:.8em;letter-spacing:.06em;color:var(--muted);padding:0 6px}
+.btn.sm{padding:3px 10px;min-height:34px;font-size:.85em}
+.libmsg{margin:0;padding:6px 10px;font-size:.9em}
+.libgrid{flex:1;min-height:0;display:grid;grid-template-columns:14em minmax(0,1fr) 22em;gap:12px}
+.liblist{max-height:none;height:100%}
+.libmid{min-height:0;display:flex;align-items:center;justify-content:center;background:var(--panel);border:2px solid var(--line);padding:6px}
+.libdia{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.libdia svg{width:100%;height:100%}
+.libside{min-height:0;overflow:auto;background:var(--panel);border:2px solid var(--line);padding:10px}
+.libname{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.libname input{flex:1;min-width:0;text-transform:uppercase;font-weight:700}
+.librow{display:grid;grid-template-columns:3em minmax(0,1fr) 4.2em 2em;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.librow input[type=number]{width:100%;background:var(--bg);color:var(--text);border:2px solid var(--line);padding:6px 4px;min-height:38px}
+.librow input[type=checkbox]{width:20px;height:20px}
+.librow select{min-width:0;width:100%}
+.libhead{font-size:.7em;letter-spacing:.08em;color:var(--muted);padding:2px 0;border-bottom:2px solid var(--line)}
+.libhelp{margin:14px 0 6px;color:var(--muted)}
+.libhelp summary{cursor:pointer;font-weight:700;letter-spacing:.05em}
+@media (max-width:900px){
+  .libscr{height:auto}
+  .libgrid{grid-template-columns:1fr;grid-template-rows:auto}
+  .liblist{max-height:30vh}
+  .libmid{height:62vw;min-height:240px}
+}
 </style>
 </head>
 <body>
@@ -307,7 +339,7 @@ var CLOUD_CONFIG = {apiKey:"AIzaSyAp3vPyxdsRs7LRcc_iPQRQVNDXJ9W6GUI",authDomain:
 var SDK_BASE = 'https://www.gstatic.com/firebasejs/';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var APP_NAME = 'hq-admin';
-var ADMIN_VERSION = '0.26';
+var ADMIN_VERSION = '0.29';
 var FREE = {reads:50000, writes:20000, deletes:20000, gib:1};       /* the Spark (free) plan, as assumed: the Firebase console Usage page has the real numbers */
 var REP_LIMIT = 50, BAL_CAP = 10000, PAGE = 500, QUIET_DAYS = 14, WEEK_BX_MAX = 39000, DOC_MAX = 1048576;
 var LINKS = {
@@ -525,6 +557,8 @@ var PB = (function(){
   return {RT:RT, RTD:RTD, PL:PL, RC:RC, BASE:BASE, routePath:routePath, mkPlay:mkPlay, lib:NFLC, seed:function(){ return [mkPlay('QUICK SLANTS', ['slant', 'slant', 'slant', 'flat', 'hitch']), mkPlay('FOUR GOS', ['go', 'go', 'go', 'flat', 'go']), mkPlay('CURL FLAT', ['curl', 'curl', 'out', 'flat', 'flat']), mkPlay('DEEP SHOTS', ['post', 'corner', 'go', 'hitch', 'curl'])]; },
     savePlays:savePlays, kind:kind, deepest:deepest, reach:reach, diagram:diagram};
 })();
+
+var LIB_ONLY = false; if (LIB_ONLY) document.body.className = 'libonly'; /* true only in the stand-alone pigskin-library.html (a working copy of the LIBRARY page: no tabs, no sign-in) */
 
 /* ---------- state ---------- */
 function fresh(){ return {
@@ -1056,51 +1090,65 @@ function vLibrary(main){
   libInit();
   var d = libDiff(), problems = libProblems(), cur = LIB.plays[LIB.sel] || null, changedSet = {};
   d.changed.concat(d.added).forEach(function(n){ changedSet[n] = 1; });
-  add(main, [el('h1', null, 'LIBRARY'), el('p', {class:'sub'}, 'The game\'s standard offense library, ' + PB.lib.length + ' plays. Edit a copy here, then SAVE AS GAME CODE and give the file to the Build chat. This changes nothing in the cloud and nothing in the game. Plays already in players\' books do not change by themselves: the phone adds library plays once, by name. The library is also what the computer\'s RANDOM call picks from.')]);
-  add(main, el('div', {class:'row'}, [
-    el('button', {type:'button', class:'btn', id:'btnLibUndo', disabled:!LIB.hist.length, onclick:libUndo}, 'UNDO'),
-    el('button', {type:'button', class:'btn', id:'btnLibNew', disabled:LIB.plays.length >= LIB_MAXP, onclick:function(){ libSnap(); var n = 1, names = {}; LIB.plays.forEach(function(q){ names[q.name] = 1; }); while (names['NEW PLAY ' + n]) n++; LIB.plays.push(PB.mkPlay('NEW PLAY ' + n, ['go', 'go', 'go', 'flat', 'curl'])); LIB.sel = LIB.plays.length - 1; render(); }}, 'NEW PLAY'),
-    el('button', {type:'button', class:'btn', id:'btnLibDup', disabled:!cur || LIB.plays.length >= LIB_MAXP, onclick:function(){ libSnap(); var c = JSON.parse(JSON.stringify(cur)), names = {}; LIB.plays.forEach(function(q){ names[q.name] = 1; }); var n = 2, base = c.name.replace(/ \d+$/, ''); do { c.name = (base.slice(0, LIB_NAME - String(n).length - 1) + ' ' + n); n++; } while (names[c.name]); LIB.plays.splice(LIB.sel + 1, 0, c); LIB.sel++; render(); }}, 'DUPLICATE'),
-    el('button', {type:'button', class:'btn', id:'btnLibDel', disabled:!cur, onclick:function(){ libSnap(); LIB.plays.splice(LIB.sel, 1); if (LIB.sel >= LIB.plays.length) LIB.sel = Math.max(0, LIB.plays.length - 1); render(); }}, 'DELETE'),
-    el('button', {type:'button', class:'btn', id:'btnLibUp', disabled:!cur || LIB.sel === 0, onclick:function(){ libSnap(); var t = LIB.plays[LIB.sel - 1]; LIB.plays[LIB.sel - 1] = LIB.plays[LIB.sel]; LIB.plays[LIB.sel] = t; LIB.sel--; render(); }}, 'MOVE UP'),
-    el('button', {type:'button', class:'btn', id:'btnLibDown', disabled:!cur || LIB.sel >= LIB.plays.length - 1, onclick:function(){ libSnap(); var t = LIB.plays[LIB.sel + 1]; LIB.plays[LIB.sel + 1] = LIB.plays[LIB.sel]; LIB.plays[LIB.sel] = t; LIB.sel++; render(); }}, 'MOVE DOWN')]));
-  var list = el('div', {class:'tlist', role:'list', id:'libList'});
-  LIB.plays.forEach(function(q, i){
-    list.appendChild(el('button', {type:'button', class:i === LIB.sel ? 'on' : '', 'data-play':i, onclick:function(){ LIB.sel = i; render(); }}, [el('span', null, (changedSet[q.name] ? '* ' : '') + (q.name || '(NO NAME)')), el('span', null, PB.kind(q))]));
-  });
-  var pane = el('div', {class:'teampane', id:'libPane'});
-  if (cur){
-    pane.appendChild(el('div', {class:'row'}, [el('label', null, ['NAME ', el('input', {type:'text', id:'libName', maxlength:LIB_NAME, value:cur.name, style:'font:inherit;padding:6px 8px;border:2px solid var(--line);text-transform:uppercase', onchange:function(e){ var v = libClean(e.target.value); libMutate(function(q){ q.name = v; }); }})]), tag(PB.kind(cur), 'bk')]));
-    var rows = el('div', {id:'libRoutes'});
-    cur.p.forEach(function(sp, i){
-      var blk = sp.t === 'block';
-      rows.appendChild(el('div', {class:'row', 'data-rcv':i}, [
-        el('b', {style:'min-width:4.5em;color:' + PB.RC[i]}, PB.PL[i]),
-        el('select', {'data-f':'t', 'aria-label':PB.PL[i] + ' route', style:'font:inherit;padding:6px 8px;border:2px solid var(--line)', onchange:function(e){ var t = e.target.value; libMutate(function(q){ var s = q.p[i]; if (s.t !== t){ s.t = t; s.d = PB.RTD[t].d; } }); }}, PB.RT.map(function(r){ return el('option', {value:r.t, selected:r.t === sp.t ? true : null}, r.l); })),
-        el('label', null, ['DEPTH ', el('input', {type:'number', 'data-f':'d', min:3, max:30, step:1, value:blk ? '' : sp.d, disabled:blk, style:'width:4.5em;font:inherit;padding:6px 8px;border:2px solid var(--line)', onchange:function(e){ var v = Math.max(3, Math.min(30, Math.round(+e.target.value || 0))); libMutate(function(q){ q.p[i].d = v; }); }})]),
-        el('label', null, [el('input', {type:'checkbox', 'data-f':'f', checked:sp.f ? true : null, disabled:blk, onchange:function(e){ var v = e.target.checked ? 1 : 0; libMutate(function(q){ q.p[i].f = v; }); }}), ' FLIP'])]));
-    });
-    add(pane, [rows, el('div', {id:'libDia'}, PB.diagram(cur, 330, 400, true)), el('p', {class:'note'}, 'The blue line is the line of scrimmage; the offense moves to the right. FLIP turns a route toward the other sideline. Depth is in yards (3 to 30).')]);
-  } else pane.appendChild(el('p', {class:'note', id:'libNone'}, 'No play. Press NEW PLAY, or OPEN A DRAFT, or RESET TO THE GAME\'S LIBRARY.'));
-  add(main, el('div', {class:'split'}, [list, pane]));
-  add(main, [el('h2', null, 'CHANGES FROM THE GAME\'S LIBRARY'), el('p', {class:'note', id:'libChanges'}, libSummaryText(d)), problems.length ? el('div', {class:'msg err', id:'libProblems', role:'alert'}, problems.join(' ')) : null]);
+  var nChg = d.added.length + d.removed.length + d.changed.length + (d.reordered ? 1 : 0);
+  function sb(id, label, fn, dis, cls){ return el('button', {type:'button', class:'btn sm' + (cls ? ' ' + cls : ''), id:id, disabled:dis ? true : null, onclick:fn}, label); }
+  function names(){ var o = {}; LIB.plays.forEach(function(q){ o[q.name] = 1; }); return o; }
   var picker = el('input', {type:'file', id:'inLibDraft', accept:'.json,.txt', style:'display:none', onchange:function(e){
     var f = e.target.files && e.target.files[0]; if (!f) return; var rd = new FileReader();
     rd.onload = function(){ var err = libDraftOpen(String(rd.result || '')); LIB.note = err; render(); };
     rd.onerror = function(){ LIB.note = 'That file could not be read.'; render(); };
     rd.readAsText(f); }});
-  add(main, el('div', {class:'row'}, [
-    el('button', {type:'button', class:'btn pri', id:'btnLibCode', disabled:problems.length > 0, onclick:function(){ download('pixel-pigskin-library.js', libFile(), 'text/javascript'); }}, 'SAVE AS GAME CODE'),
-    el('button', {type:'button', class:'btn', id:'btnLibDraft', onclick:function(){ download('pixel-pigskin-library-draft.json', JSON.stringify({v:1, plays:LIB.plays}, null, 1), 'application/json'); }}, 'SAVE DRAFT'),
-    el('label', {class:'btn', id:'lblLibDraft'}, ['OPEN A DRAFT', picker]),
-    el('button', {type:'button', class:'btn', id:'btnLibReset', onclick:function(){ libSnap(); LIB.plays = JSON.parse(LIB.orig); LIB.sel = 0; LIB.note = null; render(); }}, 'RESET TO THE GAME\'S LIBRARY')]));
-  if (LIB.note) add(main, el('div', {class:'msg err', id:'libNote', role:'alert'}, LIB.note));
-  add(main, el('p', {class:'note'}, 'Work in this page is lost when you close it: SAVE DRAFT to keep it. The starting library is the game\'s NFLC from pd.js as of HQ 0.26.'));
+  /* one screen: a bar on top, then the play list | the play | the routes. Everything else is below the fold. */
+  var bar = el('div', {class:'libbar'}, [
+    el('b', {class:'libttl'}, 'LIBRARY'),
+    sb('btnLibUndo', 'UNDO', libUndo, !LIB.hist.length),
+    sb('btnLibNew', 'NEW', function(){ libSnap(); var n = 1, nm = names(); while (nm['NEW PLAY ' + n]) n++; LIB.plays.push(PB.mkPlay('NEW PLAY ' + n, ['go', 'go', 'go', 'flat', 'curl'])); LIB.sel = LIB.plays.length - 1; render(); }, LIB.plays.length >= LIB_MAXP),
+    sb('btnLibDup', 'COPY', function(){ libSnap(); var c = JSON.parse(JSON.stringify(cur)), nm = names(); var n = 2, base = c.name.replace(/ \d+$/, ''); do { c.name = (base.slice(0, LIB_NAME - String(n).length - 1) + ' ' + n); n++; } while (nm[c.name]); LIB.plays.splice(LIB.sel + 1, 0, c); LIB.sel++; render(); }, !cur || LIB.plays.length >= LIB_MAXP),
+    sb('btnLibDel', 'DELETE', function(){ libSnap(); LIB.plays.splice(LIB.sel, 1); if (LIB.sel >= LIB.plays.length) LIB.sel = Math.max(0, LIB.plays.length - 1); render(); }, !cur, 'danger'),
+    sb('btnLibUp', 'UP', function(){ libSnap(); var t = LIB.plays[LIB.sel - 1]; LIB.plays[LIB.sel - 1] = LIB.plays[LIB.sel]; LIB.plays[LIB.sel] = t; LIB.sel--; render(); }, !cur || LIB.sel === 0),
+    sb('btnLibDown', 'DOWN', function(){ libSnap(); var t = LIB.plays[LIB.sel + 1]; LIB.plays[LIB.sel + 1] = LIB.plays[LIB.sel]; LIB.plays[LIB.sel] = t; LIB.sel++; render(); }, !cur || LIB.sel >= LIB.plays.length - 1),
+    el('span', {class:'libgap'}),
+    el('span', {class:'libcount', id:'libCount', title:'Plays that differ from the game\'s library (see CHANGES below)'}, nChg ? nChg + ' CHANGED' : 'NO CHANGES'),
+    sb('btnLibCode', 'SAVE AS GAME CODE', function(){ download('pixel-pigskin-library.js', libFile(), 'text/javascript'); }, problems.length > 0, 'pri'),
+    sb('btnLibDraft', 'SAVE DRAFT', function(){ download('pixel-pigskin-library-draft.json', JSON.stringify({v:1, plays:LIB.plays}, null, 1), 'application/json'); }),
+    el('label', {class:'btn sm', id:'lblLibDraft'}, ['OPEN DRAFT', picker]),
+    sb('btnLibReset', 'RESET', function(){ libSnap(); LIB.plays = JSON.parse(LIB.orig); LIB.sel = 0; LIB.note = null; render(); })]);
+  var scr = el('div', {class:'libscr'});
+  scr.appendChild(bar);
+  if (problems.length) scr.appendChild(el('div', {class:'msg err libmsg', id:'libProblems', role:'alert'}, problems.join(' ')));
+  if (LIB.note) scr.appendChild(el('div', {class:'msg err libmsg', id:'libNote', role:'alert'}, LIB.note));
+  var list = el('div', {class:'tlist liblist', role:'list', id:'libList'});
+  LIB.plays.forEach(function(q, i){
+    list.appendChild(el('button', {type:'button', class:i === LIB.sel ? 'on' : '', 'data-play':i, onclick:function(){ LIB.sel = i; render(); }}, [el('span', null, (changedSet[q.name] ? '* ' : '') + (q.name || '(NO NAME)')), el('span', null, PB.kind(q))]));
+  });
+  var mid = el('div', {class:'libmid', id:'libPane'}), side = el('div', {class:'libside', id:'libRoutes'});
+  if (cur){
+    mid.appendChild(el('div', {id:'libDia', class:'libdia'}, PB.diagram(cur, 560, 400, true)));
+    side.appendChild(el('div', {class:'libname'}, [el('input', {type:'text', id:'libName', maxlength:LIB_NAME, value:cur.name, 'aria-label':'Play name', onchange:function(e){ var v = libClean(e.target.value); libMutate(function(q){ q.name = v; }); }}), tag(PB.kind(cur), 'bk')]));
+    side.appendChild(el('div', {class:'librow libhead'}, [el('span', null, ''), el('span', null, 'ROUTE'), el('span', null, 'YARDS'), el('span', null, 'FLIP')]));
+    cur.p.forEach(function(sp, i){
+      var blk = sp.t === 'block';
+      side.appendChild(el('div', {class:'librow', 'data-rcv':i}, [
+        el('b', {class:'librcv', style:'color:' + PB.RC[i]}, PB.PL[i]),
+        el('select', {'data-f':'t', 'aria-label':PB.PL[i] + ' route', onchange:function(e){ var t = e.target.value; libMutate(function(q){ var s = q.p[i]; if (s.t !== t){ s.t = t; s.d = PB.RTD[t].d; } }); }}, PB.RT.map(function(r){ return el('option', {value:r.t, selected:r.t === sp.t ? true : null}, r.l); })),
+        el('input', {type:'number', 'data-f':'d', min:3, max:30, step:1, value:blk ? '' : sp.d, disabled:blk ? true : null, 'aria-label':PB.PL[i] + ' depth in yards', onchange:function(e){ var v = Math.max(3, Math.min(30, Math.round(+e.target.value || 0))); libMutate(function(q){ q.p[i].d = v; }); }}),
+        el('input', {type:'checkbox', 'data-f':'f', checked:sp.f ? true : null, disabled:blk ? true : null, 'aria-label':PB.PL[i] + ' flip', onchange:function(e){ var v = e.target.checked ? 1 : 0; libMutate(function(q){ q.p[i].f = v; }); }})]));
+    });
+  } else mid.appendChild(el('p', {class:'note', id:'libNone'}, 'No play. Press NEW, or OPEN DRAFT, or RESET.'));
+  scr.appendChild(el('div', {class:'libgrid'}, [list, mid, side]));
+  add(main, scr);
+  /* below the screen: what changed, and the long instructions */
+  add(main, [el('h2', null, 'CHANGES FROM THE GAME\'S LIBRARY'), el('p', {class:'note', id:'libChanges'}, libSummaryText(d))]);
+  add(main, el('details', {class:'libhelp', id:'libHelp'}, [el('summary', null, 'HOW THIS WORKS'),
+    el('p', null, 'The game\'s standard offense library, ' + PB.lib.length + ' plays. Edit a copy here, then SAVE AS GAME CODE and give the file to the Build chat. This changes nothing in the cloud and nothing in the game. Plays already in players\' books do not change by themselves: the phone adds library plays once, by name. The library is also what the computer\'s RANDOM call picks from.'),
+    el('p', null, 'The blue line is the line of scrimmage; the offense moves to the right. FLIP turns a route toward the other sideline. Yards are 3 to 30. A * in the list marks a play that is new or changed. Names are up to ' + LIB_NAME + ' characters (A to Z, 0 to 9, space, & and -) and must be different.'),
+    el('p', null, 'SAVE DRAFT keeps your work in a file; OPEN DRAFT brings it back. Work in this page is lost when you close it. The starting library is the game\'s NFLC from pd.js as of HQ 0.28.')]));
 }
 
 /* ===================== menu, render, start ===================== */
 function renderMenu(){
   var nav = document.getElementById('menu'); nav.textContent = '';
+  if (LIB_ONLY){ nav.appendChild(el('div', {class:'topbar'}, el('div', {class:'brand'}, 'PIXEL PIGSKIN LIBRARY'))); return; }
   var top = el('div', {class:'topbar'}), secs = el('div', {class:'secs', role:'group', 'aria-label':'Sections'});
   TABS.forEach(function(x){
     secs.appendChild(el('button', {type:'button', class:'secb' + (state.tab === x[0] ? ' on' : ''), 'data-sec':x[0], 'aria-current':state.tab === x[0] ? 'page' : null, onclick:function(){ state.tab = x[0]; render(); window.scrollTo(0, 0); }}, x[1]));
@@ -1120,15 +1168,16 @@ function vSignIn(main){
 }
 function render(){
   renderMenu();
-  var main = document.getElementById('main'); main.textContent = '';
-  if (state.tab === 'library') vLibrary(main);
+  var main = document.getElementById('main'); main.textContent = ''; main.className = (LIB_ONLY || state.tab === 'library') ? 'wide' : '';
+  if (LIB_ONLY || state.tab === 'library') vLibrary(main);
   else if (state.auth.kind !== 'google') vSignIn(main);
   else {
     if (state.busy) main.appendChild(el('div', {class:'msg warn', id:'busyMsg', role:'status'}, state.busy));
     if (state.msg) main.appendChild(el('div', {class:'msg ' + state.msg.kind, role:'alert'}, state.msg.text));
     ({reports:vReports, balance:vBalance, leagues:vLeagues, health:vHealth})[state.tab](main);
   }
-  document.getElementById('foot').textContent = 'Pixel Pigskin ADMIN v' + ADMIN_VERSION + '. Look only. Reads by this page: ' + state.reads + '.';
+  if (LIB_ONLY) document.getElementById('foot').textContent = 'Pixel Pigskin LIBRARY (working copy) v' + ADMIN_VERSION + '. Nothing is sent or saved except the files you save.';
+  else document.getElementById('foot').textContent = 'Pixel Pigskin ADMIN v' + ADMIN_VERSION + '. Look only. Reads by this page: ' + state.reads + '.';
 }
 render();
 

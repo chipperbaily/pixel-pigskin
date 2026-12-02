@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin HQ v0.26</title>
+<title>Pixel Pigskin HQ v0.29</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -286,6 +286,38 @@ details.season{margin:8px 0} details.season summary{font-weight:700;cursor:point
   .split2{grid-template-columns:1fr} .plist{max-height:40vh} .ggrid{grid-template-columns:1fr}
   .scoreboard{grid-template-columns:1fr} .sbscore{font-size:2.4em}
   .split{grid-template-columns:1fr}
+}
+
+/* ---------- HQ 0.28: LIBRARY on one screen: bar, play list | the play | the routes; the rest is below ---------- */
+main.wide{max-width:none;padding:10px 14px 14px}
+.libscr{display:flex;flex-direction:column;height:calc(100vh - 130px);min-height:460px;gap:8px}
+body.libonly .libscr{height:calc(100vh - 80px)}
+.libbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.libttl{letter-spacing:.1em;color:var(--cream);margin-right:6px}
+.libgap{flex:1}
+.libcount{font-size:.8em;letter-spacing:.06em;color:var(--muted);padding:0 6px}
+.btn.sm{padding:3px 10px;min-height:34px;font-size:.85em}
+.libmsg{margin:0;padding:6px 10px;font-size:.9em}
+.libgrid{flex:1;min-height:0;display:grid;grid-template-columns:14em minmax(0,1fr) 22em;gap:12px}
+.liblist{max-height:none;height:100%}
+.libmid{min-height:0;display:flex;align-items:center;justify-content:center;background:var(--panel);border:2px solid var(--line);padding:6px}
+.libdia{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.libdia svg{width:100%;height:100%}
+.libside{min-height:0;overflow:auto;background:var(--panel);border:2px solid var(--line);padding:10px}
+.libname{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.libname input{flex:1;min-width:0;text-transform:uppercase;font-weight:700}
+.librow{display:grid;grid-template-columns:3em minmax(0,1fr) 4.2em 2em;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.librow input[type=number]{width:100%;background:var(--bg);color:var(--text);border:2px solid var(--line);padding:6px 4px;min-height:38px}
+.librow input[type=checkbox]{width:20px;height:20px}
+.librow select{min-width:0;width:100%}
+.libhead{font-size:.7em;letter-spacing:.08em;color:var(--muted);padding:2px 0;border-bottom:2px solid var(--line)}
+.libhelp{margin:14px 0 6px;color:var(--muted)}
+.libhelp summary{cursor:pointer;font-weight:700;letter-spacing:.05em}
+@media (max-width:900px){
+  .libscr{height:auto}
+  .libgrid{grid-template-columns:1fr;grid-template-rows:auto}
+  .liblist{max-height:30vh}
+  .libmid{height:62vw;min-height:240px}
 }
 </style>
 </head>
@@ -2009,7 +2041,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGFULL;
    page makes no network request of any kind. It opens PPSAVE1 backup codes and
    Standard league files as before (read only), and linked leagues from the cloud.
    ===================================================================== */
-var HQ_VERSION = '0.26';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
+var HQ_VERSION = '0.29';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
 
 /* ---------- small helpers (build page parts without innerHTML, so a
    strange name inside a save can never run as code) ---------- */
@@ -3567,7 +3599,7 @@ var FULL = LGFULL.make(LGSTD, LGE);
    Three parts: (1) a thin ADAPTER over Firestore, (2) PURE functions that turn a Standard league into cloud documents and back,
    (3) the CLOUD OPERATIONS (create, resume, read) written against the adapter only. */
 
-var LG_CLOUD_VERSION = 'lg-cloud 1.5 (v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
+var LG_CLOUD_VERSION = 'lg-cloud 1.6 (v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var CLOUD_FORMAT = 1;                        /* meta.v of the OLD layout (one document per team, 8 teams) */
 var CLOUD_FORMAT_BIG = 2;                    /* meta.v of the NEW layout (meta.lay === 2): one league document + one document per HUMAN team */
@@ -3734,18 +3766,9 @@ function decTeam(d, rules, idx){
     ro: d.ro.map(function(q){ return decPlayer(q, rules); }) }, lookOf(d));
 }
 /* ---------- the human team's own extras (lg-cloud 1.1) ----------
-   pb = { plays: [ {name, p:[ {x,y,t,d,f} x5 ]} ... ] (at most 80), libv } the playbook of THIS league (S.plays, S.libv)
+   (lg-cloud 1.6: the playbook pb is gone from the league. It lives in the account, users/{uid}/playbook/book. An old pb in a team document is ignored and the owner's phone removes it.)
    yp = YOUR PLAYERS after an offseason (rows as MAPS: Firestore has no list inside a list), pv = { playerId: last season's overall }
    stx = { relief, drv } the league options of the phone (S.stx) */
-var PLAYS_MAX = 80;
-function encPlaybook(plays, libv){
-  if (!Array.isArray(plays)) return null;
-  return { plays: jcopy(plays.slice(0, PLAYS_MAX)), libv: libv | 0 };
-}
-function decPlaybook(pb){
-  if (!pb || !Array.isArray(pb.plays)) return null;
-  return { plays: jcopy(pb.plays), libv: pb.libv | 0 };
-}
 function encYp(y){
   if (!y || typeof y !== 'object') return null;
   var f = function(a, g){ return (a || []).map(g); };
@@ -3758,11 +3781,10 @@ function decYp(d){
   return { s: d.s | 0, up: f(d.up, function(x){ return [x.p, x.n, x.d]; }), dn: f(d.dn, function(x){ return [x.p, x.n, x.d]; }),
     rt: f(d.rt, function(x){ return [x.p, x.n, x.a]; }), rk: f(d.rk, function(x){ return [x.p, x.n, x.g]; }) };
 }
-/* a human team document -> the extras the phone keeps next to the league (S.plays, S.libv, S.yp, S.pv, S.stx); every one may be null/absent */
+/* a human team document -> the extras the phone keeps next to the league (S.yp, S.pv, S.stx); every one may be null/absent */
 function humanExtras(d){
   d = d || {};
-  var pb = decPlaybook(d.pb);
-  return { plays: pb ? pb.plays : null, libv: pb ? pb.libv : null, yp: decYp(d.yp), pv: d.pv && typeof d.pv === 'object' ? jcopy(d.pv) : null,
+  return { yp: decYp(d.yp), pv: d.pv && typeof d.pv === 'object' ? jcopy(d.pv) : null,
     stx: d.stx && typeof d.stx === 'object' ? jcopy(d.stx) : null };
 }
 /* YOUR PLAYERS (the phone's stdSnap / stdYourSet, the same arithmetic): snap = the roster BEFORE the offseason { id: [ps, nm, age, overall] } */
@@ -4362,7 +4384,7 @@ async function runOffseason(ad, lg, o){
         var k = String(i);
         if (hum[k]){
           var nd = encTeam(t, [], null, L.rules), od = parts.teamDocs[i] || {}, ys = yourSet(snaps[i], t, season);
-          ['pb', 'stx'].forEach(function(f){ if (od[f] != null) nd[f] = jcopy(od[f]); });      /* the owner's own extras stay */
+          ['stx'].forEach(function(f){ if (od[f] != null) nd[f] = jcopy(od[f]); });      /* the owner's own extras stay */
           nd.yp = encYp(ys.yp); nd.pv = ys.pv;
           tx.set(PATH.team(lg, i), nd); nh++;
         }
@@ -4507,7 +4529,7 @@ async function runFullStep(ad, lg, o){
       if (parts.slots[k]){
         var od = parts.teamDocs[i] || {};
         nd = encTeam(t, [], null, L.rules);
-        ['pb', 'stx', 'yp', 'pv'].forEach(function(f){ if (od[f] != null) nd[f] = jcopy(od[f]); });
+        ['stx', 'yp', 'pv'].forEach(function(f){ if (od[f] != null) nd[f] = jcopy(od[f]); });
         if (stage === 'open'){ var ys = yourSet(snaps[i], t, season); nd.yp = encYp(ys.yp); nd.pv = ys.pv; }
         if (closed && nd.yp && nd.pv){                         /* the new season: YOUR PLAYERS also lists the rookies and signings of this offseason */
           var yy = decYp(nd.yp); yy.rk = t.ro.filter(function(p){ return !(p.id in nd.pv); }).map(function(p){ return [p.ps, p.nm, stdStarsOf(p.pt)]; });
@@ -6397,8 +6419,6 @@ async function loadAcctBook(){
 function pbSources(){
   var m = state.m, own = m ? PB.savePlays(m.save) : [], src = [], ab = state.pbAcct;
   if (ab && ab.status === 'ok' && ab.plays.length) src.push({id:'acct', label:'MY PLAYBOOK', plays:ab.plays});
-  /* HQ 0.13: a cloud league carries the playbook of every team a person owns (team document, pb) */
-  if (m && m.linked) m.teams.forEach(function(t){ if (t.x && t.x.plays){ var pl = PB.savePlays({plays:t.x.plays}); if (pl.length) src.push({id:'lg' + t.idx, label:'PLAYBOOK ' + t.name + ' SAVED IN THIS LEAGUE', plays:pl}); } });
   if (own.length) src.push({id:'save', label:'THIS SAVE\'S PLAYBOOK', plays:own});
   src.push({id:'lib', label:'STANDARD LIBRARY', plays:PB.lib});
   return src;

@@ -1005,7 +1005,7 @@ html.lt #app:not(.gm) .dvg>.dv{background:none;border:0}
 <script>
 (function(){
 'use strict';
-const APP_VERSION="2.86"; /* v2.86: BOX SCORES: a game you play by hand keeps its real stat line (team lines and player lines) in its own device key, shown on STATS > PLAYERS and GAMES (tap a game) and on the player card; a linked league carries the box with the result (cloud field bx); career totals (cs) on the player record. Simmed games stay score-only. */ /* v2.81: THE PLAYBOOK GOES WITH THE ACCOUNT (one book per signed-in Google account, the newest edit wins, RESTORE MINE; a pulled league pb is no longer merged). */ /* v2.80: THE LOOK SCREEN NO LONGER REDRAWS AT EVERY FRAME (its picture box was observed again at every draw, which made the browser report a ResizeObserver loop error about 60 times a second while LOOK was open); nothing else changes. */ /* v2.79: CLEAN-UP: a league save no longer holds a copy of the playbook (the one book is its own key); SETTINGS > DEVICE > UPDATE SAVES brings every save to the newest form and drops stray extra copies; support for older app versions reading the new saves is no longer kept. */ /* v2.78: THE PLAYBOOK STOPS GROWING (a play whose name is 14 characters was added again at every pull of a linked league, and the cloud sends map keys in another order than the phone writes them): plays are compared by their routes with keys sorted, under any name; a merge made twice adds nothing; one clean-up per phone removes the copies and puts the clean book in every league save; REPORT: PLAYBOOK, KEYS and PLAYS per slot. */ /* v2.77: A BACKUP COPY (.bak) ONLY FOR THE OPEN LEAGUE: the other leagues give theirs back (about half the space on a phone with several large leagues) and make a new one when they are opened and change; nothing else changes. */ /* v2.66: DEFENSE dial (S.dd, -5..+5): DD() in df.js feeds the five defender terms and the smart scheme picker */ /* v2.65: LEVEL 5 = EVEN: const EVEN=-1 in df.js shifts only the opponent's scoring (classic simOpp and the drive context, so league games too); the DIFFICULTY card shows the shifted number. */ /* v2.64: COLLEGE PLAYOFF OPTIONS (lg-std 1.6, lg-full 1.5 embedded unchanged): PLAYOFFS BY RANK and CONFERENCE PLAYOFFS (2 to 8 teams) in NEW LEAGUE for COLLEGE and custom shapes with no ties; the playoff rounds and names come from the engine (conference rounds first); TOP 25 tab on the league page; bk.js accepts the shape fields pr and cp. */ /* v2.63: lg-cloud 1.3 embedded unchanged (a new league code is 5 digits; old 6-character codes still work); JOIN LEAGUE says so, its code field opens the number keyboard with an ABC / 123 switch. */ /* /* v2.62: PLAYTEST ROUND: arm strength = range only (not ball speed); bullet passes scatter wider; a field goal and an in-bounds play take 5 s off the clock (a late kick no longer ends the game); CLASSIC removed from NEW LEAGUE; quarter length, level and drive direction travel with an account league; SYNC NOW on the standings page. */ /* /* v2.61: LINKED FULL LEAGUES (lg-full 1.4 and lg-cloud 1.2 embedded unchanged): a Full league can be saved to the account and linked to friends; the commissioner runs OPEN THE OFFSEASON, DRAFT, FREE AGENCY and ROSTER CHECK one step at a time, every human makes his wish list or cuts on his own phone, the depth chart is set before game 1 (src/lf.js). Solo Full leagues are unchanged. v2.60: FULL LEAGUES (lg-full 1.3 and lg-std 1.5 embedded unchanged): a third league type next to STANDARD and CLASSIC, 40 players a team (starters and backups, a hurt starter's backup plays), the offseason screens RETIREMENTS, DRAFT, FREE AGENCY, ROSTER CHECK and DEPTH CHART (full.js), UPGRADE TO FULL in SETTINGS, the cloud copy limit 130,000 (CG_MAX).  v2.59: lg-drive 1.5 (late game + stronger styles) embedded unchanged: TWO-MINUTE DRILL, MILKING THE CLOCK, KNEEL, GO FOR IT, spike on the drive banner and the play-by-play; the engine string is "lg-drive 1.5".  v2.58: EXHIBITION > PLAY: DEFENSE ONLY (TEST): you only defend, the computer's offense is brain.js 1.3 (embedded unchanged), one defender can be steered with a finger (dfo.js).  v2.57: lg-std 1.5 (colors) embedded unchanged: NEW shaped leagues get team colors at least 3:1 and delta E 25 apart.  v2.56: THE DEFENSE NOTICES HOW YOU PLAY (my last 8 snaps lean the defense pick, a hint line when it is strong).  v2.55: A NEW LEAGUE NEVER STARTS WITH A QUARTERBACK BELOW 3 OF 10 (ARM, ACCURACY).  v2.54: THE WHOLE LEAGUE IN THE CLOUD (lg-cloud 1.1 from HQ 0.13: personalities, injuries, names, wardrobes, my playbook and options go up; YOUR PLAYERS and who is out come from the cloud).  v2.53: THE MENUS (HOME is the permanent title screen, MY LEAGUES are team-color cards, the team-color header card, a seven-item league menu, SETTINGS in four tabs, one playbook per player).  v2.52: AWAY is always the mirror, WHITE whenever neither color is white-ish, a plainer close-colors warning, random team colors at least 3:1 and delta E 25 apart.  v2.51: TIPS removed (HOW TO PLAY cards cover it), the title screen's QUICK GAME is the one quick start and no EXHIBITION pulse runs behind the title.  v2.50: SHARE GAME STATS row, TIPS cards, first-launch QUICK START.  v2.49: HOW TO PLAY cards (one shared function), title band, motion, SOUND and BUZZ rows, crowd roar, TD confetti, TITLE SCREEN.  v2.46: owner UX audit: bottom action bars, one-tap locker room, kick pull 90 px, pass cancel zone, RESUME snapshots, sentence case, CONTROLS first, yellow = act only, BACKUPS AND CODES.  v2.45: ROSTER screen for Standard leagues (TEAM > ROSTER: age, rating, potential stars, XP, change since last season, a player card with his career), YOUR PLAYERS after the offseason, INJURIES OFF / LOW / NORMAL on NEW LEAGUE (a hurt starter is out 1 to 4 games, a weaker stand-in plays for him in the sim and in your hand-played games), lg-std 1.4 and lg-full 1.2. v2.44: the commissioner of a league in the account moves it on from the phone: ADVANCE WEEK, ADVANCE PLAYOFFS, OFFSEASON with the same checks as HQ (lk.js, no new files). v2.43: v2.43: ACCOUNT (Google sign-in in SETTINGS), SAVE TO MY ACCOUNT on NEW LEAGUE, MY LEAGUES lists the account's leagues too, the cloud layer is HQ's lg-cloud.js embedded unchanged (every league size). v2.42: LEAGUE SHAPES (Standard NFL, COLLEGE, 8 TEAMS and CUSTOM leagues, NEW LEAGUE rows LEAGUE and PLAYERS, team sets and CUSTOMIZE for Standard, RENAME on MY LEAGUES). v2.41: OPPONENT DRIVES NEW / CLASSIC (NEW by default for new games, leagues and installs), the opponent PERSONALITY pick, the SCOUTING line, their blitz on your snaps. v2.40: timeouts (3 a half each, MENU and a chip by the clock), a white flash and a small shake on a tackle (HIT EFFECTS), REMATCH on the exhibition final screen. v2.39: front-view figures (the kick screen) and the new side figure in the play designer instead of the old 12x18 pixel players. v2.38: a more natural body for the smooth players, HOME/AWAY/WHITE from two colors, a sleeves color, your own uniforms. v2.37: lg-drive 1.4 (tune + zone cards) embedded as it is (switch still OFF); the five zone cards get the new touchdown / field-goal rows and six card texts; a result of 8 points (a try for two) and its text; team personalities (sty); a level linked playoff game is decided by the engine's 3-point rule before it is sent. v2.36: lg-drive 1.2 (round 3) embedded as it is (it carries the CALL YOUR DEFENSE tilt itself; switch still OFF); a linked league whose commissioner closed joining shows JOINING IS CLOSED instead of making a slot. v2.35: CALL YOUR DEFENSE: every one of the 14 cards is a real call of its own (DC_T, per-card factors), a short text on each card; lg-drive 1.1 (switch still OFF); a tied playoff game no longer knocks you out; AUTO calls by the rules table. v2.34: the game screen: MENU button (upper left, hidden from the snap), RB box yellow, routes 3 px, no tips after the snap, installed app fullscreen / black-translucent. v2.33: LINKED LEAGUES, the player side (src/lk.js): join a commissioner's league by its code, pull it, play and send games. v2.32: no game change (tests only: drvoff pinned to the .611 speed, hlp over http). Helmet logo, jersey trim and number are still drawn in the play designer and the kick scene, so their LOOK rows stay. */ /* v1.75: THE app version. Bump this one string for every release; the update check on GitHub Pages reads it from the live index.html */
+const APP_VERSION="2.89"; /* v2.86: BOX SCORES: a game you play by hand keeps its real stat line (team lines and player lines) in its own device key, shown on STATS > PLAYERS and GAMES (tap a game) and on the player card; a linked league carries the box with the result (cloud field bx); career totals (cs) on the player record. Simmed games stay score-only. */ /* v2.81: THE PLAYBOOK GOES WITH THE ACCOUNT (one book per signed-in Google account, the newest edit wins, RESTORE MINE; a pulled league pb is no longer merged). */ /* v2.80: THE LOOK SCREEN NO LONGER REDRAWS AT EVERY FRAME (its picture box was observed again at every draw, which made the browser report a ResizeObserver loop error about 60 times a second while LOOK was open); nothing else changes. */ /* v2.79: CLEAN-UP: a league save no longer holds a copy of the playbook (the one book is its own key); SETTINGS > DEVICE > UPDATE SAVES brings every save to the newest form and drops stray extra copies; support for older app versions reading the new saves is no longer kept. */ /* v2.78: THE PLAYBOOK STOPS GROWING (a play whose name is 14 characters was added again at every pull of a linked league, and the cloud sends map keys in another order than the phone writes them): plays are compared by their routes with keys sorted, under any name; a merge made twice adds nothing; one clean-up per phone removes the copies and puts the clean book in every league save; REPORT: PLAYBOOK, KEYS and PLAYS per slot. */ /* v2.77: A BACKUP COPY (.bak) ONLY FOR THE OPEN LEAGUE: the other leagues give theirs back (about half the space on a phone with several large leagues) and make a new one when they are opened and change; nothing else changes. */ /* v2.66: DEFENSE dial (S.dd, -5..+5): DD() in df.js feeds the five defender terms and the smart scheme picker */ /* v2.65: LEVEL 5 = EVEN: const EVEN=-1 in df.js shifts only the opponent's scoring (classic simOpp and the drive context, so league games too); the DIFFICULTY card shows the shifted number. */ /* v2.64: COLLEGE PLAYOFF OPTIONS (lg-std 1.6, lg-full 1.5 embedded unchanged): PLAYOFFS BY RANK and CONFERENCE PLAYOFFS (2 to 8 teams) in NEW LEAGUE for COLLEGE and custom shapes with no ties; the playoff rounds and names come from the engine (conference rounds first); TOP 25 tab on the league page; bk.js accepts the shape fields pr and cp. */ /* v2.63: lg-cloud 1.3 embedded unchanged (a new league code is 5 digits; old 6-character codes still work); JOIN LEAGUE says so, its code field opens the number keyboard with an ABC / 123 switch. */ /* /* v2.62: PLAYTEST ROUND: arm strength = range only (not ball speed); bullet passes scatter wider; a field goal and an in-bounds play take 5 s off the clock (a late kick no longer ends the game); CLASSIC removed from NEW LEAGUE; quarter length, level and drive direction travel with an account league; SYNC NOW on the standings page. */ /* /* v2.61: LINKED FULL LEAGUES (lg-full 1.4 and lg-cloud 1.2 embedded unchanged): a Full league can be saved to the account and linked to friends; the commissioner runs OPEN THE OFFSEASON, DRAFT, FREE AGENCY and ROSTER CHECK one step at a time, every human makes his wish list or cuts on his own phone, the depth chart is set before game 1 (src/lf.js). Solo Full leagues are unchanged. v2.60: FULL LEAGUES (lg-full 1.3 and lg-std 1.5 embedded unchanged): a third league type next to STANDARD and CLASSIC, 40 players a team (starters and backups, a hurt starter's backup plays), the offseason screens RETIREMENTS, DRAFT, FREE AGENCY, ROSTER CHECK and DEPTH CHART (full.js), UPGRADE TO FULL in SETTINGS, the cloud copy limit 130,000 (CG_MAX).  v2.59: lg-drive 1.5 (late game + stronger styles) embedded unchanged: TWO-MINUTE DRILL, MILKING THE CLOCK, KNEEL, GO FOR IT, spike on the drive banner and the play-by-play; the engine string is "lg-drive 1.5".  v2.58: EXHIBITION > PLAY: DEFENSE ONLY (TEST): you only defend, the computer's offense is brain.js 1.3 (embedded unchanged), one defender can be steered with a finger (dfo.js).  v2.57: lg-std 1.5 (colors) embedded unchanged: NEW shaped leagues get team colors at least 3:1 and delta E 25 apart.  v2.56: THE DEFENSE NOTICES HOW YOU PLAY (my last 8 snaps lean the defense pick, a hint line when it is strong).  v2.55: A NEW LEAGUE NEVER STARTS WITH A QUARTERBACK BELOW 3 OF 10 (ARM, ACCURACY).  v2.54: THE WHOLE LEAGUE IN THE CLOUD (lg-cloud 1.1 from HQ 0.13: personalities, injuries, names, wardrobes, my playbook and options go up; YOUR PLAYERS and who is out come from the cloud).  v2.53: THE MENUS (HOME is the permanent title screen, MY LEAGUES are team-color cards, the team-color header card, a seven-item league menu, SETTINGS in four tabs, one playbook per player).  v2.52: AWAY is always the mirror, WHITE whenever neither color is white-ish, a plainer close-colors warning, random team colors at least 3:1 and delta E 25 apart.  v2.51: TIPS removed (HOW TO PLAY cards cover it), the title screen's QUICK GAME is the one quick start and no EXHIBITION pulse runs behind the title.  v2.50: SHARE GAME STATS row, TIPS cards, first-launch QUICK START.  v2.49: HOW TO PLAY cards (one shared function), title band, motion, SOUND and BUZZ rows, crowd roar, TD confetti, TITLE SCREEN.  v2.46: owner UX audit: bottom action bars, one-tap locker room, kick pull 90 px, pass cancel zone, RESUME snapshots, sentence case, CONTROLS first, yellow = act only, BACKUPS AND CODES.  v2.45: ROSTER screen for Standard leagues (TEAM > ROSTER: age, rating, potential stars, XP, change since last season, a player card with his career), YOUR PLAYERS after the offseason, INJURIES OFF / LOW / NORMAL on NEW LEAGUE (a hurt starter is out 1 to 4 games, a weaker stand-in plays for him in the sim and in your hand-played games), lg-std 1.4 and lg-full 1.2. v2.44: the commissioner of a league in the account moves it on from the phone: ADVANCE WEEK, ADVANCE PLAYOFFS, OFFSEASON with the same checks as HQ (lk.js, no new files). v2.43: v2.43: ACCOUNT (Google sign-in in SETTINGS), SAVE TO MY ACCOUNT on NEW LEAGUE, MY LEAGUES lists the account's leagues too, the cloud layer is HQ's lg-cloud.js embedded unchanged (every league size). v2.42: LEAGUE SHAPES (Standard NFL, COLLEGE, 8 TEAMS and CUSTOM leagues, NEW LEAGUE rows LEAGUE and PLAYERS, team sets and CUSTOMIZE for Standard, RENAME on MY LEAGUES). v2.41: OPPONENT DRIVES NEW / CLASSIC (NEW by default for new games, leagues and installs), the opponent PERSONALITY pick, the SCOUTING line, their blitz on your snaps. v2.40: timeouts (3 a half each, MENU and a chip by the clock), a white flash and a small shake on a tackle (HIT EFFECTS), REMATCH on the exhibition final screen. v2.39: front-view figures (the kick screen) and the new side figure in the play designer instead of the old 12x18 pixel players. v2.38: a more natural body for the smooth players, HOME/AWAY/WHITE from two colors, a sleeves color, your own uniforms. v2.37: lg-drive 1.4 (tune + zone cards) embedded as it is (switch still OFF); the five zone cards get the new touchdown / field-goal rows and six card texts; a result of 8 points (a try for two) and its text; team personalities (sty); a level linked playoff game is decided by the engine's 3-point rule before it is sent. v2.36: lg-drive 1.2 (round 3) embedded as it is (it carries the CALL YOUR DEFENSE tilt itself; switch still OFF); a linked league whose commissioner closed joining shows JOINING IS CLOSED instead of making a slot. v2.35: CALL YOUR DEFENSE: every one of the 14 cards is a real call of its own (DC_T, per-card factors), a short text on each card; lg-drive 1.1 (switch still OFF); a tied playoff game no longer knocks you out; AUTO calls by the rules table. v2.34: the game screen: MENU button (upper left, hidden from the snap), RB box yellow, routes 3 px, no tips after the snap, installed app fullscreen / black-translucent. v2.33: LINKED LEAGUES, the player side (src/lk.js): join a commissioner's league by its code, pull it, play and send games. v2.32: no game change (tests only: drvoff pinned to the .611 speed, hlp over http). Helmet logo, jersey trim and number are still drawn in the play designer and the kick scene, so their LOOK rows stay. */ /* v1.75: THE app version. Bump this one string for every release; the update check on GitHub Pages reads it from the live index.html */
 /* =====================================================================================================
    v1.78 CLOUD SAVE settings (the only place to edit them). The Firebase web config is a public identifier,
    not a secret: the Firestore rules (firestore.rules) protect the data. NEVER put a service-account or admin key here.
@@ -1356,7 +1356,7 @@ function pbFlush(){if(!PBK.list)return;try{if(S&&S.plays===PBK.list)PBK.libv=Mat
  if(ed)PBK.t=Math.max(Date.now(),PBK.t+1,PBK.st+1);
  const ex=(PBK.t||PBK.st||PBK.au||PBK.by)?',"t":'+PBK.t+',"st":'+PBK.st+',"au":'+JSON.stringify(PBK.au||'')+',"by":'+JSON.stringify(PBK.by||''):'';
  const t=cs.slice(0,-1)+ex+'}';
- if(t!==PBK.s){if(lsSet(PB_KEY,t)){PBK.s=t;PBK.cs=cs;if(S&&S.lnk&&S.plays===PBK.list)lnXMark(S);if(ed)pbSyncSoon()}else if(ed)PBK.t=t0}   /* v2.54: a changed playbook goes to my team document in a linked league */
+ if(t!==PBK.s){if(lsSet(PB_KEY,t)){PBK.s=t;PBK.cs=cs;if(ed)pbSyncSoon()}else if(ed)PBK.t=t0}   /* v2.54 to v2.86: a changed playbook also went to my team document in a linked league; v2.87 stops that (the account copy is the only one) */
  else PBK.cs=cs}catch(e){}}
 /* make the game's plays THE playbook */
 function pbAttach(s,soft){if(!s)return;if(soft&&!Array.isArray(s.plays))return;   /* v2.79: loadSlot attaches always (a save has no plays copy any more); soft is kept for callers that pass it */
@@ -4464,7 +4464,7 @@ const LNC=(function(){
    Three parts: (1) a thin ADAPTER over Firestore, (2) PURE functions that turn a Standard league into cloud documents and back,
    (3) the CLOUD OPERATIONS (create, resume, read) written against the adapter only. */
 
-var LG_CLOUD_VERSION = 'lg-cloud 1.5 (v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
+var LG_CLOUD_VERSION = 'lg-cloud 1.6 (v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var CLOUD_FORMAT = 1;                        /* meta.v of the OLD layout (one document per team, 8 teams) */
 var CLOUD_FORMAT_BIG = 2;                    /* meta.v of the NEW layout (meta.lay === 2): one league document + one document per HUMAN team */
@@ -4631,18 +4631,9 @@ function decTeam(d, rules, idx){
     ro: d.ro.map(function(q){ return decPlayer(q, rules); }) }, lookOf(d));
 }
 /* ---------- the human team's own extras (lg-cloud 1.1) ----------
-   pb = { plays: [ {name, p:[ {x,y,t,d,f} x5 ]} ... ] (at most 80), libv } the playbook of THIS league (S.plays, S.libv)
+   (lg-cloud 1.6: the playbook pb is gone from the league. It lives in the account, users/{uid}/playbook/book. An old pb in a team document is ignored and the owner's phone removes it.)
    yp = YOUR PLAYERS after an offseason (rows as MAPS: Firestore has no list inside a list), pv = { playerId: last season's overall }
    stx = { relief, drv } the league options of the phone (S.stx) */
-var PLAYS_MAX = 80;
-function encPlaybook(plays, libv){
-  if (!Array.isArray(plays)) return null;
-  return { plays: jcopy(plays.slice(0, PLAYS_MAX)), libv: libv | 0 };
-}
-function decPlaybook(pb){
-  if (!pb || !Array.isArray(pb.plays)) return null;
-  return { plays: jcopy(pb.plays), libv: pb.libv | 0 };
-}
 function encYp(y){
   if (!y || typeof y !== 'object') return null;
   var f = function(a, g){ return (a || []).map(g); };
@@ -4655,11 +4646,10 @@ function decYp(d){
   return { s: d.s | 0, up: f(d.up, function(x){ return [x.p, x.n, x.d]; }), dn: f(d.dn, function(x){ return [x.p, x.n, x.d]; }),
     rt: f(d.rt, function(x){ return [x.p, x.n, x.a]; }), rk: f(d.rk, function(x){ return [x.p, x.n, x.g]; }) };
 }
-/* a human team document -> the extras the phone keeps next to the league (S.plays, S.libv, S.yp, S.pv, S.stx); every one may be null/absent */
+/* a human team document -> the extras the phone keeps next to the league (S.yp, S.pv, S.stx); every one may be null/absent */
 function humanExtras(d){
   d = d || {};
-  var pb = decPlaybook(d.pb);
-  return { plays: pb ? pb.plays : null, libv: pb ? pb.libv : null, yp: decYp(d.yp), pv: d.pv && typeof d.pv === 'object' ? jcopy(d.pv) : null,
+  return { yp: decYp(d.yp), pv: d.pv && typeof d.pv === 'object' ? jcopy(d.pv) : null,
     stx: d.stx && typeof d.stx === 'object' ? jcopy(d.stx) : null };
 }
 /* YOUR PLAYERS (the phone's stdSnap / stdYourSet, the same arithmetic): snap = the roster BEFORE the offseason { id: [ps, nm, age, overall] } */
@@ -5259,7 +5249,7 @@ async function runOffseason(ad, lg, o){
         var k = String(i);
         if (hum[k]){
           var nd = encTeam(t, [], null, L.rules), od = parts.teamDocs[i] || {}, ys = yourSet(snaps[i], t, season);
-          ['pb', 'stx'].forEach(function(f){ if (od[f] != null) nd[f] = jcopy(od[f]); });      /* the owner's own extras stay */
+          ['stx'].forEach(function(f){ if (od[f] != null) nd[f] = jcopy(od[f]); });      /* the owner's own extras stay */
           nd.yp = encYp(ys.yp); nd.pv = ys.pv;
           tx.set(PATH.team(lg, i), nd); nh++;
         }
@@ -5404,7 +5394,7 @@ async function runFullStep(ad, lg, o){
       if (parts.slots[k]){
         var od = parts.teamDocs[i] || {};
         nd = encTeam(t, [], null, L.rules);
-        ['pb', 'stx', 'yp', 'pv'].forEach(function(f){ if (od[f] != null) nd[f] = jcopy(od[f]); });
+        ['stx', 'yp', 'pv'].forEach(function(f){ if (od[f] != null) nd[f] = jcopy(od[f]); });
         if (stage === 'open'){ var ys = yourSet(snaps[i], t, season); nd.yp = encYp(ys.yp); nd.pv = ys.pv; }
         if (closed && nd.yp && nd.pv){                         /* the new season: YOUR PLAYERS also lists the rookies and signings of this offseason */
           var yy = decYp(nd.yp); yy.rk = t.ro.filter(function(p){ return !(p.id in nd.pv); }).map(function(p){ return [p.ps, p.nm, stdStarsOf(p.pt)]; });
@@ -5547,7 +5537,7 @@ return{CloudError:CloudError,classify:classify,cloudMsg:cloudMsg,makeSdkAdapter:
  weeksOf:weeksOf,roundsOf:roundsOf,sizeLabel:sizeLabel,isClosed:isClosed,myCloudLeagues:myCloudLeagues,mergeMine:mergeMine,composeTeams:composeTeams,cleanName:cleanName,rtdStrings:rtdStrings,
  readForAdvance:readForAdvance,staleMeta:staleMeta,STALE_TEXT:STALE_TEXT,advanceWeek:advanceWeek,setSimMark:setSimMark,runOffseason:runOffseason,weekSituation:weekSituation,readSubs:readSubs,
  humansOf:humansOf,roundName:roundName,nextStamp:nextStamp,voidSub:voidSub,slotDoc:slotDoc,saveSlot:saveSlot,auditTeam:auditTeam,
- lookOf:lookOf,encPlaybook:encPlaybook,decPlaybook:decPlaybook,encYp:encYp,decYp:decYp,humanExtras:humanExtras,snapOf:snapOf,yourSet:yourSet,hurtOf:hurtOf,picksFromMeta:picksFromMeta,setPick:setPick,PLAYS_MAX:PLAYS_MAX,
+ lookOf:lookOf,encYp:encYp,decYp:decYp,humanExtras:humanExtras,snapOf:snapOf,yourSet:yourSet,hurtOf:hurtOf,picksFromMeta:picksFromMeta,setPick:setPick,
  runFullStep:runFullStep,entryStatus:entryStatus,saveEntries:saveEntries,cutCheck:cutCheck,inOffseason:inOffseason,isOffPhase:isOffPhase,OF_MAX:OF_MAX};
 })();
 /* ---------- v2.33: LINKED LEAGUES, the PLAYER side (src/lk.js). A friend joins the commissioner's league by its 6-character code, plays his own team's games by hand,
@@ -6082,7 +6072,7 @@ function lnXMark(s){if(s&&s.lnk&&s.lnk.l2){s.lnk.xd=1;lnXSoon()}}
 function lnXSoon(){if(LNK.test||LNK.xt)return;LNK.xt=setTimeout(()=>{LNK.xt=null;if(S&&S.lnk&&S.lnk.xd&&!S.lnk.st)lnFlush({force:true})},4000)}
 const lnStxOf=s=>{const o={},x=s.stx||{};if(x.relief===0||x.relief===1)o.relief=x.relief;if(x.drv===0||x.drv===1)o.drv=x.drv;if(s.qLen===60||s.qLen===90||s.qLen===150)o.q=s.qLen;if(typeof s.diff==='number'&&s.diff>=1&&s.diff<=10)o.lv=Math.round(s.diff);if(typeof s.flip==='boolean')o.fl=s.flip?1:0;return o};   /* v2.62: the quarter length, the level and the drive direction travel too (5 keys; the rules allow 6) */
 async function lnPushMine(s,c){
- const k=s.lnk,pt=lnPath.team(k.lg,k.idx),t=s.std.teams[s.stm|0],pb=LNC.encPlaybook(pbList(),PBK.libv),lo=LNC.lookOf(t).lo,stx=lnStxOf(s);let out='ok';
+ const k=s.lnk,pt=lnPath.team(k.lg,k.idx),t=s.std.teams[s.stm|0],lo=LNC.lookOf(t).lo,stx=lnStxOf(s);let out='ok';
  await lnTx(c,async tx=>{
   out='ok';
   const mg=await tx.get(lnPath.meta(k.lg));if(!mg.exists){out='gone';return}
@@ -6090,17 +6080,18 @@ async function lnPushMine(s,c){
   const cg=await tx.get(pt);if(!cg.exists){out='gone';return}
   const nd=Object.assign({},cg.data,{nm:t.nm,lk:{c:t.lk.c,d:t.lk.d}});
   if(lo)nd.lo=lo;else delete nd.lo;
-  if(pb)nd.pb=pb;
+  delete nd.pb;   /* v2.87: the playbook goes with the account (users/{uid}/playbook/book), not into the league: no pb is sent, and a pb written by an older version is dropped from MY team document (one update of my own document; the rules already allow pb among the owner's keys) */
   if(Object.keys(stx).length)nd.stx=stx;
   if(JSON.stringify(nd)===JSON.stringify(cg.data)){out='same';return}
   tx.set(pt,nd)});
+ if(out==='ok'||out==='same')k.pbd=1;   /* v2.87: the old pb is cleared once per phone and league (two phones of one owner never trade it back and forth) */
  return out}
 /* what my team document holds goes onto this phone: the options (when nothing of mine waits to be sent) (v2.81: no playbook any more, see below). No pb or stx in the document yet: it is mine to send. */
 function lnXApply(s,ch){
  if(!s||!s.lnk||!ch)return;const k=s.lnk,x=LNC.humanExtras(ch);
  if(!k.xd){if(x.stx){const r=x.stx.relief===0||x.stx.relief===1?x.stx.relief:null,d=x.stx.drv===0||x.stx.drv===1?x.stx.drv:null;s.stx=Object.assign({},s.stx);if(r!=null)s.stx.relief=r;if(d!=null)s.stx.drv=d;if(x.stx.q===60||x.stx.q===90||x.stx.q===150)s.qLen=x.stx.q;if(typeof x.stx.lv==='number'&&x.stx.lv>=1&&x.stx.lv<=10)s.diff=Math.round(x.stx.lv);if(x.stx.fl===0||x.stx.fl===1)s.flip=x.stx.fl===1}}
  /* v2.81: a pulled pb (mine or a friend's) is NOT merged into the phone any more: the playbook goes with the account (pbk.js pbSync), a friend's plays come only by league file or backup code */
- if(!ch.pb||!ch.stx)k.xd=1}
+ if(!ch.stx||(ch.pb&&!k.pbd))k.xd=1}   /* v2.87: no pb is expected any more; a pb still in my document is dropped by one push */
 /* write my queued upgrades into MY team chunk: ro, cr and up only, in one transaction that re-reads the chunk (so a chunk is never overwritten with a stale copy) and refuses during a season change */
 async function lnPushUps(s,c){
  const k=s.lnk,items=(k.queue||[]).filter(q=>q.k==='up');
@@ -11145,43 +11136,44 @@ function fixPlays(){if(!Array.isArray(S.plays))return;let ch=0;for(const p of S.
  if(ch)save()}
 /* what the RANDOM call picks from: real NFL pass concepts, drawn with the route tree. Order is
    WR 1 (wide left), WR 2 (wide right), WR 3 (right slot), RB, TE (left, next to the tackle). */
+/* v2.88: the library is stored as FULL plays, the same layout as a player's own play: {name, p:[ {x,y,t,d,f} x5 ]} for WR 1, WR 2, WR 3, RB, TE (this order). x = yards from the line (-1 to -9, negative = behind it), y = 0..40 across, t = route type, d = depth, f = 1 flips the break, a block is t:'block', d:0, f:0. mkPlay stays for the starter plays and the designer's NEW PLAY. */
 const NFLC=[
- mkPlay('SMASH',[['hitch',6],['hitch',6],['corner',12],'flat',['corner',12]]),
- mkPlay('FOUR VERTS',[['go',22],['go',22],['go',22],'flat',['go',20]]),
- mkPlay('MESH',[['go',22],['hitch',6],['in',5],'flat',['in',6]]),
- mkPlay('CURL FLAT',[['curl',12],['curl',12],'flat','flat','flat']),
- mkPlay('STICK',[['go',22],['go',22],['flat',8],['flat',8],['hitch',5]]),
- mkPlay('LEVELS',[['in',13],['go',22],'flat','flat',['in',6]]),
- mkPlay('FLOOD',[['post',12],['corner',14],['out',8],['flat',6,1],['in',5]]),
- mkPlay('DAGGER',[['curl',10],['in',15],['go',22],'flat',['go',18]]),
- mkPlay('YANKEE',[['post',14],['in',16],['hitch',6],'flat',['hitch',6]]),
- mkPlay('QUICK SLANTS',[['slant',9],['slant',9],['slant',7],'flat',['hitch',5]]),
- mkPlay('HITCHES',[['hitch',6],['hitch',6],['hitch',6],'flat',['hitch',5]]),
- mkPlay('SAIL',[['go',22],['out',10],['corner',14],'flat',['out',6]]),
- mkPlay('DRIVE',[['in',6],['in',12],['curl',10],'flat',['hitch',5]]),
- mkPlay('DOUBLE POST',[['post',14],['post',14],['go',22],'flat',['curl',8]]),
- mkPlay('WHEEL',[['curl',10],['curl',10],['out',8],['go',16],['hitch',5]]),
- mkPlay('COMEBACKS',[['comeback',16],['comeback',16],['comeback',14],'flat',['curl',8]]),
- mkPlay('TE SEAM',[['out',8],['out',8],['curl',9],'flat',['go',22]]),
- mkPlay('CORNER POST',[['corner',14],['post',14],['hitch',6],'flat',['in',8]]),
- mkPlay('DEEP CROSS',[['in',14],['in',10],['go',22],'flat',['curl',8]]),
- mkPlay('CURL COMEBACK',[['curl',14],['comeback',16],['curl',10],'flat',['out',6]]),
- mkPlay('HAIL MARY',[['go',30],['go',30],['go',28],['go',22],['go',26]]),
- mkPlay('BUBBLE SCREEN',['block','block',['flat',3],'flat','block']),
- mkPlay('SLANT AND GO',[['go',22],['slant',8],['slant',8],'flat',['hitch',5]]),
+ {name:'SMASH',p:[{x:-1,y:5,t:'hitch',d:6,f:0},{x:-1,y:35,t:'hitch',d:6,f:0},{x:-1,y:28,t:'corner',d:12,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'corner',d:12,f:0}]},
+ {name:'FOUR VERTS',p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'go',d:20,f:0}]},
+ {name:'MESH',p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'hitch',d:6,f:0},{x:-1,y:28,t:'in',d:5,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'in',d:6,f:0}]},
+ {name:'CURL FLAT',p:[{x:-1,y:5,t:'curl',d:12,f:0},{x:-1,y:35,t:'curl',d:12,f:0},{x:-1,y:28,t:'flat',d:10,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'flat',d:10,f:0}]},
+ {name:'STICK',p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'flat',d:8,f:0},{x:-5,y:15.5,t:'flat',d:8,f:0},{x:-1,y:11,t:'hitch',d:5,f:0}]},
+ {name:'LEVELS',p:[{x:-1,y:5,t:'in',d:13,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'flat',d:10,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'in',d:6,f:0}]},
+ {name:'FLOOD',p:[{x:-1,y:5,t:'post',d:12,f:0},{x:-1,y:35,t:'corner',d:14,f:0},{x:-1,y:28,t:'out',d:8,f:0},{x:-5,y:15.5,t:'flat',d:6,f:1},{x:-1,y:11,t:'in',d:5,f:0}]},
+ {name:'DAGGER',p:[{x:-1,y:5,t:'curl',d:10,f:0},{x:-1,y:35,t:'in',d:15,f:0},{x:-1,y:28,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'go',d:18,f:0}]},
+ {name:'YANKEE',p:[{x:-1,y:5,t:'post',d:14,f:0},{x:-1,y:35,t:'in',d:16,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'hitch',d:6,f:0}]},
+ {name:'QUICK SLANTS',p:[{x:-1,y:5,t:'slant',d:9,f:0},{x:-1,y:35,t:'slant',d:9,f:0},{x:-1,y:28,t:'slant',d:7,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'hitch',d:5,f:0}]},
+ {name:'HITCHES',p:[{x:-1,y:5,t:'hitch',d:6,f:0},{x:-1,y:35,t:'hitch',d:6,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'hitch',d:5,f:0}]},
+ {name:'SAIL',p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'out',d:10,f:0},{x:-1,y:28,t:'corner',d:14,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'out',d:6,f:0}]},
+ {name:'DRIVE',p:[{x:-1,y:5,t:'in',d:6,f:0},{x:-1,y:35,t:'in',d:12,f:0},{x:-1,y:28,t:'curl',d:10,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'hitch',d:5,f:0}]},
+ {name:'DOUBLE POST',p:[{x:-1,y:5,t:'post',d:14,f:0},{x:-1,y:35,t:'post',d:14,f:0},{x:-1,y:28,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+ {name:'WHEEL',p:[{x:-1,y:5,t:'curl',d:10,f:0},{x:-1,y:35,t:'curl',d:10,f:0},{x:-1,y:28,t:'out',d:8,f:0},{x:-5,y:15.5,t:'go',d:16,f:0},{x:-1,y:11,t:'hitch',d:5,f:0}]},
+ {name:'COMEBACKS',p:[{x:-1,y:5,t:'comeback',d:16,f:0},{x:-1,y:35,t:'comeback',d:16,f:0},{x:-1,y:28,t:'comeback',d:14,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+ {name:'TE SEAM',p:[{x:-1,y:5,t:'out',d:8,f:0},{x:-1,y:35,t:'out',d:8,f:0},{x:-1,y:28,t:'curl',d:9,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'go',d:22,f:0}]},
+ {name:'CORNER POST',p:[{x:-1,y:5,t:'corner',d:14,f:0},{x:-1,y:35,t:'post',d:14,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'in',d:8,f:0}]},
+ {name:'DEEP CROSS',p:[{x:-1,y:5,t:'in',d:14,f:0},{x:-1,y:35,t:'in',d:10,f:0},{x:-1,y:28,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+ {name:'CURL COMEBACK',p:[{x:-1,y:5,t:'curl',d:14,f:0},{x:-1,y:35,t:'comeback',d:16,f:0},{x:-1,y:28,t:'curl',d:10,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'out',d:6,f:0}]},
+ {name:'HAIL MARY',p:[{x:-1,y:5,t:'go',d:30,f:0},{x:-1,y:35,t:'go',d:30,f:0},{x:-1,y:28,t:'go',d:28,f:0},{x:-5,y:15.5,t:'go',d:22,f:0},{x:-1,y:11,t:'go',d:26,f:0}]},
+ {name:'BUBBLE SCREEN',p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'block',d:0,f:0},{x:-1,y:28,t:'flat',d:3,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+ {name:'SLANT AND GO',p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'slant',d:8,f:0},{x:-1,y:28,t:'slant',d:8,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'hitch',d:5,f:0}]},
  /* v1.59 */
- mkPlay('TRIPS BUNCH',[['out',8],['slant',8],['curl',10],'flat',['hitch',5]]),
- mkPlay('SCISSORS',[['post',14],['corner',14],['in',8],'flat',['curl',8]]),
- mkPlay('DRAGON',[['in',12],['go',22],['out',10],['flat',6,1],['in',6]]),
- mkPlay('DOUBLE MOVE',[['go',22],['comeback',14],['out',10],'flat',['hitch',5]]),
- mkPlay('SHALLOW',[['in',5],['in',5],['in',8],['flat',4],['in',5]]),
- mkPlay('OUT AND UP',[['out',8],['go',24],['out',8],'flat',['go',20]]),
- mkPlay('BOOT',[['go',22],['flat',6,1],['in',10],['curl',6],['out',8]]),
- mkPlay('TE SCREEN',['block','block','block','flat',['flat',3]]),
- mkPlay('FADE STOP',[['go',16],['hitch',10],['go',16],'flat',['hitch',8]]),
- mkPlay('POST WHEEL',[['post',12],['curl',10],['go',16],['go',18],['out',8]]),
- mkPlay('ALL CURLS',[['curl',12],['curl',12],['curl',10],['curl',6],['curl',8]]),
- mkPlay('ALL OUTS',[['out',10],['out',10],['out',8],['flat',6],['out',8]])];
+ {name:'TRIPS BUNCH',p:[{x:-1,y:5,t:'out',d:8,f:0},{x:-1,y:35,t:'slant',d:8,f:0},{x:-1,y:28,t:'curl',d:10,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'hitch',d:5,f:0}]},
+ {name:'SCISSORS',p:[{x:-1,y:5,t:'post',d:14,f:0},{x:-1,y:35,t:'corner',d:14,f:0},{x:-1,y:28,t:'in',d:8,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+ {name:'DRAGON',p:[{x:-1,y:5,t:'in',d:12,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'out',d:10,f:0},{x:-5,y:15.5,t:'flat',d:6,f:1},{x:-1,y:11,t:'in',d:6,f:0}]},
+ {name:'DOUBLE MOVE',p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'comeback',d:14,f:0},{x:-1,y:28,t:'out',d:10,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'hitch',d:5,f:0}]},
+ {name:'SHALLOW',p:[{x:-1,y:5,t:'in',d:5,f:0},{x:-1,y:35,t:'in',d:5,f:0},{x:-1,y:28,t:'in',d:8,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11,t:'in',d:5,f:0}]},
+ {name:'OUT AND UP',p:[{x:-1,y:5,t:'out',d:8,f:0},{x:-1,y:35,t:'go',d:24,f:0},{x:-1,y:28,t:'out',d:8,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'go',d:20,f:0}]},
+ {name:'BOOT',p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'flat',d:6,f:1},{x:-1,y:28,t:'in',d:10,f:0},{x:-5,y:15.5,t:'curl',d:6,f:0},{x:-1,y:11,t:'out',d:8,f:0}]},
+ {name:'TE SCREEN',p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'block',d:0,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'flat',d:3,f:0}]},
+ {name:'FADE STOP',p:[{x:-1,y:5,t:'go',d:16,f:0},{x:-1,y:35,t:'hitch',d:10,f:0},{x:-1,y:28,t:'go',d:16,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'hitch',d:8,f:0}]},
+ {name:'POST WHEEL',p:[{x:-1,y:5,t:'post',d:12,f:0},{x:-1,y:35,t:'curl',d:10,f:0},{x:-1,y:28,t:'go',d:16,f:0},{x:-5,y:15.5,t:'go',d:18,f:0},{x:-1,y:11,t:'out',d:8,f:0}]},
+ {name:'ALL CURLS',p:[{x:-1,y:5,t:'curl',d:12,f:0},{x:-1,y:35,t:'curl',d:12,f:0},{x:-1,y:28,t:'curl',d:10,f:0},{x:-5,y:15.5,t:'curl',d:6,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+ {name:'ALL OUTS',p:[{x:-1,y:5,t:'out',d:10,f:0},{x:-1,y:35,t:'out',d:10,f:0},{x:-1,y:28,t:'out',d:8,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-1,y:11,t:'out',d:8,f:0}]}];
 const NEWN=['TRIPS BUNCH','SCISSORS','DRAGON','DOUBLE MOVE','SHALLOW','OUT AND UP','BOOT','TE SCREEN','FADE STOP','POST WHEEL','ALL CURLS','ALL OUTS'];
 
 function openDesigner(){
