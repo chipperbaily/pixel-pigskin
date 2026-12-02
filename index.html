@@ -173,6 +173,13 @@ html{background:var(--c-page)}
 #xp .stw .row{justify-content:center}
 #xp .stw .spdn{text-align:center}
 #xp .xpc .stw .row .btn{min-width:0}
+#app #dcs .dcb{width:100%;max-width:60em;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 10px;background:rgba(8,13,28,.93);color:#fff;font:700 18px 'Atk',sans-serif;letter-spacing:0;border-bottom:3px solid #ffd400}
+#app #dcs .dcb *{font:700 18px 'Atk',sans-serif;letter-spacing:0}
+#app #dcs .dcbs{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}#app #dcs .dcbs i{display:block;flex:none;width:10px;height:22px;border:2px solid #fff;background:#888}
+#app #dcs .dcbs b{font-size:21px;min-width:2ch;text-align:right;margin-right:8px}#app #dcs .dcbs b.us{color:#ffd400}
+#app #dcs .dcbk{display:flex;align-items:center;gap:10px;background:#000;padding:3px 14px;flex:none}#app #dcs .dcbk span{color:#a9b9e6;font-size:14px}#app #dcs .dcbk b{font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+#app #dcs .dcbk.u1 b{color:#ffb52e}#app #dcs .dcbk.u2 b{color:#ff5a5a}
+#app #dcs .dcbd{flex:none;white-space:nowrap;font-size:20px;font-variant-numeric:tabular-nums;color:#ffd400}#app #dcs .dcbd.hot{background:#ffb52e;color:#10142a;padding:2px 10px;border:3px solid #fff}
 #dcs .dcl{width:100%;max-width:60em;flex:none}
 #dcs .dcl h4{color:var(--c-y);margin:.7em 0 .3em;font-size:.8em;text-align:left}
 #dcs .dcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(10em,1fr));gap:.5em;width:100%}
@@ -470,7 +477,7 @@ html{background:var(--c-page)}
 @font-face{font-family:'Atk';font-weight:700;font-style:normal;font-display:block;src:url(data:font/woff2;base64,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) format('woff2')}
 /* ===== v2.06 UI step 6 part A: the game screen. The field fills the window under a short DOM banner (score, clock, PAUSE, down and distance); one big corner button on the offense's side; the PLAYS and PAUSE sheets. Atkinson Hyperlegible (latin 400 and 700, embedded above). All of it sits inside the safe areas (--pt --pr --pb --pl set by fit()). Not for menus (#app.mn) or the designer. ===== */
 #app.gm{box-shadow:none;font-size:16px;background:#000;--k:.9;--kb:1;--bh:31px;--pt:0px;--pr:0px;--pb:0px;--pl:0px;--pbg:rgba(8,13,28,.93);--tx1:#fff;--lab:#a9b9e6;--y:#ffd400;--bt:#ffd400;--btx:#10142a;--bb:#1a2547;--bbx:#fff}
-#app:not(.gm) :is(#gh,#bPlay,#gpl,#gpz,#lvtag,#pbp){display:none!important}
+#app:not(.gm) :is(#gh,#bPlay,#gpl,#gpz,#lkst,#lkbtn,#pbp){display:none!important}
 #app.gm #c,#app.gm #cfg,#app.gm #ctp{position:absolute;left:0;top:var(--ct,var(--bh));width:100%;height:var(--ch,calc(100% - var(--bh)))}
 #cbg{display:none;pointer-events:none}#app.gm #cbg{display:block;position:absolute;left:0;width:100%}#cfg,#ctp{pointer-events:none}#cfg{image-rendering:auto}#app:not(.gm) #cfg,#app:not(.gm) #ctp{display:none}#app.ds #cfg{display:block;position:absolute;left:0;top:0;width:100%;height:100%}
 .gh,.gh *,#bPlay,.shb,.shb *{font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0}
@@ -509,8 +516,14 @@ html{background:var(--c-page)}
 @media (max-width:640px){.bt.mn{width:44px;margin-right:2px}.gh .bsc{gap:calc(4.5px*var(--k))}.gh .n{margin-right:calc(3.6px*var(--k))}} /* v2.34: on a very small phone (568x320) the left group, MENU included, still stays clear of the centered clock */
 #bPlay{position:absolute;bottom:calc(var(--pb) + 8px);width:calc(128px*var(--kb));min-width:0;height:calc(54px*var(--kb));min-height:0;padding:0;font-size:calc(20px*var(--kb));background:var(--bt);color:var(--btx);border:3px solid #fff}
 /* v2.12 LIVE tag: shown only while the defense phone watches the streamed play (a label in the Press Start font, not a control) */
-#lvtag{position:absolute;display:none;left:calc(var(--pl) + 8px);top:calc(var(--bh) + 6px);padding:4px 8px;background:rgba(8,13,28,.9);border:2px solid #fff;color:var(--c-g);font:10px 'Press Start 2P',monospace;letter-spacing:0;pointer-events:none}
-#lvtag.on{display:block}
+#lvtag{position:absolute;display:none;z-index:90;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));padding:4px 8px;background:rgba(8,13,28,.9);border:2px solid #fff;color:var(--c-g);font:10px 'Press Start 2P',monospace;letter-spacing:0;pointer-events:none}
+#lvtag.on{display:block}#lvtag.lost{color:#ffb020;border-color:#ffb020}
+#app.gm #lvtag{right:auto;bottom:auto;left:calc(var(--pl) + 8px);top:calc(var(--bh) + 6px)}
+/* t2: the LIVE tag shows whenever the direct link is open (lobby, pick screens, field, banners); LINK LOST (amber) if it was open and dropped. Below: the status line under the banner (online game screen only) and the early-offense PICK FOR THEM button. Descriptive text uses the readable font, 13 px minimum. */
+#lkst{position:absolute;display:none;left:50%;transform:translateX(-50%);top:calc(var(--bh) + 6px);max-width:calc(100% - 2*(var(--pl) + 116px));padding:4px 10px;background:rgba(8,13,28,.9);border:2px solid #fff;color:#fff;text-align:center;pointer-events:none;font-family:'Atk',sans-serif;font-weight:400;font-size:13px;line-height:1.35;letter-spacing:0}
+#lkst.on{display:block}#lkst.warn{color:#ffb020;border-color:#ffb020}
+#lkbtn{position:absolute;display:none;left:50%;transform:translateX(-50%);top:calc(var(--bh) + 58px);min-width:44px;min-height:44px;padding:0 14px;background:var(--bt,#ffd400);color:var(--btx,#10142a);border:3px solid #fff;font:10px 'Press Start 2P',monospace;letter-spacing:0;cursor:pointer}
+#lkbtn.on{display:block}
 #bPlay.l{left:calc(var(--pl) + 8px)}#bPlay.r{right:calc(var(--pr) + 8px)}#bPlay.hide{display:none}
 .shb{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:calc(var(--pt) + 8px) calc(var(--pr) + 8px) calc(var(--pb) + 8px) calc(var(--pl) + 8px)}
 .shb.on{display:flex}
@@ -950,11 +963,14 @@ html.lt #app:not(.gm) .dvg>.dv{background:none;border:0}
 #nav .s{font-family:var(--rf,system-ui,sans-serif);font-size:13px;line-height:1.2;letter-spacing:0}
 @media (max-width:799px) and (orientation:portrait){#nav .s{display:block}}
 @media (orientation:landscape) and (max-height:520px){#nav .s{display:block}}
+.glb{display:flex;justify-content:space-between;align-items:center;gap:.6em;width:100%;min-height:44px;margin:.25em 0;text-align:left}.glb b{font-weight:normal;white-space:nowrap}
+.glk{min-height:44px;min-width:44px}.bxlist{width:100%;box-sizing:border-box}.bxh{margin:.1em 0}.bxl{display:grid;grid-template-columns:1fr;gap:var(--s1);padding:var(--s2) 0;border-top:1px solid var(--c-line)}.bxl b{font-weight:normal;font-size:var(--t1)}
+#gl .glr .btn{min-height:44px}
 </style></head><body>
 <div id="wrap"><div id="app">
 <canvas id="cbg" width="1" height="1" aria-hidden="true"></canvas><canvas id="c" width="640" height="360"></canvas><canvas id="cfg" width="1" height="1" aria-hidden="true"></canvas><canvas id="ctp" width="640" height="360" aria-hidden="true"></canvas>
 <div id="cf" aria-hidden="true"></div><div id="gh" class="gh" aria-label="Scoreboard"><div class="bsc"><button class="bt mn" id="bMenu" aria-label="Menu" title="MENU">MENU</button><i class="ch" id="ghc1"></i><span class="abw"><span class="ab" id="gha1"></span><i class="tos" id="ghto1"></i></span><span class="n us" id="ghs1">0</span><i class="ch" id="ghc2"></i><span class="abw"><span class="ab" id="gha2"></span><i class="tos" id="ghto2"></i></span><span class="n" id="ghs2">0</span></div><div class="bmid"><div class="bck" id="ghck"><span class="lab" id="ghq">Q1</span><span class="t" id="ght">0:00</span><i class="dot off" id="ghdot" title="Clock"></i></div><button class="bt tcp hide" id="bTo" aria-label="Timeout" title="TIMEOUT">TIMEOUT</button></div><div class="bdn"><span class="dd" id="ghdd"></span></div></div>
-<button class="bt p big hide" id="bPlay">PLAYS</button><div id="lvtag" aria-label="Live view">LIVE</div>
+<button class="bt p big hide" id="bPlay">PLAYS</button><div id="lvtag" aria-label="Link status">LIVE</div><div id="lkst" aria-live="polite"></div><button id="lkbtn" data-ol="pickfor">PICK FOR THEM (AUTO)</button>
 <div class="shb" id="gpl"></div><div class="shb" id="gpz"></div><div id="pbp" aria-label="Their drive"></div>
 <div id="shell"><nav id="nav" aria-label="Main"></nav>
 <div id="main"><header id="top"></header><div id="sub" role="tablist" aria-label="Section"></div>
@@ -989,7 +1005,7 @@ html.lt #app:not(.gm) .dvg>.dv{background:none;border:0}
 <script>
 (function(){
 'use strict';
-const APP_VERSION="2.84"; /* v2.81: THE PLAYBOOK GOES WITH THE ACCOUNT (one book per signed-in Google account, the newest edit wins, RESTORE MINE; a pulled league pb is no longer merged). */ /* v2.80: THE LOOK SCREEN NO LONGER REDRAWS AT EVERY FRAME (its picture box was observed again at every draw, which made the browser report a ResizeObserver loop error about 60 times a second while LOOK was open); nothing else changes. */ /* v2.79: CLEAN-UP: a league save no longer holds a copy of the playbook (the one book is its own key); SETTINGS > DEVICE > UPDATE SAVES brings every save to the newest form and drops stray extra copies; support for older app versions reading the new saves is no longer kept. */ /* v2.78: THE PLAYBOOK STOPS GROWING (a play whose name is 14 characters was added again at every pull of a linked league, and the cloud sends map keys in another order than the phone writes them): plays are compared by their routes with keys sorted, under any name; a merge made twice adds nothing; one clean-up per phone removes the copies and puts the clean book in every league save; REPORT: PLAYBOOK, KEYS and PLAYS per slot. */ /* v2.77: A BACKUP COPY (.bak) ONLY FOR THE OPEN LEAGUE: the other leagues give theirs back (about half the space on a phone with several large leagues) and make a new one when they are opened and change; nothing else changes. */ /* v2.66: DEFENSE dial (S.dd, -5..+5): DD() in df.js feeds the five defender terms and the smart scheme picker */ /* v2.65: LEVEL 5 = EVEN: const EVEN=-1 in df.js shifts only the opponent's scoring (classic simOpp and the drive context, so league games too); the DIFFICULTY card shows the shifted number. */ /* v2.64: COLLEGE PLAYOFF OPTIONS (lg-std 1.6, lg-full 1.5 embedded unchanged): PLAYOFFS BY RANK and CONFERENCE PLAYOFFS (2 to 8 teams) in NEW LEAGUE for COLLEGE and custom shapes with no ties; the playoff rounds and names come from the engine (conference rounds first); TOP 25 tab on the league page; bk.js accepts the shape fields pr and cp. */ /* v2.63: lg-cloud 1.3 embedded unchanged (a new league code is 5 digits; old 6-character codes still work); JOIN LEAGUE says so, its code field opens the number keyboard with an ABC / 123 switch. */ /* /* v2.62: PLAYTEST ROUND: arm strength = range only (not ball speed); bullet passes scatter wider; a field goal and an in-bounds play take 5 s off the clock (a late kick no longer ends the game); CLASSIC removed from NEW LEAGUE; quarter length, level and drive direction travel with an account league; SYNC NOW on the standings page. */ /* /* v2.61: LINKED FULL LEAGUES (lg-full 1.4 and lg-cloud 1.2 embedded unchanged): a Full league can be saved to the account and linked to friends; the commissioner runs OPEN THE OFFSEASON, DRAFT, FREE AGENCY and ROSTER CHECK one step at a time, every human makes his wish list or cuts on his own phone, the depth chart is set before game 1 (src/lf.js). Solo Full leagues are unchanged. v2.60: FULL LEAGUES (lg-full 1.3 and lg-std 1.5 embedded unchanged): a third league type next to STANDARD and CLASSIC, 40 players a team (starters and backups, a hurt starter's backup plays), the offseason screens RETIREMENTS, DRAFT, FREE AGENCY, ROSTER CHECK and DEPTH CHART (full.js), UPGRADE TO FULL in SETTINGS, the cloud copy limit 130,000 (CG_MAX).  v2.59: lg-drive 1.5 (late game + stronger styles) embedded unchanged: TWO-MINUTE DRILL, MILKING THE CLOCK, KNEEL, GO FOR IT, spike on the drive banner and the play-by-play; the engine string is "lg-drive 1.5".  v2.58: EXHIBITION > PLAY: DEFENSE ONLY (TEST): you only defend, the computer's offense is brain.js 1.3 (embedded unchanged), one defender can be steered with a finger (dfo.js).  v2.57: lg-std 1.5 (colors) embedded unchanged: NEW shaped leagues get team colors at least 3:1 and delta E 25 apart.  v2.56: THE DEFENSE NOTICES HOW YOU PLAY (my last 8 snaps lean the defense pick, a hint line when it is strong).  v2.55: A NEW LEAGUE NEVER STARTS WITH A QUARTERBACK BELOW 3 OF 10 (ARM, ACCURACY).  v2.54: THE WHOLE LEAGUE IN THE CLOUD (lg-cloud 1.1 from HQ 0.13: personalities, injuries, names, wardrobes, my playbook and options go up; YOUR PLAYERS and who is out come from the cloud).  v2.53: THE MENUS (HOME is the permanent title screen, MY LEAGUES are team-color cards, the team-color header card, a seven-item league menu, SETTINGS in four tabs, one playbook per player).  v2.52: AWAY is always the mirror, WHITE whenever neither color is white-ish, a plainer close-colors warning, random team colors at least 3:1 and delta E 25 apart.  v2.51: TIPS removed (HOW TO PLAY cards cover it), the title screen's QUICK GAME is the one quick start and no EXHIBITION pulse runs behind the title.  v2.50: SHARE GAME STATS row, TIPS cards, first-launch QUICK START.  v2.49: HOW TO PLAY cards (one shared function), title band, motion, SOUND and BUZZ rows, crowd roar, TD confetti, TITLE SCREEN.  v2.46: owner UX audit: bottom action bars, one-tap locker room, kick pull 90 px, pass cancel zone, RESUME snapshots, sentence case, CONTROLS first, yellow = act only, BACKUPS AND CODES.  v2.45: ROSTER screen for Standard leagues (TEAM > ROSTER: age, rating, potential stars, XP, change since last season, a player card with his career), YOUR PLAYERS after the offseason, INJURIES OFF / LOW / NORMAL on NEW LEAGUE (a hurt starter is out 1 to 4 games, a weaker stand-in plays for him in the sim and in your hand-played games), lg-std 1.4 and lg-full 1.2. v2.44: the commissioner of a league in the account moves it on from the phone: ADVANCE WEEK, ADVANCE PLAYOFFS, OFFSEASON with the same checks as HQ (lk.js, no new files). v2.43: v2.43: ACCOUNT (Google sign-in in SETTINGS), SAVE TO MY ACCOUNT on NEW LEAGUE, MY LEAGUES lists the account's leagues too, the cloud layer is HQ's lg-cloud.js embedded unchanged (every league size). v2.42: LEAGUE SHAPES (Standard NFL, COLLEGE, 8 TEAMS and CUSTOM leagues, NEW LEAGUE rows LEAGUE and PLAYERS, team sets and CUSTOMIZE for Standard, RENAME on MY LEAGUES). v2.41: OPPONENT DRIVES NEW / CLASSIC (NEW by default for new games, leagues and installs), the opponent PERSONALITY pick, the SCOUTING line, their blitz on your snaps. v2.40: timeouts (3 a half each, MENU and a chip by the clock), a white flash and a small shake on a tackle (HIT EFFECTS), REMATCH on the exhibition final screen. v2.39: front-view figures (the kick screen) and the new side figure in the play designer instead of the old 12x18 pixel players. v2.38: a more natural body for the smooth players, HOME/AWAY/WHITE from two colors, a sleeves color, your own uniforms. v2.37: lg-drive 1.4 (tune + zone cards) embedded as it is (switch still OFF); the five zone cards get the new touchdown / field-goal rows and six card texts; a result of 8 points (a try for two) and its text; team personalities (sty); a level linked playoff game is decided by the engine's 3-point rule before it is sent. v2.36: lg-drive 1.2 (round 3) embedded as it is (it carries the CALL YOUR DEFENSE tilt itself; switch still OFF); a linked league whose commissioner closed joining shows JOINING IS CLOSED instead of making a slot. v2.35: CALL YOUR DEFENSE: every one of the 14 cards is a real call of its own (DC_T, per-card factors), a short text on each card; lg-drive 1.1 (switch still OFF); a tied playoff game no longer knocks you out; AUTO calls by the rules table. v2.34: the game screen: MENU button (upper left, hidden from the snap), RB box yellow, routes 3 px, no tips after the snap, installed app fullscreen / black-translucent. v2.33: LINKED LEAGUES, the player side (src/lk.js): join a commissioner's league by its code, pull it, play and send games. v2.32: no game change (tests only: drvoff pinned to the .611 speed, hlp over http). Helmet logo, jersey trim and number are still drawn in the play designer and the kick scene, so their LOOK rows stay. */ /* v1.75: THE app version. Bump this one string for every release; the update check on GitHub Pages reads it from the live index.html */
+const APP_VERSION="2.86"; /* v2.86: BOX SCORES: a game you play by hand keeps its real stat line (team lines and player lines) in its own device key, shown on STATS > PLAYERS and GAMES (tap a game) and on the player card; a linked league carries the box with the result (cloud field bx); career totals (cs) on the player record. Simmed games stay score-only. */ /* v2.81: THE PLAYBOOK GOES WITH THE ACCOUNT (one book per signed-in Google account, the newest edit wins, RESTORE MINE; a pulled league pb is no longer merged). */ /* v2.80: THE LOOK SCREEN NO LONGER REDRAWS AT EVERY FRAME (its picture box was observed again at every draw, which made the browser report a ResizeObserver loop error about 60 times a second while LOOK was open); nothing else changes. */ /* v2.79: CLEAN-UP: a league save no longer holds a copy of the playbook (the one book is its own key); SETTINGS > DEVICE > UPDATE SAVES brings every save to the newest form and drops stray extra copies; support for older app versions reading the new saves is no longer kept. */ /* v2.78: THE PLAYBOOK STOPS GROWING (a play whose name is 14 characters was added again at every pull of a linked league, and the cloud sends map keys in another order than the phone writes them): plays are compared by their routes with keys sorted, under any name; a merge made twice adds nothing; one clean-up per phone removes the copies and puts the clean book in every league save; REPORT: PLAYBOOK, KEYS and PLAYS per slot. */ /* v2.77: A BACKUP COPY (.bak) ONLY FOR THE OPEN LEAGUE: the other leagues give theirs back (about half the space on a phone with several large leagues) and make a new one when they are opened and change; nothing else changes. */ /* v2.66: DEFENSE dial (S.dd, -5..+5): DD() in df.js feeds the five defender terms and the smart scheme picker */ /* v2.65: LEVEL 5 = EVEN: const EVEN=-1 in df.js shifts only the opponent's scoring (classic simOpp and the drive context, so league games too); the DIFFICULTY card shows the shifted number. */ /* v2.64: COLLEGE PLAYOFF OPTIONS (lg-std 1.6, lg-full 1.5 embedded unchanged): PLAYOFFS BY RANK and CONFERENCE PLAYOFFS (2 to 8 teams) in NEW LEAGUE for COLLEGE and custom shapes with no ties; the playoff rounds and names come from the engine (conference rounds first); TOP 25 tab on the league page; bk.js accepts the shape fields pr and cp. */ /* v2.63: lg-cloud 1.3 embedded unchanged (a new league code is 5 digits; old 6-character codes still work); JOIN LEAGUE says so, its code field opens the number keyboard with an ABC / 123 switch. */ /* /* v2.62: PLAYTEST ROUND: arm strength = range only (not ball speed); bullet passes scatter wider; a field goal and an in-bounds play take 5 s off the clock (a late kick no longer ends the game); CLASSIC removed from NEW LEAGUE; quarter length, level and drive direction travel with an account league; SYNC NOW on the standings page. */ /* /* v2.61: LINKED FULL LEAGUES (lg-full 1.4 and lg-cloud 1.2 embedded unchanged): a Full league can be saved to the account and linked to friends; the commissioner runs OPEN THE OFFSEASON, DRAFT, FREE AGENCY and ROSTER CHECK one step at a time, every human makes his wish list or cuts on his own phone, the depth chart is set before game 1 (src/lf.js). Solo Full leagues are unchanged. v2.60: FULL LEAGUES (lg-full 1.3 and lg-std 1.5 embedded unchanged): a third league type next to STANDARD and CLASSIC, 40 players a team (starters and backups, a hurt starter's backup plays), the offseason screens RETIREMENTS, DRAFT, FREE AGENCY, ROSTER CHECK and DEPTH CHART (full.js), UPGRADE TO FULL in SETTINGS, the cloud copy limit 130,000 (CG_MAX).  v2.59: lg-drive 1.5 (late game + stronger styles) embedded unchanged: TWO-MINUTE DRILL, MILKING THE CLOCK, KNEEL, GO FOR IT, spike on the drive banner and the play-by-play; the engine string is "lg-drive 1.5".  v2.58: EXHIBITION > PLAY: DEFENSE ONLY (TEST): you only defend, the computer's offense is brain.js 1.3 (embedded unchanged), one defender can be steered with a finger (dfo.js).  v2.57: lg-std 1.5 (colors) embedded unchanged: NEW shaped leagues get team colors at least 3:1 and delta E 25 apart.  v2.56: THE DEFENSE NOTICES HOW YOU PLAY (my last 8 snaps lean the defense pick, a hint line when it is strong).  v2.55: A NEW LEAGUE NEVER STARTS WITH A QUARTERBACK BELOW 3 OF 10 (ARM, ACCURACY).  v2.54: THE WHOLE LEAGUE IN THE CLOUD (lg-cloud 1.1 from HQ 0.13: personalities, injuries, names, wardrobes, my playbook and options go up; YOUR PLAYERS and who is out come from the cloud).  v2.53: THE MENUS (HOME is the permanent title screen, MY LEAGUES are team-color cards, the team-color header card, a seven-item league menu, SETTINGS in four tabs, one playbook per player).  v2.52: AWAY is always the mirror, WHITE whenever neither color is white-ish, a plainer close-colors warning, random team colors at least 3:1 and delta E 25 apart.  v2.51: TIPS removed (HOW TO PLAY cards cover it), the title screen's QUICK GAME is the one quick start and no EXHIBITION pulse runs behind the title.  v2.50: SHARE GAME STATS row, TIPS cards, first-launch QUICK START.  v2.49: HOW TO PLAY cards (one shared function), title band, motion, SOUND and BUZZ rows, crowd roar, TD confetti, TITLE SCREEN.  v2.46: owner UX audit: bottom action bars, one-tap locker room, kick pull 90 px, pass cancel zone, RESUME snapshots, sentence case, CONTROLS first, yellow = act only, BACKUPS AND CODES.  v2.45: ROSTER screen for Standard leagues (TEAM > ROSTER: age, rating, potential stars, XP, change since last season, a player card with his career), YOUR PLAYERS after the offseason, INJURIES OFF / LOW / NORMAL on NEW LEAGUE (a hurt starter is out 1 to 4 games, a weaker stand-in plays for him in the sim and in your hand-played games), lg-std 1.4 and lg-full 1.2. v2.44: the commissioner of a league in the account moves it on from the phone: ADVANCE WEEK, ADVANCE PLAYOFFS, OFFSEASON with the same checks as HQ (lk.js, no new files). v2.43: v2.43: ACCOUNT (Google sign-in in SETTINGS), SAVE TO MY ACCOUNT on NEW LEAGUE, MY LEAGUES lists the account's leagues too, the cloud layer is HQ's lg-cloud.js embedded unchanged (every league size). v2.42: LEAGUE SHAPES (Standard NFL, COLLEGE, 8 TEAMS and CUSTOM leagues, NEW LEAGUE rows LEAGUE and PLAYERS, team sets and CUSTOMIZE for Standard, RENAME on MY LEAGUES). v2.41: OPPONENT DRIVES NEW / CLASSIC (NEW by default for new games, leagues and installs), the opponent PERSONALITY pick, the SCOUTING line, their blitz on your snaps. v2.40: timeouts (3 a half each, MENU and a chip by the clock), a white flash and a small shake on a tackle (HIT EFFECTS), REMATCH on the exhibition final screen. v2.39: front-view figures (the kick screen) and the new side figure in the play designer instead of the old 12x18 pixel players. v2.38: a more natural body for the smooth players, HOME/AWAY/WHITE from two colors, a sleeves color, your own uniforms. v2.37: lg-drive 1.4 (tune + zone cards) embedded as it is (switch still OFF); the five zone cards get the new touchdown / field-goal rows and six card texts; a result of 8 points (a try for two) and its text; team personalities (sty); a level linked playoff game is decided by the engine's 3-point rule before it is sent. v2.36: lg-drive 1.2 (round 3) embedded as it is (it carries the CALL YOUR DEFENSE tilt itself; switch still OFF); a linked league whose commissioner closed joining shows JOINING IS CLOSED instead of making a slot. v2.35: CALL YOUR DEFENSE: every one of the 14 cards is a real call of its own (DC_T, per-card factors), a short text on each card; lg-drive 1.1 (switch still OFF); a tied playoff game no longer knocks you out; AUTO calls by the rules table. v2.34: the game screen: MENU button (upper left, hidden from the snap), RB box yellow, routes 3 px, no tips after the snap, installed app fullscreen / black-translucent. v2.33: LINKED LEAGUES, the player side (src/lk.js): join a commissioner's league by its code, pull it, play and send games. v2.32: no game change (tests only: drvoff pinned to the .611 speed, hlp over http). Helmet logo, jersey trim and number are still drawn in the play designer and the kick scene, so their LOOK rows stay. */ /* v1.75: THE app version. Bump this one string for every release; the update check on GitHub Pages reads it from the live index.html */
 /* =====================================================================================================
    v1.78 CLOUD SAVE settings (the only place to edit them). The Firebase web config is a public identifier,
    not a secret: the Firestore rules (firestore.rules) protect the data. NEVER put a service-account or admin key here.
@@ -1139,7 +1155,7 @@ function loadSlot(id){
  try{d=migrate(d);stdAttach(d);pbAttach(d)}catch(e){return null}   /* v2.23: a Standard league gets its read-only S.lg adapter (never saved) and its derived S.r, S.ro, S.names */
  if(restored){lsSet(key,raw);notice('RESTORED FROM BACKUP')}
  return d}
-function delSlot(id){delete PEND[id];delete LASTGOOD[id];[SLOT+id,SLOT+id+'.bak',SLOT+id+'.next',GSK+id].forEach(lsDel);wrIdx(rdIdx().filter(e=>e.id!==id));try{cgDrop(id)}catch(e){}try{sqDrop(id)}catch(e){}} /* v1.96: the league's entry in pixelPigskin.cloud goes too (the cloud copy itself is not touched) */
+function delSlot(id){delete PEND[id];delete LASTGOOD[id];[SLOT+id,SLOT+id+'.bak',SLOT+id+'.next',GSK+id].forEach(lsDel);wrIdx(rdIdx().filter(e=>e.id!==id));try{cgDrop(id)}catch(e){}try{sqDrop(id)}catch(e){}try{bxDrop(id)}catch(e){}} /* v1.96: the league's entry in pixelPigskin.cloud goes too (the cloud copy itself is not touched) */
 /* ---------- v2.79: UPDATE SAVES (SETTINGS > DEVICE). Brings every save on this phone to the newest form: the save version, no copy of the playbook (the book is its own key), no stray extra copies (.bak of a league that is not open, .next, mid-game snapshots of a league that is gone). The same league, teams, records and settings: only fields are taken out, nothing is changed or added, and each rewritten save is read back before the old text is let go. ---------- */
 const SVU={busy:false,msg:'',cache:null,ct:0};
 function saveAudit(force){const now=Date.now();if(!force&&SVU.cache&&now-SVU.ct<20000)return SVU.cache;
@@ -1195,7 +1211,7 @@ let ROARB=null;
 function roar(){if(muted)return;try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}
  const sr=AC.sampleRate,n=Math.floor(sr*1.1);if(!ROARB){ROARB=AC.createBuffer(1,n,sr);const d=ROARB.getChannelData(0);let x=12345;for(let i=0;i<n;i++){x=(x*1103515245+12345)&0x7fffffff;d[i]=x/0x3fffffff-1}}
  const src=AC.createBufferSource();src.buffer=ROARB;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=.6;const g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.06,t+.45);g.gain.linearRampToValueAtTime(.0001,t+1.1);src.connect(f);f.connect(g);g.connect(AC.destination);src.start(t);src.stop(t+1.12)}catch(e){}}
-function sfx(n){if(muted)return;try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}
+function sfx(n){try{if(OL.on)lkSfx(n)}catch(e){}if(muted)return;try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}
  const T={snap:[[200,.05]],throw:[[420,.08]],catch:[[660,.06],[880,.08]],tackle:[[110,.12,'sawtooth']],td:[[523,.1],[659,.1],[784,.25]],bad:[[160,.25,'square']],juke:[[740,.05]]}[n]||[];
  let t=AC.currentTime;for(const[f,d,ty]of T){const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d}}catch(e){}}
 
@@ -1275,7 +1291,7 @@ function afterGameRecord(win,tie,cr){
  else if(win){S.round++;if(S.round>=2){S.over='champ';S.champs++;cr+=4}}
  else S.over='elim';
  S.credits+=cr;return cr}
-function newSeason(){if(S.lg)return lgNewSeason();S.season++;S.week=0;S.w=S.l=S.t=0;S.phase='reg';S.round=0;S.over=null;S.sched=genSched(S.season);S.credits+=3;S.last='';save();renderHub()}
+function newSeason(){if(S.lg)return lgNewSeason();bxFold(S);S.season++;S.week=0;S.w=S.l=S.t=0;S.phase='reg';S.round=0;S.over=null;S.sched=genSched(S.season);S.credits+=3;S.last='';save();renderHub()}
 function showSeasonEnd(){
  if(S.lg)return lgSeasonEnd();
  const m={champ:['CHAMPIONS!','YOU WON THE TITLE! SEASON '+S.season+' GOES IN THE BOOKS.'],elim:['ELIMINATED','YOUR PLAYOFF RUN ENDS HERE. UPGRADE AND GO AGAIN.'],missed:['MISSED PLAYOFFS','YOU NEEDED 5 WINS TO MAKE THE PLAYOFFS. SPEND YOUR CREDITS WISELY.']}[S.over];
@@ -4043,6 +4059,7 @@ function lgSimMine(){
 function lgNewSeason(){
  if(S.lnk)return;   /* v2.33: the commissioner starts the next season */
  if(S.std)return stdNewSeason();
+ bxFold(S);   /* v2.86: no player records here: the old box scores just go */
  const L=LG();S.season++;
  for(const t of L.teams){const m=3.7+.25*(S.season-1);t.off=clamp(Math.round((t.off*.8+m*.2+lgGauss()*.5)*10)/10,2,9.4);t.def=clamp(Math.round((t.def*.8+m*.2+lgGauss()*.5)*10)/10,2,9.4)}
  L.ho=1;L.res=[];L.rec=lgBlank(L);L.sched=lgSchedule(L);L.scores=null;L.po=null;L.seed={};L.champ=null;
@@ -4384,6 +4401,7 @@ function stdNewSeason(){
  if(S.std.dp==='full')return xoStart();   /* v2.60: a Full league has its own offseason screens (full.js) */
  const L=S.std,me=S.stm;
  if(L.po&&L.po.ch==null)stdSimRestPo();
+ bxFold(S); /* v2.86: this season's box scores go onto each player's career (cs) and their key is deleted, before the offseason changes the roster */
  const snap=stdSnap(L.teams[me]),season=L.ssn;
  const rep=STD.offseason(L,STD.newCtx()).report[me],n=rep.rookies.length;   /* v2.31: the count comes from the offseason's own report */
  S.season=L.ssn;S.week=0;S.w=S.l=S.t=0;S.phase='reg';S.round=0;S.over=null;S.credits+=3;
@@ -4446,7 +4464,7 @@ const LNC=(function(){
    Three parts: (1) a thin ADAPTER over Firestore, (2) PURE functions that turn a Standard league into cloud documents and back,
    (3) the CLOUD OPERATIONS (create, resume, read) written against the adapter only. */
 
-var LG_CLOUD_VERSION = 'lg-cloud 1.4 (HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
+var LG_CLOUD_VERSION = 'lg-cloud 1.5 (v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var CLOUD_FORMAT = 1;                        /* meta.v of the OLD layout (one document per team, 8 teams) */
 var CLOUD_FORMAT_BIG = 2;                    /* meta.v of the NEW layout (meta.lay === 2): one league document + one document per HUMAN team */
@@ -4729,8 +4747,26 @@ function sizeLabel(meta){
 }
 function weekKey(season, wk){ return season + '-' + wk; }
 /* a finished week or playoff round as stored: rows are MAPS { a: home team, b: away team, pa: home points, pb: away points, src } */
-function weekDocOf(rows, uid, now){
-  return { games: rows.map(function(r){ return { a: r.h, b: r.a, pa: r.sc[0], pb: r.sc[1], src: r.src }; }), by: uid, t: now };
+function weekDocOf(rows, uid, now, bx){
+  var d = { games: rows.map(function(r){ return { a: r.h, b: r.a, pa: r.sc[0], pb: r.sc[1], src: r.src }; }), by: uid, t: now };
+  if (typeof bx === 'string' && bx) d.bx = bx;      /* v2.86: the boxes of the hand-played games of this week (one JSON string; the result rows keep their shape) */
+  return d;
+}
+/* v2.86 BOX SCORES: the boxes (JSON strings, each a list [season, week, a, b, pa, pb, [Ta, Tb], [Pa, Pb]]) of the games whose result is used, joined into ONE JSON string for the week document.
+   A box whose points differ from the result that is used is left out. At most BX_WEEK characters. Returns '' when there is nothing. */
+var BX_WEEK = 39000;
+function boxesOf(games){
+  var out = [], len = 2;
+  games.forEach(function(g){
+    var u = g.use; if (!u || typeof u.bx !== 'string') return;
+    var r; try { r = JSON.parse(u.bx); } catch (e) { return; }
+    if (!Array.isArray(r) || r.length !== 8 || !Array.isArray(r[6]) || !Array.isArray(r[7])) return;
+    var pa = (r[2] === g.h && r[3] === g.a) ? [r[4], r[5]] : (r[2] === g.a && r[3] === g.h) ? [r[5], r[4]] : null;
+    if (!pa || pa[0] !== u.sc[0] || pa[1] !== u.sc[1]) return;
+    if (len + u.bx.length + 1 > BX_WEEK) return;
+    out.push(u.bx); len += u.bx.length + 1;
+  });
+  return out.length ? '[' + out.join(',') + ']' : '';
 }
 function gamesOfDoc(d){
   if (!d || !Array.isArray(d.games)) throw bad('a week document is damaged');
@@ -5000,7 +5036,7 @@ function weekSituation(L, plan, subs, humans, ovr, season, wkNo, picks){
     subs.forEach(function(s){
       var d = s.data, fwd = d.a === h && d.b === a, rev = d.a === a && d.b === h;
       if (!fwd && !rev) return;
-      g.subs.push({ team: s.team, uid: d.uid, t: d.t, sc: fwd ? [d.pa, d.pb] : [d.pb, d.pa], okGi: d.gi === gi });
+      g.subs.push({ team: s.team, uid: d.uid, t: d.t, sc: fwd ? [d.pa, d.pb] : [d.pb, d.pa], okGi: d.gi === gi, bx: typeof d.bx === 'string' ? d.bx : null });
     });
     var valid = g.subs.filter(function(x){ return x.okGi; });
     valid.sort(function(x, y){ return x.t - y.t || x.team - y.team; });
@@ -5062,6 +5098,12 @@ var STALE_TEXT = 'The league changed since this screen was loaded (another tab o
    week document (it must not exist yet) and the submissions, rebuild L, call playWeekWith / playoffRoundWith ONCE, then write the week document and
    the new meta in one commit (2 writes, 2 rule lookups). If another tab advanced first, the transaction sees the changed meta and writes nothing. */
 async function advanceWeek(ad, lg, o){
+  if (o && o.nobx) return advanceWeek0(ad, lg, o);
+  var used = { bx: false };
+  try { return await advanceWeek0(ad, lg, Object.assign({}, o, { _u: used })); }
+  catch (e) { if (used.bx && classify(e) === 'denied') return advanceWeek0(ad, lg, Object.assign({}, o, { nobx: true })); throw e; }   /* rules without bx yet: the week goes on without the boxes */
+}
+async function advanceWeek0(ad, lg, o){
   var reads = 0, result = null;
   await ad.transaction(async function(tx){
     reads = 0; result = null;
@@ -5090,7 +5132,9 @@ async function advanceWeek(ad, lg, o){
     if (sit.missing.length && o.mode !== 'sim') throw CloudError('bad', 'Some games with a person in them have not been played. Choose ADVANCE AND SIM THE MISSING GAMES or WAIT.');
     var res = plan.kind === 'reg' ? STD.playWeekWith(L, sit.hum, { humans: humans }) : STD.playoffRoundWith(L, sit.hum, { humans: humans });
     if (res.held) throw CloudError('bad', 'The engine held the week (unexpected).');
-    var wdoc = weekDocOf(res.games, o.uid, now);
+    var bxs = o.nobx ? '' : boxesOf(sit.games);
+    if (bxs && o._u) o._u.bx = true;
+    var wdoc = weekDocOf(res.games, o.uid, now, bxs);
     var nm = Object.assign({}, m, { wk: L.wk, ph: L.ph, season: L.ssn, hold: false, ovr: [], updatedAt: now }), writes = 2;
     if (L.inj) nm.hurt = hurtOf(L);
     if (L.pl) nm.pl = jcopy(L.pl);                                    /* 1.4: the Top 25 moves after every week and every conference round */
@@ -5623,7 +5667,8 @@ async function lnEnter(lg,code,idx,nm,uid,ad){
  stdSync(s);lnDerive(s);s.last=lnLast(s);
  if(s.lnk.l2)lnXApply(s,ch);
  lfEntries(s,meta,L,parts);
- S=s;saveNow();if(s.lnk.xd)lnXSoon();return s}
+ S=s;saveNow();bxPull(s,parts.weeks);   /* v2.86: boxes of this team's games that are already in the week documents */
+ if(s.lnk.xd)lnXSoon();return s}
 
 /* ---------- PULL ---------- */
 /* the weeks and rounds the local record already has, as the week documents readParts keeps in its cache (same keys, same rows) */
@@ -5666,6 +5711,7 @@ function lnPull(o){
    const cache={weeks:seasonMoved?{}:lnWeeksOf(L),hist:lnHistOf(L)};
    const parts=await LNC.readParts(ad,k.lg,meta,cache),nL=LNC.buildLeague(meta,parts.teamDocs,parts.weeks,parts.hist);
    lnTake(s,nL,meta,old,seasonMoved,parts.teamDocs[k.idx]);
+   bxPull(s,parts.weeks);   /* v2.86: the box scores in the week documents that have my team in them */
    lfEntries(s,meta,nL,parts);
    const fresh=nL.res.slice(seasonMoved?0:res0);
    k.lastMeta=lnMetaOf(meta);k.lastSync=Date.now();save();
@@ -5686,8 +5732,9 @@ async function lnTakeover(ad,k,uid,email,meta,cur){
 function lnTake(s,nL,meta,old,seasonMoved,chunk){
  const k=s.lnk,ch0=s.champs|0,snap=seasonMoved&&s.std&&s.std.teams&&s.std.teams[s.stm|0]?stdSnap(s.std.teams[s.stm|0]):null,ps=s.std&&s.std.ssn;   /* v2.45: my roster before the commissioner's offseason, for YOUR PLAYERS */
  k.note='';
+ let cs0=null;try{if(seasonMoved)bxFold(s);cs0=bxCsOf(s)}catch(e){}   /* v2.86: my players' by-hand career (cs) is not in the cloud: it is carried over to the rebuilt roster */
  if(seasonMoved){s.credits+=3;lnSeasonMoved(s)}          /* the 3 credits the local offseason would have given; unsent results and upgrades of the old season are dropped here */
- s.std=nL;
+ s.std=nL;bxCsPut(s,cs0);
  k.un=chunk&&Array.isArray(chunk.up)?chunk.up.length:0;
  lnReapply(s,chunk);                                       /* my upgrades that are not in the cloud yet go back onto the pulled roster */
  {const ex=seasonMoved?LNC.humanExtras(chunk):null;if(ex&&ex.yp){s.yp=ex.yp;s.pv=ex.pv||{}}else if(snap)try{stdYourSet(s,snap,ps)}catch(e){}}   /* v2.54: YOUR PLAYERS is read from my team document (the commissioner's offseason wrote it); a league made before lg-cloud 1.1 works it out here as before */
@@ -6108,7 +6155,10 @@ function lnFlush(o){
    if(!cur||cur.season!==it.s||cur.wkNo!==it.w||cur.gi!==it.gi){it.st='late';lnNote(k,'THE COMMISSIONER MOVED ON BEFORE YOUR RESULT WAS SENT. IT WAS NOT SENT.');continue}
    if(lnSimMarked(s,cur)){it.st='void';it.e='SIMMED BY COMMISSIONER';continue}
    if(net)continue;
-   try{await c.ad.set(lnPath.sub(k.lg,it.s,it.w,k.idx),{a:it.a,b:it.b,pa:it.pa,pb:it.pb,uid:c.uid,t:it.t,gi:it.gi});it.st='sent';it.e='';it.n=(it.n|0)+1}
+   try{const doc={a:it.a,b:it.b,pa:it.pa,pb:it.pb,uid:c.uid,t:it.t,gi:it.gi},bj=bxFor(s.id,it.s,it.w,it.a,it.b,it.pa,it.pb),sp=lnPath.sub(k.lg,it.s,it.w,k.idx);   /* v2.86: the box of this game rides in the same document (one JSON string); rules without bx refuse it, so it is sent again without */
+    if(bj)doc.bx=bj;
+    try{await c.ad.set(sp,doc)}catch(e0){if(bj&&lnKind(e0)==='denied'){delete doc.bx;await c.ad.set(sp,doc)}else throw e0}
+    it.st='sent';it.e='';it.n=(it.n|0)+1}
    catch(e){it.n=(it.n|0)+1;if(lnKind(e)==='net'){net=true;it.st='wait'}else{it.st='fail';it.e=lnMsg(e);fails++}}}
   k.queue=k.queue.filter(it=>!(it.k==='sub'&&it.st==='late'));   /* a late result is told once (in the note), then gone */
   let up=null;
@@ -7691,7 +7741,7 @@ function xpAbandon(){if(!G||!S)return;gsClear();xpLeave()}
    Slots: 0 QB 1 RB 2 WR1 3 WR2 4 WR3 5 TE 6 K (so a renamed player keeps his stats; screens show the CURRENT names).
    Total yards = pass yards + rush yards, plays = attempts + sacks + rush attempts (both worked out when shown). ----- */
 const GL_MAX=60,GL_SLOT=['QB','RB','WR1','WR2','WR3','TE','K'],GL_NOLOG='NO GAMES LOGGED YET. STATS START WITH THE NEXT GAME YOU PLAY.';
-const GL={on:false,tab:'season',sea:null,confirm:false,msg:'',mt:0};
+const GL={on:false,tab:'season',sea:null,confirm:false,msg:'',mt:0,bx:null};   /* v2.86: bx = [week, team a] of the box score that is open */
 const glList=()=>S&&Array.isArray(S.gl)?S.gl:[];
 function glSlotOf(name,pos){const n=S.names||{};
  const k=/#([0-6])$/.exec(name);if(k)return +k[1]; /* v1.97: a player whose name is shared on the roster is keyed NAME#slot (see plKey in p3.js) */
@@ -7744,6 +7794,7 @@ function glWkName(r,full){const w=r[1];if(w>0)return(full?'WEEK ':'W')+w;
 const glRes=r=>(r[4]>r[5]?'W':r[4]<r[5]?'L':'T')+' '+r[4]+'-'+r[5]+(r[6]?' OT':'');
 /* ---------- models: one structure feeds both the screen and the copied text, so they always match ---------- */
 function glModel(tab){
+ if(tab==='players')return bxModel();   /* v2.86: team and player totals of this season, from the box key */
  const all=glList();if(!all.length)return{empty:true,title:tab.toUpperCase()};
  if(tab==='games'){
   const rows=all.slice().reverse().map(r=>['S'+r[0]+' '+glWkName(r),(r[3]===1?'VS ':r[3]===0?'AT ':'')+glOppName(r),glRes(r),String(r[7]),String(r[15]),String(r[19]),String(r[11])]);
@@ -7795,7 +7846,11 @@ function glLogText(){
 /* ---------- the screen (an overlay like REPORT A PROBLEM and HOW TO PLAY; it reads S and never writes G, the snapshot or a save) ---------- */
 function glTable(h,rows,cls){return'<div class="gltw"><table class="glt'+(cls||'')+'"><tr>'+h.map(x=>'<th>'+hmEsc(x)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+hmEsc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>'}
 function glRender(){
- const e=$('gl');if(!e)return;const m=glModel(GL.tab),tabs=[['season','SEASON'],['history','HISTORY'],['games','GAMES']];
+ const e=$('gl');if(!e)return;
+ if(GL.bx){const r=bxRead(S.id,bxSea()).find(x=>x[1]===GL.bx[0]&&x[2]===GL.bx[1]);   /* v2.86: one box score */
+  if(r){e.innerHTML='<div class="glw"><div class="row glr"><button class="btn xs alt glk" data-gl="boxback">BACK</button><h1 class="mh glh">BOX SCORE</h1></div>'+bxHtml(r)+'</div>';e.scrollTop=0;return}
+  GL.bx=null}
+ const m=glModel(GL.tab),tabs=[['season','SEASON'],['players','PLAYERS'],['history','HISTORY'],['games','GAMES']];
  let h='<div class="glw"><div class="row glr"><button class="btn xs alt" data-gl="back">BACK</button><h1 class="mh glh">STATS</h1></div><div class="sm">'+sc(hmEsc(S.name))+'</div>'
   +'<div class="row glr" role="tablist">'+tabs.map(t=>'<button class="btn xs'+(GL.tab===t[0]?'':' alt')+'" data-gl="tab" data-t="'+t[0]+'" role="tab" aria-selected="'+(GL.tab===t[0])+'">'+t[1]+'</button>').join('')+'</div>';
  if(m.empty)h+='<div class="dv gle">'+GL_NOLOG+'</div>';
@@ -7805,6 +7860,7 @@ function glRender(){
   if(m.sec)h+='<div class="glg">'+m.sec.map(s=>'<div class="dv"><h4>'+s.h+'</h4>'+glTable(s.head,s.rows,s.h==='LEADERS'?' gll':'')+'</div>').join('')+'</div>';
   if(m.table)h+='<div class="dv glwide">'+glTable(m.table.head,m.table.rows,' glwt')+'</div>';
   if(m.note)h+='<div class="sm">'+sc(m.note)+'</div>'}
+ if(GL.tab==='games')h+=bxList();   /* v2.86: this season's played games, each a tap to its box score */
  h+='<div class="row glr"><button class="btn xs" data-gl="copy">COPY STATS</button>'
   +(GL.tab==='games'?'<button class="btn xs alt" data-gl="copylog">COPY LOG</button><button class="btn xs alt" data-gl="clear">CLEAR GAME LOG</button>':'')+'</div>';
  if(GL.confirm)h+='<div class="dv glcf" role="alert"><div>THIS DELETES THE GAME LOG FOR THIS LEAGUE. THE LEAGUE ITSELF IS NOT CHANGED.</div><div class="row glr"><button class="btn xs" data-gl="yes">YES</button><button class="btn xs alt" data-gl="no">NO</button></div></div>';
@@ -7826,6 +7882,8 @@ function glPanel(){let e=$('gl');
    if(a==='back')glClose();
    else if(a==='tab'){GL.tab=b.dataset.t;GL.confirm=false;glRender();const n=e.querySelector('[data-gl=tab][data-t='+GL.tab+']');if(n)n.focus({preventScroll:true})}
    else if(a==='prev'||a==='next'){const i=ss.indexOf(GL.sea)+(a==='next'?1:-1);if(i>=0&&i<ss.length){GL.sea=ss[i];glRender();const n=e.querySelector('[data-gl='+a+']');if(n&&!n.disabled)n.focus({preventScroll:true})}}
+   else if(a==='box'){GL.bx=[+b.dataset.w,+b.dataset.a];glRender();const n=e.querySelector('[data-gl=boxback]');if(n)n.focus({preventScroll:true})}
+   else if(a==='boxback'){GL.bx=null;glRender();const n=e.querySelector('[data-gl=box]')||e.querySelector('[data-gl=tab][data-t=games]');if(n)n.focus({preventScroll:true})}
    else if(a==='copy')glCopy(glText(GL.tab),b);
    else if(a==='copylog')glCopy(glLogText(),b);
    else if(a==='clear'){GL.confirm=true;glRender();const n=e.querySelector('[data-gl=no]');if(n)n.focus({preventScroll:true})}
@@ -7835,10 +7893,165 @@ function glPanel(){let e=$('gl');
 function glTab(x){const e=$('gl');if(!e)return;const f=[...e.querySelectorAll('button:not([disabled]),textarea')].filter(b=>b.offsetParent);if(!f.length)return;const a=document.activeElement,i=f.indexOf(a);
  if(x.shiftKey&&i<=0){x.preventDefault();f[f.length-1].focus()}else if(!x.shiftKey&&(i<0||i===f.length-1)){x.preventDefault();f[0].focus()}}
 function glOpen(){if(GL.on||!S||HP.on||XP.on)return;
- try{const e=glPanel();GL.on=true;GL.confirm=false;GL.msg='';GL.sea=null;glRender();e.classList.add('on');e.scrollTop=0;const n=e.querySelector('[data-gl=tab].btn:not(.alt)')||e.querySelector('[data-gl]');if(n)n.focus({preventScroll:true})}catch(x){GL.on=false}}
+ try{const e=glPanel();GL.on=true;GL.confirm=false;GL.msg='';GL.sea=null;GL.bx=null;glRender();e.classList.add('on');e.scrollTop=0;const n=e.querySelector('[data-gl=tab].btn:not(.alt)')||e.querySelector('[data-gl]');if(n)n.focus({preventScroll:true})}catch(x){GL.on=false}}
 function glClose(){if(!GL.on)return;GL.on=false;GL.confirm=false;try{const e=$('gl');if(e){e.classList.remove('on');if(e.contains(document.activeElement))document.activeElement.blur()}
  const b=document.querySelector('#sub [data-shs=stats]');if(b)b.focus({preventScroll:true})}catch(x){}}
-function glEsc(){if(GL.confirm){GL.confirm=false;glRender();return}glClose()}
+function glEsc(){if(GL.bx){GL.bx=null;glRender();return}if(GL.confirm){GL.confirm=false;glRender();return}glClose()}
+/* ----- v2.86 BOX SCORES for the games you play by hand. Simmed games keep their score only. NO stat is ever made up: a number is either counted by the game or written -1 (not tracked).
+   WHERE: one device key per league and season, pixelPigskin.bx.<slot id>.<season> = JSON list of box records (at most 40, the newest game of a week replaces an older one).
+   NEVER in the live save, the .bak, a backup code or the cloud copy. Written once when a game ends (endGame, next to glAdd). Simming and advancing a week run none of this code.
+   BOX RECORD  [season, week, a, b, pa, pb, [Ta, Tb], [Pa, Pb]]
+     week = the cloud's week number: a regular week is 0.., a playoff round is 100 + round. a = the team that played by hand (a team id; -1 in a classic league), b = its opponent (-1 when it has no id), pa / pb = a's and b's final points.
+   T (team line, 17 numbers, -1 = not tracked): 0 first downs, 1 pass att, 2 pass cmp, 3 pass yds, 4 pass TD, 5 interceptions thrown, 6 rush att, 7 rush yds, 8 rush TD, 9 times sacked, 10 fumbles lost, 11 FG made, 12 FG tried, 13 XP made, 14 total yards, 15 total TDs, 16 turnovers.
+     Ta is counted from the game. Tb: the opponent's drives are simulated, so only 11 (FG made), 14, 15 and 16 are filled; every other number is -1.
+   P (player lines of one side, a list; Pb is always empty because the opponent's players are not tracked): [id, passAtt, passCmp, passYds, passTD, passInt, sacked, rushAtt, rushYds, rushTD, rec, recYds, recTD, fgMade, fgTried, xpMade, xpTried, tackles, sacks, ints], trailing zeros trimmed.
+     id = the player's id in a Standard / Full league, or "s0".."s6" (QB RB WR1 WR2 WR3 TE K) in a league without player ids. The game does not count defenders, so 17..19 are never written today.
+   CAREER: the player record gets cs = [passAtt .. xpTried] (the same 16 numbers, trailing zeros trimmed). At the season rollover each of my players' season totals are added to his cs and the old season's key is deleted.
+   CLOUD (linked leagues): subs/{key}.bx = the box as ONE JSON string; weeks/{key}.bx = a JSON string of the list of that week's boxes. ----- */
+const BX_KEYP='pixelPigskin.bx.',BX_MAXG=40,BX_MAXC=2400,BX_WMAX=39000;
+const BX_PK=['pass_att','pass_comp','pass_yds','pass_td','pass_int','sacks_taken','rush_att','rush_yds','rush_td','catches','rec_yds','rec_td','fg_made','fg_tried','xp_made','xp_tried'];
+const BXS={bad:0,last:''};   /* bad = games whose box was not saved (a check failed), last = why */
+const bxKey=(id,s)=>BX_KEYP+id+'.'+s;
+const bxSea=()=>S&&S.std?S.std.ssn|0:S&&S.season|0;   /* the season number the boxes are filed under */
+const bxOk=r=>Array.isArray(r)&&r.length===8&&typeof r[0]==='number'&&typeof r[1]==='number'&&Array.isArray(r[6])&&r[6].length===2&&Array.isArray(r[7])&&r[7].length===2;
+function bxRead(id,s){try{const a=JSON.parse(lsGet(bxKey(id,s))||'[]');return Array.isArray(a)?a.filter(bxOk):[]}catch(e){return[]}}
+function bxKeys(id){const o=[];try{const p=BX_KEYP+id+'.';for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(p)===0&&/^\d+$/.test(k.slice(p.length)))o.push([k,+k.slice(p.length)])}}catch(e){}return o}
+function bxPut(id,rec){   /* one record in, the same week out; true when written */
+ const l=bxRead(id,rec[0]).filter(x=>!(x[1]===rec[1]&&x[2]===rec[2]&&x[3]===rec[3]));l.push(rec);while(l.length>BX_MAXG)l.shift();
+ return lsSet(bxKey(id,rec[0]),JSON.stringify(l))}
+function bxDrop(id){try{bxKeys(id).forEach(x=>lsDel(x[0]))}catch(e){}}
+/* the player lines of MY side, from the same counters as the stats upload (sqLines in cg.js) */
+function bxPlayers(){
+ const out=[];let L;try{L=sqLines()}catch(e){return out}
+ for(const l of L){if(l.slot==null||l.slot>6)continue;
+  const v=BX_PK.map(k=>l[k]|0);while(v.length&&!v[v.length-1])v.pop();if(!v.length)continue;
+  out.push([String(l.id!=null?l.id:'s'+l.slot),...v])}
+ return out}
+/* the box of the game in G; null when it must not be kept (and BXS says why). gm / go = the points the league gets. */
+function bxBuild(gm,go){
+ if(!S||!G||G.exh||!S.id)return null;
+ const n=x=>Math.round(+x)||0,st=G.st,o=G.ost||{},sum=a=>(a||[]).reduce((t,v)=>t+(v|0),0);
+ let season=bxSea(),wk,a=-1,b=-1;
+ if(S.lnk){const g=LNK.game;if(!g||g.fun)return null;season=g.s|0;wk=g.w|0;a=S.stm|0;b=g.opp|0}
+ else{wk=S.phase==='reg'?(S.week|0):100+((S.lg?S.lg.po&&S.lg.po.round:S.round)|0);
+  if(S.lg){a=S.std?S.stm|0:(typeof S.lg.me==='number'?S.lg.me:-1);b=G.opp&&G.opp.id!=null?G.opp.id|0:-1}}
+ if(sum(G.qs&&G.qs.me)!==n(G.me)||sum(G.qs&&G.qs.op)!==n(G.op)){BXS.bad++;BXS.last='quarter scores do not add up to the final score';return null}   /* the check: the box's points are the final score */
+ const pl=Object.values(G.pl||{}),ratt=pl.reduce((t,v)=>t+n(v.att),0),fg=st.fg||[0,0],xp=st.xp||[0,0],ints=n(st.ints);
+ const Ta=[n(st.fdn),n(st.att),n(st.comp),n(st.pyd),n(st.ptd),ints,ratt,n(st.ryd),n(st.rtd),n(st.sacks),Math.max(0,n(st.to)-ints),n(fg[0]),n(fg[1]),n(xp[0]),n(st.pyd)+n(st.ryd),n(st.ptd)+n(st.rtd),n(st.to)];
+ const Tb=Ta.map(()=>-1);Tb[11]=n(o.fg);Tb[14]=n(o.yd);Tb[15]=n(o.td);Tb[16]=n(o.to);
+ return[season,wk,a,b,n(gm),n(go),[Ta,Tb],[bxPlayers(),[]]]}
+/* endGame() calls this right after glAdd(); one write of the box key, never throws */
+function bxAdd(gm,go){try{
+ if(!S||!G||G.exh||G.bxDone||OL.on)return;G.bxDone=1;
+ const r=bxBuild(gm,go);if(r)bxPut(S.id,r)}catch(e){}}
+/* a linked league: the stored box that matches the result being sent (same week, teams and points), as the JSON string for the sub document, or null */
+function bxFor(id,season,w,a,b,pa,pb){try{
+ const r=bxRead(id,season).find(x=>x[1]===w&&x[2]===a&&x[3]===b&&x[4]===pa&&x[5]===pb);
+ if(!r)return null;const j=JSON.stringify(r);return j.length<=BX_MAXC?j:null}catch(e){return null}}
+/* a pull: the boxes in the week documents that have my team in them go into my key (a box I played myself is already there) */
+function bxPull(s,weeks){try{
+ if(!s||!s.id||!s.std||!weeks)return 0;const me=s.stm|0;let n=0;
+ for(const k of Object.keys(weeks)){const d=weeks[k];if(!d||typeof d.bx!=='string')continue;
+  let l;try{l=JSON.parse(d.bx)}catch(e){continue}if(!Array.isArray(l))continue;
+  for(const r of l){if(!bxOk(r)||(r[2]!==me&&r[3]!==me))continue;
+   const have=bxRead(s.id,r[0]).some(x=>x[1]===r[1]&&((x[2]===r[2]&&x[3]===r[3])||(x[2]===r[3]&&x[3]===r[2])));
+   if(!have&&bxPut(s.id,r))n++}}
+ return n}catch(e){return 0}}
+/* ----- numbers of a season ----- */
+const bxAddV=(t,v)=>{for(let i=0;i<16;i++)t[i]=(t[i]|0)+(v[i]|0);return t};
+/* my season: per player id the 16 totals and the number of games, and the team line totals of the games I played by hand */
+function bxSeason(id,me){
+ const P={},T={g:0,pf:0,pa:0,w:0,l:0,t:0,f:[],al:{yd:0,td:0,fg:0,to:0}};
+ for(let i=0;i<17;i++)T.f.push(0);
+ const list=bxRead(id,bxSea());
+ for(const r of list){
+  if(me!=null&&r[2]!==me)continue;
+  T.g++;T.pf+=r[4];T.pa+=r[5];r[4]>r[5]?T.w++:r[4]<r[5]?T.l++:T.t++;
+  r[6][0].forEach((v,i)=>{T.f[i]+=Math.max(0,v)});
+  const b=r[6][1];T.al.yd+=Math.max(0,b[14]);T.al.td+=Math.max(0,b[15]);T.al.fg+=Math.max(0,b[11]);T.al.to+=Math.max(0,b[16]);
+  for(const l of r[7][0]){const p=P[l[0]]||(P[l[0]]={v:[],g:0});p.g++;bxAddV(p.v,l.slice(1))}}
+ return{P,T,list}}
+const bxMe=()=>S&&S.std?S.stm|0:S&&S.lg&&typeof S.lg.me==='number'?S.lg.me:-1;
+function bxPName(id){
+ try{if(S&&S.std){const t=S.std.teams[S.stm|0],p=t&&t.ro.find(x=>String(x.id)===String(id));if(p)return p.nm}}catch(e){}
+ const m=/^s([0-6])$/.exec(id);return m?glSlotName(+m[1]):String(id)}
+function bxTName(i,rec){
+ try{const tl=S&&S.std?S.std.teams:S&&S.lg?S.lg.teams:null,t=tl&&i>=0?tl[i]:null;if(t)return t.nm||t.name||'?'}catch(e){}
+ if(i===rec[2]||i===bxMe())return S.name||'YOU';
+ const g=glList().find(r=>r&&r[0]===rec[0]&&r[4]===rec[4]&&r[5]===rec[5]);return g?glOppName(g):'OPPONENT'}
+/* ----- the career: at the rollover each of my players' season totals go onto his record (cs), then the old keys go ----- */
+function bxFold(s){try{
+ if(!s||!s.id)return;
+ const keys=bxKeys(s.id);if(!keys.length)return;
+ const t=s.std&&s.std.teams?s.std.teams[s.stm|0]:null,me=s.stm|0;
+ if(t&&Array.isArray(t.ro)){
+  const by={};t.ro.forEach(p=>{by[String(p.id)]=p});
+  keys.sort((x,y)=>x[1]-y[1]).forEach(([k,ss])=>{
+   let list=[];try{list=JSON.parse(lsGet(k)||'[]')}catch(e){}
+   const tot={};
+   (Array.isArray(list)?list:[]).forEach(r=>{if(bxOk(r)&&r[2]===me)for(const l of r[7][0]){bxAddV(tot[l[0]]||(tot[l[0]]=[]),l.slice(1))}});
+   for(const id of Object.keys(tot)){const p=by[id];if(!p)continue;const c=Array.isArray(p.cs)?p.cs.slice(0,16):[];bxAddV(c,tot[id]);while(c.length&&!c[c.length-1])c.pop();if(c.length)p.cs=c;else delete p.cs}})}
+ keys.forEach(x=>lsDel(x[0]))}catch(e){}}
+/* a pull rebuilds my roster from the cloud, which has no cs: carry it across by player id */
+function bxCsOf(s){const m={};try{const t=s.std.teams[s.stm|0];t.ro.forEach(p=>{if(Array.isArray(p.cs)&&p.cs.length)m[String(p.id)]=p.cs.slice()})}catch(e){}return m}
+function bxCsPut(s,m){try{if(!m)return;const t=s.std.teams[s.stm|0];t.ro.forEach(p=>{const c=m[String(p.id)];if(c)p.cs=c.slice()})}catch(e){}}
+/* ----- screens ----- */
+const bxN=v=>v<0?'-':String(v);
+const bxPct=(a,b)=>b>0?Math.round(a/b*100)+'%':'-';
+function bxWkName(r){const w=r[1];return glWkName([r[0],w>=100?-(w-100+1):w+1],true)}
+/* the line of one player or total, for the card: only what he has */
+function bxLine(v,ps){
+ const o=[],x=i=>v[i]|0;
+ if(x(0))o.push(x(1)+'/'+x(0)+' PASSING, '+x(2)+' YDS, '+x(3)+' TD, '+x(4)+' INT');
+ if(x(6))o.push(x(6)+' CAR, '+x(7)+' YDS, '+x(8)+' TD');
+ if(x(9))o.push(x(9)+' REC, '+x(10)+' YDS, '+x(11)+' TD');
+ if(x(13)||x(15))o.push('FG '+x(12)+'/'+x(13)+', XP '+x(14)+'/'+x(15));
+ return o.join(' - ')}
+/* THIS SEASON and CAREER for a player card (Standard league); '' when there is nothing to say */
+function bxCard(p){try{
+ if(!S||!S.std||!p||['OL','DL','LB','DB'].includes(p.ps))return'';
+ const se=bxSeason(S.id,S.stm|0),mine=se.P[String(p.id)],cs=Array.isArray(p.cs)?p.cs:[];
+ const cur=mine?mine.v:[],car=bxAddV(cs.slice(),cur),a=bxLine(cur),b=bxLine(car);
+ if(!a&&!b)return'';
+ return`<div class="card hbw rrcd bxc"><h3>BY HAND</h3>${a?`<div class="bxl"><b>${sc('THIS SEASON')}</b><span>${sc(a+(mine?' ('+mine.g+(mine.g===1?' GAME':' GAMES')+')':''))}</span></div>`:''}${b?`<div class="bxl"><b>${sc('CAREER')}</b><span>${sc(b)}</span></div>`:''}<div class="sm hbnt">${sc('ONLY GAMES YOU PLAYED YOURSELF COUNT. SIMMED GAMES KEEP NO NUMBERS.')}</div></div>`}catch(e){return''}}
+/* the STATS tab PLAYERS: team totals and player totals of this season, added up from the box key when the tab opens */
+function bxModel(){
+ const se=bxSeason(S.id,bxMe()),T=se.T,f=T.f,g=T.g;
+ if(!g)return{title:'PLAYERS',table:{head:['BOX SCORES'],rows:[['NONE YET. THEY START WITH THE NEXT GAME YOU PLAY BY HAND.']]},note:'ONLY GAMES YOU PLAY ARE KEPT. SIMULATED GAMES AND EXHIBITIONS ARE NOT.'}
+ const pg=v=>glF(glDiv(v,g),1),ids=Object.keys(se.P),nm=id=>bxPName(id);
+ const by=(i,min)=>ids.filter(id=>(se.P[id].v[i]|0)>=min).sort((x,y)=>(se.P[y].v[i]|0)-(se.P[x].v[i]|0));
+ const V=(id,i)=>String(se.P[id].v[i]|0);
+ const sec=[
+  {h:'TEAM',head:['','TOTAL','PER GAME'],rows:[['GAMES',String(g),''],['RECORD',T.w+'-'+T.l+(T.t?'-'+T.t:''),''],['POINTS FOR',String(T.pf),pg(T.pf)],['POINTS AGAINST',String(T.pa),pg(T.pa)],['TOTAL YARDS',String(f[14]),pg(f[14])],['FIRST DOWNS',String(f[0]),pg(f[0])],
+   ['PASSING',f[2]+'/'+f[1]+' - '+f[3]+' YDS',''],['PASS TD / INT',f[4]+' / '+f[5],''],['RUSHING',f[6]+' CAR - '+f[7]+' YDS',''],['RUSH TD',String(f[8]),''],['SACKED',String(f[9]),pg(f[9])],['FUMBLES LOST',String(f[10]),''],['FIELD GOALS',f[11]+'/'+f[12],''],['YARDS ALLOWED',String(T.al.yd),pg(T.al.yd)],['TURNOVERS',String(f[16]),pg(f[16])]]}];
+ const pa=by(0,1);if(pa.length)sec.push({h:'PASSING',head:['PLAYER','C/A','YDS','TD','INT'],rows:pa.map(id=>[nm(id),V(id,1)+'/'+V(id,0),V(id,2),V(id,3),V(id,4)])});
+ const ru=by(6,1);if(ru.length)sec.push({h:'RUSHING',head:['PLAYER','CAR','YDS','TD'],rows:ru.sort((x,y)=>(se.P[y].v[7]|0)-(se.P[x].v[7]|0)).map(id=>[nm(id),V(id,6),V(id,7),V(id,8)])});
+ const rc=by(9,1);if(rc.length)sec.push({h:'RECEIVING',head:['PLAYER','REC','YDS','TD'],rows:rc.sort((x,y)=>(se.P[y].v[10]|0)-(se.P[x].v[10]|0)).map(id=>[nm(id),V(id,9),V(id,10),V(id,11)])});
+ const kk=ids.filter(id=>(se.P[id].v[13]|0)+(se.P[id].v[15]|0)>0);if(kk.length)sec.push({h:'KICKING',head:['PLAYER','FG','XP'],rows:kk.map(id=>[nm(id),V(id,12)+'/'+V(id,13),V(id,14)+'/'+V(id,15)])});
+ return{title:'PLAYERS',sec,note:'ADDED UP FROM THE BOX SCORES OF THE GAMES YOU PLAYED THIS SEASON. THE GAME DOES NOT COUNT DEFENDERS.'}}
+/* the list under the GAMES tab: this season's played games, newest first, each a tap to its box score */
+function bxList(){
+ const se=bxSeason(S.id,null),l=se.list.slice().sort((x,y)=>y[1]-x[1]);
+ if(!l.length)return'<div class="sm">'+sc('BOX SCORES START WITH THE NEXT GAME YOU PLAY.')+'</div>';
+ return'<div class="dv bxlist"><h4>'+sc('BOX SCORES THIS SEASON - TAP ONE')+'</h4>'+l.map(r=>{const me=r[2]===bxMe()||bxMe()<0,pm=me?r[4]:r[5],po=me?r[5]:r[4],on=bxTName(me?r[3]:r[2],r);
+  return'<button class="btn alt glb" data-gl="box" data-w="'+r[1]+'" data-a="'+r[2]+'"><span>'+hmEsc(bxWkName(r).replace('WEEK ','W')+' VS '+on)+'</span><b>'+(pm>po?'W':pm<po?'L':'T')+' '+pm+'-'+po+'</b></button>'}).join('')+'</div>'}
+/* one box score: the score, the team lines side by side, then the player lines */
+function bxHtml(r){
+ const A=bxTName(r[2],r),B=bxTName(r[3],r),a=r[6][0],b=r[6][1],w=bxWkName(r);
+ const row=(l,x,y)=>'<tr><td>'+hmEsc(l)+'</td><td>'+hmEsc(x)+'</td><td>'+hmEsc(y)+'</td></tr>';
+ const cmp=(t,i,j)=>t[i]<0?'-':t[j]+'/'+t[i],yd=(t,i)=>t[i]<0?'-':String(t[i]);
+ const team='<div class="dv"><h4>'+sc(hmEsc('TEAM STATS'))+'</h4><table class="glt"><tr><th></th><th>'+hmEsc(abbr(A))+'</th><th>'+hmEsc(abbr(B))+'</th></tr>'
+  +row('TOTAL YARDS',bxN(a[14]),bxN(b[14]))+row('FIRST DOWNS',bxN(a[0]),bxN(b[0]))+row('PASSING',a[1]<0?'-':a[2]+'/'+a[1]+' - '+a[3],'-')+row('RUSHING',a[6]<0?'-':a[6]+' - '+a[7],'-')
+  +row('TOUCHDOWNS',bxN(a[15]),bxN(b[15]))+row('FIELD GOALS',a[12]<0?'-':a[11]+'/'+a[12],bxN(b[11]))+row('EXTRA PTS',bxN(a[13]),'-')+row('TURNOVERS',bxN(a[16]),bxN(b[16]))+row('SACKED',bxN(a[9]),'-')+'</table></div>';
+ const pl=r[7][0],pn=l=>hmEsc(bxPName(l[0])),x=(l,i)=>l[i]|0;
+ const tb=(h,rows)=>rows.length?'<h4 style="margin-top:.6em">'+sc(h)+'</h4><table class="glt">'+rows.join('')+'</table>':'';
+ const cell=c=>'<td>'+c+'</td>';
+ const P=tb('PASSING',pl.filter(l=>x(l,1)>0).map(l=>'<tr>'+cell(pn(l))+cell(x(l,2)+'/'+x(l,1))+cell(x(l,3)+' YDS')+cell(x(l,4)+' TD')+cell(x(l,5)+' INT')+'</tr>'))
+  +tb('RUSHING',pl.filter(l=>x(l,7)>0).map(l=>'<tr>'+cell(pn(l))+cell(x(l,7)+' CAR')+cell(x(l,8)+' YDS')+cell(x(l,9)?x(l,9)+' TD':'')+'</tr>'))
+  +tb('RECEIVING',pl.filter(l=>x(l,10)>0).map(l=>'<tr>'+cell(pn(l))+cell(x(l,10)+' REC')+cell(x(l,11)+' YDS')+cell(x(l,12)?x(l,12)+' TD':'')+'</tr>'))
+  +tb('KICKING',pl.filter(l=>x(l,14)>0||x(l,16)>0).map(l=>'<tr>'+cell(pn(l))+cell('FG '+x(l,13)+'/'+x(l,14))+cell('XP '+x(l,15)+'/'+x(l,16))+'</tr>'));
+ return'<div class="sm">'+sc(hmEsc(w))+'</div><h1 class="mh bxh">'+hmEsc(abbr(A))+' '+r[4]+' - '+r[5]+' '+hmEsc(abbr(B))+'</h1><div class="sm">'+sc(hmEsc(A+' VS '+B))+'</div><div class="glg">'+team+'<div class="dv">'+(P||'<div class="sm">'+sc('NO PLAYER LINES')+'</div>')+'</div></div><div class="sm">'+sc("THE OPPONENT'S DRIVES ARE SIMULATED, SO ONLY ITS YARDS, TOUCHDOWNS, FIELD GOALS AND TURNOVERS ARE KEPT. DEFENDERS ARE NOT COUNTED.")+'</div>'}
+queueMicrotask(()=>{try{if(window.__pp)window.__pp.bx={bxBuild,bxAdd,bxRead,bxKey,bxKeys,bxFor,bxPull,bxFold,bxSeason,bxModel,bxList,bxHtml,bxCard,bxCsOf,bxCsPut,bxOk,BXS,bxPut,bxDrop}}catch(e){}});
 /* ----- CALL YOUR DEFENSE, stage 1 (v1.83). Only when the setting is ON (see hp.js): each time the opponent gets the ball you pick one of the DEFD schemes
    (or AUTO) before the simulated drive is rolled, and the pick shifts that drive's odds. OFF = exactly the old behavior (simOpp gets no call). v2.35: AUTO is a call too, the textbook table (dcAutoCall).
    Nothing here is stored in a save: the opponent's hidden tendency comes from a hash of its id (league) or name (classic, exhibition), and the
@@ -7949,14 +8162,21 @@ const dcKeyHtml=()=>sc('<ul><li>SQUARE = LINEMAN, CIRCLE = LINEBACKER, TRIANGLE 
 const DC={on:false,sel:'auto',start:25};
 function dcCard(d){const t=dcTags(d.id),on=DC.sel===d.id;
  return`<button class="btn alt dcc${on?' on':''}" data-dc="${d.id}" aria-pressed="${on}"><canvas class="dcv" data-dcv="${d.id}" width="120" height="128" aria-hidden="true"></canvas><b>${d.name}</b><span>${sc(`BEST VS: ${t[0]}`)}</span><span>${sc(`WEAK VS: ${t[1]}`)}</span><span class="dctx">${sc(d.tx||'')}</span></button>`}
+/* v2.22-t4: the situation bar on the pick screen: the same facts as the game banner (score, quarter and clock, down and distance). The pick screen is a menu screen, so the real banner is hidden;
+   every number comes from this phone's own copy of the game (G, set by olApply / olHand), which is already current when the pick screen opens, never from the room doc. */
+function dcDn(){if(G.pat)return'TWO-POINT TRY';return ORD[clamp(G.down||1,1,4)-1]+' & '+(G.fd>=100?'GOAL':Math.max(1,Math.round(G.fd-G.los)))}
+function dcSpot(){return G.pat?'TWO-POINT TRY':'THEIR BALL AT '+spotTxt(G.los)}
+function dcBar(){
+ const q=xpQ(G).split(' '),hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock,u=hr<=30?2:hr<=120?1:0,hot=OL.on&&!G.pat&&G.down>=4;
+ return`<div class="dcb" role="group" aria-label="Game situation"><div class="dcbs"><i style="background:${myC().c}"></i><span>${hmEsc(tn(abbr(S.name)))}</span><b class="us">${G.me}</b><i style="background:${G.oc.c}"></i><span>${hmEsc(tn(abbr(G.opp.name)))}</span><b>${G.op}</b></div><div class="dcbk u${u}"><span>${q[0]}</span><b>${q[1]}</b></div>${OL.on?`<div class="dcbd${hot?' hot':''}">${dcDn()}</div>`:''}</div>`}
 function dcPaint(){const e=$('dcs');if(!e)return;
  const sd=G.dcStyles||[];
  e.innerHTML=`<h1 class="mh">CALL YOUR DEFENSE</h1>
-<div class="sm">${sc(`${hmEsc(tn(S.name.slice(0,12)))} ${G.me} - ${G.op} ${hmEsc(tn(G.opp.name.slice(0,12)))} - ${xpQ(G)}`)}</div>
-<div class="sm" style="color:#ffd400">${sc(`${G.dfo?dfoLine():OL.on?hmEsc(olDown(OL.room.st)):'THEIR BALL AT OWN '+Math.round(DC.start)}`)}</div>
+${OL.on?dcBar():`<div class="sm">${sc(`${hmEsc(tn(S.name.slice(0,12)))} ${G.me} - ${G.op} ${hmEsc(tn(G.opp.name.slice(0,12)))} - ${xpQ(G)}`)}</div>`}
+<div class="sm" style="color:#ffd400">${sc(`${G.dfo?dfoLine():OL.on?dcSpot():'THEIR BALL AT OWN '+Math.round(DC.start)}`)}</div>
 <div class="sm">${sc(G.dfo?'CALL IT KEEPS THE HIGHLIGHTED ONE':OL.on?'<span id="olcd">PICK IN '+OL_PICK+'</span> - NO PICK = THE HIGHLIGHTED ONE':'LAST DRIVES: '+(sd.length?sd.join(', '):'NONE YET'))}</div>
 <div class="dckw"><button type="button" class="btn alt xs" data-dckey aria-expanded="false">KEY</button></div><div class="dckey" hidden>${dcKeyHtml()}</div>
-<div class="dcl"><div class="dcg"><button class="btn alt dcc${DC.sel==='auto'?' on':''}" data-dc="auto" aria-pressed="${DC.sel==='auto'}"><b>AUTO</b><span>THE GAME CALLS A TEXTBOOK DEFENSE FOR YOU</span></button></div>${
+<div class="dcl"><div class="dcg"><button class="btn alt dcc${DC.sel==='auto'?' on':''}" data-dc="auto" aria-pressed="${DC.sel==='auto'}"><b>AUTO</b><span>${OL.on?'PICKS FROM THE DOWN, DISTANCE AND CLOCK':'THE GAME CALLS A TEXTBOOK DEFENSE FOR YOU'}</span></button></div>${
  DC_GRP.map(g=>{const L=DEFD.filter(d=>g[1].includes(DC_FAM[d.id]||'?'));return L.length?`<h4>${g[0]}</h4><div class="dcg dcgc">${L.map(dcCard).join('')}</div>`:''}).join('')}</div>
 <div class="dcbar"><button class="btn dcgo" data-dc="go">CALL IT: ${DC.sel==='auto'?'AUTO':dcName(DC.sel)}</button>${OL.on?olLeaveBtn:''}</div>`;dcPaintCards(e)}
 function dcAsk(start){
@@ -8143,6 +8363,7 @@ function rrCard(t,p){
  ${L.dp==='full'&&p.sl>=(STD_NS[p.ps]||1)?`<div class="rrkv"><span>${sc('BACKUP')}</span><b>NO XP</b></div>`:`<div class="rrkv"><span>${sc('XP THIS SEASON')}</span><b>${rrXp()}</b></div>`}
  ${hurt?`<div class="rrkv"><span>Hurt</span>${rrOutB(p)}</div><div class="sm hbnt">${L.dp==='full'?(rrFill(t,p)?rrFill(t,p)+' plays for him until he is back.':'A stand-in plays for him until he is back.'):'A weaker stand-in plays for him until he is back. The stand-in has his ratings minus 2.'}</div>`:''}
  <div class="rrrt">${rates}</div></div>
+ ${bxCard(p)}
  <div class="card hbw rrcd"><h3>CAREER</h3><div class="rrcr rrch"><b>${sc('SEASON')}</b><span>${sc('GAMES')}</span><span>${sc('TEAM')}</span></div>${body}${nostat}</div>`}
 function openRoster(){
  const t=rrMine();if(!t){return}
@@ -8187,6 +8408,7 @@ function xoStart(){
  const L=S.std,me=xoMe();
  if(L.po&&L.po.ch==null)stdSimRestPo();
  if(L.ph==='done'&&!S.xo){
+  bxFold(S); /* v2.86: box scores of the finished season go onto the careers (cs) */
   const t=xoTeam(),snap=stdSnap(t),sn=L.ssn,startIds=new Set(t.ro.filter(p=>p.sl<(STD_NS[p.ps]||1)).map(p=>p.id));
   const r=FULL.offseasonFull(L,{humans:[me],hold:true,ctx:STD.newCtx()});
   const rep=r.report||[],mine=(rep[me]&&rep[me].retired)||[],t2=L.teams[me];
@@ -9077,7 +9299,7 @@ function persClose(){const e=$('pers');if(e){e.classList.remove('on');if(e.conta
    phase meaning: pick = the defense (st.po is the OFFENSE) must pick; play = the pick is in, the offense is playing the snap; pat = offense chooses XP or two; half = halftime shown by st.po. ---------- */
 const OL_KEY='pixelPigskin.room',OL_URL='https://chipperbaily.github.io/pixel-pigskin/',OL_TTL=11.8*3600e3,OL_PICK=30,OL_PING=20000,OL_AWAY=60000,OL_NOPICK=45000;
 const OL={on:false,code:'',seat:'',uid:'',exp:0,room:null,n:-1,s:0,snap:0,fp:'h',q:[],pumping:false,unsub:null,seq:0,off:false,rcSeen:0,rcPend:null,rcBusy:false,force:false,go:false,
- vk:'',vAt:0,pickAt:0,seen:{t:0,at:0},hbAt:0,tm:null,busy:false,pre:'',lc:0,over:false,fin:false,routed:false,wcount:0};
+ vk:'',vAt:0,pickAt:0,seen:{t:0,at:0},hbAt:0,tm:null,busy:false,pre:'',lc:0,over:false,fin:false,routed:false,wcount:0,early:0,wd:false,bk:0,bnSeen:'',ap:{}}; /* t2: early = the snap counter I went to the field for before the pick; wd = still waiting for the defense's pick (snap locked); bk = banner counter; bnSeen = last link banner shown (s:k) */
 const olO=()=>OL.seat==='h'?'g':'h';
 const olWaitMs=ms=>new Promise(r=>setTimeout(r,ms));
 /* ----- codes (v2.12): 5 digits, the first 1 to 9 (90,000 codes), shown as typed with no dash. Old 6-character codes (v1.99 to v2.11) are no longer made or accepted by the game; the Firestore rule still accepts both patterns. ----- */
@@ -9141,8 +9363,8 @@ async function olCreate(){
   throw{cgKind:'net'}
  }catch(e){olErr(e)}finally{OL.busy=false}}
 function olEnter(code,seat,exp,doc){
- Object.assign(OL,{on:true,code,seat,exp,room:doc,n:-1,s:0,snap:0,fp:'h',q:[],rcSeen:0,rcPend:null,rcBusy:false,vk:'',over:false,fin:false,routed:false,wcount:0,hbAt:0,seen:{t:0,at:Date.now()},lc:0});
- lvStop();LV.deadS=-1;LV.s=-1;olKeyPut();olSub();if(!OL.tm)OL.tm=setInterval(olTick,1000);olIn(doc)}
+ Object.assign(OL,{on:true,code,seat,exp,room:doc,n:-1,s:0,snap:0,fp:'h',q:[],rcSeen:0,rcPend:null,rcBusy:false,vk:'',over:false,fin:false,routed:false,wcount:0,hbAt:0,seen:{t:0,at:Date.now()},lc:0,early:0,wd:false,bk:0,bnSeen:''});
+ OL.ap={};LK.was=false;LK.pingAt=0;lvStop();LV.deadS=-1;LV.s=-1;LV.preDead=-1;olKeyPut();olSub();if(!OL.tm)OL.tm=setInterval(olTick,1000);olIn(doc)}
 async function olPreview(){ /* JOIN GAME: look at the room, show the host's team, let the guest pick their own */
  if(OL.busy||OL.on)return;const inp=$('olin'),code=olNorm(inp&&inp.value);
  if(!code){olMsg('THAT CODE LOOKS WRONG. IT HAS 5 NUMBERS.',true);return}
@@ -9187,7 +9409,7 @@ function olSt(po){const me=OL.seat,mh=me==='h',a=G.qs.me.slice(0,5),b=G.qs.op.sl
 function olRcPack(c,t,sub,col){const o={};for(const k in c){const v=c[k];if(typeof v==='number'?isFinite(v):typeof v==='string')o[k]=v}o.bt=String(t||'').slice(0,40);o.bs=String(sub||'').slice(0,90);if(olHex(col))o.bc=col;return o}
 function olRcOut(s){const p=OL.rcPend;OL.rcPend=null;return p?Object.assign({s},p):null}
 function olJob(phase,st){
- const up={phase,st},rc=olRcOut(st.s);if(rc)up.rc=rc;up['seats.'+OL.seat+'.t']=Date.now();OL.rcSeen=Math.max(OL.rcSeen,st.s);OL.hbAt=Date.now();
+ const up={phase,st},rc=olRcOut(st.s);if(rc)up.rc=rc;up['seats.'+OL.seat+'.t']=Date.now();OL.rcSeen=Math.max(OL.rcSeen,st.s);OL.hbAt=Date.now();lkSt(phase,st,rc); /* t2: the same state goes over the link at the same moment (the room write is queued as before) */
  return{fn:cur=>cur.phase==='over'||(cur.st&&cur.st.s>=st.s)?{r:'done'}:{up}}}
 function olBuildS(d){
  const s=lgNew(lgMake('EXHIBITION','NFL'),0,true),t=s.lg.teams[0],me=olTeam(OL.seat),st=d.settings||{};
@@ -9201,7 +9423,7 @@ function olStart(d){ /* build the throwaway league and the game, with no banner 
  startGame();G.bn=null;G.online=true;G.label='PLAY A FRIEND';G.mode='olwait';DC.on=false;OL.s=0;OL.snap=0;OL.over=false;OL.fin=false;OL.fp=d.st.fp;
  OL.rcSeen=d.st.s>1&&d.rc?d.rc.s:0;updCtl();olChip(OL.off)}
 function olSnapGo(d){ /* I have the ball and the pick is in: apply the state and play it as a normal pre-snap */
- const st=d.st;OL.snap=st.s;if(st.s>OL.s){olApply(st);OL.s=st.s}
+ const st=d.st;OL.wd=false;OL.snap=st.s;if(st.s>OL.s){olApply(st);OL.s=st.s}
  DEFFORCE=d.pk&&d.pk.s===st.s&&typeof d.pk.d==='string'&&d.pk.d?d.pk.d:null;
  OL.vk='';show(null);OL.go=true;try{setPresnap()}finally{OL.go=false;DEFFORCE=null}}
 /* ----- routing ----- */
@@ -9209,6 +9431,7 @@ function olRoute(){
  if(OL.rcBusy)return;
  if(lvHold())return; /* v2.12: a live view on screen holds the new state (and its banner) until the play has been drawn, 3 s at most */
  const d=OL.room;if(!d)return;
+ if(d.phase!=='lobby'&&d.phase!=='over'&&d.st&&d.st.s<OL.s)return; /* t2: a room copy older than the state already applied (a state that came by the link first): ignore it */
  if(d.phase==='lobby'){olLobby();return}
  if(d.phase==='over'&&!d.st){olFin(d.lv&&d.lv!==OL.seat?'YOUR FRIEND LEFT.':'');return}
  const st=d.st;if(!st)return;
@@ -9222,13 +9445,14 @@ function olRoute(){
 function olView(d,rd){
  const st=d.st,me=OL.seat,mine=st.po===me,key=d.phase+':'+st.s+(mine?'o':'d');
  if(d.phase==='over'){olFin();return}
- if(d.phase==='pick'){mine?olWaitView(key):olPickView(key)}
+ if(d.phase==='pick'){if(OL.snap===st.s)return; /* t2: already picked (defense) or already on the field (offense) for this state: the room copy is a no-op */
+  if(mine){if(OL.vk!==key&&lkUp()&&olEarly(st,key))return;olWaitView(key)}else olPickView(key)}
  else if(d.phase==='pat'){if(mine){if(rd&&G.mode==='olwait'){G.pat=false;OL.vk='';show(null);G.mode='patchoice';updCtl()}}else olWatchView(key,'IS CHOOSING AN EXTRA POINT OR TWO')}
- else if(d.phase==='play'){if(mine){if(OL.snap!==st.s)olSnapGo(d)}else{OL.snap=st.s;olWatchView(key,'IS RUNNING THE PLAY')}}
+ else if(d.phase==='play'){if(mine){if(OL.early===st.s){if(OL.wd)olEarlyPk(d.pk&&d.pk.s===st.s&&typeof d.pk.d==='string'?d.pk.d:'',st.s)}else if(OL.snap!==st.s)olSnapGo(d)}else{OL.snap=st.s;olWatchView(key,'IS RUNNING THE PLAY')}}
  else if(d.phase==='half'){if(mine){if(rd&&G.mode!=='half'){OL.vk='';show(null);OL.quiet=true;try{showHalf(secondHalf)}finally{OL.quiet=false}}}else olWatchView(key,'HALFTIME',true)}}
 /* the recap of the play the OTHER phone just ran: the same banner renderer, always with the detail lines */
 function olRecap(rc,d){
- const st=d.st;let t='',sb='';
+ olAp('rc',d.st.s);const st=d.st;let t='',sb='';
  try{
   if(rc.k==='toss'){t='COIN TOSS';sb=(st.fp===OL.seat?'YOU':G.opp.name)+' RECEIVE'+(st.fp===OL.seat?'':'S')+' THE OPENING KICK'}
   else{const c=Object.assign({},rc);t=olTxt(c.bt,40);sb=olTxt(c.bs,90).replace(/OPPONENT BALL/g,'YOUR BALL').replace(/OPPONENT \+2/g,'YOUR TEAM +2');
@@ -9238,8 +9462,8 @@ function olRecap(rc,d){
  OL.rcBusy=true;OL.vk='';show(null);try{formation();cam.x=camTarget()}catch(e){}
  showBanner(t||'NEXT PLAY',sb,1.4,()=>{OL.rcBusy=false;OL.force=false;G.recap=null;olRoute()},olHex(rc.bc)?rc.bc:'#ffd400')}
 /* ----- boundaries written by the phone that has the ball ----- */
-function olSnap(){ /* a pre-snap is due on my side: write the state, then wait for the pick */
- const st=olSt(OL.seat);G.mode='olwait';G.poss='me';updCtl();olSend(olJob('pick',st));olWaitView('pick:'+st.s+'o')}
+function olSnap(){ /* a pre-snap is due on my side: write the state, then wait for the pick. t2: with the link up I do not wait on a text screen: I go to the field at once (olEarly). */
+ const st=olSt(OL.seat);G.mode='olwait';G.poss='me';updCtl();olSend(olJob('pick',st));const key='pick:'+st.s+'o';if(!(lkUp()&&olEarly(st,key)))olWaitView(key)}
 function olHand(start){ /* the engine says the other team gets the ball (oppPossession): the roles swap and I become the defense */
  if(G.clock<=0){timeUp();return}
  if(halfDue())return showHalf(secondHalf);
@@ -9254,16 +9478,20 @@ function olOT(){ /* overtime: the engine gives the ball to me; online a coin fli
  G.ot=true;G.clock=60;showBanner('OVERTIME!','SUDDEN DEATH - '+G.opp.name+' GET THE BALL',2.4,()=>oppPossession(25),'#ffd400');return true}
 /* the defense phone's pick (the v1.83 pick screen; AUTO = the game picks) */
 function olPicked(){
- if(!DC.on)return;DC.on=false;const sel=DC.sel,s=OL.room.st.s,d=sel==='auto'?'':String(sel).slice(0,8);
+ if(!DC.on)return;DC.on=false;const sel=DC.sel,vm=/^pick:(\d+)d$/.exec(OL.vk||''),s=vm?+vm[1]:OL.room.st.s,d=sel==='auto'?pickSit().id:String(sel).slice(0,8); /* t3: AUTO is decided on this phone (a weighted random scheme), so the pick is always a real scheme and this phone can show it */
+ 
  G.dcLast=sel==='auto'?null:sel;show(null);G.mode='olwait';
  olSend({fn:cur=>{if(!cur.st||cur.phase==='over'||cur.st.s>s||cur.phase==='play')return{r:'done'};if(cur.st.s<s||cur.phase!=='pick')return{r:'stale'};
   const up={phase:'play',pk:{s,d}};up['seats.'+OL.seat+'.t']=Date.now();return{up}}});
- OL.snap=s;OL.hbAt=Date.now();olWatchView('play:'+s+'d','IS RUNNING THE PLAY')}
+ OL.snap=s;OL.hbAt=Date.now();lkEvSend({n:'PK',s,d}); /* t2: the pick goes over the link at the same moment as the room write */
+ if(lkUp()&&lvPre(s)){lvDefOv(d);return} /* t2: the field (pre-snap stream) instead of the text frame */
+ olWatchView('play:'+s+'d','IS RUNNING THE PLAY')}
 function olPickFor(){ /* offense side, after 45 s of no pick: play it with AUTO, nothing is written for the other phone */
  const d=OL.room;if(!d||d.phase!=='pick'||d.st.po!==OL.seat)return;
- OL.snap=d.st.s;DEFFORCE=null;OL.vk='';show(null);OL.go=true;try{setPresnap()}finally{OL.go=false}}
+ if(OL.early===d.st.s){olEarlyPk('',d.st.s);return} /* t2: already on the field: AUTO for them */
+ OL.wd=false;OL.snap=d.st.s;DEFFORCE=null;OL.vk='';show(null);OL.go=true;try{setPresnap()}finally{OL.go=false}}
 /* ----- views ----- */
-function olFrame(h){const e=$('ol');if(!e)return;e.innerHTML=h;show('ol')}
+function olFrame(h){const e=$('ol');if(!e)return;lvStop();e.innerHTML=h;show('ol')}
 const olLeaveBtn='<button class="btn xs alt" data-ol="leave">LEAVE GAME</button>';
 function olScore(st){const me=OL.seat,mh=me==='h',a=mh?st.h:st.g,b=mh?st.g:st.h,mn=olTeam(me).name,on=olTeam(olO()).name;
  return`<div style="font-size:1.4em">${hmEsc(mn.slice(0,14))} ${a} - ${b} ${hmEsc(on.slice(0,14))}</div><div class="sm">${sc(`${xpQ({ot:!!st.ot,qLen:G.qLen,clock:st.q})}`)}</div>`}
@@ -9278,7 +9506,7 @@ function olWatchView(key,what,half){
  olFrame(`<h1 class="mh">${half?'HALFTIME':'YOUR DEFENSE'}</h1>${olScore(st)}<div class="sm" style="color:#ffd400">${sc(`${hmEsc(olDown(st))}`)}</div>
  <div class="sm" style="font-size:1.1em">${sc(`${half?'':hmEsc(tn(olTeam(olO()).name))+' '}${half?'WAITING FOR '+hmEsc(tn(olTeam(olO()).name))+' TO START THE 2ND HALF':what}`)}</div><div class="sm" id="olst"></div><div class="row" id="olbt"></div>${olLeaveBtn}`)}
 function olPickView(key){
- const st=OL.room.st;if(!olNew(key))return;OL.pickAt=Date.now();
+ const st=OL.room.st;if(!olNew(key))return;olAp('pv',st.s);OL.pickAt=Date.now();
  G.dcStyles=null;dcAsk(st.l)}
 function olLobby(){
  const d=OL.room,host=OL.seat==='h',h=olTeam('h'),g=d.teams&&d.teams.g?olTeam('g'):null,link=OL_URL+'?room='+OL.code;
@@ -9294,7 +9522,7 @@ function olJoinView(){
  <div class="sm">${sc(`PICK YOUR TEAM (FROM THE LEAGUE ON THE EXHIBITION TAB)`)}</div><div class="row"><select id="olT" style="min-width:20em;max-width:100%">${xhOpts(sel,XH.me,-1)}</select></div>
  <div class="row"><button class="btn" data-ol="joingo">JOIN THIS GAME</button><button class="btn xs alt" data-ol="back">BACK</button></div><div class="sm" id="olmsg"></div>`)}
 function olFin(why){
- if(OL.fin&&!why)return;OL.fin=true;lvStop();lkClose();olKeyDrop();OL.vk='fin';if(G){G.mode='over';try{updCtl()}catch(e){}}
+ if(OL.fin&&!why)return;OL.fin=true;OL.wd=false;lvStop();lkClose();olKeyDrop();lkTagSync();OL.vk='fin';if(G){G.mode='over';try{updCtl()}catch(e){}}
  const d=OL.room,st=d&&d.st;let h='';
  if(st){const me=OL.seat,mh=me==='h',a=mh?st.h:st.g,b=mh?st.g:st.h,win=a>b,tie=a===b,lv=d.lv,left=lv&&lv!==me;
   const qa=mh?st.qh:st.qg,qb=mh?st.qg:st.qh,nq=st.ot?5:4,qn=['Q1','Q2','Q3','Q4','OT'].slice(0,nq);
@@ -9310,7 +9538,7 @@ async function olLeave(){
  if(!OL.fin&&OL.room&&OL.room.phase!=='over'){const me=OL.seat;OL.q.push({fn:cur=>cur.phase==='over'?{r:'done'}:{up:{phase:'over',lv:me}}});olPump();await olFlush(2500)}
  olExit()}
 function olExit(){
- olStop();lvStop();lkClose();olKeyDrop();const was=OL.on;OL.on=false;OL.fin=true;OL.q=[];OL.room=null;OL.pv=null;olChip(false);
+ olStop();lvStop();lkClose();olKeyDrop();const was=OL.on;OL.on=false;OL.fin=true;OL.wd=false;OL.early=0;OL.q=[];OL.room=null;OL.pv=null;olChip(false);lkTagSync();lkStatus();
  try{xpClose()}catch(e){}
  try{xhLeave()}catch(e){HOME.tab='ex';renderHome();show('menu')}}
 /* ----- one tick a second: the pick countdown, the other phone's last-seen, the heartbeat ----- */
@@ -9318,8 +9546,10 @@ function olTick(){
  if(!OL.on||OL.fin)return;const now=Date.now(),d=OL.room;if(!d)return;
  if(OL.vk.indexOf('pick:')===0&&DC.on){const left=Math.max(0,OL_PICK-Math.floor((now-OL.pickAt)/1000)),e=$('olcd');if(e)e.textContent=sc('PICK IN '+left);if(left<=0)dcGo()}
  const st=d.st,me=OL.seat,hid=document.hidden;
+ lkTagSync();if(!hid&&lkUp()&&now-LK.pingAt>=LK_PING){LK.pingAt=now;lkEvSend({n:'PG'})} /* t2: quiet mode: a tiny ping on the link stands in for the room heartbeat */
  const expectMe=d.phase==='pick'?st.po!==me:d.phase==='play'?st.po===me:(d.phase==='pat'||d.phase==='half')?st.po===me:false;
- if(!hid&&expectMe&&!OL.q.length&&now-OL.hbAt>=OL_PING){OL.hbAt=now;const t=now;OL.q.push({fn:cur=>cur.phase==='over'?{r:'done'}:{hb:true,up:{['seats.'+me+'.t']:t}}});olPump()}
+ if(!hid&&expectMe&&!OL.q.length&&!lkUp()&&now-OL.hbAt>=OL_PING){OL.hbAt=now;const t=now;OL.q.push({fn:cur=>cur.phase==='over'?{r:'done'}:{hb:true,up:{['seats.'+me+'.t']:t}}});olPump()}
+ lkStatus();
  const e=$('olst');
  if(e&&!hid){const waiting=d.phase!=='lobby'&&!expectMe,quiet=now-OL.seen.at;let h='';
   if(waiting&&quiet>=OL_AWAY)h+=`<div style="color:#ff9f43">${hmEsc(tn(olTeam(olO()).name))} MAY BE OFFLINE</div>`;
@@ -9339,7 +9569,7 @@ function olStartGame(){
  const d=OL.room;if(!d||d.phase!=='lobby'||!d.teams.g||OL.seat!=='h')return;
  const fp=Math.random()<.5?'h':'g',q=[60,90,150].includes(d.settings.q)?d.settings.q:90;
  const st={s:1,po:fp,h:0,g:0,qh:[0,0,0,0,0],qg:[0,0,0,0,0],q:q*4,l:25,d:1,f:35,hf:0,ot:0,pt:0,fp};
- olSend({fn:cur=>cur.phase!=='lobby'?{r:'done'}:{up:{phase:'pick',st,rc:{s:1,k:'toss',bt:'COIN TOSS'},'seats.h.t':Date.now()}}});olMsg('STARTING...')}
+ olSend({fn:cur=>cur.phase!=='lobby'?{r:'done'}:{up:{phase:'pick',st,rc:{s:1,k:'toss',bt:'COIN TOSS'},'seats.h.t':Date.now()}}});lkSt('pick',st,{s:1,k:'toss',bt:'COIN TOSS'});olMsg('STARTING...')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ol]');if(!b)return;const a=b.dataset.ol;
  if(a==='create')olCreate();else if(a==='join')olPreview();else if(a==='rejoin')olRejoin();
  else if(a==='joingo'){const s=$('olT');if(s)XH.me=+s.value;olJoin()}
@@ -9362,35 +9592,40 @@ function olBoot(){
    and SNAP / END as JSON on a reliable one (id 1). The DEFENSE phone draws that stream on the real game screen (show(null), render(), the DOM banner) through a ghost object (LV.g: Object.create of the real G, with its own players);
    the real G of the defense phone is never written. If the link is missing, drops, or goes quiet for 1.5 s, the old still frame is shown (nothing else changes). Nothing here is saved or sent anywhere else.
    Frame (little endian): u8 type=1 | u16 seq | u32 host ms | u16 state counter (OL.snap) | 22 x (int16 x*10, int16 y*10) in the order 5 OL, QB, WR1 WR2 WR3 RB TE, 4 DL, 3 LB, 4 DB | ball int16 x*10, y*10, z*10 | u16 clock*10.
-   Defender steering later: add a second frame type in lkRxSt/lkEnc below. ---------- */
-const LK_BUF=100,LK_N=22,LK_HZ=20,LK_STALE=1500,LK_GIVEUP=25000,LK_HDR=9,LK_LEN=LK_HDR+LK_N*4+6+2;
-const LK={code:'',pc:null,st:null,ev:null,unsub:null,ans:0,tm:null,seq:0,acc:0,snapOn:false};
-const LV={on:false,s:-1,snaps:[],offs:[],g:null,last:0,endT:null,drawnAt:0,holdAt:0,ht:0,deadS:-1,f:null,real:null};
+   Defender steering later: add a second frame type in lkRxSt/lkEnc below.
+   t2 (v2.22-t2): the link is the fast path for what the players see and do; the room stays the official record and the fallback and nothing waits for it. More messages on 'ev' (JSON, each with the snap counter s):
+   PK (the defense's pick), ST (the offense's next state + recap, the same objects it writes to the room), BN (the result banner, with the detail lines the offense shows, and its duration), FX (floating word), SF (sound), PG (ping, every 5 s, replaces the room heartbeat),
+   SNAP / END as before. A second frame type (type byte 2) is the PRE-SNAP stream: the same layout, about 4 a second while the offense is lined up (and at once when a defender or the formation moves), 20 a second from the snap (type 1) as before.
+   Double apply is prevented by the checks the room path already has (st.s against OL.s, rc.s against OL.rcSeen, the view key OL.vk, OL.snap) plus two new ones: a room copy older than the applied state is ignored (olRoute), and a 'pick' room copy is ignored once I have picked / gone to the field for that state (olView). ---------- */
+const LK_BUF=100,LK_N=22,LK_HZ=20,LK_STALE=1500,LK_GIVEUP=25000,LK_HDR=9,LK_LEN=LK_HDR+LK_N*4+6+2,LK_PREHZ=4,LK_PRESTALE=6000,LK_PING=5000; /* t2: pre-snap frames come 4 a second, so the no-frames limit before the snap is 6 s (the live limit stays 1.5 s) */
+const LK={code:'',pc:null,st:null,ev:null,unsub:null,ans:0,tm:null,seq:0,acc:0,snapOn:false,was:false,pingAt:0,preAcc:1,preSig:null,mute:0};
+const LV={on:false,s:-1,snaps:[],offs:[],g:null,last:0,endT:null,drawnAt:0,holdAt:0,ht:0,deadS:-1,f:null,real:null,pre:false,preF:false,preAt:0,preSince:0,preDead:-1,bn:null,bnEnd:0};
 /* --- the frame --- */
-function lkEnc(ents,ball,clock,s){
+function lkEnc(ents,ball,clock,s,ty){
  const b=new ArrayBuffer(LK_LEN),v=new DataView(b);
- v.setUint8(0,1);v.setUint16(1,LK.seq=(LK.seq+1)&0xffff,true);v.setUint32(3,Math.round(performance.now())>>>0,true);v.setUint16(7,s&0xffff,true);
+ v.setUint8(0,ty||1);v.setUint16(1,LK.seq=(LK.seq+1)&0xffff,true);v.setUint32(3,Math.round(performance.now())>>>0,true);v.setUint16(7,s&0xffff,true);
  let o=LK_HDR;for(let i=0;i<LK_N;i++){v.setInt16(o,Math.round(ents[i].x*10),true);v.setInt16(o+2,Math.round(ents[i].y*10),true);o+=4}
  v.setInt16(o,Math.round(ball.x*10),true);v.setInt16(o+2,Math.round(ball.y*10),true);v.setInt16(o+4,Math.round((ball.z||0)*10),true);o+=6;
  v.setUint16(o,Math.max(0,Math.min(65535,Math.round(clock*10))),true);return b}
 function lkDec(buf){
- if(!buf||buf.byteLength!==LK_LEN)return null;const v=new DataView(buf);if(v.getUint8(0)!==1)return null;
+ if(!buf||buf.byteLength!==LK_LEN)return null;const v=new DataView(buf),ty=v.getUint8(0);if(ty!==1&&ty!==2)return null;
  const pos=new Float32Array(LK_N*2);let o=LK_HDR;for(let i=0;i<LK_N*2;i++){pos[i]=v.getInt16(o,true)/10;o+=2}
  const ball=[v.getInt16(o,true)/10,v.getInt16(o+2,true)/10,v.getInt16(o+4,true)/10];o+=6;
- return{seq:v.getUint16(1,true),ht:v.getUint32(3,true),s:v.getUint16(7,true),pos,ball,clock:v.getUint16(o,true)/10}}
+ return{ty,seq:v.getUint16(1,true),ht:v.getUint32(3,true),s:v.getUint16(7,true),pos,ball,clock:v.getUint16(o,true)/10}}
 /* --- the link --- */
 const lkUp=()=>!!(LK.st&&LK.st.readyState==='open'&&LK.ev&&LK.ev.readyState==='open');
 function lkPC(){
  const o=window.__ppIce,pc=new RTCPeerConnection({iceServers:Array.isArray(o)?o:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]}); /* window.__ppIce = [] is a test hook (no STUN) */
  const st=pc.createDataChannel('st',{negotiated:true,id:0,ordered:false,maxRetransmits:0}),ev=pc.createDataChannel('ev',{negotiated:true,id:1});
  st.binaryType='arraybuffer';st.onmessage=e=>{try{lkRxSt(e.data)}catch(x){}};ev.onmessage=e=>{try{lkRxEv(e.data)}catch(x){}};
+ st.onopen=ev.onopen=()=>{try{LK.pingAt=0;lkTagSync()}catch(x){}};st.onclose=ev.onclose=()=>{try{lkTagSync()}catch(x){}};
  LK.pc=pc;LK.st=st;LK.ev=ev;return pc}
 const lkGather=(pc,ms)=>new Promise(res=>{if(pc.iceGatheringState==='complete')return res();const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);res()}};pc.addEventListener('icegatheringstatechange',f);setTimeout(res,ms)});
 function lkUnsub(){if(LK.unsub){try{LK.unsub()}catch(e){}LK.unsub=null}}
 function lkClose(){ /* the link is gone for the rest of this game (LK.code stays, so there is no second handshake) */
  lkUnsub();if(LK.tm){clearTimeout(LK.tm);LK.tm=null}LK.snapOn=false;
  try{if(LK.st)LK.st.onmessage=null;if(LK.ev)LK.ev.onmessage=null;if(LK.st)LK.st.close();if(LK.ev)LK.ev.close();if(LK.pc)LK.pc.close()}catch(e){}
- LK.pc=LK.st=LK.ev=null;LK.ans=0}
+ LK.pc=LK.st=LK.ev=null;LK.ans=0;try{lkTagSync()}catch(x){}}
 function lkStart(){ /* called when the room has both seats and is still in the lobby; once per game */
  if(LK.code===OL.code||typeof RTCPeerConnection==='undefined'||window.__ppNoLink)return;
  lkClose();LK.code=OL.code;const code=OL.code;
@@ -9412,38 +9647,56 @@ async function lkGuest(code){ /* the guest waits for the offer and answers it */
 function lkEnts(){return[...G.ol,G.qb,...G.recs,...G.dl,...G.lb,...G.db]}
 function lkSendSt(){try{if(LK.st&&LK.st.readyState==='open'&&OL.on&&G&&G.online){const e=lkEnts();if(e.length===LK_N)LK.st.send(lkEnc(e,curBall(),G.clock,OL.snap))}}catch(x){}}
 function lkEvSend(o){try{if(LK.ev&&LK.ev.readyState==='open')LK.ev.send(JSON.stringify(o))}catch(x){}}
-function lkSnapEv(){try{if(!OL.on||!G||!G.online||!lkUp())return;LK.snapOn=true;LK.acc=0;lkEvSend({n:'SNAP',s:OL.snap,t:Math.round(performance.now())});lkSendSt()}catch(x){}} /* called by snap() in p2.js */
+function lkSnapEv(){try{if(!OL.on||!G||!G.online||!lkUp())return;LK.snapOn=true;LK.acc=0;LK.preSig=null;lkEvSend({n:'SNAP',s:OL.snap,t:Math.round(performance.now())});lkSendSt()}catch(x){}} /* called by snap() in p2.js */
 function lkTick(dt){if(!LK.snapOn)return;LK.acc+=dt;if(LK.acc<1/LK_HZ)return;LK.acc%=1/LK_HZ;lkSendSt()} /* called by update() in p4.js while G.mode is live (real time, not GAME SPEED) */
 function lkEndEv(){try{if(!LK.snapOn)return;LK.snapOn=false;lkSendSt();lkEvSend({n:'END',s:OL.snap,t:Math.round(performance.now())})}catch(x){}} /* called at the top of endPlay() in p3.js */
 /* --- the defense phone: receive --- */
 function lvReset(s){LV.s=s;LV.snaps=[];LV.offs=[];LV.endT=null;LV.drawnAt=0;LV.holdAt=0;LV.last=0}
 function lkRxSt(buf){
  const f=lkDec(buf);if(!f||!OL.on||!G||!G.online)return;
- const d=OL.room,st=d&&d.st;if(!st||d.phase!=='play'||st.po===OL.seat||(st.s&0xffff)!==f.s||LV.deadS===st.s)return; /* only the snap I am watching */
- if(LV.s!==st.s)lvReset(st.s);
+ const d=OL.room,st=d&&d.st;if(!st||st.po===OL.seat||(st.s&0xffff)!==f.s)return; /* only the snap I am watching */
+ if(!(d.phase==='play'||(d.phase==='pick'&&OL.snap===st.s)))return; /* t2: also right after my own pick, before the room copy of it has come back */
+ if(f.ty===2){lvPreFrame(f,st);return}
+ if(LV.deadS===st.s)return;
+ if(LV.s!==st.s||LV.pre){const wasPre=LV.pre&&LV.on&&LV.s===st.s;lvReset(st.s);if(wasPre){LV.pre=false;LV.preF=false;if(LV.g){LV.g.lvPre=false;LV.g.hold=false}}} /* the first live frame ends the pre-snap view */
  const last=LV.snaps[LV.snaps.length-1];if(last&&f.ht<=last.ht)return; /* a late or duplicate frame */
  const T=performance.now();f.arr=T;LV.last=T;LV.snaps.push(f);if(LV.snaps.length>40)LV.snaps.shift();
  LV.offs.push(T-f.ht);if(LV.offs.length>100)LV.offs.shift();
  if(!LV.on)lvStart()}
 function lkRxEv(txt){
- const e=JSON.parse(txt),d=OL.room,st=d&&d.st;if(!e||!OL.on||!st||st.s!==e.s)return;
- if(e.n==='END'&&LV.s===e.s&&typeof e.t==='number')LV.endT=e.t}
+ const e=JSON.parse(txt);if(!e||!OL.on)return;
+ OL.seen.at=Date.now(); /* t2: anything from the other phone over the link shows it is there (the ping stands in for the room heartbeat) */
+ const n=e.n;
+ if(n==='PG')return;
+ if(n==='PK'){olLinkPk(e);return}
+ if(n==='ST'){olLinkSt(e);return}
+ if(n==='BN'){olLinkBn(e);return}
+ if(n==='FX'){lvFx(e);return}
+ if(n==='SF'){lvSf(e);return}
+ const d=OL.room,st=d&&d.st;if(!st||st.s!==e.s)return;
+ if(n==='END'&&LV.s===e.s&&typeof e.t==='number')LV.endT=e.t}
 /* --- the ghost: the same entities the engine has, dressed for the defense phone's view. The offense is the OTHER team (side op: G.opp's uniform, after the v2.09 swap and outline rule), my defenders are side me. Frame of the offense: it drives the same way on both phones (FLIP is one room setting). --- */
 function lvGhost(){
  const g=Object.create(G),mkp=(k,i,side,fc)=>{const e=mk(k,0,20);dress(e,side,i);e.fc=fc;return e};
  g.ol=[0,1,2,3,4].map(i=>mkp('OL',i,'op',1));g.qb=mkp('QB',0,'op',1);
  g.recs=['WR','WR','WR','RB','TE'].map((k,i)=>{const e=mkp(k,i,'op',1);e.n=i+1;return e});
  g.dl=[0,1,2,3].map(i=>mkp('DL',i,'me',-1));g.lb=[0,1,2].map(i=>mkp('LB',i,'me',-1));g.db=[0,1,2,3].map(i=>mkp('DB',i,'me',-1));
- g.defs=[...g.dl,...g.lb,...g.db];g.play={phase:'lv'};g.mode='live';g.lv=1;g.lvr=G;g.hold=false;g.bp={x:G.los,y:20,z:0};g.clock=G.clock;return g}
+ g.defs=[...g.dl,...g.lb,...g.db];g.play={phase:'lv'};g.mode='live';g.lv=1;g.lvr=G;g.hold=false;g.rev=null;g.lvPre=false;g.bp={x:G.los,y:20,z:0};g.clock=G.clock;return g}
 const lvEnts=g=>[...g.ol,g.qb,...g.recs,...g.dl,...g.lb,...g.db];
-function lvTag(on){const t=$('lvtag');if(t)t.classList.toggle('on',!!on)}
+/* t2: the tag is no longer the live view's; it follows the link (lkTagSync below) */
+const lvTag=()=>lkTagSync();
 function lvStart(){
  if(LV.on||!G||!G.online||!OL.on||!LV.snaps.length)return;
- LV.real=G;LV.g=lvGhost();LV.on=true;LV.f=null;LV.drawnAt=0;LV.holdAt=0;
- show(null);lvStep();cam.x=camTarget();lvTag(true)}
-function lvStop(){LV.on=false;LV.g=null;LV.f=null;LV.real=null;if(LV.ht){clearTimeout(LV.ht);LV.ht=0}lvTag(false)}
+ LV.real=G;LV.g=lvGhost();LV.on=true;LV.f=null;LV.drawnAt=0;LV.holdAt=0;LV.pre=false;LV.preF=false;LV.bn=null;LV.bnEnd=0;
+ show(null);lvStep();cam.x=camTarget();lkTagSync()}
+function lvStop(){LV.on=false;LV.g=null;LV.f=null;LV.real=null;LV.pre=false;LV.preF=false;LV.bn=null;LV.bnEnd=0;if(LV.ht){clearTimeout(LV.ht);LV.ht=0}try{lkTagSync();lkStatus()}catch(e){}}
 function lvFall(){ /* back to the still frame, silently; this snap is not tried again */
- LV.deadS=LV.s;lvStop();OL.vk='';if(OL.on&&OL.room)olRoute()}
+ LV.deadS=LV.s;lvStop();lvBack()}
+function lvPreFall(){ /* the pre-snap stream is missing or the link is gone: the old text frame (a later live frame may still start the live view) */
+ LV.preDead=LV.s;lvStop();lvBack()}
+function lvBack(){ /* t2: show what t1 showed for the snap I picked for; if my own pick has not come back in the room copy yet, never show the pick screen again */
+ const d=OL.room;if(!OL.on||!d||!d.st)return;OL.vk='';
+ if(d.st.po!==OL.seat&&OL.snap===d.st.s&&(d.phase==='play'||d.phase==='pick'))olWatchView('play:'+d.st.s+'d','IS RUNNING THE PLAY');else olRoute()}
 /* the camera: the engine's own follow rules, guessed from where the ball is (the stream has no phase) */
 function lvCamF(g,b){
  const near=(e,r)=>Math.hypot(e.x-b.x,e.y-b.y)<r;
@@ -9451,8 +9704,15 @@ function lvCamF(g,b){
  return b.z>=.4?b.x+6:b.x+9}
 /* one step per frame (called by update() in p4.js while the live view is on) */
 function lvStep(){
- const g=LV.g,sn=LV.snaps;if(!g||!sn.length)return;
- const T=performance.now(),pt=T-Math.min(...LV.offs)-LK_BUF;
+ const g=LV.g,sn=LV.snaps;if(!g)return;
+ const T=performance.now();lvBanner(T);lkStatus();
+ const rs=OL.room&&OL.room.st&&OL.room.st.s;
+ if(LV.bnEnd&&!LV.bn&&rs===LV.s&&T-LV.bnEnd>15000){lvFall();return} /* t2: the banner is over and the next state never came: the waiting screen with its WAIT / LEAVE buttons */
+ if(LV.pre){LV.f=G.los+9; /* the normal pre-snap camera */
+  if(!LV.bn&&!lkUp()||!LV.bn&&!LV.bnEnd&&T-(LV.preAt||LV.preSince)>LK_PRESTALE)lvPreFall();return}
+ if(!lkUp()&&!LV.bnEnd&&!(LV.bn&&LV.bn.on)){lvFall();return} /* t2: the link is gone in the middle of a play: the still frame at once (a banner already on the screen finishes) */
+ if(!sn.length)return;
+ const pt=T-Math.min(...LV.offs)-LK_BUF;
  let a=sn[0],b=sn[sn.length-1];
  if(pt>=b.ht)a=b;else if(pt>a.ht){for(let i=sn.length-1;i>0;i--){if(sn[i-1].ht<=pt){a=sn[i-1];b=sn[i];break}}}
  const span=b.ht-a.ht,f=span>0?Math.max(0,Math.min(1,(pt-a.ht)/span)):0,mvg=span>0&&pt<b.ht&&!LV.drawnAt?1000/span:0,es=lvEnts(g);
@@ -9461,23 +9721,151 @@ function lvStep(){
  g.bp=bl;g.clock=a.clock+(b.clock-a.clock)*f;
  if(!LV.drawnAt){LV.f=lvCamF(g,bl);if(LV.endT!=null&&pt>=LV.endT){LV.drawnAt=T;g.play.phase='done';g.hold=true;if(LV.holdAt){if(LV.ht)clearTimeout(LV.ht);LV.ht=setTimeout(()=>{LV.ht=0;if(OL.on)olRoute()},510)}}} /* the END is on screen: a held banner may go half a second later */
  if(!LV.drawnAt&&T-LV.last>LK_STALE)lvFall(); /* the stream went quiet */
- else if(LV.drawnAt&&T-LV.drawnAt>6000&&OL.room&&OL.room.st&&OL.room.st.s===LV.s)lvFall()} /* the play is over but the result never came: show the waiting screen with its WAIT / LEAVE buttons */
+ else if(LV.drawnAt&&!LV.bn&&!LV.bnEnd&&T-LV.drawnAt>6000&&rs===LV.s)lvFall()} /* the play is over but the result never came: show the waiting screen with its WAIT / LEAVE buttons */
 /* the real G is swapped for the ghost for the length of one render + banner update, and nothing else (p4.js frame) */
 function lvDraw(){const real=G;G=LV.g;try{render();ghUpdate()}finally{G=real}}
 /* the banner waits for the live play: when the new state arrives while the ghost is on, hold it (and the apply that goes with it) until the END has been drawn + 0.5 s, never longer than 3 s after the state arrived. Called at the top of olRoute. */
 function lvHold(){
  if(!LV.on)return false;const d=OL.room,now=Date.now();
  if(!d||!d.st||d.st.s<=LV.s)return false; /* the room still says: this snap is being played */
- if(!LV.holdAt)LV.holdAt=now;
+ const T=performance.now(),hold=ms=>{if(!LV.ht)LV.ht=setTimeout(()=>{LV.ht=0;if(OL.on)olRoute()},ms+10);return true};
+ if(LV.bn||LV.bnEnd){ /* t2: the banner came over the link: the new state waits only for that banner to finish (it ends when the offense phone's banner ends) */
+  if(LV.bn){const left=(LV.bn.on?LV.bn.end:LV.bn.rdy+LV.bn.secs*1000+1200)-T;if(left>0)return hold(left)}
+  lvStop();return false}
+ if(LV.pre||!LV.snaps.length||!lkUp()){lvStop();return false} /* t2: nothing was played live (a kick, a punt): nothing to wait for */
+ if(!LV.holdAt)LV.holdAt=now; /* fallback (no link banner): the t1 rule, until the END has been drawn + 0.5 s, never longer than 3 s after the state arrived */
  const t=LV.drawnAt?Math.min(LV.holdAt+3000,Date.now()-(performance.now()-LV.drawnAt)+500):LV.holdAt+3000; /* LV.drawnAt is performance time: turn it into a wall-clock time */
  const left=t-now;
- if(left>0){if(!LV.ht)LV.ht=setTimeout(()=>{LV.ht=0;if(OL.on)olRoute()},left+10);return true}
+ if(left>0)return hold(left);
  lvStop();return false}
+
+/* ---------- t2 (v2.22-t2): the link as the fast path ---------- */
+const olNum=v=>typeof v==='number'&&isFinite(v);
+const olAp=(k,s)=>{try{const a=OL.ap[s]||(OL.ap[s]={});a[k]=(a[k]||0)+1}catch(e){}}; /* how many times each screen or state was applied per snap (the tests read OL.ap; nothing is stored or sent) */
+/* --- sending (the phone that acts; every send is at the same moment the room write is queued, never instead of it) --- */
+function lkSt(ph,st,rc){lkEvSend({n:'ST',ph,st,rc:rc||null})}
+function lkBN(b){ /* the offense phone shows its result banner: the other phone gets the same one now. ns = the counter of the state that will carry the recap in the room (so the room copy is recognised as already shown). */
+ try{if(!OL.on||!G||!G.online||!lkUp())return;
+  lkEvSend({n:'BN',s:OL.snap,k:++OL.bk,ns:OL.s+1,t:String(b.t||'').slice(0,40),sub:String(b.sub||'').slice(0,90),secs:Math.round(b.left*100)/100,pre:Math.round((b.pre||0)*100)/100,col:olHex(b.col)?b.col:'',kd:G.recap&&G.recap.kind?String(G.recap.kind).slice(0,12):'',dl:Array.isArray(b.dl)?b.dl.slice(0,5).map(x=>String(x).slice(0,80)):null})}catch(x){}}
+const LK_FXK={'INTERCEPTED!':'IN','INCOMPLETE':'IC','JUKE!':'JK'};
+const LK_FXD={IN:['INTERCEPTED!','#ff6b6b'],IC:['INCOMPLETE','#ff6b6b'],JK:['JUKE!','#ffd400'],BG:['BROKEN!','#4ee08a'],BR:['BROKEN!','#ff6b6b']}; /* the word and its colour are decided here on each phone, only the code and the spot travel */
+function lkFxSend(t,x,y,c){ /* every pop() of a live play */
+ if(!LK.snapOn||!OL.on||!G||!G.online||!lkUp())return;
+ const k=t==='BROKEN!'?(c==='#4ee08a'?'BG':'BR'):LK_FXK[t];if(!k)return;
+ lkEvSend({n:'FX',k,x:Math.round(x*10)/10,y:Math.round(y*10)/10})}
+const LK_SFX=['snap','throw','catch','tackle','td','bad','juke'];
+function lkSfx(n){ /* every sound the offense phone makes (the other phone plays it if it is watching and not muted) */
+ if(LK.mute||!OL.on||!G||!G.online||G.poss!=='me'||!lkUp()||LK_SFX.indexOf(n)<0)return;
+ lkEvSend({n:'SF',k:n})}
+/* --- the pre-snap stream (offense phone) --- */
+function lkPreSend(){try{if(LK.st&&LK.st.readyState==='open'&&OL.on&&G&&G.online&&G.mode==='presnap'){const e=lkEnts();if(e.length===LK_N){LK.st.send(lkEnc(e,{x:G.los,y:20,z:0},G.clock,OL.snap,2));return true}}}catch(x){}return false}
+function lkPreSig(){const e=lkEnts();let h=7;for(let i=0;i<e.length;i++)h=(Math.imul(h,31)+Math.round(e[i].x*10)*7+Math.round(e[i].y*10))|0;return h}
+function lkPreTick(dt){ /* called every frame by update(): 4 a second while lined up, and at once whenever someone moves (a new formation, the play call, the defense's look rebuilt after the pick) */
+ if(!G||!G.online||G.mode!=='presnap'||!lkUp()){LK.preSig=null;LK.preAcc=1;return}
+ LK.preAcc+=dt;const sg=lkPreSig();
+ if(sg!==LK.preSig||LK.preAcc>=1/LK_PREHZ){if(lkPreSend()){LK.preSig=sg;LK.preAcc=0}}}
+/* --- the offense goes to the field before the pick (link up only) --- */
+function olEarly(st,key){
+ if(OL.early===st.s)return true;
+ if(!lkUp()||!G||!G.online||OL.fin)return false;
+ const ps=OL.snap;OL.early=st.s;OL.wd=true;OL.snap=st.s;OL.vk=key;OL.vAt=Date.now();OL.lc=0;OL.lastSt=null;OL.lastBt=null;
+ DEFFORCE=null;show(null);OL.go=true;try{setPresnap()}finally{OL.go=false}
+ if(G.mode!=='presnap'){OL.early=0;OL.wd=false;OL.snap=ps;OL.vk='';return false} /* not a pre-snap after all: the old waiting screen */
+ G.look=DEFD.find(x=>x.id==='c3')||DEFD[0];alignDef(); /* a plain base look: no scheme information until the pick is in */
+ LK.preSig=null;LK.preAcc=1;lkStatus();return true}
+function olEarlyPk(d,s){ /* the pick is in (link or room): the real defense, its look with the usual disguise rules; the offense and the play it chose stay as they are */
+ if(!(OL.wd&&OL.early===s&&G&&G.online&&G.mode==='presnap'))return false;
+ OL.wd=false;DEFFORCE=d?String(d).replace(/[^a-zA-Z0-9]/g,'').slice(0,8):null;
+ try{G.def=pickDef();G.look=pickLook(G.def);alignDef()}finally{DEFFORCE=null}
+ LK.preSig=null;LK.preAcc=1;updCtl();lkStatus();return true}
+/* --- applying what comes over the link, as a room update that does not touch the room counter n; the real room copy arriving later finds everything already done --- */
+function olStOK(st){return!!st&&olNum(st.s)&&st.s>0&&(st.po==='h'||st.po==='g')&&(st.fp==='h'||st.fp==='g')&&olNum(st.h)&&olNum(st.g)&&['q','l','d','f','hf','ot','pt'].every(k=>olNum(st[k]))&&[st.qh,st.qg].every(a=>Array.isArray(a)&&a.length>=5&&a.slice(0,5).every(olNum))}
+function olRcLink(rc,s){if(!rc||typeof rc!=='object'||rc.s!==s)return null;const o={};for(const k in rc){const v=rc[k];if(typeof v==='number'?isFinite(v):typeof v==='string')o[k]=typeof v==='string'?v.slice(0,100):v}if(!olHex(o.bc))delete o.bc;return o}
+function olLinkSt(m){
+ const d=OL.room;if(!OL.on||OL.fin||!d||!m||!olStOK(m.st))return;
+ const st=m.st,ph=m.ph;if(ph!=='pick'&&ph!=='pat'&&ph!=='half'&&ph!=='over')return;
+ if(d.phase==='over'||(d.st&&d.st.s>=st.s)||st.s<=OL.s)return; /* the room copy came first (or this is old): nothing to do */
+ const nd=Object.assign({},d,{phase:ph,st}),rc=olRcLink(m.rc,st.s);if(rc)nd.rc=rc;
+ olAp('st',st.s);OL.room=nd;OL.routed=true;olRoute()}
+function olLinkPk(m){
+ const d=OL.room;if(!OL.on||OL.fin||!d||!d.st||!m)return;const s=+m.s;
+ if(d.phase!=='pick'||d.st.po!==OL.seat||d.st.s!==s)return;
+ olAp('pk',s);OL.room=Object.assign({},d,{phase:'play',pk:{s,d:typeof m.d==='string'?m.d.replace(/[^a-zA-Z0-9]/g,'').slice(0,8):''}});OL.routed=true;olRoute()}
+function olLinkBn(m){ /* the result banner of the play I am watching, shown at once on the ghost view, same renderer and duration as on the offense phone */
+ if(!OL.on||OL.fin||!LV.on||!LV.g||!G||!G.online||!m||m.s!==LV.s||LV.bn)return;
+ const key=m.s+':'+m.k,ns=+m.ns;if(OL.bnSeen===key||!(ns>0)||ns<=OL.rcSeen)return; /* already shown (room copy first) */
+ const secs=Math.max(.3,Math.min(8,+m.secs||1.4)),pre=Math.max(0,Math.min(2,+m.pre||0));
+ let sb=olTxt(m.sub,90).replace(/OPPONENT BALL/g,'YOUR BALL').replace(/OPPONENT \+2/g,'YOUR TEAM +2');
+ if(m.kd!=='pick6'&&!/YOUR/.test(sb)&&sb.indexOf('\n')<0)sb=G.opp.name.slice(0,16)+(sb?' - '+sb:'');
+ const dl=Array.isArray(m.dl)?m.dl.slice(0,5).map(x=>olTxt(x,80)).filter(Boolean):null;
+ OL.bnSeen=key;OL.rcSeen=Math.max(OL.rcSeen,ns);
+ LV.bn={ns,t:olTxt(m.t,40)||'NEXT PLAY',sb,secs,col:olHex(m.col)?m.col:'#ffd400',dl:dl&&dl.length?dl:null,rdy:performance.now()+pre*1000,on:false,end:0}}
+/* --- the defense phone: the field after it picks (pre-snap stream), then the live play, then the banner --- */
+function lvPre(s){
+ if(LV.on)lvStop();
+ if(!lkUp()||!OL.on||!G||!G.online||LV.deadS===s||LV.preDead===s)return false;
+ LV.real=G;LV.g=lvGhost();LV.on=true;LV.pre=true;LV.preF=false;LV.preAt=0;LV.preSince=performance.now();LV.s=s;LV.snaps=[];LV.offs=[];LV.endT=null;LV.drawnAt=0;LV.holdAt=0;LV.last=0;LV.bn=null;LV.bnEnd=0;
+ const g=LV.g;g.lvPre=true;g.hold=true;lvEnts(g).forEach(e=>{e.x=-60;e.y=20});g.bp={x:G.los,y:20,z:0};g.clock=G.clock;LV.f=G.los+9;
+ OL.vk='play:'+s+'d';show(null);cam.x=camTarget();lkTagSync();lkStatus();return true}
+function lvPreFrame(f,st){
+ if(!LV.on||!LV.pre||!LV.g||LV.s!==st.s)return;
+ const g=LV.g,es=lvEnts(g);
+ for(let i=0;i<LK_N;i++){es[i].x=f.pos[i*2];es[i].y=f.pos[i*2+1];es[i].vx=es[i].vy=0}
+ g.bp={x:f.ball[0],y:f.ball[1],z:0};g.clock=f.clock;LV.preAt=performance.now();LV.preF=true}
+function lvBanner(T){ /* the link banner on the ghost: starts at its time (+ the wait for the END to be drawn, at most 1.2 s), lasts as long as on the offense phone */
+ const b=LV.bn,g=LV.g;if(!b||!g)return;
+ if(!b.on){
+  if(T<b.rdy||(!LV.pre&&!LV.drawnAt&&LV.snaps.length&&T<b.rdy+1200))return;
+  olAp('bn',+b.ns);b.on=true;b.end=T+b.secs*1000;g.mode='banner';g.hold=true;g.bn={t:b.t,sub:b.sb,left:b.secs,fn:null,col:b.col,pre:0,dl:b.dl};lkStatus()}
+ if(g.bn)g.bn.left=Math.max(0,(b.end-T)/1000);
+ if(T>=b.end){LV.bnEnd=T;LV.bn=null;g.bn=null;g.mode='live';g.hold=true;if(g.play)g.play.phase='done';lkStatus()}}
+function lvFx(e){if(!LV.on||!LV.g||!e)return;const m=LK_FXD[e.k];if(!m||!olNum(e.x)||!olNum(e.y))return;pop(m[0],clamp(e.x,-20,140),clamp(e.y,-5,45),m[1])}
+function lvSf(e){if(!LV.on||!e||LK_SFX.indexOf(e.k)<0)return;LK.mute=1;try{sfx(e.k)}finally{LK.mute=0}}
+/* --- the tag and the status line --- */
+function lkTagSync(){ /* LIVE (green) while the link is open, LINK LOST (amber) if it was open and dropped, nothing in solo play or when a link was never set up; it goes when the game ends */
+ let k='';
+ if(OL.on&&!OL.fin){if(lkUp()){LK.was=true;k='on'}else if(LK.was)k='on lost'}
+ const t=$('lvtag');if(!t||t.dataset.k===k)return;
+ t.dataset.k=k;t.className=k;t.textContent=k==='on lost'?'LINK LOST':'LIVE'}
+let LKS='';
+function lkStatus(){
+ const el=$('lkst'),bt=$('lkbtn');if(!el)return;
+ let h='',warn=0,btn=0;
+ if(OL.on&&!OL.fin&&G&&G.online){
+  const nm=hmEsc(tn(olTeam(olO()).name)),quiet=Date.now()-OL.seen.at>=OL_AWAY;
+  if(OL.wd&&G.mode==='presnap'){h=quiet?nm+' MAY BE OFFLINE':'WAITING FOR DEFENSE';warn=quiet?1:0;btn=Date.now()-OL.vAt>=OL_NOPICK?1:0}
+  else if(LV.on&&LV.g&&!(LV.bn&&LV.bn.on)){
+   if(quiet){h=nm+' MAY BE OFFLINE';warn=1}
+   else if(LV.pre&&!LV.bnEnd)h=LV.preF?nm+' IS LINED UP, WAITING FOR THE SNAP':'WAITING FOR '+nm;
+   else if(LV.drawnAt||LV.bnEnd)h='WAITING FOR '+nm}}
+ const k=h+'|'+warn+'|'+btn;if(k===LKS)return;LKS=k;
+ el.innerHTML=h?sc(h):'';el.className=(h?'on':'')+(warn?' warn':'');if(bt)bt.className=btn?'on':''}
+
+/* ---------- t3 (v2.22-t3): the defense phone sees its own call on the field before the snap ----------
+   The same symbols as the defense cards (dc.js): ring = zone, dashed line = man on that receiver, arrow = extra rusher. It comes from the scheme this phone picked (nothing is
+   sent for it, so the offense phone never has it). AUTO has no overlay: the offense phone chooses that one. It stops at the first live frame (g.lvPre is false from then on). */
+function lvDefOv(id){try{const g=LV.g;if(!g)return;g.dfOv=id?(DEFD.find(x=>x.id===id)||null):null}catch(e){}}
+function drawDefOv(){
+ const g=G,d=g.dfOv;if(!d||!g.lb||!g.db)return;
+ const los=g.los,es=[...g.lb,...g.db],as=[...d.lb,...d.db];
+ cx.save();cx.lineJoin='round';cx.lineCap='round';
+ as.forEach((q,i)=>{const a=q&&q.as,e=es[i];if(!e)return;
+  if(a&&a.z){const zx=los+a.z[0],zy=a.z[1],w=a.z[2];cx.beginPath();
+   for(let k=0;k<=36;k++){const t=k/36*Math.PI*2,px=sx(zx+Math.cos(t)*w),py=sy(clamp(zy+Math.sin(t)*w,0,40));k?cx.lineTo(px,py):cx.moveTo(px,py)}
+   cx.closePath();cx.fillStyle='rgba(255,255,255,.14)';cx.fill();
+   cx.setLineDash([]);cx.strokeStyle='rgba(11,15,26,.75)';cx.lineWidth=4;cx.stroke();cx.strokeStyle=PAL.red;cx.lineWidth=2;cx.stroke();
+   const ex=sx(e.x),ey=sy(e.y)-3,zx0=sx(zx),zy0=sy(zy);if(Math.hypot(zx0-ex,zy0-ey)>40){cx.setLineDash([3,3]);cx.strokeStyle='rgba(11,15,26,.7)';cx.lineWidth=3;cx.beginPath();cx.moveTo(ex,ey);cx.lineTo(zx0,zy0);cx.stroke();cx.strokeStyle=PAL.redHi;cx.lineWidth=1;cx.stroke();cx.setLineDash([])}}
+  else if(a&&a.m!=null){const t=g.recs[a.m]||g.recs[0];if(!t)return;const ex=sx(e.x),ey=sy(e.y)-3,tx=sx(t.x),ty=sy(t.y)-3;
+   cx.setLineDash([4,3]);cx.strokeStyle='rgba(11,15,26,.75)';cx.lineWidth=4;cx.beginPath();cx.moveTo(ex,ey);cx.lineTo(tx,ty);cx.stroke();cx.strokeStyle=PAL.red;cx.lineWidth=2;cx.stroke();cx.setLineDash([]);
+   cx.strokeStyle='rgba(11,15,26,.75)';cx.lineWidth=3;cx.strokeRect(tx-5,ty-5,10,10);cx.strokeStyle=PAL.red;cx.lineWidth=1.5;cx.strokeRect(tx-5,ty-5,10,10)}
+  else if(!a){const t=g.qb;if(!t)return;const ex=sx(e.x),ey=sy(e.y)-3,tx=sx(t.x),ty=sy(t.y)-3,L=Math.hypot(tx-ex,ty-ey)||1,ux=(tx-ex)/L,uy=(ty-ey)/L,x0=ex+ux*8,y0=ey+uy*8,x1=tx-ux*6,y1=ty-uy*6,an=Math.atan2(uy,ux);
+   cx.setLineDash([]);for(const[col,lw]of[['rgba(11,15,26,.8)',5],[PAL.rush,3]]){cx.strokeStyle=col;cx.lineWidth=lw;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.moveTo(x1-9*Math.cos(an-.55),y1-9*Math.sin(an-.55));cx.lineTo(x1,y1);cx.lineTo(x1-9*Math.cos(an+.55),y1-9*Math.sin(an+.55));cx.stroke()}}});
+ cx.restore()}
 
 /* ---------- game setup ---------- */
 const cam={x:0},ctrl={dir:0,ptr:false,ty:20};
 let fx=[];
-const pop=(t,x,y,c)=>fx.push({t,x,y,c:c||'#fff',life:1});
+const pop=(t,x,y,c)=>{fx.push({t,x,y,c:c||'#fff',life:1});try{if(OL.on)lkFxSend(t,x,y,c)}catch(e){}}; /* t2: the watching phone shows the same floating word */
 function mk(k,x,y,ex){return Object.assign({k,x,y,x0:x,y0:y,vx:0,vy:0,stun:0,cool:0,wait:0,inv:0,stumble:0,ph:Math.random()*2},ex)}
 const RRT=()=>G&&G.dfo?G.dfo.r:S.r; /* v2.58: the ratings of the team with the ball (the opponent's in DEFENSE ONLY) */
 function startGame(){
@@ -9518,8 +9906,8 @@ function updCtl(){ /* v2.06: the old button row is gone; what is left is the wor
 const hideCtl=()=>updCtl();
 let BN_PRE=0; /* v1.60: seconds to wait before a banner is shown, so a tackle or sack can be seen first */
 function showBanner(t,sub,secs,fn,col,tc){G.mode='banner';
- let dl=null;if(RC_SHOW){RC_SHOW=false;if(G.recap&&OL.on&&!OL.force)OL.rcPend=olRcPack(G.recap,t,sub,col);if(G.recap&&(dtIsOn()||OL.force)){OL.force=false;dl=rcLines(G.recap);if(dl.length)secs+=Math.min(1.5,.5*dl.length);else dl=null}} /* v1.98 PLAY RECAP: detail lines under the usual banner, only with PLAY DETAIL ON; up to 1.5 s more */
- G.bn={t,sub,left:secs,fn,col,pre:BN_PRE,dl,tc:!!tc,a:0};BN_PRE=0;updCtl()}
+ let dl=null,bnx=false;if(RC_SHOW){RC_SHOW=false;if(G.recap&&OL.on&&!OL.force){OL.rcPend=olRcPack(G.recap,t,sub,col);bnx=true}if(G.recap&&(dtIsOn()||OL.force)){OL.force=false;dl=rcLines(G.recap);if(dl.length)secs+=Math.min(1.5,.5*dl.length);else dl=null}} /* v1.98 PLAY RECAP: detail lines under the usual banner, only with PLAY DETAIL ON; up to 1.5 s more */
+ G.bn={t,sub,left:secs,fn,col,pre:BN_PRE,dl,tc:!!tc,a:0};BN_PRE=0;updCtl();if(bnx)lkBN(G.bn)} /* t2: the watching phone gets the same banner at the same moment */
 
 /* ---------- snap ---------- */
 function mkRoute(r,i){
@@ -9537,6 +9925,7 @@ function mkRoute(r,i){
  r.path=pts;r.cont=cont;r.pi=0;r.route=t}
 function snap(type){
  if(!G||G.mode!=='presnap')return;
+ if(OL.on&&OL.wd)return; /* t2: the offense is on the field early; the snap waits for the defense's pick */
  G.sn=1; /* v2.46: the first snap has happened (the banner's down slot says KICKOFF until then) */
  if(!G.dfo){hnSnap(type);memAdd(type)}G.lh=null; /* v2.56: remember this snap for the defense lean (df.js); the hint is gone at the snap */
  const R=RRT(),o=G.opp,l=G.los;
@@ -10295,6 +10684,7 @@ function kickFire(dx,dy){
  G.kick={type:a.type,dist:a.dist,t:0,dur:1.5,ok,sx:sxk,fx:short?sxk+reach:110,fy:20+(short?off*reach/a.dist:off)};
  G.ka=null;ctrl.kaim=null;G.mode='kick';if(a.type==='fg'){const fl=G.fgl==='half'?G.qLen*2:0;G.clock=Math.max(fl,G.clock-5);G.fgl=null}sfx('throw')} /* v2.62: a field goal runs 5 seconds off the clock; a late kick no longer ends the half or the game by itself (the half stops at the halftime line, the game at 0) */
 function doKick(type){
+ if(OL.on&&OL.wd)return; /* t2: early on the field, waiting for the defense's pick */
  if(!G||G.mode!=='presnap')return;
  hnKick();
  if(type==='fg'){G.fgl=lateKick();startKickAim('fg');return}
@@ -10333,7 +10723,7 @@ function endGame(){
  let cr=win?4+(G.me-G.op>=14?1:0):tie?3:2;
  if(S.phase==='playoff'&&win)cr+=2;
  const lbl=G.label;
- const lb0=glList().slice(-1)[0];glAdd();sqNote(lb0); /* v2.16: if a record was added, keep the credits spent on upgrades for the stats upload (device key, not the save) */
+ const lb0=glList().slice(-1)[0];glAdd();sqNote(lb0);bxAdd(gm,go); /* v2.86: the box score of this hand-played game, in its own device key (bx.js) */ /* v2.16: if a record was added, keep the credits spent on upgrades for the stats upload (device key, not the save) */
  /* v1.84: the game log record goes in S right before the result is recorded, so the same save writes both */
  cr=afterGameRecord(win,tie&&S.phase==='reg',cr);
  S.last=(win?'W ':tie?'T ':'L ')+gm+'-'+go+' VS '+G.opp.name;save();try{saveNow()}catch(e){}gsClear(); sqKick(); /* v2.16: stats upload, after the save, never waits */ /* v1.77: the result is on disk, so the saved game goes */
@@ -11080,6 +11470,7 @@ function defScore(d,c){
  if(c.togo>=8)s+=.8*two+.1*Z-1*R;else if(c.togo<=3)s+=.6*R+.3*M-.8*two;
  if(c.los>=88)s+=.4*M-.6*two+.3*R;
  if(c.depth>=20)s+=.7*two-.6*R;else if(c.depth<=10)s+=.4*M+.4*R;
+ if(c.late>0)s+=.5*two-.4*R;else if(c.late<0)s+=.4*R-.3*two; /* t4: late in a half, the defense that leads sits back, the one that trails brings pressure */
  return s}
 function pickDef(){
  if(G)G.lh=null;   /* v2.56: the lean hint (see pickWeighted) */
@@ -11089,6 +11480,15 @@ function pickDef(){
  const cand=DEFD.map(d=>({d,s:defScore(d,c)+Math.random()*.3})).sort((a,b)=>b.s-a.s);
  if(k>0){if(Math.random()<Math.min(.75,k*.15))return cand[Math.random()<.7?0:1].d}
  else if(Math.random()<-k*.12)return cand[cand.length-1-(Math.random()<.5?1:0)].d; /* an easy defense sometimes makes a bad call */
+ return pickWeighted()}
+/* v2.22-t4: AUTO on the defense phone. It does not know the offense's play (that stays secret), so it scores only what the phone does know:
+   down, distance, field position, the clock and the score. Most picks follow the best two; the rest stay random so it is not predictable. */
+function pickSit(){
+ if(DEFFORCE)return DEFD.find(d=>d.id===DEFFORCE)||pickWeighted();
+ const hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock,ld=G.me-G.op;
+ const c={togo:Math.max(0,G.fd-G.los),los:G.los,depth:15,late:hr<=120&&ld?(ld>0?1:-1):0};
+ const cand=DEFD.map(d=>({d,s:defScore(d,c)+Math.random()*.3})).sort((a,b)=>b.s-a.s);
+ if(Math.random()<clamp(.55+.05*DK(),.25,.8))return cand[Math.random()<.65?0:1].d;
  return pickWeighted()}
 /* DISGUISE: before the snap the defense lines up in a "look" (the alignment of another scheme) and at the
    snap the defenders rotate into the scheme they really play (G.def). Roughly half the snaps are disguised.
@@ -11665,7 +12065,7 @@ function drawField(){
 /* v2.18: which still pose a player takes when he is not running: linemen in the 3-point stance and everyone else but the kicker in the 2-point ready stance before the snap; ready while a play is live; standing the rest of the time */
 function figStance(e){
  if(e.k==='K')return'stand';
- if(G.mode==='presnap')return e.k==='OL'||e.k==='DL'?'p3':(e.k==='QB'||e.k==='RB'||e.k==='WR'||e.k==='TE'||e.k==='LB'||e.k==='DB')?'ready':'stand';
+ if(G.mode==='presnap'||G.lvPre)return e.k==='OL'||e.k==='DL'?'p3':(e.k==='QB'||e.k==='RB'||e.k==='WR'||e.k==='TE'||e.k==='LB'||e.k==='DB')?'ready':'stand';
  return G.mode==='live'&&G.play&&G.play.phase!=='done'?'ready':'stand'}
 /* v2.18: the figure layer (#cfg) is cleared and given the device-pixel transform; the top layer (#ctp) gets the field transform. Called at the start of drawScene. FIG.R = device pixels per game unit (set by fit()). */
 function figBegin(){
@@ -11774,6 +12174,7 @@ function drawScene(){
   if(p&&p.runner===r&&p.phase==='run')o.ring='#fff';all.push([r,mc.c,mc.d,o])});
  for(const d of G.defs)all.push([d,oc.c,oc.d,p&&p.ret&&p.ret.car===d&&p.phase==='ret'?{ring:'#ff6b6b'}:undefined]);
  all.sort((a,b)=>(a[0].y+(a[0].fall!=null?.6:0))-(b[0].y+(b[0].fall!=null?.6:0))); /* v1.60: the tackled player is drawn on top of his tacklers */
+ if(G.lvPre&&G.dfOv)drawDefOv(); /* t3: the defense phone's own call, pre-snap */
  if(G.dfo){}else if(G.mode==='presnap')drawRoutes(.95,false);else if(p&&p.phase==='back')drawRoutes(.6,true);else if(p&&p.phase==='air')drawRoutes(.25,true); /* v2.58: a defense does not see the offense's routes */
  /* v2.18: three layers. The field and the routes are on #c (low resolution, as before); the players, the ball and the aim marks go on the figure layer #cfg (screen resolution); rings, numbers, bars, hints and every banner go on the top layer #ctp, so a banner still dims the players. cx points at the top layer from here until render() puts it back. */
  const low=cx,lay=figBegin();
@@ -11896,6 +12297,7 @@ function camTarget(){
 function camBehind(){return clamp(VW/2-9,15,Math.max(15,VW-35))}
 function update(dt){
  if(!G)return;G.t+=dt;if(LV.on)lvStep();
+ if(OL.on)lkPreTick(dt); /* t2: the offense's pre-snap stream (4 a second, at once when the formation changes) */
  for(const f of fx)f.life-=dt;fx=fx.filter(f=>f.life>0);
  cam.x+=(camTarget()-cam.x)*Math.min(1,dt*5);
  if(G.mode==='live'){if(G.dfo){const d2=dt*gameSpeed();dfoBefore(d2);updateLive(d2);if(G&&G.dfo)dfoAfter(d2)}else{updateLive(dt*gameSpeed());if(OL.on)lkTick(dt)}} /* v2.58: DEFENSE ONLY (TEST): the brain plays the offense before the frame, your defender is steered, then the checks (dfo.js) */
@@ -12006,7 +12408,7 @@ function ghUpdate(){
  const run=G.mode==='live'&&!G.pat&&!G.hold&&!G.dfo&&G.clock>0&&!gpFrozen();
  let dd,cls='dd';
  if(G.dfo)dd=G.dfo.n&&G.mode!=='banner'?dfoDD():'THEIR BALL';
- else if(G.poss==='opp')dd='THEIR BALL';
+ else if(G.poss==='opp'){if(G.online&&G.down){dd=G.pat?'TWO-POINT TRY':'THEIR '+ORD[Math.min(G.down,4)-1]+' & '+togo();if(!G.pat&&G.down>=4)cls='dd hot'}else dd='THEIR BALL'} /* t4: online, the defense banner carries the down and distance too */
  else if(G.mode==='patchoice'||(G.mode==='banner'&&G.bn&&/^TOUCHDOWN/.test(G.bn.t||''))){dd='TOUCHDOWN';cls='dd td'}
  else if(!G.sn&&!G.online&&!OL.on)dd='KICKOFF'; /* v2.46: until the first snap */
  else{dd=ORD[Math.min(G.down,4)-1]+' & '+togo();if(G.down>=4)cls='dd hot'}
@@ -12036,7 +12438,8 @@ function gpItems(){const a=[];if(!G)return a;
   if(d4)a.push(['PUNT'+kh('K'),()=>doKick('punt'),0,0]);
   if((d4||lk)&&fgDist()<=68)a.push(['FIELD GOAL '+Math.round(fgDist())+' YD'+(lk&&!d4?' - ENDS '+(lk==='half'?'HALF':'GAME'):'')+kh('F'),()=>doKick('fg'),0,0]);
   a.push([(d4?'GO FOR IT: RUN':'RUN')+kh('R'),()=>snap('run'),!d4,1]);a.push([(d4?'GO FOR IT: PASS':'PASS')+kh('P'),()=>snap('pass'),!d4,1]);
-  a.push(['CALL A PLAY'+(keyOn()?': '+callName()+' [C]':''),openCalls,0,0])}
+  a.push(['CALL A PLAY'+(keyOn()?': '+callName()+' [C]':''),openCalls,0,0]);
+  if(OL.on&&OL.wd)a.forEach((x,i)=>{if(i<a.length-1)x[0]=x[0].replace(/ \[[A-Z]\]$/,'')+' - LOCKED'})} /* t2: early on the field, the snap and the kicks wait for the defense's pick; CALL A PLAY stays open */
  else if(G.mode==='patchoice'){a.push(['KICK XP +1'+kh('1'),()=>startKickAim('xp'),1,0]);a.push(['GO FOR 2'+kh('2'),goForTwo,0,0])}
  return a}
 let GPI=[];
@@ -12173,6 +12576,6 @@ function fsTry(){if(fsTried)return;if(!(coarse()&&innerHeight>innerWidth))return
 document.addEventListener('pointerup',fsTry,{capture:true});
 UI.ready=true;fit();try{pbList()}catch(e){}openMenu();olBoot();ttlShow();setTimeout(()=>{try{pbSync('start')}catch(e){}},3000);   /* v2.53: the one playbook is read (or merged from the saves, first run) before any league loads; HOME is the permanent title screen */
 requestAnimationFrame(frame);
-window.__pp={lgLabel,stdConsGi,runnerStep,rpSend,RP,zlSet,zlOn,hmCtCopy,hmCtInner,hmCtTeams,buildReport,lnXApply,pbLostOk,pbSync,pbPlan,pbLost,pbRestore,pbAskDo,pbAskHtml,pbLostHtml,pbList,pbFlush,pbMerge,pbText,PBK,saveAudit,saveUpdate,SVU,acAdopt,rdVis,foSetSel,foDressT,hmStartCloud,acLoadList,ACC,FIG,PERF,perfTick,hsAcctInner,lgPvSet,lgRkT,lgRk,lgBracket,LNK,DD,dTrk,dSpd,dReact,dSack,dDisg,pickDef,LGSTD,dfCard,LF,lfFull,lfOn,lfDraw,lfStep,lfSave,lfTap,lfDepthOK,lfDepthOpen,lfDepthSave,lfDepthDraw,lfEntries,FULL_RULES,xoOn,xoDraw,xoStart,xoCall,xoFinish,xoCanUp,xoUpTap,xoHint,xoSurplus,xoAutoCut,xoDcOf,xoFull,rrFill,stdFitTeam,openHome,DFO_SK,dfoStart,dfoPtr,dfoEnd,dfoDD,dfoCalled,DFO_N,dfoPbk,BRAIN,dfoObsPre,dfoObsLive,hmOpen,xexOpen,hsSetTab,hsInfo,hsSetTabs,pbList,pbMerge,PBK,HS,lgCol,lgColOk,czColWarn,xhQuick,XH,xhLeave,RUNU:()=>RUNU,xhQsPulse,scoreTD,confetti,roar,buzz,sndSet,bzSet,sfx,ttlShow,hpCards,hbInk,COLORS,cssK,rsz,kickFull,KN,cancelR,gpItems,keyOn,hmBks,whiteLook,pickSix,gsLine,ghUpdate,stdLookBack,stdCfgOf,stdOrder,hmRename,hmDraft,hmMake,hmShape,hmStart,hmName,hmNew,lgStand,lgOpenStand,lgPoTie,lgSimMine,openSet,persRec,persOpen,persTake,PERS,PERS_N,scoutPhrases,scoutTxt,SCOUT_T,defLean,defBlitz,pickWeighted,memLean,memAdd,DEFD,styOpp,styNorm,newFranchise,renderHub,drvPref,openExh,v24Set,setPresnap,EXHset:v=>{EXH=v},mkOpp,pop,toLeft,toCan,toTl,doTimeout,hitGo,hitOn,hitTint,HIT,hitShake,oppTimeouts,figFront,figFMake,figSide,fgFrontSolve,fgFrontDraw,FIGX,FRB,DS_SC,hmPlay,exportCode,bkUnpack,bkCommit,lnMenu,lnLeave,lnFlush,lnBuy,lnPlayLabel,lnHubClick,lnOpen,lnWatch,lnUnwatch,lnAfterGame,lnPlayGo,lnSimGo,lnWaitHub,LN:LNK,LNC,CG,ACC,acSignIn,acSignOut,acFinishRedirect,acRow,acSaveRow,acCreate,hmStartCloud,acLoadList,acOpenCloud,acRows,acMark,acHint,acEmail,lnEnter,lnTakeover,LNA,lnAdv,lnIsCommish,lnSimMine,lnAdvHtml,lnDerive,lnPull,lnFind,lnJoin,lnShape,lnCur,lnLast,lnWeeksOf,lnLocalize,lnKeepLocal,lnPanel,lnJoinHtml,FULL,LGFULL,gsResume,LGD,simOppDrv,drvOn,drvSet,drvCtx,drvMix,drvRng,LGE,bkPack,bkShape,bkInfo,STD,STD_RULES,STD_CFG,stdView,stdSync,stdAttach,stdDerive,stdDraft,stdNew,stdRt,stdGame,stdPoPairs,stdFinishWeek,stdEndRegular,stdPoRound,stdSimRestPo,stdSimMy,stdNewSeason,openRoster,RR,rrInjLine,rrYours,rrList,rrCard,rrHand,stdStars,stdStandIn,stdFitTeam,stdSnap,stdYourSet,STD_POS,hmInj,stdTarget,stdCanUp,stdBuy,lgSimMy,lgAfterGame,lgSeasonEnd,lgSync,lgRt,hbOff,hbBuy,hbHub,upCost,migrate,slotInfo,sqNote,gsWrite,gsPeek,gsMatch,gsRead,newSeason,SAVE_VERSION,odCut,halfDue,timeUp,startMyDrive,pvIsOn,pvSet,PS,PKW,parkWant,parkRun,parkSkip,parkEnd,parkZ,parkCam,parkShot,PARK_MS,PK,parkBuild,parkDraw,figBmp,FIG,SPR_SCALE,figStance,shK,fgSolve,drawP,drawBall,flGet,flSet,fl:{pic:flPic,K:FLK,C:FLC,wear:flWear,names:FL_NAMES},oppDrive,simOpp,PBP,pbpShow,pbpSkip,pbpGo,pbpBtn,upSpent,upSh:upShift,upShift,stdRelief,stdSetRelief,stdCostR,stdOppLine,RELIEF_SLOPE,RELIEF_CAP,STD_NEAR,teamPower,stdLeagueAvg,stdPower,stdCost,stdSpent,stdRatingsOf,UPSHIFT,UPCAP,LK,LV,lkUp,lkEnc,lkDec,lvStep,lvHold,lvGhost,lkEnts,czWarn,lgNextOpp,afSet,OLN_D,OLN_L,defaultUni,outlineRule,uniFix,jClose,dE76,cRat,rLum,cbSim,awayUni,oppAlt,unisSet,afIsOn,unis:()=>RUNU,formation,gpOpen,gpTap,sc,tn,cam:()=>cam,vw:()=>VW,gpKick,camBehind,gpClose,pzOpen,pzClose,pzEsc,cbRect,ghUpdate,goForTwo,gpOn:()=>GPL.on,pzOn:()=>GPZ.on,cbSide:()=>CBS,geo:()=>GEO,gi:()=>GI,BOK,ST,openBook,boDraw,lgStand,lgSubs,drawDefCard,ddLayout,dcCardCanvas,dcCacheClear,DEFD,FM,UI,SHL,shDraw,hmTab,fit,show,hpOpen,rpOpen,cgOpen,bkOpenImport,dcAsk,gsAsk,showSeasonEnd,showHalf,foPlay,foOpen,foDress,foPaint,foBack,foSimShow,FO,openSet,openCoach,openExh,openLook,openHelp,OL,olSend,olTick,olRcPack,rcLines,dtSet,dtIsOn,recap:()=>G&&G.recap,nmRoster,nmMore,HOME,turn:()=>TURN.on,upOn,upSet,isIOS,intercept,RET,glAdd,glBuild,glText,glLogText,glModel,glRating,glOpen,glClose,GL:()=>GL,afterScore,safety,turnover,secondHalf,dcPickStyle,defcall:()=>dcIsOn(),setDefcall:dcSet,dc:()=>({on:DC.on,sel:DC.sel,start:DC.start}),dcGo,dcSelect,dcFactors,dcTend,dcFam:DC_FAM,DEFD,simOpp,oppPossession,speed:()=>{const m=gameSpeed();return{cur:spdN,n:spdN,mult:m,step:SPD_STEP[spdN-1]}},spdMul:SPD_MUL,spdStep:SPD_STEP,czSetColor,czRedraw,czDraw,FIGPV,figPv,setSpeed:spdSet,xpOpen,xpOn:()=>XP.on,gsHas,hints:()=>Object.assign({},hnGet()),hintStr:hnStr,helpOpen:hpOpen,helpClose:hpClose,helpOn:()=>HP.on,TK,resolveCatch,zoneStep,floatF,airSpd,simOpp,getSprite,sx,sy,DX,ctrl:()=>ctrl,pt,rot:()=>ROT,fit,setInsets,insets,version:APP_VERSION,buildReport,openReport:rpOpen,closeReport:rpClose,snapInfo,resumeGame:gsResume,saveNow,updateCheck:nvCheck,setRotPref,renderHub,updCtl,lateKick,NFLC,lgNew,lgSimMine,lgMake,lgOpenStand,openMenu,renderHome,HOME,delSlot,rdIdx,loadSlot,lgPoGames,lgCfg,lgSchedule,lgSeedPO,lgOrder,lgStand,setDef:id=>{DEFFORCE=id||null},setLook:id=>{LOOKFORCE=id||null},DEFD,openCalls,setRoutes,callPlay,openDesigner,routePath,playToRoute,DS:()=>DS,spriteGrid,defaultUni,resetSprites,dress,S:()=>S,G:()=>G,update,snap,camX:()=>cam.x,throwTo,throwAt,kickFire,startKickAim,predictRec,aimLanding,doKick,juke,startGame,newFranchise,endGame,setCtrl:c=>Object.assign(ctrl,c),sim:simOpp,render,renderHub,tiltV2:on=>{DC_TILT_V2=!!on;LGD.tiltV2(on)},tiltTable:()=>DC_T,dcAutoCall,lgPoTie,lgPoCoin,sty:t=>typeof t==='number'?styTeam(t):t&&typeof t==='object'?styNorm(t.sty):null,styNorm,wdFix,lgUni,jClose,olUni,czSet,czWd,czRebuild,czUnis,czUniK,czOwnOf,czEditsOf,czSleeveSame,kpPost,KP,fgPal,fgDraw,figMake,styFix,styGive,styMake,styClass,styOpp,styMine,STY_CLS,LG,lgFit,shTop,foPaintAll,foRes,foFitNames,shNavFit,FO_POS,figPv,throwSpd};
+window.__pp={dcSel:v=>{DC.sel=v},pickSit,lkTagSync,lkStatus,olRoute,fxl:()=>fx,lgLabel,stdConsGi,runnerStep,rpSend,RP,zlSet,zlOn,hmCtCopy,hmCtInner,hmCtTeams,buildReport,lnXApply,pbLostOk,pbSync,pbPlan,pbLost,pbRestore,pbAskDo,pbAskHtml,pbLostHtml,pbList,pbFlush,pbMerge,pbText,PBK,saveAudit,saveUpdate,SVU,acAdopt,rdVis,foSetSel,foDressT,hmStartCloud,acLoadList,ACC,FIG,PERF,perfTick,hsAcctInner,lgPvSet,lgRkT,lgRk,lgBracket,LNK,DD,dTrk,dSpd,dReact,dSack,dDisg,pickDef,LGSTD,dfCard,LF,lfFull,lfOn,lfDraw,lfStep,lfSave,lfTap,lfDepthOK,lfDepthOpen,lfDepthSave,lfDepthDraw,lfEntries,FULL_RULES,xoOn,xoDraw,xoStart,xoCall,xoFinish,xoCanUp,xoUpTap,xoHint,xoSurplus,xoAutoCut,xoDcOf,xoFull,rrFill,stdFitTeam,openHome,DFO_SK,dfoStart,dfoPtr,dfoEnd,dfoDD,dfoCalled,DFO_N,dfoPbk,BRAIN,dfoObsPre,dfoObsLive,hmOpen,xexOpen,hsSetTab,hsInfo,hsSetTabs,pbList,pbMerge,PBK,HS,lgCol,lgColOk,czColWarn,xhQuick,XH,xhLeave,RUNU:()=>RUNU,xhQsPulse,scoreTD,confetti,roar,buzz,sndSet,bzSet,sfx,ttlShow,hpCards,hbInk,COLORS,cssK,rsz,kickFull,KN,cancelR,gpItems,keyOn,hmBks,whiteLook,pickSix,gsLine,ghUpdate,stdLookBack,stdCfgOf,stdOrder,hmRename,hmDraft,hmMake,hmShape,hmStart,hmName,hmNew,lgStand,lgOpenStand,lgPoTie,lgSimMine,openSet,persRec,persOpen,persTake,PERS,PERS_N,scoutPhrases,scoutTxt,SCOUT_T,defLean,defBlitz,pickWeighted,memLean,memAdd,DEFD,styOpp,styNorm,newFranchise,renderHub,drvPref,openExh,v24Set,setPresnap,EXHset:v=>{EXH=v},mkOpp,pop,toLeft,toCan,toTl,doTimeout,hitGo,hitOn,hitTint,HIT,hitShake,oppTimeouts,figFront,figFMake,figSide,fgFrontSolve,fgFrontDraw,FIGX,FRB,DS_SC,hmPlay,exportCode,bkUnpack,bkCommit,lnMenu,lnLeave,lnFlush,lnBuy,lnPlayLabel,lnHubClick,lnOpen,lnWatch,lnUnwatch,lnAfterGame,lnPlayGo,lnSimGo,lnWaitHub,LN:LNK,LNC,CG,ACC,acSignIn,acSignOut,acFinishRedirect,acRow,acSaveRow,acCreate,hmStartCloud,acLoadList,acOpenCloud,acRows,acMark,acHint,acEmail,lnEnter,lnTakeover,LNA,lnAdv,lnIsCommish,lnSimMine,lnAdvHtml,lnDerive,lnPull,lnFind,lnJoin,lnShape,lnCur,lnLast,lnWeeksOf,lnLocalize,lnKeepLocal,lnPanel,lnJoinHtml,FULL,LGFULL,gsResume,LGD,simOppDrv,drvOn,drvSet,drvCtx,drvMix,drvRng,LGE,bkPack,bkShape,bkInfo,STD,STD_RULES,STD_CFG,stdView,stdSync,stdAttach,stdDerive,stdDraft,stdNew,stdRt,stdGame,stdPoPairs,stdFinishWeek,stdEndRegular,stdPoRound,stdSimRestPo,stdSimMy,stdNewSeason,openRoster,RR,rrInjLine,rrYours,rrList,rrCard,rrHand,stdStars,stdStandIn,stdFitTeam,stdSnap,stdYourSet,STD_POS,hmInj,stdTarget,stdCanUp,stdBuy,lgSimMy,lgAfterGame,lgSeasonEnd,lgSync,lgRt,hbOff,hbBuy,hbHub,upCost,migrate,slotInfo,sqNote,gsWrite,gsPeek,gsMatch,gsRead,newSeason,SAVE_VERSION,odCut,halfDue,timeUp,startMyDrive,pvIsOn,pvSet,PS,PKW,parkWant,parkRun,parkSkip,parkEnd,parkZ,parkCam,parkShot,PARK_MS,PK,parkBuild,parkDraw,figBmp,FIG,SPR_SCALE,figStance,shK,fgSolve,drawP,drawBall,flGet,flSet,fl:{pic:flPic,K:FLK,C:FLC,wear:flWear,names:FL_NAMES},oppDrive,simOpp,PBP,pbpShow,pbpSkip,pbpGo,pbpBtn,upSpent,upSh:upShift,upShift,stdRelief,stdSetRelief,stdCostR,stdOppLine,RELIEF_SLOPE,RELIEF_CAP,STD_NEAR,teamPower,stdLeagueAvg,stdPower,stdCost,stdSpent,stdRatingsOf,UPSHIFT,UPCAP,LK,LV,lkUp,lkEnc,lkDec,lvStep,lvHold,lvGhost,lkEnts,czWarn,lgNextOpp,afSet,OLN_D,OLN_L,defaultUni,outlineRule,uniFix,jClose,dE76,cRat,rLum,cbSim,awayUni,oppAlt,unisSet,afIsOn,unis:()=>RUNU,formation,gpOpen,gpTap,sc,tn,cam:()=>cam,vw:()=>VW,gpKick,camBehind,gpClose,pzOpen,pzClose,pzEsc,cbRect,ghUpdate,goForTwo,gpOn:()=>GPL.on,pzOn:()=>GPZ.on,cbSide:()=>CBS,geo:()=>GEO,gi:()=>GI,BOK,ST,openBook,boDraw,lgStand,lgSubs,drawDefCard,ddLayout,dcCardCanvas,dcCacheClear,DEFD,FM,UI,SHL,shDraw,hmTab,fit,show,hpOpen,rpOpen,cgOpen,bkOpenImport,dcAsk,gsAsk,showSeasonEnd,showHalf,foPlay,foOpen,foDress,foPaint,foBack,foSimShow,FO,openSet,openCoach,openExh,openLook,openHelp,OL,olSend,olTick,olRcPack,rcLines,dtSet,dtIsOn,recap:()=>G&&G.recap,nmRoster,nmMore,HOME,turn:()=>TURN.on,upOn,upSet,isIOS,intercept,RET,glAdd,glBuild,glText,glLogText,glModel,glRating,glOpen,glClose,GL:()=>GL,afterScore,safety,turnover,secondHalf,dcPickStyle,defcall:()=>dcIsOn(),setDefcall:dcSet,dc:()=>({on:DC.on,sel:DC.sel,start:DC.start}),dcGo,dcSelect,dcFactors,dcTend,dcFam:DC_FAM,DEFD,simOpp,oppPossession,speed:()=>{const m=gameSpeed();return{cur:spdN,n:spdN,mult:m,step:SPD_STEP[spdN-1]}},spdMul:SPD_MUL,spdStep:SPD_STEP,czSetColor,czRedraw,czDraw,FIGPV,figPv,setSpeed:spdSet,xpOpen,xpOn:()=>XP.on,gsHas,hints:()=>Object.assign({},hnGet()),hintStr:hnStr,helpOpen:hpOpen,helpClose:hpClose,helpOn:()=>HP.on,TK,resolveCatch,zoneStep,floatF,airSpd,simOpp,getSprite,sx,sy,DX,ctrl:()=>ctrl,pt,rot:()=>ROT,fit,setInsets,insets,version:APP_VERSION,buildReport,openReport:rpOpen,closeReport:rpClose,snapInfo,resumeGame:gsResume,saveNow,updateCheck:nvCheck,setRotPref,renderHub,updCtl,lateKick,NFLC,lgNew,lgSimMine,lgMake,lgOpenStand,openMenu,renderHome,HOME,delSlot,rdIdx,loadSlot,lgPoGames,lgCfg,lgSchedule,lgSeedPO,lgOrder,lgStand,setDef:id=>{DEFFORCE=id||null},setLook:id=>{LOOKFORCE=id||null},DEFD,openCalls,setRoutes,callPlay,openDesigner,routePath,playToRoute,DS:()=>DS,spriteGrid,defaultUni,resetSprites,dress,S:()=>S,G:()=>G,update,snap,camX:()=>cam.x,throwTo,throwAt,kickFire,startKickAim,predictRec,aimLanding,doKick,juke,startGame,newFranchise,endGame,setCtrl:c=>Object.assign(ctrl,c),sim:simOpp,render,renderHub,tiltV2:on=>{DC_TILT_V2=!!on;LGD.tiltV2(on)},tiltTable:()=>DC_T,dcAutoCall,lgPoTie,lgPoCoin,sty:t=>typeof t==='number'?styTeam(t):t&&typeof t==='object'?styNorm(t.sty):null,styNorm,wdFix,lgUni,jClose,olUni,czSet,czWd,czRebuild,czUnis,czUniK,czOwnOf,czEditsOf,czSleeveSame,kpPost,KP,fgPal,fgDraw,figMake,styFix,styGive,styMake,styClass,styOpp,styMine,STY_CLS,LG,lgFit,shTop,foPaintAll,foRes,foFitNames,shNavFit,FO_POS,figPv,throwSpd};
 })();
 </script></body></html>
