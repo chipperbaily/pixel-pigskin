@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin ADMIN v0.24</title>
+<title>Pixel Pigskin ADMIN v0.26</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -307,7 +307,7 @@ var CLOUD_CONFIG = {apiKey:"AIzaSyAp3vPyxdsRs7LRcc_iPQRQVNDXJ9W6GUI",authDomain:
 var SDK_BASE = 'https://www.gstatic.com/firebasejs/';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var APP_NAME = 'hq-admin';
-var ADMIN_VERSION = '0.24';
+var ADMIN_VERSION = '0.26';
 var FREE = {reads:50000, writes:20000, deletes:20000, gib:1};       /* the Spark (free) plan, as assumed: the Firebase console Usage page has the real numbers */
 var REP_LIMIT = 50, BAL_CAP = 10000, PAGE = 500, QUIET_DAYS = 14, WEEK_BX_MAX = 39000, DOC_MAX = 1048576;
 var LINKS = {
@@ -316,7 +316,7 @@ var LINKS = {
   data: 'https://console.firebase.google.com/project/pixel-pigskin/firestore/data',
   rules: 'https://console.firebase.google.com/project/pixel-pigskin/firestore/rules'
 };
-var TABS = [['reports', 'REPORTS'], ['balance', 'BALANCE'], ['leagues', 'LEAGUES AND LOGINS'], ['health', 'HEALTH']];
+var TABS = [['reports', 'REPORTS'], ['balance', 'BALANCE'], ['leagues', 'LEAGUES AND LOGINS'], ['health', 'HEALTH'], ['library', 'LIBRARY']];
 
 /* ---------- small helpers (the page is built from text nodes only: a strange name in the cloud can never run as code) ---------- */
 function add(n, kids){
@@ -395,6 +395,136 @@ function errText(e){
   if (k === 'net') return 'The connection to the cloud failed. Check the internet connection and try again.';
   return 'The cloud reported a problem.' + (e && e.message ? ' (' + cut(e.message, 160) + ')' : '');
 }
+
+/* ---------- the route tree, route drawing and the game's standard library (NFLC): copied from HQ's PLAYBOOK code (part-playbook.js), which copies the game's pd.js ---------- */
+var PB = (function(){
+  var RT = [{t:'flat',n:'1',l:'FLAT',d:10},{t:'slant',n:'2',l:'SLANT',d:9},{t:'comeback',n:'3',l:'COMEBACK',d:14},{t:'curl',n:'4',l:'CURL',d:10},{t:'out',n:'5',l:'OUT',d:10},{t:'in',n:'6',l:'IN',d:10},
+    {t:'corner',n:'7',l:'CORNER',d:12},{t:'post',n:'8',l:'POST',d:12},{t:'go',n:'9',l:'GO',d:22},{t:'hitch',n:'0',l:'HITCH',d:6},{t:'block',n:'B',l:'BLOCK',d:0}];
+  var RTD = {}; RT.forEach(function(r){ RTD[r.t] = r; });
+  var PL = ['WR 1', 'WR 2', 'WR 3', 'RB', 'TE'], RC = ['#4ee08a', '#4ea3ff', '#ffd400', '#ff7ad9', '#c792ff'];
+  var BASE = [[-1, 5], [-1, 35], [-1, 28], [-5, 15.5], [-1, 11]];
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  /* route tree -> points. Break direction: "outside" is toward the nearest sideline, FLIP reverses it */
+  function routePath(sp, x, y){
+    var D = sp.d, o = (y < 20 ? -1 : 1) * (sp.f ? -1 : 1), pts = [], cont = true, px = x, py = y;
+    function add(dx, dy){ px += dx; py = clamp(py + dy, 2, 38); pts.push({x:px, y:py}); }
+    switch (sp.t){
+      case 'go': add(D, 0); break;
+      case 'flat': add(1.5, 0); add(1.5, o * D); break;
+      case 'slant': add(2, 0); add(D * .8, -o * D * .5); break;
+      case 'hitch': add(D, 0); add(-1.5, 0); cont = false; break;
+      case 'curl': add(D, 0); add(-3.5, -o * 1.5); cont = false; break;
+      case 'comeback': add(D, 0); add(-4.5, o * 3); cont = false; break;
+      case 'out': add(D, 0); add(0, o * 8); break;
+      case 'in': add(D, 0); add(0, -o * 12); break;
+      case 'corner': add(D, 0); add(8, o * 9); break;
+      case 'post': add(D, 0); add(10, -o * 6); break;
+      default: cont = false;
+    }
+    return {pts:pts, cont:cont};
+  }
+  function mkSpec(t, x, y){ return {x:x, y:y, t:t, d:RTD[t].d, f:0}; }
+  /* an entry of a play is a route type, or [type, depth, flip] */
+  function mkPlay(name, a){ return {name:name, p:a.map(function(e, i){ var t = Array.isArray(e) ? e[0] : e, d = Array.isArray(e) ? e[1] : 0, f = Array.isArray(e) ? e[2] : 0, s = mkSpec(t, BASE[i][0], BASE[i][1]); if (d) s.d = d; if (f) s.f = 1; return s; }) }; }
+  /* WR 1 (wide left), WR 2 (wide right), WR 3 (right slot), RB, TE (left, next to the tackle) */
+  var NFLC = [
+    mkPlay('SMASH',[['hitch',6],['hitch',6],['corner',12],'flat',['corner',12]]),
+    mkPlay('FOUR VERTS',[['go',22],['go',22],['go',22],'flat',['go',20]]),
+    mkPlay('MESH',[['go',22],['hitch',6],['in',5],'flat',['in',6]]),
+    mkPlay('CURL FLAT',[['curl',12],['curl',12],'flat','flat','flat']),
+    mkPlay('STICK',[['go',22],['go',22],['flat',8],['flat',8],['hitch',5]]),
+    mkPlay('LEVELS',[['in',13],['go',22],'flat','flat',['in',6]]),
+    mkPlay('FLOOD',[['post',12],['corner',14],['out',8],['flat',6,1],['in',5]]),
+    mkPlay('DAGGER',[['curl',10],['in',15],['go',22],'flat',['go',18]]),
+    mkPlay('YANKEE',[['post',14],['in',16],['hitch',6],'flat',['hitch',6]]),
+    mkPlay('QUICK SLANTS',[['slant',9],['slant',9],['slant',7],'flat',['hitch',5]]),
+    mkPlay('HITCHES',[['hitch',6],['hitch',6],['hitch',6],'flat',['hitch',5]]),
+    mkPlay('SAIL',[['go',22],['out',10],['corner',14],'flat',['out',6]]),
+    mkPlay('DRIVE',[['in',6],['in',12],['curl',10],'flat',['hitch',5]]),
+    mkPlay('DOUBLE POST',[['post',14],['post',14],['go',22],'flat',['curl',8]]),
+    mkPlay('WHEEL',[['curl',10],['curl',10],['out',8],['go',16],['hitch',5]]),
+    mkPlay('COMEBACKS',[['comeback',16],['comeback',16],['comeback',14],'flat',['curl',8]]),
+    mkPlay('TE SEAM',[['out',8],['out',8],['curl',9],'flat',['go',22]]),
+    mkPlay('CORNER POST',[['corner',14],['post',14],['hitch',6],'flat',['in',8]]),
+    mkPlay('DEEP CROSS',[['in',14],['in',10],['go',22],'flat',['curl',8]]),
+    mkPlay('CURL COMEBACK',[['curl',14],['comeback',16],['curl',10],'flat',['out',6]]),
+    mkPlay('HAIL MARY',[['go',30],['go',30],['go',28],['go',22],['go',26]]),
+    mkPlay('BUBBLE SCREEN',['block','block',['flat',3],'flat','block']),
+    mkPlay('SLANT AND GO',[['go',22],['slant',8],['slant',8],'flat',['hitch',5]]),
+    /* v1.59 */
+    mkPlay('TRIPS BUNCH',[['out',8],['slant',8],['curl',10],'flat',['hitch',5]]),
+    mkPlay('SCISSORS',[['post',14],['corner',14],['in',8],'flat',['curl',8]]),
+    mkPlay('DRAGON',[['in',12],['go',22],['out',10],['flat',6,1],['in',6]]),
+    mkPlay('DOUBLE MOVE',[['go',22],['comeback',14],['out',10],'flat',['hitch',5]]),
+    mkPlay('SHALLOW',[['in',5],['in',5],['in',8],['flat',4],['in',5]]),
+    mkPlay('OUT AND UP',[['out',8],['go',24],['out',8],'flat',['go',20]]),
+    mkPlay('BOOT',[['go',22],['flat',6,1],['in',10],['curl',6],['out',8]]),
+    mkPlay('TE SCREEN',['block','block','block','flat',['flat',3]]),
+    mkPlay('FADE STOP',[['go',16],['hitch',10],['go',16],'flat',['hitch',8]]),
+    mkPlay('POST WHEEL',[['post',12],['curl',10],['go',16],['go',18],['out',8]]),
+    mkPlay('ALL CURLS',[['curl',12],['curl',12],['curl',10],['curl',6],['curl',8]]),
+    mkPlay('ALL OUTS',[['out',10],['out',10],['out',8],['flat',6],['out',8]])
+  ];
+  /* a play read from a game save: kept only when it can be drawn (five specs, known route types, numbers in range) */
+  function cleanPlay(q){
+    if (!q || typeof q.name !== 'string' || !Array.isArray(q.p) || !q.p.length) return null;
+    var out = [];
+    for (var i = 0; i < 5; i++){
+      var s = q.p[i];
+      if (!s && i === 4) s = mkSpec('curl', BASE[4][0], BASE[4][1]);           /* plays saved before the tight end was added get a TE curl, as on the phone */
+      if (!s || !RTD[s.t] || !isNum(s.x) || !isNum(s.y) || !isNum(s.d)) return null;
+      out.push({x:clamp(s.x, -12, 30), y:clamp(s.y, 0, 40), t:s.t, d:clamp(s.d, 0, 40), f:s.f ? 1 : 0});
+    }
+    return {name:q.name.slice(0, 14), p:out};
+  }
+  function savePlays(save){
+    if (!save || !Array.isArray(save.plays)) return [];
+    var r = []; save.plays.forEach(function(q){ var c = cleanPlay(q); if (c) r.push(c); }); return r;
+  }
+  /* HQ 0.12: grouped by the depth most of the routes reach (the median route depth): QUICK up to 6 yards, MEDIUM up to 14, DEEP beyond; SCREEN: blockers and a short throw.
+     Blockers and the running back (the 4th spot) do not count. A flat run by a receiver counts as a 2 yard route: its stored depth is how far it runs sideways, not how deep it goes. */
+  function routeDepths(p){ var r = []; p.p.forEach(function(s, i){ if (s.t === 'block' || i === 3) return; r.push(s.t === 'flat' ? 2 : s.d); }); return r.sort(function(a, b){ return a - b; }); }
+  function deepest(p){ var r = routeDepths(p); return r.length ? r[r.length - 1] : 0; }
+  function reach(p){ var r = routeDepths(p); if (!r.length) return 0; var h = r.length >> 1; return r.length % 2 ? r[h] : (r[h - 1] + r[h]) / 2; }
+  function kind(p){
+    if (/SCREEN/.test(p.name) || p.p.filter(function(s){ return s.t === 'block'; }).length >= 2) return 'SCREEN';
+    var d = reach(p); return d <= 6 ? 'QUICK' : (d <= 14 ? 'MEDIUM' : 'DEEP');
+  }
+  function sv(tag, attrs, kids){
+    var n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    if (attrs) Object.keys(attrs).forEach(function(k){ n.setAttribute(k, attrs[k]); });
+    if (kids) kids.forEach(function(c){ n.appendChild(c); });
+    return n;
+  }
+  /* the diagram: offense moves to the right, the blue line is the line of scrimmage, five linemen, the QB in white, receivers 1 to 5 in the phone's colors */
+  function diagram(play, W, H, big){
+    var X = function(v){ return (v + 9.5) * W / 33; }, Y = function(v){ return v * H / 40; }, k = big ? 2.2 : 1;
+    var svg = sv('svg', {viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, class:'pbdia', role:'img',
+      'aria-label':play.name + ': ' + play.p.map(function(s, i){ return PL[i] + ' ' + RTD[s.t].l.toLowerCase(); }).join(', ')});
+    svg.appendChild(sv('rect', {x:0, y:0, width:W, height:H, fill:'#2e7d32'}));
+    for (var j = 1; j < 7; j += 2) svg.appendChild(sv('rect', {x:X(-9.5 + j * 5), y:0, width:5 * W / 33, height:H, fill:'#2a7030'}));
+    svg.appendChild(sv('rect', {x:X(0) - k / 2 - .5, y:0, width:k + 1, height:H, fill:'#4aa3ff'}));
+    [14, 17, 20, 23, 26].forEach(function(y){ svg.appendChild(sv('rect', {x:X(-1) - 2.5 * k, y:Y(y) - 2.5 * k, width:5 * k, height:5 * k, fill:'#8a97c8'})); });
+    svg.appendChild(sv('rect', {x:X(-5) - 2.5 * k, y:Y(20) - 2.5 * k, width:5 * k, height:5 * k, fill:'#f4f4f8'}));
+    play.p.forEach(function(s, i){
+      var r = routePath(s, s.x, s.y), g = sv('g', {'data-rcv':i, stroke:RC[i], fill:RC[i]});
+      if (r.pts.length){
+        var d = 'M' + X(s.x).toFixed(1) + ' ' + Y(s.y).toFixed(1), px = X(s.x), py = Y(s.y), lx = px, ly = py;
+        r.pts.forEach(function(p){ px = lx; py = ly; lx = X(p.x); ly = Y(p.y); d += ' L' + lx.toFixed(1) + ' ' + ly.toFixed(1); });
+        g.appendChild(sv('path', {d:d, fill:'none', 'stroke-width':1.6 * k, 'stroke-linejoin':'round'}));
+        var a = Math.atan2(ly - py, lx - px), z = 4 * k;
+        if (r.cont) g.appendChild(sv('polygon', {points:[[lx + Math.cos(a) * z, ly + Math.sin(a) * z], [lx + Math.cos(a + 2.5) * z, ly + Math.sin(a + 2.5) * z], [lx + Math.cos(a - 2.5) * z, ly + Math.sin(a - 2.5) * z]].map(function(q){ return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '), stroke:'none'}));
+        else g.appendChild(sv('line', {x1:(lx + Math.cos(a + 1.571) * 3.5 * k).toFixed(1), y1:(ly + Math.sin(a + 1.571) * 3.5 * k).toFixed(1), x2:(lx + Math.cos(a - 1.571) * 3.5 * k).toFixed(1), y2:(ly + Math.sin(a - 1.571) * 3.5 * k).toFixed(1), 'stroke-width':1.6 * k}));
+      } else g.appendChild(sv('rect', {x:(X(s.x) + 4 * k).toFixed(1), y:(Y(s.y) - 4 * k).toFixed(1), width:2 * k, height:8 * k, stroke:'none'}));      /* a blocker: a short bar in front */
+      g.appendChild(sv('rect', {x:(X(s.x) - 2.5 * k).toFixed(1), y:(Y(s.y) - 2.5 * k).toFixed(1), width:6 * k, height:6 * k, stroke:'none'}));
+      if (big){ var t = sv('text', {x:(X(s.x) - 2.5 * k).toFixed(1), y:(Y(s.y) - 7).toFixed(1), fill:RC[i], stroke:'none', 'font-size':13, 'font-weight':700, 'text-anchor':'middle'}); t.textContent = String(i + 1); g.appendChild(t); }
+      svg.appendChild(g);
+    });
+    return svg;
+  }
+  return {RT:RT, RTD:RTD, PL:PL, RC:RC, BASE:BASE, routePath:routePath, mkPlay:mkPlay, lib:NFLC, seed:function(){ return [mkPlay('QUICK SLANTS', ['slant', 'slant', 'slant', 'flat', 'hitch']), mkPlay('FOUR GOS', ['go', 'go', 'go', 'flat', 'go']), mkPlay('CURL FLAT', ['curl', 'curl', 'out', 'flat', 'flat']), mkPlay('DEEP SHOTS', ['post', 'corner', 'go', 'hitch', 'curl'])]; },
+    savePlays:savePlays, kind:kind, deepest:deepest, reach:reach, diagram:diagram};
+})();
 
 /* ---------- state ---------- */
 function fresh(){ return {
@@ -721,7 +851,8 @@ function vBalance(main){
   if (b.status === 'idle') return add(main, el('p', {class:'note', id:'balIdle'}, 'Nothing loaded yet. Pick a source above.'));
   if (loading) return add(main, el('div', {class:'msg warn', id:'balBusy', role:'status'}, b.src === 'cloud' ? 'Reading the games... ' + b.progress + ' so far.' : 'Reading the file...'));
   if (b.status === 'refused') return add(main, el('div', {class:'msg err', id:'balRefused', role:'alert'}, [el('b', null, 'THE CLOUD DOES NOT SHOW THE GAMES TO THIS ACCOUNT YET'),
-    el('p', null, 'The gameStats collection can only be written by the phones; reading it needs an owner-only read rule, which is not published (or this is not the owner account). Until then use OPEN A FILE with the export tool\'s CSV or JSONL.')]));
+    el('p', null, 'The gameStats collection can only be written by the phones; reading it needs an owner-only read rule, which is not published (or this is not the owner account). Until then use OPEN A FILE with the export tool\'s CSV or JSONL.'),
+    el('p', null, ['If you are the owner: the rule names one account id. THE ID OF THE ACCOUNT SIGNED IN HERE IS ', el('b', {id:'balUid', style:'user-select:all;word-break:break-all'}, str(state.auth.uid, '?')), '. Put exactly this in statsOwnerUid() in the rules, publish, then press READ FROM THE CLOUD again.'])]));
   if (b.status === 'net' || b.status === 'other') return add(main, el('div', {class:'msg err', id:'balErr', role:'alert'}, str(b.note, 'The games could not be read.')));
   var st = b.stats, rows = b.rows.filter(function(g){ return g.r; });
   add(main, [el('h2', null, 'WHAT WAS READ'), el('div', {id:'balStats'}, cards([['READ', String(st.read)], ['KEPT', String(st.kept)], ['DUPLICATES DROPPED', String(st.dupSameLeague + st.dupOtherLeague)], ['UNREADABLE', String(st.malformed + st.dSkipped + (st.unreadable || 0))],
@@ -873,6 +1004,100 @@ function vHealth(main){
     dl.length ? table([{h:'DAY', v:function(d){ return d; }}, {h:'REPORTS', n:true, v:function(d){ return String(days[d]); }}], dl, {id:'hlDays'}) : null]);
 }
 
+/* ===================== LIBRARY: the standard play library (offense), edited on this page and SAVED AS A FILE =====================
+   This tab changes nothing in the cloud and nothing in the game. It works on a copy of the game's standard library (NFLC in pd.js, 35 plays) in this page;
+   SAVE AS GAME CODE writes the NFLC block for the Build chat to put in pd.js (and raise libv); SAVE DRAFT keeps the work to open again later. */
+var LIB = null, LIB_MAXP = 80, LIB_NAME = 14;
+function libInit(){ if (LIB) return; LIB = {plays:JSON.parse(JSON.stringify(PB.lib)), orig:JSON.stringify(PB.lib), sel:0, hist:[], note:null}; }
+function libSnap(){ LIB.hist.push(JSON.stringify(LIB.plays)); if (LIB.hist.length > 40) LIB.hist.shift(); }
+function libUndo(){ if (!LIB.hist.length) return; LIB.plays = JSON.parse(LIB.hist.pop()); if (LIB.sel >= LIB.plays.length) LIB.sel = Math.max(0, LIB.plays.length - 1); LIB.note = null; render(); }
+function libClean(n){ return String(n || '').toUpperCase().replace(/[^A-Z0-9 &-]/g, '').replace(/\s+/g, ' ').trim().slice(0, LIB_NAME); }
+function libEntry(sp){
+  if (sp.t === 'block') return "'block'";
+  if (sp.f) return "['" + sp.t + "'," + sp.d + ",1]";
+  return sp.d === PB.RTD[sp.t].d ? "'" + sp.t + "'" : "['" + sp.t + "'," + sp.d + "]";
+}
+function libCode(plays){ return 'const NFLC=[\n' + plays.map(function(q){ return " mkPlay('" + q.name + "',[" + q.p.map(libEntry).join(',') + '])'; }).join(',\n') + '];\n'; }
+function libDiff(){
+  var o = JSON.parse(LIB.orig), om = {}, cm = {}, added = [], removed = [], changed = [];
+  o.forEach(function(q){ om[q.name] = JSON.stringify(q); });
+  LIB.plays.forEach(function(q){ cm[q.name] = JSON.stringify(q); if (!(q.name in om)) added.push(q.name); else if (om[q.name] !== cm[q.name]) changed.push(q.name); });
+  o.forEach(function(q){ if (!(q.name in cm)) removed.push(q.name); });
+  var common = LIB.plays.map(function(q){ return q.name; }).filter(function(n){ return n in om; }), oc = o.map(function(q){ return q.name; }).filter(function(n){ return n in cm; });
+  return {added:added, removed:removed, changed:changed, reordered:common.join('|') !== oc.join('|')};
+}
+function libProblems(){
+  var out = [], seen = {};
+  if (!LIB.plays.length) out.push('The library has no plays.');
+  if (LIB.plays.length > LIB_MAXP) out.push('More than ' + LIB_MAXP + ' plays: a playbook holds at most ' + LIB_MAXP + '.');
+  LIB.plays.forEach(function(q, i){
+    if (!q.name) out.push('Play ' + (i + 1) + ' has no name.');
+    if (q.name in seen) out.push('Two plays are named ' + q.name + '.');
+    seen[q.name] = 1;
+  });
+  return out;
+}
+function libSummaryText(d){
+  var bits = []; if (d.added.length) bits.push('ADDED: ' + d.added.join(', ')); if (d.removed.length) bits.push('REMOVED: ' + d.removed.join(', ')); if (d.changed.length) bits.push('CHANGED: ' + d.changed.join(', ')); if (d.reordered) bits.push('ORDER CHANGED');
+  return bits.length ? bits.join('. ') : 'No change from the game\'s library.';
+}
+function libFile(){
+  var d = libDiff();
+  return '/* Pixel Pigskin standard play library, saved from pigskin-admin.html (LIBRARY) on ' + new Date().toISOString().slice(0, 10) + '. ' + LIB.plays.length + ' plays.\n   ' + libSummaryText(d).replace(/\*\//g, '') + '\n   For the Build chat: replace the NFLC block in src\\pd.js with this one and raise libv (the phone adds library plays to a playbook once, by name). */\n' + libCode(LIB.plays);
+}
+function libDraftOpen(text){
+  var o; try { o = JSON.parse(text); } catch (e){ return 'That file is not a draft saved from this page.'; }
+  var list = PB.savePlays({plays:Array.isArray(o) ? o : (o && o.plays)});
+  if (!list.length) return 'No play in that file could be read.';
+  libSnap(); LIB.plays = list.slice(0, LIB_MAXP); LIB.sel = 0; return null;
+}
+function libMutate(fn){ libSnap(); fn(LIB.plays[LIB.sel]); LIB.note = null; render(); }
+function vLibrary(main){
+  libInit();
+  var d = libDiff(), problems = libProblems(), cur = LIB.plays[LIB.sel] || null, changedSet = {};
+  d.changed.concat(d.added).forEach(function(n){ changedSet[n] = 1; });
+  add(main, [el('h1', null, 'LIBRARY'), el('p', {class:'sub'}, 'The game\'s standard offense library, ' + PB.lib.length + ' plays. Edit a copy here, then SAVE AS GAME CODE and give the file to the Build chat. This changes nothing in the cloud and nothing in the game. Plays already in players\' books do not change by themselves: the phone adds library plays once, by name. The library is also what the computer\'s RANDOM call picks from.')]);
+  add(main, el('div', {class:'row'}, [
+    el('button', {type:'button', class:'btn', id:'btnLibUndo', disabled:!LIB.hist.length, onclick:libUndo}, 'UNDO'),
+    el('button', {type:'button', class:'btn', id:'btnLibNew', disabled:LIB.plays.length >= LIB_MAXP, onclick:function(){ libSnap(); var n = 1, names = {}; LIB.plays.forEach(function(q){ names[q.name] = 1; }); while (names['NEW PLAY ' + n]) n++; LIB.plays.push(PB.mkPlay('NEW PLAY ' + n, ['go', 'go', 'go', 'flat', 'curl'])); LIB.sel = LIB.plays.length - 1; render(); }}, 'NEW PLAY'),
+    el('button', {type:'button', class:'btn', id:'btnLibDup', disabled:!cur || LIB.plays.length >= LIB_MAXP, onclick:function(){ libSnap(); var c = JSON.parse(JSON.stringify(cur)), names = {}; LIB.plays.forEach(function(q){ names[q.name] = 1; }); var n = 2, base = c.name.replace(/ \d+$/, ''); do { c.name = (base.slice(0, LIB_NAME - String(n).length - 1) + ' ' + n); n++; } while (names[c.name]); LIB.plays.splice(LIB.sel + 1, 0, c); LIB.sel++; render(); }}, 'DUPLICATE'),
+    el('button', {type:'button', class:'btn', id:'btnLibDel', disabled:!cur, onclick:function(){ libSnap(); LIB.plays.splice(LIB.sel, 1); if (LIB.sel >= LIB.plays.length) LIB.sel = Math.max(0, LIB.plays.length - 1); render(); }}, 'DELETE'),
+    el('button', {type:'button', class:'btn', id:'btnLibUp', disabled:!cur || LIB.sel === 0, onclick:function(){ libSnap(); var t = LIB.plays[LIB.sel - 1]; LIB.plays[LIB.sel - 1] = LIB.plays[LIB.sel]; LIB.plays[LIB.sel] = t; LIB.sel--; render(); }}, 'MOVE UP'),
+    el('button', {type:'button', class:'btn', id:'btnLibDown', disabled:!cur || LIB.sel >= LIB.plays.length - 1, onclick:function(){ libSnap(); var t = LIB.plays[LIB.sel + 1]; LIB.plays[LIB.sel + 1] = LIB.plays[LIB.sel]; LIB.plays[LIB.sel] = t; LIB.sel++; render(); }}, 'MOVE DOWN')]));
+  var list = el('div', {class:'tlist', role:'list', id:'libList'});
+  LIB.plays.forEach(function(q, i){
+    list.appendChild(el('button', {type:'button', class:i === LIB.sel ? 'on' : '', 'data-play':i, onclick:function(){ LIB.sel = i; render(); }}, [el('span', null, (changedSet[q.name] ? '* ' : '') + (q.name || '(NO NAME)')), el('span', null, PB.kind(q))]));
+  });
+  var pane = el('div', {class:'teampane', id:'libPane'});
+  if (cur){
+    pane.appendChild(el('div', {class:'row'}, [el('label', null, ['NAME ', el('input', {type:'text', id:'libName', maxlength:LIB_NAME, value:cur.name, style:'font:inherit;padding:6px 8px;border:2px solid var(--line);text-transform:uppercase', onchange:function(e){ var v = libClean(e.target.value); libMutate(function(q){ q.name = v; }); }})]), tag(PB.kind(cur), 'bk')]));
+    var rows = el('div', {id:'libRoutes'});
+    cur.p.forEach(function(sp, i){
+      var blk = sp.t === 'block';
+      rows.appendChild(el('div', {class:'row', 'data-rcv':i}, [
+        el('b', {style:'min-width:4.5em;color:' + PB.RC[i]}, PB.PL[i]),
+        el('select', {'data-f':'t', 'aria-label':PB.PL[i] + ' route', style:'font:inherit;padding:6px 8px;border:2px solid var(--line)', onchange:function(e){ var t = e.target.value; libMutate(function(q){ var s = q.p[i]; if (s.t !== t){ s.t = t; s.d = PB.RTD[t].d; } }); }}, PB.RT.map(function(r){ return el('option', {value:r.t, selected:r.t === sp.t ? true : null}, r.l); })),
+        el('label', null, ['DEPTH ', el('input', {type:'number', 'data-f':'d', min:3, max:30, step:1, value:blk ? '' : sp.d, disabled:blk, style:'width:4.5em;font:inherit;padding:6px 8px;border:2px solid var(--line)', onchange:function(e){ var v = Math.max(3, Math.min(30, Math.round(+e.target.value || 0))); libMutate(function(q){ q.p[i].d = v; }); }})]),
+        el('label', null, [el('input', {type:'checkbox', 'data-f':'f', checked:sp.f ? true : null, disabled:blk, onchange:function(e){ var v = e.target.checked ? 1 : 0; libMutate(function(q){ q.p[i].f = v; }); }}), ' FLIP'])]));
+    });
+    add(pane, [rows, el('div', {id:'libDia'}, PB.diagram(cur, 330, 400, true)), el('p', {class:'note'}, 'The blue line is the line of scrimmage; the offense moves to the right. FLIP turns a route toward the other sideline. Depth is in yards (3 to 30).')]);
+  } else pane.appendChild(el('p', {class:'note', id:'libNone'}, 'No play. Press NEW PLAY, or OPEN A DRAFT, or RESET TO THE GAME\'S LIBRARY.'));
+  add(main, el('div', {class:'split'}, [list, pane]));
+  add(main, [el('h2', null, 'CHANGES FROM THE GAME\'S LIBRARY'), el('p', {class:'note', id:'libChanges'}, libSummaryText(d)), problems.length ? el('div', {class:'msg err', id:'libProblems', role:'alert'}, problems.join(' ')) : null]);
+  var picker = el('input', {type:'file', id:'inLibDraft', accept:'.json,.txt', style:'display:none', onchange:function(e){
+    var f = e.target.files && e.target.files[0]; if (!f) return; var rd = new FileReader();
+    rd.onload = function(){ var err = libDraftOpen(String(rd.result || '')); LIB.note = err; render(); };
+    rd.onerror = function(){ LIB.note = 'That file could not be read.'; render(); };
+    rd.readAsText(f); }});
+  add(main, el('div', {class:'row'}, [
+    el('button', {type:'button', class:'btn pri', id:'btnLibCode', disabled:problems.length > 0, onclick:function(){ download('pixel-pigskin-library.js', libFile(), 'text/javascript'); }}, 'SAVE AS GAME CODE'),
+    el('button', {type:'button', class:'btn', id:'btnLibDraft', onclick:function(){ download('pixel-pigskin-library-draft.json', JSON.stringify({v:1, plays:LIB.plays}, null, 1), 'application/json'); }}, 'SAVE DRAFT'),
+    el('label', {class:'btn', id:'lblLibDraft'}, ['OPEN A DRAFT', picker]),
+    el('button', {type:'button', class:'btn', id:'btnLibReset', onclick:function(){ libSnap(); LIB.plays = JSON.parse(LIB.orig); LIB.sel = 0; LIB.note = null; render(); }}, 'RESET TO THE GAME\'S LIBRARY')]));
+  if (LIB.note) add(main, el('div', {class:'msg err', id:'libNote', role:'alert'}, LIB.note));
+  add(main, el('p', {class:'note'}, 'Work in this page is lost when you close it: SAVE DRAFT to keep it. The starting library is the game\'s NFLC from pd.js as of HQ 0.26.'));
+}
+
 /* ===================== menu, render, start ===================== */
 function renderMenu(){
   var nav = document.getElementById('menu'); nav.textContent = '';
@@ -896,7 +1121,8 @@ function vSignIn(main){
 function render(){
   renderMenu();
   var main = document.getElementById('main'); main.textContent = '';
-  if (state.auth.kind !== 'google') vSignIn(main);
+  if (state.tab === 'library') vLibrary(main);
+  else if (state.auth.kind !== 'google') vSignIn(main);
   else {
     if (state.busy) main.appendChild(el('div', {class:'msg warn', id:'busyMsg', role:'status'}, state.busy));
     if (state.msg) main.appendChild(el('div', {class:'msg ' + state.msg.kind, role:'alert'}, state.msg.text));

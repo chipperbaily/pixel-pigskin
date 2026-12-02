@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin HQ v0.24</title>
+<title>Pixel Pigskin HQ v0.26</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -2009,7 +2009,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGFULL;
    page makes no network request of any kind. It opens PPSAVE1 backup codes and
    Standard league files as before (read only), and linked leagues from the cloud.
    ===================================================================== */
-var HQ_VERSION = '0.24';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
+var HQ_VERSION = '0.26';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
 
 /* ---------- small helpers (build page parts without innerHTML, so a
    strange name inside a save can never run as code) ---------- */
@@ -2624,7 +2624,7 @@ function slotName(m, slot){ var p = m.players[slot]; return p ? p.name : SLOT_PO
    4. APP STATE AND SCREENS
    ===================================================================== */
 var state = {m:null, look:null, view:'open', msg:null, pending:null, selTeam:null, selPlayer:null, selSeason:null, selWeek:null, groupFilter:'all', histSeason:null,
-  auth:{kind:'none'}, cl:null, create:null, busy:null, list:[], mine:{status:'none', rows:[]}, pbAcct:{status:'idle', plays:[], t:0}, lastLg:'standings'};
+  auth:{kind:'none'}, cl:null, create:null, busy:null, list:[], mine:{status:'none', rows:[]}, mt:{status:'idle', rows:[], note:null, uid:null}, pbAcct:{status:'idle', plays:[], t:0}, lastLg:'standings'};
 
 /* ---------- OPEN A LEAGUE (start screen) ---------- */
 function setMsg(kind, text){ state.msg = text ? {kind:kind, text:text} : null; }
@@ -4702,6 +4702,7 @@ async function signInGoogle(){
     u = (await sdk.F.signInWithPopup(sdk.auth, provider)).user;
   }
   setAuth(u); watchAuth(sdk); state.list = listRead();
+  state.mt = {status:'idle', rows:[], note:null, uid:null};
   await loadMine();
 }
 /* HQ 0.6: the commissioner's own leagues from the cloud (query leagueCodes where commish == uid). Never throws: with the OLD rules the query is
@@ -4829,7 +4830,7 @@ async function openListed(e){
 async function signOutNow(){
   leaveLinked(); listClear();
   if (FB.sdk){ try { await FB.sdk.F.signOut(FB.sdk.auth); } catch (e){} }
-  state.auth = {kind:'none'}; state.pbAcct = pbFresh(); state.create = null; state.view = 'open'; state.m = (state.m && state.m.linked) ? null : state.m;
+  state.auth = {kind:'none'}; state.pbAcct = pbFresh(); state.mt = {status:'idle', rows:[], note:null, uid:null}; state.create = null; state.view = 'open'; state.m = (state.m && state.m.linked) ? null : state.m;
   setMsg('ok', 'Signed out. The list of leagues kept in this browser was cleared.');
   render();
 }
@@ -4843,9 +4844,9 @@ function fmtDate(t){ try { return new Date(t).toISOString().slice(0, 10); } catc
 /* ---------- menu and render ---------- */
 var LEAGUE_VIEWS = ['standings', 'schedule', 'team', 'player', 'stats', 'fulloff', 'league', 'champs'];
 function navOf(v){ return v === 'game' ? 'schedule' : v; }      /* HQ 0.21: a game page belongs to SCHEDULE */
-function sectionOf(v){ return v === 'playbook' ? 'playbook' : 'leagues'; }
+function sectionOf(v){ return v === 'playbook' ? 'playbook' : (v === 'myteams' ? 'myteams' : 'leagues'); }
 function viewOK(id){
-  if (id === 'open' || id === 'playbook') return true;
+  if (id === 'open' || id === 'playbook' || id === 'myteams') return true;
   if (id === 'champs') return !!state.cl && !!state.m;
   if (id === 'fulloff') return !!state.m && !!state.m.full;
   if (id === 'game') return !!state.m && !!state.m.std;
@@ -4853,8 +4854,8 @@ function viewOK(id){
 }
 var VIEWS = [['open', 'ALL LEAGUES'], ['standings', 'STANDINGS'], ['schedule', 'SCHEDULE'], ['team', 'TEAMS'], ['player', 'PLAYERS'], ['stats', 'STATS'], ['fulloff', 'POOL AND DRAFT'], ['game', 'GAME'], ['league', 'LEAGUE'], ['champs', 'CHAMPIONS'], ['playbook', 'PLAYBOOK']];
 function go(v){ if (LEAGUE_VIEWS.indexOf(v) >= 0 || v === 'open') state.lastLg = v; state.view = v; render(); window.scrollTo(0, 0); }
-/* HQ 0.20: a bright bar across the top. Two sections: LEAGUES, PLAYBOOK. With a league open, its pages are a second row of tabs. */
-var SECTIONS = [['leagues', 'LEAGUES'], ['playbook', 'PLAYBOOK']];
+/* HQ 0.20: a bright bar across the top. Three sections: LEAGUES, MY TEAMS, PLAYBOOK. With a league open, its pages are a second row of tabs. */
+var SECTIONS = [['leagues', 'LEAGUES'], ['myteams', 'MY TEAMS'], ['playbook', 'PLAYBOOK']];
 function renderMenu(){
   var nav = document.getElementById('menu'); nav.textContent = '';
   var sec = sectionOf(state.view), top = el('div', {class:'topbar'}), secs = el('div', {class:'secs', role:'group', 'aria-label':'Sections'});
@@ -4887,7 +4888,7 @@ function renderMenu(){
 function render(){
   renderMenu();
   var main = document.getElementById('main'); main.textContent = '';
-  var fn = {open:vOpen, champs:vChamps, league:vLeague, standings:vStandings, team:vTeam, player:vPlayer, schedule:vSchedule, stats:vStats, game:vGame, playbook:vPlaybook, fulloff:vFull}[state.view];
+  var fn = {open:vOpen, champs:vChamps, league:vLeague, standings:vStandings, team:vTeam, player:vPlayer, schedule:vSchedule, stats:vStats, game:vGame, playbook:vPlaybook, fulloff:vFull, myteams:vMyTeams}[state.view];
   if (!viewOK(state.view)) fn = vOpen;
   fn(main);
   if (typeof brBxKick === 'function') brBxKick();            /* HQ 0.23: reads the box scores of past seasons (read only) */
@@ -4935,6 +4936,63 @@ function leaguesHome(main){
       if (!CODE_RULE.test(code)){ setMsg('err', CODE_HINT); render(); return; }
       runBusy('Opening the league...', async function(){ if (state.auth.kind === 'none') await signInAnon(); await openByCode(code); }); }}, 'OPEN')]))]));
 }
+
+/* ===== HQ MY TEAMS (HQ 0.25) =====
+   A second way in: the teams YOU hold, from every league in your list, in one list; tap one and its page opens (the league opens behind it).
+   LOOK ONLY: it reads each league's meta and its slots (and the team document of each of your teams, for its name). It writes nothing.
+   A team is yours when its slot holds your sign-in, or holds your Google address. */
+function mtFresh(){ return {status:'idle', rows:[], note:null, uid:null}; }
+async function loadMyTeams(){
+  var mt = state.mt, a = state.auth;
+  if (mt.status === 'loading' || a.kind !== 'google' || !FB.ad) return;
+  mt.status = 'loading'; mt.uid = a.uid; mt.note = null; mt.rows = [];
+  var leagues = mineRows().slice(0, 30), out = [], failed = 0;
+  await Promise.all(leagues.map(async function(r){
+    try {
+      var mg = await FB.ad.get(PATH.meta(r.lg));
+      if (!mg.exists || !mg.data) return;
+      var meta = mg.data, slots = await FB.ad.list(PATH.slots(r.lg));
+      var mine = slots.filter(function(s){ var x = s.data || {}; return x.uid === a.uid || (a.email && typeof x.g === 'string' && x.g === a.email); });
+      await Promise.all(mine.map(async function(s){
+        var idx = +s.id, nm = 'Team ' + (idx + 1);
+        try { var tg = await FB.ad.get(PATH.team(r.lg, idx)); if (tg.exists && tg.data && typeof tg.data.nm === 'string' && tg.data.nm) nm = tg.data.nm; } catch (e){}
+        out.push({entry:r, idx:idx, team:nm, lgName:str(meta.nm, 'League'), season:isNum(meta.season) ? meta.season : null, wk:isNum(meta.wk) ? meta.wk : null});
+      }));
+    } catch (e){ failed++; }
+  }));
+  if (state.mt !== mt) return;
+  out.sort(function(x, y){ return x.lgName < y.lgName ? -1 : (x.lgName > y.lgName ? 1 : x.idx - y.idx); });
+  mt.rows = out; mt.status = 'ok'; mt.note = failed ? failed + ' league' + (failed === 1 ? '' : 's') + ' could not be read.' : null;
+  if (state.view === 'myteams') render();
+}
+function vMyTeams(main){
+  var a = state.auth, busy = !!state.busy;
+  add(main, [el('h1', null, 'MY TEAMS'), el('p', {class:'sub'}, 'The teams you run, from all your leagues, in one list. Tap a team to go straight to its page. Look only.')]);
+  if (state.busy) main.appendChild(el('div', {class:'msg warn', id:'busyMsg', role:'status'}, state.busy));
+  if (a.kind !== 'google'){
+    return add(main, el('div', {class:'hero', id:'mtSignIn'}, [el('h2', null, 'SIGN IN TO SEE YOUR TEAMS'),
+      el('p', null, 'Sign in with the Google account your phone game uses. Your teams are listed here, across all your leagues.'),
+      el('button', {type:'button', class:'btn pri bigbtn', id:'btnGoogle', disabled:busy, onclick:function(){ runBusy('Signing in with Google...', async function(){ await signInGoogle(); }); }}, 'SIGN IN WITH GOOGLE')]));
+  }
+  if (state.mt.uid !== a.uid && state.mt.status !== 'loading') state.mt = mtFresh();
+  var mt = state.mt;
+  if (mt.status === 'idle') loadMyTeams();
+  var loading = mt.status === 'loading';
+  add(main, el('div', {class:'row'}, el('button', {type:'button', class:'btn', id:'btnMtRefresh', disabled:loading || busy, onclick:function(){ mt.status = 'idle'; loadMine().then(function(){ render(); }); }}, 'REFRESH')));
+  if (loading || mt.status === 'idle') return add(main, el('div', {class:'msg warn', id:'mtBusy', role:'status'}, 'Looking for your teams...'));
+  if (mt.note) add(main, el('p', {class:'note', id:'mtNote'}, mt.note));
+  if (!mt.rows.length) return add(main, el('p', {class:'note', id:'mtEmpty'}, 'No team of yours was found in your leagues. Take a team in a linked league on the phone, then press REFRESH.'));
+  var grid = el('div', {class:'lgGrid', id:'mtGrid'});
+  mt.rows.forEach(function(r){
+    grid.appendChild(el('div', {class:'lgwrap'}, el('button', {type:'button', class:'lgcard', 'data-mt':r.entry.lg + '-' + r.idx, disabled:busy, onclick:function(){
+      runBusy('Opening the team...', async function(){ await openListed(r.entry); state.selTeam = r.idx; state.teamTab = 'overview'; go('team'); }); }}, [
+      el('span', {class:'lgball', 'aria-hidden':'true'}, r.team.charAt(0).toUpperCase()),
+      el('span', {class:'lgtxt'}, [el('span', {class:'lgnm'}, r.team), el('span', {class:'lgsub'}, r.lgName + (r.season != null ? ' - SEASON ' + r.season : '') + (r.wk != null ? ' - WEEK ' + (r.wk + 1) : ''))]),
+      el('span', {class:'lgopen', 'aria-hidden':'true'}, 'OPEN')])));
+  });
+  main.appendChild(grid);
+}
+/* ===== HQ MY TEAMS END ===== */
 
 /* HQ 0.24: the REPORTS section moved to its own page, pigskin-admin.html (reports, balance, leagues and logins, health), so HQ has ONE player login. */
 
@@ -6340,7 +6398,7 @@ function pbSources(){
   var m = state.m, own = m ? PB.savePlays(m.save) : [], src = [], ab = state.pbAcct;
   if (ab && ab.status === 'ok' && ab.plays.length) src.push({id:'acct', label:'MY PLAYBOOK', plays:ab.plays});
   /* HQ 0.13: a cloud league carries the playbook of every team a person owns (team document, pb) */
-  if (m && m.linked) m.teams.forEach(function(t){ if (t.x && t.x.plays){ var pl = PB.savePlays({plays:t.x.plays}); if (pl.length) src.push({id:'lg' + t.idx, label:'THIS LEAGUE\'S PLAYBOOK: ' + t.name, plays:pl}); } });
+  if (m && m.linked) m.teams.forEach(function(t){ if (t.x && t.x.plays){ var pl = PB.savePlays({plays:t.x.plays}); if (pl.length) src.push({id:'lg' + t.idx, label:'PLAYBOOK ' + t.name + ' SAVED IN THIS LEAGUE', plays:pl}); } });
   if (own.length) src.push({id:'save', label:'THIS SAVE\'S PLAYBOOK', plays:own});
   src.push({id:'lib', label:'STANDARD LIBRARY', plays:PB.lib});
   return src;
