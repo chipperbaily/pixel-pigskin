@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin HQ v0.30</title>
+<title>Pixel Pigskin HQ v0.30-work2</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -244,8 +244,8 @@ footer{background:transparent}
 .prow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;min-height:42px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font:inherit;cursor:pointer}
 .prow:hover{background:var(--panel2)}
 .prow.on{background:var(--sel);color:#fff;font-weight:700}
-.prow .pn{display:flex;flex-direction:column;min-width:0}
-.prow .pn small{color:var(--muted);font-weight:400;font-size:.78em}
+.prow .pn{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;min-width:0}
+.prow .pn small{color:var(--muted);font-weight:400;font-size:.78em;flex-basis:100%}
 .prow.on .pn small{color:#dbe6ff}
 .prow .pv{font-weight:700;font-variant-numeric:tabular-nums}
 .pdetail{min-width:0;border:2px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel)}
@@ -333,6 +333,24 @@ body.libonly .libscr{height:calc(100vh - 80px)}
 .teampane h2 .tpopen:hover{background:var(--sel);color:#fff}
 .tlist .trw>button:first-child span:last-child{white-space:nowrap}
 .split{grid-template-columns:18em minmax(0,1fr)}
+
+/* ===== HQ 0.31: no big page titles (the instructions go to the bottom), one-line team header, compact uniform colors ===== */
+#main > h1.pgt{display:none}
+#main > p.sub.pgfoot{margin:26px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:.85em;color:var(--muted)}
+.tpbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.tpbar h2.tph{margin:0;font-size:1.3em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tpbar .tpw{margin:0;font-size:.85em}
+.tpbar .lgn{margin-left:auto}
+#lookCard .pvrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 22px;margin:10px 0}
+#lookCard .unil{flex:0 1 340px;min-width:200px}
+#lookCard .unip{flex:1 1 220px;display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;align-items:center;align-content:start;margin:0}
+#lookCard .unr{display:contents}
+#lookCard .unr > b{display:block;margin:0;font-size:.8em;letter-spacing:.05em;color:var(--muted)}
+#lookCard .unc{display:flex;flex-wrap:wrap;gap:4px 8px}
+#lookCard .unk{display:inline-flex;flex-direction:column;align-items:center;gap:1px}
+#lookCard .unk .unb{display:block;width:30px;height:22px;border:2px solid #7a869e;border-radius:3px}
+#lookCard .unk small{font-size:.62em;color:var(--muted);letter-spacing:.03em}
+#lookCard .unow{grid-column:1/-1;font-size:.8em;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -2055,7 +2073,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGFULL;
    page makes no network request of any kind. It opens PPSAVE1 backup codes and
    Standard league files as before (read only), and linked leagues from the cloud.
    ===================================================================== */
-var HQ_VERSION = '0.30';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
+var HQ_VERSION = '0.30-work2';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
 
 /* ---------- small helpers (build page parts without innerHTML, so a
    strange name inside a save can never run as code) ---------- */
@@ -4921,12 +4939,20 @@ function renderMenu(){
     try { var cur = sub.querySelector('button.on'); if (cur && sub.scrollWidth > sub.clientWidth) sub.scrollLeft = Math.max(0, cur.offsetLeft - 40); } catch (e){}
   }
 }
+/* HQ 0.31: no big page title; the page's instruction line moves to the bottom of the page */
+function pageTitles(main){
+  [].slice.call(main.children).forEach(function(c){
+    if (c.tagName === 'H1') c.className = (c.className ? c.className + ' ' : '') + 'pgt';
+    else if (c.tagName === 'P' && /(^|\s)sub(\s|$)/.test(c.className)){ c.className += ' pgfoot'; main.appendChild(c); }
+  });
+}
 function render(){
   renderMenu();
   var main = document.getElementById('main'); main.textContent = ''; main.className = state.view === 'teampage' ? 'wide' : '';
   var fn = {open:vOpen, champs:vChamps, league:vLeague, standings:vStandings, team:vTeam, teampage:vTeam, player:vPlayer, schedule:vSchedule, stats:vStats, game:vGame, playbook:vPlaybook, fulloff:vFull, myteams:vMyTeams}[state.view];
   if (!viewOK(state.view)) fn = vOpen;
   fn(main);
+  pageTitles(main);
   if (typeof brBxKick === 'function') brBxKick();            /* HQ 0.23: reads the box scores of past seasons (read only) */
   document.getElementById('foot').textContent = 'Pixel Pigskin HQ v' + HQ_VERSION;
 }
@@ -5316,14 +5342,26 @@ function lookPieces(u){
     ['PANTS', 'main ' + sw(u.pants.main) + ', stripe ' + sw(u.pants.stripe)], ['SOCKS', 'main ' + sw(u.socks.main) + ', stripe ' + sw(u.socks.stripe)],
     ['GLOVES', sw(u.gloves)], ['SHOES', sw(u.shoes)]];
 }
+/* the same pieces as lookPieces, as [piece, [[part, color], ...]] for the swatch block */
+function lookSwatches(u){
+  return [['HELMET', [['shell', u.helmet.shell], ['stripe', u.helmet.stripe], ['mask', u.helmet.mask], ['logo', u.helmet.logo]]],
+    ['JERSEY', [['main', u.jersey.main], ['trim', u.jersey.trim], ['number', u.jersey.number], ['sleeves', u.jersey.sleeve || u.jersey.main]]],
+    ['PANTS', [['main', u.pants.main], ['stripe', u.pants.stripe]]], ['SOCKS', [['main', u.socks.main], ['stripe', u.socks.stripe]]],
+    ['GLOVES, SHOES', [['gloves', u.gloves], ['shoes', u.shoes]]]];
+}
 /* the UNIFORMS card on the team page: read only, every uniform the team has */
 function lookCard(main, m, t){
   if (!t || !t.col) return;
   var sets = lookSets(t), card = el('div', {class:'panel', id:'lookCard'}, [el('h2', null, 'UNIFORMS')]);
   sets.forEach(function(r){
     var cv = el('canvas', {class:'uni', 'data-uni':r.n, 'aria-label':r.n + ' uniform of ' + t.name});
-    card.appendChild(el('div', {class:'pvrow', 'data-uniform':r.n}, [el('b', null, r.n + (r.own ? ' (YOURS)' : '')), cv,
-      el('div', {class:'note unip'}, lookPieces(r.u).map(function(x){ return el('div', null, [el('b', null, x[0] + ' '), x[1]]); }).concat(r.worn.length ? [el('div', {class:'unow'}, 'WORN: ' + r.worn.join(', '))] : []))]));
+    /* HQ 0.31: the sprite on the left, ALL the colors in one small block on its right (swatches, not codes) */
+    card.appendChild(el('div', {class:'pvrow', 'data-uniform':r.n}, [
+      el('div', {class:'unil'}, [el('b', null, r.n + (r.own ? ' (YOURS)' : '')), cv]),
+      el('div', {class:'unip'}, lookSwatches(r.u).map(function(x){
+        return el('div', {class:'unr'}, [el('b', null, x[0]), el('span', {class:'unc'}, x[1].map(function(c){
+          var s = el('span', {class:'unk', title:c[0]}, [el('i', {class:'unb'}), el('small', null, c[0])]); s.firstChild.style.background = c[1]; return s; }))]); })
+        .concat(r.worn.length ? [el('div', {class:'unow'}, 'WORN: ' + r.worn.join(', '))] : []))]));
     setTimeout(function(){ UF.paint(cv, r.u, 5); }, 0);
   });
   var set = UF.build(t.col.c, t.col.d);
@@ -5695,18 +5733,24 @@ function vTeamStd(main){
   if (full){
     var bar = el('div', {class:'tpbar', id:'tpBar'}), pick = el('select', {id:'tpPick', 'aria-label':'Team', onchange:function(e){ state.selTeam = +e.target.value; render(); }});
     m.teams.slice().sort(function(a, b){ var x = groupOf(m, a).order - groupOf(m, b).order; return x || a.idx - b.idx; }).forEach(function(x){ pick.appendChild(el('option', {value:x.idx, selected:x.idx === t.idx ? true : null}, (x.mine ? '* ' : '') + x.name)); });
-    add(bar, [el('button', {type:'button', class:'btn sm', id:'btnTpLeague', onclick:function(){ go('team'); }}, '< BACK TO THE LEAGUE'),
-      state.tpFrom === 'myteams' ? el('button', {type:'button', class:'btn sm', id:'btnTpMine', onclick:function(){ go('myteams'); }}, '< MY TEAMS') : null,
-      el('span', {class:'lgn', id:'tpLeague'}, m.name), pick]);
     d.appendChild(bar);
   }
-  d.appendChild(el('h2', {style:'margin-top:0'}, [swatch(t.col.c), swatch(t.col.d), t.name, t.mine ? tag('MY TEAM', 'me') : null, full ? null : el('button', {type:'button', class:'lnk tpopen', id:'btnTpOpen', onclick:function(){ openTeamPage(t.idx, state.teamTab || 'overview', 'team'); }}, 'OPEN FULL SCREEN')]));
   var where = groupOf(m, t).label + (m.byDiv ? ' division' : '') + (m.played ? '  |  league place #' + m.place[t.idx] + ' of ' + m.teamCount : '');
   if (P && seedOf(P, t.id) > 0) where += '  |  playoff seed ' + seedOf(P, t.id) + (P.shaped && P.byes[t.id] ? ' (BYE)' : '') + ': ' + P.status[t.id];
   else if (P && P.cseedNo && P.cseedNo[t.id]) where += '  |  conference playoff seed ' + P.cseedNo[t.id] + (P.cbyes[t.id] ? ' (BYE)' : '') + ': ' + P.status[t.id];
   else if (P && !(P.rc && !P.fieldSet)) where += '  |  did not make the playoffs';
   if (m.poll){ var pk = m.poll.r.indexOf(t.id); if (pk >= 0) where += '  |  ' + rankName(m) + ': #' + (pk + 1); }
-  d.appendChild(el('p', {class:'note', id:'teamWhere'}, where));
+  if (full){
+    /* HQ 0.31: ONE top line: the buttons, the team (colors, name, MY TEAM), its conference and standing, then the league name and the team picker on the right */
+    add(bar, [el('button', {type:'button', class:'btn sm', id:'btnTpLeague', onclick:function(){ go('team'); }}, '< BACK TO THE LEAGUE'),
+      state.tpFrom === 'myteams' ? el('button', {type:'button', class:'btn sm', id:'btnTpMine', onclick:function(){ go('myteams'); }}, '< MY TEAMS') : null,
+      el('h2', {class:'tph'}, [swatch(t.col.c), swatch(t.col.d), t.name, t.mine ? tag('MY TEAM', 'me') : null]),
+      el('span', {class:'note tpw', id:'teamWhere'}, where),
+      el('span', {class:'lgn', id:'tpLeague'}, m.name), pick]);
+  } else {
+    d.appendChild(el('h2', {style:'margin-top:0'}, [swatch(t.col.c), swatch(t.col.d), t.name, t.mine ? tag('MY TEAM', 'me') : null, el('button', {type:'button', class:'lnk tpopen', id:'btnTpOpen', onclick:function(){ openTeamPage(t.idx, state.teamTab || 'overview', 'team'); }}, 'OPEN FULL SCREEN')]));
+    d.appendChild(el('p', {class:'note', id:'teamWhere'}, where));
+  }
   var tabs = [['overview', 'OVERVIEW'], ['roster', 'ROSTER'], ['games', 'GAMES'], ['seasons', 'SEASON STATS'], ['uniforms', 'UNIFORMS'], ['tech', 'TECH DETAILS'], ['past', 'PAST SEASONS'], ['data', 'ALL DATA']];
   d.appendChild(brTabs('teamTabs', tabs, tab, function(k){ state.teamTab = k; render(); }));
   var body = el('div', {class:'tabbody', id:'teamBody'}); d.appendChild(body);
