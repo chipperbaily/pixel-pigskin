@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin HQ v0.30-work3</title>
+<title>Pixel Pigskin HQ v0.30-work4</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -2074,7 +2074,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGFULL;
    page makes no network request of any kind. It opens PPSAVE1 backup codes and
    Standard league files as before (read only), and linked leagues from the cloud.
    ===================================================================== */
-var HQ_VERSION = '0.30-work3';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
+var HQ_VERSION = '0.30-work4';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
 
 /* ---------- small helpers (build page parts without innerHTML, so a
    strange name inside a save can never run as code) ---------- */
@@ -4944,9 +4944,8 @@ function renderMenu(){
 function pageTitles(main){
   var home = state.view === 'open';      /* the leagues page keeps a SMALL title and no instruction line */
   [].slice.call(main.children).forEach(function(c){
-    if (home && c.tagName === 'H1') c.className = 'pgsm';
+    if (c.tagName === 'H1') c.className = 'pgsm';      /* every page: a small title */
     else if (home && c.tagName === 'P' && /(^|\s)sub(\s|$)/.test(c.className)) main.removeChild(c);
-    else if (c.tagName === 'H1') c.className = (c.className ? c.className + ' ' : '') + 'pgt';
     else if (c.tagName === 'P' && /(^|\s)sub(\s|$)/.test(c.className)){ c.className += ' pgfoot'; main.appendChild(c); }
   });
 }
