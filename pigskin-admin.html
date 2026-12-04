@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin ADMIN v0.29</title>
+<title>Pixel Pigskin ADMIN v0.31</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -244,8 +244,8 @@ footer{background:transparent}
 .prow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;min-height:42px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font:inherit;cursor:pointer}
 .prow:hover{background:var(--panel2)}
 .prow.on{background:var(--sel);color:#fff;font-weight:700}
-.prow .pn{display:flex;flex-direction:column;min-width:0}
-.prow .pn small{color:var(--muted);font-weight:400;font-size:.78em}
+.prow .pn{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;min-width:0}
+.prow .pn small{color:var(--muted);font-weight:400;font-size:.78em;flex-basis:100%}
 .prow.on .pn small{color:#dbe6ff}
 .prow .pv{font-weight:700;font-variant-numeric:tabular-nums}
 .pdetail{min-width:0;border:2px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel)}
@@ -319,6 +319,39 @@ body.libonly .libscr{height:calc(100vh - 80px)}
   .liblist{max-height:30vh}
   .libmid{height:62vw;min-height:240px}
 }
+
+/* ---------- HQ 0.30: the full-screen team page (TEAM): a bar with BACK TO THE LEAGUE, the team's tabs across the top, no league list ---------- */
+.tlist .trw{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.tlist .trw>button:first-child{flex:1;min-width:0;border-bottom:0}
+.tlist .trw>button.tfull{width:auto;flex:none;justify-content:center;align-items:center;padding:0 10px;min-height:40px;font-size:.7em;letter-spacing:.08em;font-weight:700;color:var(--sel);border-left:1px solid var(--line);border-bottom:0}
+.tpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.tpbar .lgn{font-weight:700;letter-spacing:.06em;color:var(--cream);margin:0 4px}
+.tpbar select{min-width:12em;max-width:100%;margin-left:auto}
+.tpopen{margin-left:14px;font-size:.6em;letter-spacing:.08em;font-weight:700;vertical-align:middle}
+.teampane.full{max-width:none}
+.teampane h2 .tpopen{font-size:.5em;letter-spacing:.08em;font-weight:700;margin-left:14px;vertical-align:middle;text-decoration:none;border:2px solid var(--sel);padding:4px 10px;border-radius:6px;background:#fff;color:var(--sel);cursor:pointer}
+.teampane h2 .tpopen:hover{background:var(--sel);color:#fff}
+.tlist .trw>button:first-child span:last-child{white-space:nowrap}
+.split{grid-template-columns:18em minmax(0,1fr)}
+
+/* ===== HQ 0.31: no big page titles (the instructions go to the bottom), one-line team header, compact uniform colors ===== */
+#main > h1.pgt{display:none}
+#main > p.sub.pgfoot{margin:26px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:.85em;color:var(--muted)}
+.tpbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.tpbar h2.tph{margin:0;font-size:1.3em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tpbar .tpw{margin:0;font-size:.85em}
+.tpbar .lgn{margin-left:auto}
+#lookCard .pvrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 22px;margin:10px 0}
+#lookCard .unil{flex:0 1 340px;min-width:200px}
+#lookCard .unip{flex:1 1 220px;display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;align-items:center;align-content:start;margin:0}
+#lookCard .unr{display:contents}
+#lookCard .unr > b{display:block;margin:0;font-size:.8em;letter-spacing:.05em;color:var(--muted)}
+#lookCard .unc{display:flex;flex-wrap:wrap;gap:4px 8px}
+#lookCard .unk{display:inline-flex;flex-direction:column;align-items:center;gap:1px}
+#lookCard .unk .unb{display:block;width:30px;height:22px;border:2px solid #7a869e;border-radius:3px}
+#lookCard .unk small{font-size:.62em;color:var(--muted);letter-spacing:.03em}
+#lookCard .unow{grid-column:1/-1;font-size:.8em;color:var(--muted)}
+#main > h1.pgsm{font-size:1.05em;margin:0 0 12px;letter-spacing:.06em}
 </style>
 </head>
 <body>
@@ -339,7 +372,7 @@ var CLOUD_CONFIG = {apiKey:"AIzaSyAp3vPyxdsRs7LRcc_iPQRQVNDXJ9W6GUI",authDomain:
 var SDK_BASE = 'https://www.gstatic.com/firebasejs/';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var APP_NAME = 'hq-admin';
-var ADMIN_VERSION = '0.29';
+var ADMIN_VERSION = '0.31';
 var FREE = {reads:50000, writes:20000, deletes:20000, gib:1};       /* the Spark (free) plan, as assumed: the Firebase console Usage page has the real numbers */
 var REP_LIMIT = 50, BAL_CAP = 10000, PAGE = 500, QUIET_DAYS = 14, WEEK_BX_MAX = 39000, DOC_MAX = 1048576;
 var LINKS = {
@@ -640,21 +673,31 @@ function repParse(txt){
   var errs = errLine || (n ? 'ERRORS: ' + n + '. FIRST: ' + firstErr : '');
   return {title:(lines[0] || '').trim(), first:cut(first, 140), errs:cut(errs, 100)};
 }
-function repNorm(id, d){
+/* HQ 0.31: the shared inbox adminReports/{id} = {txt, t, v, by, from}; only this account can read it (the rules check the verified Google e-mail) */
+var ADMIN_EMAIL = 'micah.bennett@gmail.com';
+function isAdminEmail(e){ return typeof e === 'string' && e.trim().toLowerCase() === ADMIN_EMAIL; }
+function repNorm(id, d, old){
   d = isObj(d) ? d : {};
   var txt = typeof d.txt === 'string' ? d.txt : '', p = repParse(txt);
-  return {id:id, t:isNum(d.t) ? d.t : 0, v:cut(str(d.v, '-'), 12), by:cut(str(d.by, '-'), 12), txt:txt, title:p.title, first:p.first, errs:p.errs};
+  return {id:(old ? 'old-' : '') + id, old:!!old, t:isNum(d.t) ? d.t : 0, v:cut(str(d.v, '-'), 12), by:cut(str(d.by, '-'), 12), from:old ? 'OLD' : cut(str(d.from, '-'), 120), txt:txt, title:p.title, first:p.first, errs:p.errs};
 }
 function repErrCount(r){ var e = r.errs || '', m = /^ERRORS?:\s*(\d+)/i.exec(e); return m ? +m[1] : (!e || /^ERRORS?:\s*(NONE|0)\b/i.test(e) ? 0 : 1); }
 async function loadReports(){
   var rp = state.rp, uid = state.auth.uid;
   if (rp.status === 'loading' || state.auth.kind !== 'google') return;
-  rp.status = 'loading'; rp.note = null;
+  rp.note = null;
+  if (!isAdminEmail(state.auth.email)){ rp.rows = []; rp.status = 'notadmin'; return; }       /* not the admin account: one line, nothing is read */
+  rp.status = 'loading';
   try {
     var X = FB.sdk.X;
-    var snap = await readDocs(X.query(X.collection(FB.sdk.db, 'users/' + uid + '/reports'), X.orderBy('t', 'desc'), X.limit(REP_LIMIT)));
+    var snap = await readDocs(X.query(X.collection(FB.sdk.db, 'adminReports'), X.orderBy('t', 'desc'), X.limit(REP_LIMIT)));
     if (state.rp !== rp) return;
-    rp.rows = snap.docs.map(function(d){ return repNorm(d.id, d.data()); }).sort(function(a, b){ return (b.t - a.t) || (a.id < b.id ? 1 : (a.id > b.id ? -1 : 0)); }).slice(0, REP_LIMIT);
+    var rows = snap.docs.map(function(d){ return repNorm(d.id, d.data(), false); });
+    /* the older reports this account sent to itself (users/{uid}/reports): one more read, marked OLD; if the cloud refuses it, they are simply not shown */
+    try { var os = await readDocs(X.query(X.collection(FB.sdk.db, 'users/' + uid + '/reports'), X.orderBy('t', 'desc'), X.limit(REP_LIMIT)));
+      os.docs.forEach(function(d){ rows.push(repNorm(d.id, d.data(), true)); }); } catch (e2){}
+    if (state.rp !== rp) return;
+    rp.rows = rows.sort(function(a, b){ return (b.t - a.t) || (a.id < b.id ? 1 : (a.id > b.id ? -1 : 0)); }).slice(0, REP_LIMIT);
     rp.status = 'ok'; rp.at = Date.now();
   } catch (e){
     if (state.rp !== rp) return;
@@ -671,40 +714,45 @@ function repCopy(txt, note){
 }
 /* the digest of the loaded reports: how the game is doing out in the field */
 function repDigest(rows){
-  var byV = {}, byBy = {}, byDay = {}, errAll = 0, withErr = 0, last = 0;
+  var byV = {}, byBy = {}, byDay = {}, byFrom = {}, errAll = 0, withErr = 0, last = 0;
   rows.forEach(function(r){
     var n = repErrCount(r); errAll += n; if (n) withErr++;
     var v = byV[r.v] = byV[r.v] || {v:r.v, n:0, e:0, t:0}; v.n++; if (n) v.e++; if (r.t > v.t) v.t = r.t;
     byBy[r.by] = (byBy[r.by] || 0) + 1;
+    var fm = byFrom[r.from] = byFrom[r.from] || {f:r.from, n:0, t:0}; fm.n++; if (r.t > fm.t) fm.t = r.t;
     if (r.t > 0){ var dd = dayOf(r.t), d = byDay[dd] = byDay[dd] || {d:dd, n:0, e:0}; d.n++; if (n) d.e++; if (r.t > last) last = r.t; }
   });
   var vs = Object.keys(byV).map(function(k){ return byV[k]; }).sort(function(a, b){ return b.t - a.t; });
   var days = Object.keys(byDay).sort().reverse().map(function(k){ return byDay[k]; }).slice(0, 10);
-  return {n:rows.length, withErr:withErr, errAll:errAll, last:last, phones:Object.keys(byBy).length, versions:vs, days:days};
+  var froms = Object.keys(byFrom).map(function(k){ return byFrom[k]; }).sort(function(a, b){ return b.n - a.n || b.t - a.t; });
+  return {n:rows.length, withErr:withErr, errAll:errAll, last:last, phones:Object.keys(byBy).length, versions:vs, days:days, froms:froms};
 }
 function vReports(main){
-  add(main, [el('h1', null, 'REPORTS'), el('p', {class:'sub'}, 'The reports your phone sent with SEND TO ME (Settings > Device > SEND REPORT). Look only: nothing here changes or sends anything.')]);
+  add(main, [el('h1', null, 'REPORTS'), el('p', {class:'sub'}, 'The reports the phones sent with SEND TO ADMIN (Settings > Device > SEND REPORT), from the shared inbox. Reports an account sent to itself earlier show as OLD. Look only: nothing here changes or sends anything.')]);
   var rp = state.rp;
   if (rp.status === 'idle') loadReports();
   var sel = null; if (rp.sel != null) rp.rows.forEach(function(r){ if (r.id === rp.sel) sel = r; }); if (!sel) rp.sel = null;
   if (sel) return vReportOne(main, sel);
+  if (rp.status === 'notadmin') return add(main, el('div', {class:'msg warn', id:'repNotAdmin', role:'status'}, 'THIS IS NOT THE ADMIN ACCOUNT. The shared inbox can only be read by ' + ADMIN_EMAIL + (state.auth.email ? ' (you are signed in as ' + state.auth.email + ')' : '') + '. Sign out and sign in with that account.'));
   var loading = rp.status === 'loading';
   add(main, el('div', {class:'row'}, el('button', {type:'button', class:'btn', id:'btnRepRefresh', disabled:loading, onclick:function(){ rp.status = 'idle'; render(); }}, 'REFRESH LIST')));
-  if (loading) return add(main, el('div', {class:'msg warn', id:'repBusy', role:'status'}, 'Reading your reports...'));
-  if (rp.status === 'refused') return add(main, el('div', {class:'msg err', id:'repRefused', role:'alert'}, [el('b', null, 'THE REPORTS RULES MAY NOT BE PUBLISHED YET'),
-    el('p', null, 'The cloud refused to show your reports. Publish the reports rules in the Firebase console (Firestore, Rules, replace all, Publish), then press REFRESH LIST. Also check that this is the Google account the phone was signed in with.')]));
+  if (loading) return add(main, el('div', {class:'msg warn', id:'repBusy', role:'status'}, 'Reading the reports...'));
+  if (rp.status === 'refused') return add(main, el('div', {class:'msg err', id:'repRefused', role:'alert'}, [el('b', null, 'THE NEW RULES MAY NOT BE PUBLISHED YET'),
+    el('p', null, 'The cloud refused to show the shared inbox. Publish firestore.rules.admin-reports-candidate in the Firebase console (Firestore, Rules, replace all, Publish), then press REFRESH LIST. Also check that you are signed in as ' + ADMIN_EMAIL + '.')]));
   if (rp.status === 'net') return add(main, el('div', {class:'msg err', id:'repNet', role:'alert'}, 'The connection to the cloud failed. Check the internet connection and press REFRESH LIST.'));
   if (rp.status === 'other') return add(main, el('div', {class:'msg err', id:'repErr', role:'alert'}, 'The reports could not be read. ' + str(rp.note, '')));
-  if (!rp.rows.length) return add(main, el('p', {class:'note', id:'repEmpty'}, 'No reports yet. Send one from the phone: Settings > Device > SEND REPORT > SEND TO ME.'));
+  if (!rp.rows.length) return add(main, el('p', {class:'note', id:'repEmpty'}, 'No reports yet. Send one from the phone: Settings > Device > SEND REPORT > SEND TO ADMIN.'));
   var dg = repDigest(rp.rows);
   add(main, [el('h2', null, 'DIGEST'), el('p', {class:'note'}, 'Worked out from the ' + dg.n + ' newest reports below (at most ' + REP_LIMIT + ').'),
     el('div', {id:'repDigest'}, [cards([['REPORTS', String(dg.n)], ['WITH ERRORS', String(dg.withErr)], ['ERRORS IN ALL', String(dg.errAll)], ['PHONES', String(dg.phones)], ['LAST REPORT', when(dg.last, false)]]),
       table([{h:'GAME VERSION', v:function(r){ return r.v; }}, {h:'REPORTS', n:true, v:function(r){ return String(r.n); }}, {h:'WITH ERRORS', n:true, v:function(r){ return String(r.e); }}, {h:'LAST', hm:true, v:function(r){ return when(r.t, false); }}], dg.versions, {id:'repByVersion'}),
+      table([{h:'FROM', v:function(r){ return r.f; }}, {h:'REPORTS', n:true, v:function(r){ return String(r.n); }}, {h:'LAST', hm:true, v:function(r){ return when(r.t, false); }}], dg.froms, {id:'repByFrom'}),
       table([{h:'DAY', v:function(r){ return r.d; }}, {h:'REPORTS', n:true, v:function(r){ return String(r.n); }}, {h:'WITH ERRORS', n:true, v:function(r){ return String(r.e); }}], dg.days, {id:'repByDay'})])]);
   add(main, [el('h2', null, 'ALL REPORTS'), el('p', {class:'note', id:'repCount'}, rp.rows.length + ' report' + (rp.rows.length === 1 ? '' : 's') + ', newest first. Tap one to read it.')]);
   add(main, table([
     {h:'SENT', v:function(r){ return when(r.t, false); }},
     {h:'V', v:function(r){ return r.v; }},
+    {h:'FROM', v:function(r){ return r.from; }},
     {h:'PHONE', hm:true, v:function(r){ return r.by; }},
     {h:'WHAT HAPPENED', v:function(r){ return r.first || '-'; }},
     {h:'ERRORS', v:function(r){ return r.errs || '-'; }},
@@ -716,7 +764,7 @@ function vReportOne(main, r){
   add(main, el('div', {class:'row'}, [
     el('button', {type:'button', class:'btn', id:'btnRepBack', onclick:function(){ rp.sel = null; render(); window.scrollTo(0, 0); }}, 'BACK TO THE LIST'),
     el('button', {type:'button', class:'btn pri', id:'btnRepCopy', onclick:function(){ repCopy(r.txt, note); }}, 'COPY'), note]));
-  add(main, el('p', {class:'note', id:'repMeta'}, 'SENT ' + when(r.t, true) + '. APP VERSION ' + r.v + '. PHONE ' + r.by + '. ' + r.txt.length + ' CHARACTERS.'));
+  add(main, el('p', {class:'note', id:'repMeta'}, 'SENT ' + when(r.t, true) + '. FROM ' + (r.old ? 'OLD (SENT TO THE SAME ACCOUNT, NO SENDER)' : r.from) + '. APP VERSION ' + r.v + '. PHONE ' + r.by + '. ' + r.txt.length + ' CHARACTERS.'));
   add(main, el('pre', {class:'repbox', id:'repText', tabindex:'0', 'aria-label':'The full report'}, r.txt || '(THIS REPORT HAS NO TEXT)'));
 }
 
@@ -985,7 +1033,8 @@ async function runHealth(){
     hl.rtt = [];
     for (var i = 0; i < 3; i++){ var t0 = Date.now(); await readDocs(X.query(X.collection(db, 'users/' + uid + '/reports'), X.limit(1))); hl.rtt.push(Date.now() - t0); }
     hl.probes = [];
-    hl.probes.push(await probe('YOUR REPORTS', 'ALLOWED', X.query(X.collection(db, 'users/' + uid + '/reports'), X.limit(1))));
+    hl.probes.push(await probe('THE ADMIN INBOX (ADMINREPORTS)', isAdminEmail(state.auth.email) ? 'ALLOWED' : 'REFUSED', X.query(X.collection(db, 'adminReports'), X.limit(1))));
+    hl.probes.push(await probe('YOUR OLD REPORTS', 'ALLOWED', X.query(X.collection(db, 'users/' + uid + '/reports'), X.limit(1))));
     hl.probes.push(await probe('SOMEONE ELSE\'S REPORTS', 'REFUSED', X.query(X.collection(db, 'users/health-probe-not-a-real-account/reports'), X.limit(1))));
     hl.probes.push(await probe('THE GAMES (GAMESTATS)', 'ALLOWED', X.query(X.collection(db, 'gameStats'), X.limit(1))));
     hl.probes.push(await probe('YOUR LEAGUE CODES', 'ALLOWED', X.query(X.collection(db, 'leagueCodes'), X.where('commish', '==', uid), X.limit(1))));
@@ -1046,12 +1095,9 @@ function libInit(){ if (LIB) return; LIB = {plays:JSON.parse(JSON.stringify(PB.l
 function libSnap(){ LIB.hist.push(JSON.stringify(LIB.plays)); if (LIB.hist.length > 40) LIB.hist.shift(); }
 function libUndo(){ if (!LIB.hist.length) return; LIB.plays = JSON.parse(LIB.hist.pop()); if (LIB.sel >= LIB.plays.length) LIB.sel = Math.max(0, LIB.plays.length - 1); LIB.note = null; render(); }
 function libClean(n){ return String(n || '').toUpperCase().replace(/[^A-Z0-9 &-]/g, '').replace(/\s+/g, ' ').trim().slice(0, LIB_NAME); }
-function libEntry(sp){
-  if (sp.t === 'block') return "'block'";
-  if (sp.f) return "['" + sp.t + "'," + sp.d + ",1]";
-  return sp.d === PB.RTD[sp.t].d ? "'" + sp.t + "'" : "['" + sp.t + "'," + sp.d + "]";
-}
-function libCode(plays){ return 'const NFLC=[\n' + plays.map(function(q){ return " mkPlay('" + q.name + "',[" + q.p.map(libEntry).join(',') + '])'; }).join(',\n') + '];\n'; }
+/* v2.89 file layout: the library is written out as FULL plays, one per line: {name:'SMASH',p:[{x,y,t,d,f} x5]} (key order x, y, t, d, f); no mkPlay in the file */
+function libEntry(sp){ return '{x:' + sp.x + ',y:' + sp.y + ",t:'" + sp.t + "',d:" + (sp.t === 'block' ? 0 : sp.d) + ',f:' + (sp.f ? 1 : 0) + '}'; }
+function libCode(plays){ return 'const NFLC=[\n' + plays.map(function(q){ return " {name:'" + q.name + "',p:[" + q.p.map(libEntry).join(',') + ']}'; }).join(',\n') + '];\n'; }
 function libDiff(){
   var o = JSON.parse(LIB.orig), om = {}, cm = {}, added = [], removed = [], changed = [];
   o.forEach(function(q){ om[q.name] = JSON.stringify(q); });
@@ -1077,7 +1123,7 @@ function libSummaryText(d){
 }
 function libFile(){
   var d = libDiff();
-  return '/* Pixel Pigskin standard play library, saved from pigskin-admin.html (LIBRARY) on ' + new Date().toISOString().slice(0, 10) + '. ' + LIB.plays.length + ' plays.\n   ' + libSummaryText(d).replace(/\*\//g, '') + '\n   For the Build chat: replace the NFLC block in src\\pd.js with this one and raise libv (the phone adds library plays to a playbook once, by name). */\n' + libCode(LIB.plays);
+  return '/* Pixel Pigskin standard play library, saved from pigskin-admin.html (LIBRARY) on ' + new Date().toISOString().slice(0, 10) + '. ' + LIB.plays.length + ' plays.\n   ' + libSummaryText(d).replace(/\*\//g, '') + '\n   For the Build chat: replace the NFLC block in src\\pd.js with this one (full plays, the v2.89 layout) and do not raise libv unless you want old books to get new names (the phone adds library plays to a playbook once, by name). */\n' + libCode(LIB.plays);
 }
 function libDraftOpen(text){
   var o; try { o = JSON.parse(text); } catch (e){ return 'That file is not a draft saved from this page.'; }
@@ -1161,7 +1207,7 @@ function renderMenu(){
 function vSignIn(main){
   add(main, [el('h1', null, 'PIXEL PIGSKIN ADMIN'), el('p', {class:'sub'}, 'Reports, game-play balance, leagues and logins, and the health of the cloud. One page, one sign-in, look only.')]);
   add(main, el('div', {class:'hero', id:'adminSignIn'}, [el('h2', null, 'SIGN IN WITH THE OWNER ACCOUNT'),
-    el('p', null, 'Use the Google account the phone was signed in with when it sent its reports. This page only reads: it never changes, deletes or sends anything.'),
+    el('p', null, 'Use the admin Google account (' + ADMIN_EMAIL + '). This page only reads: it never changes, deletes or sends anything.'),
     el('button', {type:'button', class:'btn pri bigbtn', id:'btnAdminGoogle', disabled:!!state.busy, onclick:function(){ runBusy('Signing in with Google...', signIn); }}, 'SIGN IN WITH GOOGLE')]));
   if (state.busy) main.appendChild(el('div', {class:'msg warn', id:'busyMsg', role:'status'}, state.busy));
   if (state.msg) main.appendChild(el('div', {class:'msg ' + state.msg.kind, role:'alert'}, state.msg.text));
