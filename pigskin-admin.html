@@ -352,6 +352,9 @@ body.libonly .libscr{height:calc(100vh - 80px)}
 #lookCard .unk small{font-size:.62em;color:var(--muted);letter-spacing:.03em}
 #lookCard .unow{grid-column:1/-1;font-size:.8em;color:var(--muted)}
 #main > h1.pgsm{font-size:1.05em;margin:0 0 12px;letter-spacing:.06em}
+/* 0.31: the top bar is inside #app, so a full-height #right made the page one bar taller than the screen. Bar + body now share one screen height. */
+#app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+#right{flex:1 1 auto;min-height:0}
 </style>
 </head>
 <body>
@@ -674,7 +677,7 @@ function repParse(txt){
   return {title:(lines[0] || '').trim(), first:cut(first, 140), errs:cut(errs, 100)};
 }
 /* HQ 0.31: the shared inbox adminReports/{id} = {txt, t, v, by, from}; only this account can read it (the rules check the verified Google e-mail) */
-var ADMIN_EMAIL = 'micah.bennett@gmail.com';
+var ADMIN_EMAIL = 'micahbennett@gmail.com';
 function isAdminEmail(e){ return typeof e === 'string' && e.trim().toLowerCase() === ADMIN_EMAIL; }
 function repNorm(id, d, old){
   d = isObj(d) ? d : {};
