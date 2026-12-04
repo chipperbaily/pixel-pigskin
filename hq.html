@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin HQ v0.29</title>
+<title>Pixel Pigskin HQ v0.31</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -319,6 +319,20 @@ body.libonly .libscr{height:calc(100vh - 80px)}
   .liblist{max-height:30vh}
   .libmid{height:62vw;min-height:240px}
 }
+
+/* ---------- HQ 0.30: the full-screen team page (TEAM): a bar with BACK TO THE LEAGUE, the team's tabs across the top, no league list ---------- */
+.tlist .trw{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.tlist .trw>button:first-child{flex:1;min-width:0;border-bottom:0}
+.tlist .trw>button.tfull{width:auto;flex:none;justify-content:center;align-items:center;padding:0 10px;min-height:40px;font-size:.7em;letter-spacing:.08em;font-weight:700;color:var(--sel);border-left:1px solid var(--line);border-bottom:0}
+.tpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.tpbar .lgn{font-weight:700;letter-spacing:.06em;color:var(--cream);margin:0 4px}
+.tpbar select{min-width:12em;max-width:100%;margin-left:auto}
+.tpopen{margin-left:14px;font-size:.6em;letter-spacing:.08em;font-weight:700;vertical-align:middle}
+.teampane.full{max-width:none}
+.teampane h2 .tpopen{font-size:.5em;letter-spacing:.08em;font-weight:700;margin-left:14px;vertical-align:middle;text-decoration:none;border:2px solid var(--sel);padding:4px 10px;border-radius:6px;background:#fff;color:var(--sel);cursor:pointer}
+.teampane h2 .tpopen:hover{background:var(--sel);color:#fff}
+.tlist .trw>button:first-child span:last-child{white-space:nowrap}
+.split{grid-template-columns:18em minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -463,7 +477,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=LGE;   /* Node, th
 //               STD.playSeason(L); STD.offseason(L, STD.newCtx());
 // =============================================================================
 const LGSTD = (function () {
-  const VERSION = 'lg-std 1.7 (champion bids, consolation)';
+  const VERSION = 'lg-std 1.8 (slower upgrades, higher ceilings, AI teams train)';
 
   // ------------------------------------------------------------ small helpers
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -518,6 +532,14 @@ const LGSTD = (function () {
     }
   }
   // round to one decimal, but randomly up or down in proportion, so small yearly changes are not lost
+  // ROUND 6, UPGRADES (rules.up = { mul, unitMul, over, aiCr, aiPct }): the price of one +1.0 step, the training ceiling, and the computer teams' training.
+  // A league whose rules have no `up` plays the old rules (ceiling = potential) until its next offseason, which adds these defaults.
+  const UP_DEFAULT = { mul: 1.5, unitMul: 2, over: 2.0, aiCr: 30, aiPct: 0.8 };
+  const round1 = (x) => Math.round(x * 10) / 10;
+  // one +1.0 step for a rating r (a unit of players: pass unit = true and the unit's average)
+  function upPrice(rules, r, unit) { const u = rules.up || UP_DEFAULT; return Math.ceil(r * u.mul - 1e-9) * (unit ? u.unitMul : 1); }
+  // the highest rating credits can lift this player to: potential + over, never past 10 (no `up` in the rules: his potential)
+  function upCap(rules, p) { return rules.up ? Math.min(10, round1(p.pt + rules.up.over)) : p.pt; }
   function stochRound(x, rng) { const t = x * 10, f = Math.floor(t); return (f + (rng() < t - f ? 1 : 0)) / 10; }
 
   // potential (the ceiling): most players about 4 to 6.5, a few stars 7.5 to 9.4
@@ -555,9 +577,13 @@ const LGSTD = (function () {
     const dec = rules.decline.perYearPastPeak, k = eff - G.peakAge;
     for (const key of Object.keys(p.rt)) {
       const r = p.rt[key];
-      let d = eff < G.peakAge ? share * (p.pt - r) : (k <= 0 ? 0 : -dec[Math.min(k, dec.length - 1)]);
+      // round 6 (rules.up): a rating trained above potential is never pulled down by growth; before the peak it stays as it is, after the peak the decline still applies
+      const trained = rules.up && r > p.pt + 1e-9;
+      let d = eff < G.peakAge ? (trained ? 0 : share * (p.pt - r)) : (k <= 0 ? 0 : -dec[Math.min(k, dec.length - 1)]);
       d += rng.gauss() * G.noiseSd;
-      p.rt[key] = clamp(stochRound(r + d, rng), Math.min(rules.decline.floor, p.pt), p.pt);
+      let v = stochRound(r + d, rng);
+      if (trained) v = (eff >= G.peakAge && k > 0) ? Math.min(v, r) : r;
+      p.rt[key] = clamp(v, Math.min(rules.decline.floor, p.pt), trained ? r : p.pt);
     }
   }
 
@@ -937,7 +963,7 @@ const LGSTD = (function () {
         if (ids.has(p.id)) bad.push('duplicate id ' + p.id); ids.add(p.id);
         for (const [k, v] of Object.entries(p.rt)) {
           if (!(v >= 1 && v <= 10)) bad.push(`${p.id} ${k} ${v} outside 1 to 10`);
-          if (v > p.pt + 1e-9) bad.push(`${p.id} ${k} ${v} above potential ${p.pt}`);
+          if (v > p.pt + (rules.up ? rules.up.over : 0) + 1e-9) bad.push(`${p.id} ${k} ${v} above potential ${p.pt}`);
           if (Math.abs(v * 10 - Math.round(v * 10)) > 1e-6) bad.push(`${p.id} ${k} ${v} not one decimal`);
         }
       }
@@ -1182,9 +1208,51 @@ const LGSTD = (function () {
       playPlayoffs(L);
     }
 
+    // ---- AI TRAINING (round 6). Every team that is not human (opts.humans and team.ow, the same rule as the games) gets round(aiCr x aiPct) credits and spends
+    // them at once at the same prices and ceiling as a player: again and again it takes the lowest of QB arm, QB acc, RB, each WR's speed and catching, TE speed
+    // and catching, K accuracy and range, O-LINE (unit), DEFENSE (unit), ties in that order, and buys one +1.0 step if it can pay, else stops. Starters aged 30 or
+    // more (QB and K: 33) are not trained. No random numbers: the same league gives the same result. Leftover credits are dropped. Returns { teams, credits }.
+    const AI_STARTERS = { QB: 1, RB: 1, WR: 3, TE: 1, K: 1, OL: 5, DL: 4, LB: 3, DB: 4 };
+    function aiTrain(L, opts) {
+      const rules = L.rules, up = rules.up;
+      if (!up) return { teams: 0, credits: 0 };
+      const hu = humanSet(L, opts), credits = Math.round(up.aiCr * up.aiPct); let teams = 0;
+      L.teams.forEach((t, ti) => {
+        if (hu.has(ti)) return;
+        const st = (pos) => t.ro.filter((p) => p.ps === pos).sort((a, b) => a.sl - b.sl).slice(0, AI_STARTERS[pos]);
+        const qb = st('QB'), rb = st('RB'), wr = st('WR'), te = st('TE'), kk = st('K'), ol = st('OL'), df = [...st('DL'), ...st('LB'), ...st('DB')];
+        const cand = [];
+        const one = (p, key) => { if (p && p.rt[key] != null) cand.push({ ps: [p], key, unit: false }); };
+        one(qb[0], 'arm'); one(qb[0], 'acc'); one(rb[0], 'run');
+        for (const w of wr) { one(w, 'spd'); one(w, 'cat'); }
+        one(te[0], 'spd'); one(te[0], 'cat'); one(kk[0], 'acc'); one(kk[0], 'rng');
+        if (ol.length) cand.push({ ps: ol, key: 'blk', unit: true });
+        if (df.length) cand.push({ ps: df, key: 'def', unit: true });
+        let left = credits;
+        for (;;) {
+          let best = null, bestV = 0, bestEl = null;
+          for (const c of cand) {
+            const el = c.ps.filter((p) => p.ag < ((p.ps === 'QB' || p.ps === 'K') ? 33 : 30) && p.rt[c.key] < upCap(rules, p) - 1e-9);
+            if (!el.length) continue;
+            const v = c.ps.reduce((a, p) => a + p.rt[c.key], 0) / c.ps.length;
+            if (best === null || v < bestV - 1e-12) { best = c; bestV = v; bestEl = el; }
+          }
+          if (!best) break;
+          const price = upPrice(rules, bestV, best.unit);
+          if (price > left) break;
+          left -= price;
+          for (const p of bestEl) p.rt[best.key] = Math.min(10, round1(Math.min(upCap(rules, p), p.rt[best.key] + 1)));
+        }
+        teams++;
+      });
+      return { teams, credits };
+    }
+
     // ---- the offseason
-    function offseason(L, ctx) {
-      const rules = L.rules, s = L.ssn, R = rules.retire;
+    function offseason(L, ctx, opts) {
+      const rules = L.rules, s = L.ssn, R = rules.retire, burn = !!(opts && opts.burn);
+      let migrated = false;
+      if (!rules.up && !burn) { rules.up = clone(UP_DEFAULT); migrated = true; }   // an older league: the new upgrade rules start with this offseason
       healAll(L);     // injuries do not carry into the next season
       // 1. this season's games and wins per team (regular season and playoffs), from the results
       const { games, wins } = tally(L);
@@ -1219,12 +1287,14 @@ const LGSTD = (function () {
       // 5. team edge: pulled back toward 0, plus noise
       const rngE = stream(L.rs, s, K.EDGE), E_ = rules.edge;
       for (const t of L.teams) t.ed = round3(clamp(E_.keep * t.ed + E_.sd * rngE.gauss(), -E_.clamp, E_.clamp));
+      // 5b. the computer teams train (rules.up; not in the hidden seasons of a new league)
+      if (!burn) aiTrain(L, opts);
       // 6. next season
       L.ssn = s + 1; L.wk = 0; L.ph = 'reg'; L.po = null; L.res = [];
       L.teams.forEach((t) => { t.rc = [0, 0, 0, 0, 0]; });
       L.sch = scheduleFor(L.shape, stream(L.rs, L.ssn, K.SCHED));
       pollStart(L);
-      return { retired, report };
+      return { retired, report, migrated };
     }
 
     // ---- the league maker (8 teams first; shaped leagues are makeShapedLeague below)
@@ -1254,7 +1324,7 @@ const LGSTD = (function () {
         L.teams.push({ id: i, nm, cf: 0, dv: i < 4 ? 0 : 1, ow: 'ai', lk: { c, d }, cr: 0, ed: 0, rc: [0, 0, 0, 0, 0], ro });
       });
       L.sch = makeSchedule(stream(rs, L.ssn, K.SCHED));
-      for (let k = 0; k < rules.league.burnIn; k++) { playSeason(L); offseason(L, ctx); }
+      for (let k = 0; k < rules.league.burnIn; k++) { playSeason(L); offseason(L, ctx, { burn: true }); }
       // hand back season 1: no history, no career lines from the hidden seasons
       L.ssn = 1; L.hist = []; L.res = [];
       for (const t of L.teams) for (const p of t.ro) p.cr = [];
@@ -1280,7 +1350,7 @@ const LGSTD = (function () {
         L.teams.push({ id: i, nm, cf: pl.cf, dv: pl.dv, ow: 'ai', lk: { c, d }, cr: 0, ed: 0, rc: [0, 0, 0, 0, 0], ro });
       });
       L.sch = shapeSchedule(S, stream(rs, L.ssn, K.SCHED));
-      for (let k = 0; k < rules.league.burnIn; k++) { playSeason(L); offseason(L, ctx); }
+      for (let k = 0; k < rules.league.burnIn; k++) { playSeason(L); offseason(L, ctx, { burn: true }); }
       L.ssn = 1; L.hist = []; L.res = [];
       for (const t of L.teams) for (const p of t.ro) p.cr = [];
       pollStart(L);
@@ -1469,7 +1539,7 @@ const LGSTD = (function () {
       return { round: plan.round, games: rows(plan.week, games), xp: xpOfGames(L, games), done: isLast(plan), ch: L.po.ch, ru: L.po.ru };
     }
 
-    return { stream, makeLeague, setInjuries, injured, healAll, injuryStep, playWeek, gameAt, playPlayoffs, playSeason, offseason, applyYear, rank, standings, seedBrackets, poll, pollStart, pollOrder, shapeOf, roundName, PRESETS,
+    return { stream, makeLeague, setInjuries, injured, healAll, injuryStep, playWeek, gameAt, playPlayoffs, playSeason, offseason, aiTrain, upPrice, upCap, UP_DEFAULT, applyYear, rank, standings, seedBrackets, poll, pollStart, pollOrder, shapeOf, roundName, PRESETS,
       playWeekWith, playoffRoundWith, applyWeek, applyPlayoffRound, nextGames, pendingGames, xpSoFar,
       derive, effective, overall, checkLeague, newCtx, engineLeague, INJ, STARTERS, engine: E, version: VERSION };
   }
@@ -1510,7 +1580,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGSTD;
 //               FULL.STD.playSeason(L); FULL.offseasonFull(L);
 // =============================================================================
 const LGFULL = (function () {
-  const VERSION = 'lg-full 1.5 (college options)';
+  const VERSION = 'lg-full 1.6 (AI teams train)';
   const KIND = { DRAFTCLASS: 1010, FAWALK: 1011, BENCH: 1012, AIPICK: 1013, DRAFTORDER: 1014, POOLFADE: 1015 };
   const RESERVED = { CONTRACT: 1020, RESIGN: 1021, TRADEAI: 1030, TRADEPICK: 1031 };       // not used in this round
   // the stage list, as names (a later round inserts 'resign' after 'retire' and a trade window anywhere)
@@ -1673,7 +1743,7 @@ const LGFULL = (function () {
         fixDepth(t);
       });
       L.sch = P.scheduleFor(L.shape, STD.stream(rs, L.ssn, P.K.SCHED));
-      for (let k = 0; k < burn; k++) { STD.playSeason(L); offseasonFull(L, { ctx }); }
+      for (let k = 0; k < burn; k++) { STD.playSeason(L); offseasonFull(L, { ctx, burn: true }); }
       L.ssn = 1; L.hist = []; L.res = [];
       for (const t of L.teams) for (const p of t.ro) p.cr = [];
       for (const p of L.fa) p.cr = [];
@@ -1905,14 +1975,20 @@ const LGFULL = (function () {
           fixDepth(t); dr.dn.push(ti);
         }
         const done = !pending.length;
-        if (done) closeOffseason(L);
+        if (done) closeOffseason(L, opts);
         return { held: !done, done, cut, filled, pending, season: L.ssn };
       });
     }
 
     // the last step: pool trimmed, team edge, next season
-    function closeOffseason(L) {
+    function closeOffseason(L, opts) {
       const rules = L.rules, s = L.dr.s, E_ = rules.edge;
+      // round 6: an older league gets the upgrade rules now; the computer teams train (not in the hidden seasons of a new league), then every depth chart is best first again
+      if (!(opts && opts.burn)) {
+        if (!rules.up) rules.up = JSON.parse(JSON.stringify(STD.UP_DEFAULT));
+        STD.aiTrain(L, opts);
+        for (const t of L.teams) fixDepth(t);
+      }
       L.fa = L.fa.sort((a, b) => value(b, rules) - value(a, rules) || byId(a, b)).slice(0, FR(L).fa.poolSize);
       const rngE = STD.stream(L.rs, s, P.K.EDGE);
       for (const t of L.teams) t.ed = round3(clamp(E_.keep * t.ed + E_.sd * rngE.gauss(), -E_.clamp, E_.clamp));
@@ -1987,7 +2063,7 @@ const LGFULL = (function () {
         if (ids.has(p.id)) bad_.push('duplicate id ' + p.id); ids.add(p.id);
         for (const [k, v] of Object.entries(p.rt)) {
           if (!(v >= 1 && v <= 10)) bad_.push(`${p.id} ${k} ${v} outside 1 to 10`);
-          if (v > p.pt + 1e-9) bad_.push(`${p.id} ${k} ${v} above potential ${p.pt}`);
+          if (v > p.pt + (rules.up ? rules.up.over : 0) + 1e-9) bad_.push(`${p.id} ${k} ${v} above potential ${p.pt}`);
           if (Math.abs(v * 10 - Math.round(v * 10)) > 1e-6) bad_.push(`${p.id} ${k} ${v} not one decimal`);
         }
         if (!(p.xp === 0)) bad_.push(`${p.id} xp stored`);
@@ -2031,7 +2107,7 @@ const LGFULL = (function () {
 if (typeof module !== 'undefined' && module.exports) module.exports = LGFULL;
 </script>
 <!-- STD_RULES: the rules object the game embeds (compact JSON, same text as the game's STD_RULES) -->
-<script type="application/json" id="std-rules">{"version":"round3","positions":[["QB",1],["RB",1],["WR",3],["TE",1],["OL",5],["DL",4],["LB",3],["DB",4],["K",1]],"ratingKeys":{"QB":["arm","acc"],"RB":["run"],"WR":["spd","cat"],"TE":["spd","cat"],"OL":["blk"],"DL":["def"],"LB":["def"],"DB":["def"],"K":["acc","rng"]},"league":{"target":3.7,"burnIn":10,"playoffTeams":4},"potential":{"mean":5,"sd":0.75,"min":3,"max":7.2,"posSdMult":{"QB":0.35,"RB":0.35,"WR":1,"TE":1,"OL":1,"DL":1,"LB":1,"DB":1,"K":1},"posShift":{"QB":-0.523,"RB":-0.523,"WR":-0.523,"TE":-0.523,"OL":-0.523,"DL":-0.15,"LB":-0.15,"DB":-0.15,"K":0},"star":{"min":7.5,"max":9.4,"curve":0.9,"chance":{"QB":0.03,"RB":0.03,"WR":0.16,"TE":0.16,"OL":0.03,"DL":0.04,"LB":0.04,"DB":0.045,"K":0.02}}},"rookie":{"ageMin":21,"ageMax":23,"ratingMin":2,"ratingMax":4.6,"potentialPull":0.3,"jitter":0.3,"floor":1.5},"growth":{"peakAge":26,"startAge":21,"maxShare":0.35,"ptLift":0.35,"ptLiftFrom":5,"shareCap":0.95,"noiseSd":0.075,"lateShift":{"QB":3,"K":3}},"decline":{"perYearPastPeak":[0,0.05,0.1,0.15,0.2,0.3,0.4,0.6],"floor":1},"xp":{"perGame":2,"perWin":1,"boostPer100":0.5,"maxBoost":0.6},"retire":{"chanceByAge":{"31":0.06,"32":0.12,"33":0.2,"34":0.32,"35":0.5},"belowMedianMultiplier":1.8,"forceAge":36,"forceAgeLate":39,"lateShift":{"QB":3,"K":3}},"edge":{"scale":1,"keep":0.4,"sd":0.17,"clamp":0.5}}</script>
+<script type="application/json" id="std-rules">{"version":"round3","positions":[["QB",1],["RB",1],["WR",3],["TE",1],["OL",5],["DL",4],["LB",3],["DB",4],["K",1]],"ratingKeys":{"QB":["arm","acc"],"RB":["run"],"WR":["spd","cat"],"TE":["spd","cat"],"OL":["blk"],"DL":["def"],"LB":["def"],"DB":["def"],"K":["acc","rng"]},"league":{"target":3.7,"burnIn":10,"playoffTeams":4},"potential":{"mean":5,"sd":0.75,"min":3,"max":7.2,"posSdMult":{"QB":0.35,"RB":0.35,"WR":1,"TE":1,"OL":1,"DL":1,"LB":1,"DB":1,"K":1},"posShift":{"QB":-0.523,"RB":-0.523,"WR":-0.523,"TE":-0.523,"OL":-0.523,"DL":-0.15,"LB":-0.15,"DB":-0.15,"K":0},"star":{"min":7.5,"max":9.4,"curve":0.9,"chance":{"QB":0.03,"RB":0.03,"WR":0.16,"TE":0.16,"OL":0.03,"DL":0.04,"LB":0.04,"DB":0.045,"K":0.02}}},"rookie":{"ageMin":21,"ageMax":23,"ratingMin":2,"ratingMax":4.6,"potentialPull":0.3,"jitter":0.3,"floor":1.5},"growth":{"peakAge":26,"startAge":21,"maxShare":0.35,"ptLift":0.35,"ptLiftFrom":5,"shareCap":0.95,"noiseSd":0.075,"lateShift":{"QB":3,"K":3}},"decline":{"perYearPastPeak":[0,0.05,0.1,0.15,0.2,0.3,0.4,0.6],"floor":1},"xp":{"perGame":2,"perWin":1,"boostPer100":0.5,"maxBoost":0.6},"up":{"mul":1.5,"unitMul":2,"over":2,"aiCr":30,"aiPct":0.8},"retire":{"chanceByAge":{"31":0.06,"32":0.12,"33":0.2,"34":0.32,"35":0.5},"belowMedianMultiplier":1.8,"forceAge":36,"forceAgeLate":39,"lateShift":{"QB":3,"K":3}},"edge":{"scale":1,"keep":0.4,"sd":0.17,"clamp":0.5}}</script>
 <script id="hq-main">
 'use strict';
 /* =====================================================================
@@ -2041,7 +2117,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGFULL;
    page makes no network request of any kind. It opens PPSAVE1 backup codes and
    Standard league files as before (read only), and linked leagues from the cloud.
    ===================================================================== */
-var HQ_VERSION = '0.29';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
+var HQ_VERSION = '0.31';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
 
 /* ---------- small helpers (build page parts without innerHTML, so a
    strange name inside a save can never run as code) ---------- */
@@ -4866,15 +4942,15 @@ function fmtDate(t){ try { return new Date(t).toISOString().slice(0, 10); } catc
 /* ---------- menu and render ---------- */
 var LEAGUE_VIEWS = ['standings', 'schedule', 'team', 'player', 'stats', 'fulloff', 'league', 'champs'];
 function navOf(v){ return v === 'game' ? 'schedule' : v; }      /* HQ 0.21: a game page belongs to SCHEDULE */
-function sectionOf(v){ return v === 'playbook' ? 'playbook' : (v === 'myteams' ? 'myteams' : 'leagues'); }
+function sectionOf(v){ return v === 'playbook' ? 'playbook' : ((v === 'myteams' || (v === 'teampage' && state.tpFrom === 'myteams')) ? 'myteams' : 'leagues'); }
 function viewOK(id){
   if (id === 'open' || id === 'playbook' || id === 'myteams') return true;
   if (id === 'champs') return !!state.cl && !!state.m;
   if (id === 'fulloff') return !!state.m && !!state.m.full;
-  if (id === 'game') return !!state.m && !!state.m.std;
+  if (id === 'game' || id === 'teampage') return !!state.m && !!state.m.std;
   return !!state.m;
 }
-var VIEWS = [['open', 'ALL LEAGUES'], ['standings', 'STANDINGS'], ['schedule', 'SCHEDULE'], ['team', 'TEAMS'], ['player', 'PLAYERS'], ['stats', 'STATS'], ['fulloff', 'POOL AND DRAFT'], ['game', 'GAME'], ['league', 'LEAGUE'], ['champs', 'CHAMPIONS'], ['playbook', 'PLAYBOOK']];
+var VIEWS = [['open', 'ALL LEAGUES'], ['standings', 'STANDINGS'], ['schedule', 'SCHEDULE'], ['team', 'TEAMS'], ['teampage', 'TEAM'], ['player', 'PLAYERS'], ['stats', 'STATS'], ['fulloff', 'POOL AND DRAFT'], ['game', 'GAME'], ['league', 'LEAGUE'], ['champs', 'CHAMPIONS'], ['playbook', 'PLAYBOOK']];
 function go(v){ if (LEAGUE_VIEWS.indexOf(v) >= 0 || v === 'open') state.lastLg = v; state.view = v; render(); window.scrollTo(0, 0); }
 /* HQ 0.20: a bright bar across the top. Three sections: LEAGUES, MY TEAMS, PLAYBOOK. With a league open, its pages are a second row of tabs. */
 var SECTIONS = [['leagues', 'LEAGUES'], ['myteams', 'MY TEAMS'], ['playbook', 'PLAYBOOK']];
@@ -4894,7 +4970,7 @@ function renderMenu(){
   }
   add(top, [el('div', {class:'brand'}, 'PIXEL PIGSKIN HQ'), secs, acct]);
   nav.appendChild(top);
-  if (sec === 'leagues' && state.m && state.view !== 'open'){
+  if (sec === 'leagues' && state.m && state.view !== 'open' && state.view !== 'teampage'){
     var sub = el('div', {class:'subnav', role:'group', 'aria-label':'League pages'});
     sub.appendChild(el('button', {type:'button', class:'tab back', 'data-view':'open', onclick:function(){ go('open'); }}, 'ALL LEAGUES'));
     sub.appendChild(el('span', {class:'lgn'}, state.m.name));
@@ -4909,8 +4985,8 @@ function renderMenu(){
 }
 function render(){
   renderMenu();
-  var main = document.getElementById('main'); main.textContent = '';
-  var fn = {open:vOpen, champs:vChamps, league:vLeague, standings:vStandings, team:vTeam, player:vPlayer, schedule:vSchedule, stats:vStats, game:vGame, playbook:vPlaybook, fulloff:vFull, myteams:vMyTeams}[state.view];
+  var main = document.getElementById('main'); main.textContent = ''; main.className = state.view === 'teampage' ? 'wide' : '';
+  var fn = {open:vOpen, champs:vChamps, league:vLeague, standings:vStandings, team:vTeam, teampage:vTeam, player:vPlayer, schedule:vSchedule, stats:vStats, game:vGame, playbook:vPlaybook, fulloff:vFull, myteams:vMyTeams}[state.view];
   if (!viewOK(state.view)) fn = vOpen;
   fn(main);
   if (typeof brBxKick === 'function') brBxKick();            /* HQ 0.23: reads the box scores of past seasons (read only) */
@@ -5007,7 +5083,7 @@ function vMyTeams(main){
   var grid = el('div', {class:'lgGrid', id:'mtGrid'});
   mt.rows.forEach(function(r){
     grid.appendChild(el('div', {class:'lgwrap'}, el('button', {type:'button', class:'lgcard', 'data-mt':r.entry.lg + '-' + r.idx, disabled:busy, onclick:function(){
-      runBusy('Opening the team...', async function(){ await openListed(r.entry); state.selTeam = r.idx; state.teamTab = 'overview'; go('team'); }); }}, [
+      runBusy('Opening the team...', async function(){ await openListed(r.entry); state.selTeam = r.idx; state.teamTab = 'overview'; state.tpFrom = 'myteams'; go(state.m && state.m.std ? 'teampage' : 'team'); }); }}, [
       el('span', {class:'lgball', 'aria-hidden':'true'}, r.team.charAt(0).toUpperCase()),
       el('span', {class:'lgtxt'}, [el('span', {class:'lgnm'}, r.team), el('span', {class:'lgsub'}, r.lgName + (r.season != null ? ' - SEASON ' + r.season : '') + (r.wk != null ? ' - WEEK ' + (r.wk + 1) : ''))]),
       el('span', {class:'lgopen', 'aria-hidden':'true'}, 'OPEN')])));
@@ -5406,9 +5482,12 @@ function brSum(list, all){
   return S;
 }
 function brAvg(x){ return isNum(x) ? x.toFixed(1) : '-'; }
-function brTeamLink(m, t){ return el('button', {type:'button', class:'lnk', onclick:function(){ state.selTeam = t.idx; state.teamTab = 'overview'; go('team'); }}, t.name); }
+/* HQ 0.30: on the full-screen team page a link to a team stays on that page; everywhere else it opens the league's TEAMS page */
+function goTeam(){ go(state.view === 'teampage' ? 'teampage' : 'team'); }
+function openTeamPage(idx, tab, from){ state.selTeam = idx; state.teamTab = tab || 'overview'; state.tpFrom = from || 'team'; go('teampage'); }
+function brTeamLink(m, t){ return el('button', {type:'button', class:'lnk', onclick:function(){ state.selTeam = t.idx; state.teamTab = 'overview'; goTeam(); }}, t.name); }
 function brOpenGame(wk, h, a){ if (state.view !== 'game') state.gameFrom = state.view; state.selGame = {wk:wk, h:h, a:a}; state.gameTab = state.gameTab || 'summary'; go('game'); }
-function brOpenTeam(t, tab){ state.selTeam = t.idx; state.teamTab = tab || 'overview'; go('team'); }
+function brOpenTeam(t, tab){ state.selTeam = t.idx; state.teamTab = tab || 'overview'; goTeam(); }
 
 /* the game log of one team: a clickable table */
 function brGameLog(m, t, extra){
@@ -5517,7 +5596,7 @@ function vGame(main){
       var n = Math.max(pa.length, pb.length);
       for (var i = 0; i < n; i++) mrows.push({pos:pos + (n > 1 ? ' ' + (i + 1) : ''), a:pa[i], b:pb[i]});
     });
-    function pcell(p, t){ return p ? el('button', {type:'button', class:'lnk', onclick:function(){ state.selPlayer = {t:t.idx, p:p.key}; state.teamTab = 'roster'; state.selTeam = t.idx; go('team'); }}, p.name + '  ' + f1(p.avg) + (p.ou ? '  (OUT)' : '')) : '-'; }
+    function pcell(p, t){ return p ? el('button', {type:'button', class:'lnk', onclick:function(){ state.selPlayer = {t:t.idx, p:p.key}; state.teamTab = 'roster'; state.selTeam = t.idx; goTeam(); }}, p.name + '  ' + f1(p.avg) + (p.ou ? '  (OUT)' : '')) : '-'; }
     body.appendChild(el('h3', null, 'UNIT AGAINST UNIT'));
     body.appendChild(table([{h:'MATCHUP', v:function(x){ return x[0]; }}, {h:'THEIRS', v:function(x){ return x[1]; }, n:true}, {h:'OURS', v:function(x){ return x[2]; }, n:true}, {h:'GAP', v:function(x){ return x[3]; }, n:true}], [
       [H.name + ' offense vs ' + A.name + ' defense', f2(H.off), f2(A.def), isNum(H.off) && isNum(A.def) ? sgn(Math.round((H.off - A.def) * 100) / 100) : '-'],
@@ -5663,16 +5742,27 @@ function brPlayerPanel(m, t, p){
 function vTeamStd(main){
   var m = state.m;
   if (state.selTeam == null || !m.teams[state.selTeam]) state.selTeam = m.meIdx >= 0 ? m.meIdx : 0;
+  var full = state.view === 'teampage';
   var t = m.teams[state.selTeam], P = m.po, tab = state.teamTab || 'overview', S = t.str, edge = t.edge, list2 = brGames(m, t), sm = brSum(list2);
-  add(main, [el('h1', null, 'TEAMS'), el('p', {class:'sub'}, 'Pick a team on the left; its tabs are on the right.')]);
+  if (!full) add(main, [el('h1', null, 'TEAMS'), el('p', {class:'sub'}, 'Pick a team on the left; its tabs are on the right. Press OPEN beside a team name for its own full-screen page.')]);
   var list = el('div', {class:'tlist', role:'list', id:'teamList'}), lastG = null;
   m.teams.slice().sort(function(a, b){ var x = groupOf(m, a).order - groupOf(m, b).order; if (x) return x; return m.played ? m.place[a.idx] - m.place[b.idx] : a.idx - b.idx; }).forEach(function(x){
     var g = groupOf(m, x);
     if (g.label !== lastG){ list.appendChild(el('div', {class:'gh'}, g.label.toUpperCase())); lastG = g.label; }
-    list.appendChild(el('button', {type:'button', class:x.idx === state.selTeam ? 'on' : '', 'data-team':x.idx, onclick:function(){ state.selTeam = x.idx; render(); }}, [el('span', null, (x.mine ? '* ' : '') + x.name), el('span', null, recStr(x.rec))]));
+    list.appendChild(el('div', {class:'trw'}, [
+      el('button', {type:'button', class:x.idx === state.selTeam ? 'on' : '', 'data-team':x.idx, onclick:function(){ state.selTeam = x.idx; render(); }}, [el('span', null, (x.mine ? '* ' : '') + x.name), el('span', null, recStr(x.rec))]),
+      el('button', {type:'button', class:'tfull', 'data-tfull':x.idx, title:'Open ' + x.name + ' full screen', 'aria-label':'Open ' + x.name + ' full screen', onclick:function(){ openTeamPage(x.idx, 'overview', 'team'); }}, 'OPEN')]));
   });
-  var d = el('div', {class:'teampane'});
-  d.appendChild(el('h2', {style:'margin-top:0'}, [swatch(t.col.c), swatch(t.col.d), t.name, t.mine ? tag('MY TEAM', 'me') : null]));
+  var d = el('div', {class:'teampane' + (full ? ' full' : '')});
+  if (full){
+    var bar = el('div', {class:'tpbar', id:'tpBar'}), pick = el('select', {id:'tpPick', 'aria-label':'Team', onchange:function(e){ state.selTeam = +e.target.value; render(); }});
+    m.teams.slice().sort(function(a, b){ var x = groupOf(m, a).order - groupOf(m, b).order; return x || a.idx - b.idx; }).forEach(function(x){ pick.appendChild(el('option', {value:x.idx, selected:x.idx === t.idx ? true : null}, (x.mine ? '* ' : '') + x.name)); });
+    add(bar, [el('button', {type:'button', class:'btn sm', id:'btnTpLeague', onclick:function(){ go('team'); }}, '< BACK TO THE LEAGUE'),
+      state.tpFrom === 'myteams' ? el('button', {type:'button', class:'btn sm', id:'btnTpMine', onclick:function(){ go('myteams'); }}, '< MY TEAMS') : null,
+      el('span', {class:'lgn', id:'tpLeague'}, m.name), pick]);
+    d.appendChild(bar);
+  }
+  d.appendChild(el('h2', {style:'margin-top:0'}, [swatch(t.col.c), swatch(t.col.d), t.name, t.mine ? tag('MY TEAM', 'me') : null, full ? null : el('button', {type:'button', class:'lnk tpopen', id:'btnTpOpen', onclick:function(){ openTeamPage(t.idx, state.teamTab || 'overview', 'team'); }}, 'OPEN FULL SCREEN')]));
   var where = groupOf(m, t).label + (m.byDiv ? ' division' : '') + (m.played ? '  |  league place #' + m.place[t.idx] + ' of ' + m.teamCount : '');
   if (P && seedOf(P, t.id) > 0) where += '  |  playoff seed ' + seedOf(P, t.id) + (P.shaped && P.byes[t.id] ? ' (BYE)' : '') + ': ' + P.status[t.id];
   else if (P && P.cseedNo && P.cseedNo[t.id]) where += '  |  conference playoff seed ' + P.cseedNo[t.id] + (P.cbyes[t.id] ? ' (BYE)' : '') + ': ' + P.status[t.id];
@@ -5809,7 +5899,7 @@ function vTeamStd(main){
     body.appendChild(brRaw('THIS TEAM\'S PAST SEASON RECORDS', m.hist.map(function(h){ return {season:h.s, record:Array.isArray(h.st) ? h.st[t.idx] : null, champion:h.ch === t.id, runnerUp:h.ru === t.id}; }), 'rawHist'));
     body.appendChild(brRaw('THIS TEAM\'S GAMES, AS STORED', list2.map(function(g){ return {wk:g.wk, h:g.h, a:g.a, result:g.r}; }), 'rawGames'));
   }
-  main.appendChild(el('div', {class:'split'}, [list, d]));
+  if (full) main.appendChild(d); else main.appendChild(el('div', {class:'split'}, [list, d]));
 }
 
 /* ---------------- PLAYERS: the whole league, filters and sorting ---------------- */
@@ -5951,7 +6041,7 @@ function vStats(main){
 
 var BX_TEAM = ['FIRST DOWNS', 'PASSES TRIED', 'PASSES CAUGHT', 'PASSING YARDS', 'PASSING TOUCHDOWNS', 'INTERCEPTIONS THROWN', 'RUSHES', 'RUSHING YARDS', 'RUSHING TOUCHDOWNS', 'TIMES SACKED',
   'FUMBLES LOST', 'FIELD GOALS MADE', 'FIELD GOALS TRIED', 'EXTRA POINTS MADE', 'TOTAL YARDS', 'TOTAL TOUCHDOWNS', 'TURNOVERS'];
-var BX_VIEWS = ['game', 'team', 'player', 'stats', 'champs', 'league'];
+var BX_VIEWS = ['game', 'team', 'teampage', 'player', 'stats', 'champs', 'league'];
 
 function brBxVec(arr, n, off){ var v = []; for (var i = 0; i < n; i++){ var x = Array.isArray(arr) ? arr[i + off] : 0; v.push(isNum(x) ? x : 0); } return v; }
 function brBxRec(r){
