@@ -4788,7 +4788,7 @@ function watchAuth(sdk){
   if (FB.authWatch) return; FB.authWatch = true;
   sdk.F.onAuthStateChanged(sdk.auth, function(u){
     var a = authFromUser(u);
-    if (a.kind === 'none' && state.auth.kind !== 'none'){ leaveLinked(); state.auth = a; state.pbAcct = pbFresh(); state.view = 'open'; render(); }
+    if (a.kind === 'none' && state.auth.kind !== 'none'){ keepSignedIn(false); leaveLinked(); state.auth = a; state.pbAcct = pbFresh(); state.view = 'open'; render(); }
   });
 }
 async function signInGoogle(){
@@ -4799,9 +4799,26 @@ async function signInGoogle(){
     var provider = new sdk.F.GoogleAuthProvider(); provider.setCustomParameters({prompt:'select_account'});
     u = (await sdk.F.signInWithPopup(sdk.auth, provider)).user;
   }
-  setAuth(u); watchAuth(sdk); state.list = listRead();
+  setAuth(u); keepSignedIn(true); watchAuth(sdk); state.list = listRead();
   state.mt = {status:'idle', rows:[], note:null, uid:null};
   await loadMine();
+}
+/* STAY SIGNED IN (Google). Firebase already keeps the login in this browser, but HQ loads no cloud code until a button press, so it never asked for it
+   back and opened signed out every visit. One small mark (this key) says "this browser signed in with Google here": on the next visit HQ quietly gets the saved
+   login back, with no pop-up. Never signed in, or signed out on purpose: no mark, nothing loads until a button press, as before. */
+var KEEP_KEY = 'pp-hq-keep';
+function keepSignedIn(on){ try { if (on) localStorage.setItem(KEEP_KEY, '1'); else localStorage.removeItem(KEEP_KEY); } catch (e){} }
+async function restoreSignIn(){
+  var mark = null; try { mark = localStorage.getItem(KEEP_KEY); } catch (e){}
+  if (mark !== '1' || state.busy) return;
+  state.busy = 'Restoring your sign-in...'; render();
+  try {
+    var sdk = await loadSdk();
+    if (sdk.auth.authStateReady) await sdk.auth.authStateReady();
+    var u = sdk.auth.currentUser;
+    if (u && authFromUser(u).kind === 'google') await signInGoogle(); else keepSignedIn(false);
+  } catch (e){ /* offline or blocked: stay as opened, keep the mark so the next visit tries again */ }
+  state.busy = null; render();
 }
 /* HQ 0.6: the commissioner's own leagues from the cloud (query leagueCodes where commish == uid). Never throws: with the OLD rules the query is
    refused and HQ works as 0.5 (status 'refused'). status: none | ok | refused | net. 'ok' also tells HQ that the new rules are published. */
@@ -4926,7 +4943,7 @@ async function openListed(e){
   openedView();
 }
 async function signOutNow(){
-  leaveLinked(); listClear();
+  keepSignedIn(false); leaveLinked(); listClear();
   if (FB.sdk){ try { await FB.sdk.F.signOut(FB.sdk.auth); } catch (e){} }
   state.auth = {kind:'none'}; state.pbAcct = pbFresh(); state.mt = {status:'idle', rows:[], note:null, uid:null}; state.create = null; state.view = 'open'; state.m = (state.m && state.m.linked) ? null : state.m;
   setMsg('ok', 'Signed out. The list of leagues kept in this browser was cleared.');
@@ -6786,6 +6803,7 @@ function sv_(tag, attrs){ var n = document.createElementNS('http://www.w3.org/20
    ===================================================================== */
 state.list = listRead();
 render();
+restoreSignIn();
 
 </script>
 </body>

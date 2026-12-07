@@ -640,12 +640,34 @@ async function signIn(){
     u = (await sdk.F.signInWithPopup(sdk.auth, provider)).user;
   }
   var keep = state.reads; state = fresh(); state.reads = keep; state.auth = authFromUser(u);
-  if (!FB.watch){ FB.watch = true;
-    sdk.F.onAuthStateChanged(sdk.auth, function(u2){ if (!u2 && state.auth.kind !== 'none'){ state = fresh(); render(); } }); }
+  keepSignedIn(true); watchSignIn(sdk);
+}
+function watchSignIn(sdk){
+  if (FB.watch) return; FB.watch = true;
+  sdk.F.onAuthStateChanged(sdk.auth, function(u2){ if (!u2 && state.auth.kind !== 'none'){ keepSignedIn(false); state = fresh(); render(); } });
 }
 async function signOutNow(){
+  keepSignedIn(false);
   if (FB.sdk){ try { await FB.sdk.F.signOut(FB.sdk.auth); } catch (e){} }
   state = fresh(); render();
+}
+/* 0.31: STAY SIGNED IN. Firebase already keeps the login in this browser; the page just never asked for it back, because it loads no cloud code until a button
+   press. One small mark (this key) says "this browser signed in here": on the next visit the page quietly gets the saved login back, with no pop-up and no
+   reads. Never signed in, or signed out on purpose: no mark, so nothing loads until the button is pressed, as before. */
+var KEEP_KEY = 'pp-admin-keep';
+function keepSignedIn(on){ try { if (on) localStorage.setItem(KEEP_KEY, '1'); else localStorage.removeItem(KEEP_KEY); } catch (e){} }
+async function restoreSignIn(){
+  var mark = null; try { mark = localStorage.getItem(KEEP_KEY); } catch (e){}
+  if (mark !== '1' || LIB_ONLY) return;
+  state.busy = 'Restoring your sign-in...'; render();
+  try {
+    var sdk = await loadSdk();
+    if (sdk.auth.authStateReady) await sdk.auth.authStateReady();
+    var u = sdk.auth.currentUser;
+    if (u && authFromUser(u).kind === 'google'){ var rd = state.reads, tb = state.tab; state = fresh(); state.reads = rd; state.tab = tb; state.auth = authFromUser(u); watchSignIn(sdk); }
+    else keepSignedIn(false);
+  } catch (e){ /* offline or blocked: stay on the sign-in screen, keep the mark so the next visit tries again */ }
+  state.busy = null; render();
 }
 async function runBusy(text, fn){
   if (state.busy) return;
@@ -1229,6 +1251,7 @@ function render(){
   else document.getElementById('foot').textContent = 'Pixel Pigskin ADMIN v' + ADMIN_VERSION + '. Look only. Reads by this page: ' + state.reads + '.';
 }
 render();
+restoreSignIn();
 
 </script>
 </body>
