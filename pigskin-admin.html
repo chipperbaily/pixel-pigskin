@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin ADMIN v0.31</title>
+<title>Pixel Pigskin ADMIN v0.32</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -375,7 +375,7 @@ var CLOUD_CONFIG = {apiKey:"AIzaSyAp3vPyxdsRs7LRcc_iPQRQVNDXJ9W6GUI",authDomain:
 var SDK_BASE = 'https://www.gstatic.com/firebasejs/';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var APP_NAME = 'hq-admin';
-var ADMIN_VERSION = '0.31';
+var ADMIN_VERSION = '0.32';
 var FREE = {reads:50000, writes:20000, deletes:20000, gib:1};       /* the Spark (free) plan, as assumed: the Firebase console Usage page has the real numbers */
 var REP_LIMIT = 50, BAL_CAP = 10000, PAGE = 500, QUIET_DAYS = 14, WEEK_BX_MAX = 39000, DOC_MAX = 1048576;
 var LINKS = {
@@ -469,11 +469,13 @@ var PB = (function(){
   var RT = [{t:'flat',n:'1',l:'FLAT',d:10},{t:'slant',n:'2',l:'SLANT',d:9},{t:'comeback',n:'3',l:'COMEBACK',d:14},{t:'curl',n:'4',l:'CURL',d:10},{t:'out',n:'5',l:'OUT',d:10},{t:'in',n:'6',l:'IN',d:10},
     {t:'corner',n:'7',l:'CORNER',d:12},{t:'post',n:'8',l:'POST',d:12},{t:'go',n:'9',l:'GO',d:22},{t:'hitch',n:'0',l:'HITCH',d:6},{t:'block',n:'B',l:'BLOCK',d:0}];
   var RTD = {}; RT.forEach(function(r){ RTD[r.t] = r; });
+  RTD.run = {t:'run', n:'R', l:'RUN', d:0};      /* the ball carrier's route on a run play: known to the drawing, never offered in the route grid (as pd.js v3.20) */
+  var RUN_UP = 4;
   var PL = ['WR 1', 'WR 2', 'WR 3', 'RB', 'TE'], RC = ['#4ee08a', '#4ea3ff', '#ffd400', '#ff7ad9', '#c792ff'];
   var BASE = [[-1, 5], [-1, 35], [-1, 28], [-5, 15.5], [-1, 11]];
   function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
   /* route tree -> points. Break direction: "outside" is toward the nearest sideline, FLIP reverses it */
-  function routePath(sp, x, y){
+  function routePath(sp, x, y, rn){
     var D = sp.d, o = (y < 20 ? -1 : 1) * (sp.f ? -1 : 1), pts = [], cont = true, px = x, py = y;
     function add(dx, dy){ px += dx; py = clamp(py + dy, 2, 38); pts.push({x:px, y:py}); }
     switch (sp.t){
@@ -487,6 +489,7 @@ var PB = (function(){
       case 'in': add(D, 0); add(0, -o * 12); break;
       case 'corner': add(D, 0); add(8, o * 9); break;
       case 'post': add(D, 0); add(10, -o * 6); break;
+      case 'run': if (rn && rn.h){ var hx = x - sp.x + rn.h[0], hy = clamp(20 + rn.h[1], 2, 38); pts.push({x:hx, y:hy}, {x:hx + RUN_UP, y:hy}); } else cont = false; break;     /* the hole (los + h[0], the ball's y + h[1]) and then 4 yards upfield, as pd.js v3.20 draws a run thumbnail */
       default: cont = false;
     }
     return {pts:pts, cont:cont};
@@ -495,43 +498,78 @@ var PB = (function(){
   /* an entry of a play is a route type, or [type, depth, flip] */
   function mkPlay(name, a){ return {name:name, p:a.map(function(e, i){ var t = Array.isArray(e) ? e[0] : e, d = Array.isArray(e) ? e[1] : 0, f = Array.isArray(e) ? e[2] : 0, s = mkSpec(t, BASE[i][0], BASE[i][1]); if (d) s.d = d; if (f) s.f = 1; return s; }) }; }
   /* WR 1 (wide left), WR 2 (wide right), WR 3 (right slot), RB, TE (left, next to the tackle) */
+  /* the game's standard library, 68 plays (libv 7+): the literal NFLC of pd.js v3.33, copied unchanged. Plays 63-66 carry run:{k,c,h} (a run play: carrier c, hole h), plays 67-68 pa:1 (play action). */
   var NFLC = [
-    mkPlay('SMASH',[['hitch',6],['hitch',6],['corner',12],'flat',['corner',12]]),
-    mkPlay('FOUR VERTS',[['go',22],['go',22],['go',22],'flat',['go',20]]),
-    mkPlay('MESH',[['go',22],['hitch',6],['in',5],'flat',['in',6]]),
-    mkPlay('CURL FLAT',[['curl',12],['curl',12],'flat','flat','flat']),
-    mkPlay('STICK',[['go',22],['go',22],['flat',8],['flat',8],['hitch',5]]),
-    mkPlay('LEVELS',[['in',13],['go',22],'flat','flat',['in',6]]),
-    mkPlay('FLOOD',[['post',12],['corner',14],['out',8],['flat',6,1],['in',5]]),
-    mkPlay('DAGGER',[['curl',10],['in',15],['go',22],'flat',['go',18]]),
-    mkPlay('YANKEE',[['post',14],['in',16],['hitch',6],'flat',['hitch',6]]),
-    mkPlay('QUICK SLANTS',[['slant',9],['slant',9],['slant',7],'flat',['hitch',5]]),
-    mkPlay('HITCHES',[['hitch',6],['hitch',6],['hitch',6],'flat',['hitch',5]]),
-    mkPlay('SAIL',[['go',22],['out',10],['corner',14],'flat',['out',6]]),
-    mkPlay('DRIVE',[['in',6],['in',12],['curl',10],'flat',['hitch',5]]),
-    mkPlay('DOUBLE POST',[['post',14],['post',14],['go',22],'flat',['curl',8]]),
-    mkPlay('WHEEL',[['curl',10],['curl',10],['out',8],['go',16],['hitch',5]]),
-    mkPlay('COMEBACKS',[['comeback',16],['comeback',16],['comeback',14],'flat',['curl',8]]),
-    mkPlay('TE SEAM',[['out',8],['out',8],['curl',9],'flat',['go',22]]),
-    mkPlay('CORNER POST',[['corner',14],['post',14],['hitch',6],'flat',['in',8]]),
-    mkPlay('DEEP CROSS',[['in',14],['in',10],['go',22],'flat',['curl',8]]),
-    mkPlay('CURL COMEBACK',[['curl',14],['comeback',16],['curl',10],'flat',['out',6]]),
-    mkPlay('HAIL MARY',[['go',30],['go',30],['go',28],['go',22],['go',26]]),
-    mkPlay('BUBBLE SCREEN',['block','block',['flat',3],'flat','block']),
-    mkPlay('SLANT AND GO',[['go',22],['slant',8],['slant',8],'flat',['hitch',5]]),
-    /* v1.59 */
-    mkPlay('TRIPS BUNCH',[['out',8],['slant',8],['curl',10],'flat',['hitch',5]]),
-    mkPlay('SCISSORS',[['post',14],['corner',14],['in',8],'flat',['curl',8]]),
-    mkPlay('DRAGON',[['in',12],['go',22],['out',10],['flat',6,1],['in',6]]),
-    mkPlay('DOUBLE MOVE',[['go',22],['comeback',14],['out',10],'flat',['hitch',5]]),
-    mkPlay('SHALLOW',[['in',5],['in',5],['in',8],['flat',4],['in',5]]),
-    mkPlay('OUT AND UP',[['out',8],['go',24],['out',8],'flat',['go',20]]),
-    mkPlay('BOOT',[['go',22],['flat',6,1],['in',10],['curl',6],['out',8]]),
-    mkPlay('TE SCREEN',['block','block','block','flat',['flat',3]]),
-    mkPlay('FADE STOP',[['go',16],['hitch',10],['go',16],'flat',['hitch',8]]),
-    mkPlay('POST WHEEL',[['post',12],['curl',10],['go',16],['go',18],['out',8]]),
-    mkPlay('ALL CURLS',[['curl',12],['curl',12],['curl',10],['curl',6],['curl',8]]),
-    mkPlay('ALL OUTS',[['out',10],['out',10],['out',8],['flat',6],['out',8]])
+{name:'CORNER POST',p:[{x:-1,y:5,t:'corner',d:14,f:0},{x:-1,y:35,t:'post',d:14,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'in',d:8,f:0}]},
+{name:'TE SEAM',p:[{x:-1,y:5,t:'out',d:8,f:0},{x:-1,y:35,t:'out',d:8,f:0},{x:-1,y:28,t:'curl',d:9,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'go',d:22,f:0}]},
+{name:'DEEP CROSS',p:[{x:-1,y:5,t:'in',d:14,f:0},{x:-1,y:35,t:'in',d:10,f:0},{x:-1,y:28,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+{name:'WHEEL',p:[{x:-1,y:5,t:'curl',d:10,f:0},{x:-1,y:35,t:'curl',d:10,f:0},{x:-1,y:28,t:'out',d:8,f:0},{x:-5,y:15.5,t:'go',d:16,f:0},{x:-1,y:11,t:'hitch',d:5,f:0}]},
+{name:'DOUBLE POST',p:[{x:-1,y:5,t:'post',d:14,f:0},{x:-1,y:35,t:'post',d:14,f:0},{x:-1,y:28,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+{name:'CURL COMEBACK',p:[{x:-1,y:5,t:'curl',d:14,f:0},{x:-1,y:35,t:'comeback',d:16,f:0},{x:-1,y:28,t:'curl',d:10,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'out',d:6,f:0}]},
+{name:'BUBBLE SCREEN',p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'block',d:0,f:0},{x:-1,y:28,t:'flat',d:3,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'FLOOD',p:[{x:-1,y:5,t:'post',d:12,f:0},{x:-1,y:35,t:'corner',d:14,f:0},{x:-1,y:28,t:'out',d:8,f:0},{x:-5,y:15.5,t:'flat',d:6,f:1},{x:-1,y:11,t:'in',d:5,f:0}]},
+{name:'SAIL',p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'out',d:10,f:0},{x:-1,y:28,t:'corner',d:14,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'out',d:6,f:0}]},
+{name:'SMASH',p:[{x:-1,y:5,t:'hitch',d:6,f:0},{x:-1,y:35,t:'hitch',d:6,f:0},{x:-1,y:28,t:'corner',d:12,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'corner',d:12,f:0}]},
+{name:'FOUR VERTS',p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'go',d:20,f:0}]},
+{name:'LEVELS',p:[{x:-1,y:5,t:'in',d:13,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'flat',d:10,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'in',d:6,f:0}]},
+{name:'DAGGER',p:[{x:-1,y:5,t:'curl',d:10,f:0},{x:-1,y:35,t:'in',d:15,f:0},{x:-1,y:28,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'go',d:18,f:0}]},
+{name:'COMEBACKS',p:[{x:-1,y:5,t:'comeback',d:16,f:0},{x:-1,y:35,t:'comeback',d:16,f:0},{x:-1,y:28,t:'comeback',d:14,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+{name:'MESH',p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'hitch',d:6,f:0},{x:-1,y:28,t:'in',d:5,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'in',d:6,f:0}]},
+{name:'TRIPS SNAG',p:[{x:-1,y:4,t:'slant',d:9,f:0},{x:-1,y:37,t:'corner',d:14,f:0},{x:-2,y:33,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-1,y:29.5,t:'flat',d:6,f:0}]},
+{name:'TRIPS FLOOD',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:37,t:'corner',d:16,f:0},{x:-2,y:33,t:'out',d:10,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:29.5,t:'flat',d:5,f:0}]},
+{name:'TRIPS Y-CROSS',p:[{x:-1,y:4,t:'in',d:5,f:0},{x:-1,y:37,t:'go',d:24,f:0},{x:-2,y:33,t:'curl',d:9,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-1,y:29.5,t:'in',d:16,f:0}]},
+{name:'TRIPS STICK',p:[{x:-1,y:3,t:'go',d:22,f:0},{x:-1,y:37,t:'slant',d:9,f:0},{x:-2,y:7,t:'flat',d:6,f:0},{x:-5,y:24.5,t:'flat',d:6,f:0},{x:-1,y:10.5,t:'hitch',d:5,f:0}]},
+{name:'TRIPS WHEEL',p:[{x:-1,y:3,t:'post',d:16,f:0},{x:-1,y:37,t:'in',d:5,f:0},{x:-2,y:7,t:'go',d:18,f:0},{x:-5,y:24.5,t:'flat',d:6,f:0},{x:-1,y:10.5,t:'curl',d:10,f:0}]},
+{name:'BUNCH MESH',p:[{x:-1,y:4,t:'in',d:6,f:0},{x:-1,y:33.5,t:'corner',d:13,f:0},{x:-3,y:31,t:'in',d:4,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-3,y:35.5,t:'flat',d:5,f:0}]},
+{name:'BUNCH CORNER',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:33.5,t:'out',d:16,f:0},{x:-3,y:31,t:'out',d:5,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-3,y:35.5,t:'corner',d:24,f:0}]},
+{name:'BUNCH SCREEN',p:[{x:-1,y:4,t:'block',d:0,f:0},{x:-1,y:33.5,t:'block',d:0,f:0},{x:-3,y:31,t:'flat',d:3,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-3,y:35.5,t:'block',d:0,f:0}]},
+{name:'EMPTY SPACING',p:[{x:-1,y:4,t:'hitch',d:6,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-2,y:33,t:'curl',d:10,f:0},{x:-2,y:29.5,t:'hitch',d:5,f:0},{x:-2,y:8.5,t:'curl',d:10,f:0}]},
+{name:'EMPTY DIG',p:[{x:-1,y:4,t:'in',d:15,f:0},{x:-1,y:37,t:'curl',d:10,f:0},{x:-2,y:33,t:'go',d:22,f:0},{x:-2,y:29.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'in',d:4,f:0}]},
+{name:'EMPTY TOSSER',p:[{x:-1,y:4,t:'hitch',d:6,f:0},{x:-1,y:37,t:'slant',d:8,f:0},{x:-2,y:33,t:'slant',d:6,f:0},{x:-2,y:29.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'flat',d:4,f:0}]},
+{name:'STACK SWITCH',p:[{x:-1,y:7.5,t:'in',d:6,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:32,t:'curl',d:10,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-3,y:7.5,t:'corner',d:16,f:0}]},
+{name:'STACK SHOT',p:[{x:-1,y:7.5,t:'post',d:18,f:0},{x:-1,y:37,t:'in',d:16,f:0},{x:-2,y:32,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-3,y:7.5,t:'hitch',d:5,f:0}]},
+{name:'HEAVY SHOT',p:[{x:-1,y:4,t:'post',d:16,f:0},{x:-1,y:36,t:'corner',d:16,f:0},{x:-2,y:30.5,t:'in',d:8,f:0},{x:-8,y:20.5,t:'flat',d:4,f:0},{x:-1,y:11.5,t:'curl',d:8,f:0}]},
+{name:'HEAVY SEAMS',p:[{x:-1,y:4,t:'hitch',d:6,f:0},{x:-1,y:36,t:'hitch',d:6,f:0},{x:-2,y:30.5,t:'go',d:20,f:0},{x:-8,y:20.5,t:'flat',d:4,f:0},{x:-1,y:11.5,t:'go',d:20,f:0}]},
+{name:'Y-OVER',p:[{x:-1,y:4,t:'go',d:22,f:0},{x:-1,y:37,t:'corner',d:14,f:0},{x:-2,y:8.5,t:'in',d:5,f:0},{x:-5,y:24.5,t:'flat',d:6,f:0},{x:-1,y:28.5,t:'in',d:14,f:0}]},
+{name:'TE SHALLOW',p:[{x:-1,y:4,t:'in',d:14,f:0},{x:-1,y:37,t:'post',d:16,f:0},{x:-2,y:8.5,t:'flat',d:6,f:0},{x:-5,y:24.5,t:'hitch',d:4,f:0},{x:-1,y:28.5,t:'in',d:4,f:0}]},
+{name:'SPREAD SPOT',p:[{x:-1,y:3.5,t:'hitch',d:6,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-2,y:32.5,t:'corner',d:10,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'corner',d:10,f:0}]},
+{name:'SPREAD MILLS',p:[{x:-1,y:3.5,t:'curl',d:12,f:0},{x:-1,y:37,t:'post',d:18,f:0},{x:-2,y:32.5,t:'in',d:12,f:0},{x:-5,y:15.5,t:'hitch',d:4,f:0},{x:-2,y:8.5,t:'flat',d:5,f:0}]},
+{name:'STICK NOD',p:[{x:-1,y:3.5,t:'go',d:22,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:32.5,t:'hitch',d:5,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'hitch',d:5,f:0}]},
+{name:'2TE MESH',p:[{x:-1,y:4,t:'go',d:22,f:0},{x:-1,y:37,t:'curl',d:12,f:0},{x:-1,y:28.5,t:'in',d:4,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:11.5,t:'in',d:6,f:0}]},
+{name:'2TE POSTS',p:[{x:-1,y:4,t:'post',d:16,f:0},{x:-1,y:37,t:'post',d:16,f:0},{x:-1,y:28.5,t:'go',d:20,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11.5,t:'go',d:20,f:0}]},
+{name:'2TE RB SCREEN',p:[{x:-1,y:4,t:'block',d:0,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-1,y:28.5,t:'block',d:0,f:0},{x:-5,y:15.5,t:'flat',d:3,f:0},{x:-1,y:11.5,t:'block',d:0,f:0}]},
+{name:'TIGHT CROSSERS',p:[{x:-1,y:4,t:'go',d:22,f:0},{x:-1,y:32.5,t:'corner',d:14,f:0},{x:-2,y:30.5,t:'in',d:5,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-1,y:28.5,t:'in',d:12,f:0}]},
+{name:'TIGHT VERTS',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:32.5,t:'go',d:24,f:0},{x:-2,y:30.5,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:28.5,t:'go',d:20,f:0}]},
+{name:'TIGHT RUBS',p:[{x:-1,y:4,t:'curl',d:10,f:0},{x:-1,y:32.5,t:'hitch',d:5,f:0},{x:-2,y:30.5,t:'slant',d:6,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:28.5,t:'flat',d:4,f:0}]},
+{name:'BUNCH L HILO',p:[{x:-1,y:9.5,t:'out',d:6,f:0},{x:-1,y:37,t:'post',d:14,f:0},{x:-3,y:7.5,t:'in',d:5,f:0},{x:-5,y:24.5,t:'flat',d:5,f:0},{x:-2.5,y:11.5,t:'in',d:12,f:0}]},
+{name:'BUNCH L SHOT',p:[{x:-1,y:9.5,t:'go',d:24,f:0},{x:-1,y:37,t:'in',d:10,f:0},{x:-3,y:7.5,t:'corner',d:16,f:0},{x:-5,y:24.5,t:'flat',d:5,f:0},{x:-2.5,y:11.5,t:'post',d:14,f:0}]},
+{name:'TIGHT L OVER',p:[{x:-1,y:7.5,t:'go',d:24,f:0},{x:-1,y:37,t:'post',d:14,f:0},{x:-2,y:9.5,t:'in',d:6,f:0},{x:-5,y:24.5,t:'flat',d:6,f:0},{x:-1,y:11.5,t:'in',d:14,f:0}]},
+{name:'TIGHT L QUICKS',p:[{x:-1,y:7.5,t:'slant',d:8,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-2,y:9.5,t:'slant',d:6,f:0},{x:-5,y:24.5,t:'flat',d:4,f:0},{x:-1,y:11.5,t:'flat',d:4,f:0}]},
+{name:'TWINS MILLS',p:[{x:-1,y:9,t:'post',d:16,f:0},{x:-1,y:31,t:'post',d:16,f:0},{x:-1,y:28.5,t:'in',d:10,f:0},{x:-7,y:20.5,t:'flat',d:4,f:0},{x:-1,y:11.5,t:'in',d:10,f:0}]},
+{name:'TWINS SWITCH',p:[{x:-1,y:9,t:'go',d:22,f:0},{x:-1,y:31,t:'go',d:22,f:0},{x:-1,y:28.5,t:'out',d:8,f:0},{x:-7,y:20.5,t:'flat',d:4,f:0},{x:-1,y:11.5,t:'out',d:8,f:0}]},
+{name:'STACKS MESH',p:[{x:-1,y:9,t:'in',d:5,f:0},{x:-3,y:29,t:'corner',d:14,f:0},{x:-1,y:29,t:'in',d:5,f:0},{x:-7,y:20.5,t:'flat',d:4,f:0},{x:-3,y:9,t:'corner',d:14,f:0}]},
+{name:'STACKS VERTS',p:[{x:-1,y:9,t:'hitch',d:5,f:0},{x:-3,y:29,t:'go',d:22,f:0},{x:-1,y:29,t:'hitch',d:5,f:0},{x:-7,y:20.5,t:'flat',d:4,f:0},{x:-3,y:9,t:'go',d:22,f:0}]},
+{name:'SPLIT FLARE',p:[{x:-1,y:4,t:'curl',d:10,f:0},{x:-1,y:37,t:'curl',d:10,f:0},{x:-5,y:24.5,t:'flat',d:5,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:28.5,t:'in',d:8,f:0}]},
+{name:'SPLIT SEAMS',p:[{x:-1,y:4,t:'go',d:22,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-5,y:24.5,t:'flat',d:4,f:0},{x:-5,y:15.5,t:'hitch',d:4,f:0},{x:-1,y:28.5,t:'go',d:18,f:0}]},
+{name:'SPLIT SLANTS',p:[{x:-1,y:4,t:'slant',d:8,f:0},{x:-1,y:37,t:'slant',d:8,f:0},{x:-5,y:24.5,t:'flat',d:4,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11.5,t:'curl',d:8,f:0}]},
+{name:'SPLIT SCREEN',p:[{x:-1,y:4,t:'block',d:0,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-5,y:24.5,t:'flat',d:5,f:0},{x:-5,y:15.5,t:'flat',d:3,f:0},{x:-1,y:11.5,t:'block',d:0,f:0}]},
+{name:'WING CROSS',p:[{x:-1,y:4,t:'post',d:16,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:31,t:'in',d:5,f:0},{x:-7,y:20.5,t:'flat',d:4,f:0},{x:-1,y:28.5,t:'in',d:12,f:0}]},
+{name:'WING FLAT',p:[{x:-1,y:4,t:'curl',d:10,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:31,t:'flat',d:4,f:0},{x:-7,y:20.5,t:'flat',d:4,f:0},{x:-1,y:28.5,t:'out',d:10,f:0}]},
+{name:'DBL WING MESH',p:[{x:-1,y:4,t:'go',d:22,f:0},{x:-2,y:11.5,t:'in',d:5,f:0},{x:-2,y:31,t:'in',d:5,f:0},{x:-7,y:20.5,t:'flat',d:4,f:0},{x:-1,y:28.5,t:'corner',d:14,f:0}]},
+{name:'DBL WING DEEP',p:[{x:-1,y:4,t:'post',d:16,f:0},{x:-2,y:11.5,t:'go',d:20,f:0},{x:-2,y:31,t:'go',d:20,f:0},{x:-7,y:20.5,t:'flat',d:4,f:0},{x:-1,y:28.5,t:'curl',d:8,f:0}]},
+{name:'WIDE SWING',p:[{x:-1,y:4,t:'go',d:22,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-4,y:30,t:'flat',d:5,f:0},{x:-4,y:10,t:'flat',d:5,f:0},{x:-1,y:28.5,t:'in',d:10,f:0}]},
+{name:'WIDE CROSS',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:37,t:'post',d:14,f:0},{x:-4,y:30,t:'in',d:6,f:0},{x:-4,y:10,t:'in',d:6,f:0},{x:-1,y:28.5,t:'go',d:18,f:0}]},
+/* v3.15 MAX PROTECT (library plays 60-62; owner Dec 10: "te should be able to be included in max protect"): the back and/or the tight end stay in to block (7 or 6 blockers with the 5 linemen), see protT in df.js. They beat the blitz and 3rd-and-long pressure (longer sack clock) and lose to drop-8 and two-high zones (only 3-4 receivers against 7-8 droppers) and to quick-down short yardage (slow routes). Base alignment, so the defense meets nothing new. */
+{name:'MAX POST DIG',p:[{x:-1,y:5,t:'post',d:18,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'in',d:14,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'MAX SHOT',p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'corner',d:18,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'go',d:20,f:0}]},
+{name:'MAX LEVELS',p:[{x:-1,y:5,t:'in',d:14,f:0},{x:-1,y:35,t:'out',d:12,f:0},{x:-1,y:28,t:'curl',d:12,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'in',d:10,f:0}]},
+/* v3.20 RUN PLAYS AND PLAY ACTION (library plays 63-68; owner, Dec 10: "add some more run plays"). run:{k,c,h}: k = dive | toss | draw | jet, c = the ball carrier's index (3 = RB, 2 = WR3), h = [dx, dy] the hole, dx yards past the line, dy from the ball's y (FLIP mirrors dy); the carrier's route is 'run'. pa:1 = a play-action pass (the QB fakes for PA_T, the linebackers and near safeties step up for PA_FREEZE, see p2.js). Base alignment; the defense meets nothing new. */
+{name:'DIVE',run:{k:'dive',c:3,h:[1,-2.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'TOSS',run:{k:'toss',c:3,h:[0,-11]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'DRAW',run:{k:'draw',c:3,h:[1,0]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'curl',d:12,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'curl',d:10,f:0}]},
+{name:'JET SWEEP',run:{k:'jet',c:2,h:[5,-6]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'run',d:0,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'PA POST',pa:1,p:[{x:-1,y:5,t:'post',d:18,f:0},{x:-1,y:35,t:'curl',d:14,f:0},{x:-1,y:28,t:'in',d:12,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'in',d:6,f:0}]},
+{name:'PA SEAMS',pa:1,p:[{x:-1,y:5,t:'out',d:12,f:0},{x:-1,y:35,t:'out',d:12,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'go',d:20,f:0}]}
   ];
   /* a play read from a game save: kept only when it can be drawn (five specs, known route types, numbers in range) */
   function cleanPlay(q){
@@ -543,7 +581,10 @@ var PB = (function(){
       if (!s || !RTD[s.t] || !isNum(s.x) || !isNum(s.y) || !isNum(s.d)) return null;
       out.push({x:clamp(s.x, -12, 30), y:clamp(s.y, 0, 40), t:s.t, d:clamp(s.d, 0, 40), f:s.f ? 1 : 0});
     }
-    return {name:q.name.slice(0, 14), p:out};
+    var o = {name:q.name.slice(0, 14), p:out}, r = q.run;
+    if (r && typeof r.k === 'string' && isNum(r.c) && r.c >= 0 && r.c < 5 && Array.isArray(r.h) && isNum(r.h[0]) && isNum(r.h[1])) o.run = {k:r.k.slice(0, 8), c:r.c | 0, h:[clamp(r.h[0], -5, 40), clamp(r.h[1], -20, 20)]};
+    if (q.pa) o.pa = 1;
+    return o;
   }
   function savePlays(save){
     if (!save || !Array.isArray(save.plays)) return [];
@@ -551,10 +592,12 @@ var PB = (function(){
   }
   /* HQ 0.12: grouped by the depth most of the routes reach (the median route depth): QUICK up to 6 yards, MEDIUM up to 14, DEEP beyond; SCREEN: blockers and a short throw.
      Blockers and the running back (the 4th spot) do not count. A flat run by a receiver counts as a 2 yard route: its stored depth is how far it runs sideways, not how deep it goes. */
-  function routeDepths(p){ var r = []; p.p.forEach(function(s, i){ if (s.t === 'block' || i === 3) return; r.push(s.t === 'flat' ? 2 : s.d); }); return r.sort(function(a, b){ return a - b; }); }
+  function routeDepths(p){ var r = []; p.p.forEach(function(s, i){ if (s.t === 'block' || s.t === 'run' || i === 3) return; r.push(s.t === 'flat' ? 2 : s.d); }); return r.sort(function(a, b){ return a - b; }); }
   function deepest(p){ var r = routeDepths(p); return r.length ? r[r.length - 1] : 0; }
   function reach(p){ var r = routeDepths(p); if (!r.length) return 0; var h = r.length >> 1; return r.length % 2 ? r[h] : (r[h - 1] + r[h]) / 2; }
   function kind(p){
+    if (p.run) return 'RUN';
+    if (p.pa) return 'PLAY ACTION';
     if (/SCREEN/.test(p.name) || p.p.filter(function(s){ return s.t === 'block'; }).length >= 2) return 'SCREEN';
     var d = reach(p); return d <= 6 ? 'QUICK' : (d <= 14 ? 'MEDIUM' : 'DEEP');
   }
@@ -568,14 +611,14 @@ var PB = (function(){
   function diagram(play, W, H, big){
     var X = function(v){ return (v + 9.5) * W / 33; }, Y = function(v){ return v * H / 40; }, k = big ? 2.2 : 1;
     var svg = sv('svg', {viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, class:'pbdia', role:'img',
-      'aria-label':play.name + ': ' + play.p.map(function(s, i){ return PL[i] + ' ' + RTD[s.t].l.toLowerCase(); }).join(', ')});
+      'aria-label':play.name + ': ' + play.p.map(function(s, i){ return PL[i] + ' ' + RTD[s.t].l.toLowerCase(); }).join(', ') + (play.run ? ' (run play)' : (play.pa ? ' (play action)' : ''))});
     svg.appendChild(sv('rect', {x:0, y:0, width:W, height:H, fill:'#2e7d32'}));
     for (var j = 1; j < 7; j += 2) svg.appendChild(sv('rect', {x:X(-9.5 + j * 5), y:0, width:5 * W / 33, height:H, fill:'#2a7030'}));
     svg.appendChild(sv('rect', {x:X(0) - k / 2 - .5, y:0, width:k + 1, height:H, fill:'#4aa3ff'}));
     [14, 17, 20, 23, 26].forEach(function(y){ svg.appendChild(sv('rect', {x:X(-1) - 2.5 * k, y:Y(y) - 2.5 * k, width:5 * k, height:5 * k, fill:'#8a97c8'})); });
     svg.appendChild(sv('rect', {x:X(-5) - 2.5 * k, y:Y(20) - 2.5 * k, width:5 * k, height:5 * k, fill:'#f4f4f8'}));
     play.p.forEach(function(s, i){
-      var r = routePath(s, s.x, s.y), g = sv('g', {'data-rcv':i, stroke:RC[i], fill:RC[i]});
+      var r = routePath(s, s.x, s.y, play.run), col = s.t === 'run' ? '#ffd400' : RC[i], g = sv('g', {'data-rcv':i, stroke:col, fill:col});
       if (r.pts.length){
         var d = 'M' + X(s.x).toFixed(1) + ' ' + Y(s.y).toFixed(1), px = X(s.x), py = Y(s.y), lx = px, ly = py;
         r.pts.forEach(function(p){ px = lx; py = ly; lx = X(p.x); ly = Y(p.y); d += ' L' + lx.toFixed(1) + ' ' + ly.toFixed(1); });
@@ -1113,16 +1156,18 @@ function vHealth(main){
 }
 
 /* ===================== LIBRARY: the standard play library (offense), edited on this page and SAVED AS A FILE =====================
-   This tab changes nothing in the cloud and nothing in the game. It works on a copy of the game's standard library (NFLC in pd.js, 35 plays) in this page;
+   This tab changes nothing in the cloud and nothing in the game. It works on a copy of the game's standard library (NFLC in pd.js, 68 plays: 62 pass plays, 4 run plays, 2 play-action plays) in this page;
    SAVE AS GAME CODE writes the NFLC block for the Build chat to put in pd.js (and raise libv); SAVE DRAFT keeps the work to open again later. */
-var LIB = null, LIB_MAXP = 80, LIB_NAME = 14;
+var LIB = null, LIB_MAXP = 120, LIB_NAME = 14;
 function libInit(){ if (LIB) return; LIB = {plays:JSON.parse(JSON.stringify(PB.lib)), orig:JSON.stringify(PB.lib), sel:0, hist:[], note:null}; }
 function libSnap(){ LIB.hist.push(JSON.stringify(LIB.plays)); if (LIB.hist.length > 40) LIB.hist.shift(); }
 function libUndo(){ if (!LIB.hist.length) return; LIB.plays = JSON.parse(LIB.hist.pop()); if (LIB.sel >= LIB.plays.length) LIB.sel = Math.max(0, LIB.plays.length - 1); LIB.note = null; render(); }
 function libClean(n){ return String(n || '').toUpperCase().replace(/[^A-Z0-9 &-]/g, '').replace(/\s+/g, ' ').trim().slice(0, LIB_NAME); }
-/* v2.89 file layout: the library is written out as FULL plays, one per line: {name:'SMASH',p:[{x,y,t,d,f} x5]} (key order x, y, t, d, f); no mkPlay in the file */
-function libEntry(sp){ return '{x:' + sp.x + ',y:' + sp.y + ",t:'" + sp.t + "',d:" + (sp.t === 'block' ? 0 : sp.d) + ',f:' + (sp.f ? 1 : 0) + '}'; }
-function libCode(plays){ return 'const NFLC=[\n' + plays.map(function(q){ return " {name:'" + q.name + "',p:[" + q.p.map(libEntry).join(',') + ']}'; }).join(',\n') + '];\n'; }
+/* v2.89 file layout: the library is written out as FULL plays, one per line: {name:'SMASH',p:[{x,y,t,d,f} x5]} (key order x, y, t, d, f); no mkPlay in the file.
+   v3.20 layout (libv 7): a run play is {name:'DIVE',run:{k:'dive',c:3,h:[1,-2.5]},p:[...]} and a play-action play {name:'PA POST',pa:1,p:[...]}; the run carrier's route is t:'run', d:0. */
+function libEntry(sp){ return '{x:' + sp.x + ',y:' + sp.y + ",t:'" + sp.t + "',d:" + (sp.t === 'block' || sp.t === 'run' ? 0 : sp.d) + ',f:' + (sp.f ? 1 : 0) + '}'; }
+function libExtra(q){ return q.run ? "run:{k:'" + q.run.k + "',c:" + q.run.c + ',h:[' + q.run.h[0] + ',' + q.run.h[1] + ']},' : (q.pa ? 'pa:1,' : ''); }
+function libCode(plays){ return 'const NFLC=[\n' + plays.map(function(q){ return "{name:'" + q.name + "'," + libExtra(q) + 'p:[' + q.p.map(libEntry).join(',') + ']}'; }).join(',\n') + '];\n'; }
 function libDiff(){
   var o = JSON.parse(LIB.orig), om = {}, cm = {}, added = [], removed = [], changed = [];
   o.forEach(function(q){ om[q.name] = JSON.stringify(q); });
@@ -1148,7 +1193,7 @@ function libSummaryText(d){
 }
 function libFile(){
   var d = libDiff();
-  return '/* Pixel Pigskin standard play library, saved from pigskin-admin.html (LIBRARY) on ' + new Date().toISOString().slice(0, 10) + '. ' + LIB.plays.length + ' plays.\n   ' + libSummaryText(d).replace(/\*\//g, '') + '\n   For the Build chat: replace the NFLC block in src\\pd.js with this one (full plays, the v2.89 layout) and do not raise libv unless you want old books to get new names (the phone adds library plays to a playbook once, by name). */\n' + libCode(LIB.plays);
+  return '/* Pixel Pigskin standard play library, saved from pigskin-admin.html (LIBRARY) on ' + new Date().toISOString().slice(0, 10) + '. ' + LIB.plays.length + ' plays.\n   ' + libSummaryText(d).replace(/\*\//g, '') + '\n   For the Build chat: replace the NFLC block in src\\pd.js with this one (full plays, one per line; run plays carry run:{k,c,h} and play-action plays pa:1, the v3.20 layout) and do not raise libv unless you want old books to get new names (the phone adds library plays to a playbook once, by name). */\n' + libCode(LIB.plays);
 }
 function libDraftOpen(text){
   var o; try { o = JSON.parse(text); } catch (e){ return 'That file is not a draft saved from this page.'; }
@@ -1197,11 +1242,12 @@ function vLibrary(main){
     mid.appendChild(el('div', {id:'libDia', class:'libdia'}, PB.diagram(cur, 560, 400, true)));
     side.appendChild(el('div', {class:'libname'}, [el('input', {type:'text', id:'libName', maxlength:LIB_NAME, value:cur.name, 'aria-label':'Play name', onchange:function(e){ var v = libClean(e.target.value); libMutate(function(q){ q.name = v; }); }}), tag(PB.kind(cur), 'bk')]));
     side.appendChild(el('div', {class:'librow libhead'}, [el('span', null, ''), el('span', null, 'ROUTE'), el('span', null, 'YARDS'), el('span', null, 'FLIP')]));
+    if (cur.run || cur.pa) side.appendChild(el('p', {class:'note', id:'libRunNote'}, cur.run ? 'RUN PLAY (' + cur.run.k.toUpperCase() + '): the ball carrier is ' + PB.PL[cur.run.c] + ', the hole is ' + cur.run.h[0] + ' yd past the line. The carrier and the hole cannot be edited here yet; the other receivers can.' : 'PLAY ACTION: the quarterback fakes the handoff first. Edit the routes as usual.'));
     cur.p.forEach(function(sp, i){
-      var blk = sp.t === 'block';
+      var blk = sp.t === 'block' || sp.t === 'run', runc = sp.t === 'run';
       side.appendChild(el('div', {class:'librow', 'data-rcv':i}, [
         el('b', {class:'librcv', style:'color:' + PB.RC[i]}, PB.PL[i]),
-        el('select', {'data-f':'t', 'aria-label':PB.PL[i] + ' route', onchange:function(e){ var t = e.target.value; libMutate(function(q){ var s = q.p[i]; if (s.t !== t){ s.t = t; s.d = PB.RTD[t].d; } }); }}, PB.RT.map(function(r){ return el('option', {value:r.t, selected:r.t === sp.t ? true : null}, r.l); })),
+        el('select', {'data-f':'t', disabled:runc ? true : null, 'aria-label':PB.PL[i] + ' route', onchange:function(e){ var t = e.target.value; libMutate(function(q){ var s = q.p[i]; if (s.t !== t){ s.t = t; s.d = PB.RTD[t].d; } }); }}, (runc ? [PB.RTD.run] : PB.RT).map(function(r){ return el('option', {value:r.t, selected:r.t === sp.t ? true : null}, r.l); })),
         el('input', {type:'number', 'data-f':'d', min:3, max:30, step:1, value:blk ? '' : sp.d, disabled:blk ? true : null, 'aria-label':PB.PL[i] + ' depth in yards', onchange:function(e){ var v = Math.max(3, Math.min(30, Math.round(+e.target.value || 0))); libMutate(function(q){ q.p[i].d = v; }); }}),
         el('input', {type:'checkbox', 'data-f':'f', checked:sp.f ? true : null, disabled:blk ? true : null, 'aria-label':PB.PL[i] + ' flip', onchange:function(e){ var v = e.target.checked ? 1 : 0; libMutate(function(q){ q.p[i].f = v; }); }})]));
     });
@@ -1212,8 +1258,8 @@ function vLibrary(main){
   add(main, [el('h2', null, 'CHANGES FROM THE GAME\'S LIBRARY'), el('p', {class:'note', id:'libChanges'}, libSummaryText(d))]);
   add(main, el('details', {class:'libhelp', id:'libHelp'}, [el('summary', null, 'HOW THIS WORKS'),
     el('p', null, 'The game\'s standard offense library, ' + PB.lib.length + ' plays. Edit a copy here, then SAVE AS GAME CODE and give the file to the Build chat. This changes nothing in the cloud and nothing in the game. Plays already in players\' books do not change by themselves: the phone adds library plays once, by name. The library is also what the computer\'s RANDOM call picks from.'),
-    el('p', null, 'The blue line is the line of scrimmage; the offense moves to the right. FLIP turns a route toward the other sideline. Yards are 3 to 30. A * in the list marks a play that is new or changed. Names are up to ' + LIB_NAME + ' characters (A to Z, 0 to 9, space, & and -) and must be different.'),
-    el('p', null, 'SAVE DRAFT keeps your work in a file; OPEN DRAFT brings it back. Work in this page is lost when you close it. The starting library is the game\'s NFLC from pd.js as of HQ 0.28.')]));
+    el('p', null, 'The blue line is the line of scrimmage; the offense moves to the right. FLIP turns a route toward the other sideline. Yards are 3 to 30. A yellow arrow is a run play\'s ball carrier. A * in the list marks a play that is new or changed. Names are up to ' + LIB_NAME + ' characters (A to Z, 0 to 9, space, & and -) and must be different.'),
+    el('p', null, 'SAVE DRAFT keeps your work in a file; OPEN DRAFT brings it back. Work in this page is lost when you close it. The starting library is the game\'s NFLC from pd.js v3.33 (68 plays; HQ 0.32).')]));
 }
 
 /* ===================== menu, render, start ===================== */
