@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin ADMIN v0.32</title>
+<title>Pixel Pigskin ADMIN v0.33</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -375,7 +375,7 @@ var CLOUD_CONFIG = {apiKey:"AIzaSyAp3vPyxdsRs7LRcc_iPQRQVNDXJ9W6GUI",authDomain:
 var SDK_BASE = 'https://www.gstatic.com/firebasejs/';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var APP_NAME = 'hq-admin';
-var ADMIN_VERSION = '0.32';
+var ADMIN_VERSION = '0.33';
 var FREE = {reads:50000, writes:20000, deletes:20000, gib:1};       /* the Spark (free) plan, as assumed: the Firebase console Usage page has the real numbers */
 var REP_LIMIT = 50, BAL_CAP = 10000, PAGE = 500, QUIET_DAYS = 14, WEEK_BX_MAX = 39000, DOC_MAX = 1048576;
 var LINKS = {
@@ -384,7 +384,7 @@ var LINKS = {
   data: 'https://console.firebase.google.com/project/pixel-pigskin/firestore/data',
   rules: 'https://console.firebase.google.com/project/pixel-pigskin/firestore/rules'
 };
-var TABS = [['reports', 'REPORTS'], ['balance', 'BALANCE'], ['leagues', 'LEAGUES AND LOGINS'], ['health', 'HEALTH'], ['library', 'LIBRARY']];
+var TABS = [['reports', 'REPORTS'], ['recs', 'RECORDINGS'], ['balance', 'BALANCE'], ['leagues', 'LEAGUES AND LOGINS'], ['health', 'HEALTH'], ['library', 'LIBRARY']];
 
 /* ---------- small helpers (the page is built from text nodes only: a strange name in the cloud can never run as code) ---------- */
 function add(n, kids){
@@ -643,6 +643,7 @@ var LIB_ONLY = false; if (LIB_ONLY) document.body.className = 'libonly'; /* true
 function fresh(){ return {
   auth:{kind:'none'}, tab:'reports', busy:null, msg:null, reads:0,
   rp:{status:'idle', rows:[], sel:null, note:null},
+  rc:{status:'idle', rows:[], sel:null, note:null, more:false, last:null, sum:null, msg:'', saving:false},
   bal:{status:'idle', note:null, src:null, rows:[], stats:null, progress:0, at:0},
   lg:{status:'idle', rows:[], note:null, at:0},
   hl:{status:'idle', rtt:[], probes:[], weeks:[], at:0, note:null}
@@ -834,6 +835,139 @@ function vReportOne(main, r){
     el('button', {type:'button', class:'btn pri', id:'btnRepCopy', onclick:function(){ repCopy(r.txt, note); }}, 'COPY'), note]));
   add(main, el('p', {class:'note', id:'repMeta'}, 'SENT ' + when(r.t, true) + '. FROM ' + (r.old ? 'OLD (SENT TO THE SAME ACCOUNT, NO SENDER)' : r.from) + '. APP VERSION ' + r.v + '. PHONE ' + r.by + '. ' + r.txt.length + ' CHARACTERS.'));
   add(main, el('pre', {class:'repbox', id:'repText', tabindex:'0', 'aria-label':'The full report'}, r.txt || '(THIS REPORT HAS NO TEXT)'));
+}
+
+/* ===================== RECORDINGS (gameRecs: the game recordings the phones sent with SEND RECORDING; HQ 0.33) ===================== */
+/* gameRecs/{id} = {z, t, v, from, mode, snaps, flags, kb}: z = base64 of the gzipped recording JSON (Build v3.36). Only the admin can read them (the same rule as adminReports).
+   READ ONLY: the page lists, gunzips in the browser and saves the JSON as a file. The only thing it remembers is which ids were already saved on THIS computer (a localStorage key; the NEW tag), never anything in the cloud. */
+var REC_PAGE = 50, REC_SEEN_KEY = 'pp-admin-recdl', REC_SEEN_MAX = 400;
+var REC_WHY = {open:'TOO OPEN', sack:'UNFAIR SACK', dumb:'DEFENSE DID SOMETHING DUMB', mine:'MY PLAYER DID SOMETHING WRONG', bug:'LOOKED LIKE A BUG', other:'OTHER'};
+function recSeen(){ try { var a = JSON.parse(localStorage.getItem(REC_SEEN_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e){ return []; } }
+function recMark(id){ try { var a = recSeen(); if (a.indexOf(id) < 0) a.push(id); if (a.length > REC_SEEN_MAX) a = a.slice(a.length - REC_SEEN_MAX); localStorage.setItem(REC_SEEN_KEY, JSON.stringify(a)); } catch (e){} }
+function recNorm(id, d){
+  d = isObj(d) ? d : {};
+  return {id:id, t:isNum(d.t) ? d.t : 0, v:cut(str(d.v, '-'), 12), from:cut(str(d.from, '-'), 120), mode:cut(str(d.mode, '-'), 8), snaps:isNum(d.snaps) ? d.snaps : 0, flags:isNum(d.flags) ? d.flags : 0, kb:isNum(d.kb) ? d.kb : 0, z:typeof d.z === 'string' ? d.z : ''};
+}
+async function loadRecs(more){
+  var rc = state.rc;
+  if (rc.status === 'loading' || state.auth.kind !== 'google') return;
+  rc.note = null;
+  if (!isAdminEmail(state.auth.email)){ rc.rows = []; rc.status = 'notadmin'; return; }
+  rc.status = 'loading';
+  try {
+    var X = FB.sdk.X, cs = [X.collection(FB.sdk.db, 'gameRecs'), X.orderBy('t', 'desc')];
+    if (more && rc.last) cs.push(X.startAfter(rc.last));
+    cs.push(X.limit(REC_PAGE));
+    var snap = await readDocs(X.query.apply(X, cs));
+    if (state.rc !== rc) return;
+    var rows = more ? rc.rows.slice() : [];
+    snap.docs.forEach(function(d){ rows.push(recNorm(d.id, d.data())); });
+    rc.rows = rows; rc.more = snap.docs.length >= REC_PAGE; rc.last = snap.docs.length ? snap.docs[snap.docs.length - 1] : rc.last;
+    rc.status = 'ok'; rc.at = Date.now();
+  } catch (e){
+    if (state.rc !== rc) return;
+    var k = classify(e); if (!more) rc.rows = []; rc.status = k === 'denied' ? 'refused' : (k === 'net' ? 'net' : 'other'); rc.note = errText(e);
+  }
+  if (state.tab === 'recs') render();
+}
+/* z -> the original JSON text, exactly: base64, then gunzip with the browser's DecompressionStream */
+async function recText(r){
+  if (typeof DecompressionStream !== 'function') throw new Error('This browser cannot unpack recordings (no DecompressionStream). Use a current Chrome, Edge or Safari.');
+  var bin = atob(r.z), bytes = new Uint8Array(bin.length), i;
+  for (i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  var ds = new DecompressionStream('gzip'), wr = ds.writable.getWriter(), rd = ds.readable.getReader(), parts = [], n = 0;
+  wr.write(bytes).catch(function(){}); wr.close().catch(function(){});
+  for (;;){ var c = await rd.read(); if (c.done) break; parts.push(c.value); n += c.value.length; }
+  var all = new Uint8Array(n), o = 0; parts.forEach(function(p){ all.set(p, o); o += p.length; });
+  return new TextDecoder('utf-8').decode(all);
+}
+function recName(r){
+  var d = new Date(r.t), who = String(r.from || '').split('@')[0].toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 16) || 'x', v = String(r.v || '').replace(/[^A-Za-z0-9.]/g, '') || 'x';
+  return 'pigskin-rec-' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '-v' + v + '-' + who + '.json';
+}
+async function recSave(r){
+  var text = await recText(r); JSON.parse(text);          /* a file that is not JSON is never saved */
+  download(recName(r), text, 'application/json'); recMark(r.id);
+  return text;
+}
+/* the short summary of one recording (read from the JSON) */
+function recSummary(o){
+  var s = {snaps:0, pass:0, run:0, comp:0, sack:0, int:0, score:null, flagged:[], head:{}};
+  if (!isObj(o)) return s;
+  s.head = {mode:str(o.mode, '-'), level:str(o.level, '-'), speed:str(o.speed, '-'), dfx:str(o.dfx, '-'), me:isObj(o.me) ? str(o.me.name, '-') : '-', opp:isObj(o.opp) ? str(o.opp.name, '-') : '-'};
+  (Array.isArray(o.snaps) ? o.snaps : []).forEach(function(sn, i){
+    if (!isObj(sn)) return;
+    var ev = Array.isArray(sn.ev) ? sn.ev : [], has = function(k){ return ev.some(function(e){ return isObj(e) && e.k === k; }); }, rk = isObj(sn.res) ? sn.res.k : '';
+    if (sn.call){ s.snaps++;
+      var sack = has('sack') || rk === 'sack', thr = has('throw') || rk === 'comp' || rk === 'inc' || rk === 'int';
+      if (sack) s.sack++; if (thr || sack) s.pass++; else if (has('handoff') || rk === 'run') s.run++;
+      if (rk === 'comp') s.comp++; if (rk === 'int' || has('int')) s.int++;
+      if (Array.isArray(sn.score)) s.score = sn.score; }
+    if (isObj(sn.flag)){ var dn = isNum(sn.down) ? sn.down + ' & ' + (isNum(sn.dist) ? sn.dist : '?') : '-', k = sn.k && !sn.call ? String(sn.k).toUpperCase() : null;
+      s.flagged.push({n:isNum(sn.n) ? sn.n : i + 1, dd:k || dn, call:isObj(sn.call) ? cut(str(sn.call.name, '-'), 20) : '-',
+        def:isObj(sn.def) ? cut(str(sn.def.id, '-') + (sn.def.look && sn.def.look !== sn.def.id ? ' (SHOWED ' + str(sn.def.look, '') + ')' : ''), 24) : '-', why:REC_WHY[sn.flag.why] || cut(str(sn.flag.why, '-').toUpperCase(), 30), res:isObj(sn.res) ? cut(str(sn.res.k, '-') + (isNum(sn.res.yds) ? ' ' + sn.res.yds + ' YD' : ''), 20) : '-'}); }
+  });
+  return s;
+}
+function vRecs(main){
+  add(main, [el('h1', null, 'RECORDINGS'), el('p', {class:'sub'}, 'The game recordings the phones sent with SEND RECORDING (the gameRecs collection). Download one for the Bots chat, or all the new ones. Look only: nothing here changes or deletes anything in the cloud. Each recording listed counts as one read.')]);
+  var rc = state.rc;
+  if (rc.status === 'idle') loadRecs(false);
+  var sel = null; if (rc.sel != null) rc.rows.forEach(function(r){ if (r.id === rc.sel) sel = r; }); if (!sel) rc.sel = null;
+  if (sel) return vRecOne(main, sel);
+  if (rc.status === 'notadmin') return add(main, el('div', {class:'msg warn', id:'recNotAdmin', role:'status'}, 'THIS IS NOT THE ADMIN ACCOUNT. Recordings can only be read by ' + ADMIN_EMAIL + (state.auth.email ? ' (you are signed in as ' + state.auth.email + ')' : '') + '. Sign out and sign in with that account.'));
+  var loading = rc.status === 'loading';
+  if (loading && !rc.rows.length) return add(main, el('div', {class:'msg warn', id:'recBusy', role:'status'}, 'Reading the recordings...'));
+  if (rc.status === 'refused') return add(main, el('div', {class:'msg err', id:'recRefused', role:'alert'}, [el('b', null, 'THE NEW RULES MAY NOT BE PUBLISHED YET'),
+    el('p', null, 'The cloud refused to show the recordings. The rules that allow it are in firestore.rules.recs-candidate (Build chat). Check that you are signed in as ' + ADMIN_EMAIL + ', then press REFRESH LIST.'),
+    el('button', {type:'button', class:'btn', id:'btnRecRetry', onclick:function(){ rc.status = 'idle'; render(); }}, 'REFRESH LIST')]));
+  if (rc.status === 'net') return add(main, el('div', {class:'msg err', id:'recNet', role:'alert'}, 'The connection to the cloud failed. Check the internet connection and reload this tab.'));
+  if (rc.status === 'other') return add(main, el('div', {class:'msg err', id:'recErr', role:'alert'}, 'The recordings could not be read. ' + str(rc.note, '')));
+  if (!rc.rows.length) return add(main, el('p', {class:'note', id:'recEmpty'}, 'NO RECORDINGS YET. IN THE GAME: SETTINGS > GAME > RECORD NEXT GAME, PLAY, THEN SEND RECORDING.'));
+  var seen = recSeen(), isNew = function(r){ return seen.indexOf(r.id) < 0; }, nNew = rc.rows.filter(isNew).length;
+  var note = el('span', {class:'note', id:'recNote', role:'status'}, rc.msg || '');
+  add(main, el('div', {class:'row'}, [
+    el('button', {type:'button', class:'btn pri', id:'btnRecAll', disabled:!nNew || !!rc.saving, onclick:async function(){
+      rc.saving = true; var ok = 0, bad = 0;
+      for (var i = 0; i < rc.rows.length; i++){ var r = rc.rows[i]; if (!isNew(r)) continue; try { await recSave(r); ok++; await new Promise(function(res){ setTimeout(res, 250); }); } catch (e){ bad++; } }
+      rc.saving = false; rc.msg = ok + ' FILE' + (ok === 1 ? '' : 'S') + ' SAVED' + (bad ? '. ' + bad + ' COULD NOT BE UNPACKED.' : '.'); render(); }}, 'DOWNLOAD ALL NEW (' + nNew + ')'),
+    el('button', {type:'button', class:'btn', id:'btnRecRefresh', disabled:loading, onclick:function(){ rc.status = 'idle'; rc.msg = ''; render(); }}, 'REFRESH LIST'), note]));
+  add(main, el('p', {class:'note', id:'recCount'}, rc.rows.length + ' recording' + (rc.rows.length === 1 ? '' : 's') + ', newest first. NEW = not yet saved on this computer.'));
+  add(main, table([
+    {h:'SENT', v:function(r){ return when(r.t, false); }},
+    {h:'', v:function(r){ return isNew(r) ? tag('NEW', 'bk') : ''; }},
+    {h:'FROM', v:function(r){ return r.from; }},
+    {h:'V', v:function(r){ return r.v; }},
+    {h:'MODE', v:function(r){ return r.mode; }},
+    {h:'SNAPS', n:true, v:function(r){ return String(r.snaps); }},
+    {h:'FLAGS', n:true, v:function(r){ return String(r.flags); }},
+    {h:'SIZE', n:true, hm:true, v:function(r){ return r.kb + ' KB'; }},
+    {h:'', v:function(r){ return el('span', {class:'row'}, [
+      el('button', {type:'button', class:'btn', 'data-rec':r.id, onclick:function(e){ e.stopPropagation(); rc.sel = r.id; rc.sum = null; rc.msg = ''; render(); window.scrollTo(0, 0); }}, 'OPEN'),
+      el('button', {type:'button', class:'btn', 'data-recdl':r.id, onclick:async function(e){ e.stopPropagation(); try { await recSave(r); rc.msg = 'SAVED ' + recName(r); } catch (er){ rc.msg = 'COULD NOT UNPACK THIS RECORDING. ' + cut(er && er.message, 120); } render(); }}, 'DOWNLOAD')]); }}
+  ], rc.rows, {id:'recList', click:function(r){ rc.sel = r.id; rc.sum = null; rc.msg = ''; render(); window.scrollTo(0, 0); }}));
+  if (rc.more) add(main, el('div', {class:'row'}, el('button', {type:'button', class:'btn', id:'btnRecMore', disabled:loading, onclick:function(){ loadRecs(true).then(function(){ render(); }); }}, loading ? 'READING...' : 'MORE')));
+}
+function vRecOne(main, r){
+  var rc = state.rc, note = el('span', {class:'note', id:'recNote', role:'status'}, rc.msg || '');
+  add(main, el('div', {class:'row'}, [
+    el('button', {type:'button', class:'btn', id:'btnRecBack', onclick:function(){ rc.sel = null; rc.msg = ''; render(); window.scrollTo(0, 0); }}, 'BACK TO THE LIST'),
+    el('button', {type:'button', class:'btn pri', id:'btnRecDl', onclick:async function(){ try { await recSave(r); rc.msg = 'SAVED ' + recName(r); } catch (er){ rc.msg = 'COULD NOT UNPACK THIS RECORDING. ' + cut(er && er.message, 120); } render(); }}, 'DOWNLOAD'), note]));
+  add(main, el('p', {class:'note', id:'recMeta'}, 'SENT ' + when(r.t, true) + '. FROM ' + r.from + '. APP VERSION ' + r.v + '. MODE ' + r.mode + '. ' + r.snaps + ' SNAPS, ' + r.flags + ' FLAGGED, ' + r.kb + ' KB UNPACKED.'));
+  if (!rc.sum || rc.sum.id !== r.id){
+    var mine = rc.sum = {id:r.id, status:'loading'};
+    recText(r).then(function(text){ mine.s = recSummary(JSON.parse(text)); mine.status = 'ok'; }, function(er){ mine.status = 'fail'; mine.note = cut(er && er.message, 140); }).then(function(){ if (state.tab === 'recs' && rc.sum === mine) render(); });
+  }
+  var m = rc.sum;
+  if (m.status === 'loading') return add(main, el('p', {class:'note', id:'recSumBusy', role:'status'}, 'Unpacking the recording...'));
+  if (m.status === 'fail') return add(main, el('div', {class:'msg err', id:'recSumFail', role:'alert'}, 'The summary could not be made (the file is still there: use DOWNLOAD). ' + str(m.note, '')));
+  var s = m.s;
+  add(main, [el('h2', null, 'SUMMARY'), el('p', {class:'note', id:'recHead'}, 'MODE ' + s.head.mode + '. LEVEL ' + s.head.level + '. SPEED ' + s.head.speed + '. DEFENSE ' + s.head.dfx + '. ' + s.head.me + ' VS ' + s.head.opp + '.'),
+    el('div', {id:'recCards'}, cards([['SCORE (AT THE LAST SNAP)', s.score ? s.score[0] + ' - ' + s.score[1] : '-'], ['LIVE SNAPS', String(s.snaps)], ['PASSES', String(s.pass)], ['RUNS', String(s.run)], ['COMPLETIONS', String(s.comp)], ['SACKS', String(s.sack)], ['INTERCEPTIONS', String(s.int)], ['FLAGGED', String(s.flagged.length)]]))]);
+  if (s.flagged.length) add(main, [el('h2', null, 'FLAGGED PLAYS'), table([
+    {h:'SNAP', n:true, v:function(x){ return String(x.n); }}, {h:'DOWN & DIST', v:function(x){ return x.dd; }}, {h:'CALL', v:function(x){ return x.call; }}, {h:'DEFENSE', v:function(x){ return x.def; }}, {h:'REASON', v:function(x){ return x.why; }}, {h:'RESULT', v:function(x){ return x.res; }}
+  ], s.flagged, {id:'recFlags'})]);
+  else add(main, el('p', {class:'note', id:'recNoFlags'}, 'No play was flagged in this recording.'));
 }
 
 /* ===================== BALANCE (game-play balance numbers from the gameStats games) ===================== */
@@ -1291,7 +1425,7 @@ function render(){
   else {
     if (state.busy) main.appendChild(el('div', {class:'msg warn', id:'busyMsg', role:'status'}, state.busy));
     if (state.msg) main.appendChild(el('div', {class:'msg ' + state.msg.kind, role:'alert'}, state.msg.text));
-    ({reports:vReports, balance:vBalance, leagues:vLeagues, health:vHealth})[state.tab](main);
+    ({reports:vReports, recs:vRecs, balance:vBalance, leagues:vLeagues, health:vHealth})[state.tab](main);
   }
   if (LIB_ONLY) document.getElementById('foot').textContent = 'Pixel Pigskin LIBRARY (working copy) v' + ADMIN_VERSION + '. Nothing is sent or saved except the files you save.';
   else document.getElementById('foot').textContent = 'Pixel Pigskin ADMIN v' + ADMIN_VERSION + '. Look only. Reads by this page: ' + state.reads + '.';
