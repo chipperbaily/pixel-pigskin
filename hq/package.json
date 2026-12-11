@@ -1,0 +1,15 @@
+{
+  "name": "pigskin-hq",
+  "version": "0.35.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "node tests/hq-v018-bracket.test.mjs && node tests/hq-v020-interface.test.mjs && node tests/hq-v021-browse.test.mjs && node tests/hq-v022-catchup.test.mjs && node tests/hq-v023-box.test.mjs && node tests/hq-v024-admin.test.mjs && node tests/hq-v025-myteams.test.mjs && node tests/hq-v026-library.test.mjs && node tests/hq-v027-playbook.test.mjs && node tests/hq-lab-experimental.test.mjs && node tests/hq-v031-porec.test.mjs && node tests/hq-v032-runplays.test.mjs && node tests/hq-v033-recs.test.mjs && node tests/hq-v035-autodata.test.mjs",
+    "test:emulator": "double-click tests\\\\run-emulator.cmd (0.13 rules) or tests\\\\run-emulator-full2.cmd (0.15 rules) or tests\\\\run-emulator-codes5.cmd (0.16 rules) or tests\\\\run-emulator-college.cmd (0.17 rules); both need D:\\\\Pigskin\\\\node_modules and write nothing into D:\\\\Pigskin",
+    "test:note": "0.20 retired the suites that tested the removed commissioner pages and the old home screen (m2, m3, m4, v07, v08, v09, v010-v017, emulator): they are kept in tests\\ but no longer run"
+  },
+  "devDependencies": {
+    "jsdom": "^31.2.0"
+  }
+}

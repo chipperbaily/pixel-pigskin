@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Pigskin LIBRARY EXPERIMENTAL</title>
+<style>
+@@STYLE@@</style>
+<style>
+body{--liboff:0}
+.labscr{display:flex;flex-direction:column;height:calc(100vh - 80px);min-height:520px;gap:8px}
+.labgrid{flex:1;min-height:0;display:grid;grid-template-columns:14em minmax(0,1fr) 24em;gap:12px}
+.labdia{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.labdia svg{width:100%;height:100%;touch-action:none;user-select:none}
+.labdia [data-drag]{cursor:grab}
+.labside{min-height:0;overflow:auto;background:var(--panel);border:2px solid var(--line);padding:10px}
+.labsec{margin:10px 0 4px;font-size:.72em;letter-spacing:.08em;color:var(--muted);border-top:2px solid var(--line);padding-top:8px}
+.labsec:first-child{border-top:0;margin-top:0;padding-top:0}
+.labrc{border-bottom:1px solid var(--line);padding:6px 0 4px}
+.labrc .librow{border-bottom:0;padding:0}
+.labpos{display:flex;gap:6px;align-items:center;font-size:.72em;letter-spacing:.06em;color:var(--muted);padding:3px 0 0 3em}
+.labpos input{width:5em;background:var(--bg);color:var(--text);border:2px solid var(--line);padding:3px 4px;min-height:30px}
+.labnote{min-height:1.5em;font-size:.85em;color:var(--red);margin:4px 0}
+.labside select{width:100%;min-width:0}
+.labrun{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.labtag{background:var(--yel);color:#111;border-color:var(--yel);font-weight:700}
+@media (max-width:900px){.labscr{height:auto}.labgrid{grid-template-columns:1fr}.liblist{max-height:30vh}.labdia{height:62vw;min-height:240px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="menu" aria-label="Screens"></nav>
+  <div id="right">
+    <main id="main"></main>
+    <footer id="foot"></footer>
+  </div>
+</div>
+<script id="admin-main">
+@@MAIN@@
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# HQ 0.14 - FULL leagues, look only (Fri 2026-11-27)
+Started from HQ 0.13 (360,461 bytes, with lg-std 1.5). Delivered hq.html 406,991 bytes. Backups: backups\*.pre_0.14.*. Tests: npm test all green (16 suites; new tests\hq-v014-full.test.mjs 23 checks).
+- Embeds lg-std 1.5 (65,291) and lg-full 1.3 (37,538) byte for byte (build.mjs copies lg-full.js; tests check it). lg-cloud.js unchanged (1.1).
+- A Full league (dp 'full') opens from a phone backup code, a league file or a game save, like a Standard one (a 510k-character Full COLLEGE code opens; HQ has no size limit of its own, so CG_MAX 130,000 needs nothing here).
+- TEAM page of a Full league: STARTERS AND BACKUPS in depth chart order (DEPTH column), "PLAYS FOR <name>" on the backup, "<backup> plays for <starter>" in the hurt note. A starter with nobody behind him shows STAND-IN PLAYS.
+- NEW page POOL AND DRAFT (only for Full): phase, season, pool size and limit; in the draft: whose turn (pick n of 3 x teams, team on the clock), picks so far by name, the order with records, the best 40 players left; in free agency and the roster check: turn order with DONE marks; always the free-agent pool, best value first. In a season it says no offseason is open.
+- FIX (all leagues): a hurt starter no longer counts in OFF / DEF: the next fit man behind him plays (a real backup in a Full league), else a stand-in 2 lower; equal to lg-std's derive for all 32 teams after 6 weeks with 38 players out. Standard pages are otherwise unchanged (the hurt note now says who plays).
+- NOT DONE (needs the phone side first): Full leagues in the LINKED / account cloud (lg-cloud 1.2: dp, fa, dr in the league document, the Full offseason written by the phone, rules keys dp / fa / dr, a human team's roster growing in the draft). Today a Full league reaches HQ by backup code or file; HQ reads the same record the cloud will rebuild.
+- RULES: HQ 0.14 changes no rules. Publish ONE file: D:\Pigskin\firestore.rules.full-candidate (= hq09 + the 130,000 copy limit) after the owner's emulator and mutation runs; it replaces firestore.rules.hq09-candidate.
+- Your steps: upload hq.html (0.14). Nothing else here.

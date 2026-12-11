@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Pigskin ADMIN</title>
+<style>
+@@STYLE@@/* 0.31: the top bar is inside #app, so a full-height #right made the page one bar taller than the screen. Bar + body now share one screen height. */
+#app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+#right{flex:1 1 auto;min-height:0}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="menu" aria-label="Screens"></nav>
+  <div id="right">
+    <main id="main"></main>
+    <footer id="foot"></footer>
+  </div>
+</div>
+<script id="admin-main">
+@@MAIN@@
+</script>
+</body>
+</html>

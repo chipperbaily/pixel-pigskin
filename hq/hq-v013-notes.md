@@ -1,0 +1,9 @@
+# HQ 0.13 (PARITY P1) - started from 0.12 (357,617 bytes), delivered hq.html 357,143 bytes
+- LOOK ONLY: CREATE A LEAGUE, ADVANCE, OFFSEASON, MARK SIM and uniform editing are gone. Line: "Create and run leagues in the game on your phone." Kept (CODE AND ADMIN): reassign/free/take a team, void a result, USE THIS ONE (pick a score), close/open joining (and rename league).
+- HQ shows: personality (phone's scouting words), injuries (OUT n WEEKS + setting), every uniform piece with sleeves and own uniforms, THIS LEAGUE'S PLAYBOOK, YOUR PLAYERS, renamed teams/conferences/divisions. Defense cards refreshed to phone v2.52 (per-scheme tilt, soft zones).
+- src\lg-cloud.js 1.1 (same file the phone embeds). Old leagues read with today's defaults. Layout-1 leagues (HQ 0.3-0.6) have no USE THIS ONE (VOID only).
+- Rules: firestore.rules.hq09-candidate (never published by me; D:\Pigskin\firestore.rules untouched). Mirror in tests\fake-firestore.mjs; emulator test has an area "parity"; mutation script a-m.
+- Proof: tests\hq-v013-parity.test.mjs with phone-made leagues (tests\fixtures\phone-parity.json, made by tests\gen-phone-fixtures.mjs in real Chrome): NFL 32, COLLEGE 60, 8 teams, week 0 / week 6 with players out / season over / after offseason all equal field for field; league document 24-181 KB.
+- Tests: npm test all green (hq-m1 107, v02 32, m2 58+19, m3 29+19, m4 37+34, v07 105, v08 58, v09 20, v010 26, v011 22, v012 56, v013 60). Shim emulator 17/17, 127 steps. The REAL emulator and mutation check run only on your PC.
+- YOUR STEPS: (1) double-click tests\run-emulator.cmd, then tests\run-mutation.cmd; both must be clean. (2) Only then publish firestore.rules.hq09-candidate in the Firebase console (I never do). (3) Upload hq.html. (4) index.html + sw.js after the phone build (P2) is done, together.
+- Backups: backups\*.pre_0.13.*

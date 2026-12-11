@@ -1,0 +1,4 @@
+# HQ 0.31 notes (league files only)
+- hq.html: the embedded lg-std (1.8), lg-full (1.6) and the std-rules block are the new League files (rules.up: slower upgrades, higher ceilings, AI teams train). Same bytes as the phone's src and D:\PigskinLeague. Everything else in hq.html is exactly as it was in 0.30 (no new screens). HQ_VERSION and the title say 0.31; package.json 0.31.0.
+- Done as a swap of the three embedded blocks, not a build from src: src now holds the work5 layout trials (hq-work.html), which are NOT in hq.html. hq-work.html still has the old league files: rebuild it (node src\build.mjs) before using it with a league that has rules.up.
+- Tests: v018 v020 v021 v022 v023 v024 v025 v027 pass (v020 and v027 footer pins now v0.31; *.pre_0.31 kept). v026, lab and porec test other pages and were not run.

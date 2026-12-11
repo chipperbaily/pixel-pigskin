@@ -1,0 +1,176 @@
+/* ----- v3.48 PLAY DATA (src/pda.js): auto-sent play data, the after-game rating, play-call stats for the balance report.
+   PART 1 AUTO-SENT PLAY DATA. SETTINGS > GAME: HELP IMPROVE THE GAME: SHARE PLAY DATA (device key pixelPigskin.pdshare, default ON; '0' = off). Shown only to a signed-in phone.
+     The real control is the admin's document config/recs = {on: bool, every: int 1-20}, read once when a game starts (pdaStart); the last value read is cached
+     (pixelPigskin.pdcfg). A failed read uses the cache, or OFF when there is none; a missing document is OFF. A game is collected when the setting is on, the phone is signed in,
+     config.on is true and this is the Nth finished game since the last collected one (N = every; counter pixelPigskin.pdn, per phone). Online games: never.
+     Collected = the recorder (rec.js) is armed for that game as if COLLECT PLAY DATA were on. At the end the recording waits on the final screen until the rating is given,
+     skipped, or the player leaves the final screen (pdaFlush), then goes as ONE gameRecs doc, exactly as SEND PLAY DATA (same 8 fields; rec.rate is inside z).
+     A send that fails is kept in a queue of at most 2 (pixelPigskin.pdq, the oldest dropped) and retried when the hub opens and the phone is online; a sent one is deleted.
+     The first time a game is collected on this phone the final screen says what is sent, once (pixelPigskin.pdnote).
+   PART 2 THE AFTER-GAME RATING: every finished hand-played game (league, quick, defense only) asks HOW DID THAT GAME FEEL? TOO EASY / ABOUT RIGHT / TOO HARD, SKIP,
+     DON'T SHOW AGAIN (pixelPigskin.rateask = '0': a RATE THIS GAME chip instead; SETTINGS > GAME: ASK ME TO RATE GAMES brings it back). rate: 1 easy, 2 right, 3 hard, 0 not rated.
+   PART 3 PLAY-CALL STATS (pixelPigskin.pcs, small totals since the last report sent): my calls, the defenses I faced, the suggested-play rate, the ratings. In the SEND REPORT text; reset after a report is sent. ----- */
+const PDA_K={on:'pixelPigskin.pdshare',cfg:'pixelPigskin.pdcfg',n:'pixelPigskin.pdn',q:'pixelPigskin.pdq',note:'pixelPigskin.pdnote',ask:'pixelPigskin.rateask',pcs:'pixelPigskin.pcs'};
+const PDA={want:false,auto:false,g:null,n:0,pending:null,line:'',busy:false,qmax:2,cfgP:null,rated:null};
+const pdaOn=()=>lsGet(PDA_K.on)!=='0';
+const pdaSigned=()=>{try{return!!acHint()}catch(e){return false}};
+const pdaOnline=()=>{try{return!!(OL.on||(G&&G.online))}catch(e){return false}};
+const pdaRep=v=>Number.isInteger(v)&&v>=1&&v<=20?v:1;   /* v3.50: a missing or bad rep counts as 1 */
+function pdaCfgCached(){try{const c=JSON.parse(lsGet(PDA_K.cfg)||'null');if(c&&typeof c.on==='boolean')return{on:c.on,every:Math.max(1,Math.min(20,c.every|0||1)),rep:pdaRep(c.rep)}}catch(e){}return{on:false,every:1,rep:1}}
+async function pdaCfgRead(){try{const c=await lnConn();if(!c||!c.google||!c.email)return null;const g=await c.ad.get('config/recs');
+  const d=g&&g.exists&&g.data?g.data:null,v=d&&d.on===true&&Number.isInteger(d.every)&&d.every>=1&&d.every<=20?{on:true,every:d.every,rep:pdaRep(d.rep)}:{on:false,every:d&&Number.isInteger(d.every)?Math.max(1,Math.min(20,d.every)):1,rep:pdaRep(d&&d.rep)};
+  lsSet(PDA_K.cfg,JSON.stringify(v));return v}catch(e){return pdaCfgCached()}}
+/* a game starts: decide (asynchronously) whether this game is collected; the recorder arms when the answer comes, before the first snap in practice */
+function pdaStart(){try{pdaFlushAll();PDA.want=false;PDA.auto=false;PDA.g=G;PDA.rated=null;
+ if(!G||pdaOnline()||!pdaOn()||!pdaSigned())return;
+ const g=G,n=(+lsGet(PDA_K.n)||0)+1;PDA.n=n;
+ PDA.cfgP=pdaCfgRead().then(c=>{if(PDA.g!==g||G!==g||!c)return;PDA.want=!!c.on&&n>=c.every;
+  if(PDA.want&&!REC.arm){REC.arm=true;PDA.auto=true;try{recSync()}catch(e){}}}).catch(()=>{})}catch(e){}}
+/* a game ended (after recGameEnd): count it; keep the collected recording for the final screen */
+function pdaEnd(){try{usgFinish()}catch(e){}try{if(!G||PDA.g!==G||pdaOnline())return;
+ if(pdaOn()&&pdaSigned())lsSet(PDA_K.n,String(PDA.want?0:PDA.n));
+ lsSet(RPN_K,String((+lsGet(RPN_K)||0)+1));PDA.repDue=repDueNow();PDA.rline='';   /* v3.50: one more finished game toward the next report */
+ if(PDA.want&&REC.rec&&REC.g===G&&REC.rec.snaps.length){PDA.pending=REC.rec;PDA.line=''}}catch(e){}}
+/* the doc, as SEND PLAY DATA makes it; from and t are set when it is sent */
+async function pdaDoc(R){const txt=JSON.stringify(R),z=await recGz(txt);if(z.length>REC_ZMAX)return null;
+ return{z,v:String(APP_VERSION).slice(0,12),mode:R.mode==='dfo'||R.mode==='quick'?R.mode:'league',snaps:R.snaps.filter(x=>!x.k).length,flags:(R.flags||[]).length,kb:Math.max(1,Math.round(txt.length/1024))}}
+const pdaQ=()=>{try{const a=JSON.parse(lsGet(PDA_K.q)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+function pdaQSet(a){while(a.length>PDA.qmax)a.shift();if(!a.length){try{localStorage.removeItem(PDA_K.q)}catch(e){}return}if(!lsSet(PDA_K.q,JSON.stringify(a))&&a.length>1){a.shift();lsSet(PDA_K.q,JSON.stringify(a))}}
+async function pdaPut(c,d){await c.ad.set('gameRecs/'+recDocId(),Object.assign({},d,{t:Date.now(),from:String(c.email).slice(0,120)}))}
+/* send the waiting recording (the rating is in it by now) */
+async function pdaFlush(){const R=PDA.pending;if(!R||PDA.busy)return;PDA.pending=null;PDA.busy=true;
+ try{if(typeof CompressionStream!=='function')return;if(PDA.rated!=null)R.rate=PDA.rated;else if(R.rate==null)R.rate=0;
+  const d=await pdaDoc(R);if(!d)return;let c=null;
+  try{c=await lnConn()}catch(e){c=null}
+  if(c&&(!c.google||!c.email))return;   /* signed out: nothing is sent, nothing kept */
+  try{if(!c)throw{cgKind:'net'};await pdaPut(c,d);pdaLine('PLAY DATA SENT ('+Math.max(1,Math.round(d.z.length/1024))+' KB)')}
+  catch(e){const q=pdaQ();q.push(d);pdaQSet(q);pdaLine('PLAY DATA WILL BE SENT WHEN ONLINE')}
+ }catch(e){}finally{PDA.busy=false}}
+async function pdaRetry(){try{const now=Date.now();if(!PDA.hubT||now-PDA.hubT>60000){PDA.hubT=now;repRetryHub()}}catch(e){}try{if(PDA.busy||!pdaQ().length||navigator.onLine===false||!pdaSigned())return 0;PDA.busy=true;
+ const c=await lnConn();if(!c||!c.google||!c.email)return 0;let n=0;
+ for(;;){const q=pdaQ();if(!q.length)break;await pdaPut(c,q[0]);const r=pdaQ();r.shift();pdaQSet(r);n++}
+ return n}catch(e){return 0}finally{PDA.busy=false}}
+function pdaLine(t){PDA.line=t;try{const e=document.getElementById('pdl');if(e)e.textContent=t}catch(e){}}
+/* ----- PART 2: the rating ----- */
+const rtAsk=()=>lsGet(PDA_K.ask)!=='0';
+const RT_N=['NOT RATED','TOO EASY','ABOUT RIGHT','TOO HARD'];
+function rtBtns(){return[1,2,3].map(v=>`<button class="btn xs alt" data-rt="${v}">${RT_N[v]}</button>`).join('')}
+/* the final screen's extra lines: the one-time notice, the PLAY DATA line, the rating (pop-up or chip) */
+function pdaPost(){try{const post=$('post');if(!post||!G||pdaOnline())return;let h='';
+ pcsGame();
+ if((PDA.pending||PDA.repDue)&&!lsGet(PDA_K.note)){h+=`<p class="sm pdn">${sc('PLAY DATA (PLAYS, PLAYER POSITIONS AND RESULTS) AND A SHORT BALANCE REPORT ARE SENT TO HELP BALANCE THE GAME. NO AUDIO OR VIDEO. TURN OFF IN SETTINGS.')}</p>`;lsSet(PDA_K.note,'1')}
+ if(PDA.pending)h+=`<p class="sm" id="pdl">${PDA.line||''}</p>`;
+ if(PDA.repDue)h+=`<p class="sm" id="pdr">${PDA.rline||''}</p>`;
+ h+=rtAsk()?`<div class="rtp" id="rtp" role="dialog" aria-label="Rate this game"><b>HOW DID THAT GAME FEEL?</b><div class="row">${rtBtns()}</div><div class="row"><button class="btn xs alt" data-rt="skip">SKIP</button><button class="btn xs alt" data-rt="never">DON'T SHOW AGAIN</button></div></div>`
+  :`<div class="rtp rtc" id="rtp"><button class="btn xs alt" data-rt="chip">RATE THIS GAME</button></div>`;
+ const d=document.createElement('div');d.className='pdp';d.innerHTML=h;post.appendChild(d)}catch(e){}}
+function rtSet(v){PDA.rated=v;try{pcsRate(v)}catch(e){}try{if(REC.rec&&REC.g===G)REC.rec.rate=v}catch(e){}if(PDA.pending)PDA.pending.rate=v}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rt]');if(!b)return;const a=b.dataset.rt,box=$('rtp');
+ if(a==='chip'){if(box)box.innerHTML=`<b>HOW DID THAT GAME FEEL?</b><div class="row">${rtBtns()}</div>`;return}
+ if(a==='never'){lsSet(PDA_K.ask,'0');if(box)box.innerHTML=`<button class="btn xs alt" data-rt="chip">RATE THIS GAME</button>`,box.classList.add('rtc');pdaFlushAll();return}
+ if(a==='skip'){if(box)box.remove();pdaFlushAll();return}
+ const v=+a;if(v>=1&&v<=3){rtSet(v);if(box)box.innerHTML=`<span class="sm">${sc('THANKS: '+RT_N[v])}</span>`;pdaFlushAll()}}catch(x){}});
+/* leaving the final screen sends a waiting recording */
+document.addEventListener('click',e=>{try{if(!PDA.pending&&!PDA.repDue)return;const b=e.target.closest&&e.target.closest('#post button');if(b&&!b.dataset.rt&&!b.dataset.aws&&!b.dataset.hl&&b.id!=='bRec'&&b.id!=='bRecSend'&&b.id!=='bBox')pdaFlushAll()}catch(x){}},true);
+document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='hidden')pdaFlushAll()}catch(e){}});
+/* SETTINGS rows */
+function pdaRow(){if(!pdaSigned())return'';const on=pdaOn();
+ return stRow('pdaw','HELP IMPROVE THE GAME: SHARE PLAY DATA',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-pda="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'GAME DATA AND A SHORT BALANCE REPORT. SOME GAMES SEND PLAY DATA (PLAYS, PLAYER POSITIONS AND RESULTS) AND NOW AND THEN A SHORT REPORT, TO HELP BALANCE THE GAME. NO AUDIO OR VIDEO.')}
+function rtRow(){const on=rtAsk();
+ return stRow('rtw','ASK ME TO RATE GAMES',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-rta="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'AFTER EACH GAME: TOO EASY, ABOUT RIGHT OR TOO HARD?')}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pda],[data-rta]');if(!b)return;
+ if(b.dataset.pda!=null)lsSet(PDA_K.on,b.dataset.pda==='1'?'1':'0');else lsSet(PDA_K.ask,b.dataset.rta==='1'?'1':'0');
+ const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){}});
+/* ----- PART 3: play-call stats ----- */
+function pcsGet(){try{const o=JSON.parse(lsGet(PDA_K.pcs)||'null');if(o&&o.v===1)return o}catch(e){}return{v:1,c:{},d:{},sn:0,sg:0,r:[0,0,0,0],rg:[]}}
+const pcsPut=o=>lsSet(PDA_K.pcs,JSON.stringify(o));
+/* at the snap (p2.js snap, after recSnap): what was called, and the defense that came */
+function pcsSnap(type){try{if(!G||G.dfo||pdaOnline()||!G.play)return;
+ G.play.pcs={n:String(REC_CP&&REC_CP.name||(type==='run'?'(RUN)':'(PASS)')).slice(0,24),sug:G.cs==='SUG'?1:0,d:G.def&&G.def.id||'?',dis:G.look&&G.def&&G.look.id!==G.def.id?1:0}}catch(e){}}
+/* at the end of the play (endPlay, before anything moves): yards, first down, TD, INT, sack */
+function pcsEnd(kind,x){try{const p=G&&G.play,q=p&&p.pcs;if(!q||q.done)return;q.done=1;const l=G.los;
+ const td=kind==='td'?1:0,it=kind==='int'||kind==='pick6'?1:0,sk=kind==='sack'?1:0,gain=td?Math.round(100-l):(kind==='incomplete'||it)?0:Math.round((+x||l)-l),fd=(!it&&kind!=='incomplete'&&(td||l+gain>=G.fd))?1:0;
+ const o=pcsGet(),c=o.c[q.n]||(o.c[q.n]=[0,0,0,0,0,0,0]);c[0]++;c[1]+=gain;c[2]+=fd;c[3]+=td;c[4]+=it;c[5]+=sk;c[6]+=q.sug;
+ const d=o.d[q.d]||(o.d[q.d]=[0,0,0,0,0]);d[0]++;d[1]+=gain;d[2]+=sk;d[3]+=it;d[4]+=q.dis;o.sn++;o.sg+=q.sug;pcsPut(o)}catch(e){}}
+/* a finished game is counted NOT RATED until it is rated */
+function pcsGame(){try{if(!G||G.pcsG)return;G.pcsG=1;const o=pcsGet();o.r[0]++;pcsPut(o)}catch(e){}}
+function pcsRate(v){try{if(!G||!G.pcsG||G.pcsR===v)return;const o=pcsGet(),lv=(()=>{try{return DIFF()}catch(e){return 0}})(),oo=G.opp||{};
+ if(G.pcsR){o.r[G.pcsR]=Math.max(0,o.r[G.pcsR]-1);o.rg.pop()}else o.r[0]=Math.max(0,o.r[0]-1);
+ o.r[v]++;o.rg.push([v,lv,Math.round((+oo.off||0)*10)/10,Math.round((+oo.def||0)*10)/10]);while(o.rg.length>40)o.rg.shift();G.pcsR=v;pcsPut(o)}catch(e){}}
+function pcsReset(){try{localStorage.removeItem(PDA_K.pcs)}catch(e){}}
+/* the report section: a few KB at most */
+function pcsReport(){const o=pcsGet(),L=[],pc=(a,b)=>b?Math.round(a*100/b)+'%':'-';
+ L.push('PLAY CALLS SINCE THE LAST REPORT: '+o.sn+' SNAPS, SUGGESTED PLAY TAKEN '+o.sg+' ('+pc(o.sg,o.sn)+')');
+ const cs=Object.entries(o.c).sort((a,b)=>b[1][0]-a[1][0]),top=cs.slice(0,40),rest=cs.slice(40);
+ L.push('MY CALLS (CALLS / YDS / 1ST DOWNS / TD / INT / SACKS / SUGGESTED):');
+ top.forEach(([n,v])=>L.push(' '+n+': '+v.join(' / ')));
+ if(rest.length){const s=[0,0,0,0,0,0,0];rest.forEach(([,v])=>v.forEach((x,i)=>s[i]+=x));L.push(' OTHER ('+rest.length+' PLAYS): '+s.join(' / '))}
+ L.push('DEFENSES FACED (CALLS / YDS ALLOWED / SACKS / INT / SHOWN DISGUISED):');
+ Object.entries(o.d).sort((a,b)=>b[1][0]-a[1][0]).slice(0,50).forEach(([n,v])=>L.push(' '+n+': '+v.join(' / ')));
+ L.push('RATINGS: TOO EASY '+o.r[1]+', ABOUT RIGHT '+o.r[2]+', TOO HARD '+o.r[3]+', NOT RATED '+o.r[0]);
+ if(o.rg.length)L.push('RATED GAMES (RATING, LEVEL, OPP OFF, OPP DEF): '+o.rg.map(g=>RT_N[g[0]]+' L'+g[1]+' '+g[2]+'/'+g[3]).join('; '));
+ return L}
+/* ----- v3.50 AUTO BALANCE REPORT + USAGE, ERRORS, DEVICE (owner, Dec 11, 2026).
+   The same switch (SHARE PLAY DATA) and the same admin document: config/recs = {on, every, rep}; rep = 1 report every N finished games (missing: 1).
+   After a finished hand-played game, at the moment play data would go (rated, skipped, or the final screen left), the SEND REPORT text goes as one adminReports doc
+   (same collection and fields as SEND REPORT) when: the setting is on, the phone is signed in, the cached config.on is true, and at least rep games were finished
+   since the last report sent (pixelPigskin.rpn). Sent: the totals reset (play calls, usage, errors) and the count goes to 0; SEND REPORT by hand does the same.
+   Failed: the totals stay; one more try when the hub opens or after the next game (pixelPigskin.rpdue).
+   USAGE (pixelPigskin.usg) and ERRORS (pixelPigskin.errs): small totals since the last report sent. No IDs, no location. ----- */
+const USG_K='pixelPigskin.usg',ERR_K='pixelPigskin.errs',RPN_K='pixelPigskin.rpn',RPD_K='pixelPigskin.rpdue';
+const USG={live:0,ctl:'touch',q:0,mode:null,fin:false};
+function usgGet(){try{const o=JSON.parse(lsGet(USG_K)||'null');if(o&&o.v===1)return o}catch(e){}return{v:1,g:{},set:{},lg:{se:0,sim:0,pl:0},up:{},pb:{nw:0,ed:0,own:0,lib:0},scr:{},ses:{open:0,min:0}}}
+function usgEdit(f){try{const o=usgGet();f(o);lsSet(USG_K,JSON.stringify(o))}catch(e){}}
+const usgInc=(o,k,n)=>{o[k]=(o[k]||0)+(n==null?1:n)};
+function usgMode(){try{if(OL.on||(G&&G.online))return'online';if(G&&G.dfo)return'dfo';if(G&&G.tut)return'tutorial';if(G&&G.exh)return USG.q?'quick':'exhibition';
+ if(S&&S.lnk)return'league linked';if(S&&S.std)return S.std.dp==='full'?'league full':'league standard';return'league classic'}catch(e){return'?'}}
+function usgStart(){try{usgFlush();const m=usgMode();USG.mode=m;USG.fin=false;USG.q=0;usgEdit(o=>{const a=o.g[m]||(o.g[m]=[0,0,0]);a[0]++})}catch(e){}}
+function usgFinish(){try{usgFlush();if(!USG.mode||USG.fin)return;USG.fin=true;const m=USG.mode;
+ const lv=(()=>{try{return DIFF()}catch(e){return'?'}})(),sp=(()=>{try{return spdName()}catch(e){return'?'}})(),dfx=(S&&S.dfx)||'basic',dc=(()=>{try{return dcIsOn()?'on':'off'}catch(e){return'?'}})(),cm=(()=>{try{return cdMode()}catch(e){return'?'}})();
+ usgEdit(o=>{const a=o.g[m]||(o.g[m]=[0,0,0]);a[1]++;const s=o.set;[['level '+lv],['speed '+sp],['controls '+USG.ctl],['defense calls '+dfx],['defense cards '+dc],['default call '+cm]].forEach(([k])=>usgInc(s,k));usgInc(o.ses,'min',Math.round(USG.live/6)/10);USG.live=0})}catch(e){}}
+function usgQuit(){try{if(!USG.mode||USG.fin)return;const m=USG.mode;USG.fin=true;usgEdit(o=>{const a=o.g[m]||(o.g[m]=[0,0,0]);a[2]++;usgInc(o.ses,'min',Math.round(USG.live/6)/10);USG.live=0})}catch(e){}}
+/* screens are counted in memory and written with the next game start or end (or when the app is hidden), so opening a screen never writes storage */
+function usgScr(id){try{if(!id)return;usgInc(USG.scr||(USG.scr={}),String(id).slice(0,16))}catch(e){}}
+function usgFlush(){try{const m=USG.scr;if(!m||!Object.keys(m).length)return;USG.scr={};usgEdit(o=>{for(const k in m)usgInc(o.scr,k,m[k])})}catch(e){}}
+try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')usgFlush()})}catch(e){}
+function usgUp(kind,cost,before,after){usgEdit(o=>{const k=String(kind).slice(0,24),a=o.up[k]||(o.up[k]=[0,0,0,0]);a[0]++;a[1]+=cost|0;a[2]+=+before||0;a[3]+=+after||0})}
+function usgSnapOwn(){try{if(G&&!G.dfo&&!G.tut&&G.rn&&G.play&&(G.play.type==='run'||G.play.type==='pass'&&G.rn.k==='draw'))usgEdit(o=>{const r=o.rg||(o.rg={n:0,g:0});r.n++;if(G.rn.g!=null)r.g++});   /* v3.69: run snaps, and how many had a gap picked */
+ const cp=REC_CP;if(!cp||!G||G.dfo||G.tut)return;const own=pbMine(cp);usgEdit(o=>usgInc(o.pb,own?'own':'lib'))}catch(e){}}
+try{addEventListener('keydown',()=>{USG.ctl='keyboard'},true);addEventListener('pointerdown',e=>{USG.ctl=e.pointerType==='mouse'?'mouse':'touch'},true);addEventListener('gamepadconnected',()=>{USG.ctl='gamepad'})}catch(e){}
+try{usgEdit(o=>usgInc(o.ses,'open'))}catch(e){}
+/* ERRORS: message, file:line, version, count; the 20 most frequent, messages cut to 200 characters */
+function errNote(m){try{const k=String(m||'?').slice(0,200)+' v'+APP_VERSION;   /* m comes cleaned from errPush (p1.js): codes and URLs out, (line:col) added */
+ let o={};try{o=JSON.parse(lsGet(ERR_K)||'{}')||{}}catch(e){}o[k]=(o[k]||0)+1;const ks=Object.keys(o).sort((a,b)=>o[b]-o[a]);if(ks.length>20)for(const x of ks.slice(20))delete o[x];lsSet(ERR_K,JSON.stringify(o))}catch(e){}}
+function usgDevice(){const u=navigator.userAgent||'',fam=/iPhone|iPad|iPod/.test(u)?(/CriOS/.test(u)?'iOS Chrome':'iOS Safari'):/Android/.test(u)?(/Firefox/.test(u)?'Android Firefox':/SamsungBrowser/.test(u)?'Android Samsung':'Android Chrome'):/Edg\//.test(u)?'desktop Edge':/Firefox/.test(u)?'desktop Firefox':/Chrome/.test(u)?'desktop Chrome':/Safari/.test(u)?'desktop Safari':'other';
+ let st=false;try{st=pwaStandalone()}catch(e){}let touch=false;try{touch=coarse()}catch(e){}
+ return screen.width+'x'+screen.height+', ratio '+devicePixelRatio+', '+(touch?'touch':'no touch')+', '+(st?'installed app':'browser')+', '+fam}
+function usgReport(){const o=usgGet(),L=[];{const m=USG.scr||{};for(const k in m)usgInc(o.scr,k,m[k])}   /* the screens counted in memory too; nothing is written here */
+ const kv=x=>Object.entries(x).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(', ')||'NONE';
+ L.push('USAGE SINCE THE LAST REPORT:');
+ L.push(' GAMES (STARTED / FINISHED / QUIT EARLY): '+(Object.entries(o.g).map(([k,v])=>k+' '+v.join('/')).join(', ')||'NONE'));
+ L.push(' SETTINGS AT FINISHED GAMES: '+kv(o.set));
+ L.push(' LEAGUE: SEASONS FINISHED '+o.lg.se+', WEEKS PLAYED '+o.lg.pl+', WEEKS SIMMED '+o.lg.sim);
+ L.push(' UPGRADES (BOUGHT / CREDITS / RATING BEFORE / AFTER, SUMS): '+(Object.entries(o.up).map(([k,v])=>k+' '+v.map(x=>Math.round(x*10)/10).join('/')).join(', ')||'NONE'));
+ let nb='?';try{nb=S&&S.plays?S.plays.length:pbList().length}catch(e){}
+ const sn=o.pb.own+o.pb.lib;L.push(' PLAYBOOK: DESIGNED '+o.pb.nw+', EDITS '+o.pb.ed+', PLAYS IN THE BOOK '+nb+', SNAPS FROM OWN PLAYS '+o.pb.own+' OF '+sn+(sn?' ('+Math.round(o.pb.own*100/sn)+'%)':''));
+ {const r=o.rg||{n:0,g:0};L.push(' RUN PLAYS: SNAPS '+r.n+', WITH A GAP PICKED (runGap) '+r.g)}   /* v3.69 */
+ L.push(' SCREENS OPENED: '+kv(o.scr));
+ L.push(' SESSIONS: APP OPENS '+(o.ses.open|0)+', MINUTES PLAYED '+Math.round((o.ses.min||0)*10)/10);
+ let er={};try{er=JSON.parse(lsGet(ERR_K)||'{}')||{}}catch(e){}const ek=Object.keys(er).sort((a,b)=>er[b]-er[a]).slice(0,20);
+ L.push('ERRORS SINCE THE LAST REPORT: '+(ek.length?'':'NONE'));ek.forEach(k=>L.push(' '+er[k]+'x '+k));
+ L.push('DEVICE: '+usgDevice());
+ return L}
+function repReset(){pcsReset();USG.scr={};try{localStorage.removeItem(USG_K);localStorage.removeItem(ERR_K);localStorage.removeItem(RPD_K)}catch(e){}lsSet(RPN_K,'0')}
+/* the automatic report: decided at the game's end (pdaEnd), sent with the play data (pdaFlushAll) */
+function repDueNow(){try{if(!pdaOn()||!pdaSigned())return false;const c=pdaCfgCached();if(!c.on)return false;return(+lsGet(RPN_K)||0)>=(c.rep||1)}catch(e){return false}}
+async function repSend(){if(PDA.rbusy)return false;PDA.rbusy=true;
+ try{let c=null;try{c=await lnConn()}catch(e){c=null}
+  if(c&&(!c.google||!c.email))return false;
+  const txt=buildReport('(AUTOMATIC BALANCE REPORT)').slice(0,RP_MAXTXT);PDA.rlen=txt.length;
+  try{if(!c)throw{cgKind:'net'};await c.ad.set('adminReports/'+rpDocId(),{txt,t:Date.now(),v:String(APP_VERSION).slice(0,12),by:pbBy(),from:String(c.email).slice(0,120)});
+   repReset();repLine('BALANCE REPORT SENT');return true}
+  catch(e){lsSet(RPD_K,'1');repLine('BALANCE REPORT WILL BE SENT LATER');return false}
+ }catch(e){return false}finally{PDA.rbusy=false}}
+function repLine(t){PDA.rline=t;try{const e=document.getElementById('pdr');if(e)e.textContent=t}catch(e){}}
+async function pdaFlushAll(){const due=PDA.repDue;PDA.repDue=false;await pdaFlush();if(due)await repSend()}
+async function repRetryHub(){try{if(lsGet(RPD_K)!=='1'||navigator.onLine===false||!repDueNow())return false;return await repSend()}catch(e){return false}}

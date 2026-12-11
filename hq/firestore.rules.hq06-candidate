@@ -1,0 +1,537 @@
+// =====================================================================
+// Pixel Pigskin cloud save - Firestore security rules (v1)
+//
+// Model: a league save is ONE document, leagues/{recoveryCode}.
+// The recovery code is the document ID and works as a bearer secret:
+// whoever knows the exact code can read it and rewrite it. Nobody can
+// list the collection, delete a document, or reassign its owner.
+// Clients must be signed in (anonymous sign-in is enough).
+// =====================================================================
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+
+    // Recovery code: 4 groups of 4 from the unambiguous alphabet
+    // (A-Z without I, L, O; digits 2-9). Anything else is refused.
+    function validCode(code) {
+      return code.matches('^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){3}$');
+    }
+
+    // "flag" is a short marker string (or a bool).
+    function validFlag(f) {
+      return (f is string && f.size() <= 64) || f is bool;
+    }
+
+    // Shape of a league document, for both create and update.
+    function leagueShape(d) {
+      return d.keys().hasOnly(['data', 'flag', 'updatedAt', 'owner', 'schema'])
+          && d.keys().hasAll(['data', 'flag', 'updatedAt', 'owner', 'schema'])
+          && d.data is string
+          && d.data.size() > 0
+          && d.data.size() < 100000                 // under 100000 characters
+          && d.data.matches('(?s)PPSAVE1:.*')       // must be a game export
+          && validFlag(d.flag)
+          && d.updatedAt is int
+          && d.updatedAt > 0
+          // Client clocks are untrusted: a far-future updatedAt would lock
+          // the real owner out (updatedAt may never go backwards). Allow
+          // 5 minutes of clock skew only.
+          && d.updatedAt <= request.time.toMillis() + 300000
+          && d.owner is string
+          && d.schema == 1;
+    }
+
+    // ---------- leagues/{code} ----------
+    match /leagues/{code} {
+      // get only: there is deliberately NO "list", so the collection can
+      // never be enumerated or queried.
+      allow get: if signedIn() && validCode(code);
+
+      // Create: the creator becomes the owner, and cannot name someone else.
+      allow create: if signedIn()
+                    && validCode(code)
+                    && leagueShape(request.resource.data)
+                    && request.resource.data.owner == request.auth.uid;
+
+      // Update: anyone signed in who knows the code may rewrite data/flag
+      // (that is how a restored device keeps saving). Owner can never
+      // change and updatedAt can never go backwards.
+      allow update: if signedIn()
+                    && validCode(code)
+                    && leagueShape(request.resource.data)
+                    && request.resource.data.owner == resource.data.owner
+                    && request.resource.data.updatedAt >= resource.data.updatedAt;
+
+      // No delete from clients. Reissue = create a new code; the owner
+      // removes the old record in the Firebase console.
+    }
+
+
+    // ---------- rooms/{code} (v1.99 PLAY A FRIEND, online exhibition) ----------
+    // A room is ONE document, rooms/{code}; the code (5 digits since v2.12, 6 characters before) is the document ID and works as a
+    // bearer secret, like the league recovery codes. get by exact ID only: no list, no client delete.
+    // Two seats: h (the creator) and g (the guest, who joins while phase == 'lobby'). The game is turn
+    // based: the DEFENSE seat writes the pick, the OFFENSE seat writes the new state. The rules cannot
+    // play the game, so they check SHAPE and BOOKKEEPING: n may only rise by exactly 1 on a state write,
+    // settings / created / expires / both team identities can never change after creation, a seat can
+    // only touch its own seat entry, st.s can never go backwards, nothing is accepted once phase == 'over'
+    // or after expires (12 hours at most), and every value has a fixed type and a size limit.
+    function validRoom(code) {
+      return code.matches('^([A-HJKMNP-Z2-9]{6}|[1-9][0-9]{4})$'); // v2.12: new rooms have 5 digits; the old 6-character codes still work for friends on a cached copy
+    }
+    function five(a) {
+      return a is list && a.size() == 5 && a[0] is int && a[1] is int && a[2] is int && a[3] is int && a[4] is int;
+    }
+    function settingsOK(s) {
+      return s is map && s.keys().hasOnly(['lv', 'dr', 'q']) && s.keys().hasAll(['lv', 'dr', 'q'])
+          && s.lv is int && s.lv >= 1 && s.lv <= 10 && s.dr is bool && s.q in [60, 90, 150];
+    }
+    // identity of one team: name, two colors, one uniform (every color is '#rrggbb'). Nothing else travels.
+    function teamOK(t) {
+      let h = '^#[0-9a-fA-F]{6}$';
+      return t is map && t.keys().hasOnly(['n', 'c', 'u']) && t.keys().hasAll(['n', 'c', 'u'])
+          && t.n is string && t.n.size() > 0 && t.n.size() <= 24
+          && t.c is map && t.c.keys().hasOnly(['c', 'd']) && t.c.keys().hasAll(['c', 'd'])
+          && t.c.c is string && t.c.c.matches(h) && t.c.d is string && t.c.d.matches(h)
+          && t.u is map && t.u.keys().hasOnly(['helmet', 'jersey', 'pants', 'socks', 'shoes', 'gloves', 'outline'])
+          && t.u.keys().hasAll(['helmet', 'jersey', 'pants', 'socks', 'shoes', 'gloves', 'outline'])
+          && t.u.helmet is map && t.u.helmet.keys().hasOnly(['shell', 'stripe', 'mask', 'logo']) && t.u.helmet.keys().hasAll(['shell', 'stripe', 'mask', 'logo'])
+          && t.u.helmet.shell is string && t.u.helmet.shell.matches(h) && t.u.helmet.stripe is string && t.u.helmet.stripe.matches(h)
+          && t.u.helmet.mask is string && t.u.helmet.mask.matches(h) && t.u.helmet.logo is string && t.u.helmet.logo.matches(h)
+          && t.u.jersey is map && t.u.jersey.keys().hasOnly(['main', 'trim', 'number']) && t.u.jersey.keys().hasAll(['main', 'trim', 'number'])
+          && t.u.jersey.main is string && t.u.jersey.main.matches(h) && t.u.jersey.trim is string && t.u.jersey.trim.matches(h) && t.u.jersey.number is string && t.u.jersey.number.matches(h)
+          && t.u.pants is map && t.u.pants.keys().hasOnly(['main', 'stripe']) && t.u.pants.keys().hasAll(['main', 'stripe'])
+          && t.u.pants.main is string && t.u.pants.main.matches(h) && t.u.pants.stripe is string && t.u.pants.stripe.matches(h)
+          && t.u.socks is map && t.u.socks.keys().hasOnly(['main', 'stripe']) && t.u.socks.keys().hasAll(['main', 'stripe'])
+          && t.u.socks.main is string && t.u.socks.main.matches(h) && t.u.socks.stripe is string && t.u.socks.stripe.matches(h)
+          && t.u.shoes is string && t.u.shoes.matches(h) && t.u.gloves is string && t.u.gloves.matches(h) && t.u.outline is string && t.u.outline.matches(h);
+    }
+    // the game state (st): all numbers, fixed keys
+    function stOK(s) {
+      return s is map
+          && s.keys().hasOnly(['s', 'po', 'h', 'g', 'qh', 'qg', 'q', 'l', 'd', 'f', 'hf', 'ot', 'pt', 'fp'])
+          && s.keys().hasAll(['s', 'po', 'h', 'g', 'qh', 'qg', 'q', 'l', 'd', 'f', 'hf', 'ot', 'pt', 'fp'])
+          && s.s is int && s.s >= 1 && s.po in ['h', 'g'] && s.fp in ['h', 'g']
+          && s.h is int && s.h >= 0 && s.h <= 200 && s.g is int && s.g >= 0 && s.g <= 200
+          && five(s.qh) && five(s.qg)
+          && s.q is number && s.q >= 0 && s.q <= 600
+          && s.l is number && s.l >= -5 && s.l <= 110
+          && s.d is int && s.d >= 1 && s.d <= 4
+          && s.f is number && s.f <= 120
+          && s.hf in [0, 1] && s.ot in [0, 1] && s.pt in [0, 1];
+    }
+    // the latest recap: the game's own tiny recap object plus the banner text. Known keys only, short strings, numbers where numbers belong.
+    function rcOK(r) {
+      return r is map && r.size() <= 24
+          && r.keys().hasOnly(['s', 'k', 'bt', 'bs', 'bc', 'kind', 'play', 'def', 'look', 'gain', 'tgt', 'route', 'side', 'air', 'yac', 'by', 'why', 'ttt', 'dir', 'ret', 'dist', 'ok'])
+          && r.s is int && r.bt is string && r.bt.size() <= 40 && r.get('bs', '').size() <= 90
+          && r.get('k', '').size() <= 48 && r.get('kind', '').size() <= 48 && r.get('play', '').size() <= 48 && r.get('def', '').size() <= 48
+          && r.get('look', '').size() <= 48 && r.get('tgt', '').size() <= 48 && r.get('route', '').size() <= 48 && r.get('side', '').size() <= 48
+          && r.get('by', '').size() <= 48 && r.get('why', '').size() <= 48 && r.get('dir', '').size() <= 48
+          && r.get('gain', 0) is number && r.get('air', 0) is number && r.get('yac', 0) is number && r.get('ttt', 0) is number
+          && r.get('ret', 0) is number && r.get('dist', 0) is number && r.get('ok', 0) is number
+          && r.get('bc', '#000000').matches('^#[0-9a-fA-F]{6}$');
+    }
+    function pkOK(p) {
+      return p is map && p.keys().hasOnly(['s', 'd']) && p.keys().hasAll(['s', 'd']) && p.s is int && p.d is string && p.d.size() <= 8;
+    }
+    // my own seat entry may change (last-seen t), nobody else's, and u never
+    function ownSeatOnly(me) {
+      return request.resource.data.seats.diff(resource.data.seats).affectedKeys().hasOnly([me])
+          && request.resource.data.seats[me].keys().hasOnly(['u', 't']) && request.resource.data.seats[me].keys().hasAll(['u', 't'])
+          && request.resource.data.seats[me].u == resource.data.seats[me].u
+          && request.resource.data.seats[me].t is int;
+    }
+    // a guest takes the free seat while the room is a lobby
+    function joining() {
+      return resource.data.phase == 'lobby' && resource.data.seats.g.u == ''
+          && request.auth.uid != resource.data.seats.h.u
+          && request.resource.data.n == resource.data.n + 1
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'teams', 'seats'])
+          && request.resource.data.teams.diff(resource.data.teams).affectedKeys().hasOnly(['g'])
+          && teamOK(request.resource.data.teams.g)
+          && request.resource.data.seats.diff(resource.data.seats).affectedKeys().hasOnly(['g'])
+          && request.resource.data.seats.g.keys().hasOnly(['u', 't']) && request.resource.data.seats.g.keys().hasAll(['u', 't'])
+          && request.resource.data.seats.g.u == request.auth.uid && request.resource.data.seats.g.t is int;
+    }
+    // last-seen only: n stays, only my seat's t moves
+    function heartbeat(me) {
+      return request.resource.data.n == resource.data.n
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seats'])
+          && ownSeatOnly(me);
+    }
+    // a new state / pick / recap / start / leave: n rises by exactly 1
+    function stateWrite(me) {
+      let d = request.resource.data;
+      let o = resource.data;
+      return d.n == o.n + 1
+          && d.diff(o).affectedKeys().hasOnly(['n', 'phase', 'st', 'pk', 'rc', 'seats', 'lv'])
+          && ownSeatOnly(me)
+          && d.phase in ['pick', 'pat', 'play', 'half', 'over']
+          && (o.phase != 'lobby' || d.phase == 'over' || (me == 'h' && 'g' in d.teams))
+          && (!('lv' in d) || d.lv in ['h', 'g'])
+          && (d.phase == 'over' || 'st' in d)
+          && (!('st' in d) || (stOK(d.st) && (!('st' in o) || d.st.s >= o.st.s)))
+          && (!('rc' in d) || rcOK(d.rc))
+          && (!('pk' in d) || pkOK(d.pk));
+    }
+    function roomWrite() {
+      let me = request.auth.uid == resource.data.seats.h.u ? 'h' : (request.auth.uid == resource.data.seats.g.u ? 'g' : '');
+      return me == '' ? joining() : (heartbeat(me) || stateWrite(me));
+    }
+
+    match /rooms/{code} {
+      // get only, by exact code. No list, so rooms can never be enumerated.
+      allow get: if signedIn() && validRoom(code);
+
+      // Create: the creator takes seat h; the guest seat is empty; the game has not started; expires within 12 hours.
+      allow create: if signedIn() && validRoom(code)
+                    && request.resource.data.keys().hasOnly(['schema', 'created', 'expires', 'settings', 'teams', 'seats', 'n', 'phase'])
+                    && request.resource.data.keys().hasAll(['schema', 'created', 'expires', 'settings', 'teams', 'seats', 'n', 'phase'])
+                    && request.resource.data.schema == 1 && request.resource.data.n == 0 && request.resource.data.phase == 'lobby'
+                    && request.resource.data.created is int && request.resource.data.created <= request.time.toMillis() + 300000
+                    && request.resource.data.expires is timestamp && request.resource.data.expires > request.time
+                    && request.resource.data.expires <= request.time + duration.value(12, 'h')
+                    && settingsOK(request.resource.data.settings)
+                    && request.resource.data.teams is map && request.resource.data.teams.keys().hasOnly(['h']) && request.resource.data.teams.keys().hasAll(['h'])
+                    && teamOK(request.resource.data.teams.h)
+                    && request.resource.data.seats is map && request.resource.data.seats.keys().hasOnly(['h', 'g']) && request.resource.data.seats.keys().hasAll(['h', 'g'])
+                    && request.resource.data.seats.h.keys().hasOnly(['u', 't']) && request.resource.data.seats.h.keys().hasAll(['u', 't'])
+                    && request.resource.data.seats.h.u == request.auth.uid && request.resource.data.seats.h.t is int
+                    && request.resource.data.seats.g.keys().hasOnly(['u', 't']) && request.resource.data.seats.g.keys().hasAll(['u', 't'])
+                    && request.resource.data.seats.g.u == '' && request.resource.data.seats.g.t == 0;
+
+      // Update: only before expires and while the game is not over; schema / created / expires / settings / teams (after the join) never change.
+      allow update: if signedIn() && validRoom(code)
+                    && resource.data.expires > request.time
+                    && resource.data.phase != 'over'
+                    && roomWrite();
+
+      // No delete from clients: rooms expire (set a Firestore TTL policy on rooms.expires, optional) or are removed in the console.
+    }
+
+    // ---------- rtclink/{code} (v2.12 live link: the WebRTC handshake for a room, same 5 digits as the room) ----------
+    match /rtclink/{code} {
+      function okCode() { return code.matches('[1-9][0-9]{4}'); }
+      allow get: if request.auth != null && okCode();
+      allow create: if request.auth != null && okCode()
+        && request.resource.data.keys().hasOnly(['schema','created','host','offer','guest','answer'])
+        && request.resource.data.keys().hasAll(['schema','created','host','offer','guest','answer'])
+        && request.resource.data.schema == 1
+        && request.resource.data.created is number
+        && request.resource.data.created <= request.time.toMillis() + 300000
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.offer is string && request.resource.data.offer.size() < 12000
+        && request.resource.data.guest == null && request.resource.data.answer == null;
+      allow update: if request.auth != null && okCode()
+        && resource.data.answer == null && request.auth.uid != resource.data.host
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guest','answer'])
+        && request.resource.data.guest == request.auth.uid
+        && request.resource.data.answer is string && request.resource.data.answer.size() < 12000;
+    }
+
+    // ---------- userLinks/{uid} (optional sign-in link; stub) ----------
+    // Holds the recovery code for a signed-in user. Only that uid.
+    match /userLinks/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+                            && request.auth.uid == uid
+                            && request.resource.data.keys().hasOnly(['code', 'updatedAt'])
+                            && request.resource.data.keys().hasAll(['code', 'updatedAt'])
+                            && request.resource.data.code is string
+                            && validCode(request.resource.data.code)
+                            && request.resource.data.updatedAt is int;
+      // no list, no delete
+    }
+
+    // ---------- gameStats/{id} (stats upload; create only) ----------
+    // One document per hand-played game, written once by the game (anonymous sign-in is enough). Nobody can read, list,
+    // update or delete from a client: only the owner's service-account key (tools/export-stats.mjs) reads them.
+    //   s == 1 (v2.16): r (31 numbers), v, f, l, u, t, s, x
+    //   s == 2 (v2.26): d (ONE JSON string, up to 30000 characters, holds all the game data), v, f, l, u, t, s
+    //                   f is n (NFL), c (college), k (classic) or s (Standard league). A new stat goes inside d: no rules change.
+    match /gameStats/{id} {
+      function statsOld(x) {
+        return x.keys().hasOnly(['r', 'v', 'f', 'l', 'u', 't', 's', 'x'])
+            && x.keys().hasAll(['r', 'v', 'f', 'l', 'u', 't', 's', 'x'])
+            && x.r is list && x.r.size() == 31
+            && x.v is string && x.v.size() <= 12
+            && x.f in ['n', 'c', 'k']
+            && x.l is string && x.l.size() == 10
+            && x.u == request.auth.uid
+            && x.t == request.time
+            && x.s == 1
+            && x.x is number && x.x >= -1 && x.x <= 999;
+      }
+      function statsNew(x) {
+        return x.keys().hasOnly(['d', 'v', 'f', 'l', 'u', 't', 's'])
+            && x.keys().hasAll(['d', 'v', 'f', 'l', 'u', 't', 's'])
+            && x.d is string && x.d.size() > 0 && x.d.size() <= 30000
+            && x.v is string && x.v.size() <= 12
+            && x.f in ['n', 'c', 'k', 's']
+            && x.l is string && x.l.size() == 10
+            && x.u == request.auth.uid
+            && x.t == request.time
+            && x.s == 2;
+      }
+      allow create: if signedIn() && (statsOld(request.resource.data) || statsNew(request.resource.data));
+      // no get, no list, no update, no delete
+    }
+
+    // =====================================================================
+    // LINKED LEAGUES (published Nov 23 2026). Design: pixel-pigskin-linked-leagues-design.md
+    // sections 4 and 6; decisions: pixel-pigskin-linked-leagues-decisions-nov23.md.
+    //
+    //   leagueCodes/{code}            {lg, commish}  get only; created by a Google-signed-in commissioner
+    //   lgs/{lg}                      league meta; get only (no list); the commissioner writes
+    //   lgs/{lg}/slots/{0..7}         who owns a team (one doc per human)
+    //   lgs/{lg}/teams/{0..7}         team chunks; commissioner, or the slot owner (ro, cr, up only)
+    //   lgs/{lg}/weeks/{season-week}  the canonical week (commissioner only, never deleted)
+    //   lgs/{lg}/subs/{key}           a player's own result (owner of one of the two teams)
+    //   lgs/{lg}/hist/{season}        one per finished season (commissioner only)
+    //
+    // This is a league among friends, not a vault: rules cannot look inside a list, so a slot owner
+    // could still edit player data inside his own ro list (the count of players stays fixed), and a
+    // player could submit a false score; the commissioner can void any result.
+    // Cost: the commissioner check is ONE getAfter() of lgs/{lg}; a player's checks are exists()+get()
+    // of one or two slot documents. Heaviest write: the offseason batch, 8 teams + hist = 9 document
+    // access calls (limit 20 for a batch, 10 per operation).
+    // =====================================================================
+
+    // signed in with Google (not anonymous): the token's provider
+    function google() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    // a Google token whose email is verified
+    function verifiedEmail() {
+      return request.auth != null && 'email' in request.auth.token && request.auth.token.email_verified == true;
+    }
+    // league code: 6 characters from the same unambiguous alphabet as the recovery codes
+    function validLgCode(c) { return c.matches('^[A-HJKMNP-Z2-9]{6}$'); }
+    // league id: 20 letters or digits (unguessable, only reachable through a code)
+    function validLg(lg) { return lg.matches('^[A-Za-z0-9]{20}$'); }
+    // team index 0..7 (as a document id)
+    function validIdx(i) { return i.matches('^[0-7]$'); }
+    // team index (int) -> document id; only called after the int range was checked
+    function idxStr(i) { return ['0', '1', '2', '3', '4', '5', '6', '7'][i]; }
+    // client clocks are untrusted: at most 5 minutes ahead
+    function recentMs(t) { return t is int && t > 0 && t <= request.time.toMillis() + 300000; }
+
+    // the commissioner of lgs/{lg}: Google-signed-in and equal to meta.commish. getAfter() so that a
+    // batch that creates the league (meta + teams in one commit) is judged by the meta it creates.
+    function isCommish(lg) {
+      return google() && getAfter(/databases/$(database)/documents/lgs/$(lg)).data.commish == request.auth.uid;
+    }
+    // I own slot i of league lg (i is the document id, a string)
+    function ownsSlot(lg, i) {
+      return request.auth != null
+          && exists(/databases/$(database)/documents/lgs/$(lg)/slots/$(i))
+          && get(/databases/$(database)/documents/lgs/$(lg)/slots/$(i)).data.uid == request.auth.uid;
+    }
+
+    // ----- leagueCodes -----
+    function lgCodeOK(d) {
+      return d.keys().hasOnly(['lg', 'commish']) && d.keys().hasAll(['lg', 'commish'])
+          && d.lg is string && validLg(d.lg)
+          && d.commish is string && d.commish == request.auth.uid;
+    }
+
+    // ----- meta -----
+    // one "season-week-game" mark of the SIM override; an index past the end of the list is fine
+    function ovrAt(l, i) {
+      return l.size() <= i || (l[i] is string && l[i].size() <= 16 && l[i].matches('^[0-9]{1,4}-[0-9]{1,3}-[0-9]{1,2}$'));
+    }
+    function ovrOK(l) {
+      return l is list && l.size() <= 20
+          && ovrAt(l, 0) && ovrAt(l, 1) && ovrAt(l, 2) && ovrAt(l, 3) && ovrAt(l, 4)
+          && ovrAt(l, 5) && ovrAt(l, 6) && ovrAt(l, 7) && ovrAt(l, 8) && ovrAt(l, 9)
+          && ovrAt(l, 10) && ovrAt(l, 11) && ovrAt(l, 12) && ovrAt(l, 13) && ovrAt(l, 14)
+          && ovrAt(l, 15) && ovrAt(l, 16) && ovrAt(l, 17) && ovrAt(l, 18) && ovrAt(l, 19);
+    }
+    function metaOK(d) {
+      return d.keys().hasOnly(['v', 'nm', 'rs', 'season', 'wk', 'ph', 'rules', 'commish', 'opts', 'hold', 'ovr', 'updatedAt'])
+          && d.keys().hasAll(['v', 'nm', 'rs', 'season', 'wk', 'ph', 'rules', 'commish', 'opts', 'hold', 'ovr', 'updatedAt'])
+          && d.v is int && d.v >= 1 && d.v <= 99
+          && d.nm is string && d.nm.size() >= 1 && d.nm.size() <= 40
+          && d.rs is number
+          && d.season is int && d.season >= 1 && d.season <= 9999
+          && d.wk is int && d.wk >= 0 && d.wk <= 99
+          && d.ph is string && d.ph.size() >= 1 && d.ph.size() <= 12
+          && ((d.rules is string && d.rules.size() <= 8000) || (d.rules is map && d.rules.size() <= 60))
+          && d.commish is string && d.commish.size() >= 1 && d.commish.size() <= 128
+          && d.opts is map && d.opts.size() <= 20
+          && d.hold is bool
+          && ovrOK(d.ovr)
+          && recentMs(d.updatedAt);
+    }
+
+    // ----- slots -----
+    // g is the Google email of a linked friend (or null)
+    function slotBase(d) {
+      return d.keys().hasOnly(['uid', 'g', 'nm', 'since']) && d.keys().hasAll(['uid', 'g', 'nm', 'since'])
+          && d.uid is string && d.uid.size() >= 1 && d.uid.size() <= 128
+          && (d.g == null || (d.g is string && d.g.size() >= 3 && d.g.size() <= 100))
+          && d.nm is string && d.nm.size() >= 1 && d.nm.size() <= 40
+          && recentMs(d.since);
+    }
+    // a person may only write an email into g that his own verified token carries
+    function gIsMine(d) {
+      return d.g == null || (verifiedEmail() && d.g == request.auth.token.email);
+    }
+
+    // ----- teams -----
+    // a team chunk (commissioner writes): known size limits; Firestore's own 1 MiB cap covers the rest
+    function chunkOK(d) {
+      return d.keys().hasAll(['id', 'nm', 'ro']) && d.keys().size() <= 16
+          && d.id is string && d.id.size() >= 1 && d.id.size() <= 24
+          && d.nm is string && d.nm.size() >= 1 && d.nm.size() <= 40
+          && d.ro is list && d.ro.size() <= 60
+          && (!('up' in d) || (d.up is list && d.up.size() <= 200))
+          && (!('cr' in d) || ((d.cr is number && d.cr > -1000000 && d.cr < 1000000) || (d.cr is map && d.cr.size() <= 20)));
+    }
+    // the slot owner's edit: only ro (same number of players), cr and up may change
+    function ownerEdit(lg, i) {
+      return ownsSlot(lg, i)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ro', 'cr', 'up'])
+          && chunkOK(request.resource.data)
+          && request.resource.data.ro.size() == resource.data.ro.size();
+    }
+
+    // ----- weeks -----
+    function gameRow(r) {
+      return r is map && r.keys().hasOnly(['a', 'b', 'pa', 'pb', 'src']) && r.keys().hasAll(['a', 'b', 'pa', 'pb', 'src'])
+          && r.a is int && r.a >= 0 && r.a <= 7 && r.b is int && r.b >= 0 && r.b <= 7 && r.a != r.b
+          && r.pa is int && r.pa >= 0 && r.pa <= 80 && r.pb is int && r.pb >= 0 && r.pb <= 80
+          && r.src in ['sim', 'hand', 'pc', 'sub'];
+    }
+    // games is a list of MAPS (Firestore does not allow a list directly inside a list); a = home team, b = away team
+    function weekOK(d) {
+      return d.keys().hasOnly(['games', 'by', 't']) && d.keys().hasAll(['games', 'by', 't'])
+          && d.games is list && d.games.size() >= 1 && d.games.size() <= 4
+          && gameRow(d.games[0])
+          && (d.games.size() < 2 || gameRow(d.games[1]))
+          && (d.games.size() < 3 || gameRow(d.games[2]))
+          && (d.games.size() < 4 || gameRow(d.games[3]))
+          && d.by is string && d.by.size() >= 1 && d.by.size() <= 128
+          && recentMs(d.t);
+    }
+
+    // ----- subs -----
+    function subOK(d) {
+      return d.keys().hasOnly(['a', 'b', 'pa', 'pb', 'uid', 't', 'gi']) && d.keys().hasAll(['a', 'b', 'pa', 'pb', 'uid', 't', 'gi'])
+          && d.a is int && d.a >= 0 && d.a <= 7 && d.b is int && d.b >= 0 && d.b <= 7 && d.a != d.b
+          && d.pa is int && d.pa >= 0 && d.pa <= 56 && d.pb is int && d.pb >= 0 && d.pb <= 56
+          && d.uid == request.auth.uid
+          && recentMs(d.t)
+          && d.gi is int && d.gi >= 0 && d.gi <= 3;
+    }
+
+    // ----- hist -----
+    function teamRef(x) { return (x is int && x >= 0 && x <= 7) || (x is string && x.size() >= 1 && x.size() <= 24); }
+    function histOK(d) {
+      return d.keys().hasOnly(['ch', 'ru', 'st', 't']) && d.keys().hasAll(['ch', 'ru', 'st'])
+          && teamRef(d.ch) && teamRef(d.ru)
+          && d.st is list && d.st.size() <= 8
+          && (!('t' in d) || recentMs(d.t));
+    }
+
+    // ---------- leagueCodes/{code} ----------
+    match /leagueCodes/{code} {
+      // get by exact code only. List: only a Google-signed-in commissioner and only his own codes. The query MUST carry
+      // where('commish', '==', uid) (Firestore checks the rule against the query), so other leagues' codes can never be enumerated.
+      allow get: if signedIn() && validLgCode(code);
+      allow list: if google() && resource.data.commish == request.auth.uid;
+      // only a Google-signed-in commissioner creates one, naming himself; an existing code is never updated
+      allow create: if google() && validLgCode(code) && lgCodeOK(request.resource.data);
+      // no update. Delete only by the commissioner who made it.
+      allow delete: if google() && validLgCode(code) && resource.data.commish == request.auth.uid;
+    }
+
+    // ---------- lgs/{lg} (meta) and its children ----------
+    match /lgs/{lg} {
+      // get only: an unguessable id reached through a code. No list (that would enumerate every league).
+      allow get: if signedIn() && validLg(lg);
+      allow create: if validLg(lg) && google() && metaOK(request.resource.data)
+                    && request.resource.data.commish == request.auth.uid;
+      // commish can never change; the SIM override list ovr is part of the meta, so only the commissioner sets it
+      allow update: if validLg(lg) && google() && resource.data.commish == request.auth.uid
+                    && metaOK(request.resource.data)
+                    && request.resource.data.commish == resource.data.commish;
+      // no delete
+
+      match /slots/{idx} {
+        allow get: if signedIn() && validLg(lg) && validIdx(idx);
+        allow list: if signedIn() && validLg(lg);
+
+        // claim a free team: you can only name yourself; the document must not exist (an existing one is an update);
+        // the league must exist (or be created in the same commit); and joining must not be closed (meta opts.closed true refuses NEW slots only)
+        allow create: if signedIn() && validLg(lg) && validIdx(idx)
+                      && slotBase(request.resource.data) && gIsMine(request.resource.data)
+                      && request.resource.data.uid == request.auth.uid
+                      && existsAfter(/databases/$(database)/documents/lgs/$(lg))
+                      && getAfter(/databases/$(database)/documents/lgs/$(lg)).data.opts.get('closed', false) != true;
+
+        allow update: if signedIn() && validLg(lg) && validIdx(idx) && (
+                         // (a) the owner sets or clears g (his own verified email only)
+                         (resource.data.uid == request.auth.uid
+                           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['g'])
+                           && slotBase(request.resource.data) && gIsMine(request.resource.data))
+                         // (c) takeover: my verified token email equals the slot's g; only uid changes, to me
+                         || (verifiedEmail() && resource.data.g is string && resource.data.g == request.auth.token.email
+                           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])
+                           && request.resource.data.uid == request.auth.uid
+                           && slotBase(request.resource.data))
+                         // (b) the commissioner may rewrite the slot (reassign a team)
+                         || (isCommish(lg) && slotBase(request.resource.data))
+                       );
+
+        // leave (owner) or remove (commissioner)
+        allow delete: if signedIn() && validLg(lg) && validIdx(idx)
+                      && (resource.data.uid == request.auth.uid || isCommish(lg));
+      }
+
+      match /teams/{idx} {
+        allow get: if signedIn() && validLg(lg) && validIdx(idx);
+        allow list: if signedIn() && validLg(lg);
+        allow create: if validLg(lg) && validIdx(idx) && isCommish(lg) && chunkOK(request.resource.data);
+        allow update: if validLg(lg) && validIdx(idx)
+                      && ((isCommish(lg) && chunkOK(request.resource.data)) || ownerEdit(lg, idx));
+        // no delete
+      }
+
+      match /weeks/{wk} {
+        allow get: if signedIn() && validLg(lg) && wk.matches('^[0-9]{1,4}-[0-9]{1,3}$');
+        allow list: if signedIn() && validLg(lg);
+        allow create, update: if validLg(lg) && wk.matches('^[0-9]{1,4}-[0-9]{1,3}$')
+                              && isCommish(lg) && weekOK(request.resource.data);
+        // no client delete
+      }
+
+      match /subs/{key} {
+        allow get: if signedIn() && validLg(lg) && key.matches('^[0-9]{1,4}-[0-9]{1,3}-[0-7]$');
+        allow list: if signedIn() && validLg(lg);
+        // the owner of one of the two teams in the game writes the result; the commissioner voids it
+        allow create, update: if signedIn() && validLg(lg) && key.matches('^[0-9]{1,4}-[0-9]{1,3}-[0-7]$')
+                              && subOK(request.resource.data)
+                              && (ownsSlot(lg, idxStr(request.resource.data.a)) || ownsSlot(lg, idxStr(request.resource.data.b)));
+        allow delete: if validLg(lg) && isCommish(lg);
+      }
+
+      match /hist/{season} {
+        allow get: if signedIn() && validLg(lg) && season.matches('^[0-9]{1,4}$');
+        allow list: if signedIn() && validLg(lg);
+        allow create, update: if validLg(lg) && season.matches('^[0-9]{1,4}$')
+                              && isCommish(lg) && histOK(request.resource.data);
+        // no delete
+      }
+    }
+
+    // ---------- everything else ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

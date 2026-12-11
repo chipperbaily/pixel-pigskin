@@ -1,0 +1,90 @@
+/* ----- v3.40 FIRST FIVE MINUTES: PLAY NOW, the guided first drive, an easier first game -----
+   Device keys (next to the tip counters 'pixelPigskin.hints'; never in a save, backup, cloud copy or report):
+   pixelPigskin.tut = '1' once the tutorial was finished or skipped; pixelPigskin.fg = '1' once the first league game was played; pixelPigskin.fgq = '1' once "Want it harder?" was answered.
+   SHOW TIPS AGAIN (hnReset) clears pixelPigskin.tut too. The guided drive is the EXHIBITION quick game with fixed choices (tutGo); its text sits in the field tip's place (the canvas tip is hidden while a step waits). */
+const TUT_KEY='pixelPigskin.tut',FG_KEY='pixelPigskin.fg',FGQ_KEY='pixelPigskin.fgq';
+const tuGet=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return true}},tuSet=k=>{try{localStorage.setItem(k,'1')}catch(e){}};
+const TUT={on:false,step:0,soft:false,xp:0,done:false,ring:0};
+const TU_STEPS=[
+ ['pass','Drag the QB back and let go.'],
+ ['quick','Or tap a receiver to throw right away.'],
+ ['run','Tap the running back, then swipe up or down to steer.'],
+ ['call','Tap CALL PLAY to pick a play, or just snap and the suggested play runs.'],
+ ['score',''],
+ ['xp','Pull down to kick. Pull sideways to aim.']];
+const tutDone=()=>tuGet(TUT_KEY);
+const tutPlayNow=()=>{try{return !tutDone()&&rdVis().length===0&&!OL.on}catch(e){return false}};
+const tuKey=()=>TU_STEPS[TUT.step]?TU_STEPS[TUT.step][0]:'';
+/* the guided drive and the first league game play below the level setting (S.diff never changes): one level, or two at 5 and below, never under 1. The soft tutorial defense plays at level 1. */
+const ezDrop=()=>{if(!G||!G.ez)return 0;if(TUT.on&&TUT.soft&&G.tut)return 9;const d=Math.round(S&&S.diff||5);return d<=5?2:1};
+function tutGo(){
+ if(OL.on)return;try{ttlHide()}catch(e){}
+ const keep={src:XH.src,me:XH.me,opp:XH.opp,diff:XH.diff,dd:XH.dd,q:XH.q};
+ XH.src='NFL';XH.me=0;XH.opp=1;let s=null;try{s=xhBuild()}catch(e){s=null}Object.assign(XH,keep);
+ if(!s)return;
+ s.r={qb:7,wr:7,rb:7,ol:7,def:7,k:7};s.qLen=90;s.dd=0;s.dcall=0;
+ const o=s.lg.teams[1];
+ XH.prev=S;S=s;resetSprites();
+ EXH={o:{name:o.name,off:3,def:3,col:o.col,uni:lgUni(o),id:o.id},home:true,first:'me',psty:null};
+ Object.assign(TUT,{on:true,step:0,soft:true,xp:0,done:false,ring:0});
+ startGame();G.tut=1;G.ez=1}
+/* moves the game reports (snap, throwAt, throwTo, openCalls) */
+function tutMove(m){if(!TUT.on||!G||!G.tut)return;const k=tuKey();
+ if(k==='pass'&&m==='drag'){TUT.ring=performance.now();TUT.step=1}
+ else if(k==='quick'&&m==='tap'){TUT.step=2;TUT.ring=0}
+ else if(k==='run'&&m==='run')TUT.step=3;
+ else if(k==='call'&&(m==='calls'||m==='snap'))TUT.step=4;
+ tutDraw()}
+function tutSkip(){if(!TUT.on)return;TUT.on=false;TUT.soft=false;tuSet(TUT_KEY);try{styEnsure()}catch(e){}tutDraw()}
+function tutEnd(){TUT.on=false;TUT.soft=false;TUT.done=true;tuSet(TUT_KEY);try{styEnsure()}catch(e){}tutDraw()}
+/* called every frame from the game loop */
+function tutTick(){
+ const el=document.getElementById('tut');
+ if(!TUT.on&&!TUT.done){if(el&&el.dataset.s)tutDraw();return}
+ if(!G||!G.tut){if(TUT.on||TUT.done){TUT.on=false;TUT.done=false;tutDraw()}return}
+ if(TUT.on){
+  const xp=(G.mode==='kickaim'&&G.ka&&G.ka.type==='xp')||(G.mode==='kick'&&G.kick&&G.kick.type==='xp')||G.pat;
+  if((G.mode==='patchoice'||xp)&&TUT.step<5){TUT.step=5;TUT.soft=false;TUT.ring=0}
+  if(TUT.step===5){if(xp)TUT.xp=1;else if(TUT.xp&&G.mode!=='patchoice'){tutEnd();return}}
+ }
+ tutDraw()}
+/* v3.46: the step on screen now: the taught steps, plus two helper steps that teach nothing new (4th down, the extra-point choice) */
+const tuCur=()=>{if(!TUT.on||!G||!G.tut)return null;const k=tuKey();
+ if(G.mode==='patchoice'&&!PC.on&&!GPZ.on&&!(GPL.on))return{k:'pat',t:'Tap PLAYS, then KICK.'};
+ if(k==='xp')return G.mode==='kickaim'&&G.ka&&G.ka.type==='xp'?{k,t:TU_STEPS[TUT.step][1]}:null;
+ if(G.mode!=='presnap'||G.poss!=='me'||G.dfo||PC.on||GPZ.on)return null;
+ if(G.down===4)return(GPL.on)?null:{k:'d4',t:'4th down: tap PLAYS. The yellow button is the suggested choice.'};
+ return k!=='score'?{k,t:TU_STEPS[TUT.step][1]}:null};
+const tuWait=()=>!!tuCur();
+function tutDraw(){
+ let el=document.getElementById('tut');
+ if(!el){el=document.createElement('div');el.id='tut';el.className='tut';(document.getElementById('app')||document.body).appendChild(el);
+  el.addEventListener('click',e=>{const y=e.target.closest&&e.target.closest('[data-tsy]');if(y){e.stopPropagation();styPick(y.dataset.tsy);el.dataset.s='';tutDraw();return}const b=e.target.closest&&e.target.closest('[data-tu]');if(!b)return;e.stopPropagation();const a=b.dataset.tu;
+   if(a==='skip')tutSkip();else if(a==='fin'){TUT.done=false;tutDraw()}else if(a==='lg'){TUT.done=false;tutDraw();tutLeague()}})}
+ let st='',html='';
+ if(TUT.done&&G&&G.tut){st='ready';html=`<div class="tuc tur" role="dialog" aria-label="Tutorial done"><b>You're ready.</b><span class="tut-t">How do you want to play?</span><div class="row tusty">${['casual','standard','coach'].map(k=>`<button class="btn xs ${styCur()===k?'sel':'alt'}" data-tsy="${k}" aria-pressed="${styCur()===k}">${k.toUpperCase()}</button>`).join('')}</div><span class="tut-t tusl">${STYLES[styCur()].line}</span><div class="row"><button class="btn alt" data-tu="fin">FINISH THIS GAME</button><button class="btn" data-tu="lg">START A LEAGUE</button></div></div>`}
+ else if(tuWait()){const c=tuCur(),k=c.k,t=c.t;st=k;
+  html=`<div class="tuh tuh-${k}" aria-hidden="true"><i></i></div><div class="tuc tus" role="status"><span class="tut-t">${t}</span><button class="btn xs alt tusk" data-tu="skip">SKIP TUTORIAL</button></div>`}
+ else if(TUT.on&&TUT.ring&&performance.now()-TUT.ring<3500&&G&&G.tut){st='ring';html=`<div class="tuc tus" role="status"><span class="tut-t">Green is open, yellow is tight, red is covered.</span><button class="btn xs alt tusk" data-tu="skip">SKIP TUTORIAL</button></div>`}
+ if(el.dataset.s!==st){el.dataset.s=st;el.innerHTML=html;el.classList.toggle('on',!!st)}
+ if(st){try{const g=document.getElementById('gh'),b=g&&g.getBoundingClientRect();if(b&&b.height)el.style.setProperty('--tuy',Math.round(b.bottom+4)+'px')}catch(e){}}   /* v3.46: just under the scoreboard */
+ if(st&&st!=='ready'&&st!=='ring')tuPlace(el,st)}
+/* the hand goes on the player it is about (canvas pixels to page pixels), the text in the field tip's place near the bottom of the field */
+function tuPlace(el,k){try{
+ const h=el.querySelector('.tuh');if(!h||!G)return;const r=cv.getBoundingClientRect(),fx=r.width/cv.width,fy=r.height/cv.height;
+ let x=r.left+r.width/2,y=r.top+r.height/2;
+ const at=e=>{x=r.left+sx(e.x)*fx;y=r.top+(sy(e.y)-6)*fy};
+ if(k==='pass')at(G.qb);else if(k==='quick')at(G.recs[0]);else if(k==='run')at(G.recs[3]);
+ else if(k==='call'||k==='d4'||k==='pat'){const b=document.getElementById('bPlay');if(b){const q=b.getBoundingClientRect();x=q.left+q.width/2;y=q.top+q.height/2}}
+ h.style.left=Math.round(x)+'px';h.style.top=Math.round(y)+'px';
+ const back=sx(G.los-4)<sx(G.los)?-1:1;h.style.setProperty('--bk',back*36+'px')}catch(e){}}
+function tutLeague(){try{if(S&&S.sbx)xhLeave()}catch(e){}try{HOME.qk=null;if(!HOME.qk)hmQuickApply(true)}catch(e){}hmOpen('new')}
+/* the first league game: easier, then one question on the final screen */
+function fgStart(){if(G&&!G.exh&&!G.tut&&!OL.on&&!G.online&&(S.lg||S.std)&&!tuGet(FG_KEY)){G.ez=1;G.ezLg=1}}
+/* v3.46: "Want it harder?" only after a win; after a loss by 14 or more "Want it easier?"; otherwise nothing. Either is asked once. */
+function fgPost(){if(!G||!G.ezLg)return'';tuSet(FG_KEY);if(tuGet(FGQ_KEY))return'';const d=(G.me|0)-(G.op|0);
+ if(d>0)return`<div class="fgq" id="fgq"><span class="sm">Want it harder?</span><button class="btn xs alt" data-fg="keep">KEEP IT</button><button class="btn xs alt" data-fg="up">HARDER</button></div>`;
+ if(d<=-14)return`<div class="fgq" id="fgq"><span class="sm">Want it easier?</span><button class="btn xs alt" data-fg="keep">KEEP IT</button><button class="btn xs alt" data-fg="down">EASIER</button></div>`;
+ return''}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-fg]');if(!b)return;tuSet(FGQ_KEY);
+ if(b.dataset.fg==='up'&&S){S.diff=clamp(Math.round(S.diff||5)+1,1,10);save()}if(b.dataset.fg==='down'&&S){S.diff=clamp(Math.round(S.diff||5)-1,1,10);save()}const q=document.getElementById('fgq');if(q)q.remove()}catch(x){}});

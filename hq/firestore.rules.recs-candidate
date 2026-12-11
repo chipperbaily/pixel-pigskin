@@ -1,0 +1,805 @@
+// =====================================================================
+// v3.48 (Dec 11 2026): + config/{id} (the admin's PLAY DATA switch, config/recs = {on: bool, every: int 1-20}): get for anyone, create/update only through reportsAdmin(), only those two keys, no delete, no list.
+// v3.50 (Dec 11 2026): config/{id} may also carry rep (int 1-20, optional: a missing rep counts as 1 in the game) = 1 automatic balance report every rep games.
+//   Everything before this line's change is the v3.36 RECS candidate as published. NOT published by the build chat.
+// =====================================================================
+// RECS candidate (build chat, Dec 10 2026, v3.36) = the PB120 candidate (the newest candidate in this folder; it includes pb80, r2, the reports and adminReports) + ONE new collection: SEND RECORDING.
+//   gameRecs/{id} = {z (the recording, gzip then base64, string of 1 to 900000 characters), t (ms, not in the future), v (string, at most 12), from (the sender's verified Google e-mail, at most 120),
+//                    mode ('league' | 'quick' | 'dfo'), snaps (int 0 to 1000), flags (int 0 to 1000), kb (int 1 to 20000)}.  id = g + 10 to 20 lowercase letters or digits.
+//   CREATE: a real Google sign-in with a verified e-mail, exactly these eight keys, from must equal that e-mail. Never update, never delete.
+//   GET and LIST: only the admin, through the same reportsAdmin() as adminReports. A player cannot read any recording, not even his own.
+//   Everything else is the PB120 candidate, unchanged. Replaces firestore.rules.pb120-candidate when published (publish only this one). NOT published.
+//   Publish BEFORE uploading v3.36 (index.html + sw.js): with the old rules SEND RECORDING is refused and says the new rules may not be published yet (SAVE RECORDING still works).
+// =====================================================================
+// =====================================================================
+// PB120 candidate (build chat, Dec 9 2026, v3.04) = the ADMIN-REPORTS candidate (the newest one; it includes the pb80 lines, the reports, r2 and adminReports) + TWO number changes, nothing else:
+//   users/{uid}/playbook/book : plays list at most 120 (was 80).      lgs/{lg}/teams/{i} : pb.plays list at most 120 (was 80; a phone since v2.88 never writes pb).
+//   Replaces firestore.rules.admin-reports-candidate when published (publish only this one). NOT published. Publish BEFORE uploading v3.04 (index.html + sw.js): with the old rules a phone with more than 80 plays is refused a sync (nothing is lost on the phone).
+// =====================================================================
+// =====================================================================
+// ADMIN-REPORTS candidate (build chat, Dec 4 2026, v2.95) = the R2 candidate + ONE new collection: SEND REPORT goes to the admin.
+//   adminReports/{id} = {txt (string, 1 to 20000 characters), t (ms, not in the future), v (string, at most 12), by (string, at most 12), from (the sender's verified Google e-mail, at most 120)}.
+//   id = r + 10 to 20 lowercase letters or digits. CREATE: a real Google sign-in with a verified e-mail, and from must equal that e-mail. Never update, never delete.
+//   GET and LIST: only the admin (verified e-mail micahbennett@gmail.com, one function reportsAdmin()). A player cannot read any report, not even his own.
+//   The old users/{uid}/reports/{id} rule is left exactly as it was. Everything else is the R2 candidate, unchanged. Replaces firestore.rules.r2-candidate when published. NOT published.
+//   Publish BEFORE uploading v2.95 (index.html + sw.js): with the old rules a v2.95 phone is refused and says the new rules may not be published yet.
+// =====================================================================
+// =====================================================================
+// R2 candidate (build chat, Dec 3 2026, v2.92) = the published STATS candidate (box scores + the owner's gameStats read, with the owner's uid) + ONE change:
+//   gameStats/{id} (the new shape, s == 2) may carry an OPTIONAL top-level r2 = a list of 1 to 16 numbers (the passing-depth numbers). Everything else is the stats candidate, unchanged.
+//   It replaces firestore.rules.stats-candidate when published. NOT published. Do NOT publish it together with the nopb candidate: use firestore.rules.nopb-r2-candidate for that.
+//   Publishing is not required for v2.92 to work: a phone that is refused sends the same game again without the top-level r2 (the numbers are always inside d as d.r2).
+// =====================================================================
+// =====================================================================
+// STATS candidate (build chat, Dec 2 2026, v2.86) = the PB80 candidate + ONE change: BOX SCORES for hand-played games.
+//   lgs/{lg}/subs/{key}  : may carry bx = one JSON string (the game's box record), at most 2500 characters.
+//   lgs/{lg}/weeks/{key} : may carry bx = one JSON string (the list of that week's box records), at most 40000 characters.
+// Both are OPTIONAL: a document without bx is judged exactly as before; any other new key is still refused. Result rows stay {a,b,pa,pb,src}.
+// ADMIN READ (Dec 2, 2026): gameStats/{id} may now be read (get, list) by the owner's Google account only (statsOwnerUid(), a placeholder the owner fills in). Create is unchanged.
+// It INCLUDES PB80 (and so REPORTS-2, PLAYBOOK and everything earlier), so publish THIS file instead of pb80-candidate. NOT published.
+// Publish BEFORE uploading v2.86 (index.html + sw.js). A v2.86 phone on the old rules still works (it retries the write without bx), but then no box travels.
+// =====================================================================
+// =====================================================================
+// PB80 candidate (build chat, Dec 1 2026, v2.84) = the REPORTS-2 candidate + ONE change: the playbook holds up to 80 plays, not 40.
+//   users/{uid}/playbook/book : plays list at most 80 (was 40).      lgs/{lg}/teams/{i} : pb.plays list at most 80 (was 40).
+// It INCLUDES the REPORTS-2 change (the owner may read his reports), so publish THIS file instead of reports2-candidate (it replaces it). NOT published.
+// Publish BEFORE uploading v2.84 (index.html + sw.js): a phone with v2.84 and a book of more than 40 plays is refused by the old rules.
+// =====================================================================
+// =====================================================================
+// REPORTS-2 candidate (build chat, Dec 1 2026) = the published REPORTS candidate + ONE change:
+// the owner (Google sign-in of the same account) may now READ (get, list) users/{uid}/reports/{id}, so HQ can show the reports. Still no update and no delete from a client.
+// Publish this ONLY when HQ gets its REPORTS view. NOT published.
+// =====================================================================
+// =====================================================================
+// REPORTS candidate (build chat, Dec 1 2026, v2.82) = the PLAYBOOK candidate (published Dec 1) + two small changes:
+// (1) SEND TO ME: users/{uid}/reports/{id} = {txt (string, 1 to 20000 characters), t (ms, not in the future), v (string, at most 12), by (string, at most 12)}.
+//     Only the account's own Google sign-in, CREATE and (in this REPORTS-2 version) get and list; never update or delete.
+//     The id is r + 10 to 20 lowercase letters or digits (the phone makes r + time + random).
+// (2) A linked league's submitted score (subs) may be 0 to 80, not 0 to 56 (a finished week's rows already allowed 80). The phone cut bigger scores down to 56.
+// Everything else is the playbook candidate, unchanged. Replaces firestore.rules.playbook-candidate when published. NOT published: the owner publishes this BEFORE uploading v2.82.
+// =====================================================================
+// =====================================================================
+// PLAYBOOK candidate (build chat, Dec 1 2026) = the COLLEGE candidate (HQ 0.17, the published rules) + THE ACCOUNT PLAYBOOK:
+// one document per signed-in account, users/{uid}/playbook/book = {plays (list, at most 40), libv, t, by, n}. Only the account's own Google sign-in reads or writes it
+// (googleIn(): an anonymous sign-in is refused). No list, no delete. A write may not carry an older t than the stored one (newest edit wins).
+// Everything else is the college candidate, unchanged. Replaces firestore.rules.college-candidate when published. NOT published.
+// =====================================================================
+// =====================================================================
+// Pixel Pigskin cloud save - Firestore security rules (v1) - COLLEGE candidate (HQ 0.17) = the CODES5 candidate (HQ 0.16) + THE TOP 25: the league document may carry pl
+// (a map w, r, p; r and p at most 25 team indexes). The conference brackets and champions of conference playoffs are not stored (they are rebuilt from the stored rounds);
+// shape (at most 20 keys) already holds pr and cp. Replaces firestore.rules.codes5-candidate. NOT published.
+// CODES5 candidate (HQ 0.16) = the FULL2 candidate (HQ 0.15) + 5-DIGIT LEAGUE CODES
+// (leagueCodes/{code}: 5 digits or the old 6 characters; nothing else changed; the recovery code of leagues/{code} and the rooms are untouched). Replaces firestore.rules.full2-candidate.
+// FULL2 candidate (HQ 0.15): full-candidate (hq09 + league copy limit 130000)
+// + LINKED FULL LEAGUES: the league document may carry dp ('full'), fa (the free-agent pool) and dr (the draft record); a team document may carry
+// of = the owner's entries for the Full offseason (draft wish list, signings wish list, cuts). A person writes only his own team document; only the commissioner
+// writes the league document and rewrites a team document (the offseason steps). Replaces firestore.rules.full-candidate.
+//
+// Model: a league save is ONE document, leagues/{recoveryCode}.
+// The recovery code is the document ID and works as a bearer secret:
+// whoever knows the exact code can read it and rewrite it. Nobody can
+// list the collection, delete a document, or reassign its owner.
+// Clients must be signed in (anonymous sign-in is enough).
+// =====================================================================
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+
+    // Recovery code: 4 groups of 4 from the unambiguous alphabet
+    // (A-Z without I, L, O; digits 2-9). Anything else is refused.
+    function validCode(code) {
+      return code.matches('^[A-HJKMNP-Z2-9]{4}(-[A-HJKMNP-Z2-9]{4}){3}$');
+    }
+
+    // "flag" is a short marker string (or a bool).
+    function validFlag(f) {
+      return (f is string && f.size() <= 64) || f is bool;
+    }
+
+    // Shape of a league document, for both create and update.
+    function leagueShape(d) {
+      return d.keys().hasOnly(['data', 'flag', 'updatedAt', 'owner', 'schema'])
+          && d.keys().hasAll(['data', 'flag', 'updatedAt', 'owner', 'schema'])
+          && d.data is string
+          && d.data.size() > 0
+          && d.data.size() < 130000                 // under 130000 characters (v2.60: was 100000; a FULL COLLEGE league's cloud copy passes 100000 at about season 10 and is about 116000 at 60 seasons)
+          && d.data.matches('(?s)PPSAVE1:.*')       // must be a game export
+          && validFlag(d.flag)
+          && d.updatedAt is int
+          && d.updatedAt > 0
+          // Client clocks are untrusted: a far-future updatedAt would lock
+          // the real owner out (updatedAt may never go backwards). Allow
+          // 5 minutes of clock skew only.
+          && d.updatedAt <= request.time.toMillis() + 300000
+          && d.owner is string
+          && d.schema == 1;
+    }
+
+    // ---------- leagues/{code} ----------
+    match /leagues/{code} {
+      // get only: there is deliberately NO "list", so the collection can
+      // never be enumerated or queried.
+      allow get: if signedIn() && validCode(code);
+
+      // Create: the creator becomes the owner, and cannot name someone else.
+      allow create: if signedIn()
+                    && validCode(code)
+                    && leagueShape(request.resource.data)
+                    && request.resource.data.owner == request.auth.uid;
+
+      // Update: anyone signed in who knows the code may rewrite data/flag
+      // (that is how a restored device keeps saving). Owner can never
+      // change and updatedAt can never go backwards.
+      allow update: if signedIn()
+                    && validCode(code)
+                    && leagueShape(request.resource.data)
+                    && request.resource.data.owner == resource.data.owner
+                    && request.resource.data.updatedAt >= resource.data.updatedAt;
+
+      // No delete from clients. Reissue = create a new code; the owner
+      // removes the old record in the Firebase console.
+    }
+
+
+    // ---------- rooms/{code} (v1.99 PLAY A FRIEND, online exhibition) ----------
+    // A room is ONE document, rooms/{code}; the code (5 digits since v2.12, 6 characters before) is the document ID and works as a
+    // bearer secret, like the league recovery codes. get by exact ID only: no list, no client delete.
+    // Two seats: h (the creator) and g (the guest, who joins while phase == 'lobby'). The game is turn
+    // based: the DEFENSE seat writes the pick, the OFFENSE seat writes the new state. The rules cannot
+    // play the game, so they check SHAPE and BOOKKEEPING: n may only rise by exactly 1 on a state write,
+    // settings / created / expires / both team identities can never change after creation, a seat can
+    // only touch its own seat entry, st.s can never go backwards, nothing is accepted once phase == 'over'
+    // or after expires (12 hours at most), and every value has a fixed type and a size limit.
+    function validRoom(code) {
+      return code.matches('^([A-HJKMNP-Z2-9]{6}|[1-9][0-9]{4})$'); // v2.12: new rooms have 5 digits; the old 6-character codes still work for friends on a cached copy
+    }
+    function five(a) {
+      return a is list && a.size() == 5 && a[0] is int && a[1] is int && a[2] is int && a[3] is int && a[4] is int;
+    }
+    function settingsOK(s) {
+      return s is map && s.keys().hasOnly(['lv', 'dr', 'q']) && s.keys().hasAll(['lv', 'dr', 'q'])
+          && s.lv is int && s.lv >= 1 && s.lv <= 10 && s.dr is bool && s.q in [60, 90, 150];
+    }
+    // identity of one team: name, two colors, one uniform (every color is '#rrggbb'). Nothing else travels.
+    function teamOK(t) {
+      let h = '^#[0-9a-fA-F]{6}$';
+      return t is map && t.keys().hasOnly(['n', 'c', 'u']) && t.keys().hasAll(['n', 'c', 'u'])
+          && t.n is string && t.n.size() > 0 && t.n.size() <= 24
+          && t.c is map && t.c.keys().hasOnly(['c', 'd']) && t.c.keys().hasAll(['c', 'd'])
+          && t.c.c is string && t.c.c.matches(h) && t.c.d is string && t.c.d.matches(h)
+          && t.u is map && t.u.keys().hasOnly(['helmet', 'jersey', 'pants', 'socks', 'shoes', 'gloves', 'outline'])
+          && t.u.keys().hasAll(['helmet', 'jersey', 'pants', 'socks', 'shoes', 'gloves', 'outline'])
+          && t.u.helmet is map && t.u.helmet.keys().hasOnly(['shell', 'stripe', 'mask', 'logo']) && t.u.helmet.keys().hasAll(['shell', 'stripe', 'mask', 'logo'])
+          && t.u.helmet.shell is string && t.u.helmet.shell.matches(h) && t.u.helmet.stripe is string && t.u.helmet.stripe.matches(h)
+          && t.u.helmet.mask is string && t.u.helmet.mask.matches(h) && t.u.helmet.logo is string && t.u.helmet.logo.matches(h)
+          && t.u.jersey is map && t.u.jersey.keys().hasOnly(['main', 'trim', 'number']) && t.u.jersey.keys().hasAll(['main', 'trim', 'number'])
+          && t.u.jersey.main is string && t.u.jersey.main.matches(h) && t.u.jersey.trim is string && t.u.jersey.trim.matches(h) && t.u.jersey.number is string && t.u.jersey.number.matches(h)
+          && t.u.pants is map && t.u.pants.keys().hasOnly(['main', 'stripe']) && t.u.pants.keys().hasAll(['main', 'stripe'])
+          && t.u.pants.main is string && t.u.pants.main.matches(h) && t.u.pants.stripe is string && t.u.pants.stripe.matches(h)
+          && t.u.socks is map && t.u.socks.keys().hasOnly(['main', 'stripe']) && t.u.socks.keys().hasAll(['main', 'stripe'])
+          && t.u.socks.main is string && t.u.socks.main.matches(h) && t.u.socks.stripe is string && t.u.socks.stripe.matches(h)
+          && t.u.shoes is string && t.u.shoes.matches(h) && t.u.gloves is string && t.u.gloves.matches(h) && t.u.outline is string && t.u.outline.matches(h);
+    }
+    // the game state (st): all numbers, fixed keys
+    function stOK(s) {
+      return s is map
+          && s.keys().hasOnly(['s', 'po', 'h', 'g', 'qh', 'qg', 'q', 'l', 'd', 'f', 'hf', 'ot', 'pt', 'fp'])
+          && s.keys().hasAll(['s', 'po', 'h', 'g', 'qh', 'qg', 'q', 'l', 'd', 'f', 'hf', 'ot', 'pt', 'fp'])
+          && s.s is int && s.s >= 1 && s.po in ['h', 'g'] && s.fp in ['h', 'g']
+          && s.h is int && s.h >= 0 && s.h <= 200 && s.g is int && s.g >= 0 && s.g <= 200
+          && five(s.qh) && five(s.qg)
+          && s.q is number && s.q >= 0 && s.q <= 600
+          && s.l is number && s.l >= -5 && s.l <= 110
+          && s.d is int && s.d >= 1 && s.d <= 4
+          && s.f is number && s.f <= 120
+          && s.hf in [0, 1] && s.ot in [0, 1] && s.pt in [0, 1];
+    }
+    // the latest recap: the game's own tiny recap object plus the banner text. Known keys only, short strings, numbers where numbers belong.
+    function rcOK(r) {
+      return r is map && r.size() <= 24
+          && r.keys().hasOnly(['s', 'k', 'bt', 'bs', 'bc', 'kind', 'play', 'def', 'look', 'gain', 'tgt', 'route', 'side', 'air', 'yac', 'by', 'why', 'ttt', 'dir', 'ret', 'dist', 'ok'])
+          && r.s is int && r.bt is string && r.bt.size() <= 40 && r.get('bs', '').size() <= 90
+          && r.get('k', '').size() <= 48 && r.get('kind', '').size() <= 48 && r.get('play', '').size() <= 48 && r.get('def', '').size() <= 48
+          && r.get('look', '').size() <= 48 && r.get('tgt', '').size() <= 48 && r.get('route', '').size() <= 48 && r.get('side', '').size() <= 48
+          && r.get('by', '').size() <= 48 && r.get('why', '').size() <= 48 && r.get('dir', '').size() <= 48
+          && r.get('gain', 0) is number && r.get('air', 0) is number && r.get('yac', 0) is number && r.get('ttt', 0) is number
+          && r.get('ret', 0) is number && r.get('dist', 0) is number && r.get('ok', 0) is number
+          && r.get('bc', '#000000').matches('^#[0-9a-fA-F]{6}$');
+    }
+    function pkOK(p) {
+      return p is map && p.keys().hasOnly(['s', 'd']) && p.keys().hasAll(['s', 'd']) && p.s is int && p.d is string && p.d.size() <= 8;
+    }
+    // my own seat entry may change (last-seen t), nobody else's, and u never
+    function ownSeatOnly(me) {
+      return request.resource.data.seats.diff(resource.data.seats).affectedKeys().hasOnly([me])
+          && request.resource.data.seats[me].keys().hasOnly(['u', 't']) && request.resource.data.seats[me].keys().hasAll(['u', 't'])
+          && request.resource.data.seats[me].u == resource.data.seats[me].u
+          && request.resource.data.seats[me].t is int;
+    }
+    // a guest takes the free seat while the room is a lobby
+    function joining() {
+      return resource.data.phase == 'lobby' && resource.data.seats.g.u == ''
+          && request.auth.uid != resource.data.seats.h.u
+          && request.resource.data.n == resource.data.n + 1
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'teams', 'seats'])
+          && request.resource.data.teams.diff(resource.data.teams).affectedKeys().hasOnly(['g'])
+          && teamOK(request.resource.data.teams.g)
+          && request.resource.data.seats.diff(resource.data.seats).affectedKeys().hasOnly(['g'])
+          && request.resource.data.seats.g.keys().hasOnly(['u', 't']) && request.resource.data.seats.g.keys().hasAll(['u', 't'])
+          && request.resource.data.seats.g.u == request.auth.uid && request.resource.data.seats.g.t is int;
+    }
+    // last-seen only: n stays, only my seat's t moves
+    function heartbeat(me) {
+      return request.resource.data.n == resource.data.n
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seats'])
+          && ownSeatOnly(me);
+    }
+    // a new state / pick / recap / start / leave: n rises by exactly 1
+    function stateWrite(me) {
+      let d = request.resource.data;
+      let o = resource.data;
+      return d.n == o.n + 1
+          && d.diff(o).affectedKeys().hasOnly(['n', 'phase', 'st', 'pk', 'rc', 'seats', 'lv'])
+          && ownSeatOnly(me)
+          && d.phase in ['pick', 'pat', 'play', 'half', 'over']
+          && (o.phase != 'lobby' || d.phase == 'over' || (me == 'h' && 'g' in d.teams))
+          && (!('lv' in d) || d.lv in ['h', 'g'])
+          && (d.phase == 'over' || 'st' in d)
+          && (!('st' in d) || (stOK(d.st) && (!('st' in o) || d.st.s >= o.st.s)))
+          && (!('rc' in d) || rcOK(d.rc))
+          && (!('pk' in d) || pkOK(d.pk));
+    }
+    function roomWrite() {
+      let me = request.auth.uid == resource.data.seats.h.u ? 'h' : (request.auth.uid == resource.data.seats.g.u ? 'g' : '');
+      return me == '' ? joining() : (heartbeat(me) || stateWrite(me));
+    }
+
+    match /rooms/{code} {
+      // get only, by exact code. No list, so rooms can never be enumerated.
+      allow get: if signedIn() && validRoom(code);
+
+      // Create: the creator takes seat h; the guest seat is empty; the game has not started; expires within 12 hours.
+      allow create: if signedIn() && validRoom(code)
+                    && request.resource.data.keys().hasOnly(['schema', 'created', 'expires', 'settings', 'teams', 'seats', 'n', 'phase'])
+                    && request.resource.data.keys().hasAll(['schema', 'created', 'expires', 'settings', 'teams', 'seats', 'n', 'phase'])
+                    && request.resource.data.schema == 1 && request.resource.data.n == 0 && request.resource.data.phase == 'lobby'
+                    && request.resource.data.created is int && request.resource.data.created <= request.time.toMillis() + 300000
+                    && request.resource.data.expires is timestamp && request.resource.data.expires > request.time
+                    && request.resource.data.expires <= request.time + duration.value(12, 'h')
+                    && settingsOK(request.resource.data.settings)
+                    && request.resource.data.teams is map && request.resource.data.teams.keys().hasOnly(['h']) && request.resource.data.teams.keys().hasAll(['h'])
+                    && teamOK(request.resource.data.teams.h)
+                    && request.resource.data.seats is map && request.resource.data.seats.keys().hasOnly(['h', 'g']) && request.resource.data.seats.keys().hasAll(['h', 'g'])
+                    && request.resource.data.seats.h.keys().hasOnly(['u', 't']) && request.resource.data.seats.h.keys().hasAll(['u', 't'])
+                    && request.resource.data.seats.h.u == request.auth.uid && request.resource.data.seats.h.t is int
+                    && request.resource.data.seats.g.keys().hasOnly(['u', 't']) && request.resource.data.seats.g.keys().hasAll(['u', 't'])
+                    && request.resource.data.seats.g.u == '' && request.resource.data.seats.g.t == 0;
+
+      // Update: only before expires and while the game is not over; schema / created / expires / settings / teams (after the join) never change.
+      allow update: if signedIn() && validRoom(code)
+                    && resource.data.expires > request.time
+                    && resource.data.phase != 'over'
+                    && roomWrite();
+
+      // No delete from clients: rooms expire (set a Firestore TTL policy on rooms.expires, optional) or are removed in the console.
+    }
+
+    // ---------- rtclink/{code} (v2.12 live link: the WebRTC handshake for a room, same 5 digits as the room) ----------
+    match /rtclink/{code} {
+      function okCode() { return code.matches('[1-9][0-9]{4}'); }
+      allow get: if request.auth != null && okCode();
+      allow create: if request.auth != null && okCode()
+        && request.resource.data.keys().hasOnly(['schema','created','host','offer','guest','answer'])
+        && request.resource.data.keys().hasAll(['schema','created','host','offer','guest','answer'])
+        && request.resource.data.schema == 1
+        && request.resource.data.created is number
+        && request.resource.data.created <= request.time.toMillis() + 300000
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.offer is string && request.resource.data.offer.size() < 12000
+        && request.resource.data.guest == null && request.resource.data.answer == null;
+      allow update: if request.auth != null && okCode()
+        && resource.data.answer == null && request.auth.uid != resource.data.host
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guest','answer'])
+        && request.resource.data.guest == request.auth.uid
+        && request.resource.data.answer is string && request.resource.data.answer.size() < 12000;
+    }
+
+    // ---------- userLinks/{uid} (optional sign-in link; stub) ----------
+    // Holds the recovery code for a signed-in user. Only that uid.
+    match /userLinks/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+                            && request.auth.uid == uid
+                            && request.resource.data.keys().hasOnly(['code', 'updatedAt'])
+                            && request.resource.data.keys().hasAll(['code', 'updatedAt'])
+                            && request.resource.data.code is string
+                            && validCode(request.resource.data.code)
+                            && request.resource.data.updatedAt is int;
+      // no list, no delete
+    }
+
+    // ---------- gameStats/{id} (stats upload; create only) ----------
+    // One document per hand-played game, written once by the game (anonymous sign-in is enough). Nobody can read, list,
+    // update or delete from a client: only the owner's service-account key (tools/export-stats.mjs) reads them.
+    //   s == 1 (v2.16): r (31 numbers), v, f, l, u, t, s, x
+    //   s == 2 (v2.26): d (ONE JSON string, up to 30000 characters, holds all the game data), v, f, l, u, t, s
+    //                   f is n (NFL), c (college), k (classic) or s (Standard league). A new stat goes inside d: no rules change.
+    // >>> OWNER ACTION BEFORE PUBLISHING: replace VKakfYKDFfhe99v9Udc4iYcue6B2 with the owner's uid (Firebase console, Authentication, Users, the Google account's "User UID").
+    // >>> Left as is, the placeholder matches nobody, so the read stays refused (safe) and pigskin-admin.html opens the CSV/JSONL file instead.
+    function statsOwnerUid() { return 'VKakfYKDFfhe99v9Udc4iYcue6B2'; }
+    match /gameStats/{id} {
+      function statsOld(x) {
+        return x.keys().hasOnly(['r', 'v', 'f', 'l', 'u', 't', 's', 'x'])
+            && x.keys().hasAll(['r', 'v', 'f', 'l', 'u', 't', 's', 'x'])
+            && x.r is list && x.r.size() == 31
+            && x.v is string && x.v.size() <= 12
+            && x.f in ['n', 'c', 'k']
+            && x.l is string && x.l.size() == 10
+            && x.u == request.auth.uid
+            && x.t == request.time
+            && x.s == 1
+            && x.x is number && x.x >= -1 && x.x <= 999;
+      }
+      function statsNew(x) {
+        return x.keys().hasOnly(['d', 'v', 'f', 'l', 'u', 't', 's', 'r2'])
+            && x.keys().hasAll(['d', 'v', 'f', 'l', 'u', 't', 's'])
+            // v2.92: r2 (the passing-depth numbers) is OPTIONAL: a list of 1 to 16 numbers, the first one a number. d holds the same r2, so a document without it loses nothing.
+            && (!('r2' in x) || (x.r2 is list && x.r2.size() >= 1 && x.r2.size() <= 16 && x.r2[0] is number))
+            && x.d is string && x.d.size() > 0 && x.d.size() <= 30000
+            && x.v is string && x.v.size() <= 12
+            && x.f in ['n', 'c', 'k', 's']
+            && x.l is string && x.l.size() == 10
+            && x.u == request.auth.uid
+            && x.t == request.time
+            && x.s == 2;
+      }
+      allow create: if signedIn() && (statsOld(request.resource.data) || statsNew(request.resource.data));
+      // v2.86 (admin read): ONLY the owner's Google account may get and list (pigskin-admin.html, BALANCE tab). No filter is needed, so
+      // orderBy(documentId()) with limit and startAfter is allowed. Nobody else reads. STILL no update and no delete from a client.
+      allow get, list: if googleIn() && request.auth.uid == statsOwnerUid();
+    }
+
+    // =====================================================================
+    // LINKED LEAGUES (published Nov 23 2026). Design: pixel-pigskin-linked-leagues-design.md
+    // sections 4 and 6; decisions: pixel-pigskin-linked-leagues-decisions-nov23.md.
+    //
+    //   leagueCodes/{code}            {lg, commish}  get only; created by a Google-signed-in commissioner
+    //   lgs/{lg}                      league meta; get only (no list); the commissioner writes
+    //                                 LAYOUT 1 (old, 8 teams): the meta. LAYOUT 2 (HQ 0.7, every new league, 4 to 64 teams): the LEAGUE DOCUMENT = the meta
+    //                                 plus lay, n (team count), ts (every computer-run team), rtd, shape. Commissioner only.
+    //   lgs/{lg}/slots/{0..n-1}       who owns a team (one doc per human); n = meta.n (8 when the league has none)
+    //   lgs/{lg}/teams/{0..n-1}       LAYOUT 1: one chunk per team (commissioner, or the slot owner: ro, cr, up only).
+    //                                 LAYOUT 2: only a team a PERSON owns; that person creates it when he takes the team, then changes only ro, cr, up;
+    //                                 the commissioner rewrites it in the offseason and deletes it when the team is freed
+    //   lgs/{lg}/weeks/{season-week}  the canonical week (commissioner only, never deleted)
+    //   lgs/{lg}/subs/{key}           a player's own result (owner of one of the two teams)
+    //   lgs/{lg}/hist/{season}        one per finished season (commissioner only)
+    //
+    // This is a league among friends, not a vault: rules cannot look inside a list, so a slot owner
+    // could still edit player data inside his own ro list (the count of players stays fixed), and a
+    // player could submit a false score; the commissioner can void any result.
+    // Cost: the commissioner check is ONE getAfter() of lgs/{lg}; a player's checks are exists()+get()
+    // of one or two slot documents. Heaviest write: the offseason batch, 8 teams + hist = 9 document
+    // access calls (limit 20 for a batch, 10 per operation).
+    // =====================================================================
+
+    // signed in with Google (not anonymous): the token's provider
+    function google() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    // a Google token whose email is verified
+    function verifiedEmail() {
+      return request.auth != null && 'email' in request.auth.token && request.auth.token.email_verified == true;
+    }
+
+    // PLAYBOOK candidate: a real Google sign-in (the token's provider), never an anonymous one. Same test as google() below, kept as its own name for the account playbook.
+    function googleIn() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    // league code: 6 characters from the same unambiguous alphabet as the recovery codes
+    // HQ 0.16: a league code is 5 digits (10000 to 99999, new leagues) or, for leagues that already exist, the old 6 characters.
+    // Both shapes stay valid for get, create and delete, so an old phone that still makes a 6-character code keeps working.
+    function validLgCode(c) { return c.matches('^([A-HJKMNP-Z2-9]{6}|[1-9][0-9]{4})$'); }
+    // league id: 20 letters or digits (unguessable, only reachable through a code)
+    function validLg(lg) { return lg.matches('^[A-Za-z0-9]{20}$'); }
+    // team index as a document id: 0..63 without a leading zero (the shape of the id only; the limit is the league's team count, see validIdx)
+    function idxForm(i) { return i.matches('^(0|[1-9][0-9]?)$'); }
+    // the league's team count: meta.n, or 8 for a league written before HQ 0.7 (layout 1). Before-state and after-the-commit versions.
+    function teamN(lg) { return get(/databases/$(database)/documents/lgs/$(lg)).data.get('n', 8); }
+    // the layout: 1 = one document per team (old), 2 = league document + one document per human team
+    function layOf(lg) { return get(/databases/$(database)/documents/lgs/$(lg)).data.get('lay', 1); }
+    // a team index of THIS league: the right shape and below the team count
+    function validIdx(lg, i) { return idxForm(i) && int(i) < teamN(lg); }
+    // team index (int) -> document id; only called after the int range was checked
+    function idxStr(i) { return ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48', '49', '50', '51', '52', '53', '54', '55', '56', '57', '58', '59', '60', '61', '62', '63'][i]; }
+    // client clocks are untrusted: at most 5 minutes ahead
+    function recentMs(t) { return t is int && t > 0 && t <= request.time.toMillis() + 300000; }
+
+    // the commissioner of lgs/{lg}: Google-signed-in and equal to meta.commish. getAfter() so that a
+    // batch that creates the league (meta + teams in one commit) is judged by the meta it creates.
+    function isCommish(lg) {
+      return google() && getAfter(/databases/$(database)/documents/lgs/$(lg)).data.commish == request.auth.uid;
+    }
+    // I own slot i of league lg (i is the document id, a string)
+    function ownsSlot(lg, i) {
+      return request.auth != null
+          && exists(/databases/$(database)/documents/lgs/$(lg)/slots/$(i))
+          && get(/databases/$(database)/documents/lgs/$(lg)/slots/$(i)).data.uid == request.auth.uid;
+    }
+
+    // I own slot i of league lg as it will be AFTER this commit (the slot may be created in the same batch as my team document)
+    function ownsSlotAfter(lg, i) {
+      return request.auth != null
+          && existsAfter(/databases/$(database)/documents/lgs/$(lg)/slots/$(i))
+          && getAfter(/databases/$(database)/documents/lgs/$(lg)/slots/$(i)).data.uid == request.auth.uid;
+    }
+
+    // a NEW slot: the league as it will be after this commit must have this team index (below meta.n, 8 for an old league) and must not be closed
+    function slotLeagueOK(lg, i) {
+      let l = getAfter(/databases/$(database)/documents/lgs/$(lg)).data;
+      return int(i) < l.get('n', 8) && l.opts.get('closed', false) != true;
+    }
+    // a NEW team document, judged against the league as it will be after this commit (ONE lookup of the league document, so the 8 chunks of an old league's
+    // creation batch stay at 8 lookups). Layout 1: only the commissioner. Layout 2: the owner (he creates it in the same commit as his slot) or the commissioner.
+    function teamCreateOK(lg, i, d) {
+      let l = getAfter(/databases/$(database)/documents/lgs/$(lg)).data;
+      return idxForm(i) && int(i) < l.get('n', 8) && chunkOK(d)
+          && ((l.get('lay', 1) == 1 && google() && l.commish == request.auth.uid)
+           || (l.get('lay', 1) == 2 && d.id == i && ((google() && l.commish == request.auth.uid) || ownsSlotAfter(lg, i))));
+    }
+
+    // ----- leagueCodes -----
+    function lgCodeOK(d) {
+      return d.keys().hasOnly(['lg', 'commish']) && d.keys().hasAll(['lg', 'commish'])
+          && d.lg is string && validLg(d.lg)
+          && d.commish is string && d.commish == request.auth.uid;
+    }
+
+    // ----- meta -----
+    // one "season-week-game" mark of the SIM override; an index past the end of the list is fine
+    function ovrAt(l, i) {
+      return l.size() <= i || (l[i] is string && l[i].size() <= 16 && l[i].matches('^[0-9]{1,4}-[0-9]{1,3}-[0-9]{1,2}$'));
+    }
+    function ovrOK(l) {
+      return l is list && l.size() <= 20
+          && ovrAt(l, 0) && ovrAt(l, 1) && ovrAt(l, 2) && ovrAt(l, 3) && ovrAt(l, 4)
+          && ovrAt(l, 5) && ovrAt(l, 6) && ovrAt(l, 7) && ovrAt(l, 8) && ovrAt(l, 9)
+          && ovrAt(l, 10) && ovrAt(l, 11) && ovrAt(l, 12) && ovrAt(l, 13) && ovrAt(l, 14)
+          && ovrAt(l, 15) && ovrAt(l, 16) && ovrAt(l, 17) && ovrAt(l, 18) && ovrAt(l, 19);
+    }
+    function metaCore(d) {
+      return d.v is int && d.v >= 1 && d.v <= 99
+          && d.nm is string && d.nm.size() >= 1 && d.nm.size() <= 40
+          && d.rs is number
+          && d.season is int && d.season >= 1 && d.season <= 9999
+          && d.wk is int && d.wk >= 0 && d.wk <= 99
+          && d.ph is string && d.ph.size() >= 1 && d.ph.size() <= 12
+          && ((d.rules is string && d.rules.size() <= 8000) || (d.rules is map && d.rules.size() <= 60))
+          && d.commish is string && d.commish.size() >= 1 && d.commish.size() <= 128
+          && d.opts is map && d.opts.size() <= 20
+          && d.hold is bool
+          && ovrOK(d.ovr)
+          && recentMs(d.updatedAt);
+    }
+    // layout 1: the meta of an 8-team league (as before)
+    function metaOld(d) {
+      return d.keys().hasOnly(['v', 'nm', 'rs', 'season', 'wk', 'ph', 'rules', 'commish', 'opts', 'hold', 'ovr', 'updatedAt'])
+          && d.keys().hasAll(['v', 'nm', 'rs', 'season', 'wk', 'ph', 'rules', 'commish', 'opts', 'hold', 'ovr', 'updatedAt'])
+          && metaCore(d);
+    }
+    // layout 2: the league document. n = team count (4 to 64), ts = the computer-run teams (a map, at most 64), rtd = retired ids, shape = the league shape (optional).
+    // The commissioner writes it; what is inside ts is the commissioner's own data, so it is not looked into (rules cannot loop).
+    function metaBig(d) {
+      return d.keys().hasOnly(['v', 'nm', 'rs', 'season', 'wk', 'ph', 'rules', 'commish', 'opts', 'hold', 'ovr', 'updatedAt', 'lay', 'n', 'ts', 'rtd', 'shape', 'inj', 'hurt', 'cx', 'picks', 'dp', 'fa', 'dr', 'pl'])
+          && d.keys().hasAll(['v', 'nm', 'rs', 'season', 'wk', 'ph', 'rules', 'commish', 'opts', 'hold', 'ovr', 'updatedAt', 'lay', 'n', 'ts', 'rtd'])
+          && metaCore(d)
+          && d.v == 2 && d.lay == 2
+          && d.n is int && d.n >= 4 && d.n <= 64
+          && d.ts is map && d.ts.size() <= 64
+          && d.rtd is list && d.rtd.size() <= 20000
+          && (!('shape' in d) || (d.shape is map && d.shape.size() <= 20))
+          // HQ 0.13: the injury setting (absent = OFF), who is out (team index -> player id -> games), the renamed conference and division of an 8-team league
+          && (!('inj' in d) || d.inj in ['LOW', 'NORMAL'])
+          && (!('hurt' in d) || (d.hurt is map && d.hurt.size() <= 64))
+          && (!('cx' in d) || (d.cx is map && d.cx.size() <= 4))
+          // the commissioner's choice of a score when two players disagree (HQ's USE THIS ONE): "season-week-game" -> team index, at most 20
+          && (!('picks' in d) || (d.picks is map && d.picks.size() <= 20))
+          // HQ 0.15 (a linked FULL league): dp is 'full'; fa = the free-agent pool (a list of players, at most 400); dr = the draft record while the offseason is open
+          // (a map: s, ord, pk, dn, cls). The commissioner's own data: what is inside is not looked into (rules cannot loop).
+          && (!('dp' in d) || d.dp == 'full')
+          && (!('fa' in d) || (d.fa is list && d.fa.size() <= 400))
+          && (!('dr' in d) || (d.dr is map && d.dr.size() <= 6))
+          // HQ 0.17 (college options, lg-std 1.6): pl = the Top 25 of a league with no ties: w = weeks counted, r = team indexes best first (25 at most), p = the list a week earlier
+          && (!('pl' in d) || (d.pl is map && d.pl.keys().hasOnly(['w', 'r', 'p']) && d.pl.keys().hasAll(['w', 'r', 'p'])
+                               && d.pl.w is int && d.pl.w >= 0 && d.pl.w <= 99 && d.pl.r is list && d.pl.r.size() <= 25 && d.pl.p is list && d.pl.p.size() <= 25));
+    }
+    function metaOK(d) { return metaOld(d) || metaBig(d); }
+
+    // ----- slots -----
+    // g is the Google email of a linked friend (or null)
+    function slotBase(d) {
+      return d.keys().hasOnly(['uid', 'g', 'nm', 'since']) && d.keys().hasAll(['uid', 'g', 'nm', 'since'])
+          && d.uid is string && d.uid.size() >= 1 && d.uid.size() <= 128
+          && (d.g == null || (d.g is string && d.g.size() >= 3 && d.g.size() <= 100))
+          && d.nm is string && d.nm.size() >= 1 && d.nm.size() <= 40
+          && recentMs(d.since);
+    }
+    // a person may only write an email into g that his own verified token carries
+    function gIsMine(d) {
+      return d.g == null || (verifiedEmail() && d.g == request.auth.token.email);
+    }
+
+    // ----- teams -----
+    // HQ 0.13 (parity P1): a team document may also carry the look and the personality of the team (lo, sty), the owner's playbook (pb),
+    // YOUR PLAYERS (yp, pv) and the phone options (stx). Each has a size cap; Firestore's own 1 MiB cap covers the rest.
+    function lookOK(d) {
+      return (!('lo' in d) || (d.lo is map && d.lo.size() <= 2))
+          && (!('sty' in d) || (d.sty is map && d.sty.size() <= 12))
+          && (!('lk' in d) || (d.lk is map && d.lk.size() <= 2 && d.lk.c is string && d.lk.c.size() <= 9 && d.lk.d is string && d.lk.d.size() <= 9));
+    }
+    // HQ 0.15: a human's entries for the Full offseason: s = the season, dr = draft wish list (prospect ids, best first), fa = signings wish list, cut = the players he cuts.
+    // Each is a list of ids, with a cap (a class has at most 3 x 64 prospects; a team signs at most holes + 2; a team cuts at most a few). A key that is present is an entry made.
+    function ofOK(o) {
+      return o is map && o.size() <= 4 && o.keys().hasOnly(['s', 'dr', 'fa', 'cut']) && o.keys().hasAll(['s'])
+          && o.s is int && o.s >= 1 && o.s <= 9999
+          && (!('dr' in o) || (o.dr is list && o.dr.size() <= 200))
+          && (!('fa' in o) || (o.fa is list && o.fa.size() <= 30))
+          && (!('cut' in o) || (o.cut is list && o.cut.size() <= 20));
+    }
+    function extrasOK(d) {
+      return (!('of' in d) || ofOK(d['of']))
+          && (!('pb' in d) || (d.pb is map && d.pb.size() <= 2 && d.pb.plays is list && d.pb.plays.size() <= 120))
+          && (!('yp' in d) || (d.yp is map && d.yp.size() <= 6))
+          && (!('pv' in d) || (d.pv is map && d.pv.size() <= 80))
+          && (!('stx' in d) || (d.stx is map && d.stx.size() <= 6));
+    }
+    // a team chunk (commissioner writes): known size limits; Firestore's own 1 MiB cap covers the rest
+    function chunkOK(d) {
+      return d.keys().hasAll(['id', 'nm', 'ro']) && d.keys().size() <= 24
+          && lookOK(d) && extrasOK(d)
+          && d.id is string && d.id.size() >= 1 && d.id.size() <= 24
+          && d.nm is string && d.nm.size() >= 1 && d.nm.size() <= 40
+          && d.ro is list && d.ro.size() <= 60
+          && (!('up' in d) || (d.up is list && d.up.size() <= 200))
+          && (!('cr' in d) || ((d.cr is number && d.cr > -1000000 && d.cr < 1000000) || (d.cr is map && d.cr.size() <= 20)));
+    }
+    // the slot owner's edit: ro (same number of players), cr and up as before; HQ 0.13 adds his team's name and colors (nm, lk), his wardrobe (lo),
+    // his playbook (pb), YOUR PLAYERS (yp, pv), the phone options (stx) and (HQ 0.15) his offseason entries (of). He can not touch sty (the personality is the commissioner's), id, cf, dv, ow, ed, rc, rtd or bl.
+    function ownerEdit(lg, i) {
+      return ownsSlot(lg, i)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ro', 'cr', 'up', 'nm', 'lk', 'lo', 'pb', 'yp', 'pv', 'stx', 'of'])
+          && chunkOK(request.resource.data)
+          && request.resource.data.ro.size() == resource.data.ro.size();
+    }
+
+    // ----- weeks -----
+    function gameRow(r, n) {
+      return r is map && r.keys().hasOnly(['a', 'b', 'pa', 'pb', 'src']) && r.keys().hasAll(['a', 'b', 'pa', 'pb', 'src'])
+          && r.a is int && r.a >= 0 && r.a < n && r.b is int && r.b >= 0 && r.b < n && r.a != r.b
+          && r.pa is int && r.pa >= 0 && r.pa <= 80 && r.pb is int && r.pb >= 0 && r.pb <= 80
+          && r.src in ['sim', 'hand', 'pc', 'sub'];
+    }
+    // games is a list of MAPS (Firestore does not allow a list directly inside a list); a = home team, b = away team; at most n / 2 games.
+    // The first four rows and the last row are looked at (an 8-team week has at most 4, so all of them); the commissioner writes the rest.
+    function weekOK(d, n) {
+      return d.keys().hasOnly(['games', 'by', 't', 'bx']) && d.keys().hasAll(['games', 'by', 't'])
+          && (!('bx' in d) || (d.bx is string && d.bx.size() <= 40000))
+          && d.games is list && d.games.size() >= 1 && d.games.size() * 2 <= n
+          && gameRow(d.games[0], n)
+          && (d.games.size() < 2 || gameRow(d.games[1], n))
+          && (d.games.size() < 3 || gameRow(d.games[2], n))
+          && (d.games.size() < 4 || gameRow(d.games[3], n))
+          && gameRow(d.games[d.games.size() - 1], n)
+          && d.by is string && d.by.size() >= 1 && d.by.size() <= 128
+          && recentMs(d.t);
+    }
+
+    // ----- subs -----
+    function subOK(d, n) {
+      return d.keys().hasOnly(['a', 'b', 'pa', 'pb', 'uid', 't', 'gi', 'bx']) && d.keys().hasAll(['a', 'b', 'pa', 'pb', 'uid', 't', 'gi'])
+          && (!('bx' in d) || (d.bx is string && d.bx.size() <= 2500))
+          && d.a is int && d.a >= 0 && d.a < n && d.b is int && d.b >= 0 && d.b < n && d.a != d.b
+          && d.pa is int && d.pa >= 0 && d.pa <= 80 && d.pb is int && d.pb >= 0 && d.pb <= 80
+          && d.uid == request.auth.uid
+          && recentMs(d.t)
+          && d.gi is int && d.gi >= 0 && d.gi * 2 < n;
+    }
+
+    // ----- hist -----
+    // the commissioner writes it, and the offseason batch counts every lookup (20 per batch), so the bound is 64 teams, not this league's n
+    function teamRef(x) { return (x is int && x >= 0 && x < 64) || (x is string && x.size() >= 1 && x.size() <= 24); }
+    function histOK(d) {
+      return d.keys().hasOnly(['ch', 'ru', 'st', 't']) && d.keys().hasAll(['ch', 'ru', 'st'])
+          && teamRef(d.ch) && teamRef(d.ru)
+          && d.st is list && d.st.size() <= 64
+          && (!('t' in d) || recentMs(d.t));
+    }
+
+    // ---------- leagueCodes/{code} ----------
+    match /leagueCodes/{code} {
+      // get by exact code only. List: only a Google-signed-in commissioner and only his own codes. The query MUST carry
+      // where('commish', '==', uid) (Firestore checks the rule against the query), so other leagues' codes can never be LISTED.
+      // HQ 0.16: with 5-digit codes (90000 of them) a code can be GUESSED one get at a time; the league id behind it is the only secret,
+      // and the commissioner's CLOSE JOINING stops strangers from taking a team. That trade was chosen by the owner for easy sharing.
+      allow get: if signedIn() && validLgCode(code);
+      allow list: if google() && resource.data.commish == request.auth.uid;
+      // only a Google-signed-in commissioner creates one, naming himself; an existing code is never updated
+      allow create: if google() && validLgCode(code) && lgCodeOK(request.resource.data);
+      // no update. Delete only by the commissioner who made it.
+      allow delete: if google() && validLgCode(code) && resource.data.commish == request.auth.uid;
+    }
+
+    // ---------- lgs/{lg} (meta) and its children ----------
+    match /lgs/{lg} {
+      // get only: an unguessable id reached through a code. No list (that would enumerate every league).
+      allow get: if signedIn() && validLg(lg);
+      allow create: if validLg(lg) && google() && metaOK(request.resource.data)
+                    && request.resource.data.commish == request.auth.uid;
+      // commish can never change; the SIM override list ovr is part of the meta, so only the commissioner sets it
+      allow update: if validLg(lg) && google() && resource.data.commish == request.auth.uid
+                    && metaOK(request.resource.data)
+                    && request.resource.data.commish == resource.data.commish
+                    // a league keeps its layout and its team count for life (an old league is never converted)
+                    && request.resource.data.get('lay', 1) == resource.data.get('lay', 1)
+                    && request.resource.data.get('n', 8) == resource.data.get('n', 8);
+      // no delete
+
+      match /slots/{idx} {
+        allow get: if signedIn() && validLg(lg) && idxForm(idx);
+        allow list: if signedIn() && validLg(lg);
+
+        // claim a free team: you can only name yourself; the document must not exist (an existing one is an update);
+        // the league must exist (or be created in the same commit); and joining must not be closed (meta opts.closed true refuses NEW slots only)
+        // (one getAfter of the league document gives the team count and the closed flag: 2 lookups, as in 0.6)
+        allow create: if signedIn() && validLg(lg) && idxForm(idx)
+                      && slotBase(request.resource.data) && gIsMine(request.resource.data)
+                      && request.resource.data.uid == request.auth.uid
+                      && existsAfter(/databases/$(database)/documents/lgs/$(lg))
+                      && slotLeagueOK(lg, idx);
+
+        allow update: if signedIn() && validLg(lg) && validIdx(lg, idx) && (
+                         // (a) the owner sets or clears g (his own verified email only)
+                         (resource.data.uid == request.auth.uid
+                           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['g'])
+                           && slotBase(request.resource.data) && gIsMine(request.resource.data))
+                         // (c) takeover: my verified token email equals the slot's g; only uid changes, to me
+                         || (verifiedEmail() && resource.data.g is string && resource.data.g == request.auth.token.email
+                           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])
+                           && request.resource.data.uid == request.auth.uid
+                           && slotBase(request.resource.data))
+                         // (b) the commissioner may rewrite the slot (reassign a team)
+                         || (isCommish(lg) && slotBase(request.resource.data))
+                       );
+
+        // leave (owner) or remove (commissioner)
+        allow delete: if signedIn() && validLg(lg) && validIdx(lg, idx)
+                      && (resource.data.uid == request.auth.uid || isCommish(lg));
+      }
+
+      match /teams/{idx} {
+        allow get: if signedIn() && validLg(lg) && idxForm(idx);
+        allow list: if signedIn() && validLg(lg);
+        // layout 1: the commissioner writes the 8 chunks (in the same batch that creates the league).
+        // layout 2: the OWNER creates his team document in the same commit that creates his slot (existsAfter / getAfter of the slot);
+        // the commissioner may create one too (the offseason of a league whose slot holder has no document yet).
+        allow create: if validLg(lg) && teamCreateOK(lg, idx, request.resource.data);
+        // (an existing document always has a valid index, so update and delete look at the shape of the id only: one lookup less per team in the offseason batch)
+        allow update: if validLg(lg) && idxForm(idx)
+                      && ((isCommish(lg) && chunkOK(request.resource.data)) || ownerEdit(lg, idx));
+        // layout 2 only: the commissioner deletes a team document when the team goes back to the computer (free a team, tidy-up of an orphan). Layout 1: no delete.
+        allow delete: if validLg(lg) && idxForm(idx) && layOf(lg) == 2 && isCommish(lg);
+      }
+
+      match /weeks/{wk} {
+        allow get: if signedIn() && validLg(lg) && wk.matches('^[0-9]{1,4}-[0-9]{1,3}$');
+        allow list: if signedIn() && validLg(lg);
+        allow create, update: if validLg(lg) && wk.matches('^[0-9]{1,4}-[0-9]{1,3}$')
+                              && isCommish(lg) && weekOK(request.resource.data, teamN(lg));
+        // no client delete
+      }
+
+      match /subs/{key} {
+        allow get: if signedIn() && validLg(lg) && key.matches('^[0-9]{1,4}-[0-9]{1,3}-[0-9]{1,2}$');
+        allow list: if signedIn() && validLg(lg);
+        // the owner of one of the two teams in the game writes the result; the commissioner voids it
+        allow create, update: if signedIn() && validLg(lg) && key.matches('^[0-9]{1,4}-[0-9]{1,3}-[0-9]{1,2}$')
+                              && subOK(request.resource.data, teamN(lg))
+                              && (ownsSlot(lg, idxStr(request.resource.data.a)) || ownsSlot(lg, idxStr(request.resource.data.b)));
+        allow delete: if validLg(lg) && isCommish(lg);
+      }
+
+      match /hist/{season} {
+        allow get: if signedIn() && validLg(lg) && season.matches('^[0-9]{1,4}$');
+        allow list: if signedIn() && validLg(lg);
+        allow create, update: if validLg(lg) && season.matches('^[0-9]{1,4}$')
+                              && isCommish(lg) && histOK(request.resource.data);
+        // no delete
+      }
+    }
+
+    // ---------- users/{uid}/playbook/book (the account playbook; plan claude/pixel-pigskin-account-playbook-plan.md section 7) ----------
+    // One document: { plays: list of at most 80 (v2.84; was 40), libv, t (edit time, ms), by (short phone id), n (plays count) }. Rules cannot look inside the list, so the size of one play is not checked
+    // (the document limit of 1 MiB applies). Only the owner (same uid, signed in with Google) can get it; there is no list and no delete from a client.
+    // A write may not go back in time: t may not be lower than the stored t (equal is allowed, a phone may save again).
+    match /users/{uid}/playbook/{doc} {
+      allow get: if googleIn() && request.auth.uid == uid && doc == 'book';
+      allow create, update: if googleIn() && request.auth.uid == uid && doc == 'book'
+        && request.resource.data.keys().hasOnly(['plays','libv','t','by','n'])
+        && request.resource.data.plays is list && request.resource.data.plays.size() <= 120
+        && request.resource.data.t is int && request.resource.data.libv is int
+        && request.resource.data.by is string && request.resource.data.by.size() <= 12
+        && request.resource.data.n is int
+        && (resource == null || request.resource.data.t >= resource.data.t);
+      // no list, no delete from a client
+    }
+
+    // v2.82 SEND TO ME (SEND REPORT screen): one document per sent report, users/{uid}/reports/{id} = { txt, t, v, by }. Google sign-in of the account only, create only.
+    // A report is plain text the phone built (no team, league or player names, no saves, no uid or e-mail inside it). The owner may get and list (HQ's REPORTS view). No update and no delete from a client.
+    match /users/{uid}/reports/{id} {
+      allow get, list: if googleIn() && request.auth.uid == uid;
+      allow create: if googleIn() && request.auth.uid == uid
+        && id.matches('^r[a-z0-9]{10,20}$')
+        && request.resource.data.keys().hasOnly(['txt','t','v','by']) && request.resource.data.keys().hasAll(['txt','t','v','by'])
+        && request.resource.data.txt is string && request.resource.data.txt.size() >= 1 && request.resource.data.txt.size() <= 20000
+        && request.resource.data.t is int && recentMs(request.resource.data.t)
+        && request.resource.data.v is string && request.resource.data.v.size() <= 12
+        && request.resource.data.by is string && request.resource.data.by.size() <= 12;
+    }
+
+    // v2.95 SEND TO ADMIN (SEND REPORT screen): one document per sent report, adminReports/{id} = { txt, t, v, by, from }. Create only; only the admin may read.
+    function reportsAdmin() { return verifiedEmail() && request.auth.token.email == 'micahbennett@gmail.com'; }
+    match /adminReports/{id} {
+      allow get, list: if reportsAdmin();
+      allow create: if googleIn() && verifiedEmail()
+        && id.matches('^r[a-z0-9]{10,20}$')
+        && request.resource.data.keys().hasOnly(['txt','t','v','by','from']) && request.resource.data.keys().hasAll(['txt','t','v','by','from'])
+        && request.resource.data.txt is string && request.resource.data.txt.size() >= 1 && request.resource.data.txt.size() <= 20000
+        && request.resource.data.t is int && recentMs(request.resource.data.t)
+        && request.resource.data.v is string && request.resource.data.v.size() <= 12
+        && request.resource.data.by is string && request.resource.data.by.size() <= 12
+        && request.resource.data.from is string && request.resource.data.from.size() <= 120
+        && request.resource.data.from == request.auth.token.email;
+      // no update, no delete from a client
+    }
+
+    // v3.36 SEND RECORDING (final screen and MENU): one document per sent game recording, gameRecs/{id}. Create only; only the admin may read (same reportsAdmin() as adminReports).
+    match /gameRecs/{id} {
+      allow get, list: if reportsAdmin();
+      allow create: if googleIn() && verifiedEmail()
+        && id.matches('^g[a-z0-9]{10,20}$')
+        && request.resource.data.keys().hasOnly(['z','t','v','from','mode','snaps','flags','kb'])
+        && request.resource.data.keys().hasAll(['z','t','v','from','mode','snaps','flags','kb'])
+        && request.resource.data.z is string && request.resource.data.z.size() >= 1 && request.resource.data.z.size() <= 900000
+        && request.resource.data.t is int && recentMs(request.resource.data.t)
+        && request.resource.data.v is string && request.resource.data.v.size() <= 12
+        && request.resource.data.from is string && request.resource.data.from.size() <= 120
+        && request.resource.data.from == request.auth.token.email
+        && request.resource.data.mode is string && request.resource.data.mode in ['league', 'quick', 'dfo']
+        && request.resource.data.snaps is int && request.resource.data.snaps >= 0 && request.resource.data.snaps <= 1000
+        && request.resource.data.flags is int && request.resource.data.flags >= 0 && request.resource.data.flags <= 1000
+        && request.resource.data.kb is int && request.resource.data.kb >= 1 && request.resource.data.kb <= 20000;
+      // no update, no delete from a client
+    }
+
+    // v3.48 AUTO-SENT PLAY DATA: the admin switch, config/{id} (the game reads config/recs = {on, every} when a game starts).
+    // GET: anyone (signed in or not; the switch is not secret). LIST: no one. WRITE: only the admin (reportsAdmin()), the keys on (bool) and every (int 1 to 20), and v3.50 rep (int 1 to 20, optional).
+    match /config/{id} {
+      allow get: if true;
+      allow create, update: if reportsAdmin()
+        && request.resource.data.keys().hasOnly(['on','every','rep'])
+        && request.resource.data.keys().hasAll(['on','every'])
+        && request.resource.data.on is bool
+        && request.resource.data.every is int && request.resource.data.every >= 1 && request.resource.data.every <= 20
+        && (!('rep' in request.resource.data) || (request.resource.data.rep is int && request.resource.data.rep >= 1 && request.resource.data.rep <= 20));
+      // no delete, no list
+    }
+
+    // ---------- everything else ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

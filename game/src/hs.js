@@ -1,0 +1,197 @@
+/* ---------- v2.53 THE MENUS. HOME is the old title screen (#ttl) made permanent: PIXEL PIGSKIN over a field strip, CONTINUE inside the team-color card of the last-played league, then MY LEAGUES, NEW LEAGUE, EXHIBITION, PLAYBOOK, HOW TO PLAY, SETTINGS. A tap closes it (show() hides it) and opens the screen; every home screen has a HOME button in its header (sh.js, data-shh). UI.hm = "the screen was opened from HOME" (no league menu, a plain header); inside a league the header is the team-color card and the league menu has seven items.
+   This file holds: the team-color helpers, the league cards (MY LEAGUES and CONTINUE), SETTINGS with its four tabs (GAME, DISPLAY, DEVICE, LEAGUE), the openers for HOME and the home destinations. Nothing here writes a save except the LEAGUE tab (rename / delete) which uses the old calls. ---------- */
+const HS={set:'game',ren:false,del:false,home:false};
+/* v3.37 DEVELOPER SWITCH: seven taps on the version number on HOME within about 3 seconds toggle DEVELOPER MODE (localStorage pp_dev, per device, default OFF). OFF hides the testing tools: DEFENSE ONLY (TEST), the difficulty detail rows, UPDATE SAVES. It touches no save, league or cloud data. */
+const DEV_KEY='pp_dev',DEV_T={n:0,t:0};
+function devOn(){try{return localStorage.getItem(DEV_KEY)==='1'}catch(e){return false}}
+function devTap(){const now=Date.now();if(!DEV_T.t||now-DEV_T.t>3000){DEV_T.t=now;DEV_T.n=0}DEV_T.n++;
+ if(DEV_T.n>=7){DEV_T.n=0;DEV_T.t=0;const v=!devOn();try{localStorage.setItem(DEV_KEY,v?'1':'0')}catch(e){}
+  try{recToast('DEVELOPER MODE '+(v?'ON':'OFF'))}catch(e){}try{ttlShow(true)}catch(e){}return v}return null}
+/* v3.37: a team name never breaks mid-word. It wraps at spaces (CSS); if one word is still wider than the card the text shrinks a step at a time (never below 9px). */
+function hsFitAll(){try{document.querySelectorAll('#top .ttl b').forEach(el=>{if(!el.offsetParent)return;el.style.fontSize='';let n=0,fs=parseFloat(getComputedStyle(el).fontSize)||12;while(n++<6&&el.scrollWidth>el.clientWidth+1&&fs>10){fs-=1;el.style.fontSize=fs+'px'}})}catch(e){}   /* v3.46: a long league name shrinks (down to 10 px) before it is cut */
+ try{document.querySelectorAll('#app .hsc .hst,#app .hsk b,#app .xps span').forEach(el=>{if(!el.offsetParent)return;el.style.fontSize='';let n=0,fs=parseFloat(getComputedStyle(el).fontSize)||12;while(n++<8&&el.scrollWidth>el.clientWidth+1&&fs>9){fs-=1;el.style.fontSize=fs+'px'}})}catch(x){}}
+let hsFitT=0;try{new MutationObserver(()=>{clearTimeout(hsFitT);hsFitT=setTimeout(hsFitAll,30)}).observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(x){}
+document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('#ttl .hsv'))devTap()}catch(x){}});   /* home = SETTINGS was opened from HOME (no LEAGUE tab) */
+const hsInk=c=>{try{return cRat(c,'#ffffff')>=cRat(c,'#10131c')?'#ffffff':'#10131c'}catch(e){return'#ffffff'}};   /* white or dark text, whichever reads better on the team's primary color */
+const hsVars=col=>{const c=(col&&col.c)||'#3b7cff',d=(col&&col.d)||'#163a8c';return`--tcp:${c};--tcs:${d};--tci:${hsInk(c)}`};
+/* one league's card facts (team, league, week, record, kind, colors) from its index entry: the open league is read live, any other from its save (cached by the time it was written) */
+const HS_C={};
+function hsInfo(e){
+ const k=e.id+'|'+(e.upd||0)+'|'+(S&&S.id===e.id?'live':'');if(!(S&&S.id===e.id)&&HS_C[k])return HS_C[k];
+ let d=S&&S.id===e.id?S:null;if(!d){try{d=parseSave(lsGet(SLOT+e.id))}catch(x){d=null}}
+ let col=COLORS[0],wk='SEASON '+e.season;
+ if(d){try{const L=d.lg||(d.std?stdView(d):null);col=L&&L.teams&&L.teams[L.me|0]?L.teams[L.me|0].col:(d.col||COLORS[d.ci|0]);if(L)wk=d.phase==='reg'||d.phase==null?'WEEK '+(((d.week|0)||0)+1):'PLAYOFFS'}catch(x){}}
+ const r={team:e.team,league:e.name,wk,rec:e.w+'-'+e.l+(e.t?'-'+e.t:''),tag:e.lk?'LINKED':/CLASSIC/.test(e.fmt||'')?'SIMPLE':e.dp==='full'?'FULL':'STANDARD',col,id:e.id};
+ if(!(S&&S.id===e.id))HS_C[k]=r;return r}
+const hsSub=i=>sc(hmEsc(i.league))+' · '+sc(i.wk+' · '+i.rec).replace(/ /g,'\u00a0');   /* v3.37: the week and the record stay together (no break inside "week 1 · 0-0") */
+const hsLastIdx=ix=>(ix||rdVis()).slice().sort((p,q)=>(q.upd||0)-(p.upd||0))[0]||null;
+/* a team-color league card; the tag is only for MY LEAGUES */
+function hsCard(e,attr,tag){const i=hsInfo(e);
+ return`<button type="button" class="hsc" ${attr}="${e.id}" style="${hsVars(i.col)}"><span class="hst">${hmEsc(i.team)}</span><span class="hsl">${hsSub(i)}</span>${tag?(acIsMine(e)?`<span class="hsg">IN YOUR ACCOUNT · ${acMark(e)}</span>`:`<span class="hsg">${i.tag}</span><span class="hsm">${acMark(e)}</span>`):''}</button>`}   /* the marker is the v2.43 one: ON THIS PHONE, or ON THIS PHONE - IN YOUR ACCOUNT for a linked league in the account */
+/* v3.37 MY LEAGUES: a big team-color card per league: team, league, format and where it is saved, the record and the place in the division, the next game. Only what the save already stores. */
+const hsOrd=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10<4?n%10:0]);
+function hsMore(e){
+ try{
+  let d=S&&S.id===e.id?S:null;if(!d){try{d=parseSave(lsGet(SLOT+e.id))}catch(x){d=null}}
+  if(!d)return{place:'',next:''};
+  const L=d.lg||(d.std?stdView(d):null);if(!L||!L.teams)return{place:'',next:''};
+  const me=L.me|0,t=L.teams[me],R=L.rec||[],g=r=>r?(r.w||0)+(r.l||0)+(r.t||0):0;
+  let place='';
+  if(R[me]&&g(R[me])>0){
+   const multi=L.div&&L.div.length>1&&t.div!=null,same=L.teams.map((x,i)=>i).filter(i=>L.teams[i].conf===t.conf&&(!multi||L.teams[i].div===t.div));
+   const pct=i=>{const r=R[i]||{};return g(r)?((r.w||0)+.5*(r.t||0))/g(r):0},df=i=>((R[i]||{}).pf||0)-((R[i]||{}).pa||0);
+   same.sort((a,b)=>pct(b)-pct(a)||df(b)-df(a)||a-b);
+   const nm=multi?L.div[t.div]:(L.conf&&L.conf[t.conf])||'';
+   place=hsOrd(same.indexOf(me)+1)+(nm?' in '+String(nm).toLowerCase().replace(/(^|[ -])([a-z])/g,(m,a,b)=>a+b.toUpperCase()):'')}
+  let next='';
+  if(d.over)next='Season complete';
+  else if(d.phase==='playoff')next='Playoffs';
+  else{
+   let opp=-1,home=null;
+   if(d.std){const c=lnCur(d);if(c){opp=c.opp;home=c.home;if(c.po)next='Playoffs'}}
+   else if(d.lg&&d.lg.sched&&d.lg.sched[d.week|0]){for(const p of d.lg.sched[d.week|0]){if(p[0]===me){opp=p[1];home=true}else if(p[1]===me){opp=p[0];home=false}}}
+   if(!next&&opp>=0&&L.teams[opp])next='Week '+(((d.week|0)||0)+1)+' · '+(home===false?'at ':'vs ')+L.teams[opp].name}
+  return{place,next}
+ }catch(x){return{place:'',next:''}}}
+function hsBig(e,attr){const i=hsInfo(e),m=hsMore(e);
+ return`<button type="button" class="hsc hsb" ${attr}="${e.id}" style="${hsVars(i.col)}"><span class="hst">${hmEsc(i.team)}</span><span class="hsl">${sc(hmEsc(i.league))}</span><span class="hsr">${hmEsc(i.rec)}${m.place?' · '+hmEsc(m.place):''}</span>${m.next?`<span class="hsn">${hmEsc(m.next)}</span>`:''}<span class="hsm">${acIsMine(e)?'IN YOUR ACCOUNT':i.tag} · ${acMark(e)}</span></button>`}
+/* ----- HOME ----- */
+/* v2.67: HOME shows who is signed in (or a SIGN IN button, only where signing in works) and the version */
+const hsAcctInner=()=>{try{const em=acEmail();if(ACC.busy)return`<span class="sm">${sc('WORKING...')}</span>`;if(em)return`<span class="sm">${acWho(em)}</span>`;   /* v3.55: the e-mail keeps its own case */if(acOk())return`${ACC.fail?`<span class="hsaf" role="alert"><span class="hsafl">${hmEsc(ACC_FAILTXT)}</span><span class="hsafs">Sign-in didn't finish. Try Safari or Chrome.</span><button class="hsax" data-ac="fx" aria-label="Close this message">X</button></span>`:''}<button class="btn xs alt" data-ac="in">SIGN IN WITH GOOGLE</button>`}catch(e){}return''};   /* v3.51: a redirect sign-in that came back signed out says so on HOME */
+function ttlShow(force){try{if(OL.pre)return;if(!force&&(navigator.webdriver||/jsdom/i.test(navigator.userAgent))&&!window.__TITLE)return;
+  const e=ttlEl(),ix=rdVis(),last=hsLastIdx(ix),n=ix.length,pulse=xhQsPulse(),pn=tutPlayNow();   /* v3.40: PLAY NOW on a phone with no leagues until the tutorial was done or skipped */
+  const ci=last?hsInfo(last):null;
+  e.innerHTML=`<div class="ttw">${olHomeCard()}<h1 class="ttn">PIXEL PIGSKIN</h1><div class="tts">FOOTBALL</div>${foHomeHtml()}
+  ${ci?`<div class="hsk" style="${hsVars(ci.col)}"><div class="hskt"><b>${hmEsc(ci.team)}</b><small>${hsSub(ci)}</small></div><button class="btn" data-tt="cont">CONTINUE</button></div>`:''}
+  ${pn?'<button class="btn ttnow" data-tt="now">PLAY NOW</button>':''}<div class="ttb${pn?' ttsm':''}"><button class="btn alt" data-tt="lg">MY LEAGUES</button><button class="btn alt" data-tt="new">NEW LEAGUE</button><button class="btn${n||pn?' alt':''}${pulse&&!pn?' qsp':''}" data-tt="ex">EXHIBITION</button>${styHidden('book')?'':'<button class="btn alt" data-tt="pb">PLAYBOOK</button>'}<button class="btn alt" data-tt="help">HOW TO PLAY</button><button class="btn alt" data-tt="set">SETTINGS</button></div>
+  ${pbAskHtml()}<div class="hsf"><span class="hsa">${hsAcctInner()}</span><span class="hsv sm">${sc('V'+APP_VERSION)}${devOn()?' <b class="devm">DEV</b>':''}</span></div></div>`;
+  e.classList.add('on');foPaintAll(e);try{acWarmSoon()}catch(x){}   /* v3.54: get sign-in ready after HOME is drawn */
+  const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}catch(x){}}
+function openHome(){try{if(S&&!S.sbx)save()}catch(e){}UI.hm=true;HOME.tab=rdVis().length?'lg':'new';HOME.del=null;HOME.join=null;HOME.ret=null;renderHome();show('menu');ttlShow(true)}
+/* the home destinations: each one hides HOME (show() does), marks the screen as a home screen (UI.hm) and opens the same screen the league menu uses */
+function hmOpen(k){ttlHide();UI.hm=true;HOME.del=null;HOME.join=null;HOME.ret=null;
+ if(k==='lg'||k==='new'){HOME.tab=k;renderHome();show('menu')}
+ else if(k==='ex')xexOpen();
+ else if(k==='pb'){hsEnsureS();BOK.sub='bo';openBook()}
+ else if(k==='help')openHelp();
+ else if(k==='set'){HS.set='game';HS.home=true;openSet()}
+ try{const b=document.querySelector('#top button[data-shh]');if(b)b.focus({preventScroll:true})}catch(e){}}
+function ttlGo(a){try{
+ if(a==='now'){tutGo();return}   /* v3.40 */
+ if(a==='cont'){ttlHide();const ix=rdVis().slice().sort((p,q)=>(q.upd||0)-(p.upd||0));if(!ix.length){hmOpen('new');return}
+  let id=ix[0].id,g=false;for(const e of ix){if(gsHas(e.id)){id=e.id;g=true;break}}
+  hmPlay(id);if(g)gsResume();return}
+ if(a==='ex'){try{lsSet(QS_KEY,'1')}catch(x){}}   /* the first-launch pulse stops after the first tap */
+ hmOpen(a)}catch(x){try{openMenu()}catch(y){}}}
+/* the PLAYBOOK on HOME needs a league object to hang the designer on when no league is open: a throwaway one (never saved), like the exhibition's */
+function hsEnsureS(){if(S)return;try{S=lgNew(lgMake('PLAYBOOK','NFL'),0,true);S.sbx=1}catch(e){}}
+/* EXHIBITION: from a league it is set to that league, from HOME to the league last played (or a built-in set with no league) */
+function xexOpen(){
+ try{const sv=xhSaved();if(!UI.hm&&S&&S.id&&sv.some(e=>e.id===S.id)){if(XH.src!==S.id){XH.src=S.id;XH.me=null;XH.opp=null}}
+  else if(UI.hm){const l=hsLastIdx(sv);if(l&&sv.some(e=>e.id===l.id)&&XH.src!==l.id){XH.src=l.id;XH.me=null;XH.opp=null}else if(!l&&XH.src!=='NFL'&&XH.src!=='COL'){XH.src='NFL';XH.me=null;XH.opp=null}}}catch(e){}
+ HOME.tab='ex';HOME.del=null;show('xex');renderHome()}
+/* ----- SETTINGS: GAME, DISPLAY, DEVICE and (inside a league) LEAGUE ----- */
+const hsHasLg=()=>!HS.home&&!!(S&&!S.sbx);
+const hsSetTabs=()=>[['game','GAME'],['disp','DISPLAY'],['dev','DEVICE'],...(hsHasLg()?[['lg','LEAGUE']]:[])];
+/* v2.94 AI TRAINING: how fast the other teams improve = rules.up.aiPct (LOW 0.5, NORMAL 0.8, HIGH 1.0). A local league can change it; a linked or account league shows it (its rules live in the cloud copy). */
+const AIT=[['LOW',0.5],['NORMAL',0.8],['HIGH',1]];
+const aiLevel=s=>{const u=s&&s.std&&s.std.rules&&s.std.rules.up;if(!u)return null;return(AIT.reduce((b,x)=>Math.abs(x[1]-u.aiPct)<Math.abs(b[1]-u.aiPct)?x:b,AIT[1]))[0]};
+const aiRow=s=>{const lv=aiLevel(s);if(!lv)return'';const hint=`<div class="sm spdn">${sc(`HOW FAST THE OTHER TEAMS IMPROVE.${s.lnk?' SET WHEN THE LEAGUE WAS MADE.':''}`)}</div>`;
+ return`<div class="stw"><div class="row"><span class="sm">${sc(`AI TRAINING`)}</span>${s.lnk?`<span class="sm">${sc(lv)}</span>`:AIT.map(x=>`<button class="btn xs ${lv===x[0]?'sel':'alt'}" data-ai="${x[0]}" aria-pressed="${lv===x[0]}">${x[0]}</button>`).join('')}</div>${hint}</div>`};
+/* v3.43 AGING ON / OFF for the open league (lg-std 1.10 setAging). Changed between seasons only (before the season's first game); a linked league shows it. */
+const ageRow=s=>{if(!s||!s.std||!s.std.rules)return'';const on=s.std.rules.age!==false,can=!s.lnk&&s.phase==='reg'&&(s.week|0)===0&&!s.over;
+ return`<div class="stw agw"><div class="row"><span class="sm">${sc(`AGING`)}</span>${can?[[1,'ON'],[0,'OFF']].map(([v,t])=>`<button class="btn xs ${on===!!v?'sel':'alt'}" data-ag="${v}" aria-pressed="${on===!!v}">${t}</button>`).join(''):`<span class="sm">${on?'ON':'OFF'}</span>`}</div><div class="sm spdn">${on?'Players grow, peak, decline and retire.':'Players keep their age and ratings every season and nobody retires.'}${can?'':s.lnk?' Set when the league was made.':' You can change it between seasons.'}</div></div>`};
+function hsLgBody(){
+ const s=S;let h=`<div class="card hbw"><h3>THIS LEAGUE</h3>
+ <div class="stw"><div class="row"><span class="sm">${sc(`DRIVE`)}</span><button class="btn xs ${s.flip!==false?'alt':'sel'}" data-dir="0">RIGHT &gt;</button><button class="btn xs ${s.flip!==false?'sel':'alt'}" data-dir="1">&lt; LEFT</button></div><div class="sm spdn">${sc(`WHICH WAY YOUR OFFENSE DRIVES ON SCREEN.`)}</div></div>
+ <div class="stw"><div class="row"><span class="sm">${sc(`LEVEL`)}</span><button class="btn xs alt" data-dl="-1">-</button><span class="sm">${sc(`${DIFF0()} ${dName()}`)}</span><button class="btn xs alt" data-dl="1">+</button></div><div class="sm spdn">${sc(`HOW HARD THE OPPONENT PLAYS. IT COUNTS FOR THE RECORD.`)}</div></div>
+ ${devOn()?`<div class="stw"><div class="row"><span class="sm">${sc(`DEFENSE`)}</span><button class="btn xs alt" data-dd="-1">-</button><span class="sm">${sc(DD()>0?'+'+DD():DD()===0?'0 NORMAL':String(DD()))}</span><button class="btn xs alt" data-dd="1">+</button></div><div class="sm spdn">${sc(`HOW GOOD YOUR DEFENDERS ARE, -5 TO +5. + MAKES THEM FASTER, QUICKER TO REACT AND BETTER AT THE PASS RUSH. - MAKES THEM WORSE. 0 IS THE NORMAL GAME. IT DOES NOT CHANGE HOW MUCH THE OTHER TEAM SCORES.`)}</div></div>`:''}   ${''/* v3.55: DEFENSE and OPPONENT DRIVES are tuning rows: developer switch only */}
+ ${s.std?`<div class="stw"><div class="row"><span class="sm">${sc(`RELIEF`)}</span><button class="btn xs ${stdRelief()?'sel':'alt'}" data-rl="1">ON</button><button class="btn xs ${stdRelief()?'alt':'sel'}" data-rl="0">OFF</button></div><div class="sm spdn">${sc(`EASIER GAMES FOR A WEAK TEAM: IF YOUR TEAM IS WEAKER THAN THE LEAGUE AVERAGE, THE OPPONENT PLAYS A LITTLE WEAKER. TAKES EFFECT AT THE NEXT DRIVE.`)}</div></div>`:''}
+ ${aiRow(s)}
+ ${ageRow(s)}
+ ${kpRow(s)}
+ ${devOn()?`<div class="stw"><div class="row"><span class="sm">${sc(`OPPONENT DRIVES`)}</span><button class="btn xs ${drvPref()?'sel':'alt'}" data-dv="1" aria-pressed="${drvPref()}">NEW</button><button class="btn xs ${drvPref()?'alt':'sel'}" data-dv="0" aria-pressed="${!drvPref()}">CLASSIC</button></div><div class="sm spdn">${sc(`NEW PLAYS THE OPPONENT LIKE A REAL TEAM: A PASSING TEAM THROWS, A RUNNING TEAM RUNS. CLASSIC IS THE OLD WAY. STARTS WITH YOUR NEXT GAME.`)}</div></div>`:''}
+ <div class="stw"><div class="row"><span class="sm">${sc(`QUARTER`)}</span>${[60,90,150].map(q=>`<button class="btn xs ${s.qLen===q?'sel':'alt'}" data-q="${q}">${q}S</button>`).join('')}</div><div class="sm spdn">${sc(`HOW LONG EACH QUARTER RUNS.`)}</div></div></div>`;
+ if(s.lnk)h+=`<div class="card hbw"><h3>LINKED LEAGUE</h3><p class="sm">${sc(`JOIN CODE ${hmEsc(s.lnk.code)}`)}</p><p class="sm">${sc(`LAST SYNCED ${lnClock(s.lnk.lastSync)}`)}</p><div class="row">${lnBtn('sync','SYNC NOW','xs alt',LNK.busy?'disabled':'')}${LNK.sure==='leave'?lnBtn('leave2','SURE? LEAVE','xs alt')+lnBtn('leave0','NO','xs alt'):lnBtn('leave','LEAVE LEAGUE','xs alt')}</div></div>`;
+ if(s.std&&s.std.dp==='std'&&!s.lnk)h+=xoUpCard();   /* v2.60: UPGRADE TO FULL */
+ const rn=HS.ren&&!s.lnk;
+ h+=`<div class="card hbw"><h3>THIS LEAGUE'S SAVE</h3>${rn?`<div class="row"><span class="sm">${sc(`NEW NAME`)}</span><input id="rnn" maxlength="16" value="${hmEsc(lgNameOf(s))}" style="width:13em" aria-label="League name"><button class="btn xs" data-hs="rensave">SAVE</button><button class="btn xs alt" data-hs="rencancel">CANCEL</button></div>`
+  :`<div class="row">${s.lnk?'':'<button class="btn alt" data-hs="ren">RENAME</button>'}${s.lnk||!(s.lg&&s.lg.teams)?'':'<button class="btn alt" data-hs="cpy">COPY LEAGUE</button>'}<button class="btn alt" data-bk="hubfile">SAVE TO A FILE</button>${devOn()?'<button class="btn alt" data-bk="hubexp">BACK UP (CODE OR FILE)</button>':''}<button class="btn alt" data-hs="del">${HS.del?'SURE? DELETE LEAGUE':'DELETE LEAGUE'}</button>${HS.del?'<button class="btn alt" data-hs="delno">NO</button>':''}${acCanMove(s)?`<button class="btn alt" data-hs="acsv" ${ACC.mv?'disabled':''}>${HS.acSure?'SURE? SAVE TO MY ACCOUNT':'SAVE TO MY ACCOUNT'}</button>`:''}</div>${HS.acMsg?`<div class="sm spdn" role="status">${sc(hmEsc(HS.acMsg))}</div>`:''}${!s.lnk&&s.std&&acEmail()&&!acCanMove(s)?`<div class="sm spdn">${sc('A LEAGUE CAN GO TO YOUR ACCOUNT BEFORE ITS FIRST GAME. THIS ONE STAYS ON THIS PHONE (KEEP A BACKUP CODE).')}</div>`:''}<div class="sm spdn">${sc(`A FILE BACKUP HOLDS THIS LEAGUE. DELETING IT CANNOT BE UNDONE.${s.lnk&&s.lnk.code&&lnIsCommish(s)?' IT IS ALSO REMOVED FROM YOUR ACCOUNT, AND ITS JOIN CODE STOPS WORKING.':''}`)}</div>`}</div>`;
+ return h}
+const lgNameOf=s=>{try{const L=s.lg||(s.std?stdView(s):null);return L?L.name:s.name}catch(e){return s.name}};
+/* v3.57 SETTINGS MADE FRIENDLY: presentation only. The rows are built as before (every key, value and handler unchanged); stgPretty then groups them into cards,
+   gives each row one short line (the full text behind (i)), turns OFF/ON rows into switches (the original buttons stay, hidden, and the switch clicks them),
+   puts labels in sentence case, drops "Takes effect at once." and the per-tab "saved on this phone" note (one "Saved on this device." line at the bottom). */
+const STG_SHORT={sty:v=>({casual:'Just play: kicks and upgrades are automatic.',standard:'You kick, call timeouts and spend upgrades.',coach:'Everything: call defense, all plays and numbers.'})[v],
+ spd:'1 is slowest, 10 is full speed.',kk:v=>v==='AUTO'?'Extra points and field goals kick themselves.':'You aim every kick.',ua:v=>v==='AUTO'?'The coach spends your credits after each game.':'You spend your credits on upgrades.',
+ ct:'Starter is a short list. All plays is the whole book.',dcs:'You pick a defense when they get the ball.',dfx:'Basic has 14 defenses. Advanced adds 29.',dcall:'What each snap starts with.',
+ to:'3 timeouts a half, called from the MENU.',dt:'The banner names the play and the tackler.',rec:'Records one game of play data, then turns off.',rta:'After each game: too easy, right or too hard?',
+ sn:'A line on how the opponent likes to play.',hlo:'Keeps your 3 best plays to watch after the game.',sq:'Sends game stats to the owner. No saves.',
+ fl:'Clean turf, or worn grass down the middle.',fm:'What is painted faintly at midfield.',fe:'The pattern in the end zones.',fx:'Rain only changes the look.',pv:'A short zoomed-out look at the park.',
+ hx:'A tackled player flashes and the field shakes.',af:'Fixes a jersey clash, from the next kickoff.',th:'Menus only. Phone follows your phone.',snd:'Cheers and beeps.',bz:'A little buzz on big plays.',
+ up:'Plays sideways while the phone is upright.',zl:'Stops pinch zoom on the game.',dir:'Which way your offense drives on screen.',dl:'How hard the opponent plays.',dd:'Your defenders, -5 to +5. 0 is normal.',
+ rl:'Easier games for a weak team. Next drive.',ai:'How fast the other teams improve.',ag:v=>v==='0'?'Ages and ratings stay. Nobody retires.':'Players grow, peak, decline and retire.',
+ kp:v=>v==='all'?'You manage the whole roster.':'You manage 10 key players.',dv:'New: opponents play to their style. Next game on.',q:'How long each quarter runs.'};
+const STG_GROUPS={game:[['HOW YOU PLAY',['sty','spd','kk','ua']],['PLAY CALLING',['ct','dcall','dcs','dfx']],['EXTRAS',['to','dt','sn','hlo']],['HELP IMPROVE THE GAME',['rta','rec','sq','*'],'These send nothing unless you turn them on.']],
+ disp:[['FIELD',['fl','fm','fe','fx','pv']],['EFFECTS',['hx','af']],['SCREEN AND SOUND',['th','snd','bz','*']]],
+ dev:[['THIS DEVICE',['up','zl','*']]],lg:[["THIS LEAGUE'S GAMES",['dl','q','dir','dd']],['TEAMS',['kp','ag','ai','rl','dv','*']]]};
+const stgKey=w=>{if(w.classList.contains('acw'))return'ac';for(const c of w.querySelectorAll('button,input,select'))for(const a of c.attributes)if(a.name.startsWith('data-')){const k=a.name.slice(5);return k==='v24'?String(a.value).replace(/\d$/,''):k}return''};
+const stgLabel=t=>{t=String(t||'').trim();const w=t.split(' ').map(x=>/^(AI|QB|RB|WR|TE|MENU|DL|LB|DB|XP)$/.test(x)?x:x.toLowerCase()).join(' ');return w.charAt(0).toUpperCase()+w.slice(1)};
+const stgSel=w=>{const b=[...w.querySelectorAll('button')].find(x=>!x.classList.contains('alt')&&x.dataset&&Object.keys(x.dataset).length);if(!b)return'';const k=Object.keys(b.dataset)[0];return String(b.dataset[k]).replace(/^(to|sn|hx)/,'')};
+const stgTx=x=>String(x.textContent||'').replace(/[^A-Z]/g,'');
+function stgRow(w){const key=stgKey(w),row=w.querySelector('.row'),lab=row&&row.querySelector('.sm');w.dataset.sk=key;
+ if(lab&&!lab.classList.contains('stl')){lab.textContent=stgLabel(lab.textContent);lab.classList.add('stl')}
+ const d=w.querySelector('.spdn');
+ if(d){const full=d.textContent.replace(/\s*Takes effect at once\.?/gi,'').trim();let sh=STG_SHORT[key];if(typeof sh==='function')sh=sh(stgSel(w));
+  if(sh&&sh!==full&&row){d.textContent=sh;const f=document.createElement('div');f.className='sm spdn stfull';f.hidden=true;f.textContent=full;d.after(f);
+   const i=document.createElement('button');i.type='button';i.className='stI';i.setAttribute('aria-expanded','false');i.setAttribute('aria-label','More about '+(lab?lab.textContent:key));i.innerHTML='<i>i</i>';(lab||row.firstChild).after(i)}
+  else d.textContent=full;if(!d.textContent)d.remove()}
+ const bs=row?[...row.querySelectorAll('button:not(.stI)')]:[];
+ if(bs.length===2&&bs.every(x=>/^(ON|OFF)$/.test(stgTx(x)))){const on=bs.find(x=>stgTx(x)==='ON'),sp=document.createElement('span');sp.className='tgo';sp.hidden=true;bs[0].before(sp);bs.forEach(x=>sp.appendChild(x));
+  const t=document.createElement('button');t.type='button';t.className='tgl';t.setAttribute('role','switch');t.setAttribute('aria-checked',String(!on.classList.contains('alt')));t.setAttribute('aria-label',lab?lab.textContent:key);t.innerHTML='<i></i>';sp.after(t)}}
+function stgPretty(html,t,inGame){try{if(typeof document==='undefined')return html;const T=document.createElement('template');T.innerHTML=html;const R=T.content;
+ R.querySelectorAll('.tabnote').forEach(x=>x.remove());
+ R.querySelectorAll('.stw').forEach(stgRow);
+ const G=STG_GROUPS[t];
+ if(G){const rows=[...R.querySelectorAll('.stw')].filter(w=>w.dataset.sk!=='ac'),used=new Set(),cards=[];
+  const anchor=document.createElement('div');anchor.className='stgs';
+  const first=rows[0];if(first){const host=first.closest('.card')||first.closest('.stg')||first;host.before(anchor)}else R.appendChild(anchor);
+  for(const [title,keys,note] of G){const mine=[];for(const k of keys){if(k==='*')rows.forEach(w=>{if(!used.has(w)&&!G.some(g=>g[1].includes(w.dataset.sk))){used.add(w);mine.push(w)}});else rows.forEach(w=>{if(!used.has(w)&&w.dataset.sk===k){used.add(w);mine.push(w)}})}
+   if(!mine.length)continue;const c=document.createElement('div');c.className='card hbw stc';c.dataset.sg=title;c.innerHTML=`<h3 class="sth">${title}</h3>${note?`<div class="sm stn">${note}</div>`:''}`;mine.forEach(w=>c.appendChild(w));anchor.appendChild(c)}
+  R.querySelectorAll('.stg').forEach(x=>{if(!x.querySelector('.stw')&&!x.textContent.trim())x.remove()});
+  R.querySelectorAll('.card').forEach(x=>{if(!x.classList.contains('stc')&&x.querySelector('h3')&&!x.querySelector('.stw,.row,.stk,p,.sm:not(h3)')&&x.children.length===1)x.remove()})}
+ if(t==='dev'){const ac=[...R.querySelectorAll('.card h3')].find(h=>/YOUR ACCOUNT/.test(h.textContent));if(ac){ac.textContent='ACCOUNT';ac.classList.add('sth');ac.parentNode.classList.add('stc');ac.parentNode.dataset.sg='ACCOUNT'}
+  const st=R.querySelector('.stgs');if(st&&ac){ac.parentNode.after(st)}
+  const hk=[...R.querySelectorAll('.stk')].find(x=>x.querySelector('[data-hs="help"],[data-rp="open"]'));
+  if(hk){const c=document.createElement('div');c.className='card hbw stc';c.dataset.sg='HELP';c.innerHTML='<h3 class="sth">HELP</h3>';const v=[...R.querySelectorAll('p.sm')].find(p=>/^Version|^VERSION/i.test(p.textContent.trim()));(st||hk).after(c);c.appendChild(hk);if(v)c.appendChild(v)}}
+ if(t==='lg'){const sv=[...R.querySelectorAll('.card h3')].find(h=>/SAVE$/.test(h.textContent.trim()));if(sv){const c=sv.parentNode,row=c.querySelector('.row');c.classList.add('stc');c.dataset.sg="THIS LEAGUE'S SAVE";sv.classList.add('sth');
+   if(row&&!row.querySelector('input')){const by=s=>row.querySelector(s);const order=['[data-hs="acsv"]','[data-hs="ren"]','[data-hs="cpy"]','[data-bk="hubexp"]','[data-hs="del"]','[data-hs="delno"]'];order.forEach(s=>{const b=by(s);if(b)row.appendChild(b)});const del=by('[data-hs="del"]');if(del)del.classList.add('dgr')}}
+  const up=R.querySelector('[data-hs="upg"]');const uc=up&&up.closest('.card');if(uc)R.appendChild(uc)}
+ if(t!=='lg'){const n=document.createElement('p');n.className='sm stsv';n.textContent='Saved on this device.';R.appendChild(n)}
+ const o=document.createElement('div');o.appendChild(R);return o.innerHTML}catch(e){try{errPush&&errPush('stgPretty '+e)}catch(x){}return html}}
+document.addEventListener('click',e=>{try{const i=e.target.closest&&e.target.closest('.stI');if(i){const w=i.closest('.stw'),f=w&&w.querySelector('.stfull');if(f){f.hidden=!f.hidden;i.setAttribute('aria-expanded',String(!f.hidden))}return}
+ const t=e.target.closest&&e.target.closest('.tgl');if(!t)return;const sp=t.previousElementSibling;if(!sp||!sp.classList.contains('tgo'))return;const bs=[...sp.children],on=bs.find(x=>stgTx(x)==='ON'),off=bs.find(x=>stgTx(x)==='OFF');
+ const isOn=!on.classList.contains('alt');(isOn?off:on).click();const sync=()=>{try{if(t.isConnected)t.setAttribute('aria-checked',String(!on.classList.contains('alt')))}catch(x){}};sync();setTimeout(sync,0);setTimeout(sync,150)}catch(x){}});
+function hsSetBody(t,inGame){return stgPretty(hsSetBody0(t,inGame),t,inGame)}
+function hsSetBody0(t,inGame){
+ const tab=h=>`<p class="sm tabnote">${sc(h)}</p>`;   /* v2.71 B4: one plain line per tab instead of a THIS PHONE chip on every row (every row on these tabs is a per-device setting with its own localStorage key) */
+ /* v3.37: the in-game MENU > SETTINGS draws these same tabs (inGame: no account, cloud or maintenance cards, no screens that would leave the game) */
+ if(t==='game')return tab('Everything on this tab is saved on this phone only.')+`<div class="stg">${[styRow(),spdRow(),kkRow(),uaRow(),ctRow(),styShow('dc',dcRow()),...(S?[styShow('dfx',dfxRow()),styShow('dcall',dcallRow())]:[]),styShow('to',v24Row('to')),styShow('dt',dtRow()),recRow(),pdaRow(),rtRow(),styShow('sn',v24Row('sn')),hlRow(),sqRow()].join('')}</div>${inGame?dfCard():''}`;   /* v3.41: PLAY STYLE first; a style only hides rows (sy.js) */
+ if(t==='dev'&&inGame)return tab('The settings below are saved on this phone only.')+`<div class="stg">${[upRow(),zlRow()].join('')}</div>${OL.on&&G&&G.online?`<div class="stk"><button class="btn alt" data-rp="open">SEND REPORT</button></div>`:''}`;
+ if(t==='disp')return tab('Everything on this tab is saved on this phone only.')+`<div class="stg">${[flRow(),pvRow(),v24Row('hx'),afRow(),thRow(),sndRow(),bzRow()].join('')}</div>`;
+ if(t==='dev')return`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}<div class="row"><button class="btn xs alt" data-cg="open">SAVES AND CODES</button></div></div>${tab('The settings below are saved on this phone only.')}<div class="stg">${[upRow(),zlRow()].join('')}</div><div class="stk"><button class="btn alt" data-hs="help">HOW TO PLAY</button><button class="btn alt" data-rp="open">SEND REPORT</button></div><p class="sm">${sc(`VERSION V${APP_VERSION}`)}</p>`;
+ return hsLgBody()}
+/* v2.79: UPDATE SAVES card (SETTINGS > DEVICE) */
+function svuCard(){let a;try{a=saveAudit()}catch(e){return''}
+ const kb=Math.round(a.chars/1000),n=a.old+a.extra+a.orphan;
+ let t;if(SVU.busy)t=SVU.msg||'UPDATING';
+ else if(SVU.last&&!n)t=SVU.last;
+ else if(!n&&!a.bad)t='ALL '+a.n+' SAVE'+(a.n===1?' IS':'S ARE')+' UP TO DATE.';
+ else t=(a.old?a.old+' OF '+a.n+' SAVES':'EXTRA COPIES')+' CAN BE BROUGHT UP TO DATE'+(kb>0?' (ABOUT '+kb+' KB FREED)':'')+'. SAME LEAGUES, SAME TEAMS, SAME RECORDS. NOTHING ABOUT HOW A LEAGUE PLAYS CHANGES.'+(a.bad?' '+a.bad+' SAVE'+(a.bad===1?' CANNOT':'S CANNOT')+' BE READ AND ARE LEFT ALONE.':'');
+ return`<div class="card hbw"><h3>SAVE MAINTENANCE</h3><p class="sm">${sc(t)}</p><div class="stk"><button class="btn alt" data-hs="svup"${SVU.busy||(!n)?' disabled':''}>UPDATE SAVES</button></div></div>`}
+function openSetIf(){try{if($('gset').classList.contains('on')&&HS.set==='dev')$('gset').innerHTML=hsSetBody('dev')}catch(e){}}
+function openSet(){
+ if(!hsSetTabs().some(x=>x[0]===HS.set))HS.set='game';
+ $('gset').innerHTML=hsSetBody(HS.set);
+ show('gset')}
+function hsSetTab(k){if(!hsSetTabs().some(x=>x[0]===k))return;HS.set=k;HS.ren=false;HS.del=false;HS.upg=false;openSet()}

@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Pigskin LIBRARY EXPERIMENTAL v0.1</title>
+<style>
+/* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
+:root{
+  --bg:#eef3fb; --panel:#ffffff; --panel2:#e6edf8; --line:#c3d0e6;
+  --text:#16213d; --muted:#51618a; --cream:#14306b; --sel:#1f5fd6; --ink:#ffffff; --focus:#1f5fd6; --yel:#ffc21a; --grn:#17803d; --amb:#b86e00; --red:#c62828;
+  --fs:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:var(--fs);line-height:1.45}
+#app{display:block;min-height:100vh}
+/* HQ 0.12: the current page = lighter navy, white text, a 4 px white bar on the outer edge. It wins over hover and focus (the text stays white). */
+#right{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh;align-self:stretch}
+main{flex:1;padding:22px 28px 30px;max-width:1180px;width:100%;margin:0 auto}
+footer{padding:10px 28px;color:var(--muted);font-size:.85em;border-top:1px solid var(--line)}
+h1{font-size:1.65em;margin:0 0 4px;letter-spacing:.04em;color:var(--cream)}
+h2{font-size:1.2em;margin:22px 0 8px;color:var(--cream);letter-spacing:.04em}
+h3{font-size:1em;margin:18px 0 6px;color:var(--muted);letter-spacing:.04em}
+p,.note{margin:6px 0}
+.note{color:var(--muted);font-size:.92em}
+.sub{color:var(--muted);margin-bottom:14px}
+button,select,textarea,input{font:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn{background:var(--panel2);color:var(--text);border:2px solid var(--line);padding:9px 16px;min-height:44px;cursor:pointer}
+.btn:hover{background:var(--line)}
+.btn.pri{background:var(--yel);color:#111;border-color:var(--yel);font-weight:700}
+.btn.pri:hover{background:#ffe55c}
+/* HQ 0.12: a selected choice (conference tabs, OFFENSE/DEFENSE, the playbook filters, the source buttons) = white fill, dark text. Yellow is only for the one action on a page and for what is yours. */
+.btn[aria-selected="true"],.btn[aria-pressed="true"],.btn[aria-selected="true"]:hover,.btn[aria-pressed="true"]:hover{background:#fff;color:var(--ink);border-color:#fff;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+select{background:var(--bg);color:var(--text);border:2px solid var(--line);padding:8px 10px;min-height:40px}
+textarea{width:100%;min-height:110px;background:var(--bg);color:var(--text);border:2px solid var(--line);padding:10px;
+  font-family:Consolas,Menlo,monospace;font-size:.85em;resize:vertical}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(24em,100%),1fr));gap:16px}
+.panel{background:var(--panel);border:2px solid var(--line);padding:16px}
+.panel h2{margin-top:0}
+.drop{border:2px dashed var(--line);padding:14px;text-align:center;color:var(--muted);margin-top:10px}
+.drop.over{border-color:var(--yel);color:var(--text)}
+.msg{padding:10px 14px;border:2px solid;margin:12px 0}
+.msg.err{border-color:var(--red);background:#3a1c26}
+.msg.warn{border-color:var(--amb);background:#3a2e14}
+.msg.ok{border-color:var(--grn);background:#17301f}
+.tag{display:inline-block;padding:0 .5em;border:2px solid var(--line);font-size:.75em;vertical-align:middle;letter-spacing:.06em;margin-left:6px;color:var(--text)}
+.tag.me{border-color:var(--yel);color:var(--yel)}
+.tag.st{border-color:var(--grn);color:var(--grn)}
+.tag.bk{color:var(--muted)}
+.tag.rt{border-color:var(--amb);color:var(--amb)}
+.tag.rd{border-color:var(--red);color:var(--red)}
+.tag.star{border-color:var(--cream);background:var(--cream);color:var(--ink);font-weight:700}
+.tag.hs{border-color:var(--line);color:var(--muted);margin-left:.4em}
+.wrap{overflow-x:auto}
+table.tbl{border-collapse:collapse;width:100%;background:var(--panel)}
+.tbl th,.tbl td{padding:.45em .7em;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th{background:var(--panel2);color:var(--muted);font-weight:600;font-size:.82em;letter-spacing:.04em;position:sticky;top:0}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.me td{background:#2b2a14}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:var(--panel2)}
+.tbl tr.sec td{background:var(--panel2);color:var(--cream);font-weight:700;letter-spacing:.05em}
+a.lnk,button.lnk{color:#9cc4ff;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 22px;margin:8px 0;background:var(--panel);padding:14px 18px;border:2px solid var(--line)}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0}
+.split{display:grid;grid-template-columns:17em minmax(0,1fr);gap:18px;align-items:start}
+.tlist{background:var(--panel);border:2px solid var(--line);max-height:76vh;overflow:auto}
+.tlist button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:8px 10px;min-height:40px;
+  background:none;color:var(--text);border:0;border-bottom:1px solid var(--line);cursor:pointer}
+.tlist button:hover{background:var(--panel2)}
+.tlist button.on{background:var(--sel);color:#fff;box-shadow:inset 4px 0 0 #fff;font-weight:700}
+.tlist .gh{padding:6px 10px;background:var(--panel2);color:var(--muted);font-size:.75em;letter-spacing:.06em}
+.sw{display:inline-block;width:22px;height:22px;border:2px solid #fff;vertical-align:middle;margin-right:6px}
+.big{font-size:1.4em;font-weight:700}
+.bar{display:inline-block;width:6em;height:.7em;background:var(--bg);border:1px solid var(--line);vertical-align:middle}
+.bar i{display:block;height:100%;background:var(--grn)}
+.cards{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+.card{background:var(--panel);border:2px solid var(--line);padding:10px 16px;min-width:110px}
+.card b{display:block;font-size:1.4em} .card span{color:var(--muted);font-size:.82em}
+details.key{margin-top:18px;background:var(--panel);border:2px solid var(--line);padding:8px 14px}
+details.key summary{cursor:pointer;color:var(--cream)}
+details.key dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 18px;margin:8px 0 2px}
+details.key dt{color:var(--cream)} details.key dd{margin:0;color:var(--muted)}
+pre{background:var(--panel);border:2px solid var(--line);padding:10px;overflow:auto;max-height:260px;font-size:.8em}
+pre.repbox{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Consolas,Menlo,monospace;font-size:.85em;max-height:70vh;padding:12px;margin:10px 0;user-select:text}
+/* big screens: larger type so it reads from across a room */
+@media (min-width:1500px){ :root{--fs:19px} }
+@media (min-width:1800px){ :root{--fs:21px} }
+/* narrow windows: the menu becomes a row on top */
+@media (max-width:1000px){
+  main{padding:14px 14px 22px}
+  .split{grid-template-columns:1fr}
+  .tlist{max-height:30vh}
+}
+@media (max-width:900px){
+  #app{flex-direction:column;align-items:stretch}
+  #right{min-height:0;align-self:auto}
+}
+
+/* v0.3: online parts */
+input[type=text]{background:var(--bg);color:var(--text);border:2px solid var(--line);padding:8px 10px;min-height:44px;font:inherit}
+input.code-in{text-transform:uppercase;letter-spacing:.2em;width:12.5em;max-width:100%;font-family:Consolas,Menlo,monospace}
+input.name-in{width:min(24em,100%)}
+.codebig{display:inline-block;font-family:Consolas,Menlo,monospace;font-size:2.6em;font-weight:700;letter-spacing:.3em;color:var(--yel);background:var(--panel);border:2px solid var(--yel);padding:.1em .45em .1em .75em}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.danger{border-color:var(--red);color:var(--red)}
+
+.strike{text-decoration:line-through;color:var(--muted)}
+.subline{margin:.2em 0}
+.subline .btn{margin-left:.5em;padding:0 .6em}
+.aboutbox{white-space:pre-wrap;border:2px solid var(--line);padding:.8em;margin:.6em 0;max-width:46em;font:inherit}
+
+/* HQ 0.9: the home screen's collapsed extras */
+details.more{margin-top:20px;border:1px solid var(--line);border-radius:6px;padding:0 12px 12px}
+details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--muted);font-weight:700;letter-spacing:.04em;font-size:13px}
+
+/* HQ 0.9: uniforms */
+#lookCard canvas.uni{display:block;background:#2a7030;width:100%;max-width:340px;height:auto}
+#lookCard .pvrow{margin:8px 0}#lookCard .pvrow b{display:block;margin-bottom:4px}
+.btn.swb{display:inline-flex;align-items:center;gap:8px;min-height:48px;text-align:left}
+.btn.swb.on{outline:3px solid var(--yel)}
+.btn.swb .swbox{display:block;width:26px;height:26px;border:2px solid #fff;flex:none}
+.btn.swb small{color:var(--muted);font-size:11px}
+#lookCard .pal{background:#0a0f1d;padding:8px;margin:8px 0}
+#lookCard .palg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:6px 0}
+#lookCard .palg button.pk{min-width:44px;min-height:44px;padding:0;font-weight:700;font-size:18px;border:2px solid #fff;cursor:pointer}
+/* HQ 0.10: PLAYBOOK */
+.pbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:12px 0}
+.pbcard{display:flex;flex-direction:column;gap:4px;align-items:stretch;background:var(--panel);color:var(--text);border:2px solid var(--line);padding:6px;min-height:44px;cursor:pointer;text-align:left}
+.pbcard:hover,.pbcard:focus-visible{border-color:var(--yel)}
+.pbdia{display:block;width:100%;height:auto;max-width:100%}
+.pbname{font-weight:700;letter-spacing:.04em}
+.pbkind{color:var(--muted);font-size:.8em}
+.pbbig{max-width:560px;margin:10px 0}
+/* HQ 0.11: PLAYBOOK, DEFENSE */
+.dfcv{display:block;width:100%;height:auto;image-rendering:pixelated;background:#2a6034}
+.dfcard .dfcv{max-width:240px;margin:0 auto}
+.dfbig{position:relative;max-width:480px;margin:10px 0}
+.dfbig .dfcv{width:100%}
+.dfov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.dfkey{margin:6px 0 10px 18px;padding:0;color:var(--muted);font-size:.9em}
+#dfKeyBox{margin:8px 0}
+#dfKeyBox summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+
+/* ===== HQ 0.12: phone (under about 700 px) ===== */
+@media (max-width:700px){
+  #main{padding:12px 10px}
+  h1{font-size:1.35em}
+  .tbl th,.tbl td{white-space:normal;padding:.4em .45em}
+  .tbl .hm,.tbl th.hm,.tbl td.hm{display:none}
+  table.tbl.fixed{table-layout:auto}
+  .tbl .pbarw{display:none}
+  .cards{gap:8px}
+  .card{flex:1 1 40%;min-width:0;padding:8px 10px}
+  .row>select,.row>input[type=text]{max-width:100%}
+  .pbgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pbcard svg{width:100%;height:auto;max-height:110px}
+  #foot{padding:8px 10px}
+}
+
+/* HQ 0.18: the bracket board and the rank number */
+.rk{color:var(--yel);font-weight:700}
+.bkboard{margin-top:8px}.bksec{margin:10px 0 18px}.bksec.hot h3{color:var(--yel)}
+.bkw{display:flex;gap:18px;overflow-x:auto;padding-bottom:8px;align-items:stretch}
+.bkc{flex:none;min-width:230px;display:flex;flex-direction:column;gap:10px;justify-content:space-around}
+.bkh{color:var(--muted);font-size:.85em;letter-spacing:.08em;margin-bottom:2px}
+.bkg{border:2px solid var(--line);background:rgba(0,0,0,.25)}.bkg.tbd{opacity:.6}.bkg.bye{opacity:.85}
+.bkt{display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:.92em;min-height:34px}.bkt+.bkt{border-top:1px solid var(--line)}
+.bkt.w{color:var(--yel);font-weight:700}.bkt.me{background:rgba(255,212,0,.15)}
+.bks{flex:none;min-width:1.6em;text-align:right;color:var(--muted);font-size:.85em}.bkn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bksc{flex:none;min-width:2em;text-align:right}
+
+/* ===== HQ 0.20: the bright look ===== */
+.tbl tr.me td{background:#fff3c4}
+.msg.err{background:#fde8e8}.msg.warn{background:#fff4d9}.msg.ok{background:#e5f6ea}
+.tag.me,.rk,.bkt.w{color:#8a5a00}.tag.me{border-color:#d99a00}
+.bkg{background:#f6f9fe}.bkt.me{background:#fff0b8}
+a.lnk,button.lnk{color:#1f5fd6}
+.sw{border-color:#8a99bd}
+.btn{border-radius:8px}
+.btn.pri{color:#1a1a1a}
+.btn[aria-selected="true"],.btn[aria-pressed="true"],.btn[aria-selected="true"]:hover,.btn[aria-pressed="true"]:hover{background:var(--sel);color:#fff;border-color:var(--sel)}
+.panel,.card,.tlist,table.tbl,dl.kv,pre,details.key,.pbcard{box-shadow:0 1px 3px rgba(20,48,107,.08)}
+.panel,.card,.pbcard,dl.kv,pre,details.key,.drop,.msg{border-radius:8px}
+.pbcard:hover,.pbcard:focus-visible{border-color:var(--sel)}
+.codebig{color:#14306b;border-color:var(--sel)}
+.drop.over{border-color:var(--sel)}
+.tbl th{background:#e6edf8;color:#33436b}
+.tbl tr.sec td{background:#dbe6f7;color:#14306b}
+input[type=text]{border-radius:8px}
+footer{background:transparent}
+/* the top bar */
+#menu{position:sticky;top:0;z-index:20;background:#fff;border-bottom:2px solid var(--line);box-shadow:0 2px 10px rgba(20,48,107,.10)}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 22px;background:linear-gradient(90deg,#1747b0,#2a7de1);color:#fff}
+.topbar .brand{font-weight:800;letter-spacing:.1em;font-size:1.05em;color:#fff}
+.secs{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+.secb{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 20px;min-height:44px;font:inherit;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.secb:hover{background:rgba(255,255,255,.28)}
+.secb.on,.secb.on:hover{background:#fff;color:#1747b0;border-color:#fff}
+.acct{display:flex;align-items:center;gap:10px;font-size:.88em;color:#fff;margin-left:auto}
+.acct b{font-weight:700}
+.lnkb{background:none;border:0;padding:4px 6px;font:inherit;font-size:.85em;cursor:pointer;color:inherit;text-decoration:underline;min-height:32px}
+.lgwrap .lnkb{color:var(--muted)}
+.subnav{display:flex;align-items:center;gap:6px;padding:8px 22px;background:#fff;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.subnav .lgn{font-weight:800;color:var(--cream);margin:0 10px 0 12px;white-space:nowrap}
+.subnav .tab{flex:none;background:transparent;color:var(--text);border:0;border-bottom:4px solid transparent;padding:8px 12px;min-height:44px;font:inherit;font-weight:600;letter-spacing:.03em;cursor:pointer;white-space:nowrap}
+.subnav .tab:hover{background:var(--panel2)}
+.subnav .tab.on{color:var(--sel);border-bottom-color:var(--sel);font-weight:800}
+.subnav .tab.back{color:var(--muted);border-bottom-color:transparent;font-weight:700}
+/* the home: cards, one tap opens a league */
+.hero{background:#fff;border:2px solid var(--line);border-radius:12px;padding:22px 26px;margin:14px 0 20px;max-width:46em;box-shadow:0 2px 8px rgba(20,48,107,.08)}
+.hero h2{margin-top:0}
+.bigbtn{font-size:1.1em;padding:12px 26px;min-height:52px}
+.lgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(21em,100%),1fr));gap:16px;margin:14px 0}
+.lgwrap{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.lgcard{display:flex;align-items:center;gap:14px;width:100%;min-height:92px;padding:14px 16px;text-align:left;background:#fff;color:var(--text);border:2px solid var(--line);border-left:8px solid var(--sel);border-radius:12px;font:inherit;cursor:pointer;box-shadow:0 2px 6px rgba(20,48,107,.10);transition:transform .08s,box-shadow .08s}
+.lgcard:hover:not([disabled]),.lgcard:focus-visible{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,48,107,.18);border-color:var(--sel)}
+.lgcard[disabled]{opacity:.6;cursor:wait}
+.lgball{flex:none;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#2a7de1,#1747b0);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.5em}
+.lgtxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lgnm{font-weight:800;font-size:1.15em;color:var(--cream);overflow-wrap:anywhere}
+.lgsub{color:var(--muted);font-size:.8em;letter-spacing:.04em}
+.lgopen{flex:none;color:var(--sel);font-weight:800;letter-spacing:.08em;font-size:.9em}
+@media (max-width:700px){
+  .topbar{padding:8px 10px;gap:8px}.topbar .brand{display:none}.secs{gap:6px}.secb{padding:6px 14px}.acct{width:100%;justify-content:space-between;margin-left:0}
+  .subnav{padding:4px 8px}
+  main{padding:14px 12px 24px}
+}
+
+/* ---------- HQ 0.21: browsing (tabs, game cards, scoreboard, roster list, narrower pages) ---------- */
+.tabs2{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px;border-bottom:2px solid var(--line);padding-bottom:0}
+.t2{font:inherit;font-size:.85em;letter-spacing:.05em;font-weight:700;background:var(--panel2);color:var(--muted);border:2px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;padding:8px 14px;min-height:40px;cursor:pointer;margin-bottom:-2px}
+.t2:hover{background:#fff;color:var(--text)}
+.t2.on{background:var(--panel);color:var(--sel);border-color:var(--line);border-bottom:2px solid var(--panel);box-shadow:inset 0 3px 0 var(--sel)}
+.tabbody{background:var(--panel);border:2px solid var(--line);border-top:none;border-radius:0 0 8px 8px;padding:14px 16px 18px;min-width:0}
+.teampane{min-width:0}
+.split{grid-template-columns:15em minmax(0,1fr)}
+.split2{display:grid;grid-template-columns:19em minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
+.plist{background:var(--panel);border:2px solid var(--line);border-radius:8px;max-height:64vh;overflow:auto;min-width:0}
+.plist.tall{max-height:72vh}
+.plist .gh{padding:5px 10px;background:var(--panel2);color:var(--muted);font-size:.75em;letter-spacing:.06em;position:sticky;top:0}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;min-height:42px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font:inherit;cursor:pointer}
+.prow:hover{background:var(--panel2)}
+.prow.on{background:var(--sel);color:#fff;font-weight:700}
+.prow .pn{display:flex;flex-direction:column;min-width:0}
+.prow .pn small{color:var(--muted);font-weight:400;font-size:.78em}
+.prow.on .pn small{color:#dbe6ff}
+.prow .pv{font-weight:700;font-variant-numeric:tabular-nums}
+.pdetail{min-width:0;border:2px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font:inherit;font-size:.82em;font-weight:700;min-width:40px;min-height:36px;padding:4px 10px;border:2px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);cursor:pointer}
+.chip:hover{background:var(--panel2)}
+.chip.on{background:var(--sel);color:#fff;border-color:var(--sel)}
+.chip.dim{color:var(--muted);background:var(--panel2)} .chip.on.dim{color:#fff;background:var(--sel)}
+.chip.po{border-color:var(--yel)}
+.chiprow{display:flex;align-items:center;gap:10px;margin:8px 0}
+.ggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.gcard{display:block;text-align:left;font:inherit;background:var(--panel);color:var(--text);border:2px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;min-width:0;box-shadow:0 1px 3px rgba(20,48,107,.08)}
+.gcard:hover{border-color:var(--sel);box-shadow:0 3px 10px rgba(31,95,214,.18)}
+.gcard.me{border-color:var(--yel);box-shadow:inset 4px 0 0 var(--yel)}
+.gcard .gt{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:1.02em}
+.gcard .gt b{font-size:1.3em;font-variant-numeric:tabular-nums}
+.gcard .gt.win{font-weight:700} .gcard .gt:not(.win) .gn{color:var(--muted)}
+.gcard .gfoot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-size:.78em;color:var(--muted);letter-spacing:.05em}
+.gcard .gopen{margin-left:auto;color:var(--sel);font-weight:700}
+.scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;background:linear-gradient(180deg,#fff,var(--panel2));border:2px solid var(--line);border-radius:12px;padding:16px 18px;margin:10px 0}
+.sbteam{text-align:center;min-width:0} .sbname{font-weight:700;font-size:1.1em} .sbsub{color:var(--muted);font-size:.78em;letter-spacing:.05em;margin:3px 0}
+.sbscore{font-size:3em;font-weight:800;color:var(--muted);line-height:1.1;font-variant-numeric:tabular-nums} .sbteam.win .sbscore{color:var(--cream)}
+.sbteam.win .sbname{color:var(--cream)}
+.sbmid{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:.85em}
+.btn.back2{margin:4px 0 0}
+table.cmp td.mid,table.cmp th.mid{text-align:center;color:var(--muted);font-size:.8em;letter-spacing:.05em}
+table.cmp td.bet{font-weight:800;color:var(--grn)}
+table.cmp td.n,table.cmp th.n{text-align:center}
+.tbl tr.gw td:first-child{box-shadow:inset 4px 0 0 var(--grn)} .tbl tr.gl td:first-child{box-shadow:inset 4px 0 0 var(--red)} .tbl tr.gu{color:var(--muted)}
+.tbl th.sortable{cursor:pointer} .tbl th.sortable:hover{color:var(--sel)}
+.gbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:10px;margin:10px 0}
+.gbtn{display:flex;flex-direction:column;gap:3px;text-align:left;font:inherit;background:var(--panel);color:var(--text);border:2px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
+.gbtn:hover{border-color:var(--sel)} .gbtn b{font-size:.75em;letter-spacing:.07em;color:var(--sel)} .gbtn span{font-size:.92em}
+ul.bul{margin:8px 0 8px 1.2em;padding:0} ul.bul li{margin:4px 0}
+details.rawbox pre{max-height:360px;overflow:auto;font-size:.8em;white-space:pre-wrap;word-break:break-word}
+details.season{margin:8px 0} details.season summary{font-weight:700;cursor:pointer}
+@media (max-width:900px){
+  .split2{grid-template-columns:1fr} .plist{max-height:40vh} .ggrid{grid-template-columns:1fr}
+  .scoreboard{grid-template-columns:1fr} .sbscore{font-size:2.4em}
+  .split{grid-template-columns:1fr}
+}
+
+/* ---------- HQ 0.28: LIBRARY on one screen: bar, play list | the play | the routes; the rest is below ---------- */
+main.wide{max-width:none;padding:10px 14px 14px}
+.libscr{display:flex;flex-direction:column;height:calc(100vh - 130px);min-height:460px;gap:8px}
+body.libonly .libscr{height:calc(100vh - 80px)}
+.libbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.libttl{letter-spacing:.1em;color:var(--cream);margin-right:6px}
+.libgap{flex:1}
+.libcount{font-size:.8em;letter-spacing:.06em;color:var(--muted);padding:0 6px}
+.btn.sm{padding:3px 10px;min-height:34px;font-size:.85em}
+.libmsg{margin:0;padding:6px 10px;font-size:.9em}
+.libgrid{flex:1;min-height:0;display:grid;grid-template-columns:14em minmax(0,1fr) 22em;gap:12px}
+.liblist{max-height:none;height:100%}
+.libmid{min-height:0;display:flex;align-items:center;justify-content:center;background:var(--panel);border:2px solid var(--line);padding:6px}
+.libdia{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.libdia svg{width:100%;height:100%}
+.libside{min-height:0;overflow:auto;background:var(--panel);border:2px solid var(--line);padding:10px}
+.libname{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.libname input{flex:1;min-width:0;text-transform:uppercase;font-weight:700}
+.librow{display:grid;grid-template-columns:3em minmax(0,1fr) 4.2em 2em;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.librow input[type=number]{width:100%;background:var(--bg);color:var(--text);border:2px solid var(--line);padding:6px 4px;min-height:38px}
+.librow input[type=checkbox]{width:20px;height:20px}
+.librow select{min-width:0;width:100%}
+.libhead{font-size:.7em;letter-spacing:.08em;color:var(--muted);padding:2px 0;border-bottom:2px solid var(--line)}
+.libhelp{margin:14px 0 6px;color:var(--muted)}
+.libhelp summary{cursor:pointer;font-weight:700;letter-spacing:.05em}
+@media (max-width:900px){
+  .libscr{height:auto}
+  .libgrid{grid-template-columns:1fr;grid-template-rows:auto}
+  .liblist{max-height:30vh}
+  .libmid{height:62vw;min-height:240px}
+}
+</style>
+<style>
+body{--liboff:0}
+.labscr{display:flex;flex-direction:column;height:calc(100vh - 80px);min-height:520px;gap:8px}
+.labgrid{flex:1;min-height:0;display:grid;grid-template-columns:14em minmax(0,1fr) 24em;gap:12px}
+.labdia{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.labdia svg{width:100%;height:100%;touch-action:none;user-select:none}
+.labdia [data-drag]{cursor:grab}
+.labside{min-height:0;overflow:auto;background:var(--panel);border:2px solid var(--line);padding:10px}
+.labsec{margin:10px 0 4px;font-size:.72em;letter-spacing:.08em;color:var(--muted);border-top:2px solid var(--line);padding-top:8px}
+.labsec:first-child{border-top:0;margin-top:0;padding-top:0}
+.labrc{border-bottom:1px solid var(--line);padding:6px 0 4px}
+.labrc .librow{border-bottom:0;padding:0}
+.labpos{display:flex;gap:6px;align-items:center;font-size:.72em;letter-spacing:.06em;color:var(--muted);padding:3px 0 0 3em}
+.labpos input{width:5em;background:var(--bg);color:var(--text);border:2px solid var(--line);padding:3px 4px;min-height:30px}
+.labnote{min-height:1.5em;font-size:.85em;color:var(--red);margin:4px 0}
+.labside select{width:100%;min-width:0}
+.labrun{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.labtag{background:var(--yel);color:#111;border-color:var(--yel);font-weight:700}
+@media (max-width:900px){.labscr{height:auto}.labgrid{grid-template-columns:1fr}.liblist{max-height:30vh}.labdia{height:62vw;min-height:240px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="menu" aria-label="Screens"></nav>
+  <div id="right">
+    <main id="main"></main>
+    <footer id="foot"></footer>
+  </div>
+</div>
+<script id="admin-main">
+/* =====================================================================
+   PIXEL PIGSKIN LIBRARY, EXPERIMENTAL (HQ side, look only). A stand-alone page, no sign-in, no cloud, nothing stored in this browser.
+   Edits a copy of the game's standard offense library as FULL PLAYS: where every receiver stands (drag them, or type X and Y), formation presets,
+   and run plays (the RB carries the ball to a hole you can drag). The game cannot load any of this yet: the saved file is for trying ideas
+   and for the Build chat. Route code (route tree, routePath, the 35-play library) is copied from HQ's PLAYBOOK block at build time.
+   ===================================================================== */
+var LAB_VERSION = '0.1';
+
+/* ---------- small helpers (text nodes only) ---------- */
+function add(n, kids){
+  if (kids == null || kids === false) return n;
+  if (!Array.isArray(kids)) kids = [kids];
+  kids.forEach(function(c){
+    if (c == null || c === false) return;
+    if (Array.isArray(c)) add(n, c);
+    else n.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c)));
+  });
+  return n;
+}
+function el(tagName, attrs, kids){
+  var n = document.createElement(tagName);
+  if (attrs) Object.keys(attrs).forEach(function(k){
+    var v = attrs[k];
+    if (v == null || v === false) return;
+    if (k === 'class') n.className = v;
+    else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  });
+  return add(n, kids);
+}
+function tag(text, cls){ return el('span', {class:'tag ' + (cls || '')}, text); }
+function isNum(x){ return typeof x === 'number' && isFinite(x); }
+function isObj(x){ return x && typeof x === 'object' && !Array.isArray(x); }
+function str(x, d){ return (typeof x === 'string' && x) ? x : (isNum(x) ? String(x) : (d || '')); }
+function download(name, text, type){
+  try { var u = URL.createObjectURL(new Blob([text], {type:type})), a = el('a', {href:u, download:name}); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 1000); } catch (e){}
+}
+
+/* ---------- the route tree, route drawing and the game's standard library (NFLC): copied from HQ's PLAYBOOK code ---------- */
+var PB = (function(){
+  var RT = [{t:'flat',n:'1',l:'FLAT',d:10},{t:'slant',n:'2',l:'SLANT',d:9},{t:'comeback',n:'3',l:'COMEBACK',d:14},{t:'curl',n:'4',l:'CURL',d:10},{t:'out',n:'5',l:'OUT',d:10},{t:'in',n:'6',l:'IN',d:10},
+    {t:'corner',n:'7',l:'CORNER',d:12},{t:'post',n:'8',l:'POST',d:12},{t:'go',n:'9',l:'GO',d:22},{t:'hitch',n:'0',l:'HITCH',d:6},{t:'block',n:'B',l:'BLOCK',d:0}];
+  var RTD = {}; RT.forEach(function(r){ RTD[r.t] = r; });
+  var PL = ['WR 1', 'WR 2', 'WR 3', 'RB', 'TE'], RC = ['#4ee08a', '#4ea3ff', '#ffd400', '#ff7ad9', '#c792ff'];
+  var BASE = [[-1, 5], [-1, 35], [-1, 28], [-5, 15.5], [-1, 11]];
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  /* route tree -> points. Break direction: "outside" is toward the nearest sideline, FLIP reverses it */
+  function routePath(sp, x, y){
+    var D = sp.d, o = (y < 20 ? -1 : 1) * (sp.f ? -1 : 1), pts = [], cont = true, px = x, py = y;
+    function add(dx, dy){ px += dx; py = clamp(py + dy, 2, 38); pts.push({x:px, y:py}); }
+    switch (sp.t){
+      case 'go': add(D, 0); break;
+      case 'flat': add(1.5, 0); add(1.5, o * D); break;
+      case 'slant': add(2, 0); add(D * .8, -o * D * .5); break;
+      case 'hitch': add(D, 0); add(-1.5, 0); cont = false; break;
+      case 'curl': add(D, 0); add(-3.5, -o * 1.5); cont = false; break;
+      case 'comeback': add(D, 0); add(-4.5, o * 3); cont = false; break;
+      case 'out': add(D, 0); add(0, o * 8); break;
+      case 'in': add(D, 0); add(0, -o * 12); break;
+      case 'corner': add(D, 0); add(8, o * 9); break;
+      case 'post': add(D, 0); add(10, -o * 6); break;
+      default: cont = false;
+    }
+    return {pts:pts, cont:cont};
+  }
+  function mkSpec(t, x, y){ return {x:x, y:y, t:t, d:RTD[t].d, f:0}; }
+  /* an entry of a play is a route type, or [type, depth, flip] */
+  function mkPlay(name, a){ return {name:name, p:a.map(function(e, i){ var t = Array.isArray(e) ? e[0] : e, d = Array.isArray(e) ? e[1] : 0, f = Array.isArray(e) ? e[2] : 0, s = mkSpec(t, BASE[i][0], BASE[i][1]); if (d) s.d = d; if (f) s.f = 1; return s; }) }; }
+  /* WR 1 (wide left), WR 2 (wide right), WR 3 (right slot), RB, TE (left, next to the tackle) */
+  var NFLC = [
+    mkPlay('SMASH',[['hitch',6],['hitch',6],['corner',12],'flat',['corner',12]]),
+    mkPlay('FOUR VERTS',[['go',22],['go',22],['go',22],'flat',['go',20]]),
+    mkPlay('MESH',[['go',22],['hitch',6],['in',5],'flat',['in',6]]),
+    mkPlay('CURL FLAT',[['curl',12],['curl',12],'flat','flat','flat']),
+    mkPlay('STICK',[['go',22],['go',22],['flat',8],['flat',8],['hitch',5]]),
+    mkPlay('LEVELS',[['in',13],['go',22],'flat','flat',['in',6]]),
+    mkPlay('FLOOD',[['post',12],['corner',14],['out',8],['flat',6,1],['in',5]]),
+    mkPlay('DAGGER',[['curl',10],['in',15],['go',22],'flat',['go',18]]),
+    mkPlay('YANKEE',[['post',14],['in',16],['hitch',6],'flat',['hitch',6]]),
+    mkPlay('QUICK SLANTS',[['slant',9],['slant',9],['slant',7],'flat',['hitch',5]]),
+    mkPlay('HITCHES',[['hitch',6],['hitch',6],['hitch',6],'flat',['hitch',5]]),
+    mkPlay('SAIL',[['go',22],['out',10],['corner',14],'flat',['out',6]]),
+    mkPlay('DRIVE',[['in',6],['in',12],['curl',10],'flat',['hitch',5]]),
+    mkPlay('DOUBLE POST',[['post',14],['post',14],['go',22],'flat',['curl',8]]),
+    mkPlay('WHEEL',[['curl',10],['curl',10],['out',8],['go',16],['hitch',5]]),
+    mkPlay('COMEBACKS',[['comeback',16],['comeback',16],['comeback',14],'flat',['curl',8]]),
+    mkPlay('TE SEAM',[['out',8],['out',8],['curl',9],'flat',['go',22]]),
+    mkPlay('CORNER POST',[['corner',14],['post',14],['hitch',6],'flat',['in',8]]),
+    mkPlay('DEEP CROSS',[['in',14],['in',10],['go',22],'flat',['curl',8]]),
+    mkPlay('CURL COMEBACK',[['curl',14],['comeback',16],['curl',10],'flat',['out',6]]),
+    mkPlay('HAIL MARY',[['go',30],['go',30],['go',28],['go',22],['go',26]]),
+    mkPlay('BUBBLE SCREEN',['block','block',['flat',3],'flat','block']),
+    mkPlay('SLANT AND GO',[['go',22],['slant',8],['slant',8],'flat',['hitch',5]]),
+    /* v1.59 */
+    mkPlay('TRIPS BUNCH',[['out',8],['slant',8],['curl',10],'flat',['hitch',5]]),
+    mkPlay('SCISSORS',[['post',14],['corner',14],['in',8],'flat',['curl',8]]),
+    mkPlay('DRAGON',[['in',12],['go',22],['out',10],['flat',6,1],['in',6]]),
+    mkPlay('DOUBLE MOVE',[['go',22],['comeback',14],['out',10],'flat',['hitch',5]]),
+    mkPlay('SHALLOW',[['in',5],['in',5],['in',8],['flat',4],['in',5]]),
+    mkPlay('OUT AND UP',[['out',8],['go',24],['out',8],'flat',['go',20]]),
+    mkPlay('BOOT',[['go',22],['flat',6,1],['in',10],['curl',6],['out',8]]),
+    mkPlay('TE SCREEN',['block','block','block','flat',['flat',3]]),
+    mkPlay('FADE STOP',[['go',16],['hitch',10],['go',16],'flat',['hitch',8]]),
+    mkPlay('POST WHEEL',[['post',12],['curl',10],['go',16],['go',18],['out',8]]),
+    mkPlay('ALL CURLS',[['curl',12],['curl',12],['curl',10],['curl',6],['curl',8]]),
+    mkPlay('ALL OUTS',[['out',10],['out',10],['out',8],['flat',6],['out',8]])
+  ];
+  /* a play read from a game save: kept only when it can be drawn (five specs, known route types, numbers in range) */
+  function cleanPlay(q){
+    if (!q || typeof q.name !== 'string' || !Array.isArray(q.p) || !q.p.length) return null;
+    var out = [];
+    for (var i = 0; i < 5; i++){
+      var s = q.p[i];
+      if (!s && i === 4) s = mkSpec('curl', BASE[4][0], BASE[4][1]);           /* plays saved before the tight end was added get a TE curl, as on the phone */
+      if (!s || !RTD[s.t] || !isNum(s.x) || !isNum(s.y) || !isNum(s.d)) return null;
+      out.push({x:clamp(s.x, -12, 30), y:clamp(s.y, 0, 40), t:s.t, d:clamp(s.d, 0, 40), f:s.f ? 1 : 0});
+    }
+    return {name:q.name.slice(0, 14), p:out};
+  }
+  function savePlays(save){
+    if (!save || !Array.isArray(save.plays)) return [];
+    var r = []; save.plays.forEach(function(q){ var c = cleanPlay(q); if (c) r.push(c); }); return r;
+  }
+  /* HQ 0.12: grouped by the depth most of the routes reach (the median route depth): QUICK up to 6 yards, MEDIUM up to 14, DEEP beyond; SCREEN: blockers and a short throw.
+     Blockers and the running back (the 4th spot) do not count. A flat run by a receiver counts as a 2 yard route: its stored depth is how far it runs sideways, not how deep it goes. */
+  function routeDepths(p){ var r = []; p.p.forEach(function(s, i){ if (s.t === 'block' || i === 3) return; r.push(s.t === 'flat' ? 2 : s.d); }); return r.sort(function(a, b){ return a - b; }); }
+  function deepest(p){ var r = routeDepths(p); return r.length ? r[r.length - 1] : 0; }
+  function reach(p){ var r = routeDepths(p); if (!r.length) return 0; var h = r.length >> 1; return r.length % 2 ? r[h] : (r[h - 1] + r[h]) / 2; }
+  function kind(p){
+    if (/SCREEN/.test(p.name) || p.p.filter(function(s){ return s.t === 'block'; }).length >= 2) return 'SCREEN';
+    var d = reach(p); return d <= 6 ? 'QUICK' : (d <= 14 ? 'MEDIUM' : 'DEEP');
+  }
+  function sv(tag, attrs, kids){
+    var n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    if (attrs) Object.keys(attrs).forEach(function(k){ n.setAttribute(k, attrs[k]); });
+    if (kids) kids.forEach(function(c){ n.appendChild(c); });
+    return n;
+  }
+  /* the diagram: offense moves to the right, the blue line is the line of scrimmage, five linemen, the QB in white, receivers 1 to 5 in the phone's colors */
+  function diagram(play, W, H, big){
+    var X = function(v){ return (v + 9.5) * W / 33; }, Y = function(v){ return v * H / 40; }, k = big ? 2.2 : 1;
+    var svg = sv('svg', {viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, class:'pbdia', role:'img',
+      'aria-label':play.name + ': ' + play.p.map(function(s, i){ return PL[i] + ' ' + RTD[s.t].l.toLowerCase(); }).join(', ')});
+    svg.appendChild(sv('rect', {x:0, y:0, width:W, height:H, fill:'#2e7d32'}));
+    for (var j = 1; j < 7; j += 2) svg.appendChild(sv('rect', {x:X(-9.5 + j * 5), y:0, width:5 * W / 33, height:H, fill:'#2a7030'}));
+    svg.appendChild(sv('rect', {x:X(0) - k / 2 - .5, y:0, width:k + 1, height:H, fill:'#4aa3ff'}));
+    [14, 17, 20, 23, 26].forEach(function(y){ svg.appendChild(sv('rect', {x:X(-1) - 2.5 * k, y:Y(y) - 2.5 * k, width:5 * k, height:5 * k, fill:'#8a97c8'})); });
+    svg.appendChild(sv('rect', {x:X(-5) - 2.5 * k, y:Y(20) - 2.5 * k, width:5 * k, height:5 * k, fill:'#f4f4f8'}));
+    play.p.forEach(function(s, i){
+      var r = routePath(s, s.x, s.y), g = sv('g', {'data-rcv':i, stroke:RC[i], fill:RC[i]});
+      if (r.pts.length){
+        var d = 'M' + X(s.x).toFixed(1) + ' ' + Y(s.y).toFixed(1), px = X(s.x), py = Y(s.y), lx = px, ly = py;
+        r.pts.forEach(function(p){ px = lx; py = ly; lx = X(p.x); ly = Y(p.y); d += ' L' + lx.toFixed(1) + ' ' + ly.toFixed(1); });
+        g.appendChild(sv('path', {d:d, fill:'none', 'stroke-width':1.6 * k, 'stroke-linejoin':'round'}));
+        var a = Math.atan2(ly - py, lx - px), z = 4 * k;
+        if (r.cont) g.appendChild(sv('polygon', {points:[[lx + Math.cos(a) * z, ly + Math.sin(a) * z], [lx + Math.cos(a + 2.5) * z, ly + Math.sin(a + 2.5) * z], [lx + Math.cos(a - 2.5) * z, ly + Math.sin(a - 2.5) * z]].map(function(q){ return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '), stroke:'none'}));
+        else g.appendChild(sv('line', {x1:(lx + Math.cos(a + 1.571) * 3.5 * k).toFixed(1), y1:(ly + Math.sin(a + 1.571) * 3.5 * k).toFixed(1), x2:(lx + Math.cos(a - 1.571) * 3.5 * k).toFixed(1), y2:(ly + Math.sin(a - 1.571) * 3.5 * k).toFixed(1), 'stroke-width':1.6 * k}));
+      } else g.appendChild(sv('rect', {x:(X(s.x) + 4 * k).toFixed(1), y:(Y(s.y) - 4 * k).toFixed(1), width:2 * k, height:8 * k, stroke:'none'}));      /* a blocker: a short bar in front */
+      g.appendChild(sv('rect', {x:(X(s.x) - 2.5 * k).toFixed(1), y:(Y(s.y) - 2.5 * k).toFixed(1), width:6 * k, height:6 * k, stroke:'none'}));
+      if (big){ var t = sv('text', {x:(X(s.x) - 2.5 * k).toFixed(1), y:(Y(s.y) - 7).toFixed(1), fill:RC[i], stroke:'none', 'font-size':13, 'font-weight':700, 'text-anchor':'middle'}); t.textContent = String(i + 1); g.appendChild(t); }
+      svg.appendChild(g);
+    });
+    return svg;
+  }
+  return {RT:RT, RTD:RTD, PL:PL, RC:RC, BASE:BASE, routePath:routePath, mkPlay:mkPlay, lib:NFLC, seed:function(){ return [mkPlay('QUICK SLANTS', ['slant', 'slant', 'slant', 'flat', 'hitch']), mkPlay('FOUR GOS', ['go', 'go', 'go', 'flat', 'go']), mkPlay('CURL FLAT', ['curl', 'curl', 'out', 'flat', 'flat']), mkPlay('DEEP SHOTS', ['post', 'corner', 'go', 'hitch', 'curl'])]; },
+    savePlays:savePlays, kind:kind, deepest:deepest, reach:reach, diagram:diagram};
+})();
+
+/* ===================== the experimental editor ===================== */
+var LAB_W = 560, LAB_H = 400, LAB_MAXP = 80, LAB_NAME = 14;
+function lclamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function snap(v){ return Math.round(v * 2) / 2; }
+var QB = {x:-5, y:20};
+/* formation presets: WR 1, WR 2, WR 3, RB, TE as [x, y] (x = yards behind the line, negative; y across the 40-yard field; the offense drives to the right) */
+var FORMS = [
+  {k:'STANDARD (THE GAME\'S)', pos:PB.BASE},
+  {k:'TRIPS RIGHT', pos:[[-1, 5], [-1, 37], [-2, 33], [-5, 15.5], [-1, 29]]},
+  {k:'BUNCH RIGHT', pos:[[-1, 5], [-1, 33.5], [-2.5, 31.5], [-5, 15.5], [-1, 29.5]]},
+  {k:'2 BY 2', pos:[[-1, 3], [-1, 37], [-2, 32], [-5, 15.5], [-2, 8]]},
+  {k:'EMPTY (NO BACK)', pos:[[-1, 3], [-1, 37], [-2, 31], [-2.5, 8], [-1, 12]]},
+  {k:'I FORM', pos:[[-1, 5], [-1, 35], [-1, 28], [-7.5, 20], [-1, 11]]},
+  {k:'2 TIGHT ENDS', pos:[[-1, 5], [-1, 36], [-1, 28.5], [-5, 15.5], [-1, 11]]},
+  {k:'WIDE LEFT, SLOT RIGHT', pos:[[-1, 3], [-1, 37], [-2, 7], [-5, 24.5], [-1, 28.5]]}
+];
+/* run plays: the RB takes the ball and goes to a hole. hole.x = yards past the line of scrimmage, hole.y = across the field */
+var RUNS = [
+  {k:'DIVE', l:'DIVE (UP THE MIDDLE)', hole:{x:3, y:20}},
+  {k:'OFF TACKLE LEFT', l:'OFF TACKLE LEFT', hole:{x:3, y:13}},
+  {k:'OFF TACKLE RIGHT', l:'OFF TACKLE RIGHT', hole:{x:3, y:27}},
+  {k:'SWEEP LEFT', l:'SWEEP LEFT', hole:{x:2, y:6}},
+  {k:'SWEEP RIGHT', l:'SWEEP RIGHT', hole:{x:2, y:34}},
+  {k:'DRAW', l:'DRAW (DELAYED)', hole:{x:4, y:20}}
+];
+var RUNK = {}; RUNS.forEach(function(r){ RUNK[r.k] = r; });
+var LAB = null;
+function labInit(){ if (LAB) return; LAB = {plays:JSON.parse(JSON.stringify(PB.lib)), orig:JSON.stringify(PB.lib), sel:0, hist:[], note:null, drag:null}; }
+function labSnap(){ LAB.hist.push(JSON.stringify(LAB.plays)); if (LAB.hist.length > 40) LAB.hist.shift(); }
+function labUndo(){ if (!LAB.hist.length) return; LAB.plays = JSON.parse(LAB.hist.pop()); if (LAB.sel >= LAB.plays.length) LAB.sel = Math.max(0, LAB.plays.length - 1); LAB.note = null; render(); }
+function labClean(n){ return String(n || '').toUpperCase().replace(/[^A-Z0-9 &-]/g, '').replace(/\s+/g, ' ').trim().slice(0, LAB_NAME); }
+function legalWhy(p, i, x, y){
+  if (x > -1 || x < -9) return 'ONLY 1 TO 9 YARDS BEHIND THE LINE.';
+  if (y < 2 || y > 38) return 'STAY BETWEEN 2 AND 38 ACROSS THE FIELD.';
+  if (y >= 14 && y <= 26 && x > -2.5) return 'INSIDE THE LINE: AT LEAST 2.5 YARDS BEHIND IT.';
+  if (Math.hypot(x - QB.x, y - QB.y) < 1.5) return 'ON TOP OF THE QB.';
+  for (var j = 0; j < p.length; j++) if (j !== i && Math.hypot(x - p[j].x, y - p[j].y) < 1.5) return 'TOO CLOSE TO ' + PB.PL[j] + '.';
+  return null;
+}
+function playWhy(q){
+  for (var i = 0; i < 5; i++){ var w = legalWhy(q.p, i, q.p[i].x, q.p[i].y); if (w) return PB.PL[i] + ': ' + w; }
+  if (q.run){ var h = q.run.hole; if (!(h.x >= 0 && h.x <= 12 && h.y >= 2 && h.y <= 38)) return 'THE HOLE IS OUT OF RANGE.'; }
+  return null;
+}
+function labKind(q){ return q.run ? 'RUN' : PB.kind(q); }
+function labDiff(){
+  var o = JSON.parse(LAB.orig), om = {}, cm = {}, added = [], removed = [], changed = [];
+  o.forEach(function(q){ om[q.name] = JSON.stringify(q); });
+  LAB.plays.forEach(function(q){ cm[q.name] = JSON.stringify(q); if (!(q.name in om)) added.push(q.name); else if (om[q.name] !== cm[q.name]) changed.push(q.name); });
+  o.forEach(function(q){ if (!(q.name in cm)) removed.push(q.name); });
+  var common = LAB.plays.map(function(q){ return q.name; }).filter(function(n){ return n in om; }), oc = o.map(function(q){ return q.name; }).filter(function(n){ return n in cm; });
+  return {added:added, removed:removed, changed:changed, reordered:common.join('|') !== oc.join('|')};
+}
+function labProblems(){
+  var out = [], seen = {};
+  if (!LAB.plays.length) out.push('The library has no plays.');
+  if (LAB.plays.length > LAB_MAXP) out.push('More than ' + LAB_MAXP + ' plays.');
+  LAB.plays.forEach(function(q, i){
+    if (!q.name) out.push('Play ' + (i + 1) + ' has no name.');
+    if (q.name in seen) out.push('Two plays are named ' + q.name + '.');
+    seen[q.name] = 1;
+    var w = playWhy(q); if (w) out.push((q.name || 'Play ' + (i + 1)) + ': ' + w);
+  });
+  return out;
+}
+function labSummaryText(d){
+  var bits = []; if (d.added.length) bits.push('ADDED: ' + d.added.join(', ')); if (d.removed.length) bits.push('REMOVED: ' + d.removed.join(', ')); if (d.changed.length) bits.push('CHANGED: ' + d.changed.join(', ')); if (d.reordered) bits.push('ORDER CHANGED');
+  return bits.length ? bits.join('. ') : 'No change from the game\'s library.';
+}
+function labSpec(s){ return '{x:' + s.x + ',y:' + s.y + ",t:'" + s.t + "',d:" + s.d + ',f:' + (s.f ? 1 : 0) + '}'; }
+function labPlayCode(q){ return " {name:'" + q.name + "',p:[" + q.p.map(labSpec).join(',') + ']' + (q.run ? ",run:{k:'" + q.run.k + "',hole:{x:" + q.run.hole.x + ',y:' + q.run.hole.y + '}}' : '') + '}'; }
+function labCode(plays){ return 'const NFLC=[\n' + plays.map(labPlayCode).join(',\n') + '\n];\n'; }
+function labFile(){
+  var d = labDiff();
+  return '/* Pixel Pigskin standard play library, EXPERIMENTAL format, saved from pigskin-library-experimental.html on ' + new Date().toISOString().slice(0, 10) + '. ' + LAB.plays.length + ' plays.\n   ' + labSummaryText(d).replace(/\*\//g, '') + '\n   Every play is a FULL play: x = yards behind the line (negative), y = across the 40-yard field, t = route type, d = depth, f = flip (0 or 1). A play with run:{k,hole} is a RUN play:\n   the RB carries the ball to hole (hole.x = yards past the line of scrimmage, hole.y = across); the other four do what their routes say (block = stay and block).\n   The game cannot load this yet: it needs the Build chat (see claude/pixel-pigskin-prompt-library-full-plays.md). */\n' + labCode(LAB.plays);
+}
+function labCleanPlay(o){
+  if (!isObj(o) || !Array.isArray(o.p) || o.p.length !== 5) return null;
+  var name = labClean(o.name); if (!name) return null;
+  var p = o.p.map(function(s, i){
+    s = isObj(s) ? s : {}; var t = PB.RTD[s.t] ? s.t : 'flat';
+    return {x:isNum(s.x) ? lclamp(Math.round(s.x * 2) / 2, -9, -1) : PB.BASE[i][0], y:isNum(s.y) ? lclamp(Math.round(s.y * 2) / 2, 2, 38) : PB.BASE[i][1], t:t, d:t === 'block' ? 0 : lclamp(Math.round(isNum(s.d) ? s.d : PB.RTD[t].d), 3, 30), f:s.f ? 1 : 0};
+  });
+  var q = {name:name, p:p};
+  if (isObj(o.run) && isObj(o.run.hole) && isNum(o.run.hole.x) && isNum(o.run.hole.y)) q.run = {k:str(o.run.k, 'DIVE').slice(0, 30), hole:{x:lclamp(snap(o.run.hole.x), 0, 12), y:lclamp(snap(o.run.hole.y), 2, 38)}};
+  return q;
+}
+function labDraftOpen(text){
+  var o; try { o = JSON.parse(text); } catch (e){ return 'That file is not a draft saved from this page or from the LIBRARY page.'; }
+  var arr = Array.isArray(o) ? o : (o && o.plays); if (!Array.isArray(arr)) return 'No plays in that file.';
+  var seen = {}, list = [];
+  arr.forEach(function(x){ var q = labCleanPlay(x); if (q && !(q.name in seen)){ seen[q.name] = 1; list.push(q); } });
+  if (!list.length) return 'No play in that file could be read.';
+  labSnap(); LAB.plays = list.slice(0, LAB_MAXP); LAB.sel = 0; return null;
+}
+function labMutate(fn){ labSnap(); fn(LAB.plays[LAB.sel]); LAB.note = null; render(); }
+function applyForm(q, f){ f.pos.forEach(function(xy, i){ q.p[i].x = xy[0]; q.p[i].y = xy[1]; }); }
+function mirrorPlay(q){ q.p.forEach(function(s){ s.y = 40 - s.y; }); if (q.run) q.run.hole.y = 40 - q.run.hole.y; }
+
+/* ---------- the field ---------- */
+function sv(t, attrs, kids){
+  var n = document.createElementNS('http://www.w3.org/2000/svg', t);
+  if (attrs) Object.keys(attrs).forEach(function(k){ n.setAttribute(k, attrs[k]); });
+  if (kids) kids.forEach(function(c){ n.appendChild(c); });
+  return n;
+}
+function labDiagram(play){
+  var W = LAB_W, H = LAB_H, X = function(v){ return (v + 9.5) * W / 33; }, Y = function(v){ return v * H / 40; }, k = 2.2;
+  var svg = sv('svg', {viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, class:'pbdia', role:'img', 'aria-label':play.name});
+  svg.appendChild(sv('rect', {x:0, y:0, width:W, height:H, fill:'#2e7d32'}));
+  for (var j = 1; j < 7; j += 2) svg.appendChild(sv('rect', {x:X(-9.5 + j * 5), y:0, width:5 * W / 33, height:H, fill:'#2a7030'}));
+  svg.appendChild(sv('rect', {x:X(0) - k / 2 - .5, y:0, width:k + 1, height:H, fill:'#4aa3ff'}));
+  [14, 17, 20, 23, 26].forEach(function(y){ svg.appendChild(sv('rect', {x:X(-1) - 2.5 * k, y:Y(y) - 2.5 * k, width:5 * k, height:5 * k, fill:'#8a97c8'})); });
+  svg.appendChild(sv('rect', {x:X(QB.x) - 2.5 * k, y:Y(QB.y) - 2.5 * k, width:5 * k, height:5 * k, fill:'#f4f4f8'}));
+  var drag = [];
+  play.p.forEach(function(s, i){
+    var g = sv('g', {'data-rcv':i, stroke:PB.RC[i], fill:PB.RC[i]}), carrier = play.run && i === 3;
+    var r = carrier ? {pts:[], cont:false} : PB.routePath(s, s.x, s.y);
+    if (r.pts.length){
+      var d = 'M' + X(s.x).toFixed(1) + ' ' + Y(s.y).toFixed(1), px = X(s.x), py = Y(s.y), lx = px, ly = py;
+      r.pts.forEach(function(p){ px = lx; py = ly; lx = X(p.x); ly = Y(p.y); d += ' L' + lx.toFixed(1) + ' ' + ly.toFixed(1); });
+      g.appendChild(sv('path', {d:d, fill:'none', 'stroke-width':1.6 * k, 'stroke-linejoin':'round'}));
+      var a = Math.atan2(ly - py, lx - px), z = 4 * k;
+      if (r.cont) g.appendChild(sv('polygon', {points:[[lx + Math.cos(a) * z, ly + Math.sin(a) * z], [lx + Math.cos(a + 2.5) * z, ly + Math.sin(a + 2.5) * z], [lx + Math.cos(a - 2.5) * z, ly + Math.sin(a - 2.5) * z]].map(function(q){ return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '), stroke:'none'}));
+      else g.appendChild(sv('line', {x1:(lx + Math.cos(a + 1.571) * 3.5 * k).toFixed(1), y1:(ly + Math.sin(a + 1.571) * 3.5 * k).toFixed(1), x2:(lx + Math.cos(a - 1.571) * 3.5 * k).toFixed(1), y2:(ly + Math.sin(a - 1.571) * 3.5 * k).toFixed(1), 'stroke-width':1.6 * k}));
+    } else if (!carrier) g.appendChild(sv('rect', {x:(X(s.x) + 4 * k).toFixed(1), y:(Y(s.y) - 4 * k).toFixed(1), width:2 * k, height:8 * k, stroke:'none'}));
+    g.appendChild(sv('rect', {x:(X(s.x) - 2.5 * k).toFixed(1), y:(Y(s.y) - 2.5 * k).toFixed(1), width:6 * k, height:6 * k, stroke:'none'}));
+    var t = sv('text', {x:(X(s.x) - 2.5 * k).toFixed(1), y:(Y(s.y) - 7).toFixed(1), fill:PB.RC[i], stroke:'none', 'font-size':13, 'font-weight':700, 'text-anchor':'middle'}); t.textContent = String(i + 1); g.appendChild(t);
+    svg.appendChild(g);
+    drag.push(sv('circle', {cx:(X(s.x) + .5 * k).toFixed(1), cy:(Y(s.y) + .5 * k).toFixed(1), r:16, fill:'rgba(255,255,255,0.001)', stroke:'none', 'data-drag':'r' + i}));
+  });
+  if (play.run){
+    var b = play.p[3], rx = X(b.x), ry = Y(b.y), hx = X(play.run.hole.x), hy = Y(play.run.hole.y), dx = hx - rx, dy = hy - ry, len = Math.hypot(dx, dy) || 1;
+    var ex = hx + dx / len * 6 * W / 33, ey = hy + dy / len * 6 * W / 33, c = PB.RC[3];
+    svg.appendChild(sv('path', {d:'M' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ' L' + hx.toFixed(1) + ' ' + hy.toFixed(1) + ' L' + ex.toFixed(1) + ' ' + ey.toFixed(1), fill:'none', stroke:c, 'stroke-width':3.6, 'stroke-dasharray':'9 6', 'stroke-linejoin':'round', class:'labrunpath'}));
+    var ang = Math.atan2(ey - hy, ex - hx), zz = 11;
+    svg.appendChild(sv('polygon', {points:[[ex + Math.cos(ang) * zz, ey + Math.sin(ang) * zz], [ex + Math.cos(ang + 2.5) * zz, ey + Math.sin(ang + 2.5) * zz], [ex + Math.cos(ang - 2.5) * zz, ey + Math.sin(ang - 2.5) * zz]].map(function(q){ return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '), fill:c, stroke:'none'}));
+    svg.appendChild(sv('circle', {cx:hx.toFixed(1), cy:hy.toFixed(1), r:13, fill:'rgba(255,122,217,0.25)', stroke:c, 'stroke-width':3, class:'labhole'}));
+    var ht = sv('text', {x:hx.toFixed(1), y:(hy - 18).toFixed(1), fill:'#fff', stroke:'none', 'font-size':12, 'font-weight':700, 'text-anchor':'middle'}); ht.textContent = 'HOLE'; svg.appendChild(ht);
+    drag.push(sv('circle', {cx:hx.toFixed(1), cy:hy.toFixed(1), r:18, fill:'rgba(255,255,255,0.001)', stroke:'none', 'data-drag':'hole'}));
+  }
+  drag.forEach(function(n){ svg.appendChild(n); });
+  svg.addEventListener('pointerdown', labStartDrag);
+  return svg;
+}
+function labPt(svg, ev){
+  var m = svg.getScreenCTM && svg.getScreenCTM(), vx, vy;
+  if (m && svg.createSVGPoint){ var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var q = pt.matrixTransform(m.inverse()); vx = q.x; vy = q.y; }
+  else { var r = svg.getBoundingClientRect(); if (!r.width || !r.height) return null; vx = (ev.clientX - r.left) * LAB_W / r.width; vy = (ev.clientY - r.top) * LAB_H / r.height; }
+  return {x:vx * 33 / LAB_W - 9.5, y:vy * 40 / LAB_H};
+}
+function labSetNote(t){ var n = document.getElementById('labNote'); if (n) n.textContent = t || ''; }
+function labSyncInputs(){
+  var q = LAB.plays[LAB.sel]; if (!q) return;
+  q.p.forEach(function(s, i){
+    var ix = document.querySelector('[data-pos="' + i + '"] input[data-f="x"]'), iy = document.querySelector('[data-pos="' + i + '"] input[data-f="y"]');
+    if (ix) ix.value = s.x; if (iy) iy.value = s.y;
+  });
+  if (q.run){ var hx = document.getElementById('labHoleX'), hy = document.getElementById('labHoleY'); if (hx) hx.value = q.run.hole.x; if (hy) hy.value = q.run.hole.y; }
+}
+function labRedraw(){
+  var q = LAB.plays[LAB.sel], box = document.getElementById('labDia'); if (!q || !box) return;
+  box.textContent = ''; box.appendChild(labDiagram(q)); labSyncInputs();
+}
+function labStartDrag(ev){
+  var t = ev.target && ev.target.closest ? ev.target.closest('[data-drag]') : null; if (!t) return;
+  ev.preventDefault();
+  LAB.drag = {id:t.getAttribute('data-drag'), moved:false};
+  window.addEventListener('pointermove', labMove); window.addEventListener('pointerup', labEnd); window.addEventListener('pointercancel', labEnd);
+}
+function labMove(ev){
+  var d = LAB.drag, svg = document.querySelector('#labDia svg'), q = LAB.plays[LAB.sel]; if (!d || !svg || !q) return;
+  var pt = labPt(svg, ev); if (!pt) return;
+  if (d.id === 'hole'){
+    var hx = lclamp(snap(pt.x), 0, 12), hy = lclamp(snap(pt.y), 2, 38);
+    if (hx === q.run.hole.x && hy === q.run.hole.y) return;
+    if (!d.moved){ labSnap(); d.moved = true; }
+    q.run.hole = {x:hx, y:hy}; labSetNote('');
+  } else {
+    var i = +d.id.slice(1), x = lclamp(snap(pt.x), -9, -1), y = lclamp(snap(pt.y), 2, 38);
+    if (x === q.p[i].x && y === q.p[i].y) return;
+    var why = legalWhy(q.p, i, x, y);
+    if (why){ labSetNote(PB.PL[i] + ' CANNOT STAND THERE: ' + why); return; }
+    if (!d.moved){ labSnap(); d.moved = true; }
+    q.p[i].x = x; q.p[i].y = y; labSetNote('');
+  }
+  labRedraw();
+}
+function labEnd(){
+  window.removeEventListener('pointermove', labMove); window.removeEventListener('pointerup', labEnd); window.removeEventListener('pointercancel', labEnd);
+  var moved = LAB.drag && LAB.drag.moved; LAB.drag = null; if (moved) render();
+}
+
+/* ---------- the page ---------- */
+function vLab(main){
+  labInit();
+  var d = labDiff(), problems = labProblems(), cur = LAB.plays[LAB.sel] || null, changedSet = {};
+  d.changed.concat(d.added).forEach(function(n){ changedSet[n] = 1; });
+  var nChg = d.added.length + d.removed.length + d.changed.length + (d.reordered ? 1 : 0);
+  function sb(id, label, fn, dis, cls){ return el('button', {type:'button', class:'btn sm' + (cls ? ' ' + cls : ''), id:id, disabled:dis ? true : null, onclick:fn}, label); }
+  function names(){ var o = {}; LAB.plays.forEach(function(q){ o[q.name] = 1; }); return o; }
+  var picker = el('input', {type:'file', id:'inLabDraft', accept:'.json,.txt', style:'display:none', onchange:function(e){
+    var f = e.target.files && e.target.files[0]; if (!f) return; var rd = new FileReader();
+    rd.onload = function(){ LAB.note = labDraftOpen(String(rd.result || '')); render(); };
+    rd.onerror = function(){ LAB.note = 'That file could not be read.'; render(); };
+    rd.readAsText(f); }});
+  var bar = el('div', {class:'libbar'}, [
+    el('b', {class:'libttl'}, 'EXPERIMENTAL'),
+    sb('btnLabUndo', 'UNDO', labUndo, !LAB.hist.length),
+    sb('btnLabNew', 'NEW', function(){ labSnap(); var n = 1, nm = names(); while (nm['NEW PLAY ' + n]) n++; LAB.plays.push(PB.mkPlay('NEW PLAY ' + n, ['go', 'go', 'go', 'flat', 'curl'])); LAB.sel = LAB.plays.length - 1; render(); }, LAB.plays.length >= LAB_MAXP),
+    sb('btnLabDup', 'COPY', function(){ labSnap(); var c = JSON.parse(JSON.stringify(cur)), nm = names(); var n = 2, base = c.name.replace(/ \d+$/, ''); do { c.name = base.slice(0, LAB_NAME - String(n).length - 1) + ' ' + n; n++; } while (nm[c.name]); LAB.plays.splice(LAB.sel + 1, 0, c); LAB.sel++; render(); }, !cur || LAB.plays.length >= LAB_MAXP),
+    sb('btnLabDel', 'DELETE', function(){ labSnap(); LAB.plays.splice(LAB.sel, 1); if (LAB.sel >= LAB.plays.length) LAB.sel = Math.max(0, LAB.plays.length - 1); render(); }, !cur, 'danger'),
+    sb('btnLabUp', 'UP', function(){ labSnap(); var t = LAB.plays[LAB.sel - 1]; LAB.plays[LAB.sel - 1] = LAB.plays[LAB.sel]; LAB.plays[LAB.sel] = t; LAB.sel--; render(); }, !cur || LAB.sel === 0),
+    sb('btnLabDown', 'DOWN', function(){ labSnap(); var t = LAB.plays[LAB.sel + 1]; LAB.plays[LAB.sel + 1] = LAB.plays[LAB.sel]; LAB.plays[LAB.sel] = t; LAB.sel++; render(); }, !cur || LAB.sel >= LAB.plays.length - 1),
+    sb('btnLabMirror', 'MIRROR', function(){ labMutate(mirrorPlay); }, !cur),
+    el('span', {class:'libgap'}),
+    el('span', {class:'libcount', id:'labCount'}, nChg ? nChg + ' CHANGED' : 'NO CHANGES'),
+    sb('btnLabCode', 'SAVE AS GAME CODE', function(){ download('pixel-pigskin-library-experimental.js', labFile(), 'text/javascript'); }, problems.length > 0, 'pri'),
+    sb('btnLabDraft', 'SAVE DRAFT', function(){ download('pixel-pigskin-library-experimental-draft.json', JSON.stringify({v:2, plays:LAB.plays}, null, 1), 'application/json'); }),
+    el('label', {class:'btn sm', id:'lblLabDraft'}, ['OPEN DRAFT', picker]),
+    sb('btnLabReset', 'RESET', function(){ labSnap(); LAB.plays = JSON.parse(LAB.orig); LAB.sel = 0; LAB.note = null; render(); })]);
+  var scr = el('div', {class:'labscr'});
+  scr.appendChild(bar);
+  if (problems.length) scr.appendChild(el('div', {class:'msg err libmsg', id:'labProblems', role:'alert'}, problems.join(' ')));
+  if (LAB.note) scr.appendChild(el('div', {class:'msg err libmsg', id:'labFileNote', role:'alert'}, LAB.note));
+  var list = el('div', {class:'tlist liblist', role:'list', id:'labList'});
+  LAB.plays.forEach(function(q, i){
+    list.appendChild(el('button', {type:'button', class:i === LAB.sel ? 'on' : '', 'data-play':i, onclick:function(){ LAB.sel = i; render(); }}, [el('span', null, (changedSet[q.name] ? '* ' : '') + (q.name || '(NO NAME)')), el('span', null, labKind(q))]));
+  });
+  var mid = el('div', {class:'libmid', id:'labPane'}), side = el('div', {class:'labside', id:'labSide'});
+  if (cur){
+    mid.appendChild(el('div', {id:'labDia', class:'labdia'}, labDiagram(cur)));
+    side.appendChild(el('div', {class:'libname'}, [el('input', {type:'text', id:'labName', maxlength:LAB_NAME, value:cur.name, 'aria-label':'Play name', onchange:function(e){ var v = labClean(e.target.value); labMutate(function(q){ q.name = v; }); }}), tag(labKind(cur), cur.run ? 'labtag' : 'bk')]));
+    side.appendChild(el('div', {class:'labsec'}, 'FORMATION (WHERE THE FIVE STAND)'));
+    side.appendChild(el('select', {id:'labForm', 'aria-label':'Formation', onchange:function(e){ var f = FORMS[+e.target.value]; if (f) labMutate(function(q){ applyForm(q, f); }); }},
+      [el('option', {value:''}, 'CHOOSE A FORMATION...')].concat(FORMS.map(function(f, i){ return el('option', {value:i}, f.k); }))));
+    side.appendChild(el('div', {class:'labsec'}, 'RUN PLAY'));
+    var rb = el('div', {class:'labrun'}, [el('label', null, [el('input', {type:'checkbox', id:'labRun', checked:cur.run ? true : null, onchange:function(e){
+      var on = e.target.checked; labMutate(function(q){
+        if (on){ q.run = {k:RUNS[0].k, hole:{x:RUNS[0].hole.x, y:RUNS[0].hole.y}}; q.p.forEach(function(s){ s.t = 'block'; s.d = 0; s.f = 0; }); }
+        else { delete q.run; q.p[3].t = 'flat'; q.p[3].d = PB.RTD.flat.d; q.p[3].f = 0; }
+      }); }}), ' THE RB CARRIES THE BALL (RECEIVERS BLOCK UNLESS YOU GIVE THEM A ROUTE)'])]);
+    side.appendChild(rb);
+    if (cur.run){
+      side.appendChild(el('select', {id:'labRunKind', 'aria-label':'Kind of run', onchange:function(e){ var r = RUNK[e.target.value]; labMutate(function(q){ q.run = {k:r.k, hole:{x:r.hole.x, y:r.hole.y}}; }); }}, RUNS.map(function(r){ return el('option', {value:r.k, selected:r.k === cur.run.k ? true : null}, r.l); })));
+      side.appendChild(el('div', {class:'labpos', style:'padding-left:0'}, [el('span', null, 'HOLE: YARDS PAST THE LINE'), el('input', {type:'number', id:'labHoleX', min:0, max:12, step:.5, value:cur.run.hole.x, onchange:function(e){ var v = lclamp(snap(+e.target.value || 0), 0, 12); labMutate(function(q){ q.run.hole.x = v; }); }}), el('span', null, 'ACROSS'), el('input', {type:'number', id:'labHoleY', min:2, max:38, step:.5, value:cur.run.hole.y, onchange:function(e){ var v = lclamp(snap(+e.target.value || 0), 2, 38); labMutate(function(q){ q.run.hole.y = v; }); }})]));
+    }
+    side.appendChild(el('div', {class:'labsec'}, 'THE FIVE (ROUTE, YARDS, FLIP; THEN WHERE HE STANDS)'));
+    side.appendChild(el('div', {class:'librow libhead'}, [el('span', null, ''), el('span', null, 'ROUTE'), el('span', null, 'YARDS'), el('span', null, 'FLIP')]));
+    cur.p.forEach(function(sp, i){
+      var blk = sp.t === 'block', carrier = cur.run && i === 3;
+      var first = carrier
+        ? el('div', {class:'librow', 'data-rcv':i}, [el('b', {class:'librcv', style:'color:' + PB.RC[i]}, PB.PL[i]), el('span', {style:'grid-column:2 / span 3;font-weight:700'}, 'CARRIES THE BALL')])
+        : el('div', {class:'librow', 'data-rcv':i}, [
+          el('b', {class:'librcv', style:'color:' + PB.RC[i]}, PB.PL[i]),
+          el('select', {'data-f':'t', 'aria-label':PB.PL[i] + ' route', onchange:function(e){ var t = e.target.value; labMutate(function(q){ var s = q.p[i]; if (s.t !== t){ s.t = t; s.d = PB.RTD[t].d; } }); }}, PB.RT.map(function(r){ return el('option', {value:r.t, selected:r.t === sp.t ? true : null}, r.l); })),
+          el('input', {type:'number', 'data-f':'d', min:3, max:30, step:1, value:blk ? '' : sp.d, disabled:blk ? true : null, 'aria-label':PB.PL[i] + ' depth in yards', onchange:function(e){ var v = lclamp(Math.round(+e.target.value || 0), 3, 30); labMutate(function(q){ q.p[i].d = v; }); }}),
+          el('input', {type:'checkbox', 'data-f':'f', checked:sp.f ? true : null, disabled:blk ? true : null, 'aria-label':PB.PL[i] + ' flip', onchange:function(e){ var v = e.target.checked ? 1 : 0; labMutate(function(q){ q.p[i].f = v; }); }})]);
+      function posChange(axis){ return function(e){
+        var v = +e.target.value, x = axis === 'x' ? v : cur.p[i].x, y = axis === 'y' ? v : cur.p[i].y;
+        x = lclamp(snap(isNum(x) ? x : cur.p[i].x), -9, -1); y = lclamp(snap(isNum(y) ? y : cur.p[i].y), 2, 38);
+        var why = legalWhy(cur.p, i, x, y);
+        if (why){ labSetNote(PB.PL[i] + ' CANNOT STAND THERE: ' + why); e.target.value = cur.p[i][axis]; return; }
+        labMutate(function(q){ q.p[i].x = x; q.p[i].y = y; });
+      }; }
+      var pos = el('div', {class:'labpos', 'data-pos':i}, [el('span', null, 'BEHIND LINE'), el('input', {type:'number', 'data-f':'x', min:-9, max:-1, step:.5, value:sp.x, 'aria-label':PB.PL[i] + ' yards behind the line (negative)', onchange:posChange('x')}), el('span', null, 'ACROSS'), el('input', {type:'number', 'data-f':'y', min:2, max:38, step:.5, value:sp.y, 'aria-label':PB.PL[i] + ' across the field', onchange:posChange('y')})]);
+      side.appendChild(el('div', {class:'labrc'}, [first, pos]));
+    });
+    side.appendChild(el('div', {class:'labnote', id:'labNote', role:'status'}, ''));
+  } else mid.appendChild(el('p', {class:'note', id:'labNone'}, 'No play. Press NEW, or OPEN DRAFT, or RESET.'));
+  scr.appendChild(el('div', {class:'labgrid'}, [list, mid, side]));
+  add(main, scr);
+  add(main, [el('h2', null, 'CHANGES FROM THE GAME\'S LIBRARY'), el('p', {class:'note', id:'labChanges'}, labSummaryText(d))]);
+  add(main, el('details', {class:'libhelp', id:'labHelp'}, [el('summary', null, 'HOW THIS WORKS'),
+    el('p', null, 'This is the experimental copy of the library page. It starts from the game\'s ' + PB.lib.length + ' standard plays and adds three things the game cannot do yet: DRAG a receiver on the field (or type BEHIND LINE and ACROSS), pick a FORMATION preset, and make a RUN PLAY (the RB carries the ball to the HOLE; drag the HOLE circle).'),
+    el('p', null, 'Where a receiver may stand follows the phone\'s designer: 1 to 9 yards behind the line, 2 to 38 across, not inside the line unless at least 2.5 yards behind it, not on the QB, at least 1.5 yards from another receiver. Moves are in half yards. A move that is not allowed does not happen and the reason shows under the five. MIRROR flips the play top to bottom.'),
+    el('p', null, 'Routes bend toward the nearest sideline, so moving a receiver across the middle can turn an OUT into an IN-looking route: use FLIP to turn it back. The defense in the game was tuned for the standard alignment (WR 3\'s slot spot above all): new formations may need a balance check.'),
+    el('p', null, 'SAVE AS GAME CODE writes full plays (x, y, route, depth, flip, and run:{k,hole} for a run play). SAVE DRAFT / OPEN DRAFT keep your work. Nothing here is sent or stored anywhere else, and the game cannot load these plays until the Build chat adds full plays, formations and run plays.')]));
+}
+function render(){
+  var nav = document.getElementById('menu'); nav.textContent = '';
+  nav.appendChild(el('div', {class:'topbar'}, el('div', {class:'brand'}, 'PIXEL PIGSKIN LIBRARY - EXPERIMENTAL')));
+  var main = document.getElementById('main'); main.textContent = ''; main.className = 'wide';
+  vLab(main);
+  document.getElementById('foot').textContent = 'Pixel Pigskin LIBRARY EXPERIMENTAL v' + LAB_VERSION + '. Nothing is sent or saved except the files you save. The game cannot load these plays yet.';
+}
+document.body.className = 'libonly';
+render();
+
+</script>
+</body>
+</html>

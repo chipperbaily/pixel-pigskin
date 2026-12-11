@@ -1,0 +1,17 @@
+{
+  "name": "pixel-pigskin-cloud-test",
+  "description": "Rules tests for the Pixel Pigskin cloud save plan",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-pixel-pigskin \"node --test rules.test.mjs\"",
+    "emulators": "firebase emulators:start --only firestore,auth --project pixel-pigskin",
+    "test:linked": "firebase emulators:exec --only firestore --project demo-pixel-pigskin \"node --test rules.linked.test.mjs\""
+  },
+  "dependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.19.0",
+    "firebase-admin": "^14.5.1",
+    "firebase-tools": "^15.37.0"
+  },
+  "type": "module",
+  "private": true
+}

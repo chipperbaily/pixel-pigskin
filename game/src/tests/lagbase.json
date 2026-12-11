@@ -1,0 +1,11 @@
+{
+ "note": "v2.76 36-team week 6, 4x CPU, median of 5, ms divided by bench",
+ "N": {
+  "saveChanged": 0.187,
+  "saveSame": 0.053,
+  "look": 2.686,
+  "league": 1.179,
+  "team": 0.937,
+  "game": 1.47
+ }
+}

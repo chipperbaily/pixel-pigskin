@@ -1,0 +1,360 @@
+
+/* ---------- defenses ----------
+   The AI picks one of five schemes at random before every snap (G.def). A scheme gives each of the
+   3 linebackers and 4 defensive backs an alignment (al) and an assignment (as):
+     as:null     -> rushes the passer (the 4 linemen always rush)
+     as:{m:i}    -> man coverage on receiver i (0-2 = WR 1-3, 3 = the RB, 4 = the TE, who is only covered by zones or left open)
+     as:{z:[depth,y,halfWidth]} -> drops to a zone `depth` yards past the line, centered at y; a receiver
+                    who enters the zone gets covered, otherwise the defender holds the spot
+   dbw / lbw = how many seconds after the snap the backs and linebackers hold before closing on a run.
+   The shape of every scheme is in this table so more can be added, or the user can call them later. */
+const AT=(x,y)=>(l,R,b)=>({x:l+x,y:y+(b||0)}),ACROSS=(i,x)=>(l,R)=>({x:l+x,y:R[i].y});   /* v3.06: AT takes the hash start shift b (BD(), 0 in the middle) as its third argument; ACROSS already follows the receiver, who has been shifted */
+const DEFD=[
+ {id:'c1',name:'COVER 1 MAN',tx:'STEADY. FORCES TURNOVERS ON PASSES, A LITTLE SOFT ON RUNS.',hi:1,dbw:.9,lbw:.4,
+  lb:[{al:AT(4.5,11),as:{m:3}},{al:AT(4.5,20),as:{z:[9,15,6]}},{al:AT(4.5,26),as:{z:[9,26,6]}}],
+  db:[{al:ACROSS(0,7),as:{m:0}},{al:ACROSS(1,7),as:{m:1}},{al:ACROSS(2,7),as:{m:2}},{al:AT(14,20),as:{z:[20,20,10]}}]},
+ {id:'c3',name:'COVER 3',tx:'SAFE ON PASSES: FEWER TD, MORE FG. LETS RUNS THROUGH.',hi:1,dbw:1.1,lbw:.4,
+  lb:[{al:AT(4.5,9),as:{z:[7,9,7]}},{al:AT(4.5,17),as:{z:[9,17,5.5]}},{al:AT(4.5,23),as:{z:[9,23,5.5]}}],
+  db:[{al:ACROSS(0,8),as:{z:[19,7,9]}},{al:ACROSS(1,8),as:{z:[19,33,9]}},{al:ACROSS(2,5),as:{z:[7,31,7]}},{al:AT(14,20),as:{z:[20,20,9]}}]},
+ {id:'t2',name:'TAMPA 2',tx:'STRONG ON PASSES: FEWER TD, MORE FG. SOFT ON RUNS.',hi:2,dbw:1,lbw:.4,
+  lb:[{al:AT(4.5,13),as:{z:[8,13,6]}},{al:AT(4.5,20),as:{z:[18,20,6]}},{al:AT(4.5,27),as:{z:[8,27,6]}}],
+  db:[{al:ACROSS(0,5),as:{z:[5,6,6]}},{al:ACROSS(1,5),as:{z:[5,34,6]}},{al:AT(12,11),as:{z:[19,10,10]}},{al:AT(12,29),as:{z:[19,30,10]}}]},
+ {id:'c4',name:'COVER 4',tx:'THE BEST PASS DEFENSE OF ALL: FEWER TD, MORE FG. THE WORST AGAINST RUNS.',hi:2,dbw:.6,lbw:.4,
+  lb:[{al:AT(4.5,10),as:{z:[8,10,7]}},{al:AT(4.5,20),as:{z:[8,20,7]}},{al:AT(4.5,30),as:{z:[8,30,7]}}],
+  db:[{al:ACROSS(0,8),as:{z:[18,5,6]}},{al:ACROSS(1,8),as:{z:[18,35,6]}},{al:AT(9,15),as:{z:[18,15,6]}},{al:AT(9,25),as:{z:[18,25,6]}}]},
+ {id:'c0',name:'0 BLITZ',tx:'STOPS RUNS, MOST TURNOVERS, BUT A CATCH CAN BE A TD.',hi:0,dbw:1.2,lbw:.2,
+  lb:[{al:AT(2.5,14),as:null},{al:AT(2.5,20),as:null},{al:AT(2.5,26),as:null}],
+  db:[{al:ACROSS(0,4),as:{m:0}},{al:ACROSS(1,4),as:{m:1}},{al:ACROSS(2,4),as:{m:2}},{al:AT(5,15.5),as:{m:3}}]},
+ /* ---- more coverages (v1.30) ---- */
+ {id:'c2',name:'COVER 2',tx:'THE BEST ZONE AGAINST THE RUN. ON PASSES IT GIVES FG, NOT TD.',hi:2,dbw:1,lbw:.4,
+  lb:[{al:AT(4.5,12),as:{z:[7,12,5.5]}},{al:AT(4.5,20),as:{z:[12,20,5]}},{al:AT(4.5,28),as:{z:[7,28,5.5]}}],
+  db:[{al:ACROSS(0,5),as:{z:[5,6,6]}},{al:ACROSS(1,5),as:{z:[5,34,6]}},{al:AT(12,11),as:{z:[19,10,10]}},{al:AT(12,29),as:{z:[19,30,10]}}]},
+ {id:'c2m',name:'COVER 2 MAN',tx:'THE BEST MAN COVER ON PASSES, BUT RUNS GET THROUGH.',hi:2,dbw:1,lbw:.5,
+  lb:[{al:AT(4.5,13),as:{z:[8,13,6]}},{al:AT(4.5,20),as:{z:[11,20,6]}},{al:AT(4.5,27),as:{z:[8,27,6]}}],
+  db:[{al:ACROSS(0,7),as:{m:0}},{al:ACROSS(1,7),as:{m:1}},{al:AT(12,11),as:{z:[19,10,10]}},{al:AT(12,29),as:{z:[19,30,10]}}]},
+ {id:'c6',name:'COVER 6',tx:'STRONG ON PASSES: FEWER TD, MORE FG. SOFT ON RUNS, BUT SAFER THAN COVER 4.',hi:2,dbw:.8,lbw:.4,
+  lb:[{al:AT(4.5,10),as:{z:[8,10,7]}},{al:AT(4.5,20),as:{z:[8,20,7]}},{al:AT(4.5,29),as:{z:[8,29,6]}}],
+  db:[{al:ACROSS(0,8),as:{z:[18,5,6]}},{al:ACROSS(1,5),as:{z:[5,34,6]}},{al:AT(9,15),as:{z:[18,14,6]}},{al:AT(12,29),as:{z:[19,30,10]}}]},
+ {id:'pv',name:'PREVENT',tx:'BEST WHEN YOU LEAD LATE, A BAD CALL EARLY.',hi:2,w:.35,dbw:1.8,lbw:1,
+  lb:[{al:AT(5,10),as:{z:[13,10,7]}},{al:AT(5,20),as:{z:[13,20,7]}},{al:AT(5,30),as:{z:[13,30,7]}}],
+  db:[{al:ACROSS(0,10),as:{z:[26,6,7]}},{al:ACROSS(1,10),as:{z:[26,34,7]}},{al:AT(15,14),as:{z:[24,14,7]}},{al:AT(15,26),as:{z:[24,26,7]}}]},
+ /* ---- blitzes (v1.30): who rushes is in the as:null entries ---- */
+ {id:'b1',name:'COVER 1 BLITZ',tx:'THE MILDEST BLITZ: A SMALL EDGE ON RUNS.',hi:1,dbw:.9,lbw:.3,
+  lb:[{al:AT(4.5,11),as:{m:3}},{al:AT(2.5,20),as:null},{al:AT(4.5,26),as:{z:[8,22,7]}}],
+  db:[{al:ACROSS(0,7),as:{m:0}},{al:ACROSS(1,7),as:{m:1}},{al:ACROSS(2,7),as:{m:2}},{al:AT(14,20),as:{z:[20,20,10]}}]},
+ {id:'fz',name:'FIRE ZONE',tx:'GOOD ON RUNS, MORE TURNOVERS, SAFER THAN MAN BLITZES.',hi:1,dbw:1.1,lbw:.3,
+  lb:[{al:AT(2.5,14),as:null},{al:AT(4.5,17),as:{z:[8,13,7]}},{al:AT(4.5,24),as:{z:[8,26,7]}}],
+  db:[{al:ACROSS(0,8),as:{z:[19,7,9]}},{al:ACROSS(1,8),as:{z:[19,33,9]}},{al:ACROSS(2,5),as:{z:[7,31,7]}},{al:AT(14,20),as:{z:[20,20,9]}}]},
+ {id:'six',name:'6-MAN PRESSURE',tx:'STRONG ON RUNS, MANY TURNOVERS, RISKY ON BIG PLAYS.',hi:1,dbw:1,lbw:.25,
+  lb:[{al:AT(2.5,14),as:null},{al:AT(4.5,20),as:{m:3}},{al:AT(2.5,26),as:null}],
+  db:[{al:ACROSS(0,7),as:{m:0}},{al:ACROSS(1,7),as:{m:1}},{al:ACROSS(2,7),as:{m:2}},{al:AT(14,20),as:{z:[20,20,10]}}]},
+ /* v1.57: CORNER BLITZ was removed: a corner or deep safety no longer blitzes straight from the secondary. A back that does blitz (SAFETY BLITZ, 46 BEAR) lines up at linebacker depth and never disguises. */
+ {id:'sb',name:'SAFETY BLITZ',tx:'A MODEST EDGE ON RUNS, SOME TURNOVERS, FEWER FG.',hi:1,dbw:1,lbw:.3,
+  lb:[{al:AT(4.5,9),as:{z:[7,9,7]}},{al:AT(4.5,20),as:{z:[9,20,6]}},{al:AT(4.5,31),as:{z:[7,31,7]}}],
+  db:[{al:ACROSS(0,8),as:{z:[19,7,9]}},{al:ACROSS(1,8),as:{z:[19,33,9]}},{al:AT(5,24),as:null},{al:AT(14,20),as:{z:[20,20,9]}}]},
+ {id:'bear',name:'46 BEAR',tx:'THE RUN STOPPER. SIX AT THE LINE.',hi:0,dbw:1.2,lbw:.1,
+  lb:[{al:AT(4,12),as:{m:3}},{al:AT(2.5,18),as:null},{al:AT(4.5,26),as:{z:[10,22,8]}}],
+  db:[{al:ACROSS(0,6.5),as:{m:0}},{al:ACROSS(1,6.5),as:{m:1}},{al:AT(2.5,23),as:null},{al:ACROSS(2,6.5),as:{m:2}}]}];
+/* ===== v3.07: ONE LIST OF 11 PLAYERS per scheme (d.p = [{r:'DL'|'LB'|'DB',al,as}]). The role sets the sprite and the stance only; any role can rush (as:null), cover a receiver, drop into a zone or play a deep zone. The 14 originals convert one for one: their 4 linemen become 4 DL entries at the old FM spots with as:null; lb and db carry over. G.dl, G.lb and G.db stay arrays but their lengths follow the scheme (fitRoster). BASIC = the 14 originals, ADVANCED = all 43 (S.dfx). ===== */
+for(const d of DEFD){d.fam=DC_FAM[d.id];d.p=[...FM.dl.map(y=>({r:'DL',al:AT(FM.dlx,y),as:null})),...d.lb.map(s=>({r:'LB',al:s.al,as:s.as})),...d.db.map(s=>({r:'DB',al:s.al,as:s.as}))]}
+/*DEF43 BEGIN*/const DEF43_SRC="### tite: 3-3-5 TITE, COVER 3\nfam Z · tilt like c3 · mirror by strength\nWHAT: Three down linemen pinch the guards, three linebackers stack behind them, and five defensive backs cover. Rushes 3 and drops 8.\nBEST: Spread and empty sets, passing downs.\nWEAK: Power runs at the edge of a 3-man line.\nDL x1.3 dy+0 : rush\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+4.5 : rush\nLB x4.5 dy-4.5 : zone d7 dy-5 w5\nLB x6 dy+0 : man RB\nLB x4.5 dy+5 : zone d7 dy+7 w5\nDB x5 dy-8.5 : zone d6 dy-10 w5\nDB x4.5 dy+14 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+4 : deep d19 y20 w8\n\n### okie1: 3-4 OKIE, COVER 1\nfam M · tilt like c1 · mirror by strength\nWHAT: A nose and two 5-technique ends. Both outside linebackers stand up on the edge and rush, and the inside linebackers take the RB and TE in man.\nBEST: TE sets and runs between the tackles.\nWEAK: Empty and trips: a linebacker ends up on a slot.\nDL x1.3 dy+0 : rush\nDL x1.3 dy-6.8 : rush\nDL x1.3 dy+6.8 : rush\nLB x1.5 dy+9.5 : rush\nLB x1.5 dy-9 : rush\nLB x4.5 dy-3 : man RB\nLB x4.5 dy+4 : man S#2\nDB x6 over W#2 : man W#2\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x13 dy+3 : deep d20 y18 w10\n\n### mint6: MINT FRONT, COVER 6 BY HASH\nfam Z · tilt like c6 · mirror by field\nWHAT: Nose plus two 4i tackles, with an edge rusher to the short side. Quarters to the wide side where the trips are, and Cover 2 to the short side.\nBEST: Trips and 3x1 sets to the field, deep shots.\nWEAK: Runs into the short side: the corner sits in the flat.\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+4.5 : rush\nLB x1.5 dy-8.5 : rush\nLB x4.5 dy-2.5 : zone d7 dy-3 w5\nLB x4.5 dy+4.5 : zone d7 dy+6 w5\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x7 dy+14 : deep d18 y35 w6\nDB x11 dy+12 : deep d18 y26 w6\nDB x5 dy-12 : zone d5 dy-11 w5\nDB x12 dy-6 : deep d19 y9 w9\n\n### mable: NICKEL 4-2-5, COVER 3 MABLE\nfam Z · tilt like c3 · mirror by strength\nWHAT: Against trips the short-side corner plays the lone receiver man to man. The other seven play 3-deep match on the trips side: three cover three.\nBEST: Trips, especially to the field.\nWEAK: An isolated star receiver beats the corner alone.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-4 : zone d6 dy-5 w6\nLB x4.5 dy+2 : zone d7 dy+2 w5\nDB x7 over W#1 : man W#1\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x6 dy+10.5 : zone d8 dy+10 w5\nDB x8 dy+14 : deep d19 y34 w7\nDB x12 dy+6 : deep d19 y21 w8\n\n### lurk: COVER 1 ROBBER (LURK)\nfam M · tilt like c1 · mirror by strength\nWHAT: Man on all five receivers with one deep safety. The Mike sits low in the middle at 9 yards and jumps crossing routes.\nBEST: Mesh, shallow and dig routes over the middle.\nWEAK: Double moves: only one safety is deep.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-3 : man RB\nLB x6 dy+1 : zone d9 dy+2 w5\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x6 over S#2 : man S#2\nDB x6 over W#2 : man W#2\nDB x13 dy+5 : deep d20 y20 w10\n\n### banjo: COVER 1 BANJO VS BUNCH\nfam M · tilt like c1 · mirror by strength\nWHAT: Three defenders face the bunch and switch on release: one takes the first man out, one the first man in, one the deepest. No one chases through a rub.\nBEST: Bunch, stacks and tight trips.\nWEAK: Takes time to read. A fast in/out pair can get both open.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-3 : man RB\nLB x5 dy+3 : zone d8 dy+3 w5\nDB x7 over W#1 : man W#1\nDB x6 dy+14 : banjo S#1\nDB x6 dy+11 : banjo S#3\nDB x9 dy+14 : banjo S#2\nDB x13 dy+7 : deep d20 y22 w10\n\n### creep: CREEPER (SIMULATED PRESSURE)\nfam P · tilt like fz · mirror by strength\nWHAT: Still a 4-man rush, but the nickel blitzes from the slot and the short-side end drops into the flat. The QB sees pressure and the hot throw is covered.\nBEST: Quick throws and hot reads against the blitz.\nWEAK: A back who picks up the blitzer.\nDL x1.3 dy-7.2 : zone d5 dy-9 w5\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-3.5 : zone d7 dy-3 w5\nLB x4.5 dy+4 : zone d7 dy+5 w5\nDB x2 dy+14 : rush\nDB x6 dy+10 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+5 : deep d19 y20 w8\n\n### drop8: DIME DROP 8, COVER 3\nfam Z · tilt like c3 · mirror by strength\nWHAT: Three rush and eight drop: three deep, five underneath spread across the field so every window has a defender in it.\nBEST: Empty sets and 3rd and long.\nWEAK: Runs and draws. A good QB gets time.\nDL x1.3 dy-3 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+3 : rush\nLB x5 dy-3 : zone d7 dy-3 w5\nLB x6 dy+4 : zone d8 dy+4 w5\nDB x5 dy-8 : zone d6 dy-10 w5\nDB x5 dy+12 : zone d7 dy+11 w5\nDB x5 dy+14 : zone d6 dy+14 w5\nDB x8 dy-12 : deep d18 y6.5 w7\nDB x8 dy+14 : deep d18 y33.5 w7\nDB x13 dy+5 : deep d19 y20 w8\n\n### under: 4-3 UNDER, COVER 3 SKY\nfam Z · tilt like c3 · mirror by strength\nWHAT: The front shifts toward the strong side. Against tackle-over it slides one gap to the extra tackle. The strong safety rolls down, and the Sam linebacker plays on the line over the TE.\nBEST: TE, 2-TE and unbalanced lines.\nWEAK: Four verticals: only three deep.\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+1.5 : rush\nDL x1.3 dy+7.5 : rush\nDL x1.3 dy+10.2 : rush\nLB x1.5 dy+13.5 : zone d6 dy+14 w6\nLB x4.5 dy+4 : zone d7 dy+4 w5\nLB x4.5 dy-2.5 : zone d6 dy-8 w6\nDB x6 dy+9 : zone d8 dy+9 w5\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+5 : deep d19 y20 w8\n\n### firex: FIRE X, END DROPS (ZONE BLITZ)\nfam P · tilt like fz · mirror by strength\nWHAT: Mike and Will cross through the A and B gaps while the short-side end drops into the flat. Five rush, with Cover 3 behind: three deep and three under.\nBEST: Hot throws to the short side, and runs inside.\nWEAK: A quick seam to the field after the Sam has left the hook.\nDL x1.3 dy-7.2 : zone d5 dy-9 w5\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-4 : rush\nLB x4.5 dy+0 : rush\nLB x4.5 dy+6 : zone d8 dy+2 w6\nDB x6 dy+12 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+4 : deep d19 y20 w8\n\n### mug: DOUBLE A-GAP MUG, TACKLE DROP\nfam P · tilt like b1 · mirror by strength\nWHAT: Both linebackers stand in the A gaps, so six show at the line. Both muggers rush, five in all, so the RB and the TE are the hot reads. A tackle drops into the hole under the slants. Cover 1 behind.\nBEST: Protections that must block six: the QB has to guess.\nWEAK: A quick throw over the dropping tackle, to a seam.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-3.8 : zone d6 dy+1 w4\nDL x1.3 dy+3.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x1.8 dy-1.5 : rush\nLB x1.8 dy+1.5 : rush\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x6 over S#2 : man S#2\nDB x6 over W#2 : man W#2\nDB x13 dy+5 : deep d20 y20 w10\n\n### bfire: BOUNDARY FIRE, FIELD END DROPS\nfam P · tilt like fz · mirror by strength\nWHAT: Pressure comes from the short side, away from trips: the Will and the boundary safety blitz. The field end drops under the trips to wall off the inside receiver. Cover 3 behind.\nBEST: Trips to the field, with the RB blocking the wrong way.\nWEAK: A quick throw to the lone receiver on the short side.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : zone d6 dy+10 w5\nLB x4.5 dy-4 : rush\nLB x4.5 dy+2 : zone d7 dy+2 w5\nDB x4 dy-8.5 : rush\nDB x4.5 dy+14 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x8 dy+14 : deep d18 y33.5 w7\nDB x12 dy+6 : deep d19 y21 w8\n\n### gl62: GOAL LINE 6-2, COVER 0\nfam B · tilt like bear · mirror by strength · goal line · short yardage / goal line only for the AI\nWHAT: Six down linemen fill every gap from tight end to tight end, so no blocker is free to climb. Two linebackers and three backs play man with no safety: the end zone is the deep help.\nBEST: Runs and QB sneaks from inside the 3.\nWEAK: Play-action to a tight end or the wing in the flat.\nDL x1.3 dy-9.2 : rush\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy-1.5 : rush\nDL x1.3 dy+1.5 : rush\nDL x1.3 dy+4.5 : rush\nDL x1.3 dy+9.2 : rush\nLB x3 dy-5.5 : man W#2\nLB x3.5 dy+1 : man RB\nDB x3 over W#1 : man W#1\nDB x3.5 over S#1 : man S#1\nDB x4.5 over S#2 : man S#2\n\n### gap8: GAP-8, 7 DOWN, SHORT YARDAGE\nfam B · tilt like bear · mirror by strength · short yardage / goal line only for the AI\nWHAT: Seven on the ball: every gap plus both edges. The end over the right tight end is a green dog: he rushes if the TE blocks and covers him if he releases. Two linebackers fill and take the TE left and the RB.\nBEST: 4th and 1 and 3rd and 1 runs, anywhere on the field.\nWEAK: Any pass that gets past the line: there is no deep help at all.\nDL x1.3 dy-9.2 : rush\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy-1.5 : rush\nDL x1.3 dy+1.5 : rush\nDL x1.3 dy+4.5 : rush\nDL x1.3 dy+9.2 : greendog S#2\nDL x1.3 dy+13 : rush\nLB x3 dy-5.5 : man W#2\nLB x3.5 dy+1 : man RB\nDB x3 over W#1 : man W#1\nDB x4 over S#1 : man S#1\n\n### sky: COVER 3 SKY, BY HASH\nfam Z · tilt like c3 · mirror by field\nWHAT: The strong safety rolls down to the field, the wide side picked from the hash. The four underneath zones are set on the receivers, not on fixed spots. The boundary corner stays deep.\nBEST: Every 2x2 set, with the ball on either hash.\nWEAK: Four verticals: only three deep.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-7 : zone d6 dy-9 w6\nLB x4.5 dy-2 : zone d7 dy-2 w5\nLB x4.5 dy+4 : zone d7 dy+7 w5\nDB x6 dy+13 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+5 : deep d19 y20 w8\n\n### t2mint: TAMPA 2 FROM A MINT FRONT\nfam Z · tilt like t2 · mirror by strength\nWHAT: Three down linemen with a standing edge rusher, still 4 rush. The Mike runs the deep middle. A nickel takes the slot side of the trips, so the curl zones match the receivers.\nBEST: Trips and seam routes.\nWEAK: Runs at the 3-man interior.\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+4.5 : rush\nLB x1.5 dy-8.5 : rush\nLB x4.5 dy-3 : zone d7 dy-3 w5\nLB x4.5 dy+2 : deep d18 y20 w6\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x5 dy-12 : zone d5 dy-10 w6\nDB x5 dy+14 : zone d5 dy+14 w6\nDB x12 dy-4 : deep d19 y10 w10\nDB x12 dy+14 : deep d19 y30 w10\n\n### c4solo: COVER 4, SOLO VS TRIPS\nfam Z · tilt like c4 · mirror by strength\nWHAT: Against 3x1 the corner on the lone receiver's side goes man (Solo). The backside safety swings over to the third receiver in the trips. The field side keeps quarters.\nBEST: Trips, where Cover 4 was outnumbered.\nWEAK: A great single receiver against the corner alone.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-4 : zone d7 dy-4 w6\nLB x4.5 dy+2 : zone d7 dy+4 w5\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x7 over W#1 : man W#1\nDB x10 dy-3 : zone d14 dy+6 w6\nDB x8 dy+14 : deep d18 y35 w6\nDB x9 dy+12 : deep d18 y27 w6\n\n### c0mug: 0 BLITZ, A-GAP MUG\nfam P · tilt like c0 · mirror by strength\nWHAT: Both LBs stand in the A gaps and six rush. Every receiver has a man named by where he stands, and a safety walks down on the RB. No one leaves the rush to find the TE.\nBEST: Runs and quick timing throws that must be blocked.\nWEAK: Any receiver who beats his man: there is no help.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-3.8 : rush\nDL x1.3 dy+3.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x1.8 dy-1.5 : rush\nLB x1.8 dy+1.5 : rush\nDB x5 over RB : man RB\nDB x5 over W#1 : man W#1\nDB x5 over S#1 : man S#1\nDB x5 over S#2 : man S#2\nDB x5 over W#2 : man W#2\n\n### c2d8: COVER 2, 3-DOWN DROP 8\nfam Z · tilt like c2 · mirror by strength\nWHAT: Three linemen rush and eight drop: two deep halves with six underneath. Every short window has a defender in it.\nBEST: 3rd and long and quick passing teams.\nWEAK: Runs and a QB with time.\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+4.5 : rush\nLB x4.5 dy-5.5 : zone d7 dy-5 w5\nLB x5 dy+0 : zone d8 dy+1 w5\nLB x4.5 dy+6 : zone d7 dy+7 w5\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x5 dy-12 : zone d5 dy-11 w5\nDB x5 dy+14 : zone d5 dy+14 w5\nDB x12 dy-4 : deep d19 y10 w10\nDB x12 dy+14 : deep d19 y30 w10\n\n### 2mrat: 2-MAN RAT\nfam M · tilt like c2m · mirror by strength\nWHAT: A tackle drops into the middle as a rat. The other five take all five receivers by position, with two deep. Crossing routes and QB runs run into him.\nBEST: Mesh, shallow and scrambling QBs.\nWEAK: A 3-man rush gives the QB time to wait.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : zone d5 dy+0 w4\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-5 : man W#2\nLB x4.5 dy-1.5 : man RB\nDB x6 over W#1 : man W#1\nDB x6 over S#1 : man S#1\nDB x6 over S#2 : man S#2\nDB x12 dy-4 : deep d19 y10 w10\nDB x12 dy+14 : deep d19 y30 w10\n\n### c6hash: COVER 6 THAT FOLLOWS THE HASH\nfam Z · tilt like c6 · mirror by field\nWHAT: Quarters go to the wide side and Cover 2 to the short side, wherever the ball is. Here the ball is on the RIGHT hash, so the quarters side flips to the left, where the trips are.\nBEST: Trips into the wide side.\nWEAK: Runs into the short side.\nDL x1.3 dy+9 : rush\nDL x1.3 dy+1.2 : rush\nDL x1.3 dy-1.8 : rush\nDL x1.3 dy-7.2 : rush\nLB x4.5 dy+4 : zone d7 dy+5 w5\nLB x4.5 dy-2 : zone d7 dy-3 w5\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x7 dy+14 : deep d18 y35 w6\nDB x11 dy+12 : deep d18 y26 w6\nDB x5 dy-12 : zone d5 dy-11 w5\nDB x12 dy-6 : deep d19 y9 w9\n\n### pvspy: PREVENT, END SPIES\nfam V · tilt like pv · mirror by strength\nWHAT: Three rush. One end drops to 5 yards in the middle to stop draws and QB scrambles. The rest stay deep, as before.\nBEST: Protecting a late lead.\nWEAK: Takes even longer to get a sack.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : zone d5 dy+0 w4\nLB x5 dy-5 : zone d13 dy-5 w7\nLB x5 dy+5 : zone d13 dy+5 w7\nLB x5 dy+14 : zone d13 dy+14 w7\nDB x10 dy-12 : deep d24 y6 w7\nDB x10 dy+14 : deep d24 y34 w7\nDB x15 dy-1 : deep d22 y14 w7\nDB x15 dy+11 : deep d22 y26 w7\n\n### b1drop: COVER 1 BLITZ, END DROPS\nfam P · tilt like b1 · mirror by strength\nWHAT: Both inside LBs blitz. The short-side end drops and takes the RB, and the Sam takes the TE. Five rush, still Cover 1, with nobody left in a zone.\nBEST: Teams that block the RB on blitzes.\nWEAK: The RB beating a lineman in space.\nDL x1.3 dy-7.2 : man RB\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-4 : rush\nLB x4.5 dy+1 : rush\nLB x4.5 dy+6 : man S#2\nDB x6 over W#2 : man W#2\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x13 dy+3 : deep d20 y18 w10\n\n### fzdrop: FIRE ZONE, END DROPS\nfam P · tilt like fz · mirror by strength\nWHAT: The nickel blitzes from the field slot and the Will from the B gap. The field end drops into the middle hook. Five rush, three deep and three under.\nBEST: Hot throws to the slot, and runs.\nWEAK: A quick out to the slot whose man blitzed.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : zone d6 dy+4 w5\nLB x4.5 dy-3 : rush\nLB x4.5 dy-5 : zone d6 dy-9 w6\nDB x2 dy+14 : rush\nDB x6 dy+12 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+5 : deep d19 y20 w8\n\n### sixrb: 6 SHOW, TACKLE ON THE RB\nfam P · tilt like six · mirror by strength\nWHAT: Six show at the line with both LBs in the A gaps. One tackle drops: he takes the RB if he releases, or rats if he stays in. Five rush with one deep.\nBEST: Max-protection teams: they keep 6 in for 5 rushers.\nWEAK: A screen to the RB if the tackle is slow.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-3 : man RB\nDL x1.3 dy+3 : rush\nDL x1.3 dy+7.2 : rush\nLB x1.8 dy-1.5 : rush\nLB x1.8 dy+1.5 : rush\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x6 over S#2 : man S#2\nDB x6 over W#2 : man W#2\nDB x13 dy+5 : deep d20 y20 w10\n\n### sbdrop: SAFETY BLITZ, END DROPS\nfam P · tilt like sb · mirror by strength\nWHAT: The short-side safety blitzes off the edge, away from the trips. The end on that side drops into the flat he left. Cover 3 behind.\nBEST: Trips to the field.\nWEAK: A quick throw to the backside receiver.\nDL x1.3 dy-7.2 : zone d6 dy-9 w5\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-3 : zone d7 dy-3 w5\nLB x4.5 dy+3 : zone d7 dy+5 w5\nDB x4 dy-10 : rush\nDB x4.5 dy+14 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x8 dy+14 : deep d18 y33.5 w7\nDB x12 dy+6 : deep d19 y21 w8\n\n### bear2: BEAR FRONT THAT SLIDES TO STRENGTH\nfam B · tilt like bear · mirror by strength\nWHAT: The front covers the center and both guards, then slides with the offense: here it moves one gap toward the extra tackle. A LB and the SS stand on the line on the strong side. Cover 0.\nBEST: Unbalanced lines and power runs.\nWEAK: Any route that beats man coverage.\nDL x1.3 dy-4 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+4.5 : rush\nDL x1.3 dy+7.5 : rush\nLB x1.8 dy+10.3 : rush\nLB x4 dy+0 : man RB\nLB x4.5 dy+12 : man S#3\nDB x1.8 dy+14 : rush\nDB x6.5 over S#2 : man S#2\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\n";/*DEF43 END*/
+/* the new schemes (data: claude/pixel-pigskin-defense-43-schemes.md). al: dy = yards across from the BALL, mirrored to the strong side (or the field side); over = across from a receiver named by where he stands (S#1 = the strong side's outside receiver, W#1 the weak side's, RB = a back 4 or more yards deep). as: man / banjo / greendog name a receiver; zr = an underneath zone (depth, dy from the ball, half width); dp = a deep zone at an ABSOLUTE spot (y mirrors as 40-y). */
+function dfParse(src){
+ const out=[];
+ for(const blk of src.split(/^### /m).slice(1)){
+  const L=blk.split('\n'),h=L[0].match(/^(\w+): (.+)$/),meta=L[1],id=h[1],like=meta.match(/tilt like (\w+)/)[1],o=DEFD.find(d=>d.id===like);
+  const P=[],names=new Set();let what='',best='',weak='';
+  for(const ln of L.slice(2)){
+   if(ln.startsWith('WHAT: ')){what=ln.slice(6);continue}if(ln.startsWith('BEST: ')){best=ln.slice(6);continue}if(ln.startsWith('WEAK: ')){weak=ln.slice(6);continue}
+   const m=ln.match(/^(DL|LB|DB) x([\d.]+) (?:dy([+-][\d.]+)|over ([SW]#\d|RB)) : (.+)$/);if(!m)continue;
+   const x=+m[2],dy=m[3]!=null?+m[3]:null,nm=m[4]||null,j=m[5];let as=null,q;
+   if(j==='rush')as=null;
+   else if(q=j.match(/^man (\S+)$/)){as={mn:q[1]};names.add(q[1])}
+   else if(q=j.match(/^banjo (\S+)$/)){as={bj:q[1]};names.add(q[1])}
+   else if(q=j.match(/^greendog (\S+)$/)){as={gd:q[1]};names.add(q[1])}
+   else if(q=j.match(/^zone d([\d.]+) dy([+-][\d.]+) w([\d.]+)$/))as={zr:[+q[1],+q[2],+q[3]]};
+   else if(q=j.match(/^deep d([\d.]+) y([\d.]+) w([\d.]+)$/))as={dp:[+q[1],+q[2],+q[3]]};
+   if(nm)names.add(nm);
+   P.push({r:m[1],al:nm?((l,R,b,X)=>({x:l+x,y:R[X.ix(nm)].y})):((l,R,b,X)=>({x:l+x,y:X.by+X.dir*dy})),as})}
+  const d={id,name:h[2],fam:meta.match(/^fam (\w)/)[1],like,mir:/mirror by field/.test(meta)?'F':'S',sy:/short yardage/.test(meta),nw:1,names:[...names],
+   tx:best,what,best,weak,hi:o.hi,dbw:o.dbw,lbw:o.lbw,p:P};
+  if(o.w)d.w=o.w;
+  d.lb=P.filter(s=>s.r==='LB');d.db=P.filter(s=>s.r==='DB');out.push(d)}
+ return out}
+for(const d of dfParse(DEF43_SRC)){DEFD.push(d);DC_FAM[d.id]=d.fam;if(DC_T[d.like])DC_T[d.id]=DC_T[d.like]}
+/* v3.26 (owner, Dec 10): NOSE RAT (rat1) and COVER 1 RAT (c1rat) are cut from ADVANCED (their blocks are deleted from DEF43_SRC / df43.txt). A saved value that still names one (a last call, a league or replay row, a forced scheme) is read as COVER 1. */
+/* v3.30: FIRE X and MUG keep their fifth rusher: the v1.62 pickup no longer pulls a blitzer off the rush for the tight end (he is the hot read) */
+const KEEP5=['firex','mug'];
+const DEF_RETIRED={rat1:'c1',c1rat:'c1'},defId=id=>(id&&DEF_RETIRED[id])||id;
+const DC_LIKE={};for(const d of DEFD)if(d.nw)DC_LIKE[d.id]=d.like;
+const DEF_BASIC=DEFD.filter(d=>!d.nw);
+/* the active set: BASIC (the 14 originals) or ADVANCED (all 43). Online games always use BASIC. */
+const dfxAdv=()=>{try{return!!S&&S.dfx==='advanced'&&!OL.on}catch(e){return false}};
+const DFA=()=>dfxAdv()?DEFD:DEF_BASIC;
+const dfPers=d=>{const n={DL:0,LB:0,DB:0};for(const s of d.p)n[s.r]++;return n.DL+'-'+n.LB+'-'+n.DB};
+const dfRush=d=>d.p.filter(s=>!s.as).length;
+/* who is who: the receivers named by where they stand (S#1 the strong side's outside receiver, S#2 the next one in, W#1, W#2 the same on the weak side, RB a back 4 or more yards behind the line), the strong side (more receivers, the TE counts; a tie goes to the field side; ball in the middle and a tie = the right), and dir = +1 or -1, the way "+dy" points (the strong side, or the field side for a "mirror by field" scheme). R = the five receivers {x,y} (x absolute or from the line with l = 0), bd = the hash shift. */
+function defCtx(R,l,bd,D){
+ const by=20+bd;let rb=-1;
+ if(R[3]&&l-R[3].x>=4)rb=3;else for(let i=0;i<R.length;i++)if(l-R[i].x>=4){rb=i;break}
+ const P=[],N=[];R.forEach((r,i)=>{if(i!==rb)(r.y>=by?P:N).push(i)});
+ const srt=a=>a.sort((p,q)=>Math.abs(R[q].y-by)-Math.abs(R[p].y-by)||p-q);srt(P);srt(N);
+ const fd=bd>0?-1:bd<0?1:0,st=P.length>N.length?1:N.length>P.length?-1:((D&&D.id==='bear2'&&R[4]&&rb!==4?(R[4].y>=by?1:-1):0)||fd||1)   /* v3.64 BALANCE 11 change 2: 46 BEAR 2 on a balanced set sets its strength to the TE's side */,dir=D&&D.mir==='F'&&fd?fd:st,S=st>0?P:N,W=st>0?N:P,map={};
+ const has=nm=>{if(nm==='RB')return rb>=0?rb:null;const m=nm.match(/^([SW])#(\d)$/);if(!m)return null;const v=(m[1]==='S'?S:W)[+m[2]-1];return v==null?null:v};
+ const nms=(D&&D.names)||[];for(const nm of nms){const v=has(nm);if(v!=null)map[nm]=v}
+ const used=new Set(Object.values(map)),spare=[0,1,2,3,4].filter(i=>i<R.length&&!used.has(i)).sort((p,q)=>(p===rb)-(q===rb)||Math.abs(R[q].y-by)-Math.abs(R[p].y-by)||p-q);
+ for(const nm of nms)if(map[nm]==null)map[nm]=spare.length?spare.shift():(rb>=0?rb:3);
+ const ix=nm=>{if(map[nm]!=null)return map[nm];const v=has(nm);return v!=null?v:(rb>=0?rb:3)};
+ return{by,dir,st,rb,S,W,ix}}
+/* the roster follows the scheme: DL 3 to 7, 11 in all (BASIC schemes are 4-3-4, so nothing changes there) */
+function fitRoster(D){
+ if(!D||!D.p||!G)return;
+ const n={DL:0,LB:0,DB:0};for(const s of D.p)n[s.r]++;
+ const arr={DL:G.dl,LB:G.lb,DB:G.db},side=G.dfo?'me':'op';let ch=false;
+ for(const k of['DL','LB','DB']){const a=arr[k];while(a.length>n[k]){a.pop();ch=true}
+  while(a.length<n[k]){const e=mk(k,Math.min(G.los+4,109),20);dress(e,side,a.length);a.push(e);ch=true}}
+ if(ch)G.defs=[...G.dl,...G.lb,...G.db]}
+/* a new scheme can ask for two defenders on one spot (a dy far past the sideline clamps): push them apart across the field until every pair is a yard apart */
+function sepDef(a){
+ for(let it=0;it<60;it++){let mv=false;
+  for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
+   if(d>=1.52)continue;mv=true;const g=(1.56-d)/2+.02,sg=Math.abs(dy)<1e-6?(j%2?1:-1):(dy>0?1:-1);
+   p.y=clamp(p.y-sg*g,1.5,38.5);q.y=clamp(q.y+sg*g,1.5,38.5)}
+  if(!mv)break}
+ for(const d of a){d.x0=d.x;d.y0=d.y}}
+const RUSHT=[1,1,1,1.15,1,.9,.8,.7];   /* sack-clock multiplier by number of rushers */
+/* v3.13 PROTECTION counts rushers against blockers (the owner's rock-paper-scissors goal, claude/pixel-pigskin-counter-chart.md). blockers = the 5 linemen plus any receiver on a block route within 7 yards of the QB (screen blockers out wide do not count); spare = blockers - rushers. A 4-man rush against 5 linemen (spare 1) is 1.0, as before. More rushers than blockers: a free rusher (.75). Equal: .85. Each extra blocker adds .1, up to 1.4. RUSHT stays for anything that reads it. */
+const PROT={free:.75,even:.85,step:.1,max:1.4};
+/* v3.16: the receivers protT counts as blockers (a block route within 9.5 yards of the QB; none at all on a screen). protT and blockFree use the same list. */
+function protBl(){const by=G.qb?G.qb.y:20,bl=G.recs.filter(r=>r.route==='block'),off=r=>r.yb!=null?r.yb-20:r.y-by;   /* off = how far from the QB as the play is drawn (r.yb, set in setRoutes): a hash start squeezes the short side, and a wide screen blocker pushed to the sideline would look closer than 12 yards */
+ return bl.some(r=>Math.abs(off(r))>12)?[]:bl.filter(r=>Math.abs(off(r))<=9.5)}
+/* v3.16 (owner, Dec 10): a man defender on a back or tight end who stays in to block is not wasted. BLK_READ seconds after the snap (a read delay) he lets him go and drops to a short hole (BLK_DEP yards past the ball, centered on the ball's y, see blockFree) and plays it as a zone defender (zoneStep). Before the snap he is on his man as normal (the defense cannot know). He never rushes (protT is set at the snap and stays). Only the blockers protT counts: a screen's wide blockers keep their man defender. No random numbers. */
+const BLK_READ=.5,BLK_DEP=6,BLK_W=6,BLK_SIDE=3;
+function blockFree(p){if(p.bf||p.t<BLK_READ)return;p.bf=1;p.fr=[];
+ const fr=[];for(const r of p.pbl||[]){const i=G.cover.findIndex(c=>c[1]===r);if(i<0)continue;fr.push(G.cover[i][0]);G.cover.splice(i,1)}
+ /* v3.17: the hole is centered on the ball's y at the snap (G.qb.y: it follows the hash starts) and is not moved toward the blocker. One freed defender takes the center; two take 3 yards to each side of the ball at the same depth (the one lower on the field takes the lower side, so they do not cross). */
+ fr.sort((a,b)=>a.y-b.y);const cy=G.qb?G.qb.y:20,off=fr.length===2?[-BLK_SIDE,BLK_SIDE]:fr.map((_,k)=>(k-(fr.length-1)/2)*2*BLK_SIDE);
+ fr.forEach((d,k)=>{G.zone.push([d,{dep:BLK_DEP,y:clamp(cy+off[k],2,38),w:BLK_W}]);p.fr.push(d)})}
+function protT(){const by=G.qb?G.qb.y:20,rush=G.rush.length,blk=5+protBl().length,sp=blk-rush;   /* v3.15: a blocker counts within 9.5 yards (was 7: the inline TE sits 8.5-9 away); any blocker wider than 12 yards = a screen, no blockers count */return sp<0?PROT.free:sp===0?PROT.even:Math.min(PROT.max,1+PROT.step*(sp-1))}
+let DEFFORCE=null,LOOKFORCE=null;
+/* v2.41: THEIR BLITZ. The defending team's record (styOpp, p4/lg.js) has blitz -1..+1. With blitz 0 (every team without a personality) defLean is exactly 1, the sums and the one random draw are what they were, so seeded games play as before.
+   blitz > 0: a scheme that sends an extra rusher (a linebacker or back with as:null) gets weight x(1 + .5 x blitz) (a full blitz team: 1.5x). blitz < 0: a pure zone scheme (no rusher, no man cover) gets x(1 + .5 x |blitz|) (GROUND AND POUND, -.2: 1.1x). */
+function defBlitz(){try{const o=typeof styOpp==='function'?styOpp():null;return o&&typeof o.blitz==='number'?o.blitz:0}catch(e){return 0}}
+/* v3.07: R = how many rush BEYOND the four down linemen (a 3-man rush is -1), M = how many cover a man (banjo and green dog count), Z = the zone droppers; the originals give the same numbers as before */
+function defRMZ(s){if(s.rmz)return s.rmz;let n=0,M=0,Z=0;for(const x of (s.p||[{},{},{},{},...s.lb,...s.db])){if(!x.as)n++;else if(x.as.m!=null||x.as.mn!=null||x.as.bj!=null||x.as.gd!=null)M++;else Z++}return s.rmz={R:n-4,M,Z}}
+function defLean(s,b){if(!b)return 1;const{R,M}=defRMZ(s);
+ if(b>0)return R>0?1+.5*b:1;return R===0&&M===0?1-.5*b:1}
+/* v2.56: THEY NOTICE HOW YOU PLAY. G.mem keeps my last 8 snaps of THIS game as [r,d,name]: r = 'p' pass or 'r' run, d = 1 for a pass whose called play goes MEM_DEEP yards or more past the line, name = the called play (the random call's own play when the call is RANDOM). It rides in the mid-game snapshot (gs.js), never in a save, and a new game starts it empty. Not kept in an online game (OL.on).
+   Before each of my snaps pickWeighted leans the family weights by what the last snaps looked like (nothing before the 3rd snap; nothing for a mixed caller):
+   t = 0 below 5 of 8 one way, .5 at 5 of 8, 1 at 8 of 8. The favored family gets x(1 + (LV-1) t), LV = 1.1 at level 1 up to 1.6 at level 10 (level 5: 1.32). passes: zone, man and PREVENT; runs: 46 BEAR and the pressure schemes; deep passes: every two-deep scheme (hi 2). The same play 3 of the last 4: the cards that are best against it get x(1 + 1.5 (LV-1)) (1.15 at level 1, 1.9 at level 10) and the next three x(1 + .75 (LV-1)). All of it stacks with the v2.41 blitz lean. The hint line (G.lh) shows at 6 of 8 one way (75% with 6 or 7 snaps kept) or the same play 3 of 4; the same-play line comes first, then deep, pass, run. */
+const MEM_N=8,MEM_DEEP=15;
+function memAdd(type){try{if(!G||OL.on)return;const cp=callPlay(),n=cp?cp.name:(G.cpt?G.cpt.name:'');
+ const m=G.mem||(G.mem=[]);m.push([type==='pass'?'p':'r',type==='pass'&&playDepth()>=MEM_DEEP?1:0,String(n||'').slice(0,24)]);while(m.length>MEM_N)m.shift()}catch(e){}}
+const MEM_BEST={pd:[['c4','c6'],['t2','pv','c2']],ps:[['t2','c3'],['c4','c2','c6']],ru:[['c0','bear','six'],['fz','sb','b1']]};
+function memLean(){
+ if(!G||OL.on)return null;const m=G.mem;if(!Array.isArray(m)||m.length<3)return null;
+ const N=m.length;let P=0,D=0;for(const x of m){if(x[0]==='p')P++;if(x[1])D++}
+ const R=N-P,lv=1.1+(DIFF()-1)*.5/9,t=c=>{const p=c/N;return p<.625?0:.5+.5*Math.min(1,(p-.625)/.375)};
+ const tp=t(P),tr=t(R),td=t(D);
+ let same=null;{const last=m.slice(-4),c={};for(const x of last)if(x[2])c[x[2]]=(c[x[2]]||0)+1;
+  for(const n in c)if(c[n]>=3){const mine=last.filter(x=>x[2]===n),pa=mine.filter(x=>x[0]==='p').length,dp=mine.filter(x=>x[1]).length;
+   same=pa*2>=mine.length?(dp*2>=pa?MEM_BEST.pd:MEM_BEST.ps):MEM_BEST.ru;break}}
+ if(!tp&&!tr&&!td&&!same)return null;
+ const f=x=>1+(lv-1)*x,S=1+1.5*(lv-1),S2=1+.75*(lv-1),strong=c=>N>=6&&c/N>=.75;
+ let hint=null;
+ if(same)hint="THEY'VE SEEN THAT PLAY";else if(strong(D))hint="THEY'RE SITTING DEEP";else if(strong(P))hint="THEY'RE EXPECTING THE PASS";else if(strong(R))hint="THEY'RE EXPECTING THE RUN";
+ const mult=s=>{let w=1;const fam=DC_FAM[s.id];
+  if(tp&&(fam==='Z'||fam==='M'||fam==='V'))w*=f(tp);
+  if(tr&&(fam==='P'||fam==='B'))w*=f(tr);
+  if(td&&s.hi>=2)w*=f(td);
+  if(same){if(same[0].includes(s.id))w*=S;else if(same[1].includes(s.id))w*=S2}
+  return w};
+ return{mult,hint}}
+/* the schemes the computer may pick right now: the active set, and the goal-line fronts only on 3rd or 4th and 2 or less, or inside their 5 */
+const dfSy=()=>!!G&&(G.down>=3&&Math.max(0,G.fd-G.los)<=2||G.los>=95),dfAI=()=>{const sy=dfSy();return DFA().filter(d=>!d.sy||sy)};
+/* v3.13: every pick, at every level, also leans by the SITUATION (defSit: down and distance, the clock and score, what you have called lately): weight x e^(SIT_K x score), the score held to -3..4, so a good call for the spot is a few times likelier and a bad one rarer; nothing is forced. */
+const SIT_K=.5;
+function pickWeighted(mine){const b=defBlitz(),L=memLean(),c=G&&G.recs&&!G.dfo?dfCtx(!!mine):null;if(G)G.lh=L?L.hint:null;let t=0;const A=dfAI(),W=s=>(mine&&c&&!dfSpecialOK(s,c)?0:1)*(s.w||1)*defLean(s,b)*(L?L.mult(s):1)*(c?Math.exp(SIT_K*clamp(defSit(s,c),-3,4)):1);for(const s of A)t+=W(s);let r=Math.random()*t;for(const s of A){r-=W(s);if(r<=0)return s}return A[0]}
+/* ---------- difficulty (v1.51): 1-10, 5 is the normal game. It only changes the defense ---------- */
+const DIFF0=()=>clamp(Math.round(S.diff||5),1,10),DIFF=()=>clamp(DIFF0()-ezDrop(),1,10),DK=()=>DIFF()-5;   /* v3.40: DIFF is the level the game plays (the PLAY NOW game and the first league game play lower, tu.js ezDrop); DIFF0 is the saved setting */
+/* v2.66 DEFENSE dial: DD() = S.dd, -5..+5, 0 = today; + makes the defenders better (harder), - worse. It moves ONLY the five defender terms and the smart scheme picker (not simOpp, the drive tilt or EVEN). 0 in DEFENSE ONLY. */
+const DD=()=>G&&G.dfo?0:clamp(Math.round(S&&S.dd||0),-5,5);
+/* v2.65 LEVEL 5 = EVEN: EVEN = opponent-scoring offset; + makes the game easier, - harder; about 1.3 points of margin per unit; level 5 equal teams is set from the BOTS chat's level-even report (claude/pixel-pigskin-bots-level-even.md). It is used in TWO places only (simOpp and the drive context tilt in p3.js; the DIFFICULTY card shows the shifted number) and moves ONLY the opponent's scoring, not DK() itself or the five defense terms. Change it here. */
+const EVEN=-1;
+const DNAMES=['ROOKIE','ROOKIE','EASY','EASY','PRO','HARD','HARD','ALL-PRO','ALL-PRO','LEGEND'],dName=()=>DNAMES[DIFF0()-1];
+const dTrk=()=>G&&G.dfo?1:1+.03*(DK()+DD());      /* how fast defenders close on the ball in the air (v2.62: now used: the defenders who run to the landing spot, p2.js) */
+const dSpd=()=>G&&G.dfo?1:1+.035*(DK()+DD());     /* top speed of every defender */
+const dReact=()=>G&&G.dfo?1:1-.06*(DK()+DD());    /* defenders' reaction delay multiplier */
+const dSack=()=>G&&G.dfo?1:1-.05*(DK()+DD());     /* sack clock multiplier: lower = quicker pass rush */
+const dDisg=()=>clamp(DISGUISE+.08*(DK()+DD()),.1,.92);  /* how often the defense shows a disguised look */
+/* smarter play calls: a defense score from the down, the distance, the field position and how deep your called play goes */
+/* how deep the called play's routes go. Only memAdd reads it (it files the snap AFTER the call as long or short); pickDef and the pickers never do (v3.13). */
+function playDepth(){let m=0;for(const r of G.recs){if(!r.path)continue;let x=r.x0;for(const p of r.path)x=Math.max(x,p.x);m=Math.max(m,x-G.los)}return m}
+/* v3.13: the computer's defense does NOT look at the play you called (playDepth is gone from the call; G.mem is how it reads you: your LAST snaps, never this one). The context is what the defense can see: down, distance, field, the clock and the score, and what you have been doing. mine = the defense is MY side (AUTO on the defense phone), else the computer's. The lead is the defense's own. */
+function dfCtx(mine){const hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock,ld=mine?G.me-G.op:G.op-G.me,m=Array.isArray(G.mem)?G.mem:[];
+ let lg=0,sh=0;for(const x of m){if(x[0]==='p'){if(x[1])lg++;else sh++}}   /* my last 8 snaps: a long throw (15+ yards) or a short one (a pass that went less than 15: quick game, middle, screens) */
+ return{togo:Math.max(0,G.fd-G.los),los:G.los,down:G.down,hr,ld,late:hr<=120&&ld?(ld>0?1:-1):0,lg,sh}}
+/* v3.13 SITUATION: one line per rule, first-guess weights (the owner tweaks after playing). R = rushers beyond four (a 3-man rush is -1), M = man cover, two = two-high. Nothing is forced; the sum is a score the pickers add to. */
+function defSit(d,c){
+ const{R,M}=defRMZ(d),two=d.hi>=2?1:0,fam=d.fam||DC_FAM[d.id],dr8=R<0?1:0,pr=Math.max(0,R);let s=0;
+ if(c.down>=3&&c.togo>=7)s+=.6*two+.6*dr8+.5*pr;   /* 3rd or 4th and 7+: drop-8, two-high and pressure all up (the defense mixes) */
+ if((c.down>=3&&c.togo<=2)||c.los>=95)s+=.8*(d.sy?1:0)+.4*M;   /* short yardage or inside the 5: the goal-line fronts and man */
+ if((c.ld>=1&&c.ld<=8&&c.hr<=60)||(c.ld>=9&&c.hr<=120))s+=2.6*(fam==='V'?1:0)+1.2*dr8-1.5*pr;   /* a lead late: prevent and drop-8 strongly up, pressure strongly down */
+ else if(c.ld<0&&c.hr<=120)s+=.6*pr;   /* trailing late: pressure up */
+ if(c.lg>=5)s+=.5*two+.5*dr8;else if(c.sh>=5)s+=.4*M+.4*pr;   /* 5 of my last 8 were long: two-high and drop-8; 5 of 8 short or screens: man and pressure */
+ return s}
+/* smarter play calls: a defense score from the down, the distance, the field position, the clock and the score */
+function defScore(d,c){
+ const{R,M,Z}=defRMZ(d);
+ const two=d.hi>=2?1:0;let s=0;
+ if(c.down>=3&&c.togo>=7){}else if(c.togo>=8)s+=.8*two+.1*Z-1*R;else if(c.togo<=3)s+=.6*R+.3*M-.8*two;   /* v3.13: 3rd or 4th and 7+ is the mix in defSit */
+ if(c.los>=88)s+=.4*M-.6*two+.3*R;
+ if(c.late>0)s+=.5*two-.4*R;else if(c.late<0)s+=.4*R-.3*two; /* t4: late in a half, the defense that leads sits back, the one that trails brings pressure */
+ return s+defSit(d,c)}
+/* v3.07: the smart pickers see the active set; the goal-line fronts (gap8, gl62) are candidates only on 3rd or 4th and 2 or less, or inside the 5 */
+function dfCand(c){return dfAI().map(d=>({d,s:defScore(d,c)+Math.random()*.3})).sort((a,b)=>b.s-a.s)}
+function pickDef(){
+ if(G)G.lh=null;   /* v2.56: the lean hint (see pickWeighted) */
+ if(G&&G.tut&&TUT.on&&TUT.soft)return DEFD.find(d=>d.id==='c3');   /* v3.46: the guided drive: a 4-man rush and soft zone (COVER 3), no blitz, no disguise, until the first score */
+ if(DEFFORCE)return DFA().find(d=>d.id===defId(DEFFORCE))||pickWeighted();
+ const k=DK()+DD();if(k===0||!G.recs)return pickWeighted();
+ const c=dfCtx(false);
+ const cand=dfCand(c);
+ if(k>0){if(Math.random()<Math.min(.75,k*.15))return cand[Math.random()<.7?0:1].d}
+ else if(Math.random()<-k*.12)return cand[cand.length-1-(Math.random()<.5?1:0)].d; /* an easy defense sometimes makes a bad call */
+ return pickWeighted()}
+/* v2.22-t4: AUTO on the defense phone. It does not know the offense's play (that stays secret), so it scores only what the phone does know:
+   down, distance, field position, the clock and the score. Most picks follow the best two; the rest stay random so it is not predictable. */
+/* v3.68: the SPECIAL calls only where they belong (the defense phone's AUTO online and DEFENSE ONLY): PREVENT only when my side leads in the last 2 minutes of a half; the bear / goal-line fronts only at the goal line (5 yards or less) or on short yardage (2 or less) */
+function dfSpecialOK(d,c){if(!c)return true;const f=d.fam||DC_FAM[d.id];if(f==='V')return c.hr<=120&&c.ld>0;if(f==='B')return(100-c.los)<=5||c.togo<=2;return true}
+function pickSit(){
+ if(DEFFORCE)return DFA().find(d=>d.id===defId(DEFFORCE))||pickWeighted();
+ const c=dfCtx(true);
+ const cand=dfCand(c).filter(x=>dfSpecialOK(x.d,c));
+ if(Math.random()<clamp(.55+.05*DK(),.25,.8))return cand[Math.random()<.65?0:1].d;
+ return pickWeighted(true)}
+/* DISGUISE: before the snap the defense lines up in a "look" (the alignment of another scheme) and at the
+   snap the defenders rotate into the scheme they really play (G.def). Roughly half the snaps are disguised.
+   LOOKS lists believable looks for each real scheme: two-high shells rotate into one-high and the reverse. */
+const DISGUISE=.5;
+/* looks are always a plain base shell. A two-high real defense (hi 2) usually shows a one-high look and the
+   reverse; blitzes, man and zero schemes show a base shell too, so pressure comes from a normal-looking front */
+const SHELLS=['c1','c3','t2','c4','c2'];
+function pickLook(real){
+ if(LOOKFORCE==='none'||G&&G.tut&&TUT.on&&TUT.soft)return real;
+ if(real.p.some(s=>s.r==='DB'&&!s.as))return real;   /* a back who rushes is already at linebacker depth: no disguise */
+ if(LOOKFORCE){const f=DEFD.find(d=>d.id===defId(LOOKFORCE));return f||real}
+ if(Math.random()>=dDisg())return real;
+ const hi=id=>DEFD.find(d=>d.id===id).hi>=2,rh=real.hi>=2;
+ const opp=SHELLS.filter(id=>id!==real.id&&hi(id)!==rh),any=SHELLS.filter(id=>id!==real.id);
+ const id=pick(opp.length&&Math.random()<.7+.04*DK()?opp:any);return DEFD.find(d=>d.id===id)||real}
+function alignDef(){
+ const l=G.los,R0=G.def,D=G.look||R0,cl=x=>Math.min(x,109);
+ fitRoster(R0);
+ /* v3.07: all 11 come from the scheme's list (the look's list when a look is shown; both have 11, paired in order DL, LB, DB). The 14 originals give the same spots as the old FM table plus the old LB and DB spots. */
+ const bd=BD(),X=defCtx(G.recs,l,bd,D),all=G.defs;
+ D.p.forEach((s,i)=>{const d=all[i];if(!d)return;const q=s.al(l,G.recs,bd,X);d.x=d.x0=cl(q.x);d.y=d.y0=clamp(q.y,1.5,38.5);d.vx=d.vy=0});
+ if(D.nw)sepDef(all)}
+/* hand out the assignments at the snap of a pass */
+function assignDef(){
+ const D=G.def;fitRoster(D);G.cover=[];G.zone=[];G.rush=[];G.bjs=null;
+ const bd=BD(),X=defCtx(G.recs,G.los,bd,D),ros=G.defs,bj=[];
+ const go=(d,a)=>{if(!a){G.rush.push(d);return}
+  if(a.m!=null)G.cover.push([d,G.recs[a.m]]);
+  else if(a.mn!=null)G.cover.push([d,G.recs[X.ix(a.mn)]]);
+  else if(a.z)G.zone.push([d,{dep:a.z[0],y:bd?clamp(a.z[1]+bd,2,38):a.z[1],w:a.z[2]}]);   /* v3.06: a zone's center moves with the ball */
+  else if(a.zr)G.zone.push([d,{dep:a.zr[0],y:clamp(X.by+X.dir*a.zr[1],2,38),w:a.zr[2]}]);   /* v3.07: an underneath zone is measured from the ball and mirrors with the strength */
+  else if(a.dp)G.zone.push([d,{dep:a.dp[0],y:X.dir>0?a.dp[1]:40-a.dp[1],w:a.dp[2]}]);       /* v3.07: a deep zone sits at an absolute spot (mirrored as 40-y) */
+  else if(a.bj!=null){G.cover.push([d,G.recs[X.ix(a.bj)]]);bj.push(d)}
+  else if(a.gd!=null){const r=G.recs[X.ix(a.gd)];if(r.route==='block')G.rush.push(d);else G.cover.push([d,r])}}   /* green dog: he rushes when his man blocks, covers him when he goes out */
+ /* v3.42 BALANCE 10: with a disguised look the 11 stand on the LOOK's spots, so each real job goes to the defender of the same role (DL, LB, DB) nearest the spot the real scheme would have used (least total distance per role group, every order tried; at most 7). No look: unchanged. */
+ let rr=ros;
+ if(G.look&&G.look!==D){rr=ros.slice();const sp=D.p.map(s=>s.al(G.los,G.recs,bd,X)),grp={};
+  D.p.forEach((s,i)=>{if(ros[i])(grp[s.r]=grp[s.r]||[]).push(i)});
+  for(const k in grp){const I=grp[k],ds=I.map(i=>ros[i]);let best=null,bc=1e9;
+   const pm=(a,u)=>{if(a.length===I.length){let c=0;for(let j=0;j<a.length;j++){const q=sp[I[j]],d=ds[a[j]];c+=Math.hypot(d.x-q.x,d.y-q.y)}if(c<bc){bc=c;best=a.slice()}return}
+    for(let j=0;j<I.length;j++)if(!u[j]){u[j]=1;a.push(j);pm(a,u);a.pop();u[j]=0}};
+   pm([],[]);I.forEach((i,j)=>rr[i]=ds[best[j]])}}
+ D.p.forEach((s,i)=>go(rr[i],s.as));
+ if(bj.length>=2)G.bjs={d:bj,y0:bj.map(d=>G.cover.find(c=>c[0]===d)[1].y),done:0,by:X.by,dir:X.dir};
+ /* v1.46: if no defender is on the RB, the linebacker closest to him drops his zone and covers him man to man */
+ const rb=G.recs[3];
+ if(!G.cover.some(c=>c[1]===rb)){let best=null,bd=99;for(const z of G.zone){if(!G.lb.includes(z[0]))continue;const q=Math.abs(z[0].y-rb.y);if(q<bd){bd=q;best=z}}
+  if(best){G.zone.splice(G.zone.indexOf(best),1);G.cover.push([best[0],rb])}}
+ /* v1.62: the tight end gets a defender too. Measured before: he was the open man twice as often as a wide receiver (49% vs about 24% more than 4.5 yards from anyone, 70 to 84% against the blitzing schemes) because no scheme covers him man to man. The nearest linebacker who is in a zone drops it and covers him; if every linebacker is rushing or on the RB, the nearest blitzer comes off the rush (as long as 5 or more still rush) */
+ const te=G.recs[4];
+ if(!G.cover.some(c=>c[1]===te)){let best=null,bd=99;
+  for(const z of G.zone){if(!G.lb.includes(z[0]))continue;const q=Math.abs(z[0].y-te.y);if(q<bd){bd=q;best=z}}
+  if(best){G.zone.splice(G.zone.indexOf(best),1);G.cover.push([best[0],te])}
+  else{let bl=null,b2=99;for(const lb of G.lb)if(G.rush.includes(lb)){const q=Math.abs(lb.y-te.y);if(q<b2){b2=q;bl=lb}}
+   if(bl&&G.rush.length>=5&&!KEEP5.includes(D&&D.id)){G.rush.splice(G.rush.indexOf(bl),1);G.cover.push([bl,te])}}}
+ /* v3.64 (BALANCE CHANGES 11, change 1): man defenders swap receivers when that saves 3+ yards in all (sideways counts double; banjo pair left alone; up to 7 men, every order tried); then a man defender 12+ yards across from his man trades jobs with a non-DL rusher within 6 yards of that man */
+ {const bjs=G.bjs?G.bjs.d:[];const M=G.cover.filter(c=>!bjs.includes(c[0]));const cost=(d,r)=>Math.abs(d.y-r.y)+.5*Math.abs(d.x-r.x);if(M.length>=2&&M.length<=7){const ds=M.map(c=>c[0]),rs=M.map(c=>c[1]);let base=0;M.forEach(c=>base+=cost(c[0],c[1]));let best=null,bc=base-3;const pm=(a,u)=>{if(a.length===rs.length){let t=0;for(let j=0;j<a.length;j++)t+=cost(ds[j],rs[a[j]]);if(t<bc){bc=t;best=a.slice()}return}for(let j=0;j<rs.length;j++)if(!u[j]){u[j]=1;a.push(j);pm(a,u);a.pop();u[j]=0}};pm([],[]);if(best)M.forEach((c,j)=>{c[1]=rs[best[j]]})}
+   for(const c of G.cover){if(bjs.includes(c[0]))continue;const r=c[1];if(Math.abs(c[0].y-r.y)<12)continue;let sw=null,sd=6;for(const q of G.rush){if(G.dl.includes(q))continue;const dy=Math.abs(q.y-r.y);if(dy<sd){sd=dy;sw=q}}if(sw){G.rush.splice(G.rush.indexOf(sw),1,c[0]);c[0]=sw}}}
+ /* v3.09 (BALANCE CHECK): the 29 new schemes only. A receiver nobody is on (no man defender, and his route never enters a zone by zoneStep's own test: a flat behind the line never does) gets the nearest underneath zone defender man to man, as v1.46 and v1.62 do for the RB and the TE. BASIC never comes here. */
+ if(D.nw){const l=G.los,pts=r=>{const o=[{x:r.x,y:r.y}];let a=o[0];for(const q of (r.path||[])){const n=Math.max(1,Math.ceil(Math.hypot(q.x-a.x,q.y-a.y)));for(let k=1;k<=n;k++)o.push({x:a.x+(q.x-a.x)*k/n,y:a.y+(q.y-a.y)*k/n});a=q}return o};
+  const on=r=>G.cover.some(c=>c[1]===r)||G.zone.some(zz=>{const z=zz[1],dp=z.dep>=15,xa=dp?l+z.dep-9:l+1,xb=dp?1e9:l+z.dep+4;return pts(r).some(p=>Math.abs(p.y-z.y)<z.w&&p.x>=xa&&p.x<=xb)});
+  for(let pass=0;pass<2;pass++)for(const r of G.recs){if(r.route==='block'||on(r))continue;
+   let best=null,bd=99;for(const z of G.zone){if(z[1].dep>=15)continue;const q=Math.abs(z[0].y-r.y);if(q<bd){bd=q;best=z}}
+   if(best){G.zone.splice(G.zone.indexOf(best),1);G.cover.push([best[0],r])}}}}
+/* v3.07 BANJO: 0.5 s after the snap the defenders of one group re-match by where the receivers went: the one who broke farthest OUT of the group goes to the outside defender, the one who broke farthest IN to the inside defender, the third to the deep defender. Called every frame of a pass from p2.js. */
+function banjoStep(p){
+ const B=G.bjs;if(!B||B.done||p.t<.5)return;B.done=1;
+ const cs=B.d.map(d=>G.cover.find(c=>c[0]===d)).filter(Boolean);if(cs.length<2)return;
+ const rs=cs.map(c=>c[1]),out=r=>B.dir*(r.y-B.by);
+ const ds=cs.slice().sort((a,b)=>b[0].x0-a[0].x0),deep=ds[0],rest=ds.slice(1).sort((a,b)=>out({y:b[0].y0})-out({y:a[0].y0}));   /* deepest defender, then outside before inside */
+ const rr=rs.slice().sort((a,b)=>out(b)-out(a)),mid=rr.length>2?rr.splice(1,rr.length-2):[];   /* rr = [farthest out, ..., farthest in]; mid = the receivers between */
+ const order=[...rest.slice(0,1),...rest.slice(1)];
+ if(cs.length===2){order[0][1]=rr[0];deep[1]=rr[rr.length-1];return}
+ order[0][1]=rr[0];order[1][1]=rr[rr.length-1];deep[1]=mid[0]}
+/* zone defenders: cover a receiver who enters the zone, else drop to the spot */
+/* v3.25 (balance-changes-5): in the four fake blitzes the dropping lineman is slow (DROP_DL of normal speed in every zone move, including breaking on the ball) so a short throw is not always covered. Other schemes unchanged. */
+const FAKE_BLITZ=['creep','bfire','fzdrop','sbdrop'],DROP_DL=.55;
+function zoneStep(d,z,p,dt){
+ if(G.def&&FAKE_BLITZ.includes(G.def.id)&&G.dl&&G.dl.includes(d))dt*=DROP_DL;
+ const l=G.los;
+ if(p.phase==='air'&&p.dtrks&&p.dtrks.includes(d)){steer(d,p.land.x,p.land.y,G.wrS*1.15*PRE_DEF,45,dt);mv(d,dt);return}
+ if(p.phase==='air'&&dst(d,p.land)<6){steer(d,p.land.x,p.land.y,d.spd*.8,26,dt);mv(d,dt);return}
+ const deep=z.dep>=15,xa=deep?l+z.dep-9:l+1,xb=l+z.dep+(deep?14:4);
+ let tgt=null,bd=99;
+ /* v1.62: a deep zone defender picks the deepest receiver in his area (not just the nearest), stays 2.5 yards over the top of him and closes at 90% speed (was 55%); shallow zones close at 65% */
+ /* v2.68: a deep zone defender takes the DEEPEST receiver in his zone, however far away (the 9-yard distance gate and the nearness weighting are gone: two receivers on one side no longer pulled him up to the short one); a shorter route only gets him when nobody is deeper. Shallow zones are unchanged */
+ /* v2.93: a DEEP zone defender has no back edge to his box (a go route that ran past it used to be dropped, and he steered back toward the line) and keeps a LOCK on his receiver (d.zl, tied to this play so it is clear at every snap): he keeps him while he stays past xa and within 4 yards of the box sides, and only a deeper receiver in the box takes the lock. Shallow zones are unchanged */
+ if(deep&&d.zl&&d.zl.p!==p)d.zl=null;
+ if(p.t>d.delay+.3){
+  if(deep){
+   const lk=d.zl&&d.zl.r;
+   /* v3.32: he looks 3 yards wider than his box for receivers past 10 yards and takes the most dangerous one: depth plus 1.5 x the yards from the nearest other defender (capped at 8) */
+   {let bs=-99;for(const r of G.recs){if(r.route==='block'||!(Math.abs(r.y-z.y)<z.w+(r.x>=l+10?3:0)&&r.x>=xa))continue;let o=99;for(const e of G.defs)if(e!==d)o=Math.min(o,dst(e,r));const sc=(r.x-l)+1.5*Math.min(o,8);if(sc>bs){bs=sc;tgt=r}}}
+   if(lk&&lk.x>=xa&&Math.abs(lk.y-z.y)<z.w+4&&(!tgt||tgt.x<=lk.x))tgt=lk;
+   d.zl=tgt?{p,r:tgt}:null}
+  else for(const r of G.recs)if(Math.abs(r.y-z.y)<z.w&&r.x>=xa&&(r.x<=xb||(r.x<=l+z.dep+11&&!zoneOther(d,r)))){const q=dst(d,r);if(q<6&&q<bd){bd=q;tgt=r}}}
+ /* v2.93: he holds his cushion (up to 4 yards) and never comes back toward the receiver: 2.5 yards over the top at least, plus a little for a receiver still running away */
+ if(tgt&&deep){ /* v2.99: a second receiver in the same box at least 10 yards out: aim between the two, 60% toward the deeper one; and run at least as fast as a man DB on that receiver */
+  let oth=null;for(const r of G.recs)if(r!==tgt&&Math.abs(r.y-z.y)<z.w&&r.x>=xa&&r.x>=l+10&&(!oth||r.x>oth.x))oth=r;
+  const ay=tgt.y; /* v3.32: he plays the one receiver instead of splitting two */
+  /* v3.01: while the receiver comes at him (vx>3) he is never pulled forward */ steer(d,Math.max(tgt.x+2.5,(tgt.vx>3?d.x:Math.min(d.x,tgt.x+4)))+Math.max(0,tgt.vx||0)*.15,ay,Math.max(d.spd*.9,(tgt.spd||0)*PRE_DEF),24,dt)}
+ else if(tgt)steer(d,tgt.vx>3&&d.x>tgt.x+.5?Math.max(tgt.x+.5,d.x):tgt.x+.5,tgt.y,d.spd*.65,24,dt); /* v3.01: a receiver running past a shallow zone defender no longer pulls him forward */
+ else if(deep)steer(d,Math.min(l+z.dep,d.x0+p.t*8,108),z.y,d.spd*.9,22,dt); /* v2.99: a deep zone drops at 8 yd/s and .9 speed (was 6 and .7) */
+ else{ /* v3.35: with nobody to cover, he sinks under the nearest receiver running past him in his lane (up to 6 yards deeper than his zone, 40% toward that receiver, .75 speed) instead of standing on his spot */
+  let v=null;for(const r of G.recs)if(r.route!=='block'&&Math.abs(r.y-z.y)<z.w+3&&r.x>l+z.dep&&(!v||r.x<v.x))v=r;
+  if(v&&p.t>.6)steer(d,Math.min(v.x-1,l+z.dep+6,108),z.y*.6+v.y*.4,d.spd*.75,22,dt);else steer(d,Math.min(l+z.dep,d.x0+p.t*6,108),z.y,d.spd*.7,22,dt)}
+ mv(d,dt)}
+/* v2.99: true when another pass defender (zone or man) is within 5 yards of receiver r; a shallow zone defender only trails a deep route up to l+dep+11 when nobody else is on him */
+function zoneOther(d,r){for(const a of G.zone)if(a[0]!==d&&dst(a[0],r)<5)return true;for(const a of G.cover)if(a[0]!==d&&dst(a[0],r)<5)return true;return false}
+
+/* v2.62: DIFFICULTY IN THIS GAME: every factor the level and the upgrades apply right now (SETTINGS in a game, and the leave-game panel) */
+function dfCard(){
+ try{
+  if(!S)return'';
+  const k=DK(),pc=x=>(x>=0?'+':'')+Math.round(x*100)+'%',lv=x=>(x>=0?'+':'')+(Math.round(x*10)/10)+' LEVELS',sh=upShift(),t=teamPower(),ex=!!S.sbx,
+  row=(a,b,c)=>`<div class="dfr"><span>${sc(a)}</span><b>${sc(b)}</b></div>${c?`<div class="sm spdn">${sc(c)}</div>`:''}`;
+  return`<div class="stg dfc"><div class="sm stt">${sc('DIFFICULTY IN THIS GAME')}</div>`+
+   row('LEVEL',DIFF0()+' '+dName(),'5 IS THE NORMAL GAME. IT CHANGES THE DEFENSE AND HOW MUCH THE OTHER TEAM SCORES.')+
+   (devOn()?   /* v3.37: the detail rows are for the developer switch */
+   row('DEFENDER SPEED',pc(dSpd()-1))+row('DEFENDER REACTION',dReact()===1?'NORMAL':pc(1/dReact()-1)+' QUICKER')+row('PASS RUSH',pc(1/dSack()-1)+' QUICKER')+row('CLOSING ON THE BALL',pc(dTrk()-1))+row('DISGUISED LOOKS',Math.round(dDisg()*100)+'% OF PLAYS')+
+   row('DEFENSE DIAL',(DD()>0?'+':'')+DD()+(DD()?'':' (NORMAL)'),'SET IN SETTINGS. + MAKES THE DEFENDERS BETTER, - WORSE. IT DOES NOT CHANGE HOW MUCH THE OTHER TEAM SCORES.')+
+   row('OPPONENT SCORING',lv(k-EVEN),'THEIR DRIVES SCORE MORE AS THE LEVEL GOES UP.'):'')+
+   (ex?row('UPGRADES','NOT USED','AN EXHIBITION IGNORES UPGRADES.'):row('UPGRADES',lv(Math.max(0,sh)),'UPGRADES MAKE OPPONENTS PLAY HARDER.'+(t>0?' YOUR UPGRADES COUNT AS '+Math.round(t)+' CREDITS.':'')))+
+   (!ex&&sh<0?row('RELIEF',lv(sh),'YOUR TEAM IS WEAKER THAN THE LEAGUE, SO THE OPPONENT PLAYS A LITTLE EASIER.'):'')+
+   `</div>`}catch(e){return''}}

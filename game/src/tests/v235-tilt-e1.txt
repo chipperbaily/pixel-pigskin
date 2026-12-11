@@ -1,0 +1,16 @@
+/* v2.34 CALL YOUR DEFENSE round 2: factors [pTD, pFG, pTO] for EACH scheme and drive style (claude/pixel-pigskin-scheme-tilt-spec.md). The family table DC_F stays: it is the exact v2.33 behavior when DC_TILT_V2 is false. PREVENT (pv) keeps DC_PV_*. */
+const DC_T={
+ c3:{PASS:[.95,1,1],RUN:[1.158,1,1.01]},
+ c2:{PASS:[.968,1.015,1.02],RUN:[1.09,1.01,1]},
+ t2:{PASS:[.952,1.015,1.01],RUN:[1.1,1.01,1]},
+ c4:{PASS:[.932,.985,.985],RUN:[1.168,.99,.99]},
+ c6:{PASS:[.948,.985,.985],RUN:[1.144,.99,1]},
+ c1:{PASS:[.94,.97,1.19],RUN:[1.07,1,.97]},
+ c2m:{PASS:[.86,1.03,1.11],RUN:[1.13,1,.93]},
+ c0:{PASS:[1.17,.84,1.62],RUN:[.83,.97,1.21]},
+ b1:{PASS:[1.04,.91,1.42],RUN:[.94,1,1.15]},
+ fz:{PASS:[1.09,.95,1.34],RUN:[.88,1.01,1.11]},
+ six:{PASS:[1.13,.88,1.52],RUN:[.85,1,1.17]},
+ sb:{PASS:[1.07,.92,1.35],RUN:[.9,1.02,1.11]},
+ bear:{PASS:[1.07,1,1],RUN:[.85,1,1.2]}};
+let DC_TILT_V2=true; /* false = the v2.33 family table, exactly (the proof switch; tests flip it through __pp.tiltV2) */

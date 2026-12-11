@@ -1,0 +1,259 @@
+{
+ "version": "round3",
+ "aging": 2,
+ "positions": [
+  [
+   "QB",
+   1
+  ],
+  [
+   "RB",
+   1
+  ],
+  [
+   "WR",
+   3
+  ],
+  [
+   "TE",
+   1
+  ],
+  [
+   "OL",
+   5
+  ],
+  [
+   "DL",
+   4
+  ],
+  [
+   "LB",
+   3
+  ],
+  [
+   "DB",
+   4
+  ],
+  [
+   "K",
+   1
+  ]
+ ],
+ "ratingKeys": {
+  "QB": [
+   "arm",
+   "acc"
+  ],
+  "RB": [
+   "run"
+  ],
+  "WR": [
+   "spd",
+   "cat"
+  ],
+  "TE": [
+   "spd",
+   "cat"
+  ],
+  "OL": [
+   "blk"
+  ],
+  "DL": [
+   "def"
+  ],
+  "LB": [
+   "def"
+  ],
+  "DB": [
+   "def"
+  ],
+  "K": [
+   "acc",
+   "rng"
+  ]
+ },
+ "league": {
+  "target": 3.7,
+  "burnIn": 10,
+  "playoffTeams": 4
+ },
+ "potential": {
+  "mean": 4.8,
+  "sd": 0.75,
+  "min": 3,
+  "max": 7.2,
+  "posSdMult": {
+   "QB": 0.35,
+   "RB": 0.35,
+   "WR": 1,
+   "TE": 1,
+   "OL": 1,
+   "DL": 1,
+   "LB": 1,
+   "DB": 1,
+   "K": 1
+  },
+  "posShift": {
+   "QB": -0.523,
+   "RB": -0.523,
+   "WR": -0.523,
+   "TE": -0.523,
+   "OL": -0.523,
+   "DL": -0.15,
+   "LB": -0.15,
+   "DB": -0.15,
+   "K": 0
+  },
+  "star": {
+   "min": 7.5,
+   "max": 9.4,
+   "curve": 0.9,
+   "chance": {
+    "QB": 0.018,
+    "RB": 0.018,
+    "WR": 0.096,
+    "TE": 0.096,
+    "OL": 0.018,
+    "DL": 0.024,
+    "LB": 0.024,
+    "DB": 0.027,
+    "K": 0.012
+   }
+  }
+ },
+ "rookie": {
+  "ageMin": 21,
+  "ageMax": 23,
+  "ratingMin": 2,
+  "ratingMax": 4.6,
+  "potentialPull": 0.3,
+  "jitter": 0.3,
+  "floor": 1.5
+ },
+ "growth": {
+  "peakAge": 27,
+  "startAge": 21,
+  "maxShare": 0.35,
+  "ptLift": 0.35,
+  "ptLiftFrom": 5,
+  "shareCap": 0.95,
+  "noiseSd": 0.075,
+  "lateShift": {
+   "QB": 3,
+   "K": 3
+  }
+ },
+ "decline": {
+  "perYearPastPeak": [
+   0,
+   0.02,
+   0.03,
+   0.05,
+   0.08,
+   0.1,
+   0.2,
+   0.25,
+   0.3,
+   0.4
+  ],
+  "floor": 1
+ },
+ "xp": {
+  "perGame": 2,
+  "perWin": 1,
+  "boostPer100": 0.5,
+  "maxBoost": 0.6
+ },
+ "up": {
+  "mul": 1.5,
+  "unitMul": 2,
+  "over": 2.0,
+  "aiCr": 30,
+  "aiPct": 0.8
+ },
+ "retire": {
+  "chanceByAge": {
+   "32": 0.03,
+   "33": 0.06,
+   "34": 0.12,
+   "35": 0.25,
+   "36": 0.45,
+   "37": 0.65
+  },
+  "belowMedianMultiplier": 1.8,
+  "forceAge": 38,
+  "forceAgeLate": 41,
+  "lateShift": {
+   "QB": 4,
+   "K": 4
+  }
+ },
+ "edge": {
+  "scale": 1,
+  "keep": 0.4,
+  "sd": 0.17,
+  "clamp": 0.5
+ },
+ "full": {
+  "note": "Rules of the FULL league only (dp 'full'). A Standard league never reads this section. Round 5 option 1: draft + free agency, no money.",
+  "bench": {
+   "QB": 1,
+   "RB": 1,
+   "WR": 2,
+   "TE": 1,
+   "OL": 3,
+   "DL": 3,
+   "LB": 2,
+   "DB": 3,
+   "K": 1
+  },
+  "newPlayers": {
+   "potentialMeanShift": -0.8,
+   "starChanceMult": 0.7,
+   "backupAge": [
+    21,
+    34
+   ]
+  },
+  "draft": {
+   "rounds": 3,
+   "classSize": 24,
+   "tiers": [
+    {
+     "n": 24,
+     "meanShift": 0,
+     "sdMult": 1
+    }
+   ]
+  },
+  "fa": {
+   "signs": 2,
+   "minGain": 0.05,
+   "poolSize": 8,
+   "poolFade": 0.2
+  },
+  "value": {
+   "W": {
+    "QB": 1,
+    "RB": 1,
+    "WR": 0.25,
+    "TE": 0.25,
+    "OL": 0.2,
+    "DL": 0.364,
+    "LB": 0.364,
+    "DB": 0.364,
+    "K": 0.02
+   },
+   "pull": [
+    [
+     23,
+     0.5
+    ],
+    [
+     26,
+     0.25
+    ]
+   ]
+  }
+ }
+}

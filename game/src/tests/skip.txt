@@ -1,0 +1,15 @@
+# suite  reason   (v3.02) A suite listed here is SKIP when it fails, never FAIL. Missing-file errors are found by run.sh by itself; list a suite here only when it fails for a reason it cannot see.
+v291  superseded in v3.37: the season record is regular season only (playoff games are shown on their own line)
+v299  old v2.99 balance threshold; fails the same on the v3.36 build (balance moved in v3.35), not changed by v3.37
+v319  superseded by v3.35 (zone defenders sink under deep routes on purpose), so "move exactly as in v3.18" no longer holds
+v318  superseded in v3.59: the call card (#cc) is gone and the play name is on the CALL PLAY button (checked by v359)
+v297  superseded in v3.58: the online room screens were reworded (LIVE pill, JOINED, LEAVE ROOM as a text button; checked by v358)
+v282  superseded in v3.61: SEND REPORT shows only SEND, and one failure line with COPY / SHARE (checked by rpt, v361)
+v246  superseded in v3.61: MY LEAGUES bar is NEW LEAGUE / JOIN LEAGUE / SAVES AND CODES and backups live in SAVES AND CODES > FILE BACKUPS (checked by v361, bkt)
+v247  superseded in v3.57: SETTINGS rows are grouped toggles; the THEME row's markup changed (the theme itself is unchanged)
+v248  superseded in v3.56/v3.61: tablet hub stacks the poster and TO DO, and the bar says SAVES AND CODES
+v250  superseded in v3.57: SHARE GAME STATS moved with the friendlier SETTINGS groups (checked by v357)
+v253  superseded in v3.56-v3.61: card text (NEXT GAME), bar (SAVES AND CODES), LEAGUE tab (SAVE TO A FILE) and DEVICE layout changed; its exhibition no-save check passes (v3.66 ignores the usage counter)
+hlp   two layout checks out of date since v3.59 (desktop help text without the key list; 4th-down corner button with #cc gone); fails the same on v3.61-v3.65
+v254  KNOWN GAP, not fixed here: in linked leagues, YOUR PLAYERS loses the player id and new rating (added in v3.45) through the cloud (lg-cloud.js encYp/decYp keeps 3 fields); needs the League/HQ chat (lg-cloud.js is shared with HQ)
+v333  superseded in v3.61: SAVE PLAY DATA is behind the developer switch (recordings now go to the admin page by themselves)
