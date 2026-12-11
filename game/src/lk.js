@@ -181,7 +181,7 @@ function lnTake(s,nL,meta,old,seasonMoved,chunk){
  const k=s.lnk,ch0=s.champs|0,snap=seasonMoved&&s.std&&s.std.teams&&s.std.teams[s.stm|0]?stdSnap(s.std.teams[s.stm|0]):null,ps=s.std&&s.std.ssn;   /* v2.45: my roster before the commissioner's offseason, for YOUR PLAYERS */
  k.note='';
  let cs0=null;try{if(seasonMoved)bxFold(s);cs0=bxCsOf(s)}catch(e){}   /* v2.86: my players' by-hand career (cs) is not in the cloud: it is carried over to the rebuilt roster */
- if(seasonMoved){s.credits+=3;lnSeasonMoved(s)}          /* the 3 credits the local offseason would have given; unsent results and upgrades of the old season are dropped here */
+ if(seasonMoved){s.credits+=CR_EARN.season;lnSeasonMoved(s)}          /* the 3 credits the local offseason would have given; unsent results and upgrades of the old season are dropped here */
  const myLk=k.xl&&s.std&&s.std.teams&&s.std.teams[s.stm|0]?(x=>({nm:x.nm,lk:x.lk,lo:x.lo}))(s.std.teams[s.stm|0]):null;   /* v2.98: a look I changed that is not in my team document yet */
  s.std=nL;bxCsPut(s,cs0);
  if(myLk&&nL.teams&&nL.teams[s.stm|0]){const x=nL.teams[s.stm|0];if(myLk.nm)x.nm=myLk.nm;if(myLk.lk)x.lk=myLk.lk;if(myLk.lo)x.lo=myLk.lo;else delete x.lo}   /* the pull must not wipe it: it goes up first (lnFlush), and this keeps it if a pull comes before */
@@ -190,7 +190,7 @@ function lnTake(s,nL,meta,old,seasonMoved,chunk){
  {const ex=seasonMoved?LNC.humanExtras(chunk):null;if(ex&&ex.yp){s.yp=ex.yp;s.pv=ex.pv||{}}else if(snap)try{stdYourSet(s,snap,ps)}catch(e){}}   /* v2.54: YOUR PLAYERS is read from my team document (the commissioner's offseason wrote it); a league made before lg-cloud 1.1 works it out here as before */
  if(k.l2)lnXApply(s,chunk);
  stdSync(s);lnDerive(s);s.last=lnLast(s)||s.last;
- if((s.champs|0)>ch0)s.credits+=4*((s.champs|0)-ch0);      /* the title bonus of a local league, given when the pulled season shows my team as the champion */
+ if((s.champs|0)>ch0)s.credits+=CR_EARN.title*((s.champs|0)-ch0);      /* the title bonus of a local league, given when the pulled season shows my team as the champion */
  lnReconcile(s,seasonMoved);
  if(seasonMoved)s.last='OFFSEASON - THE COMMISSIONER STARTED SEASON '+nL.ssn;
  return s}

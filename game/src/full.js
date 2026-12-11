@@ -58,7 +58,7 @@ function xoCall(ent){
 function xoDone(r){
  const L=S.std,x=S.xo,me=xoMe();
  x.info={cut:(r.cut||[]).filter(c=>c.t===me).map(c=>[c.ps,c.nm]),filled:(r.filled||[]).filter(f=>f.t===me).map(f=>[f.ps,f.nm,f.from])};
- S.season=L.ssn;S.week=0;S.w=S.l=S.t=0;S.phase='reg';S.round=0;S.over=null;S.credits+=3;
+ S.season=L.ssn;S.week=0;S.w=S.l=S.t=0;S.phase='reg';S.round=0;S.over=null;S.credits+=CR_EARN.season;
  S.last='OFFSEASON - SEASON '+L.ssn+' IS READY';
  if(x.snap){stdYourSet(S,x.snap,x.sn);if(S.yp)S.yp.f=1}
  x.snap=null;x.st='depth';x.dc=null}

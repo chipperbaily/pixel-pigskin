@@ -14,7 +14,7 @@ function game(seed,arm,picks){const E=start(seed),{pp,$,w,errs}=E,doc=w.document
    if(G.down===4){if(G.los>=55)pp.doKick('fg');else pp.doKick('punt')}
    else{
     if(arm==='sugrot'||arm==='top1'){pp.openCalls();const rows=doc.querySelectorAll('#pcs .sugl .btn.sg');if(rows.length){const r=rows[arm==='top1'?0:k%3];got.push(+r.dataset.p);r.click()}else{got.push(-9);pp.closeCalls()}}
-    else if(arm==='grid'){pp.openCalls();const i=picks[k];const b=doc.querySelector('#pcs .pgrid [data-p="'+i+'"]');if(b)b.click();else pp.closeCalls()}
+    else if(arm==='grid'){pp.openCalls();const i=picks[k];const b=doc.querySelector('#pcs .pgrid [data-p="'+i+'"]');if(b){b.click();const b2=doc.querySelector('#pcs .pgrid [data-p="'+i+'"]');if(b2&&pp.PC.on)b2.click()}else pp.closeCalls()}
     else pp.S().call=-1;
     k++;log.push([G.los,G.down,G.bd||0,pp.S().call].join(':'));
     pp.snap(rn()<.4?'run':'pass')}}

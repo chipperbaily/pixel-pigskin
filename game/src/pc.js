@@ -182,13 +182,13 @@ function pfRows(){const cnt={};for(const p of S.plays){const g=formGroup(p);cnt[
   `<div class="pff">${b(PF.fg!=='ALL','fo','FORMATION: '+PF.fg+(PF.open?' -':' +'),' aria-expanded="'+PF.open+'"')}${b(PF.fav,'fav','<i class="star'+(PF.fav?' on':'')+'"></i> FAVS')}${b(PF.mine,'mine','MINE')}</div>`+
   (PF.open?`<div class="pfl" role="group" aria-label="FORMATION">${['ALL',...FGS].map(g=>b(PF.fg===g,'fg:'+g,g+' '+(g==='ALL'?S.plays.length:cnt[g]||0))).join('')}</div>`:'')}
 function sugHtml(){if(window.__NOSUG||!G||G.dfo||!S.plays||S.plays.length<3)return'';const t=sugCached();if(!t.length)return'';const cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1;
- return`<div class="sm sugs">${sc(sugLine())}</div><h4 class="sugh">SUGGESTED</h4><div class="sugl">${t.map(c=>`<button class="btn alt pc sg ${cur===c.i?'on':''}" data-p="${c.i}"><canvas width="100" height="76" data-sg="${c.i}"></canvas><span class="sgt"><b>${hmEsc(c.p.name)}${cur===c.i?'<i class="cld">CALLED</i>':''}</b><span class="sgr">${sc(c.tag)}</span>${c.mk?`<span class="sgm">${sc(c.mk)}</span>`:''}</span></button>`).join('')}</div>`}
+ return`<div class="sm sugs">${sc(sugLine())}</div><h4 class="sugh">SUGGESTED</h4><div class="sugl">${t.map(c=>`<button class="btn alt pc sg ${cur===c.i?'on':''}" data-p="${c.i}"><canvas width="100" height="76" data-sg="${c.i}"></canvas><span class="sgt"><b>${pcNm(c.p.name)}${cur===c.i?'<i class="cld">CALLED</i>':''}</b><span class="sgr">${(d=>d?hmEsc(d):sc(c.tag))(pcDs(c.p))}</span>${c.mk?`<span class="sgm">${sc(c.mk)}</span>`:''}</span></button>`).join('')}</div>`}
 function pcsDraw(){const e=$('pcs'),y=e.scrollTop,cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1,src=cdSrc(),fl=!!(G&&G.flip),st=PC.tab==='STARTER';let L=[];if(st)L=starterIdx();else S.plays.forEach((p,i)=>{if(pfMatch(p))L.push(i)});   /* v3.41: STARTER / ALL PLAYS tabs; the setting CALL A PLAY OPENS ON picks the first one */
  const bar=G&&!G.dfo?`<div class="row pcr"><button type="button" class="btn alt ${src==='RND'?'on':''}" data-a="rand">RANDOM</button><button type="button" class="btn alt ${fl?'on':''}" data-a="flip" aria-pressed="${fl}">FLIP: ${fl?'ON':'OFF'}</button></div>`:'';
- e.innerHTML=`<div class="pch"><h3>CALL A PLAY</h3><button class="btn alt" data-a="close">CLOSE</button></div>${sugHtml()}${bar}<div class="seg pct" role="tablist">${[['STARTER','STARTER'],['ALL','ALL PLAYS']].map(([k,t])=>`<button type="button" class="btn xs ${(st?'STARTER':'ALL')===k?'on':'alt'}" data-a="tab" data-t="${k}" role="tab" aria-selected="${(st?'STARTER':'ALL')===k}">${t}</button>`).join('')}</div><div class="pfh"><span>${L.length} SHOWN</span></div>${st?'':pfRows()}${L.length?`<div class="pgrid">${L.map(i=>`<button class="btn alt pc ${cur===i?'on':''}" data-p="${i}"><canvas width="100" height="76" data-gi="${i}"></canvas><span>${hmEsc(S.plays[i].name)}${favHas(S.plays[i].name)?'<i class="star on"></i>':''}</span></button>`).join('')}</div>`:'<div class="sm pfn">NO PLAYS - TAP ALL</div>'}
- <div class="row"><button class="btn alt" data-a="close">CLOSE</button><span class="sm">${sc(`DESIGN NEW PLAYS IN THE PLAYBOOK, BETWEEN GAMES`)}</span></div>`;
- e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));e.scrollTop=y}
-function openCalls(){try{tutMove('calls')}catch(e){}PC.tab=callTab0();
+ e.innerHTML=`<div class="pch"><h3>CALL A PLAY</h3><button class="btn alt" data-a="close">CLOSE</button></div>${sugHtml()}${bar}<div class="seg pct" role="tablist">${[['STARTER','STARTER'],['ALL','ALL PLAYS']].map(([k,t])=>`<button type="button" class="btn xs ${(st?'STARTER':'ALL')===k?'on':'alt'}" data-a="tab" data-t="${k}" role="tab" aria-selected="${(st?'STARTER':'ALL')===k}">${t}</button>`).join('')}</div><div class="pfh"><span>${L.length} SHOWN</span></div>${st?'':pfRows()}${L.length?`<div class="pgrid">${L.map(i=>`<button class="btn alt pc ${cur===i?'on':''}${PC.sel===i?' sel':''}" data-p="${i}" data-g="1" aria-pressed="${PC.sel===i}"><canvas width="100" height="76" data-gi="${i}"></canvas><span>${pcNm(S.plays[i].name)}${favHas(S.plays[i].name)?'<i class="star on"></i>':''}</span></button>`).join('')}</div>`:'<div class="sm pfn">NO PLAYS - TAP ALL</div>'}
+ ${pcStrip()}<div class="row"><button class="btn alt" data-a="close">CLOSE</button><span class="sm">${sc(`DESIGN NEW PLAYS IN THE PLAYBOOK, BETWEEN GAMES`)}</span></div>`;
+ e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));e.scrollTop=y;nmFit(e)}
+function openCalls(){try{tutMove('calls')}catch(e){}PC.tab=callTab0();PC.sel=null;
  if(!G||G.mode!=='presnap'||PC.on)return;
  callPlay();PC.on=true;pcsDraw();show('pcs')}
 function closeCalls(){PC.on=false;show(null)}
@@ -236,4 +236,14 @@ $('pcs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(b.dataset.a==='flip'){cdFlip();pcsDraw()}
  else if(b.dataset.a==='tab'){PC.tab=b.dataset.t==='STARTER'?'STARTER':'ALL';pcsDraw()}
  else if(b.dataset.pf!=null){pfTap(b.dataset.pf);pcsDraw()}
+ else if(b.dataset.a==='callit'){const i=PC.sel;if(i!=null&&S.plays[i]){cdSet(i);closeCalls();applyCall()}}
+ else if(b.dataset.g&&PC.sel!==+b.dataset.p){PC.sel=+b.dataset.p;pcsDraw();const t=$('pcs').querySelector('.pcstrip');if(t&&t.scrollIntoView)try{t.scrollIntoView({block:'nearest'})}catch(e){}}   /* v3.72: a tap in the full list shows the play's strip (CALL IT); a second tap on it calls it */
  else if(b.dataset.p!=null){cdSet(+b.dataset.p);closeCalls();applyCall()}});
+
+/* ----- v3.72 CLARITY: play descriptions and names that never break mid-word ----- */
+const pcDs=p=>{try{return playDs(p,NFLC,pbMine(p))}catch(e){return''}};
+const pcNm=n=>String(n||'').split(' ').map(w=>`<i class="nw">${hmEsc(w)}</i>`).join(' ');   /* each word stays whole (a hyphen too: TRIPS Y-CROSS); nmFit shrinks a word that is wider than its card */
+function pcStrip(){const i=PC.sel,p=i!=null?S.plays[i]:null;if(!p)return'';const mk=(()=>{try{return sugMake(sugFeat(p))}catch(e){return''}})(),d=pcDs(p);
+ return`<div class="pcstrip" role="status"><span class="pcst"><b>${hmEsc(p.name)}</b>${mk?' · '+sc(mk):''}${d?' · '+hmEsc(d):''}</span><button type="button" class="btn" data-a="callit">CALL IT</button></div>`}
+function nmFit(root){try{root.querySelectorAll('.nw').forEach(w=>{const box=w.parentElement;if(!box)return;let f=1;w.style.fontSize='';
+ while(f>0.55&&w.offsetWidth>box.clientWidth+0.5){f-=0.08;w.style.fontSize=f+'em'}})}catch(e){}}

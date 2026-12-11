@@ -17,6 +17,8 @@ function startGame(){
  if(S.lg){const _t=S.lg.teams[S.lg.me];S.uni=lgUni(_t)||defaultUni(_t.col)}else if(!S.uni)S.uni=defaultUni(myC());G.opp.uni=G.opp.uni||defaultUni(G.oc,true);unisSet();
  FLIP=S.flip!==false; /* v1.54: drive left is the default */show(null);formation();cam.x=camTarget();
  PS.openG=G.first==='opp'?G:null; /* v2.20: the park shot before the opening kickoff (p4.js); a game that starts on defense does not get a second one at its first opponent drive */
+ if(SIT_GO){const f=SIT_GO;SIT_GO=null;sitApply(G,f);formation();cam.x=camTarget();PS.openG=null;const sp=sitStartSpot(f);   /* v3.74 START FROM A SITUATION (developer, exhibition only) */
+  showBanner('SITUATION',(f.ot?'TIED AT THE END OF THE 4TH':(f.q===5?'OT':'Q'+f.q)+' '+sitClk(f.t)+' - '+f.me+'-'+f.op),.9,()=>{if(sp.k==='ot'){G.clock=0;timeUp()}else if(sp.k==='me')setPresnap();else oppPossession(sp.start)},null,true);return}
  parkRun(()=>showBanner(G.label+' - '+siteTxt(home),(home===false?'AT ':'VS ')+o.name+(Math.abs(G.wind.a)>=2&&!OL.on?'\nWIND: '+(G.wind.a>0?'AT YOUR BACK':'IN YOUR FACE')+' THIS QUARTER':''),1.6,()=>{gsWrite({k:G.first==='me'?'me':'opp',x:25}); /* v2.46: a game left before the first snap can be resumed */
   return G.first==='me'?showBanner('COIN TOSS','YOU RECEIVE THE OPENING KICK',1.4,()=>showBanner('YOUR BALL','OWN 25',.9,setPresnap,null,true),'#ffd400'):showBanner('COIN TOSS',o.name+' RECEIVE THE OPENING KICK',1.8,()=>oppPossession(25),G.oc.c)},null,true))}
 /* v2.02: the pre-snap line alignment in one table (yards from the line of scrimmage, field y 0-40), read by formation() and by the defense cards (dc.js). Same numbers as before. */
@@ -86,7 +88,7 @@ const unit=(dx,dy)=>{const d=Math.hypot(dx,dy)||1e-6;return[dx/d,dy/d]};
    - While the block holds, the pair drifts AWAY from the hole (RBK.pushY yd/s, at most RBK.capY; none on an outside run) and back (RBK.pushX yd/s, at most RBK.capX): the lane opens.
    - When the block is lost, the defender is free after RBK.rec s. A blocked defender cannot tackle or chase (blkd, as before).
    Measured by the Bots chat on v3.65: claude/pixel-pigskin-prompt-run-blocking.md */
-const RBK={"hold":1.7,"olk":0.1,"sp":0.35,"inh":0.6,"inR":1.6,"box":6,"wide":11,"pushY":0.8,"capY":1,"pushX":0.6,"capX":1,"cl":7.5,"dlp":3,"reach":3.5,"outY":5,"outP":0,"outH":0.8,"eng":0.3,"rec":0.15,"lbH":0.5,"lbP":1};
+const RBK={"hold":1.7,"olk":0.1,"sp":0.35,"inh":0.6,"inR":1.6,"box":6,"wide":11,"pushY":0.8,"capY":1,"pushX":0.6,"capX":1,"cl":7.5,"dlp":3,"reach":3.5,"outY":5,"outP":0,"outH":0.7,"eng":0.3,"rec":0.15,"lbH":0.5,"lbP":1};
 function runBlocks(p,skip){
  const l=G.los,hy=p.rn&&p.rn.hole?p.rn.hole.y:(skip?skip.y:G.qb.y),me=G.dfo&&G.dfo.sel,taken=new Set(),done=new Set(),pr=[];p.blk=[];p.hy=hy;
  const out=Math.abs(hy-G.qb.y)>RBK.outY,box=G.defs.filter(d=>d!==me&&d.x-l<=RBK.box&&Math.abs(d.y-G.qb.y)<=RBK.wide&&(!out||G.dl.includes(d)));p.rout=out;

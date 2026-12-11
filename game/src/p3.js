@@ -626,18 +626,17 @@ function endGame(){
   <div class="row"><button class="btn alt" id="bBox">BOX SCORE</button><button class="btn" id="bAgain">REMATCH</button><button class="btn xs alt" id="bPostGo">BACK</button></div>`;
   $('bBox').onclick=()=>{$('half').innerHTML=boxHTML(true)+'<div class="row"><button class="btn" id="bBoxBack">BACK</button></div>';show('half');$('bBoxBack').onclick=()=>show('post')};
   $('bAgain').onclick=()=>{EXH={o,home:G.home,first:G.first==='me'?'opp':'me',psty:G.psty||null};startGame()}; /* v2.40: REMATCH = same teams, site and opponent record; the other team gets the opening kick */$('bPostGo').onclick=()=>{if(S&&S.sbx)xhLeave();else renderHub()};recPost();hlPost();pdaPost();show('post');return}
- let cr=win?4+(G.me-G.op>=14?1:0):tie?3:2;
- if(S.phase==='playoff'&&win)cr+=2;
+ const crB=crGame(win,tie,S.phase==='playoff',null,G.me-G.op);let cr=crB.cr;   /* v3.72: the credits table (cl.js CR_EARN), same values */
  const lbl=G.label;
  const lb0=glList().slice(-1)[0];glAdd();sqNote(lb0);bxAdd(gm,go); /* v2.86: the box score of this hand-played game, in its own device key (bx.js) */ /* v2.16: if a record was added, keep the credits spent on upgrades for the stats upload (device key, not the save) */
  /* v1.84: the game log record goes in S right before the result is recorded, so the same save writes both */
- cr=afterGameRecord(win,tie&&S.phase==='reg',cr);
+ const ov0=S.over;cr=afterGameRecord(win,tie&&S.phase==='reg',cr);const crW=crWhy(cr,crB,[[ 'TITLE',S.over==='champ'&&ov0!=='champ'?CR_EARN.title:0],['RIVALRY WIN',(typeof AW!=='undefined'&&AW.rv&&AW.rv.win)?CR_EARN.rival:0]]);
  S.last=(win?'W ':tie?'T ':'L ')+gm+'-'+go+(G.home===false?' AT ':' VS ')+G.opp.name;save();try{saveNow()}catch(e){}gsClear(); sqKick(); /* v2.16: stats upload, after the save, never waits */ /* v1.77: the result is on disk, so the saved game goes */
  const st=G.st,pog=awPog();awNoteGame(G.opp,gm,go,win,tie,pog);   /* v3.47 */
  $('post').innerHTML=`<div class="sm">${sc(`${lbl}`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
  <div style="font-size:1.4em">${S.name} ${gm} - ${go} ${G.opp.name}</div>${pt?`<p id="ptie">${sc(`TIED ${G.me}-${G.op} AFTER OVERTIME. ${pt.reg?'THIS LEAGUE HAS NO TIES':'A PLAYOFF GAME NEEDS A WINNER'}, SO THE LEAGUE ADDS 3 POINTS FOR ONE TEAM, CHOSEN AT RANDOM: ${pt.me?'THE 3 POINTS WENT TO YOUR TEAM.':'THE 3 POINTS WENT TO THE OTHER TEAM.'}`)}</p>`:''}
  <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS - RUSHING ${st.ryd} YDS - TURNOVERS ${st.to}`)}</p>
- ${awPostHtml(pog)}<p style="color:#ffd400">${sc(`+${cr} CREDITS EARNED`)}</p>${fgPost()}<div class="row"><button class="btn alt" id="bBox">BOX SCORE</button>${awOn()?'<button class="btn alt" data-aws="game">SHARE</button>':''}<button class="btn" id="bPostGo">${S.over?'CONTINUE':'NEXT GAME'}</button></div>`;
+ ${awPostHtml(pog)}<p style="color:#ffd400">${sc(`+${cr} CREDITS EARNED`)+hmEsc(crW.toUpperCase())}</p>${fgPost()}<div class="row"><button class="btn alt" id="bBox">BOX SCORE</button>${awOn()?'<button class="btn alt" data-aws="game">SHARE</button>':''}<button class="btn" id="bPostGo">${S.over?'CONTINUE':'NEXT GAME'}</button></div>`;
  $('bBox').onclick=()=>{$('half').innerHTML=boxHTML(true)+'<div class="row"><button class="btn" id="bBoxBack">BACK</button></div>';show('half');$('bBoxBack').onclick=()=>show('post')};
  $('bPostGo').onclick=()=>{if(S.over)showSeasonEnd();else renderHub()};
  recPost();hlPost();pdaPost();show('post')}

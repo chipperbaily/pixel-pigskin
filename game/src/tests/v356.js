@@ -46,7 +46,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));const NEW='file:///home/claude/
   ok(r.sv>=1&&r.ops.length>=3,'10: the exhibition picker lists the player\'s own league '+JSON.stringify(r.ops));
   ok(!r.play&&r.play2,'11: no lone Play row (it shows with the developer switch on)');await ctx.close()}
  /* 5 small fixes */
- {const js=fs.readFileSync('/home/claude/pp/hb.js','utf8')+fs.readFileSync('/home/claude/pp/rr.js','utf8')+fs.readFileSync('/home/claude/pp/hm.js','utf8');
+ {const js=fs.readFileSync('/home/claude/pp/hb.js','utf8')+fs.readFileSync('/home/claude/pp/rr.js','utf8')+fs.readFileSync('/home/claude/pp/hm.js','utf8')+fs.readFileSync('/home/claude/pp/cg.js','utf8')+fs.readFileSync('/home/claude/pp/bk.js','utf8');   /* v3.71 test fix: since v3.61 the backup wording lives in cg.js / bk.js */
   ok(/stdR1\(off\)\.toFixed\(1\)/.test(js)&&/stdR1\(def\)\.toFixed\(1\)/.test(js),'12: hub ratings with one decimal');
   ok(/bk\|\|!xp\?''/.test(js),'13: no "XP 0" on the roster');
   ok(/OPEN A BACKUP FILE/.test(js)&&!/data-bk="import">IMPORT</.test(js),'14: BACKUPS says OPEN A BACKUP FILE');

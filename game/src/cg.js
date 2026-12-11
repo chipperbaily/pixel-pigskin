@@ -62,7 +62,7 @@ async function cgUid(s){
 /* load + anonymous sign-in + one operation; each step has its own 10 s limit */
 async function cgWith(fn){const s=await cgT(cgLoad());const uid=await cgT(cgUid(s));return cgT(fn(s,uid))}
 function cgKind(e){return e&&e.cgKind?e.cgKind:(e&&e.code==='permission-denied'?'denied':'net')}
-const cgMsgFor=k=>k==='denied'?'THE CLOUD REFUSED THIS. CHECK THE DATE AND TIME ON YOUR DEVICE, THEN TRY AGAIN.':k==='big'?'THIS LEAGUE IS TOO BIG FOR A CLOUD COPY. USE EXPORT OR BACK UP ALL LEAGUES INSTEAD.':cgNoNet;
+const cgMsgFor=k=>k==='newer'?'THIS LEAGUE WAS SAVED BY A NEWER VERSION (BETA). OPEN IT IN BETA. NOTHING WAS UPLOADED.':k==='denied'?'THE CLOUD REFUSED THIS. CHECK THE DATE AND TIME ON YOUR DEVICE, THEN TRY AGAIN.':k==='big'?'THIS LEAGUE IS TOO BIG FOR A CLOUD COPY. USE EXPORT OR BACK UP ALL LEAGUES INSTEAD.':cgNoNet;
 
 /* ---- operations ---- */
 async function cgExport(id){
@@ -81,6 +81,7 @@ async function cgUpload(id,code,data0){
  const data=data0||await cgExport(id);
  return cgWith(s=>s.X.runTransaction(s.db,async tx=>{
   const ref=s.X.doc(s.db,'leagues',code),sn=await tx.get(ref);if(!sn.exists())throw{cgKind:'gone'};
+  if(await cgNewerOnline(sn.data()))throw{cgKind:'newer'};   /* v3.75: a copy saved by a newer version (beta) is never written over */
   const ts=Math.max(Date.now(),+sn.data().updatedAt||0); /* updatedAt only ever moves forward (the rules refuse it going back) */
   tx.update(ref,{data,updatedAt:ts});return ts}))}
 async function cgFetch(code){
@@ -169,7 +170,7 @@ async function cgFind(){
   CG.pend={item:r.item,up:r.up,from:CG.from,code};i.value='';cgShow('confirm')
  }catch(x){
   if(!live())return;cgBusy(false);const k=cgKind(x);
-  cgMsg(k==='wrong'?'NO LEAGUE WAS FOUND FOR THAT CODE. CHECK EVERY CHARACTER AND TRY AGAIN.':k==='damaged'?'THE CLOUD COPY IS DAMAGED, SO IT WAS NOT RESTORED. NOTHING WAS CHANGED.':k==='newer'?'THIS COPY WAS MADE BY A NEWER VERSION OF THE GAME. UPDATE THE GAME FIRST.':cgMsgFor(k),true)}}
+  cgMsg(k==='wrong'?'NO LEAGUE WAS FOUND FOR THAT CODE. CHECK EVERY CHARACTER AND TRY AGAIN.':k==='damaged'?'THE CLOUD COPY IS DAMAGED, SO IT WAS NOT RESTORED. NOTHING WAS CHANGED.':k==='newer'?'THIS LEAGUE WAS SAVED BY A NEWER VERSION (BETA). OPEN IT IN BETA.':cgMsgFor(k),true)}}
 function cgRestore(){
  if(!CG.pend||CG.busy)return;
  const c=bkCommit([CG.pend.item]); /* the same path as IMPORT: always a new slot, never over an existing one */
@@ -360,3 +361,6 @@ function cgUseNewer(){const n=CG.newer;if(!n)return;const c=bkCommit([n.item]);i
 function cgKeepMine(){const n=CG.newer;if(n){cgSet(n.id,{k:n.up,w:1});cgAutoSoon(500)}CG.newer=null;cgClose()}
 try{addEventListener('online',()=>cgAutoSoon(500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{saveNow()}catch(e){}cgAutoRun(true)}else cgAutoSoon(1000)});addEventListener('pagehide',()=>{try{cgAutoRun(true)}catch(e){}})}catch(e){}
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{cgUpNow:id=>cgDo('up',id),cgRead,cgGet,cgPut,cgDirty,cgAutoRun,cgStatus,cgOffer,cgCheckNewer,CGA,cgShow})}catch(e){}});
+
+/* v3.75: is the online copy from a newer save version (a beta)? The packed copy's own check (bkUnpack) says so; anything else counts as not newer. */
+async function cgNewerOnline(d){try{if(!d||typeof d.data!=='string')return false;const r=await bkUnpack(d.data);return!r.ok&&/NEWER VERSION/.test(r.msg||'')}catch(e){return false}}

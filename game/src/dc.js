@@ -131,7 +131,7 @@ function dcBar(){
  const q=xpQ(G).split(' '),hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock,u=hr<=30?2:hr<=120?1:0,hot=OL.on&&!G.pat&&G.down>=4;
  return`<div class="dcb" role="group" aria-label="Game situation"><div class="dcbs"><i style="background:${myC().c}"></i><span>${hmEsc(String(abbr(S.name)).toUpperCase())}</span><b class="us">${G.me}</b><i style="background:${G.oc.c}"></i><span>${hmEsc(String(abbr(G.opp.name)).toUpperCase())}</span><b>${G.op}</b></div><div class="dcbk u${u}"><span>${q[0]}</span><b>${q[1]}</b></div>${OL.on?`<div class="dcbd${hot?' hot':''}">${dcDn()}</div>`:''}</div>`}
 /* v3.08: the BASIC / ADVANCED switch on CALL YOUR DEFENSE and BOOK > DEFENSE. It flips the one setting S.dfx (SETTINGS > DEFENSE PLAYBOOK is the same value). Online it is not a switch: the words ONLINE: BASIC. */
-function dfxSwitch(){if(OL.on)return'<div class="dfxs"><span class="dfxo">ONLINE: BASIC</span></div>';const adv=!!S&&S.dfx==='advanced';
+function dfxSwitch(){if(OL.on)return'<div class="dfxs"><span class="dfxo">Online uses the 14 basic calls</span></div>';const adv=!!S&&S.dfx==='advanced';
  return`<div class="dfxs" role="group" aria-label="DEFENSE PLAYBOOK">${[['basic','BASIC 14'],['advanced','ADVANCED '+DEFD.length]].map(x=>`<button type="button" class="btn xs ${(x[0]==='advanced')===adv?'sel':'alt'}" data-dfx="${x[0]}" aria-pressed="${(x[0]==='advanced')===adv}">${x[1]}</button>`).join('')}</div>`}
 function dfxApply(){try{const v=dfxAdv()?'advanced':'basic',foc=()=>{const b=document.querySelector('.screen.on .dfxs [data-dfx="'+v+'"]');if(b)try{b.focus({preventScroll:true})}catch(x){}};
  const d=$('dcs');if(d&&d.classList.contains('on')&&DC.on&&G){if(DC.sel!=='auto'&&!DFA().some(x=>x.id===DC.sel))DC.sel='auto';

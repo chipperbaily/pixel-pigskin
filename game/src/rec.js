@@ -143,7 +143,7 @@ async function recSend(btn){
   const txt=JSON.stringify(R),z=await recGz(txt);
   if(z.length>REC_ZMAX){say('TOO BIG TO SEND, USE SAVE PLAY DATA');return}
   const live=R.snaps.filter(x=>!x.k).length,fl=(R.flags||[]).length,kb=Math.max(1,Math.round(txt.length/1024));
-  const doc={z,t:Date.now(),v:String(APP_VERSION).slice(0,12),from:String(c.email).slice(0,120),mode:R.mode==='dfo'||R.mode==='quick'?R.mode:'league',snaps:live,flags:fl,kb};
+  const doc={z,t:Date.now(),v:chV(),from:String(c.email).slice(0,120),mode:R.mode==='dfo'||R.mode==='quick'?R.mode:'league',snaps:live,flags:fl,kb};
   try{await c.ad.set('gameRecs/'+recDocId(),doc)}catch(e){let k='';try{k=lnKind(e)}catch(x){}
    say(k==='denied'?'THE CLOUD REFUSED THIS. THE NEW RULES MAY NOT BE PUBLISHED YET. USE SAVE PLAY DATA.':k==='net'?'NO CONNECTION. USE SAVE PLAY DATA.':'COULD NOT SEND. USE SAVE PLAY DATA.');return}
   REC.sentTxt='PLAY DATA SENT ('+Math.max(1,Math.round(z.length/1024))+' KB)';REC.sent={r:R,n:nS,d:dn};say(REC.sentTxt,true);

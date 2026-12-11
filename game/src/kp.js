@@ -11,7 +11,7 @@ function kpSet(items){const k=new Set(),st=items.filter(q=>q.sl<(STD_NS[q.ps]||1
 const kpOf=t=>kpSet(t.ro.map(p=>({id:p.id,ps:p.ps,sl:p.sl,ov:stdOv(p)})));
 const kpSnap=snap=>kpSet(Object.keys(snap||{}).map(id=>{const r=snap[id];return{id,ps:r[0],sl:r[4]==null?0:r[4],ov:r[3]}}));
 /* the setting rows: NEW LEAGUE (HOME.kp) and SETTINGS > LEAGUE (S.kp) */
-const kpNoteT=all=>all?'Everyone: every player of your team on the roster, recap and offseason screens.':'Key players: you manage 10 players (QB, RB, the 3 WRs, TE, K, your best DL, LB and DB). The game handles the rest of the roster.';
+const kpNoteT=all=>all?'Everyone: every player of your team on the roster, recap and offseason screens.':'You manage 10 key players; the game handles the rest. (QB, RB, the 3 WRs, TE, K, your best DL, LB and DB.)';
 const kpBtns=(attr,all)=>[['key','KEY PLAYERS'],['all','EVERYONE']].map(([v,t])=>`<button class="btn xs ${(v==='all')===all?'on':'alt'}" ${attr}="${v}" aria-pressed="${(v==='all')===all}">${t}</button>`).join('');
 const hmKp=()=>crow('MANAGE',kpBtns('data-act2="kp" data-iv',HOME.kp==='all'))+`<div class="sm nlh">${kpNoteT(HOME.kp==='all')}</div>`;
 const kpRow=s=>!s||!s.std?'':`<div class="stw kpw"><div class="row"><span class="sm">${sc('MANAGE')}</span>${kpBtns('data-kp',s.kp==='all')}</div><div class="sm spdn">${kpNoteT(s.kp==='all')}</div></div>`;

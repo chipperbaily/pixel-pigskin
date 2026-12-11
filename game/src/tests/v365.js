@@ -9,7 +9,7 @@ const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[
  fs.readFile(f,(e,b)=>{if(e){s.writeHead(404);s.end();return}s.writeHead(200,{'content-type':f.endsWith('.html')?'text/html':f.endsWith('.woff2')?'font/woff2':'application/octet-stream'});s.end(b)})}).listen(PORT);
 const PS2P="@font-face{font-family:'Press Start 2P';src:url(/fonts/press-start-2p-latin-400-normal.woff2) format('woff2')}";   /* off the game's address the page asks Google Fonts, which tests cannot reach: load the same file the live site serves */
 (async()=>{
- ok(/APP_VERSION="3\.(6[5-9])"/.test(fs.readFileSync(ROOT+'/index.html','utf8')),'0: version 3.65 or newer');
+ ok(/APP_VERSION="3\.(6[5-9]|[7-9]\d)"/.test(fs.readFileSync(ROOT+'/index.html','utf8')),'0: version 3.65 or newer');
  ok(!!FONT,'the real pixel font file is here (sizes measured with it)');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  for(const [w,h] of [[844,390],[667,375]]){

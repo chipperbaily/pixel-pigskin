@@ -87,6 +87,6 @@ const cust=(nm,d)=>({name:nm,p:[0,1,2,3,4].map(k=>({x:-1,y:5+k*6,t:'go',d:d||9,f
   G.mode='presnap';e.pp.openCalls();const cs=[...doc.querySelectorAll('#pcs .pgrid button.pc')];
   ok(cs.length===(LN+1),'f: the call sheet shows '+cs.length+' plays = the book ('+L.length+'); RANDOM is its own button since v3.18');
   const idx=cs.filter(b=>b.dataset.p!=null).map(b=>+b.dataset.p);ok(idx.length>=(LN+1)&&idx.includes(LN)&&!idx.some(i=>i>=L.length),'f: every button points inside the book');
-  const b=cs.find(b=>b.dataset.p==='9');b.click();ok(S.call===9&&S.callN===L[9].name,'f: tapping a play saves its index and its name ('+S.callN+')');
+  const b=cs.find(b=>b.dataset.p==='9');b.click();{const b2=doc.querySelector('#pcs .pgrid [data-p="9"]');if(b2&&e.pp.PC.on)b2.click()}ok(S.call===9&&S.callN===L[9].name,'f: tapping a play saves its index and its name ('+S.callN+')');
   e.w.close()}
  console.log((n-fails)+'/'+n+(fails?' FAILED':''));process.exit(fails?1:0)})();

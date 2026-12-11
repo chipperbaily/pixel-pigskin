@@ -9,6 +9,28 @@
 <meta name="apple-mobile-web-app-title" content="Pixel Pigskin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>/* v3.75 BETA CHANNEL. One build, two modes, decided by the page's path: /beta/ = beta (IS_BETA). Gameplay never reads it.
+   In beta every storage key 'pixelPigskin.X' becomes 'pixelPigskinBeta.X' (stable and beta share one origin, so they share localStorage). It is done here, once, on
+   Storage.prototype for localStorage only, before any other script runs, so no code (the helpers lsGet/lsSet/lsDel or a raw localStorage call) can write a stable key from beta.
+   key(i) and length show beta's own keys under their usual names and hide the stable ones. Other keys (Firebase's, pp_dev) are shared and left alone. LSB.copy() is the one way
+   to read stable's keys from beta: the first-start COPY (bt.js). */
+var IS_BETA=/\/beta\/(index\.html)?$/i.test(location.pathname),LSB={pfx:IS_BETA?'pixelPigskinBeta.':'pixelPigskin.',stableKeys:function(){return[]},copy:function(){return 0}};
+(function(){if(!IS_BETA)return;try{document.title='Pixel Pigskin BETA';var P=Storage.prototype,ls=window.localStorage,g=P.getItem,st=P.setItem,rm=P.removeItem,ky=P.key,cl=P.clear,
+ ln=Object.getOwnPropertyDescriptor(P,'length').get,S='pixelPigskin.',B='pixelPigskinBeta.',
+ mp=function(x){x=String(x);return x.indexOf(S)===0?B+x.slice(S.length):x},
+ raw=function(){var a=[],n=ln.call(ls);for(var i=0;i<n;i++){var x=ky.call(ls,i);if(x!=null)a.push(x)}return a},
+ vis=function(){var a=[];raw().forEach(function(x){if(x.indexOf(S)===0)return;a.push(x.indexOf(B)===0?S+x.slice(B.length):x)});return a};
+ P.getItem=function(x){return g.call(this,this===ls?mp(x):x)};
+ P.setItem=function(x,v){return st.call(this,this===ls?mp(x):x,v)};
+ P.removeItem=function(x){return rm.call(this,this===ls?mp(x):x)};
+ P.key=function(i){if(this!==ls)return ky.call(this,i);var a=vis();return i>=0&&i<a.length?a[i]:null};
+ P.clear=function(){if(this!==ls)return cl.call(this);raw().forEach(function(x){if(x.indexOf(B)===0)rm.call(ls,x)})};
+ Object.defineProperty(P,'length',{configurable:true,enumerable:true,get:function(){return this===ls?vis().length:ln.call(this)}});
+ LSB.stableKeys=function(){return raw().filter(function(x){return x.indexOf(S)===0})};
+ LSB.betaKeys=function(){return raw().filter(function(x){return x.indexOf(B)===0})};
+ /* COPY: every stable key into beta (beta's own keys are replaced); stable is only read. Returns how many were copied. */
+ LSB.copy=function(){var n=0;LSB.stableKeys().forEach(function(x){var v=g.call(ls,x);if(v!=null){try{st.call(ls,B+x.slice(S.length),v);n++}catch(e){}}});return n};
+}catch(e){}})();</script>
 <script>/* v2.47 THEME: device-only key pixelPigskin.theme {v:1,t:'dark'|'light'|'phone'}, never in a save/backup/export. Runs here so the class is on <html> before the first paint (no dark flash). */
 (function(w,d){var K='pixelPigskin.theme',mq=null;
 function get(){try{var o=JSON.parse(w.localStorage.getItem(K)||'null');if(o&&(o.t==='light'||o.t==='phone'||o.t==='dark'))return o.t}catch(e){}return'dark'}
@@ -1287,6 +1309,42 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 #app #olsb.play.dot>*:not(.olsbw){display:none!important}
 #app #olsb.play.dot .olsbw{padding:2px;background:none!important;border:0}#app #olsb.play.dot .olsbw b{display:none}
 #app #olsb.play.dot .olsy{width:12px;height:12px;border:0;border-radius:50%;background:#d3322a;color:transparent}#app #olsb.play.dot.k-conn .olsy,#app #olsb.play.dot.k-live .olsy{background:#ffd400}
+
+/* v3.72 CLARITY */
+.nw{font-style:normal;white-space:nowrap;display:inline-block;max-width:none}
+.btn.pc span,.btn.pc .sgt b,.bkc,.bkc b{word-break:normal!important;overflow-wrap:normal!important;hyphens:none}
+.btn.pc.sel{border-color:#ffd400;box-shadow:0 0 0 2px #ffd400}
+.pcstrip{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:.8em;margin:.6em 0;padding:.5em .7em;background:var(--c-row,#1c2a4a);border:2px solid #ffd400}
+.pcstrip .pcst{flex:1;min-width:0;font-family:'Atk',sans-serif!important;letter-spacing:0!important;font-size:max(13px,calc(var(--t1,10px)*1.3));line-height:1.35}
+.pcstrip .pcst b{font-family:inherit;font-weight:700}
+.pcstrip .btn{flex:none}
+.bkds{font-family:'Atk',sans-serif!important;letter-spacing:0!important;font-size:max(12px,var(--t0,10px));line-height:1.3;text-align:center;opacity:.9}
+.bkbd{font-family:'Atk',sans-serif;letter-spacing:0;font-size:.85em}
+.tbn .tbw{display:block;font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(11px,.8em);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpk,.jlh,.crearn{font-family:'Atk',sans-serif!important;letter-spacing:0!important;line-height:1.35}
+.jlh{margin:.4em 0 0;text-align:center}
+.up .rtw{font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(11px,.95em);opacity:.9;text-transform:none}
+.hbri{margin:.4em 0 0}.hbri .row{justify-content:center;gap:.2em}.hbri .stfull{text-align:center}
+.pdds{font-family:'Atk',sans-serif;letter-spacing:0}
+#pdDs{width:100%;box-sizing:border-box}
+
+/* v3.73 privacy link */
+.pvl{color:#7fe6ff;text-decoration:underline;font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(13px,.9em);text-transform:none;min-height:24px;display:inline-flex;align-items:center;padding:0 .4em}
+html.lt .pvl{color:#0b5c8a}
+
+/* v3.74 START FROM A SITUATION (developer) */
+.xsit{width:100%;max-width:40em;box-sizing:border-box;margin:.6em auto}
+.xsit>summary{list-style:none;cursor:pointer;min-height:44px}
+.xsit>summary::-webkit-details-marker{display:none}
+.xsit .xsr,.xsit .xsp{display:flex;flex-wrap:wrap;align-items:center;gap:.35em .5em;margin:.45em 0}
+.xsit .btn.xs{min-height:44px;min-width:44px}
+.xsit .xsv{min-width:3.2em;text-align:center;display:inline-block}
+
+/* v3.75 BETA */
+.betat{background:#ff8a1f;color:#10142a;font-weight:normal;padding:.1em .4em;margin-left:.3em;font-size:.9em}
+.btof{position:fixed;inset:0;z-index:99;background:rgba(6,10,20,.88);display:flex;align-items:center;justify-content:center;padding:1em}
+.btof .card{max-width:28em;text-align:center}
+.btof p{font-family:'Atk',sans-serif;letter-spacing:0;line-height:1.4;font-size:max(15px,1em)}
 </style></head><body>
 <div id="wrap"><div id="app">
 <canvas id="cbg" width="1" height="1" aria-hidden="true"></canvas><canvas id="c" width="640" height="360"></canvas><canvas id="cfg" width="1" height="1" aria-hidden="true"></canvas><canvas id="ctp" width="640" height="360" aria-hidden="true"></canvas>

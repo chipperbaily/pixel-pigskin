@@ -6,7 +6,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
 const ROOT='/home/claude/pp',FILE='file:///home/claude/pp/index.html',URL='http://localhost:8186/index.html',SP=8187;
 (async()=>{
  const html=fs.readFileSync(ROOT+'/index.html','utf8');
- ok(/APP_VERSION="3\.(6\d)"/.test(html),'0: version 3.60 or newer');
+ ok(/APP_VERSION="3\.([6-9]\d)"/.test(html),'0: version 3.60 or newer');
  ok(!/maximum-scale|user-scalable=no/.test(html.match(/<meta name="viewport"[^>]*>/)[0]),'1: the viewport meta has no maximum-scale / user-scalable=no');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const page=async(W,H,url,ctxo,init)=>{const c=ctxo||await b.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1});

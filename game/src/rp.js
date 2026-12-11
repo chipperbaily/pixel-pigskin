@@ -113,7 +113,7 @@ async function rpSend(){
   RP.busy=true;b.disabled=true;rpSay('SENDING...');
   const c=await lnConn();
   if(!c.google||!c.email){rpFail("COULDN'T SEND: SEND NEEDS A GOOGLE SIGN-IN (SETTINGS, DEVICE). COPY IT AND SEND IT TO THE OWNER YOURSELF.");return}
-  await c.ad.set('adminReports/'+rpDocId(),{txt,t:Date.now(),v:String(APP_VERSION).slice(0,12),by:pbBy(),from:String(c.email).slice(0,120)});
+  await c.ad.set('adminReports/'+rpDocId(),{txt,t:Date.now(),v:chV(),by:pbBy(),from:String(c.email).slice(0,120)});
   RP.sentIn=inp;repReset();rpSay('SENT TO THE ADMIN.');b.textContent='SENT';setTimeout(()=>{b.textContent='SEND'},2500)
  }catch(e){let k='';try{k=lnKind(e)}catch(x){}
   rpFail("COULDN'T SEND. COPY IT AND SEND IT TO THE OWNER YOURSELF.")}

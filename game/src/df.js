@@ -181,7 +181,21 @@ const DIFF0=()=>clamp(Math.round(S.diff||5),1,10),DIFF=()=>clamp(DIFF0()-ezDrop(
 const DD=()=>G&&G.dfo?0:clamp(Math.round(S&&S.dd||0),-5,5);
 /* v2.65 LEVEL 5 = EVEN: EVEN = opponent-scoring offset; + makes the game easier, - harder; about 1.3 points of margin per unit; level 5 equal teams is set from the BOTS chat's level-even report (claude/pixel-pigskin-bots-level-even.md). It is used in TWO places only (simOpp and the drive context tilt in p3.js; the DIFFICULTY card shows the shifted number) and moves ONLY the opponent's scoring, not DK() itself or the five defense terms. Change it here. */
 const EVEN=-1;
-const DNAMES=['ROOKIE','ROOKIE','EASY','EASY','PRO','HARD','HARD','ALL-PRO','ALL-PRO','LEGEND'],dName=()=>DNAMES[DIFF0()-1];
+/* v3.71 DIFFICULTY YOU CAN SEE: five names over the ten levels (the numbers and the game logic are unchanged). LV_WHAT says only what the level really changes (dTrk, dSpd, dReact, dSack, dDisg, the smarter calls, the opponent's drives). */
+const DNAMES=['ROOKIE','ROOKIE','AMATEUR','AMATEUR','PRO','PRO','ALL-PRO','ALL-PRO','LEGEND','LEGEND'],lvName=n=>DNAMES[clamp(Math.round(+n||5),1,10)-1],dName=()=>lvName(DIFF0());
+const LV_WHAT="Higher levels: defenders are faster, react quicker, rush the passer harder, disguise more and call smarter defenses, and the other team's drives score more. Your own players don't change.";
+const LV_LINE={ROOKIE:'Lots of open receivers. Good for learning.',AMATEUR:'Forgiving. Mistakes are usually not punished.',PRO:'The normal game.','ALL-PRO':'Tight coverage and more pressure.',LEGEND:'Every mistake is punished.'};
+/* the level a game is playing at right now, as a label: "PRO", or "AMATEUR (first game)" while the first league game (or PLAY NOW) plays below the setting */
+function lvNow(){try{if(!G)return lvName(DIFF0());const e=DIFF(),f=G.ez&&e<DIFF0();return lvName(e)+(f?' (first game)':'')}catch(e){return''}}
+/* the level the NEXT league game will play at (the GAME card): the first league game plays easier (tu.js ezDrop: two levels at 5 and below, else one) */
+function lvNext(){try{const d=DIFF0();if(S&&(S.lg||S.std)&&!S.sbx&&!tuGet(FG_KEY))return lvName(Math.max(1,d-(d<=5?2:1)))+' (first game)';return lvName(d)}catch(e){return''}}
+/* the blowout question (logic only): a = the league's record {h:[margins], n:games since the last question, kk:KEEP IT answers in a row, ss:season it stopped}. Returns 'down', 'up' or ''. */
+function lvAdjAsk(a,margin,season,style,diff){
+ a.h=(a.h||[]).concat(margin).slice(-2);a.n=(a.n|0)+1;if(a.ss!=null&&a.ss!==season){a.ss=null;a.kk=0}
+ if(style==='coach'||a.ss!=null||(a.n<3&&a.asked))return'';
+ const two=a.h.length===2,dn=margin<=-21||two&&a.h.every(x=>x<=-14),up=margin>=21||two&&a.h.every(x=>x>=14);
+ const q=dn&&diff>1?'down':up&&diff<10?'up':'';if(q){a.n=0;a.asked=1;a.h=[]}return q}
+function lvAdjAnswer(a,keep,season){if(keep){a.kk=(a.kk|0)+1;if(a.kk>=2)a.ss=season}else a.kk=0}
 const dTrk=()=>G&&G.dfo?1:1+.03*(DK()+DD());      /* how fast defenders close on the ball in the air (v2.62: now used: the defenders who run to the landing spot, p2.js) */
 const dSpd=()=>G&&G.dfo?1:1+.035*(DK()+DD());     /* top speed of every defender */
 const dReact=()=>G&&G.dfo?1:1-.06*(DK()+DD());    /* defenders' reaction delay multiplier */
@@ -350,11 +364,11 @@ function dfCard(){
   const k=DK(),pc=x=>(x>=0?'+':'')+Math.round(x*100)+'%',lv=x=>(x>=0?'+':'')+(Math.round(x*10)/10)+' LEVELS',sh=upShift(),t=teamPower(),ex=!!S.sbx,
   row=(a,b,c)=>`<div class="dfr"><span>${sc(a)}</span><b>${sc(b)}</b></div>${c?`<div class="sm spdn">${sc(c)}</div>`:''}`;
   return`<div class="stg dfc"><div class="sm stt">${sc('DIFFICULTY IN THIS GAME')}</div>`+
-   row('LEVEL',DIFF0()+' '+dName(),'5 IS THE NORMAL GAME. IT CHANGES THE DEFENSE AND HOW MUCH THE OTHER TEAM SCORES.')+
+   row('LEVEL',dName()+' ('+DIFF0()+')','5 IS THE NORMAL GAME. IT CHANGES THE DEFENSE AND HOW MUCH THE OTHER TEAM SCORES.')+
    (devOn()?   /* v3.37: the detail rows are for the developer switch */
    row('DEFENDER SPEED',pc(dSpd()-1))+row('DEFENDER REACTION',dReact()===1?'NORMAL':pc(1/dReact()-1)+' QUICKER')+row('PASS RUSH',pc(1/dSack()-1)+' QUICKER')+row('CLOSING ON THE BALL',pc(dTrk()-1))+row('DISGUISED LOOKS',Math.round(dDisg()*100)+'% OF PLAYS')+
    row('DEFENSE DIAL',(DD()>0?'+':'')+DD()+(DD()?'':' (NORMAL)'),'SET IN SETTINGS. + MAKES THE DEFENDERS BETTER, - WORSE. IT DOES NOT CHANGE HOW MUCH THE OTHER TEAM SCORES.')+
    row('OPPONENT SCORING',lv(k-EVEN),'THEIR DRIVES SCORE MORE AS THE LEVEL GOES UP.'):'')+
    (ex?row('UPGRADES','NOT USED','AN EXHIBITION IGNORES UPGRADES.'):row('UPGRADES',lv(Math.max(0,sh)),'UPGRADES MAKE OPPONENTS PLAY HARDER.'+(t>0?' YOUR UPGRADES COUNT AS '+Math.round(t)+' CREDITS.':'')))+
-   (!ex&&sh<0?row('RELIEF',lv(sh),'YOUR TEAM IS WEAKER THAN THE LEAGUE, SO THE OPPONENT PLAYS A LITTLE EASIER.'):'')+
+   (!ex&&sh<0?row('HELP FOR A WEAK TEAM',lv(sh),'YOUR TEAM IS WEAKER THAN THE LEAGUE, SO THE OPPONENT PLAYS A LITTLE EASIER.'):'')+
    `</div>`}catch(e){return''}}

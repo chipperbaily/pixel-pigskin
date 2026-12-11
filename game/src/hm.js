@@ -52,7 +52,7 @@ function hmLeagues(){
 function hmLeagues0(){
  const ix=rdVis();acKick();const ac=acRows(ix);   /* v2.43: the leagues in the account too, each marked ON THIS PHONE / IN YOUR ACCOUNT */
  /* v2.53: MY LEAGUES only picks. Each league is a team-color card (team, league, week, record, STANDARD / SIMPLE / LINKED); a tap opens it. Rename, back up and delete are in SETTINGS > LEAGUE of the open league. */
- const btns=`<div class="abar"><div class="stk2 mlb"><button class="btn${ix.length||ac.rows?' alt':''}" data-tab="new">NEW LEAGUE</button><button class="btn alt" data-ln="join">JOIN LEAGUE</button><button class="btn alt" data-hm="bks">SAVES AND CODES</button></div></div>`;   /* v2.71 B5: one width, the pair equal, centered as a block */
+ const btns=`<div class="abar"><div class="stk2 mlb"><button class="btn${ix.length||ac.rows?' alt':''}" data-tab="new">NEW LEAGUE</button><button class="btn alt" data-ln="join">JOIN LEAGUE</button><button class="btn alt" data-hm="bks">SAVES AND CODES</button></div><p class="sm jlh">Join league: play a season with friends. Each of you runs a team in the same league.</p></div>`;   /* v2.71 B5: one width, the pair equal, centered as a block */
  if(!ix.length&&!ac.rows)return`<div class="mlz">${foHomeHtml().replace('fop fotl','fop fotl fosm')}<p class="mlt">No leagues yet. Start one, or restore one from a code.</p>${cgRestoreBtn('alt')}</div>${ac.line}`+btns;   /* v3.60 */   /* v2.71 B15 */
  return'<div class="lgcols"><div class="lgmain"><div class="lst hsl2 hsbl">'+ix.map(e=>hsBig(e,'data-play')).join('')+(ix.length===1&&!ac.rows?'<button type="button" class="hsc hsb hsx" data-tab="new"><span class="hst">START ANOTHER LEAGUE</span></button>':'')+ac.rows+'</div>'+ac.line+'</div></div>'+btns}   /* v3.37: big cards; with one league a faint START ANOTHER LEAGUE card opens NEW LEAGUE */
 
@@ -62,7 +62,7 @@ const hmInj=L=>crow('INJURIES',['OFF','LOW','NORMAL'].map(v=>`<button class="btn
  <div class="sm nlh">${HOME.pl==='FULL'?'Hurt players miss a few weeks. Their backup plays.':'Hurt players miss a few weeks. A weaker stand-in plays.'}</div>`;   /* plain sentence case on purpose: sc() keeps PLAYS in capitals (a button name) */
 /* v2.64: the two playoff options (COLLEGE and custom shapes with no ties) */
 /* v2.94: AI TRAINING LOW / NORMAL / HIGH for a new Standard or Full league (default NORMAL): how fast the other teams improve. It becomes rules.up.aiPct of the league. */
-const hmAiT=()=>crow('AI TRAINING',['LOW','NORMAL','HIGH'].map(v=>`<button class="btn xs ${(HOME.ait||'NORMAL')===v?'on':'alt'}" data-act2="ait" data-iv="${v}" aria-pressed="${(HOME.ait||'NORMAL')===v}">${v}</button>`).join(''))+`
+const hmAiT=()=>crow('COMPUTER TEAMS IMPROVE',['LOW','NORMAL','HIGH'].map(v=>`<button class="btn xs ${(HOME.ait||'NORMAL')===v?'on':'alt'}" data-act2="ait" data-iv="${v}" aria-pressed="${(HOME.ait||'NORMAL')===v}">${v}</button>`).join(''))+`
  <div class="sm nlh">${sc(`HOW FAST THE OTHER TEAMS IMPROVE.`)}</div>`;
 /* v3.43 AGING ON / OFF (lg-std 1.10 / lg-full 1.8: L.rules.age === false). Default ON; QUICK LEAGUE presets OFF. */
 const hmAge=()=>crow('AGING',[[1,'ON'],[0,'OFF']].map(([v,t])=>`<button class="btn xs ${(HOME.age!==false)===!!v?'on':'alt'}" data-act2="age" data-iv="${v}" aria-pressed="${(HOME.age!==false)===!!v}">${t}</button>`).join(''))+`
@@ -91,14 +91,16 @@ function hmNew(){
  ${qk?'<p class="sm nlq">8 teams · 7 games · top 4 make the playoffs.</p>':sizeH+customH}`;
  if(!L)return head+`<div class="abar"><button class="btn" disabled>START LEAGUE</button></div></div>`;
  const T=L.teams,t=T[HOME.pick]||T[0];
- const conf=c=>`<div class="dv">${qk&&cf.nc===1?'':`<h4>${hmEsc(L.conf[c])}</h4>`}`+Array.from({length:cf.dv},(_,d)=>d).map(d=>(cf.dv>1?`<div class="sm" style="margin:.5em 0 .2em">${sc(`${hmEsc(L.div[d])}`)}</div>`:'')+`<div class="tg">`+lgDivIds(c,d,cf).map(id=>`<button class="tb ${id===HOME.pick?'on':''}" data-pick="${id}"><i style="background:${T[id].col.c};border-color:${T[id].col.d}"></i><span class="tbn">${hmEsc(T[id].name)}</span>${(o=>o==null?'':`<b class="tbr" aria-label="team rating ${o}">${o}</b>`)(hmTeamOv(L,id))}</button>`).join('')+'</div>').join('')+'</div>';
+ const ovs=T.map((_,i)=>hmTeamOv(L,i)).filter(v=>v!=null).map(Number);   /* v3.72: the rating words come from this league's own teams */
+ const conf=c=>`<div class="dv">${qk&&cf.nc===1?'':`<h4>${hmEsc(L.conf[c])}</h4>`}`+Array.from({length:cf.dv},(_,d)=>d).map(d=>(cf.dv>1?`<div class="sm" style="margin:.5em 0 .2em">${sc(`${hmEsc(L.div[d])}`)}</div>`:'')+`<div class="tg">`+lgDivIds(c,d,cf).map(id=>`<button class="tb ${id===HOME.pick?'on':''}" data-pick="${id}"><i style="background:${T[id].col.c};border-color:${T[id].col.d}"></i><span class="tbn">${hmEsc(T[id].name)}${(o=>o==null?'':(w=>w?`<small class="tbw">${w.toLowerCase()}</small>`:'')(rtWord(o,ovs)))(hmTeamOv(L,id))}</span>${(o=>o==null?'':`<b class="tbr" aria-label="team rating ${o} out of 10">${o}</b>`)(hmTeamOv(L,id))}</button>`).join('')+'</div>').join('')+'</div>';
  const moreH=qk?'':`<details class="nlmo" id="nlmo"${hmMoOpen()?' open':''}><summary class="btn alt">MORE OPTIONS</summary><div class="nlg nlmi">${playersH}${optsH} ${acSaveRow(cls)}
  ${crow('TEAM PERSONALITIES',[[0,'OFF'],[1,'ON']].map(([v,t])=>`<button class="btn xs ${(HOME.tp!==false)===!!v?'on':'alt'}" data-act2="tp" data-tv="${v}" aria-pressed="${(HOME.tp!==false)===!!v}">${t}</button>`).join(''))}
- <div class="sm nlh">${sc(`SOME TEAMS RUN MORE, SOME PASS MORE. YOU ARE NOT TOLD WHICH.`)}</div>
+ <div class="sm nlh">${sc(`SOME TEAMS RUN MORE, SOME PASS MORE. THE SCOUTING NOTE UNDER AN OPPONENT'S NAME GIVES A HINT.`)}</div>
 <div class="stk">
  <button class="btn xs alt" data-act2="reroll">${cf.id==='STD'?'NEW RANDOM PLAYERS':'NEW RANDOM TEAMS'}</button>${cf.id==='STD'&&!cf.sid?'':`<button class="btn xs alt" data-act2="theme">REAL-STYLE TEAMS</button>${(cf.id==='NFL'||cf.sid==='NFL')?'<button class="btn xs alt" data-act2="sifa">SIFA TEAMS</button>':''}`}<button class="btn xs alt" data-act2="cty" aria-expanded="${!!(HOME.ct&&HOME.ct.open)}">COPY TEAMS</button><button class="btn xs alt" data-act2="cust">CUSTOMIZE</button></div>${hmSetNote(cf,L)}<div id="ctpn">${hmCtInner(L)}</div>${HOME.svMsg?`<p class="sm" role="status">${sc(`${hmEsc(HOME.svMsg)}`)}</p>`:''}</div></details>`;
  return head+`
  <div class="sm">${HOME.qk?'Pick your team:':sc(`${cf.info} PICK YOUR TEAM:`)}</div>
+ <p class="sm tpk">Higher = a stronger team (easier to win). Pick a weaker team for a challenge. Ratings are out of 10.</p>
  <div class="dvg">${L.conf.map((_,c)=>conf(c)).join('')}</div>
  <div class="nlg1"><span class="sm" style="color:${hbInk(t.col.c)}">${sc(`YOU: ${hmEsc(tn(t.name))}`)}</span></div>${moreH}
  <div class="abar"><button class="btn" data-act2="start" ${HOME.saving?'disabled':''}>${HOME.saving?'SAVING...':'START LEAGUE'}</button></div>${styHidden('nlfull')&&HOME.qk?`<div class="row nlm"><button type="button" class="lnk nlmore" data-act2="qk" data-iv="0">More league types</button></div>`:''}</div>`}

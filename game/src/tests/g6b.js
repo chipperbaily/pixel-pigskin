@@ -20,7 +20,7 @@ const W8=ms=>new Promise(r=>setTimeout(r,ms));
   await p.click('#bPlay');await W8(120);s=await st(p);ok(!s.gp&&await pcOn(),T+'1st down: PLAYS opens CALL A PLAY directly, no sheet');
   await shot(p,'calls_'+(flip?'L':'R'));
   await p.click('#pcs [data-a=close]');await W8(120);s=await st(p);ok(s.m==='presnap'&&s.btn==='PLAYS'&&!s.bh&&!(await pcOn()),T+'CLOSE returns to the field, button still PLAYS');
-  await p.click('#bPlay');await W8(120);await p.click('#pcs [data-p="0"]');await W8(150);s=await st(p);ok(s.m==='presnap'&&!(await pcOn()),T+'choosing a play returns to the field');
+  await p.click('#bPlay');await W8(120);await p.click('#pcs [data-p="0"]');await W8(80);if(await p.evaluate(()=>window.__pp.PC.on))await p.click('#pcs [data-p="0"]');await W8(150);s=await st(p);ok(s.m==='presnap'&&!(await pcOn()),T+'choosing a play returns to the field');
   /* kicking situations still open the small sheet */
   await p.evaluate(()=>{const G=window.__pp.G();G.down=4;G.fd=Math.min(100,G.los+8);window.__pp.updCtl()});await W8(80);
   await p.click('#bPlay');await W8(80);s=await st(p);ok(s.gp&&!(await pcOn()),T+'4th down: the PLAYS sheet opens');

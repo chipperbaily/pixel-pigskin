@@ -14,7 +14,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));const NEW='file:///home/claude/
  /* 1 settings groups, one-line descriptions, toggles */
  {const {p,ctx,errs}=await page(390,844);await league(p);
   const r=await p.evaluate(async()=>{const pp=window.__pp,o={};for(const t of ['game','disp','dev','lg']){pp.hsSetTab(t);await new Promise(r=>setTimeout(r,200));const g=document.getElementById('gset');
-   o[t]={groups:[...g.querySelectorAll('.stc')].map(c=>c.dataset.sg),over:[...g.querySelectorAll('.stc .stw:not(.acw) .spdn:not(.stfull)')].filter(d=>d.scrollWidth>d.clientWidth+1||d.getClientRects().length>1).map(d=>d.textContent),
+   o[t]={groups:[...g.querySelectorAll('.stc')].map(c=>c.dataset.sg),over:[...g.querySelectorAll('.stc .stw:not(.acw) .spdn:not(.stfull):not(.lvwhat)')]   /* v3.71: the level's plain-words sentence is meant to be read in full */.filter(d=>d.scrollWidth>d.clientWidth+1||d.getClientRects().length>1).map(d=>d.textContent),
     tae:/Takes effect at once/i.test(g.textContent),per:/saved on this phone only/i.test(g.textContent),saved:/Saved on this device\./.test(g.textContent),
     seg2:[...g.querySelectorAll('.stw .row')].filter(r=>{const bs=[...r.querySelectorAll('button:not(.stI)')].filter(x=>x.getBoundingClientRect().width);return bs.length===2&&bs.every(x=>/^(ON|OFF)$/.test(x.textContent.replace(/[^A-Z]/g,'')))}).length,
     tg:[...g.querySelectorAll('.tgl')].map(x=>Math.round(x.getBoundingClientRect().height)),

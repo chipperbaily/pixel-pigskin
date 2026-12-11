@@ -82,9 +82,14 @@ function tutLeague(){try{if(S&&S.sbx)xhLeave()}catch(e){}try{HOME.qk=null;if(!HO
 /* the first league game: easier, then one question on the final screen */
 function fgStart(){if(G&&!G.exh&&!G.tut&&!OL.on&&!G.online&&(S.lg||S.std)&&!tuGet(FG_KEY)){G.ez=1;G.ezLg=1}}
 /* v3.46: "Want it harder?" only after a win; after a loss by 14 or more "Want it easier?"; otherwise nothing. Either is asked once. */
-function fgPost(){if(!G||!G.ezLg)return'';tuSet(FG_KEY);if(tuGet(FGQ_KEY))return'';const d=(G.me|0)-(G.op|0);
- if(d>0)return`<div class="fgq" id="fgq"><span class="sm">Want it harder?</span><button class="btn xs alt" data-fg="keep">KEEP IT</button><button class="btn xs alt" data-fg="up">HARDER</button></div>`;
- if(d<=-14)return`<div class="fgq" id="fgq"><span class="sm">Want it easier?</span><button class="btn xs alt" data-fg="keep">KEEP IT</button><button class="btn xs alt" data-fg="down">EASIER</button></div>`;
+/* v3.71: the level question after a blowout (it replaces the v3.46 first-game question; same buttons and look). The rules are df.js lvAdjAsk: a loss by 21+ (or two by 14+) asks "easier", a win by 21+ (or two by 14+) asks "harder"; one question every 3 hand-played games at most; two KEEP IT answers in a row stop it for the season; never in COACH style. Only hand-played league games reach this screen (simmed games never ask). */
+function fgPost(){if(!G||G.exh||G.tut||OL.on||G.online||!S||S.sbx)return'';if(G.ezLg)tuSet(FG_KEY);
+ let q='';try{S.adj=S.adj||{};q=lvAdjAsk(S.adj,(G.me|0)-(G.op|0),S.season|0,styCur(),DIFF0());save()}catch(e){q=''}
+ if(q==='up')return`<div class="fgq" id="fgq"><span class="sm">Want it harder?</span><button class="btn xs alt" data-fg="keep">KEEP IT</button><button class="btn xs alt" data-fg="up">HARDER</button></div>`;
+ if(q==='down')return`<div class="fgq" id="fgq"><span class="sm">Want it easier?</span><button class="btn xs alt" data-fg="keep">KEEP IT</button><button class="btn xs alt" data-fg="down">EASIER</button></div>`;
  return''}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-fg]');if(!b)return;tuSet(FGQ_KEY);
- if(b.dataset.fg==='up'&&S){S.diff=clamp(Math.round(S.diff||5)+1,1,10);save()}if(b.dataset.fg==='down'&&S){S.diff=clamp(Math.round(S.diff||5)-1,1,10);save()}const q=document.getElementById('fgq');if(q)q.remove()}catch(x){}});
+ if(S){S.adj=S.adj||{};lvAdjAnswer(S.adj,b.dataset.fg==='keep',S.season|0)}
+ if(b.dataset.fg==='up'&&S){S.diff=clamp(Math.round(S.diff||5)+1,1,10)}if(b.dataset.fg==='down'&&S){S.diff=clamp(Math.round(S.diff||5)-1,1,10)}if(S)save();const q=document.getElementById('fgq');if(q)q.remove()}catch(x){}});
+/* v3.71: "Level: PRO" on the GAME card opens SETTINGS on the league tab, where the level row is */
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lvgo]');if(!b)return;hsSetTab('lg')}catch(x){}});

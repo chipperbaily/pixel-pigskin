@@ -210,7 +210,7 @@ function stdNewSeason(){
  const snap=stdSnap(L.teams[me]),season=L.ssn;
  if(!L.rules.up)S.upw=1;   /* v2.94: an older league gets the new upgrade rules in this offseason (lg-std adds rules.up); the hub says so once */
  const rep=STD.offseason(L,STD.newCtx(),{humans:[me]}).report[me],n=rep.rookies.length;   /* v2.31: the count comes from the offseason's own report */
- S.season=L.ssn;S.week=0;S.w=S.l=S.t=0;S.phase='reg';S.round=0;S.over=null;S.credits+=3;
+ S.season=L.ssn;S.week=0;S.w=S.l=S.t=0;S.phase='reg';S.round=0;S.over=null;S.credits+=CR_EARN.season;
  S.last=L.rules.age===false?'SEASON '+S.season+' · NO AGING IN THIS LEAGUE, YOUR ROSTER IS UNCHANGED.':'OFFSEASON - '+(n?n+' OF YOUR STARTERS RETIRED, '+n+(n>1?' ROOKIES JOINED':' ROOKIE JOINED'):'NONE OF YOUR STARTERS RETIRED');   /* v3.43 */
  stdYourSet(S,snap,season);stdSync(S);save();renderHub()}
 

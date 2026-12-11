@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const FILE='file:///home/claude/pp/index.html';
 (async()=>{
- ok(/APP_VERSION="3\.(6[1-9])"/.test(fs.readFileSync('/home/claude/pp/index.html','utf8')),'0: version 3.61 or newer');
+ ok(/APP_VERSION="3\.(6[1-9]|[7-9]\d)"/.test(fs.readFileSync('/home/claude/pp/index.html','utf8')),'0: version 3.61 or newer');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const page=async(W,H,ctx)=>{const c=ctx||await b.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1});
   await c.addInitScript(()=>{try{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','coach')}catch(e){}});
@@ -34,7 +34,7 @@ const FILE='file:///home/claude/pp/index.html';
   const p2=await c.newPage();await p2.goto(FILE);await p2.waitForFunction(()=>window.__pp);await sleep(5500);
   const r=await p2.evaluate(()=>{const k=localStorage.getItem('__k'),d=JSON.parse(localStorage.getItem(k));const pp=window.__pp;let plays=false;try{const id=pp.rdIdx()[0].id;pp.hmPlay(id);plays=!!pp.S()&&pp.S().id===id}catch(e){}
    return{pl:'plays' in d,libv:'libv' in d,sv:d.sv,svv:localStorage.getItem('pixelPigskin.svv'),log:localStorage.getItem('pixelPigskin.svlog'),plays,rep:(window.__pp.buildReport?window.__pp.buildReport(''):'').split('\n').find(l=>/SAVES UPDATED/.test(l))||''}});
-  ok(!r.pl&&!r.libv&&r.sv>1&&/3\.6/.test(r.svv||'')&&r.plays,'6: an old save was brought up to date by itself and still opens '+JSON.stringify({sv:r.sv,svv:r.svv}));
+  ok(!r.pl&&!r.libv&&r.sv>1&&/3\.[6-9]/.test(r.svv||'')&&r.plays,'6: an old save was brought up to date by itself and still opens '+JSON.stringify({sv:r.sv,svv:r.svv}));
   ok(/SAVES UPDATED: ?1 UPDATED, 0 COULD NOT BE READ/.test(r.rep),'7: SEND REPORT has the line "'+r.rep+'"');await c.close()}
  /* 3 an old PPSAVE1 file opens through OPEN A BACKUP FILE; an old code pasted in the developer box still imports */
  {const {c,p}=await page(844,390);await league(p);

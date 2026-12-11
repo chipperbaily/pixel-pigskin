@@ -1,7 +1,7 @@
 /* ---------- v1.92: EXHIBITION tab on the home screen. Pick a league (one of your saved leagues, or a brand new NFL / COLLEGE one), then your team and the opponent from it, and play one game.
    The game runs on a throwaway copy of the league (S.sbx=1): nothing is saved, no record, no credits, no game log, no saved-game snapshot, and your real leagues are not touched.
    Only the picker's own settings are remembered, under pixelPigskin.exh. The exhibition inside a league (EXHIBITION on the hub) is unchanged. ---------- */
-const XH_KEY='pixelPigskin.exh',DNM=['ROOKIE','ROOKIE','EASY','EASY','PRO','HARD','HARD','ALL-PRO','ALL-PRO','LEGEND'];
+const XH_KEY='pixelPigskin.exh';   /* v3.71: the level names come from df.js lvName (called when drawn) */
 const XH={src:null,me:null,opp:null,site:true,q:90,flip:true,diff:5,dd:0,drafts:{},cache:{},prev:null,ul:{},more:false,on:false,play:'full',dfa:true};   /* v2.53: ul = the uniforms picked on the EXHIBITION screen (in memory only, key 'league:team'); more / on = the settings card and the ONLINE card are open */
 try{const o=JSON.parse(lsGet(XH_KEY)||'null');if(o&&o.v===1){if(typeof o.src==='string')XH.src=o.src;if(o.site===true||o.site===false||o.site===null)XH.site=o.site;if([60,90,150].includes(o.q))XH.q=o.q;XH.flip=o.flip!==false;if(o.diff>=1&&o.diff<=10)XH.diff=Math.round(o.diff);if(o.dd>=-5&&o.dd<=5)XH.dd=Math.round(o.dd)}}catch(e){}
 const xhSave=()=>lsSet(XH_KEY,JSON.stringify({v:1,src:XH.src,site:XH.site,q:XH.q,flip:XH.flip,diff:XH.diff,dd:XH.dd}));
@@ -31,13 +31,13 @@ function hmExh(){
   +Object.values(LGF).map(f=>`<option value="${f.id}" ${x.src===f.id?'selected':''}>NEW ${f.id==='COL'?'COLLEGE':'PRO LEAGUE'} - ${lgN(f)} TEAMS</option>`).join('');
  const card='style="flex:none;width:100%;max-width:40em"',ed=!!sel.id,inLg=!UI.hm&&S&&sel.id===S.id;
  const tm=(i,s)=>{const t=L.teams[i];return{kind:'xh',t,away:!!s,name:t.name,role:s?'RIGHT TEAM':sel.own===i?'YOUR TEAM':'LEFT TEAM',key:x.src+':'+i,ed,who:s?'RIGHT SIDE.':'LEFT SIDE.',sub:(sel.id?L.name:'NEW LEAGUE')+' - OFF '+t.off.toFixed(1)+' DEF '+t.def.toFixed(1)}};
- const site=x.site===true?'HOME':x.site===false?'AWAY':'NEUTRAL',note=`NO EFFECT ON YOUR RECORD AND NOTHING IS SAVED. ${inLg?'THIS LEAGUE: ':''}LEVEL ${x.diff} ${DNM[x.diff-1]}, ${x.q} SECOND QUARTERS, DRIVE ${x.flip?'LEFT':'RIGHT'}, ${site}.`;
+ const site=x.site===true?'HOME':x.site===false?'AWAY':'NEUTRAL',note=`NO EFFECT ON YOUR RECORD AND NOTHING IS SAVED. ${inLg?'THIS LEAGUE: ':''}LEVEL ${lvName(x.diff)} (${x.diff}), ${x.q} SECOND QUARTERS, DRIVE ${x.flip?'LEFT':'RIGHT'}, ${site}.`;
  const more=x.more?`<div class="card" ${card}><h3>TEAMS</h3>
  <div class="row"><span class="sm" style="width:6em">${sc(`LEFT TEAM`)}</span><select id="xhM" style="min-width:28em;max-width:100%">${xhOpts(sel,x.me,x.opp)}</select></div>
  <div class="row"><span class="sm" style="width:6em">${sc(`RIGHT TEAM`)}</span><select id="xhO" style="min-width:28em;max-width:100%">${xhOpts(sel,x.opp,x.me)}</select><button class="btn xs alt" data-xh="rnd">RANDOM</button></div><div class="row" style="margin-top:.9em">${persBtn('ex','data-xh="pers"')}</div>${scoutHtml(persRec(PERS.ex))}</div>
  <div class="card" ${card}><h3>GAME SETTINGS</h3><div class="row"><span class="sm">${sc(`DRIVE:`)}</span><button class="btn xs ${x.flip?'alt':'sel'}" data-xh="d0">RIGHT &gt;</button><button class="btn xs ${x.flip?'sel':'alt'}" data-xh="d1">&lt; LEFT</button><span class="sm">${sc(`QUARTER:`)}</span>${[60,90,150].map(q=>`<button class="btn xs ${x.q===q?'sel':'alt'}" data-xh="q${q}">${q}S</button>`).join('')}</div>
  <div class="row" style="margin-top:.5em"><span class="sm">${sc(`SITE:`)}</span>${[[true,'HOME'],[false,'AWAY'],[null,'NEUTRAL']].map(([v,t])=>`<button class="btn xs ${x.site===v?'sel':'alt'}" data-xh="s${v}">${t}</button>`).join('')}</div>
- <div class="row" style="margin-top:.9em"><span class="sm">${sc(`LEVEL (5 = EVEN):`)}</span><button class="btn xs alt" data-xh="dl-1">-</button><span class="sm">${sc(`${x.diff} ${DNM[x.diff-1]}`)}</span><button class="btn xs alt" data-xh="dl1">+</button></div><div class="row" style="margin-top:.5em"><span class="sm">${sc(`DEFENSE (0 = NORMAL):`)}</span><button class="btn xs alt" data-xh="dd-1">-</button><span class="sm">${sc(`${(x.dd||0)>0?'+':''}${x.dd||0}`)}</span><button class="btn xs alt" data-xh="dd1">+</button></div></div>`:'';
+ <div class="row" style="margin-top:.9em"><span class="sm">${sc(`LEVEL (5 = EVEN):`)}</span><button class="btn xs alt" data-xh="dl-1">-</button><span class="sm"><b>${lvName(x.diff)}</b> <small>(${x.diff})</small></span><button class="btn xs alt" data-xh="dl1">+</button></div><div class="row" style="margin-top:.5em"><span class="sm">${sc(`DEFENSE (0 = NORMAL):`)}</span><button class="btn xs alt" data-xh="dd-1">-</button><span class="sm">${sc(`${(x.dd||0)>0?'+':''}${x.dd||0}`)}</span><button class="btn xs alt" data-xh="dd1">+</button></div></div>`:'';
  return`<div class="exs"><label class="sm" for="xhS">${sc(`LEAGUE`)}</label><select id="xhS">${leagueOpts}</select></div>
  <div class="sm exl">${sc(`${hmEsc(sel.cf.info)}`)}</div>
  ${foHtmlArrows('exh',tm(x.me,0),tm(x.opp,1))}
@@ -48,7 +48,7 @@ function hmExh(){
  <div class="sm exl exnote">${sc(`${note}`)}</div>
  <div class="stk"><button class="btn alt" data-xh="ol" aria-expanded="${!!(x.on||OL.pre)}">ONLINE: PLAY A FRIEND</button><button class="btn alt" data-xh="more" aria-expanded="${x.more}">${x.more?'HIDE GAME SETTINGS AND TEAM LIST':'GAME SETTINGS AND TEAM LIST'}</button></div>${more}
  ${x.on||OL.pre?olCard():''}
- <div class="abar" role="group" aria-label="Exhibition actions"><button class="btn" data-xh="go">KICK OFF</button></div>`}
+ <div class="abar" role="group" aria-label="Exhibition actions"><button class="btn" data-xh="go">KICK OFF</button></div>${devOn()?xhSitHtml(x):''}`}
 /* build the throwaway league save the game will run on */
 function xhBuild(){
  const sel=xhLeague();xhTeams(sel);let s;
@@ -96,3 +96,33 @@ $('menu').addEventListener('change',e=>{const el=e.target;
  if(el.id==='xhS'){XH.src=el.value;XH.me=null;XH.opp=null;xhSave();renderHome()}
  else if(el.id==='xhM'){XH.me=+el.value;if(XH.opp===XH.me)XH.opp=null;renderHome()}
  else if(el.id==='xhO'){XH.opp=+el.value;if(XH.me===XH.opp)XH.me=null;renderHome()}});
+
+/* ----- v3.74 START FROM A SITUATION (developer switch only): the form under KICK OFF. The logic is in st.js. ----- */
+function xhSitHtml(x){const f=XH.sf=sitNorm(XH.sf||SIT_PRESETS[0][2],x.q),B=(a,t,on,lbl)=>`<button type="button" class="btn xs ${on?'sel':'alt'}" data-xs="${a}"${lbl?` aria-label="${lbl}"`:''}${on!=null?` aria-pressed="${!!on}"`:''}>${t}</button>`,
+ pm=(k,v,l)=>`<span class="xsr"><span class="sm">${l}</span>${B(k+'-','-',null,l+' less')}<b class="xsv" data-xv="${k}">${v}</b>${B(k+'+','+',null,l+' more')}</span>`;
+ return`<details class="card xsit" id="xsit"${XH.sopen?' open':''}><summary class="btn alt">START FROM A SITUATION</summary>
+ <div class="xsp" role="group" aria-label="Presets">${SIT_PRESETS.map(p=>B('p:'+p[0],p[1])).join('')}</div>
+ <div class="xsr" role="group" aria-label="Quarter"><span class="sm">QUARTER</span>${[1,2,3,4,5].map(q=>B('q:'+q,q===5?'OT':String(q),f.q===q&&!f.ot)).join('')}</div>
+ ${pm('t',sitClk(f.t),'TIME LEFT')}
+ <div class="xsr">${pm('me',f.me,'ME')}${pm('op',f.op,'THEM')}</div>
+ <div class="xsr" role="group" aria-label="Score">${[['d3','DOWN 3'],['d7','DOWN 7'],['tie','TIED'],['u3','UP 3']].map(([k,t])=>B('s:'+k,t)).join('')}</div>
+ <div class="xsr" role="group" aria-label="Ball">${B('b:me','MY BALL',f.ball==='me')}${B('b:op','THEIR BALL',f.ball==='op')}</div>
+ ${pm('at',sitSpot(f.at),'BALL ON')}
+ ${f.ball==='me'?`<div class="xsr">${pm('dn',f.down,'DOWN')}${pm('tg',f.togo==='G'?'GOAL':f.togo,'TO GO')}</div>`:'<div class="sm">Their drive starts there (the computer plays it).</div>'}
+ <div class="xsr">${pm('tm',f.to.me,'MY TIMEOUTS')}${pm('tt',f.to.op,'THEIR TIMEOUTS')}</div>
+ ${f.ot?'<div class="sm">Tied with no time left: the game goes straight to overtime.</div>':''}
+ <div class="row"><button type="button" class="btn" data-xs="go">START</button></div></details>`}
+function xhSitTap(a){const ql=XH.q;let f=Object.assign({},sitNorm(XH.sf,ql));f.to=Object.assign({},f.to);
+ if(a.startsWith('p:')){const p=SIT_PRESETS.find(p=>p[0]===a.slice(2));if(p)f=JSON.parse(JSON.stringify(p[2]))}
+ else if(a.startsWith('q:')){f.q=+a.slice(2);f.ot=false;if(f.q===5)f.t=60}
+ else if(a.startsWith('s:')){const m=Math.max(f.me,f.op,14),k=a.slice(2);f.me=m;f.op=k==='d3'?m+3:k==='d7'?m+7:k==='u3'?m-3:m}
+ else if(a.startsWith('b:'))f.ball=a.slice(2);
+ else{const k=a.slice(0,-1),d=a.endsWith('+')?1:-1;
+  if(k==='t')f.t+=5*d;else if(k==='me')f.me+=d;else if(k==='op')f.op+=d;else if(k==='at')f.at+=d;else if(k==='dn')f.down+=d;
+  else if(k==='tg')f.togo=f.togo==='G'?(d<0?Math.min(20,100-f.at):'G'):(d>0&&f.togo>=Math.min(20,100-f.at)?'G':f.togo+d);
+  else if(k==='tm')f.to.me+=d;else if(k==='tt')f.to.op+=d;if(k!=='me'&&k!=='op'&&k!=='t')f.ot=false}
+ XH.sf=sitNorm(f,ql);XH.sopen=true;renderHome()}
+/* START (and __pp.startSit for tests): the same start as KICK OFF, then the situation's fields */
+function startSit(o){if(!devOn())return false;const f=sitNorm(o,XH.q);XH.play='full';SIT_GO=f;xhGo(true);if(SIT_GO){SIT_GO=null;return false}return true}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xs]');if(!b||!devOn())return;const a=b.dataset.xs;
+ if(a==='go'){startSit(XH.sf);return}xhSitTap(a)});

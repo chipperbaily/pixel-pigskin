@@ -52,7 +52,7 @@ function awPost(pre,win,tie,mp,op,src){AW.nw=[];AW.rv=null;AW.tst=0;AW.wk='';if(
  const A=awS(),L=LG(),hand=src!=='sim'&&!!G&&G.mode==='over';
  A.st=win?A.st+1:0;if(!win&&!tie)A.ll=pre.oid;   /* the team I lost to most recently (any season) */
  const s=A.ser[pre.oid]||(A.ser[pre.oid]=[0,0,0]);s[win?0:tie?2:1]++;
- if(pre.rv){if(win)extra=2;if(pre.rv.nodiv)A.rvS=pre.s;AW.rv={win,ser:awSerTxt(pre.oid),name:L.teams[pre.oid].name}}
+ if(pre.rv){if(win)extra=CR_EARN.rival;if(pre.rv.nodiv)A.rvS=pre.s;AW.rv={win,ser:awSerTxt(pre.oid),name:L.teams[pre.oid].name}}
  const rec=L.rec[L.me]||{},regEnd=!pre.po&&(S.phase==='playoff'||S.over==='missed'||S.over==='champ'||S.over==='elim');
  let pyd=0,ptd=0,ry1=0;if(hand){const st=G.st||{};pyd=st.pyd|0;ptd=st.ptd|0;try{for(const l of bxPlayers())ry1=Math.max(ry1,l[8]|0)}catch(e){}}
  const c={win:!!win,mp,op,oR:awRat(pre.oid),mR:awRat(L.me),str:A.st,po:pre.po,berth:regEnd&&S.phase==='playoff',title:S.over==='champ',tl:A.tl,s:pre.s,unb:regEnd&&!(rec.l|0)&&(rec.w|0)>0,hand,pyd,ptd,ry1};

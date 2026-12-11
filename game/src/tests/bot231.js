@@ -143,7 +143,7 @@ function pickConcept(G,P){
  const top=sc.slice(0,Math.max(1,C.PICKTOP)),pk=top[Math.floor(Math.random()*top.length)];
  const key=sit.filter(x=>x!=='base'&&x!=='hi1'&&x!=='hi2'&&x!=='manlook').join('+')||'plain';SIT[key]=SIT[key]||{};SIT[key][pk.f.q.name]=(SIT[key][pk.f.q.name]||0)+1;
  return pk.f.q}
-function applyCall(q){const S=pp.S();S.plays=[q];S.call=0;pp.openCalls();const b=w.document.querySelector('#pcs [data-p="0"]');if(b)b.click();else errsBox.push('call button missing');CALLS[q.name]=(CALLS[q.name]||0)+1}
+function applyCall(q){const S=pp.S();S.plays=[q];S.call=0;pp.openCalls();const b=w.document.querySelector('#pcs [data-p="0"]');if(b){b.click();const b2=w.document.querySelector('#pcs [data-p="0"]');if(b2&&pp.PC.on)b2.click()}else errsBox.push('call button missing');CALLS[q.name]=(CALLS[q.name]||0)+1}
 function runOrPass(G,run){
  const dist1=Math.max(.5,Math.min(G.fd,100)-G.los),tot=CALLCNT.run+CALLCNT.pass,share=tot?CALLCNT.run/tot:run;
  let p=Math.min(.9,Math.max(.05,run+C.SHARE_K*(run-share)));

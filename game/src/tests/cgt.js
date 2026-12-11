@@ -343,7 +343,7 @@ await R('restore, 10 s timeout (sign-in hangs)',{prep:()=>{A.auth.currentUser=nu
  const obj=(await pp.decodeCode(good)).items[0].obj;obj.sv=999;
  const newer=nodePack(obj);
  A.db.set('EEEE-FFFF-GGGG-HHHJ',{data:newer,flag:'active',updatedAt:1,owner:'x',schema:1});
- await R('restore, copy from a newer game version',{restoreVal:'EEEE-FFFF-GGGG-HHHJ',expect:/NEWER VERSION OF THE GAME. UPDATE THE GAME FIRST/})}
+ await R('restore, copy from a newer game version',{restoreVal:'EEEE-FFFF-GGGG-HHHJ',expect:/SAVED BY A NEWER VERSION \(BETA\)\. OPEN IT IN BETA/})}
 {const n0=A.idx().length;A.ctl.mode='ok';A.$('#cgin').value=code;A.tap('#cg [data-cg=find]');await until(()=>A.$('#cg [data-cg=doit]'),'a good code still works after all the failures');
  ok(A.idx().length===n0,'4 ... and nothing was imported until RESTORE AS NEW LEAGUE is tapped');A.tap('#cg .row [data-cg=close],#cg .row [data-cg=restore],#cg .row [data-cg=list]');await sleep(2);A.$('#cg.on')&&A.tap('#cg [data-cg=close]')}
 

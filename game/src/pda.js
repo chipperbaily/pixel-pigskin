@@ -33,7 +33,7 @@ function pdaEnd(){try{usgFinish()}catch(e){}try{if(!G||PDA.g!==G||pdaOnline())re
  if(PDA.want&&REC.rec&&REC.g===G&&REC.rec.snaps.length){PDA.pending=REC.rec;PDA.line=''}}catch(e){}}
 /* the doc, as SEND PLAY DATA makes it; from and t are set when it is sent */
 async function pdaDoc(R){const txt=JSON.stringify(R),z=await recGz(txt);if(z.length>REC_ZMAX)return null;
- return{z,v:String(APP_VERSION).slice(0,12),mode:R.mode==='dfo'||R.mode==='quick'?R.mode:'league',snaps:R.snaps.filter(x=>!x.k).length,flags:(R.flags||[]).length,kb:Math.max(1,Math.round(txt.length/1024))}}
+ return{z,v:chV(),mode:R.mode==='dfo'||R.mode==='quick'?R.mode:'league',snaps:R.snaps.filter(x=>!x.k).length,flags:(R.flags||[]).length,kb:Math.max(1,Math.round(txt.length/1024))}}
 const pdaQ=()=>{try{const a=JSON.parse(lsGet(PDA_K.q)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 function pdaQSet(a){while(a.length>PDA.qmax)a.shift();if(!a.length){try{localStorage.removeItem(PDA_K.q)}catch(e){}return}if(!lsSet(PDA_K.q,JSON.stringify(a))&&a.length>1){a.shift();lsSet(PDA_K.q,JSON.stringify(a))}}
 async function pdaPut(c,d){await c.ad.set('gameRecs/'+recDocId(),Object.assign({},d,{t:Date.now(),from:String(c.email).slice(0,120)}))}
@@ -58,7 +58,7 @@ function rtBtns(){return[1,2,3].map(v=>`<button class="btn xs alt" data-rt="${v}
 /* the final screen's extra lines: the one-time notice, the PLAY DATA line, the rating (pop-up or chip) */
 function pdaPost(){try{const post=$('post');if(!post||!G||pdaOnline())return;let h='';
  pcsGame();
- if((PDA.pending||PDA.repDue)&&!lsGet(PDA_K.note)){h+=`<p class="sm pdn">${sc('PLAY DATA (PLAYS, PLAYER POSITIONS AND RESULTS) AND A SHORT BALANCE REPORT ARE SENT TO HELP BALANCE THE GAME. NO AUDIO OR VIDEO. TURN OFF IN SETTINGS.')}</p>`;lsSet(PDA_K.note,'1')}
+ if((PDA.pending||PDA.repDue)&&!lsGet(PDA_K.note)){h+=`<p class="sm pdn">${sc('PLAY DATA (PLAYS, PLAYER POSITIONS AND RESULTS) AND A SHORT BALANCE REPORT ARE SENT TO HELP BALANCE THE GAME. NO AUDIO OR VIDEO. TURN OFF IN SETTINGS.')} ${'More: <a class="pvl" href="privacy.html" target="_blank" rel="noopener">Privacy</a>.'}</p>`;lsSet(PDA_K.note,'1')}
  if(PDA.pending)h+=`<p class="sm" id="pdl">${PDA.line||''}</p>`;
  if(PDA.repDue)h+=`<p class="sm" id="pdr">${PDA.rline||''}</p>`;
  h+=rtAsk()?`<div class="rtp" id="rtp" role="dialog" aria-label="Rate this game"><b>HOW DID THAT GAME FEEL?</b><div class="row">${rtBtns()}</div><div class="row"><button class="btn xs alt" data-rt="skip">SKIP</button><button class="btn xs alt" data-rt="never">DON'T SHOW AGAIN</button></div></div>`
@@ -167,7 +167,7 @@ async function repSend(){if(PDA.rbusy)return false;PDA.rbusy=true;
  try{let c=null;try{c=await lnConn()}catch(e){c=null}
   if(c&&(!c.google||!c.email))return false;
   const txt=buildReport('(AUTOMATIC BALANCE REPORT)').slice(0,RP_MAXTXT);PDA.rlen=txt.length;
-  try{if(!c)throw{cgKind:'net'};await c.ad.set('adminReports/'+rpDocId(),{txt,t:Date.now(),v:String(APP_VERSION).slice(0,12),by:pbBy(),from:String(c.email).slice(0,120)});
+  try{if(!c)throw{cgKind:'net'};await c.ad.set('adminReports/'+rpDocId(),{txt,t:Date.now(),v:chV(),by:pbBy(),from:String(c.email).slice(0,120)});
    repReset();repLine('BALANCE REPORT SENT');return true}
   catch(e){lsSet(RPD_K,'1');repLine('BALANCE REPORT WILL BE SENT LATER');return false}
  }catch(e){return false}finally{PDA.rbusy=false}}

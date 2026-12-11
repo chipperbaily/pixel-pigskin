@@ -17,7 +17,7 @@ const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame
  {const E=make({}),{pp}=E,N=pp.NFLC.map(q=>q.name);
   ok(N.length===68&&new Set(N).size===68,'2: NFLC has 68 unique plays (v3.20: 59 + 3 MAX PROTECT + 4 run + 2 play action)');
   ok(gone.every(g=>!N.includes(g)),'2: the 20 old plays are out of the library');
-  ok(OLD.filter(q=>N.includes(q.name)).length===15&&OLD.filter(q=>N.includes(q.name)).every(q=>JSON.stringify(pp.NFLC.find(z=>z.name===q.name))===JSON.stringify(q)),'2: the 15 kept plays are unchanged');
+  ok(OLD.filter(q=>N.includes(q.name)).length===15&&OLD.filter(q=>N.includes(q.name)).every(q=>{const z=Object.assign({},pp.NFLC.find(z=>z.name===q.name));delete z.ds;return JSON.stringify(z)===JSON.stringify(q)}),'2: the 15 kept plays are unchanged');
   /* 3: a new book = exactly the 59 in library order */
   const L=pp.pbList();ok(L.length===68&&L.every((p,i)=>p.name===N[i]&&JSON.stringify(p)===JSON.stringify(pp.NFLC[i])),'3: a new book is exactly the 68 library plays, in library order');
   ok(pp.PBK.libv>=4,'3: the new book is libv 4 or later ('+pp.PBK.libv+') (v3.14: 5)');
@@ -55,7 +55,7 @@ const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame
   const names=['TRIPS SNAG','BUNCH SCREEN','HEAVY SHOT','EMPTY SPACING','DBL WING MESH','2TE RB SCREEN'];
   for(const nm of names){const L=pp.pbList(),i=L.findIndex(p=>p.name===nm);
    if(!pp.G().mode||pp.G().mode!=='presnap')presnap(pp);
-   pp.openCalls();$('pcs').querySelector('.pgrid [data-p="'+i+'"]').click();const G=pp.G(),pl=L[i];
+   pp.openCalls();(()=>{const q=()=>$('pcs').querySelector('.pgrid [data-p="'+i+'"]');q().click();const b2=q();if(b2&&pp.PC.on)b2.click()})();const G=pp.G(),pl=L[i];
    ok(G.recs.every((r,k)=>Math.abs(r.x-(Math.max(-9.5,G.los+pl.p[k].x)))<1e-9&&r.y===pl.p[k].y),'8: calling '+nm+' lines the five up as drawn (tap on button '+(i+2)+' of 80)')}
   /* RANDOM: order setRoutes then alignDef: defenders line up against the random play's alignment */
   let okR=0,tot=0;for(let k=0;k<30;k++){pp.openCalls();$('pcs').querySelector('[data-a="rand"]').click();const G=pp.G();tot++;
@@ -72,7 +72,7 @@ const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame
    pp.openExh();w.document.querySelector('[data-ex="go"]').click();
    const lvl=pp.G().label;
    const names=['TRIPS FLOOD','BUNCH MESH','BUBBLE SCREEN'],os=pp.snap;
-   pp.snap=function(k){snaps++;if(mode==='THREE'){const nm=names[snaps%3],L=pp.pbList(),i=L.findIndex(p=>p.name===nm);if(pp.G().mode==='presnap'){pp.openCalls();$('pcs').querySelector('.pgrid [data-p="'+i+'"]').click();calls[nm]=(calls[nm]||0)+1}}
+   pp.snap=function(k){snaps++;if(mode==='THREE'){const nm=names[snaps%3],L=pp.pbList(),i=L.findIndex(p=>p.name===nm);if(pp.G().mode==='presnap'){pp.openCalls();(()=>{const q=()=>$('pcs').querySelector('.pgrid [data-p="'+i+'"]');q().click();const b2=q();if(b2&&pp.PC.on)b2.click()})();calls[nm]=(calls[nm]||0)+1}}
     return os.apply(this,arguments)};
    const fin=E.finish(.4);ok(fin&&pp.G().mode==='over','10: '+mode+': the game ran to the end ('+snaps+' snaps, '+Math.round((Date.now()-t0)/1000)+' s)')}
   catch(e){err=e;ok(false,'10: '+mode+': threw '+(e&&e.stack||e).toString().split('\n').slice(0,3).join(' | '))}

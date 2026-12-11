@@ -260,7 +260,7 @@ function lgAfterGame(win,tie,cr,mp,op,src){
   const cons=S.std&&stdConsGi()===1;   /* v2.83: this game is the CONSOLATION of a 4-team playoff: it never makes a champion */
   const final=L.po.round===LGC().rnd.length-1;lgPoRound(win,mp,op,src);   /* v2.23: the last round is the format's own (3 for NFL and college, 1 for Standard) */
   if(cons){S.over='elim';lgSimRestPo()}
-  else if(win){if(final){S.over='champ';S.champs++;cr+=4}else S.round=LG().po.round}
+  else if(win){if(final){S.over='champ';S.champs++;cr+=CR_EARN.title}else S.round=LG().po.round}
   else if(S.std&&stdConsGi()===1)S.round=LG().po.round;   /* v2.83: lost the semifinal: the consolation game is next */
   else{S.over='elim';lgSimRestPo()}}
  cr+=awPost(awp,win,tie,mp,op,src);
@@ -277,7 +277,7 @@ function lgSimMine(){
  if(S.lnk)return lnSimGo();
  const L=LG(),po=S.phase==='playoff',o=lgNextOpp(),lbl=lgLabel();
  const[mp,op]=lgSimMy(po),win=mp>op,tie=mp===op&&!po;
- let cr=win?3:tie?2:1;if(po&&win)cr+=2;
+ let cr=crGame(win,tie,po,'sim').cr;   /* v3.72: the credits table */
  cr=lgAfterGame(win,tie,cr,mp,op,'sim');
  S.last=(win?'W ':tie?'T ':'L ')+mp+'-'+op+(o.home===false?' AT ':' VS ')+o.name+' (SIM)';save();
  foSimShow(o,win,tie,mp,op,cr,lbl)}   /* v2.53: the SIM GAME result screen is in fo.js */
@@ -288,7 +288,7 @@ function lgNewSeason(){
  const L=LG();S.season++;
  for(const t of L.teams){const m=3.7+.25*(S.season-1);t.off=clamp(Math.round((t.off*.8+m*.2+lgGauss()*.5)*10)/10,2,9.4);t.def=clamp(Math.round((t.def*.8+m*.2+lgGauss()*.5)*10)/10,2,9.4)}
  L.ho=1;L.res=[];L.rec=lgBlank(L);L.sched=lgSchedule(L);L.scores=null;L.po=null;L.seed={};L.champ=null;
- S.week=0;S.w=S.l=S.t=0;S.phase='reg';S.round=0;S.over=null;S.credits+=3;S.last='';save();renderHub()}
+ S.week=0;S.w=S.l=S.t=0;S.phase='reg';S.round=0;S.over=null;S.credits+=CR_EARN.season;S.last='';save();renderHub()}
 /* v3.37: the playoffs are not part of the season record; the last playoff game of mine is told on its own line ("Playoffs: lost wild card 9-14") */
 function lgPoLine(L,cf){try{const R=L.poRes;if(!R||!R.length)return'';let last=null;for(const q of R)for(const g of q.games)if(g[0]===L.me||g[1]===L.me)last={r:q.r,g};if(!last)return'';
  const g=last.g,mine=g[0]===L.me?g[2]:g[3],th=g[0]===L.me?g[3]:g[2],lbl=String((cf.rnd&&cf.rnd[last.r])||'').toLowerCase();

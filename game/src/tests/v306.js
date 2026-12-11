@@ -25,7 +25,7 @@ async function game(index,seed,hash,mode){ /* mode: RANDOM | THREE (called trips
   else if(G.mode==='presnap'){
    if(G.down===4){if(G.los>=55)pp.doKick('fg');else pp.doKick('punt')}
    else{snaps++;const bd=G.bd||0;bds[bd]=(bds[bd]||0)+1;
-    if(mode==='THREE'){const L=pp.pbList(),i=L.findIndex(p=>p.name===names[snaps%3]);pp.openCalls();$('pcs').querySelector('.pgrid [data-p="'+i+'"]').click()}
+    if(mode==='THREE'){const L=pp.pbList(),i=L.findIndex(p=>p.name===names[snaps%3]);pp.openCalls();(()=>{const q=()=>$('pcs').querySelector('.pgrid [data-p="'+i+'"]');q().click();const b2=q();if(b2&&pp.PC.on)b2.click()})()}
     if(hash)lineup(pp.G(),pp.hashOn()?(G.bd||0):0,'snap '+snaps,bad);
     log.push([G.los,G.down,G.bd||0,Math.round(G.qb.y*10)/10].join(':'));
     pp.snap(rn()<.4?'run':'pass')}}
