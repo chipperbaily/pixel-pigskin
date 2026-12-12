@@ -21,12 +21,12 @@ const IDX=process.env.PP_INDEX||'/home/claude/pp/index.html';
  ok(q('[data-act2="inj"][data-iv="LOW"]').classList.contains('on')&&q('[data-act2="ait"][data-iv="HIGH"]').classList.contains('on'),'3: injuries LOW and AI training HIGH copied');
  const nm=q('#lgn').value;ok(nm===(A.lg.name+' 2').slice(0,16),'3: the name is the old name + 2 ('+nm+')');
  const tb=qa('#mbody .tb[data-pick]');ok(tb.length===16,'3: 16 teams ('+tb.length+')');
- ok(tb.every((b,i)=>(b.querySelector('.tbn')||b).textContent.trim()===names[i]&&b.querySelector('i').style.background!==''),'3: the team names are the old ones in order');
+ ok(tb.every((b,i)=>(b.querySelector('.tbn')||b).textContent.trim().startsWith(names[i])&&b.querySelector('i').style.background!==''),'3: the team names are the old ones in order');
  ok(q('[data-pick="4"]').classList.contains('on'),'3: YOU start as the next team (4)');
  /* expand: 20 teams -> 16 copied + 4 new */
  q('[data-cs="teams:1"]').click();q('[data-cs="teams:1"]').click();
  const tb2=qa('#mbody .tb[data-pick]');ok(tb2.length===20,'4: expanded to 20 ('+tb2.length+')');
- ok(tb2.slice(0,16).every((b,i)=>(b.querySelector('.tbn')||b).textContent.trim()===names[i]),'4: the first 16 are still the copied teams after the shape change');
+ ok(tb2.slice(0,16).every((b,i)=>(b.querySelector('.tbn')||b).textContent.trim().startsWith(names[i]))   /* v3.95: the button also shows the team's strength word */,'4: the first 16 are still the copied teams after the shape change');
  ok(/COPY OF/i.test(q('#mbody').textContent),'4: still a copy');
  /* start: different team, season 1, source untouched */
  q('[data-pick="7"]').click();q('[data-act2="start"]').click();

@@ -49,6 +49,6 @@ const seeded=(w,seed)=>{let a=seed>>>0;w.Math.random=()=>{a=(a+0x6D2B79F5)>>>0;l
  /* 5: a league with 8 teams (the old one) and a 6-team custom are untouched */
  {const E=play({kind:'8'});toPo(E);let g=0;while(!E.pp.S().over&&g++<10)E.pp.lgSimMine();ok(!!E.pp.S().over,'5: the 8-team league still plays out');E.w.close()}
  /* 6: help text */
- {const E=play({kind:'COL',rk:1,cp:4});const t=E.pp.stdCfgOf?E.pp.stdCfgOf(E.S.std).poTxt:'';ok(/AUTOMATIC SPOT/.test(t),'6: COLLEGE with rank + conference playoffs: the league text names the automatic spots ('+t.slice(-120)+')');E.w.close()}
+ {const E=play({kind:'COL',rk:1,cp:4});const t=E.pp.stdCfgOf?E.pp.stdCfgOf(E.S.std).poTxt:'';ok(!/AUTOMATIC SPOT/.test(t)&&/THE NATIONAL PLAYOFF IS THE TOP \d+ OF THE RANKING AFTER THE CONFERENCE PLAYOFFS/.test(t),'6: COLLEGE with rank + conference playoffs: the league text says the top N of the ranking (v3.87: no automatic spots) ('+t.slice(-120)+')');E.w.close()}
  {const E=play({po:4});const t=E.pp.stdCfgOf?E.pp.stdCfgOf(E.S.std).poTxt:'';ok(/CONSOLATION/.test(t),'6: a 4-team playoff says it has a consolation');E.w.close()}
  console.log(n+' checks, '+fails+' failed');process.exit(fails?1:0)})();

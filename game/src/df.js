@@ -149,7 +149,12 @@ function defLean(s,b){if(!b)return 1;const{R,M}=defRMZ(s);
    t = 0 below 5 of 8 one way, .5 at 5 of 8, 1 at 8 of 8. The favored family gets x(1 + (LV-1) t), LV = 1.1 at level 1 up to 1.6 at level 10 (level 5: 1.32). passes: zone, man and PREVENT; runs: 46 BEAR and the pressure schemes; deep passes: every two-deep scheme (hi 2). The same play 3 of the last 4: the cards that are best against it get x(1 + 1.5 (LV-1)) (1.15 at level 1, 1.9 at level 10) and the next three x(1 + .75 (LV-1)). All of it stacks with the v2.41 blitz lean. The hint line (G.lh) shows at 6 of 8 one way (75% with 6 or 7 snaps kept) or the same play 3 of 4; the same-play line comes first, then deep, pass, run. */
 const MEM_N=8,MEM_DEEP=15;
 function memAdd(type){try{if(!G||OL.on)return;const cp=callPlay(),n=cp?cp.name:(G.cpt?G.cpt.name:'');
- const m=G.mem||(G.mem=[]);m.push([type==='pass'?'p':'r',type==='pass'&&playDepth()>=MEM_DEEP?1:0,String(n||'').slice(0,24)]);while(m.length>MEM_N)m.shift()}catch(e){}}
+ const m=G.mem||(G.mem=[]);m.push([type==='pass'?'p':'r',type==='pass'&&playDepth()>=MEM_DEEP?1:0,String(n||'').slice(0,24)]);while(m.length>MEM_N)m.shift();
+ try{const pl=cp||G.cpt,k=type==='run'?'run':pl?playType(pl):'SHORT',ty=[tnOffType(k)];if(type!=='run'&&pl&&playMax(pl))ty.push('MAX');tnLog(G.tnO||(G.tnO={}),tnSits(tnCtx()),ty)}catch(e){}   /* v3.88: the tendency book (tn.js) */
+ }catch(e){}}
+/* v3.88: the situation of the coming snap, for the tendency book */
+function tnCtx(){const hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock;return{down:G.down,togo:Math.max(0,G.fd-G.los),los:G.los,hr}}
+const tnLv=()=>{try{return G&&!OL.on?tnLevel(DIFF()):0}catch(e){return 0}};
 const MEM_BEST={pd:[['c4','c6'],['t2','pv','c2']],ps:[['t2','c3'],['c4','c2','c6']],ru:[['c0','bear','six'],['fz','sb','b1']]};
 function memLean(){
  if(!G||OL.on)return null;const m=G.mem;if(!Array.isArray(m)||m.length<3)return null;
@@ -174,7 +179,9 @@ function memLean(){
 const dfSy=()=>!!G&&(G.down>=3&&Math.max(0,G.fd-G.los)<=2||G.los>=95),dfAI=()=>{const sy=dfSy();return DFA().filter(d=>!d.sy||sy)};
 /* v3.13: every pick, at every level, also leans by the SITUATION (defSit: down and distance, the clock and score, what you have called lately): weight x e^(SIT_K x score), the score held to -3..4, so a good call for the spot is a few times likelier and a bad one rarer; nothing is forced. */
 const SIT_K=.5;
-function pickWeighted(mine){const b=defBlitz(),L=memLean(),c=G&&G.recs&&!G.dfo?dfCtx(!!mine):null;if(G)G.lh=L?L.hint:null;let t=0;const A=dfAI(),W=s=>(mine&&c&&!dfSpecialOK(s,c)?0:1)*(s.w||1)*defLean(s,b)*(L?L.mult(s):1)*(c?Math.exp(SIT_K*clamp(defSit(s,c),-3,4)):1);for(const s of A)t+=W(s);let r=Math.random()*t;for(const s of A){r-=W(s);if(r<=0)return s}return A[0]}
+function pickWeighted(mine,only){const b=defBlitz(),L=tnLv()?null:memLean(),c=G&&G.recs&&!G.dfo?dfCtx(!!mine):null;if(G&&L)G.lh=L.hint;let t=0;const A=only?dfAI().filter(only):dfAI(),W=s=>(mine&&c&&!dfSpecialOK(s,c)?0:1)*(s.w||1)*defLean(s,b)*(L?L.mult(s):1)*(c?Math.exp(SIT_K*clamp(defSit(s,c),-3,4)):1);if(!A.length)return pickWeighted(mine);for(const s of A)t+=W(s);let r=grn()*t;for(const s of A){r-=W(s);if(r<=0)return s}return A[0]}
+/* v3.88: the share of the pick weights a test gets (the counter family's base share, without the read) */
+function pwShare(test){const b=defBlitz(),c=G&&G.recs&&!G.dfo?dfCtx(false):null,A=dfAI(),W=s=>(s.w||1)*defLean(s,b)*(c?Math.exp(SIT_K*clamp(defSit(s,c),-3,4)):1);let t=0,k=0;for(const s of A){const w=W(s);t+=w;if(test(s))k+=w}return t?k/t:0}
 /* ---------- difficulty (v1.51): 1-10, 5 is the normal game. It only changes the defense ---------- */
 const DIFF0=()=>clamp(Math.round(S.diff||5),1,10),DIFF=()=>clamp(DIFF0()-ezDrop(),1,10),DK=()=>DIFF()-5;   /* v3.40: DIFF is the level the game plays (the PLAY NOW game and the first league game play lower, tu.js ezDrop); DIFF0 is the saved setting */
 /* v2.66 DEFENSE dial: DD() = S.dd, -5..+5, 0 = today; + makes the defenders better (harder), - worse. It moves ONLY the five defender terms and the smart scheme picker (not simOpp, the drive tilt or EVEN). 0 in DEFENSE ONLY. */
@@ -206,7 +213,7 @@ const dDisg=()=>clamp(DISGUISE+.08*(DK()+DD()),.1,.92);  /* how often the defens
 function playDepth(){let m=0;for(const r of G.recs){if(!r.path)continue;let x=r.x0;for(const p of r.path)x=Math.max(x,p.x);m=Math.max(m,x-G.los)}return m}
 /* v3.13: the computer's defense does NOT look at the play you called (playDepth is gone from the call; G.mem is how it reads you: your LAST snaps, never this one). The context is what the defense can see: down, distance, field, the clock and the score, and what you have been doing. mine = the defense is MY side (AUTO on the defense phone), else the computer's. The lead is the defense's own. */
 function dfCtx(mine){const hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock,ld=mine?G.me-G.op:G.op-G.me,m=Array.isArray(G.mem)?G.mem:[];
- let lg=0,sh=0;for(const x of m){if(x[0]==='p'){if(x[1])lg++;else sh++}}   /* my last 8 snaps: a long throw (15+ yards) or a short one (a pass that went less than 15: quick game, middle, screens) */
+ let lg=0,sh=0;if(!tnLv())for(const x of m){if(x[0]==='p'){if(x[1])lg++;else sh++}}   /* v3.88: from level 3 the tendency book reads instead (one reader, not two) */   /* my last 8 snaps: a long throw (15+ yards) or a short one (a pass that went less than 15: quick game, middle, screens) */
  return{togo:Math.max(0,G.fd-G.los),los:G.los,down:G.down,hr,ld,late:hr<=120&&ld?(ld>0?1:-1):0,lg,sh}}
 /* v3.13 SITUATION: one line per rule, first-guess weights (the owner tweaks after playing). R = rushers beyond four (a 3-man rush is -1), M = man cover, two = two-high. Nothing is forced; the sum is a score the pickers add to. */
 function defSit(d,c){
@@ -226,17 +233,33 @@ function defScore(d,c){
  if(c.late>0)s+=.5*two-.4*R;else if(c.late<0)s+=.4*R-.3*two; /* t4: late in a half, the defense that leads sits back, the one that trails brings pressure */
  return s+defSit(d,c)}
 /* v3.07: the smart pickers see the active set; the goal-line fronts (gap8, gl62) are candidates only on 3rd or 4th and 2 or less, or inside the 5 */
-function dfCand(c){return dfAI().map(d=>({d,s:defScore(d,c)+Math.random()*.3})).sort((a,b)=>b.s-a.s)}
+function dfCand(c){return dfAI().map(d=>({d,s:defScore(d,c)+grn()*.3})).sort((a,b)=>b.s-a.s)}
 function pickDef(){
  if(G)G.lh=null;   /* v2.56: the lean hint (see pickWeighted) */
  if(G&&G.tut&&TUT.on&&TUT.soft)return DEFD.find(d=>d.id==='c3');   /* v3.46: the guided drive: a 4-man rush and soft zone (COVER 3), no blitz, no disguise, until the first score */
  if(DEFFORCE)return DFA().find(d=>d.id===defId(DEFFORCE))||pickWeighted();
+ try{const r=tnPick();if(r)return r}catch(e){}   /* v3.88: the tendency read (tn.js) */
+ return pickDefBase()}
+/* the pick without the tendency read (v3.88: split out so the read can measure its base share) */
+function pickDefBase(){
  const k=DK()+DD();if(k===0||!G.recs)return pickWeighted();
  const c=dfCtx(false);
  const cand=dfCand(c);
- if(k>0){if(Math.random()<Math.min(.75,k*.15))return cand[Math.random()<.7?0:1].d}
- else if(Math.random()<-k*.12)return cand[cand.length-1-(Math.random()<.5?1:0)].d; /* an easy defense sometimes makes a bad call */
+ if(k>0){if(grn()<Math.min(.75,k*.15))return cand[grn()<.7?0:1].d}
+ else if(grn()<-k*.12)return cand[cand.length-1-(grn()<.5?1:0)].d; /* an easy defense sometimes makes a bad call */
  return pickWeighted()}
+/* v3.88 THE TENDENCY READ: from level 3, when the book has a read for the coming snap's situation, the counter family is called outright with the chance tnQ, so that
+   the counter ends near TN_CAP (40% mild, 50% at the top two levels) of the picks, never much more. The situation rules come first: no read at the goal line or short
+   yardage fronts (dfSy), and none when the defense leads late (prevent). G.tnR keeps the read for the halftime line and the tests. */
+const TN_HINT={SHORT:'A SHORT PASS',MIDDLE:'A PASS OVER THE MIDDLE',LONG:'A DEEP PASS',SCREEN:'A SCREEN',RUN:'THE RUN'};
+function tnPick(){const lv=tnLv();if(!lv||!G||!G.recs||G.dfo||G.tut)return null;
+ const c=dfCtx(false);if(dfSy()||c.late>0)return null;
+ const rd=tnRead(G.tnO,tnSits(tnCtx()),lv===2,TN_OFF);G.tnR=rd;if(!rd)return null;
+ const t0=tnCounterDef(rd.type);if(!t0)return null;const test=s=>{const{R,M}=defRMZ(s);return t0(s.fam||DC_FAM[s.id],s.hi|0,R,M)&&dfSpecialOK(s,c)};
+ G.lh="THEY'RE EXPECTING "+(TN_HINT[rd.type]||'IT');
+ let k=0;const N=TN.samp,lh=G.lh;for(let i=0;i<N;i++)if(test(pickDefBase()))k++;G.lh=lh;   /* the counter's share without the read, measured (the smart picker and the weights both count) */
+ const q=tnQ(TN_CAP[lv],k/N);if(grn()<q)return pickWeighted(false,test);
+ return null}
 /* v2.22-t4: AUTO on the defense phone. It does not know the offense's play (that stays secret), so it scores only what the phone does know:
    down, distance, field position, the clock and the score. Most picks follow the best two; the rest stay random so it is not predictable. */
 /* v3.68: the SPECIAL calls only where they belong (the defense phone's AUTO online and DEFENSE ONLY): PREVENT only when my side leads in the last 2 minutes of a half; the bear / goal-line fronts only at the goal line (5 yards or less) or on short yardage (2 or less) */
@@ -245,7 +268,7 @@ function pickSit(){
  if(DEFFORCE)return DFA().find(d=>d.id===defId(DEFFORCE))||pickWeighted();
  const c=dfCtx(true);
  const cand=dfCand(c).filter(x=>dfSpecialOK(x.d,c));
- if(Math.random()<clamp(.55+.05*DK(),.25,.8))return cand[Math.random()<.65?0:1].d;
+ if(grn()<clamp(.55+.05*DK(),.25,.8))return cand[grn()<.65?0:1].d;
  return pickWeighted(true)}
 /* DISGUISE: before the snap the defense lines up in a "look" (the alignment of another scheme) and at the
    snap the defenders rotate into the scheme they really play (G.def). Roughly half the snaps are disguised.
@@ -258,10 +281,10 @@ function pickLook(real){
  if(LOOKFORCE==='none'||G&&G.tut&&TUT.on&&TUT.soft)return real;
  if(real.p.some(s=>s.r==='DB'&&!s.as))return real;   /* a back who rushes is already at linebacker depth: no disguise */
  if(LOOKFORCE){const f=DEFD.find(d=>d.id===defId(LOOKFORCE));return f||real}
- if(Math.random()>=dDisg())return real;
+ if(grn()>=dDisg())return real;
  const hi=id=>DEFD.find(d=>d.id===id).hi>=2,rh=real.hi>=2;
  const opp=SHELLS.filter(id=>id!==real.id&&hi(id)!==rh),any=SHELLS.filter(id=>id!==real.id);
- const id=pick(opp.length&&Math.random()<.7+.04*DK()?opp:any);return DEFD.find(d=>d.id===id)||real}
+ const id=pick(opp.length&&grn()<.7+.04*DK()?opp:any);return DEFD.find(d=>d.id===id)||real}
 function alignDef(){
  const l=G.los,R0=G.def,D=G.look||R0,cl=x=>Math.min(x,109);
  fitRoster(R0);

@@ -17,7 +17,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   ok(await p.evaluate(()=>JSON.stringify([...document.querySelectorAll('#mbody .hpc h4')].map(h=>h.textContent)))===JSON.stringify(['PASS','RUN','KICK','4TH DOWN','DEFENSE']),name+': HOW TO PLAY shows the five cards');
   const gs0=await p.evaluate(()=>JSON.stringify([window.__pp.G()&&window.__pp.G().mode,window.__pp.rdIdx().length,Object.keys(localStorage).sort()]));
   await p.evaluate(()=>window.__pp.helpOpen(true));await p.waitForTimeout(100);
-  ok(await p.evaluate(()=>document.getElementById('hp').classList.contains('on')&&/QUICK THROW/i.test(document.getElementById('hp').textContent)),name+': CONTROLS opens the in-game help');
+  ok(await p.evaluate(()=>document.getElementById('hp').classList.contains('on')),name+': CONTROLS opens the in-game help');   /* v3.95: the panel no longer lists QUICK THROW (the controls text moved to HOW TO PLAY) */
   ok(await p.evaluate(()=>{const r=document.querySelector('#hp [data-hp=close]').getBoundingClientRect();return r.bottom<=innerHeight&&r.top>=0}),name+': CLOSE reachable');
   await p.click('#hp [data-hp=close]');await p.waitForTimeout(100);
   ok(await p.evaluate(()=>!document.getElementById('hp').classList.contains('on')&&document.getElementById('menu').classList.contains('on')),name+': CLOSE returns to HOW TO PLAY');

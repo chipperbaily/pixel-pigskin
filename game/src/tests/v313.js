@@ -31,7 +31,7 @@ const src=fs.readFileSync(IDX,'utf8');
  /* 4 defense calling */
  const body=['pickDef','pickWeighted','pickSit','defSit','dfCtx'].map(f=>pp[f].toString());
  ok(body.every(b=>!/playDepth/.test(b))&&!/depth:/.test(body[0]),'4: pickDef, pickWeighted, pickSit, defSit and dfCtx never mention playDepth');
- const seedRand=()=>{let k=918273;w.Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296}};
+ const seedRand=()=>{let k=918273;w.Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296};if(pp.G())pp.G().rs=918273};   /* v3.93: the play code's rolls come from G.rs: reset it too */
  const ids=(f,N)=>{seedRand();const o=[];for(let i=0;i<N;i++)o.push(f().id);return o};
  const deepRecs=()=>g.recs.forEach(r=>{r.path=[{x:g.los+30,y:r.y}];r.x0=g.los});const shortRecs=()=>g.recs.forEach(r=>{r.path=[{x:g.los+3,y:r.y}];r.x0=g.los});
  g.down=2;g.fd=g.los+10;g.me=0;g.op=0;g.clock=g.qLen*3;g.ot=false;g.mem=[];
@@ -41,7 +41,7 @@ const src=fs.readFileSync(IDX,'utf8');
  const frac=(f,N,pred)=>{seedRand();let c=0;for(let i=0;i<N;i++)if(pred(f()))c++;return c/N};
  const sch=d=>({R:pp.defRMZ(d).R,fam:d.fam||'',two:d.hi>=2,sy:!!d.sy,id:d.id});
  const prev=d=>(d.fam==='V'),press=d=>pp.defRMZ(d).R>0,drop8=d=>pp.defRMZ(d).R<0,two=d=>d.hi>=2;
- const base=(set)=>{g.down=1;g.fd=g.los+10;g.me=0;g.op=0;g.clock=g.qLen*3;g.mem=[];set&&set()};
+ const base=(set)=>{g.down=1;g.fd=g.los+10;g.me=0;g.op=0;g.clock=g.qLen*3;g.mem=[];g.tnO={};set&&set()};
  base();const pB=frac(()=>pp.pickDef(),600,prev),prB=frac(()=>pp.pickDef(),600,press),d8B=frac(()=>pp.pickDef(),600,drop8),tB=frac(()=>pp.pickDef(),600,two);
  /* a lead late: the computer (op) leads by 5 with 40 s left in the half */
  base(()=>{g.op=12;g.me=7;g.clock=40});const pL=frac(()=>pp.pickDef(),600,prev),prL=frac(()=>pp.pickDef(),600,press);
@@ -59,11 +59,13 @@ const src=fs.readFileSync(IDX,'utf8');
  /* goal line fronts on 3rd and 1 */
  base(()=>{g.down=3;g.fd=g.los+1});const sy1=frac(()=>pp.pickDef(),600,d=>!!d.sy);base(()=>{g.down=1});const sy0=frac(()=>pp.pickDef(),600,d=>!!d.sy);ok(sy1>sy0&&sy1>.1,'4: 3rd and 1: goal-line fronts '+sy0.toFixed(2)+' to '+sy1.toFixed(2));
  /* the last 8 calls */
- const mk=(r,d)=>['p',d,'x'];base(()=>{g.mem=Array.from({length:8},()=>mk('p',1))});const tM=frac(()=>pp.pickDef(),600,two),d8M=frac(()=>pp.pickDef(),600,drop8);
- base(()=>{g.mem=Array.from({length:8},()=>mk('p',0))});const mS=frac(()=>pp.pickDef(),600,d=>pp.defRMZ(d).M>0),prS=frac(()=>pp.pickDef(),600,press);
- base();const mB=frac(()=>pp.pickDef(),600,d=>pp.defRMZ(d).M>0);
- ok(tM>tB&&d8M>d8B,'4: 8 long throws in a row: two-high '+tB.toFixed(2)+' to '+tM.toFixed(2)+', drop-8 '+d8B.toFixed(2)+' to '+d8M.toFixed(2));
- ok(mS>mB&&prS>prB,'4: 8 short throws in a row: man '+mB.toFixed(2)+' to '+mS.toFixed(2)+', pressure '+prB.toFixed(2)+' to '+prS.toFixed(2));
+ /* v3.88: from level 3 the tendency book (tn.js) reads the calls instead of the last-8 list: 8 calls of one kind in this situation */
+ const book=t=>{g.tnO={};const st=pp.tnSits(pp.tnCtx());for(let i=0;i<8;i++)pp.tnLog(g.tnO,st,[t])};
+ base(()=>book('LONG'));const tM=frac(()=>pp.pickDef(),600,two),d8M=frac(()=>pp.pickDef(),600,drop8);
+ base(()=>book('SHORT'));const mS=frac(()=>pp.pickDef(),600,d=>pp.defRMZ(d).M>0&&pp.defRMZ(d).R<=0),prS=1;
+ base(()=>{g.tnO={}});const mB=frac(()=>pp.pickDef(),600,d=>pp.defRMZ(d).M>0&&pp.defRMZ(d).R<=0);
+ ok(tM+d8M>tB+d8B+.05,'4: 8 long throws in a row: two-high or drop-8 '+(tB+d8B).toFixed(2)+' to '+(tM+d8M).toFixed(2)+' (two-high '+tB.toFixed(2)+' to '+tM.toFixed(2)+', drop-8 '+d8B.toFixed(2)+' to '+d8M.toFixed(2)+'; v3.88: the book reads the counter family as one)');
+ ok(mS>mB,'4: 8 short throws in a row: man coverage '+mB.toFixed(2)+' to '+mS.toFixed(2)+' (v3.88: the counter chart answer; pressure loses to the quick game)');
  /* still random: nothing forced */
  base(()=>{g.op=12;g.me=7;g.clock=40});seedRand();const ss=new Set();for(let i=0;i<300;i++)ss.add(pp.pickDef().id);ok(ss.size>=8,'4: with a lead late the call is still mixed ('+ss.size+' different defenses in 300)');
  S.diff=dsave;

@@ -124,10 +124,10 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  ok(tbl.def.length===0&&tbl.none.length===0,'no record (or the default) gives no line');
  /* 5. their blitz on your snaps: blitz 0 draws exactly as before; blitz >0 sends more rushers */
  const bl=await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('BL','NFL'),1);pp.startGame();const G=pp.G(),D=pp.DEFD.filter(d=>!d.nw);
-  const old=()=>{let t=0;for(const s of D)t+=s.w||1;let r=Math.random()*t;for(const s of D){r-=s.w||1;if(r<=0)return s}return D[0]};
-  const seq=(f,seed)=>{Math.random=window.__mb(seed);const o=[];for(let i=0;i<200;i++)o.push(f().id);return o.join(',')};
+  const old=()=>{let t=0;for(const s of D)t+=s.w||1;let r=pp.grn()*t;for(const s of D){r-=s.w||1;if(r<=0)return s}return D[0]};   /* v3.93: the old draw, from the game stream like pickWeighted */
+  const seq=(f,seed)=>{Math.random=window.__mb(seed);G.rs=seed;const o=[];for(let i=0;i<200;i++)o.push(f().id);return o.join(',')};
   const same=seq(old,77)===seq(pp.pickWeighted,77);
-  const press=(rec,seed)=>{G.psty=rec;Math.random=window.__mb(seed);let n=0,N=4000;for(let i=0;i<N;i++){const s=pp.pickWeighted();if([...s.lb,...s.db].some(x=>!x.as))n++}return n/N};
+  const press=(rec,seed)=>{G.psty=rec;Math.random=window.__mb(seed);G.rs=seed;let n=0,N=4000;for(let i=0;i<N;i++){const s=pp.pickWeighted();if([...s.lb,...s.db].some(x=>!x.as))n++}return n/N};
   const p0=press(null,5),pB=press(pp.persRec(4),5),pG=press(pp.persRec(0),5);G.psty=pp.persRec(6);const bal=seqEq=1;
   G.psty=pp.persRec(6);const same2=seq(old,31)===seq(pp.pickWeighted,31);G.psty=undefined;
   return{same,same2,p0,pB,pG,lean:[pp.defLean({lb:[{as:null}],db:[]},1),pp.defLean({lb:[{as:{z:[1,1,1]}}],db:[]},-1)]}});

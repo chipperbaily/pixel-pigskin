@@ -75,7 +75,7 @@ await r.click('[data-sec="recs"]', false); await wait(() => r.$('#recRefused'));
 check('a refused read shows THE NEW RULES MAY NOT BE PUBLISHED YET', /THE NEW RULES MAY NOT BE PUBLISHED YET/.test(r.$('#recRefused').textContent));
 const w3 = makeWorld(ADMIN_USER.uid); const e = await open(w3);
 await e.click('[data-sec="recs"]', false); await wait(() => e.$('#recEmpty'));
-check('empty state text', /^NO RECORDINGS YET\. IN THE GAME: SETTINGS > GAME > RECORD NEXT GAME, PLAY, THEN SEND RECORDING\.$/.test(e.$('#recEmpty').textContent));
+check('empty state text', /^NO RECORDINGS YET\. IN THE GAME: SETTINGS > GAME > COLLECT PLAY DATA, PLAY, THEN SEND PLAY DATA\.$/.test(e.$('#recEmpty').textContent));
 const w4 = world(); const o = openPage(w4.sdk({ google: { uid: 'uidOther', email: 'someone@example.com' }, restored: true }), { html, storage: { 'pp-admin-keep': '1' } });
 for (let i = 0; i < 100 && !o.$('[data-sec="recs"]'); i++) await sleep(10);
 await o.click('[data-sec="recs"]', false); await sleep(60);

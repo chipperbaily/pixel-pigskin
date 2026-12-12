@@ -18,6 +18,8 @@ const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[
   const r=await p.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,fs:parseFloat(getComputedStyle(document.body).fontSize),font:document.fonts.check('16px Atk'),h1:document.querySelector('h1').textContent}));
   ok(r.sw<=r.cw,'4: 390 x 844: no sideways scroll ('+r.sw+' <= '+r.cw+')');
   ok(r.fs>=16&&r.font,'5: Atk text at '+r.fs+' px');
+  {const t=await p.evaluate(()=>{const e=document.querySelector('.top .exit');if(!e)return null;const r=e.getBoundingClientRect();return{h:r.height,top:r.top,w:r.width,href:e.getAttribute('href'),txt:e.textContent}});ok(t&&t.h>=48&&t.top<80&&t.href==='./'&&/BACK TO THE GAME/.test(t.txt),'5b: v3.84: a big BACK TO THE GAME button at the top ('+JSON.stringify(t)+')');
+  await p.evaluate(()=>window.scrollTo(0,9999));const t2=await p.evaluate(()=>{const e=document.querySelector('.top .exit');return e?e.getBoundingClientRect().top:-1});ok(t2>=0&&t2<80,'5c: it stays at the top while scrolling ('+t2+')')}
   ok(req.length===1&&req[0]===B+'privacy.html','6: no network requests but the page itself ('+req.length+')');
   await c.close()}
  {/* offline: the game installs the service worker, then privacy.html opens with the network off */
@@ -31,12 +33,12 @@ const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[
   const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1')});const p=await c.newPage();
   await p.goto(B);await p.waitForFunction(()=>window.__pp);
   const r=await p.evaluate(async()=>{const pp=window.__pp,w=ms=>new Promise(r=>setTimeout(r,ms)),o={},href=e=>e?e.getAttribute('href'):null;
-   pp.ttlShow(true);await w(300);o.home=href(document.querySelector('.hsa .pvl'));o.homeBtn=!!document.querySelector('.hsa [data-ac="in"]');
+   pp.ttlShow(true);await w(300);o.home=href(document.querySelector('.hsa .pvl'));o.homeAny=!!document.querySelector('#menu a[href="privacy.html"]');o.homeBtn=!!document.querySelector('.hsa [data-ac="in"]');
    pp.lgNew(pp.lgMake('PVTEST','NFL'),5);await w(200);try{pp.openSet()}catch(e){}await w(150);try{pp.hsSetTab('dev')}catch(e){}await w(200);
-   const hc=[...document.querySelectorAll('.stc')].find(x=>x.dataset.sg==='HELP');o.help=href(hc&&hc.querySelector('.pvl'));
+   const hc=[...document.querySelectorAll('.stc')].find(x=>x.dataset.sg==='HELP');const pb=hc&&hc.querySelector('a.pvb');o.help=href(pb);o.helpBig=!!pb&&pb.getBoundingClientRect().height>=44&&!pb.target;
    const d=document.createElement('div');d.innerHTML=pp.hpCards('');o.how=href(d.querySelector('.pvl'));return o});
-  ok(!r.homeBtn||r.home==='privacy.html','9: HOME: a Privacy link next to SIGN IN WITH GOOGLE ('+(r.homeBtn?r.home:'no sign-in button here')+')');
-  ok(r.help==='privacy.html','10: SETTINGS > DEVICE > HELP: a Privacy link');
+  ok(!r.home&&!r.homeAny,'9: v3.84: HOME has no Privacy link (it moved to SETTINGS)');
+  ok(r.help==='privacy.html'&&r.helpBig,'10: SETTINGS > DEVICE > HELP: a PRIVACY button (44 px, same window)');
   ok(r.how==='privacy.html','11: HOW TO PLAY: the last line links Privacy');
   ok(/More: <a class=\\?"pvl\\?" href=\\?"privacy\.html\\?"/.test(fs.readFileSync(ROOT+'/pda.js','utf8')),'12: the one-time play-data notice says "More: Privacy."');
   await c.close()}

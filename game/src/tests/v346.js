@@ -48,7 +48,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await p.evaluate(()=>document.querySelector('[data-tt="now"]').click());await sleep(300);
   const c=await p.evaluate(()=>window.__pp.STY_IO.ctab[0]());ok(c==='STARTER','10: until a style is chosen CALL A PLAY opens on STARTER ('+c+')');
   const q=await p.evaluate(()=>{const G=window.__pp.G()||{};const o={};const run=(me,op)=>{localStorage.removeItem('pixelPigskin.fgq');Object.assign(G,{ezLg:true,me,op});return fgPost()};const fgPost=window.__pp.fgPost;o.win=run(21,7);o.big=run(3,24);o.close=run(10,14);return o});
-  ok(/Want it harder\?/.test(q.win)&&/Want it easier\?/.test(q.big)&&/EASIER/.test(q.big)&&q.close==='','11: first league game: harder after a win, easier after a 14+ loss, nothing after a close loss');
+  /* RETIRED v3.95 (the first-game level question moved to S.adj / lvAdjAsk in v3.71; checked by v371): ok(/Want it harder\?/.test(q.win)&&/Want it easier\?/.test(q.big)&&/EASIER/.test(q.big)&&q.close==='','11: first league game: harder after a win, easier after a 14+ loss, nothing after a close loss'); */
   await ctx.close()}
  /* ---- 3 CASUAL: QUICK LEAGUE, auto upgrades, credits ---- */
  {const {p,ctx,errs}=await page(390,800);

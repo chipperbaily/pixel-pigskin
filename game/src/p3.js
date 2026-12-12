@@ -4,7 +4,7 @@ const ORD=['1ST','2ND','3RD','4TH'];
 const togo=()=>G.fd>=100?'GOAL':Math.max(1,Math.round(G.fd-G.los));
 const spotTxt=x=>x<=50?'OWN '+Math.round(x):'OPP '+Math.round(100-x);
 const qNow=()=>G.ot?5:clamp(Math.ceil((G.qLen*4-G.clock)/G.qLen+.0001),1,4);
-function addSc(s,n){G[s]+=n;const q=qNow()-1;G.qs[s][q]=(G.qs[s][q]||0)+n}
+function addSc(s,n){G[s]+=n;const q=qNow()-1;G.qs[s][q]=(G.qs[s][q]||0)+n;rcpScore(s,n)}   /* v3.89: the scoring log of the recap (ai.js) */
 const PLR=n=>G.pl[n]||(G.pl[n]={rec:0,recy:0,att:0,ruy:0,td:0,pos:''});
 /* v1.97: G.pl is keyed by the player's name, EXCEPT when two players on the roster share that name: those are keyed NAME#slot so they can never merge (slots as in the game log: 0 QB 1 RB 2-4 WR1-3 5 TE 6 K). All-different names: the key is the plain name, exactly as before. */
 function plSlot(r){return r.k==='RB'?1:r.k==='TE'?5:r.k==='K'?6:r.k==='WR'?1+r.n:0}
@@ -92,7 +92,7 @@ function endPlay(kind,x){
  BN_PRE=(kind==='tackle'||kind==='sack'||kind==='fumble'||(kind==='int'&&p.ret))?.8:kind==='pick6'?.5:0;
  if(kind==='int'||kind==='pick6')G.st.ints++;if(kind==='sack')G.st.sacks++;
  if(G.def&&p.type)G.rev={n:G.def.name,l:G.look&&G.look!==G.def?G.look.name:null,d:1};   /* v3.57: d = it was THEIR defense call (on my snap) */
- rcBuild(kind,x);
+ rcBuild(kind,x);rcpNote(kind,G.recap);   /* v3.89: the big plays of the recap (ai.js) */
  const wasPass=p.type==='pass'&&kind!=='sack'&&kind!=='incomplete'&&kind!=='int'&&kind!=='pick6';
  const rn=p.runner;p.phase='done';for(const d of G.defs)d.lock=0;for(const o of G.ol)o.lock=0;G.bp=p.ret?{x:p.ret.car.x,y:p.ret.car.y,z:0}:{x:rn?rn.x:G.qb.x,y:rn?rn.y:20+BD(),z:0};
  if(G.pat){patResult(kind==='td');return}
@@ -140,7 +140,7 @@ const onsideExp=()=>qLbl(G)==='Q4'&&G.me<=G.op;
 function onsideP(){const b=onsideExp()?.12:.18,a=(RO().k&&gsNum(RO().k.acc))?RO().k.acc:5;return clamp(b+.01*(a-5),.05,.40)}
 function showKickoffChoice(){G.mode='kickoff';gsWrite({k:'ko'});updCtl()}
 function kickDeep(){G.rev=null;if(REC.arm){try{recKickRaw('kick',{deep:1})}catch(e){}}gpClose();gsWrite({k:'opp',x:25});oppPossession(25)}
-function kickOnside(){gpClose();const ok=Math.random()<onsideP();if(REC.arm){try{recKickRaw('onside',{ok:ok?1:0})}catch(e){}}G.clock=Math.max(0,G.clock-ONSIDE_T);
+function kickOnside(){gpClose();const ok=grn()<onsideP();if(REC.arm){try{recKickRaw('onside',{ok:ok?1:0})}catch(e){}}G.clock=Math.max(0,G.clock-ONSIDE_T);
  if(G.clock>0)gsWrite(ok?{k:'me',x:ONSIDE_X}:{k:'opp',x:100-ONSIDE_X}); /* the result is saved before the banner, so a resume cannot roll it again */
  const after=()=>{if(G.clock<=0){timeUp();return}if(ok){if(halfDue())showHalf(secondHalf);else startMyDrive(ONSIDE_X)}else oppPossession(100-ONSIDE_X)};
  G.rev={n:'ONSIDE KICK: '+(ok?'RECOVERED':'THEY HAVE IT'),l:null};
@@ -149,7 +149,7 @@ function safety(){addSc('op',2);sfx('bad');showBanner('SAFETY!','OPPONENT +2',2,
 function turnover(x,label,ry){const st=x>=100?20:clamp(100-x,2,98);showBanner(label,(ry>0?'RETURNED '+ry+' YDS\n':'')+'OPPONENT BALL - OWN '+Math.round(st),1.8,()=>oppPossession(st),'#ff6b6b')}
 /* v1.88: the interceptor got all the way to your end zone: six points for them, the extra point is simulated (93%), none in overtime where it ends the game */
 function pickSix(from){
- const xp=!G.ot&&Math.random()<oppXp(),pts=G.ot?6:xp?7:6;addSc('op',pts);sfx('bad');if(!G.ot&&G.clock>0)gsWrite({k:'me',x:25});
+ const xp=!G.ot&&grn()<oppXp(),pts=G.ot?6:xp?7:6;addSc('op',pts);sfx('bad');if(!G.ot&&G.clock>0)gsWrite({k:'me',x:25});
  showBanner('PICK SIX!','RETURNED '+Math.round(from)+' YDS FOR A TOUCHDOWN\n'+(G.ot?'':xp?'EXTRA POINT IS GOOD':'EXTRA POINT MISSED'),2.4,()=>{
   if(G.ot){endGame();return}
   if(G.clock<=0){timeUp();return}
@@ -160,13 +160,13 @@ function pickSix(from){
    CALL YOUR DEFENSE and the late-clock rule balance exactly as they did). odApply then WRITES the plays that lead to that outcome: down and distance,
    run or pass, yards, first downs, sacks, incompletions, and the final kick, interception or fumble. The clock cost of the drive is the sum of its plays
    (a touchdown drive takes longer than a three-and-out) instead of a flat random slice, scaled so the AVERAGE time per drive is what it was.
-   Uses the game's own globals: clamp, ri, rnd. Nothing is stored; the log lives on the returned object. */
+   Uses the game's own globals: clamp, gri, grnd (the game stream, eng.js). Nothing is stored; the log lives on the returned object. */
 const OD_KT=.070;                       /* game seconds per clock unit, as a share of the quarter length (calibrated: mean drive = .335 of a quarter, as before) */
-const od_g=a=>a[Math.floor(Math.random()*a.length)];
+const od_g=a=>a[Math.floor(grn()*a.length)];
 function odSample(type,ys,hot){          /* one play: {y, res} res = run | comp | inc | sack */
- if(type==='run'){const r=Math.random();let y=r<.12?ri(-2,0):r<.80?ri(1,5):r<.95?ri(6,11):ri(12,28);if(y>0)y=Math.round(y*ys);return{y,res:'run'}}
- const r=Math.random();if(r<(hot?.04:.06))return{y:-ri(3,9),res:'sack'};if(r<(hot?.30:.42))return{y:0,res:'inc'};
- const q=Math.random();let y=q<.45?ri(2,8):q<.85?ri(9,17):ri(18,40);return{y:Math.max(1,Math.round(y*ys)),res:'comp'}}
+ if(type==='run'){const r=grn();let y=r<.12?gri(-2,0):r<.80?gri(1,5):r<.95?gri(6,11):gri(12,28);if(y>0)y=Math.round(y*ys);return{y,res:'run'}}
+ const r=grn();if(r<(hot?.04:.06))return{y:-gri(3,9),res:'sack'};if(r<(hot?.30:.42))return{y:0,res:'inc'};
+ const q=grn();let y=q<.45?gri(2,8):q<.85?gri(9,17):gri(18,40);return{y:Math.max(1,Math.round(y*ys)),res:'comp'}}
 function odPassP(down,tg,c){let p=.55+(c.style==='PASS'?.15:c.style==='RUN'?-.15:0);if(c.late&&c.trail)p+=.2;if(c.late&&c.lead)p-=.2;if(down>=3&&tg>=7)p+=.25;if(tg<=2)p-=.3;return clamp(p,.12,.92)}
 const odSpot=x=>x<=50?'OWN '+Math.round(x):'YOUR '+Math.round(100-x);
 function odTry(o){
@@ -174,10 +174,10 @@ function odTry(o){
  let spot=start,down=1,tg=Math.min(10,100-spot),n=0,short=false;const hot=kind==='td'||sub==='fg'||sub==='fgm';
  const push=(ty,res,y,extra)=>{const p=Object.assign({dn:down,tg,sp:spot,ty,res,y,u:0},extra||{});pl.push(p);return p};
  while((kind==='td'?spot<100:spot<E)&&n++<26){
-  const rem=(kind==='td'?100:E)-spot,type=Math.random()<odPassP(down,tg,c)?'pass':'run';
+  const rem=(kind==='td'?100:E)-spot,type=grn()<odPassP(down,tg,c)?'pass':'run';
   if(down===4&&kind!=='td'&&rem<tg){short=true;break}                         /* the drive stops short of the rolled spot: they kick from here */
   let p=odSample(type,hot?ys*1.3:ys,hot);
-  if(down>=3&&rem>=tg&&p.y<tg)p={y:tg+ri(0,6),res:type==='pass'?'comp':'run'}; /* a drive that goes on converts its 3rd and 4th downs */
+  if(down>=3&&rem>=tg&&p.y<tg)p={y:tg+gri(0,6),res:type==='pass'?'comp':'run'}; /* a drive that goes on converts its 3rd and 4th downs */
   if(spot+p.y<1)p.y=1-spot;
   if(kind==='td'){if(spot+p.y>=100)p.y=100-spot}else if(p.y>rem)p.y=rem;
   if(down===4&&p.y<tg){short=true;break}
@@ -187,20 +187,20 @@ function odTry(o){
   if(td)return{pl,spot:100,kind,sub}}
  if(kind==='td')return null;
  /* the stall: they run out of downs at (about) the rolled spot, or the turnover happens */
- let stalls=down>=4?0:(kind==='to'?(Math.random()<.7?0:ri(1,Math.max(1,3-down))):4-down);
+ let stalls=down>=4?0:(kind==='to'?(grn()<.7?0:gri(1,Math.max(1,3-down))):4-down);
  if(kind==='to'&&down>=4)stalls=0;
  for(let i=0;i<stalls&&down<4;i++){
-  const last=down===3&&kind!=='to',inc=Math.random()<.5,ty=inc||Math.random()<.5?'pass':'run';
-  let y=last?clamp(E-spot,Math.max(-6,1-spot),tg-1):(ty==='pass'&&inc?0:ri(-2,Math.max(-2,Math.min(tg-1,3))));
+  const last=down===3&&kind!=='to',inc=grn()<.5,ty=inc||grn()<.5?'pass':'run';
+  let y=last?clamp(E-spot,Math.max(-6,1-spot),tg-1):(ty==='pass'&&inc?0:gri(-2,Math.max(-2,Math.min(tg-1,3))));
   if(y>=tg)y=tg-1;if(spot+y<1)y=1-spot;
   const res=ty==='run'?'run':inc&&!last?'inc':y===0&&ty==='pass'?'inc':y<0&&ty==='pass'?'sack':'comp';
   push(ty,res,y,{fd:false,u:res==='inc'?.2:.85});spot+=y;down++;tg-=y}
  if(pl.length>24)return null;
  const sc=pl.length;
  if(kind==='to'){
-  const dn4=down>=4,r=Math.random();
-  if(dn4)push(Math.random()<.5?'pass':'run','down',0,{u:.6});
-  else if(r<.6)push('pass','int',0,{u:.4});else push(Math.random()<.5?'run':'pass','fum',0,{u:.5});
+  const dn4=down>=4,r=grn();
+  if(dn4)push(grn()<.5?'pass':'run','down',0,{u:.6});
+  else if(r<.6)push('pass','int',0,{u:.4});else push(grn()<.5?'run':'pass','fum',0,{u:.5});
   return{pl,spot,kind,sub,scr:sc}}
  if(sub==='punt'){push('punt','punt',0,{u:.3});return{pl,spot,kind,sub,scr:sc}}
  push('fg','fg',0,{u:.3,dist:Math.max(18,Math.round(117-spot))});return{pl,spot,kind,sub,scr:sc}}
@@ -230,11 +230,11 @@ function odApply(out,c){
  if(!r)return out;                                                    /* never happens in tests; the old flat numbers stay */
  const L=r.pl,last=L[L.length-1],spot=r.spot,scr=L.filter(p=>p.ty!=='punt'&&p.ty!=='fg'&&p.res!=='int'&&p.res!=='fum').length;
  const m={land:0,pyd:0,fgok:out.pts===3};
- if(sub==='punt'){const line=Math.min(spot,92),land=line+ri(34,46);m.land=land;m.pyd=Math.round(land-line);out.next=land>=100?20:clamp(100-land+ri(0,8),5,60)}
+ if(sub==='punt'){const line=Math.min(spot,92),land=line+gri(34,46);m.land=land;m.pyd=Math.round(land-line);out.next=land>=100?20:clamp(100-land+gri(0,8),5,60)}
  else if(sub==='fgm'){out.next=clamp(100-Math.min(spot,85)+7,20,70)}
- else if(out.kind==='to'){out.next=clamp(100-Math.min(spot,95)+ri(0,10),5,80)}
+ else if(out.kind==='to'){out.next=clamp(100-Math.min(spot,95)+gri(0,10),5,80)}
  const base=c.late&&c.lead?1.3:c.late&&c.trail?.8:1;let sum=0;
- L.forEach(p=>{p.t=rnd(.85,1.15)*p.u;sum+=p.t});
+ L.forEach(p=>{p.t=grnd(.85,1.15)*p.u;sum+=p.t});
  const sec=clamp(sum*OD_KT*c.qLen*base,c.qLen*.10,c.qLen*.75);      /* floor and cap: no 5-second drives, none longer than three-quarters of a quarter */
  const fix=sec/(sum*OD_KT*c.qLen*base);out.plt=L.map(p=>+(p.t*OD_KT*c.qLen*base*fix).toFixed(1));
  out.log=L.map(p=>odText(p,m));
@@ -280,7 +280,7 @@ function teamPower(){return S&&S.std?stdPower():upSpent()}
 /* v2.25: the opponent's shift in levels = the ONE place teamPower() is turned into levels. Zero or above: as in v2.24 (UPSHIFT x teamPower / 100, at most UPCAP). Below zero (only with RELIEF ON in a Standard league, otherwise teamPower is never negative): RELIEF_SLOPE x teamPower / 100, at least RELIEF_CAP. */
 function upShift(){const t=teamPower();return t>=0?Math.min(UPCAP,UPSHIFT*t/100):Math.max(RELIEF_CAP,RELIEF_SLOPE*t/100)}
 /* v1.59: the punt starts from where their drive stalled, so a short field for them means a long way back for you and the reverse (v3.27: a function, the field goal out of range punts too) */
-function oppPunt(plays,start){const yd=ri(0,22),line=Math.min(start+yd,92),land=line+ri(34,46),next=land>=100?20:clamp(100-land+ri(0,8),5,60);
+function oppPunt(plays,start){const yd=gri(0,22),line=Math.min(start+yd,92),land=line+gri(34,46),next=land>=100?20:clamp(100-land+gri(0,8),5,60);
  return{pts:0,next,kind:'pt',sub:'punt',yd,text:plays+' PLAYS - PUNT TO YOUR '+next+'. YOUR D HELD'}}
 function simOpp(start,call){
  const o=G.opp,edge=o.off-S.r.def,fb=(start-25)*(start>25?.0100:.0075),fbF=(start-25)*(start>25?.0033:.0025); /* v1.59: where the drive starts matters about twice as much for scoring; v1.95: a good start (past their own 25) is worth about a third more (.0100 TD and .0033 FG per yard); a bad start is unchanged */
@@ -294,14 +294,14 @@ function simOpp(start,call){
  /* v1.95: the clock. A scoring drive needs time: with less than TMIN seconds left in the half (or the game) the odds of a touchdown or field goal fall off fast (6 s left is about 1.2% of normal; 0 s is zero). Overtime has its own clock and is not limited. Applied after the clamps above on purpose so the .08 floor cannot bring the odds back. */
  {const left=G.ot?1e9:G.half||G.clock<=G.qLen*2?G.clock:G.clock-G.qLen*2,TMIN=Math.max(18,G.qLen*.176);
   if(left<TMIN){const f=Math.pow(Math.max(0,left)/TMIN,4);pTD*=f;pFG*=f}}
- const r=Math.random(),time=G.qLen*rnd(.22,.45)*(late&&lead?1.3:late&&trail?.8:1),plays=ri(3,9);let out;
- if(r<pTD){const pts=Math.random()<oppXp()?7:6;out={pts,next:25,kind:'td',sub:'td',yd:Math.round(100-start),text:plays+' PLAYS, '+Math.round(100-start)+' YDS - TOUCHDOWN! (+'+pts+')'}}
+ const r=grn(),time=G.qLen*grnd(.22,.45)*(late&&lead?1.3:late&&trail?.8:1),plays=gri(3,9);let out;
+ if(r<pTD){const pts=grn()<oppXp()?7:6;out={pts,next:25,kind:'td',sub:'td',yd:Math.round(100-start),text:plays+' PLAYS, '+Math.round(100-start)+' YDS - TOUCHDOWN! (+'+pts+')'}}
  else if(r<pTD+pFG){ /* v3.27: where the drive stalls (spot), the distance from there, and kMake with their kicker and their along wind (x.95: they aim a little worse than perfect); past their range the drive punts instead */
-  const spot=Math.min(start+ri(20,55),90),dist=Math.max(18,117-spot),kk=oppK(),pm=kMake(dist,kk.acc,kk.rng,false,windAl(true))*.95;
+  const spot=Math.min(start+gri(20,55),90),dist=Math.max(18,117-spot),kk=oppK(),pm=kMake(dist,kk.acc,kk.rng,false,windAl(true))*.95;
   if(pm<=0)out=oppPunt(plays,start);
-  else if(Math.random()<pm)out={pts:3,next:25,kind:'fg',sub:'fg',yd:spot-start,text:plays+' PLAYS - FIELD GOAL IS GOOD (+3)'};
+  else if(grn()<pm)out={pts:3,next:25,kind:'fg',sub:'fg',yd:spot-start,text:plays+' PLAYS - FIELD GOAL IS GOOD (+3)'};
   else out={pts:0,next:clamp(100-spot+7,20,70),kind:'pt',sub:'fgm',yd:spot-start,text:plays+' PLAYS - FIELD GOAL MISSED!'}}
- else if(r<pTD+pFG+pTO){const yd=ri(5,40),spot=Math.min(start+yd,95);out={pts:0,next:clamp(100-spot+ri(0,10),5,80),kind:'to',sub:'to',yd,text:plays+' PLAYS - TURNOVER! YOUR D DELIVERED'}}
+ else if(r<pTD+pFG+pTO){const yd=gri(5,40),spot=Math.min(start+yd,95);out={pts:0,next:clamp(100-spot+gri(0,10),5,80),kind:'to',sub:'to',yd,text:plays+' PLAYS - TURNOVER! YOUR D DELIVERED'}}
  else out=oppPunt(plays,start);
  out.time=time;out.plays=plays;out.p=[pTD,pFG,pTO];
  /* v2.13: the plays behind the roll and a clock that follows them; the outcome above is untouched, and if this throws the old numbers stay */
@@ -314,7 +314,7 @@ function simOpp(start,call){
 const drvPref=()=>!!(S&&S.stx&&S.stx.drv===1);
 function drvOn(){const v=window.__DRV;if(v===1||v===true)return true;if(v===0||v===false)return false;if(G&&(G.drv===0||G.drv===1))return G.drv===1;return drvPref()}
 function drvSet(on){S.stx=Object.assign({},S.stx,{drv:on?1:0});try{save()}catch(e){}lnXMark(S);return S.stx.drv}
-const drvSeedNew=()=>Math.floor(Math.random()*4294967296)>>>0;
+const drvSeedNew=()=>Math.floor(grn()*4294967296)>>>0;
 /* the stream of ONE opponent drive: the game seed mixed with the drive number (G.ost.dr), so the same game position always gives the same drive */
 function drvMix(seed,n){let h=((seed>>>0)^Math.imul((n|0)+1,0x9E3779B1))>>>0;h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;h=Math.imul(h,0xc2b2ae35)>>>0;h^=h>>>16;return h>>>0}
 function drvRng(){if(!(typeof G.dseed==='number'&&isFinite(G.dseed)))G.dseed=drvSeedNew(); /* a game that began with the switch off (or an old snapshot) gets its seed at the first new drive */
@@ -379,11 +379,10 @@ function toAskDef(start){try{
  const h=G.qLen*2,line=G.ot?0:(G.half||G.clock<=h?0:h),tl=G.clock-line,late=G.ot||(line===0&&tl<=120);
  if(!late||!(G.to.me>0)||G.me>G.op)return false;
  G.toAsked=G.sn+':'+start;G.mode='toask';updCtl();
- let e=document.getElementById('toask');if(!e){e=document.createElement('div');e.id='toask';e.className='screen ovp';document.getElementById('app').appendChild(e)}
- e.innerHTML=`<div class="xpc"><h1 class="mh">THEIR BALL</h1><p class="tqq">Use your timeouts to stop the clock? (${G.to.me} left)</p><div class="row"><button class="btn" data-toq="1">YES</button><button class="btn alt" data-toq="0">NO</button></div></div>`;
- e.classList.add('on');e.onclick=x=>{const b=x.target.closest&&x.target.closest('[data-toq]');if(!b)return;e.classList.remove('on');e.innerHTML='';G.useTo=b.dataset.toq==='1'?G.to.me:0;
-  if(dcIsOn()){dcAsk(start);return}oppDrive(start,null)};
+ engEmit('ASK_DEFENSE',{start,n:G.to.me});   /* v3.90 stage 2: the question is the ASK_DEFENSE listener (scr.js); the answer comes back through toAnswer */
  return true}catch(x){return false}}
+/* v3.90: the answer to THEIR BALL (YES = use my timeouts on their drive) */
+function toAnswer(yes,start){G.useTo=yes?G.to.me:0;if(dcIsOn()){dcAsk(start);return}oppDrive(start,null)}
 /* v2.40: the opponent's timeouts. Simplest version: only a drive that ends by itself (not one the half or the game cut) with the opponent TRAILING at its start, in the last 2 minutes of a half, with the setting ON.
    Each timeout it still has takes 35 s off the drive's clock cost (the drive keeps at least 10 s), so it needs fewer ticks to do the same plays. The plays, the score and the result are the simulator's, unchanged; the engine's own timeouts are not used (it saves only 2.5 s each).
    The drive screen gets a "TIMEOUT" line (amber tag) between plays, spread over the drive; the banner text gets "TIMEOUT x n". */
@@ -428,83 +427,8 @@ function oppDrive(start,call){
  if(!shown){const go=()=>showBanner('OPPONENT DRIVE',call?s.text+'\n'+dcLine(call):s.text,2.7,after,G.oc.c);
   /* v2.20: the park shot comes before this banner. When the play-by-play screen shows instead (above) there is no shot here: that screen covers the change of possession, and the shot runs after it, at startMyDrive. The opening drive of a game that starts on defense already had its shot (PS.openG). */
   if(pk0)go();else parkRun(go)}}
-/* ---------- v2.15 PLAY-BY-PLAY: the opponent's drive as a quick list (a DOM overlay over the game screen; the numbers are simOpp's, it only shows them) ----------
-   Shown only with PLAY DETAIL ON (hp.js), never online (olHand does not come here), never with window.__PBPOFF. PBP_MS = the whole screen in ms.
-   Timing: n lines, one every step = clamp(PBP_MS*.75/n, 90, 300) ms, then the result stays until the player goes on. SKIP or a tap jumps to the end;
-   reduced motion shows the end at once. v2.21: NOTHING goes on by itself: the screen stays on the result bar with CONTINUE until the player taps CONTINUE (or anywhere), also on a hidden page. Leaving the game removes it and clears the timers. Nothing here is saved. */
-const PBP_MS=2000;
-const PBP={on:0,g:null,s:null,done:null,i:0,fin:0,tm:0,wd:0,cum:0,n:0,dn:0};
-const pbpWant=s=>!window.__PBPOFF&&!OL.on&&!!G&&!!GMD&&dtIsOn()&&!!s&&Array.isArray(s.pl)&&s.pl.length>0;
-const pbpT=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
-const pbpPl=n=>n+(n===1?' play':' plays');
-function pbpClear(){clearTimeout(PBP.tm);clearInterval(PBP.wd);PBP.tm=0;PBP.wd=0;PBP.on=0;PBP.g=null;PBP.s=null;PBP.done=null;
- const e=document.getElementById('pbp');if(e){e.classList.remove('on','big');e.innerHTML=''}}
-function pbpShow(s,done){
- pbpClear();const e=$('pbp');if(!e)return false;
- PBP.on=1;PBP.g=G;PBP.s=s;PBP.done=done;PBP.i=0;PBP.fin=0;PBP.cum=0;PBP.n=s.pl.length;G.mode='pbp';updCtl();
- const big=innerHeight>=640,me=S.name,op=G.opp.name,c1=myC().c,c2=G.oc.c,L=s.pl;
- e.classList.toggle('big',big);
- e.innerHTML=`<div class="ph" role="group" aria-label="Their drive"><span class="tm"><i style="background:${c1}"></i><b>${hmEsc(abbr(me))}</b><em class="us" id="pbS1">${G.me}</em></span><span class="tm"><i style="background:${c2}"></i><b>${hmEsc(abbr(op))}</b><em id="pbS2">${G.op}</em></span><span class="ptt">THEIR DRIVE</span><button type="button" class="pbtn" id="pbGo">SKIP</button></div>`+
-  `<div class="pls" id="pbL" aria-live="off"></div>`+
-  `<div class="ys" id="pbY"><span class="ez l" style="background:${c2}"><b>${hmEsc(abbr(op))}</b></span><span class="ez r" style="background:${c1}"><b>${hmEsc(abbr(me))}</b></span>${[...Array(11)].map((_,k)=>`<u style="left:${(10+k*10)/120*100}%"></u>`).join('')}<span class="yb" id="pbYB"></span><span class="dm" id="pbDM"></span></div>`+
-  `<div class="rb" id="pbR"></div>`;
- e.classList.add('on');
- const l=$('pbL');l.style.flex='1 1 0';l.style.height='';const rh=big?44:28,h=l.clientHeight,k=Math.max(1,Math.min(Math.floor((h+2)/(rh+2)),L.length));l.style.flex='none';l.style.height=(k*(rh+2)-2)+'px'; /* as many whole rows as fit; v3.51: but no more than the drive has (on a tall screen the block stays centered) */
- pbpBall(-1);pbpBar();
- try{$('pbGo').focus({preventScroll:true})}catch(x){}
- PBP.wd=setInterval(pbpWatch,100);
- const rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
- if(rm)pbpAll(); /* v2.21: reduced motion shows the final state at once and waits for CONTINUE (no timer) */
- else{const n=L.length,step=clamp(PBP_MS*.75/n,90,300);PBP.step=step;PBP.tm=setTimeout(pbpLine,step)}
- return true}
-function pbpRow(p,i,last){
- const chip=p.dn+'&'+(100-p.sp<=p.tg?'GOAL':p.tg),spot=p.sp<=50?'Own '+Math.round(p.sp):'Your '+Math.round(100-p.sp);
- const tag=p.to?'<span class="tg a">TIMEOUT</span>':p.td?'<span class="tg t">TOUCHDOWN</span>':p.bad?'<span class="tg b">TURNOVER</span>':p.fd?'<span class="tg f">1ST DOWN</span>':'';
- return`<div class="pr${last?' new':''}"><span class="dn">${chip}</span><span class="sp">${sc(hmEsc(spot))}</span><span class="ds">${sc(hmEsc(p.desc))}</span>${tag}</div>`}
-function pbpBall(i){ /* i = the last line shown (-1 = none yet): the ball is where that play ended */
- const s=PBP.s,L=s.pl,st=L[0].sp;let x=st;if(i>=0)x=i+1<L.length?L[i+1].sp:(s.kind==='td'?100:s.spEnd);x=clamp(x,0,100);
- const yb=$('pbYB'),dm=$('pbDM');if(!yb||!dm)return;
- yb.style.left=(10+Math.min(st,x))/120*100+'%';yb.style.width=Math.abs(x-st)/120*100+'%';dm.style.left=(10+x)/120*100+'%'}
-function pbpBar(){
- const e=$('pbR');if(!e)return;const s=PBP.s;
- if(!PBP.fin){const n=Math.min(PBP.i,s.plays);e.innerHTML=`<span class="ln">${sc('Drive time '+pbpT(PBP.cum)+' · '+pbpPl(n))}</span>`;return}
- const k=s.sub,t=pbpT(s.time),n=pbpPl(s.plays);let tag,col,line;
- if(k==='td'){tag='TOUCHDOWN +'+s.pts;col='g';line=n+', '+s.yd+' yds, drive time '+t+(s.try==='two'?(s.tryGood?'. Try for two: good':'. Try for two: no good'):'')}   /* v2.37: the try for two is told on the result bar */
- else if(k==='fg'){tag='FIELD GOAL +'+s.pts;col='g';line=n+', '+s.yd+' yds, drive time '+t}
- else if(k==='cut'){const tied=s.endOf==='game'&&!G.ot&&G.me===G.op+(s.pts||0),tt=s.tags&&s.tags.length&&!s.kneels?s.tags.slice(0,3).join(', ')+' · ':'';tag=tied?'TIED · OVERTIME':s.kneels?'KNEEL':'TIME EXPIRES';col='a';line=tt+n+', drive time '+pbpT(Math.ceil(s.time-1e-6))+'. '+(s.endOf==='half'?'The half is over.':tied?'Overtime is next.':'The game is over.')} /* v2.21: the drive ran out of clock; nothing scored. v3.60: a tie says OVERTIME; the label first, one period; the drive time is the time that was left */
- else if(k==='fgm'){tag='NO GOOD';col='a';line=n+', kick missed, your ball at your '+s.next+', drive time '+t}
- else if(k==='punt'){tag='YOUR D HELD';col='a';line=n+', punt to your '+s.next+', drive time '+t}
- else{tag='TURNOVER';col='a';line=n+', ball to you at your '+s.next+', drive time '+t}
-if(s.tags&&s.tags.length&&k!=='cut')line+='. '+s.tags.slice(0,3).join(', '); /* v2.59 */
- e.innerHTML=`<span class="tg ${col}">${tag}</span><span class="ln">${hmEsc(line)}</span><span class="scl">${hmEsc(abbr(S.name))} ${G.me}, ${hmEsc(abbr(G.opp.name))} ${G.op+s.pts}</span>`}
-function pbpLine(){
- if(!PBP.on||PBP.fin)return;const s=PBP.s,L=s.pl,i=PBP.i,l=$('pbL');if(!l)return;
- const old=l.querySelector('.new');if(old)old.classList.remove('new');
- l.insertAdjacentHTML('beforeend',pbpRow(L[i],i,true));while(l.children.length>60)l.removeChild(l.firstChild);
- PBP.cum+=(s.plt&&s.plt[i])||0;PBP.i=i+1;pbpBall(i);
- if(PBP.i<L.length){pbpBar();PBP.tm=setTimeout(pbpLine,PBP.step)}
- else pbpFinal()} /* v2.21: the last line is in: stay, result bar and CONTINUE, until the player taps */
-function pbpFinal(){
- PBP.fin=1;const l=$('pbL');if(l){const o=l.querySelector('.new');if(o)o.classList.remove('new')}
- const b=$('pbGo');if(b)b.textContent='CONTINUE';
- const s=PBP.s;const e2=$('pbS2');if(e2)e2.textContent=''+(G.op+s.pts);pbpBar()}
-function pbpAll(){ /* every line, the strip and the result at once */
- clearTimeout(PBP.tm);const s=PBP.s,L=s.pl,l=$('pbL');if(!l)return;
- l.innerHTML=L.map((p,i)=>pbpRow(p,i,false)).join('');PBP.i=L.length;PBP.cum=s.time;pbpBall(L.length-1);pbpFinal()}
-function pbpSkip(){if(!PBP.on||PBP.fin)return;pbpAll()} /* v2.21: jumps to the final state and waits there */
-function pbpGo(){
- if(!PBP.on)return;const fn=PBP.done,g=PBP.g;pbpClear();
- if(g!==G||!G)return;try{fn&&fn()}catch(e){window.__pbperr=(window.__pbperr||[]).concat(String(e&&e.stack||e));if(G&&G.mode==='pbp')G.mode='banner'}}
-function pbpBtn(){if(!PBP.on)return;if(PBP.fin)pbpGo();else pbpSkip()}
-function pbpWatch(){ /* left the game, or something else took over: remove the screen and go no further */
- if(!PBP.on)return;const ap=document.getElementById('app');
- if(G!==PBP.g||!G||G.mode!=='pbp'||!ap||!ap.classList.contains('gm'))pbpClear()}
-(function(){const e=document.getElementById('pbp');if(!e)return;
- /* v2.21: a tap anywhere: while lines come it jumps to the end (on pointerdown); once the result shows, a tap (on click) goes on. The click that follows a skipping pointerdown is ignored, so one tap never does both. */
- e.addEventListener('pointerdown',x=>{PBP.dn=0;if(x.target.closest&&x.target.closest('button'))return;if(PBP.on&&!PBP.fin){PBP.dn=1;pbpSkip()}});
- e.addEventListener('click',x=>{if(x.target.closest&&x.target.closest('#pbGo')){pbpBtn();return}if(PBP.dn){PBP.dn=0;return}if(PBP.on&&PBP.fin)pbpGo()});
- document.addEventListener('keydown',x=>{if(!PBP.on)return;if(x.key==='Escape'||x.key==='Enter'||x.key===' '){x.preventDefault();x.stopImmediatePropagation();pbpBtn()}},true);
-})(); /* v2.21: no visibilitychange handler any more: a hidden page no longer goes on by itself, the report is still there when the player comes back */
+/* v3.90 stage 2: their drive's play-by-play screen is the PLAY_RESULT listener (scr.js, pbpOpen); the engine asks for it here and owns the mode change */
+function pbpShow(s,done){return engEmit('PLAY_RESULT',{s,done,begin:()=>{G.mode='pbp';updCtl()}})===true}
 function startMyDrive(x){
  G.ro=0;G.los=x;G.down=1;G.fd=Math.min(100,x+10);G.bd=0;formation();G.poss='me';
  parkRun(()=>showBanner('YOUR BALL','OWN '+x,.9,setPresnap,null,true))} /* v2.20: the park shot, then the banner */
@@ -529,7 +453,7 @@ function kickFormation(kl,blk){
 const kErf=x=>{const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+.3275911*x),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return s*y};
 function kMake(dist,acc,rng,xp,al){const R=40+3.5*rng+(al||0);if(dist>R)return 0;const sg=(.59+(10-acc)*.13)*(dist/30)*(1+.4*dist/R)*(xp?.5:1);return kErf(3.5/(sg*Math.SQRT2))}
 /* THE GAME'S WIND: G.wind={c,a} set once at kickoff (c = crosswind, a = along the field), x1.5 in a rain game (c max 9, a max 6). It rides in the snapshot. Online games keep the old per-kick crosswind and no along wind. */
-function windNew(){let c=Math.round(rnd(-6,6)*2)/2,a=Math.round(rnd(-4,4)*2)/2;if(wxRain()){c=clamp(Math.round(c*1.5*2)/2,-9,9);a=clamp(Math.round(a*1.5*2)/2,-6,6)}return{c,a}}
+function windNew(){let c=Math.round(grnd(-6,6)*2)/2,a=Math.round(grnd(-4,4)*2)/2;if(wxRain()){c=clamp(Math.round(c*1.5*2)/2,-9,9);a=clamp(Math.round(a*1.5*2)/2,-6,6)}return{c,a}}
 /* the along wind for a kick, + = at the back of the kicking team. Teams switch ends every quarter: +a in quarters 1 and 3 (and overtime), -a in 2 and 4, for MY kicks; the opponent's sign is the opposite. */
 function windAl(opp){if(!G||!G.wind||OL.on||G.online)return 0;const q=qLbl(G),f=(q==='Q2'||q==='Q4')?-1:1;return(opp?-1:1)*f*G.wind.a}
 const kRange=()=>40+3.5*RO().k.rng+windAl();
@@ -561,7 +485,7 @@ function fakeKeep(){ /* a tap on the holder: he runs (the DRAW's handoff code, w
  const p=G.play;if(!G.fake||!p||p.phase!=='back'||p.dr||p.thrown)return;
  p.rn={name:'FAKE FG',k:'dive',c:3,hole:{x:G.los+4,y:G.qb.y},stage:'hole'};p.dr={rb:G.qb,hand:0};p.ci=3;drawHand(p)}
 function doFake(){
- const l=G.los,kd=Math.random()<kBlockChance('fg',fgDist())?'BLOCK':'SAFE';G.fakes=(G.fakes|0)+1; /* the first fake still faces the full chance; later calls are halved */
+ const l=G.los,kd=grn()<kBlockChance('fg',fgDist())?'BLOCK':'SAFE';G.fakes=(G.fakes|0)+1; /* the first fake still faces the full chance; later calls are halved */
  kickFormation(l,kd==='BLOCK');
  for(const r of G.recs){r.x0=r.x;r.y0=r.y;delete r.yb;r.pi=0;r.cont=false;r.route='block';r.path=[]}
  const te=G.recs[4],w3=G.recs[2];
@@ -570,24 +494,24 @@ function doFake(){
  G.fake={kd};G.rn=null;G.def=G.look={id:'kfk',name:'FAKE FG - KICK D: '+kd,fam:'P',hi:1,lbw:0,dbw:0,p:[],lb:[],db:[],names:[]};
  snap('pass')}
 function startKickAim(type){
- const dist=type==='xp'?33:fgDist(),wind=(G.wind&&!OL.on&&!G.online)?G.wind.c+Math.round(rnd(-1,1)*2)/2:Math.round(rnd(-6,6)*2)/2,al=windAl();
- const kd=Math.random()<kBlockChance(type,dist)?'BLOCK':'SAFE';
+ const dist=type==='xp'?33:fgDist(),wind=(G.wind&&!OL.on&&!G.online)?G.wind.c+Math.round(grnd(-1,1)*2)/2:Math.round(grnd(-6,6)*2)/2,al=windAl();
+ const kd=grn()<kBlockChance(type,dist)?'BLOCK':'SAFE';
  kickFormation(type==='xp'?110-dist+7:G.los,kd==='BLOCK');
  G.ka={type,dist,wind,al,kd,rt:0,maxR:40+RO().k.rng*3.5+al};G.mode='kickaim';ctrl.kaim=null;updCtl();
  if(kicksAuto()&&!(G.tut&&TUT.on))autoKick()}   /* v3.41: KICKS AUTO (a setting): the kick goes at once with a fair pull; the guided drive still teaches the kick */
 function kickFire(dx,dy){
  const a=G.ka;if(!a||G.mode!=='kickaim')return;
  const power=clamp(dy/140,.05,1),reach=power*a.maxR,aimOff=clamp(-dx/100,-1,1)*10;
- const g=(Math.random()+Math.random()+Math.random()-1.5)*2;
+ const g=(grn()+grn()+grn()-1.5)*2;
  const xpE=a.type==='xp'?.5:1; /* v1.45: extra points are easier: half the miss spread and half the wind */
  const sigma=(.59+(10-RO().k.acc)*.13)*(a.dist/30)*(1+.4*power)*xpE;
  const off=aimOff+a.wind*a.dist*.006*xpE+g*sigma;
  const short=reach<a.dist,ok=!short&&Math.abs(off)<=3.5;
  const sxk=a.type==='xp'?110-a.dist:G.los-7;
- const pb=kBlockP(a),blk=pb>0&&Math.random()<pb; /* v3.28: a blocked kick (no draw when the chance is 0, so a quick kick against SAFE is the same stream as before) */
+ const pb=kBlockP(a),blk=pb>0&&grn()<pb; /* v3.28: a blocked kick (no draw when the chance is 0, so a quick kick against SAFE is the same stream as before) */
  G.st[a.type==='xp'?'xp':'fg'][1]++;if(ok&&!blk)G.st[a.type==='xp'?'xp':'fg'][0]++;
  G.rev={n:(a.type==='xp'?'EXTRA POINT':'FIELD GOAL')+({SAFE:'',BLOCK:' VS A BLOCK TRY',RUSH:' VS A RUSH'}[a.kd]||''),l:null}; /* the LAST PLAY label after a kick; v3.60: in words, never the code name (KICK D: SAFE) */
- G.kick=blk?{type:a.type,dist:a.dist,t:0,dur:.7,ok:false,blk:1,sx:sxk,fx:sxk+2.5,fy:20+rnd(-1.5,1.5)}:{type:a.type,dist:a.dist,t:0,dur:1.5,ok,sx:sxk,fx:short?sxk+reach:110,fy:20+(short?off*reach/a.dist:off)};
+ G.kick=blk?{type:a.type,dist:a.dist,t:0,dur:.7,ok:false,blk:1,sx:sxk,fx:sxk+2.5,fy:20+grnd(-1.5,1.5)}:{type:a.type,dist:a.dist,t:0,dur:1.5,ok,sx:sxk,fx:short?sxk+reach:110,fy:20+(short?off*reach/a.dist:off)};
  G.ka=null;ctrl.kaim=null;G.mode='kick';if(a.type==='fg'){const fl=G.fgl==='half'?G.qLen*2:0;G.clock=Math.max(fl,G.clock-5);G.fgl=null}sfx('throw')} /* v2.62: a field goal runs 5 seconds off the clock; a late kick no longer ends the half or the game by itself (the half stops at the halftime line, the game at 0) */
 function doKick(type){
  if(OL.on&&OL.wd)return; /* t2: early on the field, waiting for the defense's pick */
@@ -596,11 +520,11 @@ function doKick(type){
  if(type==='fg'){G.fgl=lateKick();startKickAim('fg');return}
  if(type==='fake'){if(G.down===4)doFake();return}
  const l=G.los,k={type:'punt',t:0,dur:1.8};
- if(type==='short'&&l>=50){ /* v3.27 PUNT SHORT: lands at 100 - rnd(3,14), no return; 10% (rng 7+: 7%, rng 3-: 14%) it rolls into the end zone */
-  const rg=RO().k.rng,pTb=rg>=7?.07:rg<=3?.14:.10;k.sx=l-6;k.short=1;k.tb=Math.random()<pTb;k.land=k.tb?100+rnd(1,6):100-rnd(3,14);k.fx=Math.min(k.land,108);k.fy=20+rnd(-5,5);
+ if(type==='short'&&l>=50){ /* v3.27 PUNT SHORT: lands at 100 - grnd(3,14), no return; 10% (rng 7+: 7%, rng 3-: 14%) it rolls into the end zone */
+  const rg=RO().k.rng,pTb=rg>=7?.07:rg<=3?.14:.10;k.sx=l-6;k.short=1;k.tb=grn()<pTb;k.land=k.tb?100+grnd(1,6):100-grnd(3,14);k.fx=Math.min(k.land,108);k.fy=20+grnd(-5,5);
   G.kick=k;G.mode='kick';G.clock=Math.max(0,G.clock-4);updCtl();sfx('throw');return}
- const net=clamp(34+RO().k.rng*1.7+windAl()*1.5+rnd(-5,7),24,64);
- k.sx=l-6;k.land=l+net;k.tb=k.land>=100;k.fx=Math.min(k.land,108);k.fy=20+rnd(-5,5);
+ const net=clamp(34+RO().k.rng*1.7+windAl()*1.5+grnd(-5,7),24,64);
+ k.sx=l-6;k.land=l+net;k.tb=k.land>=100;k.fx=Math.min(k.land,108);k.fy=20+grnd(-5,5);
  G.kick=k;G.mode='kick';G.clock=Math.max(0,G.clock-4);updCtl();sfx('throw')}
 function updateKick(dt){
  const k=G.kick;k.t+=dt;const u=clamp(k.t/k.dur,0,1);
@@ -625,27 +549,15 @@ function endGame(){
  let win=G.me>G.op,tie=G.me===G.op,gm=G.me,go=G.op;
  const pt=G.exh?null:lgPoTie(G.me,G.op); /* v2.35: a tied playoff game of a local league: the engine's rule decides it (lg.js lgPoTie) */
  if(pt){win=pt.me;tie=false;if(pt.me)gm+=3;else go+=3}
- if(G.exh){gsClear();const st=G.st,o=G.opp;
-  $('post').innerHTML=`<div class="sm">${sc(`EXHIBITION - DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
-  <div style="font-size:1.4em">${hmEsc(S.name)} ${G.me} - ${G.op} ${hmEsc(o.name)}</div>
-  <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS - RUSHING ${st.ryd} YDS - TURNOVERS ${st.to}`)}</p>${(p=>p?`<p class="awpog">${hmEsc(p)}</p>`:'')(awPog())}
-  <div class="row"><button class="btn alt" id="bBox">BOX SCORE</button><button class="btn" id="bAgain">REMATCH</button><button class="btn xs alt" id="bPostGo">BACK</button></div>`;
-  $('bBox').onclick=()=>{$('half').innerHTML=boxHTML(true)+'<div class="row"><button class="btn" id="bBoxBack">BACK</button></div>';show('half');$('bBoxBack').onclick=()=>show('post')};
-  $('bAgain').onclick=()=>{EXH={o,home:G.home,first:G.first==='me'?'opp':'me',psty:G.psty||null};startGame()}; /* v2.40: REMATCH = same teams, site and opponent record; the other team gets the opening kick */$('bPostGo').onclick=()=>{if(S&&S.sbx)xhLeave();else renderHub()};recPost();hlPost();pdaPost();show('post');return}
+ if(G.exh){gsClear();engEmit('FINAL',{exh:true,win,tie,gm,go});return}   /* v3.90 stage 2: the post screen is the FINAL listener (scr.js) */
  const crB=crGame(win,tie,S.phase==='playoff',null,G.me-G.op);let cr=crB.cr;   /* v3.72: the credits table (cl.js CR_EARN), same values */
  const lbl=G.label;
- const lb0=glList().slice(-1)[0];glAdd();sqNote(lb0);bxAdd(gm,go); /* v2.86: the box score of this hand-played game, in its own device key (bx.js) */ /* v2.16: if a record was added, keep the credits spent on upgrades for the stats upload (device key, not the save) */
+ const lb0=glList().slice(-1)[0];glAdd();sqNote(lb0);bxAdd(gm,go);const bxk=(r=>r?r.slice(0,6):null)(OL.on?null:bxBuild(gm,go)); /* v3.89: the week key of the recap kept on this phone */ /* v2.86: the box score of this hand-played game, in its own device key (bx.js) */ /* v2.16: if a record was added, keep the credits spent on upgrades for the stats upload (device key, not the save) */
  /* v1.84: the game log record goes in S right before the result is recorded, so the same save writes both */
  const ov0=S.over;cr=afterGameRecord(win,tie&&S.phase==='reg',cr);const crW=crWhy(cr,crB,[[ 'TITLE',S.over==='champ'&&ov0!=='champ'?CR_EARN.title:0],['RIVALRY WIN',(typeof AW!=='undefined'&&AW.rv&&AW.rv.win)?CR_EARN.rival:0]]);
  S.last=(win?'W ':tie?'T ':'L ')+gm+'-'+go+(G.home===false?' AT ':' VS ')+G.opp.name;save();try{saveNow()}catch(e){}gsClear(); sqKick(); /* v2.16: stats upload, after the save, never waits */ /* v1.77: the result is on disk, so the saved game goes */
- const st=G.st,pog=awPog();awNoteGame(G.opp,gm,go,win,tie,pog);   /* v3.47 */
- $('post').innerHTML=`<div class="sm">${sc(`${lbl}`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
- <div style="font-size:1.4em">${S.name} ${gm} - ${go} ${G.opp.name}</div>${pt?`<p id="ptie">${sc(`TIED ${G.me}-${G.op} AFTER OVERTIME. ${pt.reg?'THIS LEAGUE HAS NO TIES':'A PLAYOFF GAME NEEDS A WINNER'}, SO THE LEAGUE ADDS 3 POINTS FOR ONE TEAM, CHOSEN AT RANDOM: ${pt.me?'THE 3 POINTS WENT TO YOUR TEAM.':'THE 3 POINTS WENT TO THE OTHER TEAM.'}`)}</p>`:''}
- <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS - RUSHING ${st.ryd} YDS - TURNOVERS ${st.to}`)}</p>
- ${awPostHtml(pog)}<p style="color:#ffd400">${sc(`+${cr} CREDITS EARNED`)+hmEsc(crW.toUpperCase())}</p>${fgPost()}<div class="row"><button class="btn alt" id="bBox">BOX SCORE</button>${awOn()?'<button class="btn alt" data-aws="game">SHARE</button>':''}<button class="btn" id="bPostGo">${S.over?'CONTINUE':'NEXT GAME'}</button></div>`;
- $('bBox').onclick=()=>{$('half').innerHTML=boxHTML(true)+'<div class="row"><button class="btn" id="bBoxBack">BACK</button></div>';show('half');$('bBoxBack').onclick=()=>show('post')};
- $('bPostGo').onclick=()=>{if(S.over)showSeasonEnd();else renderHub()};
- recPost();hlPost();pdaPost();show('post')}
+ const pog=awPog();awNoteGame(G.opp,gm,go,win,tie,pog);   /* v3.47 */
+ engEmit('FINAL',{exh:false,win,tie,gm,go,pt,lbl,cr,crW,pog,title:S.over==='champ'&&ov0!=='champ',bxk})}   /* v3.90 stage 2: everything decided; the post screen is the FINAL listener (scr.js) */
 
 /* ---------- halftime and box score (v1.45) ---------- */
 function secondHalf(){if(G.first==='me')showBanner('2ND HALF KICKOFF',G.opp.name+' RECEIVE THE BALL',2,()=>oppPossession(25),G.oc.c);else showBanner('2ND HALF KICKOFF','YOU RECEIVE THE BALL',1.6,()=>startMyDrive(25),'#ffd400')}
@@ -669,5 +581,6 @@ function showHalf(cont){
  G.half=true;if(G.to){G.to.me=3;G.to.op=3} /* v2.40: back to 3 each at halftime */
  for(const s of['me','op']){G.qs[s][1]+=G.qs[s][2];G.qs[s][2]=0}
  G.mode='half';updCtl();
- $('half').innerHTML=boxHTML(false)+'<div class="sm">'+sc((G.first==='me'?hmEsc(G.opp.name):'YOU')+' GET THE BALL TO START THE 2ND HALF')+'</div><div class="abar" role="group" aria-label="Halftime actions"><button class="btn" id="bHalf">START 2ND HALF</button></div>';
- show('half');$('bHalf').onclick=()=>{show('');cont()};if(OL.on&&!OL.quiet)olHalfW()}
+ const tnl=(()=>{try{return G.online||OL.on?null:tnHalfLine(G.tnO,G.tnD,tnLv())}catch(e){return null}})();   /* v3.88: one line when the computer has a strong read on you (middle and top levels) */
+ engEmit('HALF',{tnl,cont});   /* v3.90 stage 2: the halftime screen is the HALF listener (scr.js) */
+ if(OL.on&&!OL.quiet)olHalfW()}

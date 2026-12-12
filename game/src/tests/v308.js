@@ -34,6 +34,6 @@ const IDX=process.env.PP_INDEX||'/home/claude/pp/index.html';
  /* the OFFENSE tab has no switch */
  pp.BOK.sub='bo';pp.boDraw();ok(!doc.querySelector('#book .dfxs'),'3: no switch on BOOK > OFFENSE');
  /* 4: online: words, no buttons */
- pp.OL.on=true;pp.dcAsk(false);ok(!doc.querySelector('#dcs .dfxs [data-dfx]')&&/ONLINE: BASIC/.test(doc.querySelector('#dcs .dfxs').textContent)&&cards()===14,'4: online shows ONLINE: BASIC, no buttons, 14 cards ('+cards()+')');pp.OL.on=false;
+ pp.OL.on=true;pp.dcAsk(false);ok(!doc.querySelector('#dcs .dfxs [data-dfx]')&&/ONLINE: BASIC|online uses the 14 basic calls/i.test(doc.querySelector('#dcs .dfxs').textContent)&&cards()===14,'4: online shows ONLINE: BASIC, no buttons, 14 cards ('+cards()+')');pp.OL.on=false;
  ok(errs.length===0,'5: no page errors ('+errs.slice(0,2)+')');
  console.log(fails?('FAILED '+fails+' of '+n):('all '+n+' ok'));process.exit(fails?1:0)})();

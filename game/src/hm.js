@@ -67,11 +67,13 @@ const hmAiT=()=>crow('COMPUTER TEAMS IMPROVE',['LOW','NORMAL','HIGH'].map(v=>`<b
 /* v3.43 AGING ON / OFF (lg-std 1.10 / lg-full 1.8: L.rules.age === false). Default ON; QUICK LEAGUE presets OFF. */
 const hmAge=()=>crow('AGING',[[1,'ON'],[0,'OFF']].map(([v,t])=>`<button class="btn xs ${(HOME.age!==false)===!!v?'on':'alt'}" data-act2="age" data-iv="${v}" aria-pressed="${(HOME.age!==false)===!!v}">${t}</button>`).join(''))+`
  <div class="sm nlh">${HOME.age===false?'Off: players keep their age and ratings every season and nobody retires. Upgrades still count.':'On: players grow, peak, decline and retire.'}</div>`;
+/* v3.87 (lg-std 1.11): the playoff-teams number the NEW LEAGUE screen shows (N in "the top N of the ranking") */
+function hmPoN(){try{const r=STD.shapeOf(hmSpec()||'COLLEGE');if(r&&r.ok&&r.shape&&r.shape.po)return r.shape.po}catch(e){}return 12}
 function hmPoOpts(){
  const tg=(act,on,l)=>crow(l,[[0,'OFF'],[1,'ON']].map(([v,t])=>`<button class="btn xs ${(!!on)===!!v?'on':'alt'}" data-act2="${act}" data-iv="${v}" aria-pressed="${(!!on)===!!v}">${t}</button>`).join('')),m=hmOptMsg();
- return tg('rk',HOME.rk,'PLAYOFFS BY RANK')+`<div class="sm nlh">${sc(`THE PLAYOFF TEAMS COME FROM THE ${HOME.lk==='COL'?'TOP 25 ':''}RANKING, NOT FROM THE CONFERENCE STANDINGS.`)}</div>`+
+ return tg('rk',HOME.rk,'PLAYOFFS BY RANK')+`<div class="sm nlh">${sc(`THE PLAYOFF TEAMS ARE THE TOP ${hmPoN()} OF THE ${HOME.lk==='COL'?'TOP 25 ':''}RANKING, NOT THE CONFERENCE STANDINGS.`)}</div>`+
   tg('cpo',HOME.cpo,'CONFERENCE PLAYOFFS')+(HOME.cpo?crow('TEAMS IN EACH',`<button class="btn xs alt" data-cpn="-1" aria-label="FEWER TEAMS IN EACH CONFERENCE PLAYOFF">-</button><b style="min-width:3em;color:#ffd400">${HOME.cpn||4}</b><button class="btn xs alt" data-cpn="1" aria-label="MORE TEAMS IN EACH CONFERENCE PLAYOFF">+</button>`):'')+
-  `<div class="sm nlh">${sc(`EACH CONFERENCE PLAYS ITS OWN PLAYOFF FIRST. THE CONFERENCE CHAMPIONS GO ON TO THE NATIONAL PLAYOFF.${HOME.rk&&HOME.cpo?` EVERY CONFERENCE CHAMPION GETS AN AUTOMATIC SPOT IN THE PLAYOFF, AND THE REST OF THE FIELD IS THE BEST OF THE ${HOME.lk==='COL'?'TOP 25 ':''}RANKING.`:''}`)}</div>`+(m?`<p class="sm" style="color:#ff6b6b" role="alert">${sc(hmEsc(m.toUpperCase()))}</p>`:'')}
+  `<div class="sm nlh">${sc(`EACH CONFERENCE PLAYS ITS OWN PLAYOFF FIRST.${HOME.rk?` THE RESULTS COUNT IN THE RANKING. THE NATIONAL PLAYOFF IS THE TOP ${hmPoN()} OF THE RANKING AFTER THE CONFERENCE PLAYOFFS.`:' THE CONFERENCE CHAMPIONS GO ON TO THE NATIONAL PLAYOFF.'}`)}</div>`+(m?`<p class="sm" style="color:#ff6b6b" role="alert">${sc(hmEsc(m.toUpperCase()))}</p>`:'')}
 function hmNew(){
  if(HOME.qk==null){HOME.qk=rdVis().length===0||styHidden('nlfull');if(HOME.qk)hmQuickApply(true)}   /* v3.40: QUICK LEAGUE is picked for a player with no leagues */   /* v3.46: before the draft is made, so the first QUICK LEAGUE screen shows its 8 teams */
  const sh=hmShape(),L=sh.ok?hmDraft():null,cf=L?lgCfg(L):null,cls=HOME.pl==='CLS',cs=HOME.cs;

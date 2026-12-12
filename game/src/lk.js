@@ -611,8 +611,10 @@ function lnFlush(o){
    if(lnSimMarked(s,cur)){it.st='void';it.e='SIMMED BY COMMISSIONER';continue}
    if(net)continue;
    try{const doc={a:it.a,b:it.b,pa:it.pa,pb:it.pb,uid:c.uid,t:it.t,gi:it.gi},bj=bxFor(s.id,it.s,it.w,it.a,it.b,it.pa,it.pb),sp=lnPath.sub(k.lg,it.s,it.w,k.idx);   /* v2.86: the box of this game rides in the same document (one JSON string); rules without bx refuse it, so it is sent again without */
-    if(bj)doc.bx=bj;
-    try{await c.ad.set(sp,doc)}catch(e0){if(bj&&lnKind(e0)==='denied'){delete doc.bx;await c.ad.set(sp,doc)}else throw e0}
+    if(bj)doc.bx=bj;const rj=typeof rcFor==='function'?rcFor(s.id,it.s,it.w,it.a,it.b,it.pa,it.pb):null;if(rj)doc.rc=rj;   /* v3.89: the recap of this game rides along too (rules without rc refuse it: sent again without it, then without the box) */
+    try{await c.ad.set(sp,doc)}catch(e0){if(lnKind(e0)!=='denied'||!(rj||bj))throw e0;
+     if(rj){delete doc.rc;try{await c.ad.set(sp,doc)}catch(e1){if(bj&&lnKind(e1)==='denied'){delete doc.bx;await c.ad.set(sp,doc)}else throw e1}}
+     else{delete doc.bx;await c.ad.set(sp,doc)}}
     it.st='sent';it.e='';it.n=(it.n|0)+1}
    catch(e){it.n=(it.n|0)+1;if(lnKind(e)==='net'){net=true;it.st='wait'}else{it.st='fail';it.e=lnMsg(e);fails++}}}
   k.queue=k.queue.filter(it=>!(it.k==='sub'&&it.st==='late'));   /* a late result is told once (in the note), then gone */

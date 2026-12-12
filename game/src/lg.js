@@ -302,7 +302,7 @@ function lgSeasonEnd(){
  $('season').innerHTML=`<h1 style="font-size:1.8em">${m[0]}</h1><p>${sc(`${m[1]}`)}</p><p>${sc(`${S.name} ${r.w}-${r.l}${r.t?'-'+r.t:''} - TITLES ${S.champs} - CREDITS ${S.credits}`)}</p>
 ${lgPoLine(L,cf)}${awSeasonHtml()}
  <div class="row">${awOn()?'<button class="btn alt" data-aws="season">SHARE</button>':''}<button class="btn alt" id="bSeaSt">STANDINGS</button>${S.std&&L.poRes&&L.poRes.length?'<button class="btn alt" id="bSeaPo">PLAYOFFS</button>':''}<button class="btn" id="bNext">NEXT SEASON</button></div>`;   /* v3.00: PLAYOFFS opens the standings screen on the playoffs, every result and the champion */
- $('bNext').onclick=newSeason;$('bSeaSt').onclick=()=>lgOpenStand(true);{const h=document.createElement('button');h.className='btn xs alt seh';h.id='bSeaHome';h.textContent='HOME';h.onclick=()=>{try{save()}catch(e){}openHome()};$('season').appendChild(h)}   /* v3.56: a way out without starting the next season */const bp=$('bSeaPo');if(bp)bp.onclick=()=>{lgOpenStand(true);ST.tab='po';lgStand()};show('season')}
+ $('bNext').onclick=newSeason;$('bSeaSt').onclick=()=>lgOpenStand(true);{const h=document.createElement('button');h.className='btn xs alt seh';h.id='bSeaHome';h.textContent='HOME';h.onclick=()=>{try{save()}catch(e){}openHome()};$('season').appendChild(h)}   /* v3.56: a way out without starting the next season */const bp=$('bSeaPo');if(bp)bp.onclick=()=>{lgOpenStand(true);ST.tab='po';lgStand()};rcpSeason();show('season')}   /* v3.89: SEASON RECAP (ai.js) */
 
 /* ----- the league hub ----- */
 function lgHub(){$('hub').innerHTML=hbHub();show('hub');hbPosPaint();bkNag()} /* v1.91: the layout lives in hb.js */
@@ -378,7 +378,7 @@ const LG_KIND={'DIVISION RIVAL':'DIV','OTHER DIVISION':'OTH','CONFERENCE':'CONF'
 const LG_KEYS={st:[['W-L-T','WINS - LOSSES - TIES'],['DIF','POINTS FOR MINUS POINTS AGAINST'],['PF','POINTS FOR'],['PA','POINTS AGAINST'],['CONF','RECORD AGAINST YOUR OWN CONFERENCE'],['STAR','YOUR TEAM'],['MORE','COLUMNS SHOW UP AS THE SCREEN GETS WIDER']],
  sc:[['WK','WEEK OF THE SEASON'],['VS / AT','VS = HOME GAME, AT = AWAY GAME'],['DIV','DIVISION RIVAL'],['CONF','SAME CONFERENCE'],['INT','OTHER CONFERENCE (INTERCONFERENCE)'],['NON','NON-CONFERENCE'],['W / L','YOUR RESULT, YOUR SCORE FIRST'],['NEXT','THE GAME YOU PLAY NEXT']],
  t25:[['UP / DOWN','PLACES GAINED OR LOST SINCE LAST WEEK'],['NEW','WAS NOT IN LAST WEEK\'S RANKING'],['STAR','YOUR TEAM']],
- po:[['IN','STILL ALIVE'],['OUT','ELIMINATED, OR MISSED THE PLAYOFFS'],['(CC)','CONFERENCE CHAMPION'],['STAR','YOUR TEAM']],
+ po:[['IN','STILL ALIVE'],['OUT','ELIMINATED, OR MISSED THE PLAYOFFS'],['STAR','YOUR TEAM']],
  gm:[['STAR','YOUR TEAM'],['SCORE','FIRST TEAM LEFT, SECOND TEAM RIGHT']]};
 const lgPvSeg=()=>`<div class="seg pvs" role="group" aria-label="VIEW"><button type="button" class="sb${lgPv()==='t'?' on':''}" data-st="pvt" aria-pressed="${lgPv()==='t'}">TABLE</button><button type="button" class="sb${lgPv()==='b'?' on':''}" data-st="pvb" aria-pressed="${lgPv()==='b'}">BRACKET</button></div>`;
 function lgStand(){
@@ -416,13 +416,13 @@ function lgStand(){
   const pvNote=!L.po&&L.pv?`<p class="stp pvn">${sc(`CURRENT PICTURE ONLY: THE PLAYOFF FIELD IF THE SEASON ENDED NOW (${L.pv.wk?'AFTER WEEK '+L.pv.wk+' OF '+cf.games:'NO GAMES PLAYED YET'}). IT CHANGES EVERY WEEK AND IS NOT SET UNTIL WEEK ${cf.games} IS PLAYED.`)}</p>`:'';   /* v2.69 */
   if(!L.po&&L.pv&&!L.pv.wk&&!(S&&S.week>0))body=`<p class="stp">The playoff picture starts after week 1.</p>`;   /* v3.37: no 0-0 table before a game is played */
   else if(!L.po&&!L.pv)body=`<p class="stp">${sc(`THE PLAYOFF SEEDS ARE SET AFTER WEEK ${cf.games}.<br>${cf.poTxt}`)}</p>`;
-  else if(lgPv()==='b'&&(brk=lgBracket(L,cf))){body=pvNote+brk+(L.champ!=null?`<p class="stp gold">${sc(`CHAMPION: ${T[L.champ].name}`)}</p>`:'');seg=lgPvSeg()}
+  else if(lgPv()==='b'&&(brk=lgBracket(L,cf))){body=pvNote+brk+(L.champ!=null?`<p class="stp gold">${sc(`CHAMPION: ${T[L.champ].name}`)}</p>`:'')+lgNatLine(L);seg=lgPvSeg()}
   else{if(S&&S.std)seg=lgPvSeg();const P=L.po||L.pv,cfs=P.stage?P.stage==='conf':false;   /* v2.64: a league with conference playoffs shows the conference brackets first, then the national one */
    const sec=(sd,c,al,head,ccm)=>`<section class="sdt${sd.includes(me)?' hot':''}"><h3>${hmEsc(head)}</h3><div class="sdc"><table class="pot"><thead><tr><th class="rk"><span class="vh">SEED</span></th><th class="nm">TEAM</th><th>STATUS</th></tr></thead><tbody>`+
-    sd.map((id,i)=>`<tr${id===me?' class="me"':''}><td class="rk">${i+1}</td>${who(id)}<td>${((col||P.stage)&&(P.cc||[]).includes(id)&&ccm?'(CC) ':'')+(L.champ!=null&&L.po?poFin(id):al[c].includes(id)||L.champ===id?'IN':'OUT')}</td></tr>`).join('')+'</tbody></table></div></section>';
+    sd.map((id,i)=>`<tr${id===me?' class="me"':''}><td class="rk">${i+1}</td>${who(id)}<td>${((col||P.stage)&&(P.cc||[]).includes(id)&&ccm?`<span class="ccl">${hmEsc(String((L.conf[(T[id]&&T[id].conf)|0])||'CONFERENCE').toUpperCase())} CHAMPION</span> `:'')+(L.champ!=null&&L.po?poFin(id):al[c].includes(id)||L.champ===id?'IN':'OUT')}</td></tr>`).join('')+'</tbody></table></div></section>';
    body=pvNote+(P.stage?(cfs?'':sec(P.seeds[0],0,P.alive,'NATIONAL PLAYOFF',true)):P.seeds.map((sd,c)=>sec(sd,c,P.alive,cf.id==='COL'?'12 TEAM PLAYOFF':cf.one?sd.length+' TEAM PLAYOFF':L.conf[c],true)).join(''))+
     (P.stage?P.cs.map((sd,c)=>sec(sd,c,P.aliveC,(L.conf[c]||'')+' PLAYOFF',false)).join(''):'')+
-    poRes()+(L.champ!=null?poChamp():L.po?`<p class="stp">${sc(`NEXT ROUND: ${cf.rnd[L.po.round]||''}`)}</p>`:'')}}
+    poRes()+(L.champ!=null?poChamp():L.po?`<p class="stp">${sc(`NEXT ROUND: ${cf.rnd[L.po.round]||''}`)}</p>`:'')+lgNatLine(L)}}
  else{
   body=poChamp()+poRes()+`<section class="sdt"><h3>WEEK ${L.scores.w} RESULTS</h3><div class="sdc"><table class="gmt"><tbody>`+L.scores.games.map(([a,b,pa,pb,sr])=>`<tr${a===me||b===me?' class="me"':''}>${who(a)}<td class="sc">${pa} - ${pb}${S.lnk&&sr&&sr!=='sim'?' <small>H</small>':''}</td>${who(b)}</tr>`).join('')+'</tbody></table></div></section>'}
  const kb=`<button type="button" class="sb keyb${ST.key?' on':''}" data-st="key" aria-expanded="${!!ST.key}">KEY</button>`;
@@ -431,6 +431,10 @@ function lgStand(){
  /* v2.71 A3: the conference picker, KEY and the sync row of a linked league sit BELOW the table (the table is what you came for); the TABLE / BRACKET switch of PLAYOFFS stays on top because it changes the view */
  const top=ST.tab==='po'&&seg?`<div class="sttool">${seg}</div>`:'',bot=`<div class="sttool stbot">${ST.tab==='po'?'':seg}${kb}</div>`;
  $('stand').innerHTML=`${bare}<div class="stbody">${top}${body}${bot}${key}${lnTag()}</div>`;lgFitSoon()}
+/* v3.87 (lg-std 1.11): a league with playoffs by rank, before its national field is set: the national playoff if the season ended now = the top N of the current ranking */
+function lgNatLine(L){try{const sh=S&&S.std&&S.std.shape;if(!sh||!sh.pr)return'';const P=L.po;if(P&&P.seeds&&P.seeds.length&&!(P.stage==='conf'))return'';
+ const r=(L.t25&&L.t25.r)||[],n=sh.po|0;if(!r.length||!n)return'';
+ return`<p class="stp natl">${sc('NATIONAL PLAYOFF IF THE SEASON ENDED NOW: ')}${r.slice(0,n).map((id,i)=>(i+1)+' '+hmEsc(L.teams[id]?L.teams[id].name:'')).join(', ')}</p>`}catch(e){return''}}
 /* v2.71 A3: team names are never cut with "...". When a name does not fit, the columns go in this order: PA, PF, DIF (then CONF); W-L-T always stays; a name that still does not fit wraps to two lines. */
 const LG_HIDE=['h1','h2','h3','h4'];
 function lgFit(){try{const r=$('stand');if(!r||!r.offsetParent&&!r.getClientRects().length)return;

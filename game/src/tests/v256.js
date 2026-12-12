@@ -1,4 +1,5 @@
 const PPV=require('./ver.js');
+/* v3.88: the last-8 lean (G.mem, memLean) is the computer's reader only at levels 1 and 2 now (from level 3 the tendency book in tn.js reads instead, v388.js), so these checks run at level 2, where the lean is about half as strong as at level 5: the thresholds are halved. */
 /* v2.56 suite (real Chrome): THE DEFENSE NOTICES HOW YOU PLAY. my last 8 snaps (G.mem) lean pickWeighted; a hint line when the lean is strong.
    usage: node v256.js   (about 20 s) */
 const {chromium}=require('playwright');
@@ -12,11 +13,11 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  ok(await p.evaluate(()=>window.__pp.version)===PPV.cur(),'APP_VERSION is 2.56');
  const R=await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('MEM','NFL'),1);pp.S().dcall='KEEP';pp.startGame();
   let g=0;while(pp.G().mode!=='presnap'&&g++<4000)pp.update(.2);
-  const G=pp.G(),S=pp.S(),o={};
+  const G=pp.G(),S=pp.S(),o={};S.diff=2;   /* v3.88: the last-8 lean (G.mem) is the reader only at levels 1 and 2; from level 3 the tendency book reads (v388.js) */
   const ZONE=['c3','c2','t2','c4','c6'],RUNSTOP=['bear','c0','b1','fz','six','sb'],DEEP=['t2','c4','c2','c2m','c6','pv'];
-  const share=(ids,seed,N)=>{Math.random=window.__mb(seed);const rs=G.recs;G.recs=null;let n=0;for(let i=0;i<N;i++)if(ids.includes(pp.pickWeighted().id))n++;G.recs=rs;return n/N};   /* v3.18 test fix: since v3.13 pickWeighted also leans by the situation (defSit); G.recs null turns that off so this suite measures the memory lean alone */
-  const seq=(f,seed)=>{Math.random=window.__mb(seed);const r=[];for(let i=0;i<200;i++)r.push(f().id);return r.join(',')};
-  const D=pp.DEFD.filter(d=>!d.nw),old=()=>{let t=0;for(const s of D)t+=s.w||1;let r=Math.random()*t;for(const s of D){r-=s.w||1;if(r<=0)return s}return D[0]};
+  const share=(ids,seed,N)=>{Math.random=window.__mb(seed);G.rs=seed;const rs=G.recs;G.recs=null;let n=0;for(let i=0;i<N;i++)if(ids.includes(pp.pickWeighted().id))n++;G.recs=rs;return n/N};   /* v3.18 test fix: since v3.13 pickWeighted also leans by the situation (defSit); G.recs null turns that off so this suite measures the memory lean alone */
+  const seq=(f,seed)=>{Math.random=window.__mb(seed);G.rs=seed;const r=[];for(let i=0;i<200;i++)r.push(f().id);return r.join(',')};
+  const D=pp.DEFD.filter(d=>!d.nw),old=()=>{let t=0;for(const s of D)t+=s.w||1;let r=pp.grn()*t;for(const s of D){r-=s.w||1;if(r<=0)return s}return D[0]};   /* v3.93: from the game stream, like pickWeighted */
   const mem=(n,f)=>{G.mem=[];for(let i=0;i<n;i++)G.mem.push(f(i))};
   const P=(d,n)=>['p',d,n||'PLAY '+d],Rn=n=>['r',0,n||'DIVE'];
   const N=6000;
@@ -40,7 +41,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
   mem(8,i=>i<6?P(0,'Q'+i):Rn('W'+i));share(['c3'],1,10);o.h6=G.lh;
   mem(8,i=>i<6?Rn('Q'+i):P(0,'W'+i));share(['c3'],1,10);o.h6r=G.lh;
   /* 8. level 1 leans less than level 10 (eight passes) */
-  mem(8,i=>P(0,'S'+i));const lv={};for(const L of[1,5,10]){S.diff=L;lv[L]=share(ZONE,9,N)}S.diff=5;o.level=lv;
+  mem(8,i=>P(0,'S'+i));const lv={};for(const L of[1,2]){S.diff=L;lv[L]=share(ZONE,9,N)}S.diff=2;o.level=lv;
   /* 9. stacks with the v2.41 blitz lean (BLITZ HAPPY opponent + eight runs: more pressure than either alone) */
   const press=ids=>share(ids,9,N);const PR=['c0','b1','fz','six','sb','bear'];
   G.mem=[];G.psty=pp.persRec(4);const bl0=press(PR);mem(8,i=>Rn('D'+i));const bl8=press(PR);G.psty=undefined;G.mem=[];const pl0=press(PR);o.blitz=[pl0,bl0,bl8];
@@ -50,15 +51,15 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  ok(R.firstSame&&R.firstHint===null,'the first snap of a game (no memory) draws exactly as before: the same 200 picks from one seed, no hint');
  ok(R.twoSame,'with only 2 snaps kept the draws are still exactly as before');
  ok(R.mixSame&&R.mixHint===null,'a mixed caller (run, pass, short, deep, different plays) sees no change and no hint');
- ok(R.zone[1]>R.zone[0]+.04,'eight passes in a row raise the zone share against the ninth: '+f(R.zone[0])+' -> '+f(R.zone[1]));
+ ok(R.zone[1]>R.zone[0]+.02,'eight passes in a row raise the zone share against the ninth: '+f(R.zone[0])+' -> '+f(R.zone[1]));
  ok(R.run[1]>R.run[0]+.04,'eight runs in a row raise the run-stopping share (46 BEAR + pressure): '+f(R.run[0])+' -> '+f(R.run[1]));
  ok(R.deep[1]>R.deep[0]+.04,'eight deep passes raise the two-deep share: '+f(R.deep[0])+' -> '+f(R.deep[1]));
  ok(R.passHint==="THEY'RE EXPECTING THE PASS"&&R.runHint==="THEY'RE EXPECTING THE RUN"&&R.deepHint==="THEY'RE SITTING DEEP",'hints: '+[R.passHint,R.runHint,R.deepHint].join(' | '));
  ok(R.sameHint==="THEY'VE SEEN THAT PLAY"&&R.sameRunHint==="THEY'VE SEEN THAT PLAY",'the same play 3 of the last 4 triggers "THEY\'VE SEEN THAT PLAY" (pass play and run play)');
- ok(R.same[1]>R.same[0]+.08,'the same deep pass play 3 of 4 leans hard to COVER 4 / COVER 6: '+f(R.same[0])+' -> '+f(R.same[1]));
- ok(R.sameRun[1]>R.sameRun[0]+.08,'the same run play 3 of 4 leans hard to 0 BLITZ / 46 BEAR / 6-MAN: '+f(R.sameRun[0])+' -> '+f(R.sameRun[1]));
+ ok(R.same[1]>R.same[0]+.035,'the same deep pass play 3 of 4 leans hard to COVER 4 / COVER 6: '+f(R.same[0])+' -> '+f(R.same[1]));
+ ok(R.sameRun[1]>R.sameRun[0]+.035,'the same run play 3 of 4 leans hard to 0 BLITZ / 46 BEAR / 6-MAN: '+f(R.sameRun[0])+' -> '+f(R.sameRun[1]));
  ok(R.h5===null&&R.h6==="THEY'RE EXPECTING THE PASS"&&R.h6r==="THEY'RE EXPECTING THE RUN",'5 of 8 leans but says nothing; 6 of 8 says it ('+[R.h5,R.h6,R.h6r].join(' | ')+')');
- ok(R.level[1]<R.level[5]&&R.level[5]<R.level[10],'level 1 leans less than level 5 less than level 10 (zone share after eight passes '+f(R.level[1])+' / '+f(R.level[5])+' / '+f(R.level[10])+')');
+ ok(R.level[1]<R.level[2],'level 1 leans less than level 2 (zone share after eight passes '+f(R.level[1])+' / '+f(R.level[2])+'; v3.88: from level 3 the tendency book reads instead)');
  ok(R.blitz[2]>R.blitz[1]+.03&&R.blitz[1]>R.blitz[0]+.03,'stacks with the v2.41 blitz lean: pressure share no memory '+f(R.blitz[0])+', BLITZ HAPPY '+f(R.blitz[1])+', BLITZ HAPPY + eight runs '+f(R.blitz[2]));
  /* real snaps: memory is written at the snap, the hint is gone at the snap, resets with a new game, rides in the snapshot, never in the save, never online */
  const S2=await p.evaluate(()=>{const pp=window.__pp,o={};pp.lgNew(pp.lgMake('REAL','NFL'),1);pp.startGame();let g=0;while(pp.G().mode!=='presnap'&&g++<4000)pp.update(.2);
@@ -75,7 +76,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
   let g2=0;while(pp.G().mode!=='presnap'&&g2++<4000)pp.update(.2);
   pp.OL.on=true;pp.G().mem=[['p',0,'A'],['p',0,'A'],['p',0,'A'],['p',0,'A'],['p',0,'A'],['p',0,'A']];const l=pp.memLean();pp.memAdd('pass');o.online=[l,pp.G().mem.length];pp.OL.on=false;
   /* draw: the presnap overlay draws with a hint without an error */
-  pp.G().mem=[['p',0,'A'],['p',0,'B'],['p',0,'C'],['p',0,'D'],['p',0,'E'],['p',0,'F'],['p',0,'G'],['p',0,'H']];pp.setPresnap();o.lh=pp.G().lh;pp.render();pp.render();
+  pp.S().diff=2;pp.G().mem=[['p',0,'A'],['p',0,'B'],['p',0,'C'],['p',0,'D'],['p',0,'E'],['p',0,'F'],['p',0,'G'],['p',0,'H']];pp.setPresnap();o.lh=pp.G().lh;pp.render();pp.render();
   return o});
  ok(S2.new,'a new game starts with an empty memory');
  ok(S2.afterSnap[0]===4&&S2.afterSnap[1]==='p'&&S2.afterSnap[2]===null,'a snap adds itself to the memory and the hint is gone ('+JSON.stringify(S2.afterSnap)+')');

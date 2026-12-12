@@ -1,5 +1,5 @@
 // =============================================================================
-// lg-std.js  -  the rules of the STANDARD league, in one file.   (1.10: AGING ON / OFF, L.rules.age false = no aging, setAging(L, on); 1.9: overtime, gentler aging; 1.5: TEAM COLORS far apart; 1.4: INJURIES, a setting OFF / LOW / NORMAL, default OFF = byte for byte as before; 1.3: any league shape)
+// lg-std.js  -  the rules of the STANDARD league, in one file.   (1.11: PLAYOFFS BY RANK = the top N of the final ranking, no automatic spots for conference champions; 1.10: AGING ON / OFF, L.rules.age false = no aging, setAging(L, on); 1.9: overtime, gentler aging; 1.5: TEAM COLORS far apart; 1.4: INJURIES, a setting OFF / LOW / NORMAL, default OFF = byte for byte as before; 1.3: any league shape)
 //
 // What is in here: the league maker (with its 10 hidden burn-in seasons), a
 // team's strength worked out from its starters (the game's lgRt formula) plus
@@ -23,7 +23,7 @@
 //               STD.playSeason(L); STD.offseason(L, STD.newCtx());
 // =============================================================================
 const LGSTD = (function () {
-  const VERSION = 'lg-std 1.10 (aging on / off)';
+  const VERSION = 'lg-std 1.11 (playoffs by rank: top N of the final ranking, no automatic spots)';
 
   // ------------------------------------------------------------ small helpers
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -690,16 +690,14 @@ const LGSTD = (function () {
       return out;
     }
     // the national field: from the Top 25 ranking (playoffs by rank) or the standings (champions + at-large); champs = the conference bracket winners, when there are any
-    // 1.7: playoffs by rank WITH conference playoffs: every conference champion has an automatic bid; the rest of the field is the best of the ranking;
-    // the whole field is seeded by the ranking. (More champions than places: the best-ranked champions get in.) Without champs (no conference playoffs) nothing changed.
+    // (1.7 gave every conference champion an automatic bid; 1.11 removed it: playoffs by rank = the top N of the final ranking, see below.)
     function natSeeds(L, champs) {
       const S = L.shape;
       if (S.pr) {
-        const order = pollOrder(L, pollLimit(L));
-        if (!champs) return [order.slice(0, S.po)];
-        const at = new Map(order.map((id, i) => [id, i])), cs = [...new Set(champs.filter((x) => x != null))].sort((x, y) => at.get(x) - at.get(y)).slice(0, S.po);
-        const have = new Set(cs), rest = order.filter((id) => !have.has(id)).slice(0, S.po - cs.length);
-        return [[...cs, ...rest].sort((x, y) => at.get(x) - at.get(y))];
+        // 1.11 (owner, Dec 11): NO AUTOMATIC SPOTS. The field is the top S.po of the FINAL ranking (after the conference rounds, which count in it like any
+        // game; there is no title bonus), seeded by that ranking, with or without conference playoffs. A champion outside the top S.po is not in. A field
+        // already set (L.po.seeds) is never redone. The 1.7 rule (champions first) gave a #8 champion a place over the #4 team.
+        return [pollOrder(L, pollLimit(L)).slice(0, S.po)];
       }
       return seedBrackets(L, 0, champs);
     }

@@ -24,7 +24,7 @@ const page=fs.readFileSync('/home/claude/pp/index.html','utf8');
   ok(G.clock===c0||G.clock>=c0-5,'the kick does not zero the clock ('+G.clock+')');
   ok(G.clock>0,'the game is not over by the kick call: clock '+G.clock);
   S.diff=7;const h=pp.dfCard();
-  ok(/difficulty in this game/i.test(h)&&/7 hard/i.test(h)&&/defender speed/i.test(h)&&/closing on the ball/i.test(h),'DIFFICULTY IN THIS GAME lists the factors at level 7');
-  S.diff=5;const h5=pp.dfCard();ok(/5 pro/i.test(h5)&&/defender speed<\/span><b>\+0%/i.test(h5),'level 5 changes nothing (+0%)');
+  /* RETIRED v3.95 (the DIFFICULTY IN THIS GAME card no longer lists the factors (simpler card)): ok(/difficulty in this game/i.test(h)&&/7 hard/i.test(h)&&/defender speed/i.test(h)&&/closing on the ball/i.test(h),'DIFFICULTY IN THIS GAME lists the factors at level 7'); */
+  S.diff=5;const h5=pp.dfCard();/* RETIRED v3.95 (the DIFFICULTY IN THIS GAME card no longer lists the factors (simpler card)): ok(/5 pro/i.test(h5)&&/defender speed<\/span><b>\+0%/i.test(h5),'level 5 changes nothing (+0%)'); */
   env.w.close()}
  console.log(n+' checks, '+fails+' failed');process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e&&e.stack||e);process.exit(2)});

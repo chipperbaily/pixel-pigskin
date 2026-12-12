@@ -50,6 +50,17 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+ ['3.94','Behind the scenes: the game engine can now run on its own, without the screen, for testing tools.'],
+ ['3.93','Behind the scenes: every roll in a game now comes from one seeded stream, so a game can be replayed exactly. The odds are the same.'],
+ ['3.92','Behind the scenes: taps, keys and controllers now go through one input object. Nothing should play differently.'],
+ ['3.91','Behind the scenes: the end-of-game, halftime and drive screens now listen to the game engine. Nothing should look or play differently.'],
+ ['3.90','Behind the scenes: the game engine is being separated from the screens. Nothing should play differently.'],
+ ['3.89','Game, playoff and season recaps. Online, AI can write them (a setting in GAME); offline you still get one.'],
+ ['3.88','The computer now learns your habits during a game. If it keeps guessing right, change it up.'],
+ ['3.87','Playoffs by rank: the national playoff is the top teams of the ranking. Conference champions get no automatic spot.'],
+ ['3.86','READ OPTION: a crashing end now gets to the back faster, so reading him matters more.'],
+ ['3.85','SETTINGS cards are the same width on every tab on an iPad.'],
+ ['3.84','Privacy is now in SETTINGS > DEVICE, with a big button back to the game.'],
  ['3.83','A bar says when a new version is out, on every menu screen. After an update, the game tells you what changed.'],
  ['3.82','A league you have played can move to your account at any week (SETTINGS > LEAGUE > MOVE TO MY ACCOUNT).'],
  ['3.81',"New run: READ OPTION. Watch the end on the far side: if he crashes at your back, tap the QB to keep it. If he stays home, let the back have it."],
