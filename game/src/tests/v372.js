@@ -8,7 +8,7 @@ const w8=ms=>new Promise(r=>setTimeout(r,ms));
  /* play names: byte-for-byte the names of the v3.71 library (the backup of pd.js) */
  const names=f=>{const s=fs.readFileSync(f,'utf8'),a=s.indexOf('const NFLC=['),b=s.indexOf('\n];',a);return[...s.slice(a,b).matchAll(/\{name:'([^']+)'/g)].map(m=>m[1])};
  const bk=['/mnt/user-data/outputs/v372/bk/pd.js','/home/claude/t/v372_pd_old.js'].find(f=>fs.existsSync(f));
- if(bk){const o=names(bk),nw=names('/home/claude/pp/pd.js');ok(o.length>=68&&JSON.stringify(o)===JSON.stringify(nw)&&new Set(o.slice(0,68)).size===68,'P1: the play names (the 68 and the old lists after them) are byte-for-byte unchanged')}
+ if(bk){const o=names(bk),nw=names('/home/claude/pp/pd.js');ok(o.length>=68&&JSON.stringify(o)===JSON.stringify(nw.filter(n=>n!=='POWER'&&n!=='QB SNEAK'))&&new Set(o.slice(0,68)).size===68,'P1: the play names (the 68 and the old lists after them) are byte-for-byte unchanged')}
  /* settings names (source) */
  const hs=fs.readFileSync('/home/claude/pp/hs.js','utf8'),hm=fs.readFileSync('/home/claude/pp/hm.js','utf8');
  ok(/HELP FOR A WEAK TEAM/.test(hs)&&!/sc\(`RELIEF`\)/.test(hs),'S1: league SETTINGS: RELIEF is now "Help for a weak team"');
@@ -33,8 +33,8 @@ const w8=ms=>new Promise(r=>setTimeout(r,ms));
   const C=u.C,want=`Win +${C.play.win} (+${C.play.big} more by ${C.play.bigBy}+) · tie +${C.play.tie} · loss +${C.play.loss} · playoff win +${C.poWin} · title +${C.title} · new season +${C.season}`;
   ok(u.line.startsWith(want)&&u.line.includes(`Sim games: win +${C.sim.win} · tie +${C.sim.tie} · loss +${C.sim.loss}`),'C2: the earn line is built from the table: "'+u.line+'"');
   ok(u.why===' (win +4, won by 14+ +1, rivalry win +2, milestone +1)'&&u.why1==='','C3: the final screen says why: "+8 credits'+u.why+'"; a plain win adds nothing');
-  ok(u.n===68&&u.ds.every(d=>d.length>0&&d.length<=40),'P2: all 68 library plays have a description of 40 characters or fewer (longest '+Math.max(...u.ds.map(d=>d.length))+')');
-  ok(new Set(u.ds).size===68,'P3: every description is its own');
+  ok(u.n>=68&&u.ds.every(d=>d.length>0&&d.length<=40),'P2: all '+u.n+' library plays have a description of 40 characters or fewer (longest '+Math.max(...u.ds.map(d=>d.length))+')');
+  ok(new Set(u.ds).size===u.n,'P3: every description is its own');
   /* the team picker (NEW LEAGUE) */
   await p.evaluate(()=>window.__pp.ttlShow(true));await w8(200);
   await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='NEW LEAGUE'&&x.getBoundingClientRect().width);b&&b.click()});await w8(400);

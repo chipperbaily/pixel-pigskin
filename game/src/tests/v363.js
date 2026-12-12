@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
 (async()=>{
  const src=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/APP_VERSION="3\.(6[3-9])"/.test(src),'0: version 3.63 or newer');
+ ok(/APP_VERSION="3\.(6[3-9]|[7-9]\d)"/.test(src),'0: version 3.63 or newer');
  ok(!/function drawDefCard\b/.test(src),'drawDefCard is not in the game');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1')});

@@ -10,13 +10,13 @@ const presnap=(E)=>{const pp=E.pp;let g=0;while(pp.G()&&pp.G().mode!=='presnap'&
 const cust=(nm,d)=>({name:nm,p:[0,1,2,3,4].map(k=>({x:-1,y:5+k*6,t:'go',d:d||9,f:0}))});
 (async()=>{
  {const E=boot(),{pp,w,errs}=E,doc=w.document,S=pp.S();presnap(E);
-  const L=S.plays;ok(L.length===68,'0: the book is the 68-play library');
+  const L=S.plays;ok(L.length===70,'0: the book is the 68-play library');
   /* 1: types and groups on all 62 */
   const T={},F={};let mx=0;for(const p of L){const t=pp.playType(p),g=pp.formGroup(p);T[t]=(T[t]||0)+1;F[g]=(F[g]||0)+1;if(pp.playMax(p))mx++}
   console.log('types',JSON.stringify(T),'MAX',mx,'groups',JSON.stringify(F));
   ok(['QUICK','MIDDLE','DEEP','SIDELINE','SCREEN'].every(k=>T[k]>0&&T[k]<=35)&&mx>0,'1: every type has plays, none more than 35 ('+JSON.stringify(T)+' MAX '+mx+')');
-  ok(Object.values(T).reduce((a,b)=>a+b,0)===68&&T.SCREEN===4&&T.SIDELINE===7&&T.RUN===4&&mx===3,'1: 68 plays typed once each; SCREEN 4, SIDELINE 7 (6 + PA SEAMS), RUN 4, MAX 3 (a run or PA play is never MAX)');
-  ok(F.BASE===26&&F.TRIPS===17&&F.SPREAD===10&&F.HEAVY===5&&F.BACKS===10&&!F.OTHER,'1: formation groups BASE 26 (20 + the 6), TRIPS 17, SPREAD 10, HEAVY 5, BACKS 10, OTHER 0');
+  ok(Object.values(T).reduce((a,b)=>a+b,0)===70&&T.SCREEN===4&&T.SIDELINE===7&&T.RUN===6&&mx===3,'1: 68 plays typed once each; SCREEN 4, SIDELINE 7 (6 + PA SEAMS), RUN 4, MAX 3 (a run or PA play is never MAX)');
+  ok(F.BASE===28&&F.TRIPS===17&&F.SPREAD===10&&F.HEAVY===5&&F.BACKS===10&&!F.OTHER,'1: formation groups BASE 28 (20 + the 6 + POWER and QB SNEAK), TRIPS 17, SPREAD 10, HEAVY 5, BACKS 10, OTHER 0');
   const by=n=>L.find(p=>p.name===n);
   ok(['MAX POST DIG','MAX SHOT','MAX LEVELS'].every(q=>pp.playMax(by(q)))&&['BUBBLE SCREEN','SPLIT SCREEN','2TE RB SCREEN','BUNCH SCREEN'].every(q=>pp.playType(by(q))==='SCREEN'&&!pp.playMax(by(q))),'1: the 3 MAX plays carry the MAX tag; the 4 screens are SCREEN and not MAX');
   ok(L.every(p=>pp.formGroup(pp.flipPlay(p))===pp.formGroup(p)&&pp.playType(pp.flipPlay(p))===pp.playType(p)),'1: a flipped play keeps its type and group');
@@ -45,20 +45,20 @@ const cust=(nm,d)=>({name:nm,p:[0,1,2,3,4].map(k=>({x:-1,y:5+k*6,t:'go',d:d||9,f
   const PF=pp.PF;const shown=()=>[...doc.querySelectorAll('#pcs .pgrid button.pc')].map(b=>S.plays[+b.dataset.p].name);
   pp.openCalls();
   const tap=k=>{doc.querySelector('#pcs [data-pf="'+k+'"]').click()};
-  ok(!doc.querySelector('#pcs .pfh b')&&doc.querySelector('#pcs .pfh span').textContent==='68 SHOWN','4: header 68 SHOWN (v3.46: the tab names the list, no second ALL PLAYS)');
+  ok(!doc.querySelector('#pcs .pfh b')&&doc.querySelector('#pcs .pfh span').textContent==='70 SHOWN','4: header 68 SHOWN (v3.46: the tab names the list, no second ALL PLAYS)');
   ok([...doc.querySelectorAll('#pcs .pfc button')].map(b=>b.textContent).join()==='ALL,QUICK,MID,DEEP,SIDE,SCREEN,RUN,MAX','4: one row of 8 type chips');
   ok([...doc.querySelectorAll('#pcs .pff button')].length===3&&/^FORMATION: ALL/.test(doc.querySelector('#pcs .pff button').textContent),'4: one row FORMATION, FAVS, MINE');
-  ok(shown().length===68,'4: no filter: all 68 tiles');
+  ok(shown().length===70,'4: no filter: all 68 tiles');
   for(const t of ['QUICK','MIDDLE','DEEP','SIDELINE','SCREEN']){tap('ty:'+t);const s=shown();ok(s.length===T[t]&&s.every(q=>pp.playType(by(q))===t)&&+doc.querySelector('#pcs .pfh span').textContent.split(' ')[0]===T[t],'4: '+t+' chip shows '+T[t])}
   tap('ty:MAX');ok(shown().length===3,'4: MAX chip shows 3');
-  tap('ty:ALL');ok(shown().length===68,'4: ALL chip clears');
+  tap('ty:ALL');ok(shown().length===70,'4: ALL chip clears');
   tap('fo');const opts=[...doc.querySelectorAll('#pcs .pfl button')].map(b=>b.textContent);
-  ok(opts.join()==='ALL 68,BASE 26,TRIPS 17,SPREAD 10,HEAVY 5,BACKS 10,OTHER 0','4: FORMATION list: ALL and 6 groups with counts ('+opts.join()+')');
+  ok(opts.join()==='ALL 70,BASE 28,TRIPS 17,SPREAD 10,HEAVY 5,BACKS 10,OTHER 0','4: FORMATION list: ALL and 6 groups with counts ('+opts.join()+')');
   tap('fg:TRIPS');ok(shown().length===17&&!doc.querySelector('#pcs .pfl')&&/FORMATION: TRIPS/.test(doc.querySelector('#pcs .pff button').textContent),'4: TRIPS: 17 tiles, list closes, button names the group');
   tap('ty:QUICK');const both=shown();ok(both.every(q=>pp.formGroup(by(q))==='TRIPS'&&pp.playType(by(q))==='QUICK')&&both.length===L.filter(p=>pp.formGroup(p)==='TRIPS'&&pp.playType(p)==='QUICK').length,'4: filters AND ('+both.length+' QUICK TRIPS)');
   tap('ty:ALL');tap('fav');const fv=shown();ok(fv.length===1&&fv[0]===L[3].name&&doc.querySelectorAll('#pcs .pgrid .star.on').length===1,'4: FAVS shows only the starred play and the tile has a star');
   tap('mine');ok(/NO PLAYS - TAP ALL/.test(doc.getElementById('pcs').textContent),'4: nothing matches: NO PLAYS - TAP ALL');
-  tap('ty:ALL');ok(shown().length===68&&!PF.fav&&!PF.mine&&PF.fg==='ALL','4: ALL brings every play back');
+  tap('ty:ALL');ok(shown().length===70&&!PF.fav&&!PF.mine&&PF.fg==='ALL','4: ALL brings every play back');
   S.plays.push(cust('MY THREE'));pp.openCalls&&0;pp.PCS.on=false;doc.querySelector('#pcs [data-a="close"]').click();pp.openCalls();tap('mine');ok(shown().join()==='MY THREE','4: MINE shows the designed play');tap('ty:ALL');
   /* 5: filters change the grid only: suggestions, default call and RANDOM are the same with filters set */
   const t3=pp.sugTop3().map(c=>c.p.name).join();
@@ -76,7 +76,7 @@ const cust=(nm,d)=>({name:nm,p:[0,1,2,3,4].map(k=>({x:-1,y:5+k*6,t:'go',d:d||9,f
  {const E=boot(),{pp,w,errs}=E,doc=w.document,S=pp.S();presnap(E);
   pp.openBook();const bk=()=>doc.getElementById('book');
   const cards=()=>[...bk().querySelectorAll('.bkw')];
-  ok(!!bk().querySelector('.bkfl .pfc')&&!!bk().querySelector('.bkfl .pff')&&cards().length===68,'7: BOOK > OFFENSE: the two filter rows above the list, 68 plays');
+  ok(!!bk().querySelector('.bkfl .pfc')&&!!bk().querySelector('.bkfl .pff')&&cards().length===70,'7: BOOK > OFFENSE: the two filter rows above the list, 68 plays');
   ok(cards().every(c=>c.querySelector('.bkf')&&/^(QUICK|MID|DEEP|SIDE|SCREEN|RUN) - (BASE|TRIPS|SPREAD|HEAVY|BACKS|OTHER)( \+ MAX)?( \+ PA)?$/.test(c.querySelector('.bkt').textContent)),'7: each play has a star button and a TYPE - FORMATION label');
   const lab=n=>cards().find(c=>c.querySelector('b').textContent===n).querySelector('.bkt').textContent;
   ok(lab('MAX POST DIG')===pp.playTag(S.plays.find(p=>p.name==='MAX POST DIG'))&&/ \+ MAX$/.test(lab('MAX POST DIG')),'7: a MAX play reads "... + MAX" ('+lab('MAX POST DIG')+')');
@@ -87,7 +87,7 @@ const cust=(nm,d)=>({name:nm,p:[0,1,2,3,4].map(k=>({x:-1,y:5+k*6,t:'go',d:d||9,f
   pp.openCalls&&0;
   ok(pp.PF.ty==='SCREEN','7: the filter state is the one the call sheet uses');
   bk().querySelector('[data-pf="ty:ALL"]').click();bk().querySelector('[data-pf="fav"]').click();ok(cards().length===1,'7: FAVS filter: 1');
-  bk().querySelector('[data-pf="ty:ALL"]').click();ok(cards().length===68,'7: ALL clears');
+  bk().querySelector('[data-pf="ty:ALL"]').click();ok(cards().length===70,'7: ALL clears');
   /* scroll kept on star */
   const sc=bk().querySelector('.bkscroll');sc.scrollTop=400;cards()[20].querySelector('.bkf').click();ok(bk().querySelector('.bkscroll').scrollTop===400,'7: scroll stays put after a star tap');
   /* tap a card: still selects, nothing else changes */

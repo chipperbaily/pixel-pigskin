@@ -18,7 +18,7 @@ X.NFLC.forEach((q,qi)=>{
   if(nm.length>NMAX||nm!==nm.toUpperCase().replace(/[^A-Z0-9 \-]/g,''))why('name rule');
   if(!Array.isArray(q.p)||q.p.length!==5)return why('not 5 players');
   X.S().plays=[q];X.DS.i=0;
-  if(q.run){const r=q.run;if(!(['dive','toss','draw','jet'].includes(r.k)&&r.c>=0&&r.c<=4&&Array.isArray(r.h)&&r.h.length===2&&isFinite(r.h[0])&&isFinite(r.h[1])))why('run field');else if(q.p[r.c].t!=='run'||q.p.filter(z=>z.t==='run').length!==1)why('the carrier must be the one run route')}
+  if(q.run){const r=q.run;if(!(['dive','toss','draw','jet','power','sneak'].includes(r.k)&&r.c>=(r.k==='sneak'?-1:0)&&r.c<=4&&Array.isArray(r.h)&&r.h.length===2&&isFinite(r.h[0])&&isFinite(r.h[1])))why('run field');else if(r.c<0?q.p.some(z=>z.t==='run'):(q.p[r.c].t!=='run'||q.p.filter(z=>z.t==='run').length!==1))why('the carrier must be the one run route (none when the QB carries)')}
   else if(q.p.some(z=>z.t==='run'))why('run route without a run field');
   if(q.pa!==undefined&&q.pa!==1)why('pa field');
   q.p.forEach((s,i)=>{
@@ -32,5 +32,5 @@ X.NFLC.forEach((q,qi)=>{
   });
 });
 console.log('plays',N,'unique names',names.size,'MAXP',X.MAXP(),'seed',X.seedPlays().length);
-if(N!==68)bad.push('count '+N);
-console.log(bad.length?'FAIL\n'+bad.join('\n'):'ALL 68 VALID');process.exit(bad.length?1:0);
+if(N!==70)bad.push('count '+N);
+console.log(bad.length?'FAIL\n'+bad.join('\n'):'ALL 70 VALID');process.exit(bad.length?1:0);

@@ -8,7 +8,7 @@
    phase meaning: pick = the defense (st.po is the OFFENSE) must pick; play = the pick is in, the offense is playing the snap; pat = offense chooses XP or two; half = halftime shown by st.po. ---------- */
 const OL_GONE=60000;   /* v3.58: one minute of nothing heard: YOUR FRIEND MAY HAVE LEFT (WAIT / LEAVE) */
 const OL_KEY='pixelPigskin.room',OL_URL='https://chipperbaily.github.io/pixel-pigskin/',OL_TTL=11.8*3600e3,OL_PICK=30,OL_PING=20000,OL_AWAY=30000,OL_NOPICK=45000,OL_CONN=10000; /* v2.97: OL_AWAY is the one 'nothing heard from the other phone' limit (the STILL WAITING line); OL_CONN is how long CONNECTING may show */
-const OL={on:false,code:'',seat:'',uid:'',exp:0,room:null,n:-1,s:0,snap:0,fp:'h',q:[],pumping:false,unsub:null,seq:0,off:false,rcSeen:0,rcPend:null,rcBusy:false,force:false,go:false,
+const OL={sl:0,on:false,code:'',seat:'',uid:'',exp:0,room:null,n:-1,s:0,snap:0,fp:'h',q:[],pumping:false,unsub:null,seq:0,off:false,rcSeen:0,rcPend:null,rcBusy:false,force:false,go:false,
  vk:'',vAt:0,pickAt:0,seen:{t:0,at:0},hbAt:0,tm:null,busy:false,pre:'',lc:0,over:false,fin:false,routed:false,wcount:0,early:0,wd:false,bk:0,bnSeen:'',ap:{}}; /* t2: early = the snap counter I went to the field for before the pick; wd = still waiting for the defense's pick (snap locked); bk = banner counter; bnSeen = last link banner shown (s:k) */
 const olO=()=>OL.seat==='h'?'g':'h';
 /* ---------- v2.96 ONLINE LOG (for the problem report; no game behavior changes) ----------
@@ -191,7 +191,7 @@ function olStart(d){ /* build the throwaway league and the game, with no banner 
  OL.rcSeen=d.st.s>1&&d.rc?d.rc.s:0;updCtl();olChip(OL.off)}
 function olSnapGo(d){ /* I have the ball and the pick is in: apply the state and play it as a normal pre-snap */
  const st=d.st;OL.wd=false;OL.snap=st.s;if(st.s>OL.s){olApply(st);OL.s=st.s;olgSt(st,'APPLY',d.phase)}
- DEFFORCE=d.pk&&d.pk.s===st.s&&typeof d.pk.d==='string'&&d.pk.d?d.pk.d:null;
+ {const pd=slDec(d.pk&&d.pk.s===st.s&&typeof d.pk.d==='string'?d.pk.d:'');DEFFORCE=pd.id||null;OL.sl=pd.sl}   /* v3.76: the pick may carry the slant (one letter after the scheme id) */
  OL.vk='';show(null);OL.go=true;try{setPresnap()}finally{OL.go=false;DEFFORCE=null}}
 /* ----- routing ----- */
 function olRoute(){
@@ -224,7 +224,7 @@ function olRecap(rc,d){
   if(rc.k==='toss'){t='COIN TOSS';sb=(st.fp===OL.seat?'YOU':G.opp.name)+' RECEIVE'+(st.fp===OL.seat?'':'S')+' THE OPENING KICK'}
   else{const c=Object.assign({},rc);t=olTxt(c.bt,40);sb=olTxt(c.bs,90).replace(/OPPONENT BALL/g,'YOUR BALL').replace(/OPPONENT \+2/g,'YOUR TEAM +2');
    if(c.kind!=='pick6'&&!/YOUR/.test(sb)&&sb.indexOf('\n')<0)sb=G.opp.name.slice(0,16)+(sb?' - '+sb:'');
-   for(const k of['s','bt','bs','bc','k'])delete c[k];G.recap=c;RC_SHOW=true;OL.force=true}
+   for(const k of['s','bt','bs','bc','k'])delete c[k];c.dview=1;G.recap=c;RC_SHOW=true;OL.force=true}   /* v3.79: dview = the defense phone reads it (YOUR SLANT GUESSED ...) */
  }catch(e){}
  OL.rcBusy=true;OL.vk='';show(null);try{formation();cam.x=camTarget()}catch(e){}
  showBanner(t||'NEXT PLAY',sb,1.4,()=>{OL.rcBusy=false;OL.force=false;G.recap=null;olRoute()},olHex(rc.bc)?rc.bc:'#ffd400')}
@@ -245,13 +245,13 @@ function olOT(){ /* overtime: the engine gives the ball to me; online a coin fli
  G.ot=true;G.clock=60;showBanner('OVERTIME!','SUDDEN DEATH - '+G.opp.name+' GET THE BALL',2.4,()=>oppPossession(25),'#ffd400');return true}
 /* the defense phone's pick (the v1.83 pick screen; AUTO = the game picks) */
 function olPicked(){
- if(!DC.on)return;DC.on=false;const sel=DC.sel,vm=/^pick:(\d+)d$/.exec(OL.vk||''),s=vm?+vm[1]:OL.room.st.s,d=sel==='auto'?dcAutoPick():String(sel).slice(0,8);   /* v3.59: the AUTO pick shown on the screen (drawn when it opened), also when the 30 s timer runs out */ /* t3: AUTO is decided on this phone (a weighted random scheme), so the pick is always a real scheme and this phone can show it */
+ if(!DC.on)return;DC.on=false;const sel=DC.sel,vm=/^pick:(\d+)d$/.exec(OL.vk||''),s=vm?+vm[1]:OL.room.st.s,d0=sel==='auto'?dcAutoPick():String(sel).slice(0,8),d=slEnc(d0,DC.sl|0);DC.sl=0;   /* v3.76: the slant goes with the call */   /* v3.59: the AUTO pick shown on the screen (drawn when it opened), also when the 30 s timer runs out */ /* t3: AUTO is decided on this phone (a weighted random scheme), so the pick is always a real scheme and this phone can show it */
  
  G.dcLast=sel==='auto'?null:sel;show(null);G.mode='olwait';
  olSend({w:'PK',fn:cur=>{if(!cur.st||cur.phase==='over'||cur.st.s>s||cur.phase==='play')return{r:'done'};if(cur.st.s<s||cur.phase!=='pick')return{r:'stale'};
   const up={phase:'play',pk:{s,d}};up['seats.'+OL.seat+'.t']=Date.now();return{up}}});
  OL.snap=s;OL.hbAt=Date.now();OL.pAt=Date.now();lkEvSend({n:'PK',s,d}); /* t2: the pick goes over the link at the same moment as the room write */
- if(lkUp()&&lvPre(s)){lvDefOv(d);return} /* t2: the field (pre-snap stream) instead of the text frame */
+ if(lkUp()&&lvPre(s)){lvDefOv(d0);return} /* t2: the field (pre-snap stream) instead of the text frame */
  olWatchView('play:'+s+'d','IS RUNNING THE PLAY')}
 function olPickFor(){ /* offense side, after 45 s of no pick: play it with AUTO, nothing is written for the other phone */
  const d=OL.room;if(!d||d.phase!=='pick'||d.st.po!==OL.seat)return;olLog('PICK FOR THEM','USED, SNAP '+d.st.s);
@@ -599,7 +599,7 @@ function olEarly(st,key){
  LK.preSig=null;LK.preAcc=1;lkStatus();return true}
 function olEarlyPk(d,s){ /* the pick is in (link or room): the real defense, its look with the usual disguise rules; the offense and the play it chose stay as they are */
  if(!(OL.wd&&OL.early===s&&G&&G.online&&G.mode==='presnap'))return false;
- OL.wd=false;DEFFORCE=d?String(d).replace(/[^a-zA-Z0-9]/g,'').slice(0,8):null;
+ OL.wd=false;{const pd=slDec(d?String(d).replace(/[^a-zA-Z0-9]/g,'').slice(0,8):'');DEFFORCE=pd.id||null;OL.sl=pd.sl}
  try{G.def=pickDef();G.look=pickLook(G.def);alignDef()}finally{DEFFORCE=null}
  LK.preSig=null;LK.preAcc=1;updCtl();lkStatus();return true}
 /* --- applying what comes over the link, as a room update that does not touch the room counter n; the real room copy arriving later finds everything already done --- */

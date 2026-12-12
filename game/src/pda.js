@@ -134,6 +134,7 @@ function usgScr(id){try{if(!id)return;usgInc(USG.scr||(USG.scr={}),String(id).sl
 function usgFlush(){try{const m=USG.scr;if(!m||!Object.keys(m).length)return;USG.scr={};usgEdit(o=>{for(const k in m)usgInc(o.scr,k,m[k])})}catch(e){}}
 try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')usgFlush()})}catch(e){}
 function usgUp(kind,cost,before,after){usgEdit(o=>{const k=String(kind).slice(0,24),a=o.up[k]||(o.up[k]=[0,0,0,0]);a[0]++;a[1]+=cost|0;a[2]+=+before||0;a[3]+=+after||0})}
+function usgSlant(){try{if(G&&!G.tut&&G.slant)usgEdit(o=>{const r=o.sl||(o.sl={n:0,m:0});r.n++;if(G.dfo)r.m++})}catch(e){}}   /* v3.76: slants called (MINE = mine in DEFENSE ONLY) */
 function usgSnapOwn(){try{if(G&&!G.dfo&&!G.tut&&G.rn&&G.play&&(G.play.type==='run'||G.play.type==='pass'&&G.rn.k==='draw'))usgEdit(o=>{const r=o.rg||(o.rg={n:0,g:0});r.n++;if(G.rn.g!=null)r.g++});   /* v3.69: run snaps, and how many had a gap picked */
  const cp=REC_CP;if(!cp||!G||G.dfo||G.tut)return;const own=pbMine(cp);usgEdit(o=>usgInc(o.pb,own?'own':'lib'))}catch(e){}}
 try{addEventListener('keydown',()=>{USG.ctl='keyboard'},true);addEventListener('pointerdown',e=>{USG.ctl=e.pointerType==='mouse'?'mouse':'touch'},true);addEventListener('gamepadconnected',()=>{USG.ctl='gamepad'})}catch(e){}
@@ -154,6 +155,7 @@ function usgReport(){const o=usgGet(),L=[];{const m=USG.scr||{};for(const k in m
  let nb='?';try{nb=S&&S.plays?S.plays.length:pbList().length}catch(e){}
  const sn=o.pb.own+o.pb.lib;L.push(' PLAYBOOK: DESIGNED '+o.pb.nw+', EDITS '+o.pb.ed+', PLAYS IN THE BOOK '+nb+', SNAPS FROM OWN PLAYS '+o.pb.own+' OF '+sn+(sn?' ('+Math.round(o.pb.own*100/sn)+'%)':''));
  {const r=o.rg||{n:0,g:0};L.push(' RUN PLAYS: SNAPS '+r.n+', WITH A GAP PICKED (runGap) '+r.g)}   /* v3.69 */
+ {const r=o.sl||{n:0,m:0};L.push(' SLANTS: CALLED '+r.n+' (MINE '+r.m+')')}   /* v3.76 */
  L.push(' SCREENS OPENED: '+kv(o.scr));
  L.push(' SESSIONS: APP OPENS '+(o.ses.open|0)+', MINUTES PLAYED '+Math.round((o.ses.min||0)*10)/10);
  let er={};try{er=JSON.parse(lsGet(ERR_K)||'{}')||{}}catch(e){}const ek=Object.keys(er).sort((a,b)=>er[b]-er[a]).slice(0,20);

@@ -14,3 +14,4 @@ hlp   two layout checks out of date since v3.59 (desktop help text without the k
 v254  KNOWN GAP, not fixed here: in linked leagues, YOUR PLAYERS loses the player id and new rating (added in v3.45) through the cloud (lg-cloud.js encYp/decYp keeps 3 fields); needs the League/HQ chat (lg-cloud.js is shared with HQ)
 v333  superseded in v3.61: SAVE PLAY DATA is behind the developer switch (recordings now go to the admin page by themselves)
 v346  superseded in v3.71: check 11 tests the old first-game question (fgq/ezLg); the level question moved to S.adj and lvAdjAsk (checked by v371)
+v318run  superseded in v3.69 (found in v3.77): check 6 expects only the 2 TOSS blockers holding defenders still, and check 12 expects seeded runs identical to v3.19; real run blocking (all 5 linemen, pushes) changed both. Its other 53 checks pass

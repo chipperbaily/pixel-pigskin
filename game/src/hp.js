@@ -2,12 +2,15 @@
    Tip counters live ONLY in localStorage 'pixelPigskin.hints' = {v:1,c:{pre,fourth,aim,run}}: never in a league save, a backup code, a mid-game snapshot, a cloud copy or a report.
    A counter is how many times that tip has already been used up: pre = snaps, fourth = 4th downs played, aim = passes, run = runs.
    Strength: fewer than 3 uses = full, 3 or 4 uses = half, 5 or more = hidden. The pulsing QB / RB boxes are not tips and always stay. ----- */
-const HN_KEY='pixelPigskin.hints',HN_ZERO=()=>({pre:0,fourth:0,aim:0,run:0});
+const HN_KEY='pixelPigskin.hints',HN_ZERO=()=>({pre:0,fourth:0,aim:0,run:0,box:0,tend:0});   /* v3.79: box = run snaps with the box count shown, tend = times the tendency line showed */
 let HN=null;const HNL={aim:null,run:null}; /* HNL: the strength a pass or run tip had when its snap was taken (the counter moves at the snap) */
 function hnGet(){if(HN)return HN;HN=HN_ZERO();try{const o=JSON.parse(localStorage.getItem(HN_KEY)||'null');if(o&&o.c&&typeof o.c==='object')for(const k in HN){const n=Math.floor(+o.c[k]);if(n>0&&n<1e6)HN[k]=n}}catch(e){}return HN}
 function hnPut(){try{localStorage.setItem(HN_KEY,JSON.stringify({v:1,c:hnGet()}))}catch(e){}}
 function hnStr(k){const n=hnGet()[k];return n<3?1:n<5?.5:0}
-function hnSnap(type){const h=hnGet();HNL.aim=type==='pass'?hnStr('aim'):null;HNL.run=type==='run'?hnStr('run'):null;
+/* v3.79: the run-reading tips fade slower than hnStr's 3/5: full below `full` uses, half below `half`, then gone (box 6/10, tend 4/8) */
+function hnStrN(k,full,half){const n=hnGet()[k]|0;return n<full?1:n<half?.5:0}
+const HNB={box:false,tend:false};   /* set when the line was drawn this pre-snap; the snap counts it */
+function hnSnap(type){const h=hnGet();if(type==='run'){if(HNB.box)h.box++;if(HNB.tend)h.tend++}HNB.box=HNB.tend=false;HNL.aim=type==='pass'?hnStr('aim'):null;HNL.run=type==='run'?hnStr('run'):null;
  h.pre++;if(type==='pass')h.aim++;else h.run++;if(G&&G.down===4)h.fourth++;hnPut()}
 function hnKick(){if(G&&G.down===4){hnGet().fourth++;hnPut()}}
 function hnReset(){HN=HN_ZERO();HNL.aim=HNL.run=null;try{localStorage.removeItem(HN_KEY);localStorage.removeItem('pixelPigskin.tut')}catch(e){}}   /* v3.40: SHOW TIPS AGAIN brings the guided drive back too */
@@ -216,10 +219,10 @@ const HP={on:false};
 /* v2.49 HOW TO PLAY CARDS: ONE function builds the cards for the HELP tab (hm.js hmHelp) and the in-game MENU > HOW TO PLAY panel (below), so the two never differ. where = 'MENU' (in a game), 'MORE' (the shell) or '' (the home screen, where the settings follow right below). Text only; the controls are the v2.46 ones. */
 function hpCards(where){const K=s=>keyOn()?s:'';   /* v3.37: key hints only on a device with a real keyboard (or after a key was pressed) */
  const C=[['P','PASS',`DRAG THE QB BACK AND LET GO. PULL AWAY FROM WHERE YOU WANT THE BALL TO GO. THE RING SHOWS WHERE IT LANDS: GREEN = OPEN, YELLOW = TIGHT, RED = COVERED. TO CANCEL, LET GO NEAR WHERE YOU STARTED. THE NUMBERS ARE YOUR RECEIVERS: TAP ONE TO THROW TO HIM${K(' (OR PRESS 1-5 ON A KEYBOARD)')}; THE BULLET BUTTON${K(' (OR B)')} THROWS HARDER.`],
- ['R','RUN',`TAP THE RB, THEN SWIPE UP OR DOWN TO STEER AND KEEP YOUR FINGER DOWN. TAP THE JUKE BUTTON${K(' (OR SPACE)')} TO DODGE. TAP THE CORNER BUTTON${K(' (OR PRESS C)')} TO CALL A PLAY; YOUR CALL STAYS UNTIL YOU CHANGE IT.`],
+ ['R','RUN',`TAP THE RB, THEN SWIPE UP OR DOWN TO STEER AND KEEP YOUR FINGER DOWN. TAP THE JUKE BUTTON${K(' (OR SPACE)')} TO DODGE. TAP THE CORNER BUTTON${K(' (OR PRESS C)')} TO CALL A PLAY; YOUR CALL STAYS UNTIL YOU CHANGE IT. DEFENSES CAN SLANT THEIR LINE NOW: IF THEY KEEP BEATING YOU TO ONE SIDE, RUN THE OTHER WAY. TWO NEW RUN PLAYS: POWER (A GUARD PULLS AND LEADS THROUGH THE HOLE) AND QB SNEAK (THE SUREST YARD IN FOOTBALL, BUT A STACKED LINE CAN STOP IT). NEW PLAYERS GET A BOX COUNT BEFORE RUN PLAYS AND A HEADS-UP WHEN THE DEFENSE MIGHT SLANT; AFTER EVERY RUN YOU SEE IF THEIR LINE SLANTED INTO IT OR AWAY.`],
  ['K','KICK',`PULL DOWN FROM ANYWHERE: PULL FARTHER FOR MORE POWER. STRAIGHT DOWN AIMS STRAIGHT; PULL SIDEWAYS TO AIM (PULLING LEFT AIMS RIGHT). THE WIND ARROW SHOWS HOW THE WIND PUSHES THE BALL. AFTER A TOUCHDOWN: KICK FOR 1 POINT OR GO FOR 2.`],
  ['4','4TH DOWN',`TAP THE CORNER BUTTON: PUNT, FIELD GOAL (ONLY WHEN IN YOUR KICKER'S RANGE) OR GO FOR IT. THE % IS FOR A GOOD KICK. PAST MIDFIELD, PUNT SHORT DROPS THE BALL INSIDE THEIR 14 WITH NO RETURN. HOLD THE PULL TOO LONG AND THE KICK CAN BE BLOCKED. THE DEFENSE SOMETIMES SENDS EVERYONE: A FAKE BEATS THAT. YOU CAN ALSO DRAG THE QB OR TAP THE RB TO GO FOR IT. IN THE LAST 30 SECONDS OF A HALF YOU CAN KICK A FIELD GOAL ON ANY DOWN.`],
- ['D','DEFENSE',`WHEN THE OTHER TEAM HAS THE BALL THE COMPUTER PLAYS THE DRIVE. TURN ON CALL YOUR DEFENSE IN SETTINGS TO PICK A SCHEME BEFORE EACH DRIVE.`]];
+ ['D','DEFENSE',`WHEN THE OTHER TEAM HAS THE BALL THE COMPUTER PLAYS THE DRIVE. TURN ON CALL YOUR DEFENSE IN SETTINGS TO PICK A SCHEME BEFORE EACH DRIVE. WHEN YOU DEFEND EVERY SNAP (DEFENSE ONLY, OR A FRIEND ONLINE), SLANT YOUR LINE TO GUESS WHERE THE RUN IS GOING.`]];
  const tail=(where==='MENU'?'Settings are in MENU > SETTINGS.':'Settings are in SETTINGS.')+' What the game keeps and sends: <a class="pvl" href="privacy.html" target="_blank" rel="noopener">Privacy</a>.'; /* already in sentence case (sc would lower MORE) */
  return`<div class="hpcs">${C.map(c=>`<div class="hpc"><i class="hpi" aria-hidden="true">${c[0]}</i><h4>${c[1]}</h4><p>${sc(c[2])}</p></div>`).join('')}</div><p class="hpn">${tail}</p>${keyOn()?'<p class="hpn hpk">P pass snap - R run - 1-5 quick throw - B bullet - C play call - K punt - F field goal - up/down or W/S steer - space or shift juke - M mute</p>':''}`}
 const HP_TAIL=`<h4>ON A PHONE</h4><p>${sc(`HOLD YOUR PHONE SIDEWAYS. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER.`)}</p>

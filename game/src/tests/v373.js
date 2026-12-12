@@ -11,7 +11,7 @@ const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[
  ok(/APP_VERSION="3\.(7[3-9]|[89]\d)"/.test(src),'0: version 3.73 or newer');
  ok(!/<script/i.test(pv)&&!/https?:\/\/(?!chipperbaily)/i.test(pv.replace(/<a [^>]*>/g,'')),'1: privacy.html has no scripts and no outside addresses');
  ok(/'\.\/privacy\.html'/.test(sw),'2: privacy.html is in the sw.js PRECACHE list');
- const br=(pv.match(/\[[^\]]+\]/g)||[]);ok(br.length>0,'3: brackets left for the owner: '+[...new Set(br)].join(', '));
+ const br=(pv.match(/\[[^\]]+\]/g)||[]);ok(br.length<=1,'3: at most one bracket left for the owner (v3.78 trim): '+(br.length?br.join(', '):'none'));
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  {const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await c.newPage();const req=[];p.on('request',r=>req.push(r.url()));
   await p.goto(B+'privacy.html');await p.waitForTimeout(300);

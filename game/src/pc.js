@@ -53,7 +53,8 @@ function setRoutes(keep){
  /* v3.20: a RUN play: G.rn = {name, k, c, hole} (the hole in game yards: los + dx, the ball's y + dy, already mirrored by FLIP); the carrier's route points ARE the hole and RUN_UP yards upfield, so the arrow on the field is where he goes */
  G.rn=null;
  if(pl&&pl.run){const h=pl.run.h,hole={x:l+h[0],y:clamp((G.qb?G.qb.y:20+bd)+h[1],2,38)};G.rn={name:pl.name,k:pl.run.k,c:pl.run.c,hole,hy0:hole.y,g:null};
-  const r=G.recs[pl.run.c];r.path=[{x:hole.x,y:hole.y},{x:hole.x+RUN_UP,y:hole.y}];r.cont=true;r.pi=0;r.route='run'}}
+  if(pl.run.c>=0){const r=G.recs[pl.run.c];r.path=[{x:hole.x,y:hole.y},{x:hole.x+RUN_UP,y:hole.y}];r.cont=true;r.pi=0;r.route='run'}}   /* v3.77: c = -1 = the QB carries (QB SNEAK): no receiver route */
+ if(G.qb)G.qb.x=G.qb.x0=l+(G.rn&&G.rn.k==='sneak'?-1.2:FM.qb[0])}   /* v3.77: on QB SNEAK the QB lines up under center (line - 1.2) before the snap; every other play, the shotgun spot */
 
 function thumb(c,play,flip){
  if(flip&&play)play=flipPlay(play);
@@ -62,7 +63,9 @@ function thumb(c,play,flip){
  if(!play){x.fillStyle='#ffd400';x.font='28px "Press Start 2P",monospace';x.textAlign='center';x.fillText('?',w/2,h/2+10);return}
  x.fillStyle='#4aa3ff';x.fillRect(X(0)-1,0,2,h);
  x.fillStyle=myC().d;for(const y of[14,17,20,23,26])x.fillRect(X(-1)-2,Y(y)-2,5,5);
- x.fillStyle='#f4f4f8';x.fillRect(X(-5)-2,Y(20)-2,5,5);
+ const qx=play.run&&play.run.k==='sneak'?-1.6:-5;x.fillStyle='#f4f4f8';x.fillRect(X(qx)-2,Y(20)-2,5,5);   /* v3.77: under center on a QB SNEAK */
+ if(play.run&&play.run.k==='sneak'){x.strokeStyle=x.fillStyle='#ffd400';x.lineWidth=1.6;x.beginPath();x.moveTo(X(qx),Y(20));x.lineTo(X(1.6),Y(20));x.stroke();x.beginPath();x.moveTo(X(1.6)+4,Y(20));x.lineTo(X(1.6)-2,Y(20)-3.5);x.lineTo(X(1.6)-2,Y(20)+3.5);x.fill()}
+ if(play.run&&play.run.k==='power'){const hy=clamp(20+play.run.h[1],2,38),gy=Math.abs(17-hy)>Math.abs(23-hy)?17:23;x.strokeStyle=x.fillStyle='#f4f4f8';x.lineWidth=1;x.setLineDash([2,2]);x.beginPath();x.moveTo(X(-1),Y(gy));x.lineTo(X(-2.4),Y(gy));x.lineTo(X(-2.4),Y(hy));x.lineTo(X(.8),Y(hy));x.stroke();x.setLineDash([])}   /* v3.77: POWER's pulling guard, thin and dashed */
  play.p.forEach((s,i)=>{
   const r=routePath(s,s.x,s.y,play.run);x.strokeStyle=x.fillStyle=s.t==='run'?'#ffd400':RC[i];x.lineWidth=1.6;   /* v3.20: the run arrow is yellow (#ffd400) */
   x.fillRect(X(s.x)-2.5,Y(s.y)-2.5,6,6);
@@ -109,11 +112,12 @@ function sugTop3(book){book=book||S.plays;if(!G||!S||!book||book.length<3)return
  for(const c of all){if(out.every(o=>sugSim(o.p,c.p)<3))out.push(c);if(out.length===3)break}
  out.forEach(c=>{const w=sugWhy(c,s);c.tag=w.tag;c.mk=w.mk});return sugExtra(book,s,out)}
 /* v3.20: THE RUNS AND PLAY ACTION IN THE SUGGESTIONS. Passing stays first: at most ONE run play, never in slot 1 (except DIVE at 1 yard or less to go). 2 or less to go, or goal to go inside the 5: DIVE or TOSS (they alternate with my run count G.nrun, so it is no tell). 2nd or 3rd and 7 or more: DRAW in slot 3. A play-action pass takes slot 2 on 1st and 10 or 2nd and 3 or less when I have run SUG_PA_RUNS times or more this game. Found by the play's run.k and pa field, never by name; a book without them just gets the passes. No random numbers. */
-const SUG_PA_RUNS=3,RUN_MK={dive:'RUN INSIDE',toss:'RUN OUTSIDE',draw:'FAKE PASS, THEN HANDOFF',jet:'WR SWEEP'};
+const SUG_PA_RUNS=3,RUN_MK={dive:'RUN INSIDE',toss:'RUN OUTSIDE',draw:'FAKE PASS, THEN HANDOFF',jet:'WR SWEEP',power:'GUARD PULLS, RUN INSIDE',sneak:'QB PUSH'};
 function sugExtra(book,s,out){
  const kind=k=>{const i=book.findIndex(p=>p.run&&p.run.k===k);return i<0?null:{p:book[i],i,sc:0,f:sugFeat(book[i])}};
  const alt=(G.nrun|0)%2,list=out.slice();let run=null,slot=2,tag='';
- if(s.need<=2||s.room<=5){run=s.need<=1?kind('dive'):(alt?kind('toss'):kind('dive'))||kind('dive')||kind('toss');slot=s.need<=1&&run?0:2;tag='SHORT YARDAGE RUN'}
+ if(s.need<=2||s.room<=5){const ins=((G.nrun|0)>>1)%2?(kind('power')||kind('dive')):(kind('dive')||kind('power'));   /* v3.77: POWER shows where DIVE does, alternating with it */
+  run=s.need<=1?(kind('sneak')||kind('dive')||kind('toss')):(alt?kind('toss'):ins)||ins||kind('toss');slot=s.need<=1&&run?0:2;tag='SHORT YARDAGE RUN'}   /* v3.77: at 1 yard or less, QB SNEAK takes the short-yardage slot */
  else if((s.down===2||s.down===3)&&s.need>=7){run=kind('draw');slot=2;tag='DRAW VS THE PASS RUSH'}
  if(run){run.tag=tag;run.mk=RUN_MK[run.p.run.k]||'';if(slot===0)list.unshift(run);else if(list.length>=3)list[2]=run;else list.push(run)}
  if((G.nrun|0)>=SUG_PA_RUNS&&((s.down===1&&s.need>=10)||(s.down===2&&s.need<=3))&&list.length>=2&&!(list[1]&&list[1].p.run)){
@@ -149,7 +153,8 @@ function playType(pl){const R=pl.p.map(sugEff).filter(Boolean),bl=pl.p.filter(s=
  return'MIDDLE'}
 function playMax(pl){if(pl.run||pl.pa)return false;   /* v3.20: a run play and a play-action pass carry their own tag (RUN type, + PA), never MAX */
  const bl=pl.p.filter(s=>s.t==='block');if(!bl.length||bl.some(s=>Math.abs(s.y-20)>PT_WIDE))return false;return bl.some(s=>Math.abs(s.y-20)<=PT_MAXR)}
-const FORMS=[['BASE',[[-1,5],[-1,35],[-1,28],[-5,15.5],[-1,11]]],['BASE',[[-1,4],[-1,37],[-2,8.5],[-5,24.5],[-1,28.5]]],   /* base, TE RIGHT 2x2 */
+const FORMS=[['BASE',[[-1,5],[-1,35],[-1,28],[-6.5,20],[-1,11]]],['BASE',[[-1,5],[-1,35],[-1,28],[-5,20],[-1,11]]],   /* v3.77: BASE with the back straight behind the QB (POWER's pistol, QB SNEAK) */
+ ['BASE',[[-1,5],[-1,35],[-1,28],[-5,15.5],[-1,11]]],['BASE',[[-1,4],[-1,37],[-2,8.5],[-5,24.5],[-1,28.5]]],   /* base, TE RIGHT 2x2 */
  ['TRIPS',[[-1,4],[-1,37],[-2,33],[-5,15.5],[-1,29.5]]],['TRIPS',[[-1,3],[-1,37],[-2,7],[-5,24.5],[-1,10.5]]],['TRIPS',[[-1,4],[-1,33.5],[-3,31],[-5,15.5],[-3,35.5]]],['TRIPS',[[-1,4],[-1,32.5],[-2,30.5],[-5,15.5],[-1,28.5]]],
  ['TRIPS',[[-1,9.5],[-1,37],[-3,7.5],[-5,24.5],[-2.5,11.5]]],['TRIPS',[[-1,7.5],[-1,37],[-2,9.5],[-5,24.5],[-1,11.5]]],['TRIPS',[[-1,7.5],[-1,37],[-2,32],[-5,15.5],[-3,7.5]]],   /* trips R, trips L, bunch R, tight trips R, tight bunch L, tight trips L, stack left */
  ['SPREAD',[[-1,4],[-1,37],[-2,33],[-2,29.5],[-2,8.5]]],['SPREAD',[[-1,3.5],[-1,37],[-2,32.5],[-5,15.5],[-2,8.5]]],['SPREAD',[[-1,9],[-1,31],[-1,28.5],[-7,20.5],[-1,11.5]]],['SPREAD',[[-1,9],[-3,29],[-1,29],[-7,20.5],[-3,9]]],   /* empty 3x2, spread 2x2, double twins, double stack */
@@ -198,10 +203,10 @@ function cdFlip(){if(!G||G.mode!=='presnap'||G.dfo)return;G.flip=!G.flip;applyCa
    Inside runs (DIVE, DRAW): 4 gaps halfway between neighboring linemen (their real spots, so they follow the hash), x = the play's own hole x.
    Outside runs (TOSS, JET SWEEP): 2 edges, the play's own hole and its mirror across the ball; the mirror flips the whole play (cdFlip).
    G.rn.g = the chosen inside gap (0-3, lowest y first) or null = the play's default hole (G.rn.hy0). ----- */
-const GAP_IN=['dive','draw'];
+const GAP_IN=['dive','draw','power'];   /* v3.77: POWER is an inside run (the puller is always the guard farther from the chosen gap); QB SNEAK has no gaps */
 const gapInside=()=>!!(G&&G.rn&&GAP_IN.indexOf(G.rn.k)>=0);
 function runGaps(){
- if(!G||!G.rn||!G.rn.hole||!G.ol||G.ol.length<2)return[];const rn=G.rn,x=rn.hole.x;
+ if(!G||!G.rn||!G.rn.hole||!G.ol||G.ol.length<2||G.rn.k==='sneak')return[];const rn=G.rn,x=rn.hole.x;
  if(gapInside()){const ys=G.ol.map(o=>o.y).sort((a,b)=>a-b),out=[];for(let i=0;i+1<ys.length;i++)out.push({i,x,y:(ys[i]+ys[i+1])/2});return out}
  const by=G.qb?G.qb.y:20,own=rn.hole.y,mir=clamp(2*by-own,2,38);
  return[{i:0,x,y:Math.min(own,mir),flip:own>mir},{i:1,x,y:Math.max(own,mir),flip:own<=mir}]}
@@ -225,7 +230,7 @@ function gapStep(d){
  const n=clamp(cur+d,0,gs.length-1);return n!==cur?gapSet(n):false}
 /* DEFENSE ONLY: the computer's offense reads the box. Inside: weight exp(-0.8 n) by the defenders within 2 yards sideways and 5 yards of the line at each gap. Outside: flip (60%) when the other edge has 2 or more fewer defenders outside the tackle (8 yards deep, 12 yards wide). */
 function gapComputer(){
- if(!G||!G.rn||!G.defs)return;const l=G.los;
+ if(!G||!G.rn||!G.defs||G.rn.k==='sneak')return;const l=G.los;
  if(gapInside()){const gs=runGaps();if(!gs.length)return;const w=gs.map(g=>Math.exp(-.8*G.defs.filter(d=>Math.abs(d.y-g.y)<=2&&d.x-l<=5).length));let t=w.reduce((a,b)=>a+b,0),r=Math.random()*t;for(let k=0;k<gs.length;k++){r-=w[k];if(r<=0){gapSet(gs[k].i);return}}gapSet(gs[gs.length-1].i);return}
  const ys=G.ol.map(o=>o.y).sort((a,b)=>a-b),lo=ys[0],hi=ys[ys.length-1],own=G.rn.hole.y>=(G.qb?G.qb.y:20)?1:-1;
  const cnt=s=>G.defs.filter(d=>d.x-l<=8&&(s>0?d.y>hi&&d.y-hi<=12:d.y<lo&&lo-d.y<=12)).length;

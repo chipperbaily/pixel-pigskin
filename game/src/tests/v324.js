@@ -30,10 +30,10 @@ const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame
   const bookOf=(jet,extra)=>LIB.map(x=>x.name==='JET SWEEP'?jet:cl(x)).concat(extra||[]);
   const open=(plays,libv)=>{const e=make({index:IDX,pre:w=>w.localStorage.setItem(KEY,JSON.stringify({v:1,libv,plays}))});presnap(e.pp);e.pp.callPlay();return e};
   const H=e=>{const p=e.pp.pbList().find(x=>x.name==='JET SWEEP');return p&&JSON.stringify(p.run.h)};
-  {const e=open(bookOf(oldJ),7);ok(H(e)==='[5,-6]'&&e.pp.S().libv===8&&e.pp.PBK.libv===8&&e.pp.pbList().length===68,'3: a libv 7 book with the old JET SWEEP gets the new hole, libv 8, still 68 plays ('+H(e)+')');
+  {const e=open(bookOf(oldJ),7);ok(H(e)==='[5,-6]'&&e.pp.S().libv>=8&&e.pp.PBK.libv>=8&&e.pp.pbList().length===70,'3: a libv 7 book with the old JET SWEEP gets the new hole, libv 8, still 68 plays ('+H(e)+')');
    const i=e.pp.pbList().findIndex(x=>x.name==='JET SWEEP'),j=LIB.findIndex(x=>x.name==='JET SWEEP');ok(i===j,'3: it stays in the same place in the book ('+i+')');e.w.close()}
   {const own=cl(oldJ);own.name='MY JET';const e=open(bookOf(oldJ,[own]),7);ok(H(e)==='[5,-6]'&&JSON.stringify(e.pp.pbList().find(x=>x.name==='MY JET').run.h)==='[1,-14]','3: a player\'s own copy (MY JET) keeps [1,-14]; the library one is updated');e.w.close()}
-  {const odd=cl(oldJ);odd.p[1].d=18;const e=open(bookOf(odd),7);ok(H(e)==='[1,-14]'&&e.pp.S().libv===8,'3: a JET SWEEP that differs in any way from the shipped one is left alone');e.w.close()}
+  {const odd=cl(oldJ);odd.p[1].d=18;const e=open(bookOf(odd),7);ok(H(e)==='[1,-14]'&&e.pp.S().libv>=8,'3: a JET SWEEP that differs in any way from the shipped one is left alone');e.w.close()}
   {const e=open(bookOf(oldJ),8);ok(H(e)==='[1,-14]','3: a book already at libv 8 is not touched again');e.w.close()}
-  {const L=bookOf(oldJ).filter(x=>x.name!=='JET SWEEP');const e=open(L,7);ok(!e.pp.pbList().some(x=>x.name==='JET SWEEP')&&e.pp.S().libv===8,'3: a deleted JET SWEEP stays deleted');e.w.close()}}
+  {const L=bookOf(oldJ).filter(x=>x.name!=='JET SWEEP');const e=open(L,7);ok(!e.pp.pbList().some(x=>x.name==='JET SWEEP')&&e.pp.S().libv>=8,'3: a deleted JET SWEEP stays deleted');e.w.close()}}
  console.log(fails?'FAILED '+fails+' of '+n:'ALL PASS '+n+'/'+n);process.exit(fails?1:0)})();

@@ -91,22 +91,32 @@ const unit=(dx,dy)=>{const d=Math.hypot(dx,dy)||1e-6;return[dx/d,dy/d]};
 const RBK={"hold":1.7,"olk":0.1,"sp":0.35,"inh":0.6,"inR":1.6,"box":6,"wide":11,"pushY":0.8,"capY":1,"pushX":0.6,"capX":1,"cl":7.5,"dlp":3,"reach":3.5,"outY":5,"outP":0,"outH":0.7,"eng":0.3,"rec":0.15,"lbH":0.5,"lbP":1};
 function runBlocks(p,skip){
  const l=G.los,hy=p.rn&&p.rn.hole?p.rn.hole.y:(skip?skip.y:G.qb.y),me=G.dfo&&G.dfo.sel,taken=new Set(),done=new Set(),pr=[];p.blk=[];p.hy=hy;
+ let pull=null;if(p.rn&&p.rn.k==='power'){const gs=G.ol.slice().sort((a,b)=>a.y-b.y);const g=[gs[1],gs[3]];pull=Math.abs(g[0].y-hy)>Math.abs(g[1].y-hy)?g[0]:g[1];done.add(pull);p.blk.push({b:pull,d:null,st:-1,t:0,hold:0,py:0,px:0,ph:0})}   /* v3.77 POWER: the guard farther from the hole pulls */
  const out=Math.abs(hy-G.qb.y)>RBK.outY,box=G.defs.filter(d=>d!==me&&d.x-l<=RBK.box&&Math.abs(d.y-G.qb.y)<=RBK.wide&&(!out||G.dl.includes(d)));p.rout=out;
- for(const b of G.ol)for(const d of box)if(Math.abs(b.y-d.y)<=RBK.reach)pr.push([Math.abs(b.y-d.y)+.6*Math.abs(b.x-d.x)+(G.dl.includes(d)?0:RBK.dlp),b,d]);
+ for(const b of G.ol)for(const d of box)if(b!==pull&&Math.abs(b.y-d.y)<=RBK.reach)pr.push([Math.abs(b.y-d.y)+.6*Math.abs(b.x-d.x)+(G.dl.includes(d)?0:RBK.dlp),b,d]);
  pr.sort((a,b)=>a[0]-b[0]);
  for(const[,b,d]of pr){if(done.has(b)||taken.has(d))continue;done.add(b);taken.add(d);p.blk.push({b,d,st:0,t:0,hold:0,py:0,px:0})}
  const bl=G.recs.filter(r=>r.route==='block'&&r!==skip),q=[];
  for(const b of bl)for(const d of G.defs)if(d!==me)q.push([Math.hypot(b.x-d.x,b.y-d.y),b,d]);
  q.sort((a,b)=>a[0]-b[0]);
  for(const[,b,d]of q){if(done.has(b)||taken.has(d))continue;done.add(b);taken.add(d);p.blk.push({b,d,st:0,t:0,hold:0,py:0,px:0});b.blk=1}}
+/* POWER and QB SNEAK (owner, Dec 11; Bots chat claude/pixel-pigskin-prompt-power-sneak.md) */
+const PW={pz:.35,ps:9,lr:3,qbs:5.5,sx:1.6,scap:1.6,sh:1.3,sr:1.5,ch:.3,s0:.02,sn:.08,so:.03};
+function pwLead(p,k,dt){const b=k.b,l=G.los,hy=p.hy;   /* POWER: the backside guard pulls: a step back, across to the hole, then up through it; he blocks the first free defender he meets there */
+ const tx=k.ph===1?l+1.5:l-1.2;if(k.ph!==1&&Math.abs(b.y-hy)<.8)k.ph=1;
+ steer(b,tx,hy,PW.ps,40,dt);mv(b,dt);
+ if(k.ph===1||Math.abs(b.y-hy)<2.5){let best=null,bd=PW.lr;for(const d of G.defs){if(d.blkd||p.blk.some(q=>q.d===d))continue;if(d.x<b.x-.5)continue;const dd=Math.hypot(d.x-b.x,d.y-b.y);if(dd<bd){bd=dd;best=d}}
+  if(best){k.d=best;k.st=0;k.lead=1}}}
+/* v3.77: the factor on the QB's speed on a SNEAK: he churns at PW.ch past the line, and stops at the line on a stuff (runAuto and the steered runner both use it) */
+const pwQB=(r,p)=>p&&p.rn&&p.rn.k==='sneak'&&r===G.qb?(p.stuff&&r.x>G.los-.4?0:r.x>G.los+.5?PW.ch:1):1;
 function blockStep(p,dt){
  const R=RRT(),o=G.opp,hy=p.hy!=null?p.hy:20;
- for(const k of p.blk){const{b,d}=k;
+ for(const k of p.blk){if(k.st===-1){pwLead(p,k,dt);if(k.st===-1)continue}const{b,d}=k;
   if(k.st===0){const dd=Math.hypot(b.x-d.x,b.y-d.y);
-   if(dd<=BLK_ENGAGE+RBK.eng){k.st=1;const inH=Math.abs(d.y-hy)<RBK.inR;k.inH=inH;k.hold=clamp((RBK.hold+(R.ol-o.def)*RBK.olk+rnd(-RBK.sp,RBK.sp))*(inH?RBK.inh:1)*(p.rout?RBK.outH:1)*(G.dl.includes(d)?1:RBK.lbH),.3,2.6);k.lb=!G.dl.includes(d);k.side=d.y>=hy?1:-1;b.vx=b.vy=0;d.vx=d.vy=0;d.blkd=1;d.lock=1;d.ldir=-1;b.lock=1;b.ldir=1}
+   if(dd<=BLK_ENGAGE+RBK.eng){k.st=1;const inH=Math.abs(d.y-hy)<RBK.inR;k.inH=inH;k.hold=clamp((RBK.hold+(R.ol-o.def)*RBK.olk+rnd(-RBK.sp,RBK.sp))*(inH?RBK.inh:1)*(p.rout?RBK.outH:1)*(G.dl.includes(d)?(d.slm||1):RBK.lbH)*(p.rn&&p.rn.k==='power'&&!k.lead?PW.sh:1),.3,2.6);k.lb=!G.dl.includes(d);k.side=d.y>=hy?1:-1;b.vx=b.vy=0;d.vx=d.vy=0;d.blkd=1;d.lock=1;d.ldir=-1;b.lock=1;b.ldir=1}
    else{steer(b,d.x-.6,d.y,G.ol.includes(b)?RBK.cl:Math.max(b.spd||8,6),40,dt);mv(b,dt)}}
   else if(k.st===1){k.t+=dt;
-   const pk=(p.rout?RBK.outP:1)*(k.lb?RBK.lbP:1),dy=Math.min(RBK.pushY*pk*dt,RBK.capY*pk-k.py),dx=Math.min(RBK.pushX*dt,RBK.capX-k.px);
+   const pk=(p.rout?RBK.outP:1)*(k.lb?RBK.lbP:1)*(p.rn&&p.rn.k==='sneak'?0:1),dy=Math.min(RBK.pushY*pk*dt,RBK.capY*pk-k.py),dx=p.rn&&p.rn.k==='sneak'?Math.min(PW.sx*dt,PW.scap-k.px):Math.min(RBK.pushX*dt,RBK.capX-k.px);
    if(dy>0){k.py+=dy;d.y=clamp(d.y+k.side*dy,.5,39.5);b.y=clamp(b.y+k.side*dy,.5,39.5)}
    if(dx>0){k.px+=dx;d.x+=dx;b.x+=dx}
    if(k.t>=k.hold){k.st=2;d.blkd=0;d.lock=0;b.lock=0;d.wait=RBK.rec}}}}
@@ -132,7 +142,7 @@ function drawHand(p){
  const[ux,uy]=unit(h.x-rb.x,h.y-rb.y);rb.vx=ux*rb.spd*.4;rb.vy=uy*rb.spd*.4;
  for(const d of G.defs){d.spd=d.spdFull;d.wait=0}}
 function runAuto(rn,r,dt){
- const S=r.spd*(r.stumble>0?.5:1)*(rn.k==='toss'?TOSS_SPD:1),h=rn.hole;let vx,vy;
+ const S=r.spd*(r.stumble>0?.5:1)*(rn.k==='toss'?TOSS_SPD:1)*(rn.k==='sneak'?(G.play.stuff&&r.x>G.los-.4?0:r.x>G.los+.5?PW.ch:1):1),h=rn.hole;let vx,vy;
  if(rn.stage==='hole'){const dx=h.x-r.x,dy=h.y-r.y,d=Math.hypot(dx,dy);if(d<HOLE_NEAR||r.x>h.x+1)rn.stage='up'}
  if(rn.stage==='hole'){const[ux,uy]=unit(h.x-r.x,h.y-r.y);vx=ux*S;vy=uy*S}else{vx=S;vy=0}
  r.vx+=(vx-r.vx)*Math.min(1,dt*8);r.vy+=(vy-r.vy)*Math.min(1,dt*18);
@@ -148,11 +158,14 @@ function snap(type){
  let rn=null,pa=false;   /* v3.20: the called play is a RUN play (it always snaps as a run, so a bot's snap('pass') on it runs it) or a play-action pass; DEFENSE ONLY's opponent can call a run play too (dfo.js) */
  {const cp=G.fake?null:callPlay();REC_CP=cp||null;if(cp&&cp.run){if(!G.rn||G.rn.name!==cp.name)setRoutes();rn=G.rn;type='run'}else if(!G.dfo&&cp&&cp.pa&&type==='pass')pa=true;G.rn=rn||null}
  if(type==='run'&&!rn&&!G.fake&&!rbBack()){const dv=NFLC.find(q=>q.name==='DIVE');if(dv){DVF=dv;try{setRoutes();try{alignDef()}catch(e){}rn=G.rn}finally{DVF=null}G.rn=rn||null;REC_CP=dv}}   /* v3.62: never a handoff to a wide RB: DIVE instead (the only plain-run caller left is a bot or a test; the computer's own runs are run plays, dfo.js) */
- if(!G.dfo&&!G.fake){hnSnap(type);callSnap(type);try{tutMove(type==='run'?'run':'snap')}catch(e){}memAdd(type);if(type==='run')G.nrun=(G.nrun|0)+1}G.lh=null; /* v3.28: a fake field goal is not in the suggestions or the defense's play memory */ /* v2.56: remember this snap for the defense lean (df.js); the hint is gone at the snap */
+ if(!G.dfo&&!G.fake){hnSnap(type);callSnap(type);try{tutMove(type==='run'?'run':'snap')}catch(e){}memAdd(type);if(type==='run')G.nrun=(G.nrun|0)+1}G.lh=null;
+ /* v3.76 SLANT: who guesses the side this snap. DEFENSE ONLY: my chip (already in G.slant). Online: the defense phone's call (OL.sl). Otherwise the computer's defense reads my last runs (sl.js slantPick). */
+ if(G.fake)G.slant=0;else if(G.dfo)G.slant=G.slant|0;else if(G.slantForce!=null)G.slant=G.slantForce|0;else if(OL.on)G.slant=OL.sl|0;else{G.slant=0;try{G.slant=slantPick({down:G.down,need:G.fd-G.los,los:G.los,clock:G.clock,qLen:G.qLen,half:G.half,ot:G.ot,me:G.me,op:G.op,rsd:PC.rsd,hard:((S&&S.diff)|0)>=7},()=>rnd(0,1))}catch(e){G.slant=0}}
+ if(!G.dfo&&rn&&rn.hole&&G.qb){(PC.rsd=PC.rsd||[]).push(slSide(rn.hole.y,G.qb.y));PC.rsd=PC.rsd.slice(-3)} /* v3.28: a fake field goal is not in the suggestions or the defense's play memory */ /* v2.56: remember this snap for the defense lean (df.js); the hint is gone at the snap */
  const R=RRT(),o=G.opp,l=G.los;
  const ro=RO(),wrB=i=>7.6+.34*ro.wr[i].spd,teB=7.6+.34*ro.te.spd,wrS=(wrB(0)+wrB(1)+wrB(2)+teB)/4,pm=G.pat?.9:1,dsp=(8+o.def*.34)*DEF_BOOST*dSpd();G.wrS=wrS; /* v1.46: wrS is the average speed of the four receivers */
  G.recs.forEach((r,i)=>{r.cat=i===3?R.rb:i===4?ro.te.cat:ro.wr[i].cat;r.sr=i===3?R.rb:i===4?ro.te.spd:ro.wr[i].spd}); /* v1.45: defenders are 10% slower on the two-point try */
- for(const d of G.defs){d.skill=rnd(.95,1.04);d.delay=rnd(.12,.38)*dReact();d.spdFull=dsp*d.skill*pm;d.spd=d.spdFull;d.blkd=0}
+ for(const d of G.defs){d.slm=1;d.sly=null;d.skill=rnd(.95,1.04);d.delay=rnd(.12,.38)*dReact();d.spdFull=dsp*d.skill*pm;d.spd=d.spdFull;d.blkd=0}
  const dr=!!rn&&rn.k==='draw',asPass=type==='pass'||dr;   /* v3.20: a DRAW plays as a pass for DRAW_T */
  if(G.roP>0){G.clock=Math.max(0,G.clock-G.roP);G.roP=0}   /* v3.60: the rest of the run-off at the snap (the total per play is unchanged) */
  const p=G.play={type:asPass?'pass':type,t:0,phase:'back',thrown:false,tgt:null,ball:null,runner:null,T:0};G.ro=0;G.rev=null;G.recap=null;RC_SHOW=false;OL.rcPend=null;G.bullet=false;
@@ -161,16 +174,17 @@ function snap(type){
   for(const d of G.defs)d.spd=wrS*PRE_DEF; /* v1.90: slightly slower than the offense (PRE_DEF) until the catch; v1.74: on a pass play every defender runs at exactly the receivers' speed until the catch (no skill roll, difficulty or two-point slowdown; a man defender uses his own receiver's speed below) */
   p.T=clamp(3+(R.ol-o.def)*.35+rnd(-.5,.5),2,6.5);
   const rb0=G.recs[3],rr0=rb0.route;if(dr)rb0.route='block';   /* v3.20: on a DRAW the RB counts as a blocker in protT during the fake */
-  G.fake?fakeAssign():assignDef();p.pbl=protBl();p.T*=protT()*RUSH_SPEED*dSack()*(G.home===true?1.05:G.home===false?.93:1);if(dr)rb0.route=rr0; /* v1.56: the crowd: a little more time at home, less on the road */
+  G.fake?fakeAssign():assignDef();p.pbl=protBl();p.T*=protT()*RUSH_SPEED*dSack()*(G.home===true?1.05:G.home===false?.93:1);if(dr)rb0.route=rr0;
+  if(G.slant){p.T+=SLANT.pass;G.dl.forEach(d=>{d.slm=1;d.sly=clamp(d.y+G.slant*SLANT.dy,.5,39.5)})}   /* v3.76: a slant is a run guess: the line has to recover against a pass */ /* v1.56: the crowd: a little more time at home, less on the road */
   rushInit(p); /* v1.87: every rusher is paired with a lineman; the first one to win his block gets to the QB about p.T seconds in, on average */
   if(!dr)G.st.att++;   /* v3.20: a DRAW is not a pass attempt */
   if(dr){p.dr={rb:rb0,hand:0};p.rn=rn;rn.stage='hole';p.ci=3}
   if(pa){p.pa=1;const m=(G.nrun|0)>=PA_RUNS?PA_MORE:(G.nrun|0)===0?PA_LESS:1;p.fzT=PA_FREEZE*m;
    p.fz=new Set([...G.lb,...G.db.filter((d,i)=>i>=2&&d.x0-l<=PA_NEAR)].filter(d=>!G.rush.includes(d)))}   /* the freeze: every LB and a near safety that is not rushing */
  }else{
-  const ci=rn?rn.c:3,rb=G.recs[ci];
-  if(rn&&ci===2){rb.spd=wrB(2);rb.rating=rb.sr}else{rb.spd=8+R.rb*.3;rb.rating=R.rb}
-  if(rn){p.rn=rn;rn.stage='hole';p.ci=ci;p.pz=rn.k==='toss'?0:RUN_PAUSE}
+  const ci=rn?rn.c:3,rb=ci<0?G.qb:G.recs[ci];
+  if(ci<0){rb.nm=S.names.qb;rb.spd=PW.qbs;rb.rating=5;const na=G.defs.filter(d=>Math.abs(d.y-G.qb.y)<3.5&&d.x-G.los<4).length;p.na=na;p.stuff=rnd(0,1)<clamp(PW.s0+PW.sn*na+(G.opp.def-R.ol)*PW.so,.03,.45)}else if(rn&&ci===2){rb.spd=wrB(2);rb.rating=rb.sr}else{rb.spd=8+R.rb*.3;rb.rating=R.rb}
+  if(rn){p.rn=rn;rn.stage='hole';p.ci=ci;p.pz=rn.k==='toss'||rn.k==='sneak'?0:rn.k==='power'?PW.pz:RUN_PAUSE}
   if(rn&&rn.k==='jet'){p.jet=rb;p.phase='jet'}else{p.runner=rb;p.phase='run'}
   rb.jk=0;
   G.recs.filter(r=>r!==rb).forEach(r=>{r.spd=wrS*.9;r.pi=0;if(!rn){r.path=[{x:r.x+40,y:r.y}];r.cont=true}});   /* v3.20: on a run play a receiver runs the route as drawn; a blocker has none */
@@ -178,11 +192,16 @@ function snap(type){
   G.dl.forEach(d=>{d.wait=hold+rnd(-.15,.25)});G.lb.forEach(d=>{d.wait=d.delay+D.lbw});G.db.forEach(d=>{d.wait=d.delay+D.dbw});
   if(rn){   /* v3.20: the carrier starts toward the hole; blockers take the nearest defender; a DB near a receiver who runs a real route waits RUN_PULL longer */
    const h=rn.hole,[ux,uy]=unit(h.x-rb.x,h.y-rb.y),k=rn.k==='toss'?TOSS_SPD:rn.k==='jet'?JET_SPD:.5;rb.vx=ux*rb.spd*k;rb.vy=uy*rb.spd*k;
+   /* SLANT (owner, Dec 11): the line steps toward G.slant. A run to the slant side meets a line that penetrates (blocks hold x SLANT.into);
+      a run away from it finds the line slanted out of the play (x SLANT.away) and the linebackers a step late (+SLANT.lbw s). A run at the ball's y has no side. */
+   {const sd=slSide(rn.hole.y,G.qb.y),into=G.slant&&sd===G.slant,away=G.slant&&sd===-G.slant;p.sli=into?1:away?-1:0;
+    G.dl.forEach(d=>{d.slm=into?SLANT.into:away?SLANT.away:1;d.sly=G.slant?clamp(d.y+G.slant*SLANT.dy,.5,39.5):null});
+    if(away)G.lb.forEach(d=>{d.wait+=SLANT.lbw})}
    runBlocks(p,rb);
    const rt=G.recs.filter(r=>r!==rb&&r.route!=='block'&&r.route!=='run');
    for(const d of G.db)if(rt.some(r=>Math.abs(r.y-d.y)<=RUN_PULLR))d.wait+=RUN_PULL}
  }
- sfx('snap');G.mode='live';updCtl();if(OL.on)lkSnapEv();if(REC.arm){try{recSnap(type,rn,pa)}catch(e){}}try{pcsSnap(type)}catch(e){}try{hlSnap()}catch(e){}try{usgSnapOwn()}catch(e){}} /* v3.33: the game recorder (rec.js) only reads */
+ sfx('snap');G.mode='live';updCtl();if(OL.on)lkSnapEv();if(REC.arm){try{recSnap(type,rn,pa)}catch(e){}}try{pcsSnap(type)}catch(e){}try{hlSnap()}catch(e){}try{usgSnapOwn()}catch(e){}try{usgSlant()}catch(e){}G.slant0=G.slant|0;G.slant=0;if(OL.on)OL.sl=0} /* v3.76: the slant never carries over */ /* v3.33: the game recorder (rec.js) only reads */
 
 /* ---------- movement helpers ---------- */
 function steer(e,tx,ty,max,acc,dt){
@@ -211,10 +230,11 @@ const TK={a:0,s:0}; /* tackle attempts and makes, for testing */
 function tackled(r){
  if(r.inv>0)return false;
  const near=G.defs.filter(d=>d.stun<=0&&dst(d,r)<1.4).length;
- for(const d of G.defs)if(d.stun<=0&&d.cool<=0&&d.wait<=0&&!d.blkd){
+ for(const d of G.defs)if(d.stun<=0&&d.cool<=0&&(d.blkd?(G.play&&G.play.rn&&G.play.rn.k==='sneak'):d.wait<=0)){
   /* v1.45: a defender who has gotten behind the runner can dive and wrap him up from up to 1.9 yards away (a bit less sure than a head-on tackle); v1.60: better tacklers: longer reach, higher chance */
   const dd=dst(d,r),behind=d.x<r.x-.15,reach=behind?2.0:1.0;
   if(dd>=reach)continue;
+  if(d.blkd&&(dd>=PW.sr||behind))continue;   /* v3.77 the pile: on a SNEAK a blocked defender can wrap the QB going right past him */
   let pt=clamp(.83+(G.opp.def-5)*.045-(r.rating-5)*.03+(near-1)*.1,.3,.99); /* v2.99: base .77 to .83 (about 1 try in 6 missed at level 5 against an average runner, was about 1 in 4) */ /* v1.62: base .66 to .77 (the bot measured 60% of attempts made at .66, about 75% now) */
   if(dd>=.95)pt*=.88;
   if(r.jk>0)pt*=clamp(.7-(RRT().rb-5)*.03,.5,.8); /* v3.01: a juke lowers the tackle chance for .5 s (about 58% instead of 83% at level 5 against an average back); no stun, no untouchable time */
@@ -333,9 +353,12 @@ function retTackled(car){
   e.cool=1;e.stun=dd>=.95?.7:.45;car.stumble=dd>=.95?0:.4;e.miss=0;e.mdir=Math.sign(car.x-e.x)||-1;if(dd<.95)pop('BROKEN!',car.x,car.y-2,'#ff6b6b')}
  return false}
 function paStep(d,dt){steer(d,Math.max(G.los+1,d.x0-PA_STEP*.75),d.y,3,20,dt);mv(d,dt)}   /* v3.20: the freeze: a step toward the line instead of the drop */
+/* v3.76: in the first SLANT.slideT s each slanting lineman slides toward his slant spot at SLANT.slide yd/s, then the spot is cleared */
+function slSlide(p,dt){for(const d of G.dl){if(d.sly==null)continue;const dy=d.sly-d.y,s=SLANT.slide*dt;if(Math.abs(dy)<=s||p.t>SLANT.slideT){d.y+=clamp(dy,-s,s);d.sly=null}else d.y+=Math.sign(dy)*s}}
 function updateLive(dt){
  const p=G.play,R=RRT(),o=G.opp,l=G.los;
  p.t+=dt;
+ if(p.t<=SLANT.slideT+.1)slSlide(p,dt);   /* v3.76: the slant step slides, never jumps */
  if(p.qt!=null&&p.phase==='back'&&p.t>=.3){const r=G.recs[p.qt];p.qt=null;if(r)try{throwTo(r)}catch(e){}}   /* v3.46: a tap on a receiver before the snap snaps it and throws to him as soon as the QB has the ball */
  if(!G.pat&&!G.hold&&!G.dfo){ /* v1.61: the clock stops at the end of a quarter (not the last one) for the rest of the play; before, it ran into the next quarter */
   const fl=G.ot?0:G.qLen*(Math.ceil(G.clock/G.qLen-1e-9)-1);let nc=G.clock-dt;
@@ -410,7 +433,7 @@ function runnerStep(dt,r){
   dvy=sv*14.5}else{ctrl.swg=0;ctrl.swp=0}
  {const rn=G&&G.play&&G.play.runner===r&&G.play.rn;   /* v3.20: a RUN play's carrier follows the hole until the player steers or jukes; then it is the old code */
   if(rn&&!rn.own){if(dvy!==0||r.jk>0)rn.own=true;else{runAuto(rn,r,dt);return}}}
- const dvx=r.spd*(r.stumble>0?.5:1)*(1-.2*Math.abs(dvy)/14.5);
+ const qf=pwQB(r,G.play),dvx=r.spd*(r.stumble>0?.5:1)*(1-.2*Math.abs(dvy)/14.5)*qf;if(qf<1)dvy*=qf;   /* v3.77: the steered QB on a SNEAK can't outrun the pile (nor slide sideways out of it) */
  r.vx+=(dvx-r.vx)*Math.min(1,dt*8);r.vy+=(dvy-r.vy)*Math.min(1,dt*18);
  const B=RUN_BOOST*dt;r.x+=r.vx*B;r.y+=r.vy*B}
 function predictRec(r,t){

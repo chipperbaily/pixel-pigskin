@@ -99,7 +99,7 @@ function dcPaintCards(e){} /* the pictures are inline SVG now; nothing to paint 
 /* v2.03: the legend for the defense pictures, shared by the BOOK gallery and the pick screen's KEY button */
 const dcKeyHtml=()=>sc('<ul><li>DARK SQUARE = LINEMAN, PURPLE CIRCLE = LINEBACKER, BLUE DIAMOND = BACK</li><li>RED ARROW = RUSHER</li><li>TEAL BOX = ZONE, WITH A DOTTED LINE TO THE DEFENDER WHO DROPS INTO IT</li><li>ORANGE LINE = MAN COVERAGE, DASHED = THE AUTOMATIC PICKUP OF THE RB OR TE</li><li>PURPLE DOTS = BANJO (SWITCHES ON RELEASE)</li><li>GREY = THE OFFENSE: SQUARES THE LINE, RINGS THE RECEIVERS, DASHED RING THE QB</li><li>TAP THE I ON A CARD FOR WHAT IT DOES</li></ul>');
 /* ----- the pick screen ----- */
-const DC={on:false,sel:'auto',start:25};
+const DC={on:false,sel:'auto',start:25,sl:0};
 const dcTx=d=>d.nw?hmEsc(d.tx):sc(d.tx||'');   /* the new schemes' texts are already sentence case */
 /* v3.57: one distinct short hint per call (the 14 originals by hand; a new scheme's own "best against" line), and SUGGESTED on the AUTO choice in COACH style */
 const DC_HINT={c1:'Tight man, one deep safety',c3:'Deep balls, few blitzers',t2:'Stops short passes over the middle',c4:'Four deep: stops long passes',c0:'All-out rush, risky vs deep passes',
@@ -156,9 +156,9 @@ ${G.dfo?`<div class="sm" style="color:#ffd400">${sc(`${dfoLine()}`)}</div><div c
 ${(()=>{const nt=off?`You call it once; their whole drive plays out.${sd.length?' Their last drives: '+hmEsc(sd.join(', ').toLowerCase())+'.':''}`:OL.on?'No pick in time = the AUTO call shown.':'';return`<p class="dcnote">${nt}</p><div class="dckey" hidden>${nt?'<p class="dckn">'+nt+'</p>':''}${dcKeyHtml()}</div>`})()}
 <div class="dcl">${
  DC_GRP.map((g,k)=>{const L=DFA().filter(d=>g[1].includes(DC_FAM[d.id]||'?'));return L.length||!k?`<h4>${k?g[0]:'AUTO · '+g[0]}</h4><div class="dcg dcgc">${k?'':auto}${L.map((d,j)=>dcCard(d,j?'':g[0])).join('')}</div>`:''}).join('')}</div>
-<div class="dcbar"><button class="btn dcgo" data-dc="go">${hmEsc(dcGoTxt(DC.sel))}</button></div>${OL.on?'<div class="dclv">'+olLeaveBtn+'</div>':''}`;dcPaintCards(e);try{if(OL.on)olBarSync()}catch(x){}}
+<div class="dcbar">${dcSlChip()}<button class="btn dcgo" data-dc="go">${hmEsc(dcGoTxt(DC.sel))}</button></div>${OL.on?'<div class="dclv">'+olLeaveBtn+'</div>':''}`;dcPaintCards(e);try{if(OL.on)olBarSync()}catch(x){}}
 function dcAsk(start){
- G.poss='opp';G.mode='dcall';DC.on=true;DC.start=start;DC.auto=null;DC.sel=G.dcLast&&DFA().some(d=>d.id===defId(G.dcLast))?defId(G.dcLast):'auto';
+ G.poss='opp';G.mode='dcall';DC.on=true;DC.start=start;DC.auto=null;DC.sl=0;DC.sel=G.dcLast&&DFA().some(d=>d.id===defId(G.dcLast))?defId(G.dcLast):'auto';
  updCtl();dcPaint();show('dcs');const e=$('dcs');e.scrollTop=0;
  try{const b=e.querySelector('[data-dc=go]');b&&b.focus({preventScroll:true})}catch(x){}}
 function dcSelect(id){if(!DC.on)return;if(id!=='auto'&&!DFA().some(d=>d.id===id))return;DC.sel=id;
@@ -179,12 +179,20 @@ function dcAutoCall(start,g){
 function dcGo(){
  if(!DC.on)return;if(OL.on)return olPicked(); /* v1.99: online, the pick goes to the other phone */
  DC.on=false;const sel=defId(DC.sel);show(null);
- if(G.dfo)return dfoCalled(sel==='auto'?dcAutoPick():sel,sel); /* v2.58: DEFENSE ONLY (TEST): the call goes to the brain's offense (dfo.js) */
+ if(G.dfo){G.slant=DC.sl|0;DC.sl=0;return dfoCalled(sel==='auto'?dcAutoPick():sel,sel)}   /* v3.76: my slant for this snap */ /* v2.58: DEFENSE ONLY (TEST): the call goes to the brain's offense (dfo.js) */
  const style=dcPickStyle(),sch=sel==='auto'?dcAutoPick():sel;   /* v3.59: the AUTO call shown on the screen */ /* v2.35: AUTO is the rules call (below), the same drive path as a player's pick */
  G.dcStyles=(G.dcStyles||[]).concat(style).slice(-3);G.dcLast=sel==='auto'?null:sel; /* dcLast stays null for AUTO, so the pick screen keeps AUTO highlighted; a call of the player's own is remembered as before */
  oppDrive(DC.start,{sch,style})}
 function dcEsc(){if(!DC.on)return;DC.sel='auto';dcGo()}
 const dcLine=c=>'YOU CALLED '+dcName(c.sch)+' - THEY '+(c.style==='RUN'?'RAN':'PASSED')+' IT';
-document.addEventListener('click',e=>{try{if(!DC.on)return;const kb=e.target.closest&&e.target.closest('#dcs [data-dckey]');if(kb){const k=$('dcs').querySelector('.dckey');k.hidden=!k.hidden;kb.setAttribute('aria-expanded',!k.hidden);return}const b=e.target.closest&&e.target.closest('#dcs [data-dc]');if(!b)return;
+document.addEventListener('click',e=>{try{if(!DC.on)return;const kb=e.target.closest&&e.target.closest('#dcs [data-dckey]');if(kb){const k=$('dcs').querySelector('.dckey');k.hidden=!k.hidden;kb.setAttribute('aria-expanded',!k.hidden);return}const sb=e.target.closest&&e.target.closest('#dcs [data-dsl]');if(sb){dcSlSet(+sb.dataset.dsl);return}const b=e.target.closest&&e.target.closest('#dcs [data-dc]');if(!b)return;
  if(b.dataset.dc==='go')dcGo();else dcSelect(b.dataset.dc)}catch(x){}});
 (function(){const e=document.getElementById('dcs');if(e)for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'&&!document.getElementById('dcip')){x.preventDefault();dcEsc()}})})(); /* keys typed here never reach the game; Escape means AUTO */
+
+/* ----- v3.76 the SLANT chip (DEFENSE ONLY and the online defense phone: the snaps I defend for real; a simulated drive has no snaps, so no chip). NONE is the default and it resets after each snap.
+   The arrows point the way the line moves on the screen: up/down on the field as drawn, left/right when the field is turned upright. ----- */
+const dcSlOn=()=>!!(G&&(G.dfo||OL.on));
+function dcSlArrow(v){let r=0;try{r=ROT|0}catch(e){}return r===1?(v>0?'◀':'▶'):r===-1?(v>0?'▶':'◀'):(v>0?'▼':'▲')}
+function dcSlChip(){if(!dcSlOn())return'';const B=(v,t,l)=>`<button type="button" class="btn xs ${(DC.sl|0)===v?'sel':'alt'}" data-dsl="${v}" aria-pressed="${(DC.sl|0)===v}" aria-label="${l}">${t}</button>`;
+ return`<div class="dcsl" role="group" aria-label="Slant the line"><span class="sm">SLANT</span>${B(-1,dcSlArrow(-1),'Slant '+(dcSlArrow(-1)==='▲'?'up':dcSlArrow(-1)==='◀'?'left':'right'))}${B(0,'NONE','No slant')}${B(1,dcSlArrow(1),'Slant '+(dcSlArrow(1)==='▼'?'down':dcSlArrow(1)==='◀'?'left':'right'))}</div>`}
+function dcSlSet(v){if(!DC.on||!dcSlOn())return;DC.sl=v<0?-1:v>0?1:0;const e=$('dcs');if(!e)return;e.querySelectorAll('[data-dsl]').forEach(b=>{const on=+b.dataset.dsl===DC.sl;b.classList.toggle('sel',on);b.classList.toggle('alt',!on);b.setAttribute('aria-pressed',on?'true':'false')})}

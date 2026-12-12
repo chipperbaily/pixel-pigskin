@@ -23,8 +23,8 @@ function runIt(E,nm,flip,bd,hook){const G=call(E,nm,flip,bd),pp=E.pp,rn=G.rn&&JS
  ok(PPV.ver('3.20').test(src)&&PPV.sw('90').test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.20, sw.js pp-v90');
  /* ---- 1: the library: 68 plays, the 6 new ones at the end, in order; types and groups */
  {const E=boot(IDX),{pp,w}=E,N=pp.NFLC.map(q=>q.name),L=pp.pbList().map(p=>p.name);
-  ok(N.length===68&&new Set(N).size===68&&N.slice(62).join()==='DIVE,TOSS,DRAW,JET SWEEP,PA POST,PA SEAMS','1: NFLC is 68 plays, the 6 new ones last in the stated order');
-  ok(L.length===68&&L.every((x,i)=>x===N[i])&&pp.PBK.libv===8&&pp.S().libv===8,'1: a new book is the 68 in library order, libv 8 (7 before v3.24)');
+  ok(N.length===70&&new Set(N).size===70&&N.slice(62).join()==='DIVE,TOSS,DRAW,JET SWEEP,PA POST,PA SEAMS,POWER,QB SNEAK','1: NFLC is 68 plays, the 6 new ones last in the stated order');
+  ok(L.length===70&&L.every((x,i)=>x===N[i])&&pp.PBK.libv===9&&pp.S().libv===9,'1: a new book is the 68 in library order, libv 8 (7 before v3.24)');
   const T=n=>pp.playType(pp.NFLC[N.indexOf(n)]),F=n=>pp.formGroup(pp.NFLC[N.indexOf(n)]);
   ok(RUNS.every(n=>T(n)==='RUN')&&PAS.every(n=>T(n)!=='RUN')&&!pp.NFLC.slice(0,62).some(q=>pp.playType(q)==='RUN'),'1: playType: the 4 are RUN (first rule), the PA plays are typed by their routes, none of the 62 is RUN ('+PAS.map(T)+')');
   ok(RUNS.concat(PAS).every(n=>F(n)==='BASE'),'1: formGroup: all 6 are BASE');
@@ -39,18 +39,18 @@ function runIt(E,nm,flip,bd,hook){const G=call(E,nm,flip,bd),pp=E.pp,rn=G.rn&&JS
   ok(/RUN PLAYS CAN&#39;T BE EDITED YET|RUN PLAYS CAN'T BE EDITED YET/.test(panel)&&JSON.stringify(pp.S().plays[idx(E,'TOSS')])===before,'1: the designer shows RUN PLAYS CAN\'T BE EDITED YET and changes nothing');
   ok(E.errs.length===0,'1: no console errors ('+E.errs.join('|').slice(0,100)+')');
   /* the book on the account: run and pa ride in the playbook text */
-  const t=JSON.parse(pp.pbText(pp.S().plays?pp.S().plays:null)||'{}');ok(t.libv===8&&t.plays.find(p=>p.name==='DRAW').run.k==='draw'&&t.plays.find(p=>p.name==='PA POST').pa===1,'1: the saved playbook text keeps the run and pa fields (libv 8)');
+  const t=JSON.parse(pp.pbText(pp.S().plays?pp.S().plays:null)||'{}');ok(t.libv===9&&t.plays.find(p=>p.name==='DRAW').run.k==='draw'&&t.plays.find(p=>p.name==='PA POST').pa===1,'1: the saved playbook text keeps the run and pa fields (libv 9 since v3.77)');
   E.w.close()}
  /* ---- 2: fixPlays: libv 7 adds the 6 by name at the end, once */
  {const E=boot(IDX),{pp,w}=E,L=pp.pbList();
   const clone=x=>JSON.parse(JSON.stringify(x));
   L.splice(0,L.length,...pp.NFLC.slice(0,62).map(clone),{name:'MINE',p:clone(pp.NFLC[0].p)});pp.S().libv=6;pp.PBK.libv=6;pp.callInit();
   let nm=pp.pbList().map(p=>p.name);
-  ok(nm.length===69&&nm[62]==='MINE'&&nm.slice(63).join()==='DIVE,TOSS,DRAW,JET SWEEP,PA POST,PA SEAMS'&&pp.S().libv===8,'2: a libv 6 book (62 + 1 of his own) gets the 6 after his play, in library order, libv 8 ('+nm.length+')');
+  ok(nm.length===71&&nm[62]==='MINE'&&nm.slice(63).join()==='DIVE,TOSS,DRAW,JET SWEEP,PA POST,PA SEAMS,POWER,QB SNEAK'&&pp.S().libv===9,'2: a libv 6 book (62 + 1 of his own) gets the 8 after his play, in library order, libv 9 ('+nm.length+')');
   const i=nm.indexOf('DIVE');pp.pbList().splice(i,1);pp.callInit();
   ok(!pp.pbList().some(p=>p.name==='DIVE'),'2: at libv 7 a deleted play stays deleted');
   pp.pbList().splice(0,pp.pbList().length,...pp.NFLC.slice(0,62).map(clone));pp.S().libv=6;pp.PBK.libv=6;pp.pbList().push(Object.assign(clone(pp.NFLC[63]),{p:clone(pp.NFLC[63].p).map((s,j)=>j===1?Object.assign(s,{d:20}):s)}));pp.callInit();
-  ok(pp.pbList().filter(p=>p.name==='TOSS').length===1&&pp.pbList().find(p=>p.name==='TOSS').p[1].d===20&&pp.pbList().length===68,'2: a TOSS he already has (edited) is kept, the others are added ('+pp.pbList().length+')');
+  ok(pp.pbList().filter(p=>p.name==='TOSS').length===1&&pp.pbList().find(p=>p.name==='TOSS').p[1].d===20&&pp.pbList().length===70,'2: a TOSS he already has (edited) is kept, the others are added ('+pp.pbList().length+')');
   E.w.close()}
  /* ---- 3: each run play from the left, middle and right hash, plain and flipped */
  {const E=boot(IDX,13579),{pp,w}=E;let bad=[],cnt=0;const holes={};
@@ -149,7 +149,7 @@ function runIt(E,nm,flip,bd,hook){const G=call(E,nm,flip,bd),pp=E.pp,rn=G.rn&&JS
  {const E=boot(IDX,555),{pp,w}=E;const Q=900;
   const sit=(down,need,los,nrun,goal)=>{const G=pp.G();G.qLen=Q;G.ot=false;G.half=false;G.pat=false;G.dfo=null;G.los=los;G.down=down;G.fd=goal?100:los+need;G.me=0;G.op=0;G.clock=Q*2+500;G.nrun=nrun||0;G.sg=null;return pp.sugTop3()};
   const kinds=t=>t.map(c=>c.p.run?c.p.run.k:c.p.pa?'pa':'p');
-  let t=sit(3,1,50,0);ok(kinds(t)[0]==='dive'&&kinds(t).filter(k=>k!=='p').length===1&&t[0].tag==='SHORT YARDAGE RUN','10: 3rd and 1: DIVE is slot 1 (the one exception), one run ('+kinds(t)+')');
+  let t=sit(3,1,50,0);ok(kinds(t)[0]==='sneak'&&kinds(t).filter(k=>k!=='p').length===1&&t[0].tag==='SHORT YARDAGE RUN','10: 3rd and 1: QB SNEAK is slot 1 (v3.77; DIVE before) (the one exception), one run ('+kinds(t)+')');
   t=sit(3,2,50,0);let k=kinds(t);ok(k[0]==='p'&&k[2]==='dive'&&k.filter(x=>x!=='p').length===1,'10: 3rd and 2, no runs yet: passes first, DIVE in slot 3 ('+k+')');
   t=sit(3,2,50,1);k=kinds(t);ok(k[2]==='toss','10: 3rd and 2 with 1 run called: TOSS (DIVE and TOSS alternate) ('+k+')');
   t=sit(1,4,96,0,1);k=kinds(t);ok(k[0]==='p'&&(k[2]==='dive'||k[2]==='toss')&&t[2].tag==='SHORT YARDAGE RUN','10: goal to go from the 4: a short-yardage run in slot 3 ('+k+')');
@@ -159,7 +159,7 @@ function runIt(E,nm,flip,bd,hook){const G=call(E,nm,flip,bd),pp=E.pp,rn=G.rn&&JS
   t=sit(1,10,40,3);k=kinds(t);ok(k[1]==='pa'&&t[1].tag==='PLAY ACTION AFTER THE RUNS'&&k[0]==='p','10: 1st and 10 after 3 runs: a play-action pass in slot 2, "PLAY ACTION AFTER THE RUNS" ('+k+')');
   ok(kinds(sit(1,10,40,2)).every(x=>x==='p')&&kinds(sit(2,3,40,3)).includes('pa')&&kinds(sit(2,3,40,0)).every(x=>x==='p'),'10: play action only after 3 or more runs (2 runs: none; 2nd and 3 after 3 runs: yes)');
   let bad=[];for(const dn of[1,2,3,4])for(const need of[1,2,3,5,7,10,15])for(const los of[5,30,50,80,96])for(const nr of[0,1,4]){const tt=sit(dn,need,los,nr,los>=95&&need<=5&&dn===1),kk=kinds(tt),runs=tt.filter(c=>c.p.run).length;
-   if(tt.length!==3||runs>1||(runs&&kk[0]!=='p'&&Math.min(need,100-los)>1&&!(kk[0]==='dive'&&(los>=95||need<=1)))||new Set(tt.map(c=>c.i)).size!==3)bad.push(dn+'&'+need+'@'+los+' '+kk)}
+   if(tt.length!==3||runs>1||(runs&&kk[0]!=='p'&&Math.min(need,100-los)>1&&!((kk[0]==='dive'||kk[0]==='sneak')&&(los>=95||need<=1)))||new Set(tt.map(c=>c.i)).size!==3)bad.push(dn+'&'+need+'@'+los+' '+kk)}
   ok(bad.length===0,'10: a sweep of 420 situations: always 3 different picks, at most 1 run, no run in slot 1 except DIVE at 1 yard or less '+bad.slice(0,3).join(' ; '));
   ok(E.errs.length===0,'10: no console errors');
   E.w.close()}
@@ -167,10 +167,10 @@ function runIt(E,nm,flip,bd,hook){const G=call(E,nm,flip,bd),pp=E.pp,rn=G.rn&&JS
  {const E=boot(IDX,777),{pp,w}=E;const dist=(down,fd,los)=>{const G=pp.G();G.down=down;G.fd=fd;G.los=los;const c={};for(let i=0;i<2000;i++){const q=pp.dfoRunPlay();c[q.name]=(c[q.name]||0)+1}return c};
   const near=(c,w)=>Object.keys(w).every(k=>Math.abs((c[k]||0)/20-w[k])<=5)&&Object.keys(c).every(k=>k in w);
   const A=dist(3,31,30),B=dist(2,50,40),C=dist(1,50,40),D=dist(2,41,97);
-  ok(near(A,{DIVE:60,TOSS:40}),'11: 3rd and 1: DIVE 60 / TOSS 40 ('+JSON.stringify(A)+')');
+  ok(near(A,{'QB SNEAK':45,DIVE:30,TOSS:25}),'11: 3rd and 1: QB SNEAK 45 / DIVE 30 / TOSS 25 (v3.77) ('+JSON.stringify(A)+')');
   ok(near(B,{DRAW:50,TOSS:25,'JET SWEEP':25}),'11: 3rd or 2nd and 10: DRAW 50 / TOSS 25 / JET SWEEP 25 ('+JSON.stringify(B)+')');
-  ok(near(C,{DIVE:35,TOSS:30,'JET SWEEP':25,DRAW:10}),'11: otherwise DIVE 35 / TOSS 30 / JET SWEEP 25 / DRAW 10 ('+JSON.stringify(C)+')');
-  ok(near(D,{DIVE:60,TOSS:40}),'11: inside the 3: DIVE 60 / TOSS 40 ('+JSON.stringify(D)+')');
+  ok(near(C,{DIVE:17.5,POWER:17.5,TOSS:30,'JET SWEEP':25,DRAW:10}),'11: otherwise DIVE 17.5 / POWER 17.5 (v3.77) / TOSS 30 / JET SWEEP 25 / DRAW 10 ('+JSON.stringify(C)+')');
+  ok(near(D,{DIVE:30,POWER:30,TOSS:40}),'11: inside the 3: DIVE 30 / POWER 30 (v3.77) / TOSS 40 ('+JSON.stringify(D)+')');
   E.w.close()}
  /* ---- 12: the tap-RB run and the passes with no run or PA call play exactly as v3.19 (a seeded pair) */
  {const seq=(index)=>{const E=boot(index,424242),{pp,w}=E,out=[];

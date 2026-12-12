@@ -41,8 +41,9 @@ function recSnap(type,rn,pa){
   truth:{rush:ps?G.rush.map(di):[],cover:ps?G.cover.map(c=>[di(c[0]),ri(c[1])]):[],zone:ps?G.zone.map(z=>[di(z[0]),z[1].dep,rc1(z[1].y),z[1].w]):[],T:rc2(p.T||0),protT:0,blk:G.recs.map((r,i)=>r.route==='block'?i:-1).filter(i=>i>=0)},
   frames:[],ev:[],res:null});
  if(ps){try{sn.truth.protT=rc2(protT())}catch(e){}}
+ sn.sl=G.slant|0;   /* v3.76: the defense's slant (-1/0/+1) */
  if(pa)sn.pa=1;if(p.dr)sn.draw=1;if(G.pat)sn.pat=1;if(G.dfo)sn.off='opp';
- if(rn)sn.run={k:rn.k||null,hole:rn.hole?[rc1(rn.hole.x),rc1(rn.hole.y)]:null,g:rn.g!=null?rn.g:null,fl:!!G.flip};   /* v3.69: the gap picked (null = the play's default) and FLIP */
+ if(rn){sn.run={k:rn.k||null,hole:rn.hole?[rc1(rn.hole.x),rc1(rn.hole.y)]:null,g:rn.g!=null?rn.g:null,fl:!!G.flip};if(rn.c<0){sn.run.c=-1;sn.run.stuff=G.play&&G.play.stuff?1:0}}   /* v3.77: a QB SNEAK: the QB carries; stuff = the pile won */   /* v3.69: the gap picked (null = the play's default) and FLIP */
  R.snaps.push(sn);
  REC.cur={sn,p,next:REC_DT,sg:0,sel:null};
  recFrame(0);
