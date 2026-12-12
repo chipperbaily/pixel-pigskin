@@ -128,7 +128,7 @@ function awShareData(kind){const L=LG(),me=L.teams[L.me],r=L.rec[L.me]||{},rec=(
  const g=AW.last||{};return{res:g.res,a:S.name,ca:col(me),b:g.oname,cb:g.ocol,pa:g.mp,pb:g.op,wk:g.wk+' · '+rec,pog:g.pog||''}}
 function awShare(kind){try{const c=awCard(kind,awShareData(kind));AW.card=c;const name='pixel-pigskin-'+(kind==='season'?'season':'game')+'.png';
  c.toBlob(b=>{if(!b)return;let f=null;try{f=new File([b],name,{type:'image/png'})}catch(e){}
-  if(f&&navigator.canShare&&navigator.share&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Pixel Pigskin'}).catch(()=>{});AW.sent='share';return}
+  if(f&&navigator.canShare&&navigator.share&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Pixel Pigskin',text:'Pixel Pigskin Football: '+SHG_URL})   /* v3.98: the game link rides along */.catch(()=>{});AW.sent='share';return}
   const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);AW.sent='download'},'image/png')}catch(e){}}
 /* the facts of the game just finished, for its share card */
 function awNoteGame(o,mp,op,win,tie,pog){try{const wk=AW.wk||'';const L=LG(),ot=L.teams[o.id];AW.last={oname:o.name,ocol:ot&&ot.col&&ot.col.c||'#fff',mp,op,res:win?'WIN':tie?'TIE':'LOSS',wk,pog}}catch(e){}}

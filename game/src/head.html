@@ -1127,6 +1127,8 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 @media (max-width:560px){#app #ttl .ttb>.btn:last-child:nth-child(odd){grid-column:1/-1}}   /* v3.46: no lone button on the last HOME row (the 2-column phone grid; v3.51: not in a 3-column grid) */
 /* v3.47 awards, milestones, share, rivalry */
 #app .awpog,#app .awrvl,#app .awms{font-family:'Atk',sans-serif;font-size:max(14px,var(--t1));margin:.3em 0}#app .awpog{color:#ffd400}#app .awms{color:#4ee08a}
+/* v3.98 SHARE THE GAME (shg.js): the button row, the card, the QR on white (scanners need the contrast, also in the dark theme) */
+#app .shgb{display:flex;flex-direction:column;align-items:center;gap:.35em;margin:.5em 0}#app .shgb .btn:not(.xs){min-width:12em}#app .shgc{max-width:26em;margin:.5em auto;text-align:center}#app .shgu{width:100%;box-sizing:border-box;font-size:16px;padding:.5em;margin:.4em 0;user-select:all}#app .shgq{display:inline-block;background:#fff;padding:10px;margin:.5em auto;line-height:0}#app .shgq svg{width:180px;height:180px}#app .shgl{margin:.2em 0 .5em}
 /* v3.89 RECAP cards (ai.js): newspaper-style, left aligned, readable size */
 #app .rcpc{max-width:34em;margin:.5em auto;padding:.6em .8em;text-align:left;border-left:4px solid #ffd400}#app .rcpl{font-size:max(11px,var(--t0,11px));letter-spacing:.08em;color:var(--c-lab,#9fb3c8)}#app .rcph{font-size:max(15px,1.05em);font-weight:bold;margin:.2em 0;color:#ffd400}#app .rcpb{font-family:'Atk',sans-serif;font-size:max(15px,var(--t1));line-height:1.4;margin:.2em 0;text-transform:none}#app .rcpw{font-size:11px;color:var(--c-lab,#9fb3c8);min-height:0}
 html.lt #app .rcph{color:#7a5a00}

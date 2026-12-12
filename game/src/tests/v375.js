@@ -15,7 +15,7 @@ const ty={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webmanife
 const srv=http.createServer((q,s)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const f=path.join(SITE,u);
  fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);s.end();return}s.writeHead(200,{'content-type':ty[path.extname(f)]||'application/octet-stream','cache-control':'no-cache'});s.end(d)})});
 (async()=>{await new Promise(r=>srv.listen(8197,r));const ST='http://localhost:8197/pixel-pigskin/',BT=ST+'beta/';
- ok(/APP_VERSION="3\.(7[5-9]|[89]\d)"/.test(fs.readFileSync(PP+'/index.html','utf8')),'0: version 3.75 or newer');
+ ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:7[5-9]|[89]\d))"/.test(fs.readFileSync(PP+'/index.html','utf8')),'0: version 3.75 or newer');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(()=>{window.__SQOFF=true});
  const raw=async p=>p.evaluate(()=>{const P=Storage.prototype,k=[];const L=Object.getOwnPropertyDescriptor(P,'length').get;return null});
@@ -39,7 +39,7 @@ const srv=http.createServer((q,s)=>{let u=decodeURIComponent(q.url.split('?')[0]
   o.stable=LSB.stableKeys().sort();pp.ttlShow(true);await new Promise(r=>setTimeout(r,300));o.tag=document.querySelector('.hsv')?document.querySelector('.hsv').innerText:'';o.v=pp.chV();return o});
  ok(!bc.offer&&bc.idx&&bc.betaKeys>3&&bc.vis.every(k=>k.indexOf('pixelPigskinBeta.')!==0),'5: COPY copied the leagues once ('+bc.betaKeys+' beta keys; they read under their usual names)');
  ok(JSON.stringify(bc.stable)===stSnap,'6: beta wrote no pixelPigskin. key (the regular game\'s keys are exactly as before)');
- ok(/BETA/.test(bc.tag)&&bc.v==='3.'+fs.readFileSync(PP+'/index.html','utf8').match(/APP_VERSION="3\.(\d+)"/)[1]+'-beta','7: HOME shows "'+bc.tag.trim()+'"; play data and reports carry v '+bc.v);
+ ok(/BETA/.test(bc.tag)&&bc.v===fs.readFileSync(PP+'/index.html','utf8').match(/APP_VERSION="([\d.]+)"/)[1]+'-beta','7: HOME shows "'+bc.tag.trim()+'"; play data and reports carry v '+bc.v);
  const sb=await s1.evaluate(()=>{location.reload()});await s1.waitForFunction(()=>window.__pp);
  const sAfter=await s1.evaluate(()=>{const k=[];for(let i=0;i<localStorage.length;i++)k.push(localStorage.key(i));return{k,lg:JSON.parse(localStorage.getItem('pixelPigskin.idx')||'[]').length,speed:localStorage.getItem('pixelPigskin.speed')}});
  ok(sAfter.speed===null||sAfter.speed!=='{"v":2,"n":3}','8: a beta setting does not reach the regular game');

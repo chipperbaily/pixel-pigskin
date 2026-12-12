@@ -4,8 +4,8 @@ const make=require('./glenv.js');const fs=require('fs');
 let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
 const toPre=E=>{const{pp,$}=E;pp.startGame();let g=0;while(pp.G().mode!=='presnap'&&g++<30000){if(pp.G().mode==='half'){$('bHalf').click();continue}pp.update(.2)}return pp.G().mode==='presnap'};
 (async()=>{
- const src=fs.readFileSync('/home/claude/pp/index.html','utf8');ok(/APP_VERSION="3\.(89|9\d)"/.test(src)&&/AI_MODEL='gemini-3\.5-flash-lite'/.test(src),'0: version 3.89+, the model is gemini-3.5-flash-lite');
- ok(!/private_key/.test(src)&&/AI_RECAPTCHA_KEY=''/.test(src),'1: no key in the page; the App Check site key is empty until the owner gives it');
+ const src=fs.readFileSync('/home/claude/pp/index.html','utf8');ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:89|9\d))"/.test(src)&&/AI_MODEL='gemini-3\.5-flash-lite'/.test(src),'0: version 3.89+, the model is gemini-3.5-flash-lite');
+ ok(!/private_key/.test(src)&&/AI_RECAPTCHA_KEY='6Ld[\w-]+'/.test(src)&&/new C\.ReCaptchaEnterpriseProvider\(AI_RECAPTCHA_KEY\)/.test(src)&&/hostname==='chipperbaily\.github\.io'/.test(src),'1: no secret in the page; the public App Check site key is set (v3.95), with the reCAPTCHA Enterprise provider, and the writer is asked only on the game\'s own site');
  const E=make({});const{pp,w}=E;const r=(()=>{let s=7;return()=>(s=(s*48271)%2147483647)/2147483647})();
  /* the template: each pattern */
  const base=(sc,o)=>Object.assign({me:{name:'TIGERS',w:3,l:1},op:{name:'BEARS',w:2,l:2},score:sc,qs:{me:[],op:[]},slog:[],st:{comp:12,att:20,pyd:180,ptd:2,ints:1,ryd:90,to:1},ost:{to:2},pl:{'ALEX COLE':{rec:5,recy:88,att:0,ruy:0,td:1},'BO REED':{rec:0,recy:0,att:14,ruy:72,td:0,rtd:1}},qb:'SAM HILL',big:[{k:'td',g:45,who:'ALEX COLE',q:2}]},o||{});
@@ -42,7 +42,7 @@ const toPre=E=>{const{pp,$}=E;pp.startGame();let g=0;while(pp.G().mode!=='presna
   const sc=E3.w.document.getElementById('rcps');ok(!e4&&sc&&/SEASON RECAP/.test(sc.textContent)&&sc.querySelector('.rcpb').textContent.length>20,'18: SEASON END shows the SEASON RECAP card'+(e4?' '+e4.slice(0,200):''))}
  /* the setting row */
  {const E5=make({});const P=E5.pp;P.lgNew(P.lgMake('V389S','NFL'),1);let h='';try{h=E5.w.document.body.innerHTML;P.openSettings&&P.openSettings('game')}catch(e){}
-  const all=src;ok(/AI-WRITTEN RECAPS \(NEEDS INTERNET\)/.test(all)&&/v24Row\('ai'\)/.test(all),'19: SETTINGS > GAME has the AI-WRITTEN RECAPS row (default ON)')}
+  const all=src;ok(/label:'AI RECAPS'/.test(all)&&/v24Row\('ar'\)/.test(all),'19: SETTINGS > GAME has the AI-WRITTEN RECAPS row (default ON)')}
  /* the linked league send: rc rides along, and a rules refusal sends it again without */
  {const lk=fs.readFileSync('/home/claude/pp/lk.js','utf8');ok(/doc\.rc=rj/.test(lk)&&/delete doc\.rc/.test(lk),'20: lk.js puts rc in the sub document and sends again without it when the rules refuse it')}
  console.log(fails?fails+' of '+n+' FAILED':'all '+n+' passed');process.exit(fails?1:0)})();

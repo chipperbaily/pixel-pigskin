@@ -8,7 +8,7 @@ const ROOT='/home/claude/pp',URL='http://localhost:8196/index.html',SP=8197;
 (async()=>{
  const web=http.createServer((q,r)=>{const u=decodeURIComponent((q.url||'/').split('?')[0]),f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('.html')?'text/html':'text/javascript'});fs.createReadStream(f).pipe(r)});
  await new Promise(r=>web.listen(8196,r));const {srv,S}=await startStub(SP);
- ok(/APP_VERSION="3\.(6[8-9]|[7-9]\d)"/.test(fs.readFileSync(ROOT+'/index.html','utf8')),'0: version 3.68 or newer');
+ ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:6[8-9]|[7-9]\d))"/.test(fs.readFileSync(ROOT+'/index.html','utf8')),'0: version 3.68 or newer');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const mk=async(nolink)=>{const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1});await installFake(c,SP);
   await c.addInitScript(nl=>{window.__ppIce=[];if(nl)window.__ppNoLink=true;try{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1')}catch(e){}},!!nolink);

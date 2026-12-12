@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
 const w8=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
- const src=fs.readFileSync('/home/claude/pp/index.html','utf8');ok(/APP_VERSION="3\.(7[2-9]|[89]\d)"/.test(src),'0: version 3.72 or newer');
+ const src=fs.readFileSync('/home/claude/pp/index.html','utf8');ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:7[2-9]|[89]\d))"/.test(src),'0: version 3.72 or newer');
  /* play names: byte-for-byte the names of the v3.71 library (the backup of pd.js) */
  const names=f=>{const s=fs.readFileSync(f,'utf8'),a=s.indexOf('const NFLC=['),b=s.indexOf('\n];',a);return[...s.slice(a,b).matchAll(/\{name:'([^']+)'/g)].map(m=>m[1])};
  const bk=['/mnt/user-data/outputs/v372/bk/pd.js','/home/claude/t/v372_pd_old.js'].find(f=>fs.existsSync(f));

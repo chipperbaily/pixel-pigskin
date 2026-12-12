@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const fs=require('fs');let fails=0,n=0;co
 const SEED=`let k=11;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296};`;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/APP_VERSION="3\.(4[1-9]|[5-9]\d)"/.test(html)&&/pp-v1(1[1-9]|[2-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.41 or newer');
+ ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:4[1-9]|[5-9]\d))"/.test(html)&&/pp-v1(1[1-9]|[2-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.41 or newer');
  /* no logic branch: the style key is read only in sy.js (the table and helpers), the settings screen and the visibility helpers */
  const js=html.slice(html.lastIndexOf('<script>'));
  ok((js.match(/pixelPigskin\.style'/g)||[]).length===1,'0b: the style key appears once (the STYLES module)');

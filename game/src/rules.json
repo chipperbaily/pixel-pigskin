@@ -1,6 +1,5 @@
 {
  "version": "round3",
- "aging": 2,
  "positions": [
   [
    "QB",
@@ -78,7 +77,7 @@
   "playoffTeams": 4
  },
  "potential": {
-  "mean": 4.8,
+  "mean": 5,
   "sd": 0.75,
   "min": 3,
   "max": 7.2,
@@ -109,15 +108,15 @@
    "max": 9.4,
    "curve": 0.9,
    "chance": {
-    "QB": 0.018,
-    "RB": 0.018,
-    "WR": 0.096,
-    "TE": 0.096,
-    "OL": 0.018,
-    "DL": 0.024,
-    "LB": 0.024,
-    "DB": 0.027,
-    "K": 0.012
+    "QB": 0.03,
+    "RB": 0.03,
+    "WR": 0.16,
+    "TE": 0.16,
+    "OL": 0.03,
+    "DL": 0.04,
+    "LB": 0.04,
+    "DB": 0.045,
+    "K": 0.02
    }
   }
  },
@@ -131,7 +130,7 @@
   "floor": 1.5
  },
  "growth": {
-  "peakAge": 27,
+  "peakAge": 26,
   "startAge": 21,
   "maxShare": 0.35,
   "ptLift": 0.35,
@@ -146,15 +145,13 @@
  "decline": {
   "perYearPastPeak": [
    0,
-   0.02,
-   0.03,
    0.05,
-   0.08,
    0.1,
+   0.15,
    0.2,
-   0.25,
    0.3,
-   0.4
+   0.4,
+   0.6
   ],
   "floor": 1
  },
@@ -164,28 +161,20 @@
   "boostPer100": 0.5,
   "maxBoost": 0.6
  },
- "up": {
-  "mul": 1.5,
-  "unitMul": 2,
-  "over": 2.0,
-  "aiCr": 30,
-  "aiPct": 0.8
- },
  "retire": {
   "chanceByAge": {
-   "32": 0.03,
-   "33": 0.06,
-   "34": 0.12,
-   "35": 0.25,
-   "36": 0.45,
-   "37": 0.65
+   "31": 0.06,
+   "32": 0.12,
+   "33": 0.2,
+   "34": 0.32,
+   "35": 0.5
   },
   "belowMedianMultiplier": 1.8,
-  "forceAge": 38,
-  "forceAgeLate": 41,
+  "forceAge": 36,
+  "forceAgeLate": 39,
   "lateShift": {
-   "QB": 4,
-   "K": 4
+   "QB": 3,
+   "K": 3
   }
  },
  "edge": {
@@ -193,67 +182,5 @@
   "keep": 0.4,
   "sd": 0.17,
   "clamp": 0.5
- },
- "full": {
-  "note": "Rules of the FULL league only (dp 'full'). A Standard league never reads this section. Round 5 option 1: draft + free agency, no money.",
-  "bench": {
-   "QB": 1,
-   "RB": 1,
-   "WR": 2,
-   "TE": 1,
-   "OL": 3,
-   "DL": 3,
-   "LB": 2,
-   "DB": 3,
-   "K": 1
-  },
-  "newPlayers": {
-   "potentialMeanShift": -0.8,
-   "starChanceMult": 0.7,
-   "backupAge": [
-    21,
-    34
-   ]
-  },
-  "draft": {
-   "rounds": 3,
-   "classSize": 24,
-   "tiers": [
-    {
-     "n": 24,
-     "meanShift": 0,
-     "sdMult": 1
-    }
-   ]
-  },
-  "fa": {
-   "signs": 2,
-   "minGain": 0.05,
-   "poolSize": 8,
-   "poolFade": 0.2
-  },
-  "value": {
-   "W": {
-    "QB": 1,
-    "RB": 1,
-    "WR": 0.25,
-    "TE": 0.25,
-    "OL": 0.2,
-    "DL": 0.364,
-    "LB": 0.364,
-    "DB": 0.364,
-    "K": 0.02
-   },
-   "pull": [
-    [
-     23,
-     0.5
-    ],
-    [
-     26,
-     0.25
-    ]
-   ]
-  }
  }
 }

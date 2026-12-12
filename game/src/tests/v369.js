@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const fs=require('fs');
 let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
 (async()=>{
- const src=fs.readFileSync('/home/claude/pp/index.html','utf8');ok(/APP_VERSION="3\.(69|[7-9]\d)"/.test(src),'0: version 3.69 or newer');
+ const src=fs.readFileSync('/home/claude/pp/index.html','utf8');ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:69|[7-9]\d))"/.test(src),'0: version 3.69 or newer');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const page=async(w,h,touch)=>{const c=await b.newContext({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1')});
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);

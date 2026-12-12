@@ -16,7 +16,7 @@ const seeded=(w,seed)=>{let a=seed>>>0;w.Math.random=()=>{a=(a+0x6D2B79F5)>>>0;l
   Object.defineProperty(w.location,'x',{value:1,configurable:true});
   const e0=pp.acEmail();ok(e0===null||e0===undefined,'2: signed out: no email');
   pp.ttlShow(true);const t=$('ttl').innerHTML;
-  ok(/class="hsv sm"/.test(t)&&/V(2\.(6[789]|7\d|8[0123456789]|9\d)|3\.\d\d)/i.test(t.replace(/<[^>]*>/g,'')),'3: HOME shows the version (V2.67)');
+  ok(/class="hsv sm"/.test(t)&&/V(2\.(6[789]|7\d|8[0123456789]|9\d)|[3-9]\.\d\d)/i.test(t.replace(/<[^>]*>/g,'')),'3: HOME shows the version (V2.67)');
   ok(/class="hsa"/.test(t),'2: HOME has the account line');
   pp.LNK.test={email:'chip@example.com'};pp.ttlShow(true);ok(/SIGNED IN AS CHIP@EXAMPLE\.COM/i.test($('ttl').textContent),'2: HOME text after sign-in'); pp.LNK.test=null;
   E.w.close()}

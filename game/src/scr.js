@@ -8,7 +8,7 @@ function endGameShow(d){const{win,tie,gm,go}=d;   /* v3.90: was the screen half 
   <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS - RUSHING ${st.ryd} YDS - TURNOVERS ${st.to}`)}</p>${(p=>p?`<p class="awpog">${hmEsc(p)}</p>`:'')(awPog())}
   <div class="row"><button class="btn alt" id="bBox">BOX SCORE</button><button class="btn" id="bAgain">REMATCH</button><button class="btn xs alt" id="bPostGo">BACK</button></div>`;
   $('bBox').onclick=()=>{$('half').innerHTML=boxHTML(true)+'<div class="row"><button class="btn" id="bBoxBack">BACK</button></div>';show('half');$('bBoxBack').onclick=()=>show('post')};
-  $('bAgain').onclick=()=>{EXH={o,home:G.home,first:G.first==='me'?'opp':'me',psty:G.psty||null};startGame()}; /* v2.40: REMATCH = same teams, site and opponent record; the other team gets the opening kick */$('bPostGo').onclick=()=>{if(S&&S.sbx)xhLeave();else renderHub()};recPost();hlPost();pdaPost();show('post');return}
+  $('bAgain').onclick=()=>{EXH={o,home:G.home,first:G.first==='me'?'opp':'me',psty:G.psty||null};startGame()}; /* v2.40: REMATCH = same teams, site and opponent record; the other team gets the opening kick */$('bPostGo').onclick=()=>{if(S&&S.sbx)xhLeave();else renderHub()};cnPost(win);recPost();hlPost();pdaPost();show('post');return}   /* v3.96: the COACH'S NOTE card (also after exhibitions and DEFENSE ONLY) */
  const{pt,lbl,cr,crW,pog,title,bxk}=d,st=G.st;
  $('post').innerHTML=`<div class="sm">${sc(`${lbl}`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
  <div style="font-size:1.4em">${S.name} ${gm} - ${go} ${G.opp.name}</div>${pt?`<p id="ptie">${sc(`TIED ${G.me}-${G.op} AFTER OVERTIME. ${pt.reg?'THIS LEAGUE HAS NO TIES':'A PLAYOFF GAME NEEDS A WINNER'}, SO THE LEAGUE ADDS 3 POINTS FOR ONE TEAM, CHOSEN AT RANDOM: ${pt.me?'THE 3 POINTS WENT TO YOUR TEAM.':'THE 3 POINTS WENT TO THE OTHER TEAM.'}`)}</p>`:''}
@@ -17,9 +17,10 @@ function endGameShow(d){const{win,tie,gm,go}=d;   /* v3.90: was the screen half 
  $('bBox').onclick=()=>{$('half').innerHTML=boxHTML(true)+'<div class="row"><button class="btn" id="bBoxBack">BACK</button></div>';show('half');$('bBoxBack').onclick=()=>show('post')};
  $('bPostGo').onclick=()=>{if(S.over)showSeasonEnd();else renderHub()};
  rcpPost(gm,go,title,bxk);   /* v3.89: the RECAP card (ai.js) */
+ cnPost(win);   /* v3.96: the COACH'S NOTE card under it (ai.js) */
  recPost();hlPost();pdaPost();show('post')}
-function showHalfShow(d){const{tnl,cont}=d;   /* v3.90: was the screen half of showHalf (p3.js) */
- $('half').innerHTML=boxHTML(false)+(tnl?'<div class="sm tnhl" role="status">'+sc(tnl)+'</div>':'')+'<div class="sm">'+sc((G.first==='me'?hmEsc(G.opp.name):'YOU')+' GET THE BALL TO START THE 2ND HALF')+'</div><div class="abar" role="group" aria-label="Halftime actions"><button class="btn" id="bHalf">START 2ND HALF</button></div>';
+function showHalfShow(d){const{tnl,tryl,cont}=d;   /* v3.90: was the screen half of showHalf (p3.js) */
+ $('half').innerHTML=boxHTML(false)+(tnl?'<div class="sm tnhl" role="status">'+sc(tnl)+'</div>':'')+(tryl?'<div class="sm tnhl cntry">'+sc(tryl)+'</div>':'')+'<div class="sm">'+sc((G.first==='me'?hmEsc(G.opp.name):'YOU')+' GET THE BALL TO START THE 2ND HALF')+'</div><div class="abar" role="group" aria-label="Halftime actions"><button class="btn" id="bHalf">START 2ND HALF</button></div>';
  show('half');$('bHalf').onclick=()=>{show('');cont()};}
 function toAskShow(d){const{start,n}=d;   /* v3.90: was the screen half of toAskDef (p3.js) */
  let e=document.getElementById('toask');if(!e){e=document.createElement('div');e.id='toask';e.className='screen ovp';document.getElementById('app').appendChild(e)}

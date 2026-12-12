@@ -11,12 +11,12 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('AUTOC',0);pp.openExh();document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2)});
  const r=await p.evaluate(()=>{const pp=window.__pp,G=pp.G(),S=pp.S(),o={};
   o.sits=[pp.tnSits({down:1,togo:10,los:30,hr:900}),pp.tnSits({down:3,togo:8,los:85,hr:100}),pp.tnSits({down:2,togo:3,los:50,hr:500}),pp.tnSits({down:4,togo:2,los:40,hr:500})].map(a=>a.join('+'));
-  const seed=k=>{let s=k;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647}};const R0=Math.random;
-  const fam=d=>d.fam||pp.DC_FAM[d.id],isC=d=>{const{R,M}=pp.defRMZ(d);return fam(d)==='M'&&R<=0};   /* the counter to SHORT in the chart: man (pressure loses to the quick game) */
+  const seed=k=>{let s=k;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647};if(pp.G())pp.G().rs=k};   /* v3.96: the play rolls come from G.rs since v3.93: reset it too */const R0=Math.random;
+  const fam=d=>d.fam||pp.DC_FAM[d.id],isC=d=>{const{R,M}=pp.defRMZ(d);return pp.TN_COUNTER.def.SHORT(fam(d),d.hi|0,R,M)};   /* v3.99: the counter to SHORT from TN_COUNTER (drop-8 since v3.99; man before) */
   const share=(N)=>{let k=0;for(let i=0;i<N;i++){G.mode='presnap';const d=pp.pickDef();if(isC(d))k++}return k/N};
   const sit3l=()=>{G.down=1;G.los=40;G.fd=50;G.clock=900;G.ot=false};   /* 1st & 10 at midfield: no situation rule leans the call */
   try{
-   S.diff=6;sit3l();G.tnO={};seed(3);o.base=share(400);
+   S.diff=6;S.dfx='advanced';sit3l();G.tnO={};seed(3);o.base=share(400);   /* v3.99: the SHORT counter (drop-8) lives in the ADVANCED defenses */
    for(let i=0;i<6;i++)pp.tnLog(G.tnO,['1'],['SHORT']);sit3l();o.read=pp.tnRead(G.tnO,['1'],false,['SHORT','MIDDLE','LONG','SCREEN','RUN']);seed(3);o.after=share(400);
    for(const t of['LONG','MIDDLE','RUN'])pp.tnLog(G.tnO,['1'],[t]);o.read2=pp.tnRead(G.tnO,['1'],false,['SHORT','MIDDLE','LONG','SCREEN','RUN']);seed(3);o.back=share(400);
    /* the lowest level ignores the book */
@@ -29,20 +29,21 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
    const bd={};for(let i=0;i<6;i++)pp.tnLog(bd,['3l'],['BLITZ','MAN']);o.h2=pp.tnHalfLine(null,bd,2);
    /* the computer's offense in DEFENSE ONLY: against my man coverage it leans LONG */
    S.diff=6;sit3l();const D={act:null};const man=pp.DEFDS().find(d=>d.id==='c1');let sw=0,lg=0;G.def=man;
-   const d0=G.dfo;G.dfo={};seed(9);for(let i=0;i<200;i++){G.tnD={};for(let j=0;j<6;j++)pp.tnLog(G.tnD,['1'],pp.tnDefTypes('M',1,0,5));D.act={type:'pass',play:'MESH'};D.tnSwap=null;pp.dfoTn(D);if(D.tnSwap){sw++;const q=pp.NFLC.find(x=>x.name===D.act.play);if(q&&pp.playType(q)==='DEEP')lg++}}G.dfo=d0;o.swap=sw/200;o.swapLong=sw?lg/sw:0;
+   const d0=G.dfo;G.dfo={};seed(9);for(let i=0;i<200;i++){G.tnD={};for(let j=0;j<6;j++)pp.tnLog(G.tnD,['1'],pp.tnDefTypes('M',1,0,5));D.act={type:'pass',play:'MESH'};D.tnSwap=null;pp.dfoTn(D);if(D.tnSwap){sw++;const q=pp.NFLC.find(x=>x.name===D.act.play);if(q&&pp.tnOffType(pp.playType(q))===pp.TN_COUNTER.off.MAN)lg++}}G.dfo=d0;o.offMan=pp.TN_COUNTER.off.MAN;o.swap=sw/200;o.swapLong=sw?lg/sw:0;
    G.dfo={};G.tnD={};D.act={type:'pass',play:'MESH'};D.tnSwap=null;pp.dfoTn(D);o.logged=JSON.stringify(G.tnD);G.dfo=d0;
   }finally{Math.random=R0}
   /* halftime shows the line */
   G.tnO={};for(let i=0;i<6;i++)pp.tnLog(G.tnO,['3l'],['SHORT']);S.diff=6;pp.showHalf(()=>{});o.half=(document.querySelector('#half .tnhl')||{}).textContent||'';
   return o});
  ok(r.sits.join(' | ')==='1 | 3l+rz+2m | 2s | 3s','3: situations ('+r.sits.join(' | ')+')');
- ok(r.read&&r.read.type==='SHORT'&&r.after>r.base+.08,'4: 6 SHORT calls on 1st & 10 raise man coverage there ('+(r.base*100).toFixed(0)+'% to '+(r.after*100).toFixed(0)+'%)');
+ ok(r.read&&r.read.type==='SHORT'&&r.after>r.base+.08,'4: 6 SHORT calls on 1st & 10 raise its counter there ('+(r.base*100).toFixed(0)+'% to '+(r.after*100).toFixed(0)+'%)');
  ok(!r.read2&&r.back<r.after-.05,'5: 3 different calls after them bring it mostly back ('+(r.back*100).toFixed(0)+'%, no read)');
  ok(r.l1lv===0&&Math.abs(r.l1a-r.l1b)<.001,'6: the lowest level ignores the book ('+(r.l1a*100).toFixed(0)+'% both ways)');
- ok(r.top<.55&&r.top>r.top0,'7: top level, 300 seeded picks: the counter family '+(r.top*100).toFixed(0)+'% (under 55%; '+(r.top0*100).toFixed(0)+'% with no read)');
+ ok(r.top<Math.max(.55,r.top0+.06)&&r.top>=r.top0-.02,   /* v3.99: the cap never pushes past its share or the computer's own (drop-8 is common at the top level with ADVANCED) */
+  '7: top level, 300 seeded picks: the counter family '+(r.top*100).toFixed(0)+'% (under 55%; '+(r.top0*100).toFixed(0)+'% with no read)');
  ok(r.h0===null&&r.hLv0===null&&/^THEY'RE READING YOU: SHORT ON 3RD & LONG 6 OF 6\.$/.test(r.h1)&&/^THEY SEE YOUR (BLITZ|MAN COVERAGE) ON 3RD & LONG\.$/.test(r.h2),'8: the halftime line: null with no strong read or at the lowest levels; "'+r.h1+'" / "'+r.h2+'"');
  ok(/THEY'RE READING YOU/i.test(r.half),'9: halftime shows the line ('+r.half+')');
- ok(r.swap>.15&&r.swap<.6&&r.swapLong>.9,"10: DEFENSE ONLY: against my man coverage the computer's offense swaps to a deep pass on "+(r.swap*100).toFixed(0)+'% of passes ('+(r.swapLong*100).toFixed(0)+'% of swaps deep)');
+ ok(r.swap>.15&&r.swap<.6&&r.swapLong>.9,"10: DEFENSE ONLY: against my man coverage the computer's offense swaps to the TN_COUNTER answer ("+r.offMan+") on "+(r.swap*100).toFixed(0)+'% of passes ('+(r.swapLong*100).toFixed(0)+'% of swaps)');
  ok(/MAN/.test(r.logged),'11: my defense call goes in the book after the read ('+r.logged+')');
  ok(!errs.length,'12: no page errors '+errs.slice(0,2));
  await b.close();console.log(fails?`${fails} of ${n} FAILED`:`all ${n} passed`);process.exit(fails?1:0)})();

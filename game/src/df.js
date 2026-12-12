@@ -150,7 +150,7 @@ function defLean(s,b){if(!b)return 1;const{R,M}=defRMZ(s);
 const MEM_N=8,MEM_DEEP=15;
 function memAdd(type){try{if(!G||OL.on)return;const cp=callPlay(),n=cp?cp.name:(G.cpt?G.cpt.name:'');
  const m=G.mem||(G.mem=[]);m.push([type==='pass'?'p':'r',type==='pass'&&playDepth()>=MEM_DEEP?1:0,String(n||'').slice(0,24)]);while(m.length>MEM_N)m.shift();
- try{const pl=cp||G.cpt,k=type==='run'?'run':pl?playType(pl):'SHORT',ty=[tnOffType(k)];if(type!=='run'&&pl&&playMax(pl))ty.push('MAX');tnLog(G.tnO||(G.tnO={}),tnSits(tnCtx()),ty)}catch(e){}   /* v3.88: the tendency book (tn.js) */
+ try{const pl=cp||G.cpt,k=type==='run'?'run':pl?playType(pl):'SHORT',ty=[tnOffType(k)];if(type!=='run'&&pl&&playMax(pl))ty.push('MAX');tnLog(G.tnO||(G.tnO={}),tnSits(tnCtx()),ty);if(type!=='run'&&pl)tnLogP(G.tnO,tnSits(tnCtx()),pl.name);cnSnapO(ty[0],tnSits(tnCtx()),type!=='run'&&pl?pl.name:'')}catch(e){}   /* v3.96: the coach's note log (cn.js) */   /* v3.88: the tendency book (tn.js) */
  }catch(e){}}
 /* v3.88: the situation of the coming snap, for the tendency book */
 function tnCtx(){const hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock;return{down:G.down,togo:Math.max(0,G.fd-G.los),los:G.los,hr}}
@@ -235,7 +235,7 @@ function defScore(d,c){
 /* v3.07: the smart pickers see the active set; the goal-line fronts (gap8, gl62) are candidates only on 3rd or 4th and 2 or less, or inside the 5 */
 function dfCand(c){return dfAI().map(d=>({d,s:defScore(d,c)+grn()*.3})).sort((a,b)=>b.s-a.s)}
 function pickDef(){
- if(G)G.lh=null;   /* v2.56: the lean hint (see pickWeighted) */
+ if(G){G.lh=null;G.tnPP=null}   /* v4.00: tnPP = the play read fired this snap; v2.56: the lean hint (see pickWeighted) */
  if(G&&G.tut&&TUT.on&&TUT.soft)return DEFD.find(d=>d.id==='c3');   /* v3.46: the guided drive: a 4-man rush and soft zone (COVER 3), no blitz, no disguise, until the first score */
  if(DEFFORCE)return DFA().find(d=>d.id===defId(DEFFORCE))||pickWeighted();
  try{const r=tnPick();if(r)return r}catch(e){}   /* v3.88: the tendency read (tn.js) */
@@ -252,8 +252,13 @@ function pickDefBase(){
    the counter ends near TN_CAP (40% mild, 50% at the top two levels) of the picks, never much more. The situation rules come first: no read at the goal line or short
    yardage fronts (dfSy), and none when the defense leads late (prevent). G.tnR keeps the read for the halftime line and the tests. */
 const TN_HINT={SHORT:'A SHORT PASS',MIDDLE:'A PASS OVER THE MIDDLE',LONG:'A DEEP PASS',SCREEN:'A SCREEN',RUN:'THE RUN'};
-function tnPick(){const lv=tnLv();if(!lv||!G||!G.recs||G.dfo||G.tut)return null;
+function tnPick(){const lv=tnLv();if(G)G.tnPP=null;if(!lv||!G||!G.recs||G.dfo||G.tut)return null;
  const c=dfCtx(false);if(dfSy()||c.late>0)return null;
+ try{const pr=tnReadPlay(G.tnO,tnSits(tnCtx()));G.tnRP=pr;   /* v4.00: a favorite PLAY first; its counter if it's available and legal here, else the next one, else the type read */
+  if(pr){const L=PLAY_COUNTER[pr.play],A=dfAI(),i0=tnPlayDefIx(grn());let id=null;
+   for(let j=0;j<3&&!id;j++){const x=L[(i0+j)%3],s=A.find(d=>d.id===x);if(s&&dfSpecialOK(s,c))id=x}
+   if(id){const test=s=>s.id===id;G.lh="THEY'RE EXPECTING "+pr.play;const lh=G.lh;let k=0;const N=TN.samp;for(let i=0;i<N;i++)if(test(pickDefBase()))k++;G.lh=lh;
+    const q=tnQ(TN_CAP[lv],k/N);if(grn()<q){const d=pickWeighted(false,test);if(d&&d.id===id){G.tnPP=pr.play;return d}}return null}}}catch(e){}
  const rd=tnRead(G.tnO,tnSits(tnCtx()),lv===2,TN_OFF);G.tnR=rd;if(!rd)return null;
  const t0=tnCounterDef(rd.type);if(!t0)return null;const test=s=>{const{R,M}=defRMZ(s);return t0(s.fam||DC_FAM[s.id],s.hi|0,R,M)&&dfSpecialOK(s,c)};
  G.lh="THEY'RE EXPECTING "+(TN_HINT[rd.type]||'IT');
@@ -285,12 +290,32 @@ function pickLook(real){
  const hi=id=>DEFD.find(d=>d.id===id).hi>=2,rh=real.hi>=2;
  const opp=SHELLS.filter(id=>id!==real.id&&hi(id)!==rh),any=SHELLS.filter(id=>id!==real.id);
  const id=pick(opp.length&&grn()<.7+.04*DK()?opp:any);return DEFD.find(d=>d.id===id)||real}
+/* v4.02 DEFENDERS WHO CHEAT (bulletin #35; claude/pixel-pigskin-prompt-safety-mistakes.md). At most one mistake a snap, only on the computer's defense:
+   SAFETY UP ('S'): one deep-zone defender (a zone 15+ yd deep, zone schemes only, Tampa 2's mike included) lines up and plays CHEAT_DY yd shallower
+   (his spot, his landmark and the start of his cushion). CORNER INSIDE ('C'): one of the two widest DBs lines up CHEAT_IN yd inside (toward the ball);
+   in zone his zone's center moves inside, in man he plays CHEAT_IN yd inside his receiver all route (d.chIn). Breaking on the ball is unchanged.
+   The chance a snap by level is CHEAT_P (L1..L10), half each kind (whichever exists). CHEAT_K scales it: 0 = off, and then no draw at all (the old game).
+   Not on disguised snaps (skipped: carrying it through the rotation is messy), goal-line fronts, prevent, inside the opponent's 15, DEFENSE ONLY, online or the guided drive.
+   Drawn from G.rs (grn). G.chk = the kind, G.chzD = the scheme, G.chz = the scheme slot (corner: chosen in alignDef from G.chc), G.chD = the defender, G.chDy = the corner's shift. */
+const CHEAT_P=[.35,.30,.25,.22,.18,.15,.12,.09,.07,.05],CHEAT_DY=5,CHEAT_IN=6;let CHEAT_K=1;
+function chDeep(D){const o=[];(D.p||[]).forEach((s,i)=>{const a=s.as;if(!a)return;const z=a.z||a.zr||a.dp;if(z&&z[0]>=15)o.push(i)});return o}
+function chPick(){if(!G)return;G.chk=null;G.chz=null;G.chzD=null;G.chD=null;G.chDy=0;G.chTp=0;
+ if(G.dfo||G.tut||(typeof OL!=='undefined'&&OL.on)||!G.recs)return;const D=G.def;if(!D||!D.p||(G.look&&G.look!==D))return;
+ const f=D.fam||DC_FAM[D.id];if(f==='B'||f==='V'||G.los>=85)return;
+ const pr=CHEAT_P[clamp(DIFF(),1,10)-1]*CHEAT_K;if(!(pr>0))return;
+ if(grn()>=pr)return;const ix=f==='Z'?chDeep(D):[],cb=(D.p||[]).filter(s=>s.r==='DB').length>=2;let k=grn()<.5?'S':'C';if(k==='S'&&!ix.length)k='C';if(k==='C'&&!cb)k=ix.length?'S':null;if(!k)return;
+ G.chk=k;G.chzD=D;if(k==='S')G.chz=ix[Math.min(ix.length-1,Math.floor(grn()*ix.length))];else G.chc=grn()<.5?0:1}
 function alignDef(){
  const l=G.los,R0=G.def,D=G.look||R0,cl=x=>Math.min(x,109);
  fitRoster(R0);
  /* v3.07: all 11 come from the scheme's list (the look's list when a look is shown; both have 11, paired in order DL, LB, DB). The 14 originals give the same spots as the old FM table plus the old LB and DB spots. */
  const bd=BD(),X=defCtx(G.recs,l,bd,D),all=G.defs;
  D.p.forEach((s,i)=>{const d=all[i];if(!d)return;const q=s.al(l,G.recs,bd,X);d.x=d.x0=cl(q.x);d.y=d.y0=clamp(q.y,1.5,38.5);d.vx=d.vy=0});
+ G.chD=null;G.chDy=0;if(G.chk&&G.chzD===R0&&D===R0){   /* v4.02: the defender who cheats */
+  if(G.chk==='S'){const d=all[G.chz];if(d){d.x=d.x0=Math.max(l+3,d.x-CHEAT_DY);G.chD=d}}
+  else{const by=20+bd,w=[];D.p.forEach((s,i)=>{if(s.r==='DB'&&all[i]&&Math.abs(all[i].y-by)>=8)w.push(i)});w.sort((a,b)=>Math.abs(all[b].y-by)-Math.abs(all[a].y-by));const two=w.slice(0,2).sort((a,b)=>all[a].y-all[b].y);
+   const i=two[Math.min(two.length-1,G.chc|0)];if(i!=null){const d=all[i],s=Math.sign(by-d.y)||1,y0=d.y;   /* he never lands on a teammate: 6 yd, else 4, else no cheat */
+   for(const dy of[CHEAT_IN,CHEAT_IN-2]){const ny=clamp(y0+s*dy,1.5,38.5);if(all.every(e=>e===d||Math.hypot(e.x-d.x,e.y-ny)>=1.5)){d.y=d.y0=ny;G.chz=i;G.chDy=ny-y0;G.chD=d;break}}}}}
  if(D.nw)sepDef(all)}
 /* hand out the assignments at the snap of a pass */
 function assignDef(){
@@ -313,6 +338,9 @@ function assignDef(){
     for(let j=0;j<I.length;j++)if(!u[j]){u[j]=1;a.push(j);pm(a,u);a.pop();u[j]=0}};
    pm([],[]);I.forEach((i,j)=>rr[i]=ds[best[j]])}}
  D.p.forEach((s,i)=>go(rr[i],s.as));
+ if(G.chD&&G.chzD===D&&rr===ros){const z=G.zone.find(q=>q[0]===G.chD);   /* v4.02: the cheat carries into his job */
+  if(G.chk==='S'){if(z&&z[1].dep>=15){z[1].dep-=CHEAT_DY;z[1].ch=CHEAT_DY}}
+  else if(z)z[1].y=clamp(z[1].y+G.chDy,2,38);else if(G.cover.some(c=>c[0]===G.chD))G.chD.chIn=G.chDy}
  if(bj.length>=2)G.bjs={d:bj,y0:bj.map(d=>G.cover.find(c=>c[0]===d)[1].y),done:0,by:X.by,dir:X.dir};
  /* v1.46: if no defender is on the RB, the linebacker closest to him drops his zone and covers him man to man */
  const rb=G.recs[3];
@@ -352,7 +380,7 @@ function zoneStep(d,z,p,dt){
  const l=G.los;
  if(p.phase==='air'&&p.dtrks&&p.dtrks.includes(d)){steer(d,p.land.x,p.land.y,G.wrS*1.15*PRE_DEF,45,dt);mv(d,dt);return}
  if(p.phase==='air'&&dst(d,p.land)<6){steer(d,p.land.x,p.land.y,d.spd*.8,26,dt);mv(d,dt);return}
- const deep=z.dep>=15,xa=deep?l+z.dep-9:l+1,xb=l+z.dep+(deep?14:4);
+ const deep=z.dep+(z.ch||0)>=15,xa=deep?l+z.dep-9:l+1,xb=l+z.dep+(deep?14:4);
  let tgt=null,bd=99;
  /* v1.62: a deep zone defender picks the deepest receiver in his area (not just the nearest), stays 2.5 yards over the top of him and closes at 90% speed (was 55%); shallow zones close at 65% */
  /* v2.68: a deep zone defender takes the DEEPEST receiver in his zone, however far away (the 9-yard distance gate and the nearness weighting are gone: two receivers on one side no longer pulled him up to the short one); a shorter route only gets him when nobody is deeper. Shallow zones are unchanged */

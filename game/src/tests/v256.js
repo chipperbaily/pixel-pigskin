@@ -76,7 +76,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
   let g2=0;while(pp.G().mode!=='presnap'&&g2++<4000)pp.update(.2);
   pp.OL.on=true;pp.G().mem=[['p',0,'A'],['p',0,'A'],['p',0,'A'],['p',0,'A'],['p',0,'A'],['p',0,'A']];const l=pp.memLean();pp.memAdd('pass');o.online=[l,pp.G().mem.length];pp.OL.on=false;
   /* draw: the presnap overlay draws with a hint without an error */
-  pp.S().diff=2;pp.G().mem=[['p',0,'A'],['p',0,'B'],['p',0,'C'],['p',0,'D'],['p',0,'E'],['p',0,'F'],['p',0,'G'],['p',0,'H']];pp.setPresnap();o.lh=pp.G().lh;pp.render();pp.render();
+  pp.S().diff=2;pp.G().mem=[['p',0,'A'],['p',0,'B'],['p',0,'C'],['p',0,'D'],['p',0,'E'],['p',0,'F'],['p',0,'G'],['p',0,'H']];for(let t=0;t<12;t++){pp.setPresnap();if(pp.G().lh)break}o.lh=pp.G().lh;   /* v4.02: level 2 sometimes makes a plain bad call first (pickDefBase), which has no hint; the stream moves with each gameplay build, so a few snaps are tried */pp.render();pp.render();
   return o});
  ok(S2.new,'a new game starts with an empty memory');
  ok(S2.afterSnap[0]===4&&S2.afterSnap[1]==='p'&&S2.afterSnap[2]===null,'a snap adds itself to the memory and the hint is gone ('+JSON.stringify(S2.afterSnap)+')');

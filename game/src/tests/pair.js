@@ -20,7 +20,7 @@ function one(index,seed,kind){const cnt={n:0};const X=process.env;const E=make({
   else if(G.mode==='live'&&G.play&&G.play.phase==='back'&&G.play.type==='pass'&&G.play.t>1.2){
    let best=null,bd=-1;for(const r of G.recs){let dd=99;for(const d of G.defs)dd=Math.min(dd,Math.hypot(d.x-r.x,d.y-r.y));const sc=dd+(r.x-G.los)*.08;if(sc>bd){bd=sc;best=r}}A.throwTo(best)}
   pp.update(.033)}
- const G=pp.G()||{};const po=$('post');scr.push('F:'+(po?po.textContent:''));const r={scr:scr.join('\n'),kind,over:G.mode==='over',me:G.me,op:G.op,qs:JSON.stringify(G.qs),st:JSON.stringify(G.st),ost:JSON.stringify(G.ost),snaps:log.length,log:log.join('|'),draws:cnt.n,errs:errs.length,guard};try{w.close()}catch(e){}return r}
+ const G=pp.G()||{};const po=$('post');scr.push('F:'+(po?po.textContent:''));if(X.PAIR_KEEP)E.keep={G,cn:pp.coachNote&&pp.coachNote(G,G.me>G.op)};const r={keep:E.keep,scr:scr.join('\n'),kind,over:G.mode==='over',me:G.me,op:G.op,qs:JSON.stringify(G.qs),st:JSON.stringify(G.st),ost:JSON.stringify(G.ost),snaps:log.length,log:log.join('|'),draws:cnt.n,errs:errs.length,guard};try{w.close()}catch(e){}return r}
 if(require.main===module){const[A,B,sd]=process.argv.slice(2);const seed=+(sd||20261211);let bad=0;
  for(const k of['league','exh','dfo']){const a=one(A,seed,k),b=one(B,seed,k);const diff=['over','me','op','qs','st','ost','snaps','log','draws','scr'].filter(f=>a[f]!==b[f]);
   console.log((diff.length?'DIFF ':'same ')+k+': '+a.me+'-'+a.op+' / '+b.me+'-'+b.op+', snaps '+a.snaps+'/'+b.snaps+', draws '+a.draws+'/'+b.draws+(diff.length?' differs in '+diff.join(','):'')+' screens '+a.scr.split('\n').length+(a.errs||b.errs?' errs '+a.errs+'/'+b.errs:''));if(diff.length||!a.over)bad++}

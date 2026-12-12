@@ -1,5 +1,5 @@
-/* PIXEL PIGSKIN ENGINE 3.94 (engine.js, written by build.sh / engb.js; refactor stage 5). The game engine with no page.
-   Files: p1.js st.js sl.js tn.js pbk.js bh-head.js brain.js bh-tail.js lg-drive.js hp.js dc.js gs.js op.js p2.js p3.js ps.js pd.js pc.js df.js dfo.js eng.js. PPENGINE: newGame, step, INP, G, S, on, bot, selfTest. */
+/* PIXEL PIGSKIN ENGINE 4.02 (engine.js, written by build.sh / engb.js; refactor stage 5). The game engine with no page.
+   Files: p1.js st.js sl.js tn.js cn.js pbk.js bh-head.js brain.js bh-tail.js lg-drive.js hp.js dc.js gs.js op.js p2.js p3.js ps.js pd.js pc.js df.js dfo.js eng.js. PPENGINE: newGame, step, INP, G, S, on, bot, selfTest. */
 (function(root){'use strict';
 /* ----- headless stubs: the page the play code reaches for, as harmless no-ops (every element is a no-op object that absorbs any call) ----- */
 const STUB=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?(()=>0):k==="length"?0:k==="then"?undefined:STUB,apply:()=>undefined,construct:()=>({}),set:()=>true});   /* a screen name the play code calls: calls do nothing and return nothing */
@@ -29,7 +29,7 @@ let recPost=STUB;
 let pdaPost=STUB;
 /* ===== p1.js ===== */
 const IS_BETA=(typeof window!=='undefined'&&window.IS_BETA===true),LSB=(typeof window!=='undefined'&&window.LSB)||{pfx:'pixelPigskin.',stableKeys:()=>[],betaKeys:()=>[],copy:()=>0};   /* v3.75: set by the first script in head.html; a page without it (test harnesses) is stable */
-const APP_VERSION="3.94"; /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
+const APP_VERSION="4.02"; /* v4.02: defenders who cheat (df.js) */ /* was 4.01: */ /* v4.01: QB SNEAK no longer freezes the snap screen (p4.js) */ /* was 4.00: */ /* v4.00: play-level counters (tn.js), undercut picks (p2.js) */ /* was 3.99: */ /* v3.99: measured counters in TN_COUNTER (tn.js) */ /* was 3.98: */ /* v3.98: SHARE THE GAME (shg.js) */ /* was 3.97: */ /* v3.97: online version check in the lobby (ol.js) */ /* was 3.96: */ /* v3.96: COACH'S NOTE after each game (cn.js), counters in one table (tn.js TN_COUNTER) */ /* was 3.95: */ /* v3.95: AI recaps on (App Check reCAPTCHA Enterprise key) */ /* was 3.94: */ /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
 const chV=()=>(String(APP_VERSION)+(IS_BETA?'-beta':'')).slice(0,12);   /* v3.75: the version that play data and reports carry ('3.75-beta' from beta, so the admin page tells them apart; the rules already allow 12 characters) */
 /* v3.09 follows: */ /* v3.09: balance check fixes (43 defenses: alignments capped on the field, 1.5 yd separation, free-receiver pickup; ADVANCED only); v3.08: a BASIC / ADVANCED switch on CALL YOUR DEFENSE and BOOK > DEFENSE (the same S.dfx as SETTINGS) */
 /* v3.07 follows: */ /* v3.07: 43 DEFENSES: every scheme is one list of 11 players (DL 3 to 7), the 14 originals plus 29 new ones; SETTINGS > DEFENSE PLAYBOOK picks BASIC 14 or ADVANCED 43 (S.dfx); an info button on every defense card; new vector card pictures; banjo, green dog, GAP-8 and GOAL LINE 6-2 */
@@ -276,7 +276,8 @@ const UIM=new Set(['menu','look','help','xex','hub','post','season','stand','boo
 const SHD=new Set(['menu','look','help','xex','hub','stand','book','exh','coach','ros','gset']);
 const SHM={look:'menu',help:'menu',xex:'menu'}; /* v2.05: LOOK and HELP opened from TEAM and MORE are the home screen's #menu element, drawn inside the shell with their own screen ids (so the nav lights TEAM or MORE) */
 const UI={scr:'menu',ready:false,sh:true,bare:false,stS:false,hm:true}; /* v2.53: hm = the screen was opened from HOME (a plain header, no league menu); a league screen sets it false */
-function show(id){try{if(id)usgScr(id)}catch(e){}const el=SHM[id]||id;['menu','hub','post','season','stand','book','half','exh','pd','pcs','dcs','coach','ros','gset','ol','ofs'].forEach(s=>$(s).classList.toggle('on',s===el));UI.scr=id||'';if(id==='hub'||id==='stand'||id==='coach'||id==='ros'){UI.hm=false;try{HS.home=false}catch(e){}}else if(id==='menu')UI.hm=true;try{ttlHide()}catch(e){}if(el!=='menu')czShClose(true);lnShown(el);if(id!=='stand')UI.stS=false;UI.sh=SHD.has(id);UI.bare=UI.sh&&UI.stS;shDraw();if(UI.ready)fit();try{nvBar();nvUpdNote()}catch(e){}try{if(OL.on)olBarSync()}catch(e){}}
+function show(id){try{if(id)usgScr(id)}catch(e){}const el=SHM[id]||id;const was=UI.scr;['menu','hub','post','season','stand','book','half','exh','pd','pcs','dcs','coach','ros','gset','ol','ofs'].forEach(s=>$(s).classList.toggle('on',s===el));UI.scr=id||'';if(id==='hub'||id==='stand'||id==='coach'||id==='ros'){UI.hm=false;try{HS.home=false}catch(e){}}else if(id==='menu')UI.hm=true;try{ttlHide()}catch(e){}if(el!=='menu')czShClose(true);lnShown(el);if(id!=='stand')UI.stS=false;UI.sh=SHD.has(id);UI.bare=UI.sh&&UI.stS;shDraw();if(UI.ready)fit();try{nvBar();nvUpdNote()}catch(e){}try{if(OL.on)olBarSync()}catch(e){}
+ try{if(id&&id!==was){const e=$(el);if(e)e.scrollTop=0;const sc2=document.scrollingElement;if(sc2)sc2.scrollTop=0}}catch(e){}}   /* v3.97: every screen opens at the top when it is switched to (bulletin #31) */
 
 function renderHub(){
  try{pdaRetry()}catch(e){}   /* v3.48: queued play data goes when the hub opens online */
@@ -432,6 +433,19 @@ function tnReadSit(e,strong,types){if(!e)return null;const W=e.tw||types.reduce(
  if(!best&&strong&&e.last.length>=3){const c={};for(const t of e.last)c[t]=(c[t]||0)+1;for(const t in c)if(c[t]>=2&&types.includes(t)){best={type:t,share:c[t]/3,w:W,l3:1};break}}
  return best}
 const TN_OFF=['SHORT','MIDDLE','LONG','SCREEN','RUN'];
+/* v4.00 PLAY-LEVEL COUNTERS (bulletin #34; claude/pixel-pigskin-prompt-play-counters.md). The tables come from the Bots chat's play matrix
+   (claude/pixel-pigskin-play-matrix.md, people-calibrated bot, about 480 dropbacks a cell); Bots regenerates them when plays or defenses change.
+   PLAY_COUNTER = the 3 defenses that hold each shipped pass play best (best first); PLAY_HURTS = the 2 it gains the most against (for the coach's note). */
+const PLAY_COUNTER={"2TE MESH":["drop8","2mrat","under"],"2TE POSTS":["c0","c1","2mrat"],"2TE RB SCREEN":["c3","tite","drop8"],"BUBBLE SCREEN":["2mrat","tite","drop8"],"BUNCH CORNER":["c3","c2","t2"],"BUNCH L HILO":["c3","c4","c2"],"BUNCH L SHOT":["c1","c0","2mrat"],"BUNCH MESH":["drop8","2mrat","c3"],"BUNCH SCREEN":["drop8","tite","t2"],"COMEBACKS":["t2","c2","c0"],"CORNER POST":["2mrat","c4","drop8"],"CURL COMEBACK":["t2","c2","tite"],"DAGGER":["c2","b1","t2"],"DBL WING DEEP":["b1","c1","2mrat"],"DBL WING MESH":["c3","c4","2mrat"],"DEEP CROSS":["t2","drop8","b1"],"DOUBLE POST":["b1","c2","c4"],"EMPTY DIG":["tite","c3","c2"],"EMPTY SPACING":["tite","drop8","under"],"EMPTY TOSSER":["c4","tite","under"],"FLOOD":["c4","six","2mrat"],"FOUR VERTS":["c4","c2","b1"],"HEAVY SEAMS":["under","t2","c2"],"HEAVY SHOT":["c4","six","c1"],"LEVELS":["drop8","t2","c2"],"MAX LEVELS":["2mrat","drop8","c1"],"MAX POST DIG":["c1","2mrat","under"],"MAX SHOT":["tite","2mrat","drop8"],"MESH":["c2","t2","drop8"],"SAIL":["2mrat","c4","c1"],"SMASH":["under","c3","tite"],"SPLIT FLARE":["tite","t2","c2"],"SPLIT SCREEN":["t2","c2","tite"],"SPLIT SEAMS":["2mrat","c1","b1"],"SPLIT SLANTS":["2mrat","c1","c4"],"SPREAD MILLS":["c1","c4","c3"],"SPREAD SPOT":["tite","drop8","under"],"STACK SHOT":["tite","2mrat","drop8"],"STACK SWITCH":["c4","drop8","b1"],"STACKS MESH":["c4","c3","tite"],"STACKS VERTS":["t2","c2","tite"],"STICK NOD":["2mrat","c0","c4"],"TE SEAM":["c2","t2","tite"],"TE SHALLOW":["t2","c2","tite"],"TIGHT CROSSERS":["2mrat","b1","c4"],"TIGHT L OVER":["2mrat","c2","t2"],"TIGHT L QUICKS":["c4","t2","c3"],"TIGHT RUBS":["under","c4","drop8"],"TIGHT VERTS":["2mrat","c0","c3"],"TRIPS FLOOD":["2mrat","c4","b1"],"TRIPS SNAG":["2mrat","c1","c4"],"TRIPS STICK":["c4","2mrat","t2"],"TRIPS WHEEL":["t2","tite","c2"],"TRIPS Y-CROSS":["drop8","2mrat","b1"],"TWINS MILLS":["c1","six","2mrat"],"TWINS SWITCH":["t2","c2","c3"],"WHEEL":["t2","tite","c2"],"WIDE CROSS":["c4","c3","b1"],"WIDE SWING":["2mrat","c1","b1"],"WING CROSS":["drop8","c4","2mrat"],"WING FLAT":["c4","drop8","c3"],"Y-OVER":["c4","c0","2mrat"]};
+const PLAY_HURTS={"2TE MESH":["six","b1"],"2TE POSTS":["c2","t2"],"2TE RB SCREEN":["c0","b1"],"BUBBLE SCREEN":["c0","c1"],"BUNCH CORNER":["b1","six"],"BUNCH L HILO":["c0","six"],"BUNCH L SHOT":["c3","six"],"BUNCH MESH":["c1","six"],"BUNCH SCREEN":["b1","c1"],"COMEBACKS":["under","c3"],"CORNER POST":["c1","t2"],"CURL COMEBACK":["six","b1"],"DAGGER":["c0","six"],"DBL WING DEEP":["c4","c3"],"DBL WING MESH":["under","c0"],"DEEP CROSS":["six","c3"],"DOUBLE POST":["tite","under"],"EMPTY DIG":["six","c1"],"EMPTY SPACING":["c3","c4"],"EMPTY TOSSER":["six","c0"],"FLOOD":["under","t2"],"FOUR VERTS":["tite","c3"],"HEAVY SEAMS":["c1","b1"],"HEAVY SHOT":["under","tite"],"LEVELS":["c1","six"],"MAX LEVELS":["c0","b1"],"MAX POST DIG":["six","c0"],"MAX SHOT":["c2","t2"],"MESH":["under","c0"],"SAIL":["under","c0"],"SMASH":["c1","c0"],"SPLIT FLARE":["c4","c3"],"SPLIT SCREEN":["b1","c0"],"SPLIT SEAMS":["t2","c2"],"SPLIT SLANTS":["c2","t2"],"SPREAD MILLS":["b1","c0"],"SPREAD SPOT":["c1","c0"],"STACK SHOT":["six","c1"],"STACK SWITCH":["under","tite"],"STACKS MESH":["b1","c1"],"STACKS VERTS":["c4","c0"],"STICK NOD":["c1","b1"],"TE SEAM":["c3","c0"],"TE SHALLOW":["c0","b1"],"TIGHT CROSSERS":["c0","six"],"TIGHT L OVER":["c0","six"],"TIGHT L QUICKS":["2mrat","c0"],"TIGHT RUBS":["c1","c0"],"TIGHT VERTS":["b1","c2"],"TRIPS FLOOD":["c0","t2"],"TRIPS SNAG":["c3","six"],"TRIPS STICK":["six","c3"],"TRIPS WHEEL":["under","c3"],"TRIPS Y-CROSS":["under","t2"],"TWINS MILLS":["c0","drop8"],"TWINS SWITCH":["under","c0"],"WHEEL":["drop8","c0"],"WIDE CROSS":["drop8","c0"],"WIDE SWING":["c2","c4"],"WING CROSS":["t2","c2"],"WING FLAT":["c0","c2"],"Y-OVER":["t2","drop8"]};
+const TN_P={share:.35,min:4,w:[.6,.25,.15]};
+/* log the play's name beside the type (e.p = calls by name in the situation, e.pn = the calls counted; saved with the book) */
+function tnLogP(book,sits,name){if(!name)return;for(const k of sits){const e=book[k];if(!e)continue;const p=e.p||(e.p={});p[name]=(p[name]||0)+1;e.pn=(e.pn||0)+1}}
+/* the play read for the coming snap: {play, share, n, sit} — a shipped pass play at 35%+ of my calls in a situation with 4+ calls — or null */
+function tnReadPlay(book,sits){let b=null;for(const k of sits){const e=book&&book[k];if(!e||!e.p||(e.pn|0)<TN_P.min)continue;
+ for(const nm in e.p){if(!PLAY_COUNTER[nm])continue;const sh=e.p[nm]/e.pn;if(sh>=TN_P.share&&(!b||sh>b.share))b={play:nm,share:sh,n:e.pn,sit:k}}}return b}
+/* which of the play's 3 counters (60 / 25 / 15) */
+function tnPlayDefIx(r){const w=TN_P.w;return r<w[0]?0:r<w[0]+w[1]?1:2}
 /* the strongest read among the situations of the coming snap */
 function tnRead(book,sits,strong,types){let b=null;for(const k of sits){const r=tnReadSit(book&&book[k],strong,types||TN_OFF);if(r&&(!b||r.share>b.share))b=Object.assign({sit:k},r)}return b}
 /* how hard the computer reads, by level: 0 = not at all (levels 1 and 2: the old last-8 lean only), 1 = mild (3 to 8), 2 = strong (9 and 10) */
@@ -441,14 +455,25 @@ const TN_CAP=[0,.40,.50];
 /* the counter to an offense type, as a test on a defense scheme: (fam, hi, R, M) -> true. From the counter chart (claude/pixel-pigskin-counter-chart.md, the + cells):
    SHORT -> man (pressure LOSES to the quick game in the chart, so it is not the counter), MIDDLE -> pressure, LONG -> two-high and drop-8, SCREEN -> two-high zone,
    RUN -> one-high zone and the bear fronts. */
-function tnCounterDef(type){return({SHORT:(f,hi,R,M)=>f==='M'&&R<=0,MIDDLE:(f,hi,R)=>R>0,LONG:(f,hi,R)=>hi>=2||R<0,SCREEN:(f,hi,R)=>hi>=2&&R<=0,RUN:(f,hi,R)=>f==='B'||(f==='Z'&&hi<2)})[type]||null}
+/* v3.96: THE COUNTER TABLE, in one place (bulletin #24). pickDef (df.js), DEFENSE ONLY's swap (dfo.js) and the coach's note (cn.js) all read it, so a re-measured chart
+   changes only this table. v3.99 (bulletin #33): the counters the Bots chat measured with the people-calibrated bot on v3.96 (claude/pixel-pigskin-bot-calibration.md):
+   SHORT -> drop-8 (fewer than 4 rushers, R<0), MIDDLE and LONG -> man without extra rushers, SCREEN -> zone without extra rushers, RUN unchanged (v3.88 values before).
+   def[offense type] = the test on a defense scheme (fam, hi, R, M) that beats that type; fam[offense type] = that counter as one defense feature, for words;
+   off[defense feature] = the offense type that beats that feature; DW / OW = the words. */
+const TN_COUNTER={
+ def:{SHORT:(f,hi,R)=>R<0,MIDDLE:(f,hi,R,M)=>f==='M'&&R<=0,LONG:(f,hi,R,M)=>f==='M'&&R<=0,SCREEN:(f,hi,R)=>f==='Z'&&R<=0,RUN:(f,hi,R)=>f==='B'||(f==='Z'&&hi<2)},
+ fam:{SHORT:'ZONE',MIDDLE:'MAN',LONG:'MAN',SCREEN:'ZONE',RUN:'ZONE'},
+ off:{MAN:'SHORT',ZONE:'LONG',TWO:'MIDDLE',BLITZ:'SCREEN',PREVENT:'SHORT'},
+ DW:{BLITZ:'the blitz',TWO:'a two-deep shell',MAN:'man coverage',ZONE:'zone',PREVENT:'prevent'},
+ OW:{SHORT:'quick throws',MIDDLE:'throws over the middle',LONG:'deep shots',SCREEN:'screens',RUN:'runs',MAX:'max-protect passes'}};
+function tnCounterDef(type){return TN_COUNTER.def[type]||null}
 /* the chance to call the counter outright so that the counter family ends near the cap: base = its share without the read */
 const tnQ=(cap,base)=>base>=cap?0:clamp((cap-base)/(1-base),0,1);
 /* the defense features of a scheme for the book: f = family, hi = two-high, R = rushers past 4, M = man defenders */
 function tnDefTypes(f,hi,R,M){const o=[];if(R>0)o.push('BLITZ');if(f==='V')o.push('PREVENT');if(hi>=2)o.push('TWO');if(M>=3&&R>=0)o.push('MAN');else o.push('ZONE');return o}
 const TN_DEF=['BLITZ','TWO','MAN','ZONE','PREVENT'];
 /* the play type the computer's offense leans to against a defense read: man -> LONG, zone or two-high -> SHORT, a heavy blitz -> MAX (max protect), prevent -> SHORT */
-const tnCounterOff=t=>({MAN:'LONG',ZONE:'SHORT',TWO:'SHORT',BLITZ:'MAX',PREVENT:'SHORT'})[t]||null;
+const tnCounterOff=t=>TN_COUNTER.off[t]||null;   /* v3.96: from TN_COUNTER */
 /* the halftime line: a strong read in the player's book (weight 4+ and 60%+), or null. off = my offense book, def = my defense book (DEFENSE ONLY) */
 const TN_WORD={SHORT:'SHORT',MIDDLE:'OVER THE MIDDLE',LONG:'DEEP',SCREEN:'SCREENS',RUN:'THE RUN'},TN_DWORD={BLITZ:'YOUR BLITZ',TWO:'YOUR TWO-DEEP SHELL',MAN:'YOUR MAN COVERAGE',ZONE:'YOUR ZONE',PREVENT:'YOUR PREVENT'};
 function tnHalfLine(off,def,lvl){if(!lvl)return null;let best=null;
@@ -456,6 +481,87 @@ function tnHalfLine(off,def,lvl){if(!lvl)return null;let best=null;
  look(off,TN_OFF,'o');look(def,TN_DEF,'d');if(!best)return null;
  const where=best.k==='1'?'ON 1ST DOWN':best.k==='2s'||best.k==='2l'?'ON '+TN_NAMES[best.k]:best.k==='3s'||best.k==='3l'?'ON '+TN_NAMES[best.k]:'IN '+TN_NAMES[best.k];
  return best.side==='o'?"THEY'RE READING YOU: "+TN_WORD[best.t]+' '+where+' '+Math.min(best.c,best.n)+' OF '+best.n+'.':'THEY SEE '+TN_DWORD[best.t]+' '+where+'.'}
+
+/* ===== cn.js ===== */
+/* ----- v3.96 COACH'S NOTE: "what beat you" (owner, Dec 12; bulletin #24; claude/pixel-pigskin-prompt-coach-note.md). Logic only: no drawing, no page, no storage.
+   A small per-game result log on G (G.cnL, not saved): one entry per snap of mine. On my offense: my call type (tn.js SHORT/MIDDLE/LONG/SCREEN/RUN) against their
+   defense feature (BLITZ, PREVENT, TWO, MAN or ZONE) and the scheme numbers; in DEFENSE ONLY: my defense feature against their call type. Plus the yards and what happened.
+   coachNote() turns this game's log and book into up to 2 findings, best first (they read you; a defense that hurt you; what worked), or null when nothing is clear.
+   Every piece of advice comes from TN_COUNTER (tn.js), so it can't contradict the game's own counters. ----- */
+const CN={min:25,minHalf:12,gap:2,cap:220};
+/* the main defense feature of a scheme (the first that applies): a blitz, prevent, two-high, man, else zone */
+function cnFeat(d){try{if(!d)return null;const{R,M}=defRMZ(d);return tnDefTypes(d.fam||DC_FAM[d.id],d.hi|0,R,M)[0]}catch(e){return null}}
+/* memAdd (df.js, my offense snap) and dfoTn (dfo.js, my defense call) start an entry; endPlay (p3.js) finishes it */
+function cnSnapO(type,sits,pn){try{if(!G||OL.on)return;G.cnP={s:'o',t:type,sits,los:G.los,pn:pn||''}}catch(e){}}
+function cnSnapD(feat,their,sits){try{if(!G)return;G.cnP={s:'d',t:feat,f:their,sits,los:G.los}}catch(e){}}
+function cnEnd(kind,x){try{const p=G&&G.cnP;if(!p)return;G.cnP=null;
+ if(p.s==='o'){const d=G.def;p.f=cnFeat(d);if(d)p.d=d.id;if(G.tnPP&&G.tnPP===p.pn)p.pr=1;
+  {const c=G.chD,Ld=G.play&&G.play.land;if(c&&Ld){p.ch=G.chk;const yd=kind==='td'?100-p.los:(+x||p.los)-p.los,pk=kind==='int'||kind==='pick6';   /* v4.02: a defender cheated on this snap */
+   const near=G.chk==='S'?Ld.x<=c.x0+2&&Math.abs(Ld.y-c.y0)<10:Math.abs(Ld.y-c.y0)<6,left=G.chk==='S'?Ld.x>c.x0:(Ld.y-c.y0)*G.chDy<0||Ld.x>c.x0+8;
+   if(pk&&near)p.chi=1;else if(!pk&&kind!=='incomplete'&&kind!=='sack'&&kind!=='fumble'&&yd>=15&&left)p.cho=1}}if(d&&typeof defRMZ==='function'){const r=defRMZ(d);p.sc=[d.fam||DC_FAM[d.id],d.hi|0,r.R,r.M]}}
+ const to=kind==='int'||kind==='pick6'||kind==='fumble',td=kind==='td';
+ p.y=td?Math.max(0,Math.round(100-p.los)):to||kind==='incomplete'?0:Math.round((+x||p.los)-p.los);p.k=td?'td':to?'to':kind==='sack'?'sack':kind==='incomplete'?'inc':'';
+ if(!p.f)return;const L=G.cnL||(G.cnL=[]);if(L.length<CN.cap)L.push(p)}catch(e){}}
+const cnAvg=a=>a.length?a.reduce((s,e)=>s+e.y,0)/a.length:0;
+const cnTd=a=>a.filter(e=>e.k==='td').length,cnTo=a=>a.filter(e=>e.k==='to').length;
+const cnF1=v=>(Math.round(v*10)/10).toFixed(1);
+const cnSit=k=>k==='1'?'1st & 10':k==='2s'?'2nd & short':k==='2l'?'2nd & long':k==='3s'?'3rd & short':k==='3l'?'3rd & long':k==='rz'?'the red zone':'the two-minute drill';
+const cnOn=k=>(k==='rz'||k==='2m'?'In ':'On ')+cnSit(k);
+const CN_TW={SHORT:'threw short',MIDDLE:'threw over the middle',LONG:'went deep',SCREEN:'threw screens',RUN:'ran'};
+const CN_DW={BLITZ:'blitzed',TWO:'played two-deep',MAN:'played man',ZONE:'played zone',PREVENT:'played prevent'};
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+/* g = the game (G); win = true / false / null (a tie); half = at halftime (fewer snaps needed). Returns {f:[findings], text} or null.
+   A finding: {k:'read'|'hurt'|'work', key: the call type or family it is about (for the AI check), text, try (a short advice line or null)} */
+function coachNote(g,win,half){try{
+ const side=g&&g.dfo?'d':'o',L=((g&&g.cnL)||[]).filter(e=>e.s===side);if(L.length<(half?CN.minHalf:CN.min))return null;
+ const avg=cnAvg(L),gap=CN.gap,out={read:null,hurt:null,work:null};
+ const worse=a=>side==='o'?cnAvg(a)<=avg-gap||cnTo(a)>=2:cnAvg(a)>=avg+gap||cnTd(a)>=2;   /* worse for me */
+ const better=a=>side==='o'?cnAvg(a)>=avg+gap||cnTd(a)>=2&&cnTo(a)===0:cnAvg(a)<=avg-gap||cnTo(a)>=2;
+ /* 1. they read you: a habit in a situation (4+ snaps there, 55%+ one type) that met its counter and went worse than the game */
+ for(const k of ['3l','3s','2l','2s','1','rz','2m']){const at=L.filter(e=>e.sits&&e.sits.includes(k));if(at.length<4)continue;
+  const c={};for(const e of at)c[e.t]=(c[e.t]||0)+1;const t=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(c[t]/at.length<TN.share)continue;
+  const mine=at.filter(e=>e.t===t);
+  if(side==='o'){const test=TN_COUNTER.def[t];const hit=test?mine.filter(e=>e.sc&&test(e.sc[0],e.sc[1],e.sc[2],e.sc[3])):[];if(!hit.length||!worse(mine))continue;
+   const cf=TN_COUNTER.fam[t],beat=TN_COUNTER.off[cf];
+   out.read={k:'read',key:t,text:`${cnOn(k)} you ${CN_TW[t]} ${mine.length} of ${at.length} times. They sat in ${TN_COUNTER.DW[cf]} and you got ${cnF1(cnAvg(mine))} yards a try. Mix in ${TN_COUNTER.OW[beat]} there.`,
+    try:`MIX IN ${TN_COUNTER.OW[beat].toUpperCase()} ${cnOn(k).toUpperCase()}`};break}
+  else{if(!worse(mine))continue;const cc={};for(const e of mine)cc[e.f]=(cc[e.f]||0)+1;const top=Object.keys(cc).sort((a,b)=>cc[b]-cc[a])[0],fix=TN_COUNTER.fam[top];if(!fix||fix===t)continue;
+   out.read={k:'read',key:t,text:`${cnOn(k)} you ${CN_DW[t]} ${mine.length} of ${at.length} times; they hit ${TN_COUNTER.OW[top]} for ${cnF1(cnAvg(mine))} yards each. Try ${TN_COUNTER.DW[fix]} ${cnOn(k).toLowerCase()}.`,
+    try:`TRY ${TN_COUNTER.DW[fix].toUpperCase()} ${cnOn(k).toUpperCase()}`};break}}
+ /* 1b. v4.00: they read your favorite PLAY (the play read fired 3+ times): name the play and the defense I saw most against it; TRY: plays in my book that beat it */
+ if(side==='o'){const pr=cnPlayRead(L);if(pr)out.read=pr}
+ /* 2. what hurt you: the group with the worst result for me (5+ snaps) */
+ const groups=(fn)=>{const m={};for(const e of L){const g2=fn(e);if(g2)(m[g2]||(m[g2]=[])).push(e)}return m};
+ if(side==='o'){const m=groups(e=>e.f);let bad=null;for(const f in m){const a=m[f];if(a.length>=5&&worse(a)&&(!bad||cnAvg(a)<cnAvg(bad.a)))bad={f,a}}
+  if(bad){const beat=TN_COUNTER.off[bad.f];out.hurt={k:'hurt',key:bad.f,text:`${cap1(TN_COUNTER.DW[bad.f])} held you to ${cnF1(cnAvg(bad.a))} yards a play. ${cap1(TN_COUNTER.OW[beat])} beat ${TN_COUNTER.DW[bad.f]}.`,try:`${TN_COUNTER.OW[beat].toUpperCase()} AGAINST ${TN_COUNTER.DW[bad.f].toUpperCase()}`}}}
+ else{const m=groups(e=>e.f);let bad=null;for(const f in m){const a=m[f];if(a.length>=5&&worse(a)&&(!bad||cnAvg(a)>cnAvg(bad.a)))bad={f,a}}
+  if(bad){const fix=TN_COUNTER.fam[bad.f];out.hurt={k:'hurt',key:bad.f,text:`Their ${TN_COUNTER.OW[bad.f]||'plays'} went for ${cnF1(cnAvg(bad.a))} yards a play. ${cap1(TN_COUNTER.DW[fix])} beats them.`,try:`${TN_COUNTER.DW[fix].toUpperCase()} AGAINST THEIR ${(TN_COUNTER.OW[bad.f]||'PLAYS').toUpperCase()}`}}}
+ /* 3. what worked: my call against a family, 5+ snaps, clearly better */
+ {const m=groups(e=>e.t+'|'+e.f);let good=null;for(const k in m){const a=m[k];if(a.length>=5&&better(a)&&(!good||(side==='o'?cnAvg(a)>cnAvg(good.a):cnAvg(a)<cnAvg(good.a))))good={k,a}}
+  if(good){const[t,f]=good.k.split('|');
+   out.work=side==='o'?{k:'work',key:t,text:`Your ${TN_COUNTER.OW[t]} averaged ${cnF1(cnAvg(good.a))} yards against ${TN_COUNTER.DW[f]}. Keep using them.`,try:null}
+    :{k:'work',key:t,text:`When you ${CN_DW[t]}, their ${TN_COUNTER.OW[f]||'plays'} got only ${cnF1(cnAvg(good.a))} yards a play. Keep it up.`,try:null}}}
+ /* v4.02: a defender who cheated: beaten in the space he left (what worked) or a pick near him (what hurt) */
+ if(side==='o'){const CW={S:'a safety cheating up',C:'a corner cheating inside'},o1=L.find(e=>e.cho),i1=L.find(e=>e.chi);
+  if(o1)out.work={k:'work',key:'CH'+o1.ch,text:`You made them pay for ${CW[o1.ch]}.`,try:null};
+  if(i1)out.hurt={k:'hurt',key:'CH'+i1.ch,text:i1.ch==='S'?'You threw a pick in front of a safety cheating up. When he creeps up, go deep over him.':'You threw a pick near a corner cheating inside. When he cheats in, throw outside or deep on him.',try:i1.ch==='S'?'DEEP OVER A SAFETY CHEATING UP':'OUTSIDE OF A CORNER CHEATING INSIDE'}}
+ const order=win===true?['work','read','hurt']:['read','hurt','work'];
+ const f=order.map(k=>out[k]).filter(Boolean).slice(0,2);if(!f.length)return null;
+ return{f,text:f.map(x=>x.text).join(' ')}}catch(e){return null}}
+/* v4.00: the play-read finding, or null */
+function cnPlayRead(L){try{const c={};for(const e of L)if(e.pr)c[e.pn]=(c[e.pn]||0)+1;const P=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(!P||c[P]<3)return null;
+ const dc={};for(const e of L)if(e.pn===P&&e.d)dc[e.d]=(dc[e.d]||0)+1;const D=Object.keys(dc).sort((a,b)=>dc[b]-dc[a])[0];if(!D)return null;
+ const dn=cnDefName(D),alt=cnBeats(D,P);
+ return{k:'read',key:'P:'+P,text:`They sat on your ${P} with ${dn}.`+(alt.length?` ${alt.join(' or ')} ${alt.length>1?'beat':'beats'} ${dn}.`:''),try:alt.length?`${alt.join(' OR ')} ${alt.length>1?'BEAT':'BEATS'} ${dn}`:null}}catch(e){return null}}
+const cnDefName=id=>{try{const d=DEFD.find(x=>x.id===id);return d?String(d.name).toUpperCase():String(id).toUpperCase()}catch(e){return String(id)}};
+/* up to 2 plays in my book (not P) whose PLAY_HURTS has the defense */
+function cnBeats(id,P){const o=[];try{const book=(S&&Array.isArray(S.plays)?S.plays:null)||pbList()||[];for(const p of book){const n=p&&p.name;if(!n||n===P||o.includes(n))continue;const h=PLAY_HURTS[n];if(h&&h.includes(id))o.push(n);if(o.length>=2)break}}catch(e){}return o}
+/* the halftime TRY: line, from the best finding with advice so far (or null) */
+function cnTryLine(g){const n=coachNote(g,null,true);if(!n)return null;const x=n.f.find(q=>q.try);return x?'TRY: '+x.try+'.':null}
+/* the AI's coach part, checked: under 300 characters and naming the finding's call type or family; else null (the template note stays) */
+const CN_KEYW={CHS:/safet/i,CHC:/corner/i,SHORT:/short|quick/i,MIDDLE:/middle/i,LONG:/deep/i,SCREEN:/screen/i,RUN:/run/i,MAX:/protect/i,BLITZ:/blitz|pressure/i,TWO:/two|deep|safet/i,MAN:/\bman\b/i,ZONE:/zone/i,PREVENT:/prevent/i};
+function cnCheck(t,n){if(typeof t!=='string')return null;t=t.replace(/[*#_`]/g,'').trim();if(t.length<20||t.length>=300||!n)return null;
+ return n.f.some(x=>x.key&&x.key.slice(0,2)==='P:'?t.toUpperCase().includes(x.key.slice(2)):CN_KEYW[x.key]&&CN_KEYW[x.key].test(t))?t:null}
 
 /* ===== pbk.js ===== */
 /* ---------- v2.53: ONE PLAYBOOK PER PLAYER (owner, Nov 25, 2026: "just have one playbook for a player"). The plays live in ONE device key, pixelPigskin.playbook = {v:1,libv,plays:[...]}, never in REPORT A PROBLEM. A league no longer owns plays: when a game is loaded or started, S.plays is made THE SAME ARRAY as the playbook (pbAttach), so the designer, BOOK and CALL A PLAY (pd.js, bo.js, pc.js) work on it unchanged and every edit is the one playbook. S.plays is still written into each save (old saves load, and the cloud copy keeps sending the same field, now filled from the one playbook); it is never read back from a save except by the merges below.
@@ -1416,7 +1522,9 @@ const V240={to:{key:'pixelPigskin.timeouts',cls:'tow',label:'TIMEOUTS',cur:1,ld:
  hx:{key:'pixelPigskin.hitfx',cls:'hxw',label:'HIT EFFECTS',cur:1,ld:false,note:'WHEN ON, A TACKLED PLAYER FLASHES WHITE AND THE FIELD SHAKES A LITTLE. ALWAYS OFF WHEN YOUR DEVICE ASKS FOR REDUCED MOTION. TAKES EFFECT AT ONCE.'},
  /* v3.80: COLOR HELP, default OFF: my players' helmets get a thin white ring, so my team never relies on color alone (the jersey-clash check already compares the colors as a deuteranope and a protanope see them, since v2.52) */
  /* v3.89: AI-WRITTEN RECAPS, default ON: the recap cards are written by Gemini when online (ai.js); off, the phone's own recap always shows */
- ai:{key:'pixelPigskin.airecap',cls:'aiw',label:'AI-WRITTEN RECAPS (NEEDS INTERNET)',cur:1,ld:false,note:'AFTER A GAME OR A SEASON, A RECAP IS ALWAYS SHOWN. WHEN THIS IS ON AND YOU ARE ONLINE, AI WRITES IT FROM THE GAME\'S STATS (UP TO 20 A DAY). ONLY THE STATS AND TEAM AND PLAYER NAMES ARE SENT. OFF: THE GAME WRITES IT ITSELF, NOTHING IS SENT.'},
+ ar:{key:'pixelPigskin.airecap',cls:'aiw',label:'AI RECAPS',   /* v3.97: key ar (was ai, which the settings' short lines use for COMPUTER TEAMS IMPROVE) */cur:1,ld:false,note:'AFTER A GAME OR A SEASON, A RECAP IS ALWAYS SHOWN. WHEN THIS IS ON AND YOU ARE ONLINE, AI WRITES IT FROM THE GAME\'S STATS (UP TO 20 A DAY). ONLY THE STATS AND TEAM AND PLAYER NAMES ARE SENT. OFF: THE GAME WRITES IT ITSELF, NOTHING IS SENT.'},
+ /* v3.96: COACH'S NOTES, default ON: after a game, a card says what beat you and what to try (cn.js) */
+ cn:{key:'pixelPigskin.coach',cls:'cnw',label:"COACH'S NOTES",cur:1,ld:false,note:"AFTER EACH GAME, A NOTE SAYS WHAT BEAT YOU AND WHAT TO TRY, FROM THAT GAME'S PLAYS. AT HALFTIME, A TRY: LINE."},
  cb:{key:'pixelPigskin.cbhelp',cls:'cbw',label:'COLOR HELP',cur:0,ld:false,note:'FOR RED-GREEN COLOR BLINDNESS. WHEN ON, YOUR PLAYERS WEAR A THIN WHITE RING AROUND THE HELMET, SO YOU CAN TELL YOUR TEAM WITHOUT THE COLORS. THE JERSEY CLASH CHECK ALWAYS LOOKS AT THE COLORS AS A RED-GREEN COLOR-BLIND PLAYER SEES THEM TOO.'}};
 function v24Load(k){const o=V240[k];o.ld=true;try{const j=JSON.parse(localStorage.getItem(o.key)||'null');if(j&&j.v===1&&(j.on===0||j.on===1))o.cur=j.on}catch(e){}}
 function v24On(k){const o=V240[k];if(!o.ld)v24Load(k);return o.cur===1}
@@ -1888,7 +1996,7 @@ function formation(){
  G.lb=[11,20,26].map(y=>mk('LB',cl(l+4.5),y+bd));
  G.db=[mk('DB',cl(l+6),6+bd),mk('DB',cl(l+6),34+bd),mk('DB',cl(l+6),30+bd),mk('DB',cl(l+14),20+bd)];
  {const a=G.dfo?'op':'me',b=G.dfo?'me':'op';G.ol.forEach((e,i)=>dress(e,a,i));dress(G.qb,a,0);G.recs.forEach((e,i)=>dress(e,a,i));[G.dl,G.lb,G.db].forEach(x=>x.forEach((e,i)=>dress(e,b,i)))} /* v2.58: DEFENSE ONLY swaps the uniforms */
- G.defs=[...G.dl,...G.lb,...G.db];G.play=null;G.bp={x:l,y:20+bd,z:0};G.def=pickDef();G.look=pickLook(G.def);alignDef()}
+ G.defs=[...G.dl,...G.lb,...G.db];G.play=null;G.bp={x:l,y:20+bd,z:0};G.def=pickDef();G.look=pickLook(G.def);try{chPick()}catch(e){}alignDef()}
 const fgDist=()=>117-G.los;
 /* v3.27: fgPct is gone; kMake (p3.js) is the one make function */
 function setPresnap(){if(halfDue())return showHalf(secondHalf);if(OL.on&&!OL.go)return olSnap();callInit();formation();G.mode='presnap';G.poss='me';updCtl();gsWrite()}
@@ -2277,11 +2385,11 @@ function updateLive(dt){
    else{let sp=(r.spd||d.spd)*PRE_DEF*(r===G.recs[4]&&G.lb.includes(d)?.9:1);
     /* v3.01: BAIL. While the receiver runs downfield (vx>3) and the DB is deeper than his aim point, he does not come forward: he runs with him (tx = the deeper of the aim point and his own spot plus half a second of the receiver's speed) at .8 of his man speed; the cushion closes by itself. A receiver who stops (vx<=3) is driven on as before. */
     /* v3.32: a man defender 2+ yards deeper than a receiver who is under 7 yards out and not running vertical drives downhill on him at full speed (a corner breaking on a hitch, a linebacker coming up on the back in the flat) */
-    if(r.x-l<7&&r.vx<3&&d.x>r.x+2){steer(d,r.x+.6,r.y,Math.max(sp,(d.spdFull||d.spd)*PRE_DEF),40,dt);mv(d,dt);continue}
+    if(r.x-l<7&&r.vx<3&&d.x>r.x+2){steer(d,r.x+.6,r.y+(d.chIn||0),Math.max(sp,(d.spdFull||d.spd)*PRE_DEF),40,dt);mv(d,dt);continue}
     const bail=r.vx>3&&d.x>r.x+1.1;
-    if(bail){steer(d,Math.max(r.x+1.1,d.x+r.vx*.5),r.y,sp*.8,36,dt);mv(d,dt);continue}
+    if(bail){steer(d,Math.max(r.x+1.1,d.x+r.vx*.5),r.y+(d.chIn||0),sp*.8,36,dt);mv(d,dt);continue}
     if(p.t<1.2&&Math.hypot(d.x-(r.x+1.1),d.y-r.y)>4)sp=Math.max(sp,(d.spdFull||d.spd)*PRE_DEF); /* v3.13: only in the first 1.2 s (the disguised start); the full-speed catch-up ran all play, so a receiver who got 4 yards on his man was always caught again. v2.93: a man defender more than 4 yards from his aim point (a disguised look starts him where the fake safety stands) runs at his full speed x PRE_DEF until he is within 4, then back to his receiver's speed */
-    steer(d,r.x+1.1,r.y,sp,36,dt);mv(d,dt)}} /* v1.74: man coverage matches the covered receiver's speed */ /* v1.62: a linebacker covering the TE is a little slower than a corner on a wideout */
+    steer(d,r.x+1.1,r.y+(d.chIn||0),sp,36,dt);mv(d,dt)}} /* v1.74: man coverage matches the covered receiver's speed */ /* v1.62: a linebacker covering the TE is a little slower than a corner on a wideout */
   for(const[d,z]of G.zone){if(p.fz&&p.t<p.fzT&&p.fz.has(d))paStep(d,dt);else zoneStep(d,z,p,dt)}
   if(!p.rs&&p.phase==='back'&&p.k>=1){sackAnim(q);endPlay('sack',q.x-grnd(0,1.2));return}
   if(p.phase==='air')updateBall(dt);
@@ -2350,23 +2458,27 @@ function updateBall(dt){
  const p=G.play,b=p.ball,L=p.land;b.t+=dt;const u=clamp(b.t/b.dur,0,1);
  b.x=b.sx+(L.x-b.sx)*u;b.y=b.sy+(L.y-b.sy)*u;b.z=Math.sin(Math.PI*u)*(.1*b.d0+1)*(1+.9*(b.fl||0));
  if(u>=1)resolveCatch()}
+/* v4.00 UNDERCUT PICKS (bulletin #36, Bots measured): a defender who comes from behind or over the top (more than INT_BEHIND_X yards deeper than the catch spot)
+   gets INT_BEHIND_F of the pick chance, so it mostly becomes a breakup. The one who sits in front of the throw keeps the full chance. INT_BEHIND_F = 1 is the old game. */
+let INT_BEHIND_X=.3,INT_BEHIND_F=.35;
+const intBehind=(d,L)=>d&&L&&d.x>L.x+INT_BEHIND_X?INT_BEHIND_F:1;
 function resolveCatch(){
  const p=G.play,L=p.land,R=RRT(),o=G.opp,b=p.ball,acc=RO().qb.acc;
  let r=null,rd=catchR();{const it=p.it,di=it?dst(it,L):1e9;if(it&&di<rd){r=it;rd=di}else for(const x of G.recs){const d=dst(x,L);if(d<rd){rd=d;r=x}}}   /* v3.44: the receiver you threw to makes the catch when he is within reach; otherwise the nearest, as before */
- let dd2=99;for(const d of G.defs)dd2=Math.min(dd2,dst(d,L));
+ let dd2=99,n2=null;for(const d of G.defs){const x=dst(d,L);if(x<dd2){dd2=x;n2=d}}   /* v4.00: n2 = the defender nearest the catch spot */
  const oob=L.y<=.8||L.y>=39.2;
  const inc=(w,by)=>{p.why=w||null;p.wby=by||null;pop('INCOMPLETE',L.x,L.y-2,'#ff6b6b');endPlay('incomplete',L.x)}; /* v1.98: w = why it fell incomplete (only when the engine knows), by = the defender */
  if(!r){if(!oob&&dd2<1.8&&grn()<INT_OPEN+(o.def-5)*.03){intercept(L.x,L.y);return}inc(oob?'OUT OF BOUNDS':null);return}
  if(oob||r.y<=.8||r.y>=39.2){inc('OUT OF BOUNDS');return}
  let dd=99,nd=null;for(const d of G.defs){const x=dst(d,r);if(x<dd){dd=x;nd=d}}
- if(dd2<rd-.5&&dd2<1.7&&grn()<.32+(o.def-5)*.03+(5-acc)*.01){intercept(L.x,L.y);return}
+ if(dd2<rd-.5&&dd2<1.7&&grn()<(.32+(o.def-5)*.03+(5-acc)*.01)*intBehind(n2,L)){intercept(L.x,L.y);return}
  const pc=clamp(CATCH_BASE+(G.pat?.08:0)+.076*Math.min(dd,5)+.04*((r.cat!=null?r.cat:R.wr)-5)+.025*(acc-5)-Math.max(0,b.d0-22)*.01-(o.def-5)*.015-Math.max(0,rd-1.5)*.05-Math.max(0,2.2-dd)*(L.x-G.los>=15?.07:.04)-(G.bullet?BUL.pc:0)-(L.x-G.los<QUICK_X?Math.max(0,QUICK_R-dd)*QUICK_PC:0),.1,.98);   /* v3.38: a contested short catch is a little harder */
  const open=dd>=4.5; /* v1.61: a wide open receiver (no defender within 4.5 yards) with the ball in his ring catches it about every time (a bullet still costs .12) */ /* v1.60: a defender within 2.2 yards makes it a contested catch: up to -.09 */
  if(grn()<(open?Math.max(pc,.995-(G.bullet?BUL.pc:0)):pc)){
   if(REC.cur){try{recCatch(r)}catch(e){}}sfx('catch');G.st.comp++;if(p.deep)r2g().dc++;p.ct={x:r.x,y:r.y};for(const d of G.defs){d.spd=d.spdFull;d.lock=0}G.ol.forEach(o=>o.lock=0);p.ball=null;p.phase='run';p.runner=r;r.jk=0;r.rating=r.sr!=null?r.sr:R.wr;r.inv=(r.x-G.los>=12||r.x-G.los<QUICK_X||G.def&&G.def.fam==='M'?0:.25);   /* v3.38: no free step after a short catch */   /* v3.21: no untouchable moment against man coverage (the defender is on him) */   /* v3.13: no untouchable moment after a catch 12+ yards downfield */
   for(const d of G.defs)d.wait=0;
   G.recs.forEach(x=>{if(x!==r)x.cont=false});updCtl();return}
- if(dd<1.9&&grn()<INT_FAIL+(o.def-5)*.03+(5-acc)*.01){intercept(L.x,L.y);return}
+ if(dd<1.9&&grn()<(INT_FAIL+(o.def-5)*.03+(5-acc)*.01)*intBehind(nd,L)){intercept(L.x,L.y);return}
  if(dd<2.2)inc('BROKEN UP',nd);else inc('DROPPED')}
 
 /* ===== p3.js ===== */
@@ -2459,6 +2571,7 @@ function endPlay(kind,x){
  if(REC.cur){try{recEnd(kind,x)}catch(e){}}
  try{pcsEnd(kind,x)}catch(e){}   /* v3.48: play-call stats (pda.js) */
  if(HL.cur){try{hlEnd(kind,x)}catch(e){}}   /* v3.49: highlights (hl.js) */
+ cnEnd(kind,x);   /* v3.96: the coach's note log (cn.js) */
  if(G.dfo)return dfoEnd(kind,x); /* v2.58: DEFENSE ONLY (TEST): the drive bookkeeping is dfo.js */
  if(OL.on)lkEndEv(); /* v2.12: tell the watching phone the play is over (a last frame, then END) */
  BN_PRE=(kind==='tackle'||kind==='sack'||kind==='fumble'||(kind==='int'&&p.ret))?.8:kind==='pick6'?.5:0;
@@ -2954,7 +3067,8 @@ function showHalf(cont){
  for(const s of['me','op']){G.qs[s][1]+=G.qs[s][2];G.qs[s][2]=0}
  G.mode='half';updCtl();
  const tnl=(()=>{try{return G.online||OL.on?null:tnHalfLine(G.tnO,G.tnD,tnLv())}catch(e){return null}})();   /* v3.88: one line when the computer has a strong read on you (middle and top levels) */
- engEmit('HALF',{tnl,cont});   /* v3.90 stage 2: the halftime screen is the HALF listener (scr.js) */
+ const tryl=(()=>{try{return OL.on||!cnSetOn()?null:cnTryLine(G)}catch(e){return null}})();   /* v3.96: the coach's TRY: line (cn.js) */
+ engEmit('HALF',{tnl,tryl,cont});   /* v3.90 stage 2: the halftime screen is the HALF listener (scr.js) */
  if(OL.on&&!OL.quiet)olHalfW()}
 
 /* ===== ps.js ===== */
@@ -4055,7 +4169,7 @@ function defLean(s,b){if(!b)return 1;const{R,M}=defRMZ(s);
 const MEM_N=8,MEM_DEEP=15;
 function memAdd(type){try{if(!G||OL.on)return;const cp=callPlay(),n=cp?cp.name:(G.cpt?G.cpt.name:'');
  const m=G.mem||(G.mem=[]);m.push([type==='pass'?'p':'r',type==='pass'&&playDepth()>=MEM_DEEP?1:0,String(n||'').slice(0,24)]);while(m.length>MEM_N)m.shift();
- try{const pl=cp||G.cpt,k=type==='run'?'run':pl?playType(pl):'SHORT',ty=[tnOffType(k)];if(type!=='run'&&pl&&playMax(pl))ty.push('MAX');tnLog(G.tnO||(G.tnO={}),tnSits(tnCtx()),ty)}catch(e){}   /* v3.88: the tendency book (tn.js) */
+ try{const pl=cp||G.cpt,k=type==='run'?'run':pl?playType(pl):'SHORT',ty=[tnOffType(k)];if(type!=='run'&&pl&&playMax(pl))ty.push('MAX');tnLog(G.tnO||(G.tnO={}),tnSits(tnCtx()),ty);if(type!=='run'&&pl)tnLogP(G.tnO,tnSits(tnCtx()),pl.name);cnSnapO(ty[0],tnSits(tnCtx()),type!=='run'&&pl?pl.name:'')}catch(e){}   /* v3.96: the coach's note log (cn.js) */   /* v3.88: the tendency book (tn.js) */
  }catch(e){}}
 /* v3.88: the situation of the coming snap, for the tendency book */
 function tnCtx(){const hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock;return{down:G.down,togo:Math.max(0,G.fd-G.los),los:G.los,hr}}
@@ -4140,7 +4254,7 @@ function defScore(d,c){
 /* v3.07: the smart pickers see the active set; the goal-line fronts (gap8, gl62) are candidates only on 3rd or 4th and 2 or less, or inside the 5 */
 function dfCand(c){return dfAI().map(d=>({d,s:defScore(d,c)+grn()*.3})).sort((a,b)=>b.s-a.s)}
 function pickDef(){
- if(G)G.lh=null;   /* v2.56: the lean hint (see pickWeighted) */
+ if(G){G.lh=null;G.tnPP=null}   /* v4.00: tnPP = the play read fired this snap; v2.56: the lean hint (see pickWeighted) */
  if(G&&G.tut&&TUT.on&&TUT.soft)return DEFD.find(d=>d.id==='c3');   /* v3.46: the guided drive: a 4-man rush and soft zone (COVER 3), no blitz, no disguise, until the first score */
  if(DEFFORCE)return DFA().find(d=>d.id===defId(DEFFORCE))||pickWeighted();
  try{const r=tnPick();if(r)return r}catch(e){}   /* v3.88: the tendency read (tn.js) */
@@ -4157,8 +4271,13 @@ function pickDefBase(){
    the counter ends near TN_CAP (40% mild, 50% at the top two levels) of the picks, never much more. The situation rules come first: no read at the goal line or short
    yardage fronts (dfSy), and none when the defense leads late (prevent). G.tnR keeps the read for the halftime line and the tests. */
 const TN_HINT={SHORT:'A SHORT PASS',MIDDLE:'A PASS OVER THE MIDDLE',LONG:'A DEEP PASS',SCREEN:'A SCREEN',RUN:'THE RUN'};
-function tnPick(){const lv=tnLv();if(!lv||!G||!G.recs||G.dfo||G.tut)return null;
+function tnPick(){const lv=tnLv();if(G)G.tnPP=null;if(!lv||!G||!G.recs||G.dfo||G.tut)return null;
  const c=dfCtx(false);if(dfSy()||c.late>0)return null;
+ try{const pr=tnReadPlay(G.tnO,tnSits(tnCtx()));G.tnRP=pr;   /* v4.00: a favorite PLAY first; its counter if it's available and legal here, else the next one, else the type read */
+  if(pr){const L=PLAY_COUNTER[pr.play],A=dfAI(),i0=tnPlayDefIx(grn());let id=null;
+   for(let j=0;j<3&&!id;j++){const x=L[(i0+j)%3],s=A.find(d=>d.id===x);if(s&&dfSpecialOK(s,c))id=x}
+   if(id){const test=s=>s.id===id;G.lh="THEY'RE EXPECTING "+pr.play;const lh=G.lh;let k=0;const N=TN.samp;for(let i=0;i<N;i++)if(test(pickDefBase()))k++;G.lh=lh;
+    const q=tnQ(TN_CAP[lv],k/N);if(grn()<q){const d=pickWeighted(false,test);if(d&&d.id===id){G.tnPP=pr.play;return d}}return null}}}catch(e){}
  const rd=tnRead(G.tnO,tnSits(tnCtx()),lv===2,TN_OFF);G.tnR=rd;if(!rd)return null;
  const t0=tnCounterDef(rd.type);if(!t0)return null;const test=s=>{const{R,M}=defRMZ(s);return t0(s.fam||DC_FAM[s.id],s.hi|0,R,M)&&dfSpecialOK(s,c)};
  G.lh="THEY'RE EXPECTING "+(TN_HINT[rd.type]||'IT');
@@ -4190,12 +4309,32 @@ function pickLook(real){
  const hi=id=>DEFD.find(d=>d.id===id).hi>=2,rh=real.hi>=2;
  const opp=SHELLS.filter(id=>id!==real.id&&hi(id)!==rh),any=SHELLS.filter(id=>id!==real.id);
  const id=pick(opp.length&&grn()<.7+.04*DK()?opp:any);return DEFD.find(d=>d.id===id)||real}
+/* v4.02 DEFENDERS WHO CHEAT (bulletin #35; claude/pixel-pigskin-prompt-safety-mistakes.md). At most one mistake a snap, only on the computer's defense:
+   SAFETY UP ('S'): one deep-zone defender (a zone 15+ yd deep, zone schemes only, Tampa 2's mike included) lines up and plays CHEAT_DY yd shallower
+   (his spot, his landmark and the start of his cushion). CORNER INSIDE ('C'): one of the two widest DBs lines up CHEAT_IN yd inside (toward the ball);
+   in zone his zone's center moves inside, in man he plays CHEAT_IN yd inside his receiver all route (d.chIn). Breaking on the ball is unchanged.
+   The chance a snap by level is CHEAT_P (L1..L10), half each kind (whichever exists). CHEAT_K scales it: 0 = off, and then no draw at all (the old game).
+   Not on disguised snaps (skipped: carrying it through the rotation is messy), goal-line fronts, prevent, inside the opponent's 15, DEFENSE ONLY, online or the guided drive.
+   Drawn from G.rs (grn). G.chk = the kind, G.chzD = the scheme, G.chz = the scheme slot (corner: chosen in alignDef from G.chc), G.chD = the defender, G.chDy = the corner's shift. */
+const CHEAT_P=[.35,.30,.25,.22,.18,.15,.12,.09,.07,.05],CHEAT_DY=5,CHEAT_IN=6;let CHEAT_K=1;
+function chDeep(D){const o=[];(D.p||[]).forEach((s,i)=>{const a=s.as;if(!a)return;const z=a.z||a.zr||a.dp;if(z&&z[0]>=15)o.push(i)});return o}
+function chPick(){if(!G)return;G.chk=null;G.chz=null;G.chzD=null;G.chD=null;G.chDy=0;G.chTp=0;
+ if(G.dfo||G.tut||(typeof OL!=='undefined'&&OL.on)||!G.recs)return;const D=G.def;if(!D||!D.p||(G.look&&G.look!==D))return;
+ const f=D.fam||DC_FAM[D.id];if(f==='B'||f==='V'||G.los>=85)return;
+ const pr=CHEAT_P[clamp(DIFF(),1,10)-1]*CHEAT_K;if(!(pr>0))return;
+ if(grn()>=pr)return;const ix=f==='Z'?chDeep(D):[],cb=(D.p||[]).filter(s=>s.r==='DB').length>=2;let k=grn()<.5?'S':'C';if(k==='S'&&!ix.length)k='C';if(k==='C'&&!cb)k=ix.length?'S':null;if(!k)return;
+ G.chk=k;G.chzD=D;if(k==='S')G.chz=ix[Math.min(ix.length-1,Math.floor(grn()*ix.length))];else G.chc=grn()<.5?0:1}
 function alignDef(){
  const l=G.los,R0=G.def,D=G.look||R0,cl=x=>Math.min(x,109);
  fitRoster(R0);
  /* v3.07: all 11 come from the scheme's list (the look's list when a look is shown; both have 11, paired in order DL, LB, DB). The 14 originals give the same spots as the old FM table plus the old LB and DB spots. */
  const bd=BD(),X=defCtx(G.recs,l,bd,D),all=G.defs;
  D.p.forEach((s,i)=>{const d=all[i];if(!d)return;const q=s.al(l,G.recs,bd,X);d.x=d.x0=cl(q.x);d.y=d.y0=clamp(q.y,1.5,38.5);d.vx=d.vy=0});
+ G.chD=null;G.chDy=0;if(G.chk&&G.chzD===R0&&D===R0){   /* v4.02: the defender who cheats */
+  if(G.chk==='S'){const d=all[G.chz];if(d){d.x=d.x0=Math.max(l+3,d.x-CHEAT_DY);G.chD=d}}
+  else{const by=20+bd,w=[];D.p.forEach((s,i)=>{if(s.r==='DB'&&all[i]&&Math.abs(all[i].y-by)>=8)w.push(i)});w.sort((a,b)=>Math.abs(all[b].y-by)-Math.abs(all[a].y-by));const two=w.slice(0,2).sort((a,b)=>all[a].y-all[b].y);
+   const i=two[Math.min(two.length-1,G.chc|0)];if(i!=null){const d=all[i],s=Math.sign(by-d.y)||1,y0=d.y;   /* he never lands on a teammate: 6 yd, else 4, else no cheat */
+   for(const dy of[CHEAT_IN,CHEAT_IN-2]){const ny=clamp(y0+s*dy,1.5,38.5);if(all.every(e=>e===d||Math.hypot(e.x-d.x,e.y-ny)>=1.5)){d.y=d.y0=ny;G.chz=i;G.chDy=ny-y0;G.chD=d;break}}}}}
  if(D.nw)sepDef(all)}
 /* hand out the assignments at the snap of a pass */
 function assignDef(){
@@ -4218,6 +4357,9 @@ function assignDef(){
     for(let j=0;j<I.length;j++)if(!u[j]){u[j]=1;a.push(j);pm(a,u);a.pop();u[j]=0}};
    pm([],[]);I.forEach((i,j)=>rr[i]=ds[best[j]])}}
  D.p.forEach((s,i)=>go(rr[i],s.as));
+ if(G.chD&&G.chzD===D&&rr===ros){const z=G.zone.find(q=>q[0]===G.chD);   /* v4.02: the cheat carries into his job */
+  if(G.chk==='S'){if(z&&z[1].dep>=15){z[1].dep-=CHEAT_DY;z[1].ch=CHEAT_DY}}
+  else if(z)z[1].y=clamp(z[1].y+G.chDy,2,38);else if(G.cover.some(c=>c[0]===G.chD))G.chD.chIn=G.chDy}
  if(bj.length>=2)G.bjs={d:bj,y0:bj.map(d=>G.cover.find(c=>c[0]===d)[1].y),done:0,by:X.by,dir:X.dir};
  /* v1.46: if no defender is on the RB, the linebacker closest to him drops his zone and covers him man to man */
  const rb=G.recs[3];
@@ -4257,7 +4399,7 @@ function zoneStep(d,z,p,dt){
  const l=G.los;
  if(p.phase==='air'&&p.dtrks&&p.dtrks.includes(d)){steer(d,p.land.x,p.land.y,G.wrS*1.15*PRE_DEF,45,dt);mv(d,dt);return}
  if(p.phase==='air'&&dst(d,p.land)<6){steer(d,p.land.x,p.land.y,d.spd*.8,26,dt);mv(d,dt);return}
- const deep=z.dep>=15,xa=deep?l+z.dep-9:l+1,xb=l+z.dep+(deep?14:4);
+ const deep=z.dep+(z.ch||0)>=15,xa=deep?l+z.dep-9:l+1,xb=l+z.dep+(deep?14:4);
  let tgt=null,bd=99;
  /* v1.62: a deep zone defender picks the deepest receiver in his area (not just the nearest), stays 2.5 yards over the top of him and closes at 90% speed (was 55%); shallow zones close at 65% */
  /* v2.68: a deep zone defender takes the DEEPEST receiver in his zone, however far away (the 9-yard distance gate and the nearness weighting are gone: two receivers on one side no longer pulled him up to the short one); a shorter route only gets him when nobody is deeper. Shallow zones are unchanged */
@@ -4368,7 +4510,8 @@ function dfoTn(D){const lv=tnLv(),cx=tnCtx(),sits=tnSits(cx),d=G.def;
  if(lv&&D.act&&D.act.type==='pass'){const rd=tnRead(G.tnD,sits,lv===2,TN_DEF);G.tnR=rd;
   if(rd&&grn()<tnQ(TN_CAP[lv],.25)){const want=tnCounterOff(rd.type),L=want==='MAX'?NFLC.filter(q=>!q.run&&!q.pa&&q.name!=='HAIL MARY'&&playMax(q)):NFLR.filter(q=>q.name!=='HAIL MARY'&&tnOffType(playType(q))===want);
    if(L.length){const q=L[Math.floor(grn()*L.length)];D.act=Object.assign({},D.act,{play:q.name});D.tnSwap=want}}}
- if(d){const{R,M}=defRMZ(d);tnLog(G.tnD||(G.tnD={}),sits,tnDefTypes(d.fam||DC_FAM[d.id],d.hi|0,R,M))}}
+ if(d){const{R,M}=defRMZ(d),ft=tnDefTypes(d.fam||DC_FAM[d.id],d.hi|0,R,M);tnLog(G.tnD||(G.tnD={}),sits,ft);
+  try{const a=D.act||{},q=a.play&&NFLC.find(x=>x.name===a.play);cnSnapD(ft[0],a.type==='run'||q&&q.run?'RUN':q?tnOffType(playType(q)):'SHORT',sits)}catch(e){}}}   /* v3.96: the coach's note log (cn.js) */
 function dfoObsPre(){return{mode:'presnap',down:G.down,los:G.los,fd:G.fd,clock:G.clock,qLen:G.qLen,pat:false,score:{me:G.op,op:G.me},playbook:G.dfo.pbk,defenders:G.defs.map(dfoXy),receivers:G.recs.map((r,i)=>({id:i,x:r.x,y:r.y,route:r.route}))}}
 function dfoObsLive(){const p=G.play,D=G.dfo,q=p.runner;
  return{phase:p.phase==='run'?'run':'back',type:p.type,t:p.t,los:G.los,qb:{x:G.qb.x,y:G.qb.y,arm:RO().qb.arm},bullet:false,ballSpeed:airSpd(G.los),defenders:G.defs.map(dfoXy),preSnap:{defenders:D.pre},
@@ -4450,6 +4593,7 @@ function dfoOver(){
   <div class="row"><button class="btn" id="bAgain">PLAY AGAIN</button><button class="btn xs alt" id="bPostGo">BACK</button></div>`;
  $('bAgain').onclick=()=>{EXH={o:D.o,home:D.home};dfoStart(D.auto)};
  $('bPostGo').onclick=()=>{if(S&&S.sbx)xhLeave();else renderHub()};
+ try{cnPost(G.op<=7)}catch(e){}   /* v3.96: the COACH'S NOTE card (cn.js) */
  recPost();pdaPost();show('post')}
 /* ---------- your finger: tap a defender before the snap to switch the ring; while it is down in the live play he runs toward it ---------- */
 const dfoField=q=>({x:FLIP?cam.x+(W-q.x)/PPY:cam.x+q.x/PPY,y:clamp((q.y-FT)/UNIT,.3,39.7)});
@@ -4537,7 +4681,13 @@ function engBot(rn){const g=G;if(!g)return;
  else if(g.mode==='kickaim'){const a=g.ka;const pw=Math.min(1,a.dist/a.maxR*1.04);const ao=-a.wind*a.dist*.014;INP.kick(-ao*10,140*pw)}
  else if(g.mode==='presnap'){if(g.down===4){INP.call(g.los>=55?'fg':'punt')}else INP.snap(rn()<.4?'run':'pass')}
  else if(g.mode==='live'&&g.play&&g.play.phase==='back'&&g.play.type==='pass'&&g.play.t>1.2){let best=null,bd=-1;for(const r of g.recs){let dd=99;for(const d of g.defs)dd=Math.min(dd,Math.hypot(d.x-r.x,d.y-r.y));const sc=dd+(r.x-g.los)*.08;if(sc>bd){bd=sc;best=r}}INP.throw(best)}}
-root.PPENGINE={version:APP_VERSION,newGame:engNew,step:gameStep,INP,G:()=>G,S:()=>S,on:engOn,bot:engBot,
+/* Dec 12 (bulletin #27): the bots' hooks, exported officially (the same list the Bots' engload.js patched in), so a rename in the game shows up here, in one place.
+   setDef / setLook force the computer's next defense call and its look (an id, or null for its own pick); setHash: hash starts on/off; setEXH: the next exhibition's opponent;
+   toAnswer(yes, start): the answer to THEIR BALL (late-game timeouts on their drive); the API answers NO by itself unless you replace on('ASK_DEFENSE'). */
+const ENG_HOOKS={pbList,applyCall,closeCalls,throwAt,predictRec,airSpd,juke,NFLC,routePath,DEFD,kickDeep,doKick,startKickAim,goForTwo,kickFire,snap,formation,defCtx,alignDef,assignDef,
+ engOn,newFranchise,gameStep,startGame,toAnswer,ctrl,window,
+ setCtrl:c=>Object.assign(ctrl,c),setDef:id=>{DEFFORCE=id||null},setLook:id=>{LOOKFORCE=id||null},setHash:v=>{HASHSTART=!!v},setEXH:v=>{EXH=v}};
+root.PPENGINE={version:APP_VERSION,newGame:engNew,step:gameStep,INP,G:()=>G,S:()=>S,on:engOn,bot:engBot,hooks:ENG_HOOKS,
  selfTest(seed,dfo){if(seed!=null){let s=(seed>>>0)%2147483647||1;Math.random=()=>(s=(s*48271)%2147483647)/2147483647}
   engNew({dfo:!!dfo});let n=0;while(G&&G.mode!=='over'&&n++<300000){engBot(Math.random);gameStep(.033)}
   return{over:!!G&&G.mode==='over',me:G&&G.me,op:G&&G.op,steps:n}}};

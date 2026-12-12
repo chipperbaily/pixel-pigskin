@@ -4,7 +4,7 @@ const SEED=`let k=9;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;ret
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/APP_VERSION="3\.(4[8-9]|[5-9]\d)"/.test(html)&&/pp-v1(1[8-9]|[2-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.48 or newer');
+ ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:4[8-9]|[5-9]\d))"/.test(html)&&/pp-v1(1[8-9]|[2-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.48 or newer');
  /* wording: no player-visible RECORDING string (quoted strings and text between tags; comments are not shown) */
  const code=html.replace(/\/\*[\s\S]*?\*\//g,'');
  const vis=(code.match(/(['"`>])[^'"`<>\n]{0,200}RECORDING[^'"`<>\n]{0,200}\1?/g)||[]).filter(s=>!/^['"`]?(rec|gameRecs)/.test(s));

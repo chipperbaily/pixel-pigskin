@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const fs=require('fs');let fails=0,n=0;co
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/APP_VERSION="3\.(49|[5-9]\d)"/.test(html)&&/pp-v1(19|[2-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.49 or newer');
+ ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:49|[5-9]\d))"/.test(html)&&/pp-v1(19|[2-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.49 or newer');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const page=async(hl,frz)=>{const ctx=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e)));
   await p.addInitScript(([hl,frz])=>{if(frz){window.requestAnimationFrame=()=>0}let k=9,n=0;Math.random=()=>{n++;k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296};window.__RN=()=>n;

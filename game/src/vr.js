@@ -50,6 +50,14 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+ ['4.02',"Defenders sometimes cheat before the snap: a safety creeps up, or a corner lines up inside. Spot it and attack the space he left."],
+ ['4.01',"Fixed: calling QB SNEAK no longer freezes the game at the snap."],
+ ['4.00',"The computer now learns your favorite plays and calls the defense that stops them; the coach's note names the play and what beats that defense. Interceptions now come mostly from defenders who jump the throw; a defender chasing from behind usually just breaks it up."],
+ ['3.99',"The computer now answers your habits with the defenses that really stop them, and the coach's note says so."],
+ ['3.98','SHARE THE GAME on HOME and in SETTINGS > DEVICE sends a friend the link.'],
+ ['3.97','Online: if you and your friend are on different versions, the lobby says so and helps the older phone update before you start.'],
+ ['3.96',"After each game, a coach's note tells you what beat you and what to try next."],
+ ['3.95','AI-written recaps are on: online, after a game or a season, AI writes the recap (up to 20 a day). Turn it off in SETTINGS > GAME.'],
  ['3.94','Behind the scenes: the game engine can now run on its own, without the screen, for testing tools.'],
  ['3.93','Behind the scenes: every roll in a game now comes from one seeded stream, so a game can be replayed exactly. The odds are the same.'],
  ['3.92','Behind the scenes: taps, keys and controllers now go through one input object. Nothing should play differently.'],
@@ -70,10 +78,11 @@ const NV_NOTES=[
  ['3.76','The defensive line can slant: a run into the slant meets a wall, a run away from it finds room.']];
 let NV_UPD=null;
 function nvSeen(){try{const last=localStorage.getItem(NV_SEEN);localStorage.setItem(NV_SEEN,APP_VERSION);if(last&&nvCmp(APP_VERSION,last)>0)NV_UPD={from:last,to:APP_VERSION,t:Date.now()}}catch(e){}}
-function nvNotesSince(v){return NV_NOTES.filter(n=>nvCmp(n[0],v)>0&&nvCmp(n[0],APP_VERSION)<=0)}
+function nvNotesSince(v){return NV_NOTES.filter(n=>nvCmp(n[0],v)>0&&nvCmp(n[0],APP_VERSION)<=0&&!/^Behind the scenes/i.test(n[1]))}   /* v3.97: lines that start 'Behind the scenes' stay in the notes, not in What's new */
 function nvUpdNote(){
  try{document.querySelectorAll('#nvupd').forEach(e=>e.remove());if(!NV_UPD||Date.now()-NV_UPD.t>12000||UI.scr!=='menu')return;
   const m=$('menu');if(!m||!m.classList.contains('on'))return;
+  if(!nvNotesSince(NV_UPD.from).length)return;   /* v3.97: nothing a player would notice: no What's new */
   const d=document.createElement('div');d.id='nvupd';d.setAttribute('role','status');
   d.innerHTML=`<button class="btn xs alt" data-nv="new">UPDATED TO V${hmEsc(APP_VERSION)} · WHAT'S NEW</button>`;
   const h=m.querySelector('h1');m.insertBefore(d,h?h.nextSibling:m.firstChild);

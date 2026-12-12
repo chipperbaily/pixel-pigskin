@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const fs=require('fs');let fails=0,n=0;co
 const SEED=`let k=7;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296};`;
 (async()=>{
  const html=fs.readFileSync('/home/claude/pp/index.html','utf8'),sw=fs.readFileSync('/home/claude/pwa/sw.js','utf8');
- ok(/APP_VERSION\s*=\s*['"]3\.(3[7-9]|[4-9]\d)['"]/.test(html)&&/pp-v1(0[7-9]|[1-9]\d)/.test(sw),'0: version 3.37 or newer');
+ ok(/APP_VERSION\s*=\s*['"](?:[4-9]\.\d\d|3\.(?:3[7-9]|[4-9]\d))['"]/.test(html)&&/pp-v1(0[7-9]|[1-9]\d)/.test(sw),'0: version 3.37 or newer');
  ok(!/NFL/.test(html.replace(/<script[\s\S]*?<\/script>/g,s=>'')),'0b: no NFL in the page markup');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const ctx=await b.newContext({viewport:{width:390,height:800},hasTouch:true,isMobile:true}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e)));
@@ -18,7 +18,7 @@ const SEED=`let k=7;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;ret
  /* 3 HOME: version tap x7 */
  await p.evaluate(()=>{localStorage.removeItem('pp_dev');window.__pp.ttlShow(true)});await p.waitForTimeout(200);
  const ver=()=>p.evaluate(()=>{const v=document.querySelector('#ttl .hsv');return v?v.textContent.trim():null});
- const v0=await ver();ok(/V3\.\d+/.test(v0||'')&&!/DEV/.test(v0),'3: HOME shows the version without DEV by default ('+v0+')');
+ const v0=await ver();ok(/V[3-9]\.\d+/.test(v0||'')&&!/DEV/.test(v0),'3: HOME shows the version without DEV by default ('+v0+')');
  for(let i=0;i<7;i++)await p.evaluate(()=>document.querySelector('#ttl .hsv').click());await p.waitForTimeout(300);
  const v1=await ver();ok(/DEV/.test(v1||'')&&(await p.evaluate(()=>localStorage.getItem('pp_dev')))==='1','3b: seven taps turn DEVELOPER MODE ON ('+v1+')');
  const tab=async t=>{const go=t=>p.evaluate(t=>{const e=[...document.querySelectorAll('#nav button,#app button')].find(x=>x.textContent.trim()===t&&x.getBoundingClientRect().width);if(e){e.click();return true}return false},t);if(!(await go(t))){await go('HOME');await p.waitForTimeout(250);await go(t)}await p.waitForTimeout(250)};

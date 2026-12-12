@@ -117,7 +117,9 @@ async function olCreate(){
   for(let i=0;i<5;i++){
    const code=olMake(),ref=s.X.doc(s.db,'rooms',code);
    const doc={schema:1,created:now,expires:s.X.Timestamp.fromMillis(exp),settings:{lv:XH.diff,dr:!!XH.flip,q:XH.q},teams:{h:me},seats:{h:{u:OL.uid,t:now},g:{u:'',t:0}},n:0,phase:'lobby'};
-   const ok=await cgT(s.X.runTransaction(s.db,async tx=>{const sn=await tx.get(ref);if(sn.exists())return false;tx.set(ref,doc);return true}));
+   if(!OL.noV)doc.seats.h.v=olMyV();   /* v3.97: my version in the room (rules without seats.*.v refuse it: then sent without, and nobody is blocked) */
+   let ok;try{ok=await cgT(s.X.runTransaction(s.db,async tx=>{const sn=await tx.get(ref);if(sn.exists())return false;tx.set(ref,doc);return true}))}
+   catch(e0){if(!doc.seats.h.v)throw e0;OL.noV=true;delete doc.seats.h.v;olLog('VERSION','ROOM REFUSED THE VERSION FIELD, SENT WITHOUT');ok=await cgT(s.X.runTransaction(s.db,async tx=>{const sn=await tx.get(ref);if(sn.exists())return false;tx.set(ref,doc);return true}))}
    if(ok){olEnter(code,'h',exp,doc,'CREATED');return}}
   throw{cgKind:'net'}
  }catch(e){olErr(e)}finally{OL.busy=false}}
@@ -137,7 +139,9 @@ async function olPreview(){ /* JOIN GAME: look at the room, show the host's team
 async function olJoin(){
  const pv=OL.pv;if(!pv||OL.busy||OL.on)return;OL.busy=true;olMsg('JOINING...');
  try{const me=olMe();OL.code=pv.code;const now=Date.now();
-  const r=await olTx(cur=>{if(cur.phase!=='lobby'||cur.seats.g.u)return{r:'taken'};return{up:{'teams.g':me,'seats.g':{u:OL.uid,t:now}}}});
+  const seat=()=>{const g={u:OL.uid,t:now};if(!OL.noV)g.v=olMyV();return g};   /* v3.97: my version in the room */
+  let r;try{r=await olTx(cur=>{if(cur.phase!=='lobby'||cur.seats.g.u)return{r:'taken'};return{up:{'teams.g':me,'seats.g':seat()}}})}
+  catch(e0){if(OL.noV)throw e0;OL.noV=true;olLog('VERSION','ROOM REFUSED THE VERSION FIELD, SENT WITHOUT');r=await olTx(cur=>{if(cur.phase!=='lobby'||cur.seats.g.u)return{r:'taken'};return{up:{'teams.g':me,'seats.g':seat()}}})}
   if(r.r==='gone')throw{olText:'NO GAME WITH THAT CODE, OR IT HAS EXPIRED.'};
   if(r.r!=='ok')throw{olText:'THAT GAME ALREADY HAS TWO PLAYERS.'};
   const d=await olFetch(pv.code);OL.pv=null;olEnter(pv.code,'g',d.expires.toMillis(),d,'JOINED')
@@ -283,7 +287,21 @@ function olLobby(){
  <div class="sm">${sc(`${sw(h)}${host?' (YOU)':' (HOST)'}`)}</div>${g?`<div class="sm">${sc(`${sw(g)+(host?'':' (YOU)')}`)}</div>`:''}
  ${host&&g?`<div class="oljn" role="status"><i style="background:${g.col.c};border-color:${g.col.d}"></i>${hmEsc(g.name)} JOINED</div>`:''}
  <div class="sm">${sc(`${hmEsc('EQUAL TEAMS - LEVEL '+((d.settings&&d.settings.lv)||5)+' - '+((d.settings&&d.settings.q)||90)+'S QUARTERS')}`)}</div>
- <div class="row">${host?`<button class="btn" data-ol="start" ${g?'':'disabled'}>START GAME</button>`:''}</div><div class="sm" id="olmsg"></div>${olLeaveBtn}`)}
+ ${olVerHtml(d)}
+ <div class="row">${host?`<button class="btn" data-ol="start" ${g&&!olVerState(d)?'':'disabled'}>START GAME</button>`:''}</div><div class="sm" id="olmsg"></div>${olLeaveBtn}`)}
+/* ----- v3.97 ONLINE VERSION CHECK (bulletin #29). Each phone writes its version and play-library size into its seat as v ('3.97|71'). In the lobby, when both seats are taken and
+   the versions differ, both phones say so and START is blocked: the newer phone asks the friend to update, the older one gets TAP TO UPDATE. A friend with no v (a version
+   before 3.97) counts as older. If my own seat has no v (the room rules refused it), the check is off: nobody is blocked. Beta and stable count only by version. */
+const olMyV=()=>String(APP_VERSION)+'|'+((typeof NFLC!=='undefined'&&NFLC.length)|0);
+function olVerState(d){try{d=d||OL.room;const S2=d&&d.seats,me=S2&&S2[OL.seat],o=S2&&S2[olO()];if(!me||!o||!o.u||!me.v)return null;
+ if(o.v===me.v)return null;const[mv,ml]=String(me.v).split('|'),[ov,ol]=String(o.v||'0|0').split('|');
+ let c=o.v?nvCmp(ov,mv):-1;if(!c)c=(+ol||0)>(+ml||0)?1:(+ol||0)<(+ml||0)?-1:0;if(!c)return null;
+ return{ov:o.v?ov:'',newer:c<0}}catch(e){return null}}   /* newer = mine is the newer one */
+function olVerHtml(d){const v=olVerState(d);if(!v)return'';
+ const who=v.ov?'YOUR FRIEND IS ON V'+hmEsc(v.ov)+'.':'YOUR FRIEND IS ON AN OLDER VERSION.';
+ return `<div class="oljn olver" role="alert">${sc(who+' BOTH PHONES NEED THE SAME VERSION.')}</div>`
+  +(v.newer?`<div class="sm">${sc('ASK YOUR FRIEND TO UPDATE: CLOSE AND REOPEN THE GAME, THEN TAP THE UPDATE BAR.')}</div>`
+   :`<div class="row"><button class="btn" data-ol="upd">TAP TO UPDATE</button></div><div class="sm">${sc('YOUR SPOT IN THE GAME IS KEPT: AFTER THE UPDATE, TAP REJOIN.')}</div>`)}
 function olJoinView(){
  const pv=OL.pv,h=pv.d.teams.h,hc=olCol(h.c),sel=xhLeague();xhTeams(sel);
  olFrame(`<h1 class="mh">JOIN GAME ${olFmt(pv.code)}</h1><div class="sm">${sc(`HOST: <span style="display:inline-block;width:.9em;height:.9em;background:${hc.c};border:.12em solid ${hc.d};vertical-align:-.1em"></span> ${hmEsc(olNm(h.n))}`)}</div>
@@ -350,7 +368,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(a==='create')olCreate();else if(a==='join')olPreview();else if(a==='rejoin')olRejoin();
  else if(a==='joingo'){const s=$('olT');if(s)XH.me=+s.value;olJoin()}
  else if(a==='back'){OL.pv=null;OL.code='';renderHome();show('menu')}
- else if(a==='share')olShare();else if(a==='start')olStartGame();else if(a==='exit')olExit();
+ else if(a==='share')olShare();else if(a==='start'){if(olVerState()){olMsg('BOTH PHONES NEED THE SAME VERSION.',true);return}olStartGame()}
+ else if(a==='upd'){try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}   /* v3.97: the older phone updates from the lobby */else if(a==='exit')olExit();
  else if(a==='pickfor')olPickFor();
  else if(a==='lkretry')lkTryAgain();
  else if(a==='olwait'){OL.mayW=Date.now()+OL_GONE;olBarSync()}

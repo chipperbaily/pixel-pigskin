@@ -8,7 +8,7 @@ const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[
  fs.readFile(f,(e,d)=>{if(e&&/^\/(icons|fonts)\/|webmanifest$/.test(u)){s.writeHead(200,{'content-type':ty[path.extname(f)]||'application/octet-stream'});s.end('');return}if(e){s.writeHead(404);s.end();return}s.writeHead(200,{'content-type':ty[path.extname(f)]||'application/octet-stream'});s.end(d)})});
 (async()=>{await new Promise(r=>srv.listen(PORT,r));const B='http://localhost:'+PORT+'/';
  const src=fs.readFileSync(ROOT+'/index.html','utf8'),pv=fs.readFileSync(ROOT+'/privacy.html','utf8'),sw=fs.readFileSync(SW,'utf8');
- ok(/APP_VERSION="3\.(7[3-9]|[89]\d)"/.test(src),'0: version 3.73 or newer');
+ ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:7[3-9]|[89]\d))"/.test(src),'0: version 3.73 or newer');
  ok(!/<script/i.test(pv)&&!/https?:\/\/(?!chipperbaily)/i.test(pv.replace(/<a [^>]*>/g,'')),'1: privacy.html has no scripts and no outside addresses');
  ok(/'\.\/privacy\.html'/.test(sw),'2: privacy.html is in the sw.js PRECACHE list');
  const br=(pv.match(/\[[^\]]+\]/g)||[]);ok(br.length<=1,'3: at most one bracket left for the owner (v3.78 trim): '+(br.length?br.join(', '):'none'));

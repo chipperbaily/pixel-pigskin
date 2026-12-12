@@ -4,7 +4,7 @@ const SEED=`let k=9;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;ret
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/APP_VERSION="3\.(4\d|[5-9]\d)"/.test(html)&&/pp-v1(1\d|[2-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.40 or newer');
+ ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:4\d|[5-9]\d))"/.test(html)&&/pp-v1(1\d|[2-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.40 or newer');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const page=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w||844,height:h||390},hasTouch:true,isMobile:true}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e)));
   await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.evaluate(()=>{if(!window.__KEEPSTY){localStorage.removeItem('pixelPigskin.style');localStorage.removeItem('pixelPigskin.tut');localStorage.removeItem('pixelPigskin.fg')}window.__pp.HOME.qk=null;window.__pp.HOME.fsv=null});await p.evaluate(SEED=>{eval(SEED);window.__PBPOFF=true;window.__pp.ttlShow(true)},SEED);await sleep(200);return{p,ctx,errs}};

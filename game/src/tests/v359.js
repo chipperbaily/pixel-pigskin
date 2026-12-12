@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
 let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ROOT='/home/claude/pp',FILE='file:///home/claude/pp/index.html',URL='http://localhost:8176/index.html',SP=8177;
 (async()=>{
- ok(/APP_VERSION="3\.(59|[6-9]\d)"/.test(fs.readFileSync(ROOT+'/index.html','utf8')),'0: version 3.59 or newer');
+ ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:59|[6-9]\d))"/.test(fs.readFileSync(ROOT+'/index.html','utf8')),'0: version 3.59 or newer');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const page=async(W,H,url,ctxo)=>{const c=ctxo||await b.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1});
   await c.addInitScript(()=>{window.__ppIce=[];try{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','coach')}catch(e){}});

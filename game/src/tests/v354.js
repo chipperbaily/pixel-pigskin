@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const fs=require('fs');let fails=0,n=0;co
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/APP_VERSION="3\.(5[4-9]|[6-9]\d)"/.test(html)&&/pp-v1(2[4-9]|[3-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.54 or newer');
+ ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:5[4-9]|[6-9]\d))"/.test(html)&&/pp-v1(2[4-9]|[3-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.54 or newer');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  /* a fake Firebase: CG.sdk is set by the stub cgLoad delay; signInWithPopup records whether it was called inside the click (window.__inTap) */
  const page=async(loadMs,block)=>{const ctx=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e)));

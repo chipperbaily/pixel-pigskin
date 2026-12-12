@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const fs=require('fs');let fails=0,n=0;co
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));const NEW='file:///home/claude/pp/index.html',OLD=process.env.OLD?'file://'+process.env.OLD:null;
 (async()=>{
  const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/APP_VERSION="3\.(5[7-9]|[6-9]\d)"/.test(html)&&/pp-v1(2[7-9]|[3-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.57 or newer');
+ ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:5[7-9]|[6-9]\d))"/.test(html)&&/pp-v1(2[7-9]|[3-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.57 or newer');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const page=async(W,H,url,style)=>{const ctx=await b.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e)));
   await p.addInitScript(st=>{try{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style',st||'coach')}catch(e){}},style);
