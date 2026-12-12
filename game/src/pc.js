@@ -66,6 +66,7 @@ function thumb(c,play,flip){
  const qx=play.run&&play.run.k==='sneak'?-1.6:-5;x.fillStyle='#f4f4f8';x.fillRect(X(qx)-2,Y(20)-2,5,5);   /* v3.77: under center on a QB SNEAK */
  if(play.run&&play.run.k==='sneak'){x.strokeStyle=x.fillStyle='#ffd400';x.lineWidth=1.6;x.beginPath();x.moveTo(X(qx),Y(20));x.lineTo(X(1.6),Y(20));x.stroke();x.beginPath();x.moveTo(X(1.6)+4,Y(20));x.lineTo(X(1.6)-2,Y(20)-3.5);x.lineTo(X(1.6)-2,Y(20)+3.5);x.fill()}
  if(play.run&&play.run.k==='power'){const hy=clamp(20+play.run.h[1],2,38),gy=Math.abs(17-hy)>Math.abs(23-hy)?17:23;x.strokeStyle=x.fillStyle='#f4f4f8';x.lineWidth=1;x.setLineDash([2,2]);x.beginPath();x.moveTo(X(-1),Y(gy));x.lineTo(X(-2.4),Y(gy));x.lineTo(X(-2.4),Y(hy));x.lineTo(X(.8),Y(hy));x.stroke();x.setLineDash([])}   /* v3.77: POWER's pulling guard, thin and dashed */
+ if(play.run&&play.run.k==='read'){const sg=Math.sign(play.run.h[1])||1,ky=clamp(20-sg*9,2,38);x.strokeStyle=x.fillStyle='#ffd400';x.lineWidth=1.4;x.setLineDash([3,3]);x.beginPath();x.moveTo(X(-5),Y(20));x.lineTo(X(-1.5),Y(ky));x.lineTo(X(3),Y(ky));x.stroke();x.setLineDash([]);x.beginPath();x.moveTo(X(3)+4,Y(ky));x.lineTo(X(3)-2,Y(ky)-3.5);x.lineTo(X(3)-2,Y(ky)+3.5);x.fill()}   /* v3.81 READ OPTION: the QB's keep, dashed, around the far end */
  play.p.forEach((s,i)=>{
   const r=routePath(s,s.x,s.y,play.run);x.strokeStyle=x.fillStyle=s.t==='run'?'#ffd400':RC[i];x.lineWidth=1.6;   /* v3.20: the run arrow is yellow (#ffd400) */
   x.fillRect(X(s.x)-2.5,Y(s.y)-2.5,6,6);
@@ -112,11 +113,11 @@ function sugTop3(book){book=book||S.plays;if(!G||!S||!book||book.length<3)return
  for(const c of all){if(out.every(o=>sugSim(o.p,c.p)<3))out.push(c);if(out.length===3)break}
  out.forEach(c=>{const w=sugWhy(c,s);c.tag=w.tag;c.mk=w.mk});return sugExtra(book,s,out)}
 /* v3.20: THE RUNS AND PLAY ACTION IN THE SUGGESTIONS. Passing stays first: at most ONE run play, never in slot 1 (except DIVE at 1 yard or less to go). 2 or less to go, or goal to go inside the 5: DIVE or TOSS (they alternate with my run count G.nrun, so it is no tell). 2nd or 3rd and 7 or more: DRAW in slot 3. A play-action pass takes slot 2 on 1st and 10 or 2nd and 3 or less when I have run SUG_PA_RUNS times or more this game. Found by the play's run.k and pa field, never by name; a book without them just gets the passes. No random numbers. */
-const SUG_PA_RUNS=3,RUN_MK={dive:'RUN INSIDE',toss:'RUN OUTSIDE',draw:'FAKE PASS, THEN HANDOFF',jet:'WR SWEEP',power:'GUARD PULLS, RUN INSIDE',sneak:'QB PUSH'};
+const SUG_PA_RUNS=3,RUN_MK={dive:'RUN INSIDE',toss:'RUN OUTSIDE',draw:'FAKE PASS, THEN HANDOFF',jet:'WR SWEEP',power:'GUARD PULLS, RUN INSIDE',sneak:'QB PUSH',read:'QB READS THE END'};
 function sugExtra(book,s,out){
  const kind=k=>{const i=book.findIndex(p=>p.run&&p.run.k===k);return i<0?null:{p:book[i],i,sc:0,f:sugFeat(book[i])}};
  const alt=(G.nrun|0)%2,list=out.slice();let run=null,slot=2,tag='';
- if(s.need<=2||s.room<=5){const ins=((G.nrun|0)>>1)%2?(kind('power')||kind('dive')):(kind('dive')||kind('power'));   /* v3.77: POWER shows where DIVE does, alternating with it */
+ if(s.need<=2||s.room<=5){const r3=((G.nrun|0)>>1)%3,ins=(r3===2?kind('read'):r3===1?kind('power'):kind('dive'))||kind('dive')||kind('power')||kind('read');   /* v3.81: READ OPTION alternates with DIVE and POWER (never at 1 yard to go: that slot stays QB SNEAK's) */   /* v3.77: POWER shows where DIVE does, alternating with it */
   run=s.need<=1?(kind('sneak')||kind('dive')||kind('toss')):(alt?kind('toss'):ins)||ins||kind('toss');slot=s.need<=1&&run?0:2;tag='SHORT YARDAGE RUN'}   /* v3.77: at 1 yard or less, QB SNEAK takes the short-yardage slot */
  else if((s.down===2||s.down===3)&&s.need>=7){run=kind('draw');slot=2;tag='DRAW VS THE PASS RUSH'}
  if(run){run.tag=tag;run.mk=RUN_MK[run.p.run.k]||'';if(slot===0)list.unshift(run);else if(list.length>=3)list[2]=run;else list.push(run)}
@@ -193,8 +194,9 @@ function pcsDraw(){const e=$('pcs'),y=e.scrollTop,cp=callPlay(),cur=cp?S.plays.i
  e.innerHTML=`<div class="pch"><h3>CALL A PLAY</h3><button class="btn alt" data-a="close">CLOSE</button></div>${sugHtml()}${bar}<div class="seg pct" role="tablist">${[['STARTER','STARTER'],['ALL','ALL PLAYS']].map(([k,t])=>`<button type="button" class="btn xs ${(st?'STARTER':'ALL')===k?'on':'alt'}" data-a="tab" data-t="${k}" role="tab" aria-selected="${(st?'STARTER':'ALL')===k}">${t}</button>`).join('')}</div><div class="pfh"><span>${L.length} SHOWN</span></div>${st?'':pfRows()}${L.length?`<div class="pgrid">${L.map(i=>`<button class="btn alt pc ${cur===i?'on':''}${PC.sel===i?' sel':''}" data-p="${i}" data-g="1" aria-pressed="${PC.sel===i}"><canvas width="100" height="76" data-gi="${i}"></canvas><span>${pcNm(S.plays[i].name)}${favHas(S.plays[i].name)?'<i class="star on"></i>':''}</span></button>`).join('')}</div>`:'<div class="sm pfn">NO PLAYS - TAP ALL</div>'}
  ${pcStrip()}<div class="row"><button class="btn alt" data-a="close">CLOSE</button><span class="sm">${sc(`DESIGN NEW PLAYS IN THE PLAYBOOK, BETWEEN GAMES`)}</span></div>`;
  e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));e.scrollTop=y;nmFit(e)}
-function openCalls(){try{tutMove('calls')}catch(e){}PC.tab=callTab0();PC.sel=null;
- if(!G||G.mode!=='presnap'||PC.on)return;
+function openCalls(){try{tutMove('calls')}catch(e){}
+ if(!G||G.mode!=='presnap'||PC.on)return;   /* v3.80: an open sheet keeps its tab and the play you tapped (a second open, from a stray tap through to PLAYS, used to reset it to SUGGESTED) */
+ PC.tab=callTab0();PC.sel=null;
  callPlay();PC.on=true;pcsDraw();show('pcs')}
 function closeCalls(){PC.on=false;show(null)}
 function applyCall(keep){if(G&&G.mode==='presnap'){setRoutes(keep);alignDef();updCtl()}}

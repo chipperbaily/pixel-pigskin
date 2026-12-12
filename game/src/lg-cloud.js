@@ -6,7 +6,7 @@
    Three parts: (1) a thin ADAPTER over Firestore, (2) PURE functions that turn a Standard league into cloud documents and back,
    (3) the CLOUD OPERATIONS (create, resume, read) written against the adapter only. */
 
-var LG_CLOUD_VERSION = 'lg-cloud 1.6 (v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
+var LG_CLOUD_VERSION = 'lg-cloud 1.7 (MOVE A PLAYED LEAGUE TO MY ACCOUNT: planPlayed + movePlayed write the league as it stands, its weeks and its history, all or nothing; THE SAVING VERSION: opts.av = ENV.av on every league-document write, and a newer opts.av refuses the write; 1.6 = v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var CLOUD_FORMAT = 1;                        /* meta.v of the OLD layout (one document per team, 8 teams) */
 var CLOUD_FORMAT_BIG = 2;                    /* meta.v of the NEW layout (meta.lay === 2): one league document + one document per HUMAN team */
@@ -33,6 +33,8 @@ function randStr(alpha, n){
 ENV.code = function(){ return randStr('123456789', 1) + randStr('0123456789', 4); };      /* 5 digits, no leading 0: 90000 codes */
 ENV.lg = function(){ return randStr(LG_ALPHABET, 20); };
 ENV.rs = function(){ return ENV.ints(1)[0] >>> 0; };
+/* 1.7: the version of the program that writes (the game sets LNC.ENV.av = APP_VERSION, e.g. '3.76' or '3.76-beta'; at most 12 characters). Empty (HQ, the tests) = no stamp and no check. */
+ENV.av = '';
 
 /* ---------- errors ---------- */
 function CloudError(kind, text, cause){ var e = new Error(text); e.kind = kind; e.cause = cause || null; e.cloud = true; return e; }
@@ -235,13 +237,13 @@ function rulesOf(meta){
 }
 function metaOf(L, uid, now){
   return { v: CLOUD_FORMAT, nm: L.nm, rs: L.rs, season: L.ssn, wk: L.wk, ph: L.ph, rules: JSON.stringify(L.rules), commish: uid,
-    opts: {}, hold: false, ovr: [], updatedAt: now };
+    opts: avOpts({}), hold: false, ovr: [], updatedAt: now };
 }
 /* the league document of layout 2: the meta + every team (all of them are computer-run at creation) */
 function metaOf2(L, uid, now){
   var ts = {}; L.teams.forEach(function(t, i){ ts[String(i)] = encTeamLite(t); });
   var m = { v: CLOUD_FORMAT_BIG, lay: 2, n: L.teams.length, nm: L.nm, rs: L.rs, season: L.ssn, wk: L.wk, ph: L.ph, rules: JSON.stringify(L.rules), commish: uid,
-    opts: {}, hold: false, ovr: [], updatedAt: now, ts: ts, rtd: rtdStrings(L.rtd) };
+    opts: avOpts({}), hold: false, ovr: [], updatedAt: now, ts: ts, rtd: rtdStrings(L.rtd) };
   if (L.shape) m.shape = JSON.parse(JSON.stringify(L.shape));
   if (L.pl) m.pl = jcopy(L.pl);                       /* 1.4: the Top 25 (lg-std 1.6, leagues with no ties): { w: weeks counted, r: team ids best first, p: the list a week ago } */
   if (L.cx) m.cx = jcopy(L.cx);                       /* 1.1: renamed conference / division of the 8-team league */
@@ -317,6 +319,7 @@ function histRowOf(season, d){
    meta = the meta doc (layout 1) or the league document (layout 2); teamDocs = the n team chunks (array, index = team); weekDocs = { 'season-week': doc };
    histDocs = { 'season': doc } */
 function buildLeague(meta, teamDocs, weekDocs, histDocs){
+  if (isMoving(meta)) throw CloudError('missing', MOVING_TEXT);      /* 1.7: a league whose move is not finished is not a league yet */
   var rules = rulesOf(meta), K = LGSTD.parts.K, season = meta.season, lay2 = layoutOf(meta) === 2, n = teamCount(meta), shape = lay2 && meta.shape ? meta.shape : null;
   weekDocs = weekDocs || {}; histDocs = histDocs || {};
   var teams = [], rtdAll = [];
@@ -644,8 +647,9 @@ async function advanceWeek0(ad, lg, o){
     if (!mg.exists) throw CloudError('missing', 'This league does not exist in the cloud.');
     var m = mg.data;
     if (m.commish !== o.uid) throw CloudError('denied', 'Only the commissioner can do this.');
+    checkNewer(m);
     if (staleMeta(m, o.expect)) throw CloudError('stale', STALE_TEXT);
-    if (o.mode === 'unhold'){ var u = Object.assign({}, m, { hold: false, updatedAt: nextStamp(m.updatedAt) }); tx.set(PATH.meta(lg), u); result = { kind: 'unheld', meta: u, reads: reads }; return; }
+    if (o.mode === 'unhold'){ var u = Object.assign({}, m, { hold: false, updatedAt: nextStamp(m.updatedAt) }); tx.set(PATH.meta(lg), u = stampAv(u)); result = { kind: 'unheld', meta: u, reads: reads }; return; }
     if (inOffseason(m)) throw CloudError('bad', 'The offseason is open. Use the offseason steps (DRAFT, FREE AGENCY, ROSTER CHECK).');
     var parts = await readForAdvance(g, lg, m, o.cache);
     var L = buildLeague(m, parts.teamDocs, parts.weeks, parts.hist);
@@ -660,7 +664,7 @@ async function advanceWeek0(ad, lg, o){
     if (sit.conflicts.length) throw CloudError('bad', 'Two players sent different scores for the same game. Choose which one counts (USE THIS ONE) or VOID one of them first.');
     if (sit.ties.length){ var tg = sit.games[sit.ties[0]]; throw CloudError('bad', 'A playoff game cannot end in a tie (' + L.teams[tg.h].nm + ' ' + tg.use.sc[0] + ' - ' + tg.use.sc[1] + ' ' + L.teams[tg.a].nm + '). Ask the players to check the score, or VOID that result.'); }
     var now = nextStamp(m.updatedAt);
-    if (o.mode === 'hold'){ var hm = Object.assign({}, m, { hold: true, updatedAt: now }); tx.set(PATH.meta(lg), hm); result = { kind: 'held', meta: hm, missing: sit.missing.slice(), reads: reads }; return; }
+    if (o.mode === 'hold'){ var hm = Object.assign({}, m, { hold: true, updatedAt: now }); tx.set(PATH.meta(lg), hm = stampAv(hm)); result = { kind: 'held', meta: hm, missing: sit.missing.slice(), reads: reads }; return; }
     if (sit.missing.length && o.mode !== 'sim') throw CloudError('bad', 'Some games with a person in them have not been played. Choose ADVANCE AND SIM THE MISSING GAMES or WAIT.');
     var res = plan.kind === 'reg' ? STD.playWeekWith(L, sit.hum, { humans: humans }) : STD.playoffRoundWith(L, sit.hum, { humans: humans });
     if (res.held) throw CloudError('bad', 'The engine held the week (unexpected).');
@@ -673,7 +677,7 @@ async function advanceWeek0(ad, lg, o){
     delete nm.picks;                                                  /* a choice of a score is used once: the next week starts clean */
     if (parts.tidy){ nm.ts = parts.tidy.ts; parts.tidy.del.forEach(function(k){ tx.del(PATH.team(lg, k)); writes++; }); }
     tx.set(PATH.week(lg, m.season, wkNo), wdoc);
-    tx.set(PATH.meta(lg), nm);
+    tx.set(PATH.meta(lg), nm = stampAv(nm));
     result = { kind: 'advanced', meta: nm, week: wdoc, wkNo: wkNo, games: res.games, autoSim: res.autoSim || [], xp: res.xp, done: !!res.done, ch: res.ch == null ? null : res.ch, ru: res.ru == null ? null : res.ru, reads: reads, writes: writes, plan: plan };
   });
   return result;
@@ -686,13 +690,14 @@ async function setSimMark(ad, lg, o){
     if (!mg.exists) throw CloudError('missing', 'This league does not exist in the cloud.');
     var m = mg.data;
     if (m.commish !== o.uid) throw CloudError('denied', 'Only the commissioner can do this.');
+    checkNewer(m);
     if (staleMeta(m, o.expect)) throw CloudError('stale', STALE_TEXT);
     var key = ovrKey(m.season, o.wkNo, o.gi), pre = m.season + '-' + o.wkNo + '-';
     var ovr = (m.ovr || []).filter(function(x){ return x.indexOf(pre) === 0 && x !== key; });
     if (o.on) ovr.push(key);
     if (ovr.length > 20) throw CloudError('bad', 'At most 20 games can be marked SIM.');
     var nm = Object.assign({}, m, { ovr: ovr, updatedAt: nextStamp(m.updatedAt) });
-    tx.set(PATH.meta(lg), nm); out = nm;
+    tx.set(PATH.meta(lg), nm = stampAv(nm)); out = nm;
   });
   return out;
 }
@@ -711,6 +716,7 @@ async function setPick(ad, lg, o){
     if (!mg.exists) throw CloudError('missing', 'This league does not exist in the cloud.');
     var m = mg.data;
     if (m.commish !== o.uid) throw CloudError('denied', 'Only the commissioner can do this.');
+    checkNewer(m);
     if (staleMeta(m, o.expect)) throw CloudError('stale', STALE_TEXT);
     var key = pickKey(m.season, o.wkNo, o.gi), pre = m.season + '-' + o.wkNo + '-', picks = {};
     Object.keys(m.picks || {}).forEach(function(k){ if (k.indexOf(pre) === 0 && k !== key) picks[k] = m.picks[k]; });
@@ -718,7 +724,7 @@ async function setPick(ad, lg, o){
     if (Object.keys(picks).length > 20) throw CloudError('bad', 'At most 20 scores can be chosen.');
     var nm = Object.assign({}, m, { picks: picks, updatedAt: nextStamp(m.updatedAt) });
     if (!Object.keys(picks).length) delete nm.picks;
-    tx.set(PATH.meta(lg), nm); out = nm;
+    tx.set(PATH.meta(lg), nm = stampAv(nm)); out = nm;
   });
   return out;
 }
@@ -773,6 +779,7 @@ async function runOffseason(ad, lg, o){
     if (!mg.exists) throw CloudError('missing', 'This league does not exist in the cloud.');
     var m = mg.data;
     if (m.commish !== o.uid) throw CloudError('denied', 'Only the commissioner can do this.');
+    checkNewer(m);
     if (staleMeta(m, o.expect)) throw CloudError('stale', STALE_TEXT);
     if (m.dp === 'full') throw CloudError('bad', 'This is a Full league: its offseason runs in steps (OPEN, DRAFT, FREE AGENCY, ROSTER CHECK).');
     var parts = await readForAdvance(g, lg, m, o.cache, true);
@@ -802,14 +809,14 @@ async function runOffseason(ad, lg, o){
       nm = Object.assign({}, m, { season: L.ssn, wk: 0, ph: 'reg', hold: false, ovr: [], updatedAt: now, ts: ts, rtd: rtdStrings(L.rtd) });
       if (L.inj) nm.hurt = {};                                                                       /* injuries do not carry into the next season */
       if (L.pl) nm.pl = jcopy(L.pl);                                                                 /* 1.4: the new season's preseason Top 25 */
-      tx.set(PATH.meta(lg), nm);
+      tx.set(PATH.meta(lg), nm = stampAv(nm));
       writes = nh + 2;
     } else {
       var docs = L.teams.map(function(t, i){ return encTeam(t, i === 0 ? rtdStrings(L.rtd) : [], null, L.rules); });
       docs.forEach(function(d, i){ tx.set(PATH.team(lg, i), d); });
       tx.set(PATH.hist(lg, season), histDocOf(row, now));
       nm = Object.assign({}, m, { season: L.ssn, wk: 0, ph: 'reg', hold: false, ovr: [], updatedAt: now });
-      tx.set(PATH.meta(lg), nm);
+      tx.set(PATH.meta(lg), nm = stampAv(nm));
       writes = 10;
     }
     result = { kind: 'offseason', meta: nm, report: res.report, retired: res.retired, row: row, season: season, reads: reads, writes: writes };
@@ -895,6 +902,7 @@ async function runFullStep(ad, lg, o){
     if (!mg.exists) throw CloudError('missing', 'This league does not exist in the cloud.');
     var m = mg.data;
     if (m.commish !== o.uid) throw CloudError('denied', 'Only the commissioner can do this.');
+    checkNewer(m);
     if (staleMeta(m, o.expect)) throw CloudError('stale', STALE_TEXT);
     if (layoutOf(m) !== 2 || m.dp !== 'full') throw CloudError('bad', 'This is not a Full league.');
     var stage = m.ph === 'done' ? 'open' : (isOffPhase(m.ph) ? m.ph : null);
@@ -957,7 +965,7 @@ async function runFullStep(ad, lg, o){
     if (L.pl) nm.pl = jcopy(L.pl);                                                            /* 1.4: a Full league keeps its Top 25 (a new season starts with the preseason list) */
     var writes = nh + 1;
     if (stage === 'open'){ tx.set(PATH.hist(lg, season), histDocOf(L.hist[L.hist.length - 1], now)); writes++; }
-    tx.set(PATH.meta(lg), nm);
+    tx.set(PATH.meta(lg), nm = stampAv(nm));
     result = { kind: 'fullstep', stage: stage, meta: nm, held: !!res.held, done: stage === 'open' ? true : !!res.done, res: res, ignored: ignored, entries: entries, reads: reads, writes: writes };
   });
   return result;
@@ -971,9 +979,10 @@ async function renameLeague(ad, lg, o){
     if (!mg.exists) throw CloudError('missing', 'This league does not exist in the cloud.');
     var m = mg.data;
     if (m.commish !== o.uid) throw CloudError('denied', 'Only the commissioner can do this.');
+    checkNewer(m);
     if (staleMeta(m, o.expect)) throw CloudError('stale', STALE_TEXT);
     var nm = Object.assign({}, m, { nm: name, updatedAt: nextStamp(m.updatedAt) });
-    tx.set(PATH.meta(lg), nm); out = nm;
+    tx.set(PATH.meta(lg), nm = stampAv(nm)); out = nm;
   });
   return out;
 }
@@ -1013,9 +1022,10 @@ async function setJoining(ad, lg, o){
     if (!mg.exists) throw CloudError('missing', 'This league does not exist in the cloud.');
     var m = mg.data;
     if (m.commish !== o.uid) throw CloudError('denied', 'Only the commissioner can do this.');
+    checkNewer(m);
     if (staleMeta(m, o.expect)) throw CloudError('stale', STALE_TEXT);
     var nm = Object.assign({}, m, { opts: Object.assign({}, m.opts || {}, { closed: closed }), updatedAt: nextStamp(m.updatedAt) });
-    tx.set(PATH.meta(lg), nm); out = nm;
+    tx.set(PATH.meta(lg), nm = stampAv(nm)); out = nm;
   });
   return out;
 }
@@ -1040,7 +1050,7 @@ async function freeSlot(ad, lg, idx){
     var m = (await tx.get(PATH.meta(lg))).data, td = await tx.get(PATH.team(lg, idx)), k = String(idx);
     if (td.exists){
       var ts = Object.assign({}, m.ts || {}); ts[k] = liteOfDoc(td.data);
-      tx.set(PATH.meta(lg), Object.assign({}, m, { ts: ts, updatedAt: nextStamp(m.updatedAt) }));
+      checkNewer(m); tx.set(PATH.meta(lg), stampAv(Object.assign({}, m, { ts: ts, updatedAt: nextStamp(m.updatedAt) })));
       tx.del(PATH.team(lg, idx));
     }
     tx.del(PATH.slot(lg, idx));
@@ -1070,5 +1080,150 @@ function championsOf(L){
   var titles = {}, runner = {};
   L.hist.forEach(function(h){ titles[h.ch] = (titles[h.ch] || 0) + 1; runner[h.ru] = (runner[h.ru] || 0) + 1; });
   return { rows: L.hist.slice().sort(function(a, b){ return b.s - a.s; }), titles: titles, runner: runner };
+}
+
+/* ===================================================================================================================
+   lg-cloud 1.7 (a) THE SAVING VERSION. Account and linked leagues had no record of the game version that wrote them, so the game's "saved by a newer version"
+   check covered only the KEEP IT ONLINE copies. Now every write of the league document carries opts.av = ENV.av (opts is the league's free map: no rules change),
+   and a program whose ENV.av is OLDER than the stored opts.av refuses to write the league document (CloudError kind 'newer'). Reading is never refused.
+   The other writes (a friend's result, his team document, his slot) are the game's own code: it calls LNC.newerOf(meta) on the league document it has just
+   read and does not send while that gives a text. HQ sets no ENV.av: it stamps nothing and checks nothing.
+   =================================================================================================================== */
+function avParts(v){
+  var m = /^(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(String(v || ''));
+  return m ? [Number(m[1]), Number(m[2] || 0), Number(m[3] || 0)] : null;
+}
+function avOk(v){ return typeof v === 'string' && v.length >= 1 && v.length <= 12 && !!avParts(v); }
+/* theirs newer than mine? Numbers only (3.76 > 3.75; 3.75-beta = 3.75). An unknown side = not newer. */
+function avNewer(theirs, mine){
+  var a = avParts(theirs), b = avParts(mine);
+  if (!a || !b) return false;
+  for (var i = 0; i < 3; i++){ if (a[i] !== b[i]) return a[i] > b[i]; }
+  return false;
+}
+function avOf(meta){ return meta && meta.opts && typeof meta.opts.av === 'string' ? meta.opts.av : ''; }
+function newerText(theirs){
+  return /beta/i.test(theirs) && !/beta/i.test(ENV.av) ? 'THIS LEAGUE WAS SAVED BY A NEWER VERSION (BETA). OPEN IT IN BETA.'
+    : 'THIS LEAGUE WAS SAVED BY A NEWER VERSION OF THE GAME. UPDATE THE GAME TO KEEP PLAYING IT.';
+}
+/* '' = fine to write; else the text to show (the league document was last written by a newer version than this program) */
+function newerOf(meta){ var t = avOf(meta); return avOk(ENV.av) && avNewer(t, ENV.av) ? newerText(t) : ''; }
+function checkNewer(meta){ var t = newerOf(meta); if (t) throw CloudError('newer', t); }
+function avOpts(o){ var x = Object.assign({}, o || {}); if (avOk(ENV.av)) x.av = ENV.av; return x; }
+function stampAv(m){ return avOk(ENV.av) ? Object.assign({}, m, { opts: avOpts(m.opts) }) : m; }
+
+/* ===================================================================================================================
+   lg-cloud 1.7 (b) MOVE A PLAYED LEAGUE TO MY ACCOUNT. A phone-only Standard or Full league in ANY week of ANY season becomes an account league:
+   the league document as the league stands NOW (rosters, ratings, ages, XP, credits, season, week, injuries, the Top 25, a Full league's pool), every week and
+   playoff round already played this season (lgs/{lg}/weeks, the same rows an advance writes), every finished season (lgs/{lg}/hist), then my team (slot + team
+   document) and the league code. buildLeague() on those documents gives the same league record (planPlayed checks that BEFORE anything is written).
+   ALL OR NOTHING (no rules change; the rules allow no delete of a league, a week or a history document):
+     1. the league document is written with opts.mv = 1 (NOT ACTIVE: no code points to it, so nobody can find it; buildLeague and every advance refuse it);
+     2. the weeks and the history, in batches of at most MV_BATCH writes;
+     3. ONE batch makes it active: the league document without mv + my slot + my team document + the code. Until that batch commits, nothing is active.
+   A failure in 1 to 3 leaves at most an inactive league with an unguessable 20-character id and no code (nobody can reach it). The phone copy is never touched
+   here; the caller keeps it and shows MOVE_FAIL. If the answer to batch 3 is lost, the code document is read: if it points to this league, the move happened.
+   Not allowed: a Full league in its offseason (draft, free agency, roster check; ph dr / fa / cut). The caller also blocks it during a game in progress.
+   =================================================================================================================== */
+var MV_BATCH = 8;
+var MOVE_FAIL = "Couldn't move it to your account. Your league is unchanged.";
+var MOVING_TEXT = 'This league is still being moved to an account. Try again in a moment.';
+function isMoving(meta){ return !!(meta && meta.opts && meta.opts.mv === 1); }
+/* why this league cannot be moved now ('' = it can) */
+function moveBlock(L){
+  if (!L || !Array.isArray(L.teams) || !L.teams.length) return 'This league cannot be read.';
+  if (L.dp === 'full' && isOffPhase(L.ph)) return 'Finish the offseason first (' + (L.ph === 'dr' ? 'the draft' : L.ph === 'fa' ? 'free agency' : 'the roster check') + ').';
+  return '';
+}
+/* the finished weeks and playoff rounds of the season, as { key: 'season-week', wkNo, rows } in play order (regular weeks first, then the rounds, 100 + round) */
+function playedWeeks(L){
+  var nG = L.sch.length, by = {}, order = [];
+  (L.res || []).forEach(function(r){ if (!by[r.wk]){ by[r.wk] = []; order.push(r.wk); } by[r.wk].push(r); });
+  var reg = order.filter(function(w){ return w < nG; }).sort(function(a, b){ return a - b; });
+  var po = order.filter(function(w){ return w >= nG; }).sort(function(a, b){ return a - b; });
+  return reg.map(function(w){ return { key: weekKey(L.ssn, w), wkNo: w, rows: by[w] }; })
+    .concat(po.map(function(w, r){ return { key: weekKey(L.ssn, 100 + r), wkNo: 100 + r, rows: by[w] }; }));
+}
+/* the plan of a move. L = the phone's league record (lg-std / lg-full shape), pick = my team index. o.bx = optional { 'season-week': box JSON string } (the phone's
+   boxes of its own games, the same string an advance writes; one that is too long is left out). Throws CloudError('bad', reason) when the league cannot be moved
+   exactly (the reason names the field) - nothing has been written then. */
+function planPlayed(L, uid, lg, now, pick, o){
+  o = o || {};
+  var why = moveBlock(L); if (why) throw CloudError('bad', why);
+  if (!(Number.isInteger(pick) && pick >= 0 && pick < L.teams.length)) throw CloudError('bad', 'Pick your team first.');
+  var plan = planOf(L, uid, lg, now, 2);
+  plan.kind = 'move'; plan.pick = pick;
+  plan.meta.opts = Object.assign({}, plan.meta.opts, { mv: 1 });
+  plan.weeks = playedWeeks(L).map(function(w){
+    var bx = o.bx && typeof o.bx[w.key] === 'string' && o.bx[w.key].length <= BX_WEEK ? o.bx[w.key] : '';
+    return { key: w.key, wkNo: w.wkNo, doc: weekDocOf(w.rows, uid, now, bx) };
+  });
+  plan.hist = (L.hist || []).filter(function(h){ return h.s >= 1; }).map(function(h){ return { s: h.s, doc: histDocOf(h, now) }; });
+  plan.team = humanDocOf(plan.meta.ts[String(pick)], L.rules);
+  /* the check: the documents give back this league */
+  var back = rebuildPlan(plan), a = moveView(L), b = moveView(back), diff = firstDiff(a, b, '');
+  if (diff) throw CloudError('bad', 'This league cannot be moved exactly yet (' + diff + '). It stays on this phone.');
+  return plan;
+}
+/* the league the planned documents give (what a second device reads), with my team as a person's team */
+function rebuildPlan(plan){
+  var m = Object.assign({}, plan.meta, { opts: Object.assign({}, plan.meta.opts) }); delete m.opts.mv;
+  var slots = {}, hd = {}; slots[String(plan.pick)] = { uid: plan.uid }; hd[String(plan.pick)] = plan.team;
+  var weeks = {}, hist = {};
+  plan.weeks.forEach(function(w){ weeks[w.key] = w.doc; });
+  plan.hist.forEach(function(h){ hist[h.s] = h.doc; });
+  return buildLeague(m, composeTeams(m, slots, hd), weeks, hist);
+}
+/* the parts of a league record a screen shows (and the next week needs); the rest (cmr, a phone's own labels) is not the cloud's */
+function moveView(L){
+  var v = { nm: L.nm, rs: L.rs, ssn: L.ssn, wk: L.wk, ph: L.ph, sch: L.sch, po: L.po || null, hist: L.hist.filter(function(h){ return h.s >= 1; }), res: L.res, rtd: L.rtd,
+    inj: L.inj || null, pl: L.pl || null, cx: L.cx || null, shape: L.shape || null, dp: L.dp, fa: L.dp === 'full' ? L.fa : null,
+    rules: L.rules, teams: L.teams.map(function(t){
+      return { id: t.id, nm: t.nm, cf: t.cf, dv: t.dv, ow: t.ow, lk: t.lk, cr: t.cr, ed: t.ed, rc: t.rc, sty: t.sty || null, lo: t.lo || null,
+        ro: t.ro.map(function(p){ return { id: p.id, nm: p.nm, ps: p.ps, sl: p.sl, rt: p.rt, ag: p.ag, pt: p.pt, xp: p.xp, st: p.st, cr: p.cr, ou: p.ou || 0 }; }) };
+    }) };
+  return JSON.parse(JSON.stringify(v));
+}
+function firstDiff(a, b, path){
+  if (JSON.stringify(a) === JSON.stringify(b)) return '';
+  if (a && b && typeof a === 'object' && typeof b === 'object'){
+    var ks = Object.keys(Object.assign({}, a, b));
+    for (var i = 0; i < ks.length; i++){ var d = firstDiff(a[ks[i]], b[ks[i]], path ? path + '.' + ks[i] : ks[i]); if (d) return d; }
+  }
+  return path || 'the league';
+}
+/* write the plan (steps 1 to 3 above). name = my name in the slot. Returns the plan with plan.code and plan.done. On a failure throws CloudError(kind, MOVE_FAIL)
+   with e.why (the cloud's own message), e.plan and e.step (1, 2 or 3); the phone copy is not touched here. */
+async function movePlayed(ad, plan, name){
+  var step = 1;
+  try {
+    await ad.batch([{ op: 'set', path: PATH.meta(plan.lg), data: plan.meta }]);
+    step = 2;
+    var ops = plan.weeks.map(function(w){ return { op: 'set', path: 'lgs/' + plan.lg + '/weeks/' + w.key, data: w.doc }; })
+      .concat(plan.hist.map(function(h){ return { op: 'set', path: PATH.hist(plan.lg, h.s), data: h.doc }; }));
+    for (var i = 0; i < ops.length; i += MV_BATCH) await ad.batch(ops.slice(i, i + MV_BATCH));
+    step = 3;
+    var live = Object.assign({}, plan.meta, { opts: Object.assign({}, plan.meta.opts), updatedAt: nextStamp(plan.meta.updatedAt) }); delete live.opts.mv;
+    var slot = slotDoc({ uid: plan.uid, g: null, nm: name, since: ENV.now() }, {});
+    for (var attempt = 0; ; attempt++){
+      if (!plan.code) plan.code = await freeCode(ad);
+      try {
+        await ad.batch([{ op: 'set', path: PATH.meta(plan.lg), data: live }, { op: 'set', path: PATH.slot(plan.lg, plan.pick), data: slot },
+          { op: 'set', path: PATH.team(plan.lg, plan.pick), data: plan.team }, { op: 'set', path: PATH.code(plan.code), data: { lg: plan.lg, commish: plan.uid } }]);
+        break;
+      } catch (err){
+        var c = await ad.get(PATH.code(plan.code));
+        if (c.exists && c.data && c.data.lg === plan.lg) break;                 /* it committed; only the answer was lost */
+        if (c.exists && attempt < 5){ plan.code = null; continue; }           /* the code was taken a moment ago: draw another */
+        throw err;
+      }
+    }
+    plan.meta = live; plan.done = true;
+    return plan;
+  } catch (err){
+    var e = CloudError(classify(err) === 'other' ? 'other' : classify(err), MOVE_FAIL, err);
+    e.why = cloudMsg(err); e.plan = plan; e.step = step; e.move = true;
+    throw e;
+  }
 }
 /* ===== HQ CLOUD LAYER END ===== */

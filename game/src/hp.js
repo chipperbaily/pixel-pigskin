@@ -2,14 +2,14 @@
    Tip counters live ONLY in localStorage 'pixelPigskin.hints' = {v:1,c:{pre,fourth,aim,run}}: never in a league save, a backup code, a mid-game snapshot, a cloud copy or a report.
    A counter is how many times that tip has already been used up: pre = snaps, fourth = 4th downs played, aim = passes, run = runs.
    Strength: fewer than 3 uses = full, 3 or 4 uses = half, 5 or more = hidden. The pulsing QB / RB boxes are not tips and always stay. ----- */
-const HN_KEY='pixelPigskin.hints',HN_ZERO=()=>({pre:0,fourth:0,aim:0,run:0,box:0,tend:0});   /* v3.79: box = run snaps with the box count shown, tend = times the tendency line showed */
+const HN_KEY='pixelPigskin.hints',HN_ZERO=()=>({pre:0,fourth:0,aim:0,run:0,box:0,tend:0,opt:0});   /* v3.81: opt = READ OPTION meshes with the KEEP tip shown */   /* v3.79: box = run snaps with the box count shown, tend = times the tendency line showed */
 let HN=null;const HNL={aim:null,run:null}; /* HNL: the strength a pass or run tip had when its snap was taken (the counter moves at the snap) */
 function hnGet(){if(HN)return HN;HN=HN_ZERO();try{const o=JSON.parse(localStorage.getItem(HN_KEY)||'null');if(o&&o.c&&typeof o.c==='object')for(const k in HN){const n=Math.floor(+o.c[k]);if(n>0&&n<1e6)HN[k]=n}}catch(e){}return HN}
 function hnPut(){try{localStorage.setItem(HN_KEY,JSON.stringify({v:1,c:hnGet()}))}catch(e){}}
 function hnStr(k){const n=hnGet()[k];return n<3?1:n<5?.5:0}
 /* v3.79: the run-reading tips fade slower than hnStr's 3/5: full below `full` uses, half below `half`, then gone (box 6/10, tend 4/8) */
 function hnStrN(k,full,half){const n=hnGet()[k]|0;return n<full?1:n<half?.5:0}
-const HNB={box:false,tend:false};   /* set when the line was drawn this pre-snap; the snap counts it */
+const HNB={box:false,tend:false,opt:false};   /* set when the line was drawn this pre-snap; the snap counts it */
 function hnSnap(type){const h=hnGet();if(type==='run'){if(HNB.box)h.box++;if(HNB.tend)h.tend++}HNB.box=HNB.tend=false;HNL.aim=type==='pass'?hnStr('aim'):null;HNL.run=type==='run'?hnStr('run'):null;
  h.pre++;if(type==='pass')h.aim++;else h.run++;if(G&&G.down===4)h.fourth++;hnPut()}
 function hnKick(){if(G&&G.down===4){hnGet().fourth++;hnPut()}}
@@ -155,7 +155,9 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 /* ----- v2.40: TIMEOUTS and HIT EFFECTS, two per-device on/off settings in localStorage ('pixelPigskin.timeouts', 'pixelPigskin.hitfx') = {v:1,on:0|1}. Default ON; missing, unreadable or unknown = ON. Never part of a save, backup code, export, cloud copy or report. ----- */
 const V240={to:{key:'pixelPigskin.timeouts',cls:'tow',label:'TIMEOUTS',cur:1,ld:false,note:'3 TIMEOUTS A HALF. CALL ONE FROM THE MENU BEFORE A SNAP, OR FROM THE CLOCK BUTTON IN THE LAST 2 MINUTES. NOT IN ONLINE GAMES OR OVERTIME.'},
  sn:{key:'pixelPigskin.scouting',cls:'snw',label:'SCOUTING NOTE',cur:1,ld:false,note:'A LINE UNDER THE OPPONENT\'S NAME SAYS HOW THAT TEAM PLAYS (ONLY FOR A TEAM WITH A PERSONALITY).'},
- hx:{key:'pixelPigskin.hitfx',cls:'hxw',label:'HIT EFFECTS',cur:1,ld:false,note:'WHEN ON, A TACKLED PLAYER FLASHES WHITE AND THE FIELD SHAKES A LITTLE. ALWAYS OFF WHEN YOUR DEVICE ASKS FOR REDUCED MOTION. TAKES EFFECT AT ONCE.'}};
+ hx:{key:'pixelPigskin.hitfx',cls:'hxw',label:'HIT EFFECTS',cur:1,ld:false,note:'WHEN ON, A TACKLED PLAYER FLASHES WHITE AND THE FIELD SHAKES A LITTLE. ALWAYS OFF WHEN YOUR DEVICE ASKS FOR REDUCED MOTION. TAKES EFFECT AT ONCE.'},
+ /* v3.80: COLOR HELP, default OFF: my players' helmets get a thin white ring, so my team never relies on color alone (the jersey-clash check already compares the colors as a deuteranope and a protanope see them, since v2.52) */
+ cb:{key:'pixelPigskin.cbhelp',cls:'cbw',label:'COLOR HELP',cur:0,ld:false,note:'FOR RED-GREEN COLOR BLINDNESS. WHEN ON, YOUR PLAYERS WEAR A THIN WHITE RING AROUND THE HELMET, SO YOU CAN TELL YOUR TEAM WITHOUT THE COLORS. THE JERSEY CLASH CHECK ALWAYS LOOKS AT THE COLORS AS A RED-GREEN COLOR-BLIND PLAYER SEES THEM TOO.'}};
 function v24Load(k){const o=V240[k];o.ld=true;try{const j=JSON.parse(localStorage.getItem(o.key)||'null');if(j&&j.v===1&&(j.on===0||j.on===1))o.cur=j.on}catch(e){}}
 function v24On(k){const o=V240[k];if(!o.ld)v24Load(k);return o.cur===1}
 function v24Row(k){const o=V240[k],on=v24On(k);
@@ -163,6 +165,7 @@ function v24Row(k){const o=V240[k],on=v24On(k);
 function v24Sync(){try{for(const k in V240){const on=v24On(k);document.querySelectorAll('.'+V240[k].cls+' [data-v24]').forEach(b=>{const v=b.dataset.v24===k+(on?'1':'0');b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}}catch(e){}}
 function v24Set(k,v){const o=V240[k];if(!o.ld)v24Load(k);o.cur=v?1:0;
  try{localStorage.setItem(o.key,JSON.stringify({v:1,on:o.cur}))}catch(e){}
+ if(k==='cb')try{resetSprites()}catch(e){}
  v24Sync()}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-v24]');if(b){const d=b.dataset.v24;v24Set(d.slice(0,2),d[2]==='1')}}catch(x){}});
 /* ----- THEME, v2.47. A per-device preference: localStorage 'pixelPigskin.theme' = {v:1,t:'dark'|'light'|'phone'} (read and written by window.ppTheme, the small script at the top of the page, so the class lt is on <html> before the first paint). Default DARK; PHONE follows the device's light/dark setting and its changes. Menus only; the game screen keeps its colors. Never part of a save, backup, export, cloud copy or report. ----- */

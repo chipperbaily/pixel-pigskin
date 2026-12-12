@@ -147,8 +147,8 @@ function bkNag(){try{
  const h=$('hub');if(!h||!S||!S.id||S.sbx||S.phase!=='reg'||$('bknag'))return;
  const g=(+S.w||0)+(+S.l||0)+(+S.t||0);if(g<1)return;   /* after the first game, so a brand-new league is not asked twice (START LEAGUE already offered it) */
  if(bkSafe(S.id)||bkAsked(S.id))return;
- const cloud=cgHostOK();
- h.insertAdjacentHTML('afterbegin',`<div class="row bkask" id="bknag"><span class="bkq">${cloud?'This league is only on this device. Keep it safe online?':'This league is only on this device. Save it to a file?'}</span><button class="btn xs" data-bk="${cloud?'safe':'hubfile'}">${cloud?'YES':'SAVE TO A FILE'}</button><button class="btn xs alt" data-bk="nodis">NOT NOW</button></div>`)}catch(e){}}
+ const cloud=cgHostOK(),mv=(()=>{try{return acEmail()&&acCanMove(S)}catch(e){return false}})();   /* v3.82: signed in, the offer is MOVE TO MY ACCOUNT */
+ h.insertAdjacentHTML('afterbegin',`<div class="row bkask" id="bknag"><span class="bkq">${mv?'This league is only on this device. Move it to your account?':cloud?'This league is only on this device. Keep it safe online?':'This league is only on this device. Save it to a file?'}</span><button class="btn xs" data-bk="${mv||cloud?'safe':'hubfile'}">${mv?'MOVE TO MY ACCOUNT':cloud?'YES':'SAVE TO A FILE'}</button><button class="btn xs alt" data-bk="nodis">NOT NOW</button></div>`)}catch(e){}}
 /* one file for one league (or all), no code on screen */
 async function bkSaveFile(id){try{try{if(S&&S.id===id)saveNow()}catch(x){}const code=await exportCode(id),ix=rdIdx(),e=ix.find(x=>x.id===id),nm=id==='all'?'all-leagues':String(e?e.name:'league').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||'league';
  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([code],{type:'text/plain'}));a.href=u;a.download='pixel-pigskin-'+nm+'.txt';a.style.display='none';document.body.appendChild(a);a.click();
@@ -161,6 +161,6 @@ document.addEventListener('click',e=>{try{
  else if(a==='hubexp'){if(S&&S.id){try{saveNow()}catch(x){}bkOpenExport(S.id)}}   /* owner tool (developer switch): the code export */
  else if(a==='hubfile'){if(S&&S.id){bkAskedSet(S.id);const n=$('bknag');if(n)n.remove();bkSaveFile(S.id)}}
  else if(a==='allfile')bkSaveFile('all');
- else if(a==='safe'){if(S&&S.id){bkAskedSet(S.id);const n=$('bknag');if(n)n.remove();if(acEmail()&&acCanMove(S))acMoveToAccount();else{CG.from='offer';cgShow('offer',S.id);const y=document.querySelector('#cg [data-cg="create"]');if(y)y.click()}}}
+ else if(a==='safe'){if(S&&S.id){bkAskedSet(S.id);const n=$('bknag');if(n)n.remove();if(acEmail()&&acCanMove(S))acMoveAsk();else{CG.from='offer';cgShow('offer',S.id);const y=document.querySelector('#cg [data-cg="create"]');if(y)y.click()}}}
  else if(a==='nodis'){if(S&&S.id)bkAskedSet(S.id);const n=$('bknag');if(n)n.remove()}
  }catch(x){}});

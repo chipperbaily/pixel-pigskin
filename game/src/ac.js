@@ -159,20 +159,42 @@ async function acCreate(L,pick){
  /* v2.54: my wardrobe, playbook and options go into my team document at once. v2.75: sent directly. The old call pulled the whole league a second time first (the league had been read a moment before), which doubled the wait on a slow connection. */
  try{if(s.lnk&&s.lnk.xd){await lnPushMine(s,c);s.lnk.xd=0;save()}}catch(e){}
  return s}
-/* v3.55 SAVE TO MY ACCOUNT for a league that is already on this phone (SETTINGS > LEAGUE > THIS LEAGUE'S SAVE, signed in). The same path as NEW LEAGUE with
-   "Save to my account" on (acCreate). The cloud league is made from the league's own state (teams, players, season and week), but lg-cloud writes no results
-   or history at creation, so it is offered only before the first game of season 1 (a league with games played would lose its results; see the v3.55 note).
-   On success the account copy is opened and the phone-only copy is removed (it is a move). */
-const acCanMove=s=>!!(s&&s.std&&!s.lnk&&acEmail()&&acOk()&&(s.std.ssn|0)<=1&&!(s.std.wk|0)&&!((s.w|0)+(s.l|0)+(s.t|0))&&s.phase==='reg'&&!(s.std.res&&s.std.res.length));
-async function acMoveToAccount(){if(!acCanMove(S)||ACC.mv)return;ACC.mv=1;HS.acMsg='SAVING TO YOUR ACCOUNT...';try{openSet()}catch(e){}
+/* v3.82 MOVE A PLAYED LEAGUE TO MY ACCOUNT (lg-cloud 1.7, League chat note claude/pixel-pigskin-account-move-note.md). Any Standard or Full league on this phone, at any
+   season and week, signed in: the cloud gets the league as it stands, every week played this season and every finished season (LNC.planPlayed checks that the
+   documents give back this exact league before anything is written; LNC.movePlayed is all or nothing). Blocked during a game, and in a Full league's offseason.
+   On success the account copy is opened, the save's own extras (stats, game log, quarter length, options, uniforms, ...) are carried over, and the phone-only copy is removed. */
+try{LNC.ENV.av=chV()}catch(e){}   /* the saving version: every league-document write carries it; an older program is refused */
+const acMoveBase=s=>!!(s&&s.std&&!s.lnk&&acEmail()&&acOk());
+function acMoveWhy(s){if(!acMoveBase(s))return'';try{if(cgLiveGame())return'Finish or leave the game first.'}catch(e){}try{return LNC.moveBlock(s.std)||''}catch(e){return'This league cannot be read.'}}
+const acCanMove=s=>acMoveBase(s)&&!acMoveWhy(s);
+function acMoveAsk(){if(!acCanMove(S))return;HS.acSure=true;try{HS.home=false;HS.set='lg'}catch(e){}openSet()}
+function acMoveLine(s){try{const L=s.lg||stdView(s),r=(s.w|0)+'-'+(s.l|0)+((s.t|0)?'-'+(s.t|0):'');
+ return'Move '+String(L.name||s.name||'this league').toUpperCase()+' to your account? It will sync to your other devices. Season '+((s.std.ssn|0)||1)+', '+(s.phase==='reg'||s.phase==null?'week '+((s.week|0)+1):'playoffs')+', '+r+'.'}catch(e){return'Move this league to your account? It will sync to your other devices.'}}
+async function acMoveToAccount(){if(!acCanMove(S)||ACC.mv)return;ACC.mv=1;HS.acMsg='MOVING TO YOUR ACCOUNT...';try{openSet()}catch(e){}
  const old=S,oldId=S.id;let s=null,err=null;
- try{const L=Object.assign({},S.lg||stdView(S),{_std:S.std});L.name=lgNameOf(S)||'PIXEL LEAGUE';s=await acCreate(L,S.stm|0)}catch(e){err=e}
+ try{saveNow()}catch(e){}
+ try{
+  const c=await lnConn();if(!c.google)throw LNC.CloudError('denied','Sign in with Google first.');
+  const view=Object.assign({},S.lg||stdView(S));view.name=lgNameOf(S)||'PIXEL LEAGUE';
+  stdLookBack(S.std,view);S.std.nm=view.name.slice(0,16);
+  S.std.teams[S.stm|0].cr=S.credits|0;   /* the save's credits go on my team */
+  let bx;try{bx=typeof bxWeeksOf==='function'?bxWeeksOf(S):undefined}catch(e){}
+  const plan=LNC.planPlayed(S.std,c.uid,LNC.ENV.lg(),LNC.ENV.now(),S.stm|0,bx?{bx}:undefined);
+  await LNC.movePlayed(c.ad,plan,acNm());
+  s=await lnEnter(plan.lg,plan.code,S.stm|0,acNm(),c.uid,c.ad);
+  for(const k of Object.keys(old))if(!(k in s))s[k]=JSON.parse(JSON.stringify(old[k]));   /* every top-level key the account copy lacks (stats, game log, uniforms, options, ...) */
+  for(const k of['qLen','stx','champs','credits','yp','pv'])if(k in old)s[k]=JSON.parse(JSON.stringify(old[k]));
+  try{s.lnk.xd=1;await lnPushMine(s,c);s.lnk.xd=0}catch(e){}
+  try{s.lnk.acct=1}catch(x){}
+  try{cgMovedMark(oldId,plan.code)}catch(e){}   /* the old online copy: stop it, and its code screen says where the league went */
+ }catch(e){err=e}
  ACC.mv=0;
- if(!s){HS.acMsg='COULD NOT SAVE TO YOUR ACCOUNT ('+String(lnMsg(err)).slice(0,80)+'). THE LEAGUE STAYS ON THIS PHONE.';try{if(S===old)openSet()}catch(e){}return null}
- try{s.lnk.acct=1}catch(x){}HS.acMsg='';ACC.list=null;ACC.listAt=0;
+ if(!s){if(S!==old){S=old}HS.acMsg=String(err&&err.move?LNC.MOVE_FAIL:lnMsg(err)).slice(0,140);try{if(S===old)openSet()}catch(e){}return null}
+ HS.acMsg='';ACC.list=null;ACC.listAt=0;
+ try{S=s;save()}catch(e){}
  const kept=!!(s.id&&loadSlot(s.id));
- if(kept){try{delSlot(oldId)}catch(e){}hmPlay(s.id)}else{S=s;try{stdAttach(S)}catch(e){}renderHub()}
- notice('SAVED TO YOUR ACCOUNT. CODE '+s.lnk.code);return s}
+ if(kept){const mvE=(()=>{try{return cgGet(oldId)}catch(e){return null}})();try{delSlot(oldId)}catch(e){}if(mvE&&mvE.moved){try{const o=cgRead();o.m[oldId]=mvE;cgWrite(o)}catch(e){}}hmPlay(s.id)}   /* delSlot drops the cg entry: the moved mark is put back */else{S=s;try{stdAttach(S)}catch(e){}renderHub()}
+ notice('MOVED TO YOUR ACCOUNT. CODE '+s.lnk.code);return s}
 async function hmStartCloud(L){
  if(HOME.saving)return;const pick=HOME.pick;HOME.saving=true;HOME.svMsg='SAVING TO YOUR ACCOUNT...';renderHome();let s=null,err=null;
  try{s=await acCreate(L,pick)}catch(e){err=e}

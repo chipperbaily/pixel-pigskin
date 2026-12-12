@@ -43,7 +43,7 @@ const URL0=`http://${HOST}:${PORT}/pixel-pigskin/`;
  // ---- different version: bar on home and hub, not during play, dismiss, newer again, tap to reload
  {CUR=mk('1.97');MODE='ok';hits=0;const{ctx,p}=await open();
   await p.clock.fastForward(10500);await waitBar(p);
-  ok(await bar(p)==='NEW VERSION V1.97 - TAP TO RELOAD'+'X'||(await bar(p)||'').startsWith('NEW VERSION V1.97 - TAP TO RELOAD'),'home shows: '+await bar(p));
+  ok(await bar(p)==='NEW VERSION V1.97 · TAP TO UPDATE'+'×'||(await bar(p)||'').startsWith('NEW VERSION V1.97 · TAP TO UPDATE'),'home shows: '+await bar(p));
   await p.screenshot({path:'nv_home.png'});
   // hub
   await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('PH','NFL'),1);pp.renderHub()});await p.waitForTimeout(150);

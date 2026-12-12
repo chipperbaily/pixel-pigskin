@@ -162,6 +162,7 @@ function fgArm(c,sp,a,pl,far,ol){const sl=far?pl.slk:pl.sl,tr=far?pl.tk:pl.t,ol2
  fgCirc(c,a.w.x,a.w.y,.88,far?pl.gk:pl.g,ol)}
 /* the helmet (drawn at 90% of the old size by fgDraw): shell, shade, shine, stripe, logo, face, eye, mask */
 function fgHead(c,S,pl,ol){c.save();c.translate(S.head.x,S.head.y);c.rotate(S.tilt);const H=pl.H;
+ if(pl.mk){c.beginPath();c.ellipse(0,0,3.0+(ol?ol.w:0)+.45,2.7+(ol?ol.w:0)+.45,0,0,7);c.lineWidth=.6;c.strokeStyle='#ffffff';c.stroke()}   /* v3.80 COLOR HELP: a thin white ring around my players' helmets */
  if(ol){c.beginPath();c.ellipse(0,0,3.0,2.7,0,0,7);c.lineWidth=ol.w*2;c.strokeStyle=ol.col(H);c.stroke()}
  c.beginPath();c.ellipse(0,0,3.0,2.7,0,0,7);c.fillStyle=H;c.fill();
  c.beginPath();c.ellipse(-.8,.55,2.1,1.9,0,0,7);c.fillStyle=pl.hk;c.fill();
@@ -190,14 +191,15 @@ function fgDraw(c,S,pl,ol){c.save();c.translate(S.tx,S.ty);c.lineJoin='round';
 const FG_OL={w:.45,col:c=>shK(c,.5)};
 /* the figure bitmap for one entity in one pose: {c: canvas, ax, ay: feet centre in bitmap pixels}. pose: stand|ready|p3|run; ph: 0..1 run phase (8 frames: 0, 1/8 ... 7/8); face: 1 right, -1 left (the bitmap is drawn mirrored) */
 /* v2.30: figMake is the one place a figure is drawn onto a canvas of its own: the game's bitmap cache (figBmp) and the previews (LOOK, locker room: figPv) both call it. R = device pixels per game unit. */
-function figMake(u,skin,pose,ph,face,R,sc){
+function figMake(u,skin,pose,ph,face,R,sc,mk){
  const k=R*(sc||SPR_SCALE),w=Math.ceil(FG_W*k),h=Math.ceil(FG_H*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
  if(x){x.save();x.setTransform(face<0?-k:k,0,0,k,face<0?w-FG_AX*k:FG_AX*k,FG_AY*k);
-  fgDraw(x,fgSolve(pose,ph),fgPal(u,skin),FG_OL);x.restore()}
+  fgDraw(x,fgSolve(pose,ph),Object.assign(fgPal(u,skin),mk?{mk:1}:{}),FG_OL);x.restore()}
  return{c,ax:face<0?w-FG_AX*k:FG_AX*k,ay:FG_AY*k}}
 function figBmp(e,pose,ph,face){
- const key=e.side+(e.tone%3)+'|'+pose+'|'+ph+'|'+face+'|'+FIG.R;let b=FIG.bmp[key];if(b)return b;
- FIG.n++;return FIG.bmp[key]=figMake(uniOf(e.side),SK[e.tone%3][0],pose,ph,face,FIG.R)}
+ const mk=e.side==='me'&&cbHelp()?1:0,key=e.side+(e.tone%3)+'|'+pose+'|'+ph+'|'+face+'|'+FIG.R+(mk?'|m':'');let b=FIG.bmp[key];if(b)return b;
+ FIG.n++;return FIG.bmp[key]=figMake(uniOf(e.side),SK[e.tone%3][0],pose,ph,face,FIG.R,undefined,mk)}
+function cbHelp(){try{return v24On('cb')}catch(e){return false}}
 /* v2.30: the preview bitmaps. Cached by the drawn colours (the whole palette fgPal makes, so a change in any drawn swatch is a new key) + skin + pose + face + R; cleared by resetSprites and bounded, so redraws never grow it. */
 const FGSH=[5.75,1.3,.2]; /* the ground shadow under a figure: half width, half height, drop, in game units (drawP uses the same numbers) */
 const FIGPV={m:{},n:0};

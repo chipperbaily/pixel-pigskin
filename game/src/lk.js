@@ -139,6 +139,7 @@ function lnPull(o){
    const mg=o.meta?{exists:true,data:o.meta}:await ad.get(lnPath.meta(k.lg));
    if(!mg.exists){k.st='gone';save();return{kind:'gone'}}
    const meta=mg.data,sg=await ad.get(lnPath.slot(k.lg,k.idx));
+   try{k.nw=LNC.newerOf(meta)||''}catch(x){k.nw=''}   /* v3.82: saved by a newer version of the game: nothing of mine is sent (results, upgrades, team document) until this game is updated */
    if(!sg.exists){k.st='freed';save();return{kind:'freed'}}
    let sgd=sg.data;
    if(sgd.uid!==uid){   /* v2.43: this phone signed in with Google and has another id now: the slot comes over by the verified email on it (g), or the commissioner takes his own team back */
@@ -590,6 +591,7 @@ function lnFlush(o){
   if(k.st)return{kind:'blocked'};
   let c;try{c=await lnConn()}catch(e){return lnFail(s,e)}
   let xnet=false;
+  if(k.nw&&!o.force){const r0=await lnPull({});if(S!==s||!s.lnk)return r0;if(k.nw){if(!String(k.note||'').includes(k.nw))lnNote(k,k.nw);save();return{kind:'newer',text:k.nw}}}   /* v3.82: a league saved by a newer version: look again, then keep everything queued */
   if(k.xd&&!k.st){   /* v2.75: MY look (uniforms, playbook, options) goes up BEFORE the league is pulled. A forced pull rebuilds the league from the cloud and used to wipe a uniform picked a few seconds ago, and then the old look was sent back up. */
    try{const r0=await lnPushMine(s,c);k.xd=0;if(r0==='gone'||r0==='slot')k.xd=0}
    catch(e){const kd=lnKind(e);if(kd==='net')xnet=true;else k.xd=0}
@@ -600,6 +602,7 @@ function lnFlush(o){
   const sched=()=>{if(!LNK.test&&!LNK.rt)LNK.rt=setTimeout(()=>{LNK.rt=null;if(lnPending(S))lnFlush()},45000)};
   if(r.kind==='err'&&r.err==='net'){sched();return{kind:'offline'}}
   if(r.kind==='err'||r.kind==='claimed'||r.kind==='freed'||r.kind==='gone')return r;
+  if(k.nw){if(!String(k.note||'').includes(k.nw))lnNote(k,k.nw);save();return{kind:'newer',text:k.nw}}   /* v3.82: the league was saved by a newer version: results, upgrades and my team document stay queued */
   let net=false,fails=0;
   for(const it of k.queue.slice()){
    if(it.k!=='sub'||!(it.st==='wait'||(o.retry&&it.st==='fail')))continue;

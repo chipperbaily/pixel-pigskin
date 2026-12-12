@@ -80,7 +80,10 @@ function tuPlace(el,k){try{
  const back=sx(G.los-4)<sx(G.los)?-1:1;h.style.setProperty('--bk',back*36+'px')}catch(e){}}
 function tutLeague(){try{if(S&&S.sbx)xhLeave()}catch(e){}try{HOME.qk=null;if(!HOME.qk)hmQuickApply(true)}catch(e){}hmOpen('new')}
 /* the first league game: easier, then one question on the final screen */
-function fgStart(){if(G&&!G.exh&&!G.tut&&!OL.on&&!G.online&&(S.lg||S.std)&&!tuGet(FG_KEY)){G.ez=1;G.ezLg=1}}
+/* v3.80: the first-game easing is for the first season only: a league simmed past its first season has no "(first game)" any more */
+function fgSsn(){try{return S&&S.std?(+S.std.ssn||1):(+(S&&S.season)||1)}catch(e){return 1}}
+function fgDue(){return!!(S&&(S.lg||S.std)&&!S.sbx&&!tuGet(FG_KEY)&&fgSsn()<=1)}
+function fgStart(){if(G&&!G.exh&&!G.tut&&!OL.on&&!G.online&&fgDue()){G.ez=1;G.ezLg=1}}
 /* v3.46: "Want it harder?" only after a win; after a loss by 14 or more "Want it easier?"; otherwise nothing. Either is asked once. */
 /* v3.71: the level question after a blowout (it replaces the v3.46 first-game question; same buttons and look). The rules are df.js lvAdjAsk: a loss by 21+ (or two by 14+) asks "easier", a win by 21+ (or two by 14+) asks "harder"; one question every 3 hand-played games at most; two KEEP IT answers in a row stop it for the season; never in COACH style. Only hand-played league games reach this screen (simmed games never ask). */
 function fgPost(){if(!G||G.exh||G.tut||OL.on||G.online||!S||S.sbx)return'';if(G.ezLg)tuSet(FG_KEY);

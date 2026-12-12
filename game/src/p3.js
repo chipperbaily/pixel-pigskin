@@ -50,11 +50,13 @@ function rcBuild(kind,x){
   }else{
    if(rn)o.dir=RC_WD[rcSide(rn.y)];
    if(kind==='tackle'||kind==='oob'||kind==='fumble'){const g=RC_GRP(p.tk);if(g)o.by=g}}
+  if(p.opt&&p.opt.done&&!OL.on)o.opt=(p.opt.keep?'K':'G')+(p.opt.crash?'C':'H');   /* v3.81 READ OPTION: the read (offline only: the room's recap keys are a fixed list) */
   G.recap=o;RC_SHOW=true
  }catch(e){G.recap=null;RC_SHOW=false}}
 function rcKick(k,l){
  try{G.recap={kind:k.type==='punt'?'punt':k.type,dist:Math.round(k.type==='punt'?k.land-l:k.dist)};if(k.type!=='punt')G.recap.ok=k.ok?1:0;RC_SHOW=true}catch(e){G.recap=null;RC_SHOW=false}}
 /* the detail lines (at most three), all caps; never undefined, NaN or null */
+const OPT_RC={KC:'QB KEPT IT: THE END CRASHED',GH:'HANDED OFF: THE END STAYED HOME',GC:'HANDED OFF INTO A CRASHING END',KH:'KEPT IT INTO A WAITING END'};
 function rcLines(c){
  const L=[],has=v=>v!==undefined&&v!==null&&v!==''&&!(typeof v==='number'&&!isFinite(v)),yd=n=>n+(n===1?' YARD':' YARDS');
  if(!c)return L;
@@ -66,7 +68,8 @@ function rcLines(c){
   const gn=has(c.gain)?(c.gain>0?yd(c.gain):c.gain===0?'NO GAIN':'LOSS OF '+(-c.gain)):'';
   if(c.kind==='run'||c.kind==='fumble'&&!c.tgt){const dr=c.dir==='MIDDLE'?'UP THE MIDDLE':c.dir?'TO THE '+c.dir:'';L.push([dr,gn,c.by?(c.kind==='fumble'?'FORCED BY ':'TACKLED BY ')+c.by:c.kind==='td'?'TOUCHDOWN':'',c.kind==='fumble'?'FUMBLED':''].filter(Boolean).join(' - '))}
   else if(c.kind==='td'&&!c.tgt){L.push([c.dir==='MIDDLE'?'UP THE MIDDLE':c.dir?'TO THE '+c.dir:'',gn,'TOUCHDOWN'].filter(Boolean).join(' - '))}
-  if(!c.tgt&&(c.kind==='run'||c.kind==='td'||c.kind==='fumble')){const s=slRecap(c.why,c.dview||(G&&G.dfo)?'def':'off');if(s){if(L.length>=3)L[2]=s;else L.push(s)}}   /* v3.79: the slant's result; always shown (it is the play's result, not a tip). With 3 lines already, it takes the third */
+  if(!c.tgt&&(c.kind==='run'||c.kind==='td'||c.kind==='fumble')){const s=slRecap(c.why,c.dview||(G&&G.dfo)?'def':'off');if(s){if(L.length>=3)L[2]=s;else L.push(s)}}
+   /* v3.79: the slant's result; always shown (it is the play's result, not a tip). With 3 lines already, it takes the third */
   else if(c.kind==='sack'){L.push(['SACK'+(c.by?' BY '+c.by:''),has(c.ttt)?c.ttt.toFixed(1)+' SEC TO THROW':'',has(c.gain)?(c.gain<0?'LOSS OF '+(-c.gain):'NO LOSS'):''].filter(Boolean).join(' - '))}
   else if(c.kind==='int'||c.kind==='pick6'){L.push([c.by?'PICKED OFF BY '+c.by:'PICKED OFF',c.tgt?'TARGET '+c.tgt+(sd?' ('+sd+')':''):'',c.route,has(c.ret)&&c.ret>0?'RETURNED '+yd(c.ret):''].filter(Boolean).join(' - '))}
   else if(c.kind==='incomplete'){
@@ -77,6 +80,7 @@ function rcLines(c){
    if(has(c.air)&&has(c.yac)){const a=c.air<0?(-c.air)+' BEHIND THE LINE':c.air+' IN THE AIR',y=c.yac<0?', '+(-c.yac)+' LOST AFTER CATCH':' + '+c.yac+' AFTER CATCH';
     L.push((c.kind==='td'?yd(c.gain)+': ':'')+a+y+(c.by?(c.kind==='fumble'?' - FORCED BY ':' - TACKLED BY ')+c.by:'')+(c.kind==='fumble'?' - FUMBLED':''))}
    else if(has(c.gain)){L.push(gn+(c.by?(c.kind==='fumble'?' - FORCED BY ':' - TACKLED BY ')+c.by:'')+(c.kind==='td'?' - TOUCHDOWN':'')+(c.kind==='fumble'?' - FUMBLED':''))}}}
+ if(c.opt&&OPT_RC[c.opt]){if(L.length>=3)L[1]=OPT_RC[c.opt];else L.push(OPT_RC[c.opt])}   /* v3.81 READ OPTION: the read, always shown (at most 3 lines) */
  return L.filter(s=>s&&!/UNDEFINED|NAN|NULL/i.test(s)).slice(0,3)}
 function endPlay(kind,x){
  const p=G.play;if(!p||p.phase==='done')return;

@@ -79,10 +79,17 @@ function xoRet(){
  return xoHead('ret','RETIREMENTS')+`<div class="card hbw ${mine.length?'rrhurt':'rrcard'}"><h3>YOUR TEAM</h3>${mine.length?sl(mine):`<div class="sm">${sc('NOBODY ON YOUR TEAM RETIRED.')}</div>`}</div>${ups}${all}
  <div class="sm hbnt">${sc('NEXT IS THE DRAFT. YOU PICK WHEN IT IS YOUR TURN. THE OTHER TEAMS PICK BY THEMSELVES. YOUR LEAGUE IS SAVED AT EVERY STEP, SO YOU CAN CLOSE THE APP AND COME BACK TO THE SAME PLACE.')}</div>
  ${xoBar(`${xoRoster}<button class="btn alt" data-xa="auto">AUTO: DO THE WHOLE OFFSEASON</button><button class="btn" data-xa="next">GO TO THE DRAFT</button>`)}`}
+/* v3.80: the draft's explanations fold behind (i): open on a tall screen, folded when the screen is short (a phone held sideways) so the board starts on screen */
+const xoTall=()=>{try{return innerHeight>=500}catch(e){return true}};
+function xoIB(){return`<button type="button" class="stI xoiB" data-xa="xoi" aria-expanded="${xoTall()?'true':'false'}" aria-controls="xoiT" aria-label="About this step"><i aria-hidden="true">i</i></button>`}
+function xoI(h){return`<div class="sm xoiT" id="xoiT"${xoTall()?'':' hidden'}>${h}</div>`}
 /* the other teams' picks since my last turn, as one short list */
+/* v3.80: the other teams' picks since my last pick, read from the league's own draft list (dr.pk), so the list is there after a reload too (the beta check saw it empty in rounds 2 and 3) */
+function xoDrOthers(){try{const L=S.std,dr=L.dr,me=xoMe();if(!dr||!dr.pk)return[];let k=-1;dr.pk.forEach((p,i)=>{if(p[0]===me)k=i});
+ return dr.pk.slice(k+1).map((p,j)=>{const q=L.teams[p[0]]&&L.teams[p[0]].ro.find(z=>z.id===p[1]);return q?[k+1+j,p[0],q.ps,q.nm,stdR1(stdOv(q))]:null}).filter(Boolean)}catch(e){return[]}}
 function xoLast(kind){
- const x=S.xo,l=x.last;if(!l)return'';
- const rows=kind==='dr'?l.picks.filter(p=>p[1]!==xoMe()).map(p=>`#${p[0]+1} ${hmEsc(xoNm(p[1]))}: ${p[2]} ${hmEsc(p[3])} ${p[4].toFixed(1)}`):l.signed.filter(s=>s[0]!==xoMe()).map(s=>`${hmEsc(xoNm(s[0]))}: ${s[1]} ${hmEsc(s[2])}`);
+ const x=S.xo,l=x.last||{picks:[],signed:[]};if(kind!=='dr'&&!x.last)return'';
+ const rows=kind==='dr'?xoDrOthers().map(p=>`#${p[0]+1} ${hmEsc(xoNm(p[1]))}: ${p[2]} ${hmEsc(p[3])} ${p[4].toFixed(1)}`):l.signed.filter(s=>s[0]!==xoMe()).map(s=>`${hmEsc(xoNm(s[0]))}: ${s[1]} ${hmEsc(s[2])}`);
  if(!rows.length)return'';
  const cap=rows.slice(0,12).join('<br>')+(rows.length>12?`<br>${sc('AND '+(rows.length-12)+' MORE')}`:'');
  return`<div class="card hbw"><h3>${kind==='dr'?'THE OTHER TEAMS PICKED':'THE OTHER TEAMS SIGNED'}</h3><div class="sm xolast">${cap}</div></div>`}
@@ -100,9 +107,9 @@ function xoDr(){
  const more=list.length>shown.length?`<button type="button" class="btn alt xomore" data-xa="more">SHOW MORE (${list.length-shown.length} LEFT)</button>`:'';
  const ordTxt=dr.ord.map((ti,i)=>`${i+1} ${hmEsc(xoNm(ti))}`).join(', ');
  const pick=sel&&dr.cls.find(p=>p.id===sel);
- return xoHead('dr','THE DRAFT')+`<div class="card hbw rrcard"><h3>YOUR PICK - ROUND ${round} OF 3</h3><div class="sm">${sc(`PICK ${n+1} OF ${N*3}. YOU PICK AT NUMBER ${mineN.join(', ')}. ${dr.cls.length} PLAYERS ARE LEFT ON THE BOARD, THE ONES THAT HELP YOU MOST FIRST.`)}</div>${done.length?`<div class="sm">${sc('YOUR PICKS SO FAR: ')}${hmEsc(done.join(', '))}</div>`:''}</div>
+ return xoHead('dr','THE DRAFT')+`<div class="card hbw rrcard"><h3>YOUR PICK - ROUND ${round} OF 3 ${xoIB()}</h3><div class="sm">${sc(`PICK ${n+1} OF ${N*3}.`)}</div>${xoI(sc(`YOU PICK AT NUMBER ${mineN.join(', ')}. ${dr.cls.length} PLAYERS ARE LEFT ON THE BOARD, THE ONES THAT HELP YOU MOST FIRST.`)+'<br>'+sc('TAP A PLAYER, THEN PICK. THE BIG NUMBER IS HIS RATING NOW. THE STARS ARE HOW GOOD HE CAN GET. THE WORDS SAY WHAT HE WOULD BE ON YOUR TEAM.'))}${done.length?`<div class="sm">${sc('YOUR PICKS SO FAR: ')}${hmEsc(done.join(', '))}</div>`:''}</div>
  ${xoLast('dr')}
- <div class="card hbw"><h3>THE BOARD</h3><div class="sm hbcr">${sc('TAP A PLAYER, THEN PICK. THE BIG NUMBER IS HIS RATING NOW. THE STARS ARE HOW GOOD HE CAN GET. THE WORDS SAY WHAT HE WOULD BE ON YOUR TEAM.')}</div>${xoFilter()}<div class="rrlist">${rows||`<div class="sm">${sc('NOBODY AT THIS POSITION IS LEFT.')}</div>`}${more}</div></div>
+ <div class="card hbw"><h3>THE BOARD</h3>${xoFilter()}<div class="rrlist">${rows||`<div class="sm">${sc('NOBODY AT THIS POSITION IS LEFT.')}</div>`}${more}</div></div>
  <details class="card hbw xoord"><summary>${sc('THE DRAFT ORDER (WORST RECORD FIRST, EVERY ROUND)')}</summary><div class="sm">${ordTxt}</div></details>
  ${xoBar(`${xoRoster}<button class="btn alt" data-xa="auto">AUTO PICK</button><button class="btn" data-xa="pick" ${pick?'':'disabled'}>${pick?'PICK '+hmEsc(pick.nm):'PICK A PLAYER'}</button>`)}`}
 function xoFa(){
@@ -110,11 +117,14 @@ function xoFa(){
  let list=(kpOn()?kpFaBetter(t,L.fa):L.fa).map(p=>({p,g:xoGain(t,p)})).sort((a,b)=>b.g-a.g||stdOv(b.p)-stdOv(a.p));   /* v3.45 KEY PLAYERS: only the free agents who beat a key player */
  if(x.flt!=='ALL')list=list.filter(z=>z.p.ps===x.flt);
  const rows=list.map(z=>xoRow(z.p,{attr:'data-xs',sel:x.sel.includes(z.p.id),pressed:x.sel.includes(z.p.id),hint:xoHint(t,z.p)})).join('');
- return xoHead('fa','FREE AGENCY')+kpXoLines()+`<div class="card hbw rrcard"><h3>SIGN UP TO ${mx}</h3>${kpOn()?`<div class="sm">Only the free agents who are better than one of your key players are listed. The rest of your roster is filled by the computer's rules.</div>`:''}<div class="sm">${sc(`THESE ${L.fa.length} PLAYERS HAVE NO TEAM. THERE IS NO MONEY: YOU JUST SIGN THEM. THE WORSE TEAMS PICK FIRST. YOU HAVE ${t.ro.length} PLAYERS NOW AND MAY SIGN UP TO ${mx}${xoHoles(t)?' (YOU HAVE '+xoHoles(t)+' EMPTY SPOT'+(xoHoles(t)>1?'S':'')+' TO FILL)':''}. IF YOU END UP OVER 40 YOU CUT THE EXTRA ONES NEXT.`)}</div></div>
+ return xoHead('fa','FREE AGENCY')+kpXoLines()+`<div class="card hbw rrcard"><h3>SIGN UP TO ${mx}</h3>${kpOn()?`<div class="sm">Only the free agents who are better than one of your key players are listed. The rest of your roster is filled by the computer's rules.</div>`:''}<div class="sm">${sc(`THESE ${L.fa.length} PLAYERS HAVE NO TEAM. THERE IS NO MONEY: YOU JUST SIGN THEM. THE WORSE TEAMS PICK FIRST. YOU HAVE ${t.ro.length} PLAYERS NOW AND MAY SIGN UP TO ${mx}${xoHoles(t)?' (YOU HAVE '+xoHoleList(t).join(', ')+(xoHoles(t)>1?': SIGN THEM, OR WALK-ONS FILL THE SPOTS)':': SIGN ONE, OR A WALK-ON FILLS THE SPOT)'):''}. IF YOU END UP OVER ${FULL.rosterSize(L.rules)} YOU CUT THE EXTRA ONES NEXT.`)}</div></div>
  ${xoLast('fa')}
  <div class="card hbw"><h3>THE POOL</h3>${xoFilter()}<div class="rrlist">${rows||`<div class="sm">${sc('NOBODY AT THIS POSITION.')}</div>`}</div></div>
- ${xoBar(`${xoRoster}<button class="btn alt" data-xa="skip">SKIP</button><button class="btn" data-xa="sign" ${x.sel.length?'':'disabled'}>SIGN ${x.sel.length||''} SELECTED</button>`)}`}
+ ${xoBar(`${xoRoster}<button class="btn alt" data-xa="skip">SKIP</button><button class="btn" data-xa="sign" ${x.sel.length?'':'disabled'}>SIGN ${x.sel.length} SELECTED</button>`)}`}
 /* empty spots: how far each position is under its minimum */
+/* v3.80: the empty spots by position, in words: "NO KICKER", "1 DB SHORT" */
+const XO_PN={QB:'QUARTERBACK',RB:'RUNNING BACK',WR:'RECEIVER',TE:'TIGHT END',OL:'LINEMAN',DL:'DEFENSIVE LINEMAN',LB:'LINEBACKER',DB:'DEFENSIVE BACK',K:'KICKER'};
+function xoHoleList(t){const m=FULL.minOf(S.std.rules),out=[];for(const ps in m){const c=t.ro.filter(p=>p.ps===ps).length,h=m[ps]-c;if(h>0)out.push(c===0?'NO '+(XO_PN[ps]||ps)+(h>1?'S ('+h+' NEEDED)':''):h+' '+ps+' SHORT')}return out}
 function xoHoles(t){const m=FULL.minOf(S.std.rules);let h=0;for(const ps in m)h+=Math.max(0,m[ps]-t.ro.filter(p=>p.ps===ps).length);return h}
 /* how many players the roster check takes off: every position counts at least at its minimum (the tool's own rule) */
 function xoSurplus(t){const m=FULL.minOf(S.std.rules);let n=-FULL.rosterSize(S.std.rules);for(const ps in m)n+=Math.max(t.ro.filter(p=>p.ps===ps).length,m[ps]);return n}
@@ -127,7 +137,7 @@ function xoCut(){
  const L=S.std,x=S.xo,t=xoTeam(),size=FULL.rosterSize(L.rules),sur=xoSurplus(t);
  const rows=STD_POS.map(ps=>{const l=t.ro.filter(p=>p.ps===ps).sort((a,b)=>a.sl-b.sl);
   return`<div class="sm xogrp">${sc(ps)}</div>`+l.map(p=>{const ok=xoCutOK(t,p,x.sel);return xoRow(p,{attr:'data-xc',sel:x.sel.includes(p.id),pressed:x.sel.includes(p.id),dis:!ok,tag:p.sl<(STD_NS[p.ps]||1)?'STARTER':'BACKUP'})}).join('')}).join('');
- return xoHead('cut','ROSTER CHECK')+`<div class="card hbw rrcard"><h3>CUT ${sur} PLAYER${sur>1?'S':''}</h3><div class="sm">${sc(`YOU HAVE ${t.ro.length} PLAYERS AND A TEAM KEEPS ${size}. TAP THE ${sur} PLAYER${sur>1?'S':''} TO CUT. EVERY POSITION KEEPS ITS MINIMUM, SO SOME PLAYERS CANNOT BE PICKED. CUT PLAYERS GO BACK TO THE FREE AGENT POOL. AUTO CUTS THE ONES THE TEAM NEEDS LEAST.`)}</div><div class="sm">${sc(`SELECTED ${x.sel.length} OF ${sur}`)}</div></div>
+ return xoHead('cut','ROSTER CHECK')+`<div class="card hbw rrcard"><h3>CUT ${sur} PLAYER${sur>1?'S':''}</h3>${xoHoles(t)?`<div class="sm">${sc(`YOU HAVE ${xoHoleList(t).join(', ')}. ${xoHoles(t)>1?'WALK-ONS FILL THOSE SPOTS':'A WALK-ON FILLS THAT SPOT'}, SO ${sur>1?'CUT '+sur+' PLAYERS':'CUT 1 PLAYER'} TO MAKE ROOM.`)}</div>`:''}<div class="sm">${sc(`YOU HAVE ${t.ro.length} PLAYERS AND A TEAM KEEPS ${size}${xoHoles(t)?', COUNTING THE WALK-ON'+(xoHoles(t)>1?'S':''):''}. TAP THE ${sur} PLAYER${sur>1?'S':''} TO CUT. EVERY POSITION KEEPS ITS MINIMUM, SO SOME PLAYERS CANNOT BE PICKED. CUT PLAYERS GO BACK TO THE FREE AGENT POOL. AUTO CUTS THE ONES THE TEAM NEEDS LEAST.`)}</div><div class="sm">${sc(`SELECTED ${x.sel.length} OF ${sur}`)}</div></div>
  ${xoLast('fa')}
  <div class="card hbw"><div class="rrlist">${rows}</div></div>
  ${xoBar(`${xoRoster}<button class="btn alt" data-xa="autocut">AUTO CUT</button><button class="btn" data-xa="cut" ${x.sel.length===sur?'':'disabled'}>CUT ${x.sel.length} SELECTED</button>`)}`}
@@ -141,7 +151,7 @@ function xoDepth(){
   return`<div class="card hbw"><h3>${RR_FULL[ps]}${ns>1?'S':''}</h3>`+ids.map((id,i)=>{const p=byId[id];if(!p)return'';
    return`${i===ns?`<div class="sm xogrp">${sc('BACKUPS')}</div>`:''}<div class="xodr"><span class="xomvb"><button type="button" class="btn xs alt xomv" data-xm="${ps}:${i}:-1" aria-label="MOVE ${hmEsc(p.nm)} UP" ${i?'':'disabled'}>^</button><button type="button" class="btn xs alt xomv" data-xm="${ps}:${i}:1" aria-label="MOVE ${hmEsc(p.nm)} DOWN" ${i<ids.length-1?'':'disabled'}>v</button></span><span class="rrw xodrp"><span class="rrp">${ps}</span><span class="rrm"><b class="rrn">${hmEsc(p.nm)}</b><small>${sc(`AGE ${p.ag|0} - ${i<ns?'STARTS':'BACKUP'}`)}</small><span class="rrx">${xoStars(p)}</span></span><span class="rro"><b>${stdR1(stdOv(p)).toFixed(1)}</b></span></span></div>`}).join('')+'</div>'}).join('');
  const walk=info.filled.length?`<div class="sm">${sc('ADDED TO FILL EMPTY SPOTS: ')}${hmEsc(info.filled.map(f=>f[0]+' '+f[1]+(f[2]==='walkon'?' (WALK-ON)':'')).join(', '))}</div>`:'';
- const cuts=info.cut.length?`<div class="sm">${sc('YOU CUT: ')}${hmEsc(info.cut.map(c=>c[0]+' '+c[1]).join(', '))}</div>`:`<div class="sm">${sc('ROSTER CHECK: NOBODY HAD TO BE CUT.')}</div>`;
+ const cuts=info.cut.length?`<div class="sm">${sc('YOU CUT: ')}${hmEsc(info.cut.map(c=>c[0]+' '+c[1]).join(', '))}${info.filled.some(f=>f[2]==='walkon')?sc(' (TO MAKE ROOM FOR THE WALK-ON)'):''}</div>`:`<div class="sm">${sc('ROSTER CHECK: NOBODY HAD TO BE CUT.')}</div>`;
  return xoHead('depth','DEPTH CHART')+kpXoLines()+`<div class="card hbw rrcard"><h3>SEASON ${L.ssn} STARTS NEXT</h3><div class="sm">${sc(`YOUR ROSTER IS SET AT ${t.ro.length} PLAYERS. THE BEST PLAYER AT EACH POSITION STARTS. YOU CAN CHANGE WHO STARTS (^ MOVES A PLAYER UP, v DOWN), OR KEEP BEST FIRST. YOU CAN ONLY DO THIS NOW, BEFORE GAME 1.`)}</div>${cuts}${walk}
  <div class="sm hbnt">${sc('CREDITS ONLY HELP STARTERS. IF YOU MOVE A PLAYER YOU UPGRADED DOWN TO THE BENCH, THE CREDITS YOU SPENT ON HIM HELP NOBODY. EXPERIENCE (XP) IS ONLY EARNED BY STARTERS.')}</div></div>
  ${grp}
@@ -165,6 +175,7 @@ $('ofs').onclick=e=>{
   xoRecord(r);xoDone(r);stdSync(S);save();xoDraw();return}
  if(d.xa==='auto'){xoCall({picks:kpOn()?[{t:me,id:null},{t:me,id:null},{t:me,id:null}]:[{t:me,id:null}]});return}   /* AUTO PICK (v3.45 KEY PLAYERS: PICK FOR ME, all three rounds) */
  if(d.xa==='pick'){const id=x.sel[0];if(id)xoCall({picks:kpOn()?[{t:me,id},{t:me,id:null},{t:me,id:null}]:[{t:me,id}]});return}   /* v3.45 KEY PLAYERS: rounds 2 and 3 picked for me */
+ if(d.xa==='xoi'){const t=$('xoiT');if(t){t.hidden=!t.hidden;b.setAttribute('aria-expanded',t.hidden?'false':'true')}return}
  if(d.xa==='more'){x.n+=40;redraw();return}
  if(d.xa==='skip'){xoCall({signs:[{t:me,ids:[]}]});return}
  if(d.xa==='sign'){if(x.sel.length)xoCall({signs:[{t:me,ids:x.sel.slice()}]});return}

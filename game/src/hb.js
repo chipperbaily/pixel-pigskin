@@ -14,7 +14,7 @@ function hbNext(){
  if(S.lg){const o=lgNextOpp();return{name:o.name,col:o.col.c,cobj:o.col,off:o.off,def:o.def,home:o.home,id:o.id}}
  const o=nextOpp();return{name:o.name,col:COLORS[o.ci].c,cobj:COLORS[o.ci],off:o.off,def:o.def,home:homeOf(o)}}
 /* v2.42: a team colour used as TEXT is lifted toward white until it reads on the dark card (4.6:1); a few violet and blue colours were too dark */
-const hbInk=c=>{try{const lt=document.documentElement.classList.contains('lt'),bg=lt?'#fbf8f1':'#1c2a4a';if(cRat(c,bg)>=4.6)return c;const[r,g,b]=hexRGB(hx6(c));for(let t=.1;t<=1.01;t+=.1){const s='#'+[r,g,b].map(v=>Math.round(lt?v*(1-t)+27*t:v+(255-v)*t).toString(16).padStart(2,'0')).join('');if(cRat(s,bg)>=4.6)return s}}catch(e){}return document.documentElement.classList.contains('lt')?'#1b2236':'#ffffff'}; /* v2.47: in the LIGHT theme the team colour is darkened toward ink until it reads on paper (4.6:1) */
+const hbInk=c=>{try{const lt=document.documentElement.classList.contains('lt'),bg=lt?'#efe9dc':'#1c2a4a';if(cRat(c,bg)>=4.6)return c;const[r,g,b]=hexRGB(hx6(c));for(let t=.1;t<=1.01;t+=.1){const s='#'+[r,g,b].map(v=>Math.round(lt?v*(1-t)+27*t:v+(255-v)*t).toString(16).padStart(2,'0')).join('');if(cRat(s,bg)>=4.6)return s}}catch(e){}return document.documentElement.classList.contains('lt')?'#1b2236':'#ffffff'}; /* v2.47: in the LIGHT theme the team colour is darkened toward ink until it reads on paper (4.6:1) */
 const hbMatch=(who,col,off,def)=>`<div class="hbm1"><h4 style="color:${hbInk(col)}">${who}</h4><div class="up"><b>OFFENSE</b>${pips(off)}</div><div class="up"><b>DEFENSE</b>${pips(def)}</div></div>`;
 /* ----- v2.48 the hub's top card is a game-day poster: my team left, theirs right, a small player figure each in his own uniform (the locker-room figure, facing each other) on a band of the team color, a big VS between. ----- */
 function hbUni(side,o){try{
@@ -80,7 +80,8 @@ $('gset').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   else if(a==='cpy'){if(S&&S.id)hmCopyLeague(S.id)}   /* v3.11 */
   else if(a==='rencancel'){HS.ren=false;openSet()}
   else if(a==='rensave'){const n=$('rnn');if(n&&S&&S.id&&hmRename(S.id,n.value)){HS.ren=false;openSet()}}
-  else if(a==='acsv'){if(HS.acSure){HS.acSure=false;acMoveToAccount()}else{HS.acSure=true;openSet()}}   /* v3.55 SAVE TO MY ACCOUNT, with one SURE? */
+  else if(a==='acsv'){if(HS.acSure){HS.acSure=false;acMoveToAccount()}else{HS.acSure=true;openSet()}}   /* v3.82 MOVE TO MY ACCOUNT: the first tap asks (MOVE / NOT NOW), MOVE moves */
+  else if(a==='acno'){HS.acSure=false;openSet()}
   else if(a==='del'){if(HS.del&&S&&S.id){const id=S.id,cc=S.lnk&&S.lnk.code&&lnIsCommish(S)?S.lnk.code:null;S=null;delSlot(id);HS.del=false;openMenu();if(cc)acDropCloud(cc)}else{HS.del=true;openSet()}}   /* v2.75: deleting a league that is mine in the account also takes it out of the account list (it came back in MY LEAGUES as IN YOUR ACCOUNT before) */
   else if(a==='delno'){HS.del=false;openSet()}
   else if(a==='help')openHelp();

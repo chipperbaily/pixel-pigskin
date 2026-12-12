@@ -23,5 +23,5 @@ const H=require('./lk/lkh.js'),{check,summary,GOOGLE_A}=H;
  /* a league with a game played is not offered */
  pp.HOME.lk='8';pp.HOME.pl='STD';pp.HOME.sv=false;pp.openMenu();pp.HOME.tab='new';pp.renderHome();pp.HOME.nm='PLAYED';pp.hmStart();
  pp.lgSimMine();
- check('7: after a game is played it is not offered (it would lose its results)',!pp.acCanMove(pp.S()));
+ check('7: after a game is played it is offered too (v3.82: a played league moves with its results)',pp.acCanMove(pp.S()));
  summary('v355a')})().catch(e=>{console.log('CRASH',e&&e.stack||e);process.exit(1)});

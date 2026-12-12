@@ -103,7 +103,7 @@ function awSeason(){if(!awOn())return null;const A=awS(),L=LG(),s=S.season;let r
   if(A.lw){let bi=null,bd=0;for(const id of ids){const d0=(R(id).w|0)-(A.lw[id]|0);if(d0>bd){bd=d0;bi=id}}if(bi!=null)row.lg.imp=nm(bi)+' · +'+bd+' wins'}
   const lw={};ids.forEach(id=>lw[id]=R(id).w|0);A.lw=lw}catch(e){}
  A.sea.push(row);try{save()}catch(e){}return row}
-function awSeasonHtml(){const row=awSeason();if(!row)return'';const L=LG(),li=(k,v)=>v?`<li><b>${k}</b> ${hmEsc(v)}</li>`:'';
+function awSeasonHtml(){const row=awSeason();if(!row)return'';const L=LG(),li=(k,v)=>v?`<li><b>${k}:</b> ${hmEsc(v)}</li>`:'';   /* v3.80: "Champion: TEAM", so a label never reads as a heading */
  const mine=row.none?`<li class="awnone">Play games yourself to earn player awards.</li>`:li('Team MVP',row.mvp)+li('Best passer',row.ps)+li('Best runner',row.ru)+li('Best receiver',row.rc);
  const g=row.lg||{};
  return`<div class="card awb"><h3>AWARDS</h3><h4>${hmEsc(S.name)}</h4><ul class="awl">${mine}</ul><h4>LEAGUE</h4><ul class="awl">${li('Champion',L.champ!=null?L.teams[L.champ].name:'')}${li('Best record',g.best)}${li('Best offense',g.off)}${li('Best defense',g.def)}${li('Most improved',g.imp)}</ul></div>`}

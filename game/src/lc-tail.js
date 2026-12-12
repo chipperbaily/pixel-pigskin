@@ -6,5 +6,6 @@ return{CloudError:CloudError,classify:classify,cloudMsg:cloudMsg,makeSdkAdapter:
  readForAdvance:readForAdvance,staleMeta:staleMeta,STALE_TEXT:STALE_TEXT,advanceWeek:advanceWeek,setSimMark:setSimMark,runOffseason:runOffseason,weekSituation:weekSituation,readSubs:readSubs,
  humansOf:humansOf,roundName:roundName,nextStamp:nextStamp,voidSub:voidSub,slotDoc:slotDoc,saveSlot:saveSlot,auditTeam:auditTeam,
  lookOf:lookOf,encYp:encYp,decYp:decYp,humanExtras:humanExtras,snapOf:snapOf,yourSet:yourSet,hurtOf:hurtOf,picksFromMeta:picksFromMeta,setPick:setPick,
- runFullStep:runFullStep,entryStatus:entryStatus,saveEntries:saveEntries,cutCheck:cutCheck,inOffseason:inOffseason,isOffPhase:isOffPhase,OF_MAX:OF_MAX};
+ runFullStep:runFullStep,entryStatus:entryStatus,saveEntries:saveEntries,cutCheck:cutCheck,inOffseason:inOffseason,isOffPhase:isOffPhase,OF_MAX:OF_MAX,
+ /* lg-cloud 1.7 */ newerOf:newerOf,checkNewer:checkNewer,avNewer:avNewer,avOf:avOf,stampAv:stampAv,planPlayed:planPlayed,movePlayed:movePlayed,moveBlock:moveBlock,isMoving:isMoving,MOVE_FAIL:MOVE_FAIL,moveView:moveView,rebuildPlan:rebuildPlan,playedWeeks:playedWeeks};
 })();

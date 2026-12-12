@@ -77,6 +77,7 @@ function recTap(e){const c=REC.cur;if(!c||!G||G.mode!=='live')return;
  const q=pt(e),x=FLIP?cam.x+(W-q.x)/PPY:cam.x+q.x/PPY,y=(q.y+6-FT)/UNIT;if(isFinite(x)&&isFinite(y))recEv('tap',{x:rc1(x),y:rc1(y)})}
 function recEnd(kind,x){
  const c=REC.cur;if(!c||!G||G.play!==c.p)return;const p=c.p,sn=c.sn,l=G.los;
+ if(p.opt&&sn.run){sn.run.keep=p.opt.keep?1:0;sn.run.crash=p.opt.crash?1:0}   /* v3.81 READ OPTION: the read */
  const near=(list,o)=>{let b=null,bd=1e9;for(const d of list){const q=Math.hypot(d.x-o.x,d.y-o.y);if(q<bd){bd=q;b=d}}return b};
  if(kind==='incomplete')sn.ev.push({t:rc2(p.t),k:p.why==='BROKEN UP'?'bu':'inc',by:p.wby?'d'+G.defs.indexOf(p.wby):null});
  else if(kind==='sack'){const d=near(G.rush.length?G.rush:G.defs,G.qb);sn.ev.push({t:rc2(p.t),k:'sack',by:d?'d'+G.defs.indexOf(d):null})}

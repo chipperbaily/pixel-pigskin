@@ -12,21 +12,21 @@ const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame
 (async()=>{
  ok(PPV.ver('3.05').test(page)&&PPV.sw('75').test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.05, sw.js pp-v75');
  /* 1: validation with the designer's own code */
- try{const o=cp.execSync('node '+__dirname+'/v305val.js',{encoding:'utf8'});ok(/ALL 70 VALID/.test(o),'1: all 70 plays valid (designer code)')}catch(e){ok(false,'1: validation: '+(e.stdout||e.message))}
+ try{const o=cp.execSync('node '+__dirname+'/v305val.js',{encoding:'utf8'});ok(/ALL 71 VALID/.test(o),'1: all 70 plays valid (designer code)')}catch(e){ok(false,'1: validation: '+(e.stdout||e.message))}
  /* 2: the library */
  {const E=make({}),{pp}=E,N=pp.NFLC.map(q=>q.name);
-  ok(N.length===70&&new Set(N).size===70,'2: NFLC has 70 unique plays (v3.20: 59 + 3 MAX PROTECT + 4 run + 2 play action; v3.77: + POWER and QB SNEAK)');
+  ok(N.length===71&&new Set(N).size===71,'2: NFLC has 70 unique plays (v3.20: 59 + 3 MAX PROTECT + 4 run + 2 play action; v3.77: + POWER and QB SNEAK; v3.81: + READ OPTION)');
   ok(gone.every(g=>!N.includes(g)),'2: the 20 old plays are out of the library');
   ok(OLD.filter(q=>N.includes(q.name)).length===15&&OLD.filter(q=>N.includes(q.name)).every(q=>{const z=Object.assign({},pp.NFLC.find(z=>z.name===q.name));delete z.ds;return JSON.stringify(z)===JSON.stringify(q)}),'2: the 15 kept plays are unchanged');
   /* 3: a new book = exactly the 59 in library order */
-  const L=pp.pbList();ok(L.length===70&&L.every((p,i)=>p.name===N[i]&&JSON.stringify(p)===JSON.stringify(pp.NFLC[i])),'3: a new book is exactly the 70 library plays, in library order');
+  const L=pp.pbList();ok(L.length===71&&L.every((p,i)=>p.name===N[i]&&JSON.stringify(p)===JSON.stringify(pp.NFLC[i])),'3: a new book is exactly the 71 library plays, in library order');
   ok(pp.PBK.libv>=4,'3: the new book is libv 4 or later ('+pp.PBK.libv+') (v3.14: 5)');
   E.w.close()}
  /* 4: an existing book (35 library plays, libv 3) */
  {const E=make({pre:w=>book(w,3,JSON.parse(JSON.stringify(OLD)))}),{pp}=E,N=pp.NFLC.map(q=>q.name);
   presnap(pp);pp.callPlay();const S=pp.S(),L=pp.pbList();
   /* v3.14: the tidy (libv 5) takes the 20 old, unedited plays out: the typical book ends as the 59 */
-  ok(L.length===70&&L.every((p,i)=>p.name===N[i]),'4: a typical existing book (35 library plays) now ends with the 70 in library order ('+L.length+')');
+  ok(L.length===71&&L.every((p,i)=>p.name===N[i]),'4: a typical existing book (35 library plays) now ends with the 71 in library order ('+L.length+')');
   ok(!gone.some(g=>L.some(p=>p.name===g)),'4: the 20 old plays (unedited) are gone (v3.14)');
   ok(S.libv>=4&&pp.PBK.libv>=4,'4: libv raised');
   const before=JSON.stringify(L);pp.callPlay();ok(JSON.stringify(pp.pbList())===before,'4: a second pass adds nothing');
@@ -37,7 +37,7 @@ const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame
   const E=make({pre:w=>book(w,3,old)}),{pp}=E;presnap(pp);pp.callPlay();const L=pp.pbList();
   ok(JSON.stringify(L.find(p=>p.name==='SMASH'))===JSON.stringify(smash),'5: an edited SMASH keeps the player\'s version');
   ok(L.some(p=>p.name==='MY PLAY'),'5: a custom play stays');
-  ok(L.filter(p=>p.name==='MESH').length===1&&L.length===70+1,'5: a library play the book lacks (MESH) is added once by name ('+L.length+')');
+  ok(L.filter(p=>p.name==='MESH').length===1&&L.length===71+1,'5: a library play the book lacks (MESH) is added once by name ('+L.length+')');
   E.w.close()}
  /* 6: room: only while there is room (120) */
  {const cu=Array.from({length:112},(_,i)=>({name:'C'+i,p:[0,1,2,3,4].map(k=>({x:-1,y:5+k*6,t:'go',d:3+(i%20),f:0}))}));
@@ -47,10 +47,10 @@ const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame
  /* 7: older books (libv 0, 2): no throw, nothing re-added that is not in NFLC */
  for(const lv of[0,2]){const old=OLD.filter(q=>q.name!=='BOOT'&&q.name!=='HAIL MARY');
   const E=make({pre:w=>book(w,lv,JSON.parse(JSON.stringify(old)))}),{pp}=E;let err=null;try{presnap(pp);pp.callPlay()}catch(e){err=e}
-  const L=pp.pbList();ok(!err&&L.length===70&&!L.some(p=>p.name==='BOOT'||p.name==='HAIL MARY'),'7: libv '+lv+' book: no error, library tops up by name, deleted old plays stay deleted ('+L.length+')');E.w.close()}
+  const L=pp.pbList();ok(!err&&L.length===71&&!L.some(p=>p.name==='BOOT'||p.name==='HAIL MARY'),'7: libv '+lv+' book: no error, library tops up by name, deleted old plays stay deleted ('+L.length+')');E.w.close()}
  /* 8: call sheet and RANDOM */
  {const E=make({pre:w=>book(w,3,JSON.parse(JSON.stringify(OLD)))}),{pp,$,w,errs}=E;presnap(pp);pp.openCalls();
-  const bs=[...$('pcs').querySelectorAll('.pgrid button.pc')];ok(bs.length===70,'8: call sheet: 70 plays, RANDOM is a button above the grid since v3.18 ('+bs.length+')');
+  const bs=[...$('pcs').querySelectorAll('.pgrid button.pc')];ok(bs.length===71,'8: call sheet: 71 plays, RANDOM is a button above the grid since v3.18 ('+bs.length+')');
   ok(bs.every(b=>b.querySelector('canvas')&&b.querySelector('span').textContent.length>0),'8: every button has a thumbnail and a name');
   const names=['TRIPS SNAG','BUNCH SCREEN','HEAVY SHOT','EMPTY SPACING','DBL WING MESH','2TE RB SCREEN'];
   for(const nm of names){const L=pp.pbList(),i=L.findIndex(p=>p.name===nm);

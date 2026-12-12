@@ -92,12 +92,12 @@ const RBK={"hold":1.7,"olk":0.1,"sp":0.35,"inh":0.6,"inR":1.6,"box":6,"wide":11,
 function runBlocks(p,skip){
  const l=G.los,hy=p.rn&&p.rn.hole?p.rn.hole.y:(skip?skip.y:G.qb.y),me=G.dfo&&G.dfo.sel,taken=new Set(),done=new Set(),pr=[];p.blk=[];p.hy=hy;
  let pull=null;if(p.rn&&p.rn.k==='power'){const gs=G.ol.slice().sort((a,b)=>a.y-b.y);const g=[gs[1],gs[3]];pull=Math.abs(g[0].y-hy)>Math.abs(g[1].y-hy)?g[0]:g[1];done.add(pull);p.blk.push({b:pull,d:null,st:-1,t:0,hold:0,py:0,px:0,ph:0})}   /* v3.77 POWER: the guard farther from the hole pulls */
- const out=Math.abs(hy-G.qb.y)>RBK.outY,box=G.defs.filter(d=>d!==me&&d.x-l<=RBK.box&&Math.abs(d.y-G.qb.y)<=RBK.wide&&(!out||G.dl.includes(d)));p.rout=out;
+ const out=Math.abs(hy-G.qb.y)>RBK.outY,box=G.defs.filter(d=>d!==me&&!(p.opt&&p.opt.end===d)&&d.x-l<=RBK.box&&Math.abs(d.y-G.qb.y)<=RBK.wide&&(!out||G.dl.includes(d)));p.rout=out;
  for(const b of G.ol)for(const d of box)if(b!==pull&&Math.abs(b.y-d.y)<=RBK.reach)pr.push([Math.abs(b.y-d.y)+.6*Math.abs(b.x-d.x)+(G.dl.includes(d)?0:RBK.dlp),b,d]);
  pr.sort((a,b)=>a[0]-b[0]);
  for(const[,b,d]of pr){if(done.has(b)||taken.has(d))continue;done.add(b);taken.add(d);p.blk.push({b,d,st:0,t:0,hold:0,py:0,px:0})}
  const bl=G.recs.filter(r=>r.route==='block'&&r!==skip),q=[];
- for(const b of bl)for(const d of G.defs)if(d!==me)q.push([Math.hypot(b.x-d.x,b.y-d.y),b,d]);
+ for(const b of bl)for(const d of G.defs)if(d!==me&&!(p.opt&&p.opt.end===d))q.push([Math.hypot(b.x-d.x,b.y-d.y),b,d]);
  q.sort((a,b)=>a[0]-b[0]);
  for(const[,b,d]of q){if(done.has(b)||taken.has(d))continue;done.add(b);taken.add(d);p.blk.push({b,d,st:0,t:0,hold:0,py:0,px:0});b.blk=1}}
 /* POWER and QB SNEAK (owner, Dec 11; Bots chat claude/pixel-pigskin-prompt-power-sneak.md) */
@@ -109,14 +109,42 @@ function pwLead(p,k,dt){const b=k.b,l=G.los,hy=p.hy;   /* POWER: the backside gu
   if(best){k.d=best;k.st=0;k.lead=1}}}
 /* v3.77: the factor on the QB's speed on a SNEAK: he churns at PW.ch past the line, and stops at the line on a stuff (runAuto and the steered runner both use it) */
 const pwQB=(r,p)=>p&&p.rn&&p.rn.k==='sneak'&&r===G.qb?(p.stuff&&r.x>G.los-.4?0:r.x>G.los+.5?PW.ch:1):1;
+/* READ OPTION (owner, Dec 11; Bots chat claude/pixel-pigskin-prompt-read-option.md). The read end is the last man on the line on the far side from the RB's hole; nobody blocks him.
+   During the mesh (OPT.mesh s) the RB rides toward the hole, the QB holds, and the end crashes at the RB (chance OPT.pc, +/- OPT.psl when the line slants toward / away from the RB) or stays home on the keep lane.
+   At the end of the mesh: KEEP (the player tapped the QB) = the QB runs for the keep lane outside the end; otherwise the RB has it.
+   A crashing end who got the keep is OPT.cw s late; a home end who got the give is OPT.sw s late; on a keep the linebackers bit on the fake (wait OPT.flow).
+   The blockers hold OPT.oh longer (the unblocked end is one less man to block) and push straight ahead.
+   v3.81: when the read end is the defender I steer (DEFENSE ONLY), optStep does not move him; the crash is decided at the end of the mesh from where he went (1.5+ yards toward the RB's side).
+   The computer's offense (DEFENSE ONLY) reads too: optAI keeps on a crash with OPT_AI(level) right, gives on a stay with the same chance. */
+const OPT={mesh:.55,qbs:9.2,pc:.5,psl:.3,crs:1.25,sts:.6,rbm:.5,kout:2.5,flow:1,kx:4,cw:.8,sw:.3,cin:0,oh:1.5,mine:1.5};
+const OPT_AI=lv=>clamp(lv<=5?.6+(lv-1)*.0375:.75+(lv-5)*.03,.6,.9);   /* 60% at level 1, 75% at 5, 90% at 10 */
+function optInit(p,rb,rn){const l=G.los,s=Math.sign(rn.hole.y-G.qb.y)||1;
+ let end=null;for(const d of G.defs){if(d.x-l>2.6||Math.abs(d.y-G.qb.y)>11)continue;if(Math.sign(d.y-G.qb.y)!==-s)continue;if(!end||Math.abs(d.y-G.qb.y)>Math.abs(end.y-G.qb.y))end=d}
+ if(!end){p.opt=null;return}
+ let pc=OPT.pc;if(G.slant)pc+=G.slant===s?OPT.psl:-OPT.psl;
+ const mine=!!(G.dfo&&G.dfo.sel===end);
+ p.opt={end,rb,s,crash:G.optForce!=null?!!G.optForce:rnd(0,1)<clamp(pc,.05,.95),done:false,mine,y0:end.y,kh:{x:l+OPT.kx,y:clamp(end.y-s*OPT.kout,1,39)}};end.blkd=1;p.pz=OPT.mesh;
+ if(G.dfo)p.opt.ai=rnd(0,1)}
+function optStep(p,dt){const o=p.opt,e=o.end,rb=o.rb;
+ if(p.t<OPT.mesh){steer(rb,p.rn.hole.x,p.rn.hole.y,rb.spd*OPT.rbm,30,dt);mv(rb,dt);
+  if(!o.mine){if(o.crash)steer(e,rb.x+1,rb.y+o.s*OPT.cin,e.spdFull*OPT.crs,30,dt);else steer(e,G.los+.5,o.kh.y+o.s*.5,e.spdFull*OPT.sts,30,dt);mv(e,dt)}
+  return}
+ o.done=true;e.blkd=0;e.wait=0;
+ if(o.mine)o.crash=(e.y-o.y0)*o.s>=OPT.mine;   /* my end: crashed if he moved 1.5+ yards toward the RB's side */
+ if(G.dfo){const lv=(()=>{try{return DIFF()}catch(x){return 5}})(),right=o.ai<OPT_AI(lv);o.tap=right?o.crash:!o.crash}   /* the computer's QB reads */
+ try{if(HNB.opt){hnGet().opt++;hnPut()}HNB.opt=false}catch(x){}
+ const keep=!!o.tap;o.keep=keep;if(keep&&o.crash)e.wait=OPT.cw;if(!keep&&!o.crash)e.wait=OPT.sw;
+ if(keep){const q=G.qb;q.spd=OPT.qbs;q.rating=5;q.jk=0;if(S.names&&S.names.qb)q.nm=S.names.qb;p.runner=q;G.lb.forEach(d=>{d.wait=Math.max(d.wait,OPT.flow)});p.rn=Object.assign({},p.rn,{hole:o.kh,stage:'hole',own:false,k:'keep'})}}
+/* the tap during the mesh: a run with p.opt that is not done; true when it took */
+function optTap(){const p=G&&G.play;if(!p||!p.opt||p.opt.done||G.dfo)return false;p.opt.tap=true;return true}
 function blockStep(p,dt){
  const R=RRT(),o=G.opp,hy=p.hy!=null?p.hy:20;
  for(const k of p.blk){if(k.st===-1){pwLead(p,k,dt);if(k.st===-1)continue}const{b,d}=k;
   if(k.st===0){const dd=Math.hypot(b.x-d.x,b.y-d.y);
-   if(dd<=BLK_ENGAGE+RBK.eng){k.st=1;const inH=Math.abs(d.y-hy)<RBK.inR;k.inH=inH;k.hold=clamp((RBK.hold+(R.ol-o.def)*RBK.olk+rnd(-RBK.sp,RBK.sp))*(inH?RBK.inh:1)*(p.rout?RBK.outH:1)*(G.dl.includes(d)?(d.slm||1):RBK.lbH)*(p.rn&&p.rn.k==='power'&&!k.lead?PW.sh:1),.3,2.6);k.lb=!G.dl.includes(d);k.side=d.y>=hy?1:-1;b.vx=b.vy=0;d.vx=d.vy=0;d.blkd=1;d.lock=1;d.ldir=-1;b.lock=1;b.ldir=1}
+   if(dd<=BLK_ENGAGE+RBK.eng){k.st=1;const inH=Math.abs(d.y-hy)<RBK.inR;k.inH=inH;k.hold=clamp((RBK.hold+(R.ol-o.def)*RBK.olk+rnd(-RBK.sp,RBK.sp))*(inH?RBK.inh:1)*(p.rout?RBK.outH:1)*(G.dl.includes(d)?(d.slm||1):RBK.lbH)*(p.rn&&p.rn.k==='power'&&!k.lead?PW.sh:p.opt?OPT.oh:1),.3,2.6);k.lb=!G.dl.includes(d);k.side=d.y>=hy?1:-1;b.vx=b.vy=0;d.vx=d.vy=0;d.blkd=1;d.lock=1;d.ldir=-1;b.lock=1;b.ldir=1}
    else{steer(b,d.x-.6,d.y,G.ol.includes(b)?RBK.cl:Math.max(b.spd||8,6),40,dt);mv(b,dt)}}
   else if(k.st===1){k.t+=dt;
-   const pk=(p.rout?RBK.outP:1)*(k.lb?RBK.lbP:1)*(p.rn&&p.rn.k==='sneak'?0:1),dy=Math.min(RBK.pushY*pk*dt,RBK.capY*pk-k.py),dx=p.rn&&p.rn.k==='sneak'?Math.min(PW.sx*dt,PW.scap-k.px):Math.min(RBK.pushX*dt,RBK.capX-k.px);
+   const pk=(p.rout?RBK.outP:1)*(k.lb?RBK.lbP:1)*(p.rn&&(p.rn.k==='sneak'||p.opt)?0:1),dy=Math.min(RBK.pushY*pk*dt,RBK.capY*pk-k.py),dx=p.rn&&p.rn.k==='sneak'?Math.min(PW.sx*dt,PW.scap-k.px):Math.min(RBK.pushX*dt,RBK.capX-k.px);
    if(dy>0){k.py+=dy;d.y=clamp(d.y+k.side*dy,.5,39.5);b.y=clamp(b.y+k.side*dy,.5,39.5)}
    if(dx>0){k.px+=dx;d.x+=dx;b.x+=dx}
    if(k.t>=k.hold){k.st=2;d.blkd=0;d.lock=0;b.lock=0;d.wait=RBK.rec}}}}
@@ -186,6 +214,7 @@ function snap(type){
   if(ci<0){rb.nm=S.names.qb;rb.spd=PW.qbs;rb.rating=5;const na=G.defs.filter(d=>Math.abs(d.y-G.qb.y)<3.5&&d.x-G.los<4).length;p.na=na;p.stuff=rnd(0,1)<clamp(PW.s0+PW.sn*na+(G.opp.def-R.ol)*PW.so,.03,.45)}else if(rn&&ci===2){rb.spd=wrB(2);rb.rating=rb.sr}else{rb.spd=8+R.rb*.3;rb.rating=R.rb}
   if(rn){p.rn=rn;rn.stage='hole';p.ci=ci;p.pz=rn.k==='toss'||rn.k==='sneak'?0:rn.k==='power'?PW.pz:RUN_PAUSE}
   if(rn&&rn.k==='jet'){p.jet=rb;p.phase='jet'}else{p.runner=rb;p.phase='run'}
+  if(rn&&rn.k==='read')optInit(p,rb,rn);   /* v3.81 READ OPTION */
   rb.jk=0;
   G.recs.filter(r=>r!==rb).forEach(r=>{r.spd=wrS*.9;r.pi=0;if(!rn){r.path=[{x:r.x+40,y:r.y}];r.cont=true}});   /* v3.20: on a run play a receiver runs the route as drawn; a blocker has none */
   const D=G.def,hold=clamp(1.1+(R.ol-o.def)*.14+rnd(-.3,.5),.4,2.4);
@@ -405,6 +434,7 @@ function updateLive(dt){
   if(p.phase==='air')updateBall(dt);
   if(p.dr&&p.dr.hand)runnerStep(dt,p.dr.rb)   /* v3.23: the DRAW's RB runs from the handoff, he does not wait for DRAW_REACT */
  }else if(p.phase==='run'){
+  if(p.opt&&!p.opt.done)optStep(p,dt);   /* v3.81 READ OPTION: the mesh */
   const r=p.runner,pz=p.pz!=null?p.pz:.3;   /* v3.20: pz = the handoff wait (.3 s; none on a TOSS, a JET SWEEP or a DRAW) */
   if(p.type==='run'&&p.t<pz){G.qb.x=l-4.5}
   else runnerStep(dt,r);

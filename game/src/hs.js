@@ -13,7 +13,7 @@ function hsFitAll(){try{document.querySelectorAll('#top .ttl b').forEach(el=>{if
 let hsFitT=0;try{new MutationObserver(()=>{clearTimeout(hsFitT);hsFitT=setTimeout(hsFitAll,30)}).observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(x){}
 document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('#ttl .hsv'))devTap()}catch(x){}});   /* home = SETTINGS was opened from HOME (no LEAGUE tab) */
 const hsInk=c=>{try{return cRat(c,'#ffffff')>=cRat(c,'#10131c')?'#ffffff':'#10131c'}catch(e){return'#ffffff'}};   /* white or dark text, whichever reads better on the team's primary color */
-const hsVars=col=>{const c=(col&&col.c)||'#3b7cff',d=(col&&col.d)||'#163a8c';return`--tcp:${c};--tcs:${d};--tci:${hsInk(c)}`};
+const hsVars=col=>{const c=(col&&col.c)||'#3b7cff',d=(col&&col.d)||'#163a8c';const k=hsInk(c);return`--tcp:${c};--tcs:${d};--tci:${k};--tcb:${k==='#ffffff'?'rgba(0,0,0,.4)':'rgba(255,255,255,.62)'}`};   /* v3.80: --tcb backs the small buttons on the team color, so their text keeps 4.5 to 1 on a mid-tone color */
 /* one league's card facts (team, league, week, record, kind, colors) from its index entry: the open league is read live, any other from its save (cached by the time it was written) */
 const HS_C={};
 function hsInfo(e){
@@ -23,7 +23,7 @@ function hsInfo(e){
  if(d){try{const L=d.lg||(d.std?stdView(d):null);col=L&&L.teams&&L.teams[L.me|0]?L.teams[L.me|0].col:(d.col||COLORS[d.ci|0]);if(L)wk=d.phase==='reg'||d.phase==null?'WEEK '+(((d.week|0)||0)+1):'PLAYOFFS'}catch(x){}}
  const r={team:e.team,league:e.name,wk,rec:e.w+'-'+e.l+(e.t?'-'+e.t:''),tag:e.lk?'LINKED':/CLASSIC/.test(e.fmt||'')?'SIMPLE':e.dp==='full'?'FULL':'STANDARD',col,id:e.id};
  if(!(S&&S.id===e.id))HS_C[k]=r;return r}
-const hsSub=i=>sc(hmEsc(i.league))+' · '+sc(i.wk+' · '+i.rec).replace(/ /g,'\u00a0');   /* v3.37: the week and the record stay together (no break inside "week 1 · 0-0") */
+const hsSub=i=>sc(hmEsc(i.league))+' · <span class="nwr">'+sc(i.wk+' · '+i.rec).replace(/ /g,'\u00a0')+'</span>';   /* v3.80: and no break inside the record either ("0-0" broke at the hyphen in the light theme at 390 px) */   /* v3.37: the week and the record stay together (no break inside "week 1 · 0-0") */
 const hsLastIdx=ix=>(ix||rdVis()).slice().sort((p,q)=>(q.upd||0)-(p.upd||0))[0]||null;
 /* a team-color league card; the tag is only for MY LEAGUES */
 function hsCard(e,attr,tag){const i=hsInfo(e);
@@ -116,7 +116,7 @@ function hsLgBody(){
  if(s.std&&s.std.dp==='std'&&!s.lnk)h+=xoUpCard();   /* v2.60: UPGRADE TO FULL */
  const rn=HS.ren&&!s.lnk;
  h+=`<div class="card hbw"><h3>THIS LEAGUE'S SAVE</h3>${rn?`<div class="row"><span class="sm">${sc(`NEW NAME`)}</span><input id="rnn" maxlength="16" value="${hmEsc(lgNameOf(s))}" style="width:13em" aria-label="League name"><button class="btn xs" data-hs="rensave">SAVE</button><button class="btn xs alt" data-hs="rencancel">CANCEL</button></div>`
-  :`<div class="row">${s.lnk?'':'<button class="btn alt" data-hs="ren">RENAME</button>'}${s.lnk||!(s.lg&&s.lg.teams)?'':'<button class="btn alt" data-hs="cpy">COPY LEAGUE</button>'}<button class="btn alt" data-bk="hubfile">SAVE TO A FILE</button>${devOn()?'<button class="btn alt" data-bk="hubexp">BACK UP (CODE OR FILE)</button>':''}<button class="btn alt" data-hs="del">${HS.del?'SURE? DELETE LEAGUE':'DELETE LEAGUE'}</button>${HS.del?'<button class="btn alt" data-hs="delno">NO</button>':''}${acCanMove(s)?`<button class="btn alt" data-hs="acsv" ${ACC.mv?'disabled':''}>${HS.acSure?'SURE? SAVE TO MY ACCOUNT':'SAVE TO MY ACCOUNT'}</button>`:''}</div>${HS.acMsg?`<div class="sm spdn" role="status">${sc(hmEsc(HS.acMsg))}</div>`:''}${!s.lnk&&s.std&&acEmail()&&!acCanMove(s)?`<div class="sm spdn">${sc('A LEAGUE CAN GO TO YOUR ACCOUNT BEFORE ITS FIRST GAME. THIS ONE STAYS ON THIS PHONE (KEEP A BACKUP CODE).')}</div>`:''}<div class="sm spdn">${sc(`A FILE BACKUP HOLDS THIS LEAGUE. DELETING IT CANNOT BE UNDONE.${s.lnk&&s.lnk.code&&lnIsCommish(s)?' IT IS ALSO REMOVED FROM YOUR ACCOUNT, AND ITS JOIN CODE STOPS WORKING.':''}`)}</div>`}</div>`;
+  :`<div class="row">${s.lnk?'':'<button class="btn alt" data-hs="ren">RENAME</button>'}${s.lnk||!(s.lg&&s.lg.teams)?'':'<button class="btn alt" data-hs="cpy">COPY LEAGUE</button>'}<button class="btn alt" data-bk="hubfile">SAVE TO A FILE</button>${devOn()?'<button class="btn alt" data-bk="hubexp">BACK UP (CODE OR FILE)</button>':''}<button class="btn alt" data-hs="del">${HS.del?'SURE? DELETE LEAGUE':'DELETE LEAGUE'}</button>${HS.del?'<button class="btn alt" data-hs="delno">NO</button>':''}${acCanMove(s)&&!HS.acSure?`<button class="btn alt" data-hs="acsv" ${ACC.mv?'disabled':''}>MOVE TO MY ACCOUNT</button>`:''}</div>${acCanMove(s)&&HS.acSure?`<div class="card acmv" role="group" aria-label="Move to my account"><div class="sm">${hmEsc(acMoveLine(s))}</div><div class="row"><button class="btn" data-hs="acsv" ${ACC.mv?'disabled':''}>MOVE</button><button class="btn alt" data-hs="acno">NOT NOW</button></div></div>`:''}${HS.acMsg?`<div class="sm spdn" role="status">${sc(hmEsc(HS.acMsg))}</div>`:''}${!s.lnk&&s.std&&acEmail()&&acMoveWhy(s)?`<div class="sm spdn">${hmEsc(acMoveWhy(s))}</div>`:''}<div class="sm spdn">${sc(`A FILE BACKUP HOLDS THIS LEAGUE. DELETING IT CANNOT BE UNDONE.${s.lnk&&s.lnk.code&&lnIsCommish(s)?' IT IS ALSO REMOVED FROM YOUR ACCOUNT, AND ITS JOIN CODE STOPS WORKING.':''}`)}</div>`}</div>`;
  return h}
 const lgNameOf=s=>{try{const L=s.lg||(s.std?stdView(s):null);return L?L.name:s.name}catch(e){return s.name}};
 /* v3.57 SETTINGS MADE FRIENDLY: presentation only. The rows are built as before (every key, value and handler unchanged); stgPretty then groups them into cards,
@@ -128,16 +128,16 @@ const STG_SHORT={sty:v=>({casual:'Just play: kicks and upgrades are automatic.',
  to:'3 timeouts a half, called from the MENU.',dt:'The banner names the play and the tackler.',rec:'Records one game of play data, then turns off.',rta:'After each game: too easy, right or too hard?',
  sn:'A line on how the opponent likes to play.',hlo:'Keeps your 3 best plays to watch after the game.',sq:'Sends game stats to the owner. No saves.',
  fl:'Clean turf, or worn grass down the middle.',fm:'What is painted faintly at midfield.',fe:'The pattern in the end zones.',fx:'Rain only changes the look.',pv:'A short zoomed-out look at the park.',
- hx:'A tackled player flashes and the field shakes.',af:'Fixes a jersey clash, from the next kickoff.',th:'Menus only. Phone follows your phone.',snd:'Cheers and beeps.',bz:'A little buzz on big plays.',
+ hx:'A tackled player flashes and the field shakes.',af:'Fixes a jersey clash, from the next kickoff.',cb:'For red-green color blindness: a white ring on your helmets.',th:'Menus only. Phone follows your phone.',snd:'Cheers and beeps.',bz:'A little buzz on big plays.',
  up:'Plays sideways while the phone is upright.',zl:'Stops pinch zoom on the game.',dir:'Which way your offense drives on screen.',dd:'Your defenders, -5 to +5. 0 is normal.',
  rl:'Weaker than average? Opponents go softer.',ai:'How fast the other teams improve.',ag:v=>v==='0'?'Ages and ratings stay. Nobody retires.':'Players grow, peak, decline and retire.',
  kp:v=>v==='all'?'You manage the whole roster.':'You manage 10; the game does the rest.',dv:'New: opponents play to their style. Next game on.',q:'How long each quarter runs.'};
 const STG_GROUPS={game:[['HOW YOU PLAY',['sty','spd','kk','ua']],['PLAY CALLING',['ct','dcall','dcs','dfx']],['EXTRAS',['to','dt','sn','hlo']],['HELP IMPROVE THE GAME',['rta','rec','sq','*'],'These send nothing unless you turn them on.']],
- disp:[['FIELD',['fl','fm','fe','fx','pv']],['EFFECTS',['hx','af']],['SCREEN AND SOUND',['th','snd','bz','*']]],
+ disp:[['FIELD',['fl','fm','fe','fx','pv']],['EFFECTS',['hx','af','cb']],['SCREEN AND SOUND',['th','snd','bz','*']]],
  dev:[['THIS DEVICE',['up','zl','*']]],lg:[["THIS LEAGUE'S GAMES",['dl','q','dir','dd']],['TEAMS',['kp','ag','ai','rl','dv','*']]]};
 const stgKey=w=>{if(w.classList.contains('acw'))return'ac';for(const c of w.querySelectorAll('button,input,select'))for(const a of c.attributes)if(a.name.startsWith('data-')){const k=a.name.slice(5);return k==='v24'?String(a.value).replace(/\d$/,''):k}return''};
 const stgLabel=t=>{t=String(t||'').trim();const w=t.split(' ').map(x=>/^(AI|QB|RB|WR|TE|MENU|DL|LB|DB|XP)$/.test(x)?x:x.toLowerCase()).join(' ');return w.charAt(0).toUpperCase()+w.slice(1)};
-const stgSel=w=>{const b=[...w.querySelectorAll('button')].find(x=>!x.classList.contains('alt')&&x.dataset&&Object.keys(x.dataset).length);if(!b)return'';const k=Object.keys(b.dataset)[0];return String(b.dataset[k]).replace(/^(to|sn|hx)/,'')};
+const stgSel=w=>{const b=[...w.querySelectorAll('button')].find(x=>!x.classList.contains('alt')&&x.dataset&&Object.keys(x.dataset).length);if(!b)return'';const k=Object.keys(b.dataset)[0];return String(b.dataset[k]).replace(/^(to|sn|hx|cb)/,'')};
 const stgTx=x=>String(x.textContent||'').replace(/[^A-Z]/g,'');
 function stgRow(w){const key=stgKey(w),row=w.querySelector('.row'),lab=row&&row.querySelector('.sm');w.dataset.sk=key;
  if(lab&&!lab.classList.contains('stl')){lab.textContent=stgLabel(lab.textContent);lab.classList.add('stl')}
@@ -178,7 +178,7 @@ function hsSetBody0(t,inGame){
  /* v3.37: the in-game MENU > SETTINGS draws these same tabs (inGame: no account, cloud or maintenance cards, no screens that would leave the game) */
  if(t==='game')return tab('Everything on this tab is saved on this phone only.')+`<div class="stg">${[styRow(),spdRow(),kkRow(),uaRow(),ctRow(),styShow('dc',dcRow()),...(S?[styShow('dfx',dfxRow()),styShow('dcall',dcallRow())]:[]),styShow('to',v24Row('to')),styShow('dt',dtRow()),recRow(),pdaRow(),rtRow(),styShow('sn',v24Row('sn')),hlRow(),sqRow()].join('')}</div>${inGame?dfCard():''}`;   /* v3.41: PLAY STYLE first; a style only hides rows (sy.js) */
  if(t==='dev'&&inGame)return tab('The settings below are saved on this phone only.')+`<div class="stg">${[upRow(),zlRow()].join('')}</div>${OL.on&&G&&G.online?`<div class="stk"><button class="btn alt" data-rp="open">SEND REPORT</button></div>`:''}`;
- if(t==='disp')return tab('Everything on this tab is saved on this phone only.')+`<div class="stg">${[flRow(),pvRow(),v24Row('hx'),afRow(),thRow(),sndRow(),bzRow()].join('')}</div>`;
+ if(t==='disp')return tab('Everything on this tab is saved on this phone only.')+`<div class="stg">${[flRow(),pvRow(),v24Row('hx'),afRow(),v24Row('cb'),thRow(),sndRow(),bzRow()].join('')}</div>`;
  if(t==='dev')return`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}<div class="row"><button class="btn xs alt" data-cg="open">SAVES AND CODES</button></div></div>${tab('The settings below are saved on this phone only.')}<div class="stg">${[upRow(),zlRow()].join('')}</div><div class="stk"><button class="btn alt" data-hs="help">HOW TO PLAY</button><button class="btn alt" data-rp="open">SEND REPORT</button></div><p class="sm">${sc(`VERSION V${APP_VERSION}`)}</p>`;
  return hsLgBody()}
 /* v2.79: UPDATE SAVES card (SETTINGS > DEVICE) */

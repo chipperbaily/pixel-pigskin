@@ -188,7 +188,7 @@ const LV_LINE={ROOKIE:'Lots of open receivers. Good for learning.',AMATEUR:'Forg
 /* the level a game is playing at right now, as a label: "PRO", or "AMATEUR (first game)" while the first league game (or PLAY NOW) plays below the setting */
 function lvNow(){try{if(!G)return lvName(DIFF0());const e=DIFF(),f=G.ez&&e<DIFF0();return lvName(e)+(f?' (first game)':'')}catch(e){return''}}
 /* the level the NEXT league game will play at (the GAME card): the first league game plays easier (tu.js ezDrop: two levels at 5 and below, else one) */
-function lvNext(){try{const d=DIFF0();if(S&&(S.lg||S.std)&&!S.sbx&&!tuGet(FG_KEY))return lvName(Math.max(1,d-(d<=5?2:1)))+' (first game)';return lvName(d)}catch(e){return''}}
+function lvNext(){try{const d=DIFF0();if(fgDue())return lvName(Math.max(1,d-(d<=5?2:1)))+' (first game)';return lvName(d)}catch(e){return''}}
 /* the blowout question (logic only): a = the league's record {h:[margins], n:games since the last question, kk:KEEP IT answers in a row, ss:season it stopped}. Returns 'down', 'up' or ''. */
 function lvAdjAsk(a,margin,season,style,diff){
  a.h=(a.h||[]).concat(margin).slice(-2);a.n=(a.n|0)+1;if(a.ss!=null&&a.ss!==season){a.ss=null;a.kk=0}

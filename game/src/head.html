@@ -126,7 +126,9 @@ html{background:var(--c-page)}
 #saProbe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;overflow:hidden;padding:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #mver{position:absolute;right:.9em;bottom:.6em;font-size:.5em;color:#6b7a99;pointer-events:none}
 #nvbar{display:flex;gap:.4em;align-items:center;justify-content:center;width:100%;flex:none}
-#nvbar .btn{font-size:.6em}
+#nvbar .btn{font-size:max(10px,.6em);min-height:44px}#nvbar .nvgo{flex:1 1 auto}#nvbar .nvx{flex:none;min-width:44px}
+#nvupd{display:flex;justify-content:center;width:100%;flex:none}#nvupd .btn{font-size:max(10px,.6em);min-height:44px}
+#nvnew{width:100%;max-width:34em;text-align:left;flex:none}#nvnew p{margin:.3em 0}
 /* v1.76 report panel */
 .rpg{display:grid;grid-template-columns:1fr 1fr;gap:.8em;width:100%;max-width:62em;text-align:left;align-items:start}
 .rpc{display:flex;flex-direction:column;gap:.5em;min-width:0}
@@ -599,7 +601,8 @@ html{background:var(--c-page)}
 .czwr{margin:.5em 0 0;display:flex;gap:.6em;align-items:flex-start;text-align:left}.czwr .czwi{flex:none;min-width:1.7em;text-align:center;background:var(--c-y);color:#000;font-weight:700;padding:.1em .3em;border-radius:0}
 /* v2.15 PLAY-BY-PLAY (the opponent's drive as a quick list over the game screen; p3.js). Press Start for chips, tags and buttons, the readable font for the words; row 28 px (44 on a tall screen), header 44 (52), strip 28, result bar 40. */
 #pbp{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:8px;background:#0e1424;color:#eef2ff;padding:calc(var(--pt) + 8px) calc(var(--pr) + 8px) calc(var(--pb) + 8px) calc(var(--pl) + 8px);font-family:'Atk',sans-serif;font-weight:400;-webkit-user-select:none;user-select:none;--rh:28px;--bw:112px;--bn:44px}
-#pbp.on{display:flex}#pbp.big{--rh:44px;--bw:160px;--bn:52px}
+#pbp.on{display:flex}
+@media (min-width:800px) and (min-height:700px){#pbp{padding-top:calc(var(--pt) + 104px)}}   /* v3.80: on a tablet the MENU button has its own band above THEIR DRIVE (it sat over the score chips) */#pbp.big{--rh:44px;--bw:160px;--bn:52px}
 #pbp *{box-sizing:border-box;letter-spacing:0}
 #pbp .ph{flex:none;height:var(--bn);display:flex;align-items:center;gap:16px;font:12px 'Press Start 2P',monospace}
 #pbp .tm{display:flex;align-items:center;gap:6px;font:12px 'Press Start 2P',monospace}#pbp .tm i{display:block;width:14px;height:14px;border:2px solid #fff;flex:none}#pbp .tm b,#pbp .tm em{font:12px 'Press Start 2P',monospace;font-style:normal;font-weight:400}#pbp .tm em.us{color:#ffd400}
@@ -727,7 +730,7 @@ html{background:var(--c-page)}
 @keyframes ppqs{0%,100%{box-shadow:inset 0 0 0 0 rgba(255,212,0,0)}50%{box-shadow:inset 0 0 14px 2px rgba(255,212,0,.55)}}
 /* ===== LIGHT THEME (menus only). html.lt is set from the THEME setting (device key pixelPigskin.theme). The game screen (#app.gm), the kick screen, the play designer and every canvas keep their own look. ===== */
 html.lt{--L-bg:#efe9dc;--L-bg2:#e4dcc8;--L-card:#fbf8f1;--L-row:#f3eee2;--L-hi:#fff3b0;--L-line:#a89c80;--L-line2:#cfc5ad;--L-ink:#1b2236;--L-mut:#545c70;--L-acc:#8a3b12;--L-sel:#1b2a4f;--L-selt:#fff;--L-good:#157a3e;--L-bad:#b3261e;--L-pip:#d6cdb8;--L-pipf:#1f9d55;--focus:#1b5fd1}
-html.lt #app:not(.gm){--c-page:var(--L-bg);--c-panel:var(--L-bg2);--c-card:var(--L-card);--c-row:var(--L-row);--c-line:var(--L-line);--c-text:var(--L-ink);--c-mut:var(--L-mut)}
+html.lt #app:not(.gm){--c-page:var(--L-bg);--c-panel:var(--L-bg2);--c-card:var(--L-card);--c-row:var(--L-row);--c-line:var(--L-line);--c-text:var(--L-ink);--c-mut:var(--L-mut);--c-head:var(--L-ink);--c-lab:var(--L-mut)}   /* v3.80: the light theme's heading and label colors (the hub rating numbers, the settings group headings and the (i) buttons were 1.1 to 1.8 to 1 on cream) */
 html.lt,html.lt body{background-color:var(--L-bg)}
 html.lt #app:not(.gm){background:var(--L-bg);box-shadow:none;color:var(--L-ink)}
 /* screens and overlays */
@@ -850,7 +853,8 @@ html.lt:has(#app.gm),html.lt:has(#app.gm) body{background-color:#070a12}
 #app:not(.gm) #top.tc small{font-family:var(--rf,system-ui,sans-serif);font-size:var(--t1)}
 #top .tcr{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;justify-content:flex-end;flex:0 1 auto}
 #top .scn{font-size:var(--t0);color:var(--tci);border-bottom:2px solid currentColor;padding-bottom:2px;white-space:nowrap}
-#app:not(.gm) #top.tc .cr{color:var(--tci)!important;background:rgba(0,0,0,.28)!important;box-shadow:none;border:2px solid var(--tci)}
+#app:not(.gm) #top.tc .hcb{background:var(--tcb,rgba(0,0,0,.4))}
+#app:not(.gm) #top.tc .cr{color:var(--tci)!important;background:var(--tcb,rgba(0,0,0,.28))!important;box-shadow:none;border:2px solid var(--tci)}
 #top .hcb{flex:none;min-width:var(--tp);min-height:var(--tp);padding:0 var(--s3);font:inherit;font-size:var(--t0);color:var(--tci,var(--ny));background:rgba(0,0,0,.25);border:2px solid var(--tci,var(--nln));border-radius:0;cursor:pointer}
 html.lt #app:not(.gm) #top:not(.tc) .hcb{background:var(--L-hi);color:var(--L-ink);border-color:var(--L-line)}
 #top .hcb:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -1068,6 +1072,11 @@ html.lt #app:not(.gm) .btn.pc .sgm{color:var(--L-ink)}
 .pfc,.pff,.pfl{display:flex;gap:.2em;width:100%;margin:.35em 0}
 .pfc .btn,.pff .btn,.pfl .btn{flex:1 1 0;min-width:0;min-height:var(--tp,44px);padding:.3em 0;font-size:.6em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip}
 #app .pfc .btn.xs{flex:1 1 auto;min-width:0;padding:.3em .1em;font-size:.5em}   /* v3.20: 8 chips (RUN added): the menu-mode min-width (--tp) would push the row past 360 px, so the type row's chips may narrow (height stays at --tp) */@media(max-width:340px){#app .pfc .btn.xs{font-size:.4em;padding:.3em 0}#app .pff .btn.xs{font-size:.52em;padding:.3em 0}}
+/* v3.80: the play type tabs keep 10 px text (12 px on a tablet) and wrap to a second row instead of shrinking (the beta check measured 6 px at 844 x 390) */
+#app .pfc{flex-wrap:wrap;row-gap:.2em}
+#app .pfc .btn.xs{flex:1 1 auto;min-width:max-content;font-size:max(10px,.5em);padding:.3em .45em}
+@media (min-width:800px) and (min-height:700px){#app .pfc .btn.xs{font-size:max(12px,.5em)}}
+
 .pff .btn:first-child{flex:2.2 1 0}.pfl{flex-wrap:wrap}.pfl .btn{flex:1 1 30%}
 .pfn{width:100%;text-align:center;padding:1.2em 0;color:var(--c-y,#ffd400)}
 .btn.pc .cld{font-style:normal;font-size:.7em;margin-left:.6em;padding:.1em .45em;background:#ffd400;color:#10142a;vertical-align:.1em}
@@ -1176,6 +1185,9 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 #pdp .pdd .btn{width:44px}#pdp .pdr .btn{flex:1 1 0}#pdp .pdw{width:100%}
 #pdhint{position:absolute;left:8px;bottom:6px;max-width:calc(100% - max(30%,236px) - 16px);margin:0;font-family:'Atk',sans-serif;font-size:13px;line-height:1.35;color:#b8c4dc;background:rgba(8,12,24,.7);padding:4px 8px;pointer-events:none;text-align:left}
 #app:not(.ds) #pdhint{display:none}
+span.nwr{white-space:nowrap}
+#pdhint{transition:opacity .4s}#pdhint.gone{opacity:0}
+#pdp .grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}   /* v3.80: "3 COMEBACK" fits whole at 10 px: two columns in a narrow panel */
 #season .seh{position:absolute;top:calc(var(--pt,0px) + 10px);right:calc(var(--pr,0px) + 10px);min-height:44px;min-width:64px}   /* v3.56 */
 /* v3.57 SETTINGS MADE FRIENDLY */
 #gset .stgs,#pzs .stgs{width:100%;max-width:40em;display:flex;flex-direction:column;align-items:stretch;gap:inherit}
@@ -1196,6 +1208,7 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 .tgl:focus-visible{outline:2px solid var(--c-y);outline-offset:2px}
 .stsv{font-family:Atk,sans-serif;font-size:13px;color:var(--c-mut);text-align:center;width:100%}
 .btn.dgr{border-color:var(--c-r)!important;color:#ff8a8a!important}
+html.lt #app:not(.gm) .btn.dgr{color:var(--L-bad)!important;border-color:var(--L-bad)!important}   /* v3.80: the red DELETE text reads on cream */
 .bdab{display:none}.bdw.ab .bdnm{display:none}.bdw.ab .bdab{display:inline;font-size:12px;letter-spacing:.04em;white-space:nowrap}   /* v3.57 */
 .stbare{flex-wrap:nowrap;width:100%}.stbare>.seg{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.stbare>.seg::-webkit-scrollbar{display:none}.stbare>.seg .sb{flex:none}   /* v3.57: one scrollable row of tabs */
 .seg.pvs{display:inline-flex;width:auto;flex-wrap:nowrap;align-self:flex-end;margin-left:auto}.seg.pvs .sb{min-height:44px;min-width:0;padding:0 12px;font-size:10px}   /* v3.57: TABLE / BRACKET as a small switch */

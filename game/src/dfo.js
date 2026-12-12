@@ -45,7 +45,7 @@ function dfoCalled(sch,sel){
  G.mode='presnap';D.T=DFO_PRE;updCtl()}
 /* v3.20: THE COMPUTER'S RUN PLAY (DEFENSE ONLY's offense; the brain's run rate is unchanged, only what the run is). 3rd or 4th and 2 or less, or inside the 3: DIVE 60, TOSS 40. 2nd or 3rd and 7 or more: DRAW 50, TOSS 25, JET SWEEP 25. Otherwise DIVE 35, TOSS 30, JET SWEEP 25, DRAW 10. The bots and the balance harness call snap('run') themselves and keep the plain run. (The drive sim odTry only writes 'Run +N', so it has no play to pick.) */
 function dfoRunPlay(){
- const tg=Math.max(1,G.fd>=100?100-G.los:G.fd-G.los),W=(G.down>=3&&tg<=1)||100-G.los<=1?[['sneak',45],['dive',30],['toss',25]]:(G.down>=3&&tg<=2)||100-G.los<=3?[['dive',30],['power',30],['toss',40]]:(G.down===2||G.down===3)&&tg>=7?[['draw',50],['toss',25],['jet',25]]:[['dive',17.5],['power',17.5],['toss',30],['jet',25],['draw',10]];   /* v3.77: QB SNEAK at 1 yard (3rd/4th, or the goal line); POWER takes half of DIVE's share elsewhere */
+ const tg=Math.max(1,G.fd>=100?100-G.los:G.fd-G.los),W=(G.down>=3&&tg<=1)||100-G.los<=1?[['sneak',45],['dive',30],['toss',25]]:(G.down>=3&&tg<=2)||100-G.los<=3?[['dive',30],['power',30],['toss',40]]:(G.down===2||G.down===3)&&tg>=7?[['draw',50],['toss',25],['jet',25]]:[['dive',17.5],['power',17.5],['toss',20],['read',10],['jet',25],['draw',10]];   /* v3.81: TOSS gives 10 points to READ OPTION on normal downs */   /* v3.77: QB SNEAK at 1 yard (3rd/4th, or the goal line); POWER takes half of DIVE's share elsewhere */
  let x=Math.random()*W.reduce((a,w)=>a+w[1],0),k=W[0][0];for(const[n,w]of W){if(x<w){k=n;break}x-=w}
  return NFLC.find(q=>q.run&&q.run.k===k)||null}
 function dfoPreTick(dt){
