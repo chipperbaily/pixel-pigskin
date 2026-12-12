@@ -1136,7 +1136,7 @@ function vConfig(main){
   add(main, box);
 }
 function vRecs(main){
-  add(main, [el('h1', null, 'RECORDINGS'), el('p', {class:'sub'}, 'The game recordings the phones sent with SEND RECORDING (the gameRecs collection). Download one for the Bots chat, or all the new ones. Look only, except the AUTO-RECORDING box below, which saves one setting (config/recs). Nothing here deletes anything in the cloud. Each recording listed counts as one read.')]);
+  add(main, [el('h1', null, 'RECORDINGS'), el('p', {class:'sub'}, 'The play data the phones sent (SEND PLAY DATA, or automatically; the gameRecs collection). Download one for the Bots chat, or all the new ones. Look only, except the AUTO DATA box below, which saves one setting (config/recs). Nothing here deletes anything in the cloud. Each recording listed counts as one read.')]);
   var rc = state.rc;
   if (rc.status === 'idle') loadRecs(false);
   var sel = null; if (rc.sel != null) rc.rows.forEach(function(r){ if (r.id === rc.sel) sel = r; }); if (!sel) rc.sel = null;
@@ -1150,7 +1150,7 @@ function vRecs(main){
     el('button', {type:'button', class:'btn', id:'btnRecRetry', onclick:function(){ rc.status = 'idle'; render(); }}, 'REFRESH LIST')]));
   if (rc.status === 'net') return add(main, el('div', {class:'msg err', id:'recNet', role:'alert'}, 'The connection to the cloud failed. Check the internet connection and reload this tab.'));
   if (rc.status === 'other') return add(main, el('div', {class:'msg err', id:'recErr', role:'alert'}, 'The recordings could not be read. ' + str(rc.note, '')));
-  if (!rc.rows.length) return add(main, el('p', {class:'note', id:'recEmpty'}, 'NO RECORDINGS YET. IN THE GAME: SETTINGS > GAME > RECORD NEXT GAME, PLAY, THEN SEND RECORDING.'));
+  if (!rc.rows.length) return add(main, el('p', {class:'note', id:'recEmpty'}, 'NO RECORDINGS YET. IN THE GAME: SETTINGS > GAME > COLLECT PLAY DATA, PLAY, THEN SEND PLAY DATA.'));
   var seen = recSeen(), isNew = function(r){ return seen.indexOf(r.id) < 0; }, nNew = rc.rows.filter(isNew).length;
   var note = el('span', {class:'note', id:'recNote', role:'status'}, rc.msg || '');
   add(main, el('div', {class:'row'}, [
