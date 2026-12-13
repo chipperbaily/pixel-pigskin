@@ -9,7 +9,7 @@ const RT=[
  {t:'flat',n:1,l:'FLAT',d:10},{t:'slant',n:2,l:'SLANT',d:9},{t:'comeback',n:3,l:'COMEBACK',d:14},
  {t:'curl',n:4,l:'CURL',d:10},{t:'out',n:5,l:'OUT',d:10},{t:'in',n:6,l:'IN',d:10},
  {t:'corner',n:7,l:'CORNER',d:12},{t:'post',n:8,l:'POST',d:12},{t:'go',n:9,l:'GO',d:22},
- {t:'hitch',n:0,l:'HITCH',d:6},{t:'block',n:'B',l:'BLOCK',d:0}];
+ {t:'hitch',n:0,l:'HITCH',d:6},{t:'opt',n:'O',l:'OPTION',d:5},{t:'sluggo',n:'L',l:'SLUGGO',d:22},{t:'stgo',n:'U',l:'STUTTER-GO',d:22},{t:'outup',n:'K',l:'OUT-AND-UP',d:22},{t:'block',n:'B',l:'BLOCK',d:0}];   /* v4.18: the double moves (keys L, U, K) */   /* v4.09: OPTION (ors.js) */
 const RTD={};for(const r of RT)RTD[r.t]=r;
 RTD.run={t:'run',n:'R',l:'RUN',d:0};   /* v3.20: the ball carrier's route on a RUN play (not in RT, so the designer's route grid never offers it) */
 const RUN_UP=4,PL=['WR 1','WR 2','WR 3','RB','TE'],DSC=12.4,DX=x=>(x+10)*DSC,PSPD=6.8;
@@ -23,9 +23,13 @@ function routePath(sp,x,y,rn){
  const add=(dx,dy)=>{px+=dx;py=clamp(py+dy,2,38);pts.push({x:px,y:py})};
  switch(sp.t){
   case'go':add(D,0);break;
+  case'sluggo':add(2,0);add(2.5,-o*1.6);add(D,o*1.6);break;   /* v4.18: double moves (dm.js): a slant fake, then up */
+  case'stgo':add(5,0);add(-.7,0);add(D,0);break;   /* stutter-go: a hitch fake (he chops back), then up */
+  case'outup':add(5,0);add(.5,o*3);add(D,0);break;   /* out-and-up: an out fake, then up */
   case'flat':add(1.5,0);add(1.5,o*D);break;
   case'slant':add(2,0);add(D*.8,-o*D*.5);break;
   case'hitch':add(D,0);add(-1.5,0);cont=false;break;
+  case'opt':if(typeof OPT_ON!=='undefined'&&!OPT_ON){add(D+1,0);add(-1.5,0)}else add(D,0);cont=false;break;   /* v4.09: an OPTION route: the stem; the read happens on the field (ors.js). Off: a hitch at d+1 */
   case'curl':add(D,0);add(-3.5,-o*1.5);cont=false;break;
   case'comeback':add(D,0);add(-4.5,o*3);cont=false;break;
   case'out':add(D,0);add(0,o*8);break;
@@ -70,6 +74,12 @@ if((S.libv||0)<8){const q=NFLC.find(x=>x.name==='JET SWEEP');if(q)for(let i=0;i<
 if((S.libv||0)<9){for(const nm of['POWER','QB SNEAK']){const q=NFLC.find(x=>x.name===nm);if(q&&!S.plays.some(p=>p.name===nm)&&S.plays.length<MAXP)S.plays.push(JSON.parse(JSON.stringify(q)))}S.libv=9;ch=1}
 /* v3.81: libv 10 = READ OPTION (Bots chat, Dec 11): added BY NAME at the end while there is room (MAXP); nothing removed or changed */
 if((S.libv||0)<10){const q=NFLC.find(x=>x.name==='READ OPTION');if(q&&!S.plays.some(p=>p.name==='READ OPTION')&&S.plays.length<MAXP)S.plays.push(JSON.parse(JSON.stringify(q)));S.libv=10;ch=1}
+/* v4.08: libv 11 = SINGLE WING, added BY NAME at the end while there is room (MAXP); nothing removed or changed */
+/* v4.09: libv 12 = the three OPTION routes: a book's TRIPS STICK, EMPTY SPACING and STICK NOD that are still exactly the old library play (OLDOPT) become the new one; an edited one stays */
+if((S.libv||0)<12){for(const nm of Object.keys(OLDOPT)){const q=NFLC.find(x=>x.name===nm);if(q)for(let i=0;i<S.plays.length;i++){const p=S.plays[i];if(p&&p.name===nm&&pbLibSame(p,OLDOPT[nm]))S.plays[i]=JSON.parse(JSON.stringify(q))}}S.libv=12;ch=1}
+if((S.libv||0)<11){const q=NFLC.find(x=>x.name==='SINGLE WING');if(q&&!S.plays.some(p=>p.name==='SINGLE WING')&&S.plays.length<MAXP)S.plays.push(JSON.parse(JSON.stringify(q)));S.libv=11;ch=1}
+/* v4.18: libv 13 = the double moves, INSIDE ZONE, STRETCH and HAIL MARY: each one the book lacks is added BY NAME at the end while there is room (MAXP); nothing removed or changed */
+if((S.libv||0)<13){for(const nm of DM_LIB){const q=NFLC.find(x=>x.name===nm);if(!q)continue;const o=OLDLIB.find(x=>x.name===nm);for(let i=0;i<S.plays.length;i++){const p=S.plays[i];if(p&&p.name===nm&&o&&pbSameP(p,o))S.plays[i]=JSON.parse(JSON.stringify(q))}if(!S.plays.some(p=>p.name===nm)&&S.plays.length<MAXP)S.plays.push(JSON.parse(JSON.stringify(q)))}S.libv=13;ch=1}   /* HAIL MARY and OUT AND UP were library plays before v3.05 (OLDLIB): an unedited old copy becomes the new play */
  pbCallFix();
  if(ch)save()}
 /* what the RANDOM call picks from: real NFL pass concepts, drawn with the route tree. Order is
@@ -94,12 +104,12 @@ const NFLC=[
 {name:'TRIPS SNAG',ds:'Quick snag triangle: beats the blitz.',p:[{x:-1,y:4,t:'slant',d:9,f:0},{x:-1,y:37,t:'corner',d:14,f:0},{x:-2,y:33,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-1,y:29.5,t:'flat',d:6,f:0}]},
 {name:'TRIPS FLOOD',ds:'Trips flood one side: beats Cover 3.',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:37,t:'corner',d:16,f:0},{x:-2,y:33,t:'out',d:10,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:29.5,t:'flat',d:5,f:0}]},
 {name:'TRIPS Y-CROSS',ds:'Deep crosser from trips: vs Cover 3.',p:[{x:-1,y:4,t:'in',d:5,f:0},{x:-1,y:37,t:'go',d:24,f:0},{x:-2,y:33,t:'curl',d:9,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-1,y:29.5,t:'in',d:16,f:0}]},
-{name:'TRIPS STICK',ds:'Quick stick throws: beats the blitz.',p:[{x:-1,y:3,t:'go',d:22,f:0},{x:-1,y:37,t:'slant',d:9,f:0},{x:-2,y:7,t:'flat',d:6,f:0},{x:-5,y:24.5,t:'flat',d:6,f:0},{x:-1,y:10.5,t:'hitch',d:5,f:0}]},
+{name:'TRIPS STICK',ds:'Quick stick throws: beats the blitz.',p:[{x:-1,y:3,t:'go',d:22,f:0},{x:-1,y:37,t:'slant',d:9,f:0},{x:-2,y:7,t:'flat',d:6,f:0},{x:-5,y:24.5,t:'flat',d:6,f:0},{x:-1,y:10.5,t:'opt',d:5,f:0}]},   /* v4.09: the TE's stick is an OPTION route */
 {name:'TRIPS WHEEL',ds:'Post + wheel deep: beats Cover 3.',p:[{x:-1,y:3,t:'post',d:16,f:0},{x:-1,y:37,t:'in',d:5,f:0},{x:-2,y:7,t:'go',d:18,f:0},{x:-5,y:24.5,t:'flat',d:6,f:0},{x:-1,y:10.5,t:'curl',d:10,f:0}]},
 {name:'BUNCH MESH',ds:'Bunch rubs: beats man coverage.',p:[{x:-1,y:4,t:'in',d:6,f:0},{x:-1,y:33.5,t:'corner',d:13,f:0},{x:-3,y:31,t:'in',d:4,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-3,y:35.5,t:'flat',d:5,f:0}]},
 {name:'BUNCH CORNER',ds:'Outside throws from a bunch: vs man.',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:33.5,t:'out',d:16,f:0},{x:-3,y:31,t:'out',d:5,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-3,y:35.5,t:'corner',d:24,f:0}]},
 {name:'BUNCH SCREEN',ds:'Screen behind a bunch: beats a blitz.',p:[{x:-1,y:4,t:'block',d:0,f:0},{x:-1,y:33.5,t:'block',d:0,f:0},{x:-3,y:31,t:'flat',d:3,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-3,y:35.5,t:'block',d:0,f:0}]},
-{name:'EMPTY SPACING',ds:'Five quick throws: beats the blitz.',p:[{x:-1,y:4,t:'hitch',d:6,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-2,y:33,t:'curl',d:10,f:0},{x:-2,y:29.5,t:'hitch',d:5,f:0},{x:-2,y:8.5,t:'curl',d:10,f:0}]},
+{name:'EMPTY SPACING',ds:'Five quick throws: beats the blitz.',p:[{x:-1,y:4,t:'hitch',d:6,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-2,y:33,t:'curl',d:10,f:0},{x:-2,y:29.5,t:'opt',d:5,f:0},{x:-2,y:8.5,t:'curl',d:10,f:0}]},   /* v4.09: the slot's hitch is an OPTION route */
 {name:'EMPTY DIG',ds:'Deep dig in the middle: vs Cover 3.',p:[{x:-1,y:4,t:'in',d:15,f:0},{x:-1,y:37,t:'curl',d:10,f:0},{x:-2,y:33,t:'go',d:22,f:0},{x:-2,y:29.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'in',d:4,f:0}]},
 {name:'EMPTY TOSSER',ds:'Slants + flats: quick vs the blitz.',p:[{x:-1,y:4,t:'hitch',d:6,f:0},{x:-1,y:37,t:'slant',d:8,f:0},{x:-2,y:33,t:'slant',d:6,f:0},{x:-2,y:29.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'flat',d:4,f:0}]},
 {name:'STACK SWITCH',ds:'Stack release, deep corner: vs man.',p:[{x:-1,y:7.5,t:'in',d:6,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:32,t:'curl',d:10,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-3,y:7.5,t:'corner',d:16,f:0}]},
@@ -110,7 +120,7 @@ const NFLC=[
 {name:'TE SHALLOW',ds:'Shallow crosser: good vs man.',p:[{x:-1,y:4,t:'in',d:14,f:0},{x:-1,y:37,t:'post',d:16,f:0},{x:-2,y:8.5,t:'flat',d:6,f:0},{x:-5,y:24.5,t:'hitch',d:4,f:0},{x:-1,y:28.5,t:'in',d:4,f:0}]},
 {name:'SPREAD SPOT',ds:'Corners + hitches: beats Cover 2.',p:[{x:-1,y:3.5,t:'hitch',d:6,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-2,y:32.5,t:'corner',d:10,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'corner',d:10,f:0}]},
 {name:'SPREAD MILLS',ds:'Post over a dig: hits the middle.',p:[{x:-1,y:3.5,t:'curl',d:12,f:0},{x:-1,y:37,t:'post',d:18,f:0},{x:-2,y:32.5,t:'in',d:12,f:0},{x:-5,y:15.5,t:'hitch',d:4,f:0},{x:-2,y:8.5,t:'flat',d:5,f:0}]},
-{name:'STICK NOD',ds:'Two go routes, quick sticks: vs blitz.',p:[{x:-1,y:3.5,t:'go',d:22,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:32.5,t:'hitch',d:5,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'hitch',d:5,f:0}]},
+{name:'STICK NOD',ds:'Two go routes, quick sticks: vs blitz.',p:[{x:-1,y:3.5,t:'go',d:22,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:32.5,t:'opt',d:5,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'hitch',d:5,f:0}]},   /* v4.09: the trips-side slot reads (OPTION) */
 {name:'2TE MESH',ds:'Short crossers: good vs man.',p:[{x:-1,y:4,t:'go',d:22,f:0},{x:-1,y:37,t:'curl',d:12,f:0},{x:-1,y:28.5,t:'in',d:4,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:11.5,t:'in',d:6,f:0}]},
 {name:'2TE POSTS',ds:'Four deep: beats Cover 0 and Cover 3.',p:[{x:-1,y:4,t:'post',d:16,f:0},{x:-1,y:37,t:'post',d:16,f:0},{x:-1,y:28.5,t:'go',d:20,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11.5,t:'go',d:20,f:0}]},
 {name:'2TE RB SCREEN',ds:'RB screen: beats a blitz.',p:[{x:-1,y:4,t:'block',d:0,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-1,y:28.5,t:'block',d:0,f:0},{x:-5,y:15.5,t:'flat',d:3,f:0},{x:-1,y:11.5,t:'block',d:0,f:0}]},
@@ -148,9 +158,25 @@ const NFLC=[
 {name:'PA SEAMS',ds:'Fake run, seams deep: vs run defenses.',pa:1,p:[{x:-1,y:5,t:'out',d:12,f:0},{x:-1,y:35,t:'out',d:12,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'go',d:20,f:0}]},
 {name:'POWER',ds:'Guard pulls and leads: vs bear fronts.',run:{k:'power',c:3,h:[1,-4.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-6.5,y:20,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'QB SNEAK',ds:'QB push behind center: 1 yard to go.',run:{k:'sneak',c:-1,h:[1,0]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:22,f:0},{x:-5,y:20,t:'block',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
-{name:'READ OPTION',ds:'QB reads the end: he crashes, keep it; he stays, give it.',run:{k:'read',c:3,h:[1,3]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:18.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]}];   /* v3.81: READ OPTION (libv 10) */
+{name:'READ OPTION',ds:'QB reads the end: he crashes, keep it; he stays, give it.',run:{k:'read',c:3,h:[1,3]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:18.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},   /* v3.81: READ OPTION (libv 10) */
+/* v4.08 SINGLE WING (owner, Dec 12; bulletin #43; libv 11). Strong side LEFT, where the library's TE stands (FLIP mirrors it): the QB is the tailback, 5 yd deep and 1 yd to the weak side,
+   and takes a direct snap; the fullback (RB, 4 yd deep) and the blocking back (WR 2, behind the tackle-TE gap) lead off tackle with the backside guard pulling (as POWER);
+   the TE and the wingback (WR 3, outside the TE) block down; WR 1 is the split end on the weak side, running a go. The QB carries (c -1). */
+{name:'SINGLE WING',ds:'Direct snap to the tailback, two backs lead off tackle.',run:{k:'wing',c:-1,h:[1,-7.5]},p:[{x:-1,y:35,t:'go',d:22,f:0},{x:-2,y:12.5,t:'block',d:0,f:0},{x:-2,y:9,t:'block',d:0,f:0},{x:-4,y:19.5,t:'block',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+/* v4.18 (#66): libv 13. nai:1 = not in the computer's picks yet (NFLR, DEFENSE ONLY, the brain) until Bots tunes them; sit:'end' = HAIL MARY, shown in the last 0:10 of a half (Build) */
+{name:'SLUGGO',ds:'Slant fake, then deep: beats man and corners who jump the slant.',nai:1,p:[{x:-1,y:5,t:'sluggo',d:22,f:0},{x:-1,y:35,t:'sluggo',d:22,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+{name:'STUTTER GO',ds:'Hitch fake, then deep: beats man and squatting corners.',nai:1,p:[{x:-1,y:5,t:'stgo',d:22,f:0},{x:-1,y:35,t:'stgo',d:22,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+{name:'OUT AND UP',ds:'Out fake, then deep: beats corners who jump the out.',nai:1,p:[{x:-1,y:5,t:'outup',d:22,f:0},{x:-1,y:35,t:'outup',d:22,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+{name:'INSIDE ZONE',ds:'Inside run: hit the other inside gap.',nai:1,run:{k:'dive',c:3,h:[1,1.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'STRETCH',ds:'Outside run: gets outside a step sooner than TOSS.',nai:1,run:{k:'toss',c:3,h:[0,-7]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'HAIL MARY',ds:'Everyone deep: the last play of a half.',nai:1,sit:'end',p:[{x:-1,y:5,t:'go',d:24,f:0},{x:-1,y:35,t:'go',d:24,f:0},{x:-1,y:28,t:'go',d:24,f:0},{x:-5,y:15.5,t:'go',d:22,f:0},{x:-1,y:11,t:'go',d:24,f:0}]}];
 const OLDJET={name:'JET SWEEP',run:{k:'jet',c:2,h:[1,-14]},p:NFLC.find(q=>q.name==='JET SWEEP').p};   /* v3.24: the JET SWEEP v3.20 to v3.23 shipped (only the hole differs from the library now) */
-const NFLR=NFLC.filter(q=>!q.run&&!q.pa);   /* v3.20: the 62 pass plays, in library order: what RANDOM draws from and what DEFENSE ONLY's opponent calls (a seeded game with no run or play-action call plays as before) */
+/* v4.09: the three plays as shipped before their OPTION routes (for libv 12) */
+const OLDOPT={'TRIPS STICK':{name:'TRIPS STICK',ds:'Quick stick throws: beats the blitz.',p:[{x:-1,y:3,t:'go',d:22,f:0},{x:-1,y:37,t:'slant',d:9,f:0},{x:-2,y:7,t:'flat',d:6,f:0},{x:-5,y:24.5,t:'flat',d:6,f:0},{x:-1,y:10.5,t:'hitch',d:5,f:0}]},
+ 'EMPTY SPACING':{name:'EMPTY SPACING',ds:'Five quick throws: beats the blitz.',p:[{x:-1,y:4,t:'hitch',d:6,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-2,y:33,t:'curl',d:10,f:0},{x:-2,y:29.5,t:'hitch',d:5,f:0},{x:-2,y:8.5,t:'curl',d:10,f:0}]},
+ 'STICK NOD':{name:'STICK NOD',ds:'Two go routes, quick sticks: vs blitz.',p:[{x:-1,y:3.5,t:'go',d:22,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:32.5,t:'hitch',d:5,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'hitch',d:5,f:0}]}};
+const DM_LIB=['SLUGGO','STUTTER GO','OUT AND UP','INSIDE ZONE','STRETCH','HAIL MARY'];
+const NFLR=NFLC.filter(q=>!q.run&&!q.pa&&!q.nai);   /* v4.18: not the plays marked nai (new, not tuned for the computer yet) */   /* v3.20: the 62 pass plays, in library order: what RANDOM draws from and what DEFENSE ONLY's opponent calls (a seeded game with no run or play-action call plays as before) */
 /* v3.14 THE TIDY (owner, Dec 10, 2026: "shouldn't that just be the 59"). OLDLIB = the 20 library plays that left the library in v3.05, word for word as v3.04 shipped them; OLDSEED = the old starter plays (v3.04 seedPlays) FOUR GOS, DEEP SHOTS and the starter versions of QUICK SLANTS and CURL FLAT. A play is "never edited" when its NAME is one of those and all five of its receivers match a shipped version of that name exactly (x, y, route type, depth and flip). pbTidy(list) takes those out of the book, in place, and puts the book in order: the 59 in library order (the player's own version if he edited one; a missing library play is added by name), then every other play (his own designs, edited old plays, anything odd) in the order it had. It is idempotent: a second run changes nothing. Never touches a route. Returns how many it removed. Runs from fixPlays (libv 5), and after a book arrives from the account, a RESTORE MINE, and a merge from an imported league. */
 const OLDLIB=[
 {name:'HAIL MARY',p:[{x:-1,y:5,t:'go',d:30,f:0},{x:-1,y:35,t:'go',d:30,f:0},{x:-1,y:28,t:'go',d:28,f:0},{x:-5,y:15.5,t:'go',d:22,f:0},{x:-1,y:11,t:'go',d:26,f:0}]},
@@ -222,6 +248,7 @@ function openDesigner(){
 function closeDesigner(){const bk=DS.bk;DS.bk=false;DS.on=false;DS.drag=null;DS.prev=null;if(bk&&S)openBook();else renderHub()} /* v2.03: opened from BOOK (DS.bk) -> BACK returns to BOOK; v2.05: the hub PLAYBOOK row opens BOOK, so the hub is only the fallback */
 
 function legal(i,x,y){
+ {const pl=curPlay();if(pl&&pl.run&&pl.run.k==='wing')return Math.hypot(x+6,y-21)>=1.2&&Math.hypot(x+6,y-19)>=1.2}   /* v4.08: SINGLE WING's spots (the blocking back and wingback tight to the line, the fullback by the deep tailback) are its own: a per-play exception, as v3.77 did for SNEAK and POWER */
  if(x>-2.5&&Math.abs(y-20)<7.5)return false;            /* the O-line box */
  {const pl=curPlay(),rn=pl&&pl.run,qx=rn&&rn.k==='sneak'?-1.2:-5;if(Math.hypot(x-qx,y-20)<(rn&&i===rn.c?1.4:1.8))return false}   /* the QB (v3.77: under center on a QB SNEAK; a run play's carrier may line up 1.5 yards behind him, the pistol of POWER) */
  return curPlay().p.every((s,j)=>j===i||Math.hypot(s.x-x,s.y-y)>=1.5)}
@@ -286,6 +313,7 @@ function dsKey(e){
  else if(/^[1-9]$/.test(k))setRoute(RT[+k-1].t);
  else if(k==='0')setRoute('hitch');
  else if(k==='b')setRoute('block');
+ else if(k==='o')setRoute('opt');else if(k==='l')setRoute('sluggo');else if(k==='u')setRoute('stgo');else if(k==='k')setRoute('outup');   /* v4.18 */
  else if(k==='tab'||k==='n'){DS.sel=(DS.sel+1)%5;dsPanel();e.preventDefault()}
  else if(k==='+'||k==='=')dsDepth(1);
  else if(k==='-')dsDepth(-1);
@@ -339,9 +367,10 @@ function drawDesigner(){
  pl.p.forEach((s,i)=>{
   if(pv){const q=dsPos(s,Math.max(0,pv.t)*PSPD);items.push({y:q.y,e:E.recs[i],x:DX(q.x),py:sy(q.y),fr:pv.t>0&&q.m?1+Math.floor(pv.t*9+i)%2:0,face:q.vx<-.2?-1:1,i})}
   else items.push({y:s.y,e:E.recs[i],x:DX(s.x),py:sy(s.y),fr:0,face:1,i})});
- for(let i=0;i<4;i++)if(i!==DS.sel)dsRoute(pl.p[i],i,pv?.35:.75,2);
+ for(let i=0;i<pl.p.length;i++)if(i!==DS.sel)dsRoute(pl.p[i],i,pv?.35:.75,2);   /* v4.04: the TE's route too (it showed only when he was picked) */
  dsRoute(pl.p[DS.sel],DS.sel,pv?.5:1,3);
  items.sort((a,b)=>a.y-b.y);
  for(const it of items){dsEnt(it.e,Math.round(it.x),Math.round(it.py),it.fr,it.face);
   if(it.i!=null&&!pv){txt(''+(it.i+1),Math.round(it.x),Math.round(it.py)-24,7,RC[it.i],'center');
-   if(it.i===DS.sel){cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.strokeRect(Math.round(it.x)-9,Math.round(it.py)-22,19,25)}}}}
+   if(it.i===DS.sel){cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.strokeRect(Math.round(it.x)-9,Math.round(it.py)-22,19,25)}}}
+ if(!pv&&typeof roDesigner==='function')roDesigner(pl,DX)}   /* v4.04: the read order as the routes are drawn */

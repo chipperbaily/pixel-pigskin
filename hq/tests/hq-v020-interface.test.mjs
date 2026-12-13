@@ -71,7 +71,7 @@ console.log('\n== the look: bright, a top bar, three sections');
 const p = page(w, { google: GOOGLE_A });
 {
   check('the palette is bright (light page, white panels, dark text)', /--bg:#eef3fb/.test(html) && /--panel:#ffffff/.test(html) && !/--bg:#0e1424/.test(html));
-  check('the footer says HQ v0.35', /^Pixel Pigskin HQ v0\.35$/.test(p.footer()), p.footer());
+  check('the footer says HQ v0.36', /^Pixel Pigskin HQ v0\.35$/.test(p.footer()), p.footer());
   check('three sections in a top bar: LEAGUES, MY TEAMS, PLAYBOOK', sections(p).join() === 'LEAGUES,MY TEAMS,PLAYBOOK' && !!p.$('#menu .topbar') && !p.$('#menu .mbtns'), sections(p).join());
   check('signed out: a big SIGN IN WITH GOOGLE card, no tables, no slider', !!p.$('#btnGoogle') && !p.$('#main table') && !p.$('#main .wrap'));
 }

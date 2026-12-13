@@ -84,29 +84,33 @@ function rcLines(c){
  return L.filter(s=>s&&!/UNDEFINED|NAN|NULL/i.test(s)).slice(0,3)}
 function endPlay(kind,x){
  const p=G.play;if(!p||p.phase==='done')return;
+ try{sndWhistle();if(kind==='fumble')sndHitStop()}catch(e){}   /* v4.18: the whistle, and the hit-stop on a forced fumble (snd.js) */
  if(REC.cur){try{recEnd(kind,x)}catch(e){}}
  try{pcsEnd(kind,x)}catch(e){}   /* v3.48: play-call stats (pda.js) */
  if(HL.cur){try{hlEnd(kind,x)}catch(e){}}   /* v3.49: highlights (hl.js) */
  cnEnd(kind,x);   /* v3.96: the coach's note log (cn.js) */
+ if(G.trn)return trnEnd(kind,x);   /* v4.13: TRAINING ROOM: the play just ends (trn.js) */
  if(G.dfo)return dfoEnd(kind,x); /* v2.58: DEFENSE ONLY (TEST): the drive bookkeeping is dfo.js */
  if(OL.on)lkEndEv(); /* v2.12: tell the watching phone the play is over (a last frame, then END) */
  BN_PRE=(kind==='tackle'||kind==='sack'||kind==='fumble'||(kind==='int'&&p.ret))?.8:kind==='pick6'?.5:0;
+ if(kind==='td'||kind==='pick6'){try{BN_PRE=Math.max(BN_PRE,cmTdHold(p))}catch(e){}}   /* v4.16: the touchdown push-in holds the banner (cm.js; page only, drawing only) */
  if(kind==='int'||kind==='pick6')G.st.ints++;if(kind==='sack')G.st.sacks++;
- if(G.def&&p.type)G.rev={n:G.def.name,l:G.look&&G.look!==G.def?G.look.name:null,d:1};   /* v3.57: d = it was THEIR defense call (on my snap) */
+ if(G.def&&p.type)G.rev={n:(()=>{try{const a=!G.def.card&&!dfxAdv()&&typeof DC_ALSO!=='undefined'&&DC_ALSO[G.def.id];if(a&&((Math.round(G.los)+(G.down|0)*2+Math.round(G.clock/7))%3===0))return G.def.name+' · "'+a.split(',')[0].trim()+'"'}catch(e){}return G.def.name})(),   /* v4.06: a card with no variant uses one of its coach names about a third of the time (from the spot and clock, not G.rs) */l:G.look&&G.look!==G.def?G.look.name:null,d:1};   /* v3.57: d = it was THEIR defense call (on my snap) */
  rcBuild(kind,x);rcpNote(kind,G.recap);   /* v3.89: the big plays of the recap (ai.js) */
  const wasPass=p.type==='pass'&&kind!=='sack'&&kind!=='incomplete'&&kind!=='int'&&kind!=='pick6';
  const rn=p.runner;p.phase='done';for(const d of G.defs)d.lock=0;for(const o of G.ol)o.lock=0;G.bp=p.ret?{x:p.ret.car.x,y:p.ret.car.y,z:0}:{x:rn?rn.x:G.qb.x,y:rn?rn.y:20+BD(),z:0};
  if(G.pat){patResult(kind==='td');return}
  const l=G.los;
  if(kind==='td'){const y=Math.round(100-l);G.st[p.type==='run'?'ryd':'pyd']+=y;if(p.type!=='run')r2Comp(y);G.st[p.type==='run'?'rtd':'ptd']++;if(rn){const q=PLR(plKey(rn));q.pos=rn.k;if(p.type==='run'){q.rtd=(q.rtd||0)+1;q.att++;q.ruy+=y}else{q.td++;q.rec++;q.recy+=y}}scoreTD();return}
- if(kind==='pick6'){buzz(60);G.st.to++;G.ost.td++;pickSix(Math.round(p.ret.x0));return}
- if(kind==='int'||kind==='fumble'){G.st.to++;sfx('bad');buzz(60);
+ if(kind==='pick6'){buzz(60);try{sndFan(false)}catch(e){}G.st.to++;G.ost.td++;pickSix(Math.round(p.ret.x0));return}
+ if(kind==='int'||kind==='fumble'){G.st.to++;sfx('bad');buzz(60);try{sndFan(false)}catch(e){}
   turnover(x,kind==='int'?'INTERCEPTED!':'FUMBLE!',kind==='int'&&p.ret?Math.max(0,Math.round(p.ret.x0-x)):0);return}
  let stop=false,gain=0,title;
  if(kind==='sack')buzz(60); /* v2.49 */
  if(kind==='incomplete'){stop=true;title='INCOMPLETE'}
  else{gain=Math.round(x-l);if(kind==='oob')stop=true}
  const nl=l+gain;
+ try{if(kind==='sack'){pop('SACK!',G.qb.x,G.qb.y-2,'#ff6b6b');sndFan(false)}else if(kind!=='incomplete'&&gain>=20)pop('BIG GAIN!',x,(rn?rn.y:20+BD())-2,'#ffd400');else if(p.type==='run'&&kind!=='incomplete'&&gain<0)pop('STUFFED!',x,(rn?rn.y:20+BD())-2,'#ff6b6b')}catch(e){}   /* v4.18: one new pop at most, and the crowd groans a sack */
  if(gain>=20&&kind!=='incomplete')roar(); /* v2.49: a 20+ yard play */
  if(nl<=0&&kind!=='incomplete'){safety();return}
  if(kind!=='incomplete'){
@@ -116,7 +120,7 @@ function endPlay(kind,x){
   title=kind==='sack'?'SACKED! '+gain+' YDS':(gain>0?who+' +'+gain:gain===0?who+' NO GAIN':who+' '+gain)}
  if(kind!=='incomplete')G.bd=hashBd(G.bp.y); /* v3.06: the next snap starts from the hash the play ended nearest to (an incomplete pass keeps the same side) */
  let sub;
- if(kind!=='incomplete'&&nl>=G.fd){G.down=1;G.los=nl;G.fd=Math.min(100,nl+10);G.st.fdn++;title='FIRST DOWN! '+(rn?rn.nm:'');sub=ORD[0]+' & '+togo()+' - '+spotTxt(nl);sfx('catch')}
+ if(kind!=='incomplete'&&nl>=G.fd){G.down=1;G.los=nl;G.fd=Math.min(100,nl+10);G.st.fdn++;title='FIRST DOWN! '+(rn?rn.nm:'');sub=ORD[0]+' & '+togo()+' - '+spotTxt(nl);sfx('catch');try{sndFan(true,gain>=20)}catch(e){}}
  else{G.los=nl;G.down++;
   if(G.down>4){showBanner('TURNOVER ON DOWNS','',1.4,()=>oppPossession(100-nl),'#ff6b6b');sfx('bad');return}
   sub=ORD[G.down-1]+' & '+togo()+' - '+spotTxt(nl)}
@@ -124,7 +128,8 @@ function endPlay(kind,x){
  showBanner(title,sub,1.0,continueDrive)}
 function continueDrive(){if(G.clock<=0)timeUp();else setPresnap()}
 function scoreTD(){
- addSc('me',6);sfx('td');roar();buzz([60,40,60]);try{confetti()}catch(e){}if(!G.ot)gsWrite({k:'pat'}); /* v2.46: the touchdown is saved at once */
+ addSc('me',6);(()=>{try{if(musFan('td'))return}catch(e){}sfx('td')})();roar();   /* v4.20: the TD fanfare (mus.js); MUSIC OFF keeps the old td notes */
+ buzz([60,40,60]);try{confetti()}catch(e){}if(!G.ot)gsWrite({k:'pat'}); /* v2.46: the touchdown is saved at once */
  if(G.ot){showBanner('TOUCHDOWN!','',2,afterScore,myC().c);return}
  showBanner('TOUCHDOWN!','EXTRA POINT OR TWO?',1.6,showPatChoice,myC().c)}
 function showPatChoice(){G.mode='patchoice';updCtl();if(OL.on)olPat()}
@@ -416,7 +421,7 @@ function oppDrive(start,call){
  try{oppTimeouts(s)}catch(e){window.__toerr=(window.__toerr||[]).concat(String(e&&e.stack||e))}
  {const o2=G.ost;o2.dr++;o2.pl+=s.plays;o2.yd+=s.yd;if(s.kind==='td')o2.td++;else if(s.kind==='fg')o2.fg++;else if(s.kind==='to')o2.to++;else if(s.kind==='pt')o2.pt++}
  const after=()=>{
-  G.clock=s.stop!=null?s.stop:Math.max(0,G.clock-s.time);if(s.pts)addSc('op',s.pts);if(s.pts)sfx('bad');if(s.kind==='to'){roar();buzz(60)} /* v2.49: a takeaway */ /* v2.21: s.stop = the halftime line or 0 when the drive ran into it (set by odCut) */
+  G.clock=s.stop!=null?s.stop:Math.max(0,G.clock-s.time);if(s.pts)addSc('op',s.pts);if(s.pts){sfx('bad');try{sndFan(false)}catch(e){}}if(s.kind==='to'){roar();buzz(60)} /* v2.49: a takeaway */ /* v2.21: s.stop = the halftime line or 0 when the drive ran into it (set by odCut) */
   if(G.ot&&s.pts>0){endGame();return}
   if(G.clock<=0){timeUp();return}
   if(halfDue())return showHalf(secondHalf); /* v2.21: the same call oppPossession and setPresnap make when the clock is on the halftime line */
@@ -582,7 +587,8 @@ function showHalf(cont){
  G.half=true;if(G.to){G.to.me=3;G.to.op=3} /* v2.40: back to 3 each at halftime */
  for(const s of['me','op']){G.qs[s][1]+=G.qs[s][2];G.qs[s][2]=0}
  G.mode='half';updCtl();
- const tnl=(()=>{try{return G.online||OL.on?null:tnHalfLine(G.tnO,G.tnD,tnLv())}catch(e){return null}})();   /* v3.88: one line when the computer has a strong read on you (middle and top levels) */
- const tryl=(()=>{try{return OL.on||!cnSetOn()?null:cnTryLine(G)}catch(e){return null}})();   /* v3.96: the coach's TRY: line (cn.js) */
+ let tnl=(()=>{try{return G.online||OL.on?null:tnHalfLine(G.tnO,G.tnD,tnLv())}catch(e){return null}})();   /* v3.88: one line when the computer has a strong read on you (middle and top levels) */
+ let tryl=(()=>{try{return OL.on||!cnSetOn()?null:cnTryLine(G)}catch(e){return null}})();   /* v3.96: the coach's TRY: line (cn.js) */
+ try{const h=htPlan();if(h){tnl=tnl?tnl+' '+h.line:h.line;if(h.try){if(!tryl)tryl='TRY: '+h.try+'.';else tnl+=' TRY: '+h.try+'.'}}}catch(e){}   /* v4.11: the 2nd-half plan (tl.js) */
  engEmit('HALF',{tnl,tryl,cont});   /* v3.90 stage 2: the halftime screen is the HALF listener (scr.js) */
  if(OL.on&&!OL.quiet)olHalfW()}

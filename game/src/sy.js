@@ -4,7 +4,7 @@
    Device keys: pixelPigskin.style ('casual' | 'standard' | 'coach'), pixelPigskin.stykeep (the COACH values, put back on the way back to COACH),
    pixelPigskin.kicks ('AIM' | 'AUTO'), pixelPigskin.autoup ('MANUAL' | 'AUTO'), pixelPigskin.calltab ('STARTER' | 'ALL'). Never in a save, backup, cloud copy or report. */
 const STYLES={
- casual:{set:{kicks:'AUTO',up:'AUTO',ctab:'STARTER',to:0,dt:0,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},hide:['to','dt','dc','dfx','dcall','sn','book','designer','nlfull','credits','upmath'],
+ casual:{set:{kicks:'AUTO',up:'AUTO',ctab:'STARTER',to:0,dt:0,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},hide:['to','dt','dc','dfx','dcall','sn','pbtodo','designer','nlfull','credits','upmath'],   /* v4.07: PLAYBOOK shows in every style (CASUAL gets the basic view, bo.js); only the TO DO PLAYBOOK row stays hidden ('pbtodo') */
   note:'Casual: kicks, upgrades and timeouts are now automatic. Change any of them in SETTINGS.',line:'Just play. The game handles kicks, upgrades and the details.'},
  standard:{set:{kicks:'AIM',up:'MANUAL',ctab:'STARTER',to:1,dt:0,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},hide:[],
   note:'Standard: you kick, call timeouts and spend your upgrades.',line:'The usual game: you kick, call timeouts and spend your upgrades.'},
@@ -51,7 +51,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 /* ----- STARTER play list: about 12 well-rounded plays from the current book (book order): 2 quick, 3 mid, 2 deep, 1 side, 1 screen, 2 runs, 1 max protect ----- */
 function starterIdx(){const want={QUICK:2,MIDDLE:3,DEEP:2,SIDELINE:1,SCREEN:1,RUN:2,MAX:1},got={},out=[];
  if(!S||!S.plays)return out;
- S.plays.forEach((p,i)=>{let t;try{t=playMax(p)?'MAX':playType(p)}catch(e){return}if((got[t]|0)<(want[t]|0)){got[t]=(got[t]|0)+1;out.push(i)}});
+ S.plays.forEach((p,i)=>{if(p&&p.run&&p.run.k==='wing')return;   /* v4.08: SINGLE WING is in ALL PLAYS, never a starter */let t;try{t=playMax(p)?'MAX':playType(p)}catch(e){return}if((got[t]|0)<(want[t]|0)){got[t]=(got[t]|0)+1;out.push(i)}});
  return out}
 /* ----- AUTO KICKS: a fair average pull: straight at the posts (the wind is not aimed for) with enough power to get there ----- */
 function autoKick(){const a=G&&G.ka;if(!a||G.mode!=='kickaim')return;const pw=clamp(a.dist/a.maxR*1.15+.05,.1,1);kickFire(0,pw*140)}

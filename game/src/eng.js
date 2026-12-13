@@ -42,5 +42,5 @@ const grnd=(a,b)=>a+grn()*(b-a),gri=(a,b)=>Math.floor(grnd(a,b+1));
 /* v3.92 stage 3: RAIN (was in p4.js): the weather setting (hp.js flWxGet: 0 off, 1 always, else a 1-in-4 roll once per game). Rain makes the wind stronger (p3.js windNew) and is drawn by p4.js (WXG.tint). */
 const WXG={g:null,r:false,n:0,tint:''};
 function wxRoll(seed){let h=Math.imul((seed|0)^0x9e3779b9,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return(h>>>0)%4===0}
-function wxRain(){const m=flWxGet();if(m===0||!G)return false;if(m===1)return true;
+function wxRain(){const m=flWxGet();if(m===0||m===3||!G)return false;   /* v4.22: SNOW (3) is looks only: no wind change */if(m===1)return true;
  if(WXG.g!==G){WXG.g=G;WXG.r=wxRoll(typeof G.rs==='number'?(G.rs^0x5bd1e995):(Date.now()^Math.imul(++WXG.n,2654435761))|0)}   /* v3.93: from the game's stream when it has one (a seed replays the weather too), else the clock */return WXG.r}

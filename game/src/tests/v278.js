@@ -40,7 +40,7 @@ const cl=o=>JSON.parse(JSON.stringify(o));
   const book=cl(pp.pbList());fx={idx,slot,book,id};w.close()}
  const only=cl(fx.book[5]);only.name='ONLY IN A SAVE';only.p[2].d+=2;
  const bloat=()=>{const out=cl(fx.book);
-  for(let k=0;k<28;k++)fx.book.forEach(p=>{const c=sortK(cl(p));c.name=p.name.length>=13?p.name.slice(0,14):(p.name+' '+(2+k%9)).slice(0,14);out.push(c)});
+  for(let k=0;k<24;k++)fx.book.forEach(p=>{const c=sortK(cl(p));c.name=p.name.length>=13?p.name.slice(0,14):(p.name+' '+(2+k%9)).slice(0,14);out.push(c)});   /* v4.19: 24 copies (was 28): the 78-play library made 7 bloated copies pass the 5 MB test quota */
   const c=cl(fx.book[0]);c.name='ABCDEFGHIJKLMN';out.push(c);for(let k=0;k<300;k++)out.push(sortK(cl(c)));
   return out};
  const bl=bloat();

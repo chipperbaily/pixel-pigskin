@@ -123,7 +123,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  ok(new Set(tbl.lines.map(l=>l.join('|'))).size===8,'the eight lines are all different');
  ok(tbl.def.length===0&&tbl.none.length===0,'no record (or the default) gives no line');
  /* 5. their blitz on your snaps: blitz 0 draws exactly as before; blitz >0 sends more rushers */
- const bl=await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('BL','NFL'),1);pp.startGame();const G=pp.G(),D=pp.DEFD.filter(d=>!d.nw);
+ const bl=await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('BL','NFL'),1);pp.startGame();const G=pp.G(),D=(pp.DEF_BASIC||pp.DEFD.filter(d=>!d.nw)).filter(d=>!d.sy);   /* v4.05: the BASIC list (15 since v4.05; GOAL LINE only on short yardage) */
   const old=()=>{let t=0;for(const s of D)t+=s.w||1;let r=pp.grn()*t;for(const s of D){r-=s.w||1;if(r<=0)return s}return D[0]};   /* v3.93: the old draw, from the game stream like pickWeighted */
   const seq=(f,seed)=>{Math.random=window.__mb(seed);G.rs=seed;const o=[];for(let i=0;i<200;i++)o.push(f().id);return o.join(',')};
   const same=seq(old,77)===seq(pp.pickWeighted,77);

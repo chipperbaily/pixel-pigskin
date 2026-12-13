@@ -23,7 +23,8 @@ function dfoStart(auto){
  FLIP=S.flip!==false;show(null);formation();cam.x=camTarget();
  showBanner('DEFENSE ONLY (TEST)',(ex.home===false?'AT ':'VS ')+o.name+'\nYOU DEFEND EVERY SNAP - '+DFO_N+' POSSESSIONS',2,dfoNext,'#ffd400',true)}
 function dfoNext(){
- const D=G.dfo;if(D.n>=D.N){dfoOver();return}
+ const D=G.dfo;if(G.trn){trnDfoSpot();return dfoUp()}   /* v4.13: TRAINING ROOM (trn.js) */
+ if(D.n>=D.N){dfoOver();return}
  D.n++;G.los=25;G.down=1;G.fd=35;G.bd=0;D.cp=null;
  showBanner('POSSESSION '+D.n+' OF '+D.N,'THEIR BALL AT THEIR OWN 25',1,dfoUp,'#ffd400')}
 /* the next snap: line up, then the CALL YOUR DEFENSE cards (AUTO is highlighted; CALL IT keeps it) */
@@ -38,11 +39,12 @@ const dfoLine=()=>dfoDD()+' AT '+dfoSpot(G.los)+' - POSSESSION '+G.dfo.n+' OF '+
 /* called by dcGo (dc.js) with the scheme id: the defense is set, the brain looks at it and calls, then the pre-snap seconds run (tap a defender to steer him) */
 function dfoCalled(sch,sel){
  const D=G.dfo;G.dcLast=sel==='auto'?null:sel;
- G.def=DEFD.find(d=>d.id===defId(sch))||G.def;G.look=G.def;alignDef();D.sel=dfoSelFor(); /* v3.07: the roster follows the scheme, so the defender you steer is found again by role */
+ G.def=dfVar(DEFD.find(d=>d.id===defId(sch))||G.def);G.look=G.def;   /* v4.05: a BASIC card plays its version */alignDef();D.sel=dfoSelFor(); /* v3.07: the roster follows the scheme, so the defender you steer is found again by role */
  D.act=D.brain.offense(dfoObsPre());
  try{dfoTn(D)}catch(e){}   /* v3.88: the computer's offense reads my defense calls (tn.js), then my call goes in the book */
  if(D.act.type==='pass'){D.cp=D.act.play?(NFLC.find(q=>q.name===D.act.play)||null):null;G.flip=false;setRoutes();alignDef()}
  else if(D.act.type==='run'&&!D.act.runPlay){D.cp=dfoRunPlay();if(D.cp){G.flip=false;setRoutes();alignDef();if(gapComputer()==='flip'){G.flip=true;setRoutes();alignDef()}}}   /* v3.69: it picks a gap (inside) or flips the play (outside) by reading the box; G.flip is set the way the call sheet does, then the routes and the defense are set again */   /* v3.20: the computer's run is one of the 4 run plays */
+ if(G.trn)try{trnDfoCall(D)}catch(e){}   /* v4.13: TRAINING ROOM: the computer runs the chosen play (trn.js) */
  G.mode='presnap';D.T=DFO_PRE;updCtl()}
 /* v3.20: THE COMPUTER'S RUN PLAY (DEFENSE ONLY's offense; the brain's run rate is unchanged, only what the run is). 3rd or 4th and 2 or less, or inside the 3: DIVE 60, TOSS 40. 2nd or 3rd and 7 or more: DRAW 50, TOSS 25, JET SWEEP 25. Otherwise DIVE 35, TOSS 30, JET SWEEP 25, DRAW 10. The bots and the balance harness call snap('run') themselves and keep the plain run. (The drive sim odTry only writes 'Run +N', so it has no play to pick.) */
 function dfoRunPlay(){
@@ -62,7 +64,7 @@ function dfoPreTick(dt){
    chance tnQ, for a play that beats it: LONG against man, SHORT against zone, two-high or prevent, a max-protect pass against a heavy blitz. Same level strengths and cap as the defense. */
 function dfoTn(D){const lv=tnLv(),cx=tnCtx(),sits=tnSits(cx),d=G.def;
  if(lv&&D.act&&D.act.type==='pass'){const rd=tnRead(G.tnD,sits,lv===2,TN_DEF);G.tnR=rd;
-  if(rd&&grn()<tnQ(TN_CAP[lv],.25)){const want=tnCounterOff(rd.type),L=want==='MAX'?NFLC.filter(q=>!q.run&&!q.pa&&q.name!=='HAIL MARY'&&playMax(q)):NFLR.filter(q=>q.name!=='HAIL MARY'&&tnOffType(playType(q))===want);
+  if(rd&&grn()<tnQ(TN_CAP[lv],.25)){const want=tnCounterOff(rd.type),L=want==='MAX'?NFLC.filter(q=>!q.run&&!q.pa&&!q.nai&&q.name!=='HAIL MARY'&&playMax(q)):NFLR.filter(q=>q.name!=='HAIL MARY'&&tnOffType(playType(q))===want);
    if(L.length){const q=L[Math.floor(grn()*L.length)];D.act=Object.assign({},D.act,{play:q.name});D.tnSwap=want}}}
  if(d){const{R,M}=defRMZ(d),ft=tnDefTypes(d.fam||DC_FAM[d.id],d.hi|0,R,M);tnLog(G.tnD||(G.tnD={}),sits,ft);
   try{const a=D.act||{},q=a.play&&NFLC.find(x=>x.name===a.play);cnSnapD(ft[0],a.type==='run'||q&&q.run?'RUN':q?tnOffType(playType(q)):'SHORT',sits)}catch(e){}}}   /* v3.96: the coach's note log (cn.js) */
@@ -99,6 +101,7 @@ function dfoAfter(dt){
 /* ---------- the end of a play: the drive bookkeeping that endPlay (p3.js) does for your offense ---------- */
 function dfoEnd(kind,x){
  const D=G.dfo,p=G.play,l=G.los,S0=D.st;if(!p||p.phase==='done')return;
+ if(kind==='sack')try{pop('SACK!',G.qb.x,G.qb.y-2,'#4ee08a')}catch(e){}   /* v4.18: the user's defense gets the sack pop */
  BN_PRE=(kind==='tackle'||kind==='sack'||kind==='fumble'||(kind==='int'&&p.ret))?.8:kind==='pick6'?.5:0;
  const rn=p.runner;p.phase='done';for(const d of G.defs)d.lock=0;for(const o of G.ol)o.lock=0;
  G.bp=p.ret?{x:p.ret.car.x,y:p.ret.car.y,z:0}:{x:rn?rn.x:G.qb.x,y:rn?rn.y:20+BD(),z:0};

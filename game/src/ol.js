@@ -458,7 +458,7 @@ async function lkOffer(code,gen){ /* the host: a new offer (gen 0 = the lobby cr
  const s=await olSdk();lkDrop();LK.gen=gen;const pc=lkPC();
  await pc.setLocalDescription(await pc.createOffer());await lkGather(pc,4000);if(LK.pc!==pc)return;
  const ref=s.X.doc(s.db,'rtclink',code),offer=JSON.stringify({type:pc.localDescription.type,sdp:pc.localDescription.sdp});
- if(!gen)await cgT(s.X.setDoc(ref,{schema:1,created:Date.now(),host:OL.uid,offer,guest:null,answer:null}));
+ if(!gen)await ttlSet(d=>cgT(s.X.setDoc(ref,d)),{schema:1,created:Date.now(),host:OL.uid,offer,guest:null,answer:null},TTL_DAYS.link,cgKind);   /* v4.10: expires in 1 day (da.js) */
  else{try{await cgT(s.X.updateDoc(ref,{offer,answer:null,guest:null,gen,created:Date.now()}))}catch(e){if(cgKind(e)==='denied')throw e;await cgT(s.X.setDoc(ref,{schema:1,created:Date.now(),host:OL.uid,offer,guest:null,answer:null,gen}))}}
  if(LK.pc!==pc)return;olLog('LINK','OFFER SENT'+(gen?' (TRY '+gen+')':''))}
 async function lkAnswer(code,d){ /* the guest: answer this offer (any older link is dropped first) */
@@ -590,11 +590,11 @@ function lkSt(ph,st,rc){lkEvSend({n:'ST',ph,st,rc:rc||null})}
 function lkBN(b){ /* the offense phone shows its result banner: the other phone gets the same one now. ns = the counter of the state that will carry the recap in the room (so the room copy is recognised as already shown). */
  try{if(!OL.on||!G||!G.online||!lkUp())return;
   lkEvSend({n:'BN',s:OL.snap,k:++OL.bk,ns:OL.s+1,t:String(b.t||'').slice(0,40),sub:String(b.sub||'').slice(0,90),secs:Math.round(b.left*100)/100,pre:Math.round((b.pre||0)*100)/100,col:olHex(b.col)?b.col:'',kd:G.recap&&G.recap.kind?String(G.recap.kind).slice(0,12):'',dl:Array.isArray(b.dl)?b.dl.slice(0,5).map(x=>String(x).slice(0,80)):null})}catch(x){}}
-const LK_FXK={'INTERCEPTED!':'IN','INCOMPLETE':'IC','JUKE!':'JK'};
-const LK_FXD={IN:['INTERCEPTED!','#ff6b6b'],IC:['INCOMPLETE','#ff6b6b'],JK:['JUKE!','#ffd400'],BG:['BROKEN!','#4ee08a'],BR:['BROKEN!','#ff6b6b']}; /* the word and its colour are decided here on each phone, only the code and the spot travel */
+const LK_FXK={'INTERCEPTED!':'IN','INCOMPLETE':'IC','JUKE!':'JK','BIG GAIN!':'BI','STUFFED!':'ST'};   /* v4.18: BIG GAIN! and STUFFED!; SACK! goes by its colour like BROKEN! */
+const LK_FXD={IN:['INTERCEPTED!','#ff6b6b'],IC:['INCOMPLETE','#ff6b6b'],JK:['JUKE!','#ffd400'],BG:['BROKEN!','#4ee08a'],BR:['BROKEN!','#ff6b6b'],BI:['BIG GAIN!','#ffd400'],ST:['STUFFED!','#ff6b6b'],SK:['SACK!','#ff6b6b'],SG:['SACK!','#4ee08a']}; /* the word and its colour are decided here on each phone, only the code and the spot travel */
 function lkFxSend(t,x,y,c){ /* every pop() of a live play */
  if(!LK.snapOn||!OL.on||!G||!G.online||!lkUp())return;
- const k=t==='BROKEN!'?(c==='#4ee08a'?'BG':'BR'):LK_FXK[t];if(!k)return;
+ const k=t==='BROKEN!'?(c==='#4ee08a'?'BG':'BR'):t==='SACK!'?(c==='#4ee08a'?'SG':'SK'):LK_FXK[t];if(!k)return;
  lkEvSend({n:'FX',k,x:Math.round(x*10)/10,y:Math.round(y*10)/10})}
 const LK_SFX=['snap','throw','catch','tackle','td','bad','juke'];
 function lkSfx(n){ /* every sound the offense phone makes (the other phone plays it if it is watching and not muted) */

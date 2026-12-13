@@ -9,7 +9,7 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
  const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1')});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file://'+NEW);await p.waitForFunction(()=>window.__pp);
  await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('CHEAT',0);pp.openExh();document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2)});
- const r=await p.evaluate(()=>{const pp=window.__pp,G=pp.G(),S=pp.S(),o={};let s0=11;G.rs=777;
+ const r=await p.evaluate(()=>{const pp=window.__pp,G=pp.G(),S=pp.S(),o={};let s0=11;G.rs=777;G.dsty='bal';   /* v4.12: a BALANCED opponent (ds.js), so the cheat rates are the level's own */
   const D=id=>pp.DEFD.find(d=>d.id===id),set=(id,look)=>{G.def=D(id);G.look=look?D(look):G.def;G.down=1;G.los=40;G.fd=50;G.clock=900};
   const run=(id,lv,N)=>{S.diff=lv;let k=0,ks={S:0,C:0};for(let i=0;i<N;i++){set(id);pp.chPick();pp.alignDef();if(G.chD){k++;ks[G.chk]++}}return{r:k/N,ks}};
   o.tab=pp.CHEAT_P.join(',');
@@ -48,7 +48,7 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
  ok(!r.cas[0]&&r.cas[1]==='1'&&r.cas[2]===1,'11: CASUAL draws the ! and the one-time tip (key set) with no error '+(r.cas[0]||''));
  ok(!errs.length,'12: no page errors '+errs.slice(0,2).join(' | '));
  await b.close();
- if(fs.existsSync(OLD)){const h=fs.readFileSync(NEW,'utf8').replace('let CHEAT_K=1;','let CHEAT_K=0;');const T='/tmp/v402off.html';fs.writeFileSync(T,h);
+ if(fs.existsSync(OLD)&&(process.env.OLD||process.env.PAIRS)){   /* v4.05 changed BASIC on purpose: this pair holds only for its own build; give OLD= (or PAIRS=1) to pair two builds */const h=fs.readFileSync(NEW,'utf8').replace('let CHEAT_K=1;','let CHEAT_K=0;');const T='/tmp/v402off.html';fs.writeFileSync(T,h);
   let same=true,why='';for(const k of['league','exh','dfo']){const a=one(OLD,4242,k),bb=one(T,4242,k);for(const f of['me','op','log','draws','st'])if(a[f]!==bb[f]){same=false;why+=k+'.'+f+' '}}ok(same,'13: with CHEAT_K = 0 a seeded pair vs v4.01 (league, exhibition, DEFENSE ONLY) is identical '+why);
   /* and on: the game changes */
   const a=one(OLD,4242,'exh'),bb=one(NEW,4242,'exh');ok(a.log!==bb.log,'14: with the cheats on, the seeded exhibition differs')}

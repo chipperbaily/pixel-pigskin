@@ -572,7 +572,9 @@ html{background:var(--c-page)}
 #app #olsb .olsbb button.on{display:block}
 #app #olsb #lkbtn{font:10px 'Press Start 2P',monospace}
 #app #olsb #olsbl.big{min-height:max(52px,var(--tp,44px));min-width:180px;font-size:16px}
-#bPlay.l{left:calc(var(--pl) + 8px)}#bPlay.r{right:calc(var(--pr) + 8px)}#bPlay.hide{display:none}
+#bPlay.l{left:calc(var(--pl) + 8px)}
+#bChk{position:absolute;bottom:calc(var(--pb) + 14px + 54px*var(--kb));width:calc(110px*var(--kb));height:calc(40px*var(--kb));min-height:0;padding:0;font-size:calc(15px*var(--kb));font-family:'Atk',sans-serif;font-weight:700;z-index:6}#bChk.l{left:calc(var(--pl) + 8px)}#bChk.r{right:calc(var(--pr) + 8px)}
+#ckm{position:absolute;bottom:calc(var(--pb) + 20px + 94px*var(--kb));display:flex;flex-direction:column;gap:6px;z-index:7}#ckm.l{left:calc(var(--pl) + 8px)}#ckm.r{right:calc(var(--pr) + 8px)}#ckm .btn{min-width:calc(110px*var(--kb));min-height:44px;font-size:15px}#bPlay.r{right:calc(var(--pr) + 8px)}#bPlay.hide{display:none}#bChk.hide,#ckm.hide{display:none}   /* v4.11: CHECK was missing its hide rule (v4.09): it showed on every game screen */
 .shb{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:calc(var(--pt) + 8px) calc(var(--pr) + 8px) calc(var(--pb) + 8px) calc(var(--pl) + 8px)}
 .shb.on{display:flex}
 .shp{background:rgba(8,13,28,.93);border:3px solid var(--y);padding:calc(12px*var(--k));display:flex;flex-direction:column;gap:max(8px,calc(8px*var(--k)));min-width:calc(220px*var(--k));max-height:100%;overflow:auto;color:#fff}
@@ -982,6 +984,22 @@ html.lt #app:not(.gm) :is(.card>h3,.hpt h4,#menu>h1.mh,.hsec,.stg>h3,.xph){text-
 .nlg .nlh,.acs>.sm{text-align:left}
 .acs{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2);width:100%;text-align:left}
 .acs>.row{justify-content:flex-start}
+/* v4.11 #46: the one-time INSTALL card on HOME */
+.dssc{margin-top:.5em;text-align:left;color:#ffd400}.dstip{margin-top:.3em;text-align:left;opacity:.85}
+/* v4.13 #51 TRAINING ROOM */
+#trno{position:fixed;inset:0;z-index:2000;background:#0b1424;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 12px 20px}
+#trno .trnw{width:100%;max-width:560px;display:flex;flex-direction:column;gap:5px;text-align:left}#trno p{margin:0}
+#trno .trnhd{display:flex;justify-content:space-between;align-items:center}#trno h2{margin:0;color:#ffd400;font-size:18px}
+#trno select{width:100%;min-height:44px;font-size:16px}#trno .trnl{margin-top:4px}#trno .trnr{justify-content:flex-start;flex-wrap:wrap;gap:6px}#trno .trnn{margin:0;opacity:.85}
+#trno .abar{position:static;margin-top:8px}
+#trnt{position:absolute;top:calc(var(--pt,0px) + 40px);left:50%;transform:translateX(-50%);z-index:6;background:rgba(10,16,30,.8);color:#fff;font:700 12px 'Atk',sans-serif;padding:3px 10px;border-radius:4px;white-space:nowrap;pointer-events:auto}
+#trnt .trni{background:none;border:0;color:#ffd400;font:inherit;text-decoration:underline;cursor:pointer;padding:0;min-height:0}
+#trnb{position:absolute;left:50%;bottom:calc(var(--pb,0px) + 12px);transform:translateX(-50%);z-index:8;width:min(560px,94%);background:rgba(10,16,30,.94);border:2px solid #ffd400;border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+#trnb .trnbt p{margin:2px 0;color:#fff;font:13px/1.35 'Atk',sans-serif}#trnb .row{justify-content:center;gap:8px}
+#ttl .inst{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;max-width:520px;margin:6px auto;padding:10px 14px;border:2px solid #ffd400;border-radius:8px;background:rgba(13,27,42,.88)}#ttl .inst .row{justify-content:center;gap:8px}#ttl .inst a.btn{text-decoration:none;display:inline-flex;align-items:center}
+/* v4.10 #45: DELETE MY ACCOUNT and the 13+ line */
+.daw{margin-top:var(--s2);text-align:left}.dask{border:2px solid #c0392b;border-radius:8px;padding:var(--s2)}.dask .row{justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:8px 0}.dask p{margin:6px 0;line-height:1.45}
+.btn.dax{background:#c0392b;color:#fff;border-color:#8e2a20}.ac13{display:block;margin-top:4px;opacity:.85}
 .nlg1{width:100%;text-align:left}
 /* B1 the chosen option of a choice row: white fill, dark text and a small check mark (8 x 8 pixels) before its word. An action button is never white. */
 :is(.btn[aria-pressed="true"],.btn.sel,.btn.xs.on,.stw .btn.xs:not(.alt):not([data-dl]):not([data-a]),.czs .btn.xs:not(.alt),.xpc .row .btn.xs:not(.alt),.sb.on[aria-pressed="true"]):not(.bkc):not(.nock)::before{content:"";display:inline-block;flex:none;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM1 4h1v1H1zM2 5h1v1H2zM3 4h1v1H3zM3 6h1v1H3z' fill='black'/></svg>") center/12px 12px no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM1 4h1v1H1zM2 5h1v1H2zM3 4h1v1H3zM3 6h1v1H3z' fill='black'/></svg>") center/12px 12px no-repeat}
@@ -1128,7 +1146,9 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 /* v3.47 awards, milestones, share, rivalry */
 #app .awpog,#app .awrvl,#app .awms{font-family:'Atk',sans-serif;font-size:max(14px,var(--t1));margin:.3em 0}#app .awpog{color:#ffd400}#app .awms{color:#4ee08a}
 /* v3.98 SHARE THE GAME (shg.js): the button row, the card, the QR on white (scanners need the contrast, also in the dark theme) */
-#app .shgb{display:flex;flex-direction:column;align-items:center;gap:.35em;margin:.5em 0}#app .shgb .btn:not(.xs){min-width:12em}#app .shgc{max-width:26em;margin:.5em auto;text-align:center}#app .shgu{width:100%;box-sizing:border-box;font-size:16px;padding:.5em;margin:.4em 0;user-select:all}#app .shgq{display:inline-block;background:#fff;padding:10px;margin:.5em auto;line-height:0}#app .shgq svg{width:180px;height:180px}#app .shgl{margin:.2em 0 .5em}
+#app .shgb{display:flex;flex-direction:column;align-items:center;gap:.35em;margin:.5em 0}#app .shgb .btn:not(.xs){min-width:12em}#app .shgc{max-width:26em;margin:.5em auto;text-align:center}
+.shgov{position:fixed;inset:0;z-index:9000;background:rgba(6,10,20,.78);display:flex;align-items:center;justify-content:center;overflow:auto;padding:1em;box-sizing:border-box}.shgov .shgc{background:#101820;max-height:100%;overflow:auto}
+.bkw{position:relative}.bki{position:absolute;top:.3em;right:.3em}#app .shgu{width:100%;box-sizing:border-box;font-size:16px;padding:.5em;margin:.4em 0;user-select:all}#app .shgq{display:inline-block;background:#fff;padding:10px;margin:.5em auto;line-height:0}#app .shgq svg{width:180px;height:180px}#app .shgl{margin:.2em 0 .5em}
 /* v3.89 RECAP cards (ai.js): newspaper-style, left aligned, readable size */
 #app .rcpc{max-width:34em;margin:.5em auto;padding:.6em .8em;text-align:left;border-left:4px solid #ffd400}#app .rcpl{font-size:max(11px,var(--t0,11px));letter-spacing:.08em;color:var(--c-lab,#9fb3c8)}#app .rcph{font-size:max(15px,1.05em);font-weight:bold;margin:.2em 0;color:#ffd400}#app .rcpb{font-family:'Atk',sans-serif;font-size:max(15px,var(--t1));line-height:1.4;margin:.2em 0;text-transform:none}#app .rcpw{font-size:11px;color:var(--c-lab,#9fb3c8);min-height:0}
 html.lt #app .rcph{color:#7a5a00}
@@ -1139,6 +1159,16 @@ html.lt #app .rcph{color:#7a5a00}
 #app .pdp{margin-top:.4em}#app .pdn{font-family:'Atk',sans-serif;font-size:max(13px,var(--t1));opacity:.85;max-width:34em;margin:.3em auto}
 #app .rtp{border:2px solid #ffd400;background:#0e1628;padding:.5em .6em;margin:.5em auto;max-width:30em;text-align:center}#app .rtp b{display:block;margin-bottom:.3em}#app .rtp.rtc{border:0;background:none;padding:0}
 /* v3.49 highlights replay */
+.rplov{position:fixed;inset:0;z-index:900;display:none;pointer-events:auto;background:transparent}.rplov.on{display:block}
+.rplov .rplcap{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);background:rgba(6,10,20,.85);color:#ffd400;border:2px solid #ffd400;font-family:'Atk',sans-serif;font-size:16px;padding:6px 14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.rplov .rplb{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw}.rplov .rplb .btn{min-height:44px}
+#cmfin{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(6,10,20,.78);border:3px solid #ffd400;padding:14px 22px;font-family:'Press Start 2P',monospace;color:#fff;font-size:clamp(14px,3.4vw,26px);white-space:nowrap}#cmfin .cmf{color:#ffd400;font-size:.8em}#cmfin .cmy{color:#ffd400}
+/* v4.17 #64 OFFENSE BY CONCEPT */
+.ofgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;width:100%}.ofc{position:relative;display:flex;flex-direction:column;gap:4px}
+.ofc .ofb{display:flex;flex-direction:row;align-items:center;gap:8px;text-align:left;width:100%;min-height:84px;padding:6px}.ofc .ofb canvas{width:100px!important;height:76px!important;flex:none}.ofc .oft{display:flex;flex-direction:column;gap:2px;min-width:0}.ofc .ofw{font-size:12px;opacity:.85;white-space:normal}.ofc .ofn{font-size:11px;color:#ffd400}
+.ofc .ofi{position:absolute;top:4px;right:4px}.ofst{display:flex;flex-wrap:wrap;gap:4px}.ofst .btn{min-height:32px}
+.ofh{grid-column:1/-1;margin:.8em 0 .3em;color:#ffd400;display:flex;align-items:center;gap:6px}.ofl{opacity:.7}.ofxtip{color:#ffd400}.ofxs{display:inline-flex}
+#bRpl.rplc{margin-left:6px}#bRpl.hide{display:none}
 .hlov{position:fixed;inset:0;pointer-events:none;z-index:900;display:none}.hlov.on{display:block}
 .hlov .hlcap{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);background:rgba(6,10,20,.85);color:#ffd400;border:2px solid #ffd400;font-family:'Atk',sans-serif;font-size:16px;padding:6px 14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 .hlov .hlb{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);pointer-events:auto;gap:8px}.hlov .hlb .btn{min-height:44px}
@@ -1334,7 +1364,9 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 .btn.pc span,.btn.pc .sgt b,.bkc,.bkc b{word-break:normal!important;overflow-wrap:normal!important;hyphens:none}
 .btn.pc.sel{border-color:#ffd400;box-shadow:0 0 0 2px #ffd400}
 .pcstrip{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:.8em;margin:.6em 0;padding:.5em .7em;background:var(--c-row,#1c2a4a);border:2px solid #ffd400}
-.pcstrip .pcst{flex:1;min-width:0;font-family:'Atk',sans-serif!important;letter-spacing:0!important;font-size:max(13px,calc(var(--t1,10px)*1.3));line-height:1.35}
+.pcstrip .roln{display:block;margin-top:.25em;font-size:.92em;color:#cfe3ff}.rohot{font-style:normal;color:#ff8a3d}
+.dctg{display:flex;gap:.3em;flex-wrap:wrap;justify-content:center;margin-top:.2em}.dctg i{font-style:normal;font-size:.72em;padding:.05em .35em;border-radius:3px;background:#22324f;color:#cfe3ff;letter-spacing:.02em}.dcfl{color:#ffd400}.dcak{display:block;font-size:.7em;color:#9fb3d1;letter-spacing:.03em;margin-top:.15em}
+.pcst{flex:1;min-width:0;font-family:'Atk',sans-serif!important;letter-spacing:0!important;font-size:max(13px,calc(var(--t1,10px)*1.3));line-height:1.35}
 .pcstrip .pcst b{font-family:inherit;font-weight:700}
 .pcstrip .btn{flex:none}
 .bkds{font-family:'Atk',sans-serif!important;letter-spacing:0!important;font-size:max(12px,var(--t0,10px));line-height:1.3;text-align:center;opacity:.9}
@@ -1370,11 +1402,49 @@ html.lt .pvl{color:#0b5c8a}
 #dcs .dcsl{display:flex;align-items:center;gap:.25em;flex:none}
 #dcs .dcsl .btn.xs{min-width:44px;min-height:44px;padding:0 .5em}
 #dcs .dcsl .sm{margin-right:.2em}
+/* v4.11 #46: START-UP SCREEN (#boot) and CRASH SCREEN (#crash). Plain CSS: they work before the game's script has run. */
+#boot,#crash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d1b2a;color:#e8eef5;font-family:'Atk',system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+#boot img{width:96px;height:96px;image-rendering:pixelated;border-radius:18px}
+#boot .bootn{font-family:'Press Start 2P','Atk',monospace;font-size:clamp(18px,5vw,34px);color:#ffd400;text-shadow:3px 3px 0 #a8701c,5px 5px 0 #5a3410;letter-spacing:.04em}
+#boot .bootb{width:min(320px,70vw);height:12px;border:2px solid #ffd400;border-radius:3px;overflow:hidden;background:#13283d}
+#boot .bootb i{display:block;height:100%;width:6%;background:#ffd400;animation:bootfill 3.2s cubic-bezier(.2,.7,.3,1) forwards}
+#boot.done .bootb i{animation:none;width:100%;transition:width .15s}
+#boot.done{pointer-events:none}#boot.out{opacity:0;transition:opacity .25s}
+#boot .boots{font-size:13px;letter-spacing:.12em;opacity:.8}
+@keyframes bootfill{to{width:88%}}
+@media (prefers-reduced-motion:reduce){#boot .bootb i{animation-duration:.01s}}
+#crash[hidden]{display:none}
+#crash .crw{max-width:440px;display:flex;flex-direction:column;gap:12px;align-items:center}
+#crash h2{margin:0;font-size:22px;color:#ffd400}#crash p{margin:0;font-size:16px;line-height:1.4}
+#crash button{min-width:180px;min-height:52px;font-size:18px;font-weight:700;background:#ffd400;color:#111;border:0;border-radius:6px;cursor:pointer}
+#crash .crd{font-size:12px;opacity:.6;word-break:break-word}
+.stw.crh{display:none}
+.vrng{width:min(180px,40vw);height:44px;accent-color:#f3ead2;vertical-align:middle}.vnum{display:inline-block;min-width:3.2em;text-align:right;margin-left:8px}   /* v4.21: the volume sliders */   /* v4.18: CROWD hides while SOUND is OFF */
+#pgs{position:absolute;inset:0;z-index:40;background:#0b1a10;cursor:pointer}#pgs canvas{width:100%;height:100%;image-rendering:pixelated;display:block}#pgs .pgsk{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));font:10px "Press Start 2P",monospace;color:#f3ead2;background:rgba(0,0,0,.45);padding:6px 8px}
+.hls{display:flex;gap:12px;align-items:flex-start;margin:4px 0 10px}.hlsc{flex:0 0 auto;width:min(52%,560px);max-height:42vh;aspect-ratio:216/90;object-fit:contain;image-rendering:pixelated;border:2px solid #0a2010}.hlsk{flex:1 1 auto;min-width:0}.hlsk h4{margin:0 0 2px}.hlsk table td{padding:2px 8px 2px 0}.hlss{font-size:1.1em;margin:4px 0 6px}   /* v4.22: the pregame and halftime shows */
+#nett{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:60;display:none;pointer-events:none;font:10px/1.3 "Press Start 2P",monospace;color:#10142a;background:#f3ead2;border:2px solid #10142a;padding:4px 6px;max-width:60vw}#nett.on{display:block}
+.netx{opacity:.45;filter:grayscale(1)}.netx::after{content:" · NEEDS INTERNET";font-size:.8em}   /* v4.23: offline tag and online-only buttons (net.js) */
 </style></head><body>
+<div id="boot" role="status" aria-label="Loading Pixel Pigskin"><img src="data:image/png;base64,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" alt=""><div class="bootn">PIXEL PIGSKIN</div><div class="bootb" aria-hidden="true"><i></i></div><div class="boots">LOADING</div></div>
+<div id="crash" hidden role="alertdialog" aria-modal="true" aria-labelledby="crashh"><div class="crw"><h2 id="crashh">Something went wrong.</h2><p>Your saves are safe.</p><button type="button" id="crashR">RELOAD</button><p class="crd" id="crashD"></p><p class="crd" id="crashS"></p></div></div>
+<script>/* v4.11 #46 START-UP and CRASH (before the game's script). ppBoot.done() hides the start-up screen (p4.js, when the game is ready).
+   An error before that, or no ready after 40 s, shows the crash screen; the message is kept in pixelPigskin.crash and goes into the next report.
+   ppBoot.crash(msg) is also called by the game when its frame keeps failing (p4.js) or another fatal error happens. RELOAD reloads the page. */
+(function(w,d){var B=w.ppBoot={ready:false,crashed:false,t0:Date.now(),
+ done:function(){if(B.ready)return;B.ready=true;clearTimeout(B.to);var e=d.getElementById('boot');if(!e)return;e.className='done';setTimeout(function(){e.className='done out';setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},260)},120)},
+ keep:function(m){try{var k='pixelPigskin.crash';   /* in beta the storage shim keeps it under beta's own name */localStorage.setItem(k,JSON.stringify({m:String(m||'').slice(0,200),t:Date.now(),boot:!B.ready}))}catch(x){}},
+ crash:function(m){if(B.crashed)return;B.crashed=true;B.keep(m);try{var b=d.getElementById('boot');if(b&&b.parentNode)b.parentNode.removeChild(b)}catch(x){}
+  var c=d.getElementById('crash');if(!c)return;c.hidden=false;try{d.getElementById('crashD').textContent=String(m||'').slice(0,160)}catch(x){}try{d.getElementById('crashR').focus()}catch(x){}
+  try{if(typeof w.ppCrashSend==='function')w.ppCrashSend(m)}catch(x){}}};
+ d.addEventListener('click',function(e){var t=e.target;if(t&&t.id==='crashR'){try{location.reload()}catch(x){}}});
+ w.addEventListener('error',function(e){if(B.ready||w.__NOBOOTCRASH||!e)return;var f=e.filename||'';if(f&&f.split('#')[0]!==location.href.split('#')[0])return;   /* only the game's own page: an extension's or another script's error is not a crash */
+  B.crash(e.message||'START-UP ERROR')});
+ B.to=setTimeout(function(){if(!B.ready&&!w.__NOBOOTCRASH)B.crash('THE GAME DID NOT FINISH STARTING')},40000);
+})(window,document);</script>
 <div id="wrap"><div id="app">
 <canvas id="cbg" width="1" height="1" aria-hidden="true"></canvas><canvas id="c" width="640" height="360"></canvas><canvas id="cfg" width="1" height="1" aria-hidden="true"></canvas><canvas id="ctp" width="640" height="360" aria-hidden="true"></canvas>
-<div id="cf" aria-hidden="true"></div><div id="gh" class="gh" aria-label="Scoreboard"><div class="bsc"><button class="bt mn" id="bMenu" aria-label="Menu" title="MENU">MENU</button><i class="ch" id="ghc1"></i><span class="abw"><span class="ab" id="gha1"></span><i class="tos" id="ghto1"></i></span><span class="n us" id="ghs1">0</span><i class="ch" id="ghc2"></i><span class="abw"><span class="ab" id="gha2"></span><i class="tos" id="ghto2"></i></span><span class="n" id="ghs2">0</span></div><div class="bmid"><div class="bck" id="ghck"><span class="lab" id="ghq">Q1</span><span class="t" id="ght">0:00</span><i class="dot off" id="ghdot" title="Clock"></i></div><button class="bt tcp hide" id="bTo" aria-label="Timeout" title="TIMEOUT">TIMEOUT</button></div><div class="bdn"><span class="dd" id="ghdd"></span></div></div>
-<button class="bt p big hide" id="bPlay">PLAYS</button><button class="bt fl hide" id="bFlag" aria-label="Flag the play that just ended" title="FLAG THIS PLAY">FLAG</button><div id="cc" class="cc hide" role="group" aria-label="YOUR CALL"></div><div id="olsb" role="status" aria-live="polite" aria-label="Online game status"><div id="olsbw" class="olsbw"></div><div id="olsbk" class="olsbk"></div><div id="olsbx" class="olsbx"></div><div id="olsbv" class="olsbv"></div><div id="lkst"></div><div id="olsbb" class="olsbb"><button id="lkbtn" data-ol="pickfor">PICK FOR THEM (AUTO)</button><button id="olsbl" data-ol="leave">LEAVE ROOM</button></div></div>
+<div id="cf" aria-hidden="true"></div><div id="gh" class="gh" aria-label="Scoreboard"><div class="bsc"><button class="bt mn" id="bMenu" aria-label="Menu" title="MENU">MENU</button><button class="bt mn rplc hide" id="bRpl" data-rpl="open" aria-label="Replay the last play" title="REPLAY">&#8634; REPLAY</button><i class="ch" id="ghc1"></i><span class="abw"><span class="ab" id="gha1"></span><i class="tos" id="ghto1"></i></span><span class="n us" id="ghs1">0</span><i class="ch" id="ghc2"></i><span class="abw"><span class="ab" id="gha2"></span><i class="tos" id="ghto2"></i></span><span class="n" id="ghs2">0</span></div><div class="bmid"><div class="bck" id="ghck"><span class="lab" id="ghq">Q1</span><span class="t" id="ght">0:00</span><i class="dot off" id="ghdot" title="Clock"></i></div><button class="bt tcp hide" id="bTo" aria-label="Timeout" title="TIMEOUT">TIMEOUT</button></div><div class="bdn"><span class="dd" id="ghdd"></span></div></div>
+<button class="bt p big hide" id="bPlay">PLAYS</button><button type="button" class="bt hide" id="bChk" aria-label="Check: change the play at the line" title="CHECK [A]">CHECK</button><div id="ckm" class="hide" role="group" aria-label="CHECK"></div><button class="bt fl hide" id="bFlag" aria-label="Flag the play that just ended" title="FLAG THIS PLAY">FLAG</button><div id="cc" class="cc hide" role="group" aria-label="YOUR CALL"></div><div id="olsb" role="status" aria-live="polite" aria-label="Online game status"><div id="olsbw" class="olsbw"></div><div id="olsbk" class="olsbk"></div><div id="olsbx" class="olsbx"></div><div id="olsbv" class="olsbv"></div><div id="lkst"></div><div id="olsbb" class="olsbb"><button id="lkbtn" data-ol="pickfor">PICK FOR THEM (AUTO)</button><button id="olsbl" data-ol="leave">LEAVE ROOM</button></div></div>
 <div class="shb" id="gpl"></div><div class="shb" id="gpz"></div><div id="pbp" aria-label="Their drive"></div>
 <div id="shell"><nav id="nav" aria-label="Main"></nav>
 <div id="main"><header id="top"></header><div id="sub" role="tablist" aria-label="Section"></div>

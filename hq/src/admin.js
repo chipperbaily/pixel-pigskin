@@ -1,5 +1,6 @@
 /* =====================================================================
    PIXEL PIGSKIN ADMIN (HQ 0.24): ONE page, ONE Google sign-in, four tabs: REPORTS | BALANCE | LEAGUES AND LOGINS | HEALTH.
+   HQ 0.36 adds the HEALTH VIEW box (last 7 days: players, games, errors, versions) at the top of every tab, worked out only from what the page already reads.
    LOOK ONLY, with ONE exception (HQ 0.34): the AUTO DATA box on the RECORDINGS tab writes the one document config/recs = {on, every, rep} (setDoc, nothing else). Every other call this page makes to the cloud is a READ (getDoc / getDocs / one count-and-sum). It has no delete or send call anywhere in it.
    Firebase is loaded ONLY after a button press (SIGN IN WITH GOOGLE). Nothing is stored in this browser.
    ===================================================================== */
@@ -7,7 +8,7 @@
 var APP_NAME = 'hq-admin';
 var ADMIN_VERSION = '@@VER@@';
 var FREE = {reads:50000, writes:20000, deletes:20000, gib:1};       /* the Spark (free) plan, as assumed: the Firebase console Usage page has the real numbers */
-var REP_LIMIT = 50, BAL_CAP = 10000, PAGE = 500, QUIET_DAYS = 14, WEEK_BX_MAX = 39000, DOC_MAX = 1048576;
+var HV_DAYS = 7, REP_LIMIT = 50, BAL_CAP = 10000, PAGE = 500, QUIET_DAYS = 14, WEEK_BX_MAX = 39000, DOC_MAX = 1048576;
 var LINKS = {
   usage: 'https://console.firebase.google.com/project/pixel-pigskin/usage',
   auth: 'https://console.firebase.google.com/project/pixel-pigskin/authentication/users',
@@ -316,7 +317,7 @@ async function loadReports(){
     if (state.rp !== rp) return;
     var k = classify(e); rp.rows = []; rp.status = k === 'denied' ? 'refused' : (k === 'net' ? 'net' : 'other'); rp.note = errText(e);
   }
-  if (state.tab === 'reports') render();
+  render();
 }
 function repSelect(){ try { var b = document.getElementById('repText'), r = document.createRange(); r.selectNodeContents(b); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e){} }
 /* COPY is a browser clipboard action only: it changes nothing in the cloud */
@@ -1104,6 +1105,43 @@ function vSignIn(main){
   if (state.busy) main.appendChild(el('div', {class:'msg warn', id:'busyMsg', role:'status'}, state.busy));
   if (state.msg) main.appendChild(el('div', {class:'msg ' + state.msg.kind, role:'alert'}, state.msg.text));
 }
+/* ===================== HEALTH VIEW (HQ 0.36): the small box at the top of every tab ===================== */
+/* The last 7 days, worked out ONLY from what this page already reads: the shared admin inbox (reports) and, once the RECORDINGS tab has been opened, the play data it lists. Nothing new is read or written. */
+function hvKey(from, by){ var f = String(from || '').trim().toLowerCase(); if (f && f !== '-') return f; var b = String(by || '').trim(); return b && b !== '-' ? 'phone:' + b : ''; }
+function hvCalc(now){
+  var cut = now - HV_DAYS * 86400000, all = state.rp.rows.filter(function(r){ return !r.old && r.t > 0; });
+  var reps = all.filter(function(r){ return r.t >= cut; }), recs = state.rc.status === 'ok' ? state.rc.rows.filter(function(r){ return r.t >= cut; }) : [];
+  var who = {};
+  function see(key, v, t){ if (!key) return; var w = who[key]; if (!w || t > w.t) who[key] = {t:t, v:v}; }
+  reps.forEach(function(r){ see(hvKey(r.from, r.by), r.v, r.t); });
+  recs.forEach(function(r){ see(hvKey(r.from, ''), r.v, r.t); });
+  var vc = {}; Object.keys(who).forEach(function(k){ var v = who[k].v; v = (!v || v === '-') ? '?' : v; vc[v] = (vc[v] || 0) + 1; });
+  var vers = Object.keys(vc).map(function(v){ return {v:v, n:vc[v]}; }).sort(function(a, b){ return b.n - a.n || (a.v < b.v ? 1 : (a.v > b.v ? -1 : 0)); });
+  var s = repSum(reps), gs = 0, gf = 0; s.modeList.forEach(function(m){ gs += m.s; gf += m.f; });
+  var errN = 0; Object.keys(s.errs).forEach(function(k){ errN += s.errs[k].c; });
+  reps.forEach(function(r){ if (!repSec(r).has) errN += repErrCount(r); });
+  var oldest = 0; all.forEach(function(r){ if (!oldest || r.t < oldest) oldest = r.t; });
+  return {reps:reps.length, recs:recs.length, players:Object.keys(who).length, vers:vers, gs:gs, gf:gf, errN:errN, top:s.topErrs.slice(0, 3), capped:state.rp.rows.length >= REP_LIMIT && oldest > cut, oldest:oldest};
+}
+function vHealthView(main){
+  if (state.auth.kind !== 'google' || !isAdminEmail(state.auth.email)) return;
+  var rp = state.rp; if (rp.status === 'idle') loadReports();
+  var box = el('div', {id:'healthView'}), head = [el('h2', null, 'THE LAST ' + HV_DAYS + ' DAYS')];
+  if (rp.status === 'ok'){
+    var h = hvCalc(Date.now());
+    head.push(el('button', {type:'button', class:'btn', id:'btnHvRefresh', onclick:function(){ rp.status = 'idle'; render(); }}, 'REFRESH'));
+    add(box, [el('div', {class:'hvhead'}, head),
+      el('div', {id:'hvCards'}, cards([['PLAYERS (PHONES OR ACCOUNTS)', String(h.players)], ['GAMES FINISHED (OF ' + h.gs + ' STARTED)', String(h.gf)], ['ERRORS', String(h.errN)], ['REPORTS', String(h.reps)]])),
+      el('p', {class:'note', id:'hvVers'}, 'VERSIONS IN USE (PLAYERS ON EACH): ' + (h.vers.length ? h.vers.map(function(x){ return 'V' + x.v + ' x' + x.n; }).join(', ') : 'NONE YET') + '.')]);
+    if (h.top.length) add(box, table([{h:'TIMES', n:true, v:function(r){ return r.c + 'x'; }}, {h:'VERSION', v:function(r){ return r.v; }}, {h:'TOP ERRORS', v:function(r){ return cut(r.msg, 120); }}], h.top, {id:'hvErrs'}));
+    else add(box, el('p', {class:'note', id:'hvNoErr'}, h.reps ? 'NO ERRORS NAMED IN THE ' + h.reps + ' REPORTS.' : 'NO REPORTS IN THE LAST ' + HV_DAYS + ' DAYS.'));
+    add(box, el('p', {class:'note', id:'hvNote'}, 'FROM THE ' + h.reps + ' REPORTS' + (state.rc.status === 'ok' ? ' AND ' + h.recs + ' PLAY DATA FILES' : '') + ' LOADED. ONLY PHONES THAT ARE SIGNED IN WITH SHARE PLAY DATA ON SEND ANYTHING, SO THESE ARE FLOORS.' +
+      (h.capped ? ' CUT OFF: ONLY THE NEWEST ' + REP_LIMIT + ' REPORTS ARE LOADED (BACK TO ' + when(h.oldest, false) + '), SO THE WEEK MAY BE LARGER.' : '')));
+  } else {
+    add(box, [el('div', {class:'hvhead'}, head), el('p', {class:'note', id:'hvWait'}, rp.status === 'loading' || rp.status === 'idle' ? 'Reading the reports...' : 'THE REPORTS COULD NOT BE READ, SO THERE ARE NO NUMBERS HERE. SEE THE REPORTS TAB.')]);
+  }
+  main.appendChild(box);
+}
 function render(){
   renderMenu();
   var main = document.getElementById('main'); main.textContent = ''; main.className = (LIB_ONLY || state.tab === 'library') ? 'wide' : '';
@@ -1112,6 +1150,7 @@ function render(){
   else {
     if (state.busy) main.appendChild(el('div', {class:'msg warn', id:'busyMsg', role:'status'}, state.busy));
     if (state.msg) main.appendChild(el('div', {class:'msg ' + state.msg.kind, role:'alert'}, state.msg.text));
+    vHealthView(main);
     ({reports:vReports, recs:vRecs, balance:vBalance, leagues:vLeagues, health:vHealth})[state.tab](main);
   }
   if (LIB_ONLY) document.getElementById('foot').textContent = 'Pixel Pigskin LIBRARY (working copy) v' + ADMIN_VERSION + '. Nothing is sent or saved except the files you save.';

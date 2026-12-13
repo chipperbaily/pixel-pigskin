@@ -41,7 +41,7 @@ const src=fs.readFileSync(IDX,'utf8');
  const frac=(f,N,pred)=>{seedRand();let c=0;for(let i=0;i<N;i++)if(pred(f()))c++;return c/N};
  const sch=d=>({R:pp.defRMZ(d).R,fam:d.fam||'',two:d.hi>=2,sy:!!d.sy,id:d.id});
  const prev=d=>(d.fam==='V'),press=d=>pp.defRMZ(d).R>0,drop8=d=>pp.defRMZ(d).R<0,two=d=>d.hi>=2;
- const base=(set)=>{g.down=1;g.fd=g.los+10;g.me=0;g.op=0;g.clock=g.qLen*3;g.mem=[];g.tnO={};set&&set()};
+ const base=(set)=>{g.dsty='off';g.down=1;g.fd=g.los+10;g.me=0;g.op=0;g.clock=g.qLen*3;g.mem=[];g.tnO={};set&&set()};   /* v4.17: no defensive style (ds.js), so the situation numbers are the game's own */
  base();const pB=frac(()=>pp.pickDef(),600,prev),prB=frac(()=>pp.pickDef(),600,press),d8B=frac(()=>pp.pickDef(),600,drop8),tB=frac(()=>pp.pickDef(),600,two);
  /* a lead late: the computer (op) leads by 5 with 40 s left in the half */
  base(()=>{g.op=12;g.me=7;g.clock=40});const pL=frac(()=>pp.pickDef(),600,prev),prL=frac(()=>pp.pickDef(),600,press);

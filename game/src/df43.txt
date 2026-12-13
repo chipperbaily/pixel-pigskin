@@ -442,7 +442,7 @@ DB x12 dy+6 : deep d19 y21 w8
 
 ### bear2: BEAR FRONT THAT SLIDES TO STRENGTH
 fam B · tilt like bear · mirror by strength
-WHAT: The front covers the center and both guards, then slides with the offense: here it moves one gap toward the extra tackle. A LB and the SS stand on the line on the strong side. Cover 0.
+WHAT: The front covers the center and both guards, then slides with the offense: here it moves one gap toward the extra tackle. A LB stands on the line on the strong side; the SS covers the weak side's #2. Cover 0.
 BEST: Unbalanced lines and power runs.
 WEAK: Any route that beats man coverage.
 DL x1.3 dy-4 : rush
@@ -452,7 +452,7 @@ DL x1.3 dy+7.5 : rush
 LB x1.8 dy+10.3 : rush
 LB x4 dy+0 : man RB
 LB x4.5 dy+12 : man S#3
-DB x1.8 dy+14 : rush
+DB x6 over W#2 : man W#2
 DB x6.5 over S#2 : man S#2
 DB x7 over W#1 : man W#1
 DB x7 over S#1 : man S#1

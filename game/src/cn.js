@@ -10,10 +10,13 @@ function cnFeat(d){try{if(!d)return null;const{R,M}=defRMZ(d);return tnDefTypes(
 function cnSnapO(type,sits,pn){try{if(!G||OL.on)return;G.cnP={s:'o',t:type,sits,los:G.los,pn:pn||''}}catch(e){}}
 function cnSnapD(feat,their,sits){try{if(!G)return;G.cnP={s:'d',t:feat,f:their,sits,los:G.los}}catch(e){}}
 function cnEnd(kind,x){try{const p=G&&G.cnP;if(!p)return;G.cnP=null;
- if(p.s==='o'){const d=G.def;p.f=cnFeat(d);if(d)p.d=d.id;if(G.tnPP&&G.tnPP===p.pn)p.pr=1;
-  {const c=G.chD,Ld=G.play&&G.play.land;if(c&&Ld){p.ch=G.chk;const yd=kind==='td'?100-p.los:(+x||p.los)-p.los,pk=kind==='int'||kind==='pick6';   /* v4.02: a defender cheated on this snap */
+ if(p.s==='o'){const d=G.def;p.f=cnFeat(d);if(d)p.d=d.card||d.id;if(G.tnPP&&G.tnPP===p.pn)p.pr=1;
+  if(G.chk==='L'&&G.chLB&&G.play){p.ch='L';const yd=kind==='td'?100-p.los:(+x||p.los)-p.los,pa=!!G.play.fz,pk=kind==='int'||kind==='pick6';   /* v4.03: LBs crowded the line on this snap */
+   if(G.play.type==='run'&&!pa&&kind!=='td'&&yd<=2)p.chi=1;else if(pa&&G.play.type==='pass'&&!pk&&kind!=='incomplete'&&kind!=='sack'&&kind!=='fumble'&&yd>=15)p.cho=1}
+  else {const c=G.chD,Ld=G.play&&G.play.land;if(c&&Ld){p.ch=G.chk;const yd=kind==='td'?100-p.los:(+x||p.los)-p.los,pk=kind==='int'||kind==='pick6';   /* v4.02: a defender cheated on this snap */
    const near=G.chk==='S'?Ld.x<=c.x0+2&&Math.abs(Ld.y-c.y0)<10:Math.abs(Ld.y-c.y0)<6,left=G.chk==='S'?Ld.x>c.x0:(Ld.y-c.y0)*G.chDy<0||Ld.x>c.x0+8;
-   if(pk&&near)p.chi=1;else if(!pk&&kind!=='incomplete'&&kind!=='sack'&&kind!=='fumble'&&yd>=15&&left)p.cho=1}}if(d&&typeof defRMZ==='function'){const r=defRMZ(d);p.sc=[d.fam||DC_FAM[d.id],d.hi|0,r.R,r.M]}}
+   if(pk&&near)p.chi=1;else if(!pk&&kind!=='incomplete'&&kind!=='sack'&&kind!=='fumble'&&yd>=15&&left)p.cho=1}}if(typeof robNote==='function')robNote(p,kind,x);if(typeof tlNote==='function')tlNote(p,kind,x);   /* v4.11: tells, and the area / half for the halftime plan (tl.js) */   /* v4.10: robber and trips rotation (rob.js) */
+  if(d&&typeof defRMZ==='function'){const r=defRMZ(d);p.sc=[d.fam||DC_FAM[d.id],d.hi|0,r.R,r.M]}}
  const to=kind==='int'||kind==='pick6'||kind==='fumble',td=kind==='td';
  p.y=td?Math.max(0,Math.round(100-p.los)):to||kind==='incomplete'?0:Math.round((+x||p.los)-p.los);p.k=td?'td':to?'to':kind==='sack'?'sack':kind==='incomplete'?'inc':'';
  if(!p.f)return;const L=G.cnL||(G.cnL=[]);if(L.length<CN.cap)L.push(p)}catch(e){}}
@@ -56,10 +59,21 @@ function coachNote(g,win,half){try{
   if(good){const[t,f]=good.k.split('|');
    out.work=side==='o'?{k:'work',key:t,text:`Your ${TN_COUNTER.OW[t]} averaged ${cnF1(cnAvg(good.a))} yards against ${TN_COUNTER.DW[f]}. Keep using them.`,try:null}
     :{k:'work',key:t,text:`When you ${CN_DW[t]}, their ${TN_COUNTER.OW[f]||'plays'} got only ${cnF1(cnAvg(good.a))} yards a play. Keep it up.`,try:null}}}
+ /* v4.10: the robber and the trips rotation (rob.js): one snap is enough, like the cheats below (which win when both happened) */
+ if(side==='o'){const ro=L.find(e=>e.rb==='o'),ri=L.find(e=>e.rb==='i'),to=L.find(e=>e.rt==='o'),ti=L.find(e=>e.rt==='i');
+  if(to)out.work={k:'work',key:'ROT',text:'They rotated to your trips, and you went backside.',try:null};else if(ro)out.work={k:'work',key:'ROB',text:'You read past the robber to your #2 and #3 reads.',try:null};
+  if(ri)out.hurt={k:'hurt',key:'ROB',text:'A robber sat on your first read and took it away. When the middle defender jumps #1, look to #2.',try:'LOOK TO #2 WHEN A ROBBER SITS ON YOUR FIRST READ'};
+  else if(ti)out.hurt={k:'hurt',key:'ROT',text:'They rotated to your trips and your throws to that side went nowhere. When the safety rotates over, throw backside.',try:'THROW BACKSIDE WHEN THEY ROTATE TO YOUR TRIPS'}}
+ /* v4.11: blitz tells (tl.js) */
+ if(side==='o'){const o=L.find(e=>e.tl==='o'),i=L.find(e=>e.tl==='i'),b=L.find(e=>e.tl==='b');
+  if(o)out.work={k:'work',key:'TELL',text:'You read their blitz and beat it.',try:null};
+  if(i)out.hurt={k:'hurt',key:'TELL',text:'They showed blitz and got there. When a defender walks up into a gap, check to a screen or HOT.',try:'CHECK TO A SCREEN OR HOT WHEN THEY SHOW BLITZ'};
+  else if(b)out.hurt={k:'hurt',key:'TELL',text:'They showed blitz and backed out, and your check lost yards. If both safeties stay deep, it may be a bluff.',try:'TRUST THE BLUFF WHEN BOTH SAFETIES STAY DEEP'}}
  /* v4.02: a defender who cheated: beaten in the space he left (what worked) or a pick near him (what hurt) */
- if(side==='o'){const CW={S:'a safety cheating up',C:'a corner cheating inside'},o1=L.find(e=>e.cho),i1=L.find(e=>e.chi);
+ if(side==='o'){const CW={S:'a safety cheating up',C:'a corner cheating inside',L:'linebackers crowding the line'},o1=L.find(e=>e.cho),i1=L.find(e=>e.chi);
   if(o1)out.work={k:'work',key:'CH'+o1.ch,text:`You made them pay for ${CW[o1.ch]}.`,try:null};
-  if(i1)out.hurt={k:'hurt',key:'CH'+i1.ch,text:i1.ch==='S'?'You threw a pick in front of a safety cheating up. When he creeps up, go deep over him.':'You threw a pick near a corner cheating inside. When he cheats in, throw outside or deep on him.',try:i1.ch==='S'?'DEEP OVER A SAFETY CHEATING UP':'OUTSIDE OF A CORNER CHEATING INSIDE'}}
+  if(i1)out.hurt={k:'hurt',key:'CH'+i1.ch,text:i1.ch==='L'?'They crowded the line with linebackers and your runs went nowhere. When they crowd, try play-action.':i1.ch==='S'?'You threw a pick in front of a safety cheating up. When he creeps up, go deep over him.':'You threw a pick near a corner cheating inside. When he cheats in, throw outside or deep on him.',try:i1.ch==='L'?'PLAY-ACTION WHEN THE LINEBACKERS CROWD':i1.ch==='S'?'DEEP OVER A SAFETY CHEATING UP':'OUTSIDE OF A CORNER CHEATING INSIDE'}}
+ if(side==='o'&&!out.read&&typeof dsNote==='function'){const ds=dsNote(L);if(ds&&(!out[ds.k]||(ds.k==='work'&&TN_OFF.includes(out.work.key))))out[ds.k]=ds}   /* v4.12: did I attack their style (ds.js): over the plain 'what worked', never over a robber / rotation / tell / cheat line */
  const order=win===true?['work','read','hurt']:['read','hurt','work'];
  const f=order.map(k=>out[k]).filter(Boolean).slice(0,2);if(!f.length)return null;
  return{f,text:f.map(x=>x.text).join(' ')}}catch(e){return null}}
@@ -70,10 +84,10 @@ function cnPlayRead(L){try{const c={};for(const e of L)if(e.pr)c[e.pn]=(c[e.pn]|
  return{k:'read',key:'P:'+P,text:`They sat on your ${P} with ${dn}.`+(alt.length?` ${alt.join(' or ')} ${alt.length>1?'beat':'beats'} ${dn}.`:''),try:alt.length?`${alt.join(' OR ')} ${alt.length>1?'BEAT':'BEATS'} ${dn}`:null}}catch(e){return null}}
 const cnDefName=id=>{try{const d=DEFD.find(x=>x.id===id);return d?String(d.name).toUpperCase():String(id).toUpperCase()}catch(e){return String(id)}};
 /* up to 2 plays in my book (not P) whose PLAY_HURTS has the defense */
-function cnBeats(id,P){const o=[];try{const book=(S&&Array.isArray(S.plays)?S.plays:null)||pbList()||[];for(const p of book){const n=p&&p.name;if(!n||n===P||o.includes(n))continue;const h=PLAY_HURTS[n];if(h&&h.includes(id))o.push(n);if(o.length>=2)break}}catch(e){}return o}
+function cnBeats(id,P){const o=[];try{const book=(S&&Array.isArray(S.plays)?S.plays:null)||pbList()||[];for(const p of book){const n=p&&p.name;if(!n||n===P||o.includes(n))continue;const h=PLAY_HURTS[n];if(h&&(h.includes(id)||(!dfxAdv()&&h.some(q=>dfBasicId(q)===id))))o.push(n);if(o.length>=2)break}}catch(e){}return o}
 /* the halftime TRY: line, from the best finding with advice so far (or null) */
 function cnTryLine(g){const n=coachNote(g,null,true);if(!n)return null;const x=n.f.find(q=>q.try);return x?'TRY: '+x.try+'.':null}
 /* the AI's coach part, checked: under 300 characters and naming the finding's call type or family; else null (the template note stays) */
-const CN_KEYW={CHS:/safet/i,CHC:/corner/i,SHORT:/short|quick/i,MIDDLE:/middle/i,LONG:/deep/i,SCREEN:/screen/i,RUN:/run/i,MAX:/protect/i,BLITZ:/blitz|pressure/i,TWO:/two|deep|safet/i,MAN:/\bman\b/i,ZONE:/zone/i,PREVENT:/prevent/i};
+const CN_KEYW={DS:/blitz|zone|\bman\b|box|disguis|style|scout|defen/i,TELL:/blitz|bluff|check/i,ROB:/robber|first read|#2/i,ROT:/rotat|trips|backside/i,CHS:/safet/i,CHC:/corner/i,CHL:/linebacker|crowd|play-action/i,SHORT:/short|quick/i,MIDDLE:/middle/i,LONG:/deep/i,SCREEN:/screen/i,RUN:/run/i,MAX:/protect/i,BLITZ:/blitz|pressure/i,TWO:/two|deep|safet/i,MAN:/\bman\b/i,ZONE:/zone/i,PREVENT:/prevent/i};
 function cnCheck(t,n){if(typeof t!=='string')return null;t=t.replace(/[*#_`]/g,'').trim();if(t.length<20||t.length>=300||!n)return null;
  return n.f.some(x=>x.key&&x.key.slice(0,2)==='P:'?t.toUpperCase().includes(x.key.slice(2)):CN_KEYW[x.key]&&CN_KEYW[x.key].test(t))?t:null}

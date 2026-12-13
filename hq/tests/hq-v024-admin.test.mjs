@@ -69,14 +69,14 @@ console.log('\n== the page itself: no cloud code before a button press, and no w
   check('the source has one write call only: setDoc on config/recs (no updateDoc deleteDoc addDoc writeBatch runTransaction)', !/\b(updateDoc|deleteDoc|addDoc|writeBatch|runTransaction)\b/.test(src) && (src.match(/\bsetDoc\(/g) || []).length === 1 && /CF_PATH = 'config\/recs'/.test(src) && /setDoc\(X\.doc\(FB\.sdk\.db, CF_PATH\), \{on:!!cf\.dOn, every:n, rep:rp\}\)/.test(src));
   check('no innerHTML in the page code', !/innerHTML|insertAdjacentHTML|document\.write/.test(src));
   check('one file: no external script or stylesheet tag', !/<script[^>]+src=|<link[^>]+href=/.test(html));
-  check('the title says ADMIN and the version', /<title>Pixel Pigskin ADMIN v0.35<\/title>/.test(html));
+  check('the title says ADMIN and the version', /<title>Pixel Pigskin ADMIN v0.36<\/title>/.test(html));
 }
 const p = page(w, { google: ADMIN });
 {
   check('opens signed out with the sign-in box', !!p.$('#adminSignIn') && !!p.$('#btnAdminGoogle'));
   check('the six tabs are there in order', JSON.stringify(p.$$('.secb').map((b) => b.textContent)) === JSON.stringify(['REPORTS', 'RECORDINGS', 'BALANCE', 'LEAGUES AND LOGINS', 'HEALTH', 'LIBRARY']));
   check('nothing loaded, no network, no storage before the click', p.log.imports.length === 0 && p.log.net.length === 0 && p.log.storage.length === 0 && w.calls.length === 0);
-  check('footer says look only', /ADMIN v0.35\. Look only\. Reads by this page: 0\./.test(p.footer()), p.footer());
+  check('footer says look only', /ADMIN v0.36\. Look only\. Reads by this page: 0\./.test(p.footer()), p.footer());
 }
 
 console.log('\n== one sign-in, then REPORTS');

@@ -40,7 +40,8 @@ function acRefresh(){
  try{const t=document.getElementById('ttl');if(t&&t.classList.contains('on'))ttlShow(true)}catch(e){}   /* v2.75: HOME's CONTINUE card follows the account */
  try{document.querySelectorAll('.hsa').forEach(e=>{e.innerHTML=hsAcctInner()})}catch(e){}   /* v2.67: the line on HOME */
  try{document.querySelectorAll('.acw').forEach(e=>{const t=document.createElement('div');t.innerHTML=acRow();e.replaceWith(t.firstChild)})}catch(e){}
- try{if(UI.scr==='menu'&&(HOME.tab==='lg'||HOME.tab==='new'))renderHome()}catch(e){}}
+ try{if(UI.scr==='menu'&&(HOME.tab==='lg'||HOME.tab==='new'))renderHome()}catch(e){}
+ try{daRefresh()}catch(e){}}   /* v4.10: DELETE MY ACCOUNT follows the sign-in */
 /* ----- sign in / out ----- */
 const acErrText=e=>{const c=String(e&&e.code||'');
  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-cancelled')return'SIGN-IN WAS CANCELLED. NOTHING CHANGED.';

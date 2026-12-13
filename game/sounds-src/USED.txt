@@ -1,0 +1,18 @@
+Pixel Pigskin v4.18 (AMBIANCE PACK 1) - recorded sounds used, Dec 12, 2026 (Build chat)
+Each clip is cut, made mono, normalised, faded and encoded AAC 48 kbps (src\snd\*.m4a), then embedded in index.html as base64 (src\snd-data.js, made by src\mksnd.py).
+
+CLIP          FROM (file in this folder)                                                  CUT              LICENCE
+crowd (loop)  328623__timmyg62__college-football-game.wav (Freesound #328623, timmyg62)   3.5-16.5 s, 12 s loop with a 1 s crossfade   CC0 (*)
+cheer         397434__foolboymedia__crowd-cheer.wav (Freesound #397434, foolboymedia)     0-3.6 s          CC0 (*)
+roar          691975__bmadore__crowd-and-field-noise-...-mlb-baseball-stadium.wav (Freesound #691975, bmadore)   13.8-19.8 s (the home-run roar)   CC0 (*)
+groan         237684__quistard__football-crowd-near-miss-ooh-2-...wav (Freesound #237684, quistard)   1.6-5.2 s (the "ohhh")   CC0 (*)
+whistle       218318__splicesound__referee-whistle-blow-gymnasium.wav (Freesound #218318, splicesound)   0-0.45 s   CC0 (*)
+big0-2        kenney_impact-sounds\Audio\impactPunch_heavy_000-002.ogg (Kenney Impact Sounds 1.0)   whole, 90 Hz high-pass   CC0 (License.txt in the pack)
+thud0-2       kenney_impact-sounds\Audio\impactSoft_heavy_000-002.ogg (Kenney)            whole, 90 Hz high-pass   CC0
+slap          kenney_impact-sounds\Audio\impactGeneric_light_000.ogg (Kenney)             whole            CC0
+
+Not used: 274516__stomachache__stadium-crowd.wav (quieter and shorter than the college crowd), 39733__huubjeroen__noise01.aiff (87 MB; not needed).
+SET... HUT is made in code (no recording); a phone recording dropped here could replace it later.
+
+(*) The owner downloaded these from Freesound with the CC0 filter on (Planning chat, Dec 12). The Build chat could not open freesound.org from its workspace to re-check each page;
+    each clip's page is https://freesound.org/s/<number>/ if anyone wants to confirm. Kenney's licence file is in the pack.

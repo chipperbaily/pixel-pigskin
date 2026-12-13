@@ -1,5 +1,5 @@
-/* PIXEL PIGSKIN ENGINE 4.02 (engine.js, written by build.sh / engb.js; refactor stage 5). The game engine with no page.
-   Files: p1.js st.js sl.js tn.js cn.js pbk.js bh-head.js brain.js bh-tail.js lg-drive.js hp.js dc.js gs.js op.js p2.js p3.js ps.js pd.js pc.js df.js dfo.js eng.js. PPENGINE: newGame, step, INP, G, S, on, bot, selfTest. */
+/* PIXEL PIGSKIN ENGINE 4.24 (engine.js, written by build.sh / engb.js; refactor stage 5). The game engine with no page.
+   Files: p1.js st.js sl.js tn.js cn.js pbk.js bh-head.js brain.js bh-tail.js lg-drive.js hp.js dc.js gs.js op.js p2.js p3.js ps.js pd.js pc.js ro.js ors.js df.js rob.js tl.js ds.js dm.js dfo.js eng.js. PPENGINE: newGame, step, INP, G, S, on, bot, selfTest. */
 (function(root){'use strict';
 /* ----- headless stubs: the page the play code reaches for, as harmless no-ops (every element is a no-op object that absorbs any call) ----- */
 const STUB=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?(()=>0):k==="length"?0:k==="then"?undefined:STUB,apply:()=>undefined,construct:()=>({}),set:()=>true});   /* a screen name the play code calls: calls do nothing and return nothing */
@@ -29,7 +29,7 @@ let recPost=STUB;
 let pdaPost=STUB;
 /* ===== p1.js ===== */
 const IS_BETA=(typeof window!=='undefined'&&window.IS_BETA===true),LSB=(typeof window!=='undefined'&&window.LSB)||{pfx:'pixelPigskin.',stableKeys:()=>[],betaKeys:()=>[],copy:()=>0};   /* v3.75: set by the first script in head.html; a page without it (test harnesses) is stable */
-const APP_VERSION="4.02"; /* v4.02: defenders who cheat (df.js) */ /* was 4.01: */ /* v4.01: QB SNEAK no longer freezes the snap screen (p4.js) */ /* was 4.00: */ /* v4.00: play-level counters (tn.js), undercut picks (p2.js) */ /* was 3.99: */ /* v3.99: measured counters in TN_COUNTER (tn.js) */ /* was 3.98: */ /* v3.98: SHARE THE GAME (shg.js) */ /* was 3.97: */ /* v3.97: online version check in the lobby (ol.js) */ /* was 3.96: */ /* v3.96: COACH'S NOTE after each game (cn.js), counters in one table (tn.js TN_COUNTER) */ /* was 3.95: */ /* v3.95: AI recaps on (App Check reCAPTCHA Enterprise key) */ /* was 3.94: */ /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
+const APP_VERSION="4.24"; /* v4.24: BEHIND-THE-QB CAMERA (bq.js) */ /* was 4.23: */ /* v4.23: OFFLINE / ONLINE STATES (net.js) */ /* was 4.22: */ /* v4.22: AMBIANCE PACK 2 (amb.js) */ /* was 4.21: */ /* v4.21: SOUND SETTINGS (snd.js volumes, silent switch, duck) */ /* was 4.20: */ /* v4.20: MENU MUSIC (mus.js) */ /* was 4.19: */ /* v4.19: double moves + new plays (dm.js, Gameplay #66) */ /* was 4.18: */ /* v4.18: AMBIANCE PACK 1 (snd.js) */ /* was 4.17: */ /* v4.17: OFFENSE PLAYBOOK BY CONCEPT (ofx.js) */ /* was 4.16: */ /* v4.16: CAMERA MOMENTS (cm.js) */ /* was 4.15: */ /* v4.15: PLAY CAM (pcam.js) */ /* was 4.14: */ /* v4.14: REPLAY LAST PLAY + SAVE OR SEND (rpl.js) */ /* was 4.13: */ /* v4.13: TRAINING ROOM (trn.js) */ /* was 4.12: */ /* v4.12: Gameplay hand-off (rob.js, tl.js, ds.js: robber + trips rotation, blitz tells + 2nd-half plan, defensive personalities) + the scouting line (scout.js) */ /* was 4.11: */ /* v4.11: presentation (pres.js): start-up screen, crash screen, install card, welcome.html; CHECK hide fix */ /* was 4.10: */ /* v4.10: privacy and data (da.js): DELETE MY ACCOUNT, 13+, expires for TTL */ /* was 4.09: */ /* v4.09: smarter offense (ors.js): sit in the hole, OPTION routes, automatic HOT, CHECK */ /* was 4.08: */ /* v4.08: SINGLE WING (pd.js, pc.js, p2.js) */ /* was 4.07: */ /* v4.07: PLAYBOOK in every style (CASUAL basic view), SHOW QR CODE as a page layer */ /* was 4.06: */ /* v4.06: BASIC variants (COVER 1 rats, robber, okie; COVER 6; C1 BLITZ; C0; GOAL LINE), coach names (df.js, dc.js) */ /* was 4.05: */ /* v4.05: BASIC 15 defenses (df.js, dc.js) */ /* was 4.04: */ /* v4.04: read order on the play cards (ro.js) */ /* was 4.03: */ /* v4.03: LB CROWD, a third cheat (df.js) */ /* was 4.02: */ /* v4.02: defenders who cheat (df.js) */ /* was 4.01: */ /* v4.01: QB SNEAK no longer freezes the snap screen (p4.js) */ /* was 4.00: */ /* v4.00: play-level counters (tn.js), undercut picks (p2.js) */ /* was 3.99: */ /* v3.99: measured counters in TN_COUNTER (tn.js) */ /* was 3.98: */ /* v3.98: SHARE THE GAME (shg.js) */ /* was 3.97: */ /* v3.97: online version check in the lobby (ol.js) */ /* was 3.96: */ /* v3.96: COACH'S NOTE after each game (cn.js), counters in one table (tn.js TN_COUNTER) */ /* was 3.95: */ /* v3.95: AI recaps on (App Check reCAPTCHA Enterprise key) */ /* was 3.94: */ /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
 const chV=()=>(String(APP_VERSION)+(IS_BETA?'-beta':'')).slice(0,12);   /* v3.75: the version that play data and reports carry ('3.75-beta' from beta, so the admin page tells them apart; the rules already allow 12 characters) */
 /* v3.09 follows: */ /* v3.09: balance check fixes (43 defenses: alignments capped on the field, 1.5 yd separation, free-receiver pickup; ADVANCED only); v3.08: a BASIC / ADVANCED switch on CALL YOUR DEFENSE and BOOK > DEFENSE (the same S.dfx as SETTINGS) */
 /* v3.07 follows: */ /* v3.07: 43 DEFENSES: every scheme is one list of 11 players (DL 3 to 7), the 14 originals plus 29 new ones; SETTINGS > DEFENSE PLAYBOOK picks BASIC 14 or ADVANCED 43 (S.dfx); an info button on every defense card; new vector card pictures; banjo, green dog, GAP-8 and GOAL LINE 6-2 */
@@ -245,12 +245,15 @@ function bzSet(on){BZON=!!on;try{localStorage.setItem('pixelPigskin.buzz',on?'1'
 const bzCan=()=>{try{return typeof navigator.vibrate==='function'}catch(e){return false}};
 function buzz(p){try{if(!BZON||!bzCan()||(typeof G!=='undefined'&&G&&G.lv))return;navigator.vibrate(p)}catch(e){}}
 let ROARB=null;
-function roar(){if(muted)return;try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}
+function roar(){if(muted)return;try{if(sndRoar())return}catch(e){}   /* v4.18: the recorded roar (snd.js); this noise burst is its fallback */
+ try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}
  const sr=AC.sampleRate,n=Math.floor(sr*1.1);if(!ROARB){ROARB=AC.createBuffer(1,n,sr);const d=ROARB.getChannelData(0);let x=12345;for(let i=0;i<n;i++){x=(x*1103515245+12345)&0x7fffffff;d[i]=x/0x3fffffff-1}}
- const src=AC.createBufferSource();src.buffer=ROARB;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=.6;const g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.06,t+.45);g.gain.linearRampToValueAtTime(.0001,t+1.1);src.connect(f);f.connect(g);g.connect(AC.destination);src.start(t);src.stop(t+1.12)}catch(e){}}
+ const src=AC.createBufferSource();src.buffer=ROARB;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=.6;const g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.06,t+.45);g.gain.linearRampToValueAtTime(.0001,t+1.1);src.connect(f);f.connect(g);g.connect((()=>{try{return sndDest(0,0,'c')||AC.destination}catch(e){return AC.destination}})());src.start(t);src.stop(t+1.12)}catch(e){}}
 function sfx(n){try{if(OL.on)lkSfx(n)}catch(e){}if(muted)return;try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}
  const T={snap:[[200,.05]],throw:[[420,.08]],catch:[[660,.06],[880,.08]],tackle:[[110,.12,'sawtooth']],td:[[523,.1],[659,.1],[784,.25]],bad:[[160,.25,'square']],juke:[[740,.05]]}[n]||[];
- let t=AC.currentTime;for(const[f,d,ty]of T){const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d}}catch(e){}}
+ try{if(n==='snap'){sndHut();return}if(n==='tackle'&&AC.currentTime-SND.hitT<.25)return;if(n==='tackle'){sndHit(.35);return}}catch(e){}   /* v4.18: HUT on the snap, the tackle is the sized hit (snd.js; these beeps are the fallback) */
+ const out=(()=>{try{return sndDest(0,0)||AC.destination}catch(e){return AC.destination}})(),cv=n==='catch'?.03:.04;
+ let t=AC.currentTime;for(const[f,d,ty]of T){const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(cv,t+.006);g.gain.setValueAtTime(cv,t+Math.max(.007,d-.015));g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.01);t+=d}}catch(e){}}   /* v4.18: a quick fade on each note (no click), through the master and compressor */
 
 /* ---------- franchise / season ---------- */
 function mkOpp(name,lvl){const f=()=>clamp(Math.round((lvl+rnd(-1,1.3))*10)/10,2,9.8);let c;do{c=ri(0,7)}while(c===S.ci);return{name,off:f(),def:f(),ci:c}}
@@ -276,7 +279,8 @@ const UIM=new Set(['menu','look','help','xex','hub','post','season','stand','boo
 const SHD=new Set(['menu','look','help','xex','hub','stand','book','exh','coach','ros','gset']);
 const SHM={look:'menu',help:'menu',xex:'menu'}; /* v2.05: LOOK and HELP opened from TEAM and MORE are the home screen's #menu element, drawn inside the shell with their own screen ids (so the nav lights TEAM or MORE) */
 const UI={scr:'menu',ready:false,sh:true,bare:false,stS:false,hm:true}; /* v2.53: hm = the screen was opened from HOME (a plain header, no league menu); a league screen sets it false */
-function show(id){try{if(id)usgScr(id)}catch(e){}const el=SHM[id]||id;const was=UI.scr;['menu','hub','post','season','stand','book','half','exh','pd','pcs','dcs','coach','ros','gset','ol','ofs'].forEach(s=>$(s).classList.toggle('on',s===el));UI.scr=id||'';if(id==='hub'||id==='stand'||id==='coach'||id==='ros'){UI.hm=false;try{HS.home=false}catch(e){}}else if(id==='menu')UI.hm=true;try{ttlHide()}catch(e){}if(el!=='menu')czShClose(true);lnShown(el);if(id!=='stand')UI.stS=false;UI.sh=SHD.has(id);UI.bare=UI.sh&&UI.stS;shDraw();if(UI.ready)fit();try{nvBar();nvUpdNote()}catch(e){}try{if(OL.on)olBarSync()}catch(e){}
+function show(id){try{if(typeof shgClose==='function')shgClose()}catch(e){}   /* v4.07: the share card never stays on another screen */
+ try{if(id)usgScr(id)}catch(e){}const el=SHM[id]||id;const was=UI.scr;['menu','hub','post','season','stand','book','half','exh','pd','pcs','dcs','coach','ros','gset','ol','ofs'].forEach(s=>$(s).classList.toggle('on',s===el));UI.scr=id||'';if(id==='hub'||id==='stand'||id==='coach'||id==='ros'){UI.hm=false;try{HS.home=false}catch(e){}}else if(id==='menu')UI.hm=true;try{ttlHide()}catch(e){}if(el!=='menu')czShClose(true);lnShown(el);if(id!=='stand')UI.stS=false;UI.sh=SHD.has(id);UI.bare=UI.sh&&UI.stS;shDraw();if(UI.ready)fit();try{nvBar();nvUpdNote()}catch(e){}try{if(OL.on)olBarSync()}catch(e){}try{if(typeof ckDraw==='function')ckDraw()}catch(e){}try{if(id==='menu'||id==='xex'||id==='help')trnCleanup()}catch(e){}   /* v4.11: CHECK never stays over another screen (it showed over CALL A PLAY in v4.09) */
  try{if(id&&id!==was){const e=$(el);if(e)e.scrollTop=0;const sc2=document.scrollingElement;if(sc2)sc2.scrollTop=0}}catch(e){}}   /* v3.97: every screen opens at the top when it is switched to (bulletin #31) */
 
 function renderHub(){
@@ -297,7 +301,7 @@ function openExh(){
  <div class="card" style="flex:none;width:100%;max-width:40em"><h3>OPPONENT</h3><div class="row">${pick1}<button class="btn xs alt" data-ex="rnd">RANDOM</button></div><div class="row" style="margin-top:.9em">${persBtn('ex','data-ex="pers"')}</div>${scoutHtml(persRec(PERS.ex))}</div>
  <div class="card" style="flex:none;width:100%;max-width:40em"><h3>GAME SETTINGS</h3><div class="row"><span class="sm">${sc(`SITE:`)}</span>${[[true,'HOME'],[false,'AWAY'],[null,'NEUTRAL']].map(([v,t])=>`<button class="btn xs ${EXS.site===v?'sel':'alt'}" data-ex="s${v}">${t}</button>`).join('')}</div>
  <div class="sm" style="margin-top:.5em">${sc(`LEAGUE SETTINGS: LEVEL ${DIFF()} - ${S.flip!==false?'LEFT':'RIGHT'} - ${S.qLen}S. CHANGE THEM IN SETTINGS.`)}</div></div>
- ${gsRow()}<div class="row"><button class="btn" data-ex="go">KICK OFF</button></div>`; /* v2.01: no BACK, the nav is the way out */
+ ${typeof bqRow==='function'?'<div class="stg">'+bqRow()+'</div>':''}${gsRow()}<div class="row"><button class="btn" data-ex="go">KICK OFF</button></div>`;   /* v4.24: CAMERA SIDE | BEHIND QB */ /* v2.01: no BACK, the nav is the way out */
  show('exh')}
 function exhMake(){const x=EXS,L=S.lg;
  if(L){const t=L.teams[x.team];return{name:t.name,off:t.off,def:t.def,col:t.col,uni:lgUni(t),id:t.id}}
@@ -495,10 +499,13 @@ function cnFeat(d){try{if(!d)return null;const{R,M}=defRMZ(d);return tnDefTypes(
 function cnSnapO(type,sits,pn){try{if(!G||OL.on)return;G.cnP={s:'o',t:type,sits,los:G.los,pn:pn||''}}catch(e){}}
 function cnSnapD(feat,their,sits){try{if(!G)return;G.cnP={s:'d',t:feat,f:their,sits,los:G.los}}catch(e){}}
 function cnEnd(kind,x){try{const p=G&&G.cnP;if(!p)return;G.cnP=null;
- if(p.s==='o'){const d=G.def;p.f=cnFeat(d);if(d)p.d=d.id;if(G.tnPP&&G.tnPP===p.pn)p.pr=1;
-  {const c=G.chD,Ld=G.play&&G.play.land;if(c&&Ld){p.ch=G.chk;const yd=kind==='td'?100-p.los:(+x||p.los)-p.los,pk=kind==='int'||kind==='pick6';   /* v4.02: a defender cheated on this snap */
+ if(p.s==='o'){const d=G.def;p.f=cnFeat(d);if(d)p.d=d.card||d.id;if(G.tnPP&&G.tnPP===p.pn)p.pr=1;
+  if(G.chk==='L'&&G.chLB&&G.play){p.ch='L';const yd=kind==='td'?100-p.los:(+x||p.los)-p.los,pa=!!G.play.fz,pk=kind==='int'||kind==='pick6';   /* v4.03: LBs crowded the line on this snap */
+   if(G.play.type==='run'&&!pa&&kind!=='td'&&yd<=2)p.chi=1;else if(pa&&G.play.type==='pass'&&!pk&&kind!=='incomplete'&&kind!=='sack'&&kind!=='fumble'&&yd>=15)p.cho=1}
+  else {const c=G.chD,Ld=G.play&&G.play.land;if(c&&Ld){p.ch=G.chk;const yd=kind==='td'?100-p.los:(+x||p.los)-p.los,pk=kind==='int'||kind==='pick6';   /* v4.02: a defender cheated on this snap */
    const near=G.chk==='S'?Ld.x<=c.x0+2&&Math.abs(Ld.y-c.y0)<10:Math.abs(Ld.y-c.y0)<6,left=G.chk==='S'?Ld.x>c.x0:(Ld.y-c.y0)*G.chDy<0||Ld.x>c.x0+8;
-   if(pk&&near)p.chi=1;else if(!pk&&kind!=='incomplete'&&kind!=='sack'&&kind!=='fumble'&&yd>=15&&left)p.cho=1}}if(d&&typeof defRMZ==='function'){const r=defRMZ(d);p.sc=[d.fam||DC_FAM[d.id],d.hi|0,r.R,r.M]}}
+   if(pk&&near)p.chi=1;else if(!pk&&kind!=='incomplete'&&kind!=='sack'&&kind!=='fumble'&&yd>=15&&left)p.cho=1}}if(typeof robNote==='function')robNote(p,kind,x);if(typeof tlNote==='function')tlNote(p,kind,x);   /* v4.11: tells, and the area / half for the halftime plan (tl.js) */   /* v4.10: robber and trips rotation (rob.js) */
+  if(d&&typeof defRMZ==='function'){const r=defRMZ(d);p.sc=[d.fam||DC_FAM[d.id],d.hi|0,r.R,r.M]}}
  const to=kind==='int'||kind==='pick6'||kind==='fumble',td=kind==='td';
  p.y=td?Math.max(0,Math.round(100-p.los)):to||kind==='incomplete'?0:Math.round((+x||p.los)-p.los);p.k=td?'td':to?'to':kind==='sack'?'sack':kind==='incomplete'?'inc':'';
  if(!p.f)return;const L=G.cnL||(G.cnL=[]);if(L.length<CN.cap)L.push(p)}catch(e){}}
@@ -541,10 +548,21 @@ function coachNote(g,win,half){try{
   if(good){const[t,f]=good.k.split('|');
    out.work=side==='o'?{k:'work',key:t,text:`Your ${TN_COUNTER.OW[t]} averaged ${cnF1(cnAvg(good.a))} yards against ${TN_COUNTER.DW[f]}. Keep using them.`,try:null}
     :{k:'work',key:t,text:`When you ${CN_DW[t]}, their ${TN_COUNTER.OW[f]||'plays'} got only ${cnF1(cnAvg(good.a))} yards a play. Keep it up.`,try:null}}}
+ /* v4.10: the robber and the trips rotation (rob.js): one snap is enough, like the cheats below (which win when both happened) */
+ if(side==='o'){const ro=L.find(e=>e.rb==='o'),ri=L.find(e=>e.rb==='i'),to=L.find(e=>e.rt==='o'),ti=L.find(e=>e.rt==='i');
+  if(to)out.work={k:'work',key:'ROT',text:'They rotated to your trips, and you went backside.',try:null};else if(ro)out.work={k:'work',key:'ROB',text:'You read past the robber to your #2 and #3 reads.',try:null};
+  if(ri)out.hurt={k:'hurt',key:'ROB',text:'A robber sat on your first read and took it away. When the middle defender jumps #1, look to #2.',try:'LOOK TO #2 WHEN A ROBBER SITS ON YOUR FIRST READ'};
+  else if(ti)out.hurt={k:'hurt',key:'ROT',text:'They rotated to your trips and your throws to that side went nowhere. When the safety rotates over, throw backside.',try:'THROW BACKSIDE WHEN THEY ROTATE TO YOUR TRIPS'}}
+ /* v4.11: blitz tells (tl.js) */
+ if(side==='o'){const o=L.find(e=>e.tl==='o'),i=L.find(e=>e.tl==='i'),b=L.find(e=>e.tl==='b');
+  if(o)out.work={k:'work',key:'TELL',text:'You read their blitz and beat it.',try:null};
+  if(i)out.hurt={k:'hurt',key:'TELL',text:'They showed blitz and got there. When a defender walks up into a gap, check to a screen or HOT.',try:'CHECK TO A SCREEN OR HOT WHEN THEY SHOW BLITZ'};
+  else if(b)out.hurt={k:'hurt',key:'TELL',text:'They showed blitz and backed out, and your check lost yards. If both safeties stay deep, it may be a bluff.',try:'TRUST THE BLUFF WHEN BOTH SAFETIES STAY DEEP'}}
  /* v4.02: a defender who cheated: beaten in the space he left (what worked) or a pick near him (what hurt) */
- if(side==='o'){const CW={S:'a safety cheating up',C:'a corner cheating inside'},o1=L.find(e=>e.cho),i1=L.find(e=>e.chi);
+ if(side==='o'){const CW={S:'a safety cheating up',C:'a corner cheating inside',L:'linebackers crowding the line'},o1=L.find(e=>e.cho),i1=L.find(e=>e.chi);
   if(o1)out.work={k:'work',key:'CH'+o1.ch,text:`You made them pay for ${CW[o1.ch]}.`,try:null};
-  if(i1)out.hurt={k:'hurt',key:'CH'+i1.ch,text:i1.ch==='S'?'You threw a pick in front of a safety cheating up. When he creeps up, go deep over him.':'You threw a pick near a corner cheating inside. When he cheats in, throw outside or deep on him.',try:i1.ch==='S'?'DEEP OVER A SAFETY CHEATING UP':'OUTSIDE OF A CORNER CHEATING INSIDE'}}
+  if(i1)out.hurt={k:'hurt',key:'CH'+i1.ch,text:i1.ch==='L'?'They crowded the line with linebackers and your runs went nowhere. When they crowd, try play-action.':i1.ch==='S'?'You threw a pick in front of a safety cheating up. When he creeps up, go deep over him.':'You threw a pick near a corner cheating inside. When he cheats in, throw outside or deep on him.',try:i1.ch==='L'?'PLAY-ACTION WHEN THE LINEBACKERS CROWD':i1.ch==='S'?'DEEP OVER A SAFETY CHEATING UP':'OUTSIDE OF A CORNER CHEATING INSIDE'}}
+ if(side==='o'&&!out.read&&typeof dsNote==='function'){const ds=dsNote(L);if(ds&&(!out[ds.k]||(ds.k==='work'&&TN_OFF.includes(out.work.key))))out[ds.k]=ds}   /* v4.12: did I attack their style (ds.js): over the plain 'what worked', never over a robber / rotation / tell / cheat line */
  const order=win===true?['work','read','hurt']:['read','hurt','work'];
  const f=order.map(k=>out[k]).filter(Boolean).slice(0,2);if(!f.length)return null;
  return{f,text:f.map(x=>x.text).join(' ')}}catch(e){return null}}
@@ -555,11 +573,11 @@ function cnPlayRead(L){try{const c={};for(const e of L)if(e.pr)c[e.pn]=(c[e.pn]|
  return{k:'read',key:'P:'+P,text:`They sat on your ${P} with ${dn}.`+(alt.length?` ${alt.join(' or ')} ${alt.length>1?'beat':'beats'} ${dn}.`:''),try:alt.length?`${alt.join(' OR ')} ${alt.length>1?'BEAT':'BEATS'} ${dn}`:null}}catch(e){return null}}
 const cnDefName=id=>{try{const d=DEFD.find(x=>x.id===id);return d?String(d.name).toUpperCase():String(id).toUpperCase()}catch(e){return String(id)}};
 /* up to 2 plays in my book (not P) whose PLAY_HURTS has the defense */
-function cnBeats(id,P){const o=[];try{const book=(S&&Array.isArray(S.plays)?S.plays:null)||pbList()||[];for(const p of book){const n=p&&p.name;if(!n||n===P||o.includes(n))continue;const h=PLAY_HURTS[n];if(h&&h.includes(id))o.push(n);if(o.length>=2)break}}catch(e){}return o}
+function cnBeats(id,P){const o=[];try{const book=(S&&Array.isArray(S.plays)?S.plays:null)||pbList()||[];for(const p of book){const n=p&&p.name;if(!n||n===P||o.includes(n))continue;const h=PLAY_HURTS[n];if(h&&(h.includes(id)||(!dfxAdv()&&h.some(q=>dfBasicId(q)===id))))o.push(n);if(o.length>=2)break}}catch(e){}return o}
 /* the halftime TRY: line, from the best finding with advice so far (or null) */
 function cnTryLine(g){const n=coachNote(g,null,true);if(!n)return null;const x=n.f.find(q=>q.try);return x?'TRY: '+x.try+'.':null}
 /* the AI's coach part, checked: under 300 characters and naming the finding's call type or family; else null (the template note stays) */
-const CN_KEYW={CHS:/safet/i,CHC:/corner/i,SHORT:/short|quick/i,MIDDLE:/middle/i,LONG:/deep/i,SCREEN:/screen/i,RUN:/run/i,MAX:/protect/i,BLITZ:/blitz|pressure/i,TWO:/two|deep|safet/i,MAN:/\bman\b/i,ZONE:/zone/i,PREVENT:/prevent/i};
+const CN_KEYW={DS:/blitz|zone|\bman\b|box|disguis|style|scout|defen/i,TELL:/blitz|bluff|check/i,ROB:/robber|first read|#2/i,ROT:/rotat|trips|backside/i,CHS:/safet/i,CHC:/corner/i,CHL:/linebacker|crowd|play-action/i,SHORT:/short|quick/i,MIDDLE:/middle/i,LONG:/deep/i,SCREEN:/screen/i,RUN:/run/i,MAX:/protect/i,BLITZ:/blitz|pressure/i,TWO:/two|deep|safet/i,MAN:/\bman\b/i,ZONE:/zone/i,PREVENT:/prevent/i};
 function cnCheck(t,n){if(typeof t!=='string')return null;t=t.replace(/[*#_`]/g,'').trim();if(t.length<20||t.length>=300||!n)return null;
  return n.f.some(x=>x.key&&x.key.slice(0,2)==='P:'?t.toUpperCase().includes(x.key.slice(2)):CN_KEYW[x.key]&&CN_KEYW[x.key].test(t))?t:null}
 
@@ -1406,7 +1424,7 @@ function spdLoad(){spdLoaded=true;try{const o=JSON.parse(localStorage.getItem(SP
  else if(o&&o.v===1&&typeof o.s==='string'&&Object.prototype.hasOwnProperty.call(SPD_OLDN,o.s))spdN=SPD_OLDN[o.s]}catch(e){}}
 /* v3.07: DEFENSE PLAYBOOK. S.dfx 'basic' (default: the 14 classic defenses) or 'advanced' (all 43). It decides which defenses the CALL YOUR DEFENSE cards show (the drive cards and DEFENSE ONLY) and which ones the computer picks from. Online games always play BASIC (the room state has no key for it). */
 function dfxRow(){const adv=!!S&&S.dfx==='advanced';
- return stRow('dfxw','DEFENSE PLAYBOOK',[['basic','BASIC 14'],['advanced','ADVANCED '+DEFD.length]].map(x=>`<button class="btn xs ${(x[0]==='advanced')===adv?'sel':'alt'}" data-dfx="${x[0]}" aria-pressed="${(x[0]==='advanced')===adv}">${x[1]}</button>`).join(''),'BASIC IS THE 14 CLASSIC DEFENSES. ADVANCED ADDS 29 MORE. ADVANCED ISN\'T STRONGER, JUST MORE CHOICES. ONLINE GAMES USE BASIC.')}
+ return stRow('dfxw','DEFENSE PLAYBOOK',[['basic','BASIC '+DEF_BASIC.length],['advanced','ADVANCED '+DEFD.length]].map(x=>`<button class="btn xs ${(x[0]==='advanced')===adv?'sel':'alt'}" data-dfx="${x[0]}" aria-pressed="${(x[0]==='advanced')===adv}">${x[1]}</button>`).join(''),'BASIC IS THE 14 CLASSIC DEFENSES. ADVANCED ADDS 29 MORE. ADVANCED ISN\'T STRONGER, JUST MORE CHOICES. ONLINE GAMES USE BASIC.')}
 /* v3.18: DEFAULT CALL. S.dcall 'SUGGESTED' (default: each snap starts with suggestion 1), 'RANDOM', or 'KEEP' (KEEP LAST: the last pick stays, as before v3.18). Part of the save. */
 const DCL=[['SUGGESTED','SUGGESTED'],['RANDOM','RANDOM'],['KEEP','KEEP LAST']];
 function dcallRow(){const m=cdMode();return stRow('cdw','DEFAULT CALL',DCL.map(x=>`<button class="btn xs ${x[0]===m?'sel':'alt'}" data-dcall="${x[0]}" aria-pressed="${x[0]===m}">${x[1]}</button>`).join(''),'WHAT A SNAP STARTS WITH. SUGGESTED = THE TOP PLAY THE GAME RECOMMENDS FOR THE DOWN AND DISTANCE (THE TOP OF THE CALL SHEET): JUST SNAP AND KEEP PLAYING. RANDOM IS A RANDOM PLAY. KEEP LAST KEEPS THE PLAY YOU PICKED LAST. A PLAY YOU TAP COUNTS FOR THAT SNAP ONLY (EXCEPT WITH KEEP LAST).')}
@@ -1483,7 +1501,7 @@ const FL_KEY='pixelPigskin.fieldlook',FL_NAMES=['CLEAN','WORN'],FM_NAMES=['NONE'
 let flCur=0,flMid=3,flEz=0,flWx=0,flLoaded=false;
 const flIn=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
 function flLoad(){flLoaded=true;try{const o=JSON.parse(localStorage.getItem(FL_KEY)||'null');
- if(o&&o.v===2){if(flIn(o.look,2))flCur=o.look;if(flIn(o.mid,5))flMid=o.mid;if(flIn(o.ez,6))flEz=o.ez;if(flIn(o.wx,3))flWx=o.wx}
+ if(o&&o.v===2){if(flIn(o.look,2))flCur=o.look;if(flIn(o.mid,5))flMid=o.mid;if(flIn(o.ez,6))flEz=o.ez;if(flIn(o.wx,4))flWx=o.wx}   /* v4.22: wx 3 = SNOW */
  else if(o&&o.v===1&&(o.look===0||o.look===1||o.look===2)){flCur=o.look?1:0;flMid=o.look===2?1:3;flWrite()} /* v2.90: the three old looks keep their exact look */
  }catch(e){}}
 function flWrite(){try{localStorage.setItem(FL_KEY,JSON.stringify({v:2,look:flCur,mid:flMid,ez:flEz,wx:flWx}))}catch(e){}}
@@ -1496,13 +1514,14 @@ function flRow(){const k=flGet(),m=flMidGet(),e=flEzGet(),w=flWxGet();
  return stRow('flw','FIELD LOOK',flBtns(FL_NAMES,k,'fl'),'THE FIELD YOU PLAY ON. CLEAN IS THE NORMAL TURF. WORN ADDS WORN GRASS DOWN THE MIDDLE AND ALONG THE SIDELINES. TAKES EFFECT AT ONCE.')
  +stRow('fmw','MIDFIELD',flBtns(FM_NAMES,m,'fm'),'WHAT IS PAINTED AT MIDFIELD, FAINT. STAR IS THE RING AND STAR THE FIELD ALWAYS HAD. MONOGRAM AND SHIELD USE YOUR TEAM COLORS.')
  +stRow('few','END ZONE',flBtns(FE_NAMES,e,'fe'),'THE PATTERN IN THE END ZONES. EACH END ZONE KEEPS ITS TEAM COLORS.')
- +stRow('fww','WEATHER',flBtns(FX_NAMES,w,'fx'),'LIGHT RAIN: DARKER, WETTER TURF AND FALLING STREAKS. RANDOM RAINS ABOUT 1 GAME IN 4, DECIDED AT KICKOFF. IT ONLY CHANGES THE LOOK.')}
+ +stRow('fww','WEATHER',[[0,'OFF'],[1,'RAIN'],[3,'SNOW'],[2,'RANDOM']].map(([i,n])=>`<button class="btn xs ${i===w?'sel':'alt'}" data-fx="${i}" aria-pressed="${i===w}">${n}</button>`).join(''),'RAIN: DARKER, WETTER TURF AND FALLING STREAKS. SNOW: A LIGHT DUSTING AND A FEW FLAKES (LOOKS ONLY). RANDOM: ABOUT 1 GAME IN 4 HAS WEATHER, DECIDED AT KICKOFF (IN A LEAGUE, SNOW LATE IN THE SEASON AND IN THE PLAYOFFS).')
+ +(typeof ambRows==='function'?ambRows():'')}   /* v4.22: SNOW (wx 3) and the NIGHT GAMES / SHOWS rows (amb.js) */
 function flSync(){try{const set=(sel,att,k)=>document.querySelectorAll(sel+' [data-'+att+']').forEach(b=>{const v=+b.getAttribute('data-'+att)===k;b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')});
  set('.flw','fl',flGet());set('.fmw','fm',flMidGet());set('.few','fe',flEzGet());set('.fww','fx',flWxGet())}catch(e){}}
 function flSet(v){if(!flLoaded)flLoad();flCur=v===1?1:0;flWrite();flSync()}
 function flSetMid(v){if(!flLoaded)flLoad();flMid=flIn(v,5)?v:3;flWrite();flSync()}
 function flSetEz(v){if(!flLoaded)flLoad();flEz=flIn(v,6)?v:0;flWrite();flSync()}
-function flSetWx(v){if(!flLoaded)flLoad();flWx=flIn(v,3)?v:0;flWrite();flSync()}
+function flSetWx(v){if(!flLoaded)flLoad();flWx=flIn(v,4)?v:0;flWrite();flSync()}
 document.addEventListener('click',e=>{try{const t=e.target.closest;if(!t)return;let b=e.target.closest('[data-fl]');if(b)return flSet(+b.dataset.fl);b=e.target.closest('[data-fm]');if(b)return flSetMid(+b.dataset.fm);b=e.target.closest('[data-fe]');if(b)return flSetEz(+b.dataset.fe);b=e.target.closest('[data-fx]');if(b)flSetWx(+b.dataset.fx)}catch(x){}});
 /* ----- PARK VIEW, v2.20. A per-device preference in localStorage 'pixelPigskin.parkview' = {v:1,on:0|1}. Default OFF since v2.74 (the short zoomed-out look at the park before the game and when the ball changes hands, p4.js, is now opt-in). Missing, unreadable or unknown = OFF.
    If storage is blocked or full the choice stays in memory. Never part of a save, backup code, export, cloud copy or report. It only changes what is drawn and how long the game waits: G is not touched. ----- */
@@ -1525,6 +1544,8 @@ const V240={to:{key:'pixelPigskin.timeouts',cls:'tow',label:'TIMEOUTS',cur:1,ld:
  ar:{key:'pixelPigskin.airecap',cls:'aiw',label:'AI RECAPS',   /* v3.97: key ar (was ai, which the settings' short lines use for COMPUTER TEAMS IMPROVE) */cur:1,ld:false,note:'AFTER A GAME OR A SEASON, A RECAP IS ALWAYS SHOWN. WHEN THIS IS ON AND YOU ARE ONLINE, AI WRITES IT FROM THE GAME\'S STATS (UP TO 20 A DAY). ONLY THE STATS AND TEAM AND PLAYER NAMES ARE SENT. OFF: THE GAME WRITES IT ITSELF, NOTHING IS SENT.'},
  /* v3.96: COACH'S NOTES, default ON: after a game, a card says what beat you and what to try (cn.js) */
  cn:{key:'pixelPigskin.coach',cls:'cnw',label:"COACH'S NOTES",cur:1,ld:false,note:"AFTER EACH GAME, A NOTE SAYS WHAT BEAT YOU AND WHAT TO TRY, FROM THAT GAME'S PLAYS. AT HALFTIME, A TRY: LINE."},
+ /* v4.04: SHOW READ ORDER, default ON: the QB's read order (1, 2, 3, HOT, CK) on the play cards, the call sheet line, the designer and, in CASUAL, over the receivers (ro.js) */
+ ro:{key:'pixelPigskin.readorder',cls:'rdw',label:'SHOW READ ORDER',cur:1,ld:false,note:'THE PLAY CARDS SHOW WHERE THE QB LOOKS: 1, 2, 3 IN ORDER, HOT = THE QUICK THROW AGAINST A BLITZ, CK = THE CHECK-DOWN. ALSO IN THE PLAYBOOK DESIGNER.'},
  cb:{key:'pixelPigskin.cbhelp',cls:'cbw',label:'COLOR HELP',cur:0,ld:false,note:'FOR RED-GREEN COLOR BLINDNESS. WHEN ON, YOUR PLAYERS WEAR A THIN WHITE RING AROUND THE HELMET, SO YOU CAN TELL YOUR TEAM WITHOUT THE COLORS. THE JERSEY CLASH CHECK ALWAYS LOOKS AT THE COLORS AS A RED-GREEN COLOR-BLIND PLAYER SEES THEM TOO.'}};
 function v24Load(k){const o=V240[k];o.ld=true;try{const j=JSON.parse(localStorage.getItem(o.key)||'null');if(j&&j.v===1&&(j.on===0||j.on===1))o.cur=j.on}catch(e){}}
 function v24On(k){const o=V240[k];if(!o.ld)v24Load(k);return o.cur===1}
@@ -1583,14 +1604,14 @@ function confetti(){if(RM())return;const e=$('cf');if(!e||!G)return;const cols=[
  for(let i=0;i<40;i++){CFX=(CFX*1103515245+12345)&0x7fffffff;const r=CFX/0x7fffffff;CFX=(CFX*1103515245+12345)&0x7fffffff;const r2=CFX/0x7fffffff,d=document.createElement('i');d.style.left=Math.round(W0*(.1+.8*r))+'px';d.style.background=cols[i%cols.length];e.appendChild(d);
   try{d.animate([{transform:'translate('+Math.round((r2-.5)*60)+'px,'+Math.round(H0*.12)+'px)',opacity:1},{transform:'translate('+Math.round((r2-.5)*180)+'px,'+Math.round(H0*(.55+.4*r))+'px) rotate('+Math.round(r*540)+'deg)',opacity:0}],{duration:900+Math.round(r2*300),easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'})}catch(x){}}
  setTimeout(()=>{try{e.textContent=''}catch(x){}},1300)}
-const stGroup=()=>`<div class="stg"><div class="sm stt">SETTINGS</div>${spdRow()}${dcRow()}${dfxRow()}${dcallRow()}${dtRow()}${recRow()}${pdaRow()}${rtRow()}${upRow()}${zlRow()}${afRow()}${flRow()}${pvRow()}${v24Row('to')}${v24Row('hx')}${v24Row('sn')}${sndRow()}${bzRow()}${sqRow()}${thRow()}</div>`;
+const stGroup=()=>`<div class="stg"><div class="sm stt">SETTINGS</div>${spdRow()}${dcRow()}${dfxRow()}${dcallRow()}${dtRow()}${recRow()}${pdaRow()}${rtRow()}${upRow()}${zlRow()}${afRow()}${flRow()}${(typeof bqRow==='function'&&typeof G!=='undefined'&&G&&G.exh&&!G.online)?bqRow():''}${pvRow()}${v24Row('to')}${v24Row('hx')}${v24Row('sn')}${sndRow()}${fxRow()}${crowdRow()}${musRow()}${silRow()}${bzRow()}${sqRow()}${thRow()}</div>`;
 const stSync=()=>{recSync();spdSync();dcSync();dfxSync();dtSync();upSync();zlSync();afSync();flSync();pvSync();v24Sync();sndSync();bzSync();sqSync();thSync()};
 /* ----- the ? overlay ----- */
 const HP={on:false};
 /* v2.49 HOW TO PLAY CARDS: ONE function builds the cards for the HELP tab (hm.js hmHelp) and the in-game MENU > HOW TO PLAY panel (below), so the two never differ. where = 'MENU' (in a game), 'MORE' (the shell) or '' (the home screen, where the settings follow right below). Text only; the controls are the v2.46 ones. */
 function hpCards(where){const K=s=>keyOn()?s:'';   /* v3.37: key hints only on a device with a real keyboard (or after a key was pressed) */
  const C=[['P','PASS',`DRAG THE QB BACK AND LET GO. PULL AWAY FROM WHERE YOU WANT THE BALL TO GO. THE RING SHOWS WHERE IT LANDS: GREEN = OPEN, YELLOW = TIGHT, RED = COVERED. TO CANCEL, LET GO NEAR WHERE YOU STARTED. THE NUMBERS ARE YOUR RECEIVERS: TAP ONE TO THROW TO HIM${K(' (OR PRESS 1-5 ON A KEYBOARD)')}; THE BULLET BUTTON${K(' (OR B)')} THROWS HARDER.`],
- ['R','RUN',`TAP THE RB, THEN SWIPE UP OR DOWN TO STEER AND KEEP YOUR FINGER DOWN. TAP THE JUKE BUTTON${K(' (OR SPACE)')} TO DODGE. TAP THE CORNER BUTTON${K(' (OR PRESS C)')} TO CALL A PLAY; YOUR CALL STAYS UNTIL YOU CHANGE IT. DEFENSES CAN SLANT THEIR LINE NOW: IF THEY KEEP BEATING YOU TO ONE SIDE, RUN THE OTHER WAY. TWO NEW RUN PLAYS: POWER (A GUARD PULLS AND LEADS THROUGH THE HOLE) AND QB SNEAK (THE SUREST YARD IN FOOTBALL, BUT A STACKED LINE CAN STOP IT). NEW PLAYERS GET A BOX COUNT BEFORE RUN PLAYS AND A HEADS-UP WHEN THE DEFENSE MIGHT SLANT; AFTER EVERY RUN YOU SEE IF THEIR LINE SLANTED INTO IT OR AWAY.`],
+ ['R','RUN',`TAP THE RB, THEN SWIPE UP OR DOWN TO STEER AND KEEP YOUR FINGER DOWN. TAP THE JUKE BUTTON${K(' (OR SPACE)')} TO DODGE. TAP THE CORNER BUTTON${K(' (OR PRESS C)')} TO CALL A PLAY; YOUR CALL STAYS UNTIL YOU CHANGE IT. DEFENSES CAN SLANT THEIR LINE NOW: IF THEY KEEP BEATING YOU TO ONE SIDE, RUN THE OTHER WAY. TWO NEW RUN PLAYS: POWER (A GUARD PULLS AND LEADS THROUGH THE HOLE) AND QB SNEAK (THE SUREST YARD IN FOOTBALL, BUT A STACKED LINE CAN STOP IT). NEW PLAYERS GET A BOX COUNT BEFORE RUN PLAYS AND A HEADS-UP WHEN THE DEFENSE MIGHT SLANT; AFTER EVERY RUN YOU SEE IF THEIR LINE SLANTED INTO IT OR AWAY. IN ALL PLAYS: SINGLE WING, A DIRECT SNAP TO A DEEP TAILBACK WHO FOLLOWS TWO LEAD BACKS AND A PULLING GUARD OFF TACKLE.`],
  ['K','KICK',`PULL DOWN FROM ANYWHERE: PULL FARTHER FOR MORE POWER. STRAIGHT DOWN AIMS STRAIGHT; PULL SIDEWAYS TO AIM (PULLING LEFT AIMS RIGHT). THE WIND ARROW SHOWS HOW THE WIND PUSHES THE BALL. AFTER A TOUCHDOWN: KICK FOR 1 POINT OR GO FOR 2.`],
  ['4','4TH DOWN',`TAP THE CORNER BUTTON: PUNT, FIELD GOAL (ONLY WHEN IN YOUR KICKER'S RANGE) OR GO FOR IT. THE % IS FOR A GOOD KICK. PAST MIDFIELD, PUNT SHORT DROPS THE BALL INSIDE THEIR 14 WITH NO RETURN. HOLD THE PULL TOO LONG AND THE KICK CAN BE BLOCKED. THE DEFENSE SOMETIMES SENDS EVERYONE: A FAKE BEATS THAT. YOU CAN ALSO DRAG THE QB OR TAP THE RB TO GO FOR IT. IN THE LAST 30 SECONDS OF A HALF YOU CAN KICK A FIELD GOAL ON ANY DOWN.`],
  ['D','DEFENSE',`WHEN THE OTHER TEAM HAS THE BALL THE COMPUTER PLAYS THE DRIVE. TURN ON CALL YOUR DEFENSE IN SETTINGS TO PICK A SCHEME BEFORE EACH DRIVE. WHEN YOU DEFEND EVERY SNAP (DEFENSE ONLY, OR A FRIEND ONLINE), SLANT YOUR LINE TO GUESS WHERE THE RUN IS GOING.`]];
@@ -1722,8 +1743,15 @@ const DC_HINT={c1:'Tight man, one deep safety',c3:'Deep balls, few blitzers',t2:
  b1:'5 rush, man behind one safety',fz:'Zone blitz: 5 rush, 3 deep',six:'6 rushers, risky vs quick throws',sb:'A safety rushes for quick pressure',bear:'Crowds the line to stop the run'};
 const dcHint=d=>d.nw&&d.best?String(d.best).replace(/\.$/,''):DC_HINT[d.id]||('Best vs '+String(dcTags(d.id)[0]).toLowerCase());
 let dcSug=null;
+/* v4.05: three tags on every card, computed from the scheme: DEEP (safeties deep at the snap, d.hi), MAN / ZONE / MIX (the underneath coverers, deep zones not counted: twice as many of one kind names it, else MIX), RUSH 3 / 4 / 5 / 6+ */
+function dcChips(d){try{let man=0,zon=0;for(const s of d.p){const a=s.as;if(!a)continue;if(a.m!=null||a.mn!=null||a.bj!=null||a.gd!=null)man++;else{const z=a.z||a.zr||a.dp;if(z&&z[0]<15)zon++}}
+ const r=dfRush(d);return['DEEP '+(d.hi|0),man>=2*zon?'MAN':zon>=2*man?'ZONE':'MIX','RUSH '+(r>=6?'6+':r)]   /* a lone rat or robber in man, or one man defender in zone, keeps the main name */}catch(e){return[]}}
+const DC_FLAVOR={c2:'Sometimes they play it as TAMPA 2: the middle linebacker runs down the deep middle.',fz:'Sometimes it comes as a SAFETY BLITZ off the edge.',
+ c1:'Sometimes: COVER 1 RAT, NOSE RAT, a ROBBER, OKIE.',c6:'Sometimes it follows the hash, or comes from a MINT front.',b1:'Sometimes the ends drop into coverage.',c0:'Sometimes two linebackers MUG the A gaps.',gl62:'Sometimes a GAP-8 front.'};
+/* v4.06: the names coaches use (BASIC and ADVANCED cards) */
+const DC_ALSO={c1:'MAN FREE',c0:'ZERO, ALL-OUT',c3:'THREE DEEP',c4:'QUARTERS',c6:'QUARTER-QUARTER-HALF',fz:'ZONE BLITZ, FIRE 3',drop8:'RUSH 3, DIME DROP',c2m:'2-MAN UNDER',bear:'46 BEAR',pv:'DIME PREVENT'};
 function dcCard(d,gt){const on=DC.sel===d.id,sg=dcSug===defId(d.id);   /* v3.65: gt = the group's name, a small tag on the first card of each group (shown on short landscape screens instead of the group heading) */
- return`<div class="dcx"><button class="btn alt dcc${on?' on':''}${sg?' sug':''}${gt?' gt':''}" data-dc="${d.id}" aria-pressed="${on}">${gt?'<em class="dcgt">'+gt+'</em>':''}${sg?'<em class="dcsg">AUTO PICK</em>':''}<i class="dcpic" aria-hidden="true">${dcSvg(d)}</i><b title="${hmEsc(d.name)}">${d.name}</b><span class="dch" title="${hmEsc(dcHint(d))}">${hmEsc(dcHint(d))}</span></button><button type="button" class="dci" data-dci="${d.id}" aria-label="${hmEsc(d.name)}: what it does"><i aria-hidden="true">i</i></button></div>`}
+ return`<div class="dcx"><button class="btn alt dcc${on?' on':''}${sg?' sug':''}${gt?' gt':''}" data-dc="${d.id}" aria-pressed="${on}">${gt?'<em class="dcgt">'+gt+'</em>':''}${sg?'<em class="dcsg">AUTO PICK</em>':''}<i class="dcpic" aria-hidden="true">${dcSvg(d)}</i><b title="${hmEsc(d.name)}">${d.name}</b><span class="dch" title="${hmEsc(dcHint(d))}">${hmEsc(dcHint(d))}</span><span class="dctg">${dcChips(d).map(t=>`<i>${t}</i>`).join('')}</span>${DC_ALSO[d.id]?`<span class="dcak">${DC_ALSO[d.id]}</span>`:''}</button><button type="button" class="dci" data-dci="${d.id}" aria-label="${hmEsc(d.name)}: what it does"><i aria-hidden="true">i</i></button></div>`}
 /* v3.22: a card shows only the name, the picture and one line (BEST VS); the rest (BEST VS / WEAK VS, what it does, best and weak against) is here. */ /* v3.07: the info panel of a card (name, family, personnel, rush count, then WHAT, BEST AGAINST, WEAK AGAINST). A real button on each card opens it; CLOSE or Escape shuts it. The 14 originals show their one-line text and their BEST VS / WEAK VS tags. */
 const DC_FN={Z:'ZONE',M:'MAN',P:'PRESSURE',B:'BEAR / GOAL LINE',V:'PREVENT'};
 let dciFrom=null;
@@ -1733,7 +1761,7 @@ function dciOpen(id,from){const d=DEFD.find(x=>x.id===defId(id));if(!d)return;dc
  const t=dcTags(d.id),gd=d.p.some(s=>s.as&&s.as.gd!=null),r=dfRush(d),what=d.nw?d.what:(d.tx||''),best=d.nw?d.best:t[0],weak=d.nw?d.weak:t[1];
  const row=(a,b)=>`<div class="dcir"><span>${sc(a)}</span><b>${sc(b)}</b></div>`;
  const e=document.createElement('div');e.id='dcip';e.className='dcip';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label',d.name+' info');
- e.innerHTML=`<div class="dcib"><h2>${hmEsc(d.name)}</h2>${row('FAMILY',DC_FN[d.fam]||'')}${row('PERSONNEL',dfPers(d)+': '+d.p.filter(s=>s.r==='DL').length+' LINE, '+d.p.filter(s=>s.r==='LB').length+' LINEBACKERS, '+d.p.filter(s=>s.r==='DB').length+' BACKS')}${row('RUSH',gd?r+' OR '+(r+1):String(r))}${d.nw?row('BEST VS',t[0])+row('WEAK VS',t[1]):''}<div class="dcit"><h3>${sc('WHAT IT DOES')}</h3><p>${d.nw?hmEsc(what):sc(what)}</p><h3>${sc('BEST AGAINST')}</h3><p>${d.nw?hmEsc(best):sc(best)}</p><h3>${sc('WEAK AGAINST')}</h3><p>${d.nw?hmEsc(weak):sc(weak)}</p></div><button type="button" class="btn dcic" data-dcic>CLOSE</button></div>`;
+ e.innerHTML=`<div class="dcib"><h2>${hmEsc(d.name)}</h2>${row('FAMILY',DC_FN[d.fam]||'')}${row('PERSONNEL',dfPers(d)+': '+d.p.filter(s=>s.r==='DL').length+' LINE, '+d.p.filter(s=>s.r==='LB').length+' LINEBACKERS, '+d.p.filter(s=>s.r==='DB').length+' BACKS')}${row('RUSH',gd?r+' OR '+(r+1):String(r))}${d.nw?row('BEST VS',t[0])+row('WEAK VS',t[1]):''}<div class="dcit"><h3>${sc('WHAT IT DOES')}</h3><p>${d.nw?hmEsc(what):sc(what)}</p>${!dfxAdv()&&DC_FLAVOR[d.id]?`<p class="dcfl">${hmEsc(DC_FLAVOR[d.id])}</p>`:''}<p class="dctg">${dcChips(d).map(t=>`<i>${t}</i>`).join('')}</p>${DC_ALSO[d.id]?`<p class="dcak">${sc('ALSO CALLED')}: ${hmEsc(DC_ALSO[d.id])}</p>`:''}<h3>${sc('BEST AGAINST')}</h3><p>${d.nw?hmEsc(best):sc(best)}</p><h3>${sc('WEAK AGAINST')}</h3><p>${d.nw?hmEsc(weak):sc(weak)}</p></div><button type="button" class="btn dcic" data-dcic>CLOSE</button></div>`;
  e.addEventListener('click',x=>{if(x.target===e||(x.target.closest&&x.target.closest('[data-dcic]')))dciClose()});
  document.body.appendChild(e);document.addEventListener('keydown',dciKey,true);
  try{e.querySelector('[data-dcic]').focus({preventScroll:true})}catch(x){}}
@@ -1746,8 +1774,8 @@ function dcBar(){
  const q=xpQ(G).split(' '),hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock,u=hr<=30?2:hr<=120?1:0,hot=OL.on&&!G.pat&&G.down>=4;
  return`<div class="dcb" role="group" aria-label="Game situation"><div class="dcbs"><i style="background:${myC().c}"></i><span>${hmEsc(String(abbr(S.name)).toUpperCase())}</span><b class="us">${G.me}</b><i style="background:${G.oc.c}"></i><span>${hmEsc(String(abbr(G.opp.name)).toUpperCase())}</span><b>${G.op}</b></div><div class="dcbk u${u}"><span>${q[0]}</span><b>${q[1]}</b></div>${OL.on?`<div class="dcbd${hot?' hot':''}">${dcDn()}</div>`:''}</div>`}
 /* v3.08: the BASIC / ADVANCED switch on CALL YOUR DEFENSE and BOOK > DEFENSE. It flips the one setting S.dfx (SETTINGS > DEFENSE PLAYBOOK is the same value). Online it is not a switch: the words ONLINE: BASIC. */
-function dfxSwitch(){if(OL.on)return'<div class="dfxs"><span class="dfxo">Online uses the 14 basic calls</span></div>';const adv=!!S&&S.dfx==='advanced';
- return`<div class="dfxs" role="group" aria-label="DEFENSE PLAYBOOK">${[['basic','BASIC 14'],['advanced','ADVANCED '+DEFD.length]].map(x=>`<button type="button" class="btn xs ${(x[0]==='advanced')===adv?'sel':'alt'}" data-dfx="${x[0]}" aria-pressed="${(x[0]==='advanced')===adv}">${x[1]}</button>`).join('')}</div>`}
+function dfxSwitch(){if(OL.on)return'<div class="dfxs"><span class="dfxo">Online uses the '+DEF_BASIC.length+' basic calls</span></div>';const adv=!!S&&S.dfx==='advanced';
+ return`<div class="dfxs" role="group" aria-label="DEFENSE PLAYBOOK">${[['basic','BASIC '+DEF_BASIC.length],['advanced','ADVANCED '+DEFD.length]].map(x=>`<button type="button" class="btn xs ${(x[0]==='advanced')===adv?'sel':'alt'}" data-dfx="${x[0]}" aria-pressed="${(x[0]==='advanced')===adv}">${x[1]}</button>`).join('')}</div>`}
 function dfxApply(){try{const v=dfxAdv()?'advanced':'basic',foc=()=>{const b=document.querySelector('.screen.on .dfxs [data-dfx="'+v+'"]');if(b)try{b.focus({preventScroll:true})}catch(x){}};
  const d=$('dcs');if(d&&d.classList.contains('on')&&DC.on&&G){if(DC.sel!=='auto'&&!DFA().some(x=>x.id===DC.sel))DC.sel='auto';
   const t=d.scrollTop,ko=!!d.querySelector('.dckey:not([hidden])');dcPaint();d.scrollTop=t;if(ko){const k=d.querySelector('.dckey');if(k){k.hidden=false;const kb=d.querySelector('[data-dckey]');if(kb)kb.setAttribute('aria-expanded','true')}}foc()}
@@ -1815,7 +1843,7 @@ function dcSlSet(v){if(!DC.on||!dcSlOn())return;DC.sl=v<0?-1:v>0?1:0;const e=$('
 /* ===== gs.js ===== */
 /* ----- mid-game resume (v1.77). A device-only snapshot of the game is written each time a play is about to be called (pre-snap) and
    removed when the game ends, the league is deleted, a different game starts or the player abandons it. Not part of backup codes. ----- */
-const GSK='pixelPigskin.g.',GS_PLAIN=['opp','oc','label','exh','home','qLen','clock','me','op','los','down','fd','ot','t','poss','st','qs','pl','ost','half','first','pat','hold','rev','bullet','bp','dcStyles','dcLast','dseed','dsim','to','drv','psty','sn','mem','r2','nrun','wind','fakes','rs'];   /* v3.93: rs = the game's random stream (eng.js grn), so a resumed game goes on with the same rolls */   /* v3.20: nrun = my run snaps this game (the play-action freeze scales with it) */
+const GSK='pixelPigskin.g.',GS_PLAIN=['opp','oc','label','exh','home','qLen','clock','me','op','los','down','fd','ot','t','poss','st','qs','pl','ost','half','first','pat','hold','rev','bullet','bp','dcStyles','dcLast','dseed','dsim','dsty','to','drv','psty','sn','mem','r2','nrun','wind','fakes','rs'];   /* v3.93: rs = the game's random stream (eng.js grn), so a resumed game goes on with the same rolls */   /* v3.20: nrun = my run snaps this game (the play-action freeze scales with it) */   /* v4.12: dsty = the opponent's defensive style this game (ds.js) */
 const gsRound=()=>S.lg?((S.lg.po&&S.lg.po.round)||0):(S.round||0);
 const gsGames=()=>(+S.w||0)+(+S.l||0)+(+S.t||0);
 const gsNum=v=>typeof v==='number'&&isFinite(v);
@@ -1972,6 +2000,7 @@ function startGame(){
  G={opp:o,oc:o.col||COLORS[o.ci],label:ex?'EXHIBITION':nextLabel(),exh:!!ex,home,qLen:S.qLen,clock:S.qLen*4,me:0,op:0,los:25,down:1,fd:35,mode:'banner',ot:false,play:null,bn:null,kick:null,t:0,poss:'me',
   st:{att:0,comp:0,pyd:0,ryd:0,to:0,ints:0,sacks:0,fdn:0,ptd:0,rtd:0,xp:[0,0],fg:[0,0],tp:[0,0]},r2:r2new(),qs:{me:[0,0,0,0,0],op:[0,0,0,0,0]},pl:{},ost:{dr:0,pl:0,yd:0,td:0,fg:0,to:0,pt:0},half:false,first:(ex&&(ex.first==='me'||ex.first==='opp'))?ex.first:(ex||(S.lg&&S.season<=1&&S.week===0&&S.phase==='reg'))?'me':Math.random()<.5?'me':'opp',bp:{x:25,y:20,z:0},to:{me:3,op:3},ro:0,rs:rngSeed()}; /* v3.93: rs = the game's random stream (eng.js grn), seeded here */ /* v1.48: coin toss, random who gets the ball first. v2.40: ex.first is set by REMATCH (the other team gets the opening kick); to = timeouts left this half, ro = seconds the last play's run-off took (a timeout gives them back) */
  {const ps=persTake(ex);if(ps)G.psty=ps}
+ try{dsStart()}catch(e){}   /* v4.12: the opponent's defensive style (league: by team) and, in an exhibition, the scouting line (scout.js) */
  try{fgStart()}catch(e){}try{hlClear()}catch(e){}try{usgStart()}catch(e){}try{pdaStart()}catch(e){}   /* v3.49: last game's highlights go. v3.48: is this game's play data collected (pda.js) */   /* v3.40: the first league game plays a little easier */ /* v2.41: the opponent's personality for this game, if one was picked */
  G.wind=OL.on?{c:0,a:0}:windNew(); /* v3.27: the game's wind, set once at kickoff (see kMake in p3.js) */
  {const dv=drvOn();G.drv=dv?1:0;if(dv)G.dseed=drvSeedNew()} /* v2.41: the game keeps the mode it starts in. v2.29: ONE game seed for the new opponent drives, drawn only when the switch is on (OFF draws nothing, so the random stream stays as in v2.28) */
@@ -1979,14 +2008,17 @@ function startGame(){
  FLIP=S.flip!==false; /* v1.54: drive left is the default */show(null);formation();cam.x=camTarget();
  PS.openG=G.first==='opp'?G:null; /* v2.20: the park shot before the opening kickoff (p4.js); a game that starts on defense does not get a second one at its first opponent drive */
  if(SIT_GO){const f=SIT_GO;SIT_GO=null;sitApply(G,f);formation();cam.x=camTarget();PS.openG=null;const sp=sitStartSpot(f);   /* v3.74 START FROM A SITUATION (developer, exhibition only) */
-  showBanner('SITUATION',(f.ot?'TIED AT THE END OF THE 4TH':(f.q===5?'OT':'Q'+f.q)+' '+sitClk(f.t)+' - '+f.me+'-'+f.op),.9,()=>{if(sp.k==='ot'){G.clock=0;timeUp()}else if(sp.k==='me')setPresnap();else oppPossession(sp.start)},null,true);return}
- parkRun(()=>showBanner(G.label+' - '+siteTxt(home),(home===false?'AT ':'VS ')+o.name+(Math.abs(G.wind.a)>=2&&!OL.on?'\nWIND: '+(G.wind.a>0?'AT YOUR BACK':'IN YOUR FACE')+' THIS QUARTER':''),1.6,()=>{gsWrite({k:G.first==='me'?'me':'opp',x:25}); /* v2.46: a game left before the first snap can be resumed */
-  return G.first==='me'?showBanner('COIN TOSS','YOU RECEIVE THE OPENING KICK',1.4,()=>showBanner('YOUR BALL','OWN 25',.9,setPresnap,null,true),'#ffd400'):showBanner('COIN TOSS',o.name+' RECEIVE THE OPENING KICK',1.8,()=>oppPossession(25),G.oc.c)},null,true))}
+  showBanner(typeof TRN!=='undefined'&&TRN.on?'TRAINING ROOM':'SITUATION',typeof TRN!=='undefined'&&TRN.on?trnSub():(f.ot?'TIED AT THE END OF THE 4TH':(f.q===5?'OT':'Q'+f.q)+' '+sitClk(f.t)+' - '+f.me+'-'+f.op),.9,()=>{if(sp.k==='ot'){G.clock=0;timeUp()}else if(sp.k==='me')setPresnap();else oppPossession(sp.start)},null,true);return}
+ parkRun(()=>showBanner(G.label+' - '+siteTxt(home),(home===false?'AT ':'VS ')+o.name+(typeof nightOn==='function'&&nightOn()?'\nUNDER THE LIGHTS':'')+(Math.abs(G.wind.a)>=2&&!OL.on?'\nWIND: '+(G.wind.a>0?'AT YOUR BACK':'IN YOUR FACE')+' THIS QUARTER':''),1.6,()=>{gsWrite({k:G.first==='me'?'me':'opp',x:25}); /* v2.46: a game left before the first snap can be resumed */
+  const toss=()=>G.first==='me'?showBanner('COIN TOSS','YOU RECEIVE THE OPENING KICK',1.4,()=>showBanner('YOUR BALL','OWN 25',.9,setPresnap,null,true),'#ffd400'):showBanner('COIN TOSS',o.name+' RECEIVE THE OPENING KICK',1.8,()=>oppPossession(25),G.oc.c);
+  if(typeof pgsWant==='function'&&pgsWant())return pgsRun(toss);   /* v4.22: the pregame show (amb.js), then the same toss banner */
+  return toss()},null,true))}
 /* v2.02: the pre-snap line alignment in one table (yards from the line of scrimmage, field y 0-40), read by formation() and by the defense cards (dc.js). Same numbers as before. */
 const FM={ol:[14,17,20,23,26],olx:-1,qb:[-5,20],dl:[12,18,22,28],dlx:1.3,rc:[[-1,5],[-1,35],[-1.2,28],[-5,15.5],[-1,11]]};
 /* v3.06: HASH STARTS. A play starts from the left hash, the right hash or the middle: G.bd (yards, -6..+6, 0 = the middle) is how far the ball and the whole offense sit from y 20. The ball comes in to the hash after a play that ends in bounds (hashBd, p3.js endPlay); every other start (kickoff, kick or punt, a score, a turnover, a new half, overtime, the try) is bd 0. HASHSTART false (window.__pp.setHash(false)) plays every snap in the middle as before v3.06; no random draw is used either way. BD() is what formation(), the defense (df.js) and the receivers (pc.js setRoutes) add to every y. */
 let HASHSTART=true;const hashBd=y=>HASHSTART&&isFinite(y)?clamp(Math.round((y-20)*2)/2,-6,6):0,BD=()=>HASHSTART&&G&&isFinite(G.bd)?clamp(+G.bd,-6,6):0;
-function formation(){
+function formation(){try{ckReset()}catch(e){}   /* v4.09: a CHECK lasts one down */
+
  const l=G.los,cl=x=>Math.min(x,109),bd=BD();G.hold=false;G.fake=null;
  G.ol=FM.ol.map(y=>mk('OL',l+FM.olx,y+bd));
  G.qb=mk('QB',l+FM.qb[0],FM.qb[1]+bd);
@@ -1996,10 +2028,10 @@ function formation(){
  G.lb=[11,20,26].map(y=>mk('LB',cl(l+4.5),y+bd));
  G.db=[mk('DB',cl(l+6),6+bd),mk('DB',cl(l+6),34+bd),mk('DB',cl(l+6),30+bd),mk('DB',cl(l+14),20+bd)];
  {const a=G.dfo?'op':'me',b=G.dfo?'me':'op';G.ol.forEach((e,i)=>dress(e,a,i));dress(G.qb,a,0);G.recs.forEach((e,i)=>dress(e,a,i));[G.dl,G.lb,G.db].forEach(x=>x.forEach((e,i)=>dress(e,b,i)))} /* v2.58: DEFENSE ONLY swaps the uniforms */
- G.defs=[...G.dl,...G.lb,...G.db];G.play=null;G.bp={x:l,y:20+bd,z:0};G.def=pickDef();G.look=pickLook(G.def);try{chPick()}catch(e){}alignDef()}
+ G.defs=[...G.dl,...G.lb,...G.db];G.play=null;G.bp={x:l,y:20+bd,z:0};G.def=pickDef();G.look=pickLook(G.def);try{chPick()}catch(e){}try{tlPick()}catch(e){}alignDef()}   /* v4.11: tlPick = the blitz tell or bluff (tl.js) */
 const fgDist=()=>117-G.los;
 /* v3.27: fgPct is gone; kMake (p3.js) is the one make function */
-function setPresnap(){if(halfDue())return showHalf(secondHalf);if(OL.on&&!OL.go)return olSnap();callInit();formation();G.mode='presnap';G.poss='me';updCtl();gsWrite()}
+function setPresnap(){if(halfDue())return showHalf(secondHalf);if(OL.on&&!OL.go)return olSnap();callInit();formation();G.mode='presnap';G.poss='me';updCtl();gsWrite();if(G.trn)try{trnArm()}catch(e){}}   /* v4.13: TRAINING ROOM forces the defense and the play (trn.js) */
 /* v1.50: with 30 seconds or less left in a half, or in the game, you can kick a field goal on any down (v2.62: the kick takes 5 seconds, it no longer ends the half or game by itself) */
 function lateKick(){if(!G||G.ot)return null;const h=G.qLen*2;if(!G.half&&G.clock>h&&G.clock-h<=30)return'half';if(G.half&&G.clock>0&&G.clock<=30)return'end';return null}
 function updCtl(){ /* v2.06: the old button row is gone; what is left is the work that happens when a moment changes. The DOM banner and the corner button follow the game state every frame (ghUpdate in p4.js). */
@@ -2052,9 +2084,10 @@ const unit=(dx,dy)=>{const d=Math.hypot(dx,dy)||1e-6;return[dx/d,dy/d]};
 const RBK={"hold":1.7,"olk":0.1,"sp":0.35,"inh":0.6,"inR":1.6,"box":6,"wide":11,"pushY":0.8,"capY":1,"pushX":0.6,"capX":1,"cl":7.5,"dlp":3,"reach":3.5,"outY":5,"outP":0,"outH":0.7,"eng":0.3,"rec":0.15,"lbH":0.5,"lbP":1};
 function runBlocks(p,skip){
  const l=G.los,hy=p.rn&&p.rn.hole?p.rn.hole.y:(skip?skip.y:G.qb.y),me=G.dfo&&G.dfo.sel,taken=new Set(),done=new Set(),pr=[];p.blk=[];p.hy=hy;
- let pull=null;if(p.rn&&p.rn.k==='power'){const gs=G.ol.slice().sort((a,b)=>a.y-b.y);const g=[gs[1],gs[3]];pull=Math.abs(g[0].y-hy)>Math.abs(g[1].y-hy)?g[0]:g[1];done.add(pull);p.blk.push({b:pull,d:null,st:-1,t:0,hold:0,py:0,px:0,ph:0})}   /* v3.77 POWER: the guard farther from the hole pulls */
- const out=Math.abs(hy-G.qb.y)>RBK.outY,box=G.defs.filter(d=>d!==me&&!(p.opt&&p.opt.end===d)&&d.x-l<=RBK.box&&Math.abs(d.y-G.qb.y)<=RBK.wide&&(!out||G.dl.includes(d)));p.rout=out;
- for(const b of G.ol)for(const d of box)if(b!==pull&&Math.abs(b.y-d.y)<=RBK.reach)pr.push([Math.abs(b.y-d.y)+.6*Math.abs(b.x-d.x)+(G.dl.includes(d)?0:RBK.dlp),b,d]);
+ let pull=null;if(p.rn&&p.rn.k==='wing'){for(const r of[G.recs[3],G.recs[1]])if(r){done.add(r);p.blk.push({b:r,d:null,st:-1,t:0,hold:0,py:0,px:0,ph:0})}}   /* v4.08 SINGLE WING: the fullback and the blocking back lead through the hole (pwLead) */
+ if(p.rn&&(p.rn.k==='power'||p.rn.k==='wing')){const gs=G.ol.slice().sort((a,b)=>a.y-b.y);const g=[gs[1],gs[3]];pull=Math.abs(g[0].y-hy)>Math.abs(g[1].y-hy)?g[0]:g[1];done.add(pull);p.blk.push({b:pull,d:null,st:-1,t:0,hold:0,py:0,px:0,ph:0})}   /* v3.77 POWER: the guard farther from the hole pulls */
+ const wg=p.rn&&p.rn.k==='wing',cy=wg?(G.qb.y+hy)/2:G.qb.y,out=!wg&&Math.abs(hy-G.qb.y)>RBK.outY,box=G.defs.filter(d=>d!==me&&!(p.opt&&p.opt.end===d)&&d.x-l<=RBK.box&&Math.abs(d.y-cy)<=RBK.wide&&(!out||G.dl.includes(d)));p.rout=out;   /* v4.08: SINGLE WING is a power run with lead blockers, not an outside run: the line blocks the box between the tailback and the hole */
+ for(const b of G.ol)for(const d of box)if(b!==pull&&!done.has(b)&&Math.abs(b.y-d.y)<=RBK.reach)pr.push([Math.abs(b.y-d.y)+.6*Math.abs(b.x-d.x)+(G.dl.includes(d)?0:RBK.dlp),b,d]);
  pr.sort((a,b)=>a[0]-b[0]);
  for(const[,b,d]of pr){if(done.has(b)||taken.has(d))continue;done.add(b);taken.add(d);p.blk.push({b,d,st:0,t:0,hold:0,py:0,px:0})}
  const bl=G.recs.filter(r=>r.route==='block'&&r!==skip),q=[];
@@ -2062,6 +2095,7 @@ function runBlocks(p,skip){
  q.sort((a,b)=>a[0]-b[0]);
  for(const[,b,d]of q){if(done.has(b)||taken.has(d))continue;done.add(b);taken.add(d);p.blk.push({b,d,st:0,t:0,hold:0,py:0,px:0});b.blk=1}}
 /* POWER and QB SNEAK (owner, Dec 11; Bots chat claude/pixel-pigskin-prompt-power-sneak.md) */
+const WING_SNAP=0,WING_HOLD=2;   /* v4.08: SINGLE WING: the snap goes straight back, so the tailback starts with POWER's pause; the wall at the hole (double teams, two leads, the puller) holds its blocks 2x as long (a guess: an auto-run tailback then gains about what DIVE does, POWER a bit more) */   /* v4.08: SINGLE WING: the snap travels 5 yd, so the tailback starts a moment later than POWER */
 const PW={pz:.35,ps:9,lr:3,qbs:5.5,sx:1.6,scap:1.6,sh:1.3,sr:1.5,ch:.3,s0:.02,sn:.08,so:.03};
 function pwLead(p,k,dt){const b=k.b,l=G.los,hy=p.hy;   /* POWER: the backside guard pulls: a step back, across to the hole, then up through it; he blocks the first free defender he meets there */
  const tx=k.ph===1?l+1.5:l-1.2;if(k.ph!==1&&Math.abs(b.y-hy)<.8)k.ph=1;
@@ -2102,7 +2136,7 @@ function blockStep(p,dt){
  const R=RRT(),o=G.opp,hy=p.hy!=null?p.hy:20;
  for(const k of p.blk){if(k.st===-1){pwLead(p,k,dt);if(k.st===-1)continue}const{b,d}=k;
   if(k.st===0){const dd=Math.hypot(b.x-d.x,b.y-d.y);
-   if(dd<=BLK_ENGAGE+RBK.eng){k.st=1;const inH=Math.abs(d.y-hy)<RBK.inR;k.inH=inH;k.hold=clamp((RBK.hold+(R.ol-o.def)*RBK.olk+grnd(-RBK.sp,RBK.sp))*(inH?RBK.inh:1)*(p.rout?RBK.outH:1)*(G.dl.includes(d)?(d.slm||1):RBK.lbH)*(p.rn&&p.rn.k==='power'&&!k.lead?PW.sh:p.opt?OPT.oh:1),.3,2.6);k.lb=!G.dl.includes(d);k.side=d.y>=hy?1:-1;b.vx=b.vy=0;d.vx=d.vy=0;d.blkd=1;d.lock=1;d.ldir=-1;b.lock=1;b.ldir=1}
+   if(dd<=BLK_ENGAGE+RBK.eng){k.st=1;const inH=Math.abs(d.y-hy)<RBK.inR;k.inH=inH;k.hold=clamp((RBK.hold+(R.ol-o.def)*RBK.olk+grnd(-RBK.sp,RBK.sp))*(inH?RBK.inh:1)*(p.rout?RBK.outH:1)*(p.rn&&p.rn.k==='wing'?WING_HOLD:1)*(G.dl.includes(d)?(d.slm||1):RBK.lbH)*(p.rn&&p.rn.k==='power'&&!k.lead?PW.sh:p.opt?OPT.oh:1),.3,2.6);k.lb=!G.dl.includes(d);k.side=d.y>=hy?1:-1;b.vx=b.vy=0;d.vx=d.vy=0;d.blkd=1;d.lock=1;d.ldir=-1;b.lock=1;b.ldir=1}
    else{steer(b,d.x-.6,d.y,G.ol.includes(b)?RBK.cl:Math.max(b.spd||8,6),40,dt);mv(b,dt)}}
   else if(k.st===1){k.t+=dt;
    const pk=(p.rout?RBK.outP:1)*(k.lb?RBK.lbP:1)*(p.rn&&(p.rn.k==='sneak'||p.opt)?0:1),dy=Math.min(RBK.pushY*pk*dt,RBK.capY*pk-k.py),dx=p.rn&&p.rn.k==='sneak'?Math.min(PW.sx*dt,PW.scap-k.px):Math.min(RBK.pushX*dt,RBK.capX-k.px);
@@ -2165,15 +2199,16 @@ function snap(type){
   const rb0=G.recs[3],rr0=rb0.route;if(dr)rb0.route='block';   /* v3.20: on a DRAW the RB counts as a blocker in protT during the fake */
   G.fake?fakeAssign():assignDef();p.pbl=protBl();p.T*=protT()*RUSH_SPEED*dSack()*(G.home===true?1.05:G.home===false?.93:1);if(dr)rb0.route=rr0;
   if(G.slant){p.T+=SLANT.pass;G.dl.forEach(d=>{d.slm=1;d.sly=clamp(d.y+G.slant*SLANT.dy,.5,39.5)})}   /* v3.76: a slant is a run guess: the line has to recover against a pass */ /* v1.56: the crowd: a little more time at home, less on the road */
-  rushInit(p); /* v1.87: every rusher is paired with a lineman; the first one to win his block gets to the QB about p.T seconds in, on average */
+  rushInit(p);try{orsSnap(p)}catch(e){}try{robSnap(p)}catch(e){}try{dmSnap(p)}catch(e){}   /* v4.10: the robber (rob.js) */   /* v4.09: automatic HOT vs the blitz (ors.js) */ /* v1.87: every rusher is paired with a lineman; the first one to win his block gets to the QB about p.T seconds in, on average */
   if(!dr)G.st.att++;   /* v3.20: a DRAW is not a pass attempt */
   if(dr){p.dr={rb:rb0,hand:0};p.rn=rn;rn.stage='hole';p.ci=3}
   if(pa){p.pa=1;const m=(G.nrun|0)>=PA_RUNS?PA_MORE:(G.nrun|0)===0?PA_LESS:1;p.fzT=PA_FREEZE*m;
    p.fz=new Set([...G.lb,...G.db.filter((d,i)=>i>=2&&d.x0-l<=PA_NEAR)].filter(d=>!G.rush.includes(d)))}   /* the freeze: every LB and a near safety that is not rushing */
  }else{
   const ci=rn?rn.c:3,rb=ci<0?G.qb:G.recs[ci];
-  if(ci<0){rb.nm=S.names.qb;rb.spd=PW.qbs;rb.rating=5;const na=G.defs.filter(d=>Math.abs(d.y-G.qb.y)<3.5&&d.x-G.los<4).length;p.na=na;p.stuff=grnd(0,1)<clamp(PW.s0+PW.sn*na+(G.opp.def-R.ol)*PW.so,.03,.45)}else if(rn&&ci===2){rb.spd=wrB(2);rb.rating=rb.sr}else{rb.spd=8+R.rb*.3;rb.rating=R.rb}
-  if(rn){p.rn=rn;rn.stage='hole';p.ci=ci;p.pz=rn.k==='toss'||rn.k==='sneak'?0:rn.k==='power'?PW.pz:RUN_PAUSE}
+  if(ci<0&&rn&&rn.k==='wing'){rb.nm=S.names.qb;rb.spd=8+R.rb*.3;rb.rating=R.rb}   /* v4.08: SINGLE WING's tailback: the QB carries at a back's speed, no stuff roll */
+  else if(ci<0){rb.nm=S.names.qb;rb.spd=PW.qbs;rb.rating=5;const na=G.defs.filter(d=>Math.abs(d.y-G.qb.y)<3.5&&d.x-G.los<4).length;p.na=na;p.stuff=grnd(0,1)<clamp(PW.s0+PW.sn*na+(G.opp.def-R.ol)*PW.so,.03,.45)}else if(rn&&ci===2){rb.spd=wrB(2);rb.rating=rb.sr}else{rb.spd=8+R.rb*.3;rb.rating=R.rb}
+  if(rn){p.rn=rn;rn.stage='hole';p.ci=ci;p.pz=rn.k==='toss'||rn.k==='sneak'?0:rn.k==='power'?PW.pz:rn.k==='wing'?PW.pz+WING_SNAP:RUN_PAUSE}
   if(rn&&rn.k==='jet'){p.jet=rb;p.phase='jet'}else{p.runner=rb;p.phase='run'}
   if(rn&&rn.k==='read')optInit(p,rb,rn);   /* v3.81 READ OPTION */
   rb.jk=0;
@@ -2199,6 +2234,7 @@ function steer(e,tx,ty,max,acc,dt){
  e.vx+=clamp(dx/d*sp-e.vx,-a,a);e.vy+=clamp(dy/d*sp-e.vy,-a,a)}
 const mv=(e,dt)=>{e.x+=e.vx*dt;e.y=clamp(e.y+e.vy*dt,.2,39.8)};
 function routeStep(r,dt){
+ if(typeof orsStep==='function')orsStep(r,dt);   /* v4.09: sit in the hole, option reads (ors.js) */
  const pt=r.path[r.pi];
  if(pt){const dx=pt.x-r.x,dy=pt.y-r.y,d=Math.hypot(dx,dy);
   if(d<.6){r.pi++;if(!r.path[r.pi]&&r.cont){const a=r.path[r.pi-1],b=r.path[r.pi-2]||{x:r.x0,y:r.y0};let ux=a.x-b.x,uy=a.y-b.y;const L=Math.hypot(ux,uy)||1;r.path.push({x:a.x+ux/L*60,y:clamp(a.y+uy/L*60,1,39)})}}
@@ -2300,7 +2336,7 @@ function intercept(x,y){
   e.cspd=((e.k==='QB'?wr*RET.ch.qb:e.k==='OL'?wr*RET.ch.ol:(e.spd||wr))*RET.ch.rec)*DEF_BOOST} /* "offense acts as defenders so they get the speed boost" */
  car.pick=0;car.stumble=0;car.fall=null;car.dive=null;
  p.ret={car,x0:x,y0:clamp(y,.8,39.2),sx:car.x,sy:car.y,t:0,pk:RET.pk};
- pop('INTERCEPTED!',x,y-2,'#ff6b6b');sfx('bad')}
+ pop('INTERCEPTED!',x,y-2,'#ff6b6b');sfx('bad');try{sndHitStop()}catch(e){}}
 function retStep(dt){
  const p=G.play,R=p.ret,car=R.car;R.t+=dt;
  if(car.stumble>0)car.stumble-=dt;if(car.inv>0)car.inv-=dt;
@@ -2382,6 +2418,7 @@ function updateLive(dt){
    else if(p.t<d.delay){d.vx=2.5;d.vy=0;mv(d,dt)}
    else if(p.phase==='air'&&p.dtrks&&p.dtrks.includes(d)&&!(p.land.x-l>=12&&p.t-p.tt<MAN_BLIND)){steer(d,p.land.x,p.land.y,G.wrS*(r.x>d.x+.5?1:1.15)*PRE_DEF*dTrk(),45,dt);mv(d,dt)}
    else if(p.phase==='air'&&dst(d,p.land)<5&&!(p.land.x-l>=12&&p.t-p.tt<MAN_BLIND)){steer(d,p.land.x,p.land.y,d.spd*.85,30,dt);mv(d,dt)}
+   else if(dmStep(d,r,p,dt)){}   /* v4.18: a man defender bites on a double move (dm.js) */
    else{let sp=(r.spd||d.spd)*PRE_DEF*(r===G.recs[4]&&G.lb.includes(d)?.9:1);
     /* v3.01: BAIL. While the receiver runs downfield (vx>3) and the DB is deeper than his aim point, he does not come forward: he runs with him (tx = the deeper of the aim point and his own spot plus half a second of the receiver's speed) at .8 of his man speed; the cushion closes by itself. A receiver who stops (vx<=3) is driven on as before. */
     /* v3.32: a man defender 2+ yards deeper than a receiver who is under 7 yards out and not running vertical drives downhill on him at full speed (a corner breaking on a hitch, a linebacker coming up on the back in the flat) */
@@ -2397,7 +2434,7 @@ function updateLive(dt){
  }else if(p.phase==='run'){
   if(p.opt&&!p.opt.done)optStep(p,dt);   /* v3.81 READ OPTION: the mesh */
   const r=p.runner,pz=p.pz!=null?p.pz:.3;   /* v3.20: pz = the handoff wait (.3 s; none on a TOSS, a JET SWEEP or a DRAW) */
-  if(p.type==='run'&&p.t<pz){G.qb.x=l-4.5}
+  if(p.type==='run'&&p.t<pz){if(!(p.rn&&p.rn.k==='wing'))G.qb.x=l-4.5}   /* v4.08: SINGLE WING's tailback waits for the snap where he stands */
   else runnerStep(dt,r);
   if(p.blk&&p.type==='run')blockStep(p,dt);
   if(!(p.dr&&p.dr.hand&&p.t<p.dr.hand+p.dr.rt))for(const d of G.defs)if(!(G.dfo&&G.dfo.hold===d)&&!d.blkd)pursue(d,r,dt); /* v2.58: the defender you steer is not moved by the game */
@@ -2475,7 +2512,7 @@ function resolveCatch(){
  const pc=clamp(CATCH_BASE+(G.pat?.08:0)+.076*Math.min(dd,5)+.04*((r.cat!=null?r.cat:R.wr)-5)+.025*(acc-5)-Math.max(0,b.d0-22)*.01-(o.def-5)*.015-Math.max(0,rd-1.5)*.05-Math.max(0,2.2-dd)*(L.x-G.los>=15?.07:.04)-(G.bullet?BUL.pc:0)-(L.x-G.los<QUICK_X?Math.max(0,QUICK_R-dd)*QUICK_PC:0),.1,.98);   /* v3.38: a contested short catch is a little harder */
  const open=dd>=4.5; /* v1.61: a wide open receiver (no defender within 4.5 yards) with the ball in his ring catches it about every time (a bullet still costs .12) */ /* v1.60: a defender within 2.2 yards makes it a contested catch: up to -.09 */
  if(grn()<(open?Math.max(pc,.995-(G.bullet?BUL.pc:0)):pc)){
-  if(REC.cur){try{recCatch(r)}catch(e){}}sfx('catch');G.st.comp++;if(p.deep)r2g().dc++;p.ct={x:r.x,y:r.y};for(const d of G.defs){d.spd=d.spdFull;d.lock=0}G.ol.forEach(o=>o.lock=0);p.ball=null;p.phase='run';p.runner=r;r.jk=0;r.rating=r.sr!=null?r.sr:R.wr;r.inv=(r.x-G.los>=12||r.x-G.los<QUICK_X||G.def&&G.def.fam==='M'?0:.25);   /* v3.38: no free step after a short catch */   /* v3.21: no untouchable moment against man coverage (the defender is on him) */   /* v3.13: no untouchable moment after a catch 12+ yards downfield */
+  if(REC.cur){try{recCatch(r)}catch(e){}}sfx('catch');try{sndSlap(r.x)}catch(e){}G.st.comp++;if(p.deep)r2g().dc++;p.ct={x:r.x,y:r.y};for(const d of G.defs){d.spd=d.spdFull;d.lock=0}G.ol.forEach(o=>o.lock=0);p.ball=null;p.phase='run';p.runner=r;r.jk=0;r.rating=r.sr!=null?r.sr:R.wr;r.inv=(r.x-G.los>=12||r.x-G.los<QUICK_X||G.def&&G.def.fam==='M'?0:.25);   /* v3.38: no free step after a short catch */   /* v3.21: no untouchable moment against man coverage (the defender is on him) */   /* v3.13: no untouchable moment after a catch 12+ yards downfield */
   for(const d of G.defs)d.wait=0;
   G.recs.forEach(x=>{if(x!==r)x.cont=false});updCtl();return}
  if(dd<1.9&&grn()<(INT_FAIL+(o.def-5)*.03+(5-acc)*.01)*intBehind(nd,L)){intercept(L.x,L.y);return}
@@ -2568,29 +2605,33 @@ function rcLines(c){
  return L.filter(s=>s&&!/UNDEFINED|NAN|NULL/i.test(s)).slice(0,3)}
 function endPlay(kind,x){
  const p=G.play;if(!p||p.phase==='done')return;
+ try{sndWhistle();if(kind==='fumble')sndHitStop()}catch(e){}   /* v4.18: the whistle, and the hit-stop on a forced fumble (snd.js) */
  if(REC.cur){try{recEnd(kind,x)}catch(e){}}
  try{pcsEnd(kind,x)}catch(e){}   /* v3.48: play-call stats (pda.js) */
  if(HL.cur){try{hlEnd(kind,x)}catch(e){}}   /* v3.49: highlights (hl.js) */
  cnEnd(kind,x);   /* v3.96: the coach's note log (cn.js) */
+ if(G.trn)return trnEnd(kind,x);   /* v4.13: TRAINING ROOM: the play just ends (trn.js) */
  if(G.dfo)return dfoEnd(kind,x); /* v2.58: DEFENSE ONLY (TEST): the drive bookkeeping is dfo.js */
  if(OL.on)lkEndEv(); /* v2.12: tell the watching phone the play is over (a last frame, then END) */
  BN_PRE=(kind==='tackle'||kind==='sack'||kind==='fumble'||(kind==='int'&&p.ret))?.8:kind==='pick6'?.5:0;
+ if(kind==='td'||kind==='pick6'){try{BN_PRE=Math.max(BN_PRE,cmTdHold(p))}catch(e){}}   /* v4.16: the touchdown push-in holds the banner (cm.js; page only, drawing only) */
  if(kind==='int'||kind==='pick6')G.st.ints++;if(kind==='sack')G.st.sacks++;
- if(G.def&&p.type)G.rev={n:G.def.name,l:G.look&&G.look!==G.def?G.look.name:null,d:1};   /* v3.57: d = it was THEIR defense call (on my snap) */
+ if(G.def&&p.type)G.rev={n:(()=>{try{const a=!G.def.card&&!dfxAdv()&&typeof DC_ALSO!=='undefined'&&DC_ALSO[G.def.id];if(a&&((Math.round(G.los)+(G.down|0)*2+Math.round(G.clock/7))%3===0))return G.def.name+' · "'+a.split(',')[0].trim()+'"'}catch(e){}return G.def.name})(),   /* v4.06: a card with no variant uses one of its coach names about a third of the time (from the spot and clock, not G.rs) */l:G.look&&G.look!==G.def?G.look.name:null,d:1};   /* v3.57: d = it was THEIR defense call (on my snap) */
  rcBuild(kind,x);rcpNote(kind,G.recap);   /* v3.89: the big plays of the recap (ai.js) */
  const wasPass=p.type==='pass'&&kind!=='sack'&&kind!=='incomplete'&&kind!=='int'&&kind!=='pick6';
  const rn=p.runner;p.phase='done';for(const d of G.defs)d.lock=0;for(const o of G.ol)o.lock=0;G.bp=p.ret?{x:p.ret.car.x,y:p.ret.car.y,z:0}:{x:rn?rn.x:G.qb.x,y:rn?rn.y:20+BD(),z:0};
  if(G.pat){patResult(kind==='td');return}
  const l=G.los;
  if(kind==='td'){const y=Math.round(100-l);G.st[p.type==='run'?'ryd':'pyd']+=y;if(p.type!=='run')r2Comp(y);G.st[p.type==='run'?'rtd':'ptd']++;if(rn){const q=PLR(plKey(rn));q.pos=rn.k;if(p.type==='run'){q.rtd=(q.rtd||0)+1;q.att++;q.ruy+=y}else{q.td++;q.rec++;q.recy+=y}}scoreTD();return}
- if(kind==='pick6'){buzz(60);G.st.to++;G.ost.td++;pickSix(Math.round(p.ret.x0));return}
- if(kind==='int'||kind==='fumble'){G.st.to++;sfx('bad');buzz(60);
+ if(kind==='pick6'){buzz(60);try{sndFan(false)}catch(e){}G.st.to++;G.ost.td++;pickSix(Math.round(p.ret.x0));return}
+ if(kind==='int'||kind==='fumble'){G.st.to++;sfx('bad');buzz(60);try{sndFan(false)}catch(e){}
   turnover(x,kind==='int'?'INTERCEPTED!':'FUMBLE!',kind==='int'&&p.ret?Math.max(0,Math.round(p.ret.x0-x)):0);return}
  let stop=false,gain=0,title;
  if(kind==='sack')buzz(60); /* v2.49 */
  if(kind==='incomplete'){stop=true;title='INCOMPLETE'}
  else{gain=Math.round(x-l);if(kind==='oob')stop=true}
  const nl=l+gain;
+ try{if(kind==='sack'){pop('SACK!',G.qb.x,G.qb.y-2,'#ff6b6b');sndFan(false)}else if(kind!=='incomplete'&&gain>=20)pop('BIG GAIN!',x,(rn?rn.y:20+BD())-2,'#ffd400');else if(p.type==='run'&&kind!=='incomplete'&&gain<0)pop('STUFFED!',x,(rn?rn.y:20+BD())-2,'#ff6b6b')}catch(e){}   /* v4.18: one new pop at most, and the crowd groans a sack */
  if(gain>=20&&kind!=='incomplete')roar(); /* v2.49: a 20+ yard play */
  if(nl<=0&&kind!=='incomplete'){safety();return}
  if(kind!=='incomplete'){
@@ -2600,7 +2641,7 @@ function endPlay(kind,x){
   title=kind==='sack'?'SACKED! '+gain+' YDS':(gain>0?who+' +'+gain:gain===0?who+' NO GAIN':who+' '+gain)}
  if(kind!=='incomplete')G.bd=hashBd(G.bp.y); /* v3.06: the next snap starts from the hash the play ended nearest to (an incomplete pass keeps the same side) */
  let sub;
- if(kind!=='incomplete'&&nl>=G.fd){G.down=1;G.los=nl;G.fd=Math.min(100,nl+10);G.st.fdn++;title='FIRST DOWN! '+(rn?rn.nm:'');sub=ORD[0]+' & '+togo()+' - '+spotTxt(nl);sfx('catch')}
+ if(kind!=='incomplete'&&nl>=G.fd){G.down=1;G.los=nl;G.fd=Math.min(100,nl+10);G.st.fdn++;title='FIRST DOWN! '+(rn?rn.nm:'');sub=ORD[0]+' & '+togo()+' - '+spotTxt(nl);sfx('catch');try{sndFan(true,gain>=20)}catch(e){}}
  else{G.los=nl;G.down++;
   if(G.down>4){showBanner('TURNOVER ON DOWNS','',1.4,()=>oppPossession(100-nl),'#ff6b6b');sfx('bad');return}
   sub=ORD[G.down-1]+' & '+togo()+' - '+spotTxt(nl)}
@@ -2608,7 +2649,8 @@ function endPlay(kind,x){
  showBanner(title,sub,1.0,continueDrive)}
 function continueDrive(){if(G.clock<=0)timeUp();else setPresnap()}
 function scoreTD(){
- addSc('me',6);sfx('td');roar();buzz([60,40,60]);try{confetti()}catch(e){}if(!G.ot)gsWrite({k:'pat'}); /* v2.46: the touchdown is saved at once */
+ addSc('me',6);(()=>{try{if(musFan('td'))return}catch(e){}sfx('td')})();roar();   /* v4.20: the TD fanfare (mus.js); MUSIC OFF keeps the old td notes */
+ buzz([60,40,60]);try{confetti()}catch(e){}if(!G.ot)gsWrite({k:'pat'}); /* v2.46: the touchdown is saved at once */
  if(G.ot){showBanner('TOUCHDOWN!','',2,afterScore,myC().c);return}
  showBanner('TOUCHDOWN!','EXTRA POINT OR TWO?',1.6,showPatChoice,myC().c)}
 function showPatChoice(){G.mode='patchoice';updCtl();if(OL.on)olPat()}
@@ -2900,7 +2942,7 @@ function oppDrive(start,call){
  try{oppTimeouts(s)}catch(e){window.__toerr=(window.__toerr||[]).concat(String(e&&e.stack||e))}
  {const o2=G.ost;o2.dr++;o2.pl+=s.plays;o2.yd+=s.yd;if(s.kind==='td')o2.td++;else if(s.kind==='fg')o2.fg++;else if(s.kind==='to')o2.to++;else if(s.kind==='pt')o2.pt++}
  const after=()=>{
-  G.clock=s.stop!=null?s.stop:Math.max(0,G.clock-s.time);if(s.pts)addSc('op',s.pts);if(s.pts)sfx('bad');if(s.kind==='to'){roar();buzz(60)} /* v2.49: a takeaway */ /* v2.21: s.stop = the halftime line or 0 when the drive ran into it (set by odCut) */
+  G.clock=s.stop!=null?s.stop:Math.max(0,G.clock-s.time);if(s.pts)addSc('op',s.pts);if(s.pts){sfx('bad');try{sndFan(false)}catch(e){}}if(s.kind==='to'){roar();buzz(60)} /* v2.49: a takeaway */ /* v2.21: s.stop = the halftime line or 0 when the drive ran into it (set by odCut) */
   if(G.ot&&s.pts>0){endGame();return}
   if(G.clock<=0){timeUp();return}
   if(halfDue())return showHalf(secondHalf); /* v2.21: the same call oppPossession and setPresnap make when the clock is on the halftime line */
@@ -3066,8 +3108,9 @@ function showHalf(cont){
  G.half=true;if(G.to){G.to.me=3;G.to.op=3} /* v2.40: back to 3 each at halftime */
  for(const s of['me','op']){G.qs[s][1]+=G.qs[s][2];G.qs[s][2]=0}
  G.mode='half';updCtl();
- const tnl=(()=>{try{return G.online||OL.on?null:tnHalfLine(G.tnO,G.tnD,tnLv())}catch(e){return null}})();   /* v3.88: one line when the computer has a strong read on you (middle and top levels) */
- const tryl=(()=>{try{return OL.on||!cnSetOn()?null:cnTryLine(G)}catch(e){return null}})();   /* v3.96: the coach's TRY: line (cn.js) */
+ let tnl=(()=>{try{return G.online||OL.on?null:tnHalfLine(G.tnO,G.tnD,tnLv())}catch(e){return null}})();   /* v3.88: one line when the computer has a strong read on you (middle and top levels) */
+ let tryl=(()=>{try{return OL.on||!cnSetOn()?null:cnTryLine(G)}catch(e){return null}})();   /* v3.96: the coach's TRY: line (cn.js) */
+ try{const h=htPlan();if(h){tnl=tnl?tnl+' '+h.line:h.line;if(h.try){if(!tryl)tryl='TRY: '+h.try+'.';else tnl+=' TRY: '+h.try+'.'}}}catch(e){}   /* v4.11: the 2nd-half plan (tl.js) */
  engEmit('HALF',{tnl,tryl,cont});   /* v3.90 stage 2: the halftime screen is the HALF listener (scr.js) */
  if(OL.on&&!OL.quiet)olHalfW()}
 
@@ -3421,7 +3464,7 @@ const RT=[
  {t:'flat',n:1,l:'FLAT',d:10},{t:'slant',n:2,l:'SLANT',d:9},{t:'comeback',n:3,l:'COMEBACK',d:14},
  {t:'curl',n:4,l:'CURL',d:10},{t:'out',n:5,l:'OUT',d:10},{t:'in',n:6,l:'IN',d:10},
  {t:'corner',n:7,l:'CORNER',d:12},{t:'post',n:8,l:'POST',d:12},{t:'go',n:9,l:'GO',d:22},
- {t:'hitch',n:0,l:'HITCH',d:6},{t:'block',n:'B',l:'BLOCK',d:0}];
+ {t:'hitch',n:0,l:'HITCH',d:6},{t:'opt',n:'O',l:'OPTION',d:5},{t:'sluggo',n:'L',l:'SLUGGO',d:22},{t:'stgo',n:'U',l:'STUTTER-GO',d:22},{t:'outup',n:'K',l:'OUT-AND-UP',d:22},{t:'block',n:'B',l:'BLOCK',d:0}];   /* v4.18: the double moves (keys L, U, K) */   /* v4.09: OPTION (ors.js) */
 const RTD={};for(const r of RT)RTD[r.t]=r;
 RTD.run={t:'run',n:'R',l:'RUN',d:0};   /* v3.20: the ball carrier's route on a RUN play (not in RT, so the designer's route grid never offers it) */
 const RUN_UP=4,PL=['WR 1','WR 2','WR 3','RB','TE'],DSC=12.4,DX=x=>(x+10)*DSC,PSPD=6.8;
@@ -3435,9 +3478,13 @@ function routePath(sp,x,y,rn){
  const add=(dx,dy)=>{px+=dx;py=clamp(py+dy,2,38);pts.push({x:px,y:py})};
  switch(sp.t){
   case'go':add(D,0);break;
+  case'sluggo':add(2,0);add(2.5,-o*1.6);add(D,o*1.6);break;   /* v4.18: double moves (dm.js): a slant fake, then up */
+  case'stgo':add(5,0);add(-.7,0);add(D,0);break;   /* stutter-go: a hitch fake (he chops back), then up */
+  case'outup':add(5,0);add(.5,o*3);add(D,0);break;   /* out-and-up: an out fake, then up */
   case'flat':add(1.5,0);add(1.5,o*D);break;
   case'slant':add(2,0);add(D*.8,-o*D*.5);break;
   case'hitch':add(D,0);add(-1.5,0);cont=false;break;
+  case'opt':if(typeof OPT_ON!=='undefined'&&!OPT_ON){add(D+1,0);add(-1.5,0)}else add(D,0);cont=false;break;   /* v4.09: an OPTION route: the stem; the read happens on the field (ors.js). Off: a hitch at d+1 */
   case'curl':add(D,0);add(-3.5,-o*1.5);cont=false;break;
   case'comeback':add(D,0);add(-4.5,o*3);cont=false;break;
   case'out':add(D,0);add(0,o*8);break;
@@ -3482,6 +3529,12 @@ if((S.libv||0)<8){const q=NFLC.find(x=>x.name==='JET SWEEP');if(q)for(let i=0;i<
 if((S.libv||0)<9){for(const nm of['POWER','QB SNEAK']){const q=NFLC.find(x=>x.name===nm);if(q&&!S.plays.some(p=>p.name===nm)&&S.plays.length<MAXP)S.plays.push(JSON.parse(JSON.stringify(q)))}S.libv=9;ch=1}
 /* v3.81: libv 10 = READ OPTION (Bots chat, Dec 11): added BY NAME at the end while there is room (MAXP); nothing removed or changed */
 if((S.libv||0)<10){const q=NFLC.find(x=>x.name==='READ OPTION');if(q&&!S.plays.some(p=>p.name==='READ OPTION')&&S.plays.length<MAXP)S.plays.push(JSON.parse(JSON.stringify(q)));S.libv=10;ch=1}
+/* v4.08: libv 11 = SINGLE WING, added BY NAME at the end while there is room (MAXP); nothing removed or changed */
+/* v4.09: libv 12 = the three OPTION routes: a book's TRIPS STICK, EMPTY SPACING and STICK NOD that are still exactly the old library play (OLDOPT) become the new one; an edited one stays */
+if((S.libv||0)<12){for(const nm of Object.keys(OLDOPT)){const q=NFLC.find(x=>x.name===nm);if(q)for(let i=0;i<S.plays.length;i++){const p=S.plays[i];if(p&&p.name===nm&&pbLibSame(p,OLDOPT[nm]))S.plays[i]=JSON.parse(JSON.stringify(q))}}S.libv=12;ch=1}
+if((S.libv||0)<11){const q=NFLC.find(x=>x.name==='SINGLE WING');if(q&&!S.plays.some(p=>p.name==='SINGLE WING')&&S.plays.length<MAXP)S.plays.push(JSON.parse(JSON.stringify(q)));S.libv=11;ch=1}
+/* v4.18: libv 13 = the double moves, INSIDE ZONE, STRETCH and HAIL MARY: each one the book lacks is added BY NAME at the end while there is room (MAXP); nothing removed or changed */
+if((S.libv||0)<13){for(const nm of DM_LIB){const q=NFLC.find(x=>x.name===nm);if(!q)continue;const o=OLDLIB.find(x=>x.name===nm);for(let i=0;i<S.plays.length;i++){const p=S.plays[i];if(p&&p.name===nm&&o&&pbSameP(p,o))S.plays[i]=JSON.parse(JSON.stringify(q))}if(!S.plays.some(p=>p.name===nm)&&S.plays.length<MAXP)S.plays.push(JSON.parse(JSON.stringify(q)))}S.libv=13;ch=1}   /* HAIL MARY and OUT AND UP were library plays before v3.05 (OLDLIB): an unedited old copy becomes the new play */
  pbCallFix();
  if(ch)save()}
 /* what the RANDOM call picks from: real NFL pass concepts, drawn with the route tree. Order is
@@ -3506,12 +3559,12 @@ const NFLC=[
 {name:'TRIPS SNAG',ds:'Quick snag triangle: beats the blitz.',p:[{x:-1,y:4,t:'slant',d:9,f:0},{x:-1,y:37,t:'corner',d:14,f:0},{x:-2,y:33,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-1,y:29.5,t:'flat',d:6,f:0}]},
 {name:'TRIPS FLOOD',ds:'Trips flood one side: beats Cover 3.',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:37,t:'corner',d:16,f:0},{x:-2,y:33,t:'out',d:10,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:29.5,t:'flat',d:5,f:0}]},
 {name:'TRIPS Y-CROSS',ds:'Deep crosser from trips: vs Cover 3.',p:[{x:-1,y:4,t:'in',d:5,f:0},{x:-1,y:37,t:'go',d:24,f:0},{x:-2,y:33,t:'curl',d:9,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-1,y:29.5,t:'in',d:16,f:0}]},
-{name:'TRIPS STICK',ds:'Quick stick throws: beats the blitz.',p:[{x:-1,y:3,t:'go',d:22,f:0},{x:-1,y:37,t:'slant',d:9,f:0},{x:-2,y:7,t:'flat',d:6,f:0},{x:-5,y:24.5,t:'flat',d:6,f:0},{x:-1,y:10.5,t:'hitch',d:5,f:0}]},
+{name:'TRIPS STICK',ds:'Quick stick throws: beats the blitz.',p:[{x:-1,y:3,t:'go',d:22,f:0},{x:-1,y:37,t:'slant',d:9,f:0},{x:-2,y:7,t:'flat',d:6,f:0},{x:-5,y:24.5,t:'flat',d:6,f:0},{x:-1,y:10.5,t:'opt',d:5,f:0}]},   /* v4.09: the TE's stick is an OPTION route */
 {name:'TRIPS WHEEL',ds:'Post + wheel deep: beats Cover 3.',p:[{x:-1,y:3,t:'post',d:16,f:0},{x:-1,y:37,t:'in',d:5,f:0},{x:-2,y:7,t:'go',d:18,f:0},{x:-5,y:24.5,t:'flat',d:6,f:0},{x:-1,y:10.5,t:'curl',d:10,f:0}]},
 {name:'BUNCH MESH',ds:'Bunch rubs: beats man coverage.',p:[{x:-1,y:4,t:'in',d:6,f:0},{x:-1,y:33.5,t:'corner',d:13,f:0},{x:-3,y:31,t:'in',d:4,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-3,y:35.5,t:'flat',d:5,f:0}]},
 {name:'BUNCH CORNER',ds:'Outside throws from a bunch: vs man.',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:33.5,t:'out',d:16,f:0},{x:-3,y:31,t:'out',d:5,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-3,y:35.5,t:'corner',d:24,f:0}]},
 {name:'BUNCH SCREEN',ds:'Screen behind a bunch: beats a blitz.',p:[{x:-1,y:4,t:'block',d:0,f:0},{x:-1,y:33.5,t:'block',d:0,f:0},{x:-3,y:31,t:'flat',d:3,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-3,y:35.5,t:'block',d:0,f:0}]},
-{name:'EMPTY SPACING',ds:'Five quick throws: beats the blitz.',p:[{x:-1,y:4,t:'hitch',d:6,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-2,y:33,t:'curl',d:10,f:0},{x:-2,y:29.5,t:'hitch',d:5,f:0},{x:-2,y:8.5,t:'curl',d:10,f:0}]},
+{name:'EMPTY SPACING',ds:'Five quick throws: beats the blitz.',p:[{x:-1,y:4,t:'hitch',d:6,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-2,y:33,t:'curl',d:10,f:0},{x:-2,y:29.5,t:'opt',d:5,f:0},{x:-2,y:8.5,t:'curl',d:10,f:0}]},   /* v4.09: the slot's hitch is an OPTION route */
 {name:'EMPTY DIG',ds:'Deep dig in the middle: vs Cover 3.',p:[{x:-1,y:4,t:'in',d:15,f:0},{x:-1,y:37,t:'curl',d:10,f:0},{x:-2,y:33,t:'go',d:22,f:0},{x:-2,y:29.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'in',d:4,f:0}]},
 {name:'EMPTY TOSSER',ds:'Slants + flats: quick vs the blitz.',p:[{x:-1,y:4,t:'hitch',d:6,f:0},{x:-1,y:37,t:'slant',d:8,f:0},{x:-2,y:33,t:'slant',d:6,f:0},{x:-2,y:29.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'flat',d:4,f:0}]},
 {name:'STACK SWITCH',ds:'Stack release, deep corner: vs man.',p:[{x:-1,y:7.5,t:'in',d:6,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:32,t:'curl',d:10,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-3,y:7.5,t:'corner',d:16,f:0}]},
@@ -3522,7 +3575,7 @@ const NFLC=[
 {name:'TE SHALLOW',ds:'Shallow crosser: good vs man.',p:[{x:-1,y:4,t:'in',d:14,f:0},{x:-1,y:37,t:'post',d:16,f:0},{x:-2,y:8.5,t:'flat',d:6,f:0},{x:-5,y:24.5,t:'hitch',d:4,f:0},{x:-1,y:28.5,t:'in',d:4,f:0}]},
 {name:'SPREAD SPOT',ds:'Corners + hitches: beats Cover 2.',p:[{x:-1,y:3.5,t:'hitch',d:6,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-2,y:32.5,t:'corner',d:10,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'corner',d:10,f:0}]},
 {name:'SPREAD MILLS',ds:'Post over a dig: hits the middle.',p:[{x:-1,y:3.5,t:'curl',d:12,f:0},{x:-1,y:37,t:'post',d:18,f:0},{x:-2,y:32.5,t:'in',d:12,f:0},{x:-5,y:15.5,t:'hitch',d:4,f:0},{x:-2,y:8.5,t:'flat',d:5,f:0}]},
-{name:'STICK NOD',ds:'Two go routes, quick sticks: vs blitz.',p:[{x:-1,y:3.5,t:'go',d:22,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:32.5,t:'hitch',d:5,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'hitch',d:5,f:0}]},
+{name:'STICK NOD',ds:'Two go routes, quick sticks: vs blitz.',p:[{x:-1,y:3.5,t:'go',d:22,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:32.5,t:'opt',d:5,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'hitch',d:5,f:0}]},   /* v4.09: the trips-side slot reads (OPTION) */
 {name:'2TE MESH',ds:'Short crossers: good vs man.',p:[{x:-1,y:4,t:'go',d:22,f:0},{x:-1,y:37,t:'curl',d:12,f:0},{x:-1,y:28.5,t:'in',d:4,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:11.5,t:'in',d:6,f:0}]},
 {name:'2TE POSTS',ds:'Four deep: beats Cover 0 and Cover 3.',p:[{x:-1,y:4,t:'post',d:16,f:0},{x:-1,y:37,t:'post',d:16,f:0},{x:-1,y:28.5,t:'go',d:20,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11.5,t:'go',d:20,f:0}]},
 {name:'2TE RB SCREEN',ds:'RB screen: beats a blitz.',p:[{x:-1,y:4,t:'block',d:0,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-1,y:28.5,t:'block',d:0,f:0},{x:-5,y:15.5,t:'flat',d:3,f:0},{x:-1,y:11.5,t:'block',d:0,f:0}]},
@@ -3560,9 +3613,25 @@ const NFLC=[
 {name:'PA SEAMS',ds:'Fake run, seams deep: vs run defenses.',pa:1,p:[{x:-1,y:5,t:'out',d:12,f:0},{x:-1,y:35,t:'out',d:12,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'go',d:20,f:0}]},
 {name:'POWER',ds:'Guard pulls and leads: vs bear fronts.',run:{k:'power',c:3,h:[1,-4.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-6.5,y:20,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'QB SNEAK',ds:'QB push behind center: 1 yard to go.',run:{k:'sneak',c:-1,h:[1,0]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:22,f:0},{x:-5,y:20,t:'block',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
-{name:'READ OPTION',ds:'QB reads the end: he crashes, keep it; he stays, give it.',run:{k:'read',c:3,h:[1,3]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:18.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]}];   /* v3.81: READ OPTION (libv 10) */
+{name:'READ OPTION',ds:'QB reads the end: he crashes, keep it; he stays, give it.',run:{k:'read',c:3,h:[1,3]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:18.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},   /* v3.81: READ OPTION (libv 10) */
+/* v4.08 SINGLE WING (owner, Dec 12; bulletin #43; libv 11). Strong side LEFT, where the library's TE stands (FLIP mirrors it): the QB is the tailback, 5 yd deep and 1 yd to the weak side,
+   and takes a direct snap; the fullback (RB, 4 yd deep) and the blocking back (WR 2, behind the tackle-TE gap) lead off tackle with the backside guard pulling (as POWER);
+   the TE and the wingback (WR 3, outside the TE) block down; WR 1 is the split end on the weak side, running a go. The QB carries (c -1). */
+{name:'SINGLE WING',ds:'Direct snap to the tailback, two backs lead off tackle.',run:{k:'wing',c:-1,h:[1,-7.5]},p:[{x:-1,y:35,t:'go',d:22,f:0},{x:-2,y:12.5,t:'block',d:0,f:0},{x:-2,y:9,t:'block',d:0,f:0},{x:-4,y:19.5,t:'block',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+/* v4.18 (#66): libv 13. nai:1 = not in the computer's picks yet (NFLR, DEFENSE ONLY, the brain) until Bots tunes them; sit:'end' = HAIL MARY, shown in the last 0:10 of a half (Build) */
+{name:'SLUGGO',ds:'Slant fake, then deep: beats man and corners who jump the slant.',nai:1,p:[{x:-1,y:5,t:'sluggo',d:22,f:0},{x:-1,y:35,t:'sluggo',d:22,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+{name:'STUTTER GO',ds:'Hitch fake, then deep: beats man and squatting corners.',nai:1,p:[{x:-1,y:5,t:'stgo',d:22,f:0},{x:-1,y:35,t:'stgo',d:22,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+{name:'OUT AND UP',ds:'Out fake, then deep: beats corners who jump the out.',nai:1,p:[{x:-1,y:5,t:'outup',d:22,f:0},{x:-1,y:35,t:'outup',d:22,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+{name:'INSIDE ZONE',ds:'Inside run: hit the other inside gap.',nai:1,run:{k:'dive',c:3,h:[1,1.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'STRETCH',ds:'Outside run: gets outside a step sooner than TOSS.',nai:1,run:{k:'toss',c:3,h:[0,-7]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'HAIL MARY',ds:'Everyone deep: the last play of a half.',nai:1,sit:'end',p:[{x:-1,y:5,t:'go',d:24,f:0},{x:-1,y:35,t:'go',d:24,f:0},{x:-1,y:28,t:'go',d:24,f:0},{x:-5,y:15.5,t:'go',d:22,f:0},{x:-1,y:11,t:'go',d:24,f:0}]}];
 const OLDJET={name:'JET SWEEP',run:{k:'jet',c:2,h:[1,-14]},p:NFLC.find(q=>q.name==='JET SWEEP').p};   /* v3.24: the JET SWEEP v3.20 to v3.23 shipped (only the hole differs from the library now) */
-const NFLR=NFLC.filter(q=>!q.run&&!q.pa);   /* v3.20: the 62 pass plays, in library order: what RANDOM draws from and what DEFENSE ONLY's opponent calls (a seeded game with no run or play-action call plays as before) */
+/* v4.09: the three plays as shipped before their OPTION routes (for libv 12) */
+const OLDOPT={'TRIPS STICK':{name:'TRIPS STICK',ds:'Quick stick throws: beats the blitz.',p:[{x:-1,y:3,t:'go',d:22,f:0},{x:-1,y:37,t:'slant',d:9,f:0},{x:-2,y:7,t:'flat',d:6,f:0},{x:-5,y:24.5,t:'flat',d:6,f:0},{x:-1,y:10.5,t:'hitch',d:5,f:0}]},
+ 'EMPTY SPACING':{name:'EMPTY SPACING',ds:'Five quick throws: beats the blitz.',p:[{x:-1,y:4,t:'hitch',d:6,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-2,y:33,t:'curl',d:10,f:0},{x:-2,y:29.5,t:'hitch',d:5,f:0},{x:-2,y:8.5,t:'curl',d:10,f:0}]},
+ 'STICK NOD':{name:'STICK NOD',ds:'Two go routes, quick sticks: vs blitz.',p:[{x:-1,y:3.5,t:'go',d:22,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:32.5,t:'hitch',d:5,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'hitch',d:5,f:0}]}};
+const DM_LIB=['SLUGGO','STUTTER GO','OUT AND UP','INSIDE ZONE','STRETCH','HAIL MARY'];
+const NFLR=NFLC.filter(q=>!q.run&&!q.pa&&!q.nai);   /* v4.18: not the plays marked nai (new, not tuned for the computer yet) */   /* v3.20: the 62 pass plays, in library order: what RANDOM draws from and what DEFENSE ONLY's opponent calls (a seeded game with no run or play-action call plays as before) */
 /* v3.14 THE TIDY (owner, Dec 10, 2026: "shouldn't that just be the 59"). OLDLIB = the 20 library plays that left the library in v3.05, word for word as v3.04 shipped them; OLDSEED = the old starter plays (v3.04 seedPlays) FOUR GOS, DEEP SHOTS and the starter versions of QUICK SLANTS and CURL FLAT. A play is "never edited" when its NAME is one of those and all five of its receivers match a shipped version of that name exactly (x, y, route type, depth and flip). pbTidy(list) takes those out of the book, in place, and puts the book in order: the 59 in library order (the player's own version if he edited one; a missing library play is added by name), then every other play (his own designs, edited old plays, anything odd) in the order it had. It is idempotent: a second run changes nothing. Never touches a route. Returns how many it removed. Runs from fixPlays (libv 5), and after a book arrives from the account, a RESTORE MINE, and a merge from an imported league. */
 const OLDLIB=[
 {name:'HAIL MARY',p:[{x:-1,y:5,t:'go',d:30,f:0},{x:-1,y:35,t:'go',d:30,f:0},{x:-1,y:28,t:'go',d:28,f:0},{x:-5,y:15.5,t:'go',d:22,f:0},{x:-1,y:11,t:'go',d:26,f:0}]},
@@ -3634,6 +3703,7 @@ function openDesigner(){
 function closeDesigner(){const bk=DS.bk;DS.bk=false;DS.on=false;DS.drag=null;DS.prev=null;if(bk&&S)openBook();else renderHub()} /* v2.03: opened from BOOK (DS.bk) -> BACK returns to BOOK; v2.05: the hub PLAYBOOK row opens BOOK, so the hub is only the fallback */
 
 function legal(i,x,y){
+ {const pl=curPlay();if(pl&&pl.run&&pl.run.k==='wing')return Math.hypot(x+6,y-21)>=1.2&&Math.hypot(x+6,y-19)>=1.2}   /* v4.08: SINGLE WING's spots (the blocking back and wingback tight to the line, the fullback by the deep tailback) are its own: a per-play exception, as v3.77 did for SNEAK and POWER */
  if(x>-2.5&&Math.abs(y-20)<7.5)return false;            /* the O-line box */
  {const pl=curPlay(),rn=pl&&pl.run,qx=rn&&rn.k==='sneak'?-1.2:-5;if(Math.hypot(x-qx,y-20)<(rn&&i===rn.c?1.4:1.8))return false}   /* the QB (v3.77: under center on a QB SNEAK; a run play's carrier may line up 1.5 yards behind him, the pistol of POWER) */
  return curPlay().p.every((s,j)=>j===i||Math.hypot(s.x-x,s.y-y)>=1.5)}
@@ -3698,6 +3768,7 @@ function dsKey(e){
  else if(/^[1-9]$/.test(k))setRoute(RT[+k-1].t);
  else if(k==='0')setRoute('hitch');
  else if(k==='b')setRoute('block');
+ else if(k==='o')setRoute('opt');else if(k==='l')setRoute('sluggo');else if(k==='u')setRoute('stgo');else if(k==='k')setRoute('outup');   /* v4.18 */
  else if(k==='tab'||k==='n'){DS.sel=(DS.sel+1)%5;dsPanel();e.preventDefault()}
  else if(k==='+'||k==='=')dsDepth(1);
  else if(k==='-')dsDepth(-1);
@@ -3751,12 +3822,13 @@ function drawDesigner(){
  pl.p.forEach((s,i)=>{
   if(pv){const q=dsPos(s,Math.max(0,pv.t)*PSPD);items.push({y:q.y,e:E.recs[i],x:DX(q.x),py:sy(q.y),fr:pv.t>0&&q.m?1+Math.floor(pv.t*9+i)%2:0,face:q.vx<-.2?-1:1,i})}
   else items.push({y:s.y,e:E.recs[i],x:DX(s.x),py:sy(s.y),fr:0,face:1,i})});
- for(let i=0;i<4;i++)if(i!==DS.sel)dsRoute(pl.p[i],i,pv?.35:.75,2);
+ for(let i=0;i<pl.p.length;i++)if(i!==DS.sel)dsRoute(pl.p[i],i,pv?.35:.75,2);   /* v4.04: the TE's route too (it showed only when he was picked) */
  dsRoute(pl.p[DS.sel],DS.sel,pv?.5:1,3);
  items.sort((a,b)=>a.y-b.y);
  for(const it of items){dsEnt(it.e,Math.round(it.x),Math.round(it.py),it.fr,it.face);
   if(it.i!=null&&!pv){txt(''+(it.i+1),Math.round(it.x),Math.round(it.py)-24,7,RC[it.i],'center');
-   if(it.i===DS.sel){cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.strokeRect(Math.round(it.x)-9,Math.round(it.py)-22,19,25)}}}}
+   if(it.i===DS.sel){cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.strokeRect(Math.round(it.x)-9,Math.round(it.py)-22,19,25)}}}
+ if(!pv&&typeof roDesigner==='function')roDesigner(pl,DX)}   /* v4.04: the read order as the routes are drawn */
 
 /* ===== pc.js ===== */
 
@@ -3805,17 +3877,18 @@ function cdSet(i){const ok=i>=0&&S.plays[i];S.call=ok?i:-1;if(ok)S.callN=S.plays
 function callSnap(type){if(!G||G.dfo||!cdOn())return;const p=callPlay();if(p&&(type==='pass'||p.run)){sugSit();PC.rec.unshift(p.name);PC.rec.length=Math.min(PC.rec.length,3)}}
 const callName=()=>{const p=callPlay();return p?p.name:'RANDOM'+(G&&G.cpt?': '+G.cpt.name:'')};
 function setRoutes(keep){
- const cp=callPlay();let pl=cp||(keep&&G.cpt?G.cpt:(G.cpt=pick(NFLR.filter(q=>q.name!=='HAIL MARY'))));if(cp)G.cpt=null;
+ const cp=G&&G.ckRun?(NFLC.find(q=>q.name==='DIVE')||callPlay()):callPlay();let pl=cp||(keep&&G.cpt?G.cpt:(G.cpt=pick(NFLR.filter(q=>q.name!=='HAIL MARY'))));if(cp)G.cpt=null;   /* v4.09: a CHECK to RUN plays DIVE this down */
  const l=G.los;if(G.flip&&pl)pl=flipPlay(pl);   /* v3.18: FLIP mirrors y before anything else (hashDy, playToRoute, r.yb) reads it */
  const bd=BD(),dy=pl&&bd?hashDy(pl,bd):null;   /* v3.06: hash start: the set moves with the ball (pd.js hashDy); bd 0 is exactly the old path */
  G.recs.forEach((r,i)=>{
-  if(pl){const q=dy?playToRouteDy(pl,i,l,dy[i]):playToRoute(pl,i,l);r.x=r.x0=clamp(q.x,-9.5,108);r.y=r.y0=q.y;r.yb=pl.p[i].y;r.path=q.path;r.cont=q.cont;r.pi=0;r.route=q.route}
+  r.hot=0;r.sitHot=0;r.sit=null;r.optBr=null;r.optT=0;   /* v4.09 (ors.js) */
+  if(pl){const q=dy?playToRouteDy(pl,i,l,dy[i]):playToRoute(pl,i,l);r.x=r.x0=clamp(q.x,-9.5,108);r.y=r.y0=q.y;r.yb=pl.p[i].y;r.path=q.path;r.cont=q.cont;r.pi=0;r.route=q.route;r.rd=pl.p[i].d}
   else{r.x=r.x0=Math.max(-9.5,l+DEFA[i][0]);r.y=r.y0=DEFA[i][1];delete r.yb;mkRoute(r,i)}});
  /* v3.20: a RUN play: G.rn = {name, k, c, hole} (the hole in game yards: los + dx, the ball's y + dy, already mirrored by FLIP); the carrier's route points ARE the hole and RUN_UP yards upfield, so the arrow on the field is where he goes */
- G.rn=null;
- if(pl&&pl.run){const h=pl.run.h,hole={x:l+h[0],y:clamp((G.qb?G.qb.y:20+bd)+h[1],2,38)};G.rn={name:pl.name,k:pl.run.k,c:pl.run.c,hole,hy0:hole.y,g:null};
+ G.rn=null;G.plUsed=pl;   /* v4.09: the play as run (flipped): HOT comes from its read order */
+ if(pl&&pl.run){const h=pl.run.h,hole={x:l+h[0],y:clamp((G.qb&&pl.run.k!=='wing'?G.qb.y:20+bd)+h[1],2,38)};   /* v4.08: SINGLE WING's hole is measured from the ball (its QB stands 1 yd off it) */G.rn={name:pl.name,k:pl.run.k,c:pl.run.c,hole,hy0:hole.y,g:null};
   if(pl.run.c>=0){const r=G.recs[pl.run.c];r.path=[{x:hole.x,y:hole.y},{x:hole.x+RUN_UP,y:hole.y}];r.cont=true;r.pi=0;r.route='run'}}   /* v3.77: c = -1 = the QB carries (QB SNEAK): no receiver route */
- if(G.qb)G.qb.x=G.qb.x0=l+(G.rn&&G.rn.k==='sneak'?-1.2:FM.qb[0])}   /* v3.77: on QB SNEAK the QB lines up under center (line - 1.2) before the snap; every other play, the shotgun spot */
+ if(G.qb){G.qb.x=G.qb.x0=l+(G.rn&&G.rn.k==='sneak'?-1.2:G.rn&&G.rn.k==='wing'?-6:FM.qb[0]);if(G.rn&&G.rn.k==='wing'){const by=20+bd;G.qb.y=G.qb.y0=clamp(by+(G.rn.hole.y<by?1:-1),2,38);G.qbW=1}else if(G.qbW){G.qb.y=G.qb.y0=20+bd;G.qbW=0}}}   /* v4.08: SINGLE WING's tailback: 5 yd behind the line's backs, 1 yd to the weak side */   /* v3.77: on QB SNEAK the QB lines up under center (line - 1.2) before the snap; every other play, the shotgun spot */
 
 function thumb(c,play,flip){
  if(flip&&play)play=flipPlay(play);
@@ -3824,7 +3897,9 @@ function thumb(c,play,flip){
  if(!play){x.fillStyle='#ffd400';x.font='28px "Press Start 2P",monospace';x.textAlign='center';x.fillText('?',w/2,h/2+10);return}
  x.fillStyle='#4aa3ff';x.fillRect(X(0)-1,0,2,h);
  x.fillStyle=myC().d;for(const y of[14,17,20,23,26])x.fillRect(X(-1)-2,Y(y)-2,5,5);
- const qx=play.run&&play.run.k==='sneak'?-1.6:-5;x.fillStyle='#f4f4f8';x.fillRect(X(qx)-2,Y(20)-2,5,5);   /* v3.77: under center on a QB SNEAK */
+ const wg=play.run&&play.run.k==='wing',qx=play.run&&play.run.k==='sneak'?-1.6:wg?-6:-5,qy=wg?(play.run.h[1]<0?21:19):20;x.fillStyle='#f4f4f8';x.fillRect(X(qx)-2,Y(qy)-2,5,5);   /* v4.08: SINGLE WING's deep tailback */
+ if(wg){const hy=clamp(20+play.run.h[1],2,38);x.strokeStyle=x.fillStyle='#ffd400';x.lineWidth=1.6;x.beginPath();x.moveTo(X(qx),Y(qy));x.lineTo(X(0),Y(hy));x.lineTo(X(2.5),Y(hy));x.stroke();x.beginPath();x.moveTo(X(2.5)+4,Y(hy));x.lineTo(X(2.5)-2,Y(hy)-3.5);x.lineTo(X(2.5)-2,Y(hy)+3.5);x.fill();
+  x.strokeStyle='#f4f4f8';x.lineWidth=1;x.setLineDash([2,2]);for(const i of[3,1]){const s=play.p[i];x.beginPath();x.moveTo(X(s.x),Y(s.y));x.lineTo(X(-.5),Y(hy));x.lineTo(X(1.5),Y(hy));x.stroke()}x.setLineDash([])}   /* v3.77: under center on a QB SNEAK */
  if(play.run&&play.run.k==='sneak'){x.strokeStyle=x.fillStyle='#ffd400';x.lineWidth=1.6;x.beginPath();x.moveTo(X(qx),Y(20));x.lineTo(X(1.6),Y(20));x.stroke();x.beginPath();x.moveTo(X(1.6)+4,Y(20));x.lineTo(X(1.6)-2,Y(20)-3.5);x.lineTo(X(1.6)-2,Y(20)+3.5);x.fill()}
  if(play.run&&play.run.k==='power'){const hy=clamp(20+play.run.h[1],2,38),gy=Math.abs(17-hy)>Math.abs(23-hy)?17:23;x.strokeStyle=x.fillStyle='#f4f4f8';x.lineWidth=1;x.setLineDash([2,2]);x.beginPath();x.moveTo(X(-1),Y(gy));x.lineTo(X(-2.4),Y(gy));x.lineTo(X(-2.4),Y(hy));x.lineTo(X(.8),Y(hy));x.stroke();x.setLineDash([])}   /* v3.77: POWER's pulling guard, thin and dashed */
  if(play.run&&play.run.k==='read'){const sg=Math.sign(play.run.h[1])||1,ky=clamp(20-sg*9,2,38);x.strokeStyle=x.fillStyle='#ffd400';x.lineWidth=1.4;x.setLineDash([3,3]);x.beginPath();x.moveTo(X(-5),Y(20));x.lineTo(X(-1.5),Y(ky));x.lineTo(X(3),Y(ky));x.stroke();x.setLineDash([]);x.beginPath();x.moveTo(X(3)+4,Y(ky));x.lineTo(X(3)-2,Y(ky)-3.5);x.lineTo(X(3)-2,Y(ky)+3.5);x.fill()}   /* v3.81 READ OPTION: the QB's keep, dashed, around the far end */
@@ -3835,8 +3910,10 @@ function thumb(c,play,flip){
   x.beginPath();x.moveTo(X(s.x),Y(s.y));let px=X(s.x),py=Y(s.y),lx=px,ly=py;
   for(const p of r.pts){px=lx;py=ly;lx=X(p.x);ly=Y(p.y);x.lineTo(lx,ly)}x.stroke();
   const a=Math.atan2(ly-py,lx-px);
-  if(r.cont){x.beginPath();x.moveTo(lx+Math.cos(a)*4,ly+Math.sin(a)*4);x.lineTo(lx+Math.cos(a+2.5)*4,ly+Math.sin(a+2.5)*4);x.lineTo(lx+Math.cos(a-2.5)*4,ly+Math.sin(a-2.5)*4);x.fill()}
-  else{x.beginPath();x.moveTo(lx+Math.cos(a+1.571)*3.5,ly+Math.sin(a+1.571)*3.5);x.lineTo(lx+Math.cos(a-1.571)*3.5,ly+Math.sin(a-1.571)*3.5);x.stroke()}})}
+  if(s.t==='opt'){x.beginPath();for(const da of[-1.1,0,1.1]){x.moveTo(lx,ly);x.lineTo(lx+Math.cos(a+da)*5,ly+Math.sin(a+da)*5)}x.stroke()}   /* v4.09: an OPTION route ends in a three-way fork */
+  else if(r.cont){x.beginPath();x.moveTo(lx+Math.cos(a)*4,ly+Math.sin(a)*4);x.lineTo(lx+Math.cos(a+2.5)*4,ly+Math.sin(a+2.5)*4);x.lineTo(lx+Math.cos(a-2.5)*4,ly+Math.sin(a-2.5)*4);x.fill()}
+  else{x.beginPath();x.moveTo(lx+Math.cos(a+1.571)*3.5,ly+Math.sin(a+1.571)*3.5);x.lineTo(lx+Math.cos(a-1.571)*3.5,ly+Math.sin(a-1.571)*3.5);x.stroke()}});
+ if(typeof roThumb==='function')roThumb(x,play,X,Y)}   /* v4.04: the read order (ro.js) */
 /* ---------- v3.10: SUGGESTED PLAYS. The top of the call sheet shows the 3 plays of the player's own book that best fit the down, distance, spot, clock and score, each with a one-line reason. Scored from each play's own routes (routePath), never from names, never from the defense, and without Math.random (ties are broken by a small hash of the situation). The recent list lives in PC, not in S or G, so nothing here is saved. ---------- */
 const SUG_LATE=.13;   /* "late" = the last 13% of a quarter's length in the half (about 2 minutes of a 15 minute quarter) */
 const SUG_SIDE=new Set(['out','corner','comeback','flat']),SUG_MID=new Set(['in','curl','slant','hitch','post']);
@@ -3847,6 +3924,7 @@ function sugSit(){const down=G.down||1,need=Math.max(1,Math.round(G.fd>=100?100-
  return{down,need,room,secondHalf,late,diff,trail,lead,back:room>=90,fd10:need>=10&&down===1,recent:PC.rec.slice()}}
 /* eff = yards past the line where the catch happens, from the real route points (measured from the line): the end of the first leg for a go, in, out, curl, comeback and hitch; a flat counts 1.5; a post or corner counts at the break plus about 3; a slant at its end */
 function sugEff(sp){if(sp.t==='block')return null;const pt=routePath(sp,sp.x,sp.y).pts;if(!pt.length)return null;const end=pt[pt.length-1].x;
+ if(sp.t==='sluggo'||sp.t==='stgo'||sp.t==='outup')return{t:'go',d:sp.d,e:end,end};   /* v4.18: a double move counts as a go */
  const e=sp.t==='flat'?1.5:sp.t==='post'||sp.t==='corner'?pt[0].x+3:sp.t==='slant'?end:pt[0].x;return{t:sp.t,d:sp.d,e,end}}
 function sugFeat(pl){const R=pl.p.map(sugEff).filter(Boolean),blocks=pl.p.filter(s=>s.t==='block').length;
  return{R,screen:blocks>=2,side:R.filter(r=>SUG_SIDE.has(r.t)&&r.e>=3).length,mid:R.filter(r=>SUG_MID.has(r.t)).length,deep:R.filter(r=>r.e>=18).length,
@@ -3869,8 +3947,11 @@ function sugScore(pl,s,jit){const f=sugFeat(pl);let sc=0;const{lo,hi,need}=sugWi
 const sugSim=(a,b)=>a.p.filter((r,i)=>b.p[i]&&r.t===b.p[i].t&&Math.abs((r.d||0)-(b.p[i].d||0))<=2).length;
 /* the tie-break: a small hash of the spot, the down, the clock second and the size of the book (and the play's place in it); never Math.random, so a seeded game is untouched */
 function sugJit(i){let h=(Math.round(G.los*4)*73856093)^((G.down||1)*19349663)^(Math.floor(G.clock)*83492791)^(S.plays.length*2654435761)^((i+1)*40503);h=Math.imul(h^(h>>>15),2246822519);h=Math.imul(h^(h>>>13),3266489917);h^=h>>>16;return((h>>>0)%1000)/1000*.05}
+/* v4.19 (#69): HAIL MARY (sit:'end') is only offered in the last 0:10 of a half */
+const sitEndNow=()=>{try{if(!G)return false;const h=G.qLen*2,line=G.ot?0:(G.half||G.clock<=h?0:h);return G.clock-line<=10}catch(e){return false}};
+const sitOk=p=>!p||p.sit!=='end'||sitEndNow();
 function sugTop3(book){book=book||S.plays;if(!G||!S||!book||book.length<3)return[];const s=sugSit();
- const all=book.map((p,i)=>p.run||p.pa?null:({p,i,...sugScore(p,s,sugJit(i))})).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i),out=[];   /* v3.20: the pass ranking never sees a run play or a play-action play (they come in below, by their own rules) */
+ const all=book.map((p,i)=>p.run||p.pa||!sitOk(p)?null:({p,i,...sugScore(p,s,sugJit(i))})).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i),out=[];   /* v3.20: the pass ranking never sees a run play or a play-action play (they come in below, by their own rules) */
  for(const c of all){if(out.every(o=>sugSim(o.p,c.p)<3))out.push(c);if(out.length===3)break}
  out.forEach(c=>{const w=sugWhy(c,s);c.tag=w.tag;c.mk=w.mk});return sugExtra(book,s,out)}
 /* v3.20: THE RUNS AND PLAY ACTION IN THE SUGGESTIONS. Passing stays first: at most ONE run play, never in slot 1 (except DIVE at 1 yard or less to go). 2 or less to go, or goal to go inside the 5: DIVE or TOSS (they alternate with my run count G.nrun, so it is no tell). 2nd or 3rd and 7 or more: DRAW in slot 3. A play-action pass takes slot 2 on 1st and 10 or 2nd and 3 or less when I have run SUG_PA_RUNS times or more this game. Found by the play's run.k and pa field, never by name; a book without them just gets the passes. No random numbers. */
@@ -3922,10 +4003,11 @@ const FORMS=[['BASE',[[-1,5],[-1,35],[-1,28],[-6.5,20],[-1,11]]],['BASE',[[-1,5]
  ['SPREAD',[[-1,4],[-1,37],[-2,33],[-2,29.5],[-2,8.5]]],['SPREAD',[[-1,3.5],[-1,37],[-2,32.5],[-5,15.5],[-2,8.5]]],['SPREAD',[[-1,9],[-1,31],[-1,28.5],[-7,20.5],[-1,11.5]]],['SPREAD',[[-1,9],[-3,29],[-1,29],[-7,20.5],[-3,9]]],   /* empty 3x2, spread 2x2, double twins, double stack */
  ['HEAVY',[[-1,4],[-1,36],[-2,30.5],[-8,20.5],[-1,11.5]]],['HEAVY',[[-1,4],[-1,37],[-1,28.5],[-5,15.5],[-1,11.5]]],   /* heavy (deep back), two TE */
  ['BACKS',[[-1,4],[-1,37],[-5,24.5],[-5,15.5],[-1,28.5]]],['BACKS',[[-1,4],[-1,37],[-5,24.5],[-5,15.5],[-1,11.5]]],['BACKS',[[-1,4],[-1,37],[-2,31],[-7,20.5],[-1,28.5]]],['BACKS',[[-1,4],[-2,11.5],[-2,31],[-7,20.5],[-1,28.5]]],['BACKS',[[-1,4],[-1,37],[-4,30],[-4,10],[-1,28.5]]]];   /* split backs TE R and L, wing back right, double wing, wide backs */
-function formGroup(pl){if(!pl||!Array.isArray(pl.p)||pl.p.length!==5)return'OTHER';let best=1e9,g='OTHER';
+function formGroup(pl){if(pl&&pl.run&&pl.run.k==='wing')return'SINGLE WING';   /* v4.08 */
+ if(!pl||!Array.isArray(pl.p)||pl.p.length!==5)return'OTHER';let best=1e9,g='OTHER';
  for(const[n,a]of FORMS)for(const m of[0,1]){let s=0;for(let i=0;i<5;i++){const q=pl.p[i];s+=Math.hypot(q.x-a[i][0],q.y-(m?40-a[i][1]:a[i][1]))}if(s<best){best=s;g=n}}
  return best<PT_FORM?g:'OTHER'}
-const FGS=['BASE','TRIPS','SPREAD','HEAVY','BACKS','OTHER'],TYS=[['ALL','ALL'],['QUICK','QUICK'],['MIDDLE','MID'],['DEEP','DEEP'],['SIDELINE','SIDE'],['SCREEN','SCREEN'],['RUN','RUN'],['MAX','MAX']];
+const FGS=['BASE','TRIPS','SPREAD','HEAVY','BACKS','SINGLE WING','OTHER'],TYS=[['ALL','ALL'],['QUICK','QUICK'],['MIDDLE','MID'],['DEEP','DEEP'],['SIDELINE','SIDE'],['SCREEN','SCREEN'],['RUN','RUN'],['MAX','MAX']];
 const TYSH={QUICK:'QUICK',MIDDLE:'MID',DEEP:'DEEP',SIDELINE:'SIDE',SCREEN:'SCREEN',RUN:'RUN'};
 const playTag=pl=>TYSH[playType(pl)]+' - '+formGroup(pl)+(playMax(pl)?' + MAX':'')+(pl.pa?' + PA':'');
 /* MINE = a play the player designed or edited: not a library play (a name in NFLC) with all 5 spots exactly as shipped (x, y, route, depth, flip: the same pbSameP test the v3.14 tidy uses to know a play was never edited) */
@@ -3950,9 +4032,12 @@ function pfRows(){const cnt={};for(const p of S.plays){const g=formGroup(p);cnt[
   (PF.open?`<div class="pfl" role="group" aria-label="FORMATION">${['ALL',...FGS].map(g=>b(PF.fg===g,'fg:'+g,g+' '+(g==='ALL'?S.plays.length:cnt[g]||0))).join('')}</div>`:'')}
 function sugHtml(){if(window.__NOSUG||!G||G.dfo||!S.plays||S.plays.length<3)return'';const t=sugCached();if(!t.length)return'';const cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1;
  return`<div class="sm sugs">${sc(sugLine())}</div><h4 class="sugh">SUGGESTED</h4><div class="sugl">${t.map(c=>`<button class="btn alt pc sg ${cur===c.i?'on':''}" data-p="${c.i}"><canvas width="100" height="76" data-sg="${c.i}"></canvas><span class="sgt"><b>${pcNm(c.p.name)}${cur===c.i?'<i class="cld">CALLED</i>':''}</b><span class="sgr">${(d=>d?hmEsc(d):sc(c.tag))(pcDs(c.p))}</span>${c.mk?`<span class="sgm">${sc(c.mk)}</span>`:''}</span></button>`).join('')}</div>`}
-function pcsDraw(){const e=$('pcs'),y=e.scrollTop,cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1,src=cdSrc(),fl=!!(G&&G.flip),st=PC.tab==='STARTER';let L=[];if(st)L=starterIdx();else S.plays.forEach((p,i)=>{if(pfMatch(p))L.push(i)});   /* v3.41: STARTER / ALL PLAYS tabs; the setting CALL A PLAY OPENS ON picks the first one */
+function pcsDraw(){const e=$('pcs'),y=e.scrollTop,cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1,src=cdSrc(),fl=!!(G&&G.flip),st=PC.tab==='STARTER';let L=[];if(st)L=starterIdx();else S.plays.forEach((p,i)=>{if(pfMatch(p)&&sitOk(p))L.push(i)});   /* v3.41: STARTER / ALL PLAYS tabs; the setting CALL A PLAY OPENS ON picks the first one */
  const bar=G&&!G.dfo?`<div class="row pcr"><button type="button" class="btn alt ${src==='RND'?'on':''}" data-a="rand">RANDOM</button><button type="button" class="btn alt ${fl?'on':''}" data-a="flip" aria-pressed="${fl}">FLIP: ${fl?'ON':'OFF'}</button></div>`:'';
- e.innerHTML=`<div class="pch"><h3>CALL A PLAY</h3><button class="btn alt" data-a="close">CLOSE</button></div>${sugHtml()}${bar}<div class="seg pct" role="tablist">${[['STARTER','STARTER'],['ALL','ALL PLAYS']].map(([k,t])=>`<button type="button" class="btn xs ${(st?'STARTER':'ALL')===k?'on':'alt'}" data-a="tab" data-t="${k}" role="tab" aria-selected="${(st?'STARTER':'ALL')===k}">${t}</button>`).join('')}</div><div class="pfh"><span>${L.length} SHOWN</span></div>${st?'':pfRows()}${L.length?`<div class="pgrid">${L.map(i=>`<button class="btn alt pc ${cur===i?'on':''}${PC.sel===i?' sel':''}" data-p="${i}" data-g="1" aria-pressed="${PC.sel===i}"><canvas width="100" height="76" data-gi="${i}"></canvas><span>${pcNm(S.plays[i].name)}${favHas(S.plays[i].name)?'<i class="star on"></i>':''}</span></button>`).join('')}</div>`:'<div class="sm pfn">NO PLAYS - TAP ALL</div>'}
+ const ox=(()=>{try{return ofxSheet(cur)}catch(x){return null}})();   /* v4.17: BASIC concept cards / ADVANCED concept groups (ofx.js) */
+ if(ox!==null){e.innerHTML=`<div class="pch"><h3>CALL A PLAY</h3>${ofxSwitch()}<button class="btn alt" data-a="close">CLOSE</button></div>${ofxSug(cur)||sugHtml()}${bar}${ox}${pcStrip()}<div class="row"><button class="btn alt" data-a="close">CLOSE</button><span class="sm">${sc(`DESIGN NEW PLAYS IN THE PLAYBOOK, BETWEEN GAMES`)}</span></div>`;
+  e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));ofxPaint(e);e.scrollTop=y;nmFit(e);return}
+ e.innerHTML=`<div class="pch"><h3>CALL A PLAY</h3>${(()=>{try{return ofxSwitch()}catch(x){return''}})()}<button class="btn alt" data-a="close">CLOSE</button></div>${sugHtml()}${bar}<div class="seg pct" role="tablist">${[['STARTER','STARTER'],['ALL','ALL PLAYS']].map(([k,t])=>`<button type="button" class="btn xs ${(st?'STARTER':'ALL')===k?'on':'alt'}" data-a="tab" data-t="${k}" role="tab" aria-selected="${(st?'STARTER':'ALL')===k}">${t}</button>`).join('')}</div><div class="pfh"><span>${L.length} SHOWN</span></div>${st?'':pfRows()}${L.length?`<div class="pgrid">${L.map(i=>`<button class="btn alt pc ${cur===i?'on':''}${PC.sel===i?' sel':''}" data-p="${i}" data-g="1" aria-pressed="${PC.sel===i}"><canvas width="100" height="76" data-gi="${i}"></canvas><span>${pcNm(S.plays[i].name)}${favHas(S.plays[i].name)?'<i class="star on"></i>':''}</span></button>`).join('')}</div>`:'<div class="sm pfn">NO PLAYS - TAP ALL</div>'}
  ${pcStrip()}<div class="row"><button class="btn alt" data-a="close">CLOSE</button><span class="sm">${sc(`DESIGN NEW PLAYS IN THE PLAYBOOK, BETWEEN GAMES`)}</span></div>`;
  e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));e.scrollTop=y;nmFit(e)}
 function openCalls(){try{tutMove('calls')}catch(e){}
@@ -3966,10 +4051,12 @@ function cdFlip(){if(!G||G.mode!=='presnap'||G.dfo)return;G.flip=!G.flip;applyCa
    Inside runs (DIVE, DRAW): 4 gaps halfway between neighboring linemen (their real spots, so they follow the hash), x = the play's own hole x.
    Outside runs (TOSS, JET SWEEP): 2 edges, the play's own hole and its mirror across the ball; the mirror flips the whole play (cdFlip).
    G.rn.g = the chosen inside gap (0-3, lowest y first) or null = the play's default hole (G.rn.hy0). ----- */
-const GAP_IN=['dive','draw','power'];   /* v3.77: POWER is an inside run (the puller is always the guard farther from the chosen gap); QB SNEAK has no gaps */
+const GAP_IN=['dive','draw','power','wing'];   /* v4.08: SINGLE WING picks among its three strong-side gaps */   /* v3.77: POWER is an inside run (the puller is always the guard farther from the chosen gap); QB SNEAK has no gaps */
 const gapInside=()=>!!(G&&G.rn&&GAP_IN.indexOf(G.rn.k)>=0);
 function runGaps(){
  if(!G||!G.rn||!G.rn.hole||!G.ol||G.ol.length<2||G.rn.k==='sneak')return[];const rn=G.rn,x=rn.hole.x;
+ if(rn.k==='wing'){const ys=G.ol.map(o=>o.y).sort((a,b)=>a-b),by=20+BD(),s=rn.hy0<by?-1:1,te=G.recs[4]?G.recs[4].y:(s<0?ys[0]-3:ys[4]+3),t=s<0?ys[0]:ys[4],n=s<0?ys[1]:ys[3];   /* v4.08: B gap, off tackle (default), outside the TE */
+  return[{i:0,x,y:(t+n)/2},{i:1,x,y:(t+te)/2},{i:2,x,y:clamp(te+s*1.8,2,38)}].sort((a,b)=>a.y-b.y).map((g,k)=>Object.assign(g,{i:k}))}
  if(gapInside()){const ys=G.ol.map(o=>o.y).sort((a,b)=>a-b),out=[];for(let i=0;i+1<ys.length;i++)out.push({i,x,y:(ys[i]+ys[i+1])/2});return out}
  const by=G.qb?G.qb.y:20,own=rn.hole.y,mir=clamp(2*by-own,2,38);
  return[{i:0,x,y:Math.min(own,mir),flip:own>mir},{i:1,x,y:Math.max(own,mir),flip:own<=mir}]}
@@ -4012,9 +4099,143 @@ $('pcs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 const pcDs=p=>{try{return playDs(p,NFLC,pbMine(p))}catch(e){return''}};
 const pcNm=n=>String(n||'').split(' ').map(w=>`<i class="nw">${hmEsc(w)}</i>`).join(' ');   /* each word stays whole (a hyphen too: TRIPS Y-CROSS); nmFit shrinks a word that is wider than its card */
 function pcStrip(){const i=PC.sel,p=i!=null?S.plays[i]:null;if(!p)return'';const mk=(()=>{try{return sugMake(sugFeat(p))}catch(e){return''}})(),d=pcDs(p);
- return`<div class="pcstrip" role="status"><span class="pcst"><b>${hmEsc(p.name)}</b>${mk?' · '+sc(mk):''}${d?' · '+hmEsc(d):''}</span><button type="button" class="btn" data-a="callit">CALL IT</button></div>`}
+ return`<div class="pcstrip" role="status"><span class="pcst"><b>${hmEsc(p.name)}</b>${mk?' · '+sc(mk):''}${d?' · '+hmEsc(d):''}${typeof roLineHtml==='function'?roLineHtml(p):''}</span><button type="button" class="btn" data-a="callit">CALL IT</button></div>`}
 function nmFit(root){try{root.querySelectorAll('.nw').forEach(w=>{const box=w.parentElement;if(!box)return;let f=1;w.style.fontSize='';
  while(f>0.55&&w.offsetWidth>box.clientWidth+0.5){f-=0.08;w.style.fontSize=f+'em'}})}catch(e){}}
+
+/* ===== ro.js ===== */
+/* ----- v4.04 READ ORDER (bulletin #38; claude/pixel-pigskin-prompt-read-order.md, rules from claude/pixel-pigskin-qb-reads.md). Screen only: nothing here changes a play.
+   readOrder(play) computes the QB's progression from the routes, so designed plays get it too:
+   TIMING: quick = hitch, slant, flat, an in or out of 6 yd or less; deep = go, post, corner, wheel or 16+ yd; else intermediate.
+   CK (check-down): the RB on a short route (flat, hitch, curl or 6 yd or less), else the TE on 8 yd or less (not a go), else the shortest route when 3+ others are left.
+   FRONTSIDE: the side of the route the play is named for (RO_W); with several, the one on the side with more route depth; no match: the side with more route depth.
+   ORDER: the named route, the rest of the frontside by timing (quicker first, ties deeper first), the backside by timing, then CK.
+   QUICK GAME (every route quick, the RB aside): by timing only. SCREEN: the screen receiver first (RB SCREEN: the RB; else the shortest flat of 3 yd or less), then by timing, no CK.
+   HOT: the quickest route on the frontside, else the quickest anywhere, else the CK. Receivers: p[0..2] WRs, p[3] the RB, p[4] the TE. Setting SHOW READ ORDER (V240 'ro'). ----- */
+const RO_W={CORNER:'corner',POST:'post',POSTS:'post',CURL:'curl',COMEBACK:'comeback',COMEBACKS:'comeback',SLANT:'slant',SLANTS:'slant',OUT:'out',OUTS:'out',HITCH:'hitch',HITCHES:'hitch',
+ SEAM:'seam',SEAMS:'seam',CROSS:'in',CROSSERS:'in',DIG:'in',DRIVE:'in',SHALLOW:'in',MESH:'in',FLAT:'flat',FLARE:'flat',FLOOD:'out',SAIL:'out',SMASH:'corner',FADE:'go',VERTS:'go',GO:'go',
+ WHEEL:'wheel',STICK:'hitch',SPACING:'hitch',OPTION:'opt',SLUGGO:'sluggo',STUTTER:'stgo',UP:'outup'};   /* v4.18: the double moves */   /* v4.09: STICK and SPACING also match an OPTION route (below) */
+const roTier=s=>{const t=s.t,d=s.d||0;if(t==='go'||t==='sluggo'||t==='stgo'||t==='outup'||t==='post'||t==='corner'||t==='wheel'||d>=16)return 2;if(t==='hitch'||t==='slant'||t==='flat'||((t==='in'||t==='out'||t==='opt')&&d<=6))return 0;return 1};
+const roOn=()=>{try{return v24On('ro')}catch(e){return true}};
+function readOrder(pl){try{
+ if(!pl||!Array.isArray(pl.p)||pl.run)return null;
+ const R=pl.p.map((s,i)=>({s,i})).filter(o=>o.s&&o.s.t&&o.s.t!=='block'&&o.s.t!=='run');if(!R.length)return null;
+ const name=String(pl.name||'').toUpperCase(),words=name.split(/[^A-Z0-9]+/).filter(Boolean),cmp=(a,b)=>roTier(a.s)-roTier(b.s)||(b.s.d||0)-(a.s.d||0)||a.i-b.i;
+ const side=o=>o.s.y<20?-1:1,dep=(L,sd)=>L.filter(o=>side(o)===sd).reduce((a,o)=>a+(o.s.d||0),0);
+ let order,ck=null,fs=null;
+ if(/SCREEN/.test(name)){let f=/RB SCREEN/.test(name)?R.find(o=>o.i===3):R.filter(o=>o.s.t==='flat'&&(o.s.d||0)<=3).sort((a,b)=>(a.s.d||0)-(b.s.d||0))[0];
+  if(!f)f=R.slice().sort(cmp)[0];order=[f,...R.filter(o=>o!==f).sort(cmp)];fs=side(f)}
+ else{const rb=R.find(o=>o.i===3),te=R.find(o=>o.i===4);
+  if(rb&&(['flat','hitch','curl'].includes(rb.s.t)||(rb.s.d||0)<=6))ck=rb;else if(te&&(te.s.d||0)<=8&&te.s.t!=='go')ck=te;
+  else if(R.length>=4)ck=R.slice().sort((a,b)=>(a.s.d||0)-(b.s.d||0)||a.i-b.i)[0];
+  const rest=R.filter(o=>o!==ck);
+  if(rest.filter(o=>o.i!==3).every(o=>roTier(o.s)===0)){order=rest.sort(cmp);fs=order.length?side(order[0]):-1}
+  else{let pr=null;
+   for(const w of words){const m=RO_W[w];if(!m)continue;const c=rest.filter(o=>m==='seam'?o.s.t==='go'&&(o.i===4||o.i===2):m==='wheel'?o.i===3&&o.s.t==='go':o.s.t===m||(m==='hitch'&&o.s.t==='opt'));
+    if(c.length){pr=c.slice().sort((a,b)=>dep(rest,side(b))-dep(rest,side(a))||a.i-b.i)[0];break}}
+   fs=pr?side(pr):(dep(rest,1)>dep(rest,-1)?1:-1);
+   order=[...(pr?[pr]:[]),...rest.filter(o=>o!==pr&&side(o)===fs).sort(cmp),...rest.filter(o=>o!==pr&&side(o)!==fs).sort(cmp)]}}
+ const qk=a=>a.filter(o=>roTier(o.s)===0).sort((a,b)=>(a.s.d||0)-(b.s.d||0)||a.i-b.i)[0];
+ const hot=qk(order.filter(o=>side(o)===fs))||qk(order)||ck||null;
+ const lab=o=>(o.i===3?'RB ':o.i===4?'TE ':'')+o.s.t;
+ const list=order.map((o,k)=>({i:o.i,n:k+1,lab:lab(o)}));
+ const line=[...list.map(e=>e.n+' '+e.lab),...(ck?['CK '+lab(ck)]:[])].join(' · ');
+ return{list,ck:ck?ck.i:null,hot:hot?hot.i:null,line,blitz:hot?'Blitz: throw the '+lab(hot)+' now':''}}catch(e){return null}}
+/* the numbers on a play card's canvas: x = its 2d context, X / Y its coordinate maps (pc.js thumb) */
+function roThumb(x,play,X,Y){try{if(!roOn())return;const r=readOrder(play);if(!r)return;
+ const tip=i=>{const s=play.p[i],q=routePath(s,s.x,s.y,play.run);const e=q.pts.length?q.pts[q.pts.length-1]:{x:s.x,y:s.y};return[X(e.x),Y(e.y)]};
+ x.save();x.font='bold 8px sans-serif';x.textAlign='center';x.textBaseline='middle';
+ const done=[];const dot=(i,t,bg)=>{let[px,py]=tip(i);px=clamp(px+5,5,x.canvas.width-5);py=clamp(py-5,5,x.canvas.height-5);for(let k=0;k<4&&done.some(q=>Math.hypot(q[0]-px,q[1]-py)<11);k++)py=py+11>x.canvas.height-5?py-22:py+11;done.push([px,py]);   /* two route ends close together: the second one steps aside */
+ x.fillStyle=bg;x.beginPath();x.arc(px,py,t.length>1?6.5:5,0,6.283);x.fill();x.fillStyle=bg==='#ffd400'?'#101820':'#fff';x.fillText(t,px,py+.5)};
+ for(const e of r.list)dot(e.i,String(e.n),e.i===r.hot?'#ff8a3d':'#1b2a44');
+ if(r.ck!=null)dot(r.ck,'CK',r.ck===r.hot?'#ff8a3d':'#2e9e4f');
+ x.restore()}catch(e){}}
+/* the line under the call sheet's selected play */
+function roLineHtml(p){if(!roOn())return'';const r=readOrder(p);if(!r)return'';return`<div class="roln">${hmEsc(r.line)}${r.blitz?` · <i class="rohot">${hmEsc(r.blitz)}</i>`:''}</div>`}
+/* CASUAL: the numbers over the receivers for the first second after a play is called, then they fade (drawOverlay, pre-snap). ROF.k = the play shown, ROF.t = when */
+const ROF={k:'',t:0};
+function roField(){try{if(!G||G.dfo||G.mode!=='presnap'||!roOn()||styCur()!=='casual')return;const p=typeof callPlay==='function'?callPlay():null;if(!p||p.run)return;
+ const k=p.name+'|'+(G.flip?1:0),now=performance.now();if(k!==ROF.k){ROF.k=k;ROF.t=now}const a=1-Math.max(0,(now-ROF.t)/1000-1)/.6;if(a<=0)return;
+ const r=readOrder(G.flip?flipPlay(p):p);if(!r)return;cx.save();cx.globalAlpha=Math.max(0,Math.min(1,a));
+ const mk=(i,t,bg)=>{const c=G.recs[i];if(!c)return;const X=sx(c.x),Y=sy(c.y)-20;cx.fillStyle=bg;cx.beginPath();cx.arc(X,Y,7,0,6.283);cx.fill();txt(t,X,Y+3,7,'#fff','center')};
+ for(const e of r.list)mk(e.i,String(e.n),e.i===r.hot?'#ff8a3d':'#1b2a44');if(r.ck!=null)mk(r.ck,'CK',r.ck===r.hot?'#ff8a3d':'#2e9e4f');cx.restore()}catch(e){}}
+/* the playbook designer: the same numbers at the route ends as the routes are drawn (pd.js drawDesigner) */
+function roDesigner(pl,DX){try{if(!roOn())return;const r=readOrder(pl);if(!r)return;
+ const tip=i=>{const s=pl.p[i],q=routePath(s,s.x,s.y,pl.run);const e=q.pts.length?q.pts[q.pts.length-1]:{x:s.x,y:s.y};return[DX(e.x),sy(e.y)-5]};
+ let R=DX(26);try{const pn=document.getElementById('pdp'),cr=cv.getBoundingClientRect();if(pn&&cr.width){const pl0=pn.getBoundingClientRect().left;if(pl0>cr.left)R=Math.min(R,(pl0-cr.left)*cv.width/cr.width)}}catch(e){}   /* the side panel covers the canvas's right part */
+ const mk=(i,t,bg)=>{let[X,Y]=tip(i);X=clamp(X+9,10,R-10)-9;Y=clamp(Y-9,FT+10,FB-10)+9;cx.fillStyle=bg;cx.beginPath();cx.arc(X+9,Y-9,7,0,6.283);cx.fill();txt(t,X+9,Y-6,7,'#fff','center')};
+ for(const e of r.list)mk(e.i,String(e.n),e.i===r.hot?'#ff8a3d':'#1b2a44');if(r.ck!=null)mk(r.ck,'CK',r.ck===r.hot?'#ff8a3d':'#2e9e4f')}catch(e){}}
+
+/* ===== ors.js ===== */
+/* ----- v4.09 SMARTER OFFENSE, FIRST FOUR (owner, Dec 12; bulletin #44; claude/pixel-pigskin-prompt-offense-reads.md, claude/pixel-pigskin-offense-smarts-plan.md).
+   Quick rules, no model. Every number is a starting knob.
+   A. SIT IN THE HOLE (SIT_ON): a hitch, curl or comeback, or an in/dig of 8+ yd, with no man defender on him, looks for open space at his route's end (holeSpot): spots up to
+      SIT_MAXY yd each way and from the end to 1 yd short, scored by the distance to the nearest zone or deep defender 0.5 s ahead; he settles on the best (the drawn end on a tie)
+      and may drift up to SIT_DRIFT more, rechecking every SIT_RE s. A dig runs across until the middle third gives him SIT_DIG yd of room, then settles.
+   B. OPTION ROUTE 'opt' (OPT_ON): a stem to d, a plant (OPT_PLANT s), one read, then: zone = settle in the hole (OPT_MAXY each way, d to d+2); man with inside leverage = break out;
+      outside leverage = break in; a cushion of OPT_CUSH+ yd = sit and come back 1 yd (a hitch). On a disguised snap he misreads man / zone with OPT_MISREAD (from G.rs).
+      Off: 'opt' plays as a hitch at d+1. The route line redraws to the branch, and the lead (predictRec) follows his path.
+   C. AUTOMATIC HOT (HOT_AUTO): after the snap, real rushers (G.rush) > blockers (5 + RB / TE on 'block') = the play's HOT receiver (ro.js readOrder) breaks off: an outside
+      receiver to a slant at HOT_SLANT, a slot or TE to a sit at HOT_SIT (holeSpot, 2 yd window), the RB to a flat at HOT_FLAT. Orange line. Both teams. CASUAL: a one-time tip.
+   D. CHECK (ors UI: the CHECK button by PLAY, key A): FLIP, RUN (DIVE this down; tap the gap), HOT (the HOT conversion now, again to undo), BACK. This down only. Not online.
+   Every draw from G.rs happens only when an option route reads a disguised snap, so with the flags off and no option routes the game is the old one. ----- */
+let SIT_ON=true,OPT_ON=true,HOT_AUTO=true;
+const SIT_MAXY=2,SIT_DRIFT=1,SIT_RE=.3,SIT_DIG=3.5,OPT_PLANT=.25,OPT_MAXY=4,OPT_MISREAD=.2,OPT_CUSH=3,HOT_SLANT=3,HOT_SIT=4,HOT_FLAT=2,HOT_TIP='BLITZ! Your HOT receiver broke off: throw it now.';
+const orsMan=r=>(G.cover||[]).find(c=>c[1]===r);
+/* the room at a spot: the distance to the nearest zone (or deep) defender, 0.5 s ahead */
+function holeScore(x,y){let b=99;for(const z of G.zone||[]){const d=z[0];const px=d.x+(d.vx||0)*.5,py=d.y+(d.vy||0)*.5;b=Math.min(b,Math.hypot(px-x,py-y))}return b}
+/* the best spot near (bx, by): x from bx+dLo to bx+dHi, y within maxY; the drawn spot keeps a tie (a new spot must be .25 yd roomier) */
+function holeSpot(bx,by,maxY,dLo,dHi){let best={x:bx,y:by,s:holeScore(bx,by)};
+ for(let dx=dLo;dx<=dHi+1e-6;dx+=.5)for(let dy=-maxY;dy<=maxY+1e-6;dy+=.5){const x=bx+dx,y=clamp(by+dy,2,38),s=holeScore(x,y);if(s>best.s+.25)best={x,y,s}}return best}
+const SIT_T=new Set(['hitch','curl','comeback']);
+/* called by routeStep each frame on a pass play (before he moves) */
+function orsStep(r,dt){try{const p=G.play;if(!p||p.type!=='pass'||r.route==='block'||r.route==='run')return;
+ /* B: the option route's read */
+ if(r.route==='opt'&&OPT_ON&&!r.optBr&&r.pi>=r.path.length){r.optT=(r.optT||0)+dt;if(r.optT<OPT_PLANT)return;orsOptRead(r);return}
+ /* A: sit in the hole */
+ if(r.sit){r.sit.t+=dt;if(r.sit.t>=SIT_RE&&r.pi>=r.path.length-1){r.sit.t=0;const s=holeSpot(r.sit.ax,r.sit.ay,r.sit.dr,-r.sit.dr,0),cur=r.path[r.path.length-1];if(s.s>holeScore(cur.x,cur.y)+.25){cur.x=s.x;cur.y=s.y}}return}
+ if(!SIT_ON||orsMan(r))return;
+ if((SIT_T.has(r.route)||r.sitHot)&&!r.cont&&r.pi>=r.path.length&&r.path.length){const e=r.path[r.path.length-1],w=r.sitHot?2:SIT_MAXY,s=holeSpot(e.x,e.y,w,-1,0);
+  r.path.push({x:s.x,y:s.y});r.sit={t:0,ax:s.x,ay:s.y,dr:SIT_DRIFT};return}
+ if(r.route==='in'&&(r.rd|0)>=8&&r.cont&&r.pi>=2&&Math.abs(r.y-(20+BD()))<7&&holeScore(r.x,r.y)>=SIT_DIG){r.path.length=r.pi;r.path.push({x:r.x,y:r.y});r.cont=false;r.sit={t:0,ax:r.x,ay:r.y,dr:SIT_DRIFT}}}catch(e){}}
+function orsOptRead(r){let man=orsMan(r);
+ if(G.look&&G.def&&G.look!==G.def&&grn()<OPT_MISREAD)man=man?null:[null,r];   /* a disguised snap can fool him */
+ const mid=20+BD(),so=Math.sign(r.y-mid)||1;
+ if(!man){const s=holeSpot(r.x,r.y,OPT_MAXY,0,2);r.path.push({x:s.x,y:s.y});r.cont=false;r.sit={t:0,ax:s.x,ay:s.y,dr:SIT_DRIFT};r.optBr='sit'}
+ else{const d=man[0];
+  if(d&&d.x-r.x>=OPT_CUSH){r.path.push({x:r.x-1,y:r.y});r.cont=false;r.optBr='hitch'}
+  else if(d&&Math.abs(d.y-mid)<Math.abs(r.y-mid)){r.path.push({x:r.x+1,y:clamp(r.y+so*6,2,38)});r.cont=true;r.optBr='out'}
+  else{r.path.push({x:r.x+2,y:clamp(r.y-so*6,2,38)});r.cont=true;r.optBr='in'}}}
+/* C: the HOT conversion of receiver i (pre or post snap); l = the line */
+function orsHotConvert(i){const r=G.recs[i];if(!r)return false;const l=G.los,mid=20+BD(),so=Math.sign(r.y-mid)||1;
+ if(i===3)r.path=[{x:Math.max(r.x,l-1)+1,y:r.y},{x:l+HOT_FLAT,y:clamp(r.y+(r.y<mid?-1:1)*6,2,38)}],r.cont=true;
+ else if(i<=1&&Math.abs(r.y-mid)>=9)r.path=[{x:l+HOT_SLANT,y:r.y},{x:l+HOT_SLANT+6,y:clamp(r.y-so*5,2,38)}],r.cont=true;
+ else{r.path=[{x:l+HOT_SIT,y:r.y}];r.cont=false;r.sitHot=1}
+ r.pi=0;r.hot=1;r.route=r.route==='block'?'hot':r.route;return true}
+function orsHotIdx(){try{const pl=G.plUsed;if(!pl||pl.run)return -1;const o=readOrder(pl);return o&&o.hot!=null?o.hot:-1}catch(e){return -1}}
+/* after the snap of a pass play (p2.js snap) */
+function orsSnap(p){try{if(!HOT_AUTO||!p||p.type!=='pass'||p.dr||G.ckHot)return;const bl=5+G.recs.filter(r=>r.route==='block').length;if((G.rush||[]).length<=bl)return;
+ const i=orsHotIdx();if(i<0||G.recs[i].route==='block')return;if(orsHotConvert(i)){p.hotI=i;
+  try{if(!G.dfo&&styCur()==='casual'&&lsGet('pixelPigskin.hottip')!=='1'){lsSet('pixelPigskin.hottip','1');G.tipTxt=null;G.hotMsg=performance.now()}}catch(e){}}}catch(e){}}
+/* D: CHECK */
+function ckCan(){return!!(G&&G.mode==='presnap'&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&G.poss!=='opp'&&!G.pat&&!(typeof gpKick==='function'&&gpKick())&&(callPlay()||G.ckRun))}
+function ckDo(k){if(!ckCan()&&k!=='back')return;
+ if(k==='flip'){G.flip=!G.flip;G.ckFlip=!G.ckFlip;G.ckHot=false;applyCall(1)}
+ else if(k==='run'){G.ckRun=!G.ckRun;G.ckHot=false;applyCall()}
+ else if(k==='hot'){if(G.ckHot){G.ckHot=false;applyCall(1)}else{const i=orsHotIdx();if(i>=0&&G.recs[i].route!=='block'&&orsHotConvert(i))G.ckHot=true}}
+ else if(k==='back'){if(G.ckFlip){G.flip=!G.flip;G.ckFlip=false}G.ckRun=false;G.ckHot=false;applyCall()}
+ ckDraw()}
+/* a new down: a check never carries over (p2.js formation) */
+function ckReset(){if(!G)return;if(G.ckFlip){G.flip=!G.flip;G.ckFlip=false}G.ckRun=false;G.ckHot=false;G.ckOpen=false}
+function ckDraw(){try{const b=document.getElementById('bChk'),m=document.getElementById('ckm');if(!b||!m)return;const on=GMD&&ckCan()&&!(typeof PC!=='undefined'&&PC.on)&&!(typeof UI!=='undefined'&&UI.scr&&UI.scr!=='game');   /* v4.11: not over the CALL A PLAY sheet or another screen */
+ b.classList.toggle('hide',!on);b.classList.toggle('l',CBS==='l');b.classList.toggle('r',CBS!=='l');b.textContent=G&&(G.ckFlip||G.ckRun||G.ckHot)?'CHECK *':'CHECK';
+ const op=on&&!!G.ckOpen;m.classList.toggle('hide',!op);m.classList.toggle('l',CBS==='l');m.classList.toggle('r',CBS!=='l');
+ if(op)m.innerHTML=[['flip','FLIP',G.ckFlip],['run','RUN',G.ckRun],['hot','HOT',G.ckHot],['back','BACK',false]].map(([k,t,a])=>`<button type="button" class="btn ${a?'':'alt'}" data-ck="${k}" aria-pressed="${!!a}">${t}</button>`).join('')}catch(e){}}
+/* the orange tip line after a HOT conversion (CASUAL, once) */
+function orsDraw(){try{if(!G||!G.hotMsg)return;const t=(performance.now()-G.hotMsg)/1000;if(t>3){G.hotMsg=0;return}txt((G.tipTxt||HOT_TIP).toUpperCase(),W/2,FT+40,7,'#ff8a3d','center')}catch(e){}}
+try{document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#bChk')){if(ckCan()){G.ckOpen=!G.ckOpen;ckDraw()}return}const c=t.closest('[data-ck]');if(c){ckDo(c.dataset.ck);if(c.dataset.ck==='back')G.ckOpen=false;ckDraw()}});
+ document.addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&(t.closest('#bChk')||t.closest('#ckm')))e.stopPropagation()},true);
+ addEventListener('keydown',e=>{if((e.key==='a'||e.key==='A')&&!(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))&&ckCan()){G.ckOpen=!G.ckOpen;ckDraw();e.preventDefault()}})}catch(e){}
 
 /* ===== df.js ===== */
 
@@ -4076,7 +4297,7 @@ const DEFD=[
   db:[{al:ACROSS(0,6.5),as:{m:0}},{al:ACROSS(1,6.5),as:{m:1}},{al:AT(2.5,23),as:null},{al:ACROSS(2,6.5),as:{m:2}}]}];
 /* ===== v3.07: ONE LIST OF 11 PLAYERS per scheme (d.p = [{r:'DL'|'LB'|'DB',al,as}]). The role sets the sprite and the stance only; any role can rush (as:null), cover a receiver, drop into a zone or play a deep zone. The 14 originals convert one for one: their 4 linemen become 4 DL entries at the old FM spots with as:null; lb and db carry over. G.dl, G.lb and G.db stay arrays but their lengths follow the scheme (fitRoster). BASIC = the 14 originals, ADVANCED = all 43 (S.dfx). ===== */
 for(const d of DEFD){d.fam=DC_FAM[d.id];d.p=[...FM.dl.map(y=>({r:'DL',al:AT(FM.dlx,y),as:null})),...d.lb.map(s=>({r:'LB',al:s.al,as:s.as})),...d.db.map(s=>({r:'DB',al:s.al,as:s.as}))]}
-/*DEF43 BEGIN*/const DEF43_SRC="### tite: 3-3-5 TITE, COVER 3\nfam Z · tilt like c3 · mirror by strength\nWHAT: Three down linemen pinch the guards, three linebackers stack behind them, and five defensive backs cover. Rushes 3 and drops 8.\nBEST: Spread and empty sets, passing downs.\nWEAK: Power runs at the edge of a 3-man line.\nDL x1.3 dy+0 : rush\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+4.5 : rush\nLB x4.5 dy-4.5 : zone d7 dy-5 w5\nLB x6 dy+0 : man RB\nLB x4.5 dy+5 : zone d7 dy+7 w5\nDB x5 dy-8.5 : zone d6 dy-10 w5\nDB x4.5 dy+14 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+4 : deep d19 y20 w8\n\n### okie1: 3-4 OKIE, COVER 1\nfam M · tilt like c1 · mirror by strength\nWHAT: A nose and two 5-technique ends. Both outside linebackers stand up on the edge and rush, and the inside linebackers take the RB and TE in man.\nBEST: TE sets and runs between the tackles.\nWEAK: Empty and trips: a linebacker ends up on a slot.\nDL x1.3 dy+0 : rush\nDL x1.3 dy-6.8 : rush\nDL x1.3 dy+6.8 : rush\nLB x1.5 dy+9.5 : rush\nLB x1.5 dy-9 : rush\nLB x4.5 dy-3 : man RB\nLB x4.5 dy+4 : man S#2\nDB x6 over W#2 : man W#2\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x13 dy+3 : deep d20 y18 w10\n\n### mint6: MINT FRONT, COVER 6 BY HASH\nfam Z · tilt like c6 · mirror by field\nWHAT: Nose plus two 4i tackles, with an edge rusher to the short side. Quarters to the wide side where the trips are, and Cover 2 to the short side.\nBEST: Trips and 3x1 sets to the field, deep shots.\nWEAK: Runs into the short side: the corner sits in the flat.\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+4.5 : rush\nLB x1.5 dy-8.5 : rush\nLB x4.5 dy-2.5 : zone d7 dy-3 w5\nLB x4.5 dy+4.5 : zone d7 dy+6 w5\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x7 dy+14 : deep d18 y35 w6\nDB x11 dy+12 : deep d18 y26 w6\nDB x5 dy-12 : zone d5 dy-11 w5\nDB x12 dy-6 : deep d19 y9 w9\n\n### mable: NICKEL 4-2-5, COVER 3 MABLE\nfam Z · tilt like c3 · mirror by strength\nWHAT: Against trips the short-side corner plays the lone receiver man to man. The other seven play 3-deep match on the trips side: three cover three.\nBEST: Trips, especially to the field.\nWEAK: An isolated star receiver beats the corner alone.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-4 : zone d6 dy-5 w6\nLB x4.5 dy+2 : zone d7 dy+2 w5\nDB x7 over W#1 : man W#1\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x6 dy+10.5 : zone d8 dy+10 w5\nDB x8 dy+14 : deep d19 y34 w7\nDB x12 dy+6 : deep d19 y21 w8\n\n### lurk: COVER 1 ROBBER (LURK)\nfam M · tilt like c1 · mirror by strength\nWHAT: Man on all five receivers with one deep safety. The Mike sits low in the middle at 9 yards and jumps crossing routes.\nBEST: Mesh, shallow and dig routes over the middle.\nWEAK: Double moves: only one safety is deep.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-3 : man RB\nLB x6 dy+1 : zone d9 dy+2 w5\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x6 over S#2 : man S#2\nDB x6 over W#2 : man W#2\nDB x13 dy+5 : deep d20 y20 w10\n\n### banjo: COVER 1 BANJO VS BUNCH\nfam M · tilt like c1 · mirror by strength\nWHAT: Three defenders face the bunch and switch on release: one takes the first man out, one the first man in, one the deepest. No one chases through a rub.\nBEST: Bunch, stacks and tight trips.\nWEAK: Takes time to read. A fast in/out pair can get both open.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-3 : man RB\nLB x5 dy+3 : zone d8 dy+3 w5\nDB x7 over W#1 : man W#1\nDB x6 dy+14 : banjo S#1\nDB x6 dy+11 : banjo S#3\nDB x9 dy+14 : banjo S#2\nDB x13 dy+7 : deep d20 y22 w10\n\n### creep: CREEPER (SIMULATED PRESSURE)\nfam P · tilt like fz · mirror by strength\nWHAT: Still a 4-man rush, but the nickel blitzes from the slot and the short-side end drops into the flat. The QB sees pressure and the hot throw is covered.\nBEST: Quick throws and hot reads against the blitz.\nWEAK: A back who picks up the blitzer.\nDL x1.3 dy-7.2 : zone d5 dy-9 w5\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-3.5 : zone d7 dy-3 w5\nLB x4.5 dy+4 : zone d7 dy+5 w5\nDB x2 dy+14 : rush\nDB x6 dy+10 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+5 : deep d19 y20 w8\n\n### drop8: DIME DROP 8, COVER 3\nfam Z · tilt like c3 · mirror by strength\nWHAT: Three rush and eight drop: three deep, five underneath spread across the field so every window has a defender in it.\nBEST: Empty sets and 3rd and long.\nWEAK: Runs and draws. A good QB gets time.\nDL x1.3 dy-3 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+3 : rush\nLB x5 dy-3 : zone d7 dy-3 w5\nLB x6 dy+4 : zone d8 dy+4 w5\nDB x5 dy-8 : zone d6 dy-10 w5\nDB x5 dy+12 : zone d7 dy+11 w5\nDB x5 dy+14 : zone d6 dy+14 w5\nDB x8 dy-12 : deep d18 y6.5 w7\nDB x8 dy+14 : deep d18 y33.5 w7\nDB x13 dy+5 : deep d19 y20 w8\n\n### under: 4-3 UNDER, COVER 3 SKY\nfam Z · tilt like c3 · mirror by strength\nWHAT: The front shifts toward the strong side. Against tackle-over it slides one gap to the extra tackle. The strong safety rolls down, and the Sam linebacker plays on the line over the TE.\nBEST: TE, 2-TE and unbalanced lines.\nWEAK: Four verticals: only three deep.\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+1.5 : rush\nDL x1.3 dy+7.5 : rush\nDL x1.3 dy+10.2 : rush\nLB x1.5 dy+13.5 : zone d6 dy+14 w6\nLB x4.5 dy+4 : zone d7 dy+4 w5\nLB x4.5 dy-2.5 : zone d6 dy-8 w6\nDB x6 dy+9 : zone d8 dy+9 w5\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+5 : deep d19 y20 w8\n\n### firex: FIRE X, END DROPS (ZONE BLITZ)\nfam P · tilt like fz · mirror by strength\nWHAT: Mike and Will cross through the A and B gaps while the short-side end drops into the flat. Five rush, with Cover 3 behind: three deep and three under.\nBEST: Hot throws to the short side, and runs inside.\nWEAK: A quick seam to the field after the Sam has left the hook.\nDL x1.3 dy-7.2 : zone d5 dy-9 w5\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-4 : rush\nLB x4.5 dy+0 : rush\nLB x4.5 dy+6 : zone d8 dy+2 w6\nDB x6 dy+12 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+4 : deep d19 y20 w8\n\n### mug: DOUBLE A-GAP MUG, TACKLE DROP\nfam P · tilt like b1 · mirror by strength\nWHAT: Both linebackers stand in the A gaps, so six show at the line. Both muggers rush, five in all, so the RB and the TE are the hot reads. A tackle drops into the hole under the slants. Cover 1 behind.\nBEST: Protections that must block six: the QB has to guess.\nWEAK: A quick throw over the dropping tackle, to a seam.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-3.8 : zone d6 dy+1 w4\nDL x1.3 dy+3.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x1.8 dy-1.5 : rush\nLB x1.8 dy+1.5 : rush\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x6 over S#2 : man S#2\nDB x6 over W#2 : man W#2\nDB x13 dy+5 : deep d20 y20 w10\n\n### bfire: BOUNDARY FIRE, FIELD END DROPS\nfam P · tilt like fz · mirror by strength\nWHAT: Pressure comes from the short side, away from trips: the Will and the boundary safety blitz. The field end drops under the trips to wall off the inside receiver. Cover 3 behind.\nBEST: Trips to the field, with the RB blocking the wrong way.\nWEAK: A quick throw to the lone receiver on the short side.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : zone d6 dy+10 w5\nLB x4.5 dy-4 : rush\nLB x4.5 dy+2 : zone d7 dy+2 w5\nDB x4 dy-8.5 : rush\nDB x4.5 dy+14 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x8 dy+14 : deep d18 y33.5 w7\nDB x12 dy+6 : deep d19 y21 w8\n\n### gl62: GOAL LINE 6-2, COVER 0\nfam B · tilt like bear · mirror by strength · goal line · short yardage / goal line only for the AI\nWHAT: Six down linemen fill every gap from tight end to tight end, so no blocker is free to climb. Two linebackers and three backs play man with no safety: the end zone is the deep help.\nBEST: Runs and QB sneaks from inside the 3.\nWEAK: Play-action to a tight end or the wing in the flat.\nDL x1.3 dy-9.2 : rush\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy-1.5 : rush\nDL x1.3 dy+1.5 : rush\nDL x1.3 dy+4.5 : rush\nDL x1.3 dy+9.2 : rush\nLB x3 dy-5.5 : man W#2\nLB x3.5 dy+1 : man RB\nDB x3 over W#1 : man W#1\nDB x3.5 over S#1 : man S#1\nDB x4.5 over S#2 : man S#2\n\n### gap8: GAP-8, 7 DOWN, SHORT YARDAGE\nfam B · tilt like bear · mirror by strength · short yardage / goal line only for the AI\nWHAT: Seven on the ball: every gap plus both edges. The end over the right tight end is a green dog: he rushes if the TE blocks and covers him if he releases. Two linebackers fill and take the TE left and the RB.\nBEST: 4th and 1 and 3rd and 1 runs, anywhere on the field.\nWEAK: Any pass that gets past the line: there is no deep help at all.\nDL x1.3 dy-9.2 : rush\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy-1.5 : rush\nDL x1.3 dy+1.5 : rush\nDL x1.3 dy+4.5 : rush\nDL x1.3 dy+9.2 : greendog S#2\nDL x1.3 dy+13 : rush\nLB x3 dy-5.5 : man W#2\nLB x3.5 dy+1 : man RB\nDB x3 over W#1 : man W#1\nDB x4 over S#1 : man S#1\n\n### sky: COVER 3 SKY, BY HASH\nfam Z · tilt like c3 · mirror by field\nWHAT: The strong safety rolls down to the field, the wide side picked from the hash. The four underneath zones are set on the receivers, not on fixed spots. The boundary corner stays deep.\nBEST: Every 2x2 set, with the ball on either hash.\nWEAK: Four verticals: only three deep.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-7 : zone d6 dy-9 w6\nLB x4.5 dy-2 : zone d7 dy-2 w5\nLB x4.5 dy+4 : zone d7 dy+7 w5\nDB x6 dy+13 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+5 : deep d19 y20 w8\n\n### t2mint: TAMPA 2 FROM A MINT FRONT\nfam Z · tilt like t2 · mirror by strength\nWHAT: Three down linemen with a standing edge rusher, still 4 rush. The Mike runs the deep middle. A nickel takes the slot side of the trips, so the curl zones match the receivers.\nBEST: Trips and seam routes.\nWEAK: Runs at the 3-man interior.\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+4.5 : rush\nLB x1.5 dy-8.5 : rush\nLB x4.5 dy-3 : zone d7 dy-3 w5\nLB x4.5 dy+2 : deep d18 y20 w6\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x5 dy-12 : zone d5 dy-10 w6\nDB x5 dy+14 : zone d5 dy+14 w6\nDB x12 dy-4 : deep d19 y10 w10\nDB x12 dy+14 : deep d19 y30 w10\n\n### c4solo: COVER 4, SOLO VS TRIPS\nfam Z · tilt like c4 · mirror by strength\nWHAT: Against 3x1 the corner on the lone receiver's side goes man (Solo). The backside safety swings over to the third receiver in the trips. The field side keeps quarters.\nBEST: Trips, where Cover 4 was outnumbered.\nWEAK: A great single receiver against the corner alone.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-4 : zone d7 dy-4 w6\nLB x4.5 dy+2 : zone d7 dy+4 w5\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x7 over W#1 : man W#1\nDB x10 dy-3 : zone d14 dy+6 w6\nDB x8 dy+14 : deep d18 y35 w6\nDB x9 dy+12 : deep d18 y27 w6\n\n### c0mug: 0 BLITZ, A-GAP MUG\nfam P · tilt like c0 · mirror by strength\nWHAT: Both LBs stand in the A gaps and six rush. Every receiver has a man named by where he stands, and a safety walks down on the RB. No one leaves the rush to find the TE.\nBEST: Runs and quick timing throws that must be blocked.\nWEAK: Any receiver who beats his man: there is no help.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-3.8 : rush\nDL x1.3 dy+3.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x1.8 dy-1.5 : rush\nLB x1.8 dy+1.5 : rush\nDB x5 over RB : man RB\nDB x5 over W#1 : man W#1\nDB x5 over S#1 : man S#1\nDB x5 over S#2 : man S#2\nDB x5 over W#2 : man W#2\n\n### c2d8: COVER 2, 3-DOWN DROP 8\nfam Z · tilt like c2 · mirror by strength\nWHAT: Three linemen rush and eight drop: two deep halves with six underneath. Every short window has a defender in it.\nBEST: 3rd and long and quick passing teams.\nWEAK: Runs and a QB with time.\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+4.5 : rush\nLB x4.5 dy-5.5 : zone d7 dy-5 w5\nLB x5 dy+0 : zone d8 dy+1 w5\nLB x4.5 dy+6 : zone d7 dy+7 w5\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x5 dy-12 : zone d5 dy-11 w5\nDB x5 dy+14 : zone d5 dy+14 w5\nDB x12 dy-4 : deep d19 y10 w10\nDB x12 dy+14 : deep d19 y30 w10\n\n### 2mrat: 2-MAN RAT\nfam M · tilt like c2m · mirror by strength\nWHAT: A tackle drops into the middle as a rat. The other five take all five receivers by position, with two deep. Crossing routes and QB runs run into him.\nBEST: Mesh, shallow and scrambling QBs.\nWEAK: A 3-man rush gives the QB time to wait.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : zone d5 dy+0 w4\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-5 : man W#2\nLB x4.5 dy-1.5 : man RB\nDB x6 over W#1 : man W#1\nDB x6 over S#1 : man S#1\nDB x6 over S#2 : man S#2\nDB x12 dy-4 : deep d19 y10 w10\nDB x12 dy+14 : deep d19 y30 w10\n\n### c6hash: COVER 6 THAT FOLLOWS THE HASH\nfam Z · tilt like c6 · mirror by field\nWHAT: Quarters go to the wide side and Cover 2 to the short side, wherever the ball is. Here the ball is on the RIGHT hash, so the quarters side flips to the left, where the trips are.\nBEST: Trips into the wide side.\nWEAK: Runs into the short side.\nDL x1.3 dy+9 : rush\nDL x1.3 dy+1.2 : rush\nDL x1.3 dy-1.8 : rush\nDL x1.3 dy-7.2 : rush\nLB x4.5 dy+4 : zone d7 dy+5 w5\nLB x4.5 dy-2 : zone d7 dy-3 w5\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x7 dy+14 : deep d18 y35 w6\nDB x11 dy+12 : deep d18 y26 w6\nDB x5 dy-12 : zone d5 dy-11 w5\nDB x12 dy-6 : deep d19 y9 w9\n\n### pvspy: PREVENT, END SPIES\nfam V · tilt like pv · mirror by strength\nWHAT: Three rush. One end drops to 5 yards in the middle to stop draws and QB scrambles. The rest stay deep, as before.\nBEST: Protecting a late lead.\nWEAK: Takes even longer to get a sack.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : zone d5 dy+0 w4\nLB x5 dy-5 : zone d13 dy-5 w7\nLB x5 dy+5 : zone d13 dy+5 w7\nLB x5 dy+14 : zone d13 dy+14 w7\nDB x10 dy-12 : deep d24 y6 w7\nDB x10 dy+14 : deep d24 y34 w7\nDB x15 dy-1 : deep d22 y14 w7\nDB x15 dy+11 : deep d22 y26 w7\n\n### b1drop: COVER 1 BLITZ, END DROPS\nfam P · tilt like b1 · mirror by strength\nWHAT: Both inside LBs blitz. The short-side end drops and takes the RB, and the Sam takes the TE. Five rush, still Cover 1, with nobody left in a zone.\nBEST: Teams that block the RB on blitzes.\nWEAK: The RB beating a lineman in space.\nDL x1.3 dy-7.2 : man RB\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-4 : rush\nLB x4.5 dy+1 : rush\nLB x4.5 dy+6 : man S#2\nDB x6 over W#2 : man W#2\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x13 dy+3 : deep d20 y18 w10\n\n### fzdrop: FIRE ZONE, END DROPS\nfam P · tilt like fz · mirror by strength\nWHAT: The nickel blitzes from the field slot and the Will from the B gap. The field end drops into the middle hook. Five rush, three deep and three under.\nBEST: Hot throws to the slot, and runs.\nWEAK: A quick out to the slot whose man blitzed.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : zone d6 dy+4 w5\nLB x4.5 dy-3 : rush\nLB x4.5 dy-5 : zone d6 dy-9 w6\nDB x2 dy+14 : rush\nDB x6 dy+12 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+5 : deep d19 y20 w8\n\n### sixrb: 6 SHOW, TACKLE ON THE RB\nfam P · tilt like six · mirror by strength\nWHAT: Six show at the line with both LBs in the A gaps. One tackle drops: he takes the RB if he releases, or rats if he stays in. Five rush with one deep.\nBEST: Max-protection teams: they keep 6 in for 5 rushers.\nWEAK: A screen to the RB if the tackle is slow.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-3 : man RB\nDL x1.3 dy+3 : rush\nDL x1.3 dy+7.2 : rush\nLB x1.8 dy-1.5 : rush\nLB x1.8 dy+1.5 : rush\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x6 over S#2 : man S#2\nDB x6 over W#2 : man W#2\nDB x13 dy+5 : deep d20 y20 w10\n\n### sbdrop: SAFETY BLITZ, END DROPS\nfam P · tilt like sb · mirror by strength\nWHAT: The short-side safety blitzes off the edge, away from the trips. The end on that side drops into the flat he left. Cover 3 behind.\nBEST: Trips to the field.\nWEAK: A quick throw to the backside receiver.\nDL x1.3 dy-7.2 : zone d6 dy-9 w5\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-3 : zone d7 dy-3 w5\nLB x4.5 dy+3 : zone d7 dy+5 w5\nDB x4 dy-10 : rush\nDB x4.5 dy+14 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x8 dy+14 : deep d18 y33.5 w7\nDB x12 dy+6 : deep d19 y21 w8\n\n### bear2: BEAR FRONT THAT SLIDES TO STRENGTH\nfam B · tilt like bear · mirror by strength\nWHAT: The front covers the center and both guards, then slides with the offense: here it moves one gap toward the extra tackle. A LB and the SS stand on the line on the strong side. Cover 0.\nBEST: Unbalanced lines and power runs.\nWEAK: Any route that beats man coverage.\nDL x1.3 dy-4 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+4.5 : rush\nDL x1.3 dy+7.5 : rush\nLB x1.8 dy+10.3 : rush\nLB x4 dy+0 : man RB\nLB x4.5 dy+12 : man S#3\nDB x1.8 dy+14 : rush\nDB x6.5 over S#2 : man S#2\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\n";/*DEF43 END*/
+/*DEF43 BEGIN*/const DEF43_SRC="### tite: 3-3-5 TITE, COVER 3\nfam Z · tilt like c3 · mirror by strength\nWHAT: Three down linemen pinch the guards, three linebackers stack behind them, and five defensive backs cover. Rushes 3 and drops 8.\nBEST: Spread and empty sets, passing downs.\nWEAK: Power runs at the edge of a 3-man line.\nDL x1.3 dy+0 : rush\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+4.5 : rush\nLB x4.5 dy-4.5 : zone d7 dy-5 w5\nLB x6 dy+0 : man RB\nLB x4.5 dy+5 : zone d7 dy+7 w5\nDB x5 dy-8.5 : zone d6 dy-10 w5\nDB x4.5 dy+14 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+4 : deep d19 y20 w8\n\n### okie1: 3-4 OKIE, COVER 1\nfam M · tilt like c1 · mirror by strength\nWHAT: A nose and two 5-technique ends. Both outside linebackers stand up on the edge and rush, and the inside linebackers take the RB and TE in man.\nBEST: TE sets and runs between the tackles.\nWEAK: Empty and trips: a linebacker ends up on a slot.\nDL x1.3 dy+0 : rush\nDL x1.3 dy-6.8 : rush\nDL x1.3 dy+6.8 : rush\nLB x1.5 dy+9.5 : rush\nLB x1.5 dy-9 : rush\nLB x4.5 dy-3 : man RB\nLB x4.5 dy+4 : man S#2\nDB x6 over W#2 : man W#2\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x13 dy+3 : deep d20 y18 w10\n\n### mint6: MINT FRONT, COVER 6 BY HASH\nfam Z · tilt like c6 · mirror by field\nWHAT: Nose plus two 4i tackles, with an edge rusher to the short side. Quarters to the wide side where the trips are, and Cover 2 to the short side.\nBEST: Trips and 3x1 sets to the field, deep shots.\nWEAK: Runs into the short side: the corner sits in the flat.\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+4.5 : rush\nLB x1.5 dy-8.5 : rush\nLB x4.5 dy-2.5 : zone d7 dy-3 w5\nLB x4.5 dy+4.5 : zone d7 dy+6 w5\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x7 dy+14 : deep d18 y35 w6\nDB x11 dy+12 : deep d18 y26 w6\nDB x5 dy-12 : zone d5 dy-11 w5\nDB x12 dy-6 : deep d19 y9 w9\n\n### mable: NICKEL 4-2-5, COVER 3 MABLE\nfam Z · tilt like c3 · mirror by strength\nWHAT: Against trips the short-side corner plays the lone receiver man to man. The other seven play 3-deep match on the trips side: three cover three.\nBEST: Trips, especially to the field.\nWEAK: An isolated star receiver beats the corner alone.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-4 : zone d6 dy-5 w6\nLB x4.5 dy+2 : zone d7 dy+2 w5\nDB x7 over W#1 : man W#1\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x6 dy+10.5 : zone d8 dy+10 w5\nDB x8 dy+14 : deep d19 y34 w7\nDB x12 dy+6 : deep d19 y21 w8\n\n### lurk: COVER 1 ROBBER (LURK)\nfam M · tilt like c1 · mirror by strength\nWHAT: Man on all five receivers with one deep safety. The Mike sits low in the middle at 9 yards and jumps crossing routes.\nBEST: Mesh, shallow and dig routes over the middle.\nWEAK: Double moves: only one safety is deep.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-3 : man RB\nLB x6 dy+1 : zone d9 dy+2 w5\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x6 over S#2 : man S#2\nDB x6 over W#2 : man W#2\nDB x13 dy+5 : deep d20 y20 w10\n\n### banjo: COVER 1 BANJO VS BUNCH\nfam M · tilt like c1 · mirror by strength\nWHAT: Three defenders face the bunch and switch on release: one takes the first man out, one the first man in, one the deepest. No one chases through a rub.\nBEST: Bunch, stacks and tight trips.\nWEAK: Takes time to read. A fast in/out pair can get both open.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-3 : man RB\nLB x5 dy+3 : zone d8 dy+3 w5\nDB x7 over W#1 : man W#1\nDB x6 dy+14 : banjo S#1\nDB x6 dy+11 : banjo S#3\nDB x9 dy+14 : banjo S#2\nDB x13 dy+7 : deep d20 y22 w10\n\n### creep: CREEPER (SIMULATED PRESSURE)\nfam P · tilt like fz · mirror by strength\nWHAT: Still a 4-man rush, but the nickel blitzes from the slot and the short-side end drops into the flat. The QB sees pressure and the hot throw is covered.\nBEST: Quick throws and hot reads against the blitz.\nWEAK: A back who picks up the blitzer.\nDL x1.3 dy-7.2 : zone d5 dy-9 w5\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-3.5 : zone d7 dy-3 w5\nLB x4.5 dy+4 : zone d7 dy+5 w5\nDB x2 dy+14 : rush\nDB x6 dy+10 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+5 : deep d19 y20 w8\n\n### drop8: DIME DROP 8, COVER 3\nfam Z · tilt like c3 · mirror by strength\nWHAT: Three rush and eight drop: three deep, five underneath spread across the field so every window has a defender in it.\nBEST: Empty sets and 3rd and long.\nWEAK: Runs and draws. A good QB gets time.\nDL x1.3 dy-3 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+3 : rush\nLB x5 dy-3 : zone d7 dy-3 w5\nLB x6 dy+4 : zone d8 dy+4 w5\nDB x5 dy-8 : zone d6 dy-10 w5\nDB x5 dy+12 : zone d7 dy+11 w5\nDB x5 dy+14 : zone d6 dy+14 w5\nDB x8 dy-12 : deep d18 y6.5 w7\nDB x8 dy+14 : deep d18 y33.5 w7\nDB x13 dy+5 : deep d19 y20 w8\n\n### under: 4-3 UNDER, COVER 3 SKY\nfam Z · tilt like c3 · mirror by strength\nWHAT: The front shifts toward the strong side. Against tackle-over it slides one gap to the extra tackle. The strong safety rolls down, and the Sam linebacker plays on the line over the TE.\nBEST: TE, 2-TE and unbalanced lines.\nWEAK: Four verticals: only three deep.\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+1.5 : rush\nDL x1.3 dy+7.5 : rush\nDL x1.3 dy+10.2 : rush\nLB x1.5 dy+13.5 : zone d6 dy+14 w6\nLB x4.5 dy+4 : zone d7 dy+4 w5\nLB x4.5 dy-2.5 : zone d6 dy-8 w6\nDB x6 dy+9 : zone d8 dy+9 w5\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+5 : deep d19 y20 w8\n\n### firex: FIRE X, END DROPS (ZONE BLITZ)\nfam P · tilt like fz · mirror by strength\nWHAT: Mike and Will cross through the A and B gaps while the short-side end drops into the flat. Five rush, with Cover 3 behind: three deep and three under.\nBEST: Hot throws to the short side, and runs inside.\nWEAK: A quick seam to the field after the Sam has left the hook.\nDL x1.3 dy-7.2 : zone d5 dy-9 w5\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-4 : rush\nLB x4.5 dy+0 : rush\nLB x4.5 dy+6 : zone d8 dy+2 w6\nDB x6 dy+12 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+4 : deep d19 y20 w8\n\n### mug: DOUBLE A-GAP MUG, TACKLE DROP\nfam P · tilt like b1 · mirror by strength\nWHAT: Both linebackers stand in the A gaps, so six show at the line. Both muggers rush, five in all, so the RB and the TE are the hot reads. A tackle drops into the hole under the slants. Cover 1 behind.\nBEST: Protections that must block six: the QB has to guess.\nWEAK: A quick throw over the dropping tackle, to a seam.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-3.8 : zone d6 dy+1 w4\nDL x1.3 dy+3.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x1.8 dy-1.5 : rush\nLB x1.8 dy+1.5 : rush\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x6 over S#2 : man S#2\nDB x6 over W#2 : man W#2\nDB x13 dy+5 : deep d20 y20 w10\n\n### bfire: BOUNDARY FIRE, FIELD END DROPS\nfam P · tilt like fz · mirror by strength\nWHAT: Pressure comes from the short side, away from trips: the Will and the boundary safety blitz. The field end drops under the trips to wall off the inside receiver. Cover 3 behind.\nBEST: Trips to the field, with the RB blocking the wrong way.\nWEAK: A quick throw to the lone receiver on the short side.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : zone d6 dy+10 w5\nLB x4.5 dy-4 : rush\nLB x4.5 dy+2 : zone d7 dy+2 w5\nDB x4 dy-8.5 : rush\nDB x4.5 dy+14 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x8 dy+14 : deep d18 y33.5 w7\nDB x12 dy+6 : deep d19 y21 w8\n\n### gl62: GOAL LINE 6-2, COVER 0\nfam B · tilt like bear · mirror by strength · goal line · short yardage / goal line only for the AI\nWHAT: Six down linemen fill every gap from tight end to tight end, so no blocker is free to climb. Two linebackers and three backs play man with no safety: the end zone is the deep help.\nBEST: Runs and QB sneaks from inside the 3.\nWEAK: Play-action to a tight end or the wing in the flat.\nDL x1.3 dy-9.2 : rush\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy-1.5 : rush\nDL x1.3 dy+1.5 : rush\nDL x1.3 dy+4.5 : rush\nDL x1.3 dy+9.2 : rush\nLB x3 dy-5.5 : man W#2\nLB x3.5 dy+1 : man RB\nDB x3 over W#1 : man W#1\nDB x3.5 over S#1 : man S#1\nDB x4.5 over S#2 : man S#2\n\n### gap8: GAP-8, 7 DOWN, SHORT YARDAGE\nfam B · tilt like bear · mirror by strength · short yardage / goal line only for the AI\nWHAT: Seven on the ball: every gap plus both edges. The end over the right tight end is a green dog: he rushes if the TE blocks and covers him if he releases. Two linebackers fill and take the TE left and the RB.\nBEST: 4th and 1 and 3rd and 1 runs, anywhere on the field.\nWEAK: Any pass that gets past the line: there is no deep help at all.\nDL x1.3 dy-9.2 : rush\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy-1.5 : rush\nDL x1.3 dy+1.5 : rush\nDL x1.3 dy+4.5 : rush\nDL x1.3 dy+9.2 : greendog S#2\nDL x1.3 dy+13 : rush\nLB x3 dy-5.5 : man W#2\nLB x3.5 dy+1 : man RB\nDB x3 over W#1 : man W#1\nDB x4 over S#1 : man S#1\n\n### sky: COVER 3 SKY, BY HASH\nfam Z · tilt like c3 · mirror by field\nWHAT: The strong safety rolls down to the field, the wide side picked from the hash. The four underneath zones are set on the receivers, not on fixed spots. The boundary corner stays deep.\nBEST: Every 2x2 set, with the ball on either hash.\nWEAK: Four verticals: only three deep.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-7 : zone d6 dy-9 w6\nLB x4.5 dy-2 : zone d7 dy-2 w5\nLB x4.5 dy+4 : zone d7 dy+7 w5\nDB x6 dy+13 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+5 : deep d19 y20 w8\n\n### t2mint: TAMPA 2 FROM A MINT FRONT\nfam Z · tilt like t2 · mirror by strength\nWHAT: Three down linemen with a standing edge rusher, still 4 rush. The Mike runs the deep middle. A nickel takes the slot side of the trips, so the curl zones match the receivers.\nBEST: Trips and seam routes.\nWEAK: Runs at the 3-man interior.\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+4.5 : rush\nLB x1.5 dy-8.5 : rush\nLB x4.5 dy-3 : zone d7 dy-3 w5\nLB x4.5 dy+2 : deep d18 y20 w6\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x5 dy-12 : zone d5 dy-10 w6\nDB x5 dy+14 : zone d5 dy+14 w6\nDB x12 dy-4 : deep d19 y10 w10\nDB x12 dy+14 : deep d19 y30 w10\n\n### c4solo: COVER 4, SOLO VS TRIPS\nfam Z · tilt like c4 · mirror by strength\nWHAT: Against 3x1 the corner on the lone receiver's side goes man (Solo). The backside safety swings over to the third receiver in the trips. The field side keeps quarters.\nBEST: Trips, where Cover 4 was outnumbered.\nWEAK: A great single receiver against the corner alone.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-4 : zone d7 dy-4 w6\nLB x4.5 dy+2 : zone d7 dy+4 w5\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x7 over W#1 : man W#1\nDB x10 dy-3 : zone d14 dy+6 w6\nDB x8 dy+14 : deep d18 y35 w6\nDB x9 dy+12 : deep d18 y27 w6\n\n### c0mug: 0 BLITZ, A-GAP MUG\nfam P · tilt like c0 · mirror by strength\nWHAT: Both LBs stand in the A gaps and six rush. Every receiver has a man named by where he stands, and a safety walks down on the RB. No one leaves the rush to find the TE.\nBEST: Runs and quick timing throws that must be blocked.\nWEAK: Any receiver who beats his man: there is no help.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-3.8 : rush\nDL x1.3 dy+3.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x1.8 dy-1.5 : rush\nLB x1.8 dy+1.5 : rush\nDB x5 over RB : man RB\nDB x5 over W#1 : man W#1\nDB x5 over S#1 : man S#1\nDB x5 over S#2 : man S#2\nDB x5 over W#2 : man W#2\n\n### c2d8: COVER 2, 3-DOWN DROP 8\nfam Z · tilt like c2 · mirror by strength\nWHAT: Three linemen rush and eight drop: two deep halves with six underneath. Every short window has a defender in it.\nBEST: 3rd and long and quick passing teams.\nWEAK: Runs and a QB with time.\nDL x1.3 dy-4.5 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+4.5 : rush\nLB x4.5 dy-5.5 : zone d7 dy-5 w5\nLB x5 dy+0 : zone d8 dy+1 w5\nLB x4.5 dy+6 : zone d7 dy+7 w5\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x5 dy-12 : zone d5 dy-11 w5\nDB x5 dy+14 : zone d5 dy+14 w5\nDB x12 dy-4 : deep d19 y10 w10\nDB x12 dy+14 : deep d19 y30 w10\n\n### 2mrat: 2-MAN RAT\nfam M · tilt like c2m · mirror by strength\nWHAT: A tackle drops into the middle as a rat. The other five take all five receivers by position, with two deep. Crossing routes and QB runs run into him.\nBEST: Mesh, shallow and scrambling QBs.\nWEAK: A 3-man rush gives the QB time to wait.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : zone d5 dy+0 w4\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : rush\nLB x4.5 dy-5 : man W#2\nLB x4.5 dy-1.5 : man RB\nDB x6 over W#1 : man W#1\nDB x6 over S#1 : man S#1\nDB x6 over S#2 : man S#2\nDB x12 dy-4 : deep d19 y10 w10\nDB x12 dy+14 : deep d19 y30 w10\n\n### c6hash: COVER 6 THAT FOLLOWS THE HASH\nfam Z · tilt like c6 · mirror by field\nWHAT: Quarters go to the wide side and Cover 2 to the short side, wherever the ball is. Here the ball is on the RIGHT hash, so the quarters side flips to the left, where the trips are.\nBEST: Trips into the wide side.\nWEAK: Runs into the short side.\nDL x1.3 dy+9 : rush\nDL x1.3 dy+1.2 : rush\nDL x1.3 dy-1.8 : rush\nDL x1.3 dy-7.2 : rush\nLB x4.5 dy+4 : zone d7 dy+5 w5\nLB x4.5 dy-2 : zone d7 dy-3 w5\nDB x4.5 dy+14 : zone d7 dy+14 w5\nDB x7 dy+14 : deep d18 y35 w6\nDB x11 dy+12 : deep d18 y26 w6\nDB x5 dy-12 : zone d5 dy-11 w5\nDB x12 dy-6 : deep d19 y9 w9\n\n### pvspy: PREVENT, END SPIES\nfam V · tilt like pv · mirror by strength\nWHAT: Three rush. One end drops to 5 yards in the middle to stop draws and QB scrambles. The rest stay deep, as before.\nBEST: Protecting a late lead.\nWEAK: Takes even longer to get a sack.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : zone d5 dy+0 w4\nLB x5 dy-5 : zone d13 dy-5 w7\nLB x5 dy+5 : zone d13 dy+5 w7\nLB x5 dy+14 : zone d13 dy+14 w7\nDB x10 dy-12 : deep d24 y6 w7\nDB x10 dy+14 : deep d24 y34 w7\nDB x15 dy-1 : deep d22 y14 w7\nDB x15 dy+11 : deep d22 y26 w7\n\n### b1drop: COVER 1 BLITZ, END DROPS\nfam P · tilt like b1 · mirror by strength\nWHAT: Both inside LBs blitz. The short-side end drops and takes the RB, and the Sam takes the TE. Five rush, still Cover 1, with nobody left in a zone.\nBEST: Teams that block the RB on blitzes.\nWEAK: The RB beating a lineman in space.\nDL x1.3 dy-7.2 : man RB\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-4 : rush\nLB x4.5 dy+1 : rush\nLB x4.5 dy+6 : man S#2\nDB x6 over W#2 : man W#2\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x13 dy+3 : deep d20 y18 w10\n\n### fzdrop: FIRE ZONE, END DROPS\nfam P · tilt like fz · mirror by strength\nWHAT: The nickel blitzes from the field slot and the Will from the B gap. The field end drops into the middle hook. Five rush, three deep and three under.\nBEST: Hot throws to the slot, and runs.\nWEAK: A quick out to the slot whose man blitzed.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+1.8 : rush\nDL x1.3 dy+7.2 : zone d6 dy+4 w5\nLB x4.5 dy-3 : rush\nLB x4.5 dy-5 : zone d6 dy-9 w6\nDB x2 dy+14 : rush\nDB x6 dy+12 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x7 dy+14 : deep d18 y33.5 w7\nDB x12 dy+5 : deep d19 y20 w8\n\n### sixrb: 6 SHOW, TACKLE ON THE RB\nfam P · tilt like six · mirror by strength\nWHAT: Six show at the line with both LBs in the A gaps. One tackle drops: he takes the RB if he releases, or rats if he stays in. Five rush with one deep.\nBEST: Max-protection teams: they keep 6 in for 5 rushers.\nWEAK: A screen to the RB if the tackle is slow.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-3 : man RB\nDL x1.3 dy+3 : rush\nDL x1.3 dy+7.2 : rush\nLB x1.8 dy-1.5 : rush\nLB x1.8 dy+1.5 : rush\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x6 over S#2 : man S#2\nDB x6 over W#2 : man W#2\nDB x13 dy+5 : deep d20 y20 w10\n\n### sbdrop: SAFETY BLITZ, END DROPS\nfam P · tilt like sb · mirror by strength\nWHAT: The short-side safety blitzes off the edge, away from the trips. The end on that side drops into the flat he left. Cover 3 behind.\nBEST: Trips to the field.\nWEAK: A quick throw to the backside receiver.\nDL x1.3 dy-7.2 : zone d6 dy-9 w5\nDL x1.3 dy-1.2 : rush\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-3 : zone d7 dy-3 w5\nLB x4.5 dy+3 : zone d7 dy+5 w5\nDB x4 dy-10 : rush\nDB x4.5 dy+14 : zone d6 dy+14 w6\nDB x7 dy-12 : deep d18 y6.5 w7\nDB x8 dy+14 : deep d18 y33.5 w7\nDB x12 dy+6 : deep d19 y21 w8\n\n### bear2: BEAR FRONT THAT SLIDES TO STRENGTH\nfam B · tilt like bear · mirror by strength\nWHAT: The front covers the center and both guards, then slides with the offense: here it moves one gap toward the extra tackle. A LB stands on the line on the strong side; the SS covers the weak side's #2. Cover 0.\nBEST: Unbalanced lines and power runs.\nWEAK: Any route that beats man coverage.\nDL x1.3 dy-4 : rush\nDL x1.3 dy+0 : rush\nDL x1.3 dy+4.5 : rush\nDL x1.3 dy+7.5 : rush\nLB x1.8 dy+10.3 : rush\nLB x4 dy+0 : man RB\nLB x4.5 dy+12 : man S#3\nDB x6 over W#2 : man W#2\nDB x6.5 over S#2 : man S#2\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\n";/*DEF43 END*/
 /* the new schemes (data: claude/pixel-pigskin-defense-43-schemes.md). al: dy = yards across from the BALL, mirrored to the strong side (or the field side); over = across from a receiver named by where he stands (S#1 = the strong side's outside receiver, W#1 the weak side's, RB = a back 4 or more yards deep). as: man / banjo / greendog name a receiver; zr = an underneath zone (depth, dy from the ball, half width); dp = a deep zone at an ABSOLUTE spot (y mirrors as 40-y). */
 function dfParse(src){
  const out=[];
@@ -4104,10 +4325,29 @@ for(const d of dfParse(DEF43_SRC)){DEFD.push(d);DC_FAM[d.id]=d.fam;if(DC_T[d.lik
 /* v3.26 (owner, Dec 10): NOSE RAT (rat1) and COVER 1 RAT (c1rat) are cut from ADVANCED (their blocks are deleted from DEF43_SRC / df43.txt). A saved value that still names one (a last call, a league or replay row, a forced scheme) is read as COVER 1. */
 /* v3.30: FIRE X and MUG keep their fifth rusher: the v1.62 pickup no longer pulls a blitzer off the rush for the tight end (he is the hot read) */
 const KEEP5=['firex','mug'];
-const DEF_RETIRED={rat1:'c1',c1rat:'c1'},defId=id=>(id&&DEF_RETIRED[id])||id;
+const DEF_RETIRED={rat1:'c1',c1rat:'c1'},defId0=id=>(id&&DEF_RETIRED[id])||id,defId=id=>{id=defId0(id);try{return dfxAdv()?id:dfBasicId(id)}catch(e){return id}};   /* v4.05: in BASIC an old or ADVANCED id reads as its BASIC card */
 const DC_LIKE={};for(const d of DEFD)if(d.nw)DC_LIKE[d.id]=d.like;
-const DEF_BASIC=DEFD.filter(d=>!d.nw);
-/* the active set: BASIC (the 14 originals) or ADVANCED (all 43). Online games always use BASIC. */
+/* v4.05 BASIC 15 (bulletin #41; claude/pixel-pigskin-prompt-basic-15.md, claude/pixel-pigskin-defense-menu-review.md): BASIC is 15 real choices, in this order.
+   COVER 2 plays as TAMPA 2 and FIRE ZONE as SAFETY BLITZ half the time (DEF_VAR, dfVar, seeded); 6 SHOW, TAMPA 2 and SAFETY BLITZ leave the BASIC list (ADVANCED unchanged).
+   Old ids read in BASIC: t2 -> c2, sb -> fz, six -> c0, an ADVANCED-only id -> its BASIC card through its 'like' chain (dfBasicId). */
+const DEF_BASIC_IDS=['c2','fz','c4','c6','c3','under','drop8','c1','c2m','2mrat','b1','c0','bear','gl62','pv'];
+const DEF_BASIC=DEF_BASIC_IDS.map(id=>DEFD.find(d=>d.id===id)).filter(Boolean);
+/* v4.06 (bulletin #41, the 2:00 PM additions): more cards have variants, with weights; the two rats cut in v3.26 come back as COVER 1 variants ONLY (DEF_VONLY: no card in BASIC
+   or ADVANCED; their blocks from backups\v3.26 df43.txt). BEAR's SLIDE BEAR (bear2) is only for unbalanced lines, which the game doesn't have, so BEAR plays as BEAR. */
+const DEFVAR_SRC="### c1rat: COVER 1 RAT\nfam M \u00b7 tilt like c1 \u00b7 mirror by strength\nWHAT: A tackle drops to 5 yards in the middle as a rat, and the Mike blitzes in his place, so it is still a 4-man rush. The Will takes the RB and the Sam takes the TE, both by man.\nBEST: Crossers and QB scrambles, the weak spots of Cover 1.\nWEAK: A slant inside a corner while the rat watches the QB.\nDL x1.3 dy-7.2 : rush\nDL x1.3 dy-1.2 : zone d5 dy+0 w4\nDL x1.3 dy+4.2 : rush\nDL x1.3 dy+9 : rush\nLB x4.5 dy-4 : man RB\nLB x4.5 dy+1 : rush\nLB x4.5 dy+6 : man S#2\nDB x6 over W#2 : man W#2\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x13 dy+3 : deep d20 y18 w10\n\n### rat1: NOSE RAT, COVER 1\nfam M \u00b7 tilt like c1 \u00b7 mirror by strength\nWHAT: The nose backs out at the snap and sits in the middle at 5 yards as a rat: he spies the QB and takes away the quick inside throw. Both edges and both ends rush, and five cover man.\nBEST: Empty sets and a running QB.\nWEAK: A fast inside receiver beating his man over the top.\nDL x1.3 dy-6.8 : rush\nDL x1.3 dy+0 : zone d5 dy+0 w4\nDL x1.3 dy+6.8 : rush\nLB x1.5 dy-9 : rush\nLB x1.5 dy+9 : rush\nLB x5 dy-6 : man W#2\nLB x5 dy+14 : man S#2\nDB x6 over S#3 : man S#3\nDB x7 over W#1 : man W#1\nDB x7 over S#1 : man S#1\nDB x13 dy+5 : deep d20 y20 w10\n";
+const DEF_VONLY=dfParse(DEFVAR_SRC);for(const d of DEF_VONLY){DC_FAM[d.id]=d.fam;if(DC_T[d.like])DC_T[d.id]=DC_T[d.like]}
+const DEF_VAR={c2:[['c2',50],['t2',50]],fz:[['fz',50],['sb',50]],c1:[['c1',40],['c1rat',15],['rat1',15],['lurk',15],['okie1',15]],c6:[['c6',50],['c6hash',25],['mint6',25]],
+ b1:[['b1',60],['b1drop',40]],c0:[['c0',60],['c0mug',40]],gl62:[['gl62',50],['gap8',50]]};
+const DEF_VNAME={t2:'TAMPA 2',sb:'SAFETY BLITZ',c1rat:'COVER 1 RAT',rat1:'NOSE RAT',lurk:'ROBBER',okie1:'OKIE',c6hash:'COVER 6 BY HASH',mint6:'MINT',b1drop:'END DROPS',c0mug:'MUG',gap8:'GAP-8'};
+const DEF_BMAP={t2:'c2',sb:'fz',six:'c0',c1rat:'c1',rat1:'c1',lurk:'c1',okie1:'c1',c6hash:'c6',mint6:'c6',b1drop:'b1',c0mug:'c0',gap8:'gl62',bear2:'bear'};
+const dfScheme=id=>DEFD.find(x=>x.id===id)||DEF_VONLY.find(x=>x.id===id);
+function dfBasicId(id){if(!id)return id;for(let k=0;k<5;k++){if(DEF_BASIC_IDS.includes(id))return id;const n=DEF_BMAP[id]||DC_LIKE[id];if(!n)return id;id=n}return id}
+/* the version a BASIC card plays this snap, by DEF_VAR's weights from G.rs (one draw, only for a card with variants; v4.05 had COVER 2 / TAMPA 2 and FIRE ZONE / SAFETY BLITZ only). The version is the TAMPA 2 / SAFETY BLITZ scheme with the card's
+   name in front ("COVER 2 (TAMPA 2)") and .card = the card's id; the computer's choice and the books count the card. ADVANCED and other cards: unchanged, no draw. */
+function dfVar(d){try{const L=d&&!dfxAdv()&&DEF_VAR[d.id];if(!L)return d;let t=0;for(const e of L)t+=e[1];let r=grn()*t,id=L[0][0];for(const e of L){r-=e[1];if(r<0){id=e[0];break}}
+ if(id===d.id)return d;const b=dfScheme(id);if(!b)return d;const v=Object.create(b);v.name=d.name+' ('+(DEF_VNAME[id]||b.name)+')';v.card=d.id;return v}catch(e){return d}}
+const dfCardId=d=>d&&(d.card||d.id);
+/* the active set: BASIC (DEF_BASIC, 15 since v4.05; the 14 originals before) or ADVANCED (all 41). Online games always use BASIC. */
 const dfxAdv=()=>{try{return!!S&&S.dfx==='advanced'&&!OL.on}catch(e){return false}};
 const DFA=()=>dfxAdv()?DEFD:DEF_BASIC;
 const dfPers=d=>{const n={DL:0,LB:0,DB:0};for(const s of d.p)n[s.r]++;return n.DL+'-'+n.LB+'-'+n.DB};
@@ -4198,7 +4438,7 @@ function memLean(){
 const dfSy=()=>!!G&&(G.down>=3&&Math.max(0,G.fd-G.los)<=2||G.los>=95),dfAI=()=>{const sy=dfSy();return DFA().filter(d=>!d.sy||sy)};
 /* v3.13: every pick, at every level, also leans by the SITUATION (defSit: down and distance, the clock and score, what you have called lately): weight x e^(SIT_K x score), the score held to -3..4, so a good call for the spot is a few times likelier and a bad one rarer; nothing is forced. */
 const SIT_K=.5;
-function pickWeighted(mine,only){const b=defBlitz(),L=tnLv()?null:memLean(),c=G&&G.recs&&!G.dfo?dfCtx(!!mine):null;if(G&&L)G.lh=L.hint;let t=0;const A=only?dfAI().filter(only):dfAI(),W=s=>(mine&&c&&!dfSpecialOK(s,c)?0:1)*(s.w||1)*defLean(s,b)*(L?L.mult(s):1)*(c?Math.exp(SIT_K*clamp(defSit(s,c),-3,4)):1);if(!A.length)return pickWeighted(mine);for(const s of A)t+=W(s);let r=grn()*t;for(const s of A){r-=W(s);if(r<=0)return s}return A[0]}
+function pickWeighted(mine,only){const b=defBlitz(),L=tnLv()?null:memLean(),c=G&&G.recs&&!G.dfo?dfCtx(!!mine):null;if(G&&L)G.lh=L.hint;let t=0;const A=only?dfAI().filter(only):dfAI(),W=s=>(mine&&c&&!dfSpecialOK(s,c)?0:1)*(G&&G.htA==='deep'&&(s.hi|0)>=2?HT_DEEP:1)*(s.w||1)*defLean(s,b)*(L?L.mult(s):1)*(c?Math.exp(SIT_K*clamp(defSit(s,c),-3,4)):1);if(!A.length)return pickWeighted(mine);for(const s of A)t+=W(s);let r=grn()*t;for(const s of A){r-=W(s);if(r<=0)return s}return A[0]}
 /* v3.88: the share of the pick weights a test gets (the counter family's base share, without the read) */
 function pwShare(test){const b=defBlitz(),c=G&&G.recs&&!G.dfo?dfCtx(false):null,A=dfAI(),W=s=>(s.w||1)*defLean(s,b)*(c?Math.exp(SIT_K*clamp(defSit(s,c),-3,4)):1);let t=0,k=0;for(const s of A){const w=W(s);t+=w;if(test(s))k+=w}return t?k/t:0}
 /* ---------- difficulty (v1.51): 1-10, 5 is the normal game. It only changes the defense ---------- */
@@ -4226,7 +4466,7 @@ const dTrk=()=>G&&G.dfo?1:1+.03*(DK()+DD());      /* how fast defenders close on
 const dSpd=()=>G&&G.dfo?1:1+.035*(DK()+DD());     /* top speed of every defender */
 const dReact=()=>G&&G.dfo?1:1-.06*(DK()+DD());    /* defenders' reaction delay multiplier */
 const dSack=()=>G&&G.dfo?1:1-.05*(DK()+DD());     /* sack clock multiplier: lower = quicker pass rush */
-const dDisg=()=>clamp(DISGUISE+.08*(DK()+DD()),.1,.92);  /* how often the defense shows a disguised look */
+const dDisg=()=>clamp((DISGUISE+.08*(DK()+DD()))*(typeof dsDis==='function'?dsDis():1),.1,.92);   /* v4.12: x the style's disguise (ds.js) */  /* how often the defense shows a disguised look */
 /* smarter play calls: a defense score from the down, the distance, the field position and how deep your called play goes */
 /* how deep the called play's routes go. Only memAdd reads it (it files the snap AFTER the call as long or short); pickDef and the pickers never do (v3.13). */
 function playDepth(){let m=0;for(const r of G.recs){if(!r.path)continue;let x=r.x0;for(const p of r.path)x=Math.max(x,p.x);m=Math.max(m,x-G.los)}return m}
@@ -4253,11 +4493,13 @@ function defScore(d,c){
  return s+defSit(d,c)}
 /* v3.07: the smart pickers see the active set; the goal-line fronts (gap8, gl62) are candidates only on 3rd or 4th and 2 or less, or inside the 5 */
 function dfCand(c){return dfAI().map(d=>({d,s:defScore(d,c)+grn()*.3})).sort((a,b)=>b.s-a.s)}
-function pickDef(){
+function pickDef(){return dfVar(pickDef0())}   /* v4.05: the card, then the version it plays */
+function pickDef0(){
  if(G){G.lh=null;G.tnPP=null}   /* v4.00: tnPP = the play read fired this snap; v2.56: the lean hint (see pickWeighted) */
  if(G&&G.tut&&TUT.on&&TUT.soft)return DEFD.find(d=>d.id==='c3');   /* v3.46: the guided drive: a 4-man rush and soft zone (COVER 3), no blitz, no disguise, until the first score */
  if(DEFFORCE)return DFA().find(d=>d.id===defId(DEFFORCE))||pickWeighted();
  try{const r=tnPick();if(r)return r}catch(e){}   /* v3.88: the tendency read (tn.js) */
+ try{const r=dsPick();if(r)return r}catch(e){}   /* v4.12: the opponent's defensive style (ds.js) */
  return pickDefBase()}
 /* the pick without the tendency read (v3.88: split out so the read can measure its base share) */
 function pickDefBase(){
@@ -4275,9 +4517,10 @@ function tnPick(){const lv=tnLv();if(G)G.tnPP=null;if(!lv||!G||!G.recs||G.dfo||G
  const c=dfCtx(false);if(dfSy()||c.late>0)return null;
  try{const pr=tnReadPlay(G.tnO,tnSits(tnCtx()));G.tnRP=pr;   /* v4.00: a favorite PLAY first; its counter if it's available and legal here, else the next one, else the type read */
   if(pr){const L=PLAY_COUNTER[pr.play],A=dfAI(),i0=tnPlayDefIx(grn());let id=null;
-   for(let j=0;j<3&&!id;j++){const x=L[(i0+j)%3],s=A.find(d=>d.id===x);if(s&&dfSpecialOK(s,c))id=x}
+   for(let j=0;j<3&&!id;j++){const x=dfxAdv()?L[(i0+j)%3]:dfBasicId(L[(i0+j)%3]),s=A.find(d=>d.id===x);   /* v4.05: in BASIC the card that covers it */
+   if(s&&dfSpecialOK(s,c))id=x}
    if(id){const test=s=>s.id===id;G.lh="THEY'RE EXPECTING "+pr.play;const lh=G.lh;let k=0;const N=TN.samp;for(let i=0;i<N;i++)if(test(pickDefBase()))k++;G.lh=lh;
-    const q=tnQ(TN_CAP[lv],k/N);if(grn()<q){const d=pickWeighted(false,test);if(d&&d.id===id){G.tnPP=pr.play;return d}}return null}}}catch(e){}
+    const q=tnQ(TN_CAP[lv]+(G.htP&&G.htP===pr.play?HT_CAP:0),k/N);if(grn()<q){const d=pickWeighted(false,test);   /* v4.11: the 2nd-half plan (tl.js) */if(d&&d.id===id){G.tnPP=pr.play;return d}}return null}}}catch(e){}
  const rd=tnRead(G.tnO,tnSits(tnCtx()),lv===2,TN_OFF);G.tnR=rd;if(!rd)return null;
  const t0=tnCounterDef(rd.type);if(!t0)return null;const test=s=>{const{R,M}=defRMZ(s);return t0(s.fam||DC_FAM[s.id],s.hi|0,R,M)&&dfSpecialOK(s,c)};
  G.lh="THEY'RE EXPECTING "+(TN_HINT[rd.type]||'IT');
@@ -4304,7 +4547,7 @@ const SHELLS=['c1','c3','t2','c4','c2'];
 function pickLook(real){
  if(LOOKFORCE==='none'||G&&G.tut&&TUT.on&&TUT.soft)return real;
  if(real.p.some(s=>s.r==='DB'&&!s.as))return real;   /* a back who rushes is already at linebacker depth: no disguise */
- if(LOOKFORCE){const f=DEFD.find(d=>d.id===defId(LOOKFORCE));return f||real}
+ if(LOOKFORCE){const f=DEFD.find(d=>d.id===defId0(LOOKFORCE));return f||real}
  if(grn()>=dDisg())return real;
  const hi=id=>DEFD.find(d=>d.id===id).hi>=2,rh=real.hi>=2;
  const opp=SHELLS.filter(id=>id!==real.id&&hi(id)!==rh),any=SHELLS.filter(id=>id!==real.id);
@@ -4316,13 +4559,17 @@ function pickLook(real){
    The chance a snap by level is CHEAT_P (L1..L10), half each kind (whichever exists). CHEAT_K scales it: 0 = off, and then no draw at all (the old game).
    Not on disguised snaps (skipped: carrying it through the rotation is messy), goal-line fronts, prevent, inside the opponent's 15, DEFENSE ONLY, online or the guided drive.
    Drawn from G.rs (grn). G.chk = the kind, G.chzD = the scheme, G.chz = the scheme slot (corner: chosen in alignDef from G.chc), G.chD = the defender, G.chDy = the corner's shift. */
-const CHEAT_P=[.35,.30,.25,.22,.18,.15,.12,.09,.07,.05],CHEAT_DY=5,CHEAT_IN=6;let CHEAT_K=1;
+/* v4.03 (bulletin #39): a third kind, LB CROWD ('L'): every off-ball LB (2.5+ yd off the line) lines up CHEAT_LB yd closer (no closer than 1.5 yd, never on a teammate),
+   and on pass plays his zone is CHEAT_LB yd shallower (min 1.5). The kind split is CHEAT_SPLIT (SAFETY UP 40, CORNER INSIDE 40, LB CROWD 20), whichever exists.
+   Like the others it is rolled at every snap's set-up, so it shows on run and play-action snaps too. G.chLB = the LBs who crowd. */
+const CHEAT_P=[.35,.30,.25,.22,.18,.15,.12,.09,.07,.05],CHEAT_DY=5,CHEAT_IN=6,CHEAT_LB=4,CHEAT_SPLIT=[.4,.8];let CHEAT_K=1;
 function chDeep(D){const o=[];(D.p||[]).forEach((s,i)=>{const a=s.as;if(!a)return;const z=a.z||a.zr||a.dp;if(z&&z[0]>=15)o.push(i)});return o}
-function chPick(){if(!G)return;G.chk=null;G.chz=null;G.chzD=null;G.chD=null;G.chDy=0;G.chTp=0;
+function chPick(){if(!G)return;G.chk=null;G.chz=null;G.chzD=null;G.chD=null;G.chDy=0;G.chTp=0;G.chLB=null;
  if(G.dfo||G.tut||(typeof OL!=='undefined'&&OL.on)||!G.recs)return;const D=G.def;if(!D||!D.p||(G.look&&G.look!==D))return;
  const f=D.fam||DC_FAM[D.id];if(f==='B'||f==='V'||G.los>=85)return;
- const pr=CHEAT_P[clamp(DIFF(),1,10)-1]*CHEAT_K;if(!(pr>0))return;
- if(grn()>=pr)return;const ix=f==='Z'?chDeep(D):[],cb=(D.p||[]).filter(s=>s.r==='DB').length>=2;let k=grn()<.5?'S':'C';if(k==='S'&&!ix.length)k='C';if(k==='C'&&!cb)k=ix.length?'S':null;if(!k)return;
+ const pr=CHEAT_P[clamp(DIFF(),1,10)-1]*CHEAT_K*(typeof dsCh==='function'?dsCh():1);   /* v4.12: x the style's cheats (ds.js) */if(!(pr>0))return;
+ if(grn()>=pr)return;const ix=f==='Z'?chDeep(D):[],cb=(D.p||[]).filter(s=>s.r==='DB').length>=2;const lb=(D.p||[]).some(s=>s.r==='LB'),rk=grn(),SP=typeof dsSplit==='function'?dsSplit():CHEAT_SPLIT;let k=rk<SP[0]?'S':rk<SP[1]?'C':'L';   /* v4.03: three kinds */
+ if(k==='L'&&!lb)k='C';if(k==='S'&&!ix.length)k='C';if(k==='C'&&!cb)k=ix.length?'S':lb?'L':null;if(!k)return;
  G.chk=k;G.chzD=D;if(k==='S')G.chz=ix[Math.min(ix.length-1,Math.floor(grn()*ix.length))];else G.chc=grn()<.5?0:1}
 function alignDef(){
  const l=G.los,R0=G.def,D=G.look||R0,cl=x=>Math.min(x,109);
@@ -4330,12 +4577,17 @@ function alignDef(){
  /* v3.07: all 11 come from the scheme's list (the look's list when a look is shown; both have 11, paired in order DL, LB, DB). The 14 originals give the same spots as the old FM table plus the old LB and DB spots. */
  const bd=BD(),X=defCtx(G.recs,l,bd,D),all=G.defs;
  D.p.forEach((s,i)=>{const d=all[i];if(!d)return;const q=s.al(l,G.recs,bd,X);d.x=d.x0=cl(q.x);d.y=d.y0=clamp(q.y,1.5,38.5);d.vx=d.vy=0});
- G.chD=null;G.chDy=0;if(G.chk&&G.chzD===R0&&D===R0){   /* v4.02: the defender who cheats */
-  if(G.chk==='S'){const d=all[G.chz];if(d){d.x=d.x0=Math.max(l+3,d.x-CHEAT_DY);G.chD=d}}
+ try{rotAlign(D,all)}catch(e){}   /* v4.10: the deep defenders rotate to the trips (rob.js) */
+ G.chD=null;G.chDy=0;G.chLB=null;if(G.chk&&G.chzD===R0&&D===R0){   /* v4.02: the defender who cheats */
+  if(G.chk==='L'){const m=[];D.p.forEach((s,i)=>{const d=all[i];if(s.r!=='LB'||!d||d.x-l<2.5)return;   /* v4.03: the LBs crowd the line */
+    for(const dx of[CHEAT_LB,CHEAT_LB-1,CHEAT_LB-2]){const nx=Math.max(l+1.5,d.x-dx);if(all.every(e=>e===d||Math.hypot(e.x-nx,e.y-d.y)>=1.2)){d.x=d.x0=nx;m.push(d);break}}});
+   if(m.length){G.chLB=m;G.chD=m[0]}}
+  else if(G.chk==='S'){const d=all[G.chz];if(d){for(const k of[0,1,2]){const nx=Math.max(l+3,d.x-CHEAT_DY+k);if(all.every(e=>e===d||Math.hypot(e.x-nx,e.y-d.y)>=1.2)){d.x=d.x0=nx;G.chD=d;break}}}}   /* v4.12: never onto a teammate (5 yd up, else 4, else 3, else no cheat); the rotation to trips can put an LB under him */
   else{const by=20+bd,w=[];D.p.forEach((s,i)=>{if(s.r==='DB'&&all[i]&&Math.abs(all[i].y-by)>=8)w.push(i)});w.sort((a,b)=>Math.abs(all[b].y-by)-Math.abs(all[a].y-by));const two=w.slice(0,2).sort((a,b)=>all[a].y-all[b].y);
    const i=two[Math.min(two.length-1,G.chc|0)];if(i!=null){const d=all[i],s=Math.sign(by-d.y)||1,y0=d.y;   /* he never lands on a teammate: 6 yd, else 4, else no cheat */
    for(const dy of[CHEAT_IN,CHEAT_IN-2]){const ny=clamp(y0+s*dy,1.5,38.5);if(all.every(e=>e===d||Math.hypot(e.x-d.x,e.y-ny)>=1.5)){d.y=d.y0=ny;G.chz=i;G.chDy=ny-y0;G.chD=d;break}}}}}
- if(D.nw)sepDef(all)}
+ if(D.nw)sepDef(all);
+ try{tlAlign(D,all,l,bd)}catch(e){}}   /* v4.11: the blitz tell / bluff walk-up and the safety clue (tl.js), after the spacing */
 /* hand out the assignments at the snap of a pass */
 function assignDef(){
  const D=G.def;fitRoster(D);G.cover=[];G.zone=[];G.rush=[];G.bjs=null;
@@ -4357,8 +4609,10 @@ function assignDef(){
     for(let j=0;j<I.length;j++)if(!u[j]){u[j]=1;a.push(j);pm(a,u);a.pop();u[j]=0}};
    pm([],[]);I.forEach((i,j)=>rr[i]=ds[best[j]])}}
  D.p.forEach((s,i)=>go(rr[i],s.as));
+ try{rotAssign()}catch(e){}   /* v4.10: the deep zones rotate to the trips (rob.js) */
  if(G.chD&&G.chzD===D&&rr===ros){const z=G.zone.find(q=>q[0]===G.chD);   /* v4.02: the cheat carries into his job */
   if(G.chk==='S'){if(z&&z[1].dep>=15){z[1].dep-=CHEAT_DY;z[1].ch=CHEAT_DY}}
+  else if(G.chk==='L'){for(const d of G.chLB||[]){const q=G.zone.find(e=>e[0]===d);if(q){const o=q[1].dep,n=Math.max(1.5,o-CHEAT_LB);q[1].ch=(q[1].ch||0)+(o-n);q[1].dep=n}}}   /* v4.03: their zones 4 yd shallower */
   else if(z)z[1].y=clamp(z[1].y+G.chDy,2,38);else if(G.cover.some(c=>c[0]===G.chD))G.chD.chIn=G.chDy}
  if(bj.length>=2)G.bjs={d:bj,y0:bj.map(d=>G.cover.find(c=>c[0]===d)[1].y),done:0,by:X.by,dir:X.dir};
  /* v1.46: if no defender is on the RB, the linebacker closest to him drops his zone and covers him man to man */
@@ -4399,6 +4653,7 @@ function zoneStep(d,z,p,dt){
  const l=G.los;
  if(p.phase==='air'&&p.dtrks&&p.dtrks.includes(d)){steer(d,p.land.x,p.land.y,G.wrS*1.15*PRE_DEF,45,dt);mv(d,dt);return}
  if(p.phase==='air'&&dst(d,p.land)<6){steer(d,p.land.x,p.land.y,d.spd*.8,26,dt);mv(d,dt);return}
+ if(p.rob&&robStep(d,p,dt))return;   /* v4.10: the robber jumps read #1's lane (rob.js) */
  const deep=z.dep+(z.ch||0)>=15,xa=deep?l+z.dep-9:l+1,xb=l+z.dep+(deep?14:4);
  let tgt=null,bd=99;
  /* v1.62: a deep zone defender picks the deepest receiver in his area (not just the nearest), stays 2.5 yards over the top of him and closes at 90% speed (was 55%); shallow zones close at 65% */
@@ -4443,6 +4698,191 @@ function dfCard(){
    (!ex&&sh<0?row('HELP FOR A WEAK TEAM',lv(sh),'YOUR TEAM IS WEAKER THAN THE LEAGUE, SO THE OPPONENT PLAYS A LITTLE EASIER.'):'')+
    `</div>`}catch(e){return''}}
 
+/* ===== rob.js ===== */
+/* ----- v4.10 (Gameplay job #49) ROBBER + ROTATE TO TRIPS (owner, Dec 12; claude/pixel-pigskin-prompt-robber-trips.md, claude/pixel-pigskin-defense-smarts-plan.md).
+   Logic only: no drawing, no page, no storage (the CASUAL tips reuse ors.js's tip line: G.hotMsg + G.tipTxt, drawn by orsDraw).
+   1. ROBBER (ROB_ON schemes: COVER 1 ROBBER 'lurk', COVER 3 'c3', 2-MAN RAT '2mrat'; in BASIC the c3 and 2mrat cards and the c1 card when its ROBBER version plays):
+      at the snap of a pass, the underneath zone defender (depth under 15) nearest the break point of the play's READ #1 (ro.js readOrder), within ROB_R yd, is the robber.
+      From max(.3, break time - ROB_T) s (break time by read #1's timing: quick .8, intermediate 1.45, deep 2.05) he drives at full speed to a spot ROB_IN yd in front of
+      read #1 (his spot plus ROB_LEAD s of his velocity) on the line from the QB, and stays on that lane until the throw; then the normal break on the ball applies.
+      He never goes to the route's end point (the Bots prototype did, and he left his zone chasing crossers).
+   2. ROTATE TO TRIPS (ROT_TRIPS yd): 3+ eligible receivers on one side of the ball (the RB doesn't count), a zone scheme with deep zones (no man jobs; not bear / goal line;
+      not inside the opponent's 10): every deep zone (15+) and the deep defenders' pre-snap spots move ROT_TRIPS yd toward the trips, kept ROT_IN yd inside the sideline.
+      Underneath zones don't move.
+   Neither draws from G.rs, so with ROB_ON=[] and ROT_TRIPS=0 the game is the v4.09 game. Not online (both phones skip it), not in the guided drive. ----- */
+let ROB_ON=['lurk','c3','2mrat'],ROT_TRIPS=5;
+const ROB_T=.35,ROB_R=12,ROB_LEAD=.4,ROB_IN=1.5,ROB_BT=[.8,1.45,2.05],ROT_IN=4;
+const ROB_TIP='A robber sat on your first read. Look to #2.',ROT_TIP='The safety rotated to your trips. The backside is open.';
+const robOff=()=>!G||G.tut||(typeof OL!=='undefined'&&OL.on);
+/* the side of the trips: -1 / 1, or 0 (D = the real scheme) */
+function rotSide(D){try{if(!(ROT_TRIPS>0)||robOff()||!G.recs||!D||!D.p||G.los>=90)return 0;
+ const f=D.fam||DC_FAM[D.id];if(f==='B')return 0;if(defRMZ(D).M>0||!chDeep(D).length)return 0;
+ const by=20+BD();let a=0,b=0;G.recs.forEach((r,i)=>{if(i===3)return;const dy=r.y-by;if(dy<-.5)a++;else if(dy>.5)b++});
+ return b>=3?1:a>=3?-1:0}catch(e){return 0}}
+const rotY=(y,s)=>clamp(y+s*ROT_TRIPS,ROT_IN,40-ROT_IN);
+/* alignDef (df.js): the deep defenders of the shown look line up rotated (G.rot) */
+function rotAlign(D,all){G.rot=rotSide(G.def);if(!G.rot)return;const ix=chDeep(D),mv=ix.map(i=>all[i]).filter(Boolean);
+ /* the deepest first; a defender never lands within 1.5 yd of a teammate (5 yd, else 4, else 3, else he stays) */
+ mv.sort((a,b)=>G.rot*(b.y-a.y));for(const d of mv){const y0=d.y;for(const k of[0,1,2]){const ny=clamp(y0+G.rot*(ROT_TRIPS-k),ROT_IN,40-ROT_IN);if(all.every(e=>e===d||Math.hypot(e.x-d.x,e.y-ny)>=1.5)){d.y=d.y0=ny;break}}}}
+/* assignDef (df.js): the deep zones move with them */
+function rotAssign(){const s=rotSide(G.def);G.rot=s;if(!s)return;for(const z of G.zone)if(z[1].dep>=15)z[1].y=rotY(z[1].y,s)}
+/* p2.js snap, after assignDef: pick the robber (p.rob) and set the CASUAL rotation tip */
+function robSnap(p){try{if(!p||p.type!=='pass'||p.dr||robOff())return;
+ if(G.rot&&!G.dfo&&G.poss!=='opp')robTip('rot');
+ const D=G.def;if(!D||!ROB_ON.includes(D.id))return;const pl=G.plUsed,o=pl?readOrder(pl):null;if(!o||!o.list.length)return;
+ const i=o.list[0].i,r=G.recs[i];if(!r||r.route==='block')return;const bp=(r.path&&r.path[0])||{x:r.x,y:r.y};
+ let best=null,bd=ROB_R;for(const z of G.zone){if(z[1].dep>=15)continue;const q=Math.hypot(z[0].x-bp.x,z[0].y-bp.y);if(q<bd){bd=q;best=z[0]}}
+ if(!best)return;const tr=roTier(pl.p[i]||{});p.rob={d:best,i,i2:o.list.slice(1,3).map(e=>e.i),t0:Math.max(.3,ROB_BT[tr]-ROB_T)}}catch(e){}}
+/* zoneStep (df.js), before the zone rules, while the ball is not yet thrown: true = the robber moved this frame */
+function robStep(d,p,dt){const R=p.rob;if(!R||R.d!==d||p.phase!=='back'||p.t<R.t0)return false;const r=G.recs[R.i],q=G.qb;if(!r||!q)return false;
+ const tx=r.x+(r.vx||0)*ROB_LEAD,ty=r.y+(r.vy||0)*ROB_LEAD,ux=tx-q.x,uy=ty-q.y,L=Math.hypot(ux,uy)||1;
+ steer(d,tx-ux/L*ROB_IN,clamp(ty-uy/L*ROB_IN,.5,39.5),d.spd,40,dt);mv(d,dt);R.on=1;return true}
+/* the coach's note flags for this snap (cn.js cnEnd): rb 'i' = they robbed read #1, 'o' = completed to read #2 / #3 past the robber; rt 'i' / 'o' the same for the rotation */
+function robNote(e,kind,x){try{const p=G.play;if(!p||p.type!=='pass'||!p.land)return;const pk=kind==='int'||kind==='pick6',cm=!!p.ct&&!pk&&kind!=='fumble',tg=p.it,yd=kind==='td'?100-e.los:(+x||e.los)-e.los;
+ const R=p.rob;if(R&&R.on&&tg){const rr=G.recs[R.i];
+  if(tg===rr&&(pk||kind==='incomplete')&&(p.wby===R.d||Math.hypot(R.d.x-p.land.x,R.d.y-p.land.y)<3)){e.rb='i';robTip('rob')}
+  else if(cm&&R.i2.some(i=>G.recs[i]===tg))e.rb='o'}
+ if(G.rot&&tg){const by=20+BD(),sd=Math.sign((tg.y0!=null?tg.y0:tg.y)-by)||0;
+  if(sd===-G.rot&&cm&&yd>=15)e.rt='o';else if(sd===G.rot&&(pk||kind==='incomplete'||(cm&&yd<=2)))e.rt='i'}}catch(e){}}
+/* CASUAL: a one-time tip on ors.js's tip line */
+function robTip(k){try{if(G.dfo||styCur()!=='casual')return;const key='pixelPigskin.'+k+'tip';if(lsGet(key)==='1')return;lsSet(key,'1');G.tipTxt=k==='rob'?ROB_TIP:ROT_TIP;G.hotMsg=performance.now()}catch(e){}}
+
+/* ===== tl.js ===== */
+/* ----- v4.11 (Gameplay job #52) BLITZ TELLS (and bluffs) + the 2ND-HALF PLAN (owner, Dec 12; claude/pixel-pigskin-prompt-tells-halftime.md). Logic only: no drawing, no page, no storage
+   (the one-time CASUAL tip uses ors.js's tip line: G.tipTxt + G.hotMsg; the "!" over the walked-up defender is Build's: G.tlD pre-snap).
+   1. TELLS, rolled once per snap's set-up (tlPick, after chPick) from G.rs, shown in alignDef (tlAlign):
+      - a REAL BLITZ (an LB or DB rusher, 5+ rushers): with TELL_P[level] that rusher walks up: an LB to TELL_LB yd off the ball in his gap, a DB to TELL_DB yd.
+        The simulated-pressure schemes (FAKE_BLITZ: CREEPER and the DROP versions) always show it.
+      - a COVERAGE snap: with BLUFF_P[level] one off-ball LB (else a nickel) walks up the same way and bails at the snap to his own job (he starts closer, so he's late).
+      - the CLUE: on a real MAN blitz the middle deep defender walks down TELL_SDN yd with TELL_CLUE; on a bluff he stays deep with TELL_CLUE (walks down 1 - TELL_CLUE).
+      Not on: bear / goal-line fronts, prevent, DEFENSE ONLY, online, the guided drive. TELL_ON=false: no draws, the old game.
+   2. THE 2ND-HALF PLAN (htPlan, at halftime; levels 3+ where the read is on): from the 1st-half coach's log (cn.js G.cnL, e.h = 1):
+      - the shipped pass play with the most yards (HT_MIN+ calls, HT_YD+ yd): in the 2nd half its PLAY_COUNTER gets +HT_CAP on the read's cap when the play read fires on it (G.htP);
+      - if the area that gained the most was DEEP (20+ yd in the air, HT_DYD+ yd): two-high calls weigh HT_DEEP more in the 2nd half (G.htA = 'deep').
+      The halftime line says it (tnl / tryl) and G.htFact is the recap's one fact. HT_ON=false: nothing. ----- */
+let TELL_ON=true,HT_ON=true;
+const TELL_P=[.85,.78,.70,.62,.55,.50,.45,.42,.38,.35],BLUFF_P=[.05,.075,.10,.125,.15,.175,.20,.217,.233,.25],TELL_CLUE=.75,TELL_LB=1.5,TELL_DB=3,TELL_SDN=4;
+const HT_CAP=.10,HT_DEEP=1.2,HT_MIN=3,HT_YD=30,HT_DYD=40;
+const TELL_TIP="They're showing blitz. Check to a screen or HOT, or trust it's a bluff if both safeties stay deep.";
+const tlOff=()=>!TELL_ON||!G||G.dfo||G.tut||G.online||(typeof OL!=='undefined'&&OL.on)||!G.recs;
+/* the real scheme's walk-up candidates: LB / DB players who rush (or green-dog) */
+const tlRushers=D=>(D.p||[]).map((s,i)=>({s,i})).filter(o=>o.s.r!=='DL'&&(!o.s.as||o.s.as.gd!=null)).map(o=>o.i);
+/* p2.js formation, after chPick: G.tl = {k:'T' (a tell) | 'B' (a bluff), i (the real rusher's slot, for 'T'), real (a real blitz, not simulated), man (a man blitz), clue (the safety walks down)} or null */
+function tlPick(){if(!G)return;G.tl=null;G.tlD=null;if(tlOff())return;const D=G.def;if(!D||!D.p)return;const f=D.fam||DC_FAM[D.id];if(f==='B'||f==='V')return;
+ const lv=clamp(DIFF(),1,10)-1,{R,M}=defRMZ(D),ix=tlRushers(D),fake=FAKE_BLITZ.includes(D.id);
+ if(ix.length&&(R>0||fake)){if(grn()>=(fake?1:TELL_P[lv]))return;const man=!fake&&M>=3;G.tl={k:'T',i:ix[0],real:!fake,man,clue:man?grn()<TELL_CLUE:false,def:D}}
+ else if(R<=0&&!ix.length){if(grn()>=BLUFF_P[lv])return;G.tl={k:'B',real:false,man:false,clue:grn()>=TELL_CLUE,def:D}}}
+/* alignDef (df.js), after the cheats: the walk-up and the clue on the shown look's players (no draws: the same every time it's called) */
+function tlAlign(D,all,l,bd){const T=G.tl;G.tlD=null;if(!T||T.def!==G.def||tlOff())return;   /* only for the scheme it was rolled for */const by=20+bd,free=(d,x,y)=>all.every(e=>e===d||Math.hypot(e.x-x,e.y-y)>=1.2);
+ const put=(d,x,y)=>{for(const dy of[0,1,-1,2,-2]){const ny=clamp(y+dy,1.5,38.5);if(free(d,x,ny)){d.x=d.x0=x;d.y=d.y0=ny;return true}}return false};
+ let d=null,x=0,y=0;
+ if(T.k==='T'){const R=G.def,s=R.p[T.i];if(!s)return;const sp=s.al(l,G.recs,bd,defCtx(G.recs,l,bd,R));let b=99;
+  D.p.forEach((q,j)=>{const e=all[j];if(!e||q.r!==s.r)return;const k=Math.hypot(e.x-sp.x,e.y-sp.y);if(k<b){b=k;d=e}});
+  if(d){x=l+(s.r==='LB'?TELL_LB:TELL_DB);y=sp.y}}
+ else{let b=99;D.p.forEach((q,j)=>{const e=all[j];if(!e||q.r!=='LB'||e.x-l<2.5)return;const k=Math.abs(e.y-by);if(k<b){b=k;d=e}});
+  if(d){x=l+TELL_LB;y=d.y}else{D.p.forEach((q,j)=>{const e=all[j];if(!e||q.r!=='DB'||e.x-l>=8||e.x-l<TELL_DB)return;const k=Math.abs(e.y-by);if(k<b){b=k;d=e}});if(d){x=l+TELL_DB;y=d.y}}}
+ if(!d||!put(d,Math.min(d.x,x),y))return;G.tlD=d;
+ if(T.clue){let s=null,b=99;for(const j of chDeep(D)){const e=all[j];if(!e||e===d)continue;const k=Math.abs(e.y-by);if(k<b){b=k;s=e}}if(s)put(s,Math.max(l+5,s.x-TELL_SDN),s.y)}
+ tlTip()}
+function tlTip(){try{if(styCur()!=='casual'||lsGet('pixelPigskin.telltip')==='1')return;lsSet('pixelPigskin.telltip','1');G.tipTxt=TELL_TIP;G.hotMsg=performance.now()}catch(e){}}
+/* cn.js cnEnd: the coach's note flags (e.tl: 'o' = you read a real blitz and gained 8+, 'i' = a real tell you didn't answer ended in a sack or a pick,
+   'b' = you checked against a bluff and lost yards), plus the area (e.ar) and the half (e.h) for the halftime plan */
+function tlNote(e,kind,x){try{const p=G.play;if(!p)return;e.h=G.half?2:1;const yd=kind==='td'?100-e.los:(+x||e.los)-e.los,pk=kind==='int'||kind==='pick6';
+ if(p.type==='run'||p.dr)e.ar='run';else if(p.land){e.ar=p.land.x-e.los>=20?'deep':Math.abs(p.land.y-(20+BD()))>=9?'out':'mid'}
+ const T=G.tl;if(!T)return;const pl=G.plUsed,scr=!!(pl&&/SCREEN/i.test(pl.name||'')),hot=p.hotI!=null&&p.it&&G.recs[p.hotI]===p.it,ans=!!(G.ckHot||G.ckRun||scr||hot);
+ if(T.k==='T'&&T.real){if(ans&&yd>=8&&!pk&&kind!=='fumble')e.tl='o';else if(!ans&&(pk||kind==='sack'))e.tl='i'}
+ else if(ans&&(G.ckHot||G.ckRun)&&yd<0)e.tl='b'}catch(e2){}}
+/* p3.js showHalf: the plan, or null. {line, try} */
+function htPlan(){try{G.htP=null;G.htA=null;G.htFact=null;if(!HT_ON||!G||G.dfo||G.tut||G.online||(typeof OL!=='undefined'&&OL.on)||!tnLv())return null;
+ const L=(G.cnL||[]).filter(e=>e.s==='o'&&e.h===1);if(!L.length)return null;
+ const by={},ar={};for(const e of L){if(e.pn&&PLAY_COUNTER[e.pn]){const q=by[e.pn]||(by[e.pn]={n:0,y:0});q.n++;q.y+=e.y|0}if(e.ar)ar[e.ar]=(ar[e.ar]||0)+(e.y|0)}
+ let P=null;for(const k in by){const q=by[k];if(q.n>=HT_MIN&&q.y>=HT_YD&&(!P||q.y>by[P].y))P=k}
+ const top=Object.keys(ar).sort((a,b)=>ar[b]-ar[a])[0],deep=top==='deep'&&ar.deep>=HT_DYD;
+ if(!P&&!deep)return null;const parts=[];let tr=null,fact=[];
+ if(P){G.htP=P;const id0=PLAY_COUNTER[P][0],id=dfxAdv()?id0:dfBasicId(id0),dn=cnDefName(id),alt=cnBeats(id,P);
+  parts.push(`THEY'LL SIT ON YOUR ${P} (${by[P].y} YD IN THE 1ST HALF) WITH ${dn}`);if(alt.length)tr=alt.join(' OR ');fact.push(`sitting on ${P} with ${dn}`)}
+ if(deep){G.htA='deep';parts.push(P?'AND GIVE MORE SAFETY HELP DEEP':'MORE SAFETY HELP DEEP');if(!tr)tr='UNDERNEATH THROWS';fact.push('more safety help deep')}
+ G.htFact='The defense adjusted at halftime: '+fact.join(' and ')+'.';
+ return{line:'2ND HALF: '+parts.join(', ')+'.',try:tr}}catch(e){return null}}
+
+/* ===== ds.js ===== */
+/* ----- v4.12 (Gameplay job #50) DEFENSIVE PERSONALITIES (owner, Dec 12; claude/pixel-pigskin-prompt-def-personalities.md, claude/pixel-pigskin-defense-smarts-plan.md). Logic only:
+   no drawing, no page, no storage. Build draws the scouting card (dsScout) and saves each league team's style (team.dsty = dsStyleOf(team)).
+   THE STYLE of this game's opponent (dsGame, kept in G.dsty): G.opp.dsty if the league saved one; else in a league game a stable hash of the team (dsStyleOf);
+   in an exhibition a hash of the team and the game's random state at the first pick (no draw from G.rs). Not online, DEFENSE ONLY or the guided drive.
+   THE CALL (dsPick, in pickDef0 after the tendency read): no change on short yardage / goal line (dfSy) or late in a half when they lead or trail (the prevent and pressure leans); else 70% (DS_MIX) from the
+   style's card weights, 30% the normal pick. In BASIC the card plays its versions as always (dfVar); in ADVANCED a card's weight is shared evenly among its schemes.
+   Disguise x dis (dDisg), cheats x ch (chPick), and RUN-STOPPER's cheats are half LB CROWD. PERSONALITY=false: no draws, the old game. ----- */
+let PERSONALITY=true;
+const DS_MIX=.7,DS_TIP='Every team defends its own way. Check the scouting line.';
+const DS_BAL={c2:.12,c3:.14,c4:.10,c1:.12,c2m:.08,fz:.08,b1:.08,c0:.06,drop8:.06,under:.08,c6:.08};
+const DS_STY={
+ blitz:{name:'BLITZ-HAPPY',w:{c0:.20,b1:.20,fz:.30,drop8:.15,c2m:.15},dis:1,ch:1.3,plays:['screens','DBL WING DEEP','COMEBACKS','LEVELS'],kind:'screens and quick throws',
+  line:'They bring pressure, most of all on 3rd down.',feat:e=>e.f==='BLITZ',fw:'blitzed'},
+ bend:{name:"BEND-DON'T-BREAK",w:{c2:.20,c4:.25,c6:.10,c3:.25,pv:.10,drop8:.10},dis:1,ch:.7,plays:['COMEBACKS','WIDE SWING','DBL WING DEEP','STICK NOD'],kind:'comebacks and swings underneath',
+  line:'They keep everything in front of them and make you go the long way.',feat:e=>e.f==='ZONE'||e.f==='TWO'||e.f==='PREVENT',fw:'sat back in zone'},
+ man:{name:'MAN PRESS',w:{c1:.20,c2m:.35,'2mrat':.30,b1:.05,c4:.10},dis:.7,ch:1,plays:['EMPTY TOSSER','BUNCH SCREEN','EMPTY DIG','2TE MESH'],kind:'bunch sets, rubs and crossers',
+  line:'They press your receivers and play man all over the field.',feat:e=>e.f==='MAN',fw:'played man'},
+ run:{name:'RUN-STOPPER',w:{bear:.25,under:.30,c3:.20,'2mrat':.15,c2:.10},dis:1,ch:1,lb:1,plays:['screens','2TE MESH','COMEBACKS','play-action'],kind:'screens and play-action',
+  line:'They load the box to stop the run.',feat:e=>['bear','under','c3','2mrat','c2'].includes(e.d),fw:'loaded the box'},
+ disg:{name:'DISGUISE-HEAVY',w:DS_BAL,dis:2,ch:.6,plays:[],kind:'reading it after the snap: progressions and hot routes',
+  line:'They show one thing and play another.',feat:e=>true,fw:'disguised'},
+ bal:{name:'BALANCED',w:DS_BAL,dis:1,ch:1,plays:['COMEBACKS','2TE MESH','LEVELS'],kind:'a bit of everything',
+  line:'They mix it up with no clear habit.',feat:e=>true,fw:'mixed it up'}};
+const DS_KEYS=['blitz','bend','man','run','disg','bal'];
+const dsHash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
+/* the style a league team keeps (Build saves it as team.dsty when the league is made) */
+function dsStyleOf(team){if(!team)return'bal';if(team.dsty&&DS_STY[team.dsty])return team.dsty;return DS_KEYS[dsHash(team.id!=null?team.id:team.name)%DS_KEYS.length]}
+const dsOff=()=>!PERSONALITY||!G||G.dfo||G.tut||G.online||(typeof OL!=='undefined'&&OL.on);
+/* this game's style key, or null */
+function dsGame(){if(dsOff()||G.dsty==='off')return null;   /* 'off': no style this game (tests) */if(G.dsty&&DS_STY[G.dsty])return G.dsty;const o=G.opp||{};
+ G.dsty=o.dsty&&DS_STY[o.dsty]?o.dsty:G.exh?DS_KEYS[dsHash((o.name||'')+':'+(G.rs|0))%DS_KEYS.length]:dsStyleOf(o);return G.dsty}
+const dsCur=()=>{const k=dsGame();return k?DS_STY[k]:null};
+/* df.js pickDef0: the style's call, or null for the normal pick */
+function dsPick(){const st=dsCur();if(!st||!G.recs)return null;if(dfSy())return null;const c=dfCtx(false);if(c.late)return null;   /* v4.17 (#61): late in a half, leading or trailing, the normal pick decides (prevent / pressure leans) */
+ if(grn()>=DS_MIX)return null;const A=dfAI();let t=0;const L=[];for(const id in st.w){const ms=A.filter(d=>(dfxAdv()?dfBasicId(d.id):d.id)===id);if(!ms.length)continue;L.push([ms,st.w[id]]);t+=st.w[id]}
+ if(!t)return null;let r=grn()*t;for(const[ms,w]of L){r-=w;if(r<0)return ms.length>1?ms[Math.min(ms.length-1,Math.floor(grn()*ms.length))]:ms[0]}return L[L.length-1][0][0]}
+const dsDis=()=>{const s=dsCur();return s?s.dis:1},dsCh=()=>{const s=dsCur();return s?s.ch:1};
+/* chPick: RUN-STOPPER's cheats are half LB CROWD */
+const dsSplit=()=>{const s=dsCur();return s&&s.lb?[.25,.5]:CHEAT_SPLIT};
+/* the plays in my book that beat a style (2-3), or [] */
+function dsBeats(key,book){const st=DS_STY[key];if(!st||!Array.isArray(book))return[];const o=[];
+ for(const w of st.plays){if(o.length>=3)break;const m=w==='screens'?book.filter(p=>p&&/SCREEN/i.test(p.name||'')):w==='play-action'?book.filter(p=>p&&p.pa):book.filter(p=>p&&p.name===w);
+  for(const p of m){if(o.length>=3)break;if(!o.includes(p.name)){o.push(p.name);if(w==='screens'||w==='play-action')break}}}return o}
+/* the scouting card's line: {key, name, line, plays, text}. Before a hand-played game: dsScout(dsGame() or dsStyleOf(team), my book, their name) */
+function dsScout(key,book,team){const st=DS_STY[key];if(!st)return null;const pl=dsBeats(key,book||[]);
+ const hurt=pl.length?(pl.length===1?pl[0]:pl.slice(0,-1).join(', ')+' and '+pl[pl.length-1])+(pl.length>1?' hurt them.':' hurts them.'):cap1(st.kind)+(key==='disg'?' beat them.':' hurt them.');
+ return{key,name:st.name,line:st.line,plays:pl,text:'SCOUTING: '+(team?String(team).toUpperCase()+' · ':'')+st.name+'. '+st.line+' '+hurt}}
+/* cn.js coachNote: did I attack the style? A finding, or null (filled only where no other finding is) */
+function dsNote(L){try{const k=G&&G.dsty,st=k&&DS_STY[k];if(!st||!L.length)return null;const book=(S&&S.plays)||[];const bt=dsBeats(k,book);
+ const vs=L.filter(st.feat),mine=L.filter(e=>e.pn&&(bt.includes(e.pn)||(st.plays.includes('screens')&&/SCREEN/i.test(e.pn)))),y=mine.reduce((a,e)=>a+(e.y|0),0);
+ if(mine.length>=2&&y>=25)return{k:'work',key:'DS',text:`They ${st.fw} ${vs.length} times; your ${bt.length?bt.slice(0,2).join(' and '):st.kind} went for ${y} yards.`,try:null};
+ if(vs.length>=8&&mine.length<=1&&bt.length)return{k:'hurt',key:'DS',text:`They were ${st.name} and you rarely went at it. ${bt.slice(0,2).join(' and ')} beat that.`,try:`${bt.slice(0,2).join(' OR ')} AGAINST A ${st.name} DEFENSE`};
+ return null}catch(e){return null}}
+
+/* ===== dm.js ===== */
+/* ----- v4.18 (Gameplay job #66) DOUBLE MOVES: the BITE (Bots, Dec 12; claude/pixel-pigskin-prompt-double-moves.md, prototype D:\PigskinBots\np\dbl2.js / dbl3.js). Logic only.
+   The routes (pd.js routePath): sluggo (slant fake, then up), stgo (stutter-go: hitch fake, then up), outup (out fake, then up). Elsewhere they count as a go of depth d.
+   THE BITE: when a receiver on one of them reaches path index 2 (the end of the fake), each MAN defender on him (G.cover) within BITE_R yd rolls once (G.rs, stored on the play):
+   with BITE_P[level] x BITE_RT[route] (x BITE_CH for the cheating corner G.chD) + the setup bonus (BITE_SET for each of the last 10 calls that ran the fake's route with that same
+   outside receiver, at most BITE_SETCAP) he drives at full speed for BITE_T s toward a point 3 yd past the fake's end in the fake's direction; then man rules resume.
+   Zone defenders don't bite (Bots: it changed almost nothing). DM_ON=false: no bites (the routes still draw and play as plain paths). Only these routes roll, so a game with
+   the old plays is the same game. ----- */
+let DM_ON=true;
+const BITE_P=[.45,.43,.41,.39,.37,.35,.33,.30,.27,.25],BITE_R=5,BITE_T=.5,BITE_CH=1.6,BITE_SET=.04,BITE_SETCAP=.20;
+const BITE_RT={sluggo:1,stgo:.7,outup:1.3};   /* per-route multipliers (start values, not measured: stgo measured strongest, outup weakest) */
+const DM_T=new Set(['sluggo','stgo','outup']),DM_FAKE={sluggo:['slant'],stgo:['hitch','curl'],outup:['out']};
+/* p2.js snap: remember the outside receivers' routes (the setup bonus reads the last 10) */
+function dmSnap(p){try{if(!G||!p||p.type!=='pass')return;const pl=G.plUsed;if(!pl||!pl.p)return;const h=G.dmH||(G.dmH=[]);h.push([pl.p[0]&&pl.p[0].t,pl.p[1]&&pl.p[1].t]);if(h.length>11)h.shift()}catch(e){}}
+function dmChance(d,r){const i=G.recs.indexOf(r),lv=clamp(DIFF(),1,10)-1;let q=BITE_P[lv]*(BITE_RT[r.route]||1)*(d===G.chD?BITE_CH:1);
+ if(i===0||i===1){const f=DM_FAKE[r.route]||[],h=(G.dmH||[]).slice(0,-1).slice(-10);q+=Math.min(BITE_SETCAP,BITE_SET*h.filter(e=>f.includes(e[i])).length)}return q}
+/* p2.js man coverage, before the normal man rule: true = he is biting this frame */
+function dmStep(d,r,p,dt){if(!DM_ON||!r||!DM_T.has(r.route))return false;const S=p.bt||(p.bt=new Map());
+ if(!S.has(d)){if(r.pi<2||!r.path||r.path.length<2)return false;let b=null;
+  if(Math.hypot(d.x-r.x,d.y-r.y)<BITE_R&&(p.dmR=(p.dmR|0)+1)&&grn()<dmChance(d,r)){   /* p.dmR = rolls this snap */const o=r.path[0],a=r.path[1],ux=a.x-o.x,uy=a.y-o.y,L=Math.hypot(ux,uy)||1;b={u:p.t+BITE_T,x:a.x+ux/L*3,y:clamp(a.y+uy/L*3,.5,39.5)};(p.bites||(p.bites=[])).push(d)}
+  S.set(d,b)}
+ const b=S.get(d);if(!b||p.t>=b.u)return false;steer(d,b.x,b.y,(d.spdFull||d.spd)*PRE_DEF,60,dt);mv(d,dt);return true}
+
 /* ===== dfo.js ===== */
 /* ---------- v2.58 DEFENSE ONLY (TEST): an exhibition mode where you only play defense.
    The computer's offense (brain.js 1.3, embedded unchanged as BRAIN) has the ball every possession from its own 25, with the OPPONENT team's ratings; your team is the defense (your DEFENSE rating).
@@ -4469,7 +4909,8 @@ function dfoStart(auto){
  FLIP=S.flip!==false;show(null);formation();cam.x=camTarget();
  showBanner('DEFENSE ONLY (TEST)',(ex.home===false?'AT ':'VS ')+o.name+'\nYOU DEFEND EVERY SNAP - '+DFO_N+' POSSESSIONS',2,dfoNext,'#ffd400',true)}
 function dfoNext(){
- const D=G.dfo;if(D.n>=D.N){dfoOver();return}
+ const D=G.dfo;if(G.trn){trnDfoSpot();return dfoUp()}   /* v4.13: TRAINING ROOM (trn.js) */
+ if(D.n>=D.N){dfoOver();return}
  D.n++;G.los=25;G.down=1;G.fd=35;G.bd=0;D.cp=null;
  showBanner('POSSESSION '+D.n+' OF '+D.N,'THEIR BALL AT THEIR OWN 25',1,dfoUp,'#ffd400')}
 /* the next snap: line up, then the CALL YOUR DEFENSE cards (AUTO is highlighted; CALL IT keeps it) */
@@ -4484,11 +4925,12 @@ const dfoLine=()=>dfoDD()+' AT '+dfoSpot(G.los)+' - POSSESSION '+G.dfo.n+' OF '+
 /* called by dcGo (dc.js) with the scheme id: the defense is set, the brain looks at it and calls, then the pre-snap seconds run (tap a defender to steer him) */
 function dfoCalled(sch,sel){
  const D=G.dfo;G.dcLast=sel==='auto'?null:sel;
- G.def=DEFD.find(d=>d.id===defId(sch))||G.def;G.look=G.def;alignDef();D.sel=dfoSelFor(); /* v3.07: the roster follows the scheme, so the defender you steer is found again by role */
+ G.def=dfVar(DEFD.find(d=>d.id===defId(sch))||G.def);G.look=G.def;   /* v4.05: a BASIC card plays its version */alignDef();D.sel=dfoSelFor(); /* v3.07: the roster follows the scheme, so the defender you steer is found again by role */
  D.act=D.brain.offense(dfoObsPre());
  try{dfoTn(D)}catch(e){}   /* v3.88: the computer's offense reads my defense calls (tn.js), then my call goes in the book */
  if(D.act.type==='pass'){D.cp=D.act.play?(NFLC.find(q=>q.name===D.act.play)||null):null;G.flip=false;setRoutes();alignDef()}
  else if(D.act.type==='run'&&!D.act.runPlay){D.cp=dfoRunPlay();if(D.cp){G.flip=false;setRoutes();alignDef();if(gapComputer()==='flip'){G.flip=true;setRoutes();alignDef()}}}   /* v3.69: it picks a gap (inside) or flips the play (outside) by reading the box; G.flip is set the way the call sheet does, then the routes and the defense are set again */   /* v3.20: the computer's run is one of the 4 run plays */
+ if(G.trn)try{trnDfoCall(D)}catch(e){}   /* v4.13: TRAINING ROOM: the computer runs the chosen play (trn.js) */
  G.mode='presnap';D.T=DFO_PRE;updCtl()}
 /* v3.20: THE COMPUTER'S RUN PLAY (DEFENSE ONLY's offense; the brain's run rate is unchanged, only what the run is). 3rd or 4th and 2 or less, or inside the 3: DIVE 60, TOSS 40. 2nd or 3rd and 7 or more: DRAW 50, TOSS 25, JET SWEEP 25. Otherwise DIVE 35, TOSS 30, JET SWEEP 25, DRAW 10. The bots and the balance harness call snap('run') themselves and keep the plain run. (The drive sim odTry only writes 'Run +N', so it has no play to pick.) */
 function dfoRunPlay(){
@@ -4508,7 +4950,7 @@ function dfoPreTick(dt){
    chance tnQ, for a play that beats it: LONG against man, SHORT against zone, two-high or prevent, a max-protect pass against a heavy blitz. Same level strengths and cap as the defense. */
 function dfoTn(D){const lv=tnLv(),cx=tnCtx(),sits=tnSits(cx),d=G.def;
  if(lv&&D.act&&D.act.type==='pass'){const rd=tnRead(G.tnD,sits,lv===2,TN_DEF);G.tnR=rd;
-  if(rd&&grn()<tnQ(TN_CAP[lv],.25)){const want=tnCounterOff(rd.type),L=want==='MAX'?NFLC.filter(q=>!q.run&&!q.pa&&q.name!=='HAIL MARY'&&playMax(q)):NFLR.filter(q=>q.name!=='HAIL MARY'&&tnOffType(playType(q))===want);
+  if(rd&&grn()<tnQ(TN_CAP[lv],.25)){const want=tnCounterOff(rd.type),L=want==='MAX'?NFLC.filter(q=>!q.run&&!q.pa&&!q.nai&&q.name!=='HAIL MARY'&&playMax(q)):NFLR.filter(q=>q.name!=='HAIL MARY'&&tnOffType(playType(q))===want);
    if(L.length){const q=L[Math.floor(grn()*L.length)];D.act=Object.assign({},D.act,{play:q.name});D.tnSwap=want}}}
  if(d){const{R,M}=defRMZ(d),ft=tnDefTypes(d.fam||DC_FAM[d.id],d.hi|0,R,M);tnLog(G.tnD||(G.tnD={}),sits,ft);
   try{const a=D.act||{},q=a.play&&NFLC.find(x=>x.name===a.play);cnSnapD(ft[0],a.type==='run'||q&&q.run?'RUN':q?tnOffType(playType(q)):'SHORT',sits)}catch(e){}}}   /* v3.96: the coach's note log (cn.js) */
@@ -4545,6 +4987,7 @@ function dfoAfter(dt){
 /* ---------- the end of a play: the drive bookkeeping that endPlay (p3.js) does for your offense ---------- */
 function dfoEnd(kind,x){
  const D=G.dfo,p=G.play,l=G.los,S0=D.st;if(!p||p.phase==='done')return;
+ if(kind==='sack')try{pop('SACK!',G.qb.x,G.qb.y-2,'#4ee08a')}catch(e){}   /* v4.18: the user's defense gets the sack pop */
  BN_PRE=(kind==='tackle'||kind==='sack'||kind==='fumble'||(kind==='int'&&p.ret))?.8:kind==='pick6'?.5:0;
  const rn=p.runner;p.phase='done';for(const d of G.defs)d.lock=0;for(const o of G.ol)o.lock=0;
  G.bp=p.ret?{x:p.ret.car.x,y:p.ret.car.y,z:0}:{x:rn?rn.x:G.qb.x,y:rn?rn.y:20+BD(),z:0};
@@ -4663,7 +5106,7 @@ const grnd=(a,b)=>a+grn()*(b-a),gri=(a,b)=>Math.floor(grnd(a,b+1));
 /* v3.92 stage 3: RAIN (was in p4.js): the weather setting (hp.js flWxGet: 0 off, 1 always, else a 1-in-4 roll once per game). Rain makes the wind stronger (p3.js windNew) and is drawn by p4.js (WXG.tint). */
 const WXG={g:null,r:false,n:0,tint:''};
 function wxRoll(seed){let h=Math.imul((seed|0)^0x9e3779b9,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return(h>>>0)%4===0}
-function wxRain(){const m=flWxGet();if(m===0||!G)return false;if(m===1)return true;
+function wxRain(){const m=flWxGet();if(m===0||m===3||!G)return false;   /* v4.22: SNOW (3) is looks only: no wind change */if(m===1)return true;
  if(WXG.g!==G){WXG.g=G;WXG.r=wxRoll(typeof G.rs==='number'?(G.rs^0x5bd1e995):(Date.now()^Math.imul(++WXG.n,2654435761))|0)}   /* v3.93: from the game's stream when it has one (a seed replays the weather too), else the clock */return WXG.r}
 
 /* ----- the engine's API (headless). The screen events go to the caller: HALF gives a cont() to go on, FINAL ends the game, ASK_DEFENSE is answered NO.

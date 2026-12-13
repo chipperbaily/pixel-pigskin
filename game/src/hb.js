@@ -38,14 +38,14 @@ function hbHub(){try{autoUpSpend()}catch(e){}   /* v3.41: UPGRADES AUTO (a setti
  const kind=L?(po?(cf.id==='COL'||cf.one?'PLAYOFF':L.teams[o.id].conf===L.teams[L.me].conf?'CONFERENCE':'INTERCONFERENCE'):lgKind(L.me,o.id)):'',oRec=L?`${po?'SEED '+L.seed[o.id]+' - ':''}${hbRec(L.rec[o.id])}`:'';
  const row=(go,name,txt,bdg,good)=>`<button type="button" class="btn alt hbli" data-go="${go}"><span class="hbln"><b>${name}</b><small>${sc(`${txt}`)}</small></span>${bdg?`<i class="hbbd${good?' good':''}">${bdg}</i>`:''}<span class="hbgo" aria-hidden="true">&gt;</span></button>`;
  const hurt=S.std?rrInjLine():'',nOut=S.std&&rrMine()?rrMine().ro.filter(p=>p.ou>0).length:0;
- const todo=[...(upAuto()?[]:[row('up','UPGRADES',`${S.credits} CREDITS TO SPEND`,n?String(n):'',1)]),...(S.std?[row('ros','ROSTER',nOut?'PLAYERS HURT':'AGE, RATING, POTENTIAL AND CAREER',nOut?nOut+' OUT':'')]:[]),...(styHidden('book')?[]:[row('book','PLAYBOOK','DESIGN YOUR PLAYS')])];   /* v2.45: a Standard league has a ROSTER; a hurt starter shows as a badge */
+ const todo=[...(upAuto()?[]:[row('up','UPGRADES',`${S.credits} CREDITS TO SPEND`,n?String(n):'',1)]),...(S.std?[row('ros','ROSTER',nOut?'PLAYERS HURT':'AGE, RATING, POTENTIAL AND CAREER',nOut?nOut+' OUT':'')]:[]),...(styHidden('pbtodo')?[]:[row('book','PLAYBOOK','DESIGN YOUR PLAYS')])];   /* v2.45: a Standard league has a ROSTER; a hurt starter shows as a badge */
  if(L)todo.push(row('stand','STANDINGS',rank?rank.slice(3):'SCHEDULE AND PLAYOFFS'));
  const dv=L?hbDiv(L):'';
  return`<div class="hbh" style="border-color:${mc}"><div style="text-align:left"><div class="hbt" style="color:${hbInk(mc)}">${hmEsc(S.name)}</div><div class="sm">${sc(`${hmEsc(sub)}`)}</div></div><div class="hbc"><span class="sm">${sc(`CREDITS`)}</span><b>${S.credits}</b></div></div>
  <div class="hbcols"><div class="hbc1"><div class="card hbn pos">${awRvBanner()}<div class="pst">${sc(`${label} - ${siteTxt(o.home)}${kind?' - '+kind:''}`)}</div>
  ${foHub(o,L)}<div class="pbd">${hbSide('me',(L?lgRkT(L.me):'')+S.name,myC(),'RECORD '+hbRec(r),rank?rank.slice(3):'',hbOff(),S.r.def,hbW(hbOff(),'off'),hbW(S.r.def,'def'))}<div class="pvs" aria-label="versus">VS</div>${hbSide('op',(L?lgRkT(o.id):'')+o.name,o.cobj,L?'RECORD '+oRec:'OPPONENT','',o.off,o.def,hbW(o.off,'off'),hbW(o.def,'def'))}</div>${hbRtInfo()}
  <div class="pxt">${persHubOK()?`<div class="row" style="margin-top:.9em">${persBtn('cl')}</div>${scoutHtml(persRec(persCur('cl')))}`:scoutHtml(L||S.std?styTeam(o.id,1):null)}
- ${S.std?stdOppLine(o):''}${hurt?`<div class="sm hbinj">${sc(hurt)}</div>`:''}
+ ${S.std?stdOppLine(o):''}${dsHubLine(o)}${hurt?`<div class="sm hbinj">${sc(hurt)}</div>`:''}
  <div class="row lvrow"><button type="button" class="btn xs alt lvgo" data-lvgo="1">Level: ${hmEsc(lvNext())}</button></div><p style="margin-top:.6em">${sc(`${S.last?(/^SEASON \d+ · NO AGING/.test(S.last)?'':'LAST: ')+S.last:'FIRST GAME OF THE SEASON'}`)}</p>${upNoteHub()}${styUpNote()}${pbNoteHub()}</div></div>
  ${gsLine2()}${S.lnk?lnPanel():''}
  ${S.std?rrDraftDay()+rrYours():''}</div><div class="hbc2"><div class="card hbw"><h3>TO DO</h3><div class="hbtd">${todo.join('')}</div></div>${dv}</div></div>

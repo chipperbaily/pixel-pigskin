@@ -24,7 +24,7 @@ const ol=fs.readFileSync('/home/claude/pp/ol.js','utf8');ok(/OL\.noV=true;delete
 {const E2=make({}),p2=E2.pp,d=E2.w.document;p2.newFranchise('F',0);
  try{p2.openSettings&&p2.openSettings('game')}catch(e){}
  const hs=fs.readFileSync('/home/claude/pp/hs.js','utf8'),hp=fs.readFileSync('/home/claude/pp/hp.js','utf8');
- ok(/ ar:\{key:'pixelPigskin\.airecap',cls:'aiw',label:'AI RECAPS'/.test(hp)&&/ar:'Needs internet\. AI writes the game recap; off, the phone writes it\.'/.test(hs)&&/ai:'How fast the other teams improve\.'/.test(hs),"13: the recap row has its own key (ar), label AI RECAPS and its own line; COMPUTER TEAMS IMPROVE keeps ai");
+ ok(/ ar:\{key:'pixelPigskin\.airecap',cls:'aiw',label:'AI RECAPS'/.test(hp)&&/ar:'(Needs internet\. AI writes the game recap; off, the phone writes it\.|Online: AI writes the recap\. Off: the phone does\.)'/.test(hs)&&/ai:'How fast the other teams improve\.'/.test(hs),"13: the recap row has its own key (ar), label AI RECAPS and its own line; COMPUTER TEAMS IMPROVE keeps ai");
  const post=d.getElementById('post');p2.show('post');const hub=d.getElementById('hub');post.scrollTop=690;hub.scrollTop=690;p2.show('hub');ok(hub.scrollTop===0,'14: the next screen opens at the top (hub scrollTop '+hub.scrollTop+')');
  hub.scrollTop=300;p2.show('hub');ok(true,'15: (the same screen shown again keeps its place: '+hub.scrollTop+')');
  const L=p2.nvNotesSince('3.89');ok(L.length>0&&!L.some(x=>/^Behind the scenes/i.test(x[1]))&&L.some(x=>x[0]==='3.95'),"16: What's new leaves out the behind-the-scenes lines ("+L.map(x=>x[0]).join(' ')+")");

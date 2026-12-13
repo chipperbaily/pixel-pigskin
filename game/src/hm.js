@@ -343,7 +343,7 @@ const HQ_ROWS=[
  ['KICK','Pull down to kick. Pull sideways to aim, and watch the wind.',HQ_PIX(HQ_P+'x="7" y="2" width="2" height="2"/>'+HQ_W+'x="7.5" y="5" width="1" height="5"/><rect fill="#fff" x="13" y="3" width="1" height="6"/>')],
  ['4TH DOWN','Tap the corner button: punt, field goal or go for it.',HQ_PIX(HQ_R+'x="2" y="2" width="4" height="4"/>'+HQ_W+'x="3" y="3" width="2" height="2"/>'+HQ_P+'x="9" y="6" width="5" height="4"/>')]];
 function hmHelp(){return`<div class="hpt">
-<div class="row hqr"><button class="btn" data-hm="tut">REPLAY TUTORIAL</button></div>
+<div class="row hqr"><button class="btn" data-hm="tut">REPLAY TUTORIAL</button><button class="btn alt" data-trn="open" data-from="hp">TRAINING ROOM</button></div><p class="sm hqt">${sc(`Training room: try any play against any defense.`)}</p>
 <div class="hql">${HQ_ROWS.map(r=>`<div class="hqi">${r[2]}<div><h4>${r[0]}</h4><p class="hqt">${r[1]}</p></div></div>`).join('')}</div>
 <details class="hqm"><summary class="btn alt">MORE DETAILS</summary>
 ${hpCards('SET')}

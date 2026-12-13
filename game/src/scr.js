@@ -1,7 +1,8 @@
 /* ----- v3.90 SCREENS OF THE GAME'S EVENTS (refactor stage 2, claude/pixel-pigskin-refactor-plan.md). The engine decides and emits one event (eng.js engEmit); these listeners show exactly
    what the same functions showed before, in the same order and with the same timing: FINAL = the post screen (endGame), ASK_DEFENSE = THEIR BALL timeouts question (toAskDef),
    PLAY_RESULT = their drive's play-by-play (pbpShow, the whole pbp block moved here), HALF = halftime (showHalf). ----- */
-function endGameShow(d){const{win,tie,gm,go}=d;   /* v3.90: was the screen half of endGame (p3.js), same order */
+function endGameShow(d){const{win,tie,gm,go}=d;try{if(win&&!(G&&G.trn))musFan(d.title?'champ':'win')}catch(e){}   /* v4.20: the win / title fanfare (mus.js) */
+   /* v3.90: was the screen half of endGame (p3.js), same order */
  if(d.exh){const st=G.st,o=G.opp;
   $('post').innerHTML=`<div class="sm">${sc(`EXHIBITION - DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
   <div style="font-size:1.4em">${hmEsc(S.name)} ${G.me} - ${G.op} ${hmEsc(o.name)}</div>
@@ -20,8 +21,8 @@ function endGameShow(d){const{win,tie,gm,go}=d;   /* v3.90: was the screen half 
  cnPost(win);   /* v3.96: the COACH'S NOTE card under it (ai.js) */
  recPost();hlPost();pdaPost();show('post')}
 function showHalfShow(d){const{tnl,tryl,cont}=d;   /* v3.90: was the screen half of showHalf (p3.js) */
- $('half').innerHTML=boxHTML(false)+(tnl?'<div class="sm tnhl" role="status">'+sc(tnl)+'</div>':'')+(tryl?'<div class="sm tnhl cntry">'+sc(tryl)+'</div>':'')+'<div class="sm">'+sc((G.first==='me'?hmEsc(G.opp.name):'YOU')+' GET THE BALL TO START THE 2ND HALF')+'</div><div class="abar" role="group" aria-label="Halftime actions"><button class="btn" id="bHalf">START 2ND HALF</button></div>';
- show('half');$('bHalf').onclick=()=>{show('');cont()};}
+ $('half').innerHTML=(typeof hlsHtml==='function'?hlsHtml():'')+boxHTML(false)+(tnl?'<div class="sm tnhl" role="status">'+sc(tnl)+'</div>':'')+(tryl?'<div class="sm tnhl cntry">'+sc(tryl)+'</div>':'')+'<div class="sm">'+sc((G.first==='me'?hmEsc(G.opp.name):'YOU')+' GET THE BALL TO START THE 2ND HALF')+'</div><div class="abar" role="group" aria-label="Halftime actions"><button class="btn" id="bHalf">START 2ND HALF</button></div>';
+ show('half');try{musHype()}catch(e){}try{hlsStart()}catch(e){}$('bHalf').onclick=()=>{show('');cont()};}   /* v4.20: B STADIUM STOMP once at halftime */
 function toAskShow(d){const{start,n}=d;   /* v3.90: was the screen half of toAskDef (p3.js) */
  let e=document.getElementById('toask');if(!e){e=document.createElement('div');e.id='toask';e.className='screen ovp';document.getElementById('app').appendChild(e)}
  e.innerHTML=`<div class="xpc"><h1 class="mh">THEIR BALL</h1><p class="tqq">Use your timeouts to stop the clock? (${n} left)</p><div class="row"><button class="btn" data-toq="1">YES</button><button class="btn alt" data-toq="0">NO</button></div></div>`;
@@ -103,4 +104,4 @@ function pbpWatch(){ /* left the game, or something else took over: remove the s
  e.addEventListener('click',x=>{if(x.target.closest&&x.target.closest('#pbGo')){pbpBtn();return}if(PBP.dn){PBP.dn=0;return}if(PBP.on&&PBP.fin)pbpGo()});
  document.addEventListener('keydown',x=>{if(!PBP.on)return;if(x.key==='Escape'||x.key==='Enter'||x.key===' '){x.preventDefault();x.stopImmediatePropagation();pbpBtn()}},true);
 })(); /* v2.21: no visibilitychange handler any more: a hidden page no longer goes on by itself, the report is still there when the player comes back */
-engOn('FINAL',endGameShow);engOn('HALF',showHalfShow);engOn('ASK_DEFENSE',toAskShow);engOn('PLAY_RESULT',pbpOpen);
+engOn('FINAL',d=>{try{cmFinal(d)}catch(e){endGameShow(d)}});   /* v4.16: the final whistle pull-out first (cm.js) */engOn('HALF',showHalfShow);engOn('ASK_DEFENSE',toAskShow);engOn('PLAY_RESULT',pbpOpen);

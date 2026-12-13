@@ -7,12 +7,16 @@ const shgCan=()=>{try{return typeof navigator!=='undefined'&&typeof navigator.sh
 /* the buttons: HOME (normal size) and DEVICE; on phones a small SHOW QR CODE under it, for a friend standing next to you */
 const shgBtns=()=>`<div class="shgb"><button class="btn alt" data-shr="go">SHARE THE GAME</button>${shgCan()?'<button class="btn xs alt" data-shr="qr">SHOW QR CODE</button>':''}</div>`;
 async function shgShare(){if(shgCan()){try{await navigator.share({title:SHG_TITLE,text:SHG_TEXT,url:SHG_URL});return}catch(e){if(e&&e.name==='AbortError')return}}shgCard()}
-function shgClose(){document.querySelectorAll('#shgc').forEach(e=>e.remove())}
+function shgClose(){document.querySelectorAll('#shgo,#shgc').forEach(e=>e.remove())}
 function shgCard(){try{shgClose();const d=document.createElement('div');d.id='shgc';d.className='card shgc';d.setAttribute('role','dialog');d.setAttribute('aria-label','Share the game');
  d.innerHTML=`<h3>SHARE THE GAME</h3><p class="sm">${sc('SEND A FRIEND THIS LINK, OR LET THEM SCAN THE CODE WITH THEIR CAMERA.')}</p>
  <input class="shgu" type="text" readonly value="${SHG_URL}" aria-label="The link to the game"><div class="row"><button class="btn" data-shr="copy">COPY LINK</button><button class="btn alt" data-shr="x">CLOSE</button></div>
  <div class="shgq">${SHG_QR}</div><div class="sm shgs" role="status"></div>`;
- const host=document.querySelector('.screen.on')||document.getElementById('menu')||document.body;host.insertBefore(d,host.firstChild);try{d.scrollIntoView({block:'nearest'})}catch(e){}}catch(e){}}
+ /* v4.07 (bulletin #42): the card is a layer over the whole page. It went into the first '.screen.on', which on an installed iPad could be a hidden screen behind HOME:
+    the tap did nothing there and the card showed up later on a league screen. Now it is never inside a screen; CLOSE, Escape, a tap outside or any screen change removes it. */
+ const ov=document.createElement('div');ov.id='shgo';ov.className='shgov';ov.appendChild(d);ov.addEventListener('click',e=>{if(e.target===ov)shgClose()});document.body.appendChild(ov);
+ try{const x=d.querySelector('[data-shr="x"]');x&&x.focus({preventScroll:true})}catch(e){}}catch(e){}}
+document.addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='Esc')&&document.getElementById('shgo'))shgClose()});
 async function shgCopy(){const s=document.querySelector('#shgc .shgs'),u=document.querySelector('#shgc .shgu');let ok=false;
  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(SHG_URL);ok=true}}catch(e){}
  if(!ok&&u){try{u.focus();u.select();ok=document.execCommand&&document.execCommand('copy')}catch(e){}}

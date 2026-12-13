@@ -26,6 +26,7 @@ function gameFacts(x){
  f.turnovers={me:st.to|0,op:(x.ost&&x.ost.to)|0};f.sacks=st.sacks|0;
  /* the 3 biggest plays: touchdowns and turnovers first, then the longest gains */
  const big=(x.big||[]).slice().sort((a,b)=>rcpBig(b)-rcpBig(a)).slice(0,3);f.big=big.map(b=>({k:b.k,g:b.g|0,who:b.who||'',q:b.q|0}));
+ f.half=typeof x.half==='string'&&x.half?x.half.slice(0,160):null;   /* v4.12: "The defense adjusted at halftime: ..." or null */
  return f}
 const rcpNm=n=>String(n||'').replace(/#\d+$/,'');
 const rcpRec=t=>t&&(t.w!=null)?(t.w|0)+'-'+(t.l|0)+((t.t|0)?'-'+(t.t|0):''):'';

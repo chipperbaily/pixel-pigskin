@@ -90,13 +90,13 @@ const FLOOR={lines:[3,2.83,2.83],nums:[4,2.05,2.05]};
  ok(!!R.flw&&R.flw.n===2&&R.flw.labels.join('|')==='CLEAN|WORN','the FIELD LOOK row has two buttons: '+(R.flw&&R.flw.labels.join(' | ')));
  ok(!!R.fmw&&R.fmw.labels.join('|')==='NONE|PANTHER|MONOGRAM|STAR|SHIELD','the MIDFIELD row: '+(R.fmw&&R.fmw.labels.join(' | ')));
  ok(!!R.few&&R.few.labels.join('|')==='STRIPES|SOLID|SLASHES|CHEVRONS|CHECKER|DIAMONDS','the END ZONE row: '+(R.few&&R.few.labels.join(' | ')));
- ok(!!R.fww&&R.fww.labels.join('|')==='OFF|RAIN|RANDOM','the WEATHER row: '+(R.fww&&R.fww.labels.join(' | ')));
- ok(R.flw.pressed.join()==='true,false'&&R.fmw.pressed.join()==='false,false,false,true,false'&&R.few.pressed.join()==='true,false,false,false,false,false'&&R.fww.pressed.join()==='true,false,false','defaults: CLEAN, STAR (the old midfield ring and star), STRIPES, OFF');
+ ok(!!R.fww&&R.fww.labels.join('|')==='OFF|RAIN|SNOW|RANDOM','the WEATHER row (v4.22: + SNOW): '+(R.fww&&R.fww.labels.join(' | ')));
+ ok(R.flw.pressed.join()==='true,false'&&R.fmw.pressed.join()==='false,false,false,true,false'&&R.few.pressed.join()==='true,false,false,false,false,false'&&R.fww.pressed.join()==='true,false,false,false','defaults: CLEAN, STAR (the old midfield ring and star), STRIPES, OFF');
  ok(Object.values(R).every(r=>r&&/[a-z]/.test(r.note)&&/^[A-Z]/.test(r.note)),'every note is in sentence case');
  ok(Object.values(R).every(r=>r&&r.h.every(h=>h>=28)),'every button is tall enough ('+Object.values(R).map(r=>Math.min(...r.h)).join(',')+' px; the same .btn.xs size as every other settings row)');
  await p.evaluate(()=>{document.querySelector('.flw [data-fl="1"]').click();document.querySelector('.fmw [data-fm="1"]').click();document.querySelector('.few [data-fe="3"]').click();document.querySelector('.fww [data-fx="2"]').click()});await p.waitForTimeout(100);
  const key=await p.evaluate(()=>({k:localStorage.getItem('pixelPigskin.fieldlook'),g:window.__pp.flGet(),pr:['.flw [data-fl]','.fmw [data-fm]','.few [data-fe]','.fww [data-fx]'].map(q=>[...document.querySelectorAll(q)].map(x=>x.getAttribute('aria-pressed')==='true'?1:0).join('')).join('|')}));
- ok(key.k==='{"v":2,"look":1,"mid":1,"ez":3,"wx":2}'&&key.g===1&&key.pr==='01|01000|000100|001','tapping WORN, PANTHER, CHEVRONS and RANDOM writes {v:2,look:1,mid:1,ez:3,wx:2} and presses them: '+key.k+' '+key.pr);
+ ok(key.k==='{"v":2,"look":1,"mid":1,"ez":3,"wx":2}'&&key.g===1&&key.pr==='01|01000|000100|0001','tapping WORN, PANTHER, CHEVRONS and RANDOM writes {v:2,look:1,mid:1,ez:3,wx:2} and presses them: '+key.k+' '+key.pr);
  const leak=await p.evaluate(async()=>{const pp=window.__pp;let hits=[];const S=JSON.stringify(pp.S());if(/fieldlook|"look":2/.test(S))hits.push('S');
   try{const c=await pp.exportCode();if(/fieldlook/.test(String(c)))hits.push('backup')}catch(e){}
   try{const r=pp.buildReport();if(/fieldlook|FIELD LOOK/i.test(String(r)))hits.push('report')}catch(e){}

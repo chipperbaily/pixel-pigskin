@@ -7,7 +7,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};';
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const open=async(o,pbp)=>{const ctx=await b.newContext(Object.assign({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2},o||{}));
-  await ctx.addInitScript(MB+'window.__PBPOFF='+(pbp?'false':'true')+';window.__SQOFF=true;window.__PARKOFF=true;try{localStorage.setItem("pixelPigskin.upright",\'{"v":1,"on":1}\')}catch(e){}');
+  await ctx.addInitScript(MB+'window.__PBPOFF='+(pbp?'false':'true')+';window.__SQOFF=true;window.__PARKOFF=true;try{localStorage.setItem("pixelPigskin.upright",\'{"v":1,"on":1}\')}catch(e){}try{localStorage.setItem("pixelPigskin.playcam","0")}catch(e){}   /* v4.16: the 2 px / 120 ms shake is the PLAY CAM OFF one (cm.js) */');
   const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(NEW);await p.waitForTimeout(300);return{ctx,p}};
  const toPre=p=>p.evaluate(()=>{const pp=window.__pp;let g=0;while(pp.G().mode!=='presnap'&&g++<4000){if(pp.PBP&&pp.PBP.on){document.getElementById('pbGo').click();}pp.update(.2)}return pp.G().mode});
  const {ctx,p}=await open();

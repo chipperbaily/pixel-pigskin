@@ -10,7 +10,7 @@ const fin=v=>Number.isFinite(v);
 function lineup(G,bd,nm,errs){const all=[...G.ol,G.qb,...G.dl,...G.lb,...G.db,...G.recs];
  if(!all.every(e=>fin(e.x)&&fin(e.y)))errs.push(nm+' NaN');
  if(!all.every(e=>e.y>=1.5-1e-9&&e.y<=38.5+1e-9))errs.push(nm+' player outside the field '+all.filter(e=>e.y<1.5||e.y>38.5).map(e=>e.k+Math.round(e.y*10)/10));
- if(Math.abs(G.bp.y-(20+bd))>1e-9||Math.abs(G.qb.y-(20+bd))>1e-9||Math.abs(G.ol[2].y-(20+bd))>1e-9)errs.push(nm+' ball, QB or center not at 20+bd');
+ if(Math.abs(G.bp.y-(20+bd))>1e-9||(!/^SINGLE WING/.test(nm)&&Math.abs(G.qb.y-(20+bd))>1e-9)||Math.abs(G.ol[2].y-(20+bd))>1e-9)errs.push(nm+' ball, QB or center not at 20+bd');
  if(bd!==0&&!G.recs.every(r=>r.y>=2.5-1e-9&&r.y<=37.5+1e-9))errs.push(nm+' a receiver is within 2.5 of a sideline: '+G.recs.map(r=>Math.round(r.y*10)/10));
  for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)if(Math.hypot(G.recs[i].x-G.recs[j].x,G.recs[i].y-G.recs[j].y)<1.5-1e-6)errs.push(nm+' receivers '+i+' and '+j+' closer than 1.5');
  for(const r of G.recs){if(r.route!=='block'&&!(r.path&&r.path.length))errs.push(nm+' a '+r.route+' route has no points');if(r.path&&!r.path.every(p=>fin(p.x)&&fin(p.y)&&p.y>=2-1e-9&&p.y<=38+1e-9))errs.push(nm+' route points not finite or outside 2..38')}}
@@ -38,7 +38,7 @@ async function game(index,seed,hash,mode){ /* mode: RANDOM | THREE (called trips
  ok(/let HASHSTART=true;/.test(page),'0: HASHSTART is on by default');
  /* 1: all 59 plays at bd -6, 0 and +6 */
  {const E=make({index:IDX}),{pp,w}=E;pp.newFranchise('AUTOC',0);pp.openExh();w.document.querySelector('[data-ex="go"]').click();
-  const S=pp.S(),L=pp.pbList();ok(L.length===71,'1: the book has the 71 plays (68 since v3.20, + 2 in v3.77, + READ OPTION in v3.81) ('+L.length+')');
+  const S=pp.S(),L=pp.pbList();ok(L.length===78,'1: the book has the 78 plays (v4.19: + the six of #66; v4.08: + SINGLE WING) (68 since v3.20, + 2 in v3.77, + READ OPTION in v3.81) ('+L.length+')');
   const errs=[],at0={};
   for(const hash of[false,true])for(const bd of[0,-6,6,-3,3,-.5]){
    if(!hash&&bd!==0)continue;pp.setHash(hash);

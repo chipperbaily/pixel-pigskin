@@ -28,7 +28,7 @@ async function game(index,seed,o){o=o||{};
  /* 1: the list, the setting, the cards */
  {const E=start(IDX),{pp,w,errs}=E,S=pp.S();
   ok(pp.DEFD.length===41&&pp.DEFD.filter(d=>!d.nw).length===14&&pp.DEFD.filter(d=>d.nw).length===27,'1: 41 schemes (14 originals + 27 new; v3.26 cut rat1 and c1rat)');
-  ok(pp.DFA().length===14,'1: BASIC (the default) offers 14');S.dfx='advanced';ok(pp.DFA().length===41,'1: ADVANCED offers 41');S.dfx='basic';
+  ok(pp.DFA().length===(pp.DEF_BASIC?pp.DEF_BASIC.length:14),'1: BASIC (the default) offers '+pp.DFA().length+' (15 since v4.05)');S.dfx='advanced';ok(pp.DFA().length===41,'1: ADVANCED offers 41');S.dfx='basic';
   ok(pp.DEFD.every(d=>d.p&&d.p.length===11&&d.p.every(s=>['DL','LB','DB'].includes(s.r))),'1: every scheme is one list of 11 players');
   const dls=pp.DEFD.map(d=>d.p.filter(s=>s.r==='DL').length);ok(Math.min(...dls)>=3&&Math.max(...dls)<=7,'1: DL count 3 to 7 ('+Math.min(...dls)+'..'+Math.max(...dls)+')');
   const bad=[];for(const d of pp.DEFD){let s;try{s=pp.dcSvg(d)}catch(e){s=''+e}if(typeof s!=='string'||!/^<svg/.test(s)||/NaN|undefined/.test(s))bad.push(d.id)}
@@ -77,8 +77,8 @@ async function game(index,seed,o){o=o||{};
   pp.pzSet();const row=doc.querySelector('[data-dfx]');ok(!!row&&doc.querySelectorAll('[data-dfx]').length===2,'7: SETTINGS has the DEFENSE PLAYBOOK row with BASIC and ADVANCED');
   doc.querySelector('[data-dfx="advanced"]').click();ok(S.dfx==='advanced','7: ADVANCED sets S.dfx');doc.querySelector('[data-dfx="basic"]').click();ok(S.dfx==='basic','7: BASIC sets it back');
   const cards=()=>doc.querySelectorAll('#dcs .dcx').length;
-  pp.setDefcall(true);pp.dcAsk(false);ok(cards()===14,'7: CALL YOUR DEFENSE shows 14 cards in BASIC ('+cards()+')');
-  ok(doc.querySelectorAll('#dcs .dcx .dcpic svg').length===14&&doc.querySelectorAll('#dcs .dcx button.dci').length===14,'7: each card has a picture and its own info button');
+  pp.setDefcall(true);pp.dcAsk(false);ok(cards()===(pp.DEF_BASIC?pp.DEF_BASIC.length:14),'7: CALL YOUR DEFENSE shows the BASIC cards ('+cards()+')');
+  ok(doc.querySelectorAll('#dcs .dcx .dcpic svg').length===(pp.DEF_BASIC?pp.DEF_BASIC.length:14)&&doc.querySelectorAll('#dcs .dcx button.dci').length===(pp.DEF_BASIC?pp.DEF_BASIC.length:14),'7: each card has a picture and its own info button');
   S.dfx='advanced';pp.dcAsk(false);ok(cards()===41,'7: 41 cards in ADVANCED ('+cards()+')');
   const b=doc.querySelector('#dcs button.dci[data-dci="banjo"]');ok(!!b,'7: the banjo card has an info button');
   if(b){b.click();const p=doc.getElementById('dcip');ok(!!p&&/best against/i.test(p.textContent)&&/weak against/i.test(p.textContent)&&/what it does/i.test(p.textContent),'7: the info panel opens with WHAT, BEST AGAINST, WEAK AGAINST');

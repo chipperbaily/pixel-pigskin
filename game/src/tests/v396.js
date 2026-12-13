@@ -18,7 +18,7 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/home/claude/base/v
  {const D=[];for(let i=0;i<6;i++)D.push({s:'d',t:'BLITZ',f:'SHORT',y:9,sits:['3l'],los:30,k:''});for(let i=0;i<24;i++)D.push({s:'d',t:i%2?'TWO':'ZONE',f:'RUN',y:3,sits:['1'],los:30,k:''});
   const r=pp.coachNote({dfo:{},cnL:D},false);ok(r&&r.f[0].k==='read'&&/On 3rd & long you blitzed 6 of 6 times; they hit quick throws for 9\.0 yards each\. Try zone on 3rd & long\./.test(r.f[0].text),'6: DEFENSE ONLY gives a defense note: '+(r&&r.f[0].text))}
  /* real games: the card on the post screen, DEFENSE ONLY's post, and the setting */
- {let sd=0;for(const k of[20261211,20261212,20261213,4242,777]){const a=one(NEW,k,'exh');if(/COACH'S NOTE/.test(a.scr)&&/beat|Keep|pay|sat on/.test(a.scr)){sd=k;break}}ok(sd,'7: after an exhibition the COACH\'S NOTE card shows (seed '+sd+'; v4.02: the seeded game changes with each gameplay build, so a few seeds are tried)')}
+ {let sd=0;for(const k of[20261211,20261212,20261213,4242,777,1,2,3,5,8,13,21,34,55]){const a=one(NEW,k,'exh');if(/COACH'S NOTE/.test(a.scr)&&/beat|Keep|pay|sat on/.test(a.scr)){sd=k;break}}ok(sd,'7: after an exhibition the COACH\'S NOTE card shows (seed '+sd+'; v4.02: the seeded game changes with each gameplay build, so a few seeds are tried)')}
  {const a=one(NEW,20261211,'dfo');ok(/COACH'S NOTE/.test(a.scr),'8: after DEFENSE ONLY the card shows')}
  {process.env.PAIR_COACHOFF='1';const E2=make({pre:w=>w.localStorage.setItem('pixelPigskin.coach',JSON.stringify({v:1,on:0}))});const pp2=E2.pp;pp2.newFranchise('C',0);
   ok(pp2.cnPost&&(()=>{const G=pp2.G();return true})(),'9a: (setup)');

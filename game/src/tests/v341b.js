@@ -23,7 +23,7 @@ const SEED=`let k=11;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;re
   ok(await p.evaluate(()=>window.__pp.styCur())==='casual'&&await p.evaluate(()=>window.__pp.kicksAuto()&&window.__pp.upAuto()),'2b: CASUAL is applied: kicks and upgrades AUTO');
   await p.evaluate(()=>{document.querySelector('[data-tu="fin"]').click();window.__pp.xhLeave()});await sleep(200);
   await p.evaluate(()=>window.__pp.ttlShow(true));await sleep(150);
-  ok(!(await p.evaluate(()=>!!document.querySelector('[data-tt="pb"]'))),'3: HOME has no PLAYBOOK button in CASUAL');
+  ok(await p.evaluate(()=>!!document.querySelector('[data-tt="pb"]')),'3: HOME has the PLAYBOOK button in CASUAL too (v4.07; the basic view)');
   await p.evaluate(()=>document.querySelector('[data-tt="set"]').click());await sleep(250);
   const s1=await p.evaluate(()=>({t:document.querySelector('#app').innerText,cls:['syw','kkw','uaw','ctw','tow','dtw','dcw','snw'].filter(c=>document.querySelector('#gset .'+c))}));
   ok(s1.cls.join()==='syw,kkw,uaw,ctw','4: SETTINGS > GAME shows PLAY STYLE and only the CASUAL rows ('+s1.cls+')');
@@ -34,7 +34,7 @@ const SEED=`let k=11;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;re
   ok(nl.includes('More league types')&&!nl.includes('FULL SEASON'),'5: CASUAL NEW LEAGUE: QUICK LEAGUE only, plus "More league types"');
   await click(p,'START LEAGUE');await sleep(2500);
   const nav=await p.evaluate(()=>[...document.querySelectorAll('#nav button')].map(x=>x.textContent.trim()).join('|'));
-  ok(!/Book/i.test(nav)&&/Look/i.test(nav)&&/Exhib/i.test(nav),'6: the league nav has no Book tab (Look and Exhibition stay): '+nav);
+  ok(/Book/i.test(nav)&&/Look/i.test(nav)&&/Exhib/i.test(nav),'6: the league nav has the Book tab in CASUAL too (v4.07), and Look and Exhibition: '+nav);
   ok(!/CREDITS TO SPEND/.test(await text(p)),'6b: TO DO has no "credits to spend" with auto upgrades');
   /* call sheet */
   await click(p,'PLAY GAME');await sleep(600);

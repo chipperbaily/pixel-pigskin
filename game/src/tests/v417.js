@@ -1,0 +1,42 @@
+/* v4.17 (Dec 12, 2026) OFFENSE PLAYBOOK BY CONCEPT (bulletin #64; ofx.js). usage: node v417.js
+   checks: the level comes from the style until set, then the setting is kept; BASIC shows 16 concept cards (QB SNEAK only in short yardage), a card calls its strip play,
+   the strip choice is remembered; ADVANCED groups every play once (concepts, OTHER, MY PLAYS); SIMPLE is the old sheet; the info sheet shows WORKS BEST VS only on the five
+   measured concepts and a read order; BOOK > OFFENSE shows the cards at BASIC and the same switch flips S.ofx; the library is covered (OTHER listed); no page errors. */
+const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
+(async()=>{
+ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+ const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard')});
+ const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.waitForTimeout(300);
+ const r=await p.evaluate(async()=>{const pp=window.__pp,o={};pp.newFranchise('OF',0);pp.openExh();document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2);
+  const S=pp.S(),G=pp.G();const W=()=>new Promise(r=>setTimeout(r,60));
+  delete S.ofx;localStorage.setItem('pixelPigskin.style','casual');o.lc=pp.ofxLv();localStorage.setItem('pixelPigskin.style','coach');o.lco=pp.ofxLv();localStorage.setItem('pixelPigskin.style','standard');o.ls=pp.ofxLv();
+  pp.ofxSet('BASIC');localStorage.setItem('pixelPigskin.style','coach');o.kept=pp.ofxLv();localStorage.setItem('pixelPigskin.style','standard');
+  /* BASIC sheet at 1st & 10 */
+  pp.openCalls();await W();const e=document.getElementById('pcs');o.cards=[...e.querySelectorAll('.ofgrid:not(.ofsug) .ofc b')].map(x=>x.textContent);o.sw=!!e.querySelector('[data-ofx="BASIC"].sel');
+  const smash=[...e.querySelectorAll('.ofgrid:not(.ofsug) .ofc')].find(x=>x.querySelector('b').textContent==='SMASH');
+  smash.querySelector('[data-ofs$="|TRIPS SNAG"]').click();await W();const sm2=[...document.querySelectorAll('#pcs .ofgrid:not(.ofsug) .ofc')].find(x=>x.querySelector('b').textContent==='SMASH');
+  o.stripName=sm2.querySelector('.ofn').textContent;const btn=sm2.querySelector('.ofb');btn.click();await W();const b2=[...document.querySelectorAll('#pcs .ofgrid:not(.ofsug) .ofc')].find(x=>x.querySelector('b').textContent==='SMASH').querySelector('.ofb');b2.click();await W();
+  o.called=S.plays[S.call]&&S.plays[S.call].name;o.remember=JSON.parse(localStorage.getItem('pixelPigskin.ofxs')||'{}').SMASH;o.sug=document.querySelectorAll('.ofsug .ofc').length;
+  /* short yardage: QB SNEAK appears */
+  G.down=3;G.los=50;G.fd=51;o.sit=pp.ofxCards(true).map(c=>c.k).includes('SITUATIONAL');G.down=1;G.fd=60;
+  /* ADVANCED */
+  pp.ofxSet('ADVANCED');pp.openCalls();await W();const all=pp.ofxGroups();const idx=all.flatMap(x=>x[1]);o.adv={groups:all.map(x=>x[0]),n:idx.length,uniq:new Set(idx).size,plays:S.plays.length,other:(all.find(x=>x[0]==='OTHER')||[0,[]])[1].map(i=>S.plays[i].name)};
+  o.advHd=document.querySelectorAll('#pcs .ofh').length;pp.closeCalls();
+  /* SIMPLE */
+  pp.ofxSet('SIMPLE');pp.openCalls();await W();o.simple=!!document.querySelector('#pcs [data-t="STARTER"]')&&!document.querySelector('#pcs .ofgrid');pp.closeCalls();
+  /* info sheets */
+  o.best=[];for(const cc of pp.OFF_CONCEPTS){pp.ofxInfo(cc.k);const d=document.getElementById('dcip');const t=d?d.innerText:'';if(/WORKS BEST VS/i.test(t))o.best.push(cc.k);if(cc.k==='SMASH')o.smashInfo=t;d&&d.remove()}
+  /* the book */
+  pp.ofxSet('BASIC');pp.openBook();await W();const bk=document.getElementById('book');o.bkCards=bk.querySelectorAll('.ofc').length;bk.querySelector('[data-ofx="ADVANCED"]').click();await W();o.bkAfter=S.ofx;o.bkHd=document.getElementById('book').querySelectorAll('.ofh').length;
+  o.tip=localStorage.getItem('pixelPigskin.offtip');return o});
+ ok(r.lc==='SIMPLE'&&r.lco==='ADVANCED'&&r.ls==='BASIC'&&r.kept==='BASIC','1: the level comes from the style (casual SIMPLE, coach ADVANCED, standard BASIC) until set; then the setting is kept');
+ ok(r.cards.length===16&&!r.cards.includes('SITUATIONAL')&&r.sw,'2: BASIC: 16 concept cards at 1st & 10 ('+r.cards.join(', ')+')');
+ ok(/TRIPS SNAG/.test(r.stripName)&&r.called==='TRIPS SNAG'&&r.remember==='TRIPS SNAG','3: the strip picks the card\'s play (TRIPS SNAG), the card calls it, the choice is remembered');
+ ok(r.sit,'4: QB SNEAK (SITUATIONAL) shows on 3rd and 1');
+ ok(r.sug>=1,'5: BASIC SUGGESTED shows concept cards ('+r.sug+')');
+ ok(r.adv.n===r.adv.plays&&r.adv.uniq===r.adv.plays&&r.advHd>=17,'6: ADVANCED groups every play once ('+r.adv.n+' of '+r.adv.plays+', '+r.adv.groups.length+' groups); OTHER: '+r.adv.other.join(', '));
+ ok(r.simple,'7: SIMPLE is the old sheet (STARTER / ALL tabs, no concept cards)');
+ ok(JSON.stringify(r.best.sort())===JSON.stringify(['CURL-FLAT','MESH','SCREEN','SLANTS','SMASH'])&&/READ ORDER/i.test(r.smashInfo)&&/BUILT TO BEAT/i.test(r.smashInfo),'8: WORKS BEST VS only on SLANTS, SMASH, CURL-FLAT, MESH, SCREEN; the sheet has READ ORDER and BUILT TO BEAT');
+ ok(r.bkCards>=16&&r.bkAfter==='ADVANCED'&&r.bkHd>=17&&r.tip==='1','9: BOOK > OFFENSE: concept cards at BASIC, the switch flips S.ofx, ADVANCED shows the headings; the tip shows once');
+ ok(!errs.length,'10: no page errors '+errs.join('|').slice(0,200));
+ await b.close();console.log(fails?`FAILED ${fails} of ${n}`:`PASS ${n}/${n}`);process.exit(fails?1:0)})();

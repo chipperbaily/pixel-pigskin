@@ -52,6 +52,6 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
  ok(!errs.length,'10: no page errors '+errs.slice(0,2).join(' | '));
  await b.close();
  /* 11: both changes off (INT_BEHIND_F=1, no play read) = v3.99, a seeded pair */
- if(fs.existsSync(OLD)){const h=fs.readFileSync(NEW,'utf8').replace('let INT_BEHIND_X=.3,INT_BEHIND_F=.35;','let INT_BEHIND_X=.3,INT_BEHIND_F=1;').replace('const TN_P={share:.35','const TN_P={share:9').replace('let CHEAT_K=1;','let CHEAT_K=0;');const T='/tmp/v400off.html';fs.writeFileSync(T,h);
+ if(fs.existsSync(OLD)&&(process.env.OLD||process.env.PAIRS)){   /* v4.05 changed BASIC on purpose: this pair holds only for its own build; give OLD= (or PAIRS=1) to pair two builds */const h=fs.readFileSync(NEW,'utf8').replace('let INT_BEHIND_X=.3,INT_BEHIND_F=.35;','let INT_BEHIND_X=.3,INT_BEHIND_F=1;').replace('const TN_P={share:.35','const TN_P={share:9').replace('let CHEAT_K=1;','let CHEAT_K=0;');const T='/tmp/v400off.html';fs.writeFileSync(T,h);
   let same=true,why='';for(const k of['league','exh','dfo']){const a=one(OLD,4242,k),bb=one(T,4242,k);for(const f of['me','op','log','draws','st'])if(a[f]!==bb[f]){same=false;why+=k+'.'+f+' '}}ok(same,'11: with both off, a seeded game pair vs v3.99 (league, exhibition, DEFENSE ONLY) is identical '+why)}
  console.log(`\nv400: ${n-fails}/${n} passed`);process.exit(fails?1:0)})().catch(e=>{console.log('ERR',e);process.exit(1)});

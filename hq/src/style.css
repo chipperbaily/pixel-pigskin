@@ -345,3 +345,12 @@ body.libonly .libscr{height:calc(100vh - 80px)}
 #lookCard .unk small{font-size:.62em;color:var(--muted);letter-spacing:.03em}
 #lookCard .unow{grid-column:1/-1;font-size:.8em;color:var(--muted)}
 #main > h1.pgsm{font-size:1.05em;margin:0 0 12px;letter-spacing:.06em}
+
+/* HQ 0.36: the HEALTH VIEW box at the top of every tab */
+#healthView{margin:6px 0 14px;padding:8px 14px;background:var(--panel);border:2px solid var(--line);border-radius:8px}
+#healthView .hvhead{display:flex;align-items:center;gap:12px;justify-content:space-between}
+#healthView h2{margin:0;font-size:1.05em}
+#healthView .cards{margin:6px 0;gap:8px}
+#healthView .card{padding:6px 12px;min-width:90px}
+#healthView .card b{font-size:1.2em}
+#healthView .note{margin:4px 0}

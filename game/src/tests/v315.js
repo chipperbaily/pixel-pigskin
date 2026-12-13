@@ -6,16 +6,17 @@ const IDX=process.env.PP_INDEX||'/home/claude/pp/index.html';
 const src=fs.readFileSync(IDX,'utf8'),cl=x=>JSON.parse(JSON.stringify(x));
 const KEY='pixelPigskin.playbook';
 const book=(w,libv,plays)=>w.localStorage.setItem(KEY,JSON.stringify({v:1,libv,plays}));
-const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame();let g=0;while(pp.G().mode!=='presnap'&&g++<6000)pp.update(.2);return pp.G().mode==='presnap'};
+const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);pp.S().ofx='SIMPLE';   /* v4.17: the full call sheet is the SIMPLE level */
+ if(!pp.G())pp.startGame();let g=0;while(pp.G().mode!=='presnap'&&g++<6000)pp.update(.2);return pp.G().mode==='presnap'};
 const oldProt=(G)=>{const by=G.qb.y,rush=G.rush.length,blk=5+G.recs.filter(r=>r.route==='block'&&Math.abs(r.y-by)<=7).length,sp=blk-rush;return sp<0?.75:sp===0?.85:Math.min(1.4,1+.1*(sp-1))};
 (async()=>{
  ok(PPV.ver('3.15').test(src)&&PPV.sw('85').test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.15, sw.js pp-v85');
- const E=make({index:IDX}),{pp,w,errs}=E,doc=w.document;pp.newFranchise('AUTOC',0);pp.openExh();doc.querySelector('[data-ex="go"]').click();
- const S=pp.S(),G=pp.G(),N=pp.NFLC.slice(0,62).map(q=>q.name),NEW6=['DIVE','TOSS','DRAW','JET SWEEP','PA POST','PA SEAMS','POWER','QB SNEAK','READ OPTION'],trim=e=>{const L=e.pp.pbList();for(let i=L.length-1;i>=0;i--)if(NEW6.includes(L[i].name))L.splice(i,1)};   /* v3.20: this suite is about the first 62; the 6 added at libv 7 are checked in v318run.js */
+ const E=make({index:IDX}),{pp,w,errs}=E,doc=w.document;pp.newFranchise('AUTOC',0);pp.S().ofx='SIMPLE';pp.openExh();doc.querySelector('[data-ex="go"]').click();
+ const S=pp.S(),G=pp.G(),N=pp.NFLC.slice(0,62).map(q=>q.name),NEW6=['DIVE','TOSS','DRAW','JET SWEEP','PA POST','PA SEAMS','POWER','QB SNEAK','READ OPTION','SINGLE WING','SLUGGO','STUTTER GO','OUT AND UP','INSIDE ZONE','STRETCH','HAIL MARY'],trim=e=>{const L=e.pp.pbList();for(let i=L.length-1;i>=0;i--)if(NEW6.includes(L[i].name))L.splice(i,1)};   /* v3.20: this suite is about the first 62; the 6 added at libv 7 are checked in v318run.js */
  /* 1 library */
  ok(N.length===62&&new Set(N).size===62&&N.slice(59).join()==='MAX POST DIG,MAX SHOT,MAX LEVELS','1: 62 library plays; 60, 61, 62 are MAX POST DIG, MAX SHOT, MAX LEVELS');
  ok(N.slice(59).every(x=>x.length<=14&&x===x.toUpperCase()),'1: names uppercase, 14 characters or fewer');
- ok(S.plays.length===71&&S.libv>=7&&pp.PBK.libv===S.libv,'1: a new book is the 62 + the 6 and libv 7 ('+S.plays.length+', '+pp.PBK.libv+')');
+ ok(S.plays.length===78&&S.libv>=7&&pp.PBK.libv===S.libv,'1: a new book is the 62 + the 6 and libv 7 ('+S.plays.length+', '+pp.PBK.libv+')');
  /* 2 protT with the real alignment */
  presnap(pp);
  const tap=i=>{pp.G().mode='presnap';pp.openCalls();const b=i===-1?doc.querySelector('#pcs [data-a="rand"]'):[...doc.querySelectorAll('#pcs .pgrid button.pc')].find(x=>x.dataset.p===''+i);b.click();if(i!==-1&&pp.PC.on){const b2=[...doc.querySelectorAll('#pcs .pgrid button.pc')].find(x=>x.dataset.p===''+i);if(b2)b2.click()}};   /* v3.72: a grid tap shows the strip; the second tap calls */
@@ -62,7 +63,7 @@ const oldProt=(G)=>{const by=G.qb.y,rush=G.rush.length,blk=5+G.recs.filter(r=>r.
  /* old book path: libv 3 with the old 35 */
  {const OLD=JSON.parse(fs.readFileSync(__dirname+'/nflc_v287.json','utf8'));const e=make({pre:w=>book(w,3,OLD)});presnap(e.pp);e.pp.callPlay();trim(e);const L=e.pp.pbList();ok(L.length===62&&L.every((p,i)=>p.name===N[i]),'6: an old libv 3 book ends as the 62 in library order');e.w.close()}
  /* 7 designer opens all 62 and the call sheet shows 62 + RANDOM */
- {put('MAX SHOT');G.mode='presnap';pp.openCalls();const bs=[...doc.querySelectorAll('#pcs .pgrid button.pc')];ok(bs.length===71&&bs.slice(59,62).every(b=>b.querySelector('canvas')),'7: the call sheet shows the 68 plays with thumbnails');
+ {put('MAX SHOT');G.mode='presnap';pp.openCalls();const bs=[...doc.querySelectorAll('#pcs .pgrid button.pc')];ok(bs.length===77&&bs.slice(59,62).every(b=>b.querySelector('canvas')),'7: the call sheet shows the 68 plays with thumbnails');
   const last=bs[61];last.click();{const b2=[...doc.querySelectorAll('#pcs .pgrid button.pc')][61];if(b2&&pp.PC.on)b2.click()}ok(pp.S().call===61&&pp.S().callN==='MAX LEVELS','7: tapping MAX LEVELS calls it')}
  /* 8 RANDOM draws from the library, including the 3 */
  {const seen=new Set();const sv=pp.S();for(let i=0;i<600;i++){tap(-1);const g=pp.G();if(g.cpt)seen.add(g.cpt.name)}ok(['MAX POST DIG','MAX SHOT','MAX LEVELS'].every(x=>seen.has(x))&&!seen.has('HAIL MARY'),'8: RANDOM draws from all 62 (the 3 MAX plays show up; the HAIL MARY filter now excludes nothing) ('+seen.size+' different plays in 600)')}

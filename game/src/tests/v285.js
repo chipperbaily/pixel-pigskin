@@ -3,7 +3,7 @@ const PPV=require('./ver.js');
 const make=require('./glenv.js');const fs=require('fs');
 let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
 (async()=>{
- const page=fs.readFileSync('/home/claude/pp/index.html','utf8');
+ const page=fs.readFileSync('/home/claude/pp/index.html','utf8').replace(/const SND_DATA=\{[\s\S]*?\};/,'');   /* v4.18: the embedded sound clips are base64 and can spell PFX by chance */
  ok(PPV.ver('2.85').test(page),'0: APP_VERSION is 2.85');
  ok(PPV.sw('55').test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: sw.js is pp-v55');
  ok(!/PFX|TESTCOPY|ppTest\.|LINK TEST COPY|pixel-pigskin-test|PP LINK TEST/.test(page),'1: no test-copy marker came over (storage prefix, title, banner, test URL)');

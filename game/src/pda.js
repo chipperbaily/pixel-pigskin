@@ -36,7 +36,7 @@ async function pdaDoc(R){const txt=JSON.stringify(R),z=await recGz(txt);if(z.len
  return{z,v:chV(),mode:R.mode==='dfo'||R.mode==='quick'?R.mode:'league',snaps:R.snaps.filter(x=>!x.k).length,flags:(R.flags||[]).length,kb:Math.max(1,Math.round(txt.length/1024))}}
 const pdaQ=()=>{try{const a=JSON.parse(lsGet(PDA_K.q)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 function pdaQSet(a){while(a.length>PDA.qmax)a.shift();if(!a.length){try{localStorage.removeItem(PDA_K.q)}catch(e){}return}if(!lsSet(PDA_K.q,JSON.stringify(a))&&a.length>1){a.shift();lsSet(PDA_K.q,JSON.stringify(a))}}
-async function pdaPut(c,d){await c.ad.set('gameRecs/'+recDocId(),Object.assign({},d,{t:Date.now(),from:String(c.email).slice(0,120)}))}
+async function pdaPut(c,d){const p='gameRecs/'+recDocId();await ttlSet(x=>c.ad.set(p,x),Object.assign({},d,{t:Date.now(),from:String(c.email).slice(0,120)}),TTL_DAYS.rec)}   /* v4.10: expires in 90 days (da.js) */
 /* send the waiting recording (the rating is in it by now) */
 async function pdaFlush(){const R=PDA.pending;if(!R||PDA.busy)return;PDA.pending=null;PDA.busy=true;
  try{if(typeof CompressionStream!=='function')return;if(PDA.rated!=null)R.rate=PDA.rated;else if(R.rate==null)R.rate=0;
@@ -169,7 +169,7 @@ async function repSend(){if(PDA.rbusy)return false;PDA.rbusy=true;
  try{let c=null;try{c=await lnConn()}catch(e){c=null}
   if(c&&(!c.google||!c.email))return false;
   const txt=buildReport('(AUTOMATIC BALANCE REPORT)').slice(0,RP_MAXTXT);PDA.rlen=txt.length;
-  try{if(!c)throw{cgKind:'net'};await c.ad.set('adminReports/'+rpDocId(),{txt,t:Date.now(),v:chV(),by:pbBy(),from:String(c.email).slice(0,120)});
+  try{if(!c)throw{cgKind:'net'};{const p='adminReports/'+rpDocId();await ttlSet(x=>c.ad.set(p,x),{txt,t:Date.now(),v:chV(),by:pbBy(),from:String(c.email).slice(0,120)},TTL_DAYS.rep)}
    repReset();repLine('BALANCE REPORT SENT');return true}
   catch(e){lsSet(RPD_K,'1');repLine('BALANCE REPORT WILL BE SENT LATER');return false}
  }catch(e){return false}finally{PDA.rbusy=false}}

@@ -352,7 +352,7 @@ async function cgAutoUp(id,manual){
  finally{CGA.busy[id]=0}}
 function cgAgo(ms){const s=Math.max(0,Math.round((Date.now()-ms)/1000));return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':cgWhen(ms).toLowerCase()}
 function cgStatus(id){const e=cgGet(id);if(!e)return null;if(e.gone)return{k:'bad',t:"Couldn't upload: the cloud copy is gone"};if(e.f>=3)return{k:'bad',t:"Couldn't upload"};
- if(e.w)return navigator.onLine===false||e.f?{k:'wait',t:'Will upload when online'}:{k:'wait',t:'Uploading soon'};return{k:'ok',t:'Up to date online · '+cgAgo(e.u)}}
+ if(e.w)return navigator.onLine===false||e.f||(typeof NET!=='undefined'&&NET.fail)?{k:'wait',t:"Will sync when you're back online"}:{k:'wait',t:'Uploading soon'};return{k:'ok',t:'Up to date online · '+cgAgo(e.u)}}
 function cgStatusHtml(id){const s=cgStatus(id);return s?`<div class="cgst ${s.k}">${hmEsc(s.t)}</div>`:''}
 /* after START LEAGUE (not signed in, on the game's own address): offer the cloud copy once */
 function cgOffer(id){try{if(window.__CGAOFF||!cgHostOK()||!id||cgGet(id))return;if(acEmail())return;if(typeof TUT!=='undefined'&&TUT.on)return;CG.from='offer';CG.pend=null;cgShow('offer',id)}catch(e){}}
