@@ -64,7 +64,7 @@ function ttlShow(force){try{if(OL.pre)return;if(!force&&(navigator.webdriver||/j
   e.innerHTML=`<div class="ttw">${olHomeCard()}<h1 class="ttn">PIXEL PIGSKIN</h1><div class="tts">FOOTBALL</div>${foHomeHtml()}
   ${ci?`<div class="hsk" style="${hsVars(ci.col)}"><div class="hskt"><b>${hmEsc(ci.team)}</b><small>${hsSub(ci)}</small></div><button class="btn" data-tt="cont">CONTINUE</button></div>`:''}
   ${pn?'<button class="btn ttnow" data-tt="now">PLAY NOW</button><div class="sm lvpn">Level: ROOKIE (first game)</div>':''}<div class="ttb${pn?' ttsm':''}"><button class="btn alt" data-tt="lg">MY LEAGUES</button><button class="btn alt" data-tt="new">NEW LEAGUE</button><button class="btn${n||pn?' alt':''}${pulse&&!pn?' qsp':''}" data-tt="ex">EXHIBITION</button>${styHidden('book')?'':'<button class="btn alt" data-tt="pb">PLAYBOOK</button>'}<button class="btn alt" data-tt="help">HOW TO PLAY</button><button class="btn alt" data-tt="set">SETTINGS</button></div>
-  ${instCardHtml()}${pbAskHtml()}${shgBtns()}<div class="hsf"><span class="hsa">${hsAcctInner()}</span><span class="hsv sm">${sc('V'+APP_VERSION)}${IS_BETA?' <b class="betat">BETA</b>':''}${devOn()?' <b class="devm">DEV</b>':''}</span></div></div>`;
+  ${instCardHtml()}${pbAskHtml()}<div class="hsf"><span class="hsa">${hsAcctInner()}</span><span class="hsv sm">${sc('V'+APP_VERSION)}${IS_BETA?' <b class="betat">BETA</b>':''}${devOn()?' <b class="devm">DEV</b>':''}</span><button type="button" class="hsshr sm" data-shr="go">Share the game</button></div></div>`;   /* v4.25: SHARE is a small link by the version (no QR button on HOME) */
   e.classList.add('on');foPaintAll(e);try{acWarmSoon()}catch(x){}   /* v3.54: get sign-in ready after HOME is drawn */
   const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}catch(x){}}
 function openHome(){try{if(S&&!S.sbx)save()}catch(e){}UI.hm=true;HOME.tab=rdVis().length?'lg':'new';HOME.del=null;HOME.join=null;HOME.ret=null;renderHome();show('menu');ttlShow(true)}
@@ -92,7 +92,7 @@ function xexOpen(){
  HOME.tab='ex';HOME.del=null;show('xex');renderHome()}
 /* ----- SETTINGS: GAME, DISPLAY, DEVICE and (inside a league) LEAGUE ----- */
 const hsHasLg=()=>!HS.home&&!!(S&&!S.sbx);
-const hsSetTabs=()=>[['game','GAME'],['disp','DISPLAY'],['dev','DEVICE'],...(hsHasLg()?[['lg','LEAGUE']]:[])];
+const hsSetTabs=()=>[['game','GAME'],['disp','DISPLAY / SOUND'],['dev','DEVICE'],...(hsHasLg()?[['lg','LEAGUE']]:[])];
 /* v2.94 AI TRAINING: how fast the other teams improve = rules.up.aiPct (LOW 0.5, NORMAL 0.8, HIGH 1.0). A local league can change it; a linked or account league shows it (its rules live in the cloud copy). */
 const AIT=[['LOW',0.5],['NORMAL',0.8],['HIGH',1]];
 const aiLevel=s=>{const u=s&&s.std&&s.std.rules&&s.std.rules.up;if(!u)return null;return(AIT.reduce((b,x)=>Math.abs(x[1]-u.aiPct)<Math.abs(b[1]-u.aiPct)?x:b,AIT[1]))[0]};
@@ -128,12 +128,12 @@ const STG_SHORT={sty:v=>({casual:'Just play: kicks and upgrades are automatic.',
  to:'3 timeouts a half, called from the MENU.',dt:'The banner names the play and the tackler.',rec:'Records one game of play data, then turns off.',rta:'After each game: too easy, right or too hard?',
  sn:'A line on how the opponent likes to play.',hlo:'Keeps your 3 best plays to watch after the game.',sq:'Sends game stats to the owner. No saves.',
  fl:'Clean turf, or worn grass down the middle.',fm:'What is painted faintly at midfield.',fe:'The pattern in the end zones.',fx:'Rain only changes the look.',pv:'A short zoomed-out look at the park.',
- hx:'A tackled player flashes and the field shakes.',af:'Fixes a jersey clash, from the next kickoff.',cb:'Red-green help: a white ring on your helmets.',th:'Menus only. Phone follows your phone.',snd:'Cheers and beeps.',bz:'A little buzz on big plays.',
+ hx:'A tackled player flashes and the field shakes.',af:'Fixes a jersey clash, from the next kickoff.',cb:'Red-green help: a white ring on your helmets.',th:'Menus only. Phone follows your phone.',snd:'Off mutes every sound in the game.',bz:'A little buzz on big plays.',
  up:'Plays sideways while the phone is upright.',zl:'Stops pinch zoom on the game.',dir:'Which way your offense drives on screen.',dd:'Your defenders, -5 to +5. 0 is normal.',
  rl:'Weaker than average? Opponents go softer.',ai:'How fast the other teams improve.',ar:'Online: AI writes the recap. Off: the phone does.',cn:'After each game: what beat you and what to try.',ro:'1, 2, 3, HOT and CK on the play cards.',ag:v=>v==='0'?'Ages and ratings stay. Nobody retires.':'Players grow, peak, decline and retire.',
  kp:v=>v==='all'?'You manage the whole roster.':'You manage 10; the game does the rest.',dv:'New: opponents play to their style. Next game on.',q:'How long each quarter runs.'};
 const STG_GROUPS={game:[['HOW YOU PLAY',['sty','spd','kk','ua']],['PLAY CALLING',['ct','dcall','dcs','dfx']],['EXTRAS',['to','dt','sn','hlo']],['HELP IMPROVE THE GAME',['rta','rec','sq','*'],'These send nothing unless you turn them on.']],
- disp:[['FIELD',['fl','fm','fe','fx','pv']],['EFFECTS',['hx','af','cb']],['SCREEN AND SOUND',['th','snd','bz','*']]],
+ disp:[['SOUND',['snd','vol','sil','bz']],['FIELD',['fl','fm','fe','fx','pv']],['EFFECTS',['hx','af','cb']],['SCREEN',['th','*']]],   /* v4.25: SOUND first on DISPLAY / SOUND */
  dev:[['THIS DEVICE',['up','zl','*']]],lg:[["THIS LEAGUE'S GAMES",['dl','q','dir','dd']],['TEAMS',['kp','ag','ai','rl','dv','*']]]};
 const stgKey=w=>{if(w.classList.contains('acw'))return'ac';for(const c of w.querySelectorAll('button,input,select'))for(const a of c.attributes)if(a.name.startsWith('data-')){const k=a.name.slice(5);return k==='v24'?String(a.value).replace(/\d$/,''):k}return''};
 const stgLabel=t=>{t=String(t||'').trim();const w=t.split(' ').map(x=>/^(AI|QB|RB|WR|TE|MENU|DL|LB|DB|XP)$/.test(x)?x:x.toLowerCase()).join(' ');return w.charAt(0).toUpperCase()+w.slice(1)};

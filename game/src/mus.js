@@ -9,7 +9,7 @@
    ---------- */
 const MUSIC_VOL=.3,MENU_SOFT=.7,HYPE_VOL=.9,MU_FADE=1,MU_AHEAD=1.2,MU_TICK=200,MU_K='pixelPigskin.music';
 const musicOn=()=>volGet('music')>0;   /* v4.21: the MUSIC slider (snd.js volGet); 0 = off */
-const MU={bus:null,rev:null,nb:null,sec:null,cur:null,P:null,bar:0,t:0,next:'M1',hype:0,hyKey:'',fan:null,last:''};
+const MU={went:0,pend:null,bus:null,rev:null,nb:null,sec:null,cur:null,P:null,bar:0,t:0,next:'M1',hype:0,hyKey:'',fan:null,last:''};
 const mf=m=>440*Math.pow(2,(m-69)/12);
 const MN=s=>{const t={C:0,D:2,E:4,F:5,G:7,A:9,B:11},m=s.match(/^([A-G])(b|#)?(\d)$/);return 12*(+m[3]+1)+t[m[1]]+(m[2]==='b'?-1:m[2]==='#'?1:0)};
 function musBus(){const a=sndAC();if(!a)return null;const o=sndOut();if(!o)return null;
@@ -102,23 +102,32 @@ const MP={
 function musBarGo(P,t,b){const bt=P.bt;try{P.bar(t,b,bt);if(P.mel)for(const e of P.ev)if(e[0]>=b*4&&e[0]<b*4+4)P.mel(t+(e[0]-b*4)*bt,e[1],e[2]*bt*.95,e[3])}catch(e){}}
 /* ---- where it plays ---- */
 const musTtl=()=>{try{const e=document.getElementById('ttl');return !!(e&&e.classList.contains('on'))}catch(e){return false}};
-function musWant(){try{if(muted||!musicOn()||document.hidden)return null;if(musTtl())return'A';
+function musWant(){try{if(muted||!musicOn()||document.hidden)return null;if(musTtl())return MU.went?'A':null;   /* v4.25: HOME is quiet until you first go into the menus */
  if(typeof RPL!=='undefined'&&RPL.el)return null;if(MU.show)return'B';   /* v4.22: the pregame run-out (amb.js) */
  if(typeof GMD!=='undefined'&&GMD)return null;const s=UI.scr||'';if(!s||s==='post')return null;
- if(MU.hype)return'B';if(s==='half'&&G&&G.mode!=='over')return null;
+ MU.went=1;if(MU.hype)return'B';if(s==='half'&&G&&G.mode!=='over')return null;
  if(s==='hub'&&S){const k=[S.name,S.season,S.week,S.phase,S.lg?1:0].join('|');if(k!==MU.hyKey){MU.hyKey=k;MU.hype=1;return'B'}}   /* NEXT GAME: B the first time it opens for a game */
  return'MENU'}catch(e){return null}}
 /* start a piece in a fresh section (crossfade from the old one) */
 function musStart(name,t0){const a=AC;if(!a||!musBus())return;musSecEnd(MU.sec,.8);const P=MP[name];MU.sec=musSec(MUSIC_VOL*P.vol,.5);MS=MU.sec;MU.cur=name;MU.P=P;MU.bar=0;MU.t=t0||a.currentTime+.08;MU.last=name;if(name==='M1'||name==='M2')MU.next=name==='M1'?'M2':'M1'}
-function musStop(fade){if(!MU.sec)return;musSecEnd(MU.sec,fade==null?MU_FADE:fade);MU.sec=null;MU.cur=null;MU.P=null;MU.hype=0}
+function musStop(fade){MU.pend=null;if(!MU.sec)return;musSecEnd(MU.sec,fade==null?MU_FADE:fade);MU.sec=null;MU.cur=null;MU.P=null;MU.hype=0}
+/* v4.25: HOME (A) <-> the menus (M1/M2) never cut: the piece playing finishes, then the next starts on its downbeat (MU.pend) */
+const musFam=x=>x==='M1'||x==='M2'?'MENU':x;
+function musSwap(name,t0){const a=AC;if(!a||!musBus())return;const old=MU.sec;
+ if(old){try{const v=old.vol;old.g.gain.cancelScheduledValues(a.currentTime);old.g.gain.setValueAtTime(v,Math.max(a.currentTime,t0));old.g.gain.linearRampToValueAtTime(.0001,Math.max(a.currentTime,t0)+2.5);setTimeout(()=>{try{old.g.disconnect();old.r.disconnect();old.r._rs&&old.r._rs.disconnect()}catch(e){}},(Math.max(0,t0-a.currentTime)+5)*1000)}catch(e){}}
+ const P=MP[name];MU.sec=musSec(MUSIC_VOL*P.vol,0);MS=MU.sec;MU.cur=name;MU.P=P;MU.bar=0;MU.t=t0;MU.last=name;MU.pend=null;if(name==='M1'||name==='M2')MU.next=name==='M1'?'M2':'M1'}
 function musTick(){try{if(!AC||AC.state!=='running'){return}const w=musWant();
- if(!w){if(MU.cur)musStop();return}
- if(w==='A'&&MU.cur!=='A')musStart('A');
+ if(!w){MU.pend=null;if(MU.cur)musStop();return}
+ const cf=musFam(MU.cur);
+ if(MU.cur&&(w==='A'||w==='MENU')&&(cf==='A'||cf==='MENU')&&w!==cf){MU.pend=w}   /* wait for the piece to end */
+ else if(MU.cur&&w===cf)MU.pend=null;
+ else if(w==='A'&&MU.cur!=='A')musStart('A');
  else if(w==='B'&&MU.cur!=='B')musStart('B');
  else if(w==='MENU'&&MU.cur!=='M1'&&MU.cur!=='M2')musStart(MU.next==='M2'?'M2':'M1');
  if(!MU.P)return;MS=MU.sec;const now=AC.currentTime;if(MU.t<now-.5)MU.t=now+.08;   /* a stalled tick (throttled page) skips ahead, never piles up */
  let n=0;while(MU.P&&MU.t<now+MU_AHEAD&&n++<4){musBarGo(MU.P,MU.t,MU.bar);MU.t+=4*MU.P.bt;MU.bar++;
   if(MU.bar>=MU.P.bars){const c=MU.cur;
+   if(MU.pend&&(c==='A'||c==='M1'||c==='M2')){const p=MU.pend;musSwap(p==='A'?'A':(MU.next==='M2'?'M2':'M1'),MU.t);continue}
    if(c==='A'){MU.bar=0}
    else if(c==='M1'||c==='M2'){const nx=c==='M1'?'M2':'M1';MU.P=MP[nx];MU.cur=nx;MU.bar=0;MU.last=nx;MU.next=nx==='M1'?'M2':'M1'}   /* M1, then M2, then M1: same section, no restart */
    else if(c==='B'){MU.hype=0;const t=MU.t;MU.P=null;MU.cur=null;const w2=musWant();if(w2==='MENU')musStart('M1',t);else musStop(1.5)}}}}catch(e){}}

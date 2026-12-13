@@ -28,7 +28,7 @@ const SEED=`let k=7;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;ret
  ok(xhOn.some(t=>/DEFENSE ONLY/.test(t)),'3c: DEFENSE ONLY (TEST) shows with the switch ON');
  ok(xhOn.some(t=>/NEW PRO LEAGUE/.test(t))||(await text()).includes('NEW PRO LEAGUE'),'3c2: exhibition picker says NEW PRO LEAGUE');
  await tab('SETTINGS');const t1=await text();const sb1=await btns();console.log('  ',sb1.slice(0,12).join(';'),'|',t1.slice(0,80).replace(/\n/g,' '));
- ok(sb1.includes('GAME')&&sb1.includes('DISPLAY')&&sb1.includes('DEVICE'),'4: HOME > SETTINGS has GAME / DISPLAY / DEVICE tabs');
+ ok(sb1.includes('GAME')&&sb1.includes('DISPLAY / SOUND')&&sb1.includes('DEVICE'),'4: HOME > SETTINGS has GAME / DISPLAY / DEVICE tabs');
  await p.evaluate(()=>[...document.querySelectorAll('#app button')].find(x=>x.textContent.trim()==='DEVICE').click());await p.waitForTimeout(200);
  ok(/UPDATE SAVES/.test(await text()),'4b: DEVICE tab shows UPDATE SAVES when dev is ON');
  /* switch OFF */
@@ -107,7 +107,7 @@ const SEED=`let k=7;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;ret
  await q.evaluate(()=>window.__pp.pzOpen());await q.waitForTimeout(300);
  await q.evaluate(()=>[...document.querySelectorAll('#gpz button')].find(x=>x.textContent.trim()==='SETTINGS').click());await q.waitForTimeout(300);
  const ps=await q.evaluate(()=>{const e=document.querySelector('#pzs');return{t:e.innerText,h:(e.innerText.match(/SETTINGS/g)||[]).length,tabs:[...e.querySelectorAll('[data-pzt]')].map(x=>x.textContent.trim())}});
- ok(ps.tabs.join()==='GAME,DISPLAY,DEVICE'&&ps.h===1,'15: in-game MENU > SETTINGS has GAME / DISPLAY / DEVICE tabs and its heading once');
+ ok(ps.tabs.join()==='GAME,DISPLAY / SOUND,DEVICE'&&ps.h===1,'15: in-game MENU > SETTINGS has GAME / DISPLAY / DEVICE tabs and its heading once');
  ok(!/UPDATE SAVES/.test(ps.t),'15b: no UPDATE SAVES in the game menu with developer mode off');
  await q.evaluate(()=>[...document.querySelectorAll('#pzs button')].find(x=>x.textContent.trim()==='BACK').click());await q.waitForTimeout(200);
  await q.evaluate(()=>[...document.querySelectorAll('#gpz button')].find(x=>x.textContent.trim()==='LEAVE GAME').click());await q.waitForTimeout(400);

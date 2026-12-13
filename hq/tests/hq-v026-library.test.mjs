@@ -20,7 +20,7 @@ const evalNflc = (code) => { const mk = W.PB.mkPlay; return new Function('mkPlay
 (async () => {
   await tick();
   check('the tab list has LIBRARY', [...d.querySelectorAll('[data-sec]')].some((b) => b.dataset.sec === 'library' && b.textContent === 'LIBRARY'));
-  check('title and footer say v0.36', /<title>Pixel Pigskin ADMIN v0\.36<\/title>/.test(html) && /ADMIN v0\.36\. Look only\./.test(d.querySelector('footer').textContent), d.querySelector('footer') && d.querySelector('footer').textContent);
+  check('title and footer say v0.37', /<title>Pixel Pigskin ADMIN v0\.37<\/title>/.test(html) && /ADMIN v0\.37\. Look only\./.test(d.querySelector('footer').textContent), d.querySelector('footer') && d.querySelector('footer').textContent);
   await click('[data-sec="library"]');
   check('works signed out: the editor is shown without a sign-in', !!d.querySelector('#libPane') && !d.querySelector('#btnSignIn'));
   check('68 plays listed', names().length === 68, names().length);

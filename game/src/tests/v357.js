@@ -10,7 +10,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));const NEW='file:///home/claude/
   await p.addInitScript(st=>{try{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style',st||'coach')}catch(e){}},style);
   await p.goto(url||NEW);await p.waitForFunction(()=>window.__pp);await sleep(200);return{p,ctx,errs}};
  const league=p=>p.evaluate(async()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='new';pp.renderHome();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#app button')].find(x=>x.textContent.trim()==='START LEAGUE').click();await new Promise(r=>setTimeout(r,2500))});
- const WANT={game:['HOW YOU PLAY','PLAY CALLING','EXTRAS','HELP IMPROVE THE GAME'],disp:['FIELD','EFFECTS','SCREEN AND SOUND'],dev:['ACCOUNT','THIS DEVICE','HELP'],lg:["THIS LEAGUE'S GAMES",'TEAMS',"THIS LEAGUE'S SAVE"]};
+ const WANT={game:['HOW YOU PLAY','PLAY CALLING','EXTRAS','HELP IMPROVE THE GAME'],disp:['SOUND','FIELD','EFFECTS','SCREEN'],dev:['ACCOUNT','THIS DEVICE','HELP'],lg:["THIS LEAGUE'S GAMES",'TEAMS',"THIS LEAGUE'S SAVE"]};
  /* 1 settings groups, one-line descriptions, toggles */
  {const {p,ctx,errs}=await page(390,844);await league(p);
   const r=await p.evaluate(async()=>{const pp=window.__pp,o={};for(const t of ['game','disp','dev','lg']){pp.hsSetTab(t);await new Promise(r=>setTimeout(r,200));const g=document.getElementById('gset');

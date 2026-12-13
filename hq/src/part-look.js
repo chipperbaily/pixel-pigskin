@@ -209,11 +209,31 @@ function lookCard(main, m, t){
   card.appendChild(el('p', {class:'note', id:'lookRO'}, 'HQ only shows the uniforms. Change the colors, the wardrobe and your own uniforms in the game on your phone.'));
   main.appendChild(card);
 }
+/* ---------- HQ 0.37: the team's DEFENSIVE STYLE (board #62, Build v4.12). The phone gives every league team one of six styles: its saved dsty if it has one, else a stable hash of the team NAME
+   (not the id). Nothing is stored for it, so HQ works it out the same way. The hash, the six keys and their names and lines are copied from the phone's ds.js (v4.12: dsHash, DS_KEYS, DS_STY); if ds.js changes them, this must change too. ---------- */
+var DSTY = (function(){
+  var KEYS = ['blitz', 'bend', 'man', 'run', 'disg', 'bal'];
+  var ST = {blitz:['BLITZ-HAPPY', 'They bring pressure, most of all on 3rd down.'], bend:["BEND-DON'T-BREAK", 'They keep everything in front of them and make you go the long way.'],
+    man:['MAN PRESS', 'They press your receivers and play man all over the field.'], run:['RUN-STOPPER', 'They load the box to stop the run.'],
+    disg:['DISGUISE-HEAVY', 'They show one thing and play another.'], bal:['BALANCED', 'They mix it up with no clear habit.']};
+  function hash(s){ var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) h = (Math.imul(h ^ s.charCodeAt(i), 16777619)) >>> 0; return h; }
+  /* t = {dsty (saved, if any), nmRaw / name}: the key, and where it came from */
+  function of(t){
+    if (!t) return {key:'bal', from:'none'};
+    if (typeof t.dsty === 'string' && ST[t.dsty]) return {key:t.dsty, from:'saved'};
+    var nm = typeof t.nmRaw === 'string' ? t.nmRaw : String(t.name == null ? '' : t.name);
+    return {key:KEYS[hash(nm) % KEYS.length], from:'name'};
+  }
+  return {of:of, hash:hash, keys:KEYS, name:function(k){ return ST[k][0]; }, line:function(k){ return ST[k][1]; }};
+})();
+
 /* the rest of what the phone knows about a team: the personality line and, for a team a person owns, YOUR PLAYERS */
 function teamExtrasCard(main, m, t){
   if (!t) return;
   var ph = SCOUT.phrases(t.sty);
   main.appendChild(el('p', {class:'note', id:'persLine'}, [el('b', null, 'PERSONALITY: '), ph.length ? ph.join(', ') : 'NO SPECIAL HABITS (THE DEFAULT)']));
+  var ds = DSTY.of(t);
+  main.appendChild(el('p', {class:'note', id:'dstyLine'}, [el('b', null, 'DEFENSIVE STYLE: '), DSTY.name(ds.key) + '. ' + DSTY.line(ds.key) + (ds.from === 'saved' ? ' (SAVED WITH THE LEAGUE)' : ' (WORKED OUT FROM THE TEAM NAME, THE SAME AS ON THE PHONE)')]));
   var y = t.x && t.x.yp;
   if (y && y.s < m.season){
     var cap = function(a, f){ return a.slice(0, 6).map(f).join(', ') + (a.length > 6 ? ' AND ' + (a.length - 6) + ' MORE' : ''); };

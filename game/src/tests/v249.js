@@ -97,7 +97,7 @@ const toBanner=(p)=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<4000;i++)
  /* 6: title screen */
  p=await page(b,{title:true});
  const t0=await p.evaluate(()=>{const e=document.getElementById('ttl');return{on:!!e&&e.classList.contains('on'),b:e?[...e.querySelectorAll('.btn:not([data-ac])')].map(x=>x.textContent):[],h:e?e.querySelector('h1').textContent:'',noscroll:e?e.scrollHeight<=e.clientHeight+1:false,fs:e?parseFloat(getComputedStyle(e.querySelector('h1')).fontSize):0}});
- ok(t0.on&&t0.h==='PIXEL PIGSKIN'&&JSON.stringify(t0.b)===JSON.stringify(['MY LEAGUES','NEW LEAGUE','EXHIBITION','PLAYBOOK','HOW TO PLAY','SETTINGS','SHARE THE GAME']),'title screen on open, no leagues: '+t0.b);
+ ok(t0.on&&t0.h==='PIXEL PIGSKIN'&&JSON.stringify(t0.b)===JSON.stringify(['MY LEAGUES','NEW LEAGUE','EXHIBITION','PLAYBOOK','HOW TO PLAY','SETTINGS']),'title screen on open, no leagues: '+t0.b);
  ok(t0.noscroll&&t0.fs>=20,'title fits without scrolling, large title ('+t0.fs.toFixed(0)+' px)');
  await p.click('#ttl [data-tt=new]');await p.waitForTimeout(150);
  ok(await p.evaluate(()=>!document.getElementById('ttl').classList.contains('on')&&window.__pp.HOME.tab==='new'),'START A LEAGUE goes to the new-league screen');
@@ -113,7 +113,7 @@ const toBanner=(p)=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<4000;i++)
  const st=await p.ctx.storageState();await p.ctx.close();
  p=await page(b,{title:true,state:st});
  const t1=await p.evaluate(()=>{const e=document.getElementById('ttl');return{on:e.classList.contains('on'),b:[...e.querySelectorAll('.btn:not([data-ac])')].map(x=>x.textContent),yel:getComputedStyle(e.querySelector('.btn')).backgroundColor}});
- ok(t1.on&&JSON.stringify(t1.b)===JSON.stringify(['CONTINUE','MY LEAGUES','NEW LEAGUE','EXHIBITION','PLAYBOOK','HOW TO PLAY','SETTINGS','SHARE THE GAME']),'title with a league: CONTINUE and the six ('+t1.b+')');
+ ok(t1.on&&JSON.stringify(t1.b)===JSON.stringify(['CONTINUE','MY LEAGUES','NEW LEAGUE','EXHIBITION','PLAYBOOK','HOW TO PLAY','SETTINGS']),'title with a league: CONTINUE and the six ('+t1.b+')');
  ok(t1.yel==='rgb(255, 212, 0)','CONTINUE is the yellow button');
  await p.click('#ttl [data-tt=cont]');await p.waitForTimeout(500);
  ok(await p.evaluate(()=>{const g=window.__pp.G();return!!g&&!document.getElementById('ttl').classList.contains('on')&&(g.mode==='presnap'||g.mode==='banner')}),'CONTINUE resumes the saved game');

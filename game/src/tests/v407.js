@@ -27,14 +27,15 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  for(const[w,h,nm]of[[820,1180,'ipad'],[1180,820,'ipadl'],[390,844,'phone']]){const{p,errs}=await page(w,h,'casual');
   /* the iPad case: another screen is marked on behind HOME */
   await p.evaluate(()=>{const s=document.getElementById('hub');if(s)s.classList.add('on')});
-  const has=await p.evaluate(()=>!!document.querySelector('[data-shr="qr"]'));
+  /* v4.25: HOME has no SHOW QR CODE button any more (the owner's call); the layer is still the share fallback and DEVICE > HELP's button, so a stand-in button on HOME opens it here */
+  const has=await p.evaluate(()=>{if(document.querySelector('#ttl [data-shr="qr"]'))return false;const t=document.getElementById('ttl')||document.body;const add=()=>{const x=document.createElement('button');x.className='btn xs alt';x.dataset.shr='qr';x.textContent='SHOW QR CODE';t.appendChild(x)};add();window.__addQr=add;return true});
   await p.evaluate(()=>[...document.querySelectorAll('[data-shr="qr"]')].find(x=>x.getBoundingClientRect().width).click());await p.waitForTimeout(300);
   const r=await p.evaluate(()=>{const o=document.getElementById('shgo');if(!o)return{on:false};const R=o.querySelector('.shgc').getBoundingClientRect();const q=o.querySelector('.shgq svg');
    return{on:true,par:o.parentElement===document.body,vis:R.width>100&&R.top>=-1&&R.top<innerHeight,qr:!!q,link:(o.querySelector('.shgu')||{}).value}});
   await p.screenshot({path:'/tmp/v407_qr_'+nm+'.png'});
   ok(has&&r.on&&r.par&&r.vis&&r.qr&&/chipperbaily\.github\.io\/pixel-pigskin\//.test(r.link||''),`7: ${w}x${h}: SHOW QR CODE opens the layer on the page with the link and the QR`);
   await p.evaluate(()=>document.querySelector('#shgo [data-shr="x"]').click());const gone=await p.evaluate(()=>!document.getElementById('shgo'));
-  await p.evaluate(()=>[...document.querySelectorAll('[data-shr="qr"]')].find(x=>x.getBoundingClientRect().width).click());await p.evaluate(()=>{[...document.querySelectorAll('[data-tt="lg"]')].find(x=>x.getBoundingClientRect().width).click()});await p.waitForTimeout(300);
+  await p.evaluate(()=>{if(!document.querySelector('[data-shr="qr"]'))window.__addQr();[...document.querySelectorAll('[data-shr="qr"]')].find(x=>x.getBoundingClientRect().width).click()});await p.evaluate(()=>{[...document.querySelectorAll('[data-tt="lg"]')].find(x=>x.getBoundingClientRect().width).click()});await p.waitForTimeout(300);
   const gone2=await p.evaluate(()=>!document.getElementById('shgo')&&!document.getElementById('shgc'));
   ok(gone&&gone2,`8: ${w}x${h}: CLOSE removes it; going to MY LEAGUES removes it too (it never shows on another screen)`);
   ok(!errs.length,`9: ${w}x${h}: no page errors `+errs.slice(0,2).join(' | '))}

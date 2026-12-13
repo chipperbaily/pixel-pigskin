@@ -50,6 +50,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+ ['4.26',"Defenders who show blitz no longer stand on top of a teammate, and FIRE X covers the short middle better."],
+ ['4.25',"Sound is easier to find: SETTINGS > DISPLAY / SOUND puts SOUND first, with a MUTE button on effects, crowd and music. Music starts once you leave HOME and finishes its tune before it changes. SHARE on HOME is a small link by the version."],
  ['4.24',"Try it: a BEHIND THE QB camera for exhibition games (CAMERA in the exhibition setup). Drag down from the QB to throw up the field."],
  ['4.23',"Offline is clearer: an OFFLINE tag on the menus, buttons that need the internet say so, and anything waiting to sync goes up by itself when you're back online."],
  ['4.22',"New: night games under the lights, snow, the chain crew, a pregame run-out and coin toss, and a halftime show."],

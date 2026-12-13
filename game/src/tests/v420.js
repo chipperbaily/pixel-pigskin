@@ -31,7 +31,7 @@ function engRun(file,seed){const ctx={console:{log(){},warn(){},error(){}},setTi
   /* hub hype: a new game key plays B */
   pp.show('hub');pp.fit&&pp.fit();await W(500);o.hub=pp.MU.cur;
   return o});
- ok(r.title==='A','the title screen plays A ('+r.title+', title shown '+r.ttl+')');
+ ok(r.title==null&&r.ttl,'v4.25: HOME (the title screen) is quiet on first open ('+r.title+', title shown '+r.ttl+')');
  ok(r.menu==='M1'&&r.same,'menus play the loop from M1, and another menu does not restart it');
  ok(r.m2==='M2'&&r.sameSec,'M1 hands to M2 at its end, in the same section ('+r.m2+')');
  ok(r.inGame===null,'the game screen silences the music ('+r.inGame+')');

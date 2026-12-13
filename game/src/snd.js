@@ -126,12 +126,19 @@ document.addEventListener('visibilitychange',()=>{try{if(document.hidden)sndBedS
 function sndHitStop(){try{if(!pcOn()||!G||G.mode!=='live')return;SND.hs=performance.now()+HITSTOP_MS}catch(e){}}
 const sndHsOn=()=>SND.hs>0&&performance.now()<SND.hs;
 /* SETTINGS: EFFECTS, CROWD (and MUSIC in mus.js) sliders, hidden while SOUND is OFF; PLAY SOUND ON SILENT where the phone has it */
-function volRow(k,cls,label,note){const v=volGet(k);return stRow(cls+(muted?' crh':''),label,`<input type="range" class="vrng" min="0" max="100" step="5" value="${v}" data-vol="${k}" aria-label="${label} VOLUME" aria-valuetext="${v ? v : 'OFF'}"><span class="vnum" data-vn="${k}">${v||'OFF'}</span>`,note)}
+function volRow(k,cls,label,note){const v=volGet(k);return stRow(cls+(muted?' crh':''),label,`<input type="range" class="vrng" min="0" max="100" step="5" value="${v}" data-vol="${k}" aria-label="${label} VOLUME" aria-valuetext="${v ? v : 'OFF'}"><span class="vnum" data-vn="${k}">${v||'OFF'}</span>${vmuBtn(k,v,label)}`,note)}
+/* v4.25 MUTE on each sound row: one tap to 0, a second tap back to the level it had (pixelPigskin.vol.<k>.last) */
+const vmuBtn=(k,v,label)=>`<button type="button" class="btn xs ${v?'alt':'sel'} vmu" data-vmu="${k}" aria-pressed="${!v}" aria-label="${v?'Mute':'Unmute'} ${String(label||k).toLowerCase()}">${v?'MUTE':'MUTED'}</button>`;
+function volMute(k){const v=volGet(k);if(v>0){try{localStorage.setItem(VOL_K+k+'.last',String(v))}catch(e){}volSet(k,0)}else{let l=0;try{l=+localStorage.getItem(VOL_K+k+'.last')||0}catch(e){}volSet(k,l>0?l:VOL_DEF[k]);try{sndWake()}catch(e){}}
+ try{crowdSync()}catch(e){}try{musTick()}catch(e){}volPaint();return volGet(k)}
+function volPaint(){try{document.querySelectorAll('[data-vmu]').forEach(b=>{const k=b.dataset.vmu,v=volGet(k),lab=(b.getAttribute('aria-label')||'').replace(/^(Mute|Unmute) /,'');b.textContent=v?'MUTE':'MUTED';b.classList.toggle('alt',!!v);b.classList.toggle('sel',!v);b.setAttribute('aria-pressed',String(!v));b.setAttribute('aria-label',(v?'Mute ':'Unmute ')+lab)});
+ document.querySelectorAll('[data-vol]').forEach(r=>{const v=volGet(r.dataset.vol);if(+r.value!==v)r.value=v;r.setAttribute('aria-valuetext',v?String(v):'OFF')});document.querySelectorAll('[data-vn]').forEach(x=>{const v=volGet(x.dataset.vn);x.textContent=v||'OFF'})}catch(e){}}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-vmu]');if(!b)return;e.preventDefault();volMute(b.dataset.vmu)}catch(x){}});
 const fxRow=()=>volRow('fx','fxw','EFFECTS','HITS, THE WHISTLE, THE SNAP COUNT AND THE BEEPS. 0 TURNS THEM OFF.');
 function crowdRow(){return volRow('crowd','cdw','CROWD','A CROWD YOU CAN HEAR ALL GAME: IT CHEERS, GROANS AND GOES QUIET BEFORE A BIG DOWN. 0 TURNS IT OFF.')}
 function silRow(){return silCan()?stRow('slw'+(muted?' crh':''),'PLAY SOUND ON SILENT',SNB('slw','',silOn(),'sil'),'ON: THE GAME PLAYS EVEN WITH THE RING SWITCH ON SILENT, AND PAUSES YOUR OWN MUSIC. OFF: IT FOLLOWS THE SWITCH AND PLAYS ALONGSIDE YOUR MUSIC.'):''}
 function crowdSync(){try{document.querySelectorAll('.stw.cdw,.stw.fxw,.stw.mzw,.stw.slw').forEach(e=>e.classList.toggle('crh',muted));
  document.querySelectorAll('[data-vol]').forEach(r=>{const k=r.dataset.vol,v=volGet(k);if(+r.value!==v)r.value=v;r.setAttribute('aria-valuetext',v?String(v):'OFF')});document.querySelectorAll('[data-vn]').forEach(s=>{const v=volGet(s.dataset.vn);s.textContent=v||'OFF'});
  document.querySelectorAll('.slw [data-sil]').forEach(b=>{const v=(b.dataset.sil==='1')===silOn();b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
-document.addEventListener('input',e=>{try{const r=e.target.closest&&e.target.closest('[data-vol]');if(!r)return;volSet(r.dataset.vol,r.value);crowdSync();try{musTick()}catch(x){}}catch(x){}});
+document.addEventListener('input',e=>{try{const r=e.target.closest&&e.target.closest('[data-vol]');if(!r)return;volSet(r.dataset.vol,r.value);crowdSync();try{musTick()}catch(x){};volPaint()}catch(x){}});
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-sil]');if(b){silSet(b.dataset.sil==='1');crowdSync()}if(e.target.closest&&e.target.closest('[data-snd]')){crowdSync();if(muted)sndBedStop(.2);else silApply()}}catch(x){}});

@@ -369,7 +369,7 @@ function buildStd(J, info){
     var team = {idx:i, id:(t.id != null ? t.id : i), name:str(t.nm, 'Team ' + (i + 1)), conf:num(t.cf), div:num(t.dv),
       col:{c:t.lk && t.lk.c, d:t.lk && t.lk.d}, rec:{w:num(rc[0]), l:num(rc[1]), t:num(rc[2]), pf:num(rc[3]), pa:num(rc[4])},
       mine:false, owner:t.ow, credits:t.cr, edge:(isNum(t.ed) ? t.ed : null), off:null, def:null, roster:[],
-      sty:(isObj(t.sty) ? t.sty : null), wd:(isObj(t.lo) && isObj(t.lo.wd) ? t.lo.wd : null), x:null};      /* 0.13: the personality, the wardrobe, and (a human team of a cloud league) his playbook / YOUR PLAYERS */
+      sty:(isObj(t.sty) ? t.sty : null), dsty:(typeof t.dsty === 'string' ? t.dsty : null), nmRaw:(typeof t.nm === 'string' ? t.nm : (t.nm == null ? '' : String(t.nm))), wd:(isObj(t.lo) && isObj(t.lo.wd) ? t.lo.wd : null), x:null};      /* 0.13: the personality, the wardrobe, and (a human team of a cloud league) his playbook / YOUR PLAYERS */
     (Array.isArray(t.ro) ? t.ro : []).forEach(function(p, k){
       p = isObj(p) ? p : {};
       var rt = isObj(p.rt) ? p.rt : {}, vals = Object.keys(rt).map(function(x){ return rt[x]; }).filter(isNum);

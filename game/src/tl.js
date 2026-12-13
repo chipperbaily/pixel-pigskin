@@ -23,8 +23,8 @@ function tlPick(){if(!G)return;G.tl=null;G.tlD=null;if(tlOff())return;const D=G.
  if(ix.length&&(R>0||fake)){if(grn()>=(fake?1:TELL_P[lv]))return;const man=!fake&&M>=3;G.tl={k:'T',i:ix[0],real:!fake,man,clue:man?grn()<TELL_CLUE:false,def:D}}
  else if(R<=0&&!ix.length){if(grn()>=BLUFF_P[lv])return;G.tl={k:'B',real:false,man:false,clue:grn()>=TELL_CLUE,def:D}}}
 /* alignDef (df.js), after the cheats: the walk-up and the clue on the shown look's players (no draws: the same every time it's called) */
-function tlAlign(D,all,l,bd){const T=G.tl;G.tlD=null;if(!T||T.def!==G.def||tlOff())return;   /* only for the scheme it was rolled for */const by=20+bd,free=(d,x,y)=>all.every(e=>e===d||Math.hypot(e.x-x,e.y-y)>=1.2);
- const put=(d,x,y)=>{for(const dy of[0,1,-1,2,-2]){const ny=clamp(y+dy,1.5,38.5);if(free(d,x,ny)){d.x=d.x0=x;d.y=d.y0=ny;return true}}return false};
+function tlAlign(D,all,l,bd){const T=G.tl;G.tlD=null;if(!T||T.def!==G.def||tlOff())return;   /* only for the scheme it was rolled for */const by=20+bd,free=(d,x,y)=>all.every(e=>e===d||Math.hypot(e.x-x,e.y-y)>=1.5);
+ const put=(d,x,y)=>{for(const dx of[0,1])for(const dy of[0,1,-1,2,-2,3,-3]){const ny=clamp(y+dy,1.5,38.5);if(free(d,x+dx,ny)){d.x=d.x0=x+dx;d.y=d.y0=ny;return true}}return false};   /* v4.25: 1.5 yd from every teammate (BALANCE CHECK v4.24 pile-ups); a step deeper or 3 yd over if he must, else no walk-up */
  let d=null,x=0,y=0;
  if(T.k==='T'){const R=G.def,s=R.p[T.i];if(!s)return;const sp=s.al(l,G.recs,bd,defCtx(G.recs,l,bd,R));let b=99;
   D.p.forEach((q,j)=>{const e=all[j];if(!e||q.r!==s.r)return;const k=Math.hypot(e.x-sp.x,e.y-sp.y);if(k<b){b=k;d=e}});
@@ -39,7 +39,7 @@ function tlTip(){try{if(styCur()!=='casual'||lsGet('pixelPigskin.telltip')==='1'
    'b' = you checked against a bluff and lost yards), plus the area (e.ar) and the half (e.h) for the halftime plan */
 function tlNote(e,kind,x){try{const p=G.play;if(!p)return;e.h=G.half?2:1;const yd=kind==='td'?100-e.los:(+x||e.los)-e.los,pk=kind==='int'||kind==='pick6';
  if(p.type==='run'||p.dr)e.ar='run';else if(p.land){e.ar=p.land.x-e.los>=20?'deep':Math.abs(p.land.y-(20+BD()))>=9?'out':'mid'}
- const T=G.tl;if(!T)return;const pl=G.plUsed,scr=!!(pl&&/SCREEN/i.test(pl.name||'')),hot=p.hotI!=null&&p.it&&G.recs[p.hotI]===p.it,ans=!!(G.ckHot||G.ckRun||scr||hot);
+ const T=G.tl;if(!T||!G.tlD)return;const pl=G.plUsed,scr=!!(pl&&/SCREEN/i.test(pl.name||'')),hot=p.hotI!=null&&p.it&&G.recs[p.hotI]===p.it,ans=!!(G.ckHot||G.ckRun||scr||hot);
  if(T.k==='T'&&T.real){if(ans&&yd>=8&&!pk&&kind!=='fumble')e.tl='o';else if(!ans&&(pk||kind==='sack'))e.tl='i'}
  else if(ans&&(G.ckHot||G.ckRun)&&yd<0)e.tl='b'}catch(e2){}}
 /* p3.js showHalf: the plan, or null. {line, try} */

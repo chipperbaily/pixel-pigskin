@@ -156,14 +156,14 @@ fam P · tilt like fz · mirror by strength
 WHAT: Mike and Will cross through the A and B gaps while the short-side end drops into the flat. Five rush, with Cover 3 behind: three deep and three under.
 BEST: Hot throws to the short side, and runs inside.
 WEAK: A quick seam to the field after the Sam has left the hook.
-DL x1.3 dy-7.2 : zone d5 dy-9 w5
+DL x1.3 dy-7.2 : zone d6 dy-7 w7
 DL x1.3 dy-1.2 : rush
 DL x1.3 dy+2 : rush
 DL x1.3 dy+9 : rush
 LB x4.5 dy-4 : rush
 LB x4.5 dy+0 : rush
-LB x4.5 dy+6 : zone d8 dy+2 w6
-DB x6 dy+12 : zone d6 dy+14 w6
+LB x4.5 dy+6 : zone d7 dy+3 w7
+DB x6 dy+12 : zone d6 dy+12 w7
 DB x7 dy-12 : deep d18 y6.5 w7
 DB x7 dy+14 : deep d18 y33.5 w7
 DB x12 dy+4 : deep d19 y20 w8
