@@ -132,7 +132,7 @@ check('reading reports wrote nothing', w7.writes === 0 && !w7.badWrites);
 
 console.log('== the one write');
 const src = fs.readFileSync(new URL('../hqsrc/admin.js', import.meta.url), 'utf8');
-check('the source has exactly one write call, on config/recs, with only on, every and rep', (src.match(/\bsetDoc\(/g) || []).length === 1 && /setDoc\(X\.doc\(FB\.sdk\.db, CF_PATH\), \{on:!!cf\.dOn, every:n, rep:rp\}\)/.test(src) && /CF_PATH = 'config\/recs'/.test(src) && !/\b(addDoc|updateDoc|deleteDoc|writeBatch|runTransaction)\b/.test(src));
+check('the source has exactly one write call, on config/recs, with only on, every, rep and (when true) part', (src.match(/\bsetDoc\(/g) || []).length === 1 && /var data = \{on:!!cf\.dOn, every:n, rep:rp\}; if \(cf\.dPart\) data\.part = true;/.test(src) && /setDoc\(X\.doc\(FB\.sdk\.db, CF_PATH\), data\)/.test(src) && /CF_PATH = 'config\/recs'/.test(src) && !/\b(addDoc|updateDoc|deleteDoc|writeBatch|runTransaction)\b/.test(src));
 check('no other write in any run', [w1, w2, w3, w4, w5, w6, w7].every((w) => w.writes === 0 && !w.badWrites));
 check('storage keys stay the two it had', p.log.storage.every((s) => s[1] === 'pp-admin-keep' || s[1] === 'pp-admin-recdl'));
 process.exit(summary('hq-v035-autodata') ? 0 : 1);

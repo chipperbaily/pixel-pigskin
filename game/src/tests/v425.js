@@ -6,10 +6,10 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  await c.addInitScript(()=>{window.__TITLE=1;if(!sessionStorage.getItem('init')){sessionStorage.setItem('init','1');localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.sound','1')}});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);
  const r=await p.evaluate(async()=>{const pp=window.__pp,o={},W=ms=>new Promise(r=>setTimeout(r,ms));
-  o.tab=pp.hsSetTabs().find(x=>x[0]==='disp')[1];
-  const d=document.createElement('div');d.innerHTML=pp.hsSetBody('disp');document.body.appendChild(d);
-  const cards=[...d.querySelectorAll('.stc')].map(x=>x.dataset.sg);o.first=cards[0];
-  const sc=d.querySelector('.stc[data-sg="SOUND"]');o.inSound=sc?[...sc.querySelectorAll('.stw')].map(w=>w.dataset.sk).join():'';
+  o.tab=pp.hsSetTabs().find(x=>x[0]==='snd')[1];
+  const d=document.createElement('div');d.innerHTML=pp.hsSetBody('snd');document.body.appendChild(d);
+  o.first=o.tab;   /* v4.38: SOUND is its own category on the rail, one plain list */
+  o.inSound=[...d.querySelectorAll('.stw')].map(w=>w.dataset.sk).join();
   o.mutes=[...d.querySelectorAll('[data-vmu]')].map(x=>x.dataset.vmu).join();
   pp.volSet('crowd',60);pp.volPaint();
   const mb=d.querySelector('[data-vmu="crowd"]');mb.click();await W(100);o.m1=[pp.volGet('crowd'),mb.textContent,mb.getAttribute('aria-pressed'),d.querySelector('[data-vol="crowd"]').value].join();
@@ -24,8 +24,8 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   pp.ttlShow&&document.getElementById('ttl').classList.remove('on');pp.show('menu');await W(50);o.menuW=pp.musWant();pp.musTick();await W(50);o.cur1=pp.MU.cur;
   t.classList.add('on');pp.musTick();o.pend=[pp.musWant(),pp.MU.cur,pp.MU.pend].join();
   return o});
- ok(r.tab==='DISPLAY / SOUND','the tab is called DISPLAY / SOUND ('+r.tab+')');
- ok(r.first==='PRESENTATION'||r.first==='SOUND','v4.31: PRESENTATION, then SOUND, are the first cards on that tab ('+r.first+')');
+ ok(r.tab==='SOUND','the tab is called SOUND (v4.37: its own tab) ('+r.tab+')');
+ ok(r.first==='SOUND','v4.31: PRESENTATION, then SOUND, are the first cards on that tab ('+r.first+')');
  ok(/snd/.test(r.inSound)&&(r.inSound.match(/vol/g)||[]).length===3,'the SOUND card holds SOUND and the three sliders ('+r.inSound+')');
  ok(r.mutes==='fx,crowd,music','a MUTE on effects, crowd and music ('+r.mutes+')');
  ok(r.m1==='0,MUTED,true,0','MUTE sets crowd to 0 and the button shows MUTED ('+r.m1+')');

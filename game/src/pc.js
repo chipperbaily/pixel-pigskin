@@ -186,17 +186,19 @@ function favToggle(n){const l=favList(),i=l.indexOf(n);if(i>=0)l.splice(i,1);els
 function favRename(o,n){if(!S||!Array.isArray(S.fav)||o===n)return;const i=S.fav.indexOf(o);if(i>=0&&!S.plays.some(p=>p.name===o))S.fav[i]=n}
 function favDrop(n){if(!S||!Array.isArray(S.fav))return;const i=S.fav.indexOf(n);if(i>=0&&!S.plays.some(p=>p.name===n))S.fav.splice(i,1)}
 /* the filters: one state for the call sheet and BOOK, in memory only (gone when the app closes) */
-const PF={ty:'ALL',fg:'ALL',fav:false,mine:false,open:false};
-function pfMatch(p){if(PF.ty==='MAX'){if(!playMax(p))return false}else if(PF.ty!=='ALL'&&playType(p)!==PF.ty)return false;
+const PF={ty:'ALL',fg:'ALL',fav:false,mine:false,open:false,cn:'ALL',copen:false};   /* v4.38 (bulletin #93): CONCEPT (cn) unfolds like FORMATION; the old type row lives in its By type part */
+function pfMatch(p){if(PF.cn&&PF.cn!=='ALL'){const c=(typeof OFF_CONCEPTS!=='undefined'?OFF_CONCEPTS:[]).find(x=>x.k===PF.cn);if(!c||!c.plays.includes(p.name))return false}if(PF.ty==='MAX'){if(!playMax(p))return false}else if(PF.ty!=='ALL'&&playType(p)!==PF.ty)return false;
  if(PF.fg!=='ALL'&&formGroup(p)!==PF.fg)return false;if(PF.fav&&!favHas(p.name))return false;if(PF.mine&&!pbMine(p))return false;return true}
-function pfTap(k){if(k==='fo')PF.open=!PF.open;else if(k==='fav')PF.fav=!PF.fav;else if(k==='mine')PF.mine=!PF.mine;
- else if(k==='ty:ALL'){PF.ty='ALL';PF.fg='ALL';PF.fav=false;PF.mine=false;PF.open=false}   /* ALL clears every filter, so NO PLAYS - TAP ALL always gets the plays back */
- else if(k.startsWith('ty:'))PF.ty=k.slice(3);else if(k.startsWith('fg:')){PF.fg=k.slice(3);PF.open=false}}
+function pfTap(k){if(k==='fo'){PF.open=!PF.open;if(PF.open)PF.copen=false}else if(k==='cn'){PF.copen=!PF.copen;if(PF.copen)PF.open=false}else if(k.startsWith('cn:')){PF.cn=k.slice(3);PF.ty='ALL';PF.copen=false}else if(k==='fav')PF.fav=!PF.fav;else if(k==='mine')PF.mine=!PF.mine;
+ else if(k==='ty:ALL'){PF.ty='ALL';PF.fg='ALL';PF.fav=false;PF.mine=false;PF.open=false;PF.cn='ALL';PF.copen=false}   /* ALL clears every filter, so NO PLAYS - TAP ALL always gets the plays back */
+ else if(k.startsWith('ty:')){PF.ty=k.slice(3);PF.cn='ALL';PF.copen=false}else if(k.startsWith('fg:')){PF.fg=k.slice(3);PF.open=false}}
 function pfRows(){const cnt={};for(const p of S.plays){const g=formGroup(p);cnt[g]=(cnt[g]||0)+1}
  const b=(on,a,l,x)=>`<button type="button" class="btn xs nock ${on?'sel':'alt'}" data-pf="${a}" aria-pressed="${on}"${x||''}>${l}</button>`;
- return`<div class="pfc" role="group" aria-label="PLAY TYPE">${TYS.map(([k,l])=>b(PF.ty===k,'ty:'+k,l)).join('')}</div>`+
-  `<div class="pff">${b(PF.fg!=='ALL','fo','FORMATION: '+PF.fg+(PF.open?' -':' +'),' aria-expanded="'+PF.open+'"')}${b(PF.fav,'fav','<i class="star'+(PF.fav?' on':'')+'"></i> FAVS')}${b(PF.mine,'mine','MINE')}</div>`+
-  (PF.open?`<div class="pfl" role="group" aria-label="FORMATION">${['ALL',...FGS].map(g=>b(PF.fg===g,'fg:'+g,g+' '+(g==='ALL'?S.plays.length:cnt[g]||0))).join('')}</div>`:'')}
+ const ty=TYS.find(x=>x[0]===PF.ty),cl=PF.cn!=='ALL'?PF.cn:PF.ty!=='ALL'?(ty?ty[1]:PF.ty):'ALL',cons=(typeof OFF_CONCEPTS!=='undefined'?OFF_CONCEPTS:[]).filter(c=>c.plays.some(n=>S.plays.some(p=>p.name===n)));
+ /* v4.38 (bulletin #93): ONE row: FORMATION + CONCEPT + FAVS + MINE; the always-on type row is gone (its types are the By type part of the CONCEPT list) */
+ return`<div class="pff">${b(PF.fg!=='ALL','fo','FORMATION: '+PF.fg+(PF.open?' -':' +'),' aria-expanded="'+PF.open+'"')}${b(cl!=='ALL','cn','CONCEPT: '+cl+(PF.copen?' -':' +'),' aria-expanded="'+PF.copen+'"')}${b(PF.fav,'fav','<i class="star'+(PF.fav?' on':'')+'"></i> FAVS')}${b(PF.mine,'mine','MINE')}</div>`+
+  (PF.open?`<div class="pfl" role="group" aria-label="FORMATION">${['ALL',...FGS].map(g=>b(PF.fg===g,'fg:'+g,g+' '+(g==='ALL'?S.plays.length:cnt[g]||0))).join('')}</div>`:'')+
+  (PF.copen?`<div class="pfl pfcn" role="group" aria-label="CONCEPT">${b(cl==='ALL','ty:ALL','ALL')}${cons.map(c=>b(PF.cn===c.k,'cn:'+c.k,c.k)).join('')}</div><div class="pfl pfty" role="group" aria-label="By type"><span class="sm pfh2">By type</span>${TYS.filter(x=>x[0]!=='ALL').map(([k,l])=>b(PF.ty===k,'ty:'+k,l)).join('')}</div>`:'')}
 function sugHtml(){if(window.__NOSUG||!G||G.dfo||!S.plays||S.plays.length<3)return'';const t=sugCached();if(!t.length)return'';const cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1;
  return`<div class="sm sugs">${sc(sugLine())}</div><h4 class="sugh">SUGGESTED</h4><div class="sugl">${t.map(c=>`<button class="btn alt pc sg ${cur===c.i?'on':''}" data-p="${c.i}"><canvas width="100" height="76" data-sg="${c.i}"></canvas><span class="sgt"><b>${pcNm(c.p.name)}${cur===c.i?'<i class="cld">CALLED</i>':''}</b><span class="sgr">${(d=>d?hmEsc(d):sc(c.tag))(pcDs(c.p))}</span>${c.mk?`<span class="sgm">${sc(c.mk)}</span>`:''}</span></button>`).join('')}</div>`}
 function pcsDraw(){const e=$('pcs'),y=e.scrollTop,cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1,src=cdSrc(),fl=!!(G&&G.flip),st=PC.tab==='STARTER';let L=[];if(st)L=starterIdx();else S.plays.forEach((p,i)=>{if(pfMatch(p)&&sitOk(p))L.push(i)});   /* v3.41: STARTER / ALL PLAYS tabs; the setting CALL A PLAY OPENS ON picks the first one */

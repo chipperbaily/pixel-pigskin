@@ -104,7 +104,7 @@ const strip=o=>{const c=JSON.parse(JSON.stringify(o));delete c.sv;delete c.plays
   const stored2=await p.evaluate(id=>JSON.parse(localStorage.getItem('pixelPigskin.s.'+id)).credits,id);
   ok(stored2===mem1,'(d) trailing write lands about 1 second later (stored '+stored2+')');
   // now pending edit + hide: two quick clicks, the first writes at once, the second is merged and waits
-  await p.waitForTimeout(1100);await p.click('#nav [data-shn=game]');await p.click('#nav [data-shn=set]');await p.click('#sub [data-shs=lg]');await p.click('[data-q="60"]');await p.click('[data-q="150"]');
+  await p.waitForTimeout(1100);await p.click('#nav [data-shn=game]');await p.click('#nav [data-shn=set]');await p.click('#gset [data-setc=lg]');await p.click('[data-q="60"]');await p.click('[data-q="150"]');
   const q=()=>p.evaluate(id=>JSON.parse(localStorage.getItem('pixelPigskin.s.'+id)).qLen,id);
   const memQ=await p.evaluate(()=>window.__pp.S().qLen),pre=await q();
   await p.evaluate(()=>{Object.defineProperty(document,'visibilityState',{get:()=>'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))});

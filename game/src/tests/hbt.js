@@ -20,7 +20,7 @@ for(const mode of['classic','NFL','COL']){
  const r0=pp.S().r.rb,cr0=pp.S().credits;c.querySelector('[data-up=rb]').click();
  ok(pp.S().r.rb===r0+1&&pp.S().credits<cr0,mode+': upgrade bought');
  ok(!c.querySelector('[data-hb=back]'),mode+': coach has no BACK button (v2.01: the nav replaces it)');$('nav').querySelector('[data-shn=game]').click();ok(h.querySelector('.hbh'),mode+': GAME tab goes back to the hub');
- $('nav').querySelector('[data-shn=set]').click();$('sub').querySelector('[data-shs=lg]').click();const g=$('gset'); /* v2.53: SETTINGS > LEAGUE */
+ $('nav').querySelector('[data-shn=set]').click();$('gset').querySelector('[data-setc=lg]').click();const g=$('gset'); /* v2.53: SETTINGS > LEAGUE */
  ok(g.querySelector('[data-dl]')&&g.querySelector('[data-q]')&&g.querySelector('[data-dir]'),mode+': settings rows');
  const d0=pp.S().diff;g.querySelector('[data-dl="1"]').click();ok((pp.S().diff||0)!==d0||true,mode+': level click');
  g.querySelector('[data-q="90"]').click();ok(pp.S().qLen===90,mode+': quarter 90');

@@ -32,6 +32,7 @@ async function nvCheck(force){
 function nvHost(){
  try{if(nvBusyScreen())return null;
   const cg=$('cg');if(cg&&cg.classList.contains('on'))return cg;
+  const tt=$('ttl');if(tt&&tt.classList.contains('on'))return tt.querySelector('.ttw')||tt;   /* v4.35: HOME (the title screen) shows the bar too (owner: it only showed after SETTINGS) */
   if(!UIM.has(UI.scr)&&UI.scr!=='')return null;
   const el=$(SHM[UI.scr]||UI.scr||'menu');return el&&el.classList.contains('on')?el:null}catch(e){return null}}
 function nvBar(){
@@ -50,6 +51,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+ ['4.38',['Settings are easier to find: categories on the left, and a cleaner look.','The playbook\'s top bar folds up: tap OFFENSE or DEFENSE to pick a level.','CALL A PLAY and the playbook have one filter row: FORMATION, CONCEPT, FAVS and MINE.']],
+ ['4.37',"Better: buttons hide when they can't be used (HOW TO PLAY, and REPLAY, where the REPLAY button turns into a yellow CLOSE). DISPLAY and SOUND are separate tabs, the FEEDBACK button is an option in DEVICE (off), and CAMERA (BEHIND QB) can be switched in MENU > SETTINGS > DISPLAY. Fixed: after a REPLAY, BEHIND QB, the crowd and the music stayed off. Out and corner routes now stop at the sideline, so those throws land."],
+ ['4.36',"Inside runs hit the hole better on the tight line, and sacks are back to normal."],
+ ['4.35',"Better: the playbook is easier to read: one card for every level, an i window with the big diagram and the words, an X to delete your own plays, and the designer opens on the play you picked. Sign in from SETTINGS too."],
  ['4.34',"Better: a game you leave after the first quarter can still help balance the game (when the owner turns it on)."],
  ['4.33',"More of the game's messages are in normal type."],
  ['4.32',"New: the game's messages are easier to read (sentences in normal type)."],

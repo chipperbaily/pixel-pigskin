@@ -11,18 +11,17 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  /* CASUAL */
  {const{p,errs}=await page(844,390,'casual');const hb=await btns(p);ok(hb.includes('PLAYBOOK'),'1: CASUAL HOME shows PLAYBOOK ('+hb.join(', ')+')');
   await p.evaluate(()=>[...document.querySelectorAll('[data-tt="pb"]')].find(x=>x.getBoundingClientRect().width).click());await p.waitForTimeout(400);
-  const r=await p.evaluate(()=>{const o={};const bk=document.getElementById('book');o.t=[...bk.querySelectorAll('button')].map(x=>x.textContent.trim());o.cards=bk.querySelectorAll('.bkc').length;o.i=bk.querySelectorAll('.bki').length;o.n=window.__pp.S().plays.length;
-   const all=[...bk.querySelectorAll('[data-bal]')].find(x=>x.dataset.bal==='1');if(all)all.click();o.cardsAll=bk.querySelectorAll('.bkc').length;
-   const ib=bk.querySelector('.bki');if(ib)ib.click();const bar=bk.querySelector('.bkbar');o.bar=bar?bar.innerText:'';o.barBtns=bar?[...bar.querySelectorAll('button')].map(x=>x.textContent.trim()):[];return o});
+  const r=await p.evaluate(()=>{const o={};const bk=document.getElementById('book');o.t=[...bk.querySelectorAll('button')].map(x=>x.textContent.trim());o.cards=bk.querySelectorAll('.bkc').length;o.i=bk.querySelectorAll('.bki').length;o.n=window.__pp.S().plays.length;o.tabs=bk.querySelectorAll('[data-bal]').length;o.bar=!!bk.querySelector('.bkbar');
+   const ib=bk.querySelector('.bki');if(ib)ib.click();const d=document.getElementById('dcip');o.win=d?d.innerText:'';o.winBtns=d?[...d.querySelectorAll('.pdwa button')].map(x=>x.textContent.trim()):[];o.pic=!!(d&&d.querySelector('canvas'));if(d)window.__pp.dciClose();return o});
   await p.screenshot({path:'/tmp/v407_casual_book.png'});
-  ok(!r.t.some(t=>/OPEN DESIGNER|RESTORE|COPY & EDIT|^EDIT$/.test(t))&&r.t.includes('STARTER')&&r.t.includes('ALL PLAYS'),'2: CASUAL OFFENSE: STARTER / ALL PLAYS tabs, no designer, restore, copy or edit ('+r.t.filter(t=>/[A-Z]{3}/.test(t)).slice(0,8).join(', ')+')');
-  ok(r.cards>=8&&r.cards<=16&&r.cardsAll===r.n&&r.i===r.cards,'3: STARTER shows '+r.cards+' plays with i buttons; ALL PLAYS shows all '+r.cardsAll+' of '+r.n);
-  ok(r.bar.length>3&&!r.barBtns.length,'4: the i button selects the play: its name and line, no buttons ('+r.bar.replace(/\n/g,' ').slice(0,90)+')');
+  ok(!r.t.some(t=>/OPEN DESIGNER|RESTORE|COPY & EDIT|^EDIT$/.test(t))&&!r.tabs&&!r.bar,'2: CASUAL OFFENSE: no STARTER / ALL PLAYS tabs (v4.35), no bottom bar, no designer, restore, copy or edit ('+r.t.filter(t=>/[A-Z]{3}/.test(t)).slice(0,8).join(', ')+')');
+  ok(r.cards>=8&&r.cards<=16&&r.i===r.cards,'3: the starter plays ('+r.cards+') each with an i button');
+  ok(r.pic&&r.win.length>20&&!r.winBtns.some(t=>/DESIGNER|DELETE|RESTORE/.test(t)),'4: the i button opens the play window: the diagram, the words, no designer / delete / restore ('+r.winBtns.join(', ')+')');
   ok(!errs.length,'5: no page errors (CASUAL) '+errs.slice(0,2).join(' | '))}
- /* COACH: unchanged */
+ /* COACH */
  {const{p,errs}=await page(844,390,'coach');await p.evaluate(()=>[...document.querySelectorAll('[data-tt="pb"]')].find(x=>x.getBoundingClientRect().width).click());await p.waitForTimeout(400);
-  const r=await p.evaluate(()=>{const bk=document.getElementById('book');const c=bk.querySelector('.bkc');if(c)c.click();return{t:[...bk.querySelectorAll('button')].map(x=>x.textContent.trim()),i:bk.querySelectorAll('.bki').length}});
-  ok(r.t.includes('OPEN DESIGNER')&&r.t.includes('RESTORE DEFAULT')&&r.t.includes('COPY & EDIT')&&r.t.includes('EDIT')&&!r.i,'6: COACH keeps OPEN DESIGNER, RESTORE DEFAULT, COPY & EDIT and EDIT')}
+  const r=await p.evaluate(()=>{const bk=document.getElementById('book');{const s=bk.querySelector('[data-bkside="bo"]');if(s&&s.getAttribute('aria-expanded')!=='true')s.click()}   /* v4.38: DESIGNER folds out of OFFENSE */const t=[...bk.querySelectorAll('button')].map(x=>x.textContent.trim());const c=bk.querySelector('.bkc');if(c)c.click();const d=document.getElementById('dcip');const w=d?[...d.querySelectorAll('.pdwa button')].map(x=>x.textContent.trim()):[];if(d)window.__pp.dciClose();return{t,w}});
+  ok(r.t.includes('DESIGNER')&&!r.t.includes('RESTORE DEFAULT')&&!r.t.includes('COPY & EDIT')&&r.w.includes('OPEN IN DESIGNER'),'6: COACH keeps DESIGNER (v4.38: in the OFFENSE fold); a card opens the play window with OPEN IN DESIGNER (RESTORE DEFAULT is in SETTINGS, COPY in the designer)')}
  /* SHOW QR CODE */
  for(const[w,h,nm]of[[820,1180,'ipad'],[1180,820,'ipadl'],[390,844,'phone']]){const{p,errs}=await page(w,h,'casual');
   /* the iPad case: another screen is marked on behind HOME */

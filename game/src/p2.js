@@ -27,7 +27,7 @@ function startGame(){
   showBanner(G.label+' - '+siteTxt(home),(home===false?'AT ':'VS ')+o.name+(typeof nightOn==='function'&&nightOn()?'\nUNDER THE LIGHTS':'')+(wind?'\n'+wind:''),1.6,()=>{gsWrite({k:G.first==='me'?'me':'opp',x:25}); /* v2.46: a game left before the first snap can be resumed */
   return toss()},null,true)})}
 /* v2.02: the pre-snap line alignment in one table (yards from the line of scrimmage, field y 0-40), read by formation() and by the defense cards (dc.js). Same numbers as before. */
-const OL_SP=1.75,OL_K=OL_SP/3;   /* v4.29 (owner, Dec 13 playtest): the line is tighter, about 7 yd tackle to tackle (was 12, 3 yd splits); the defensive line squeezes in by the same OL_K (df.js alignDef) so its techniques stay on the same blockers */
+const OL_SP=1.75,OL_K=OL_SP/3,DL_K=.70;   /* v4.35 (Bots #88 / #89, tight line): RBK.inR 1.6 -> 0.93 (1.6 x OL_K, the same share of a gap); RSH.trav .93 -> .60 (the block points are closer); DL_K: the DL lines up a bit wider than the OL */   /* v4.29 (owner, Dec 13 playtest): the line is tighter, about 7 yd tackle to tackle (was 12, 3 yd splits); the defensive line squeezes in by the same OL_K (df.js alignDef) so its techniques stay on the same blockers */
 const FM={ol:[-2,-1,0,1,2].map(k=>20+k*OL_SP),olx:-1,qb:[-5,20],dl:[12,18,22,28],dlx:1.3,rc:[[-1,5],[-1,35],[-1.2,28],[-5,15.5],[-1,11]]};
 /* v3.06: HASH STARTS. A play starts from the left hash, the right hash or the middle: G.bd (yards, -6..+6, 0 = the middle) is how far the ball and the whole offense sit from y 20. The ball comes in to the hash after a play that ends in bounds (hashBd, p3.js endPlay); every other start (kickoff, kick or punt, a score, a turnover, a new half, overtime, the try) is bd 0. HASHSTART false (window.__pp.setHash(false)) plays every snap in the middle as before v3.06; no random draw is used either way. BD() is what formation(), the defense (df.js) and the receivers (pc.js setRoutes) add to every y. */
 let HASHSTART=true;const hashBd=y=>HASHSTART&&isFinite(y)?clamp(Math.round((y-20)*2)/2,-6,6):0,BD=()=>HASHSTART&&G&&isFinite(G.bd)?clamp(+G.bd,-6,6):0;
@@ -95,7 +95,7 @@ const unit=(dx,dy)=>{const d=Math.hypot(dx,dy)||1e-6;return[dx/d,dy/d]};
    - While the block holds, the pair drifts AWAY from the hole (RBK.pushY yd/s, at most RBK.capY; none on an outside run) and back (RBK.pushX yd/s, at most RBK.capX): the lane opens.
    - When the block is lost, the defender is free after RBK.rec s. A blocked defender cannot tackle or chase (blkd, as before).
    Measured by the Bots chat on v3.65: claude/pixel-pigskin-prompt-run-blocking.md */
-const RBK={"hold":1.7,"olk":0.1,"sp":0.35,"inh":0.6,"inR":1.6,"box":6,"wide":11,"pushY":0.8,"capY":1,"pushX":0.6,"capX":1,"cl":7.5,"dlp":3,"reach":3.5,"outY":5,"outP":0,"outH":0.7,"eng":0.3,"rec":0.15,"lbH":0.5,"lbP":1};
+const RBK={"hold":1.7,"olk":0.1,"sp":0.35,"inh":0.6,"inR":0.93,"box":6,"wide":11,"pushY":0.8,"capY":1,"pushX":0.6,"capX":1,"cl":7.5,"dlp":3,"reach":3.5,"outY":5,"outP":0,"outH":0.7,"eng":0.3,"rec":0.15,"lbH":0.5,"lbP":1};
 function runBlocks(p,skip){
  const l=G.los,hy=p.rn&&p.rn.hole?p.rn.hole.y:(skip?skip.y:G.qb.y),me=G.dfo&&G.dfo.sel,taken=new Set(),done=new Set(),pr=[];p.blk=[];p.hy=hy;
  let pull=null;if(p.rn&&p.rn.k==='wing'){for(const r of[G.recs[3],G.recs[1]])if(r){done.add(r);p.blk.push({b:r,d:null,st:-1,t:0,hold:0,py:0,px:0,ph:0})}}   /* v4.08 SINGLE WING: the fullback and the blocking back lead through the hole (pwLead) */
@@ -302,7 +302,7 @@ function juke(){
    The longer the play lasts the better each rusher's chance to win: the chance of winning per second grows in step with the time (a Rayleigh clock), and the numbers are set so that the FIRST
    rusher to get through reaches the QB at the sack timer p.T on average (p.T already holds the O-line rating, defense rating, rusher count, difficulty and home or away).
    A rusher's win time is drawn once at the snap from that clock; the pressure bar shows the closest rusher's progress. ---------- */
-const RSH={eng:.25,floor:.38,trav:.93,push:1.5,cal:1,cap:2.2,lead:1.1}; /* eng = seconds to get to the lineman, floor = no block is lost sooner than this after the lock-up, trav = about how long the winner needs to reach the QB, cap = latest win as a multiple of p.T */
+const RSH={eng:.25,floor:.38,trav:.60,push:1.5,cal:1,cap:2.2,lead:1.1}; /* eng = seconds to get to the lineman, floor = no block is lost sooner than this after the lock-up, trav = about how long the winner needs to reach the QB, cap = latest win as a multiple of p.T */
 function rushInit(p){
  const n=G.rush.length;G.ol.forEach(o=>{o.bx=o.x;o.by=o.y;o.lock=0;o.pb=0});
  if(!n){p.rs=null;return}

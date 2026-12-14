@@ -84,7 +84,7 @@ const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame
  /* 11: designer: open all 59, PREVIEW PLAY runs, nothing moves; long routes listed */
  {const E=make({}),{pp,$,w,errs}=E;pp.newFranchise('AUTOC',0);const snap0=JSON.stringify(pp.pbList());pp.openDesigner();
   const DS=pp.DS();let bad=[];
-  for(let i=0;i<62;i++){const sel=$('pdSel');sel.value=''+i;sel.dispatchEvent(new w.Event('change',{bubbles:true}));
+  for(let i=0;i<62;i++){DS.i=i;pp.openDesigner();   /* v4.35: the designer has no play selector; it opens on a play */
    if(DS.i!==i)bad.push('open '+i);
    const pb=w.document.querySelector('[data-a="prev"]');pb.click();if(!DS.prev)bad.push('preview '+i);
    for(let k=0;k<3;k++)await new Promise(r=>setTimeout(r,25));   /* the designer draws on the animation frames, with the preview running */

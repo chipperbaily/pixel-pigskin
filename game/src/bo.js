@@ -1,5 +1,5 @@
 /* ---------- v2.03 UI step 3: the BOOK screen. A real screen inside the nav shell (SHD in p1.js): sub-tabs OFFENSE and DEFENSE, a card gallery for each, and the designer one tap away. Offense cards are the game's own thumb() pictures of S.plays (the same pictures CALL A PLAY shows); defense cards are the v2.02 cached card pictures (dcCardCanvas) and are display only. The designer is unchanged and still leaves the shell; DS.bk makes its BACK come back here (closeDesigner in pd.js). Pictures are 1x (100x76 and 120x128 canvas pixels); an iPad-sized window shows them at 2x. ---------- */
-const BOK={sub:'bo',sel:-1,key:false,msg:'',rs:0,all:false};
+const BOK={sub:'bo',sel:-1,key:false,msg:'',rs:0,all:false,del:-1,fold:null};
 /* v4.07 (bulletin #42): CASUAL (styHidden('designer')) gets the basic OFFENSE view, like DEFENSE: picture, name, one line and an i button; STARTER plays first with an ALL PLAYS tab;
    no OPEN DESIGNER, RESTORE, COPY & EDIT or EDIT. STANDARD and COACH are unchanged. */
 const boBasic=()=>styHidden('designer')||(typeof ofxLv==='function'&&ofxLv()!=='ADVANCED');   /* v4.17: editing is ADVANCED's */
@@ -10,35 +10,51 @@ function boBar(){const b=$('book').querySelector('.bkbar');if(!b)return;const p=
  const lib=p?NFLC.find(q=>q.name===p.name):null,msg=BOK.msg||(BOK.note&&p&&p.run?'RUN PLAYS CAN\'T BE EDITED YET':'');   /* v3.22: COPY & EDIT makes a copy and opens the copy; RESTORE (an edited library play) puts the shipped version back */
  b.innerHTML=p?`<span class="bkn">${hmEsc(p.name)}${(d=>d?`<small class="bkbd"> · ${hmEsc(d)}</small>`:'')(pcDs(p))}</span>${msg?`<span class="sm" role="status">${hmEsc(msg)}</span>`:''}<span class="bkab">${lib&&!pbLibSame(p,lib)&&!boBasic()?'<button type="button" class="btn alt" data-bk="rone">RESTORE</button>':''}${boBasic()?'':'<button type="button" class="btn alt" data-bk="copy">COPY & EDIT</button><button type="button" class="btn" data-bk="edit">EDIT</button>'}</span>${boBasic()&&typeof roLineHtml==='function'?roLineHtml(p):''}`:`<span class="bkn dim">TAP A PLAY TO SELECT IT</span>${BOK.msg?`<span class="sm" role="status">${hmEsc(BOK.msg)}</span>`:''}`}
 function boSel(i){BOK.sel=i;BOK.note=0;BOK.msg='';BOK.rs=0;$('book').querySelectorAll('[data-bp]').forEach(b=>{const on=+b.dataset.bp===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});boBar()}
+/* v4.35 (owner, Dec 13 playtest): ONE card for every level: the diagram, the name and ONE short line (no yellow type / formation line), a star on every card (favorite),
+   an X on a play of your own (tap twice to delete); a tap on the card or its i opens the play window (pdw.js). No bottom bar (COPY & EDIT / EDIT are gone: the designer has COPY);
+   SIMPLE shows the starter plays (no STARTER / ALL PLAYS tabs); BASIC shows its concept cards the same way, their formations in the window; RESTORE DEFAULT is in SETTINGS. */
+function boCard(i){const p=S.plays[i];if(!p)return'';const f=favHas(p.name),mine=pbMine(p),del=BOK.del===i;
+ return`<div class="bkw"><button type="button" class="btn alt bkc${i===BOK.sel?' on':''}" data-bpi="${i}" aria-label="${hmEsc(p.name)}"><canvas width="240" height="182" data-bkc="${i}" aria-hidden="true"></canvas><b>${pcNm(p.name)}</b><span class="bkds">${hmEsc(pdwShort(pcDs(p)))}</span></button><button type="button" class="dci bki" data-bpi="${i}" aria-label="${hmEsc(p.name)}: what it does"><i aria-hidden="true">i</i></button><button type="button" class="bkf" data-fv="${i}" aria-pressed="${f}" aria-label="Favorite: ${hmEsc(p.name)}"><i class="star${f?' on':''}"></i></button>${mine?`<button type="button" class="bkdel${del?' on':''}" data-bdel="${i}" aria-label="Delete ${hmEsc(p.name)}">${del?'DELETE?':'×'}</button>`:''}</div>`}
+function boConcept(c){const n=ofxCur(c),i=ofxIdx(n);if(i<0)return'';
+ return`<div class="bkw"><button type="button" class="btn alt bkc" data-bpc="${hmEsc(c.k)}" aria-label="${hmEsc(c.k)}"><canvas width="240" height="182" data-bkc="${i}" aria-hidden="true"></canvas><b>${pcNm(c.k)}</b><span class="bkds">${hmEsc('Beats '+c.beat+'.')}</span></button><button type="button" class="dci bki" data-bpc="${hmEsc(c.k)}" aria-label="${hmEsc(c.k)}: what it does"><i aria-hidden="true">i</i></button></div>`}
+/* v4.38 (bulletin #93, owner: "have offense and defense buttons be able to unfold with (+/-) to show simple, basic, advanced, designer"): the top bar.
+   OFFENSE · <level> + and DEFENSE · <level> +; a tap opens that side and unfolds its levels (offense SIMPLE / BASIC / ADVANCED / DESIGNER, defense BASIC / ADVANCED); - folds;
+   a level pick sets the same setting as SETTINGS > PLAY CALLING and folds the row. Only one side unfolds at a time. The OFFENSE / DEFENSE sub-tabs above the screen are gone. */
+function boTop(){const off=BOK.sub==='bo',ol=ofxLv(),dl=S&&S.dfx==='advanced'?'ADVANCED':'BASIC',f=BOK.fold;
+ const side=(k,t,lv)=>`<button type="button" class="btn bks ${BOK.sub===k?'sel':'alt'}" data-bkside="${k}" aria-expanded="${f===k}" aria-pressed="${BOK.sub===k}">${t} · ${lv} <b class="bkpm">${f===k?'−':'+'}</b></button>`;
+ const row=f==='bo'?`<div class="bkfold" role="group" aria-label="Offense playbook">${OFX_LV.map(v=>`<button type="button" class="btn xs ${ol===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${ol===v}">${v}</button>`).join('')}${styShow('designer','<button type="button" class="btn xs alt" data-bk="open">DESIGNER</button>')}</div>`
+  :f==='bd'?`<div class="bkfold dfxs" role="group" aria-label="Defense playbook">${[['basic','BASIC'],['advanced','ADVANCED']].map(([k,t])=>`<button type="button" class="btn xs ${(dl==='ADVANCED')===(k==='advanced')?'sel':'alt'}" data-dfx="${k}" aria-pressed="${(dl==='ADVANCED')===(k==='advanced')}">${t}</button>`).join('')}</div>`:'';
+ return`<div class="bktop">${side('bo','OFFENSE',ol)}${side('bd','DEFENSE',dl)}${off?'':`<button type="button" class="btn xs alt${BOK.key?' on':''}" data-bk="key" aria-expanded="${!!BOK.key}">KEY</button>`}</div>${row}`}
+document.addEventListener('click',e=>{try{const t=e.target;if(t&&t.closest&&t.closest('#book [data-ofx],#book [data-dfx]'))BOK.fold=null}catch(x){}},true);   /* registered before ofx.js / hp.js handle the pick, so the redraw is folded */
 function boDraw(){const e=$('book');if(!e||!S)return;
- const off=BOK.sub==='bo',tool=`<div class="bktool">${off?ofxSwitch():dfxSwitch()}${off?`${styShow('designer','<button type="button" class="btn alt" data-bk="open">OPEN DESIGNER</button>')}${boBasic()?'':`<button type="button" class="btn alt${BOK.rs?' on':''}" data-bk="rall">${BOK.rs==='all'?'TAP AGAIN: RESTORE ALL':'RESTORE DEFAULT'}</button>`}`:''}${off?'':`<button type="button" class="btn alt${BOK.key?' on':''}" data-bk="key" aria-expanded="${!!BOK.key}">KEY</button>`}</div>`;
+ const off=BOK.sub==='bo',tool=boTop();
  if(off){
-  const lv=ofxLv();   /* v4.17: SIMPLE = the v4.07 basic view; BASIC = concept cards; ADVANCED = every play under the concept headings (ofx.js) */
-  if(lv==='BASIC'){e.innerHTML=`${tool}${pbLostHtml()}<div class="bkscroll" tabindex="0" role="region" aria-label="OFFENSIVE CONCEPTS">${ofxBook()}</div><div class="bkbar"></div>`;ofxPaint(e);nmFit(e);boBar();return}
-  const bas=lv==='SIMPLE'||boBasic();let L=[],HD={};if(lv==='ADVANCED'&&!bas){const gs=ofxGroups();gs.forEach(([h,I])=>{const L0=I.filter(i=>pfMatch(S.plays[i]));if(L0.length){HD[L.length]=h;L.push(...L0)}})}else if(bas){const st=(()=>{try{return starterIdx()}catch(e){return[]}})();L=BOK.all?[...st,...S.plays.map((p,i)=>i).filter(i=>!st.includes(i))]:st;if(!L.length)L=S.plays.map((p,i)=>i)}else S.plays.forEach((p,i)=>{if(pfMatch(p))L.push(i)});   /* v3.18: the same two filter rows as the call sheet (one shared state, pc.js PF); a filter only hides cards */
-  e.innerHTML=`${tool}${pbLostHtml()}<div class="bkfl">${bas?`<div class="seg pct" role="tablist">${[[0,'STARTER'],[1,'ALL PLAYS']].map(([k,t])=>`<button type="button" class="btn xs ${!!BOK.all===!!k?'on':'alt'}" data-bal="${k}" role="tab" aria-selected="${!!BOK.all===!!k}">${t}</button>`).join('')}</div>`:pfRows()}</div><div class="bkscroll" tabindex="0" role="region" aria-label="OFFENSIVE PLAYS"><div class="bkgrid">${L.length?L.map((i,k)=>{const p=S.plays[i],f=favHas(p.name);return`${HD[k]?`<h4 class="ofh">${hmEsc(HD[k])}</h4>`:''}<div class="bkw"><button type="button" class="btn alt bkc${i===BOK.sel?' on':''}" data-bp="${i}" aria-pressed="${i===BOK.sel}"><canvas width="100" height="76" aria-hidden="true"></canvas><b>${pcNm(p.name)}</b><span class="bkt">${hmEsc(playTag(p))}</span>${(d=>d?`<span class="bkds">${hmEsc(d)}</span>`:'')(pcDs(p))}</button>${bas?`<button type="button" class="dci bki" data-bp="${i}" aria-label="${hmEsc(p.name)}: what it does"><i aria-hidden="true">i</i></button>`:''}<button type="button" class="bkf" data-fv="${i}" aria-pressed="${f}" aria-label="FAVORITE: ${hmEsc(p.name)}"><i class="star${f?' on':''}"></i></button></div>`}).join(''):'<div class="sm pfn">NO PLAYS - TAP ALL</div>'}</div></div><div class="bkbar"></div>`;
-  e.querySelectorAll('.bkc').forEach(b=>thumb(b.querySelector('canvas'),S.plays[+b.dataset.bp]));nmFit(e);boBar()}
+  const lv=ofxLv();let body='';
+  if(lv==='BASIC')body=`<div class="bkgrid">${ofxCards(false).map(boConcept).join('')}</div>`;
+  else{let L=[],HD={};
+   if(lv==='ADVANCED'&&!styHidden('designer')){ofxGroups().forEach(([h,I])=>{const L0=I.filter(i=>pfMatch(S.plays[i]));if(L0.length){HD[L.length]=h;L.push(...L0)}})}
+   else{L=(()=>{try{return starterIdx()}catch(x){return[]}})();if(!L.length)L=S.plays.map((p,i)=>i)}   /* SIMPLE: the starter plays only */
+   const adv=lv==='ADVANCED'&&!styHidden('designer');
+   body=`${adv?`<div class="bkfl">${pfRows()}</div>`:''}<div class="bkgrid">${L.length?L.map((i,k)=>`${HD[k]?`<h4 class="ofh">${hmEsc(HD[k])}</h4>`:''}${boCard(i)}`).join(''):'<div class="sm pfn">No plays. Tap ALL.</div>'}</div>`}
+  e.innerHTML=`${tool}${pbLostHtml()}<div class="bkscroll" tabindex="0" role="region" aria-label="OFFENSIVE PLAYS">${body}</div>`;
+  e.querySelectorAll('canvas[data-bkc]').forEach(cv=>{const p=S.plays[+cv.dataset.bkc];if(p)thumbBig(cv,p)});nmFit(e);return}
  else{
   e.innerHTML=`${tool}${pbLostHtml()}<div class="bkscroll" tabindex="0" role="region" aria-label="DEFENSES">${BOK.key?`<div class="dckey">${dcKeyHtml()}</div>`:''}<div class="bkdef">${DC_GRP.map(g=>{const L=DFA().filter(d=>g[1].includes(DC_FAM[d.id]||'?'));return L.length?`<h4>${g[0]}</h4><div class="bkgrid bkdg">${L.map(d=>{const t=dcTags(d.id);return`<div class="bkd dcx"><i class="dcpic" role="img" aria-label="${hmEsc(d.name)}">${dcSvg(d)}</i><b>${hmEsc(d.name)}</b><span>${sc(`BEST VS: ${t[0]}`)}</span><button type="button" class="dci" data-dci="${d.id}" aria-label="${hmEsc(d.name)}: what it does"><i aria-hidden="true">i</i></button></div>`}).join('')}</div>`:''}).join('')}</div></div>`;
   dcPaintCards(e)}}
 function boRe(){const y=$('book').querySelector('.bkscroll'),t=y?y.scrollTop:0;boDraw();const s=$('book').querySelector('.bkscroll');if(s)s.scrollTop=t}
 $('book').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.bp!=null){boSel(+b.dataset.bp);return}
+ if(b.dataset.bkside!=null){const k=b.dataset.bkside;if(BOK.sub!==k){BOK.sub=k;BOK.fold=k;BOK.rs=0;BOK.msg=''}else BOK.fold=BOK.fold===k?null:k;boDraw();try{shDraw()}catch(x){}return}
+ if(b.dataset.bpi!=null){BOK.del=-1;pdwPlay(+b.dataset.bpi,b);return}   /* v4.35: the play window */
+ if(b.dataset.bpc!=null){pdwConcept(b.dataset.bpc,b);return}
+ if(b.dataset.bdel!=null){const i=+b.dataset.bdel;if(BOK.del===i){BOK.del=-1;pdwDelete(i)}else BOK.del=i;boRe();return}   /* the X on a play of your own: tap twice */
  if(b.dataset.pf!=null){pfTap(b.dataset.pf);boRe();return}
- if(b.dataset.bal!=null){BOK.all=b.dataset.bal==='1';boRe();return}   /* v4.07: CASUAL's STARTER / ALL PLAYS */
- if(boBasic()&&['open','edit','copy','rall','rone'].includes(b.dataset.bk))return;
  if(b.dataset.fv!=null){const q=S.plays[+b.dataset.fv];if(q){favToggle(q.name);boRe()}return}
  const a=b.dataset.bk;
- if(a==='open'){DS.bk=true;openDesigner()}
- else if(a==='edit'&&BOK.sel>=0){if(S.plays[BOK.sel]&&S.plays[BOK.sel].run){BOK.note=1;boBar();return}   /* v3.20: a run play is not editable yet: a short message, no designer */
-  DS.i=BOK.sel;DS.bk=true;openDesigner()}
- else if(a==='copy'&&BOK.sel>=0){const src=S.plays[BOK.sel];if(!src)return;
-  if(S.plays.length>=MAXP){BOK.msg='THE BOOK IS FULL ('+MAXP+')';boBar();return}
-  const c=JSON.parse(JSON.stringify(src)),nm=new Set(S.plays.map(p=>p&&p.name));let k=2,t;do{t=(src.name.slice(0,12)+' '+k).slice(0,14);k++}while(nm.has(t)&&k<100);c.name=t;
-  S.plays.push(c);BOK.sel=S.plays.length-1;BOK.msg='';BOK.rs=0;save();
-  if(c.run){BOK.note=1;boRe();return}   /* a run play can be copied but not edited yet */
-  DS.i=BOK.sel;DS.bk=true;openDesigner()}
- else if(a==='rone'&&BOK.sel>=0){const p=S.plays[BOK.sel];if(!p)return;const n=pbLibRestore(S.plays,p.name);if(n)save();BOK.msg=n?'RESTORED':'';boRe()}
- else if(a==='rall'){if(BOK.rs!=='all'){BOK.rs='all';BOK.msg='';boRe();return}
-  BOK.rs=0;const n=pbLibRestore(S.plays);if(n){save();try{pbCallFix()}catch(x){}}BOK.msg=n?n+' PLAY'+(n===1?'':'S')+' RESTORED':'ALREADY THE DEFAULT';BOK.sel=BOK.sel>=S.plays.length?-1:BOK.sel;boRe()}
+ if(a==='open'){if(styHidden('designer'))return;DS.i=BOK.sel>=0&&BOK.sel<S.plays.length?BOK.sel:Math.max(0,S.call|0);DS.bk=true;openDesigner()}   /* v4.35: the play you last opened */
  else if(a==='key'){BOK.key=!BOK.key;const y=$('book').querySelector('.bkscroll');const t=y?y.scrollTop:0;boDraw();const s=$('book').querySelector('.bkscroll');if(s)s.scrollTop=t;const k=$('book').querySelector('[data-bk=key]');if(k)try{k.focus({preventScroll:true})}catch(x){}}};
+/* v4.35 (owner: "no need for RESTORE DEFAULT in advanced screen. put that in settings"): SETTINGS > GAME row, tap twice. Library plays go back as shipped; plays of your own stay. */
+const BORS={ask:false,msg:''};
+function rdRow(){if(!S||styHidden('designer'))return'';return stRow('rdw','DEFAULT PLAYBOOK',`<button type="button" class="btn xs alt${BORS.ask?' on':''}" data-rdp="1">${BORS.ask?'TAP AGAIN: RESTORE':'RESTORE'}</button>`,BORS.msg||'Puts every library play back the way it shipped. Plays of your own stay.')}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rdp]');if(!b||!S)return;
+ if(!BORS.ask){BORS.ask=true;BORS.msg=''}else{BORS.ask=false;const n=pbLibRestore(S.plays);if(n){save();try{pbCallFix()}catch(x){}}BORS.msg=n?n+' play'+(n===1?'':'s')+' restored.':'Already the default.'}
+ const w=document.querySelector('.rdw');if(w){const t=document.createElement('div');t.innerHTML=rdRow();if(t.firstElementChild)w.replaceWith(t.firstElementChild)}}catch(x){}});

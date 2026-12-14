@@ -28,7 +28,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  S.diff=5;S.dd=2;let h=pp.dfCard();ok(/DEFENSE DIAL<\/span><b>\+2/i.test(h)&&/OPPONENT SCORING<\/span><b>\+1\.0? LEVELS|OPPONENT SCORING<\/span><b>\+1 LEVELS/i.test(h),'the card shows the dial and the opponent scoring row is not moved by it');
  S.dd=0;h=pp.dfCard();ok(/DEFENSE DIAL<\/span><b>0 \(NORMAL\)/i.test(h),'the card says NORMAL at 0');
  /* SETTINGS stepper */
- S.dd=0;{const e2=make({pre:w=>{try{w.localStorage.setItem('pp_dev','1')}catch(e){}}});e2.pp.stdNew(e2.pp.stdDraft('V266b',undefined,false),2);e2.pp.renderHub();e2.$('nav').querySelector('[data-shn=set]').click();e2.$('sub').querySelector('[data-shs=lg]').click();var E2=e2}
+ S.dd=0;{const e2=make({pre:w=>{try{w.localStorage.setItem('pp_dev','1')}catch(e){}}});e2.pp.stdNew(e2.pp.stdDraft('V266b',undefined,false),2);e2.pp.renderHub();e2.$('nav').querySelector('[data-shn=set]').click();e2.$('gset').querySelector('[data-setc=lg]').click();var E2=e2}
  const S2=E2.pp.S(),g2=E2.$('gset');S2.dd=0;let b=g2.querySelector('[data-dd="1"]');ok(!!b&&!!g2.querySelector('[data-dd="-1"]'),'SETTINGS has the DEFENSE - and + buttons');
  b.click();ok(S2.dd===1,'+ raises it to 1');E2.$('gset').querySelector('[data-dd="-1"]').click();E2.$('gset').querySelector('[data-dd="-1"]').click();ok(S2.dd===-1,'- lowers it');
  for(let i=0;i<9;i++)E2.$('gset').querySelector('[data-dd="-1"]').click();ok(S2.dd===-5,'stops at -5');

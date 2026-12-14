@@ -10,7 +10,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));const NEW='file:///home/claude/
   await p.addInitScript(st=>{try{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style',st||'coach')}catch(e){}},style);
   await p.goto(url||NEW);await p.waitForFunction(()=>window.__pp);await sleep(200);return{p,ctx,errs}};
  const league=p=>p.evaluate(async()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='new';pp.renderHome();await new Promise(r=>setTimeout(r,300));[...document.querySelectorAll('#app button')].find(x=>x.textContent.trim()==='START LEAGUE').click();await new Promise(r=>setTimeout(r,2500))});
- const WANT={game:['HOW YOU PLAY','PLAY CALLING','EXTRAS','HELP IMPROVE THE GAME'],disp:['SOUND','FIELD','EFFECTS','SCREEN'],dev:['ACCOUNT','THIS DEVICE','HELP'],lg:["THIS LEAGUE'S GAMES",'TEAMS',"THIS LEAGUE'S SAVE"]};
+const WANT={game:[],disp:[],dev:['THIS DEVICE','HELP IMPROVE THE GAME','HELP AND SHARING'],lg:["THIS LEAGUE'S GAMES",'TEAMS',"THIS LEAGUE'S SAVE"]};   /* v4.38: categories on a rail; PLAY and SCREEN are one plain list each, DEVICE has its two small headings */
  /* 1 settings groups, one-line descriptions, toggles */
  {const {p,ctx,errs}=await page(390,844);await league(p);
   const r=await p.evaluate(async()=>{const pp=window.__pp,o={};for(const t of ['game','disp','dev','lg']){pp.hsSetTab(t);await new Promise(r=>setTimeout(r,200));const g=document.getElementById('gset');
@@ -26,7 +26,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));const NEW='file:///home/claude/
   ok(['game','disp','dev','lg'].every(t=>!r[t].over.length),'2: no row description longer than one line at 390 wide '+JSON.stringify(['game','disp','dev','lg'].map(t=>r[t].over)));
   ok(['game','disp','dev','lg'].every(t=>!r[t].tae&&!r[t].per),'3: no "Takes effect at once." and no per-tab "saved on this phone only"');
   ok(r.game.saved&&r.disp.saved&&r.dev.saved,'4: "Saved on this device." once at the bottom');
-  ok(['game','disp','dev','lg'].every(t=>r[t].seg2===0)&&r.game.tg.length>=6&&['game','disp','dev'].every(t=>r[t].tg.every(h=>h>=44)),'5: OFF/ON rows are switches at least 44 px tall '+JSON.stringify(['game','disp','dev','lg'].map(t=>r[t].tg)));
+  ok(['game','disp','dev','lg'].every(t=>r[t].seg2===0)&&r.game.tg.length>=3&&['game','disp','dev'].every(t=>r[t].tg.every(h=>h>=44)),'5: OFF/ON rows are switches at least 44 px tall '+JSON.stringify(['game','disp','dev','lg'].map(t=>r[t].tg)));
   ok(['game','disp','dev','lg'].every(t=>!r[t].caps.length),'6: row labels in sentence case '+JSON.stringify(['game','disp','dev','lg'].map(t=>r[t].caps)));
   ok(r.lg.order&&r.lg.order.last&&r.lg.order.red&&r.sure,'7: league settings: DELETE last, in red, with its confirm');
   ok(!errs.length,'8: no page errors '+errs.slice(0,1));await ctx.close()}

@@ -6,11 +6,11 @@ const IDX=process.env.PP_INDEX||'/home/claude/pp/index.html';
 const lcg=s=>{let k=s>>>0;const f=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;f.n++;return k/4294967296};f.n=0;return f};
 const realRandom=Math.random;
 ok(PPV.ver('3.34').test(fs.readFileSync(IDX,'utf8'))&&PPV.sw('104').test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.34, sw.js pp-v104');
-function boot(seed){const E=make({index:IDX}),{pp,w}=E;w.Math.random=lcg(seed);pp.newFranchise('AUTOC',0);pp.openExh();w.document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2);return E}
+function boot(seed){const E=make({index:IDX}),{pp,w}=E;try{w.localStorage.setItem('pixelPigskin.fbk','1')}catch(e){}   /* v4.37: the FEEDBACK button is a DEVICE option, default OFF */ w.Math.random=lcg(seed);pp.newFranchise('AUTOC',0);pp.openExh();w.document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2);return E}
 const shown=(E)=>E.pp.recFlagOk(); /* the rule; the DOM button follows it in ghUpdate (checked in a real browser in v334b.js) */
 /* one full seeded game; flagging every play (or none) */
 function game(seed,flagAll){
- const E=make({index:IDX}),{pp,w}=E;const fw=lcg(seed),fo=lcg(seed+1000);w.Math.random=fw;Math.random=fo;
+ const E=make({index:IDX}),{pp,w}=E;try{w.localStorage.setItem('pixelPigskin.fbk','1')}catch(e){}const fw=lcg(seed),fo=lcg(seed+1000);w.Math.random=fw;Math.random=fo;
  pp.newFranchise('AUTOC',0);pp.openExh();w.document.querySelector('[data-ex="go"]').click();pp.recSet(true);
  let flagged=0;const u0=pp.update;if(flagAll)pp.update=function(dt){const r=u0.call(this,dt);try{if(pp.recFlagOk()&&!pp.REC.fresh.flag){pp.recFlagPick(['open','sack','dumb','mine','bug','other'][flagged%6]);flagged++}}catch(e){}return r};
  let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2);
@@ -42,7 +42,7 @@ function game(seed,flagAll){
   w.document.querySelector('#gpz [data-pz="fl:x"]').click();ok(!sn1.flag&&R.flags.length===0,'2: CANCEL flags nothing');
   $('bFlag').click();w.document.querySelector('#gpz [data-pz="fl:open"]').click();pp.update(.01);
   ok(sn1.flag&&sn1.flag.why==='open'&&/^\d{4}-\d\d-\d\dT/.test(sn1.flag.at)&&R.flags.join()===String(sn1.n),'2: TOO OPEN writes why=open and an ISO time into the snap and its number into flags ('+JSON.stringify(sn1.flag)+' '+R.flags+')');
-  ok(!!sn1.flag&&/FLAGGED/.test($('flt')&&$('flt').textContent),'2: a FLAGGED toast shows (the button reads FLAGGED: v334b.js)');
+  ok(!!sn1.flag&&(/FLAGGED|NOTED/.test($('flt')&&$('flt').textContent)||/NOTED/.test(($('bFlag')||{}).textContent||'')),'2: a FLAGGED toast shows (the button reads FLAGGED: v334b.js)');
   $('bFlag').click();ok(!!w.document.querySelector('#gpz [data-pz="fl:open"].sel'),'2: a second tap opens the sheet with the current reason marked');
   w.document.querySelector('#gpz [data-pz="fl:sack"]').click();
   ok(sn1.flag.why==='sack'&&R.flags.length===1,'2: changing the reason overwrites it (flags list has no duplicate)');

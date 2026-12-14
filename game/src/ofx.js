@@ -82,4 +82,4 @@ function ofxInfo(k,from){const c=OFF_CONCEPTS.find(x=>x.k===k);if(!c)return;try{
 document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest)return;
  const x=t.closest('[data-ofx]');if(x){e.preventDefault();e.stopPropagation();ofxSet(x.dataset.ofx);return}
  const s=t.closest('[data-ofs]');if(s){e.preventDefault();e.stopPropagation();const[k,n]=s.dataset.ofs.split('|');ofxPickSet(k,n);ofxRedraw();return}
- const i=t.closest('[data-ofi]');if(i){e.preventDefault();e.stopPropagation();ofxInfo(i.dataset.ofi,i);return}}catch(x){}},true);
+ const i=t.closest('[data-ofi]');if(i){e.preventDefault();e.stopPropagation();pdwConcept(i.dataset.ofi,i);return}   /* v4.35: the play window (pdw.js) */}catch(x){}},true);

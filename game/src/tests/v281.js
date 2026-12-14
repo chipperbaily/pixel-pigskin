@@ -59,8 +59,8 @@ const sig=l=>JSON.stringify(l.map(p=>JSON.stringify(p.p.map(s=>[s.x,s.y,s.t,s.d,
  check('3: KEEP THE ACCOUNT\'S: the phone has the account\'s book',sig(C.pp.pbList())===aBook&&!C.pp.PBK.ask);
  check('3: and its own book is kept once',!!C.pp.pbLost()&&sig(C.pp.pbLost().plays)===cOld);
  C.pp.openBook?0:0;C.pp.hsEnsureS&&C.pp.hsEnsureS();
- check('3: the BOOK screen offers RESTORE MINE',/restore mine/i.test(C.pp.pbLostHtml()),C.pp.pbLostHtml().slice(0,300));
- C.doc.body.insertAdjacentHTML('beforeend',C.pp.pbLostHtml());C.doc.querySelector('[data-pb=restore]').click();await sleep(20);
+ check('3: after the owner chose on HOME, the BOOK screen does NOT ask again (v4.35; the other book stays kept quietly)',C.pp.pbLostHtml()===''&&!!C.pp.pbLost(),C.pp.pbLostHtml().slice(0,300));
+ C.pp.pbRestore();await sleep(20);
  check('3: RESTORE MINE brings the phone\'s old book back as the newest edit',sig(C.pp.pbList())===cOld&&!C.pp.pbLost()&&C.pp.PBK.t>C.pp.PBK.st);
  await C.pp.pbSync('x',true);d=await C.ad.get(P);
  check('3: and it goes up to the account',sig(d.data.plays)===cOld&&C.pp.PBK.st===C.pp.PBK.t);
@@ -87,7 +87,7 @@ const sig=l=>JSON.stringify(l.map(p=>JSON.stringify(p.p.map(s=>[s.x,s.y,s.t,s.d,
  check('5: B\'s edit is later than D\'s',tB>tD);
  await D.pp.pbSync('x',true);await B.pp.pbSync('x',true);d=await B.ad.get(P);
  check('5: B edited later and wins: the account has B\'s book',d.data.plays.some(p=>p.name==='FROM B')&&!d.data.plays.some(p=>p.name==='FROM D')&&d.data.t===tB);
- check('5: the book B replaced (D\'s) is kept once on B, not lost',!!B.pp.pbLost()&&B.pp.pbLost().plays.some(p=>p.name==='FROM D')&&/replaced a different one/i.test(B.pp.pbLostHtml())&&/restore it/i.test(B.pp.pbLostHtml()));
+ check('5: the book B replaced (D\'s) is kept once on B, not lost',!!B.pp.pbLost()&&B.pp.pbLost().plays.some(p=>p.name==='FROM D')&&/replaced a different one/i.test(B.pp.pbLostHtml())&&/use the other one/i.test(B.pp.pbLostHtml()));
  await D.pp.pbSync('x',true);
  check('5: D (nothing unsent) takes B\'s book',names(D.pp).includes('FROM B')&&!names(D.pp).includes('FROM D')&&!D.pp.pbLost());
  check('5: nothing is merged: FROM B once, no play from both',names(D.pp).filter(n=>n==='FROM B').length===1&&!names(D.pp).includes('FROM D'));
@@ -98,7 +98,7 @@ const sig=l=>JSON.stringify(l.map(p=>JSON.stringify(p.p.map(s=>[s.x,s.y,s.t,s.d,
  await sleep(5);edit(D.pp,mkp('D EARLY',1100));await sleep(5);edit(B.pp,mkp('B LATE',1200));
  await B.pp.pbSync('x',true);await D.pp.pbSync('x',true);
  check('5b: D lost: it has B\'s book',names(D.pp).includes('B LATE')&&!names(D.pp).includes('D EARLY'));
- check('5b: D\'s own book is kept (with D EARLY) and the BOOK line offers RESTORE MINE',!!D.pp.pbLost()&&D.pp.pbLost().plays.some(p=>p.name==='D EARLY')&&/another phone changed your playbook/i.test(D.pp.pbLostHtml())&&/restore mine/i.test(D.pp.pbLostHtml()));
+ check('5b: D\'s own book is kept (with D EARLY) and the BOOK line offers RESTORE MINE',!!D.pp.pbLost()&&D.pp.pbLost().plays.some(p=>p.name==='D EARLY')&&/changed on another device/i.test(D.pp.pbLostHtml())&&/use my earlier one/i.test(D.pp.pbLostHtml()));
  D.pp.pbRestore();await D.pp.pbSync('x',true);await B.pp.pbSync('front',true);
  check('5b: RESTORE MINE on D: D\'s book is the newest and B gets it',names(B.pp).includes('D EARLY')&&!names(B.pp).includes('B LATE'));
  /* 6. no " 2" copy is ever made by sync over 50 rounds */

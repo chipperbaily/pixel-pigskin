@@ -22,7 +22,7 @@ function acRow(){try{acWarmSoon()}catch(e){}   /* v3.54 */
  else if(em){
   btns=ACC.sure?`<button class="btn xs" data-ac="out2" ${ACC.busy?'disabled':''}>YES, SIGN OUT</button><button class="btn xs alt" data-ac="out0">NO</button>`:`<button class="btn xs alt" data-ac="out" ${ACC.busy?'disabled':''}>SIGN OUT</button>`;
   note='';}
- else note='Not signed in. Sign in from the HOME screen.';   /* v2.71 B9: the sign-in BUTTON lives on HOME only; a signed-out phone is pointed there */
+ else{btns=`<button class="btn xs" data-ac="in" ${ACC.busy?'disabled':''}>SIGN IN WITH GOOGLE</button>`;note=ACC.msg?'':'Not signed in. You must be 13 or older to sign in.'}   /* v4.35 (owner): SIGN IN here too, not only on HOME; one line, not two */
  /* v3.55: an e-mail address is never put through sc() (it capitalised "gmail.Com"); the signed-in line is written in sentence case by hand */
  const who=em&&!ACC.busy?acWho(em)+' '+sc('LEAGUES YOU SAVE TO YOUR ACCOUNT SHOW ON EVERY DEVICE YOU SIGN IN ON.'):'';
  return`<div class="stw acw">${btns?crow('ACCOUNT',btns):''}<div class="sm spdn" role="status">${ACC.busy?sc('WORKING...'):(ACC.msg?sc(hmEsc(ACC.msg))+' ':'')+(note?sc(note):'')+who}</div></div>`}

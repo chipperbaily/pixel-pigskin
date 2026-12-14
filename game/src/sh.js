@@ -14,7 +14,7 @@ const SH_TT={hub:'NEXT GAME',stand:'LEAGUE',book:'PLAYBOOK',coach:'UPGRADES',ros
 const SH_HT={lg:'MY LEAGUES',new:'NEW LEAGUE',ex:'EXHIBITION',cz:'CUSTOMIZE',help:'HOW TO PLAY'};   /* the title of a screen opened from HOME that is drawn in #menu */
 const shTeamSubs=()=>[['coach','UPGRADES'],...(S&&S.std?[['ros','ROSTER']]:[]),['stats','STATS']]; /* v2.53: LOOK is a menu item now */
 /* v2.03: LEAGUE and BOOK have sub-tabs of their own (lgSubs in lg.js, boSubs in bo.js) whose lit tab is the screen's own state (ST.tab, BK.sub); v2.53: SETTINGS has its four tabs */
-const shSubs=on=>on==='league'?lgSubs():on==='book'?boSubs():on==='team'?shTeamSubs():on==='set'?hsSetTabs():null;
+const shSubs=on=>on==='league'?lgSubs():on==='team'?shTeamSubs():null;   /* v4.38 (bulletin #93): BOOK has its own OFFENSE / DEFENSE top bar and SETTINGS its own category rail, so neither has sub-tabs here */
 const shSubOn=(on,k)=>on==='league'?ST.tab===k:on==='book'?BOK.sub===k:on==='set'?HS.set===k:k===UI.scr;
 function shDraw(){
  const nv=$('nav');if(!nv||!UI.sh||UI.bare)return; /* the nav and header exist only for destination screens (and not for standings opened from SEASON END) */
@@ -53,7 +53,7 @@ function shGo(k){const c=UI.scr;UI.hm=false;HS.home=false; /* the league menu: e
  else if(k==='book'){if(c!=='book'){BOK.sub='bo';openBook();shFocus('#sub');return true}} /* v2.03: BOOK is a screen; the designer is one tap away from it */
  else if(k==='look'){if(c!=='look')openLook()}
  else if(k==='exh'){if(c!=='xex')xexOpen()}
- else if(k==='set'){if(c!=='gset'){HS.set='game';openSet();shFocus('#sub');return true}}
+ else if(k==='set'){if(c!=='gset'){HS.set='play';openSet();shFocus('#sub');return true}}
  shFocus('#nav')}
 /* v2.71 A4: a tab change (nav tab, sub-tab) opens the new view at the top. A button that redraws the same screen in place keeps the place (v2.70 KEEP THE PLACE below); a tab is not that, so the place is dropped here. The scroller is set again one frame later in case the screen finishes drawing then. */
 function shTop(){try{KP.k=null;const f=()=>document.querySelectorAll('#app .screen,#menu,#mbody,#view').forEach(e=>{if(e.scrollTop)e.scrollTop=0});f();requestAnimationFrame(f)}catch(e){}}

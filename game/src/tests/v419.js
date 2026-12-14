@@ -14,7 +14,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   G.clock=G.qLen*4-30;o.early={S:(await look('SIMPLE')).includes('HAIL MARY'),B:(await look('BASIC')).includes('HAIL MARY'),A:(await look('ADVANCED')).includes('HAIL MARY')};
   const h=G.qLen*2;G.clock=h+8;o.end1={S:(await look('SIMPLE')).includes('HAIL MARY'),B:(await look('BASIC')).includes('HAIL MARY'),A:(await look('ADVANCED')).includes('HAIL MARY')};
   G.half=2;G.clock=6;o.end2=(await look('ADVANCED')).includes('HAIL MARY');G.clock=h+30;o.mid=(await look('ADVANCED')).includes('HAIL MARY');
-  pp.ofxSet('BASIC');pp.openBook();await W();o.book=[...document.querySelectorAll('#book .ofc b')].map(x=>x.textContent).includes('HAIL MARY');return o});
+  pp.ofxSet('BASIC');pp.openBook();await W();o.book=[...document.querySelectorAll('#book .bkc[data-bpc] b')].map(x=>x.textContent).includes('HAIL MARY');return o});
  ok(JSON.stringify(r.where)===JSON.stringify(['SHOT','SHOT','SHOT','INSIDE RUN','OUTSIDE RUN','HAIL MARY']),'the six plays have concepts ('+r.where+')');
  ok(!r.other.some(x=>['SLUGGO','STUTTER GO','OUT AND UP','INSIDE ZONE','STRETCH','HAIL MARY'].includes(x)),'none is under OTHER ('+r.other+')');
  ok(!r.early.S&&!r.early.B&&!r.early.A,'HAIL MARY hidden on the call sheet early in a half (SIMPLE, BASIC, ADVANCED)');

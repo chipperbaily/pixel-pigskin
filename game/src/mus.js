@@ -103,7 +103,7 @@ function musBarGo(P,t,b){const bt=P.bt;try{P.bar(t,b,bt);if(P.mel)for(const e of
 /* ---- where it plays ---- */
 const musTtl=()=>{try{const e=document.getElementById('ttl');return !!(e&&e.classList.contains('on'))}catch(e){return false}};
 function musWant(){try{if(muted||!musicOn()||document.hidden)return null;if(musTtl())return MU.went?'A':null;   /* v4.25: HOME is quiet until you first go into the menus */
- if(typeof RPL!=='undefined'&&RPL.el)return null;if(MU.show)return'B';   /* v4.22: the pregame run-out (amb.js) */
+ if(typeof RPL!=='undefined'&&RPL.el&&RPL.el.classList.contains('on'))return null;   /* v4.37 fix: only while the replay is open */if(MU.show)return'B';   /* v4.22: the pregame run-out (amb.js) */
  if(typeof GMD!=='undefined'&&GMD)return null;const s=UI.scr||'';if(!s||s==='post')return null;
  MU.went=1;if(MU.hype)return'B';if(s==='half'&&G&&G.mode!=='over')return null;
  if(s==='hub'&&S){const k=[S.name,S.season,S.week,S.phase,S.lg?1:0].join('|');if(k!==MU.hyKey){MU.hyKey=k;MU.hype=1;return'B'}}   /* NEXT GAME: B the first time it opens for a game */

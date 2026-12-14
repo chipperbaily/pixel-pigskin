@@ -1,7 +1,7 @@
 /* =====================================================================
    PIXEL PIGSKIN ADMIN (HQ 0.24): ONE page, ONE Google sign-in, four tabs: REPORTS | BALANCE | LEAGUES AND LOGINS | HEALTH.
    HQ 0.36 adds the HEALTH VIEW box (last 7 days: players, games, errors, versions) at the top of every tab, worked out only from what the page already reads.
-   LOOK ONLY, with ONE exception (HQ 0.34): the AUTO DATA box on the RECORDINGS tab writes the one document config/recs = {on, every, rep} (setDoc, nothing else). Every other call this page makes to the cloud is a READ (getDoc / getDocs / one count-and-sum). It has no delete or send call anywhere in it.
+   LOOK ONLY, with ONE exception (HQ 0.34): the AUTO DATA box on the RECORDINGS tab writes the one document config/recs = {on, every, rep, part (only when true)} (setDoc, nothing else). Every other call this page makes to the cloud is a READ (getDoc / getDocs / one count-and-sum). It has no delete or send call anywhere in it.
    Firebase is loaded ONLY after a button press (SIGN IN WITH GOOGLE). Nothing is stored in this browser.
    ===================================================================== */
 @@CONFIG@@
@@ -104,7 +104,7 @@ var LIB_ONLY = @@LIBONLY@@; if (LIB_ONLY) document.body.className = 'libonly'; /
 function fresh(){ return {
   auth:{kind:'none'}, tab:'reports', busy:null, msg:null, reads:0,
   rp:{status:'idle', rows:[], sel:null, note:null},
-  cf:{status:'idle', on:false, every:5, rep:1, missing:true, dOn:false, dEvery:'5', dRep:'1', note:null, ok:null, st:null, busy:false},
+  cf:{status:'idle', on:false, every:5, rep:1, part:false, missing:true, dOn:false, dEvery:'5', dRep:'1', dPart:false, note:null, ok:null, st:null, busy:false},
   rc:{status:'idle', rows:[], sel:null, note:null, more:false, last:null, sum:null, msg:'', saving:false},
   bal:{status:'idle', note:null, src:null, rows:[], stats:null, progress:0, at:0},
   lg:{status:'idle', rows:[], note:null, at:0},
@@ -496,6 +496,7 @@ async function recSave(r){
 function recSummary(o){
   var s = {snaps:0, pass:0, run:0, comp:0, sack:0, int:0, score:null, flagged:[], head:{}};
   if (!isObj(o)) return s;
+  s.unfin = o.done === false ? (isNum(o.part) ? o.part : 0) : null;   /* HQ 0.38 (Build v4.34): done:false inside the recording = a game left early; part = quarters played */
   s.head = {mode:str(o.mode, '-'), level:str(o.level, '-'), speed:str(o.speed, '-'), dfx:str(o.dfx, '-'), me:isObj(o.me) ? str(o.me.name, '-') : '-', opp:isObj(o.opp) ? str(o.opp.name, '-') : '-'};
   (Array.isArray(o.snaps) ? o.snaps : []).forEach(function(sn, i){
     if (!isObj(sn)) return;
@@ -511,13 +512,13 @@ function recSummary(o){
   });
   return s;
 }
-/* ----- AUTO DATA (HQ 0.35): config/recs = {on: bool, every: int 1 to 20, rep: int 1 to 20}. on = the master switch; every = play data, 1 game in every N (Build v3.48); rep = 1 balance report every N finished games (Build v3.50; a missing rep counts as 1 in the game). The phones read it when a game starts. The rules (Build's recs candidate) let anyone get it and only the admin write it, with the keys on, every and (optional) rep. ----- */
+/* ----- AUTO DATA (HQ 0.35, part added in 0.38): config/recs = {on: bool, every: int 1 to 20, rep: int 1 to 20, part: bool (optional; HQ 0.38, Build v4.34: a game left after at least one full quarter is sent too; missing = off, so the page writes part only when it is true)}. on = the master switch; every = play data, 1 game in every N (Build v3.48); rep = 1 balance report every N finished games (Build v3.50; a missing rep counts as 1 in the game). The phones read it when a game starts. The rules (Build's recs candidate) let anyone get it and only the admin write it, with the keys on, every and (optional) rep. ----- */
 var CF_PATH = 'config/recs', CF_DEFAULT_EVERY = 5, CF_DEFAULT_REP = 1;
 function cfInt(n, d){ return (isNum(n) && n === Math.floor(n) && n >= 1 && n <= 20) ? n : d; }
 function cfOk(t){ var n = Number(t); return String(t).trim() !== '' && n === Math.floor(n) && n >= 1 && n <= 20; }
 function cfNorm(d){
-  if (!isObj(d)) return {on:false, every:CF_DEFAULT_EVERY, rep:CF_DEFAULT_REP, missing:true};
-  return {on:d.on === true, every:cfInt(d.every, CF_DEFAULT_EVERY), rep:cfInt(d.rep, CF_DEFAULT_REP), missing:false};
+  if (!isObj(d)) return {on:false, every:CF_DEFAULT_EVERY, rep:CF_DEFAULT_REP, part:false, missing:true};
+  return {on:d.on === true, every:cfInt(d.every, CF_DEFAULT_EVERY), rep:cfInt(d.rep, CF_DEFAULT_REP), part:d.part === true, missing:false};
 }
 function kbText(kb){ return kb >= 1024 ? (Math.round(kb / 102.4) / 10) + ' MB' : Math.round(kb) + ' KB'; }
 async function loadConfig(){
@@ -528,7 +529,7 @@ async function loadConfig(){
     var snap = await readDoc(CF_PATH);
     if (state.cf !== cf) return;
     var v = cfNorm(snap.exists() ? snap.data() : null);
-    cf.on = v.on; cf.every = v.every; cf.rep = v.rep; cf.missing = v.missing; cf.dOn = v.on; cf.dEvery = String(v.every); cf.dRep = String(v.rep); cf.status = 'ok';
+    cf.on = v.on; cf.every = v.every; cf.rep = v.rep; cf.part = v.part; cf.missing = v.missing; cf.dOn = v.on; cf.dEvery = String(v.every); cf.dRep = String(v.rep); cf.dPart = v.part; cf.status = 'ok';
   } catch (e){
     if (state.cf !== cf) return;
     cf.status = 'fail'; cf.note = errText(e);
@@ -562,10 +563,11 @@ async function saveConfig(){
   cf.busy = true; cf.note = null; cf.ok = null; render();
   try {
     var X = FB.sdk.X;
-    await X.setDoc(X.doc(FB.sdk.db, CF_PATH), {on:!!cf.dOn, every:n, rep:rp});          /* a whole-document write of exactly the two fields the rules allow (no merge, so nothing else can be left in it) */
+    var data = {on:!!cf.dOn, every:n, rep:rp}; if (cf.dPart) data.part = true;          /* HQ 0.38: part only when true (a missing part means off, and the older rules still accept the write) */
+    await X.setDoc(X.doc(FB.sdk.db, CF_PATH), data);          /* a whole-document write of exactly the fields the rules allow (no merge, so nothing else can be left in it, and turning part off removes it) */
     if (state.cf !== cf) return;
-    cf.on = !!cf.dOn; cf.every = n; cf.rep = rp; cf.dEvery = String(n); cf.dRep = String(rp); cf.missing = false; cf.ok = true;
-    cf.note = 'SAVED: AUTO DATA IS ' + (cf.on ? 'ON. PLAY DATA 1 GAME IN EVERY ' + n + ', BALANCE REPORT 1 EVERY ' + rp + ' GAME' + (rp === 1 ? '' : 'S') : 'OFF') + '. PHONES READ IT WHEN A GAME STARTS.';
+    cf.on = !!cf.dOn; cf.every = n; cf.rep = rp; cf.part = !!cf.dPart; cf.dEvery = String(n); cf.dRep = String(rp); cf.missing = false; cf.ok = true;
+    cf.note = 'SAVED: AUTO DATA IS ' + (cf.on ? 'ON. PLAY DATA 1 GAME IN EVERY ' + n + ', BALANCE REPORT 1 EVERY ' + rp + ' GAME' + (rp === 1 ? '' : 'S') + (cf.part ? '. GAMES LEFT AFTER THE FIRST QUARTER ARE SENT TOO' : '') : 'OFF') + '. PHONES READ IT WHEN A GAME STARTS.';
   } catch (e){
     if (state.cf !== cf) return;
     cf.ok = false; cf.note = classify(e) === 'denied' ? 'THE CLOUD REFUSED THIS. THE NEW RULES (config/recs) MAY NOT BE PUBLISHED YET, OR THIS IS NOT THE ADMIN ACCOUNT. NOTHING WAS SAVED.' : 'NOT SAVED. ' + errText(e);
@@ -579,17 +581,19 @@ function vConfig(main){
   if (cf.status === 'loading' || cf.status === 'idle') add(box, el('p', {class:'note', id:'cfBusy', role:'status'}, 'Reading the setting...'));
   else {
     if (cf.status === 'fail') add(box, el('div', {class:'msg err', id:'cfFail', role:'alert'}, 'The setting could not be read. ' + str(cf.note, '') + ' It is shown as OFF, every 5, report 1, until it is read.'));
-    else add(box, el('p', {class:'note', id:'cfNow'}, 'NOW: ' + (cf.missing ? 'NOT SET YET (OFF, PLAY DATA EVERY 5, REPORT EVERY 1).' : (cf.on ? 'ON. PLAY DATA 1 GAME IN EVERY ' + cf.every + '. BALANCE REPORT 1 EVERY ' + cf.rep + ' GAME' + (cf.rep === 1 ? '' : 'S') + '.' : 'OFF. (PLAY DATA EVERY ' + cf.every + ', REPORT EVERY ' + cf.rep + '.)'))));
+    else add(box, el('p', {class:'note', id:'cfNow'}, 'NOW: ' + (cf.missing ? 'NOT SET YET (OFF, PLAY DATA EVERY 5, REPORT EVERY 1).' : (cf.on ? 'ON. PLAY DATA 1 GAME IN EVERY ' + cf.every + '. BALANCE REPORT 1 EVERY ' + cf.rep + ' GAME' + (cf.rep === 1 ? '' : 'S') + '.' + (cf.part ? ' GAMES LEFT AFTER THE FIRST QUARTER ARE SENT TOO.' : '') : 'OFF. (PLAY DATA EVERY ' + cf.every + ', REPORT EVERY ' + cf.rep + '.)'))));
     var every = el('input', {type:'number', id:'cfEvery', min:'1', max:'20', step:'1', value:cf.dEvery, 'aria-label':'Record 1 game in every', style:'width:5em', oninput:function(e){ cf.dEvery = e.target.value; }});
     var repIn = el('input', {type:'number', id:'cfRep', min:'1', max:'20', step:'1', value:cf.dRep, 'aria-label':'Balance report: 1 report every N games', style:'width:5em', oninput:function(e){ cf.dRep = e.target.value; }});
     add(box, el('div', {class:'row'}, [
       el('label', {class:'btn', id:'lblCfOn'}, [el('input', {type:'checkbox', id:'cfOn', checked:cf.dOn ? true : null, onchange:function(e){ cf.dOn = e.target.checked; render(); }}), ' ' + (cf.dOn ? 'ON' : 'OFF') + ' (BOTH)']),
       el('label', null, ['PLAY DATA: 1 GAME IN EVERY ', every]),
       el('label', null, ['BALANCE REPORT: 1 REPORT EVERY ', repIn, ' GAMES']),
+      el('label', {class:'btn', id:'lblCfPart'}, [el('input', {type:'checkbox', id:'cfPart', checked:cf.dPart ? true : null, onchange:function(e){ cf.dPart = e.target.checked; render(); }}), ' ' + (cf.dPart ? 'ALSO SEND GAMES LEFT EARLY: ON' : 'ALSO SEND GAMES LEFT EARLY: OFF')]),
       el('button', {type:'button', class:'btn pri', id:'btnCfSave', disabled:cf.busy || state.auth.kind !== 'google', onclick:saveConfig}, cf.busy ? 'SAVING...' : 'SAVE')]));
     if (cf.note) add(box, el('div', {class:'msg ' + (cf.ok === true ? 'ok' : 'err'), id:'cfMsg', role:'status'}, cf.note));
   }
   add(box, el('p', {class:'note', id:'cfHelp'}, 'Phones read this when a game starts. Play data is about 150 KB a game; a report is a few KB.'));
+  add(box, el('p', {class:'note', id:'cfPartHelp'}, 'ALSO SEND GAMES LEFT EARLY: a game that was played for at least one full quarter is sent when the player leaves it, marked as not finished (Build v4.34; phones on an older version ignore this). Counts toward the 1-in-N play data and the balance report like a finished game.'));
   var st = cf.st, rp = cf.rp;
   add(box, el('p', {class:'note', id:'cfStoredRep'}, !rp ? 'REPORTS STORED: counting...' : (rp.failed ? 'REPORTS STORED: COULD NOT COUNT THEM.' : (rp.unsupported ? 'REPORTS STORED: THIS COPY OF THE CLOUD CODE CANNOT COUNT.' : 'REPORTS STORED: ' + rp.n + ' (THE SHARED ADMIN INBOX).'))));
   add(box, el('p', {class:'note', id:'cfStored'}, !st ? 'RECORDINGS STORED: counting...' : (st.failed ? 'RECORDINGS STORED: COULD NOT COUNT THEM.' : (st.unsupported ? 'RECORDINGS STORED: THIS BROWSER COPY OF THE CLOUD CODE CANNOT COUNT.' :
@@ -650,7 +654,7 @@ function vRecOne(main, r){
   if (m.status === 'loading') return add(main, el('p', {class:'note', id:'recSumBusy', role:'status'}, 'Unpacking the recording...'));
   if (m.status === 'fail') return add(main, el('div', {class:'msg err', id:'recSumFail', role:'alert'}, 'The summary could not be made (the file is still there: use DOWNLOAD). ' + str(m.note, '')));
   var s = m.s;
-  add(main, [el('h2', null, 'SUMMARY'), el('p', {class:'note', id:'recHead'}, 'MODE ' + s.head.mode + '. LEVEL ' + s.head.level + '. SPEED ' + s.head.speed + '. DEFENSE ' + s.head.dfx + '. ' + s.head.me + ' VS ' + s.head.opp + '.'),
+  add(main, [el('h2', null, 'SUMMARY'), s.unfin !== null ? el('p', {class:'note', id:'recUnfin'}, 'NOT A FINISHED GAME: ' + (s.unfin >= 1 ? s.unfin + ' QUARTER' + (s.unfin === 1 ? '' : 'S') + ' PLAYED, THEN THE PLAYER LEFT.' : 'THE PLAYER LEFT BEFORE THE END.')) : null, el('p', {class:'note', id:'recHead'}, 'MODE ' + s.head.mode + '. LEVEL ' + s.head.level + '. SPEED ' + s.head.speed + '. DEFENSE ' + s.head.dfx + '. ' + s.head.me + ' VS ' + s.head.opp + '.'),
     el('div', {id:'recCards'}, cards([['SCORE (AT THE LAST SNAP)', s.score ? s.score[0] + ' - ' + s.score[1] : '-'], ['LIVE SNAPS', String(s.snaps)], ['PASSES', String(s.pass)], ['RUNS', String(s.run)], ['COMPLETIONS', String(s.comp)], ['SACKS', String(s.sack)], ['INTERCEPTIONS', String(s.int)], ['FLAGGED', String(s.flagged.length)]]))]);
   if (s.flagged.length) add(main, [el('h2', null, 'FLAGGED PLAYS'), table([
     {h:'SNAP', n:true, v:function(x){ return String(x.n); }}, {h:'DOWN & DIST', v:function(x){ return x.dd; }}, {h:'CALL', v:function(x){ return x.call; }}, {h:'DEFENSE', v:function(x){ return x.def; }}, {h:'REASON', v:function(x){ return x.why; }}, {h:'RESULT', v:function(x){ return x.res; }}

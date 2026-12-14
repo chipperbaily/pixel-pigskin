@@ -69,7 +69,7 @@ const toBanner=(p)=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<4000;i++)
  await p.evaluate(()=>{window.__aud=0;const A=function(){return new Proxy({},{get(t,k){if(k==='currentTime')return 0;if(k==='sampleRate')return 44100;return(...a)=>{if(k==='createOscillator'||k==='createBufferSource')window.__aud++;return A()}},set(){return true}})};window.AudioContext=function(){return A()}});
  await p.evaluate(()=>{window.__pp.sfx('catch')});
  const a1=await p.evaluate(()=>window.__aud);
- await p.evaluate(()=>{window.__pp.HS.set='disp';window.__pp.openSet()});await p.waitForTimeout(200);
+ await p.evaluate(()=>{window.__pp.HS.set='snd';window.__pp.openSet()});await p.waitForTimeout(200);
  ok(await p.evaluate(()=>!!document.querySelector('.snw [data-snd="1"]')&&!!document.querySelector('.bzw'))===(await p.evaluate(()=>typeof navigator.vibrate==='function')),'SETTINGS has a SOUND row (and a BUZZ row where the phone can buzz)');
  ok(await p.evaluate(()=>!!document.querySelector('.snw [data-snd="1"][aria-pressed="true"]')),'SOUND is ON by default');
  await p.evaluate(()=>document.querySelector('.snw [data-snd="0"]').click());
@@ -91,7 +91,7 @@ const toBanner=(p)=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<4000;i++)
  await p.ctx.close();
  /* no vibrate on this phone: no BUZZ row */
  p=await page(b,{init:'try{Object.defineProperty(Navigator.prototype,"vibrate",{value:undefined,configurable:true})}catch(e){}'});
- await p.evaluate(`(()=>{const pp=window.__pp;${NEWL}})()`);await p.waitForTimeout(300);await p.evaluate(()=>{window.__pp.HS.set='game';window.__pp.openSet()});await p.waitForTimeout(200);
+ await p.evaluate(`(()=>{const pp=window.__pp;${NEWL}})()`);await p.waitForTimeout(300);await p.evaluate(()=>{window.__pp.HS.set='snd';window.__pp.openSet()});await p.waitForTimeout(200);
  ok(await p.evaluate(()=>!document.querySelector('.bzw')&&!!document.querySelector('.snw')),'no vibrate: the BUZZ row is hidden, SOUND stays');
  await p.ctx.close();
  /* 6: title screen */

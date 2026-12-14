@@ -9,15 +9,17 @@
 const RPL={el:null,raf:0,spd:1,rec:null,file:null,state:'',from:null};
 const rplHas=()=>!!(HL.last&&HL.last.g&&HL.last.g===G&&G&&!(OL&&OL.on)&&!G.online&&HL.last.fr&&HL.last.fr.length>1);
 /* the chip (ghUpdate, every frame) */
-function rplDraw(){try{const b=document.getElementById('bRpl');if(!b)return;const on=!!(G&&G.mode==='presnap'&&rplHas()&&!HL.rp&&(typeof UI==='undefined'||!UI.scr));b.classList.toggle('hide',!on);if(on){const m=document.getElementById('bMenu'),r=m&&m.getBoundingClientRect();if(r&&r.width){const L=Math.round(r.left)+'px',T=Math.round(r.bottom+36)+'px',Wd=Math.round(r.width)+'px';if(b.style.left!==L)b.style.left=L;if(b.style.top!==T)b.style.top=T;if(b.style.minWidth!==Wd)b.style.minWidth=Wd}}}catch(e){}}   /* v4.28: REPLAY sits under MENU (owner) */
+function rplDraw(){try{const b=document.getElementById('bRpl');if(!b)return;const op=!!(RPL.el&&RPL.el.classList.contains('on'));   /* v4.37 (owner): while the replay is open the REPLAY chip is a yellow CLOSE and the other game buttons go away (body.rplon) */
+ document.body.classList.toggle('rplon',op);if(b.dataset.t0==null)b.dataset.t0=b.innerHTML;const want=op?'CLOSE':b.dataset.t0;if(b.innerHTML!==want)b.innerHTML=want;b.dataset.rpl=op?'close':'open';b.setAttribute('aria-label',op?'Close the replay':'Replay the last play');
+ const on=op||!!(G&&G.mode==='presnap'&&rplHas()&&!HL.rp&&(typeof UI==='undefined'||!UI.scr));b.classList.toggle('hide',!on);if(on){const m=document.getElementById('bMenu'),r=m&&m.getBoundingClientRect();if(r&&r.width){const L=Math.round(r.left)+'px',T=Math.round(r.bottom+36)+'px',Wd=Math.round(r.width)+'px';if(b.style.left!==L)b.style.left=L;if(b.style.top!==T)b.style.top=T;if(b.style.minWidth!==Wd)b.style.minWidth=Wd}}}catch(e){}}   /* v4.28: REPLAY sits under MENU (owner) */
 function rplPost(){try{if(!rplHas())return;const post=$('post');if(!post||post.querySelector('#bRplP'))return;const rows=post.querySelectorAll('.row'),row=rows[rows.length-1];if(!row)return;
  const b=document.createElement('button');b.className='btn alt';b.id='bRplP';b.dataset.rpl='open';b.textContent='REPLAY LAST PLAY';row.insertBefore(b,row.firstChild)}catch(e){}}
 function rplOpen(){if(!rplHas()||HL.rp)return;const c=HL.last;
  RPL.from={scr:UI.scr||null,over:G.mode==='over'};RPL.spd=1;RPL.state='';RPL.file=null;
  HL.rp={mode:'last',L:[c],i:0,t:0,last:performance.now(),cam:null};
  let e=$('rplov');if(!e){e=document.createElement('div');e.id='rplov';e.className='rplov';e.setAttribute('role','dialog');e.setAttribute('aria-label','Replay of the last play');(document.getElementById('app')||document.body).appendChild(e)}
- e.innerHTML=`<div class="hlcap rplcap" role="status">${hmEsc(c.cap||'LAST PLAY')}</div><div class="row rplb"><button type="button" class="btn xs alt" data-rpl="again">AGAIN</button><button type="button" class="btn xs alt" data-rpl="slow" aria-pressed="false">SLOW</button><button type="button" class="btn xs" data-rpl="save">SAVE OR SEND</button><button type="button" class="btn xs alt" data-rpl="close">CLOSE</button></div>`;
- e.classList.add('on');RPL.el=e;
+ e.innerHTML=`<div class="hlcap rplcap" role="status">${hmEsc(c.cap||'LAST PLAY')}</div><div class="row rplb"><button type="button" class="btn xs alt" data-rpl="again">AGAIN</button><button type="button" class="btn xs alt" data-rpl="slow" aria-pressed="false">SLOW</button><button type="button" class="btn xs" data-rpl="save">SAVE OR SEND</button></div>`;
+ e.classList.add('on');RPL.el=e;try{rplDraw()}catch(x){}
  if(RPL.from.over)show(null);
  cancelAnimationFrame(RPL.raf);RPL.raf=requestAnimationFrame(rplStep)}
 const rplLen=()=>{const r=HL.rp,fr=r&&r.L[0].fr;return fr?(fr[fr.length-1][0]||.1):.1};

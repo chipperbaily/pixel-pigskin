@@ -60,13 +60,13 @@ export function makeWorld(owner) {
         return { docs: docs.map((x) => ({ id: x.id, data: () => clone(x.d) })), size: docs.length };
       },
     };
-    // the ONE write the admin page may make: config/recs = {on: bool, every: int 1 to 20, rep: int 1 to 20 (optional)}, admin only (a copy of the Build rules candidate block for config/{id})
+    // the ONE write the admin page may make: config/recs = {on: bool, every: int 1 to 20, rep: int 1 to 20 (optional), part: bool (optional, v4.34 part-candidate)}, admin only (a copy of the Build rules candidate block for config/{id})
     w.cfgSets = w.cfgSets || [];
     X.setDoc = async (ref, data, opt) => {
       w.calls.push(['setDoc', ref.path]);
       if (ref.path !== 'config/recs' || opt || !signed() || cur.email !== 'micahbennett@gmail.com') { w.badWrites = (w.badWrites || 0) + 1; throw DENY(); }
       const k = Object.keys(data || {}).sort().join();
-      if ((k !== 'every,on' && k !== 'every,on,rep') || typeof data.on !== 'boolean' || !Number.isInteger(data.every) || data.every < 1 || data.every > 20 || ('rep' in data && (!Number.isInteger(data.rep) || data.rep < 1 || data.rep > 20))) { w.badWrites = (w.badWrites || 0) + 1; throw DENY(); }
+      if ((k !== 'every,on' && k !== 'every,on,rep' && k !== 'every,on,part' && k !== 'every,on,part,rep') || typeof data.on !== 'boolean' || !Number.isInteger(data.every) || data.every < 1 || data.every > 20 || ('rep' in data && (!Number.isInteger(data.rep) || data.rep < 1 || data.rep > 20)) || ('part' in data && typeof data.part !== 'boolean')) { w.badWrites = (w.badWrites || 0) + 1; throw DENY(); }
       if (w.cfgFail) throw DENY();
       w.docs.set('config/recs', clone(data)); w.cfgSets.push(clone(data));
     };

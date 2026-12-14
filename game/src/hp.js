@@ -261,5 +261,5 @@ function hpPanel(){let e=$('hp');
  return e}
 function hpOpen(fromMenu){if(HP.on||PC.on||XP.on)return;if(fromMenu!==true&&(!G||G.mode!=='presnap'))return;try{usgScr('how to play')}catch(e){} /* from the HOW TO PLAY tab it opens over the home screen and touches no game state */
 
- try{const e=hpPanel();stSync();HP.on=true;e.classList.add('on');e.scrollTop=0;}catch(x){HP.on=false}}
-function hpClose(){if(!HP.on)return;HP.on=false;try{const e=$('hp');if(e){e.classList.remove('on');if(e.contains(document.activeElement))document.activeElement.blur()}}catch(x){}}
+ try{const e=hpPanel();stSync();HP.on=true;e.classList.add('on');e.scrollTop=0;document.body.classList.toggle('hpon',!!(typeof G!=='undefined'&&G&&GMD))}catch(x){HP.on=false}}   /* v4.37 (owner): HOW TO PLAY from the game menu hides the game's buttons (body.hpon) */
+function hpClose(){if(!HP.on)return;HP.on=false;try{document.body.classList.remove('hpon')}catch(x){}try{const e=$('hp');if(e){e.classList.remove('on');if(e.contains(document.activeElement))document.activeElement.blur()}}catch(x){}}

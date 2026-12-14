@@ -150,10 +150,10 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  await hit(r4,'reduced motion (setting ON)',false);
  /* the settings rows exist and work */
  await r4.evaluate(()=>{const pp=window.__pp;pp.G().mode='presnap'});await r4.click('#bMenu');await r4.waitForTimeout(150);await r4.click('[data-pz=set]');await r4.waitForTimeout(150);
- const to4=await r4.evaluate(()=>!!document.getElementById('pzs').querySelector('.tow [data-v24=to1]'));await r4.click('[data-pzt=disp]');await r4.waitForTimeout(150);   /* v3.37: TIMEOUTS is on the GAME tab, HIT EFFECTS on DISPLAY */
+ const to4=await r4.evaluate(()=>!!document.getElementById('pzs').querySelector('.tow [data-v24=to1]'));await r4.click('[data-pzt=scr]');await r4.waitForTimeout(150);   /* v3.37: TIMEOUTS is on the GAME tab, HIT EFFECTS on DISPLAY */
  const rows=await r4.evaluate(()=>{const g=document.getElementById('pzs');return{to:true,hx:!!g.querySelector('.hxw [data-v24=hx1]'),txt:[...g.querySelectorAll('.tow .sm,.hxw .sm')].map(x=>x.textContent.slice(0,12)).join('|')}});
  ok(to4&&rows.hx,'SETTINGS has the TIMEOUTS and HIT EFFECTS rows ('+rows.txt+')');
- await r4.evaluate(()=>{document.querySelector('#pzs .hxw [data-v24=hx0]').click()});await r4.click('[data-pzt=game]');await r4.waitForTimeout(120);await r4.evaluate(()=>{document.querySelector('#pzs .tow [data-v24=to0]').click()});   /* v3.37: two tabs */
+ await r4.evaluate(()=>{document.querySelector('#pzs .hxw [data-v24=hx0]').click()});await r4.click('[data-pzt=play]');await r4.waitForTimeout(120);await r4.evaluate(()=>{document.querySelector('#pzs .tow [data-v24=to0]').click()});   /* v3.37: two tabs */
  const st=await r4.evaluate(()=>({to:localStorage.getItem('pixelPigskin.timeouts'),hx:localStorage.getItem('pixelPigskin.hitfx'),a:document.querySelector('#pzs .tow [data-v24=to0]').getAttribute('aria-pressed')}));
  ok(st.to==='{"v":1,"on":0}'&&st.hx==='{"v":1,"on":0}'&&st.a==='true','the OFF buttons save per device and show pressed ('+st.to+' '+st.hx+')');
  await o4.ctx.close();

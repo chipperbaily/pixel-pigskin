@@ -18,7 +18,7 @@ function bqSet(v){try{localStorage.setItem(BQ_K,v?'behind':'side')}catch(e){}bqS
 const bqLat=y=>(y-20)*FLFW/40,bqY=l=>l*40/FLFW+20;
 /* v4.28: also in the TRAINING ROOM (owner: the BEHIND QB button did nothing there); FLIP SIDES is DEFENSE ONLY, still side view */
 function bqOn(){try{if(!G)return false;const on=G.mode==='presnap'?(BQ.lon=bqPref()):(BQ.lon==null?bqPref():BQ.lon);   /* a change takes effect at the next snap */
- if(!on||!G||!GMD||!G.exh||G.online||OL.on||G.dfo||LV.on||DS.on||PS.on||(HL&&HL.rp)||(typeof RPL!=='undefined'&&RPL.el))return false;
+ if(!on||!G||!GMD||!G.exh||G.online||OL.on||G.dfo||LV.on||DS.on||PS.on||(HL&&HL.rp)||(typeof RPL!=='undefined'&&RPL.el&&RPL.el.classList.contains('on'))   /* v4.37 fix: RPL.el stays set after the replay closes, so BEHIND QB went off for good after the first REPLAY (owner: "only showed for one play") */)return false;
  if(G.mode==='kickaim'||G.mode==='kick'||G.mode==='kickoff'||G.mode==='park'||G.mode==='half'||G.mode==='over'||G.mode==='pbp')return false;
  if(G.poss==='opp'||G.kick)return false;const p=G.play;if(p&&p.ret)return false;
  return G.mode==='presnap'||G.mode==='live'||G.mode==='banner'||G.mode==='patchoice'}catch(e){return false}}

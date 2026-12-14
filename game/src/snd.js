@@ -94,7 +94,7 @@ function sndSlap(x){if(!sndCan())return;sndClip('slap',SLAP_VOL,{pan:sndPan(x)})
 /* the crowd */
 const sndAway=()=>{try{return G&&G.home===false}catch(e){return false}};
 /* v4.28: the crowd plays in the TRAINING ROOM too (owner: muting EFFECTS there left no sound at all) */
-const sndCrowdOk=()=>{try{return !muted&&crowdOn()&&G&&!G.dfo&&!(RPL&&RPL.el)&&!(HL&&HL.rp)}catch(e){return false}};
+const sndCrowdOk=()=>{try{return !muted&&crowdOn()&&G&&!G.dfo&&!(RPL&&RPL.el&&RPL.el.classList.contains('on'))&&!(HL&&HL.rp)}catch(e){return false}};
 /* good = good for the user: the home crowd cheers it, an away crowd groans */
 function sndFan(good,big){if(!sndCrowdOk()||!sndOut())return;const c=sndAway()?!good:good,v=sndAway()?CROWD_AWAY:1;
  if(c){if(!sndClip('cheer',CHEER_VOL*v*(big?1.2:1),{echo:1,dur:big?3.4:2.2,bus:'c'}))(SND.last='cheer*',sndNoise(CHEER_VOL*.5*v,1.5,'bandpass',1100,1500,{echo:1,atk:.2,q:.5,bus:'c'}))}

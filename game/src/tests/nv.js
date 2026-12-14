@@ -72,7 +72,7 @@ const URL0=`http://${HOST}:${PORT}/pixel-pigskin/`;
   await p.clock.fastForward(10500);await waitBar(p);
   await p.evaluate(()=>{window.__nomark=1});
   ok(await p.evaluate(()=>window.__nomark===1),'still the same page 11 s after the notice appeared (no auto reload)');
-  await p.click('#nav [data-shn=set]');await p.click('#sub [data-shs=lg]');await p.click('[data-dl="1"]');await p.waitForTimeout(100);await p.click('[data-dl="1"]');await p.waitForTimeout(100); // 1st change writes at once, the 2nd is merged into a pending write (the clock is frozen, so only the tap can flush it)
+  await p.click('#nav [data-shn=set]');await p.click('#gset [data-setc=lg]');await p.click('[data-dl="1"]');await p.waitForTimeout(100);await p.click('[data-dl="1"]');await p.waitForTimeout(100); // 1st change writes at once, the 2nd is merged into a pending write (the clock is frozen, so only the tap can flush it)
   const wrote=await p.evaluate(()=>{const id=window.__pp.S().id;const s=localStorage.getItem('pixelPigskin.s.'+id);return s?JSON.parse(s).diff:null});
   const id=await p.evaluate(()=>window.__pp.S().id);
   await p.click('#nav [data-shn=game]');

@@ -32,9 +32,9 @@ function routePath(sp,x,y,rn){
   case'opt':if(typeof OPT_ON!=='undefined'&&!OPT_ON){add(D+1,0);add(-1.5,0)}else add(D,0);cont=false;break;   /* v4.09: an OPTION route: the stem; the read happens on the field (ors.js). Off: a hitch at d+1 */
   case'curl':add(D,0);add(-3.5,-o*1.5);cont=false;break;
   case'comeback':add(D,0);add(-4.5,o*3);cont=false;break;
-  case'out':add(D,0);add(0,o*8);break;
+  case'out':add(D,0);add(0,o*8);if(py<=2||py>=38)cont=false;break;   /* v4.37 (Bots #92): at the sideline he stops, instead of drifting out of bounds */
   case'in':add(D,0);add(0,-o*12);break;
-  case'corner':add(D,0);add(8,o*9);break;
+  case'corner':add(D,0);add(8,o*9);if(py<=2||py>=38)cont=false;break;   /* v4.37: the same at the sideline */
   case'post':add(D,0);add(10,-o*6);break;
   case'run':if(rn&&rn.h){const hx=x-sp.x+rn.h[0],hy=clamp(20+rn.h[1],2,38);pts.push({x:hx,y:hy},{x:hx+RUN_UP,y:hy})}else cont=false;break;   /* v3.20: a RUN carrier: the hole (los + h[0], the ball's y + h[1]) and then RUN_UP yards upfield; thumbnails pass the play's run field (rn), the game overrides the points with the real hole (pc.js setRoutes) */
   default:cont=false}
@@ -241,7 +241,7 @@ function pbCallFix(){if(!S||!Array.isArray(S.plays)||!(S.call>=0))return;
 function openDesigner(){
  if(S.lg){const _t=S.lg.teams[S.lg.me];S.uni=lgUni(_t)||defaultUni(_t.col)}else if(!S.uni)S.uni=defaultUni(myC());
  pbUse();   /* v2.53: the one playbook (pbk.js) */
- fixPlays();DS.i=clamp(DS.i,0,S.plays.length-1);DS.sel=0;DS.drag=null;DS.prev=null;DS.ts=0;
+ fixPlays();DS.i=clamp(DS.i,0,S.plays.length-1);DS.sel=0;DS.copied=0;DS.delAsk=0;DS.drag=null;DS.prev=null;DS.ts=0;
  const e=DS.ents={qb:mk('QB',-5,20),ol:FM.ol.map(y=>mk('OL',-1,y))   /* v4.29: the tighter line */,recs:['WR','WR','WR','RB','TE'].map(k=>mk(k,0,0))};
  dress(e.qb,'me',0);e.ol.forEach((o,i)=>dress(o,'me',i));e.recs.forEach((r,i)=>dress(r,'me',i));
  resetSprites();DS.on=true;show('pd');dsPanel()}
@@ -256,15 +256,14 @@ function legal(i,x,y){
 /* ----- panel (DOM) ----- */
 function dsPanel(){
  const P=S.plays,pl=curPlay(),sp=pl.p[DS.sel],blk=sp.t==='block',rn=!!pl.run;   /* v3.20: a RUN play can be called, previewed, copied and deleted, but not edited yet */
- $('pdp').innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">PLAYBOOK</h3><button class="btn xs alt" data-a="back">BACK</button></div>
- <select id="pdSel">${P.map((p,i)=>`<option value="${i}" ${i===DS.i?'selected':''}>${i+1}. ${p.name}</option>`).join('')}</select>
+ $('pdp').innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">DESIGNER</h3><button class="btn xs alt" data-a="back">BACK</button></div>
  <input id="pdName" maxlength="14" value="${pl.name}">
  ${pbMine(pl)?`<input id="pdDs" maxlength="40" aria-label="Play note (optional)" placeholder="Note: what it beats" value="${hmEsc(pl.ud||'')}" autocomplete="off" spellcheck="false">`:`<div class="sm pdds">${hmEsc(pcDs(pl))}</div>`}
  <div class="row">${pl.p.map((s,i)=>`<button class="btn xs ${i===DS.sel?'on':'alt'}" data-s="${i}" style="border-bottom:.3em solid ${RC[i]}">${PL[i]}</button>`).join('')}</div>
  <div class="sm">${PL[DS.sel]} RUNS: ${RTD[sp.t].l}</div>
  ${rn?'<div class="sm" role="status">RUN PLAYS CAN\'T BE EDITED YET</div>':`<div class="grid">${RT.map(r=>`<button class="btn xs ${r.t===sp.t?'on':'alt'}" data-t="${r.t}">${r.n} ${r.l}</button>`).join('')}</div>
  <div class="row pdd"><span class="sm">DEPTH</span><button class="btn xs alt" data-a="dm" ${blk?'disabled':''} aria-label="Less depth">-</button><b class="sm" style="color:#fff">${blk?'-':sp.d}</b><button class="btn xs alt" data-a="dp" ${blk?'disabled':''} aria-label="More depth">+</button></div><div class="row pdr"><button class="btn xs alt" data-a="flip" ${blk?'disabled':''}>FLIP</button></div>`}
- <div class="row pdr"><button class="btn xs alt" data-a="new" ${P.length>=MAXP?'disabled':''}>NEW</button><button class="btn xs alt" data-a="copy" ${P.length>=MAXP?'disabled':''}>COPY</button><button class="btn xs alt" data-a="del" ${P.length<=1?'disabled':''}>DELETE</button></div>
+ <div class="row pdr"><button class="btn xs alt" data-a="copy" ${P.length>=MAXP?'disabled':''}>MAKE A COPY</button>${pbMine(pl)&&P.length>1?`<button class="btn xs alt" data-a="del">${DS.delAsk?'TAP AGAIN TO DELETE':'DELETE'}</button>`:''}</div>${DS.copied?'<div class="sm" role="status">This is your copy. Edit it here.</div>':''}
  <button class="btn xs pdw" data-a="prev">${DS.prev?'STOP PREVIEW':'PREVIEW PLAY'}</button>
  <button class="btn xs alt pdw" data-a="use" ${S.call===DS.i?'disabled':''}>${S.call===DS.i?'THIS IS YOUR CALL':'CALL THIS PLAY'}</button>`}
 function dsEdit(){save();DS.prev=null;dsPanel()}
@@ -281,15 +280,15 @@ function dsAct(b){
  else if(d.a==='dp')dsDepth(1);
  else if(d.a==='flip')dsFlip();
  else if(d.a==='new'&&pl.length<MAXP){pl.push(mkPlay('PLAY '+(pl.length+1),['go','go','go','flat','curl']));DS.i=pl.length-1;DS.sel=0;dsEdit()}
- else if(d.a==='copy'&&pl.length<MAXP){const c=JSON.parse(JSON.stringify(curPlay()));c.name=(c.name+' 2').slice(0,14);pl.push(c);DS.i=pl.length-1;dsEdit()}
+ else if(d.a==='copy'&&pl.length<MAXP){const src=curPlay(),c=JSON.parse(JSON.stringify(src)),nm=new Set(pl.map(p=>p&&p.name));let k=2,t;do{t=(src.name.slice(0,12)+' '+k).slice(0,14);k++}while(nm.has(t)&&k<100);c.name=t;delete c.ud;pl.push(c);DS.i=pl.length-1;DS.sel=0;DS.copied=1;DS.delAsk=0;dsEdit()}   /* v4.35: a free name (COPY & EDIT's rule), and the designer stays on the copy */
  else if(d.a==='use'){S.call=DS.i;S.callN=(S.plays[DS.i]||{}).name;PC.nxt=S.callN||null;save();dsPanel()}   /* v3.18: the next snap starts with this play (a one-time pick) */
- else if(d.a==='del'&&pl.length>1){if(S.call===DS.i){S.call=-1;delete S.callN}else if(S.call>DS.i)S.call--;{const gone=pl[DS.i].name;pl.splice(DS.i,1);favDrop(gone)}DS.i=Math.min(DS.i,pl.length-1);DS.sel=0;dsEdit()}
+ else if(d.a==='del'&&pl.length>1){if(!DS.delAsk){DS.delAsk=1;dsPanel();return}DS.delAsk=0;DS.copied=0;if(S.call===DS.i){S.call=-1;delete S.callN}else if(S.call>DS.i)S.call--;{const gone=pl[DS.i].name;pl.splice(DS.i,1);favDrop(gone)}DS.i=Math.min(DS.i,pl.length-1);DS.sel=0;dsEdit()}
  else if(d.a==='prev'){DS.prev=DS.prev?null:{t:-.4};dsPanel()}}
 $('pd').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&DS.on)dsAct(b)});
 $('pd').addEventListener('input',e=>{if(DS.on&&e.target.id==='pdDs'){const v=e.target.value.replace(/[<>]/g,'').slice(0,40);if(v!==e.target.value)e.target.value=v;const p=curPlay();if(v.trim())p.ud=v;else delete p.ud;save();return}   /* v3.72: the optional note of a play of my own (40 characters) */
  if(!DS.on||e.target.id!=='pdName')return;
  const v=e.target.value.toUpperCase().replace(/[^A-Z0-9 \-]/g,'');if(v!==e.target.value)e.target.value=v;
- {const o=curPlay().name;curPlay().name=v||'UNNAMED';favRename(o,curPlay().name)}save();const o=$('pdSel').options[DS.i];if(o)o.textContent=(DS.i+1)+'. '+curPlay().name});
+ {const o=curPlay().name;curPlay().name=v||'UNNAMED';favRename(o,curPlay().name)}save()});
 $('pd').addEventListener('change',e=>{if(DS.on&&e.target.id==='pdSel'){DS.i=+e.target.value;DS.sel=0;DS.prev=null;dsPanel()}});
 
 /* ----- input (called from the canvas handlers) ----- */

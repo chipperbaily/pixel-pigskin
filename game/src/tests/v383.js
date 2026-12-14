@@ -45,7 +45,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  {const{p,c,errs}=await page(`localStorage.setItem('pixelPigskin.lastv','3.79');`);
   const r=await p.evaluate(async()=>{const pp=window.__pp,o={};pp.show('menu');pp.hmTab('lg');const u=document.getElementById('nvupd');o.note=u?u.textContent:'';o.seen=localStorage.getItem('pixelPigskin.lastv');
    if(u)u.querySelector('[data-nv="new"]').click();const w=document.getElementById('nvnew');o.wn=w?w.textContent:'';o.list=pp.nvNotesSince('3.79').map(x=>x[0]);return o});
-  ok(/UPDATED TO V3\.[89]\d · WHAT'S NEW/.test(r.note)&&/^3\.[89]\d$/.test(r.seen),'10: first start of a new version: "Updated to V..." on HOME ('+r.note+')');
+  ok(/UPDATED TO V\d\.\d\d · WHAT'S NEW/.test(r.note)&&/^\d\.\d\d$/.test(r.seen),'10: first start of a new version: "Updated to V..." on HOME ('+r.note+')');
   ok(/READ OPTION/.test(r.wn)&&r.list.includes('3.80')&&!r.list.includes('3.79')&&!r.list.includes('3.77'),"11: What's new lists the notes since 3.79 ("+r.list.join(', ')+')');
   ok(!errs.length,'12: no page errors '+errs.slice(0,2));await c.close()}
  {const{p,c}=await page(`localStorage.setItem('pixelPigskin.lastv','99.0');`);const r=await p.evaluate(()=>{const pp=window.__pp;pp.show('menu');pp.hmTab('lg');return!document.getElementById('nvupd')});ok(r,'13: no note when the stored version is not older');await c.close()}

@@ -7,7 +7,7 @@ const IDX=process.env.PP_INDEX||'/home/claude/pp/index.html';
  ok(PPV.ver('3.08').test(fs.readFileSync(IDX,'utf8'))&&PPV.sw('78').test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.08, sw.js pp-v78');
  const E=make({index:IDX}),{pp,w,errs}=E,doc=w.document;pp.newFranchise('AUTOC',0);pp.openExh();doc.querySelector('[data-ex="go"]').click();const S=pp.S();
  const saved=()=>{pp.saveNow();let t='';try{for(let i=0;i<w.localStorage.length;i++)t+=w.localStorage.getItem(w.localStorage.key(i))}catch(e){}return/"dfx":"advanced"/.test(t)};
- const sw=(root,v)=>doc.querySelector(root+' .dfxs [data-dfx="'+v+'"]');
+ const sw=(root,v)=>{if(root==='#book'&&pp.BOK.sub==='bd'&&pp.BOK.fold!=='bd'){pp.BOK.fold='bd';pp.boDraw()}return doc.querySelector(root+' .dfxs [data-dfx="'+v+'"]')};   /* v4.38: BOOK's level buttons fold out of the top bar's DEFENSE button */
  /* 1: CALL YOUR DEFENSE */
  pp.setDefcall(true);pp.dcAsk(false);const cards=()=>doc.querySelectorAll('#dcs .dcx').length;
  const NB=pp.DEF_BASIC?pp.DEF_BASIC.length:14;ok(!!sw('#dcs','basic')&&!!sw('#dcs','advanced')&&sw('#dcs','basic').getAttribute('aria-pressed')==='true','1: the switch is on CALL YOUR DEFENSE, BASIC selected, BASIC cards ('+cards()+')');
@@ -21,7 +21,7 @@ const IDX=process.env.PP_INDEX||'/home/claude/pp/index.html';
  ok(pp.dc().sel==='auto'&&/CALL IT: AUTO/.test(doc.querySelector('#dcs .dcgo').textContent),'1: the selected ADVANCED card (banjo) fell back to AUTO');
  pp.dcSelect('c3');sw('#dcs','advanced').click();ok(pp.dc().sel==='c3'&&cards()===41,'1: an original card stays selected when switching to ADVANCED');sw('#dcs','basic').click();
  /* 2: it is the same setting as SETTINGS */
- pp.pzSet();doc.querySelector('.dfxw [data-dfx="advanced"]').click();ok(S.dfx==='advanced','2: SETTINGS row flips the same S.dfx');
+ pp.pzSet();{const _c=doc.querySelector('#pzs [data-pzt=call]');if(_c)_c.click()}doc.querySelector('.dfxw [data-dfx="advanced"]').click();ok(S.dfx==='advanced','2: SETTINGS row flips the same S.dfx');
  pp.dcAsk(false);ok(cards()===41&&sw('#dcs','advanced').getAttribute('aria-pressed')==='true','2: CALL YOUR DEFENSE shows it (41 cards, ADVANCED selected)');
  /* 3: BOOK > DEFENSE */
  pp.openBook();pp.S().dfx='basic';

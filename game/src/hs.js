@@ -67,7 +67,7 @@ function ttlShow(force){try{if(OL.pre)return;if(!force&&(navigator.webdriver||/j
   ${ci?`<div class="hsk" style="${hsVars(ci.col)}"><div class="hskt"><b>${hmEsc(ci.team)}</b><small>${hsSub(ci)}</small></div><button class="btn" data-tt="cont">CONTINUE</button></div>`:''}
   ${pn?'<button class="btn ttnow" data-tt="now">PLAY NOW</button><div class="sm lvpn">Level: '+hsFirstLv()+' (first game)</div>':''}<div class="ttb${pn?' ttsm':''}"><button class="btn alt" data-tt="lg">MY LEAGUES</button><button class="btn alt" data-tt="new">NEW LEAGUE</button><button class="btn${n||pn?' alt':''}${pulse&&!pn?' qsp':''}" data-tt="ex">EXHIBITION</button>${styHidden('book')?'':'<button class="btn alt" data-tt="pb">PLAYBOOK</button>'}<button class="btn alt" data-tt="help">HOW TO PLAY</button><button class="btn alt" data-tt="set">SETTINGS</button></div>
   ${instCardHtml()}${pbAskHtml()}<div class="hsf"><span class="hsa">${hsAcctInner()}</span><span class="hsv sm">${sc('V'+APP_VERSION)}${IS_BETA?' <b class="betat">BETA</b>':''}${devOn()?' <b class="devm">DEV</b>':''}</span><button type="button" class="hsshr sm" data-shr="go">Share the game</button></div></div>`;   /* v4.25: SHARE is a small link by the version (no QR button on HOME) */
-  e.classList.add('on');foPaintAll(e);try{acWarmSoon()}catch(x){}   /* v3.54: get sign-in ready after HOME is drawn */
+  e.classList.add('on');foPaintAll(e);try{acWarmSoon()}catch(x){}try{nvBar()}catch(x){}   /* v3.54: get sign-in ready after HOME is drawn */
   const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}catch(x){}}
 function openHome(){try{if(S&&!S.sbx)save()}catch(e){}UI.hm=true;HOME.tab=rdVis().length?'lg':'new';HOME.del=null;HOME.join=null;HOME.ret=null;renderHome();show('menu');ttlShow(true)}
 /* the home destinations: each one hides HOME (show() does), marks the screen as a home screen (UI.hm) and opens the same screen the league menu uses */
@@ -76,7 +76,7 @@ function hmOpen(k){ttlHide();UI.hm=true;HOME.del=null;HOME.join=null;HOME.ret=nu
  else if(k==='ex')xexOpen();
  else if(k==='pb'){hsEnsureS();BOK.sub='bo';openBook()}
  else if(k==='help')openHelp();
- else if(k==='set'){HS.set='game';HS.home=true;openSet()}
+ else if(k==='set'){HS.set='play';HS.home=true;openSet()}
  try{const b=document.querySelector('#top button[data-shh]');if(b)b.focus({preventScroll:true})}catch(e){}}
 function ttlGo(a){try{
  if(a==='now'){tutGo();return}   /* v3.40 */
@@ -94,7 +94,13 @@ function xexOpen(){
  HOME.tab='ex';HOME.del=null;show('xex');renderHome()}
 /* ----- SETTINGS: GAME, DISPLAY, DEVICE and (inside a league) LEAGUE ----- */
 const hsHasLg=()=>!HS.home&&!!(S&&!S.sbx);
-const hsSetTabs=()=>[['game','GAME'],['disp','DISPLAY / SOUND'],['dev','DEVICE'],...(hsHasLg()?[['lg','LEAGUE']]:[])];
+/* v4.38 (bulletin #93, owner: "maybe it would be better to have the categories running on the left, like league screen... display/sound is a bad title"): SETTINGS categories,
+   shown as a rail on the left (hsSetWrap). Old keys still work: game -> PLAY, disp -> SCREEN. In a game ACCOUNT and LEAGUE are left out. */
+const SET_CATS=[['play','PLAY'],['call','PLAY CALLING'],['scr','SCREEN'],['snd','SOUND'],['acct','ACCOUNT'],['dev','DEVICE'],['lg','LEAGUE'],['dvp','DEVELOPER']],SET_OLD={game:'play',disp:'scr'};
+const setKey=k=>SET_OLD[k]||k;
+const hsSetTabs=inGame=>SET_CATS.filter(([k])=>(k!=='lg'||(!inGame&&hsHasLg()))&&(k!=='dvp'||devOn())&&!(inGame&&k==='acct'));
+function hsSetWrap(t,inGame,attr){t=setKey(t);const cats=hsSetTabs(inGame);if(!cats.some(x=>x[0]===t))t=cats[0][0];
+ return`<div class="setw"><nav class="setr" aria-label="Settings categories">${cats.map(([k,l])=>`<button type="button" class="${k===t?'on':''}" ${attr}="${k}" aria-current="${k===t?'page':'false'}">${l}</button>`).join('')}</nav><div class="setb">${hsSetBody(t,inGame)}</div></div>`}
 /* v2.94 AI TRAINING: how fast the other teams improve = rules.up.aiPct (LOW 0.5, NORMAL 0.8, HIGH 1.0). A local league can change it; a linked or account league shows it (its rules live in the cloud copy). */
 const AIT=[['LOW',0.5],['NORMAL',0.8],['HIGH',1]];
 const aiLevel=s=>{const u=s&&s.std&&s.std.rules&&s.std.rules.up;if(!u)return null;return(AIT.reduce((b,x)=>Math.abs(x[1]-u.aiPct)<Math.abs(b[1]-u.aiPct)?x:b,AIT[1]))[0]};
@@ -130,13 +136,11 @@ const STG_SHORT={sty:v=>({casual:'Just play: kicks and upgrades are automatic.',
  to:'3 timeouts a half, called from the MENU.',dt:'The banner names the play and the tackler.',rec:'Records one game of play data, then turns off.',rta:'After each game: too easy, right or too hard?',
  sn:'A line on how the opponent likes to play.',hlo:'Keeps your 3 best plays to watch after the game.',sq:'Sends game stats to the owner. No saves.',
  fl:'Clean turf, or worn grass down the middle.',fm:'What is painted faintly at midfield.',fe:'The pattern in the end zones.',fx:'Rain only changes the look.',pv:'A short zoomed-out look at the park.',
- hx:'A tackled player flashes and the field shakes.',af:'Fixes a jersey clash, from the next kickoff.',cb:'Red-green help: a white ring on your helmets.',th:'Menus only. Phone follows your phone.',snd:'Off mutes every sound in the game.',bz:'A little buzz on big plays.',
+ hx:'A tackled player flashes and the field shakes.',af:'Fixes a jersey clash, from the next kickoff.',cb:'Red-green help: a white ring on your helmets.',th:'Menus only. Phone follows your phone.',snd:'Off mutes every sound in the game.',bz:'A little buzz on big plays.',fbk:'A button that marks a play while play data is collected.',rdp:'Library plays back as shipped. Yours stay.',bq:'Exhibitions: your snaps seen from behind the QB.',
  up:'Plays sideways while the phone is upright.',zl:'Stops pinch zoom on the game.',dir:'Which way your offense drives on screen.',dd:'Your defenders, -5 to +5. 0 is normal.',
  rl:'Weaker than average? Opponents go softer.',ai:'How fast the other teams improve.',ar:'Online: AI writes the recap. Off: the phone does.',cn:'After each game: what beat you and what to try.',ro:'1, 2, 3, HOT and CK on the play cards.',ag:v=>v==='0'?'Ages and ratings stay. Nobody retires.':'Players grow, peak, decline and retire.',
  kp:v=>v==='all'?'You manage the whole roster.':'You manage 10; the game does the rest.',dv:'New: opponents play to their style. Next game on.',q:'How long each quarter runs.'};
-const STG_GROUPS={game:[['HOW YOU PLAY',['sty','spd','kk','ua']],['PLAY CALLING',['ct','dcall','dcs','dfx']],['EXTRAS',['to','dt','sn','hlo']],['HELP IMPROVE THE GAME',['rta','rec','sq','*'],'These send nothing unless you turn them on.']],
- disp:[['PRESENTATION',['pres','pcam','pv','shw','ngt','fx']],['SOUND',['snd','vol','sil','bz']],['FIELD',['fl','fm','fe']],['EFFECTS',['hx','af','cb']],['SCREEN',['th','*']]],   /* v4.31: one PRESENTATION card first; its rows show only on CUSTOM */   /* v4.25: SOUND first on DISPLAY / SOUND */
- dev:[['THIS DEVICE',['up','zl','*']]],lg:[["THIS LEAGUE'S GAMES",['dl','q','dir','dd']],['TEAMS',['kp','ag','ai','rl','dv','*']]]};
+const STG_GROUPS={dev:[['THIS DEVICE',['up','zl','fbk']],['HELP IMPROVE THE GAME',['rta','pda','sq','*'],'These send nothing unless you turn them on.']],lg:[["THIS LEAGUE'S GAMES",['dl','q','dir','dd']],['TEAMS',['kp','ag','ai','rl','dv','*']]]};   /* v4.38: one plain list per category; DEVICE has two small headings */
 const stgKey=w=>{if(w.classList.contains('acw'))return'ac';for(const c of w.querySelectorAll('button,input,select'))for(const a of c.attributes)if(a.name.startsWith('data-')){const k=a.name.slice(5);return k==='v24'?String(a.value).replace(/\d$/,''):k}return''};
 const stgLabel=t=>{t=String(t||'').trim();const w=t.split(' ').map(x=>/^(AI|QB|RB|WR|TE|MENU|DL|LB|DB|XP)$/.test(x)?x:x.toLowerCase()).join(' ');return w.charAt(0).toUpperCase()+w.slice(1)};
 const stgSel=w=>{const b=[...w.querySelectorAll('button')].find(x=>!x.classList.contains('alt')&&x.dataset&&Object.keys(x.dataset).length);if(!b)return'';const k=Object.keys(b.dataset)[0];return String(b.dataset[k]).replace(/^(to|sn|hx|cb)/,'')};
@@ -162,10 +166,10 @@ function stgPretty(html,t,inGame){try{if(typeof document==='undefined')return ht
    if(!mine.length)continue;const c=document.createElement('div');c.className='card hbw stc';c.dataset.sg=title;c.innerHTML=`<h3 class="sth">${title}</h3>${note?`<div class="sm stn">${note}</div>`:''}`;mine.forEach(w=>c.appendChild(w));anchor.appendChild(c)}
   R.querySelectorAll('.stg').forEach(x=>{if(!x.querySelector('.stw')&&!x.textContent.trim())x.remove()});
   R.querySelectorAll('.card').forEach(x=>{if(!x.classList.contains('stc')&&x.querySelector('h3')&&!x.querySelector('.stw,.row,.stk,p,.sm:not(h3)')&&x.children.length===1)x.remove()})}
- if(t==='dev'){const ac=[...R.querySelectorAll('.card h3')].find(h=>/YOUR ACCOUNT/.test(h.textContent));if(ac){ac.textContent='ACCOUNT';ac.classList.add('sth');ac.parentNode.classList.add('stc');ac.parentNode.dataset.sg='ACCOUNT'}
+ if(t==='acct'||t==='dev'){const ac=[...R.querySelectorAll('.card h3')].find(h=>/YOUR ACCOUNT/.test(h.textContent));if(ac){ac.textContent='ACCOUNT';ac.classList.add('sth');ac.parentNode.classList.add('stc');ac.parentNode.dataset.sg='ACCOUNT'}
   const st=R.querySelector('.stgs');if(st&&ac){ac.parentNode.after(st)}
   const hk=[...R.querySelectorAll('.stk')].find(x=>x.querySelector('[data-hs="help"],[data-rp="open"]'));
-  if(hk){const c=document.createElement('div');c.className='card hbw stc';c.dataset.sg='HELP';c.innerHTML='<h3 class="sth">HELP</h3>';const v=[...R.querySelectorAll('p.sm')].find(p=>/^Version|^VERSION/i.test(p.textContent.trim()));(st||hk).after(c);c.appendChild(hk);if(v)c.appendChild(v);const pv=document.createElement('p');pv.className='sm pvp';pv.innerHTML='<a class="btn alt pvb" href="privacy.html" data-pv="1">PRIVACY</a>'+(IS_BETA?' <a class="pvl chl" href="../">Go to the regular game</a>':devOn()?' <a class="pvl chl" href="beta/">Try the beta</a>':'');   /* v3.75 */c.appendChild(pv)}}   /* v3.73: the privacy page */
+  if(hk){const c=document.createElement('div');c.className='card hbw stc';c.dataset.sg='HELP AND SHARING';c.innerHTML='<h3 class="sth">HELP AND SHARING</h3>';const v=[...R.querySelectorAll('p.sm')].find(p=>/^Version|^VERSION/i.test(p.textContent.trim()));(st||hk).after(c);c.appendChild(hk);if(v)c.appendChild(v);const pv=document.createElement('p');pv.className='sm pvp';pv.innerHTML='<a class="btn alt pvb" href="privacy.html" data-pv="1">PRIVACY</a>'+(IS_BETA?' <a class="pvl chl" href="../">Go to the regular game</a>':devOn()?' <a class="pvl chl" href="beta/">Try the beta</a>':'');   /* v3.75 */c.appendChild(pv)}}   /* v3.73: the privacy page */
  if(t==='lg'){const sv=[...R.querySelectorAll('.card h3')].find(h=>/SAVE$/.test(h.textContent.trim()));if(sv){const c=sv.parentNode,row=c.querySelector('.row');c.classList.add('stc');c.dataset.sg="THIS LEAGUE'S SAVE";sv.classList.add('sth');
    if(row&&!row.querySelector('input')){const by=s=>row.querySelector(s);const order=['[data-hs="acsv"]','[data-hs="ren"]','[data-hs="cpy"]','[data-bk="hubexp"]','[data-hs="del"]','[data-hs="delno"]'];order.forEach(s=>{const b=by(s);if(b)row.appendChild(b)});const del=by('[data-hs="del"]');if(del)del.classList.add('dgr')}}
   const up=R.querySelector('[data-hs="upg"]');const uc=up&&up.closest('.card');if(uc)R.appendChild(uc)}
@@ -174,14 +178,16 @@ function stgPretty(html,t,inGame){try{if(typeof document==='undefined')return ht
 document.addEventListener('click',e=>{try{const i=e.target.closest&&e.target.closest('.stI');if(i){const w=i.closest('.stw'),f=w&&w.querySelector('.stfull');if(f){f.hidden=!f.hidden;i.setAttribute('aria-expanded',String(!f.hidden))}return}
  const t=e.target.closest&&e.target.closest('.tgl');if(!t)return;const sp=t.previousElementSibling;if(!sp||!sp.classList.contains('tgo'))return;const bs=[...sp.children],on=bs.find(x=>stgTx(x)==='ON'),off=bs.find(x=>stgTx(x)==='OFF');
  const isOn=!on.classList.contains('alt');(isOn?off:on).click();const sync=()=>{try{if(t.isConnected)t.setAttribute('aria-checked',String(!on.classList.contains('alt')))}catch(x){}};sync();setTimeout(sync,0);setTimeout(sync,150)}catch(x){}});
-function hsSetBody(t,inGame){return stgPretty(hsSetBody0(t,inGame),t,inGame)}
-function hsSetBody0(t,inGame){
- const tab=h=>`<p class="sm tabnote">${sc(h)}</p>`;   /* v2.71 B4: one plain line per tab instead of a THIS PHONE chip on every row (every row on these tabs is a per-device setting with its own localStorage key) */
- /* v3.37: the in-game MENU > SETTINGS draws these same tabs (inGame: no account, cloud or maintenance cards, no screens that would leave the game) */
- if(t==='game')return tab('Everything on this tab is saved on this phone only.')+`<div class="stg">${[styRow(),spdRow(),kkRow(),uaRow(),ctRow(),styShow('dc',dcRow()),...(S?[styShow('dfx',dfxRow()),ofxRow(),styShow('dcall',dcallRow())]:[]),styShow('to',v24Row('to')),v24Row('ar'),v24Row('cn'),v24Row('ro'),styShow('dt',dtRow()),recRow(),pdaRow(),rtRow(),styShow('sn',v24Row('sn')),hlRow(),sqRow()].join('')}</div>${inGame?dfCard():''}`;   /* v3.41: PLAY STYLE first; a style only hides rows (sy.js) */
- if(t==='dev'&&inGame)return tab('The settings below are saved on this phone only.')+`<div class="stg">${[upRow(),zlRow()].join('')}</div>${OL.on&&G&&G.online?`<div class="stk"><button class="btn alt" data-rp="open">SEND REPORT</button></div>`:''}`;
- if(t==='disp')return tab('Everything on this tab is saved on this phone only.')+`<div class="stg">${[presRow(),flRow(),pvRow(),pcRow(),v24Row('hx'),afRow(),v24Row('cb'),thRow(),sndRow(),fxRow(),crowdRow(),musRow(),silRow(),bzRow()].join('')}</div>`;
- if(t==='dev')return`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}${daRow()}<div class="row"><button class="btn xs alt" data-cg="open">SAVES AND CODES</button></div></div>${tab('The settings below are saved on this phone only.')}<div class="stg">${[upRow(),zlRow()].join('')}</div><div class="stk">${shgBtns()}<div class="sm shgl">${sc('SEND A FRIEND THE LINK TO THE GAME.')}</div><button class="btn alt" data-hs="help">HOW TO PLAY</button><button class="btn alt" data-rp="open">SEND REPORT</button></div><p class="sm">${sc(`VERSION V${APP_VERSION}`)}</p>`;
+function hsSetBody(t,inGame){t=setKey(t);return stgPretty(hsSetBody0(t,inGame),t,inGame)}
+function hsSetBody0(t,inGame){t=setKey(t);
+ const st=a=>`<div class="stg">${a.join('')}</div>`;
+ if(t==='play')return st([styRow(),spdRow(),kkRow(),uaRow(),styShow('to',v24Row('to')),styShow('dt',dtRow()),v24Row('ar'),v24Row('cn')])+(inGame?dfCard():'');
+ if(t==='call')return st([ctRow(),styShow('dc',dcRow()),...(S?[styShow('dfx',dfxRow()),ofxRow(),rdRow(),styShow('dcall',dcallRow())]:[]),v24Row('ro'),styShow('sn',v24Row('sn'))]);
+ if(t==='scr')return st([presRow(),typeof bqRow==='function'?bqRow():'',flRow(),pvRow(),pcRow(),v24Row('hx'),afRow(),v24Row('cb'),thRow(),hlRow()]);
+ if(t==='snd')return st([sndRow(),fxRow(),crowdRow(),musRow(),silRow(),bzRow()]);
+ if(t==='acct')return`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}${daRow()}<div class="row"><button class="btn xs alt" data-cg="open">SAVES AND CODES</button></div></div>`;
+ if(t==='dev')return st([upRow(),zlRow(),fbRow(),rtRow(),pdaRow(),sqRow()])+(inGame?(OL.on&&G&&G.online?`<div class="stk"><button class="btn alt" data-rp="open">SEND REPORT</button></div>`:''):`<div class="stk">${shgBtns()}<div class="sm shgl">${sc('SEND A FRIEND THE LINK TO THE GAME.')}</div><button class="btn alt" data-hs="help">HOW TO PLAY</button><button class="btn alt" data-rp="open">SEND REPORT</button></div><p class="sm">${sc(`VERSION V${APP_VERSION}`)}</p>`);
+ if(t==='dvp')return st([recRow()])+(inGame?'':svuCard());
  return hsLgBody()}
 /* v2.79: UPDATE SAVES card (SETTINGS > DEVICE) */
 function svuCard(){let a;try{a=saveAudit()}catch(e){return''}
@@ -191,11 +197,12 @@ function svuCard(){let a;try{a=saveAudit()}catch(e){return''}
  else if(!n&&!a.bad)t='ALL '+a.n+' SAVE'+(a.n===1?' IS':'S ARE')+' UP TO DATE.';
  else t=(a.old?a.old+' of '+a.n+' saves':'Extra copies')+' can be brought up to date'+(kb>0?' (about '+kb+' kb freed)':'')+'. Same leagues, same teams, same records. Nothing about how a league plays changes.'+(a.bad?' '+a.bad+' save'+(a.bad===1?' cannot':'s cannot')+' be read and are left alone.':'');
  return`<div class="card hbw"><h3>SAVE MAINTENANCE</h3><p class="sm">${sc(t)}</p><div class="stk"><button class="btn alt" data-hs="svup"${SVU.busy||(!n)?' disabled':''}>UPDATE SAVES</button></div></div>`}
-function openSetIf(){try{if($('gset').classList.contains('on')&&HS.set==='dev')$('gset').innerHTML=hsSetBody('dev')}catch(e){}}
+function openSetIf(){try{if($('gset').classList.contains('on')&&(HS.set==='dev'||HS.set==='acct'))$('gset').innerHTML=hsSetWrap(HS.set,false,'data-setc')}catch(e){}}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-setc]');if(b){hsSetTab(b.dataset.setc);try{const s=$('gset');if(s)s.scrollTop=0}catch(x){}}}catch(x){}});
 function openSet(){
- if(!hsSetTabs().some(x=>x[0]===HS.set))HS.set='game';
- $('gset').innerHTML=hsSetBody(HS.set);
+ HS.set=setKey(HS.set||'play');if(!hsSetTabs().some(x=>x[0]===HS.set))HS.set='play';
+ $('gset').innerHTML=hsSetWrap(HS.set,false,'data-setc');   /* v4.38: the category rail */
  show('gset')}
-function hsSetTab(k){if(!hsSetTabs().some(x=>x[0]===k))return;HS.set=k;HS.ren=false;HS.del=false;HS.upg=false;openSet()}
+function hsSetTab(k){k=setKey(k);if(!hsSetTabs().some(x=>x[0]===k))return;HS.set=k;HS.ren=false;HS.del=false;HS.upg=false;openSet()}
 /* v3.84: PRIVACY is in SETTINGS > DEVICE > HELP (not on HOME). It opens in the same window (its big BACK TO THE GAME button at the top comes back); the league is saved first. */
 document.addEventListener('click',e=>{try{const a=e.target.closest&&e.target.closest('[data-pv]');if(a){try{saveNow()}catch(x){}}}catch(x){}},true);

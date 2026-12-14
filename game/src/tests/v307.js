@@ -74,7 +74,7 @@ async function game(index,seed,o){o=o||{};
   ok(pp.G().mode==='over'&&errs.length===0,'6: DEFENSE ONLY on ADVANCED runs to the end, no errors ('+Object.keys(seen).length+' schemes seen: '+Object.keys(seen).join(',')+') '+errs.slice(0,2));try{w.close()}catch(e){}}
  /* 7: the screen: setting row, the cards, the info button and panel */
  {const E=start(IDX,7),{pp,w,errs}=E,doc=w.document,S=pp.S();
-  pp.pzSet();const row=doc.querySelector('[data-dfx]');ok(!!row&&doc.querySelectorAll('[data-dfx]').length===2,'7: SETTINGS has the DEFENSE PLAYBOOK row with BASIC and ADVANCED');
+  pp.pzSet();{const _c=doc.querySelector('#pzs [data-pzt=call]');if(_c)_c.click()}const row=doc.querySelector('[data-dfx]');ok(!!row&&doc.querySelectorAll('[data-dfx]').length===2,'7: SETTINGS has the DEFENSE PLAYBOOK row with BASIC and ADVANCED');
   doc.querySelector('[data-dfx="advanced"]').click();ok(S.dfx==='advanced','7: ADVANCED sets S.dfx');doc.querySelector('[data-dfx="basic"]').click();ok(S.dfx==='basic','7: BASIC sets it back');
   const cards=()=>doc.querySelectorAll('#dcs .dcx').length;
   pp.setDefcall(true);pp.dcAsk(false);ok(cards()===(pp.DEF_BASIC?pp.DEF_BASIC.length:14),'7: CALL YOUR DEFENSE shows the BASIC cards ('+cards()+')');

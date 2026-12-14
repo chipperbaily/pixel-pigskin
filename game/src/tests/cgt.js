@@ -119,7 +119,7 @@ async function mkEnv(o){o=o||{};
  env.msg=()=>env.txt('#cgmsg');
  /* the screen: view, heading, buttons, typed text, disabled buttons (the message line is compared separately) */
  env.scr=()=>JSON.stringify({on:!!env.$('#cg.on'),h:env.txt('#cg h1'),b:[...w.document.querySelectorAll('#cg [data-cg]')].map(b=>b.dataset.cg+':'+(b.dataset.id||'')+(b.disabled?'!':'')),i:(env.$('#cgin')||{}).value||null,v:env.pp.cloudInfo().view});
- env.home=tab=>{env.pp.openMenu();if(tab==='help'){env.pp.HS.set='dev';env.pp.HS.home=true;env.pp.openSet()}else{env.pp.HOME.tab=tab;env.pp.renderHome()}};   /* v2.53: the CLOUD SAVE button is in SETTINGS > DEVICE */
+ env.home=tab=>{env.pp.openMenu();if(tab==='help'){env.pp.HS.set='acct';env.pp.HS.home=true;env.pp.openSet()}else{env.pp.HOME.tab=tab;env.pp.renderHome()}};   /* v2.53: the CLOUD SAVE button is in SETTINGS > DEVICE */
  env.open=()=>{env.home('help');env.tap('#gset [data-cg=open]')};
  env.league=(name,mod)=>{const pp=env.pp;pp.lgNew(pp.lgMake(name,'NFL'),1);const S=pp.S();if(mod)mod(S);pp.saveNow();return S.id};
  env.reset=()=>{env.pp.setSpeed&&0;w.localStorage.clear();env.db.clear();env.ctl.mode='ok';env.ctl.now=T0;env.ctl.srv=null;env.ctl.fast=0;env.log.writes.length=0;env.log.reads.length=0;env.auth.currentUser=null};

@@ -135,7 +135,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  ok(bl.pB>bl.p0+.05&&bl.pG<=bl.p0+.001,'a BLITZ HAPPY opponent sends extra rushers more often ('+bl.p0.toFixed(3)+' -> '+bl.pB.toFixed(3)+'); GROUND AND POUND leans to zone ('+bl.pG.toFixed(3)+')');
  ok(bl.lean[0]===1.5&&bl.lean[1]===1.5,'the lean is x1.5 at full blitz and x1.5 for zone at blitz -1 (small: x1.1 for GROUND AND POUND)');
  /* 6. the SETTINGS row SCOUTING NOTE */
- const rows=await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('ST',1);pp.HS.set='game';pp.openSet();const g=document.getElementById('gset');return{sn:!!g.querySelector('.snw [data-v24=sn1]'),n:g.querySelectorAll('.stw').length}});
+ const rows=await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('ST',1);pp.HS.set='call';pp.openSet();const g=document.getElementById('gset');return{sn:!!g.querySelector('.snw [data-v24=sn1]'),n:g.querySelectorAll('.stw').length}});
  ok(rows.sn,'SETTINGS has the SCOUTING NOTE ON / OFF row');
  ok(p.errs.length===0,'no page errors '+p.errs.slice(0,2));
  await ctx.close();await b.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})();
