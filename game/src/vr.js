@@ -51,6 +51,12 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+ ['4.51',['MOTION is shorter: your slot moves about 3 yards, so the defense still shows man or zone and your next play keeps its spacing.']],
+ ['4.50',['Behind the scenes: the game\'s biggest files are split into smaller pieces. Nothing should look or play differently.']],
+ ['4.49',['New: MOTION (key M), above CHECK before the snap. Your slot receiver jogs across the formation. If a defender follows him, it\'s probably man; if the defense shifts, zone. Then use CHECK > SWAP. Not in online games.']],
+ ['4.48',['Smarter routes on SMASH and FLOOD plays: against two deep safeties the corner route flattens under them, and against one deep safety the FLOOD out route settles in the open spot.']],
+ ['4.47',['Play pictures now fit the whole play: no more routes or numbers cut off at the edges.','CALL A PLAY uses the big playbook cards, with the FORMATION / CONCEPT / FAVS / MINE filters at ADVANCED.','Defense card names are readable, the info screen keeps its buttons on screen, and the install card no longer pushes HOME off a sideways phone.','Defenders chasing from behind close a little faster, and a bend-but-don\'t-break defense no longer plays PREVENT early in the game.']],
+ ['4.46',['Behind the scenes: every setting now lives in one list. Your settings and the SETTINGS screen stay exactly as they were.']],
  ['4.45',['Messages take turns: banners, field words, tips and notes no longer pile on top of each other, and a note waits until the play-call sheet closes.']],
  ['4.44',['Smarter deep routes: on four-verticals style plays, an inside receiver reads the safeties 8 yards out. Against one deep safety his go route bends away from him; against two it splits them.']],
  ['4.43',['Behind the scenes: the game now announces each football moment, and the sounds and pop-up words listen for it. Nothing should look or sound different.']],

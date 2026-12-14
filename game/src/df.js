@@ -347,7 +347,8 @@ function alignDef(){
    const i=two[Math.min(two.length-1,G.chc|0)];if(i!=null){const d=all[i],s=Math.sign(by-d.y)||1,y0=d.y;   /* he never lands on a teammate: 6 yd, else 4, else no cheat */
    for(const dy of[CHEAT_IN,CHEAT_IN-2]){const ny=clamp(y0+s*dy,1.5,38.5);if(all.every(e=>e===d||Math.hypot(e.x-d.x,e.y-ny)>=1.5)){d.y=d.y0=ny;G.chz=i;G.chDy=ny-y0;G.chD=d;break}}}}}
  if(D.nw)sepDef(all);
- try{tlAlign(D,all,l,bd)}catch(e){}}   /* v4.11: the blitz tell / bluff walk-up and the safety clue (tl.js), after the spacing */
+ try{tlAlign(D,all,l,bd)}catch(e){}
+ try{motReapply()}catch(e){}}   /* v4.48: after a CHECK > SWAP the motion man and the defenders who moved stay on their motion spots (mo.js) */   /* v4.11: the blitz tell / bluff walk-up and the safety clue (tl.js), after the spacing */
 /* hand out the assignments at the snap of a pass */
 function assignDef(){
  const D=G.def;fitRoster(D);G.cover=[];G.zone=[];G.rush=[];G.bjs=null;

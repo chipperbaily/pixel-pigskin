@@ -10,7 +10,7 @@ const PC_RUN=1.3,PC_BREAK=1.45,PC_AIR=1,PC_EASE=4,PC_K='pixelPigskin.playcam',PC
 cam.z=1;cam.fx=50;cam.fy=20;
 let PC_CUR={z:1,ox:0,oy:0};
 const pcRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
-const pcOn=()=>{try{return localStorage.getItem(PC_K)!=='0'&&!pcRM()}catch(e){return true}};
+const pcOn=()=>{try{return sgv('playcam',1)!==0&&!pcRM()}catch(e){return true}};   /* v4.46: set.js */
 /* who carries the ball in game state g, or null */
 function pcCarrier(g){const p=g&&g.play;if(!p||g.mode!=='live')return null;if(p.phase==='ret'&&p.ret&&p.ret.car)return p.ret.car;if(p.runner&&p.phase!=='back'&&p.phase!=='jet'&&p.phase!=='done'&&p.phase!=='air')return p.runner;return null}
 /* the zoom this frame wants: {z, x, y} */
@@ -36,7 +36,7 @@ function pcApply(z,fx,fy){try{const els=[cv,cvF,cvT].filter(Boolean);if(!els.len
  const zz=Math.round(z*1000)/1000;if(PC_CUR.z===zz&&Math.abs(PC_CUR.ox-ox)<.5&&Math.abs(PC_CUR.oy-oy)<.5)return;
  for(const e of els){e.style.transformOrigin=ox.toFixed(1)+'px '+oy.toFixed(1)+'px';e.style.transform='scale('+zz+')'}PC_CUR={z:zz,ox,oy}}catch(e){}}
 /* SETTINGS > DISPLAY */
-function pcRow(){const on=(()=>{try{return localStorage.getItem(PC_K)!=='0'}catch(e){return true}})();
+function pcRow(){const on=sgv('playcam',1)!==0;
  return stRow('pcw','PLAY CAM',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-pcam="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Zooms in and follows the ball carrier during plays.'+(pcRM()?' off while your device asks for reduced motion.':''))}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pcam]');if(!b)return;const on=b.dataset.pcam==='1';try{localStorage.setItem(PC_K,on?'1':'0')}catch(x){}if(!on){cam.z=1;pcApply(1)}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pcam]');if(!b)return;const on=b.dataset.pcam==='1';ssv('playcam',on?1:0);if(!on){cam.z=1;pcApply(1)}
  const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){}});

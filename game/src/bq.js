@@ -13,8 +13,8 @@
    Pass aim is a slingshot: drag DOWN to throw UP the field, right to throw left (the same yards of reach as aimLanding). Run steering is left / right. ---------- */
 const BQ_BACK=13,BQ_HGT=6.5,BQ_PITCH=12,BQ_WIDE=21,BQ_LOSY=.60,BQ_FARY=.14,BQ_FAR=38,BQ_K='pixelPigskin.bqcam',BQ_FH=2.05,BQ_HIT=40;
 const BQ={x:0,lat:0,F:1,cy0:0,cw:0,ch:0,c:1,s:0,t:0,init:false,a0:null,r0:null,fig:{},nfig:0,draws:0,g:null};
-const bqPref=()=>{try{return localStorage.getItem(BQ_K)==='behind'}catch(e){return false}};
-function bqSet(v){try{localStorage.setItem(BQ_K,v?'behind':'side')}catch(e){}bqSync()}
+const bqPref=()=>sgv('bqcam','side')==='behind';   /* v4.46: set.js */
+function bqSet(v){ssv('bqcam',v?'behind':'side');bqSync()}
 const bqLat=y=>(y-20)*FLFW/40,bqY=l=>l*40/FLFW+20;
 /* v4.28: also in the TRAINING ROOM (owner: the BEHIND QB button did nothing there); FLIP SIDES is DEFENSE ONLY, still side view */
 function bqOn(){try{if(!G)return false;const on=G.mode==='presnap'?(BQ.lon=bqPref()):(BQ.lon==null?bqPref():BQ.lon);   /* a change takes effect at the next snap */

@@ -1,7 +1,7 @@
 /* v3.90 REFACTOR stage 1: the game step is in eng.js (gameStep), update() in p4.js = watchers, gameStep, camera and effects; a seeded game pair vs v3.89 is identical (league, exhibition, DEFENSE ONLY). usage: node v390.js */
 const fs=require('fs'),one=require('./pair.js');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
 const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/home/claude/base/v389.html';
-const src=fs.readFileSync(NEW,'utf8'),eng=fs.readFileSync('/home/claude/pp/eng.js','utf8'),p4=fs.readFileSync('/home/claude/pp/p4.js','utf8');
+const src=fs.readFileSync(NEW,'utf8'),eng=fs.readFileSync('/home/claude/pp/eng.js','utf8'),p4=['p4-draw','p4-park','p4-play','p4-bnr','p4-loop','p4'].map(f=>require('fs').readFileSync('/home/claude/pp/'+f+'.js','utf8')).join('')   /* v4.50: p4.js is six files */;
 ok(/APP_VERSION="(?:3\.9\d|[4-9]\.\d\d)"/.test(src)&&/function gameStep\(dt\)/.test(src),'0: version 3.90+, gameStep is in the page');
 ok(!/document\.|getElementById|\bcx\.|ctx\.|\bcam\b|\bfx\b/.test(eng.replace(/\/\*[\s\S]*?\*\//g,'')),'1: eng.js touches no page, canvas, camera or effects');
 const u=p4.slice(p4.indexOf('function update(dt)'),p4.indexOf('let last=0;'));ok(/gameStep\(dt\)/.test(u)&&!/updateLive|updateKick|parkStep|G\.roP/.test(u),'2: update() calls gameStep and holds no game-state code');

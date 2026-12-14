@@ -23,7 +23,7 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
  /* the call sheet */
  await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('READS',0);pp.openExh();document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2)});
  const cs=async()=>p.evaluate(()=>{const pp=window.__pp,S=pp.S();pp.openCalls();const i=S.plays.findIndex(q=>q.name==='CORNER POST');const tab=[...document.querySelectorAll('#pcs [data-a="tab"]')].find(x=>x.dataset.t==='ALL');if(tab)tab.click();
-  const card=document.querySelector('#pcs [data-g][data-p="'+i+'"]');   /* the grid card, not a SUGGESTED one with the same index */if(card)card.click();const cv=document.querySelector('#pcs canvas[data-gi="'+i+'"]');
+  const card=document.querySelector('#pcs [data-g][data-p="'+i+'"]');   /* the grid card, not a SUGGESTED one with the same index */if(card)card.click();const cv=document.querySelector('#pcs canvas[data-gi="'+i+'"],#pcs canvas[data-gb="'+i+'"]');   /* v4.47: the big card's canvas is data-gb */
   let px=0;if(cv){const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;for(let k=0;k<d.length;k+=4){if(d[k]===0x1b&&d[k+1]===0x2a&&d[k+2]===0x44)px++}}
   const ln=document.querySelector('#pcs .roln');return{i,card:!!card,px,line:ln?ln.textContent:null}});
  const on=await cs();await p.waitForTimeout(200);await p.screenshot({path:'/tmp/v404_calls.png'});
@@ -39,6 +39,6 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
  ok(!d.e,'9: CASUAL pre-snap draws the read marks with no error '+(d.e||''));
  ok(!errs.length,'10: no page errors '+errs.slice(0,2).join(' | '));
  await b.close();
- const hs=fs.readFileSync('/home/claude/pp/hs.js','utf8'),hp=fs.readFileSync('/home/claude/pp/hp.js','utf8');ok(/v24Row\('ro'\)/.test(hs)&&/label:'SHOW READ ORDER',cur:1/.test(hp),'11: SETTINGS > GAME has SHOW READ ORDER, ON by default');
+ const hs=fs.readFileSync('/home/claude/pp/hs.js','utf8'),hp=fs.readFileSync('/home/claude/pp/hp.js','utf8');const sj=fs.readFileSync('/home/claude/pp/set.js','utf8');ok(/v24Row\('ro'\)/.test(hs+sj)&&/label:'SHOW READ ORDER',cur:1/.test(hp),'11: SETTINGS > GAME has SHOW READ ORDER, ON by default (v4.46: the row is listed in set.js)');
  if(fs.existsSync(OLD)&&(process.env.OLD||process.env.PAIRS)){   /* v4.05 changed BASIC on purpose: this pair holds only for its own build; give OLD= (or PAIRS=1) to pair two builds */let same=true,why='';for(const k of['league','exh','dfo']){const a=one(OLD,4242,k),bb=one(NEW,4242,k);for(const f of['me','op','log','draws','st'])if(a[f]!==bb[f]){same=false;why+=k+'.'+f+' '}}ok(same,'12: a seeded pair vs v4.03 (league, exhibition, DEFENSE ONLY) is identical: screen only '+why)}
  console.log(`\nv404: ${n-fails}/${n} passed`);process.exit(fails?1:0)})().catch(e=>{console.log('ERR',e);process.exit(1)});

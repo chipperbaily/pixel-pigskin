@@ -35,7 +35,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  ok(r.dev&&/You can turn these off\./.test(r.devTxt)&&/Saved on this device\./.test(r.devTxt),'7: DEVICE has the FEEDBACK BUTTON and the help-improve heading line');
  ok(r.call,'8: PLAY CALLING has the offense and defense playbook levels');
  ok(/PLAY CALLING/.test(r.pz)&&!/ACCOUNT/.test(r.pz)&&r.pzScr,'9: MENU > SETTINGS uses the same rail; SCREEN has CAMERA ('+r.pz+')');
- ok(/>OFFENSE</.test(r.top0)&&/>DEFENSE</.test(r.top0)&&/>OPTIONS</.test(r.top0)&&!/bkfold/.test(r.top0),'10: PLAYBOOK top bar: OFFENSE, DEFENSE, OPTIONS (v4.40)');
+ ok(/>OFFENSE</.test(r.top0)&&/>DEFENSE</.test(r.top0)&&/>OPTIONS( [+−])?</.test(r.top0)&&!/bkfold/.test(r.top0),'10: PLAYBOOK top bar: OFFENSE, DEFENSE, OPTIONS (v4.40)');
  ok(/data-ofx="SIMPLE"/.test(r.topO)&&/data-ofx="ADVANCED"/.test(r.topO)&&/DESIGNER/.test(r.topO)&&!/data-dfx/.test(r.topO),'11: OFFENSE unfolds SIMPLE / BASIC / ADVANCED / DESIGNER');
  ok(/data-dfx="basic"/.test(r.topD)&&/data-dfx="advanced"/.test(r.topD)&&/KEY/.test(r.topD)&&!/data-ofx/.test(r.topD),'12: on DEFENSE, OPTIONS unfolds BASIC / ADVANCED / KEY');
  ok(/>FORMATION ▾</.test(r.pf0)&&/>CONCEPT ▾</.test(r.pf0)&&/FAVS/.test(r.pf0)&&/MINE/.test(r.pf0)&&!/data-pf="ty:SCREEN"/.test(r.pf0),'13: one filter row, no type row');

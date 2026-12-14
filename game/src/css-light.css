@@ -1,0 +1,95 @@
+/* ===== LIGHT THEME (menus only). html.lt is set from the THEME setting (device key pixelPigskin.theme). The game screen (#app.gm), the kick screen, the play designer and every canvas keep their own look. ===== */
+html.lt{--L-bg:#efe9dc;--L-bg2:#e4dcc8;--L-card:#fbf8f1;--L-row:#f3eee2;--L-hi:#fff3b0;--L-line:#a89c80;--L-line2:#cfc5ad;--L-ink:#1b2236;--L-mut:#545c70;--L-acc:#8a3b12;--L-sel:#1b2a4f;--L-selt:#fff;--L-good:#157a3e;--L-bad:#b3261e;--L-pip:#d6cdb8;--L-pipf:#1f9d55;--focus:#1b5fd1}
+html.lt #app:not(.gm){--c-page:var(--L-bg);--c-panel:var(--L-bg2);--c-card:var(--L-card);--c-row:var(--L-row);--c-line:var(--L-line);--c-text:var(--L-ink);--c-mut:var(--L-mut);--c-head:var(--L-ink);--c-lab:var(--L-mut)}   /* v3.80: the light theme's heading and label colors (the hub rating numbers, the settings group headings and the (i) buttons were 1.1 to 1.8 to 1 on cream) */
+html.lt,html.lt body{background-color:var(--L-bg)}
+html.lt #app:not(.gm){background:var(--L-bg);box-shadow:none;color:var(--L-ink)}
+/* screens and overlays */
+html.lt #app:not(.gm) .screen{background:var(--L-bg);color:var(--L-ink)}
+html.lt #app:not(.gm) .screen.ovp,html.lt #app:not(.gm) .ovp{background:var(--L-bg)!important}
+html.lt #app:not(.gm) h1{color:var(--L-acc);text-shadow:.08em .08em 0 #e2c9a8}
+html.lt #app:not(.gm) :is(h3,h4,.dv h4,.hbt,.hbc b,.stg .stt,.czs h4,.czgh,.sdt.hot h3,.bkdef h4,#dcs .dcl h4,#hp .hpt h4,#menu .hpt h4,.glt th,.rryh,.rrch,.czsh-t,.bkn,.now,.slot b,.hbl b,.hbgo,.czchg,.czch em,.czed em,.czed b,.czp b,.lgkey dt,.rrp,.spdv,.dv tr.ld td:first-child){color:var(--L-acc)}
+html.lt #app:not(.gm) :is(p,.sm,.stp,.lgkey,.dckey,.dctx,.czp,.czlb,.czgs,.czt small,.czsw b,.czsh-t small,.hbln small,.hbm .vs,.spde,#top small,.rryl,.dv td:nth-child(n+2),.glt td,.bkd span,.bkn.dim,.dcc span,#mver){color:var(--L-mut)}
+html.lt #app:not(.gm) :is(.dv td,.glt td:first-child,.sdc td,.czt b,.czur b,.rryl b,.bkc b,.bkd b,#dcs .btn.dcc b,.rrn,.rro b,.rrbig b){color:var(--L-ink)}
+html.lt #app:not(.gm) .stp.gold{color:var(--L-acc)}
+html.lt #app:not(.gm) .win,html.lt #app:not(.gm) .sdc .win,html.lt #app:not(.gm) .rrc.u,html.lt #app:not(.gm) #cg .good,html.lt #app:not(.gm) .cgcode{color:var(--L-good)}
+html.lt #app:not(.gm) .lose,html.lt #app:not(.gm) .sdc .lose,html.lt #app:not(.gm) .rrc.d,html.lt #app:not(.gm) .hbinj{color:var(--L-bad)}
+html.lt #app:not(.gm) .rrc.u u{border-bottom-color:var(--L-good)}html.lt #app:not(.gm) .rrc.d u{border-top-color:var(--L-bad)}
+html.lt #app:not(.gm) .rrc.z{color:var(--L-mut)}
+/* inline colours written by the game (yellow notes, white values, red alerts) */
+html.lt #app:not(.gm) [style*="color:#ffd400"]{color:var(--L-acc)!important}
+html.lt #app:not(.gm) [style*="color:#fff"]:not([style*="color:#ffd"]):not([style*="background"]){color:var(--L-ink)!important}
+html.lt #app:not(.gm) [style*="color:#ff6b6b"],html.lt #app:not(.gm) [style*="color:#ff9f43"]{color:var(--L-bad)!important}
+html.lt #app:not(.gm) textarea[style],html.lt #app:not(.gm) textarea{background:var(--L-card)!important;color:var(--L-ink)!important;border-color:var(--L-line)!important}
+/* cards, rows, panels */
+html.lt #app:not(.gm) :is(.card,.dv,.slot,.hbh,.sdt,.czs,.lgkey,.dckey,.bkd,.bkc,#dcs .btn.dcc,.btn.pc,.czch,.czed,.czt,#xp .xpc,#pzs .xpc,.rrw){background:var(--L-card);border-color:var(--L-line);color:var(--L-ink);box-shadow:none}
+html.lt #app:not(.gm) :is(.czt,.czch,.czed){box-shadow:0 0 0 2px var(--L-line)}
+html.lt #app:not(.gm) .rrw{border-color:var(--L-line2)}
+html.lt #app:not(.gm) .rrw:hover,html.lt #app:not(.gm) .rrw:focus-visible{border-color:var(--L-ink)}
+html.lt #app:not(.gm) .rrw.hurt,html.lt #app:not(.gm) .rrhurt{border-color:var(--L-bad)}
+html.lt #app:not(.gm) .rrcard{border-color:var(--L-acc)}
+html.lt #app:not(.gm) .rrcr{border-top-color:var(--L-line2)}
+html.lt #app:not(.gm) .sdt.hot{border-color:var(--L-acc)}
+html.lt #app:not(.gm) .sdt h3{background:var(--L-row);color:var(--L-ink)}
+html.lt #app:not(.gm) .sdc th{color:var(--L-mut);border-bottom-color:var(--L-line)}
+html.lt #app:not(.gm) .sdc td{border-bottom-color:var(--L-line2)}
+html.lt #app:not(.gm) .sdc .rk{color:var(--L-mut)}
+html.lt #app:not(.gm) :is(.sdc tr.me td,.sdc tr.nx td,.me){background:var(--L-hi)}
+html.lt #app:not(.gm) .sdc tr.me td{color:var(--L-ink)}
+html.lt #app:not(.gm) .sdc .sw{box-shadow:0 0 0 2px #0003}
+html.lt #app:not(.gm) .czl{background:var(--L-bg);border-bottom-color:var(--L-line)}
+html.lt #app:not(.gm) .bkbar{background:var(--L-bg2);border-top-color:var(--L-line)}
+html.lt #app:not(.gm) :is(.bkc.on,.czch.on,#dcs .btn.dcc.on,.btn.pc.on){background:var(--L-hi);border-color:var(--L-ink);box-shadow:0 0 0 2px var(--L-ink)}
+/* pips, stars */
+html.lt #app:not(.gm) .pips s{background:var(--L-pip)}html.lt #app:not(.gm) .pips s.f{background:var(--L-pipf)}
+html.lt #app:not(.gm) .rrst .f{fill:#e0a400}html.lt #app:not(.gm) .rrst .e{fill:var(--L-pip)}
+/* buttons: yellow = act keeps its yellow, with an ink edge so it stands off the paper */
+html.lt #app:not(.gm) .btn{box-shadow:0 .25em 0 var(--L-ink);outline:2px solid var(--L-ink);outline-offset:-2px}
+html.lt #app:not(.gm) .btn.alt,html.lt #app:not(.gm) .btn[aria-pressed="false"]:not(.alt),html.lt #app:not(.gm) .btn.sel.alt:not([aria-pressed="true"]){background:var(--L-card);color:var(--L-ink);box-shadow:0 .25em 0 var(--L-line);outline-color:var(--L-line)}
+html.lt #app:not(.gm) :is(.btn[aria-pressed="true"],.btn.sel,.btn.xs.on,.stw .btn.xs:not(.alt):not([data-dl]):not([data-a]),.czs .btn.xs:not(.alt),.xpc .row .btn.xs:not(.alt),.bktool .btn.on){background:var(--L-sel);color:var(--L-selt);box-shadow:0 .25em 0 #0b1226;outline-color:var(--L-sel)}
+html.lt #app:not(.gm) .btn.buy .gn{color:var(--L-good)}
+html.lt #app:not(.gm) .btn.buy:not(:disabled){color:var(--L-ink)}
+html.lt #app:not(.gm) .btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+html.lt #app:not(.gm) .btn.hbli{background:var(--L-card);color:var(--L-ink);box-shadow:0 .25em 0 var(--L-line);outline-color:var(--L-line)}
+html.lt #app:not(.gm) .hbbd.good{background:var(--L-good)}html.lt #app:not(.gm) .hbbd:not(.good),html.lt #app:not(.gm) .rrout{background:var(--L-bad)}
+html.lt #app:not(.gm) .sb{background:var(--L-card);color:var(--L-ink);box-shadow:0 0 0 2px var(--L-line)}
+html.lt #app:not(.gm) .sb.on{background:var(--L-sel);color:var(--L-selt);box-shadow:0 0 0 2px var(--L-sel)}
+html.lt #app:not(.gm) .tb{background:var(--L-card);color:var(--L-ink);border-color:var(--L-line)}html.lt #app:not(.gm) .tb.on{background:var(--L-hi);border-color:var(--L-ink)}
+/* inputs */
+html.lt #app:not(.gm) :is(input:not([type=color]):not([type=range]),select,#cg input){background:var(--L-card);color:var(--L-ink);border-color:var(--L-line)}
+html.lt #app:not(.gm) .spdr::-webkit-slider-runnable-track{background:var(--L-pip);border-color:var(--L-ink)}
+html.lt #app:not(.gm) .spdr::-webkit-slider-thumb{border-color:var(--L-ink)}
+html.lt #app:not(.gm) .spdr::-moz-range-track{background:var(--L-pip);border-color:var(--L-ink)}
+/* the shell: header, nav rail, sub-tabs */
+html.lt #app.sh:not(.gm){--nbg:var(--L-bg2);--nln:var(--L-line);--nmu:var(--L-mut);--ny:var(--L-acc)}
+html.lt #app.sh:not(.gm) #shell{background:var(--L-bg)}
+html.lt #app:not(.gm) #view{background:var(--L-bg)}
+html.lt #app:not(.gm) #top{background:var(--L-card)}
+html.lt #app:not(.gm) #top b{color:var(--L-ink)}
+html.lt #app:not(.gm) #top .cr{background:var(--L-hi);color:var(--L-ink)}
+html.lt #app:not(.gm) #nav button{color:var(--L-mut)}
+html.lt #app:not(.gm) #nav button.on{background:#d9cfb6;color:var(--L-ink)}html.lt #app:not(.gm) #nav button.on::before{background:var(--L-ink)}
+html.lt #app:not(.gm) #sub{background:var(--L-card)}
+html.lt #app:not(.gm) #sub button{color:var(--L-mut)}
+html.lt #app:not(.gm) #sub button.on{background:#d9cfb6;color:var(--L-ink);box-shadow:inset 0 -4px 0 var(--L-ink)}
+html.lt #app:not(.gm) :is(.abar,#hp .hpbar,#dcs .dcbar,#hp .hph,.pch){background:var(--L-bg2);border-color:var(--L-line)}
+/* sheets */
+html.lt #app:not(.gm) .czbg{background:rgba(40,34,20,.55)}
+html.lt #app:not(.gm) .czsheet{background:var(--L-card);border-color:var(--L-ink);color:var(--L-ink)}
+/* previews keep the turf; a thin ink frame */
+html.lt #app:not(.gm) :is(.czpv,.czrc){border-color:var(--L-ink)}
+html.lt #app:not(.gm) .czsw{color:var(--L-ink)}
+html.lt #app:not(.gm) .czsw i,html.lt #app:not(.gm) .czbig{box-shadow:0 0 0 2px var(--L-card),0 0 0 4px var(--L-ink)}
+html.lt #app:not(.gm) .czpal button{box-shadow:0 0 0 2px var(--L-ink)}html.lt #app:not(.gm) .czpal button.on{box-shadow:0 0 0 2px var(--L-card),0 0 0 5px var(--L-ink)}
+html.lt #app:not(.gm) [style*="color:#4ee08a"]{color:var(--L-good)!important}
+/* v2.48 in light: poster text, divider rows */
+html.lt #app:not(.gm) .pos .pst{background:var(--L-bg2);color:var(--L-mut);border-bottom-color:var(--L-line)}
+html.lt #app:not(.gm) .pos :is(.pr,.pvs){color:var(--L-ink)}
+html.lt #app:not(.gm) .pos :is(.pq,.up b){color:var(--L-mut)}
+html.lt #app:not(.gm) :is(.btn.hbli,.rrw){background:transparent;border-color:var(--L-line2);box-shadow:none;outline:0}
+html.lt #app:not(.gm) .btn.hbli{border:0;background:rgba(27,34,54,.05)}
+html.lt #app:not(.gm) .rrw.hurt{box-shadow:inset 4px 0 0 var(--L-bad)}
+html.lt #app:not(.gm) :is(.btn.hbli,.rrw):hover{background:rgba(27,34,54,.1)}
+html.lt #app:not(.gm) .btn.hbli:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+/* in a game the bars around the 16:9 field stay dark */
+html.lt:has(#app.gm),html.lt:has(#app.gm) body{background-color:#070a12}
+

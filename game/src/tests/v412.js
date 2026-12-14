@@ -25,7 +25,7 @@ const NEW='/home/claude/pp/index.html';
  const r5=await p.evaluate(()=>{const pp=window.__pp;const f=pp.gameFacts({me:{name:'A'},op:{name:'B'},score:[7,3],half:'The defense adjusted at halftime: sitting on COMEBACKS with COVER 2.'});const f0=pp.gameFacts({me:{name:'A'},op:{name:'B'},score:[7,3]});return{h:f.half,h0:f0.half}});
  const ai=fs.readFileSync('/home/claude/pp/ai.js','utf8');
  ok(/COMEBACKS/.test(r5.h||'')&&r5.h0===null&&/half:typeof G\.htFact==='string'/.test(ai),'5: the recap facts carry the 2nd-half plan (G.htFact)');
- const src=fs.readFileSync('/home/claude/pp/p4.js','utf8');
+ const src=['p4-draw','p4-park','p4-play','p4-bnr','p4-loop','p4'].map(f=>require('fs').readFileSync('/home/claude/pp/'+f+'.js','utf8')).join('')   /* v4.50: p4.js is six files */;
  ok(/G\.tlD&&styCur\(\)==='casual'&&!\(typeof gpKick==='function'&&gpKick\(\)\)\)\{const d=G\.tlD;txt\('!'/.test(src),'6: the CASUAL ! over the defender showing blitz, pre-snap, not on a kick choice');
  ok(!errs.length,'7: no page errors '+errs.join(' | ').slice(0,200));
  await b.close();console.log(fails?`FAILED ${fails} of ${n}`:`PASS ${n}/${n}`);process.exit(fails?1:0)})();

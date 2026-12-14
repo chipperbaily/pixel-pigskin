@@ -22,6 +22,7 @@ const SIT_T=new Set(['hitch','curl','comeback']);
 /* called by routeStep each frame on a pass play (before he moves) */
 function orsStep(r,dt){try{const p=G.play;if(!p||p.type!=='pass'||r.route==='block'||r.route==='run')return;
  if(CHK_ON&&!r.chkd)orsChk(r);   /* D: coverage checks */
+ if(SF_ON&&!r.sfd)sfStep(r);   /* E: SMASH + FLOOD reads */
  /* B: the option route's read */
  if(r.route==='opt'&&OPT_ON&&!r.optBr&&r.pi>=r.path.length){r.optT=(r.optT||0)+dt;if(r.optT<OPT_PLANT)return;orsOptRead(r);return}
  /* A: sit in the hole */
@@ -37,7 +38,17 @@ function orsStep(r,dt){try{const p=G.play;if(!p||p.type!=='pass'||r.route==='blo
 const CHK_ON=true,CHK_D=8,CHK_MIS=.2,
  CHK_PLAYS=new Set(['FOUR VERTS','HEAVY SEAMS','SPLIT SEAMS','TIGHT VERTS','STACKS VERTS',
   'LEVELS','EMPTY DIG','MAX LEVELS','SPREAD MILLS','TWINS MILLS','MAX POST DIG','DAGGER',
-  'DOUBLE POST','2TE POSTS','STACK SHOT','HEAVY SHOT','CORNER POST','DBL WING DEEP','MAX SHOT','BUNCH L SHOT','TRIPS WHEEL','WIDE CROSS']);
+  'DOUBLE POST','2TE POSTS','STACK SHOT','HEAVY SHOT','CORNER POST','MAX SHOT','BUNCH L SHOT','TRIPS WHEEL','WIDE CROSS']);   /* v4.47 (Bots #118): DBL WING DEEP taken out (its two wing gos made it too good) */
+/* E: SMASH + FLOOD READS (v4.47, Bots #117). Each reads once at his break (route depth - .5 yd from where he lined up), only on these plays.
+   SMASH family: a corner vs TWO HIGH runs a flatter corner (SM_DX yd deeper over 9 wide; was 8): he lands under the half safety. One high: as drawn.
+   FLOOD family: a middle out (d 7-16) vs ONE HIGH and not in man runs out 5 yd and sits in the hole (sitHot: section A finds the spot within 2 yd). Else as drawn.
+   A disguised snap: he reads the shown look with chance SF_MIS (from G.rs, only then). r.sfBr: 'flatcorner' / 'sit'. */
+const SF_ON=true,SF_MIS=.2,SM_DX=4,SM_PLAYS=new Set(['SMASH','SPREAD SPOT','TRIPS SNAG']),FL_PLAYS=new Set(['FLOOD','TRIPS FLOOD','SAIL','BUNCH CORNER']);
+function sfStep(r){if(r.sfd)return;const pl=G.plUsed,i=G.recs.indexOf(r);if(!pl||i===3){r.sfd=1;return}
+ const sm=SM_PLAYS.has(pl.name)&&r.route==='corner',fl=FL_PLAYS.has(pl.name)&&r.route==='out'&&(r.rd|0)>=7&&(r.rd|0)<=16;if(!sm&&!fl){r.sfd=1;return}
+ const D=(r.rd|0)||10,x0=r.x0!=null?Math.min(r.x0,G.los):G.los;if(r.x-x0<D-.5)return;   /* at his break: depth is from where he lined up (a receiver off the ball starts 1 yd back; the Bots patch measured from the line, so his break at line+9 never reached line+9.5) */r.sfd=1;let d=G.def;if(G.look&&G.look!==G.def&&grn()<SF_MIS)d=G.look;const hi=(d&&d.hi)|0,mid=20+BD(),o=Math.sign(r.y-mid)||1;
+ if(sm){if(hi>=2){r.path.length=Math.min(r.pi,r.path.length);r.path.push({x:r.x+SM_DX,y:clamp(r.y+o*9,2,38)});r.cont=true;r.sfBr='flatcorner'}}
+ else if(hi<=1&&!orsMan(r)){r.path.length=Math.min(r.pi,r.path.length);r.path.push({x:r.x+.5,y:clamp(r.y+o*5,2,38)});r.cont=false;r.sitHot=true;r.sfBr='sit'}}
 function orsChk(r){if(r.chkd)return;if(r.cky0==null)r.cky0=r.y;const l=G.los;if(r.x-l<CHK_D)return;r.chkd=1;
  const i=G.recs.indexOf(r);if(i===3||(r.route!=='go'&&r.route!=='post'))return;const pl=G.plUsed;if(!pl||!CHK_PLAYS.has(pl.name))return;
  const mid=20+BD(),y0=o=>o.cky0!=null?o.cky0:o.y0,so=Math.sign(y0(r)-mid)||1;
@@ -86,7 +97,7 @@ function ckBack(){const o=G.ckOrig;if(!o)return;S.call=o.call;if(o.callN)S.callN
 /* v4.39 (owner: "don't need the back button on check. make it a toggle for the other 2 suggested plays"): the two suggestions that are not the called play, fixed when the CHECK opens on this down */
 function ckAlts(){try{if(G.ckAlt)return G.ckAlt;const base=G.ckOrig?(G.ckOrig.cs==='SUG'?sugIdx():G.ckOrig.ci):cdIdx();G.ckAlt=sugTop3().map(c=>c.i).filter(i=>i!==base).slice(0,2);return G.ckAlt}catch(e){return[]}}
 function ckDraw(){try{const b=document.getElementById('bChk'),m=document.getElementById('ckm');if(!b||!m)return;const on=GMD&&ckCan()&&!(typeof PC!=='undefined'&&PC.on)&&!(typeof UI!=='undefined'&&UI.scr&&UI.scr!=='game');   /* v4.11: not over the CALL A PLAY sheet or another screen */
- b.classList.toggle('hide',!on);b.classList.toggle('l',CBS==='l');b.classList.toggle('r',CBS!=='l');{const bt=G&&(G.ckFlip||G.ckRun||G.ckHot||G.ckSw>=0)?'CHECK *':'CHECK';if(b.textContent!==bt)b.textContent=bt}
+ b.classList.toggle('hide',!on);b.classList.toggle('l',CBS==='l');b.classList.toggle('r',CBS!=='l');{const bt=G&&(G.ckFlip||G.ckRun||G.ckHot||G.ckSw>=0||G.mot||G.motUsed)?'CHECK *':'CHECK';   /* v4.49: a motion counts as a check */if(b.textContent!==bt)b.textContent=bt}
  const op=on&&!!G.ckOpen;m.classList.toggle('hide',!op);m.classList.toggle('l',CBS==='l');m.classList.toggle('r',CBS!=='l');
  if(op){const sw=ckSwapNext(),swl=sw?'SWAP TO <span class="ckn">'+hmEsc(String(sw.name).toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()))+'</span>':'';const h=[['flip','FLIP',G.ckFlip],['run','RUN',G.ckRun],['hot','HOT',G.ckHot]].map(([k,t,a])=>`<button type="button" class="btn ${a?'':'alt'}" data-ck="${k}" aria-pressed="${!!a}">${t}</button>`).join('')+(sw?`<button type="button" class="btn ${G.ckSw>=0?'':'alt'} ckp" data-ck="swap" aria-pressed="${G.ckSw>=0}">${swl}</button>`:'');   /* v4.39 (owner: "the back button becomes a toggle for the other plays. call it something else"): BACK is SWAP: each tap goes to the next of the other two suggested plays, then back to your call; it names the play the next tap gives */if(m._h!==h){m.innerHTML=h;m._h=h}}else m._h=''}catch(e){}}   /* v4.28: rewrite only when it changes (it ran every frame, so a tap's press and release landed on different buttons and nothing happened) */
 /* the orange tip line after a HOT conversion (CASUAL, once) */

@@ -1,0 +1,233 @@
+/* ===== v2.06 UI step 6 part A: the game screen. The field fills the window under a short DOM banner (score, clock, PAUSE, down and distance); one big corner button on the offense's side; the PLAYS and PAUSE sheets. Atkinson Hyperlegible (latin 400 and 700, embedded above). All of it sits inside the safe areas (--pt --pr --pb --pl set by fit()). Not for menus (#app.mn) or the designer. ===== */
+#app.gm{box-shadow:none;font-size:16px;background:#000;--k:.9;--kb:1;--bh:31px;--pt:0px;--pr:0px;--pb:0px;--pl:0px;--pbg:rgba(8,13,28,.93);--tx1:#fff;--lab:#a9b9e6;--y:#ffd400;--bt:#ffd400;--btx:#10142a;--bb:#1a2547;--bbx:#fff}
+#app:not(.gm) :is(#gh,#bPlay,#bFlag,#cc,#gpl,#gpz,#pbp){display:none!important}
+#app.gm #c,#app.gm #cfg,#app.gm #ctp{position:absolute;left:0;top:var(--ct,var(--bh));width:100%;height:var(--ch,calc(100% - var(--bh)))}
+#cbg{display:none;pointer-events:none}#app.gm #cbg{display:block;position:absolute;left:0;width:100%}#cfg,#ctp{pointer-events:none}#cfg{image-rendering:auto}#app:not(.gm) #cfg,#app:not(.gm) #ctp{display:none}#app.ds #cfg{display:block;position:absolute;left:0;top:0;width:100%;height:100%}
+.gh,.gh *,#bPlay,.shb,.shb *{font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0}
+.gh{position:absolute;left:0;right:0;top:0;height:var(--bh);display:flex;align-items:center;justify-content:space-between;gap:calc(10px*var(--k));padding:var(--pt) calc(var(--pr) + 8px) 0 calc(var(--pl) + 8px);background:var(--pbg);color:var(--tx1);font-size:calc(18px*var(--k))}
+.gh.u1{box-shadow:inset 0 -3px 0 #ffb52e}.gh.u2{box-shadow:inset 0 -3px 0 #ff5a5a}
+.gh .bsc{display:flex;align-items:center;gap:calc(8px*var(--k));flex:1 1 0;min-width:0}
+.gh .ch{display:block;flex:none;width:calc(10px*var(--k));height:calc(22px*var(--k));border:2px solid #fff;background:#888}
+.gh .ab{font-size:calc(14px*var(--k)*1.1)}
+.gh .n{font-size:calc(21px*var(--k));font-variant-numeric:tabular-nums;min-width:2ch;text-align:right;margin-right:calc(8px*var(--k))}
+.gh .n.us{color:var(--y)}
+.gh .bmid{display:flex;align-items:center;gap:calc(22px*var(--k));flex:none}
+.gh .bck{display:flex;align-items:center;gap:calc(10px*var(--k));background:#000;padding:calc(3px*var(--k)) calc(14px*var(--k));--clk:#fff;color:var(--clk)}
+.gh .bck .lab{color:var(--lab);font-size:calc(14px*var(--k))}
+.gh .bck .t{font-size:calc(28px*var(--k));line-height:.9;font-variant-numeric:tabular-nums;color:var(--clk)}
+.gh .dot{display:block;flex:none;width:calc(10px*var(--k));height:calc(10px*var(--k));background:var(--c-g);border-radius:50%}.gh .dot.off{background:transparent;border:3px solid var(--lab);border-radius:0}
+.gh .bck.u1{--clk:#ffb52e;box-shadow:inset 0 0 0 3px #ffb52e}.gh .bck.u2{--clk:#ff5a5a;box-shadow:inset 0 0 0 3px #ff5a5a}
+@keyframes bl{50%{opacity:.55}}
+@media (prefers-reduced-motion:no-preference){.gh .bck.u2 .t{animation:bl 1s steps(1) infinite}}
+.gh .bdn{flex:1 1 0;display:flex;justify-content:flex-end;white-space:nowrap;min-width:0}
+.gh .dd{font-size:calc(18px*var(--k));font-variant-numeric:tabular-nums}
+.gh .dd.hot,.gh .dd.td{padding:calc(2px*var(--k)) calc(10px*var(--k));border:3px solid #fff}
+.gh .dd.hot{background:#ffb52e;color:#10142a}.gh .dd.td{background:#1fae5a;color:#06140b}
+.bt{pointer-events:auto;font:inherit;font-weight:700;font-size:calc(16px*var(--k));min-height:max(44px,calc(48px*var(--k)));min-width:calc(112px*var(--k));padding:0 calc(14px*var(--k));border:3px solid transparent;background:var(--bb);color:var(--bbx);cursor:pointer;white-space:nowrap;text-align:center}
+.bt.p{background:var(--bt);color:var(--btx);border-color:#fff}
+.bt.mn{display:flex;align-items:center;justify-content:center;flex:none;position:relative;width:max(52px,calc(58px*var(--k)));min-width:0;height:calc(34px*var(--k));min-height:0;padding:0;border:0;font-size:calc(14px*var(--k));background:#2b3a55;color:#fff;box-shadow:0 calc(3px*var(--k)) 0 #141c2c;margin-right:calc(6px*var(--k))} /* v2.34: MENU, upper left of the banner, the old quiet menu-button look (the v1.8x .btn.alt colors), NOT yellow. Drawn about 31 px tall to fit the banner; the tap area is 44+ px tall (52 on an iPad) through the ::after, as PAUSE had. Hidden (space kept, no taps) from the snap until the play is over. */
+.bt.mn::after{content:'';position:absolute;left:-4px;right:-4px;top:calc(-1*max(0px,(var(--tp) - 34px*var(--k))/2));bottom:calc(-1*max(0px,(var(--tp) - 34px*var(--k))/2))}
+.bt.mn.hide{visibility:hidden;pointer-events:none}
+/* v2.40: timeouts left as small marks under each team's name in the banner; the TIMEOUT chip sits just right of the clock (absolute, so the clock stays centered) and is shown before the snap in the last 2 minutes of a half. Tap area 44+ px through ::after (52 on an iPad, like MENU). */
+.gh .abw{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:calc(2px*var(--k))}
+.gh .tos{display:flex;gap:calc(2px*var(--k));height:max(3px,calc(5px*var(--k)));font-style:normal}.gh .tos:empty{display:none}
+.gh .tos b{display:block;width:max(4px,calc(6px*var(--k)));height:100%;background:var(--c-y)}.gh .tos b.x{background:transparent;box-shadow:inset 0 0 0 1px #6c7aa6}
+.gh .bmid{position:relative}
+.gh .bt.tcp{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:calc(8px*var(--k));min-width:0;width:auto;height:calc(24px*var(--k));min-height:0;padding:0 calc(8px*var(--k));border:0;font-size:calc(12px*var(--k));background:#ffb52e;color:#10142a;box-shadow:0 calc(2px*var(--k)) 0 #141c2c;display:flex;align-items:center;justify-content:center}
+.gh .bt.tcp::after{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:max(44px,100%);transform:translateY(-50%)}
+.gh .bt.tcp.hide{display:none}
+@media (max-width:640px){.bt.mn{width:44px;margin-right:2px}.gh .bsc{gap:calc(4.5px*var(--k))}.gh .n{margin-right:calc(3.6px*var(--k))}} /* v2.34: on a very small phone (568x320) the left group, MENU included, still stays clear of the centered clock */
+#bPlay{position:absolute;bottom:calc(var(--pb) + 8px);width:calc(128px*var(--kb));min-width:0;height:calc(54px*var(--kb));min-height:0;padding:0;font-size:calc(20px*var(--kb));background:var(--bt);color:var(--btx);border:3px solid #fff}
+/* v3.34 FLAG A PLAY (rec.js): only while a game is being recorded, only between plays; under the banner at the left safe edge, 44 px or more to tap, quiet blue-grey (yellow is for the one main action) */
+#bFlag{position:absolute;left:calc(var(--pl) + 8px);top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:3;display:flex;align-items:center;justify-content:center;min-width:max(56px,calc(64px*var(--k)));height:max(44px,calc(46px*var(--k)));min-height:0;padding:0 calc(10px*var(--k));border:0;font-size:max(10px,calc(13px*var(--k)));background:#2b3a55;color:#fff;box-shadow:0 calc(3px*var(--k)) 0 #141c2c}
+#bFlag.hide{display:none}
+.shp .g2 .bt.fw{white-space:normal;line-height:1.3;padding:calc(6px*var(--k)) calc(4px*var(--k))}
+.shp .bt.fw.sel{background:var(--sel,#fff);color:var(--selt,#10142a)}
+/* v2.97 THE ONLINE STATUS STRIP (#olsb): one strip on both phones, replacing the old LIVE / LINK LOST tag and the status line. A state word on a solid color with a symbol (yellow = wait, green = good, red = problem), then one instruction line (#lkst). On the field it floats under the game banner (clear of MENU, the corner button and the scoreboard); on the room, pick and halftime screens (.fl) it is the first thing inside the screen. Text 13 px or more, buttons 44 px (52 on an iPad). */
+#app #olsb{display:none;position:absolute;z-index:90;left:50%;transform:translateX(-50%);top:calc(var(--bh,31px) + 6px);width:max-content;max-width:calc(100% - 2*(var(--pl,0px) + 8px));box-sizing:border-box;flex-direction:column;align-items:stretch;background:rgba(8,13,28,.95);border:3px solid #fff;color:#fff;text-align:left;pointer-events:none;font-family:'Atk',sans-serif;font-weight:400;font-size:13px;line-height:1.35;letter-spacing:0;text-transform:none}
+#app #olsb.on{display:flex}
+#app #olsb.fl{position:relative;left:auto;top:auto;transform:none;width:100%;max-width:40em;flex:none;z-index:auto;pointer-events:auto;margin:0 0 .5em}
+#app #olsb .olsbw{display:flex;align-items:center;gap:8px;padding:6px 10px;font-weight:700;font-size:16px;line-height:1.2}
+#app #olsb.k-wait .olsbw,#app #olsb.k-conn .olsbw{background:#ffd400;color:#10142a}
+#app #olsb.k-live .olsbw{background:#22c55e;color:#06140b}
+#app #olsb.k-none .olsbw,#app #olsb.k-left .olsbw{background:#d3322a;color:#fff}
+#app #olsb .olsy{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;box-sizing:border-box;border:3px solid currentColor;border-radius:50%;font-style:normal;font-weight:700;font-size:14px;line-height:1}
+#app #olsb.k-live .olsy{background:currentColor}
+#app #olsb.k-none .olsy,#app #olsb.k-left .olsy{border-radius:3px}
+@keyframes olp{50%{opacity:.35}}
+@media (prefers-reduced-motion:no-preference){#app #olsb.k-conn .olsy{animation:olp 1s steps(1) infinite}}
+#app #olsb .olsbk{display:none;padding:6px 10px 2px;text-align:center;font:28px 'Press Start 2P',monospace;letter-spacing:.12em;color:#ffd400}
+#app #olsb .olsbk.on{display:block}
+#app #olsb .olsbx,#app #olsb .olsbv,#app #olsb #lkst{display:none;padding:4px 10px;font-size:13px;line-height:1.35}
+#app #olsb .olsbx.on,#app #olsb .olsbv.on,#app #olsb #lkst.on{display:block}
+#app #olsb .olsbk.on+.olsbx{text-align:center;padding-bottom:6px}
+#app #olsb .olsbv{background:#ffd400;color:#10142a;font-weight:700}
+#app #olsb #lkst.warn{color:#ffd400;font-weight:700}
+#app #olsb .olsbb{display:none;gap:8px;justify-content:center;flex-wrap:wrap;padding:6px 8px}
+#app #olsb .olsbb.on{display:flex}
+#app #olsb .olsbb button{display:none;pointer-events:auto;min-width:44px;min-height:max(44px,var(--tp,44px));padding:0 14px;border:3px solid #fff;background:#ffd400;color:#10142a;font:700 14px 'Atk',sans-serif;letter-spacing:0;cursor:pointer}
+#app #olsb .olsbb button.on{display:block}
+#app #olsb #lkbtn{font:10px 'Press Start 2P',monospace}
+#app #olsb #olsbl.big{min-height:max(52px,var(--tp,44px));min-width:180px;font-size:16px}
+#bPlay.l{left:calc(var(--pl) + 8px)}
+#bChk{position:absolute;bottom:calc(var(--pb) + 14px + 54px*var(--kb));width:calc(110px*var(--kb));height:calc(40px*var(--kb));min-height:0;padding:0;font-size:calc(15px*var(--kb));font-family:'Atk',sans-serif;font-weight:700;z-index:6}#bChk.l{left:calc(var(--pl) + 8px)}#bChk.r{right:calc(var(--pr) + 8px)}
+#ckm{position:absolute;bottom:calc(var(--pb) + 20px + 94px*var(--kb));display:flex;flex-direction:column;gap:6px;z-index:7}#ckm.l{left:calc(var(--pl) + 8px)}#ckm.r{right:calc(var(--pr) + 8px)}#ckm .btn{min-width:calc(110px*var(--kb));min-height:44px;font-size:15px}#ckm .ckp{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;max-width:calc(150px*var(--kb))}#ckm .ckn{font:700 12px/1.1 'Atk',sans-serif;text-transform:none;letter-spacing:0;white-space:normal}   /* v4.39: SWAP TO <play> (the old BACK slot) */#bPlay.r{right:calc(var(--pr) + 8px)}#bPlay.hide{display:none}#bChk.hide,#ckm.hide{display:none}
+/* v4.49 (#121): MOTION, right above CHECK, the same size and side */
+#bMot{position:absolute;bottom:calc(var(--pb) + 14px + 100px*var(--kb));width:calc(110px*var(--kb));height:calc(40px*var(--kb));min-height:0;padding:0;font-size:calc(15px*var(--kb));font-family:'Atk',sans-serif;font-weight:700;z-index:6}
+#bMot.l{left:calc(var(--pl) + 8px)}#bMot.r{right:calc(var(--pr) + 8px)}#bMot.hide{display:none}
+body.pzon #bMot,body.hpon #bMot,body.rplon #bMot{display:none!important}   /* v4.11: CHECK was missing its hide rule (v4.09): it showed on every game screen */
+.shb{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:calc(var(--pt) + 8px) calc(var(--pr) + 8px) calc(var(--pb) + 8px) calc(var(--pl) + 8px)}
+.shb.on{display:flex}
+.shp{background:rgba(8,13,28,.93);border:3px solid var(--y);padding:calc(12px*var(--k));display:flex;flex-direction:column;gap:max(8px,calc(8px*var(--k)));min-width:calc(220px*var(--k));max-height:100%;overflow:auto;color:#fff}
+.shp .lab{color:var(--lab);font-size:calc(14px*var(--k));text-align:center}
+.shp .bt{width:100%}
+.shp .gpn{font-size:max(11px,calc(11px*var(--k)));text-align:center;color:var(--lab)}
+.shp .g2{display:grid;grid-template-columns:1fr 1fr;gap:max(8px,calc(8px*var(--k)))}.shp .g2 .bt{min-width:0}
+#app.gm #olchip{top:calc(var(--bh) + 4px)}
+#app.gm .ovp.screen{padding:max(var(--s4),var(--pt)) max(var(--s4),var(--pr)) max(var(--s4),var(--pb)) max(var(--s4),var(--pl))}
+#pzs{justify-content:flex-start}
+#pzs .xpc{background:#0e1830;border:.2em solid var(--c-line);padding:1em 1.4em;display:flex;flex-direction:column;gap:.7em;align-items:center;max-width:26em;width:100%;margin:auto 0;flex:none}
+#pzs .stg .stt{text-align:center}#pzs .stw .row{justify-content:center}#pzs .stw .spdn{text-align:center}#pzs .xpc .stw .row .btn{min-width:0}
+#turn{padding:max(6vmin,env(safe-area-inset-top)) max(6vmin,env(safe-area-inset-right)) max(6vmin,env(safe-area-inset-bottom)) max(6vmin,env(safe-area-inset-left))}
+#turn.xo{display:none!important}
+#tExit,#tUp{font-family:'Atk',sans-serif;font-weight:700;font-size:19px;height:48px;min-width:128px;padding:0 16px;border:3px solid #fff;background:var(--c-y);color:#10142a;cursor:pointer;margin-top:8px}
+#tUp{background:#16264d;color:#fff;margin-top:0} /* v2.46: PLAY UPRIGHT is a normal button; EXIT stays the yellow one */
+/* ===== v2.08 UI step 6 part B: the readable font. Descriptive text (notes, labels, sublines, table captions, the key) is Atkinson Hyperlegible 400 in sentence case (the case is made in the source by sc(), p1.js). Size = 1.3 times the Press Start step it replaces: the old 12 px note step (--t1) becomes 15.6 px, the old 10 px step (--t0) becomes 13 px (iPad 18.2 and 15.6); 13 px is the floor; line height 1.35. Titles, nav labels, tabs, buttons, headings, team names and numbers stay Press Start 2P. ===== */
+#app :is(.sm,p,.stp,.lgkey dd,.dckey li):not(.btn):not(.stt):not(.x9):not(.x8){font-family:'Atk',sans-serif!important;font-weight:400!important;letter-spacing:0!important;font-size:max(13px,calc(var(--t1)*1.3))!important;line-height:1.35!important}
+#app :is(small,.czp,.dcc span,.bkd span,.bkn.dim,.hbnt):not(.btn):not(.x9):not(.x8){font-family:'Atk',sans-serif!important;font-weight:400!important;letter-spacing:0!important;font-size:max(13px,calc(var(--t0)*1.3))!important;line-height:1.35!important}
+#app .czp b#czworn{font-size:inherit!important;font-family:inherit!important}
+/* v3.37: one rule for fonts: pixel font for titles, buttons, names and short labels; Atk for every sentence, description and stat line */
+#app :is(.btn.pc .sgr,.btn.pc .sgm,.gle,.sugs){font-family:'Atk',sans-serif!important;font-weight:400!important;letter-spacing:0!important;font-size:max(13px,calc(var(--t1)*1.3))!important;line-height:1.35!important}
+#app .sm #olcd{font-size:inherit!important} /* v2.11: the pick countdown is a span inside .sm; the generic `* {font-size:var(--t1)}` rule made it 12 px, under the 13 px floor */
+#app .row:has(>.btn.xs){row-gap:9px}
+#app .card .up{margin:.75em 0}
+.czwr{margin:.5em 0 0;display:flex;gap:.6em;align-items:flex-start;text-align:left}.czwr .czwi{flex:none;min-width:1.7em;text-align:center;background:var(--c-y);color:#000;font-weight:700;padding:.1em .3em;border-radius:0}
+/* v2.15 PLAY-BY-PLAY (the opponent's drive as a quick list over the game screen; p3.js). Press Start for chips, tags and buttons, the readable font for the words; row 28 px (44 on a tall screen), header 44 (52), strip 28, result bar 40. */
+#pbp{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:8px;background:#0e1424;color:#eef2ff;padding:calc(var(--pt) + 8px) calc(var(--pr) + 8px) calc(var(--pb) + 8px) calc(var(--pl) + 8px);font-family:'Atk',sans-serif;font-weight:400;-webkit-user-select:none;user-select:none;--rh:28px;--bw:112px;--bn:44px}
+#pbp.on{display:flex}
+@media (min-width:800px) and (min-height:700px){#pbp{padding-top:calc(var(--pt) + 104px)}}   /* v3.80: on a tablet the MENU button has its own band above THEIR DRIVE (it sat over the score chips) */#pbp.big{--rh:44px;--bw:160px;--bn:52px}
+#pbp *{box-sizing:border-box;letter-spacing:0}
+#pbp .ph{flex:none;height:var(--bn);display:flex;align-items:center;gap:16px;font:12px 'Press Start 2P',monospace}
+#pbp .tm{display:flex;align-items:center;gap:6px;font:12px 'Press Start 2P',monospace}#pbp .tm i{display:block;width:14px;height:14px;border:2px solid #fff;flex:none}#pbp .tm b,#pbp .tm em{font:12px 'Press Start 2P',monospace;font-style:normal;font-weight:400}#pbp .tm em.us{color:#ffd400}
+#pbp .ptt{flex:1;text-align:center;font:12px 'Press Start 2P',monospace;color:#eef2ff}
+#pbp .pbtn{flex:none;width:var(--bw);height:var(--bn);min-width:0;min-height:0;padding:0;background:#ffd400;color:#10131f;border:3px solid #fff;font:12px 'Press Start 2P',monospace;cursor:pointer}#pbp .pbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#pbp .pls{flex:none;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;overflow:hidden}
+#pbp .pr{flex:none;height:var(--rh);display:flex;align-items:center;gap:12px;padding:0 8px;background:#18213a;font-size:15.6px;line-height:1;white-space:nowrap;overflow:hidden}
+#pbp .pr.new{background:#33437a;font-weight:700}
+#pbp .pr .dn{flex:none;width:64px;font:10px 'Press Start 2P',monospace;color:#a9b9e6}#pbp .pr .sp{flex:none;width:72px;color:#a9b9e6}#pbp .pr .ds{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#pbp .tg{flex:none;font:10px 'Press Start 2P',monospace;padding:4px 6px;font-weight:400}
+#pbp .tg.f{color:#4ee08a}#pbp .tg.t,#pbp .tg.g{background:#4ee08a;color:#10131f}#pbp .tg.b,#pbp .tg.a{background:#ffb020;color:#10131f}
+#pbp .ys{flex:none;position:relative;height:28px;background:#2e7d32;overflow:hidden}
+#pbp .ys .ez{position:absolute;top:0;bottom:0;width:8.3333%;display:flex;align-items:center;justify-content:center}#pbp .ys .ez.l{left:0}#pbp .ys .ez.r{right:0}
+#pbp .ys .ez b{font:10px 'Press Start 2P',monospace;font-weight:400;color:#fff;text-shadow:1px 1px 0 #0b0f1a,-1px -1px 0 #0b0f1a,1px -1px 0 #0b0f1a,-1px 1px 0 #0b0f1a}
+#pbp .ys u{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.75)}
+#pbp .ys .yb{position:absolute;top:11px;height:6px;background:#ffd400;transition:left .12s linear,width .12s linear}
+#pbp .ys .dm{position:absolute;top:8px;width:12px;height:12px;margin-left:-6px;background:#fff;border:2px solid #0b0f1a;transform:rotate(45deg);transition:left .12s linear}
+#pbp .rb{flex:none;height:40px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#222d4d;font-size:15.6px;font-weight:700;white-space:nowrap}
+#pbp .rb .ln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}#pbp .rb .scl{flex:none}
+@media (prefers-reduced-motion:reduce){#pbp .ys .yb,#pbp .ys .dm{transition:none}}
+/* ===== v2.46 BOTTOM ACTION BAR (.abar): the screen's one yellow button and its partner stay at the bottom of the screen (hub, locker room, halftime, NEW LEAGUE). It is the LAST child of the scrolling screen, sticky at the bottom, so the content scrolls above it and the last row is never behind it. Inside the safe areas. ===== */
+.abar{position:sticky;bottom:calc(-1*var(--s4));z-index:0;flex:none;align-self:stretch;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--s3);box-sizing:border-box;margin:auto calc(-1*var(--s4)) calc(-1*var(--s4))!important;max-width:none!important;padding:var(--s3) calc(var(--s4) + var(--pr)) calc(var(--s3) + var(--pb)) calc(var(--s4) + var(--pl));background:var(--c-panel);border-top:2px solid var(--c-line)}
+#app.sh .abar{padding:var(--s3) var(--s4)}
+#mbody .abar{align-self:stretch;width:calc(100% + 2*var(--s4))}
+.abar .btn{min-width:calc(var(--tp)*3)}
+.pch{position:sticky;top:calc(-1*var(--s4));max-width:none!important;z-index:4;flex:none;align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin:calc(-1*var(--s4)) calc(-1*var(--s4)) 0!important;padding:var(--s2) var(--s4);background:var(--c-page);border-bottom:2px solid var(--c-line)}.pch h3{margin:0} /* v2.46: CLOSE at the top right of CALL A PLAY, sticky */
+/* v2.46 YELLOW MEANS ACT. Yellow is for the one thing a screen wants you to do. Whatever is SELECTED (a tab, the chosen side of ON/OFF or of a choice row) is white with dark text; keep the focus ring. */
+:root{--sel:#fff;--selt:#10142a}
+.sb.on{background:var(--sel);color:var(--selt)}
+.btn[aria-pressed="true"],.btn.sel,.btn.xs.on,.stw .btn.xs:not(.alt):not([data-dl]):not([data-a]),.czs .btn.xs:not(.alt),.xpc .row .btn.xs:not(.alt){background:var(--sel);color:var(--selt);box-shadow:0 .25em 0 #8a94ad}
+.btn.bkc[aria-pressed="true"]{background:#22305a;color:#fff;box-shadow:none}
+.btn.sel.alt:not([aria-pressed="true"]){background:#2b3a55;color:#fff;box-shadow:0 .25em 0 #141c2c}
+.btn[aria-pressed="false"]:not(.alt){background:#2b3a55;color:#fff;box-shadow:0 .25em 0 #141c2c}
+.btn:focus-visible,.sb:focus-visible,#sub button:focus-visible,#nav button:focus-visible{outline:3px solid #4ea3ff;outline-offset:2px}
+.btn.buy .gn{color:var(--c-g);font-weight:normal}
+.btn.buy:disabled .gn{color:inherit}
+/* ===== v2.48 HOW IT LOOKS (design review 1-12). Headings are cream, small labels soft blue-grey; yellow is ONLY the one action button, YOUR score/row in a table, the credits chip and stars. Nav and sub-tabs use a quieter selected look (lighter navy + white bar); ON/OFF and choice buttons keep the white fill. One border level: rows inside a card have no frame of their own, only a divider. The hub is a poster; at about 900 px it sits beside TO DO. ===== */
+:root{--rf:'Atk',sans-serif;--c-head:#f3ead2;--c-lab:#a8bbdc;--c-navsel:#2b3a55}
+/* 2b: headings and card titles */
+#app :is(h3,.dv h4,.hbt,.stg .stt,#hp .hpt h4,#menu .hpt h4,#dcs .dcl h4,.bkdef h4,.czs h4,.czgh,.glt th,.rryh,.rrch,.sdt.hot h3,.czsh-t,.now,.hbl b,.bkn,.lgkey dt,.rrp,.rrbig b,.stp.gold,.spdv,.slot b,.dv tr.ld td:first-child,.hbc b.x){color:var(--c-head)}
+#app :is(.czchg,.czp b,.czed b,.czch em,.czed em,.glcf){color:var(--c-lab)}
+#app .hbgo{color:var(--c-lab)}
+#top b{color:var(--c-head)}
+/* 2c: nav rail, bottom bar and sub-tabs: selected = lighter navy + white text + a 4 px white bar on the outer edge */
+#nav button.on{background:var(--c-navsel);color:#fff}
+#nav button.on::before{display:block;content:"";position:absolute;top:0;left:0;right:0;bottom:auto;width:auto;height:4px;background:#fff}
+@media (orientation:landscape) and (max-height:520px){#nav button.on::before{top:0;bottom:0;left:0;right:auto;width:4px;height:auto}}
+@media (min-width:800px) and (min-height:700px){#nav button.on::before{top:0;bottom:0;left:0;right:auto;width:4px;height:auto}}
+#sub button.on{background:var(--c-navsel);color:#fff;box-shadow:inset 0 -4px 0 #fff}
+/* 2d: one border level. Rows inside a card: no frame, a thin divider, taps stay var(--tp) tall */
+#app .btn.hbli{background:rgba(255,255,255,.05);box-shadow:none;outline:0;border:0;min-height:var(--tp)}
+#app .btn.hbli:hover{background:rgba(255,255,255,.1)}
+#app .btn.hbli:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+#app .rrw{background:transparent;border:0;border-bottom:1px solid var(--c-line);margin:0}
+#app .rrw+.rrw,#app .rrw.rrsp{margin-top:0}
+#app .rrw:last-child{border-bottom:0}
+#app .rrw:hover,#app .rrw:focus-visible{background:rgba(255,255,255,.06);border-color:var(--c-line)}
+#app .rrw:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+#app .rrw.hurt{border-color:var(--c-line);box-shadow:inset 4px 0 0 var(--c-r)}
+#app .rrlist{padding:0}
+/* 2a + 2e: the hub poster and its two columns */
+.hbcols{display:flex;flex-direction:column;gap:var(--s3);width:100%;align-items:center}
+.hbc1,.hbc2{width:100%;max-width:40em;display:flex;flex-direction:column;gap:var(--s3);align-items:center;min-width:0}
+.card.hbn.pos{padding:0;overflow:hidden;font-size:1em;max-width:none}
+#app .pos .pst{padding:var(--s2) var(--s3);font-size:var(--t1);line-height:1.4;color:var(--c-lab);text-align:left;letter-spacing:.04em;background:var(--c-panel);border-bottom:1px solid var(--c-line)}
+#app .pos .pbd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--s2);align-items:start;padding:var(--s3)}
+#app .pos .ps{display:flex;flex-direction:column;align-items:stretch;gap:var(--s1);min-width:0;text-align:center}
+#app .pos .pxt{padding:0 var(--s3) var(--s3)}
+#app .pos .pb{position:relative;height:104px}
+#app .pos .pb canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#app .pos .pn{font-size:var(--t2);line-height:1.35;margin-top:var(--s1);overflow-wrap:anywhere}
+#app .pos .pr{font-size:var(--t0);color:var(--c-head);margin:0}
+#app .pos .pq{font-size:var(--t0);color:var(--c-lab);margin:0}
+#app .pos .pvs{align-self:center;font-size:var(--t4);line-height:1;color:var(--c-head);padding-top:var(--s3)}
+#app .pos .up{flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;margin:var(--s1) 0 0;font-size:var(--t0)}
+#app .pos .up b{width:auto;min-width:0!important;color:var(--c-lab);font-weight:normal}
+#app .pos .up .pips{flex:none}
+.pos~*{max-width:40em}
+@media (min-width:800px) and (min-height:700px){.pos .pb{height:132px}}
+#hub{container:hub/inline-size}
+@container hub (min-width:900px){
+ .hbh{max-width:min(1000px,100%)}
+ .hbcols{flex-direction:row;align-items:flex-start;max-width:min(1000px,100%);gap:var(--s4)}
+ .hbc1{flex:1.35 1 0}.hbc2{flex:1 1 0}.hbc1,.hbc2{max-width:none}
+ .hbc1>*,.hbc2>*{max-width:none!important}
+}
+#view{container:view/inline-size}
+.lgcols{display:flex;flex-direction:column;gap:var(--s3);width:100%;align-items:center}
+.lgmain,.lgside{width:100%;display:flex;flex-direction:column;align-items:center;gap:var(--s3);min-width:0}
+@container view (min-width:900px){
+ .lgcols{flex-direction:row;align-items:flex-start;max-width:1000px;gap:var(--s4)}
+ .lgmain{flex:1 1 0}.lgside{flex:0 0 18em}.lgside .row{flex-direction:column;align-items:stretch;width:100%}.lgside .row .btn{width:100%}
+}
+/* 2e: the floating version label is gone from every screen; HOW TO PLAY shows the version on its last line */
+#mver{display:none}
+/* ===== v2.49 HOW IT FEELS: HOW TO PLAY cards (hp.js hpCards, shared by the HELP tab and the in-game panel) ===== */
+.hpcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:var(--s3);margin:.4em 0}
+#app .hpt .hpc{background:var(--c-card);border:1px solid var(--c-line);border-radius:6px;padding:var(--s3)}
+#app .hpt .hpc h4{display:inline;margin:0;color:var(--c-head);vertical-align:middle}
+#app .hpt .hpc p{margin:.5em 0 0;font-size:var(--t1);line-height:1.5}
+#app .hpt .hpc .hpi{display:inline-block;width:2.2em;height:2.2em;line-height:2.2em;text-align:center;font-style:normal;font-family:'Press Start 2P',monospace;font-size:var(--t1);background:var(--c-row);color:var(--c-head);border:1px solid var(--c-line);border-radius:4px;margin-right:.7em;vertical-align:middle}
+#app .hpt .hpn{font-size:var(--t1);color:var(--c-mut);margin:.5em 0}
+#app .hpt .hpk{font-size:.7em}
+#cf{position:absolute;inset:0;pointer-events:none;overflow:hidden}#cf i{position:absolute;top:0;width:6px;height:6px;will-change:transform,opacity}
+#ttl{justify-content:center;background:#10331a;padding:max(var(--s4),env(safe-area-inset-top)) max(var(--s4),env(safe-area-inset-right)) max(var(--s4),env(safe-area-inset-bottom)) max(var(--s4),env(safe-area-inset-left));overflow:hidden;z-index:90}
+#ttl .ttart{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,10,18,.55),rgba(7,10,18,.1) 45%,rgba(7,10,18,.65)),repeating-linear-gradient(90deg,#2e7d32 0 56px,#296f2d 56px 112px);z-index:0}
+#ttl .ttart:after{content:"";position:absolute;left:0;right:0;top:58%;height:4px;background:rgba(255,255,255,.55);box-shadow:0 -48px 0 rgba(255,255,255,.18),0 48px 0 rgba(255,255,255,.18)}
+#app #ttl h1.ttn{position:relative;z-index:1;margin:0;font-size:clamp(20px,min(6.4vw,11vh),52px);color:#ffd400;text-shadow:3px 3px 0 #a8701c,6px 6px 0 #5a3410;letter-spacing:.04em;line-height:1.2;text-align:center}
+#app #ttl .tts{position:relative;z-index:1;font-size:clamp(10px,2.4vw,16px);color:#fff;letter-spacing:.3em;text-shadow:2px 2px 0 #000}
+#app #ttl .ttw{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:var(--s3);margin:auto 0}
+#app #ttl .hsq{position:relative;z-index:1;margin:var(--s3) auto 0;max-width:360px;padding:var(--s2) var(--s3);border-radius:10px;background:rgba(0,0,0,.45);text-align:center}#app #ttl .hsq .sm{color:#fff;display:block;margin-bottom:var(--s2)}#app #ttl .hsqb{display:flex;flex-direction:column;gap:var(--s2)}.pbl{flex:none;display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;justify-content:space-between;padding:var(--s2) var(--s3);margin:var(--s2) 0;border-radius:8px;background:rgba(255,204,0,.14);border:1px solid var(--yel,#fc0)}.pbl .sm{flex:1 1 200px}.pblb{display:flex;gap:var(--s2)}
+#app #ttl .hsf{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;justify-content:center;margin-top:var(--s3);min-height:44px}#app #ttl .hsv{color:#cfd6ea}#app #ttl .hsshr{background:none;border:0;padding:10px 6px;min-height:44px;color:#cfd6ea;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}#app #ttl .hsshr:hover,#app #ttl .hsshr:focus-visible{color:#fff}#app #ttl .hsa .sm{color:#fff}
+#app #ttl .ttb{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:var(--s3);justify-content:center;margin-top:var(--s3)}
+#app #ttl .btn{min-width:11em;min-height:44px}
+#app #ttl .btn.alt{background:#10213a;color:#fff;border-color:#9fb4d8}
+@keyframes ppfade{from{opacity:0}to{opacity:1}}
+@keyframes ppslide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pptop{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+ #app.swp #mbody>*,#app.swp #view>*{animation:ppslide .12s ease-out}
+ .ovp.on,#xp.on,.shp{animation:ppfade .12s ease-out}
+}
+/* v2.50: first-launch pulse on EXHIBITION (soft glow; none under reduced motion) */
+@media (prefers-reduced-motion:no-preference){#nav button.qsp{animation:ppqs 1.8s ease-in-out infinite}}
+@keyframes ppqs{0%,100%{box-shadow:inset 0 0 0 0 rgba(255,212,0,0)}50%{box-shadow:inset 0 0 14px 2px rgba(255,212,0,.55)}}

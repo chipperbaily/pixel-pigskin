@@ -11,7 +11,8 @@ const DS_BAL={c2:.12,c3:.14,c4:.10,c1:.12,c2m:.08,fz:.08,b1:.08,c0:.06,drop8:.06
 const DS_STY={
  blitz:{name:'BLITZ-HAPPY',w:{c0:.20,b1:.20,fz:.30,drop8:.15,c2m:.15},dis:1,ch:1.3,plays:['screens','DBL WING DEEP','COMEBACKS','LEVELS'],kind:'screens and quick throws',
   line:'They bring pressure, most of all on 3rd down.',feat:e=>e.f==='BLITZ',fw:'blitzed'},
- bend:{name:"BEND-DON'T-BREAK",w:{c2:.20,c4:.25,c6:.10,c3:.25,pv:.10,drop8:.10},dis:1,ch:.7,plays:['COMEBACKS','WIDE SWING','DBL WING DEEP','STICK NOD'],kind:'comebacks and swings underneath',
+ /* v4.47 (Bots #112): bend has no pv share: dsPick ignores the prevent rule, so prevent comes only from the late-half picker */
+ bend:{name:"BEND-DON'T-BREAK",w:{c2:.20,c4:.30,c6:.10,c3:.25,drop8:.15},dis:1,ch:.7,plays:['COMEBACKS','WIDE SWING','DBL WING DEEP','STICK NOD'],kind:'comebacks and swings underneath',
   line:'They keep everything in front of them and make you go the long way.',feat:e=>e.f==='ZONE'||e.f==='TWO'||e.f==='PREVENT',fw:'sat back in zone'},
  man:{name:'MAN PRESS',w:{c1:.20,c2m:.35,'2mrat':.30,b1:.05,c4:.10},dis:.7,ch:1,plays:['EMPTY TOSSER','BUNCH SCREEN','EMPTY DIG','2TE MESH'],kind:'bunch sets, rubs and crossers',
   line:'They press your receivers and play man all over the field.',feat:e=>e.f==='MAN',fw:'played man'},

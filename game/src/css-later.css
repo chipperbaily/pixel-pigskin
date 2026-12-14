@@ -1,0 +1,741 @@
+/* ===== v2.53 THE MENUS (hs.js, sh.js): the team-color header card, the home screen, the league cards, the seven-item menu, the settings tabs ===== */
+/* league card: PRIMARY background, SECONDARY stripe on the edge and bottom line, text white or dark by contrast (--tcp --tcs --tci are set inline) */
+.hsc,.hsk{--tcp:#3b7cff;--tcs:#163a8c;--tci:#fff}
+.hsc{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1);width:100%;min-height:calc(var(--tp) + var(--s4));box-sizing:border-box;padding:var(--s3) var(--s4) var(--s3) calc(var(--s4) + 14px);text-align:left;font:inherit;cursor:pointer;color:var(--tci)!important;background:var(--tcp)!important;border:0;border-bottom:4px solid var(--tcs);border-radius:0;box-shadow:inset 8px 0 0 var(--tcs),inset 12px 0 0 var(--tcp),inset 16px 0 0 var(--tcs)}
+.hsc .hst{font-size:var(--t2);line-height:1.35;overflow-wrap:normal;word-break:normal;max-width:100%}
+.hsc .hsl{font-family:var(--rf,system-ui,sans-serif);font-size:var(--t1);line-height:1.4;overflow-wrap:normal;word-break:normal}
+.hsc .hsm{font-size:var(--t0);opacity:.9}
+.hsb{min-height:calc(var(--tp)*2);gap:var(--s2);padding-top:var(--s4);padding-bottom:var(--s4)}.hsb .hst{font-size:var(--t3,var(--t2))}.hsb .hsr{font-family:var(--rf);font-size:var(--t1);font-weight:700}.hsb .hsn{font-family:var(--rf);font-size:var(--t1)}.hsb .hsm{font-family:var(--rf)}
+.hsb.hsx{min-height:calc(var(--tp) + var(--s4));--tcp:#1c2438;--tcs:#2b3a55;--tci:#8f9bb8;opacity:.6;align-items:center;justify-content:center}.hsb.hsx .hst{font-size:var(--t1)}
+.hsbl{padding-bottom:var(--s3)}@media (min-width:800px){.hsl2.hsbl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:60em}}   /* v3.43b: two big cards a row on a wide screen */
+.devm{font-weight:400;color:#111;background:#ffd400;padding:0 .3em;margin-left:.3em;font-size:.8em}
+#app .hsc .hst,#app .hsk b{overflow-wrap:normal;word-break:normal}   /* v3.37: a name wraps only at spaces */
+.hsc .hsg{font-size:var(--t0);padding:2px var(--s2);border:2px solid currentColor;margin-top:var(--s1)}
+.hsc:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.hsl2{display:flex;flex-direction:column;gap:var(--s3);width:100%;max-width:46em}
+.hsk{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;justify-content:space-between;box-sizing:border-box;width:min(100%,34em);padding:var(--s3) var(--s4) var(--s3) calc(var(--s4) + 14px);color:var(--tci);background:var(--tcp);border-bottom:4px solid var(--tcs);box-shadow:inset 8px 0 0 var(--tcs),inset 12px 0 0 var(--tcp),inset 16px 0 0 var(--tcs);position:relative;z-index:1;text-align:left}
+.hsk .hskt{flex:1 1 10em;min-width:0}.hsk b{display:block;font-weight:normal;font-size:var(--t2);line-height:1.35;overflow-wrap:normal;word-break:normal}.hsk small{display:block;font-size:var(--t1);line-height:1.4;overflow-wrap:anywhere}
+#app #ttl .hsk .btn{min-width:8em}
+#app #ttl .ttb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,38em)}
+@media (max-width:560px){#app #ttl .ttb{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-height:420px){#app #ttl .ttw{gap:var(--s2)}#app #ttl .tts{display:none}}
+#app #ttl .btn{min-width:0}
+@media (prefers-reduced-motion:no-preference){#ttl .btn.qsp{animation:ppqs 1.8s ease-in-out infinite}}
+/* the header card inside a league: team name, then league - week - record; the screen's name, CREDITS, HOME and SWITCH */
+#app:not(.gm) #top.tc{--tcp:#3b7cff;--tcs:#163a8c;--tci:#fff;flex-wrap:wrap;row-gap:var(--s1);color:var(--tci)!important;background:var(--tcp)!important;border-left:0;border-bottom:4px solid var(--tcs);padding-left:calc(var(--s3) + 18px);box-shadow:inset 8px 0 0 var(--tcs),inset 12px 0 0 var(--tcp),inset 16px 0 0 var(--tcs)}
+#app:not(.gm) #top.tc .ttl{flex:1 1 12em}
+#app:not(.gm) #top.tc b,#app:not(.gm) #top.tc small{color:var(--tci)!important}
+#app:not(.gm) #top.tc small{font-family:var(--rf,system-ui,sans-serif);font-size:var(--t1)}
+#top .tcr{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;justify-content:flex-end;flex:0 1 auto}
+#top .scn{font-size:var(--t0);color:var(--tci);border-bottom:2px solid currentColor;padding-bottom:2px;white-space:nowrap}
+#app:not(.gm) #top.tc .hcb{background:var(--tcb,rgba(0,0,0,.4))}
+#app:not(.gm) #top.tc .cr{color:var(--tci)!important;background:var(--tcb,rgba(0,0,0,.28))!important;box-shadow:none;border:2px solid var(--tci)}
+#top .hcb{flex:none;min-width:var(--tp);min-height:var(--tp);padding:0 var(--s3);font:inherit;font-size:var(--t0);color:var(--tci,var(--ny));background:rgba(0,0,0,.25);border:2px solid var(--tci,var(--nln));border-radius:0;cursor:pointer}
+html.lt #app:not(.gm) #top:not(.tc) .hcb{background:var(--L-hi);color:var(--L-ink);border-color:var(--L-line)}
+#top .hcb:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (orientation:portrait) and (max-width:799px){#app:not(.gm) #top.tc .tcr{flex:1 1 100%;justify-content:flex-start}}
+/* a screen opened from HOME has no league menu: the header only */
+#app.sh.hm0 #nav{display:none}
+#app.sh.hm0 #main{padding:0 var(--pr) var(--pb) var(--pl)}
+/* seven items: 44 px each (52 on an iPad), icons only on an upright phone, the rail scrolls rather than squeezes on a short phone */
+#nav{overflow:auto}
+#nav button{flex:1 0 var(--tp);min-height:var(--tp)}
+@media (orientation:landscape) and (max-height:520px){#nav button{flex:1 0 var(--tp)}#nav .s{display:none}}
+@media (max-width:799px) and (orientation:portrait){#nav .s{display:none}}
+/* SETTINGS tabs: the sub-tab strip; THIS PHONE tag on the device rows */
+.tph{margin-left:auto;font-size:var(--t0);color:var(--c-mut);border:2px solid var(--c-line);padding:0 var(--s2);white-space:nowrap}
+html.lt #app:not(.gm) .tph{color:var(--L-mut);border-color:var(--L-line)}
+#gset{padding-top:var(--s3)}
+/* ===== v2.53 part B: the face-off picture (HOME, NEXT GAME, EXHIBITION, SIM GAME), its tap halves and arrows, the team sheet and the SIM GAME result ===== */
+.fop{position:relative;width:100%;height:calc(170px + var(--res,0px));flex:none;background:#2a7030;overflow:hidden;box-sizing:border-box}
+.fop canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+@media (orientation:portrait){.fop{height:calc(200px + var(--res,0px))}}
+@media (min-width:800px) and (min-height:700px){.fop{height:calc(280px + var(--res,0px))}}
+/* v2.71 (Nov 29, 2026): each half carries its name on a dark half-opaque strip (name a size up, one small line), full half width, words never cut. The bottom --res px of the picture belong to the strips (figures stand above). Reason: owner's design review, EXHIBITION names were unreadable in portrait. */
+.fop{--res:0px}
+.fop.fres{--res:70px}
+.fob{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0;margin:0;border:0;border-radius:0;box-sizing:border-box;overflow:hidden;background:none;color:#fff!important;text-align:left;font:inherit;min-height:var(--tp)}
+button.fob{cursor:pointer}
+.fob.l{left:0;width:calc(50% - 4px);align-items:stretch}.fob.r{right:0;width:calc(50% - 4px);align-items:stretch;text-align:right}
+.fob .fst{display:flex;flex-direction:column;gap:2px;box-sizing:border-box;width:100%;padding:var(--s2);background:rgba(8,12,24,.74);min-width:0}
+.fob.l .fst{align-items:flex-start}.fob.r .fst{align-items:flex-end}
+#app .fob b{font-weight:normal;font-size:var(--t2);line-height:1.25;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:none;color:#fff!important}
+#app .fob small{font-size:var(--t1);line-height:1.25;max-width:100%;color:#fff!important;opacity:.95;overflow-wrap:normal;word-break:normal;hyphens:none}
+button.fob:focus-visible,.fob .fn:focus-visible,.fob .fa:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.fob.fx{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto;align-items:end;align-content:end;column-gap:8px;background:none;pointer-events:none}
+/* v3.00: the picture is clear; the dark .78 layer is only the strip at the bottom of each half (behind the name and the arrows), drawn by this pseudo-element across the whole grid, not by the half itself; the clear part of the half does not take taps */
+.fob.fx::before{content:'';grid-column:1 / -1;grid-row:1 / -1;align-self:stretch;justify-self:stretch;background:rgba(8,12,24,.78);pointer-events:none}
+.fob.fx>*{pointer-events:auto}
+.fob.fx .fst{background:none}
+.fob.fx .fa,.fob.fx .fn{font:inherit;color:#fff;background:none;border:0;border-radius:0;min-height:var(--tp);cursor:pointer;box-sizing:border-box;margin:0;padding:0}
+.fob.fx .fn{grid-column:2;grid-row:1;min-width:0;display:block;background:none;text-align:inherit}
+.fob.fx .fa{min-width:var(--tp);padding:0 var(--s2);font-size:var(--t2);grid-row:1;align-self:end}
+.fob.fx .fp{grid-column:1}.fob.fx .fq{grid-column:3}
+.fob.fx .fn .fst{min-height:var(--tp);justify-content:center;padding:var(--s1) var(--s2)}
+/* portrait phones: the strip takes the whole half, the arrows sit under it at the lower corners */
+@media (max-width:599px){.fop.fxr{--res:128px}
+.fob.fx{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:var(--s2) 0;padding:0 var(--s2) var(--s2);box-sizing:border-box}
+.fob.fx::before{margin:0 calc(-1*var(--s2)) calc(-1*var(--s2))}
+.fob.fx .fn{grid-column:1 / -1;grid-row:1;margin:0 calc(-1*var(--s2))}
+.fob.fx .fn .fst{min-height:0;padding:var(--s2) var(--s3)}
+.fob.fx .fp{grid-column:1;grid-row:2;justify-self:start}.fob.fx .fq{grid-column:2;grid-row:2;justify-self:end}}
+@media (min-width:800px) and (min-height:700px){.fop.fres{--res:84px}}
+.fotl{width:min(100%,38em);height:clamp(84px,24vh,170px);border:4px solid #0b0b12;box-shadow:0 4px 0 rgba(0,0,0,.5)}
+@media (max-height:420px){.fotl{height:clamp(56px,20vh,90px)}}
+.fosim{max-width:34em;margin:var(--s3) auto;border:4px solid #0b0b12}
+.card.hbn.pos>.fop{border-bottom:4px solid var(--c-line)}
+#fosh{position:absolute;inset:0;z-index:40}#fosh:empty{display:none}
+.fosheet{align-items:stretch}
+.fosheet .fotc{cursor:default;min-height:0}
+.fosheet .fonote{margin:0}
+.fosheet .fo1{display:block;width:100%;max-width:200px;height:120px;margin:0 auto;background:#2a7030}
+.fosheet .seg{justify-content:center}
+.fosheet .up{display:flex;align-items:center;gap:var(--s2);margin:var(--s1) 0}.fosheet .up b{font-weight:normal;font-size:var(--t0);color:var(--c-lab)}
+.fosheet .fobtn{justify-content:flex-end;position:sticky;bottom:calc(-1*var(--s4));background:var(--c-card);padding:var(--s2) 0;margin-top:auto}
+@media (max-height:520px){.fosheet .fo1{height:72px}.fosheet{gap:var(--s2)}}
+html.lt #app:not(.gm) .fosheet .fobtn{background:var(--L-card)}
+.fsim{display:flex;flex-direction:column;align-items:center;gap:var(--s3);width:100%;max-width:40em;margin:0 auto;text-align:center}
+.fsim .fsh{margin:0;font-size:var(--t4);color:var(--c-y)}.fsim .fsh.fw{color:#7dff9a}.fsim .fsh.fl{color:#ff8a80}
+.fscs{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);width:100%}
+.fsc{--tcp:#3b7cff;--tcs:#163a8c;--tci:#fff;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2);padding:var(--s3) var(--s3) var(--s3) calc(var(--s3) + 12px);min-width:0;box-sizing:border-box;text-align:left;color:var(--tci)!important;background:var(--tcp)!important;border-bottom:4px solid var(--tcs);box-shadow:inset 8px 0 0 var(--tcs)}
+.fsc b{font-weight:normal;font-size:var(--t1);line-height:1.35;overflow-wrap:anywhere;color:var(--tci)!important}
+.fsc .big{font-size:var(--t4);line-height:1.1;color:var(--tci)}
+.fsc em{position:absolute;top:var(--s2);right:var(--s2);font-style:normal;font-size:var(--t0);padding:3px 6px;background:#fff;color:#10142a}
+.fres{list-style:none;margin:0;padding:0;width:100%;text-align:left}
+.fres li{padding:var(--s2) 0;border-top:2px solid var(--c-line)}.fres b{display:inline-block;min-width:6em;font-weight:normal;color:var(--c-lab)}
+html.lt #app:not(.gm) .fres li{border-top-color:var(--L-line)}
+html.lt #app:not(.gm) .fres b{color:var(--L-mut)}
+html.lt #app:not(.gm) .fsim .fsh{color:var(--L-ink)}
+/* ===== v2.71 UI POLISH (Nov 29, 2026; owner's design review). One block, later rules win. ===== */
+.fohint{margin:0;padding:var(--s2) var(--s3) 0;text-align:left}
+/* B19 texture: one static pattern on the page background of the menu screens, never on the game, kick, designer or opponent-drive screens. --tx is the pattern: white at 4% on dark, black at 4% on light (set in html.lt). Cards, buttons and text sit on their own fills and are not touched. */
+:root{--tx:conic-gradient(rgba(255,255,255,.04) 25%,transparent 0 50%,rgba(255,255,255,.04) 0 75%,transparent 0)}
+html.lt{--tx:conic-gradient(rgba(0,0,0,.04) 25%,transparent 0 50%,rgba(0,0,0,.04) 0 75%,transparent 0)}
+#app.sh:not(.gm) .screen{background-image:var(--tx);background-size:8px 8px}
+/* B12 focus ring only for the keyboard: html.kb is set by the first key press and dropped by the next tap or click (sh.js), so a button the game focuses after a tap (HOME's first button, a tab) shows no white ring; the :focus-visible rules above stay for the keyboard. */
+html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-visible{outline:none}
+/* B18 headings: a dark pixel drop shadow on card headings and section titles (2 px, black 60%, no new color) */
+#app:not(.gm) :is(.card>h3,.hpt h4,#menu>h1.mh,.hsec,.stg>h3,.xph){text-shadow:2px 2px 0 rgba(0,0,0,.6)}
+html.lt #app:not(.gm) :is(.card>h3,.hpt h4,#menu>h1.mh,.hsec,.stg>h3,.xph){text-shadow:none}
+/* B5 button stacks: one width (the content width, 360 px at most), centered as a block, label centered, 8 px apart, 44 px taps (52 on iPad) */
+.stk{display:flex;flex-direction:column;align-items:stretch;gap:var(--s2);width:min(100%,360px);margin-left:auto;margin-right:auto;box-sizing:border-box}
+.stk>.btn,.stk>button{width:100%;min-width:0;min-height:var(--tp);margin:0;text-align:center;justify-content:center}
+.stk2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);width:min(100%,360px);margin-left:auto;margin-right:auto;box-sizing:border-box}
+.stk2>.btn,.stk2>button{width:100%;min-width:0;min-height:var(--tp);margin:0;text-align:center}
+.stk2>.btn:only-child{grid-column:1 / -1}
+.exl{width:100%;max-width:40em;text-align:left;align-self:center;box-sizing:border-box}
+/* A2 the league header is ONE row in a phone held upright: team and league line at the left, HOME at the top right, SWITCH beside it (under it, right-aligned, when there is no room). The CREDITS chip and the screen name leave the header there (CREDITS stay on UPGRADES and the TO DO row). */
+#top .hcb{min-height:var(--tp)}
+@media (orientation:portrait) and (max-width:799px){
+ #app:not(.gm) #top{align-items:flex-start;padding-top:calc(var(--pt) + var(--s2));padding-bottom:var(--s2)}
+ #app:not(.gm) #top.tc{flex-wrap:nowrap;row-gap:0}
+ #app:not(.gm) #top.tc .ttl{flex:1 1 0;min-width:0}
+ #app:not(.gm) #top.tc .tcr{flex:none;flex-wrap:nowrap;justify-content:flex-end;align-self:flex-start}
+ #app:not(.gm) #top.tc.sw2 .tcr{flex-direction:column-reverse;align-items:flex-end;gap:var(--s2)}   /* SWITCH under HOME, right-aligned, when the team name would not fit beside both (sh.js shHdrFit) */
+ #app:not(.gm) #top.tc.nw .ttl b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
+ #top .scn,#app:not(.gm) #top.tc .cr{display:none}
+ #top .ttl{padding-top:var(--s1)}
+}
+/* A3 standings: columns leave PA, PF, DIF, CONF in that order when a team name does not fit; a name that still does not fit wraps */
+.sdc table.h1 .cpa,.sdc table.h2 .cpa,.sdc table.h3 .cpa,.sdc table.h4 .cpa,.sdc table.h2 .cpf,.sdc table.h3 .cpf,.sdc table.h4 .cpf,.sdc table.h3 .cdf,.sdc table.h4 .cdf,.sdc table.h4:not(.cfr) .ccf{display:none!important}
+.sdc table.wr .tn{white-space:normal;text-overflow:clip;overflow:visible;overflow-wrap:anywhere}
+.sdc table.wr td.nm{max-width:none}
+.sttool.stbot{margin-top:var(--s3)}
+#nav.nl1 button:not(.on) .s{display:none}
+#top .nb{white-space:nowrap}
+/* B2 choice rows: label column on the left, every control starts at the same x. A control that does not fit goes under its label, left-aligned (the flex row wraps it). */
+.crow{--lw:112px;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:var(--s2) var(--s3);width:100%;max-width:100%;box-sizing:border-box;text-align:left}
+.crow>.sm:first-child{flex:0 0 var(--lw);width:var(--lw);min-width:0;margin:0;text-align:left;overflow-wrap:break-word;hyphens:none}
+.crow>.cc{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:var(--s2);min-width:0}
+.crow.g2>.cc{flex:1 1 calc(2*var(--tp) + var(--s2));display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.crow.g2>.cc>.btn{width:100%;min-width:0;margin:0}
+.crow.nm>.cc{flex:1 1 11em}.crow.nm input{width:100%;box-sizing:border-box}
+#xp .stw .crow,#pzs .stw .crow{justify-content:flex-start}
+#xp .stw .spdn,#pzs .stw .spdn{text-align:left}
+.stw .crow>.cc>.spdc{flex:1 1 15em}
+.tabnote{margin:0 0 var(--s2)!important;text-align:left;width:100%}
+.nlg .nlh,.acs>.sm{text-align:left}
+.acs{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2);width:100%;text-align:left}
+.acs>.row{justify-content:flex-start}
+/* v4.11 #46: the one-time INSTALL card on HOME */
+.dssc{margin-top:.5em;text-align:left;color:#ffd400}.dstip{margin-top:.3em;text-align:left;opacity:.85}
+/* v4.13 #51 TRAINING ROOM */
+#trno{position:fixed;inset:0;z-index:2000;background:#0b1424;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 12px 20px}
+#trno .trnw{width:100%;max-width:560px;display:flex;flex-direction:column;gap:5px;text-align:left}#trno p{margin:0}
+#trno .trnhd{display:flex;justify-content:space-between;align-items:center}#trno h2{margin:0;color:#ffd400;font-size:18px}
+#trno select{width:100%;min-height:44px;font-size:16px}#trno .trnl{margin-top:4px}#trno .trnr{justify-content:flex-start;flex-wrap:wrap;gap:6px}#trno .trnn{margin:0;opacity:.85}
+#trno .abar{position:static;margin-top:8px}
+#trnt{position:absolute;top:calc(var(--pt,0px) + 40px);left:50%;transform:translateX(-50%);z-index:6;background:rgba(10,16,30,.8);color:#fff;font:700 12px 'Atk',sans-serif;padding:3px 10px;border-radius:4px;white-space:nowrap;pointer-events:auto}
+#trnt .trni{background:none;border:0;color:#ffd400;font:inherit;text-decoration:underline;cursor:pointer;padding:0;min-height:0}
+#trnb{position:absolute;left:50%;bottom:calc(var(--pb,0px) + 12px);transform:translateX(-50%);z-index:8;width:min(560px,94%);background:rgba(10,16,30,.94);border:2px solid #ffd400;border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+#trnb .trnbt p{margin:2px 0;color:#fff;font:13px/1.35 'Atk',sans-serif}#trnb .row{justify-content:center;gap:8px}
+#ttl .inst{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;max-width:520px;margin:6px auto;padding:10px 14px;border:2px solid #ffd400;border-radius:8px;background:rgba(13,27,42,.88)}#ttl .inst .row{justify-content:center;gap:8px}#ttl .inst a.btn{text-decoration:none;display:inline-flex;align-items:center}
+@media (orientation:landscape) and (max-height:500px){#ttl .inst{flex-direction:row;flex-wrap:nowrap;gap:10px;padding:3px 10px;margin:2px auto}#ttl .inst .sm{display:none}#ttl .inst .row{margin:0;flex-wrap:nowrap}}   /* v4.47 (#111): on a sideways phone the install card is one short line, so HOME still fits */
+/* v4.10 #45: DELETE MY ACCOUNT and the 13+ line */
+.daw{margin-top:var(--s2);text-align:left}.dask{border:2px solid #c0392b;border-radius:8px;padding:var(--s2)}.dask .row{justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:8px 0}.dask p{margin:6px 0;line-height:1.45}
+.btn.dax{background:#c0392b;color:#fff;border-color:#8e2a20}.ac13{display:block;margin-top:4px;opacity:.85}
+.nlg1{width:100%;text-align:left}
+/* B1 the chosen option of a choice row: white fill, dark text and a small check mark (8 x 8 pixels) before its word. An action button is never white. */
+:is(.btn[aria-pressed="true"],.btn.sel,.btn.xs.on,.stw .btn.xs:not(.alt):not([data-dl]):not([data-a]),.czs .btn.xs:not(.alt),.xpc .row .btn.xs:not(.alt),.sb.on[aria-pressed="true"]):not(.bkc):not(.nock)::before{content:"";display:inline-block;flex:none;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM1 4h1v1H1zM2 5h1v1H2zM3 4h1v1H3zM3 6h1v1H3z' fill='black'/></svg>") center/12px 12px no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM1 4h1v1H1zM2 5h1v1H2zM3 4h1v1H3zM3 6h1v1H3z' fill='black'/></svg>") center/12px 12px no-repeat}
+.btn.on:not(:focus-visible){outline:none}
+/* B5 bottom bar: one button is the content width (360 px at most); a pair is equal width; 8 px apart */
+.abar{gap:var(--s2)}
+.abar>.btn{flex:1 1 calc(var(--tp)*3);max-width:178px}
+.abar>.btn:only-child{max-width:360px}
+.abar>.stk2{width:min(100%,360px)}
+.stk2.mlb>.btn:last-child:nth-child(odd){grid-column:1 / -1}
+/* B15 MY LEAGUES with nothing in it: a small face-off picture and two plain lines */
+.mlz{display:flex;flex-direction:column;align-items:center;gap:var(--s3);margin:var(--s5) 0;width:100%}
+.mlz .fotl.fosm{width:min(100%,16em);height:clamp(56px,14vh,96px);border-width:3px}
+.mlt{margin:0;text-align:center;font-family:var(--rf,system-ui,sans-serif);font-size:max(13px,var(--t1));line-height:1.5;color:var(--c-mut)}
+/* B8 the NEW LEAGUE team picker has one border level: the conference is a heading with a thin divider, division names are small labels, each team button keeps its own border */
+.dvg>.dv{background:none;border:0;padding:0;overflow:visible}
+.dvg>.dv>h4{padding:0 0 var(--s2);margin:0 0 var(--s2);border-bottom:1px solid var(--c-line)}
+html.lt #app:not(.gm) .dvg>.dv{background:none;border:0}
+/* B14 UPGRADES: one row for each rating, the +N button at the right */
+.uprw{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin:var(--s2) 0;padding:var(--s2) 0;border-bottom:1px solid var(--c-line);text-align:left}
+.uprw:last-child{border-bottom:0}
+.uprw .upl{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1);min-width:0;flex:1 1 auto}
+.uprw .upl>b{font-weight:normal;font-size:var(--t1);color:var(--c-head);line-height:1.3}
+.uprw .upe{margin:0!important;text-align:left}
+.uprw .upb{display:flex;align-items:center;gap:var(--s2)}
+.uprw .upb .pips{flex:none}
+.uprw .upn{margin:0!important;min-width:3.6em}
+.uprw .btn.buy{flex:none;min-width:calc(var(--tp)*1.5);min-height:var(--tp);margin:0}
+.btn.buy:disabled{opacity:.72}
+/* B17 the VS card: the number at the end of each bar; a small YOU tag by my team's name */
+#app .pos .pbn{display:flex;align-items:center;justify-content:center;gap:var(--s1)}
+#app .pos .pnm{font-style:normal;font-family:'Atk',sans-serif;font-size:max(13px,var(--t1));color:var(--c-head);min-width:2.2em;text-align:left}
+#app .pos .you1{display:inline-block;margin-left:var(--s2);padding:0 var(--s1);font-size:var(--t0);line-height:1.4;color:var(--c-lab);border:1px solid currentColor;vertical-align:middle}
+/* B6a the NEXT GAME top line is readable text */
+#app .pos .pst{font-family:'Atk',sans-serif;font-weight:400;letter-spacing:0;font-size:max(13px,calc(var(--t1)*1.1))}
+/* B10 HOME buttons: HOW TO PLAY stays on one line at 360 and 390 wide (a little less word spacing and padding, the button text stays 14 px); on a narrower phone all rows are the same height with the label wrapping inside the button */
+@media (max-width:560px){#app #ttl .ttb{gap:var(--s2);width:min(calc(100% + var(--s2)),38em);grid-auto-rows:1fr}
+#app #ttl .ttb .btn{padding:0 var(--s2);word-spacing:-.4em;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center}}
+.exs{display:flex;flex-direction:column;align-items:stretch;gap:var(--s1);width:100%;max-width:40em;text-align:left}
+.exs select{width:100%;max-width:none;min-height:var(--tp);box-sizing:border-box}
+/* B13 nav labels: a small label under each icon (13 px, the readable font) */
+#nav .s{font-family:var(--rf,system-ui,sans-serif);font-size:13px;line-height:1.2;letter-spacing:0}
+@media (max-width:799px) and (orientation:portrait){#nav .s{display:block}}
+@media (orientation:landscape) and (max-height:520px){#nav .s{display:block}}
+.glb{display:flex;justify-content:space-between;align-items:center;gap:.6em;width:100%;min-height:44px;margin:.25em 0;text-align:left}.glb b{font-weight:normal;white-space:nowrap}
+.glk{min-height:44px;min-width:44px}.bxlist{width:100%;box-sizing:border-box}.bxh{margin:.1em 0}.bxl{display:grid;grid-template-columns:1fr;gap:var(--s1);padding:var(--s2) 0;border-top:1px solid var(--c-line)}.bxl b{font-weight:normal;font-size:var(--t1)}
+#gl .glr .btn{min-height:44px}
+
+/* v3.07: defense cards: inline SVG pictures, the info button, the info panel */
+#dcs .dcx,#dcs .dcxa,.bkd.dcx{position:relative;display:flex;flex-direction:column;min-width:0}
+#dcs .dcx>.btn.dcc,#dcs .dcxa>.btn.dcc{flex:1;width:100%}
+#dcs .dcg{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}
+.dcpic{display:block;width:100%;font-style:normal;flex:none;background:#F7F5EF;line-height:0}
+.dcpic svg{display:block;width:100%;height:auto}
+.dci{position:absolute;top:0;right:0;width:44px;height:44px;min-width:44px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.dci i{font-style:normal;font-family:'Press Start 2P',monospace;font-size:12px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:#fff;color:#10142a;border:2px solid #10142a;border-radius:50%;line-height:1}
+.dci:focus-visible{outline:3px solid #4ea3ff;outline-offset:-3px}
+.bkd .dcpic{width:100%}
+.dcip{position:fixed;inset:0;z-index:9000;background:rgba(6,9,20,.72);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.dcib{background:var(--c-panel,#121a33);color:var(--c-text,#eef2ff);border:2px solid var(--c-line,#3b4a78);max-width:560px;width:100%;max-height:100%;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.dcib h2{margin:0;font-size:14px;font-weight:normal;color:#f3ead2}
+.dcir{display:flex;justify-content:space-between;gap:12px;font-family:'Atk',sans-serif;font-size:15.6px;line-height:1.35}
+.dcir span{color:var(--c-mut,#a9b9e6)}.dcir b{font-weight:400;text-align:right}
+.dcit h3{margin:8px 0 2px;font-size:10px;font-weight:normal;color:var(--c-mut,#a9b9e6)}
+.dcit p{margin:0;font-family:'Atk',sans-serif;font-size:15.6px;line-height:1.35}
+.dcic{align-self:flex-end;min-width:96px;min-height:44px}
+@media (min-width:900px) and (min-height:700px){.dcic{min-height:52px}.dci{width:52px;height:52px;min-width:52px}}
+/* v3.08: BASIC / ADVANCED switch on the defense screens */
+.dfxs{display:flex;gap:var(--s2);align-items:center}.dfxs .btn{min-height:var(--tp,44px);min-width:44px}.dfxo{font-size:var(--t1);color:#9fb0d6;letter-spacing:.04em}
+.dckw{flex-wrap:wrap;align-items:center;gap:var(--s2)}.dckw .dfxs{margin-right:auto}.dckw>.btn.xs{min-height:var(--tp,44px)}
+/* v3.10: SUGGESTED PLAYS at the top of CALL A PLAY */
+.sugs{width:100%;margin-top:.4em}.sugh{margin:.5em 0 .2em;width:100%;font:inherit;font-size:.8em;color:var(--c-y,#ffd400);letter-spacing:.06em}
+.sugl{display:flex;flex-direction:column;gap:.6em;width:100%;margin-bottom:.8em}
+@media (min-width:560px){.sugl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:900px){.sugl{grid-template-columns:repeat(3,minmax(0,1fr))}}   /* v3.37: a wide screen lays the suggested plays out two or three to a row; upright stays one column */
+.btn.pc.sg{flex-direction:row;align-items:center;text-align:left;gap:.8em;width:100%;min-height:var(--tp,44px)}.btn.pc.sg canvas{width:34%;max-width:140px;flex:none}
+.btn.pc .sgt{flex:1;min-width:0;display:flex;flex-direction:column;gap:.35em}.btn.pc .sgt b{font-size:1.05em;word-break:break-word}.btn.pc .sgr{font-size:.9em;line-height:1.35}.btn.pc .sgm{font-size:.85em;color:#ffd400;line-height:1.3}
+html.lt #app:not(.gm) .btn.pc .sgm{color:var(--L-ink)}
+/* ===== v3.18 CALL A PLAY v2: the call card before the snap, RANDOM / FLIP row, the filters (sheet and BOOK), stars ===== */
+#cc{position:absolute;bottom:calc(var(--pb) + 8px + 54px*var(--kb) + 4px);width:calc(190px*var(--kb));display:flex;flex-direction:column;gap:1px;padding:calc(4px*var(--kb)) calc(6px*var(--kb));background:var(--pbg);border:2px solid #fff;color:var(--tx1);font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0;box-sizing:border-box;pointer-events:none}   /* v3.22: the small call tag above the corner button */
+#cc.l{left:calc(var(--pl) + 8px)}#cc.r{right:calc(var(--pr) + 8px)}#cc.hide{display:none}
+#cc .ccl{font-size:max(10px,calc(10px*var(--kb)));color:var(--lab);line-height:1.15}
+#cc .ccn{font-size:calc(15px*var(--kb));color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+#bPlay.cp{width:calc(150px*var(--kb));font-size:calc(17px*var(--kb))}
+.star{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;background:currentColor;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.star.on{background:#ffd400}.btn.sel .star.on{background:#c99a00}
+.pcr{display:grid;grid-template-columns:1fr 1fr;gap:.6em;width:100%;margin:0 0 .6em}.pcr .btn{width:100%;min-height:var(--tp,44px)}
+.pfh{display:flex;justify-content:space-between;align-items:baseline;width:100%;border-top:2px solid var(--c-line);margin-top:.4em;padding-top:.5em;font-size:.8em}.pfh b{font-weight:normal;color:var(--c-y,#ffd400);letter-spacing:.06em}
+.pfc,.pff,.pfl{display:flex;gap:.2em;width:100%;margin:.35em 0}
+.pfc .btn,.pff .btn,.pfl .btn{flex:1 1 0;min-width:0;min-height:var(--tp,44px);padding:.3em 0;font-size:.6em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip}
+#app .pfc .btn.xs{flex:1 1 auto;min-width:0;padding:.3em .1em;font-size:.5em}   /* v3.20: 8 chips (RUN added): the menu-mode min-width (--tp) would push the row past 360 px, so the type row's chips may narrow (height stays at --tp) */@media(max-width:340px){#app .pfc .btn.xs{font-size:.4em;padding:.3em 0}#app .pff .btn.xs{font-size:.52em;padding:.3em 0}}
+/* v3.80: the play type tabs keep 10 px text (12 px on a tablet) and wrap to a second row instead of shrinking (the beta check measured 6 px at 844 x 390) */
+#app .pfc{flex-wrap:wrap;row-gap:.2em}
+#app .pfc .btn.xs{flex:1 1 auto;min-width:max-content;font-size:max(10px,.5em);padding:.3em .45em}
+@media (min-width:800px) and (min-height:700px){#app .pfc .btn.xs{font-size:max(12px,.5em)}}
+
+.pff .btn:first-child{flex:2.2 1 0}.pfl{flex-wrap:wrap}.pfl .btn{flex:1 1 30%}
+.pfn{width:100%;text-align:center;padding:1.2em 0;color:var(--c-y,#ffd400)}
+.btn.pc .cld{font-style:normal;font-size:.7em;margin-left:.6em;padding:.1em .45em;background:#ffd400;color:#10142a;vertical-align:.1em}
+.btn.pc span .star{margin-left:.4em}
+.bkw{position:relative;display:flex;flex-direction:column;min-width:0}.bkw .bkc{flex:1}
+.bkf{position:absolute;top:2px;right:2px;width:max(36px,var(--tp,44px));height:max(36px,var(--tp,44px));min-width:0;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;color:#8a94ad;font-size:var(--t1)}
+.bkf .star{width:1.3em;height:1.3em}.bkf[aria-pressed=true]{color:#ffd400}
+.bkt{font-size:.8em;color:var(--c-y,#ffd400);text-align:center;line-height:1.25}
+.bkfl{display:flex;flex-direction:column;gap:var(--s1);width:100%}
+html.lt #app:not(.gm) :is(.btn.pc .cld){background:var(--L-sel);color:var(--L-selt)}
+
+
+/* ===== v3.40 FIRST FIVE MINUTES ===== */
+#app #ttl .ttnow{display:block;width:min(100%,22em);min-height:64px;margin:var(--s3) auto 0;font-size:calc(var(--t2)*1.3)}
+#app #ttl .ttb.ttsm .btn{font-size:var(--t0);min-height:44px}
+.tut{position:fixed;inset:0;pointer-events:none;z-index:1000;display:none}.tut.on{display:block}
+.tut .tuc{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + var(--tuy,56px));transform:translateX(-50%);pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;max-width:min(92vw,34em);padding:10px 14px;background:rgba(10,14,28,.9);border:3px solid #ffd400;box-sizing:border-box}
+.tut .tut-t{font-family:'Atk',sans-serif;font-size:max(15px,var(--t1));line-height:1.35;color:#fff;text-align:center}.tut .tus{flex-wrap:nowrap;padding:4px 6px 4px 12px;gap:8px;max-width:96vw}.tut .tus .tut-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:max(13px,calc(var(--t1)*.95));min-width:0}.tut .tusl{font-size:max(13px,var(--t1));opacity:.9}.tut .tuh{z-index:2}   /* v3.46: the card is one line in the top strip under the scoreboard; the hand stays on top */
+.tut .tusk{min-height:44px}
+.tut .tur{top:50%;bottom:auto;transform:translate(-50%,-50%);flex-direction:column;padding:18px 22px}.tut .tur b{font-family:'Atk',sans-serif;font-size:22px;color:#ffd400}.tut .tur .btn{min-height:44px}
+.tuh{position:absolute;width:0;height:0;pointer-events:none}
+.tuh i{position:absolute;left:-9px;top:-4px;width:18px;height:22px;background:#fff;border:3px solid #111;border-radius:3px 3px 6px 6px;box-shadow:0 0 0 2px rgba(255,212,0,.8)}
+.tuh i::before{content:'';position:absolute;left:3px;top:-12px;width:6px;height:12px;background:#fff;border:3px solid #111;border-bottom:0}
+.tuh-pass i{animation:tuDrag 1.6s ease-in-out infinite}.tuh-quick i,.tuh-call i{animation:tuTap 1.1s ease-in-out infinite}.tuh-run i{animation:tuRun 2s ease-in-out infinite}.tuh-xp i{animation:tuPull 1.6s ease-in-out infinite}
+@keyframes tuDrag{0%,15%{transform:translate(0,0)}70%{transform:translate(var(--bk,-36px),6px)}85%,100%{transform:translate(var(--bk,-36px),6px);opacity:0}}
+@keyframes tuTap{0%,100%{transform:scale(1)}50%{transform:scale(.8) translateY(4px)}}
+@keyframes tuRun{0%,20%{transform:scale(1)}30%{transform:scale(.8)}45%{transform:translateY(-26px)}75%{transform:translateY(26px)}100%{transform:translateY(0)}}
+@keyframes tuPull{0%,15%{transform:translate(0,0)}70%,100%{transform:translate(0,40px)}}
+@media (prefers-reduced-motion:reduce){.tuh i{animation:none!important}}
+.fgq{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:.4em 0}.fgq .sm{font-family:'Atk',sans-serif}.fgq .btn{min-height:44px}
+.nlm{justify-content:center}.nlm .btn{min-height:44px;flex:1 1 9em}.nlq{font-family:'Atk',sans-serif;text-align:center}
+details.nlmo{width:100%;max-width:34em}details.hqm{width:100%}details.nlmo>summary,details.hqm>summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;margin:.4em auto}details.nlmo>summary::-webkit-details-marker,details.hqm>summary::-webkit-details-marker{display:none}
+.nlmi{margin-top:.6em}
+.hql{display:flex;flex-direction:column;gap:10px;width:100%;max-width:34em;margin:.6em auto}.hqi{display:flex;gap:12px;align-items:center}.hqi h4{margin:0 0 2px}.hqt{font-family:'Atk',sans-serif;margin:0;line-height:1.35}.hqp{flex:none;image-rendering:pixelated;border:2px solid #0b0b12}
+.hqr{justify-content:center}
+
+/* ===== v3.41 PLAY STYLES ===== */
+.syl{font-family:'Atk',sans-serif}.aupn{font-family:'Atk',sans-serif;color:#7dff9a}
+.pct{justify-content:center;margin:.4em 0}.pct .btn{min-height:44px;flex:1 1 8em}
+.tusty .btn{min-height:44px}.nlmore{min-height:44px;font-family:'Atk',sans-serif;letter-spacing:0}
+
+/* ===== v3.45 KEY PLAYERS ===== */
+details.kpf>summary{list-style:none;cursor:pointer;min-height:44px}details.kpf>summary::-webkit-details-marker{display:none}
+details.kpf>summary .kpg{margin-left:auto;padding:0 .4em;transition:transform .15s}details.kpf[open]>summary .kpg{transform:rotate(90deg)}
+details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-family:'Atk',sans-serif}
+.tb .tbn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.tb .tbr{font-weight:400;opacity:.85;flex:none;margin-left:auto}
+#app .nlm{justify-content:center;margin-top:var(--s2)}#app .lnk.nlmore{background:none;border:0;color:inherit;font-family:'Atk',sans-serif;font-size:max(13px,var(--t1));text-decoration:underline;min-height:44px;cursor:pointer;opacity:.85}
+@media (max-width:560px){#app #ttl .ttb>.btn:last-child:nth-child(odd){grid-column:1/-1}}   /* v3.46: no lone button on the last HOME row (the 2-column phone grid; v3.51: not in a 3-column grid) */
+/* v3.47 awards, milestones, share, rivalry */
+#app .awpog,#app .awrvl,#app .awms{font-family:'Atk',sans-serif;font-size:max(14px,var(--t1));margin:.3em 0}#app .awpog{color:#ffd400}#app .awms{color:#4ee08a}
+/* v3.98 SHARE THE GAME (shg.js): the button row, the card, the QR on white (scanners need the contrast, also in the dark theme) */
+#app .shgb{display:flex;flex-direction:column;align-items:center;gap:.35em;margin:.5em 0}#app .shgb .btn:not(.xs){min-width:12em}#app .shgc{max-width:26em;margin:.5em auto;text-align:center}
+.shgov{position:fixed;inset:0;z-index:9000;background:rgba(6,10,20,.78);display:flex;align-items:center;justify-content:center;overflow:auto;padding:1em;box-sizing:border-box}.shgov .shgc{background:#101820;max-height:100%;overflow:auto}
+.bkw{position:relative}.bki{position:absolute;top:.3em;right:.3em}#app .shgu{width:100%;box-sizing:border-box;font-size:16px;padding:.5em;margin:.4em 0;user-select:all}#app .shgq{display:inline-block;background:#fff;padding:10px;margin:.5em auto;line-height:0}#app .shgq svg{width:180px;height:180px}#app .shgl{margin:.2em 0 .5em}
+/* v3.89 RECAP cards (ai.js): newspaper-style, left aligned, readable size */
+#app .rcpc{max-width:34em;margin:.5em auto;padding:.6em .8em;text-align:left;border-left:4px solid #ffd400}#app .rcpl{font-size:max(11px,var(--t0,11px));letter-spacing:.08em;color:var(--c-lab,#9fb3c8)}#app .rcph{font-size:max(15px,1.05em);font-weight:bold;margin:.2em 0;color:#ffd400}#app .rcpb{font-family:'Atk',sans-serif;font-size:max(15px,var(--t1));line-height:1.4;margin:.2em 0;text-transform:none}#app .rcpw{font-size:11px;color:var(--c-lab,#9fb3c8);min-height:0}
+html.lt #app .rcph{color:#7a5a00}
+#app .awrv{font-family:'Atk',sans-serif;font-size:max(14px,var(--t1));background:#5a1020;color:#fff;border:2px solid #ffd400;padding:.35em .6em;margin-bottom:.5em;text-align:center}#app .awrv b{font-family:'Press Start 2P',monospace;font-size:max(10px,.8em);color:#ffd400}
+#app .awb{text-align:left;max-width:34em;margin:.6em auto}#app .awb h4{margin:.6em 0 .2em}#app .awl{list-style:none;padding:0;margin:0;font-family:'Atk',sans-serif;font-size:max(14px,var(--t1));line-height:1.5}#app .awl b{font-weight:700}
+.awt{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-150%);background:#0e1628;color:#4ee08a;border:2px solid #4ee08a;font-family:'Atk',sans-serif;font-size:15px;padding:10px 16px;z-index:1100;transition:transform .25s;pointer-events:none;max-width:92vw}.awt.on{transform:translate(-50%,0)}
+/* v3.48 play data, rating */
+#app .pdp{margin-top:.4em}#app .pdn{font-family:'Atk',sans-serif;font-size:max(13px,var(--t1));opacity:.85;max-width:34em;margin:.3em auto}
+#app .rtp{border:2px solid #ffd400;background:#0e1628;padding:.5em .6em;margin:.5em auto;max-width:30em;text-align:center}#app .rtp b{display:block;margin-bottom:.3em}#app .rtp.rtc{border:0;background:none;padding:0}
+/* v3.49 highlights replay */
+.rplov{position:fixed;inset:0;z-index:900;display:none;pointer-events:auto;background:transparent}.rplov.on{display:block}
+.rplov .rplcap{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);background:rgba(6,10,20,.85);color:#ffd400;border:2px solid #ffd400;font-family:'Atk',sans-serif;font-size:16px;padding:6px 14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.rplov .rplb{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw}.rplov .rplb .btn{min-height:44px}
+#cmfin{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(6,10,20,.78);border:3px solid #ffd400;padding:14px 22px;font-family:'Press Start 2P',monospace;color:#fff;font-size:clamp(14px,3.4vw,26px);white-space:nowrap}#cmfin .cmf{color:#ffd400;font-size:.8em}#cmfin .cmy{color:#ffd400}
+/* v4.17 #64 OFFENSE BY CONCEPT */
+.ofgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:100%}.ofc{position:relative;display:flex;flex-direction:column;gap:4px}
+.ofc .ofb{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;width:100%;height:150px;min-height:0;padding:6px;overflow:hidden}.ofc .ofb canvas{width:100%!important;height:auto!important;flex:1 1 auto;min-height:0;object-fit:contain;aspect-ratio:100/76}.ofc .ofk{display:block;font-weight:normal;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px}.ofc .oft{display:flex;flex-direction:column;gap:2px;min-width:0}.ofc .ofw{font-size:12px;opacity:.85;white-space:normal}.ofc .ofn{font-size:11px;color:#ffd400}
+.ofc .ofi{position:absolute;top:4px;right:4px}.ofst{display:flex;flex-wrap:nowrap;gap:3px;height:30px;overflow:hidden}.ofst0{align-items:center;padding-left:4px;opacity:.75}.ofst .btn{min-height:30px;height:30px;padding:0 6px;font-size:11px;flex:1 1 0;min-width:0}
+.ofh{grid-column:1/-1;margin:.8em 0 .3em;color:#ffd400;display:flex;align-items:center;gap:6px}.ofl{opacity:.7}.ofxtip{color:#ffd400}.ofxs{display:inline-flex}
+#bRpl.rplc{position:fixed;margin:0;z-index:4;height:auto;min-height:40px;padding:4px 10px;font-size:13px;white-space:nowrap;background:#2b3a55;color:#fff;border:0;box-shadow:0 3px 0 #141c2c}#bRpl.hide{display:none}
+.hlov{position:fixed;inset:0;pointer-events:none;z-index:900;display:none}.hlov.on{display:block}
+.hlov .hlcap{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);background:rgba(6,10,20,.85);color:#ffd400;border:2px solid #ffd400;font-family:'Atk',sans-serif;font-size:16px;padding:6px 14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.hlov .hlb{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);pointer-events:auto;gap:8px}.hlov .hlb .btn{min-height:44px}
+/* v3.51 TABLETS (shortest side 700 px or more, e.g. iPad 820 x 1180 and 1180 x 820) */
+#app #bknag{display:flex;flex-wrap:nowrap;gap:0;align-items:stretch}#app #bknag [data-bk=hubexp]{flex:1 1 auto;min-width:0;white-space:normal}#app #bknag .bkx{flex:0 0 44px;min-width:44px;padding:0;border-left:2px solid rgba(0,0,0,.35)}   /* the X sits inside the banner, on the right */
+@media (min-width:700px) and (min-height:900px){
+ #app #ttl h1.ttn{font-size:78px}#app #ttl .tts{font-size:22px}
+ #ttl .fotl{width:min(100%,640px);height:250px}
+ #app #ttl .ttb{width:auto;grid-template-columns:repeat(2,260px);gap:14px}
+ #app #ttl .ttb .btn,#app #ttl .ttb.ttsm .btn{min-width:260px;width:260px;font-size:18px;white-space:nowrap;min-height:58px;word-spacing:normal}
+ #app #ttl .ttb>.btn:last-child:nth-child(odd){grid-column:1/-1;justify-self:center}
+ #app #ttl .ttnow{width:min(100%,534px);min-height:84px;font-size:26px}
+ #app #ttl .ttw{gap:18px}
+ #top{--t0:15px;--t1:16px;--t2:20px}#top .hcb{min-height:50px;padding:0 16px}
+ .hsaf{font-size:16px}
+}
+@media (min-width:1000px) and (min-height:900px){#app #ttl .ttb{grid-template-columns:repeat(3,260px)}#app #ttl .ttb>.btn:last-child:nth-child(odd){grid-column:auto}#app #ttl .ttb>.btn:last-child:nth-child(odd):nth-child(3n+1){grid-column:1/-1}}
+#app .hsaf{font-family:'Atk',sans-serif;font-size:max(14px,var(--t1));color:#ffb3b3;background:rgba(0,0,0,.45);padding:6px 10px;margin:0 0 6px;max-width:30em;text-align:center}
+.gh .ab{white-space:nowrap}   /* v3.51: '#7 VAL' stays on one line */
+/* v3.52 HOME ALWAYS FITS: the screen itself scrolls when its content is taller (the safety net); the block is centered by its auto margins, so nothing is cut off at the top */
+#ttl{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;justify-content:flex-start}
+#app #ttl .ttw{margin:auto 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+/* short screens fit before they scroll: a smaller title and field picture first */
+@media (max-height:820px){#ttl .fotl{height:clamp(64px,16vh,130px)}#app #ttl h1.ttn{font-size:clamp(20px,min(6.4vw,8vh),48px)}#app #ttl .ttw{gap:var(--s2)}}
+@media (max-height:500px){#app #ttl h1.ttn{font-size:clamp(18px,7vh,30px)}#app #ttl .tts{display:none}#ttl .fotl{height:clamp(40px,12vh,56px)}#app #ttl .ttnow{min-height:48px;margin-top:var(--s1)}#app #ttl .hsk{padding:var(--s1) var(--s2) var(--s1) calc(var(--s2) + 18px)}   /* v4.27: clear the 16px team stripe on the left */#app #ttl .hsf{margin-top:var(--s2)}}
+@media (max-height:420px){#ttl .fotl{display:none}#app #ttl .ttb{margin-top:var(--s2)}#app #ttl .ttw{gap:6px}#ttl{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}}
+/* v4.31 (bulletin #78): HOME shows your team: the team strip (the face-off picture) stays on a sideways phone too, CONTINUE / PLAY NOW is the one big button, the six others are a smaller row under it */
+@media (max-height:420px){#ttl .fotl{display:block;height:46px;width:min(100%,38em);border-width:3px}#app #ttl .ttb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;width:min(100%,36em);gap:6px}#app #ttl .ttb .btn{min-width:0;min-height:40px;font-size:11px;padding:0 6px;line-height:1.2;white-space:nowrap;word-spacing:normal}#app #ttl .ttb>.btn:last-child:nth-child(odd){grid-column:auto}   /* v4.38 (owner, screenshot: "why the buttons in 1 row instead of 2"): a sideways phone shows the six HOME buttons as 2 rows of 3, one line each; one row of six squeezed EXHIBITION / PLAYBOOK / SETTINGS out of their boxes */#app #ttl .hsk .btn{min-height:48px;font-size:16px}}
+@media (max-height:380px){#ttl .fotl{height:30px}#app #ttl .ttw{gap:4px}#app #ttl .ttb{margin-top:4px;gap:5px}#app #ttl .hsk .btn{min-height:44px}#ttl .hsf{margin-top:4px}}   /* v4.38: the 2-row HOME still fits a short phone (667x375, 740x360) without scrolling */
+@media (min-height:421px){#app #ttl .ttb .btn{min-height:44px;font-size:var(--t0)}#app #ttl .ttb .btn,#app #ttl .ttb.ttsm .btn{min-height:44px}}
+@media (min-width:1000px) and (min-height:700px){#app #ttl .ttb .btn,#app #ttl .ttb.ttsm .btn{min-height:46px;font-size:14px}#app #ttl .hsk .btn{min-height:56px;font-size:20px}}
+/* the sign-in message: one short line on a sideways screen, and an X */
+#app .hsaf{display:flex;align-items:center;gap:6px;justify-content:center}#app .hsaf .hsafs{display:none}#app .hsaf .hsax{flex:none;min-width:44px;min-height:44px;padding:0;background:none;border:0;color:#ffb3b3;font:inherit;font-size:18px;cursor:pointer}
+@media (orientation:landscape) and (max-height:900px){#app .hsaf .hsafl{display:none}#app .hsaf .hsafs{display:inline}#app .hsaf{padding:0 0 0 10px;white-space:nowrap}}
+/* v3.53 TABLETS: comfortable margins (the band and the outer margins come from fit(): --pt --pr --pb --pl); content has a comfortable width */
+@media (min-width:700px) and (min-height:700px){
+ body:has(#ttl.on),html:has(#ttl.on){background:#10331a}   /* HOME: the band is HOME's own green */
+ #top{padding-right:calc(var(--s4) + var(--pr))}
+ #app.mn #mbody{max-width:900px;margin-left:auto;margin-right:auto}
+ #app.gm .gh{background:#080d1c}
+ #app.sh:not(.bare)::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--pt);background:#141d36;z-index:95;pointer-events:none}   /* league and menu screens: one navy band over the rail and the team-colored header */
+}
+/* v3.55 TABLETS: the field canvases sit inside the side margins (--fm, set by fit(); 0 on phones) */
+#app.gm #c,#app.gm #cfg,#app.gm #ctp,#app.gm #cbg{left:var(--fm,0px);width:calc(100% - 2 * var(--fm,0px))}
+@media (min-width:700px) and (min-height:700px){#app.gm{background:#14261a}}
+/* v3.55 wide but not tall (e.g. iPad 1180 x 820): HOME labels on one line */
+@media (min-width:1000px) and (max-height:899px){#app #ttl .ttb{width:auto;grid-template-columns:repeat(3,220px)}#app #ttl .ttb .btn{width:220px;white-space:nowrap;word-spacing:normal}}
+/* v3.56 PLAY DESIGNER on a phone: every control 44 px or more (the 16:9 box makes em units tiny, so these are px); the panel scrolls, the field stays */
+#pdp{width:max(30%,236px)}
+#pdp .btn,#pdp .btn.xs{min-height:44px;min-width:44px;font-size:10px;padding:4px 6px;line-height:1.2}
+#pdp h3{font-size:12px}#pdp select,#pdp input{min-height:44px;font-size:14px;font-family:'Atk',sans-serif}
+#pdp .grid{gap:6px}#pdp .row{gap:6px;flex-wrap:wrap}#pdp .sm{font-size:13px;font-family:'Atk',sans-serif}
+#pdp .row>.btn[data-s]{flex:1 1 0;min-width:44px;padding:4px 2px}
+#pdp .pdd .btn{width:44px}#pdp .pdr .btn{flex:1 1 0}#pdp .pdw{width:100%}
+#pdhint{position:absolute;left:8px;bottom:6px;max-width:calc(100% - max(30%,236px) - 16px);margin:0;font-family:'Atk',sans-serif;font-size:13px;line-height:1.35;color:#b8c4dc;background:rgba(8,12,24,.7);padding:4px 8px;pointer-events:none;text-align:left}
+#app:not(.ds) #pdhint{display:none}
+span.nwr{white-space:nowrap}
+#pdhint{transition:opacity .4s}#pdhint.gone{opacity:0}
+#pdp .grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}   /* v3.80: "3 COMEBACK" fits whole at 10 px: two columns in a narrow panel */
+#season .seh{position:absolute;top:calc(var(--pt,0px) + 10px);right:calc(var(--pr,0px) + 10px);min-height:44px;min-width:64px}   /* v3.56 */
+/* v3.57 SETTINGS MADE FRIENDLY */
+#app #gset>.card.stc,#app #pzs>.card.stc,#app #gset>.stsv{max-width:40em;align-self:flex-start;margin-left:0}   /* v3.85: ACCOUNT, HELP and THIS LEAGUE'S SAVE sit outside .stgs, where the menu screen rule (max-width:100%) made them the whole width of an iPad: every SETTINGS card is now 40em, like GAME and DISPLAY */
+#gset .stgs,#pzs .stgs{width:100%;max-width:40em;display:flex;flex-direction:column;align-items:stretch;gap:inherit}
+#gset .stc,#pzs .stc{width:100%;max-width:40em;text-align:left}
+#gset .stc .sth,#pzs .stc .sth,.stc .sth{font-size:10px;letter-spacing:.08em;color:var(--c-lab)!important;text-align:left;margin:0 0 .3em}
+.stc .stn{font-family:Atk,sans-serif;font-size:13px;color:var(--c-mut);margin:0 0 .3em;text-align:left}
+.stc .stw .row{flex-wrap:wrap;align-items:center}
+.stc .stw .spdn{font-family:Atk,sans-serif;font-size:13px;line-height:1.35;text-align:left!important;color:var(--c-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stc .stw .stfull,.stc .acw .spdn{white-space:normal}
+.stc .stl{font-family:Atk,sans-serif;font-size:15px;color:var(--c-text);text-transform:none;margin-right:auto}
+.stI{min-width:44px;min-height:44px;background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;order:1}
+.stI i{display:inline-flex;width:20px;height:20px;border:1.5px solid var(--c-lab);border-radius:50%;font:italic 700 12px/1 Georgia,serif;color:var(--c-lab);align-items:center;justify-content:center}
+.stc .stw .row>.stl{order:0}.stc .stw .row>:not(.stl):not(.stI){order:2}
+.tgl{order:2;position:relative;width:64px;min-height:44px;height:44px;background:none;border:0;padding:0;cursor:pointer;flex:none}
+.tgl i{position:absolute;left:8px;top:11px;width:48px;height:22px;border-radius:11px;background:var(--c-line);transition:background .15s}
+.tgl i::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.tgl[aria-checked="true"] i{background:var(--c-g)}.tgl[aria-checked="true"] i::after{left:29px}
+.tgl:focus-visible{outline:2px solid var(--c-y);outline-offset:2px}
+.stsv{font-family:Atk,sans-serif;font-size:13px;color:var(--c-mut);text-align:center;width:100%}
+.btn.dgr{border-color:var(--c-r)!important;color:#ff8a8a!important}
+html.lt #app:not(.gm) .btn.dgr{color:var(--L-bad)!important;border-color:var(--L-bad)!important}   /* v3.80: the red DELETE text reads on cream */
+.bdab{display:none}.bdw.ab .bdnm{display:none}.bdw.ab .bdab{display:inline;font-size:12px;letter-spacing:.04em;white-space:nowrap}   /* v3.57 */
+.stbare{flex-wrap:nowrap;width:100%}.stbare>.seg{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.stbare>.seg::-webkit-scrollbar{display:none}.stbare>.seg .sb{flex:none}   /* v3.57: one scrollable row of tabs */
+.seg.pvs{display:inline-flex;width:auto;flex-wrap:nowrap;align-self:flex-end;margin-left:auto}.seg.pvs .sb{min-height:44px;min-width:0;padding:0 12px;font-size:10px}   /* v3.57: TABLE / BRACKET as a small switch */
+.glmsg{font-family:Atk,sans-serif;font-size:14px;line-height:1.45;color:var(--c-mut);text-align:left;margin:.6em 0}   /* v3.57 */
+/* v3.57 CALL YOUR DEFENSE: compact head, distinct hints, SUGGESTED */
+#dcs .dchd{width:100%;max-width:60em;display:flex;flex-direction:column;align-items:center;gap:.3em;flex:none}
+#dcs .dcsit{font-family:Atk,sans-serif;font-size:15px;color:#ffd400;text-transform:none}
+#dcs .dcnote{font-family:Atk,sans-serif;font-size:13px;color:var(--c-mut);margin:.2em 0;text-align:center;width:100%;max-width:60em}
+#dcs .dckw{flex-wrap:wrap}#dcs .dckw .btn.dca{flex:1 1 100%;justify-content:center;flex-direction:row;font-size:10px;min-height:44px;padding:0 14px;width:auto;gap:8px}
+#dcs .dckw .btn.dca span{font-family:Atk,sans-serif;font-size:12px;text-transform:none}
+#dcs .btn.dcc .dch{font-family:Atk,sans-serif;font-size:12px;line-height:1.3;color:#c8d2e8;text-transform:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#dcs .btn.dcc{position:relative}
+#dcs .dcsg{position:absolute;top:4px;left:4px;font:normal 10px 'Press Start 2P',monospace;background:#4ee08a;color:#0b1220;padding:3px 6px;z-index:1}
+#dcs .btn.dcc.sug{border-color:#4ee08a}
+@media (orientation:landscape) and (max-height:520px){
+ #dcs .dchd{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 14px;min-height:44px}
+ #dcs .dchd h1.mh{font-size:13px;margin:0;flex:none}
+ #dcs .dchd .dcsit{font-size:14px;flex:1 1 auto;text-align:center;white-space:nowrap}
+ #dcs .dchd .dckw{flex-wrap:nowrap}
+ #dcs .dckw{margin:0;width:auto;gap:6px}
+ #dcs .dckw .btn.dca span{display:none}
+ #dcs .dckw .btn.dca{flex:none}
+ #dcs .dcnote{margin:0;font-size:12px}
+ #dcs .dcl h4{margin:.3em 0 .2em}
+ #dcs .btn.dcc{height:150px;justify-content:flex-start;padding:4px 4px 6px;gap:2px}
+ #dcs .btn.dcc .dcpic{display:block;height:84px;width:100%;flex:none}
+ #dcs .btn.dcc .dcpic svg{height:84px;width:auto;margin:0 auto}
+ #dcs .btn.dcc .dch{-webkit-line-clamp:2}
+}
+/* v3.57 MENU on the game screen: 44 px or more tall, 60 wide, outlined, a lighter fill, a menu icon; the bar keeps its height (the button may hang a few px over the sideline strip, never over the clock), so the field does not shrink */
+.gh .bt.mn{height:max(44px,calc(34px*var(--k)));width:max(64px,calc(64px*var(--k)));align-self:flex-start;margin-bottom:min(0px,calc(34px*var(--k) - 44px));margin-right:calc(12px*var(--k));
+ border:2px solid #fff;background:#41557f;box-shadow:0 2px 0 #141c2c;gap:6px;padding:0 6px;z-index:30;font-size:max(11px,calc(13px*var(--k)))}
+.gh .bt.mn::before{content:'';display:block;flex:none;width:12px;height:2px;background:currentColor;box-shadow:0 -4px 0 currentColor,0 4px 0 currentColor}
+@media (max-width:640px){.gh .bt.mn{width:60px;margin-right:8px}}
+/* v3.58 ONLINE */
+.olhc{width:100%;max-width:40em;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;margin:0 auto 10px;background:#0e1a12;border:2px solid #4ee08a}
+.olhct{font-family:Atk,sans-serif;font-size:15px;color:#fff}.olhcb{display:flex;gap:8px}.olhc .btn{min-height:44px}
+#ol .olsc{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .5em;font-size:min(1.4em,5.2vw);text-align:center;max-width:100%}#ol .olsc b{white-space:nowrap}#ol .olsc span{white-space:nowrap}
+.oljn{display:flex;align-items:center;gap:8px;font:700 15px Atk,sans-serif;color:#4ee08a}.oljn i{display:inline-block;width:14px;height:14px;border:2px solid}
+.oltl{background:none;border:0;color:var(--c-mut);font:13px Atk,sans-serif;text-decoration:underline;min-height:44px;padding:0 12px;cursor:pointer}
+#dcs .dclv{width:100%;max-width:60em;display:flex;justify-content:flex-end;margin-top:.5em}
+#app #olsb.mini{left:auto;transform:none;top:calc(var(--pt,0px) + (var(--bh,31px) - var(--pt,0px) - 20px)/2);right:calc(var(--pr,0px) + 150px*var(--k,1));background:none;box-shadow:none;border:0;pointer-events:none;align-items:flex-end}
+#app #olsb.mini .olsbw{padding:2px 8px;font-size:11px;gap:5px;background:rgba(6,20,11,.85);color:#4ee08a;border:1px solid #22c55e}
+#app #olsb.mini .olsy{width:9px;height:9px;border:0;background:#22c55e}
+#app #olsb.mini #lkst{display:none}#app #olsb.mini.lnn #lkst{display:block;background:rgba(8,13,28,.9);color:#fff;margin-top:4px;font-size:12px}
+#app #olsb .olsbb button#olsbr,#app #olsb .olsbb button#olsbwt{background:#fff}
+/* v3.59 CALL YOUR DEFENSE: down and distance first */
+#dcs .dchd h1.mh{font-size:16px}
+#app #dcs .dchd .dcdd{font-family:'Press Start 2P',monospace;font-size:28px!important;line-height:1.1;color:#fff;letter-spacing:.02em;text-align:center}
+#dcs .dcdd.hot{color:#ffb52e}
+#dcs .dcsit{color:#ffd400}
+#dcs .dcsit #olcd{white-space:nowrap}
+#dcs .btn.dcc.dca b{color:#ffd400}
+@media (orientation:landscape) and (max-height:520px){
+ #dcs .dchd h1.mh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+ #app #dcs .dchd .dcdd{font-size:24px!important;flex:none}
+ #dcs .dchd .dcsit{text-align:left}
+}
+/* v3.59 CALL PLAY with the play's name */
+#bPlay.nm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05;padding:0 4px}
+#bPlay.nm .bpt{font-size:calc(17px*var(--kb))}
+#bPlay.nm .bpn{font:700 13px/1.1 Atk,sans-serif;text-transform:none;max-height:2.25em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center;max-width:100%}
+#bPlay.nm .bpb{font:400 11px/1.1 Atk,sans-serif;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;opacity:.9}#bPlay.nm .bpb[hidden]{display:none}   /* v4.39: the beats line on the CALL button */
+.cgnote{font-family:Atk,sans-serif;font-size:14px;line-height:1.4;color:var(--c-mut);max-width:34em;margin:.4em auto;text-align:center}.cgnote.cgq{font-size:16px;color:var(--c-text)}
+.cgst{font-family:Atk,sans-serif;font-size:13px;margin-top:2px}.cgst.ok{color:#7dff9a}.cgst.wait{color:#ffd400}.cgst.bad{color:#ff8a8a}
+/* v3.60 iPhone: a text box under 16 px makes iOS zoom the page in on a tap. Every input, textarea and select is 16 px (typed text in Atk); the viewport meta is unchanged (no maximum-scale) */
+input,textarea,select,#app input,#app textarea,#app select,.ovp input,.ovp textarea,.ovp select{font-size:16px!important}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{font-family:'Atk',sans-serif!important;letter-spacing:0}
+#toask{background:rgba(4,7,16,.92)}#toask .tqq{font:16px/1.4 Atk,sans-serif;color:#fff;text-align:center;max-width:24em}
+/* v3.61 SAVES AND CODES */
+#cg .cgsec{width:100%;max-width:34em;margin:.6em auto 0;text-align:left}#cg .cgsec .sth{font-size:10px;letter-spacing:.08em;color:var(--c-lab)!important;margin:0 0 .3em}
+#cg .cgfb summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:10px 'Press Start 2P',monospace;color:var(--c-lab)}
+#cg #cgin{flex:1 1 12em;min-height:44px}
+.bkask{flex-wrap:wrap;align-items:center;gap:8px}.bkask .bkq{font:15px Atk,sans-serif;color:var(--c-text)}
+#rp #rpout{height:min(38vh,18em)!important}   /* v3.60 16 px text: keep the report box inside the screen */
+[hidden]{display:none!important}   /* v3.61: hidden means hidden, whatever the class says */
+
+/* v3.65: CALL YOUR DEFENSE on a sideways phone (height 430 or less): one header row (down & distance and the situation on the left, BASIC / ADVANCED / KEY on the right; the drive note moves into KEY),
+   the group headings become a small tag on each group's first card, and cards are at most 150 px (picture about 80 px, name and hint one line each, cut with "..."; the full text is behind the i). */
+#dcs .dcgt{display:none}
+.dckey .dckn{margin:0 0 .4em}
+@media (orientation:landscape) and (max-height:430px){
+ #dcs .dchd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:44px;flex-wrap:nowrap}
+ #app #dcs .dchd .dcdd{font-size:20px!important;grid-column:1}
+ #dcs .dchd .dcsit{grid-column:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;text-align:left;min-width:0}
+ #dcs .dchd .dckw{grid-column:3;flex-wrap:nowrap;margin:0}
+ #dcs .dchd .dckw .btn.xs{min-height:44px}
+ #dcs .dcnote{display:none}
+ #dcs .dcl h4{display:none}
+ #dcs .dcg+h4+.dcg,#dcs .dcl .dcg{margin-top:6px}
+ #app #dcs .dcgt{display:block;position:absolute;top:4px;left:4px;font:normal 10px/1 'Press Start 2P',monospace!important;background:#c8d2e8;color:#0b1220;padding:3px 5px;z-index:1}
+ #app #dcs .dcsg{font-size:10px!important;line-height:1!important;padding:3px 5px}
+ #dcs .btn.dcc.gt .dcsg{top:22px}
+ #dcs .btn.dcc::before{display:none!important}   /* the picked card shows by its border and background; the check mark row would cost 15 px */
+ #dcs .btn.dcc{height:auto;max-height:150px;justify-content:flex-start;padding:4px 4px 5px;gap:3px}
+ #dcs .btn.dcc .dcpic{height:80px;overflow:hidden}
+ #dcs .btn.dcc .dcpic svg{height:80px;width:auto;margin:0 auto}
+ #dcs .btn.dcc b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;font-size:10px;line-height:14px;max-height:28px;flex:none}   /* long scheme names get two lines (still inside 150 px); AUTO: X fits on one */
+ #dcs .btn.dcc .dch{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;font-size:12px;line-height:16px;flex:none}
+}
+
+/* v3.68 WHOSE TURN line (#olturn): 13 px Atk, yellow on dark for YOUR TURN, white for WAITING FOR. In the top bar next to the small LIVE pill; a row of its own in the full strip. Hidden while a play runs (.play); a link problem shows only a small dot then (.dot). */
+#app #olsb #olturn{display:none;padding:3px 10px;font:700 13px 'Atk',sans-serif;letter-spacing:0;line-height:1.3;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#app #olsb #olturn.on{display:block}
+#app #olsb #olturn.me{color:#ffd400}#app #olsb #olturn.them{color:#fff}
+#app #olsb.fl #olturn,#app #olsb:not(.mini) #olturn{background:rgba(8,13,28,.92)}
+#app #olsb.mini{flex-direction:column;align-items:flex-end;gap:3px}
+#app #olsb.mini #olturn{background:rgba(8,13,28,.9);padding:2px 8px;border:1px solid rgba(255,255,255,.25);max-width:calc(100vw - 2*var(--pr,0px) - 200px)}   /* the top bar has no room beside the clock, so the line sits just under the LIVE pill, right-aligned, over the sideline (between plays only) */
+#app #olsb.fl.mini{position:relative;left:auto;right:auto;top:auto;transform:none;align-self:flex-end;margin:0 0 4px;pointer-events:none;max-width:100%}#app #olsb.fl.mini #olturn{max-width:calc(100vw - 24px)}
+#app #olsb.on.play{display:none}
+#app #olsb.on.play.dot{display:flex;background:none;box-shadow:none;border:0;pointer-events:none}
+#app #olsb.play.dot>*:not(.olsbw){display:none!important}
+#app #olsb.play.dot .olsbw{padding:2px;background:none!important;border:0}#app #olsb.play.dot .olsbw b{display:none}
+#app #olsb.play.dot .olsy{width:12px;height:12px;border:0;border-radius:50%;background:#d3322a;color:transparent}#app #olsb.play.dot.k-conn .olsy,#app #olsb.play.dot.k-live .olsy{background:#ffd400}
+
+/* v3.72 CLARITY */
+.nw{font-style:normal;white-space:nowrap;display:inline-block;max-width:none}
+.btn.pc span,.btn.pc .sgt b,.bkc,.bkc b{word-break:normal!important;overflow-wrap:normal!important;hyphens:none}
+.btn.pc.sel{border-color:#ffd400;box-shadow:0 0 0 2px #ffd400}
+.pcstrip{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:.8em;margin:.6em 0;padding:.5em .7em;background:var(--c-row,#1c2a4a);border:2px solid #ffd400}
+.pcstrip .roln{display:block;margin-top:.25em;font-size:.92em;color:#cfe3ff}.rohot{font-style:normal;color:#ff8a3d}
+.dctg{display:flex;gap:.3em;flex-wrap:wrap;justify-content:center;margin-top:.2em}.dctg i{font-style:normal;font-size:.72em;padding:.05em .35em;border-radius:3px;background:#22324f;color:#cfe3ff;letter-spacing:.02em}.dcfl{color:#ffd400}.dcak{display:block;font-size:.7em;color:#9fb3d1;letter-spacing:.03em;margin-top:.15em}
+.pcst{flex:1;min-width:0;font-family:'Atk',sans-serif!important;letter-spacing:0!important;font-size:max(13px,calc(var(--t1,10px)*1.3));line-height:1.35}
+.pcstrip .pcst b{font-family:inherit;font-weight:700}
+.pcstrip .btn{flex:none}
+.bkds{font-family:'Atk',sans-serif!important;letter-spacing:0!important;font-size:max(12px,var(--t0,10px));line-height:1.3;text-align:center;opacity:.9}
+.bkbd{font-family:'Atk',sans-serif;letter-spacing:0;font-size:.85em}
+.tbn .tbw{display:block;font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(11px,.8em);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpk,.jlh,.crearn{font-family:'Atk',sans-serif!important;letter-spacing:0!important;line-height:1.35}
+.jlh{margin:.4em 0 0;text-align:center}
+.up .rtw{font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(11px,.95em);opacity:.9;text-transform:none}
+.hbri{margin:.4em 0 0}.hbri .row{justify-content:center;gap:.2em}.hbri .stfull{text-align:center}
+.pdds{font-family:'Atk',sans-serif;letter-spacing:0}
+#pdDs{width:100%;box-sizing:border-box}
+
+/* v3.73 privacy link */
+.pvl{color:#7fe6ff;text-decoration:underline;font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(13px,.9em);text-transform:none;min-height:24px;display:inline-flex;align-items:center;padding:0 .4em}
+html.lt .pvl{color:#0b5c8a}
+
+/* v3.74 START FROM A SITUATION (developer) */
+.xsit{width:100%;max-width:40em;box-sizing:border-box;margin:.6em auto}
+.xsit>summary{list-style:none;cursor:pointer;min-height:44px}
+.xsit>summary::-webkit-details-marker{display:none}
+.xsit .xsr,.xsit .xsp{display:flex;flex-wrap:wrap;align-items:center;gap:.35em .5em;margin:.45em 0}
+.xsit .btn.xs{min-height:44px;min-width:44px}
+.xsit .xsv{min-width:3.2em;text-align:center;display:inline-block}
+
+/* v3.75 BETA */
+.betat{background:#ff8a1f;color:#10142a;font-weight:normal;padding:.1em .4em;margin-left:.3em;font-size:.9em}
+.btof{position:fixed;inset:0;z-index:99;background:rgba(6,10,20,.88);display:flex;align-items:center;justify-content:center;padding:1em}
+.btof .card{max-width:28em;text-align:center}
+.btof p{font-family:'Atk',sans-serif;letter-spacing:0;line-height:1.4;font-size:max(15px,1em)}
+
+/* v3.76 SLANT chip: on the CALL IT row, so CALL IT never moves down */
+#dcs .dcbar{display:flex;align-items:center;justify-content:center;gap:.6em;flex-wrap:nowrap}
+#dcs .dcsl{display:flex;align-items:center;gap:.25em;flex:none}
+#dcs .dcsl .btn.xs{min-width:44px;min-height:44px;padding:0 .5em}
+#dcs .dcsl .sm{margin-right:.2em}
+/* v4.11 #46: START-UP SCREEN (#boot) and CRASH SCREEN (#crash). Plain CSS: they work before the game's script has run. */
+#boot,#crash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d1b2a;color:#e8eef5;font-family:'Atk',system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+#boot img{width:96px;height:96px;image-rendering:pixelated;border-radius:18px}
+#boot .bootn{font-family:'Press Start 2P','Atk',monospace;font-size:clamp(18px,5vw,34px);color:#ffd400;text-shadow:3px 3px 0 #a8701c,5px 5px 0 #5a3410;letter-spacing:.04em}
+#boot .bootb{width:min(320px,70vw);height:12px;border:2px solid #ffd400;border-radius:3px;overflow:hidden;background:#13283d}
+#boot .bootb i{display:block;height:100%;width:6%;background:#ffd400;animation:bootfill 3.2s cubic-bezier(.2,.7,.3,1) forwards}
+#boot.done .bootb i{animation:none;width:100%;transition:width .15s}
+#boot.done{pointer-events:none}#boot.out{opacity:0;transition:opacity .25s}
+#boot .boots{font-size:13px;letter-spacing:.12em;opacity:.8}
+@keyframes bootfill{to{width:88%}}
+@media (prefers-reduced-motion:reduce){#boot .bootb i{animation-duration:.01s}}
+#crash[hidden]{display:none}
+#crash .crw{max-width:440px;display:flex;flex-direction:column;gap:12px;align-items:center}
+#crash h2{margin:0;font-size:22px;color:#ffd400}#crash p{margin:0;font-size:16px;line-height:1.4}
+#crash button{min-width:180px;min-height:52px;font-size:18px;font-weight:700;background:#ffd400;color:#111;border:0;border-radius:6px;cursor:pointer}
+#crash .crd{font-size:12px;opacity:.6;word-break:break-word}
+.stw.crh{display:none}
+.vrng{width:min(180px,40vw);height:44px;accent-color:#f3ead2;vertical-align:middle}.vnum{display:inline-block;min-width:3.2em;text-align:right;margin-left:8px}   /* v4.21: the volume sliders */   /* v4.18: CROWD hides while SOUND is OFF */
+#pgs{position:absolute;inset:0;z-index:40;background:transparent;cursor:pointer}#pgs canvas{width:100%;height:100%;image-rendering:pixelated;display:block}#pgs .pgsk{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));font:10px "Press Start 2P",monospace;color:#f3ead2;background:rgba(0,0,0,.45);padding:6px 8px}
+.hls{display:flex;gap:12px;align-items:flex-start;margin:4px 0 10px}.hlsc{flex:0 0 auto;width:min(52%,560px);max-height:42vh;aspect-ratio:216/90;object-fit:contain;image-rendering:pixelated;border:2px solid #0a2010}.hlsk{flex:1 1 auto;min-width:0}.hlsk h4{margin:0 0 2px}.hlsk table td{padding:2px 8px 2px 0}.hlss{font-size:1.1em;margin:4px 0 6px}   /* v4.22: the pregame and halftime shows */
+#nett{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:60;display:none;pointer-events:none;font:10px/1.3 "Press Start 2P",monospace;color:#10142a;background:#f3ead2;border:2px solid #10142a;padding:4px 6px;max-width:60vw}#nett.on{display:block}
+.netx{opacity:.45;filter:grayscale(1)}.netx::after{content:" · NEEDS INTERNET";font-size:.8em}   /* v4.23: offline tag and online-only buttons (net.js) */
+.vmu{min-width:5.2em;margin-left:.4em}
+body.pzon #bChk,body.pzon #ckm,body.pzon #bFlag,body.pzon #bRpl,body.pzon #bPlay,body.pzon #cc{display:none!important}
+body.pzon #bMenu{background:#ffd400!important;color:#111!important}body.pzon #bMenu::before{display:none}
+#trno,#trno .btn,#trno select{font-family:'Atk',sans-serif}
+#trno .trnq{background:#13203a;border:2px solid #24365c;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+#trno .trnq h3{margin:0;font:600 16px/1.3 'Atk',sans-serif;color:#fff;text-transform:none;letter-spacing:0}
+#trno .trnn{font:14px/1.4 'Atk',sans-serif;color:#c9d3e8;margin:0}
+#trno .trnw{gap:10px}
+#trno .trnpk{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#trno .trnpk b{font:600 16px/1.3 'Atk',sans-serif;color:#ffd400;flex:1 1 8em}
+#trno .trnth{width:100px;height:76px}
+#trno .trng{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+#trno .trnpc{display:flex;flex-direction:column;align-items:center;gap:4px;height:128px;padding:6px;overflow:hidden}
+#trno .trnpc canvas{width:100%;height:auto;aspect-ratio:100/76}
+#trno .trnpn{font:13px/1.25 'Atk',sans-serif;text-align:center;white-space:normal}
+#trno .trnsg{font:600 16px/1.3 'Atk',sans-serif;color:#ffd400;margin-top:18px}
+body:not(.prsc) .stw[data-sk="pcam"],body:not(.prsc) .stw[data-sk="pv"],body:not(.prsc) .stw[data-sk="shw"],body:not(.prsc) .stw[data-sk="ngt"],body:not(.prsc) .stw[data-sk="fx"]{display:none}
+
+/* v4.35 the play window (pdw.js) and the one playbook card (bo.js) */
+.pdw .pdwb{max-width:640px;gap:10px;padding:14px 16px 16px}
+.pdwg{display:flex;flex-direction:column;gap:10px}
+.pdwtx{display:flex;flex-direction:column;gap:2px;min-width:0}
+@media (min-width:600px){.pdw .pdwb{max-width:940px}.pdwg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}}
+@media (min-width:600px) and (max-height:500px){.pdwpic canvas{max-height:calc(100vh - 140px);width:auto;max-width:100%}}
+.pdwh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pdwh h2{margin:0;font-size:16px;line-height:1.3;color:inherit}
+.pdwx{flex:none;min-width:44px;min-height:44px;padding:0;font-size:24px;line-height:1;background:transparent;border:2px solid var(--c-line,#3b4a78);color:inherit;cursor:pointer}
+.pdwpic{display:flex;justify-content:center;align-items:center;background:#2e7d32;border:2px solid var(--c-line,#3b4a78)}
+.pdwpic canvas{display:block;width:100%;max-width:560px;height:auto;aspect-ratio:100/76}
+.pdwsvg{background:transparent;border:0}
+.pdwsvg svg{display:block;width:100%;max-width:440px;height:auto}
+.pdwl{margin:2px 0 0;font:700 17px/1.35 'Atk',sans-serif;letter-spacing:0}
+.pdwt{opacity:.75}
+.pdws h3{margin:8px 0 2px;font:700 14px/1.3 'Atk',sans-serif!important;letter-spacing:0!important;color:var(--c-mut,#a9b9e6)}   /* v4.47 (#111): the regular font, bold */
+.pdwt{font:400 13px/1.3 'Atk',sans-serif!important;letter-spacing:0!important}
+.pdws p{margin:0;font-family:'Atk',sans-serif;font-size:15.6px;line-height:1.4;letter-spacing:0}
+.pdwf{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.pdwa .btn{flex:1 1 0;min-width:0}   /* v4.47 (#111): the buttons share the row, one width */
+.pdwa{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:8px -16px -16px;padding:8px 16px 12px;position:sticky;bottom:-16px;background:var(--c-panel,#121a33);border-top:1px solid var(--c-line,#3b4a78)}
+.pdwm{font-family:'Atk',sans-serif}
+.pdwdel.on,.bkdel.on{background:#b3261e;color:#fff;border-color:#b3261e}
+#book .bkf{left:6px;right:auto;top:6px;width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%;background:rgba(255,255,255,.92);color:#6b7280;font-size:18px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+#book .bkdel{position:absolute;bottom:4px;right:4px;min-width:40px;min-height:40px;padding:0 6px;background:var(--c-row);border:2px solid var(--c-line);color:inherit;font-size:20px;line-height:1;cursor:pointer}
+#book .bkdel.on{font-size:10px}
+#book .bkc canvas{width:100%;max-width:240px;height:auto;aspect-ratio:100/76;image-rendering:auto}
+#book .bkc b{font-size:var(--t1)}
+
+/* v4.37 (owner: "buttons are not disappearing when they should... it makes it look like things are frozen") */
+body.hpon #gh,body.hpon #bChk,body.hpon #ckm,body.hpon #bFlag,body.hpon #bRpl,body.hpon #bPlay,body.hpon #cc,body.hpon #bTo,body.hpon #saveNote{display:none!important}
+body.rplon #bMenu,body.rplon #bChk,body.rplon #ckm,body.rplon #bFlag,body.rplon #bPlay,body.rplon #cc,body.rplon #bTo,body.rplon #saveNote,body.rplon #bHl{display:none!important}
+body.rplon #bRpl{z-index:950!important;background:#ffd400!important;color:#111!important;box-shadow:0 3px 0 #8a7400!important;font-weight:bold}
+body.pzon #bTo,body.pzon #saveNote{display:none!important}
+/* v4.38 (bulletin #93): SETTINGS category rail on the left, and a plain look: no Press Start anywhere in SETTINGS, flat segmented controls, 44 px targets */
+.setw{display:flex;gap:.8em;align-items:flex-start;width:100%;text-align:left}
+.setr{flex:0 0 8.2em;display:flex;flex-direction:column;gap:2px;position:sticky;top:0}
+.setr button{font-family:'Atk',sans-serif!important;font-size:.82rem;font-weight:700;text-align:left;min-height:44px;padding:.35em .6em;border:0;border-left:3px solid transparent;background:transparent;color:var(--c-mut);border-radius:0;letter-spacing:0;text-transform:none;cursor:pointer}
+.setr button.on{color:var(--c-text);background:var(--c-navsel);border-left-color:var(--c-y)}
+.setb{flex:1 1 auto;min-width:0}
+.setw,.setw *{font-family:'Atk',sans-serif!important;letter-spacing:0}
+.setw .btn{min-height:44px;box-shadow:none;border-radius:6px;font-size:.8rem;text-shadow:none}
+.setw .btn.xs{min-height:44px;padding:.3em .7em}
+.setw .row .btn+.btn{margin-left:0}
+.setw .sth{font-size:.8rem;font-weight:700;color:var(--c-lab);text-transform:none;margin:.2em 0 .3em}
+.setw .card.stc{background:transparent;border:0;box-shadow:none;padding:.2em 0}
+@media (max-width:520px){.setw{flex-direction:column}.setr{flex:none;flex-direction:row;overflow-x:auto;width:100%;position:static}.setr button{border-left:0;border-bottom:3px solid transparent;white-space:nowrap}.setr button.on{border-bottom-color:var(--c-y)}}
+/* v4.38: PLAYBOOK top bar (OFFENSE / DEFENSE fold open their levels) and the CONCEPT list */
+.bktop{display:flex;gap:.4em;flex-wrap:wrap;align-items:center}.bktop .bks{min-height:44px}.bkpm{margin-left:.3em}
+.bkfold{display:flex;gap:.3em;flex-wrap:wrap;margin:.35em 0}.bkfold .btn{min-height:40px}
+.pfty .pfh2{flex-basis:100%;color:var(--c-lab);margin:.2em 0 0}
+/* v4.40 (bulletin #96): PLAYBOOK cards are mostly picture. The diagram is edge to edge (about 80% of the card); two small lines under it (the name, one Beats line).
+   Columns by picture size: 1 on a portrait phone, about 3 on a sideways phone, 3-4 on an iPad. No star / x / i: the whole card opens the full info screen. */
+#book .bkgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}@media (min-width:1000px) and (min-height:600px){#book .bkgrid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
+#book .bkw{display:block}
+#book .btn.bkc,#book .bkd.bkdb{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-height:0;width:100%;overflow:hidden;text-align:left;cursor:pointer;border-width:2px}
+#book .bkc canvas{width:100%;max-width:none;height:auto;aspect-ratio:100/76;display:block;image-rendering:auto}
+#book .bkd.bkdb .dcpic{display:block;width:100%;background:#2e7d32}
+#book .bkd.bkdb{color:#fff}   /* v4.47 (#111): the defense name on the dark caption is white, like the offense cards (the light theme keeps its ink) */
+#book .bkd.bkdb .dcpic svg{display:block;width:100%;height:auto;max-height:none}
+#book .bkn1{display:block;padding:4px 8px 0;font:700 14px/1.2 'Atk',sans-serif!important;letter-spacing:0!important;text-transform:none;white-space:nowrap;overflow:hidden;text-align:left;color:inherit}
+#book .bkn1 .nw{font-style:normal;display:inline-block;white-space:nowrap}
+/* v4.47 (#111): CALL A PLAY's cards look like the playbook's */
+#pcs .pgrid.pcbig{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+#pcs .btn.pc.pcb{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-height:0;width:100%;overflow:hidden;text-align:left;border-width:2px}
+#pcs .pcb canvas{width:100%;max-width:none;height:auto;aspect-ratio:100/76;display:block;image-rendering:auto}
+#pcs .pcb .bkn1{display:block;padding:4px 8px 0;font:700 14px/1.2 'Atk',sans-serif!important;letter-spacing:0!important;text-transform:none;white-space:nowrap;overflow:hidden;text-align:left;color:inherit}
+#pcs .pcb .bkn1 .nw{font-style:normal;display:inline-block;white-space:nowrap}
+#pcs .pcb .bkds{display:block;padding:1px 8px 6px;font:400 12.5px/1.25 'Atk',sans-serif!important;letter-spacing:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;opacity:.85}
+#book .bkds{display:block;padding:1px 8px 6px;font:400 12.5px/1.25 'Atk',sans-serif!important;letter-spacing:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;opacity:.85}
+/* the top bar: OFFENSE, DEFENSE, OPTIONS in one line, modest size */
+#book .bktop{display:flex;flex-wrap:nowrap;gap:6px}
+#book .bktop .bks{flex:1 1 0;min-width:0;min-height:44px;padding:0 6px;font-size:12px;white-space:nowrap}
+#book .bktop .bkopt{flex:0 1 auto}
+#book .bkfold{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+#book .bkfold .btn{min-height:40px;font-size:11px}
+/* the play's full info screen (opened from the PLAYBOOK): the whole screen, BACK top left */
+.dcip.pdwfull{background:var(--c-page,#0b1020);padding:0;align-items:stretch;justify-content:stretch}
+.dcip.pdwfull .dcib{max-width:none;width:100%;height:100%;max-height:none;border:0;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left))}
+.pdwfull .pdwhf{justify-content:flex-start;gap:12px}.pdwfull .pdwhf h2{font-size:16px}
+.pdwfull .pdwbk{min-height:44px;min-width:88px;flex:none}
+.pdwfull .pdwa [data-dcic]{display:none}
+.pdwfull .pdwa{margin:8px 0 0;padding:8px 0 4px;bottom:0;z-index:2}   /* v4.47 (#114): the full screen's button row stays inside the page (no sideways scroll) and on screen */
+.pdwfull .pdwpic canvas,.pdwfull .pdwsvg svg{max-width:100%;max-height:calc(100vh - 90px);width:auto;height:auto;margin:0 auto}@media (max-width:640px){.pdwfull .pdwpic canvas,.pdwfull .pdwsvg svg{width:100%;max-height:none}}
+@media (max-width:640px){.pdwfull .pdwg{grid-template-columns:1fr}}
+html.lt .dcip.pdwfull{background:var(--L-page,#f3ecdc)}
+/* v4.40 (bulletin #96 1e): the filter row never clips: short labels (FORMATION ▾, then the pick), two lines of two when the screen is narrow; the CONCEPT list in the regular font */
+.pff{display:flex;flex-wrap:wrap;gap:6px}.pff .btn{flex:1 1 0;min-width:0;min-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.pff .btn[data-pf="fo"],.pff .btn[data-pf="cn"]{flex:2 1 0}
+@media (max-width:420px){.pff .btn[data-pf="fo"],.pff .btn[data-pf="cn"]{flex:1 1 40%}.pff .btn[data-pf="fav"],.pff .btn[data-pf="mine"]{flex:1 1 40%}}
+.pfl .btn{font:700 13px/1.15 'Atk',sans-serif!important;letter-spacing:0!important;white-space:normal;text-transform:none}@media (max-width:420px){.pfl.pfcn,.pfl.pfty{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}.pfl.pfty .pfh2{grid-column:1/-1}}
+/* v4.40 (bulletin #96 part 2): SETTINGS fixes. Every choice row is label | control | (i) (the (i) always on the right); a row whose control doesn't fit puts the control on the next line and keeps the (i) on the label's line (crowFit adds .cw).
+   Nothing is wider than the screen; the phone's top row of categories wraps (no hidden category); the light theme's selected category is white on navy. */
+.setw .crow{display:grid!important;grid-template-columns:minmax(0,1fr) auto 44px;grid-template-areas:"l c i";align-items:center;column-gap:8px;row-gap:4px}
+.setw .crow>.stl{grid-area:l;min-width:0}.setw .crow>.stI{grid-area:i;order:0!important}.setw .crow>:not(.stl):not(.stI){grid-area:c;order:0!important;min-width:0}
+.setw .crow.cw{grid-template-columns:minmax(0,1fr) 44px;grid-template-areas:"l i" "c c"}
+.setw .crow.cw>.cc{display:flex;flex-wrap:wrap;gap:6px}.setw .crow.cmz>:not(.stl):not(.stI){flex-wrap:nowrap!important;white-space:nowrap;width:max-content;max-width:none}.setw .crow:not(.cw)>.cc{flex-wrap:nowrap}
+.setb,.setb *{min-width:0}.setb .card,.setb .stgs,.setb .stw{max-width:100%;box-sizing:border-box}.setb{overflow-wrap:anywhere;overflow-x:hidden}
+.setb .stk{display:flex;flex-direction:column;align-items:stretch;gap:8px}.setb .stk .btn{max-width:100%;white-space:normal}
+.setb .sth,.setb .spdv,.setb .vnum,.setb .spdl,.setb output{font-family:'Atk',sans-serif!important;letter-spacing:0!important}
+html.lt .setr button.on{color:#fff!important}
+@media (max-width:520px){.setb{align-self:stretch;width:100%}.setr{flex-wrap:wrap!important;overflow:visible!important}.setr button{flex:0 1 auto;padding:.3em .5em;font-size:.78rem}.setb .spdn{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}}
+/* v4.40 (#96 part 3): the INSTALL card stays light-on-dark in the light theme; a long THEIR DRIVE list scrolls under the score line instead of pushing it up under MENU */
+html.lt #ttl .inst,html.lt #ttl .inst b,html.lt #ttl .inst .sm{color:#fff!important}
+#pbp{justify-content:safe center;overflow-y:auto}
+/* v4.40 (bulletin #97, owner: "need to stop these overlaps with the orange text and menu button"): THEIR LAST CALL and the THEY'RE EXPECTING line sit in their own strip
+   in the headroom rows right under the scoreboard (fit() keeps at least --hs px of headroom above the field), from MENU's right edge to the right side: regular font, nothing over the field. */
+.hstrip{position:absolute;z-index:6;top:var(--ct);left:calc(var(--pl) + max(60px,calc(64px*var(--k))) + 20px);right:calc(var(--pr) + 8px);height:var(--hsh,18px);display:flex;align-items:center;gap:10px;pointer-events:none;overflow:hidden}
+.hstrip[hidden]{display:none}
+.hstrip span{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 12.5px/1 'Atk',sans-serif;letter-spacing:0;padding:3px 8px;border-radius:3px;background:rgba(6,10,20,.78);color:#fff}
+.hstrip span:empty{display:none}.hstrip .hsr.sh{color:#ffd9a8}.hstrip .hsl{color:#ffe680}
+#app:not(.gm) .hstrip{display:none}
+/* v4.40 (#98): HOME's quiet music toggle */
+.hsmu{min-width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;opacity:.65;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;position:relative}
+.hsmu i{font-style:normal;font-size:18px;line-height:1}.hsmu.off::after{content:'';position:absolute;left:12px;right:12px;top:50%;height:2px;background:currentColor;transform:rotate(-45deg)}
+/* v4.40 (#98 2): the THEIR DRIVE result line wraps to a second line instead of being cut */
+#pbp .rb{height:auto;min-height:40px;white-space:normal;flex-wrap:wrap;row-gap:2px;padding-top:4px;padding-bottom:4px;line-height:1.25}

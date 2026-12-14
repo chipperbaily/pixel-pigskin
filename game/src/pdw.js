@@ -6,7 +6,25 @@
    DELETE (a play of your own, tap twice). Concept: the formations as plain buttons (they were the hard-to-read strip under BASIC cards): a tap shows that version and makes it the one the card uses. ----- */
 const PDW={k:'',i:-1,del:false,msg:'',full:false};   /* v4.40: full = opened from the PLAYBOOK: a full screen with BACK, not a window */
 /* the diagram drawn big: thumb() draws in its own 100 x 76 units, so a scaled context is handed to it */
-function thumbBig(cv,p,flip){try{const k=cv.width/100,x=cv.getContext('2d');x.setTransform(k,0,0,k,0,0);thumb({width:100,height:76,getContext:()=>x},p,flip);x.setTransform(1,0,0,1,0,0)}catch(e){}}
+/* v4.47 (bulletin #114): a big play picture is FITTED to the play itself, never cropped. thumb() draws in a fixed 100 x 76 frame (yards -9.5..23.8 by 0..40), so a player, route
+   end or read badge near a sideline or deep could fall outside it. thumbBox draws the play once off screen with room all round and finds every mark that is not grass or the
+   line of scrimmage; the picture is then scaled to hold that box plus a small margin (contain: never more than 1.5x the old scale, never cropped), centered, on grass. */
+const TB_PAD=60;
+const TB_C=new WeakMap();   /* a play's box, per play object and flip (the sheet redraws often) */
+function thumbBox(p,flip){const m=TB_C.get(p),k=flip?'f':'n';if(m&&m[k])return m[k];const b=thumbBox0(p,flip);try{const o=m||{};o[k]=b;TB_C.set(p,o)}catch(e){}return b}
+function thumbBox0(p,flip){try{const W0=100+TB_PAD*2,H0=76+TB_PAD*2,c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d',{willReadFrequently:true});
+  x.setTransform(1,0,0,1,TB_PAD,TB_PAD);thumb({width:100,height:76,getContext:()=>x},p,flip);x.setTransform(1,0,0,1,0,0);
+  const d=x.getImageData(0,0,W0,H0).data;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let j=0;j<H0;j++)for(let i=0;i<W0;i++){const o=(j*W0+i)*4;if(d[o+3]<40)continue;const r=d[o],g=d[o+1],b=d[o+2];
+   if(g>100&&g<140&&r<60&&b<60)continue;   /* grass and its stripes */
+   if(i>=TB_PAD+26&&i<=TB_PAD+31&&b>200&&r<120)continue;   /* the line of scrimmage (its own columns only: WR 2's route is the same blue) */
+   if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+  if(x1<x0)return{x0:0,y0:0,x1:100,y1:76};return{x0:x0-TB_PAD,y0:y0-TB_PAD,x1:x1+1-TB_PAD,y1:y1+1-TB_PAD}}catch(e){return{x0:0,y0:0,x1:100,y1:76}}}
+function thumbBig(cv,p,flip){try{const x=cv.getContext('2d'),W=cv.width,H=cv.height,b=thumbBox(p,flip),m=4;
+  let bx0=b.x0-m,by0=b.y0-m,bx1=b.x1+m,by1=b.y1+m;if(bx1-bx0<40){const c=(bx0+bx1)/2;bx0=c-20;bx1=c+20}if(by1-by0<30){const c=(by0+by1)/2;by0=c-15;by1=c+15}
+  const k=Math.min(W/(bx1-bx0),H/(by1-by0),W/100*1.5),ox=(W-k*(bx1-bx0))/2-k*bx0,oy=(H-k*(by1-by0))/2-k*by0;
+  x.setTransform(1,0,0,1,0,0);x.fillStyle='#2e7d32';x.fillRect(0,0,W,H);x.fillStyle='#2a7030';for(let q=-11;q<25;q+=2)x.fillRect(ox+k*(q*15+.5),0,15*k,H);x.fillStyle='#4aa3ff';x.fillRect(ox+k*27.5,0,2*k,H);   /* grass, its 5-yard stripes and the line of scrimmage over the whole picture (thumb draws the same inside its frame) */
+  x.setTransform(k,0,0,k,ox,oy);thumb({width:100,height:76,getContext:()=>x},p,flip);x.setTransform(1,0,0,1,0,0)}catch(e){}}
 /* one short line: the part of the play's note that says what it is good for ("Corner + post deep: beats Cover 3." -> "Beats Cover 3.") */
 const pdwShort=s=>{s=String(s||'').trim();const i=s.indexOf(':');if(i>0&&i<s.length-3)s=s.slice(i+1).trim();return s?s[0].toUpperCase()+s.slice(1):''};
 const pdwConceptOf=n=>{try{return OFF_CONCEPTS.find(c=>c.plays.includes(n))||null}catch(e){return null}};

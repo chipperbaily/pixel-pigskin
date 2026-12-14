@@ -37,9 +37,7 @@ const SPD_KEY='pixelPigskin.speed',SPD_N=10,SPD_DEF=3,SPD_MUL=Array.from({length
  SPD_OLD=['slower','slow','medium','fast','faster'],SPD_OLDN={slower:1,slow:3,medium:5,fast:7,faster:10},SPD_OLDM=[.5,.61,.75,.85,1],
  SPD_STEP=SPD_MUL.map(m=>{let b=0;SPD_OLDM.forEach((o,i)=>{if(Math.abs(o-m)<Math.abs(SPD_OLDM[b]-m)-1e-9)b=i});return b});
 let spdN=SPD_DEF,spdLoaded=false;
-function spdLoad(){spdLoaded=true;try{const o=JSON.parse(localStorage.getItem(SPD_KEY)||'null');
- if(o&&o.v===2&&Number.isInteger(o.n)&&o.n>=1&&o.n<=SPD_N)spdN=o.n;
- else if(o&&o.v===1&&typeof o.s==='string'&&Object.prototype.hasOwnProperty.call(SPD_OLDN,o.s))spdN=SPD_OLDN[o.s]}catch(e){}}
+function spdLoad(){spdLoaded=true;spdN=sgv('speed',spdN)}   /* v4.46: set.js (enc speed: {v:2,n}, the v1 words still read) */
 /* v3.07: DEFENSE PLAYBOOK. S.dfx 'basic' (default: the 14 classic defenses) or 'advanced' (all 43). It decides which defenses the CALL YOUR DEFENSE cards show (the drive cards and DEFENSE ONLY) and which ones the computer picks from. Online games always play BASIC (the room state has no key for it). */
 function dfxRow(){const adv=!!S&&S.dfx==='advanced';
  return stRow('dfxw','DEFENSE PLAYBOOK',[['basic','BASIC'],['advanced','ADVANCED']].map(x=>`<button class="btn xs ${(x[0]==='advanced')===adv?'sel':'alt'}" data-dfx="${x[0]}" aria-pressed="${(x[0]==='advanced')===adv}">${x[1]}</button>`).join(''),'Basic: '+DEF_BASIC.length+' defenses. Advanced: '+DEFD.length+' defenses (more choices, not stronger). Online games use BASIC.')}
@@ -61,7 +59,7 @@ function spdRow(){if(!spdLoaded)spdLoad();
 /* every row on the page follows the current choice, in place (keyboard focus stays on the slider) */
 function spdSync(){try{document.querySelectorAll('.spdw .spdr').forEach(r=>{if(+r.value!==spdN)r.value=spdN;r.setAttribute('aria-valuetext',spdN+' of '+SPD_N)});document.querySelectorAll('.spdw .spdv').forEach(v=>{v.textContent=spdN})}catch(e){}}
 function spdSet(n){n=+n;if(!Number.isInteger(n)||n<1||n>SPD_N)return;if(!spdLoaded)spdLoad();spdN=n;
- try{localStorage.setItem(SPD_KEY,JSON.stringify({v:2,n}))}catch(e){} /* blocked or full: the choice still holds for this session, no error */
+ ssv('speed',n); /* blocked or full: the choice still holds for this session (set.js), no error */
  spdSync()}
 document.addEventListener('input',e=>{try{const r=e.target&&e.target.closest&&e.target.closest('.spdr');if(r)spdSet(r.value)}catch(x){}});
 /* ----- CALL YOUR DEFENSE, the setting (v1.83). A per-device preference in localStorage 'pixelPigskin.defcall' = {v:1,on:0|1}. Default OFF.
@@ -69,13 +67,13 @@ document.addEventListener('input',e=>{try{const r=e.target&&e.target.closest&&e.
    backup code, export, cloud copy, report log or the mid-game snapshot. It only changes a flag: it takes effect at the next opponent possession. ----- */
 const DC_KEY='pixelPigskin.defcall';
 let dcOn=0,dcLoaded=false;
-function dcLoad(){dcLoaded=true;try{const o=JSON.parse(localStorage.getItem(DC_KEY)||'null');if(o&&o.v===1&&(o.on===0||o.on===1))dcOn=o.on}catch(e){}}
+function dcLoad(){dcLoaded=true;dcOn=sgv('defcall',dcOn)}
 function dcIsOn(){if(!dcLoaded)dcLoad();return dcOn===1}
 function dcRow(){const on=dcIsOn();
  return stRow('dcw','CALL YOUR DEFENSE',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-dcs="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'You pick a defense each time the opponent has the ball. Off = auto.')}
 function dcSync(){try{const on=dcIsOn();document.querySelectorAll('.dcw [data-dcs]').forEach(b=>{const v=b.dataset.dcs==='1'===on;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function dcSet(v){if(!dcLoaded)dcLoad();dcOn=v?1:0;
- try{localStorage.setItem(DC_KEY,JSON.stringify({v:1,on:dcOn}))}catch(e){}
+ ssv('defcall',dcOn);
  dcSync()}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-dcs]');if(b)dcSet(b.dataset.dcs==='1')}catch(x){}});
 /* ----- UPRIGHT PLAY (ROTATED SCREEN), v1.89. A per-device preference in localStorage 'pixelPigskin.upright' = {v:1,on:0|1}. Default OFF.
@@ -83,13 +81,13 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
    Missing, unreadable or unknown = OFF. If storage is blocked or full the choice stays in memory for the session. Never part of a league save, backup code, export, cloud copy or report log. ----- */
 const UP_KEY='pixelPigskin.upright';
 let upCur=0,upLoaded=false;
-function upLoad(){upLoaded=true;try{const o=JSON.parse(localStorage.getItem(UP_KEY)||'null');if(o&&o.v===1&&(o.on===0||o.on===1))upCur=o.on}catch(e){}}
+function upLoad(){upLoaded=true;upCur=sgv('upright',upCur)}
 function upOn(){if(!upLoaded)upLoad();return upCur===1}
 function upRow(){const on=upOn();
  return stRow('upw','UPRIGHT PLAY (ROTATED SCREEN)',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-up="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),"Plays sideways while the phone is upright. The phone's own buttons stay upright.")}
 function upSync(){try{const on=upOn();document.querySelectorAll('.upw [data-up]').forEach(b=>{const v=b.dataset.up==='1'===on;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function upSet(v){if(!upLoaded)upLoad();upCur=v?1:0;
- try{localStorage.setItem(UP_KEY,JSON.stringify({v:1,on:upCur}))}catch(e){}
+ ssv('upright',upCur);
  upSync();try{fit();mrotUI()}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-up]');if(b&&(b.dataset.up==='1'||b.dataset.up==='0'))upSet(b.dataset.up==='1') /* v2.46: the UPGRADES buttons carry data-up too (rb, ol, def) and must not touch this setting */}catch(x){}});
 /* ----- PLAY DETAIL, v1.98. A per-device preference in localStorage 'pixelPigskin.detail' = {v:1,on:0|1}. Default ON (the extra PLAY RECAP lines under a result banner).
@@ -97,13 +95,13 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
    mid-game snapshot. It only changes what is drawn: G is not touched (G.recap is built either way). ----- */
 const DT_KEY='pixelPigskin.detail';
 let dtCur=1,dtLoaded=false;
-function dtLoad(){dtLoaded=true;try{const o=JSON.parse(localStorage.getItem(DT_KEY)||'null');if(o&&o.v===1&&(o.on===0||o.on===1))dtCur=o.on}catch(e){}}
+function dtLoad(){dtLoaded=true;dtCur=sgv('detail',dtCur)}
 function dtIsOn(){if(!dtLoaded)dtLoad();return dtCur===1}
 function dtRow(){const on=dtIsOn();
  return stRow('dtw','PLAY DETAIL',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-dt="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'The result banner also shows the play, the defense and who made the stop.')}
 function dtSync(){try{const on=dtIsOn();document.querySelectorAll('.dtw [data-dt]').forEach(b=>{const v=b.dataset.dt==='1'===on;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function dtSet(v){if(!dtLoaded)dtLoad();dtCur=v?1:0;
- try{localStorage.setItem(DT_KEY,JSON.stringify({v:1,on:dtCur}))}catch(e){}
+ ssv('detail',dtCur);
  dtSync()}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-dt]');if(b)dtSet(b.dataset.dt==='1')}catch(x){}});
 /* ----- TEAM COLOR AUTO-FIX, v2.09 (UI step 7). The preference itself (afIsOn, AF_KEY) lives in ps.js with the uniform rule. ON: if the other team's jersey looks too much like yours, it wears its second uniform. OFF: exact uniforms; the side outlines stay either way. Read at the next kickoff. ----- */
@@ -111,18 +109,15 @@ function afRow(){const on=afIsOn();
  return stRow('afw','TEAM COLOR AUTO-FIX',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-af="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'When on, the other team wears its second uniform if its jersey looks too much like yours. Your team never changes. Takes effect at the next kickoff.')}
 function afSync(){try{const on=afIsOn();document.querySelectorAll('.afw [data-af]').forEach(b=>{const v=b.dataset.af==='1'===on;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function afSet(v){if(!afLoaded)afLoad();afCur=v?1:0;
- try{localStorage.setItem(AF_KEY,JSON.stringify({v:1,on:afCur}))}catch(e){}
+ ssv('autofix',afCur);
  afSync()}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-af]');if(b)afSet(b.dataset.af==='1')}catch(x){}});
 /* ----- FIELD LOOK, v2.17; v2.90: four rows. A per-device preference: localStorage 'pixelPigskin.fieldlook' = {v:2,look,mid,ez,wx}: look 0 CLEAN / 1 WORN; mid 0 NONE / 1 PANTHER / 2 MONOGRAM / 3 STAR / 4 SHIELD (the midfield decoration; STAR is the ring and star the field has always had at midfield, so the default looks exactly like the old CLEAN); ez 0 STRIPES / 1 SOLID / 2 SLASHES / 3 CHEVRONS / 4 CHECKER / 5 DIAMONDS (the end zone pattern); wx 0 OFF / 1 RAIN / 2 RANDOM (about 1 game in 4). Defaults {look 0, mid 3, ez 0, wx 0}. A v:1 key {v:1,look:0|1|2} migrates: 0 = CLEAN + STAR, 1 = WORN + STAR, 2 = WORN + PANTHER (the old looks, unchanged). Missing, unreadable or out of range = the default; blocked storage keeps it in memory; never in a save, backup, export, cloud copy or report. The field picture (p4.js) rebuilds itself when a choice changes. ----- */
 const FL_KEY='pixelPigskin.fieldlook',FL_NAMES=['CLEAN','WORN'],FM_NAMES=['NONE','PANTHER','MONOGRAM','STAR','SHIELD'],FE_NAMES=['STRIPES','SOLID','SLASHES','CHEVRONS','CHECKER','DIAMONDS'],FX_NAMES=['OFF','RAIN','RANDOM'];
 let flCur=0,flMid=3,flEz=0,flWx=0,flLoaded=false;
 const flIn=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
-function flLoad(){flLoaded=true;try{const o=JSON.parse(localStorage.getItem(FL_KEY)||'null');
- if(o&&o.v===2){if(flIn(o.look,2))flCur=o.look;if(flIn(o.mid,5))flMid=o.mid;if(flIn(o.ez,6))flEz=o.ez;if(flIn(o.wx,4))flWx=o.wx}   /* v4.22: wx 3 = SNOW */
- else if(o&&o.v===1&&(o.look===0||o.look===1||o.look===2)){flCur=o.look?1:0;flMid=o.look===2?1:3;flWrite()} /* v2.90: the three old looks keep their exact look */
- }catch(e){}}
-function flWrite(){try{localStorage.setItem(FL_KEY,JSON.stringify({v:2,look:flCur,mid:flMid,ez:flEz,wx:flWx}))}catch(e){}}
+function flLoad(){flLoaded=true;const o=sgv('field',null);if(o){flCur=o.look;flMid=o.mid;flEz=o.ez;flWx=o.wx;if(o.v1)flWrite()}}   /* v4.46: set.js (enc field); a v1 look keeps its exact look and is written back as v2 */
+function flWrite(){ssv('field',{look:flCur,mid:flMid,ez:flEz,wx:flWx})}
 function flGet(){if(!flLoaded)flLoad();return flCur}
 function flMidGet(){if(!flLoaded)flLoad();return flMid}
 function flEzGet(){if(!flLoaded)flLoad();return flEz}
@@ -148,22 +143,22 @@ document.addEventListener('click',e=>{try{const t=e.target.closest;if(!t)return;
    the final pull-out, park shots and the hit-stop are off; PLAY CAM zoom, night, weather, sound stay as set. CUSTOM shows the rows (PLAY CAM, PARK VIEW, SHOW, NIGHT GAMES, WEATHER).
    A device that had turned SHOW, NIGHT GAMES, PLAY CAM or HIGHLIGHTS off before starts on CUSTOM. CASUAL style sees FULL / QUICK only. ----- */
 const PRES_K='pixelPigskin.pres';
-function presMode(){try{let v=localStorage.getItem(PRES_K);if(v==='full'||v==='quick'||v==='custom')return v;
- const off=k=>localStorage.getItem(k)==='0';v=(off('pixelPigskin.shows')||off('pixelPigskin.night')||off('pixelPigskin.playcam')||off('pixelPigskin.hl'))?'custom':'full';localStorage.setItem(PRES_K,v);return v}catch(e){return'full'}}
+function presMode(){try{if(typeof setGet!=='function')return'full';const r=setRaw('pres');if(r==='full'||r==='quick'||r==='custom')return r;   /* v4.46: set.js */
+ const v=(sgv('shows',1)===0||sgv('night',1)===0||sgv('playcam',1)===0||sgv('hl',1)===0)?'custom':'full';ssv('pres',v);return v}catch(e){return'full'}}
 const presQuick=()=>presMode()==='quick';
 function presBody(){try{document.body.classList.toggle('prsc',presMode()==='custom')}catch(e){}}
 function presRow(){const m=presMode(),cas=(()=>{try{return styCur()==='casual'}catch(e){return false}})(),opts=[['full','FULL'],['quick','QUICK']].concat(cas?[]:[['custom','CUSTOM']]);presBody();
  return stRow('presw','PRESENTATION',opts.map(([v,t])=>`<button class="btn xs ${m===v?'sel':'alt'}" data-pres="${v}" aria-pressed="${m===v}">${t}</button>`).join(''),'Full: every show and camera moment. Quick: no shows or slow moments (pregame and halftime shows, touchdown push-in, final pull-out, park shots, hit-stop). Custom: set each one below.')}
-try{document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pres]');if(!b)return;localStorage.setItem(PRES_K,b.dataset.pres);document.querySelectorAll('[data-pres]').forEach(x=>{const on=x.dataset.pres===b.dataset.pres;x.classList.toggle('sel',on);x.classList.toggle('alt',!on);x.setAttribute('aria-pressed',on?'true':'false')});presBody()}catch(x){}})}catch(e){}
+try{document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pres]');if(!b)return;ssv('pres',b.dataset.pres);document.querySelectorAll('[data-pres]').forEach(x=>{const on=x.dataset.pres===b.dataset.pres;x.classList.toggle('sel',on);x.classList.toggle('alt',!on);x.setAttribute('aria-pressed',on?'true':'false')});presBody()}catch(x){}})}catch(e){}
 try{presBody()}catch(e){}
 const PV_KEY='pixelPigskin.parkview';let pvCur=0,pvLoaded=false;
-function pvLoad(){pvLoaded=true;try{const o=JSON.parse(localStorage.getItem(PV_KEY)||'null');if(o&&o.v===1&&(o.on===0||o.on===1))pvCur=o.on}catch(e){}}
+function pvLoad(){pvLoaded=true;pvCur=sgv('parkview',pvCur)}
 function pvIsOn(){if(!pvLoaded)pvLoad();return pvCur===1}
 function pvRow(){const on=pvIsOn();
  return stRow('pvw','PARK VIEW',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-pv="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'When on (off is the default), a short zoomed-out look at the park plays before the game and when the ball changes hands. Tap to skip it. The clock waits. Takes effect at once.')}
 function pvSync(){try{const on=pvIsOn();document.querySelectorAll('.pvw [data-pv]').forEach(b=>{const v=b.dataset.pv==='1'===on;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function pvSet(v){if(!pvLoaded)pvLoad();pvCur=v?1:0;
- try{localStorage.setItem(PV_KEY,JSON.stringify({v:1,on:pvCur}))}catch(e){}
+ ssv('parkview',pvCur);
  pvSync()}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pv]');if(b)pvSet(b.dataset.pv==='1')}catch(x){}});
 /* ----- v2.40: TIMEOUTS and HIT EFFECTS, two per-device on/off settings in localStorage ('pixelPigskin.timeouts', 'pixelPigskin.hitfx') = {v:1,on:0|1}. Default ON; missing, unreadable or unknown = ON. Never part of a save, backup code, export, cloud copy or report. ----- */
@@ -178,13 +173,14 @@ const V240={to:{key:'pixelPigskin.timeouts',cls:'tow',label:'TIMEOUTS',cur:1,ld:
  /* v4.04: SHOW READ ORDER, default ON: the QB's read order (1, 2, 3, HOT, CK) on the play cards, the call sheet line, the designer and, in CASUAL, over the receivers (ro.js) */
  ro:{key:'pixelPigskin.readorder',cls:'rdw',label:'SHOW READ ORDER',cur:1,ld:false,note:'The play cards show where the QB looks: 1, 2, 3 in order, hot = the quick throw against a blitz, ck = the check-down. Also in the PLAYBOOK designer.'},
  cb:{key:'pixelPigskin.cbhelp',cls:'cbw',label:'COLOR HELP',cur:0,ld:false,note:'For red-green color blindness. When on, your players wear a thin white ring around the helmet, so you can tell your team without the colors. The jersey clash check always looks at the colors as a red-green color-blind player sees them too.'}};
-function v24Load(k){const o=V240[k];o.ld=true;try{const j=JSON.parse(localStorage.getItem(o.key)||'null');if(j&&j.v===1&&(j.on===0||j.on===1))o.cur=j.on}catch(e){}}
+const v24Id=o=>o.key.replace('pixelPigskin.','');   /* v4.46: the registry id (set.js) is the key's last part */
+function v24Load(k){const o=V240[k];o.ld=true;o.cur=sgv(v24Id(o),o.cur)}
 function v24On(k){const o=V240[k];if(!o.ld)v24Load(k);return o.cur===1}
 function v24Row(k){const o=V240[k],on=v24On(k);
  return stRow(o.cls,o.label,[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-v24="${k}${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),o.note)}
 function v24Sync(){try{for(const k in V240){const on=v24On(k);document.querySelectorAll('.'+V240[k].cls+' [data-v24]').forEach(b=>{const v=b.dataset.v24===k+(on?'1':'0');b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}}catch(e){}}
 function v24Set(k,v){const o=V240[k];if(!o.ld)v24Load(k);o.cur=v?1:0;
- try{localStorage.setItem(o.key,JSON.stringify({v:1,on:o.cur}))}catch(e){}
+ ssv(v24Id(o),o.cur);
  if(k==='cb')try{resetSprites()}catch(e){}
  v24Sync()}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-v24]');if(b){const d=b.dataset.v24;v24Set(d.slice(0,2),d[2]==='1')}}catch(x){}});
@@ -214,7 +210,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
    and Ctrl + wheel does not zoom. One-finger taps, drags and two fingers on different buttons are not touched. Never part of a league save, backup code, export, cloud copy or report. ----- */
 const ZL_KEY='pixelPigskin.zoomlock',ZL_VP='width=device-width,initial-scale=1,viewport-fit=cover',ZL_VP_ON='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
 let zlCur=0,zlLoaded=false;
-function zlLoad(){zlLoaded=true;try{const o=JSON.parse(localStorage.getItem(ZL_KEY)||'null');if(o&&o.v===1&&(o.on===0||o.on===1))zlCur=o.on}catch(e){}}
+function zlLoad(){zlLoaded=true;zlCur=sgv('zoomlock',zlCur)}
 function zlOn(){if(!zlLoaded)zlLoad();return zlCur===1}
 const zlStop=e=>{try{if(zlOn()&&e.cancelable!==false)e.preventDefault()}catch(x){}};
 const zlTouch=e=>{try{if(e.touches&&e.touches.length>1&&e.scale!==undefined&&e.scale!==1&&e.cancelable!==false)e.preventDefault()}catch(x){}};
@@ -227,7 +223,7 @@ function zlRow(){const on=zlOn();
  return stRow('zlw','LOCK ZOOM',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-zl="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'On: pinching the screen does not zoom the game. Off: pinch zoom works as it does on any web page.')}
 function zlSync(){try{const on=zlOn();document.querySelectorAll('.zlw [data-zl]').forEach(b=>{const v=b.dataset.zl==='1'===on;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function zlSet(v){if(!zlLoaded)zlLoad();zlCur=v?1:0;
- try{localStorage.setItem(ZL_KEY,JSON.stringify({v:1,on:zlCur}))}catch(e){}
+ ssv('zoomlock',zlCur);
  zlApply();zlSync()}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-zl]');if(b&&(b.dataset.zl==='1'||b.dataset.zl==='0'))zlSet(b.dataset.zl==='1')}catch(x){}});
 let CFX=7;

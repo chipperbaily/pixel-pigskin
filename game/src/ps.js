@@ -318,7 +318,7 @@ function uniFix(me,op,alt,on){
  return m1>=25||m1>m0?{u:alt,sw:true,dE:m1}:{u:op,sw:false,dE:m0}}
 /* TEAM COLOR AUTO-FIX, a per-device preference: localStorage 'pixelPigskin.autofix' = {v:1,on:0|1}; default ON; missing or unreadable = ON; blocked storage keeps it in memory; never saved anywhere else */
 const AF_KEY='pixelPigskin.autofix';let afCur=1,afLoaded=false;
-function afLoad(){afLoaded=true;try{const o=JSON.parse(localStorage.getItem(AF_KEY)||'null');if(o&&o.v===1&&(o.on===0||o.on===1))afCur=o.on}catch(e){}}
+function afLoad(){afLoaded=true;afCur=sgv('autofix',afCur)}   /* v4.46: set.js */
 function afIsOn(){if(!afLoaded)afLoad();return afCur===1}
 let RUNU=null;
 /* v2.46: when the pair is STILL under delta E 25 after the second uniform, the opponent wears its WHITE look if that is further from your jersey (yours never changes). A style named WHITE in its wardrobe is used as it is; otherwise white with its color as the trim, made in memory like the second uniform. */

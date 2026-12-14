@@ -1,0 +1,106 @@
+/* ---------- v4.46 (bulletin #109): SETTINGS REGISTRY. Every setting the player can change is ONE row here: {id, key, label, cat, order, type, opts, def, enc, kind, row,
+   cas, if, quick, in, note}. The SETTINGS screen (hs.js hsSetBody0) is drawn from it, PRESENTATION QUICK reads its quick flags, and the files that used to read a setting's
+   storage key read setGet(id) / write setSet(id, v) instead.
+   - key / enc: the device storage key and its exact old format, kept so every phone keeps its choices:
+       on1 = {v:1,on:0|1} · not0 = '0' off, anything else on · is1 = '1' on, anything else off · str = one of opts · vol = '0'..'100' · and a few of their own (speed, field, style, calltab, theme).
+   - kind: 'device' (this phone, never in a save) or 'save' (the open league's save; stays there, cloud included: the registry only places its row) or 'action'
+     (a row with buttons, not a stored value).
+   - cat / order: the SETTINGS category (play, call, scr, snd, dev, dvp) and the place in it. row: the function that draws the row (same rows, words and i lines as before).
+     cas: the play-style key (sy.js styShow) that hides the row in CASUAL. if: shown only when this returns true. in: drawn inside another row's group.
+   - quick: PRESENTATION QUICK turns it off (presQuickOff(id)).
+   Screen side: index.html only (built right after p1.js, which opens the game's script, and before every other file that reads a setting). engine.js has no registry: engine files never call setGet, and the
+   shared files guard every call (sgv / ssv below), so the headless engine keeps each setting's default as before.
+   A NEW SETTING = one row here (+ its row function). Never a hand-made settings row or a direct localStorage read of a setting key. ---------- */
+const SET_MEM={};   /* the value of a write the storage refused (blocked or full): it still holds for this session, as every setting did */
+const SET_ON=[];
+const setOn=fn=>{SET_ON.push(fn)};   /* a listener for SETTING {id, v}: open screens and sound volumes follow at once */
+const setIn=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
+const SET_SPD_OLD={slower:1,slow:3,medium:5,fast:7,faster:10};
+const SET_ENC={
+ on1:{get:(r,e)=>{try{const o=JSON.parse(r||'null');if(o&&o.v===1&&(o.on===0||o.on===1))return o.on}catch(x){}return e.def},put:v=>JSON.stringify({v:1,on:v?1:0})},
+ not0:{get:(r,e)=>r==null?e.def:(r!=='0'?1:0),put:v=>v?'1':'0'},
+ is1:{get:(r,e)=>r==null?e.def:(r==='1'?1:0),put:v=>v?'1':'0'},
+ str:{get:(r,e)=>e.opts.includes(r)?r:e.def,put:v=>String(v)},
+ vol:{get:(r,e)=>{if(r!=null&&r!==''&&!isNaN(+r))return Math.max(0,Math.min(100,Math.round(+r)));
+   if(e.old){let o=null;try{o=localStorage.getItem(e.old)}catch(x){}if(o==='0')return 0}return e.def},
+  put:v=>String(Math.max(0,Math.min(100,Math.round(+v||0))))},
+ /* GAME SPEED {v:2,n:1..10}; the v1 words still read */
+ speed:{get:(r,e)=>{try{const o=JSON.parse(r||'null');if(o&&o.v===2&&Number.isInteger(o.n)&&o.n>=1&&o.n<=10)return o.n;
+   if(o&&o.v===1&&typeof o.s==='string'&&Object.prototype.hasOwnProperty.call(SET_SPD_OLD,o.s))return SET_SPD_OLD[o.s]}catch(x){}return e.def},
+  put:n=>JSON.stringify({v:2,n})},
+ /* FIELD LOOK {v:2,look,mid,ez,wx}; a v1 look keeps its exact look (and is written back as v2 by hp.js) */
+ field:{get:(r,e)=>{const d=Object.assign({},e.def);try{const o=JSON.parse(r||'null');
+   if(o&&o.v===2){if(setIn(o.look,2))d.look=o.look;if(setIn(o.mid,5))d.mid=o.mid;if(setIn(o.ez,6))d.ez=o.ez;if(setIn(o.wx,4))d.wx=o.wx}
+   else if(o&&o.v===1&&(o.look===0||o.look===1||o.look===2)){d.look=o.look?1:0;d.mid=o.look===2?1:3;d.v1=1}}catch(x){}return d},
+  put:o=>JSON.stringify({v:2,look:o.look,mid:o.mid,ez:o.ez,wx:o.wx})},
+ /* PLAY STYLE: casual / standard / coach (an unknown or missing value reads as CASUAL; sy.js styInit still asks "set at all?" through setRaw) */
+ style:{get:(r,e)=>e.opts.includes(r)?r:e.def,put:v=>String(v)},
+ /* CALL SHEET TAB: STARTER or ALL; before any play style was set, STARTER */
+ calltab:{get:(r,e)=>{let st=null;try{st=localStorage.getItem('pixelPigskin.style')}catch(x){}return r==='STARTER'||(!r&&!st)?'STARTER':'ALL'},put:v=>v==='STARTER'?'STARTER':'ALL'},
+ /* THEME: the page's head script owns it (window.ppTheme, {v:1,t}) so the colors are right before the first paint */
+ theme:{get:(r,e)=>{try{return window.ppTheme?window.ppTheme.get():e.def}catch(x){return e.def}},put:null}};
+const SET_REG=[
+ /* PLAY */
+ {id:'style',key:'pixelPigskin.style',label:'PLAY STYLE',cat:'play',order:1,type:'choice',opts:['casual','standard','coach'],def:'casual',enc:'style',kind:'device',row:()=>styRow(),note:'CASUAL / STANDARD / COACH: how much the game shows (sy.js).'},
+ {id:'speed',key:'pixelPigskin.speed',label:'GAME SPEED',cat:'play',order:2,type:'slider',opts:[1,10],def:3,enc:'speed',kind:'device',row:()=>spdRow()},
+ {id:'kicks',key:'pixelPigskin.kicks',label:'KICKS',cat:'play',order:3,type:'choice',opts:['AIM','AUTO'],def:'AIM',enc:'str',kind:'device',row:()=>kkRow()},
+ {id:'autoup',key:'pixelPigskin.autoup',label:'UPGRADES',cat:'play',order:4,type:'choice',opts:['MANUAL','AUTO'],def:'MANUAL',enc:'str',kind:'device',row:()=>uaRow()},
+ {id:'timeouts',key:'pixelPigskin.timeouts',label:'TIMEOUTS',cat:'play',order:5,type:'toggle',def:1,enc:'on1',kind:'device',cas:'to',row:()=>v24Row('to')},
+ {id:'detail',key:'pixelPigskin.detail',label:'PLAY DETAIL',cat:'play',order:6,type:'toggle',def:1,enc:'on1',kind:'device',cas:'dt',row:()=>dtRow()},
+ {id:'airecap',key:'pixelPigskin.airecap',label:'AI RECAPS',cat:'play',order:7,type:'toggle',def:1,enc:'on1',kind:'device',row:()=>v24Row('ar')},
+ {id:'coach',key:'pixelPigskin.coach',label:"COACH'S NOTES",cat:'play',order:8,type:'toggle',def:1,enc:'on1',kind:'device',row:()=>v24Row('cn')},
+ /* PLAY CALLING */
+ {id:'calltab',key:'pixelPigskin.calltab',label:'CALL SHEET',cat:'call',order:1,type:'choice',opts:['STARTER','ALL'],def:'ALL',enc:'calltab',kind:'device',row:()=>ctRow()},
+ {id:'defcall',key:'pixelPigskin.defcall',label:'CALL YOUR DEFENSE',cat:'call',order:2,type:'toggle',def:0,enc:'on1',kind:'device',cas:'dc',row:()=>dcRow()},
+ {id:'dfx',key:'S.dfx',label:'DEFENSE PLAYBOOK',cat:'call',order:3,type:'choice',opts:['basic','advanced'],def:'basic',kind:'save',cas:'dfx',if:()=>!!S,row:()=>dfxRow()},
+ {id:'ofx',key:'S.ofx',label:'OFFENSE PLAYBOOK',cat:'call',order:4,type:'choice',opts:['SIMPLE','BASIC','ADVANCED'],def:'SIMPLE',kind:'save',if:()=>!!S,row:()=>ofxRow()},
+ {id:'rdp',key:null,label:'DEFAULT PLAYBOOK',cat:'call',order:5,type:'action',kind:'action',if:()=>!!S,row:()=>rdRow()},
+ {id:'dcall',key:'S.dcall',label:'DEFAULT CALL',cat:'call',order:6,type:'choice',opts:['SUGGESTED','RANDOM','KEEP'],def:'SUGGESTED',kind:'save',cas:'dcall',if:()=>!!S,row:()=>dcallRow()},
+ {id:'readorder',key:'pixelPigskin.readorder',label:'SHOW READ ORDER',cat:'call',order:7,type:'toggle',def:1,enc:'on1',kind:'device',row:()=>v24Row('ro')},
+ {id:'scouting',key:'pixelPigskin.scouting',label:'SCOUTING NOTE',cat:'call',order:8,type:'toggle',def:1,enc:'on1',kind:'device',cas:'sn',row:()=>v24Row('sn')},
+ /* SCREEN */
+ {id:'pres',key:'pixelPigskin.pres',label:'PRESENTATION',cat:'scr',order:1,type:'choice',opts:['full','quick','custom'],def:'full',enc:'str',kind:'device',row:()=>presRow(),note:'CASUAL sees FULL / QUICK only. Missing: CUSTOM when SHOW, NIGHT GAMES, PLAY CAM or HIGHLIGHTS was off, else FULL (hp.js presMode).'},
+ {id:'bqcam',key:'pixelPigskin.bqcam',label:'CAMERA',cat:'scr',order:2,type:'choice',opts:['side','behind'],def:'side',enc:'str',kind:'device',row:()=>typeof bqRow==='function'?bqRow():''},
+ {id:'field',key:'pixelPigskin.fieldlook',label:'FIELD LOOK / MIDFIELD / END ZONES / WEATHER',cat:'scr',order:3,type:'choice',def:{look:0,mid:3,ez:0,wx:0},enc:'field',kind:'device',row:()=>flRow(),note:'Four rows in one key; WEATHER is a CUSTOM pacing row.'},
+ {id:'night',key:'pixelPigskin.night',label:'NIGHT GAMES',cat:'scr',order:3.1,type:'toggle',def:1,enc:'not0',kind:'device',in:'field'},
+ {id:'shows',key:'pixelPigskin.shows',label:'SHOW',cat:'scr',order:3.2,type:'toggle',def:1,enc:'not0',kind:'device',in:'field',quick:true},
+ {id:'parkview',key:'pixelPigskin.parkview',label:'PARK VIEW',cat:'scr',order:4,type:'toggle',def:0,enc:'on1',kind:'device',quick:true,row:()=>pvRow()},
+ {id:'playcam',key:'pixelPigskin.playcam',label:'PLAY CAM',cat:'scr',order:5,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>pcRow()},
+ {id:'hitfx',key:'pixelPigskin.hitfx',label:'HIT EFFECTS',cat:'scr',order:6,type:'toggle',def:1,enc:'on1',kind:'device',row:()=>v24Row('hx')},
+ {id:'autofix',key:'pixelPigskin.autofix',label:'TEAM COLOR AUTO-FIX',cat:'scr',order:7,type:'toggle',def:1,enc:'on1',kind:'device',row:()=>afRow()},
+ {id:'cbhelp',key:'pixelPigskin.cbhelp',label:'COLOR HELP',cat:'scr',order:8,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>v24Row('cb')},
+ {id:'theme',key:'pixelPigskin.theme',label:'THEME',cat:'scr',order:9,type:'choice',opts:['dark','light','phone'],def:'dark',enc:'theme',kind:'device',row:()=>thRow(),note:'Read and written by the head script (window.ppTheme).'},
+ {id:'hl',key:'pixelPigskin.hl',label:'HIGHLIGHTS',cat:'scr',order:10,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>hlRow()},
+ /* SOUND */
+ {id:'sound',key:'pixelPigskin.sound',label:'SOUND',cat:'snd',order:1,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>sndRow()},
+ {id:'vol.fx',key:'pixelPigskin.vol.fx',label:'EFFECTS',cat:'snd',order:2,type:'slider',opts:[0,100],def:100,enc:'vol',kind:'device',row:()=>fxRow()},
+ {id:'vol.crowd',key:'pixelPigskin.vol.crowd',label:'CROWD',cat:'snd',order:3,type:'slider',opts:[0,100],def:100,enc:'vol',old:'pixelPigskin.crowd',kind:'device',row:()=>crowdRow()},
+ {id:'vol.music',key:'pixelPigskin.vol.music',label:'MUSIC',cat:'snd',order:4,type:'slider',opts:[0,100],def:18,enc:'vol',old:'pixelPigskin.music',kind:'device',row:()=>musRow()},
+ {id:'silent',key:'pixelPigskin.silent',label:'PLAY SOUND ON SILENT',cat:'snd',order:5,type:'toggle',def:0,enc:'is1',kind:'device',row:()=>silRow()},
+ {id:'buzz',key:'pixelPigskin.buzz',label:'BUZZ',cat:'snd',order:6,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>bzRow()},
+ /* DEVICE */
+ {id:'upright',key:'pixelPigskin.upright',label:'UPRIGHT PLAY',cat:'dev',order:1,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>upRow()},
+ {id:'zoomlock',key:'pixelPigskin.zoomlock',label:'ZOOM LOCK',cat:'dev',order:2,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>zlRow()},
+ {id:'fbk',key:'pixelPigskin.fbk',label:'FEEDBACK BUTTON',cat:'dev',order:3,type:'toggle',def:0,enc:'is1',kind:'device',row:()=>fbRow()},
+ {id:'rateask',key:'pixelPigskin.rateask',label:'RATE EACH GAME',cat:'dev',order:4,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>rtRow()},
+ {id:'pdshare',key:'pixelPigskin.pdshare',label:'SEND PLAY DATA',cat:'dev',order:5,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>pdaRow()},
+ {id:'statsq',key:'pixelPigskin.statsq',label:'Share game stats',cat:'dev',order:6,type:'toggle',def:1,kind:'device',row:()=>sqRow(),note:'Its on/off lives inside the stats queue (cg.js sqRead / sqWrite), with the queued games, so cg.js keeps that key.'},
+ /* DEVELOPER */
+ {id:'rec',key:null,label:'RECORDER',cat:'dvp',order:1,type:'action',kind:'action',row:()=>recRow()}];
+const SET_BY={};SET_REG.forEach(e=>{SET_BY[e.id]=e});
+/* the raw stored text (or null): only for a caller that must know whether a value was ever set (sy.js styInit, hp.js presMode's first-run choice) */
+function setRaw(id){const e=SET_BY[id];if(!e||!e.key)return null;try{const r=localStorage.getItem(e.key);if(r==null&&id in SET_MEM)return SET_MEM[id];return r}catch(x){return id in SET_MEM?SET_MEM[id]:null}}
+function setGet(id){const e=SET_BY[id];if(!e)return undefined;const c=SET_ENC[e.enc];if(!c)return e.def;
+ let r=null;try{r=localStorage.getItem(e.key);if(r==null&&id in SET_MEM)r=SET_MEM[id]}catch(x){r=id in SET_MEM?SET_MEM[id]:null}
+ return c.get(r,e)}
+function setSet(id,v){const e=SET_BY[id];if(!e)return false;const c=SET_ENC[e.enc];if(!c||!c.put)return false;const s=c.put(v,e);let ok=true;
+ try{localStorage.setItem(e.key,s);delete SET_MEM[id]}catch(x){SET_MEM[id]=s;ok=false}
+ for(const f of SET_ON){try{f({id,v:setGet(id)})}catch(x){}}
+ return ok}
+const setDef=id=>{const e=SET_BY[id];return e?e.def:undefined};
+/* PRESENTATION QUICK turns this one off (the quick flag) */
+const presQuickOff=id=>{try{const e=SET_BY[id];return!!(e&&e.quick&&typeof presQuick==='function'&&presQuick())}catch(x){return false}};
+/* SETTINGS: the rows of one category, in order, from the registry (hs.js hsSetBody0) */
+function setRows(cat){return SET_REG.filter(e=>e.cat===cat&&e.row&&!e.in).sort((a,b)=>a.order-b.order).map(e=>{if(e.if&&!e.if())return'';const h=e.row();return e.cas?styShow(e.cas,h):h})}
+/* p1.js (the first file of the game's script, before this one) reads SOUND and BUZZ while it loads, before the registry exists, so it got the defaults: read them again now */
+try{muted=sgv('sound',1)===0;BZON=sgv('buzz',1)!==0}catch(e){}

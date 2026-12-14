@@ -14,9 +14,9 @@ const STY_KEY='pixelPigskin.style',STYK_KEY='pixelPigskin.stykeep',KK_KEY='pixel
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 /* the ordinary settings a style touches: [read, write] */
 const STY_IO={
- kicks:[()=>lsG(KK_KEY)==='AUTO'?'AUTO':'AIM',v=>{lsS(KK_KEY,v==='AUTO'?'AUTO':'AIM')}],
- up:[()=>lsG(UA_KEY)==='AUTO'?'AUTO':'MANUAL',v=>{lsS(UA_KEY,v==='AUTO'?'AUTO':'MANUAL')}],
- ctab:[()=>{const v=lsG(CT_KEY);return v==='STARTER'||(!v&&!lsG(STY_KEY))?'STARTER':'ALL'},v=>{lsS(CT_KEY,v==='STARTER'?'STARTER':'ALL')}],
+ kicks:[()=>sgv('kicks','AIM')==='AUTO'?'AUTO':'AIM',v=>{ssv('kicks',v==='AUTO'?'AUTO':'AIM')}],   /* v4.46: set.js */
+ up:[()=>sgv('autoup','MANUAL')==='AUTO'?'AUTO':'MANUAL',v=>{ssv('autoup',v==='AUTO'?'AUTO':'MANUAL')}],
+ ctab:[()=>sgv('calltab','STARTER'),v=>{ssv('calltab',v==='STARTER'?'STARTER':'ALL')}],
  to:[()=>v24On('to')?1:0,v=>v24Set('to',!!v)],
  dt:[()=>dtIsOn()?1:0,v=>dtSet(!!v)],
  dc:[()=>dcIsOn()?1:0,v=>dcSet(!!v)],
@@ -25,18 +25,18 @@ const STY_IO={
  dcall:[()=>S&&(S.dcall==='RANDOM'||S.dcall==='KEEP')?S.dcall:'SUGGESTED',v=>{if(S&&!S.sbx){S.dcall=v==='RANDOM'||v==='KEEP'?v:'SUGGESTED';try{save()}catch(e){}}}]};
 const kicksAuto=()=>STY_IO.kicks[0]()==='AUTO',upAuto=()=>STY_IO.up[0]()==='AUTO',callTab0=()=>STY_IO.ctab[0]();
 /* an existing player (any save or older setting on this phone) starts in COACH, so nothing disappears; a new player gets CASUAL when the tutorial ends or is skipped, or at the first league */
-function styInit(){if(lsG(STY_KEY))return;let old=false;
+function styInit(){if(setRaw('style'))return;let old=false;
  try{old=rdVis().length>0||Object.keys(localStorage).some(k=>/^pixelPigskin\./.test(k)&&!/\.(tut|fg|fgq|hints|qs|nlmo|style|stykeep|kicks|autoup|calltab|playbook)$/.test(k))}catch(e){}
- if(old)lsS(STY_KEY,'coach')}
-const styCur=()=>{const v=lsG(STY_KEY);return STYLES[v]?v:'casual'};
+ if(old)ssv('style','coach')}
+const styCur=()=>{const v=setRaw('style');return STYLES[v]?v:'casual'};   /* v4.46: set.js (STYLES is the list of styles) */
 const styHidden=id=>(STYLES[styCur()].hide||[]).includes(id)&&!devOn();   /* the developer switch shows everything on top of any style */
 const styShow=(id,html)=>styHidden(id)?'':html;
-function styEnsure(){if(!lsG(STY_KEY))styPick('casual',true)}
-function styPick(name,quiet){if(!STYLES[name])return;const was=lsG(STY_KEY),st=STYLES[name];
+function styEnsure(){if(!setRaw('style'))styPick('casual',true)}
+function styPick(name,quiet){if(!STYLES[name])return;const was=setRaw('style'),st=STYLES[name];
  if(was==='coach'&&name!=='coach'){const k={};for(const x in STY_IO)k[x]=STY_IO[x][0]();lsS(STYK_KEY,JSON.stringify(k))}   /* what the player had in COACH */
  let keep={};if(st.keep){try{keep=JSON.parse(lsG(STYK_KEY)||'{}')||{}}catch(e){keep={}}}
  for(const x in st.set)STY_IO[x][1](keep[x]!=null?keep[x]:st.set[x]);
- lsS(STY_KEY,name);if(!quiet)try{recToast(st.note)}catch(e){}
+ ssv('style',name);if(!quiet)try{recToast(st.note)}catch(e){}
  try{if(name==='coach')lsS(NLMO_KEY,'1')}catch(e){}}
 /* ----- the settings rows (all ordinary settings) ----- */
 const styBtns=(attr,cur,opts)=>opts.map(([v,t])=>`<button class="btn xs ${cur===v?'sel':'alt'}" ${attr}="${v}" aria-pressed="${cur===v}">${t}</button>`).join('');

@@ -36,7 +36,7 @@ const NEW='/home/claude/pp/index.html',W='/home/claude/pp/welcome.html';
   const k=Object.keys(db);o.n=k.length;o.key=k[0]||'';const d=db[k[0]]||{};o.txt=/\(CRASH\) FRAME KEPT FAILING/.test(d.txt||'');o.exp=d.expires instanceof Date;o.from=d.from;o.line=document.getElementById('crashS').textContent;
   return o});
  ok(rep.off===0&&rep.n===1&&/^adminReports\/r/.test(rep.key)&&rep.txt&&rep.exp&&rep.from==='me@example.com','6: a crash report goes as one adminReports doc (with expires) only with sharing on and a Google sign-in');
- const src=fs.readFileSync('/home/claude/pp/p4.js','utf8');
+ const src=['p4-draw','p4-park','p4-play','p4-bnr','p4-loop','p4'].map(f=>require('fs').readFileSync('/home/claude/pp/'+f+'.js','utf8')).join('')   /* v4.50: p4.js is six files */;
  ok(/FRERR=0\}catch\(e\)\{[^}]*if\(\+\+FRERR>=FRERR_MAX\)crFatal/.test(src)&&/const FRERR_MAX=30/.test(src),'7: the frame resets its failure count on a good frame and shows the crash screen after 30 failures in a row');
  /* 8. install card */
  const inst=await p.evaluate(async()=>{const pp=window.__pp,o={};localStorage.removeItem('pixelPigskin.instcard');

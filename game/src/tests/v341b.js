@@ -6,7 +6,7 @@ const SEED=`let k=11;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;re
  ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:4[1-9]|[5-9]\d))"/.test(html)&&/pp-v1(1[1-9]|[2-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.41 or newer');
  /* no logic branch: the style key is read only in sy.js (the table and helpers), the settings screen and the visibility helpers */
  const js=html.slice(html.lastIndexOf('<script>'));
- ok((js.match(/pixelPigskin\.style'/g)||[]).length===1,'0b: the style key appears once (the STYLES module)');
+ {const sj=require('fs').readFileSync('/home/claude/pp/set.js','utf8'),j2=js.replace(sj,'');ok((j2.match(/pixelPigskin\.style'/g)||[]).length===1,'0b: the style key appears once (the STYLES module; v4.46: plus the settings registry, set.js)')}
  {const src=['p2.js','p3.js','pc.js','df.js','dfo.js','ol.js','pd.js','ps.js','lg.js','std.js'].map(f=>fs.readFileSync('/home/claude/pp/'+f,'utf8')).join('\n');ok(!/styCur\(|styHidden\(|STY_KEY|STYLES\b/.test(src),'0c: no game file reads the play style (game code reads the ordinary settings only)')}
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const page=async(w,h,pre)=>{const ctx=await b.newContext({viewport:{width:w||390,height:h||800},hasTouch:true,isMobile:true});if(pre)await ctx.addInitScript(pre);const p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e)));

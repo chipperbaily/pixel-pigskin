@@ -17,8 +17,8 @@
 const NIGHT_K='pixelPigskin.night',SHOWS_K='pixelPigskin.shows',NIGHT_MUL=[.66,.70,.86],NIGHT_FILTER='brightness(.7) saturate(.85)',LIGHT_A=.07,
  SNOW_MAX=.28,SNOW_N=38,STICK_EASE=.13,PGS_RUN=3.5,PGS_TOSS=2.5,STICK_C='#ff8a1f',STICK_D='#5a2a00';
 const ambAuto=()=>{try{return !!navigator.webdriver||/jsdom/i.test(navigator.userAgent)}catch(e){return false}};   /* like the title screen (hs.js ttlShow) */
-const nightPref=()=>{try{if(ambAuto()&&!window.__NIGHT)return false;return localStorage.getItem(NIGHT_K)!=='0'}catch(e){return true}};
-const showsPref=()=>{try{if(ambAuto()&&!window.__SHOWS)return false;if(typeof presQuick==='function'&&presQuick())return false;   /* v4.31: PRESENTATION QUICK */return localStorage.getItem(SHOWS_K)!=='0'}catch(e){return true}};
+const nightPref=()=>{try{if(ambAuto()&&!window.__NIGHT)return false;return sgv('night',1)!==0}catch(e){return true}};
+const showsPref=()=>{try{if(ambAuto()&&!window.__SHOWS)return false;if(presQuickOff('shows'))return false;   /* v4.31: PRESENTATION QUICK (v4.46: its quick flag in set.js) */return sgv('shows',1)!==0}catch(e){return true}};
 function ambHash(seed,salt){let h=Math.imul((seed|0)^salt,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return h>>>0}
 const AMB={g:null,night:false,po:false,late:false,seed:0,los:null,fd:null,t:0,sk:'',pd:-1,pg:null,hs:null};
 const AMB_PO=/PLAYOFF|SEMIFINAL|CHAMPIONSHIP|FINAL|BOWL|WILD CARD|QUARTERFINAL|TITLE|ROUND/i;
@@ -131,10 +131,10 @@ function hlsStart(){try{const cv=document.querySelector('#hls .hlsc');if(!cv)ret
   tgt.forEach((p,i)=>{const d=Math.max(0,Math.min(1,k*1.4-i*.008)),e=d*d*(3-2*d),x=st[i][0]+(p[0]-st[i][0])*e,y=st[i][1]+(p[1]-st[i][1])*e+(d>=1?Math.sin(k*9+i)*.6:0);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(Math.round(x)-3,Math.round(y)+4,6,1);const b=bnd[i%3];if(b)c.drawImage(b.c,Math.round(x-b.ax*bs),Math.round(y+4-b.ay*bs),Math.round(b.c.width*bs),Math.round(b.c.height*bs));else{c.fillStyle=i%3?me.c:me.d;c.fillRect(Math.round(x)-2,Math.round(y)-2,4,4)}})};
  if(rm){draw(2);return}const tick=()=>{if(!cv.isConnected)return;const k=(performance.now()-T0)/1400;draw(k);if(k<3)requestAnimationFrame(tick)};requestAnimationFrame(tick)}catch(e){}}
 /* ---- SETTINGS rows (next to WEATHER, hp.js flRow) ---- */
-function ambRows(){const n=(()=>{try{return localStorage.getItem(NIGHT_K)!=='0'}catch(e){return true}})(),s=(()=>{try{return localStorage.getItem(SHOWS_K)!=='0'}catch(e){return true}})();
+function ambRows(){const n=sgv('night',1)!==0,s=sgv('shows',1)!==0;
  return stRow('ngw','NIGHT GAMES',SNB('ngw','',n,'ngt'),'Playoff and title games are played under the lights, and about 1 game in 3. It only changes the look.')
   +stRow('shw','PREGAME & HALFTIME SHOW',SNB('shw','',s,'shw'),'A run-out and a coin toss before the game, and the band at halftime. Tap to skip.')}
 function ambSync(){try{const set=(sel,att,on)=>document.querySelectorAll(sel+' [data-'+att+']').forEach(b=>{const v=(b.getAttribute('data-'+att)==='1')===on;b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')});
- set('.ngw','ngt',localStorage.getItem(NIGHT_K)!=='0');set('.shw','shw',localStorage.getItem(SHOWS_K)!=='0')}catch(e){}}
-document.addEventListener('click',e=>{try{let b=e.target.closest&&e.target.closest('[data-ngt]');if(b){localStorage.setItem(NIGHT_K,b.dataset.ngt==='1'?'1':'0');ambSync();try{FLC.ord.forEach(k=>delete FLC.m[k]);FLC.ord.length=0;PK.key=''}catch(x){}return}
- b=e.target.closest&&e.target.closest('[data-shw]');if(b){localStorage.setItem(SHOWS_K,b.dataset.shw==='1'?'1':'0');ambSync()}}catch(x){}});
+ set('.ngw','ngt',sgv('night',1)!==0);set('.shw','shw',sgv('shows',1)!==0)}catch(e){}}
+document.addEventListener('click',e=>{try{let b=e.target.closest&&e.target.closest('[data-ngt]');if(b){ssv('night',b.dataset.ngt==='1'?1:0);ambSync();try{FLC.ord.forEach(k=>delete FLC.m[k]);FLC.ord.length=0;PK.key=''}catch(x){}return}
+ b=e.target.closest&&e.target.closest('[data-shw]');if(b){ssv('shows',b.dataset.shw==='1'?1:0);ambSync()}}catch(x){}});

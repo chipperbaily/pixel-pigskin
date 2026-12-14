@@ -36,7 +36,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   ok(errs.length===0,name+': no page errors '+errs.join('|'));await c.close()}
  // INSTALL button: pw.js and its slot are byte-identical to v1.78
  const a=fs.readFileSync('/home/claude/pp/pw.js','utf8');ok(a.length>100,'pw.js read');
- const h=fs.readFileSync('/home/claude/pp/head.html','utf8');
+ const h=['head.html','css-menus.css','css-game.css','css-light.css','css-later.css','head-body.html'].map(f=>require('fs').readFileSync('/home/claude/pp/'+f,'utf8')).join('')   /* v4.50: head.html is six files */;
  /* v1.95 tooling: self-contained. The expected v1.78 values are written here instead of read from head.html.pre_v178 (that backup is not shipped in the source tarball). */
  const MPWA_LINE='<div class="row" id="mpwa"></div>',PWA_REFS='mpwa';
  ok(h.includes(MPWA_LINE),'#mpwa slot line unchanged');

@@ -2,7 +2,7 @@
    and the rain roll (wxRain) are in eng.js. A seeded pair vs v3.89 with the bot playing through INP: identical. usage: node v392.js */
 const fs=require('fs');process.env.PAIR_INP='1';process.env.PAIR_PBP='1';process.env.PAIR_TO='1';const one=require('./pair.js');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
 const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/home/claude/base/v389.html';
-const p4=fs.readFileSync('/home/claude/pp/p4.js','utf8'),eng=fs.readFileSync('/home/claude/pp/eng.js','utf8');
+const p4=['p4-draw','p4-park','p4-play','p4-bnr','p4-loop','p4'].map(f=>require('fs').readFileSync('/home/claude/pp/'+f+'.js','utf8')).join('')   /* v4.50: p4.js is six files */,eng=fs.readFileSync('/home/claude/pp/eng.js','utf8');
 const inp=p4.slice(p4.indexOf("cv.addEventListener('pointerdown'"),p4.indexOf('/* v2.40 TIMEOUTS.'));
 ok(!/(?<![\w.])(snap|throwTo|throwAt|juke|toggleBullet|optTap|fakeKeep|gapTap|gapStep|kickFire|doKick|kickDeep|kickOnside|goForTwo)\(/.test(inp.replace(/INP\.\w+\(/g,'')),'0: touch, keys and the gamepad sheet act only through INP');
 ok(/const INP=\{steer:ctrl/.test(eng)&&/function engTimeout\(\)/.test(eng)&&/function wxRain\(\)/.test(eng)&&!/function wxRain|const toLeft/.test(p4),'1: INP, engTimeout, toLeft/toTl and wxRain live in eng.js, not p4.js');

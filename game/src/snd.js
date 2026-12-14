@@ -21,16 +21,15 @@ const CROWD_K='pixelPigskin.crowd';
    or 'playback' (ON). Where audioSession does not exist the row is hidden and nothing changes.
    DUCK: a fanfare or the roar lowers the crowd bed and the menu music to DUCK_TO for its length (sndDuck). */
 const VOL_K='pixelPigskin.vol.',VOL_DEF={fx:100,crowd:100,music:18},VOL_MUSIC0=35,SIL_K='pixelPigskin.silent',DUCK_TO=.4;
-function volGet(k){try{const v=localStorage.getItem(VOL_K+k);if(v!=null&&v!==''&&!isNaN(+v))return Math.max(0,Math.min(100,Math.round(+v)));
- const old=k==='crowd'?localStorage.getItem(CROWD_K):k==='music'?localStorage.getItem('pixelPigskin.music'):null;if(old==='0')return 0}catch(e){}return VOL_DEF[k]}
+function volGet(k){return sgv('vol.'+k,VOL_DEF[k])}   /* v4.46: set.js (enc vol; the old CROWD / MUSIC off keys still read as 0) */
 const volGain=k=>k==='music'?volGet('music')/VOL_MUSIC0:volGet(k)/100;
-function volSet(k,v){v=Math.max(0,Math.min(100,Math.round(+v||0)));try{localStorage.setItem(VOL_K+k,String(v))}catch(e){}volApply();if(k==='crowd'&&!v)sndBedStop(.3);if(k==='music'&&!v){try{musStop(.15);if(MU.fan){musSecEnd(MU.fan,.15);MU.fan=null}}catch(e){}}}
+function volSet(k,v){v=Math.max(0,Math.min(100,Math.round(+v||0)));ssv('vol.'+k,v);volApply();if(k==='crowd'&&!v)sndBedStop(.3);if(k==='music'&&!v){try{musStop(.15);if(MU.fan){musSecEnd(MU.fan,.15);MU.fan=null}}catch(e){}}}
 function volApply(){try{if(!AC)return;const t=AC.currentTime;if(SND.fx)SND.fx.gain.setTargetAtTime(volGain('fx'),t,.03);if(SND.cb)SND.cb.gain.setTargetAtTime(volGain('crowd'),t,.03);
  if(typeof MU!=='undefined'){if(MU.mv)MU.mv.gain.setTargetAtTime(volGain('music'),t,.03)}}catch(e){}}
-const silOn=()=>{try{return localStorage.getItem(SIL_K)==='1'}catch(e){return false}};
+const silOn=()=>sgv('silent',0)===1;
 const silCan=()=>{try{return !!navigator.audioSession}catch(e){return false}};
 function silApply(){try{if(navigator.audioSession&&!muted)navigator.audioSession.type=silOn()?'playback':'ambient'}catch(e){}}
-function silSet(on){try{localStorage.setItem(SIL_K,on?'1':'0')}catch(e){}silApply()}
+function silSet(on){ssv('silent',on?1:0);silApply()}
 const SND={out:null,echo:null,buf:{},dec:0,bed:null,bedG:null,bedT:0,lvl:0,tick:0,hit:0,hitT:0,set:0,pre:0,hs:0,ns:2463534242};
 const crowdOn=()=>volGet('crowd')>0;
 function crowdSet(on){volSet('crowd',on?(volGet('crowd')||100):0)}

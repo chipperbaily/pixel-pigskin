@@ -12,7 +12,7 @@
    PART 3 PLAY-CALL STATS (pixelPigskin.pcs, small totals since the last report sent): my calls, the defenses I faced, the suggested-play rate, the ratings. In the SEND REPORT text; reset after a report is sent. ----- */
 const PDA_K={on:'pixelPigskin.pdshare',cfg:'pixelPigskin.pdcfg',n:'pixelPigskin.pdn',q:'pixelPigskin.pdq',note:'pixelPigskin.pdnote',ask:'pixelPigskin.rateask',pcs:'pixelPigskin.pcs'};
 const PDA={want:false,auto:false,g:null,n:0,pending:null,line:'',busy:false,qmax:2,cfgP:null,rated:null};
-const pdaOn=()=>lsGet(PDA_K.on)!=='0';
+const pdaOn=()=>sgv('pdshare',1)!==0;   /* v4.46: set.js */
 const pdaSigned=()=>{try{return!!acHint()}catch(e){return false}};
 const pdaOnline=()=>{try{return!!(OL.on||(G&&G.online))}catch(e){return false}};
 const pdaRep=v=>Number.isInteger(v)&&v>=1&&v<=20?v:1;   /* v3.50: a missing or bad rep counts as 1 */
@@ -53,7 +53,7 @@ async function pdaRetry(){try{if(!G&&typeof pdaPartSend==='function')pdaPartSend
  return n}catch(e){return 0}finally{PDA.busy=false}}
 function pdaLine(t){PDA.line=t;try{const e=document.getElementById('pdl');if(e)e.textContent=t}catch(e){}}
 /* ----- PART 2: the rating ----- */
-const rtAsk=()=>lsGet(PDA_K.ask)!=='0';
+const rtAsk=()=>sgv('rateask',1)!==0;
 const RT_N=['NOT RATED','TOO EASY','ABOUT RIGHT','TOO HARD'];
 function rtBtns(){return[1,2,3].map(v=>`<button class="btn xs alt" data-rt="${v}">${RT_N[v]}</button>`).join('')}
 /* the final screen's extra lines: the one-time notice, the PLAY DATA line, the rating (pop-up or chip) */
@@ -68,7 +68,7 @@ function pdaPost(){try{const post=$('post');if(!post||!G||pdaOnline())return;let
 function rtSet(v){PDA.rated=v;try{pcsRate(v)}catch(e){}try{if(REC.rec&&REC.g===G)REC.rec.rate=v}catch(e){}if(PDA.pending)PDA.pending.rate=v}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rt]');if(!b)return;const a=b.dataset.rt,box=$('rtp');
  if(a==='chip'){if(box)box.innerHTML=`<b>HOW DID THAT GAME FEEL?</b><div class="row">${rtBtns()}</div>`;return}
- if(a==='never'){lsSet(PDA_K.ask,'0');if(box)box.innerHTML=`<button class="btn xs alt" data-rt="chip">RATE THIS GAME</button>`,box.classList.add('rtc');pdaFlushAll();return}
+ if(a==='never'){ssv('rateask',0);if(box)box.innerHTML=`<button class="btn xs alt" data-rt="chip">RATE THIS GAME</button>`,box.classList.add('rtc');pdaFlushAll();return}
  if(a==='skip'){if(box)box.remove();pdaFlushAll();return}
  const v=+a;if(v>=1&&v<=3){rtSet(v);if(box)box.innerHTML=`<span class="sm">${sc('THANKS: '+RT_N[v])}</span>`;pdaFlushAll()}}catch(x){}});
 /* leaving the final screen sends a waiting recording */
@@ -103,7 +103,7 @@ function pdaRow(){if(!pdaSigned())return'';const on=pdaOn();
 function rtRow(){const on=rtAsk();
  return stRow('rtw','ASK ME TO RATE GAMES',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-rta="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'AFTER EACH GAME: TOO EASY, ABOUT RIGHT OR TOO HARD?')}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pda],[data-rta]');if(!b)return;
- if(b.dataset.pda!=null)lsSet(PDA_K.on,b.dataset.pda==='1'?'1':'0');else lsSet(PDA_K.ask,b.dataset.rta==='1'?'1':'0');
+ if(b.dataset.pda!=null)ssv('pdshare',b.dataset.pda==='1'?1:0);else ssv('rateask',b.dataset.rta==='1'?1:0);
  const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){}});
 /* ----- PART 3: play-call stats ----- */
 function pcsGet(){try{const o=JSON.parse(lsGet(PDA_K.pcs)||'null');if(o&&o.v===1)return o}catch(e){}return{v:1,c:{},d:{},sn:0,sg:0,r:[0,0,0,0],rg:[]}}

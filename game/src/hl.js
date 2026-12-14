@@ -9,7 +9,7 @@
    (the live G, the camera and the game's state are put back right after every frame). Gone when the player leaves the final screen. ----- */
 const HL_K='pixelPigskin.hl',HL_DT=.1,HL_PH=['back','air','run','jet','ret','done','pa'];
 const HL={cur:null,top:[],rp:null,ms:0,n:0,g:null,last:null};   /* v4.14: last = the most recent live snap (offense or defense), for REPLAY LAST PLAY (rpl.js) */
-const hlOn=()=>lsGet(HL_K)!=='0';
+const hlOn=()=>sgv('hl',1)!==0;   /* v4.46: set.js */
 const hlOk=()=>!!(G&&hlOn()&&!G.tut&&!G.dfo&&!(OL&&OL.on)&&!G.online);
 const hlLastOk=()=>!!(G&&!G.tut&&!(OL&&OL.on)&&!G.online);   /* v4.14: the last play is kept with HIGHLIGHTS off too, and in DEFENSE ONLY */
 function hlFrame(force){const c=HL.cur;if(!c||G.play!==c.p)return;const p=c.p,t=p.t||0;
@@ -79,5 +79,5 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 document.addEventListener('click',e=>{try{if(!HL.top.length)return;const b=e.target.closest&&e.target.closest('#post button');if(b&&!b.dataset.hl&&!b.dataset.rpl&&!b.dataset.rt&&!b.dataset.aws&&b.id!=='bRec'&&b.id!=='bRecSend'&&b.id!=='bBox')setTimeout(()=>{if(!$('post').classList.contains('on'))hlClear()},0)}catch(x){}});
 /* SETTINGS > DISPLAY */
 function hlRow(){const on=hlOn();return stRow('hlw','HIGHLIGHTS',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-hlo="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Keeps your 3 best plays to watch after the game. Off saves a little phone work.')}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hlo]');if(!b)return;const on=b.dataset.hlo==='1';lsSet(HL_K,on?'1':'0');if(!on){HL.cur=null;HL.top=[]}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hlo]');if(!b)return;const on=b.dataset.hlo==='1';ssv('hl',on?1:0);if(!on){HL.cur=null;HL.top=[]}
  const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){}});

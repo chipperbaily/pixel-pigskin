@@ -21,7 +21,7 @@ const ctx=async(b,w,h,theme)=>{const c=await b.newContext({viewport:{width:w,hei
   else ok(r.cols===3,'2: sideways phone: three cards across ('+r.cols+')');
   ok(r.pic>=0.75&&r.cut===0,`3 (${w}): the diagram is at least 75% of the card (${r.pic.toFixed(2)}), no name cut`);
   ok(r.extra===0,`4 (${w}): no star, x or i on the cards`);
-  ok(r.top==='OFFENSE,DEFENSE,OPTIONS'&&r.one&&/SIMPLE,BASIC,ADVANCED/.test(r.lv)&&r.folded,`5 (${w}): OFFENSE / DEFENSE / OPTIONS on one line; OPTIONS unfolds the levels, a pick folds (${r.lv})`);
+  ok(r.top.replace(/ [+−]$/,'')==='OFFENSE,DEFENSE,OPTIONS'&&r.one&&/SIMPLE,BASIC,ADVANCED/.test(r.lv)&&r.folded,`5 (${w}): OFFENSE / DEFENSE / OPTIONS on one line; OPTIONS unfolds the levels, a pick folds (${r.lv})`);
   ok(r.fclip===0&&r.cclip===0&&!/SCREEN/.test(r.bytype)&&!r.hail,`6 (${w}): filter and CONCEPT labels whole; SCREEN not under By type; HAIL MARY under SITUATIONAL`);
   ok(r.full&&r.favOn&&r.back,`7 (${w}): a card opens the full info screen (with ADD TO FAVORITES); BACK returns to the same spot`);
   ok(r.dcards>0&&r.dfull,`8 (${w}): defense cards open the full info screen too`);

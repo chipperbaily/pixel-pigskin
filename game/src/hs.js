@@ -191,13 +191,13 @@ document.addEventListener('click',e=>{try{const i=e.target.closest&&e.target.clo
 function hsSetBody(t,inGame){t=setKey(t);return stgPretty(hsSetBody0(t,inGame),t,inGame)}
 function hsSetBody0(t,inGame){t=setKey(t);
  const st=a=>`<div class="stg">${a.join('')}</div>`;
- if(t==='play')return st([styRow(),spdRow(),kkRow(),uaRow(),styShow('to',v24Row('to')),styShow('dt',dtRow()),v24Row('ar'),v24Row('cn')])+(inGame?dfCard():'');
- if(t==='call')return st([ctRow(),styShow('dc',dcRow()),...(S?[styShow('dfx',dfxRow()),ofxRow(),rdRow(),styShow('dcall',dcallRow())]:[]),v24Row('ro'),styShow('sn',v24Row('sn'))])+(S?'':`<p class="sm stnote">${sc('THE PLAYBOOK LEVELS, THE DEFAULT CALL AND DEFAULT PLAYBOOK ARE SAVED WITH EACH LEAGUE. OPEN A LEAGUE OR A GAME TO CHANGE THEM.')}</p>`);   /* v4.40 (bulletin #96 2b.7): say why those rows are not here */
- if(t==='scr')return st([presRow(),typeof bqRow==='function'?bqRow():'',flRow(),pvRow(),pcRow(),v24Row('hx'),afRow(),v24Row('cb'),thRow(),hlRow()]);
- if(t==='snd')return st([sndRow(),fxRow(),crowdRow(),musRow(),silRow(),bzRow()]);
+ if(t==='play')return st(setRows('play'))+(inGame?dfCard():'');   /* v4.46 (#109): every category's rows come from the registry (set.js setRows) */
+ if(t==='call')return st(setRows('call'))+(S?'':`<p class="sm stnote">${sc('THE PLAYBOOK LEVELS, THE DEFAULT CALL AND DEFAULT PLAYBOOK ARE SAVED WITH EACH LEAGUE. OPEN A LEAGUE OR A GAME TO CHANGE THEM.')}</p>`);   /* v4.40 (bulletin #96 2b.7): say why those rows are not here */
+ if(t==='scr')return st(setRows('scr'));
+ if(t==='snd')return st(setRows('snd'));
  if(t==='acct')return`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}${daRow()}<div class="row"><button class="btn xs alt" data-cg="open">SAVES AND CODES</button></div></div>`;
- if(t==='dev')return st([upRow(),zlRow(),fbRow(),rtRow(),pdaRow(),sqRow()])+(inGame?(OL.on&&G&&G.online?`<div class="stk"><button class="btn alt" data-rp="open">SEND REPORT</button></div>`:''):`<div class="stk">${shgBtns()}<div class="sm shgl">${sc('SEND A FRIEND THE LINK TO THE GAME.')}</div><button class="btn alt" data-hs="help">HOW TO PLAY</button><button class="btn alt" data-rp="open">SEND REPORT</button></div><p class="sm">${sc(`VERSION V${APP_VERSION}`)}</p>`);
- if(t==='dvp')return st([recRow()])+(inGame?'':svuCard());
+ if(t==='dev')return st(setRows('dev'))+(inGame?(OL.on&&G&&G.online?`<div class="stk"><button class="btn alt" data-rp="open">SEND REPORT</button></div>`:''):`<div class="stk">${shgBtns()}<div class="sm shgl">${sc('SEND A FRIEND THE LINK TO THE GAME.')}</div><button class="btn alt" data-hs="help">HOW TO PLAY</button><button class="btn alt" data-rp="open">SEND REPORT</button></div><p class="sm">${sc(`VERSION V${APP_VERSION}`)}</p>`);
+ if(t==='dvp')return st(setRows('dvp'))+(inGame?'':svuCard());
  return hsLgBody()}
 /* v2.79: UPDATE SAVES card (SETTINGS > DEVICE) */
 function svuCard(){let a;try{a=saveAudit()}catch(e){return''}
