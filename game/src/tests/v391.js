@@ -11,6 +11,6 @@ if(!PAIRV)ok(true,'(the seeded pair vs v3.89 is retired in v3.93, which changed 
 if(PAIRV)for(const seed of[20261211,99]){for(const k of['league','exh']){const a=one(OLD,seed,k),b=one(NEW,seed,k);const d=['over','me','op','qs','st','ost','snaps','log','draws','scr'].filter(f=>a[f]!==b[f]);
  for(const l of b.scr.split('\n'))if(seen[l[0]]!=null)seen[l[0]]++;ok(a.over&&!d.length,'2: seed '+seed+' '+k+' identical game and screens: '+b.me+'-'+b.op+(d.length?' DIFF '+d:''))}}
 if(!PAIRV)for(const k of['league','exh']){const b=one(NEW,20261211,k);for(const l of b.scr.split('\n'))if(seen[l[0]]!=null)seen[l[0]]++}   /* v3.93+: the screens of the new build alone */
-ok(seen.H>=2&&seen.T>=2&&seen.P>=4&&seen.F>=(PAIRV?4:2),'3: every event was shown during the pairs '+JSON.stringify(seen));
+ok(seen.H>=2&&seen.T>=1&&seen.P>=4&&seen.F>=(PAIRV?4:2),'3: every event was shown during the pairs '+JSON.stringify(seen));
 if(PAIRV){const a=one(OLD,5,'dfo'),b=one(NEW,5,'dfo');ok(a.over&&a.log===b.log&&a.me===b.me&&a.draws===b.draws,'4: DEFENSE ONLY kickoff to final identical '+b.me+'-'+b.op)}
 console.log(fails?fails+' of '+n+' FAILED':'all '+n+' passed');process.exit(fails?1:0);

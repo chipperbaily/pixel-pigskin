@@ -44,15 +44,15 @@ const src=fs.readFileSync(IDX,'utf8');
  const base=(set)=>{g.dsty='off';g.down=1;g.fd=g.los+10;g.me=0;g.op=0;g.clock=g.qLen*3;g.mem=[];g.tnO={};set&&set()};   /* v4.17: no defensive style (ds.js), so the situation numbers are the game's own */
  base();const pB=frac(()=>pp.pickDef(),600,prev),prB=frac(()=>pp.pickDef(),600,press),d8B=frac(()=>pp.pickDef(),600,drop8),tB=frac(()=>pp.pickDef(),600,two);
  /* a lead late: the computer (op) leads by 5 with 40 s left in the half */
- base(()=>{g.op=12;g.me=7;g.clock=40});const pL=frac(()=>pp.pickDef(),600,prev),prL=frac(()=>pp.pickDef(),600,press);
- {const sh=d=>prev(d)||drop8(d);base();const a=frac(()=>pp.pickDef(),600,sh);base(()=>{g.op=12;g.me=7;g.clock=40});const b=frac(()=>pp.pickDef(),600,sh);console.log('     (prevent or drop-8: '+a.toFixed(2)+' to '+b.toFixed(2)+')');base(()=>{g.op=12;g.me=7;g.clock=40})}
- ok(pL>pB*2&&prL<prB*.6,'4: leading by 5 with 40 s left: prevent '+pB.toFixed(2)+' to '+pL.toFixed(2)+', pressure '+prB.toFixed(2)+' to '+prL.toFixed(2));
+ base(()=>{g.op=12;g.me=7;g.clock=Math.round(g.qLen/3)-10});const pL=frac(()=>pp.pickDef(),600,prev),prL=frac(()=>pp.pickDef(),600,press);
+ {const sh=d=>prev(d)||drop8(d);base();const a=frac(()=>pp.pickDef(),600,sh);base(()=>{g.op=12;g.me=7;g.clock=Math.round(g.qLen/3)-10});const b=frac(()=>pp.pickDef(),600,sh);console.log('     (prevent or drop-8: '+a.toFixed(2)+' to '+b.toFixed(2)+')');base(()=>{g.op=12;g.me=7;g.clock=Math.round(g.qLen/3)-10})}
+ ok(pL>pB*2&&prL<prB*.6,'4: leading by 5 with qLen/3-10 s left (v4.42: late scales with the quarter): prevent '+pB.toFixed(2)+' to '+pL.toFixed(2)+', pressure '+prB.toFixed(2)+' to '+prL.toFixed(2));
  /* a lead by 9+ with 100 s: late too; with 200 s left in the half (qLen 90: the first-half clock) it is not */
- base(()=>{g.op=20;g.me=7;g.clock=100});const pL9=frac(()=>pp.pickDef(),600,prev);
+ base(()=>{g.op=20;g.me=7;g.clock=Math.round(g.qLen*2/3)-10});const pL9=frac(()=>pp.pickDef(),600,prev);
  base(()=>{g.op=12;g.me=7;g.clock=150});const pEarly=frac(()=>pp.pickDef(),600,prev);
- ok(pL9>pB*2&&pEarly<pL*.7,'4: a 13 point lead with 100 s left is late; a 5 point lead with 150 s left is not ('+pL9.toFixed(2)+', '+pEarly.toFixed(2)+')');
+ ok(pL9>pB*2&&pEarly<pL*.7,'4: a 13 point lead with qLen*2/3-10 s left is late; a 5 point lead with 150 s left is not ('+pL9.toFixed(2)+', '+pEarly.toFixed(2)+')');
  /* trailing late: pressure up */
- base(()=>{g.op=7;g.me=14;g.clock=40});const prT=frac(()=>pp.pickDef(),600,press);ok(prT>prB*1.15,'4: trailing late: pressure '+prB.toFixed(2)+' to '+prT.toFixed(2));
+ base(()=>{g.op=7;g.me=14;g.clock=Math.round(g.qLen/3)-10});const prT=frac(()=>pp.pickDef(),600,press);ok(prT>prB*1.15,'4: trailing late: pressure '+prB.toFixed(2)+' to '+prT.toFixed(2));
  /* 3rd and 12 */
  base(()=>{g.down=3;g.fd=g.los+12});const tL=frac(()=>pp.pickDef(),600,two),d8L=frac(()=>pp.pickDef(),600,drop8),prL3=frac(()=>pp.pickDef(),600,press);
  ok(tL>tB&&d8L>d8B&&prL3>prB,'4: 3rd and 12: two-high '+tB.toFixed(2)+' to '+tL.toFixed(2)+', drop-8 '+d8B.toFixed(2)+' to '+d8L.toFixed(2)+', pressure '+prB.toFixed(2)+' to '+prL3.toFixed(2));
@@ -67,7 +67,7 @@ const src=fs.readFileSync(IDX,'utf8');
  ok(tM+d8M>tB+d8B+.05,'4: 8 long throws in a row: two-high or drop-8 '+(tB+d8B).toFixed(2)+' to '+(tM+d8M).toFixed(2)+' (two-high '+tB.toFixed(2)+' to '+tM.toFixed(2)+', drop-8 '+d8B.toFixed(2)+' to '+d8M.toFixed(2)+'; v3.88: the book reads the counter family as one)');
  ok(mS>mB,'4: 8 short throws in a row: man coverage '+mB.toFixed(2)+' to '+mS.toFixed(2)+' (v3.88: the counter chart answer; pressure loses to the quick game)');
  /* still random: nothing forced */
- base(()=>{g.op=12;g.me=7;g.clock=40});seedRand();const ss=new Set();for(let i=0;i<300;i++)ss.add(pp.pickDef().id);ok(ss.size>=8,'4: with a lead late the call is still mixed ('+ss.size+' different defenses in 300)');
+ base(()=>{g.op=12;g.me=7;g.clock=Math.round(g.qLen/3)-10});seedRand();const ss=new Set();for(let i=0;i<300;i++)ss.add(pp.pickDef().id);ok(ss.size>=8,'4: with a lead late the call is still mixed ('+ss.size+' different defenses in 300)');
  S.diff=dsave;
  ok(errs.length===0,'5: no page errors '+JSON.stringify(errs.slice(0,3)));
  console.log(n-fails+'/'+n);process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e&&e.stack||e);process.exit(1)});

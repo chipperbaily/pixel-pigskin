@@ -71,7 +71,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  /* 3. the opponent's late drive gets shorter when it trails (logic with a made drive) */
  const op=await p.evaluate(()=>{const pp=window.__pp,G=pp.G(),r={};
   const mk=()=>({time:100,plays:5,kind:'pt',sub:'punt',pl:[1,2,3,4,5].map(i=>({dn:1,tg:10,sp:20+i*5,desc:'play '+i,fd:false,td:false,bad:false})),plt:[20,20,20,20,20],text:'5 PLAYS - PUNT'});
-  const setup=(o)=>{G.half=true;G.ot=!!o.ot;G.clock=o.clock;G.me=o.me;G.op=o.op;G.to={me:3,op:o.to};G.online=false};
+  const setup=(o)=>{G.qLen=180;G.half=true;   /* v4.45: the late-half rules scale with the quarter (qLen*2/3, #105): a 180 s quarter keeps the old 120 s line */ G.ot=!!o.ot;G.clock=o.clock;G.me=o.me;G.op=o.op;G.to={me:3,op:o.to};G.online=false};
   const run=(o,s)=>{setup(o);s=s||mk();const n=pp.oppTimeouts(s);return{n:n||0,time:s.time,left:G.to.op,rows:s.pl.length,tos:s.pl.filter(x=>x.to).length,plt:+s.plt.reduce((a,v)=>a+v,0).toFixed(2),text:s.text}};
   r.trail=run({clock:110,me:7,op:0,to:3});
   r.lead=run({clock:110,me:0,op:7,to:3});
@@ -98,11 +98,11 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  const o2=await open(null,true);const q=o2.p;
  await q.evaluate(()=>{window.__DRV=1;Math.random=window.__mb(5);const pp=window.__pp;pp.lgNew(pp.lgMake('T2','NFL'),1);pp.startGame()});
  ok(await toPre(q)==='presnap','second game reaches a pre-snap');
- const dr=await q.evaluate(()=>{const pp=window.__pp,G=pp.G();G.half=true;G.ot=false;G.me=14;G.op=0;G.to={me:3,op:3};G.clock=120;G.ost.dr=0;let found=-1;
+ const dr=await q.evaluate(()=>{const pp=window.__pp,G=pp.G();G.qLen=180;G.half=true;G.ot=false;G.me=14;G.op=0;G.to={me:3,op:3};G.clock=120;G.ost.dr=0;let found=-1;   /* v4.45: qLen 180 keeps the old 120 s late line (#105) */
   for(let sd=1;sd<400&&found<0;sd++){G.dseed=sd;G.ost.dr=0;try{const s=pp.simOppDrv(25,null);if(!s.cut&&s.stop==null&&s.time>=50&&s.time<=110&&s.pl.length>=4)found=sd}catch(e){}}
   return found});
  ok(dr>0,'found a late drive to try (seed '+dr+')');
- await q.evaluate(sd=>{const pp=window.__pp,G=pp.G();G.dseed=sd;G.ost.dr=0;G.half=true;G.me=14;G.op=0;G.to={me:3,op:3};G.clock=120;window.__c0=G.clock;pp.oppDrive(25,null)},dr);
+ await q.evaluate(sd=>{const pp=window.__pp,G=pp.G();G.dseed=sd;G.ost.dr=0;G.qLen=180;G.half=true;G.me=14;G.op=0;G.to={me:3,op:3};G.clock=120;window.__c0=G.clock;pp.oppDrive(25,null)},dr);
  await q.waitForFunction(()=>window.__pp.PBP.on&&window.__pp.PBP.fin,null,{timeout:12000,polling:50}).catch(()=>{});
  const sc=await q.evaluate(()=>{const pp=window.__pp,G=pp.G();return{on:pp.PBP.on,tag:[...document.querySelectorAll('#pbL .tg.a')].map(x=>x.textContent),rows:document.querySelectorAll('#pbL .pr').length,to:G.to.op,err:window.__toerr||null,desc:[...document.querySelectorAll('#pbL .pr')].some(x=>/TIMEOUT/.test(x.textContent))}});
  ok(sc.on&&sc.desc&&sc.tag.includes('TIMEOUT')&&sc.to<3&&!sc.err,'the drive screen says TIMEOUT on the drive of a trailing team ('+sc.tag.join('|')+', timeouts left '+sc.to+')');

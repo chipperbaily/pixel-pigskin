@@ -51,6 +51,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+ ['4.45',['Messages take turns: banners, field words, tips and notes no longer pile on top of each other, and a note waits until the play-call sheet closes.']],
+ ['4.44',['Smarter deep routes: on four-verticals style plays, an inside receiver reads the safeties 8 yards out. Against one deep safety his go route bends away from him; against two it splits them.']],
+ ['4.43',['Behind the scenes: the game now announces each football moment, and the sounds and pop-up words listen for it. Nothing should look or sound different.']],
+ ['4.42',['Prevent defense and the timeout question now wait for the real end of a half, whatever your quarter length.']],
+ ['4.41',['Your line blocks when you hand off from a pass play.','Fewer interceptions on contested deep balls.','The coach\'s note no longer repeats itself.']],
  ['4.40',['Bigger play pictures, a full info screen for each play, and settings fixes.','Their last call has its own line under the scoreboard, so nothing covers it.','Music is quieter by default, and HOME has a small music on/off note.']],
  ['4.39',['CHECK: BACK is now SWAP. Each tap switches to the next suggested play, then back to your call.','The CALL PLAY button shows what the play beats, when there is room.','EXHIBITION is now called QUICK PLAY.']],
  ['4.38',['Settings are easier to find: categories on the left, and a cleaner look.','The playbook\'s top bar folds up: tap OFFENSE or DEFENSE to pick a level.','CALL A PLAY and the playbook have one filter row: FORMATION, CONCEPT, FAVS and MINE.']],

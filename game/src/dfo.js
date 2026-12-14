@@ -101,18 +101,18 @@ function dfoAfter(dt){
 /* ---------- the end of a play: the drive bookkeeping that endPlay (p3.js) does for your offense ---------- */
 function dfoEnd(kind,x){
  const D=G.dfo,p=G.play,l=G.los,S0=D.st;if(!p||p.phase==='done')return;
- if(kind==='sack')try{pop('SACK!',G.qb.x,G.qb.y-2,'#4ee08a')}catch(e){}   /* v4.18: the user's defense gets the sack pop */
+ if(kind==='sack')engEmit('D_SACK',{x:G.qb.x,y:G.qb.y});   /* v4.18: the user's defense gets the sack pop */
  BN_PRE=(kind==='tackle'||kind==='sack'||kind==='fumble'||(kind==='int'&&p.ret))?.8:kind==='pick6'?.5:0;
  const rn=p.runner;p.phase='done';for(const d of G.defs)d.lock=0;for(const o of G.ol)o.lock=0;
  G.bp=p.ret?{x:p.ret.car.x,y:p.ret.car.y,z:0}:{x:rn?rn.x:G.qb.x,y:rn?rn.y:20+BD(),z:0};
  ctrl.ptr=false;ctrl.sv=0;D.hold=null;D.m0=null;
  S0.plays++;if(p.tk&&p.tk===D.sel)S0.tkl++;
- if(kind==='td'){const y=Math.round(100-l),xp=grn()<oppXp();S0.yds+=y;S0.tds++;S0.pts+=xp?7:6;G.op+=xp?7:6;sfx('bad');buzz(60);
+ if(kind==='td'){const y=Math.round(100-l),xp=grn()<oppXp();S0.yds+=y;S0.tds++;S0.pts+=xp?7:6;G.op+=xp?7:6;engEmit('D_THEY_SCORE',{pts:xp?7:6});
   dfoDrive('TOUCHDOWN - THEY SCORE',xp?'EXTRA POINT IS GOOD':'EXTRA POINT MISSED','#ff6b6b',true);return}
- if(kind==='pick6'){S0.ints++;S0.defTD++;G.me+=6;sfx('td');roar();
+ if(kind==='pick6'){S0.ints++;S0.defTD++;G.me+=6;engEmit('D_PICK_SIX');
   dfoDrive('PICK SIX!','YOUR DEFENSE SCORES 6','#4ee08a',false);return}
- if(kind==='int'){S0.ints++;sfx('catch');dfoDrive('INTERCEPTED!','THEY LOSE THE BALL','#4ee08a',false);return}
- if(kind==='fumble'){S0.fum++;sfx('catch');dfoDrive('FUMBLE!','THEY LOSE THE BALL','#4ee08a',false);return}
+ if(kind==='int'){S0.ints++;engEmit('D_TAKEAWAY',{kind});dfoDrive('INTERCEPTED!','THEY LOSE THE BALL','#4ee08a',false);return}
+ if(kind==='fumble'){S0.fum++;engEmit('D_TAKEAWAY',{kind});dfoDrive('FUMBLE!','THEY LOSE THE BALL','#4ee08a',false);return}
  let gain=0,title;
  if(kind==='incomplete'){title='INCOMPLETE'}
  else{gain=Math.round(x-l);if(kind==='sack')S0.sacks++;S0.yds+=gain}
@@ -135,7 +135,7 @@ function dfoDrive(title,sub,col,scored){
 function dfoKick(type){
  const D=G.dfo,S0=D.st;
  if(type==='punt'){S0.punts++;if(REC.arm){try{recKickRaw('punt',{})}catch(e){}}dfoDrive('THEY PUNT','POSSESSION OVER','#4ee08a',false);return}
- if(grn()<kMake(fgDist(),RO().k.acc,RO().k.rng,false,windAl(true))){if(REC.arm){try{recKickRaw('fg',{ok:1})}catch(e){}}S0.fgs++;S0.pts+=3;G.op+=3;sfx('bad');dfoDrive('FIELD GOAL IS GOOD',fgDist().toFixed(0)+' YARDS - THEY SCORE 3','#ff6b6b',true)}
+ if(grn()<kMake(fgDist(),RO().k.acc,RO().k.rng,false,windAl(true))){if(REC.arm){try{recKickRaw('fg',{ok:1})}catch(e){}}S0.fgs++;S0.pts+=3;G.op+=3;engEmit('D_THEY_SCORE',{pts:3});dfoDrive('FIELD GOAL IS GOOD',fgDist().toFixed(0)+' YARDS - THEY SCORE 3','#ff6b6b',true)}
  else{S0.fgm++;if(REC.arm){try{recKickRaw('fg',{ok:0})}catch(e){}}dfoDrive('FIELD GOAL MISSED',fgDist().toFixed(0)+' YARDS - NO GOOD','#4ee08a',false)}}
 /* ---------- the end card ---------- */
 function dfoOver(){

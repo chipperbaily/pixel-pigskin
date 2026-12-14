@@ -9,7 +9,7 @@ const slSide=(holeY,ballY)=>Math.abs(holeY-ballY)<.5?0:Math.sign(holeY-ballY);
 /* the computer's slant against my offense. s = {down, need, los, clock, qLen, half, ot, me, op, rsd: my last run sides (newest last), hard: the top two levels}; r() = a random number 0..1 (the game's own draw). */
 function slantPick(s,r){
  const q=s.qLen,hc=s.ot?s.clock:(s.half||s.clock<=2*q?s.clock:s.clock-2*q);
- if(!s.ot&&hc<=120&&s.me<s.op)return 0;   /* never in the last 2 minutes of a half when my offense is trailing */
+ if(!s.ot&&hc<=q*2/3&&s.me<s.op)return 0;   /* never in the last 2 minutes of a half when my offense is trailing */
  const likely=(s.down===1&&s.need>=10)||(s.down===2&&s.need<=4)||(s.down>=3&&s.need<=2)||s.los>=95;
  if(r()>=(likely?.45:.15))return 0;
  const L=(s.rsd||[]).slice(-3),a=L[L.length-1],b=L[L.length-2];

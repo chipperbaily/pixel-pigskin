@@ -11,7 +11,7 @@ const TN_NAMES={'1':'1ST & 10','2s':'2ND & SHORT','2l':'2ND & LONG','3s':'3RD DO
 /* the situations of a snap. s = {down, togo, los, hr} (hr = seconds left in the half) */
 function tnSits(s){const o=[],d=s.down|0,t=s.togo;
  if(d===1&&t>=10)o.push('1');else if(d===2&&t<=4)o.push('2s');else if(d===2&&t>=7)o.push('2l');else if(d>=3&&t<=3)o.push('3s');else if(d>=3&&t>=7)o.push('3l');
- if(s.los>=80)o.push('rz');if(s.hr!=null&&s.hr<=120)o.push('2m');return o}
+ if(s.los>=80)o.push('rz');if(s.hr!=null&&s.hr<=(s.qLen||90)*2/3)o.push('2m');   /* v4.42 (#101): the two-minute drill = the last 2/3 of a quarter */return o}
 /* the offense type of a play: kind = 'run' or playType's word (QUICK, MIDDLE, DEEP, SIDELINE, SCREEN, RUN) */
 const tnOffType=(kind)=>kind==='run'||kind==='RUN'?'RUN':kind==='DEEP'?'LONG':kind==='MIDDLE'?'MIDDLE':kind==='SCREEN'?'SCREEN':'SHORT';
 /* log one snap: book (G.tnO or G.tnD), sits, the types it counts as (an offense snap is one type, a defense call several features) */

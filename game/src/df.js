@@ -172,7 +172,7 @@ function memAdd(type){try{if(!G||OL.on)return;const cp=callPlay(),n=cp?cp.name:(
  try{const pl=cp||G.cpt,k=type==='run'?'run':pl?playType(pl):'SHORT',ty=[tnOffType(k)];if(type!=='run'&&pl&&playMax(pl))ty.push('MAX');tnLog(G.tnO||(G.tnO={}),tnSits(tnCtx()),ty);if(type!=='run'&&pl)tnLogP(G.tnO,tnSits(tnCtx()),pl.name);cnSnapO(ty[0],tnSits(tnCtx()),type!=='run'&&pl?pl.name:'')}catch(e){}   /* v3.96: the coach's note log (cn.js) */   /* v3.88: the tendency book (tn.js) */
  }catch(e){}}
 /* v3.88: the situation of the coming snap, for the tendency book */
-function tnCtx(){const hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock;return{down:G.down,togo:Math.max(0,G.fd-G.los),los:G.los,hr}}
+function tnCtx(){const hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock;return{down:G.down,togo:Math.max(0,G.fd-G.los),los:G.los,hr,qLen:G.qLen}}
 const tnLv=()=>{try{return G&&!OL.on?tnLevel(DIFF()):0}catch(e){return 0}};
 const MEM_BEST={pd:[['c4','c6'],['t2','pv','c2']],ps:[['t2','c3'],['c4','c2','c6']],ru:[['c0','bear','six'],['fz','sb','b1']]};
 function memLean(){
@@ -233,14 +233,14 @@ function playDepth(){let m=0;for(const r of G.recs){if(!r.path)continue;let x=r.
 /* v3.13: the computer's defense does NOT look at the play you called (playDepth is gone from the call; G.mem is how it reads you: your LAST snaps, never this one). The context is what the defense can see: down, distance, field, the clock and the score, and what you have been doing. mine = the defense is MY side (AUTO on the defense phone), else the computer's. The lead is the defense's own. */
 function dfCtx(mine){const hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock,ld=mine?G.me-G.op:G.op-G.me,m=Array.isArray(G.mem)?G.mem:[];
  let lg=0,sh=0;if(!tnLv())for(const x of m){if(x[0]==='p'){if(x[1])lg++;else sh++}}   /* v3.88: from level 3 the tendency book reads instead (one reader, not two) */   /* my last 8 snaps: a long throw (15+ yards) or a short one (a pass that went less than 15: quick game, middle, screens) */
- return{togo:Math.max(0,G.fd-G.los),los:G.los,down:G.down,hr,ld,late:hr<=120&&ld?(ld>0?1:-1):0,lg,sh}}
+ return{togo:Math.max(0,G.fd-G.los),los:G.los,down:G.down,hr,ld,late:hr<=G.qLen*2/3&&ld?(ld>0?1:-1):0,lg,sh}}
 /* v3.13 SITUATION: one line per rule, first-guess weights (the owner tweaks after playing). R = rushers beyond four (a 3-man rush is -1), M = man cover, two = two-high. Nothing is forced; the sum is a score the pickers add to. */
 function defSit(d,c){
  const{R,M}=defRMZ(d),two=d.hi>=2?1:0,fam=d.fam||DC_FAM[d.id],dr8=R<0?1:0,pr=Math.max(0,R);let s=0;
  if(c.down>=3&&c.togo>=7)s+=.6*two+.6*dr8+.5*pr;   /* 3rd or 4th and 7+: drop-8, two-high and pressure all up (the defense mixes) */
  if((c.down>=3&&c.togo<=2)||c.los>=95)s+=.8*(d.sy?1:0)+.4*M;   /* short yardage or inside the 5: the goal-line fronts and man */
- if((c.ld>=1&&c.ld<=8&&c.hr<=60)||(c.ld>=9&&c.hr<=120))s+=2.6*(fam==='V'?1:0)+1.2*dr8-1.5*pr;   /* a lead late: prevent and drop-8 strongly up, pressure strongly down */
- else if(c.ld<0&&c.hr<=120)s+=.6*pr;   /* trailing late: pressure up */
+ if((c.ld>=1&&c.ld<=8&&c.hr<=G.qLen/3)||(c.ld>=9&&c.hr<=G.qLen*2/3))s+=2.6*(fam==='V'?1:0)+1.2*dr8-1.5*pr;   /* a lead late: prevent and drop-8 strongly up, pressure strongly down */
+ else if(c.ld<0&&c.hr<=G.qLen*2/3)s+=.6*pr; /* v4.42 (#101): late in a half = the last 2/3 of a quarter (was 120 s) */   /* trailing late: pressure up */
  if(c.lg>=5)s+=.5*two+.5*dr8;else if(c.sh>=5)s+=.4*M+.4*pr;   /* 5 of my last 8 were long: two-high and drop-8; 5 of 8 short or screens: man and pressure */
  return s}
 /* smarter play calls: a defense score from the down, the distance, the field position, the clock and the score */
@@ -290,7 +290,7 @@ function tnPick(){const lv=tnLv();if(G)G.tnPP=null;if(!lv||!G||!G.recs||G.dfo||G
 /* v2.22-t4: AUTO on the defense phone. It does not know the offense's play (that stays secret), so it scores only what the phone does know:
    down, distance, field position, the clock and the score. Most picks follow the best two; the rest stay random so it is not predictable. */
 /* v3.68: the SPECIAL calls only where they belong (the defense phone's AUTO online and DEFENSE ONLY): PREVENT only when my side leads in the last 2 minutes of a half; the bear / goal-line fronts only at the goal line (5 yards or less) or on short yardage (2 or less) */
-function dfSpecialOK(d,c){if(!c)return true;const f=d.fam||DC_FAM[d.id];if(f==='V')return c.hr<=120&&c.ld>0;if(f==='B')return(100-c.los)<=5||c.togo<=2;return true}
+function dfSpecialOK(d,c){if(!c)return true;const f=d.fam||DC_FAM[d.id];if(f==='V')return c.hr<=G.qLen*2/3&&c.ld>0;if(f==='B')return(100-c.los)<=5||c.togo<=2;return true}
 function pickSit(){
  if(DEFFORCE)return DFA().find(d=>d.id===defId(DEFFORCE))||pickWeighted();
  const c=dfCtx(true);

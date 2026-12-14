@@ -21,6 +21,7 @@ function holeSpot(bx,by,maxY,dLo,dHi){let best={x:bx,y:by,s:holeScore(bx,by)};
 const SIT_T=new Set(['hitch','curl','comeback']);
 /* called by routeStep each frame on a pass play (before he moves) */
 function orsStep(r,dt){try{const p=G.play;if(!p||p.type!=='pass'||r.route==='block'||r.route==='run')return;
+ if(CHK_ON&&!r.chkd)orsChk(r);   /* D: coverage checks */
  /* B: the option route's read */
  if(r.route==='opt'&&OPT_ON&&!r.optBr&&r.pi>=r.path.length){r.optT=(r.optT||0)+dt;if(r.optT<OPT_PLANT)return;orsOptRead(r);return}
  /* A: sit in the hole */
@@ -29,6 +30,24 @@ function orsStep(r,dt){try{const p=G.play;if(!p||p.type!=='pass'||r.route==='blo
  if((SIT_T.has(r.route)||r.sitHot)&&!r.cont&&r.pi>=r.path.length&&r.path.length){const e=r.path[r.path.length-1],w=r.sitHot?2:SIT_MAXY,s=holeSpot(e.x,e.y,w,-1,0);
   r.path.push({x:s.x,y:s.y});r.sit={t:0,ax:s.x,ay:s.y,dr:SIT_DRIFT};return}
  if(r.route==='in'&&(r.rd|0)>=8&&r.cont&&r.pi>=2&&Math.abs(r.y-(20+BD()))<7&&holeScore(r.x,r.y)>=SIT_DIG){r.path.length=r.pi;r.path.push({x:r.x,y:r.y});r.cont=false;r.sit={t:0,ax:r.x,ay:r.y,dr:SIT_DRIFT}}}catch(e){}}
+/* D: COVERAGE CHECKS (v4.42, Bots #106, offense smarts #6). On the deep concepts in CHK_PLAYS, an INSIDE receiver (someone on his side is wider; never the RB)
+   on a go or a post reads the safeties once, CHK_D yd past the line. ONE HIGH (hi<=1): the go bends away from the middle safety (4 yd wider over 10, then 1 more);
+   the post becomes a dig (2 yd up, then flat across, as an 'in' so the sit-in-the-hole rule applies). TWO HIGH: the go splits the safeties (aims at the middle, mid+-1,
+   16 yd on); the post stays. A disguised snap: he reads the shown look with chance CHK_MIS (from G.rs, only then). The route line and the throw lead follow r.path. */
+const CHK_ON=true,CHK_D=8,CHK_MIS=.2,
+ CHK_PLAYS=new Set(['FOUR VERTS','HEAVY SEAMS','SPLIT SEAMS','TIGHT VERTS','STACKS VERTS',
+  'LEVELS','EMPTY DIG','MAX LEVELS','SPREAD MILLS','TWINS MILLS','MAX POST DIG','DAGGER',
+  'DOUBLE POST','2TE POSTS','STACK SHOT','HEAVY SHOT','CORNER POST','DBL WING DEEP','MAX SHOT','BUNCH L SHOT','TRIPS WHEEL','WIDE CROSS']);
+function orsChk(r){if(r.chkd)return;if(r.cky0==null)r.cky0=r.y;const l=G.los;if(r.x-l<CHK_D)return;r.chkd=1;
+ const i=G.recs.indexOf(r);if(i===3||(r.route!=='go'&&r.route!=='post'))return;const pl=G.plUsed;if(!pl||!CHK_PLAYS.has(pl.name))return;
+ const mid=20+BD(),y0=o=>o.cky0!=null?o.cky0:o.y0,so=Math.sign(y0(r)-mid)||1;
+ if(!G.recs.some((o,j)=>o!==r&&j!==3&&Math.sign(y0(o)-mid)===so&&Math.abs(y0(o)-mid)>Math.abs(y0(r)-mid)+.5))return;   /* the widest on his side never checks */
+ let d=G.def;if(G.look&&G.look!==G.def&&grn()<CHK_MIS)d=G.look;const hi=(d&&d.hi)|0;
+ r.chkBr=(hi>=2?'2':'1')+r.route;if(hi>=2&&r.route==='post'){r.chkd=2;return}
+ r.path.length=Math.min(r.pi,r.path.length);
+ if(hi>=2){r.path.push({x:r.x+4,y:clamp(r.y-so*2,2,38)},{x:r.x+16,y:clamp(mid+so,2,38)});r.cont=true}
+ else if(r.route==='go'){r.path.push({x:r.x+10,y:clamp(r.y+so*4,2,38)},{x:r.x+20,y:clamp(r.y+so*5,2,38)});r.cont=true}
+ else{r.path.push({x:r.x+2,y:r.y},{x:r.x+2,y:clamp(r.y-so*12,2,38)});r.cont=true;r.route='in';r.rd=r.x+2-l}}
 function orsOptRead(r){let man=orsMan(r);
  if(G.look&&G.def&&G.look!==G.def&&grn()<OPT_MISREAD)man=man?null:[null,r];   /* a disguised snap can fool him */
  const mid=20+BD(),so=Math.sign(r.y-mid)||1;

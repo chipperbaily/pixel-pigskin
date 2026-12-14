@@ -2,7 +2,7 @@
 /* ---------- game setup ---------- */
 const cam={x:0},ctrl={dir:0,ptr:false,ty:20};
 let fx=[];
-const pop=(t,x,y,c)=>{fx.push({t,x,y,c:c||'#fff',life:1});try{if(OL.on)lkFxSend(t,x,y,c)}catch(e){}}; /* t2: the watching phone shows the same floating word */
+/* v4.43 (#103): pop() moved to fx-listen.js (screen side); the engine emits events instead */
 function mk(k,x,y,ex){return Object.assign({k,x,y,x0:x,y0:y,vx:0,vy:0,stun:0,cool:0,wait:0,inv:0,stumble:0,ph:grn()*2},ex)}
 const RRT=()=>G&&G.dfo?G.dfo.r:S.r; /* v2.58: the ratings of the team with the ball (the opponent's in DEFENSE ONLY) */
 function startGame(){
@@ -57,7 +57,7 @@ const hideCtl=()=>updCtl();
 let BN_PRE=0; /* v1.60: seconds to wait before a banner is shown, so a tackle or sack can be seen first */
 function showBanner(t,sub,secs,fn,col,tc){G.mode='banner';
  let dl=null,bnx=false;if(RC_SHOW){RC_SHOW=false;if(G.recap&&OL.on&&!OL.force){OL.rcPend=olRcPack(G.recap,t,sub,col);bnx=true}if(G.recap&&(dtIsOn()||OL.force)){OL.force=false;dl=rcLines(G.recap);if(dl.length)secs+=Math.min(1.5,.5*dl.length);else dl=null}} /* v1.98 PLAY RECAP: detail lines under the usual banner, only with PLAY DETAIL ON; up to 1.5 s more */
- G.bn={t,sub,left:secs,fn,col,pre:BN_PRE,dl,tc:!!tc,a:0};BN_PRE=0;updCtl();if(bnx)lkBN(G.bn)} /* t2: the watching phone gets the same banner at the same moment */
+ G.bn={t,sub,left:secs,fn,col,pre:BN_PRE,dl,tc:!!tc,a:0};BN_PRE=0;updCtl();if(bnx)lkBN(G.bn);engEmit('BANNER',{t,tc:!!tc})}   /* v4.45: BANNER event (mq.js holds the top area) */ /* t2: the watching phone gets the same banner at the same moment */
 
 /* ---------- snap ---------- */
 function mkRoute(r,i){
@@ -240,8 +240,9 @@ function snap(type){
    runBlocks(p,rb);
    const rt=G.recs.filter(r=>r!==rb&&r.route!=='block'&&r.route!=='run');
    for(const d of G.db)if(rt.some(r=>Math.abs(r.y-d.y)<=RUN_PULLR))d.wait+=RUN_PULL}
+  else runBlocks(p,rb);   /* v4.41 (#95, owner: "oline just stands there"): a handoff with no called run (RUN tapped on a pass play) gets run blocks too; the hole is the RB's lane (runBlocks falls back to his y); the DL wait is already set above */
  }
- sfx('snap');G.mode='live';updCtl();if(OL.on)lkSnapEv();if(REC.arm){try{recSnap(type,rn,pa)}catch(e){}}try{pcsSnap(type)}catch(e){}try{hlSnap()}catch(e){}try{usgSnapOwn()}catch(e){}try{usgSlant()}catch(e){}G.slant0=G.slant|0;G.slant=0;if(OL.on)OL.sl=0} /* v3.76: the slant never carries over */ /* v3.33: the game recorder (rec.js) only reads */
+ engEmit('SNAP',{type});G.mode='live';updCtl();if(OL.on)lkSnapEv();if(REC.arm){try{recSnap(type,rn,pa)}catch(e){}}try{pcsSnap(type)}catch(e){}try{hlSnap()}catch(e){}try{usgSnapOwn()}catch(e){}try{usgSlant()}catch(e){}G.slant0=G.slant|0;G.slant=0;if(OL.on)OL.sl=0} /* v3.76: the slant never carries over */ /* v3.33: the game recorder (rec.js) only reads */
 
 /* ---------- movement helpers ---------- */
 function steer(e,tx,ty,max,acc,dt){
@@ -280,7 +281,7 @@ function tackled(r){
   if(dd>=.95)pt*=.88;
   if(r.jk>0)pt*=clamp(.7-(RRT().rb-5)*.03,.5,.8); /* v3.01: a juke lowers the tackle chance for .5 s (about 58% instead of 83% at level 5 against an average back); no stun, no untouchable time */
   TK.a++;if(window.__TKA)window.__TKA(pt,d);if(grn()<pt){TK.s++;if(window.__TKS)window.__TKS();if(G.play)G.play.tk=d;tackleAnim(r,d);return true}   /* v3.93: the Bots' tackle hooks (__TKA, __TKS) are built in, since the roll is grn() now. bot13.js still patches the old text, kept here so its patch point stays found (it then changes only this comment): TK.a++;if(Math.random()<pt){TK.s++; */
-  r2g().mt++;d.cool=1;d.stun=dd>=.95?.7:.45;r.stumble=dd>=.95?0:.4;d.miss=0;d.mdir=Math.sign(r.x-d.x)||1;if(dd<.95)pop('BROKEN!',r.x,r.y-2,'#4ee08a')}
+  r2g().mt++;d.cool=1;d.stun=dd>=.95?.7:.45;r.stumble=dd>=.95?0:.4;d.miss=0;d.mdir=Math.sign(r.x-d.x)||1;if(dd<.95)engEmit('BROKEN_TACKLE',{mine:true,x:r.x,y:r.y})}
  return false}
 /* v1.60: tackle poses. The runner falls away from the tackler, the tackler and anyone within 1.8 yards dive toward him; the poses run on the draw clock (drawP) */
 function tackleAnim(r,d){
@@ -291,11 +292,11 @@ function sackAnim(q){
  for(const d of G.rush){if(n++>3)break;d.dive=0;d.ddir=Math.sign(q.x-d.x)||-1}}
 function juke(){
  if(!G||G.mode!=='live'||!G.play||!G.play.runner)return;
- const r=G.play.runner;if(r.jcd>0)return;r.jcd=1.1;sfx('juke');
+ const r=G.play.runner;if(r.jcd>0)return;r.jcd=1.1;engEmit('JUKE_TRY');
  let near=null;
  for(const d of G.defs){if(dst(d,r)<4&&d.stun<=0){if(!near||dst(d,r)<dst(near,r))near=d}}
  if(REC.cur){try{recJuke(r)}catch(e){}}
- r.jk=.5;if(near)r.y=clamp(r.y+(r.y>=near.y?1.0:-1.0),.5,39.5); /* v3.01: no stun loop, no untouchable time; sidestep 1.0 yard */pop('JUKE!',r.x,r.y-2,'#ffd400')}
+ r.jk=.5;if(near)r.y=clamp(r.y+(r.y>=near.y?1.0:-1.0),.5,39.5); /* v3.01: no stun loop, no untouchable time; sidestep 1.0 yard */engEmit('JUKE',{x:r.x,y:r.y})}
 
 /* ---------- live play ---------- */
 /* ---------- v1.87 pass rush against the line. Each rusher is paired with a lineman and the two lock up (drawn leaning into each other, the lineman pushed back a little as the rusher wins).
@@ -351,7 +352,7 @@ function intercept(x,y){
   e.cspd=((e.k==='QB'?wr*RET.ch.qb:e.k==='OL'?wr*RET.ch.ol:(e.spd||wr))*RET.ch.rec)*DEF_BOOST} /* "offense acts as defenders so they get the speed boost" */
  car.pick=0;car.stumble=0;car.fall=null;car.dive=null;
  p.ret={car,x0:x,y0:clamp(y,.8,39.2),sx:car.x,sy:car.y,t:0,pk:RET.pk};
- pop('INTERCEPTED!',x,y-2,'#ff6b6b');sfx('bad');try{sndHitStop()}catch(e){}}
+ engEmit('INT',{x,y})}
 function retStep(dt){
  const p=G.play,R=p.ret,car=R.car;R.t+=dt;
  if(car.stumble>0)car.stumble-=dt;if(car.inv>0)car.inv-=dt;
@@ -382,7 +383,7 @@ function retStep(dt){
  if(car.x<=0){endPlay('pick6',car.x);return}
  if(car.y<=.4||car.y>=39.6){endPlay('int',car.x);return}
  if(picking)return;
- if(retTackled(car)){sfx('tackle');buzz(20);endPlay('int',car.x)}}
+ if(retTackled(car)){engEmit('TACKLE',{ret:true,x:car.x});endPlay('int',car.x)}}
 function retTackled(car){
  if(car.inv>0)return false;
  const cs=retChasers(),near=cs.filter(e=>e.stun<=0&&dst(e,car)<1.4).length;
@@ -391,7 +392,7 @@ function retTackled(car){
   if(dd>=reach)continue;
   let pt=clamp(RET.tk+(near-1)*.1-(G.opp.def-5)*.03,.3,.95);if(dd>=.95)pt*=.88;
   if(grn()<pt){car.fall=0;hitGo(car);car.fdir=Math.sign(car.x-e.x)||-1;for(const t of cs)if(t===e||(dst(t,car)<1.8&&t.stun<=0)){t.dive=0;t.ddir=Math.sign(car.x-t.x)||car.fdir}return true}
-  e.cool=1;e.stun=dd>=.95?.7:.45;car.stumble=dd>=.95?0:.4;e.miss=0;e.mdir=Math.sign(car.x-e.x)||-1;if(dd<.95)pop('BROKEN!',car.x,car.y-2,'#ff6b6b')}
+  e.cool=1;e.stun=dd>=.95?.7:.45;car.stumble=dd>=.95?0:.4;e.miss=0;e.mdir=Math.sign(car.x-e.x)||-1;if(dd<.95)engEmit('BROKEN_TACKLE',{mine:false,x:car.x,y:car.y})}
  return false}
 function paStep(d,dt){steer(d,Math.max(G.los+1,d.x0-PA_STEP*.75),d.y,3,20,dt);mv(d,dt)}   /* v3.20: the freeze: a step toward the line instead of the drop */
 /* v3.76: in the first SLANT.slideT s each slanting lineman slides toward his slant spot at SLANT.slide yd/s, then the spot is cleared */
@@ -456,7 +457,7 @@ function updateLive(dt){
   if(r.x>=100){endPlay('td',r.x);return}
   if(r.y<=.4||r.y>=39.6){endPlay('oob',r.x);return}
   if(p.type==='run'&&p.t<pz)return;
-  if(tackled(r)){sfx('tackle');buzz(20);if(grn()<.012){endPlay('fumble',r.x)}else endPlay('tackle',r.x)}
+  if(tackled(r)){engEmit('TACKLE',{x:r.x});if(grn()<.012){endPlay('fumble',r.x)}else endPlay('tackle',r.x)}
  }
 }
 const MAN_BLIND=.45, /* v3.19: a man defender (back to the QB) does not see a deep throw (landing 12+ yards past the line) for this long after the release; then he breaks on it, at 1.0 x speed instead of 1.15 if he is underneath his receiver. Zone defenders are unchanged. One constant: tune it down (about .3) if scoring is too high. */
@@ -505,21 +506,21 @@ function throwAt(lx,ly){
  const d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y));
  try{tutMove(p.it?'tap':'drag')}catch(e){}   /* v3.40: the guided drive watches for a drag throw and a quick throw */
  if(!p.it){let bd=6,bt=null;for(const r of G.recs){const dd=Math.hypot(r.x-ax0,r.y-ay0);if(dd<bd){bd=dd;bt=r}}p.it=bt}   /* v3.44: the intended receiver = the one nearest the aim point within 6 yards (the recorder's rule); none = null */
- p.phase='air';p.tt=p.t;updCtl();p.land=L;{const q2=r2g();q2.hs+=Math.max(0,p.tt||0);q2.hn++;if(L.x-G.los>=20){q2.da++;p.deep=1}}p.ball={x:q.x,y:q.y,z:0,sx:q.x,sy:q.y,d0:d,t:0,fl:floatF(L.x),dur:Math.max(.3,d/airSpd(L.x))};sfx('throw');if(REC.cur){try{recThrow(ax0,ay0)}catch(e){}}}
+ p.phase='air';p.tt=p.t;updCtl();p.land=L;{const q2=r2g();q2.hs+=Math.max(0,p.tt||0);q2.hn++;if(L.x-G.los>=20){q2.da++;p.deep=1}}p.ball={x:q.x,y:q.y,z:0,sx:q.x,sy:q.y,d0:d,t:0,fl:floatF(L.x),dur:Math.max(.3,d/airSpd(L.x))};engEmit('THROW',{x:L.x,y:L.y,deep:L.x-G.los,bullet:!!G.bullet});if(REC.cur){try{recThrow(ax0,ay0)}catch(e){}}}
 function updateBall(dt){
  const p=G.play,b=p.ball,L=p.land;b.t+=dt;const u=clamp(b.t/b.dur,0,1);
  b.x=b.sx+(L.x-b.sx)*u;b.y=b.sy+(L.y-b.sy)*u;b.z=Math.sin(Math.PI*u)*(.1*b.d0+1)*(1+.9*(b.fl||0));
  if(u>=1)resolveCatch()}
 /* v4.00 UNDERCUT PICKS (bulletin #36, Bots measured): a defender who comes from behind or over the top (more than INT_BEHIND_X yards deeper than the catch spot)
    gets INT_BEHIND_F of the pick chance, so it mostly becomes a breakup. The one who sits in front of the throw keeps the full chance. INT_BEHIND_F = 1 is the old game. */
-let INT_BEHIND_X=.3,INT_BEHIND_F=.35;
+let INT_BEHIND_X=.3,INT_BEHIND_F=.35,INT_DEEP_F=.6;
 const intBehind=(d,L)=>d&&L&&d.x>L.x+INT_BEHIND_X?INT_BEHIND_F:1;
 function resolveCatch(){
  const p=G.play,L=p.land,R=RRT(),o=G.opp,b=p.ball,acc=RO().qb.acc;
  let r=null,rd=catchR();{const it=p.it,di=it?dst(it,L):1e9;if(it&&di<rd){r=it;rd=di}else for(const x of G.recs){const d=dst(x,L);if(d<rd){rd=d;r=x}}}   /* v3.44: the receiver you threw to makes the catch when he is within reach; otherwise the nearest, as before */
  let dd2=99,n2=null;for(const d of G.defs){const x=dst(d,L);if(x<dd2){dd2=x;n2=d}}   /* v4.00: n2 = the defender nearest the catch spot */
  const oob=L.y<=.8||L.y>=39.2;
- const inc=(w,by)=>{p.why=w||null;p.wby=by||null;pop('INCOMPLETE',L.x,L.y-2,'#ff6b6b');endPlay('incomplete',L.x)}; /* v1.98: w = why it fell incomplete (only when the engine knows), by = the defender */
+ const inc=(w,by)=>{p.why=w||null;p.wby=by||null;engEmit('INCOMPLETE',{x:L.x,y:L.y});endPlay('incomplete',L.x)}; /* v1.98: w = why it fell incomplete (only when the engine knows), by = the defender */
  if(!r){if(!oob&&dd2<1.8&&grn()<INT_OPEN+(o.def-5)*.03){intercept(L.x,L.y);return}inc(oob?'OUT OF BOUNDS':null);return}
  if(oob||r.y<=.8||r.y>=39.2){inc('OUT OF BOUNDS');return}
  let dd=99,nd=null;for(const d of G.defs){const x=dst(d,r);if(x<dd){dd=x;nd=d}}
@@ -527,8 +528,8 @@ function resolveCatch(){
  const pc=clamp(CATCH_BASE+(G.pat?.08:0)+.076*Math.min(dd,5)+.04*((r.cat!=null?r.cat:R.wr)-5)+.025*(acc-5)-Math.max(0,b.d0-22)*.01-(o.def-5)*.015-Math.max(0,rd-1.5)*.05-Math.max(0,2.2-dd)*(L.x-G.los>=15?.07:.04)-(G.bullet?BUL.pc:0)-(L.x-G.los<QUICK_X?Math.max(0,QUICK_R-dd)*QUICK_PC:0),.1,.98);   /* v3.38: a contested short catch is a little harder */
  const open=dd>=4.5; /* v1.61: a wide open receiver (no defender within 4.5 yards) with the ball in his ring catches it about every time (a bullet still costs .12) */ /* v1.60: a defender within 2.2 yards makes it a contested catch: up to -.09 */
  if(grn()<(open?Math.max(pc,.995-(G.bullet?BUL.pc:0)):pc)){
-  if(REC.cur){try{recCatch(r)}catch(e){}}sfx('catch');try{sndSlap(r.x)}catch(e){}G.st.comp++;if(p.deep)r2g().dc++;p.ct={x:r.x,y:r.y};for(const d of G.defs){d.spd=d.spdFull;d.lock=0}G.ol.forEach(o=>o.lock=0);p.ball=null;p.phase='run';p.runner=r;r.jk=0;r.rating=r.sr!=null?r.sr:R.wr;r.inv=(r.x-G.los>=12||r.x-G.los<QUICK_X||G.def&&G.def.fam==='M'?0:.25);   /* v3.38: no free step after a short catch */   /* v3.21: no untouchable moment against man coverage (the defender is on him) */   /* v3.13: no untouchable moment after a catch 12+ yards downfield */
+  if(REC.cur){try{recCatch(r)}catch(e){}}engEmit('CATCH',{x:r.x,y:r.y});G.st.comp++;if(p.deep)r2g().dc++;p.ct={x:r.x,y:r.y};for(const d of G.defs){d.spd=d.spdFull;d.lock=0}G.ol.forEach(o=>o.lock=0);p.ball=null;p.phase='run';p.runner=r;r.jk=0;r.rating=r.sr!=null?r.sr:R.wr;r.inv=(r.x-G.los>=12||r.x-G.los<QUICK_X||G.def&&G.def.fam==='M'?0:.25);   /* v3.38: no free step after a short catch */   /* v3.21: no untouchable moment against man coverage (the defender is on him) */   /* v3.13: no untouchable moment after a catch 12+ yards downfield */
   for(const d of G.defs)d.wait=0;
   G.recs.forEach(x=>{if(x!==r)x.cont=false});updCtl();return}
- if(dd<1.9&&grn()<(INT_FAIL+(o.def-5)*.03+(5-acc)*.01)*intBehind(nd,L)){intercept(L.x,L.y);return}
+ if(dd<1.9&&grn()<(INT_FAIL+(o.def-5)*.03+(5-acc)*.01)*intBehind(nd,L)*(L.x-G.los>=15?INT_DEEP_F:1)){intercept(L.x,L.y);return}   /* v4.41 (Bots #99): a contested deep ball (15+ yd past the line) is picked .6 as often */
  if(dd<2.2)inc('BROKEN UP',nd);else inc('DROPPED')}

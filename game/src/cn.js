@@ -51,14 +51,16 @@ function coachNote(g,win,half){try{
  /* 2. what hurt you: the group with the worst result for me (5+ snaps) */
  const groups=(fn)=>{const m={};for(const e of L){const g2=fn(e);if(g2)(m[g2]||(m[g2]=[])).push(e)}return m};
  if(side==='o'){const m=groups(e=>e.f);let bad=null;for(const f in m){const a=m[f];if(a.length>=5&&worse(a)&&(!bad||cnAvg(a)<cnAvg(bad.a)))bad={f,a}}
-  if(bad){const beat=TN_COUNTER.off[bad.f];out.hurt={k:'hurt',key:bad.f,text:`${cap1(TN_COUNTER.DW[bad.f])} held you to ${cnF1(cnAvg(bad.a))} yards a play. ${cap1(TN_COUNTER.OW[beat])} beat ${TN_COUNTER.DW[bad.f]}.`,try:`${TN_COUNTER.OW[beat].toUpperCase()} AGAINST ${TN_COUNTER.DW[bad.f].toUpperCase()}`}}}
+  if(bad){const beat=TN_COUNTER.off[bad.f],low=cnAvg(bad.a)<cnAvg(L);out.hurt={k:'hurt',key:bad.f,beat,text:(low?`${cap1(TN_COUNTER.DW[bad.f])} held you to ${cnF1(cnAvg(bad.a))} yards a play.`:cnTo(bad.a)>=2?`${cap1(TN_COUNTER.DW[bad.f])} took the ball away from you ${cnTo(bad.a)} times.`:`Against ${TN_COUNTER.DW[bad.f]} you got ${cnF1(cnAvg(bad.a))} yards a play.`)+` ${cap1(TN_COUNTER.OW[beat])} beat ${TN_COUNTER.DW[bad.f]}.`,try:`${TN_COUNTER.OW[beat].toUpperCase()} AGAINST ${TN_COUNTER.DW[bad.f].toUpperCase()}`}}}
  else{const m=groups(e=>e.f);let bad=null;for(const f in m){const a=m[f];if(a.length>=5&&worse(a)&&(!bad||cnAvg(a)>cnAvg(bad.a)))bad={f,a}}
   if(bad){const fix=TN_COUNTER.fam[bad.f];out.hurt={k:'hurt',key:bad.f,text:`Their ${TN_COUNTER.OW[bad.f]||'plays'} went for ${cnF1(cnAvg(bad.a))} yards a play. ${cap1(TN_COUNTER.DW[fix])} beats them.`,try:`${TN_COUNTER.DW[fix].toUpperCase()} AGAINST THEIR ${(TN_COUNTER.OW[bad.f]||'PLAYS').toUpperCase()}`}}}
  /* 3. what worked: my call against a family, 5+ snaps, clearly better */
  {const m=groups(e=>e.t+'|'+e.f);let good=null;for(const k in m){const a=m[k];if(a.length>=5&&better(a)&&(!good||(side==='o'?cnAvg(a)>cnAvg(good.a):cnAvg(a)<cnAvg(good.a))))good={k,a}}
   if(good){const[t,f]=good.k.split('|');
-   out.work=side==='o'?{k:'work',key:t,text:`Your ${TN_COUNTER.OW[t]} averaged ${cnF1(cnAvg(good.a))} yards against ${TN_COUNTER.DW[f]}. Keep using them.`,try:null}
+   out.work=side==='o'?{k:'work',key:t,wf:f,text:`Your ${TN_COUNTER.OW[t]} averaged ${cnF1(cnAvg(good.a))} yards against ${TN_COUNTER.DW[f]}. Keep using them.`,try:null}
     :{k:'work',key:t,text:`When you ${CN_DW[t]}, their ${TN_COUNTER.OW[f]||'plays'} got only ${cnF1(cnAvg(good.a))} yards a play. Keep it up.`,try:null}}}
+ /* v4.41 (#101, owner's playtest: the note named the same two-deep shell twice): when what worked is the answer to what hurt, say it once: the hurt line keeps its first sentence, the work line says the answer beat it */
+ if(side==='o'&&out.hurt&&out.work&&out.work.wf&&out.work.wf===out.hurt.key){const h=out.hurt,w=out.work;h.text=h.text.replace(/ [^.]*\.$/,'');if(w.key===h.beat)w.text=`Your ${TN_COUNTER.OW[w.key]} beat it: ${cnF1(cnAvg(L.filter(e=>e.t===w.key&&e.f===w.wf)))} yards a play. Keep using them.`}
  /* v4.10: the robber and the trips rotation (rob.js): one snap is enough, like the cheats below (which win when both happened) */
  if(side==='o'){const ro=L.find(e=>e.rb==='o'),ri=L.find(e=>e.rb==='i'),to=L.find(e=>e.rt==='o'),ti=L.find(e=>e.rt==='i');
   if(to)out.work={k:'work',key:'ROT',text:'They rotated to your trips, and you went backside.',try:null};else if(ro)out.work={k:'work',key:'ROB',text:'You read past the robber to your #2 and #3 reads.',try:null};

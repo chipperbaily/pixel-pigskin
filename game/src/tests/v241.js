@@ -54,7 +54,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  /* 2. NEW drives and the v2.40 opponent timeouts together (a plain new league game, no __DRV) */
  const dr=await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('E','NFL'),1);pp.startGame();return pp.G().drv});
  await toPre(p);
- const od=await p.evaluate(()=>{const pp=window.__pp,G=pp.G();G.half=true;G.ot=false;G.me=14;G.op=0;G.to={me:3,op:3};G.clock=120;let found=-1;
+ const od=await p.evaluate(()=>{const pp=window.__pp,G=pp.G();G.qLen=180;G.half=true;G.ot=false;G.me=14;G.op=0;G.to={me:3,op:3};G.clock=120;let found=-1;   /* v4.45: qLen 180 keeps the old 120 s late line (#105) */
   for(let sd=1;sd<500&&found<0;sd++){G.dseed=sd;G.ost.dr=0;try{const s=pp.simOppDrv(25,null);if(!s.cut&&s.stop==null&&s.time>=50&&s.time<=110&&s.pl.length>=4)found=sd}catch(e){}}
   G.dseed=found;G.ost.dr=0;G.clock=120;G.half=true;G.me=14;G.op=0;G.to={me:3,op:3};pp.oppDrive(25,null);
   return{drv:G.drv,found,to:G.to.op,err:window.__toerr||null,derr:window.__drverr||null}});
