@@ -21,12 +21,12 @@ function xpOpen(viaPause){if(XP.on||HP.on||PC.on||DS.on||!G||(viaPause!==true&&G
 function xpClose(){if(!XP.on)return;XP.on=false;XP.v='main';const fp=XP.fromPz;XP.fromPz=false;turnXpEnd();if(fp)pzClose();try{const e=$('xp');if(e){e.classList.remove('on');if(e.contains(document.activeElement))document.activeElement.blur()}}catch(x){}}
 function xpEsc(){if(XP.v==='ask'){XP.v='main';xpDraw()}else xpClose()}
 /* back to where the game was started from: the exhibition entry, or the league / classic hub. G is dropped, so nothing keeps running. */
-function xpLeave(){try{recLeave()}catch(e){}try{usgQuit()}catch(e){}const exh=!!(G&&G.exh);xpClose();ctrl.down=false;ctrl.aim=null;ctrl.kaim=null;ctrl.ptr=false;ctrl.dir=0;ctrl.sv=0;fx=[];EXH=null;G=null;
+function xpLeave(){try{pdaPartLeave()}catch(e){}try{recLeave()}catch(e){}try{usgQuit()}catch(e){}const exh=!!(G&&G.exh);xpClose();ctrl.down=false;ctrl.aim=null;ctrl.kaim=null;ctrl.ptr=false;ctrl.dir=0;ctrl.sv=0;fx=[];EXH=null;G=null;
  if(exh){if(S&&S.sbx)xhLeave();else openExh()}else renderHub()}
 function xpSave(){if(!G||G.mode!=='presnap'||!S||!S.id)return;
  gsWrite(); /* the same function v1.77 calls at every pre-snap, so the snapshot is exactly current */
  let ok=false;try{const o=gsPeek();ok=!!o&&gsMatch(o)}catch(e){}
- if(!ok){xpDraw('COULD NOT SAVE THE GAME ON THIS DEVICE. KEEP PLAYING OR TRY AGAIN.');return}
+ if(!ok){xpDraw('Could not save the game on this device. KEEP PLAYING or try again.');return}
  xpLeave()}
 function xpAbandon(){if(!G||!S)return;gsClear();xpLeave()}
 

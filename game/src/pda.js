@@ -16,18 +16,19 @@ const pdaOn=()=>lsGet(PDA_K.on)!=='0';
 const pdaSigned=()=>{try{return!!acHint()}catch(e){return false}};
 const pdaOnline=()=>{try{return!!(OL.on||(G&&G.online))}catch(e){return false}};
 const pdaRep=v=>Number.isInteger(v)&&v>=1&&v<=20?v:1;   /* v3.50: a missing or bad rep counts as 1 */
-function pdaCfgCached(){try{const c=JSON.parse(lsGet(PDA_K.cfg)||'null');if(c&&typeof c.on==='boolean')return{on:c.on,every:Math.max(1,Math.min(20,c.every|0||1)),rep:pdaRep(c.rep)}}catch(e){}return{on:false,every:1,rep:1}}
+function pdaCfgCached(){try{const c=JSON.parse(lsGet(PDA_K.cfg)||'null');if(c&&typeof c.on==='boolean')return{on:c.on,every:Math.max(1,Math.min(20,c.every|0||1)),rep:pdaRep(c.rep),part:c.part===true}}catch(e){}return{on:false,every:1,rep:1,part:false}}
 async function pdaCfgRead(){try{const c=await lnConn();if(!c||!c.google||!c.email)return null;const g=await c.ad.get('config/recs');
   const d=g&&g.exists&&g.data?g.data:null,v=d&&d.on===true&&Number.isInteger(d.every)&&d.every>=1&&d.every<=20?{on:true,every:d.every,rep:pdaRep(d.rep)}:{on:false,every:d&&Number.isInteger(d.every)?Math.max(1,Math.min(20,d.every)):1,rep:pdaRep(d&&d.rep)};
+  v.part=!!(d&&d.part===true);   /* v4.34: config/recs.part (bool, optional, missing = off): a game left after a full quarter sends what it has (#85) */
   lsSet(PDA_K.cfg,JSON.stringify(v));return v}catch(e){return pdaCfgCached()}}
 /* a game starts: decide (asynchronously) whether this game is collected; the recorder arms when the answer comes, before the first snap in practice */
-function pdaStart(){try{pdaFlushAll();PDA.want=false;PDA.auto=false;PDA.g=G;PDA.rated=null;
+function pdaStart(){try{pdaPartSend();pdaFlushAll();PDA.want=false;PDA.auto=false;PDA.g=G;PDA.rated=null;PDA.part=false;PDA.gid='p'+Date.now().toString(36);
  if(!G||pdaOnline()||!pdaOn()||!pdaSigned())return;
  const g=G,n=(+lsGet(PDA_K.n)||0)+1;PDA.n=n;
- PDA.cfgP=pdaCfgRead().then(c=>{if(PDA.g!==g||G!==g||!c)return;PDA.want=!!c.on&&n>=c.every;
+ PDA.cfgP=pdaCfgRead().then(c=>{if(PDA.g!==g||G!==g||!c)return;PDA.want=!!c.on&&n>=c.every;PDA.part=PDA.want&&c.part===true;
   if(PDA.want&&!REC.arm){REC.arm=true;PDA.auto=true;try{recSync()}catch(e){}}}).catch(()=>{})}catch(e){}}
 /* a game ended (after recGameEnd): count it; keep the collected recording for the final screen */
-function pdaEnd(){try{usgFinish()}catch(e){}try{if(!G||PDA.g!==G||pdaOnline())return;
+function pdaEnd(){try{usgFinish()}catch(e){}try{pdaPartDrop(PDA.gid)}catch(e){}try{if(!G||PDA.g!==G||pdaOnline())return;
  if(pdaOn()&&pdaSigned())lsSet(PDA_K.n,String(PDA.want?0:PDA.n));
  lsSet(RPN_K,String((+lsGet(RPN_K)||0)+1));PDA.repDue=repDueNow();PDA.rline='';   /* v3.50: one more finished game toward the next report */
  if(PDA.want&&REC.rec&&REC.g===G&&REC.rec.snaps.length){PDA.pending=REC.rec;PDA.line=''}}catch(e){}}
@@ -44,9 +45,9 @@ async function pdaFlush(){const R=PDA.pending;if(!R||PDA.busy)return;PDA.pending
   try{c=await lnConn()}catch(e){c=null}
   if(c&&(!c.google||!c.email))return;   /* signed out: nothing is sent, nothing kept */
   try{if(!c)throw{cgKind:'net'};await pdaPut(c,d);pdaLine('PLAY DATA SENT ('+Math.max(1,Math.round(d.z.length/1024))+' KB)')}
-  catch(e){const q=pdaQ();q.push(d);pdaQSet(q);pdaLine('PLAY DATA WILL BE SENT WHEN ONLINE')}
+  catch(e){const q=pdaQ();q.push(d);pdaQSet(q);pdaLine('Play data will be sent when online')}
  }catch(e){}finally{PDA.busy=false}}
-async function pdaRetry(){try{const now=Date.now();if(!PDA.hubT||now-PDA.hubT>60000){PDA.hubT=now;repRetryHub()}}catch(e){}try{if(PDA.busy||!pdaQ().length||navigator.onLine===false||!pdaSigned())return 0;PDA.busy=true;
+async function pdaRetry(){try{if(!G&&typeof pdaPartSend==='function')pdaPartSend()}catch(e){}try{const now=Date.now();if(!PDA.hubT||now-PDA.hubT>60000){PDA.hubT=now;repRetryHub()}}catch(e){}try{if(PDA.busy||!pdaQ().length||navigator.onLine===false||!pdaSigned())return 0;PDA.busy=true;
  const c=await lnConn();if(!c||!c.google||!c.email)return 0;let n=0;
  for(;;){const q=pdaQ();if(!q.length)break;await pdaPut(c,q[0]);const r=pdaQ();r.shift();pdaQSet(r);n++}
  return n}catch(e){return 0}finally{PDA.busy=false}}
@@ -72,7 +73,30 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  const v=+a;if(v>=1&&v<=3){rtSet(v);if(box)box.innerHTML=`<span class="sm">${sc('THANKS: '+RT_N[v])}</span>`;pdaFlushAll()}}catch(x){}});
 /* leaving the final screen sends a waiting recording */
 document.addEventListener('click',e=>{try{if(!PDA.pending&&!PDA.repDue)return;const b=e.target.closest&&e.target.closest('#post button');if(b&&!b.dataset.rt&&!b.dataset.aws&&!b.dataset.hl&&b.id!=='bRec'&&b.id!=='bRecSend'&&b.id!=='bBox')pdaFlushAll()}catch(x){}},true);
-document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='hidden')pdaFlushAll()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='hidden'){pdaFlushAll();pdaPartSave()}}catch(e){}});
+try{addEventListener('pagehide',()=>{try{pdaPartSave()}catch(e){}})}catch(e){}
+/* ----- v4.34 (#85) PLAY DATA FROM UNFINISHED GAMES. Only when the admin's config/recs.part is true (read at game start, like on / every) and this game is collected.
+   A game counts once its first quarter is over (it is in Q2 or later). Its recording so far is kept on the phone (pixelPigskin.pdpart, the gzipped doc, as the queue keeps it)
+   at every quarter end and whenever the app goes to the background or closes, so a phone that kills the app does not lose it. It is SENT (done: false, part: quarters played)
+   when the game is left (LEAVE / ABANDON / SAVE AND EXIT), or, if the app was closed, when the next game starts or the hub opens. A game that is finished clears it and sends
+   the whole recording as before, so one game never makes two documents. A partial game also counts toward the automatic report (rep), like a finished one. ----- */
+PDA_K.part='pixelPigskin.pdpart';
+function pdaPartRec(){try{if(!PDA.part||!G||PDA.g!==G||pdaOnline()||!REC.rec||REC.g!==G||REC.rec.done||!REC.rec.snaps.length)return null;const q=recQ();if(q<2)return null;
+ return Object.assign({},REC.rec,{done:false,part:Math.min(4,q-1),rate:0,final:[G.me,G.op]})}catch(e){return null}}
+async function pdaPartSave(R){try{R=R||pdaPartRec();if(!R||typeof CompressionStream!=='function')return false;const gid=PDA.gid,d=await pdaDoc(R);if(!d)return false;
+ return lsSet(PDA_K.part,JSON.stringify({gid,q:R.part,d}))}catch(e){return false}}
+function pdaPartDrop(gid){try{const o=JSON.parse(lsGet(PDA_K.part)||'null');if(o&&(!gid||o.gid===gid))localStorage.removeItem(PDA_K.part)}catch(e){}}
+/* send a kept partial game (not the one being played): it goes through the queue (pdq), so a phone offline now sends it later */
+function pdaPartSend(){try{const o=JSON.parse(lsGet(PDA_K.part)||'null');if(!o||!o.d)return false;if(G&&o.gid===PDA.gid&&PDA.g===G&&G.mode!=='over')return false;
+ localStorage.removeItem(PDA_K.part);if(!pdaOn()||!pdaSigned())return false;
+ const q=pdaQ();q.push(o.d);pdaQSet(q);lsSet(PDA_K.n,'0');lsSet(RPN_K,String((+lsGet(RPN_K)||0)+1));
+ const due=repDueNow();setTimeout(()=>{pdaRetry().then(()=>{if(due)repSend()}).catch(()=>{})},0);return true}catch(e){return false}}
+/* LEAVE GAME / ABANDON / SAVE AND EXIT (ex.js xpLeave, before the recorder is dropped) */
+function pdaPartLeave(){try{const R=pdaPartRec();if(!R)return;const gid=PDA.gid;pdaPartSave(R).then(ok=>{if(!ok)return;PDA.gid='x';try{const o=JSON.parse(lsGet(PDA_K.part)||'null');if(o&&o.gid===gid)pdaPartSend()}catch(e){}}).catch(()=>{})}catch(e){}}
+/* a quarter just ended (rec.js, the first snap of a new quarter): keep what we have */
+function pdaPartQ(){try{if(PDA.part)pdaPartSave()}catch(e){}}
+/* the app opens with a partial game kept from a closed app: send it (no game is being played) */
+try{setTimeout(()=>{try{if(!G)pdaPartSend()}catch(e){}},4000)}catch(e){}
 /* SETTINGS rows */
 function pdaRow(){if(!pdaSigned())return'';const on=pdaOn();
  return stRow('pdaw','HELP IMPROVE THE GAME: SHARE PLAY DATA',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-pda="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'GAME DATA AND A SHORT BALANCE REPORT. SOME GAMES SEND PLAY DATA (PLAYS, PLAYER POSITIONS AND RESULTS) AND NOW AND THEN A SHORT REPORT, TO HELP BALANCE THE GAME. NO AUDIO OR VIDEO.')}

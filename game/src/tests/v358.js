@@ -51,7 +51,7 @@ const ROOT='/home/claude/pp',URL='http://localhost:8166/index.html',SP=8167;
   await P.B.p.evaluate(()=>document.getElementById('olsbr').click());const t2=await waitUp(P,20000);ok(t2>=0,'8: TRY AGAIN brings the link back ('+t2+' ms)');
   /* out of tries: the plain wording */
   const gave=await P.A.p.evaluate(()=>{const pp=window.__pp;pp.LK.gave=true;pp.lkDrop();pp.LK.was=true;const m=pp.olBarModel();pp.LK.gave=false;return m.s});
-  ok(/LIVE VIEW IS OFF FOR THIS GAME\. PLAYS STILL COUNT; YOU SEE EACH RESULT WHEN THE PLAY ENDS\./.test(gave),'9: after the tries run out: "'+gave+'"');
+  ok(/LIVE VIEW IS OFF FOR THIS GAME\. PLAYS STILL COUNT; YOU SEE EACH RESULT WHEN THE PLAY ENDS\./i.test(gave),'9: after the tries run out: "'+gave+'"');
   await close(P)}
  /* 2 FRIEND LEFT: host and guest leave, link up and down, in the pick and in the play */
  for(const [nolink,leaver,ph] of [[false,'A','pick'],[false,'B','pick'],[true,'A','pick'],[true,'B','pick'],[false,'A','play'],[true,'B','play']]){

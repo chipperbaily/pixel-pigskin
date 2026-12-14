@@ -30,8 +30,8 @@ function hmExh(){
   leagueOpts=sv.map(e=>`<option value="${e.id}" ${x.src===e.id?'selected':''}>${hmEsc(shN(e.name))} - ${/COLLEGE/.test(e.fmt)?'COLLEGE':'PRO'}</option>`).join('')
   +Object.values(LGF).map(f=>`<option value="${f.id}" ${x.src===f.id?'selected':''}>NEW ${f.id==='COL'?'COLLEGE':'PRO LEAGUE'} - ${lgN(f)} TEAMS</option>`).join('');
  const card='style="flex:none;width:100%;max-width:40em"',ed=!!sel.id,inLg=!UI.hm&&S&&sel.id===S.id;
- const tm=(i,s)=>{const t=L.teams[i];return{kind:'xh',t,away:!!s,name:t.name,role:s?'RIGHT TEAM':sel.own===i?'YOUR TEAM':'LEFT TEAM',key:x.src+':'+i,ed,who:s?'RIGHT SIDE.':'LEFT SIDE.',sub:(sel.id?L.name:'NEW LEAGUE')+' - OFF '+t.off.toFixed(1)+' DEF '+t.def.toFixed(1)}};
- const site=x.site===true?'HOME':x.site===false?'AWAY':'NEUTRAL',note=`NO EFFECT ON YOUR RECORD AND NOTHING IS SAVED. ${inLg?'THIS LEAGUE: ':''}LEVEL ${lvName(x.diff)} (${x.diff}), ${x.q} SECOND QUARTERS, DRIVE ${x.flip?'LEFT':'RIGHT'}, ${site}.`;
+ const tm=(i,s)=>{const t=L.teams[i];return{kind:'xh',t,away:!!s,name:t.name,role:s?'OPPONENT':'YOUR TEAM',key:x.src+':'+i,ed,who:s?'RIGHT SIDE.':'LEFT SIDE.',sub:(sel.id?L.name:'NEW LEAGUE')+' - OFF '+t.off.toFixed(1)+' DEF '+t.def.toFixed(1)}};
+ const site=x.site===true?'HOME':x.site===false?'AWAY':'NEUTRAL',note=`No effect on your record and nothing is saved. ${inLg?'THIS LEAGUE: ':''}level ${lvName(x.diff)} (${x.diff}), ${x.q} second quarters, drive ${x.flip?'LEFT':'RIGHT'}, ${site}.`;
  const more=x.more?`<div class="card" ${card}><h3>TEAMS</h3>
  <div class="row"><span class="sm" style="width:6em">${sc(`LEFT TEAM`)}</span><select id="xhM" style="min-width:28em;max-width:100%">${xhOpts(sel,x.me,x.opp)}</select></div>
  <div class="row"><span class="sm" style="width:6em">${sc(`RIGHT TEAM`)}</span><select id="xhO" style="min-width:28em;max-width:100%">${xhOpts(sel,x.opp,x.me)}</select><button class="btn xs alt" data-xh="rnd">RANDOM</button></div><div class="row" style="margin-top:.9em">${persBtn('ex','data-xh="pers"')}</div>${scoutHtml(persRec(PERS.ex))}</div>

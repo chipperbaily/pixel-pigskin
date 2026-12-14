@@ -63,8 +63,8 @@ function rcpNote(kind,o){try{if(!G||!o)return;const g=o.gain|0;
 /* addSc (p3.js) calls this on every score: [quarter, clock, side, points, my score, their score] */
 function rcpScore(s,n){try{if(!G)return;if(!Array.isArray(G.slog))G.slog=[];if(G.slog.length<80)G.slog.push([qNow(),Math.round(G.clock||0),s,n,G.me|0,G.op|0])}catch(e){}}
 /* ---------- the card ---------- */
-const rcpCard=(id,lab,x)=>`<div class="card rcpc" id="${id}" aria-live="polite"><div class="rcpl">${lab}</div><div class="rcph">${hmEsc(x.head)}</div><p class="rcpb">${hmEsc(x.body)}</p><div class="rcpw">${x.ai?'WRITTEN BY AI FROM THIS GAME\'S STATS':(typeof netOff==='function'&&netOff()?'OFFLINE RECAP':'')}</div></div>`;
-function rcpPaint(id,x){const c=document.getElementById(id);if(!c)return;c.querySelector('.rcph').textContent=x.head;c.querySelector('.rcpb').textContent=x.body;c.querySelector('.rcpw').textContent=x.ai?(id==='rcps'?'WRITTEN BY AI FROM THIS SEASON':'WRITTEN BY AI FROM THIS GAME\'S STATS'):(typeof netOff==='function'&&netOff()?'OFFLINE RECAP':'')}   /* v4.23: the built-in recap says so when offline */
+const rcpCard=(id,lab,x)=>`<div class="card rcpc" id="${id}" aria-live="polite"><div class="rcpl">${lab}</div><div class="rcph">${hmEsc(x.head)}</div><p class="rcpb">${hmEsc(x.body)}</p><div class="rcpw">${x.ai?'Written by AI from this game\'s stats':(typeof netOff==='function'&&netOff()?'OFFLINE RECAP':'')}</div></div>`;
+function rcpPaint(id,x){const c=document.getElementById(id);if(!c)return;c.querySelector('.rcph').textContent=x.head;c.querySelector('.rcpb').textContent=x.body;c.querySelector('.rcpw').textContent=x.ai?(id==='rcps'?'WRITTEN BY AI FROM THIS SEASON':'Written by AI from this game\'s stats'):(typeof netOff==='function'&&netOff()?'OFFLINE RECAP':'')}   /* v4.23: the built-in recap says so when offline */
 /* endGame (p3.js) calls this right after the post screen is drawn (not for exhibitions). bxk = the week key of this game ([season, week, a, b, my points, their points]) or null */
 function rcpPost(gm,go,title,bxk){try{
  const f=gameFacts(rcpGameIn(gm,go,title)),x=templateRecap(f);
@@ -99,7 +99,7 @@ function rcFor(id,season,w,a,b,pa,pb){try{const r=rcRead(id).find(x=>x[0]===seas
    but inside the recap's one AI call (wording only), so no rules change. ---------- */
 const CNP={n:null,ai:null,k:null,id:null};
 const cnSetOn=()=>{try{return v24On('cn')}catch(e){return true}};
-function cnPaint(t,ai){const c=document.getElementById('cnc');if(!c)return;c.querySelector('.rcpb').textContent=t;c.querySelector('.rcpw').textContent=ai?'WORDED BY AI FROM THIS GAME\'S PLAYS':''}
+function cnPaint(t,ai){const c=document.getElementById('cnc');if(!c)return;c.querySelector('.rcpb').textContent=t;c.querySelector('.rcpw').textContent=ai?'Worded by AI from this game\'s plays':''}
 /* endGameShow (scr.js) calls this right after the RECAP card; win = true / false / null */
 function cnPost(win){try{if(!cnSetOn()||OL.on||!G)return;
  const n=CNP.n&&CNP.id===S.id&&!G.exh?CNP.n:coachNote(G,win);CNP.n=null;if(!n)return;

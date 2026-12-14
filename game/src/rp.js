@@ -98,9 +98,9 @@ async function rpCopy(){
   try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);ok();return}}catch(e){}
   o.focus();o.select();try{o.setSelectionRange(0,t.length)}catch(e){}
   let done=false;try{done=document.execCommand&&document.execCommand('copy')}catch(e){}
-  if(done)ok();else rpSay('COPY WAS BLOCKED. THE REPORT IS SELECTED: PRESS AND HOLD, THEN COPY.')
+  if(done)ok();else rpSay('Copy was blocked. The report is selected: press and hold, then copy.')
  }catch(e){}}
-async function rpShare(){try{rpRebuild();await navigator.share({title:'Pixel Pigskin problem report',text:$('rpout').value});rpSay('SHARED')}catch(e){if(!e||e.name!=='AbortError')rpSay('SHARING FAILED. USE COPY REPORT.')}}
+async function rpShare(){try{rpRebuild();await navigator.share({title:'Pixel Pigskin problem report',text:$('rpout').value});rpSay('SHARED')}catch(e){if(!e||e.name!=='AbortError')rpSay('Sharing failed. Use COPY REPORT.')}}
 /* v2.95: SEND TO ADMIN (was SEND TO ME, which saved the report under users/{uid}/reports/). One tap writes the report text to the top-level collection adminReports/{id} = {txt, t, v, by, from} (create only; the rules are in firestore.rules.admin-reports-candidate,
    which only the admin may read). from = the signed-in Google e-mail (verified), so the admin knows who sent it. The text is the same one COPY REPORT copies (no team, league or player names, no saves, no uid or e-mail inside it). The same words are not sent twice. A phone that is not signed in with Google, offline, or refused by the rules says so and leaves COPY REPORT. */
 const RP_MAXTXT=20000;
@@ -108,15 +108,15 @@ function rpDocId(){let r='';for(let i=0;i<5;i++)r+=Math.floor(Math.random()*36).
 async function rpSend(){
  const b=$('rpsd');if(!b||RP.busy)return;
  try{rpRebuild();const inp=$('rpin').value,txt=$('rpout').value.slice(0,RP_MAXTXT);
-  if(RP.sentIn!==undefined&&RP.sentIn===inp){rpSay('THIS REPORT WAS ALREADY SENT. CHANGE THE WORDS TO SEND ANOTHER.');return}
-  if(navigator.onLine===false){rpFail("COULDN'T SEND (NO CONNECTION). COPY IT AND SEND IT TO THE OWNER YOURSELF.");return}
+  if(RP.sentIn!==undefined&&RP.sentIn===inp){rpSay('This report was already sent. Change the words to send another.');return}
+  if(navigator.onLine===false){rpFail("Couldn't send (no connection). Copy it and send it to the owner yourself.");return}
   RP.busy=true;b.disabled=true;rpSay('SENDING...');
   const c=await lnConn();
-  if(!c.google||!c.email){rpFail("COULDN'T SEND: SEND NEEDS A GOOGLE SIGN-IN (SETTINGS, DEVICE). COPY IT AND SEND IT TO THE OWNER YOURSELF.");return}
+  if(!c.google||!c.email){rpFail("Couldn't send: send needs a Google sign-in (SETTINGS, device). Copy it and send it to the owner yourself.");return}
   {const p='adminReports/'+rpDocId();await ttlSet(d=>c.ad.set(p,d),{txt,t:Date.now(),v:chV(),by:pbBy(),from:String(c.email).slice(0,120)},TTL_DAYS.rep)}   /* v4.10: expires in 90 days (da.js) */
-  RP.sentIn=inp;repReset();rpSay('SENT TO THE ADMIN.');b.textContent='SENT';setTimeout(()=>{b.textContent='SEND'},2500)
+  RP.sentIn=inp;repReset();rpSay('Sent to the admin.');b.textContent='SENT';setTimeout(()=>{b.textContent='SEND'},2500)
  }catch(e){let k='';try{k=lnKind(e)}catch(x){}
-  rpFail("COULDN'T SEND. COPY IT AND SEND IT TO THE OWNER YOURSELF.")}
+  rpFail("Couldn't send. Copy it and send it to the owner yourself.")}
  finally{RP.busy=false;if(b)b.disabled=false}}
 document.addEventListener('input',e=>{try{if(e.target&&e.target.id==='rpin'&&RP.sentIn!==undefined&&RP.sentIn!==e.target.value)RP.sentIn=undefined}catch(x){}});
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rp]');if(!b)return;const a=b.dataset.rp;

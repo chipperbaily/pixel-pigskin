@@ -41,9 +41,9 @@ function styPick(name,quiet){if(!STYLES[name])return;const was=lsG(STY_KEY),st=S
 /* ----- the settings rows (all ordinary settings) ----- */
 const styBtns=(attr,cur,opts)=>opts.map(([v,t])=>`<button class="btn xs ${cur===v?'sel':'alt'}" ${attr}="${v}" aria-pressed="${cur===v}">${t}</button>`).join('');
 function styRow(){const c=styCur();return`<div class="stw syw">${crow('PLAY STYLE',styBtns('data-sty',c,[['casual','CASUAL'],['standard','STANDARD'],['coach','COACH']]))}<p class="sm spdn syl">${STYLES[c].line}</p></div>`}
-const kkRow=()=>stRow('kkw','KICKS',styBtns('data-kk',STY_IO.kicks[0](),[['AIM','AIM'],['AUTO','AUTO']]),'AUTO: EXTRA POINTS AND FIELD GOALS KICK THEMSELVES, A FAIR KICK WITH THE WIND. THE 4TH-DOWN CHOICE STAYS YOURS.');
-const uaRow=()=>stRow('uaw','UPGRADES',styBtns('data-ua',STY_IO.up[0](),[['MANUAL','MANUAL'],['AUTO','AUTO']]),'AUTO: AFTER EACH LEAGUE GAME THE COACH SPENDS YOUR CREDITS ON THE WEAKEST UNIT.');
-const ctRow=()=>stRow('ctw','CALL A PLAY OPENS ON',styBtns('data-ct',STY_IO.ctab[0](),[['STARTER','STARTER'],['ALL','ALL PLAYS']]),'STARTER IS A SHORT LIST OF WELL-ROUNDED PLAYS. ALL PLAYS IS THE WHOLE BOOK.');
+const kkRow=()=>stRow('kkw','KICKS',styBtns('data-kk',STY_IO.kicks[0](),[['AIM','AIM'],['AUTO','AUTO']]),'Auto: extra points and field goals kick themselves, a fair kick with the wind. The 4th-down choice stays yours.');
+const uaRow=()=>stRow('uaw','UPGRADES',styBtns('data-ua',STY_IO.up[0](),[['MANUAL','MANUAL'],['AUTO','AUTO']]),'Auto: after each league game the coach spends your CREDITS on the weakest unit.');
+const ctRow=()=>stRow('ctw','CALL A PLAY OPENS ON',styBtns('data-ct',STY_IO.ctab[0](),[['STARTER','STARTER'],['ALL','ALL PLAYS']]),'Starter is a short list of well-rounded plays. All plays is the whole book.');
 function styRedraw(){try{if($('gset').classList.contains('on'))openSet()}catch(e){}try{if(GPZ&&GPZ.on&&typeof pzSetDraw==='function'&&document.getElementById('pzs')&&document.getElementById('pzs').classList.contains('on'))pzSetDraw()}catch(e){}try{shDraw&&shDraw()}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-sty],[data-kk],[data-ua],[data-ct]');if(!b)return;const d=b.dataset;
  if(d.sty)styPick(d.sty);else if(d.kk)STY_IO.kicks[1](d.kk);else if(d.ua)STY_IO.up[1](d.ua);else if(d.ct)STY_IO.ctab[1](d.ct);

@@ -242,7 +242,7 @@ function openDesigner(){
  if(S.lg){const _t=S.lg.teams[S.lg.me];S.uni=lgUni(_t)||defaultUni(_t.col)}else if(!S.uni)S.uni=defaultUni(myC());
  pbUse();   /* v2.53: the one playbook (pbk.js) */
  fixPlays();DS.i=clamp(DS.i,0,S.plays.length-1);DS.sel=0;DS.drag=null;DS.prev=null;DS.ts=0;
- const e=DS.ents={qb:mk('QB',-5,20),ol:[14,17,20,23,26].map(y=>mk('OL',-1,y)),recs:['WR','WR','WR','RB','TE'].map(k=>mk(k,0,0))};
+ const e=DS.ents={qb:mk('QB',-5,20),ol:FM.ol.map(y=>mk('OL',-1,y))   /* v4.29: the tighter line */,recs:['WR','WR','WR','RB','TE'].map(k=>mk(k,0,0))};
  dress(e.qb,'me',0);e.ol.forEach((o,i)=>dress(o,'me',i));e.recs.forEach((r,i)=>dress(r,'me',i));
  resetSprites();DS.on=true;show('pd');dsPanel()}
 function closeDesigner(){const bk=DS.bk;DS.bk=false;DS.on=false;DS.drag=null;DS.prev=null;if(bk&&S)openBook();else renderHub()} /* v2.03: opened from BOOK (DS.bk) -> BACK returns to BOOK; v2.05: the hub PLAYBOOK row opens BOOK, so the hub is only the fallback */

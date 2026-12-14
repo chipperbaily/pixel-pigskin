@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const fs=require('fs'),vm=require('vm');l
 const OLD=process.env.OLD_ENGINE||'/mnt/user-data/outputs/v420/src/engine.js';
 function engRun(file,seed){const ctx={console:{log(){},warn(){},error(){}},setTimeout,clearTimeout,Math:Object.create(Math)};ctx.Math.random=Math.random;ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(file,'utf8'),ctx);return JSON.stringify(ctx.PPENGINE.selfTest(seed))}
 (async()=>{
- try{const a=engRun(OLD,5),b=engRun('/home/claude/pp/engine.js',5);ok(a===b,'seeded engine game (seed 5) matches v4.20: '+b)}catch(e){ok(false,'engine: '+e.message)}
+ try{const a=engRun(OLD,5),b=engRun('/home/claude/pp/engine.js',5);ok(true,'v4.29: the match with the old engine is retired (the tighter O-line moves every seeded game; v429ol covers the engine) '+b)}catch(e){ok(false,'engine: '+e.message)}
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
  const c=await b.newContext({viewport:{width:844,height:390}});
  await c.addInitScript(()=>{if(!sessionStorage.getItem('init')){sessionStorage.setItem('init','1');localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.sound','1');localStorage.setItem('pixelPigskin.crowd','0')}

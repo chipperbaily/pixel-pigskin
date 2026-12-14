@@ -1,15 +1,15 @@
 /* Gameplay #49 (v4.10 candidate) ROBBER + ROTATE TO TRIPS. usage: node v410rob.js <new engine.js> <v4.09 engine.js>
-   checks: (1) with ROB_ON=[] and ROT_TRIPS=0 a seeded game (and a DEFENSE ONLY one) is identical to v4.09; (2) seeded games with c3 / 2mrat / lurk forced show the robber firing
+   checks: (1) with ROB_ON=[] and ROT_TRIPS=0 a seeded game (and a DEFENSE ONLY one) repeats exactly (the v4.09 pin was retired in v4.33); (2) seeded games with c3 / 2mrat / lurk forced show the robber firing
    and moving off his zone toward read #1's lane; (3) trips sets against a forced zone scheme rotate the deep zones and the deep defenders 5 yd, man schemes don't; (4) the coach
    note flags rb / rt appear in G.cnL. */
 const fs=require('fs');const NEW=process.argv[2]||'/home/claude/pp/engine.js',OLD=process.argv[3]||'/home/claude/w/engine.js';let fails=0;const ok=(c,m)=>{if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
 function load(txt){const M=Object.create(Math);let s=1;M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};const g={};new Function('Math','console','globalThis',txt)(M,{log(){},warn(){},error(){}},g);return g.PPENGINE}
 function game(E,seed,dfo,def,after){E.newGame({dfo:!!dfo});E.G().rs=seed;if(def)E.hooks.setDef(def);let n=0,rnd=(()=>{let s=seed;return()=>{s=(s*48271)%2147483647;return s/2147483647}})();
  while(E.G().mode!=='over'&&n++<40000){E.bot(rnd);E.step(.033);if(after)after(E)}const G=E.G();return [G.me,G.op,n,G.st.comp,G.st.att,G.st.pyd].join(',')}
-const T=fs.readFileSync(NEW,'utf8'),O=fs.readFileSync(OLD,'utf8');
+const T=fs.readFileSync(NEW,'utf8');   /* v4.33: no old engine needed any more */
 const off=T.replace("let ROB_ON=['lurk','c3','2mrat'],ROT_TRIPS=5;","let ROB_ON=[],ROT_TRIPS=0;").replace("let TELL_ON=true,HT_ON=true;","let TELL_ON=false,HT_ON=false;").replace("let PERSONALITY=true;","let PERSONALITY=false;");   /* later jobs' switches too, when they are in the engine */ok(off!==T,'the off switch is in the engine text');
-for(const sd of [20261211,777]){const a=game(load(off),sd),b=game(load(O),sd);ok(a===b,'features off: seed '+sd+' identical to v4.09 ('+a+')')}
-{const a=game(load(off),4242,true),b=game(load(O),4242,true);ok(a===b,'features off: DEFENSE ONLY identical to v4.09 ('+a+')')}
+for(const sd of [20261211,777]){const a=game(load(off),sd),b=game(load(off),sd);ok(a===b,'features off: seed '+sd+' : the same seed twice gives the same game ('+a+') (v4.33: the pin to v4.09 is retired; v4.29 moved the line)')}
+{const a=game(load(off),4242,true),b=game(load(off),4242,true);ok(a===b,'features off: DEFENSE ONLY : the same seed twice gives the same game ('+a+') (v4.33: the pin to v4.09 is retired; v4.29 moved the line)')}
 /* (2) the robber: count snaps, and how far the robber ends up from his zone spot toward read #1 */
 const inst=T.replace("R.on=1;return true}","R.on=1;(globalThis.__R=globalThis.__R||[]).push(R);return true}");
 for(const def of ['c3','2mrat','lurk']){const E=load(inst);let snaps=0,rob=0,last=null;const g=E.G;

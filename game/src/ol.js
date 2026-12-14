@@ -81,7 +81,7 @@ function olGuestAlt(){try{const T=OL.room&&OL.room.teams;if(!T||!T.h||!T.g)retur
 const olTeam=k=>{const t=olTeam0(k);if(k==='g'){const a=olGuestAlt();if(a){t.uni=a.uni;t.col=a.col}}return t};
 /* ----- the firebase calls (all through the v1.78 loader: lazy SDK, anonymous sign-in, 10 s limits) ----- */
 async function olSdk(){if(!cgHostOK())throw{cgKind:'host'};const s=await cgT(cgLoad());OL.uid=await cgT(cgUid(s));return s}
-function olErr(e){const k=cgKind(e);olMsg(k==='host'?'ONLINE PLAY ONLY WORKS ON THE GAME\'S OWN WEB ADDRESS':e&&e.olText?e.olText:k==='denied'?'THE CLOUD REFUSED THIS. CHECK THE DATE AND TIME ON YOUR DEVICE, THEN TRY AGAIN.':cgNoNet,true)}
+function olErr(e){const k=cgKind(e);olMsg(k==='host'?'Online play only works on the game\'s own web address':e&&e.olText?e.olText:k==='denied'?'The cloud refused this. Check the date and time on your device, then try again.':cgNoNet,true)}
 function olMsg(t,bad){const m=$('olmsg');if(m){m.textContent=sc(t||'');m.className='sm '+(bad?'bad':'good')}}
 async function olFetch(code){const s=await olSdk();const sn=await cgT((s.X.getDocFromServer||s.X.getDoc)(s.X.doc(s.db,'rooms',code)));return sn.exists()?sn.data():null}
 async function olTx(fn){const s=await olSdk(),ref=s.X.doc(s.db,'rooms',OL.code);
@@ -99,7 +99,7 @@ async function olPump(){
  finally{OL.pumping=false}}
 async function olFlush(ms){const t=Date.now();while(OL.q.length&&Date.now()-t<ms){olPump();await olWaitMs(100)}}
 function olChip(on){OL.off=!!on;try{const c=$('olchip');if(c)c.style.display=on&&OL.on?'block':'none'}catch(e){}}
-function olGone(){if(OL.fin)return;OL.gone=1;olLog('ROOM GONE','DOCUMENT MISSING, EXPIRED OR WRITE REFUSED');olKeyDrop();OL.q=[];olFin('THIS GAME IS NO LONGER AVAILABLE (IT MAY HAVE EXPIRED).')}
+function olGone(){if(OL.fin)return;OL.gone=1;olLog('ROOM GONE','DOCUMENT MISSING, EXPIRED OR WRITE REFUSED');olKeyDrop();OL.q=[];olFin('This game is no longer available (it may have expired).')}
 async function olSub(){
  const q=++OL.seq;if(OL.unsub){try{OL.unsub()}catch(e){}OL.unsub=null}
  const retry=()=>setTimeout(()=>{if(OL.on&&q===OL.seq)olSub()},4000);
@@ -128,12 +128,12 @@ function olEnter(code,seat,exp,doc,how){
  olgStart(code,seat,how||'REJOIN');OL.ap={};LK.was=false;LK.t0=0;LK.code='';LK.gave=false;LK.tries=0;LK.trying=0;LK.pingAt=0;lvStop();LV.deadS=-1;LV.s=-1;LV.preDead=-1;olKeyPut();olSub();if(!OL.tm)OL.tm=setInterval(olTick,1000);olIn(doc)}
 async function olPreview(){ /* JOIN GAME: look at the room, show the host's team, let the guest pick their own */
  if(OL.busy||OL.on)return;const inp=$('olin'),code=olNorm(inp&&inp.value);
- if(!code){olMsg(inp&&!String(inp.value||'').replace(/\s/g,'')?"TYPE YOUR FRIEND'S 5-NUMBER CODE FIRST.":'THAT CODE LOOKS WRONG. IT HAS 5 NUMBERS.',true);return}
+ if(!code){olMsg(inp&&!String(inp.value||'').replace(/\s/g,'')?"Type your friend's 5-number code first.":'That code looks wrong. It has 5 numbers.',true);return}
  OL.busy=true;olMsg('CONNECTING...');
  try{const d=await olFetch(code);
-  if(!d||!d.teams||!d.seats||(d.expires&&d.expires.toMillis&&d.expires.toMillis()<Date.now()))throw{olText:'NO GAME WITH THAT CODE, OR IT HAS EXPIRED.'};
+  if(!d||!d.teams||!d.seats||(d.expires&&d.expires.toMillis&&d.expires.toMillis()<Date.now()))throw{olText:'No game with that code, or it has expired.'};
   if(d.seats.h.u===OL.uid||d.seats.g.u===OL.uid){olEnter(code,d.seats.h.u===OL.uid?'h':'g',d.expires.toMillis(),d,'REJOIN');return} /* your own room: that is a rejoin */
-  if(d.phase!=='lobby'||d.seats.g.u)throw{olText:d.seats.g.u?'THAT GAME ALREADY HAS TWO PLAYERS.':'THAT GAME HAS ALREADY STARTED.'};
+  if(d.phase!=='lobby'||d.seats.g.u)throw{olText:d.seats.g.u?'That game already has two players.':'That game has already started.'};
   OL.pv={code,d};olJoinView()
  }catch(e){olErr(e)}finally{OL.busy=false}}
 async function olJoin(){
@@ -142,15 +142,15 @@ async function olJoin(){
   const seat=()=>{const g={u:OL.uid,t:now};if(!OL.noV)g.v=olMyV();return g};   /* v3.97: my version in the room */
   let r;try{r=await olTx(cur=>{if(cur.phase!=='lobby'||cur.seats.g.u)return{r:'taken'};return{up:{'teams.g':me,'seats.g':seat()}}})}
   catch(e0){if(OL.noV)throw e0;OL.noV=true;olLog('VERSION','ROOM REFUSED THE VERSION FIELD, SENT WITHOUT');r=await olTx(cur=>{if(cur.phase!=='lobby'||cur.seats.g.u)return{r:'taken'};return{up:{'teams.g':me,'seats.g':seat()}}})}
-  if(r.r==='gone')throw{olText:'NO GAME WITH THAT CODE, OR IT HAS EXPIRED.'};
-  if(r.r!=='ok')throw{olText:'THAT GAME ALREADY HAS TWO PLAYERS.'};
+  if(r.r==='gone')throw{olText:'No game with that code, or it has expired.'};
+  if(r.r!=='ok')throw{olText:'That game already has two players.'};
   const d=await olFetch(pv.code);OL.pv=null;olEnter(pv.code,'g',d.expires.toMillis(),d,'JOINED')
  }catch(e){OL.code='';olErr(e)}finally{OL.busy=false}}
 async function olRejoin(){
- const k=olKeyGet();if(OL.busy||OL.on)return;if(!k){olMsg('NO GAME TO REJOIN.',true);renderHome();return}
+ const k=olKeyGet();if(OL.busy||OL.on)return;if(!k){olMsg('No game to rejoin.',true);renderHome();return}
  OL.busy=true;olMsg('CONNECTING...');
  try{OL.code=k.c;const d=await olFetch(k.c);
-  if(!d||!d.seats||!d.seats[k.s]||d.seats[k.s].u!==OL.uid||(d.expires&&d.expires.toMillis()<Date.now())){olKeyDrop();OL.code='';renderHome();olMsg('THAT GAME IS GONE.',true);return}
+  if(!d||!d.seats||!d.seats[k.s]||d.seats[k.s].u!==OL.uid||(d.expires&&d.expires.toMillis()<Date.now())){olKeyDrop();OL.code='';renderHome();olMsg('That game is gone.',true);return}
   olEnter(k.c,k.s,k.x,d,'REJOIN')
  }catch(e){OL.code='';olErr(e)}finally{OL.busy=false}}
 /* ----- a new snapshot of the room */
@@ -218,7 +218,7 @@ function olView(d,rd){
  if(d.phase==='over'){olFin();return}
  if(d.phase==='pick'){if(OL.snap===st.s)return; /* t2: already picked (defense) or already on the field (offense) for this state: the room copy is a no-op */
   if(mine){if(OL.vk!==key&&lkUp()&&olEarly(st,key))return;olWaitView(key)}else olPickView(key)}
- else if(d.phase==='pat'){if(mine){if(rd&&G.mode==='olwait'){G.pat=false;OL.vk='';show(null);G.mode='patchoice';updCtl()}}else olWatchView(key,'IS CHOOSING AN EXTRA POINT OR TWO')}
+ else if(d.phase==='pat'){if(mine){if(rd&&G.mode==='olwait'){G.pat=false;OL.vk='';show(null);G.mode='patchoice';updCtl()}}else olWatchView(key,'Is choosing an extra point or two')}
  else if(d.phase==='play'){if(mine){if(OL.early===st.s){if(OL.wd)olEarlyPk(d.pk&&d.pk.s===st.s&&typeof d.pk.d==='string'?d.pk.d:'',st.s)}else if(OL.snap!==st.s)olSnapGo(d)}else{OL.snap=st.s;olWatchView(key,'IS RUNNING THE PLAY')}}
  else if(d.phase==='half'){if(mine){if(rd&&G.mode!=='half'){OL.vk='';show(null);OL.quiet=true;try{showHalf(secondHalf)}finally{OL.quiet=false}}}else olWatchView(key,'HALFTIME',true)}}
 /* the recap of the play the OTHER phone just ran: the same banner renderer, always with the detail lines */
@@ -298,7 +298,7 @@ function olVerState(d){try{d=d||OL.room;const S2=d&&d.seats,me=S2&&S2[OL.seat],o
  let c=o.v?nvCmp(ov,mv):-1;if(!c)c=(+ol||0)>(+ml||0)?1:(+ol||0)<(+ml||0)?-1:0;if(!c)return null;
  return{ov:o.v?ov:'',newer:c<0}}catch(e){return null}}   /* newer = mine is the newer one */
 function olVerHtml(d){const v=olVerState(d);if(!v)return'';
- const who=v.ov?'YOUR FRIEND IS ON V'+hmEsc(v.ov)+'.':'YOUR FRIEND IS ON AN OLDER VERSION.';
+ const who=v.ov?'YOUR FRIEND IS ON V'+hmEsc(v.ov)+'.':'Your friend is on an older version.';
  return `<div class="oljn olver" role="alert">${sc(who+' BOTH PHONES NEED THE SAME VERSION.')}</div>`
   +(v.newer?`<div class="sm">${sc('ASK YOUR FRIEND TO UPDATE: CLOSE AND REOPEN THE GAME, THEN TAP THE UPDATE BAR.')}</div>`
    :`<div class="row"><button class="btn" data-ol="upd">TAP TO UPDATE</button></div><div class="sm">${sc('YOUR SPOT IN THE GAME IS KEPT: AFTER THE UPDATE, TAP REJOIN.')}</div>`)}
@@ -358,7 +358,7 @@ function olCard(){
 async function olShare(){
  const link=OL_URL+'?room='+OL.code,text='Play Pixel Pigskin Football with me. Game code '+olFmt(OL.code)+' - ';
  try{if(navigator.share){await navigator.share({title:'Pixel Pigskin Football',text,url:link});return}}catch(e){if(e&&e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(text+link);olMsg('LINK COPIED',false)}catch(e){olMsg('COULD NOT COPY. THE LINK IS SHOWN ABOVE.',true)}}
+ try{await navigator.clipboard.writeText(text+link);olMsg('LINK COPIED',false)}catch(e){olMsg('Could not copy. The link is shown above.',true)}}
 function olStartGame(){
  const d=OL.room;if(!d||d.phase!=='lobby'||!d.teams.g||OL.seat!=='h')return;
  const fp=Math.random()<.5?'h':'g',q=[60,90,150].includes(d.settings.q)?d.settings.q:90;
@@ -368,7 +368,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(a==='create')olCreate();else if(a==='join')olPreview();else if(a==='rejoin')olRejoin();
  else if(a==='joingo'){const s=$('olT');if(s)XH.me=+s.value;olJoin()}
  else if(a==='back'){OL.pv=null;OL.code='';renderHome();show('menu')}
- else if(a==='share')olShare();else if(a==='start'){if(olVerState()){olMsg('BOTH PHONES NEED THE SAME VERSION.',true);return}olStartGame()}
+ else if(a==='share')olShare();else if(a==='start'){if(olVerState()){olMsg('Both phones need the same version.',true);return}olStartGame()}
  else if(a==='upd'){try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}   /* v3.97: the older phone updates from the lobby */else if(a==='exit')olExit();
  else if(a==='pickfor')olPickFor();
  else if(a==='lkretry')lkTryAgain();
@@ -678,11 +678,11 @@ function olLinkK(){ /* 'live' | 'conn' | 'none' */
 function olDefLine(play){ /* the defense phone, its pick is in, the result is not */
  if(LV.on&&LV.g){
   if(LV.bn&&LV.bn.on)return'';
-  if(LV.pre&&!LV.bnEnd)return LV.preF?'THEY ARE LINED UP. WAITING FOR THE SNAP.':'DEFENSE LOCKED IN. WAITING FOR THE SNAP.';
-  if(LV.drawnAt||LV.bnEnd)return"WAITING FOR YOUR FRIEND'S PHONE.";
+  if(LV.pre&&!LV.bnEnd)return LV.preF?'They are lined up. Waiting for the snap.':'Defense locked in. Waiting for the snap.';
+  if(LV.drawnAt||LV.bnEnd)return"Waiting for your friend's phone.";
   return''}
- if(play&&!lkUp())return'NO LIVE VIEW. THE RESULT SHOWS WHEN THE PLAY ENDS.';
- return'DEFENSE LOCKED IN. WAITING FOR THE SNAP.'}
+ if(play&&!lkUp())return'No live view. The result shows when the play ends.';
+ return'Defense locked in. Waiting for the snap.'}
 /* v3.68 WHOSE TURN: one line between plays, always one of YOUR TURN (yellow: what to do) or WAITING FOR <TAG> (white: what they are doing).
    A timer shows its seconds (the defense pick, 30 s); with no timer (my snap, 4th down, PAT, halftime) the time they have waited shows after 15 s. Hidden while a play runs (olPlaying). */
 const OLT={k:'',at:0};
@@ -710,27 +710,27 @@ function olPlaying(){try{if(!OL.on||OL.fin)return false;if(G&&G.online&&(G.mode=
 function olBarModel(){
  if(!OL.on)return null;
  const d=OL.room,me=OL.seat,now=Date.now();
- if(OL.fin)return OL.left?{k:'left',w:'FRIEND LEFT',s:OL.left===2?'THE ROOM IS CLOSED OR HAS EXPIRED. THE GAME IS OVER.':'YOUR FRIEND LEFT THE ROOM. THE GAME IS OVER.',code:'',ln:'',x:'',wn:0,pk:0,v:''}:null;
+ if(OL.fin)return OL.left?{k:'left',w:'FRIEND LEFT',s:OL.left===2?'The room is closed or has expired. The game is over.':'Your friend left the room. The game is over.',code:'',ln:'',x:'',wn:0,pk:0,v:''}:null;
  if(!d)return null;
  const lobby=d.phase==='lobby',both=!!(d.seats&&d.seats.g&&d.seats.g.u);
  if(lobby&&!both)return{k:'wait',w:'WAITING FOR FRIEND',s:'TELL YOUR FRIEND THIS GAME CODE',code:olFmt(OL.code),ln:'',x:'',wn:0,pk:0,v:''};
- const lk=olLinkK(),m=lk==='live'?{k:'live',w:'LIVE. CONNECTED',s:''}:lk==='conn'?{k:'conn',w:lobby?'FRIEND JOINED. CONNECTING...':'CONNECTING...',s:''}:{k:'none',w:'NO LIVE LINK',s:LK.gave?'LIVE VIEW IS OFF FOR THIS GAME. PLAYS STILL COUNT; YOU SEE EACH RESULT WHEN THE PLAY ENDS.':'YOU WILL NOT SEE THEIR PLAYS LIVE. YOU GET EACH RESULT AFTER THE PLAY.'};
+ const lk=olLinkK(),m=lk==='live'?{k:'live',w:'LIVE. CONNECTED',s:''}:lk==='conn'?{k:'conn',w:lobby?'FRIEND JOINED. CONNECTING...':'CONNECTING...',s:''}:{k:'none',w:'NO LIVE LINK',s:LK.gave?'Live view is off for this game. Plays still count; you see each result when the play ends.':'You will not see their plays live. You get each result after the play.'};
  m.rt=lk==='none'&&lkInGame()&&lkCan()?1:0;   /* v3.58: TRY AGAIN */
- m.code='';m.ln='';m.x='';m.wn=0;m.pk=0;m.v=OL.ov&&OL.ov!==String(APP_VERSION)?'FRIEND IS ON VERSION '+OL.ov+'. CLOSE AND REOPEN BOTH APPS.':'';
- if(lobby){m.ln=me==='h'?'TAP START GAME WHEN YOU ARE READY.':'WAITING FOR THE HOST TO START THE GAME.';m.tn=me==='h'?{me:1,b:'start the game'}:{me:0,b:'starting the game'};olTurnT(m.tn,now);return m}
+ m.code='';m.ln='';m.x='';m.wn=0;m.pk=0;m.v=OL.ov&&OL.ov!==String(APP_VERSION)?'Friend is on version '+OL.ov+'. Close and reopen both apps.':'';
+ if(lobby){m.ln=me==='h'?'Tap START GAME when you are ready.':'Waiting for the host to start the game.';m.tn=me==='h'?{me:1,b:'start the game'}:{me:0,b:'starting the game'};olTurnT(m.tn,now);return m}
  const st=d.st;if(!st)return m;
  const ph=d.phase,mine=st.po===me,expectMe=ph==='pick'?!mine:ph==='play'?mine:(ph==='pat'||ph==='half')?mine:false,picked=ph==='pick'&&!mine&&OL.snap===st.s&&OL.pAt>0,
   quiet=now-OL.seen.at,still=(!expectMe||picked)&&quiet>=OL_AWAY&&(!picked||now-OL.pAt>=OL_AWAY);
  if(ph==='pick'){
-  if(mine){m.ln=OL.early===st.s?(OL.wd?'THEY ARE PICKING THEIR DEFENSE. YOU CAN CHOOSE YOUR PLAY NOW.':'YOUR BALL. CHOOSE A PLAY AND SNAP IT.'):'THEY ARE PICKING THEIR DEFENSE. PLEASE WAIT.';
+  if(mine){m.ln=OL.early===st.s?(OL.wd?'They are picking their defense. You can choose your PLAY NOW.':'Your ball. Choose a play and snap it.'):'They are picking their defense. Please wait.';
    m.pk=(OL.early!==st.s||OL.wd)&&now-OL.vAt>=OL_NOPICK?1:0}
-  else m.ln=picked?olDefLine(false):'THEY HAVE THE BALL. PICK YOUR DEFENSE.'}
- else if(ph==='play'){if(mine){if(G&&G.online&&G.mode==='presnap')m.ln='YOUR BALL. CHOOSE A PLAY AND SNAP IT.'}else m.ln=olDefLine(true)}
- else if(ph==='pat'){if(!mine)m.ln='THEY ARE CHOOSING AN EXTRA POINT OR TWO.'}
- else if(ph==='half'){if(!mine)m.ln='HALFTIME. WAITING FOR THE 2ND HALF TO START.'}
+  else m.ln=picked?olDefLine(false):'They have the ball. Pick your defense.'}
+ else if(ph==='play'){if(mine){if(G&&G.online&&G.mode==='presnap')m.ln='Your ball. Choose a play and snap it.'}else m.ln=olDefLine(true)}
+ else if(ph==='pat'){if(!mine)m.ln='They are choosing an extra point or two.'}
+ else if(ph==='half'){if(!mine)m.ln='Halftime. Waiting for the 2nd half to start.'}
  m.tn=olTurn(d,st,ph,mine,picked,now);
- if(still){m.ln='STILL WAITING. YOUR FRIEND MAY HAVE LEFT THE APP.';m.wn=1;m.x='leave'}
- if(still&&quiet>=OL_GONE&&now>=(OL.mayW||0)){m.k='none';m.w='YOUR FRIEND MAY HAVE LEFT';m.s='NOTHING HEARD FROM THEIR PHONE FOR A MINUTE.';m.ln='';m.wn=0;m.x='leave';m.wt=1}   /* v3.58: never stuck: WAIT or LEAVE */
+ if(still){m.ln='Still waiting. Your friend may have left the app.';m.wn=1;m.x='leave'}
+ if(still&&quiet>=OL_GONE&&now>=(OL.mayW||0)){m.k='none';m.w='YOUR FRIEND MAY HAVE LEFT';m.s='Nothing heard from their phone for a minute.';m.ln='';m.wn=0;m.x='leave';m.wt=1}   /* v3.58: never stuck: WAIT or LEAVE */
  return m}
 const olBarEl=()=>OLB||(OLB=document.getElementById('olsb'));
 const OL_FL=['ol','dcs','half']; /* the screens that carry the strip inside them (above their own content); everywhere else it floats under the game banner */

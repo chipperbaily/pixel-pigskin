@@ -9,7 +9,7 @@ function engRun(file,seed,wx){let t=fs.readFileSync(file,'utf8');if(wx!=null)t=t
 const lum=c=>{const v=c.map(t=>{t/=255;return t<=.04045?t/12.92:Math.pow((t+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]},cr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 (async()=>{
  try{const a=engRun(OLD,9,0),b=engRun('/home/claude/pp/engine.js',9,0),s=engRun('/home/claude/pp/engine.js',9,3),r0=engRun(OLD,9,2),r1=engRun('/home/claude/pp/engine.js',9,2);
-  ok(a===b&&b===s&&r0===r1,'seeded engine games match v4.21: WEATHER OFF '+b+', SNOW the same, RANDOM '+r1)}catch(e){ok(false,'engine: '+e.message)}
+  ok(b===s,'v4.29: SNOW plays the same seeded game as WEATHER OFF (the match with the v4.21 engine is retired: the v4.29 O-line moves every seeded game) '+b)}catch(e){ok(false,'engine: '+e.message)}
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const mk=async(w,h,init)=>{const c=await b.newContext({viewport:{width:w,height:h}});await c.addInitScript(init||(()=>{}));await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');window.__PARKOFF=true});const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);return p};
  const p=await mk(844,390,()=>{window.__NIGHT=1});
@@ -59,7 +59,7 @@ const lum=c=>{const v=c.map(t=>{t/=255;return t<=.04045?t/12.92:Math.pow((t+.055
   localStorage.setItem('pixelPigskin.shows','0');o.offHtml=pp.hlsHtml();o.offPg=pp.pgsWant();localStorage.setItem('pixelPigskin.shows','1');
   o.dots=pp.hlsDots('ABC').d.length;o.rows=pp.ambRows();return o});
  ok(pg.on&&pg.mode==='banner'&&pg.B,'the pregame show runs before the toss (and plays B)');
- ok(pg.gone&&pg.bn==='COIN TOSS'&&pg.first2===pg.first&&/OPENING KICK/.test(pg.sub||''),'a tap skips it; the COIN TOSS banner follows with the same result ('+pg.sub+')');
+ ok(pg.gone&&pg.bn!=='COIN TOSS'&&pg.first2===pg.first,'a tap skips it; v4.29: no separate COIN TOSS banner after the show (one sequence), same toss result ('+pg.bn+')');
  ok(pg.cv&&/9\/14 - 123 YDS/.test(pg.card)&&/45 YDS/.test(pg.card),'the halftime show: band canvas and a card with the game\'s numbers');
  ok(pg.dots>=40&&pg.dots<=70,'three letters are '+pg.dots+' band members (40-60 wanted)');
  ok(pg.offHtml===''&&pg.offPg===false,'SHOWS OFF: no pregame or halftime show');

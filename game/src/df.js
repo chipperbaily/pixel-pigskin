@@ -10,49 +10,49 @@
    The shape of every scheme is in this table so more can be added, or the user can call them later. */
 const AT=(x,y)=>(l,R,b)=>({x:l+x,y:y+(b||0)}),ACROSS=(i,x)=>(l,R)=>({x:l+x,y:R[i].y});   /* v3.06: AT takes the hash start shift b (BD(), 0 in the middle) as its third argument; ACROSS already follows the receiver, who has been shifted */
 const DEFD=[
- {id:'c1',name:'COVER 1 MAN',tx:'STEADY. FORCES TURNOVERS ON PASSES, A LITTLE SOFT ON RUNS.',hi:1,dbw:.9,lbw:.4,
+ {id:'c1',name:'COVER 1 MAN',tx:'Steady. Forces turnovers on passes, a little soft on runs.',hi:1,dbw:.9,lbw:.4,
   lb:[{al:AT(4.5,11),as:{m:3}},{al:AT(4.5,20),as:{z:[9,15,6]}},{al:AT(4.5,26),as:{z:[9,26,6]}}],
   db:[{al:ACROSS(0,7),as:{m:0}},{al:ACROSS(1,7),as:{m:1}},{al:ACROSS(2,7),as:{m:2}},{al:AT(14,20),as:{z:[20,20,10]}}]},
- {id:'c3',name:'COVER 3',tx:'SAFE ON PASSES: FEWER TD, MORE FG. LETS RUNS THROUGH.',hi:1,dbw:1.1,lbw:.4,
+ {id:'c3',name:'COVER 3',tx:'Safe on passes: fewer TD, more FG. Lets runs through.',hi:1,dbw:1.1,lbw:.4,
   lb:[{al:AT(4.5,9),as:{z:[7,9,7]}},{al:AT(4.5,17),as:{z:[9,17,5.5]}},{al:AT(4.5,23),as:{z:[9,23,5.5]}}],
   db:[{al:ACROSS(0,8),as:{z:[19,7,9]}},{al:ACROSS(1,8),as:{z:[19,33,9]}},{al:ACROSS(2,5),as:{z:[7,31,7]}},{al:AT(14,20),as:{z:[20,20,9]}}]},
- {id:'t2',name:'TAMPA 2',tx:'STRONG ON PASSES: FEWER TD, MORE FG. SOFT ON RUNS.',hi:2,dbw:1,lbw:.4,
+ {id:'t2',name:'TAMPA 2',tx:'Strong on passes: fewer TD, more FG. Soft on runs.',hi:2,dbw:1,lbw:.4,
   lb:[{al:AT(4.5,13),as:{z:[8,13,6]}},{al:AT(4.5,20),as:{z:[18,20,6]}},{al:AT(4.5,27),as:{z:[8,27,6]}}],
   db:[{al:ACROSS(0,5),as:{z:[5,6,6]}},{al:ACROSS(1,5),as:{z:[5,34,6]}},{al:AT(12,11),as:{z:[19,10,10]}},{al:AT(12,29),as:{z:[19,30,10]}}]},
- {id:'c4',name:'COVER 4',tx:'THE BEST PASS DEFENSE OF ALL: FEWER TD, MORE FG. THE WORST AGAINST RUNS.',hi:2,dbw:.6,lbw:.4,
+ {id:'c4',name:'COVER 4',tx:'The best pass defense of all: fewer TD, more FG. The worst against runs.',hi:2,dbw:.6,lbw:.4,
   lb:[{al:AT(4.5,10),as:{z:[8,10,7]}},{al:AT(4.5,20),as:{z:[8,20,7]}},{al:AT(4.5,30),as:{z:[8,30,7]}}],
   db:[{al:ACROSS(0,8),as:{z:[18,5,6]}},{al:ACROSS(1,8),as:{z:[18,35,6]}},{al:AT(9,15),as:{z:[18,15,6]}},{al:AT(9,25),as:{z:[18,25,6]}}]},
- {id:'c0',name:'0 BLITZ',tx:'STOPS RUNS, MOST TURNOVERS, BUT A CATCH CAN BE A TD.',hi:0,dbw:1.2,lbw:.2,
+ {id:'c0',name:'0 BLITZ',tx:'Stops runs, most turnovers, but a catch can be a TD.',hi:0,dbw:1.2,lbw:.2,
   lb:[{al:AT(2.5,14),as:null},{al:AT(2.5,20),as:null},{al:AT(2.5,26),as:null}],
   db:[{al:ACROSS(0,4),as:{m:0}},{al:ACROSS(1,4),as:{m:1}},{al:ACROSS(2,4),as:{m:2}},{al:AT(5,15.5),as:{m:3}}]},
  /* ---- more coverages (v1.30) ---- */
- {id:'c2',name:'COVER 2',tx:'THE BEST ZONE AGAINST THE RUN. ON PASSES IT GIVES FG, NOT TD.',hi:2,dbw:1,lbw:.4,
+ {id:'c2',name:'COVER 2',tx:'The best zone against the run. On passes it gives FG, not TD.',hi:2,dbw:1,lbw:.4,
   lb:[{al:AT(4.5,12),as:{z:[7,12,5.5]}},{al:AT(4.5,20),as:{z:[12,20,5]}},{al:AT(4.5,28),as:{z:[7,28,5.5]}}],
   db:[{al:ACROSS(0,5),as:{z:[5,6,6]}},{al:ACROSS(1,5),as:{z:[5,34,6]}},{al:AT(12,11),as:{z:[19,10,10]}},{al:AT(12,29),as:{z:[19,30,10]}}]},
- {id:'c2m',name:'COVER 2 MAN',tx:'THE BEST MAN COVER ON PASSES, BUT RUNS GET THROUGH.',hi:2,dbw:1,lbw:.5,
+ {id:'c2m',name:'COVER 2 MAN',tx:'The best man cover on passes, but runs get through.',hi:2,dbw:1,lbw:.5,
   lb:[{al:AT(4.5,13),as:{z:[8,13,6]}},{al:AT(4.5,20),as:{z:[11,20,6]}},{al:AT(4.5,27),as:{z:[8,27,6]}}],
   db:[{al:ACROSS(0,7),as:{m:0}},{al:ACROSS(1,7),as:{m:1}},{al:AT(12,11),as:{z:[19,10,10]}},{al:AT(12,29),as:{z:[19,30,10]}}]},
- {id:'c6',name:'COVER 6',tx:'STRONG ON PASSES: FEWER TD, MORE FG. SOFT ON RUNS, BUT SAFER THAN COVER 4.',hi:2,dbw:.8,lbw:.4,
+ {id:'c6',name:'COVER 6',tx:'Strong on passes: fewer TD, more FG. Soft on runs, but safer than COVER 4.',hi:2,dbw:.8,lbw:.4,
   lb:[{al:AT(4.5,10),as:{z:[8,10,7]}},{al:AT(4.5,20),as:{z:[8,20,7]}},{al:AT(4.5,29),as:{z:[8,29,6]}}],
   db:[{al:ACROSS(0,8),as:{z:[18,5,6]}},{al:ACROSS(1,5),as:{z:[5,34,6]}},{al:AT(9,15),as:{z:[18,14,6]}},{al:AT(12,29),as:{z:[19,30,10]}}]},
- {id:'pv',name:'PREVENT',tx:'BEST WHEN YOU LEAD LATE, A BAD CALL EARLY.',hi:2,w:.35,dbw:1.8,lbw:1,
+ {id:'pv',name:'PREVENT',tx:'Best when you lead late, a bad call early.',hi:2,w:.35,dbw:1.8,lbw:1,
   lb:[{al:AT(5,10),as:{z:[13,10,7]}},{al:AT(5,20),as:{z:[13,20,7]}},{al:AT(5,30),as:{z:[13,30,7]}}],
   db:[{al:ACROSS(0,10),as:{z:[26,6,7]}},{al:ACROSS(1,10),as:{z:[26,34,7]}},{al:AT(15,14),as:{z:[24,14,7]}},{al:AT(15,26),as:{z:[24,26,7]}}]},
  /* ---- blitzes (v1.30): who rushes is in the as:null entries ---- */
- {id:'b1',name:'COVER 1 BLITZ',tx:'THE MILDEST BLITZ: A SMALL EDGE ON RUNS.',hi:1,dbw:.9,lbw:.3,
+ {id:'b1',name:'COVER 1 BLITZ',tx:'The mildest blitz: a small edge on runs.',hi:1,dbw:.9,lbw:.3,
   lb:[{al:AT(4.5,11),as:{m:3}},{al:AT(2.5,20),as:null},{al:AT(4.5,26),as:{z:[8,22,7]}}],
   db:[{al:ACROSS(0,7),as:{m:0}},{al:ACROSS(1,7),as:{m:1}},{al:ACROSS(2,7),as:{m:2}},{al:AT(14,20),as:{z:[20,20,10]}}]},
- {id:'fz',name:'FIRE ZONE',tx:'GOOD ON RUNS, MORE TURNOVERS, SAFER THAN MAN BLITZES.',hi:1,dbw:1.1,lbw:.3,
+ {id:'fz',name:'FIRE ZONE',tx:'Good on runs, more turnovers, safer than man blitzes.',hi:1,dbw:1.1,lbw:.3,
   lb:[{al:AT(2.5,14),as:null},{al:AT(4.5,17),as:{z:[8,13,7]}},{al:AT(4.5,24),as:{z:[8,26,7]}}],
   db:[{al:ACROSS(0,8),as:{z:[19,7,9]}},{al:ACROSS(1,8),as:{z:[19,33,9]}},{al:ACROSS(2,5),as:{z:[7,31,7]}},{al:AT(14,20),as:{z:[20,20,9]}}]},
- {id:'six',name:'6-MAN PRESSURE',tx:'STRONG ON RUNS, MANY TURNOVERS, RISKY ON BIG PLAYS.',hi:1,dbw:1,lbw:.25,
+ {id:'six',name:'6-MAN PRESSURE',tx:'Strong on runs, many turnovers, risky on big plays.',hi:1,dbw:1,lbw:.25,
   lb:[{al:AT(2.5,14),as:null},{al:AT(4.5,20),as:{m:3}},{al:AT(2.5,26),as:null}],
   db:[{al:ACROSS(0,7),as:{m:0}},{al:ACROSS(1,7),as:{m:1}},{al:ACROSS(2,7),as:{m:2}},{al:AT(14,20),as:{z:[20,20,10]}}]},
  /* v1.57: CORNER BLITZ was removed: a corner or deep safety no longer blitzes straight from the secondary. A back that does blitz (SAFETY BLITZ, 46 BEAR) lines up at linebacker depth and never disguises. */
- {id:'sb',name:'SAFETY BLITZ',tx:'A MODEST EDGE ON RUNS, SOME TURNOVERS, FEWER FG.',hi:1,dbw:1,lbw:.3,
+ {id:'sb',name:'SAFETY BLITZ',tx:'A modest edge on runs, some turnovers, fewer FG.',hi:1,dbw:1,lbw:.3,
   lb:[{al:AT(4.5,9),as:{z:[7,9,7]}},{al:AT(4.5,20),as:{z:[9,20,6]}},{al:AT(4.5,31),as:{z:[7,31,7]}}],
   db:[{al:ACROSS(0,8),as:{z:[19,7,9]}},{al:ACROSS(1,8),as:{z:[19,33,9]}},{al:AT(5,24),as:null},{al:AT(14,20),as:{z:[20,20,9]}}]},
- {id:'bear',name:'46 BEAR',tx:'THE RUN STOPPER. SIX AT THE LINE.',hi:0,dbw:1.2,lbw:.1,
+ {id:'bear',name:'46 BEAR',tx:'The run stopper. Six at the line.',hi:0,dbw:1.2,lbw:.1,
   lb:[{al:AT(4,12),as:{m:3}},{al:AT(2.5,18),as:null},{al:AT(4.5,26),as:{z:[10,22,8]}}],
   db:[{al:ACROSS(0,6.5),as:{m:0}},{al:ACROSS(1,6.5),as:{m:1}},{al:AT(2.5,23),as:null},{al:ACROSS(2,6.5),as:{m:2}}]}];
 /* ===== v3.07: ONE LIST OF 11 PLAYERS per scheme (d.p = [{r:'DL'|'LB'|'DB',al,as}]). The role sets the sprite and the stance only; any role can rush (as:null), cover a receiver, drop into a zone or play a deep zone. The 14 originals convert one for one: their 4 linemen become 4 DL entries at the old FM spots with as:null; lb and db carry over. G.dl, G.lb and G.db stay arrays but their lengths follow the scheme (fitRoster). BASIC = the 14 originals, ADVANCED = all 43 (S.dfx). ===== */
@@ -336,7 +336,7 @@ function alignDef(){
  fitRoster(R0);
  /* v3.07: all 11 come from the scheme's list (the look's list when a look is shown; both have 11, paired in order DL, LB, DB). The 14 originals give the same spots as the old FM table plus the old LB and DB spots. */
  const bd=BD(),X=defCtx(G.recs,l,bd,D),all=G.defs;
- D.p.forEach((s,i)=>{const d=all[i];if(!d)return;const q=s.al(l,G.recs,bd,X);d.x=d.x0=cl(q.x);d.y=d.y0=clamp(q.y,1.5,38.5);d.vx=d.vy=0});
+ D.p.forEach((s,i)=>{const d=all[i];if(!d)return;const q=s.al(l,G.recs,bd,X);d.x=d.x0=cl(q.x);d.y=d.y0=clamp(q.y,1.5,38.5);d.vx=d.vy=0;if(s.r==='DL'){const by=20+bd;d.y=d.y0=by+(d.y-by)*OL_K}});   /* v4.29: the defensive line squeezes in with the tighter offensive line (p2.js OL_K) */
  try{rotAlign(D,all)}catch(e){}   /* v4.10: the deep defenders rotate to the trips (rob.js) */
  G.chD=null;G.chDy=0;G.chLB=null;if(G.chk&&G.chzD===R0&&D===R0){   /* v4.02: the defender who cheats */
   if(G.chk==='L'){const m=[];D.p.forEach((s,i)=>{const d=all[i];if(s.r!=='LB'||!d||d.x-l<2.5)return;   /* v4.03: the LBs crowd the line */
@@ -449,11 +449,11 @@ function dfCard(){
   const k=DK(),pc=x=>(x>=0?'+':'')+Math.round(x*100)+'%',lv=x=>(x>=0?'+':'')+(Math.round(x*10)/10)+' LEVELS',sh=upShift(),t=teamPower(),ex=!!S.sbx,
   row=(a,b,c)=>`<div class="dfr"><span>${sc(a)}</span><b>${sc(b)}</b></div>${c?`<div class="sm spdn">${sc(c)}</div>`:''}`;
   return`<div class="stg dfc"><div class="sm stt">${sc('DIFFICULTY IN THIS GAME')}</div>`+
-   row('LEVEL',dName()+' ('+DIFF0()+')','5 IS THE NORMAL GAME. IT CHANGES THE DEFENSE AND HOW MUCH THE OTHER TEAM SCORES.')+
+   row('LEVEL',dName()+' ('+DIFF0()+')','5 is the normal game. It changes the defense and how much the other team scores.')+
    (devOn()?   /* v3.37: the detail rows are for the developer switch */
    row('DEFENDER SPEED',pc(dSpd()-1))+row('DEFENDER REACTION',dReact()===1?'NORMAL':pc(1/dReact()-1)+' QUICKER')+row('PASS RUSH',pc(1/dSack()-1)+' QUICKER')+row('CLOSING ON THE BALL',pc(dTrk()-1))+row('DISGUISED LOOKS',Math.round(dDisg()*100)+'% OF PLAYS')+
-   row('DEFENSE DIAL',(DD()>0?'+':'')+DD()+(DD()?'':' (NORMAL)'),'SET IN SETTINGS. + MAKES THE DEFENDERS BETTER, - WORSE. IT DOES NOT CHANGE HOW MUCH THE OTHER TEAM SCORES.')+
-   row('OPPONENT SCORING',lv(k-EVEN),'THEIR DRIVES SCORE MORE AS THE LEVEL GOES UP.'):'')+
-   (ex?row('UPGRADES','NOT USED','AN EXHIBITION IGNORES UPGRADES.'):row('UPGRADES',lv(Math.max(0,sh)),'UPGRADES MAKE OPPONENTS PLAY HARDER.'+(t>0?' YOUR UPGRADES COUNT AS '+Math.round(t)+' CREDITS.':'')))+
-   (!ex&&sh<0?row('HELP FOR A WEAK TEAM',lv(sh),'YOUR TEAM IS WEAKER THAN THE LEAGUE, SO THE OPPONENT PLAYS A LITTLE EASIER.'):'')+
+   row('DEFENSE DIAL',(DD()>0?'+':'')+DD()+(DD()?'':' (NORMAL)'),'Set in SETTINGS. + makes the defenders better, - worse. It does not change how much the other team scores.')+
+   row('OPPONENT SCORING',lv(k-EVEN),'Their drives score more as the level goes up.'):'')+
+   (ex?row('UPGRADES','NOT USED','An exhibition ignores upgrades.'):row('UPGRADES',lv(Math.max(0,sh)),'Upgrades make opponents play harder.'+(t>0?' Your upgrades count as '+Math.round(t)+' credits.':'')))+
+   (!ex&&sh<0?row('HELP FOR A WEAK TEAM',lv(sh),'Your team is weaker than the league, so the opponent plays a little easier.'):'')+
    `</div>`}catch(e){return''}}

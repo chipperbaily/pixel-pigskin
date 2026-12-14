@@ -50,6 +50,14 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+ ['4.34',"Better: a game you leave after the first quarter can still help balance the game (when the owner turns it on)."],
+ ['4.33',"More of the game's messages are in normal type."],
+ ['4.32',"New: the game's messages are easier to read (sentences in normal type)."],
+ ['4.31',"New: HOME shows your team, names match across the game, and one PRESENTATION setting (FULL / QUICK / CUSTOM)."],
+ ['4.30',"Fixed: the crowd no longer repeats the same voices."],
+ ['4.29',"The offensive line now lines up tight, about 7 yards tackle to tackle, and the defensive line squeezes in with it. New: the pregame run-out and coin toss use the real players and lead straight into kickoff. Play-action no longer freezes man defenders, and the read option and out-and-up got a small boost."],
+ ['4.28',"Playtest fixes: CHECK works and opens or closes on its own button; brighter routes; no more clipped voice at the snap; play cards are the full diagram with an i, one tap calls a play, and SUGGESTED holds its order; REPLAY sits under MENU; MENU reads BACK in SETTINGS; FEEDBACK (was FLAG) at the lower left; a clearer TRAINING ROOM with plays picked from the playbook; BEHIND QB works in the TRAINING ROOM."],
+ ['4.27',"The team name on HOME's CONTINUE card no longer sits under the team stripe."],
  ['4.26',"Defenders who show blitz no longer stand on top of a teammate, and FIRE X covers the short middle better."],
  ['4.25',"Sound is easier to find: SETTINGS > DISPLAY / SOUND puts SOUND first, with a MUTE button on effects, crowd and music. Music starts once you leave HOME and finishes its tune before it changes. SHARE on HOME is a small link by the version."],
  ['4.24',"Try it: a BEHIND THE QB camera for exhibition games (CAMERA in the exhibition setup). Drag down from the QB to throw up the field."],

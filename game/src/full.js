@@ -203,10 +203,10 @@ function xoUpTap(a){
  if(a==='upg'){HS.upg=true;openSet();return}
  if(a==='upgno'){HS.upg=false;openSet();return}
  const L=S.std;HS.upg=false;
- if(!xoCanUp(L)){notice('YOU CAN UPGRADE BEFORE GAME 1 OR WHEN THE SEASON IS OVER');openSet();return}
+ if(!xoCanUp(L)){notice('You can upgrade before game 1 or when the season is over');openSet();return}
  const up0=L.rules&&L.rules.up?JSON.parse(JSON.stringify(L.rules.up)):null;   /* v2.94: the league keeps its own upgrade rules (and its AI TRAINING level); one without rules.up stays on the old ones until its next offseason */
  try{FULL.upgradeToFull(L,{rules:FULL_RULES,ctx:STD.newCtx()});if(up0)L.rules.up=up0;else delete L.rules.up}catch(e){notice('COULD NOT UPGRADE: '+String(e&&e.message||e).replace(/^lg-full:\s*/,'').slice(0,80));openSet();return}
- stdSync(S);save();try{saveNow()}catch(e){}openSet();notice('YOUR LEAGUE IS A FULL LEAGUE NOW. EVERY TEAM HAS 40 PLAYERS.')}
+ stdSync(S);save();try{saveNow()}catch(e){}openSet();notice('Your league is a full league now. Every team has 40 players.')}
 
 /* ----- v3.45 KEY PLAYERS in a solo Full offseason ----- */
 /* round 1: a short board (the 5 prospects who help most) and PICK FOR ME; rounds 2 and 3 go to the computer's pick-for-me (one summary line later) */

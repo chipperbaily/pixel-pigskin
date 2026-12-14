@@ -16,8 +16,9 @@ const BQ={x:0,lat:0,F:1,cy0:0,cw:0,ch:0,c:1,s:0,t:0,init:false,a0:null,r0:null,f
 const bqPref=()=>{try{return localStorage.getItem(BQ_K)==='behind'}catch(e){return false}};
 function bqSet(v){try{localStorage.setItem(BQ_K,v?'behind':'side')}catch(e){}bqSync()}
 const bqLat=y=>(y-20)*FLFW/40,bqY=l=>l*40/FLFW+20;
+/* v4.28: also in the TRAINING ROOM (owner: the BEHIND QB button did nothing there); FLIP SIDES is DEFENSE ONLY, still side view */
 function bqOn(){try{if(!G)return false;const on=G.mode==='presnap'?(BQ.lon=bqPref()):(BQ.lon==null?bqPref():BQ.lon);   /* a change takes effect at the next snap */
- if(!on||!G||!GMD||!G.exh||G.online||OL.on||G.dfo||G.trn||(typeof TRN!=='undefined'&&TRN.on)||LV.on||DS.on||PS.on||(HL&&HL.rp)||(typeof RPL!=='undefined'&&RPL.el))return false;
+ if(!on||!G||!GMD||!G.exh||G.online||OL.on||G.dfo||LV.on||DS.on||PS.on||(HL&&HL.rp)||(typeof RPL!=='undefined'&&RPL.el))return false;
  if(G.mode==='kickaim'||G.mode==='kick'||G.mode==='kickoff'||G.mode==='park'||G.mode==='half'||G.mode==='over'||G.mode==='pbp')return false;
  if(G.poss==='opp'||G.kick)return false;const p=G.play;if(p&&p.ret)return false;
  return G.mode==='presnap'||G.mode==='live'||G.mode==='banner'||G.mode==='patchoice'}catch(e){return false}}
@@ -131,6 +132,6 @@ function bqMap(x,y){try{bqSetup();
  const g=bqInv(x,y);if(!g)return{x:-999,y:-999};return{x:sx(g.x),y:sy(clamp(bqY(g.l),-5,45))}}catch(e){return{x,y:y+FT-HR}}}
 try{addEventListener('pointerup',()=>{BQ.a0=null});addEventListener('pointercancel',()=>{BQ.a0=null})}catch(e){}
 /* ---- the CAMERA row (EXHIBITION setup, and MENU > SETTINGS during an exhibition) ---- */
-function bqRow(){const on=bqPref();return stRow('bqw','CAMERA',[[0,'SIDE'],[1,'BEHIND QB']].map(([v,t])=>`<button class="btn xs ${(v===1)===on?'sel':'alt'}" data-bq="${v}" aria-pressed="${(v===1)===on}">${t}</button>`).join(''),'BEHIND QB: YOUR OWN SNAPS ARE SHOWN FROM BEHIND THE OFFENSE (EXHIBITION ONLY). DRAG DOWN FROM THE QB TO THROW UP THE FIELD; SWIPE LEFT OR RIGHT TO STEER A RUN.')}
+function bqRow(){const on=bqPref();return stRow('bqw','CAMERA',[[0,'SIDE'],[1,'BEHIND QB']].map(([v,t])=>`<button class="btn xs ${(v===1)===on?'sel':'alt'}" data-bq="${v}" aria-pressed="${(v===1)===on}">${t}</button>`).join(''),'Behind QB: your own snaps are shown from behind the offense (EXHIBITION only). Drag down from the QB to throw up the field; swipe left or right to steer a run.')}
 function bqSync(){try{document.querySelectorAll('.bqw [data-bq]').forEach(b=>{const v=(b.dataset.bq==='1')===bqPref();b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-bq]');if(b){bqSet(b.dataset.bq==='1')}}catch(x){}});

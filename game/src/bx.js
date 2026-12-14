@@ -130,7 +130,7 @@ function bxModel(){
  const ru=by(6,1);if(ru.length)sec.push({h:'RUSHING',head:['PLAYER','CAR','YDS','TD'],rows:ru.sort((x,y)=>(se.P[y].v[7]|0)-(se.P[x].v[7]|0)).map(id=>[nm(id),V(id,6),V(id,7),V(id,8)])});
  const rc=by(9,1);if(rc.length)sec.push({h:'RECEIVING',head:['PLAYER','REC','YDS','TD'],rows:rc.sort((x,y)=>(se.P[y].v[10]|0)-(se.P[x].v[10]|0)).map(id=>[nm(id),V(id,9),V(id,10),V(id,11)])});
  const kk=ids.filter(id=>(se.P[id].v[13]|0)+(se.P[id].v[15]|0)>0);if(kk.length)sec.push({h:'KICKING',head:['PLAYER','FG','XP'],rows:kk.map(id=>[nm(id),V(id,12)+'/'+V(id,13),V(id,14)+'/'+V(id,15)])});
- return{title:'PLAYERS',sec,note:'ADDED UP FROM THE BOX SCORES OF THE GAMES YOU PLAYED THIS SEASON. THE GAME DOES NOT COUNT DEFENDERS.'}}
+ return{title:'PLAYERS',sec,note:'Added up from the box scores of the games you played this season. The game does not count defenders.'}}
 /* the list under the GAMES tab: this season's played games, newest first, each a tap to its box score */
 function bxList(){
  const se=bxSeason(S.id,null),l=se.list.slice().sort((x,y)=>y[1]-x[1]);

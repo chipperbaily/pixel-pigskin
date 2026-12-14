@@ -63,7 +63,7 @@ function thumb(c,play,flip){
  x.fillStyle='#2e7d32';x.fillRect(0,0,w,h);x.fillStyle='#2a7030';for(let k=1;k<7;k+=2)x.fillRect(X(-9.5+k*5)+.5,0,15,h);
  if(!play){x.fillStyle='#ffd400';x.font='28px "Press Start 2P",monospace';x.textAlign='center';x.fillText('?',w/2,h/2+10);return}
  x.fillStyle='#4aa3ff';x.fillRect(X(0)-1,0,2,h);
- x.fillStyle=myC().d;for(const y of[14,17,20,23,26])x.fillRect(X(-1)-2,Y(y)-2,5,5);
+ x.fillStyle=myC().d;for(const y of FM.ol)x.fillRect(X(-1)-2,Y(y)-2,5,5);   /* v4.29: the tighter line */
  const wg=play.run&&play.run.k==='wing',qx=play.run&&play.run.k==='sneak'?-1.6:wg?-6:-5,qy=wg?(play.run.h[1]<0?21:19):20;x.fillStyle='#f4f4f8';x.fillRect(X(qx)-2,Y(qy)-2,5,5);   /* v4.08: SINGLE WING's deep tailback */
  if(wg){const hy=clamp(20+play.run.h[1],2,38);x.strokeStyle=x.fillStyle='#ffd400';x.lineWidth=1.6;x.beginPath();x.moveTo(X(qx),Y(qy));x.lineTo(X(0),Y(hy));x.lineTo(X(2.5),Y(hy));x.stroke();x.beginPath();x.moveTo(X(2.5)+4,Y(hy));x.lineTo(X(2.5)-2,Y(hy)-3.5);x.lineTo(X(2.5)-2,Y(hy)+3.5);x.fill();
   x.strokeStyle='#f4f4f8';x.lineWidth=1;x.setLineDash([2,2]);for(const i of[3,1]){const s=play.p[i];x.beginPath();x.moveTo(X(s.x),Y(s.y));x.lineTo(X(-.5),Y(hy));x.lineTo(X(1.5),Y(hy));x.stroke()}x.setLineDash([])}   /* v3.77: under center on a QB SNEAK */
@@ -137,13 +137,13 @@ function sugExtra(book,s,out){
 const sugPl=(n,t)=>n>1?(t==='hitch'?'HITCHES':t==='go'?'GOES':t.toUpperCase()+'S'):t.toUpperCase();
 function sugMake(f){const m=new Map();f.R.forEach(r=>m.set(r.t,(m.get(r.t)||0)+1));const a=[...m].sort((x,y)=>y[1]-x[1]).slice(0,2);return a.map(([t,n])=>(n>1?n+' ':'')+sugPl(n,t)).join(' + ')}
 function sugWhy(c,s){const f=c.f,dn=ORDN[Math.min(s.down,4)-1]+' & '+(G.fd>=100?'GOAL':s.need);let tag;
- if(s.room<=8)tag='NEAR THE GOAL: QUICK BREAKS, NO WASTED DEPTH';
+ if(s.room<=8)tag='Near the goal: quick breaks, no wasted depth';
  else if(s.back&&f.quick>=2)tag='BACKED UP: QUICK RELEASE, NO SACK';
- else if(s.trail&&s.diff<=-9&&f.deep>=1)tag='FAR BEHIND: DEEP ROUTES FOR BIG YARDS';
- else if(s.trail&&f.side>=2)tag='NEED THE CLOCK: SIDELINE ROUTES STOP IT';
- else if(s.lead&&f.mid>=3)tag='AHEAD: CATCHES IN BOUNDS RUN THE CLOCK';
+ else if(s.trail&&s.diff<=-9&&f.deep>=1)tag='Far behind: deep routes for big yards';
+ else if(s.trail&&f.side>=2)tag='Need the clock: sideline routes stop it';
+ else if(s.lead&&f.mid>=3)tag='Ahead: catches in bounds run the clock';
  else if(s.need<=3)tag=dn+': QUICK THROWS FOR THE FIRST';
- else if(s.down===1&&s.need>=10&&f.bands>=3)tag='FIRST DOWN: SHORT, MID AND DEEP OPTIONS';
+ else if(s.down===1&&s.need>=10&&f.bands>=3)tag='First down: short, mid and deep options';
  else if(s.need<=12&&c.fit>=2)tag=dn+': '+c.fit+' ROUTES BREAK AT THE STICKS';
  else if(s.need>12&&c.fit>=2)tag=dn+': '+c.fit+' ROUTES RUN PAST THE STICKS';
  else tag='BALANCED CALL FOR THIS SPOT';
@@ -209,7 +209,7 @@ function pcsDraw(){const e=$('pcs'),y=e.scrollTop,cp=callPlay(),cur=cp?S.plays.i
  e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));e.scrollTop=y;nmFit(e)}
 function openCalls(){try{tutMove('calls')}catch(e){}
  if(!G||G.mode!=='presnap'||PC.on)return;   /* v3.80: an open sheet keeps its tab and the play you tapped (a second open, from a stray tap through to PLAYS, used to reset it to SUGGESTED) */
- PC.tab=callTab0();PC.sel=null;
+ PC.tab=callTab0();PC.sel=null;PC.sugK=null;
  callPlay();PC.on=true;pcsDraw();show('pcs')}
 function closeCalls(){PC.on=false;show(null)}
 function applyCall(keep){if(G&&G.mode==='presnap'){setRoutes(keep);alignDef();updCtl()}}
@@ -259,7 +259,7 @@ $('pcs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(b.dataset.a==='tab'){PC.tab=b.dataset.t==='STARTER'?'STARTER':'ALL';pcsDraw()}
  else if(b.dataset.pf!=null){pfTap(b.dataset.pf);pcsDraw()}
  else if(b.dataset.a==='callit'){const i=PC.sel;if(i!=null&&S.plays[i]){cdSet(i);closeCalls();applyCall()}}
- else if(b.dataset.g&&PC.sel!==+b.dataset.p){PC.sel=+b.dataset.p;pcsDraw();const t=$('pcs').querySelector('.pcstrip');if(t&&t.scrollIntoView)try{t.scrollIntoView({block:'nearest'})}catch(e){}}   /* v3.72: a tap in the full list shows the play's strip (CALL IT); a second tap on it calls it */
+   /* v4.28 (owner): ONE tap calls a play everywhere on the sheet (the v3.72 tap-then-CALL IT strip is gone) */
  else if(b.dataset.p!=null){cdSet(+b.dataset.p);closeCalls();applyCall()}});
 
 /* ----- v3.72 CLARITY: play descriptions and names that never break mid-word ----- */

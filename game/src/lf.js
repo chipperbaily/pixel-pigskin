@@ -38,7 +38,7 @@ function lfWhat(st,r){
  if(st==='fa')return r.state==='in'?(r.n?'WISH LIST OF '+r.n:'SIGNS NOBODY'):'NO WISH LIST YET';
  if(r.state==='none')return'NOTHING TO CUT';
  if(r.state==='in')return'CUTS '+r.n;
- return(r.bad?'THE CUT LIST DOES NOT FIT. ':'')+'MUST CUT '+r.sur}
+ return(r.bad?'The cut list does not fit. ':'')+'Must cut '+r.sur}
 function lfRows(){
  const es=S.lnk.es;if(!es||es.stage!==S.std.ph)return'';
  if(!es.rows.length)return`<div class="sm">${sc('NO TEAM BELONGS TO A PERSON YET: THE COMPUTER RUNS EVERY TEAM.')}</div>`;
@@ -47,10 +47,10 @@ function lfRows(){
 function lfStatus(){
  const L=S.std,k=S.lnk,st=L.ph,es=k.es&&k.es.stage===st?k.es:null,tot=es?es.rows.length:0,inn=es?es.rows.filter(r=>r.state==='in'||r.state==='none').length:0;
  let mine;
- if(st==='cut'&&!lfCutNeed())mine='YOUR ROSTER IS AT ITS SIZE. YOU HAVE NOTHING TO CUT.';
- else if(lfIn(st))mine=st==='dr'?(k.of.dr.length?`YOUR WISH LIST IS IN (${k.of.dr.length} PLAYERS).`:'YOUR ENTRY IS IN: THE COMPUTER PICKS FOR YOU EVERY TURN.'):st==='fa'?(k.of.fa.length?`YOUR WISH LIST IS IN (${k.of.fa.length} PLAYERS).`:'YOUR ENTRY IS IN: YOU SIGN NOBODY.'):`YOUR CUTS ARE IN (${k.of.cut.length} PLAYERS).`;
- else mine=`YOU HAVE NOT MADE YOUR ${st==='cut'?'CUTS':'ENTRY'} YET. THE ${lfWord[st]} STOPS AT YOUR TEAM UNTIL YOU DO, OR UNTIL THE COMMISSIONER USES AUTO FOR ANYONE WAITING.`;
- const all=es&&es.waiting===0,wait=lnIsCommish(S)?'':all?'ALL ENTRIES ARE IN. WAITING FOR THE COMMISSIONER TO RUN THE '+lfWord[st]+'.':'WAITING FOR '+(es?es.waiting:'THE OTHER')+' ENTR'+(es&&es.waiting===1?'Y':'IES')+' AND FOR THE COMMISSIONER.';
+ if(st==='cut'&&!lfCutNeed())mine='Your roster is at its size. You have nothing to cut.';
+ else if(lfIn(st))mine=st==='dr'?(k.of.dr.length?`Your wish list is in (${k.of.dr.length} players).`:'Your entry is in: the computer picks for you every turn.'):st==='fa'?(k.of.fa.length?`Your wish list is in (${k.of.fa.length} players).`:'Your entry is in: you sign nobody.'):`Your cuts are in (${k.of.cut.length} players).`;
+ else mine=`You have not made your ${st==='cut'?'CUTS':'ENTRY'} yet. The ${lfWord[st]} stops at your team until you do, or until the commissioner uses auto for anyone waiting.`;
+ const all=es&&es.waiting===0,wait=lnIsCommish(S)?'':all?'All entries are in. Waiting for the commissioner to run the '+lfWord[st]+'.':'Waiting for '+(es?es.waiting:'The other')+' entr'+(es&&es.waiting===1?'y':'ies')+' and for the commissioner.';
  const synced=`LAST SYNCED ${lnClock(k.lastSync)}${k.err?' - '+hmEsc(k.err):''}`;
  return`<div class="card hbw rrcard"><h3>${lfWord[st]} ENTRIES</h3><div class="sm" role="status">${sc(`${mine}`)}</div>
  ${es?`<div class="sm">${sc(`${inn} OF ${tot} ENTRIES ARE IN. ${wait}`)}</div>`:`<div class="sm">${sc(wait||'')}</div>`}
@@ -123,8 +123,8 @@ async function lfSave(patch,msg){
   if(S!==s)return;
   const o={};['dr','fa','cut'].forEach(f=>{if(of&&Array.isArray(of[f]))o[f]=of[f].slice()});k.of=o;
   if(k.es&&k.es.rows){const r=k.es.rows.find(x=>x.t===lfMe());if(r){const f=k.es.stage,had=r.state==='in',now=Array.isArray(o[f]);r.state=now?'in':r.state==='none'?'none':'waiting';r.n=now?o[f].length:0;r.bad=0;k.es.waiting=k.es.rows.filter(x=>x.state==='waiting').length;void had}}
-  save();LF.msg=msg||'SAVED TO THE CLOUD.'}
- catch(e){if(S!==s)return;LF.msg=lnKind(e)==='net'?'NO CONNECTION. YOUR ENTRY WAS NOT SAVED. TRY AGAIN WHEN YOU ARE ONLINE.':lnMsg(e)}
+  save();LF.msg=msg||'Saved to the cloud.'}
+ catch(e){if(S!==s)return;LF.msg=lnKind(e)==='net'?'No connection. Your entry was not saved. Try again when you are online.':lnMsg(e)}
  finally{LF.busy=false;if(S===s&&lfOn()){LF.keep=true;lfDraw()}}}
 /* ----- the commissioner's step ----- */
 async function lfStep(act,auto){
@@ -139,16 +139,16 @@ async function lfStep(act,auto){
   catch(e){
    if(S!==s)return;
    const kd=lnKind(e);
-   if(kd==='stale'||(e&&e.cloud&&e.kind==='stale')){await lnPull({force:true});LNA.msg='THE LEAGUE ALREADY MOVED ON: HQ OR ANOTHER DEVICE RAN THIS STEP FIRST. NOTHING WAS CHANGED. THIS PHONE HAS BEEN UPDATED.';return}
-   if(kd==='net'){const p=await lnPull();if(S!==s)return;LNA.msg=p.kind==='moved'||p.kind==='season'?'THE LEAGUE MOVED ON. THIS PHONE HAS BEEN UPDATED.':'NO CONNECTION. NOTHING WAS CHANGED. TRY AGAIN WHEN YOU ARE ONLINE.';return}
+   if(kd==='stale'||(e&&e.cloud&&e.kind==='stale')){await lnPull({force:true});LNA.msg='The league already moved on: HQ or another device ran this step first. Nothing was changed. This phone has been updated.';return}
+   if(kd==='net'){const p=await lnPull();if(S!==s)return;LNA.msg=p.kind==='moved'||p.kind==='season'?'The league moved on. This phone has been updated.':'No connection. Nothing was changed. Try again when you are online.';return}
    LNA.msg=lnMsg(e);return}
   if(S!==s)return;
   await lnPull({force:true,meta:r.meta});if(S!==s)return;
   const nm=i=>{const t=s.std.teams[i],p=k.es&&k.es.rows?k.es.rows.find(x=>x.t===i):null;return String((p&&p.pn)||(t&&t.nm)||'A TEAM').toUpperCase()},w=r.res&&r.res.pending&&r.res.pending[0];
-  const W={open:'THE DRAFT',dr:'THE DRAFT',fa:'FREE AGENCY',cut:'THE ROSTER CHECK'},nx={open:'THE DRAFT IS NEXT.',dr:'FREE AGENCY IS NEXT.',fa:'THE ROSTER CHECK IS NEXT.',cut:'SEASON '+s.std.ssn+' STARTS.'};
-  let label=r.stage==='open'?'THE OFFSEASON IS OPEN. '+nx.open:r.held?W[r.stage]+' STOPPED AT '+(w?nm(w.t):'A TEAM')+': NO '+(r.stage==='cut'?'CUT LIST':'WISH LIST')+' YET.'+(r.stage==='dr'&&r.res.picks?' '+r.res.picks.length+' PICKS WERE MADE.':''):W[r.stage]+' IS DONE. '+nx[r.stage];
+  const W={open:'THE DRAFT',dr:'THE DRAFT',fa:'FREE AGENCY',cut:'THE ROSTER CHECK'},nx={open:'The draft is next.',dr:'FREE AGENCY is next.',fa:'The ROSTER CHECK is next.',cut:'SEASON '+s.std.ssn+' STARTS.'};
+  let label=r.stage==='open'?'The offseason is open. '+nx.open:r.held?W[r.stage]+' stopped at '+(w?nm(w.t):'a team')+': no '+(r.stage==='cut'?'cut list':'wish list')+' yet.'+(r.stage==='dr'&&r.res.picks?' '+r.res.picks.length+' picks were made.':''):W[r.stage]+' is done. '+nx[r.stage];
   if(r.held&&k.es&&k.es.waiting>1)label+=' '+k.es.waiting+' TEAMS ARE WAITING.';
-  (r.ignored||[]).forEach(g=>{label+=' '+nm(g.t)+': THE CUT LIST DID NOT FIT, SO IT WAS NOT USED.'});
+  (r.ignored||[]).forEach(g=>{label+=' '+nm(g.t)+': the cut list did not fit, so it was not used.'});
   LNA.msg=label;LF.com=label;note=label}
  finally{LNA.busy=false;if(S===s){try{if(lfOn())lfDraw();else if(UI.scr==='ofs')renderHub();else lnRefresh()}catch(e){}if(note)notice(note)}}}
 /* ----- the depth chart (before game 1 only) ----- */
@@ -156,7 +156,7 @@ const lfDepthOK=()=>{
  if(!lfFull()||S.lnk.st)return false;const L=S.std,m=S.lnk.lastMeta||{};
  return L.ph==='reg'&&!L.wk&&!(L.res&&L.res.length)&&!L.po&&m.wk===0&&!(S.lnk.queue||[]).some(q=>q.k==='sub')};
 const lfDepthBtn=()=>lfDepthOK()?`<div class="row">${lnBtn('fdepth','DEPTH CHART','xs alt')}</div>`:'';
-function lfDepthOpen(){if(!lfDepthOK()){notice('THE DEPTH CHART CAN ONLY BE SET BEFORE GAME 1');return}LF.depth=true;LF.dc=null;LF.s=S;lfDepthDraw()}
+function lfDepthOpen(){if(!lfDepthOK()){notice('The depth chart can only be set before game 1');return}LF.depth=true;LF.dc=null;LF.s=S;lfDepthDraw()}
 function lfDepthDraw(){
  const L=S.std,t=lfMine(),cur=xoDcOf(t);if(!LF.dc)LF.dc=cur;const dc=LF.dc,ch=!xoDcSame(dc,cur),byId={};for(const p of t.ro)byId[p.id]=p;
  const grp=STD_POS.map(ps=>{const ids=dc[ps],ns=STD_NS[ps]||1;
@@ -170,7 +170,7 @@ function lfDepthDraw(){
  ${lfBar(`<button class="btn alt" data-lf="dback">BACK</button>${ch?lfBtn('dbest','BEST FIRST AGAIN','alt',LF.busy?'disabled':''):''}${lfBtn('dsave','SAVE MY ORDER','',ch&&!LF.busy?'':'disabled')}`)}`;
  const o=$('ofs'),keep=o.scrollTop,same=LF.keep;o.innerHTML=h;show('ofs');o.scrollTop=same?keep:0;LF.keep=false}
 async function lfDepthSave(){
- const s=S,k=s.lnk;if(LF.busy||!lfDepthOK()){notice('THE DEPTH CHART CAN ONLY BE SET BEFORE GAME 1');return}
+ const s=S,k=s.lnk;if(LF.busy||!lfDepthOK()){notice('The depth chart can only be set before game 1');return}
  const t=lfMine(),cur=xoDcOf(t),o={};for(const ps of STD_POS)if(LF.dc[ps].join()!==cur[ps].join())o[ps]=LF.dc[ps].slice();
  if(!Object.keys(o).length)return;
  LF.busy=true;LF.msg='SAVING...';LF.keep=true;lfDepthDraw();let out='ok';
@@ -188,16 +188,16 @@ async function lfDepthSave(){
     o[ps].forEach((id,i)=>{ro.find(p=>p.id===id).sl=i})}
    tx.set(lnPath.team(k.lg,k.idx),Object.assign({},cg.data,{ro:ro}))});
   if(S!==s)return;
-  if(out==='ok'){FULL.depthWith(s.std,[{t:lfMe(),order:o}]);stdSync(s);save();LF.dc=null;LF.msg='SAVED. YOUR DEPTH CHART IS IN THE CLOUD.'}
-  else{LF.msg=out==='late'?'THE SEASON HAS STARTED, SO THE DEPTH CHART IS LOCKED.':out==='stale'?'YOUR TEAM CHANGED IN THE CLOUD. TAP BACK AND SYNC NOW, THEN TRY AGAIN.':'THE CLOUD DID NOT TAKE IT ('+out+').'}}
- catch(e){if(S!==s)return;LF.msg=lnKind(e)==='net'?'NO CONNECTION. YOUR ORDER WAS NOT SAVED.':lnMsg(e)}
+  if(out==='ok'){FULL.depthWith(s.std,[{t:lfMe(),order:o}]);stdSync(s);save();LF.dc=null;LF.msg='Saved. Your depth chart is in the cloud.'}
+  else{LF.msg=out==='late'?'The season has started, so the depth chart is locked.':out==='stale'?'Your team changed in the cloud. Tap back and SYNC NOW, then try again.':'The cloud did not take it ('+out+').'}}
+ catch(e){if(S!==s)return;LF.msg=lnKind(e)==='net'?'No connection. Your order was not saved.':lnMsg(e)}
  finally{LF.busy=false;if(S===s&&LF.depth){LF.keep=true;lfDepthDraw()}}}
 /* ----- taps ----- */
 function lfTap(e){
  const b=e.target.closest('button');if(!b||b.disabled||!lfFull())return;const d=b.dataset,L=S.std,t=lfMine(),redraw=()=>{LF.keep=true;LF.depth&&!lfOn()?lfDepthDraw():lfDraw()};
  if(d.lf==='roster'){openRoster();return}
  if(d.lf==='sync'){if(LNK.busy||LF.busy)return;LNK.busy=true;LF.msg='';LF.keep=true;lfDraw();
-  lnPull({force:true}).then(r=>{LNK.busy=false;if(S&&lfOn()){LF.msg=r.kind==='err'?(r.err==='net'?'OFFLINE. YOUR LEAGUE IS KEPT ON THIS PHONE.':'SYNC FAILED.'):'UP TO DATE.';LF.keep=true;lfDraw()}else if(S&&S.lnk&&!LF.depth)renderHub()},()=>{LNK.busy=false});return}
+  lnPull({force:true}).then(r=>{LNK.busy=false;if(S&&lfOn()){LF.msg=r.kind==='err'?(r.err==='net'?'Offline. Your league is kept on this phone.':'SYNC FAILED.'):'UP TO DATE.';LF.keep=true;lfDraw()}else if(S&&S.lnk&&!LF.depth)renderHub()},()=>{LNK.busy=false});return}
  if(d.lf==='step'||d.lf==='stepauto'){lfStep('step',d.lf==='stepauto');return}
  if(d.lf==='dback'){LF.depth=false;LF.dc=null;LF.msg='';renderHub();return}
  if(d.lf==='dsave'){lfDepthSave();return}
@@ -208,12 +208,12 @@ function lfTap(e){
  if(d.lf==='more'){LF.n+=40;redraw();return}
  if(d.lf==='clear'){LF.sel=[];redraw();return}
  if(d.lff){LF.flt=d.lff;LF.n=30;redraw();return}
- if(d.lf==='undo'){lfSave({[st]:null},'YOUR ENTRY IS TAKEN BACK. THE STEP WAITS FOR YOU AGAIN.');LF.sel=[];return}
- if(d.lf==='pfm'){lfSave({dr:[]},'SAVED: THE COMPUTER PICKS FOR YOU EVERY TURN.');LF.sel=[];return}
+ if(d.lf==='undo'){lfSave({[st]:null},'Your entry is taken back. The step waits for you again.');LF.sel=[];return}
+ if(d.lf==='pfm'){lfSave({dr:[]},'Saved: the computer picks for you every turn.');LF.sel=[];return}
  if(d.lf==='savedr'){lfSave({dr:LF.sel.slice()});return}
- if(d.lf==='skip'){lfSave({fa:[]},'SAVED: YOU SIGN NOBODY.');LF.sel=[];return}
+ if(d.lf==='skip'){lfSave({fa:[]},'Saved: you sign nobody.');LF.sel=[];return}
  if(d.lf==='savefa'){lfSave({fa:LF.sel.slice()});return}
- if(d.lf==='autocut'){const ids=xoAutoCut(t);LF.sel=ids.slice();lfSave({cut:ids},'SAVED: THE TEAM NEEDS THESE PLAYERS LEAST.');return}
+ if(d.lf==='autocut'){const ids=xoAutoCut(t);LF.sel=ids.slice();lfSave({cut:ids},'Saved: the team needs these players least.');return}
  if(d.lf==='savecut'){if(LF.sel.length&&LNC.cutCheck(L,lfMe(),LF.sel).ok)lfSave({cut:LF.sel.slice()});else notice('CUT EXACTLY '+xoSurplus(t)+' PLAYERS');return}
  const wish=(id,max)=>{const i=LF.sel.indexOf(id);if(i>=0)LF.sel.splice(i,1);else if(LF.sel.length<max)LF.sel.push(id);else notice('YOUR LIST CAN HAVE UP TO '+max+' PLAYERS');redraw()};
  if(d.lp){if(kpOn()){LF.sel=LF.sel[0]===d.lp?[]:[d.lp];redraw();return}wish(d.lp,60);return}   /* v3.45 KEY PLAYERS: one first-round choice */

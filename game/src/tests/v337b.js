@@ -109,7 +109,7 @@ const SEED=`let k=7;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;ret
  const ps=await q.evaluate(()=>{const e=document.querySelector('#pzs');return{t:e.innerText,h:(e.innerText.match(/SETTINGS/g)||[]).length,tabs:[...e.querySelectorAll('[data-pzt]')].map(x=>x.textContent.trim())}});
  ok(ps.tabs.join()==='GAME,DISPLAY / SOUND,DEVICE'&&ps.h===1,'15: in-game MENU > SETTINGS has GAME / DISPLAY / DEVICE tabs and its heading once');
  ok(!/UPDATE SAVES/.test(ps.t),'15b: no UPDATE SAVES in the game menu with developer mode off');
- await q.evaluate(()=>[...document.querySelectorAll('#pzs button')].find(x=>x.textContent.trim()==='BACK').click());await q.waitForTimeout(200);
+ await q.evaluate(()=>document.getElementById('bMenu').click());   /* v4.28: SETTINGS has no bottom BACK; the header's MENU reads BACK */await q.waitForTimeout(200);
  await q.evaluate(()=>[...document.querySelectorAll('#gpz button')].find(x=>x.textContent.trim()==='LEAVE GAME').click());await q.waitForTimeout(400);
  const lv=await q.evaluate(()=>{const e=document.querySelector('#xp')||document.querySelector('#app .screen.on');const G=window.__pp.G();const qc=(e.innerText.match(/Q\d (\d+:\d\d)/)||[])[1];return{t:e.innerText,qc,ghq:document.getElementById('ghq').textContent,ght:document.getElementById('ght').textContent,over:[...e.querySelectorAll('.xps span')].map(x=>x.scrollWidth>x.parentElement.clientWidth+1)}});
  ok(!/SETTINGS|PLAY DETAIL|DEFENSE PLAYBOOK/i.test(lv.t.replace(/LEAVE THIS GAME\?/,'')),'16: the LEAVE THIS GAME? sheet has no SETTINGS list');

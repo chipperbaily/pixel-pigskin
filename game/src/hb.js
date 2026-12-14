@@ -1,7 +1,7 @@
 /* ---------- v2.05 UI step 5: the hub is the NEXT GAME screen (game card, PLAY/SIM, a short TO DO list, my division); the eight tiles are gone. UPGRADES is ONE screen (team ratings and players together). v1.91: the screens between games. The HUB is the main screen: team header with credits, the next game with a you-vs-them matchup, PLAY / SIM, and a menu of tiles.
    COACH ROOM (team upgrades) and SETTINGS now have a screen of their own; ROSTER, STATS, STANDINGS, PLAYBOOK and EXHIBITION already did. Same data and same saves as before:
    only the layout moved (the upgrade buttons keep data-up, the actions keep data-act). Used by both the league hub (lgHub) and the classic franchise hub (renderHub). ---------- */
-const HB_BL={rb:['RUN GAME','MORE YARDS AND BREAKAWAYS ON RUNS'],ol:['PASS PROTECTION','MORE TIME BEFORE THE RUSH GETS TO YOUR QB'],def:['DEFENSE','THE OPPONENT SCORES LESS WHEN THEY HAVE THE BALL']};
+const HB_BL={rb:['RUN GAME','MORE YARDS AND BREAKAWAYS ON RUNS'],ol:['PASS PROTECTION','More time before the rush gets to your QB'],def:['DEFENSE','The opponent scores less when they have the ball']};
 const hbOff=()=>{const r=S.r;return(r.qb+r.wr+r.rb+r.ol)/4};
 const hbRo=()=>{if(S.ro)return S.ro;const r=S.r;return{qb:{arm:r.qb,acc:r.qb},wr:[0,1,2].map(()=>({spd:r.wr,cat:r.wr})),te:{spd:r.wr,cat:r.wr},k:{acc:r.k,rng:r.k}}}; /* the same defaults as ensureRo, but it changes nothing */
 const hbBuy=()=>{const o=hbRo(),ok=(v,u)=>v<10&&S.credits>=upCost(v,u);return RK.filter(k=>ok(S.r[k],upUnit(k))&&(!S.std||stdCanUp('up',k))).length+ROS_DEF().reduce((n,c)=>n+c.st.filter(([p])=>ok(roGet(o,p))&&(!S.std||stdCanUp('ru',p))).length,0)}; /* v2.05: team ratings AND players: how many upgrades the credits can buy */

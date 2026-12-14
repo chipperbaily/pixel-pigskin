@@ -15,7 +15,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  ok(r1.btn&&r1.open,'1: TRAINING ROOM opens from EXHIBITION');
  await p.evaluate(()=>{document.querySelector('[data-trn="back"]').click()});
  const r2=await p.evaluate(async()=>{const pp=window.__pp;pp.HOME.tab='help';pp.renderHome();await new Promise(r=>setTimeout(r,100));const btn=document.querySelector('[data-trn="open"][data-from="hp"]');if(btn)btn.click();await new Promise(r=>setTimeout(r,100));
-  return{btn:!!btn,open:!!document.getElementById('trno'),defs:document.querySelectorAll('#trnD option').length,plays:document.querySelectorAll('#trnP option').length}});
+  return{btn:!!btn,open:!!document.getElementById('trno'),defs:document.querySelectorAll('#trnD option').length,plays:(()=>{const b=document.querySelector('#trno [data-trn="pick"]');if(!b)return 0;b.click();const n=document.querySelectorAll('#trno [data-trn="pl"]').length;document.querySelector('#trno [data-trn="pickx"]').click();return n})()}   /* v4.28: YOUR PLAY is picked from the playbook diagrams */});
  ok(r2.btn&&r2.open&&r2.defs===16&&r2.plays>5,'2: and from HOW TO PLAY; THEIR DEFENSE lists the BASIC 15 + RANDOM ('+r2.defs+'), YOUR PLAY your book + SUGGESTED ('+r2.plays+')');
  /* 3. run with VARY ON: pick COVER 2 and a pass play, spot OWN 25 */
  const go=async(o)=>p.evaluate(async(o)=>{const pp=window.__pp,T=pp.TRN;Object.assign(T,o);pp.trnOpen(T.from);document.querySelector('[data-trn="go"]').click();
@@ -26,7 +26,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  const m3=await go({play:'CORNER POST',def:'c2',vary:true,spot:'25',flip:false});
  const on=[];for(let i=0;i<3;i++){on.push(await snapOnce());if(process.env.DBG)console.log(JSON.stringify(on[on.length-1]).slice(0,300));await p.evaluate(()=>{document.querySelector('[data-trn="again"]').click()});await W(60);await p.evaluate(()=>{const pp=window.__pp;let g=0;while(pp.G().mode!=='presnap'&&g++<100)pp.update(.1)})}
  const sameSpot=on.every(s=>s.los===25&&s.down===1&&s.fd===35);
- ok(m3==='presnap'&&sameSpot&&on.every(s=>s.mode==='trnw'&&/AGAIN/.test(s.bar)&&/CHANGE/.test(s.bar)&&/DONE/.test(s.bar)),'3: VARY ON: 3 snaps from OWN 25, 1st & 10 each time, and the tips bar with AGAIN / CHANGE / DONE after each');
+ ok(m3==='presnap'&&sameSpot&&on.every(s=>s.mode==='trnw'&&/AGAIN/.test(s.bar)&&/BACK TO TRAINING ROOM/.test(s.bar)&&/DONE/.test(s.bar)),'3: VARY ON: 3 snaps from OWN 25, 1st & 10 each time, and the tips bar with AGAIN / CHANGE / DONE after each');
  ok(on.every(s=>['c2','t2','c2t','tampa'].includes(s.def)||/^c2|^t2/.test(s.def||''))&&on.every(s=>/TRAINING · CORNER POST vs /.test(s.top)&&s.call==='CORNER POST'),'4: the top line names the play and the defense; the chosen play is called every snap ('+on.map(s=>s.def+'/'+s.look).join(' ')+')');
  ok(on.every(s=>s.me===0&&s.op===0)&&on.some(s=>s.bar.split('\n').length>=2),'5: no score; tips have 2+ lines: '+on[0].bar.replace(/\n/g,' | ').slice(0,160));
  /* 6. VARY OFF: same look and alignment each snap */

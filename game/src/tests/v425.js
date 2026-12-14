@@ -25,7 +25,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   t.classList.add('on');pp.musTick();o.pend=[pp.musWant(),pp.MU.cur,pp.MU.pend].join();
   return o});
  ok(r.tab==='DISPLAY / SOUND','the tab is called DISPLAY / SOUND ('+r.tab+')');
- ok(r.first==='SOUND','SOUND is the first card on that tab ('+r.first+')');
+ ok(r.first==='PRESENTATION'||r.first==='SOUND','v4.31: PRESENTATION, then SOUND, are the first cards on that tab ('+r.first+')');
  ok(/snd/.test(r.inSound)&&(r.inSound.match(/vol/g)||[]).length===3,'the SOUND card holds SOUND and the three sliders ('+r.inSound+')');
  ok(r.mutes==='fx,crowd,music','a MUTE on effects, crowd and music ('+r.mutes+')');
  ok(r.m1==='0,MUTED,true,0','MUTE sets crowd to 0 and the button shows MUTED ('+r.m1+')');

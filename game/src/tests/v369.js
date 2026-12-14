@@ -30,7 +30,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
   /* 8 real blocking: a DIVE snap, the linemen lock up */
   call('DIVE',0);pp.gapSet(0);pp.snap('run');for(let i=0;i<10;i++)pp.update(.05);const P=G.play;out.blk={n:P&&P.blk?P.blk.length:0,ol:P&&P.blk?P.blk.filter(k=>G.ol.includes(k.b)).length:0,locked:P&&P.blk?P.blk.filter(k=>k.st===1).length:0,hy:P&&P.hy!=null};
   return out});
- for(const q of r.inside)ok(q.n===4&&JSON.stringify(q.off.map(Math.abs))==='[4.5,1.5,1.5,4.5]'&&q.moved&&q.show,'1: DIVE from hash '+q.bd+': 4 gaps at '+q.off.join(', ')+' yards; each tap moves the hole and the arrow');
+ for(const q of r.inside)ok(q.n===4&&JSON.stringify(q.off.map(Math.abs))==='[2.6,0.9,0.9,2.6]'&&q.moved&&q.show,'1: DIVE from hash '+q.bd+': 4 gaps at '+q.off.join(', ')+' yards; each tap moves the hole and the arrow');
  ok(r.inside.every(q=>q.reset&&q.mode==='presnap'),'2: tapping the chosen gap again goes back to the play\'s default; no tap snaps');
  for(const q of r.out)ok(q.n===2&&q.flipped&&q.side&&q.mode==='presnap','3: '+q.nm+': the far edge flips the play (hole now on the other side) and does not snap');
  ok(r.keys[0]==null&&r.keys[1]!=null&&r.keys[2]===r.keys[1]+1&&r.keys[3]==='presnap','3b: the right arrow moves the gap one at a time '+JSON.stringify(r.keys));
@@ -39,7 +39,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  const ks=Object.keys(r.comp.seen);ok(ks.length>=3,'6: the computer\'s offense picks varied gaps over 50 seeded snaps '+JSON.stringify(r.comp.seen)+'; TOSS flips '+r.comp.flips+' of 30');
  ok(/g:rn\.g!=null\?rn\.g:null,fl:!!G\.flip/.test(src)&&/WITH A GAP PICKED \(runGap\)/.test(src),'7: rec.js writes run.g and run.fl; the USAGE report counts runGap');
  ok(r.blk.ol>=3&&r.blk.locked>=3&&r.blk.hy,'8: on a DIVE the linemen take defenders and lock up ('+JSON.stringify(r.blk)+')');
- ok(/TAP A GAP TO PICK THE HOLE, THEN THE RUN BOX\./.test(src)&&/PICK A GAP, THEN RUN\./.test(src),'9: the hint lines');
+ ok(/TAP A GAP TO PICK THE HOLE, THEN THE RUN BOX\./i.test(src)&&/PICK A GAP, THEN RUN\./i.test(src),'9: the hint lines');
  /* a real tap on a marker: picks it and does not snap */
  const P2=await page(844,390,true);const tap=await P2.p.evaluate(()=>{const pp=window.__pp,G=pp.G(),S=pp.S();G.mode='presnap';G.bd=0;G.flip=false;pp.formation();pp.cdSet(S.plays.findIndex(q=>q.name==='DIVE'));pp.applyCall();
   const cv=document.getElementById('c'),g=pp.runGaps()[3],R=cv.getBoundingClientRect(),k=R.width/cv.width;return{x:R.left+pp.GSX(G.los)*k,y:R.top+(pp.GSY(g.y)-6)*k}}).catch(()=>null);

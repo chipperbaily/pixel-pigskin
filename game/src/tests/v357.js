@@ -17,7 +17,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));const NEW='file:///home/claude/
    o[t]={groups:[...g.querySelectorAll('.stc')].map(c=>c.dataset.sg),over:[...g.querySelectorAll('.stc .stw:not(.acw) .spdn:not(.stfull):not(.lvwhat)')]   /* v3.71: the level's plain-words sentence is meant to be read in full */.filter(d=>d.scrollWidth>d.clientWidth+1||d.getClientRects().length>1).map(d=>d.textContent),
     tae:/Takes effect at once/i.test(g.textContent),per:/saved on this phone only/i.test(g.textContent),saved:/Saved on this device\./.test(g.textContent),
     seg2:[...g.querySelectorAll('.stw .row')].filter(r=>{const bs=[...r.querySelectorAll('button:not(.stI)')].filter(x=>x.getBoundingClientRect().width);return bs.length===2&&bs.every(x=>/^(ON|OFF)$/.test(x.textContent.replace(/[^A-Z]/g,'')))}).length,
-    tg:[...g.querySelectorAll('.tgl')].map(x=>Math.round(x.getBoundingClientRect().height)),
+    tg:[...g.querySelectorAll('.tgl')].filter(x=>x.closest('.stw')&&getComputedStyle(x.closest('.stw')).display!=='none').map(x=>Math.round(x.getBoundingClientRect().height)),   /* v4.31: rows hidden by PRESENTATION FULL are skipped */
     caps:[...g.querySelectorAll('.stl')].map(x=>x.textContent).filter(x=>/[A-Z]{2,}/.test(x.replace(/\b(AI|MENU)\b/g,''))),
     order:(()=>{const row=g.querySelector('[data-hs="del"]');if(!row)return null;const bs=[...row.parentNode.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width);return{last:bs[bs.length-1]===row,red:row.classList.contains('dgr')}})()}}
    pp.hsSetTab('lg');await new Promise(r=>setTimeout(r,150));document.querySelector('#gset [data-hs="del"]').click();await new Promise(r=>setTimeout(r,150));o.sure=/SURE\? DELETE/.test(document.getElementById('gset').textContent)&&!!pp.S();

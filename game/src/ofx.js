@@ -46,25 +46,28 @@ function ofxGroups(inGame){const used=new Set(),out=[];   /* inGame: the call sh
  const lib=new Set(NFLC.map(p=>p.name)),oth=[],mine=[];S.plays.forEach((p,i)=>{if(used.has(i)||!p)return;(lib.has(p.name)&&!(typeof pbMine==='function'&&pbMine(p))?oth:mine).push(i)});
  if(oth.length)out.push(['OTHER',oth]);if(mine.length)out.push(['MY PLAYS',mine]);return out}
 /* the switch (BOOK > OFFENSE, CALL A PLAY) and the settings row */
-function ofxSwitch(){const lv=ofxLv();return`<div class="ofxs dfxs" role="group" aria-label="OFFENSE PLAYBOOK">${OFX_LV.map(v=>`<button type="button" class="btn xs ${lv===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${lv===v}">${v==='BASIC'?'BASIC 16':v}</button>`).join('')}</div>`}
-function ofxRow(){const lv=ofxLv();return stRow('ofxw','OFFENSE PLAYBOOK',OFX_LV.map(v=>`<button class="btn xs ${lv===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${lv===v}">${v==='BASIC'?'BASIC 16':v}</button>`).join(''),'SIMPLE: THE STARTER PLAYS. BASIC: 16 CONCEPTS, EACH WITH A FEW FORMATIONS. ADVANCED: EVERY PLAY, GROUPED BY CONCEPT, WITH THE DESIGNER.')}
+function ofxSwitch(){const lv=ofxLv();return`<div class="ofxs dfxs" role="group" aria-label="OFFENSE PLAYBOOK">${OFX_LV.map(v=>`<button type="button" class="btn xs ${lv===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${lv===v}">${v}</button>`).join('')}</div>`}
+function ofxRow(){const lv=ofxLv();return stRow('ofxw','OFFENSE PLAYBOOK',OFX_LV.map(v=>`<button class="btn xs ${lv===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${lv===v}">${v}</button>`).join(''),'Simple: the starter plays. Basic: 16 concept cards, each with a few formations. Advanced: every play, grouped by concept, with the designer.')}
 function ofxRedraw(){try{document.querySelectorAll('[data-ofx]').forEach(b=>{const v=b.dataset.ofx===ofxLv();b.classList.toggle('sel',v);b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}
  try{if(PC.on)pcsDraw()}catch(e){}try{if(UI.scr==='book')boRe()}catch(e){}}
 /* the tip, once, at BASIC or ADVANCED */
 function ofxTipHtml(){try{if(ofxLv()==='SIMPLE'||lsGet(OFX_TIP)==='1')return'';lsSet(OFX_TIP,'1');return`<p class="sm ofxtip">${sc('PLAYS ARE GROUPED BY WHAT THEY DO. TAP i TO SEE WHAT EACH ONE BEATS.')}</p>`}catch(e){return''}}
 /* one card (call sheet: data-p calls it; book: data-bp selects it) */
-function ofxCardHtml(c,cur,mode,sel){const n=ofxCur(c),i=ofxIdx(n),st=ofxStrip(c),lbl=[],seen={};
+/* v4.28 (owner): the card IS the diagram, the name on top, the i in its corner, the formations on ONE line under it in short form; every card the same size */
+const OFX_AB={'DBL WING':'DBLW',SPLIT:'SPLT',TIGHT:'TGHT',EMPTY:'EMPT',TRIPS:'TRPS',BUNCH:'BNCH',STACK:'STK',WIDE:'WIDE',MAX:'MAX',TWINS:'TWNS',SPREAD:'SPRD',HEAVY:'HVY',WING:'WING',BASE:'BASE','2TE':'2TE'};
+const ofxAb=f=>OFX_AB[f]||String(f).slice(0,4);
+function ofxCardHtml(c,cur,mode,sel){const n=ofxCur(c),i=ofxIdx(n),st=ofxStrip(c),seen={},k={};
  st.forEach(x=>{const f=ofxForm(x);seen[f]=(seen[f]||0)+1});
- const strip=st.length>1?`<div class="ofst" role="group" aria-label="${hmEsc(c.k)} formations">${st.map(x=>{const f=ofxForm(x),t=seen[f]>1?x:f;return`<button type="button" class="btn xs ${x===n?'sel':'alt'}" data-ofs="${hmEsc(c.k)}|${hmEsc(x)}" aria-pressed="${x===n}">${hmEsc(t)}</button>`}).join('')}</div>`:'';
- const act=mode==='book'?`data-bp="${i}" aria-pressed="${i===sel}"`:`data-p="${i}" data-g="1" aria-pressed="${i===sel}"`;
- return`<div class="ofc"><button type="button" class="btn alt pc ofb${cur===i?' on':''}${sel===i?' sel':''}" ${act}><canvas width="100" height="76" data-ofi-c="${i}" aria-hidden="true"></canvas><span class="oft"><b>${hmEsc(c.k)}</b><span class="ofw">${hmEsc(c.what)}</span><span class="ofn">${hmEsc(n)} · ${c.tag}</span></span></button><button type="button" class="dci ofi" data-ofi="${hmEsc(c.k)}" aria-label="${hmEsc(c.k)}: what it does"><i aria-hidden="true">i</i></button>${strip}</div>`}
+ const strip=st.length>1?`<div class="ofst" role="group" aria-label="${hmEsc(c.k)} formations">${st.map(x=>{const f=ofxForm(x);k[f]=(k[f]||0)+1;const t=ofxAb(f)+(seen[f]>1?k[f]:'');return`<button type="button" class="btn xs nock ${x===n?'sel':'alt'}" data-ofs="${hmEsc(c.k)}|${hmEsc(x)}" aria-pressed="${x===n}" aria-label="${hmEsc(x)}" title="${hmEsc(x)}">${hmEsc(t)}</button>`}).join('')}</div>`:`<div class="ofst ofst0"><span class="sm">${hmEsc(ofxAb(ofxForm(n)))}</span></div>`;
+ const act=mode==='book'?`data-bp="${i}" aria-pressed="${i===sel}"`:`data-p="${i}" aria-pressed="${cur===i}"`;
+ return`<div class="ofc"><button type="button" class="btn alt pc ofb${cur===i?' on':''}${sel===i?' sel':''}" ${act} aria-label="${hmEsc(c.k)}: ${hmEsc(n)}"><b class="ofk">${hmEsc(c.k)}</b><canvas width="100" height="76" data-ofi-c="${i}" aria-hidden="true"></canvas></button><button type="button" class="dci ofi" data-ofi="${hmEsc(c.k)}" aria-label="${hmEsc(c.k)}: what it does"><i aria-hidden="true">i</i></button>${strip}</div>`}
 /* CALL A PLAY at BASIC (cards) and ADVANCED (groups). Returns the sheet's middle part, or null for SIMPLE */
 function ofxSheet(cur){const lv=ofxLv();if(lv==='SIMPLE')return null;
  if(lv==='BASIC'){const cards=ofxCards(true);return`${ofxTipHtml()}<div class="ofgrid">${cards.map(c=>ofxCardHtml(c,cur,'call',PC.sel)).join('')}</div>`}
  return`${ofxTipHtml()}${ofxGroups(true).map(([h,L])=>`<h4 class="ofh">${hmEsc(h)}${OFF_CONCEPTS.some(c=>c.k===h)?` <button type="button" class="dci ofi" data-ofi="${hmEsc(h)}" aria-label="${hmEsc(h)}: what it does"><i aria-hidden="true">i</i></button>`:''}</h4><div class="pgrid">${L.map(i=>`<button class="btn alt pc ${cur===i?'on':''}${PC.sel===i?' sel':''}" data-p="${i}" data-g="1" aria-pressed="${PC.sel===i}"><canvas width="100" height="76" data-gi="${i}"></canvas><span>${pcNm(S.plays[i].name)}<small class="ofl"> ${ofxForm(S.plays[i].name)}</small></span></button>`).join('')}</div>`).join('')}`}
 /* BASIC's SUGGESTED: the top cards by their strip play's score */
 function ofxSug(cur){try{if(ofxLv()!=='BASIC'||window.__NOSUG||!G||G.dfo)return null;const cards=ofxCards(true),book=cards.map(c=>S.plays[ofxIdx(ofxCur(c))]).filter(Boolean);if(book.length<3)return null;
- const t=sugTop3(book);if(!t.length)return null;const pick=t.map(x=>cards.find(c=>ofxCur(c)===x.p.name)).filter(Boolean);
+ let pick;if(PC.sugK&&PC.sugG===G){pick=PC.sugK.map(k=>cards.find(c=>c.k===k)).filter(Boolean)}else{const t=sugTop3(book);if(!t.length)return null;pick=t.map(x=>cards.find(c=>ofxCur(c)===x.p.name)).filter(Boolean);PC.sugK=pick.map(c=>c.k);PC.sugG=G}   /* v4.28: the SUGGESTED cards keep their order while the sheet is open */
  return`<div class="sm sugs">${sc(sugLine())}</div><h4 class="sugh">SUGGESTED</h4><div class="ofgrid ofsug">${pick.map(c=>ofxCardHtml(c,cur,'call',PC.sel)).join('')}</div>`}catch(e){return null}}
 /* BOOK > OFFENSE at BASIC */
 function ofxBook(){return`${ofxTipHtml()}<div class="ofgrid">${ofxCards(false).map(c=>ofxCardHtml(c,-1,'book',BOK.sel)).join('')}</div>`}

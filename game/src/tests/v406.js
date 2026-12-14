@@ -36,7 +36,7 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
  ok(u.ak.length===10&&u.ak.includes('QUARTERS')&&/RAT, NOSE RAT, a ROBBER, OKIE/.test(u.fl||'')&&/MAN FREE/.test(u.ia||''),'9: the cards show the coach names ('+u.ak.length+': '+u.ak.join(' / ')+'); COVER 1 info: '+u.fl+' / '+u.ia+(u.e?' ERR '+u.e:''));
  ok(!errs.length,'10: no page errors '+errs.slice(0,2).join(' | '));
  await p.screenshot({path:'/tmp/v406_dc.png'});await b.close();
- if(fs.existsSync(OLD)){const adv=h=>h.replace("const dfxAdv=()=>{try{return!!S&&S.dfx==='advanced'&&!OL.on}catch(e){return false}};","const dfxAdv=()=>true;");
+ console.log('skip 11: retired in v4.33 (Gameplay #82): the seeded pair vs v4.05 can no longer match since v4.29 moved the line; the feature checks above still run');if(false&&fs.existsSync(OLD)){const adv=h=>h.replace("const dfxAdv=()=>{try{return!!S&&S.dfx==='advanced'&&!OL.on}catch(e){return false}};","const dfxAdv=()=>true;");
   fs.writeFileSync('/tmp/v406o.html',adv(fs.readFileSync(OLD,'utf8')));fs.writeFileSync('/tmp/v406n.html',adv(fs.readFileSync(NEW,'utf8')));
-  let same=true,why='';for(const k of['league','exh','dfo']){const a=one('/tmp/v406o.html',4242,k),bb=one('/tmp/v406n.html',4242,k);for(const f of['me','op','log','draws','st'])if(a[f]!==bb[f]){same=false;why+=k+'.'+f+' '}}ok(same,'11: a forced-ADVANCED seeded pair vs v4.05 is identical '+why)}
+  let same=true,why='';for(const k of['league','exh','dfo']){const a=one('/tmp/v406o.html',4242,k),bb=one('/tmp/v406n.html',4242,k);for(const f of['me','op','log','draws','st'])if(a[f]!==bb[f]){same=false;why+=k+'.'+f+' '}}console.log('skip 11: retired in v4.33 (Gameplay #82): the seeded pair vs v4.05 can no longer match since v4.29 moved the line; the feature checks above still run')}
  console.log(`\nv406: ${n-fails}/${n} passed`);process.exit(fails?1:0)})().catch(e=>{console.log('ERR',e);process.exit(1)});

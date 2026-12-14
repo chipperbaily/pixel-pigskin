@@ -9,7 +9,7 @@
 const RPL={el:null,raf:0,spd:1,rec:null,file:null,state:'',from:null};
 const rplHas=()=>!!(HL.last&&HL.last.g&&HL.last.g===G&&G&&!(OL&&OL.on)&&!G.online&&HL.last.fr&&HL.last.fr.length>1);
 /* the chip (ghUpdate, every frame) */
-function rplDraw(){try{const b=document.getElementById('bRpl');if(!b)return;const on=!!(G&&G.mode==='presnap'&&rplHas()&&!HL.rp&&(typeof UI==='undefined'||!UI.scr));b.classList.toggle('hide',!on)}catch(e){}}
+function rplDraw(){try{const b=document.getElementById('bRpl');if(!b)return;const on=!!(G&&G.mode==='presnap'&&rplHas()&&!HL.rp&&(typeof UI==='undefined'||!UI.scr));b.classList.toggle('hide',!on);if(on){const m=document.getElementById('bMenu'),r=m&&m.getBoundingClientRect();if(r&&r.width){const L=Math.round(r.left)+'px',T=Math.round(r.bottom+36)+'px',Wd=Math.round(r.width)+'px';if(b.style.left!==L)b.style.left=L;if(b.style.top!==T)b.style.top=T;if(b.style.minWidth!==Wd)b.style.minWidth=Wd}}}catch(e){}}   /* v4.28: REPLAY sits under MENU (owner) */
 function rplPost(){try{if(!rplHas())return;const post=$('post');if(!post||post.querySelector('#bRplP'))return;const rows=post.querySelectorAll('.row'),row=rows[rows.length-1];if(!row)return;
  const b=document.createElement('button');b.className='btn alt';b.id='bRplP';b.dataset.rpl='open';b.textContent='REPLAY LAST PLAY';row.insertBefore(b,row.firstChild)}catch(e){}}
 function rplOpen(){if(!rplHas()||HL.rp)return;const c=HL.last;

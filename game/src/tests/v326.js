@@ -16,7 +16,7 @@ function boot(index,seed,adv){const E=make({index}),{pp,w}=E;if(seed)seedRand(w,
  /* 2: cards, book, labels */
  pp.setDefcall(true);pp.dcAsk(false);const cards=[...doc.querySelectorAll('#dcs .dcx')];
  ok(cards.length===41&&!doc.querySelector('#dcs [data-dc="rat1"],#dcs [data-dc="c1rat"]')&&!!doc.querySelector('#dcs [data-dc="2mrat"]'),'2: CALL YOUR DEFENSE shows 41 cards, none of the two, 2-MAN RAT there ('+cards.length+')');
- ok(/ADVANCED 41/.test(doc.querySelector('#dcs .dfxs').textContent),'2: the switch reads ADVANCED 41');
+ ok(/ADVANCED/.test(doc.querySelector('#dcs .dfxs').textContent)&&!/ADVANCED \d/.test(doc.querySelector('#dcs .dfxs').textContent),'2: the switch reads ADVANCED (v4.31: no counts on the buttons; they are in the i)');
  pp.dcSelect('rat1');ok(pp.dc().sel!=='rat1','2: a card for rat1 cannot be selected');
  pp.openBook();pp.BOK.sub='bd';pp.boDraw();const bkc=doc.querySelectorAll('#book .bkd').length;
  ok(bkc===41&&!doc.querySelector('#book [data-dc="rat1"],#book [data-dc="c1rat"]')&&!/NOSE RAT|COVER 1 RAT/i.test(doc.getElementById('book').textContent)&&/2-MAN RAT/i.test(doc.getElementById('book').textContent),'2: BOOK > DEFENSE shows 41 cards, neither of the two, 2-MAN RAT there ('+bkc+')');

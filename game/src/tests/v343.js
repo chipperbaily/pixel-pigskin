@@ -17,7 +17,7 @@ function season(pp){const S=()=>pp.S();let g=0;while(S().phase==='reg'&&S().week
  ok(r.season===2,'2: the QUICK LEAGUE reaches season 2');
  ok(JSON.stringify(r.snap)===JSON.stringify(r.after),'3: aging OFF: my starters keep their ages and ratings (no upgrades bought)');
  ok(r.all.join()===r.all2.join(),'3b: aging OFF: nobody in the league retired or aged');
- ok(/^SEASON 2 · NO AGING IN THIS LEAGUE, YOUR ROSTER IS UNCHANGED\./.test(r.last),'4: the season-2 hub line: '+r.last)}
+ ok(/^SEASON 2 · NO AGING IN THIS LEAGUE, YOUR ROSTER IS UNCHANGED\./i.test(r.last),'4: the season-2 hub line: '+r.last)}
 {const {pp}=league(false,4);const L=pp.S().std;
  ok(!('age' in L.rules),'5: a FULL SEASON league with the defaults has no aging key (ON, as before)');
  const r=season(pp);const aged=r.after.filter((p,i)=>p[0]===r.snap[i][0]&&p[1]===r.snap[i][1]+1).length,gone=r.snap.filter(p=>!r.after.some(q=>q[0]===p[0])).length;

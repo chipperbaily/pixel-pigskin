@@ -78,6 +78,6 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 /* leaving the final screen: the highlights go */
 document.addEventListener('click',e=>{try{if(!HL.top.length)return;const b=e.target.closest&&e.target.closest('#post button');if(b&&!b.dataset.hl&&!b.dataset.rpl&&!b.dataset.rt&&!b.dataset.aws&&b.id!=='bRec'&&b.id!=='bRecSend'&&b.id!=='bBox')setTimeout(()=>{if(!$('post').classList.contains('on'))hlClear()},0)}catch(x){}});
 /* SETTINGS > DISPLAY */
-function hlRow(){const on=hlOn();return stRow('hlw','HIGHLIGHTS',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-hlo="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'KEEPS YOUR 3 BEST PLAYS TO WATCH AFTER THE GAME. OFF SAVES A LITTLE PHONE WORK.')}
+function hlRow(){const on=hlOn();return stRow('hlw','HIGHLIGHTS',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-hlo="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Keeps your 3 best plays to watch after the game. Off saves a little phone work.')}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hlo]');if(!b)return;const on=b.dataset.hlo==='1';lsSet(HL_K,on?'1':'0');if(!on){HL.cur=null;HL.top=[]}
  const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){}});

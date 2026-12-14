@@ -145,7 +145,7 @@ function musFan(k){try{if(muted||!musicOn())return false;const a=sndAC();if(!a||
   if(k==='champ'){chord(tE,C.map(x=>x+12),4*bt,.02,.7,3800);for(let i=0;i<12;i++)MD.s(tE+i*bt/4,.3+i*.05,.4);MD.c(tE+4*bt-.02,.8)}}
  MS=keep;MU.last='fan:'+k;try{sndDuck(k==='td'?3:k==='win'?6.5:10.5)}catch(e){}return true}   /* v4.21: the crowd bed and the loop dip under it */catch(e){return false}}
 /* SETTINGS > MUSIC: a slider since v4.21 (snd.js volRow; 0 = off), hidden while SOUND is OFF */
-function musRow(){return volRow('music','mzw','MUSIC','MENU MUSIC, A TITLE THEME, AND A FANFARE WHEN YOU SCORE OR WIN. 0 TURNS IT OFF.')}
+function musRow(){return volRow('music','mzw','MUSIC','MENU music, a title theme, and a fanfare when you score or win. 0 turns it off.')}
 function musSync(){crowdSync()}
 function musSet(on){volSet('music',on?(volGet('music')||VOL_MUSIC0):0);if(on){try{sndWake();musTick()}catch(e){}}}
 document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('[data-snd]')&&muted)musStop(.15)}catch(x){}});

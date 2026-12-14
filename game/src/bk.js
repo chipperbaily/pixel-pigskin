@@ -27,25 +27,25 @@ async function bkUnpack(text){
  try{
   text=String(text==null?'':text);
   const i=text.indexOf(BK_PRE);
-  if(i<0)return bkBad(/PPSAVE\d/.test(text)?'THIS BACKUP CODE IS FROM A DIFFERENT VERSION OF THE GAME.':'THAT IS NOT A PIXEL PIGSKIN BACKUP CODE. IT SHOULD START WITH PPSAVE1:');
+  if(i<0)return bkBad(/PPSAVE\d/.test(text)?'This backup code is from a different version of the game.':'That is not a Pixel Pigskin backup code. It should start with ppsave1:');
   const code=text.slice(i).match(/^\S*/)[0],p=code.split(':');
-  if(p.length<4||!p[3])return bkBad('THE CODE IS INCOMPLETE. COPY THE WHOLE CODE AND TRY AGAIN.');
-  if(p.length>4||(p[1]!=='g'&&p[1]!=='r')||!/^[A-Za-z0-9_-]+$/.test(p[3]))return bkBad('THE CODE IS DAMAGED. COPY IT AGAIN IN FULL.');
-  if(bkHash(p[3])!==p[2])return bkBad('THE CODE WAS CUT OFF OR CHANGED, SO IT DOES NOT MATCH ITS CHECKSUM. COPY IT AGAIN IN FULL.');
+  if(p.length<4||!p[3])return bkBad('The code is incomplete. Copy the whole code and try again.');
+  if(p.length>4||(p[1]!=='g'&&p[1]!=='r')||!/^[A-Za-z0-9_-]+$/.test(p[3]))return bkBad('The code is damaged. Copy it again in full.');
+  if(bkHash(p[3])!==p[2])return bkBad('The code was cut off or changed, so it does not match its checksum. Copy it again in full.');
   let bytes=bkUn64(p[3]);
-  if(p[1]==='g'){if(!bkCanZip())return bkBad('THIS BROWSER CANNOT OPEN COMPRESSED CODES. TRY A NEWER BROWSER.');bytes=await bkPipe(bytes,DecompressionStream,'gzip')}
+  if(p[1]==='g'){if(!bkCanZip())return bkBad('This browser cannot open compressed codes. Try a newer browser.');bytes=await bkPipe(bytes,DecompressionStream,'gzip')}
   const obj=JSON.parse(new TextDecoder().decode(bytes));
   const list=obj&&obj.ppBackup==='all'&&Array.isArray(obj.slots)?obj.slots:[obj];
-  if(!list.length)return bkBad('THIS BACKUP HAS NO LEAGUES IN IT.');
+  if(!list.length)return bkBad('This backup has no leagues in it.');
   const items=[];
   for(let d of list){
-   if(!d||typeof d!=='object')return bkBad('THE BACKUP DATA COULD NOT BE READ.');
-   if((+d.sv||0)>SAVE_VERSION)return bkBad('THIS BACKUP WAS MADE BY A NEWER VERSION OF THE GAME. UPDATE THE GAME FIRST.');
+   if(!d||typeof d!=='object')return bkBad('The backup data could not be read.');
+   if((+d.sv||0)>SAVE_VERSION)return bkBad('This backup was made by a newer version of the game. Update the game first.');
    d=migrate(d);
-   if(!bkShape(d))return bkBad('THIS CODE OPENED, BUT IT IS NOT A COMPLETE LEAGUE (TEAMS, SEASON OR YOUR TEAM IS MISSING).');
+   if(!bkShape(d))return bkBad('This code opened, but it is not a complete league (teams, season or your team is missing).');
    items.push({obj:d,info:bkInfo(d)})}
   return{ok:true,items,playbook:obj&&obj.ppBackup==='all'&&Array.isArray(obj.playbook)?obj.playbook:null}
- }catch(e){return bkBad('THE CODE COULD NOT BE READ. IT MAY BE DAMAGED OR CUT OFF. COPY IT AGAIN IN FULL.')}}
+ }catch(e){return bkBad('The code could not be read. It may be damaged or cut off. Copy it again in full.')}}
 /* export: one league slot, or every slot ('all') in one code */
 async function exportCode(id,opts){
  opts=opts||{};
@@ -63,10 +63,10 @@ function bkCommit(items,pbk){
    taken.add(n);if(d.std)d.std.nm=n;else if(d.lg)d.lg.name=n;else d.name=n;
    d.id=id;
    try{pbMerge(d.plays);if(pbk)pbMerge(pbk);pbk=null}catch(e){}   /* v2.53: the plays of an imported league join the one playbook (same name and routes = one play; same name, other routes = both) */
-   if(!writeSlot(d))return{ok:false,msg:"COULDN'T SAVE THE LEAGUE (STORAGE MAY BE FULL). NOTHING EXISTING WAS CHANGED.",ids,names};
+   if(!writeSlot(d))return{ok:false,msg:"Couldn't save the league (storage may be full). Nothing existing was changed.",ids,names};
    ids.push(id);names.push(n)}
   return{ok:true,ids,names}
- }catch(e){return{ok:false,msg:"COULDN'T SAVE THE LEAGUE. NOTHING EXISTING WAS CHANGED.",ids,names}}}
+ }catch(e){return{ok:false,msg:"Couldn't save the league. Nothing existing was changed.",ids,names}}}
 async function importCode(text){
  const r=await bkUnpack(text);if(!r.ok)return r;
  const c=bkCommit(r.items,r.playbook);if(c.ok){try{if(typeof HOME!=='undefined'&&$('menu').classList.contains('on'))renderHome()}catch(e){}}return c}
@@ -92,21 +92,21 @@ async function bkOpenExport(id){
   BK.code=code;
   bkSet('bkst','CODE READY - '+code.length+' CHARACTERS ('+(code.charAt(8)==='g'?'COMPRESSED':'NOT COMPRESSED')+')');
   document.querySelectorAll('#bk [data-bk=copy],#bk [data-bk=share],#bk [data-bk=file]').forEach(b=>b.disabled=false)
- }catch(x){bkSet('bkst',"COULDN'T BUILD THE CODE. "+(x&&x.message?x.message:''))}}
+ }catch(x){bkSet('bkst',"Couldn't build the code. "+(x&&x.message?x.message:''))}}
 const bkDone=()=>bkMark(BK.id==='all'?'all':[BK.id]);
 async function bkCopy(){
  const c=BK.code,b=document.querySelector('#bk [data-bk=copy]');if(!c)return;
  const fallback=()=>{const t=$('bkbox');if(!t)return;t.style.display='block';t.value=c;t.focus();t.select();try{t.setSelectionRange(0,c.length)}catch(e){}
   let done=false;try{done=document.execCommand&&document.execCommand('copy')}catch(e){}
   if(done){bkDone();bkSet('bkst','COPIED');if(b){b.textContent='COPIED';setTimeout(()=>{b.textContent='COPY CODE'},2000)}}
-  else{bkDone();bkSet('bkst','COPY WAS BLOCKED. THE CODE IS SELECTED BELOW: PRESS AND HOLD, THEN COPY.')}};
+  else{bkDone();bkSet('bkst','Copy was blocked. The code is selected below: press and hold, then copy.')}};
  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(c);bkDone();bkSet('bkst','COPIED');if(b){b.textContent='COPIED';setTimeout(()=>{b.textContent='COPY CODE'},2000)};return}}catch(e){}
  fallback()}
-async function bkShare(){try{await navigator.share({title:'Pixel Pigskin backup',text:BK.code});bkDone();bkSet('bkst','SHARED')}catch(e){if(!e||e.name!=='AbortError')bkSet('bkst','SHARING FAILED. USE COPY CODE OR SAVE FILE.')}}
+async function bkShare(){try{await navigator.share({title:'Pixel Pigskin backup',text:BK.code});bkDone();bkSet('bkst','SHARED')}catch(e){if(!e||e.name!=='AbortError')bkSet('bkst','Sharing failed. Use COPY CODE or SAVE FILE.')}}
 function bkFile(){try{
  const ix=rdIdx(),e=ix.find(x=>x.id===BK.id),nm=BK.id==='all'?'all-leagues':String(e?e.name:'league').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||'league';
  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([BK.code],{type:'text/plain'}));a.href=u;a.download='pixel-pigskin-'+nm+'.txt';a.style.display='none';document.body.appendChild(a);a.click();
- setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1500);bkDone();bkSet('bkst','FILE SAVED')}catch(x){bkSet('bkst',"COULDN'T SAVE THE FILE. USE COPY CODE.")}}
+ setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1500);bkDone();bkSet('bkst','FILE SAVED')}catch(x){bkSet('bkst',"Couldn't save the file. Use COPY CODE.")}}
 function bkOpenImport(){
  BK.mode='import';BK.items=null;BK.seq++;
  bkPanel(`<h1 class="mh">OPEN A BACKUP FILE</h1><div class="sm">${sc(devOn()?`CHOOSE A SAVED FILE, OR PASTE AN OLD BACKUP CODE BELOW (DEVELOPER)`:`CHOOSE A BACKUP FILE YOU SAVED`)}</div>
@@ -114,7 +114,7 @@ function bkOpenImport(){
  <div class="row"><label class="btn alt">CHOOSE FILE<input type="file" id="bkfile" accept=".txt,text/plain" style="display:none"></label></div>
  <div class="sm" id="bkprev"></div>
  <div class="row"><button class="btn" data-bk="doimport" id="bkgo" disabled>IMPORT</button><button class="btn alt" data-bk="close">CLOSE</button></div>`);
- $('bkfile').onchange=async ev=>{try{const f=ev.target.files&&ev.target.files[0];if(!f)return;const t=await f.text();if(!String(t||'').trim()){$('bkin').value='';bkPrev('THAT FILE IS EMPTY.',false);return}$('bkin').value=t;bkCheck()}catch(e){bkPrev('COULDN\'T READ THAT FILE.',false)}}}
+ $('bkfile').onchange=async ev=>{try{const f=ev.target.files&&ev.target.files[0];if(!f)return;const t=await f.text();if(!String(t||'').trim()){$('bkin').value='';bkPrev('That file is empty.',false);return}$('bkin').value=t;bkCheck()}catch(e){bkPrev('Couldn\'t read that file.',false)}}}
 function bkPrev(msg,good){const p=$('bkprev'),g=$('bkgo');if(p){p.textContent=sc(msg).replace(/ppsave1/gi,'PPSAVE1');p.style.color=good?'#7dff9a':'#ffd400'}if(g)g.disabled=!good}
 let bkTimer=0;
 function bkInput(e){if(e.target&&e.target.id==='bkin'){clearTimeout(bkTimer);bkTimer=setTimeout(bkCheck,250)}}
@@ -132,7 +132,7 @@ async function bkCheck(){
 function bkDup(items){try{const ix=rdIdx(),U=v=>String(v||'').toUpperCase();return items.some(it=>{const i=it.info||{};return ix.some(e=>U(e.team)===U(i.team)&&U(e.name)===U(i.name)&&+e.season===+i.season)})}catch(e){return false}}
 function bkDoImport(){
  if(!BK.items)return;
- if(!BK.dupOk&&bkDup(BK.items)){BK.dupOk=1;bkPrev('YOU ALREADY HAVE THIS LEAGUE. IMPORT A SECOND COPY?',true);const g=$('bkgo');if(g)g.textContent='IMPORT A SECOND COPY';return}   /* v3.60 */
+ if(!BK.dupOk&&bkDup(BK.items)){BK.dupOk=1;bkPrev('You already have this league. IMPORT a second copy?',true);const g=$('bkgo');if(g)g.textContent='IMPORT A SECOND COPY';return}   /* v3.60 */
  BK.dupOk=0;const c=bkCommit(BK.items);
  if(!c.ok){bkPrev(c.msg,false);return}
  BK.items=null;notice('IMPORTED '+c.names.join(', ').slice(0,40));bkClose()}

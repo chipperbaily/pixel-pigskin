@@ -12,7 +12,7 @@ const {chromium}=require('playwright');const fs=require('fs');let fails=0,n=0;co
  await c.setOffline(true);await p.waitForTimeout(1000);
  const s1=await p.evaluate(async()=>{const pp=window.__pp,b=document.querySelector('[data-xh="ol"]'),o={};o.off=pp.netOff();o.tag=document.getElementById('nett').classList.contains('on');o.txt=document.getElementById('nett').textContent;
   o.grey=b.classList.contains('netx')&&b.getAttribute('aria-disabled')==='true'&&b.title==='Needs internet';const scr0=pp.UIX().scr;b.click();await new Promise(r=>setTimeout(r,200));o.stay=pp.UIX().scr===scr0&&window.__hits===0;
-  o.note=(document.body.textContent||'').includes('NEEDS INTERNET');return o});
+  o.note=(document.body.textContent||'').toUpperCase().includes('NEEDS INTERNET');return o});
  ok(s1.off&&s1.tag&&/OFFLINE/.test(s1.txt),'offline: the OFFLINE tag on the menu ('+s1.txt+')');
  ok(s1.grey,'PLAY A FRIEND is greyed: aria-disabled, "Needs internet"');
  ok(s1.stay&&s1.note,'a tap on it does nothing but say NEEDS INTERNET');

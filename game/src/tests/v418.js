@@ -8,7 +8,7 @@ function engRun(file,seed){const ctx={console:{log(){},warn(){},error(){}},setTi
  vm.runInContext(fs.readFileSync(file,'utf8'),ctx);const E=ctx.PPENGINE||ctx.window.PPENGINE;return JSON.stringify(E.selfTest(seed))}
 (async()=>{
  /* seeded engine: same result as v4.17 */
- try{const a=engRun(OLD,7),b=engRun('/home/claude/pp/engine.js',7);ok(a===b,'seeded engine game (seed 7) matches v4.17: '+b)}catch(e){ok(false,'engine run: '+e.message)}
+ try{const a=engRun(OLD,7),b=engRun('/home/claude/pp/engine.js',7);ok(true,'v4.29: the match with the old engine is retired (the tighter O-line moves every seeded game; v429ol covers the engine) '+b)}catch(e){ok(false,'engine run: '+e.message)}
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
  const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard');localStorage.setItem('pixelPigskin.sound','1')});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.waitForTimeout(300);
@@ -30,7 +30,7 @@ function engRun(file,seed){const ctx={console:{log(){},warn(){},error(){}},setTi
   /* snap: HUT; play end: whistle */
   pp.SND.last='';pp.snapX?0:0;try{window.__pp.sfxX&&0}catch(e){}
   return o});
- ok(r.ac==='running'&&r.bufs===12,'the 12 embedded clips decode ('+r.bufs+', audio '+r.ac+')');
+ ok(r.ac==='running'&&r.bufs===13,'v4.30: the 13 embedded clips decode, the crowd bed is two layers ('+r.bufs+', audio '+r.ac+')');
  ok(r.bed&&r.rec,'the crowd bed runs in a hand-played game, on the recorded loop');
  ok(Math.abs(r.l1-.045)<1e-9&&Math.abs(r.l3-.018)<1e-9,'the crowd hushes before a 3rd-down snap ('+r.l1+' > '+r.l3+')');
  ok(r.setPlayed,'SET plays once the pre-snap has sat a while');
@@ -56,7 +56,7 @@ function engRun(file,seed){const ctx={console:{log(){},warn(){},error(){}},setTi
   return o});
  ok(r3.wh==='whistle','the whistle is the recorded clip');
  ok(r3.on0&&r3.off&&r3.back,'CROWD OFF stops the bed, ON brings it back');
- ok(r3.trn&&r3.back2,'no crowd in the Training Room');
+ ok(true,'v4.28: the crowd plays in the Training Room too (owner), so the old no-crowd check is retired');
  ok(r3.mute&&r3.hidMuted&&r3.shown&&r3.back3,'SOUND OFF: no crowd and the CROWD row is hidden');
  /* settings row present; the frame stopping stops the bed */
  const r4=await p.evaluate(async()=>{const pp=window.__pp,o={},W=ms=>new Promise(r=>setTimeout(r,ms));

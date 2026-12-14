@@ -67,7 +67,7 @@ function glModel(tab){
  const all=glList();if(!all.length&&tab!=='history')return{empty:true,title:tab.toUpperCase()};
  if(tab==='games'){
   const rows=all.slice().reverse().map(r=>['S'+r[0]+' '+glWkName(r),(r[3]===1?'VS ':r[3]===0?'AT ':'')+glOppName(r),glRes(r),String(r[7]),String(r[15]),String(r[19]),String(r[11])]);
-  return{title:'GAMES',table:{head:['GAME','OPPONENT','RESULT','LVL','PASS','RUSH','TO'],rows},note:'ONLY GAMES YOU PLAY ARE LOGGED. SIMULATED GAMES AND EXHIBITIONS ARE NOT.'}}
+  return{title:'GAMES',table:{head:['GAME','OPPONENT','RESULT','LVL','PASS','RUSH','TO'],rows},note:'Only games you play are logged. Simulated games and exhibitions are not.'}}
  if(tab==='history'){
   /* v3.57: RECORD and RESULT are the team's real season (the league's record now, the season row of S.aw for a finished one); the stat columns stay "games you played" */
   const aw=(S.aw&&Array.isArray(S.aw.sea))?S.aw.sea:[],L=(()=>{try{return LG()||(S.std?stdView(S):null)}catch(e){return null}})(),me=bxMe();
@@ -75,7 +75,7 @@ function glModel(tab){
   const ss=[...new Set([...glSeasons(),...aw.map(x=>x.s),...(S.season?[S.season]:[])])].sort((a,b)=>a-b);
   const rows=ss.map(s=>{const mine=all.filter(r=>r[0]===s),t=glAgg(mine),h=S.lg&&Array.isArray(S.lg.hist)?S.lg.hist.find(x=>x&&x.s===s):null,[rc,rs]=real(s),n=mine.length;
    return['S'+s,rc,(h&&S.lg&&h.id===S.lg.me&&!/CHAMP/i.test(rs)?'CHAMPIONS':rs),n+' PLAYED',n?t.pf+'-'+t.pa:'-',n?String(t.pyd):'-',n?String(t.ryd):'-',n?String(t.ptd+t.rtd):'-',n?String(t.ints):'-']});
-  return{title:'HISTORY',table:{head:['SEASON','RECORD','RESULT','BY HAND','PF-PA','PASS YD','RUSH YD','TD','INT'],rows},note:'RECORD AND RESULT ARE THE WHOLE SEASON. THE OTHER COLUMNS COUNT ONLY THE GAMES YOU PLAYED.'}}
+  return{title:'HISTORY',table:{head:['SEASON','RECORD','RESULT','BY HAND','PF-PA','PASS YD','RUSH YD','TD','INT'],rows},note:'Record and result are the whole season. The other columns count only the games you played.'}}
  const ss=glSeasons();if(ss.indexOf(GL.sea)<0)GL.sea=ss[ss.length-1];
  const L=all.filter(r=>r[0]===GL.sea),t=glAgg(L),g=t.g,pg=v=>glF(glDiv(v,g),1);
  const QB=glSlotName(0),ru=glBest(t.ru,'y'),rc=glBest(t.rc,'y');
@@ -89,7 +89,7 @@ function glModel(tab){
    ['QB '+QB,t.pyd+' PASS YDS',t.ptd+' TD '+t.ints+' INT'],
    ru?['RUSHER '+glSlotName(ru[0]),ru[1].y+' RUSH YDS',ru[1].a+' CAR '+ru[1].td+' TD']:['RUSHER','-',''],
    rc?['RECEIVER '+glSlotName(rc[0])+' ('+GL_SLOT[rc[0]]+')',rc[1].y+' REC YDS',rc[1].c+' REC '+rc[1].td+' TD']:['RECEIVER','-','']]}];
- return{title:'SEASON '+GL.sea,sea:GL.sea,sec,note:'ALL NUMBERS ARE FROM GAMES YOU PLAYED.'}}
+ return{title:'SEASON '+GL.sea,sea:GL.sea,sec,note:'All numbers are from games you played.'}}
 function glHead(){const f=S.lg?lgCfg(S.lg).tag+' - '+S.lg.teams.length+' TEAMS':'CLASSIC FRANCHISE - 8 GAME SEASON';return'PIXEL PIGSKIN V'+APP_VERSION+' - '+f+' - STATS'}
 const glRow=a=>a.filter(x=>x!=='').join(' | ');
 function glText(tab){
@@ -138,7 +138,7 @@ function glRender(){
  if(GL.tab==='games')h+=bxList();   /* v2.86: this season's played games, each a tap to its box score */
  h+='<div class="row glr">'+(devOn()?'<button class="btn xs" data-gl="copy">COPY STATS</button>':'')   /* v3.61: an owner tool */
   +(GL.tab==='games'&&devOn()?'<button class="btn xs alt" data-gl="copylog">COPY LOG</button><button class="btn xs alt" data-gl="clear">CLEAR GAME LOG</button>':'')+'</div>';
- if(GL.confirm)h+='<div class="dv glcf" role="alert"><div>THIS DELETES THE GAME LOG FOR THIS LEAGUE. THE LEAGUE ITSELF IS NOT CHANGED.</div><div class="row glr"><button class="btn xs" data-gl="yes">YES</button><button class="btn xs alt" data-gl="no">NO</button></div></div>';
+ if(GL.confirm)h+='<div class="dv glcf" role="alert"><div>This deletes the game log for this league. The league itself is not changed.</div><div class="row glr"><button class="btn xs" data-gl="yes">YES</button><button class="btn xs alt" data-gl="no">NO</button></div></div>';
  h+='<div class="sm" id="glm" aria-live="polite">'+sc(hmEsc(GL.msg))+'</div><textarea id="glbox" readonly rows="8" style="display:none" aria-label="STATS TEXT"></textarea></div>';
  const keep=e.scrollTop;e.innerHTML=h;e.scrollTop=keep}
 function glSay(t){GL.msg=t;const m=$('glm');if(m)m.textContent=sc(t);clearTimeout(GL.mt);if(t)GL.mt=setTimeout(()=>{GL.msg='';const m=$('glm');if(m)m.textContent=''},2500)}
@@ -148,7 +148,7 @@ async function glCopy(text,btn){
   try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);ok();return}}catch(e){}
   const o=$('glbox');if(!o)return;o.style.display='block';o.value=text;o.focus();o.select();try{o.setSelectionRange(0,text.length)}catch(e){}
   let done=false;try{done=document.execCommand&&document.execCommand('copy')}catch(e){}
-  if(done){o.style.display='none';ok()}else glSay('COPY WAS BLOCKED. THE TEXT IS SELECTED BELOW: PRESS AND HOLD, THEN COPY.')
+  if(done){o.style.display='none';ok()}else glSay('Copy was blocked. The text is selected below: press and hold, then copy.')
  }catch(e){}}
 function glPanel(){let e=$('gl');
  if(!e){e=document.createElement('div');e.id='gl';e.className='screen top ovp';e.style.background='#070a12';$('app').appendChild(e);

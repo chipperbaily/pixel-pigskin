@@ -12,7 +12,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const FLOOR={lines:[3,2.83,2.83],nums:[4,2.05,2.05]};
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const ctx=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1});
- await ctx.addInitScript('window.__PBPOFF=true;window.__SQOFF=true;window.__PARKOFF=true');
+ await ctx.addInitScript('window.__PBPOFF=true;window.__SQOFF=true;window.__PARKOFF=true;try{if(!localStorage.getItem("pixelPigskin.pres"))localStorage.setItem("pixelPigskin.pres","custom")}catch(e){}');   /* v4.31: the WEATHER row shows on PRESENTATION CUSTOM */
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
  await p.goto('file:///home/claude/pp/index.html');await p.waitForTimeout(400);
  ok(await p.evaluate(()=>window.__pp.version)===PPV.cur(),'version 2.53');

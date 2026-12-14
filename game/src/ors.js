@@ -59,9 +59,9 @@ function ckDo(k){if(!ckCan()&&k!=='back')return;
 /* a new down: a check never carries over (p2.js formation) */
 function ckReset(){if(!G)return;if(G.ckFlip){G.flip=!G.flip;G.ckFlip=false}G.ckRun=false;G.ckHot=false;G.ckOpen=false}
 function ckDraw(){try{const b=document.getElementById('bChk'),m=document.getElementById('ckm');if(!b||!m)return;const on=GMD&&ckCan()&&!(typeof PC!=='undefined'&&PC.on)&&!(typeof UI!=='undefined'&&UI.scr&&UI.scr!=='game');   /* v4.11: not over the CALL A PLAY sheet or another screen */
- b.classList.toggle('hide',!on);b.classList.toggle('l',CBS==='l');b.classList.toggle('r',CBS!=='l');b.textContent=G&&(G.ckFlip||G.ckRun||G.ckHot)?'CHECK *':'CHECK';
+ b.classList.toggle('hide',!on);b.classList.toggle('l',CBS==='l');b.classList.toggle('r',CBS!=='l');{const bt=G&&(G.ckFlip||G.ckRun||G.ckHot)?'CHECK *':'CHECK';if(b.textContent!==bt)b.textContent=bt}
  const op=on&&!!G.ckOpen;m.classList.toggle('hide',!op);m.classList.toggle('l',CBS==='l');m.classList.toggle('r',CBS!=='l');
- if(op)m.innerHTML=[['flip','FLIP',G.ckFlip],['run','RUN',G.ckRun],['hot','HOT',G.ckHot],['back','BACK',false]].map(([k,t,a])=>`<button type="button" class="btn ${a?'':'alt'}" data-ck="${k}" aria-pressed="${!!a}">${t}</button>`).join('')}catch(e){}}
+ if(op){const h=[['flip','FLIP',G.ckFlip],['run','RUN',G.ckRun],['hot','HOT',G.ckHot],['back','BACK',false]].map(([k,t,a])=>`<button type="button" class="btn ${a?'':'alt'}" data-ck="${k}" aria-pressed="${!!a}">${t}</button>`).join('');if(m._h!==h){m.innerHTML=h;m._h=h}}else m._h=''}catch(e){}}   /* v4.28: rewrite only when it changes (it ran every frame, so a tap's press and release landed on different buttons and nothing happened) */
 /* the orange tip line after a HOT conversion (CASUAL, once) */
 function orsDraw(){try{if(!G||!G.hotMsg)return;const t=(performance.now()-G.hotMsg)/1000;if(t>3){G.hotMsg=0;return}txt((G.tipTxt||HOT_TIP).toUpperCase(),W/2,FT+40,7,'#ff8a3d','center')}catch(e){}}
 try{document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#bChk')){if(ckCan()){G.ckOpen=!G.ckOpen;ckDraw()}return}const c=t.closest('[data-ck]');if(c){ckDo(c.dataset.ck);if(c.dataset.ck==='back')G.ckOpen=false;ckDraw()}});

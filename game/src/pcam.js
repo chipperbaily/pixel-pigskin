@@ -37,6 +37,6 @@ function pcApply(z,fx,fy){try{const els=[cv,cvF,cvT].filter(Boolean);if(!els.len
  for(const e of els){e.style.transformOrigin=ox.toFixed(1)+'px '+oy.toFixed(1)+'px';e.style.transform='scale('+zz+')'}PC_CUR={z:zz,ox,oy}}catch(e){}}
 /* SETTINGS > DISPLAY */
 function pcRow(){const on=(()=>{try{return localStorage.getItem(PC_K)!=='0'}catch(e){return true}})();
- return stRow('pcw','PLAY CAM',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-pcam="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'ZOOMS IN AND FOLLOWS THE BALL CARRIER DURING PLAYS.'+(pcRM()?' OFF WHILE YOUR DEVICE ASKS FOR REDUCED MOTION.':''))}
+ return stRow('pcw','PLAY CAM',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-pcam="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Zooms in and follows the ball carrier during plays.'+(pcRM()?' off while your device asks for reduced motion.':''))}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pcam]');if(!b)return;const on=b.dataset.pcam==='1';try{localStorage.setItem(PC_K,on?'1':'0')}catch(x){}if(!on){cam.z=1;pcApply(1)}
  const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){}});

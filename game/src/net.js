@@ -33,4 +33,4 @@ function netPaint(){try{let t=document.getElementById('nett');
 setInterval(netPaint,800);
 /* a tap on an online-only button while offline: say so, do nothing else */
 document.addEventListener('click',e=>{try{if(!netOff())return;const b=e.target.closest&&e.target.closest(NET_SEL);if(!b)return;e.preventDefault();e.stopImmediatePropagation();netPaint();
- try{notice('NEEDS INTERNET. TRY AGAIN WHEN YOU ARE BACK ONLINE')}catch(x){}}catch(x){}},true);
+ try{notice('Needs internet. Try again when you are back online')}catch(x){}}catch(x){}},true);

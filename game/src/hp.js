@@ -42,10 +42,10 @@ function spdLoad(){spdLoaded=true;try{const o=JSON.parse(localStorage.getItem(SP
  else if(o&&o.v===1&&typeof o.s==='string'&&Object.prototype.hasOwnProperty.call(SPD_OLDN,o.s))spdN=SPD_OLDN[o.s]}catch(e){}}
 /* v3.07: DEFENSE PLAYBOOK. S.dfx 'basic' (default: the 14 classic defenses) or 'advanced' (all 43). It decides which defenses the CALL YOUR DEFENSE cards show (the drive cards and DEFENSE ONLY) and which ones the computer picks from. Online games always play BASIC (the room state has no key for it). */
 function dfxRow(){const adv=!!S&&S.dfx==='advanced';
- return stRow('dfxw','DEFENSE PLAYBOOK',[['basic','BASIC '+DEF_BASIC.length],['advanced','ADVANCED '+DEFD.length]].map(x=>`<button class="btn xs ${(x[0]==='advanced')===adv?'sel':'alt'}" data-dfx="${x[0]}" aria-pressed="${(x[0]==='advanced')===adv}">${x[1]}</button>`).join(''),'BASIC IS THE 14 CLASSIC DEFENSES. ADVANCED ADDS 29 MORE. ADVANCED ISN\'T STRONGER, JUST MORE CHOICES. ONLINE GAMES USE BASIC.')}
+ return stRow('dfxw','DEFENSE PLAYBOOK',[['basic','BASIC'],['advanced','ADVANCED']].map(x=>`<button class="btn xs ${(x[0]==='advanced')===adv?'sel':'alt'}" data-dfx="${x[0]}" aria-pressed="${(x[0]==='advanced')===adv}">${x[1]}</button>`).join(''),'Basic: '+DEF_BASIC.length+' defenses. Advanced: '+DEFD.length+' defenses (more choices, not stronger). Online games use BASIC.')}
 /* v3.18: DEFAULT CALL. S.dcall 'SUGGESTED' (default: each snap starts with suggestion 1), 'RANDOM', or 'KEEP' (KEEP LAST: the last pick stays, as before v3.18). Part of the save. */
 const DCL=[['SUGGESTED','SUGGESTED'],['RANDOM','RANDOM'],['KEEP','KEEP LAST']];
-function dcallRow(){const m=cdMode();return stRow('cdw','DEFAULT CALL',DCL.map(x=>`<button class="btn xs ${x[0]===m?'sel':'alt'}" data-dcall="${x[0]}" aria-pressed="${x[0]===m}">${x[1]}</button>`).join(''),'WHAT A SNAP STARTS WITH. SUGGESTED = THE TOP PLAY THE GAME RECOMMENDS FOR THE DOWN AND DISTANCE (THE TOP OF THE CALL SHEET): JUST SNAP AND KEEP PLAYING. RANDOM IS A RANDOM PLAY. KEEP LAST KEEPS THE PLAY YOU PICKED LAST. A PLAY YOU TAP COUNTS FOR THAT SNAP ONLY (EXCEPT WITH KEEP LAST).')}
+function dcallRow(){const m=cdMode();return stRow('cdw','DEFAULT CALL',DCL.map(x=>`<button class="btn xs ${x[0]===m?'sel':'alt'}" data-dcall="${x[0]}" aria-pressed="${x[0]===m}">${x[1]}</button>`).join(''),'What a snap starts with. Suggested = the top play the game recommends for the down and distance (the top of the call sheet): just snap and KEEP PLAYING. Random is a random play. Keep last keeps the play you picked last. A play you tap counts for that snap only (except with keep last).')}
 function dcallSync(){try{const m=cdMode();document.querySelectorAll('.cdw [data-dcall]').forEach(b=>{const v=b.dataset.dcall===m;b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-dcall]');if(b&&S){const v=b.dataset.dcall;S.dcall=v==='RANDOM'||v==='KEEP'?v:'SUGGESTED';save();dcallSync()}}catch(x){}});
 function dfxSync(){try{const adv=!!S&&S.dfx==='advanced';document.querySelectorAll('.dfxw [data-dfx],.dfxs [data-dfx]').forEach(b=>{const v=(b.dataset.dfx==='advanced')===adv;b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
@@ -72,7 +72,7 @@ let dcOn=0,dcLoaded=false;
 function dcLoad(){dcLoaded=true;try{const o=JSON.parse(localStorage.getItem(DC_KEY)||'null');if(o&&o.v===1&&(o.on===0||o.on===1))dcOn=o.on}catch(e){}}
 function dcIsOn(){if(!dcLoaded)dcLoad();return dcOn===1}
 function dcRow(){const on=dcIsOn();
- return stRow('dcw','CALL YOUR DEFENSE',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-dcs="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'YOU PICK A DEFENSE EACH TIME THE OPPONENT HAS THE BALL. OFF = AUTO.')}
+ return stRow('dcw','CALL YOUR DEFENSE',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-dcs="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'You pick a defense each time the opponent has the ball. Off = auto.')}
 function dcSync(){try{const on=dcIsOn();document.querySelectorAll('.dcw [data-dcs]').forEach(b=>{const v=b.dataset.dcs==='1'===on;b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function dcSet(v){if(!dcLoaded)dcLoad();dcOn=v?1:0;
  try{localStorage.setItem(DC_KEY,JSON.stringify({v:1,on:dcOn}))}catch(e){}
@@ -86,7 +86,7 @@ let upCur=0,upLoaded=false;
 function upLoad(){upLoaded=true;try{const o=JSON.parse(localStorage.getItem(UP_KEY)||'null');if(o&&o.v===1&&(o.on===0||o.on===1))upCur=o.on}catch(e){}}
 function upOn(){if(!upLoaded)upLoad();return upCur===1}
 function upRow(){const on=upOn();
- return stRow('upw','UPRIGHT PLAY (ROTATED SCREEN)',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-up="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),"PLAYS SIDEWAYS WHILE THE PHONE IS UPRIGHT. THE PHONE'S OWN BUTTONS STAY UPRIGHT.")}
+ return stRow('upw','UPRIGHT PLAY (ROTATED SCREEN)',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-up="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),"Plays sideways while the phone is upright. The phone's own buttons stay upright.")}
 function upSync(){try{const on=upOn();document.querySelectorAll('.upw [data-up]').forEach(b=>{const v=b.dataset.up==='1'===on;b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function upSet(v){if(!upLoaded)upLoad();upCur=v?1:0;
  try{localStorage.setItem(UP_KEY,JSON.stringify({v:1,on:upCur}))}catch(e){}
@@ -100,7 +100,7 @@ let dtCur=1,dtLoaded=false;
 function dtLoad(){dtLoaded=true;try{const o=JSON.parse(localStorage.getItem(DT_KEY)||'null');if(o&&o.v===1&&(o.on===0||o.on===1))dtCur=o.on}catch(e){}}
 function dtIsOn(){if(!dtLoaded)dtLoad();return dtCur===1}
 function dtRow(){const on=dtIsOn();
- return stRow('dtw','PLAY DETAIL',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-dt="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'THE RESULT BANNER ALSO SHOWS THE PLAY, THE DEFENSE AND WHO MADE THE STOP.')}
+ return stRow('dtw','PLAY DETAIL',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-dt="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'The result banner also shows the play, the defense and who made the stop.')}
 function dtSync(){try{const on=dtIsOn();document.querySelectorAll('.dtw [data-dt]').forEach(b=>{const v=b.dataset.dt==='1'===on;b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function dtSet(v){if(!dtLoaded)dtLoad();dtCur=v?1:0;
  try{localStorage.setItem(DT_KEY,JSON.stringify({v:1,on:dtCur}))}catch(e){}
@@ -108,7 +108,7 @@ function dtSet(v){if(!dtLoaded)dtLoad();dtCur=v?1:0;
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-dt]');if(b)dtSet(b.dataset.dt==='1')}catch(x){}});
 /* ----- TEAM COLOR AUTO-FIX, v2.09 (UI step 7). The preference itself (afIsOn, AF_KEY) lives in ps.js with the uniform rule. ON: if the other team's jersey looks too much like yours, it wears its second uniform. OFF: exact uniforms; the side outlines stay either way. Read at the next kickoff. ----- */
 function afRow(){const on=afIsOn();
- return stRow('afw','TEAM COLOR AUTO-FIX',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-af="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'WHEN ON, THE OTHER TEAM WEARS ITS SECOND UNIFORM IF ITS JERSEY LOOKS TOO MUCH LIKE YOURS. YOUR TEAM NEVER CHANGES. TAKES EFFECT AT THE NEXT KICKOFF.')}
+ return stRow('afw','TEAM COLOR AUTO-FIX',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-af="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'When on, the other team wears its second uniform if its jersey looks too much like yours. Your team never changes. Takes effect at the next kickoff.')}
 function afSync(){try{const on=afIsOn();document.querySelectorAll('.afw [data-af]').forEach(b=>{const v=b.dataset.af==='1'===on;b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function afSet(v){if(!afLoaded)afLoad();afCur=v?1:0;
  try{localStorage.setItem(AF_KEY,JSON.stringify({v:1,on:afCur}))}catch(e){}
@@ -129,10 +129,10 @@ function flEzGet(){if(!flLoaded)flLoad();return flEz}
 function flWxGet(){if(!flLoaded)flLoad();return flWx}
 const flBtns=(names,k,att)=>names.map((n,i)=>`<button class="btn xs ${i===k?'sel':'alt'}" data-${att}="${i}" aria-pressed="${i===k}">${n}</button>`).join('');
 function flRow(){const k=flGet(),m=flMidGet(),e=flEzGet(),w=flWxGet();
- return stRow('flw','FIELD LOOK',flBtns(FL_NAMES,k,'fl'),'THE FIELD YOU PLAY ON. CLEAN IS THE NORMAL TURF. WORN ADDS WORN GRASS DOWN THE MIDDLE AND ALONG THE SIDELINES. TAKES EFFECT AT ONCE.')
- +stRow('fmw','MIDFIELD',flBtns(FM_NAMES,m,'fm'),'WHAT IS PAINTED AT MIDFIELD, FAINT. STAR IS THE RING AND STAR THE FIELD ALWAYS HAD. MONOGRAM AND SHIELD USE YOUR TEAM COLORS.')
- +stRow('few','END ZONE',flBtns(FE_NAMES,e,'fe'),'THE PATTERN IN THE END ZONES. EACH END ZONE KEEPS ITS TEAM COLORS.')
- +stRow('fww','WEATHER',[[0,'OFF'],[1,'RAIN'],[3,'SNOW'],[2,'RANDOM']].map(([i,n])=>`<button class="btn xs ${i===w?'sel':'alt'}" data-fx="${i}" aria-pressed="${i===w}">${n}</button>`).join(''),'RAIN: DARKER, WETTER TURF AND FALLING STREAKS. SNOW: A LIGHT DUSTING AND A FEW FLAKES (LOOKS ONLY). RANDOM: ABOUT 1 GAME IN 4 HAS WEATHER, DECIDED AT KICKOFF (IN A LEAGUE, SNOW LATE IN THE SEASON AND IN THE PLAYOFFS).')
+ return stRow('flw','FIELD LOOK',flBtns(FL_NAMES,k,'fl'),'The field you play on. Clean is the normal turf. Worn adds worn grass down the middle and along the sidelines. Takes effect at once.')
+ +stRow('fmw','MIDFIELD',flBtns(FM_NAMES,m,'fm'),'What is painted at midfield, faint. Star is the ring and star the field always had. Monogram and shield use your team colors.')
+ +stRow('few','END ZONE',flBtns(FE_NAMES,e,'fe'),'The pattern in the end zones. Each end zone keeps its team colors.')
+ +stRow('fww','WEATHER',[[0,'OFF'],[1,'RAIN'],[3,'SNOW'],[2,'RANDOM']].map(([i,n])=>`<button class="btn xs ${i===w?'sel':'alt'}" data-fx="${i}" aria-pressed="${i===w}">${n}</button>`).join(''),'Rain: darker, wetter turf and falling streaks. Snow: a light dusting and a few flakes (looks only). Random: about 1 game in 4 has weather, decided at kickoff (in a league, snow late in the season and in the playoffs).')
  +(typeof ambRows==='function'?ambRows():'')}   /* v4.22: SNOW (wx 3) and the NIGHT GAMES / SHOWS rows (amb.js) */
 function flSync(){try{const set=(sel,att,k)=>document.querySelectorAll(sel+' [data-'+att+']').forEach(b=>{const v=+b.getAttribute('data-'+att)===k;b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')});
  set('.flw','fl',flGet());set('.fmw','fm',flMidGet());set('.few','fe',flEzGet());set('.fww','fx',flWxGet())}catch(e){}}
@@ -143,28 +143,41 @@ function flSetWx(v){if(!flLoaded)flLoad();flWx=flIn(v,4)?v:0;flWrite();flSync()}
 document.addEventListener('click',e=>{try{const t=e.target.closest;if(!t)return;let b=e.target.closest('[data-fl]');if(b)return flSet(+b.dataset.fl);b=e.target.closest('[data-fm]');if(b)return flSetMid(+b.dataset.fm);b=e.target.closest('[data-fe]');if(b)return flSetEz(+b.dataset.fe);b=e.target.closest('[data-fx]');if(b)flSetWx(+b.dataset.fx)}catch(x){}});
 /* ----- PARK VIEW, v2.20. A per-device preference in localStorage 'pixelPigskin.parkview' = {v:1,on:0|1}. Default OFF since v2.74 (the short zoomed-out look at the park before the game and when the ball changes hands, p4.js, is now opt-in). Missing, unreadable or unknown = OFF.
    If storage is blocked or full the choice stays in memory. Never part of a save, backup code, export, cloud copy or report. It only changes what is drawn and how long the game waits: G is not touched. ----- */
+/* ----- v4.31 (bulletin #78) PRESENTATION: FULL / QUICK / CUSTOM, one row first on DISPLAY / SOUND (device key pixelPigskin.pres, default FULL).
+   FULL = the game as it comes (every row at its own setting; the rows are hidden). QUICK = no shows or slow moments: the pregame and halftime shows, the touchdown push-in,
+   the final pull-out, park shots and the hit-stop are off; PLAY CAM zoom, night, weather, sound stay as set. CUSTOM shows the rows (PLAY CAM, PARK VIEW, SHOW, NIGHT GAMES, WEATHER).
+   A device that had turned SHOW, NIGHT GAMES, PLAY CAM or HIGHLIGHTS off before starts on CUSTOM. CASUAL style sees FULL / QUICK only. ----- */
+const PRES_K='pixelPigskin.pres';
+function presMode(){try{let v=localStorage.getItem(PRES_K);if(v==='full'||v==='quick'||v==='custom')return v;
+ const off=k=>localStorage.getItem(k)==='0';v=(off('pixelPigskin.shows')||off('pixelPigskin.night')||off('pixelPigskin.playcam')||off('pixelPigskin.hl'))?'custom':'full';localStorage.setItem(PRES_K,v);return v}catch(e){return'full'}}
+const presQuick=()=>presMode()==='quick';
+function presBody(){try{document.body.classList.toggle('prsc',presMode()==='custom')}catch(e){}}
+function presRow(){const m=presMode(),cas=(()=>{try{return styCur()==='casual'}catch(e){return false}})(),opts=[['full','FULL'],['quick','QUICK']].concat(cas?[]:[['custom','CUSTOM']]);presBody();
+ return stRow('presw','PRESENTATION',opts.map(([v,t])=>`<button class="btn xs ${m===v?'sel':'alt'}" data-pres="${v}" aria-pressed="${m===v}">${t}</button>`).join(''),'Full: every show and camera moment. Quick: no shows or slow moments (pregame and halftime shows, touchdown push-in, final pull-out, park shots, hit-stop). Custom: set each one below.')}
+try{document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pres]');if(!b)return;localStorage.setItem(PRES_K,b.dataset.pres);document.querySelectorAll('[data-pres]').forEach(x=>{const on=x.dataset.pres===b.dataset.pres;x.classList.toggle('sel',on);x.classList.toggle('alt',!on);x.setAttribute('aria-pressed',on?'true':'false')});presBody()}catch(x){}})}catch(e){}
+try{presBody()}catch(e){}
 const PV_KEY='pixelPigskin.parkview';let pvCur=0,pvLoaded=false;
 function pvLoad(){pvLoaded=true;try{const o=JSON.parse(localStorage.getItem(PV_KEY)||'null');if(o&&o.v===1&&(o.on===0||o.on===1))pvCur=o.on}catch(e){}}
 function pvIsOn(){if(!pvLoaded)pvLoad();return pvCur===1}
 function pvRow(){const on=pvIsOn();
- return stRow('pvw','PARK VIEW',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-pv="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'WHEN ON (OFF IS THE DEFAULT), A SHORT ZOOMED-OUT LOOK AT THE PARK PLAYS BEFORE THE GAME AND WHEN THE BALL CHANGES HANDS. TAP TO SKIP IT. THE CLOCK WAITS. TAKES EFFECT AT ONCE.')}
+ return stRow('pvw','PARK VIEW',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-pv="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'When on (off is the default), a short zoomed-out look at the park plays before the game and when the ball changes hands. Tap to skip it. The clock waits. Takes effect at once.')}
 function pvSync(){try{const on=pvIsOn();document.querySelectorAll('.pvw [data-pv]').forEach(b=>{const v=b.dataset.pv==='1'===on;b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function pvSet(v){if(!pvLoaded)pvLoad();pvCur=v?1:0;
  try{localStorage.setItem(PV_KEY,JSON.stringify({v:1,on:pvCur}))}catch(e){}
  pvSync()}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pv]');if(b)pvSet(b.dataset.pv==='1')}catch(x){}});
 /* ----- v2.40: TIMEOUTS and HIT EFFECTS, two per-device on/off settings in localStorage ('pixelPigskin.timeouts', 'pixelPigskin.hitfx') = {v:1,on:0|1}. Default ON; missing, unreadable or unknown = ON. Never part of a save, backup code, export, cloud copy or report. ----- */
-const V240={to:{key:'pixelPigskin.timeouts',cls:'tow',label:'TIMEOUTS',cur:1,ld:false,note:'3 TIMEOUTS A HALF. CALL ONE FROM THE MENU BEFORE A SNAP, OR FROM THE CLOCK BUTTON IN THE LAST 2 MINUTES. NOT IN ONLINE GAMES OR OVERTIME.'},
- sn:{key:'pixelPigskin.scouting',cls:'snw',label:'SCOUTING NOTE',cur:1,ld:false,note:'A LINE UNDER THE OPPONENT\'S NAME SAYS HOW THAT TEAM PLAYS (ONLY FOR A TEAM WITH A PERSONALITY).'},
- hx:{key:'pixelPigskin.hitfx',cls:'hxw',label:'HIT EFFECTS',cur:1,ld:false,note:'WHEN ON, A TACKLED PLAYER FLASHES WHITE AND THE FIELD SHAKES A LITTLE. ALWAYS OFF WHEN YOUR DEVICE ASKS FOR REDUCED MOTION. TAKES EFFECT AT ONCE.'},
+const V240={to:{key:'pixelPigskin.timeouts',cls:'tow',label:'TIMEOUTS',cur:1,ld:false,note:'3 timeouts a half. Call one from the MENU before a snap, or from the clock button in the last 2 minutes. Not in online games or overtime.'},
+ sn:{key:'pixelPigskin.scouting',cls:'snw',label:'SCOUTING NOTE',cur:1,ld:false,note:'A line under the opponent\'s name says how that team plays (only for a team with a personality).'},
+ hx:{key:'pixelPigskin.hitfx',cls:'hxw',label:'HIT EFFECTS',cur:1,ld:false,note:'When on, a tackled player flashes white and the field shakes a little. Always off when your device asks for reduced motion. Takes effect at once.'},
  /* v3.80: COLOR HELP, default OFF: my players' helmets get a thin white ring, so my team never relies on color alone (the jersey-clash check already compares the colors as a deuteranope and a protanope see them, since v2.52) */
  /* v3.89: AI-WRITTEN RECAPS, default ON: the recap cards are written by Gemini when online (ai.js); off, the phone's own recap always shows */
- ar:{key:'pixelPigskin.airecap',cls:'aiw',label:'AI RECAPS',   /* v3.97: key ar (was ai, which the settings' short lines use for COMPUTER TEAMS IMPROVE) */cur:1,ld:false,note:'AFTER A GAME OR A SEASON, A RECAP IS ALWAYS SHOWN. WHEN THIS IS ON AND YOU ARE ONLINE, AI WRITES IT FROM THE GAME\'S STATS (UP TO 20 A DAY). ONLY THE STATS AND TEAM AND PLAYER NAMES ARE SENT. OFF: THE GAME WRITES IT ITSELF, NOTHING IS SENT.'},
+ ar:{key:'pixelPigskin.airecap',cls:'aiw',label:'AI RECAPS',   /* v3.97: key ar (was ai, which the settings' short lines use for COMPUTER TEAMS IMPROVE) */cur:1,ld:false,note:'After a game or a season, a recap is always shown. When this is on and you are online, AI writes it from the game\'s stats (up to 20 a day). Only the stats and team and player names are sent. Off: the game writes it itself, nothing is sent.'},
  /* v3.96: COACH'S NOTES, default ON: after a game, a card says what beat you and what to try (cn.js) */
- cn:{key:'pixelPigskin.coach',cls:'cnw',label:"COACH'S NOTES",cur:1,ld:false,note:"AFTER EACH GAME, A NOTE SAYS WHAT BEAT YOU AND WHAT TO TRY, FROM THAT GAME'S PLAYS. AT HALFTIME, A TRY: LINE."},
+ cn:{key:'pixelPigskin.coach',cls:'cnw',label:"COACH'S NOTES",cur:1,ld:false,note:"After each game, a note says what beat you and what to try, from that game's plays. At halftime, a try: line."},
  /* v4.04: SHOW READ ORDER, default ON: the QB's read order (1, 2, 3, HOT, CK) on the play cards, the call sheet line, the designer and, in CASUAL, over the receivers (ro.js) */
- ro:{key:'pixelPigskin.readorder',cls:'rdw',label:'SHOW READ ORDER',cur:1,ld:false,note:'THE PLAY CARDS SHOW WHERE THE QB LOOKS: 1, 2, 3 IN ORDER, HOT = THE QUICK THROW AGAINST A BLITZ, CK = THE CHECK-DOWN. ALSO IN THE PLAYBOOK DESIGNER.'},
- cb:{key:'pixelPigskin.cbhelp',cls:'cbw',label:'COLOR HELP',cur:0,ld:false,note:'FOR RED-GREEN COLOR BLINDNESS. WHEN ON, YOUR PLAYERS WEAR A THIN WHITE RING AROUND THE HELMET, SO YOU CAN TELL YOUR TEAM WITHOUT THE COLORS. THE JERSEY CLASH CHECK ALWAYS LOOKS AT THE COLORS AS A RED-GREEN COLOR-BLIND PLAYER SEES THEM TOO.'}};
+ ro:{key:'pixelPigskin.readorder',cls:'rdw',label:'SHOW READ ORDER',cur:1,ld:false,note:'The play cards show where the QB looks: 1, 2, 3 in order, hot = the quick throw against a blitz, ck = the check-down. Also in the PLAYBOOK designer.'},
+ cb:{key:'pixelPigskin.cbhelp',cls:'cbw',label:'COLOR HELP',cur:0,ld:false,note:'For red-green color blindness. When on, your players wear a thin white ring around the helmet, so you can tell your team without the colors. The jersey clash check always looks at the colors as a red-green color-blind player sees them too.'}};
 function v24Load(k){const o=V240[k];o.ld=true;try{const j=JSON.parse(localStorage.getItem(o.key)||'null');if(j&&j.v===1&&(j.on===0||j.on===1))o.cur=j.on}catch(e){}}
 function v24On(k){const o=V240[k];if(!o.ld)v24Load(k);return o.cur===1}
 function v24Row(k){const o=V240[k],on=v24On(k);
@@ -179,7 +192,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 const TH_NAMES=[['dark','DARK'],['light','LIGHT'],['phone','PHONE']];
 function thGet(){try{return window.ppTheme?window.ppTheme.get():'dark'}catch(e){return'dark'}}
 function thRow(){const k=thGet();
- return stRow('thw','THEME',TH_NAMES.map(x=>`<button class="btn xs ${x[0]===k?'sel':'alt'}" data-th="${x[0]}" aria-pressed="${x[0]===k}">${x[1]}</button>`).join(''),'DARK IS THE NIGHT LOOK. LIGHT IS PAPER. PHONE FOLLOWS YOUR PHONE\'S OWN LIGHT OR DARK SETTING. MENUS ONLY: THE GAME SCREEN LOOKS THE SAME. TAKES EFFECT AT ONCE.')}
+ return stRow('thw','THEME',TH_NAMES.map(x=>`<button class="btn xs ${x[0]===k?'sel':'alt'}" data-th="${x[0]}" aria-pressed="${x[0]===k}">${x[1]}</button>`).join(''),'Dark is the night look. Light is paper. Phone follows your phone\'s own light or dark setting. Menus only: the GAME screen looks the same. Takes effect at once.')}
 function thSync(){try{const k=thGet();document.querySelectorAll('.thw [data-th]').forEach(b=>{const v=b.dataset.th===k;b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function thRedraw(){try{const s=UI.scr;if(s==='hub')renderHub();else if(s==='exh')openExh();thSync()}catch(e){}}
 function thSet(v){try{if(window.ppTheme)window.ppTheme.set(v)}catch(e){}thRedraw()}
@@ -188,9 +201,9 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 const toIsOn=()=>v24On('to'),hxIsOn=()=>v24On('hx');
 /* v2.49 SOUND and BUZZ rows (THIS DEVICE group) and the touchdown confetti (a burst of pixel squares in a layer under the corner buttons; off with reduced motion; its own number generator so no game roll moves) */
 const SNB=(c,l,on,a)=>[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-${a}="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join('');
-function sndRow(){return stRow('snw','SOUND',SNB('snw','SOUND',!muted,'snd'),'THE CHEERS AND BEEPS. A CROWD ROAR PLAYS ON A TOUCHDOWN, A BIG PLAY OR A TAKEAWAY.'+(keyOn()?' THE M KEY DOES THE SAME.':''))}
+function sndRow(){return stRow('snw','SOUND',SNB('snw','SOUND',!muted,'snd'),'The cheers and beeps. A crowd roar plays on a touchdown, a big play or a takeaway.'+(keyOn()?' the M key does the same.':''))}
 function sndSync(){try{document.querySelectorAll('.snw [data-snd]').forEach(b=>{const v=(b.dataset.snd==='1')===!muted;b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
-function bzRow(){return bzCan()?stRow('bzw','BUZZ',SNB('bzw','BUZZ',BZON,'bz'),'YOUR PHONE BUZZES A LITTLE ON TACKLES, SACKS, TURNOVERS AND TOUCHDOWNS.'):''}
+function bzRow(){return bzCan()?stRow('bzw','BUZZ',SNB('bzw','BUZZ',BZON,'bz'),'Your phone buzzes a little on tackles, sacks, turnovers and touchdowns.'):''}
 function bzSync(){try{document.querySelectorAll('.bzw [data-bz]').forEach(b=>{const v=(b.dataset.bz==='1')===BZON;b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 document.addEventListener('click',e=>{try{const a=e.target.closest&&e.target.closest('[data-snd]'),b=e.target.closest&&e.target.closest('[data-bz]');if(a){sndSet(a.dataset.snd==='1');sndSync();if(!muted)sfx('catch')}if(b){bzSet(b.dataset.bz==='1');bzSync();if(BZON)buzz(20)}}catch(x){}});
 function sqRow(){return stRow('sqw','Share game stats',SNB('sqw','',sqRead().on===1,'sq'),`Sends your games' stats (scores, yards, made-up player names) to the game's owner. No saves, no email.`)}
@@ -211,7 +224,7 @@ function zlApply(){try{const m=document.querySelector('meta[name=viewport]');if(
   document.documentElement.classList.toggle('zl',zlOn())}catch(e){}}
 try{for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,zlStop,{passive:false});window.addEventListener('wheel',zlWheel,{passive:false});zlApply()}catch(e){}
 function zlRow(){const on=zlOn();
- return stRow('zlw','LOCK ZOOM',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-zl="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'ON: PINCHING THE SCREEN DOES NOT ZOOM THE GAME. OFF: PINCH ZOOM WORKS AS IT DOES ON ANY WEB PAGE.')}
+ return stRow('zlw','LOCK ZOOM',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-zl="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'On: pinching the screen does not zoom the game. Off: pinch zoom works as it does on any web page.')}
 function zlSync(){try{const on=zlOn();document.querySelectorAll('.zlw [data-zl]').forEach(b=>{const v=b.dataset.zl==='1'===on;b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function zlSet(v){if(!zlLoaded)zlLoad();zlCur=v?1:0;
  try{localStorage.setItem(ZL_KEY,JSON.stringify({v:1,on:zlCur}))}catch(e){}
@@ -228,11 +241,11 @@ const stSync=()=>{recSync();spdSync();dcSync();dfxSync();dtSync();upSync();zlSyn
 const HP={on:false};
 /* v2.49 HOW TO PLAY CARDS: ONE function builds the cards for the HELP tab (hm.js hmHelp) and the in-game MENU > HOW TO PLAY panel (below), so the two never differ. where = 'MENU' (in a game), 'MORE' (the shell) or '' (the home screen, where the settings follow right below). Text only; the controls are the v2.46 ones. */
 function hpCards(where){const K=s=>keyOn()?s:'';   /* v3.37: key hints only on a device with a real keyboard (or after a key was pressed) */
- const C=[['P','PASS',`DRAG THE QB BACK AND LET GO. PULL AWAY FROM WHERE YOU WANT THE BALL TO GO. THE RING SHOWS WHERE IT LANDS: GREEN = OPEN, YELLOW = TIGHT, RED = COVERED. TO CANCEL, LET GO NEAR WHERE YOU STARTED. THE NUMBERS ARE YOUR RECEIVERS: TAP ONE TO THROW TO HIM${K(' (OR PRESS 1-5 ON A KEYBOARD)')}; THE BULLET BUTTON${K(' (OR B)')} THROWS HARDER.`],
- ['R','RUN',`TAP THE RB, THEN SWIPE UP OR DOWN TO STEER AND KEEP YOUR FINGER DOWN. TAP THE JUKE BUTTON${K(' (OR SPACE)')} TO DODGE. TAP THE CORNER BUTTON${K(' (OR PRESS C)')} TO CALL A PLAY; YOUR CALL STAYS UNTIL YOU CHANGE IT. DEFENSES CAN SLANT THEIR LINE NOW: IF THEY KEEP BEATING YOU TO ONE SIDE, RUN THE OTHER WAY. TWO NEW RUN PLAYS: POWER (A GUARD PULLS AND LEADS THROUGH THE HOLE) AND QB SNEAK (THE SUREST YARD IN FOOTBALL, BUT A STACKED LINE CAN STOP IT). NEW PLAYERS GET A BOX COUNT BEFORE RUN PLAYS AND A HEADS-UP WHEN THE DEFENSE MIGHT SLANT; AFTER EVERY RUN YOU SEE IF THEIR LINE SLANTED INTO IT OR AWAY. IN ALL PLAYS: SINGLE WING, A DIRECT SNAP TO A DEEP TAILBACK WHO FOLLOWS TWO LEAD BACKS AND A PULLING GUARD OFF TACKLE.`],
- ['K','KICK',`PULL DOWN FROM ANYWHERE: PULL FARTHER FOR MORE POWER. STRAIGHT DOWN AIMS STRAIGHT; PULL SIDEWAYS TO AIM (PULLING LEFT AIMS RIGHT). THE WIND ARROW SHOWS HOW THE WIND PUSHES THE BALL. AFTER A TOUCHDOWN: KICK FOR 1 POINT OR GO FOR 2.`],
- ['4','4TH DOWN',`TAP THE CORNER BUTTON: PUNT, FIELD GOAL (ONLY WHEN IN YOUR KICKER'S RANGE) OR GO FOR IT. THE % IS FOR A GOOD KICK. PAST MIDFIELD, PUNT SHORT DROPS THE BALL INSIDE THEIR 14 WITH NO RETURN. HOLD THE PULL TOO LONG AND THE KICK CAN BE BLOCKED. THE DEFENSE SOMETIMES SENDS EVERYONE: A FAKE BEATS THAT. YOU CAN ALSO DRAG THE QB OR TAP THE RB TO GO FOR IT. IN THE LAST 30 SECONDS OF A HALF YOU CAN KICK A FIELD GOAL ON ANY DOWN.`],
- ['D','DEFENSE',`WHEN THE OTHER TEAM HAS THE BALL THE COMPUTER PLAYS THE DRIVE. TURN ON CALL YOUR DEFENSE IN SETTINGS TO PICK A SCHEME BEFORE EACH DRIVE. WHEN YOU DEFEND EVERY SNAP (DEFENSE ONLY, OR A FRIEND ONLINE), SLANT YOUR LINE TO GUESS WHERE THE RUN IS GOING.`]];
+ const C=[['P','PASS',`Drag the QB back and let go. Pull away from where you want the ball to go. The ring shows where it lands: green = open, yellow = tight, red = covered. To cancel, let go near where you started. The numbers are your receivers: tap one to throw to him${K(' (OR PRESS 1-5 ON A KEYBOARD)')}; the BULLET button${K(' (OR B)')} throws harder.`],
+ ['R','RUN',`Tap the RB, then swipe up or down to steer and keep your finger down. Tap the JUKE button${K(' (OR SPACE)')} to dodge. Tap the corner button${K(' (OR PRESS C)')} to CALL A PLAY; your call stays until you change it. Defenses can slant their line now: if they keep beating you to one side, run the other way. Two new RUN PLAYS: power (a guard pulls and leads through the hole) and QB sneak (the surest yard in football, but a stacked line can stop it). New players get a box count before RUN PLAYS and a heads-up when the defense might slant; after every run you see if their line slanted into it or away. In all plays: single wing, a direct snap to a deep tailback who follows two lead backs and a pulling guard off tackle.`],
+ ['K','KICK',`Pull down from anywhere: pull farther for more power. Straight down aims straight; pull sideways to aim (pulling left aims right). The wind arrow shows how the wind pushes the ball. After a touchdown: kick for 1 point or go for 2.`],
+ ['4','4TH DOWN',`Tap the corner button: punt, field goal (only when in your kicker's range) or go for it. The % is for a good kick. Past midfield, punt short drops the ball inside their 14 with no return. Hold the pull too long and the kick can be blocked. The defense sometimes sends everyone: a fake beats that. You can also drag the QB or tap the RB to go for it. In the last 30 seconds of a half you can kick a field goal on any down.`],
+ ['D','DEFENSE',`When the other team has the ball the computer plays the drive. Turn on CALL YOUR DEFENSE in SETTINGS to pick a scheme before each drive. When you defend every snap (DEFENSE ONLY, or a friend online), slant your line to guess where the run is going.`]];
  const tail=(where==='MENU'?'Settings are in MENU > SETTINGS.':'Settings are in SETTINGS.')+' What the game keeps and sends: <a class="pvl" href="privacy.html" target="_blank" rel="noopener">Privacy</a>.'; /* already in sentence case (sc would lower MORE) */
  return`<div class="hpcs">${C.map(c=>`<div class="hpc"><i class="hpi" aria-hidden="true">${c[0]}</i><h4>${c[1]}</h4><p>${sc(c[2])}</p></div>`).join('')}</div><p class="hpn">${tail}</p>${keyOn()?'<p class="hpn hpk">P pass snap - R run - 1-5 quick throw - B bullet - C play call - K punt - F field goal - up/down or W/S steer - space or shift juke - M mute</p>':''}`}
 const HP_TAIL=`<h4>ON A PHONE</h4><p>${sc(`HOLD YOUR PHONE SIDEWAYS. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER.`)}</p>

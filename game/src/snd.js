@@ -11,7 +11,7 @@
    3 HITS BY SIZE: the CAMERA MOMENTS hit size (cm.js cmHitSize: 0 arm tackle .. 1 big hit or sack) picks a soft thud or a pad crack; a catch adds a slap.
    4 HIT-STOP: a hit over HITSTOP_MIN, a sack, a pick or a forced fumble holds the frame HITSTOP_MS (p4.js frame skips update). Follows PLAY CAM; never pre-snap.
    ---------- */
-const MASTER_VOL=1,CROWD_BASE=.045,CROWD_SWELL=.11,CROWD_HUSH=.018,CROWD_AWAY=.6,CHEER_VOL=.17,GROAN_VOL=.16,ROAR_VOL=.24,WHISTLE_VOL=.09,WHISTLE_DELAY=.18,HUT_VOL=.11,SET_AFTER=1.1,
+const CROWD_LAYER=.72,MASTER_VOL=1,CROWD_BASE=.045,CROWD_SWELL=.11,CROWD_HUSH=.018,CROWD_AWAY=.6,CHEER_VOL=.17,GROAN_VOL=.16,ROAR_VOL=.24,WHISTLE_VOL=.09,WHISTLE_DELAY=.18,HUT_VOL=.11,SET_AFTER=1.1,
  HIT_BIG_VOL=.34,HIT_SM_VOL=.2,SLAP_VOL=.13,SND_VAR=.08,ECHO_MIX=.16,PAN_MAX=.35,HITSTOP_MS=80,HITSTOP_MIN=.7;
 const CROWD_K='pixelPigskin.crowd';
 /* v4.21 (#70) SOUND SETTINGS: three volumes, 0-100 each (device keys pixelPigskin.vol.fx / .crowd / .music), each its own gain into the master; 0 = off.
@@ -80,8 +80,10 @@ function sndBark(h,f1,f2,p,at){const o={echo:1,at};if(h==='s')sndNoise(HUT_VOL*.
  sndTone(p*1.1,p*.85,HUT_VOL*2.2,.13,'sawtooth',{echo:1,at:(at||0)+.04,f1,f2});sndNoise(HUT_VOL*.5,.02,'highpass',3000,0,{echo:1,at:(at||0)+.17})}
 /* ---- cues ---- */
 const sndCan=()=>{try{return !muted&&!!sndOut()}catch(e){return false}};
-function sndHut(){if(!sndCan())return;SND.set=1;SND.last='hut';sndBark('h',640,1190,128+sndRnd()*14)}
-function sndSetCall(){if(!sndCan())return;SND.set=1;SND.last='set';sndBark('s',530,1840,136+sndRnd()*10)}
+/* v4.28: the made-in-code SET / HUT voice is off (owner: it sounded like a clipped "check"); SND_VOICE=1 brings it back. The snap still has its thud/whistle cues. */
+const SND_VOICE=0;
+function sndHut(){if(!sndCan())return;SND.set=1;SND.last='hut';if(SND_VOICE)sndBark('h',640,1190,128+sndRnd()*14)}
+function sndSetCall(){if(!sndCan())return;SND.set=1;SND.last='set';if(SND_VOICE)sndBark('s',530,1840,136+sndRnd()*10)}
 function sndWhistle(){if(!sndCan())return;if(sndClip('whistle',WHISTLE_VOL,{echo:1,at:WHISTLE_DELAY,dur:.42}))return;
  SND.last='whistle*';const o={echo:1,at:WHISTLE_DELAY};sndTone(2790,2760,WHISTLE_VOL*.5,.38,'sine',o);sndTone(2860,2830,WHISTLE_VOL*.4,.38,'sine',o)}
 /* the hit: k = 0 .. 1 */
@@ -91,7 +93,8 @@ function sndHit(k,x){if(!sndCan())return;SND.hitT=(AC&&AC.currentTime)||0;const 
 function sndSlap(x){if(!sndCan())return;sndClip('slap',SLAP_VOL,{pan:sndPan(x)})}
 /* the crowd */
 const sndAway=()=>{try{return G&&G.home===false}catch(e){return false}};
-const sndCrowdOk=()=>{try{return !muted&&crowdOn()&&G&&!G.trn&&!G.dfo&&!(RPL&&RPL.el)&&!(HL&&HL.rp)}catch(e){return false}};
+/* v4.28: the crowd plays in the TRAINING ROOM too (owner: muting EFFECTS there left no sound at all) */
+const sndCrowdOk=()=>{try{return !muted&&crowdOn()&&G&&!G.dfo&&!(RPL&&RPL.el)&&!(HL&&HL.rp)}catch(e){return false}};
 /* good = good for the user: the home crowd cheers it, an away crowd groans */
 function sndFan(good,big){if(!sndCrowdOk()||!sndOut())return;const c=sndAway()?!good:good,v=sndAway()?CROWD_AWAY:1;
  if(c){if(!sndClip('cheer',CHEER_VOL*v*(big?1.2:1),{echo:1,dur:big?3.4:2.2,bus:'c'}))(SND.last='cheer*',sndNoise(CHEER_VOL*.5*v,1.5,'bandpass',1100,1500,{echo:1,atk:.2,q:.5,bus:'c'}))}
@@ -100,11 +103,13 @@ function sndRoar(){if(muted||!sndOut()||!crowdOn())return !!(muted||!crowdOn());
 /* lower the crowd bed and the menu music for a while */
 function sndDuck(sec){try{if(!AC)return;const t=AC.currentTime;for(const g of [SND.duck,typeof MU!=='undefined'?MU.bus:null]){if(!g)continue;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(DUCK_TO,t+.12);g.gain.setValueAtTime(DUCK_TO,t+Math.max(.2,sec-.4));g.gain.linearRampToValueAtTime(1,t+sec)}}catch(e){}}
 function sndBedStart(){if(SND.bed||!sndCrowdOk())return;const a=AC;if(!a||!sndOut())return;try{
- const s=a.createBufferSource(),b=SND.buf.crowd;const g=a.createGain();g.gain.value=.0001;
- if(b){s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=b.duration-.06;s.connect(g)}
+ const s=a.createBufferSource(),b=SND.buf.crowd,b2=b&&SND.buf.crowd2;const g=a.createGain();g.gain.value=.0001;
+ /* v4.30 (bulletin #81): two voice-free layers of different lengths (17.2 s and 23.0 s) at random offsets, so the bed only lines up again after minutes; each at CROWD_LAYER so the sum keeps the old level */
+ if(b){const k=b2?CROWD_LAYER:1;const mk=(bf,src)=>{src.buffer=bf;src.loop=true;src.loopStart=0;src.loopEnd=bf.duration;const lg=a.createGain();lg.gain.value=k;src.connect(lg);lg.connect(g)};mk(b,s);
+  if(b2){const s2=a.createBufferSource();mk(b2,s2);s2.start(a.currentTime,sndRnd()*(b2.duration-.5));SND.bed2=s2}}
  else{s.buffer=sndNoiseBuf();s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=700;f.Q.value=.4;s.connect(f);f.connect(g)}
- const d=sndDest(0,1,'bed');g.connect(d);s.start(a.currentTime,b?.06+sndRnd()*(b.duration-1):0);SND.bed=s;SND.bedG=g;SND.lvl=0;SND.rec=!!b}catch(e){SND.bed=null}}
-function sndBedStop(fade){const s=SND.bed,g=SND.bedG;SND.bed=null;SND.bedG=null;if(!s)return;try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.0001,t,(fade||.4)/3);s.stop(t+(fade||.4)+.1)}catch(e){}}
+ const d=sndDest(0,1,'bed');g.connect(d);s.start(a.currentTime,b?sndRnd()*(b.duration-.5):0);SND.bed=s;SND.bedG=g;SND.lvl=0;SND.rec=b?(b2?2:1):0}catch(e){SND.bed=null}}
+function sndBedStop(fade){const s=SND.bed,s2=SND.bed2,g=SND.bedG;SND.bed=null;SND.bed2=null;SND.bedG=null;if(!s)return;try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.0001,t,(fade||.4)/3);s.stop(t+(fade||.4)+.1);if(s2)s2.stop(t+(fade||.4)+.1)}catch(e){}}
 /* the crowd's level for this frame */
 function sndLevel(){const g=G;if(!g)return 0;const base=g.mode==='presnap'&&g.down>=3&&!g.pat?CROWD_HUSH:CROWD_BASE;
  if(g.mode!=='live'||!g.play)return base;const p=g.play;
@@ -117,13 +122,13 @@ function sndTick(dt){SND.tick=performance.now();if(!G)return;
  if(G.mode==='presnap'){SND.pre+=dt;if(!SND.set&&SND.pre>=SET_AFTER&&!G.online&&!OL.on&&!G.pat)sndSetCall()}else{SND.pre=0;SND.set=0}
  if(!sndCrowdOk()||G.mode==='over'){if(SND.bed)sndBedStop(.6);return}
  if(!SND.bed){if(AC&&AC.state==='running')sndBedStart();if(!SND.bed)return}
- if(!SND.rec&&SND.buf.crowd){sndBedStop(.8);return}   /* the recorded loop has just decoded: swap the made noise for it */
+ if((!SND.rec&&SND.buf.crowd)||(SND.rec===1&&SND.buf.crowd2)){sndBedStop(.8);return}   /* the recorded loop has just decoded: swap the made noise for it */
  const L=sndLevel();if(Math.abs(L-SND.lvl)>.002){SND.lvl=L;try{SND.bedG.gain.setTargetAtTime(L,AC.currentTime,L>CROWD_BASE?.35:.6)}catch(e){}}}
 /* the game frame stopped (menu, pause, final screen, hidden page): fade the bed out */
 setInterval(()=>{try{if(SND.bed&&(performance.now()-SND.tick>350||document.hidden||(typeof GPZ!=='undefined'&&GPZ.on)))sndBedStop(.8)}catch(e){}},250);
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden)sndBedStop(.2)}catch(e){}});
 /* 4: hit-stop (page only: the screen frame skips update while it runs) */
-function sndHitStop(){try{if(!pcOn()||!G||G.mode!=='live')return;SND.hs=performance.now()+HITSTOP_MS}catch(e){}}
+function sndHitStop(){try{if(!pcOn()||(typeof presQuick==='function'&&presQuick())||!G||G.mode!=='live')return;SND.hs=performance.now()+HITSTOP_MS}catch(e){}}
 const sndHsOn=()=>SND.hs>0&&performance.now()<SND.hs;
 /* SETTINGS: EFFECTS, CROWD (and MUSIC in mus.js) sliders, hidden while SOUND is OFF; PLAY SOUND ON SILENT where the phone has it */
 function volRow(k,cls,label,note){const v=volGet(k);return stRow(cls+(muted?' crh':''),label,`<input type="range" class="vrng" min="0" max="100" step="5" value="${v}" data-vol="${k}" aria-label="${label} VOLUME" aria-valuetext="${v ? v : 'OFF'}"><span class="vnum" data-vn="${k}">${v||'OFF'}</span>${vmuBtn(k,v,label)}`,note)}
@@ -134,9 +139,9 @@ function volMute(k){const v=volGet(k);if(v>0){try{localStorage.setItem(VOL_K+k+'
 function volPaint(){try{document.querySelectorAll('[data-vmu]').forEach(b=>{const k=b.dataset.vmu,v=volGet(k),lab=(b.getAttribute('aria-label')||'').replace(/^(Mute|Unmute) /,'');b.textContent=v?'MUTE':'MUTED';b.classList.toggle('alt',!!v);b.classList.toggle('sel',!v);b.setAttribute('aria-pressed',String(!v));b.setAttribute('aria-label',(v?'Mute ':'Unmute ')+lab)});
  document.querySelectorAll('[data-vol]').forEach(r=>{const v=volGet(r.dataset.vol);if(+r.value!==v)r.value=v;r.setAttribute('aria-valuetext',v?String(v):'OFF')});document.querySelectorAll('[data-vn]').forEach(x=>{const v=volGet(x.dataset.vn);x.textContent=v||'OFF'})}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-vmu]');if(!b)return;e.preventDefault();volMute(b.dataset.vmu)}catch(x){}});
-const fxRow=()=>volRow('fx','fxw','EFFECTS','HITS, THE WHISTLE, THE SNAP COUNT AND THE BEEPS. 0 TURNS THEM OFF.');
-function crowdRow(){return volRow('crowd','cdw','CROWD','A CROWD YOU CAN HEAR ALL GAME: IT CHEERS, GROANS AND GOES QUIET BEFORE A BIG DOWN. 0 TURNS IT OFF.')}
-function silRow(){return silCan()?stRow('slw'+(muted?' crh':''),'PLAY SOUND ON SILENT',SNB('slw','',silOn(),'sil'),'ON: THE GAME PLAYS EVEN WITH THE RING SWITCH ON SILENT, AND PAUSES YOUR OWN MUSIC. OFF: IT FOLLOWS THE SWITCH AND PLAYS ALONGSIDE YOUR MUSIC.'):''}
+const fxRow=()=>volRow('fx','fxw','EFFECTS','Hits, the whistle, the snap count and the beeps. 0 turns them off.');
+function crowdRow(){return volRow('crowd','cdw','CROWD','A crowd you can hear all game: it cheers, groans and goes quiet before a big down. 0 turns it off.')}
+function silRow(){return silCan()?stRow('slw'+(muted?' crh':''),'PLAY SOUND ON SILENT',SNB('slw','',silOn(),'sil'),'On: the game plays even with the ring switch on silent, and pauses your own music. Off: it follows the switch and plays alongside your music.'):''}
 function crowdSync(){try{document.querySelectorAll('.stw.cdw,.stw.fxw,.stw.mzw,.stw.slw').forEach(e=>e.classList.toggle('crh',muted));
  document.querySelectorAll('[data-vol]').forEach(r=>{const k=r.dataset.vol,v=volGet(k);if(+r.value!==v)r.value=v;r.setAttribute('aria-valuetext',v?String(v):'OFF')});document.querySelectorAll('[data-vn]').forEach(s=>{const v=volGet(s.dataset.vn);s.textContent=v||'OFF'});
  document.querySelectorAll('.slw [data-sil]').forEach(b=>{const v=(b.dataset.sil==='1')===silOn();b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}

@@ -16,7 +16,7 @@ const lnHostOK=()=>!!LNK.test||cgHostOK();
 const lnKind=e=>e&&e.cgKind?e.cgKind:LNC.classify(e);
 function lnMsg(e){const k=lnKind(e);
  if(e&&e.cloud&&e.kind!=='other'&&e.kind!=='net'&&e.kind!=='denied'&&e.message)return String(e.message).replace(/^hq: /,'').toUpperCase();
- return k==='denied'?'THE CLOUD REFUSED THIS. THE RULES FOR LINKED LEAGUES MAY NOT BE PUBLISHED YET.':k==='quota'?'THE FREE DAILY LIMIT OF THE CLOUD WAS REACHED. TRY AGAIN TOMORROW.':k==='net'?'NO CONNECTION. TRY AGAIN WHEN YOU ARE ONLINE.':'THE CLOUD REPORTED A PROBLEM. TRY AGAIN LATER.'}
+ return k==='denied'?'The cloud refused this. The rules for linked leagues may not be published yet.':k==='quota'?'The free daily limit of the cloud was reached. Try again tomorrow.':k==='net'?'No connection. Try again when you are online.':'The cloud reported a problem. Try again later.'}
 /* the connection: the real SDK through the game's own loader and anonymous sign-in (each step has its 10 s limit), or the adapter a test handed in */
 async function lnConn(){
  if(LNK.test)return{ad:LNK.test.ad,uid:LNK.test.uid,email:LNK.test.email||null,google:!!LNK.test.email};
@@ -81,7 +81,7 @@ async function lnFind(codeRaw){
  const teams=rng.map(i=>({i:i,nm:nmOf(i),slot:slots[String(i)]||null,mine:!!(slots[String(i)]&&slots[String(i)].uid===uid)}));
  return{code:c.code,lg:c.lg,meta:meta,teams:teams,uid:uid}}
 const lnName=x=>String(x==null?'':x).replace(/\s+/g,' ').trim().toUpperCase().slice(0,40);
-const LN_CLOSED='THE COMMISSIONER HAS CLOSED JOINING FOR THIS LEAGUE. ASK HIM TO OPEN IT.';
+const LN_CLOSED='The commissioner has closed joining for this league. Ask him to open it.';
 const lnClosed=m=>!!(m&&m.opts&&m.opts.closed===true);
 async function lnJoin(info,idx,nmRaw){
  const{ad,uid}=await lnConn(),nm=lnName(nmRaw);
@@ -154,7 +154,7 @@ function lnPull(o){
    if(same&&LNC.inOffseason(meta)&&meta.updatedAt!==(k.lastMeta||{}).u)same=false;   /* v2.61: a held step of the Full offseason changes the league without changing the phase */
    if(same&&!o.force){
     const q=lnSubItem(s);   /* my result of this week is in the cloud: look at it once, so a result the commissioner voided is seen */
-    if(q&&q.st==='sent'){const sd=await ad.get(lnPath.sub(k.lg,q.s,q.w,k.idx));if(!sd.exists){q.st='void';q.e='THE COMMISSIONER REMOVED YOUR RESULT. PLAY AGAIN TO SEND A NEW ONE.'}}
+    if(q&&q.st==='sent'){const sd=await ad.get(lnPath.sub(k.lg,q.s,q.w,k.idx));if(!sd.exists){q.st='void';q.e='The commissioner removed your result. PLAY AGAIN to send a new one.'}}
     k.lastMeta=lnMetaOf(meta);k.lastSync=Date.now();save();return{kind:'same'}}
    const seasonMoved=meta.season!==L.ssn,old={season:L.ssn,wk:L.wk,ph:L.ph},res0=L.res.length;
    const cache={weeks:seasonMoved?{}:lnWeeksOf(L),hist:lnHistOf(L)};
@@ -201,8 +201,8 @@ function lnSeasonMoved(s){
  const k=s.lnk,q=k.queue||[];let ups=0,refund=0,subs=0;
  q.forEach(it=>{if(it.k==='up'){ups++;refund+=it.cost|0}else if(it.k==='sub'&&(it.st==='wait'||it.st==='fail'))subs++});
  s.credits+=refund;k.queue=[];
- if(ups)lnNote(k,'NEW SEASON: UPGRADES YOU HAD NOT SENT YET WERE DISCARDED ('+ups+'). '+refund+' CREDITS GIVEN BACK.');
- if(subs)lnNote(k,'NEW SEASON: A RESULT YOU HAD NOT SENT WAS DISCARDED.')}
+ if(ups)lnNote(k,'New season: UPGRADES you had not sent yet were discarded ('+ups+'). '+refund+' CREDITS given back.');
+ if(subs)lnNote(k,'New season: a result you had not sent was discarded.')}
 /* my upgrades that are still queued are put back onto the roster that was just pulled. A line whose player is not at its "from" value any more is stale: the whole purchase is dropped and its credits come back. A line the cloud already has (it was sent, only the answer was lost) is skipped. */
 function lnReapply(s,chunk){
  const k=s.lnk,t=s.std.teams[s.stm|0],cu=chunk&&Array.isArray(chunk.up)?chunk.up:[],keep=[];let drop=0,refund=0;
@@ -220,7 +220,7 @@ function lnReapply(s,chunk){
   if(!todo.length&&it.lines.length&&it.lines.every(ln=>cu.some(e=>same(e,ln))))continue;      /* sent; nothing is left to do for it */
   todo.forEach(([p,ln])=>{p.rt[ln.k]=ln.to});keep.push(it)}
  k.queue=keep;
- if(drop){s.credits+=refund;lnNote(k,'AN UPGRADE COULD NOT BE KEPT BECAUSE YOUR TEAM CHANGED IN THE CLOUD ('+drop+'). '+refund+' CREDITS GIVEN BACK.')}}
+ if(drop){s.credits+=refund;lnNote(k,'An upgrade could not be kept because your team changed in the cloud ('+drop+'). '+refund+' CREDITS given back.')}}
 /* after a pull: what the commissioner made of the results I queued. A result that is now in the league is compared with mine; a difference shows the REAL score. */
 function lnReconcile(s,seasonMoved){
  const k=s.lnk,L=s.std,me=s.stm|0,nG=lnNG(L),keep=[];
@@ -232,8 +232,8 @@ function lnReconcile(s,seasonMoved){
   const mp=r.h===me?r.sc[0]:r.sc[1],op=r.h===me?r.sc[1]:r.sc[0],real=mp+'-'+op;
   if(it.st==='sent'||it.st==='wait'||it.st==='fail'){
    if(!(it.pa===mp&&it.pb===op)||it.st!=='sent'){
-    lnNote(k,it.st==='sent'?'THE COMMISSIONER\'S RESULT STANDS: '+(it.w>=100?'PLAYOFFS':'WEEK '+(it.w+1))+' WAS '+real+' (YOU SENT '+it.pa+'-'+it.pb+')':'THE COMMISSIONER MOVED ON BEFORE YOUR RESULT WAS SENT. THE REAL RESULT: '+real)}}
-  else if(it.st==='void'&&!(it.pa===mp&&it.pb===op))lnNote(k,'THE COMMISSIONER\'S RESULT STANDS: '+(it.w>=100?'PLAYOFFS':'WEEK '+(it.w+1))+' WAS '+real)}
+    lnNote(k,it.st==='sent'?'The commissioner\'s result stands: '+(it.w>=100?'playoffs':'week '+(it.w+1))+' was '+real+' (you sent '+it.pa+'-'+it.pb+')':'The commissioner moved on before your result was sent. The real result: '+real)}}
+  else if(it.st==='void'&&!(it.pa===mp&&it.pb===op))lnNote(k,'The commissioner\'s result stands: '+(it.w>=100?'playoffs':'week '+(it.w+1))+' was '+real)}
  k.queue=keep}
 
 /* ---------- the listener on the meta document: only while the league screen or the standings are open ---------- */
@@ -283,7 +283,7 @@ const lnBtn=(act,txt,cls,extra)=>`<button class="btn ${cls||''}" data-ln="${act}
 function lnJoinHtml(){
  const J=HOME.join;
  if(J.step==='code')return`<h1 class="mh" style="font-size:1.3em">JOIN A LINKED LEAGUE</h1><p>${sc(`ENTER THE 5-DIGIT JOIN CODE YOUR FRIEND GAVE YOU (OLDER LEAGUES: 6 LETTERS AND DIGITS). YOU NEED AN INTERNET CONNECTION TO JOIN.`)}</p>
- <div class="row"><input id="lncode" maxlength="9" placeholder="12345" aria-label="Join code" value="${hmEsc(J.code||'')}" inputmode="${J.kb==='abc'?'text':'numeric'}" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:9em;text-transform:uppercase">${lnBtn('kbd',J.kb==='abc'?'123':'ABC','xs alt','aria-label="'+(J.kb==='abc'?'NUMBER KEYBOARD':'LETTER KEYBOARD, FOR AN OLDER 6-CHARACTER CODE')+'"')}${lnBtn('find','FIND LEAGUE','',J.busy?'disabled':'')}${lnBtn('cancel','CANCEL','alt')}</div>
+ <div class="row"><input id="lncode" maxlength="9" placeholder="12345" aria-label="Join code" value="${hmEsc(J.code||'')}" inputmode="${J.kb==='abc'?'text':'numeric'}" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:9em;text-transform:uppercase">${lnBtn('kbd',J.kb==='abc'?'123':'ABC','xs alt','aria-label="'+(J.kb==='abc'?'NUMBER KEYBOARD':'Letter keyboard, for an older 6-character code')+'"')}${lnBtn('find','FIND LEAGUE','',J.busy?'disabled':'')}${lnBtn('cancel','CANCEL','alt')}</div>
  <p class="sm" id="lnmsg" role="status">${sc(`${hmEsc(J.busy?'LOOKING...':J.msg||'')}`)}</p>`;
  const I=J.info,m=I.meta,pk=J.pick,wk=m.ph==='reg'&&m.wk<14?'WEEK '+(m.wk+1)+' OF 14':m.wk>=16?'SEASON OVER':'PLAYOFFS';
  return`<h1 class="mh" style="font-size:1.3em">${hmEsc(m.nm)}</h1><p class="sm">${sc(`JOIN CODE ${hmEsc(I.code)} - SEASON ${m.season} - ${wk}`)}</p>
@@ -294,7 +294,7 @@ function lnJoinHtml(){
  <p class="sm" id="lnmsg" role="status">${sc(`${hmEsc(J.busy?'WORKING...':J.msg||'')}`)}</p>`}
 function lnJoinRead(){const a=$('lncode'),b=$('lnnm'),J=HOME.join;if(a&&J)J.code=a.value;if(b&&J)J.nm=b.value}
 async function lnMenu(act,b){
- if(act==='join'){if(!lnHostOK()){notice('LINKED LEAGUES ONLY WORK ON THE INSTALLED OR GITHUB VERSION');return}HOME.join={step:'code',code:'',busy:false,msg:'',nm:LNK.lastNm||''};renderHome();const e=$('lncode');if(e)try{e.focus()}catch(x){};return}
+ if(act==='join'){if(!lnHostOK()){notice('Linked leagues only work on the installed or GitHub version');return}HOME.join={step:'code',code:'',busy:false,msg:'',nm:LNK.lastNm||''};renderHome();const e=$('lncode');if(e)try{e.focus()}catch(x){};return}
  const J=HOME.join;if(!J||J.busy&&act!=='cancel')return;
  lnJoinRead();
  if(act==='cancel'){HOME.join=null;renderHome();return}
@@ -319,28 +319,28 @@ function lnPanel(){
  const s=S,k=s.lnk,m=k.lastMeta||{},st=k.st;let h='';
  const sync=`<div class="row">${lnBtn('sync','SYNC NOW','xs alt',LNK.busy?'disabled':'')}${LNK.sure==='leave'?lnBtn('leave2','SURE? LEAVE','xs alt')+lnBtn('leave0','NO','xs alt'):lnBtn('leave','LEAVE LEAGUE','xs alt')}</div>`;
  if(st==='claimed'||st==='freed'||st==='gone'){
-  const t=st==='claimed'?'THIS TEAM IS CLAIMED BY ANOTHER DEVICE':st==='freed'?'THE COMMISSIONER GAVE YOUR TEAM AWAY OR FREED IT':'THE COMMISSIONER\'S LEAGUE IS NOT IN THE CLOUD ANY MORE';
+  const t=st==='claimed'?'This team is claimed by another device':st==='freed'?'The commissioner gave your team away or freed it':'The commissioner\'s league is not in the cloud any more';
   h=`<p style="color:#ffd400">${sc(`${t}`)}</p><p class="sm">${sc(`YOU CAN KEEP THE LEAGUE ON THIS DEVICE AS A NORMAL LOCAL LEAGUE. IT STAYS AS IT IS NOW.`)}</p><div class="row">${lnBtn('keep','KEEP AS A LOCAL LEAGUE','')}</div>`}
  else{
   const c=lnCur(s),q=lnSubItem(s),lines=[];
-  lines.push(`PLAYING AS ${hmEsc(k.nm)}. ${lnIsCommish(s)?'YOU ARE THE COMMISSIONER.':'THE COMMISSIONER MOVES THE LEAGUE FORWARD.'}`);
+  lines.push(`PLAYING AS ${hmEsc(k.nm)}. ${lnIsCommish(s)?'You are the commissioner.':'The commissioner moves the league forward.'}`);
   lines.push(`LAST SYNCED ${lnClock(k.lastSync)}${k.err?' - '+hmEsc(k.err):''}`);
-  if(c&&lnSimMarked(s,c))lines.push('SIMMED BY COMMISSIONER, NO NEED TO PLAY. YOU MAY STILL PLAY FOR FUN, IT WILL NOT COUNT.');
-  if(m.hold)lines.push(lnIsCommish(s)?'YOU ARE HOLDING THIS WEEK. FRIENDS SEE IT.':'THE COMMISSIONER IS HOLDING THIS WEEK.');
+  if(c&&lnSimMarked(s,c))lines.push('Simmed by commissioner, no need to play. You may still play for fun, it will not count.');
+  if(m.hold)lines.push(lnIsCommish(s)?'You are holding this week. Friends see it.':'The commissioner is holding this week.');
   if(q&&q.st!=='late'){const r=q.pa+'-'+q.pb;
    lines.push(q.st==='sent'?'YOUR RESULT '+r+' IS SENT':q.st==='fail'?'YOUR RESULT '+r+' FAILED TO SEND'+(q.e?' - '+hmEsc(q.e):''):q.st==='void'?hmEsc(q.e||'YOUR RESULT WAS REMOVED'):'YOUR RESULT '+r+' IS WAITING TO SEND')}
   const nu=(k.queue||[]).filter(x=>x.k==='up').length;
   if(nu)lines.push(nu+' UPGRADE'+(nu>1?'S':'')+' WAITING TO SEND');
   if(k.note)lines.push(hmEsc(k.note));
   const bad=(k.queue||[]).some(x=>x.st==='fail');
-  if(LNK.sure==='leave')lines.push('LEAVING FREES YOUR TEAM FOR SOMEONE ELSE. THE LEAGUE STAYS ON THIS DEVICE AS A LOCAL LEAGUE. RESULTS AND UPGRADES NOT SENT YET ARE LOST.');
+  if(LNK.sure==='leave')lines.push('Leaving frees your team for someone else. The league stays on this device as a local league. Results and UPGRADES not sent yet are lost.');
   h=`<div class="sm">${lines.map(x=>sc(`${x}`)).join('<br>')}</div>${lnAdvHtml(s)}${lfDepthBtn()}${bad?`<div class="row">${lnBtn('retry','TRY SENDING AGAIN','xs')}</div>`:''}${sync}`}
  return`<div class="card hbw"><h3>LINKED LEAGUE</h3>${h}</div>`}   /* v2.53: the code lives in SETTINGS > LEAGUE */
 /* the hub of a season that is over for my team (or for the whole league) while the commissioner has not moved on */
 function lnWaitHub(){
  const s=S,L=s.std,k=s.lnk,mc=myC().c,n=STD.nextGames(L),ch=L.po&&L.po.ch!=null?L.teams[L.po.ch].nm:null,
-  txt=s.over==='champ'?'YOU WON THE PIGSKIN BOWL!':s.over==='missed'?'YOUR TEAM MISSED THE PLAYOFFS':s.over==='bye'?'YOU HAVE A BYE THIS ROUND':'YOUR PLAYOFF RUN IS OVER',
-  sub2=s.over==='bye'?'YOUR TEAM SITS THIS ROUND OUT. WAITING FOR THE COMMISSIONER TO PLAY THE ROUND.':n.kind==='done'?'THE SEASON IS OVER. THE CHAMPION: '+hmEsc(ch||'')+'. WAITING FOR THE COMMISSIONER TO '+(L.dp==='full'?'OPEN THE OFFSEASON (THE DRAFT, FREE AGENCY AND THE ROSTER CHECK).':'START THE NEXT SEASON.'):'THE PLAYOFFS ARE STILL ON. WATCH THEM IN THE STANDINGS.';
+  txt=s.over==='champ'?'You won the Pigskin Bowl!':s.over==='missed'?'YOUR TEAM MISSED THE PLAYOFFS':s.over==='bye'?'YOU HAVE A BYE THIS ROUND':'YOUR PLAYOFF RUN IS OVER',
+  sub2=s.over==='bye'?'Your team sits this round out. Waiting for the commissioner to play the round.':n.kind==='done'?'The season is over. The champion: '+hmEsc(ch||'')+'. Waiting for the commissioner to '+(L.dp==='full'?'OPEN THE OFFSEASON (the draft, FREE AGENCY and the ROSTER CHECK).':'Start the NEXT SEASON.'):'The playoffs are still on. Watch them in the standings.';
  const row=(go,name,t)=>`<button type="button" class="btn alt hbli" data-go="${go}"><span class="hbln"><b>${name}</b><small>${sc(`${t}`)}</small></span><span class="hbgo" aria-hidden="true">&gt;</span></button>`;
  return`<div class="hbh" style="border-color:${mc}"><div style="text-align:left"><div class="hbt" style="color:${hbInk(mc)}">${hmEsc(s.name)}</div><div class="sm">${sc(`${hmEsc(L.nm)} - SEASON ${s.season}${s.champs?' - TITLES '+s.champs:''}`)}</div></div><div class="hbc"><span class="sm">${sc(`CREDITS`)}</span><b>${s.credits}</b></div></div>
  <div class="hbr">RECORD ${hbRec(s)}</div>
@@ -350,10 +350,10 @@ function lnTag(){return S&&S.lnk?`<div class="row" style="color:#ffd400;margin-b
 /* clicks on the hub card */
 async function lnHubClick(act){
  const s=S;if(!s||!s.lnk)return;
- if(act==='retry'){if(LNK.busy)return;LNK.busy=true;lnRefresh();const r=await lnFlush({retry:true});LNK.busy=false;lnRefresh();notice(r.kind==='offline'?'OFFLINE. YOUR RESULT STAYS IN THE QUEUE':r.kind==='failed'?'THE CLOUD REFUSED IT AGAIN':'SENT');return}
+ if(act==='retry'){if(LNK.busy)return;LNK.busy=true;lnRefresh();const r=await lnFlush({retry:true});LNK.busy=false;lnRefresh();notice(r.kind==='offline'?'Offline. Your result stays in the queue':r.kind==='failed'?'THE CLOUD REFUSED IT AGAIN':'SENT');return}
  if(act==='sync'){if(LNK.busy)return;LNK.busy=true;lnRefresh();const r0=lnPending(s)?await lnFlush({retry:true}):null,r=r0&&r0.kind!=='none'&&r0.kind!=='done'&&r0.kind!=='failed'&&r0.kind!=='offline'?r0:await lnPull({force:true});LNK.busy=false;lnRefresh();
-  if(r0&&r0.kind==='offline')notice('OFFLINE. YOUR LEAGUE AND YOUR QUEUE ARE KEPT ON THIS DEVICE');else if(r0&&r0.kind==='failed')notice('SOME THINGS COULD NOT BE SENT');else
-  if(r.kind==='err')notice(r.err==='net'?'OFFLINE. YOUR LEAGUE IS KEPT ON THIS DEVICE':'SYNC FAILED');else if(r.kind==='season')notice('NEW SEASON FROM THE COMMISSIONER');else if(r.kind==='moved')notice('LEAGUE UPDATED');else if(r.kind==='same')notice('ALREADY UP TO DATE');return}
+  if(r0&&r0.kind==='offline')notice('Offline. Your league and your queue are kept on this device');else if(r0&&r0.kind==='failed')notice('SOME THINGS COULD NOT BE SENT');else
+  if(r.kind==='err')notice(r.err==='net'?'Offline. Your league is kept on this device':'SYNC FAILED');else if(r.kind==='season')notice('NEW SEASON FROM THE COMMISSIONER');else if(r.kind==='moved')notice('LEAGUE UPDATED');else if(r.kind==='same')notice('ALREADY UP TO DATE');return}
  if(act==='fopen')return lfStep('open');
  if(act==='fdepth')return lfDepthOpen();
  if(act==='adv'||act==='advsim'||act==='hold'||act==='unhold'||act==='advx')return lnAdv(act);
@@ -370,7 +370,7 @@ const lnT=(p,ms)=>LNK.test?p:cgT(p,ms||30000);
 function lnAdvHtml(s){
  if(!lnIsCommish(s))return'';
  const L=s.std,n=STD.nextGames(L),m=s.lnk.lastMeta||{},b=LNA.busy,d=b?'disabled':'';
- const step=n.kind==='done'?(L.dp==='full'?'THE SEASON IS OVER. OPEN THE OFFSEASON: THE DRAFT, FREE AGENCY AND THE ROSTER CHECK COME NEXT, ONE STEP AT A TIME.':'THE SEASON IS OVER. THE OFFSEASON IS NEXT.'):LNC.roundName(n,L.shape);
+ const step=n.kind==='done'?(L.dp==='full'?'The season is over. OPEN THE OFFSEASON: the draft, FREE AGENCY and the ROSTER CHECK come next, one step at a time.':'The season is over. The offseason is next.'):LNC.roundName(n,L.shape);
  const fu=L.dp==='full'&&n.kind==='done',main=n.kind==='reg'?'ADVANCE WEEK':n.kind==='po'?'ADVANCE PLAYOFFS':fu?'OPEN THE OFFSEASON':'OFFSEASON';
  let h=`<div class="sm" style="margin-top:.6em">${sc(`${hmEsc(step)}`)}</div>`;
  if(b)h+=`<p class="sm">${sc(`WORKING...`)}</p>`;
@@ -384,13 +384,13 @@ function lnAdvHtml(s){
 /* a fresh look before anything is written: pending results go first, then a plain pull. Returns {c, m} or null (the reason is in LNA.msg) */
 async function lnAdvFresh(s){
  let c;try{c=await lnConn()}catch(e){LNA.msg=lnMsg(e);return null}
- if(!c.google){LNA.msg='SIGN IN WITH GOOGLE (HOME SCREEN) TO MOVE A LEAGUE IN YOUR ACCOUNT.';return null}
+ if(!c.google){LNA.msg='SIGN IN WITH GOOGLE (HOME screen) to move a league in your account.';return null}
  const n0=s.std.res.length,ssn0=s.std.ssn;   /* what this screen shows: sending my result first pulls too, so the change is measured against the screen, not against the pull */
  if(lnPending(s)){await lnFlush({retry:true});if(S!==s)return null}
  const r=await lnPull();if(S!==s)return null;
  if(r.kind==='err'){LNA.msg=r.msg;return null}
  if(r.kind==='claimed'||r.kind==='freed'||r.kind==='gone')return null;
- if(r.kind==='moved'||r.kind==='season'||s.std.res.length!==n0||s.std.ssn!==ssn0){LNA.msg='THE LEAGUE CHANGED, RELOAD: HQ OR ANOTHER DEVICE MOVED IT ON. THIS PHONE HAS BEEN UPDATED. LOOK AT IT AND TAP AGAIN.';return null}
+ if(r.kind==='moved'||r.kind==='season'||s.std.res.length!==n0||s.std.ssn!==ssn0){LNA.msg='The league changed, reload: HQ or another device moved it on. This phone has been updated. Look at it and tap again.';return null}
  return{c:c,m:s.lnk.lastMeta}}
 const lnExpect=m=>({season:m.season,wk:m.wk,ph:m.ph,updatedAt:m.u});
 /* who has not played this week, worked out with HQ's own weekSituation */
@@ -423,20 +423,20 @@ async function lnAdv(act){
   catch(e){
    if(S!==s)return;
    const kd=lnKind(e);
-   if(kd==='stale'||(e&&e.cloud&&e.kind==='stale')){await lnPull({force:true});LNA.msg='THE LEAGUE ALREADY MOVED ON: HQ OR ANOTHER DEVICE ADVANCED IT FIRST. NOTHING WAS CHANGED. THIS PHONE HAS BEEN UPDATED.';return}
+   if(kd==='stale'||(e&&e.cloud&&e.kind==='stale')){await lnPull({force:true});LNA.msg='The league already moved on: HQ or another device advanced it first. Nothing was changed. This phone has been updated.';return}
    if(e&&e.cloud&&e.kind==='bad'&&n.kind!=='done'){
     let w=null;try{w=await lnWho(s,c)}catch(e2){}
-    if(w&&w.conflicts.length){LNA.msg='TWO PLAYERS SENT DIFFERENT SCORES FOR '+w.conflicts[0].toUpperCase()+'. CHOOSE WHICH ONE COUNTS IN HQ, OR ASK ONE OF THEM TO PLAY AGAIN.';return}
+    if(w&&w.conflicts.length){LNA.msg='Two players sent different scores for '+w.conflicts[0].toUpperCase()+'. Choose which one counts in HQ, or ask one of them to PLAY AGAIN.';return}
     if(w&&w.ties){LNA.msg=lnMsg(e);return}
-    if(w&&w.names.length){LNA.sit={names:w.names};LNA.msg='SOME GAMES WITH A PERSON IN THEM HAVE NOT BEEN PLAYED.';return}}
+    if(w&&w.names.length){LNA.sit={names:w.names};LNA.msg='Some games with a person in them have not been played.';return}}
    if(kd==='net'){   /* the answer was lost: look whether it went through */
     const r=await lnPull();if(S!==s)return;
-    LNA.msg=r.kind==='moved'||r.kind==='season'?'THE LEAGUE MOVED ON. THIS PHONE HAS BEEN UPDATED.':'NO CONNECTION. NOTHING WAS CHANGED. TRY AGAIN WHEN YOU ARE ONLINE.';return}
+    LNA.msg=r.kind==='moved'||r.kind==='season'?'The league moved on. This phone has been updated.':'No connection. Nothing was changed. Try again when you are online.';return}
    LNA.msg=lnMsg(e);return}
   if(S!==s)return;
-  if(res.kind==='held'||res.kind==='unheld'){k.lastMeta=lnMetaOf(res.meta);save();LNA.sit=null;LNA.msg=res.kind==='held'?'THE WEEK IS ON HOLD. FRIENDS SEE IT.':'THE HOLD IS OFF.';return}
+  if(res.kind==='held'||res.kind==='unheld'){k.lastMeta=lnMetaOf(res.meta);save();LNA.sit=null;LNA.msg=res.kind==='held'?'The week is on hold. Friends see it.':'The hold is off.';return}
   const sm=res.autoSim&&res.autoSim.length?' '+res.autoSim.length+' GAME'+(res.autoSim.length>1?'S':'')+' SIMMED.':'';
-  const label=res.kind==='offseason'?'OFFSEASON DONE. SEASON '+res.meta.season+' STARTS.':'ADVANCED: '+LNC.roundName(res.plan,s.std.shape)+'.'+sm+(res.done?' THE SEASON IS OVER.':'');
+  const label=res.kind==='offseason'?'Offseason done. Season '+res.meta.season+' starts.':'Advanced: '+LNC.roundName(res.plan,s.std.shape)+'.'+sm+(res.done?' The season is over.':'');
   const pr=await lnPull({force:true,meta:res.meta});if(S!==s)return;
   LNA.sit=null;LNA.msg=label;note=label}
  finally{LNA.busy=false;if(S===s){try{lnRefresh()}catch(e){}if(note)notice(note)}}}
@@ -446,8 +446,8 @@ async function lnSimMine(c){
  try{
   const f=await lnAdvFresh(s);if(S!==s||!f)return;
   const cur=lnCur(s);if(!cur)return;
-  try{const m=await lnT(LNC.setSimMark(f.c.ad,s.lnk.lg,{uid:f.c.uid,expect:lnExpect(f.m),wkNo:cur.wkNo,gi:cur.gi,on:true}));s.lnk.lastMeta=lnMetaOf(m);save();LNA.msg='YOUR GAME IS SIMMED. TAP ADVANCE WEEK WHEN THE OTHERS ARE DONE.';note=LNA.msg}
-  catch(e){if(S!==s)return;if(e&&e.cloud&&e.kind==='stale'){await lnPull({force:true});LNA.msg='THE LEAGUE ALREADY MOVED ON. THIS PHONE HAS BEEN UPDATED.'}else LNA.msg=lnMsg(e)}}
+  try{const m=await lnT(LNC.setSimMark(f.c.ad,s.lnk.lg,{uid:f.c.uid,expect:lnExpect(f.m),wkNo:cur.wkNo,gi:cur.gi,on:true}));s.lnk.lastMeta=lnMetaOf(m);save();LNA.msg='Your game is simmed. Tap ADVANCE WEEK when the others are done.';note=LNA.msg}
+  catch(e){if(S!==s)return;if(e&&e.cloud&&e.kind==='stale'){await lnPull({force:true});LNA.msg='The league already moved on. This phone has been updated.'}else LNA.msg=lnMsg(e)}}
  finally{LNA.busy=false;if(S===s){try{lnRefresh()}catch(e){}notice(note||LNA.msg||'DONE')}}}
 /* LEAVE LEAGUE (asked first): my slot is deleted (the team is OPEN again for someone else), the league stays on this device as a NORMAL local Standard league. Needs a connection; what is still waiting to be sent is tried once first and is lost if it cannot be sent. */
 async function lnLeave(){
@@ -456,13 +456,13 @@ async function lnLeave(){
  try{
   const k=s.lnk;let c=null;
   if(!k.st){
-   try{c=await lnConn()}catch(e){notice('YOU NEED A CONNECTION TO LEAVE, SO YOUR TEAM CAN BE FREED');return}
+   try{c=await lnConn()}catch(e){notice('You need a connection to leave, so your team can be freed');return}
    if(lnPending(s)){try{await lnFlush({retry:true})}catch(e){}}
    if(S!==s||!s.lnk)return;
    try{const sp=lnPath.slot(k.lg,k.idx),sg=await c.ad.get(sp);if(sg.exists&&sg.data.uid===c.uid)await c.ad.del(sp)}
-   catch(e){notice(lnKind(e)==='net'?'NO CONNECTION. YOU ARE STILL IN THE LEAGUE.':'THE CLOUD REFUSED THIS. YOU ARE STILL IN THE LEAGUE.');return}}
+   catch(e){notice(lnKind(e)==='net'?'No connection. You are still in the league.':'The cloud refused this. You are still in the league.');return}}
   lnUnwatch();lnLocalize(s);save();saveNow();LNK.game=null;renderHub();
-  notice(k.st?'THE LEAGUE STAYS ON THIS DEVICE AS A LOCAL LEAGUE':'YOU LEFT. THE LEAGUE STAYS ON THIS DEVICE AS A LOCAL LEAGUE.')}
+  notice(k.st?'The league stays on this device as a local league':'You left. The league stays on this device as a local league.')}
  finally{LNK.busy=false;if(S&&S.lnk)lnRefresh()}}
 /* ===================================================================================================================
    PLAY, SEND, CREDITS (Milestone 2)
@@ -483,7 +483,7 @@ async function lnPlayGo(){
   if(lnHostOK()){
    const r=await Promise.race([lnPull(),lnWait(5000)]);
    if(S!==s)return;
-   if(r&&(r.kind==='moved'||r.kind==='season')){lnRefresh();notice(r.kind==='season'?'NEW SEASON FROM THE COMMISSIONER':'THE COMMISSIONER MOVED THE LEAGUE ON. CHECK YOUR NEW GAME');return}
+   if(r&&(r.kind==='moved'||r.kind==='season')){lnRefresh();notice(r.kind==='season'?'NEW SEASON FROM THE COMMISSIONER':'The commissioner moved the league on. Check your new game');return}
    if(r&&(r.kind==='claimed'||r.kind==='freed'||r.kind==='gone')){lnRefresh();return}}
   const c=lnCur(s);
   if(!c){lnRefresh();notice('NO GAME TO PLAY RIGHT NOW');return}
@@ -497,7 +497,7 @@ function lnAfterGame(win,tie,cr,mp,op,src){
  if(g&&(g.s!==s.std.ssn))g=null;
  const c=g||(()=>{const x=lnCur(s);return x?{s:x.season,w:x.wkNo,gi:x.gi,opp:x.opp,fun:lnSimMarked(s,x)}:null})();
  if(!c)return 0;
- if(c.fun){k.note='THIS GAME WAS FOR FUN. IT DOES NOT COUNT.';save();return 0}
+ if(c.fun){k.note='This game was for fun. It does not count.';save();return 0}
  const me=s.stm|0;let pa=Math.max(0,Math.min(LN_MAXSC,mp|0)),pb=Math.max(0,Math.min(LN_MAXSC,op|0));   /* v2.82: the cap is LN_MAXSC (80, the same as a finished week's rows); it was 56 and cut a bigger score down */
  if((mp|0)!==(op|0)&&pa===pb){if(mp>op)pb=LN_MAXSC-1;else pa=LN_MAXSC-1}
  let tieNote='';
@@ -506,7 +506,7 @@ function lnAfterGame(win,tie,cr,mp,op,src){
    if(x&&x.po&&x.season===c.s&&x.wkNo===c.w&&x.gi===c.gi){
     const mine=lgPoCoin(s.std.rs,c.s,c.w,c.gi,x.home);
     if(mine){pa+=3;if(pa>LN_MAXSC){pb-=pa-LN_MAXSC;pa=LN_MAXSC}}else{pb+=3;if(pb>LN_MAXSC){pa-=pb-LN_MAXSC;pb=LN_MAXSC}}
-    tieNote=mine?'THE PLAYOFF GAME WAS LEVEL. THE COIN GAVE THE EXTRA 3 POINTS TO YOU: YOU WIN.':'THE PLAYOFF GAME WAS LEVEL. THE COIN GAVE THE EXTRA 3 POINTS TO THEM: YOU LOSE.'}}catch(e){}}
+    tieNote=mine?'The playoff game was level. The coin gave the extra 3 points to you: you win.':'The playoff game was level. The coin gave the extra 3 points to them: you lose.'}}catch(e){}}
  const q=(k.queue=k.queue||[]).filter(x=>!(x.k==='sub'&&x.s===c.s&&x.w===c.w));
  q.push({k:'sub',s:c.s,w:c.w,gi:c.gi,a:me,b:c.opp,pa:pa,pb:pb,t:Date.now(),st:'wait',n:0,e:''});
  k.queue=q;k.note=tieNote;
@@ -520,9 +520,9 @@ function lnBuy(kind,key,cost){
  const x=stdTarget(kind,key);
  if(!stdCanUp(kind,key)){const w=upNew()?'TRAINING LIMIT':'POTENTIAL';notice(x&&x.ps.length>1?'ALL THESE PLAYERS ARE AT THEIR '+w:'THIS PLAYER IS AT HIS '+w);return false}
  const L=s.std,lines=[],qn=(k.queue||[]).filter(q=>q.k==='up');
- if(qn.length>=40){notice('TOO MANY UPGRADES ARE WAITING TO SEND. TAP SYNC NOW FIRST.');return false}
+ if(qn.length>=40){notice('Too many UPGRADES are waiting to send. Tap SYNC NOW first.');return false}
  const had=qn.reduce((n,q)=>n+q.lines.length,0),want=x.ps.filter(p=>p.rt[x.rk]<stdCap(p)-1e-9).length;
- if((k.un|0)+had+want>200){notice('THE UPGRADE LIMIT OF THIS SEASON IS REACHED');return false}
+ if((k.un|0)+had+want>200){notice('The upgrade limit of this season is reached');return false}
  for(const p of x.ps){const old=p.rt[x.rk],nw=Math.max(old,Math.min(10,stdR1(Math.min(stdCap(p),old+1))));
   if(nw!==old){lines.push({s:L.ssn,w:L.wk,id:p.id,k:x.rk,from:old,to:nw});p.rt[x.rk]=nw}}
  s.credits-=cost;
@@ -607,7 +607,7 @@ function lnFlush(o){
   for(const it of k.queue.slice()){
    if(it.k!=='sub'||!(it.st==='wait'||(o.retry&&it.st==='fail')))continue;
    const cur=lnCur(s);
-   if(!cur||cur.season!==it.s||cur.wkNo!==it.w||cur.gi!==it.gi){it.st='late';lnNote(k,'THE COMMISSIONER MOVED ON BEFORE YOUR RESULT WAS SENT. IT WAS NOT SENT.');continue}
+   if(!cur||cur.season!==it.s||cur.wkNo!==it.w||cur.gi!==it.gi){it.st='late';lnNote(k,'The commissioner moved on before your result was sent. It was not sent.');continue}
    if(lnSimMarked(s,cur)){it.st='void';it.e='SIMMED BY COMMISSIONER';continue}
    if(net)continue;
    try{const doc={a:it.a,b:it.b,pa:it.pa,pb:it.pb,uid:c.uid,t:it.t,gi:it.gi},bj=bxFor(s.id,it.s,it.w,it.a,it.b,it.pa,it.pb),sp=lnPath.sub(k.lg,it.s,it.w,k.idx);   /* v2.86: the box of this game rides in the same document (one JSON string); rules without bx refuse it, so it is sent again without */
@@ -659,4 +659,4 @@ function lnShape(d){
  for(const f of['cw','note','err'])if(k[f]!==undefined&&!str(k[f],0,300))return false;
  if(k.cs!==undefined&&!Number.isInteger(k.cs))return false;
  return true}
-function lnSimGo(){const c=lnCur(S);if(lnIsCommish(S)&&c&&!lnSimMarked(S,c)&&!S.lnk.st)return lnSimMine(c);notice(c&&lnSimMarked(S,c)?'THE COMMISSIONER SIMMED THIS GAME. NO NEED TO PLAY.':'THE COMMISSIONER SIMS GAMES IN A LINKED LEAGUE. PLAY YOUR GAME TO SEND A RESULT.')}
+function lnSimGo(){const c=lnCur(S);if(lnIsCommish(S)&&c&&!lnSimMarked(S,c)&&!S.lnk.st)return lnSimMine(c);notice(c&&lnSimMarked(S,c)?'The commissioner simmed this game. No need to play.':'The commissioner sims games in a LINKED LEAGUE. Play your game to send a result.')}

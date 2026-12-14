@@ -39,7 +39,7 @@ function foPlay(){foDress();startGame()}
 const foSel=T=>T.kind==='lg'?(T.t.wd?T.t.wd.sel:foSelDef(T.t,T.away)):(XH.ul[T.key]||foSelDef(T.t,T.away));
 const foTU=T=>T.kind==='cl'?(typeof T.u==='function'?T.u():T.u):T.kind==='xh'?foUni(T.t,T.away,XH.ul[T.key]):foUni(T.t,T.away);
 function foWear(T){try{if(T.kind==='cl')return '';const wd=foWd(T.t),sel=foSel(T),u=czUnis(wd).find(u=>CZ_C.every(([k])=>sel[k]===Math.min(u.i,wd[k].length-1)));return u?u.n:'MIXED'}catch(e){return ''}}
-const foSub=(T,short)=>short?(T.role?T.role.replace(/ TEAM$/,'')+' - ':'')+foWear(T):(T.role?T.role+' - ':'')+(T.kind==='cl'?'':foWear(T));
+const foSub=(T,short)=>short?(T.role?T.role+' - ':'')+foWear(T):(T.role?T.role+' - ':'')+(T.kind==='cl'?'':foWear(T));
 const foAria=T=>T.name+', '+(T.role?T.role.toLowerCase()+', ':'')+(T.kind==='cl'?'':foWear(T).toLowerCase()+' uniform, tap to change');   /* v2.71: the long text is for screen readers only */
 /* ----- markup: the picture, with two halves that are buttons (tap = the sheet) or plain names; id names the registry entry that gives the picture its teams ----- */
 function foHtml(id,a,b,tap){

@@ -1,4 +1,22 @@
 // =====================================================================
+// PART candidate (build chat, Dec 13 2026, v4.34, bulletin #85) = the PRIVACY candidate (v4.10) + ONE change: config/{id} may also carry part (bool, optional).
+//   config/recs.part = true: a collected game that is left after its first quarter sends its play data (gameRecs, unchanged) marked unfinished inside the recording.
+//   Missing part = off; every old admin page and old phone is judged exactly as before. Nothing else changes.
+//   Replaces firestore.rules.privacy-candidate when published (publish only this one; it includes the privacy lines). NOT published by the build chat.
+// =====================================================================
+// =====================================================================
+// PRIVACY candidate (build chat, Dec 12 2026, v4.10, bulletin #45) = the current D:\Pigskin\firestore.rules (the VERSION candidate) + DELETE MY ACCOUNT and OLD DATA CLEANUP:
+//   DELETES (a signed-in player's own data only):
+//     leagues/{code}               the owner (owner == my uid) may delete his league copy.
+//     userLinks/{uid}              my own.            users/{uid}/playbook/book   my own (Google sign-in).        users/{uid}/reports/{id}   my own (Google sign-in).
+//     adminReports/{id}, gameRecs/{id}   a report or recording I sent (from == my verified e-mail); I may also LIST mine (the query must carry where('from','==',my e-mail)). Still no get, no update.
+//     lgs/{lg}                     the commissioner may delete the league document; lgs/{lg}/weeks and /hist the commissioner may delete (subs, slots and codes already could);
+//                                  lgs/{lg}/teams the commissioner may delete in either layout (was layout 2 only). The phone deletes a whole league only when nobody else holds a team.
+//   EXPIRES (for Firestore TTL policies): adminReports and gameRecs may carry expires (a timestamp at most 91 days ahead); rtclink may carry expires (at most 2 days ahead).
+//     The field is OPTIONAL: an old phone without it is judged exactly as before. Rooms already carry expires (at most 12 hours).
+//   Everything else is unchanged. Replaces firestore.rules when published. NOT published by the build chat.
+// =====================================================================
+// =====================================================================
 // v3.48 (Dec 11 2026): + config/{id} (the admin's PLAY DATA switch, config/recs = {on: bool, every: int 1-20}): get for anyone, create/update only through reportsAdmin(), only those two keys, no delete, no list.
 // v3.50 (Dec 11 2026): config/{id} may also carry rep (int 1-20, optional: a missing rep counts as 1 in the game) = 1 automatic balance report every rep games.
 //   Everything before this line's change is the v3.36 RECS candidate as published. NOT published by the build chat.
@@ -141,6 +159,8 @@ service cloud.firestore {
 
       // No delete from clients. Reissue = create a new code; the owner
       // removes the old record in the Firebase console.
+      // v4.10 PRIVACY: DELETE MY ACCOUNT: the owner (the uid that created it) may delete it.
+      allow delete: if signedIn() && validCode(code) && resource.data.owner == request.auth.uid;
     }
 
 
@@ -213,9 +233,11 @@ service cloud.firestore {
       return p is map && p.keys().hasOnly(['s', 'd']) && p.keys().hasAll(['s', 'd']) && p.s is int && p.d is string && p.d.size() <= 8;
     }
     // my own seat entry may change (last-seen t), nobody else's, and u never
+    // v3.97: a seat may carry v, the phone's version and play-library size ('3.97|71'), for the lobby's version check
+    function seatVOK(st) { return !('v' in st) || (st.v is string && st.v.size() <= 24); }
     function ownSeatOnly(me) {
       return request.resource.data.seats.diff(resource.data.seats).affectedKeys().hasOnly([me])
-          && request.resource.data.seats[me].keys().hasOnly(['u', 't']) && request.resource.data.seats[me].keys().hasAll(['u', 't'])
+          && request.resource.data.seats[me].keys().hasOnly(['u', 't', 'v']) && request.resource.data.seats[me].keys().hasAll(['u', 't']) && seatVOK(request.resource.data.seats[me])
           && request.resource.data.seats[me].u == resource.data.seats[me].u
           && request.resource.data.seats[me].t is int;
     }
@@ -228,7 +250,7 @@ service cloud.firestore {
           && request.resource.data.teams.diff(resource.data.teams).affectedKeys().hasOnly(['g'])
           && teamOK(request.resource.data.teams.g)
           && request.resource.data.seats.diff(resource.data.seats).affectedKeys().hasOnly(['g'])
-          && request.resource.data.seats.g.keys().hasOnly(['u', 't']) && request.resource.data.seats.g.keys().hasAll(['u', 't'])
+          && request.resource.data.seats.g.keys().hasOnly(['u', 't', 'v']) && request.resource.data.seats.g.keys().hasAll(['u', 't']) && seatVOK(request.resource.data.seats.g)
           && request.resource.data.seats.g.u == request.auth.uid && request.resource.data.seats.g.t is int;
     }
     // last-seen only: n stays, only my seat's t moves
@@ -273,7 +295,7 @@ service cloud.firestore {
                     && request.resource.data.teams is map && request.resource.data.teams.keys().hasOnly(['h']) && request.resource.data.teams.keys().hasAll(['h'])
                     && teamOK(request.resource.data.teams.h)
                     && request.resource.data.seats is map && request.resource.data.seats.keys().hasOnly(['h', 'g']) && request.resource.data.seats.keys().hasAll(['h', 'g'])
-                    && request.resource.data.seats.h.keys().hasOnly(['u', 't']) && request.resource.data.seats.h.keys().hasAll(['u', 't'])
+                    && request.resource.data.seats.h.keys().hasOnly(['u', 't', 'v']) && request.resource.data.seats.h.keys().hasAll(['u', 't']) && seatVOK(request.resource.data.seats.h)
                     && request.resource.data.seats.h.u == request.auth.uid && request.resource.data.seats.h.t is int
                     && request.resource.data.seats.g.keys().hasOnly(['u', 't']) && request.resource.data.seats.g.keys().hasAll(['u', 't'])
                     && request.resource.data.seats.g.u == '' && request.resource.data.seats.g.t == 0;
@@ -292,7 +314,8 @@ service cloud.firestore {
       function okCode() { return code.matches('[1-9][0-9]{4}'); }
       allow get: if request.auth != null && okCode();
       allow create: if request.auth != null && okCode()
-        && request.resource.data.keys().hasOnly(['schema','created','host','offer','guest','answer','gen'])
+        && request.resource.data.keys().hasOnly(['schema','created','host','offer','guest','answer','gen','expires'])
+        && (!('expires' in request.resource.data) || (request.resource.data.expires is timestamp && request.resource.data.expires <= request.time + duration.value(2, 'd')))   // v4.10: for the TTL policy
         && request.resource.data.keys().hasAll(['schema','created','host','offer','guest','answer'])
         && request.resource.data.schema == 1
         && request.resource.data.created is number
@@ -334,7 +357,8 @@ service cloud.firestore {
                             && request.resource.data.code is string
                             && validCode(request.resource.data.code)
                             && request.resource.data.updatedAt is int;
-      // no list, no delete
+      // no list. v4.10 PRIVACY: delete my own.
+      allow delete: if signedIn() && request.auth.uid == uid;
     }
 
     // ---------- gameStats/{id} (stats upload; create only) ----------
@@ -615,8 +639,9 @@ service cloud.firestore {
 
     // ----- subs -----
     function subOK(d, n) {
-      return d.keys().hasOnly(['a', 'b', 'pa', 'pb', 'uid', 't', 'gi', 'bx']) && d.keys().hasAll(['a', 'b', 'pa', 'pb', 'uid', 't', 'gi'])
+      return d.keys().hasOnly(['a', 'b', 'pa', 'pb', 'uid', 't', 'gi', 'bx', 'rc']) && d.keys().hasAll(['a', 'b', 'pa', 'pb', 'uid', 't', 'gi'])
           && (!('bx' in d) || (d.bx is string && d.bx.size() <= 2500))
+          && (!('rc' in d) || (d.rc is string && d.rc.size() <= 800))   /* v3.89: the game's recap (ai.js), one string */
           && d.a is int && d.a >= 0 && d.a < n && d.b is int && d.b >= 0 && d.b < n && d.a != d.b
           && d.pa is int && d.pa >= 0 && d.pa <= 80 && d.pb is int && d.pb >= 0 && d.pb <= 80
           && d.uid == request.auth.uid
@@ -661,7 +686,8 @@ service cloud.firestore {
                     // a league keeps its layout and its team count for life (an old league is never converted)
                     && request.resource.data.get('lay', 1) == resource.data.get('lay', 1)
                     && request.resource.data.get('n', 8) == resource.data.get('n', 8);
-      // no delete
+      // v4.10 PRIVACY: the commissioner may delete the league document (DELETE MY ACCOUNT, after the league's own documents)
+      allow delete: if validLg(lg) && google() && resource.data.commish == request.auth.uid;
 
       match /slots/{idx} {
         allow get: if signedIn() && validLg(lg) && idxForm(idx);
@@ -706,7 +732,7 @@ service cloud.firestore {
         allow update: if validLg(lg) && idxForm(idx)
                       && ((isCommish(lg) && chunkOK(request.resource.data)) || ownerEdit(lg, idx));
         // layout 2 only: the commissioner deletes a team document when the team goes back to the computer (free a team, tidy-up of an orphan). Layout 1: no delete.
-        allow delete: if validLg(lg) && idxForm(idx) && layOf(lg) == 2 && isCommish(lg);
+        allow delete: if validLg(lg) && idxForm(idx) && isCommish(lg);   // v4.10: either layout (was layout 2 only)
       }
 
       match /weeks/{wk} {
@@ -714,7 +740,7 @@ service cloud.firestore {
         allow list: if signedIn() && validLg(lg);
         allow create, update: if validLg(lg) && wk.matches('^[0-9]{1,4}-[0-9]{1,3}$')
                               && isCommish(lg) && weekOK(request.resource.data, teamN(lg));
-        // no client delete
+        allow delete: if validLg(lg) && isCommish(lg);   // v4.10 PRIVACY
       }
 
       match /subs/{key} {
@@ -732,7 +758,7 @@ service cloud.firestore {
         allow list: if signedIn() && validLg(lg);
         allow create, update: if validLg(lg) && season.matches('^[0-9]{1,4}$')
                               && isCommish(lg) && histOK(request.resource.data);
-        // no delete
+        allow delete: if validLg(lg) && isCommish(lg);   // v4.10 PRIVACY
       }
     }
 
@@ -749,7 +775,8 @@ service cloud.firestore {
         && request.resource.data.by is string && request.resource.data.by.size() <= 12
         && request.resource.data.n is int
         && (resource == null || request.resource.data.t >= resource.data.t);
-      // no list, no delete from a client
+      // no list. v4.10 PRIVACY: delete my own.
+      allow delete: if googleIn() && request.auth.uid == uid && doc == 'book';
     }
 
     // v2.82 SEND TO ME (SEND REPORT screen): one document per sent report, users/{uid}/reports/{id} = { txt, t, v, by }. Google sign-in of the account only, create only.
@@ -763,22 +790,27 @@ service cloud.firestore {
         && request.resource.data.t is int && recentMs(request.resource.data.t)
         && request.resource.data.v is string && request.resource.data.v.size() <= 12
         && request.resource.data.by is string && request.resource.data.by.size() <= 12;
+      allow delete: if googleIn() && request.auth.uid == uid;   // v4.10 PRIVACY
     }
 
     // v2.95 SEND TO ADMIN (SEND REPORT screen): one document per sent report, adminReports/{id} = { txt, t, v, by, from }. Create only; only the admin may read.
     function reportsAdmin() { return verifiedEmail() && request.auth.token.email == 'micahbennett@gmail.com'; }
+    // v4.10: the sender of a report or recording (DELETE MY ACCOUNT lists and deletes his own), and the optional expires for the TTL policy
+    function mySent() { return googleIn() && verifiedEmail() && resource.data.from == request.auth.token.email; }
+    function expOK(d) { return !('expires' in d) || (d.expires is timestamp && d.expires > request.time && d.expires <= request.time + duration.value(91, 'd')); }
     match /adminReports/{id} {
       allow get, list: if reportsAdmin();
       allow create: if googleIn() && verifiedEmail()
         && id.matches('^r[a-z0-9]{10,20}$')
-        && request.resource.data.keys().hasOnly(['txt','t','v','by','from']) && request.resource.data.keys().hasAll(['txt','t','v','by','from'])
+        && request.resource.data.keys().hasOnly(['txt','t','v','by','from','expires']) && request.resource.data.keys().hasAll(['txt','t','v','by','from']) && expOK(request.resource.data)
         && request.resource.data.txt is string && request.resource.data.txt.size() >= 1 && request.resource.data.txt.size() <= 20000
         && request.resource.data.t is int && recentMs(request.resource.data.t)
         && request.resource.data.v is string && request.resource.data.v.size() <= 12
         && request.resource.data.by is string && request.resource.data.by.size() <= 12
         && request.resource.data.from is string && request.resource.data.from.size() <= 120
         && request.resource.data.from == request.auth.token.email;
-      // no update, no delete from a client
+      // no update from a client. v4.10 PRIVACY: the sender lists and deletes his own.
+      allow list, delete: if mySent();
     }
 
     // v3.36 SEND RECORDING (final screen and MENU): one document per sent game recording, gameRecs/{id}. Create only; only the admin may read (same reportsAdmin() as adminReports).
@@ -786,7 +818,7 @@ service cloud.firestore {
       allow get, list: if reportsAdmin();
       allow create: if googleIn() && verifiedEmail()
         && id.matches('^g[a-z0-9]{10,20}$')
-        && request.resource.data.keys().hasOnly(['z','t','v','from','mode','snaps','flags','kb'])
+        && request.resource.data.keys().hasOnly(['z','t','v','from','mode','snaps','flags','kb','expires']) && expOK(request.resource.data)
         && request.resource.data.keys().hasAll(['z','t','v','from','mode','snaps','flags','kb'])
         && request.resource.data.z is string && request.resource.data.z.size() >= 1 && request.resource.data.z.size() <= 900000
         && request.resource.data.t is int && recentMs(request.resource.data.t)
@@ -797,7 +829,8 @@ service cloud.firestore {
         && request.resource.data.snaps is int && request.resource.data.snaps >= 0 && request.resource.data.snaps <= 1000
         && request.resource.data.flags is int && request.resource.data.flags >= 0 && request.resource.data.flags <= 1000
         && request.resource.data.kb is int && request.resource.data.kb >= 1 && request.resource.data.kb <= 20000;
-      // no update, no delete from a client
+      // no update from a client. v4.10 PRIVACY: the sender lists and deletes his own.
+      allow list, delete: if mySent();
     }
 
     // v3.48 AUTO-SENT PLAY DATA: the admin switch, config/{id} (the game reads config/recs = {on, every} when a game starts).
@@ -805,11 +838,12 @@ service cloud.firestore {
     match /config/{id} {
       allow get: if true;
       allow create, update: if reportsAdmin()
-        && request.resource.data.keys().hasOnly(['on','every','rep'])
+        && request.resource.data.keys().hasOnly(['on','every','rep','part'])
         && request.resource.data.keys().hasAll(['on','every'])
         && request.resource.data.on is bool
         && request.resource.data.every is int && request.resource.data.every >= 1 && request.resource.data.every <= 20
-        && (!('rep' in request.resource.data) || (request.resource.data.rep is int && request.resource.data.rep >= 1 && request.resource.data.rep <= 20));
+        && (!('rep' in request.resource.data) || (request.resource.data.rep is int && request.resource.data.rep >= 1 && request.resource.data.rep <= 20))
+        && (!('part' in request.resource.data) || request.resource.data.part is bool);   // v4.34 (#85): play data from unfinished games, optional
       // no delete, no list
     }
 

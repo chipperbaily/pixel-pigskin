@@ -263,9 +263,9 @@ function czDraw(){const{L}=czTarget(),t=L.teams[clamp(HOME.cz.team,0,L.teams.len
 /* v2.09 (UI step 7): a soft warning, never a block. Word plus a "!" symbol, not color alone. The turf test is the real game turf (two stripes, #2e7d32 and #2a7030) at under 3:1; the opponent test is the next opponent's jersey (delta E under 25 in normal, deuteranopia or protanopia vision) and only for your own team in the game that is open. */
 function czWarn(t,ti){
  try{const u=lgUni(t)||defaultUni(t.col),j=u.jersey.main;let m='';
-  if(Math.min(cRat(j,'#2e7d32'),cRat(j,'#2a7030'))<3&&dE76(j,'#2e7d32')<40)m='JERSEY LOOKS LIKE THE TURF. THE OUTLINE WILL HELP.';
+  if(Math.min(cRat(j,'#2e7d32'),cRat(j,'#2a7030'))<3&&dE76(j,'#2e7d32')<40)m='Jersey looks like the turf. The outline will help.';
   if(!m&&S&&S.lg&&HOME.cz.src===S.id&&S.lg.me===ti){const o=lgNextOpp(),ou=o.uni||defaultUni(o.col);
-   if(jClose(j,ou.jersey.main)<25)m=`JERSEY LOOKS LIKE YOUR NEXT OPPONENT'S. ${afIsOn()?'THEY WILL WEAR THEIR SECOND UNIFORM.':'TURN ON TEAM COLOR AUTO-FIX IN SETTINGS.'}`}
+   if(jClose(j,ou.jersey.main)<25)m=`Jersey looks like your next opponent's. ${afIsOn()?'They will wear their second uniform.':'Turn on team color auto-fix in SETTINGS.'}`}
   return m?`<p class="czp czwr"><b class="czwi" aria-hidden="true">!</b><span>${sc(m)}</span></p>`:''}catch(e){return''}}
 function czWarnSync(){const e=$('czwarn');if(!e)return;try{const{L}=czTarget(),ti=clamp(HOME.cz.team,0,L.teams.length-1);e.innerHTML=czWarn(L.teams[ti],ti)}catch(x){}}
 function czRedraw(){resetSprites();czDraw();czWarnSync();czRowsSync()}
@@ -377,7 +377,7 @@ function hmCtCopy(){const c=HOME.ct;if(!c||!c.src)return;const L=hmDraft(),src=h
   t.wd=s.wd?JSON.parse(JSON.stringify(s.wd)):null;t.uni=!s.wd&&s.uni?JSON.parse(JSON.stringify(s.uni)):null});
  if(take.length&&L._std)stdLookBack(L._std,L);
  HOME.ctU={L,n:used+take.length};c.sel=[];
- c.msg=take.length?take.length+' TEAM'+(take.length===1?'':'S')+' COPIED.'+(idx.length>take.length?' '+(idx.length-take.length)+' LEFT OUT: NO MORE ROOM.':''):'NO ROOM LEFT IN THE NEW LEAGUE.';
+ c.msg=take.length?take.length+' TEAM'+(take.length===1?'':'S')+' COPIED.'+(idx.length>take.length?' '+(idx.length-take.length)+' left out: no more room.':''):'No room left in the NEW LEAGUE.';
  hmCtDraw();renderHomeTeams()}
 /* ----- v3.11 COPY LEAGUE (owner, Dec 10, 2026: "be able to copy a league where you can pick a different team to play, from season 1: copy the teams, start a new league, can expand the teams, change playoff, etc."). COPY LEAGUE (SETTINGS, or the COPY TEAMS box) opens NEW LEAGUE with the saved league's setup: STANDARD or FULL, the shape (NFL, COLLEGE, 8 or its own numbers), the playoff options, injuries and AI training, and the NAME + COLORS + UNIFORMS of its teams in order (never players or records: season 1, new players). HOME.cpy = {id} stays on while the box is open, so every shape change (more teams, other playoff) fills the new draft's teams from the league again; teams beyond the old league's count stay random. YOUR TEAM starts as the next one after the one you played. Nothing in the source league changes. */
 const hmCpTeam=(t,s)=>{const cc=s.col||{};t.name=String(s.name||t.name).slice(0,15);t.col={c:hmCtOk(cc.c)?cc.c:t.col.c,d:hmCtOk(cc.d)?cc.d:t.col.d};t.two=!!s.two;t.wd=s.wd?JSON.parse(JSON.stringify(s.wd)):null;t.uni=!s.wd&&s.uni?JSON.parse(JSON.stringify(s.uni)):null};

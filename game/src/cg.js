@@ -7,7 +7,7 @@ const CG={sdk:null,sdkP:null,busy:false,view:'list',pend:null,seq:0};
 function cgHostOK(){try{const h=location.hostname;return h==='chipperbaily.github.io'||h==='localhost'}catch(e){return false}}
 function cgFoot(){try{const b=$('mcgr');if(b)b.hidden=!cgHostOK()}catch(e){}} /* the footer RESTORE FROM CODE shows only where cloud save works; a new device opens on the NEW LEAGUE tab, so it must be reachable from there */
 function cgRestoreBtn(c){return cgHostOK()?'<button class="btn '+(c||'alt')+'" data-cg="open">OPEN A LEAGUE FROM A CODE</button>':''}   /* v3.61: opens SAVES AND CODES */
-const cgNoNet='NO CONNECTION. TRY AGAIN LATER';
+const cgNoNet='No connection. Try again later';
 
 /* ---- recovery codes: same generator as cloud-test.html. 31-character alphabet (no 0 O 1 I L), 16 characters = about 79 random bits,
    crypto.getRandomValues only, rejection sampling (bytes >= 248 are dropped) so every character is equally likely ---- */
@@ -42,7 +42,7 @@ const cgT=(p,ms)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej({cgKind:'ne
 function cgLoad(){
  if(CG.sdk)return Promise.resolve(CG.sdk);
  if(CG.stale){ /* an import() that failed is remembered by the browser until the page reloads; the game is saved, so reload and let the player tap again */
-  try{saveNow()}catch(e){}cgMsg('RESTARTING THE GAME TO TRY AGAIN...',false);setTimeout(()=>{try{location.reload()}catch(e){}},300);return new Promise(()=>{})}
+  try{saveNow()}catch(e){}cgMsg('Restarting the game to try again...',false);setTimeout(()=>{try{location.reload()}catch(e){}},300);return new Promise(()=>{})}
  if(!CG.sdkP){
   const base='https://www.gstatic.com/firebasejs/'+CLOUD_SDK+'/';
   CG.sdkP=(async()=>{
@@ -65,7 +65,7 @@ async function cgUid(s){
 /* load + anonymous sign-in + one operation; each step has its own 10 s limit */
 async function cgWith(fn){const s=await cgT(cgLoad());const uid=await cgT(cgUid(s));return cgT(fn(s,uid))}
 function cgKind(e){return e&&e.cgKind?e.cgKind:(e&&e.code==='permission-denied'?'denied':'net')}
-const cgMsgFor=k=>k==='newer'?'THIS LEAGUE WAS SAVED BY A NEWER VERSION (BETA). OPEN IT IN BETA. NOTHING WAS UPLOADED.':k==='denied'?'THE CLOUD REFUSED THIS. CHECK THE DATE AND TIME ON YOUR DEVICE, THEN TRY AGAIN.':k==='big'?'THIS LEAGUE IS TOO BIG FOR A CLOUD COPY. USE EXPORT OR BACK UP ALL LEAGUES INSTEAD.':cgNoNet;
+const cgMsgFor=k=>k==='newer'?'This league was saved by a newer version (BETA). Open it in BETA. Nothing was uploaded.':k==='denied'?'The cloud refused this. Check the date and time on your device, then try again.':k==='big'?'This league is too big for a cloud copy. Use EXPORT or BACK UP ALL LEAGUES instead.':cgNoNet;
 
 /* ---- operations ---- */
 async function cgExport(id){
@@ -92,7 +92,7 @@ async function cgFetch(code){
  if(!d)throw{cgKind:'wrong'};
  if(!d||typeof d.data!=='string'||d.schema!==1)throw{cgKind:'damaged'};
  const r=await bkUnpack(d.data); /* the existing checksum + decode + shape checks */
- if(!r.ok||r.items.length!==1)throw{cgKind:/NEWER VERSION/.test(r.msg||'')?'newer':'damaged'};
+ if(!r.ok||r.items.length!==1)throw{cgKind:/NEWER VERSION/i.test(r.msg||'')?'newer':'damaged'};
  return{item:r.items[0],up:+d.updatedAt}}
 
 /* ---- panel ---- */
@@ -155,18 +155,18 @@ async function cgDo(kind,id){
  try{
   if(kind==='create'){cgBusy(true,'WORKING...');
    const r=await cgCreate(id);const ok=cgPut(id,r.code,r.up);
-   if(live()){cgShow('code',r.code);if(!ok)cgMsg('COULD NOT STORE THE CODE ON THIS DEVICE. WRITE IT DOWN NOW.',true)}}
-  else if(kind==='up'){const e=cgGet(id);if(!e)return;cgSet(id,{f:0});cgBusy(true,'UPLOADING...');const okU=await cgAutoUp(id,true);if(live()){cgShow('list');if(okU===true)cgMsg('UPLOADED');else if(okU&&okU.k)cgMsg(okU.k==='gone'?'THE CLOUD COPY WAS NOT FOUND. CREATE A NEW ONE.':cgMsgFor(okU.k),true)}}
+   if(live()){cgShow('code',r.code);if(!ok)cgMsg('Could not store the code on this device. Write it down now.',true)}}
+  else if(kind==='up'){const e=cgGet(id);if(!e)return;cgSet(id,{f:0});cgBusy(true,'UPLOADING...');const okU=await cgAutoUp(id,true);if(live()){cgShow('list');if(okU===true)cgMsg('UPLOADED');else if(okU&&okU.k)cgMsg(okU.k==='gone'?'The cloud copy was not found. Create a new one.':cgMsgFor(okU.k),true)}}
   else if(kind==='show'){const e=cgGet(id);if(e)cgShow('code',e.c)}
  }catch(x){
   const k=cgKind(x);
-  if(k==='gone'){cgDrop(id);if(live()){cgShow('list');cgMsg('THE CLOUD COPY WAS NOT FOUND, SO THIS LEAGUE NOW HAS NO CLOUD COPY. YOU CAN CREATE A NEW ONE.',true)}return}
+  if(k==='gone'){cgDrop(id);if(live()){cgShow('list');cgMsg('The cloud copy was not found, so this league now has no cloud copy. You can create a new one.',true)}return}
   if(live()){cgBusy(false);cgMsg(cgMsgFor(k),true)}}}
 async function cgFind(){
  if(CG.busy)return;
  const i=$('cgin');if(!i)return;
  const code=cgNorm(i.value);
- if(!code){cgMsg('THAT DOES NOT LOOK LIKE A LEAGUE CODE. IT HAS 16 LETTERS AND NUMBERS, LIKE K7QM-4TXP-92HD-WNFA.',true);return}
+ if(!code){cgMsg('That does not look like a league code. It has 16 letters and numbers, like k7qm-4txp-92hd-wnfa.',true);return}
  const sq=++CG.seq,live=()=>sq===CG.seq;
  cgBusy(true,'LOOKING...');
  try{
@@ -174,11 +174,11 @@ async function cgFind(){
   CG.pend={item:r.item,up:r.up,from:CG.from,code};i.value='';cgShow('confirm')
  }catch(x){
   if(!live())return;cgBusy(false);const k=cgKind(x);
-  cgMsg(k==='wrong'?'NO LEAGUE WAS FOUND FOR THAT CODE. CHECK EVERY CHARACTER AND TRY AGAIN.':k==='damaged'?'THE CLOUD COPY IS DAMAGED, SO IT WAS NOT RESTORED. NOTHING WAS CHANGED.':k==='newer'?'THIS LEAGUE WAS SAVED BY A NEWER VERSION (BETA). OPEN IT IN BETA.':cgMsgFor(k),true)}}
+  cgMsg(k==='wrong'?'No league was found for that code. Check every character and try again.':k==='damaged'?'The cloud copy is damaged, so it was not restored. Nothing was changed.':k==='newer'?'This league was saved by a newer version (BETA). Open it in BETA.':cgMsgFor(k),true)}}
 function cgRestore(){
  if(!CG.pend||CG.busy)return;
  const c=bkCommit([CG.pend.item]); /* the same path as IMPORT: always a new slot, never over an existing one */
- if(!c.ok){cgMsg(c.msg||"COULDN'T SAVE THE LEAGUE. NOTHING EXISTING WAS CHANGED.",true);return}
+ if(!c.ok){cgMsg(c.msg||"Couldn't save the league. Nothing existing was changed.",true);return}
  if(CG.pend.code&&c.ids&&c.ids[0])cgPut(c.ids[0],CG.pend.code,CG.pend.up||Date.now());   /* v3.60: the restored league IS that code's cloud copy on this device: its next upload updates the same copy */
  const nm=c.names.join(', ').slice(0,40);cgClose();
  try{HOME.tab='lg';HOME.del=null;if($('menu').classList.contains('on'))renderHome()}catch(e){}
@@ -189,7 +189,7 @@ async function cgCopy(){
  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);ok();return}}catch(e){}
  try{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);
   if(document.execCommand&&document.execCommand('copy')){ok();return}}catch(e){}
- cgMsg('COPY WAS BLOCKED. THE CODE IS SELECTED: PRESS AND HOLD, THEN COPY.',true)}
+ cgMsg('Copy was blocked. The code is selected: press and hold, then copy.',true)}
 document.addEventListener('click',e=>{try{
  const b=e.target.closest&&e.target.closest('[data-cg]');if(!b||b.disabled)return;
  const a=b.dataset.cg;
@@ -361,11 +361,11 @@ async function cgCheckNewer(id){
  try{if(window.__CGAOFF||!cgHostOK()||navigator.onLine===false)return;const e=cgGet(id);if(!e||CGA.chk[id]&&Date.now()-CGA.chk[id]<60000)return;CGA.chk[id]=Date.now();
   const r=await cgFetch(e.c);const e2=cgGet(id);if(!e2||!(r.up>(+e2.u||0)+1000)||r.up<=(+e2.k||0))return;
   if(!S||S.id!==id||cgLiveGame())return;CG.newer={id,code:e.c,item:r.item,up:r.up};CG.from='newer';cgShow('newer')}catch(x){}}
-function cgUseNewer(){const n=CG.newer;if(!n)return;const c=bkCommit([n.item]);if(!c.ok){cgMsg(c.msg||"COULDN'T SAVE THE LEAGUE. NOTHING WAS CHANGED.",true);return}
+function cgUseNewer(){const n=CG.newer;if(!n)return;const c=bkCommit([n.item]);if(!c.ok){cgMsg(c.msg||"Couldn't save the league. Nothing was changed.",true);return}
  const nid=c.ids[0];cgPut(nid,n.code,n.up);cgDrop(n.id);try{delSlot(n.id)}catch(e){}CG.newer=null;cgClose();try{hmPlay(nid)}catch(e){}notice('USING THE NEWER COPY')}
 function cgKeepMine(){const n=CG.newer;if(n){cgSet(n.id,{k:n.up,w:1});cgAutoSoon(500)}CG.newer=null;cgClose()}
 try{addEventListener('online',()=>cgAutoSoon(500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{saveNow()}catch(e){}cgAutoRun(true)}else cgAutoSoon(1000)});addEventListener('pagehide',()=>{try{cgAutoRun(true)}catch(e){}})}catch(e){}
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{cgUpNow:id=>cgDo('up',id),cgRead,cgGet,cgPut,cgDirty,cgAutoRun,cgStatus,cgOffer,cgCheckNewer,CGA,cgShow})}catch(e){}});
 
 /* v3.75: is the online copy from a newer save version (a beta)? The packed copy's own check (bkUnpack) says so; anything else counts as not newer. */
-async function cgNewerOnline(d){try{if(!d||typeof d.data!=='string')return false;const r=await bkUnpack(d.data);return!r.ok&&/NEWER VERSION/.test(r.msg||'')}catch(e){return false}}
+async function cgNewerOnline(d){try{if(!d||typeof d.data!=='string')return false;const r=await bkUnpack(d.data);return!r.ok&&/NEWER VERSION/i.test(r.msg||'')}catch(e){return false}}

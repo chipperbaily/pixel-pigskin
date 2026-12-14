@@ -14,7 +14,7 @@ const SHAKE_MAX=4,SHAKE_MS=.2,TD_ZOOM=1.6,TD_MS=.8,LEAD_MAX=4,LEAD_RANGE=10;
 function cmHitSize(e,sack){if(sack)return 1;const sp=Math.abs(e&&e.vx||0)+Math.abs(e&&e.vy||0);return clamp((sp-2)/5,0,1)}
 function cmHit(e,sack){if(!pcOn()){HIT.amp=2;HIT.sh=.12;return}const k=cmHitSize(e,sack);HIT.amp=Math.max(.6,k*SHAKE_MAX);HIT.sh=SHAKE_MS*(.5+.5*k);HIT.t0=HIT.sh}
 /* 2: endPlay asks how long to hold the banner for a touchdown; it notes the scorer */
-function cmTdHold(p){try{if(!pcOn()||!G||G.online||OL.on||G.trn)return 0;const c=(p&&p.ret&&p.ret.car)||(p&&p.runner)||null;if(!c)return 0;G.tdP={x:c.x,y:c.y};return TD_MS}catch(e){return 0}}
+function cmTdHold(p){try{if(!pcOn()||(typeof presQuick==='function'&&presQuick())||!G||G.online||OL.on||G.trn)return 0;const c=(p&&p.ret&&p.ret.car)||(p&&p.runner)||null;if(!c)return 0;G.tdP={x:c.x,y:c.y};return TD_MS}catch(e){return 0}}
 const cmTdOn=g=>!!(g&&g.tdP&&g.mode==='banner'&&g.bn&&g.bn.pre>0);
 /* 3: the lean, in yd across the field (+ = toward larger y) */
 function cmLead(g,c,dir){const opp=(g.defs||[]).includes(c)?[g.qb,...(g.recs||[]),...(g.ol||[])]:(g.defs||[]);let s=0,w=0;

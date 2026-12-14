@@ -18,7 +18,7 @@ const acNm=()=>{const h=acHint(),t=LNK.test;return lnName((t&&t.name)||(h&&h.nam
 function acRow(){try{acWarmSoon()}catch(e){}   /* v3.54 */
 
  const em=acEmail();let btns='',note;
- if(!acOk())note='SIGNING IN ONLY WORKS ON THE INSTALLED OR GITHUB VERSION. YOUR LEAGUES STAY ON THIS PHONE.';
+ if(!acOk())note='Signing in only works on the installed or GitHub version. Your leagues stay on this phone.';
  else if(em){
   btns=ACC.sure?`<button class="btn xs" data-ac="out2" ${ACC.busy?'disabled':''}>YES, SIGN OUT</button><button class="btn xs alt" data-ac="out0">NO</button>`:`<button class="btn xs alt" data-ac="out" ${ACC.busy?'disabled':''}>SIGN OUT</button>`;
   note='';}
@@ -44,16 +44,16 @@ function acRefresh(){
  try{daRefresh()}catch(e){}}   /* v4.10: DELETE MY ACCOUNT follows the sign-in */
 /* ----- sign in / out ----- */
 const acErrText=e=>{const c=String(e&&e.code||'');
- if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-cancelled')return'SIGN-IN WAS CANCELLED. NOTHING CHANGED.';
- if(c==='auth/network-request-failed'||(e&&e.cgKind==='net'))return'NO CONNECTION. TRY AGAIN WHEN YOU ARE ONLINE.';
- if(c==='auth/unauthorized-domain')return'GOOGLE SIGN-IN IS NOT ALLOWED FOR THIS ADDRESS YET.';
+ if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-cancelled')return'Sign-in was cancelled. Nothing changed.';
+ if(c==='auth/network-request-failed'||(e&&e.cgKind==='net'))return'No connection. Try again when you are online.';
+ if(c==='auth/unauthorized-domain')return'Google sign-in is not allowed for this address yet.';
  return'COULD NOT SIGN IN'+(c?' ('+c.replace('auth/','').toUpperCase()+')':'')+'.'};
 /* v3.51 SIGN-IN LOG (owner, Dec 11, 2026: a redirect sign-in came back signed out with no message). One small device record pixelPigskin.authlog =
    {path:'popup'|'redirect', st:'started'|'ok'|'back-null'|'error', code, back:true when the page came back from a redirect, sa: standalone, t}. It goes in SEND REPORT (SIGN-IN line)
    and every failure is written to the problem log (errPush). ACC.fail = the HOME line after a redirect that came back without a signed-in user. */
 const ACC_LOG='pixelPigskin.authlog',ACC_FAILTXT="Sign-in didn't finish. Try again, or open the game in Safari (or Chrome) and sign in there.";
 function acLog(o){try{let a={};try{a=JSON.parse(localStorage.getItem(ACC_LOG)||'{}')||{}}catch(x){}Object.assign(a,o,{t:Date.now()});try{a.sa=pwaStandalone()}catch(x){}localStorage.setItem(ACC_LOG,JSON.stringify(a))}catch(e){}}
-function acLogLine(){try{const a=JSON.parse(localStorage.getItem(ACC_LOG)||'null');if(!a)return'NO SIGN-IN TRIED ON THIS PHONE';const d=new Date(a.t);
+function acLogLine(){try{const a=JSON.parse(localStorage.getItem(ACC_LOG)||'null');if(!a)return'No sign-in tried on this phone';const d=new Date(a.t);
  return'PATH '+String(a.path||'?').toUpperCase()+', RESULT '+String(a.st||'?').toUpperCase()+(a.code?', CODE '+String(a.code).replace('auth/','').toUpperCase():'')+(a.path==='redirect'?', CAME BACK '+(a.back?'YES':'NO'):'')+(a.ready!=null?', READY '+(a.ready?'YES':'NO'):'')+', '+(a.sa?'INSTALLED APP':'BROWSER')+', '+d.toISOString().slice(0,16).replace('T',' ')}catch(e){return'(UNAVAILABLE)'}}
 const acPopupFail=c=>['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported','auth/internal-error'].includes(c);
 /* what a sign-in left behind: a fresh token that says Google (the rules read it), the hint for the row. cred = the Google credential, used when the token still says anonymous. */
@@ -78,7 +78,7 @@ function acWarm(){try{if(!acOk()||acReady()||ACW.p)return ACW.p;ACW.tries++;
  ACW.p=(async()=>{const s=await cgT(cgLoad());await cgT(cgUid(s));ACW.s=s;return s})().catch(()=>null).finally(()=>{ACW.p=null});return ACW.p}catch(e){return null}}
 function acWarmSoon(){try{if(window.__NOWARM||acEmail()||!acOk()||acReady())return;setTimeout(()=>{try{acWarm()}catch(e){}},0)}catch(e){}}
 function acSignIn(btn){
- if(ACC.busy)return;if(!acOk()){ACC.msg='SIGNING IN ONLY WORKS ON THE INSTALLED OR GITHUB VERSION.';acRefresh();return}
+ if(ACC.busy)return;if(!acOk()){ACC.msg='Signing in only works on the installed or GitHub version.';acRefresh();return}
  if(!acReady()){   /* not warmed up yet: never a network wait before the popup, never a redirect for this */
   acLog({path:'popup',st:'not-ready',code:'',back:false,ready:false});acWarm();
   const t="Getting sign-in ready, tap again in a moment";ACC.wait=t;
@@ -121,7 +121,7 @@ function acRedirFail(st,code){ACC.msg=ACC_FAILTXT;ACC.fail=true;acLog({st,code,b
 async function acSignOut(){
  if(ACC.busy)return;ACC.busy=true;ACC.sure=false;ACC.msg='';acRefresh();
  try{if(LNK.test){LNK.test.email=null}else{const s=await cgT(cgLoad());await cgT(s.F.signOut(s.auth))}
-  acHintSet(null);ACC.list=null;ACC.listAt=0;ACC.hi=0;try{noticeClear()}catch(x){}ACC.msg='SIGNED OUT. YOUR LEAGUES ON THIS PHONE STAY ON THIS PHONE.';setTimeout(()=>{try{acWarm()}catch(e){}},0)}   /* v3.54: the next sign-in is one tap */
+  acHintSet(null);ACC.list=null;ACC.listAt=0;ACC.hi=0;try{noticeClear()}catch(x){}ACC.msg='Signed out. Your leagues on this phone stay on this phone.';setTimeout(()=>{try{acWarm()}catch(e){}},0)}   /* v3.54: the next sign-in is one tap */
  catch(e){ACC.msg=acErrText(e)}
  finally{ACC.busy=false;acRefresh()}}
 function acClick(act,b){
@@ -150,12 +150,12 @@ async function acCreate(L,pick){
  const c=await lnConn();if(!c.google)throw LNC.CloudError('denied','Sign in with Google first.');
  const step=m=>{HOME.svMsg=m;try{if(UI.scr==='menu'&&HOME.tab==='new'&&HOME.saving)renderHome()}catch(e){}};   /* v2.75: the screen says which step it is on */
  const plan=LNC.planOf(std,c.uid,LNC.ENV.lg(),LNC.ENV.now(),2);
- step('SAVING TO YOUR ACCOUNT: 1 OF 3, MAKING THE LEAGUE...');
+ step('Saving to your account: 1 of 3, making the league...');
  await LNC.createLeague(c.ad,plan);
  const nm=acNm();
- step('SAVING TO YOUR ACCOUNT: 2 OF 3, TAKING YOUR TEAM...');
+ step('Saving to your account: 2 of 3, taking your team...');
  try{await LNC.takeSlot(c.ad,plan.lg,pick,c.uid,nm)}catch(e){const x=LNC.CloudError(LNC.classify(e)==='other'?'other':LNC.classify(e),LNC.cloudMsg(e),e);x.half=true;throw x}
- step('SAVING TO YOUR ACCOUNT: 3 OF 3, OPENING IT...');
+ step('Saving to your account: 3 of 3, opening it...');
  const s=await lnEnter(plan.lg,plan.code,pick,nm,c.uid,c.ad);
  /* v2.54: my wardrobe, playbook and options go into my team document at once. v2.75: sent directly. The old call pulled the whole league a second time first (the league had been read a moment before), which doubled the wait on a slow connection. */
  try{if(s.lnk&&s.lnk.xd){await lnPushMine(s,c);s.lnk.xd=0;save()}}catch(e){}
@@ -171,7 +171,7 @@ const acCanMove=s=>acMoveBase(s)&&!acMoveWhy(s);
 function acMoveAsk(){if(!acCanMove(S))return;HS.acSure=true;try{HS.home=false;HS.set='lg'}catch(e){}openSet()}
 function acMoveLine(s){try{const L=s.lg||stdView(s),r=(s.w|0)+'-'+(s.l|0)+((s.t|0)?'-'+(s.t|0):'');
  return'Move '+String(L.name||s.name||'this league').toUpperCase()+' to your account? It will sync to your other devices. Season '+((s.std.ssn|0)||1)+', '+(s.phase==='reg'||s.phase==null?'week '+((s.week|0)+1):'playoffs')+', '+r+'.'}catch(e){return'Move this league to your account? It will sync to your other devices.'}}
-async function acMoveToAccount(){if(!acCanMove(S)||ACC.mv)return;ACC.mv=1;HS.acMsg='MOVING TO YOUR ACCOUNT...';try{openSet()}catch(e){}
+async function acMoveToAccount(){if(!acCanMove(S)||ACC.mv)return;ACC.mv=1;HS.acMsg='Moving to your account...';try{openSet()}catch(e){}
  const old=S,oldId=S.id;let s=null,err=null;
  try{saveNow()}catch(e){}
  try{
@@ -195,19 +195,19 @@ async function acMoveToAccount(){if(!acCanMove(S)||ACC.mv)return;ACC.mv=1;HS.acM
  try{S=s;save()}catch(e){}
  const kept=!!(s.id&&loadSlot(s.id));
  if(kept){const mvE=(()=>{try{return cgGet(oldId)}catch(e){return null}})();try{delSlot(oldId)}catch(e){}if(mvE&&mvE.moved){try{const o=cgRead();o.m[oldId]=mvE;cgWrite(o)}catch(e){}}hmPlay(s.id)}   /* delSlot drops the cg entry: the moved mark is put back */else{S=s;try{stdAttach(S)}catch(e){}renderHub()}
- notice('MOVED TO YOUR ACCOUNT. CODE '+s.lnk.code);return s}
+ notice('Moved to your account. Code '+s.lnk.code);return s}
 async function hmStartCloud(L){
- if(HOME.saving)return;const pick=HOME.pick;HOME.saving=true;HOME.svMsg='SAVING TO YOUR ACCOUNT...';renderHome();let s=null,err=null;
+ if(HOME.saving)return;const pick=HOME.pick;HOME.saving=true;HOME.svMsg='Saving to your account...';renderHome();let s=null,err=null;
  try{s=await acCreate(L,pick)}catch(e){err=e}
  HOME.saving=false;HOME.svMsg='';
  if(s){ACC.list=null;ACC.listAt=0;HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();
   const kept=!!(s.id&&loadSlot(s.id));   /* v2.75: when this phone could not keep its own copy (storage full), the league is still opened from memory instead of the screen staying on SAVING... */
   try{s.lnk.acct=1}catch(x){}   /* v3.55: a league in MY account (not one joined with friends) */
   if(kept)hmPlay(s.id);else{S=s;try{stdAttach(S)}catch(e){}resetSprites();renderHub();try{sqKick()}catch(e){}}
-  notice(kept?'SAVED TO YOUR ACCOUNT. CODE '+s.lnk.code:'SAVED TO YOUR ACCOUNT. CODE '+s.lnk.code+'. THIS PHONE HAS NO ROOM FOR A COPY. OPEN IT FROM MY LEAGUES AFTER FREEING SPACE.');return s}
+  notice(kept?'Saved to your account. Code '+s.lnk.code:'Saved to your account. Code '+s.lnk.code+'. This phone has no room for a copy. Open it from MY LEAGUES after freeing space.');return s}
  /* never lose a league: the same league, made on this phone only */
  stdNew(L,pick);HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();renderHub();
- notice('COULD NOT SAVE TO YOUR ACCOUNT ('+String(lnMsg(err)).slice(0,90)+'). THE LEAGUE IS ON THIS PHONE ONLY.');return null}
+ notice('Could not save to your account ('+String(lnMsg(err)).slice(0,90)+'). The league is on this phone only.');return null}
 /* ----- MY LEAGUES: the account's leagues ----- */
 const acAccountOn=()=>!!(acEmail()&&acOk());
 async function acLoadList(force){
@@ -231,7 +231,7 @@ function acRows(ix){
  if(!acAccountOn())return{rows:'',line:''};
  const local=ix.map(e=>({lg:e.lg||'',code:e.lk||null})),cloud=(ACC.list||[]).length?LNC.mergeMine(local,ACC.list).filter(r=>r.cloud):[];
  const rows=cloud.map(r=>`<div class="slot"><div style="flex:1;text-align:left"><b>${hmEsc(r.nm)}</b><div class="sm">${sc(`IN YOUR ACCOUNT - CODE ${hmEsc(r.code)}`)}</div></div><button class="btn xs" data-ac="open" data-lg="${hmEsc(r.lg)}" data-code="${hmEsc(r.code)}" data-nm="${hmEsc(r.nm)}" ${ACC.busy?'disabled':''}>OPEN</button><button class="btn xs alt" data-ac="rm" data-code="${hmEsc(r.code)}" ${ACC.busy?'disabled':''}>${ACC.rm===r.code?'SURE? REMOVE':'REMOVE'}</button></div>`).join('');   /* v2.75: REMOVE takes a league out of the account list (the join code stops working); the league's data stays in the cloud */
- const line=ACC.listBusy&&!ACC.list?'LOOKING FOR THE LEAGUES IN YOUR ACCOUNT...':ACC.listErr==='net'||(typeof navigator!=='undefined'&&navigator.onLine===false&&!LNK.test)?'THE LIST OF LEAGUES IN YOUR ACCOUNT NEEDS A CONNECTION. THE LEAGUES ON THIS PHONE ARE SHOWN.':ACC.listErr==='denied'?'THE CLOUD REFUSED THE LIST OF YOUR ACCOUNT LEAGUES. THE LEAGUES ON THIS PHONE ARE SHOWN.':ACC.listErr?'THE LIST OF YOUR ACCOUNT LEAGUES COULD NOT BE LOADED.':'';
+ const line=ACC.listBusy&&!ACC.list?'Looking for the leagues in your account...':ACC.listErr==='net'||(typeof navigator!=='undefined'&&navigator.onLine===false&&!LNK.test)?'The list of leagues in your account needs a connection. The leagues on this phone are shown.':ACC.listErr==='denied'?'The cloud refused the list of your account leagues. The leagues on this phone are shown.':ACC.listErr?'The list of your account leagues could not be loaded.':'';
  return{rows:rows,line:line?`<p class="sm" role="status">${sc(`${line}`)}</p>`:''}}
 /* v2.75: take a league out of MY account list. The rules let the commissioner delete the league's code document (leagueCodes/<code>); that is what the list is built from, and the code stops working. The league's own documents stay in the cloud (the rules allow no client delete of them). Never throws; tells the person what happened. */
 async function acDropCloud(code){
@@ -240,9 +240,9 @@ async function acDropCloud(code){
   await c.ad.del(LNC.PATH.code(code));
   ACC.list=(ACC.list||[]).filter(r=>r.code!==code);ACC.busy=false;
   try{if(UI.scr==='menu'&&HOME.tab==='lg')renderHome()}catch(e){}
-  notice('REMOVED FROM YOUR ACCOUNT. CODE '+code+' NO LONGER WORKS.');acLoadList(true);return true}
+  notice('Removed from your account. Code '+code+' no longer works.');acLoadList(true);return true}
  catch(e){ACC.busy=false;try{if(UI.scr==='menu'&&HOME.tab==='lg')renderHome()}catch(x){}
-  notice(('COULD NOT REMOVE IT FROM YOUR ACCOUNT ('+String(lnMsg(e)).slice(0,70)+'). IT STILL SHOWS IN MY LEAGUES.').slice(0,160));return false}}
+  notice(('Could not remove it from your account ('+String(lnMsg(e)).slice(0,70)+'). It still shows in MY LEAGUES.').slice(0,160));return false}}
 /* the mark under a league on the phone */
 const acMark=e=>'ON THIS PHONE';   /* v3.55: an account league says IN YOUR ACCOUNT in its tag (hsCard), so the mark is just where the copy is */
 const acIsMine=e=>!!(e&&e.lk&&(acCodes()[e.lk]||e.acct));   /* v3.55: a league in MY account (made or saved there by me), not one joined with friends */

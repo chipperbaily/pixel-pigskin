@@ -63,11 +63,11 @@ async function daMySlot(ad,lg,uid,r){
  for(const d of l)if(d.data&&d.data.uid===uid)await daTry(r,()=>ad.del(LNC.PATH.slot(lg,d.id)));
  r.left++}
 async function daDelete(o){
- o=o||{};if(DA.busy)return null;DA.busy=true;DA.msg='DELETING YOUR ACCOUNT DATA...';daRefresh();
+ o=o||{};if(DA.busy)return null;DA.busy=true;DA.msg='Deleting your account data...';daRefresh();
  const r={ok:0,bad:0,lg:0,left:0,net:false,signedOut:false};
  try{
   let c=null;try{c=await lnConn()}catch(e){c=null}
-  if(!c||!c.google){DA.msg=c?'Sign in with Google first.':'NO CONNECTION. NOTHING WAS DELETED. TRY AGAIN WHEN YOU ARE ONLINE.';return null}
+  if(!c||!c.google){DA.msg=c?'Sign in with Google first.':'No connection. Nothing was deleted. Try again when you are online.';return null}
   const ad=c.ad,uid=c.uid,em=c.email,say=m=>{DA.msg=m;daRefresh()};
   /* a. the leagues I run */
   say('DELETING: YOUR LEAGUES...');
@@ -86,7 +86,7 @@ async function daDelete(o){
    let g=null;try{g=await ad.get('leagues/'+code)}catch(e){g=null}
    if(g&&g.exists&&g.data&&g.data.owner===uid){if(await daTry(r,()=>ad.del('leagues/'+code)))try{DA_IO.drop(id)}catch(e){}}}}catch(e){}
   /* d. the account's own documents */
-  say('DELETING: PLAYBOOK AND REPORTS...');
+  say('Deleting: PLAYBOOK and reports...');
   await daTry(r,()=>ad.del('users/'+uid+'/playbook/book'));
   const rep=await daList(ad,'users/'+uid+'/reports');if(rep)for(const d of rep)await daTry(r,()=>ad.del('users/'+uid+'/reports/'+d.id));
   await daTry(r,()=>ad.del('userLinks/'+uid));
@@ -102,7 +102,7 @@ async function daDelete(o){
   try{acHintSet(null);ACC.list=null;ACC.listAt=0;ACC.hi=0;ACC.msg=''}catch(e){}
   DA.res=r;
   if(o.clear){daClearPhone();return r}
-  DA.msg=r.bad?`DONE, BUT ${r.bad} ITEM${r.bad>1?'S':''} COULD NOT BE DELETED${r.net?' (CONNECTION)':''}. SIGN IN AND TRY AGAIN, OR E-MAIL ${DA_CONTACT}.`:'YOUR ACCOUNT DATA IS DELETED AND YOU ARE SIGNED OUT. THE LEAGUES ON THIS PHONE STAY ON THIS PHONE.';
+  DA.msg=r.bad?`Done, but ${r.bad} item${r.bad>1?'S':''} could not be deleted${r.net?' (CONNECTION)':''}. SIGN IN and try again, or e-mail ${DA_CONTACT}.`:'Your account data is deleted and you are signed out. The leagues on this phone stay on this phone.';
   if(wasOpen)try{openMenu()}catch(e){}
   return r}
  finally{DA.busy=false;try{acRefresh()}catch(e){}daRefresh()}}

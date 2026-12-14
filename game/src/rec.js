@@ -13,9 +13,9 @@ const rc1=v=>Math.round(v*10)/10,rc2=v=>Math.round(v*100)/100;
 const recKB=n=>n>=1000*1024?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
 function recSet(on){REC.arm=!!on&&!recOnline();recSync()}
 function recRow(){if(!devOn())return'';   /* v3.61: an owner tool */
- if(recOnline())return stRow('recw','COLLECT PLAY DATA',`<span class="sm">${sc('NOT ONLINE')}</span>`,'NO PLAY DATA IN ONLINE GAMES.');
+ if(recOnline())return stRow('recw','COLLECT PLAY DATA',`<span class="sm">${sc('NOT ONLINE')}</span>`,'No play data in online games.');
  const on=REC.arm;
- return stRow('recw','COLLECT PLAY DATA',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-rec="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'COLLECTS PLAY DATA FOR ONE GAME (WHERE EVERY PLAYER STANDS, THE THROWS, YOUR TAPS) AND TURNS ITSELF OFF WHEN IT ENDS. SAVE PLAY DATA IS ON THE FINAL SCREEN AND IN MENU. CLOSE THE APP MID-GAME AND THE PLAY DATA IS LOST.')}
+ return stRow('recw','COLLECT PLAY DATA',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-rec="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Collects play data for one game (where every player stands, the throws, your taps) and turns itself off when it ends. SAVE PLAY DATA is on the final screen and in MENU. Close the app mid-game and the play data is lost.')}
 function recSync(){try{const on=REC.arm;document.querySelectorAll('.recw [data-rec]').forEach(b=>{const v=(b.dataset.rec==='1')===on;b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rec]');if(b)recSet(b.dataset.rec==='1')}catch(x){}});
 const recDot=()=>REC.arm&&!!G&&!recOnline()&&G.mode!=='over';
@@ -33,6 +33,7 @@ function recSnap(type,rn,pa){
  if(!REC.arm||!G||recOnline()||!G.play)return;
  if(!REC.rec||REC.g!==G||REC.rec.done)recNew();
  REC.fresh=null;
+ try{const L=REC.rec.snaps[REC.rec.snaps.length-1];if(L&&L.q>=1&&recQ()>L.q&&typeof pdaPartQ==='function')pdaPartQ()}catch(e){}   /* v4.34: a quarter ended: keep the recording so far (#85) */
  const R=REC.rec,p=G.play,di=d=>G.defs.indexOf(d),ri=r=>G.recs.indexOf(r),cp=REC_CP,ps=p.type==='pass'; /* a run play has no assignDef: no rush, cover or zone list (G.rush would be left over from an earlier snap) */
  const sn=Object.assign({n:++R.n},recHead(),{type:p.type,
   call:{name:cp&&cp.name||null,flip:G.flip?1:0,src:G.dfo?'BRAIN':G.cs||null},
@@ -139,18 +140,18 @@ async function recSend(btn){
  REC.sending=true;
  try{
   say('SENDING...',true);
-  let c;try{c=await lnConn()}catch(e){let k='';try{k=lnKind(e)}catch(x){}say(k==='net'?'NO CONNECTION. USE SAVE PLAY DATA.':'COULD NOT SEND. USE SAVE PLAY DATA.');return}
-  if(!c||!c.google||!c.email){say('SIGN IN WITH GOOGLE TO SEND. SAVE PLAY DATA STILL WORKS.');return}
-  if(typeof CompressionStream!=='function'){say('THIS BROWSER CANNOT COMPRESS. USE SAVE PLAY DATA.');return}
+  let c;try{c=await lnConn()}catch(e){let k='';try{k=lnKind(e)}catch(x){}say(k==='net'?'No connection. Use SAVE PLAY DATA.':'Could not send. Use SAVE PLAY DATA.');return}
+  if(!c||!c.google||!c.email){say('SIGN IN WITH GOOGLE to send. SAVE PLAY DATA still works.');return}
+  if(typeof CompressionStream!=='function'){say('This browser cannot compress. Use SAVE PLAY DATA.');return}
   const txt=JSON.stringify(R),z=await recGz(txt);
-  if(z.length>REC_ZMAX){say('TOO BIG TO SEND, USE SAVE PLAY DATA');return}
+  if(z.length>REC_ZMAX){say('Too big to send, use SAVE PLAY DATA');return}
   const live=R.snaps.filter(x=>!x.k).length,fl=(R.flags||[]).length,kb=Math.max(1,Math.round(txt.length/1024));
   const doc={z,t:Date.now(),v:chV(),from:String(c.email).slice(0,120),mode:R.mode==='dfo'||R.mode==='quick'?R.mode:'league',snaps:live,flags:fl,kb};
   try{const p='gameRecs/'+recDocId();await ttlSet(x=>c.ad.set(p,x),doc,TTL_DAYS.rec)}catch(e){   /* v4.10: expires in 90 days (da.js) */let k='';try{k=lnKind(e)}catch(x){}
-   say(k==='denied'?'THE CLOUD REFUSED THIS. THE NEW RULES MAY NOT BE PUBLISHED YET. USE SAVE PLAY DATA.':k==='net'?'NO CONNECTION. USE SAVE PLAY DATA.':'COULD NOT SEND. USE SAVE PLAY DATA.');return}
+   say(k==='denied'?'The cloud refused this. The new rules may not be published yet. Use SAVE PLAY DATA.':k==='net'?'No connection. Use SAVE PLAY DATA.':'Could not send. Use SAVE PLAY DATA.');return}
   REC.sentTxt='PLAY DATA SENT ('+Math.max(1,Math.round(z.length/1024))+' KB)';REC.sent={r:R,n:nS,d:dn};say(REC.sentTxt,true);
   return{doc}
- }catch(e){say('COULD NOT SEND. USE SAVE PLAY DATA.')}
+ }catch(e){say('Could not send. Use SAVE PLAY DATA.')}
  finally{REC.sending=false}}
 /* the SAVE RECORDING button on the final screen (endGame, dfoOver) and in MENU */
 function recPost(){try{if(!recHas()||!devOn())return;   /* v3.61: play data goes to the admin page by itself (v3.48); SAVE / SEND PLAY DATA are owner tools */const post=$('post'),rows=post.querySelectorAll('.row'),row=rows[rows.length-1];
@@ -163,9 +164,9 @@ function recDraw(){if(!recDot())return;const on=((G.t*1.5)|0)%2===0;cx.fillStyle
 /* ---------- v3.34 FLAG A PLAY: while a game is being recorded, a FLAG button (under the banner at the left) marks the play that just ended; one tap on a reason; the file gets snap.flag {why, at} and a top-level flags list of play numbers (n) ---------- */
 const REC_WHY=[['open','TOO OPEN'],['sack','UNFAIR SACK'],['dumb','DEFENSE DID SOMETHING DUMB'],['mine','MY PLAYER DID SOMETHING WRONG'],['bug','LOOKED LIKE A BUG'],['other','OTHER']];
 function recFlagOk(){return !!(REC.arm&&REC.fresh&&G&&REC.g===G&&REC.rec&&!recOnline()&&!G.lv&&G.mode!=='live'&&G.mode!=='kick'&&G.mode!=='kickaim'&&G.mode!=='over')}
-function recFlagUi(){const ok=recFlagOk();ghC('bFlag','bt fl'+(ok?'':' hide'));ghT('bFlag',ok?(REC.fresh.flag?'FLAGGED':'FLAG'):'')}
+function recFlagUi(){const ok=recFlagOk();ghC('bFlag','bt fl'+(ok?'':' hide'));ghT('bFlag',ok?(REC.fresh.flag?'NOTED':'FEEDBACK'):'')   /* v4.28: FLAG -> FEEDBACK (owner: a flag sounds like a penalty) */}
 function recFlagDraw(){const e=$('gpz'),cur=REC.fresh&&REC.fresh.flag&&REC.fresh.flag.why;
- e.innerHTML=`<div class="shp" role="dialog" aria-label="Flag this play"><div class="lab">FLAG THIS PLAY</div><div class="g2">${REC_WHY.map(w=>`<button class="bt fw${w[0]===cur?' sel':''}" data-pz="fl:${w[0]}"${w[0]===cur?' aria-pressed="true"':''}>${w[1]}</button>`).join('')}</div><button class="bt" data-pz="fl:x">CANCEL</button></div>`}
+ e.innerHTML=`<div class="shp" role="dialog" aria-label="Feedback on this play"><div class="lab">FEEDBACK ON THIS PLAY</div><div class="g2">${REC_WHY.map(w=>`<button class="bt fw${w[0]===cur?' sel':''}" data-pz="fl:${w[0]}"${w[0]===cur?' aria-pressed="true"':''}>${w[1]}</button>`).join('')}</div><button class="bt" data-pz="fl:x">CANCEL</button></div>`}
 function recFlagOpen(){if(!recFlagOk()||GPZ.on||!GMD||DS.on||TURN.on||XP.on||HP.on||PC.on||document.querySelector('#app .screen.on'))return;
  gpClose();ctrl.ptr=false;ctrl.down=false;ctrl.sv=0;ctrl.aim=null;ctrl.kaim=null;ctrl.dir=0;
  GPZ.on=true;GPZ.v='flag';recFlagDraw();$('gpz').classList.add('on');try{$('gpz').querySelector('.bt').focus()}catch(x){}}
@@ -176,5 +177,5 @@ function recFlagPick(w){
  if(!REC_WHY.some(x=>x[0]===w)||!REC.fresh||!REC.rec){pzClose();return}
  REC.fresh.flag={why:w,at:new Date().toISOString()};
  if(!REC.rec.flags.includes(REC.fresh.n)){REC.rec.flags.push(REC.fresh.n);REC.rec.flags.sort((a,b)=>a-b)}
- pzClose();recToast('FLAGGED');try{recFlagUi()}catch(e){}}
+ pzClose();recToast('NOTED');try{recFlagUi()}catch(e){}}
 $('bFlag').addEventListener('click',()=>{$('bFlag').blur();recFlagOpen()});

@@ -27,7 +27,7 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
   let px=0;if(cv){const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;for(let k=0;k<d.length;k+=4){if(d[k]===0x1b&&d[k+1]===0x2a&&d[k+2]===0x44)px++}}
   const ln=document.querySelector('#pcs .roln');return{i,card:!!card,px,line:ln?ln.textContent:null}});
  const on=await cs();await p.waitForTimeout(200);await p.screenshot({path:'/tmp/v404_calls.png'});
- ok(on.card&&on.px>20&&/1 corner · 2 TE in/.test(on.line||'')&&/Blitz: throw the hitch now/.test(on.line||''),'7: the call sheet: numbers on the card ('+on.px+' px) and the line under the selected play: '+on.line);
+ ok(on.card&&on.px>20,'7: the call sheet: numbers on the card ('+on.px+' px); v4.28: one tap calls, so the selected-play line is gone (the read order is in the i sheet)');
  await p.evaluate(()=>{window.__pp.closeCalls();window.__pp.setRO(false)});   /* the setting, as its OFF button does */
  const off=await cs();await p.evaluate(()=>{window.__pp.closeCalls();window.__pp.setRO(true)});ok(off.card&&off.px===0&&off.line===null,'8: SHOW READ ORDER off: no numbers ('+off.px+' px) and no line');
  const st=await p.evaluate(()=>{const pp=window.__pp;pp.closeCalls();localStorage.setItem('pixelPigskin.readorder',JSON.stringify({v:1,on:1}));return 1});

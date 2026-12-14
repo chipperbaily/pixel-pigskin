@@ -37,11 +37,11 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  ok(JSON.stringify(r.fade)==='[1,1,1,1,1,1,0.5,0.5,0.5,0.5,0,0]'&&r.back===1,'3: it fades (full 6 run snaps, half through 10, then gone: '+r.fade.join(',')+') and SHOW TIPS AGAIN brings it back');
  ok(!r.t0&&!r.t1&&r.t2&&!r.t3,'4: the tendency line shows only after 2 same-side runs');
  ok(r.side!==r.sideF,'4b: its LEFT/RIGHT follows the drive direction ('+r.side+' / '+r.sideF+' when driving the other way)');
- ok(r.into.includes('THEIR LINE SLANTED INTO YOUR RUN'),'5: into the slant: '+JSON.stringify(r.into));
- ok(r.away.includes('THEIR LINE SLANTED AWAY. GOOD CALL'),'5b: away from it: '+JSON.stringify(r.away));
+ ok(r.into.includes('Their line slanted into your run.'),'5: into the slant: '+JSON.stringify(r.into));
+ ok(r.away.includes('Their line slanted away. Good call.'),'5b: away from it: '+JSON.stringify(r.away));
  ok(!r.none.some(s=>/SLANT/.test(s))&&!r.sneakRc.some(s=>/SLANT/.test(s)),'5c: no line with no slant, none on a QB SNEAK');
- ok(r.dInto.includes('YOUR SLANT GUESSED RIGHT')&&r.dAway.includes('YOUR SLANT GUESSED WRONG'),'6: the defense side reads YOUR SLANT GUESSED RIGHT / WRONG');
- ok(r.three.length===3&&r.three[2]==='THEIR LINE SLANTED AWAY. GOOD CALL','6b: at most 3 lines; the slant line is the third ('+JSON.stringify(r.three)+')');
+ ok(r.dInto.includes('Your slant guessed right.')&&r.dAway.includes('Your slant guessed wrong.'),'6: the defense side reads YOUR SLANT GUESSED RIGHT / WRONG');
+ ok(r.three.length===3&&r.three[2]==='Their line slanted away. Good call.','6b: at most 3 lines; the slant line is the third ('+JSON.stringify(r.three)+')');
  const ol=fs.readFileSync('/home/claude/pp/ol.js','utf8');ok(/c\.dview=1;G\.recap=c/.test(ol),'7: online, the defense phone reads the slant from the recap that already travels (the why field) and words it as the defender');
  if(process.env.SHOTS){await p.evaluate(()=>{const pp=window.__pp;pp.hnReset();pp.PC.rsd=[1,1]});await p.waitForTimeout(400);await p.screenshot({path:'/tmp/v379-844.png'});
   const u=await mk(390,844);await u.p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/PLAY UPRIGHT/.test(x.textContent)&&x.getBoundingClientRect().width);if(b)b.click()});await u.p.waitForTimeout(300);await u.p.evaluate(()=>{window.__pp.PC.rsd=[1,1];const pp=window.__pp,G=pp.G(),S=pp.S();G.mode='presnap';pp.cdSet(S.plays.findIndex(q=>q.name==='DIVE'));pp.applyCall()});await u.p.waitForTimeout(400);await u.p.screenshot({path:'/tmp/v379-390.png'});await u.c.close()}

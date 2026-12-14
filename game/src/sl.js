@@ -28,4 +28,4 @@ function rbBox(defs,los,by,flip,box,wide){let n=0,l=0,r=0;for(const d of defs||[
 /* the side my last 2 runs went (PC.rsd keeps y-signs), as the offense's LEFT/RIGHT now; null when they differ */
 function rsdSide(rsd,flip){const L=(rsd||[]).slice(-2);if(L.length<2||!L[0]||L[0]!==L[1])return null;return(L[0]<0)===!flip?'LEFT':'RIGHT'}
 /* the recap line about the slant: who = 'off' (my run) or 'def' (I called the slant); w = 'SLANT INTO' or 'SLANT AWAY' */
-function slRecap(w,who){if(w!=='SLANT INTO'&&w!=='SLANT AWAY')return'';const into=w==='SLANT INTO';return who==='def'?(into?'YOUR SLANT GUESSED RIGHT':'YOUR SLANT GUESSED WRONG'):(into?'THEIR LINE SLANTED INTO YOUR RUN':'THEIR LINE SLANTED AWAY. GOOD CALL')}
+function slRecap(w,who){if(w!=='SLANT INTO'&&w!=='SLANT AWAY')return'';const into=w==='SLANT INTO';return who==='def'?(into?'Your slant guessed right.':'Your slant guessed wrong.'):(into?'Their line slanted into your run.':'Their line slanted away. Good call.')}

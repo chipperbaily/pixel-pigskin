@@ -296,8 +296,8 @@ function lgPoLine(L,cf){try{const R=L.poRes;if(!R||!R.length)return'';let last=n
 function lgSeasonEnd(){
  try{if(S.usgSe!==S.season){S.usgSe=S.season;usgEdit(o=>usgInc(o.lg,'se'))}}catch(e){}   /* v3.50 usage: seasons finished, once each */
  const L=LG(),cf=lgCfg(L),ch=L.teams[L.champ],r=L.rec[L.me];
- const m={champ:[cf.champ,'YOU WON THE TITLE! SEASON '+S.season+' GOES IN THE BOOKS.'],
-  elim:['ELIMINATED','YOUR PLAYOFF RUN ENDS HERE. THE CHAMPION: '+ch.name+'.'],
+ const m={champ:[cf.champ,'You won the title! Season '+S.season+' goes in the books.'],
+  elim:['ELIMINATED','Your playoff run ends here. The champion: '+ch.name+'.'],
   missed:['MISSED THE PLAYOFFS',cf.miss+' THE CHAMPION: '+ch.name+'.']}[S.over];
  $('season').innerHTML=`<h1 style="font-size:1.8em">${m[0]}</h1><p>${sc(`${m[1]}`)}</p><p>${sc(`${S.name} ${r.w}-${r.l}${r.t?'-'+r.t:''} - TITLES ${S.champs} - CREDITS ${S.credits}`)}</p>
 ${lgPoLine(L,cf)}${awSeasonHtml()}
@@ -375,9 +375,9 @@ const lgR=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 const lgStar=c=>`<svg viewBox="0 0 7 7" shape-rendering="crispEdges" fill="${c}">${lgR(3,0,1,2)+lgR(0,2,7,1)+lgR(1,3,5,1)+lgR(2,4,3,1)+lgR(1,5,2,1)+lgR(4,5,2,1)+lgR(1,6,1,1)+lgR(5,6,1,1)}</svg>`;
 const lgHouse=`<svg viewBox="0 0 9 8" shape-rendering="crispEdges" fill="#fff">${lgR(4,0,1,1)+lgR(3,1,3,1)+lgR(2,2,5,1)+lgR(1,3,7,1)+lgR(0,4,9,1)+lgR(1,5,7,1)+lgR(1,6,2,2)+lgR(6,6,2,2)}</svg>`;
 const LG_KIND={'DIVISION RIVAL':'DIV','OTHER DIVISION':'OTH','CONFERENCE':'CONF','INTERCONFERENCE':'INT','NON-CONFERENCE':'NON'};
-const LG_KEYS={st:[['W-L-T','WINS - LOSSES - TIES'],['DIF','POINTS FOR MINUS POINTS AGAINST'],['PF','POINTS FOR'],['PA','POINTS AGAINST'],['CONF','RECORD AGAINST YOUR OWN CONFERENCE'],['STAR','YOUR TEAM'],['MORE','COLUMNS SHOW UP AS THE SCREEN GETS WIDER']],
+const LG_KEYS={st:[['W-L-T','WINS - LOSSES - TIES'],['DIF','POINTS FOR MINUS POINTS AGAINST'],['PF','POINTS FOR'],['PA','POINTS AGAINST'],['CONF','RECORD AGAINST YOUR OWN CONFERENCE'],['STAR','YOUR TEAM'],['MORE','Columns show up as the screen gets wider']],
  sc:[['WK','WEEK OF THE SEASON'],['VS / AT','VS = HOME GAME, AT = AWAY GAME'],['DIV','DIVISION RIVAL'],['CONF','SAME CONFERENCE'],['INT','OTHER CONFERENCE (INTERCONFERENCE)'],['NON','NON-CONFERENCE'],['W / L','YOUR RESULT, YOUR SCORE FIRST'],['NEXT','THE GAME YOU PLAY NEXT']],
- t25:[['UP / DOWN','PLACES GAINED OR LOST SINCE LAST WEEK'],['NEW','WAS NOT IN LAST WEEK\'S RANKING'],['STAR','YOUR TEAM']],
+ t25:[['UP / DOWN','Places gained or lost since last week'],['NEW','WAS NOT IN LAST WEEK\'S RANKING'],['STAR','YOUR TEAM']],
  po:[['IN','STILL ALIVE'],['OUT','ELIMINATED, OR MISSED THE PLAYOFFS'],['STAR','YOUR TEAM']],
  gm:[['STAR','YOUR TEAM'],['SCORE','FIRST TEAM LEFT, SECOND TEAM RIGHT']]};
 const lgPvSeg=()=>`<div class="seg pvs" role="group" aria-label="VIEW"><button type="button" class="sb${lgPv()==='t'?' on':''}" data-st="pvt" aria-pressed="${lgPv()==='t'}">TABLE</button><button type="button" class="sb${lgPv()==='b'?' on':''}" data-st="pvb" aria-pressed="${lgPv()==='b'}">BRACKET</button></div>`;

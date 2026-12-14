@@ -15,7 +15,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   pp.openCalls();await W();const e=document.getElementById('pcs');o.cards=[...e.querySelectorAll('.ofgrid:not(.ofsug) .ofc b')].map(x=>x.textContent);o.sw=!!e.querySelector('[data-ofx="BASIC"].sel');
   const smash=[...e.querySelectorAll('.ofgrid:not(.ofsug) .ofc')].find(x=>x.querySelector('b').textContent==='SMASH');
   smash.querySelector('[data-ofs$="|TRIPS SNAG"]').click();await W();const sm2=[...document.querySelectorAll('#pcs .ofgrid:not(.ofsug) .ofc')].find(x=>x.querySelector('b').textContent==='SMASH');
-  o.stripName=sm2.querySelector('.ofn').textContent;const btn=sm2.querySelector('.ofb');btn.click();await W();const b2=[...document.querySelectorAll('#pcs .ofgrid:not(.ofsug) .ofc')].find(x=>x.querySelector('b').textContent==='SMASH').querySelector('.ofb');b2.click();await W();
+  o.stripName=(sm2.querySelector('.ofb').getAttribute('aria-label')||'').replace(/^SMASH: /,'');const btn=sm2.querySelector('.ofb');btn.click();await W();   /* v4.28: one tap calls; the play name is on the card's label */
   o.called=S.plays[S.call]&&S.plays[S.call].name;o.remember=JSON.parse(localStorage.getItem('pixelPigskin.ofxs')||'{}').SMASH;o.sug=document.querySelectorAll('.ofsug .ofc').length;
   /* short yardage: QB SNEAK appears */
   G.down=3;G.los=50;G.fd=51;o.sit=pp.ofxCards(true).map(c=>c.k).includes('SITUATIONAL');G.down=1;G.fd=60;

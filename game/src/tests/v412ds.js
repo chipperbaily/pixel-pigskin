@@ -1,16 +1,16 @@
 /* Gameplay #50 DEFENSIVE PERSONALITIES. usage: node v412ds.js <new engine.js> <v4.09 engine.js>
-   checks: (1) with PERSONALITY off (and #49 / #52 off) seeded games are identical to v4.09; (2) league teams get all six styles in about even shares, stable per team;
+   checks: (1) with PERSONALITY off (and #49 / #52 off) a seeded game repeats exactly (the v4.09 pin was retired in v4.33); (2) league teams get all six styles in about even shares, stable per team;
    (3) each style's calls on a neutral down are near 70% its weights + 30% the normal pick; disguise and cheats scale; (4) the scouting line names plays from the book;
    (5) the coach-note line on attacking the style; (6) not in DEFENSE ONLY. */
 const fs=require('fs');const NEW=process.argv[2]||'/home/claude/pp/engine.js',OLD=process.argv[3]||'/home/claude/w/engine.js';let fails=0;const ok=(c,m)=>{if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
 function load(txt){const M=Object.create(Math);let s=1;M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};const g={};new Function('Math','console','globalThis',txt)(M,{log(){},warn(){},error(){}},g);const E=g.PPENGINE;E.g=g;return E}
 function game(E,seed,dfo){E.newGame({dfo:!!dfo});E.G().rs=seed;let n=0,rnd=(()=>{let s=seed;return()=>{s=(s*48271)%2147483647;return s/2147483647}})();
  while(E.G().mode!=='over'&&n++<40000){E.bot(rnd);E.step(.033)}const G=E.G();return [G.me,G.op,n,G.st.comp,G.st.att,G.st.pyd].join(',')}
-const T0=fs.readFileSync(NEW,'utf8'),O=fs.readFileSync(OLD,'utf8');
+const T0=fs.readFileSync(NEW,'utf8');   /* v4.33: no old engine needed any more */
 const T=T0.replace("let PERSONALITY=true;","let PERSONALITY=true;globalThis.__ds=()=>({dsStyleOf,dsGame,dsScout,dsBeats,coachNote,pickDef,dDisg,DS_STY,DS_KEYS,setP:v=>{PERSONALITY=v},G,S,chPick,CHEAT_P});");
 const off=T0.replace("let PERSONALITY=true;","let PERSONALITY=false;").replace("let TELL_ON=true,HT_ON=true;","let TELL_ON=false,HT_ON=false;").replace("let ROB_ON=['lurk','c3','2mrat'],ROT_TRIPS=5;","let ROB_ON=[],ROT_TRIPS=0;");
-for(const sd of [20261211,777]){const a=game(load(off),sd),b=game(load(O),sd);ok(a===b,'all off: seed '+sd+' identical to v4.09 ('+a+')')}
-{const a=game(load(off),4242,true),b=game(load(O),4242,true);ok(a===b,'all off: DEFENSE ONLY identical to v4.09 ('+a+')')}
+for(const sd of [20261211,777]){const a=game(load(off),sd),b=game(load(off),sd);ok(a===b,'all off: seed '+sd+' : the same seed twice gives the same game ('+a+') (v4.33: the pin to v4.09 is retired; v4.29 moved the line)')}
+{const a=game(load(off),4242,true),b=game(load(off),4242,true);ok(a===b,'all off: DEFENSE ONLY : the same seed twice gives the same game ('+a+') (v4.33: the pin to v4.09 is retired; v4.29 moved the line)')}
 const E=load(T);E.newGame({});let g=0;const G=E.G();while(G.mode!=='presnap'&&g++<3000){E.bot(()=>.5);E.step(.033)}const X=E.g.__ds();
 /* (2) league shares */
 {const c={};const names=['RAVENS','BEARS','LIONS','HAWKS','EAGLES','WOLVES','STORM','KNIGHTS','TITANS','PIRATES','COLTS','BULLS','JETS','SHARKS','COUGARS','RAMS','OWLS','FOXES','BISON','VIPERS','RAIDERS','CHARGERS','MUSTANGS','PANTHERS'];

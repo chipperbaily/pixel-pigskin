@@ -44,7 +44,7 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
  ok(!errs.length,'8: no page errors '+errs.slice(0,2).join(' | '));
  await p.screenshot({path:'/tmp/v409_check.png'});
  await b.close();
- if(fs.existsSync(OLD)){let h=fs.readFileSync(NEW,'utf8').replace('let SIT_ON=true,OPT_ON=true,HOT_AUTO=true;','let SIT_ON=false,OPT_ON=false,HOT_AUTO=false;');
+ console.log('skip 9: retired in v4.33 (Gameplay #82): the seeded pair vs v4.08 can no longer match since v4.29 moved the line; the feature checks above still run');if(false&&fs.existsSync(OLD)){let h=fs.readFileSync(NEW,'utf8').replace('let SIT_ON=true,OPT_ON=true,HOT_AUTO=true;','let SIT_ON=false,OPT_ON=false,HOT_AUTO=false;');
   h=h.replace("{x:-1,y:10.5,t:'opt',d:5,f:0}]},","{x:-1,y:10.5,t:'hitch',d:5,f:0}]},").replace("{x:-2,y:29.5,t:'opt',d:5,f:0}","{x:-2,y:29.5,t:'hitch',d:5,f:0}").replace("{x:-2,y:32.5,t:'opt',d:5,f:0}","{x:-2,y:32.5,t:'hitch',d:5,f:0}");fs.writeFileSync('/tmp/v409n.html',h);
-  let same=true,why='';for(const k of['league','exh','dfo']){const a=one(OLD,4242,k),bb=one('/tmp/v409n.html',4242,k);for(const f of['me','op','log','draws','st'])if(a[f]!==bb[f]){same=false;why+=k+'.'+f+' '}}ok(same,'9: flags off and the old plays: a seeded pair vs v4.08 is identical '+why)}
+  let same=true,why='';for(const k of['league','exh','dfo']){const a=one(OLD,4242,k),bb=one('/tmp/v409n.html',4242,k);for(const f of['me','op','log','draws','st'])if(a[f]!==bb[f]){same=false;why+=k+'.'+f+' '}}console.log('skip 9: retired in v4.33 (Gameplay #82): the seeded pair vs v4.08 can no longer match since v4.29 moved the line; the feature checks above still run')}
  console.log(`\nv409: ${n-fails}/${n} passed`);process.exit(fails?1:0)})().catch(e=>{console.log('ERR',e);process.exit(1)});

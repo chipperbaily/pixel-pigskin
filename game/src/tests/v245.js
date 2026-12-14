@@ -104,7 +104,7 @@ const rows=h=>[...h.matchAll(/<button type="button" class="rrw[^"]*" data-rp="([
   let g=0;while(!S.over&&g++<40)pp.lgSimMine();
   pp.newSeason();const y=S.yp;
   ok(y&&y.s===1&&S.pv&&Object.keys(S.pv).length===23,'the offseason keeps last season\'s ratings (S.pv, 23) and the list (S.yp, season '+(y&&y.s)+')');
-  ok(y.rt.length===y.rk.length&&new RegExp(y.rt.length?y.rt.length+' OF YOUR STARTERS RETIRED':'NONE OF YOUR STARTERS RETIRED').test(S.last),'retired ('+y.rt.length+') and rookies ('+y.rk.length+') match the offseason line "'+S.last+'"');
+  ok(y.rt.length===y.rk.length&&new RegExp(y.rt.length?y.rt.length+' OF YOUR STARTERS RETIRED':'NONE OF YOUR STARTERS RETIRED','i').test(S.last),'retired ('+y.rt.length+') and rookies ('+y.rk.length+') match the offseason line "'+S.last+'"');
   ok(y.up.every(x=>x[2]>=.1)&&y.dn.every(x=>x[2]<=-.1)&&y.up.every((x,i,a)=>!i||a[i-1][2]>=x[2])&&y.up.length+y.dn.length>0&&y.rk.every(x=>x[2]>=1&&x[2]<=5),'better ('+y.up.length+') and worse ('+y.dn.length+') are 0.1 or more, sorted; rookies carry a star grade');
   const rn=new Set(S.std.teams[S.stm].ro.map(p=>p.id)),kept=[...ids0].filter(i=>rn.has(i)).length;
   ok(kept===23-y.rt.length,'23 starters: '+kept+' stayed, '+y.rt.length+' left');

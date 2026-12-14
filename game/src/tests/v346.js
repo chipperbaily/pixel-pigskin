@@ -34,7 +34,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await p.evaluate(()=>{const G=window.__pp.G();G.down=1;G.mode='patchoice'});await sleep(200);t=await tutText(p);
   const hp=await p.evaluate(()=>{const h=document.querySelector('#tut .tuh'),b=document.getElementById('bPlay');if(!h||!b)return null;const q=b.getBoundingClientRect();return Math.abs(parseFloat(h.style.left)-(q.left+q.width/2))<2});
   ok(/Tap PLAYS, then KICK\./.test(t)&&hp,'6: the extra-point choice is guided, the hand on PLAYS: '+t);
-  ok(/if\(!\(TUT\.on&&G\.tut\)\)\{rtx\('PULL DOWN FROM ANYWHERE\./.test(html),'7: the canvas kick tip stays off while the tutorial is on (one kick instruction)');
+  ok(/if\(!\(TUT\.on&&G\.tut\)\)\{rtx\('PULL DOWN FROM ANYWHERE\./i.test(html),'7: the canvas kick tip stays off while the tutorial is on (one kick instruction)');
   await p.evaluate(()=>{const G=window.__pp.G();G.mode='presnap'});
   /* the ready card */
   await p.evaluate(()=>{const T=window.__pp.TUT;T.done=true;window.__pp.tutDraw()});await sleep(150);

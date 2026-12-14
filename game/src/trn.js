@@ -30,24 +30,33 @@ function trnOpen(from){if(OL.on)return;TRN.from=from||TRN.from||'ex';trnClose();
  if(TRN.play!=='SUG'&&!book.some(p=>p.name===TRN.play))TRN.play='SUG';
  const el=document.createElement('div');el.id='trno';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','trnh');
  const bt=(k,v,cur,t)=>`<button type="button" class="btn xs ${cur?'sel':'alt'}" data-trn="${k}" data-v="${v}" aria-pressed="${!!cur}">${t}</button>`;
+ const q=(h,body,note)=>`<section class="trnq"><h3>${h}</h3>${body}${note?`<p class="trnn">${note}</p>`:''}</section>`;   /* v4.28 (owner): one box per question, a readable font */
+ if(TRN.view==='pick'){   /* v4.28: YOUR PLAY is picked from the playbook (the play diagrams), one tap */
+  el.innerHTML=`<div class="trnw"><div class="trnhd"><h2 id="trnh">PICK YOUR PLAY</h2><button type="button" class="btn xs alt" data-trn="pickx">BACK</button></div>
+<div class="trng"><button type="button" class="btn alt pc trnpc ${TRN.play==='SUG'?'on':''}" data-trn="pl" data-v="SUG"><span class="trnsg">SUGGESTED</span><span class="trnpn">The play the game suggests each snap</span></button>${book.map(p=>`<button type="button" class="btn alt pc trnpc ${TRN.play===p.name?'on':''}" data-trn="pl" data-v="${hmEsc(p.name)}"><canvas width="100" height="76" data-trnc="${hmEsc(p.name)}" aria-hidden="true"></canvas><span class="trnpn">${hmEsc(p.name)}</span></button>`).join('')}</div></div>`;
+  document.body.appendChild(el);
+  el.querySelectorAll('canvas[data-trnc]').forEach(cv=>{const p=book.find(x=>x.name===cv.dataset.trnc);if(p)try{thumb(cv,p)}catch(e){}});
+  return}
+ const cur=TRN.play==='SUG'?null:book.find(p=>p.name===TRN.play);
  el.innerHTML=`<div class="trnw"><div class="trnhd"><h2 id="trnh">TRAINING ROOM</h2><button type="button" class="btn xs alt" data-trn="back">BACK</button></div>
-<p class="sm">${sc('Run any play against any defense. No clock, no score, nothing saved.')}</p>
-<label class="trnl" for="trnP">${sc(TRN.flip?'THEIR PLAY (THE COMPUTER RUNS IT)':'YOUR PLAY')}</label><select id="trnP"><option value="SUG" ${TRN.play==='SUG'?'selected':''}>SUGGESTED</option>${book.map(p=>`<option value="${hmEsc(p.name)}" ${TRN.play===p.name?'selected':''}>${hmEsc(p.name)}</option>`).join('')}</select>
-<label class="trnl" for="trnD">${sc(TRN.flip?'YOUR DEFENSE (YOU CALL IT EACH SNAP; THIS IS THE FIRST PICK)':'THEIR DEFENSE')}</label><select id="trnD"><option value="RND" ${TRN.def==='RND'?'selected':''}>RANDOM</option>${defs.map(d=>`<option value="${d.id}" ${TRN.def===d.id?'selected':''}>${hmEsc(d.name)}</option>`).join('')}</select>
-<div class="row trnr"><span class="sm">${sc('VARY:')}</span>${bt('vary',1,TRN.vary,'ON')}${bt('vary',0,!TRN.vary,'OFF')}</div>
-<p class="sm trnn">${sc(TRN.vary?'On: the defense shows different versions of its call.':'Off: the same look every time.')}</p>
-<div class="row trnr"><span class="sm">${sc('SPOT:')}</span>${Object.entries(TRN_SPOT).map(([k,s])=>bt('spot',k,TRN.spot===k,s.t)).join('')}</div>
-<div class="row trnr"><span class="sm">${sc('FLIP SIDES:')}</span>${bt('flip',0,!TRN.flip,'OFF')}${bt('flip',1,TRN.flip,'ON')}</div>
-<p class="sm trnn">${sc(TRN.flip?'On: you play defense, the computer runs the play above.':'Off: you run the play, the computer plays the defense.')}</p>
+<p class="trnn">Run any play against any defense. No clock, no score, nothing saved.</p>
+${q(TRN.flip?'Their play (the computer runs it)':'Your play',`<div class="trnpk">${cur?'<canvas width="100" height="76" class="trnth" aria-hidden="true"></canvas>':''}<b>${cur?hmEsc(cur.name):'SUGGESTED'}</b><button type="button" class="btn alt" data-trn="pick">PICK FROM PLAYBOOK</button></div>`)}
+${q(TRN.flip?'Your defense (you call it each snap; this is the first pick)':'Their defense',`<select id="trnD" aria-label="Defense"><option value="RND" ${TRN.def==='RND'?'selected':''}>RANDOM</option>${defs.map(d=>`<option value="${d.id}" ${TRN.def===d.id?'selected':''}>${hmEsc(d.name)}</option>`).join('')}</select>`)}
+${q('Vary the defense?',`<div class="row trnr">${bt('vary',1,TRN.vary,'ON')}${bt('vary',0,!TRN.vary,'OFF')}</div>`,TRN.vary?'On: the defense shows different versions of its call.':'Off: the same look every time.')}
+${q('Where on the field?',`<div class="row trnr">${Object.entries(TRN_SPOT).map(([k,s])=>bt('spot',k,TRN.spot===k,s.t)).join('')}</div>`)}
+${q('Flip sides?',`<div class="row trnr">${bt('flip',0,!TRN.flip,'OFF')}${bt('flip',1,TRN.flip,'ON')}</div>`,TRN.flip?'On: you play defense, the computer runs the play above.':'Off: you run the play, the computer plays the defense.')}
 <div class="abar"><button type="button" class="btn" data-trn="go">RUN PLAYS</button></div></div>`;
  document.body.appendChild(el);
- el.querySelector('#trnP').addEventListener('change',e=>{TRN.play=e.target.value;trnSave()});
+ try{const cv=el.querySelector('canvas.trnth');if(cv&&cur)thumb(cv,cur)}catch(e){}
  el.querySelector('#trnD').addEventListener('change',e=>{TRN.def=e.target.value;trnSave()});
  try{el.querySelector('[data-trn="go"]').focus()}catch(e){}}
 function trnClose(){try{const e=document.getElementById('trno');if(e)e.remove()}catch(e){}}
 function trnClick(b){const a=b.dataset.trn,v=b.dataset.v;
  if(a==='open'){trnOpen(b.dataset.from||'ex');return}
  if(a==='back'){trnClose();return}
+ if(a==='pick'){TRN.view='pick';trnOpen(TRN.from);return}
+ if(a==='pickx'){TRN.view=null;trnOpen(TRN.from);return}
+ if(a==='pl'){TRN.play=v;TRN.view=null;trnSave();trnOpen(TRN.from);return}
  if(a==='vary'){TRN.vary=v==='1';trnSave();trnOpen(TRN.from);return}
  if(a==='spot'){TRN.spot=v;trnSave();trnOpen(TRN.from);return}
  if(a==='flip'){TRN.flip=v==='1';trnSave();trnOpen(TRN.from);return}
@@ -103,16 +112,16 @@ function trnTips(kind,g,p){const d=G.def,lk=G.look,flip=!!G.dfo,out=[];
  out.push(res+(TRN.def==='RND'&&!flip?'. THEY PLAYED '+dn+'.':'.'));
  if(lk&&d&&lk.id!==d.id)out.push(flip?`YOUR ${dn} SHOWED ${lk.name}.`:`THEY SHOWED ${lk.name}, PLAYED ${dn}.`);
  let why='';
- try{if(p.rob&&p.rob.on)why=flip?'YOUR ROBBER JUMPED THEIR FIRST READ.':'THE ROBBER JUMPED YOUR FIRST READ. LOOK TO #2.'}catch(e){}
- if(!why&&p.hotI!=null)why=flip?'THEY BEAT YOUR BLITZ WITH THE HOT ROUTE.':'MORE RUSHERS THAN BLOCKERS: THE HOT ROUTE WAS THE ANSWER.';
+ try{if(p.rob&&p.rob.on)why=flip?'Your robber jumped their first read.':'The robber jumped your first read. Look to #2.'}catch(e){}
+ if(!why&&p.hotI!=null)why=flip?'They beat your blitz with the hot route.':'More rushers than blockers: the hot route was the answer.';
  if(!why){const n=(G.rush||[]).length;if(n>=6)why=(flip?'YOU SENT ':'BLITZ: ')+n+' RUSHERS.'}
- if(!why&&G.tl){why=G.tl.k==='B'?(flip?'YOUR WALK-UP WAS A BLUFF.':'THE WALK-UP WAS A BLUFF.'):(flip?'YOUR WALK-UP WAS A REAL BLITZ.':'THE WALK-UP WAS A REAL BLITZ.')}
- if(!why&&G.chk)why=G.chk==='S'?'A SAFETY CHEATED UP.':G.chk==='L'?'THE LINEBACKERS CROWDED THE LINE.':'A CORNER CHEATED INSIDE.';
+ if(!why&&G.tl){why=G.tl.k==='B'?(flip?'Your walk-up was a bluff.':'The walk-up was a bluff.'):(flip?'Your walk-up was a real blitz.':'The walk-up was a real blitz.')}
+ if(!why&&G.chk)why=G.chk==='S'?'A SAFETY CHEATED UP.':G.chk==='L'?'The linebackers crowded the line.':'A CORNER CHEATED INSIDE.';
  if(why)out.push(why);
  const soft=TRN_SOFT[trnCard(d)];if(soft)out.push(flip?'YOUR SOFT SPOT: '+soft:soft);
  return out.slice(0,3)}
 function trnBar(tips){try{let e=document.getElementById('trnb');if(e)e.remove();e=document.createElement('div');e.id='trnb';e.setAttribute('role','status');
- e.innerHTML=`<div class="trnbt">${tips.map(t=>`<p>${hmEsc(t)}</p>`).join('')}</div><div class="row"><button type="button" class="btn" data-trn="again">AGAIN</button><button type="button" class="btn alt" data-trn="change">CHANGE</button><button type="button" class="btn alt" data-trn="done">DONE</button></div>`;
+ e.innerHTML=`<div class="trnbt">${tips.map(t=>`<p>${hmEsc(t)}</p>`).join('')}</div><div class="row"><button type="button" class="btn" data-trn="again">AGAIN</button><button type="button" class="btn alt" data-trn="change">BACK TO TRAINING ROOM</button><button type="button" class="btn alt" data-trn="done">DONE</button></div>`;
  (document.getElementById('app')||document.body).appendChild(e);try{e.querySelector('[data-trn="again"]').focus()}catch(x){}}catch(x){}}
 function trnBarOff(){try{const e=document.getElementById('trnb');if(e)e.remove()}catch(x){}}
 function trnAgain(){if(!G||!G.trn)return;trnBarOff();G.play=null;G.kick=null;G.pat=false;G.rev=null;

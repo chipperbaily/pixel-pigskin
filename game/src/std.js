@@ -15,9 +15,9 @@ const FULL_RULES=Object.assign(JSON.parse(JSON.stringify(STD_RULES)),{full:{"not
 const STD_STUB={fmt:'NFL'};    /* the engine's lgGame only asks lgCfg(L).noTie; the real lgCfg knows only NFL and COL, so it is handed this stand-in (the playoff games say po = true themselves) */
 const STD_CFG={id:'STD',tag:'STANDARD LEAGUE',btn:'STANDARD: 8 TEAMS',nc:1,dv:2,per:4,games:14,byes:0,homeRds:2,noTie:false,spread:1,
  conf:['PIGSKIN LEAGUE'],div:['EAST','WEST'],rnd:['SEMIFINAL','PIGSKIN BOWL'],champ:'PIGSKIN BOWL CHAMPIONS!',
- info:'8 TEAMS WITH REAL PLAYERS - 2 DIVISIONS OF 4 - 14 GAMES - TOP 4 MAKE THE PLAYOFFS.',
- poTxt:'THE 4 BEST RECORDS MAKE IT: 1 PLAYS 4 AND 2 PLAYS 3, THEN THE PIGSKIN BOWL.',miss:'ONLY THE 4 BEST OF THE 8 TEAMS GET IN.',
- help:'8 TEAMS, EACH WITH 23 REAL STARTERS WHO GROW, AGE AND RETIRE. 14 GAMES - PLAY EACH WEEK OR SIM IT. THE TOP 4 TEAMS MAKE A 2 ROUND PLAYOFF. WIN THE PIGSKIN BOWL.'};
+ info:'8 teams with real players - 2 divisions of 4 - 14 games - top 4 make the playoffs.',
+ poTxt:'The 4 best records make it: 1 plays 4 and 2 plays 3, then the Pigskin Bowl.',miss:'Only the 4 best of the 8 teams get in.',
+ help:'8 teams, each with 23 real starters who grow, age and retire. 14 games - play each week or sim it. The top 4 teams make a 2 round playoff. Win the Pigskin Bowl.'};
 /* ----- v2.42 LEAGUE SHAPES (lg-std 1.3): a Standard league may carry L.shape (NFL, COLLEGE or a custom shape; absent = the 8-team league above, nothing stored). The adapter reads the shape: its own format record (stdCfgOf), the conference and division of every team, conference records,
    the playoff brackets (L.po.seeds is a LIST of brackets, alive per bracket) and the bye. The 8-team path is the code that was here before; a league without L.shape goes through exactly the same lines. ----- */
 const stdRoundsOf=S=>LGSTD.rounds(S);   /* v2.64 (lg-std 1.6): ALL the playoff rounds, the conference rounds first when CONFERENCE PLAYOFFS is on (the old count was log2 of the national bracket only) */
@@ -37,13 +37,13 @@ function stdPoReplay(L,po0){
 function stdCfgOf(L){
  const S=L&&L.shape;if(!S)return STD_CFG;
  const rnd=Array.from({length:stdRoundsOf(S)},(_,r)=>STD.roundName(S,r)),grp=S.dv?(S.nc>1?S.nc+' CONFERENCES - ':'')+(S.nc*S.dv)+' DIVISIONS':S.nc>1?S.nc+' CONFERENCES OF '+S.per:'ONE LEAGUE';
- const poTxt=S.k==='NFL'?'7 TEAMS PER CONFERENCE: 4 DIVISION WINNERS AND 3 WILD CARDS. SEED 1 GETS A BYE.':S.k==='COLLEGE'?'12 TEAMS: THE 6 CONFERENCE CHAMPIONS (BEST CONFERENCE RECORD) + 6 AT-LARGE TEAMS. THE 4 BEST CHAMPIONS GET A BYE.'
+ const poTxt=S.k==='NFL'?'7 teams per conference: 4 division winners and 3 wild cards. Seed 1 gets a bye.':S.k==='COLLEGE'?'12 teams: the 6 conference champions (best conference record) + 6 at-large teams. The 4 best champions get a bye.'
   :'THE '+S.po+' BEST TEAMS MAKE IT'+(S.dv?' (DIVISION WINNERS FIRST)':'')+(S.by?', THE TOP '+S.by+' SEED'+(S.by>1?'S':'')+' GET A BYE':'')+'.';
- const opt=(S.pr?' THE FIELD IS PICKED FROM THE '+(S.k==='COLLEGE'?'TOP 25 ':'')+'RANKING.':'')+(S.cp?' EACH CONFERENCE PLAYS A '+S.cp+' TEAM PLAYOFF FIRST.'+(S.pr?' THE RESULTS COUNT IN THE RANKING. THE NATIONAL PLAYOFF IS THE TOP '+S.po+' OF THE RANKING AFTER THE CONFERENCE PLAYOFFS.':' THE CONFERENCE CHAMPIONS GO ON TO THE NATIONAL PLAYOFF.'):'')+(S.co?' A CONSOLATION GAME BETWEEN THE TWO SEMIFINAL LOSERS IS PLAYED WITH THE FINAL.':'');   /* v2.64 */
+ const opt=(S.pr?' The field is picked from the '+(S.k==='COLLEGE'?'TOP 25 ':'')+'ranking.':'')+(S.cp?' Each conference plays a '+S.cp+' team playoff first.'+(S.pr?' The results count in the ranking. The national playoff is the top '+S.po+' of the ranking after the conference playoffs.':' The conference champions go on to the national playoff.'):'')+(S.co?' A consolation game between the two semifinal losers is played with the final.':'');   /* v2.64 */
  return{id:'STD',tag:STD_CFG.tag,btn:'STANDARD',shape:S.k,sid:S.k==='NFL'?'NFL':S.k==='COLLEGE'?'COL':null,nc:S.nc,dv:S.dv||1,per:S.per,games:S.games,byes:S.by,homeRds:S.hr+LGSTD.confRounds(S),noTie:!!S.noTie,spread:1,one:S.br===1,cfCol:!S.dv&&S.nc>1,
   conf:S.cn.slice(),div:S.dv?S.dn.slice():[''],rnd,champ:S.k==='NFL'?'PIGSKIN BOWL CHAMPIONS!':S.k==='COLLEGE'?'NATIONAL CHAMPIONS!':'LEAGUE CHAMPIONS!',
   info:S.n+' TEAMS WITH REAL PLAYERS - '+grp+' - '+S.games+' GAMES - '+S.po+' TEAM PLAYOFF.',poTxt:poTxt+opt,miss:'ONLY '+S.po+' OF THE '+S.n+' TEAMS GET IN.',
-  help:S.n+' TEAMS, EACH WITH 23 REAL STARTERS WHO GROW, AGE AND RETIRE. '+S.games+' GAMES - PLAY EACH WEEK OR SIM IT. THE TOP '+S.po+' TEAMS MAKE THE PLAYOFFS.'}}
+  help:S.n+' teams, each with 23 real starters who grow, age and retire. '+S.games+' games - play each week or sim it. The top '+S.po+' teams make the playoffs.'}}
 function stdMean(a){return a.reduce((s,x)=>s+x,0)/(a.length||1)}
 function stdR1(x){return Math.round(x*10)/10}
 function stdBy(t,pos){return t.ro.filter(p=>p.ps===pos).sort((a,b)=>a.sl-b.sl)}
@@ -211,7 +211,7 @@ function stdNewSeason(){
  if(!L.rules.up)S.upw=1;   /* v2.94: an older league gets the new upgrade rules in this offseason (lg-std adds rules.up); the hub says so once */
  const rep=STD.offseason(L,STD.newCtx(),{humans:[me]}).report[me],n=rep.rookies.length;   /* v2.31: the count comes from the offseason's own report */
  S.season=L.ssn;S.week=0;S.w=S.l=S.t=0;S.phase='reg';S.round=0;S.over=null;S.credits+=CR_EARN.season;
- S.last=L.rules.age===false?'SEASON '+S.season+' · NO AGING IN THIS LEAGUE, YOUR ROSTER IS UNCHANGED.':'OFFSEASON - '+(n?n+' OF YOUR STARTERS RETIRED, '+n+(n>1?' ROOKIES JOINED':' ROOKIE JOINED'):'NONE OF YOUR STARTERS RETIRED');   /* v3.43 */
+ S.last=L.rules.age===false?'Season '+S.season+' · no aging in this league, your roster is unchanged.':'Offseason - '+(n?n+' of your starters retired, '+n+(n>1?' rookies joined':' rookie joined'):'None of your starters retired');   /* v3.43 */
  stdYourSet(S,snap,season);stdSync(S);save();renderHub()}
 
 /* ----- credits: an upgrade raises the player (or EACH starter of a unit) by 1.0, never past his potential ----- */
