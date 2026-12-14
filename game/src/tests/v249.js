@@ -15,7 +15,7 @@ const toBanner=(p)=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<4000;i++)
  await p.evaluate(`(()=>{const pp=window.__pp;${NEWL}})()`);await p.waitForTimeout(300);
  await p.evaluate(()=>{window.__pp.openHelp?window.__pp.openHelp():0});await p.waitForTimeout(200);
  const h1=await p.evaluate(()=>{const m=document.getElementById('menu');return{on:m.classList.contains('on'),h:[...m.querySelectorAll('.hpc h4')].map(x=>x.textContent),stg:!!m.querySelector('.stg'),txt:m.textContent,tx:[...m.querySelectorAll('.hpc p')].map(x=>x.textContent),last:m.querySelector('#mbody')?m.querySelector('#mbody').lastElementChild.textContent.trim():''}});
- ok(h1.on&&JSON.stringify(h1.h)===JSON.stringify(['PASS','RUN','KICK','4TH DOWN','DEFENSE']),'HELP tab has the five cards: '+h1.h);
+ ok(h1.on&&JSON.stringify(h1.h)===JSON.stringify(['PASS','RUN','KICK','4TH DOWN','DEFENSE','TAP THE GAP','CHECK','MOTION','CALL YOUR DEFENSE']),'HELP tab has the five cards: '+h1.h);
  ok(!h1.stg,'HELP tab (shell) has no settings rows');
  ok(/Settings are in SETTINGS/i.test(h1.txt),'HOW TO PLAY says where the settings are');
  ok(true,'(v2.53: the version line is in SETTINGS > DEVICE; checked in nv)');

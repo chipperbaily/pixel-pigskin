@@ -21,7 +21,7 @@ function hlFrame(force){const c=HL.cur;if(!c||G.play!==c.p)return;const p=c.p,t=
  c.fr.push(f)}
 function hlSnap(){try{if(!G||!G.play)return;const top=hlOk()&&G.poss==='me';if(!top&&!hlLastOk())return;   /* v4.14 */const t0=performance.now();
  HL.g=G;HL.n++;
- HL.cur={top,dfo:!!G.dfo,p:G.play,fr:[],lt:-1,n:HL.n,q:qLbl(G),down:G.down,los:G.los,fd:G.fd,me:G.me,op:G.op,
+ HL.cur={top,dfo:!!G.dfo,p:G.play,fr:[],lt:-1,n:HL.n,q:qLbl(G),down:G.down,los:G.los,fd:G.fd,me:G.me,op:G.op,clock:G.clock,half:G.half,ot:G.ot,   /* v4.53 (#126 8): the scoreboard shows the play's clock, score and down */
   qb:Object.assign({},G.qb),recs:G.recs.map(r=>Object.assign({},r)),defs:G.defs.map(d=>Object.assign({},d)),ol:G.ol.map(o=>Object.assign({},o))};
  hlFrame(1);HL.ms+=performance.now()-t0}catch(e){HL.cur=null}}
 function hlTick(){const c=HL.cur;if(!c)return;if(!G||G.play!==c.p){HL.cur=null;return}hlFrame(0)}
@@ -81,3 +81,5 @@ document.addEventListener('click',e=>{try{if(!HL.top.length)return;const b=e.tar
 function hlRow(){const on=hlOn();return stRow('hlw','HIGHLIGHTS',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-hlo="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Keeps your 3 best plays to watch after the game. Off saves a little phone work.')}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hlo]');if(!b)return;const on=b.dataset.hlo==='1';ssv('hl',on?1:0);if(!on){HL.cur=null;HL.top=[]}
  const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){}});
+/* v4.53 (#126 8): during a highlight or replay, the scoreboard reads the clip's own clock, score and down (p4.js ghUpdate); everything else is the live game */
+function hlBoardG(){try{const r=HL.rp;if(!r||!r.L||!G)return G;const c=r.L[r.i];if(!c||c.clock==null)return G;const g=Object.create(G);Object.assign(g,{clock:c.clock,me:c.me,op:c.op,down:c.down,fd:c.fd,los:c.los,half:c.half,ot:c.ot,mode:'presnap',pat:false});return g}catch(e){return G}}

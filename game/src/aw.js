@@ -21,7 +21,7 @@ function awLineTxt(v){const n=i=>v[i]|0,p=[];
  if(n(0)){p.push(n(1)+'/'+n(0)+', '+n(2)+' yds');if(n(3))p.push(n(3)+' TD');if(n(4))p.push(n(4)+' INT')}
  else if(n(9)>=n(6)&&n(9)){p.push(n(9)+' rec, '+n(10)+' yds');if(n(11))p.push(n(11)+' TD');if(n(6))p.push(n(7)+' rush yds')}
  else if(n(6)){p.push(n(6)+' car, '+n(7)+' yds');if(n(8))p.push(n(8)+' TD');if(n(9))p.push(n(9)+' rec, '+n(10)+' yds')}
- const t=n(8)+n(11);if(n(0)&&t)p.push(t+' TD run/catch');return p.join(', ')}
+ if(n(0)){if(n(8))p.push(n(8)+' rush TD');if(n(11))p.push(n(11)+' rec TD')}return p.join(', ')}   /* v4.53 (#127 24): a QB's own runs read 'rush TD' (was 'TD run/catch') */
 function awPogOf(lines,teamTd){let b=null;
  for(const l of lines||[]){const v=l.slice(1),s=awScore(v);if(!b||s>b.s+1e-9||(Math.abs(s-b.s)<1e-9&&awTds(v)>awTds(b.v)))b={id:l[0],v,s}}
  if(!b||(!teamTd&&b.s<5))return'';

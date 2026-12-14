@@ -92,4 +92,4 @@ html.lt #app:not(.gm) :is(.btn.hbli,.rrw):hover{background:rgba(27,34,54,.1)}
 html.lt #app:not(.gm) .btn.hbli:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 /* in a game the bars around the 16:9 field stay dark */
 html.lt:has(#app.gm),html.lt:has(#app.gm) body{background-color:#070a12}
-
+html.lt #app:not(.gm) #dcs .dchd .dcdd:not(.hot){color:var(--L-ink)}   /* v4.53 (#126 4): CALL YOUR DEFENSE's down and distance is ink on the light page */

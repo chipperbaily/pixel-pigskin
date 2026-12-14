@@ -51,6 +51,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['4.55',['KNEEL: leading late in a half, the PLAYS sheet offers KNEEL (marked SUGGESTED when kneeling runs out the half). MOTION now goes out and comes back, so your play keeps its spacing.']],
+  ['4.54',['Cleaner screens: CALL YOUR DEFENSE has big pictures like the playbook (the chips are on the (i) screen); NEW LEAGUE uses the regular font, team names fit on one line, and the team sets are one choice row; the TRAINING ROOM has the usual header and the light theme; UPRIGHT PLAY TURNS is only in SETTINGS > DEVICE; LEAGUE settings rows match the others; the UPGRADES rules are behind an (i); FIELD GOAL is marked SUGGESTED in the last seconds of the first half.']],
+ ['4.53',['Fixes from a long playtest: a tap meant for a closing banner no longer snaps and throws; nothing on the field draws over the PLAYS sheet; THEIR DRIVE\'s score clears MENU; a timeout shows a note; highlights show the clock and score of the play; QB Sneak; the final screen no longer jumps after you rate the game.','HOW TO PLAY has cards for TAP THE GAP, CHECK, MOTION and CALL YOUR DEFENSE. CALL YOUR DEFENSE starts on AUTO each drive (unless DEFAULT CALL is KEEP LAST).']],
+ ['4.52',['Fix: the MOTION button no longer shows over the CALL A PLAY sheet.']],
  ['4.51',['MOTION is shorter: your slot moves about 3 yards, so the defense still shows man or zone and your next play keeps its spacing.']],
  ['4.50',['Behind the scenes: the game\'s biggest files are split into smaller pieces. Nothing should look or play differently.']],
  ['4.49',['New: MOTION (key M), above CHECK before the snap. Your slot receiver jogs across the formation. If a defender follows him, it\'s probably man; if the defense shifts, zone. Then use CHECK > SWAP. Not in online games.']],

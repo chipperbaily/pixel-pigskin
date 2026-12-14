@@ -78,7 +78,7 @@ const nameOf=sp=>sp===undefined?'8 TEAMS':typeof sp==='string'?sp:'CUSTOM '+sp.t
   pp.hmTab('new');let h=$('mbody').innerHTML;
   ok(/data-lk="NFL"/.test(h)&&/data-lk="COL"/.test(h)&&/data-lk="8"/.test(h)&&/data-lk="CUSTOM"/.test(h)&&/data-pl="STD"/.test(h)&&!/data-pl="CLS"/.test(h),'NEW LEAGUE: LEAGUE row (NFL, COLLEGE, 8 TEAMS, CUSTOM) and PLAYERS row (STANDARD, FULL; v2.62: no CLASSIC)');
   ok(H.pl==='STD'&&H.lk==='NFL'&&/STANDARD: REAL PLAYERS WHO AGE AND GET BETTER\./i.test(h),'NEW LEAGUE: STANDARD is the default and the note is there');
-  ok(/START LEAGUE/.test(h)&&/PIXEL CONF/.test(h)&&/BUFFALO FROST|CLEVELAND IRON/.test(h)&&/REAL-STYLE TEAMS/.test(h),'NFL starts with the REAL-STYLE names and the team picker');
+  ok(/START LEAGUE/.test(h)&&/PIXEL CONF/.test(h)&&/BUFFALO FROST|CLEVELAND IRON/.test(h)&&/REAL-STYLE/.test(h),'NFL starts with the REAL-STYLE names and the team picker');
   const click=sel=>{const b=$('mbody').querySelector(sel);if(!b)throw new Error('no '+sel);b.click();return $('mbody').innerHTML};
   h=click('[data-lk="COL"]');ok(/ATLANTIC/.test(h)&&/CAPE COD GULLS/.test(h)&&H.fmt==='STD|COL','COLLEGE: 60 teams, REAL-STYLE names');
   h=click('[data-lk="8"]');ok(/PIGSKIN LEAGUE/.test(h)&&H.fmt==='STD|8'&&!/REAL-STYLE TEAMS/.test(h),'8 TEAMS: one conference');

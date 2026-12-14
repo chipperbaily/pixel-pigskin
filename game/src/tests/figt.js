@@ -49,11 +49,12 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   const px40=geo.k*40;ok(px40>=(w>=1000?26:22),T+'the select radius 40 units is '+px40.toFixed(1)+' CSS px (needs at least '+(w>=1000?26:22)+')');
   ok(geo.k*70>=44,T+'the aim-start radius 70 units is '+(geo.k*70).toFixed(1)+' CSS px');
   /* RB tap (a run) */
+  await p.waitForTimeout(550);   /* v4.53 (#126 1): field taps are held 0.5 s after a screen or banner closes */
   await p.mouse.move(geo.rb.x+4,geo.rb.y+3);await p.mouse.down();await p.mouse.up();await p.waitForTimeout(80);
   let s=await p.evaluate(()=>{const G=window.__pp.G();return{m:G.mode,t:G.play&&G.play.type}});
   ok(s.m==='live'&&s.t==='run',T+'tapping the RB 5 px off his chest starts a run ('+s.m+' '+s.t+')');
   /* new game: QB drag aims */
-  await p.evaluate(()=>{const pp=window.__pp;pp.startGame();for(let i=0;i<400&&pp.G().mode!=='presnap';i++)pp.update(.5)});await p.waitForTimeout(150);
+  await p.evaluate(()=>{const pp=window.__pp;pp.startGame();for(let i=0;i<400&&pp.G().mode!=='presnap';i++)pp.update(.5)});await p.waitForTimeout(600);
   const g2=await p.evaluate(()=>{const pp=window.__pp,G=pp.G(),c=document.getElementById('c'),r=c.getBoundingClientRect(),k=r.width/c.width,flip=pp.S().flip!==false,cam=pp.cam().x;
    const X=x=>flip?c.width-(x-cam)*12:(x-cam)*12,Y=y=>58+y*258/40,HR=c.height-258;const at=(e,dy)=>({x:r.left+X(e.x)*k,y:r.top+(Y(e.y)+(dy||0)-(58-HR))*k});return{qb:at(G.qb,-6)}});
   await p.mouse.move(g2.qb.x,g2.qb.y);await p.mouse.down();await p.waitForTimeout(60);
@@ -66,7 +67,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   s=await p.evaluate(()=>{const G=window.__pp.G();return{ph:G.play&&G.play.phase,mode:G.mode}});
   ok(aimed==='back'&&(s.ph==='air'||s.ph==='run'||s.ph==='done'||s.mode!=='live'),T+'dragging back from the QB aims and releasing throws (phase before '+aimed+', after '+s.ph+')');
   /* receiver pick: snap a pass, let go without a drag, then tap 6 px off the first receiver */
-  await p.evaluate(()=>{const pp=window.__pp;pp.startGame();for(let i=0;i<400&&pp.G().mode!=='presnap';i++)pp.update(.5)});await p.waitForTimeout(150);
+  await p.evaluate(()=>{const pp=window.__pp;pp.startGame();for(let i=0;i<400&&pp.G().mode!=='presnap';i++)pp.update(.5)});await p.waitForTimeout(600);
   const g3=await p.evaluate(()=>{const pp=window.__pp,G=pp.G(),c=document.getElementById('c'),r=c.getBoundingClientRect(),k=r.width/c.width,flip=pp.S().flip!==false,cam=pp.cam().x;
    const X=x=>flip?c.width-(x-cam)*12:(x-cam)*12,Y=y=>58+y*258/40,HR=c.height-258;const at=(e,dy)=>({x:r.left+X(e.x)*k,y:r.top+(Y(e.y)+(dy||0)-(58-HR))*k});return{qb:at(G.qb,-6)}});
   await p.mouse.move(g3.qb.x,g3.qb.y);await p.mouse.down();await p.mouse.up();await p.waitForTimeout(60);

@@ -38,9 +38,12 @@ function renderHome(){
  if(!cz)czShClose(true);
  $('mbody').innerHTML=f();
  if(cz){czDraw();m.scrollTop=st;const e=fk&&document.querySelector(fk);if(e)try{e.focus({preventScroll:true})}catch(x){}}
- mrotUI();pwaUI();cgFoot();shDraw();foPaintAll($('mbody'))}
+ mrotUI();pwaUI();cgFoot();shDraw();foPaintAll($('mbody'));if(HOME.tab==='new')tbFit()}
+/* v4.54 (#127 12): NEW LEAGUE team names: the regular font, one line, shrunk to fit (never cut) */
+function tbFit(r){try{const go=()=>(r||document).querySelectorAll('.tg .tb .tbn').forEach(n=>{const t=n.firstChild&&n.firstChild.nodeType===3?n:n;n.style.fontSize='';let f=parseFloat(getComputedStyle(n).fontSize)||14,k=0;while(n.scrollWidth>n.clientWidth+1&&f>8&&k++<12){f-=1;n.style.fontSize=f+'px'}});go();requestAnimationFrame(go)}catch(e){}}
 /* v1.89: the AUTO / FLIP direction only matters while UPRIGHT PLAY is ON */
-function mrotUI(){const e=$('mrot');if(e)e.innerHTML=coarse()&&upOn()?`<span class="sm">${sc(`UPRIGHT PLAY TURNS:`)}</span><button class="btn xs ${rotPref()===1?'sel':'alt'}" data-rot="1">AUTO</button><button class="btn xs ${rotPref()===-1?'sel':'alt'}" data-rot="-1">FLIP</button><p class="glmsg mrotn">Which way the field turns when you play with the phone upright.</p>`:''}   /* v3.57: says what it is */
+function mrotUI(){const e=$('mrot');if(e){e.innerHTML='';return}   /* v4.54 (#127 14): AUTO / FLIP moved to SETTINGS > DEVICE, under UPRIGHT PLAY */
+ if(e)e.innerHTML=coarse()&&upOn()?`<span class="sm">${sc(`UPRIGHT PLAY TURNS:`)}</span><button class="btn xs ${rotPref()===1?'sel':'alt'}" data-rot="1">AUTO</button><button class="btn xs ${rotPref()===-1?'sel':'alt'}" data-rot="-1">FLIP</button><p class="glmsg mrotn">Which way the field turns when you play with the phone upright.</p>`:''}   /* v3.57: says what it is */
 
 /* ----- tab 1: saved leagues ----- */
 /* v2.46: BACKUPS AND CODES: a small sheet with the three things that used to be loose buttons */
@@ -98,8 +101,7 @@ function hmNew(){
  const moreH=qk?'':`<details class="nlmo" id="nlmo"${hmMoOpen()?' open':''}><summary class="btn alt">MORE OPTIONS</summary><div class="nlg nlmi">${playersH}${optsH} ${acSaveRow(cls)}
  ${crow('TEAM PERSONALITIES',[[0,'OFF'],[1,'ON']].map(([v,t])=>`<button class="btn xs ${(HOME.tp!==false)===!!v?'on':'alt'}" data-act2="tp" data-tv="${v}" aria-pressed="${(HOME.tp!==false)===!!v}">${t}</button>`).join(''))}
  <div class="sm nlh">${sc(`SOME TEAMS RUN MORE, SOME PASS MORE. THE SCOUTING NOTE UNDER AN OPPONENT'S NAME GIVES A HINT.`)}</div>
-<div class="stk">
- <button class="btn xs alt" data-act2="reroll">${cf.id==='STD'?'NEW RANDOM PLAYERS':'NEW RANDOM TEAMS'}</button>${cf.id==='STD'&&!cf.sid?'':`<button class="btn xs alt" data-act2="theme">REAL-STYLE TEAMS</button>${(cf.id==='NFL'||cf.sid==='NFL')?'<button class="btn xs alt" data-act2="sifa">SIFA TEAMS</button>':''}`}<button class="btn xs alt" data-act2="cty" aria-expanded="${!!(HOME.ct&&HOME.ct.open)}">COPY TEAMS</button><button class="btn xs alt" data-act2="cust">CUSTOMIZE</button></div>${hmSetNote(cf,L)}<div id="ctpn">${hmCtInner(L)}</div>${HOME.svMsg?`<p class="sm" role="status">${sc(`${hmEsc(HOME.svMsg)}`)}</p>`:''}</div></details>`;
+${hmTsRow(cf,L)}${hmSetNote(cf,L)}<div id="ctpn">${hmCtInner(L)}</div>${HOME.svMsg?`<p class="sm" role="status">${sc(`${hmEsc(HOME.svMsg)}`)}</p>`:''}</div></details>`;
  return head+`
  <div class="sm">${HOME.qk?'Pick your team:':sc(`${cf.info} PICK YOUR TEAM:`)}</div>
  <p class="sm tpk">Higher = a stronger team (easier to win). Pick a weaker team for a challenge. Ratings are out of 10.</p>
@@ -108,6 +110,12 @@ function hmNew(){
  <div class="abar"><button class="btn" data-act2="start" ${HOME.saving?'disabled':''}>${HOME.saving?'SAVING...':'START LEAGUE'}</button></div>${styHidden('nlfull')&&HOME.qk?`<div class="row nlm"><button type="button" class="lnk nlmore" data-act2="qk" data-iv="0">More league types</button></div>`:''}</div>`}
 
 /* v3.37: one short line under the team-set buttons that says what each one is (Atk, sentence case; the SIFA part stays while SIFA TEAMS is the chosen set) */
+/* v4.54 (#127 12): the team sets are a choice row with the one in use marked (they looked like actions). NEW RANDOM PLAYERS stays an action under it. */
+function hmTset(cf,L){const t=L&&L._tset;if(t)return t;return cf.id==='STD'&&!cf.sid?'rnd':'real'}
+function hmTsRow(cf,L){const cur=hmTset(cf,L),std=cf.id==='STD',real=!(std&&!cf.sid),sifa=(cf.id==='NFL'||cf.sid==='NFL');
+ const o=[];if(!real||!std)o.push(['rnd',std?'MADE-UP':'RANDOM','reroll']);if(real)o.push(['real','REAL-STYLE','theme']);if(real&&sifa)o.push(['sifa','SIFA','sifa']);o.push(['copy','COPY','cty'],['cust','CUSTOM','cust']);
+ const b=([k,t,a])=>`<button class="btn xs ${cur===k?'on':'alt'}" data-act2="${a}" data-ts="${k}" aria-pressed="${cur===k}"${a==='cty'?` aria-expanded="${!!(HOME.ct&&HOME.ct.open)}"`:''}>${t}</button>`;
+ return crow('TEAMS',o.map(b).join(''),'g2 tsrow')+(std?`<div class="stk"><button class="btn xs alt" data-act2="reroll">NEW RANDOM PLAYERS</button></div>`:'')}
 function hmSetNote(cf,L){try{const real=!(cf.id==='STD'&&!cf.sid),sifa=(cf.id==='NFL'||cf.sid==='NFL');
  const a=[cf.id==='STD'?'New random players: a fresh set of made-up players.':'New random teams: a fresh set of made-up teams.'];
  if(real)a.push('Real-style teams: pro-style team names.');if(real&&sifa)a.push('SIFA teams: South Carolina high school football teams.');
@@ -376,7 +384,7 @@ function hmCtCopy(){const c=HOME.ct;if(!c||!c.src)return;const L=hmDraft(),src=h
  take.forEach((i,k)=>{const s=src[i],t=L.teams[used+k],cc=s.col||{};t.name=String(s.name||t.name).slice(0,15);t.col={c:hmCtOk(cc.c)?cc.c:t.col.c,d:hmCtOk(cc.d)?cc.d:t.col.d};t.two=!!s.two;
   t.wd=s.wd?JSON.parse(JSON.stringify(s.wd)):null;t.uni=!s.wd&&s.uni?JSON.parse(JSON.stringify(s.uni)):null});
  if(take.length&&L._std)stdLookBack(L._std,L);
- HOME.ctU={L,n:used+take.length};c.sel=[];
+ HOME.ctU={L,n:used+take.length};L._tset='copy';c.sel=[];
  c.msg=take.length?take.length+' TEAM'+(take.length===1?'':'S')+' COPIED.'+(idx.length>take.length?' '+(idx.length-take.length)+' left out: no more room.':''):'No room left in the NEW LEAGUE.';
  hmCtDraw();renderHomeTeams()}
 /* ----- v3.11 COPY LEAGUE (owner, Dec 10, 2026: "be able to copy a league where you can pick a different team to play, from season 1: copy the teams, start a new league, can expand the teams, change playoff, etc."). COPY LEAGUE (SETTINGS, or the COPY TEAMS box) opens NEW LEAGUE with the saved league's setup: STANDARD or FULL, the shape (NFL, COLLEGE, 8 or its own numbers), the playoff options, injuries and AI training, and the NAME + COLORS + UNIFORMS of its teams in order (never players or records: season 1, new players). HOME.cpy = {id} stays on while the box is open, so every shape change (more teams, other playoff) fills the new draft's teams from the league again; teams beyond the old league's count stay random. YOUR TEAM starts as the next one after the one you played. Nothing in the source league changes. */
@@ -416,7 +424,7 @@ const hmCpBanner=()=>{const c=HOME.cpy;if(!c)return'';if(!hmCtTeams(c.id)){HOME.
    :`<div class="sm nlh">${sc('THE PLAYERS ARE NEW: THEY COPY ONLY FROM A STANDARD OR FULL LEAGUE OF THE SAME KIND (PLAYERS SETTING BELOW), NOT IN THE MIDDLE OF A FULL OFFSEASON.')}</div>`)+
   `<div class="stk"><button class="btn xs alt" data-act2="cpoff">STOP COPYING</button></div></div>`};
 /* the team buttons of the new league (names and colors) change after a copy; the rest of the page stays */
-function renderHomeTeams(){try{const L=hmDraft();if(!L)return;document.querySelectorAll('#mbody .tg .tb[data-pick]').forEach(b=>{const t=L.teams[+b.dataset.pick];if(!t)return;{const n=b.querySelector('.tbn');if(n)n.textContent=t.name;else b.lastChild.nodeValue=t.name}   /* v3.48: the name is in .tbn since v3.46 (the rating follows it) */const i=b.querySelector('i');if(i){i.style.background=t.col.c;i.style.borderColor=t.col.d}});
+function renderHomeTeams(){try{requestAnimationFrame(()=>tbFit());const L=hmDraft();if(!L)return;document.querySelectorAll('#mbody .tg .tb[data-pick]').forEach(b=>{const t=L.teams[+b.dataset.pick];if(!t)return;{const n=b.querySelector('.tbn');if(n)n.textContent=t.name;else b.lastChild.nodeValue=t.name}   /* v3.48: the name is in .tbn since v3.46 (the rating follows it) */const i=b.querySelector('i');if(i){i.style.background=t.col.c;i.style.borderColor=t.col.d}});
   const y=document.querySelector('#mbody .nlg1 .sm');if(y){const t=L.teams[HOME.pick]||L.teams[0];y.textContent=sc('YOU: '+tn(t.name));y.style.color=hbInk(t.col.c)}}catch(x){}}
 /* ----- events ----- */
 function hmStart(){try{styEnsure()}catch(e){}
@@ -458,16 +466,16 @@ $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
  else if(d.cpn){hmName();HOME.cpn=Math.max(2,Math.min(8,(HOME.cpn||4)+(+d.cpn)));renderHome()}
  else if(d.act2==='inj'){hmName();HOME.inj=d.iv==='LOW'||d.iv==='NORMAL'?d.iv:'OFF';renderHome()}
  else if(d.act2==='ait'){hmName();HOME.ait=d.iv==='LOW'||d.iv==='HIGH'?d.iv:'NORMAL';renderHome()}   /* v2.94 */   /* v2.45 */
- else if(d.act2==='reroll'){hmName();HOME.drafts[HOME.fmt]=hmMake(HOME.nm||(HOME.drafts[HOME.fmt]||{}).name||'PIXEL LEAGUE');renderHome()}
+ else if(d.act2==='reroll'){hmName();const o0=hmDraft(),ts0=b.dataset.ts?null:o0&&o0._tset;HOME.drafts[HOME.fmt]=hmMake(HOME.nm||(HOME.drafts[HOME.fmt]||{}).name||'PIXEL LEAGUE');try{const L=hmDraft();if(L&&ts0&&ts0!=='copy'&&ts0!=='cust'){if(ts0==='sifa')lgThemed(L,'SIFA');if(L._std)stdLookBack(L._std,L);L._tset=ts0}}catch(x){}renderHome()}
  else if(d.lk){hmName();if(!(HOME.pl==='CLS'&&(d.lk==='8'||d.lk==='CUSTOM'))){HOME.lk=d.lk;hmPicked()}renderHome()}   /* v2.42 */
  else if(d.pl){hmName();HOME.pl=d.pl;if(d.pl==='CLS'&&(HOME.lk==='8'||HOME.lk==='CUSTOM'))HOME.lk='NFL';hmPicked();renderHome()}
  else if(d.cs){hmName();const[k,dr]=d.cs.split(':'),c=HOME.cs,s=+dr;
   if(k==='teams')c.teams=clamp(c.teams+2*s,4,64);else if(k==='conferences')c.conferences=clamp(c.conferences+s,1,8);else if(k==='games')c.games=clamp(c.games+s,6,17);else if(k==='playoff')c.playoff=clamp(c.playoff+s,2,16);
   else if(k==='divisions'){let v=c.divisions+s;if(v===1)v=s>0?2:0;c.divisions=clamp(v,0,4)}
   hmPicked();renderHome()}
- else if(d.act2==='theme'){hmName();const L=hmDraft();lgThemed(L);if(L._std)stdLookBack(L._std,L);renderHome()}
- else if(d.act2==='sifa'){hmName();const L=hmDraft();lgThemed(L,'SIFA');if(L._std)stdLookBack(L._std,L);HOME.pick=0;renderHome()}
- else if(d.act2==='cust'){hmName();HOME.cz={src:'draft',team:HOME.pick};HOME.tab='cz';renderHome()}
+ else if(d.act2==='theme'){hmName();const L=hmDraft();lgThemed(L);L._tset='real';if(L._std)stdLookBack(L._std,L);renderHome()}
+ else if(d.act2==='sifa'){hmName();const L=hmDraft();lgThemed(L,'SIFA');L._tset='sifa';if(L._std)stdLookBack(L._std,L);HOME.pick=0;renderHome()}
+ else if(d.act2==='cust'){hmName();try{const L=hmDraft();if(L)L._tset='cust'}catch(x){}HOME.cz={src:'draft',team:HOME.pick};HOME.tab='cz';renderHome()}
  else if(d.act2==='cty'){hmName();HOME.ct=HOME.ct&&HOME.ct.open?{open:0}:{open:1,src:null,sel:[],msg:''};hmCtDraw();b.setAttribute('aria-expanded',String(!!HOME.ct.open))}
  else if(d.ctl&&HOME.ct){HOME.ct.src=d.ctl;HOME.ct.sel=[];HOME.ct.msg='';hmCtDraw()}
  else if(d.ctt!=null&&HOME.ct){const i=+d.ctt;HOME.ct.sel=HOME.ct.sel||[];HOME.ct.sel[i]=!HOME.ct.sel[i];HOME.ct.msg='';hmCtDraw()}

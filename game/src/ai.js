@@ -99,12 +99,15 @@ function rcFor(id,season,w,a,b,pa,pb){try{const r=rcRead(id).find(x=>x[0]===seas
    but inside the recap's one AI call (wording only), so no rules change. ---------- */
 const CNP={n:null,ai:null,k:null,id:null};
 const cnSetOn=()=>{try{return v24On('cn')}catch(e){return true}};
-function cnPaint(t,ai){const c=document.getElementById('cnc');if(!c)return;c.querySelector('.rcpb').textContent=t;c.querySelector('.rcpw').textContent=ai?'Worded by AI from this game\'s plays':''}
+/* v4.53 (#126 23): defense and play names keep their capitals in the coach's note (an AI wording can write "cover 2") */
+function cnCaps(t){try{t=String(t||'');const N=[];try{for(const d of DEFD)N.push(d.name)}catch(e){}try{if(S&&S.plays)for(const p of S.plays)N.push(p.name)}catch(e){}
+ N.filter(n=>n&&n.length>3).sort((a,b)=>b.length-a.length).forEach(n=>{const re=new RegExp('(?<![A-Za-z0-9])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z0-9])','gi');t=t.replace(re,n.toUpperCase())});return t}catch(e){return t}}
+function cnPaint(t,ai){const c=document.getElementById('cnc');if(!c)return;c.querySelector('.rcpb').textContent=cnCaps(t);c.querySelector('.rcpw').textContent=ai?'Worded by AI from this game\'s plays':''}
 /* endGameShow (scr.js) calls this right after the RECAP card; win = true / false / null */
 function cnPost(win){try{if(!cnSetOn()||OL.on||!G)return;
  const n=CNP.n&&CNP.id===S.id&&!G.exh?CNP.n:coachNote(G,win);CNP.n=null;if(!n)return;
  const post=document.getElementById('post');if(!post)return;
- const d=document.createElement('div');d.innerHTML=`<div class="card rcpc cnc" id="cnc" aria-live="polite"><div class="rcpl">COACH'S NOTE</div><p class="rcpb">${hmEsc(n.text)}</p><div class="rcpw"></div></div>`;
+ const d=document.createElement('div');d.innerHTML=`<div class="card rcpc cnc" id="cnc" aria-live="polite"><div class="rcpl">COACH'S NOTE</div><p class="rcpb">${hmEsc(cnCaps(n.text))}</p><div class="rcpw"></div></div>`;
  const r=document.getElementById('rcpg'),at=post.querySelector('h1');
  if(r)r.after(d.firstChild);else if(at&&at.nextElementSibling)at.nextElementSibling.after(d.firstChild);else post.appendChild(d.firstChild);
  if(CNP.ai){cnPaint(CNP.ai,1);CNP.ai=null}}catch(e){}}

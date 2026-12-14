@@ -281,6 +281,7 @@ html{background:var(--c-page)}
 #nav button.on{color:var(--ny)}
 #nav button.on::before{content:"";position:absolute;top:-2px;left:18%;right:18%;height:4px;background:var(--ny)}
 #nav .ic{width:24px;height:24px;flex:none}#nav .l{display:none}
+#nav button{container-type:inline-size}#nav .s{max-width:100%;white-space:nowrap;font-size:min(1em,12.5cqw)}   /* v4.53 (#126 6): a bottom-rail label shrinks to fit its tab (SETTINGS with 7 tabs on a phone) */
 #main{order:1;flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;padding:0 var(--pr) 0 var(--pl)}
 #top{flex:none;display:flex;align-items:center;gap:var(--s3);min-height:calc(var(--tp) + var(--s2));padding:var(--pt) var(--s4) 0 var(--s3);border-bottom:2px solid var(--nln);border-left:var(--s2) solid var(--acc,var(--c-y));background:linear-gradient(#101a33,var(--c-panel))}
 #top .ttl{min-width:0;flex:1}

@@ -18,7 +18,7 @@ const SAVED={'pixelPigskin.sound':'0','pixelPigskin.vol.music':'0','pixelPigskin
   r.errs=errs;await c.close();return r};
  for(const vp of [{width:844,height:390},{width:1180,height:820}])for(const sty of ['casual','standard','coach'])for(const sv of [null,SAVED]){
   const a=await grab(OLD,vp,sty,sv),z=await grab(NEW,vp,sty,sv),t=vp.width+'x'+vp.height+' '+sty+(sv?' saved':' fresh')+': ';
-  const vz=x=>String(x).replace(/V?4\.\d\d/g,'4.NN');for(const o of [a,z])for(const k in o)if(k!=='errs'&&k!=='store')o[k]=vz(o[k]);   /* the version line is not a setting */
+  const vz=x=>String(x).replace(/V?4\.\d\d/g,'4.NN').replace(/data-sk="ofx">[\s\S]*?(?=<div class="stw|$)/,'data-sk="ofx">(v4.54: offense playbook row gained its (i))');for(const o of [a,z])for(const k in o)if(k!=='errs'&&k!=='store')o[k]=vz(o[k]);   /* the version line is not a setting */
   const diff=Object.keys(a).filter(k=>k!=='errs'&&k!=='store'&&a[k]!==z[k]);
   ok(!diff.length,'1 '+t+'every SETTINGS category draws the same as v4.45'+(diff.length?' DIFF '+diff.join(',')+' | '+(()=>{const k=diff[0];let i=0;while(a[k][i]===z[k][i])i++;return a[k].slice(Math.max(0,i-80),i+80)+' <> '+z[k].slice(Math.max(0,i-80),i+80)})():''));
   ok(JSON.stringify(a.store)===JSON.stringify(z.store),'2 '+t+'the stored settings after loading are the same'+(JSON.stringify(a.store)===JSON.stringify(z.store)?'':' '+JSON.stringify(a.store)+' vs '+JSON.stringify(z.store)));

@@ -80,6 +80,7 @@ const SET_REG=[
  {id:'buzz',key:'pixelPigskin.buzz',label:'BUZZ',cat:'snd',order:6,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>bzRow()},
  /* DEVICE */
  {id:'upright',key:'pixelPigskin.upright',label:'UPRIGHT PLAY',cat:'dev',order:1,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>upRow()},
+ {id:'rot',key:'pixelPigskin.rot',label:'UPRIGHT PLAY TURNS',cat:'dev',order:1.1,type:'choice',opts:['1','-1'],def:'1',enc:'str',kind:'device',in:'upright',note:'AUTO / FLIP: which way the field turns with the phone upright (v4.54: only here, under UPRIGHT PLAY).'},
  {id:'zoomlock',key:'pixelPigskin.zoomlock',label:'ZOOM LOCK',cat:'dev',order:2,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>zlRow()},
  {id:'fbk',key:'pixelPigskin.fbk',label:'FEEDBACK BUTTON',cat:'dev',order:3,type:'toggle',def:0,enc:'is1',kind:'device',row:()=>fbRow()},
  {id:'rateask',key:'pixelPigskin.rateask',label:'RATE EACH GAME',cat:'dev',order:4,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>rtRow()},

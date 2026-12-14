@@ -32,13 +32,13 @@ function trnOpen(from){if(OL.on)return;TRN.from=from||TRN.from||'ex';trnClose();
  const bt=(k,v,cur,t)=>`<button type="button" class="btn xs ${cur?'sel':'alt'}" data-trn="${k}" data-v="${v}" aria-pressed="${!!cur}">${t}</button>`;
  const q=(h,body,note)=>`<section class="trnq"><h3>${h}</h3>${body}${note?`<p class="trnn">${note}</p>`:''}</section>`;   /* v4.28 (owner): one box per question, a readable font */
  if(TRN.view==='pick'){   /* v4.28: YOUR PLAY is picked from the playbook (the play diagrams), one tap */
-  el.innerHTML=`<div class="trnw"><div class="trnhd"><h2 id="trnh">PICK YOUR PLAY</h2><button type="button" class="btn xs alt" data-trn="pickx">BACK</button></div>
+  el.innerHTML=`<div class="trnw"><div class="trnhd trntop"><div class="ttl"><h2 id="trnh">PICK YOUR PLAY</h2><small>PIXEL PIGSKIN</small></div><button type="button" class="hcb" data-trn="pickx">BACK</button></div>
 <div class="trng"><button type="button" class="btn alt pc trnpc ${TRN.play==='SUG'?'on':''}" data-trn="pl" data-v="SUG"><span class="trnsg">SUGGESTED</span><span class="trnpn">The play the game suggests each snap</span></button>${book.map(p=>`<button type="button" class="btn alt pc trnpc ${TRN.play===p.name?'on':''}" data-trn="pl" data-v="${hmEsc(p.name)}"><canvas width="100" height="76" data-trnc="${hmEsc(p.name)}" aria-hidden="true"></canvas><span class="trnpn">${hmEsc(p.name)}</span></button>`).join('')}</div></div>`;
   document.body.appendChild(el);
   el.querySelectorAll('canvas[data-trnc]').forEach(cv=>{const p=book.find(x=>x.name===cv.dataset.trnc);if(p)try{thumb(cv,p)}catch(e){}});
   return}
  const cur=TRN.play==='SUG'?null:book.find(p=>p.name===TRN.play);
- el.innerHTML=`<div class="trnw"><div class="trnhd"><h2 id="trnh">TRAINING ROOM</h2><button type="button" class="btn xs alt" data-trn="back">BACK</button></div>
+ el.innerHTML=`<div class="trnw"><div class="trnhd trntop"><div class="ttl"><h2 id="trnh">TRAINING ROOM</h2><small>PIXEL PIGSKIN</small></div><button type="button" class="hcb" data-trn="back">BACK</button></div>
 <p class="trnn">Run any play against any defense. No clock, no score, nothing saved.</p>
 ${q(TRN.flip?'Their play (the computer runs it)':'Your play',`<div class="trnpk">${cur?'<canvas width="100" height="76" class="trnth" aria-hidden="true"></canvas>':''}<b>${cur?hmEsc(cur.name):'SUGGESTED'}</b><button type="button" class="btn alt" data-trn="pick">PICK FROM PLAYBOOK</button></div>`)}
 ${q(TRN.flip?'Your defense (you call it each snap; this is the first pick)':'Their defense',`<select id="trnD" aria-label="Defense"><option value="RND" ${TRN.def==='RND'?'selected':''}>RANDOM</option>${defs.map(d=>`<option value="${d.id}" ${TRN.def===d.id?'selected':''}>${hmEsc(d.name)}</option>`).join('')}</select>`)}

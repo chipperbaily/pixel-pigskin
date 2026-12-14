@@ -70,7 +70,8 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  if(a==='chip'){if(box)box.innerHTML=`<b>HOW DID THAT GAME FEEL?</b><div class="row">${rtBtns()}</div>`;return}
  if(a==='never'){ssv('rateask',0);if(box)box.innerHTML=`<button class="btn xs alt" data-rt="chip">RATE THIS GAME</button>`,box.classList.add('rtc');pdaFlushAll();return}
  if(a==='skip'){if(box)box.remove();pdaFlushAll();return}
- const v=+a;if(v>=1&&v<=3){rtSet(v);if(box)box.innerHTML=`<span class="sm">${sc('THANKS: '+RT_N[v])}</span>`;pdaFlushAll()}}catch(x){}});
+ const v=+a;if(v>=1&&v<=3){rtSet(v);if(box){box.style.minHeight=box.offsetHeight+'px';box.style.display='flex';box.style.alignItems='center';box.style.justifyContent='center'}   /* v4.53 (#126 7): the box keeps its height, so nothing on the final screen moves under the next tap */
+ if(box)box.innerHTML=`<span class="sm">${sc('THANKS: '+RT_N[v])}</span>`;pdaFlushAll()}}catch(x){}});
 /* leaving the final screen sends a waiting recording */
 document.addEventListener('click',e=>{try{if(!PDA.pending&&!PDA.repDue)return;const b=e.target.closest&&e.target.closest('#post button');if(b&&!b.dataset.rt&&!b.dataset.aws&&!b.dataset.hl&&b.id!=='bRec'&&b.id!=='bRecSend'&&b.id!=='bBox')pdaFlushAll()}catch(x){}},true);
 document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='hidden'){pdaFlushAll();pdaPartSave()}}catch(e){}});

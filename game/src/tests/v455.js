@@ -1,0 +1,21 @@
+/* v4.55 (bulletin #130): the KNEEL button on the PLAYS sheet (kn.js from Gameplay). usage: node v455.js */
+const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+ const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','coach')});
+ const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);
+ const r=await p.evaluate(async()=>{const pp=window.__pp,o={};pp.newFranchise('KN',0);pp.startGame();let g=0;while(!(pp.G().mode==='presnap'&&pp.G().poss==='me')&&g++<4000)pp.update(.2);const G=pp.G();
+  const K=()=>pp.gpItems().filter(x=>/^KNEEL/.test(x[0])).map(x=>x[0]+':'+x[2]);
+  G.half=true;G.down=1;G.los=50;G.me=14;G.op=7;G.to.op=0;G.roP=0;
+  G.clock=G.qLen*2;o.early=K();
+  G.clock=12;o.sug=K();o.rp=pp.gpItems().filter(x=>/^(RUN|PASS)/.test(x[0])).map(x=>x[2]);
+  G.clock=G.qLen/3-1;G.to.op=3;o.show=K();
+  G.me=7;G.op=14;G.clock=12;o.behind=K();
+  G.me=14;G.op=7;G.to.op=0;G.clock=12;const los=G.los,clk=G.clock;const it=pp.gpItems().find(x=>/^KNEEL/.test(x[0]));it[1]();
+  for(let i=0;i<200&&G.mode==='live';i++)pp.update(.05);o.after={los:G.los,down:G.down,d:los-G.los};return o});
+ ok(!r.early.length,'not offered early in the half');
+ ok(r.sug.length===1&&/SUGGESTED/.test(r.sug[0])&&r.sug[0].endsWith(':1')&&r.rp.every(x=>!x),'0:12 left, 1st down, leading: KNEEL - SUGGESTED, RUN / PASS not yellow: '+r.sug+' / '+r.rp);
+ ok(r.show.length===1&&!/SUGGESTED/.test(r.show[0]),'late with their 3 timeouts: KNEEL shown, not suggested: '+r.show);
+ ok(!r.behind.length,'trailing: no KNEEL');
+ ok(r.after.d===1&&r.after.down===2,'the tap kneels: ball back 1 yd, 2nd down '+JSON.stringify(r.after));
+ ok(!errs.length,'no page errors '+errs.join(' | '));
+ await b.close();console.log(fails?fails+' of '+n+' FAILED':'ALL OK ('+n+')');process.exit(fails?1:0)})();

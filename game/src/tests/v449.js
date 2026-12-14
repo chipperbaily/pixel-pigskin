@@ -36,4 +36,12 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
    for(let tries=0;tries<6;tries++){let g=0;while(!(pp.G().mode==='presnap'&&pp.G().poss==='me')&&g++<4000)pp.update(.2);for(let i=0;i<5;i++)pp.update(.05);if(pp.motOn())break;try{pp.snap('pass')}catch(e){}for(let i=0;i<300&&pp.G().mode!=='presnap';i++)pp.update(.1)}
    const s0=localStorage.getItem('pixelPigskin.sound');window.dispatchEvent(new KeyboardEvent('keydown',{key:'m'}));document.dispatchEvent(new KeyboardEvent('keydown',{key:'m'}));return{mot:!!pp.G().mot,s0,s1:localStorage.getItem('pixelPigskin.sound')}});
   ok(r.mot&&r.s0===r.s1,'10 the key M starts a motion while the button shows, and does not mute: '+JSON.stringify(r));await c.close()}
+ /* v4.52 (#125): the button goes when the CALL A PLAY sheet opens (light theme, live loop), and comes back when it closes */
+ {const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','coach');localStorage.setItem('pixelPigskin.theme',JSON.stringify({v:1,t:'light'}))});
+  const p=await c.newPage();await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);
+  const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.newFranchise('MS',0);pp.openExh();document.querySelector('[data-ex="go"]').click();
+   for(let tries=0;tries<6;tries++){let g=0;while(!(pp.G().mode==='presnap'&&pp.G().poss==='me')&&g++<4000)pp.update(.2);for(let i=0;i<5;i++)pp.update(.05);if(pp.motOn())break;try{pp.snap('pass')}catch(e){}for(let i=0;i<300&&pp.G().mode!=='presnap';i++)pp.update(.1)}
+   await W(600);const bm=document.getElementById('bMot'),vis=()=>getComputedStyle(bm).display!=='none';const a=vis();pp.openCalls();await W(600);const q=bm.getBoundingClientRect(),top=document.elementFromPoint(q.left+5,q.top+5);const b2=vis();
+   document.querySelector('#pcs [data-a="close"]').click();await W(600);return{a,b:b2,top:top&&top.id,c:vis()}});
+  ok(r.a&&!r.b&&r.top!=='bMot'&&r.c,'11 the MOTION button goes when the call sheet opens and comes back when it closes: '+JSON.stringify(r));await c.close()}
  await b.close();console.log(fails?fails+' of '+n+' FAILED':'ALL OK ('+n+')');process.exit(fails?1:0)})();

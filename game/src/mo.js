@@ -1,6 +1,6 @@
 /* ---------- v4.48 PRE-SNAP MOTION (Gameplay, Bots #119; claude/pixel-pigskin-prompt-motion.md). Logic only: no drawing, no page, no storage.
    motCan() = the MOTION button may show (my offense, pre-snap, a play called, not online / DEFENSE ONLY / a try / a fake, once a down).
-   motTap() (INP.motion, key M): the slot (WR3), or the TE when the slot is the widest on his side, jogs flat about MOT_DY (3) yd toward the other side of the ball over MOT_T s
+   motTap() (INP.motion, key M): the slot (WR3), or the TE when the slot is the widest on his side, jogs flat about MOT_DY (3) yd toward the other side of the ball over MOT_OUT s, then (v4.55, Bots #129, MOT_BACK) jogs back to his own spot by MOT_T s
    and sets; the snap waits until he is set. He stays there and his route runs from there (shifted; mirrored if he crossed the ball, so an out still breaks to his new sideline).
    The defense reacts from the REAL scheme (G.def, the jobs assignDef would hand out now):
      man: the defender who has him walks across with him (that's the tell); zone: nobody follows, the underneath zone defenders on his new side bump MOT_BUMP yd toward him;
@@ -9,7 +9,7 @@
      zone bluff: the nearest underneath zone defender runs with him (looks like man) and keeps his zone at the snap.
    A CHECK > SWAP after the motion keeps it: alignDef calls motReapply(), which puts the motion man and the defenders who moved back on their motion spots.
    Events: MOTION {i,y0,ty} when he starts, MOTION_SET {i} when he sets, TIP {k:'motion',text} each tap (the screen decides CASUAL / once). G.mot is the state (Build: dotted path, CHECK *). */
-const MOT_ON=true,MOT_T=1.2,MOT_DY=3,MOT_BUMP=1.5,MOT_GAP=1.5,MOT_NUM=7,MOT_BLUFF0=.05,MOT_BLUFF1=.25;   /* v4.51 (Bots #123): 3 yd (was 7): a 7 yd move broke the next play's spacing; 3 yd keeps the tell */
+const MOT_ON=true,MOT_BACK=true,MOT_OUT=.8,MOT_T=1.6,MOT_DY=3,MOT_BUMP=1.5,MOT_GAP=1.5,MOT_NUM=7,MOT_BLUFF0=.05,MOT_BLUFF1=.25;   /* v4.51 (Bots #123): 3 yd (was 7): a 7 yd move broke the next play's spacing; 3 yd keeps the tell */
 const MOT_TIP="MOTION: if a defender follows him, it's man. If they shift, it's zone. Then CHECK > SWAP.";
 const M_TY=(ty,s,o)=>ty+s*o;
 const motBluffP=()=>MOT_BLUFF0+(MOT_BLUFF1-MOT_BLUFF0)*(clamp(DIFF(),1,10)-1)/9;
@@ -34,7 +34,7 @@ function motTap(){if(!motCan())return false;
  const di=d=>G.defs.indexOf(d),deep=d=>J.zone.some(z=>z[0]===d&&z[1].dep>=15);
  const near=(ex,zo)=>{let b=null,bd=1e9;for(const d of G.defs){if(d===ex||G.dl.includes(d)||J.rush.includes(d)||deep(d))continue;if(!motUnder(J,d)&&(zo||!J.cover.some(c=>c[0]===d)))continue;
    const q=Math.abs(d.y-ty)+.3*Math.abs(d.x-r.x);if(q<bd){bd=q;b=d}}return b};
- const follow=d=>{if(d){const o=d.y-y0,s=Math.sign(o)||-dir;mv.push([di(d),d.x,clamp(M_TY(ty,s,Math.min(1,Math.abs(o))),1.5,38.5)])}};   /* he walks with him about 1 yd off (keeps his leverage side), at his own depth */
+ const follow=d=>{if(d){const o=d.y-y0,s=Math.sign(o)||-dir;mv.push([di(d),d.x,clamp(M_TY(ty,s,Math.min(1,Math.abs(o))),1.5,38.5),1])}};   /* he walks with him about 1 yd off (keeps his leverage side), at his own depth */
  const bump=d=>{if(d){const s=Math.sign(ty-d.y);mv.push([di(d),d.x,clamp(d.y+s*Math.min(MOT_BUMP,Math.abs(ty-d.y)),1.5,38.5)])}};
  let swap=null,shown,keepZ=null;
  if(hon==='man'&&!bl){follow(man[0]);shown='man'}
@@ -42,19 +42,26 @@ function motTap(){if(!motCan())return false;
  else if(hon==='man'){follow(man[0]);shown='man'}   /* nobody to pass him to: the honest look */
  else if(!bl||!near(null,true)){for(const z of J.zone){const d=z[0];if(z[1].dep>=15||G.dl.includes(d))continue;if(Math.abs(d.y-ty)<8)bump(d)}shown='zone'}
  else{const d=near(null,true);follow(d);const z=d&&J.zone.find(q=>q[0]===d);if(z)keepZ={k:di(d),z:Object.assign({},z[1])};shown='man'}
- G.mot={i,y0,ty,x:r.x,t:0,done:false,honest:hon,bluff:bl,shown,swap,keepZ,mv:mv.map(([k,x1,y1])=>({k,x0:G.defs[k].x,y0:G.defs[k].y,x1,y1}))};
+ G.mot={i,y0,ty,x:r.x,t:0,done:false,honest:hon,bluff:bl,shown,swap,keepZ,mv:mv.map(([k,x1,y1,fo])=>({k,x0:G.defs[k].x,y0:G.defs[k].y,x1,y1,f:!!fo}))};
  engEmit('MOTION',{i,y0,ty});engEmit('TIP',{k:'motion',text:MOT_TIP});
  return true}
 /* one pre-snap frame of the motion (eng.js gameStep) */
-function motStep(dt){const M=G.mot;if(!M||M.done)return;M.t=Math.min(MOT_T,M.t+dt);const f=M.t/MOT_T,e=f*f*(3-2*f),r=G.recs[M.i];
- r.y=M.y0+(M.ty-M.y0)*e;for(const m of M.mv){const d=G.defs[m.k];if(d){d.x=m.x0+(m.x1-m.x0)*e;d.y=m.y0+(m.y1-m.y0)*e}}
+/* v4.55 there and back (MOT_BACK): out over MOT_OUT (the tells happen here), back to his own spot by MOT_T. A defender who follows him (man, or the zone bluff)
+   walks back with him; the zone bump stays where it went. Without MOT_BACK: out over MOT_T and he stays (v4.48). */
+const motE=f=>{f=clamp(f,0,1);return f*f*(3-2*f)};
+function motStep(dt){const M=G.mot;if(!M||M.done)return;M.t=Math.min(MOT_T,M.t+dt);const r=G.recs[M.i];
+ const out=MOT_BACK?motE(M.t/MOT_OUT):motE(M.t/MOT_T),back=MOT_BACK?motE((M.t-MOT_OUT)/(MOT_T-MOT_OUT)):0,e=out*(1-back);
+ r.y=M.y0+(M.ty-M.y0)*e;for(const m of M.mv){const d=G.defs[m.k];if(d){const k=m.f?e:out;d.x=m.x0+(m.x1-m.x0)*k;d.y=m.y0+(m.y1-m.y0)*k}}
  if(M.t>=MOT_T){M.done=true;motSet();engEmit('MOTION_SET',{i:M.i})}}
 /* he sets: his route runs from the new spot; the defenders' set spots become their own (x0/y0) */
 function motSet(){const M=G.mot,r=G.recs[M.i],mid=20+BD(),cross=Math.sign(M.y0-mid)!==Math.sign(M.ty-mid);
+ if(MOT_BACK){r.y=r.y0=M.y0;for(const m of M.mv){const d=G.defs[m.k];if(d){const x=m.f?m.x0:m.x1,y=m.f?m.y0:m.y1;d.x=d.x0=x;d.y=d.y0=y}}return}   /* back home: his route runs from his own spot (no shift) */
  if(Math.abs(r.y0-M.ty)>.05){if(r.path)r.path=r.path.map(p=>({x:p.x,y:clamp(cross?M.ty-(p.y-M.y0):p.y+(M.ty-M.y0),2,38)}));r.y=r.y0=M.ty}
  for(const m of M.mv){const d=G.defs[m.k];if(d){d.x=d.x0=m.x1;d.y=d.y0=m.y1}}}
 /* after alignDef (a CHECK > SWAP after the motion, or the snap's DIVE re-route): back on the motion spots */
-function motReapply(){const M=G&&G.mot;if(!M||!M.done)return;const r=G.recs[M.i];if(!r||r.route==='block'||r.route==='run'){return}
+function motReapply(){const M=G&&G.mot;if(!M||!M.done)return;const r=G.recs[M.i];
+ if(MOT_BACK){for(const m of M.mv){const d=G.defs[m.k];if(d&&!m.f){d.x=d.x0=m.x1;d.y=d.y0=m.y1}}return}   /* there and back: only the zone bumps stay moved */
+ if(!r||r.route==='block'||r.route==='run'){return}
  if(Math.abs(r.y0-M.ty)>.05){M.y0=r.y0;motSet()}else for(const m of M.mv){const d=G.defs[m.k];if(d){d.x=d.x0=m.x1;d.y=d.y0=m.y1}}}
 /* the snap: the snap waits until he is set (motBusy); after assignDef the man bluff swaps the two jobs */
 const motBusy=()=>!!(G&&G.mot&&!G.mot.done);

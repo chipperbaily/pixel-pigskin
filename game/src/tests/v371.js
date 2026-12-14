@@ -12,9 +12,9 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
   /* a new league at level 5: the GAME card shows the first-game level */
   pp.lgNew(pp.lgMake('LVTEST','NFL'),5);await w(200);pp.renderHub();pp.show&&pp.show("hub");await w(200);
   o.card=T('#hub .lvgo');document.querySelector('#hub .lvgo').click();await w(200);
-  o.set={on:document.getElementById('gset').classList.contains('on'),nm:T('#gset .lvnm'),what:T('#gset .lvwhat'),line:T('#gset .lvline')};
+  o.set={on:document.getElementById('gset').classList.contains('on'),nm:T('#gset .lvnm'),what:T('#gset .lvwhat'),line:T('#gset [data-sk="dl"] .stfull')};   /* v4.54 (#127 15): the short line shows, the long one is behind the (i) */
   for(let i=0;i<2;i++){document.querySelector('#gset [data-dl="1"]').click();await w(120)}
-  o.set7={nm:T('#gset .lvnm'),line:T('#gset .lvline')};
+  o.set7={nm:T('#gset .lvnm'),line:T('#gset .lvwhat')};
   for(let i=0;i<2;i++){document.querySelector('#gset [data-dl="-1"]').click();await w(120)}
   /* the first game: MENU shows the easier level honestly */
   pp.startGame();await w(300);pp.pzOpen();await w(100);o.menu=T('#gpz .pzlv');pp.pzClose&&pp.pzClose();
@@ -37,9 +37,9 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
   return o});
  ok(JSON.stringify(r.names)==='["ROOKIE","ROOKIE","AMATEUR","AMATEUR","PRO","PRO","ALL-PRO","ALL-PRO","LEGEND","LEGEND"]','1: five names over the ten levels');
  ok(r.card==='Level: AMATEUR (first game)','2: the GAME card of a new level-5 league: "'+r.card+'"');
- ok(r.set.on&&r.set.nm==='PRO (5)','3: tapping it opens SETTINGS with the level row "'+r.set.nm+'"');
- ok(/^Higher levels: defenders are faster/.test(r.set.what||'')&&/Your own players don't change\.$/.test(r.set.what||''),'4: the plain sentence: "'+r.set.what+'"');
- ok(r.set.line==='PRO: The normal game.'&&r.set7.nm==='ALL-PRO (7)'&&r.set7.line==='ALL-PRO: Tight coverage and more pressure.','5: the level line follows the level ("'+r.set.line+'" -> "'+r.set7.line+'")');
+ ok(r.set.on&&r.set.nm==='Pro','3: tapping it opens SETTINGS with the level row "'+r.set.nm+'"');
+ ok(r.set.what==='How hard the games are. Pro: The normal game.'&&/^Higher levels: defenders are faster/.test(r.set.line||'')&&/Your own players don't change\. Pro: The normal game\.$/.test(r.set.line||''),'4: the plain sentence: "'+r.set.what+'"');
+ ok(r.set7.nm==='All-Pro'&&r.set7.line==='How hard the games are. All-Pro: Tight coverage and more pressure.','5: the level line follows the level ("'+r.set.line+'" -> "'+r.set7.line+'")');
  ok(r.menu==='Level: AMATEUR (first game)','6: the in-game MENU during the first game: "'+r.menu+'"');
  ok(r.q1,'7: a 0-28 hand-played loss in CASUAL asks "Want it easier?"');
  ok(r.drop[1]===r.drop[0]-1,'8: EASIER drops one level ('+r.drop.join(' -> ')+')');

@@ -75,7 +75,8 @@
 /* v4.49 (#121): MOTION, right above CHECK, the same size and side */
 #bMot{position:absolute;bottom:calc(var(--pb) + 14px + 100px*var(--kb));width:calc(110px*var(--kb));height:calc(40px*var(--kb));min-height:0;padding:0;font-size:calc(15px*var(--kb));font-family:'Atk',sans-serif;font-weight:700;z-index:6}
 #bMot.l{left:calc(var(--pl) + 8px)}#bMot.r{right:calc(var(--pr) + 8px)}#bMot.hide{display:none}
-body.pzon #bMot,body.hpon #bMot,body.rplon #bMot{display:none!important}   /* v4.11: CHECK was missing its hide rule (v4.09): it showed on every game screen */
+body.pzon #bMot,body.hpon #bMot,body.rplon #bMot{display:none!important}
+body:has(#gpl.on,#pcs.on,#dcs.on) :is(#bMot,#bChk,#ckm,#hstrip){display:none!important}   /* v4.53 (#126 2): MOTION, CHECK and the last-call pills never draw over the PLAYS / CALL A PLAY / CALL YOUR DEFENSE sheets */   /* v4.11: CHECK was missing its hide rule (v4.09): it showed on every game screen */
 .shb{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:calc(var(--pt) + 8px) calc(var(--pr) + 8px) calc(var(--pb) + 8px) calc(var(--pl) + 8px)}
 .shb.on{display:flex}
 .shp{background:rgba(8,13,28,.93);border:3px solid var(--y);padding:calc(12px*var(--k));display:flex;flex-direction:column;gap:max(8px,calc(8px*var(--k)));min-width:calc(220px*var(--k));max-height:100%;overflow:auto;color:#fff}
@@ -108,6 +109,7 @@ body.pzon #bMot,body.hpon #bMot,body.rplon #bMot{display:none!important}   /* v4
 @media (min-width:800px) and (min-height:700px){#pbp{padding-top:calc(var(--pt) + 104px)}}   /* v3.80: on a tablet the MENU button has its own band above THEIR DRIVE (it sat over the score chips) */#pbp.big{--rh:44px;--bw:160px;--bn:52px}
 #pbp *{box-sizing:border-box;letter-spacing:0}
 #pbp .ph{flex:none;height:var(--bn);display:flex;align-items:center;gap:16px;font:12px 'Press Start 2P',monospace}
+#pbp .ph{padding-left:76px}   /* v4.53 (#126 3): the score starts right of MENU (a long drive pushes this row up beside it) */
 #pbp .tm{display:flex;align-items:center;gap:6px;font:12px 'Press Start 2P',monospace}#pbp .tm i{display:block;width:14px;height:14px;border:2px solid #fff;flex:none}#pbp .tm b,#pbp .tm em{font:12px 'Press Start 2P',monospace;font-style:normal;font-weight:400}#pbp .tm em.us{color:#ffd400}
 #pbp .ptt{flex:1;text-align:center;font:12px 'Press Start 2P',monospace;color:#eef2ff}
 #pbp .pbtn{flex:none;width:var(--bw);height:var(--bn);min-width:0;min-height:0;padding:0;background:#ffd400;color:#10131f;border:3px solid #fff;font:12px 'Press Start 2P',monospace;cursor:pointer}#pbp .pbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
