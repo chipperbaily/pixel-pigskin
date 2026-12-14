@@ -4,7 +4,7 @@
 function endGameShow(d){const{win,tie,gm,go}=d;try{if(win&&!(G&&G.trn))musFan(d.title?'champ':'win')}catch(e){}   /* v4.20: the win / title fanfare (mus.js) */
    /* v3.90: was the screen half of endGame (p3.js), same order */
  if(d.exh){const st=G.st,o=G.opp;
-  $('post').innerHTML=`<div class="sm">${sc(`EXHIBITION - DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
+  $('post').innerHTML=`<div class="sm">${sc(`QUICK PLAY - DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
   <div style="font-size:1.4em">${hmEsc(S.name)} ${G.me} - ${G.op} ${hmEsc(o.name)}</div>
   <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS - RUSHING ${st.ryd} YDS - TURNOVERS ${st.to}`)}</p>${(p=>p?`<p class="awpog">${hmEsc(p)}</p>`:'')(awPog())}
   <div class="row"><button class="btn alt" id="bBox">BOX SCORE</button><button class="btn" id="bAgain">REMATCH</button><button class="btn xs alt" id="bPostGo">BACK</button></div>`;

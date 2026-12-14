@@ -122,7 +122,7 @@ function hlsWant(){return pgsWant()}
 function hlsHtml(){try{if(!hlsWant())return'';const st=G.st,o=G.ost,pls=Object.entries(G.pl||{}),top=pls.map(([n,v])=>[n,(v.ruy||0)+(v.recy||0)]).sort((a,b)=>b[1]-a[1])[0];
  const tp=top&&top[1]>0?`${hmEsc(plShow(top[0]))} ${top[1]} YDS`:'-';
  return`<div class="hls" id="hls"><canvas class="hlsc" width="216" height="90" aria-label="The band spells ${hmEsc(abbr(S.name))}"></canvas><div class="hlsk">
-  <table><tr><td>Passing</td><td>${st.comp}/${st.att} - ${st.pyd} YDS</td></tr><tr><td>rushing</td><td>${st.ryd} YDS</td></tr><tr><td>${hmEsc(abbr(G.opp.name))} offense</td><td>${o.yd||0} YDS - ${o.td||0} TD</td></tr><tr><td>your top player</td><td>${tp}</td></tr></table></div></div>`}catch(e){return''}}
+  <table><tr><td>PASSING</td><td>${st.comp}/${st.att} - ${st.pyd} YDS</td></tr><tr><td>RUSHING</td><td>${st.ryd} YDS</td></tr><tr><td>${hmEsc(abbr(G.opp.name))} OFFENSE</td><td>${o.yd||0} YDS - ${o.td||0} TD</td></tr><tr><td>YOUR TOP PLAYER</td><td>${tp}</td></tr></table></div></div>`}catch(e){return''}}
 function hlsStart(){try{const cv=document.querySelector('#hls .hlsc');if(!cv)return;const c=cv.getContext('2d'),me=myC(),D=hlsDots(abbr(S.name)),sc=7,w=D.n*6*sc-sc,ox=Math.round((cv.width-w)/2),oy=14,T0=performance.now(),rm=RM();
  const tgt=D.d.map(([q,r])=>[ox+q*sc+3,oy+r*sc+3]),st=tgt.map((p,i)=>[p[0]+((i*37)%40-20),cv.height+6+(i%5)*4]);
  /* v4.29 (bulletin #77): the band members are the real player figure in your uniform (three skin tones), not coloured squares; the grass follows NIGHT */

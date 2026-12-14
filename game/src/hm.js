@@ -1,7 +1,7 @@
 
 /* ---------- home page (v1.40): saved leagues, new league, customize, how to play ---------- */
 const HOME={inj:'OFF',tab:'lg',fmt:'STD|NFL',lk:'NFL',pl:'STD',cs:{teams:16,conferences:2,divisions:2,games:12,playoff:8},nm:'',drafts:{},pick:0,cz:{src:'draft',team:0},del:null,ren:null};   /* v2.42: lk = LEAGUE (NFL, COL, 8, CUSTOM), pl = PLAYERS (STD or CLS); fmt is the key of the open draft */
-const hmTabs=[['lg','MY LEAGUES'],['new','NEW LEAGUE'],['ex','EXHIBITION'],['cz','CUSTOMIZE'],['help','HOW TO PLAY']];
+const hmTabs=[['lg','MY LEAGUES'],['new','NEW LEAGUE'],['ex','QUICK PLAY'],['cz','CUSTOMIZE'],['help','HOW TO PLAY']];
 const hmEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* v2.42 LEAGUE SHAPES: the NEW LEAGUE choices. LEAGUE: NFL (32 teams), COLLEGE (60), 8 TEAMS, CUSTOM (steppers). PLAYERS: STANDARD (every team has real players, std.js) or CLASSIC (the old simple league, NFL or college only). */
 const hmBase=()=>HOME.lk==='NFL'?'NFL':HOME.lk==='COL'?'COLLEGE':HOME.lk==='CUSTOM'?Object.assign({},HOME.cs):undefined;
@@ -227,7 +227,7 @@ function hmCustom(){
  else body=`<div class="czs"><h4>NAMES</h4>${fld('czln','LEAGUE',L.name,16)}${L.conf.map((_,c)=>fld('czcn'+c,'CONFERENCE '+(c+1),L.conf[c],14,`data-cn="${c}"`)).join('')}${(L.div.length>1?L.div:[]).map((_,d)=>fld('czdn'+d,'DIVISION '+(d+1),L.div[d],10,`data-dn="${d}"`)).join('')}</div>
   <div class="czs"><h4>ALL TEAMS</h4><div class="row"><button class="btn xs alt" data-cz="theme">REAL-STYLE TEAMS</button>${lgCfg(L).id==='NFL'?'<button class="btn xs alt" data-cz="sifa">SIFA TEAMS</button>':''}<button class="btn xs alt" data-cz="allnames">RANDOM TEAM NAMES</button><button class="btn xs alt" data-cz="allcols">RANDOM COLORS</button></div>${HOME.cz.sure?(()=>{const n=L.teams.length,q={theme:`Give all ${n} teams real-style names and colors?`,sifa:`Give all ${n} teams SIFA names and colors?`,allnames:`Change all ${n} teams' names?`,allcols:`Change all ${n} teams' colors?`}[HOME.cz.sure];return`<div class="czsure" role="alert"><p class="glmsg">${q} This can't be undone.</p><div class="row"><button class="btn xs" data-cz="${HOME.cz.sure}">YES, CHANGE THEM</button><button class="btn xs alt" data-cz="czno">NO</button></div></div>`})():''}
   <p class="czp">${sc(`${obj?'SAVED AUTOMATICALLY.':'APPLIES WHEN YOU START THE LEAGUE.'}`)}</p></div>`;
- return`<div class="czw"><div class="czbox"><div class="czl">${HOME.ret?`<button class="btn xs alt" data-ret="1">${HOME.ret==='next'?'BACK TO NEXT GAME':'BACK TO EXHIBITION'}</button>`:''}
+ return`<div class="czw"><div class="czbox"><div class="czl">${HOME.ret?`<button class="btn xs alt" data-ret="1">${HOME.ret==='next'?'BACK TO NEXT GAME':'BACK TO QUICK PLAY'}</button>`:''}
   <button class="czt" ${lkd?'':'data-czs="team" aria-haspopup="dialog"'}><i class="czdot" style="background:${t.col.c};box-shadow:0 0 0 2px ${t.col.d}"></i><span class="czn"><b id="czpn">${hmEsc(t.name)}</b><small>${sc(`${czSub(L,t)}`)}</small></span>${lkd?'':'<em class="czchg">CHANGE TEAM</em>'}</button>
   <div class="czpv"><canvas id="czp" role="img" aria-label="Uniform preview"></canvas></div><div id="czwarn" role="status">${czWarn(t,ti)}</div></div>
   <div class="czr"><div class="seg czst" role="group" aria-label="Customize step">${steps.map(([k,l])=>`<button class="sb ${step===k?'on':''}" data-czstep="${k}" aria-pressed="${step===k}">${l}</button>`).join('')}</div>${body}</div></div></div>`}
@@ -350,7 +350,7 @@ ${hpCards('SET')}
 <h4>ON A PHONE</h4><p>${sc(`HOLD YOUR PHONE SIDEWAYS. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER.`)}</p>
 <h4>STARTING OUT</h4><p>${sc(`NEW LEAGUE: NAME IT, PICK THE FORMAT AND YOUR TEAM, THEN START LEAGUE. YOUR LEAGUES LIVE ON MY LEAGUES.`)}</p>
 <h4>EACH WEEK</h4><p>${sc(`PLAY GAME: PLAY IT YOURSELF. TAP A TEAM ON THE GAME CARD FIRST IF YOU WANT TO PICK ITS UNIFORM. SIM GAME: THE COMPUTER PLAYS IT.<br>PLAYBOOK: DESIGN YOUR OWN PLAYS.<br>LEFT A GAME HALFWAY? TAP RESUME GAME ON YOUR LEAGUE SCREEN.<br>EARN CREDITS AFTER EVERY LEAGUE GAME AND SPEND THEM ON THE TEAM TAB, UPGRADES.`)}</p>
-<h4>EXHIBITION</h4><p>${sc(`THE EXHIBITION TAB LETS YOU PICK A LEAGUE (ONE OF YOURS, OR A NEW PRO OR COLLEGE ONE), YOUR TEAM AND THE OPPONENT. IT IS ONE GAME THAT DOES NOT COUNT AND IS NOT SAVED.`)}</p>
+<h4>QUICK PLAY</h4><p>${sc(`QUICK PLAY LETS YOU PICK A LEAGUE (ONE OF YOURS, OR A NEW PRO OR COLLEGE ONE), YOUR TEAM AND THE OPPONENT. IT IS ONE GAME THAT DOES NOT COUNT AND IS NOT SAVED.`)}</p>
 <h4>LEAGUE FORMATS</h4><p>${sc(`PRO LEAGUE: ${LGF.NFL.help}<br>COLLEGE LEAGUE: ${LGF.COL.help}<br>STANDARD LEAGUE: EVERY TEAM HAS 23 REAL STARTERS WHO GROW, AGE AND RETIRE. FULL LEAGUE: THE SAME WITH 40 PLAYERS A TEAM (STARTERS AND BACKUPS), AND EVERY OFFSEASON HAS A DRAFT, FREE AGENCY AND A ROSTER CHECK. PICK THE PRO SHAPE, COLLEGE, 8 TEAMS OR CUSTOM. PLAY EACH WEEK OR SIM IT. THE BEST TEAMS MAKE THE PLAYOFFS.`)}</p>
 <h4>ADD TO HOME SCREEN</h4><p>${sc(`ON IPHONE: SAFARI, SHARE, ADD TO HOME SCREEN. ON ANDROID OR DESKTOP CHROME: TAP INSTALL BELOW WHEN IT SHOWS. THE GAME UPDATES ITSELF.`)}</p>
 <p>${sc(`PROBLEMS? SETTINGS, DEVICE, SEND REPORT.`)}</p></details></div>

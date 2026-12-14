@@ -11,7 +11,7 @@ function xhLeague(){
  const sv=xhSaved();
  if(XH.src==null)XH.src=sv.length?sv[0].id:'NFL'; /* nothing picked yet: your most recent league, or a new NFL one */
  if(XH.src!=='NFL'&&XH.src!=='COL'&&!sv.some(e=>e.id===XH.src))XH.src='NFL';
- if(LGF[XH.src]){const L=XH.drafts[XH.src]||(XH.drafts[XH.src]=lgMake('EXHIBITION',XH.src));return{L,id:null,own:null,cf:lgCfg(L)}}
+ if(LGF[XH.src]){const L=XH.drafts[XH.src]||(XH.drafts[XH.src]=lgMake('QUICK PLAY',XH.src));return{L,id:null,own:null,cf:lgCfg(L)}}
  let d=XH.cache[XH.src];if(d===undefined){d=XH.cache[XH.src]=(()=>{try{const s=loadSlot(XH.src);if(s&&!s.lg&&s.std){try{s.lg=stdView(s)}catch(x){}}return s&&s.lg?s:null}catch(e){return null}})()}
  if(!d){XH.src='NFL';return xhLeague()}
  return{L:d.lg,id:XH.src,own:d.std?d.stm|0:d.lg.me,cf:lgCfg(d.lg)}}
@@ -48,7 +48,7 @@ function hmExh(){
  <div class="sm exl exnote">${sc(`${note}`)}</div>
  ${typeof bqRow==='function'?'<div class="stg">'+bqRow()+'</div>':''}<div class="stk"><button class="btn alt" data-trn="open" data-from="ex">TRAINING ROOM</button><button class="btn alt" data-xh="ol" aria-expanded="${!!(x.on||OL.pre)}">ONLINE: PLAY A FRIEND</button><button class="btn alt" data-xh="more" aria-expanded="${x.more}">${x.more?'HIDE GAME SETTINGS AND TEAM LIST':'GAME SETTINGS AND TEAM LIST'}</button></div>${more}
  ${x.on||OL.pre?olCard():''}
- <div class="abar" role="group" aria-label="Exhibition actions"><button class="btn" data-xh="go">KICK OFF</button></div>${devOn()?xhSitHtml(x):''}`}
+ <div class="abar" role="group" aria-label="Quick play actions"><button class="btn" data-xh="go">KICK OFF</button></div>${devOn()?xhSitHtml(x):''}`}
 /* build the throwaway league save the game will run on */
 function xhBuild(){
  const sel=xhLeague();xhTeams(sel);let s;

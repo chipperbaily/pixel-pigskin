@@ -147,5 +147,5 @@ function musFan(k){try{if(muted||!musicOn())return false;const a=sndAC();if(!a||
 /* SETTINGS > MUSIC: a slider since v4.21 (snd.js volRow; 0 = off), hidden while SOUND is OFF */
 function musRow(){return volRow('music','mzw','MUSIC','MENU music, a title theme, and a fanfare when you score or win. 0 turns it off.')}
 function musSync(){crowdSync()}
-function musSet(on){volSet('music',on?(volGet('music')||VOL_MUSIC0):0);if(on){try{sndWake();musTick()}catch(e){}}}
+function musSet(on){volSet('music',on?(volGet('music')||VOL_DEF.music):0);if(on){try{sndWake();musTick()}catch(e){}}}
 document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('[data-snd]')&&muted)musStop(.15)}catch(x){}});

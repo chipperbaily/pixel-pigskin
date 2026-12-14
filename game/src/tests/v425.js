@@ -30,7 +30,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  ok(r.mutes==='fx,crowd,music','a MUTE on effects, crowd and music ('+r.mutes+')');
  ok(r.m1==='0,MUTED,true,0','MUTE sets crowd to 0 and the button shows MUTED ('+r.m1+')');
  ok(r.m2==='60,MUTE','a second tap brings back the level it had ('+r.m2+')');
- ok(r.m3===35,'unmute with no saved level goes to the default ('+r.m3+')');
+ ok(r.m3===18,'unmute with no saved level goes to the default, 18 since v4.40 ('+r.m3+')');
  ok(r.shr&&!r.qr&&!r.big,'HOME: SHARE is a small link in the version line, no QR button, no big button');
  ok(r.home0===null,'HOME is quiet on first open ('+r.home0+')');
  ok(r.menuW==='MENU'&&/^M[12]$/.test(r.cur1||''),'the menus start the music ('+r.cur1+')');

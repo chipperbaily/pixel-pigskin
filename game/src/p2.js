@@ -8,7 +8,7 @@ const RRT=()=>G&&G.dfo?G.dfo.r:S.r; /* v2.58: the ratings of the team with the b
 function startGame(){
  gsClear(); /* v1.77: a new game replaces any saved one */
  const ex=EXH;EXH=null;const o=ex?ex.o:nextOpp(),home=ex?ex.home:homeOf(o);
- G={opp:o,oc:o.col||COLORS[o.ci],label:ex?'EXHIBITION':nextLabel(),exh:!!ex,home,qLen:S.qLen,clock:S.qLen*4,me:0,op:0,los:25,down:1,fd:35,mode:'banner',ot:false,play:null,bn:null,kick:null,t:0,poss:'me',
+ G={opp:o,oc:o.col||COLORS[o.ci],label:ex?'QUICK PLAY':nextLabel(),exh:!!ex,home,qLen:S.qLen,clock:S.qLen*4,me:0,op:0,los:25,down:1,fd:35,mode:'banner',ot:false,play:null,bn:null,kick:null,t:0,poss:'me',
   st:{att:0,comp:0,pyd:0,ryd:0,to:0,ints:0,sacks:0,fdn:0,ptd:0,rtd:0,xp:[0,0],fg:[0,0],tp:[0,0]},r2:r2new(),qs:{me:[0,0,0,0,0],op:[0,0,0,0,0]},pl:{},ost:{dr:0,pl:0,yd:0,td:0,fg:0,to:0,pt:0},half:false,first:(ex&&(ex.first==='me'||ex.first==='opp'))?ex.first:(ex||(S.lg&&S.season<=1&&S.week===0&&S.phase==='reg'))?'me':Math.random()<.5?'me':'opp',bp:{x:25,y:20,z:0},to:{me:3,op:3},ro:0,rs:rngSeed()}; /* v3.93: rs = the game's random stream (eng.js grn), seeded here */ /* v1.48: coin toss, random who gets the ball first. v2.40: ex.first is set by REMATCH (the other team gets the opening kick); to = timeouts left this half, ro = seconds the last play's run-off took (a timeout gives them back) */
  {const ps=persTake(ex);if(ps)G.psty=ps}
  try{dsStart()}catch(e){}   /* v4.12: the opponent's defensive style (league: by team) and, in an exhibition, the scouting line (scout.js) */

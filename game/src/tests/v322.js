@@ -25,13 +25,13 @@ function boot(){const E=make({index:IDX}),{pp,w}=E;pp.newFranchise('AUTOC',0);pp
   doc.querySelector('#book [data-bkside="bd"]').click();const bk=doc.getElementById('book');
   ok(![...bk.querySelectorAll('button')].some(b=>/DESIGNER/.test(b.textContent)||b.dataset.bk==='open'),'2: no designer button on the DEFENSE screen');
   const cards=[...bk.querySelectorAll('.bkd')];
-  ok(cards.length>=14&&cards.every(c=>c.querySelectorAll(':scope > span').length===1&&!c.querySelector('.dctx')&&/^best vs: /i.test(c.querySelector(':scope > span').textContent)),'2: every defense card has the name, the picture and ONE line ('+cards.length+' cards)');
+  ok(cards.length>=14&&cards.every(c=>c.querySelectorAll(':scope > span').length===1&&!c.querySelector('.dctx')&&/^(best vs: |beats )/i.test(c.querySelector(':scope > span').textContent)),'2: every defense card has the name, the picture and ONE line ('+cards.length+' cards)');
   pp.dciOpen('c3');const t=doc.getElementById('dcip').textContent;
   ok(/what it does/i.test(t)&&/best against/i.test(t)&&/weak against/i.test(t),'2: the info popup has what it does, best against and weak against (COVER 3)');
   doc.querySelector('[data-dcic]').click();pp.S().dfx='advanced';pp.dciOpen('tite');   /* v4.35: TITE is an ADVANCED scheme (BASIC maps it to its family's card) */{const u=doc.getElementById('dcip').textContent;ok(/best vs/i.test(u)&&/weak vs/i.test(u)&&/best against/i.test(u),'2: a new scheme (3-3-5 TITE) shows BEST VS and WEAK VS in the popup too')}
   doc.querySelector('[data-dcic]').click();
   doc.querySelector('#book [data-bkside="bo"]').click();
-  {const s=bk.querySelector('[data-bkside="bo"]');if(s.getAttribute('aria-expanded')!=='true')s.click()}ok(/DESIGNER/.test([...doc.getElementById('book').querySelectorAll('.bkfold button')].map(b=>b.textContent).join())&&!/RESTORE DEFAULT/.test(bk.textContent),'2: OFFENSE keeps DESIGNER (v4.38: in the OFFENSE fold); RESTORE DEFAULT is in SETTINGS (v4.35)');E.w.close()}
+  {bk.querySelector('[data-bkside="bo"]').click();const s=doc.getElementById('book').querySelector('[data-bkopt]');if(s.getAttribute('aria-expanded')!=='true')s.click()}ok(/DESIGNER/.test([...doc.getElementById('book').querySelectorAll('.bkfold button')].map(b=>b.textContent).join())&&!/RESTORE DEFAULT/.test(bk.textContent),'2: OFFENSE keeps DESIGNER (v4.38: in the OFFENSE fold); RESTORE DEFAULT is in SETTINGS (v4.35)');E.w.close()}
  /* 3 (v4.35): the play window's OPEN IN DESIGNER, the designer's MAKE A COPY, RESTORE ORIGINAL in the window, RESTORE DEFAULT in SETTINGS */
  {const E=make({index:IDX}),{pp,w}=E,doc=w.document;pp.hmOpen('pb');const S=pp.S(),bk=doc.getElementById('book'),lib=pp.NFLC;
   const win=i=>{pp.pdwPlay(i);return doc.getElementById('dcip')},wbtns=()=>[...doc.querySelectorAll('#dcip .pdwa button')].map(b=>b.textContent).join();

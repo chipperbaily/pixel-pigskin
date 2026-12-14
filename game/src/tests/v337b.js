@@ -24,7 +24,7 @@ const SEED=`let k=7;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;ret
  const tab=async t=>{const go=t=>p.evaluate(t=>{const e=[...document.querySelectorAll('#nav button,#app button')].find(x=>x.textContent.trim()===t&&x.getBoundingClientRect().width);if(e){e.click();return true}return false},t);if(!(await go(t))){await go('HOME');await p.waitForTimeout(250);await go(t)}await p.waitForTimeout(250)};
  const btns=()=>p.evaluate(()=>[...document.querySelectorAll('#app button')].filter(x=>x.getBoundingClientRect().width).map(x=>x.textContent.trim()));
  const text=()=>p.evaluate(()=>document.querySelector('#app').innerText);
- await tab('EXHIBITION');const xhOn=await btns();
+ await tab('QUICK PLAY');const xhOn=await btns();
  ok(xhOn.some(t=>/DEFENSE ONLY/.test(t)),'3c: DEFENSE ONLY (TEST) shows with the switch ON');
  ok(xhOn.some(t=>/NEW PRO LEAGUE/.test(t))||(await text()).includes('NEW PRO LEAGUE'),'3c2: exhibition picker says NEW PRO LEAGUE');
  await tab('SETTINGS');const t1=await text();const sb1=await btns();console.log('  ',sb1.slice(0,12).join(';'),'|',t1.slice(0,80).replace(/\n/g,' '));
@@ -35,7 +35,7 @@ const SEED=`let k=7;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;ret
  await tab('HOME');await p.evaluate(()=>window.__pp.ttlShow(true));await p.waitForTimeout(200);
  for(let i=0;i<7;i++)await p.evaluate(()=>document.querySelector('#ttl .hsv').click());await p.waitForTimeout(300);
  const v2=await ver();ok(!/DEV/.test(v2||'')&&(await p.evaluate(()=>localStorage.getItem('pp_dev')))==='0','3d: seven more taps turn it OFF ('+v2+')');
- await tab('EXHIBITION');const xhOff=await btns();
+ await tab('QUICK PLAY');const xhOff=await btns();
  ok(!xhOff.some(t=>/DEFENSE ONLY/.test(t)),'3e: DEFENSE ONLY (TEST) is hidden with the switch OFF');
  ok(!/NFL/.test(await text()),'3f: no NFL in the EXHIBITION text');
  ok(/NEW PRO LEAGUE/.test(await p.evaluate(()=>[...document.querySelectorAll('#app option')].map(x=>x.textContent).join('|'))),'3g: exhibition league list says PRO');

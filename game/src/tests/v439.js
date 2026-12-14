@@ -1,0 +1,23 @@
+/* v4.39 (Dec 13, 2026; owner): CHECK's BACK is SWAP: it toggles through the other two suggested plays and back; the CALL PLAY button shows the play's "beats" line when it fits; EXHIBITION is QUICK PLAY. usage: as v417.js */
+const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+ const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard')});
+ const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.waitForTimeout(300);
+ const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms)),o={};
+  window.__TITLE=1;try{pp.ttlShow(true)}catch(e){}o.home=[...document.querySelectorAll('[data-tt="ex"]')].map(x=>x.textContent).join();
+  pp.newFranchise('OF',0);pp.openExh();o.xh=(document.querySelector('#exh h1')||{}).textContent;document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2);for(let i=0;i<5;i++)pp.update(.05);await W(300);
+  const nm=()=>(document.querySelector('#bPlay .bpn')||{}).textContent;const bs=document.querySelector('#bPlay .bpb');o.beats=bs&&!bs.hidden?bs.textContent:'';
+  o.n0=nm();document.getElementById('bChk').click();await W(150);const sw=()=>document.querySelector('#ckm [data-ck="swap"]');o.btns=[...document.querySelectorAll('#ckm button')].map(x=>x.dataset.ck);o.back=!!document.querySelector('#ckm [data-ck="back"]');o.lab=sw()?sw().textContent:'';
+  const top=document.getElementById('ckm').getBoundingClientRect().top,gh=document.getElementById('gh').getBoundingClientRect().bottom;o.clear=top>=gh;
+  const tap=async()=>{sw().click();await W(100);pp.update(.02);await W(50);return nm()};
+  o.n1=await tap();o.star=document.getElementById('bChk').textContent;o.lab2=sw().textContent;o.n2=await tap();o.n3=await tap();o.star3=document.getElementById('bChk').textContent;
+  return o});
+ ok(r.home==='QUICK PLAY'&&r.xh==='QUICK PLAY','1: HOME button and the setup heading say QUICK PLAY ('+r.home+' / '+r.xh+')');
+ ok(/^Beats /.test(r.beats),'2: the CALL PLAY button shows the beats line ('+r.beats+')');
+ ok(!r.back&&r.btns.join()==='flip,run,hot,swap'&&/^SWAP TO /.test(r.lab),'3: CHECK opens FLIP, RUN, HOT and SWAP (no BACK); SWAP names the next play ('+r.lab+')');
+ ok(r.clear,'4: the CHECK menu stays below the banner');
+ ok(r.n1!==r.n0&&r.lab.toUpperCase().endsWith(r.n1.toUpperCase())&&r.star==='CHECK *','5: SWAP switches to the play it named ('+r.n0+' -> '+r.n1+')');
+ ok(r.n2!==r.n0&&r.n2!==r.n1,'6: SWAP again goes to the other suggested play ('+r.n2+')');
+ ok(r.n3===r.n0&&r.star3==='CHECK','7: a third SWAP goes back to the play you called ('+r.n3+')');
+ ok(!errs.length,'8: no page errors '+errs.join(' | '));
+ console.log(fails?`${fails}/${n} FAILED`:`ALL ${n} PASSED`);await b.close();process.exit(fails?1:0)})();

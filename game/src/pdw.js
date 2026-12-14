@@ -4,18 +4,18 @@
    then short sections, then the buttons. It uses the old dialog shell (#dcip / .dcip, dciClose, Escape) so one window is ever open.
    Offense: FAVORITE (star), OPEN DESIGNER (opens THIS play; not for run plays, not where the designer is hidden), RESTORE ORIGINAL (an edited library play),
    DELETE (a play of your own, tap twice). Concept: the formations as plain buttons (they were the hard-to-read strip under BASIC cards): a tap shows that version and makes it the one the card uses. ----- */
-const PDW={k:'',i:-1,del:false,msg:''};
+const PDW={k:'',i:-1,del:false,msg:'',full:false};   /* v4.40: full = opened from the PLAYBOOK: a full screen with BACK, not a window */
 /* the diagram drawn big: thumb() draws in its own 100 x 76 units, so a scaled context is handed to it */
 function thumbBig(cv,p,flip){try{const k=cv.width/100,x=cv.getContext('2d');x.setTransform(k,0,0,k,0,0);thumb({width:100,height:76,getContext:()=>x},p,flip);x.setTransform(1,0,0,1,0,0)}catch(e){}}
 /* one short line: the part of the play's note that says what it is good for ("Corner + post deep: beats Cover 3." -> "Beats Cover 3.") */
 const pdwShort=s=>{s=String(s||'').trim();const i=s.indexOf(':');if(i>0&&i<s.length-3)s=s.slice(i+1).trim();return s?s[0].toUpperCase()+s.slice(1):''};
 const pdwConceptOf=n=>{try{return OFF_CONCEPTS.find(c=>c.plays.includes(n))||null}catch(e){return null}};
-function pdwShell(label,html){try{dciClose()}catch(e){}
- const e=document.createElement('div');e.id='dcip';e.className='dcip pdw';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label',label);
+function pdwShell(label,html){const fu=PDW.full;try{dciClose()}catch(e){}PDW.full=fu;
+ const e=document.createElement('div');e.id='dcip';e.className='dcip pdw'+(PDW.full?' pdwfull':'');e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label',label);
  e.innerHTML=`<div class="dcib pdwb">${html}</div>`;
  e.addEventListener('click',x=>{if(x.target===e||(x.target.closest&&x.target.closest('[data-dcic]')))dciClose()});
  document.body.appendChild(e);document.addEventListener('keydown',dciKey,true);try{(e.querySelector('[data-dcic]')||e).focus({preventScroll:true})}catch(x){}return e}
-const pdwHead=t=>`<div class="pdwh"><h2>${hmEsc(t)}</h2><button type="button" class="pdwx" data-dcic aria-label="Close">×</button></div>`;
+const pdwHead=t=>PDW.full?`<div class="pdwh pdwhf"><button type="button" class="btn alt pdwbk" data-dcic aria-label="Back to the playbook">BACK</button><h2>${hmEsc(t)}</h2></div>`:`<div class="pdwh"><h2>${hmEsc(t)}</h2><button type="button" class="pdwx" data-dcic aria-label="Close">×</button></div>`;   /* v4.40: the full screen's BACK sits top left */
 const pdwSec=(h,t)=>t?`<div class="pdws"><h3>${sc(h)}</h3><p>${hmEsc(t)}</p></div>`:'';
 const pdwFlip=()=>!!(typeof G!=='undefined'&&G&&G.flip&&PC&&PC.on);
 /* an offensive play (by its index in S.plays) */

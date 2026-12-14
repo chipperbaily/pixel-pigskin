@@ -336,7 +336,7 @@ function alignDef(){
  fitRoster(R0);
  /* v3.07: all 11 come from the scheme's list (the look's list when a look is shown; both have 11, paired in order DL, LB, DB). The 14 originals give the same spots as the old FM table plus the old LB and DB spots. */
  const bd=BD(),X=defCtx(G.recs,l,bd,D),all=G.defs;
- D.p.forEach((s,i)=>{const d=all[i];if(!d)return;const q=s.al(l,G.recs,bd,X);d.x=d.x0=cl(q.x);d.y=d.y0=clamp(q.y,1.5,38.5);d.vx=d.vy=0;if(s.r==='DL'){const by=20+bd;d.y=d.y0=by+(d.y-by)*OL_K}});   /* v4.29: the defensive line squeezes in with the tighter offensive line (p2.js OL_K) */
+ D.p.forEach((s,i)=>{const d=all[i];if(!d)return;const q=s.al(l,G.recs,bd,X);d.x=d.x0=cl(q.x);d.y=d.y0=clamp(q.y,1.5,38.5);d.vx=d.vy=0;if(s.r==='DL'){const by=20+bd;d.y=d.y0=by+(d.y-by)*DL_K}});   /* v4.29: the defensive line squeezes in with the tighter offensive line (p2.js OL_K) */
  try{rotAlign(D,all)}catch(e){}   /* v4.10: the deep defenders rotate to the trips (rob.js) */
  G.chD=null;G.chDy=0;G.chLB=null;if(G.chk&&G.chzD===R0&&D===R0){   /* v4.02: the defender who cheats */
   if(G.chk==='L'){const m=[];D.p.forEach((s,i)=>{const d=all[i];if(s.r!=='LB'||!d||d.x-l<2.5)return;   /* v4.03: the LBs crowd the line */
@@ -454,6 +454,6 @@ function dfCard(){
    row('DEFENDER SPEED',pc(dSpd()-1))+row('DEFENDER REACTION',dReact()===1?'NORMAL':pc(1/dReact()-1)+' QUICKER')+row('PASS RUSH',pc(1/dSack()-1)+' QUICKER')+row('CLOSING ON THE BALL',pc(dTrk()-1))+row('DISGUISED LOOKS',Math.round(dDisg()*100)+'% OF PLAYS')+
    row('DEFENSE DIAL',(DD()>0?'+':'')+DD()+(DD()?'':' (NORMAL)'),'Set in SETTINGS. + makes the defenders better, - worse. It does not change how much the other team scores.')+
    row('OPPONENT SCORING',lv(k-EVEN),'Their drives score more as the level goes up.'):'')+
-   (ex?row('UPGRADES','NOT USED','An exhibition ignores upgrades.'):row('UPGRADES',lv(Math.max(0,sh)),'Upgrades make opponents play harder.'+(t>0?' Your upgrades count as '+Math.round(t)+' credits.':'')))+
+   (ex?row('UPGRADES','NOT USED','A quick play game ignores upgrades.'):row('UPGRADES',lv(Math.max(0,sh)),'Upgrades make opponents play harder.'+(t>0?' Your upgrades count as '+Math.round(t)+' credits.':'')))+
    (!ex&&sh<0?row('HELP FOR A WEAK TEAM',lv(sh),'Your team is weaker than the league, so the opponent plays a little easier.'):'')+
    `</div>`}catch(e){return''}}

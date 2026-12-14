@@ -8,7 +8,7 @@ pp.lgNew(pp.lgMake('REAL','NFL'),3);const id=pp.S().id;pp.S().credits=7;pp.S().r
 const real=pp.S();
 tab('ex');pp.saveNow();const before=snap();const body=$('mbody');
 ok(!!body.querySelector('#xhS')&&!!body.querySelector('#xhM')&&!!body.querySelector('#xhO'),'tab shows league, team and opponent pickers');
-ok(D.querySelector('#top b').textContent==='EXHIBITION','EXHIBITION screen is up (header says so)');
+ok(D.querySelector('#top b').textContent==='QUICK PLAY','QUICK PLAY (was EXHIBITION) screen is up (header says so)');
 const opts=[...body.querySelectorAll('#xhS option')].map(o=>o.textContent);console.log(opts.join(' | '));
 ok(opts.some(o=>/REAL/.test(o))&&opts.some(o=>/NEW COLLEGE/.test(o))&&opts.some(o=>/NEW PRO/.test(o)),'lists saved league and the two fresh formats');
 ok(+body.querySelector('#xhM').value===3,'your team defaults to the saved league team');
@@ -31,12 +31,12 @@ ok(S.lg.me===5&&S.name===S.lg.teams[5].name&&G.opp.name===S.lg.teams[17].name,'y
 ok(S.lg.teams.length===60,'college league loaded');
 ok(S.diff===6&&S.flip===false,'level 6, drive right');
 const fin=finish(.4);ok(fin&&pp.G().mode==='over','played to the end');
-ok(!!$('post').textContent.match(/EXHIBITION - DOES NOT COUNT/i),'post screen says it does not count');
+ok(!!$('post').textContent.match(/QUICK PLAY - DOES NOT COUNT/i),'post screen says it does not count');
 pp.saveNow();
 ok(snap()===before,'nothing in localStorage changed (saves, index, game snapshot) '+dif(snap(),before));
 $('bPostGo').click();
 ok(pp.S()===real,'real league loaded again after leaving');
-ok($('menu').classList.contains('on')&&D.querySelector('#top b').textContent==='EXHIBITION','back on the EXHIBITION screen');
+ok($('menu').classList.contains('on')&&D.querySelector('#top b').textContent==='QUICK PLAY','back on the QUICK PLAY screen');
 ok(pp.S().credits===7&&pp.S().r.rb===6&&pp.S().w===0,'real league credits, ratings and record untouched');
 // saved league as the source, own team (keeps upgrades) and another team
 pickSrc(id);ok(+$('xhM').value===3,'back to the saved league: team 3');

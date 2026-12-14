@@ -182,7 +182,7 @@ function olJob(phase,st){
  const up={phase,st},rc=olRcOut(st.s);if(rc)up.rc=rc;up['seats.'+OL.seat+'.t']=Date.now();OL.rcSeen=Math.max(OL.rcSeen,st.s);OL.hbAt=Date.now();lkSt(phase,st,rc); /* t2: the same state goes over the link at the same moment (the room write is queued as before) */
   olgSt(st,'WRITE',phase);return{w:'PHASE ST'+(rc?' RC':''),fn:cur=>cur.phase==='over'||(cur.st&&cur.st.s>=st.s)?{r:'done'}:{up}}}
 function olBuildS(d){
- const s=lgNew(lgMake('EXHIBITION','NFL'),0,true),t=s.lg.teams[0],me=olTeam(OL.seat),st=d.settings||{};
+ const s=lgNew(lgMake('QUICK PLAY','NFL'),0,true),t=s.lg.teams[0],me=olTeam(OL.seat),st=d.settings||{};
  t.name=me.name;t.col=me.col;delete t.wd;t.uni=me.uni;
  s.name=me.name;s.r={qb:4,wr:4,rb:4,ol:4,def:4,k:4};delete s.ro;delete s.uni;s.names=nmRoster(); /* the same standard ratings for both teams: every position 4 (the league average team is about 3.7) */
  delete s.id;s.sbx=1;s.qLen=[60,90,150].includes(st.q)?st.q:90;s.flip=st.dr!==false;s.diff=clamp(Math.round(+st.lv)||5,1,10);return s}
@@ -305,7 +305,7 @@ function olVerHtml(d){const v=olVerState(d);if(!v)return'';
 function olJoinView(){
  const pv=OL.pv,h=pv.d.teams.h,hc=olCol(h.c),sel=xhLeague();xhTeams(sel);
  olFrame(`<h1 class="mh">JOIN GAME ${olFmt(pv.code)}</h1><div class="sm">${sc(`HOST: <span style="display:inline-block;width:.9em;height:.9em;background:${hc.c};border:.12em solid ${hc.d};vertical-align:-.1em"></span> ${hmEsc(olNm(h.n))}`)}</div>
- <div class="sm">${sc(`PICK YOUR TEAM (FROM THE LEAGUE ON THE EXHIBITION TAB)`)}</div><div class="row"><select id="olT" style="min-width:20em;max-width:100%">${xhOpts(sel,XH.me,-1)}</select></div>
+ <div class="sm">${sc(`PICK YOUR TEAM (FROM THE LEAGUE ON THE QUICK PLAY SCREEN)`)}</div><div class="row"><select id="olT" style="min-width:20em;max-width:100%">${xhOpts(sel,XH.me,-1)}</select></div>
  <div class="row"><button class="btn" data-ol="joingo">JOIN THIS GAME</button><button class="btn xs alt" data-ol="back">BACK</button></div><div class="sm" id="olmsg"></div>`)}
 function olFin(why){
  if(OL.fin&&!why)return;olLog('GAME ENDED',why?olgC(why).slice(0,40):'FINAL SCREEN');OL.fin=true;{const d0=OL.room;if(d0&&d0.lv&&d0.lv!==OL.seat)OL.left=1;else if(OL.gone)OL.left=2}try{if(DC.on){DC.on=false}}catch(x){} /* v2.97: the strip says FRIEND LEFT */OL.wd=false;lvStop();lkClose();olKeyDrop();lkTagSync();OL.vk='fin';if(G){G.mode='over';try{updCtl()}catch(e){}}

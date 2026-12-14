@@ -67,7 +67,7 @@ function glModel(tab){
  const all=glList();if(!all.length&&tab!=='history')return{empty:true,title:tab.toUpperCase()};
  if(tab==='games'){
   const rows=all.slice().reverse().map(r=>['S'+r[0]+' '+glWkName(r),(r[3]===1?'VS ':r[3]===0?'AT ':'')+glOppName(r),glRes(r),String(r[7]),String(r[15]),String(r[19]),String(r[11])]);
-  return{title:'GAMES',table:{head:['GAME','OPPONENT','RESULT','LVL','PASS','RUSH','TO'],rows},note:'Only games you play are logged. Simulated games and exhibitions are not.'}}
+  return{title:'GAMES',table:{head:['GAME','OPPONENT','RESULT','LVL','PASS','RUSH','TO'],rows},note:'Only games you play are logged. Simulated games and quick play games are not.'}}
  if(tab==='history'){
   /* v3.57: RECORD and RESULT are the team's real season (the league's record now, the season row of S.aw for a finished one); the stat columns stay "games you played" */
   const aw=(S.aw&&Array.isArray(S.aw.sea))?S.aw.sea:[],L=(()=>{try{return LG()||(S.std?stdView(S):null)}catch(e){return null}})(),me=bxMe();

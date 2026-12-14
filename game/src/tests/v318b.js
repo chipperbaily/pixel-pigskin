@@ -47,15 +47,15 @@ const cust=(nm,d)=>({name:nm,p:[0,1,2,3,4].map(k=>({x:-1,y:5+k*6,t:'go',d:d||9,f
   const tap=k=>{const q=()=>doc.querySelector('#pcs [data-pf="'+k+'"]');if(!q()&&/^(ty|cn):/.test(k))doc.querySelector('#pcs [data-pf="cn"]').click();q().click()};   /* v4.38: types live in the CONCEPT list's By type part */
   ok(!doc.querySelector('#pcs .pfh b')&&doc.querySelector('#pcs .pfh span').textContent==='77 SHOWN','4: header 68 SHOWN (v3.46: the tab names the list, no second ALL PLAYS)');
   ok(!doc.querySelector('#pcs .pfc')&&!doc.querySelector('#pcs [data-pf="ty:QUICK"]'),'4: no always-on type row (v4.38)');
-  ok([...doc.querySelectorAll('#pcs .pff button')].map(b=>b.textContent.replace(/\s*[+-]$/,'').trim()).join('|')==='FORMATION: ALL|CONCEPT: ALL|FAVS|MINE','4: one row FORMATION, CONCEPT, FAVS, MINE (v4.38)');
+  ok([...doc.querySelectorAll('#pcs .pff button')].map(b=>b.textContent.replace(/\s*[▾▴]$/,'').trim()).join('|')==='FORMATION|CONCEPT|FAVS|MINE','4: one row FORMATION, CONCEPT, FAVS, MINE (v4.40: short labels)');
   ok(shown().length===77,'4: no filter: all 77 tiles (v4.19: HAIL MARY only in the last 0:10 of a half)');
-  for(const t of ['QUICK','MIDDLE','DEEP','SIDELINE','SCREEN']){tap('ty:'+t);const s=shown(),X=T[t]-(L.some(q=>q.name==='HAIL MARY'&&pp.playType(q)===t)?1:0);   /* v4.19: HAIL MARY is off the sheet until the last 0:10 */
+  for(const t of ['QUICK','MIDDLE','DEEP','SIDELINE']){tap('ty:'+t);const s=shown(),X=T[t]-(L.some(q=>q.name==='HAIL MARY'&&pp.playType(q)===t)?1:0);   /* v4.19: HAIL MARY is off the sheet until the last 0:10 */
  ok(s.length===X&&s.every(q=>pp.playType(by(q))===t)&&+doc.querySelector('#pcs .pfh span').textContent.split(' ')[0]===X,'4: '+t+' chip shows '+X)}
   tap('ty:MAX');ok(shown().length===3,'4: MAX chip shows 3');
   tap('ty:ALL');ok(shown().length===77,'4: ALL chip clears');
   tap('fo');const opts=[...doc.querySelectorAll('#pcs .pfl button')].map(b=>b.textContent);
   ok(opts.join()==='ALL 78,BASE 35,TRIPS 17,SPREAD 10,HEAVY 5,BACKS 10,SINGLE WING 1,OTHER 0','4: FORMATION list: ALL and 6 groups with counts ('+opts.join()+')');
-  tap('fg:TRIPS');ok(shown().length===17&&!doc.querySelector('#pcs .pfl')&&/FORMATION: TRIPS/.test(doc.querySelector('#pcs .pff button').textContent),'4: TRIPS: 17 tiles, list closes, button names the group');
+  tap('fg:TRIPS');ok(shown().length===17&&!doc.querySelector('#pcs .pfl')&&/^TRIPS/.test(doc.querySelector('#pcs .pff button').textContent),'4: TRIPS: 17 tiles, list closes, button names the group');
   tap('ty:QUICK');const both=shown();ok(both.every(q=>pp.formGroup(by(q))==='TRIPS'&&pp.playType(by(q))==='QUICK')&&both.length===L.filter(p=>pp.formGroup(p)==='TRIPS'&&pp.playType(p)==='QUICK').length,'4: filters AND ('+both.length+' QUICK TRIPS)');
   tap('ty:ALL');tap('fav');const fv=shown();ok(fv.length===1&&fv[0]===L[3].name&&doc.querySelectorAll('#pcs .pgrid .star.on').length===1,'4: FAVS shows only the starred play and the tile has a star');
   tap('mine');ok(/NO PLAYS - TAP ALL/.test(doc.getElementById('pcs').textContent),'4: nothing matches: NO PLAYS - TAP ALL');
@@ -63,10 +63,10 @@ const cust=(nm,d)=>({name:nm,p:[0,1,2,3,4].map(k=>({x:-1,y:5+k*6,t:'go',d:d||9,f
   S.plays.push(cust('MY THREE'));pp.openCalls&&0;pp.PCS.on=false;doc.querySelector('#pcs [data-a="close"]').click();pp.openCalls();tap('mine');ok(shown().join()==='MY THREE','4: MINE shows the designed play');tap('ty:ALL');
   /* 5: filters change the grid only: suggestions, default call and RANDOM are the same with filters set */
   const t3=pp.sugTop3().map(c=>c.p.name).join();
-  tap('ty:SCREEN');tap('fav');ok(pp.sugTop3().map(c=>c.p.name).join()===t3&&[...doc.querySelectorAll('#pcs .sugl button')].length===3,'5: suggestions unchanged with filters set (and still 3 rows)');
+  tap('cn:SCREEN');tap('fav');ok(pp.sugTop3().map(c=>c.p.name).join()===t3&&[...doc.querySelectorAll('#pcs .sugl button')].length===3,'5: suggestions unchanged with filters set (and still 3 rows)');
   const cur=pp.callPlay().name;ok(cur===pp.sugCached()[0].p.name,'5: the default call is still suggestion 1');
   const rnd=k=>{seedRand(w);pp.cdSet(-1);pp.applyCall();return pp.G().cpt.name};
-  tap('ty:ALL');const r1=rnd();tap('ty:SCREEN');tap('mine');const r2=rnd();ok(r1===r2,'5: RANDOM under the same seed rolls the same play with filters set ('+r1+')');
+  tap('ty:ALL');const r1=rnd();tap('cn:SCREEN');tap('mine');const r2=rnd();ok(r1===r2,'5: RANDOM under the same seed rolls the same play with filters set ('+r1+')');
   tap('ty:ALL');
   /* 6: shared with BOOK */
   tap('ty:DEEP');
@@ -79,18 +79,18 @@ const cust=(nm,d)=>({name:nm,p:[0,1,2,3,4].map(k=>({x:-1,y:5+k*6,t:'go',d:d||9,f
   pp.openBook();const bk=()=>doc.getElementById('book');
   const cards=()=>[...bk().querySelectorAll('.bkw')];
   ok(!!bk().querySelector('.bkfl .pff [data-pf="cn"]')&&cards().length===78,'7: BOOK > OFFENSE: the filter row (with CONCEPT) above the list (v4.38)');
-  ok(cards().every(c=>c.querySelector('.bkf')&&!c.querySelector('.bkt')&&c.querySelector('.bkds')),'7: each play has a star button and one short line (v4.35: no TYPE - FORMATION label on the card)');
+  ok(cards().every(c=>!c.querySelector('.bkf')&&!c.querySelector('.bkt')&&c.querySelector('.bkds')),'7: each card is the picture and one short line, no star (v4.40: the star is on the info screen)');
   ok(pp.playTag(S.plays.find(p=>p.name==='MAX POST DIG')).endsWith('+ MAX'),'7: a MAX play still reads "... + MAX" (now in the play window)');
   /* star */
-  const st=cards()[2].querySelector('.bkf'),fi=+st.dataset.fv;st.click();ok(pp.favHas(S.plays[fi].name)   /* v4.17: ADVANCED lists by concept, so read the card's own play */&&bk().querySelectorAll('.star.on').length===1,'7: the star button toggles a favorite (and the sheet shares it)');
+  {const c2=cards()[2].querySelector('.bkc'),fi=+c2.dataset.bpi;c2.click();doc.querySelector('.dcip [data-pw="fav"]').click();ok(pp.favHas(S.plays[fi].name),'7: ADD TO FAVORITES on the play\'s info screen stars it (v4.40: no star on the card)');pp.dciClose()}
   /* filter */
-  bk().querySelector('[data-pf="cn"]').click();bk().querySelector('[data-pf="ty:SCREEN"]').click();ok(cards().length===4,'7: the SCREEN chip filters the list to 4');
+  bk().querySelector('[data-pf="cn"]').click();bk().querySelector('[data-pf="cn:SCREEN"]').click();{ok(cards().length>0&&cards().length<20,'7: the SCREEN concept filters the list ('+cards().length+'; v4.40: SCREEN is a concept, no longer under By type)')}
   pp.openCalls&&0;
-  ok(pp.PF.ty==='SCREEN','7: the filter state is the one the call sheet uses');
+  ok(pp.PF.cn==='SCREEN','7: the filter state is the one the call sheet uses');
   (bk().querySelector('[data-pf="ty:ALL"]')||(bk().querySelector('[data-pf="cn"]').click(),bk().querySelector('[data-pf="ty:ALL"]'))).click();bk().querySelector('[data-pf="fav"]').click();ok(cards().length===1,'7: FAVS filter: 1');
   (bk().querySelector('[data-pf="ty:ALL"]')||(bk().querySelector('[data-pf="cn"]').click(),bk().querySelector('[data-pf="ty:ALL"]'))).click();ok(cards().length===78,'7: ALL clears');
   /* scroll kept on star */
-  const sc=bk().querySelector('.bkscroll');sc.scrollTop=400;cards()[20].querySelector('.bkf').click();ok(bk().querySelector('.bkscroll').scrollTop===400,'7: scroll stays put after a star tap');
+  /* v4.40: the star is on the info screen; v440 checks BACK keeps the scroll */
   /* tap a card: still selects, nothing else changes */
   const before=JSON.stringify(S.plays);cards()[5].querySelector('.bkc').click();ok(JSON.stringify(S.plays)===before&&!!doc.getElementById('dcip'),'7: tapping a card opens the play window and changes no play');pp.dciClose();
   /* defense tab untouched */

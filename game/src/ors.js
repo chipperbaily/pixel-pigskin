@@ -55,15 +55,23 @@ function ckDo(k){if(!ckCan()&&k!=='back')return;
  else if(k==='run'){G.ckRun=!G.ckRun;G.ckHot=false;applyCall()}
  else if(k==='hot'){if(G.ckHot){G.ckHot=false;applyCall(1)}else{const i=orsHotIdx();if(i>=0&&G.recs[i].route!=='block'&&orsHotConvert(i))G.ckHot=true}}
  else if(k==='back'){if(G.ckFlip){G.flip=!G.flip;G.ckFlip=false}G.ckRun=false;G.ckHot=false;applyCall()}
+ else if(k==='swap'){const L=ckAlts().filter(i=>S.plays[i]),cur=L.indexOf(G.ckSw),nx=cur+1<L.length?L[cur+1]:-1;G.ckHot=false;G.ckRun=false;
+  if(nx<0){ckBack();G.ckSw=-1}else{if(G.ckSw==null||G.ckSw<0)G.ckOrig={cs:G.cs,ci:G.ci,s0:G.s0,call:S.call,callN:S.callN};cdSet(nx);G.ckSw=nx}applyCall()}   /* v4.39: SWAP: called play -> suggestion A -> suggestion B -> called play */
  ckDraw()}
 /* a new down: a check never carries over (p2.js formation) */
-function ckReset(){if(!G)return;if(G.ckFlip){G.flip=!G.flip;G.ckFlip=false}G.ckRun=false;G.ckHot=false;G.ckOpen=false}
+function ckReset(){if(!G)return;if(G.ckFlip){G.flip=!G.flip;G.ckFlip=false}G.ckRun=false;G.ckHot=false;G.ckOpen=false;G.ckSw=-1;G.ckAlt=null;G.ckOrig=null}
+/* v4.39: the play the next SWAP tap gives (null when there is nothing to swap to) */
+function ckSwapNext(){try{const L=ckAlts().filter(i=>S.plays[i]);if(!L.length)return null;const cur=L.indexOf(G.ckSw),nx=cur+1<L.length?L[cur+1]:-1;if(nx>=0)return S.plays[nx];const o=G.ckOrig;const oi=o?(o.cs==='SUG'?sugIdx():o.ci):-1;return S.plays[oi]||null}catch(e){return null}}
+/* v4.39: back to the play that was called before the CHECK switched it */
+function ckBack(){const o=G.ckOrig;if(!o)return;S.call=o.call;if(o.callN)S.callN=o.callN;else delete S.callN;G.cs=o.cs;G.ci=o.ci;G.s0=o.s0;G.ckOrig=null}
+/* v4.39 (owner: "don't need the back button on check. make it a toggle for the other 2 suggested plays"): the two suggestions that are not the called play, fixed when the CHECK opens on this down */
+function ckAlts(){try{if(G.ckAlt)return G.ckAlt;const base=G.ckOrig?(G.ckOrig.cs==='SUG'?sugIdx():G.ckOrig.ci):cdIdx();G.ckAlt=sugTop3().map(c=>c.i).filter(i=>i!==base).slice(0,2);return G.ckAlt}catch(e){return[]}}
 function ckDraw(){try{const b=document.getElementById('bChk'),m=document.getElementById('ckm');if(!b||!m)return;const on=GMD&&ckCan()&&!(typeof PC!=='undefined'&&PC.on)&&!(typeof UI!=='undefined'&&UI.scr&&UI.scr!=='game');   /* v4.11: not over the CALL A PLAY sheet or another screen */
- b.classList.toggle('hide',!on);b.classList.toggle('l',CBS==='l');b.classList.toggle('r',CBS!=='l');{const bt=G&&(G.ckFlip||G.ckRun||G.ckHot)?'CHECK *':'CHECK';if(b.textContent!==bt)b.textContent=bt}
+ b.classList.toggle('hide',!on);b.classList.toggle('l',CBS==='l');b.classList.toggle('r',CBS!=='l');{const bt=G&&(G.ckFlip||G.ckRun||G.ckHot||G.ckSw>=0)?'CHECK *':'CHECK';if(b.textContent!==bt)b.textContent=bt}
  const op=on&&!!G.ckOpen;m.classList.toggle('hide',!op);m.classList.toggle('l',CBS==='l');m.classList.toggle('r',CBS!=='l');
- if(op){const h=[['flip','FLIP',G.ckFlip],['run','RUN',G.ckRun],['hot','HOT',G.ckHot],['back','BACK',false]].map(([k,t,a])=>`<button type="button" class="btn ${a?'':'alt'}" data-ck="${k}" aria-pressed="${!!a}">${t}</button>`).join('');if(m._h!==h){m.innerHTML=h;m._h=h}}else m._h=''}catch(e){}}   /* v4.28: rewrite only when it changes (it ran every frame, so a tap's press and release landed on different buttons and nothing happened) */
+ if(op){const sw=ckSwapNext(),swl=sw?'SWAP TO <span class="ckn">'+hmEsc(String(sw.name).toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()))+'</span>':'';const h=[['flip','FLIP',G.ckFlip],['run','RUN',G.ckRun],['hot','HOT',G.ckHot]].map(([k,t,a])=>`<button type="button" class="btn ${a?'':'alt'}" data-ck="${k}" aria-pressed="${!!a}">${t}</button>`).join('')+(sw?`<button type="button" class="btn ${G.ckSw>=0?'':'alt'} ckp" data-ck="swap" aria-pressed="${G.ckSw>=0}">${swl}</button>`:'');   /* v4.39 (owner: "the back button becomes a toggle for the other plays. call it something else"): BACK is SWAP: each tap goes to the next of the other two suggested plays, then back to your call; it names the play the next tap gives */if(m._h!==h){m.innerHTML=h;m._h=h}}else m._h=''}catch(e){}}   /* v4.28: rewrite only when it changes (it ran every frame, so a tap's press and release landed on different buttons and nothing happened) */
 /* the orange tip line after a HOT conversion (CASUAL, once) */
 function orsDraw(){try{if(!G||!G.hotMsg)return;const t=(performance.now()-G.hotMsg)/1000;if(t>3){G.hotMsg=0;return}txt((G.tipTxt||HOT_TIP).toUpperCase(),W/2,FT+40,7,'#ff8a3d','center')}catch(e){}}
-try{document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#bChk')){if(ckCan()){G.ckOpen=!G.ckOpen;ckDraw()}return}const c=t.closest('[data-ck]');if(c){ckDo(c.dataset.ck);if(c.dataset.ck==='back')G.ckOpen=false;ckDraw()}});
+try{document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#bChk')){if(ckCan()){G.ckOpen=!G.ckOpen;ckDraw()}return}const c=t.closest('[data-ck]');if(c){ckDo(c.dataset.ck);if(c.dataset.ck==='back')G.ckOpen=false;ckDraw();try{updCtl()}catch(x){}}});
  document.addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&(t.closest('#bChk')||t.closest('#ckm')))e.stopPropagation()},true);
  addEventListener('keydown',e=>{if((e.key==='a'||e.key==='A')&&!(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))&&ckCan()){G.ckOpen=!G.ckOpen;ckDraw();e.preventDefault()}})}catch(e){}

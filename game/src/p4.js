@@ -402,7 +402,7 @@ function drawField(){
  if(flMidGet()===3){const mx=Math.round(sx(50)),my=Math.round(sy(20));if(mx>-60&&mx<W+60){cx.save();cx.translate(mx,my);cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=3;cx.beginPath();cx.arc(0,0,34,0,6.283);cx.stroke();
    cx.fillStyle='rgba(255,255,255,.32)';cx.beginPath();for(let i=0;i<10;i++){const r=i%2?7:17,t=-Math.PI/2+i*Math.PI/5;cx.lineTo(Math.cos(t)*r,Math.sin(t)*r)}cx.closePath();cx.fill();cx.restore()}}
  /* team names in the end zones, bigger */
- for(const[x,n,c]of G.lv?[[-5,G.opp.name,G.oc.c],[105,S.name,myC().c]]:[[-5,S.name,myC().c],[105,G.opp.name,G.oc.c]]){cx.save();cx.translate(sx(x),sy(20));cx.rotate(-Math.PI/2);txt(n,0,6,14,c,'center');cx.restore()}
+ for(const[x,n,c]of G.lv?[[-5,G.opp.name,G.oc.c],[105,S.name,myC().c]]:[[-5,S.name,myC().c],[105,G.opp.name,G.oc.c]]){cx.save();cx.translate(sx(x),sy(20));cx.rotate(-Math.PI/2);txt(n,0,6,Math.max(8,Math.min(14,Math.floor((FB-FT-24)/Math.max(1,String(n).length)))),c,'center');cx.restore()}   /* v4.40 (#98 4): a long team name shrinks to fit its end zone */
  /* goal posts and pylons */
  flPosts();
  for(const px of[0,100])for(const py of[FT,FB]){const a=Math.round(sx(px));cx.fillStyle='#ff7a1a';cx.fillRect(a-3,py-3,6,6);cx.fillStyle='#ffd0a0';cx.fillRect(a-3,py-3,6,2)}
@@ -576,7 +576,7 @@ let OVR=0;
 function drawOverlay(){
  HNX=[];OVR=0;try{recDraw()}catch(e){}
  if(G.mode==='kickoff'){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('KICKOFF',W/2,150,16,'#ffd400','center');txt('Kick deep = their ball at the 25   -   onside = one chance at your 46',W/2,180,7,'#b8c4dc','center')}
- if(G.mode==='patchoice'){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('Extra point or two?',W/2,150,16,'#ffd400','center');txt('Kick = +1 (you aim the kick)   -   go for 2 = one play from the 2',W/2,180,7,'#b8c4dc','center')}
+ if(G.mode==='patchoice'&&!GPL.on){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('Extra point or two?',W/2,150,16,'#ffd400','center');txt('Kick = +1 (you aim the kick)   -   go for 2 = one play from the 2',W/2,180,7,'#b8c4dc','center')}   /* v4.40 (#98 5): not while the PLAYS sheet asks the same question */
  const p=G.play;let h='',hs=0;const yb=GMD?FB-6-GI.b:FB-6;let ys=GMD?[yb,FT+22]:[FB+16,FB-6,FT+22]; /* v1.79: every field tip fades with use (see hp.js) and picks a line that is clear of the QB, the receivers and the ball */
  if(G.dfo){if(G.mode==='presnap'){h=['Tap a defender to steer him. Hold a finger down to run him.','TAP A DEFENDER TO STEER HIM'];hs=1;ys=[yb,FT+22]}}
  else if(G.mode==='presnap'){ys=[yb,FT+22];if(G.down===4){h=['4th down: punt or kick in PLAYS, or go for it','4th down: see PLAYS, or go for it'];hs=hnStr('fourth')}else if(G.rn){h=gapShow()?['Tap a gap to pick the hole, then the run box.','Pick a gap, then run.']:['Tap the run box to run the play.','Tap the run box.'];hs=hnStr('pre')}   /* v3.69 */else if(!rbBack()){h=['Drag the QB back to pass. The numbers are your receivers: tap one to throw to him'+(keyOn()?' (OR PRESS 1-5).':'.'),'Drag QB = pass. Tap a number = throw.'];hs=hnStr('pre')}else{h=['Drag the QB back to pass. Tap the RB to run.','Drag QB = pass. Tap RB = run.'];hs=hnStr('pre')}}
@@ -590,9 +590,7 @@ function drawOverlay(){
  if(h&&!G.lv){const A=GMD?hintArea():{c:W/2,w:W},z=rsz(7,11);let t=h[0];if(t.length*z>A.w)t=h[1]; /* v2.46: at least 11 CSS px tall on a dark strip; when the room is narrow the SHORTER words are used, not a smaller size */
   hnText(t,t.length*z>A.w?Math.max(6,Math.floor(A.w/t.length)):z,'#fff',hs,ys.map(y=>[A.c,y,'center']))}
  /* v2.56: THEY NOTICE HOW YOU PLAY: one line when the lean is strong (df.js memLean). Drawn after the how-to tip (the tip keeps its line, the hint takes the other free one), at full strength; gone at the snap; never online */
- if(G.mode==='presnap'&&G.lh&&!G.lv&&!OL.on){const A=GMD?hintArea():{c:W/2,w:W},z=rsz(7,11);let t=G.lh;if(t.length*z>A.w)t=t.replace("THEY'RE ",'').replace("THEY'VE SEEN ",'SEEN ');
-  hnText(t,t.length*z>A.w?Math.max(6,Math.floor(A.w/t.length)):z,'#ffd400',1,[yb,FT+22].map(y=>[A.c,y,'center']))}
- if(G.rev&&(G.mode==='presnap'||G.mode==='banner'&&!(G.bn&&G.bn.dl))&&!HNX.some(r=>r[1]<FT+30)){   /* v3.59: one at a time: a tip drawn on the top line wins over LAST PLAY */OVR=1;const z=rsz(6,11),x=8+(GMD?GI.l:0);const lp=G.rev.d?'THEIR LAST CALL: ':'LAST PLAY: ';let t=lp+G.rev.n+(G.rev.l?'  (SHOWED '+G.rev.l+')':'');if(t.length*z>W-x-8)t=lp+G.rev.n;rstrip(t,x,FT+10,z,'left');txt(t,x,FT+10,z,G.rev.l?'#ff9f43':'#ffd400')}
+ hsStrip();   /* v4.40 (bulletin #97): THEY'RE EXPECTING and THEIR LAST CALL are DOM lines in their own strip under the scoreboard (hsStrip), no longer drawn on the field */
  if(G.mode==='banner'&&G.bn&&G.bn.dl&&!(G.bn.pre>0))bnRecap(G.bn);
  else if(G.mode==='banner'&&G.bn&&G.bn.tc&&!(G.bn.pre>0)){const b=G.bn,z1=rsz(8,11),z0=Math.min(rsz(12,15),Math.floor((W-16)/Math.max(1,b.t.length))),bh=z0+z1+16,y0=FT+4,off=RM()?0:-Math.round((1-Math.min(1,b.a/.15))*(bh+y0)); /* v2.49: a title card is a short band in the top third of the field (never over the line of scrimmage), its second line at least 11 CSS px, and it slides in from the top in about 150 ms (none with reduced motion) */
   cx.fillStyle='rgba(6,10,20,.82)';cx.fillRect(0,y0+off,W,bh);txt(b.t,W/2,y0+off+z0+6,z0,b.col||'#fff','center');if(b.sub)txt(String(b.sub).split('\n')[0],W/2,y0+off+z0+z1+11,z1,'#b8c4dc','center')}
@@ -648,7 +646,7 @@ function drawKickAim(){
  const figOn=drawKickLine(cxm),kk=cv.height/310,dc=figOn?(TX.setTransform(kk,0,0,kk,0,-50*kk),TX):cx; /* v2.39: the trajectory dots go on the top layer so the figures do not cover them */
  cx.fillStyle='#ffd400';cx.fillRect(cxm-wpx/2,barY,wpx,3);cx.fillRect(cxm-wpx/2-1,upTop,3,barY-upTop);cx.fillRect(cxm+wpx/2-1,upTop,3,barY-upTop);cx.fillRect(cxm-1,barY,3,hor+6-barY);
  const wd=a.wind,wl=Math.abs(wd)*7;
- {const al=a.al||0,tot=Math.round(Math.hypot(wd,al)*1.5);rtx(tot?'WIND '+tot+' MPH'+(Math.abs(al)>=Math.abs(wd)&&al?(al>0?' AT YOUR BACK':' IN YOUR FACE'):''):'NO WIND',W-110,70,8,11,'#fff','center',kk)}   /* v3.60: ONE wind line, from the same two numbers (the arrow shows the crosswind) */
+ {const al=a.al||0,tot=Math.round(Math.hypot(wd,al)*1.5);const wt=tot?'WIND '+tot+' MPH'+(Math.abs(al)>=Math.abs(wd)&&al?(al>0?' AT YOUR BACK':' IN YOUR FACE'):''):'NO WIND',wz=rsz(8,11,kk);cx.font=wz+'px "Press Start 2P",monospace';const ww=cx.measureText(wt).width;rtx(wt,Math.min(W-110,W-10-ww/2),70,8,11,'#fff','center',kk)}   /* v4.40 (#98 3): the wind line never runs off the right edge */   /* v3.60: ONE wind line, from the same two numbers (the arrow shows the crosswind) */
  if(wd){const dir=wd>0?1:-1,x0=W-110-dir*wl/2;cx.fillStyle='#4ea3ff';cx.fillRect(Math.min(x0,x0+dir*wl),82,wl,3);cx.beginPath();cx.moveTo(x0+dir*wl+dir*6,83.5);cx.lineTo(x0+dir*wl,79);cx.lineTo(x0+dir*wl,88);cx.closePath();cx.fill()}
  const ka=ctrl.kaim;let dx=0,dy=0;if(ka){dx=(ka.cx-ka.px)*KN();dy=Math.max(0,ka.cy-ka.py)*KN()}
  const power=clamp(dy/140,0,1),aimOff=clamp(-dx/100,-1,1)*10,tx=cxm+aimOff*pu;
@@ -814,6 +812,12 @@ function cbRect(){const cd=$('cc'),card=!!cd&&!cd.classList.contains('hide'),bp=
 const GHC={};
 function ghT(id,v){if(GHC[id]!==v){const pv=GHC[id];GHC[id]=v;const e=$(id);e.textContent=v;if(/^ghs[12]$/.test(id)&&pv!==undefined&&+v>+pv&&!RM()){try{e.animate([{transform:'scale(1.6)',filter:'brightness(2)'},{transform:'none',filter:'none'}],{duration:480,easing:'ease-out'})}catch(x){}}}} /* v2.49: the banner score ticks up with a quick flash (none with reduced motion) */
 function ghC(id,v){if(GHC['c'+id]!==v){GHC['c'+id]=v;$(id).className=v}}
+/* v4.40 (bulletin #97): the strip under the scoreboard: your last snap against this defense (cleared when the other team has had the ball) and the THEY'RE EXPECTING line, in sentence case */
+const hsCase=t=>{try{return sc(String(t))}catch(e){return String(t)}};
+function hsStrip(){const e=document.getElementById('hstrip');if(!e)return;let r='',l='',sh=false;
+ try{if(G&&!G.lv&&(G.mode==='presnap'||G.mode==='banner'&&!(G.bn&&G.bn.dl))&&G.rev){r=(G.rev.d?'Their last call: ':'Last play: ')+G.rev.n+(G.rev.l?' (showed '+G.rev.l+')':'');   /* play and defense names keep their capitals */sh=!!G.rev.l}
+  if(G&&G.mode==='presnap'&&G.lh&&!G.lv&&!OL.on){const m=String(G.lh).match(/^THEY'RE EXPECTING (.+)$/);l=m&&S&&S.plays.some(q=>q.name===m[1])?"They're expecting "+m[1]:hsCase(G.lh)}}catch(x){}
+ const k=r+'|'+l;if(e.dataset.k===k)return;e.dataset.k=k;e.hidden=!r&&!l;const a=e.querySelector('.hsr'),b=e.querySelector('.hsl');a.textContent=r;a.classList.toggle('sh',sh);b.textContent=l}
 function ghH(id,v){if(GHC['h'+id]!==v){GHC['h'+id]=v;$(id).innerHTML=v}}
 function ghUpdate(){
  if(!GMD||!G||!S)return;
@@ -821,6 +825,7 @@ function ghUpdate(){
  const run=G.mode==='live'&&!G.pat&&!G.hold&&!G.dfo&&G.clock>0&&!gpFrozen();
  let dd,cls='dd';
  if(G.dfo)dd=G.dfo.n&&G.mode!=='banner'?dfoDD():'THEIR BALL';
+ else if((()=>{const t=document.getElementById('toask');return!!(t&&t.classList.contains('on'))})())dd='THEIR BALL';   /* v4.40 (#98 1): the timeouts question is about their drive: no stale down of yours */
  else if(G.poss==='opp'){if(G.online&&G.down){dd=G.pat?'TWO-POINT TRY':'THEIR '+ORD[Math.min(G.down,4)-1]+' & '+togo();if(!G.pat&&G.down>=4)cls='dd hot'}else dd='THEIR BALL'} /* t4: online, the defense banner carries the down and distance too */
  else if(G.mode==='kickoff'){dd='KICKOFF'}
  else if(G.mode==='patchoice'||(G.mode==='banner'&&G.bn&&/^TOUCHDOWN/.test(G.bn.t||''))){dd='TOUCHDOWN';cls='dd td'}
@@ -845,7 +850,7 @@ function ghUpdate(){
  else if(G.mode==='live'&&p&&p.phase==='back'&&p.type==='pass'&&!p.dr){m='bullet';lab=G.bullet?'SOFT':'BULLET'} /* v2.46: the button says what a tap does */
  ghC('bMenu','bt mn'+((G.mode==='live'||G.mode==='kick'||G.lv)?' hide':''));pzHdr();   /* v4.28: while MENU / SETTINGS is open no game button (CHECK, REPLAY, FEEDBACK, PLAYS) shows through */ /* v2.34: MENU is out of the banner's way from the snap until the play is over, and while the defense phone watches a live play */
  const b=$('bPlay'),pn=m==='plays'?ccName():'';   /* v3.59: the called play's name sits on the button itself (no SUGGESTED box over the players) */
- ghH('bPlay',pn?`<span class="bpt">${lab}</span><span class="bpn">${hmEsc(pn)}</span>`:hmEsc(lab));ghC('bPlay','bt p big '+CBS+(lab==='CALL PLAY'||pn?' cp':'')+(pn?' nm':'')+(m?'':' hide'));b.dataset.m=m;if(pn)bpFit(b);
+ const bs=pn?ccBeats():'';ghH('bPlay',pn?`<span class="bpt">${lab}</span><span class="bpn">${hmEsc(pn)}</span>${bs?`<span class="bpb">${hmEsc(bs)}</span>`:''}`:hmEsc(lab));   /* v4.39 (owner): the play's "beats ..." line under its name, when it fits (bpFit drops it) */ghC('bPlay','bt p big '+CBS+(lab==='CALL PLAY'||pn?' cp':'')+(pn?' nm':'')+(m?'':' hide'));b.dataset.m=m;if(pn)bpFit(b);
  if(m==='bullet')b.setAttribute('aria-pressed',G.bullet?'true':'false');else b.removeAttribute('aria-pressed');
  ccUpdate();try{recFlagUi()}catch(e){}try{ckDraw()}catch(e){}try{rplDraw()}catch(e){}}   /* v4.14: the REPLAY chip */   /* v4.09: CHECK */
 /* PLAYS sheet */
@@ -891,7 +896,10 @@ const CC_W=190,CC_H=40,CP_W=150;let CCK='';
 const ccOn=()=>!!G&&G.mode==='presnap'&&!G.dfo&&!G.lv&&cdSrc()!==null;   /* v3.46: the suggested play name stays visible in the last seconds too (CALL A PLAY is on the PLAYS sheet) */
 /* v3.59: the play name for the CALL PLAY button, in title case ("Curl Comeback"); none on the 4th-down PLAYS button unless a play is called */
 function ccName(){try{if(!ccOn())return'';const i=cdIdx(),p=i>=0?S.plays[i]:null;return p?String(p.name).toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase())+(G.flip?' (flipped)':''):''}catch(e){return''}}
-function bpFit(b){try{const n=b.querySelector('.bpn');if(!n)return;let z=13;n.style.fontSize=z+'px';while(z>10&&n.scrollHeight>n.clientHeight+1){z--;n.style.fontSize=z+'px'}}catch(e){}}
+function bpFit(b){try{const n=b.querySelector('.bpn');if(!n)return;let z=13;n.style.fontSize=z+'px';while(z>10&&n.scrollHeight>n.clientHeight+1){z--;n.style.fontSize=z+'px'}
+ const x=b.querySelector('.bpb');if(x){x.hidden=false;const kids=[...b.children].reduce((a,c)=>a+c.getBoundingClientRect().height,0);if(kids>b.clientHeight-2||x.scrollWidth>x.clientWidth+1||n.scrollHeight>n.clientHeight+1)x.hidden=true}}catch(e){}}   /* v4.39: the beats line only when the button has room for it */
+/* v4.39 (owner): "if space on screen, show in the call button, under the play name, the 'beats x' line for that play, like suggested shows": the part of the play's one line from "beats" / "vs" on */
+function ccBeats(){try{const i=cdIdx(),p=i>=0?S.plays[i]:null;if(!p)return'';const d=String(pcDs(p)||'');const m=d.match(/\b(beats|vs\.?|against)\b[^.]*/i);if(!m)return'';return 'Beats '+m[0].trim().replace(/^(beats|vs\.?|against)\s*/i,'')}catch(e){return''}}
 function ccUpdate(){const el=$('cc');if(!el)return;
  if(true){if(!el.classList.contains('hide')){el.classList.add('hide');CCK=''}return}
  const i=cdIdx(),src=cdSrc(),p=i>=0?S.plays[i]:null,fl=!!G.flip;
@@ -983,7 +991,7 @@ function fit(){
   const Im=ROT===1?{t:I.r,r:I.b,b:I.l,l:I.t}:ROT===-1?{t:I.l,r:I.t,b:I.r,l:I.b}:{t:I.t,r:I.r,b:I.b,l:I.l};
   /* v3.55 TABLETS: the field itself sits inside the side margins (28 px), but never smaller than a 1024-wide tablet's field (players keep their v3.53 size there) */
   const fm=Math.min(GW,GH)>=700?Math.max(0,Math.min(TAB_M,Math.floor((GW-1024)/2))):0,FW=GW-2*fm;
-  const kb=clamp(GH/390,1,1.5),kk=.9*kb,bh=Math.round(34*kk)+Math.round(Im.t),fh=Math.max(40,GH-bh),s0=FW/600,hr=clamp(Math.floor(fh/s0-258),8,18),s=Math.min(fh/(258+hr),s0),cw=Math.max(120,Math.round(FW/s)),chh=(258+hr)*s,sp=Math.max(0,(fh-chh)/2); /* v2.10: HR extra rows above the band (heads at the top sideline): 18 when the width limit leaves black strips anyway (free), at least 8 on tall-narrow phones (about 3% smaller) */ /* v2.07: never narrower than 50 yards (600 columns); when the width limit wins the field band is centered and the spare rows above and below are black */
+  const kb=clamp(GH/390,1,1.5),kk=.9*kb,bh=Math.round(34*kk)+Math.round(Im.t),fh=Math.max(40,GH-bh),s0=FW/600,hsH=Math.round(18*kb),hrm=Math.min(18,Math.max(8,Math.ceil(hsH/Math.min(s0,fh/266)))),hr=clamp(Math.floor(fh/s0-258),hrm,18),s=Math.min(fh/(258+hr),s0),cw=Math.max(120,Math.round(FW/s)),chh=(258+hr)*s,sp=Math.max(0,(fh-chh)/2); /* v2.10: HR extra rows above the band (heads at the top sideline): 18 when the width limit leaves black strips anyway (free), at least 8 on tall-narrow phones (about 3% smaller) */ /* v2.07: never narrower than 50 yards (600 columns); when the width limit wins the field band is centered and the spare rows above and below are black */
   wr.style.padding='0';a.style.width=GW+'px';a.style.height=GH+'px';a.style.fontSize='';
   HR=hr;
   if(cv.width!==cw||cv.height!==258+HR){cv.width=cw;cv.height=258+HR;cx.imageSmoothingEnabled=false} /* resizing a canvas resets its context */
@@ -993,7 +1001,7 @@ function fit(){
    if(cvF.width!==fw||cvF.height!==fh||FIG.R!==R){cvF.width=fw;cvF.height=fh;FIG.R=R;FIG.bmp={}}}
   parkFit(s,bh+sp,chh,GH,bh);
   W=cw;H=258+HR;VW=W/PPY;GI={l:Im.l/s,r:Im.r/s,b:Math.max(0,(Im.b-sp)/s)};GEO={s,kb,Im,sp,ct:bh+sp,ch:chh};
-  a.style.setProperty('--fm',fm+'px');a.style.setProperty('--k',kk);a.style.setProperty('--kb',kb);a.style.setProperty('--bh',bh+'px');a.style.setProperty('--ct',(bh+sp)+'px');a.style.setProperty('--ch',chh+'px');
+  a.style.setProperty('--hsh',hsH+'px');a.style.setProperty('--fm',fm+'px');a.style.setProperty('--k',kk);a.style.setProperty('--kb',kb);a.style.setProperty('--bh',bh+'px');a.style.setProperty('--ct',(bh+sp)+'px');a.style.setProperty('--ch',chh+'px');
   a.style.setProperty('--pt',Im.t+'px');a.style.setProperty('--pr',Im.r+'px');a.style.setProperty('--pb',Im.b+'px');a.style.setProperty('--pl',Im.l+'px');return}
  /* the play designer keeps the 16:9 box and its 640x360 drawing */
  if(cv.width!==640||cv.height!==360){cv.width=640;cv.height=360;cx.imageSmoothingEnabled=false}

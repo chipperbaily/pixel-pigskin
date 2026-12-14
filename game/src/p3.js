@@ -1,3 +1,6 @@
+/* v4.40 (#98 7): 'PICKED OFF BY S' read like a letter: the position in words */
+const BYWHO={S:'THE SAFETY',FS:'THE FREE SAFETY',SS:'THE STRONG SAFETY',CB:'THE CORNER',NB:'THE NICKEL BACK',DB:'A DEFENSIVE BACK',LB:'A LINEBACKER',MLB:'THE MIDDLE LINEBACKER',OLB:'THE OUTSIDE LINEBACKER',DL:'A LINEMAN',DE:'THE END',DT:'THE TACKLE',NT:'THE NOSE TACKLE'};
+const byWho=b=>BYWHO[String(b).toUpperCase()]||b;
 
 /* ---------- play results & drives ---------- */
 const ORD=['1ST','2ND','3RD','4TH'];
@@ -70,10 +73,10 @@ function rcLines(c){
   else if(c.kind==='td'&&!c.tgt){L.push([c.dir==='MIDDLE'?'UP THE MIDDLE':c.dir?'TO THE '+c.dir:'',gn,'TOUCHDOWN'].filter(Boolean).join(' - '))}
   if(!c.tgt&&(c.kind==='run'||c.kind==='td'||c.kind==='fumble')){const s=slRecap(c.why,c.dview||(G&&G.dfo)?'def':'off');if(s){if(L.length>=3)L[2]=s;else L.push(s)}}
    /* v3.79: the slant's result; always shown (it is the play's result, not a tip). With 3 lines already, it takes the third */
-  else if(c.kind==='sack'){L.push(['SACK'+(c.by?' BY '+c.by:''),has(c.ttt)?c.ttt.toFixed(1)+' SEC TO THROW':'',has(c.gain)?(c.gain<0?'LOSS OF '+(-c.gain):'NO LOSS'):''].filter(Boolean).join(' - '))}
-  else if(c.kind==='int'||c.kind==='pick6'){L.push([c.by?'PICKED OFF BY '+c.by:'PICKED OFF',c.tgt?'TARGET '+c.tgt+(sd?' ('+sd+')':''):'',c.route,has(c.ret)&&c.ret>0?'RETURNED '+yd(c.ret):''].filter(Boolean).join(' - '))}
+  else if(c.kind==='sack'){L.push(['SACK'+(c.by?' BY '+byWho(c.by):''),has(c.ttt)?c.ttt.toFixed(1)+' SEC TO THROW':'',has(c.gain)?(c.gain<0?'LOSS OF '+(-c.gain):'NO LOSS'):''].filter(Boolean).join(' - '))}
+  else if(c.kind==='int'||c.kind==='pick6'){L.push([c.by?'PICKED OFF BY '+byWho(c.by):'PICKED OFF',c.tgt?'TARGET '+c.tgt+(sd?' ('+sd+')':''):'',c.route].filter(Boolean).join(' - '))}   /* v4.40 (#98 6, 7): the banner already says the return; the defender's job in words */
   else if(c.kind==='incomplete'){
-   L.push([tg,c.route,c.why==='BROKEN UP'?'BROKEN UP'+(c.by?' BY '+c.by:''):c.why].filter(Boolean).join(' - '));
+   L.push([tg,c.route,c.why==='BROKEN UP'?'BROKEN UP'+(c.by?' BY '+byWho(c.by):''):c.why].filter(Boolean).join(' - '));
    if(has(c.ttt))L.push(c.ttt.toFixed(1)+' SEC TO THROW')}
   else{ /* complete, td pass, fumble after a catch */
    L.push([tg,c.route].filter(Boolean).join(' - '));
@@ -436,6 +439,7 @@ function oppDrive(start,call){
 /* v3.90 stage 2: their drive's play-by-play screen is the PLAY_RESULT listener (scr.js, pbpOpen); the engine asks for it here and owns the mode change */
 function pbpShow(s,done){return engEmit('PLAY_RESULT',{s,done,begin:()=>{G.mode='pbp';updCtl()}})===true}
 function startMyDrive(x){
+ G.rev=null;   /* v4.40 (bulletin #97): the last-call line only describes your last snap before their drive */
  G.ro=0;G.los=x;G.down=1;G.fd=Math.min(100,x+10);G.bd=0;formation();G.poss='me';
  parkRun(()=>showBanner('YOUR BALL','OWN '+x,.9,setPresnap,null,true))} /* v2.20: the park shot, then the banner */
 function timeUp(){if(G.me===G.op&&!G.ot)startOT();else endGame()}

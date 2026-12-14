@@ -51,6 +51,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+ ['4.40',['Bigger play pictures, a full info screen for each play, and settings fixes.','Their last call has its own line under the scoreboard, so nothing covers it.','Music is quieter by default, and HOME has a small music on/off note.']],
+ ['4.39',['CHECK: BACK is now SWAP. Each tap switches to the next suggested play, then back to your call.','The CALL PLAY button shows what the play beats, when there is room.','EXHIBITION is now called QUICK PLAY.']],
  ['4.38',['Settings are easier to find: categories on the left, and a cleaner look.','The playbook\'s top bar folds up: tap OFFENSE or DEFENSE to pick a level.','CALL A PLAY and the playbook have one filter row: FORMATION, CONCEPT, FAVS and MINE.']],
  ['4.37',"Better: buttons hide when they can't be used (HOW TO PLAY, and REPLAY, where the REPLAY button turns into a yellow CLOSE). DISPLAY and SOUND are separate tabs, the FEEDBACK button is an option in DEVICE (off), and CAMERA (BEHIND QB) can be switched in MENU > SETTINGS > DISPLAY. Fixed: after a REPLAY, BEHIND QB, the crowd and the music stayed off. Out and corner routes now stop at the sideline, so those throws land."],
  ['4.36',"Inside runs hit the hole better on the tight line, and sacks are back to normal."],

@@ -27,7 +27,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   /* info sheets */
   o.best=[];for(const cc of pp.OFF_CONCEPTS){pp.ofxInfo(cc.k);const d=document.getElementById('dcip');const t=d?d.innerText:'';if(/WORKS BEST VS/i.test(t))o.best.push(cc.k);if(cc.k==='SMASH')o.smashInfo=t;d&&d.remove()}
   /* the book */
-  pp.ofxSet('BASIC');pp.openBook();await W();const bk=document.getElementById('book');o.bkCards=bk.querySelectorAll('.bkc[data-bpc]').length;bk.querySelector('[data-bkside="bo"]').click();await W();document.getElementById('book').querySelector('[data-ofx="ADVANCED"]').click();await W();o.bkAfter=S.ofx;o.bkHd=document.getElementById('book').querySelectorAll('.ofh').length;
+  pp.ofxSet('BASIC');pp.openBook();await W();const bk=document.getElementById('book');o.bkCards=bk.querySelectorAll('.bkc[data-bpc]').length;bk.querySelector('[data-bkopt]').click();await W();document.getElementById('book').querySelector('[data-ofx="ADVANCED"]').click();await W();o.bkAfter=S.ofx;o.bkHd=document.getElementById('book').querySelectorAll('.ofh').length;
   o.tip=localStorage.getItem('pixelPigskin.offtip');return o});
  ok(r.lc==='SIMPLE'&&r.lco==='ADVANCED'&&r.ls==='BASIC'&&r.kept==='BASIC','1: the level comes from the style (casual SIMPLE, coach ADVANCED, standard BASIC) until set; then the setting is kept');
  ok(r.cards.length===16&&!r.cards.includes('SITUATIONAL')&&r.sw,'2: BASIC: 16 concept cards at 1st & 10 ('+r.cards.join(', ')+')');

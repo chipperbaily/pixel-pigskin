@@ -20,7 +20,7 @@ const CROWD_K='pixelPigskin.crowd';
    PLAY SOUND ON SILENT (pixelPigskin.silent, default OFF): navigator.audioSession.type 'ambient' (respects the silent switch, plays alongside the phone's own music)
    or 'playback' (ON). Where audioSession does not exist the row is hidden and nothing changes.
    DUCK: a fanfare or the roar lowers the crowd bed and the menu music to DUCK_TO for its length (sndDuck). */
-const VOL_K='pixelPigskin.vol.',VOL_DEF={fx:100,crowd:100,music:35},VOL_MUSIC0=35,SIL_K='pixelPigskin.silent',DUCK_TO=.4;
+const VOL_K='pixelPigskin.vol.',VOL_DEF={fx:100,crowd:100,music:18},VOL_MUSIC0=35,SIL_K='pixelPigskin.silent',DUCK_TO=.4;
 function volGet(k){try{const v=localStorage.getItem(VOL_K+k);if(v!=null&&v!==''&&!isNaN(+v))return Math.max(0,Math.min(100,Math.round(+v)));
  const old=k==='crowd'?localStorage.getItem(CROWD_K):k==='music'?localStorage.getItem('pixelPigskin.music'):null;if(old==='0')return 0}catch(e){}return VOL_DEF[k]}
 const volGain=k=>k==='music'?volGet('music')/VOL_MUSIC0:volGet(k)/100;
@@ -134,9 +134,10 @@ const sndHsOn=()=>SND.hs>0&&performance.now()<SND.hs;
 function volRow(k,cls,label,note){const v=volGet(k);return stRow(cls+(muted?' crh':''),label,`<input type="range" class="vrng" min="0" max="100" step="5" value="${v}" data-vol="${k}" aria-label="${label} VOLUME" aria-valuetext="${v ? v : 'OFF'}"><span class="vnum" data-vn="${k}">${v||'OFF'}</span>${vmuBtn(k,v,label)}`,note)}
 /* v4.25 MUTE on each sound row: one tap to 0, a second tap back to the level it had (pixelPigskin.vol.<k>.last) */
 const vmuBtn=(k,v,label)=>`<button type="button" class="btn xs ${v?'alt':'sel'} vmu" data-vmu="${k}" aria-pressed="${!v}" aria-label="${v?'Mute':'Unmute'} ${String(label||k).toLowerCase()}">${v?'MUTE':'MUTED'}</button>`;
+/* v4.40 (bulletin #98, owner: "have the music half the volume, by default"): MUSIC's default is 18 (half of the old 35; volGain still counts 35 as the old full level). A level a player set stays. */
 function volMute(k){const v=volGet(k);if(v>0){try{localStorage.setItem(VOL_K+k+'.last',String(v))}catch(e){}volSet(k,0)}else{let l=0;try{l=+localStorage.getItem(VOL_K+k+'.last')||0}catch(e){}volSet(k,l>0?l:VOL_DEF[k]);try{sndWake()}catch(e){}}
  try{crowdSync()}catch(e){}try{musTick()}catch(e){}volPaint();return volGet(k)}
-function volPaint(){try{document.querySelectorAll('[data-vmu]').forEach(b=>{const k=b.dataset.vmu,v=volGet(k),lab=(b.getAttribute('aria-label')||'').replace(/^(Mute|Unmute) /,'');b.textContent=v?'MUTE':'MUTED';b.classList.toggle('alt',!!v);b.classList.toggle('sel',!v);b.setAttribute('aria-pressed',String(!v));b.setAttribute('aria-label',(v?'Mute ':'Unmute ')+lab)});
+function volPaint(){try{if(typeof hsMuPaint==='function')hsMuPaint()}catch(e){}try{document.querySelectorAll('[data-vmu]').forEach(b=>{const k=b.dataset.vmu,v=volGet(k),lab=(b.getAttribute('aria-label')||'').replace(/^(Mute|Unmute) /,'');b.textContent=v?'MUTE':'MUTED';b.classList.toggle('alt',!!v);b.classList.toggle('sel',!v);b.setAttribute('aria-pressed',String(!v));b.setAttribute('aria-label',(v?'Mute ':'Unmute ')+lab)});
  document.querySelectorAll('[data-vol]').forEach(r=>{const v=volGet(r.dataset.vol);if(+r.value!==v)r.value=v;r.setAttribute('aria-valuetext',v?String(v):'OFF')});document.querySelectorAll('[data-vn]').forEach(x=>{const v=volGet(x.dataset.vn);x.textContent=v||'OFF'})}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-vmu]');if(!b)return;e.preventDefault();volMute(b.dataset.vmu)}catch(x){}});
 const fxRow=()=>volRow('fx','fxw','EFFECTS','Hits, the whistle, the snap count and the beeps. 0 turns them off.');

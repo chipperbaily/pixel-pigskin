@@ -1,5 +1,5 @@
 /* ----- SEND REPORT (v1.76, named REPORT A PROBLEM until v2.81). Builds a plain-text report on the device; it goes anywhere only when the player taps SEND TO ADMIN (v2.95; v2.82 to v2.94 saved it in the player's own account) or copies or shares it. No team, league or player names, no saves. ----- */
-const RP_SCR={menu:'HOME',look:'LOOK',help:'HELP',hub:'HUB',coach:'UPGRADES',gset:'SETTINGS',post:'POST-GAME',season:'SEASON END',stand:'STANDINGS',lock:'LOCKER ROOM',half:'HALFTIME',exh:'EXHIBITION',pd:'PLAY DESIGNER',pcs:'CALL SHEET'};
+const RP_SCR={menu:'HOME',look:'LOOK',help:'HELP',hub:'HUB',coach:'UPGRADES',gset:'SETTINGS',post:'POST-GAME',season:'SEASON END',stand:'STANDINGS',lock:'LOCKER ROOM',half:'HALFTIME',exh:'QUICK PLAY',pd:'PLAY DESIGNER',pcs:'CALL SHEET'};
 function rpUA(){const u=navigator.userAgent||'';let b='UNKNOWN BROWSER',o='UNKNOWN OS',m;
  if(m=/(?:Edg|EdgA|EdgiOS)\/(\d+)/.exec(u))b='EDGE '+m[1];
  else if(m=/OPR\/(\d+)/.exec(u))b='OPERA '+m[1];
