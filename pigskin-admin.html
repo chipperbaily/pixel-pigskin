@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin ADMIN v0.38</title>
+<title>Pixel Pigskin ADMIN v0.39</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -385,7 +385,7 @@ var CLOUD_CONFIG = {apiKey:"AIzaSyAp3vPyxdsRs7LRcc_iPQRQVNDXJ9W6GUI",authDomain:
 var SDK_BASE = 'https://www.gstatic.com/firebasejs/';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var APP_NAME = 'hq-admin';
-var ADMIN_VERSION = '0.38';
+var ADMIN_VERSION = '0.39';
 var FREE = {reads:50000, writes:20000, deletes:20000, gib:1};       /* the Spark (free) plan, as assumed: the Firebase console Usage page has the real numbers */
 var HV_DAYS = 7, REP_LIMIT = 50, BAL_CAP = 10000, PAGE = 500, QUIET_DAYS = 14, WEEK_BX_MAX = 39000, DOC_MAX = 1048576;
 var LINKS = {
@@ -875,6 +875,50 @@ function repCopy(txt, note){
   try { if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ say(true); }, function(){ repSelect(); say(false); }); return; } } catch (e){}
   repSelect(); say(false);
 }
+/* DOWNLOAD (HQ 0.39): a report is saved as a text file on THIS computer, exactly as the phone sent it. The page remembers which ids were saved (a localStorage key, like the recordings; the NEW tag), nothing in the cloud. DOWNLOAD ALL NEW saves the new ones as ONE file (a header line before each report), so the browser asks for one download, not many. */
+var REP_SEEN_KEY = 'pp-admin-repdl', REP_SEEN_MAX = 400;
+function repSeen(){ try { var a = JSON.parse(localStorage.getItem(REP_SEEN_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e){ return []; } }
+function repMark(id){ try { var a = repSeen(); if (a.indexOf(id) < 0) a.push(id); if (a.length > REP_SEEN_MAX) a = a.slice(a.length - REP_SEEN_MAX); localStorage.setItem(REP_SEEN_KEY, JSON.stringify(a)); } catch (e){} }
+function stamp(t){ var d = new Date(t); return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()); }
+function repName(r){
+  var who = r.old ? 'old' : (String(r.from && r.from !== '-' ? r.from : r.by || '').split('@')[0].toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 16) || 'x'), v = String(r.v || '').replace(/[^A-Za-z0-9.]/g, '') || 'x';
+  return 'pigskin-report-' + stamp(r.t) + '-v' + v + '-' + who + '.txt';
+}
+function repSave(r){ download(repName(r), r.txt, 'text/plain'); repMark(r.id); }
+function repAllText(list){
+  return list.map(function(r){ return '===== REPORT ' + r.id + ' | SENT ' + when(r.t, true) + ' | FROM ' + r.from + ' | V ' + r.v + ' | PHONE ' + r.by + ' =====\n' + r.txt; }).join('\n\n') + '\n';
+}
+/* CLEARING (HQ 0.39). The ONLY place this page deletes anything in the cloud. It deletes one document at a time, only ids it is handed, only from adminReports or gameRecs, and stops at the first refusal (the rules must allow the admin to delete: a Build job). The caller passes only items already SAVED on this computer, after a two-step confirm. */
+async function cloudDelete(coll, ids){
+  var X = FB.sdk.X, done = [], err = null;
+  if (coll !== 'adminReports' && coll !== 'gameRecs') return {done:done, err:'NOT A COLLECTION THIS PAGE MAY CLEAR'};
+  for (var i = 0; i < ids.length; i++){
+    try { await X.deleteDoc(X.doc(FB.sdk.db, coll, ids[i])); done.push(ids[i]); }
+    catch (e){ err = classify(e) === 'denied' ? 'REFUSED' : errText(e); break; }
+  }
+  return {done:done, err:err};
+}
+/* the red two-step box shared by REPORTS and RECORDINGS; what = 'reports' | 'recordings'; st = the tab's state (rp or rc) holding .clr ('ask' | null) and .msg; ids = what would go */
+function clearBox(st, what, ids, coll, afterFn){
+  var n = ids.length, box = el('div', {id:'clrBox'});
+  if (st.clr !== 'ask'){
+    add(box, el('div', {class:'row'}, [el('button', {type:'button', class:'btn', id:'btnClear', disabled:!n || !!st.clearing, onclick:function(){ st.clr = 'ask'; render(); }}, 'CLEAR DOWNLOADED (' + n + ')'),
+      el('span', {class:'note', id:'clrHint'}, n ? 'REMOVES FROM THE CLOUD ONLY THE ' + what.toUpperCase() + ' ALREADY SAVED ON THIS COMPUTER.' : 'NOTHING TO CLEAR: NO ' + what.toUpperCase() + ' HERE HAVE BEEN SAVED ON THIS COMPUTER YET.')]));
+    return box;
+  }
+  add(box, el('div', {class:'msg err', id:'clrAsk', role:'alert'}, [
+    el('b', null, 'DELETE ' + n + ' ' + what.toUpperCase() + ' FROM THE CLOUD?'),
+    el('p', null, 'THIS CANNOT BE UNDONE. THESE ' + n + ' ARE THE ONES THIS BROWSER REMEMBERS SAVING. THE PAGE ONLY KEEPS THAT LIST IN THIS BROWSER, SO CHECK THAT THE FILES ARE IN YOUR DOWNLOADS FOLDER FIRST. ANYTHING NOT SAVED, AND ANYTHING NOT LISTED HERE, IS LEFT ALONE.'),
+    el('div', {class:'row'}, [
+      el('button', {type:'button', class:'btn pri', id:'btnClearYes', onclick:async function(){
+        st.clr = null; st.clearing = true; st.msg = 'DELETING...'; render();
+        var r = await cloudDelete(coll, ids);
+        st.clearing = false; afterFn(r.done);
+        st.msg = r.done.length + ' ' + what.toUpperCase() + ' DELETED.' + (r.err === 'REFUSED' ? ' THE CLOUD REFUSED THE REST: ITS RULES DO NOT ALLOW THE ADMIN TO DELETE YET (A BUILD JOB). NOTHING ELSE WAS DELETED.' : (r.err ? ' STOPPED: ' + cut(r.err, 120) + '. THE REST WAS NOT DELETED.' : ''));
+        state.cf.status = 'idle'; render(); }}, 'YES, DELETE'),
+      el('button', {type:'button', class:'btn', id:'btnClearNo', onclick:function(){ st.clr = null; render(); }}, 'NO')])]));
+  return box;
+}
 /* the digest of the loaded reports: how the game is doing out in the field */
 function repDigest(rows){
   var byV = {}, byBy = {}, byDay = {}, byFrom = {}, errAll = 0, withErr = 0, last = 0;
@@ -944,14 +988,14 @@ function vSummary(rows){
   return [el('div', {id:'repSummary'}, kids)];
 }
 function vReports(main){
-  add(main, [el('h1', null, 'REPORTS'), el('p', {class:'sub'}, 'The reports the phones sent with SEND TO ADMIN (Settings > Device > SEND REPORT), from the shared inbox. Reports an account sent to itself earlier show as OLD. Look only: nothing here changes or sends anything.')]);
+  add(main, [el('h1', null, 'REPORTS'), el('p', {class:'sub'}, 'The reports the phones sent with SEND TO ADMIN (Settings > Device > SEND REPORT), from the shared inbox. Reports an account sent to itself earlier show as OLD. Look only, except CLEAR DOWNLOADED, which deletes (after a confirm) only reports already saved on this computer. DOWNLOAD saves a report as a text file on this computer.')]);
   var rp = state.rp;
   if (rp.status === 'idle') loadReports();
   var sel = null; if (rp.sel != null) rp.rows.forEach(function(r){ if (r.id === rp.sel) sel = r; }); if (!sel) rp.sel = null;
   if (sel) return vReportOne(main, sel);
   if (rp.status === 'notadmin') return add(main, el('div', {class:'msg warn', id:'repNotAdmin', role:'status'}, 'THIS IS NOT THE ADMIN ACCOUNT. The shared inbox can only be read by ' + ADMIN_EMAIL + (state.auth.email ? ' (you are signed in as ' + state.auth.email + ')' : '') + '. Sign out and sign in with that account.'));
   var loading = rp.status === 'loading';
-  add(main, el('div', {class:'row'}, el('button', {type:'button', class:'btn', id:'btnRepRefresh', disabled:loading, onclick:function(){ rp.status = 'idle'; render(); }}, 'REFRESH LIST')));
+  add(main, el('div', {class:'row'}, el('button', {type:'button', class:'btn', id:'btnRepRefresh', disabled:loading, onclick:function(){ rp.status = 'idle'; rp.msg = ''; render(); }}, 'REFRESH LIST')));
   if (loading) return add(main, el('div', {class:'msg warn', id:'repBusy', role:'status'}, 'Reading the reports...'));
   if (rp.status === 'refused') return add(main, el('div', {class:'msg err', id:'repRefused', role:'alert'}, [el('b', null, 'THE NEW RULES MAY NOT BE PUBLISHED YET'),
     el('p', null, 'The cloud refused to show the shared inbox. Publish firestore.rules.admin-reports-candidate in the Firebase console (Firestore, Rules, replace all, Publish), then press REFRESH LIST. Also check that you are signed in as ' + ADMIN_EMAIL + '.')]));
@@ -965,7 +1009,12 @@ function vReports(main){
       table([{h:'FROM', v:function(r){ return r.f; }}, {h:'REPORTS', n:true, v:function(r){ return String(r.n); }}, {h:'LAST', hm:true, v:function(r){ return when(r.t, false); }}], dg.froms, {id:'repByFrom'}),
       table([{h:'DAY', v:function(r){ return r.d; }}, {h:'REPORTS', n:true, v:function(r){ return String(r.n); }}, {h:'WITH ERRORS', n:true, v:function(r){ return String(r.e); }}], dg.days, {id:'repByDay'})])]);
   add(main, vSummary(rp.rows));
-  add(main, [el('h2', null, 'REPORT LIST'), el('p', {class:'note', id:'repCount'}, rp.rows.length + ' report' + (rp.rows.length === 1 ? '' : 's') + ', newest first. Tap one to read it.')]);
+  add(main, [el('h2', null, 'REPORT LIST'), el('p', {class:'note', id:'repCount'}, rp.rows.length + ' report' + (rp.rows.length === 1 ? '' : 's') + ', newest first. Tap one to read it. NEW = not yet saved on this computer.')]);
+  var seenR = repSeen(), isNewR = function(r){ return seenR.indexOf(r.id) < 0; }, nNewR = rp.rows.filter(isNewR).length;
+  add(main, el('div', {class:'row'}, [
+    el('button', {type:'button', class:'btn pri', id:'btnRepAll', disabled:!nNewR, onclick:function(){ var list = rp.rows.filter(isNewR); download('pigskin-reports-' + stamp(Date.now()) + '-' + list.length + '.txt', repAllText(list), 'text/plain'); list.forEach(function(r){ repMark(r.id); }); rp.msg = list.length + ' REPORT' + (list.length === 1 ? '' : 'S') + ' SAVED IN ONE FILE.'; render(); }}, 'DOWNLOAD ALL NEW (' + nNewR + ')'),
+    el('span', {class:'note', id:'repNote', role:'status'}, rp.msg || '')]));
+  add(main, clearBox(rp, 'reports', rp.rows.filter(function(r){ return !r.old && !isNewR(r); }).map(function(r){ return r.id; }), 'adminReports', function(done){ rp.rows = rp.rows.filter(function(r){ return done.indexOf(r.id) < 0; }); }));
   add(main, table([
     {h:'SENT', v:function(r){ return when(r.t, false); }},
     {h:'V', v:function(r){ return r.v; }},
@@ -973,14 +1022,17 @@ function vReports(main){
     {h:'PHONE', hm:true, v:function(r){ return r.by; }},
     {h:'WHAT HAPPENED', v:function(r){ return r.first || '-'; }},
     {h:'ERRORS', v:function(r){ return r.errs || '-'; }},
-    {h:'', v:function(r){ return el('button', {type:'button', class:'btn', 'data-rep':r.id, onclick:function(e){ e.stopPropagation(); rp.sel = r.id; render(); window.scrollTo(0, 0); }}, 'OPEN'); }}
+    {h:'', v:function(r){ return el('span', {class:'row'}, [isNewR(r) ? tag('NEW', 'bk') : null,
+      el('button', {type:'button', class:'btn', 'data-rep':r.id, onclick:function(e){ e.stopPropagation(); rp.sel = r.id; render(); window.scrollTo(0, 0); }}, 'OPEN'),
+      el('button', {type:'button', class:'btn', 'data-repdl':r.id, onclick:function(e){ e.stopPropagation(); repSave(r); rp.msg = 'SAVED ' + repName(r); render(); }}, 'DOWNLOAD')]); }}
   ], rp.rows, {id:'repList', click:function(r){ rp.sel = r.id; render(); window.scrollTo(0, 0); }}));
 }
 function vReportOne(main, r){
   var rp = state.rp, note = el('span', {class:'note', id:'repCopyNote', role:'status'});
   add(main, el('div', {class:'row'}, [
     el('button', {type:'button', class:'btn', id:'btnRepBack', onclick:function(){ rp.sel = null; render(); window.scrollTo(0, 0); }}, 'BACK TO THE LIST'),
-    el('button', {type:'button', class:'btn pri', id:'btnRepCopy', onclick:function(){ repCopy(r.txt, note); }}, 'COPY'), note]));
+    el('button', {type:'button', class:'btn pri', id:'btnRepCopy', onclick:function(){ repCopy(r.txt, note); }}, 'COPY'),
+    el('button', {type:'button', class:'btn', id:'btnRepDl', onclick:function(){ repSave(r); note.textContent = 'SAVED ' + repName(r); }}, 'DOWNLOAD'), note]));
   add(main, el('p', {class:'note', id:'repMeta'}, 'SENT ' + when(r.t, true) + '. FROM ' + (r.old ? 'OLD (SENT TO THE SAME ACCOUNT, NO SENDER)' : r.from) + '. APP VERSION ' + r.v + '. PHONE ' + r.by + '. ' + r.txt.length + ' CHARACTERS.'));
   var sx = repSec(r);
   if (sx.has) add(main, el('div', {id:'repSections'}, secTables(sx)));
@@ -1150,7 +1202,7 @@ function vConfig(main){
   add(main, box);
 }
 function vRecs(main){
-  add(main, [el('h1', null, 'RECORDINGS'), el('p', {class:'sub'}, 'The play data the phones sent (SEND PLAY DATA, or automatically; the gameRecs collection). Download one for the Bots chat, or all the new ones. Look only, except the AUTO DATA box below, which saves one setting (config/recs). Nothing here deletes anything in the cloud. Each recording listed counts as one read.')]);
+  add(main, [el('h1', null, 'RECORDINGS'), el('p', {class:'sub'}, 'The play data the phones sent (SEND PLAY DATA, or automatically; the gameRecs collection). Download one for the Bots chat, or all the new ones. Look only, except the AUTO DATA box below, which saves one setting (config/recs). CLEAR DOWNLOADED deletes (after a confirm) only recordings already saved on this computer. Each recording listed counts as one read.')]);
   var rc = state.rc;
   if (rc.status === 'idle') loadRecs(false);
   var sel = null; if (rc.sel != null) rc.rows.forEach(function(r){ if (r.id === rc.sel) sel = r; }); if (!sel) rc.sel = null;
@@ -1173,6 +1225,7 @@ function vRecs(main){
       for (var i = 0; i < rc.rows.length; i++){ var r = rc.rows[i]; if (!isNew(r)) continue; try { await recSave(r); ok++; await new Promise(function(res){ setTimeout(res, 250); }); } catch (e){ bad++; } }
       rc.saving = false; rc.msg = ok + ' FILE' + (ok === 1 ? '' : 'S') + ' SAVED' + (bad ? '. ' + bad + ' COULD NOT BE UNPACKED.' : '.'); render(); }}, 'DOWNLOAD ALL NEW (' + nNew + ')'),
     el('button', {type:'button', class:'btn', id:'btnRecRefresh', disabled:loading, onclick:function(){ rc.status = 'idle'; rc.msg = ''; state.cf.status = 'idle'; render(); }}, 'REFRESH LIST'), note]));
+  add(main, clearBox(rc, 'recordings', rc.rows.filter(function(r){ return !isNew(r); }).map(function(r){ return r.id; }), 'gameRecs', function(done){ rc.rows = rc.rows.filter(function(r){ return done.indexOf(r.id) < 0; }); }));
   add(main, el('p', {class:'note', id:'recCount'}, rc.rows.length + ' recording' + (rc.rows.length === 1 ? '' : 's') + ', newest first. NEW = not yet saved on this computer.'));
   add(main, table([
     {h:'SENT', v:function(r){ return when(r.t, false); }},
@@ -1661,6 +1714,9 @@ function vSignIn(main){
 /* ===================== HEALTH VIEW (HQ 0.36): the small box at the top of every tab ===================== */
 /* The last 7 days, worked out ONLY from what this page already reads: the shared admin inbox (reports) and, once the RECORDINGS tab has been opened, the play data it lists. Nothing new is read or written. */
 function hvKey(from, by){ var f = String(from || '').trim().toLowerCase(); if (f && f !== '-') return f; var b = String(by || '').trim(); return b && b !== '-' ? 'phone:' + b : ''; }
+/* HQ 0.39: which game version an error came from, so the box can say whether it is the newest one in use. '4.38', 'v4.38-beta' and '4.38' are the same version. */
+function hvVerKey(v){ var m = /^v?(\d+)\.(\d+)/i.exec(String(v || '')); return m ? [+m[1], +m[2]] : null; }
+function hvVerCmp(a, b){ return (a[0] - b[0]) || (a[1] - b[1]); }
 function hvCalc(now){
   var cut = now - HV_DAYS * 86400000, all = state.rp.rows.filter(function(r){ return !r.old && r.t > 0; });
   var reps = all.filter(function(r){ return r.t >= cut; }), recs = state.rc.status === 'ok' ? state.rc.rows.filter(function(r){ return r.t >= cut; }) : [];
@@ -1674,7 +1730,15 @@ function hvCalc(now){
   var errN = 0; Object.keys(s.errs).forEach(function(k){ errN += s.errs[k].c; });
   reps.forEach(function(r){ if (!repSec(r).has) errN += repErrCount(r); });
   var oldest = 0; all.forEach(function(r){ if (!oldest || r.t < oldest) oldest = r.t; });
-  return {reps:reps.length, recs:recs.length, players:Object.keys(who).length, vers:vers, gs:gs, gf:gf, errN:errN, top:s.topErrs.slice(0, 3), capped:state.rp.rows.length >= REP_LIMIT && oldest > cut, oldest:oldest};
+  /* every named error with how many times, on how many phones, the version it came from and when it was last sent; NEWEST = the same version as the newest one a player is on */
+  var newest = null; vers.forEach(function(x){ var k = hvVerKey(x.v); if (k && (!newest || hvVerCmp(k, newest.k) > 0)) newest = {k:k, v:String(x.v).replace(/-beta$/i, '')}; });
+  var em = {};
+  reps.forEach(function(r){ var x = repSec(r); if (!x.has) return; var who1 = hvKey(r.from, r.by) || ('id:' + r.id);
+    (x.errs || []).forEach(function(e){ var k = e.msg + '\u0001' + e.v, o = em[k] = em[k] || {msg:e.msg, v:e.v, c:0, ph:{}, t:0}; o.c += e.c; o.ph[who1] = 1; if (r.t > o.t) o.t = r.t; }); });
+  var errList = Object.keys(em).map(function(k){ var o = em[k], kk = hvVerKey(o.v); o.phones = Object.keys(o.ph).length; o.cur = !!(newest && kk && hvVerCmp(kk, newest.k) === 0); return o; })
+    .sort(function(a, b){ return b.c - a.c || (a.msg < b.msg ? -1 : (a.msg > b.msg ? 1 : 0)); });
+  var errNew = 0; errList.forEach(function(o){ if (o.cur) errNew += o.c; });
+  return {reps:reps.length, recs:recs.length, players:Object.keys(who).length, vers:vers, gs:gs, gf:gf, errN:errN, errs:errList.slice(0, 5), errKinds:errList.length, errNew:errNew, newestV:newest ? newest.v : null, capped:state.rp.rows.length >= REP_LIMIT && oldest > cut, oldest:oldest};
 }
 function vHealthView(main){
   if (state.auth.kind !== 'google' || !isAdminEmail(state.auth.email)) return;
@@ -1684,9 +1748,16 @@ function vHealthView(main){
     var h = hvCalc(Date.now());
     head.push(el('button', {type:'button', class:'btn', id:'btnHvRefresh', onclick:function(){ rp.status = 'idle'; render(); }}, 'REFRESH'));
     add(box, [el('div', {class:'hvhead'}, head),
-      el('div', {id:'hvCards'}, cards([['PLAYERS (PHONES OR ACCOUNTS)', String(h.players)], ['GAMES FINISHED (OF ' + h.gs + ' STARTED)', String(h.gf)], ['ERRORS', String(h.errN)], ['REPORTS', String(h.reps)]])),
+      el('div', {id:'hvCards'}, cards([['PLAYERS (PHONES OR ACCOUNTS)', String(h.players)], ['GAMES FINISHED (OF ' + h.gs + ' STARTED)', String(h.gf)], ['ERRORS', String(h.errN)], ['REPORTS', String(h.reps)]].concat(h.newestV && h.errKinds ? [['ERRORS IN THE NEWEST VERSION (V' + h.newestV + ')', String(h.errNew)]] : []))),
       el('p', {class:'note', id:'hvVers'}, 'VERSIONS IN USE (PLAYERS ON EACH): ' + (h.vers.length ? h.vers.map(function(x){ return 'V' + x.v + ' x' + x.n; }).join(', ') : 'NONE YET') + '.')]);
-    if (h.top.length) add(box, table([{h:'TIMES', n:true, v:function(r){ return r.c + 'x'; }}, {h:'VERSION', v:function(r){ return r.v; }}, {h:'TOP ERRORS', v:function(r){ return cut(r.msg, 120); }}], h.top, {id:'hvErrs'}));
+    if (h.errs.length){
+      var big = h.errs[0];
+      add(box, el('p', {class:'note', id:'hvErrNote'}, 'WHAT ERRORS ARE: THINGS THE GAME CAUGHT GOING WRONG ON A PHONE (A SCRIPT ERROR, A FAILED LOAD). EACH PHONE COUNTS THEM BETWEEN REPORTS; THE ' + h.errN + ' ABOVE ARE ADDED UP FROM THE ' + h.reps + ' REPORTS OF THE LAST ' + HV_DAYS + ' DAYS. THE BIGGEST IS ' + big.c + ' OF THEM, ON ' + big.phones + ' PHONE' + (big.phones === 1 ? '' : 'S') + ', FROM V' + big.v + '. ' +
+        (h.newestV ? h.errNew + ' ARE FROM THE NEWEST VERSION (V' + h.newestV + '); THE REST ARE FROM OLDER VERSIONS. ' : '') +
+        'ONE ERROR THAT KEEPS REPEATING ON ONE PHONE CAN MAKE THE NUMBER HUGE, SO LOOK AT THE PHONES COLUMN. AN ERROR MATTERS MOST WHEN IT IS IN THE NEWEST VERSION AND ON MORE THAN ONE PHONE.'));
+      add(box, table([{h:'TIMES', n:true, v:function(r){ return r.c + 'x'; }}, {h:'PHONES', n:true, v:function(r){ return String(r.phones); }}, {h:'VERSION', v:function(r){ return r.v; }}, {h:'NEWEST?', v:function(r){ return r.cur ? 'NEWEST' : 'OLDER'; }}, {h:'LAST SENT', hm:true, v:function(r){ return when(r.t, false); }}, {h:'TOP ERRORS', v:function(r){ return cut(r.msg, 160); }}], h.errs, {id:'hvErrs'}));
+      if (h.errKinds > h.errs.length) add(box, el('p', {class:'note', id:'hvErrMore'}, 'THE TOP ' + h.errs.length + ' OF ' + h.errKinds + ' DIFFERENT ERRORS. THE REPORTS TAB SHOWS THE REST, ONE REPORT AT A TIME.'));
+    }
     else add(box, el('p', {class:'note', id:'hvNoErr'}, h.reps ? 'NO ERRORS NAMED IN THE ' + h.reps + ' REPORTS.' : 'NO REPORTS IN THE LAST ' + HV_DAYS + ' DAYS.'));
     add(box, el('p', {class:'note', id:'hvNote'}, 'FROM THE ' + h.reps + ' REPORTS' + (state.rc.status === 'ok' ? ' AND ' + h.recs + ' PLAY DATA FILES' : '') + ' LOADED. ONLY PHONES THAT ARE SIGNED IN WITH SHARE PLAY DATA ON SEND ANYTHING, SO THESE ARE FLOORS.' +
       (h.capped ? ' CUT OFF: ONLY THE NEWEST ' + REP_LIMIT + ' REPORTS ARE LOADED (BACK TO ' + when(h.oldest, false) + '), SO THE WEEK MAY BE LARGER.' : '')));
@@ -1707,7 +1778,7 @@ function render(){
     ({reports:vReports, recs:vRecs, balance:vBalance, leagues:vLeagues, health:vHealth})[state.tab](main);
   }
   if (LIB_ONLY) document.getElementById('foot').textContent = 'Pixel Pigskin LIBRARY (working copy) v' + ADMIN_VERSION + '. Nothing is sent or saved except the files you save.';
-  else document.getElementById('foot').textContent = 'Pixel Pigskin ADMIN v' + ADMIN_VERSION + '. Look only. Reads by this page: ' + state.reads + '.';
+  else document.getElementById('foot').textContent = 'Pixel Pigskin ADMIN v' + ADMIN_VERSION + '. Looks, downloads, and clears only what you confirm. Reads by this page: ' + state.reads + '.';
 }
 render();
 restoreSignIn();
