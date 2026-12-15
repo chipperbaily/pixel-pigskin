@@ -141,7 +141,7 @@ function dfoKick(type){
 function dfoOver(){
  const D=G.dfo,s=D.st;G.mode='over';updCtl();show(null);try{recGameEnd()}catch(e){}try{pdaEnd()}catch(e){}
  const ypp=s.plays?(s.yds/s.plays).toFixed(1):'0.0',o=G.opp;
- $('post').innerHTML=`<div class="sm">${sc(`DEFENSE ONLY (TEST) - DOES NOT COUNT`)}</div><h1 style="font-size:1.6em">${sc(`THEY SCORED ${G.op}`)}</h1>
+ $('post').innerHTML=`<div class="sm">${sc(`DEFENSE ONLY (TEST) · DOES NOT COUNT`)}</div><h1 style="font-size:1.6em">${sc(`THEY SCORED ${G.op}`)}</h1>
   <div class="sm">${sc(`${hmEsc(tn(S.name.slice(0,12)))} DEFENSE VS ${hmEsc(tn(o.name.slice(0,12)))} OFFENSE - LEVEL ${DIFF()}`)}</div>
   <p>${sc(`POINTS ALLOWED ${G.op} - STOPS ${s.stops} OF ${s.poss}`)}</p>
   <p>${sc(`SACKS ${s.sacks} - INTERCEPTIONS ${s.ints} - FUMBLES ${s.fum} - TACKLES BY YOUR DEFENDER ${s.tkl}`)}</p>

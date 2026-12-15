@@ -15,7 +15,6 @@ function hbNext(){
  const o=nextOpp();return{name:o.name,col:COLORS[o.ci].c,cobj:COLORS[o.ci],off:o.off,def:o.def,home:homeOf(o)}}
 /* v2.42: a team colour used as TEXT is lifted toward white until it reads on the dark card (4.6:1); a few violet and blue colours were too dark */
 const hbInk=c=>{try{const lt=document.documentElement.classList.contains('lt'),bg=lt?'#efe9dc':'#1c2a4a';if(cRat(c,bg)>=4.6)return c;const[r,g,b]=hexRGB(hx6(c));for(let t=.1;t<=1.01;t+=.1){const s='#'+[r,g,b].map(v=>Math.round(lt?v*(1-t)+27*t:v+(255-v)*t).toString(16).padStart(2,'0')).join('');if(cRat(s,bg)>=4.6)return s}}catch(e){}return document.documentElement.classList.contains('lt')?'#1b2236':'#ffffff'}; /* v2.47: in the LIGHT theme the team colour is darkened toward ink until it reads on paper (4.6:1) */
-const hbMatch=(who,col,off,def)=>`<div class="hbm1"><h4 style="color:${hbInk(col)}">${who}</h4><div class="up"><b>OFFENSE</b>${pips(off)}</div><div class="up"><b>DEFENSE</b>${pips(def)}</div></div>`;
 /* ----- v2.48 the hub's top card is a game-day poster: my team left, theirs right, a small player figure each in his own uniform (the locker-room figure, facing each other) on a band of the team color, a big VS between. ----- */
 function hbUni(side,o){try{
  if(side==='me')return S.lg?(lgUni(S.lg.teams[S.lg.me])||defaultUni(S.lg.teams[S.lg.me].col)):(S.uni||defaultUni(myC()));
@@ -28,12 +27,11 @@ function hbPool(k){try{const mine=k==='off'?hbOff():S.r.def,L=S.lg?LG():null;
  const a=(S.sched||[]).concat(S.po||[]).map(o=>o&&o[k]).filter(v=>v!=null);a.push(mine);return a}catch(e){return[]}}
 const hbW=(v,k)=>{try{return rtWord(stdR1(v),hbPool(k).map(x=>stdR1(x)))}catch(e){return''}};
 const hbRtInfo=()=>`<div class="stw hbri"><div class="row"><span class="sm">${lvCoach()?'Ratings are out of 10':'Stars compare the teams in this league'}</span><button type="button" class="stI" aria-expanded="false" aria-label="More about offense and defense"><i>i</i></button></div><div class="sm spdn stfull" hidden>Offense comes from your QB, receivers, run game and line. Defense from your defenders. Upgrades and player growth raise them.</div></div>`;
-const hbDeep=c=>{try{return(c&&c.d)||'#223'}catch(e){return'#223'}};
 function hbHub(){try{autoUpSpend()}catch(e){}   /* v3.41: UPGRADES AUTO (a setting) */
  if(S.lnk&&S.over)return lnWaitHub();   /* v2.33: a linked league whose season is over for my team */
  const L=S.lg?LG():null,cf=L?lgCfg(L):null,po=S.phase==='playoff',o=hbNext(),r=L?L.rec[L.me]:S,mc=myC().c,n=hbBuy();
  const sub=L?`${L.name} - SEASON ${S.season}${S.champs?' - TITLES '+S.champs:''}`:`SEASON ${S.season}${S.champs?' - TITLES '+S.champs:''}`;
- const rank=L&&!po&&S.week?' - '+lgRank(L.me)+' IN '+lgGrp(L,L.teams[L.me]):'';
+ const rank=L&&!po&&S.week?' · '+lgRank(L.me)+' IN '+lgGrp(L,L.teams[L.me]):'';
  const label=L?lgLabel():nextLabel();
  const kind=L?(po?(cf.id==='COL'||cf.one?'PLAYOFF':L.teams[o.id].conf===L.teams[L.me].conf?'CONFERENCE':'INTERCONFERENCE'):lgKind(L.me,o.id)):'',oRec=L?`${po?'SEED '+L.seed[o.id]+' - ':''}${hbRec(L.rec[o.id])}`:'';
  const row=(go,name,txt,bdg,good)=>`<button type="button" class="btn alt hbli" data-go="${go}"><span class="hbln"><b>${name}</b><small>${sc(`${txt}`)}</small></span>${bdg?`<i class="hbbd${good?' good':''}">${bdg}</i>`:''}<span class="hbgo" aria-hidden="true">&gt;</span></button>`;
@@ -47,7 +45,7 @@ function hbHub(){try{autoUpSpend()}catch(e){}   /* v3.41: UPGRADES AUTO (a setti
  ${foHub(o,L)}<div class="pbd">${hbSide('me',(L?lgRkT(L.me):'')+S.name,myC(),'RECORD '+hbRec(r),rank?rank.slice(3):'',hbOff(),S.r.def,hbW(hbOff(),'off'),hbW(S.r.def,'def'))}<div class="pvs" aria-label="versus">VS</div>${hbSide('op',(L?lgRkT(o.id):'')+o.name,o.cobj,L?'RECORD '+oRec:'OPPONENT','',o.off,o.def,hbW(o.off,'off'),hbW(o.def,'def'))}</div>${hbRtInfo()}
  <div class="pxt">${persHubOK()?`<div class="row" style="margin-top:.9em">${persBtn('cl')}</div>${scoutHtml(persRec(persCur('cl')))}`:scoutHtml(L||S.std?styTeam(o.id,1):null)}
  ${S.std?stdOppLine(o):''}${dsHubLine(o)}${hurt?`<div class="sm hbinj">${sc(hurt)}</div>`:''}
- <div class="row lvrow"><button type="button" class="btn xs alt lvgo" data-lvgo="1">Level: ${hmEsc(lvNext())}</button></div><p style="margin-top:.6em">${sc(`${S.last?(/^SEASON \d+ · NO AGING/.test(S.last)?'':'LAST: ')+S.last:'FIRST GAME OF THE SEASON'}`)}</p>${upNoteHub()}${styUpNote()}${pbNoteHub()}</div></div>
+ <div class="row lvrow"><button type="button" class="btn xs alt lvgo" data-lvgo="1">Level: ${hmEsc(lvNext())}</button></div><p style="margin-top:.6em">${sc(`${S.last&&!/^SEASON \d+ · NO AGING/.test(S.last)?'LAST: '+S.last:S.last?'':'FIRST GAME OF THE SEASON'}`)}</p>${upNoteHub()}${styUpNote()}${pbNoteHub()}</div></div>
  ${gsLine2()}${S.lnk?lnPanel():''}
  ${S.std?rrDraftDay()+rrYours():''}</div><div class="hbc2"><div class="card hbw"><h3>TO DO</h3><div class="hbtd">${todo.join('')}</div></div>${dv}</div></div>
  <div class="abar" role="group" aria-label="Game actions">${hbBar(L)}</div>`}
@@ -74,7 +72,7 @@ function hbDiv(L){const t=L.teams[L.me],cf=lgCfg(L),ids=lgOrder(lgDivIds(t.conf,
 /* v2.71 B14: one row for each rating: its name, the one-line explanation, the bar and the number (3.5/10) on the left, the +N button on the right (44 px tall; a word when it cannot be bought) */
 const upRw=(name,desc,v,btn)=>`<div class="uprw"><div class="upl"><b>${name}</b>${desc?`<span class="sm upe">${desc}</span>`:''}<span class="upb">${pips(v)}<span class="sm upn">${stdR1(v)}/10</span></span></div>${btn}</div>`;
 /* v4.57 (#135): UPGRADES on AUTO = one card (what the coach spent) and a small MANAGE UPGRADES link; the full store shows on MANUAL or after the link */
-function upAutoCard(){const sp=S.aup?`Spent ${S.aupC|0} credits: ${S.aup}.`:`Saving ${S.credits|0} credits for the next upgrade.`;   /* casual-words.md */
+function upAutoCard(){const sp=S.aup?`Your coach spent ${S.aupC|0} credits on: ${S.aup}.`:`Saving ${S.credits|0} credits for the next upgrade.`;   /* casual-words.md */
  return`<div class="card hbw upauto"><h3>YOUR COACH HANDLED UPGRADES</h3><p class="sm upac">${hmEsc(sp)}</p>${UPASK?`<p class="sm upac">You'll spend credits yourself from now on.</p><div class="row"><button type="button" class="btn xs" data-upm="2">OK</button><button type="button" class="btn xs alt" data-upm="0">CANCEL</button></div>`:`<button type="button" class="lnk upml" data-upm="1">MANAGE UPGRADES</button>`}</div>`}
 let UPASK=false;
 function openCoach(){
@@ -82,7 +80,7 @@ function openCoach(){
  const n=hbBuy(),o=ensureRo();
  $('coach').innerHTML=`<div class="stw hbri hbup"><div class="row"><span class="sm hbcr">${sc(`CREDITS ${S.credits}. ${n?n+' UPGRADE'+(n>1?'S':'')+' COST '+S.credits+' OR LESS.':S.credits?'NOT ENOUGH CREDITS FOR ANOTHER UPGRADE.':'NO CREDITS LEFT.'}`)}</span><button type="button" class="stI" aria-expanded="false" aria-label="More about credits and upgrades"><i>i</i></button></div><div class="stfull" hidden><div class="sm hbcr">${sc(`EARN MORE AFTER EVERY GAME. ${styHidden('upmath')?'HIGHER RATINGS COST MORE.':`COST IS THE RATING x ${upNew()?upNew().up.mul:0.7}, ROUNDED UP.`}`)}</div><div class="sm hbcr crearn">${hmEsc(crEarnLine())}</div><div class="sm hbcr">${sc(`PULL FAR AHEAD OF THE LEAGUE AND OPPONENTS PLAY A LITTLE TOUGHER, SO GAMES STAY CLOSE.`)}</div>${S.std&&S.std.dp==='full'?`<div class="sm hbnt">${sc('FULL LEAGUE: CREDITS GO TO YOUR STARTERS ONLY. IF YOU MOVE AN UPGRADED STARTER DOWN THE DEPTH CHART, THE CREDITS YOU SPENT ON HIM HELP NOBODY.')}</div>`:''}</div></div>
  <div class="upg"><div class="card hbw"><h3>TEAM RATINGS</h3>${RK.map(k=>{const v=S.r[k],mx=v>=10,c=upCost(v,upUnit(k));return upRw(HB_BL[k][0],sc(`${HB_BL[k][1]}`),v,`<button class="btn xs alt buy" data-up="${k}" ${mx||S.credits<c?'disabled':''}>${mx?'MAX':S.credits<c?'NEED '+c:'<b class="gn">COST '+c+'</b>'}</button>`)}).join('')}</div>
- <div class="card hbw"><h3>PLAYERS</h3>${ROS_DEF().map(c=>`<div class="hbu"><div class="hbl"><b>${c.h} - ${hmEsc(c.who||'')}</b></div>${c.st.map(([p,l,d])=>{const v=roGet(o,p),mx=v>=10;return upRw(l,sc(`${d(v)}`),v,`<button class="btn xs alt buy" data-ru="${p}" ${mx||S.credits<upCost(v)?'disabled':''}>${mx?'MAX':S.credits<upCost(v)?'NEED '+upCost(v):'<b class="gn">COST '+upCost(v)+'</b>'}</button>`)}).join('')}</div>`).join('')}</div></div>`;
+ <div class="card hbw"><h3>PLAYERS</h3>${ROS_DEF().map(c=>`<div class="hbu"><div class="hbl"><b>${c.h} · ${hmEsc(c.who||'')}</b></div>${c.st.map(([p,l,d])=>{const v=roGet(o,p),mx=v>=10;return upRw(l,sc(`${d(v)}`),v,`<button class="btn xs alt buy" data-ru="${p}" ${mx||S.credits<upCost(v)?'disabled':''}>${mx?'MAX':S.credits<upCost(v)?'NEED '+upCost(v):'<b class="gn">COST '+upCost(v)+'</b>'}</button>`)}).join('')}</div>`).join('')}</div></div>`;
  show('coach')}
 $('coach').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let sel=null;
  if(d.upm){UPASK=d.upm==='1';if(d.upm==='2'){try{STY_IO.up[1]('MANUAL')}catch(x){}}openCoach();return}   /* MANAGE UPGRADES: confirm, then UPGRADES = MANUAL */

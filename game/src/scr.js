@@ -4,16 +4,16 @@
 function endGameShow(d){const{win,tie,gm,go}=d;try{if(win&&!(G&&G.trn))musFan(d.title?'champ':'win')}catch(e){}   /* v4.20: the win / title fanfare (mus.js) */
    /* v3.90: was the screen half of endGame (p3.js), same order */
  if(d.exh){const st=G.st,o=G.opp;
-  $('post').innerHTML=`<div class="sm">${sc(`QUICK PLAY - DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
+  $('post').innerHTML=`<div class="sm">${sc(`QUICK PLAY · DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
   <div style="font-size:1.4em">${hmEsc(S.name)} ${G.me} - ${G.op} ${hmEsc(o.name)}</div>
-  <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS - RUSHING ${st.ryd} YDS - TURNOVERS ${st.to}`)}</p>${(p=>p?`<p class="awpog">${hmEsc(p)}</p>`:'')(awPog())}
+  <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS · RUSHING ${st.ryd} YDS · TURNOVERS ${st.to}`)}</p>${(p=>p?`<p class="awpog">${hmEsc(p)}</p>`:'')(awPog())}
   <div class="row"><button class="btn alt" id="bBox">BOX SCORE</button><button class="btn" id="bAgain">REMATCH</button><button class="btn xs alt" id="bPostGo">BACK</button></div>`;
   $('bBox').onclick=()=>{$('half').innerHTML=boxHTML(true)+'<div class="row"><button class="btn" id="bBoxBack">BACK</button></div>';show('half');$('bBoxBack').onclick=()=>show('post')};
   $('bAgain').onclick=()=>{EXH={o,home:G.home,first:G.first==='me'?'opp':'me',psty:G.psty||null};startGame()}; /* v2.40: REMATCH = same teams, site and opponent record; the other team gets the opening kick */$('bPostGo').onclick=()=>{if(S&&S.sbx)xhLeave();else renderHub()};cnPost(win);recPost();hlPost();pdaPost();show('post');return}   /* v3.96: the COACH'S NOTE card (also after exhibitions and DEFENSE ONLY) */
  const{pt,lbl,cr,crW,pog,title,bxk}=d,st=G.st;
  $('post').innerHTML=`<div class="sm">${sc(`${lbl}`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
  <div style="font-size:1.4em">${S.name} ${gm} - ${go} ${G.opp.name}</div>${pt?`<p id="ptie">${sc(`TIED ${G.me}-${G.op} AFTER OVERTIME. ${pt.reg?'THIS LEAGUE HAS NO TIES':'A PLAYOFF GAME NEEDS A WINNER'}, SO THE LEAGUE ADDS 3 POINTS FOR ONE TEAM, CHOSEN AT RANDOM: ${pt.me?'THE 3 POINTS WENT TO YOUR TEAM.':'THE 3 POINTS WENT TO THE OTHER TEAM.'}`)}</p>`:''}
- <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS - RUSHING ${st.ryd} YDS - TURNOVERS ${st.to}`)}</p>
+ <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS · RUSHING ${st.ryd} YDS · TURNOVERS ${st.to}`)}</p>
  ${awPostHtml(pog)}<p style="color:#ffd400">${sc(`+${cr} CREDITS EARNED`)+hmEsc(crW.toUpperCase())}</p>${fgPost()}<div class="row"><button class="btn alt" id="bBox">BOX SCORE</button>${awOn()?'<button class="btn alt" data-aws="game">SHARE</button>':''}<button class="btn" id="bPostGo">${S.over?'CONTINUE':'NEXT GAME'}</button></div>`;
  $('bBox').onclick=()=>{$('half').innerHTML=boxHTML(true)+'<div class="row"><button class="btn" id="bBoxBack">BACK</button></div>';show('half');$('bBoxBack').onclick=()=>show('post')};
  $('bPostGo').onclick=()=>{if(S.over)showSeasonEnd();else renderHub()};

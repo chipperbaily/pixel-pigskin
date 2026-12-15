@@ -312,7 +312,7 @@ function olFin(why){
  const d=OL.room,st=d&&d.st;let h='';
  if(st){const me=OL.seat,mh=me==='h',a=mh?st.h:st.g,b=mh?st.g:st.h,win=a>b,tie=a===b,left=!!OL.left;
   const qa=mh?st.qh:st.qg,qb=mh?st.qg:st.qh,nq=st.ot?5:4,qn=['Q1','Q2','Q3','Q4','OT'].slice(0,nq);
-  h=`<div class="sm">${sc(`PLAY A FRIEND - DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${left?'GAME OVER':win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}</h1>
+  h=`<div class="sm">${sc(`PLAY A FRIEND · DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${left?'GAME OVER':win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}</h1>
   <div style="font-size:1.4em">${hmEsc(olTeam(me).name)} ${a} - ${b} ${hmEsc(olTeam(olO()).name)}</div>
   <div class="dv" style="width:100%;max-width:34em"><table><tr><td></td>${qn.map(q=>`<td>${q}</td>`).join('')}<td>T</td></tr><tr class="me"><td>${hmEsc(String(abbr(olTeam(me).name)).toUpperCase())}</td>${qn.map((q,i)=>`<td>${(qa||[])[i]||0}</td>`).join('')}<td><b>${a}</b></td></tr><tr><td>${hmEsc(String(abbr(olTeam(olO()).name)).toUpperCase())}</td>${qn.map((q,i)=>`<td>${(qb||[])[i]||0}</td>`).join('')}<td><b>${b}</b></td></tr></table></div>`}
  else h=`<div class="sm">${sc(`PLAY A FRIEND`)}</div><h1 class="mh">GAME OVER</h1>`;
@@ -527,7 +527,6 @@ function lvGhost(){
  g.defs=[...g.dl,...g.lb,...g.db];g.play={phase:'lv'};g.mode='live';g.lv=1;g.lvr=G;g.hold=false;g.rev=null;g.lvPre=false;g.bp={x:G.los,y:20,z:0};g.clock=G.clock;return g}
 const lvEnts=g=>[...g.ol,g.qb,...g.recs,...g.dl,...g.lb,...g.db];
 /* t2: the tag is no longer the live view's; it follows the link (lkTagSync below) */
-const lvTag=()=>lkTagSync();
 function lvStart(){
  if(LV.on||!G||!G.online||!OL.on||!LV.snaps.length)return;
  olLog('LIVE VIEW','START SNAP '+LV.s);LV.real=G;LV.g=lvGhost();LV.on=true;LV.f=null;LV.drawnAt=0;LV.holdAt=0;LV.pre=false;LV.preF=false;LV.bn=null;LV.bnEnd=0;

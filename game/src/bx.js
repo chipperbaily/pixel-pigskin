@@ -98,7 +98,6 @@ function bxCsOf(s){const m={};try{const t=s.std.teams[s.stm|0];t.ro.forEach(p=>{
 function bxCsPut(s,m){try{if(!m)return;const t=s.std.teams[s.stm|0];t.ro.forEach(p=>{const c=m[String(p.id)];if(c)p.cs=c.slice()})}catch(e){}}
 /* ----- screens ----- */
 const bxN=v=>v<0?'-':String(v);
-const bxPct=(a,b)=>b>0?Math.round(a/b*100)+'%':'-';
 function bxWkName(r){const w=r[1];return glWkName([r[0],w>=100?-(w-100+1):w+1],true)}
 /* the line of one player or total, for the card: only what he has */
 function bxLine(v,ps){

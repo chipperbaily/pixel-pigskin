@@ -25,7 +25,7 @@ function xoRow(p,o){o=o||{};
  const tag=o.tag?`<i class="rrout xotag">${o.tag}</i>`:'';
  return`<button type="button" class="rrw${o.sel?' sel':''}${o.dis?' xodis':''}" ${o.attr}="${hmEsc(p.id)}"${o.dis?' aria-disabled="true"':''}${o.pressed!=null?` aria-pressed="${o.pressed}"`:''}><span class="rrp">${p.ps}</span><span class="rrm"><b class="rrn">${hmEsc(p.nm)}</b><small>${sc(`AGE ${p.ag|0}${o.hint?' - '+o.hint:''}`)}</small><span class="rrx">${xoStars(p)}${tag}</span></span><span class="rro"><b>${stdR1(stdOv(p)).toFixed(1)}</b></span></button>`}
 const xoSteps=cur=>`<div class="sm xost">${sc(XO_STEPS.map(([k,l])=>k===cur?'['+l+']':l).join(' &gt; '))}</div>`;
-const xoHead=(cur,title)=>`<h1 class="mh">${sc(title)}</h1><div class="sm">${sc(`${hmEsc(S.std.nm)} - SEASON ${S.xo&&S.xo.sn?S.xo.sn:S.std.ssn} OFFSEASON - ${hmEsc(S.name)}`)}</div>${xoSteps(cur)}`;
+const xoHead=(cur,title)=>`<h1 class="mh">${sc(title)}</h1><div class="sm">${sc(`${hmEsc(S.std.nm)} · SEASON ${S.xo&&S.xo.sn?S.xo.sn:S.std.ssn} OFFSEASON · ${hmEsc(S.name)}`)}</div>${xoSteps(cur)}`;
 const xoBar=h=>`<div class="abar">${h}</div>`;
 const xoRoster='<button class="btn alt" data-xa="roster">MY ROSTER</button>';
 /* ----- the offseason opens (NEXT SEASON on the season-end screen of a Full league) ----- */
@@ -73,7 +73,7 @@ function xoDraw(){
  let h;try{h=body()}catch(e){h=`<h1 class="mh">OFFSEASON</h1><p class="sm">${sc('SOMETHING WENT WRONG DRAWING THIS SCREEN. YOUR LEAGUE IS SAVED. GO BACK AND OPEN IT AGAIN.')}</p>`;console.error(e)}
  const o=$('ofs'),keep=o.scrollTop;o.innerHTML=h;show('ofs');o.scrollTop=x.keepTop?keep:0;x.keepTop=false}
 function xoRet(){
- const R=S.xo.ret,mine=R.mine,sl=a=>a.map(q=>`<div class="rry"><b class="rryh">${q[0]}</b><span class="rryl"><b>${hmEsc(q[1])}</b> - ${sc(`AGE ${q[2]} - RATING ${q[3].toFixed(1)}${q[4]?' - A STARTER':' - A BACKUP'}`)}</span></div>`).join('');
+ const R=S.xo.ret,mine=R.mine,sl=a=>a.map(q=>`<div class="rry"><b class="rryh">${q[0]}</b><span class="rryl"><b>${hmEsc(q[1])}</b> · ${sc(`AGE ${q[2]} · RATING ${q[3].toFixed(1)}${q[4]?' - A STARTER':' - A BACKUP'}`)}</span></div>`).join('');
  const ups=R.ups.length?`<div class="card hbw rrcard"><h3>BACKUPS MOVE UP</h3>${R.ups.map(q=>`<div class="rry"><b class="rryh">${q[0]}</b><span class="rryl"><b>${hmEsc(q[1])}</b> - ${sc(`NOW A STARTER - RATING ${q[2].toFixed(1)}`)}</span></div>`).join('')}</div>`:'';
  const all=R.top.length?`<div class="card hbw"><h3>AROUND THE LEAGUE</h3><div class="sm">${sc(`${R.n} PLAYERS RETIRED IN ALL. THE BEST OF THEM:`)}</div>${R.top.map(q=>`<div class="rry"><b class="rryh">${q[1]}</b><span class="rryl"><b>${hmEsc(q[2])}</b> - ${sc(`${hmEsc(xoNm(q[0]))} - AGE ${q[3]} - RATING ${stdR1(q[4]).toFixed(1)}`)}</span></div>`).join('')}</div>`:'';
  return xoHead('ret','RETIREMENTS')+`<div class="card hbw ${mine.length?'rrhurt':'rrcard'}"><h3>YOUR TEAM</h3>${mine.length?sl(mine):`<div class="sm">${sc('NOBODY ON YOUR TEAM RETIRED.')}</div>`}</div>${ups}${all}

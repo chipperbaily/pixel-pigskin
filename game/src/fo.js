@@ -39,7 +39,7 @@ function foPlay(){foDress();startGame()}
 const foSel=T=>T.kind==='lg'?(T.t.wd?T.t.wd.sel:foSelDef(T.t,T.away)):(XH.ul[T.key]||foSelDef(T.t,T.away));
 const foTU=T=>T.kind==='cl'?(typeof T.u==='function'?T.u():T.u):T.kind==='xh'?foUni(T.t,T.away,XH.ul[T.key]):foUni(T.t,T.away);
 function foWear(T){try{if(T.kind==='cl')return '';const wd=foWd(T.t),sel=foSel(T),u=czUnis(wd).find(u=>CZ_C.every(([k])=>sel[k]===Math.min(u.i,wd[k].length-1)));return u?u.n:'MIXED'}catch(e){return ''}}
-const foSub=(T,short)=>short?(T.role?T.role+' - ':'')+foWear(T):(T.role?T.role+' - ':'')+(T.kind==='cl'?'':foWear(T));
+const foSub=(T,short)=>short?(T.role?T.role+' · ':'')+foWear(T):(T.role?T.role+' · ':'')+(T.kind==='cl'?'':foWear(T));
 const foAria=T=>T.name+', '+(T.role?T.role.toLowerCase()+', ':'')+(T.kind==='cl'?'':foWear(T).toLowerCase()+' uniform, tap to change');   /* v2.71: the long text is for screen readers only */
 /* ----- markup: the picture, with two halves that are buttons (tap = the sheet) or plain names; id names the registry entry that gives the picture its teams ----- */
 function foHtml(id,a,b,tap){
@@ -71,7 +71,7 @@ function foHomeHtml(){FO.reg.home={a:{kind:'cl',u:()=>foHomeU()[0]},b:{kind:'cl'
 /* ----- NEXT GAME: my team and the next opponent in the picture; in a league each half opens the sheet ----- */
 function foHub(o,L){
  if(L){const t=L.teams[L.me],ot=L.teams[o.id],away=o.home===false;try{foDressT(t,away);foDressT(ot,!away)}catch(e){}   /* v3.37: the picture and the labels follow the schedule (home or away) */
-  return foHtml('next',{kind:'lg',t,away,name:t.name,role:'YOU',who:'YOUR TEAM.',sub:L.name+' - '+hbRec(L.rec[L.me])},{kind:'lg',t:ot,away:!away,name:o.name,role:hbRec(L.rec[o.id]),who:'OPPONENT.',sub:L.name+' - '+hbRec(L.rec[o.id])},true)}
+  return foHtml('next',{kind:'lg',t,away,name:t.name,role:'YOU',who:'YOUR TEAM.',sub:L.name+' · '+hbRec(L.rec[L.me])},{kind:'lg',t:ot,away:!away,name:o.name,role:hbRec(L.rec[o.id]),who:'OPPONENT.',sub:L.name+' · '+hbRec(L.rec[o.id])},true)}
  return foHtml('next',{kind:'cl',name:S.name,role:'YOU',u:()=>hbUni('me',o)||defaultUni(myC())},{kind:'cl',name:o.name,role:'OPPONENT',u:()=>hbUni('op',o)||defaultUni(o.cobj,true)},false)}
 /* ----- the sheet ----- */
 const FO_FOC='button,input,[tabindex]:not([tabindex="-1"])';
@@ -128,7 +128,7 @@ function foSimShow(o,win,tie,mp,op,cr,lbl){
  const L=S.lg,t=L.teams[L.me],ot=L.teams[o.id],r=L.rec[L.me],away=o.home===false,card=(x,n,s,w)=>`<div class="fsc" style="${hsVars(x.col)}"><b>${hmEsc(n)}</b><span class="big">${s}</span></div>`,po=S.phase==='playoff'&&!!lbl;   /* v3.37: no WIN badge on a card (it read as if the opponent's card was yours); the big word is MY result */
  const place=S.phase==='reg'&&!S.over&&S.week?lgRank(L.me)+' IN '+lgGrp(L,t):'';
  FO.reg.sim={a:{kind:'cl',u:()=>foUni(t,away)},b:{kind:'cl',u:()=>foUni(ot,!away)}};
- $('post').innerHTML=`<div class="fsim"><div class="sm">${sc(`${lbl} - SIM GAME - FINAL`)}</div><h1 class="fsh ${win?'fw':tie?'ft':'fl'}">${win?'WIN':tie?'TIE':'LOSS'}</h1><div class="sm">${sc(`${hmEsc(S.name)} ${mp} - ${op}`)}</div>
+ $('post').innerHTML=`<div class="fsim"><div class="sm">${sc(`${lbl} · SIM GAME · FINAL`)}</div><h1 class="fsh ${win?'fw':tie?'ft':'fl'}">${win?'WIN':tie?'TIE':'LOSS'}</h1><div class="sm">${sc(`${hmEsc(S.name)} ${mp} - ${op}`)}</div>
  <div class="fscs">${card(t,S.name,mp,win)}${card(ot,o.name,op,!win&&!tie)}</div>
  <div class="fop fosim" data-fo="sim" data-nb="1" aria-hidden="true"><canvas></canvas></div>
  ${(awNoteGame(o,mp,op,win,tie,''),awPostHtml(''))}

@@ -1,0 +1,8 @@
+# kit-sweep: retired classes, one per line (# starts a note). A replaced part's old class goes here in the same job that deletes its CSS;
+# kit-sweep.js fails if any screen still uses one.
+ofk   # v4.78 (#172 pass 2): the small CALL A PLAY card's name (the kit PLAY CARD replaced it in v4.76)
+oft   # v4.78: small card text block
+ofw   # v4.78: small card "why" line
+ofn   # v4.78: small card note
+ofl   # v4.78: small card label
+pcard # v4.78: the old play card name in the tap rule

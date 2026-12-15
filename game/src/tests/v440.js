@@ -36,7 +36,7 @@ const ctx=async(b,w,h,theme)=>{const c=await b.newContext({viewport:{width:w,hei
    o.ifirst=[...g.querySelectorAll('.crow')].filter(r=>{const i=r.querySelector('.stI'),l=r.querySelector('.stl');return i&&l&&Math.abs(i.getBoundingClientRect().top-l.getBoundingClientRect().top)>14}).length;
    pp.hsSetTab('call');await W(150);o.call=['dfx','ofx','rdp','dcall'].every(k=>g.querySelector('[data-sk="'+k+'"]'));return o});E.push(...errs);
   ok(r.sw<=360&&r.wide===0,'10: SETTINGS > DEVICE never wider than the screen at 360 px');
-  ok(r.railVis&&r.onCol==='rgb(255, 255, 255)','11: every category shows on the phone; the light theme\'s selected one is white text');
+  ok(r.railVis&&r.onCol==='rgb(27, 34, 54)','11: every category shows on the phone; the light theme\'s selected one is the kit look (ink text on paper, ink underline; v4.76: the kit light rules now apply)');
   ok(r.th===1&&r.th2==='dark','12: only one Theme choice is selected');
   ok(r.ifirst===0,'13: the (i) stays on the label\'s line');
   ok(r.note&&r.call,'14: "You can turn these off."; PLAY CALLING has both levels, DEFAULT CALL and DEFAULT PLAYBOOK');

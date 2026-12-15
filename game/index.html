@@ -103,20 +103,20 @@ h1.mh{font-size:1.5em}
 .dv.dvs,:is(#app.mn,.ovp) .dv.dvs{flex:none;overflow:visible;min-height:max-content} /* v2.46: the line score shows in full (it was squeezed to a bar 18 px tall) */
 .dv h4{font-size:1em;color:var(--c-y);font-weight:normal;margin-bottom:.4em}
 .dv table{width:100%;border-collapse:collapse;font-size:.9em}.dv td{padding:.25em .3em}.dv td:nth-child(n+2){text-align:right;color:#b8c4dc}
-.dv tr.czg2{display:grid;grid-template-columns:1fr 1fr;gap:.8em;width:100%;max-width:50em;align-items:start}
+
 .me{background:var(--c-line)}.dv tr.ld td:first-child{color:var(--c-y)}
 .tg{display:grid;grid-template-columns:1fr 1fr;gap:.3em}
 .tb{font:inherit;font-size:.8em;background:#0e1628;color:#fff;border:.15em solid #2b3a55;padding:.35em;text-align:left;cursor:pointer;display:flex;gap:.4em;align-items:center;min-width:0}
 .tb.on{border-color:#fff;background:#2b3a55}
 .tb i{width:.8em;height:.8em;flex:none;border:.15em solid}
-.czg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6em;width:100%;align-items:start}
+
 .card.cz{max-width:none;font-size:.7em}
-.cpg{display:grid;grid-template-columns:1fr 1fr;gap:.4em}
+
 .cp{display:flex;align-items:center;gap:.4em;font-size:.8em;color:#b8c4dc;cursor:pointer}
 .cp input{width:2.6em;height:2em;padding:0;border:.15em solid #000;background:none}
 select{font:inherit;font-size:.7em;padding:.4em;background:var(--c-row);color:#fff;border:.15em solid var(--c-line);max-width:16em}
 .card.cz input[type=text],.card.cz input:not([type]){font-size:.9em;padding:.35em;text-align:left}
-.czg2{display:grid;grid-template-columns:1fr 1fr;gap:.8em;width:100%;max-width:50em;align-items:start}
+
 .now{color:var(--c-y)}
 .win{color:var(--c-g)}.lose{color:#ff6b6b}
 /* v1.67 standings look */
@@ -135,7 +135,7 @@ html{background:var(--c-page)}
 #rp textarea{width:100%;font:inherit;font-size:.95em;line-height:1.5;background:var(--c-row);color:#fff;border:.15em solid var(--c-line);padding:.5em;resize:none;user-select:text;-webkit-user-select:text}
 #rp #rpout{font-size:.62em;line-height:1.55;color:#cfe0ff}
 #rp .row{justify-content:flex-start}
-#mrep .btn{opacity:.85}
+
 /* v1.84 game log and stats panel */
 #gl{align-items:center}
 .glw{width:100%;max-width:62em;display:flex;flex-direction:column;gap:.6em;align-items:center;text-align:left}
@@ -145,7 +145,7 @@ html{background:var(--c-page)}
 .glwide{width:100%;box-sizing:border-box}
 .xps{font-size:1.1em;line-height:1.5;display:flex;flex-direction:column;gap:.2em;text-align:center}.xps div{display:flex;justify-content:center;align-items:baseline;gap:.6em}.xps span{overflow-wrap:normal;word-break:normal}.xps b{color:#ffd400}
 .glt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}.glt .btn.xs{min-width:0;padding-left:.15em;padding-right:.15em;font-size:max(10px,.72em)}@media (max-width:399px){.glt{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* v3.37: all four STATS tabs on one row, or a tidy 2 x 2 */
-.gle{width:100%;box-sizing:border-box;text-align:center;font-size:.8em;padding:1em}
+
 .gltw{width:100%;overflow-x:auto}
 .glt{width:100%;border-collapse:collapse;font-size:.9em}
 .glt th{font-weight:normal;color:var(--c-y);text-align:right;padding:.25em .3em;white-space:nowrap}.glt th:first-child{text-align:left}
@@ -167,7 +167,7 @@ html{background:var(--c-page)}
 #hp .hpt h4,#menu .hpt h4{color:var(--c-y);margin:.9em 0 .2em;font-size:.9em}
 #menu .hpt{text-align:left;line-height:1.9;max-width:44em;margin:0 auto}
 #menu .hpt p{margin:.15em 0 .5em;font-size:.8em;line-height:1.8}
-#hp .hpbar{position:sticky;bottom:0;flex:none;width:100%;display:flex;justify-content:center;padding:.5em 0;background:var(--c-page)}
+
 #hp .hph{position:sticky;top:calc(-1*var(--s4));max-width:none!important;z-index:3;flex:none;align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin:calc(-1*var(--s4)) calc(-1*var(--s4)) var(--s3)!important;padding:var(--s3) var(--s4);background:var(--c-page);border-bottom:2px solid var(--c-line)} /* v2.46: CLOSE sits in the header, not over the text */
 #hp .hph .mh{margin:0}
 .stw{width:100%}.stg{width:100%}.stg .stt{text-align:left;color:var(--c-y);margin:.2em 0 0}#xp .stg .stt{text-align:center}
@@ -233,9 +233,9 @@ html{background:var(--c-page)}
 .hbt{font-size:1.1em;color:var(--c-y);line-height:1.4}.hbc{text-align:right}.hbc b{display:block;font-weight:normal;font-size:1.4em;color:var(--c-y)}
 .hbr{font-size:.75em}
 .card.hbn,.card.hbw{max-width:40em;width:100%;flex:none}
-.hbm{display:flex;gap:.8em;align-items:center;margin-top:.5em}.hbm1{flex:1}.hbm1 h4{font-size:.75em;margin-bottom:.2em}.hbm .vs{font-size:.7em;color:#8fa0c8}
-.hbm .up{margin:.3em 0;font-size:.7em}.hbm .up b{width:5.6em}
-.hbp{gap:.8em}.hbp .btn{min-width:9em}
+
+
+
 .hbu{margin:.7em 0}.hbl{display:flex;flex-direction:column;gap:.2em;margin-bottom:.15em}.hbl b{font-weight:normal;color:var(--c-y);font-size:.8em}.hbu .up{font-size:.8em}
 /* ===== v2.05 UI step 5: the hub is NEXT GAME (TO DO rows, my division) and UPGRADES is one screen. Tokens only: 10 px text, --tp taps, 8 px gaps. ===== */
 .hbtd{display:flex;flex-direction:column;gap:var(--s2);width:100%}
@@ -306,9 +306,9 @@ html{background:var(--c-page)}
 :is(#app.mn,.ovp) .sm{font-size:var(--t1)!important}
 :is(#app.mn,.ovp) .cp input{width:var(--tp);height:var(--tp)}
 :is(#app.mn .screen,.ovp)>*{max-width:100%}
-:is(#app.mn,.ovp) .czg,:is(#app.mn,.ovp) .czg2,:is(#app.mn,.ovp) .rpg,:is(#app.mn,.ovp) .dvg{grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr))}
+:is(#app.mn,.ovp) .rpg,:is(#app.mn,.ovp) .dvg{grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr))}
 :is(#app.mn,.ovp) .up b{width:auto!important;min-width:6.5em;flex:none}
-:is(#app.mn,.ovp) .hbm{flex-wrap:wrap}:is(#app.mn,.ovp) .hbm1{flex:1 1 14em;min-width:0}
+
 :is(#app.mn,.ovp) .up{flex-wrap:wrap}
 :is(#app.mn,.ovp) .btn *{font-size:inherit}
 :is(#app.mn,.ovp) select,:is(#app.mn,.ovp) input,:is(#app.mn,.ovp) textarea{font-size:var(--t1)}
@@ -368,7 +368,7 @@ html{background:var(--c-page)}
 
 :is(#app.mn,.ovp) .hbu .up>.sm{width:auto!important;min-width:4.4em} /* v2.01: the 4/10 count was 36 px wide and ran under the +3 button */
 #dcs .dcgc{grid-template-columns:repeat(auto-fill,minmax(264px,1fr))}
-#dcs .btn.dcc .dcv{width:240px;height:256px;image-rendering:pixelated;flex:none;display:block}
+
 @media (orientation:landscape) and (max-height:520px){#dcs .dcgc{grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}}
 
 /* ===== v2.03 UI step 3: LEAGUE (#stand) and BOOK (#book) as shell screens. They use the game's tokens and the shell's colours; each scrolls inside its own content area while the nav and the sub-tab strip stay put. Table columns appear as the table's CONTAINER gets wider (container queries), not by device. ===== */
@@ -412,8 +412,8 @@ html{background:var(--c-page)}
 .dckey ul{margin:0;padding-left:1.2em}.dckey[hidden]{display:none}
 .dckw{display:flex;justify-content:flex-end;width:100%}
 /* BOOK */
-.bktool{flex:none;display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:flex-end}
-.bktool .btn{min-height:var(--tp);font-size:var(--t1)}.bktool .btn.on{background:#fff;color:#10142a}
+
+
 .bkscroll{flex:1;min-height:0;overflow:auto;padding:2px 2px var(--s4);display:flex;flex-direction:column;gap:var(--s3);-webkit-overflow-scrolling:touch}
 .bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:var(--s2)}
 .bkc{display:flex;flex-direction:column;align-items:center;gap:var(--s1);padding:var(--s2);min-height:var(--tp);min-width:0;border:2px solid var(--c-line);box-shadow:none;background:var(--c-row);font-size:var(--t0);line-height:1.3;word-break:break-word}
@@ -424,14 +424,14 @@ html{background:var(--c-page)}
 .bkbar .btn{min-height:var(--tp);font-size:var(--t1);flex:none}.bkab{display:flex;flex-wrap:wrap;gap:var(--s2);margin-left:auto}.bkbar .sm{color:var(--c-y,#ffd400)}
 .bkn{color:var(--c-y);font-size:var(--t1);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkn.dim{color:var(--nmu,var(--c-mut))}
 .bkdef h4{margin:var(--s3) 0 var(--s2);font:inherit;font-size:var(--t1);color:var(--c-y);letter-spacing:.06em}.bkdef h4:first-child{margin-top:0}
-.bkdg{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+
 .bkd{display:flex;flex-direction:column;align-items:center;gap:var(--s1);padding:var(--s2);background:var(--c-row);border:2px solid var(--c-line);font-size:var(--t0);line-height:1.35;text-align:center;min-width:0;word-break:break-word}
 .bkd b{font-weight:normal;color:#fff;font-size:var(--t1)}.bkd span{color:var(--nmu,var(--c-mut))}
-.dctx{margin-top:.2em;color:#d3dcf2;text-align:center}/* v2.35: the one-line text of a defense card (pick screen and BOOK) */
-.bkd .dcv{width:120px;height:128px;image-rendering:pixelated;display:block;flex:none}
+/* v2.35: the one-line text of a defense card (pick screen and BOOK) */
+
 @media (min-width:800px) and (min-height:700px){
- .bkgrid{grid-template-columns:repeat(auto-fill,minmax(216px,1fr))}.bkdg{grid-template-columns:repeat(auto-fill,minmax(264px,1fr))}
- .bkc canvas{width:200px;height:152px}.bkd .dcv{width:240px;height:256px}}
+ .bkgrid{grid-template-columns:repeat(auto-fill,minmax(216px,1fr))}
+ .bkc canvas{width:200px;height:152px}}
 
 /* ===== v2.04 UI step 4: LOOK (HOME > CUSTOMIZE). Two panes when the screen's CONTAINER is wide (team button + preview on the left, the steps on the right); preview on top and steps below when it is narrow. The preview pane stays in view (sticky) while the steps scroll. Colors open ONE sheet (#czsh). ===== */
 #mbody .czw{width:100%;container:czw/inline-size;text-align:left;font-size:var(--t1);align-self:stretch}
@@ -600,7 +600,7 @@ body:has(#gpl.on,#pcs.on,#dcs.on,#gpz.on,#pzs.on,.pdw) :is(#bMot,#bChk,#ckm,#hst
 /* ===== v2.08 UI step 6 part B: the readable font. Descriptive text (notes, labels, sublines, table captions, the key) is Atkinson Hyperlegible 400 in sentence case (the case is made in the source by sc(), p1.js). Size = 1.3 times the Press Start step it replaces: the old 12 px note step (--t1) becomes 15.6 px, the old 10 px step (--t0) becomes 13 px (iPad 18.2 and 15.6); 13 px is the floor; line height 1.35. Titles, nav labels, tabs, buttons, headings, team names and numbers stay Press Start 2P. ===== */
 #app :is(.sm,p,.stp,.lgkey dd,.dckey li):not(.btn):not(.stt):not(.x9):not(.x8){font-family:'Atk',sans-serif!important;font-weight:400!important;letter-spacing:0!important;font-size:max(13px,calc(var(--t1)*1.3))!important;line-height:1.35!important}
 #app :is(small,.czp,.dcc span,.bkd span,.bkn.dim,.hbnt):not(.btn):not(.x9):not(.x8){font-family:'Atk',sans-serif!important;font-weight:400!important;letter-spacing:0!important;font-size:max(13px,calc(var(--t0)*1.3))!important;line-height:1.35!important}
-#app .czp b#czworn{font-size:inherit!important;font-family:inherit!important}
+
 /* v3.37: one rule for fonts: pixel font for titles, buttons, names and short labels; Atk for every sentence, description and stat line */
 #app :is(.btn.pc .sgr,.btn.pc .sgm,.gle,.sugs){font-family:'Atk',sans-serif!important;font-weight:400!important;letter-spacing:0!important;font-size:max(13px,calc(var(--t1)*1.3))!important;line-height:1.35!important}
 #app .sm #olcd{font-size:inherit!important} /* v2.11: the pick countdown is a span inside .sm; the generic `* {font-size:var(--t1)}` rule made it 12 px, under the 13 px floor */
@@ -700,7 +700,7 @@ body:has(#gpl.on,#pcs.on,#dcs.on,#gpz.on,#pzs.on,.pdw) :is(#bMot,#bChk,#ckm,#hst
 }
 #view{container:view/inline-size}
 .lgcols{display:flex;flex-direction:column;gap:var(--s3);width:100%;align-items:center}
-.lgmain,.lgside{width:100%;display:flex;flex-direction:column;align-items:center;gap:var(--s3);min-width:0}
+.lgmain{width:100%;display:flex;flex-direction:column;align-items:center;gap:var(--s3);min-width:0}
 @container view (min-width:900px){
  .lgcols{flex-direction:row;align-items:flex-start;max-width:1000px;gap:var(--s4)}
  .lgmain{flex:1 1 0}.lgside{flex:0 0 18em}.lgside .row{flex-direction:column;align-items:stretch;width:100%}.lgside .row .btn{width:100%}
@@ -717,8 +717,8 @@ body:has(#gpl.on,#pcs.on,#dcs.on,#gpz.on,#pzs.on,.pdw) :is(#bMot,#bChk,#ckm,#hst
 #app .hpt .hpk{font-size:.7em}
 #cf{position:absolute;inset:0;pointer-events:none;overflow:hidden}#cf i{position:absolute;top:0;width:6px;height:6px;will-change:transform,opacity}
 #ttl{justify-content:center;background:#10331a;padding:max(var(--s4),env(safe-area-inset-top)) max(var(--s4),env(safe-area-inset-right)) max(var(--s4),env(safe-area-inset-bottom)) max(var(--s4),env(safe-area-inset-left));overflow:hidden;z-index:90}
-#ttl .ttart{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,10,18,.55),rgba(7,10,18,.1) 45%,rgba(7,10,18,.65)),repeating-linear-gradient(90deg,#2e7d32 0 56px,#296f2d 56px 112px);z-index:0}
-#ttl .ttart:after{content:"";position:absolute;left:0;right:0;top:58%;height:4px;background:rgba(255,255,255,.55);box-shadow:0 -48px 0 rgba(255,255,255,.18),0 48px 0 rgba(255,255,255,.18)}
+
+
 #app #ttl h1.ttn{position:relative;z-index:1;margin:0;font-size:clamp(20px,min(6.4vw,11vh),52px);color:#ffd400;text-shadow:3px 3px 0 #a8701c,6px 6px 0 #5a3410;letter-spacing:.04em;line-height:1.2;text-align:center}
 #app #ttl .tts{position:relative;z-index:1;font-size:clamp(10px,2.4vw,16px);color:#fff;letter-spacing:.3em;text-shadow:2px 2px 0 #000}
 #app #ttl .ttw{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:var(--s3);margin:auto 0}
@@ -861,7 +861,7 @@ html.lt #app:not(.gm) #dcs .dchd .dcdd:not(.hot){color:var(--L-ink)}   /* v4.53 
 #app:not(.gm) #top.tc b,#app:not(.gm) #top.tc small{color:var(--tci)!important}
 #app:not(.gm) #top.tc small{font-family:var(--rf,system-ui,sans-serif);font-size:var(--t1)}
 #top .tcr{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;justify-content:flex-end;flex:0 1 auto}
-#top .scn{font-size:var(--t0);color:var(--tci);border-bottom:2px solid currentColor;padding-bottom:2px;white-space:nowrap}
+
 #app:not(.gm) #top.tc .hcb{background:var(--tcb,rgba(0,0,0,.4))}
 #app:not(.gm) #top.tc .cr{color:var(--tci)!important;background:var(--tcb,rgba(0,0,0,.28))!important;box-shadow:none;border:2px solid var(--tci)}
 #top .hcb{flex:none;min-width:var(--tp);min-height:var(--tp);padding:0 var(--s3);font:inherit;font-size:var(--t0);color:var(--tci,var(--ny));background:rgba(0,0,0,.25);border:2px solid var(--tci,var(--nln));border-radius:0;cursor:pointer}
@@ -941,7 +941,7 @@ html.lt #app:not(.gm) .fres li{border-top-color:var(--L-line)}
 html.lt #app:not(.gm) .fres b{color:var(--L-mut)}
 html.lt #app:not(.gm) .fsim .fsh{color:var(--L-ink)}
 /* ===== v2.71 UI POLISH (Nov 29, 2026; owner's design review). One block, later rules win. ===== */
-.fohint{margin:0;padding:var(--s2) var(--s3) 0;text-align:left}
+
 /* B19 texture: one static pattern on the page background of the menu screens, never on the game, kick, designer or opponent-drive screens. --tx is the pattern: white at 4% on dark, black at 4% on light (set in html.lt). Cards, buttons and text sit on their own fills and are not touched. */
 :root{--tx:conic-gradient(rgba(255,255,255,.04) 25%,transparent 0 50%,rgba(255,255,255,.04) 0 75%,transparent 0)}
 html.lt{--tx:conic-gradient(rgba(0,0,0,.04) 25%,transparent 0 50%,rgba(0,0,0,.04) 0 75%,transparent 0)}
@@ -967,7 +967,7 @@ html.lt #app:not(.gm) :is(.card>h3,.hpt h4,#menu>h1.mh,.hsec,.stg>h3,.xph){text-
  #app:not(.gm) #top.tc .tcr{flex:none;flex-wrap:nowrap;justify-content:flex-end;align-self:flex-start}
  #app:not(.gm) #top.tc.sw2 .tcr{flex-direction:column-reverse;align-items:flex-end;gap:var(--s2)}   /* SWITCH under HOME, right-aligned, when the team name would not fit beside both (sh.js shHdrFit) */
  #app:not(.gm) #top.tc.nw .ttl b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
- #top .scn,#app:not(.gm) #top.tc .cr{display:none}
+ #app:not(.gm) #top.tc .cr{display:none}
  #top .ttl{padding-top:var(--s1)}
 }
 /* A3 standings: columns leave PA, PF, DIF, CONF in that order when a team name does not fit; a name that still does not fit wraps */
@@ -997,7 +997,7 @@ html.lt #app:not(.gm) :is(.card>h3,.hpt h4,#menu>h1.mh,.hsec,.stg>h3,.xph){text-
 #trno{position:fixed;inset:0;z-index:2000;background:#0b1424;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 12px 20px}
 #trno .trnw{width:100%;max-width:560px;display:flex;flex-direction:column;gap:5px;text-align:left}#trno p{margin:0}
 #trno .trnhd{display:flex;justify-content:space-between;align-items:center}#trno h2{margin:0;color:#ffd400;font-size:18px}
-#trno select{width:100%;min-height:44px;font-size:16px}#trno .trnl{margin-top:4px}#trno .trnr{justify-content:flex-start;flex-wrap:wrap;gap:6px}#trno .trnn{margin:0;opacity:.85}
+#trno select{width:100%;min-height:44px;font-size:16px}#trno .trnr{justify-content:flex-start;flex-wrap:wrap;gap:6px}#trno .trnn{margin:0;opacity:.85}
 #trno .abar{position:static;margin-top:8px}
 #trnt{position:absolute;top:calc(var(--pt,0px) + 40px);left:50%;transform:translateX(-50%);z-index:6;background:rgba(10,16,30,.8);color:#fff;font:700 12px 'Atk',sans-serif;padding:3px 10px;border-radius:4px;white-space:nowrap;pointer-events:auto}
 #trnt .trni{background:none;border:0;color:#ffd400;font:inherit;text-decoration:underline;cursor:pointer;padding:0;min-height:0}
@@ -1094,23 +1094,23 @@ html.lt #app:not(.gm) .btn.pc .sgm{color:var(--L-ink)}
 .star{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;background:currentColor;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .star.on{background:#ffd400}.btn.sel .star.on{background:#c99a00}
 .pcr{display:grid;grid-template-columns:1fr 1fr;gap:.6em;width:100%;margin:0 0 .6em}.pcr .btn{width:100%;min-height:var(--tp,44px)}
-.pfh{display:flex;justify-content:space-between;align-items:baseline;width:100%;border-top:2px solid var(--c-line);margin-top:.4em;padding-top:.5em;font-size:.8em}.pfh b{font-weight:normal;color:var(--c-y,#ffd400);letter-spacing:.06em}
-.pfc,.pff,.pfl{display:flex;gap:.2em;width:100%;margin:.35em 0}
-.pfc .btn,.pff .btn,.pfl .btn{flex:1 1 0;min-width:0;min-height:var(--tp,44px);padding:.3em 0;font-size:.6em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip}
-#app .pfc .btn.xs{flex:1 1 auto;min-width:0;padding:.3em .1em;font-size:.5em}   /* v3.20: 8 chips (RUN added): the menu-mode min-width (--tp) would push the row past 360 px, so the type row's chips may narrow (height stays at --tp) */@media(max-width:340px){#app .pfc .btn.xs{font-size:.4em;padding:.3em 0}#app .pff .btn.xs{font-size:.52em;padding:.3em 0}}
+
+.pff,.pfl{display:flex;gap:.2em;width:100%;margin:.35em 0}
+.pff .btn,.pfl .btn{flex:1 1 0;min-width:0;min-height:var(--tp,44px);padding:.3em 0;font-size:.6em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip}
+   /* v3.20: 8 chips (RUN added): the menu-mode min-width (--tp) would push the row past 360 px, so the type row's chips may narrow (height stays at --tp) */@media(max-width:340px){#app .pff .btn.xs{font-size:.52em;padding:.3em 0}}
 /* v3.80: the play type tabs keep 10 px text (12 px on a tablet) and wrap to a second row instead of shrinking (the beta check measured 6 px at 844 x 390) */
-#app .pfc{flex-wrap:wrap;row-gap:.2em}
-#app .pfc .btn.xs{flex:1 1 auto;min-width:max-content;font-size:max(10px,.5em);padding:.3em .45em}
-@media (min-width:800px) and (min-height:700px){#app .pfc .btn.xs{font-size:max(12px,.5em)}}
+
+
+@media (min-width:800px) and (min-height:700px){}
 
 .pff .btn:first-child{flex:2.2 1 0}.pfl{flex-wrap:wrap}.pfl .btn{flex:1 1 30%}
 .pfn{width:100%;text-align:center;padding:1.2em 0;color:var(--c-y,#ffd400)}
 .btn.pc .cld{font-style:normal;font-size:.7em;margin-left:.6em;padding:.1em .45em;background:#ffd400;color:#10142a;vertical-align:.1em}
 .btn.pc span .star{margin-left:.4em}
 .bkw{position:relative;display:flex;flex-direction:column;min-width:0}.bkw .bkc{flex:1}
-.bkf{position:absolute;top:2px;right:2px;width:max(36px,var(--tp,44px));height:max(36px,var(--tp,44px));min-width:0;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;color:#8a94ad;font-size:var(--t1)}
-.bkf .star{width:1.3em;height:1.3em}.bkf[aria-pressed=true]{color:#ffd400}
-.bkt{font-size:.8em;color:var(--c-y,#ffd400);text-align:center;line-height:1.25}
+
+
+
 .bkfl{display:flex;flex-direction:column;gap:var(--s1);width:100%}
 html.lt #app:not(.gm) :is(.btn.pc .cld){background:var(--L-sel);color:var(--L-selt)}
 
@@ -1156,7 +1156,7 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 /* v3.98 SHARE THE GAME (shg.js): the button row, the card, the QR on white (scanners need the contrast, also in the dark theme) */
 #app .shgb{display:flex;flex-direction:column;align-items:center;gap:.35em;margin:.5em 0}#app .shgb .btn:not(.xs){min-width:12em}#app .shgc{max-width:26em;margin:.5em auto;text-align:center}
 .shgov{position:fixed;inset:0;z-index:9000;background:rgba(6,10,20,.78);display:flex;align-items:center;justify-content:center;overflow:auto;padding:1em;box-sizing:border-box}.shgov .shgc{background:#101820;max-height:100%;overflow:auto}
-.bkw{position:relative}.bki{position:absolute;top:.3em;right:.3em}#app .shgu{width:100%;box-sizing:border-box;font-size:16px;padding:.5em;margin:.4em 0;user-select:all}#app .shgq{display:inline-block;background:#fff;padding:10px;margin:.5em auto;line-height:0}#app .shgq svg{width:180px;height:180px}#app .shgl{margin:.2em 0 .5em}
+.bkw{position:relative}#app .shgu{width:100%;box-sizing:border-box;font-size:16px;padding:.5em;margin:.4em 0;user-select:all}#app .shgq{display:inline-block;background:#fff;padding:10px;margin:.5em auto;line-height:0}#app .shgq svg{width:180px;height:180px}#app .shgl{margin:.2em 0 .5em}
 /* v3.89 RECAP cards (ai.js): newspaper-style, left aligned, readable size */
 #app .rcpc{max-width:34em;margin:.5em auto;padding:.6em .8em;text-align:left;border-left:4px solid #ffd400}#app .rcpl{font-size:max(11px,var(--t0,11px));letter-spacing:.08em;color:var(--c-lab,#9fb3c8)}#app .rcph{font-size:max(15px,1.05em);font-weight:bold;margin:.2em 0;color:#ffd400}#app .rcpb{font-family:'Atk',sans-serif;font-size:max(15px,var(--t1));line-height:1.4;margin:.2em 0;text-transform:none}#app .rcpw{font-size:11px;color:var(--c-lab,#9fb3c8);min-height:0}
 html.lt #app .rcph{color:#7a5a00}
@@ -1173,15 +1173,15 @@ html.lt #app .rcph{color:#7a5a00}
 #cmfin{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(6,10,20,.78);border:3px solid #ffd400;padding:14px 22px;font-family:'Press Start 2P',monospace;color:#fff;font-size:clamp(14px,3.4vw,26px);white-space:nowrap}#cmfin .cmf{color:#ffd400;font-size:.8em}#cmfin .cmy{color:#ffd400}
 /* v4.17 #64 OFFENSE BY CONCEPT */
 .ofgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:100%}.ofc{position:relative;display:flex;flex-direction:column;gap:4px}
-.ofc .ofb{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;width:100%;height:150px;min-height:0;padding:6px;overflow:hidden}.ofc .ofb canvas{width:100%!important;height:auto!important;flex:1 1 auto;min-height:0;object-fit:contain;aspect-ratio:100/76}.ofc .ofk{display:block;font-weight:normal;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px}.ofc .oft{display:flex;flex-direction:column;gap:2px;min-width:0}.ofc .ofw{font-size:12px;opacity:.85;white-space:normal}.ofc .ofn{font-size:11px;color:#ffd400}
+.ofc .ofb{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;width:100%;height:auto;min-height:0;padding:0;overflow:hidden}.ofc .ofb canvas{width:100%!important;height:auto!important;flex:1 1 auto;min-height:0;object-fit:contain;aspect-ratio:400/304}   /* v4.78 (#172): the PLAY CARD only; the small card (.ofk .oft .ofw .ofn) is gone */
 .ofc .ofi{position:absolute;top:4px;right:4px}.ofst{display:flex;flex-wrap:nowrap;gap:3px;height:30px;overflow:hidden}.ofst0{align-items:center;padding-left:4px;opacity:.75}.ofst .btn{min-height:30px;height:30px;padding:0 6px;font-size:11px;flex:1 1 0;min-width:0}
-.ofh{grid-column:1/-1;margin:.8em 0 .3em;color:#ffd400;display:flex;align-items:center;gap:6px}.ofl{opacity:.7}.ofxtip{color:#ffd400}.ofxs{display:inline-flex}
+.ofh{grid-column:1/-1;margin:.8em 0 .3em;color:#ffd400;display:flex;align-items:center;gap:6px}.ofxtip{color:#ffd400}.ofxs{display:inline-flex}
 #bRpl.rplc{position:fixed;margin:0;z-index:4;height:auto;min-height:40px;padding:4px 10px;font-size:13px;white-space:nowrap;background:#2b3a55;color:#fff;border:0;box-shadow:0 3px 0 #141c2c}#bRpl.hide{display:none}
 .hlov{position:fixed;inset:0;pointer-events:none;z-index:900;display:none}.hlov.on{display:block}
 .hlov .hlcap{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + var(--bn,52px) + 10px);transform:translateX(-50%);background:rgba(6,10,20,.85);color:#ffd400;border:2px solid #ffd400;font-family:'Atk',sans-serif;font-size:16px;padding:6px 14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 .hlov .hlb{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);pointer-events:auto;gap:8px}.hlov .hlb .btn{min-height:44px}
 /* v3.51 TABLETS (shortest side 700 px or more, e.g. iPad 820 x 1180 and 1180 x 820) */
-#app #bknag{display:flex;flex-wrap:nowrap;gap:0;align-items:stretch}#app #bknag [data-bk=hubexp]{flex:1 1 auto;min-width:0;white-space:normal}#app #bknag .bkx{flex:0 0 44px;min-width:44px;padding:0;border-left:2px solid rgba(0,0,0,.35)}   /* the X sits inside the banner, on the right */
+#app #bknag{display:flex;flex-wrap:nowrap;gap:0;align-items:stretch}#app #bknag [data-bk=hubexp]{flex:1 1 auto;min-width:0;white-space:normal}   /* the X sits inside the banner, on the right */
 @media (min-width:700px) and (min-height:900px){
  #app #ttl h1.ttn{font-size:78px}#app #ttl .tts{font-size:22px}
  #ttl .fotl{width:min(100%,640px);height:250px}
@@ -1270,7 +1270,7 @@ html.lt #app:not(.gm) .btn.dgr{color:var(--L-bad)!important;border-color:var(--L
 #dcs .dckw .btn.dca span{font-family:Atk,sans-serif;font-size:12px;text-transform:none}
 #dcs .btn.dcc .dch{font-family:Atk,sans-serif;font-size:12px;line-height:1.3;color:#c8d2e8;text-transform:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #dcs .btn.dcc{position:relative}
-#dcs .dcsg{position:absolute;top:4px;left:4px;font:normal 10px 'Press Start 2P',monospace;background:#4ee08a;color:#0b1220;padding:3px 6px;z-index:1}
+
 #dcs .btn.dcc.sug{border-color:#4ee08a}
 @media (orientation:landscape) and (max-height:520px){
  #dcs .dchd{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 14px;min-height:44px}
@@ -1302,7 +1302,7 @@ html.lt #app:not(.gm) .btn.dgr{color:var(--L-bad)!important;border-color:var(--L
 #app #olsb.mini{left:auto;transform:none;top:calc(var(--pt,0px) + (var(--bh,31px) - var(--pt,0px) - 20px)/2);right:calc(var(--pr,0px) + 150px*var(--k,1));background:none;box-shadow:none;border:0;pointer-events:none;align-items:flex-end}
 #app #olsb.mini .olsbw{padding:2px 8px;font-size:11px;gap:5px;background:rgba(6,20,11,.85);color:#4ee08a;border:1px solid #22c55e}
 #app #olsb.mini .olsy{width:9px;height:9px;border:0;background:#22c55e}
-#app #olsb.mini #lkst{display:none}#app #olsb.mini.lnn #lkst{display:block;background:rgba(8,13,28,.9);color:#fff;margin-top:4px;font-size:12px}
+#app #olsb.mini #lkst{display:none}
 #app #olsb .olsbb button#olsbr,#app #olsb .olsbb button#olsbwt{background:#fff}
 /* v3.59 CALL YOUR DEFENSE: down and distance first */
 #dcs .dchd h1.mh{font-size:16px}
@@ -1349,8 +1349,8 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
  #dcs .dcl h4{display:none}
  #dcs .dcg+h4+.dcg,#dcs .dcl .dcg{margin-top:6px}
  #app #dcs .dcgt{display:block;position:absolute;top:4px;left:4px;font:normal 10px/1 'Press Start 2P',monospace!important;background:#c8d2e8;color:#0b1220;padding:3px 5px;z-index:1}
- #app #dcs .dcsg{font-size:10px!important;line-height:1!important;padding:3px 5px}
- #dcs .btn.dcc.gt .dcsg{top:22px}
+ 
+ 
  #dcs .btn.dcc::before{display:none!important}   /* the picked card shows by its border and background; the check mark row would cost 15 px */
  #dcs .btn.dcc{height:auto;max-height:150px;justify-content:flex-start;padding:4px 4px 5px;gap:3px}
  #dcs .btn.dcc .dcpic{height:80px;overflow:hidden}
@@ -1435,7 +1435,7 @@ html.lt .pvl{color:#0b5c8a}
 .stw.crh{display:none}
 .vrng{width:min(180px,40vw);height:44px;accent-color:#f3ead2;vertical-align:middle}.vnum{display:inline-block;min-width:3.2em;text-align:right;margin-left:8px}   /* v4.21: the volume sliders */   /* v4.18: CROWD hides while SOUND is OFF */
 #pgs{position:absolute;inset:0;z-index:40;background:transparent;cursor:pointer}#pgs canvas{width:100%;height:100%;image-rendering:pixelated;display:block}#pgs .pgsk{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));font:10px "Press Start 2P",monospace;color:#f3ead2;background:rgba(0,0,0,.45);padding:6px 8px}
-.hls{display:flex;gap:12px;align-items:flex-start;margin:4px 0 10px}.hlsc{flex:0 0 auto;width:min(52%,560px);max-height:42vh;aspect-ratio:216/90;object-fit:contain;image-rendering:pixelated;border:2px solid #0a2010}.hlsk{flex:1 1 auto;min-width:0}.hlsk h4{margin:0 0 2px}.hlsk table td{padding:2px 8px 2px 0}.hlss{font-size:1.1em;margin:4px 0 6px}   /* v4.22: the pregame and halftime shows */
+.hls{display:flex;gap:12px;align-items:flex-start;margin:4px 0 10px}.hlsc{flex:0 0 auto;width:min(52%,560px);max-height:42vh;aspect-ratio:216/90;object-fit:contain;image-rendering:pixelated;border:2px solid #0a2010}.hlsk{flex:1 1 auto;min-width:0}.hlsk h4{margin:0 0 2px}.hlsk table td{padding:2px 8px 2px 0}   /* v4.22: the pregame and halftime shows */
 #nett{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:60;display:none;pointer-events:none;font:10px/1.3 "Press Start 2P",monospace;color:#10142a;background:#f3ead2;border:2px solid #10142a;padding:4px 6px;max-width:60vw}#nett.on{display:block}
 .netx{opacity:.45;filter:grayscale(1)}.netx::after{content:" · NEEDS INTERNET";font-size:.8em}   /* v4.23: offline tag and online-only buttons (net.js) */
 .vmu{min-width:5.2em;margin-left:.4em}
@@ -1478,10 +1478,10 @@ body:not(.prsc) .stw[data-sk="pcam"],body:not(.prsc) .stw[data-sk="pv"],body:not
 .pdwa .btn{flex:1 1 0;min-width:0}   /* v4.47 (#111): the buttons share the row, one width */
 .pdwa{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:8px -16px -16px;padding:8px 16px 12px;position:sticky;bottom:-16px;background:var(--c-panel,#121a33);border-top:1px solid var(--c-line,#3b4a78)}
 .pdwm{font-family:'Atk',sans-serif}
-.pdwdel.on,.bkdel.on{background:#b3261e;color:#fff;border-color:#b3261e}
-#book .bkf{left:6px;right:auto;top:6px;width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%;background:rgba(255,255,255,.92);color:#6b7280;font-size:18px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
-#book .bkdel{position:absolute;bottom:4px;right:4px;min-width:40px;min-height:40px;padding:0 6px;background:var(--c-row);border:2px solid var(--c-line);color:inherit;font-size:20px;line-height:1;cursor:pointer}
-#book .bkdel.on{font-size:10px}
+.pdwdel.on{background:#b3261e;color:#fff;border-color:#b3261e}
+
+
+
 #book .bkc canvas{width:100%;max-width:240px;height:auto;aspect-ratio:100/76;image-rendering:auto}
 #book .bkc b{font-size:var(--t1)}
 
@@ -1504,7 +1504,7 @@ body.pzon #bTo,body.pzon #saveNote{display:none!important}
 .setw .card.stc{background:transparent;border:0;box-shadow:none;padding:.2em 0}
 @media (max-width:520px){.setw{flex-direction:column}.setr{flex:none;flex-direction:row;overflow-x:auto;width:100%;position:static}.setr button{border-left:0;border-bottom:3px solid transparent;white-space:nowrap}.setr button.on{border-bottom-color:var(--c-y)}}
 /* v4.38: PLAYBOOK top bar (OFFENSE / DEFENSE fold open their levels) and the CONCEPT list */
-.bktop{display:flex;gap:.4em;flex-wrap:wrap;align-items:center}.bktop .bks{min-height:44px}.bkpm{margin-left:.3em}
+.bktop{display:flex;gap:.4em;flex-wrap:wrap;align-items:center}.bktop .bks{min-height:44px}
 .bkfold{display:flex;gap:.3em;flex-wrap:wrap;margin:.35em 0}.bkfold .btn{min-height:40px}
 .pfty .pfh2{flex-basis:100%;color:var(--c-lab);margin:.2em 0 0}
 /* v4.40 (bulletin #96): PLAYBOOK cards are mostly picture. The diagram is edge to edge (about 80% of the card); two small lines under it (the name, one Beats line).
@@ -1555,7 +1555,7 @@ html.lt .dcip.pdwfull{background:var(--L-page,#f3ecdc)}
 .setw .crow.cw>.cc{display:flex;flex-wrap:wrap;gap:6px}.setw .crow.cmz>:not(.stl):not(.stI){flex-wrap:nowrap!important;white-space:nowrap;width:max-content;max-width:none}.setw .crow:not(.cw)>.cc{flex-wrap:nowrap}
 .setb,.setb *{min-width:0}.setb .card,.setb .stgs,.setb .stw{max-width:100%;box-sizing:border-box}.setb{overflow-wrap:anywhere;overflow-x:hidden}
 .setb .stk{display:flex;flex-direction:column;align-items:stretch;gap:8px}.setb .stk .btn{max-width:100%;white-space:normal}
-.setb .sth,.setb .spdv,.setb .vnum,.setb .spdl,.setb output{font-family:'Atk',sans-serif!important;letter-spacing:0!important}
+.setb .sth,.setb .spdv,.setb .vnum,.setb output{font-family:'Atk',sans-serif!important;letter-spacing:0!important}
 html.lt .setr button.on{color:#fff!important}
 @media (max-width:520px){.setb{align-self:stretch;width:100%}.setr{flex-wrap:wrap!important;overflow:visible!important}.setr button{flex:0 1 auto;padding:.3em .5em;font-size:.78rem}.setb .spdn{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}}
 /* v4.40 (#96 part 3): the INSTALL card stays light-on-dark in the light theme; a long THEIR DRIVE list scrolls under the score line instead of pushing it up under MENU */
@@ -1654,7 +1654,7 @@ html.lt #stytoast{background:var(--L-sel);color:var(--L-selt)}
 #app #nav .s,#app #sub button{font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0}
 #app :is(.dv,.glt,.sdt,.hbdr,.hbd,.lgkey,.dckey) :is(td,th,span,b,small){font-family:'Atk',sans-serif!important;letter-spacing:0}
 #pbp .pr .dn,#pbp .tg{font-family:'Atk',sans-serif!important;font-weight:700!important;font-size:13px!important}
-#app .cnh,#app .rcph,#app :is(#half,#post) h4{font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0}
+#app .rcph,#app :is(#half,#post) h4{font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0}
 #dcs .dcopt{justify-content:flex-end;gap:6px;margin:4px 0}
 
 #dcs .dcbar{position:relative;z-index:6}#dcs .dci{z-index:1}#app #dcs .dcopt{display:flex;justify-content:flex-end}
@@ -1667,12 +1667,12 @@ html.lt #stytoast{background:var(--L-sel);color:var(--L-selt)}
 #sub>button.on,.setr>button.on,.glt[role=tablist]>button[aria-selected=true],.ofxs>button.on,.ofxs>button[aria-pressed=true],.kt-tabs>button.on{background:var(--kt-sel)!important;color:var(--kt-selink)!important;box-shadow:inset 0 -3px 0 var(--kt-selink)!important}
 .setr>button{border-left:0!important}
 /* light theme: the same control in the theme's colors */
-body.light #sub,body.light .setr,body.light .glt[role=tablist],body.light .ofxs,body.light .kt-tabs{background:var(--L-card,#f3ecda);box-shadow:inset 0 0 0 var(--kt-line) var(--L-line,#c9bc98)}
-body.light #sub>button,body.light .setr>button,body.light .glt[role=tablist]>button,body.light .ofxs>button,body.light .kt-tabs>button{color:var(--L-mut,#5d5644)!important}
-body.light #sub>button.on,body.light .setr>button.on,body.light .glt[role=tablist]>button[aria-selected=true],body.light .ofxs>button.on,body.light .ofxs>button[aria-pressed=true],body.light .kt-tabs>button.on{background:#d9cfb6!important;color:var(--L-ink,#1d1a12)!important;box-shadow:inset 0 -3px 0 var(--L-ink,#1d1a12)!important}
+html.lt #sub,html.lt .setr,html.lt .glt[role=tablist],html.lt .ofxs,html.lt .kt-tabs{background:var(--L-card,#f3ecda);box-shadow:inset 0 0 0 var(--kt-line) var(--L-line,#c9bc98)}
+html.lt #sub>button,html.lt .setr>button,html.lt .glt[role=tablist]>button,html.lt .ofxs>button,html.lt .kt-tabs>button{color:var(--L-mut,#5d5644)!important}
+html.lt #sub>button.on,html.lt .setr>button.on,html.lt .glt[role=tablist]>button[aria-selected=true],html.lt .ofxs>button.on,html.lt .ofxs>button[aria-pressed=true],html.lt .kt-tabs>button.on{background:#d9cfb6!important;color:var(--L-ink,#1d1a12)!important;box-shadow:inset 0 -3px 0 var(--L-ink,#1d1a12)!important}
 /* EVERY TAP: one pressed look (a quick dip) on buttons, tabs and tappable cards; disabled looks the same everywhere */
 @media (prefers-reduced-motion:no-preference){
- button,.btn,[role=tab],.card[data-pb],.pcard,.kt-card{transition:transform var(--kt-fast) ease-out,filter var(--kt-fast) ease-out}
+ button,.btn,[role=tab],.card[data-pb],.kt-card{transition:transform var(--kt-fast) ease-out,filter var(--kt-fast) ease-out}
 }
 button:not(:disabled):active,.btn:not(:disabled):active,[role=tab]:active,.kt-card:active{transform:translateY(1px) scale(.97);filter:brightness(.92)}
 #c:active,#cfg:active,#ctp:active,#gpz button:active{transform:none;filter:none}   /* never on the field's live controls */
@@ -1684,7 +1684,7 @@ details.kti>summary::-webkit-details-marker{display:none}
 details.kti>summary::before{content:'i';display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor}
 details.kti[open]>summary::before{content:'\00d7';font-style:normal}
 details.kti>.kti-b{max-width:32em;font-family:'Atk',sans-serif;font-size:.82rem;line-height:1.35;padding:var(--s2,8px) var(--s3,12px);border-radius:var(--kt-r);background:var(--c-card,#141d36);box-shadow:inset 0 0 0 var(--kt-line) var(--c-line,#34497a);margin-top:var(--s1,4px)}
-body.light details.kti>.kti-b{background:var(--L-card,#f3ecda);color:var(--L-ink,#1d1a12)}
+html.lt details.kti>.kti-b{background:var(--L-card,#f3ecda);color:var(--L-ink,#1d1a12)}
 /* EMPTY STATE: one look for "nothing here yet, here is what to do" */
 .kt-empty{font-family:'Atk',sans-serif;font-size:.9rem;line-height:1.35;color:var(--c-mut,#aebbd8);padding:var(--s4,16px) var(--s3,12px);text-align:center}
 /* motion: tab and screen changes keep the 120 ms slide-fade; sheets open and close in 180 ms; reduced motion = no movement */
@@ -1727,14 +1727,97 @@ details.pcopt[open]>summary::after{content:' \2212'}
 .tdc .tdct{font-family:"Press Start 2P",monospace;color:#ffd400;font-size:.85em;margin-bottom:.35em}
 .tdc p{margin:.15em 0;font-size:1em}
 .tdc .tdcs{font-size:.75em;color:#b8c4dc;margin-top:.35em}
-#season>h1{font-size:min(1.8em,8vw)!important;margin-right:4.6em;overflow-wrap:anywhere;line-height:1.15}
+#season>h1{font-size:min(1.8em,7vw)!important;margin-right:4.6em;overflow-wrap:normal;word-break:keep-all;hyphens:none;white-space:nowrap;line-height:1.15}   /* v4.76 (#170): shrinks to fit (ssn.js ssFitTitle), never breaks inside a word */
 @media (prefers-reduced-motion:reduce){.tdc{transition:none}}
 /* v4.75 (#157): team ratings as stars; the STANDINGS view switch */
 .rts{color:#ffd400;letter-spacing:.06em;white-space:nowrap;font-size:1em}
 .rts s{text-decoration:none;color:rgba(255,255,255,.22)}
-html.light .rts s,.light .rts s{color:rgba(0,0,0,.2)}
+html.lt .rts s{color:rgba(0,0,0,.2)}
 .stvw{margin-bottom:.35em}
 #rcpg .rcpw,#rcps .rcpw,.rcpw{font-family:inherit!important;text-transform:none!important;font-size:.8em;font-weight:400;letter-spacing:0}
+
+/* v4.76 (#170) FIXES FROM THE v4.75 WALK */
+/* rating box: the kit's card and text colors (it was dark on dark in the light theme) */
+#app .rtp{background:var(--c-card,#141d36);color:var(--c-text,#fff)}
+#app .rtp b{color:inherit}
+/* play info screen: follows the theme outside the game; regular bold buttons; larger on iPad */
+html.lt .dcip{--c-panel:var(--L-card);--c-card:var(--L-card);--c-text:var(--L-ink);--c-mut:var(--L-mut);--c-line:var(--L-line)}
+html.lt .dcip .dcib h2{color:var(--L-ink)}
+html.lt #dcip .dcitg i{background:var(--L-row);color:var(--L-ink)}
+.pdwa .btn,.dcip .dcic{font-family:'Atk',sans-serif!important;font-weight:700!important;letter-spacing:0!important;text-transform:none}
+@media (min-width:1000px) and (min-height:700px){.pdw .pdwb{max-width:1080px}.pdwl{font-size:21px}.pdws p{font-size:18px}.pdws h3{font-size:16px!important}.pdwh h2{font-size:20px!important}.pdwa .btn{font-size:17px}}
+/* CHECK: one short row at the bottom, not a tall stack over receiver 4 */
+#ckm{flex-direction:row!important;flex-wrap:nowrap;left:50%!important;right:auto!important;transform:translateX(-50%);bottom:calc(var(--pb) + 40px)!important;gap:4px}
+#ckm .btn{min-width:0!important;min-height:44px;padding:0 .7em;font-size:14px;white-space:nowrap}
+/* BASIC CALL A PLAY: the kit PLAY CARD, 3 across on a phone held sideways, 4 on iPad */
+#pcs .ofgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (min-width:1000px){#pcs .ofgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:560px){#pcs .ofgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#pcs .ofc.ofbig .ofi{top:4px;right:4px;background:rgba(6,10,20,.55);border-radius:50%}
+#pcs .pcopt .ofxs{margin:6px 0}
+.ofxs>button.sel::before,.ofxs>button.sel::after{content:none!important}
+/* iPad band and HOME follow the light theme */
+@media (min-width:700px) and (min-height:700px){
+ html.lt #app.sh:not(.bare)::before{background:var(--L-bg2)}
+ html.lt body:has(#ttl.on),html.lt:has(#ttl.on){background:var(--L-bg)}
+}
+/* season end: the recap card sizes to its text */
+#season .rcpc{flex:none;height:auto;min-height:0}
+/* HOME: QUICK GAME under CONTINUE (a small link, the one yellow stays CONTINUE) */
+#app #ttl .hsqg{flex:none;background:none;border:0;min-height:44px;min-width:44px;padding:0 8px;font:700 15px 'Atk',sans-serif;color:var(--tci,#fff);text-decoration:underline;text-underline-offset:3px;cursor:pointer}   /* inside the CONTINUE card, beside CONTINUE: no extra height */
+/* HOME upright: the four buttons in one row; the CONTINUE card's line never breaks after a dot */
+@media (max-width:430px){
+ #app #ttl .hsrow{display:grid!important;grid-template-columns:1fr 1fr 1fr 44px!important;gap:6px;width:100%}
+ #app #ttl .hsrow .btn{min-width:0!important;padding:0 4px;font-size:12px;white-space:nowrap;line-height:1.15}
+ #app #ttl .hsk .hskt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+/* SAVES AND CODES: readable status lines in the light theme */
+html.lt #app #cg .cgst.wait{color:#7a5a00}
+html.lt #app #cg .cgst.ok{color:#1d6b2e}html.lt #app #cg .cgst.bad{color:#a01818}
+#pcs .ofc .ofst.ofcy,.ofst.ofcy{height:auto;overflow:visible}
+html.lt .rts{color:#8a5d00}
+.dcip .btn,.dcip .dcic,#dcip .ofcy .btn,#dcip .btn.xs{min-height:44px}
+html.lt .dcip .dcib :is(p,.sm,.pdwl,.pdwt,li){color:var(--L-ink)!important}html.lt .dcip .dcib :is(h3,.pdws h3){color:var(--L-mut)!important}
+#pcs details.pcopt[open]{display:block;width:100%;max-width:34em;margin-left:auto;margin-right:auto;overflow:visible}#pcs details.pcopt .ofxs{display:flex;width:100%}
+#pcs details.pcopt:not([open])>:not(summary){display:none!important}#pcs details.pcopt .ofxs>button{flex:1 1 0;min-width:0}
+@media (min-width:480px){#app #ttl .hsk{flex-wrap:nowrap;width:min(100%,40em)}#app #ttl .hsk .hskt small{white-space:nowrap}}
+/* v4.78 (#172 cleanup pass 2): the one-offs the inventory found (claude/pixel-pigskin-cleanup-inventory.md), moved to the kit.
+   TABS: every choice row of 2-4 buttons (settings choices, training room, play info formations, the BOOK's OFFENSE / DEFENSE) is the kit segmented
+   control; the selected one is navy with the underline, never yellow. */
+:is(.cc,.trnr,.pdwf):has(>button[aria-pressed]){display:flex!important;flex-wrap:nowrap;gap:0!important;border-radius:var(--kt-r);overflow:hidden;box-shadow:inset 0 0 0 var(--kt-line) var(--c-line,#34497a);background:var(--c-panel,#0a0f1d)}
+:is(.cc,.trnr,.pdwf):has(>button[aria-pressed])>button{flex:1 1 0;min-width:0;min-height:var(--tp,44px);margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--c-mut,#aebbd8)!important;box-shadow:none!important;font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap}
+:is(.cc,.trnr,.pdwf):has(>button[aria-pressed])>button[aria-pressed=true]{background:var(--kt-sel)!important;color:var(--kt-selink)!important;box-shadow:inset 0 -3px 0 var(--kt-selink)!important}
+:is(.cc,.trnr,.pdwf):has(>button[aria-pressed])>button::before{content:none!important}
+html.lt :is(.cc,.trnr,.pdwf):has(>button[aria-pressed]){background:var(--L-card,#fbf8f1);box-shadow:inset 0 0 0 var(--kt-line) var(--L-line,#a89c80)}
+html.lt :is(.cc,.trnr,.pdwf):has(>button[aria-pressed])>button{color:var(--L-mut,#545c70)!important}
+html.lt :is(.cc,.trnr,.pdwf):has(>button[aria-pressed])>button[aria-pressed=true]{background:#d9cfb6!important;color:var(--L-ink,#1b2236)!important;box-shadow:inset 0 -3px 0 var(--L-ink,#1b2236)!important}
+.crow.g2>.cc:has(>button[aria-pressed]){display:flex!important}
+#trno .trnr:has(>button[aria-pressed]){justify-content:stretch;flex-wrap:nowrap}
+.bktop>.kt-tabs{flex:1 1 auto;min-width:0}.bktop>.kt-tabs>.bks{flex:1 1 0}
+/* CARDS: one card. The hub, roster, recap and award cards, the saves slots, the help and training-room sections, the rating box and the
+   division boxes use the kit card color with the kit corner (they had #16213a / #13203a and square corners). */
+#app:not(.gm) :is(.card,.dv,.slot,.sdt,.hpc,.trnq,.rtp),#trno .trnq{background:var(--c-card,#141d36);border-radius:var(--kt-r)}
+#app:not(.gm) .card{border:var(--kt-line) solid var(--c-line,#34497a)}
+html.lt #app:not(.gm) :is(.card,.dv,.slot,.sdt,.hpc,.trnq,.rtp),html.lt #trno .trnq{background:var(--L-card,#fbf8f1)}
+html.lt #app:not(.gm) .card{border-color:var(--L-line,#a89c80)}
+/* PANELS (bars): one bar color, dark --c-panel, light paper (it was #070a12 / #0b1424 / #0e1628 on CALL A PLAY, the defense pick, the training room, the wind line) */
+#app :is(.abar,.pch,.dcbar,.pdwa,.pst),#trno .trnhd,#app #awt{background:var(--c-panel,#0a0f1d)}
+html.lt #app :is(.abar,.pch,.dcbar,.pdwa,.pst),html.lt #trno .trnhd,html.lt #app #awt{background:#e4dcc8}
+/* BUTTONS: the small round (i), the music and close buttons were Arial; the header buttons, roster rows, MY LEAGUES cards, the standings key and
+   HOW TO PLAY's section buttons were pixel. All secondary controls are the regular bold font (pixel stays for the one big action). */
+#app :is(.stI,.hsmu,.dci,.pdwx),.dcip :is(.dci,.pdwx){font-family:'Atk',sans-serif!important;font-weight:700}
+#app:not(.gm) :is(.hcb,.rrw,.hsc,.sb.keyb),#app:not(.gm) .screen button:not([class]){font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0}
+/* HEADERS: one small header. Section headings (h3, h4) on every menu screen, sheet and the training room are pixel 12 px (they were pixel 12 / 14 and
+   regular 12 / 14 / 16). Screen titles (h1) keep their sizes; the play info screen keeps its regular-font headings (#114). */
+#app:not(.gm) .screen :is(h3,h4),#app #pcs :is(h3,h4),#app #dcs :is(h3,h4),#trno h3{font-family:'Press Start 2P',monospace!important;font-size:12px!important;line-height:1.4;letter-spacing:.02em;font-weight:400}
+/* LOGO in the light theme: deep gold with a light shadow and ink FOOTBALL (it was yellow on cream, 1.2:1; #176) */
+html.lt #app #ttl h1.ttn{color:#8a5d00;text-shadow:2px 2px 0 #e2c26a,4px 4px 0 #cdb27a}
+html.lt #app #ttl .tts{color:var(--L-ink,#1b2236);text-shadow:none}
+/* v4.78 (#172 pass 2 look check): on an upright phone the season-end title wraps between words (it ran off the left edge); the kit tabs never show the old check mark */
+@media (max-width:560px){#season>h1{white-space:normal!important;margin-right:3.6em}}
+.kt-tabs>button::before,#sub>button::before,.setr>button::before{content:none!important}
+/* v4.78 (#172 pass 2, second look): the BOOK's defense cards were Arial; the training room's BACK and HOW TO PLAY's section buttons were pixel */
+#app .bkd.dcx,#trno .hcb,#app:not(.gm) :is(button:not([class]),button[class=""]){font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0}
 </style></head><body>
 <div id="boot" role="status" aria-label="Loading Pixel Pigskin"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFt0lEQVR4Xu3dvYpdVRgG4ERmmjhFmiAkhU2IEC28ACtJEVJJwJRibSlikQtIIZLSUoJtQISAWAQrL8BCA4a0CQSbFInNFLEQth84y7M2Z6+Z2ed9nmpmOH+zz3lZL9/+OWcv33rw+sxAhy//HPjoZ87sH1wY+vhe//9b+/Z/Y+inB045ASCaABBNAIgmAEQTAKIJANEEgGgCQDQBIJoAEE0AiCYARBMAogkA0QSAaAJANAEgmgAQTQCIJgBEEwCiCQDR9kZf92Y0r/9krX37WwGIJgBEEwCiCQDRBIBoAkA0ASCaABBNAIgmAEQTAKIJANEEgGgCQDQBIJoAEE0AiCYARBMAogkA0QSAaAJANAEg2t7+wYWhG2D0dWOWev1//fTxrO2w/8E3s27fstTrb1nL9j+p128FIJoAEG0v4b+fW296HP7y2cabLVWTGMcKQDQBINrOVqCe2vPVtbdmvfmPnr2cbn/74dPp5ysXzx/5OK2apBqdHlYAogkA0XaqArVqz9yq01JrT/X42Yvp1zvXLh1593uPXk1/r9XosNz63PX7R96XcawARBMAou1UBRrho+/+2PiwrdpTfXr1zY3VqFXhVKNxrABEEwCi7WwF2mby01N7fvjknemDc/XiwfRz3VnWo1ajOimqajVSh5ZlBSCaABBt9RWo55ifHnNrT8tSdaiq1UgdWpYVgGgCQLTVV6BtLFV7RtShqjUpUoe2ZwUgmgAQbW/0dWNOynvvvzs99W+//j79PLr2nIY6dJxnnK3982MFIJoAEC1iCjSi9tTHrMcFVa3bbLOzrGc6VM84O846tEZWAKIJANHOvn3j29e7sgXq0l9PVG9pVZcePbWq6nmuuYdSt7QOq1aH/ssKQDQBINrOVqCq1qEnd28e+YbXnWVztepQT+1pTYrUoeNhBSCaABAtogL9+MWHs97knjrUqi6mQ+tiBSCaABBtpypQVXeKza1AVc+h1D3HAlWmQ6eHFYBoAkC0iApULVWHWuZOh2odat23ZZudZY4X+ocVgGgCQLSdrUDVUhOhqrWzrKfGbHPskDq0LCsA0QSAaGcv33ow9Iyw0deN2T+4sPENbF1BepuJUHX58++nX+fu5GppTYeq1nMtNR3qOYOsZ/tvY/TnxwpANAEgWkQFqkbXoRHToZ7a0zK3Ds3dQaYCwYqpQESLuDTicapXpZ47HeqZ/FQ9O9TmXoax52tbd4kVgGgCQLS4KdBxToSqnulQa9rTqjqt2/fomQ71TIRMgWDFVCCiRU+Bzl2/P735dQfZja9/nv6+1PFCre8s66kxc6dDPVrTodsPn053v3fxfM9DrZoVgGgCQLToKVDL6OOFqhHTodZh0i09U6YrpQ7Vw6RNgWDFVCCiqUAbnFQd6jm5fhs9tefOtUv/ToQevTry6eokbQRnhMFAKhDRVKAN6hJcry9ULbWzrGpNh7bRU3taE6QvHz5XgWDXqEBEi7g04ghrqUPb1J6qVYF6rh10mlkBiCYARIs+HHobdemvdeikDqWulqo9CawARBMAopkCLaw1HaqW2nHW8xWu1dzDpFtToLVPfiorANEEgGgq0ECj61C99GLLUrWnUoFgR6hARLMjbKBWVWjtOKtak6LRtSeNFYBoAkA0U6BTpGdqVD1+9mL69cndm0f+Jz1nlrUOdd7VyU9lBSCaABBNBVqBudVoKbu0w6vFCkA0ASCaHWEr0FNF5taknsdMYAUgmgAQzaURNxh9deK1f8HE2l+/FYBoAkA0ASCaABBNAIgmAEQTAKIJANEEgGgCQDQBIJoAEE0AiCYARBMAogkA0QSAaAJANAEgmgAQTQCIJgBEEwCi7Y2+7s1oXv/JWvv2twIQTQCIJgBEEwCiCQDRBIBoAkA0ASCaABBNAIgmAEQTAKIJANEEgGgCQDQBIJoAEE0AiCYARBMAogkA0QSAaAJAtL8Bfrc7qr5h1LAAAAAASUVORK5CYII=" alt=""><div class="bootn">PIXEL PIGSKIN</div><div class="bootb" aria-hidden="true"><i></i></div><div class="boots">LOADING</div></div>
 <div id="crash" hidden role="alertdialog" aria-modal="true" aria-labelledby="crashh"><div class="crw"><h2 id="crashh">Something went wrong.</h2><p>Your saves are safe.</p><button type="button" id="crashR">RELOAD</button><p class="crd" id="crashD"></p><p class="crd" id="crashS"></p></div></div>
@@ -1791,7 +1874,7 @@ html.light .rts s,.light .rts s{color:rgba(0,0,0,.2)}
 (function(){
 'use strict';
 const IS_BETA=(typeof window!=='undefined'&&window.IS_BETA===true),LSB=(typeof window!=='undefined'&&window.LSB)||{pfx:'pixelPigskin.',stableKeys:()=>[],betaKeys:()=>[],copy:()=>0};   /* v3.75: set by the first script in head.html; a page without it (test harnesses) is stable */
-const APP_VERSION="4.75"; /* v4.75: words pass (#157) */ /* v4.70: ambiance pack 3 (#146) */ /* v4.69: first impression (#153) */ /* v4.68: cohesion leftovers (#151) */ /* v4.67: RB check-release (#165) */ /* v4.66: kit part 2, play cards (#148) */ /* v4.65: one kit of parts (#148) */ /* v4.64: faster start (#144) */ /* v4.63: play cards (#163; the RB check-release waits for Gameplay) */ /* v4.62: release gate + crash breadcrumbs (#142) */ /* v4.61: shake-out fixes (#160) */ /* v4.60: test cleanup + tests map (#138) */ /* v4.59: game-rules checks + goal-line spot fix (#150) */ /* v4.58: simple game JOB B + JOB C (#136, #137) */ /* v4.57: simple game JOB A, what CASUAL sees (#135) */ /* v4.56: KNEEL gates (#134) */ /* v4.55: KNEEL, there-and-back motion (#130) */ /* v4.54: deep-walk restyle (#127) */ /* v4.53: deep-walk fixes (#126) */ /* v4.52: MOTION hidden under sheets (#125) */ /* v4.51: MOTION 3 yd (#124) */ /* v4.50: p4.js and head.html split into smaller files (build joins them) */ /* v4.49: pre-snap MOTION (#121) */ /* v4.48: SMASH / FLOOD route reads (#120) */ /* v4.47: fitted play pictures, call sheet cards, light-walk fixes, chasers (#111 #114 #110 #116) */ /* v4.46: settings registry (#109) */ /* v4.45: moments queue (#103 stage 2) */ /* v4.44: coverage checks (#107) */ /* v4.43: engine events (#103 stage 1) */ /* v4.42: late-in-a-half rules scale with the quarter (#105) */ /* v4.41: run blocks on RUN from a pass play, fewer deep picks, coach's note wording */ /* v4.40: bigger play pictures, full info screens, settings fixes, last-call strip, music toggle */ /* v4.39: CHECK plays, beats line, QUICK PLAY */ /* v4.38: settings rail, playbook top bar */ /* v4.37: owner playtest fixes + sideline routes */ /* v4.36: tight-line fix (Gameplay #88 #89) */ /* v4.35: playbook screens and the play window (owner playtest) */ /* v4.34: play data from unfinished games (#85) */ /* v4.33: Gameplay text (op/df/sl) */ /* v4.32: one voice for the text (sentence case) */ /* v4.24: BEHIND-THE-QB CAMERA (bq.js) */ /* was 4.23: */ /* v4.23: OFFLINE / ONLINE STATES (net.js) */ /* was 4.22: */ /* v4.22: AMBIANCE PACK 2 (amb.js) */ /* was 4.21: */ /* v4.21: SOUND SETTINGS (snd.js volumes, silent switch, duck) */ /* was 4.20: */ /* v4.20: MENU MUSIC (mus.js) */ /* was 4.19: */ /* v4.19: double moves + new plays (dm.js, Gameplay #66) */ /* was 4.18: */ /* v4.18: AMBIANCE PACK 1 (snd.js) */ /* was 4.17: */ /* v4.17: OFFENSE PLAYBOOK BY CONCEPT (ofx.js) */ /* was 4.16: */ /* v4.16: CAMERA MOMENTS (cm.js) */ /* was 4.15: */ /* v4.15: PLAY CAM (pcam.js) */ /* was 4.14: */ /* v4.14: REPLAY LAST PLAY + SAVE OR SEND (rpl.js) */ /* was 4.13: */ /* v4.13: TRAINING ROOM (trn.js) */ /* was 4.12: */ /* v4.12: Gameplay hand-off (rob.js, tl.js, ds.js: robber + trips rotation, blitz tells + 2nd-half plan, defensive personalities) + the scouting line (scout.js) */ /* was 4.11: */ /* v4.11: presentation (pres.js): start-up screen, crash screen, install card, welcome.html; CHECK hide fix */ /* was 4.10: */ /* v4.10: privacy and data (da.js): DELETE MY ACCOUNT, 13+, expires for TTL */ /* was 4.09: */ /* v4.09: smarter offense (ors.js): sit in the hole, OPTION routes, automatic HOT, CHECK */ /* was 4.08: */ /* v4.08: SINGLE WING (pd.js, pc.js, p2.js) */ /* was 4.07: */ /* v4.07: PLAYBOOK in every style (CASUAL basic view), SHOW QR CODE as a page layer */ /* was 4.06: */ /* v4.06: BASIC variants (COVER 1 rats, robber, okie; COVER 6; C1 BLITZ; C0; GOAL LINE), coach names (df.js, dc.js) */ /* was 4.05: */ /* v4.05: BASIC 15 defenses (df.js, dc.js) */ /* was 4.04: */ /* v4.04: read order on the play cards (ro.js) */ /* was 4.03: */ /* v4.03: LB CROWD, a third cheat (df.js) */ /* was 4.02: */ /* v4.02: defenders who cheat (df.js) */ /* was 4.01: */ /* v4.01: QB SNEAK no longer freezes the snap screen (p4.js) */ /* was 4.00: */ /* v4.00: play-level counters (tn.js), undercut picks (p2.js) */ /* was 3.99: */ /* v3.99: measured counters in TN_COUNTER (tn.js) */ /* was 3.98: */ /* v3.98: SHARE THE GAME (shg.js) */ /* was 3.97: */ /* v3.97: online version check in the lobby (ol.js) */ /* was 3.96: */ /* v3.96: COACH'S NOTE after each game (cn.js), counters in one table (tn.js TN_COUNTER) */ /* was 3.95: */ /* v3.95: AI recaps on (App Check reCAPTCHA Enterprise key) */ /* was 3.94: */ /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
+const APP_VERSION="4.79"; /* v4.79: cleanup pass 3, dead code and words (#172) */ /* v4.70: ambiance pack 3 (#146) */ /* v4.69: first impression (#153) */ /* v4.68: cohesion leftovers (#151) */ /* v4.67: RB check-release (#165) */ /* v4.66: kit part 2, play cards (#148) */ /* v4.65: one kit of parts (#148) */ /* v4.64: faster start (#144) */ /* v4.63: play cards (#163; the RB check-release waits for Gameplay) */ /* v4.62: release gate + crash breadcrumbs (#142) */ /* v4.61: shake-out fixes (#160) */ /* v4.60: test cleanup + tests map (#138) */ /* v4.59: game-rules checks + goal-line spot fix (#150) */ /* v4.58: simple game JOB B + JOB C (#136, #137) */ /* v4.57: simple game JOB A, what CASUAL sees (#135) */ /* v4.56: KNEEL gates (#134) */ /* v4.55: KNEEL, there-and-back motion (#130) */ /* v4.54: deep-walk restyle (#127) */ /* v4.53: deep-walk fixes (#126) */ /* v4.52: MOTION hidden under sheets (#125) */ /* v4.51: MOTION 3 yd (#124) */ /* v4.50: p4.js and head.html split into smaller files (build joins them) */ /* v4.49: pre-snap MOTION (#121) */ /* v4.48: SMASH / FLOOD route reads (#120) */ /* v4.47: fitted play pictures, call sheet cards, light-walk fixes, chasers (#111 #114 #110 #116) */ /* v4.46: settings registry (#109) */ /* v4.45: moments queue (#103 stage 2) */ /* v4.44: coverage checks (#107) */ /* v4.43: engine events (#103 stage 1) */ /* v4.42: late-in-a-half rules scale with the quarter (#105) */ /* v4.41: run blocks on RUN from a pass play, fewer deep picks, coach's note wording */ /* v4.40: bigger play pictures, full info screens, settings fixes, last-call strip, music toggle */ /* v4.39: CHECK plays, beats line, QUICK PLAY */ /* v4.38: settings rail, playbook top bar */ /* v4.37: owner playtest fixes + sideline routes */ /* v4.36: tight-line fix (Gameplay #88 #89) */ /* v4.35: playbook screens and the play window (owner playtest) */ /* v4.34: play data from unfinished games (#85) */ /* v4.33: Gameplay text (op/df/sl) */ /* v4.32: one voice for the text (sentence case) */ /* v4.24: BEHIND-THE-QB CAMERA (bq.js) */ /* was 4.23: */ /* v4.23: OFFLINE / ONLINE STATES (net.js) */ /* was 4.22: */ /* v4.22: AMBIANCE PACK 2 (amb.js) */ /* was 4.21: */ /* v4.21: SOUND SETTINGS (snd.js volumes, silent switch, duck) */ /* was 4.20: */ /* v4.20: MENU MUSIC (mus.js) */ /* was 4.19: */ /* v4.19: double moves + new plays (dm.js, Gameplay #66) */ /* was 4.18: */ /* v4.18: AMBIANCE PACK 1 (snd.js) */ /* was 4.17: */ /* v4.17: OFFENSE PLAYBOOK BY CONCEPT (ofx.js) */ /* was 4.16: */ /* v4.16: CAMERA MOMENTS (cm.js) */ /* was 4.15: */ /* v4.15: PLAY CAM (pcam.js) */ /* was 4.14: */ /* v4.14: REPLAY LAST PLAY + SAVE OR SEND (rpl.js) */ /* was 4.13: */ /* v4.13: TRAINING ROOM (trn.js) */ /* was 4.12: */ /* v4.12: Gameplay hand-off (rob.js, tl.js, ds.js: robber + trips rotation, blitz tells + 2nd-half plan, defensive personalities) + the scouting line (scout.js) */ /* was 4.11: */ /* v4.11: presentation (pres.js): start-up screen, crash screen, install card, welcome.html; CHECK hide fix */ /* was 4.10: */ /* v4.10: privacy and data (da.js): DELETE MY ACCOUNT, 13+, expires for TTL */ /* was 4.09: */ /* v4.09: smarter offense (ors.js): sit in the hole, OPTION routes, automatic HOT, CHECK */ /* was 4.08: */ /* v4.08: SINGLE WING (pd.js, pc.js, p2.js) */ /* was 4.07: */ /* v4.07: PLAYBOOK in every style (CASUAL basic view), SHOW QR CODE as a page layer */ /* was 4.06: */ /* v4.06: BASIC variants (COVER 1 rats, robber, okie; COVER 6; C1 BLITZ; C0; GOAL LINE), coach names (df.js, dc.js) */ /* was 4.05: */ /* v4.05: BASIC 15 defenses (df.js, dc.js) */ /* was 4.04: */ /* v4.04: read order on the play cards (ro.js) */ /* was 4.03: */ /* v4.03: LB CROWD, a third cheat (df.js) */ /* was 4.02: */ /* v4.02: defenders who cheat (df.js) */ /* was 4.01: */ /* v4.01: QB SNEAK no longer freezes the snap screen (p4.js) */ /* was 4.00: */ /* v4.00: play-level counters (tn.js), undercut picks (p2.js) */ /* was 3.99: */ /* v3.99: measured counters in TN_COUNTER (tn.js) */ /* was 3.98: */ /* v3.98: SHARE THE GAME (shg.js) */ /* was 3.97: */ /* v3.97: online version check in the lobby (ol.js) */ /* was 3.96: */ /* v3.96: COACH'S NOTE after each game (cn.js), counters in one table (tn.js TN_COUNTER) */ /* was 3.95: */ /* v3.95: AI recaps on (App Check reCAPTCHA Enterprise key) */ /* was 3.94: */ /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
 const chV=()=>(String(APP_VERSION)+(IS_BETA?'-beta':'')).slice(0,12);   /* v3.75: the version that play data and reports carry ('3.75-beta' from beta, so the admin page tells them apart; the rules already allow 12 characters) */
 /* v3.09 follows: */ /* v3.09: balance check fixes (43 defenses: alignments capped on the field, 1.5 yd separation, free-receiver pickup; ADVANCED only); v3.08: a BASIC / ADVANCED switch on CALL YOUR DEFENSE and BOOK > DEFENSE (the same S.dfx as SETTINGS) */
 /* v3.07 follows: */ /* v3.07: 43 DEFENSES: every scheme is one list of 11 players (DL 3 to 7), the 14 originals plus 29 new ones; SETTINGS > DEFENSE PLAYBOOK picks BASIC 14 or ADVANCED 43 (S.dfx); an info button on every defense card; new vector card pictures; banjo, green dog, GAP-8 and GOAL LINE 6-2 */
@@ -2118,7 +2201,7 @@ function newSeason(){if(S.lg)return lgNewSeason();bxFold(S);S.season++;S.week=0;
 function showSeasonEnd(){
  if(S.lg)return lgSeasonEnd();
  const m={champ:['CHAMPIONS!','You won the title! Season '+S.season+' goes in the books.'],elim:['ELIMINATED','Your playoff run ends here. Upgrade and go again.'],missed:['MISSED PLAYOFFS','You needed 5 wins to make the playoffs. Spend your CREDITS wisely.']}[S.over];
- $('season').innerHTML=`<h1 style="font-size:1.8em">${m[0]}</h1><p>${sc(`${m[1]}`)}</p><p>${sc(`RECORD ${S.w}-${S.l}${S.t?'-'+S.t:''} - TITLES ${S.champs} - CREDITS ${S.credits}`)}</p><button class="btn" id="bNext">NEXT SEASON</button>`;
+ $('season').innerHTML=`<h1 style="font-size:1.8em">${m[0]}</h1><p>${sc(`${m[1]}`)}</p><p>${sc(`RECORD ${S.w}-${S.l}${S.t?'-'+S.t:''} · TITLES ${S.champs} · CREDITS ${S.credits}`)}</p><button class="btn" id="bNext">NEXT SEASON</button>`;
  $('bNext').onclick=newSeason;rcpSeason();show('season')}   /* v3.89: SEASON RECAP (ai.js) */
 /* ---------- v4.46 (bulletin #109): SETTINGS REGISTRY. Every setting the player can change is ONE row here: {id, key, label, cat, order, type, opts, def, enc, kind, row,
    cas, if, quick, in, note}. The SETTINGS screen (hs.js hsSetBody0) is drawn from it, PRESENTATION QUICK reads its quick flags, and the files that used to read a setting's
@@ -5383,7 +5466,7 @@ function lgSeasonEnd(){
  const m={champ:[cf.champ,'You won the title! Season '+S.season+' goes in the books.'],
   elim:['ELIMINATED','Your playoff run ends here. The champion: '+ch.name+'.'],
   missed:['MISSED THE PLAYOFFS',cf.miss+' THE CHAMPION: '+ch.name+'.']}[S.over];
- $('season').innerHTML=`<h1 style="font-size:1.8em">${m[0]}</h1><p>${sc(`${m[1]}`)}</p><p>${sc(`${S.name} ${r.w}-${r.l}${r.t?'-'+r.t:''} - TITLES ${S.champs} - CREDITS ${S.credits}`)}</p>
+ $('season').innerHTML=`<h1 style="font-size:1.8em">${m[0]}</h1><p>${sc(`${m[1]}`)}</p><p>${sc(`${S.name} ${r.w}-${r.l}${r.t?'-'+r.t:''} · TITLES ${S.champs} · CREDITS ${S.credits}`)}</p>
 ${lgPoLine(L,cf)}${awSeasonHtml()}
  <div class="row">${awOn()?'<button class="btn alt" data-aws="season">SHARE</button>':''}<button class="btn alt" id="bSeaSt">STANDINGS</button>${S.std&&L.poRes&&L.poRes.length?'<button class="btn alt" id="bSeaPo">PLAYOFFS</button>':''}<button class="btn" id="bNext">NEXT SEASON</button></div>`;   /* v3.00: PLAYOFFS opens the standings screen on the playoffs, every result and the champion */
  $('bNext').onclick=newSeason;$('bSeaSt').onclick=()=>lgOpenStand(true);{const h=document.createElement('button');h.className='btn xs alt seh';h.id='bSeaHome';h.textContent='HOME';h.onclick=()=>{try{save()}catch(e){}openHome()};$('season').appendChild(h)}   /* v3.56: a way out without starting the next season */const bp=$('bSeaPo');if(bp)bp.onclick=()=>{lgOpenStand(true);ST.tab='po';lgStand()};rcpSeason();show('season')}   /* v3.89: SEASON RECAP (ai.js) */
@@ -5582,7 +5665,7 @@ function stdCfgOf(L){
  const opt=(S.pr?' The field is picked from the '+(S.k==='COLLEGE'?'TOP 25 ':'')+'ranking.':'')+(S.cp?' Each conference plays a '+S.cp+' team playoff first.'+(S.pr?' The results count in the ranking. The national playoff is the top '+S.po+' of the ranking after the conference playoffs.':' The conference champions go on to the national playoff.'):'')+(S.co?' A consolation game between the two semifinal losers is played with the final.':'');   /* v2.64 */
  return{id:'STD',tag:STD_CFG.tag,btn:'STANDARD',shape:S.k,sid:S.k==='NFL'?'NFL':S.k==='COLLEGE'?'COL':null,nc:S.nc,dv:S.dv||1,per:S.per,games:S.games,byes:S.by,homeRds:S.hr+LGSTD.confRounds(S),noTie:!!S.noTie,spread:1,one:S.br===1,cfCol:!S.dv&&S.nc>1,
   conf:S.cn.slice(),div:S.dv?S.dn.slice():[''],rnd,champ:S.k==='NFL'?'PIGSKIN BOWL CHAMPIONS!':S.k==='COLLEGE'?'NATIONAL CHAMPIONS!':'LEAGUE CHAMPIONS!',
-  info:S.n+' TEAMS WITH REAL PLAYERS - '+grp+' - '+S.games+' GAMES - '+S.po+' TEAM PLAYOFF.',poTxt:poTxt+opt,miss:'ONLY '+S.po+' OF THE '+S.n+' TEAMS GET IN.',
+  info:S.n+' TEAMS WITH REAL PLAYERS · '+grp+' · '+S.games+' GAMES · '+S.po+' TEAM PLAYOFF.',poTxt:poTxt+opt,miss:'ONLY '+S.po+' OF THE '+S.n+' TEAMS GET IN.',
   help:S.n+' teams, each with 23 real starters who grow, age and retire. '+S.games+' games - play each week or sim it. The top '+S.po+' teams make the playoffs.'}}
 function stdMean(a){return a.reduce((s,x)=>s+x,0)/(a.length||1)}
 function stdR1(x){return Math.round(x*10)/10}
@@ -8281,7 +8364,6 @@ function czRebuild(t,reset,dropTh){const old=t.wd,keep=old?czOwnOf(old):[],th=dr
  t.uni=null;t.wd=null;if(keep.length||ed.length||worn.length||th)czWd(t,keep,th);
  if(t.wd&&old&&!reset){czApplyEd(t.wd,ed);worn.forEach(([k,n])=>{if(!n)return;const i=t.wd[k].findIndex(x=>x&&x.a&&x.n===n);if(i>=0)t.wd.sel[k]=i});t.wd.gloves=old.gloves;t.wd.shoes=old.shoes;if(old.e)t.wd.e=old.e.slice()}
  return t.wd}
-const czCur=(t,k)=>{const w=czWd(t);return w[k][w.sel[k]]};
 /* the uniform being edited in the LOOK screen (a number): the one you tapped, else the worn jersey's */
 const czUi=t=>{const w=czWd(t),n=czN(w),u=HOME.cz&&HOME.cz.ut===t.id&&HOME.cz.ui!=null?HOME.cz.ui:w.sel.jersey;return Math.max(0,Math.min(u,n-1))};
 const czEd=(t,k)=>{const w=czWd(t);return w[k][Math.min(czUi(t),w[k].length-1)]};
@@ -8324,7 +8406,7 @@ function hmCustom(){
  return`<div class="czw"><div class="czbox"><div class="czl">${HOME.ret?`<button class="btn xs alt" data-ret="1">${HOME.ret==='next'?'BACK TO NEXT GAME':'BACK TO QUICK PLAY'}</button>`:''}
   <button class="czt" ${lkd?'':'data-czs="team" aria-haspopup="dialog"'}><i class="czdot" style="background:${t.col.c};box-shadow:0 0 0 2px ${t.col.d}"></i><span class="czn"><b id="czpn">${hmEsc(t.name)}</b><small>${sc(`${czSub(L,t)}`)}</small></span>${lkd?'':'<em class="czchg">CHANGE TEAM</em>'}</button>
   <div class="czpv"><canvas id="czp" role="img" aria-label="Uniform preview"></canvas></div><div id="czwarn" role="status">${czWarn(t,ti)}</div></div>
-  <div class="czr"><div class="seg czst" role="group" aria-label="Customize step">${steps.map(([k,l])=>`<button class="sb ${step===k?'on':''}" data-czstep="${k}" aria-pressed="${step===k}">${l}</button>`).join('')}</div>${body}</div></div></div>`}
+  <div class="czr"><div class="seg czst kt-tabs" role="group" aria-label="Customize step">${steps.map(([k,l])=>`<button class="sb ${step===k?'on':''}" data-czstep="${k}" aria-pressed="${step===k}">${l}</button>`).join('')}</div>${body}</div></div></div>`}
 /* v2.30: the previews draw the game's own smooth figures (ps.js figPv, the same skeleton, poses, outline and SPR_SCALE the field uses), side view, facing right, at the preview's own device-pixel size so they stay sharp on a retina screen.
    Same four players in the same left-to-right order as before: QB 12, WR 81, OL 64, RB 22; the OL in the 3-point stance, the other three in the 2-point ready stance. The skin tones are the same three as before. Only the drawn uniform fields show: helmet shell, stripe and mask, jersey main, pants main and stripe, socks main and stripe, gloves, shoes (the jersey number, the jersey trim and the helmet logo are not drawn by the game's figure any more). */
 const CZ_P=[['QB',0,'ready'],['WR',1,'ready'],['OL',2,'p3'],['RB',0,'ready']],CZ_PITCH=17;
@@ -8610,7 +8692,6 @@ migrateOld();
 
 /* ---------- v2.49 TITLE SCREEN ----------
    Shown once when the app opens (never coming back from a game or a menu, never on an online join link ?room=). PIXEL PIGSKIN over a field-stripe picture. CONTINUE (yellow) = RESUME GAME in the most recent league that has a saved game, else the most recent league's hub; MY LEAGUES = the home screen. With no leagues: QUICK GAME (yellow, v2.51: the same call as the first-launch EXHIBITION tap, xhQuick: random opponent, today's settings, straight to kickoff, sets pixelPigskin.qs) and START A LEAGUE. Under automation (navigator.webdriver, or jsdom) it stays hidden unless window.__TITLE is set, so the older test suites that click the home screen keep working. */
-const ttlOn=()=>{const e=document.getElementById('ttl');return !!(e&&e.classList.contains('on'))};
 function ttlEl(){let e=$('ttl');if(!e){e=document.createElement('div');e.id='ttl';e.className='screen ovp';e.setAttribute('role','dialog');e.setAttribute('aria-label','Pixel Pigskin Football');$('app').appendChild(e);
   e.addEventListener('click',x=>{const b=x.target.closest&&x.target.closest('[data-tt]');if(b)ttlGo(b.dataset.tt)})}
  return e}
@@ -8761,7 +8842,7 @@ async function bkCheck(){
  const r=await bkUnpack(t);if(seq!==BK.seq)return;
  if(!r.ok){bkPrev(r.msg,false);return}
  BK.items=r.items;
- const line=i=>tn(i.name)+' ('+tn(i.team)+') - SEASON '+i.season+' - '+i.rec;
+ const line=i=>tn(i.name)+' ('+tn(i.team)+') · SEASON '+i.season+' · '+i.rec;
  const n=r.items.length;
  bkPrev(n===1?'FOUND: '+line(r.items[0].info):'FOUND '+n+' LEAGUES: '+r.items.slice(0,4).map(x=>tn(x.info.name)+' S'+x.info.season).join(', ')+(n>4?' AND '+(n-4)+' MORE':''),true);
  const g=$('bkgo');if(g)g.textContent=n===1?'IMPORT':'IMPORT '+n+' LEAGUES'}
@@ -8853,6 +8934,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['4.79',['A cleaner, more consistent look on every screen.']],
+  ['4.78',['One style of tabs, cards and headings on every screen, and a readable logo in the light theme.']],
+  ['4.77',['A throw past the back of the end zone now lands just past the end line (no defender chases it out of the stadium).']],
+  ['4.76',['New: bigger play cards in Basic, a quick game from HOME, and a cleaner look everywhere.']],
   ['4.75',['Clearer words: one PLAY CALL button, team ratings as stars, one row of STANDINGS tabs, and no city twice in a new league.']],
   ['4.74',['New: clearer save status, no duplicate leagues from your own code, and the music button tells the truth.']],
   ['4.73',["New: kicks happen by themselves in Casual, seasons tell you what's at stake, and you see the other team's drive."]],
@@ -9285,10 +9370,10 @@ function cgShow(view,arg){
   <div class="lst cgl">`+(ix.length?ix.map(x=>{const c=cgGet(x.id),acct=typeof bkSafe==='function'&&bkSafe(x.id)==='acct',out=acct&&!cgSignedIn();   /* v3.65: the team leads (every league can be called PIXEL LEAGUE); a league in the account or linked online never gets KEEP IT ONLINE, even signed out */
    const mine=!x.lk||x.acct||(typeof acIsMine==='function'&&acIsMine(x)),ast=!acct?'':out?(x.acct||!x.lk?'In your account':'Online, '+(/^\d{5}$/.test(String(x.lk))?'old code ':'code ')+hmEsc(x.lk))+' (sign in to sync)':mine?'In your account':'Linked league · online';
    return`<div class="slot"><div class="nm"><b>${hmEsc(tn(x.team))}</b><div class="sm cgln">${hmEsc((t=>/[a-z]/.test(t)?t:t.charAt(0)+t.slice(1).toLowerCase())(String(x.name||"")))} · season ${x.season}</div>${acct?'<div class="cgst ok">'+ast+'</div>':c?cgStatusHtml(x.id,c):'<div class="cgst wait">Only on this device</div>'}</div>`+
-   (c?`${c.f>=3?`<button class="btn xs" data-cg="up" data-id="${x.id}">TRY AGAIN</button>`:''}<button class="btn xs alt" data-cg="show" data-id="${x.id}">SHOW CODE</button>`:!acct&&host?`<button class="btn xs" data-cg="create" data-id="${x.id}">KEEP IT ONLINE</button>`:'')+`</div>`}).join(''):'<div class="sm">No saved leagues yet.</div>')+cgMovedRows()+`</div>
+   (c?`${c.f>=3?`<button class="btn xs" data-cg="up" data-id="${x.id}">TRY AGAIN</button>`:''}<button class="btn xs alt" data-cg="show" data-id="${x.id}">SHOW CODE</button>`:!acct&&host?`<button class="btn xs alt" data-cg="create" data-id="${x.id}">KEEP IT ONLINE</button>`:'')+`</div>`}).join(''):'<div class="sm">No saved leagues yet.</div>')+cgMovedRows()+`</div>
   <div class="sm" id="cgmsg"></div>
   ${host?`<div class="cgsec"><h3 class="sth">OPEN A LEAGUE FROM A CODE</h3><div class="row"><input id="cgin" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="League code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"><button class="btn alt" data-cg="find">OPEN</button></div><p class="cgnote">A league code opens your league on any device.</p></div>`:'<p class="cgnote">League codes work on the installed or GitHub version.</p>'}
-  <details class="cgsec cgfb"><summary>FILE BACKUPS</summary><div class="row">${ix.length?'<button class="btn alt" data-bk="allfile">SAVE A BACKUP FILE</button>':''}<button class="btn alt" data-bk="import">OPEN A BACKUP FILE</button></div><p class="cgnote">A file of all your leagues, for this phone or another one.</p></details>
+  <div class="cgsec cgfb"><h3 class="sth">FILE BACKUPS</h3><div class="row">${ix.length?'<button class="btn alt" data-bk="allfile">SAVE A BACKUP FILE</button>':''}<button class="btn alt" data-bk="import">OPEN A BACKUP FILE</button></div><p class="cgnote">A file of all your leagues, for this phone or another one.</p></div>   <!-- v4.76 (#170): open, not folded: the buttons were hidden behind the closed FILE BACKUPS fold -->
   <p class="cgnote">Signed in? Your account keeps your leagues up to date. A league code is for opening a league without signing in.</p>
   <div class="row"><button class="btn alt" data-cg="close">CLOSE</button></div>`}
  else if(view==='code'){
@@ -9313,7 +9398,7 @@ function cgShow(view,arg){
   <div class="row"><button class="btn" data-cg="find">FIND LEAGUE</button><button class="btn alt" data-cg="${arg==='home'?'close':'list'}">${arg==='home'?'CLOSE':'BACK'}</button></div>`}
  else if(view==='confirm'){
   const it=CG.pend.item,o=it.obj,i=it.info,ph=o.phase==='reg'?'WEEK '+((+o.week||0)+1):o.phase==='playoff'?'PLAYOFFS':'OFFSEASON';
-  h=`<h1 class="mh">FOUND A LEAGUE</h1><div class="slot" style="max-width:34em"><div class="nm"><b>${hmEsc(i.name)}</b><div class="sm">${sc(`${hmEsc(tn(i.team))} - ${hmEsc(i.fmt)}`)}</div><div class="sm">${sc(`SEASON ${i.season} - ${ph} - ${hmEsc(i.rec)}`)}</div>${CG.pend.up?`<div class="sm">${sc(`LAST UPLOADED ${hmEsc(cgWhen(CG.pend.up))}`)}</div>`:''}</div></div>
+  h=`<h1 class="mh">FOUND A LEAGUE</h1><div class="slot" style="max-width:34em"><div class="nm"><b>${hmEsc(i.name)}</b><div class="sm">${sc(`${hmEsc(tn(i.team))} · ${hmEsc(i.fmt)}`)}</div><div class="sm">${sc(`SEASON ${i.season} - ${ph} - ${hmEsc(i.rec)}`)}</div>${CG.pend.up?`<div class="sm">${sc(`LAST UPLOADED ${hmEsc(cgWhen(CG.pend.up))}`)}</div>`:''}</div></div>
   <div class="sm cgw">${sc(`IT WILL BE ADDED AS A NEW LEAGUE. NOTHING YOU ALREADY HAVE IS CHANGED.`)}</div>
   <div class="sm" id="cgmsg"></div>
   <div class="row"><button class="btn" data-cg="doit">RESTORE AS NEW LEAGUE</button><button class="btn alt" data-cg="${CG.pend.from==='home'?'close':'list'}">CANCEL</button></div>`}
@@ -9752,7 +9837,7 @@ function sndRow(){return stRow('snw','SOUND',SNB('snw','SOUND',!muted,'snd'),'Th
 function sndSync(){try{document.querySelectorAll('.snw [data-snd]').forEach(b=>{const v=(b.dataset.snd==='1')===!muted;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function bzRow(){return bzCan()?stRow('bzw','BUZZ',SNB('bzw','BUZZ',BZON,'bz'),'Your phone buzzes a little on tackles, sacks, turnovers and touchdowns.'):''}
 function bzSync(){try{document.querySelectorAll('.bzw [data-bz]').forEach(b=>{const v=(b.dataset.bz==='1')===BZON;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
-document.addEventListener('click',e=>{try{const a=e.target.closest&&e.target.closest('[data-snd]'),b=e.target.closest&&e.target.closest('[data-bz]');if(a){sndSet(a.dataset.snd==='1');sndSync();if(!muted)sfx('catch')}if(b){bzSet(b.dataset.bz==='1');bzSync();if(BZON)buzz(20)}}catch(x){}});
+document.addEventListener('click',e=>{try{const a=e.target.closest&&e.target.closest('[data-snd]'),b=e.target.closest&&e.target.closest('[data-bz]');if(a){sndSet(a.dataset.snd==='1');sndSync();if(!muted)sfx('catch');try{document.querySelectorAll('.snw .spdn').forEach(n=>{const t=document.createElement('div');t.innerHTML=sndRow();const m=t.querySelector('.spdn');if(m)n.innerHTML=m.innerHTML})}catch(x){}}   /* v4.76 (#170): the SOUND line follows the switch at once */if(b){bzSet(b.dataset.bz==='1');bzSync();if(BZON)buzz(20)}}catch(x){}});
 function sqRow(){return stRow('sqw','Share game stats',SNB('sqw','',sqRead().on===1,'sq'),`Sends your games' stats (scores, yards, made-up player names) to the game's owner. No saves, no email.`)}
 function sqSync(){try{const on=sqRead().on===1;document.querySelectorAll('.sqw [data-sq]').forEach(b=>{const v=(b.dataset.sq==='1')===on;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-sq]');if(b){sqSet(b.dataset.sq==='1');sqSync()}}catch(x){}});
@@ -9788,7 +9873,7 @@ const stSync=()=>{recSync();spdSync();dcSync();dfxSync();dtSync();upSync();zlSyn
 const HP={on:false};
 /* v2.49 HOW TO PLAY CARDS: ONE function builds the cards for the HELP tab (hm.js hmHelp) and the in-game MENU > HOW TO PLAY panel (below), so the two never differ. where = 'MENU' (in a game), 'MORE' (the shell) or '' (the home screen, where the settings follow right below). Text only; the controls are the v2.46 ones. */
 function hpCards(where){const K=s=>keyOn()?s:'';   /* v3.37: key hints only on a device with a real keyboard (or after a key was pressed) */
- const C=[['P','PASS',`Drag the QB back and let go. Pull away from where you want the ball to go. The ring shows where it lands: green = open, yellow = tight, red = covered. To cancel, let go near where you started. The numbers are your receivers: tap one to throw to him${K(' (OR PRESS 1-5 ON A KEYBOARD)')}; the BULLET button${K(' (OR B)')} throws harder.`],
+ const C=[['P','PASS',`Drag the QB back and let go. Pull away from where you want the ball to go. The ring shows where it lands: green = open, yellow = tight, red = covered. To cancel, let go near where you started. The numbers are your receivers: tap one to throw to him${K(' (OR PRESS 1-5 ON A KEYBOARD)')}${lvCas()?'.':`; the BULLET button${K(' (OR B)')} throws harder.`}`]   /* v4.78 (#172): CASUAL never names BULLET */,
  ['R','RUN',`Tap the RB, then swipe up or down to steer and keep your finger down. Tap the JUKE button${K(' (OR SPACE)')} to dodge. Tap the corner button${K(' (OR PRESS C)')} to CALL A PLAY; your call stays until you change it. Defenses can slant their line now: if they keep beating you to one side, run the other way. Two new RUN PLAYS: power (a guard pulls and leads through the hole) and QB sneak (the surest yard in football, but a stacked line can stop it). New players get a box count before RUN PLAYS and a heads-up when the defense might slant; after every run you see if their line slanted into it or away. In all plays: single wing, a direct snap to a deep tailback who follows two lead backs and a pulling guard off tackle.`],
  ['K','KICK',`Pull down from anywhere: pull farther for more power. Straight down aims straight; pull sideways to aim (pulling left aims right). The wind arrow shows how the wind pushes the ball. After a touchdown: kick for 1 point or go for 2.`],
  ['4','4TH DOWN',`Tap the corner button: punt, field goal (only when in your kicker's range) or go for it. The % is for a good kick. Past midfield, punt short drops the ball inside their 14 with no return. Hold the pull too long and the kick can be blocked. The defense sometimes sends everyone: a fake beats that. You can also drag the QB or tap the RB to go for it. In the last 30 seconds of a half you can kick a field goal on any down.`],
@@ -10123,7 +10208,6 @@ function bxCsOf(s){const m={};try{const t=s.std.teams[s.stm|0];t.ro.forEach(p=>{
 function bxCsPut(s,m){try{if(!m)return;const t=s.std.teams[s.stm|0];t.ro.forEach(p=>{const c=m[String(p.id)];if(c)p.cs=c.slice()})}catch(e){}}
 /* ----- screens ----- */
 const bxN=v=>v<0?'-':String(v);
-const bxPct=(a,b)=>b>0?Math.round(a/b*100)+'%':'-';
 function bxWkName(r){const w=r[1];return glWkName([r[0],w>=100?-(w-100+1):w+1],true)}
 /* the line of one player or total, for the card: only what he has */
 function bxLine(v,ps){
@@ -10404,7 +10488,6 @@ function hbNext(){
  const o=nextOpp();return{name:o.name,col:COLORS[o.ci].c,cobj:COLORS[o.ci],off:o.off,def:o.def,home:homeOf(o)}}
 /* v2.42: a team colour used as TEXT is lifted toward white until it reads on the dark card (4.6:1); a few violet and blue colours were too dark */
 const hbInk=c=>{try{const lt=document.documentElement.classList.contains('lt'),bg=lt?'#efe9dc':'#1c2a4a';if(cRat(c,bg)>=4.6)return c;const[r,g,b]=hexRGB(hx6(c));for(let t=.1;t<=1.01;t+=.1){const s='#'+[r,g,b].map(v=>Math.round(lt?v*(1-t)+27*t:v+(255-v)*t).toString(16).padStart(2,'0')).join('');if(cRat(s,bg)>=4.6)return s}}catch(e){}return document.documentElement.classList.contains('lt')?'#1b2236':'#ffffff'}; /* v2.47: in the LIGHT theme the team colour is darkened toward ink until it reads on paper (4.6:1) */
-const hbMatch=(who,col,off,def)=>`<div class="hbm1"><h4 style="color:${hbInk(col)}">${who}</h4><div class="up"><b>OFFENSE</b>${pips(off)}</div><div class="up"><b>DEFENSE</b>${pips(def)}</div></div>`;
 /* ----- v2.48 the hub's top card is a game-day poster: my team left, theirs right, a small player figure each in his own uniform (the locker-room figure, facing each other) on a band of the team color, a big VS between. ----- */
 function hbUni(side,o){try{
  if(side==='me')return S.lg?(lgUni(S.lg.teams[S.lg.me])||defaultUni(S.lg.teams[S.lg.me].col)):(S.uni||defaultUni(myC()));
@@ -10417,12 +10500,11 @@ function hbPool(k){try{const mine=k==='off'?hbOff():S.r.def,L=S.lg?LG():null;
  const a=(S.sched||[]).concat(S.po||[]).map(o=>o&&o[k]).filter(v=>v!=null);a.push(mine);return a}catch(e){return[]}}
 const hbW=(v,k)=>{try{return rtWord(stdR1(v),hbPool(k).map(x=>stdR1(x)))}catch(e){return''}};
 const hbRtInfo=()=>`<div class="stw hbri"><div class="row"><span class="sm">${lvCoach()?'Ratings are out of 10':'Stars compare the teams in this league'}</span><button type="button" class="stI" aria-expanded="false" aria-label="More about offense and defense"><i>i</i></button></div><div class="sm spdn stfull" hidden>Offense comes from your QB, receivers, run game and line. Defense from your defenders. Upgrades and player growth raise them.</div></div>`;
-const hbDeep=c=>{try{return(c&&c.d)||'#223'}catch(e){return'#223'}};
 function hbHub(){try{autoUpSpend()}catch(e){}   /* v3.41: UPGRADES AUTO (a setting) */
  if(S.lnk&&S.over)return lnWaitHub();   /* v2.33: a linked league whose season is over for my team */
  const L=S.lg?LG():null,cf=L?lgCfg(L):null,po=S.phase==='playoff',o=hbNext(),r=L?L.rec[L.me]:S,mc=myC().c,n=hbBuy();
  const sub=L?`${L.name} - SEASON ${S.season}${S.champs?' - TITLES '+S.champs:''}`:`SEASON ${S.season}${S.champs?' - TITLES '+S.champs:''}`;
- const rank=L&&!po&&S.week?' - '+lgRank(L.me)+' IN '+lgGrp(L,L.teams[L.me]):'';
+ const rank=L&&!po&&S.week?' · '+lgRank(L.me)+' IN '+lgGrp(L,L.teams[L.me]):'';
  const label=L?lgLabel():nextLabel();
  const kind=L?(po?(cf.id==='COL'||cf.one?'PLAYOFF':L.teams[o.id].conf===L.teams[L.me].conf?'CONFERENCE':'INTERCONFERENCE'):lgKind(L.me,o.id)):'',oRec=L?`${po?'SEED '+L.seed[o.id]+' - ':''}${hbRec(L.rec[o.id])}`:'';
  const row=(go,name,txt,bdg,good)=>`<button type="button" class="btn alt hbli" data-go="${go}"><span class="hbln"><b>${name}</b><small>${sc(`${txt}`)}</small></span>${bdg?`<i class="hbbd${good?' good':''}">${bdg}</i>`:''}<span class="hbgo" aria-hidden="true">&gt;</span></button>`;
@@ -10436,7 +10518,7 @@ function hbHub(){try{autoUpSpend()}catch(e){}   /* v3.41: UPGRADES AUTO (a setti
  ${foHub(o,L)}<div class="pbd">${hbSide('me',(L?lgRkT(L.me):'')+S.name,myC(),'RECORD '+hbRec(r),rank?rank.slice(3):'',hbOff(),S.r.def,hbW(hbOff(),'off'),hbW(S.r.def,'def'))}<div class="pvs" aria-label="versus">VS</div>${hbSide('op',(L?lgRkT(o.id):'')+o.name,o.cobj,L?'RECORD '+oRec:'OPPONENT','',o.off,o.def,hbW(o.off,'off'),hbW(o.def,'def'))}</div>${hbRtInfo()}
  <div class="pxt">${persHubOK()?`<div class="row" style="margin-top:.9em">${persBtn('cl')}</div>${scoutHtml(persRec(persCur('cl')))}`:scoutHtml(L||S.std?styTeam(o.id,1):null)}
  ${S.std?stdOppLine(o):''}${dsHubLine(o)}${hurt?`<div class="sm hbinj">${sc(hurt)}</div>`:''}
- <div class="row lvrow"><button type="button" class="btn xs alt lvgo" data-lvgo="1">Level: ${hmEsc(lvNext())}</button></div><p style="margin-top:.6em">${sc(`${S.last?(/^SEASON \d+ · NO AGING/.test(S.last)?'':'LAST: ')+S.last:'FIRST GAME OF THE SEASON'}`)}</p>${upNoteHub()}${styUpNote()}${pbNoteHub()}</div></div>
+ <div class="row lvrow"><button type="button" class="btn xs alt lvgo" data-lvgo="1">Level: ${hmEsc(lvNext())}</button></div><p style="margin-top:.6em">${sc(`${S.last&&!/^SEASON \d+ · NO AGING/.test(S.last)?'LAST: '+S.last:S.last?'':'FIRST GAME OF THE SEASON'}`)}</p>${upNoteHub()}${styUpNote()}${pbNoteHub()}</div></div>
  ${gsLine2()}${S.lnk?lnPanel():''}
  ${S.std?rrDraftDay()+rrYours():''}</div><div class="hbc2"><div class="card hbw"><h3>TO DO</h3><div class="hbtd">${todo.join('')}</div></div>${dv}</div></div>
  <div class="abar" role="group" aria-label="Game actions">${hbBar(L)}</div>`}
@@ -10463,7 +10545,7 @@ function hbDiv(L){const t=L.teams[L.me],cf=lgCfg(L),ids=lgOrder(lgDivIds(t.conf,
 /* v2.71 B14: one row for each rating: its name, the one-line explanation, the bar and the number (3.5/10) on the left, the +N button on the right (44 px tall; a word when it cannot be bought) */
 const upRw=(name,desc,v,btn)=>`<div class="uprw"><div class="upl"><b>${name}</b>${desc?`<span class="sm upe">${desc}</span>`:''}<span class="upb">${pips(v)}<span class="sm upn">${stdR1(v)}/10</span></span></div>${btn}</div>`;
 /* v4.57 (#135): UPGRADES on AUTO = one card (what the coach spent) and a small MANAGE UPGRADES link; the full store shows on MANUAL or after the link */
-function upAutoCard(){const sp=S.aup?`Spent ${S.aupC|0} credits: ${S.aup}.`:`Saving ${S.credits|0} credits for the next upgrade.`;   /* casual-words.md */
+function upAutoCard(){const sp=S.aup?`Your coach spent ${S.aupC|0} credits on: ${S.aup}.`:`Saving ${S.credits|0} credits for the next upgrade.`;   /* casual-words.md */
  return`<div class="card hbw upauto"><h3>YOUR COACH HANDLED UPGRADES</h3><p class="sm upac">${hmEsc(sp)}</p>${UPASK?`<p class="sm upac">You'll spend credits yourself from now on.</p><div class="row"><button type="button" class="btn xs" data-upm="2">OK</button><button type="button" class="btn xs alt" data-upm="0">CANCEL</button></div>`:`<button type="button" class="lnk upml" data-upm="1">MANAGE UPGRADES</button>`}</div>`}
 let UPASK=false;
 function openCoach(){
@@ -10471,7 +10553,7 @@ function openCoach(){
  const n=hbBuy(),o=ensureRo();
  $('coach').innerHTML=`<div class="stw hbri hbup"><div class="row"><span class="sm hbcr">${sc(`CREDITS ${S.credits}. ${n?n+' UPGRADE'+(n>1?'S':'')+' COST '+S.credits+' OR LESS.':S.credits?'NOT ENOUGH CREDITS FOR ANOTHER UPGRADE.':'NO CREDITS LEFT.'}`)}</span><button type="button" class="stI" aria-expanded="false" aria-label="More about credits and upgrades"><i>i</i></button></div><div class="stfull" hidden><div class="sm hbcr">${sc(`EARN MORE AFTER EVERY GAME. ${styHidden('upmath')?'HIGHER RATINGS COST MORE.':`COST IS THE RATING x ${upNew()?upNew().up.mul:0.7}, ROUNDED UP.`}`)}</div><div class="sm hbcr crearn">${hmEsc(crEarnLine())}</div><div class="sm hbcr">${sc(`PULL FAR AHEAD OF THE LEAGUE AND OPPONENTS PLAY A LITTLE TOUGHER, SO GAMES STAY CLOSE.`)}</div>${S.std&&S.std.dp==='full'?`<div class="sm hbnt">${sc('FULL LEAGUE: CREDITS GO TO YOUR STARTERS ONLY. IF YOU MOVE AN UPGRADED STARTER DOWN THE DEPTH CHART, THE CREDITS YOU SPENT ON HIM HELP NOBODY.')}</div>`:''}</div></div>
  <div class="upg"><div class="card hbw"><h3>TEAM RATINGS</h3>${RK.map(k=>{const v=S.r[k],mx=v>=10,c=upCost(v,upUnit(k));return upRw(HB_BL[k][0],sc(`${HB_BL[k][1]}`),v,`<button class="btn xs alt buy" data-up="${k}" ${mx||S.credits<c?'disabled':''}>${mx?'MAX':S.credits<c?'NEED '+c:'<b class="gn">COST '+c+'</b>'}</button>`)}).join('')}</div>
- <div class="card hbw"><h3>PLAYERS</h3>${ROS_DEF().map(c=>`<div class="hbu"><div class="hbl"><b>${c.h} - ${hmEsc(c.who||'')}</b></div>${c.st.map(([p,l,d])=>{const v=roGet(o,p),mx=v>=10;return upRw(l,sc(`${d(v)}`),v,`<button class="btn xs alt buy" data-ru="${p}" ${mx||S.credits<upCost(v)?'disabled':''}>${mx?'MAX':S.credits<upCost(v)?'NEED '+upCost(v):'<b class="gn">COST '+upCost(v)+'</b>'}</button>`)}).join('')}</div>`).join('')}</div></div>`;
+ <div class="card hbw"><h3>PLAYERS</h3>${ROS_DEF().map(c=>`<div class="hbu"><div class="hbl"><b>${c.h} · ${hmEsc(c.who||'')}</b></div>${c.st.map(([p,l,d])=>{const v=roGet(o,p),mx=v>=10;return upRw(l,sc(`${d(v)}`),v,`<button class="btn xs alt buy" data-ru="${p}" ${mx||S.credits<upCost(v)?'disabled':''}>${mx?'MAX':S.credits<upCost(v)?'NEED '+upCost(v):'<b class="gn">COST '+upCost(v)+'</b>'}</button>`)}).join('')}</div>`).join('')}</div></div>`;
  show('coach')}
 $('coach').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let sel=null;
  if(d.upm){UPASK=d.upm==='1';if(d.upm==='2'){try{STY_IO.up[1]('MANUAL')}catch(x){}}openCoach();return}   /* MANAGE UPGRADES: confirm, then UPGRADES = MANUAL */
@@ -10824,7 +10906,7 @@ function xoRow(p,o){o=o||{};
  const tag=o.tag?`<i class="rrout xotag">${o.tag}</i>`:'';
  return`<button type="button" class="rrw${o.sel?' sel':''}${o.dis?' xodis':''}" ${o.attr}="${hmEsc(p.id)}"${o.dis?' aria-disabled="true"':''}${o.pressed!=null?` aria-pressed="${o.pressed}"`:''}><span class="rrp">${p.ps}</span><span class="rrm"><b class="rrn">${hmEsc(p.nm)}</b><small>${sc(`AGE ${p.ag|0}${o.hint?' - '+o.hint:''}`)}</small><span class="rrx">${xoStars(p)}${tag}</span></span><span class="rro"><b>${stdR1(stdOv(p)).toFixed(1)}</b></span></button>`}
 const xoSteps=cur=>`<div class="sm xost">${sc(XO_STEPS.map(([k,l])=>k===cur?'['+l+']':l).join(' &gt; '))}</div>`;
-const xoHead=(cur,title)=>`<h1 class="mh">${sc(title)}</h1><div class="sm">${sc(`${hmEsc(S.std.nm)} - SEASON ${S.xo&&S.xo.sn?S.xo.sn:S.std.ssn} OFFSEASON - ${hmEsc(S.name)}`)}</div>${xoSteps(cur)}`;
+const xoHead=(cur,title)=>`<h1 class="mh">${sc(title)}</h1><div class="sm">${sc(`${hmEsc(S.std.nm)} · SEASON ${S.xo&&S.xo.sn?S.xo.sn:S.std.ssn} OFFSEASON · ${hmEsc(S.name)}`)}</div>${xoSteps(cur)}`;
 const xoBar=h=>`<div class="abar">${h}</div>`;
 const xoRoster='<button class="btn alt" data-xa="roster">MY ROSTER</button>';
 /* ----- the offseason opens (NEXT SEASON on the season-end screen of a Full league) ----- */
@@ -10872,7 +10954,7 @@ function xoDraw(){
  let h;try{h=body()}catch(e){h=`<h1 class="mh">OFFSEASON</h1><p class="sm">${sc('SOMETHING WENT WRONG DRAWING THIS SCREEN. YOUR LEAGUE IS SAVED. GO BACK AND OPEN IT AGAIN.')}</p>`;console.error(e)}
  const o=$('ofs'),keep=o.scrollTop;o.innerHTML=h;show('ofs');o.scrollTop=x.keepTop?keep:0;x.keepTop=false}
 function xoRet(){
- const R=S.xo.ret,mine=R.mine,sl=a=>a.map(q=>`<div class="rry"><b class="rryh">${q[0]}</b><span class="rryl"><b>${hmEsc(q[1])}</b> - ${sc(`AGE ${q[2]} - RATING ${q[3].toFixed(1)}${q[4]?' - A STARTER':' - A BACKUP'}`)}</span></div>`).join('');
+ const R=S.xo.ret,mine=R.mine,sl=a=>a.map(q=>`<div class="rry"><b class="rryh">${q[0]}</b><span class="rryl"><b>${hmEsc(q[1])}</b> · ${sc(`AGE ${q[2]} · RATING ${q[3].toFixed(1)}${q[4]?' - A STARTER':' - A BACKUP'}`)}</span></div>`).join('');
  const ups=R.ups.length?`<div class="card hbw rrcard"><h3>BACKUPS MOVE UP</h3>${R.ups.map(q=>`<div class="rry"><b class="rryh">${q[0]}</b><span class="rryl"><b>${hmEsc(q[1])}</b> - ${sc(`NOW A STARTER - RATING ${q[2].toFixed(1)}`)}</span></div>`).join('')}</div>`:'';
  const all=R.top.length?`<div class="card hbw"><h3>AROUND THE LEAGUE</h3><div class="sm">${sc(`${R.n} PLAYERS RETIRED IN ALL. THE BEST OF THEM:`)}</div>${R.top.map(q=>`<div class="rry"><b class="rryh">${q[1]}</b><span class="rryl"><b>${hmEsc(q[2])}</b> - ${sc(`${hmEsc(xoNm(q[0]))} - AGE ${q[3]} - RATING ${stdR1(q[4]).toFixed(1)}`)}</span></div>`).join('')}</div>`:'';
  return xoHead('ret','RETIREMENTS')+`<div class="card hbw ${mine.length?'rrhurt':'rrcard'}"><h3>YOUR TEAM</h3>${mine.length?sl(mine):`<div class="sm">${sc('NOBODY ON YOUR TEAM RETIRED.')}</div>`}</div>${ups}${all}
@@ -11430,7 +11512,7 @@ function ttlShow(force){try{if(OL.pre)return;if(!force&&(navigator.webdriver||/j
   const e=ttlEl(),ix=rdVis(),last=hsLastIdx(ix),n=ix.length,pulse=xhQsPulse(),pn=tutPlayNow();   /* v3.40: PLAY NOW on a phone with no leagues until the tutorial was done or skipped */
   const ci=last?hsInfo(last):null;
   e.innerHTML=`<div class="ttw">${olHomeCard()}<h1 class="ttn">PIXEL PIGSKIN</h1><div class="tts">FOOTBALL</div>${foHomeHtml()}
-  ${ci?`<div class="hsk" style="${hsVars(ci.col)}"><div class="hskt"><b>${hmEsc(ci.team)}</b><small>${hsSub(ci)}</small></div><button class="btn" data-tt="cont">CONTINUE</button></div>`:''}
+  ${ci?`<div class="hsk" style="${hsVars(ci.col)}"><div class="hskt"><b>${hmEsc(ci.team)}</b><small>${hsSub(ci)}</small></div><button type="button" class="hsqg" data-tt="qp">QUICK GAME</button><button class="btn" data-tt="cont">CONTINUE</button></div>`:''}   ${''/* v4.76 (#170): a quick game for players with leagues too */}
   ${ci?'':pn?'<button class="btn ttnow" data-tt="now">PLAY NOW</button><div class="sm lvpn">Level: '+hsFirstLv()+' (first game)</div>':`<button class="btn ttnow${pulse?' qsp':''}" data-tt="qp">QUICK PLAY</button>`}
   <div class="ttb ttsm hsrow"><button class="btn alt" data-tt="lg">LEAGUES</button>${styHidden('book')?'':'<button class="btn alt" data-tt="pb">PLAYBOOK</button>'}<button class="btn alt" data-tt="help">HOW TO PLAY</button><button class="btn alt hsgear" data-tt="set" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></div>
   ${hsInstHint()}${pbAskHtml()}<div class="hsf"><span class="hsa">${hsAcctInner()}</span><span class="hsv sm">${sc('V'+APP_VERSION)}${IS_BETA?' <b class="betat">BETA</b>':''}${devOn()?' <b class="devm">DEV</b>':''}</span><button type="button" class="hsshr sm" data-shr="go">Share the game</button>${hsMuHtml()}</div></div>`;   /* v4.25: SHARE is a small link by the version (no QR button on HOME) */
@@ -11635,10 +11717,6 @@ const boBasic=()=>styHidden('designer')||(typeof ofxLv==='function'&&ofxLv()!=='
 const boSubs=()=>[['bo','OFFENSE'],['bd','DEFENSE']];
 function openBook(){if(!S)return;pbUse();callPlay();BOK.sel=BOK.sel>=S.plays.length?-1:BOK.sel;boDraw();show('book')}
 function boTab(k){if(k!=='bo'&&k!=='bd')return;BOK.sub=k;BOK.rs=0;BOK.msg='';boDraw();shDraw()}
-function boBar(){const b=$('book').querySelector('.bkbar');if(!b)return;const p=BOK.sel>=0?S.plays[BOK.sel]:null;
- const lib=p?NFLC.find(q=>q.name===p.name):null,msg=BOK.msg||(BOK.note&&p&&p.run?'RUN PLAYS CAN\'T BE EDITED YET':'');   /* v3.22: COPY & EDIT makes a copy and opens the copy; RESTORE (an edited library play) puts the shipped version back */
- b.innerHTML=p?`<span class="bkn">${hmEsc(p.name)}${(d=>d?`<small class="bkbd"> · ${hmEsc(d)}</small>`:'')(pcDs(p))}</span>${msg?`<span class="sm" role="status">${hmEsc(msg)}</span>`:''}<span class="bkab">${lib&&!pbLibSame(p,lib)&&!boBasic()?'<button type="button" class="btn alt" data-bk="rone">RESTORE</button>':''}${boBasic()?'':'<button type="button" class="btn alt" data-bk="copy">COPY & EDIT</button><button type="button" class="btn" data-bk="edit">EDIT</button>'}</span>${boBasic()&&typeof roLineHtml==='function'?roLineHtml(p):''}`:`<span class="bkn dim">TAP A PLAY TO SELECT IT</span>${BOK.msg?`<span class="sm" role="status">${hmEsc(BOK.msg)}</span>`:''}`}
-function boSel(i){BOK.sel=i;BOK.note=0;BOK.msg='';BOK.rs=0;$('book').querySelectorAll('[data-bp]').forEach(b=>{const on=+b.dataset.bp===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});boBar()}
 /* v4.35 (owner, Dec 13 playtest): ONE card for every level: the diagram, the name and ONE short line (no yellow type / formation line), a star on every card (favorite),
    an X on a play of your own (tap twice to delete); a tap on the card or its i opens the play window (pdw.js). No bottom bar (COPY & EDIT / EDIT are gone: the designer has COPY);
    SIMPLE shows the starter plays (no STARTER / ALL PLAYS tabs); BASIC shows its concept cards the same way, their formations in the window; RESTORE DEFAULT is in SETTINGS. */
@@ -11657,10 +11735,10 @@ function boConcept(c){const n=ofxCur(c),i=ofxIdx(n);if(i<0)return'';
 /* v4.47 (#111): no check mark on the three top buttons (the selected side is shown by its color; the check pushed DEFENSE into its edge at 375 px), and OPTIONS is a
    plain button with + / − instead of a selected style */
 function boTop(){const off=BOK.sub==='bo',ol=ofxLv(),dl=S&&S.dfx==='advanced'?'ADVANCED':'BASIC',f=!!BOK.fold;
- const side=(k,t)=>`<button type="button" class="btn bks nock ${BOK.sub===k?'sel':'alt'}" data-bkside="${k}" aria-pressed="${BOK.sub===k}">${t}</button>`;
+ const side=(k,t)=>`<button type="button" class="btn bks nock alt${BOK.sub===k?' on':''}" data-bkside="${k}" aria-pressed="${BOK.sub===k}">${t}</button>`;   /* v4.78 (#172): OFFENSE / DEFENSE are kit tabs (they were a yellow selected button) */
  const row=!f?'':off?`<div class="bkfold" role="group" aria-label="Offense playbook">${OFX_LV.map(v=>`<button type="button" class="btn xs ${ol===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${ol===v}">${v}</button>`).join('')}${styShow('designer','<button type="button" class="btn xs alt" data-bk="open">DESIGNER</button>')}</div>`
   :`<div class="bkfold dfxs" role="group" aria-label="Defense playbook">${[['basic','BASIC'],['advanced','ADVANCED']].map(([k,t])=>`<button type="button" class="btn xs ${(dl==='ADVANCED')===(k==='advanced')?'sel':'alt'}" data-dfx="${k}" aria-pressed="${(dl==='ADVANCED')===(k==='advanced')}">${t}</button>`).join('')}<button type="button" class="btn xs ${BOK.key?'sel':'alt'}" data-bk="key" aria-pressed="${!!BOK.key}">KEY</button></div>`;
- return`<div class="bktop">${side('bo','OFFENSE')}${side('bd','DEFENSE')}${lvCas()?'':`<button type="button" class="btn bks bkopt nock alt" data-bkopt="1" aria-expanded="${f}">OPTIONS ${f?'−':'+'}</button>`}</div>${lvCas()?'':row}`}   /* v4.57/4.59: CASUAL has no playbook levels, so no OPTIONS */
+ return`<div class="bktop"><div class="kt-tabs" role="group" aria-label="Playbook side">${side('bo','OFFENSE')}${side('bd','DEFENSE')}</div>${lvCas()?'':`<button type="button" class="btn bks bkopt nock alt" data-bkopt="1" aria-expanded="${f}">OPTIONS ${f?'−':'+'}</button>`}</div>${lvCas()?'':row}`}   /* v4.57/4.59: CASUAL has no playbook levels, so no OPTIONS */
 document.addEventListener('click',e=>{try{const t=e.target;if(t&&t.closest&&t.closest('#book [data-ofx],#book [data-dfx]'))BOK.fold=null}catch(x){}},true);   /* registered before ofx.js / hp.js handle the pick, so the redraw is folded */
 function boDraw(){const e=$('book');if(!e||!S)return;
  const off=BOK.sub==='bo',tool=boTop();
@@ -11873,7 +11951,7 @@ function foPlay(){foDress();startGame()}
 const foSel=T=>T.kind==='lg'?(T.t.wd?T.t.wd.sel:foSelDef(T.t,T.away)):(XH.ul[T.key]||foSelDef(T.t,T.away));
 const foTU=T=>T.kind==='cl'?(typeof T.u==='function'?T.u():T.u):T.kind==='xh'?foUni(T.t,T.away,XH.ul[T.key]):foUni(T.t,T.away);
 function foWear(T){try{if(T.kind==='cl')return '';const wd=foWd(T.t),sel=foSel(T),u=czUnis(wd).find(u=>CZ_C.every(([k])=>sel[k]===Math.min(u.i,wd[k].length-1)));return u?u.n:'MIXED'}catch(e){return ''}}
-const foSub=(T,short)=>short?(T.role?T.role+' - ':'')+foWear(T):(T.role?T.role+' - ':'')+(T.kind==='cl'?'':foWear(T));
+const foSub=(T,short)=>short?(T.role?T.role+' · ':'')+foWear(T):(T.role?T.role+' · ':'')+(T.kind==='cl'?'':foWear(T));
 const foAria=T=>T.name+', '+(T.role?T.role.toLowerCase()+', ':'')+(T.kind==='cl'?'':foWear(T).toLowerCase()+' uniform, tap to change');   /* v2.71: the long text is for screen readers only */
 /* ----- markup: the picture, with two halves that are buttons (tap = the sheet) or plain names; id names the registry entry that gives the picture its teams ----- */
 function foHtml(id,a,b,tap){
@@ -11905,7 +11983,7 @@ function foHomeHtml(){FO.reg.home={a:{kind:'cl',u:()=>foHomeU()[0]},b:{kind:'cl'
 /* ----- NEXT GAME: my team and the next opponent in the picture; in a league each half opens the sheet ----- */
 function foHub(o,L){
  if(L){const t=L.teams[L.me],ot=L.teams[o.id],away=o.home===false;try{foDressT(t,away);foDressT(ot,!away)}catch(e){}   /* v3.37: the picture and the labels follow the schedule (home or away) */
-  return foHtml('next',{kind:'lg',t,away,name:t.name,role:'YOU',who:'YOUR TEAM.',sub:L.name+' - '+hbRec(L.rec[L.me])},{kind:'lg',t:ot,away:!away,name:o.name,role:hbRec(L.rec[o.id]),who:'OPPONENT.',sub:L.name+' - '+hbRec(L.rec[o.id])},true)}
+  return foHtml('next',{kind:'lg',t,away,name:t.name,role:'YOU',who:'YOUR TEAM.',sub:L.name+' · '+hbRec(L.rec[L.me])},{kind:'lg',t:ot,away:!away,name:o.name,role:hbRec(L.rec[o.id]),who:'OPPONENT.',sub:L.name+' · '+hbRec(L.rec[o.id])},true)}
  return foHtml('next',{kind:'cl',name:S.name,role:'YOU',u:()=>hbUni('me',o)||defaultUni(myC())},{kind:'cl',name:o.name,role:'OPPONENT',u:()=>hbUni('op',o)||defaultUni(o.cobj,true)},false)}
 /* ----- the sheet ----- */
 const FO_FOC='button,input,[tabindex]:not([tabindex="-1"])';
@@ -11962,7 +12040,7 @@ function foSimShow(o,win,tie,mp,op,cr,lbl){
  const L=S.lg,t=L.teams[L.me],ot=L.teams[o.id],r=L.rec[L.me],away=o.home===false,card=(x,n,s,w)=>`<div class="fsc" style="${hsVars(x.col)}"><b>${hmEsc(n)}</b><span class="big">${s}</span></div>`,po=S.phase==='playoff'&&!!lbl;   /* v3.37: no WIN badge on a card (it read as if the opponent's card was yours); the big word is MY result */
  const place=S.phase==='reg'&&!S.over&&S.week?lgRank(L.me)+' IN '+lgGrp(L,t):'';
  FO.reg.sim={a:{kind:'cl',u:()=>foUni(t,away)},b:{kind:'cl',u:()=>foUni(ot,!away)}};
- $('post').innerHTML=`<div class="fsim"><div class="sm">${sc(`${lbl} - SIM GAME - FINAL`)}</div><h1 class="fsh ${win?'fw':tie?'ft':'fl'}">${win?'WIN':tie?'TIE':'LOSS'}</h1><div class="sm">${sc(`${hmEsc(S.name)} ${mp} - ${op}`)}</div>
+ $('post').innerHTML=`<div class="fsim"><div class="sm">${sc(`${lbl} · SIM GAME · FINAL`)}</div><h1 class="fsh ${win?'fw':tie?'ft':'fl'}">${win?'WIN':tie?'TIE':'LOSS'}</h1><div class="sm">${sc(`${hmEsc(S.name)} ${mp} - ${op}`)}</div>
  <div class="fscs">${card(t,S.name,mp,win)}${card(ot,o.name,op,!win&&!tie)}</div>
  <div class="fop fosim" data-fo="sim" data-nb="1" aria-hidden="true"><canvas></canvas></div>
  ${(awNoteGame(o,mp,op,win,tie,''),awPostHtml(''))}
@@ -12352,7 +12430,7 @@ function olFin(why){
  const d=OL.room,st=d&&d.st;let h='';
  if(st){const me=OL.seat,mh=me==='h',a=mh?st.h:st.g,b=mh?st.g:st.h,win=a>b,tie=a===b,left=!!OL.left;
   const qa=mh?st.qh:st.qg,qb=mh?st.qg:st.qh,nq=st.ot?5:4,qn=['Q1','Q2','Q3','Q4','OT'].slice(0,nq);
-  h=`<div class="sm">${sc(`PLAY A FRIEND - DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${left?'GAME OVER':win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}</h1>
+  h=`<div class="sm">${sc(`PLAY A FRIEND · DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${left?'GAME OVER':win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}</h1>
   <div style="font-size:1.4em">${hmEsc(olTeam(me).name)} ${a} - ${b} ${hmEsc(olTeam(olO()).name)}</div>
   <div class="dv" style="width:100%;max-width:34em"><table><tr><td></td>${qn.map(q=>`<td>${q}</td>`).join('')}<td>T</td></tr><tr class="me"><td>${hmEsc(String(abbr(olTeam(me).name)).toUpperCase())}</td>${qn.map((q,i)=>`<td>${(qa||[])[i]||0}</td>`).join('')}<td><b>${a}</b></td></tr><tr><td>${hmEsc(String(abbr(olTeam(olO()).name)).toUpperCase())}</td>${qn.map((q,i)=>`<td>${(qb||[])[i]||0}</td>`).join('')}<td><b>${b}</b></td></tr></table></div>`}
  else h=`<div class="sm">${sc(`PLAY A FRIEND`)}</div><h1 class="mh">GAME OVER</h1>`;
@@ -12567,7 +12645,6 @@ function lvGhost(){
  g.defs=[...g.dl,...g.lb,...g.db];g.play={phase:'lv'};g.mode='live';g.lv=1;g.lvr=G;g.hold=false;g.rev=null;g.lvPre=false;g.bp={x:G.los,y:20,z:0};g.clock=G.clock;return g}
 const lvEnts=g=>[...g.ol,g.qb,...g.recs,...g.dl,...g.lb,...g.db];
 /* t2: the tag is no longer the live view's; it follows the link (lkTagSync below) */
-const lvTag=()=>lkTagSync();
 function lvStart(){
  if(LV.on||!G||!G.online||!OL.on||!LV.snaps.length)return;
  olLog('LIVE VIEW','START SNAP '+LV.s);LV.real=G;LV.g=lvGhost();LV.on=true;LV.f=null;LV.drawnAt=0;LV.holdAt=0;LV.pre=false;LV.preF=false;LV.bn=null;LV.bnEnd=0;
@@ -13337,6 +13414,7 @@ function throwTo(r){if(!G||G.mode!=='live'||!G.play||G.play.phase!=='back'||!r)r
 function throwAt(lx,ly){
  const p=G&&G.play;if(!p||G.mode!=='live'||p.phase!=='back')return;
  if(p.dr||(p.pa&&p.t<PA_T))return;   /* v3.20: no throw on a DRAW, none during the play-action fake */
+ lx=Math.min(lx,RT_END+2);ly=clamp(ly,-2,42);   /* v4.76 (shake-out #169): a throw aimed past the end line lands just past it (an incomplete pass); before, a defender in man ran to x 130 after a ball thrown at the back of the stadium */
  const ax0=lx,ay0=ly;{const t=limitThrow(lx,ly);lx=t.x;ly=t.y}
  const q=G.qb,d0=Math.max(1,Math.hypot(lx-q.x,ly-q.y)),sg0=(.2+(10-RO().qb.acc)*.06)*(.5+d0/30),sg=G.bullet?sg0*BUL.sg+BUL.sg0:sg0; /* v2.62: a bullet pass is less accurate: the landing spot scatters 1.8 times as wide plus a third of a yard */
  const L={x:Math.max(q.x-3,lx+(grn()-.5)*2*sg),y:clamp(ly+(grn()-.5)*2*sg,.3,39.7)};
@@ -14833,7 +14911,7 @@ function sugWhy(c,s){const f=c.f,dn=ORDN[Math.min(s.down,4)-1]+' & '+(G.fd>=100?
  else tag='BALANCED CALL FOR THIS SPOT';
  return{tag,mk:sugMake(f)}}
 function sugLine(){const s=sugSit(),q=G.ot?'OT':'Q'+qNow(),ql=G.ot?'':G.clock-G.qLen*(4-qNow()),tm=G.ot?'':' '+Math.floor(Math.max(0,ql)/60)+':'+String(Math.floor(Math.max(0,ql)%60)).padStart(2,'0');
- return(G.pat?'TWO-POINT TRY':ORDN[Math.min(s.down,4)-1]+' & '+(G.fd>=100?'GOAL':s.need))+' - '+spotTxt(G.los)+' - '+q+tm+' - '+(s.diff>0?'UP '+s.diff:s.diff<0?'DOWN '+(-s.diff):'TIED')}
+ return(G.pat?'TWO-POINT TRY':ORDN[Math.min(s.down,4)-1]+' & '+(G.fd>=100?'GOAL':s.need))+' · '+spotTxt(G.los)+' · '+q+tm+' · '+(s.diff>0?'UP '+s.diff:s.diff<0?'DOWN '+(-s.diff):'TIED')}
 /* ---------- v3.18: THE TYPE and THE FORMATION GROUP of a play, from the play's own spots and routes (never from names), and FAVORITES. Used by the call sheet, BOOK > OFFENSE and the Bots chat. ----------
    playType(play): the first rule that matches wins: SCREEN (2 or more block routes and one of them more than PT_WIDE yards from the QB: the protBl rule) / SIDELINE (2 or more out or comeback routes) / DEEP (2 or more routes with eff of PT_DEEP or more; eff is the v3.10 scorer's own number, sugEff) / QUICK (the average eff of the real routes is PT_QUICK or less) / MIDDLE. playMax(play) = the separate tag MAX: protBl would count 1 or more blockers (a block route within PT_MAXR yards of the QB, and no screen).
    formGroup(play): the sum of the 5 distances between the play's starting spots (WR1, WR2, WR3, RB, TE) and each known alignment; the closest alignment wins if the sum is under PT_FORM yards, else OTHER. The mirror image of an alignment counts too, so FLIP never changes the group. */
@@ -14888,12 +14966,12 @@ function pfRows(){const cnt={};for(const p of S.plays){const g=formGroup(p);cnt[
 function sugHtml(){if(window.__NOSUG||!G||G.dfo||!S.plays||S.plays.length<3)return'';const t=sugCached();if(!t.length)return'';const cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1;
  return`<div class="sm sugs">${sc(sugLine())}</div><h4 class="sugh">SUGGESTED</h4><div class="sugl">${t.map(c=>`<button class="btn alt pc sg ${cur===c.i?'on':''}" data-p="${c.i}"><canvas width="100" height="76" data-sg="${c.i}"></canvas><span class="sgt"><b>${pcNm(c.p.name)}${cur===c.i?'<i class="cld">CALLED</i>':''}</b><span class="sgr">${(d=>d?hmEsc(d):sc(c.tag))(pcDs(c.p))}</span>${c.mk?`<span class="sgm">${sc(c.mk)}</span>`:''}</span></button>`).join('')}</div>`}
 function pcsDraw(){const e=$('pcs'),y=e.scrollTop,cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1,src=cdSrc(),fl=!!(G&&G.flip);let L=starterIdx();S.plays.forEach((p,i)=>{if(p&&/HAIL MARY/.test(p.name)&&!L.includes(i)&&sitOk(p))L.push(i)});   /* v4.57 (#135): STARTER / ALL PLAYS removed: SIMPLE is the starter list; v4.60: HAIL MARY joins it at the end of a half (sitOk) */   /* v3.41: STARTER / ALL PLAYS tabs; the setting CALL A PLAY OPENS ON picks the first one */
- const bar=G&&!G.dfo?`<details class="pcopt"${src==='RND'||fl?' open':''}><summary class="btn xs alt">OPTIONS</summary><div class="row pcr"><button type="button" class="btn alt ${src==='RND'?'on':''}" data-a="rand">RANDOM</button><button type="button" class="btn alt ${fl?'on':''}" data-a="flip" aria-pressed="${fl}">FLIP: ${fl?'ON':'OFF'}</button></div></details>`:'';   /* v4.65 (#148 KIT): RANDOM and FLIP under OPTIONS (open when one is on) */
+ const bar=G&&!G.dfo?`<details class="pcopt"${src==='RND'||fl?' open':''}><summary class="btn xs alt">OPTIONS</summary>${(()=>{try{return ofxSwitch().replace('ofxs dfxs','ofxs dfxs kt-tabs')}catch(x){return''}})()}<div class="row pcr"><button type="button" class="btn alt ${src==='RND'?'on':''}" data-a="rand">RANDOM</button><button type="button" class="btn alt ${fl?'on':''}" data-a="flip" aria-pressed="${fl}">FLIP: ${fl?'ON':'OFF'}</button></div></details>`:'';   /* v4.65 (#148 KIT): RANDOM and FLIP under OPTIONS (open when one is on) */
  const ox=(()=>{try{return ofxSheet(cur)}catch(x){return null}})();   /* v4.17: BASIC concept cards / ADVANCED concept groups (ofx.js) */
- if(ox!==null){e.innerHTML=`<div class="pch"><h3>CALL A PLAY</h3>${ofxSwitch()}<button class="btn alt" data-a="close">CLOSE</button></div>${ofxSug(cur)||sugHtml()}${bar}${ox}${pcStrip()}<div class="row"><button class="btn alt" data-a="close">CLOSE</button><span class="sm">${sc(`DESIGN NEW PLAYS IN THE PLAYBOOK, BETWEEN GAMES`)}</span></div>`;
+ if(ox!==null){e.innerHTML=`<div class="pch"><h3>CALL A PLAY</h3><button class="btn alt" data-a="close">CLOSE</button></div>${ofxSug(cur)||sugHtml()}${bar}${ox}${pcStrip()}<div class="row"><button class="btn alt" data-a="close">CLOSE</button><span class="sm">${sc(`DESIGN NEW PLAYS IN THE PLAYBOOK, BETWEEN GAMES`)}</span></div>`;
   e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));try{pcBigPaint(e,fl)}catch(x){}ofxPaint(e);e.scrollTop=y;nmFit(e);return}
  const cas=lvCas(),sg=cas?(()=>{try{const t=sugCached();return t.length?t[0].i:-1}catch(x){return-1}})():-1;if(sg>=0)L=[sg].concat(L.filter(i=>i!==sg));   /* v4.57 (#135): CASUAL: one grid, the suggested play first */
- e.innerHTML=`<div class="pch"><h3>CALL A PLAY</h3>${(()=>{try{return ofxSwitch()}catch(x){return''}})()}<button class="btn alt" data-a="close">CLOSE</button></div>${cas?'':sugHtml()+bar}${L.length?`<div class="pgrid pcbig">${L.map(i=>pcBig(i,cur,i===sg)).join('')}</div>`:''}
+ e.innerHTML=`<div class="pch"><h3>CALL A PLAY</h3><button class="btn alt" data-a="close">CLOSE</button></div>${cas?'':sugHtml()+bar}${L.length?`<div class="pgrid pcbig">${L.map(i=>pcBig(i,cur,i===sg)).join('')}</div>`:''}
  ${pcStrip()}<div class="row"><button class="btn alt" data-a="close">CLOSE</button><span class="sm">${sc(`DESIGN NEW PLAYS IN THE PLAYBOOK, BETWEEN GAMES`)}</span></div>`;
  e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));try{pcBigPaint(e,fl)}catch(x){}e.scrollTop=y;nmFit(e)}   /* v4.47 (#111): the big cards (ofx.js pcBig) */
 function openCalls(){try{tutMove('calls')}catch(e){}
@@ -15052,7 +15130,6 @@ function ofxLv(){try{if(lvCas())return'SIMPLE';   /* v4.57 (#135): CASUAL sees o
  if(S&&OFX_LV.includes(S.ofx))return S.ofx;const st=typeof styCur==='function'?styCur():'standard';return st==='casual'?'SIMPLE':st==='coach'?'ADVANCED':'BASIC'}catch(e){return'SIMPLE'}}
 function ofxSet(v){if(!S||!OFX_LV.includes(v))return;S.ofx=v;try{save()}catch(e){}ofxRedraw()}
 const ofxForm=n=>{const s=String(n||'').toUpperCase();for(const f of OFX_FORMS)if(s.startsWith(f+' '))return f==='STACKS'?'STACK':f;return'BASE'};
-const ofxOf=n=>OFF_CONCEPTS.find(c=>c.plays.includes(n))||null;
 function ofxPick(){try{return JSON.parse(lsGet(OFX_K)||'{}')||{}}catch(e){return{}}}
 function ofxPickSet(k,n){const o=ofxPick();o[k]=n;lsSet(OFX_K,JSON.stringify(o))}
 const ofxIdx=n=>S&&S.plays?S.plays.findIndex(p=>p&&p.name===n):-1;
@@ -15077,14 +15154,15 @@ function ofxTipHtml(){try{if(ofxLv()==='SIMPLE'||lsGet(OFX_TIP)==='1')return'';l
 /* one card (call sheet: data-p calls it; book: data-bp selects it) */
 /* v4.28 (owner): the card IS the diagram, the name on top, the i in its corner, the formations on ONE line under it in short form; every card the same size */
 const OFX_AB={'DBL WING':'DBLW',SPLIT:'SPLT',TIGHT:'TGHT',EMPTY:'EMPT',TRIPS:'TRPS',BUNCH:'BNCH',STACK:'STK',WIDE:'WIDE',MAX:'MAX',TWINS:'TWNS',SPREAD:'SPRD',HEAVY:'HVY',WING:'WING',BASE:'BASE','2TE':'2TE'};
-const ofxAb=f=>OFX_AB[f]||String(f).slice(0,4);
-function ofxCardHtml(c,cur,mode,sel){const n=ofxCur(c),i=ofxIdx(n),st=ofxStrip(c),seen={},k={};
+const OFX_FULL={'DBL WING':'DOUBLE WING'},ofxFull=f=>OFX_FULL[f]||String(f);   /* v4.76 (#170): the Formation button says the whole word */
+function ofxCardHtml(c,cur,mode,sel,sug){const n=ofxCur(c),i=ofxIdx(n),st=ofxStrip(c),seen={},k={};
  st.forEach(x=>{const f=ofxForm(x);seen[f]=(seen[f]||0)+1});
  /* v4.65 (#148 KIT): no chip row under the card: ONE Formation choice that steps to the concept's next formation (remembered per concept, as before) */
- const lab=x=>{const f=ofxForm(x),j=st.filter(y=>ofxForm(y)===f).indexOf(x);return ofxAb(f)+(seen[f]>1?j+1:'')},nx=st[(st.indexOf(n)+1)%st.length];
- const strip=st.length>1?`<div class="ofst ofcy"><button type="button" class="btn xs alt nock" data-ofs="${hmEsc(c.k)}|${hmEsc(nx)}" aria-label="${hmEsc(c.k)} formation: ${hmEsc(n)}. Tap for ${hmEsc(nx)}" title="${hmEsc(n)}"><span class="ofcl">Formation</span> ${hmEsc(lab(n))} <span aria-hidden="true">▸</span></button></div>`:`<div class="ofst ofst0"><span class="sm">${hmEsc(ofxAb(ofxForm(n)))}</span></div>`;
- const act=mode==='book'?`data-bp="${i}" aria-pressed="${i===sel}"`:`data-p="${i}" aria-pressed="${cur===i}"`;
- return`<div class="ofc"><button type="button" class="btn alt pc ofb${cur===i?' on':''}${sel===i?' sel':''}" ${act} aria-label="${hmEsc(c.k)}: ${hmEsc(n)}"><b class="ofk">${hmEsc(c.k)}</b><canvas width="100" height="76" data-ofi-c="${i}" aria-hidden="true"></canvas></button><button type="button" class="dci ofi" data-ofi="${hmEsc(c.k)}" aria-label="${hmEsc(c.k)}: what it does"><i aria-hidden="true">i</i></button>${strip}</div>`}
+ const lab=x=>{const f=ofxForm(x),j=st.filter(y=>ofxForm(y)===f).indexOf(x);return ofxFull(f)+(seen[f]>1?' '+(j+1):'')},nx=st[(st.indexOf(n)+1)%st.length];
+ const strip=st.length>1?`<div class="ofst ofcy"><button type="button" class="btn xs alt nock" data-ofs="${hmEsc(c.k)}|${hmEsc(nx)}" aria-label="${hmEsc(c.k)} formation: ${hmEsc(n)}. Tap for ${hmEsc(nx)}" title="${hmEsc(n)}"><span class="ofcl">Formation</span> ${hmEsc(lab(n))} <span aria-hidden="true">▸</span></button></div>`:`<div class="ofst ofst0"><span class="sm">${hmEsc(ofxFull(ofxForm(n)))}</span></div>`;
+ const act=`data-p="${i}" aria-pressed="${cur===i}"`,p=S.plays[i];   /* v4.78 (#172): only the kit PLAY CARD; the small card (and its BOOK mode, which nothing used) is gone */
+ {   /* v4.76 (#170): CALL A PLAY at BASIC uses the kit PLAY CARD (the playbook's big picture, the name under it shrunk to fit, the (i) on the picture, SUGGESTED in the same card) */
+  return`<div class="ofc ofbig"><button type="button" class="btn alt pc pcb ofb${cur===i?' on':''}${sel===i?' sel':''}${sug?' pcsug':''}" ${act} aria-label="${hmEsc(c.k)}: ${hmEsc(n)}">${sug?'<em class="pcsgt">SUGGESTED</em>':''}<canvas width="400" height="304" data-gb="${i}" aria-hidden="true"></canvas><b class="bkn1"><i class="nw">${hmEsc(c.k)}</i></b><span class="bkds">${hmEsc(p?(lvCas()?casLine(p):pdwShort(pcDs(p))):'')}</span></button><button type="button" class="dci ofi" data-ofi="${hmEsc(c.k)}" aria-label="${hmEsc(c.k)}: what it does"><i aria-hidden="true">i</i></button>${strip}</div>`}}
 /* CALL A PLAY at BASIC (cards) and ADVANCED (groups). Returns the sheet's middle part, or null for SIMPLE */
 /* v4.47 (bulletin #111): the CALL A PLAY sheet's play cards have the playbook card look: the picture edge to edge (fitted to the play, thumbBig), the name on one line
    (shrunk to fit, never cut) and one Beats line; about 3 across on a sideways phone. The filter row (FORMATION / CONCEPT / FAVS / MINE) is on the sheet at ADVANCED too. */
@@ -15098,10 +15176,9 @@ function ofxSheet(cur){const lv=ofxLv();if(lv==='SIMPLE')return null;
 /* BASIC's SUGGESTED: the top cards by their strip play's score */
 function ofxSug(cur){try{if(ofxLv()!=='BASIC'||window.__NOSUG||!G||G.dfo)return null;const cards=ofxCards(true),book=cards.map(c=>S.plays[ofxIdx(ofxCur(c))]).filter(Boolean);if(book.length<3)return null;
  let pick;if(PC.sugK&&PC.sugG===G){pick=PC.sugK.map(k=>cards.find(c=>c.k===k)).filter(Boolean)}else{const t=sugTop3(book);if(!t.length)return null;pick=t.map(x=>cards.find(c=>ofxCur(c)===x.p.name)).filter(Boolean);PC.sugK=pick.map(c=>c.k);PC.sugG=G}   /* v4.28: the SUGGESTED cards keep their order while the sheet is open */
- return`<div class="sm sugs">${sc(sugLine())}</div><h4 class="sugh">SUGGESTED</h4><div class="ofgrid ofsug">${pick.map(c=>ofxCardHtml(c,cur,'call',PC.sel)).join('')}</div>`}catch(e){return null}}
+ return`<div class="sm sugs">${sc(sugLine())}</div><h4 class="sugh">SUGGESTED</h4><div class="ofgrid ofsug">${pick.map(c=>ofxCardHtml(c,cur,'call',PC.sel,1)).join('')}</div>`}catch(e){return null}}
 /* BOOK > OFFENSE at BASIC */
-function ofxBook(){return`${ofxTipHtml()}<div class="ofgrid">${ofxCards(false).map(c=>ofxCardHtml(c,-1,'book',BOK.sel)).join('')}</div>`}
-function ofxPaint(root){try{root.querySelectorAll('canvas[data-ofi-c]').forEach(cv=>{const p=S.plays[+cv.dataset.ofiC];if(p)thumb(cv,p,!!(G&&G.flip))})}catch(e){}}
+function ofxPaint(root){try{root.querySelectorAll('canvas[data-ofi-c]').forEach(cv=>{const p=S.plays[+cv.dataset.ofiC];if(p)thumb(cv,p,!!(G&&G.flip))})}catch(e){}}   /* v4.78: nothing draws a small card now; kept because pc.js (Gameplay) calls it */
 /* the info sheet */
 function ofxInfo(k,from){const c=OFF_CONCEPTS.find(x=>x.k===k);if(!c)return;try{dciClose()}catch(e){}
  const n=ofxCur(c),p=n?S.plays[ofxIdx(n)]:null;let ro='';try{if(p&&typeof readOrder==='function'){const r=readOrder(p);ro=r&&r.line?String(r.line):''}}catch(e){ro=''}
@@ -16198,7 +16275,7 @@ function dfoKick(type){
 function dfoOver(){
  const D=G.dfo,s=D.st;G.mode='over';updCtl();show(null);try{recGameEnd()}catch(e){}try{pdaEnd()}catch(e){}
  const ypp=s.plays?(s.yds/s.plays).toFixed(1):'0.0',o=G.opp;
- $('post').innerHTML=`<div class="sm">${sc(`DEFENSE ONLY (TEST) - DOES NOT COUNT`)}</div><h1 style="font-size:1.6em">${sc(`THEY SCORED ${G.op}`)}</h1>
+ $('post').innerHTML=`<div class="sm">${sc(`DEFENSE ONLY (TEST) · DOES NOT COUNT`)}</div><h1 style="font-size:1.6em">${sc(`THEY SCORED ${G.op}`)}</h1>
   <div class="sm">${sc(`${hmEsc(tn(S.name.slice(0,12)))} DEFENSE VS ${hmEsc(tn(o.name.slice(0,12)))} OFFENSE - LEVEL ${DIFF()}`)}</div>
   <p>${sc(`POINTS ALLOWED ${G.op} - STOPS ${s.stops} OF ${s.poss}`)}</p>
   <p>${sc(`SACKS ${s.sacks} - INTERCEPTIONS ${s.ints} - FUMBLES ${s.fum} - TACKLES BY YOUR DEFENDER ${s.tkl}`)}</p>
@@ -16664,6 +16741,7 @@ const AUP_TIERS=[[['up','ol'],['up','def'],['ru','qb.arm'],['ru','qb.acc']],[['r
 const AUP_NM={ol:'pass protection',def:'defense',rb:'run game','qb.arm':'QB arm','qb.acc':'QB accuracy','te.spd':'TE speed','te.cat':'TE catching','k.acc':'kicker accuracy','k.rng':'kicker range'};
 const aupNm=p=>AUP_NM[p]||(/^wr\.(\d)\.(spd|cat)$/.test(p)?'WR'+(+p[3]+1)+(p.endsWith('spd')?' speed':' catching'):p);
 function autoUpSpend(){if(!S||S.sbx||S.lnk||!upAuto()||!(S.lg||S.std))return;const did={},c0=S.credits|0;let o=S.std?hbRo():ensureRo();
+ let spent=0;
  for(let g=0;g<60;g++){let best=null;
   for(const tier of AUP_TIERS){for(const [kind,p] of tier){const v=kind==='up'?S.r[p]:roGet(o,p),c=kind==='up'?upCost(v,upUnit(p)):upCost(v);
     if(v>=10||S.credits<c)continue;if(S.std&&!stdCanUp(kind,p))continue;if(!best||v<best.v||(v===best.v&&c<best.c))best={kind,p,v,c}}
@@ -16671,8 +16749,8 @@ function autoUpSpend(){if(!S||S.sbx||S.lnk||!upAuto()||!(S.lg||S.std))return;con
   if(!best)break;
   if(S.std){if(!stdBuy(best.kind,best.p,best.c))break}
   else{S.credits-=best.c;if(best.kind==='up')S.r[best.p]++;else{const a=best.p.split('.'),z=a.pop(),t=a.reduce((x,y)=>x[y],o);t[z]++}}
-  did[best.p]=(did[best.p]|0)+1;if(S.std)o=hbRo()}
- const ks=Object.keys(did);if(ks.length){S.aup=ks.map(p=>aupNm(p)+' +'+did[p]).join(', ');S.aupC=Math.max(0,c0-(S.credits|0));S.aupW=(S.season|0)*100+(S.week|0);try{save()}catch(e){}}}
+  did[best.p]=(did[best.p]|0)+1;spent+=best.c;if(S.std)o=hbRo()}
+ const ks=Object.keys(did);if(ks.length){S.aup=ks.map(p=>aupNm(p)+' +'+did[p]).join(', ');S.aupC=spent;   /* v4.76 (#170): the credits really spent (a Standard league pays from its own record, so the old before/after difference read 0) */S.aupW=(S.season|0)*100+(S.week|0);try{save()}catch(e){}}}
 /* the hub line stays until the next game (it was cleared by the first draw before) */
 const styUpNote=()=>{if(!S||!S.aup)return'';if(S.aupW!=null&&S.aupW!==(S.season|0)*100+(S.week|0)){S.aup='';return''}return`<p class="sm aupn">Coach upgraded: ${hmEsc(S.aup)}</p>`};
 /* ----- v3.45 KEY PLAYERS. A league setting of the game (S.kp, never in L.rules): 'all' = EVERYONE (the screens as before v3.45); missing = KEY PLAYERS (the default, new and old leagues).
@@ -17736,7 +17814,7 @@ function hlsWant(){return pgsWant()}
 function hlsHtml(){try{if(!hlsWant())return'';const st=G.st,o=G.ost,pls=Object.entries(G.pl||{}),top=pls.map(([n,v])=>[n,(v.ruy||0)+(v.recy||0)]).sort((a,b)=>b[1]-a[1])[0];
  const tp=top&&top[1]>0?`${hmEsc(plShow(top[0]))} ${top[1]} YDS`:'-';
  return`<div class="hls" id="hls"><canvas class="hlsc" width="216" height="90" aria-label="The band spells ${hmEsc(abbr(S.name))}"></canvas><div class="hlsk">
-  <table><tr><td>PASSING</td><td>${st.comp}/${st.att} - ${st.pyd} YDS</td></tr><tr><td>RUSHING</td><td>${st.ryd} YDS</td></tr><tr><td>${hmEsc(abbr(G.opp.name))} OFFENSE</td><td>${o.yd||0} YDS - ${o.td||0} TD</td></tr><tr><td>YOUR TOP PLAYER</td><td>${tp}</td></tr></table></div></div>`}catch(e){return''}}
+  <table><tr><td>PASSING</td><td>${st.comp}/${st.att} · ${st.pyd} YDS</td></tr><tr><td>RUSHING</td><td>${st.ryd} YDS</td></tr><tr><td>${hmEsc(abbr(G.opp.name))} OFFENSE</td><td>${o.yd||0} YDS · ${o.td||0} TD</td></tr><tr><td>YOUR TOP PLAYER</td><td>${tp}</td></tr></table></div></div>`}catch(e){return''}}
 function hlsStart(){try{const cv=document.querySelector('#hls .hlsc');if(!cv)return;const c=cv.getContext('2d'),me=myC(),D=hlsDots(abbr(S.name)),sc=7,w=D.n*6*sc-sc,ox=Math.round((cv.width-w)/2),oy=14,T0=performance.now(),rm=RM();
  const tgt=D.d.map(([q,r])=>[ox+q*sc+3,oy+r*sc+3]),st=tgt.map((p,i)=>[p[0]+((i*37)%40-20),cv.height+6+(i%5)*4]);
  /* v4.29 (bulletin #77): the band members are the real player figure in your uniform (three skin tones), not coloured squares; the grass follows NIGHT */
@@ -18077,16 +18155,16 @@ function wxRain(){const m=flWxGet();if(m===0||m===3||!G)return false;   /* v4.22
 function endGameShow(d){const{win,tie,gm,go}=d;try{if(win&&!(G&&G.trn))musFan(d.title?'champ':'win')}catch(e){}   /* v4.20: the win / title fanfare (mus.js) */
    /* v3.90: was the screen half of endGame (p3.js), same order */
  if(d.exh){const st=G.st,o=G.opp;
-  $('post').innerHTML=`<div class="sm">${sc(`QUICK PLAY - DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
+  $('post').innerHTML=`<div class="sm">${sc(`QUICK PLAY · DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
   <div style="font-size:1.4em">${hmEsc(S.name)} ${G.me} - ${G.op} ${hmEsc(o.name)}</div>
-  <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS - RUSHING ${st.ryd} YDS - TURNOVERS ${st.to}`)}</p>${(p=>p?`<p class="awpog">${hmEsc(p)}</p>`:'')(awPog())}
+  <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS · RUSHING ${st.ryd} YDS · TURNOVERS ${st.to}`)}</p>${(p=>p?`<p class="awpog">${hmEsc(p)}</p>`:'')(awPog())}
   <div class="row"><button class="btn alt" id="bBox">BOX SCORE</button><button class="btn" id="bAgain">REMATCH</button><button class="btn xs alt" id="bPostGo">BACK</button></div>`;
   $('bBox').onclick=()=>{$('half').innerHTML=boxHTML(true)+'<div class="row"><button class="btn" id="bBoxBack">BACK</button></div>';show('half');$('bBoxBack').onclick=()=>show('post')};
   $('bAgain').onclick=()=>{EXH={o,home:G.home,first:G.first==='me'?'opp':'me',psty:G.psty||null};startGame()}; /* v2.40: REMATCH = same teams, site and opponent record; the other team gets the opening kick */$('bPostGo').onclick=()=>{if(S&&S.sbx)xhLeave();else renderHub()};cnPost(win);recPost();hlPost();pdaPost();show('post');return}   /* v3.96: the COACH'S NOTE card (also after exhibitions and DEFENSE ONLY) */
  const{pt,lbl,cr,crW,pog,title,bxk}=d,st=G.st;
  $('post').innerHTML=`<div class="sm">${sc(`${lbl}`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
  <div style="font-size:1.4em">${S.name} ${gm} - ${go} ${G.opp.name}</div>${pt?`<p id="ptie">${sc(`TIED ${G.me}-${G.op} AFTER OVERTIME. ${pt.reg?'THIS LEAGUE HAS NO TIES':'A PLAYOFF GAME NEEDS A WINNER'}, SO THE LEAGUE ADDS 3 POINTS FOR ONE TEAM, CHOSEN AT RANDOM: ${pt.me?'THE 3 POINTS WENT TO YOUR TEAM.':'THE 3 POINTS WENT TO THE OTHER TEAM.'}`)}</p>`:''}
- <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS - RUSHING ${st.ryd} YDS - TURNOVERS ${st.to}`)}</p>
+ <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS · RUSHING ${st.ryd} YDS · TURNOVERS ${st.to}`)}</p>
  ${awPostHtml(pog)}<p style="color:#ffd400">${sc(`+${cr} CREDITS EARNED`)+hmEsc(crW.toUpperCase())}</p>${fgPost()}<div class="row"><button class="btn alt" id="bBox">BOX SCORE</button>${awOn()?'<button class="btn alt" data-aws="game">SHARE</button>':''}<button class="btn" id="bPostGo">${S.over?'CONTINUE':'NEXT GAME'}</button></div>`;
  $('bBox').onclick=()=>{$('half').innerHTML=boxHTML(true)+'<div class="row"><button class="btn" id="bBoxBack">BACK</button></div>';show('half');$('bBoxBack').onclick=()=>show('post')};
  $('bPostGo').onclick=()=>{if(S.over)showSeasonEnd();else renderHub()};
@@ -18492,6 +18570,10 @@ function ssFreshWeek1(prevOpp){try{if(prevOpp==null||prevOpp<0||S.lnk)return;con
   const opp=w=>{for(const[a,b]of sch[w]){if(a===me)return b;if(b===me)return a}return -1};if(opp(0)!==prevOpp)return;
   const half=S.std&&!S.std.shape?Math.floor(sch.length/2):sch.length;for(let k=1;k<half;k++)if(opp(k)!==prevOpp&&opp(k)>=0){const t=sch[0];sch[0]=sch[k];sch[k]=t;return}}catch(e){}}
 function ssWeek1Opp(){try{const sch=S.std?S.std.sch:S.lg&&S.lg.sched,me=S.std?S.stm:S.lg&&S.lg.me;if(!Array.isArray(sch)||!sch[0])return -1;for(const[a,b]of sch[0]){if(a===me)return b;if(b===me)return a}}catch(e){}return -1}
+/* v4.76 (#170): the season-end title shrinks until it fits beside HOME (never breaks inside a word) */
+function ssFitTitle(){try{const h=document.querySelector('#season>h1');if(!h)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize)||28,g=0;
+  const tw=()=>{const rg=document.createRange();rg.selectNodeContents(h);return rg.getBoundingClientRect().width};while((tw()>h.clientWidth+1||h.scrollWidth>h.clientWidth+1)&&f>10&&g++<40){f-=1;h.style.setProperty('font-size',f+'px','important')}}catch(e){}}
+{const e0=showSeasonEnd;showSeasonEnd=function(){const r=e0.apply(this,arguments);try{ssFitTitle();requestAnimationFrame(ssFitTitle)}catch(e){}return r}}
 {const n0=newSeason;newSeason=function(){let card=null,w1=-1;
   try{if(S&&S.lg&&!S.lnk){const L=LG(),me=S.std?S.stm:L.me,r=L.rec[me]||{},f=ssPoFinish(L);
     card={from:S.season|0,rec:(r.w|0)+'-'+(r.l|0)+(r.t?'-'+r.t:''),fin:S.over==='champ'?'won the title':S.over==='missed'?'missed the playoffs':f?f.txt:'out in the playoffs'};w1=ssWeek1Opp()}}catch(e){}
@@ -18501,10 +18583,10 @@ function ssWeek1Opp(){try{const sch=S.std?S.std.sch:S.lg&&S.lg.sched,me=S.std?S.
 function ssCard(){try{const c=S&&S.ssc;if(!c||c.s!==S.season||(S.week|0)>0||S.phase!=='reg'||c.done)return'';const o=hbNext(),lv=lvNext();
   return`<div class="card ssc" role="region" aria-label="Season ${c.s}"><div class="ssct">SEASON ${c.s}</div>
   <p>${hmEsc('Last season: '+c.rec+' · '+c.fin+'.')}</p><p>${hmEsc('First game: '+(o&&o.name?o.name:'')+' · '+siteTxt(o&&o.home).toLowerCase()+'.')}</p>
-  <p>${hmEsc('Level: '+lv+' · '+(S.credits|0)+' credits to spend'+(upAuto()?' (spent for you)':'')+'.')}</p>
+  <p>${hmEsc((lvCas()?'Level: '+lv+' · ':'')+(S.credits|0)+' credits to spend'+(upAuto()?' (spent for you)':'')+'.')}</p>
   <button type="button" class="btn xs alt" data-ssc="ok">GOT IT</button></div>`}catch(e){return''}}
 /* the level the next game plays, said once when it changes ("Level: PRO now. The first game played one level easier.") */
-function ssLevel(){try{if(!S||!S.lg)return'';const v=lvNext(),was=S.lvSeen;if(v!==was)S.lvSeen=v;   /* kept with the next save (no extra save while the hub draws) */
+function ssLevel(){try{if(!S||!S.lg||!S.id)return'';const K='pixelPigskin.lvseen';let m={};try{m=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}const v=lvNext(),was=m[S.id];if(v!==was){m[S.id]=v;try{localStorage.setItem(K,JSON.stringify(m))}catch(e){}}   /* v4.76: kept on the device, not in the save (a draw of the hub never changes the league) */
   if(!was||was===v)return'';const plain=v.replace(/ \(first game\)$/,'');return'Level: '+plain+' now.'+(/\(first game\)/.test(was)&&!/\(first game\)/.test(v)?' The first game played easier.':'')}catch(e){return''}}
 {const h0=hbHub;hbHub=function(){let h=h0.apply(this,arguments);try{const st=ssStake(),lv=ssLevel(),cd=ssCard();
   const ln=[st,lv].filter(Boolean).map(t=>`<div class="hbstk">${hmEsc(t)}</div>`).join('');
@@ -18528,7 +18610,7 @@ function tdLines(s){const n=s.plays|0,yd=Math.max(0,Math.round(s.yd||0)),k=s.sub
  const res=k==='td'?'Touchdown, +'+s.pts:k==='fg'?'Field goal, +3':k==='fgm'?'Missed field goal':k==='punt'?'They punted':k==='to'?'Your defense took it away':k==='cut'?'Time ran out':(s.pts|0)>0?'+'+s.pts:'';
  return[n+(n===1?' play':' plays')+', '+yd+' yards'+(res?' · '+res:''),tdBest(s)].filter(Boolean)}
 function tdClear(){try{if(TD.el)TD.el.remove()}catch(e){}TD.el=null;TD.bn=null}
-{const s0=showBanner;showBanner=function(t,sub,secs,fn,col,tc){const s=TD.s;let want=false;try{want=t==='OPPONENT DRIVE'&&tdWant(s)}catch(e){}
+{const s0=showBanner;showBanner=function(t,sub,secs,fn,col,tc){if(t==='TOUCHDOWN!'&&sub==='EXTRA POINT OR TWO?'&&kkAutoNow())sub='';   /* v4.76 (#170): CASUAL kicks the extra point itself, so no question */const s=TD.s;let want=false;try{want=t==='OPPONENT DRIVE'&&tdWant(s)}catch(e){}
   if(want)secs=Math.max(secs,4);const r=s0.call(this,t,sub,secs,fn,col,tc);
   if(want){try{tdClear();const e=document.createElement('div');e.className='tdc';e.setAttribute('role','status');
     e.innerHTML=`<div class="tdct">THEIR DRIVE</div>${tdLines(s).map(x=>`<p>${hmEsc(x)}</p>`).join('')}<div class="tdcs">TAP TO GO ON</div>`;
@@ -18541,6 +18623,7 @@ function tdClear(){try{if(TD.el)TD.el.remove()}catch(e){}TD.el=null;TD.bn=null}
   h=h.replace(/(<h4>TEAM STATS<\/h4><table>[\s\S]*?<\/table>)/,m=>m.replace(/<td>-<\/td><\/tr>/g,'<td></td></tr>').replace(/(<tr><td>DRIVES \/ PLAYS<\/td>)<td>-<\/td>/,'$1<td></td>'));
   h=h.replace("THE OPPONENT'S DRIVES ARE SIMULATED, SO ONLY ITS SCORING, YARDS AND TURNOVERS ARE TRACKED.","THEIR DRIVES ARE SIMULATED: THEIR COLUMN SHOWS YARDS, SCORES, TURNOVERS, DRIVES AND PLAYS.")}catch(e){}return h}}
 
+{const h0=tnHalfLine;tnHalfLine=function(){try{if(lvCas())return null}catch(e){}return h0.apply(this,arguments)}}   /* v4.76 (#170): CASUAL halftime has no reading-you tip */
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{showKickoffChoice:()=>showKickoffChoice(),showPatChoice:()=>showPatChoice(),gpItems:()=>gpItems(),showBanner:(...a)=>showBanner(...a),boxHTML:f=>boxHTML(f),windTxt:()=>windTxt(),dcSit:()=>dcSit(),styMix,tdClear,lgPoLine:(L,c)=>lgPoLine(L,c),ssWeek1Opp,renderHub:()=>renderHub(),showSeasonEnd:()=>showSeasonEnd(),ssClinch,ssStake,ssStand,ssPoFinish,ssCard,ssLevel,tdLines,tdWant,TD,windWords,windMph,kkAutoNow,ssFreshWeek1})}catch(e){}});
 /* v4.75 (#157 BUILD C: WORDS PASS). Screen side only.
    wdRev: the LAST PLAY label after a kick in words ("field goal (they tried to block it)").
@@ -19456,12 +19539,13 @@ function gpItems(){const a=[];if(!G)return a;
  else if(G.mode==='patchoice'){a.push(['KICK XP +1'+kh('1'),()=>INP.call('xp'),1,0]);a.push(['GO FOR 2'+kh('2'),()=>INP.call('two'),0,0])}
  return a}
 /* v3.27: under the kick sheet: the wind in one line, and the kicker's range when the field goal is out of it (no button then). 11 px or more. */
-function gpNote(){if(G&&G.mode==='kickoff')return`<div class="gpn">ONSIDE RECOVERY ${Math.round(onsideP()*100)}% - ${onsideExp()?'THEY EXPECT IT':'A SURPRISE'}</div>`;if(!G||(G.mode!=='presnap'&&G.mode!=='patchoice'))return'';const w=windTxt(),out=G.mode==='presnap'&&(G.down===4||lateKick())&&!fgInRange();
+function gpNote(){if(lvCas())return'';   /* v4.76 (#170): CASUAL: no kicker range / wind lines */
+ if(G&&G.mode==='kickoff')return`<div class="gpn">ONSIDE RECOVERY ${Math.round(onsideP()*100)}% - ${onsideExp()?'THEY EXPECT IT':'A SURPRISE'}</div>`;if(!G||(G.mode!=='presnap'&&G.mode!=='patchoice'))return'';const w=windTxt(),out=G.mode==='presnap'&&(G.down===4||lateKick())&&!fgInRange();
  return(out?`<div class="gpn">KICKER RANGE ${Math.floor(kRange())} YD</div>`:'')+(w?`<div class="gpn">${hmEsc(w)}</div>`:'')}
 let GPI=[];
 function gpOpen(){if(GPL.on||GPZ.on||!G||!GMD||TURN.on||XP.on||HP.on||PC.on||document.querySelector('#app .screen.on'))return;
  GPI=gpItems();if(!GPI.length)return;
- const lab=G.mode==='patchoice'?'Extra point or two?':G.mode==='kickoff'?'KICKOFF':'PLAYS',e=$('gpl');
+ const lab=G.mode==='patchoice'?'Extra point or two?':G.mode==='kickoff'?'KICKOFF':'CALL A PLAY',e=$('gpl');   /* v4.76 (#170): the sheet's title matches CALL A PLAY */
  const bt=(x,i)=>`<button class="bt ${x[2]?'p':''}" data-gp="${i}">${hmEsc(x[0])}</button>`;
  const g2=GPI.map((x,i)=>x[3]?bt(x,i):'').join(''),one=GPI.map((x,i)=>x[3]?'':bt(x,i)).join('');
  const nt=gpNote();e.innerHTML=`<div class="shp" role="dialog" aria-label="${lab}"><div class="lab">${lab}</div>${g2?`<div class="g2">${g2}</div>`:''}${one}${nt}</div>`;

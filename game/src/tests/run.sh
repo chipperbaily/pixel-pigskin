@@ -76,11 +76,12 @@ case "$mode" in
   smoke)   LIST="$SMOKE" ;;
   only)    LIST="$*" ;;   # v3.02: sh run.sh only <suite> [suite...]
   full)    LIST="$FULL" ;;
-  gate)    LIST="$FULL typo walk offline look" ;;   # v4.68 (#149): look.js (screenshot check) reports, never blocks   # v4.62 (#142): the RELEASE GATE = full suite (inv, scens, saves in it) + typo check + screen walk + offline check; then perf.js (budget, warn only)
+  gate)    LIST="$FULL typo walk kit-sweep offline look" ;;   # v4.76 (#170/#171 NO LEFTOVERS): kit-sweep fails on any NEW finding   # v4.68 (#149): look.js (screenshot check) reports, never blocks   # v4.62 (#142): the RELEASE GATE = full suite (inv, scens, saves in it) + typo check + screen walk + offline check; then perf.js (budget, warn only)
   changed)
     [ $# -gt 0 ] || { echo "usage: sh run.sh changed <file> [file...]"; exit 2; }
     # v4.60 (foundation #138): MAP.md (node mkmap.js) first; the old table only for a file MAP.md has no suites for
-    WANT="$SMOKE"; for f in "$@"; do m=$(grep -E "^$(basename "$f"): " MAP.md 2>/dev/null | sed 's/^[^:]*: //'); if [ -n "$m" ]; then WANT="$WANT $m"; else WANT="$WANT $(suites_for "$f")"; fi; done
+    WANT="$SMOKE kit-sweep"; for f in "$@"; do   # v4.76 (#171): kit-sweep runs in every changed set
+ m=$(grep -E "^$(basename "$f"): " MAP.md 2>/dev/null | sed 's/^[^:]*: //'); if [ -n "$m" ]; then WANT="$WANT $m"; else WANT="$WANT $(suites_for "$f")"; fi; done
     LIST=$(echo $WANT | tr ' ' '\n' | awk 'NF&&!seen[$0]++' | while read s; do [ -f "$s.js" ] && echo "$s"; done | tr '\n' ' ') ;; # dedupe, keep only suites that exist here
   *) echo "usage: sh run.sh smoke | changed <files> | only <suites> | full | gate"; exit 2 ;;
 esac

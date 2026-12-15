@@ -29,9 +29,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  const C=await E(async()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('V0','NFL'),2);const id=pp.S().id;window.slot(pp.S().id);
   const key='pixelPigskin.s.'+id,o=JSON.parse(localStorage.getItem(key));delete o.sv;localStorage.setItem(key,JSON.stringify(o));
   const code=await pp.exportCode(id);const dec=await pp.decodeCode(code);pp.delSlot(id);const r=await pp.importCode(code);const d=window.slot(r.ids[0]);
-  const a=JSON.parse(JSON.stringify(o));a.id='X';a.sv=2;const n=JSON.parse(JSON.stringify(d));n.id='X';for(const z of [a,n]){delete z.plays;delete z.libv}   /* v2.53: the plays are the one playbook now, not the league's own */
-  return{v0:o.sv===undefined,decSv:dec.items[0].obj.sv,newSv:d.sv,same:JSON.stringify(a)===JSON.stringify(n)}});
- ok(C.v0&&C.decSv===2&&C.newSv===2&&C.same,'version-0 save exports and imports upgraded to sv 2 with no field lost');
+  const a=JSON.parse(JSON.stringify(o));a.id='X';a.sv=2;const n=JSON.parse(JSON.stringify(d));n.id='X';for(const z of [a,n]){delete z.plays;delete z.libv;delete z.fav}   /* v4.76: favorites come from the phone's playbook too (like plays), not from the league */   /* v2.53: the plays are the one playbook now, not the league's own */
+  return{v0:o.sv===undefined,decSv:dec.items[0].obj.sv,newSv:d.sv,same:JSON.stringify(a)===JSON.stringify(n),diff:Object.keys(Object.assign({},a,n)).filter(k=>JSON.stringify(a[k])!==JSON.stringify(n[k])).join(',')}});
+ ok(C.v0&&C.decSv===2&&C.newSv===2&&C.same,'version-0 save exports and imports upgraded to sv 2 with no field lost'+(C.same?'':' (differs: '+C.diff+')'));
  // ---- D. rejects don't touch storage
  const D=await E(async()=>{const pp=window.__pp;const ids=pp.rdIdx();const id=ids[0].id;const code=await pp.exportCode(id);
   const before=window.dump();const out={};
@@ -81,12 +81,12 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  // import via paste + preview
  await E(()=>{window.__pp.rdIdx().forEach(e=>window.__pp.delSlot(e.id));window.__pp.renderHome()});
  await E(async()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('UIRT','NFL'),4);window.__code=await pp.exportCode(pp.S().id);pp.delSlot(pp.S().id);pp.renderHome()});
- await E(()=>{const c=document.getElementById('cg');if(c)c.classList.remove('on');window.__pp.hmOpen('lg')});await p.click('[data-hm=bks]');await p.click('#cg .cgfb summary');await p.click('#cg [data-bk=import]');await p.fill('#bkin',await E(()=>window.__code));await p.waitForFunction(()=>/FOUND/i.test(document.getElementById("bkprev").textContent));
+ await E(()=>{const c=document.getElementById('cg');if(c)c.classList.remove('on');window.__pp.hmOpen('lg')});await p.click('[data-hm=bks]');/* v4.76 (#170): FILE BACKUPS is open, no fold to tap */await p.click('#cg [data-bk=import]');await p.fill('#bkin',await E(()=>window.__code));await p.waitForFunction(()=>/FOUND/i.test(document.getElementById("bkprev").textContent));
  const prev=await p.locator('#bkprev').textContent();ok(/UIRT/i.test(prev)&&/SEASON 1/i.test(prev),'preview line: '+prev);await p.screenshot({path:'bk_import.png'});
  await p.click('#bkgo');await p.waitForTimeout(300);
  ok((await E(()=>window.__pp.rdIdx().map(e=>e.name))).join()==='UIRT','IMPORT button adds the league');
  // truncated in the UI
- await E(()=>{const c=document.getElementById('cg');if(c)c.classList.remove('on');window.__pp.hmOpen('lg')});await p.click('[data-hm=bks]');await p.click('#cg .cgfb summary');await p.click('#cg [data-bk=import]');await p.fill('#bkin',(await E(()=>window.__code)).slice(0,500));await p.waitForFunction(()=>document.getElementById('bkprev').textContent.length>5&&!/CHECKING/.test(document.getElementById('bkprev').textContent));
+ await E(()=>{const c=document.getElementById('cg');if(c)c.classList.remove('on');window.__pp.hmOpen('lg')});await p.click('[data-hm=bks]');/* v4.76 (#170): FILE BACKUPS is open, no fold to tap */await p.click('#cg [data-bk=import]');await p.fill('#bkin',(await E(()=>window.__code)).slice(0,500));await p.waitForFunction(()=>document.getElementById('bkprev').textContent.length>5&&!/CHECKING/.test(document.getElementById('bkprev').textContent));
  ok(/CUT OFF|DAMAGED|INCOMPLETE/i.test(await p.locator('#bkprev').textContent())&&await p.locator('#bkgo').isDisabled(),'truncated code: clear message, IMPORT disabled');
  // file picker
  await E(()=>{document.getElementById('bkin').value=''});
@@ -99,6 +99,6 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  ok(!N.a0&&N.a1&&!N.a2,'the hub asks once after the first game; NOT NOW ends it '+JSON.stringify(N));
  // existing keys unchanged
  const keys=await E(()=>Object.keys(localStorage).map(k=>k.replace(/L[a-z0-9]+/,'<id>')).filter((v,i,a)=>a.indexOf(v)===i).sort());console.log('keys:',keys.join(' '));
- ok(keys.every(k=>/^pixelPigskin\.(idx|playbook|s\.<id>(\.bak)?|safeask|style|usg)$/.test(k)||k==='pp_dev'),'only the existing storage keys are used (v3.61: + safeask, pp_dev set by this test)');
+ ok(keys.every(k=>/^pixelPigskin\.(idx|playbook|s\.<id>(\.bak)?|safeask|style|usg|fg|tut|lastv|pres|lvseen)$/.test(k)||k==='pp_dev'),'only the existing storage keys are used (v3.61: + safeask, pp_dev set by this test)');
  ok(errs.length===0,'no page errors '+errs.join('|'));
  await b.close();console.log(fails?'FAILED '+fails:'ALL PASS')})();

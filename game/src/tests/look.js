@@ -1,6 +1,6 @@
 /* v4.68 (#149) SCREENSHOT CHECK: keeps the look from drifting. usage: node look.js [--approve [screen ...]] [index.html]
-   Walks a fixed list of screens on fixed data (seeded random, a fixed clock, animations and transitions off) at 844x390 and 1180x820 in the
-   dark theme (HOME and Settings in light too), and compares each picture with its approved one in tests/look-ok/. A screen that differs by more
+   Walks a fixed list of screens on fixed data (seeded random, a fixed clock, animations and transitions off) at 844x390, 375x812 and 1180x820, dark and
+   light (v4.78, #174: every screen, sheets and menus included), and compares each picture with its approved one in tests/look-ok/. A screen that differs by more
    than LOOK_TOL (0.3% of its pixels) is listed, with a side-by-side (approved | now | difference) in tests/look-diff/. It never fails a run
    (exit 0): the release report lists the changes and the owner, or the job that changed them, approves the new pictures:
    node look.js --approve            approves every screen;   node look.js --approve hub-844 home-light-844   approves those.
@@ -14,7 +14,7 @@ fs.mkdirSync(OK,{recursive:true});fs.rmSync(DIFF,{recursive:true,force:true});fs
 const LG="const d=pp.stdDraft('LOOK LEAGUE',undefined,false);pp.stdNew(d,1);window.__id=pp.S().id;";
 const GAME="pp.xhQuick();await W(300);for(let g=0;g<80&&pp.G().mode!=='presnap';g++){if(pp.G().mode==='kickoff')pp.kickDeep();await W(100)}";
 const SCREENS=[
- ['home','casual','dark','pp.ttlShow(true)'],['home-light','casual','light','pp.ttlShow(true)'],
+ ['home','casual','dark','pp.ttlShow(true)'],
  ['home-save','coach','dark',LG+'pp.saveNow();pp.ttlShow(true)'],
  ['hub','coach','dark',LG+'pp.hmPlay(window.__id)'],
  ['standings','coach','dark',LG+'pp.hmPlay(window.__id);document.querySelector(\'#hub [data-go="stand"]\').click()'],
@@ -23,7 +23,7 @@ const SCREENS=[
  ['roster','coach','dark',LG+'pp.hmPlay(window.__id);document.querySelector(\'#hub [data-go="ros"]\').click()'],
  ['upgrades','coach','dark',LG+'pp.hmPlay(window.__id);document.querySelector(\'#hub [data-go="up"]\').click()'],
  ['book','coach','dark',LG+'pp.hmPlay(window.__id);document.querySelector(\'#hub [data-go="book"]\').click()'],
- ['settings-casual','casual','dark','pp.openSet()'],['settings-casual-light','casual','light','pp.openSet()'],
+ ['settings-casual','casual','dark','pp.openSet()'],
  ['settings-coach','coach','dark',LG+'pp.hmPlay(window.__id);pp.openSet()'],
  ['howto','coach','dark','pp.openHelp()'],['training','coach','dark','pp.trnOpen()'],
  ['quickplay-setup','coach','dark',LG+'pp.hmPlay(window.__id);pp.openExh()'],
@@ -33,11 +33,20 @@ const SCREENS=[
  ['calls-advanced','coach','dark',GAME+"pp.ofxSet('ADVANCED');pp.openCalls()"],
  ['defense-pick','coach','dark',GAME+'pp.dcAsk(null)'],
  ['stats-empty','coach','dark',LG+"pp.hmPlay(window.__id);pp.glOpen?pp.glOpen():0"],
+ ['play-info','standard','dark',GAME+"pp.ofxSet('BASIC');pp.openCalls();await W(250);document.querySelector('#pcs [data-ofi]').click()"],
+ ['check','standard','dark',GAME+"document.getElementById('bChk').click()"],
+ ['halftime','coach','dark',GAME+'pp.showHalf()'],
+ ['game-over','coach','dark',GAME+'pp.endGame()'],
+ ['season-end','coach','dark',LG+'pp.hmPlay(window.__id);const S=pp.S();let g=0;while(!S.over&&g++<40)pp.lgSimMine();pp.showSeasonEnd()'],
+ ['saves','coach','dark',LG+"pp.saveNow();pp.cgShow('list')"],
+ ['look-tab','coach','dark',LG+'pp.hmPlay(window.__id);pp.openLook()'],
+ ['designer','coach','dark',LG+'pp.hmPlay(window.__id);pp.openDesigner()'],
+ ['tutorial','casual','dark','pp.tutGo()'],
 ];
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--font-render-hinting=none','--disable-gpu']});const res=[],t0=Date.now();
- for(const vp of[{width:844,height:390},{width:1180,height:820}])for(const[nm,sty,th,steps]of SCREENS){const id=nm+'-'+vp.width;
+ for(const vp of[{width:844,height:390},{width:375,height:812},{width:1180,height:820}])for(const th of['dark','light'])for(const[nm,sty,,steps]of SCREENS){const id=nm+(th==='light'?'-light':'')+'-'+vp.width;   /* v4.78 (#172 / #174): every screen at the 3 sizes, dark and light */
   const c=await b.newContext({viewport:vp,deviceScaleFactor:1,reducedMotion:'reduce'});
-  await c.addInitScript(([sty,th])=>{try{localStorage.clear()}catch(e){}localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style',sty);localStorage.setItem('pixelPigskin.theme',th);localStorage.setItem('pixelPigskin.sound','0');
+  await c.addInitScript(([sty,th])=>{try{localStorage.clear()}catch(e){}localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style',sty);localStorage.setItem('pixelPigskin.theme',JSON.stringify({v:1,t:th}));   /* v4.78: the head script reads {v:1,t}; a bare 'light' was read as dark, so the old light pictures were dark */localStorage.setItem('pixelPigskin.sound','0');
    let k=20261214;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296};const T=Date.UTC(2026,11,14,23,0,0);let dn=0;const D=Date;
    window.Date=class extends D{constructor(...a){if(a.length)super(...a);else super(T+dn)}static now(){return T+dn}};window.__INST=1;
    document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';document.head.appendChild(s)})},[sty,th]);

@@ -64,6 +64,10 @@ function ssFreshWeek1(prevOpp){try{if(prevOpp==null||prevOpp<0||S.lnk)return;con
   const opp=w=>{for(const[a,b]of sch[w]){if(a===me)return b;if(b===me)return a}return -1};if(opp(0)!==prevOpp)return;
   const half=S.std&&!S.std.shape?Math.floor(sch.length/2):sch.length;for(let k=1;k<half;k++)if(opp(k)!==prevOpp&&opp(k)>=0){const t=sch[0];sch[0]=sch[k];sch[k]=t;return}}catch(e){}}
 function ssWeek1Opp(){try{const sch=S.std?S.std.sch:S.lg&&S.lg.sched,me=S.std?S.stm:S.lg&&S.lg.me;if(!Array.isArray(sch)||!sch[0])return -1;for(const[a,b]of sch[0]){if(a===me)return b;if(b===me)return a}}catch(e){}return -1}
+/* v4.76 (#170): the season-end title shrinks until it fits beside HOME (never breaks inside a word) */
+function ssFitTitle(){try{const h=document.querySelector('#season>h1');if(!h)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize)||28,g=0;
+  const tw=()=>{const rg=document.createRange();rg.selectNodeContents(h);return rg.getBoundingClientRect().width};while((tw()>h.clientWidth+1||h.scrollWidth>h.clientWidth+1)&&f>10&&g++<40){f-=1;h.style.setProperty('font-size',f+'px','important')}}catch(e){}}
+{const e0=showSeasonEnd;showSeasonEnd=function(){const r=e0.apply(this,arguments);try{ssFitTitle();requestAnimationFrame(ssFitTitle)}catch(e){}return r}}
 {const n0=newSeason;newSeason=function(){let card=null,w1=-1;
   try{if(S&&S.lg&&!S.lnk){const L=LG(),me=S.std?S.stm:L.me,r=L.rec[me]||{},f=ssPoFinish(L);
     card={from:S.season|0,rec:(r.w|0)+'-'+(r.l|0)+(r.t?'-'+r.t:''),fin:S.over==='champ'?'won the title':S.over==='missed'?'missed the playoffs':f?f.txt:'out in the playoffs'};w1=ssWeek1Opp()}}catch(e){}
@@ -73,10 +77,10 @@ function ssWeek1Opp(){try{const sch=S.std?S.std.sch:S.lg&&S.lg.sched,me=S.std?S.
 function ssCard(){try{const c=S&&S.ssc;if(!c||c.s!==S.season||(S.week|0)>0||S.phase!=='reg'||c.done)return'';const o=hbNext(),lv=lvNext();
   return`<div class="card ssc" role="region" aria-label="Season ${c.s}"><div class="ssct">SEASON ${c.s}</div>
   <p>${hmEsc('Last season: '+c.rec+' · '+c.fin+'.')}</p><p>${hmEsc('First game: '+(o&&o.name?o.name:'')+' · '+siteTxt(o&&o.home).toLowerCase()+'.')}</p>
-  <p>${hmEsc('Level: '+lv+' · '+(S.credits|0)+' credits to spend'+(upAuto()?' (spent for you)':'')+'.')}</p>
+  <p>${hmEsc((lvCas()?'Level: '+lv+' · ':'')+(S.credits|0)+' credits to spend'+(upAuto()?' (spent for you)':'')+'.')}</p>
   <button type="button" class="btn xs alt" data-ssc="ok">GOT IT</button></div>`}catch(e){return''}}
 /* the level the next game plays, said once when it changes ("Level: PRO now. The first game played one level easier.") */
-function ssLevel(){try{if(!S||!S.lg)return'';const v=lvNext(),was=S.lvSeen;if(v!==was)S.lvSeen=v;   /* kept with the next save (no extra save while the hub draws) */
+function ssLevel(){try{if(!S||!S.lg||!S.id)return'';const K='pixelPigskin.lvseen';let m={};try{m=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}const v=lvNext(),was=m[S.id];if(v!==was){m[S.id]=v;try{localStorage.setItem(K,JSON.stringify(m))}catch(e){}}   /* v4.76: kept on the device, not in the save (a draw of the hub never changes the league) */
   if(!was||was===v)return'';const plain=v.replace(/ \(first game\)$/,'');return'Level: '+plain+' now.'+(/\(first game\)/.test(was)&&!/\(first game\)/.test(v)?' The first game played easier.':'')}catch(e){return''}}
 {const h0=hbHub;hbHub=function(){let h=h0.apply(this,arguments);try{const st=ssStake(),lv=ssLevel(),cd=ssCard();
   const ln=[st,lv].filter(Boolean).map(t=>`<div class="hbstk">${hmEsc(t)}</div>`).join('');
@@ -100,7 +104,7 @@ function tdLines(s){const n=s.plays|0,yd=Math.max(0,Math.round(s.yd||0)),k=s.sub
  const res=k==='td'?'Touchdown, +'+s.pts:k==='fg'?'Field goal, +3':k==='fgm'?'Missed field goal':k==='punt'?'They punted':k==='to'?'Your defense took it away':k==='cut'?'Time ran out':(s.pts|0)>0?'+'+s.pts:'';
  return[n+(n===1?' play':' plays')+', '+yd+' yards'+(res?' · '+res:''),tdBest(s)].filter(Boolean)}
 function tdClear(){try{if(TD.el)TD.el.remove()}catch(e){}TD.el=null;TD.bn=null}
-{const s0=showBanner;showBanner=function(t,sub,secs,fn,col,tc){const s=TD.s;let want=false;try{want=t==='OPPONENT DRIVE'&&tdWant(s)}catch(e){}
+{const s0=showBanner;showBanner=function(t,sub,secs,fn,col,tc){if(t==='TOUCHDOWN!'&&sub==='EXTRA POINT OR TWO?'&&kkAutoNow())sub='';   /* v4.76 (#170): CASUAL kicks the extra point itself, so no question */const s=TD.s;let want=false;try{want=t==='OPPONENT DRIVE'&&tdWant(s)}catch(e){}
   if(want)secs=Math.max(secs,4);const r=s0.call(this,t,sub,secs,fn,col,tc);
   if(want){try{tdClear();const e=document.createElement('div');e.className='tdc';e.setAttribute('role','status');
     e.innerHTML=`<div class="tdct">THEIR DRIVE</div>${tdLines(s).map(x=>`<p>${hmEsc(x)}</p>`).join('')}<div class="tdcs">TAP TO GO ON</div>`;
@@ -113,4 +117,5 @@ function tdClear(){try{if(TD.el)TD.el.remove()}catch(e){}TD.el=null;TD.bn=null}
   h=h.replace(/(<h4>TEAM STATS<\/h4><table>[\s\S]*?<\/table>)/,m=>m.replace(/<td>-<\/td><\/tr>/g,'<td></td></tr>').replace(/(<tr><td>DRIVES \/ PLAYS<\/td>)<td>-<\/td>/,'$1<td></td>'));
   h=h.replace("THE OPPONENT'S DRIVES ARE SIMULATED, SO ONLY ITS SCORING, YARDS AND TURNOVERS ARE TRACKED.","THEIR DRIVES ARE SIMULATED: THEIR COLUMN SHOWS YARDS, SCORES, TURNOVERS, DRIVES AND PLAYS.")}catch(e){}return h}}
 
+{const h0=tnHalfLine;tnHalfLine=function(){try{if(lvCas())return null}catch(e){}return h0.apply(this,arguments)}}   /* v4.76 (#170): CASUAL halftime has no reading-you tip */
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{showKickoffChoice:()=>showKickoffChoice(),showPatChoice:()=>showPatChoice(),gpItems:()=>gpItems(),showBanner:(...a)=>showBanner(...a),boxHTML:f=>boxHTML(f),windTxt:()=>windTxt(),dcSit:()=>dcSit(),styMix,tdClear,lgPoLine:(L,c)=>lgPoLine(L,c),ssWeek1Opp,renderHub:()=>renderHub(),showSeasonEnd:()=>showSeasonEnd(),ssClinch,ssStake,ssStand,ssPoFinish,ssCard,ssLevel,tdLines,tdWant,TD,windWords,windMph,kkAutoNow,ssFreshWeek1})}catch(e){}});

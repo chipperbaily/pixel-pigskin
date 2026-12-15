@@ -6,10 +6,6 @@ const boBasic=()=>styHidden('designer')||(typeof ofxLv==='function'&&ofxLv()!=='
 const boSubs=()=>[['bo','OFFENSE'],['bd','DEFENSE']];
 function openBook(){if(!S)return;pbUse();callPlay();BOK.sel=BOK.sel>=S.plays.length?-1:BOK.sel;boDraw();show('book')}
 function boTab(k){if(k!=='bo'&&k!=='bd')return;BOK.sub=k;BOK.rs=0;BOK.msg='';boDraw();shDraw()}
-function boBar(){const b=$('book').querySelector('.bkbar');if(!b)return;const p=BOK.sel>=0?S.plays[BOK.sel]:null;
- const lib=p?NFLC.find(q=>q.name===p.name):null,msg=BOK.msg||(BOK.note&&p&&p.run?'RUN PLAYS CAN\'T BE EDITED YET':'');   /* v3.22: COPY & EDIT makes a copy and opens the copy; RESTORE (an edited library play) puts the shipped version back */
- b.innerHTML=p?`<span class="bkn">${hmEsc(p.name)}${(d=>d?`<small class="bkbd"> · ${hmEsc(d)}</small>`:'')(pcDs(p))}</span>${msg?`<span class="sm" role="status">${hmEsc(msg)}</span>`:''}<span class="bkab">${lib&&!pbLibSame(p,lib)&&!boBasic()?'<button type="button" class="btn alt" data-bk="rone">RESTORE</button>':''}${boBasic()?'':'<button type="button" class="btn alt" data-bk="copy">COPY & EDIT</button><button type="button" class="btn" data-bk="edit">EDIT</button>'}</span>${boBasic()&&typeof roLineHtml==='function'?roLineHtml(p):''}`:`<span class="bkn dim">TAP A PLAY TO SELECT IT</span>${BOK.msg?`<span class="sm" role="status">${hmEsc(BOK.msg)}</span>`:''}`}
-function boSel(i){BOK.sel=i;BOK.note=0;BOK.msg='';BOK.rs=0;$('book').querySelectorAll('[data-bp]').forEach(b=>{const on=+b.dataset.bp===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});boBar()}
 /* v4.35 (owner, Dec 13 playtest): ONE card for every level: the diagram, the name and ONE short line (no yellow type / formation line), a star on every card (favorite),
    an X on a play of your own (tap twice to delete); a tap on the card or its i opens the play window (pdw.js). No bottom bar (COPY & EDIT / EDIT are gone: the designer has COPY);
    SIMPLE shows the starter plays (no STARTER / ALL PLAYS tabs); BASIC shows its concept cards the same way, their formations in the window; RESTORE DEFAULT is in SETTINGS. */
@@ -28,10 +24,10 @@ function boConcept(c){const n=ofxCur(c),i=ofxIdx(n);if(i<0)return'';
 /* v4.47 (#111): no check mark on the three top buttons (the selected side is shown by its color; the check pushed DEFENSE into its edge at 375 px), and OPTIONS is a
    plain button with + / − instead of a selected style */
 function boTop(){const off=BOK.sub==='bo',ol=ofxLv(),dl=S&&S.dfx==='advanced'?'ADVANCED':'BASIC',f=!!BOK.fold;
- const side=(k,t)=>`<button type="button" class="btn bks nock ${BOK.sub===k?'sel':'alt'}" data-bkside="${k}" aria-pressed="${BOK.sub===k}">${t}</button>`;
+ const side=(k,t)=>`<button type="button" class="btn bks nock alt${BOK.sub===k?' on':''}" data-bkside="${k}" aria-pressed="${BOK.sub===k}">${t}</button>`;   /* v4.78 (#172): OFFENSE / DEFENSE are kit tabs (they were a yellow selected button) */
  const row=!f?'':off?`<div class="bkfold" role="group" aria-label="Offense playbook">${OFX_LV.map(v=>`<button type="button" class="btn xs ${ol===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${ol===v}">${v}</button>`).join('')}${styShow('designer','<button type="button" class="btn xs alt" data-bk="open">DESIGNER</button>')}</div>`
   :`<div class="bkfold dfxs" role="group" aria-label="Defense playbook">${[['basic','BASIC'],['advanced','ADVANCED']].map(([k,t])=>`<button type="button" class="btn xs ${(dl==='ADVANCED')===(k==='advanced')?'sel':'alt'}" data-dfx="${k}" aria-pressed="${(dl==='ADVANCED')===(k==='advanced')}">${t}</button>`).join('')}<button type="button" class="btn xs ${BOK.key?'sel':'alt'}" data-bk="key" aria-pressed="${!!BOK.key}">KEY</button></div>`;
- return`<div class="bktop">${side('bo','OFFENSE')}${side('bd','DEFENSE')}${lvCas()?'':`<button type="button" class="btn bks bkopt nock alt" data-bkopt="1" aria-expanded="${f}">OPTIONS ${f?'−':'+'}</button>`}</div>${lvCas()?'':row}`}   /* v4.57/4.59: CASUAL has no playbook levels, so no OPTIONS */
+ return`<div class="bktop"><div class="kt-tabs" role="group" aria-label="Playbook side">${side('bo','OFFENSE')}${side('bd','DEFENSE')}</div>${lvCas()?'':`<button type="button" class="btn bks bkopt nock alt" data-bkopt="1" aria-expanded="${f}">OPTIONS ${f?'−':'+'}</button>`}</div>${lvCas()?'':row}`}   /* v4.57/4.59: CASUAL has no playbook levels, so no OPTIONS */
 document.addEventListener('click',e=>{try{const t=e.target;if(t&&t.closest&&t.closest('#book [data-ofx],#book [data-dfx]'))BOK.fold=null}catch(x){}},true);   /* registered before ofx.js / hp.js handle the pick, so the redraw is folded */
 function boDraw(){const e=$('book');if(!e||!S)return;
  const off=BOK.sub==='bo',tool=boTop();

@@ -43,7 +43,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  /* 4 upgrades on AUTO */
  {const {c,p}=await page({width:390,height:844},'casual');
   const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.styPick('casual',true);const d=pp.stdDraft('T');pp.stdNew(d,3);pp.S().credits=30;pp.autoUpSpend();pp.openCoach();await W(200);const e=document.getElementById('coach');
-   const o={card:/Spent \d+ credits/.test(e.innerText),store:/TEAM RATINGS/i.test(e.innerText)};e.querySelector('[data-upm="1"]').click();await W(200);o.ask=/yourself from now on/.test(e.innerText);e.querySelector('[data-upm="2"]').click();await W(200);o.store2=/TEAM RATINGS/i.test(e.innerText);o.manual=!pp.upAuto();return o});
+   const o={card:/spent \d+ credits/i.test(e.innerText),store:/TEAM RATINGS/i.test(e.innerText)};e.querySelector('[data-upm="1"]').click();await W(200);o.ask=/yourself from now on/.test(e.innerText);e.querySelector('[data-upm="2"]').click();await W(200);o.store2=/TEAM RATINGS/i.test(e.innerText);o.manual=!pp.upAuto();return o});
   ok(r.card&&!r.store&&r.ask&&r.store2&&r.manual,'4 UPGRADES on AUTO: one card; MANAGE UPGRADES asks, then MANUAL with the store '+JSON.stringify(r));await c.close()}
  /* fresh device */
  {const {c,p}=await page({width:844,height:390},'',true);

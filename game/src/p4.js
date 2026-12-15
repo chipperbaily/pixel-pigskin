@@ -87,12 +87,13 @@ function gpItems(){const a=[];if(!G)return a;
  else if(G.mode==='patchoice'){a.push(['KICK XP +1'+kh('1'),()=>INP.call('xp'),1,0]);a.push(['GO FOR 2'+kh('2'),()=>INP.call('two'),0,0])}
  return a}
 /* v3.27: under the kick sheet: the wind in one line, and the kicker's range when the field goal is out of it (no button then). 11 px or more. */
-function gpNote(){if(G&&G.mode==='kickoff')return`<div class="gpn">ONSIDE RECOVERY ${Math.round(onsideP()*100)}% - ${onsideExp()?'THEY EXPECT IT':'A SURPRISE'}</div>`;if(!G||(G.mode!=='presnap'&&G.mode!=='patchoice'))return'';const w=windTxt(),out=G.mode==='presnap'&&(G.down===4||lateKick())&&!fgInRange();
+function gpNote(){if(lvCas())return'';   /* v4.76 (#170): CASUAL: no kicker range / wind lines */
+ if(G&&G.mode==='kickoff')return`<div class="gpn">ONSIDE RECOVERY ${Math.round(onsideP()*100)}% - ${onsideExp()?'THEY EXPECT IT':'A SURPRISE'}</div>`;if(!G||(G.mode!=='presnap'&&G.mode!=='patchoice'))return'';const w=windTxt(),out=G.mode==='presnap'&&(G.down===4||lateKick())&&!fgInRange();
  return(out?`<div class="gpn">KICKER RANGE ${Math.floor(kRange())} YD</div>`:'')+(w?`<div class="gpn">${hmEsc(w)}</div>`:'')}
 let GPI=[];
 function gpOpen(){if(GPL.on||GPZ.on||!G||!GMD||TURN.on||XP.on||HP.on||PC.on||document.querySelector('#app .screen.on'))return;
  GPI=gpItems();if(!GPI.length)return;
- const lab=G.mode==='patchoice'?'Extra point or two?':G.mode==='kickoff'?'KICKOFF':'PLAYS',e=$('gpl');
+ const lab=G.mode==='patchoice'?'Extra point or two?':G.mode==='kickoff'?'KICKOFF':'CALL A PLAY',e=$('gpl');   /* v4.76 (#170): the sheet's title matches CALL A PLAY */
  const bt=(x,i)=>`<button class="bt ${x[2]?'p':''}" data-gp="${i}">${hmEsc(x[0])}</button>`;
  const g2=GPI.map((x,i)=>x[3]?bt(x,i):'').join(''),one=GPI.map((x,i)=>x[3]?'':bt(x,i)).join('');
  const nt=gpNote();e.innerHTML=`<div class="shp" role="dialog" aria-label="${lab}"><div class="lab">${lab}</div>${g2?`<div class="g2">${g2}</div>`:''}${one}${nt}</div>`;

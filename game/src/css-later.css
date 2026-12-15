@@ -27,7 +27,7 @@
 #app:not(.gm) #top.tc b,#app:not(.gm) #top.tc small{color:var(--tci)!important}
 #app:not(.gm) #top.tc small{font-family:var(--rf,system-ui,sans-serif);font-size:var(--t1)}
 #top .tcr{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;justify-content:flex-end;flex:0 1 auto}
-#top .scn{font-size:var(--t0);color:var(--tci);border-bottom:2px solid currentColor;padding-bottom:2px;white-space:nowrap}
+
 #app:not(.gm) #top.tc .hcb{background:var(--tcb,rgba(0,0,0,.4))}
 #app:not(.gm) #top.tc .cr{color:var(--tci)!important;background:var(--tcb,rgba(0,0,0,.28))!important;box-shadow:none;border:2px solid var(--tci)}
 #top .hcb{flex:none;min-width:var(--tp);min-height:var(--tp);padding:0 var(--s3);font:inherit;font-size:var(--t0);color:var(--tci,var(--ny));background:rgba(0,0,0,.25);border:2px solid var(--tci,var(--nln));border-radius:0;cursor:pointer}
@@ -107,7 +107,7 @@ html.lt #app:not(.gm) .fres li{border-top-color:var(--L-line)}
 html.lt #app:not(.gm) .fres b{color:var(--L-mut)}
 html.lt #app:not(.gm) .fsim .fsh{color:var(--L-ink)}
 /* ===== v2.71 UI POLISH (Nov 29, 2026; owner's design review). One block, later rules win. ===== */
-.fohint{margin:0;padding:var(--s2) var(--s3) 0;text-align:left}
+
 /* B19 texture: one static pattern on the page background of the menu screens, never on the game, kick, designer or opponent-drive screens. --tx is the pattern: white at 4% on dark, black at 4% on light (set in html.lt). Cards, buttons and text sit on their own fills and are not touched. */
 :root{--tx:conic-gradient(rgba(255,255,255,.04) 25%,transparent 0 50%,rgba(255,255,255,.04) 0 75%,transparent 0)}
 html.lt{--tx:conic-gradient(rgba(0,0,0,.04) 25%,transparent 0 50%,rgba(0,0,0,.04) 0 75%,transparent 0)}
@@ -133,7 +133,7 @@ html.lt #app:not(.gm) :is(.card>h3,.hpt h4,#menu>h1.mh,.hsec,.stg>h3,.xph){text-
  #app:not(.gm) #top.tc .tcr{flex:none;flex-wrap:nowrap;justify-content:flex-end;align-self:flex-start}
  #app:not(.gm) #top.tc.sw2 .tcr{flex-direction:column-reverse;align-items:flex-end;gap:var(--s2)}   /* SWITCH under HOME, right-aligned, when the team name would not fit beside both (sh.js shHdrFit) */
  #app:not(.gm) #top.tc.nw .ttl b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
- #top .scn,#app:not(.gm) #top.tc .cr{display:none}
+ #app:not(.gm) #top.tc .cr{display:none}
  #top .ttl{padding-top:var(--s1)}
 }
 /* A3 standings: columns leave PA, PF, DIF, CONF in that order when a team name does not fit; a name that still does not fit wraps */
@@ -163,7 +163,7 @@ html.lt #app:not(.gm) :is(.card>h3,.hpt h4,#menu>h1.mh,.hsec,.stg>h3,.xph){text-
 #trno{position:fixed;inset:0;z-index:2000;background:#0b1424;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 12px 20px}
 #trno .trnw{width:100%;max-width:560px;display:flex;flex-direction:column;gap:5px;text-align:left}#trno p{margin:0}
 #trno .trnhd{display:flex;justify-content:space-between;align-items:center}#trno h2{margin:0;color:#ffd400;font-size:18px}
-#trno select{width:100%;min-height:44px;font-size:16px}#trno .trnl{margin-top:4px}#trno .trnr{justify-content:flex-start;flex-wrap:wrap;gap:6px}#trno .trnn{margin:0;opacity:.85}
+#trno select{width:100%;min-height:44px;font-size:16px}#trno .trnr{justify-content:flex-start;flex-wrap:wrap;gap:6px}#trno .trnn{margin:0;opacity:.85}
 #trno .abar{position:static;margin-top:8px}
 #trnt{position:absolute;top:calc(var(--pt,0px) + 40px);left:50%;transform:translateX(-50%);z-index:6;background:rgba(10,16,30,.8);color:#fff;font:700 12px 'Atk',sans-serif;padding:3px 10px;border-radius:4px;white-space:nowrap;pointer-events:auto}
 #trnt .trni{background:none;border:0;color:#ffd400;font:inherit;text-decoration:underline;cursor:pointer;padding:0;min-height:0}
@@ -260,23 +260,23 @@ html.lt #app:not(.gm) .btn.pc .sgm{color:var(--L-ink)}
 .star{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;background:currentColor;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .star.on{background:#ffd400}.btn.sel .star.on{background:#c99a00}
 .pcr{display:grid;grid-template-columns:1fr 1fr;gap:.6em;width:100%;margin:0 0 .6em}.pcr .btn{width:100%;min-height:var(--tp,44px)}
-.pfh{display:flex;justify-content:space-between;align-items:baseline;width:100%;border-top:2px solid var(--c-line);margin-top:.4em;padding-top:.5em;font-size:.8em}.pfh b{font-weight:normal;color:var(--c-y,#ffd400);letter-spacing:.06em}
-.pfc,.pff,.pfl{display:flex;gap:.2em;width:100%;margin:.35em 0}
-.pfc .btn,.pff .btn,.pfl .btn{flex:1 1 0;min-width:0;min-height:var(--tp,44px);padding:.3em 0;font-size:.6em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip}
-#app .pfc .btn.xs{flex:1 1 auto;min-width:0;padding:.3em .1em;font-size:.5em}   /* v3.20: 8 chips (RUN added): the menu-mode min-width (--tp) would push the row past 360 px, so the type row's chips may narrow (height stays at --tp) */@media(max-width:340px){#app .pfc .btn.xs{font-size:.4em;padding:.3em 0}#app .pff .btn.xs{font-size:.52em;padding:.3em 0}}
+
+.pff,.pfl{display:flex;gap:.2em;width:100%;margin:.35em 0}
+.pff .btn,.pfl .btn{flex:1 1 0;min-width:0;min-height:var(--tp,44px);padding:.3em 0;font-size:.6em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip}
+   /* v3.20: 8 chips (RUN added): the menu-mode min-width (--tp) would push the row past 360 px, so the type row's chips may narrow (height stays at --tp) */@media(max-width:340px){#app .pff .btn.xs{font-size:.52em;padding:.3em 0}}
 /* v3.80: the play type tabs keep 10 px text (12 px on a tablet) and wrap to a second row instead of shrinking (the beta check measured 6 px at 844 x 390) */
-#app .pfc{flex-wrap:wrap;row-gap:.2em}
-#app .pfc .btn.xs{flex:1 1 auto;min-width:max-content;font-size:max(10px,.5em);padding:.3em .45em}
-@media (min-width:800px) and (min-height:700px){#app .pfc .btn.xs{font-size:max(12px,.5em)}}
+
+
+@media (min-width:800px) and (min-height:700px){}
 
 .pff .btn:first-child{flex:2.2 1 0}.pfl{flex-wrap:wrap}.pfl .btn{flex:1 1 30%}
 .pfn{width:100%;text-align:center;padding:1.2em 0;color:var(--c-y,#ffd400)}
 .btn.pc .cld{font-style:normal;font-size:.7em;margin-left:.6em;padding:.1em .45em;background:#ffd400;color:#10142a;vertical-align:.1em}
 .btn.pc span .star{margin-left:.4em}
 .bkw{position:relative;display:flex;flex-direction:column;min-width:0}.bkw .bkc{flex:1}
-.bkf{position:absolute;top:2px;right:2px;width:max(36px,var(--tp,44px));height:max(36px,var(--tp,44px));min-width:0;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none;color:#8a94ad;font-size:var(--t1)}
-.bkf .star{width:1.3em;height:1.3em}.bkf[aria-pressed=true]{color:#ffd400}
-.bkt{font-size:.8em;color:var(--c-y,#ffd400);text-align:center;line-height:1.25}
+
+
+
 .bkfl{display:flex;flex-direction:column;gap:var(--s1);width:100%}
 html.lt #app:not(.gm) :is(.btn.pc .cld){background:var(--L-sel);color:var(--L-selt)}
 
@@ -322,7 +322,7 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 /* v3.98 SHARE THE GAME (shg.js): the button row, the card, the QR on white (scanners need the contrast, also in the dark theme) */
 #app .shgb{display:flex;flex-direction:column;align-items:center;gap:.35em;margin:.5em 0}#app .shgb .btn:not(.xs){min-width:12em}#app .shgc{max-width:26em;margin:.5em auto;text-align:center}
 .shgov{position:fixed;inset:0;z-index:9000;background:rgba(6,10,20,.78);display:flex;align-items:center;justify-content:center;overflow:auto;padding:1em;box-sizing:border-box}.shgov .shgc{background:#101820;max-height:100%;overflow:auto}
-.bkw{position:relative}.bki{position:absolute;top:.3em;right:.3em}#app .shgu{width:100%;box-sizing:border-box;font-size:16px;padding:.5em;margin:.4em 0;user-select:all}#app .shgq{display:inline-block;background:#fff;padding:10px;margin:.5em auto;line-height:0}#app .shgq svg{width:180px;height:180px}#app .shgl{margin:.2em 0 .5em}
+.bkw{position:relative}#app .shgu{width:100%;box-sizing:border-box;font-size:16px;padding:.5em;margin:.4em 0;user-select:all}#app .shgq{display:inline-block;background:#fff;padding:10px;margin:.5em auto;line-height:0}#app .shgq svg{width:180px;height:180px}#app .shgl{margin:.2em 0 .5em}
 /* v3.89 RECAP cards (ai.js): newspaper-style, left aligned, readable size */
 #app .rcpc{max-width:34em;margin:.5em auto;padding:.6em .8em;text-align:left;border-left:4px solid #ffd400}#app .rcpl{font-size:max(11px,var(--t0,11px));letter-spacing:.08em;color:var(--c-lab,#9fb3c8)}#app .rcph{font-size:max(15px,1.05em);font-weight:bold;margin:.2em 0;color:#ffd400}#app .rcpb{font-family:'Atk',sans-serif;font-size:max(15px,var(--t1));line-height:1.4;margin:.2em 0;text-transform:none}#app .rcpw{font-size:11px;color:var(--c-lab,#9fb3c8);min-height:0}
 html.lt #app .rcph{color:#7a5a00}
@@ -339,15 +339,15 @@ html.lt #app .rcph{color:#7a5a00}
 #cmfin{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(6,10,20,.78);border:3px solid #ffd400;padding:14px 22px;font-family:'Press Start 2P',monospace;color:#fff;font-size:clamp(14px,3.4vw,26px);white-space:nowrap}#cmfin .cmf{color:#ffd400;font-size:.8em}#cmfin .cmy{color:#ffd400}
 /* v4.17 #64 OFFENSE BY CONCEPT */
 .ofgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:100%}.ofc{position:relative;display:flex;flex-direction:column;gap:4px}
-.ofc .ofb{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;width:100%;height:150px;min-height:0;padding:6px;overflow:hidden}.ofc .ofb canvas{width:100%!important;height:auto!important;flex:1 1 auto;min-height:0;object-fit:contain;aspect-ratio:100/76}.ofc .ofk{display:block;font-weight:normal;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px}.ofc .oft{display:flex;flex-direction:column;gap:2px;min-width:0}.ofc .ofw{font-size:12px;opacity:.85;white-space:normal}.ofc .ofn{font-size:11px;color:#ffd400}
+.ofc .ofb{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;width:100%;height:auto;min-height:0;padding:0;overflow:hidden}.ofc .ofb canvas{width:100%!important;height:auto!important;flex:1 1 auto;min-height:0;object-fit:contain;aspect-ratio:400/304}   /* v4.78 (#172): the PLAY CARD only; the small card (.ofk .oft .ofw .ofn) is gone */
 .ofc .ofi{position:absolute;top:4px;right:4px}.ofst{display:flex;flex-wrap:nowrap;gap:3px;height:30px;overflow:hidden}.ofst0{align-items:center;padding-left:4px;opacity:.75}.ofst .btn{min-height:30px;height:30px;padding:0 6px;font-size:11px;flex:1 1 0;min-width:0}
-.ofh{grid-column:1/-1;margin:.8em 0 .3em;color:#ffd400;display:flex;align-items:center;gap:6px}.ofl{opacity:.7}.ofxtip{color:#ffd400}.ofxs{display:inline-flex}
+.ofh{grid-column:1/-1;margin:.8em 0 .3em;color:#ffd400;display:flex;align-items:center;gap:6px}.ofxtip{color:#ffd400}.ofxs{display:inline-flex}
 #bRpl.rplc{position:fixed;margin:0;z-index:4;height:auto;min-height:40px;padding:4px 10px;font-size:13px;white-space:nowrap;background:#2b3a55;color:#fff;border:0;box-shadow:0 3px 0 #141c2c}#bRpl.hide{display:none}
 .hlov{position:fixed;inset:0;pointer-events:none;z-index:900;display:none}.hlov.on{display:block}
 .hlov .hlcap{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + var(--bn,52px) + 10px);transform:translateX(-50%);background:rgba(6,10,20,.85);color:#ffd400;border:2px solid #ffd400;font-family:'Atk',sans-serif;font-size:16px;padding:6px 14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 .hlov .hlb{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);pointer-events:auto;gap:8px}.hlov .hlb .btn{min-height:44px}
 /* v3.51 TABLETS (shortest side 700 px or more, e.g. iPad 820 x 1180 and 1180 x 820) */
-#app #bknag{display:flex;flex-wrap:nowrap;gap:0;align-items:stretch}#app #bknag [data-bk=hubexp]{flex:1 1 auto;min-width:0;white-space:normal}#app #bknag .bkx{flex:0 0 44px;min-width:44px;padding:0;border-left:2px solid rgba(0,0,0,.35)}   /* the X sits inside the banner, on the right */
+#app #bknag{display:flex;flex-wrap:nowrap;gap:0;align-items:stretch}#app #bknag [data-bk=hubexp]{flex:1 1 auto;min-width:0;white-space:normal}   /* the X sits inside the banner, on the right */
 @media (min-width:700px) and (min-height:900px){
  #app #ttl h1.ttn{font-size:78px}#app #ttl .tts{font-size:22px}
  #ttl .fotl{width:min(100%,640px);height:250px}
@@ -436,7 +436,7 @@ html.lt #app:not(.gm) .btn.dgr{color:var(--L-bad)!important;border-color:var(--L
 #dcs .dckw .btn.dca span{font-family:Atk,sans-serif;font-size:12px;text-transform:none}
 #dcs .btn.dcc .dch{font-family:Atk,sans-serif;font-size:12px;line-height:1.3;color:#c8d2e8;text-transform:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #dcs .btn.dcc{position:relative}
-#dcs .dcsg{position:absolute;top:4px;left:4px;font:normal 10px 'Press Start 2P',monospace;background:#4ee08a;color:#0b1220;padding:3px 6px;z-index:1}
+
 #dcs .btn.dcc.sug{border-color:#4ee08a}
 @media (orientation:landscape) and (max-height:520px){
  #dcs .dchd{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 14px;min-height:44px}
@@ -468,7 +468,7 @@ html.lt #app:not(.gm) .btn.dgr{color:var(--L-bad)!important;border-color:var(--L
 #app #olsb.mini{left:auto;transform:none;top:calc(var(--pt,0px) + (var(--bh,31px) - var(--pt,0px) - 20px)/2);right:calc(var(--pr,0px) + 150px*var(--k,1));background:none;box-shadow:none;border:0;pointer-events:none;align-items:flex-end}
 #app #olsb.mini .olsbw{padding:2px 8px;font-size:11px;gap:5px;background:rgba(6,20,11,.85);color:#4ee08a;border:1px solid #22c55e}
 #app #olsb.mini .olsy{width:9px;height:9px;border:0;background:#22c55e}
-#app #olsb.mini #lkst{display:none}#app #olsb.mini.lnn #lkst{display:block;background:rgba(8,13,28,.9);color:#fff;margin-top:4px;font-size:12px}
+#app #olsb.mini #lkst{display:none}
 #app #olsb .olsbb button#olsbr,#app #olsb .olsbb button#olsbwt{background:#fff}
 /* v3.59 CALL YOUR DEFENSE: down and distance first */
 #dcs .dchd h1.mh{font-size:16px}
@@ -515,8 +515,8 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
  #dcs .dcl h4{display:none}
  #dcs .dcg+h4+.dcg,#dcs .dcl .dcg{margin-top:6px}
  #app #dcs .dcgt{display:block;position:absolute;top:4px;left:4px;font:normal 10px/1 'Press Start 2P',monospace!important;background:#c8d2e8;color:#0b1220;padding:3px 5px;z-index:1}
- #app #dcs .dcsg{font-size:10px!important;line-height:1!important;padding:3px 5px}
- #dcs .btn.dcc.gt .dcsg{top:22px}
+ 
+ 
  #dcs .btn.dcc::before{display:none!important}   /* the picked card shows by its border and background; the check mark row would cost 15 px */
  #dcs .btn.dcc{height:auto;max-height:150px;justify-content:flex-start;padding:4px 4px 5px;gap:3px}
  #dcs .btn.dcc .dcpic{height:80px;overflow:hidden}
@@ -601,7 +601,7 @@ html.lt .pvl{color:#0b5c8a}
 .stw.crh{display:none}
 .vrng{width:min(180px,40vw);height:44px;accent-color:#f3ead2;vertical-align:middle}.vnum{display:inline-block;min-width:3.2em;text-align:right;margin-left:8px}   /* v4.21: the volume sliders */   /* v4.18: CROWD hides while SOUND is OFF */
 #pgs{position:absolute;inset:0;z-index:40;background:transparent;cursor:pointer}#pgs canvas{width:100%;height:100%;image-rendering:pixelated;display:block}#pgs .pgsk{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));font:10px "Press Start 2P",monospace;color:#f3ead2;background:rgba(0,0,0,.45);padding:6px 8px}
-.hls{display:flex;gap:12px;align-items:flex-start;margin:4px 0 10px}.hlsc{flex:0 0 auto;width:min(52%,560px);max-height:42vh;aspect-ratio:216/90;object-fit:contain;image-rendering:pixelated;border:2px solid #0a2010}.hlsk{flex:1 1 auto;min-width:0}.hlsk h4{margin:0 0 2px}.hlsk table td{padding:2px 8px 2px 0}.hlss{font-size:1.1em;margin:4px 0 6px}   /* v4.22: the pregame and halftime shows */
+.hls{display:flex;gap:12px;align-items:flex-start;margin:4px 0 10px}.hlsc{flex:0 0 auto;width:min(52%,560px);max-height:42vh;aspect-ratio:216/90;object-fit:contain;image-rendering:pixelated;border:2px solid #0a2010}.hlsk{flex:1 1 auto;min-width:0}.hlsk h4{margin:0 0 2px}.hlsk table td{padding:2px 8px 2px 0}   /* v4.22: the pregame and halftime shows */
 #nett{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:60;display:none;pointer-events:none;font:10px/1.3 "Press Start 2P",monospace;color:#10142a;background:#f3ead2;border:2px solid #10142a;padding:4px 6px;max-width:60vw}#nett.on{display:block}
 .netx{opacity:.45;filter:grayscale(1)}.netx::after{content:" · NEEDS INTERNET";font-size:.8em}   /* v4.23: offline tag and online-only buttons (net.js) */
 .vmu{min-width:5.2em;margin-left:.4em}
@@ -644,10 +644,10 @@ body:not(.prsc) .stw[data-sk="pcam"],body:not(.prsc) .stw[data-sk="pv"],body:not
 .pdwa .btn{flex:1 1 0;min-width:0}   /* v4.47 (#111): the buttons share the row, one width */
 .pdwa{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:8px -16px -16px;padding:8px 16px 12px;position:sticky;bottom:-16px;background:var(--c-panel,#121a33);border-top:1px solid var(--c-line,#3b4a78)}
 .pdwm{font-family:'Atk',sans-serif}
-.pdwdel.on,.bkdel.on{background:#b3261e;color:#fff;border-color:#b3261e}
-#book .bkf{left:6px;right:auto;top:6px;width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%;background:rgba(255,255,255,.92);color:#6b7280;font-size:18px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
-#book .bkdel{position:absolute;bottom:4px;right:4px;min-width:40px;min-height:40px;padding:0 6px;background:var(--c-row);border:2px solid var(--c-line);color:inherit;font-size:20px;line-height:1;cursor:pointer}
-#book .bkdel.on{font-size:10px}
+.pdwdel.on{background:#b3261e;color:#fff;border-color:#b3261e}
+
+
+
 #book .bkc canvas{width:100%;max-width:240px;height:auto;aspect-ratio:100/76;image-rendering:auto}
 #book .bkc b{font-size:var(--t1)}
 
@@ -670,7 +670,7 @@ body.pzon #bTo,body.pzon #saveNote{display:none!important}
 .setw .card.stc{background:transparent;border:0;box-shadow:none;padding:.2em 0}
 @media (max-width:520px){.setw{flex-direction:column}.setr{flex:none;flex-direction:row;overflow-x:auto;width:100%;position:static}.setr button{border-left:0;border-bottom:3px solid transparent;white-space:nowrap}.setr button.on{border-bottom-color:var(--c-y)}}
 /* v4.38: PLAYBOOK top bar (OFFENSE / DEFENSE fold open their levels) and the CONCEPT list */
-.bktop{display:flex;gap:.4em;flex-wrap:wrap;align-items:center}.bktop .bks{min-height:44px}.bkpm{margin-left:.3em}
+.bktop{display:flex;gap:.4em;flex-wrap:wrap;align-items:center}.bktop .bks{min-height:44px}
 .bkfold{display:flex;gap:.3em;flex-wrap:wrap;margin:.35em 0}.bkfold .btn{min-height:40px}
 .pfty .pfh2{flex-basis:100%;color:var(--c-lab);margin:.2em 0 0}
 /* v4.40 (bulletin #96): PLAYBOOK cards are mostly picture. The diagram is edge to edge (about 80% of the card); two small lines under it (the name, one Beats line).
@@ -721,7 +721,7 @@ html.lt .dcip.pdwfull{background:var(--L-page,#f3ecdc)}
 .setw .crow.cw>.cc{display:flex;flex-wrap:wrap;gap:6px}.setw .crow.cmz>:not(.stl):not(.stI){flex-wrap:nowrap!important;white-space:nowrap;width:max-content;max-width:none}.setw .crow:not(.cw)>.cc{flex-wrap:nowrap}
 .setb,.setb *{min-width:0}.setb .card,.setb .stgs,.setb .stw{max-width:100%;box-sizing:border-box}.setb{overflow-wrap:anywhere;overflow-x:hidden}
 .setb .stk{display:flex;flex-direction:column;align-items:stretch;gap:8px}.setb .stk .btn{max-width:100%;white-space:normal}
-.setb .sth,.setb .spdv,.setb .vnum,.setb .spdl,.setb output{font-family:'Atk',sans-serif!important;letter-spacing:0!important}
+.setb .sth,.setb .spdv,.setb .vnum,.setb output{font-family:'Atk',sans-serif!important;letter-spacing:0!important}
 html.lt .setr button.on{color:#fff!important}
 @media (max-width:520px){.setb{align-self:stretch;width:100%}.setr{flex-wrap:wrap!important;overflow:visible!important}.setr button{flex:0 1 auto;padding:.3em .5em;font-size:.78rem}.setb .spdn{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}}
 /* v4.40 (#96 part 3): the INSTALL card stays light-on-dark in the light theme; a long THEIR DRIVE list scrolls under the score line instead of pushing it up under MENU */
@@ -820,7 +820,7 @@ html.lt #stytoast{background:var(--L-sel);color:var(--L-selt)}
 #app #nav .s,#app #sub button{font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0}
 #app :is(.dv,.glt,.sdt,.hbdr,.hbd,.lgkey,.dckey) :is(td,th,span,b,small){font-family:'Atk',sans-serif!important;letter-spacing:0}
 #pbp .pr .dn,#pbp .tg{font-family:'Atk',sans-serif!important;font-weight:700!important;font-size:13px!important}
-#app .cnh,#app .rcph,#app :is(#half,#post) h4{font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0}
+#app .rcph,#app :is(#half,#post) h4{font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0}
 #dcs .dcopt{justify-content:flex-end;gap:6px;margin:4px 0}
 
 #dcs .dcbar{position:relative;z-index:6}#dcs .dci{z-index:1}#app #dcs .dcopt{display:flex;justify-content:flex-end}

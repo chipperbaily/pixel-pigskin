@@ -31,7 +31,7 @@ ok(S.lg.me===5&&S.name===S.lg.teams[5].name&&G.opp.name===S.lg.teams[17].name,'y
 ok(S.lg.teams.length===60,'college league loaded');
 ok(S.diff===6&&S.flip===false,'level 6, drive right');
 const fin=finish(.4);ok(fin&&pp.G().mode==='over','played to the end');
-ok(!!$('post').textContent.match(/QUICK PLAY - DOES NOT COUNT/i),'post screen says it does not count');
+ok(!!$('post').textContent.match(/QUICK PLAY [·-] DOES NOT COUNT/i),'post screen says it does not count');
 pp.saveNow();
 ok(snap()===before,'nothing in localStorage changed (saves, index, game snapshot) '+dif(snap(),before));
 $('bPostGo').click();

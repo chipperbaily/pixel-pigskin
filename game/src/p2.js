@@ -505,6 +505,7 @@ function throwTo(r){if(!G||G.mode!=='live'||!G.play||G.play.phase!=='back'||!r)r
 function throwAt(lx,ly){
  const p=G&&G.play;if(!p||G.mode!=='live'||p.phase!=='back')return;
  if(p.dr||(p.pa&&p.t<PA_T))return;   /* v3.20: no throw on a DRAW, none during the play-action fake */
+ lx=Math.min(lx,RT_END+2);ly=clamp(ly,-2,42);   /* v4.76 (shake-out #169): a throw aimed past the end line lands just past it (an incomplete pass); before, a defender in man ran to x 130 after a ball thrown at the back of the stadium */
  const ax0=lx,ay0=ly;{const t=limitThrow(lx,ly);lx=t.x;ly=t.y}
  const q=G.qb,d0=Math.max(1,Math.hypot(lx-q.x,ly-q.y)),sg0=(.2+(10-RO().qb.acc)*.06)*(.5+d0/30),sg=G.bullet?sg0*BUL.sg+BUL.sg0:sg0; /* v2.62: a bullet pass is less accurate: the landing spot scatters 1.8 times as wide plus a third of a yard */
  const L={x:Math.max(q.x-3,lx+(grn()-.5)*2*sg),y:clamp(ly+(grn()-.5)*2*sg,.3,39.7)};

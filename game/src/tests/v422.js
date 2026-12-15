@@ -60,7 +60,7 @@ const lum=c=>{const v=c.map(t=>{t/=255;return t<=.04045?t/12.92:Math.pow((t+.055
   o.dots=pp.hlsDots('ABC').d.length;o.rows=pp.ambRows();return o});
  ok(pg.on&&pg.mode==='banner'&&pg.B,'the pregame show runs before the toss (and plays B)');
  ok(pg.gone&&pg.bn!=='COIN TOSS'&&pg.first2===pg.first,'a tap skips it; v4.29: no separate COIN TOSS banner after the show (one sequence), same toss result ('+pg.bn+')');
- ok(pg.cv&&/9\/14 - 123 YDS/.test(pg.card)&&/45 YDS/.test(pg.card),'the halftime show: band canvas and a card with the game\'s numbers');
+ ok(pg.cv&&/9\/14 [·-] 123 YDS/.test(pg.card)&&/45 YDS/.test(pg.card),'the halftime show: band canvas and a card with the game\'s numbers');
  ok(pg.dots>=40&&pg.dots<=70,'three letters are '+pg.dots+' band members (40-60 wanted)');
  ok(pg.offHtml===''&&pg.offPg===false,'SHOWS OFF: no pregame or halftime show');
  ok(/NIGHT GAMES/i.test(pg.rows)&&/PREGAME (&amp;|&) HALFTIME SHOW/i.test(pg.rows)&&/data-ngt/.test(pg.rows)&&/data-shw/.test(pg.rows),'the settings rows ('+String(pg.rows).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,80)+')');

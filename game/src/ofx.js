@@ -31,7 +31,6 @@ function ofxLv(){try{if(lvCas())return'SIMPLE';   /* v4.57 (#135): CASUAL sees o
  if(S&&OFX_LV.includes(S.ofx))return S.ofx;const st=typeof styCur==='function'?styCur():'standard';return st==='casual'?'SIMPLE':st==='coach'?'ADVANCED':'BASIC'}catch(e){return'SIMPLE'}}
 function ofxSet(v){if(!S||!OFX_LV.includes(v))return;S.ofx=v;try{save()}catch(e){}ofxRedraw()}
 const ofxForm=n=>{const s=String(n||'').toUpperCase();for(const f of OFX_FORMS)if(s.startsWith(f+' '))return f==='STACKS'?'STACK':f;return'BASE'};
-const ofxOf=n=>OFF_CONCEPTS.find(c=>c.plays.includes(n))||null;
 function ofxPick(){try{return JSON.parse(lsGet(OFX_K)||'{}')||{}}catch(e){return{}}}
 function ofxPickSet(k,n){const o=ofxPick();o[k]=n;lsSet(OFX_K,JSON.stringify(o))}
 const ofxIdx=n=>S&&S.plays?S.plays.findIndex(p=>p&&p.name===n):-1;
@@ -56,14 +55,15 @@ function ofxTipHtml(){try{if(ofxLv()==='SIMPLE'||lsGet(OFX_TIP)==='1')return'';l
 /* one card (call sheet: data-p calls it; book: data-bp selects it) */
 /* v4.28 (owner): the card IS the diagram, the name on top, the i in its corner, the formations on ONE line under it in short form; every card the same size */
 const OFX_AB={'DBL WING':'DBLW',SPLIT:'SPLT',TIGHT:'TGHT',EMPTY:'EMPT',TRIPS:'TRPS',BUNCH:'BNCH',STACK:'STK',WIDE:'WIDE',MAX:'MAX',TWINS:'TWNS',SPREAD:'SPRD',HEAVY:'HVY',WING:'WING',BASE:'BASE','2TE':'2TE'};
-const ofxAb=f=>OFX_AB[f]||String(f).slice(0,4);
-function ofxCardHtml(c,cur,mode,sel){const n=ofxCur(c),i=ofxIdx(n),st=ofxStrip(c),seen={},k={};
+const OFX_FULL={'DBL WING':'DOUBLE WING'},ofxFull=f=>OFX_FULL[f]||String(f);   /* v4.76 (#170): the Formation button says the whole word */
+function ofxCardHtml(c,cur,mode,sel,sug){const n=ofxCur(c),i=ofxIdx(n),st=ofxStrip(c),seen={},k={};
  st.forEach(x=>{const f=ofxForm(x);seen[f]=(seen[f]||0)+1});
  /* v4.65 (#148 KIT): no chip row under the card: ONE Formation choice that steps to the concept's next formation (remembered per concept, as before) */
- const lab=x=>{const f=ofxForm(x),j=st.filter(y=>ofxForm(y)===f).indexOf(x);return ofxAb(f)+(seen[f]>1?j+1:'')},nx=st[(st.indexOf(n)+1)%st.length];
- const strip=st.length>1?`<div class="ofst ofcy"><button type="button" class="btn xs alt nock" data-ofs="${hmEsc(c.k)}|${hmEsc(nx)}" aria-label="${hmEsc(c.k)} formation: ${hmEsc(n)}. Tap for ${hmEsc(nx)}" title="${hmEsc(n)}"><span class="ofcl">Formation</span> ${hmEsc(lab(n))} <span aria-hidden="true">▸</span></button></div>`:`<div class="ofst ofst0"><span class="sm">${hmEsc(ofxAb(ofxForm(n)))}</span></div>`;
- const act=mode==='book'?`data-bp="${i}" aria-pressed="${i===sel}"`:`data-p="${i}" aria-pressed="${cur===i}"`;
- return`<div class="ofc"><button type="button" class="btn alt pc ofb${cur===i?' on':''}${sel===i?' sel':''}" ${act} aria-label="${hmEsc(c.k)}: ${hmEsc(n)}"><b class="ofk">${hmEsc(c.k)}</b><canvas width="100" height="76" data-ofi-c="${i}" aria-hidden="true"></canvas></button><button type="button" class="dci ofi" data-ofi="${hmEsc(c.k)}" aria-label="${hmEsc(c.k)}: what it does"><i aria-hidden="true">i</i></button>${strip}</div>`}
+ const lab=x=>{const f=ofxForm(x),j=st.filter(y=>ofxForm(y)===f).indexOf(x);return ofxFull(f)+(seen[f]>1?' '+(j+1):'')},nx=st[(st.indexOf(n)+1)%st.length];
+ const strip=st.length>1?`<div class="ofst ofcy"><button type="button" class="btn xs alt nock" data-ofs="${hmEsc(c.k)}|${hmEsc(nx)}" aria-label="${hmEsc(c.k)} formation: ${hmEsc(n)}. Tap for ${hmEsc(nx)}" title="${hmEsc(n)}"><span class="ofcl">Formation</span> ${hmEsc(lab(n))} <span aria-hidden="true">▸</span></button></div>`:`<div class="ofst ofst0"><span class="sm">${hmEsc(ofxFull(ofxForm(n)))}</span></div>`;
+ const act=`data-p="${i}" aria-pressed="${cur===i}"`,p=S.plays[i];   /* v4.78 (#172): only the kit PLAY CARD; the small card (and its BOOK mode, which nothing used) is gone */
+ {   /* v4.76 (#170): CALL A PLAY at BASIC uses the kit PLAY CARD (the playbook's big picture, the name under it shrunk to fit, the (i) on the picture, SUGGESTED in the same card) */
+  return`<div class="ofc ofbig"><button type="button" class="btn alt pc pcb ofb${cur===i?' on':''}${sel===i?' sel':''}${sug?' pcsug':''}" ${act} aria-label="${hmEsc(c.k)}: ${hmEsc(n)}">${sug?'<em class="pcsgt">SUGGESTED</em>':''}<canvas width="400" height="304" data-gb="${i}" aria-hidden="true"></canvas><b class="bkn1"><i class="nw">${hmEsc(c.k)}</i></b><span class="bkds">${hmEsc(p?(lvCas()?casLine(p):pdwShort(pcDs(p))):'')}</span></button><button type="button" class="dci ofi" data-ofi="${hmEsc(c.k)}" aria-label="${hmEsc(c.k)}: what it does"><i aria-hidden="true">i</i></button>${strip}</div>`}}
 /* CALL A PLAY at BASIC (cards) and ADVANCED (groups). Returns the sheet's middle part, or null for SIMPLE */
 /* v4.47 (bulletin #111): the CALL A PLAY sheet's play cards have the playbook card look: the picture edge to edge (fitted to the play, thumbBig), the name on one line
    (shrunk to fit, never cut) and one Beats line; about 3 across on a sideways phone. The filter row (FORMATION / CONCEPT / FAVS / MINE) is on the sheet at ADVANCED too. */
@@ -77,10 +77,9 @@ function ofxSheet(cur){const lv=ofxLv();if(lv==='SIMPLE')return null;
 /* BASIC's SUGGESTED: the top cards by their strip play's score */
 function ofxSug(cur){try{if(ofxLv()!=='BASIC'||window.__NOSUG||!G||G.dfo)return null;const cards=ofxCards(true),book=cards.map(c=>S.plays[ofxIdx(ofxCur(c))]).filter(Boolean);if(book.length<3)return null;
  let pick;if(PC.sugK&&PC.sugG===G){pick=PC.sugK.map(k=>cards.find(c=>c.k===k)).filter(Boolean)}else{const t=sugTop3(book);if(!t.length)return null;pick=t.map(x=>cards.find(c=>ofxCur(c)===x.p.name)).filter(Boolean);PC.sugK=pick.map(c=>c.k);PC.sugG=G}   /* v4.28: the SUGGESTED cards keep their order while the sheet is open */
- return`<div class="sm sugs">${sc(sugLine())}</div><h4 class="sugh">SUGGESTED</h4><div class="ofgrid ofsug">${pick.map(c=>ofxCardHtml(c,cur,'call',PC.sel)).join('')}</div>`}catch(e){return null}}
+ return`<div class="sm sugs">${sc(sugLine())}</div><h4 class="sugh">SUGGESTED</h4><div class="ofgrid ofsug">${pick.map(c=>ofxCardHtml(c,cur,'call',PC.sel,1)).join('')}</div>`}catch(e){return null}}
 /* BOOK > OFFENSE at BASIC */
-function ofxBook(){return`${ofxTipHtml()}<div class="ofgrid">${ofxCards(false).map(c=>ofxCardHtml(c,-1,'book',BOK.sel)).join('')}</div>`}
-function ofxPaint(root){try{root.querySelectorAll('canvas[data-ofi-c]').forEach(cv=>{const p=S.plays[+cv.dataset.ofiC];if(p)thumb(cv,p,!!(G&&G.flip))})}catch(e){}}
+function ofxPaint(root){try{root.querySelectorAll('canvas[data-ofi-c]').forEach(cv=>{const p=S.plays[+cv.dataset.ofiC];if(p)thumb(cv,p,!!(G&&G.flip))})}catch(e){}}   /* v4.78: nothing draws a small card now; kept because pc.js (Gameplay) calls it */
 /* the info sheet */
 function ofxInfo(k,from){const c=OFF_CONCEPTS.find(x=>x.k===k);if(!c)return;try{dciClose()}catch(e){}
  const n=ofxCur(c),p=n?S.plays[ofxIdx(n)]:null;let ro='';try{if(p&&typeof readOrder==='function'){const r=readOrder(p);ro=r&&r.line?String(r.line):''}}catch(e){ro=''}

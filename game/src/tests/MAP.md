@@ -46,7 +46,7 @@ head.html: hbt mv v438home v453 v454 v457 v458 xht
 hl.js: v349 v414
 hm.js: bkt cgt lk2 lk4 mv offline saves stup turn v238 v241 v242 v244 v245 v249 v251 v252 v254 v267 v269 v270 v275 v277 v280 v283 v292 v298 v300 v300po v302 v303 v311 v340b v343 v345l v347 v352 v357 v361 v368 v371 v382 v383 v387 v413 v420 v425 v454 v465 v468 v474 v475 walk xht
 hp.js: flt inv pbpton pkvt scens turn typo v240 v241 v249 v274 v379 v381 v394 v397 v404 v410rob v411tl v412ds v422 v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v446 v447cu v447sf v453 v454 v455mot v456kneel v458fix v462 v462rb v469 v474
-hs.js: bkt cgt flt lk1 lk2 mv nv offline rpt stup turn v241 v249 v267 v274 v275 v281 v292 v300 v311 v340b v343 v347 v350 v352 v353 v354 v357 v361 v383 v397 v404 v410 v411 v425 v434 v435 v437 v438 v438home v439 v440 v446 v447 v453 v454 v457 v458 v465 v468 v469 v474 walk xht
+hs.js: bkt cgt flt lk1 lk2 mv nv offline rpt stup turn v241 v249 v267 v274 v275 v281 v292 v300 v311 v340b v343 v347 v350 v352 v353 v354 v357 v361 v383 v397 v404 v410 v411 v425 v434 v435 v437 v438 v438home v439 v440 v446 v447 v453 v454 v457 v458 v465 v468 v469 v474 v476 walk xht
 kit.js: v465
 kn.js: inv scens typo v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb
 kp.js: v345l
@@ -69,7 +69,7 @@ ofx.js: v417 v419 v435 v457 v465
 ol.js: v238 v296 v367 v368 v379 v397
 op.js: inv scens typo v241 v256 v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb
 ors.js: inv scens typo v394 v409 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb
-p1.js: bkt cgt hbt ins inv lk1 lk2 lk3 lk4 lk5 mv nv offline pbpton pkvt rpt saves scens stdsimple stup sv typo v238 v241 v242 v244 v245 v249 v256 v266 v267 v270 v275 v277 v278 v279 v280 v285 v286 v292 v296 v298 v300po v308 v311 v345l v347 v357 v361 v371 v382 v383 v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v445 v446 v447cu v447sf v453 v455mot v456kneel v458 v458fix v462 v462rb v468 v473 v474 v475 xht
+p1.js: bkt cgt hbt ins inv lk1 lk2 lk3 lk4 lk5 mv nv offline pbpton pkvt rpt saves scens stdsimple stup sv typo v238 v241 v242 v244 v245 v249 v256 v266 v267 v270 v275 v277 v278 v279 v280 v285 v286 v292 v296 v298 v300po v308 v311 v345l v347 v357 v361 v371 v382 v383 v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v445 v446 v447cu v447sf v453 v455mot v456kneel v458 v458fix v462 v462rb v468 v473 v474 v475 v476 xht
 p2.js: figt flt inv pkt scens stup typo v239 v240 v256 v262 v268 v292 v301 v306 v307 v316 v321 v332 v334 v338 v340b v344 v347 v349 v350 v362 v364 v367 v369 v377 v379 v381 v393 v394 v400 v401 v403 v408 v409 v410rob v411tl v412ds v415 v416 v425fix v429ol v429tune v434 v435tight v437side v441fix v442chk v442late v443 v445 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v473
 p3.js: dcsim figt fpclk inv lk3 lk4 offline pbpton perf pkvt rpt scens stdsimple stup turn typo v239 v240 v241 v262 v292 v293 v301 v306 v307 v327 v334 v340b v347 v349 v350 v377 v379 v381 v391 v393 v394 v410rob v411tl v412ds v416 v422 v425fix v429ol v429tune v434 v435tight v437side v440 v441fix v442chk v442late v443 v447cu v447sf v453 v455mot v456kneel v458fix v462 v462rb v465 v468 v470 v471 v473 walk
 p4-bnr.js: figt flt pkt v238 v239 v240 v249 v256 v349 v353 v401 v402 v403 v404 v408 v409
@@ -77,7 +77,7 @@ p4-draw.js: v249 v422
 p4-loop.js: ins perf v273 v424 v454
 p4-park.js: pkt
 p4-play.js: figt pkvt v369 v377 v379 v381 v424
-p4.js: ins v240 v249 v267 v296 v307 v308 v327 v334b v362 v371 v420 v434 v453 v454 v455 v457 v458 v473
+p4.js: ins v240 v249 v267 v296 v307 v308 v327 v334b v362 v371 v420 v434 v453 v454 v455 v457 v458 v473 v476
 pbk.js: inv saves scens typo v254 v278 v279 v281 v284 v287 v304 v305 v306 v307 v314 v394 v410rob v411tl v412ds v425fix v429ol v429tune v435 v435tight v437side v441fix v442chk v442late v443 v447 v447cu v447sf v455mot v456kneel v458fix v462 v462rb
 pc.js: ins inv scens typo v305 v306 v310 v314 v316 v321 v332 v340b v362 v364 v369 v377 v379 v381 v383 v394 v401 v403 v404 v405 v408 v409 v410rob v411 v411tl v412ds v417 v419 v425fix v429ol v429tune v435 v435tight v437side v438 v441fix v442chk v442late v443 v447 v447cu v447sf v449 v455mot v456kneel v457 v458 v458fix v462 v462rb v465 walk
 pcam.js: 
@@ -103,7 +103,7 @@ sl.js: inv scens typo v379 v394 v410rob v411tl v412ds v425fix v429ol v429tune v4
 snd.js: v418 v425 v440 v446 v474
 ssn.js: v473
 st.js: inv scens typo v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb
-std.js: lk3 lk4 lk5 offline stdsimple v241 v242 v244 v245 v254 v255 v262 v266 v269 v270 v275 v277 v278 v279 v280 v283 v286 v296 v298 v339 v343 v357 v382 v387 v454 v457 v458 v465 v468 v471 v473 v474 v475 walk
+std.js: lk3 lk4 lk5 offline stdsimple v241 v242 v244 v245 v254 v255 v262 v266 v269 v270 v275 v277 v278 v279 v280 v283 v286 v296 v298 v339 v343 v357 v382 v387 v454 v457 v458 v465 v468 v471 v473 v474 v475 v476 walk
 stk.js: v470
 sy.js: v347 v350 v408 v412 v434 v457 v473
 tl.js: inv scens typo v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb
@@ -112,4 +112,4 @@ trn.js: v413 v414 walk
 tu.js: v340b v371 v468
 vr.js: v383 v435
 wd.js: v475
-xh.js: offline perf v349 v350 v434 v465 v469 v470 v471 v473 walk
+xh.js: offline perf v349 v350 v434 v465 v469 v470 v471 v473 v476 walk

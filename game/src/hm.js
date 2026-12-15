@@ -202,7 +202,6 @@ function czRebuild(t,reset,dropTh){const old=t.wd,keep=old?czOwnOf(old):[],th=dr
  t.uni=null;t.wd=null;if(keep.length||ed.length||worn.length||th)czWd(t,keep,th);
  if(t.wd&&old&&!reset){czApplyEd(t.wd,ed);worn.forEach(([k,n])=>{if(!n)return;const i=t.wd[k].findIndex(x=>x&&x.a&&x.n===n);if(i>=0)t.wd.sel[k]=i});t.wd.gloves=old.gloves;t.wd.shoes=old.shoes;if(old.e)t.wd.e=old.e.slice()}
  return t.wd}
-const czCur=(t,k)=>{const w=czWd(t);return w[k][w.sel[k]]};
 /* the uniform being edited in the LOOK screen (a number): the one you tapped, else the worn jersey's */
 const czUi=t=>{const w=czWd(t),n=czN(w),u=HOME.cz&&HOME.cz.ut===t.id&&HOME.cz.ui!=null?HOME.cz.ui:w.sel.jersey;return Math.max(0,Math.min(u,n-1))};
 const czEd=(t,k)=>{const w=czWd(t);return w[k][Math.min(czUi(t),w[k].length-1)]};
@@ -245,7 +244,7 @@ function hmCustom(){
  return`<div class="czw"><div class="czbox"><div class="czl">${HOME.ret?`<button class="btn xs alt" data-ret="1">${HOME.ret==='next'?'BACK TO NEXT GAME':'BACK TO QUICK PLAY'}</button>`:''}
   <button class="czt" ${lkd?'':'data-czs="team" aria-haspopup="dialog"'}><i class="czdot" style="background:${t.col.c};box-shadow:0 0 0 2px ${t.col.d}"></i><span class="czn"><b id="czpn">${hmEsc(t.name)}</b><small>${sc(`${czSub(L,t)}`)}</small></span>${lkd?'':'<em class="czchg">CHANGE TEAM</em>'}</button>
   <div class="czpv"><canvas id="czp" role="img" aria-label="Uniform preview"></canvas></div><div id="czwarn" role="status">${czWarn(t,ti)}</div></div>
-  <div class="czr"><div class="seg czst" role="group" aria-label="Customize step">${steps.map(([k,l])=>`<button class="sb ${step===k?'on':''}" data-czstep="${k}" aria-pressed="${step===k}">${l}</button>`).join('')}</div>${body}</div></div></div>`}
+  <div class="czr"><div class="seg czst kt-tabs" role="group" aria-label="Customize step">${steps.map(([k,l])=>`<button class="sb ${step===k?'on':''}" data-czstep="${k}" aria-pressed="${step===k}">${l}</button>`).join('')}</div>${body}</div></div></div>`}
 /* v2.30: the previews draw the game's own smooth figures (ps.js figPv, the same skeleton, poses, outline and SPR_SCALE the field uses), side view, facing right, at the preview's own device-pixel size so they stay sharp on a retina screen.
    Same four players in the same left-to-right order as before: QB 12, WR 81, OL 64, RB 22; the OL in the 3-point stance, the other three in the 2-point ready stance. The skin tones are the same three as before. Only the drawn uniform fields show: helmet shell, stripe and mask, jersey main, pants main and stripe, socks main and stripe, gloves, shoes (the jersey number, the jersey trim and the helmet logo are not drawn by the game's figure any more). */
 const CZ_P=[['QB',0,'ready'],['WR',1,'ready'],['OL',2,'p3'],['RB',0,'ready']],CZ_PITCH=17;
@@ -531,7 +530,6 @@ migrateOld();
 
 /* ---------- v2.49 TITLE SCREEN ----------
    Shown once when the app opens (never coming back from a game or a menu, never on an online join link ?room=). PIXEL PIGSKIN over a field-stripe picture. CONTINUE (yellow) = RESUME GAME in the most recent league that has a saved game, else the most recent league's hub; MY LEAGUES = the home screen. With no leagues: QUICK GAME (yellow, v2.51: the same call as the first-launch EXHIBITION tap, xhQuick: random opponent, today's settings, straight to kickoff, sets pixelPigskin.qs) and START A LEAGUE. Under automation (navigator.webdriver, or jsdom) it stays hidden unless window.__TITLE is set, so the older test suites that click the home screen keep working. */
-const ttlOn=()=>{const e=document.getElementById('ttl');return !!(e&&e.classList.contains('on'))};
 function ttlEl(){let e=$('ttl');if(!e){e=document.createElement('div');e.id='ttl';e.className='screen ovp';e.setAttribute('role','dialog');e.setAttribute('aria-label','Pixel Pigskin Football');$('app').appendChild(e);
   e.addEventListener('click',x=>{const b=x.target.closest&&x.target.closest('[data-tt]');if(b)ttlGo(b.dataset.tt)})}
  return e}

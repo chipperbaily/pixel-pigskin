@@ -109,6 +109,7 @@ const AUP_TIERS=[[['up','ol'],['up','def'],['ru','qb.arm'],['ru','qb.acc']],[['r
 const AUP_NM={ol:'pass protection',def:'defense',rb:'run game','qb.arm':'QB arm','qb.acc':'QB accuracy','te.spd':'TE speed','te.cat':'TE catching','k.acc':'kicker accuracy','k.rng':'kicker range'};
 const aupNm=p=>AUP_NM[p]||(/^wr\.(\d)\.(spd|cat)$/.test(p)?'WR'+(+p[3]+1)+(p.endsWith('spd')?' speed':' catching'):p);
 function autoUpSpend(){if(!S||S.sbx||S.lnk||!upAuto()||!(S.lg||S.std))return;const did={},c0=S.credits|0;let o=S.std?hbRo():ensureRo();
+ let spent=0;
  for(let g=0;g<60;g++){let best=null;
   for(const tier of AUP_TIERS){for(const [kind,p] of tier){const v=kind==='up'?S.r[p]:roGet(o,p),c=kind==='up'?upCost(v,upUnit(p)):upCost(v);
     if(v>=10||S.credits<c)continue;if(S.std&&!stdCanUp(kind,p))continue;if(!best||v<best.v||(v===best.v&&c<best.c))best={kind,p,v,c}}
@@ -116,7 +117,7 @@ function autoUpSpend(){if(!S||S.sbx||S.lnk||!upAuto()||!(S.lg||S.std))return;con
   if(!best)break;
   if(S.std){if(!stdBuy(best.kind,best.p,best.c))break}
   else{S.credits-=best.c;if(best.kind==='up')S.r[best.p]++;else{const a=best.p.split('.'),z=a.pop(),t=a.reduce((x,y)=>x[y],o);t[z]++}}
-  did[best.p]=(did[best.p]|0)+1;if(S.std)o=hbRo()}
- const ks=Object.keys(did);if(ks.length){S.aup=ks.map(p=>aupNm(p)+' +'+did[p]).join(', ');S.aupC=Math.max(0,c0-(S.credits|0));S.aupW=(S.season|0)*100+(S.week|0);try{save()}catch(e){}}}
+  did[best.p]=(did[best.p]|0)+1;spent+=best.c;if(S.std)o=hbRo()}
+ const ks=Object.keys(did);if(ks.length){S.aup=ks.map(p=>aupNm(p)+' +'+did[p]).join(', ');S.aupC=spent;   /* v4.76 (#170): the credits really spent (a Standard league pays from its own record, so the old before/after difference read 0) */S.aupW=(S.season|0)*100+(S.week|0);try{save()}catch(e){}}}
 /* the hub line stays until the next game (it was cleared by the first draw before) */
 const styUpNote=()=>{if(!S||!S.aup)return'';if(S.aupW!=null&&S.aupW!==(S.season|0)*100+(S.week|0)){S.aup='';return''}return`<p class="sm aupn">Coach upgraded: ${hmEsc(S.aup)}</p>`};

@@ -125,7 +125,7 @@ async function bkCheck(){
  const r=await bkUnpack(t);if(seq!==BK.seq)return;
  if(!r.ok){bkPrev(r.msg,false);return}
  BK.items=r.items;
- const line=i=>tn(i.name)+' ('+tn(i.team)+') - SEASON '+i.season+' - '+i.rec;
+ const line=i=>tn(i.name)+' ('+tn(i.team)+') · SEASON '+i.season+' · '+i.rec;
  const n=r.items.length;
  bkPrev(n===1?'FOUND: '+line(r.items[0].info):'FOUND '+n+' LEAGUES: '+r.items.slice(0,4).map(x=>tn(x.info.name)+' S'+x.info.season).join(', ')+(n>4?' AND '+(n-4)+' MORE':''),true);
  const g=$('bkgo');if(g)g.textContent=n===1?'IMPORT':'IMPORT '+n+' LEAGUES'}

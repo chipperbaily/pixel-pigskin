@@ -51,6 +51,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['4.79',['A cleaner, more consistent look on every screen.']],
+  ['4.78',['One style of tabs, cards and headings on every screen, and a readable logo in the light theme.']],
+  ['4.77',['A throw past the back of the end zone now lands just past the end line (no defender chases it out of the stadium).']],
+  ['4.76',['New: bigger play cards in Basic, a quick game from HOME, and a cleaner look everywhere.']],
   ['4.75',['Clearer words: one PLAY CALL button, team ratings as stars, one row of STANDINGS tabs, and no city twice in a new league.']],
   ['4.74',['New: clearer save status, no duplicate leagues from your own code, and the music button tells the truth.']],
   ['4.73',["New: kicks happen by themselves in Casual, seasons tell you what's at stake, and you see the other team's drive."]],

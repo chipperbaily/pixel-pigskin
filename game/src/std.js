@@ -42,7 +42,7 @@ function stdCfgOf(L){
  const opt=(S.pr?' The field is picked from the '+(S.k==='COLLEGE'?'TOP 25 ':'')+'ranking.':'')+(S.cp?' Each conference plays a '+S.cp+' team playoff first.'+(S.pr?' The results count in the ranking. The national playoff is the top '+S.po+' of the ranking after the conference playoffs.':' The conference champions go on to the national playoff.'):'')+(S.co?' A consolation game between the two semifinal losers is played with the final.':'');   /* v2.64 */
  return{id:'STD',tag:STD_CFG.tag,btn:'STANDARD',shape:S.k,sid:S.k==='NFL'?'NFL':S.k==='COLLEGE'?'COL':null,nc:S.nc,dv:S.dv||1,per:S.per,games:S.games,byes:S.by,homeRds:S.hr+LGSTD.confRounds(S),noTie:!!S.noTie,spread:1,one:S.br===1,cfCol:!S.dv&&S.nc>1,
   conf:S.cn.slice(),div:S.dv?S.dn.slice():[''],rnd,champ:S.k==='NFL'?'PIGSKIN BOWL CHAMPIONS!':S.k==='COLLEGE'?'NATIONAL CHAMPIONS!':'LEAGUE CHAMPIONS!',
-  info:S.n+' TEAMS WITH REAL PLAYERS - '+grp+' - '+S.games+' GAMES - '+S.po+' TEAM PLAYOFF.',poTxt:poTxt+opt,miss:'ONLY '+S.po+' OF THE '+S.n+' TEAMS GET IN.',
+  info:S.n+' TEAMS WITH REAL PLAYERS · '+grp+' · '+S.games+' GAMES · '+S.po+' TEAM PLAYOFF.',poTxt:poTxt+opt,miss:'ONLY '+S.po+' OF THE '+S.n+' TEAMS GET IN.',
   help:S.n+' teams, each with 23 real starters who grow, age and retire. '+S.games+' games - play each week or sim it. The top '+S.po+' teams make the playoffs.'}}
 function stdMean(a){return a.reduce((s,x)=>s+x,0)/(a.length||1)}
 function stdR1(x){return Math.round(x*10)/10}

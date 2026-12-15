@@ -16,7 +16,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   ok(!errs.length,t+'no page errors '+errs.join(' | '));await c.close()}
  {const {c,p}=await page({width:844,height:390},'casual');
   const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms)),o={};const d=pp.stdDraft('T');pp.stdNew(d,3);pp.saveNow&&pp.saveNow();pp.ttlShow(true);await W(300);const e=document.getElementById('ttl');
-   o.cont=!!e.querySelector('[data-tt="cont"]');o.qp=!!e.querySelector('[data-tt="qp"]');
+   o.cont=!!e.querySelector('[data-tt="cont"]');o.qp=!!e.querySelector('.ttnow[data-tt="qp"]');   /* v4.76 (#170): QUICK GAME is a small link under CONTINUE, not a big button */
    pp.renderHub();await W(300);const h=document.getElementById('hub');o.line=(h.querySelector('.hbml')||{}).textContent;o.ratings=/out of 10|OFFENSE|DEFENSE/i.test(h.innerText);o.play=/PLAY GAME/.test(h.innerText)&&/SIM GAME/.test(h.innerText);
    pp.hmOpen('ex');await W(300);const m=document.getElementById('mbody')||document;o.kick=!!document.querySelector('[data-xh="go"]');o.sel=!!document.querySelector('#xhS');o.more=!!document.querySelector('[data-xh="more"]');
    document.querySelector('[data-xh="more"]').click();await W(300);o.sel2=!!document.querySelector('#xhS');o.trn=!!document.querySelector('[data-trn="open"][data-from="ex"]');

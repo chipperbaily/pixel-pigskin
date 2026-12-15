@@ -1,0 +1,1 @@
+# kit-sweep known findings. Empty since v4.78 (#172 pass 2): every finding fails.
