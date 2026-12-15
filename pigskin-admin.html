@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin ADMIN v0.39</title>
+<title>Pixel Pigskin ADMIN v0.41</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -385,7 +385,7 @@ var CLOUD_CONFIG = {apiKey:"AIzaSyAp3vPyxdsRs7LRcc_iPQRQVNDXJ9W6GUI",authDomain:
 var SDK_BASE = 'https://www.gstatic.com/firebasejs/';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var APP_NAME = 'hq-admin';
-var ADMIN_VERSION = '0.39';
+var ADMIN_VERSION = '0.41';
 var FREE = {reads:50000, writes:20000, deletes:20000, gib:1};       /* the Spark (free) plan, as assumed: the Firebase console Usage page has the real numbers */
 var HV_DAYS = 7, REP_LIMIT = 50, BAL_CAP = 10000, PAGE = 500, QUIET_DAYS = 14, WEEK_BX_MAX = 39000, DOC_MAX = 1048576;
 var LINKS = {
@@ -993,12 +993,12 @@ function vReports(main){
   if (rp.status === 'idle') loadReports();
   var sel = null; if (rp.sel != null) rp.rows.forEach(function(r){ if (r.id === rp.sel) sel = r; }); if (!sel) rp.sel = null;
   if (sel) return vReportOne(main, sel);
-  if (rp.status === 'notadmin') return add(main, el('div', {class:'msg warn', id:'repNotAdmin', role:'status'}, 'THIS IS NOT THE ADMIN ACCOUNT. The shared inbox can only be read by ' + ADMIN_EMAIL + (state.auth.email ? ' (you are signed in as ' + state.auth.email + ')' : '') + '. Sign out and sign in with that account.'));
+  if (rp.status === 'notadmin') return add(main, el('div', {class:'msg warn', id:'repNotAdmin', role:'status'}, 'THIS IS NOT THE ADMIN ACCOUNT. The shared inbox can only be read by the owner account' + (state.auth.email ? ' (you are signed in as ' + state.auth.email + ')' : '') + '. Sign out and sign in with that account.'));
   var loading = rp.status === 'loading';
   add(main, el('div', {class:'row'}, el('button', {type:'button', class:'btn', id:'btnRepRefresh', disabled:loading, onclick:function(){ rp.status = 'idle'; rp.msg = ''; render(); }}, 'REFRESH LIST')));
   if (loading) return add(main, el('div', {class:'msg warn', id:'repBusy', role:'status'}, 'Reading the reports...'));
   if (rp.status === 'refused') return add(main, el('div', {class:'msg err', id:'repRefused', role:'alert'}, [el('b', null, 'THE NEW RULES MAY NOT BE PUBLISHED YET'),
-    el('p', null, 'The cloud refused to show the shared inbox. Publish firestore.rules.admin-reports-candidate in the Firebase console (Firestore, Rules, replace all, Publish), then press REFRESH LIST. Also check that you are signed in as ' + ADMIN_EMAIL + '.')]));
+    el('p', null, 'The cloud refused to show the shared inbox. Publish firestore.rules.admin-reports-candidate in the Firebase console (Firestore, Rules, replace all, Publish), then press REFRESH LIST. Also check that you are signed in with the owner account.')]));
   if (rp.status === 'net') return add(main, el('div', {class:'msg err', id:'repNet', role:'alert'}, 'The connection to the cloud failed. Check the internet connection and press REFRESH LIST.'));
   if (rp.status === 'other') return add(main, el('div', {class:'msg err', id:'repErr', role:'alert'}, 'The reports could not be read. ' + str(rp.note, '')));
   if (!rp.rows.length) return add(main, el('p', {class:'note', id:'repEmpty'}, 'No reports yet. Send one from the phone: Settings > Device > SEND REPORT > SEND TO ADMIN.'));
@@ -1208,11 +1208,11 @@ function vRecs(main){
   var sel = null; if (rc.sel != null) rc.rows.forEach(function(r){ if (r.id === rc.sel) sel = r; }); if (!sel) rc.sel = null;
   if (sel) return vRecOne(main, sel);
   if (isAdminEmail(state.auth.email)) vConfig(main);
-  if (rc.status === 'notadmin') return add(main, el('div', {class:'msg warn', id:'recNotAdmin', role:'status'}, 'THIS IS NOT THE ADMIN ACCOUNT. Recordings can only be read by ' + ADMIN_EMAIL + (state.auth.email ? ' (you are signed in as ' + state.auth.email + ')' : '') + '. Sign out and sign in with that account.'));
+  if (rc.status === 'notadmin') return add(main, el('div', {class:'msg warn', id:'recNotAdmin', role:'status'}, 'THIS IS NOT THE ADMIN ACCOUNT. Recordings can only be read by the owner account' + (state.auth.email ? ' (you are signed in as ' + state.auth.email + ')' : '') + '. Sign out and sign in with that account.'));
   var loading = rc.status === 'loading';
   if (loading && !rc.rows.length) return add(main, el('div', {class:'msg warn', id:'recBusy', role:'status'}, 'Reading the recordings...'));
   if (rc.status === 'refused') return add(main, el('div', {class:'msg err', id:'recRefused', role:'alert'}, [el('b', null, 'THE NEW RULES MAY NOT BE PUBLISHED YET'),
-    el('p', null, 'The cloud refused to show the recordings. The rules that allow it are in firestore.rules.recs-candidate (Build chat). Check that you are signed in as ' + ADMIN_EMAIL + ', then press REFRESH LIST.'),
+    el('p', null, 'The cloud refused to show the recordings. The rules that allow it are in firestore.rules.recs-candidate (Build chat). Check that you are signed in with the owner account, then press REFRESH LIST.'),
     el('button', {type:'button', class:'btn', id:'btnRecRetry', onclick:function(){ rc.status = 'idle'; render(); }}, 'REFRESH LIST')]));
   if (rc.status === 'net') return add(main, el('div', {class:'msg err', id:'recNet', role:'alert'}, 'The connection to the cloud failed. Check the internet connection and reload this tab.'));
   if (rc.status === 'other') return add(main, el('div', {class:'msg err', id:'recErr', role:'alert'}, 'The recordings could not be read. ' + str(rc.note, '')));
@@ -1703,10 +1703,13 @@ function renderMenu(){
   add(top, [el('div', {class:'brand'}, 'PIXEL PIGSKIN ADMIN'), secs, acct]);
   nav.appendChild(top);
 }
+/* HQ 0.40: what each tab shows once you are signed in, said in one line on the signed-out card (LIBRARY works without signing in, so it has none) */
+var TAB_WHAT = {reports:'REPORTS: the reports the phones sent, with a digest, errors and downloads.', recs:'RECORDINGS: the play data the phones sent, to download for the Bots chat, and the AUTO DATA setting.', balance:'BALANCE: game-play numbers from finished games, by version, level and format.', leagues:'LEAGUES AND LOGINS: the linked leagues you started and who holds a team in them.', health:'HEALTH: whether the cloud is answering, the daily limits, the rules and the leagues.'};
 function vSignIn(main){
-  add(main, [el('h1', null, 'PIXEL PIGSKIN ADMIN'), el('p', {class:'sub'}, 'Reports, game-play balance, leagues and logins, and the health of the cloud. One page, one sign-in, look only.')]);
+  add(main, [el('h1', null, 'PIXEL PIGSKIN ADMIN'), el('p', {class:'sub'}, 'Reports, game-play balance, leagues and logins, and the health of the cloud. One page, one sign-in.')]);
   add(main, el('div', {class:'hero', id:'adminSignIn'}, [el('h2', null, 'SIGN IN WITH THE OWNER ACCOUNT'),
-    el('p', null, 'Use the admin Google account (' + ADMIN_EMAIL + '). This page only reads: it never changes, deletes or sends anything.'),
+    el('p', null, 'Reads reports and stats. Deletes only items you have downloaded, after you confirm.'),
+    TAB_WHAT[state.tab] ? el('p', {class:'note', id:'signInWhat'}, 'AFTER YOU SIGN IN, THIS TAB SHOWS ' + TAB_WHAT[state.tab].toUpperCase()) : null,
     el('button', {type:'button', class:'btn pri bigbtn', id:'btnAdminGoogle', disabled:!!state.busy, onclick:function(){ runBusy('Signing in with Google...', signIn); }}, 'SIGN IN WITH GOOGLE')]));
   if (state.busy) main.appendChild(el('div', {class:'msg warn', id:'busyMsg', role:'status'}, state.busy));
   if (state.msg) main.appendChild(el('div', {class:'msg ' + state.msg.kind, role:'alert'}, state.msg.text));
