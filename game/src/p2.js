@@ -213,7 +213,9 @@ function snap(type){
   for(const d of G.defs)d.spd=wrS*PRE_DEF; /* v1.90: slightly slower than the offense (PRE_DEF) until the catch; v1.74: on a pass play every defender runs at exactly the receivers' speed until the catch (no skill roll, difficulty or two-point slowdown; a man defender uses his own receiver's speed below) */
   p.T=clamp(3+(R.ol-o.def)*.35+grnd(-.5,.5),2,6.5);
   const rb0=G.recs[3],rr0=rb0.route;if(dr)rb0.route='block';   /* v3.20: on a DRAW the RB counts as a blocker in protT during the fake */
-  G.fake?fakeAssign():assignDef();try{motSnap()}catch(e){}p.pbl=protBl();p.T*=protT()*RUSH_SPEED*dSack()*(G.home===true?1.05:G.home===false?.93:1);if(dr)rb0.route=rr0;
+  G.fake?fakeAssign():assignDef();try{motSnap()}catch(e){}
+  if(CREL_ON&&!dr&&!G.fake&&G.poss==='me'){const rb=G.recs[3];if(rb&&rb.route!=='block'&&rb.route!=='screen'&&G.rush.some(d=>!(G.dl||[]).includes(d))){rb.route='block';rb.crel=1}}   /* v4.62 (Bots #162): automatic RB check-release: he stays in to block when any LB / DB rushes, else runs his route; before protBl so protT counts him; no draw */
+  p.pbl=protBl();p.T*=protT()*RUSH_SPEED*dSack()*(G.home===true?1.05:G.home===false?.93:1);if(dr)rb0.route=rr0;
   if(G.slant){p.T+=SLANT.pass;G.dl.forEach(d=>{d.slm=1;d.sly=clamp(d.y+G.slant*SLANT.dy,.5,39.5)})}   /* v3.76: a slant is a run guess: the line has to recover against a pass */ /* v1.56: the crowd: a little more time at home, less on the road */
   rushInit(p);try{orsSnap(p)}catch(e){}try{robSnap(p)}catch(e){}try{dmSnap(p)}catch(e){}   /* v4.10: the robber (rob.js) */   /* v4.09: automatic HOT vs the blitz (ors.js) */ /* v1.87: every rusher is paired with a lineman; the first one to win his block gets to the QB about p.T seconds in, on average */
   if(!dr)G.st.att++;   /* v3.20: a DRAW is not a pass attempt */
@@ -250,11 +252,12 @@ function steer(e,tx,ty,max,acc,dt){
  const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1e-6,sp=Math.min(max,d*6),a=acc*dt;
  e.vx+=clamp(dx/d*sp-e.vx,-a,a);e.vy+=clamp(dy/d*sp-e.vy,-a,a)}
 const mv=(e,dt)=>{e.x+=e.vx*dt;e.y=clamp(e.y+e.vy*dt,.2,39.8)};
+const RT_END=109.5,CREL_ON=true;   /* CREL_ON: the automatic RB check-release at the pass snap (v4.62) */   /* the end line is 110 */
 function routeStep(r,dt){
  if(typeof orsStep==='function')orsStep(r,dt);   /* v4.09: sit in the hole, option reads (ors.js) */
  const pt=r.path[r.pi];
- if(pt){const dx=pt.x-r.x,dy=pt.y-r.y,d=Math.hypot(dx,dy);
-  if(d<.6){r.pi++;if(!r.path[r.pi]&&r.cont){const a=r.path[r.pi-1],b=r.path[r.pi-2]||{x:r.x0,y:r.y0};let ux=a.x-b.x,uy=a.y-b.y;const L=Math.hypot(ux,uy)||1;r.path.push({x:a.x+ux/L*60,y:clamp(a.y+uy/L*60,1,39)})}}
+ if(pt){const tx=Math.min(pt.x,RT_END),dx=tx-r.x,dy=pt.y-r.y,d=Math.hypot(dx,dy);   /* v4.58 (shake-out #154): a route stops at the end line (RT_END), so near the goal line nobody runs out the back of the end zone */
+  if(d<.6){r.pi++;if(!r.path[r.pi]&&r.cont&&tx<RT_END){const a=r.path[r.pi-1],b=r.path[r.pi-2]||{x:r.x0,y:r.y0};let ux=a.x-b.x,uy=a.y-b.y;const L=Math.hypot(ux,uy)||1;r.path.push({x:a.x+ux/L*60,y:clamp(a.y+uy/L*60,1,39)})}}
   else{const a=40*dt;r.vx+=clamp(dx/d*r.spd-r.vx,-a,a);r.vy+=clamp(dy/d*r.spd-r.vy,-a,a)}}
  else{r.vx*=.85;r.vy*=.85}
  mv(r,dt)}

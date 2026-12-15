@@ -64,7 +64,7 @@ function rcpNote(kind,o){try{if(!G||!o)return;const g=o.gain|0;
 function rcpScore(s,n){try{if(!G)return;if(!Array.isArray(G.slog))G.slog=[];if(G.slog.length<80)G.slog.push([qNow(),Math.round(G.clock||0),s,n,G.me|0,G.op|0])}catch(e){}}
 /* ---------- the card ---------- */
 const rcpCard=(id,lab,x)=>`<div class="card rcpc" id="${id}" aria-live="polite"><div class="rcpl">${lab}</div><div class="rcph">${hmEsc(x.head)}</div><p class="rcpb">${hmEsc(x.body)}</p><div class="rcpw">${x.ai?'Written by AI from this game\'s stats':(typeof netOff==='function'&&netOff()?'OFFLINE RECAP':'')}</div></div>`;
-function rcpPaint(id,x){const c=document.getElementById(id);if(!c)return;c.querySelector('.rcph').textContent=x.head;c.querySelector('.rcpb').textContent=x.body;c.querySelector('.rcpw').textContent=x.ai?(id==='rcps'?'WRITTEN BY AI FROM THIS SEASON':'Written by AI from this game\'s stats'):(typeof netOff==='function'&&netOff()?'OFFLINE RECAP':'')}   /* v4.23: the built-in recap says so when offline */
+function rcpPaint(id,x){const c=document.getElementById(id);if(!c)return;c.querySelector('.rcph').textContent=x.head;c.querySelector('.rcpb').textContent=x.body;c.querySelector('.rcpw').textContent=x.ai?(id==='rcps'?'Written by AI from this season':'Written by AI from this game\'s stats'):(typeof netOff==='function'&&netOff()?'OFFLINE RECAP':'')}   /* v4.23: the built-in recap says so when offline */
 /* endGame (p3.js) calls this right after the post screen is drawn (not for exhibitions). bxk = the week key of this game ([season, week, a, b, my points, their points]) or null */
 function rcpPost(gm,go,title,bxk){try{
  const f=gameFacts(rcpGameIn(gm,go,title)),x=templateRecap(f);
@@ -80,9 +80,12 @@ function rcpSeason(){try{
  if(L){const me=S.std?S.stm:L.me,r=L.rec[me]||{},ch=L.teams[L.champ];x0={team:S.name,w:r.w,l:r.l,t:r.t,over:S.over==='champ'?'champ':S.over==='elim'?'lost':'missed',champ:ch&&L.champ!==me?ch.name:'',season:S.season}}
  else x0={team:S.name,w:S.w,l:S.l,t:S.t,over:S.over==='champ'?'champ':S.over==='elim'?'lost':'missed',season:S.season};
  const gl=Array.isArray(S.gl)?S.gl:[];x0.best=rcpBestWin(gl);
- const f=seasonFacts(x0),x=seasonRecap(f),sea=document.getElementById('season');if(!sea)return;
+ const f=seasonFacts(x0);try{const pf=L&&typeof ssPoFinish==='function'?ssPoFinish(L):null;f.kind='a recap of the WHOLE season (regular season and playoffs), not of one game';if(pf)f.playoffs=pf.txt}catch(e){}   /* v4.73 (#155) */
+ const sea=document.getElementById('season');if(!sea)return;
+ const kept=S.rcs&&S.rcs.s===S.season&&S.rcs.x?S.rcs.x:null,x=kept||seasonRecap(f);   /* v4.73 (#155): written once per season and kept (S.rcs), not rewritten each time the screen opens */
  const d=document.createElement('div');d.innerHTML=rcpCard('rcps','SEASON RECAP',x);const p=sea.querySelector('p');if(p)p.after(d.firstChild);else sea.appendChild(d.firstChild);
- aiAsk(f).then(a=>{if(!a)return;a.ai=1;rcpPaint('rcps',a)})}catch(e){}}
+ if(!kept){S.rcs={s:S.season,x:{head:x.head,body:x.body}};try{save()}catch(e){}}
+ if(!kept||!kept.ai)aiAsk(f).then(a=>{if(!a)return;a.ai=1;rcpPaint('rcps',a);try{S.rcs={s:S.season,x:{head:a.head,body:a.body,ai:1}};save()}catch(e){}})}catch(e){}}
 /* the best win of this season, from the game log, when its records say so (a record that doesn't fit is skipped) */
 function rcpBestWin(gl){try{let b=null;for(const r of gl){if(!Array.isArray(r)||r[0]!==(S.season|0)||!(r[4]>r[5]))continue;
   const nm=typeof r[2]==='string'?r[2]:S.lg&&S.lg.teams&&S.lg.teams[r[2]]?S.lg.teams[r[2]].name:'';if(!nm)continue;const m=r[4]-r[5];if(!b||m>b.m)b={m,name:nm,score:r[4]+'-'+r[5]}}

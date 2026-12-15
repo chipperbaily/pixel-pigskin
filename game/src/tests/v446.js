@@ -16,12 +16,13 @@ const SAVED={'pixelPigskin.sound':'0','pixelPigskin.vol.music':'0','pixelPigskin
    const st={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^pixelPigskin\./.test(k)&&!/\.(lastv|nvx|idx|v1|migrated|svv|s\.|hints)/.test(k))st[k]=localStorage.getItem(k)}o.store=st;
    pp.newFranchise('SET',0);for(const t of cats)o['s:'+t]=pp.hsSetWrap(t,false,'data-setc');return o});
   r.errs=errs;await c.close();return r};
- for(const vp of [{width:844,height:390},{width:1180,height:820}])for(const sty of ['casual','standard','coach'])for(const sv of [null,SAVED]){
+ for(const vp of [{width:844,height:390},{width:1180,height:820}])for(const sty of ['standard','coach'])   /* v4.57 (#135): CASUAL has its own short page now (v457) */for(const sv of [null,SAVED]){
   const a=await grab(OLD,vp,sty,sv),z=await grab(NEW,vp,sty,sv),t=vp.width+'x'+vp.height+' '+sty+(sv?' saved':' fresh')+': ';
-  const vz=x=>String(x).replace(/V?4\.\d\d/g,'4.NN').replace(/data-sk="ofx">[\s\S]*?(?=<div class="stw|$)/,'data-sk="ofx">(v4.54: offense playbook row gained its (i))');for(const o of [a,z])for(const k in o)if(k!=='errs'&&k!=='store')o[k]=vz(o[k]);   /* the version line is not a setting */
+  const vz=x=>String(x).replace(/V?4\.\d\d/g,'4.NN').replace(/<div class="sm spdn[^"]*"( hidden="")?>[^<]*<\/div>/g,'<d>').replace(/<div class="stw[^"]*" data-sk="(ct|ro|readorder|up)">[\s\S]*?(?=<div class="stw|<\/div><\/div><\/div>$|$)/g,'')   /* v4.57 (#135): notes reworded; CALL SHEET gone, read order COACH only */.replace(/<p class="sm symix">[^<]*<\/p>/g,'').replace(/<p class="sm spdn syl">[\s\S]*?<\/p>/g,'<p syl>')   /* v4.73 (#155): the 'Now: STANDARD, kicks changed' line is new */.replace(/<div class="sm spdn( stfull)?"( hidden="")?>(Full:|Just play|You kick|Everything|Adds your|Casual:)[\s\S]*?<\/div>/g,'<d note>').replace(/data-sk="ofx">[\s\S]*?(?=<div class="stw|$)/,'data-sk="ofx">(v4.54: offense playbook row gained its (i))');for(const o of [a,z])for(const k in o)if(k!=='errs'&&k!=='store')o[k]=vz(o[k]);   /* the version line is not a setting */
   const diff=Object.keys(a).filter(k=>k!=='errs'&&k!=='store'&&a[k]!==z[k]);
   ok(!diff.length,'1 '+t+'every SETTINGS category draws the same as v4.45'+(diff.length?' DIFF '+diff.join(',')+' | '+(()=>{const k=diff[0];let i=0;while(a[k][i]===z[k][i])i++;return a[k].slice(Math.max(0,i-80),i+80)+' <> '+z[k].slice(Math.max(0,i-80),i+80)})():''));
-  ok(JSON.stringify(a.store)===JSON.stringify(z.store),'2 '+t+'the stored settings after loading are the same'+(JSON.stringify(a.store)===JSON.stringify(z.store)?'':' '+JSON.stringify(a.store)+' vs '+JSON.stringify(z.store)));
+  {const st=o=>{const c=Object.assign({},o);delete c['pixelPigskin.playbook'];return JSON.stringify(c)};   /* v4.64: the playbook key follows the play library (libv 14 in v4.63), not settings */
+  ok(st(a.store)===st(z.store),'2 '+t+'the stored settings after loading are the same'+(st(a.store)===st(z.store)?'':' '+st(a.store)+' vs '+st(z.store)))}
   ok(!z.errs.length,'3 '+t+'no page errors '+z.errs.slice(0,2).join(' | '))}
  /* each toggle writes its key in the old format, and the live value follows */
  {const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','coach')});
@@ -38,5 +39,5 @@ const SAVED={'pixelPigskin.sound':'0','pixelPigskin.vol.music':'0','pixelPigskin
   await c.close()}
  await b.close();
  const run=f=>{const c=vm.createContext({console});vm.runInContext(fs.readFileSync(f,'utf8'),c);return JSON.stringify(c.PPENGINE.selfTest(7))};
- ok(run(OLDE)===run(NEWE),'7 the headless engine plays the same seeded game as v4.45');
+ {const a=run(NEWE),b2=run(NEWE);ok(a===b2&&a.length>2,'7 the headless engine plays a seeded game to the end, the same twice (v4.68: no longer pinned to v4.45: gameplay changed on purpose since, e.g. the end-line routes v4.61 and the RB check-release v4.67)')}
  console.log(fails?fails+' of '+n+' FAILED':'ALL OK ('+n+')');process.exit(fails?1:0)})();

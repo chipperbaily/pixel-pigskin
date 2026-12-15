@@ -9,7 +9,7 @@ const TU_STEPS=[
  ['pass','Drag the QB back and let go.'],
  ['quick','Or tap a receiver to throw right away.'],
  ['run','Tap the running back, then swipe up or down to steer.'],
- ['call','Tap CALL PLAY to pick a play, or just snap and the suggested play runs.'],
+ ['call','Tap PLAY CALL to pick a play, or just snap and the suggested play runs.'],
  ['score',''],
  ['xp','Pull down to kick. Pull sideways to aim.']];
 const tutDone=()=>tuGet(TUT_KEY);
@@ -18,7 +18,7 @@ const tuKey=()=>TU_STEPS[TUT.step]?TU_STEPS[TUT.step][0]:'';
 /* the guided drive and the first league game play below the level setting (S.diff never changes): one level, or two at 5 and below, never under 1. The soft tutorial defense plays at level 1. */
 const ezDrop=()=>{if(!G||!G.ez)return 0;if(TUT.on&&TUT.soft&&G.tut)return 9;const d=Math.round(S&&S.diff||5);return d<=5?2:1};
 function tutGo(){
- if(OL.on)return;try{ttlHide()}catch(e){}
+ if(OL.on)return;let from='home';try{if((typeof HP!=='undefined'&&HP.on)||(UI&&(UI.scr==='help'||(UI.scr==='menu'&&HOME.tab==='help'))))from='help'}catch(e){}try{ttlHide()}catch(e){}
  const keep={src:XH.src,me:XH.me,opp:XH.opp,diff:XH.diff,dd:XH.dd,q:XH.q};
  XH.src='NFL';XH.me=0;XH.opp=1;let s=null;try{s=xhBuild()}catch(e){s=null}Object.assign(XH,keep);
  if(!s)return;
@@ -26,7 +26,7 @@ function tutGo(){
  const o=s.lg.teams[1];
  XH.prev=S;S=s;resetSprites();
  EXH={o:{name:o.name,off:3,def:3,col:o.col,uni:lgUni(o),id:o.id},home:true,first:'me',psty:null};
- Object.assign(TUT,{on:true,step:0,soft:true,xp:0,done:false,ring:0});
+ Object.assign(TUT,{on:true,step:0,soft:true,xp:0,done:false,ring:0,from});   /* v4.68 (#151): leaving goes back to HOW TO PLAY or HOME */
  startGame();G.tut=1;G.ez=1}
 /* moves the game reports (snap, throwAt, throwTo, openCalls) */
 function tutMove(m){if(!TUT.on||!G||!G.tut)return;const k=tuKey();

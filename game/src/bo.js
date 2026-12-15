@@ -17,7 +17,7 @@ function boSel(i){BOK.sel=i;BOK.note=0;BOK.msg='';BOK.rs=0;$('book').querySelect
    a card is the diagram, edge to edge, and two small lines (the name, one Beats line). No star, x or i: they live on the play's info screen. */
 const boNm=n=>`<b class="bkn1"><i class="nw">${hmEsc(n)}</i></b>`;
 function boCard(i){const p=S.plays[i];if(!p)return'';
- return`<div class="bkw"><button type="button" class="btn alt bkc${i===BOK.sel?' on':''}" data-bpi="${i}" aria-label="${hmEsc(p.name)}: open"><canvas width="400" height="304" data-bkc="${i}" aria-hidden="true"></canvas>${boNm(p.name)}<span class="bkds">${hmEsc(pdwShort(pcDs(p)))}</span></button></div>`}
+ return`<div class="bkw"><button type="button" class="btn alt bkc${i===BOK.sel?' on':''}" data-bpi="${i}" aria-label="${hmEsc(p.name)}: open"><canvas width="400" height="304" data-bkc="${i}" aria-hidden="true"></canvas>${boNm(p.name)}<span class="bkds">${hmEsc(lvCas()?casLine(p):pdwShort(pcDs(p)))}</span></button></div>`}
 function boConcept(c){const n=ofxCur(c),i=ofxIdx(n);if(i<0)return'';
  return`<div class="bkw"><button type="button" class="btn alt bkc" data-bpc="${hmEsc(c.k)}" aria-label="${hmEsc(c.k)}: open"><canvas width="400" height="304" data-bkc="${i}" aria-hidden="true"></canvas>${boNm(c.k)}<span class="bkds">${hmEsc('Beats '+c.beat+'.')}</span></button></div>`}
 /* v4.38 (bulletin #93, owner: "have offense and defense buttons be able to unfold with (+/-) to show simple, basic, advanced, designer"): the top bar.
@@ -31,7 +31,7 @@ function boTop(){const off=BOK.sub==='bo',ol=ofxLv(),dl=S&&S.dfx==='advanced'?'A
  const side=(k,t)=>`<button type="button" class="btn bks nock ${BOK.sub===k?'sel':'alt'}" data-bkside="${k}" aria-pressed="${BOK.sub===k}">${t}</button>`;
  const row=!f?'':off?`<div class="bkfold" role="group" aria-label="Offense playbook">${OFX_LV.map(v=>`<button type="button" class="btn xs ${ol===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${ol===v}">${v}</button>`).join('')}${styShow('designer','<button type="button" class="btn xs alt" data-bk="open">DESIGNER</button>')}</div>`
   :`<div class="bkfold dfxs" role="group" aria-label="Defense playbook">${[['basic','BASIC'],['advanced','ADVANCED']].map(([k,t])=>`<button type="button" class="btn xs ${(dl==='ADVANCED')===(k==='advanced')?'sel':'alt'}" data-dfx="${k}" aria-pressed="${(dl==='ADVANCED')===(k==='advanced')}">${t}</button>`).join('')}<button type="button" class="btn xs ${BOK.key?'sel':'alt'}" data-bk="key" aria-pressed="${!!BOK.key}">KEY</button></div>`;
- return`<div class="bktop">${side('bo','OFFENSE')}${side('bd','DEFENSE')}<button type="button" class="btn bks bkopt nock alt" data-bkopt="1" aria-expanded="${f}">OPTIONS ${f?'−':'+'}</button></div>${row}`}
+ return`<div class="bktop">${side('bo','OFFENSE')}${side('bd','DEFENSE')}${lvCas()?'':`<button type="button" class="btn bks bkopt nock alt" data-bkopt="1" aria-expanded="${f}">OPTIONS ${f?'−':'+'}</button>`}</div>${lvCas()?'':row}`}   /* v4.57/4.59: CASUAL has no playbook levels, so no OPTIONS */
 document.addEventListener('click',e=>{try{const t=e.target;if(t&&t.closest&&t.closest('#book [data-ofx],#book [data-dfx]'))BOK.fold=null}catch(x){}},true);   /* registered before ofx.js / hp.js handle the pick, so the redraw is folded */
 function boDraw(){const e=$('book');if(!e||!S)return;
  const off=BOK.sub==='bo',tool=boTop();

@@ -4,7 +4,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard')});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.waitForTimeout(300);
  const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms)),o={};
-  window.__TITLE=1;try{pp.ttlShow(true)}catch(e){}o.home=[...document.querySelectorAll('[data-tt="ex"]')].map(x=>x.textContent).join();
+  window.__TITLE=1;try{pp.ttlShow(true)}catch(e){}o.home=[...document.querySelectorAll('[data-tt="ex"],[data-tt="qp"]')].map(x=>x.textContent).join();
   pp.newFranchise('OF',0);pp.openExh();o.xh=(document.querySelector('#exh h1')||{}).textContent;document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2);for(let i=0;i<5;i++)pp.update(.05);await W(300);
   const nm=()=>(document.querySelector('#bPlay .bpn')||{}).textContent;const bs=document.querySelector('#bPlay .bpb');o.beats=bs&&!bs.hidden?bs.textContent:'';
   o.n0=nm();document.getElementById('bChk').click();await W(150);const sw=()=>document.querySelector('#ckm [data-ck="swap"]');o.btns=[...document.querySelectorAll('#ckm button')].map(x=>x.dataset.ck);o.back=!!document.querySelector('#ckm [data-ck="back"]');o.lab=sw()?sw().textContent:'';

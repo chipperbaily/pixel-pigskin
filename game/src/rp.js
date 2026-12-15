@@ -56,6 +56,7 @@ add('OPEN LEAGUE PARTS',()=>{if(!S||S.sbx)return'NONE OPEN';const sz=o=>{const a
  add('GAME MODE',()=>G&&G.mode?G.mode:'NONE');
  add('LEAGUE',()=>{if(!S)return'NONE LOADED';const f=S.std?'STANDARD '+(S.std.shape?S.std.shape.n:8)+'-TEAM'+(S.std.shape?' ('+S.std.shape.k+')':''):S.lg?((S.lg.fmt||'NFL')==='COL'?'COLLEGE':'NFL'):'NONE (CLASSIC FRANCHISE)';return f+', SEASON '+S.season+', WEEK '+((+S.week||0)+1)+', PHASE '+S.phase});
  if(!ERRS.length)L.push('ERRORS: NONE');else ERRS.forEach((e,i)=>L.push('ERROR '+(i+1)+': '+e));
+ try{L.push('KEY SETTINGS: '+crumbSettings());crumbLines().forEach(x=>L.push(x))}catch(e){L.push('LAST EVENTS: (UNAVAILABLE)')}   /* v4.62 (#142): crash breadcrumbs (crumb.js) */
  try{pcsReport().forEach(x=>L.push(x))}catch(e){L.push('PLAY CALLS: (UNAVAILABLE)')}
  try{usgReport().forEach(x=>L.push(x))}catch(e){L.push('USAGE: (UNAVAILABLE)')}   /* v3.50: usage, errors, device (pda.js) */   /* v3.48: play-call stats since the last report sent (pda.js) */
  /* v2.96: the online room, after every existing line (device key pixelPigskin.onlog; see ol.js). The whole report stays under 20000 characters: the log is cut from its oldest end. */

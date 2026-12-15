@@ -1,0 +1,77 @@
+/* v4.65 (#148) ONE KIT OF PARTS. Loaded last, so these win. Tokens extend :root (css-menus.css has the spacing --s1..--s5, type --t0..--t4, tap --tp
+   and colors --c-*); the parts below give every TABS group, pressed control and sheet one look. See ui-rules KIT. */
+:root{--kt-r:6px;--kt-line:2px;--kt-sel:var(--c-navsel,#22346a);--kt-selink:#fff;--kt-fast:80ms;--kt-move:120ms;--kt-sheet:180ms;--kt-dis:.45}
+/* TABS: one segmented control. Selected = navy with a white underline; yellow is never a tab (it is the screen's one action). */
+#sub,.setr,.glt[role=tablist],.ofxs,.kt-tabs{display:flex;gap:0;border-radius:var(--kt-r);overflow:hidden;box-shadow:inset 0 0 0 var(--kt-line) var(--c-line,#34497a);background:var(--c-panel,#0a0f1d)}
+#sub>button,.setr>button,.glt[role=tablist]>button,.ofxs>button,.kt-tabs>button{flex:1 1 auto;min-height:var(--tp,44px);margin:0;border:0!important;border-radius:0!important;background:transparent!important;color:var(--c-mut,#aebbd8)!important;box-shadow:none!important;font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap;padding:.3em .7em}
+#sub>button.on,.setr>button.on,.glt[role=tablist]>button[aria-selected=true],.ofxs>button.on,.ofxs>button[aria-pressed=true],.kt-tabs>button.on{background:var(--kt-sel)!important;color:var(--kt-selink)!important;box-shadow:inset 0 -3px 0 var(--kt-selink)!important}
+.setr>button{border-left:0!important}
+/* light theme: the same control in the theme's colors */
+body.light #sub,body.light .setr,body.light .glt[role=tablist],body.light .ofxs,body.light .kt-tabs{background:var(--L-card,#f3ecda);box-shadow:inset 0 0 0 var(--kt-line) var(--L-line,#c9bc98)}
+body.light #sub>button,body.light .setr>button,body.light .glt[role=tablist]>button,body.light .ofxs>button,body.light .kt-tabs>button{color:var(--L-mut,#5d5644)!important}
+body.light #sub>button.on,body.light .setr>button.on,body.light .glt[role=tablist]>button[aria-selected=true],body.light .ofxs>button.on,body.light .ofxs>button[aria-pressed=true],body.light .kt-tabs>button.on{background:#d9cfb6!important;color:var(--L-ink,#1d1a12)!important;box-shadow:inset 0 -3px 0 var(--L-ink,#1d1a12)!important}
+/* EVERY TAP: one pressed look (a quick dip) on buttons, tabs and tappable cards; disabled looks the same everywhere */
+@media (prefers-reduced-motion:no-preference){
+ button,.btn,[role=tab],.card[data-pb],.pcard,.kt-card{transition:transform var(--kt-fast) ease-out,filter var(--kt-fast) ease-out}
+}
+button:not(:disabled):active,.btn:not(:disabled):active,[role=tab]:active,.kt-card:active{transform:translateY(1px) scale(.97);filter:brightness(.92)}
+#c:active,#cfg:active,#ctp:active,#gpz button:active{transform:none;filter:none}   /* never on the field's live controls */
+button:disabled,.btn:disabled,.btn[aria-disabled=true]{opacity:var(--kt-dis);filter:grayscale(.4);cursor:default}
+/* (i): an explanation behind one small button, after the content (ROSTER and the other screens that opened with a paragraph) */
+details.kti{display:inline-block;position:relative;margin:0 0 0 auto}
+details.kti>summary{list-style:none;cursor:pointer;min-width:var(--tp,44px);min-height:var(--tp,44px);display:inline-flex;align-items:center;justify-content:center;font-family:'Atk',sans-serif;font-weight:700;font-style:italic;color:var(--c-mut,#aebbd8)}
+details.kti>summary::-webkit-details-marker{display:none}
+details.kti>summary::before{content:'i';display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor}
+details.kti[open]>summary::before{content:'\00d7';font-style:normal}
+details.kti>.kti-b{max-width:32em;font-family:'Atk',sans-serif;font-size:.82rem;line-height:1.35;padding:var(--s2,8px) var(--s3,12px);border-radius:var(--kt-r);background:var(--c-card,#141d36);box-shadow:inset 0 0 0 var(--kt-line) var(--c-line,#34497a);margin-top:var(--s1,4px)}
+body.light details.kti>.kti-b{background:var(--L-card,#f3ecda);color:var(--L-ink,#1d1a12)}
+/* EMPTY STATE: one look for "nothing here yet, here is what to do" */
+.kt-empty{font-family:'Atk',sans-serif;font-size:.9rem;line-height:1.35;color:var(--c-mut,#aebbd8);padding:var(--s4,16px) var(--s3,12px);text-align:center}
+/* motion: tab and screen changes keep the 120 ms slide-fade; sheets open and close in 180 ms; reduced motion = no movement */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important}}
+/* HEADER: inside a league, HOME and SWITCH sit in one row on a phone (they were stacked and took a third of the header) */
+#app:not(.gm) #top.tc.sw2 .tcr{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important}
+#app:not(.gm) #top.tc.sw2 .tcr .hcb{min-height:var(--tp,44px);padding:0 .6em}
+/* PLAY CARD (BASIC): one Formation choice under the card instead of a chip row; RANDOM and FLIP under OPTIONS */
+.ofcy{display:flex;justify-content:center}
+.ofcy>.btn{width:100%;min-height:var(--tp,44px);font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap}
+.ofcy .ofcl{font-weight:400;opacity:.8;margin-right:.3em}
+details.pcopt{margin:var(--s2,8px) 0}
+details.pcopt>summary{list-style:none;display:inline-flex;align-items:center;min-height:var(--tp,44px);cursor:pointer}
+details.pcopt>summary::-webkit-details-marker{display:none}
+details.pcopt>summary::after{content:' +';margin-left:.3em}
+details.pcopt[open]>summary::after{content:' \2212'}
+/* PLAY CARD (defense pick): the playbook rule, about 3 across on a sideways phone and 4 on an iPad (it was 4-6 small cards) */
+#dcs .dcg{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media (min-width:1000px){#dcs .dcg{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media (max-width:560px){#dcs .dcg{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* WIDE SCREENS (iPad, about 1000 px and up with room in height; #151): one larger base size, 1.15x, for the menu screens' content, so they read
+   like the phone at arm's length. The "don't stretch" rule stays (the content keeps its max widths); the game screen is not affected. */
+@media (min-width:1000px) and (min-height:700px){
+ #app:not(.gm) .screen.on:not(#pcs):not(#dcs):not(#gpl):not(#pbp)>*:not(.abar){zoom:1.15}
+ #app #ttl.on>*{zoom:1.15}
+ #app #ttl{justify-content:flex-start;padding-top:max(6vh,env(safe-area-inset-top))}
+}
+/* BOTTOM RAIL (#151): every tab keeps its short label on a phone; a label that does not fit shrinks (never cut, never hidden) */
+#nav.nl1 button:not(.on) .s{display:block!important}
+#nav.nl1 button .s{font-size:clamp(9px,13cqw,13px)!important;white-space:nowrap;overflow:visible}
+/* THEIR DRIVE on a wide screen: rows and the result bar at the wide-screen body size */
+@media (min-width:1000px) and (min-height:700px){#pbp .pr,#pbp .rb{font-size:18px}#pbp .pr{--rh:46px}#pbp .tg{font-size:15px!important}}
+/* v4.73 (#155): season stakes, SEASON N card, THEIR DRIVE card, season-end titles that fit beside HOME */
+.hbstk{margin:.3em 0 .1em;color:#ffd400;font-weight:700;font-size:.95em}
+.ssc{border:2px solid #ffd400;margin:.4em 0;padding:.6em .8em;text-align:left}
+.ssc .ssct{font-family:"Press Start 2P",monospace;color:#ffd400;font-size:.9em;margin-bottom:.4em}
+.ssc p{margin:.2em 0}
+#post .ssst{color:#ffd400;font-weight:700;margin:.3em 0}
+.tdc{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;background:rgba(6,10,20,.94);border:2px solid #ffd400;border-radius:8px;padding:.6em 1em;max-width:min(92vw,30em);text-align:center;color:#fff;cursor:pointer}
+.tdc .tdct{font-family:"Press Start 2P",monospace;color:#ffd400;font-size:.85em;margin-bottom:.35em}
+.tdc p{margin:.15em 0;font-size:1em}
+.tdc .tdcs{font-size:.75em;color:#b8c4dc;margin-top:.35em}
+#season>h1{font-size:min(1.8em,8vw)!important;margin-right:4.6em;overflow-wrap:anywhere;line-height:1.15}
+@media (prefers-reduced-motion:reduce){.tdc{transition:none}}
+/* v4.75 (#157): team ratings as stars; the STANDINGS view switch */
+.rts{color:#ffd400;letter-spacing:.06em;white-space:nowrap;font-size:1em}
+.rts s{text-decoration:none;color:rgba(255,255,255,.22)}
+html.light .rts s,.light .rts s{color:rgba(0,0,0,.2)}
+.stvw{margin-bottom:.35em}
+#rcpg .rcpw,#rcps .rcpw,.rcpw{font-family:inherit!important;text-transform:none!important;font-size:.8em;font-weight:400;letter-spacing:0}

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Pixel Pigskin tiered test runner (v1.95 tooling). Test scripts themselves are unchanged.
 #   sh run.sh smoke                  10 fast suites, about 26 s (every change)
-#   sh run.sh changed p2.js head.html  the smoke set plus the suites for the files you touched
+#   sh run.sh changed p2.js head.html  the smoke set plus the suites MAP.md lists for the files you touched (v4.60)
 #   sh run.sh only v298 sv         just those suites (v3.02)
 #   sh run.sh full                   every suite (about 6 minutes; run before an upload)
 # Prints PASS/FAIL and seconds for each suite, then the total. Logs: /tmp/rg/<suite>.log. Exit code 1 if any suite failed.
@@ -12,7 +12,7 @@ export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--require $(pwd)/pbpoff.js"
 # v3.02 tooling: the playwright suites need the Chrome shim (pwshim.js) in this workspace; added here so no suite is run by hand with it
 [ -f /home/claude/pwshim.js ] && export NODE_OPTIONS="$NODE_OPTIONS --require /home/claude/pwshim.js"
 SMOKE="hbt xht dcsim bkt "
-FULL="lagspd v318b v316 v315 v314 v313 v311 v310 v308 v307 v306 v305 v304 v303 v302 v301 v300po v300 v298 v296 v295 v293 v292 v287 v286 v285 v284 v283 v281 v280 v279 v278 v277 v275 v274 v273 v270 v269 v268 v267 v266 v262 pbpton pkt pkvt figt flt stup stdsimple sv nv rpt mv xht ins bkt hbt turn dcsim fpclk cgt v238 v239 v240 v241 v242 v244 v245 v249 v251 v252 v254 v255 v256 lk1 lk2 lk3 lk4 lk5 " # v2.56: v254 v255 and the linked/look suites lk1-lk6 added
+FULL="inv scens saves v316 v314 v313 v311 v310 v308 v307 v306 v305 v304 v303 v302 v301 v300po v300 v298 v296 v295 v293 v292 v287 v286 v285 v284 v283 v281 v280 v279 v278 v277 v275 v274 v273 v270 v269 v268 v267 v266 v262 pbpton pkt pkvt figt flt stup stdsimple sv nv rpt mv xht ins bkt hbt turn dcsim fpclk cgt v238 v239 v240 v241 v242 v244 v245 v249 v251 v252 v254 v255 v256 lk1 lk2 lk3 lk4 lk5 " # v2.56: v254 v255 and the linked/look suites lk1-lk6 added
 mkdir -p /tmp/rg mx
 
 # v3.02 tooling: a suite that cannot run here because an input is missing (a file, an old build, a module) is SKIP, not FAIL.
@@ -76,33 +76,52 @@ case "$mode" in
   smoke)   LIST="$SMOKE" ;;
   only)    LIST="$*" ;;   # v3.02: sh run.sh only <suite> [suite...]
   full)    LIST="$FULL" ;;
+  gate)    LIST="$FULL typo walk offline look" ;;   # v4.68 (#149): look.js (screenshot check) reports, never blocks   # v4.62 (#142): the RELEASE GATE = full suite (inv, scens, saves in it) + typo check + screen walk + offline check; then perf.js (budget, warn only)
   changed)
     [ $# -gt 0 ] || { echo "usage: sh run.sh changed <file> [file...]"; exit 2; }
-    WANT="$SMOKE"; for f in "$@"; do WANT="$WANT $(suites_for "$f")"; done
-    LIST=""; for s in $FULL; do case " $WANT " in *" $s "*) LIST="$LIST $s";; esac; done ;; # dedupe, in the normal order
-  *) echo "usage: sh run.sh smoke | changed <files> | only <suites> | full"; exit 2 ;;
+    # v4.60 (foundation #138): MAP.md (node mkmap.js) first; the old table only for a file MAP.md has no suites for
+    WANT="$SMOKE"; for f in "$@"; do m=$(grep -E "^$(basename "$f"): " MAP.md 2>/dev/null | sed 's/^[^:]*: //'); if [ -n "$m" ]; then WANT="$WANT $m"; else WANT="$WANT $(suites_for "$f")"; fi; done
+    LIST=$(echo $WANT | tr ' ' '\n' | awk 'NF&&!seen[$0]++' | while read s; do [ -f "$s.js" ] && echo "$s"; done | tr '\n' ' ') ;; # dedupe, keep only suites that exist here
+  *) echo "usage: sh run.sh smoke | changed <files> | only <suites> | full | gate"; exit 2 ;;
 esac
 
 servers
 echo "mode: $mode   suites: $(echo $LIST | wc -w)"
-T0=$(date +%s.%N); FAILED=""; SKIPPED=""; FLAKY=""; N=0; P=0
-for s in $LIST; do
+# v4.63 (#143 build-speed check): suites run in two lanes at once in "changed" mode (PAR=0 turns it off): the Chrome suites one after another
+# (they share Chrome's file:// storage), and the jsdom / plain Node suites in a second lane next to them. Each lane writes one line per suite.
+runlane() { # $1 = lane name, rest = suites; writes /tmp/rg/lane_$1.res (STATUS suite)
+  ln=$1; shift; : > "/tmp/rg/lane_$ln.res"
+  for s in "$@"; do
   a=$(date +%s.%N)
   timeout 400 node "$s.js" > "/tmp/rg/$s.log" 2>&1; rc=$?
-  b=$(date +%s.%N); sec=$(awk "BEGIN{printf \"%.1f\", $b-$a}"); N=$((N+1))
+  b=$(date +%s.%N); sec=$(awk "BEGIN{printf \"%.1f\", $b-$a}")
   # v2.11: a suite that prints "FAILURES n" (n > 0) fails even when it exits 0 (ins.js did)
   if [ $rc -eq 0 ] && grep -Eq "^FAILURES:? *[1-9]" "/tmp/rg/$s.log"; then rc=1; fi
-  if [ $rc -eq 0 ]; then P=$((P+1)); printf "  PASS  %-7s %6ss\n" "$s" "$sec"
+  if [ $rc -eq 0 ]; then echo "PASS $s" >> "/tmp/rg/lane_$ln.res"; printf "  PASS  %-7s %6ss\n" "$s" "$sec"
   else why=$(skipwhy "$s")
-   if [ -n "$why" ]; then SKIPPED="$SKIPPED $s"; printf "  SKIP  %-7s %6ss   needs: %s\n" "$s" "$sec" "$why"
+   if [ -n "$why" ]; then echo "SKIP $s" >> "/tmp/rg/lane_$ln.res"; printf "  SKIP  %-7s %6ss   needs: %s\n" "$s" "$sec" "$why"
    else # v3.02: a real failure is run once more; a suite that passes the second time is a load flake (gst, exit2, sv): PASS*, listed at the end
     cp "/tmp/rg/$s.log" "/tmp/rg/$s.first.log"
     timeout 400 node "$s.js" > "/tmp/rg/$s.log" 2>&1; rc2=$?
     if [ $rc2 -eq 0 ] && grep -Eq "^FAILURES:? *[1-9]" "/tmp/rg/$s.log"; then rc2=1; fi
-    if [ $rc2 -eq 0 ]; then P=$((P+1)); FLAKY="$FLAKY $s"; printf "  PASS* %-7s %6ss   (failed the first run, passed the second; first log: /tmp/rg/%s.first.log)\n" "$s" "$sec" "$s"
-    else FAILED="$FAILED $s"; printf "  FAIL  %-7s %6ss   (log: /tmp/rg/%s.log)\n" "$s" "$sec" "$s"; fi
+    if [ $rc2 -eq 0 ]; then echo "FLAKY $s" >> "/tmp/rg/lane_$ln.res"; printf "  PASS* %-7s %6ss   (failed the first run, passed the second; first log: /tmp/rg/%s.first.log)\n" "$s" "$sec" "$s"
+    else echo "FAIL $s" >> "/tmp/rg/lane_$ln.res"; printf "  FAIL  %-7s %6ss   (log: /tmp/rg/%s.log)\n" "$s" "$sec" "$s"; fi
    fi; fi
-done
+  done
+}
+T0=$(date +%s.%N)
+if [ "$mode" = changed ] && [ "${PAR:-1}" = 1 ]; then
+  SOLO_SET=" sv turn gst exit2 figt spd v361 "   # timing-sensitive suites: run alone after the two lanes (they flake under load)
+  CHR=""; OTH=""; SOL=""; for s in $LIST; do case "$SOLO_SET" in *" $s "*) SOL="$SOL $s"; continue;; esac; if grep -Eq "playwright|chromium" "$s.js" 2>/dev/null; then CHR="$CHR $s"; else OTH="$OTH $s"; fi; done
+  echo "two lanes: $(echo $CHR | wc -w) Chrome suites, $(echo $OTH | wc -w) other suites; then alone: $(echo $SOL | wc -w)"
+  runlane oth $OTH > /tmp/rg/lane_oth.out 2>&1 & LP=$!
+  runlane chr $CHR; wait $LP; cat /tmp/rg/lane_oth.out; runlane sol $SOL
+  cat /tmp/rg/lane_chr.res /tmp/rg/lane_oth.res /tmp/rg/lane_sol.res > /tmp/rg/lane_all.res
+else runlane one $LIST; cp /tmp/rg/lane_one.res /tmp/rg/lane_all.res; fi
+N=$(grep -c . /tmp/rg/lane_all.res); P=$(grep -Ec "^(PASS|FLAKY) " /tmp/rg/lane_all.res)
+FAILED=$(awk '$1=="FAIL"{printf " %s",$2}' /tmp/rg/lane_all.res); SKIPPED=$(awk '$1=="SKIP"{printf " %s",$2}' /tmp/rg/lane_all.res); FLAKY=$(awk '$1=="FLAKY"{printf " %s",$2}' /tmp/rg/lane_all.res)
+if [ "$mode" = gate ]; then echo "performance budget (warn only):"; timeout 400 node perf.js > /tmp/rg/perf.log 2>&1; grep -E "^(PERF|WARN|ok |FAIL)" /tmp/rg/perf.log | sed "s/^/  /"; fi
+if [ "$mode" = gate ]; then echo "screenshot check (report only):"; grep -E "^LOOK" /tmp/rg/look.log | sed "s/^/  /"; fi
 T1=$(date +%s.%N)
 K=$(echo $SKIPPED | wc -w)
 printf "total %.1f s   %d of %d passed" "$(awk "BEGIN{print $T1-$T0}")" "$P" "$N"

@@ -12,11 +12,18 @@ const hmOptMsg=()=>{const w=hmWithOpt();if(w===hmBase())return'';const r=STD.sha
 const hmSpec=()=>hmOptMsg()?hmBase():hmWithOpt();
 const hmKeyOf=()=>HOME.pl==='CLS'?(HOME.lk==='COL'?'COL':'NFL'):(HOME.pl==='FULL'?'FULL|':'STD|')+(HOME.lk==='CUSTOM'?'C'+[HOME.cs.teams,HOME.cs.conferences,HOME.cs.divisions,HOME.cs.games,HOME.cs.playoff].join('.')+(HOME.cs.noTie?'.nt':''):HOME.lk);
 const hmShape=()=>HOME.pl!=='CLS'?STD.shapeOf(hmSpec()):{ok:true,shape:null,msg:''};   /* v2.60: PLAYERS = STD, FULL or CLS */
+/* v4.75 (#157): a new league never repeats a city (no three TIMBER teams): a repeat takes the first unused city that fits (no random draw, so the league's own numbers are unchanged) */
+function hmNoDupCity(L){try{if(!L||!L.teams)return L;const city=n=>String(n).split(' ')[0],seen=new Set(),all=new Set(L.teams.map(t=>t.name));
+ for(const t of L.teams){const c=city(t.name);if(!seen.has(c)){seen.add(c);continue}const m=String(t.name).split(' ').slice(1).join(' ');
+  const nc=LG_CITY.find(x=>!seen.has(x)&&!L.teams.some(u=>u!==t&&city(u.name)===x)&&(x+' '+m).length<=15&&!all.has(x+' '+m));
+  if(nc){all.delete(t.name);t.name=nc+' '+m;all.add(t.name);seen.add(nc)}}
+ if(L._std)stdLookBack(L._std,L)}catch(e){}return L}
 function hmMake0(name){
- if(HOME.pl==='CLS')return lgMake(name,HOME.lk==='COL'?'COL':'NFL');
+ if(HOME.pl==='CLS')return hmNoDupCity(lgMake(name,HOME.lk==='COL'?'COL':'NFL'));
  if(!hmShape().ok)return null;
  const L=stdDraft(name,hmSpec(),HOME.pl==='FULL');
  if(HOME.lk==='NFL'||HOME.lk==='COL'){lgThemed(L);stdLookBack(L._std,L)}   /* NFL and COLLEGE start with the REAL-STYLE names */
+ else hmNoDupCity(L);
  return L}
 /* v2.64: a draft keeps its teams and players when an option is switched: only the two shape fields change (the ranking at the start does not depend on them). What the draft's screens changed (names, colors) goes back into the record first. */
 function hmSyncOpt(L){const std=L&&L._std;if(!std||!std.shape)return L;const r=STD.shapeOf(hmSpec());if(!r.ok||!r.shape)return L;
@@ -97,14 +104,14 @@ function hmNew(){
  if(!L)return head+`<div class="abar"><button class="btn" disabled>START LEAGUE</button></div></div>`;
  const T=L.teams,t=T[HOME.pick]||T[0];
  const ovs=T.map((_,i)=>hmTeamOv(L,i)).filter(v=>v!=null).map(Number);   /* v3.72: the rating words come from this league's own teams */
- const conf=c=>`<div class="dv">${qk&&cf.nc===1?'':`<h4>${hmEsc(L.conf[c])}</h4>`}`+Array.from({length:cf.dv},(_,d)=>d).map(d=>(cf.dv>1?`<div class="sm" style="margin:.5em 0 .2em">${sc(`${hmEsc(L.div[d])}`)}</div>`:'')+`<div class="tg">`+lgDivIds(c,d,cf).map(id=>`<button class="tb ${id===HOME.pick?'on':''}" data-pick="${id}"><i style="background:${T[id].col.c};border-color:${T[id].col.d}"></i><span class="tbn">${hmEsc(T[id].name)}${(o=>o==null?'':(w=>w?`<small class="tbw">${w.toLowerCase()}</small>`:'')(rtWord(o,ovs)))(hmTeamOv(L,id))}</span>${(o=>o==null?'':`<b class="tbr" aria-label="team rating ${o} out of 10">${o}</b>`)(hmTeamOv(L,id))}</button>`).join('')+'</div>').join('')+'</div>';
+ const conf=c=>`<div class="dv">${qk&&cf.nc===1?'':`<h4>${hmEsc(L.conf[c])}</h4>`}`+Array.from({length:cf.dv},(_,d)=>d).map(d=>(cf.dv>1?`<div class="sm" style="margin:.5em 0 .2em">${sc(`${hmEsc(L.div[d])}`)}</div>`:'')+`<div class="tg">`+lgDivIds(c,d,cf).map(id=>`<button class="tb ${id===HOME.pick?'on':''}" data-pick="${id}"><i style="background:${T[id].col.c};border-color:${T[id].col.d}"></i><span class="tbn">${hmEsc(T[id].name)}${(o=>o==null?'':(w=>w?`<small class="tbw">${w.toLowerCase()}</small>`:'')(rtWord(o,ovs)))(hmTeamOv(L,id))}</span>${(o=>o==null?'':lvCoach()?`<b class="tbr" aria-label="team rating ${o} out of 10">${o}</b>`:rtStarsHtml(rtStarN(o,ovs),'tbr'))(hmTeamOv(L,id))}</button>`).join('')+'</div>').join('')+'</div>';
  const moreH=qk?'':`<details class="nlmo" id="nlmo"${hmMoOpen()?' open':''}><summary class="btn alt">MORE OPTIONS</summary><div class="nlg nlmi">${playersH}${optsH} ${acSaveRow(cls)}
  ${crow('TEAM PERSONALITIES',[[0,'OFF'],[1,'ON']].map(([v,t])=>`<button class="btn xs ${(HOME.tp!==false)===!!v?'on':'alt'}" data-act2="tp" data-tv="${v}" aria-pressed="${(HOME.tp!==false)===!!v}">${t}</button>`).join(''))}
  <div class="sm nlh">${sc(`SOME TEAMS RUN MORE, SOME PASS MORE. THE SCOUTING NOTE UNDER AN OPPONENT'S NAME GIVES A HINT.`)}</div>
 ${hmTsRow(cf,L)}${hmSetNote(cf,L)}<div id="ctpn">${hmCtInner(L)}</div>${HOME.svMsg?`<p class="sm" role="status">${sc(`${hmEsc(HOME.svMsg)}`)}</p>`:''}</div></details>`;
  return head+`
  <div class="sm">${HOME.qk?'Pick your team:':sc(`${cf.info} PICK YOUR TEAM:`)}</div>
- <p class="sm tpk">Higher = a stronger team (easier to win). Pick a weaker team for a challenge. Ratings are out of 10.</p>
+ <p class="sm tpk">Higher = a stronger team (easier to win). Pick a weaker team for a challenge. ${lvCoach()?'Ratings are out of 10.':'Stars compare the teams in this league.'}</p>
  <div class="dvg">${L.conf.map((_,c)=>conf(c)).join('')}</div>
  <div class="nlg1"><span class="sm" style="color:${hbInk(t.col.c)}">${sc(`YOU: ${hmEsc(tn(t.name))}`)}</span></div>${moreH}
  <div class="abar"><button class="btn" data-act2="start" ${HOME.saving?'disabled':''}>${HOME.saving?'SAVING...':'START LEAGUE'}</button></div>${styHidden('nlfull')&&HOME.qk?`<div class="row nlm"><button type="button" class="lnk nlmore" data-act2="qk" data-iv="0">More league types</button></div>`:''}</div>`}
@@ -347,7 +354,7 @@ const HQ_ROWS=[
  ['PASS','Drag the QB back and let go. The ring shows where it lands.',HQ_PIX(HQ_P+'x="5" y="5" width="2" height="2"/>'+HQ_W+'x="2" y="5" width="3" height="1"/>'+HQ_W+'x="11" y="3" width="2" height="2"/><rect fill="none" stroke="#4ee08a" stroke-width=".6" x="10.5" y="2.5" width="3" height="3"/>')],
  ['QUICK THROW','Tap a receiver to throw to him right away.',HQ_PIX(HQ_P+'x="4" y="5" width="2" height="2"/>'+HQ_W+'x="11" y="5" width="2" height="2"/>'+HQ_W+'x="11" y="8" width="1" height="3"/>')],
  ['RUN','Tap the running back, then swipe up or down to steer.',HQ_PIX(HQ_P+'x="4" y="7" width="2" height="2"/>'+HQ_W+'x="7" y="3" width="1" height="3"/>'+HQ_W+'x="7" y="9" width="1" height="2"/>'+HQ_W+'x="6" y="7" width="5" height="1"/>')],
- ['CALL A PLAY','Tap CALL PLAY to pick a play, or just snap and the suggested play runs.',HQ_PIX('<rect fill="#2b3a55" x="9" y="7" width="6" height="4"/>'+HQ_P+'x="10" y="8" width="4" height="1"/>'+HQ_W+'x="10" y="10" width="2" height="1"/>')],
+ ['CALL A PLAY','Tap PLAY CALL to pick a play, or just snap and the suggested play runs.',HQ_PIX('<rect fill="#2b3a55" x="9" y="7" width="6" height="4"/>'+HQ_P+'x="10" y="8" width="4" height="1"/>'+HQ_W+'x="10" y="10" width="2" height="1"/>')],
  ['KICK','Pull down to kick. Pull sideways to aim, and watch the wind.',HQ_PIX(HQ_P+'x="7" y="2" width="2" height="2"/>'+HQ_W+'x="7.5" y="5" width="1" height="5"/><rect fill="#fff" x="13" y="3" width="1" height="6"/>')],
  ['4TH DOWN','Tap the corner button: punt, field goal or go for it.',HQ_PIX(HQ_R+'x="2" y="2" width="4" height="4"/>'+HQ_W+'x="3" y="3" width="2" height="2"/>'+HQ_P+'x="9" y="6" width="5" height="4"/>')]];
 function hmHelp(){return`<div class="hpt">
@@ -435,7 +442,7 @@ function hmStart(){try{styEnsure()}catch(e){}
  if(L._std&&HOME.pl!=='CLS'&&(HOME.inj==='LOW'||HOME.inj==='NORMAL'))STD.setInjuries(L._std,HOME.inj);
  if(L._std&&HOME.pl!=='CLS'&&HOME.age===false)STD.setAging(L._std,false);   /* v3.43: AGING OFF (no key = ON) */   /* v2.45: a Standard league starts with the chosen setting */
  if(acWantsCloud(L)){hmStartCloud(L);return}   /* v2.43: SAVE TO MY ACCOUNT: the league is made in the account (lk.js, ac.js). v2.54: personalities and injuries go up with it (lg-cloud 1.1) */
- if(L._std)stdNew(L,HOME.pick);else lgNew(L,HOME.pick);if(L._std&&HOME.kp==='all'&&S&&S.std){S.kp='all';save()}HOME.kp=undefined;   /* v3.45 MANAGE: EVERYONE */if(HOME.qk)hmQuickApply(false);HOME.qk=null;HOME.age=undefined;HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.cpy=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();renderHub();try{save();saveNow();setTimeout(()=>cgOffer(S&&S.id),400)}catch(e){}}   /* v3.60: offer the cloud copy once */
+ if(L._std)stdNew(L,HOME.pick);else lgNew(L,HOME.pick);if(L._std&&HOME.kp==='all'&&S&&S.std){S.kp='all';save()}HOME.kp=undefined;   /* v3.45 MANAGE: EVERYONE */if(HOME.qk)hmQuickApply(false);HOME.qk=null;HOME.age=undefined;HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.cpy=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();renderHub();try{save();saveNow();0/* v4.74 (#156): KEEP IT SAFE is asked after the first game (bk.js bkNag), not before it */}catch(e){}}   /* v3.60: offer the cloud copy once */
 /* v2.42 RENAME: the league's name, for every league that is not linked (a commissioner names those). A Standard league keeps it in its record (std.nm), a simple league in lg.name, a classic game is named by its team. Same 16 letters as when it was made. */
 function hmRename(id,nm){
  nm=String(nm||'').trim().toUpperCase().slice(0,16);if(!nm)return false;
@@ -492,14 +499,14 @@ $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
  else if(d.cz==='czno'){HOME.cz.sure=0;renderHome()}
  else if(d.cz&&/^(theme|sifa|allnames|allcols)$/.test(d.cz)&&HOME.cz.sure!==d.cz){HOME.cz.sure=d.cz;renderHome();const y=document.querySelector('#mbody .czsure [data-cz]');if(y)try{y.focus({preventScroll:true})}catch(x){}}   /* v3.57: a league-wide change asks first */
  else if(d.cz){HOME.cz.sure=0;const{L,obj}=czTarget(),t=L.teams[HOME.cz.team];
-  if(d.cz==='rname'){const used=new Set(L.teams.map(x=>x.name));let n;do{n=pick(LG_CITY)+' '+pick(LG_MASC)}while(n.length>15||used.has(n));t.name=n}
+  if(d.cz==='rname'){const used=new Set(L.teams.map(x=>x.name)),uc=new Set(L.teams.filter(x=>x!==t).map(x=>String(x.name).split(' ')[0]));let n,g=0;do{n=pick(LG_CITY)+' '+pick(LG_MASC)}while((n.length>15||used.has(n)||uc.has(n.split(' ')[0]))&&g++<500);t.name=n}
   else if(d.cz==='rcol'){t.col=lgCol(rnd(0,360));czRebuild(t,true,true)}
   else if(d.cz==='addth'){czWd(t).third=czThirdDef(t);czRebuild(t);czWd(t);HOME.cz.addth=1}   /* v3.02 */
   else if(d.cz==='rmth'){delete czWd(t).third;czRebuild(t);czWd(t)}
   else if(d.cz==='runi'){czRebuild(t,true)}
   else if(d.cz==='theme'){lgThemed(L)}
   else if(d.cz==='sifa'){lgThemed(L,'SIFA')}
-  else if(d.cz==='allnames'){lgRollNames(L.teams.length).forEach((n,i)=>L.teams[i].name=n)}
+  else if(d.cz==='allnames'){lgRollNames(L.teams.length).forEach((n,i)=>L.teams[i].name=n);hmNoDupCity(L)}
   else if(d.cz==='allcols'){const h=shuffle(Array.from({length:L.teams.length},(_,i)=>(i*137.508)%360));L.teams.forEach((x,i)=>{x.col=lgCol(h[i]);czRebuild(x,true,true)})}
   czSave(obj);resetSprites();renderHome();if(HOME.cz.addth){HOME.cz.addth=0;const b2=document.querySelector('#mbody [data-csw="e"]');if(b2)czShOpen({t:'color',p:'e'},b2)}}
  else if(d.wcat){HOME.cz.cat=d.wcat;renderHome()}

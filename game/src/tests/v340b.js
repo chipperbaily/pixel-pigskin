@@ -33,7 +33,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await p.evaluate(()=>{const pp=window.__pp,G=pp.G();pp.snap('pass');for(let i=0;i<40&&G.play.phase!=='back';i++)pp.update(.05);for(let i=0;i<8;i++)pp.update(.05);pp.throwTo(G.recs[0]);for(let i=0;i<400&&pp.G().mode==='live';i++)pp.update(.05)});
   await toMyPre(p);await sleep(150);t=await tutText(p);ok(/Tap the running back, then swipe up or down to steer\./.test(t),'5: step 3 RUN: '+t);
   await p.evaluate(()=>{const pp=window.__pp;pp.snap('run');for(let i=0;i<400&&pp.G().mode==='live';i++)pp.update(.05)});await toMyPre(p);await sleep(150);
-  t=await tutText(p);ok(/Tap CALL PLAY to pick a play, or just snap and the suggested play runs\./.test(t),'6: step 4 CALL A PLAY: '+t);
+  t=await tutText(p);ok(/Tap PLAY CALL to pick a play, or just snap and the suggested play runs\./.test(t),'6: step 4 CALL A PLAY: '+t);
   await p.evaluate(()=>{const pp=window.__pp;pp.openCalls();pp.closeCalls()});await sleep(150);
   ok((await tutText(p))==='','6b: after CALL PLAY the score part has no teaching (soft defense on: '+(await p.evaluate(()=>window.__pp.TUT.soft))+')');
   /* drive to the end zone */

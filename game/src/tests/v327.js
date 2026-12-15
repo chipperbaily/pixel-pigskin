@@ -24,7 +24,7 @@ const labels=(E,los,down)=>{const G=E.pp.G();Object.assign(G,{los,down,fd:Math.m
  r=labels(E,117-(R+3),4);ok(!r.t.some(x=>/FIELD GOAL/.test(x))&&r.note.some(x=>new RegExp('KICKER RANGE '+R+' YD').test(x))&&r.t.some(x=>/PUNT/.test(x)),'2: past the range: no FIELD GOAL button, one line KICKER RANGE '+R+' YD ('+r.note.join(' | ')+')');
  G.wind={c:-4,a:3};G.clock=G.qLen*3.9;r=labels(E,117-(R+3),4); /* quarter 1: +3 at your back = range +3 */
  ok(r.t.some(x=>/FIELD GOAL/.test(x)),'2: a 3-unit tail wind brings the same kick into range');
- ok(r.note.some(x=>/WIND 6 MPH LEFT/.test(x)&&/5 MPH AT YOUR BACK/.test(x)),'2: the sheet wind line ('+r.note.join(' | ')+')');
+ ok(r.note.some(x=>/WIND 8 MPH, AT YOUR BACK, BLOWING LEFT/.test(x))   /* v4.73 (#155): one wind wording */,'2: the sheet wind line ('+r.note.join(' | ')+')');
  const fs11=[...doc.querySelectorAll('#gpl .gpn')];
  /* 3: the game's wind */
  const E2=boot(21),G2=E2.pp.G();ok(G2.wind&&Math.abs(G2.wind.c)<=9&&Math.abs(G2.wind.a)<=6&&G2.wind.c*2===Math.round(G2.wind.c*2)&&G2.wind.a*2===Math.round(G2.wind.a*2),'3: G.wind is set at kickoff in half units ('+JSON.stringify(G2.wind)+')');

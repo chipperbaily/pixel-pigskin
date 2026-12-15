@@ -39,7 +39,7 @@ const SH=[['8 TEAMS',{kind:'8'}],['NFL',{kind:'NFL'}],['COLLEGE',{kind:'COLLEGE'
    if(NEW){ok(!/TO BE DECIDED/.test(bt),tag+': the bracket has no TO BE DECIDED box left');ok(played>=games.length,tag+': every game is in the bracket ('+played+' slots, '+games.length+' games)')}
    click('pvt');
    /* SCORES */
-   const sc=click('gm');const rs=tbl();
+   click('sc');const sc=click('gm');   /* v4.75 (#157): SCORES is a view inside SCHEDULE */const rs=tbl();
    console.log('     '+tag+' SCORES shows '+rs.rows+' rows (a week of regular games plus '+games.length+' playoff games would be '+(rs.rows)+')');
    if(NEW){ok(sc,tag+': SCORES tab is there');
     const wk=$('stand').querySelectorAll('.sdt').length;

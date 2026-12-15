@@ -795,3 +795,32 @@ html.lt #trno .abar{background:transparent;border:0;box-shadow:none}
 
 #app #mbody .tsrow .cc{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #app #mbody .nlg .btn:not(.abar .btn){font-family:'Atk',sans-serif!important;letter-spacing:0;font-size:15px;font-weight:600;text-shadow:none}
+/* v4.57 (#135): the play-style toast: regular font, bottom centre, over nothing important */
+#stytoast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,20px);max-width:min(92vw,520px);z-index:3000;background:#1b2a4f;color:#fff;font:600 15px/1.35 'Atk',sans-serif;padding:10px 14px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+#stytoast.on{opacity:1;transform:translate(-50%,0)}
+html.lt #stytoast{background:var(--L-sel);color:var(--L-selt)}
+#app #pcs .pcb.pcsug{position:relative}
+#app #pcs .pcsgt{position:absolute;top:4px;left:4px;z-index:1;font:normal 10px/1 'Press Start 2P',monospace;background:#2ecc71;color:#0b1220;padding:3px 5px}
+#coach .upauto .upac{font:15px/1.4 'Atk',sans-serif;margin:.3em 0}
+#coach .upauto .upml{background:none;border:0;padding:8px 0;min-height:44px;font:600 14px 'Atk',sans-serif;text-decoration:underline;color:inherit;cursor:pointer}
+/* v4.58 (#136): HOME = one big PLAY, a small row (LEAGUES / PLAYBOOK / HOW TO PLAY / gear), small sign-in and install lines */
+#ttl .hsrow{display:flex!important;flex-wrap:wrap;justify-content:center;gap:8px;grid-template-columns:none!important}
+#app #ttl .hsrow .btn{flex:1 1 auto;min-width:0;min-height:44px;font-family:'Atk',sans-serif!important;font-weight:700!important;font-size:14px!important;letter-spacing:0!important;padding:.35em .7em!important;white-space:nowrap;word-spacing:normal}
+#app #ttl .hsrow .hsgear{flex:0 0 52px;display:flex;align-items:center;justify-content:center;padding:0}
+#ttl .hsih{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:14px/1.3 'Atk',sans-serif;opacity:.9}
+#ttl .hsih .hsihx{background:none;border:0;color:inherit;font:18px/1 'Atk',sans-serif;min-width:32px;min-height:32px;cursor:pointer}
+#ttl .hsf .ac13{font:13px 'Atk',sans-serif}
+/* v4.58 (#136): CASUAL GAME tab */
+#app .hbcas .hbml{color:inherit;font:700 20px/1.3 'Atk',sans-serif;text-align:center;margin:.5em 0 .3em}
+.hbcas .hbnews{margin-top:.4em;font:14px/1.4 'Atk',sans-serif}
+.hbcas .hbnews summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:underline}
+/* v4.59 (#137): pixel only where it shines. Press Start stays for the logo, screen titles, team names in headers, the big banners, the ONE big action (.btn without .alt: CONTINUE, PLAY GAME, KICK OFF, CALL PLAY) and the scoreboard.
+   Secondary buttons and tabs, lists and tables, and small text are the regular bold font. */
+#app .btn.alt:not(.pc):not(.bkc):not(.dcc):not(.tb):not(.pcb),#app .btn.xs,#app .btn.bks,#app .stk .btn,#app .abar .btn.alt,:is(#gpl,#gpz) .bt:not(.p),#ckm .btn{font-family:'Atk',sans-serif!important;font-weight:700!important;letter-spacing:0!important;text-shadow:none;font-size:max(14px,.9em)}
+#app #nav .s,#app #sub button{font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0}
+#app :is(.dv,.glt,.sdt,.hbdr,.hbd,.lgkey,.dckey) :is(td,th,span,b,small){font-family:'Atk',sans-serif!important;letter-spacing:0}
+#pbp .pr .dn,#pbp .tg{font-family:'Atk',sans-serif!important;font-weight:700!important;font-size:13px!important}
+#app .cnh,#app .rcph,#app :is(#half,#post) h4{font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0}
+#dcs .dcopt{justify-content:flex-end;gap:6px;margin:4px 0}
+
+#dcs .dcbar{position:relative;z-index:6}#dcs .dci{z-index:1}#app #dcs .dcopt{display:flex;justify-content:flex-end}

@@ -11,7 +11,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await p.addInitScript(fresh=>{try{if(fresh){localStorage.removeItem('pixelPigskin.tut');localStorage.removeItem('pixelPigskin.fg')}else{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1')}localStorage.setItem('pixelPigskin.style','standard')}catch(e){}},!!fresh);
   await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await sleep(250);return{p,ctx,errs}};
  const league=p=>p.evaluate(async()=>{const pp=window.__pp;pp.openMenu();pp.HOME.qk=null;pp.HOME.tab='new';pp.renderHome();await new Promise(r=>setTimeout(r,300));const x=[...document.querySelectorAll('#app button')].find(x=>x.textContent.trim()==='START LEAGUE');if(x)x.click();await new Promise(r=>setTimeout(r,2500))});
- const meas=(p,f)=>p.evaluate(async f=>{const pp=window.__pp;pp.LNK.test={uid:'u',email:null,ad:{}};pp.ACC.fail=!!f;pp.ttlShow(true);await new Promise(r=>setTimeout(r,150));
+ const meas=(p,f)=>p.evaluate(async f=>{const pp=window.__pp;pp.LNK.test={uid:'u',email:null,ad:{}};pp.ACC.fail=!!f;pp.HS.sin=true;pp.ttlShow(true);await new Promise(r=>setTimeout(r,150));
   const q=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return[Math.round(r.top),Math.round(r.bottom)]};return{si:q('#ttl [data-ac="in"]'),ver:q('#ttl .hsv'),now:q('#ttl .ttnow'),msg:q('#ttl .hsaf'),H:innerHeight}},f);
  const inside=(x,H)=>!!x&&x[0]>=0&&x[1]<=H-8;
  for(const [W,H] of sizes){const bad=[];
@@ -25,14 +25,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  /* PLAY NOW (fresh phone) at 844x390 */
  {const {p,ctx}=await page(844,390,true);const r=await meas(p,0);ok(inside(r.now,390)&&inside(r.si,390)&&inside(r.ver,390),'2: PLAY NOW layout fits at 844x390 '+JSON.stringify(r));await ctx.close()}
  /* the message: short on a sideways screen, the X closes it */
- {const {p,ctx}=await page(844,390);const r=await p.evaluate(async()=>{const pp=window.__pp;pp.LNK.test={uid:'u',email:null,ad:{}};pp.ACC.fail=true;pp.ttlShow(true);await new Promise(r=>setTimeout(r,100));
+ {const {p,ctx}=await page(844,390);const r=await p.evaluate(async()=>{const pp=window.__pp;pp.LNK.test={uid:'u',email:null,ad:{}};pp.ACC.fail=true;pp.HS.sin=true;pp.ttlShow(true);await new Promise(r=>setTimeout(r,100));
    const m=document.querySelector('#ttl .hsaf'),t=m.innerText.trim(),h=Math.round(m.getBoundingClientRect().height);m.querySelector('[data-ac="fx"]').click();await new Promise(r=>setTimeout(r,100));return{t,h,gone:!document.querySelector('#ttl .hsaf'),fail:pp.ACC.fail}});
   ok(/^Sign-in didn't finish\. Try Safari or Chrome\.\s*X$/.test(r.t)&&r.h<=48,'3: sideways the message is one short line ("'+r.t.replace(/\n/g,' ')+'", '+r.h+' px)');ok(r.gone&&!r.fail,'4: its X closes it');await ctx.close()}
- {const {p,ctx}=await page(390,844);const t=await p.evaluate(async()=>{const pp=window.__pp;pp.LNK.test={uid:'u',email:null,ad:{}};pp.ACC.fail=true;pp.ttlShow(true);await new Promise(r=>setTimeout(r,100));return document.querySelector('#ttl .hsaf').innerText});
+ {const {p,ctx}=await page(390,844);const t=await p.evaluate(async()=>{const pp=window.__pp;pp.LNK.test={uid:'u',email:null,ad:{}};pp.ACC.fail=true;pp.HS.sin=true;pp.ttlShow(true);await new Promise(r=>setTimeout(r,100));return document.querySelector('#ttl .hsaf').innerText});
   ok(/Try again, or open the game in Safari \(or Chrome\) and sign in there\./.test(t),'5: upright it keeps the full sentence');await ctx.close()}
  /* the other menu screens reach their last item */
  for(const [W,H] of [[844,390],[1024,768]]){const {p,ctx}=await page(W,H);await league(p);const bad=[];
-  for(const tab of ['lg','new','set','help']){const r=await p.evaluate(async tab=>{const pp=window.__pp;pp.ttlShow(true);await new Promise(r=>setTimeout(r,100));document.querySelector('#ttl [data-tt="'+tab+'"]').click();await new Promise(r=>setTimeout(r,300));
+  for(const tab of ['lg','set','help'])   /* v4.58 (#136): NEW LEAGUE is inside LEAGUES */{const r=await p.evaluate(async tab=>{const pp=window.__pp;pp.HS.sin=true;pp.ttlShow(true);await new Promise(r=>setTimeout(r,100));document.querySelector('#ttl [data-tt="'+tab+'"]').click();await new Promise(r=>setTimeout(r,300));
     const scr=[...document.querySelectorAll('#app .screen.on,#app .on')].filter(x=>x.id!=='ttl'&&x.getBoundingClientRect().height>100).pop();if(!scr)return{none:1};
     const els=[...scr.querySelectorAll('button,a,input,summary')].filter(x=>x.getBoundingClientRect().width>0);const last=els[els.length-1];if(!last)return{none:2,id:scr.id};
     last.scrollIntoView({block:'end'});await new Promise(r=>setTimeout(r,80));const q=last.getBoundingClientRect();return{id:scr.id,t:(last.textContent||last.value||'').trim().slice(0,30),bot:Math.round(q.bottom),top:Math.round(q.top),H:innerHeight}},tab);

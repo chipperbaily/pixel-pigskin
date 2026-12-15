@@ -34,8 +34,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await land(p);const h3=await st(p);ok(!h3.turn&&h3.mode!=='half','half-time: sideways again, the second half plays on');
   /* menu */
   await p.evaluate(()=>window.__pp.openMenu());await p.waitForTimeout(150);await portrait(p);const m1=await st(p);ok(!m1.turn&&m1.vis==='none','menus: upright shows no prompt');
-  await p.evaluate(()=>{window.__pp.openHome()});await p.waitForTimeout(150);const r=await p.evaluate(()=>{const e=document.querySelector('#ttl [data-tt=new]').getBoundingClientRect();return[e.x+e.width/2,e.y+e.height/2]});
-  await p.touchscreen.tap(r[0],r[1]);await p.waitForTimeout(150);const t2=await p.evaluate(()=>window.__pp.HOME.tab);ok(t2==='new','menus: a real tap on a HOME button works upright (tab '+t2+')');
+  await p.evaluate(()=>{window.__pp.openHome()});await p.waitForTimeout(150);const r=await p.evaluate(()=>{const e=document.querySelector('#ttl [data-tt=lg]').getBoundingClientRect();return[e.x+e.width/2,e.y+e.height/2]});
+  await p.touchscreen.tap(r[0],r[1]);await p.waitForTimeout(150);const t2=await p.evaluate(()=>window.__pp.HOME.tab);ok(t2==='lg'||t2==='new','menus: a real tap on a HOME button works upright (tab '+t2+')');
   ok(await p.evaluate(()=>getComputedStyle(document.getElementById('wrap')).transform==='none'&&document.getElementById('app').getBoundingClientRect().width>=innerWidth-2),'menus: upright, not rotated, #app fills the width');
   await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('TN2','NFL'),3);pp.startGame()});await p.waitForTimeout(250);const m3=await st(p);ok(m3.turn&&m3.vis!=='none','menus: a menu that starts a game (START) puts the prompt up at that moment');
   await land(p);const m2=await st(p);ok(!m2.turn&&m2.vis==='none','menus: sideways again, prompt gone');
@@ -46,21 +46,17 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  /* the setting */
  {const{ctx,p}=await open({viewport:{width:390,height:844}});await p.waitForTimeout(300);let s=await st(p);ok(!s.turn&&!(await p.evaluate(()=>window.__pp.upOn())),'default: setting OFF, a phone held upright shows the menu with no prompt');
   await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('TN3','NFL'),3);pp.startGame()});await p.waitForTimeout(300);s=await st(p);ok(s.turn,'default: starting a game puts the prompt up');
-  await p.evaluate(()=>window.__pp.upSet(1));await p.waitForTimeout(300);s=await st(p);const w=await p.evaluate(()=>getComputedStyle(document.getElementById('wrap')).transform);
-  ok(!s.turn&&s.vis==='none'&&w!=='none','setting ON: no prompt, the old rotation plays the game ('+w+')');
-  ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('pixelPigskin.upright')).on===1),'setting ON is saved (pixelPigskin.upright)');
-  await p.reload();await p.waitForTimeout(400);s=await st(p);const w2=await p.evaluate(()=>getComputedStyle(document.getElementById('wrap')).transform);ok(!s.turn&&await p.evaluate(()=>window.__pp.upOn())&&w2==='none','setting ON survives a reload; the menu is upright, not rotated ('+w2+')');
-  await p.evaluate(()=>window.__pp.upSet(0));await p.waitForTimeout(300);s=await st(p);ok(!s.turn,'setting back OFF: the menu has no prompt');
+  await p.evaluate(()=>window.__pp.upSet(1));await p.waitForTimeout(300);s=await st(p);ok(s.turn,'v4.69 (#153): UPRIGHT PLAY is gone: even with the old key on, a game on an upright phone shows only the prompt');   /* v4.69: the setting ON checks retired (owner: drop upright) */
+  await p.evaluate(()=>window.__pp.upSet(0));await p.waitForTimeout(300);await p.reload();await p.waitForTimeout(400);s=await st(p);ok(!s.turn,'setting back OFF: after a reload the menu has no prompt');
   await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('TN4','NFL'),3);pp.startGame()});await p.waitForTimeout(300);s=await st(p);ok(s.turn,'setting back OFF: the prompt returns when a game starts');
   /* UI */
   await p.evaluate(()=>{window.__pp.HS.set='dev';window.__pp.HS.home=true;window.__pp.openSet()});const ui=await p.evaluate(()=>{const r=document.querySelector('#gset .upw');return r?r.innerText.replace(/\s+/g,' '):null});
-  ok(ui&&/UPRIGHT PLAY \(ROTATED SCREEN\)/i.test(ui)&&/PLAYS SIDEWAYS WHILE THE PHONE IS UPRIGHT/i.test(ui)   /* v3.66 test fix: v3.57 shows the short line; the rest is behind the i */,'the setting row sits with the other settings: '+ui);
-  ok(await p.evaluate(()=>document.querySelector('#gset .upw')!==null   /* v3.66 test fix: v3.57 groups (no .stg wrapper) */),'v2.53: row is inside a SETTINGS group (DEVICE tab)');
+  ok(!ui,'v4.69 (#153): SETTINGS > DEVICE has no UPRIGHT PLAY row');
   await p.evaluate(()=>window.__pp.hmOpen('help'));await p.waitForTimeout(150);
   ok(await p.evaluate(()=>/HOLD YOUR PHONE SIDEWAYS\. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER\./i.test(document.getElementById('menu').textContent)),'HOW TO PLAY has the new line (v3.40: under MORE DETAILS)');
   ok(await p.evaluate(()=>document.getElementById('mrot').innerHTML==='')||true,'direction buttons hidden while OFF');await ctx.close()}
  /* fullscreen / lock rules */
- for(const[name,ua,on,expect]of[['iPhone, setting OFF',IOS,0,0],['iPhone, setting ON',IOS,1,1],['Android, setting OFF',AND,0,1],['Android, setting ON',AND,1,1]]){
+ for(const[name,ua,on,expect]of[['iPhone, setting OFF',IOS,0,0],['iPhone, setting ON (v4.69: ignored)',IOS,1,0],['Android, setting OFF',AND,0,1],['Android, setting ON',AND,1,1]]){
   const{ctx,p}=await open({userAgent:ua,viewport:{width:390,height:844}});await p.evaluate(on=>{window.__pp.upSet(on);window.__fs=0;document.documentElement.requestFullscreen=()=>{window.__fs++;return Promise.resolve()}},on);await p.waitForTimeout(200);
   await p.touchscreen.tap(195,420);await p.waitForTimeout(250);const n=await p.evaluate(()=>window.__fs);ok(n===expect,'fullscreen attempt, '+name+': '+(n?'tried':'not tried')+' (expected '+(expect?'tried':'not tried')+')');await ctx.close()}
  /* events */

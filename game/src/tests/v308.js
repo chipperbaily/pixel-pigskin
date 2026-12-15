@@ -7,7 +7,8 @@ const IDX=process.env.PP_INDEX||'/home/claude/pp/index.html';
  ok(PPV.ver('3.08').test(fs.readFileSync(IDX,'utf8'))&&PPV.sw('78').test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.08, sw.js pp-v78');
  const E=make({index:IDX}),{pp,w,errs}=E,doc=w.document;pp.newFranchise('AUTOC',0);pp.openExh();doc.querySelector('[data-ex="go"]').click();const S=pp.S();
  const saved=()=>{pp.saveNow();let t='';try{for(let i=0;i<w.localStorage.length;i++)t+=w.localStorage.getItem(w.localStorage.key(i))}catch(e){}return/"dfx":"advanced"/.test(t)};
- const sw=(root,v)=>{if(root==='#book'&&pp.BOK.sub==='bd'&&pp.BOK.fold!=='bd'){pp.BOK.fold='bd';pp.boDraw()}return doc.querySelector(root+' .dfxs [data-dfx="'+v+'"]')};   /* v4.38: BOOK's level buttons fold out of the top bar's DEFENSE button */
+ const sw=(root,v)=>{if(root==='#book'&&pp.BOK.sub==='bd'&&pp.BOK.fold!=='bd'){pp.BOK.fold='bd';pp.boDraw()}if(root==='#dcs'&&!doc.querySelector('#dcs .dcopt')){const o=doc.querySelector('#dcs [data-dcopt]');if(o)o.click()}   /* v4.58 (#137): the level buttons sit under OPTIONS */
+ return doc.querySelector(root+' .dfxs [data-dfx="'+v+'"]')};   /* v4.38: BOOK's level buttons fold out of the top bar's DEFENSE button */
  /* 1: CALL YOUR DEFENSE */
  pp.setDefcall(true);pp.dcAsk(false);const cards=()=>doc.querySelectorAll('#dcs .dcx').length;
  const NB=pp.DEF_BASIC?pp.DEF_BASIC.length:14;ok(!!sw('#dcs','basic')&&!!sw('#dcs','advanced')&&sw('#dcs','basic').getAttribute('aria-pressed')==='true','1: the switch is on CALL YOUR DEFENSE, BASIC selected, BASIC cards ('+cards()+')');

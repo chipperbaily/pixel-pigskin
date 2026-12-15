@@ -9,7 +9,7 @@
     23..26 top rusher: slot, attempts, yards, TDs   27..30 top receiver: slot, catches, yards, TDs
    Slots: 0 QB 1 RB 2 WR1 3 WR2 4 WR3 5 TE 6 K (so a renamed player keeps his stats; screens show the CURRENT names).
    Total yards = pass yards + rush yards, plays = attempts + sacks + rush attempts (both worked out when shown). ----- */
-const GL_MAX=60,GL_SLOT=['QB','RB','WR1','WR2','WR3','TE','K'],GL_NOLOG='No games logged yet. Stats start with the next game you play.';
+const GL_MAX=60,GL_SLOT=['QB','RB','WR1','WR2','WR3','TE','K'],GL_NOLOG='Stats show up after your first game. Play or sim a game and come back.';
 const GL={on:false,tab:'season',sea:null,confirm:false,msg:'',mt:0,bx:null};   /* v2.86: bx = [week, team a] of the box score that is open */
 const glList=()=>S&&Array.isArray(S.gl)?S.gl:[];
 function glSlotOf(name,pos){const n=S.names||{};
@@ -126,9 +126,9 @@ function glRender(){
  const m=glModel(GL.tab),tabs=[['season','SEASON'],['players','PLAYERS'],['history','HISTORY'],['games','GAMES']];
  let h='<div class="glw"><div class="row glr"><button class="btn xs alt" data-gl="back">BACK</button><h1 class="mh glh">STATS</h1></div><div class="sm">'+sc(hmEsc(S.name))+'</div>'
   +'<div class="row glr glt" role="tablist">'+tabs.map(t=>'<button class="btn xs'+(GL.tab===t[0]?'':' alt')+'" data-gl="tab" data-t="'+t[0]+'" role="tab" aria-selected="'+(GL.tab===t[0])+'">'+t[1]+'</button>').join('')+'</div>';
- if(m.empty)h+='<p class="glmsg">'+hmEsc(GL_NOLOG)+'</p>';
- if(m.msg)h+='<p class="glmsg">'+hmEsc(m.msg)+'</p>';   /* v3.57: empty messages in sentence case */
- else{
+ if(m.empty)h+='<p class="glmsg kt-empty">'+hmEsc(GL_NOLOG)+'</p>';
+ if(m.msg)h+='<p class="glmsg kt-empty">'+hmEsc(m.msg)+'</p>';   /* v3.57: empty messages in sentence case */
+ else if(!m.empty){   /* v4.65 (#148): an empty league shows only the empty state (it showed "Season null") */
   if(GL.tab==='season'){const ss=glSeasons(),i=ss.indexOf(GL.sea);
    h+='<div class="row glr"><button class="btn xs alt" data-gl="prev" aria-label="EARLIER SEASON"'+(i<=0?' disabled':'')+'>&lt;</button><span class="sm glsea">'+sc('SEASON '+GL.sea)+'</span><button class="btn xs alt" data-gl="next" aria-label="LATER SEASON"'+(i>=ss.length-1?' disabled':'')+'>&gt;</button></div>'}
   if(m.sec)h+='<div class="glg">'+m.sec.map(s=>'<div class="dv"><h4>'+s.h+'</h4>'+glTable(s.head,s.rows,s.h==='LEADERS'?' gll':'')+'</div>').join('')+'</div>';

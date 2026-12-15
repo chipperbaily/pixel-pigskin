@@ -66,17 +66,17 @@ const w = world(), before = snap(w);
 console.log('\n== the page itself: no cloud code before a button press, and no write call anywhere in it');
 {
   const src = html.slice(html.indexOf('<script id="admin-main">'));
-  check('the source has one write call only: setDoc on config/recs (no updateDoc deleteDoc addDoc writeBatch runTransaction)', !/\b(updateDoc|deleteDoc|addDoc|writeBatch|runTransaction)\b/.test(src) && (src.match(/\bsetDoc\(/g) || []).length === 1 && /CF_PATH = 'config\/recs'/.test(src) && /var data = \{on:!!cf\.dOn, every:n, rep:rp\}; if \(cf\.dPart\) data\.part = true;/.test(src) && /setDoc\(X\.doc\(FB\.sdk\.db, CF_PATH\), data\)/.test(src));
+  check('the source has one write call only: setDoc on config/recs (no updateDoc addDoc writeBatch runTransaction; the one deleteDoc is tested in hq-v039-clear)', !/\b(updateDoc|addDoc|writeBatch|runTransaction)\b/.test(src) && (src.match(/\bsetDoc\(/g) || []).length === 1 && /CF_PATH = 'config\/recs'/.test(src) && /var data = \{on:!!cf\.dOn, every:n, rep:rp\}; if \(cf\.dPart\) data\.part = true;/.test(src) && /setDoc\(X\.doc\(FB\.sdk\.db, CF_PATH\), data\)/.test(src));
   check('no innerHTML in the page code', !/innerHTML|insertAdjacentHTML|document\.write/.test(src));
   check('one file: no external script or stylesheet tag', !/<script[^>]+src=|<link[^>]+href=/.test(html));
-  check('the title says ADMIN and the version', /<title>Pixel Pigskin ADMIN v0.38<\/title>/.test(html));
+  check('the title says ADMIN and the version', /<title>Pixel Pigskin ADMIN v0.41<\/title>/.test(html));
 }
 const p = page(w, { google: ADMIN });
 {
   check('opens signed out with the sign-in box', !!p.$('#adminSignIn') && !!p.$('#btnAdminGoogle'));
   check('the six tabs are there in order', JSON.stringify(p.$$('.secb').map((b) => b.textContent)) === JSON.stringify(['REPORTS', 'RECORDINGS', 'BALANCE', 'LEAGUES AND LOGINS', 'HEALTH', 'LIBRARY']));
   check('nothing loaded, no network, no storage before the click', p.log.imports.length === 0 && p.log.net.length === 0 && p.log.storage.length === 0 && w.calls.length === 0);
-  check('footer says look only', /ADMIN v0.38\. Look only\. Reads by this page: 0\./.test(p.footer()), p.footer());
+  check('footer says what it does (looks, downloads, clears what you confirm)', /ADMIN v0.41\. Looks, downloads, and clears only what you confirm\. Reads by this page: 0\./.test(p.footer()), p.footer());
 }
 
 console.log('\n== one sign-in, then REPORTS');
@@ -194,7 +194,7 @@ console.log('\n== signing out, and a non-owner account, and the look-only guaran
   check('only reads were made', w.calls.every((c) => /^(initializeApp|getDoc|getDocs)$/.test(c[0])), JSON.stringify([...new Set(w.calls.map((c) => c[0]))]));
   const w2 = world(); const q = page(w2, { google: GOOGLE_B });
   await press(q, '#btnAdminGoogle');
-  check('another Google account: one line saying it is not the admin account, no list, no read of the inbox', !!q.$('#repNotAdmin') && /micahbennett@gmail\.com/.test(q.$('#repNotAdmin').textContent) && !q.$('#repList') && !/newest one/.test(q.text()) && !w2.calls.some((c) => c[1] === 'adminReports'), q.text().slice(0, 200));
+  check('another Google account: one line saying it is not the admin account, no list, no read of the inbox', !!q.$('#repNotAdmin') && /owner account/.test(q.$('#repNotAdmin').textContent) && !/micahbennett/.test(q.$('#repNotAdmin').textContent) && !q.$('#repList') && !/newest one/.test(q.text()) && !w2.calls.some((c) => c[1] === 'adminReports'), q.text().slice(0, 200));
   await tab(q, 'health'); await press(q, '#btnHealth');
   const prq = cells(q, 'hlProbes');
   check('another Google account: the admin-inbox probe expects REFUSED and gets it (OK)', /ADMINREPORTS/.test(prq[0][0]) && prq[0][2] === 'REFUSED' && prq[0][3] === 'OK', JSON.stringify(prq[0]));

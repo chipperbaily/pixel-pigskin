@@ -17,7 +17,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     signInWithRedirect:async()=>{T.redir++},linkWithRedirect:async()=>{T.redir++},signOut:async()=>{auth.currentUser=null}};
    const CG=pp.CGX();CG.sdk=null;CG.sdkP=new Promise(r=>setTimeout(()=>{CG.sdk={F,auth};r(CG.sdk)},loadMs));window.__S={F,auth};
    document.addEventListener('click',()=>{window.__inTap=true;Promise.resolve().then(()=>{window.__inTap=false})},true);   /* true only during the click's own synchronous run */
-   pp.ttlShow(true)},[loadMs,!!block]);return{p,ctx,errs}};
+   pp.HS.sin=true;pp.ttlShow(true)},[loadMs,!!block]);return{p,ctx,errs}};
  const tap=p=>p.evaluate(()=>{const e=document.querySelector('#ttl [data-ac="in"]');if(!e)return'no button';e.click();return e.textContent});
  /* 1 fresh page: HOME warms up, the first tap calls the popup inside the tap */
  {const {p,ctx,errs}=await page(200);await sleep(600);

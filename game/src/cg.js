@@ -108,22 +108,23 @@ const cgSignedIn=()=>{try{return typeof acEmail==='function'&&!!acEmail()}catch(
 function cgShow(view,arg){
  const e=cgPanel();CG.view=view;
  let h='';
+ if(view==='list'){try{const m=cgRead().m;if(Object.keys(m).some(id=>m[id]&&m[id].w&&!m[id].moved&&!(m[id].f>=3)))cgAutoSoon(600)}catch(x){}}   /* v4.74 (#156): opening SAVES AND CODES books an upload for a league still waiting, so its line moves on to 'Up to date online' */
  if(view==='list'||!cgHostOK()){   /* v3.61 SAVES AND CODES: every league with its status, open a league from a code, and (folded) file backups */
   const ix=rdVis(),host=cgHostOK();
   h=`<h1 class="mh">SAVES AND CODES</h1>
   <div class="lst cgl">`+(ix.length?ix.map(x=>{const c=cgGet(x.id),acct=typeof bkSafe==='function'&&bkSafe(x.id)==='acct',out=acct&&!cgSignedIn();   /* v3.65: the team leads (every league can be called PIXEL LEAGUE); a league in the account or linked online never gets KEEP IT ONLINE, even signed out */
-   const mine=!x.lk||x.acct||(typeof acIsMine==='function'&&acIsMine(x)),ast=!acct?'':out?(x.acct||!x.lk?'In your account':'Online, code '+hmEsc(x.lk))+' (sign in to sync)':mine?'In your account':'Linked league · online';
+   const mine=!x.lk||x.acct||(typeof acIsMine==='function'&&acIsMine(x)),ast=!acct?'':out?(x.acct||!x.lk?'In your account':'Online, '+(/^\d{5}$/.test(String(x.lk))?'old code ':'code ')+hmEsc(x.lk))+' (sign in to sync)':mine?'In your account':'Linked league · online';
    return`<div class="slot"><div class="nm"><b>${hmEsc(tn(x.team))}</b><div class="sm cgln">${hmEsc((t=>/[a-z]/.test(t)?t:t.charAt(0)+t.slice(1).toLowerCase())(String(x.name||"")))} · season ${x.season}</div>${acct?'<div class="cgst ok">'+ast+'</div>':c?cgStatusHtml(x.id,c):'<div class="cgst wait">Only on this device</div>'}</div>`+
    (c?`${c.f>=3?`<button class="btn xs" data-cg="up" data-id="${x.id}">TRY AGAIN</button>`:''}<button class="btn xs alt" data-cg="show" data-id="${x.id}">SHOW CODE</button>`:!acct&&host?`<button class="btn xs" data-cg="create" data-id="${x.id}">KEEP IT ONLINE</button>`:'')+`</div>`}).join(''):'<div class="sm">No saved leagues yet.</div>')+cgMovedRows()+`</div>
   <div class="sm" id="cgmsg"></div>
   ${host?`<div class="cgsec"><h3 class="sth">OPEN A LEAGUE FROM A CODE</h3><div class="row"><input id="cgin" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="League code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"><button class="btn alt" data-cg="find">OPEN</button></div><p class="cgnote">A league code opens your league on any device.</p></div>`:'<p class="cgnote">League codes work on the installed or GitHub version.</p>'}
-  <details class="cgsec cgfb"><summary>FILE BACKUPS</summary><div class="row">${ix.length?'<button class="btn alt" data-bk="allfile">SAVE ALL TO A FILE</button>':''}<button class="btn alt" data-bk="import">OPEN A BACKUP FILE</button></div></details>
+  <details class="cgsec cgfb"><summary>FILE BACKUPS</summary><div class="row">${ix.length?'<button class="btn alt" data-bk="allfile">SAVE A BACKUP FILE</button>':''}<button class="btn alt" data-bk="import">OPEN A BACKUP FILE</button></div><p class="cgnote">A file of all your leagues, for this phone or another one.</p></details>
   <p class="cgnote">Signed in? Your account keeps your leagues up to date. A league code is for opening a league without signing in.</p>
   <div class="row"><button class="btn alt" data-cg="close">CLOSE</button></div>`}
  else if(view==='code'){
   h=`<h1 class="mh">YOUR LEAGUE CODE</h1><div class="cgcode" id="cgcode"></div>
-  <div class="sm cgw">${sc(`THIS CODE OPENS YOUR LEAGUE ON ANY DEVICE. ANYONE WITH IT CAN OPEN IT. THE GAME OWNER CAN LOOK IT UP. NO EMAIL NEEDED.`)}</div>
-  <p class="cgnote">The copy updates itself after every game. Playing on two devices? The last one to upload wins.</p>
+  <p class="cgnote cgq">Write this code down. It opens this league on any phone. Anyone with it can open it.</p>
+  <p class="cgnote">The online copy updates itself after every game. Playing on two phones? Use the newest one.</p>
   <div class="row"><button class="btn" data-cg="copy">COPY</button><button class="btn alt" data-cg="${CG.from==='offer'?'close':'list'}">DONE</button></div>
   <div class="sm" id="cgmsg"></div>`}
  else if(view==='offer'){
@@ -132,6 +133,9 @@ function cgShow(view,arg){
  else if(view==='newer'){const it=CG.newer.item,o=it.obj,ph=o.phase==='reg'?'week '+((+o.week||0)+1):o.phase==='playoff'?'the playoffs':'the offseason';
   h=`<h1 class="mh">A NEWER COPY</h1><p class="cgnote cgq">A newer copy of this league is online (season ${it.info.season}, ${ph}, uploaded ${hmEsc(cgWhen(CG.newer.up))}). Use it?</p><div class="sm" id="cgmsg"></div>
   <div class="row"><button class="btn" data-cg="newer">USE NEWER</button><button class="btn alt" data-cg="keep">KEEP THIS ONE</button></div>`}
+ else if(view==='mine'){const e=rdIdx().find(x=>x.id===arg)||{};
+  h=`<h1 class="mh">ALREADY ON THIS PHONE</h1><p class="cgnote cgq">You already have this league on this phone${e.team?' ('+hmEsc(tn(e.team))+', season '+(e.season|0)+')':''}.${CG.newer?' The online copy is newer (uploaded '+hmEsc(cgWhen(CG.newer.up))+').':''}</p><div class="sm" id="cgmsg"></div>
+  <div class="row"><button class="btn" data-cg="openmine" data-id="${hmEsc(arg)}">OPEN</button>${CG.newer?'<button class="btn alt" data-cg="newer">UPDATE FROM ONLINE</button>':''}<button class="btn alt" data-cg="list">BACK</button></div>`}
  else if(view==='restore'){
   h=`<h1 class="mh">OPEN A LEAGUE FROM A CODE</h1><div class="sm cgw">${sc(`TYPE YOUR LEAGUE CODE. CAPITALS, DASHES AND SPACES DON'T MATTER. THE LEAGUE IS ADDED AS A NEW LEAGUE; NOTHING YOU ALREADY HAVE IS CHANGED.`)}</div>
   <input id="cgin" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
@@ -171,6 +175,8 @@ async function cgFind(){
  cgBusy(true,'LOOKING...');
  try{
   const r=await cgFetch(code);if(!live())return;
+  if(!window.__CGDUPOK){const m=cgRead().m,have=rdIdx().map(x=>x.id).find(id=>m[id]&&!m[id].moved&&cgNorm(m[id].c)===code);   /* v4.74 (#156): this league is already on this phone: OPEN it (and UPDATE FROM ONLINE only when the online copy is newer), never a second copy. window.__CGDUPOK (tests only) restores the old add-as-new path */
+   if(have){i.value='';const e=m[have];CG.pend=null;CG.newer=r.up>(+e.u||0)+1000?{id:have,code,item:r.item,up:r.up}:null;cgShow('mine',have);return}}
   CG.pend={item:r.item,up:r.up,from:CG.from,code};i.value='';cgShow('confirm')
  }catch(x){
   if(!live())return;cgBusy(false);const k=cgKind(x);
@@ -197,6 +203,7 @@ document.addEventListener('click',e=>{try{
  else if(a==='close')cgClose();else if(a==='notnow'){try{bkAskedSet(b.dataset.id||(S&&S.id))}catch(x){}cgClose()}   /* v3.80: NOT NOW on the new-league offer counts as the one ask: the hub does not ask again (KEEP IT ONLINE stays in SAVES AND CODES) */
  else if(a==='list')cgShow('list');
  else if(a==='create'||a==='up'||a==='show')cgDo(a,b.dataset.id);
+ else if(a==='openmine'){const id=b.dataset.id;CG.newer=null;cgClose();try{hmPlay(id)}catch(x){}}
  else if(a==='find')cgFind();else if(a==='doit')cgRestore();else if(a==='copy')cgCopy();
  else if(a==='newer')cgUseNewer();else if(a==='keep')cgKeepMine();
  }catch(x){}});
@@ -334,7 +341,7 @@ function cgDirty(id){try{if(window.__CGAOFF||!id)return;const e=cgGet(id);if(!e)
 function cgAutoSoon(ms){try{if(window.__CGAOFF)return;clearTimeout(CGA.t);CGA.t=setTimeout(cgAutoRun,ms==null?2000:ms)}catch(e){}}
 async function cgAutoRun(force){
  try{if(window.__CGAOFF||!cgHostOK())return;const m=cgRead().m;let again=0;
-  for(const id of Object.keys(m)){const e=m[id];if(!e||!e.w||e.moved||CGA.busy[id])continue;
+  for(const id of Object.keys(m)){const e=m[id];if(!e||!e.w||e.moved)continue;if(CGA.busy[id]){again=Math.max(again,3000);continue}   /* v4.74 (#156): busy now = look again soon */
    if(!force&&cgLiveGame()){again=Math.max(again,10000);continue}
    const wait=(CGA.last[id]||0)+CGA_GAP-Date.now();if(!force&&wait>0){again=Math.max(again,wait+50);continue}
    if(navigator.onLine===false)continue;
@@ -345,7 +352,7 @@ async function cgAutoUp(id,manual){
  try{if(!rdIdx().some(x=>x.id===id)){cgDrop(id);return false}
   const data=await cgExport(id),g0=CGA.gen[id]||0;
   const ts=await cgUpload(id,e.c,data);
-  const now=cgGet(id);if(now&&now.c===e.c){const p={u:ts,f:0,ef:null};if((CGA.gen[id]||0)===g0)p.w=null;cgSet(id,p)}
+  const now=cgGet(id);if(now&&now.c===e.c){const p={u:ts,f:0,ef:null};if((CGA.gen[id]||0)===g0)p.w=null;else cgAutoSoon(CGA_GAP+100);cgSet(id,p)}   /* v4.74 (#156): saved again during the upload: one more upload is booked (it was left waiting until the next save) */
   return true}
  catch(x){const k=cgKind(x),now=cgGet(id);if(now){if(k==='gone')cgSet(id,{f:9,gone:1});else cgSet(id,{f:(now.f||0)+(navigator.onLine===false?0:1),w:1,ef:Date.now()})}
   return manual?{k}:false}

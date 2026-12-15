@@ -47,7 +47,8 @@ function hlLastCap(c,kind,gain,pass,who){const ord=['1st','2nd','3rd','4th'][Mat
  else if(kind==='sack')w='SACK';else if(kind==='incomplete')w='INCOMPLETE';else w=(gain>=0?gain+'-yd ':'loss of '+(-gain)+' on a ')+(pass?'pass':'run')+(pass&&who&&gain>=0?' to '+who:'');
  return c.q+' · '+ord+' & '+tg+' · '+w}
 /* ----- the replay ----- */
-function hlPost(){try{rplPost()}catch(e){}try{if(!HL.top.length||HL.g!==G||!hlOn())return;const post=$('post'),rows=post.querySelectorAll('.row'),row=rows[rows.length-1];if(!row||post.querySelector('#bHl'))return;
+function hlPost(){HL.cur=null;   /* v4.69: a play still being captured when the game ends is dropped (nothing half-captured on the final screen) */
+ try{rplPost()}catch(e){}try{if(!HL.top.length||HL.g!==G||!hlOn())return;const post=$('post'),rows=post.querySelectorAll('.row'),row=rows[rows.length-1];if(!row||post.querySelector('#bHl'))return;
  const b=document.createElement('button');b.className='btn alt';b.id='bHl';b.dataset.hl='go';b.textContent='HIGHLIGHTS';row.insertBefore(b,row.firstChild)}catch(e){}}
 function hlGo(){if(!HL.top.length||HL.rp)return;const L=HL.top.slice().sort((a,b)=>a.n-b.n);
  HL.rp={L,i:0,t:0,last:performance.now(),cam:null};

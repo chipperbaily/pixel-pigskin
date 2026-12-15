@@ -12,8 +12,8 @@ for(const sd of [20261211,777]){const a=game(load(off),sd),b=game(load(off),sd);
 {const a=game(load(off),4242,true),b=game(load(off),4242,true);ok(a===b,'features off: DEFENSE ONLY : the same seed twice gives the same game ('+a+') (v4.33: the pin to v4.09 is retired; v4.29 moved the line)')}
 /* (2) the robber: count snaps, and how far the robber ends up from his zone spot toward read #1 */
 const inst=T.replace("R.on=1;return true}","R.on=1;(globalThis.__R=globalThis.__R||[]).push(R);return true}");
-for(const def of ['c3','2mrat','lurk']){const E=load(inst);let snaps=0,rob=0,last=null;const g=E.G;
- const res=game(E,99,false,def,E2=>{const p=E2.G().play;if(p&&p.type==='pass'&&p!==last&&E2.G().mode==='live'){last=p;snaps++;if(p.rob)rob++}E2.hooks.setDef(def)});
+for(const def of ['c3','2mrat','lurk']){const E=load(inst);let snaps=0,rob=0,last=null;const g=E.G;let res='';
+ for(const sd of def==='lurk'?[99,7,123]:[99]){res=game(E,sd,false,def,E2=>{const p=E2.G().play;if(p&&p.type==='pass'&&p!==last&&E2.G().mode==='live'){last=p;snaps++;if(p.rob)rob++}E2.hooks.setDef(def)})}   /* v4.65: LURK's robber fires on about 1 pass in 12 (few underneath zones near read #1), so one game was a coin flip: three games */
  ok(snaps>10&&rob>0,def+': the robber is picked on '+rob+' of '+snaps+' pass snaps ('+res+')')}
 /* the robber's spot: a forced COVER 3 snap, he drives toward read #1 */
 {const E=load(inst);E.newGame({});const G=E.G();G.rs=5;let tries=0,seen=null;const rnd=()=>.5;

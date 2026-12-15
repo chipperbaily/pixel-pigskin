@@ -359,7 +359,7 @@ function lgBracket(L,cf){
    h+=`<section class="sdt"><h3>${sc('CHAMPIONSHIP')}</h3><div class="bdw"><div class="bdb">${cols.join('')}</div></div></section>`}
   /* v3.00: the CONSOLATION game of a 4-team playoff is the second game of the last round (the final is the first); it was never drawn */
   if(SH&&SH.co){const lr=total-1,cg=gamesOf(lr);const g2=cg.length>1?cg[1]:(pendOf(lr)[1]||null);
-   if(g2)h+=`<section class="sdt"><h3>${sc('CONSOLATION')}</h3><div class="bdw"><div class="bdb">${colHtml('CONSOLATION',[slotOf(g2,null)],true,true)}</div></div></section>`}
+   if(g2)h+=`<section class="sdt"><h3>${sc('CONSOLATION')}</h3><div class="bdw"><div class="bdb">${colHtml('3RD PLACE',[slotOf(g2,null)],true,true)}</div></div></section>`}
   return h
  }catch(e){return''}}
 
@@ -367,7 +367,9 @@ function lgBracket(L,cf){
 const lgRkName=()=>S&&S.std&&S.std.shape&&S.std.shape.k==='COLLEGE'?'TOP 25':'RANKING';
 function lgRk(id){try{const L=S&&S.lg;if(!L||S.sbx||!L.t25||!L.t25.r)return 0;const i=L.t25.r.indexOf(id);return i<0?0:i+1}catch(e){return 0}}
 const lgRkT=id=>{const r=lgRk(id);return r?'#'+r+' ':''};
-const lgSubs=()=>{const L=LG();return[['st','STANDINGS'],...(L&&L.t25&&L.t25.r.length?[['t25',lgRkName()]]:[]),['sc','SCHEDULE'],['po','PLAYOFFS'],...(L&&L.scores?[['gm','SCORES']]:[])]};   /* v2.64: TOP 25 for leagues with no ties */
+const lgSubs=()=>[['st','STANDINGS'],['sc','SCHEDULE'],['po','PLAYOFFS']];   /* v4.75 (#157): ONE row of tabs; the ranking is a view inside STANDINGS, SCORES inside SCHEDULE, TABLE / BRACKET inside PLAYOFFS */
+const lgSubsAll=()=>{const L=LG();return[['st','STANDINGS'],...(L&&L.t25&&L.t25.r.length?[['t25',lgRkName()]]:[]),['sc','SCHEDULE'],['po','PLAYOFFS'],...(L&&L.scores?[['gm','SCORES']]:[])]};
+const lgTabTop=k=>k==='t25'?'st':k==='gm'?'sc':k;   /* v2.64: TOP 25 for leagues with no ties */
 function lgOpenStand(fromSeason){UI.stS=fromSeason===true;const L=LG();ST.tab='st';ST.cf=L.teams[L.me].conf;lgStand();show('stand')} /* v2.01: fromSeason = opened from SEASON END: no nav shell, keeps its BACK. v2.03: always opens on STANDINGS, in my conference */
 function lgTab(k){ST.tab=k;lgStand();shDraw()}
 /* v1.67: standings look (blue screen, outlined division boxes with W L T, bottom button bar, yellow for my team) */
@@ -383,7 +385,7 @@ const LG_KEYS={st:[['W-L-T','WINS - LOSSES - TIES'],['DIF','POINTS FOR MINUS POI
 const lgPvSeg=()=>`<div class="seg pvs" role="group" aria-label="VIEW"><button type="button" class="sb${lgPv()==='t'?' on':''}" data-st="pvt" aria-pressed="${lgPv()==='t'}">TABLE</button><button type="button" class="sb${lgPv()==='b'?' on':''}" data-st="pvb" aria-pressed="${lgPv()==='b'}">BRACKET</button></div>`;
 function lgStand(){
  let brk='';const L=LG(),cf=lgCfg(L),col=cf.id==='COL'||!!cf.cfCol,T=L.teams,me=L.me,myc=T[me].conf,sub=lgSubs();   /* v2.42: a shaped league with conferences and no divisions shows the CONF column like the college format */
- if(!sub.some(x=>x[0]===ST.tab))ST.tab='st';
+ if(!lgSubsAll().some(x=>x[0]===ST.tab))ST.tab='st';
  if(!(ST.cf>=0&&ST.cf<cf.nc))ST.cf=myc;
  const wlt=r=>{const y=r;return y.w+'-'+y.l+(y.t?'-'+y.t:'')},poX=false,sw=id=>`<i class="sw" style="background:${T[id].col.c}"></i>`,youI=`<span class="you" role="img" aria-label="YOUR TEAM">${lgStar('#ffd400')}</span>`;
  const who=(id,pre)=>`<td class="nm"><span class="in">${(pre||'')}${id===me?youI:sw(id)}${ST.tab!=='t25'&&ST.tab!=='po'&&lgRk(id)?`<span class="rkn" aria-label="RANKED ${lgRk(id)}">${lgRk(id)}</span>`:''}<span class="tn">${T[id].name}</span></span></td>`;
@@ -425,11 +427,13 @@ function lgStand(){
     poRes()+(L.champ!=null?poChamp():L.po?`<p class="stp">${sc(`NEXT ROUND: ${cf.rnd[L.po.round]||''}`)}</p>`:'')+lgNatLine(L)}}
  else{
   body=poChamp()+poRes()+`<section class="sdt"><h3>WEEK ${L.scores.w} RESULTS</h3><div class="sdc"><table class="gmt"><tbody>`+L.scores.games.map(([a,b,pa,pb,sr])=>`<tr${a===me||b===me?' class="me"':''}>${who(a)}<td class="sc">${pa} - ${pb}${S.lnk&&sr&&sr!=='sim'?' <small>H</small>':''}</td>${who(b)}</tr>`).join('')+'</tbody></table></div></section>'}
- const kb=`<button type="button" class="sb keyb${ST.key?' on':''}" data-st="key" aria-expanded="${!!ST.key}">KEY</button>`;
+ const kb=`<button type="button" class="sb keyb stI${ST.key?' on':''}" data-st="key" aria-expanded="${!!ST.key}" aria-label="KEY: what the columns mean"><i>i</i></button>`;   /* v4.75 (#157): KEY behind the (i) */
+ const all=lgSubsAll(),vw=(a,b)=>all.some(x=>x[0]===b[0])?`<div class="seg stvw" role="group" aria-label="View">${[a,b].map(([k,l])=>`<button type="button" class="sb${ST.tab===k?' on':''}" data-st="${k}" aria-pressed="${ST.tab===k}">${hmEsc(l)}</button>`).join('')}</div>`:'';
+ const inner=lgTabTop(ST.tab)==='st'?vw(['st','TABLE'],['t25',lgRkName()]):lgTabTop(ST.tab)==='sc'?vw(['sc','YOUR GAMES'],['gm','SCORES']):'';
  const key=ST.key?`<dl class="lgkey">${(LG_KEYS[ST.tab]||[]).map(([a,b])=>`<dt>${a==='STAR'?youI:a}</dt><dd>${sc(b)}</dd>`).join('')}</dl>`:'';
- const bare=UI.stS?`<div class="stbare"><button type="button" class="sb" data-st="back" aria-label="BACK">BACK</button><div class="seg" role="tablist" aria-label="Section">${sub.map(([k,l])=>`<button type="button" role="tab" class="sb${ST.tab===k?' on':''}" aria-selected="${ST.tab===k}" data-st="${k}">${l}</button>`).join('')}</div></div>`:'';
+ const bare=UI.stS?`<div class="stbare"><button type="button" class="sb" data-st="back" aria-label="BACK">BACK</button><div class="seg" role="tablist" aria-label="Section">${sub.map(([k,l])=>`<button type="button" role="tab" class="sb${lgTabTop(ST.tab)===k?' on':''}" aria-selected="${lgTabTop(ST.tab)===k}" data-st="${k}">${l}</button>`).join('')}</div></div>`:'';
  /* v2.71 A3: the conference picker, KEY and the sync row of a linked league sit BELOW the table (the table is what you came for); the TABLE / BRACKET switch of PLAYOFFS stays on top because it changes the view */
- const top=ST.tab==='po'&&seg?`<div class="sttool">${seg}</div>`:'',bot=`<div class="sttool stbot">${ST.tab==='po'?'':seg}${kb}</div>`;
+ const top=(ST.tab==='po'&&seg?`<div class="sttool">${seg}</div>`:'')+(inner?`<div class="sttool">${inner}</div>`:''),bot=`<div class="sttool stbot">${ST.tab==='po'?'':seg}${kb}</div>`;
  $('stand').innerHTML=`${bare}<div class="stbody">${top}${body}${bot}${key}${lnTag()}</div>`;lgFitSoon()}
 /* v3.87 (lg-std 1.11): a league with playoffs by rank, before its national field is set: the national playoff if the season ended now = the top N of the current ranking */
 function lgNatLine(L){try{const sh=S&&S.std&&S.std.shape;if(!sh||!sh.pr)return'';const P=L.po;if(P&&P.seeds&&P.seeds.length&&!(P.stage==='conf'))return'';

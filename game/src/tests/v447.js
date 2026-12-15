@@ -61,6 +61,6 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   ok(!errs.length,'19 no page errors '+errs.slice(0,2).join(' | '));await c.close()}
  /* 5. HOME sideways with the install card fits without scrolling */
  {const {c,p}=await page({width:844,height:390},'coach',true);
-  const r=await p.evaluate(async()=>{const pp=window.__pp;window.__TITLE=1;try{pp.ttlShow(true)}catch(e){}await new Promise(r=>setTimeout(r,250));const t=document.getElementById('ttl');return{inst:!!t.querySelector('.inst'),fit:t.scrollHeight<=t.clientHeight+1}});
+  const r=await p.evaluate(async()=>{const pp=window.__pp;window.__TITLE=1;try{pp.ttlShow(true)}catch(e){}await new Promise(r=>setTimeout(r,250));const t=document.getElementById('ttl');return{inst:!!t.querySelector('.inst,.hsih'),fit:t.scrollHeight<=t.clientHeight+1}});
   ok(r.inst&&r.fit,'20 HOME (844x390) fits with the install card: '+JSON.stringify(r));await c.close()}
  await b.close();console.log(fails?fails+' of '+n+' FAILED':'ALL OK ('+n+')');process.exit(fails?1:0)})();

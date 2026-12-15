@@ -43,7 +43,7 @@ const NEW='/home/claude/pp/index.html';
   await daDelete({clear:true});o.clrGame=localStorage.getItem('pixelPigskin.zz');o.clrOther=localStorage.getItem('otherKey');o.clrIdx=localStorage.getItem('pixelPigskin.idx');
   Object.assign(IO,keep);
   /* 13+ */
-  LNK.test={ad:m.ad,uid:U,email:null,name:'ME'};o.h13=hsAcctInner();
+  LNK.test={ad:m.ad,uid:U,email:null,name:'ME'};pp.HS.sin=true;o.h13=hsAcctInner();
   /* ttlSet */
   pp.ttlOff(false);let got=null;await ttlSet(async d=>{got=d},{a:1},TTL_DAYS.rep);o.exp=got.expires instanceof Date?Math.round((got.expires-Date.now())/864e5):null;
   const tries=[];await ttlSet(async d=>{tries.push('expires' in d);if('expires' in d){const e=new Error('x');e.code='permission-denied';throw e}},{a:1},90);o.tries=tries;o.off=pp.ttlOff();

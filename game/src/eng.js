@@ -22,10 +22,10 @@ function engEmit(ev,d){const f=ENG.on[ev];return f?f(d):undefined}
    The actions take effect at once, exactly when the old direct calls did: snap, throw (a receiver, or a spot x,y), juke, bullet, keep (READ OPTION), fake (fake field goal),
    gap/gapStep (the run gap), call (a kick or try choice), kick (the kick drag), kickAim (the RUSH meter starts), skip (a banner with recap lines), timeout. */
 const INP={steer:ctrl,
- snap:k=>snap(k),snapTo:ri=>{snap('pass');if(G.mode==='live'&&G.play&&ri>=0)G.play.qt=ri},   /* snapTo: a tap on a receiver snaps a pass and throws to him as soon as the QB can (v3.46) */
+ snap:k=>G&&G.dfo?false:snap(k),snapTo:ri=>{if(G&&G.dfo)return;snap('pass');if(G.mode==='live'&&G.play&&ri>=0)G.play.qt=ri},   /* snapTo: a tap on a receiver snaps a pass and throws to him as soon as the QB can (v3.46) */
 throw:(a,b)=>typeof a==='number'?throwAt(a,b):throwTo(a),juke:()=>juke(),bullet:()=>toggleBullet(),keep:()=>optTap(),fake:()=>fakeKeep(),
  gap:i=>gapTap(i),gapStep:d=>gapStep(d),
- call:c=>c==='kneel'?kneelSnap():c==='deep'?kickDeep():c==='onside'?kickOnside():c==='xp'?startKickAim('xp'):c==='two'?goForTwo():doKick(c),
+ call:c=>c==='kneel'?kneelSnap():(c==='deep'||c==='onside')?(G&&G.mode==='kickoff'?(c==='deep'?kickDeep():kickOnside()):false):(c==='xp'||c==='two')?(G&&G.mode==='patchoice'?(c==='xp'?startKickAim('xp'):goForTwo()):false):doKick(c),   /* v4.58 (shake-out #154): a kickoff choice only at the kickoff, a try choice only at the try (doKick already needs the pre-snap); INP.snap does nothing in DEFENSE ONLY */
  kick:(dx,dy)=>kickFire(dx,dy),kickAim:()=>{if(G&&G.ka)G.ka.rt=0},skip:()=>{if(G&&G.bn)G.bn.left=0},timeout:()=>engTimeout(),motion:()=>motTap()};   /* v4.48: MOTION (mo.js; key M / the button) */
 /* v3.90 stage 3: TIMEOUTS, the game half (was in p4.js). toLeft = mine left now (0 when they can't be used), toTl = seconds left in this half. engTimeout = call one before a snap:
    the run-off after my last play is given back. The screen's own guard (no sheet or screen up) is doTimeout in p4.js, which calls this. */

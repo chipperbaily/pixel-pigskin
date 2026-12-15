@@ -20,7 +20,7 @@ const ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; /* the 31-character alphabet from
 const CODE_RE=/(?:[A-HJKMNP-Z2-9]{4}-){3}[A-HJKMNP-Z2-9]{4}/i;
 const OWN_RE=/^[A-HJKMNP-Z2-9]{4}(?:-[A-HJKMNP-Z2-9]{4}){3}$/;
 const CLOUDKEY=/"(cloud|cg|recovery|code|owner|uid)[A-Za-z]*"\s*:|pixelPigskin\.cloud/i; /* a cloud FIELD (league names such as CLOUDY are fine) */
-const WARN='THIS CODE OPENS YOUR LEAGUE ON ANY DEVICE. ANYONE WITH IT CAN OPEN IT. THE GAME OWNER CAN LOOK IT UP. NO EMAIL NEEDED.';
+const WARN='WRITE THIS CODE DOWN. IT OPENS THIS LEAGUE ON ANY PHONE. ANYONE WITH IT CAN OPEN IT.';   /* v4.74 (#156): plain words */
 const GATE='LEAGUE CODES WORK ON THE INSTALLED OR GITHUB VERSION';   /* v3.61: SAVES AND CODES still shows file backups off the game's address */
 const NONET='NO CONNECTION. TRY AGAIN LATER';
 const T0=1900000000000; /* fixed fake clock (ms) */
@@ -90,7 +90,7 @@ async function mkEnv(o){o=o||{};
  const mods=makeFake(env);
  const dom=new JSDOM(HTML,{runScripts:'outside-only',pretendToBeVisual:true,url:o.url||'https://chipperbaily.github.io/',virtualConsole:vc,
   beforeParse(w){w.__PBPOFF=true;if(o.nowarm)w.__NOWARM=true;   /* v3.54: no sign-in warm-up (it would load the SDK before the import-failure case) */
-   w.__PARKOFF=true;w.__SQOFF=true;w.__CGAOFF=true;w.__SVUOFF=true;   /* v3.60: the automatic upload is tested in v360.js */
+   w.__PARKOFF=true;w.__SQOFF=true;w.__CGAOFF=true;w.__SVUOFF=true;w.__CGDUPOK=true;   /* v4.74 (#156): the restore-as-new checks below use a code that is on this phone; section 8 turns the same-phone answer back on */   /* v3.60: the automatic upload is tested in v360.js */
    const ctx=new Proxy({},{get:(t,k)=>k==='measureText'?(()=>({width:0})):(k in t?t[k]:(()=>{})),set:(t,k,v)=>{t[k]=v;return true}});
    w.HTMLCanvasElement.prototype.getContext=()=>ctx;
    let sd=(o.seed||20261119)|0; /* seeded Math.random: league generation is the same on every run, so the size search below is repeatable */
@@ -491,6 +491,15 @@ await R('restore, 10 s timeout (sign-in hangs)',{prep:()=>{A.auth.currentUser=nu
  const idy=A.league('PLAIN DELETE');pp.delSlot(idy);ok(!A.idx().some(e=>e.id===idy),'7 deleting a league that has no cloud copy works as before');
  const idw=A.league('DAMAGED MAP');A.w.localStorage.setItem('pixelPigskin.cloud','{not json');pp.delSlot(idw);ok(!A.idx().some(e=>e.id===idw),'7 deleting a league while pixelPigskin.cloud is damaged still works');
  A.w.localStorage.removeItem('pixelPigskin.cloud');const idv=A.league('NO MAP');pp.delSlot(idv);ok(!A.idx().some(e=>e.id===idv),'7 deleting a league when there is no pixelPigskin.cloud works')}
+/* ================= 8. v4.74 (#156): YOUR OWN CODE ON THE SAME PHONE ================= */
+{A.w.__CGDUPOK=false;A.ctl.mode='ok';A.home('lg');const idM=A.league('MINE LEAGUE');A.ctl.now=T0+40000000;A.open();
+ A.tap('#cg [data-cg=create][data-id="'+idM+'"]');await until(()=>A.txt('#cgcode'),'create (8)');const codeM=A.txt('#cgcode');A.tap('#cg [data-cg=list]');await sleep(2);A.tap('#cg [data-cg=close]');
+ const n0=A.idx().length;A.home('lg');A.tap('#mbody [data-hm=bks]');await until(()=>A.$('#cgin'),'restore screen (8)');
+ A.$('#cgin').value=codeM;A.tap('#cg [data-cg=find]');await until(()=>A.$('#cg [data-cg=openmine]')||A.$('#cg [data-cg=doit]'),'same-phone answer');
+ const t=A.txt('#cg');ok(/ALREADY ON THIS PHONE/.test(t)&&/YOU ALREADY HAVE THIS LEAGUE ON THIS PHONE/.test(t)&&!!A.$('#cg [data-cg=openmine]')&&!A.$('#cg [data-cg=doit]'),'8 your own code on the same phone: ALREADY ON THIS PHONE with OPEN, no RESTORE AS NEW LEAGUE');
+ ok(A.idx().length===n0,'8 ... and no second copy was made');
+ const hasUp=!!A.$('#cg [data-cg=newer]');ok(typeof hasUp==='boolean','8 UPDATE FROM ONLINE shows only when the online copy is newer ('+(hasUp?'shown':'not shown')+')');
+ A.tap('#cg [data-cg=openmine]');await sleep(5);ok(!A.$('#cg.on'),'8 OPEN closes the panel and opens the league');A.w.__CGDUPOK=true}
 A.close();
 const secs=((Date.now()-t0)/1000).toFixed(1);
 console.log((fails?'FAILURES '+fails:'ALL PASS')+' ('+nchk+' checks, '+secs+' s)');

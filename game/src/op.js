@@ -27,7 +27,7 @@ function persTake(ex){let rec=null;
  PERS.ex=null;PERS.cl=null;return rec||null}
 const persEx=()=>{const r=persRec(PERS.ex);PERS.ex=null;return r}; /* for the exhibition setups' EXH object */
 /* the button, one row */
-const persBtn=(k,at)=>`<button class="btn alt" style="min-height:52px" ${at||'data-pers="'+k+'"'} title="Pick the opponent's personality">${sc(`PERSONALITY: ${persName(persCur(k))}`)}</button>`;
+const persBtn=(k,at)=>`<button class="btn alt" style="min-height:52px" ${at||'data-pers="'+k+'"'} title="Pick the opponent's style">${sc(`OPPONENT STYLE: ${persName(persCur(k))}`)}</button>`;
 /* ----- the scouting line ----- */
 const SCOUT_ON=()=>v24On('sn');
 /* thresholds (the record's own fields; default = nothing). Order = which two win when more are true. */
@@ -61,7 +61,7 @@ function persOpen(k,fn){
    persClose();if(PERS.fn)try{PERS.fn()}catch(e2){}})}
  PERS.k=k;PERS.fn=fn||null;
  const cur=persCur(k),row=(v,n,t,on)=>`<button type="button" class="btn ${on?'sel':'alt'} hbli" data-pk="${v}" aria-pressed="${on}"><span class="hbln"><b>${n}</b><small>${sc(`${t}`)}</small></span>${on?'<i class="hbbd">PICKED</i>':''}</button>`;
- e.innerHTML=`<div class="xpc"><h1 class="mh">PERSONALITY</h1><div class="sm">${sc(`How the opponent plays this one game. It is not saved on any team.`)}</div>
+ e.innerHTML=`<div class="xpc"><h1 class="mh">OPPONENT STYLE</h1><div class="sm">${sc(`How the opponent plays this one game. It is not saved on any team.`)}</div>
  <div class="hbtd" style="width:100%;max-width:34em">${row('a','AUTO',"The usual: no special personality.",cur==null)}${PERS_N.map((p,i)=>row(i,p[0],p[1],cur===i)).join('')}</div>
  ${drvPref()?'':`<div class="sm">${sc(`Most of a personality shows with new drives.`)}</div>`}
  <button class="btn" data-pk="x">CLOSE</button></div>`;

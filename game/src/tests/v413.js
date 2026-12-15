@@ -11,6 +11,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  /* 1. from EXHIBITION */
  await p.evaluate(()=>{window.__pp.hmTab?window.__pp.hmTab('ex'):null});
  const r1=await p.evaluate(async()=>{const pp=window.__pp;try{pp.HOME.tab='ex';pp.renderHome?pp.renderHome():null}catch(e){}await new Promise(r=>setTimeout(r,100));
+  {const m=document.querySelector('[data-xh="more"][aria-expanded="false"]');if(m){m.click();await new Promise(r=>setTimeout(r,150))}}   /* v4.58: TRAINING ROOM is under MORE */
   const btn=document.querySelector('[data-trn="open"][data-from="ex"]');if(btn)btn.click();await new Promise(r=>setTimeout(r,100));return{btn:!!btn,open:!!document.getElementById('trno')}});
  ok(r1.btn&&r1.open,'1: TRAINING ROOM opens from EXHIBITION');
  await p.evaluate(()=>{document.querySelector('[data-trn="back"]').click()});

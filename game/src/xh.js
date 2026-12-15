@@ -26,8 +26,9 @@ function xhOpts(sel,cur,skip){const L=sel.L,cf=sel.cf;let h='';
  return h}
 function hmExh(){
  const sel=xhLeague();xhTeams(sel);const L=sel.L,x=XH,sv=xhSaved();
- const shN=n=>n.length>12?n.slice(0,11)+'.':n,   /* v2.71 B11: short labels so none is cut at 360 wide */
-  leagueOpts=sv.map(e=>`<option value="${e.id}" ${x.src===e.id?'selected':''}>${hmEsc(shN(e.name))} - ${/COLLEGE/.test(e.fmt)?'COLLEGE':'PRO'}</option>`).join('')
+ const shN=n=>n.length>12?n.slice(0,11)+'.':n;   /* v2.71 B11: short labels so none is cut at 360 wide */
+ const   svu=sv.filter((e,i)=>sv.findIndex(q=>q.id===e.id)===i),nmc={};svu.forEach(e=>{nmc[e.name]=(nmc[e.name]|0)+1});   /* v4.58 (#136): each league once, by its own name (the team when two share a name) */
+ const leagueOpts=svu.map(e=>`<option value="${e.id}" ${x.src===e.id?'selected':''}>${hmEsc(e.name)}${nmc[e.name]>1&&e.team?' ('+hmEsc(e.team)+')':''}</option>`).join('')
   +Object.values(LGF).map(f=>`<option value="${f.id}" ${x.src===f.id?'selected':''}>NEW ${f.id==='COL'?'COLLEGE':'PRO LEAGUE'} - ${lgN(f)} TEAMS</option>`).join('');
  const card='style="flex:none;width:100%;max-width:40em"',ed=!!sel.id,inLg=!UI.hm&&S&&sel.id===S.id;
  const tm=(i,s)=>{const t=L.teams[i];return{kind:'xh',t,away:!!s,name:t.name,role:s?'OPPONENT':'YOUR TEAM',key:x.src+':'+i,ed,who:s?'RIGHT SIDE.':'LEFT SIDE.',sub:(sel.id?L.name:'NEW LEAGUE')+' - OFF '+t.off.toFixed(1)+' DEF '+t.def.toFixed(1)}};
@@ -37,18 +38,20 @@ function hmExh(){
  <div class="row"><span class="sm" style="width:6em">${sc(`RIGHT TEAM`)}</span><select id="xhO" style="min-width:28em;max-width:100%">${xhOpts(sel,x.opp,x.me)}</select><button class="btn xs alt" data-xh="rnd">RANDOM</button></div><div class="row" style="margin-top:.9em">${persBtn('ex','data-xh="pers"')}</div>${scoutHtml(persRec(PERS.ex))}</div>
  <div class="card" ${card}><h3>GAME SETTINGS</h3><div class="row"><span class="sm">${sc(`DRIVE:`)}</span><button class="btn xs ${x.flip?'alt':'sel'}" data-xh="d0">RIGHT &gt;</button><button class="btn xs ${x.flip?'sel':'alt'}" data-xh="d1">&lt; LEFT</button><span class="sm">${sc(`QUARTER:`)}</span>${[60,90,150].map(q=>`<button class="btn xs ${x.q===q?'sel':'alt'}" data-xh="q${q}">${q}S</button>`).join('')}</div>
  <div class="row" style="margin-top:.5em"><span class="sm">${sc(`SITE:`)}</span>${[[true,'HOME'],[false,'AWAY'],[null,'NEUTRAL']].map(([v,t])=>`<button class="btn xs ${x.site===v?'sel':'alt'}" data-xh="s${v}">${t}</button>`).join('')}</div>
- <div class="row" style="margin-top:.9em"><span class="sm">${sc(`LEVEL (5 = EVEN):`)}</span><button class="btn xs alt" data-xh="dl-1">-</button><span class="sm"><b>${lvName(x.diff)}</b> <small>(${x.diff})</small></span><button class="btn xs alt" data-xh="dl1">+</button></div><div class="row" style="margin-top:.5em"><span class="sm">${sc(`DEFENSE (0 = NORMAL):`)}</span><button class="btn xs alt" data-xh="dd-1">-</button><span class="sm">${sc(`${(x.dd||0)>0?'+':''}${x.dd||0}`)}</span><button class="btn xs alt" data-xh="dd1">+</button></div></div>`:'';
- return`<div class="exs"><label class="sm" for="xhS">${sc(`LEAGUE`)}</label><select id="xhS">${leagueOpts}</select></div>
- <div class="sm exl">${sc(`${hmEsc(sel.cf.info)}`)}</div>
- ${foHtmlArrows('exh',tm(x.me,0),tm(x.opp,1))}
+ <div class="row" style="margin-top:.9em"><span class="sm">${sc(`LEVEL (5 = EVEN):`)}</span><button class="btn xs alt" data-xh="dl-1">-</button><span class="sm"><b>${lvName(x.diff)}</b> <small>(${x.diff})</small></span><button class="btn xs alt" data-xh="dl1">+</button></div><div class="row" style="margin-top:.5em"><span class="sm">${sc(`THEIR DEFENSE:`)}</span><button class="btn xs alt" data-xh="dd-1">-</button><span class="sm">${sc(`${(x.dd||0)===0?'NORMAL':((x.dd||0)>0?'+':'')+x.dd}`)}</span><button class="btn xs alt" data-xh="dd1">+</button></div></div>`:'';
+ /* v4.58 (#136): the screen is the two teams and KICK OFF; the league, rules line, camera, TRAINING ROOM, ONLINE and GAME SETTINGS are under MORE */
+ return`${foHtmlArrows('exh',tm(x.me,0),tm(x.opp,1))}
  <div class="sm exl exhint">${sc(`Tap a team to change it`)}</div>
- ${sel.id?'':'<div class="stk"><button class="btn xs alt" data-xh="reroll">NEW TEAMS</button></div>'}
+ <div class="abar" role="group" aria-label="Quick play actions"><button class="btn" data-xh="go">KICK OFF</button></div>
+ <div class="stk"><button class="btn alt exmore" data-xh="more" aria-expanded="${x.more}">${x.more?'LESS':'MORE'}</button></div>
+ ${x.more?`<div class="exs"><label class="sm" for="xhS">${sc(`LEAGUE`)}</label><select id="xhS">${leagueOpts}</select></div>
+ <div class="sm exl">${sc(`${hmEsc(sel.cf.info)}`)}</div>
+ ${sel.id?'':'<div class="stk"><button class="btn xs alt" data-xh="reroll">NEW TEAMS</button></div>'}`:''}
  ${devOn()?`<div class="row" style="width:100%;max-width:40em;justify-content:flex-start" role="group" aria-label="Play"><span class="sm">${sc(`PLAY:`)}</span><button class="btn xs ${x.play==='def'?'alt':'sel'}" data-xh="pf" aria-pressed="${x.play!=='def'}">FULL GAME</button><button class="btn xs ${x.play==='def'?'sel':'alt'}" data-xh="pd" aria-pressed="${x.play==='def'}">DEFENSE ONLY (TEST)</button></div>`:''}
  ${devOn()&&x.play==='def'?`<div class="sm exl">${sc(`You defend every snap. Test mode: no league, no stats.`)}</div><div class="row" style="width:100%;max-width:40em;justify-content:flex-start" role="group" aria-label="Auto switch"><span class="sm">${sc(`AUTO SWITCH:`)}</span><button class="btn xs ${x.dfa?'sel':'alt'}" data-xh="da1" aria-pressed="${x.dfa}">ON</button><button class="btn xs ${x.dfa?'alt':'sel'}" data-xh="da0" aria-pressed="${!x.dfa}">OFF</button><span class="sm">${sc(`AFTER THE THROW THE RING JUMPS TO THE NEAREST DEFENDER`)}</span></div>`:''}
- <div class="sm exl exnote">${sc(`${note}`)}</div>
- ${typeof bqRow==='function'?'<div class="stg">'+bqRow()+'</div>':''}<div class="stk"><button class="btn alt" data-trn="open" data-from="ex">TRAINING ROOM</button><button class="btn alt" data-xh="ol" aria-expanded="${!!(x.on||OL.pre)}">ONLINE: PLAY A FRIEND</button><button class="btn alt" data-xh="more" aria-expanded="${x.more}">${x.more?'HIDE GAME SETTINGS AND TEAM LIST':'GAME SETTINGS AND TEAM LIST'}</button></div>${more}
- ${x.on||OL.pre?olCard():''}
- <div class="abar" role="group" aria-label="Quick play actions"><button class="btn" data-xh="go">KICK OFF</button></div>${devOn()?xhSitHtml(x):''}`}
+ ${x.more?`<div class="sm exl exnote">${sc(`${note}`)}</div>
+ ${typeof bqRow==='function'?'<div class="stg">'+bqRow()+'</div>':''}<div class="stk"><button class="btn alt" data-trn="open" data-from="ex">TRAINING ROOM</button><button class="btn alt" data-xh="ol" aria-expanded="${!!(x.on||OL.pre)}">ONLINE: PLAY A FRIEND</button></div>${more}`:''}
+ ${x.on||OL.pre?olCard():''}${devOn()?xhSitHtml(x):''}`}
 /* build the throwaway league save the game will run on */
 function xhBuild(){
  const sel=xhLeague();xhTeams(sel);let s;
@@ -66,12 +69,17 @@ const xhQsDone=()=>{try{return lsGet(QS_KEY)==='1'}catch(e){return true}};
 const xhQsPulse=()=>{try{return !xhQsDone()&&rdVis().length===0}catch(e){return false}}; /* a device with saves never pulses; v2.51: nor while the title screen is up (its QUICK GAME is the quick start there) */
 function xhQuick(){try{lsSet(QS_KEY,'1')}catch(e){}USG.q=1;   /* v3.50: usage counts it as a quick game */
  XH.me=null;XH.opp=null;xhGo(true)}
+const XQ_DE=45;   /* v4.69 (#153): the colour gap QUICK PLAY's opponent must have from your jersey */
 function xhGo(full){
  let s;try{s=xhBuild()}catch(e){s=null}
  if(!s)return;
- const L=s.lg,o=L.teams[XH.opp];
+ const L=s.lg;let wl=false;
+ if(full){try{const mt=L.teams[XH.me],mj=(lgUni(mt)||defaultUni(mt.col)).jersey.main,cand=L.teams.map((t,i)=>[i,i===XH.me?-1:jClose(mj,(lgUni(t)||defaultUni(t.col,true)).jersey.main)]).filter(x=>x[0]!==XH.me),far=cand.filter(x=>x[1]>=XQ_DE);   /* v4.69 (#153): QUICK PLAY's random opponent looks clearly different (delta E 45+ as worn); else it wears its white look */
+  if(far.length)XH.opp=far[Math.floor(Math.random()*far.length)][0];else{cand.sort((x,y)=>y[1]-x[1]);if(cand.length)XH.opp=cand[0][0];wl=true}}catch(e){}}
+ const o=L.teams[XH.opp];
  XH.prev=S;S=s;resetSprites();
  EXH={o:{name:o.name,off:o.off,def:o.def,col:o.col,uni:lgUni(o),id:o.id},home:XH.site,psty:persEx()};
+ if(wl){try{const w=whiteLook(o,EXH.o.uni||defaultUni(o.col,true),o.col);if(w)EXH.o.uni=w}catch(e){}}
  if(!full&&XH.play==='def'&&devOn())dfoStart(XH.dfa);else startGame()} /* v2.58: PLAY: DEFENSE ONLY (TEST) */
 /* back to the home screen's EXHIBITION tab with the real league (if any) loaded again */
 function xhLeave(){if(S&&S.sbx){S=XH.prev;XH.prev=null}ctrl.down=false;fx=[];G=null;EXH=null;HOME.tab='ex';HOME.del=null;XH.cache={};resetSprites();renderHome();show(UI.hm||!S?'menu':'xex')}

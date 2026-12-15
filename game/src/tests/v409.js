@@ -24,8 +24,8 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
   const opt=(def)=>{setup('STICK NOD',def);const rc=G.recs[2];pp.snap('pass');let t=0;while(G.mode==='live'&&t<2.4&&G.play.phase==='back'){pp.update(.03);t+=.03}return{br:rc.optBr,route:rc.route}};
   o.optZ=opt('c3');o.optM=opt('c1');o.optC=opt('c0');
   /* C: automatic HOT on 0 BLITZ, none on a 4-man COVER 3 */
-  const hot=(def,nm)=>{setup(nm,def);G.def=D(def);G.look=G.def;pp.alignDef();pp.snap('pass');const P=G.play;const i=P.hotI;return{i,hot:i!=null&&G.recs[i].hot===1,rush:G.rush.length}};
-  o.hot0=hot('c0','CORNER POST');o.hot3=hot('c3','CORNER POST');
+  const hot=(def,nm)=>{setup(nm,def);G.def=D(def);G.look=G.def;pp.alignDef();pp.snap('pass');const P=G.play;const i=P.hotI;return{i,hot:i!=null&&G.recs[i].hot===1,rush:G.rush.length,blk:5+G.recs.filter(r=>r.route==='block').length,rbIn:!!G.recs[3].crel}};
+  o.hot0=hot('gl62','CORNER POST');o.hot3=hot('c3','CORNER POST');o.hotC0=hot('c0','CORNER POST');   /* v4.65: 0 BLITZ now has the RB picking up the 6th rusher (automatic check-release, #162), so 6 v 6 needs no HOT; GOAL LINE 6-2 (six linemen, nobody for the RB to pick up) still sends 6 at 5 blockers */
   /* D: CHECK */
   setup('CORNER POST','c3');const f0=G.flip,y0=G.recs[0].y;o.can=pp.ckCan();pp.ckDo('flip');o.flip=[G.flip!==f0,Math.abs(G.recs[0].y-y0)>5];pp.ckDo('run');o.run=!!(G.rn&&G.rn.k==='dive');pp.ckDo('run');o.unrun=!G.rn;
   pp.ckDo('hot');const hi=pp.orsHotIdx();o.hotPre=hi>=0&&G.recs[hi].hot===1;pp.ckDo('hot');o.hotOff=hi>=0&&G.recs[hi].hot!==1;pp.ckDo('back');o.back=G.flip===f0&&!G.ckRun&&!G.ckHot;
@@ -38,7 +38,8 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
  ok(r.curlZ.every(q=>!q.man)&&r.curlZ.every(q=>q.sit)&&mv>=1,'2: a curl vs COVER 3 settles ('+r.curlZ.filter(q=>q.sit).length+' of 6) and moves off its drawn end in '+mv+': '+r.curlZ.map(q=>q.drawn+'>'+q.end).join(' '));
  ok(r.curlM.man&&!r.curlM.sit,'3: vs COVER 1 (man) the curl stays as drawn');
  ok(r.optZ.br==='sit'&&['out','in','hitch'].includes(r.optM.br)&&r.optM.br!=='sit','4: the OPTION route: vs COVER 3 '+r.optZ.br+', vs COVER 1 '+r.optM.br+', vs 0 BLITZ '+r.optC.br);
- ok(r.hot0.hot&&r.hot0.rush>5&&r.hot3.i==null,'5: automatic HOT: 0 BLITZ ('+r.hot0.rush+' rushers) converts receiver '+r.hot0.i+' (orange); COVER 3 ('+r.hot3.rush+') none');
+ ok(r.hot0.hot&&r.hot0.rush>r.hot0.blk&&r.hot3.i==null,'5: automatic HOT: GOAL LINE 6-2 ('+r.hot0.rush+' rushers v '+r.hot0.blk+' blockers) converts receiver '+r.hot0.i+' (orange); COVER 3 ('+r.hot3.rush+') none');
+ ok(r.hotC0.rbIn&&r.hotC0.rush<=r.hotC0.blk&&r.hotC0.i==null,'5b: 0 BLITZ: the RB stays in ('+r.hotC0.rush+' rushers v '+r.hotC0.blk+' blockers), so no HOT is needed (v4.65 check-release)');
  ok(r.can&&r.flip[0]&&r.flip[1]&&r.run&&r.unrun&&r.hotPre&&r.hotOff&&r.back&&r.reset,'6: CHECK: FLIP mirrors, RUN plays DIVE and back, HOT converts and undoes, BACK restores, and a new down resets ('+JSON.stringify([r.can,r.flip,r.run,r.unrun,r.hotPre,r.hotOff,r.back,r.reset])+')');
  ok(r.btn,'7: the CHECK button shows pre-snap');
  ok(!errs.length,'8: no page errors '+errs.slice(0,2).join(' | '));

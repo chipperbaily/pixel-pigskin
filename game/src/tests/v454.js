@@ -56,7 +56,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
    o.q=[...g.querySelectorAll('[data-q]')].map(x=>x.textContent).join('|');o.pro=!!g.querySelector('.lvnm b, .lvline');
    pp.hsSetTab('call');await W(200);const ofx=g.querySelector('[data-sk="ofx"]');o.ofxI=!!(ofx&&ofx.querySelector('.stI'));return o});
   ok(!r.menu,'14a no UPRIGHT PLAY TURNS on the menus');
-  ok(r.up&&r.rot&&r.flip===-1&&r.auto===1,'14b UPRIGHT PLAY TURNS in SETTINGS > DEVICE works: '+JSON.stringify([r.up,r.rot,r.flip,r.auto]));
+  ok(!r.up,'14b v4.69 (#153): no UPRIGHT PLAY in SETTINGS > DEVICE (the mode is gone) '+JSON.stringify([r.up,r.rot]));
   ok(r.lgCrow&&r.lgI===3,'15a LEAGUE rows use the label / (i) / controls layout, LEVEL, QUARTER, DRIVE have an (i): '+r.lgI);
   ok(r.q==='60 s|90 s|150 s'&&!r.pro,'15b no pixel numbers or PRO: line: '+r.q);
   ok(r.ofxI,'17 the offense playbook row has its (i)');

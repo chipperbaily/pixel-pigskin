@@ -40,10 +40,10 @@ const NEW='/home/claude/pp/index.html',W='/home/claude/pp/welcome.html';
  ok(/FRERR=0\}catch\(e\)\{[^}]*if\(\+\+FRERR>=FRERR_MAX\)crFatal/.test(src)&&/const FRERR_MAX=30/.test(src),'7: the frame resets its failure count on a good frame and shows the crash screen after 30 failures in a row');
  /* 8. install card */
  const inst=await p.evaluate(async()=>{const pp=window.__pp,o={};localStorage.removeItem('pixelPigskin.instcard');
-  o.off=pp.instCardHtml();window.__INST=1;pp.ttlShow(true);await new Promise(r=>setTimeout(r,100));const card=document.querySelector('#ttl .inst');o.card=!!card;o.how=!!(card&&card.querySelector('a[href="welcome.html#install"]'));
+  o.off=pp.instCardHtml();window.__INST=1;pp.ttlShow(true);await new Promise(r=>setTimeout(r,100));const card=document.querySelector('#ttl .hsih');o.card=!!card;o.how=!!(card&&card.querySelector('a[href="welcome.html#install"]'));   /* v4.58 (#136): a one-line hint */
   o.vis=card?card.getBoundingClientRect().height>20:false;card&&card.querySelector('[data-inst="no"]').click();await new Promise(r=>setTimeout(r,50));
-  o.gone=!document.querySelector('.inst');o.key=localStorage.getItem('pixelPigskin.instcard');pp.ttlShow(true);await new Promise(r=>setTimeout(r,50));o.again=!!document.querySelector('#ttl .inst');window.__INST=0;return o});
- ok(inst.off===''&&inst.card&&inst.how&&inst.vis&&inst.gone&&inst.key==='1'&&!inst.again,'8: the install card shows once in a browser tab (HOW TO INSTALL), NOT NOW closes it for good, and never on a local page');
+  o.gone=!document.querySelector('.inst,.hsih');o.key=localStorage.getItem('pixelPigskin.instcard');pp.ttlShow(true);await new Promise(r=>setTimeout(r,50));o.again=!!document.querySelector('#ttl .inst,#ttl .hsih');window.__INST=0;return o});
+ ok(inst.off===''&&inst.card&&inst.how&&inst.vis&&inst.gone&&inst.key==='1'&&!inst.again,'8: the install hint shows in a browser tab (How to install), x closes it for good, and never on a local page');
  /* 9. CHECK */
  const ck=await p.evaluate(async()=>{const pp=window.__pp,o={};const d=()=>getComputedStyle(document.getElementById('bChk')).display;
   pp.newFranchise('CK',0);pp.openExh();document.querySelector('[data-ex="go"]').click();await new Promise(r=>setTimeout(r,150));o.kick=pp.G().mode+':'+d();

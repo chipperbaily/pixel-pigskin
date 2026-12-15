@@ -111,7 +111,7 @@ function endPlay(kind,x){
  let stop=false,gain=0,title;
  if(kind==='sack')engEmit('SACK',{x}); /* v2.49 */
  if(kind==='incomplete'){stop=true;title='INCOMPLETE'}
- else{gain=Math.round(x-l);if(kind==='oob')stop=true}
+ else{gain=Math.round(x-l);if(kind==='oob')stop=true;if(l+gain>=100)gain=99-l}   /* v4.57 (inv.js R2, foundation #139): a runner down short of the goal line (x 99.5-99.99) rounded to a spot ON the goal line (first and goal at 100, fd = los); he is down at the 1 */
  const nl=l+gain;
  engEmit('PLAY_END',{kind,gain,x,yds:gain,run:p.type==='run',qx:G.qb.x,qy:G.qb.y,ry:(rn?rn.y:20+BD())});   /* v4.18: one new pop at most, and the crowd groans a sack */
  if(gain>=20&&kind!=='incomplete')engEmit('BIG_PLAY',{yds:gain}); /* v2.49: a 20+ yard play */

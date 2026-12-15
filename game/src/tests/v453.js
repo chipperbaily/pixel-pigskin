@@ -3,7 +3,7 @@
    timeout note; coach's note keeps defense names in caps. usage: node v453.js */
 const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
- const page=async(vp,theme,inst)=>{const c=await b.newContext({viewport:vp});await c.addInitScript(([t,i])=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','coach');localStorage.setItem('pixelPigskin.theme',JSON.stringify({v:1,t}));if(i)window.__INST=1},[theme,inst]);
+ const page=async(vp,theme,inst)=>{const c=await b.newContext({viewport:vp});await c.addInitScript(([t,i])=>{window.__TAPHOLDOFF=false;localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','coach');localStorage.setItem('pixelPigskin.theme',JSON.stringify({v:1,t}));if(i)window.__INST=1},[theme,inst]);
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);return{c,p,errs}};
  {const {c,p,errs}=await page({width:844,height:390},'light');
   const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms)),o={};pp.newFranchise('DW',0);pp.openExh();document.querySelector('[data-ex="go"]').click();

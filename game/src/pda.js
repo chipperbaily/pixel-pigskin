@@ -162,7 +162,7 @@ function usgUp(kind,cost,before,after){usgEdit(o=>{const k=String(kind).slice(0,
 function usgSlant(){try{if(G&&!G.tut&&G.slant)usgEdit(o=>{const r=o.sl||(o.sl={n:0,m:0});r.n++;if(G.dfo)r.m++})}catch(e){}}   /* v3.76: slants called (MINE = mine in DEFENSE ONLY) */
 function usgSnapOwn(){try{if(G&&!G.dfo&&!G.tut&&G.rn&&G.play&&(G.play.type==='run'||G.play.type==='pass'&&G.rn.k==='draw'))usgEdit(o=>{const r=o.rg||(o.rg={n:0,g:0});r.n++;if(G.rn.g!=null)r.g++});   /* v3.69: run snaps, and how many had a gap picked */
  const cp=REC_CP;if(!cp||!G||G.dfo||G.tut)return;const own=pbMine(cp);usgEdit(o=>usgInc(o.pb,own?'own':'lib'))}catch(e){}}
-try{addEventListener('keydown',()=>{USG.ctl='keyboard'},true);addEventListener('pointerdown',e=>{USG.ctl=e.pointerType==='mouse'?'mouse':'touch'},true);addEventListener('gamepadconnected',()=>{USG.ctl='gamepad'})}catch(e){}
+try{addEventListener('keydown',e=>{if(e.isTrusted)USG.ctl='keyboard'},true);addEventListener('pointerdown',e=>{USG.ctl=e.pointerType==='mouse'?'mouse':'touch'},true);0/* v4.71 (#147): USG.ctl='gamepad' is set on a real button press (gp.js), not on connect */}catch(e){}
 try{usgEdit(o=>usgInc(o.ses,'open'))}catch(e){}
 /* ERRORS: message, file:line, version, count; the 20 most frequent, messages cut to 200 characters */
 function errNote(m){try{const k=String(m||'?').slice(0,200)+' v'+APP_VERSION;   /* m comes cleaned from errPush (p1.js): codes and URLs out, (line:col) added */

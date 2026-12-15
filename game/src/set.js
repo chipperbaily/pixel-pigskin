@@ -50,13 +50,13 @@ const SET_REG=[
  {id:'airecap',key:'pixelPigskin.airecap',label:'AI RECAPS',cat:'play',order:7,type:'toggle',def:1,enc:'on1',kind:'device',row:()=>v24Row('ar')},
  {id:'coach',key:'pixelPigskin.coach',label:"COACH'S NOTES",cat:'play',order:8,type:'toggle',def:1,enc:'on1',kind:'device',row:()=>v24Row('cn')},
  /* PLAY CALLING */
- {id:'calltab',key:'pixelPigskin.calltab',label:'CALL SHEET',cat:'call',order:1,type:'choice',opts:['STARTER','ALL'],def:'ALL',enc:'calltab',kind:'device',row:()=>ctRow()},
+ {id:'calltab',key:'pixelPigskin.calltab',label:'CALL SHEET',cat:'call',order:1,type:'choice',opts:['STARTER','ALL'],def:'ALL',enc:'calltab',kind:'device',if:()=>false,row:()=>ctRow()},   /* v4.57 (#135): STARTER / ALL PLAYS removed: SIMPLE is the starter list (the row is gone; the key stays readable) */
  {id:'defcall',key:'pixelPigskin.defcall',label:'CALL YOUR DEFENSE',cat:'call',order:2,type:'toggle',def:0,enc:'on1',kind:'device',cas:'dc',row:()=>dcRow()},
  {id:'dfx',key:'S.dfx',label:'DEFENSE PLAYBOOK',cat:'call',order:3,type:'choice',opts:['basic','advanced'],def:'basic',kind:'save',cas:'dfx',if:()=>!!S,row:()=>dfxRow()},
- {id:'ofx',key:'S.ofx',label:'OFFENSE PLAYBOOK',cat:'call',order:4,type:'choice',opts:['SIMPLE','BASIC','ADVANCED'],def:'SIMPLE',kind:'save',if:()=>!!S,row:()=>ofxRow()},
+ {id:'ofx',key:'S.ofx',label:'OFFENSE PLAYBOOK',cat:'call',order:4,type:'choice',opts:['SIMPLE','BASIC','ADVANCED'],def:'SIMPLE',kind:'save',if:()=>!!S&&lvStd(),row:()=>ofxRow()},   /* v4.57: no playbook levels in CASUAL */
  {id:'rdp',key:null,label:'DEFAULT PLAYBOOK',cat:'call',order:5,type:'action',kind:'action',if:()=>!!S,row:()=>rdRow()},
  {id:'dcall',key:'S.dcall',label:'DEFAULT CALL',cat:'call',order:6,type:'choice',opts:['SUGGESTED','RANDOM','KEEP'],def:'SUGGESTED',kind:'save',cas:'dcall',if:()=>!!S,row:()=>dcallRow()},
- {id:'readorder',key:'pixelPigskin.readorder',label:'SHOW READ ORDER',cat:'call',order:7,type:'toggle',def:1,enc:'on1',kind:'device',row:()=>v24Row('ro')},
+ {id:'readorder',key:'pixelPigskin.readorder',label:'SHOW READ ORDER',cat:'call',order:7,type:'toggle',def:1,enc:'on1',kind:'device',if:()=>lvCoach(),row:()=>v24Row('ro')},   /* v4.57: COACH only */
  {id:'scouting',key:'pixelPigskin.scouting',label:'SCOUTING NOTE',cat:'call',order:8,type:'toggle',def:1,enc:'on1',kind:'device',cas:'sn',row:()=>v24Row('sn')},
  /* SCREEN */
  {id:'pres',key:'pixelPigskin.pres',label:'PRESENTATION',cat:'scr',order:1,type:'choice',opts:['full','quick','custom'],def:'full',enc:'str',kind:'device',row:()=>presRow(),note:'CASUAL sees FULL / QUICK only. Missing: CUSTOM when SHOW, NIGHT GAMES, PLAY CAM or HIGHLIGHTS was off, else FULL (hp.js presMode).'},
@@ -79,7 +79,7 @@ const SET_REG=[
  {id:'silent',key:'pixelPigskin.silent',label:'PLAY SOUND ON SILENT',cat:'snd',order:5,type:'toggle',def:0,enc:'is1',kind:'device',row:()=>silRow()},
  {id:'buzz',key:'pixelPigskin.buzz',label:'BUZZ',cat:'snd',order:6,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>bzRow()},
  /* DEVICE */
- {id:'upright',key:'pixelPigskin.upright',label:'UPRIGHT PLAY',cat:'dev',order:1,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>upRow()},
+ {id:'upright',key:'pixelPigskin.upright',label:'UPRIGHT PLAY',cat:'dev',order:1,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>upRow(),if:()=>false},
  {id:'rot',key:'pixelPigskin.rot',label:'UPRIGHT PLAY TURNS',cat:'dev',order:1.1,type:'choice',opts:['1','-1'],def:'1',enc:'str',kind:'device',in:'upright',note:'AUTO / FLIP: which way the field turns with the phone upright (v4.54: only here, under UPRIGHT PLAY).'},
  {id:'zoomlock',key:'pixelPigskin.zoomlock',label:'ZOOM LOCK',cat:'dev',order:2,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>zlRow()},
  {id:'fbk',key:'pixelPigskin.fbk',label:'FEEDBACK BUTTON',cat:'dev',order:3,type:'toggle',def:0,enc:'is1',kind:'device',row:()=>fbRow()},

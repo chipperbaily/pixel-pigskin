@@ -1,0 +1,57 @@
+/* v4.68 (#149) SCREENSHOT CHECK: keeps the look from drifting. usage: node look.js [--approve [screen ...]] [index.html]
+   Walks a fixed list of screens on fixed data (seeded random, a fixed clock, animations and transitions off) at 844x390 and 1180x820 in the
+   dark theme (HOME and Settings in light too), and compares each picture with its approved one in tests/look-ok/. A screen that differs by more
+   than LOOK_TOL (0.3% of its pixels) is listed, with a side-by-side (approved | now | difference) in tests/look-diff/. It never fails a run
+   (exit 0): the release report lists the changes and the owner, or the job that changed them, approves the new pictures:
+   node look.js --approve            approves every screen;   node look.js --approve hub-844 home-light-844   approves those.
+   Needs pngjs and pixelmatch (npm install --no-save pngjs pixelmatch@5 in /tmp/nm). */
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{PNG}=require('pngjs'),pixelmatch=require('pixelmatch');
+const args=process.argv.slice(2),APPROVE=args.includes('--approve'),IDX=args.find(a=>/\.html$/.test(a))||'/home/claude/pp/index.html';
+const ONLY=APPROVE?args.filter(a=>a!=='--approve'&&!/\.html$/.test(a)):[];
+const OK=path.join(__dirname,'look-ok'),DIFF=path.join(__dirname,'look-diff'),TOL=+(process.env.LOOK_TOL||0.003);
+fs.mkdirSync(OK,{recursive:true});fs.rmSync(DIFF,{recursive:true,force:true});fs.mkdirSync(DIFF,{recursive:true});
+/* the screens: [name, style, theme, steps in the page] */
+const LG="const d=pp.stdDraft('LOOK LEAGUE',undefined,false);pp.stdNew(d,1);window.__id=pp.S().id;";
+const GAME="pp.xhQuick();await W(300);for(let g=0;g<80&&pp.G().mode!=='presnap';g++){if(pp.G().mode==='kickoff')pp.kickDeep();await W(100)}";
+const SCREENS=[
+ ['home','casual','dark','pp.ttlShow(true)'],['home-light','casual','light','pp.ttlShow(true)'],
+ ['home-save','coach','dark',LG+'pp.saveNow();pp.ttlShow(true)'],
+ ['hub','coach','dark',LG+'pp.hmPlay(window.__id)'],
+ ['standings','coach','dark',LG+'pp.hmPlay(window.__id);document.querySelector(\'#hub [data-go="stand"]\').click()'],
+ ['schedule','coach','dark',LG+'pp.hmPlay(window.__id);document.querySelector(\'#hub [data-go="stand"]\').click();await W(150);document.querySelector(\'[data-shs="sc"]\').click()'],
+ ['playoffs','coach','dark',LG+'pp.hmPlay(window.__id);document.querySelector(\'#hub [data-go="stand"]\').click();await W(150);document.querySelector(\'[data-shs="po"]\').click()'],
+ ['roster','coach','dark',LG+'pp.hmPlay(window.__id);document.querySelector(\'#hub [data-go="ros"]\').click()'],
+ ['upgrades','coach','dark',LG+'pp.hmPlay(window.__id);document.querySelector(\'#hub [data-go="up"]\').click()'],
+ ['book','coach','dark',LG+'pp.hmPlay(window.__id);document.querySelector(\'#hub [data-go="book"]\').click()'],
+ ['settings-casual','casual','dark','pp.openSet()'],['settings-casual-light','casual','light','pp.openSet()'],
+ ['settings-coach','coach','dark',LG+'pp.hmPlay(window.__id);pp.openSet()'],
+ ['howto','coach','dark','pp.openHelp()'],['training','coach','dark','pp.trnOpen()'],
+ ['quickplay-setup','coach','dark',LG+'pp.hmPlay(window.__id);pp.openExh()'],
+ ['presnap','coach','dark',GAME],
+ ['calls-simple','standard','dark',GAME+"pp.ofxSet('SIMPLE');pp.openCalls()"],
+ ['calls-basic','standard','dark',GAME+"pp.ofxSet('BASIC');pp.openCalls()"],
+ ['calls-advanced','coach','dark',GAME+"pp.ofxSet('ADVANCED');pp.openCalls()"],
+ ['defense-pick','coach','dark',GAME+'pp.dcAsk(null)'],
+ ['stats-empty','coach','dark',LG+"pp.hmPlay(window.__id);pp.glOpen?pp.glOpen():0"],
+];
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--font-render-hinting=none','--disable-gpu']});const res=[],t0=Date.now();
+ for(const vp of[{width:844,height:390},{width:1180,height:820}])for(const[nm,sty,th,steps]of SCREENS){const id=nm+'-'+vp.width;
+  const c=await b.newContext({viewport:vp,deviceScaleFactor:1,reducedMotion:'reduce'});
+  await c.addInitScript(([sty,th])=>{try{localStorage.clear()}catch(e){}localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style',sty);localStorage.setItem('pixelPigskin.theme',th);localStorage.setItem('pixelPigskin.sound','0');
+   let k=20261214;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296};const T=Date.UTC(2026,11,14,23,0,0);let dn=0;const D=Date;
+   window.Date=class extends D{constructor(...a){if(a.length)super(...a);else super(T+dn)}static now(){return T+dn}};window.__INST=1;
+   document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';document.head.appendChild(s)})},[sty,th]);
+  const p=await c.newPage();let err='';try{await p.goto('file://'+IDX);await p.waitForFunction(()=>window.__pp,null,{timeout:30000});
+   await p.evaluate(`(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms));${steps};await W(450)})()`);await p.waitForTimeout(250)}catch(e){err=String(e.message||e).slice(0,100)}
+  const buf=await p.screenshot();await c.close();const okf=path.join(OK,id+'.png');
+  if(APPROVE&&(!ONLY.length||ONLY.includes(id)||ONLY.includes(nm))){fs.writeFileSync(okf,buf);res.push([id,'approved',0,err]);continue}
+  if(!fs.existsSync(okf)){res.push([id,'new (no approved picture yet)',1,err]);fs.writeFileSync(path.join(DIFF,id+'-new.png'),buf);continue}
+  const A=PNG.sync.read(fs.readFileSync(okf)),B=PNG.sync.read(buf);
+  if(A.width!==B.width||A.height!==B.height){res.push([id,'size changed',1,err]);continue}
+  const D=new PNG({width:A.width,height:A.height}),n=pixelmatch(A.data,B.data,D.data,A.width,A.height,{threshold:.1}),fr=n/(A.width*A.height);
+  if(fr>TOL){const S=new PNG({width:A.width*3,height:A.height});for(let y=0;y<A.height;y++)for(const[img,ox]of[[A,0],[B,A.width],[D,A.width*2]])img.data.copy(S.data,(y*S.width+ox)*4,y*A.width*4,(y+1)*A.width*4);
+   fs.writeFileSync(path.join(DIFF,id+'.png'),PNG.sync.write(S));res.push([id,'CHANGED '+(fr*100).toFixed(2)+'% of pixels',1,err])}
+  else res.push([id,'same',0,err])}
+ await b.close();
+ for(const[id,st,ch,err]of res)console.log((ch?'LOOK ':'ok   ')+id+': '+st+(err?'  (step error: '+err+')':''));
+ const nch=res.filter(r=>r[2]).length;console.log(APPROVE?'LOOK: approved '+res.filter(r=>r[1]==='approved').length+' pictures in '+Math.round((Date.now()-t0)/1000)+' s':'LOOK: '+res.length+' screens in '+Math.round((Date.now()-t0)/1000)+' s, '+(nch?nch+' changed (side-by-sides in tests/look-diff/; approve with node look.js --approve <screen>)':'none changed'));process.exit(0)})();

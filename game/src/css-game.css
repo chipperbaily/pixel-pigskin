@@ -76,7 +76,7 @@
 #bMot{position:absolute;bottom:calc(var(--pb) + 14px + 100px*var(--kb));width:calc(110px*var(--kb));height:calc(40px*var(--kb));min-height:0;padding:0;font-size:calc(15px*var(--kb));font-family:'Atk',sans-serif;font-weight:700;z-index:6}
 #bMot.l{left:calc(var(--pl) + 8px)}#bMot.r{right:calc(var(--pr) + 8px)}#bMot.hide{display:none}
 body.pzon #bMot,body.hpon #bMot,body.rplon #bMot{display:none!important}
-body:has(#gpl.on,#pcs.on,#dcs.on) :is(#bMot,#bChk,#ckm,#hstrip){display:none!important}   /* v4.53 (#126 2): MOTION, CHECK and the last-call pills never draw over the PLAYS / CALL A PLAY / CALL YOUR DEFENSE sheets */   /* v4.11: CHECK was missing its hide rule (v4.09): it showed on every game screen */
+body:has(#gpl.on,#pcs.on,#dcs.on,#gpz.on,#pzs.on,.pdw) :is(#bMot,#bChk,#ckm,#hstrip,#bPlay,#bRpl,#bTo,#bFlag,#cc,#trnt){display:none!important}   /* v4.59 (#137): ONE rule: nothing on the field HUD (strip, MOTION, CHECK, CALL PLAY, REPLAY, TIMEOUT, FEEDBACK, the call tag) draws while any sheet or dialog is open; mq.js TIPs ask sheetOpen() */   /* v4.53 (#126 2): MOTION, CHECK and the last-call pills never draw over the PLAYS / CALL A PLAY / CALL YOUR DEFENSE sheets */   /* v4.11: CHECK was missing its hide rule (v4.09): it showed on every game screen */
 .shb{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:calc(var(--pt) + 8px) calc(var(--pr) + 8px) calc(var(--pb) + 8px) calc(var(--pl) + 8px)}
 .shb.on{display:flex}
 .shp{background:rgba(8,13,28,.93);border:3px solid var(--y);padding:calc(12px*var(--k));display:flex;flex-direction:column;gap:max(8px,calc(8px*var(--k)));min-width:calc(220px*var(--k));max-height:100%;overflow:auto;color:#fff}

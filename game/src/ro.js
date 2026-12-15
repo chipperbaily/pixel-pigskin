@@ -10,7 +10,7 @@ const RO_W={CORNER:'corner',POST:'post',POSTS:'post',CURL:'curl',COMEBACK:'comeb
  SEAM:'seam',SEAMS:'seam',CROSS:'in',CROSSERS:'in',DIG:'in',DRIVE:'in',SHALLOW:'in',MESH:'in',FLAT:'flat',FLARE:'flat',FLOOD:'out',SAIL:'out',SMASH:'corner',FADE:'go',VERTS:'go',GO:'go',
  WHEEL:'wheel',STICK:'hitch',SPACING:'hitch',OPTION:'opt',SLUGGO:'sluggo',STUTTER:'stgo',UP:'outup'};   /* v4.18: the double moves */   /* v4.09: STICK and SPACING also match an OPTION route (below) */
 const roTier=s=>{const t=s.t,d=s.d||0;if(t==='go'||t==='sluggo'||t==='stgo'||t==='outup'||t==='post'||t==='corner'||t==='wheel'||d>=16)return 2;if(t==='hitch'||t==='slant'||t==='flat'||((t==='in'||t==='out'||t==='opt')&&d<=6))return 0;return 1};
-const roOn=()=>{try{return v24On('ro')}catch(e){return true}};
+const roOn=()=>{try{return lvCoach()&&v24On('ro')}catch(e){return true}};   /* v4.57 (#135): read-order badges are COACH only */
 function readOrder(pl){try{
  if(!pl||!Array.isArray(pl.p)||pl.run)return null;
  const R=pl.p.map((s,i)=>({s,i})).filter(o=>o.s&&o.s.t&&o.s.t!=='block'&&o.s.t!=='run');if(!R.length)return null;

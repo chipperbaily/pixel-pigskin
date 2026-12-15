@@ -1,0 +1,15 @@
+{
+ "made": "2026-12-14",
+ "from": {
+  "sizeKB": 2600,
+  "engineKB": 671,
+  "startMs": 1007,
+  "frameMs": 16.8,
+  "over25": 0.3,
+  "frames": 599,
+  "errors": 0
+ },
+ "sizeKB": 2861,
+ "startMs": 1108,
+ "frameMs": 18.5
+}

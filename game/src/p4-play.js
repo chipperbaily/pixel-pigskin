@@ -250,7 +250,7 @@ function drawScene(){
  for(const e of G.ol)all.push([e,mc.c,mc.d]);all.push([G.qb,mc.c,mc.d]);
  const air=p&&(p.phase==='back'||p.phase==='air');
  const showN=!G.dfo&&(air||G.mode==='presnap');
- G.recs.forEach((r,i)=>{const o={};if(showN){o.n=r.n;o.nc=RCG[i]}
+ G.recs.forEach((r,i)=>{const o={};if(showN){const gl=typeof gpLabel==='function'?gpLabel(i):null;o.n=gl?gl[0]:r.n;o.nc=gl?gl[1]:RCG[i]}   /* v4.71 (#147): controller button letters over the receivers */
   if(air&&!G.dfo){let dd=99;for(const d of G.defs)dd=Math.min(dd,dst(d,r));o.ring=dd>3?'#4ee08a':dd>1.8?'#ffd400':'#ff6b6b'}
   if(p&&p.runner===r&&p.phase==='run')o.ring='#fff';all.push([r,mc.c,mc.d,o])});
  for(const d of G.defs)all.push([d,oc.c,oc.d,p&&p.ret&&p.ret.car===d&&p.phase==='ret'?{ring:'#ff6b6b'}:undefined]);
@@ -270,8 +270,8 @@ function drawScene(){
 let OVR=0;
 function drawOverlay(){
  HNX=[];OVR=0;try{recDraw()}catch(e){}
- if(G.mode==='kickoff'){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('KICKOFF',W/2,150,16,'#ffd400','center');txt('Kick deep = their ball at the 25   -   onside = one chance at your 46',W/2,180,7,'#b8c4dc','center')}
- if(G.mode==='patchoice'&&!GPL.on){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('Extra point or two?',W/2,150,16,'#ffd400','center');txt('Kick = +1 (you aim the kick)   -   go for 2 = one play from the 2',W/2,180,7,'#b8c4dc','center')}   /* v4.40 (#98 5): not while the PLAYS sheet asks the same question */
+ if(G.mode==='kickoff'){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('KICKOFF',W/2,150,16,'#ffd400','center');txt('Kick deep = their ball at the 25   -   onside = one chance at your 46',W/2,180,7,'#b8c4dc','center');txt('TAP TO CHOOSE',W/2,198,7,'#ffd400','center')}   /* v4.73 (#155): a tap anywhere opens the choice */
+ if(G.mode==='patchoice'&&!GPL.on){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('Extra point or two?',W/2,150,16,'#ffd400','center');txt('Kick = +1'+(kicksAuto()?'':' (you aim the kick)')+'   -   go for 2 = one play from the 2',W/2,180,7,'#b8c4dc','center');txt('TAP TO CHOOSE',W/2,198,7,'#ffd400','center')}   /* v4.73 (#155): '(you aim the kick)' only with KICKS AIM */   /* v4.40 (#98 5): not while the PLAYS sheet asks the same question */
  const p=G.play;let h='',hs=0;const yb=GMD?FB-6-GI.b:FB-6;let ys=GMD?[yb,FT+22]:[FB+16,FB-6,FT+22]; /* v1.79: every field tip fades with use (see hp.js) and picks a line that is clear of the QB, the receivers and the ball */
  if(G.dfo){if(G.mode==='presnap'){h=['Tap a defender to steer him. Hold a finger down to run him.','TAP A DEFENDER TO STEER HIM'];hs=1;ys=[yb,FT+22]}}
  else if(G.mode==='presnap'){ys=[yb,FT+22];if(G.down===4){h=['4th down: punt or kick in PLAYS, or go for it','4th down: see PLAYS, or go for it'];hs=hnStr('fourth')}else if(G.rn){h=gapShow()?['Tap a gap to pick the hole, then the run box.','Pick a gap, then run.']:['Tap the run box to run the play.','Tap the run box.'];hs=hnStr('pre')}   /* v3.69 */else if(!rbBack()){h=['Drag the QB back to pass. The numbers are your receivers: tap one to throw to him'+(keyOn()?' (OR PRESS 1-5).':'.'),'Drag QB = pass. Tap a number = throw.'];hs=hnStr('pre')}else{h=['Drag the QB back to pass. Tap the RB to run.','Drag QB = pass. Tap RB = run.'];hs=hnStr('pre')}}
@@ -290,6 +290,7 @@ function drawOverlay(){
  if(G.mode==='banner'&&G.bn&&G.bn.dl&&!(G.bn.pre>0))bnRecap(G.bn);
  else if(G.mode==='banner'&&G.bn&&G.bn.tc&&!(G.bn.pre>0)){const b=G.bn,z1=rsz(8,11),z0=Math.min(rsz(12,15),Math.floor((W-16)/Math.max(1,b.t.length))),bh=z0+z1+16,y0=FT+4,off=RM()?0:-Math.round((1-Math.min(1,b.a/.15))*(bh+y0)); /* v2.49: a title card is a short band in the top third of the field (never over the line of scrimmage), its second line at least 11 CSS px, and it slides in from the top in about 150 ms (none with reduced motion) */
   cx.fillStyle='rgba(6,10,20,.82)';cx.fillRect(0,y0+off,W,bh);try{MQ.bnY=y0+off+bh+10}catch(e){}txt(b.t,W/2,y0+off+z0+6,z0,b.col||'#fff','center');if(b.sub)txt(String(b.sub).split('\n')[0],W/2,y0+off+z0+z1+11,z1,'#b8c4dc','center')}
+ else if(G.mode==='banner'&&G.bn&&G.bn.tdc){}   /* v4.73 (#155): the THEIR DRIVE card (ssn.js) stands in for this banner */
  else if(G.mode==='banner'&&G.bn&&!(G.bn.pre>0)){const b=G.bn;cx.fillStyle='rgba(6,10,20,.82)';cx.fillRect(0,130,W,90);txt(b.t,W/2,170,b.t.length>22?13:18,b.col||'#fff','center');if(b.sub){const ls=String(b.sub).split('\n');if(ls.length>1){txt(ls[0],W/2,196,8,'#b8c4dc','center');txt(ls[1],W/2,211,8,'#ffd400','center')}else txt(b.sub,W/2,200,8,'#b8c4dc','center')}}
  for(const f of fx){const fy=sy(f.y)-f.life*14+(f.dy||0);if(typeof mqCovered==='function'&&mqCovered(fy))continue;txt(f.t,sx(f.x),fy,8,f.c,'center')}   /* v4.45: CALLOUTs keep their row and are never drawn under a banner (mq.js) */
  if(G.dfo)dfoDraw()}

@@ -61,6 +61,9 @@ function coachNote(g,win,half){try{
     :{k:'work',key:t,text:`When you ${CN_DW[t]}, their ${TN_COUNTER.OW[f]||'plays'} got only ${cnF1(cnAvg(good.a))} yards a play. Keep it up.`,try:null}}}
  /* v4.41 (#101, owner's playtest: the note named the same two-deep shell twice): when what worked is the answer to what hurt, say it once: the hurt line keeps its first sentence, the work line says the answer beat it */
  if(side==='o'&&out.hurt&&out.work&&out.work.wf&&out.work.wf===out.hurt.key){const h=out.hurt,w=out.work;h.text=h.text.replace(/ [^.]*\.$/,'');if(w.key===h.beat)w.text=`Your ${TN_COUNTER.OW[w.key]} beat it: ${cnF1(cnAvg(L.filter(e=>e.t===w.key&&e.f===w.wf)))} yards a play. Keep using them.`}
+ /* v4.73 (#155): one point per note: when what worked is a different answer than the hurt line's advice, the hurt line keeps only what happened when what worked was a different call against the same kind of coverage, zone or man (no 'X beats zone' beside 'keep using Y') */
+ const cnKind=f=>f==='MAN'||f==='BLITZ'?'m':f?'z':'';
+ if(side==='o'&&out.hurt&&out.work&&out.hurt.beat&&out.work.key!==out.hurt.beat&&cnKind(out.work.wf)===cnKind(out.hurt.key)&&/\. [^.]*\.$/.test(out.hurt.text))out.hurt.text=out.hurt.text.replace(/ [^.]*\.$/,'');
  /* v4.10: the robber and the trips rotation (rob.js): one snap is enough, like the cheats below (which win when both happened) */
  if(side==='o'){const ro=L.find(e=>e.rb==='o'),ri=L.find(e=>e.rb==='i'),to=L.find(e=>e.rt==='o'),ti=L.find(e=>e.rt==='i');
   if(to)out.work={k:'work',key:'ROT',text:'They rotated to your trips, and you went backside.',try:null};else if(ro)out.work={k:'work',key:'ROB',text:'You read past the robber to your #2 and #3 reads.',try:null};

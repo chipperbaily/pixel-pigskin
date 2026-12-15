@@ -45,9 +45,9 @@ function pdwDrawPlay(from){const i=PDW.i,p=S.plays[i];if(!p){try{dciClose()}catc
  const canDs=!styHidden('designer')&&!(typeof G!=='undefined'&&G&&PC&&PC.on);
  const tag=(()=>{try{return TYSH[playType(p)]+' · '+formGroup(p)+(playMax(p)?' · MAX PROTECT':'')+(p.pa?' · PLAY-ACTION':'')}catch(e){return''}})();
  const html=`${pdwHead(p.name)}<div class="pdwg"><div class="pdwpic"><canvas width="400" height="304" aria-hidden="true"></canvas></div><div class="pdwtx">
-  <p class="pdwl">${hmEsc(pdwShort(ds)||(c?'Beats '+c.beat+'.':''))}</p>
+  ${lvCas()?`<p class="pdwl">${hmEsc(casLine(p))}</p><p class="sm pdwcs">${hmEsc(casInfo(p))}</p>`:`<p class="pdwl">${hmEsc(pdwShort(ds)||(c?'Beats '+c.beat+'.':''))}</p>
   <div class="pdwt sm">${hmEsc(tag)}</div>
-  ${pdwSec('WHAT IT DOES',ds)}${pdwSec('READ ORDER',ro)}${c?pdwSec('WHEN TO CALL IT',c.when):''}${c&&c.best?pdwSec('WORKS BEST VS',c.best):''}
+  ${pdwSec('WHAT IT DOES',ds)}${pdwSec('READ ORDER',ro)}${c?pdwSec('WHEN TO CALL IT',c.when):''}${c&&c.best?pdwSec('WORKS BEST VS',c.best):''}`}   ${''/* v4.57 (#135): CASUAL: the plain line only */}
   ${PDW.msg?`<div class="sm pdwm" role="status">${hmEsc(PDW.msg)}</div>`:''}</div></div>
   <div class="pdwa"><button type="button" class="btn alt" data-pw="fav" aria-pressed="${f}"><i class="star${f?' on':''}"></i> ${f?'FAVORITE':'ADD TO FAVORITES'}</button>
   ${canDs?`<button type="button" class="btn alt" data-pw="ds">${p.run?'OPEN IN DESIGNER (VIEW)':'OPEN IN DESIGNER'}</button>`:''}

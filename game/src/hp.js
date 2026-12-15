@@ -82,7 +82,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 const UP_KEY='pixelPigskin.upright';
 let upCur=0,upLoaded=false;
 function upLoad(){upLoaded=true;upCur=sgv('upright',upCur)}
-function upOn(){if(!upLoaded)upLoad();return upCur===1}
+function upOn(){return false}   /* v4.69 (#153, owner: "drop upright button"): UPRIGHT PLAY is gone; an upright phone only gets TURN YOUR PHONE SIDEWAYS. The old key is ignored (a game saved upright resumes sideways). */
 function upRow(){const on=upOn();
  /* v4.54 (#127 14): AUTO / FLIP lives here only, under UPRIGHT PLAY (it was loose on HOW TO PLAY and NEW LEAGUE) */
  const rp=typeof rotPref==='function'?rotPref():1,turn=(typeof coarse!=='function'||coarse())?stRow('rotw'+(on?'':' rothide'),'UPRIGHT PLAY TURNS',[[1,'AUTO'],[-1,'FLIP']].map(([v,t])=>`<button class="btn xs ${rp===v?'sel':'alt'}" data-rotp="${v}" aria-pressed="${rp===v}">${t}</button>`).join(''),'Which way the field turns when you play with the phone upright.'):'';
@@ -151,7 +151,7 @@ function presMode(){try{if(typeof setGet!=='function')return'full';const r=setRa
 const presQuick=()=>presMode()==='quick';
 function presBody(){try{document.body.classList.toggle('prsc',presMode()==='custom')}catch(e){}}
 function presRow(){const m=presMode(),cas=(()=>{try{return styCur()==='casual'}catch(e){return false}})(),opts=[['full','FULL'],['quick','QUICK']].concat(cas?[]:[['custom','CUSTOM']]);presBody();
- return stRow('presw','PRESENTATION',opts.map(([v,t])=>`<button class="btn xs ${m===v?'sel':'alt'}" data-pres="${v}" aria-pressed="${m===v}">${t}</button>`).join(''),'Full: every show and camera moment. Quick: no shows or slow moments (pregame and halftime shows, touchdown push-in, final pull-out, park shots, hit-stop). Custom: set each one below.')}
+ return stRow('presw','PRESENTATION',opts.map(([v,t])=>`<button class="btn xs ${m===v?'sel':'alt'}" data-pres="${v}" aria-pressed="${m===v}">${t}</button>`).join(''),cas?'Full: every show and replay moment. Quick: skips the shows so games move faster.':'Full: every show and replay moment. Quick: skips the shows so games move faster. Custom: pick each one below (play cam, park view, shows, night games, weather).')}   /* v4.57 (#135): plain words; CUSTOM only where it shows */
 try{document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pres]');if(!b)return;ssv('pres',b.dataset.pres);document.querySelectorAll('[data-pres]').forEach(x=>{const on=x.dataset.pres===b.dataset.pres;x.classList.toggle('sel',on);x.classList.toggle('alt',!on);x.setAttribute('aria-pressed',on?'true':'false')});presBody()}catch(x){}})}catch(e){}
 try{presBody()}catch(e){}
 const PV_KEY='pixelPigskin.parkview';let pvCur=0,pvLoaded=false;
@@ -170,7 +170,7 @@ const V240={to:{key:'pixelPigskin.timeouts',cls:'tow',label:'TIMEOUTS',cur:1,ld:
  hx:{key:'pixelPigskin.hitfx',cls:'hxw',label:'HIT EFFECTS',cur:1,ld:false,note:'When on, a tackled player flashes white and the field shakes a little. Always off when your device asks for reduced motion. Takes effect at once.'},
  /* v3.80: COLOR HELP, default OFF: my players' helmets get a thin white ring, so my team never relies on color alone (the jersey-clash check already compares the colors as a deuteranope and a protanope see them, since v2.52) */
  /* v3.89: AI-WRITTEN RECAPS, default ON: the recap cards are written by Gemini when online (ai.js); off, the phone's own recap always shows */
- ar:{key:'pixelPigskin.airecap',cls:'aiw',label:'AI RECAPS',   /* v3.97: key ar (was ai, which the settings' short lines use for COMPUTER TEAMS IMPROVE) */cur:1,ld:false,note:'After a game or a season, a recap is always shown. When this is on and you are online, AI writes it from the game\'s stats (up to 20 a day). Only the stats and team and player names are sent. Off: the game writes it itself, nothing is sent.'},
+ ar:{key:'pixelPigskin.airecap',cls:'aiw',label:'AI RECAPS',   /* v3.97: key ar (was ai, which the settings' short lines use for COMPUTER TEAMS IMPROVE) */cur:1,ld:false,note:'You always get a short story of the game. On: when you are online, AI writes it (up to 20 a day); only the score, stats and names are sent. Off: the game writes it and nothing is sent.'}   /* v4.57: plain words */,
  /* v3.96: COACH'S NOTES, default ON: after a game, a card says what beat you and what to try (cn.js) */
  cn:{key:'pixelPigskin.coach',cls:'cnw',label:"COACH'S NOTES",cur:1,ld:false,note:"After each game, a note says what beat you and what to try, from that game's plays. At halftime, a try: line."},
  /* v4.04: SHOW READ ORDER, default ON: the QB's read order (1, 2, 3, HOT, CK) on the play cards, the call sheet line, the designer and, in CASUAL, over the receivers (ro.js) */
@@ -200,7 +200,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 const toIsOn=()=>v24On('to'),hxIsOn=()=>v24On('hx');
 /* v2.49 SOUND and BUZZ rows (THIS DEVICE group) and the touchdown confetti (a burst of pixel squares in a layer under the corner buttons; off with reduced motion; its own number generator so no game roll moves) */
 const SNB=(c,l,on,a)=>[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-${a}="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join('');
-function sndRow(){return stRow('snw','SOUND',SNB('snw','SOUND',!muted,'snd'),'The cheers and beeps. A crowd roar plays on a touchdown, a big play or a takeaway.'+(keyOn()?' the M key does the same.':''))}
+function sndRow(){return stRow('snw','SOUND',SNB('snw','SOUND',!muted,'snd'),'The cheers and beeps. A crowd roar plays on a touchdown, a big play or a takeaway.'+(keyOn()?' the M key does the same.':'')+(muted?' Effects, crowd and music show here when sound is on.':''))}   /* v4.74 (#156) */
 function sndSync(){try{document.querySelectorAll('.snw [data-snd]').forEach(b=>{const v=(b.dataset.snd==='1')===!muted;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 function bzRow(){return bzCan()?stRow('bzw','BUZZ',SNB('bzw','BUZZ',BZON,'bz'),'Your phone buzzes a little on tackles, sacks, turnovers and touchdowns.'):''}
 function bzSync(){try{document.querySelectorAll('.bzw [data-bz]').forEach(b=>{const v=(b.dataset.bz==='1')===BZON;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}

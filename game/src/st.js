@@ -21,7 +21,7 @@ function sitApply(G,f){const ql=G.qLen;
  G.clock=sitClock(f,ql);G.ot=f.q===5;G.half=f.q>=3;
  G.me=f.me;G.op=f.op;G.qs={me:[0,0,0,0,0],op:[0,0,0,0,0]};G.qs.me[0]=f.me;G.qs.op[0]=f.op;   /* all the points in the 1st quarter, so the box score adds up */
  G.to={me:f.to.me,op:f.to.op};G.ro=0;G.roP=0;G.bd=0;G.rev=null;G.toAsked=null;G.sit=1;
- if(f.ball==='me'){G.los=f.at;G.down=f.down;G.fd=f.togo==='G'?100:Math.min(100,f.at+f.togo);G.poss='me'}else{G.poss='op'}
+ if(f.ball==='me'){G.los=f.at;G.down=f.down;G.fd=f.togo==='G'?100:Math.min(100,f.at+f.togo);G.poss='me'}else{G.poss='opp'}   /* v4.57 (inv.js R6): 'opp', the value the rest of the game uses (was 'op') */
  return G}
 /* how the game goes on: {k:'me'} a snap of mine, {k:'op',start} their drive from their own yard line, {k:'ot'} time is up and tied: overtime */
 function sitStartSpot(f){if(f.ot)return{k:'ot'};return f.ball==='me'?{k:'me'}:{k:'op',start:100-f.at}}

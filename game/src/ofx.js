@@ -27,7 +27,8 @@ const OFF_CONCEPTS=[
  {k:'HAIL MARY',tag:'DEEP',sit:'end',plays:['HAIL MARY'],strip:['HAIL MARY'],also:'',what:'Everyone runs deep; throw it up and hope.',when:'the last play of a half',beat:'nothing: a last chance'}];   /* v4.19 (#69): the new plays; HAIL MARY shows on the call sheet only in the last 0:10 of a half (sitEndNow, pc.js) */
 const OFX_FORMS=['DBL WING','SPLIT','TIGHT','EMPTY','TRIPS','BUNCH','2TE','STACKS','STACK','WIDE','MAX','TWINS','SPREAD','HEAVY','WING'];
 const OFX_K='pixelPigskin.ofxs',OFX_TIP='pixelPigskin.offtip',OFX_LV=['SIMPLE','BASIC','ADVANCED'];
-function ofxLv(){try{if(S&&OFX_LV.includes(S.ofx))return S.ofx;const st=typeof styCur==='function'?styCur():'standard';return st==='casual'?'SIMPLE':st==='coach'?'ADVANCED':'BASIC'}catch(e){return'SIMPLE'}}
+function ofxLv(){try{if(lvCas())return'SIMPLE';   /* v4.57 (#135): CASUAL sees only SIMPLE, everywhere */
+ if(S&&OFX_LV.includes(S.ofx))return S.ofx;const st=typeof styCur==='function'?styCur():'standard';return st==='casual'?'SIMPLE':st==='coach'?'ADVANCED':'BASIC'}catch(e){return'SIMPLE'}}
 function ofxSet(v){if(!S||!OFX_LV.includes(v))return;S.ofx=v;try{save()}catch(e){}ofxRedraw()}
 const ofxForm=n=>{const s=String(n||'').toUpperCase();for(const f of OFX_FORMS)if(s.startsWith(f+' '))return f==='STACKS'?'STACK':f;return'BASE'};
 const ofxOf=n=>OFF_CONCEPTS.find(c=>c.plays.includes(n))||null;
@@ -46,7 +47,7 @@ function ofxGroups(inGame){const used=new Set(),out=[];   /* inGame: the call sh
  const lib=new Set(NFLC.map(p=>p.name)),oth=[],mine=[];S.plays.forEach((p,i)=>{if(used.has(i)||!p)return;(lib.has(p.name)&&!(typeof pbMine==='function'&&pbMine(p))?oth:mine).push(i)});
  if(oth.length)out.push(['OTHER',oth]);if(mine.length)out.push(['MY PLAYS',mine]);return out}
 /* the switch (BOOK > OFFENSE, CALL A PLAY) and the settings row */
-function ofxSwitch(){const lv=ofxLv();return`<div class="ofxs dfxs" role="group" aria-label="OFFENSE PLAYBOOK">${OFX_LV.map(v=>`<button type="button" class="btn xs ${lv===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${lv===v}">${v}</button>`).join('')}</div>`}
+function ofxSwitch(){if(lvCas())return'';const lv=ofxLv();return`<div class="ofxs dfxs" role="group" aria-label="OFFENSE PLAYBOOK">${OFX_LV.map(v=>`<button type="button" class="btn xs ${lv===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${lv===v}">${v}</button>`).join('')}</div>`}
 function ofxRow(){const lv=ofxLv();return stRow('ofxw','OFFENSE PLAYBOOK',OFX_LV.map(v=>`<button class="btn xs ${lv===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${lv===v}">${v}</button>`).join(''),'Simple: the starter plays. Basic: 16 concept cards, each with a few formations. Advanced: every play, grouped by concept, with the designer.')}
 function ofxRedraw(){try{document.querySelectorAll('[data-ofx]').forEach(b=>{const v=b.dataset.ofx===ofxLv();b.classList.toggle('sel',v);b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}
  try{if(PC.on)pcsDraw()}catch(e){}try{if(UI.scr==='book')boRe()}catch(e){}}
@@ -58,14 +59,16 @@ const OFX_AB={'DBL WING':'DBLW',SPLIT:'SPLT',TIGHT:'TGHT',EMPTY:'EMPT',TRIPS:'TR
 const ofxAb=f=>OFX_AB[f]||String(f).slice(0,4);
 function ofxCardHtml(c,cur,mode,sel){const n=ofxCur(c),i=ofxIdx(n),st=ofxStrip(c),seen={},k={};
  st.forEach(x=>{const f=ofxForm(x);seen[f]=(seen[f]||0)+1});
- const strip=st.length>1?`<div class="ofst" role="group" aria-label="${hmEsc(c.k)} formations">${st.map(x=>{const f=ofxForm(x);k[f]=(k[f]||0)+1;const t=ofxAb(f)+(seen[f]>1?k[f]:'');return`<button type="button" class="btn xs nock ${x===n?'sel':'alt'}" data-ofs="${hmEsc(c.k)}|${hmEsc(x)}" aria-pressed="${x===n}" aria-label="${hmEsc(x)}" title="${hmEsc(x)}">${hmEsc(t)}</button>`}).join('')}</div>`:`<div class="ofst ofst0"><span class="sm">${hmEsc(ofxAb(ofxForm(n)))}</span></div>`;
+ /* v4.65 (#148 KIT): no chip row under the card: ONE Formation choice that steps to the concept's next formation (remembered per concept, as before) */
+ const lab=x=>{const f=ofxForm(x),j=st.filter(y=>ofxForm(y)===f).indexOf(x);return ofxAb(f)+(seen[f]>1?j+1:'')},nx=st[(st.indexOf(n)+1)%st.length];
+ const strip=st.length>1?`<div class="ofst ofcy"><button type="button" class="btn xs alt nock" data-ofs="${hmEsc(c.k)}|${hmEsc(nx)}" aria-label="${hmEsc(c.k)} formation: ${hmEsc(n)}. Tap for ${hmEsc(nx)}" title="${hmEsc(n)}"><span class="ofcl">Formation</span> ${hmEsc(lab(n))} <span aria-hidden="true">▸</span></button></div>`:`<div class="ofst ofst0"><span class="sm">${hmEsc(ofxAb(ofxForm(n)))}</span></div>`;
  const act=mode==='book'?`data-bp="${i}" aria-pressed="${i===sel}"`:`data-p="${i}" aria-pressed="${cur===i}"`;
  return`<div class="ofc"><button type="button" class="btn alt pc ofb${cur===i?' on':''}${sel===i?' sel':''}" ${act} aria-label="${hmEsc(c.k)}: ${hmEsc(n)}"><b class="ofk">${hmEsc(c.k)}</b><canvas width="100" height="76" data-ofi-c="${i}" aria-hidden="true"></canvas></button><button type="button" class="dci ofi" data-ofi="${hmEsc(c.k)}" aria-label="${hmEsc(c.k)}: what it does"><i aria-hidden="true">i</i></button>${strip}</div>`}
 /* CALL A PLAY at BASIC (cards) and ADVANCED (groups). Returns the sheet's middle part, or null for SIMPLE */
 /* v4.47 (bulletin #111): the CALL A PLAY sheet's play cards have the playbook card look: the picture edge to edge (fitted to the play, thumbBig), the name on one line
    (shrunk to fit, never cut) and one Beats line; about 3 across on a sideways phone. The filter row (FORMATION / CONCEPT / FAVS / MINE) is on the sheet at ADVANCED too. */
-function pcBig(i,cur){const p=S.plays[i];if(!p)return'';
- return`<button class="btn alt pc pcb${cur===i?' on':''}${PC.sel===i?' sel':''}" data-p="${i}" data-g="1" aria-pressed="${PC.sel===i}"><canvas width="400" height="304" data-gb="${i}" aria-hidden="true"></canvas><b class="bkn1"><i class="nw">${hmEsc(p.name)}</i>${favHas(p.name)?' <i class="star on"></i>':''}</b><span class="bkds">${hmEsc(pdwShort(pcDs(p)))}</span></button>`}
+function pcBig(i,cur,sug){const p=S.plays[i];if(!p)return'';
+ return`<button class="btn alt pc pcb${cur===i?' on':''}${PC.sel===i?' sel':''}${sug?' pcsug':''}" data-p="${i}" data-g="1" aria-pressed="${PC.sel===i}">${sug?'<em class="pcsgt">SUGGESTED</em>':''}<canvas width="400" height="304" data-gb="${i}" aria-hidden="true"></canvas><b class="bkn1"><i class="nw">${hmEsc(p.name)}</i>${favHas(p.name)?' <i class="star on"></i>':''}</b><span class="bkds">${hmEsc(lvCas()?(sug?casSugWhy(p):casLine(p)):pdwShort(pcDs(p)))}</span></button>`}   /* v4.57: CASUAL's plain line (sy.js casLine) */
 function pcBigPaint(root,fl){try{root.querySelectorAll('canvas[data-gb]').forEach(c=>{const p=S.plays[+c.dataset.gb];if(p)thumbBig(c,p,fl)})}catch(e){}}
 function ofxSheet(cur){const lv=ofxLv();if(lv==='SIMPLE')return null;
  if(lv==='BASIC'){const cards=ofxCards(true);return`${ofxTipHtml()}<div class="ofgrid">${cards.map(c=>ofxCardHtml(c,cur,'call',PC.sel)).join('')}</div>`}

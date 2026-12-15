@@ -14,7 +14,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   /* BASIC sheet at 1st & 10 */
   pp.openCalls();await W();const e=document.getElementById('pcs');o.cards=[...e.querySelectorAll('.ofgrid:not(.ofsug) .ofc b')].map(x=>x.textContent);o.sw=!!e.querySelector('[data-ofx="BASIC"].sel');
   const smash=[...e.querySelectorAll('.ofgrid:not(.ofsug) .ofc')].find(x=>x.querySelector('b').textContent==='SMASH');
-  smash.querySelector('[data-ofs$="|TRIPS SNAG"]').click();await W();const sm2=[...document.querySelectorAll('#pcs .ofgrid:not(.ofsug) .ofc')].find(x=>x.querySelector('b').textContent==='SMASH');
+  for(let k=0;k<8;k++){const cd=[...document.querySelectorAll('#pcs .ofgrid:not(.ofsug) .ofc')].find(x=>x.querySelector('b').textContent==='SMASH');if(/: TRIPS SNAG$/.test(cd.querySelector('.ofb').getAttribute('aria-label')||''))break;cd.querySelector('.ofcy [data-ofs]').click();await W()}   /* v4.66 (#148): one Formation button steps through the formations (was a chip row) */const sm2=[...document.querySelectorAll('#pcs .ofgrid:not(.ofsug) .ofc')].find(x=>x.querySelector('b').textContent==='SMASH');
   o.stripName=(sm2.querySelector('.ofb').getAttribute('aria-label')||'').replace(/^SMASH: /,'');const btn=sm2.querySelector('.ofb');btn.click();await W();   /* v4.28: one tap calls; the play name is on the card's label */
   o.called=S.plays[S.call]&&S.plays[S.call].name;o.remember=JSON.parse(localStorage.getItem('pixelPigskin.ofxs')||'{}').SMASH;o.sug=document.querySelectorAll('.ofsug .ofc').length;
   /* short yardage: QB SNEAK appears */
@@ -23,7 +23,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   pp.ofxSet('ADVANCED');pp.openCalls();await W();const all=pp.ofxGroups();const idx=all.flatMap(x=>x[1]);o.adv={groups:all.map(x=>x[0]),n:idx.length,uniq:new Set(idx).size,plays:S.plays.length,other:(all.find(x=>x[0]==='OTHER')||[0,[]])[1].map(i=>S.plays[i].name)};
   o.advHd=document.querySelectorAll('#pcs .ofh').length;pp.closeCalls();
   /* SIMPLE */
-  pp.ofxSet('SIMPLE');pp.openCalls();await W();o.simple=!!document.querySelector('#pcs [data-t="STARTER"]')&&!document.querySelector('#pcs .ofgrid');pp.closeCalls();
+  pp.ofxSet('SIMPLE');pp.openCalls();await W();o.simple=!document.querySelector('#pcs [data-t="STARTER"]')&&!document.querySelector('#pcs .ofgrid')&&!!document.querySelector('#pcs .pgrid .pcb');pp.closeCalls();
   /* info sheets */
   o.best=[];for(const cc of pp.OFF_CONCEPTS){pp.ofxInfo(cc.k);const d=document.getElementById('dcip');const t=d?d.innerText:'';if(/WORKS BEST VS/i.test(t))o.best.push(cc.k);if(cc.k==='SMASH')o.smashInfo=t;d&&d.remove()}
   /* the book */
@@ -35,7 +35,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  ok(r.sit,'4: QB SNEAK (SITUATIONAL) shows on 3rd and 1');
  ok(r.sug>=1,'5: BASIC SUGGESTED shows concept cards ('+r.sug+')');
  ok(r.adv.n===r.adv.plays&&r.adv.uniq===r.adv.plays&&r.advHd>=17,'6: ADVANCED groups every play once ('+r.adv.n+' of '+r.adv.plays+', '+r.adv.groups.length+' groups); OTHER: '+r.adv.other.join(', '));
- ok(r.simple,'7: SIMPLE is the old sheet (STARTER / ALL tabs, no concept cards)');
+ ok(r.simple,'7: SIMPLE is the starter list (v4.57: no STARTER / ALL tabs), no concept cards');
  ok(JSON.stringify(r.best.sort())===JSON.stringify(['CURL-FLAT','MESH','SCREEN','SLANTS','SMASH'])&&/READ ORDER/i.test(r.smashInfo)&&/BUILT TO BEAT/i.test(r.smashInfo),'8: WORKS BEST VS only on SLANTS, SMASH, CURL-FLAT, MESH, SCREEN; the sheet has READ ORDER and BUILT TO BEAT');
  ok(r.bkCards>=16&&r.bkAfter==='ADVANCED'&&r.bkHd>=17&&r.tip==='1','9: BOOK > OFFENSE: concept cards at BASIC, the switch flips S.ofx, ADVANCED shows the headings; the tip shows once');
  ok(!errs.length,'10: no page errors '+errs.join('|').slice(0,200));

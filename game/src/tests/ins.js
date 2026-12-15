@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const INS={t:44,r:34,b:21,l:34}; // a typical landscape-iPhone style set, phone space
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
- const cfgs=[['desktop',{width:1100,height:700},false,0],['landscape',{width:844,height:390},true,0],['rot1',{width:390,height:844},true,1],['rotm1',{width:390,height:844},true,-1]];
+ const cfgs=[['desktop',{width:1100,height:700},false,0],['landscape',{width:844,height:390},true,0]];   /* v4.69 (#153): the rotated (UPRIGHT PLAY) cases are retired with the mode */
  for(const [name,vp,touch,rot] of cfgs){
   const c=await b.newContext({viewport:vp,hasTouch:touch,isMobile:touch,deviceScaleFactor:1});const p=await c.newPage();if(touch)await p.addInitScript(()=>{try{localStorage.setItem('pixelPigskin.upright','{"v":1,"on":1}')}catch(e){}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file:///home/claude/pp/index.html');await p.waitForTimeout(300);

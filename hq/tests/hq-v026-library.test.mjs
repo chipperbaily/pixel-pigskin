@@ -20,7 +20,7 @@ const evalNflc = (code) => { const mk = W.PB.mkPlay; return new Function('mkPlay
 (async () => {
   await tick();
   check('the tab list has LIBRARY', [...d.querySelectorAll('[data-sec]')].some((b) => b.dataset.sec === 'library' && b.textContent === 'LIBRARY'));
-  check('title and footer say v0.37', /<title>Pixel Pigskin ADMIN v0\.37<\/title>/.test(html) && /ADMIN v0\.37\. Look only\./.test(d.querySelector('footer').textContent), d.querySelector('footer') && d.querySelector('footer').textContent);
+  check('title and footer say v0.41', /<title>Pixel Pigskin ADMIN v0\.41<\/title>/.test(html) && /ADMIN v0\.41\. Looks, downloads, and clears only what you confirm\./.test(d.querySelector('footer').textContent), d.querySelector('footer') && d.querySelector('footer').textContent);
   await click('[data-sec="library"]');
   check('works signed out: the editor is shown without a sign-in', !!d.querySelector('#libPane') && !d.querySelector('#btnSignIn'));
   check('68 plays listed', names().length === 68, names().length);
@@ -109,7 +109,7 @@ const evalNflc = (code) => { const mk = W.PB.mkPlay; return new Function('mkPlay
   // look only
   check('no cloud writes by this page', w0.writes === 0, w0.writes);
   const src = fs.readFileSync(new URL('../hqsrc/admin.js', import.meta.url), 'utf8');
-  check('no write function names in admin.js except the one setDoc on config/recs (the AUTO-RECORDING box)', !/\b(addDoc|updateDoc|deleteDoc|writeBatch|runTransaction)\b/.test(src) && (src.match(/\bsetDoc\(/g) || []).length === 1);
+  check('no write function names in admin.js except the one setDoc on config/recs (the AUTO-RECORDING box)', !/\b(addDoc|updateDoc|writeBatch|runTransaction)\b/.test(src) && (src.match(/\bsetDoc\(/g) || []).length === 1);
   check('no innerHTML in admin.js', !/innerHTML/.test(src));
   check('library tab did not read anything', /Reads by this page: 0\./.test(d.querySelector('footer').textContent), d.querySelector('footer').textContent);
   summary();

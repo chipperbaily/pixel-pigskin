@@ -8,12 +8,12 @@ const txt=e=>e?e.textContent.replace(/\s+/g,' ').trim():'';
  const app=sdk.A.initializeApp({},'A'),db=sdk.X.getFirestore(app),raw=pp.LNC.makeSdkAdapter(sdk.X,db),uid=sdk.currentUser().uid;
  let failAt=0,batches=0;const ad=Object.assign({},raw,{batch:async ops=>{batches++;if(failAt&&batches===failAt)throw{code:'unavailable',message:'test: the connection dropped'};return raw.batch(ops)}});
  pp.LN.test={ad,uid,email:GOOGLE_A.email};
- check('0: the game stamps its version on league writes ('+pp.LNC.ENV.av+')',/^3\.(8[2-9]|9\d)/.test(pp.LNC.ENV.av));
+ check('0: the game stamps its version on league writes ('+pp.LNC.ENV.av+')',/^(3\.(8[2-9]|9\d)|4\.\d\d)/.test(pp.LNC.ENV.av));
  const S=()=>pp.S();
  const newLeague=(nm,pl)=>{pp.HOME.qk=false;pp.HOME.lk='8';pp.HOME.pl=pl||'STD';pp.HOME.sv=false;pp.openMenu();pp.HOME.tab='new';pp.renderHome();pp.HOME.nm=nm;pp.hmStart();if(S().std)S().kp='all'};
  const simWeeks=n=>{for(let i=0;i<n&&S().phase==='reg';i++)pp.lgSimMine()};
  const simSeason=()=>{let g=0;while(!S().over&&g++<60)pp.lgSimMine()};
- const screens=()=>{const o={};pp.show('hub');pp.renderHub();{const n=D.getElementById('bknag');if(n)n.remove()}{const h=txt(D.getElementById('hub'));o.hub=[(h.match(/Week \d+ of \d+ - [a-z]+ - [a-z ]+/)||[''])[0],(h.match(/Record \d+-\d+(-\d+)?/)||[''])[0],(h.match(/\d+(st|nd|rd|th) in \w+/)||[''])[0],(h.match(/Last: [^)]*\)/)||[''])[0]].join(' | ')}
+ const screens=()=>{const o={};pp.show('hub');pp.renderHub();{const n=D.getElementById('bknag');if(n)n.remove()}{const h=txt(D.getElementById('hub'));o.hub=[(h.match(/Week \d+ of \d+ · [a-z]+ · [a-z ]+/)||[''])[0],(h.match(/Record \d+-\d+(-\d+)?/)||[''])[0],(h.match(/\d+(st|nd|rd|th) in \w+/)||[''])[0],(h.match(/Last: [^)]*\)/)||[''])[0]].join(' | ')}
   try{pp.lgOpenStand();o.stand=txt(D.getElementById('stand')).replace(/Linked league - last synced [0-9:]+ ?SYNC NOW/,'')}catch(e){o.stand='ERR '+e.message}
   try{pp.openRoster();o.ros=txt(D.getElementById('ros'))}catch(e){o.ros='ERR '+e.message}
   o.sched=JSON.stringify(S().std.sch);o.res=JSON.stringify(S().std.res);o.hist=JSON.stringify(S().std.hist);o.rec=[S().w,S().l,S().t,S().credits,S().week,S().std.ssn].join('/');

@@ -25,5 +25,5 @@ function instCardHtml(){if(!instOn())return'';
  return`<div class="inst" role="region" aria-label="Install this game"><b>${sc('INSTALL THIS GAME')}</b><span class="sm">${ios?'On iPhone or iPad: tap Share, then Add to Home Screen. ':''}It opens full screen and works offline.</span><div class="row">${act}<button class="btn xs alt" data-inst="no">NOT NOW</button></div></div>`}
 function instClick(a){try{localStorage.setItem(INST_KEY,'1')}catch(e){}
  if(a==='go'&&pwaEv){const ev=pwaEv;pwaEv=null;try{ev.prompt()}catch(e){}}
- try{document.querySelectorAll('.inst').forEach(e=>e.remove())}catch(e){}}
+ try{document.querySelectorAll('.inst,.hsih').forEach(e=>e.remove())}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-inst]');if(b)instClick(b.dataset.inst)}catch(x){}});

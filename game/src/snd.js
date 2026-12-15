@@ -46,8 +46,10 @@ function sndOut(){const a=sndAC();if(!a)return null;
  silApply();   /* v4.21: 'ambient' unless PLAY SOUND ON SILENT */
  if(!SND.dec)sndDecode();return SND.out}
 /* the embedded clips (snd-data.js), decoded once; a failure leaves that cue on its made sound */
-function sndDecode(){SND.dec=1;if(typeof SND_DATA==='undefined'||!AC)return;
- for(const k of Object.keys(SND_DATA)){try{const s=atob(SND_DATA[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+/* v4.63 (#144): the clips are a JSON text block after the game script (build.sh), parsed here at the first tap instead of compiled at start */
+function sndData(){try{if(typeof SND_DATA!=='undefined')return SND_DATA;const e=document.getElementById('snddata');return e?JSON.parse(e.textContent):null}catch(e){return null}}
+function sndDecode(){SND.dec=1;const D=AC?sndData():null;if(!D)return;
+ for(const k of Object.keys(D)){try{const s=atob(D[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
   const p=AC.decodeAudioData(u.buffer,b=>{SND.buf[k]=b},()=>{});if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
 /* the first tap or key wakes the sound (iPhone needs it in a gesture) */
 function sndWake(){try{if(muted)return;const a=sndAC();if(!a)return;if(a.state==='suspended'&&a.resume)a.resume();sndOut()}catch(e){}}

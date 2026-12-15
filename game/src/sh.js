@@ -1,21 +1,21 @@
 /* ---------- v2.01 UI step 2: the nav shell. One function (shDraw) draws the nav, the header and the sub-tab strip for every DESTINATION screen (SHD in p1.js); the CSS is the "nav shell" block at the end of head.html.
    Which tab is lit is a pure function of UI.scr (and HOME.tab on the home screen), so a tile, the nav and a test all go through the same openers (renderHub, lgOpenStand, openCoach, openLook, openHelp, glOpen, openDesigner, openSet, openExh, openMenu) and nothing has to be kept in sync. ---------- */
 const SHL={tm:'coach'}; /* the last TEAM screen, for the tab (v2.53: TEAM = coach | ros; LOOK, EXHIB and SETTINGS are menu items of their own and MORE is gone) */
-const SH_IC={ball:['..####..','.#.##.#.','#.####.#','#..##..#','#.####.#','.#.##.#.','..####..','........'],trophy:['########','#.####.#','#.####.#','.######.','..####..','...##...','...##...','.######.'],
+const SH_IC={team:['.##..##.','.##..##.','........','###..###','###..###','###..###','.#....#.','........'],ball:['..####..','.#.##.#.','#.####.#','#..##..#','#.####.#','.#.##.#.','..####..','........'],trophy:['########','#.####.#','#.####.#','.######.','..####..','...##...','...##...','.######.'],
 helmet:['..####..','.######.','########','###..###','###..###','#######.','.#####..','..###...'],book:['########','#......#','#.####.#','#......#','#.####.#','#......#','########','........'],
 gear:['..#..#..','.######.','########','###..###','###..###','########','.######.','..#..#..'],list:['########','........','########','........','########','........','########','........'],
 plus:['...##...','...##...','...##...','########','########','...##...','...##...','...##...'],vs:['#.....#.','##...##.','.##.##..','..###...','..###...','.##.##..','##...##.','#.....#.'],
 shirt:['##....##','########','.######.','.######.','.######.','.######.','.######.','........'],q:['.#####..','##...##.','.....##.','...###..','..##....','........','..##....','..##....']};
 const shIc=n=>`<svg class="ic" viewBox="0 0 8 8" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${SH_IC[n].map((r,y)=>[...r].map((c,x)=>c==='#'?`<rect x="${x}" y="${y}" width="1" height="1"/>`:'').join('')).join('')}</svg>`;
 /* v2.53 THE LEAGUE MENU: seven items. Short names for the rail and the bottom bar, long names for the iPad sidebar. HOME context (UI.hm: a screen opened from HOME) has no menu at all, only a plain header with a HOME button. */
-const SH_LG=[['game','GAME','NEXT GAME','ball'],['league','LEAGUE','LEAGUE','trophy'],['team','TEAM','MY TEAM','helmet'],['book','BOOK','PLAYBOOK','book'],['look','LOOK','CUSTOMIZE','shirt'],['exh','QUICK','QUICK PLAY','vs'],['set','SETTINGS','SETTINGS','gear']];
+const SH_LG=[['game','GAME','NEXT GAME','ball'],['league','LEAGUE','LEAGUE','trophy'],['team','TEAM','MY TEAM','team'],['book','BOOK','PLAYBOOK','book'],['look','LOOK','CUSTOMIZE','shirt'],['exh','QUICK','QUICK PLAY','vs'],['set','SETTINGS','SETTINGS','gear']];
 const SH_ON={hub:'game',stand:'league',book:'book',coach:'team',ros:'team',look:'look',xex:'exh',exh:'exh',gset:'set'};
 const SH_TT={hub:'NEXT GAME',stand:'LEAGUE',book:'PLAYBOOK',coach:'UPGRADES',ros:'ROSTER',look:'LOOK',gset:'SETTINGS',exh:'QUICK PLAY',xex:'QUICK PLAY',help:'HOW TO PLAY'};
 const SH_HT={lg:'MY LEAGUES',new:'NEW LEAGUE',ex:'QUICK PLAY',cz:'CUSTOMIZE',help:'HOW TO PLAY'};   /* the title of a screen opened from HOME that is drawn in #menu */
 const shTeamSubs=()=>[['coach','UPGRADES'],...(S&&S.std?[['ros','ROSTER']]:[]),['stats','STATS']]; /* v2.53: LOOK is a menu item now */
 /* v2.03: LEAGUE and BOOK have sub-tabs of their own (lgSubs in lg.js, boSubs in bo.js) whose lit tab is the screen's own state (ST.tab, BK.sub); v2.53: SETTINGS has its four tabs */
 const shSubs=on=>on==='league'?lgSubs():on==='team'?shTeamSubs():null;   /* v4.38 (bulletin #93): BOOK has its own OFFENSE / DEFENSE top bar and SETTINGS its own category rail, so neither has sub-tabs here */
-const shSubOn=(on,k)=>on==='league'?ST.tab===k:on==='book'?BOK.sub===k:on==='set'?HS.set===k:k===UI.scr;
+const shSubOn=(on,k)=>on==='league'?lgTabTop(ST.tab)===k:on==='book'?BOK.sub===k:on==='set'?HS.set===k:k===UI.scr;
 function shDraw(){
  const nv=$('nav');if(!nv||!UI.sh||UI.bare)return; /* the nav and header exist only for destination screens (and not for standings opened from SEASON END) */
  const hm=!!UI.hm||!S;

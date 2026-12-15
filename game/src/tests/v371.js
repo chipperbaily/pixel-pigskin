@@ -5,7 +5,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
 (async()=>{
  const src=fs.readFileSync('/home/claude/pp/index.html','utf8');ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:7[1-9]|[89]\d))"/.test(src),'0: version 3.71 or newer');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
- const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.style','casual');localStorage.removeItem('pixelPigskin.fg')});
+ const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.style','standard');localStorage.removeItem('pixelPigskin.fg')   /* v4.58: the level link is STANDARD and up */});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);
  const r=await p.evaluate(async()=>{const pp=window.__pp,o={},T=s=>{const e=document.querySelector(s);return e?e.textContent.replace(/\s+/g,' ').trim():null},w=ms=>new Promise(r=>setTimeout(r,ms));
   o.names=[1,2,3,4,5,6,7,8,9,10].map(pp.lvName);

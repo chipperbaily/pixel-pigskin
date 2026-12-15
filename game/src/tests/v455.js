@@ -5,7 +5,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);
  const r=await p.evaluate(async()=>{const pp=window.__pp,o={};pp.newFranchise('KN',0);pp.startGame();let g=0;while(!(pp.G().mode==='presnap'&&pp.G().poss==='me')&&g++<4000)pp.update(.2);const G=pp.G();
   const K=()=>pp.gpItems().filter(x=>/^KNEEL/.test(x[0])).map(x=>x[0]+':'+x[2]);
-  G.half=true;G.down=1;G.los=50;G.me=14;G.op=7;G.to.op=0;G.roP=0;
+  G.half=true;G.down=1;G.los=50;G.fd=60;G.me=14;G.op=7;G.to.op=0;G.roP=0;
   G.clock=G.qLen*2;o.early=K();
   G.clock=12;o.sug=K();o.rp=pp.gpItems().filter(x=>/^(RUN|PASS)/.test(x[0])).map(x=>x[2]);
   G.clock=G.qLen/3-1;G.to.op=3;o.show=K();

@@ -14,4 +14,4 @@ function dsHubLine(o){try{if(!dsHubOK()||!o)return'';const k=dsOppKey(o),s=k&&ds
 function dsStart(){if(!G||!PERSONALITY)return;
  if(!G.exh){if(G.opp&&!G.opp.dsty){const k=dsOppKey(G.opp);if(k)G.opp.dsty=k}return}
  if(typeof TRN!=='undefined'&&TRN.on)return;   /* the training room forces the defense: no scouting line */
- const k=dsGame();if(!k)return;const s=dsScout(k,S&&S.plays,G.opp&&G.opp.name);if(s)try{notice(s.text)}catch(e){}}
+ const k=dsGame();if(!k)return;const s=dsScout(k,S&&S.plays,G.opp&&G.opp.name);if(s&&lvStd())try{notice(s.text)}catch(e){}}   /* v4.57 (#135): no pregame scouting line in CASUAL */

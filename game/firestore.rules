@@ -1,3 +1,6 @@
+// ADMIN-DELETE candidate (build chat, Dec 14 2026, bulletin #113) = the PART candidate (= today's firestore.rules) + ONE change: in adminReports/{id} and gameRecs/{id},
+//   allow delete: if reportsAdmin();  so the admin can clear out old reports and recordings (HQ 0.39 CLEAR DOWNLOADED). Nothing else changes: get / list stay admin-only,
+//   create is unchanged, there is still no update, and a sender may still list and delete his own (DELETE MY ACCOUNT).
 // =====================================================================
 // PART candidate (build chat, Dec 13 2026, v4.34, bulletin #85) = the PRIVACY candidate (v4.10) + ONE change: config/{id} may also carry part (bool, optional).
 //   config/recs.part = true: a collected game that is left after its first quarter sends its play data (gameRecs, unchanged) marked unfinished inside the recording.
@@ -811,6 +814,8 @@ service cloud.firestore {
         && request.resource.data.from == request.auth.token.email;
       // no update from a client. v4.10 PRIVACY: the sender lists and deletes his own.
       allow list, delete: if mySent();
+      // ADMIN-DELETE candidate (bulletin #113): the admin may delete any one (HQ 0.39 CLEAR DOWNLOADED). get / list / create / no update as before.
+      allow delete: if reportsAdmin();
     }
 
     // v3.36 SEND RECORDING (final screen and MENU): one document per sent game recording, gameRecs/{id}. Create only; only the admin may read (same reportsAdmin() as adminReports).
@@ -831,6 +836,8 @@ service cloud.firestore {
         && request.resource.data.kb is int && request.resource.data.kb >= 1 && request.resource.data.kb <= 20000;
       // no update from a client. v4.10 PRIVACY: the sender lists and deletes his own.
       allow list, delete: if mySent();
+      // ADMIN-DELETE candidate (bulletin #113): the admin may delete any one (HQ 0.39 CLEAR DOWNLOADED). get / list / create / no update as before.
+      allow delete: if reportsAdmin();
     }
 
     // v3.48 AUTO-SENT PLAY DATA: the admin switch, config/{id} (the game reads config/recs = {on, every} when a game starts).

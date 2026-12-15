@@ -55,10 +55,11 @@ cv.addEventListener('pointerdown',e=>{
  if(REC.cur){try{recTap(e)}catch(_){}}
  if(G&&G.dfo&&(G.mode==='presnap'||G.mode==='live')){dfoPtr(e,0);return} /* v2.58: DEFENSE ONLY (TEST): a tap picks the defender, a finger steers him */
  if(G&&G.tdP&&G.mode==='banner'&&G.bn&&G.bn.pre>0){G.bn.pre=0;return}   /* v4.16: a tap skips the touchdown push-in (cm.js) */
- if(G&&G.mode==='banner'&&G.bn&&G.bn.dl&&!(G.bn.pre>0)){INP.skip();return} /* v1.98: a tap skips a banner that carries recap lines */
+ if(G&&G.mode==='banner'&&G.bn&&G.bn.dl&&!(G.bn.pre>0)){INP.skip();return}
+ if(G&&(G.mode==='kickoff'||G.mode==='patchoice')&&!GPL.on&&!(typeof OL!=='undefined'&&OL.on)){gpOpen();return}   /* v4.73 (#155): a tap anywhere on the KICKOFF / extra-point banner opens the choice */ /* v1.98: a tap skips a banner that carries recap lines */
  if(ctrl.aim&&G&&G.mode==='live'&&G.play&&G.play.phase==='back'&&G.play.type==='pass'&&e.pointerId!==ctrl.aim.id){if(!G.bullet)INP.bullet();return} /* v1.48: a second finger while aiming makes it a bullet */
  ctrl.down=true;
- if(G&&G.mode==='presnap'&&performance.now()-TAP_T<500)return;   /* v4.53 (#126 1): a tap meant for a banner or sheet that just closed never snaps or throws */
+ if(G&&G.mode==='presnap'&&!window.__TAPHOLDOFF&&performance.now()-TAP_T<500)return;   /* v4.60: tests turn the hold off (pbpoff.js) */   /* v4.53 (#126 1): a tap meant for a banner or sheet that just closed never snaps or throws */
  if(G&&G.mode==='presnap'&&G.rn){const q0=pt(e),c=(G.rn.c<0?G.qb:G.recs[G.rn.c]);{const g=gapAt(q0.x,q0.y);if(g){INP.gap(g.i);return}}   /* v3.69: a gap tap never snaps */if(Math.hypot(sx(c.x)-q0.x,sy(c.y)-6-q0.y)<40)INP.snap('run');return}   /* v3.20: on a run play only the RUN box on the carrier snaps it */
  if(G&&G.mode==='presnap'){const q0=pt(e),dq=Math.hypot(sx(G.qb.x)-q0.x,sy(G.qb.y)-6-q0.y),rb=G.recs[3],bk=rbBack(),dr=bk?Math.hypot(sx(rb.x)-q0.x,sy(rb.y)-6-q0.y):99;   /* v3.62: a wide RB is a receiver like the others */
   let dm=99,hit=false;for(let i=0;i<G.recs.length;i++){if(i===3&&bk)continue;const d=Math.hypot(sx(G.recs[i].x)-q0.x,sy(G.recs[i].y)-6-q0.y);if(d<dm)dm=d}if(dm<40&&dm<Math.min(dq,dr)){let ri=-1,rd=99;for(let i=0;i<G.recs.length;i++){if(i===3&&bk)continue;const d=Math.hypot(sx(G.recs[i].x)-q0.x,sy(G.recs[i].y)-6-q0.y);if(d<rd){rd=d;ri=i}}INP.snapTo(ri);return} /* v2.46: a tap on a receiver snaps a pass; v3.46: and throws to him as soon as the QB can */

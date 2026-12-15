@@ -52,7 +52,7 @@ const seeded=(w,seed)=>{let a=seed>>>0;w.Math.random=()=>{a=(a+0x6D2B79F5)>>>0;l
   w.document.querySelector('[data-act2="rk"][data-iv="1"]').click();w.document.querySelector('[data-act2="cpo"][data-iv="1"]').click();
   const sh=pp.hmDraft()._std.shape;ok(sh.noTie&&sh.pr===1&&sh.cp===4&&sh.k==='CUSTOM','6: the custom league is made with no ties, playoffs by rank and conference playoffs');
   pp.hmStart();const S=pp.S();
-  ok(pp.lgSubs().some(x=>x[0]==='t25'&&x[1]==='RANKING'),'6: the tab is called RANKING in a custom league');
+  ok(pp.lgSubsAll().some(x=>x[0]==='t25'&&x[1]==='RANKING'),'6: the tab is called RANKING in a custom league');
   pp.lgOpenStand();pp.ST.tab='t25';pp.lgStand();ok(/<h3>RANKING - PRESEASON/.test($('stand').innerHTML),'6: RANKING heading');
   const me=S.lg.me,r=S.lg.t25.r;if(!r.includes(me)){r[2]=me}
   pp.ST.tab='st';pp.lgStand();ok(/class="rkn"/.test($('stand').innerHTML),'6: the rank number is beside team names in STANDINGS');
@@ -61,6 +61,6 @@ const seeded=(w,seed)=>{let a=seed>>>0;w.Math.random=()=>{a=(a+0x6D2B79F5)>>>0;l
   pp.startGame();let g=0;while(pp.G().mode!=='presnap'&&g++<4000)pp.update(.2);pp.update(.05);pp.ghUpdate();
   ok(/#\d+ [A-Z0-9-]+/.test($('gha1').textContent+' '+$('gha2').textContent),'6: the rank is beside the team name on the scoreboard ('+$('gha1').textContent+' / '+$('gha2').textContent+')');
   w.close()}
- {const E=make({}),{w,pp,$}=E;const H=pp.HOME;H.lk='COL';pp.hmTab('new');pp.hmStart();ok(pp.lgSubs().some(x=>x[1]==='TOP 25'),'6: COLLEGE keeps the name TOP 25');w.close()}
+ {const E=make({}),{w,pp,$}=E;const H=pp.HOME;H.lk='COL';pp.hmTab('new');pp.hmStart();ok(pp.lgSubsAll().some(x=>x[1]==='TOP 25'),'6: COLLEGE keeps the name TOP 25');w.close()}
  {const E=play('NFL',{}),{pp,$}=E;pp.lgOpenStand();pp.ST.tab='st';pp.lgStand();ok(!/class="rkn"/.test($('stand').innerHTML)&&pp.lgRkT(0)==='','6: no rank numbers in a league without a ranking');E.w.close()}
  console.log(n+' checks, '+fails+' failed');process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e&&e.stack||e);process.exit(2)});
