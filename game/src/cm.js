@@ -24,7 +24,7 @@ function cmLead(g,c,dir){const opp=(g.defs||[]).includes(c)?[g.qb,...(g.recs||[]
 function cmFinal(d){let go=false;try{go=!!(G&&!G.trn&&!G.online&&!OL.on&&parkWant())}catch(e){go=false}
  if(!go){endGameShow(d);return}
  const e=document.createElement('div');e.id='cmfin';e.setAttribute('role','status');
- const me=hmEsc(abbr(S.name)),op=hmEsc(abbr(G.opp.name));e.innerHTML=`<span class="cmf">FINAL${G.ot?' (OT)':''}</span><span><b class="cmy">${me} ${d.gm}</b>  <b>${op} ${d.go}</b></span>`;
+ const ab=abPair(S.name,G.opp.name),me=hmEsc(ab[0]),op=hmEsc(ab[1]);e.innerHTML=`<span class="cmf">FINAL${G.ot?' (OT)':''}</span><span><b class="cmy">${me} ${d.gm}</b>  <b>${op} ${d.go}</b></span>`;
  (document.getElementById('app')||document.body).appendChild(e);
  let done=false;const fin=()=>{if(done)return;done=true;try{e.remove()}catch(x){}endGameShow(d)};
  parkRun(fin);if(!PS.on)fin()}

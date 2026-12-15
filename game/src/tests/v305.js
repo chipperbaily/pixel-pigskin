@@ -18,7 +18,7 @@ const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame
  {const E=make({}),{pp}=E,N=pp.NFLC.map(q=>q.name);
   ok(N.length===78&&new Set(N).size===78,'2: NFLC has 70 unique plays (v3.20: 59 + 3 MAX PROTECT + 4 run + 2 play action; v3.77: + POWER and QB SNEAK; v3.81: + READ OPTION)');
   ok(gone.every(g=>!N.includes(g)),'2: the 20 old plays are out of the library');
-  ok(OLD.filter(q=>N.includes(q.name)&&!['HAIL MARY','OUT AND UP'].includes(q.name)).length===15&&OLD.filter(q=>N.includes(q.name)&&!['HAIL MARY','OUT AND UP'].includes(q.name)).every(q=>{const z=Object.assign({},pp.NFLC.find(z=>z.name===q.name));delete z.ds;return JSON.stringify(z)===JSON.stringify(q)}),'2: the 15 kept plays are unchanged');
+  ok(OLD.filter(q=>N.includes(q.name)&&!['HAIL MARY','OUT AND UP'].includes(q.name)).length===15&&OLD.filter(q=>N.includes(q.name)&&!['HAIL MARY','OUT AND UP'].includes(q.name)).every(q=>{const z=Object.assign({},pp.NFLC.find(z=>z.name===q.name));delete z.ds;delete z.scr;return JSON.stringify(z)===JSON.stringify(q)}),'2: the 15 kept plays are unchanged');
   /* 3: a new book = exactly the 59 in library order */
   const L=pp.pbList();ok(L.length===78&&L.every((p,i)=>p.name===N[i]&&JSON.stringify(p)===JSON.stringify(pp.NFLC[i])),'3: a new book is exactly the 72 library plays, in library order');
   ok(pp.PBK.libv>=4,'3: the new book is libv 4 or later ('+pp.PBK.libv+') (v3.14: 5)');
@@ -51,7 +51,7 @@ const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame
   const L=pp.pbList();ok(!err&&L.length===78&&!L.some(p=>p.name==='BOOT'),'7: libv '+lv+' book: no error, library tops up by name, deleted old plays stay deleted ('+L.length+')');E.w.close()}
  /* 8: call sheet and RANDOM */
  {const E=make({pre:w=>book(w,3,JSON.parse(JSON.stringify(OLD)))}),{pp,$,w,errs}=E;presnap(pp);pp.openCalls();
-  const bs=[...$('pcs').querySelectorAll('.pgrid button.pc')];ok(bs.length===77,'8: call sheet: 77 plays (v4.19: HAIL MARY only in the last 0:10 of a half), RANDOM is a button above the grid since v3.18 ('+bs.length+')');
+  const bs=[...$('pcs').querySelectorAll('.pgrid:not(.ofsug) button.pc')];ok(bs.length===77,'8: call sheet: 77 plays (v4.19: HAIL MARY only in the last 0:10 of a half), RANDOM is a button above the grid since v3.18 ('+bs.length+')');
   ok(bs.every(b=>b.querySelector('canvas')&&b.querySelector('span').textContent.length>0),'8: every button has a thumbnail and a name');
   const names=['TRIPS SNAG','BUNCH SCREEN','HEAVY SHOT','EMPTY SPACING','DBL WING MESH','2TE RB SCREEN'];
   for(const nm of names){const L=pp.pbList(),i=L.findIndex(p=>p.name===nm);

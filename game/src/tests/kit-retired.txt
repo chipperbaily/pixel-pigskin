@@ -6,3 +6,8 @@ ofw   # v4.78: small card "why" line
 ofn   # v4.78: small card note
 ofl   # v4.78: small card label
 pcard # v4.78: the old play card name in the tap rule
+dcb   # v4.80 (#179): the old defense-pick score bar (dcBar, deleted by Gameplay)
+dcbs  # v4.80: its score block
+dcbd  # v4.80: its down line
+dcbk  # v4.80: its clock block
+bkbar # v4.80: the BOOK action bar (boBar, deleted in v4.79)

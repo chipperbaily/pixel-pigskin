@@ -63,8 +63,9 @@ function rcpNote(kind,o){try{if(!G||!o)return;const g=o.gain|0;
 /* addSc (p3.js) calls this on every score: [quarter, clock, side, points, my score, their score] */
 function rcpScore(s,n){try{if(!G)return;if(!Array.isArray(G.slog))G.slog=[];if(G.slog.length<80)G.slog.push([qNow(),Math.round(G.clock||0),s,n,G.me|0,G.op|0])}catch(e){}}
 /* ---------- the card ---------- */
-const rcpCard=(id,lab,x)=>`<div class="card rcpc" id="${id}" aria-live="polite"><div class="rcpl">${lab}</div><div class="rcph">${hmEsc(x.head)}</div><p class="rcpb">${hmEsc(x.body)}</p><div class="rcpw">${x.ai?'Written by AI from this game\'s stats':(typeof netOff==='function'&&netOff()?'OFFLINE RECAP':'')}</div></div>`;
-function rcpPaint(id,x){const c=document.getElementById(id);if(!c)return;c.querySelector('.rcph').textContent=x.head;c.querySelector('.rcpb').textContent=x.body;c.querySelector('.rcpw').textContent=x.ai?(id==='rcps'?'Written by AI from this season':'Written by AI from this game\'s stats'):(typeof netOff==='function'&&netOff()?'OFFLINE RECAP':'')}   /* v4.23: the built-in recap says so when offline */
+const RCPW_AI='Written by AI from the stats';   /* v4.80 (#183 item 6): one wording for every recap (game and season) */
+const rcpCard=(id,lab,x)=>`<div class="card rcpc" id="${id}" aria-live="polite"><div class="rcpl">${lab}</div><div class="rcph">${hmEsc(x.head)}</div><p class="rcpb">${hmEsc(x.body)}</p><div class="rcpw">${x.ai?RCPW_AI:(typeof netOff==='function'&&netOff()?'Offline recap':'')}</div></div>`;
+function rcpPaint(id,x){const c=document.getElementById(id);if(!c)return;c.querySelector('.rcph').textContent=x.head;c.querySelector('.rcpb').textContent=x.body;c.querySelector('.rcpw').textContent=x.ai?RCPW_AI:(typeof netOff==='function'&&netOff()?'Offline recap':'')}   /* v4.23: the built-in recap says so when offline */
 /* endGame (p3.js) calls this right after the post screen is drawn (not for exhibitions). bxk = the week key of this game ([season, week, a, b, my points, their points]) or null */
 function rcpPost(gm,go,title,bxk){try{
  const f=gameFacts(rcpGameIn(gm,go,title)),x=templateRecap(f);

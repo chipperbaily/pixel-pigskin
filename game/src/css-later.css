@@ -550,7 +550,7 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 .pcstrip .pcst b{font-family:inherit;font-weight:700}
 .pcstrip .btn{flex:none}
 .bkds{font-family:'Atk',sans-serif!important;letter-spacing:0!important;font-size:max(12px,var(--t0,10px));line-height:1.3;text-align:center;opacity:.9}
-.bkbd{font-family:'Atk',sans-serif;letter-spacing:0;font-size:.85em}
+
 .tbn .tbw{display:block;font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(11px,.8em);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tpk,.jlh,.crearn{font-family:'Atk',sans-serif!important;letter-spacing:0!important;line-height:1.35}
 .jlh{margin:.4em 0 0;text-align:center}

@@ -47,7 +47,7 @@ const labels=(E,los,down)=>{const G=E.pp.G();Object.assign(G,{los,down,fd:Math.m
   for(let i=0;i<300;i++){const g=E3.pp.G();Object.assign(g,{los:50+(i%45),down:4,mode:'presnap',kick:null,clock:g.qLen*3.5,hold:false,poss:'me'});E3.pp.doKick('short');const kk=g.kick;if(!kk){bad++;continue}tot++;if(kk.tb)tb++;else if(kk.land>=86&&kk.land<=97&&kk.land===100-(100-kk.land))inside++;g.kick=null;g.mode='presnap'}
   ok(bad===0&&inside+tb===tot&&tb>5&&tb<65,'4: 300 short punts: '+inside+' downed inside the 15 (86-97), '+tb+' touchbacks ('+(100*tb/tot).toFixed(1)+'%, want about 10)');
   const g=E3.pp.G();Object.assign(g,{los:60,down:4,mode:'presnap',kick:null,clock:g.qLen*3.5});E3.pp.doKick('short');let k2=0;while(g.mode==='kick'&&k2++<400)E3.pp.update(.02);
-  const bn=g.bn&&(g.bn.t||g.bn.title||JSON.stringify(g.bn));ok(/PUNT - (DOWNED AT THE \d+|TOUCHBACK)/.test(String(bn)),'4: the banner reads '+String(bn).slice(0,60))}
+  const bn=g.bn&&(g.bn.t||g.bn.title||JSON.stringify(g.bn));ok(/PUNT · (DOWNED AT THE \d+|TOUCHBACK)/.test(String(bn)),'4: the banner reads '+String(bn).slice(0,60))}
  /* 5: the opponent's kicks */
  {const E4=boot(5),g=E4.pp.G();const kk=E4.pp.oppK();console.log('opponent kicker used: acc '+kk.acc+', rng '+kk.rng+' (the game carries no kicker for them)');
   ok(kk.acc===5&&kk.rng===5,'5: the opponent kicker is 5 / 5 here');

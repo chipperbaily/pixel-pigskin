@@ -37,7 +37,7 @@ html.lt #app:not(.gm) :is(.sdc tr.me td,.sdc tr.nx td,.me){background:var(--L-hi
 html.lt #app:not(.gm) .sdc tr.me td{color:var(--L-ink)}
 html.lt #app:not(.gm) .sdc .sw{box-shadow:0 0 0 2px #0003}
 html.lt #app:not(.gm) .czl{background:var(--L-bg);border-bottom-color:var(--L-line)}
-html.lt #app:not(.gm) .bkbar{background:var(--L-bg2);border-top-color:var(--L-line)}
+
 html.lt #app:not(.gm) :is(.bkc.on,.czch.on,#dcs .btn.dcc.on,.btn.pc.on){background:var(--L-hi);border-color:var(--L-ink);box-shadow:0 0 0 2px var(--L-ink)}
 /* pips, stars */
 html.lt #app:not(.gm) .pips s{background:var(--L-pip)}html.lt #app:not(.gm) .pips s.f{background:var(--L-pipf)}

@@ -1,6 +1,6 @@
 /* v4.71 (#147) XBOX-STYLE CONTROLLER check with a fake pad. usage: node v471.js */
 const {chromium}=require('playwright'),fs=require('fs');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
-(async()=>{ok(/APP_VERSION="4\.(7[1-9])"/.test(fs.readFileSync('/home/claude/pp/index.html','utf8')),'0: version 4.71 or later');
+(async()=>{ok(+((fs.readFileSync('/home/claude/pp/index.html','utf8').match(/APP_VERSION="([\d.]+)"/)||[])[1])>=4.71,   /* v4.80: numeric */'0: version 4.71 or later');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','coach');localStorage.setItem('pixelPigskin.kicks','AIM');
   window.__pad={connected:true,id:'fake xbox',mapping:'standard',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};navigator.getGamepads=()=>[window.__pad];

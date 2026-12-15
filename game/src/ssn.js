@@ -66,7 +66,8 @@ function ssFreshWeek1(prevOpp){try{if(prevOpp==null||prevOpp<0||S.lnk)return;con
 function ssWeek1Opp(){try{const sch=S.std?S.std.sch:S.lg&&S.lg.sched,me=S.std?S.stm:S.lg&&S.lg.me;if(!Array.isArray(sch)||!sch[0])return -1;for(const[a,b]of sch[0]){if(a===me)return b;if(b===me)return a}}catch(e){}return -1}
 /* v4.76 (#170): the season-end title shrinks until it fits beside HOME (never breaks inside a word) */
 function ssFitTitle(){try{const h=document.querySelector('#season>h1');if(!h)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize)||28,g=0;
-  const tw=()=>{const rg=document.createRange();rg.selectNodeContents(h);return rg.getBoundingClientRect().width};while((tw()>h.clientWidth+1||h.scrollWidth>h.clientWidth+1)&&f>10&&g++<40){f-=1;h.style.setProperty('font-size',f+'px','important')}}catch(e){}}
+  const tw=()=>{const rg=document.createRange();rg.selectNodeContents(h);return rg.getBoundingClientRect().width};const room=()=>h.getBoundingClientRect().width;   /* v4.80 (#183): compare drawn width with drawn width; on iPad the menus are zoomed 1.15x, so the range (zoomed) against clientWidth (not) always looked too wide and the title shrank to 10 px */
+  while((tw()>room()+1||h.scrollWidth>h.clientWidth+1)&&f>10&&g++<40){f-=1;h.style.setProperty('font-size',f+'px','important')}}catch(e){}}
 {const e0=showSeasonEnd;showSeasonEnd=function(){const r=e0.apply(this,arguments);try{ssFitTitle();requestAnimationFrame(ssFitTitle)}catch(e){}return r}}
 {const n0=newSeason;newSeason=function(){let card=null,w1=-1;
   try{if(S&&S.lg&&!S.lnk){const L=LG(),me=S.std?S.stm:L.me,r=L.rec[me]||{},f=ssPoFinish(L);
@@ -119,3 +120,6 @@ function tdClear(){try{if(TD.el)TD.el.remove()}catch(e){}TD.el=null;TD.bn=null}
 
 {const h0=tnHalfLine;tnHalfLine=function(){try{if(lvCas())return null}catch(e){}return h0.apply(this,arguments)}}   /* v4.76 (#170): CASUAL halftime has no reading-you tip */
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{showKickoffChoice:()=>showKickoffChoice(),showPatChoice:()=>showPatChoice(),gpItems:()=>gpItems(),showBanner:(...a)=>showBanner(...a),boxHTML:f=>boxHTML(f),windTxt:()=>windTxt(),dcSit:()=>dcSit(),styMix,tdClear,lgPoLine:(L,c)=>lgPoLine(L,c),ssWeek1Opp,renderHub:()=>renderHub(),showSeasonEnd:()=>showSeasonEnd(),ssClinch,ssStake,ssStand,ssPoFinish,ssCard,ssLevel,tdLines,tdWant,TD,windWords,windMph,kkAutoNow,ssFreshWeek1})}catch(e){}});
+/* v4.82 (#187 item 1): CASUAL halftime has no tip (the cn.js "TRY:" line still showed; #170 item 7) */
+{const t0=cnTryLine;cnTryLine=function(){try{if(lvCas())return null}catch(e){}return t0.apply(this,arguments)}}
+{const h0=showHalfShow;showHalfShow=function(d){try{if(lvCas()&&d){d=Object.assign({},d,{tryl:null});if(d.tnl)d.tnl=String(d.tnl).replace(/\s*TRY:[^.]*\./g,'').trim()||null}}catch(e){}return h0.call(this,d)};try{engOn("HALF",showHalfShow)}catch(e){}}   /* engOn keeps the function it was given, so the wrapper registers itself; the 2nd-half plan's TRY: too (htPlan) */

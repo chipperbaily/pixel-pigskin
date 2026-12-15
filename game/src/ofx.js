@@ -79,7 +79,6 @@ function ofxSug(cur){try{if(ofxLv()!=='BASIC'||window.__NOSUG||!G||G.dfo)return 
  let pick;if(PC.sugK&&PC.sugG===G){pick=PC.sugK.map(k=>cards.find(c=>c.k===k)).filter(Boolean)}else{const t=sugTop3(book);if(!t.length)return null;pick=t.map(x=>cards.find(c=>ofxCur(c)===x.p.name)).filter(Boolean);PC.sugK=pick.map(c=>c.k);PC.sugG=G}   /* v4.28: the SUGGESTED cards keep their order while the sheet is open */
  return`<div class="sm sugs">${sc(sugLine())}</div><h4 class="sugh">SUGGESTED</h4><div class="ofgrid ofsug">${pick.map(c=>ofxCardHtml(c,cur,'call',PC.sel,1)).join('')}</div>`}catch(e){return null}}
 /* BOOK > OFFENSE at BASIC */
-function ofxPaint(root){try{root.querySelectorAll('canvas[data-ofi-c]').forEach(cv=>{const p=S.plays[+cv.dataset.ofiC];if(p)thumb(cv,p,!!(G&&G.flip))})}catch(e){}}   /* v4.78: nothing draws a small card now; kept because pc.js (Gameplay) calls it */
 /* the info sheet */
 function ofxInfo(k,from){const c=OFF_CONCEPTS.find(x=>x.k===k);if(!c)return;try{dciClose()}catch(e){}
  const n=ofxCur(c),p=n?S.plays[ofxIdx(n)]:null;let ro='';try{if(p&&typeof readOrder==='function'){const r=readOrder(p);ro=r&&r.line?String(r.line):''}}catch(e){ro=''}

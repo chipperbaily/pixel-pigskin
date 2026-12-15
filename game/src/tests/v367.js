@@ -20,7 +20,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  ok(!all.some(x=>x[1]==='#12805f'||x[1]==='rgba(18,128,95,.18)'),'the dark card teal is not used on the field any more');
  ok(['c3-6','c36','c1-6','c16','c2m0'].every(k=>r.out[k]&&r.out[k].length>0),'drawn at the left and right hash, for zone, man and mixed schemes');
  ok(r.out['c10'].some(x=>x[1]==='#c4511f')&&r.out['c10'].some(x=>x[1]==='#c73a3a'),'man lines (coral) and rush arrows (red) unchanged');
- ok(/<rect[^>]*fill="#12805F" fill-opacity=".14"/.test(src)||/fill="\$\{C\.teal\}" fill-opacity="\.14"/.test(src),'the cards keep their teal (cardSvg unchanged)');
+ ok(/fill="#7ff0d0" fill-opacity="\.22"/.test(src),'the cards keep their zone color (v4.82 #186: field-green cards with light teal zones)');
  ok(/if\(G\.lvPre&&G\.dfOv\)drawDefOv\(\)/.test(src),'the overlay only draws before the snap (G.lvPre)');
  ok(!errs.length,'no page errors '+errs.slice(0,1));
  await b.close();console.log(fails?'FAILED '+fails+' of '+n:'ALL '+n+' CHECKS PASSED');process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e&&e.stack||e);process.exit(1)});

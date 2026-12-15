@@ -63,7 +63,7 @@ const near=(a,b,e)=>Math.abs(a-b)<=e;
    else ok(g.cover.length===0&&g.rush.length===11&&g.zone.length===0,'7: BLOCK: everyone rushes, the TE and WR3 are uncovered');
    let t=0,k=0,thrown=false;while(g.mode==='live'&&k++<2000){p2.update(.02);t+=.02;if(!thrown&&t>.8&&g.play.phase==='back'){p2.throwTo(te);thrown=true}}
    outs.push(kd+': '+(g.st.comp>st0.comp?'completed to the TE':'not completed')+' ('+g.st.att+' att)');
-   ok(g.st.att===st0.att+1&&g.rev&&g.rev.n==='FAKE FG - KICK D: '+kd,'7: '+kd+': counts as a pass attempt, LAST PLAY reads '+(g.rev&&g.rev.n));
+   ok(g.st.att===st0.att+1&&g.rev&&g.rev.n==='FAKE FG · KICK D: '+kd,'7: '+kd+': counts as a pass attempt, LAST PLAY reads '+(g.rev&&g.rev.n));
    if(kd==='BLOCK')ok(g.st.comp===st0.comp+1,'7: BLOCK: the uncovered TE catches it');
    ok(e.errs.length===0,'7: '+kd+': no errors');
    try{e.w.close()}catch(x){}}

@@ -1,6 +1,7 @@
 /* v4.70 (#146) AMBIANCE PACK 3 check. usage: node v470.js */
 const {chromium}=require('playwright'),fs=require('fs');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
-(async()=>{const html=fs.readFileSync('/home/claude/pp/index.html','utf8');ok(/APP_VERSION="4\.(7\d)"/.test(html),'0: version 4.70 or later');
+(async()=>{const html=fs.readFileSync('/home/claude/pp/index.html','utf8');ok(+((html.match(/APP_VERSION="([\d.]+)"/)||[])[1])>=4.70,   /* v4.80: numeric, so 4.80+ passes */
+ '0: version 4.70 or later');
  ok(!/stkOf|STK_BUILD/.test(fs.readFileSync('/home/claude/pp/engine.js','utf8')),'0: the ambiance is screen code only (not in engine.js)');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
  const page=async(wx)=>{const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(wx=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','coach');if(wx)localStorage.setItem('pixelPigskin.fieldlook',JSON.stringify({v:2,look:0,mid:0,ez:0,wx}))},wx);

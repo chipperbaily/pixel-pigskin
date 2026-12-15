@@ -4,6 +4,7 @@
    PLAYS SHEET (#gpl): that moment's choices. PAUSE SHEET (#gpz): RESUME, SETTINGS, HOW TO PLAY, LEAVE GAME; update() does not run while it is up (not for online games, which keep their own clock). */
 const GPL={on:false},GPZ={on:false,v:'main'};
 let CBS='r',GI={l:0,r:0,b:0},GEO={s:1,kb:1,Im:{t:0,r:0,b:0,l:0}};
+const abPair=(a,b)=>{let x=abbr(a),y=abbr(b);if(x===y){const nk=s=>{const w=String(s||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim().split(/\s+/);return(w[w.length-1]||'').slice(0,3)},x2=nk(a),y2=nk(b);if(x2&&y2&&x2!==y2){x=x2;y=y2}}return[x,y]};   /* v4.80 (#183 item 7): two teams from one city (TIMBER CROWS, TIMBER FOXES) show their nicknames (CRO, FOX), not TIM and TIM */
 const abbr=n=>{const w=String(n||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim().split(/\s+/).filter(Boolean),a=w[0]||'';return(a.length<3?a+w.slice(1).join(''):a).slice(0,3)||'---'};
 const qLbl=g=>g.ot?'OT':'Q'+clamp(Math.ceil((g.qLen*4-g.clock)/g.qLen+.0001)-(g.hold&&g.clock>0&&Math.abs(g.clock/g.qLen-Math.round(g.clock/g.qLen))<1e-6?1:0),1,4);
 /* the corner button's rectangle in drawing coordinates (the field tips keep clear of it, see hnBoxes in hp.js) */
@@ -41,7 +42,7 @@ function ghUpdate(){
  else if(G.pat)dd='TWO-POINT TRY';
  else if(!G.sn&&G.mode!=='presnap'&&G.mode!=='live'&&!G.online&&!OL.on)dd='KICKOFF'; /* v2.46: until the first snap; v3.37: but once the ball is set for a scrimmage play it shows down and distance */
  else{dd=ORD[Math.min(G.down,4)-1]+' & '+togo();if(G.down>=4)cls='dd hot'}
- ghT('gha1',(G.exh?'':lgRkT(S.lg&&S.lg.me))+abbr(S.name));ghT('gha2',(G.exh?'':lgRkT(G.opp.id))+abbr(G.opp.name));ghT('ghs1',''+G.me);ghT('ghs2',''+G.op);
+ {const ab=abPair(S.name,G.opp.name);ghT('gha1',(G.exh?'':lgRkT(S.lg&&S.lg.me))+ab[0]);ghT('gha2',(G.exh?'':lgRkT(G.opp.id))+ab[1])}ghT('ghs1',''+G.me);ghT('ghs2',''+G.op);
  const k1=RUNU&&RUNU.g===G?RUNU.me.jersey.main:myC().c,k2=RUNU&&RUNU.g===G?RUNU.opp.jersey.main:G.oc.c; /* v2.46: the chips follow the jerseys worn */if(GHC.k1!==k1){GHC.k1=k1;$('ghc1').style.background=k1}if(GHC.k2!==k2){GHC.k2=k2;$('ghc2').style.background=k2}
  const hd=!G.dfo&&halfDue(),ql=hd?'Q2':qLbl(G),qn=/^Q[1-4]$/.test(ql)?+ql[1]:0,cq=hd?0:qn?Math.ceil(Math.max(0,G.clock-(4-qn)*G.qLen)):c; /* v2.13: the banner clock is the time left IN THE QUARTER (the game clock G.clock still counts the whole game; OT shows its own clock) */
  {const sh=!!G.to&&toIsOn()&&!G.ot&&!G.online&&!OL.on,pips=n=>[0,1,2].map(i=>`<b class="${i<n?'':'x'}"></b>`).join(''); /* v2.40: timeouts left, as marks under each team's name */

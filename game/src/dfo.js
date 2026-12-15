@@ -21,7 +21,7 @@ function dfoStart(auto){
  try{usgStart()}catch(e){}try{pdaStart()}catch(e){}D.pbk=dfoPbk();D.brain=BRAIN.makeBrain({skill:DFO_SK[DIFF()-1],rng:()=>grn()});D.brain.newGame();
  if(S.lg){const _t=S.lg.teams[S.lg.me];S.uni=lgUni(_t)||defaultUni(_t.col)}else if(!S.uni)S.uni=defaultUni(myC());G.opp.uni=G.opp.uni||defaultUni(G.oc,true);unisSet();
  FLIP=S.flip!==false;show(null);formation();cam.x=camTarget();
- showBanner('DEFENSE ONLY (TEST)',(ex.home===false?'AT ':'VS ')+o.name+'\nYOU DEFEND EVERY SNAP - '+DFO_N+' POSSESSIONS',2,dfoNext,'#ffd400',true)}
+ showBanner('DEFENSE ONLY (TEST)',(ex.home===false?'AT ':'VS ')+o.name+'\nYOU DEFEND EVERY SNAP · '+DFO_N+' POSSESSIONS',2,dfoNext,'#ffd400',true)}
 function dfoNext(){
  const D=G.dfo;if(G.trn){trnDfoSpot();return dfoUp()}   /* v4.13: TRAINING ROOM (trn.js) */
  if(D.n>=D.N){dfoOver();return}
@@ -35,7 +35,7 @@ function dfoUp(){
 function dfoSelFor(){const D=G.dfo,k=D.prefK||{k:'LB',i:1},a=G[k.k.toLowerCase()]||G.lb;return a[Math.min(k.i,a.length-1)]||G.lb[1]||G.defs[0]}
 const dfoSpot=x=>x<=50?'THEIR '+Math.round(x):'YOUR '+Math.round(100-x);
 const dfoDD=()=>ORD[Math.min(G.down,4)-1]+' & '+togo();
-const dfoLine=()=>dfoDD()+' AT '+dfoSpot(G.los)+' - POSSESSION '+G.dfo.n+' OF '+G.dfo.N;
+const dfoLine=()=>dfoDD()+' AT '+dfoSpot(G.los)+' · POSSESSION '+G.dfo.n+' OF '+G.dfo.N;
 /* called by dcGo (dc.js) with the scheme id: the defense is set, the brain looks at it and calls, then the pre-snap seconds run (tap a defender to steer him) */
 function dfoCalled(sch,sel){
  const D=G.dfo;G.dcLast=sel==='auto'?null:sel;
@@ -108,7 +108,7 @@ function dfoEnd(kind,x){
  ctrl.ptr=false;ctrl.sv=0;D.hold=null;D.m0=null;
  S0.plays++;if(p.tk&&p.tk===D.sel)S0.tkl++;
  if(kind==='td'){const y=Math.round(100-l),xp=grn()<oppXp();S0.yds+=y;S0.tds++;S0.pts+=xp?7:6;G.op+=xp?7:6;engEmit('D_THEY_SCORE',{pts:xp?7:6});
-  dfoDrive('TOUCHDOWN - THEY SCORE',xp?'EXTRA POINT IS GOOD':'EXTRA POINT MISSED','#ff6b6b',true);return}
+  dfoDrive('TOUCHDOWN · THEY SCORE',xp?'EXTRA POINT IS GOOD':'EXTRA POINT MISSED','#ff6b6b',true);return}
  if(kind==='pick6'){S0.ints++;S0.defTD++;G.me+=6;engEmit('D_PICK_SIX');
   dfoDrive('PICK SIX!','YOUR DEFENSE SCORES 6','#4ee08a',false);return}
  if(kind==='int'){S0.ints++;engEmit('D_TAKEAWAY',{kind});dfoDrive('INTERCEPTED!','THEY LOSE THE BALL','#4ee08a',false);return}
@@ -121,10 +121,10 @@ function dfoEnd(kind,x){
  if(kind!=='incomplete')title=kind==='sack'?'SACK! '+gain+' YDS':gain>0?'+'+gain+' YDS':gain===0?'NO GAIN':gain+' YDS';
  let sub;
  if(kind!=='incomplete')G.bd=hashBd(G.bp.y); /* v3.06: same hash rule as p3.js endPlay */
- if(kind!=='incomplete'&&nl>=G.fd){G.down=1;G.los=nl;G.fd=Math.min(100,nl+10);S0.first++;title='FIRST DOWN! '+(gain>0?'+'+gain:gain);sub=ORD[0]+' & '+togo()+' - '+dfoSpot(nl)}
+ if(kind!=='incomplete'&&nl>=G.fd){G.down=1;G.los=nl;G.fd=Math.min(100,nl+10);S0.first++;title='FIRST DOWN! '+(gain>0?'+'+gain:gain);sub=ORD[0]+' & '+togo()+' · '+dfoSpot(nl)}
  else{G.los=nl;G.down++;
   if(G.down>4){S0.downs++;dfoDrive('TURNOVER ON DOWNS','YOUR DEFENSE HOLDS','#4ee08a',false);return}
-  sub=ORD[G.down-1]+' & '+togo()+' - '+dfoSpot(nl)}
+  sub=ORD[G.down-1]+' & '+togo()+' · '+dfoSpot(nl)}
  showBanner(title,sub,.9,dfoUp)}
 /* a possession is over: points for them (or not), a stop when they did not score, then the next one */
 function dfoDrive(title,sub,col,scored){
@@ -135,16 +135,16 @@ function dfoDrive(title,sub,col,scored){
 function dfoKick(type){
  const D=G.dfo,S0=D.st;
  if(type==='punt'){S0.punts++;if(REC.arm){try{recKickRaw('punt',{})}catch(e){}}dfoDrive('THEY PUNT','POSSESSION OVER','#4ee08a',false);return}
- if(grn()<kMake(fgDist(),RO().k.acc,RO().k.rng,false,windAl(true))){if(REC.arm){try{recKickRaw('fg',{ok:1})}catch(e){}}S0.fgs++;S0.pts+=3;G.op+=3;engEmit('D_THEY_SCORE',{pts:3});dfoDrive('FIELD GOAL IS GOOD',fgDist().toFixed(0)+' YARDS - THEY SCORE 3','#ff6b6b',true)}
- else{S0.fgm++;if(REC.arm){try{recKickRaw('fg',{ok:0})}catch(e){}}dfoDrive('FIELD GOAL MISSED',fgDist().toFixed(0)+' YARDS - NO GOOD','#4ee08a',false)}}
+ if(grn()<kMake(fgDist(),RO().k.acc,RO().k.rng,false,windAl(true))){if(REC.arm){try{recKickRaw('fg',{ok:1})}catch(e){}}S0.fgs++;S0.pts+=3;G.op+=3;engEmit('D_THEY_SCORE',{pts:3});dfoDrive('FIELD GOAL IS GOOD',fgDist().toFixed(0)+' YARDS · THEY SCORE 3','#ff6b6b',true)}
+ else{S0.fgm++;if(REC.arm){try{recKickRaw('fg',{ok:0})}catch(e){}}dfoDrive('FIELD GOAL MISSED',fgDist().toFixed(0)+' YARDS · NO GOOD','#4ee08a',false)}}
 /* ---------- the end card ---------- */
 function dfoOver(){
  const D=G.dfo,s=D.st;G.mode='over';updCtl();show(null);try{recGameEnd()}catch(e){}try{pdaEnd()}catch(e){}
  const ypp=s.plays?(s.yds/s.plays).toFixed(1):'0.0',o=G.opp;
  $('post').innerHTML=`<div class="sm">${sc(`DEFENSE ONLY (TEST) · DOES NOT COUNT`)}</div><h1 style="font-size:1.6em">${sc(`THEY SCORED ${G.op}`)}</h1>
-  <div class="sm">${sc(`${hmEsc(tn(S.name.slice(0,12)))} DEFENSE VS ${hmEsc(tn(o.name.slice(0,12)))} OFFENSE - LEVEL ${DIFF()}`)}</div>
-  <p>${sc(`POINTS ALLOWED ${G.op} - STOPS ${s.stops} OF ${s.poss}`)}</p>
-  <p>${sc(`SACKS ${s.sacks} - INTERCEPTIONS ${s.ints} - FUMBLES ${s.fum} - TACKLES BY YOUR DEFENDER ${s.tkl}`)}</p>
+  <div class="sm">${sc(`${hmEsc(tn(S.name.slice(0,12)))} DEFENSE VS ${hmEsc(tn(o.name.slice(0,12)))} OFFENSE · LEVEL ${DIFF()}`)}</div>
+  <p>${sc(`POINTS ALLOWED ${G.op} · STOPS ${s.stops} OF ${s.poss}`)}</p>
+  <p>${sc(`SACKS ${s.sacks} · INTERCEPTIONS ${s.ints} · FUMBLES ${s.fum} · TACKLES BY YOUR DEFENDER ${s.tkl}`)}</p>
   <p>${sc(`YARDS ALLOWED A PLAY ${ypp} (${s.yds} YDS ON ${s.plays} PLAYS)`)}</p>
   ${G.me?`<p style="color:#4ee08a">${sc(`YOUR DEFENSE SCORED ${G.me}`)}</p>`:''}
   <div class="row"><button class="btn" id="bAgain">PLAY AGAIN</button><button class="btn xs alt" id="bPostGo">BACK</button></div>`;

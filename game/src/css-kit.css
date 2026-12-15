@@ -2,14 +2,14 @@
    and colors --c-*); the parts below give every TABS group, pressed control and sheet one look. See ui-rules KIT. */
 :root{--kt-r:6px;--kt-line:2px;--kt-sel:var(--c-navsel,#22346a);--kt-selink:#fff;--kt-fast:80ms;--kt-move:120ms;--kt-sheet:180ms;--kt-dis:.45}
 /* TABS: one segmented control. Selected = navy with a white underline; yellow is never a tab (it is the screen's one action). */
-#sub,.setr,.glt[role=tablist],.ofxs,.kt-tabs{display:flex;gap:0;border-radius:var(--kt-r);overflow:hidden;box-shadow:inset 0 0 0 var(--kt-line) var(--c-line,#34497a);background:var(--c-panel,#0a0f1d)}
-#sub>button,.setr>button,.glt[role=tablist]>button,.ofxs>button,.kt-tabs>button{flex:1 1 auto;min-height:var(--tp,44px);margin:0;border:0!important;border-radius:0!important;background:transparent!important;color:var(--c-mut,#aebbd8)!important;box-shadow:none!important;font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap;padding:.3em .7em}
-#sub>button.on,.setr>button.on,.glt[role=tablist]>button[aria-selected=true],.ofxs>button.on,.ofxs>button[aria-pressed=true],.kt-tabs>button.on{background:var(--kt-sel)!important;color:var(--kt-selink)!important;box-shadow:inset 0 -3px 0 var(--kt-selink)!important}
+#sub,.setr,.glt[role=tablist],.ofxs,.kt-tabs,.seg{display:flex;gap:0;border-radius:var(--kt-r);overflow:hidden;box-shadow:inset 0 0 0 var(--kt-line) var(--c-line,#34497a);background:var(--c-panel,#0a0f1d)}
+#sub>button,.setr>button,.glt[role=tablist]>button,.ofxs>button,.kt-tabs>button,.seg>button{flex:1 1 auto;min-height:var(--tp,44px);margin:0;border:0!important;border-radius:0!important;background:transparent!important;color:var(--c-mut,#aebbd8)!important;box-shadow:none!important;font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap;padding:.3em .7em}
+#sub>button.on,.setr>button.on,.glt[role=tablist]>button[aria-selected=true],.ofxs>button.on,.ofxs>button[aria-pressed=true],.kt-tabs>button.on,.seg>button.on{background:var(--kt-sel)!important;color:var(--kt-selink)!important;box-shadow:inset 0 -3px 0 var(--kt-selink)!important}
 .setr>button{border-left:0!important}
 /* light theme: the same control in the theme's colors */
-html.lt #sub,html.lt .setr,html.lt .glt[role=tablist],html.lt .ofxs,html.lt .kt-tabs{background:var(--L-card,#f3ecda);box-shadow:inset 0 0 0 var(--kt-line) var(--L-line,#c9bc98)}
-html.lt #sub>button,html.lt .setr>button,html.lt .glt[role=tablist]>button,html.lt .ofxs>button,html.lt .kt-tabs>button{color:var(--L-mut,#5d5644)!important}
-html.lt #sub>button.on,html.lt .setr>button.on,html.lt .glt[role=tablist]>button[aria-selected=true],html.lt .ofxs>button.on,html.lt .ofxs>button[aria-pressed=true],html.lt .kt-tabs>button.on{background:#d9cfb6!important;color:var(--L-ink,#1d1a12)!important;box-shadow:inset 0 -3px 0 var(--L-ink,#1d1a12)!important}
+html.lt #sub,html.lt .setr,html.lt .glt[role=tablist],html.lt .ofxs,html.lt .kt-tabs,html.lt .seg{background:var(--L-card,#f3ecda);box-shadow:inset 0 0 0 var(--kt-line) var(--L-line,#c9bc98)}
+html.lt #sub>button,html.lt .setr>button,html.lt .glt[role=tablist]>button,html.lt .ofxs>button,html.lt .kt-tabs>button,html.lt .seg>button{color:var(--L-mut,#5d5644)!important}
+html.lt #sub>button.on,html.lt .setr>button.on,html.lt .glt[role=tablist]>button[aria-selected=true],html.lt .ofxs>button.on,html.lt .ofxs>button[aria-pressed=true],html.lt .kt-tabs>button.on,html.lt .seg>button.on{background:#d9cfb6!important;color:var(--L-ink,#1d1a12)!important;box-shadow:inset 0 -3px 0 var(--L-ink,#1d1a12)!important}
 /* EVERY TAP: one pressed look (a quick dip) on buttons, tabs and tappable cards; disabled looks the same everywhere */
 @media (prefers-reduced-motion:no-preference){
  button,.btn,[role=tab],.card[data-pb],.kt-card{transition:transform var(--kt-fast) ease-out,filter var(--kt-fast) ease-out}
@@ -74,7 +74,7 @@ details.pcopt[open]>summary::after{content:' \2212'}
 .rts s{text-decoration:none;color:rgba(255,255,255,.22)}
 html.lt .rts s{color:rgba(0,0,0,.2)}
 .stvw{margin-bottom:.35em}
-#rcpg .rcpw,#rcps .rcpw,.rcpw{font-family:inherit!important;text-transform:none!important;font-size:.8em;font-weight:400;letter-spacing:0}
+#rcpg .rcpw,#rcps .rcpw,.rcpw{font-family:'Atk',sans-serif!important;text-transform:none!important;font-size:.8em;font-weight:400;letter-spacing:0}
 
 /* v4.76 (#170) FIXES FROM THE v4.75 WALK */
 /* rating box: the kit's card and text colors (it was dark on dark in the light theme) */
@@ -155,6 +155,41 @@ html.lt #app #ttl h1.ttn{color:#8a5d00;text-shadow:2px 2px 0 #e2c26a,4px 4px 0 #
 html.lt #app #ttl .tts{color:var(--L-ink,#1b2236);text-shadow:none}
 /* v4.78 (#172 pass 2 look check): on an upright phone the season-end title wraps between words (it ran off the left edge); the kit tabs never show the old check mark */
 @media (max-width:560px){#season>h1{white-space:normal!important;margin-right:3.6em}}
-.kt-tabs>button::before,#sub>button::before,.setr>button::before{content:none!important}
+.kt-tabs>button::before,.seg>button::before,#sub>button::before,.setr>button::before{content:none!important}
 /* v4.78 (#172 pass 2, second look): the BOOK's defense cards were Arial; the training room's BACK and HOW TO PLAY's section buttons were pixel */
 #app .bkd.dcx,#trno .hcb,#app:not(.gm) :is(button:not([class]),button[class=""]){font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0}
+
+/* v4.80 (#183 item 2): every .seg group (STANDINGS' TABLE / BRACKET and ranking views, the conference switch, the bare section tabs) is the kit segmented control too; it was the old navy fill with a check *//* v4.80 (#183 item 4): nothing sits on the play drawing. SUGGESTED is a tag under the picture (after the play's line) and the card's (i) sits at the
+   right end of the Formation row, so no route end or number is covered */
+#app #pcs .pcb .pcsgt{position:static!important;order:9;align-self:flex-start;margin:2px 6px 4px;top:auto;left:auto}
+#app #pcs .pcb{display:flex;flex-direction:column}
+#pcs .ofc.ofbig{position:relative}#pcs .ofc.ofbig .ofst{min-height:44px;padding-right:48px;align-items:center}
+#app #pcs .ofc.ofbig .ofi{top:auto!important;bottom:0!important;right:0!important;background:transparent;border-radius:0}
+/* v4.80 (#183 item 5): the play info screen keeps a place for its button row. The box is a column: title, the picture and text (they scroll), then the
+   buttons on their own row, so the row never covers the bottom of the picture or the last lines (it was sticky over them) */
+.pdwb{display:flex!important;flex-direction:column;overflow:hidden!important}
+.pdwb>.pdwh,.pdwb>.pdwa{flex:none}
+.pdwb>.pdwg{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.pdwb>.pdwa{position:static!important}
+.pdwb>.pdwg .pdwpic canvas{max-height:max(160px,calc(100dvh - 190px));width:auto!important;max-width:100%;object-fit:contain;margin:0 auto;display:block}   /* the whole picture fits above the button row */
+/* v4.80 (#183 item 10): on an upright phone HOME's small row keeps a little room inside each button (HOW TO PLAY ran edge to edge): 8 px padding, and the
+   text shrinks a step instead of touching the edge */
+@media (max-width:480px){#app #ttl .hsrow .btn{padding:0 8px!important;white-space:normal!important;line-height:1.1;text-align:center}}   /* a long label takes two lines (HOW TO / PLAY) inside the 44 px button */
+/* v4.80 (#183 item 11): UPGRADES' (i) sits beside the credits line (the line took the whole width and pushed the (i) onto a line of its own) */
+#app .hbri>.row{flex-wrap:nowrap!important;align-items:center}#app .hbri>.row>.hbcr{width:auto;flex:0 1 auto;min-width:0}#app .hbri>.row>.stI{flex:none}
+/* v4.80 (#183 item 12): HOME never fades in. Its 0.12 s fade ran while the game was still starting, so HOME sat at opacity 0 for about 3 s and MY LEAGUES
+   showed through it */
+#app #ttl.on{animation:none!important;opacity:1}
+/* v4.80 (#184 side find): the LEAVE confirm shows alone; the pause sheet under it waits hidden (KEEP PLAYING brings it back) */
+body:has(#xp.on) #gpz.on{visibility:hidden}
+/* v4.80 (#186 items 1-3): THE DESIGNER in the light theme. 1: its screen (#pd) stays see-through, so the field canvas under it shows (the light theme's
+   screen paper covered it: the canvas drew, the page hid it). 2: the panel is paper with ink, and "WR 1" stays on one line. 3: the hint is light text on
+   a dark box (it was gray on near-black, 2.8:1) */
+html.lt #app #pd{background:transparent!important}
+html.lt #app #pdp{background:var(--L-card,#fbf8f1);color:var(--L-ink,#1b2236);border-left-color:var(--L-line,#a89c80)}
+html.lt #app #pdp .sm{color:var(--L-mut,#545c70)}
+#app #pdp .row>.btn[data-s]{white-space:nowrap}#app #pdp .row>.btn[data-s]::before{content:none!important}
+#app #pdhint{color:#eef2f8!important;background:rgba(8,12,24,.86)!important}
+/* v4.82 (#187 item 2): while HIGHLIGHTS play (#hlov), no game button shows through (PLAY CALL was behind SKIP / CLOSE) and the down / possession label
+   is hidden (it read THEIR BALL during our own highlight) */
+body:has(#hlov.on) :is(#bMot,#bChk,#ckm,#hstrip,#bPlay,#bRpl,#bTo,#bFlag,#cc,#trnt,#ghdd){display:none!important}

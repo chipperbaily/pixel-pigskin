@@ -33,7 +33,7 @@ const {chromium}=require('playwright');const fs=require('fs');let fails=0,n=0;co
  await p.route('https://fonts.example.com/**',r=>r.abort());const s6=await p.evaluate(async()=>{try{await fetch('https://fonts.example.com/a.css')}catch(e){}return window.__pp.netOff()});
  ok(s6===false,'a failed call to someone else (a font, a CDN) does not count');
  const src=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(src.includes("Will sync when you're back online")&&/'OFFLINE RECAP'/.test(src),'the cloud copy line and the OFFLINE RECAP words are in');
+ ok(src.includes("Will sync when you're back online")&&/'Offline recap'|'OFFLINE RECAP'/.test(src),'the cloud copy line and the OFFLINE RECAP words are in');
  const sel=await p.evaluate(()=>window.__pp.NET_SEL);ok(['data-xh="ol"','data-ln="join"','data-hs="acsv"','data-ac="in"','data-da="go"','data-shr="go"'].every(x=>sel.includes(x)),'the online-only list: PLAY A FRIEND, JOIN, MOVE TO MY ACCOUNT, sign-in, delete account, share the game');
  ok(errs.length===0,'no page errors '+errs.slice(0,2).join(' | '));
  await b.close();console.log(fails?'FAILED '+fails+' of '+n:'all '+n+' passed');process.exit(fails?1:0)})();

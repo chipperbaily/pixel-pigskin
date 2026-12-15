@@ -64,25 +64,25 @@ function rcLines(c){
  const L=[],has=v=>v!==undefined&&v!==null&&v!==''&&!(typeof v==='number'&&!isFinite(v)),yd=n=>n+(n===1?' YARD':' YARDS');
  if(!c)return L;
  const sd=c.side?RC_WD[c.side]:null,tg=c.tgt?'TO '+c.tgt+(sd?' ('+sd+')':''):sd?'BALL TO THE '+sd:'';
- if(c.kind==='fg'||c.kind==='xp'){if(has(c.dist))L.push(yd(c.dist)+(c.ok?' - GOOD':' - NO GOOD'))}
+ if(c.kind==='fg'||c.kind==='xp'){if(has(c.dist))L.push(yd(c.dist)+(c.ok?' · GOOD':' · NO GOOD'))}
  else if(c.kind==='punt'){if(has(c.dist))L.push(yd(c.dist))}
  else{
   if(has(c.def))L.push('PLAY: '+(c.dir||c.kind==='run'?'RUN':c.play||'PASS')+' VS '+c.def+(c.look?' (SHOWED '+c.look+')':''));
   const gn=has(c.gain)?(c.gain>0?yd(c.gain):c.gain===0?'NO GAIN':'LOSS OF '+(-c.gain)):'';
-  if(c.kind==='run'||c.kind==='fumble'&&!c.tgt){const dr=c.dir==='MIDDLE'?'UP THE MIDDLE':c.dir?'TO THE '+c.dir:'';L.push([dr,gn,c.by?(c.kind==='fumble'?'FORCED BY ':'TACKLED BY ')+c.by:c.kind==='td'?'TOUCHDOWN':'',c.kind==='fumble'?'FUMBLED':''].filter(Boolean).join(' - '))}
-  else if(c.kind==='td'&&!c.tgt){L.push([c.dir==='MIDDLE'?'UP THE MIDDLE':c.dir?'TO THE '+c.dir:'',gn,'TOUCHDOWN'].filter(Boolean).join(' - '))}
+  if(c.kind==='run'||c.kind==='fumble'&&!c.tgt){const dr=c.dir==='MIDDLE'?'UP THE MIDDLE':c.dir?'TO THE '+c.dir:'';L.push([dr,gn,c.by?(c.kind==='fumble'?'FORCED BY ':'TACKLED BY ')+c.by:c.kind==='td'?'TOUCHDOWN':'',c.kind==='fumble'?'FUMBLED':''].filter(Boolean).join(' · '))}
+  else if(c.kind==='td'&&!c.tgt){L.push([c.dir==='MIDDLE'?'UP THE MIDDLE':c.dir?'TO THE '+c.dir:'',gn,'TOUCHDOWN'].filter(Boolean).join(' · '))}
   if(!c.tgt&&(c.kind==='run'||c.kind==='td'||c.kind==='fumble')){const s=slRecap(c.why,c.dview||(G&&G.dfo)?'def':'off');if(s){if(L.length>=3)L[2]=s;else L.push(s)}}
    /* v3.79: the slant's result; always shown (it is the play's result, not a tip). With 3 lines already, it takes the third */
-  else if(c.kind==='sack'){L.push(['SACK'+(c.by?' BY '+byWho(c.by):''),has(c.ttt)?c.ttt.toFixed(1)+' SEC TO THROW':'',has(c.gain)?(c.gain<0?'LOSS OF '+(-c.gain):'NO LOSS'):''].filter(Boolean).join(' - '))}
-  else if(c.kind==='int'||c.kind==='pick6'){L.push([c.by?'PICKED OFF BY '+byWho(c.by):'PICKED OFF',c.tgt?'TARGET '+c.tgt+(sd?' ('+sd+')':''):'',c.route].filter(Boolean).join(' - '))}   /* v4.40 (#98 6, 7): the banner already says the return; the defender's job in words */
+  else if(c.kind==='sack'){L.push(['SACK'+(c.by?' BY '+byWho(c.by):''),has(c.ttt)?c.ttt.toFixed(1)+' SEC TO THROW':'',has(c.gain)?(c.gain<0?'LOSS OF '+(-c.gain):'NO LOSS'):''].filter(Boolean).join(' · '))}
+  else if(c.kind==='int'||c.kind==='pick6'){L.push([c.by?'PICKED OFF BY '+byWho(c.by):'PICKED OFF',c.tgt?'TARGET '+c.tgt+(sd?' ('+sd+')':''):'',c.route].filter(Boolean).join(' · '))}   /* v4.40 (#98 6, 7): the banner already says the return; the defender's job in words */
   else if(c.kind==='incomplete'){
-   L.push([tg,c.route,c.why==='BROKEN UP'?'BROKEN UP'+(c.by?' BY '+byWho(c.by):''):c.why].filter(Boolean).join(' - '));
+   L.push([tg,c.route,c.why==='BROKEN UP'?'BROKEN UP'+(c.by?' BY '+byWho(c.by):''):c.why].filter(Boolean).join(' · '));
    if(has(c.ttt))L.push(c.ttt.toFixed(1)+' SEC TO THROW')}
   else{ /* complete, td pass, fumble after a catch */
-   L.push([tg,c.route].filter(Boolean).join(' - '));
+   L.push([tg,c.route].filter(Boolean).join(' · '));
    if(has(c.air)&&has(c.yac)){const a=c.air<0?(-c.air)+' BEHIND THE LINE':c.air+' IN THE AIR',y=c.yac<0?', '+(-c.yac)+' LOST AFTER CATCH':' + '+c.yac+' AFTER CATCH';
-    L.push((c.kind==='td'?yd(c.gain)+': ':'')+a+y+(c.by?(c.kind==='fumble'?' - FORCED BY ':' - TACKLED BY ')+c.by:'')+(c.kind==='fumble'?' - FUMBLED':''))}
-   else if(has(c.gain)){L.push(gn+(c.by?(c.kind==='fumble'?' - FORCED BY ':' - TACKLED BY ')+c.by:'')+(c.kind==='td'?' - TOUCHDOWN':'')+(c.kind==='fumble'?' - FUMBLED':''))}}}
+    L.push((c.kind==='td'?yd(c.gain)+': ':'')+a+y+(c.by?(c.kind==='fumble'?' · FORCED BY ':' · TACKLED BY ')+c.by:'')+(c.kind==='fumble'?' · FUMBLED':''))}
+   else if(has(c.gain)){L.push(gn+(c.by?(c.kind==='fumble'?' · FORCED BY ':' · TACKLED BY ')+c.by:'')+(c.kind==='td'?' · TOUCHDOWN':'')+(c.kind==='fumble'?' · FUMBLED':''))}}}
  if(c.opt&&OPT_RC[c.opt]){if(L.length>=3)L[1]=OPT_RC[c.opt];else L.push(OPT_RC[c.opt])}   /* v3.81 READ OPTION: the read, always shown (at most 3 lines) */
  return L.filter(s=>s&&!/UNDEFINED|NAN|NULL/i.test(s)).slice(0,3)}
 function endPlay(kind,x){
@@ -123,10 +123,10 @@ function endPlay(kind,x){
   title=kind==='sack'?'SACKED! '+gain+' YDS':(gain>0?who+' +'+gain:gain===0?who+' NO GAIN':who+' '+gain)}
  if(kind!=='incomplete')G.bd=hashBd(G.bp.y); /* v3.06: the next snap starts from the hash the play ended nearest to (an incomplete pass keeps the same side) */
  let sub;
- if(kind!=='incomplete'&&nl>=G.fd){G.down=1;G.los=nl;G.fd=Math.min(100,nl+10);G.st.fdn++;title='FIRST DOWN! '+(rn?rn.nm:'');sub=ORD[0]+' & '+togo()+' - '+spotTxt(nl);engEmit('FIRST_DOWN',{yds:gain})}
+ if(kind!=='incomplete'&&nl>=G.fd){G.down=1;G.los=nl;G.fd=Math.min(100,nl+10);G.st.fdn++;title='FIRST DOWN! '+(rn?rn.nm:'');sub=ORD[0]+' & '+togo()+' · '+spotTxt(nl);engEmit('FIRST_DOWN',{yds:gain})}
  else{G.los=nl;G.down++;
   if(G.down>4){showBanner('TURNOVER ON DOWNS','',1.4,()=>oppPossession(100-nl),'#ff6b6b');engEmit('DOWNS');return}
-  sub=ORD[G.down-1]+' & '+togo()+' - '+spotTxt(nl)}
+  sub=ORD[G.down-1]+' & '+togo()+' · '+spotTxt(nl)}
  G.ro=0;G.roP=0;if(!stop&&!G.hold){const c0=G.clock,h=G.qLen*2,line=G.ot?0:(G.half||c0<=h?0:h);if(!G.online&&!OL.on&&c0-line<=G.qLen*2/3&&c0-5>line)G.roP=5;else{G.clock=Math.max(0,c0-5);G.ro=c0-G.clock}}   /* v3.60: in the last 2 minutes the 5 s run-off ticks on screen during the pre-snap (update in p4.js) and stops at the snap; a TIMEOUT stops it where it is, so the clock never goes up */ /* v2.62: a play that ends in bounds runs 5 seconds off the clock (was 3). v2.40: remember the run-off, a timeout before the next snap gives it back */
  showBanner(title,sub,1.0,continueDrive)}
 function continueDrive(){if(G.clock<=0)timeUp();else setPresnap()}
@@ -153,9 +153,9 @@ function kickOnside(){gpClose();const ok=grn()<onsideP();if(REC.arm){try{recKick
  if(G.clock>0)gsWrite(ok?{k:'me',x:ONSIDE_X}:{k:'opp',x:100-ONSIDE_X}); /* the result is saved before the banner, so a resume cannot roll it again */
  const after=()=>{if(G.clock<=0){timeUp();return}if(ok){if(halfDue())showHalf(secondHalf);else startMyDrive(ONSIDE_X)}else oppPossession(100-ONSIDE_X)};
  G.rev={n:'ONSIDE KICK: '+(ok?'RECOVERED':'THEY HAVE IT'),l:null};
- if(ok){engEmit('ONSIDE',{ok:true});showBanner('ONSIDE KICK - RECOVERED!','YOUR BALL - OWN '+ONSIDE_X,2,after,'#3ddc84')}else{engEmit('ONSIDE',{ok:false});showBanner('ONSIDE KICK - THEY HAVE IT','OPPONENT BALL - YOUR '+ONSIDE_X,2,after,'#ffb020')}}
+ if(ok){engEmit('ONSIDE',{ok:true});showBanner('ONSIDE KICK · RECOVERED!','YOUR BALL · OWN '+ONSIDE_X,2,after,'#3ddc84')}else{engEmit('ONSIDE',{ok:false});showBanner('ONSIDE KICK · THEY HAVE IT','OPPONENT BALL · YOUR '+ONSIDE_X,2,after,'#ffb020')}}
 function safety(){addSc('op',2);engEmit('SAFETY');showBanner('SAFETY!','OPPONENT +2',2,()=>{if(G.ot)endGame();else if(G.clock<=0)timeUp();else oppPossession(40)},'#ff6b6b')}
-function turnover(x,label,ry){const st=x>=100?20:clamp(100-x,2,98);showBanner(label,(ry>0?'RETURNED '+ry+' YDS\n':'')+'OPPONENT BALL - OWN '+Math.round(st),1.8,()=>oppPossession(st),'#ff6b6b')}
+function turnover(x,label,ry){const st=x>=100?20:clamp(100-x,2,98);showBanner(label,(ry>0?'RETURNED '+ry+' YDS\n':'')+'OPPONENT BALL · OWN '+Math.round(st),1.8,()=>oppPossession(st),'#ff6b6b')}
 /* v1.88: the interceptor got all the way to your end zone: six points for them, the extra point is simulated (93%), none in overtime where it ends the game */
 function pickSix(from){
  const xp=!G.ot&&grn()<oppXp(),pts=G.ot?6:xp?7:6;addSc('op',pts);engEmit('THEY_SCORE',{pts,how:'pick6'});if(!G.ot&&G.clock>0)gsWrite({k:'me',x:25});
@@ -171,7 +171,6 @@ function pickSix(from){
    (a touchdown drive takes longer than a three-and-out) instead of a flat random slice, scaled so the AVERAGE time per drive is what it was.
    Uses the game's own globals: clamp, gri, grnd (the game stream, eng.js). Nothing is stored; the log lives on the returned object. */
 const OD_KT=.070;                       /* game seconds per clock unit, as a share of the quarter length (calibrated: mean drive = .335 of a quarter, as before) */
-const od_g=a=>a[Math.floor(grn()*a.length)];
 function odSample(type,ys,hot){          /* one play: {y, res} res = run | comp | inc | sack */
  if(type==='run'){const r=grn();let y=r<.12?gri(-2,0):r<.80?gri(1,5):r<.95?gri(6,11):gri(12,28);if(y>0)y=Math.round(y*ys);return{y,res:'run'}}
  const r=grn();if(r<(hot?.04:.06))return{y:-gri(3,9),res:'sack'};if(r<(hot?.30:.42))return{y:0,res:'inc'};
@@ -224,13 +223,13 @@ function odDesc(p,m){
  return go+(p.ty==='run'?'Run ':'Pass ')+(p.y>0?'+':'')+p.y}
 function odText(p,m){
  const h=p.dn+'&'+(100-p.sp<=p.tg?'GOAL':p.tg)+' '+odSpot(p.sp)+': ';
- if(p.ty==='spike')return h+'SPIKE - CLOCK STOPPED';if(p.ty==='kneel')return h+'KNEEL DOWN '+p.y;
- if(p.ty==='punt')return h+'PUNT'+(m.land>=100?' - TOUCHBACK':' '+m.pyd+' YDS');
- if(p.ty==='fg')return h+'FIELD GOAL '+p.dist+' YDS - '+(m.fgok?'GOOD':'NO GOOD');
- if(p.res==='int')return h+'PASS INTERCEPTED';if(p.res==='fum')return h+'FUMBLE - LOST';if(p.res==='down')return h+(p.go?'GO FOR IT: ':'')+'STOPPED ON 4TH DOWN';
- if(p.td)return h+(p.go?'GO FOR IT: ':'')+(p.ty==='run'?'RUN':'PASS')+' '+p.y+' YDS - TOUCHDOWN';
+ if(p.ty==='spike')return h+'SPIKE · CLOCK STOPPED';if(p.ty==='kneel')return h+'KNEEL DOWN '+p.y;
+ if(p.ty==='punt')return h+'PUNT'+(m.land>=100?' · TOUCHBACK':' '+m.pyd+' YDS');
+ if(p.ty==='fg')return h+'FIELD GOAL '+p.dist+' YDS · '+(m.fgok?'GOOD':'NO GOOD');
+ if(p.res==='int')return h+'PASS INTERCEPTED';if(p.res==='fum')return h+'FUMBLE · LOST';if(p.res==='down')return h+(p.go?'GO FOR IT: ':'')+'STOPPED ON 4TH DOWN';
+ if(p.td)return h+(p.go?'GO FOR IT: ':'')+(p.ty==='run'?'RUN':'PASS')+' '+p.y+' YDS · TOUCHDOWN';
  if(p.res==='inc')return h+'PASS INCOMPLETE';if(p.res==='sack')return h+'SACK '+p.y;
- return h+(p.go?'GO FOR IT: ':'')+(p.ty==='run'?'RUN ':'PASS ')+(p.y>0?'+':'')+p.y+(p.fd?' - 1ST DOWN':'')}
+ return h+(p.go?'GO FOR IT: ':'')+(p.ty==='run'?'RUN ':'PASS ')+(p.y>0?'+':'')+p.y+(p.fd?' · 1ST DOWN':'')}
 /* odApply(out,c): out is simOpp's result (out.sub = 'td' | 'fg' | 'fgm' | 'punt' | 'to'); c = {start,edge,k,late,trail,lead,style}. Rewrites out.plays, out.time, out.yd (drive yards) and adds out.log (one string per play) and out.plt (game seconds per play). */
 function odApply(out,c){
  const start=clamp(Math.round(c.start),1,99),sub=out.sub;
@@ -248,11 +247,11 @@ function odApply(out,c){
  const fix=sec/(sum*OD_KT*c.qLen*base);out.plt=L.map(p=>+(p.t*OD_KT*c.qLen*base*fix).toFixed(1));
  out.log=L.map(p=>odText(p,m));
  out.pl=L.map(p=>({dn:p.dn,tg:p.tg,sp:p.sp,desc:odDesc(p,m),fd:!!p.fd,td:!!p.td,bad:p.res==='int'||p.res==='fum'||p.res==='down'}));out.spEnd=clamp(Math.round(spot),0,100); /* v2.15: one small object per play for the play-by-play screen, and where the ball ends up; out.log is unchanged */out.time=sec;out.plays=Math.max(1,scr);out.yd=Math.max(0,Math.round(Math.min(spot,100)-start));
- if(out.kind==='td'){const n=out.plays;out.text=n+' PLAYS, '+out.yd+' YDS - TOUCHDOWN! (+'+out.pts+')'}
- else if(sub==='fg')out.text=out.plays+' PLAYS - FIELD GOAL IS GOOD (+3)';
- else if(sub==='fgm')out.text=out.plays+' PLAYS - FIELD GOAL MISSED!';
- else if(out.kind==='to')out.text=out.plays+' PLAYS - TURNOVER! YOUR D DELIVERED';
- else out.text=out.plays+' PLAYS - PUNT TO YOUR '+out.next+'. YOUR D HELD';
+ if(out.kind==='td'){const n=out.plays;out.text=n+' PLAYS, '+out.yd+' YDS · TOUCHDOWN! (+'+out.pts+')'}
+ else if(sub==='fg')out.text=out.plays+' PLAYS · FIELD GOAL IS GOOD (+3)';
+ else if(sub==='fgm')out.text=out.plays+' PLAYS · FIELD GOAL MISSED!';
+ else if(out.kind==='to')out.text=out.plays+' PLAYS · TURNOVER! YOUR D DELIVERED';
+ else out.text=out.plays+' PLAYS · PUNT TO YOUR '+out.next+'. YOUR D HELD';
  return out}
 /* v2.21 odCut(out): AN OPPONENT DRIVE ENDS WHEN THE HALF OR THE GAME RUNS OUT. Called by oppDrive right after simOpp, before the drive's stats, score or clock are touched, so the report screen and the banner both get it.
    timeLeft = the seconds to the next hard stop: first half = G.clock minus the halftime line (qLen*2), second half = G.clock (the end of the game); the quarter lines are not stops. Overtime is not limited (as before).
@@ -272,7 +271,7 @@ function odCut(out){
  out.log=out.log.slice(0,i+1);out.plt=P.slice(0,i+1);out.plt[i]=+(left-S).toFixed(2);out.pl=out.pl.slice(0,i+1);
  out.spEnd=spE;out.yd=Math.max(0,Math.round(Math.min(spE,100)-pl0));out.plays=Math.max(1,i+1);
  out.pts=0;out.kind='cut';out.sub='cut';out.next=25;out.time=left;out.stop=line;out.cut=1;out.endOf=line>0?'half':'game';
- out.text=out.plays+(out.plays===1?' PLAY':' PLAYS')+' - TIME EXPIRES. THE '+(line>0?'HALF':'GAME')+' IS OVER.';
+ out.text=out.plays+(out.plays===1?' PLAY':' PLAYS')+' · TIME EXPIRES. THE '+(line>0?'HALF':'GAME')+' IS OVER.';
  return out}
 /* v2.14: UPGRADES MAKE THE OPPONENT'S DRIVES BEHAVE AS IF THE LEVEL WERE HIGHER. upSpent() = the credits spent on the ratings that decide the opponent's drives: RUNNING BK, O-LINE and DEFENSE (S.r.rb, S.r.ol, S.r.def) and the roster's QB arm and accuracy and WR1, WR2, WR3 speed and catching (S.ro, if it exists; it is never created here). TE and kicker are not counted. A rating v has cost the sum of upCost(r) for r = 4 .. v-1 (4 = 0, 5 = 3, 6 = 7, 7 = 12, 8 = 17, 9 = 23, 10 = 30); 4 or less counts 0. Worked out from the current ratings at every drive; nothing is saved. */
 const UPSHIFT=4.5; /* levels of extra difficulty per 100 credits spent */
@@ -290,7 +289,7 @@ function teamPower(){return S&&S.std?stdPower():upSpent()}
 function upShift(){const t=teamPower();return t>=0?Math.min(UPCAP,UPSHIFT*t/100):Math.max(RELIEF_CAP,RELIEF_SLOPE*t/100)}
 /* v1.59: the punt starts from where their drive stalled, so a short field for them means a long way back for you and the reverse (v3.27: a function, the field goal out of range punts too) */
 function oppPunt(plays,start){const yd=gri(0,22),line=Math.min(start+yd,92),land=line+gri(34,46),next=land>=100?20:clamp(100-land+gri(0,8),5,60);
- return{pts:0,next,kind:'pt',sub:'punt',yd,text:plays+' PLAYS - PUNT TO YOUR '+next+'. YOUR D HELD'}}
+ return{pts:0,next,kind:'pt',sub:'punt',yd,text:plays+' PLAYS · PUNT TO YOUR '+next+'. YOUR D HELD'}}
 function simOpp(start,call){
  const o=G.opp,edge=o.off-S.r.def,fb=(start-25)*(start>25?.0100:.0075),fbF=(start-25)*(start>25?.0033:.0025); /* v1.59: where the drive starts matters about twice as much for scoring; v1.95: a good start (past their own 25) is worth about a third more (.0100 TD and .0033 FG per yard); a bad start is unchanged */
  const k=DK()-EVEN; /* v1.53: difficulty also moves the opponent's scoring drives. v2.65: shifted by EVEN (df.js): level 5 is now even, not 'unchanged' */
@@ -304,13 +303,13 @@ function simOpp(start,call){
  {const left=G.ot?1e9:G.half||G.clock<=G.qLen*2?G.clock:G.clock-G.qLen*2,TMIN=Math.max(18,G.qLen*.176);
   if(left<TMIN){const f=Math.pow(Math.max(0,left)/TMIN,4);pTD*=f;pFG*=f}}
  const r=grn(),time=G.qLen*grnd(.22,.45)*(late&&lead?1.3:late&&trail?.8:1),plays=gri(3,9);let out;
- if(r<pTD){const pts=grn()<oppXp()?7:6;out={pts,next:25,kind:'td',sub:'td',yd:Math.round(100-start),text:plays+' PLAYS, '+Math.round(100-start)+' YDS - TOUCHDOWN! (+'+pts+')'}}
+ if(r<pTD){const pts=grn()<oppXp()?7:6;out={pts,next:25,kind:'td',sub:'td',yd:Math.round(100-start),text:plays+' PLAYS, '+Math.round(100-start)+' YDS · TOUCHDOWN! (+'+pts+')'}}
  else if(r<pTD+pFG){ /* v3.27: where the drive stalls (spot), the distance from there, and kMake with their kicker and their along wind (x.95: they aim a little worse than perfect); past their range the drive punts instead */
   const spot=Math.min(start+gri(20,55),90),dist=Math.max(18,117-spot),kk=oppK(),pm=kMake(dist,kk.acc,kk.rng,false,windAl(true))*.95;
   if(pm<=0)out=oppPunt(plays,start);
-  else if(grn()<pm)out={pts:3,next:25,kind:'fg',sub:'fg',yd:spot-start,text:plays+' PLAYS - FIELD GOAL IS GOOD (+3)'};
-  else out={pts:0,next:clamp(100-spot+7,20,70),kind:'pt',sub:'fgm',yd:spot-start,text:plays+' PLAYS - FIELD GOAL MISSED!'}}
- else if(r<pTD+pFG+pTO){const yd=gri(5,40),spot=Math.min(start+yd,95);out={pts:0,next:clamp(100-spot+gri(0,10),5,80),kind:'to',sub:'to',yd,text:plays+' PLAYS - TURNOVER! YOUR D DELIVERED'}}
+  else if(grn()<pm)out={pts:3,next:25,kind:'fg',sub:'fg',yd:spot-start,text:plays+' PLAYS · FIELD GOAL IS GOOD (+3)'};
+  else out={pts:0,next:clamp(100-spot+7,20,70),kind:'pt',sub:'fgm',yd:spot-start,text:plays+' PLAYS · FIELD GOAL MISSED!'}}
+ else if(r<pTD+pFG+pTO){const yd=gri(5,40),spot=Math.min(start+yd,95);out={pts:0,next:clamp(100-spot+gri(0,10),5,80),kind:'to',sub:'to',yd,text:plays+' PLAYS · TURNOVER! YOUR D DELIVERED'}}
  else out=oppPunt(plays,start);
  out.time=time;out.plays=plays;out.p=[pTD,pFG,pTO];
  /* v2.13: the plays behind the roll and a clock that follows them; the outcome above is untouched, and if this throws the old numbers stay */
@@ -350,8 +349,8 @@ function simOppDrv(start,call){
  const m={land:0,pyd:0,fgok:sub==='fg'};
  if(sub==='punt'&&last){if(d.next===20&&last.sp>=54){m.land=100}else{const len=clamp(100-d.next+4-last.sp,34,46);m.land=last.sp+len;m.pyd=len}}
  const pl=L.map(p=>Object.assign({u:0,dist:p.ty==='fg'?Math.round(117-p.sp):0},p));
- out.log=pl.map((p,i)=>odText(p,m)+(lostDowns&&i===n0-1?' - TURNED OVER ON DOWNS':''));
- out.pl=pl.map((p,i)=>({dn:p.dn,tg:p.tg,sp:p.sp,desc:odDesc(p,m)+(lostDowns&&i===n0-1?' - turned over on downs':''),fd:!!p.fd,td:!!p.td,bad:p.res==='int'||p.res==='fum'||(lostDowns&&i===n0-1)}));
+ out.log=pl.map((p,i)=>odText(p,m)+(lostDowns&&i===n0-1?' · TURNED OVER ON DOWNS':''));
+ out.pl=pl.map((p,i)=>({dn:p.dn,tg:p.tg,sp:p.sp,desc:odDesc(p,m)+(lostDowns&&i===n0-1?' · turned over on downs':''),fd:!!p.fd,td:!!p.td,bad:p.res==='int'||p.res==='fum'||(lostDowns&&i===n0-1)}));
  /* game seconds per play: the simulator's own, the last one trimmed so they add up to the drive's clock cost (a play that is capped by the half or the game end) */
  const plt=pl.map(p=>+(+p.t||0).toFixed(2));
  if(n0){let s0=0;for(let i=0;i<n0-1;i++)s0+=plt[i];plt[n0-1]=+Math.max(.1,d.time-s0).toFixed(2)}
@@ -362,14 +361,14 @@ function simOppDrv(start,call){
  const h=G.qLen*2,line=G.half||G.clock<=h?0:h,left=G.clock-line;
  if(d.cut){out.cut=1;out.endOf=line>0?'half':'game';out.stop=line;out.pts=0;out.kind='cut';out.sub='cut';out.next=25;out.time=left}
  else if(!G.ot&&left>0&&d.time>=left-1e-9){out.stop=line;out.time=left}
- if(d.cut)out.text=out.plays+(out.plays===1?' PLAY':' PLAYS')+(d.kneels?' - KNEEL. ':' - ')+'TIME EXPIRES. THE '+(line>0?'HALF':'GAME')+' IS OVER.';
+ if(d.cut)out.text=out.plays+(out.plays===1?' PLAY':' PLAYS')+(d.kneels?' · KNEEL. ':' · ')+'TIME EXPIRES. THE '+(line>0?'HALF':'GAME')+' IS OVER.';
  else if(out.kind==='td'){
-  if(d.try==='two'){out.try='two';out.tryGood=!!d.tryGood;out.text=out.plays+' PLAYS, '+out.yd+' YDS - TOUCHDOWN. TRY FOR TWO: '+(out.tryGood?'GOOD.':'NO GOOD.')+' (+'+out.pts+')'}   /* v2.37: lg-drive 1.4 can go for two: pts 8 (good) or 6 (no good) */
-  else{if(d.try==='xp'){out.try='xp';out.tryGood=!!d.tryGood}out.text=out.plays+' PLAYS, '+out.yd+' YDS - TOUCHDOWN! (+'+out.pts+')'}}   /* the plain extra-point line exactly as before */
- else if(sub==='fg')out.text=out.plays+' PLAYS - FIELD GOAL IS GOOD (+3)';
- else if(sub==='fgm')out.text=out.plays+' PLAYS - FIELD GOAL MISSED!';
- else if(out.kind==='to')out.text=out.plays+' PLAYS - TURNOVER! YOUR D DELIVERED';
- else out.text=out.plays+' PLAYS - PUNT TO YOUR '+out.next+'. YOUR D HELD';
+  if(d.try==='two'){out.try='two';out.tryGood=!!d.tryGood;out.text=out.plays+' PLAYS, '+out.yd+' YDS · TOUCHDOWN. TRY FOR TWO: '+(out.tryGood?'GOOD.':'NO GOOD.')+' (+'+out.pts+')'}   /* v2.37: lg-drive 1.4 can go for two: pts 8 (good) or 6 (no good) */
+  else{if(d.try==='xp'){out.try='xp';out.tryGood=!!d.tryGood}out.text=out.plays+' PLAYS, '+out.yd+' YDS · TOUCHDOWN! (+'+out.pts+')'}}   /* the plain extra-point line exactly as before */
+ else if(sub==='fg')out.text=out.plays+' PLAYS · FIELD GOAL IS GOOD (+3)';
+ else if(sub==='fgm')out.text=out.plays+' PLAYS · FIELD GOAL MISSED!';
+ else if(out.kind==='to')out.text=out.plays+' PLAYS · TURNOVER! YOUR D DELIVERED';
+ else out.text=out.plays+' PLAYS · PUNT TO YOUR '+out.next+'. YOUR D HELD';
  if(out.tags&&!d.cut)out.text+=' '+out.tags.slice(0,3).join(', ')+'.'; /* v2.59: the drive's situation, in the banner and the result bar */
  return out}
 function oppPossession(start){REC.fresh=null;
@@ -400,7 +399,7 @@ function myTimeouts(s){const n0=G.useTo|0;G.useTo=0;if(!n0||!s)return;   /* v3.6
  const h=G.qLen*2,line=G.ot?0:(G.half||G.clock<=h?0:h),left=G.clock-line,floor=Math.min(s.time,6*Math.max(1,s.plays||1));
  const used=Math.min(n0,Math.max(1,Math.ceil((s.time-floor)/TO_SAVE)));if(!(s.time>floor))return;
  const t1=Math.max(floor,s.time-used*TO_SAVE);
- if(s.cut&&t1<left-1e-9){s.cut=0;s.kind=s.sub='punt';s.next=20;s.stop=null;s.endOf=null;s.text=s.plays+(s.plays===1?' PLAY':' PLAYS')+' - YOUR TIMEOUTS STOPPED THE CLOCK. THEY PUNT.'}
+ if(s.cut&&t1<left-1e-9){s.cut=0;s.kind=s.sub='punt';s.next=20;s.stop=null;s.endOf=null;s.text=s.plays+(s.plays===1?' PLAY':' PLAYS')+' · YOUR TIMEOUTS STOPPED THE CLOCK. THEY PUNT.'}
  else if(s.stop!=null&&t1<left-1e-9)s.stop=null;
  s.time=Math.min(t1,left);G.to.me=Math.max(0,G.to.me-used);s.tags=(s.tags||[]).concat('YOU USED '+used+' TIMEOUT'+(used>1?'S':''));
  if(Array.isArray(s.plt)&&s.plt.length){const tot=s.plt.reduce((a,b)=>a+b,0)||1;s.plt=s.plt.map(x=>+(x*s.time/tot).toFixed(2))}}
@@ -501,7 +500,7 @@ function doFake(){
  const te=G.recs[4],w3=G.recs[2];
  te.route='flat';te.path=[{x:te.x+1.5,y:te.y-4}];
  w3.route='out';w3.path=[{x:w3.x+6,y:w3.y},{x:w3.x+6,y:w3.y+6}];
- G.fake={kd};G.rn=null;G.def=G.look={id:'kfk',name:'FAKE FG - KICK D: '+kd,fam:'P',hi:1,lbw:0,dbw:0,p:[],lb:[],db:[],names:[]};
+ G.fake={kd};G.rn=null;G.def=G.look={id:'kfk',name:'FAKE FG · KICK D: '+kd,fam:'P',hi:1,lbw:0,dbw:0,p:[],lb:[],db:[],names:[]};
  snap('pass')}
 function startKickAim(type){
  const dist=type==='xp'?33:fgDist(),wind=(G.wind&&!OL.on&&!G.online)?G.wind.c+Math.round(grnd(-1,1)*2)/2:Math.round(grnd(-6,6)*2)/2,al=windAl();
@@ -541,7 +540,7 @@ function updateKick(dt){
  G.bp={x:k.sx+(k.fx-k.sx)*u,y:20+(k.fy-20)*u,z:Math.sin(Math.PI*u)*(k.type==='punt'?14:7)};
  if(k.t<k.dur)return;
  G.mode='banner';G.kick=null;const l=G.los;rcKick(k,l);if(REC.arm){try{recKickEnt(k,l)}catch(e){}}
- if(k.blk){engEmit('KICK_RESULT',{type:k.type,ok:false,blk:true});if(k.type==='xp')showBanner('KICK IS BLOCKED!','NO GOOD',1.7,afterScore,'#ff6b6b');else{const st=Math.max(20,107-l);gsWrite({k:'opp',x:st});showBanner('KICK IS BLOCKED!','OPPONENT BALL - OWN '+Math.round(st),1.8,()=>oppPossession(st),'#ff6b6b')}return} /* v3.28: no return touchdowns; a field goal gives the ball over at the spot of the kick (100 - (los - 7), at least their 20) */
+ if(k.blk){engEmit('KICK_RESULT',{type:k.type,ok:false,blk:true});if(k.type==='xp')showBanner('KICK IS BLOCKED!','NO GOOD',1.7,afterScore,'#ff6b6b');else{const st=Math.max(20,107-l);gsWrite({k:'opp',x:st});showBanner('KICK IS BLOCKED!','OPPONENT BALL · OWN '+Math.round(st),1.8,()=>oppPossession(st),'#ff6b6b')}return} /* v3.28: no return touchdowns; a field goal gives the ball over at the spot of the kick (100 - (los - 7), at least their 20) */
  if(k.type==='xp'){
   if(k.ok){addSc('me',1);engEmit('KICK_RESULT',{type:'xp',ok:true});showBanner('EXTRA POINT IS GOOD!','+1',1.6,afterScore,myC().c)}
   else{engEmit('KICK_RESULT',{type:'xp',ok:false});showBanner('EXTRA POINT NO GOOD','',1.5,afterScore,'#ff6b6b')}
@@ -550,7 +549,7 @@ function updateKick(dt){
   else{engEmit('KICK_RESULT',{type:'fg',ok:false});gsWrite({k:'opp',x:Math.max(20,100-l)});showBanner('NO GOOD!','',1.6,()=>oppPossession(Math.max(20,100-l)),'#ff6b6b')}
  }else{
   const st=k.tb?20:clamp(100-k.land,3,98);gsWrite({k:'opp',x:st});
-  showBanner(k.tb?'PUNT - TOUCHBACK':k.short?'PUNT - DOWNED AT THE '+Math.round(100-k.land):'PUNT '+Math.round(k.land-l)+' YDS','OPPONENT BALL - OWN '+Math.round(st),1.6,()=>oppPossession(st))}}
+  showBanner(k.tb?'PUNT · TOUCHBACK':k.short?'PUNT · DOWNED AT THE '+Math.round(100-k.land):'PUNT '+Math.round(k.land-l)+' YDS','OPPONENT BALL · OWN '+Math.round(st),1.6,()=>oppPossession(st))}}
 
 /* ---------- game over ---------- */
 function endGame(){
@@ -578,7 +577,7 @@ function boxHTML(fin){
  const line=(n,a)=>`<tr><td>${n}</td>${a.slice(0,nq).map(v=>`<td>${v||0}</td>`).join('')}`;
  const score=`<div class="dv dvs" style="width:100%;max-width:34em"><table><tr><td></td>${qh.map(q=>`<td>${q}</td>`).join('')}<td>T</td></tr>
   <tr class="me">${line(abbr(S.name),G.qs.me).slice(4)}<td><b>${G.me}</b></td></tr><tr>${line(abbr(G.opp.name),G.qs.op).slice(4)}<td><b>${G.op}</b></td></tr></table></div>`;
- const ts=[['TOTAL YARDS',st.pyd+st.ryd,o.yd],['FIRST DOWNS',st.fdn,'-'],['PASSING',st.comp+'/'+st.att+' - '+st.pyd,'-'],['RUSHING',att+' - '+st.ryd,'-'],['TOUCHDOWNS',st.ptd+st.rtd,o.td],
+ const ts=[['TOTAL YARDS',st.pyd+st.ryd,o.yd],['FIRST DOWNS',st.fdn,'-'],['PASSING',st.comp+'/'+st.att+' · '+st.pyd,'-'],['RUSHING',att+' · '+st.ryd,'-'],['TOUCHDOWNS',st.ptd+st.rtd,o.td],
   ['FIELD GOALS',st.fg[0]+'/'+st.fg[1],o.fg],['EXTRA PTS',st.xp[0]+'/'+st.xp[1],'-'],['2-PT TRIES',st.tp[0]+'/'+st.tp[1],'-'],['TURNOVERS',st.to,o.to],['SACKS TAKEN',st.sacks,'-'],['DRIVES / PLAYS','-',o.dr+' / '+o.pl]];
  const team=`<div class="dv"><h4>TEAM STATS</h4><table><tr><td></td><td>${hmEsc(abbr(S.name))}</td><td>${hmEsc(abbr(G.opp.name))}</td></tr>${ts.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>`;
  const R=pls.filter(([,v])=>v.att>0).sort((a,b)=>b[1].ruy-a[1].ruy),C=pls.filter(([,v])=>v.rec>0).sort((a,b)=>b[1].recy-a[1].recy);

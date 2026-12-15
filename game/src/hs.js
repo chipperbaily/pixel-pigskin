@@ -20,7 +20,7 @@ function hsInfo(e){
  const k=e.id+'|'+(e.upd||0)+'|'+(S&&S.id===e.id?'live':'');if(!(S&&S.id===e.id)&&HS_C[k])return HS_C[k];
  let d=S&&S.id===e.id?S:null;if(!d){try{d=parseSave(lsGet(SLOT+e.id))}catch(x){d=null}}
  let col=COLORS[0],wk='SEASON '+e.season;
- if(d){try{const L=d.lg||(d.std?stdView(d):null);col=L&&L.teams&&L.teams[L.me|0]?L.teams[L.me|0].col:(d.col||COLORS[d.ci|0]);if(L)wk=d.phase==='reg'||d.phase==null?'WEEK '+(((d.week|0)||0)+1):'PLAYOFFS'}catch(x){}}
+ if(d){try{const L=d.lg||(d.std?stdView(d):null);col=L&&L.teams&&L.teams[L.me|0]?L.teams[L.me|0].col:(d.col||COLORS[d.ci|0]);if(L)wk=(L.champ!=null||d.over)?(L.champ!=null&&L.champ===(L.me|0)?'CHAMPIONS':'SEASON COMPLETE'):d.phase==='reg'||d.phase==null?'WEEK '+(((d.week|0)||0)+1):'PLAYOFFS'   /* v4.80 (#183 item 8): after the final the card says CHAMPIONS or SEASON COMPLETE until NEXT SEASON */}catch(x){}}
  const r={team:e.team,league:e.name,wk,rec:e.w+'-'+e.l+(e.t?'-'+e.t:''),tag:e.lk?'LINKED':/CLASSIC/.test(e.fmt||'')?'SIMPLE':e.dp==='full'?'FULL':hsKind(d),col,id:e.id};
  if(!(S&&S.id===e.id))HS_C[k]=r;return r}
 /* v4.74 (#156): a Standard league's tag is its own type (8 TEAMS, 32 TEAMS, COLLEGE), not STANDARD (that word is a play style) */
@@ -47,7 +47,9 @@ function hsMore(e){
    const nm=multi?L.div[t.div]:(L.conf&&L.conf[t.conf])||'';
    place=hsOrd(same.indexOf(me)+1)+(nm?' in '+String(nm).toLowerCase().replace(/(^|[ -])([a-z])/g,(m,a,b)=>a+b.toUpperCase()):'')}
   let next='';
-  if(d.over)next='Season complete';
+  const chp=L&&L.champ!=null?L.champ:(L&&L.po&&L.po.champ!=null?L.po.champ:null);   /* v4.80 (#183 item 8): after the final, CHAMPIONS (or Season complete) until NEXT SEASON, not "Playoffs" */
+  if(chp!=null&&!d.over)next=chp===me?'Champions':'Season complete';
+  else if(d.over)next='Season complete';
   else if(d.phase==='playoff')next='Playoffs';
   else{
    let opp=-1,home=null;
@@ -94,7 +96,7 @@ function ttlGo(a){try{
   let id=ix[0].id,g=false;for(const e of ix){if(gsHas(e.id)){id=e.id;g=true;break}}
   hmPlay(id);if(g)gsResume();return}
  if(a==='ex'){try{lsSet(QS_KEY,'1')}catch(x){}}   /* the first-launch pulse stops after the first tap */
- if(a==='qp'){ttlHide();UI.hm=true;xhQuick();return}   /* v4.58 (#136): HOME's QUICK PLAY goes straight to kickoff (random opponent, today's settings) */
+ if(a==='qp'){ttlHide();UI.hm=true;XH.fromHome=1;xhQuick();return}   /* v4.58 (#136): HOME's QUICK PLAY goes straight to kickoff (random opponent, today's settings) */
  hmOpen(a)}catch(x){try{openMenu()}catch(y){}}}
 /* the PLAYBOOK on HOME needs a league object to hang the designer on when no league is open: a throwaway one (never saved), like the exhibition's */
 function hsEnsureS(){if(S)return;try{S=lgNew(lgMake('PLAYBOOK','NFL'),0,true);S.sbx=1}catch(e){}}
@@ -236,3 +238,7 @@ function openSet(){
 function hsSetTab(k){k=setKey(k);if(!hsSetTabs().some(x=>x[0]===k))return;HS.set=k;HS.more=true;   /* v4.57: asking for a category (the GAME tab's level link, a tab tap) opens the full settings */HS.ren=false;HS.del=false;HS.upg=false;openSet()}
 /* v3.84: PRIVACY is in SETTINGS > DEVICE > HELP (not on HOME). It opens in the same window (its big BACK TO THE GAME button at the top comes back); the league is saved first. */
 document.addEventListener('click',e=>{try{const a=e.target.closest&&e.target.closest('[data-pv]');if(a){try{saveNow()}catch(x){}}}catch(x){}},true);
+
+/* v4.80 (#183 item 9): leaving a QUICK GAME that HOME started goes back to HOME (it landed on MY LEAGUES or the league's QUICK PLAY setup) */
+{const x0=xhLeave;xhLeave=function(){const h=XH.fromHome;XH.fromHome=0;const r=x0.apply(this,arguments);if(h){try{ttlShow(true)}catch(e){}}return r}}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{abPair,ttlHide,hsInfo})}catch(e){}})}catch(e){}   /* v4.80: for tests (v480rc) */

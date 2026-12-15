@@ -33,7 +33,7 @@ function pdwShell(label,html){const fu=PDW.full;try{dciClose()}catch(e){}PDW.ful
  e.innerHTML=`<div class="dcib pdwb">${html}</div>`;
  e.addEventListener('click',x=>{if(x.target===e||(x.target.closest&&x.target.closest('[data-dcic]')))dciClose()});
  document.body.appendChild(e);document.addEventListener('keydown',dciKey,true);try{(e.querySelector('[data-dcic]')||e).focus({preventScroll:true})}catch(x){}return e}
-const pdwHead=t=>PDW.full?`<div class="pdwh pdwhf"><button type="button" class="btn alt pdwbk" data-dcic aria-label="Back to the playbook">BACK</button><h2>${hmEsc(t)}</h2></div>`:`<div class="pdwh"><h2>${hmEsc(t)}</h2><button type="button" class="pdwx" data-dcic aria-label="Close">×</button></div>`;   /* v4.40: the full screen's BACK sits top left */
+const pdwHead=t=>PDW.full?`<div class="pdwh pdwhf"><button type="button" class="btn alt pdwbk" data-dcic aria-label="Back">BACK</button><h2>${hmEsc(t)}</h2></div>`:`<div class="pdwh"><h2>${hmEsc(t)}</h2><button type="button" class="pdwx" data-dcic aria-label="Close">×</button></div>`;   /* v4.40: the full screen's BACK sits top left */
 const pdwSec=(h,t)=>t?`<div class="pdws"><h3>${sc(h)}</h3><p>${hmEsc(t)}</p></div>`:'';
 const pdwFlip=()=>!!(typeof G!=='undefined'&&G&&G.flip&&PC&&PC.on);
 /* an offensive play (by its index in S.plays) */
@@ -53,7 +53,7 @@ function pdwDrawPlay(from){const i=PDW.i,p=S.plays[i];if(!p){try{dciClose()}catc
   ${canDs?`<button type="button" class="btn alt" data-pw="ds">${p.run?'OPEN IN DESIGNER (VIEW)':'OPEN IN DESIGNER'}</button>`:''}
   ${lib&&!pbLibSame(p,lib)?'<button type="button" class="btn alt" data-pw="rone">RESTORE ORIGINAL</button>':''}
   ${mine?`<button type="button" class="btn alt pdwdel${PDW.del?' on':''}" data-pw="del">${PDW.del?'TAP AGAIN TO DELETE':'DELETE THIS PLAY'}</button>`:''}
-  <button type="button" class="btn" data-dcic>CLOSE</button></div>`;
+  <button type="button" class="btn alt" data-dcic>CLOSE</button></div>`;
  const e=pdwShell(p.name+' info',html);thumbBig(e.querySelector('canvas'),p,pdwFlip());try{dciFrom=from||dciFrom}catch(x){}}
 /* an offensive concept (BASIC): its formations as buttons */
 function pdwConcept(k,from){const c=OFF_CONCEPTS.find(x=>x.k===k);if(!c)return;PDW.k=k;PDW.i=-1;PDW.del=false;PDW.msg='';pdwDrawConcept(from)}
@@ -63,7 +63,7 @@ function pdwDrawConcept(from){const c=OFF_CONCEPTS.find(x=>x.k===PDW.k);if(!c)re
  const html=`${pdwHead(c.k)}<div class="pdwg"><div class="pdwpic"><canvas width="400" height="304" aria-hidden="true"></canvas></div><div class="pdwtx">
   <p class="pdwl">${hmEsc('Beats '+c.beat+'.')}</p>${fm}
   ${pdwSec('WHAT IT DOES',c.what)}${p&&ro?pdwSec('READ ORDER',ro):''}${pdwSec('WHEN TO CALL IT',c.when)}${c.best?pdwSec('WORKS BEST VS',c.best):''}${c.also?pdwSec('ALSO CALLED',c.also):''}</div></div>
-  <div class="pdwa"><button type="button" class="btn" data-dcic>CLOSE</button></div>`;
+  <div class="pdwa"><button type="button" class="btn alt" data-dcic>CLOSE</button></div>`;
  const e=pdwShell(c.k+' info',html);if(p)thumbBig(e.querySelector('canvas'),p,pdwFlip());try{dciFrom=from||dciFrom}catch(x){}}
 function pdwDelete(i){const pl=S.plays;if(!pl[i]||pl.length<=1)return false;
  if(S.call===i){S.call=-1;delete S.callN}else if(S.call>i)S.call--;
@@ -73,6 +73,9 @@ document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest)ret
  const f=t.closest('[data-pwf]');if(f&&PDW.k){e.preventDefault();e.stopPropagation();ofxPickSet(PDW.k,f.dataset.pwf);pdwDrawConcept();try{ofxRedraw()}catch(x){}pdwAfter();return}
  const b=t.closest('[data-pw]');if(!b||PDW.i<0)return;e.preventDefault();e.stopPropagation();const a=b.dataset.pw,p=S.plays[PDW.i];if(!p)return;
  if(a==='fav'){favToggle(p.name);pdwDrawPlay();pdwAfter()}
- else if(a==='ds'){const i=PDW.i;dciClose();DS.i=i;DS.bk=UI.scr==='book';openDesigner()}
+ else if(a==='ds'){const i=PDW.i,fu=PDW.full;dciClose();DS.i=i;DS.bk=UI.scr==='book';DS.info={i,fu};openDesigner()}   /* v4.80 (#186 item 4): DS.info = BACK returns to this info screen */
  else if(a==='rone'){const n=pbLibRestore(S.plays,p.name);if(n)save();PDW.msg=n?'Restored to the original.':'';pdwDrawPlay();pdwAfter()}
  else if(a==='del'){if(!PDW.del){PDW.del=true;pdwDrawPlay();return}dciClose();pdwDelete(PDW.i);PDW.i=-1;pdwAfter()}}catch(x){}},true);
+
+/* v4.80 (#186 item 4): the designer's BACK returns to the play's info screen when it was opened from there (it went to the playbook list) */
+{const c0=closeDesigner;closeDesigner=function(){const inf=DS.info;DS.info=null;const r=c0.apply(this,arguments);if(inf&&S&&S.plays[inf.i]){try{PDW.full=inf.fu;pdwPlay(inf.i)}catch(e){}}return r}}

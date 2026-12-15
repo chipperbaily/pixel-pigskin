@@ -106,7 +106,6 @@ function dfBasicId(id){if(!id)return id;for(let k=0;k<5;k++){if(DEF_BASIC_IDS.in
    name in front ("COVER 2 (TAMPA 2)") and .card = the card's id; the computer's choice and the books count the card. ADVANCED and other cards: unchanged, no draw. */
 function dfVar(d){try{const L=d&&!dfxAdv()&&DEF_VAR[d.id];if(!L)return d;let t=0;for(const e of L)t+=e[1];let r=grn()*t,id=L[0][0];for(const e of L){r-=e[1];if(r<0){id=e[0];break}}
  if(id===d.id)return d;const b=dfScheme(id);if(!b)return d;const v=Object.create(b);v.name=d.name+' ('+(DEF_VNAME[id]||b.name)+')';v.card=d.id;return v}catch(e){return d}}
-const dfCardId=d=>d&&(d.card||d.id);
 /* the active set: BASIC (DEF_BASIC, 15 since v4.05; the 14 originals before) or ADVANCED (all 41). Online games always use BASIC. */
 const dfxAdv=()=>{try{return!!S&&S.dfx==='advanced'&&!OL.on}catch(e){return false}};
 const DFA=()=>dfxAdv()?DEFD:DEF_BASIC;

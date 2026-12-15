@@ -43,9 +43,9 @@ function pbpOpen(d){const{s,done}=d;   /* v3.90: the PLAY_RESULT listener (was p
  PBP.on=1;PBP.g=G;PBP.s=s;PBP.done=done;PBP.i=0;PBP.fin=0;PBP.cum=0;PBP.n=s.pl.length;d.begin();
  const big=innerHeight>=640,me=S.name,op=G.opp.name,c1=myC().c,c2=G.oc.c,L=s.pl;
  e.classList.toggle('big',big);
- e.innerHTML=`<div class="ph" role="group" aria-label="Their drive"><span class="tm"><i style="background:${c1}"></i><b>${hmEsc(abbr(me))}</b><em class="us" id="pbS1">${G.me}</em></span><span class="tm"><i style="background:${c2}"></i><b>${hmEsc(abbr(op))}</b><em id="pbS2">${G.op}</em></span><span class="ptt">THEIR DRIVE</span><button type="button" class="pbtn" id="pbGo">SKIP</button></div>`+
+ e.innerHTML=`<div class="ph" role="group" aria-label="Their drive"><span class="tm"><i style="background:${c1}"></i><b>${hmEsc(abPair(me,op)[0])}</b><em class="us" id="pbS1">${G.me}</em></span><span class="tm"><i style="background:${c2}"></i><b>${hmEsc(abPair(me,op)[1])}</b><em id="pbS2">${G.op}</em></span><span class="ptt">THEIR DRIVE</span><button type="button" class="pbtn" id="pbGo">SKIP</button></div>`+
   `<div class="pls" id="pbL" aria-live="off"></div>`+
-  `<div class="ys" id="pbY"><span class="ez l" style="background:${c2}"><b>${hmEsc(abbr(op))}</b></span><span class="ez r" style="background:${c1}"><b>${hmEsc(abbr(me))}</b></span>${[...Array(11)].map((_,k)=>`<u style="left:${(10+k*10)/120*100}%"></u>`).join('')}<span class="yb" id="pbYB"></span><span class="dm" id="pbDM"></span></div>`+
+  `<div class="ys" id="pbY"><span class="ez l" style="background:${c2}"><b>${hmEsc(abPair(me,op)[1])}</b></span><span class="ez r" style="background:${c1}"><b>${hmEsc(abPair(me,op)[0])}</b></span>${[...Array(11)].map((_,k)=>`<u style="left:${(10+k*10)/120*100}%"></u>`).join('')}<span class="yb" id="pbYB"></span><span class="dm" id="pbDM"></span></div>`+
   `<div class="rb" id="pbR"></div>`;
  e.classList.add('on');
  const l=$('pbL');l.style.flex='1 1 0';l.style.height='';const rh=big?44:28,h=l.clientHeight,k=Math.max(1,Math.min(Math.floor((h+2)/(rh+2)),L.length));l.style.flex='none';l.style.height=(k*(rh+2)-2)+'px'; /* as many whole rows as fit; v3.51: but no more than the drive has (on a tall screen the block stays centered) */

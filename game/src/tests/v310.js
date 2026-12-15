@@ -45,12 +45,12 @@ const IDX=process.env.PP_INDEX||'/home/claude/pp/index.html',V=process.argv.incl
   const t=sit({los:50,down:3,need:2,left:Q*2+500,h2:1});ok(!t.some(c=>c.p.name==='ALL BLOCKS'),'10: an all-blocks play is never suggested');
   const all=pp.sugTop3(S.plays);void all;S.plays.length=sv.length}
  /* the call sheet itself */
- {G.mode='presnap';sit(SITS[0][1]);G.mode='presnap';pp.openCalls();const doc=w.document;const rows=doc.querySelectorAll('#pcs .sugl .btn.sg');
+ {G.mode='presnap';sit(SITS[0][1]);G.mode='presnap';pp.openCalls();const doc=w.document;const rows=doc.querySelectorAll('#pcs .ofsug .pcb');   /* v4.80 (#183): SUGGESTED is the PLAY CARD (.ofsug .pcb), not the small rows */
   ok(rows.length===3&&/SUGGESTED/i.test(doc.getElementById('pcs').textContent)&&doc.querySelector('#pcs .sugs'),'11: #pcs shows the situation line, SUGGESTED, and 3 rows');
   ok(doc.querySelectorAll('#pcs canvas').length===3+77,'11: 3 suggestion thumbnails + 71 grid thumbnails (v3.81: + READ OPTION) (RANDOM tile gone since v3.18)');
-  const first=doc.querySelector('#pcs')&&[...doc.getElementById('pcs').children].map(e=>e.className.split(' ')[0]);ok(first[0]==='pch'&&first.indexOf('sugs')<first.indexOf('sugh')&&first.indexOf('sugh')<first.indexOf('sugl')&&first.indexOf('sugl')<first.indexOf('pgrid'),'11: order: header, situation, SUGGESTED, rows, then RANDOM and the grid');
+  const first=doc.querySelector('#pcs')&&[...doc.getElementById('pcs').children].map(e=>e.className.split(' ')[0]);ok(first[0]==='pch'&&first.indexOf('sugs')<first.indexOf('sugh')&&first.indexOf('sugh')<first.indexOf('pgrid'),'11: order: header, situation, SUGGESTED, rows, then RANDOM and the grid');
   const idx=+rows[1].dataset.p;rows[1].click();ok(S.call===idx&&!doc.getElementById('pcs').classList.contains('on'),'11: tapping a suggestion calls that play and closes the sheet');
-  G.mode='presnap';pp.openCalls();ok(doc.querySelector('#pcs .sugl .btn.sg.on, #pcs .pgrid .btn.pc.on'),'11: the current call is highlighted');
+  G.mode='presnap';pp.openCalls();ok(doc.querySelector('#pcs .ofsug .pcb.on, #pcs .pgrid .btn.pc.on'),'11: the current call is highlighted');
   pp.closeCalls&&pp.closeCalls();
   G.dfo={cp:null};G.mode='presnap';const sv2=PC_reset(pp);pp.openCalls&&0;G.dfo=null}
  ok(errs.length===0,'12: no page errors ('+errs.slice(0,2)+')');

@@ -68,27 +68,27 @@ function dcJobs(P,X,R,bd){
   if(best>=0)jobs[best]='M'+i;
   else if(i===4&&jobs.filter(j=>j==='r').length>=5){bd=99;P.forEach((o,k)=>{if(o.s.r!=='LB'||jobs[k]!=='r')return;const q=Math.abs(o.y-R[i].y);if(q<bd){bd=q;best=k}});if(best>=0)jobs[best]='M'+i}}
  return jobs}
-function dcRushTo(x,y,qx,qy){const dx=qx-x,dy=qy-y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,ex=qx-ux*9,ey=qy-uy*9,bx=ex-ux*8,by=ey-uy*8,C=DCC.red;
+function dcRushTo(x,y,qx,qy){const dx=qx-x,dy=qy-y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,ex=qx-ux*9,ey=qy-uy*9,bx=ex-ux*8,by=ey-uy*8,C='#ff7070';
  return`<line x1="${x}" y1="${y}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${C}" stroke-width="2" stroke-opacity=".85"/><polygon points="${ex.toFixed(1)},${ey.toFixed(1)} ${(bx-uy*4.5).toFixed(1)},${(by+ux*4.5).toFixed(1)} ${(bx+uy*4.5).toFixed(1)},${(by-ux*4.5).toFixed(1)}" fill="${C}"/>`}
 /* O = {c: ball y, ol: [5 y], r: [[x,y] x5 receivers]}, D = the rows of dcSpots, gl = the goal line's yard past the line of scrimmage (or null) */
-function cardSvg(O,D,gl){const S=DCS.S,PX=dcPX,PY=dcPY,R=O.r,c=O.c,C=DCC;let s=`<rect width="360" height="330" fill="#F7F5EF"/>`;
+function cardSvg(O,D,gl){const S=DCS.S,PX=dcPX,PY=dcPY,R=O.r,c=O.c,C=DCC;let s=`<rect width="360" height="330" fill="#2e7d32"/>`;for(let k=0;k<6;k+=2)s+=`<rect x="0" y="${PY(25-k*5)}" width="360" height="${5*S}" fill="#2a7030"/>`;   /* v4.80 (#186 item 5): the offense cards' look: field green with stripes, white lines, bigger players in bright colors (it was pale zones and small dots on cream) */
  if(gl)s+=`<rect x="0" y="${PY(gl+10)}" width="360" height="${10*S}" fill="${C.red}" fill-opacity=".07"/><line x1="0" x2="360" y1="${PY(gl)}" y2="${PY(gl)}" stroke="${C.ink}" stroke-width="2"/><line x1="0" x2="360" y1="${PY(gl+10)}" y2="${PY(gl+10)}" stroke="${C.ink}" stroke-width="1.5"/>`;
- else for(const yd of[10,20])s+=`<line x1="0" x2="360" y1="${PY(yd)}" y2="${PY(yd)}" stroke="#D9D5C8" stroke-width="1" stroke-dasharray="4 4"/><text x="4" y="${PY(yd)-4}" font-size="11" fill="#6B675C">${yd}</text>`;
- for(let x=-5;x<=25;x+=5)for(const h of[14,26])s+=`<line x1="${PX(h)-4}" x2="${PX(h)+4}" y1="${PY(x)}" y2="${PY(x)}" stroke="#B9B5A7" stroke-width="1.5"/>`;
- s+=`<line x1="0" x2="360" y1="${PY(0)}" y2="${PY(0)}" stroke="${C.ink}" stroke-width="1.5"/>`;
- O.ol.forEach(y=>s+=`<rect x="${PX(y)-4}" y="${PY(-1)-4}" width="8" height="8" fill="#B9B5A7"/>`);
- s+=`<ellipse cx="${PX(c)}" cy="${PY(.3)}" rx="4" ry="2.6" fill="#8B5A2B"/><circle cx="${PX(c)}" cy="${PY(-5)}" r="4" fill="none" stroke="${C.gr}" stroke-width="1.2" stroke-dasharray="2 2"/>`;
- R.forEach(r=>s+=`<circle cx="${PX(r[1])}" cy="${PY(r[0])}" r="5" fill="none" stroke="${C.gr}" stroke-width="1.5"/>`);
+ else for(const yd of[10,20])s+=`<line x1="0" x2="360" y1="${PY(yd)}" y2="${PY(yd)}" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.5"/><text x="4" y="${PY(yd)-4}" font-size="12" font-weight="700" fill="#e8f5e9">${yd}</text>`;
+ for(let x=-5;x<=25;x+=5)for(const h of[14,26])s+=`<line x1="${PX(h)-4}" x2="${PX(h)+4}" y1="${PY(x)}" y2="${PY(x)}" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.5"/>`;
+ s+=`<line x1="0" x2="360" y1="${PY(0)}" y2="${PY(0)}" stroke="#4aa3ff" stroke-width="3"/>`;
+ O.ol.forEach(y=>s+=`<rect x="${PX(y)-4}" y="${PY(-1)-4}" width="9" height="9" fill="#f4f4f8"/>`);
+ s+=`<ellipse cx="${PX(c)}" cy="${PY(.3)}" rx="5" ry="3.2" fill="#8B5A2B" stroke="#fff" stroke-width="1"/><rect x="${PX(c)-5}" y="${PY(-5)-5}" width="10" height="10" fill="#f4f4f8"/>`;
+ R.forEach(r=>s+=`<circle cx="${PX(r[1])}" cy="${PY(r[0])}" r="6.5" fill="#f4f4f8" stroke="#0b1220" stroke-width="1"/>`);
  for(const[ro,x0,y0,a]of D){const x=PX(y0),y=PY(x0);
   if(a[0]==='z'){const[dp,zy,w]=a.slice(1).split(',').map(Number),y1=clamp(zy-w,0,40),y2=clamp(zy+w,0,40);
-   s+=`<rect x="${PX(y1)}" y="${PY(dp+2)}" width="${(PX(y2)-PX(y1)).toFixed(1)}" height="${4*S}" rx="4" fill="${C.teal}" fill-opacity=".14" stroke="${C.teal}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
-   s+=`<line x1="${x}" y1="${y}" x2="${PX(zy)}" y2="${PY(dp)+6}" stroke="${C.teal}" stroke-width="1.2" stroke-dasharray="1 4" stroke-linecap="round"/>`}
-  else if(a[0]==='m'||a[0]==='M'||a[0]==='b'){const r=R[+a.slice(1)];s+=`<line x1="${x}" y1="${y}" x2="${PX(r[1])}" y2="${PY(r[0])}" stroke="${a[0]==='b'?C.pur:C.cor}" stroke-width="2"${a[0]==='b'?' stroke-dasharray="2 3"':a[0]==='M'?' stroke-dasharray="5 4"':''}/>`}
+   s+=`<rect x="${PX(y1)}" y="${PY(dp+2)}" width="${(PX(y2)-PX(y1)).toFixed(1)}" height="${4*S}" rx="4" fill="#7ff0d0" fill-opacity=".22" stroke="#7ff0d0" stroke-width="2" stroke-dasharray="5 3"/>`;
+   s+=`<line x1="${x}" y1="${y}" x2="${PX(zy)}" y2="${PY(dp)+6}" stroke="#7ff0d0" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round"/>`}
+  else if(a[0]==='m'||a[0]==='M'||a[0]==='b'){const r=R[+a.slice(1)];s+=`<line x1="${x}" y1="${y}" x2="${PX(r[1])}" y2="${PY(r[0])}" stroke="${a[0]==='b'?'#d0b4ff':'#ffb066'}" stroke-width="2.5"${a[0]==='b'?' stroke-dasharray="2 3"':a[0]==='M'?' stroke-dasharray="5 4"':''}/>`}
   else s+=dcRushTo(x,y,PX(c),PY(-5))}
  for(const[ro,x0,y0]of D){const x=PX(y0),y=PY(x0);
-  if(ro==='L')s+=`<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="${C.ink}"/>`;
-  else if(ro==='B')s+=`<circle cx="${x}" cy="${y}" r="7" fill="${C.pur}"/>`;
-  else s+=`<polygon points="${x},${y-8.5} ${x+8.5},${y} ${x},${y+8.5} ${x-8.5},${y}" fill="${C.blu}"/>`}
+  if(ro==='L')s+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="#ff5a5a" stroke="#0b1220" stroke-width="1.5"/>`;
+  else if(ro==='B')s+=`<circle cx="${x}" cy="${y}" r="9" fill="#c9a0ff" stroke="#0b1220" stroke-width="1.5"/>`;
+  else s+=`<polygon points="${x},${y-11} ${x+11},${y} ${x},${y+11} ${x-11},${y}" fill="#5fb6ff" stroke="#0b1220" stroke-width="1.5"/>`}
  return`<svg viewBox="0 0 360 330" width="100%" aria-hidden="true" style="display:block;font-family:sans-serif">${s}</svg>`}
 /* one picture per scheme, made once (it never depends on the team colors) */
 const dcCache={};
@@ -121,22 +121,17 @@ const DC_FN={Z:'ZONE',M:'MAN',P:'PRESSURE',B:'BEAR / GOAL LINE',V:'PREVENT'};
 let dciFrom=null;
 function dciClose(){const e=document.getElementById('dcip');if(e)e.remove();try{PDW.full=false}catch(x){}document.removeEventListener('keydown',dciKey,true);try{dciFrom&&dciFrom.focus&&dciFrom.focus({preventScroll:true})}catch(x){}dciFrom=null}
 function dciKey(e){if(e.key==='Escape'||e.key==='Esc'){e.preventDefault();e.stopPropagation();dciClose()}}
-function dciOpen(id,from){const d=DEFD.find(x=>x.id===defId(id));if(!d)return;const fu=!!(typeof PDW!=='undefined'&&PDW.full);dciClose();try{PDW.full=fu}catch(x){}dciFrom=from||null;
+function dciOpen(id,from){const d=DEFD.find(x=>x.id===defId(id));if(!d)return;const fu=!!(typeof PDW!=='undefined'&&PDW.full)||!!(from&&from.closest&&from.closest('#dcs'));dciClose();   /* v4.80 (#186 item 6): from the defense pick it is the full info screen, like offense (BACK top left, no second close) */try{PDW.full=fu}catch(x){}dciFrom=from||null;
  const t=dcTags(d.id),gd=d.p.some(s=>s.as&&s.as.gd!=null),r=dfRush(d),what=d.nw?d.what:(d.tx||''),best=d.nw?d.best:t[0],weak=d.nw?d.weak:t[1];
  const row=(a,b)=>`<div class="dcir"><span>${sc(a)}</span><b>${sc(b)}</b></div>`;
  const e=document.createElement('div');e.id='dcip';e.className='dcip pdw'+(fu?' pdwfull':'');e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label',d.name+' info');
- e.innerHTML=`<div class="dcib pdwb">${pdwHead(d.name)}<div class="pdwg"><div class="pdwpic pdwsvg" role="img" aria-label="${hmEsc(d.name)}">${dcSvg(d)}</div><div class="pdwtx"><p class="pdwl">${sc('BEST VS: '+t[0])}</p><p class="dctg dcitg">${dcChips(d).map(x=>`<i>${x}</i>`).join('')}</p>${DC_ALSO[d.id]?`<p class="dcak">${DC_ALSO[d.id]}</p>`:''}${row('FAMILY',DC_FN[d.fam]||'')}${row('PERSONNEL',dfPers(d)+': '+d.p.filter(s=>s.r==='DL').length+' LINE, '+d.p.filter(s=>s.r==='LB').length+' LINEBACKERS, '+d.p.filter(s=>s.r==='DB').length+' BACKS')}${row('RUSH',gd?r+' OR '+(r+1):String(r))}${d.nw?row('BEST VS',t[0])+row('WEAK VS',t[1]):''}<div class="dcit"><h3>${sc('WHAT IT DOES')}</h3><p>${d.nw?hmEsc(what):sc(what)}</p>${!dfxAdv()&&DC_FLAVOR[d.id]?`<p class="dcfl">${hmEsc(DC_FLAVOR[d.id])}</p>`:''}<p class="dctg">${dcChips(d).map(t=>`<i>${t}</i>`).join('')}</p>${DC_ALSO[d.id]?`<p class="dcak">${sc('ALSO CALLED')}: ${hmEsc(DC_ALSO[d.id])}</p>`:''}<h3>${sc('BEST AGAINST')}</h3><p>${d.nw?hmEsc(best):sc(best)}</p><h3>${sc('WEAK AGAINST')}</h3><p>${d.nw?hmEsc(weak):sc(weak)}</p></div></div></div><div class="pdwa"><button type="button" class="btn dcic" data-dcic>CLOSE</button></div></div>`;   /* v4.35: the same play window as offense (pdw.js): name and X, the picture big, one line, then the details */
+ e.innerHTML=`<div class="dcib pdwb">${pdwHead(d.name)}<div class="pdwg"><div class="pdwpic pdwsvg" role="img" aria-label="${hmEsc(d.name)}">${dcSvg(d)}</div><div class="pdwtx"><p class="pdwl">${sc('BEST VS: '+t[0])}</p><p class="dctg dcitg">${dcChips(d).map(x=>`<i>${x}</i>`).join('')}</p>${DC_ALSO[d.id]?`<p class="dcak">${DC_ALSO[d.id]}</p>`:''}${row('FAMILY',DC_FN[d.fam]||'')}${row('PERSONNEL',dfPers(d)+': '+d.p.filter(s=>s.r==='DL').length+' LINE, '+d.p.filter(s=>s.r==='LB').length+' LINEBACKERS, '+d.p.filter(s=>s.r==='DB').length+' BACKS')}${row('RUSH',gd?r+' OR '+(r+1):String(r))}${d.nw?row('BEST VS',t[0])+row('WEAK VS',t[1]):''}<div class="dcit"><h3>${sc('WHAT IT DOES')}</h3><p>${d.nw?hmEsc(what):sc(what)}</p>${!dfxAdv()&&DC_FLAVOR[d.id]?`<p class="dcfl">${hmEsc(DC_FLAVOR[d.id])}</p>`:''}<p class="dctg">${dcChips(d).map(t=>`<i>${t}</i>`).join('')}</p>${DC_ALSO[d.id]?`<p class="dcak">${sc('ALSO CALLED')}: ${hmEsc(DC_ALSO[d.id])}</p>`:''}<h3>${sc('BEST AGAINST')}</h3><p>${d.nw?hmEsc(best):sc(best)}</p><h3>${sc('WEAK AGAINST')}</h3><p>${d.nw?hmEsc(weak):sc(weak)}</p></div></div></div><div class="pdwa"><button type="button" class="btn alt dcic" data-dcic>CLOSE</button></div></div>`;   /* v4.35: the same play window as offense (pdw.js): name and X, the picture big, one line, then the details */
  e.addEventListener('click',x=>{if(x.target===e||(x.target.closest&&x.target.closest('[data-dcic]')))dciClose()});
  document.body.appendChild(e);document.addEventListener('keydown',dciKey,true);
  try{e.querySelector('[data-dcic]').focus({preventScroll:true})}catch(x){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-dci]');if(b){e.preventDefault();e.stopPropagation();dciOpen(b.dataset.dci,b)}}catch(x){}},true);
-/* v2.22-t4: the situation bar on the pick screen: the same facts as the game banner (score, quarter and clock, down and distance). The pick screen is a menu screen, so the real banner is hidden;
-   every number comes from this phone's own copy of the game (G, set by olApply / olHand), which is already current when the pick screen opens, never from the room doc. */
+/* v2.22-t4: down and distance for the pick screen (dcDD), from this phone's own copy of the game (G, set by olApply / olHand), never from the room doc. v4.80 (#178): the old situation bar (dcBar) and dcSpot had no callers and are gone. */
 function dcDn(){if(G.pat)return'TWO-POINT TRY';return ORD[clamp(G.down||1,1,4)-1]+' & '+(G.fd>=100?'GOAL':Math.max(1,Math.round(G.fd-G.los)))}
-function dcSpot(){return G.pat?'TWO-POINT TRY':'THEIR BALL AT '+spotTxt(G.los)}
-function dcBar(){
- const q=xpQ(G).split(' '),hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock,u=hr<=30?2:hr<=120?1:0,hot=OL.on&&!G.pat&&G.down>=4;
- return`<div class="dcb" role="group" aria-label="Game situation"><div class="dcbs"><i style="background:${myC().c}"></i><span>${hmEsc(String(abbr(S.name)).toUpperCase())}</span><b class="us">${G.me}</b><i style="background:${G.oc.c}"></i><span>${hmEsc(String(abbr(G.opp.name)).toUpperCase())}</span><b>${G.op}</b></div><div class="dcbk u${u}"><span>${q[0]}</span><b>${q[1]}</b></div>${OL.on?`<div class="dcbd${hot?' hot':''}">${dcDn()}</div>`:''}</div>`}
 /* v3.08: the BASIC / ADVANCED switch on CALL YOUR DEFENSE and BOOK > DEFENSE. It flips the one setting S.dfx (SETTINGS > DEFENSE PLAYBOOK is the same value). Online it is not a switch: the words ONLINE: BASIC. */
 function dfxSwitch(){if(OL.on)return'<div class="dfxs"><span class="dfxo">Online uses the '+DEF_BASIC.length+' basic calls</span></div>';const adv=!!S&&S.dfx==='advanced';
  return`<div class="dfxs" role="group" aria-label="DEFENSE PLAYBOOK">${[['basic','BASIC'],['advanced','ADVANCED']].map(x=>`<button type="button" class="btn xs ${(x[0]==='advanced')===adv?'sel':'alt'}" data-dfx="${x[0]}" aria-pressed="${(x[0]==='advanced')===adv}">${x[1]}</button>`).join('')}</div>`}
@@ -191,7 +186,7 @@ function dcGo(){
  G.dcStyles=(G.dcStyles||[]).concat(style).slice(-3);G.dcLast=sel==='auto'?null:sel; /* dcLast stays null for AUTO, so the pick screen keeps AUTO highlighted; a call of the player's own is remembered as before */
  oppDrive(DC.start,{sch,style})}
 function dcEsc(){if(!DC.on)return;DC.sel='auto';dcGo()}
-const dcLine=c=>'YOU CALLED '+dcName(c.sch)+' - THEY '+(c.style==='RUN'?'RAN':'PASSED')+' IT';
+const dcLine=c=>'YOU CALLED '+dcName(c.sch)+' · THEY '+(c.style==='RUN'?'RAN':'PASSED')+' IT';
 document.addEventListener('click',e=>{try{if(!DC.on)return;const ob=e.target.closest&&e.target.closest('#dcs [data-dcopt]');if(ob){DC.opt=!DC.opt;dcPaint();return}   /* v4.59 (#137): BASIC / ADVANCED / KEY under OPTIONS */
  const kb=e.target.closest&&e.target.closest('#dcs [data-dckey]');if(kb){const k=$('dcs').querySelector('.dckey');k.hidden=!k.hidden;kb.setAttribute('aria-expanded',!k.hidden);return}const sb=e.target.closest&&e.target.closest('#dcs [data-dsl]');if(sb){dcSlSet(+sb.dataset.dsl);return}const b=e.target.closest&&e.target.closest('#dcs [data-dc]');if(!b)return;
  if(b.dataset.dc==='go')dcGo();else dcSelect(b.dataset.dc)}catch(x){}});
