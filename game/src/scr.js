@@ -20,8 +20,11 @@ function endGameShow(d){const{win,tie,gm,go}=d;try{if(win&&!(G&&G.trn))musFan(d.
  rcpPost(gm,go,title,bxk);   /* v3.89: the RECAP card (ai.js) */
  cnPost(win);   /* v3.96: the COACH'S NOTE card under it (ai.js) */
  recPost();hlPost();pdaPost();show('post')}
+/* v4.83 (#193): CASUAL halftime is simple: the band picture and its short block (hlsHtml), HALFTIME, the score line, who gets the ball and START 2ND HALF. The quarter box, TEAM STATS, the player lists and the simulated-drives note are not built in CASUAL (STANDARD and COACH keep the full box score). */
+const halfCas=()=>{try{return lvCas()&&!G.online}catch(e){return false}};
+const halfCasHead=()=>`<h1 class="mh">HALFTIME</h1><div class="sm">${sc(`${hmEsc(tn(S.name))} ${G.me} - ${G.op} ${hmEsc(tn(G.opp.name))}`)}</div>`;
 function showHalfShow(d){const{tnl,tryl,cont}=d;   /* v3.90: was the screen half of showHalf (p3.js) */
- $('half').innerHTML=(typeof hlsHtml==='function'?hlsHtml():'')+boxHTML(false)+(tnl?'<div class="sm tnhl" role="status">'+sc(tnl)+'</div>':'')+(tryl?'<div class="sm tnhl cntry">'+sc(tryl)+'</div>':'')+'<div class="sm">'+sc((G.first==='me'?hmEsc(G.opp.name):'YOU')+' GET THE BALL TO START THE 2ND HALF')+'</div><div class="abar" role="group" aria-label="Halftime actions"><button class="btn" id="bHalf">START 2ND HALF</button></div>';
+ $('half').innerHTML=(typeof hlsHtml==='function'?hlsHtml():'')+(halfCas()?halfCasHead():boxHTML(false))+(tnl?'<div class="sm tnhl" role="status">'+sc(tnl)+'</div>':'')+(tryl?'<div class="sm tnhl cntry">'+sc(tryl)+'</div>':'')+'<div class="sm">'+sc((G.first==='me'?hmEsc(G.opp.name):'YOU')+' GET THE BALL TO START THE 2ND HALF')+'</div><div class="abar" role="group" aria-label="Halftime actions"><button class="btn" id="bHalf">START 2ND HALF</button></div>';
  show('half');try{musHype()}catch(e){}try{hlsStart()}catch(e){}$('bHalf').onclick=()=>{show('');cont()};}   /* v4.20: B STADIUM STOMP once at halftime */
 function toAskShow(d){const{start,n}=d;   /* v3.90: was the screen half of toAskDef (p3.js) */
  let e=document.getElementById('toask');if(!e){e=document.createElement('div');e.id='toask';e.className='screen ovp';document.getElementById('app').appendChild(e)}

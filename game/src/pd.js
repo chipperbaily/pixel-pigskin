@@ -103,7 +103,7 @@ const NFLC=[
 {name:'FOUR VERTS',ds:'Deep shots: beats Cover 3 and Cover 0.',p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'go',d:20,f:0}]},
 {name:'LEVELS',ds:'Two in-cuts: hits holes in a zone.',p:[{x:-1,y:5,t:'in',d:13,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'flat',d:10,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'in',d:6,f:0}]},
 {name:'DAGGER',ds:'Go clears it, dig behind: vs Cover 3.',p:[{x:-1,y:5,t:'curl',d:10,f:0},{x:-1,y:35,t:'in',d:15,f:0},{x:-1,y:28,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'go',d:18,f:0}]},
-{name:'COMEBACKS',ds:'Comebacks outside: beats man coverage.',p:[{x:-1,y:5,t:'comeback',d:16,f:0},{x:-1,y:35,t:'comeback',d:16,f:0},{x:-1,y:28,t:'comeback',d:14,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
+{name:'COMEBACKS',ds:'Comebacks outside: beats Cover 3.',p:[{x:-1,y:5,t:'comeback',d:16,f:0},{x:-1,y:35,t:'comeback',d:16,f:0},{x:-1,y:28,t:'comeback',d:14,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
 {name:'MESH',ds:'Crossers: good vs man and the blitz.',p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'hitch',d:6,f:0},{x:-1,y:28,t:'in',d:5,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'in',d:6,f:0}]},
 {name:'TRIPS SNAG',ds:'Quick snag triangle: beats Cover 3.',p:[{x:-1,y:4,t:'slant',d:9,f:0},{x:-1,y:37,t:'corner',d:14,f:0},{x:-2,y:33,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-1,y:29.5,t:'flat',d:6,f:0}]},
 {name:'TRIPS FLOOD',ds:'Trips flood one side: beats Cover 3.',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:37,t:'corner',d:16,f:0},{x:-2,y:33,t:'out',d:10,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:29.5,t:'flat',d:5,f:0}]},

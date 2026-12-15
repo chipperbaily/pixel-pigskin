@@ -78,4 +78,7 @@ document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest)ret
  else if(a==='del'){if(!PDW.del){PDW.del=true;pdwDrawPlay();return}dciClose();pdwDelete(PDW.i);PDW.i=-1;pdwAfter()}}catch(x){}},true);
 
 /* v4.80 (#186 item 4): the designer's BACK returns to the play's info screen when it was opened from there (it went to the playbook list) */
-{const c0=closeDesigner;closeDesigner=function(){const inf=DS.info;DS.info=null;const r=c0.apply(this,arguments);if(inf&&S&&S.plays[inf.i]){try{PDW.full=inf.fu;pdwPlay(inf.i)}catch(e){}}return r}}
+{const c0=closeDesigner;closeDesigner=function(){const inf=DS.info;DS.info=null;const r=c0.apply(this,arguments);try{const pp=document.getElementById('pdp');if(pp)pp.innerHTML=''}catch(e){}if(inf&&S&&S.plays[inf.i]){try{PDW.full=inf.fu;pdwPlay(inf.i)}catch(e){}}return r}}
+
+/* v4.83 (#190 1): the designer's panel (PREVIEW PLAY / CALL THIS PLAY) is emptied on close, above, so nothing of it is left in the page. (2): after a finished season G is null while the last game's uniforms (RUNU) are still kept; the designer's players then crashed every frame in uniOf (G.lvr). With no game, the designer's players wear the team's own uniform. */
+{const u0=uniOf;uniOf=function(side){if(!G||!G.opp)return S.uni||defaultUni(myC());return u0(side)}}

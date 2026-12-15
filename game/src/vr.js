@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['4.83',['Game buttons come back after you use the play designer.','CASUAL halftime is short: the score and who gets the ball.']],
   ['4.82',['The play designer shows its field in the light theme, and BACK returns to the play.','Defense cards look like the offense cards, and their (i) opens the full info screen.']],
   ['4.81',['HOME comes up at once, leaving a quick game from HOME goes back to HOME, and the HOME card says Champions after a title.','Two teams from one city show their nicknames on the scoreboard.']],
   ['4.80',['Screen passes work against the blitz again: the back runs his route instead of staying in to block.']],

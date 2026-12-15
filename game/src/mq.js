@@ -48,7 +48,7 @@ function mqPump(){const now=mqNow();
 function mqTick(){try{if(G&&G.hotMsg){const t=G.tipTxt||(typeof HOT_TIP!=='undefined'?HOT_TIP:'');G.hotMsg=0;G.tipTxt=null;if(t)moment('TIP',t)}}catch(e){}mqPump()}
 /* the top-area canvas moment (p4.js draw, where orsDraw drew the tip): the TIP line */
 /* v4.59 (#137): ONE place that says a sheet or dialog is open (the CSS rule in css-game.css is the same list) */
-function sheetOpen(){try{return !!document.querySelector('#gpl.on,#pcs.on,#dcs.on,#gpz.on,#pzs.on,.pdw')}catch(e){return false}}
+function sheetOpen(){try{return !!document.querySelector('#gpl.on,#pcs.on,#dcs.on,#gpz.on,#pzs.on,#dcip')}catch(e){return false}}
 function mqDraw(){try{const c=MQ.cur.top;if(!c||c.kind!=='TIP'||mqBanner()||sheetOpen())return;txt(c.text.toUpperCase(),W/2,FT+40,7,'#ff8a3d','center')}catch(e){}}
 /* CALLOUT: the field word (was pop's fx.push). A new word takes the next row up when it would cover one still rising (4 rows at most) */
 function mqCallout(m){const o=m.o,f={t:m.text,x:o.x,y:o.y,c:o.c||'#fff',life:1,dy:0};

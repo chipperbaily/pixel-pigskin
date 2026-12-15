@@ -193,3 +193,7 @@ html.lt #app #pdp .sm{color:var(--L-mut,#545c70)}
 /* v4.82 (#187 item 2): while HIGHLIGHTS play (#hlov), no game button shows through (PLAY CALL was behind SKIP / CLOSE) and the down / possession label
    is hidden (it read THEIR BALL during our own highlight) */
 body:has(#hlov.on) :is(#bMot,#bChk,#ckm,#hstrip,#bPlay,#bRpl,#bTo,#bFlag,#cc,#trnt,#ghdd){display:none!important}
+#app #ttl .hsk .hskt{min-width:0;overflow:hidden}#app #ttl .hsk .hskt small{white-space:normal;overflow-wrap:normal;word-break:normal}@media (max-height:500px){#app #ttl .hsk .hskt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}   /* v4.83 (#192 1): the CONTINUE card league line stays in its own box (a long line ran under QUICK GAME): it wraps, and on a short sideways phone it ends in ... */
+#app #dcs .btn.dcc .dcpic{background:#2e7d32;overflow:hidden}#app #dcs .btn.dcc .dcpic svg{overflow:visible}   /* v4.83 (#192 3): the defense pick picture fills its card (the field runs past the drawing, see dc.js cardSvg) */
+#dcip .dcit h3{margin:8px 0 2px;font:700 14px/1.3 'Atk',sans-serif!important;letter-spacing:0!important;text-transform:none}   /* v4.83 (#192 4): the defense info screen's section heads in the regular font, bold, like the offense info screen (.pdws h3) */
+@media (min-width:600px){#app .setw .crow>.stl{width:auto;flex:none;min-width:9em}}   /* v4.83 (#192 5): a SETTINGS label takes its grid column (the old fixed 112px label width from .crow made "Call your / defense" wrap in a narrow column) */

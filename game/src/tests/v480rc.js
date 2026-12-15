@@ -63,9 +63,30 @@ const ov=(a,b)=>a&&b&&a.right>b.left+1&&a.left<b.right-1&&a.bottom>b.top+1&&a.to
  {const p=await page({width:844,height:390},'casual');await p.evaluate(()=>{const pp=window.__pp;pp.ttlShow(true);pp.xhQuick()});await toSnap(p);
   const h=await p.evaluate(async()=>{const pp=window.__pp;try{pp.engEmit?pp.engEmit('HALF',{tnl:'Plan line. TRY: play-action.',tryl:'TRY: play-action when the linebackers crowd.',cont:()=>{}}):pp.showHalf()}catch(e){pp.showHalf()}await new Promise(r=>setTimeout(r,300));const e=document.getElementById('half');return e?e.textContent:''});
   ok(!/TRY:/i.test(h),'187-1: CASUAL halftime shows no TRY tip ('+h.replace(/\s+/g,' ').slice(0,90)+')');
+  ok(/HALFTIME/.test(h)&&/START 2ND HALF/.test(h)&&!/TEAM STATS|DRIVES \/ PLAYS|SIMULATED|RECEIVING|Q1/i.test(h),'193: CASUAL halftime is simple: HALFTIME and START 2ND HALF, no box score, TEAM STATS, DRIVES or simulated note ('+h.replace(/\s+/g,' ').slice(0,120)+')');
   await p.evaluate(()=>{document.getElementById('half')&&document.getElementById('half').classList.remove('on')});
   const g=await p.evaluate(async()=>{const e=document.createElement('div');e.id='hlov';e.className='hlov on';document.getElementById('app').appendChild(e);await new Promise(r=>setTimeout(r,100));const v=id=>{const x=document.getElementById(id);return x?getComputedStyle(x).display:'none'};const o={play:v('bPlay'),chk:v('bChk'),dd:v('ghdd')};e.remove();return o});
   ok(g.play==='none'&&g.chk==='none'&&g.dd==='none','187-2: during HIGHLIGHTS no PLAY CALL, CHECK or possession label '+JSON.stringify(g));
+  await p.context().close()}
+ /* v4.83 (#192 1-5): the v4.82 walk misses */
+ {const p=await page({width:844,height:390},'coach');await p.evaluate(()=>{const pp=window.__pp;const d=pp.stdDraft('A',undefined,false);pp.stdNew(d,1);pp.ttlShow(true)});await p.waitForTimeout(400);
+  const r1=await p.evaluate(()=>{const s=document.querySelector('#ttl .hsk small'),q=document.querySelector('#ttl .hsqg');s.textContent='Pixel league 2 · Champions · 4-3 · a long league line';const cs=getComputedStyle(s);return{r:s.getBoundingClientRect().right,q:q.getBoundingClientRect().left,clip:cs.overflow==='hidden'||s.scrollWidth<=s.clientWidth}});
+  ok(r1.r<=r1.q&&r1.clip,'192-1: a long HOME card league line stays clear of QUICK GAME '+JSON.stringify(r1));
+  await p.evaluate(()=>{const pp=window.__pp,S=pp.S();S.over='champ';if(S.lg&&S.lg.champ==null)S.lg.champ=S.lg.me;pp.ttlHide();pp.lgSeasonEnd()});await p.waitForTimeout(300);await p.click('#bSeaHome');await p.waitForTimeout(400);
+  await p.evaluate(()=>[...document.querySelectorAll('[data-tt="qp"]')].find(x=>x.offsetParent).click());const s2=await toSnap(p);
+  await p.click('#bMenu');await p.click('#gpz [data-pz=leave]');await p.click('[data-xp=yes]');await p.waitForTimeout(400);
+  ok(s2&&await p.evaluate(()=>document.getElementById('ttl').classList.contains('on')),'192-2: after season end, HOME > QUICK GAME > LEAVE returns to HOME');
+  await p.evaluate(()=>{const pp=window.__pp;pp.ttlHide();pp.xhQuick()});await toSnap(p);await p.evaluate(()=>window.__pp.dcAsk(()=>{}));await p.waitForTimeout(400);
+  const r3=await p.evaluate(()=>[...document.querySelectorAll('#dcs .btn.dcc')].slice(0,4).map(b=>{const pc=b.querySelector('.dcpic'),sv=pc&&pc.querySelector('svg');return pc&&sv?{card:Math.round(b.getBoundingClientRect().width),pic:Math.round(pc.getBoundingClientRect().width),bg:getComputedStyle(pc).backgroundColor,ov:getComputedStyle(sv).overflow}:null}));
+  ok(r3.length&&r3.every(x=>x&&x.pic>=x.card-14&&x.bg==='rgb(46, 125, 50)'&&x.ov==='visible'),'192-3: defense pick pictures fill the card (field green, no cream bars) '+JSON.stringify(r3[0]));
+  await p.evaluate(()=>{const b=document.querySelector('#dcs .btn.dcc:nth-child(2)');window.__pp.dciOpen('c2',b)});await p.waitForTimeout(300);
+  const r4=await p.evaluate(()=>{const e=document.getElementById('dcip');if(!e)return null;const h=e.querySelector('.dcit h3');return{chips:e.querySelectorAll('.dctg').length,also:e.querySelectorAll('.dcak').length,font:h?getComputedStyle(h).fontFamily:'',w:h?getComputedStyle(h).fontWeight:''}});
+  ok(r4&&r4.chips===1&&r4.also<=1&&/Atk/.test(r4.font)&&+r4.w>=700,'192-4: defense info: chips once, plain bold heads '+JSON.stringify(r4));
+  await p.evaluate(()=>{window.__pp.dciClose()});
+  await p.context().close()}
+ {const p=await page({width:844,height:390},'coach');await p.evaluate(()=>{const pp=window.__pp;const d=pp.stdDraft('A',undefined,false);pp.stdNew(d,1);pp.openSet();pp.hsSetTab('call')});await p.waitForTimeout(400);
+  const r5=await p.evaluate(()=>[...document.querySelectorAll('.setw .crow>.stl')].filter(l=>l.offsetParent).map(l=>{const lh=parseFloat(getComputedStyle(l).lineHeight)||20;return{t:l.textContent.trim(),w:Math.round(l.getBoundingClientRect().width),lines:Math.round(l.getBoundingClientRect().height/lh)}}));
+  ok(r5.length>2&&r5.every(x=>x.w>=140&&x.lines<=1),'192-5: SETTINGS > PLAY CALLING labels on one line at 844x390 '+JSON.stringify(r5.slice(0,3)));
   await p.context().close()}
  ok(errs.length===0,'no page errors '+errs.slice(0,3).join('|'));
  await b.close();console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL crash '+e.stack);process.exit(1)});
