@@ -43,7 +43,6 @@
 @media (max-width:799px) and (orientation:portrait){#nav .s{display:none}}
 /* SETTINGS tabs: the sub-tab strip; THIS PHONE tag on the device rows */
 .tph{margin-left:auto;font-size:var(--t0);color:var(--c-mut);border:2px solid var(--c-line);padding:0 var(--s2);white-space:nowrap}
-html.lt #app:not(.gm) .tph{color:var(--L-mut);border-color:var(--L-line)}
 #gset{padding-top:var(--s3)}
 /* ===== v2.53 part B: the face-off picture (HOME, NEXT GAME, EXHIBITION, SIM GAME), its tap halves and arrows, the team sheet and the SIM GAME result ===== */
 .fop{position:relative;width:100%;height:calc(170px + var(--res,0px));flex:none;background:#2a7030;overflow:hidden;box-sizing:border-box}
@@ -92,7 +91,6 @@ button.fob:focus-visible,.fob .fn:focus-visible,.fob .fa:focus-visible{outline:3
 .fosheet .up{display:flex;align-items:center;gap:var(--s2);margin:var(--s1) 0}.fosheet .up b{font-weight:normal;font-size:var(--t0);color:var(--c-lab)}
 .fosheet .fobtn{justify-content:flex-end;position:sticky;bottom:calc(-1*var(--s4));background:var(--c-card);padding:var(--s2) 0;margin-top:auto}
 @media (max-height:520px){.fosheet .fo1{height:72px}.fosheet{gap:var(--s2)}}
-html.lt #app:not(.gm) .fosheet .fobtn{background:var(--L-card)}
 .fsim{display:flex;flex-direction:column;align-items:center;gap:var(--s3);width:100%;max-width:40em;margin:0 auto;text-align:center}
 .fsim .fsh{margin:0;font-size:var(--t4);color:var(--c-fsh,var(--c-y))}.fsim .fsh.fw{color:var(--c-fsh,#7dff9a)}.fsim .fsh.fl{color:var(--c-fsh,#ff8a80)}
 .fscs{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);width:100%}
@@ -155,11 +153,11 @@ html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-v
 /* v4.11 #46: the one-time INSTALL card on HOME */
 .dssc{margin-top:.5em;text-align:left;color:var(--c-mtx,#ffd400)}.dstip{margin-top:.3em;text-align:left;opacity:.85}
 /* v4.13 #51 TRAINING ROOM */
-#trno{position:fixed;inset:0;z-index:2000;background:#0b1424;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 12px 20px}
+#trno{position:fixed;inset:0;z-index:2000;background:var(--c-trn,#0b1424);color:var(--c-trnink);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 12px 20px}
 #trno .trnw{width:100%;max-width:560px;display:flex;flex-direction:column;gap:5px;text-align:left}#trno p{margin:0}
-#trno .trnhd{display:flex;justify-content:space-between;align-items:center}#trno h2{margin:0;color:#ffd400;font-size:18px}
+#trno .trnhd{display:flex;justify-content:space-between;align-items:center}#trno h2{margin:0;color:var(--c-trnh,#ffd400);font-size:18px}
 #trno select{width:100%;min-height:44px;font-size:16px}#trno .trnr{justify-content:flex-start;flex-wrap:wrap;gap:6px}#trno .trnn{margin:0;opacity:.85}
-#trno .abar{position:static;margin-top:8px}
+#trno .abar{position:static;margin-top:8px;background:var(--c-trnab,var(--c-panel));border-top:var(--c-trnabb,2px solid var(--c-line))}
 #trnt{position:absolute;top:calc(var(--pt,0px) + 40px);left:50%;transform:translateX(-50%);z-index:6;background:rgba(10,16,30,.8);color:#fff;font:700 12px 'Atk',sans-serif;padding:3px 10px;border-radius:4px;white-space:nowrap;pointer-events:auto}
 #trnt .trni{background:none;border:0;color:#ffd400;font:inherit;text-decoration:underline;cursor:pointer;padding:0;min-height:0}
 #trnb{position:absolute;left:50%;bottom:calc(var(--pb,0px) + 12px);transform:translateX(-50%);z-index:8;width:min(560px,94%);background:rgba(10,16,30,.94);border:2px solid #ffd400;border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
@@ -316,8 +314,7 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 .shgov{position:fixed;inset:0;z-index:9000;background:rgba(6,10,20,.78);display:flex;align-items:center;justify-content:center;overflow:auto;padding:1em;box-sizing:border-box}.shgov .shgc{background:#101820;max-height:100%;overflow:auto}
 .bkw{position:relative}#app .shgu{width:100%;box-sizing:border-box;font-size:16px;padding:.5em;margin:.4em 0;user-select:all}#app .shgq{display:inline-block;background:#fff;padding:10px;margin:.5em auto;line-height:0}#app .shgq svg{width:180px;height:180px}#app .shgl{margin:.2em 0 .5em}
 /* v3.89 RECAP cards (ai.js): newspaper-style, left aligned, readable size */
-#app .rcpc{max-width:34em;margin:.5em auto;padding:.6em .8em;text-align:left;border-left:4px solid #ffd400}#app .rcpl{font-size:max(11px,var(--t0,11px));letter-spacing:.08em;color:var(--c-lab,#9fb3c8)}#app .rcph{font-size:max(15px,1.05em);font-weight:bold;margin:.2em 0;color:#ffd400}#app .rcpb{font-family:'Atk',sans-serif;font-size:max(15px,var(--t1));line-height:1.4;margin:.2em 0;text-transform:none}#app .rcpw{font-size:11px;color:var(--c-lab,#9fb3c8);min-height:0}
-html.lt #app .rcph{color:#7a5a00}
+#app .rcpc{max-width:34em;margin:.5em auto;padding:.6em .8em;text-align:left;border-left:4px solid #ffd400}#app .rcpl{font-size:max(11px,var(--t0,11px));letter-spacing:.08em;color:var(--c-lab,#9fb3c8)}#app .rcph{font-size:max(15px,1.05em);font-weight:bold;margin:.2em 0;color:var(--c-rcph,#ffd400)}#app .rcpb{font-family:'Atk',sans-serif;font-size:max(15px,var(--t1));line-height:1.4;margin:.2em 0;text-transform:none}#app .rcpw{font-size:11px;color:var(--c-lab,#9fb3c8);min-height:0}
 #app .awrv{font-family:'Atk',sans-serif;font-size:max(14px,var(--t1));background:#5a1020;color:#fff;border:2px solid #ffd400;padding:.35em .6em;margin-bottom:.5em;text-align:center}#app .awrv b{font-family:'Press Start 2P',monospace;font-size:max(10px,.8em);color:#ffd400}
 #app .awb{text-align:left;max-width:34em;margin:.6em auto}#app .awb h4{margin:.6em 0 .2em}#app .awl{list-style:none;padding:0;margin:0;font-family:'Atk',sans-serif;font-size:max(14px,var(--t1));line-height:1.5}#app .awl b{font-weight:700}
 .awt{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-150%);background:#0e1628;color:#4ee08a;border:2px solid #4ee08a;font-family:'Atk',sans-serif;font-size:15px;padding:10px 16px;z-index:1100;transition:transform .25s;pointer-events:none;max-width:92vw}.awt.on{transform:translate(-50%,0)}
@@ -415,8 +412,7 @@ span.nwr{white-space:nowrap}
 .tgl[aria-checked="true"] i{background:var(--c-g)}.tgl[aria-checked="true"] i::after{left:29px}
 .tgl:focus-visible{outline:2px solid var(--c-y);outline-offset:2px}
 .stsv{font-family:Atk,sans-serif;font-size:13px;color:var(--c-mut);text-align:center;width:100%}
-.btn.dgr{border-color:var(--c-r)!important;color:#ff8a8a!important}
-html.lt #app:not(.gm) .btn.dgr{color:var(--L-bad)!important;border-color:var(--L-bad)!important}   /* v3.80: the red DELETE text reads on cream */
+.btn.dgr{border-color:var(--c-dgrln,var(--c-r))!important;color:var(--c-dgr,#ff8a8a)!important}
 .bdab{display:none}.bdw.ab .bdnm{display:none}.bdw.ab .bdab{display:inline;font-size:12px;letter-spacing:.04em;white-space:nowrap}   /* v3.57 */
 .stbare{flex-wrap:nowrap;width:100%}.stbare>.seg{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.stbare>.seg::-webkit-scrollbar{display:none}.stbare>.seg .sb{flex:none}   /* v3.57: one scrollable row of tabs */
 .seg.pvs{display:inline-flex;width:auto;flex-wrap:nowrap;align-self:flex-end;margin-left:auto}.seg.pvs .sb{min-height:44px;min-width:0;padding:0 12px;font-size:10px}   /* v3.57: TABLE / BRACKET as a small switch */
@@ -601,18 +597,18 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 
    /* v4.53 (#126 19): on the MENU sheet itself RESUME is the way back, so MENU goes; in its SETTINGS it reads BACK, plain (not a second yellow button) */body.pzon #bMenu::before{display:none}
 #trno,#trno .btn,#trno select{font-family:'Atk',sans-serif}
-#trno .trnq{background:#13203a;border:2px solid #24365c;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
-#trno .trnq h3{margin:0;font:600 16px/1.3 'Atk',sans-serif;color:#fff;text-transform:none;letter-spacing:0}
-#trno .trnn{font:14px/1.4 'Atk',sans-serif;color:#c9d3e8;margin:0}
+#trno .trnq{background:#13203a;border:2px solid var(--c-trnqln,#24365c);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+#trno .trnq h3{margin:0;font:600 16px/1.3 'Atk',sans-serif;color:var(--c-trnqh,#fff);text-transform:none;letter-spacing:0}
+#trno .trnn{font:14px/1.4 'Atk',sans-serif;color:var(--c-trnm,#c9d3e8);margin:0}
 #trno .trnw{gap:10px}
 #trno .trnpk{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#trno .trnpk b{font:600 16px/1.3 'Atk',sans-serif;color:#ffd400;flex:1 1 8em}
+#trno .trnpk b{font:600 16px/1.3 'Atk',sans-serif;color:var(--c-trnac,#ffd400);flex:1 1 8em}
 #trno .trnth{width:100px;height:76px}
 #trno .trng{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 #trno .trnpc{display:flex;flex-direction:column;align-items:center;gap:4px;height:128px;padding:6px;overflow:hidden}
 #trno .trnpc canvas{width:100%;height:auto;aspect-ratio:100/76}
-#trno .trnpn{font:13px/1.25 'Atk',sans-serif;text-align:center;white-space:normal}
-#trno .trnsg{font:600 16px/1.3 'Atk',sans-serif;color:#ffd400;margin-top:18px}
+#trno .trnpn{font:13px/1.25 'Atk',sans-serif;text-align:center;white-space:normal;color:var(--c-trnpn)}
+#trno .trnsg{font:600 16px/1.3 'Atk',sans-serif;color:var(--c-trnac,#ffd400);margin-top:18px}
 body:not(.prsc) .stw[data-sk="pcam"],body:not(.prsc) .stw[data-sk="pv"],body:not(.prsc) .stw[data-sk="shw"],body:not(.prsc) .stw[data-sk="ngt"],body:not(.prsc) .stw[data-sk="fx"]{display:none}
 
 /* v4.35 the play window (pdw.js) and the one playbook card (bo.js) */
@@ -692,7 +688,7 @@ body.rplon #bRpl{z-index:950!important;background:#ffd400!important;color:#111!i
 #book .bkfold{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
 #book .bkfold .btn{min-height:40px;font-size:11px}
 /* the play's full info screen (opened from the PLAYBOOK): the whole screen, BACK top left */
-.dcip.pdwfull{background:var(--c-page,#0b1020);padding:0;align-items:stretch;justify-content:stretch}
+.dcip.pdwfull{background:var(--c-pdwf,var(--c-page,#0b1020));padding:0;align-items:stretch;justify-content:stretch}
 .dcip.pdwfull .dcib{max-width:none;width:100%;height:100%;max-height:none;border:0;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left))}
 .pdwfull .pdwhf{justify-content:flex-start;gap:12px}.pdwfull .pdwhf h2{font-size:16px}
 .pdwfull .pdwbk{min-height:44px;min-width:88px;flex:none}
@@ -700,7 +696,6 @@ body.rplon #bRpl{z-index:950!important;background:#ffd400!important;color:#111!i
 .pdwfull .pdwa{margin:8px 0 0;padding:8px 0 4px;bottom:0;z-index:2}   /* v4.47 (#114): the full screen's button row stays inside the page (no sideways scroll) and on screen */
 .pdwfull .pdwpic canvas,.pdwfull .pdwsvg svg{max-width:100%;max-height:calc(100vh - 90px);width:auto;height:auto;margin:0 auto}@media (max-width:640px){.pdwfull .pdwpic canvas,.pdwfull .pdwsvg svg{width:100%;max-height:none}}
 @media (max-width:640px){.pdwfull .pdwg{grid-template-columns:1fr}}
-html.lt .dcip.pdwfull{background:var(--L-page,#f3ecdc)}
 /* v4.40 (bulletin #96 1e): the filter row never clips: short labels (FORMATION ▾, then the pick), two lines of two when the screen is narrow; the CONCEPT list in the regular font */
 .pff{display:flex;flex-wrap:wrap;gap:6px}.pff .btn{flex:1 1 0;min-width:0;min-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
 .pff .btn[data-pf="fo"],.pff .btn[data-pf="cn"]{flex:2 1 0}
@@ -717,7 +712,6 @@ html.lt .dcip.pdwfull{background:var(--L-page,#f3ecdc)}
 .setb .sth,.setb .spdv,.setb .vnum,.setb output{font-family:'Atk',sans-serif!important;letter-spacing:0!important}
 @media (max-width:520px){.setb{align-self:stretch;width:100%}.setr{flex-wrap:wrap!important;overflow:visible!important}.setr button{flex:0 1 auto;padding:.3em .5em;font-size:.78rem}.setb .spdn{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}}
 /* v4.40 (#96 part 3): the INSTALL card stays light-on-dark in the light theme; a long THEIR DRIVE list scrolls under the score line instead of pushing it up under MENU */
-html.lt #ttl .inst,html.lt #ttl .inst b,html.lt #ttl .inst .sm{color:#fff!important}
 #pbp{justify-content:safe center;overflow-y:auto}
 /* v4.40 (bulletin #97, owner: "need to stop these overlaps with the orange text and menu button"): THEIR LAST CALL and the THEY'RE EXPECTING line sit in their own strip
    in the headroom rows right under the scoreboard (fit() keeps at least --hs px of headroom above the field), from MENU's right edge to the right side: regular font, nothing over the field. */
@@ -736,30 +730,17 @@ html.lt #ttl .inst,html.lt #ttl .inst b,html.lt #ttl .inst .sm{color:#fff!import
 .stw.rotw.rothide{display:none}   /* v4.54 (#127 14): UPRIGHT PLAY TURNS shows only while UPRIGHT PLAY is ON */
 /* v4.54 (#127 13): TRAINING ROOM gets the standard screen header, the light theme and 44 px controls */
 #trno{padding-top:0}
-#trno .trntop{position:sticky;top:0;z-index:2;margin:0 -12px 2px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px 10px;border-bottom:2px solid #2c3e66;border-left:8px solid #ffd400;background:#0b1424;align-items:center;gap:10px}
+#trno .trntop{position:sticky;top:0;z-index:2;margin:0 -12px 2px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px 10px;border-bottom:2px solid var(--c-trnln,#2c3e66);border-left:8px solid #ffd400;background:#0b1424;align-items:center;gap:10px}
 #trno .trntop .ttl{min-width:0;flex:1}
-#trno .trntop h2{font:20px/1.3 'Press Start 2P',monospace;color:#ffd400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#trno .trntop small{display:block;font:12px/1.3 'Press Start 2P',monospace;color:#c9d3e8;margin-top:2px}
-#trno .trntop .hcb{flex:none;min-width:50px;min-height:50px;padding:0 16px;font:12px 'Press Start 2P',monospace;color:#ffd400;background:rgba(0,0,0,.25);border:2px solid #ffd400;border-radius:0;cursor:pointer}
+#trno .trntop h2{font:20px/1.3 'Press Start 2P',monospace;color:var(--c-trnh,#ffd400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trno .trntop small{display:block;font:12px/1.3 'Press Start 2P',monospace;color:var(--c-trnm,#c9d3e8);margin-top:2px}
+#trno .trntop .hcb{flex:none;min-width:50px;min-height:50px;padding:0 16px;font:12px 'Press Start 2P',monospace;color:var(--c-trnhc,#ffd400);background:var(--c-trnhb,rgba(0,0,0,.25));border:2px solid var(--c-trnhl,#ffd400);border-radius:0;cursor:pointer}
 #trno .btn,#trno .btn.xs,#trno select{min-height:44px}
 #trno .trnr .btn{min-width:44px}
-html.lt #trno{background:var(--L-bg);color:var(--L-ink)}
-html.lt #trno .trntop{border-bottom-color:var(--L-line)}
-html.lt #trno .trntop h2{color:var(--L-ink)}
-html.lt #trno .trntop small,html.lt #trno .trnn{color:var(--L-mut)}
-html.lt #trno .trntop .hcb{background:var(--L-hi);color:var(--L-ink);border-color:var(--L-line)}
-html.lt #trno .trnq{background:var(--L-card);border-color:var(--L-line)}
-html.lt #trno .trnq h3{color:var(--L-ink)}
-html.lt #trno .trnpk b,html.lt #trno .trnsg{color:var(--L-acc)}
-html.lt #trno select{background:var(--L-card);color:var(--L-ink);border:2px solid var(--L-line)}
-html.lt #trno .btn{box-shadow:0 .25em 0 var(--L-ink);outline:2px solid var(--L-ink);outline-offset:-2px}
-html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{background:var(--L-card);color:var(--L-ink);box-shadow:0 .25em 0 var(--L-line);outline-color:var(--L-line)}
-html.lt #trno .btn.sel,html.lt #trno .btn[aria-pressed="true"]{background:var(--L-sel);color:var(--L-selt)}
-html.lt #trno .btn.pc{background:var(--L-card);color:var(--L-ink);border-color:var(--L-line)}
-html.lt #trno .btn.pc.on{background:var(--L-hi);box-shadow:0 0 0 2px var(--L-ink)}
-html.lt #trno .trnpn{color:var(--L-ink)}
-
-html.lt #trno .abar{background:transparent;border:0;box-shadow:none}
+/* #198 stage 2: the TRAINING ROOM in the light theme sets colour names only (the dark values are the fallbacks in the #trno rules above) */
+html.lt #trno{--c-trn:var(--L-bg);--c-trnink:var(--L-ink);--c-trnln:var(--L-line);--c-trnh:var(--L-ink);--c-trnm:var(--L-mut);--c-trnhb:var(--L-hi);--c-trnhc:var(--L-ink);--c-trnhl:var(--L-line);--c-card:var(--L-card);--c-trnqln:var(--L-line);--c-trnqh:var(--L-ink);--c-trnac:var(--L-acc);--c-trnpn:var(--L-ink);--c-trnab:transparent;--c-trnabb:0 none currentcolor;--c-inp:var(--L-card);--c-text:var(--L-ink);--c-line:var(--L-line);--c-selbw:2px;--c-btnsh:var(--L-ink);--c-altsh:var(--L-line);--c-alt:var(--L-card);--c-altt:var(--L-ink);--sel:var(--L-sel);--selt:var(--L-selt);--c-selsh:var(--L-ink);--c-tile:var(--L-card);--c-pcsh:0 .25em 0 var(--L-line);--c-pcon:var(--L-hi);--c-pconsh:0 0 0 2px var(--L-ink);--c-pconln:var(--L-line)}
+html.lt #trno .btn{outline:2px solid var(--L-ink);outline-offset:-2px}   /* #218: the light theme's button edge (dark has none), as in css-light.css */
+html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:var(--L-line)}
 /* v4.54 (#127 11): CALL YOUR DEFENSE cards look like the playbook cards: a big picture, the name, one short line. The chips live on the (i) screen.
    2 across on a phone upright, 3 sideways, 3-4 on an iPad. */
 #app #dcs .dcgc{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -788,9 +769,8 @@ html.lt #trno .abar{background:transparent;border:0;box-shadow:none}
 #app #mbody .tsrow .cc{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #app #mbody .nlg .btn:not(.abar .btn){font-family:'Atk',sans-serif!important;letter-spacing:0;font-size:15px;font-weight:600;text-shadow:none}
 /* v4.57 (#135): the play-style toast: regular font, bottom centre, over nothing important */
-#stytoast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,20px);max-width:min(92vw,520px);z-index:3000;background:#1b2a4f;color:#fff;font:600 15px/1.35 'Atk',sans-serif;padding:10px 14px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+#stytoast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,20px);max-width:min(92vw,520px);z-index:3000;background:var(--c-stt,#1b2a4f);color:var(--c-sttt,#fff);font:600 15px/1.35 'Atk',sans-serif;padding:10px 14px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
 #stytoast.on{opacity:1;transform:translate(-50%,0)}
-html.lt #stytoast{background:var(--L-sel);color:var(--L-selt)}
 #app #pcs .pcb.pcsug{position:relative}
 #app #pcs .pcsgt{position:absolute;top:4px;left:4px;z-index:1;font:normal 10px/1 'Press Start 2P',monospace;background:#2ecc71;color:#0b1220;padding:3px 5px}
 #coach .upauto .upac{font:15px/1.4 'Atk',sans-serif;margin:.3em 0}

@@ -181,6 +181,11 @@ const NFLC=[
 {name:'BOOTLEG',ds:'Fake the run, QB boots the other way.',pa:1,qp:{k:'boot',s:1},p:[{x:-1,y:5,t:'in',d:15,f:0},{x:-1,y:35,t:'comeback',d:14,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'in',d:3,f:0}]}];
 const OLDJET={name:'JET SWEEP',run:{k:'jet',c:2,h:[1,-14]},p:NFLC.find(q=>q.name==='JET SWEEP').p};   /* v3.24: the JET SWEEP v3.20 to v3.23 shipped (only the hole differs from the library now) */
 /* v4.09: the three plays as shipped before their OPTION routes (for libv 12) */
+/* v5.04 (#200): ONE SOURCE for an offensive play's words: its own line (pcDs = the library ds, or the note on a play of your own). playLine = the card line
+   ("Corner + post deep: beats Cover 3." -> "Beats Cover 3."), playBeats = what it beats ("Cover 3"). The play cards, BOOK, the play and concept windows and PLAY CALL's
+   Beats line all read these two; the concept table (ofx.js) carries no beats text of its own any more. */
+function playLine(p){let s=String(pcDs(p)||'').trim();const i=s.indexOf(':');if(i>0&&i<s.length-3)s=s.slice(i+1).trim();return s?s[0].toUpperCase()+s.slice(1):''}
+function playBeats(p){const m=String(pcDs(p)||'').match(/\b(?:beats|vs\.?|against)\b\s*([^.]*)/i);return m?m[1].trim():''}
 const OLDOPT={'TRIPS STICK':{name:'TRIPS STICK',ds:'Quick stick throws: beats the blitz.',p:[{x:-1,y:3,t:'go',d:22,f:0},{x:-1,y:37,t:'slant',d:9,f:0},{x:-2,y:7,t:'flat',d:6,f:0},{x:-5,y:24.5,t:'flat',d:6,f:0},{x:-1,y:10.5,t:'hitch',d:5,f:0}]},
  'EMPTY SPACING':{name:'EMPTY SPACING',ds:'Five quick throws: beats the blitz.',p:[{x:-1,y:4,t:'hitch',d:6,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-2,y:33,t:'curl',d:10,f:0},{x:-2,y:29.5,t:'hitch',d:5,f:0},{x:-2,y:8.5,t:'curl',d:10,f:0}]},
  'STICK NOD':{name:'STICK NOD',ds:'Two go routes, quick sticks: vs blitz.',p:[{x:-1,y:3.5,t:'go',d:22,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:32.5,t:'hitch',d:5,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'hitch',d:5,f:0}]}};
@@ -340,7 +345,7 @@ function dsPos(s,dist){
  return{x:e.x,y:e.y,m:0,vx:1}}
 function dsRoute(s,i,alpha,w){
  const r=routePath(s,s.x,s.y,curPlay().run),ax=DX(s.x),ay=sy(s.y)-5;
- cx.strokeStyle=cx.fillStyle=s.t==='run'?'#ffd400':RC[i];   /* v3.20: the run arrow is yellow, the RUN box color */
+ cx.strokeStyle=cx.fillStyle=s.t==='run'?FPAL.run:RC[i];   /* v3.20: the run arrow is yellow, the RUN box color */
  cx.globalAlpha=alpha;cx.lineWidth=w;cx.lineJoin='round';
  if(!r.pts.length){cx.fillRect(ax+9,ay-7,3,14);cx.fillRect(ax+9,ay-1,6,2);cx.globalAlpha=1;return}
  cx.beginPath();cx.moveTo(ax,ay);let lx=ax,ly=ay,px=ax,py=ay;
@@ -362,10 +367,10 @@ function drawDesigner(){
  const now=performance.now(),dt=Math.min(.05,(now-(DS.ts||now))/1000);DS.ts=now;
  const pl=curPlay(),E=DS.ents;
  cx.fillStyle='#15202f';cx.fillRect(0,0,W,H);
- for(let yd=-10;yd<26;yd+=5){cx.fillStyle=((yd+10)/5)%2?'#2e7d32':'#2a7030';cx.fillRect(DX(yd),FT,Math.min(5*DSC+1,DX(26)-DX(yd)),FB-FT)}
+ for(let yd=-10;yd<26;yd+=5){cx.fillStyle=((yd+10)/5)%2?FPAL.turf:FPAL.turf2;cx.fillRect(DX(yd),FT,Math.min(5*DSC+1,DX(26)-DX(yd)),FB-FT)}
  for(let yd=5;yd<=25;yd+=5){cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(DX(yd),FT,1,FB-FT);txt(''+yd,DX(yd)+2,FT+9,5,'rgba(255,255,255,.55)')}
  cx.fillStyle='rgba(255,255,255,.25)';for(let x=-10;x<26;x++){cx.fillRect(DX(x),sy(14),1,2);cx.fillRect(DX(x),sy(26),1,2)}
- cx.fillStyle='#4aa3ff';cx.fillRect(DX(0)-1,FT,2,FB-FT);txt('LOS',DX(0)+3,FB-5,5,'#9cc8ff');
+ cx.fillStyle=FPAL.losDiag;cx.fillRect(DX(0)-1,FT,2,FB-FT);txt('LOS',DX(0)+3,FB-5,5,FPAL.losLab);
  cx.fillStyle='#fff';cx.fillRect(0,FT-1,DX(26),2);cx.fillRect(0,FB-1,DX(26),2);
  txt('PLAY DESIGNER',8,22,10,'#ffd400');txt(pl.name,8,42,8,'#fff');
     /* v3.56: the two instruction lines are DOM text now (#pdhint, Atk 13 px), not 5-unit canvas text */

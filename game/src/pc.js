@@ -62,18 +62,18 @@ function setRoutes(keep){
 function thumb(c,play,flip){
  if(flip&&play)play=flipPlay(play);
  const x=c.getContext('2d'),w=c.width,h=c.height,X=v=>(v+9.5)*3,Y=v=>v*h/40;
- x.fillStyle='#2e7d32';x.fillRect(0,0,w,h);x.fillStyle='#2a7030';for(let k=1;k<7;k+=2)x.fillRect(X(-9.5+k*5)+.5,0,15,h);
+ x.fillStyle=FPAL.turf;x.fillRect(0,0,w,h);x.fillStyle=FPAL.turf2;for(let k=1;k<7;k+=2)x.fillRect(X(-9.5+k*5)+.5,0,15,h);
  if(!play){x.fillStyle='#ffd400';x.font='28px "Press Start 2P",monospace';x.textAlign='center';x.fillText('?',w/2,h/2+10);return}
- x.fillStyle='#4aa3ff';x.fillRect(X(0)-1,0,2,h);
+ x.fillStyle=FPAL.losDiag;x.fillRect(X(0)-1,0,2,h);
  x.fillStyle=myC().d;for(const y of FM.ol)x.fillRect(X(-1)-2,Y(y)-2,5,5);   /* v4.29: the tighter line */
  const wg=play.run&&play.run.k==='wing',qx=play.run&&play.run.k==='sneak'?-1.6:wg?-6:-5,qy=wg?(play.run.h[1]<0?21:19):20;x.fillStyle='#f4f4f8';x.fillRect(X(qx)-2,Y(qy)-2,5,5);   /* v4.08: SINGLE WING's deep tailback */
- if(wg){const hy=clamp(20+play.run.h[1],2,38);x.strokeStyle=x.fillStyle='#ffd400';x.lineWidth=1.6;x.beginPath();x.moveTo(X(qx),Y(qy));x.lineTo(X(0),Y(hy));x.lineTo(X(2.5),Y(hy));x.stroke();x.beginPath();x.moveTo(X(2.5)+4,Y(hy));x.lineTo(X(2.5)-2,Y(hy)-3.5);x.lineTo(X(2.5)-2,Y(hy)+3.5);x.fill();
+ if(wg){const hy=clamp(20+play.run.h[1],2,38);x.strokeStyle=x.fillStyle=FPAL.run;x.lineWidth=1.6;x.beginPath();x.moveTo(X(qx),Y(qy));x.lineTo(X(0),Y(hy));x.lineTo(X(2.5),Y(hy));x.stroke();x.beginPath();x.moveTo(X(2.5)+4,Y(hy));x.lineTo(X(2.5)-2,Y(hy)-3.5);x.lineTo(X(2.5)-2,Y(hy)+3.5);x.fill();
   x.strokeStyle='#f4f4f8';x.lineWidth=1;x.setLineDash([2,2]);for(const i of[3,1]){const s=play.p[i];x.beginPath();x.moveTo(X(s.x),Y(s.y));x.lineTo(X(-.5),Y(hy));x.lineTo(X(1.5),Y(hy));x.stroke()}x.setLineDash([])}   /* v3.77: under center on a QB SNEAK */
- if(play.run&&play.run.k==='sneak'){x.strokeStyle=x.fillStyle='#ffd400';x.lineWidth=1.6;x.beginPath();x.moveTo(X(qx),Y(20));x.lineTo(X(1.6),Y(20));x.stroke();x.beginPath();x.moveTo(X(1.6)+4,Y(20));x.lineTo(X(1.6)-2,Y(20)-3.5);x.lineTo(X(1.6)-2,Y(20)+3.5);x.fill()}
+ if(play.run&&play.run.k==='sneak'){x.strokeStyle=x.fillStyle=FPAL.run;x.lineWidth=1.6;x.beginPath();x.moveTo(X(qx),Y(20));x.lineTo(X(1.6),Y(20));x.stroke();x.beginPath();x.moveTo(X(1.6)+4,Y(20));x.lineTo(X(1.6)-2,Y(20)-3.5);x.lineTo(X(1.6)-2,Y(20)+3.5);x.fill()}
  if(play.run&&play.run.k==='power'){const hy=clamp(20+play.run.h[1],2,38),gy=Math.abs(17-hy)>Math.abs(23-hy)?17:23;x.strokeStyle=x.fillStyle='#f4f4f8';x.lineWidth=1;x.setLineDash([2,2]);x.beginPath();x.moveTo(X(-1),Y(gy));x.lineTo(X(-2.4),Y(gy));x.lineTo(X(-2.4),Y(hy));x.lineTo(X(.8),Y(hy));x.stroke();x.setLineDash([])}   /* v3.77: POWER's pulling guard, thin and dashed */
- if(play.run&&play.run.k==='read'){const sg=Math.sign(play.run.h[1])||1,ky=clamp(20-sg*9,2,38);x.strokeStyle=x.fillStyle='#ffd400';x.lineWidth=1.4;x.setLineDash([3,3]);x.beginPath();x.moveTo(X(-5),Y(20));x.lineTo(X(-1.5),Y(ky));x.lineTo(X(3),Y(ky));x.stroke();x.setLineDash([]);x.beginPath();x.moveTo(X(3)+4,Y(ky));x.lineTo(X(3)-2,Y(ky)-3.5);x.lineTo(X(3)-2,Y(ky)+3.5);x.fill()}   /* v3.81 READ OPTION: the QB's keep, dashed, around the far end */
+ if(play.run&&play.run.k==='read'){const sg=Math.sign(play.run.h[1])||1,ky=clamp(20-sg*9,2,38);x.strokeStyle=x.fillStyle=FPAL.run;x.lineWidth=1.4;x.setLineDash([3,3]);x.beginPath();x.moveTo(X(-5),Y(20));x.lineTo(X(-1.5),Y(ky));x.lineTo(X(3),Y(ky));x.stroke();x.setLineDash([]);x.beginPath();x.moveTo(X(3)+4,Y(ky));x.lineTo(X(3)-2,Y(ky)-3.5);x.lineTo(X(3)-2,Y(ky)+3.5);x.fill()}   /* v3.81 READ OPTION: the QB's keep, dashed, around the far end */
  play.p.forEach((s,i)=>{
-  const r=routePath(s,s.x,s.y,play.run);x.strokeStyle=x.fillStyle=s.t==='run'?'#ffd400':RC[i];x.lineWidth=1.6;   /* v3.20: the run arrow is yellow (#ffd400) */
+  const r=routePath(s,s.x,s.y,play.run);x.strokeStyle=x.fillStyle=s.t==='run'?FPAL.run:RC[i];x.lineWidth=1.6;   /* v3.20: the run arrow is yellow (#ffd400) */
   x.fillRect(X(s.x)-2.5,Y(s.y)-2.5,6,6);
   if(!r.pts.length){x.fillRect(X(s.x)+4,Y(s.y)-4,2,8);return}
   x.beginPath();x.moveTo(X(s.x),Y(s.y));let px=X(s.x),py=Y(s.y),lx=px,ly=py;

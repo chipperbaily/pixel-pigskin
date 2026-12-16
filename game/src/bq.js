@@ -58,7 +58,7 @@ function bqField(c){const H0=BQ.ch,W0=BQ.cw,x0=BQ.x+.6;
  /* the apron, then the turf bands near to far are drawn far to near so the near ones win */
  const ap=[bqP(Math.max(x0,-16),-34,0),bqP(Math.max(x0,-16),34,0),bqP(124,34,0),bqP(124,-34,0)];if(ap.every(Boolean))bqQuad(c,ap[0],ap[1],ap[2],ap[3],'#3d6b3a');
  const mine=myC(),theirs=G.oc;
- for(let k=25;k>=-2;k--){let xa=k*5,xb=xa+5;if(xb<=x0)continue;xa=Math.max(xa,x0);const ez=xa<0||xa>=100,col=xa<0?mine.d:xa>=100&&xa<110?theirs.d:xa>=110?'#3d6b3a':(k&1?'#2e7d32':'#2a7030');
+ for(let k=25;k>=-2;k--){let xa=k*5,xb=xa+5;if(xb<=x0)continue;xa=Math.max(xa,x0);const ez=xa<0||xa>=100,col=xa<0?mine.d:xa>=100&&xa<110?theirs.d:xa>=110?'#3d6b3a':(k&1?FPAL.turf:FPAL.turf2);
   bqQuad(c,bqP(xa,-BQ_HW,0),bqP(xa,BQ_HW,0),bqP(xb,BQ_HW,0),bqP(xb,-BQ_HW,0),col)}
  /* lines: yard lines every 5 (goal lines brighter), the sidelines, hashes every yard */
  c.fillStyle='rgba(255,255,255,.85)';
@@ -67,10 +67,10 @@ function bqField(c){const H0=BQ.ch,W0=BQ.cw,x0=BQ.x+.6;
  for(let yd=Math.max(1,Math.ceil(x0));yd<100;yd++){if(yd%5===0)continue;for(const L of[-6.2,6.2]){const q=bqP(yd,L,0);if(!q)continue;const w=Math.max(1,q.k*.6),hh=Math.max(1,Math.round(q.k*.1));c.fillRect(Math.round(q.x-w/2),Math.round(q.y),Math.round(w),hh)}}
  /* the line of scrimmage (blue) and the line to gain (yellow), in the side view's colors */
  const ln=(x,col,wd)=>{if(x<x0)return;const a=bqP(x,-BQ_HW,0),b=bqP(x,BQ_HW,0);if(!a||!b)return;c.fillStyle=col;const w=Math.max(1,Math.round(a.k*wd));c.fillRect(Math.round(a.x),Math.round(a.y-w/2),Math.round(b.x-a.x),w)};
- if(G.fd<100&&!G.pat)ln(G.fd,'#ffd400',.2);ln(G.los,'#4df0ff',.2)}
+ if(G.fd<100&&!G.pat)ln(G.fd,FPAL.fd,.2);ln(G.los,FPAL.los,.2)}
 /* routes and run arrows, projected on the ground */
 function bqRoutes(c,alpha,live){G.recs.forEach((r,i)=>{const pts=[{x:r.x,y:r.y}];for(let k=live?r.pi:0;k<r.path.length;k++)pts.push(r.path[k]);if(pts.length<2)return;
- const col=r.route==='run'?'#ffd400':r.hot?'#ff8a3d':RCG[i];c.save();c.globalAlpha=alpha;c.strokeStyle=col;c.lineWidth=2;c.setLineDash([5,3]);c.beginPath();let st=false,last=null,prev=null;
+ const col=r.route==='run'?FPAL.run:r.hot?FPAL.hot:RCG[i];c.save();c.globalAlpha=alpha;c.strokeStyle=col;c.lineWidth=2;c.setLineDash([5,3]);c.beginPath();let st=false,last=null,prev=null;
  for(const q of pts){const s=bqP(q.x,bqLat(q.y),0);if(!s)continue;st?c.lineTo(s.x,s.y):c.moveTo(s.x,s.y);st=true;prev=last;last=s}c.stroke();c.setLineDash([]);
  if(last&&prev){const a=Math.atan2(last.y-prev.y,last.x-prev.x);c.fillStyle=col;c.translate(last.x,last.y);c.rotate(a);c.beginPath();c.moveTo(2,0);c.lineTo(-6,-4);c.lineTo(-6,4);c.closePath();c.fill()}c.restore()})}
 /* ---- the figures: front / back bitmaps from the uniform palette (32 x 56 units, built at the size they are drawn) ---- */

@@ -23,10 +23,11 @@ function thumbBox0(p,flip){try{const W0=100+TB_PAD*2,H0=76+TB_PAD*2,c=document.c
 function thumbBig(cv,p,flip){try{const x=cv.getContext('2d'),W=cv.width,H=cv.height,b=thumbBox(p,flip),m=4;
   let bx0=b.x0-m,by0=b.y0-m,bx1=b.x1+m,by1=b.y1+m;if(bx1-bx0<40){const c=(bx0+bx1)/2;bx0=c-20;bx1=c+20}if(by1-by0<30){const c=(by0+by1)/2;by0=c-15;by1=c+15}
   const k=Math.min(W/(bx1-bx0),H/(by1-by0),W/100*1.5),ox=(W-k*(bx1-bx0))/2-k*bx0,oy=(H-k*(by1-by0))/2-k*by0;
-  x.setTransform(1,0,0,1,0,0);x.fillStyle='#2e7d32';x.fillRect(0,0,W,H);x.fillStyle='#2a7030';for(let q=-11;q<25;q+=2)x.fillRect(ox+k*(q*15+.5),0,15*k,H);x.fillStyle='#4aa3ff';x.fillRect(ox+k*27.5,0,2*k,H);   /* grass, its 5-yard stripes and the line of scrimmage over the whole picture (thumb draws the same inside its frame) */
+  x.setTransform(1,0,0,1,0,0);x.fillStyle=FPAL.turf;x.fillRect(0,0,W,H);x.fillStyle=FPAL.turf2;for(let q=-11;q<25;q+=2)x.fillRect(ox+k*(q*15+.5),0,15*k,H);x.fillStyle=FPAL.losDiag;x.fillRect(ox+k*27.5,0,2*k,H);   /* grass, its 5-yard stripes and the line of scrimmage over the whole picture (thumb draws the same inside its frame) */
   x.setTransform(k,0,0,k,ox,oy);thumb({width:100,height:76,getContext:()=>x},p,flip);x.setTransform(1,0,0,1,0,0)}catch(e){}}
-/* one short line: the part of the play's note that says what it is good for ("Corner + post deep: beats Cover 3." -> "Beats Cover 3.") */
-const pdwShort=s=>{s=String(s||'').trim();const i=s.indexOf(':');if(i>0&&i<s.length-3)s=s.slice(i+1).trim();return s?s[0].toUpperCase()+s.slice(1):''};
+/* v5.04 (#200): the play window and the concept window read the play's own words (playLine / playBeats, pd.js); the concept's WORKS BEST VS and BUILT TO BEAT text is gone. */
+/* v5.04 (#200): the play's short line is playLine (pd.js); pdwShort is gone */
+const pdwCap=t=>{t=String(t||'');return t?t[0].toUpperCase()+t.slice(1):''};
 const pdwConceptOf=n=>{try{return OFF_CONCEPTS.find(c=>c.plays.includes(n))||null}catch(e){return null}};
 function pdwShell(label,html){const fu=PDW.full;try{dciClose()}catch(e){}PDW.full=fu;
  const e=document.createElement('div');e.id='dcip';e.className='dcip pdw'+(PDW.full?' pdwfull':'');e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label',label);
@@ -45,9 +46,9 @@ function pdwDrawPlay(from){const i=PDW.i,p=S.plays[i];if(!p){try{dciClose()}catc
  const canDs=!!styShows('designer')&&!(typeof G!=='undefined'&&G&&PC&&PC.on);
  const tag=(()=>{try{return TYSH[playType(p)]+' · '+formGroup(p)+(playMax(p)?' · MAX PROTECT':'')+(p.pa?' · PLAY-ACTION':'')}catch(e){return''}})();
  const html=`${pdwHead(p.name)}<div class="pdwg"><div class="pdwpic"><canvas width="400" height="304" aria-hidden="true"></canvas></div><div class="pdwtx">
-  ${styShows('plainWords')?`<p class="pdwl">${hmEsc(casLine(p))}</p><p class="sm pdwcs">${hmEsc(casInfo(p))}</p>`:`<p class="pdwl">${hmEsc(pdwShort(ds)||(c?'Beats '+c.beat+'.':''))}</p>
+  ${styShows('plainWords')?`<p class="pdwl">${hmEsc(casLine(p))}</p><p class="sm pdwcs">${hmEsc(casInfo(p))}</p>`:`<p class="pdwl">${hmEsc(playLine(p))}</p>
   <div class="pdwt sm">${hmEsc(tag)}</div>
-  ${pdwSec('WHAT IT DOES',ds)}${pdwSec('READ ORDER',ro)}${c?pdwSec('WHEN TO CALL IT',c.when):''}${c&&c.best?pdwSec('WORKS BEST VS',c.best):''}`}   ${''/* v4.57 (#135): CASUAL: the plain line only */}
+  ${pdwSec('WHAT IT DOES',ds)}${pdwSec('READ ORDER',ro)}${c?pdwSec('WHEN TO CALL IT',c.when):''}${pdwSec('WORKS BEST VS',pdwCap(playBeats(p)))}`}   ${''/* v4.57 (#135): CASUAL: the plain line only */}
   ${PDW.msg?`<div class="sm pdwm" role="status">${hmEsc(PDW.msg)}</div>`:''}</div></div>
   <div class="pdwa"><button type="button" class="btn alt" data-pw="fav" aria-pressed="${f}"><i class="star${f?' on':''}"></i> ${f?'FAVORITE':'ADD TO FAVORITES'}</button>
   ${canDs?`<button type="button" class="btn alt" data-pw="ds">${p.run?'OPEN IN DESIGNER (VIEW)':'OPEN IN DESIGNER'}</button>`:''}
@@ -61,8 +62,8 @@ function pdwDrawConcept(from){const c=OFF_CONCEPTS.find(x=>x.k===PDW.k);if(!c)re
  let ro='';try{const r=p&&readOrder(p);ro=r&&r.line?String(r.line):''}catch(e){}
  const fm=st.length>1?`<div class="pdws"><h3>${sc('FORMATIONS')}</h3><div class="pdwf" role="group" aria-label="${hmEsc(c.k)} formations">${st.map(x=>`<button type="button" class="btn ${x===n?'sel':'alt'}" data-pwf="${hmEsc(x)}" aria-pressed="${x===n}">${hmEsc(x)}</button>`).join('')}</div><p class="sm">${sc('THE ONE YOU PICK IS THE ONE THE CARD CALLS.')}</p></div>`:'';
  const html=`${pdwHead(c.k)}<div class="pdwg"><div class="pdwpic"><canvas width="400" height="304" aria-hidden="true"></canvas></div><div class="pdwtx">
-  <p class="pdwl">${hmEsc('Beats '+c.beat+'.')}</p>${fm}
-  ${pdwSec('WHAT IT DOES',c.what)}${p&&ro?pdwSec('READ ORDER',ro):''}${pdwSec('WHEN TO CALL IT',c.when)}${c.best?pdwSec('WORKS BEST VS',c.best):''}${c.also?pdwSec('ALSO CALLED',c.also):''}</div></div>
+  <p class="pdwl">${hmEsc(p?playLine(p):'')}</p>${fm}
+  ${pdwSec('WHAT IT DOES',c.what)}${p&&ro?pdwSec('READ ORDER',ro):''}${pdwSec('WHEN TO CALL IT',c.when)}${p?pdwSec('WORKS BEST VS',pdwCap(playBeats(p))):''}${c.also?pdwSec('ALSO CALLED',c.also):''}</div></div>
   <div class="pdwa"><button type="button" class="btn alt" data-dcic>CLOSE</button></div>`;
  const e=pdwShell(c.k+' info',html);if(p)thumbBig(e.querySelector('canvas'),p,pdwFlip());try{dciFrom=from||dciFrom}catch(x){}}
 function pdwDelete(i){const pl=S.plays;if(!pl[i]||pl.length<=1)return false;

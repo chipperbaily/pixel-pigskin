@@ -39,6 +39,7 @@ const found=new Set();
   const step=async(name,fn,arg)=>{try{await p.evaluate(fn,arg)}catch(e){found.add(tag+' | '+name+' | STEP | '+String(e.message||e).slice(0,80));return}await p.waitForTimeout(300);
    const r=await p.evaluate(l=>window.__sweep(l),theme==='light');for(const x of r)found.add(tag+' | '+name+' | '+x)};
   await step('HOME',()=>window.__pp.ttlShow(true));
+  await step('HOME signed out',()=>{const pp=window.__pp;window.__lnkT=pp.LNK.test;pp.LNK.test=1;pp.ttlShow(true)});await p.evaluate(()=>{const pp=window.__pp;pp.LNK.test=window.__lnkT;pp.ttlShow(true)});   /* v5.03 (#219): the 'Sign in' link shows only when sign-in can work (acOk); here it is forced so its contrast is checked */
   for(const k of['lg','pb','help','set'])await step('HOME > '+k.toUpperCase(),k=>{const pp=window.__pp;pp.ttlShow(true);const b=document.querySelector('#ttl [data-tt="'+k+'"]');if(!b)throw new Error('no '+k);b.click()},k);
   await step('league hub',()=>{const pp=window.__pp;const d=pp.stdDraft('SWEEP',undefined,false);pp.stdNew(d,1);window.__id=pp.S().id;pp.hmPlay(window.__id)});
   await step('HOME with a league',()=>window.__pp.ttlShow(true));

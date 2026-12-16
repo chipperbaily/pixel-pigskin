@@ -51,6 +51,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.04',['Play cards, the PLAYBOOK and the info screens now say the same thing about what a play or defense beats.']],
+  ['5.03',['Behind the scenes: the light theme now only swaps colour names, and the field and play drawings share one colour list (no look change).']],
   ['5.02',['The suggested play and the default call now come from your style\'s own play sheet; CASUAL starts with a plain drop-back pass.','Defense pick cards: the drawing fills the card.','THEIR DRIVE: the scoreboard shows the new score with the card.','BEHIND QB: the camera keeps the QB in view on rollouts and scrambles; the RB\'s number tag no longer sits on his RUN tag; the down box hides during the replay.']],
   ['5.01',['Behind the scenes: the dark and light themes now share named colors on the main screens (no look change).']],
   ['5.00',['BEHIND QB looks better: a higher, closer camera with bigger, crisper players; an arrow at the edge for a receiver off the screen; players running across the field turn sideways.']],

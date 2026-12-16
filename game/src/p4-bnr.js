@@ -40,7 +40,7 @@ function drawKickAim(){
  cx.fillStyle='#1c2c4d';cx.fillRect(0,50,W,40);cx.fillStyle='#2a4573';cx.fillRect(0,90,W,hor-90);
  for(let x=0;x<W;x+=6){const h=(Math.imul(x/6|0,2654435761)>>>0)%97;if(h<55){cx.fillStyle=h%3?'#3a5486':COLORS[h%8].c;cx.fillRect(x,hor-8+(h%6),3,3)}}
  cx.fillStyle='#1f5a24';cx.fillRect(0,hor,W,H-hor);
- cx.fillStyle='#2e7d32';cx.beginPath();cx.moveTo(cxm-130,hor);cx.lineTo(cxm+130,hor);cx.lineTo(cxm+620,H);cx.lineTo(cxm-620,H);cx.closePath();cx.fill();
+ cx.fillStyle=FPAL.turf;cx.beginPath();cx.moveTo(cxm-130,hor);cx.lineTo(cxm+130,hor);cx.lineTo(cxm+620,H);cx.lineTo(cxm-620,H);cx.closePath();cx.fill();
  cx.fillStyle='rgba(255,255,255,.35)';
  for(let i=1;i<=7;i++){const u=i/7,y=hor+u*u*(H-hor),hw=130+u*u*490;cx.fillRect(cxm-hw,y,hw*2,1+Math.floor(u*2))}
  const wpx=clamp(300-a.dist*3.6,70,220),barY=hor-8,upTop=barY-wpx*.4,pu=wpx/7;

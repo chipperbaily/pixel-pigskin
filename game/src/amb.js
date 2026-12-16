@@ -127,7 +127,7 @@ function hlsStart(){try{const cv=document.querySelector('#hls .hlsc');if(!cv)ret
  const tgt=D.d.map(([q,r])=>[ox+q*sc+3,oy+r*sc+3]),st=tgt.map((p,i)=>[p[0]+((i*37)%40-20),cv.height+6+(i%5)*4]);
  /* v4.29 (bulletin #77): the band members are the real player figure in your uniform (three skin tones), not coloured squares; the grass follows NIGHT */
  let bnd=[],bs=1;try{bnd=[0,1,2].map(t=>figMake(S.uni||defaultUni(me),SK[t][0],'stand',0,1,1));const hh=bnd[0].c.height;bs=hh?11/hh:1}catch(e){bnd=[]}
- const draw=k=>{c.fillStyle=nightOn()?'#1c4a24':'#2a7030';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='rgba(255,255,255,.35)';for(let x=8;x<cv.width;x+=24)c.fillRect(x,0,1,cv.height);
+ const draw=k=>{c.fillStyle=nightOn()?FPAL.turfNight:FPAL.turf2;c.fillRect(0,0,cv.width,cv.height);c.fillStyle='rgba(255,255,255,.35)';for(let x=8;x<cv.width;x+=24)c.fillRect(x,0,1,cv.height);
   tgt.forEach((p,i)=>{const d=Math.max(0,Math.min(1,k*1.4-i*.008)),e=d*d*(3-2*d),x=st[i][0]+(p[0]-st[i][0])*e,y=st[i][1]+(p[1]-st[i][1])*e+(d>=1?Math.sin(k*9+i)*.6:0);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(Math.round(x)-3,Math.round(y)+4,6,1);const b=bnd[i%3];if(b)c.drawImage(b.c,Math.round(x-b.ax*bs),Math.round(y+4-b.ay*bs),Math.round(b.c.width*bs),Math.round(b.c.height*bs));else{c.fillStyle=i%3?me.c:me.d;c.fillRect(Math.round(x)-2,Math.round(y)-2,4,4)}})};
  if(rm){draw(2);return}const tick=()=>{if(!cv.isConnected)return;const k=(performance.now()-T0)/1400;draw(k);if(k<3)requestAnimationFrame(tick)};requestAnimationFrame(tick)}catch(e){}}
 /* ---- SETTINGS rows (next to WEATHER, hp.js flRow) ---- */

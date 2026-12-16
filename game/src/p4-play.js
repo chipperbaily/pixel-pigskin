@@ -101,7 +101,7 @@ function drawField(){
  /* goal posts and pylons */
  flPosts();
  for(const px of[0,100])for(const py of[FT,FB]){const a=Math.round(sx(px));cx.fillStyle='#ff7a1a';cx.fillRect(a-3,py-3,6,6);cx.fillStyle='#ffd0a0';cx.fillRect(a-3,py-3,6,2)}
- if(G.mode!=='over'&&!(typeof PGS!=='undefined'&&PGS.on)){cx.fillStyle='#4df0ff';cx.fillRect(sx(G.los)-1,FT,2,FB-FT);if(G.fd<100){cx.fillStyle='#ffd400';cx.fillRect(sx(G.fd)-1,FT,2,FB-FT)}}}
+ if(G.mode!=='over'&&!(typeof PGS!=='undefined'&&PGS.on)){cx.fillStyle=FPAL.los;cx.fillRect(sx(G.los)-1,FT,2,FB-FT);if(G.fd<100){cx.fillStyle=FPAL.fd;cx.fillRect(sx(G.fd)-1,FT,2,FB-FT)}}}
 /* v2.18: which still pose a player takes when he is not running: linemen in the 3-point stance and everyone else but the kicker in the 2-point ready stance before the snap; ready while a play is live; standing the rest of the time */
 function figStance(e){
  if(e.k==='K')return'stand';
@@ -168,9 +168,9 @@ function curBall(){
  if(p&&p.phase==='done')return G.bp;
  if(G.mode==='presnap')return{x:G.los,y:20+BD(),z:0};
  return G.bp}
-const RC=['#4ee08a','#4ea3ff','#ffd400','#ff7ad9','#c792ff'];
+const RC=FPAL.route;   /* v5.03: the receivers' colours live in PAL (p1.js) */
 /* v2.09 (UI step 7): the same five receiver colors, lightened where they measured under 3:1 on the real turf (#2e7d32 / #2a7030): blue #4ea3ff 1.95 -> #a8d0ff 3.21, pink #ff7ad9 2.21 -> #ffb8f0 3.26, purple #c792ff 2.19 -> #dcc4ff 3.27 (worst stripe). Used on the game field only; the play designer and CALL A PLAY keep RC. */
-const RCG=['#4ee08a','#a8d0ff','#ffd400','#ffb8f0','#dcc4ff'];
+const RCG=FPAL.routeField;
 function drawQpArrow(alpha){try{const qp=G.qp,q=G.qb;if(!qp||!q||G.mode!=='presnap')return;const s=qp.s>0?1:-1,pts=[{x:q.x,y:q.y}];   /* v4.94 (#211): the ROLL / BOOT QB path, dashed white, before the snap (p2.js qpPath / qpSnap) */
  if(qp.k==='boot')pts.push({x:q.x-.5,y:q.y-s*BOOT.step});pts.push({x:G.los-ROLL.depth,y:clamp(q.y+s*(2*OL_SP+ROLL.wide),1,39)});
  cx.save();cx.globalAlpha=alpha;cx.setLineDash([4,4]);cx.beginPath();pts.forEach((p,k)=>k?cx.lineTo(sx(p.x),sy(p.y)-3):cx.moveTo(sx(p.x),sy(p.y)-3));cx.strokeStyle='rgba(8,14,10,.55)';cx.lineWidth=4;cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke();cx.setLineDash([]);
@@ -181,7 +181,7 @@ function drawRoutes(alpha,live,thin){
   const pts=[{x:r.x,y:r.y}];for(let k=live?r.pi:0;k<r.path.length;k++)pts.push(r.path[k]);
   if(r.cont){const a=pts[pts.length-1],b=pts.length>1?pts[pts.length-2]:{x:a.x-1,y:a.y};const ux=a.x-b.x,uy=a.y-b.y,L=Math.hypot(ux,uy)||1;pts.push({x:a.x+ux/L*5,y:clamp(a.y+uy/L*5,1,39)})}
   if(pts.length<2)return;
-  const col=r.route==='run'?'#ffd400':r.hot?'#ff8a3d':RCG[i];   /* v4.09: a HOT receiver's line is orange */   /* v3.20: the run arrow is the RUN box yellow */
+  const col=r.route==='run'?FPAL.run:r.hot?FPAL.hot:RCG[i];   /* v4.09: a HOT receiver's line is orange */   /* v3.20: the run arrow is the RUN box yellow */
   cx.save();cx.globalAlpha=alpha;const lw=thin?2.5:3;cx.setLineDash([6,3]);cx.beginPath();
   pts.forEach((q,k)=>k?cx.lineTo(sx(q.x),sy(q.y)-3):cx.moveTo(sx(q.x),sy(q.y)-3));cx.strokeStyle='rgba(8,14,10,.55)';cx.lineWidth=lw+2;cx.stroke();cx.strokeStyle=col;cx.lineWidth=lw;cx.stroke();cx.setLineDash([]);   /* v4.28: brighter routes: a dark edge under a wider line */
   const e=pts[pts.length-1],f=pts[pts.length-2],ang=Math.atan2(sy(e.y)-sy(f.y),sx(e.x)-sx(f.x));

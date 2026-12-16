@@ -44,7 +44,7 @@ input:where(:not([type=color]):not([type=range])){background:var(--c-inp);color:
 #pdp select{font:inherit;font-size:.7em;padding:.45em;background:var(--c-row);color:#fff;border:.15em solid var(--c-line);width:100%}
 #pdp input{width:100%;font-size:.75em}
 .pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:.6em;width:100%}
-.btn.pc{box-shadow:none;border:.2em solid var(--c-line);padding:.3em;display:flex;flex-direction:column;align-items:center;gap:.4em;font-size:.6em;background:var(--c-tile);min-width:0}
+.btn.pc{box-shadow:var(--c-pcsh,none);border:.2em solid var(--c-line);padding:.3em;display:flex;flex-direction:column;align-items:center;gap:.4em;font-size:.6em;background:var(--c-tile);min-width:0}
 .btn.pc.on{border-color:var(--c-pconln);outline:none;background:var(--c-pcon,var(--c-tile));box-shadow:var(--c-pconsh,none);color:var(--c-altt)}   /* v5.02: the called play's card keeps the card's text colour (the pressed-button rule gave it dark text on the dark card; seen now that the called play is one of the suggestions, #216) */
 .btn.pc canvas{width:100%;height:auto;image-rendering:pixelated}
 .btn.pc span{font-size:1em;word-break:break-word}
@@ -71,7 +71,7 @@ h1.mh{font-size:1.5em}
 
 .cp{display:flex;align-items:center;gap:.4em;font-size:.8em;color:#b8c4dc;cursor:pointer}
 .cp input{width:2.6em;height:2em;padding:0;border:.15em solid #000;background:none}
-select{font:inherit;font-size:.7em;padding:.4em;background:var(--c-inp);color:var(--c-text);border:.15em solid var(--c-line);max-width:16em}
+select{font:inherit;font-size:.7em;padding:.4em;background:var(--c-inp);color:var(--c-text);border:var(--c-selbw,.15em) solid var(--c-line);max-width:16em}
 .card.cz input[type=text],.card.cz input:not([type]){font-size:.9em;padding:.35em;text-align:left}
 
 .now{color:var(--c-y)}

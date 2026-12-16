@@ -6,9 +6,9 @@ const FO={reg:{},sh:null,seen:new WeakSet(),ro:null};
 const FO_TONE=[[0,1,2],[1,2,0]],FO_POS=[['ready',-27,-2.2],['ready',-15,0],['p3',-8.2,0]];
 const foD=()=>Math.max(1,Math.min(3,Math.round(window.devicePixelRatio||1)));
 function foTurf(x,w,h){
- x.fillStyle='#2a7030';x.fillRect(0,0,w,h);const s=w/8;x.fillStyle='#2e7d32';for(let i=1;i<8;i+=2)x.fillRect(Math.round(i*s),0,Math.ceil(s),h);
+ x.fillStyle=FPAL.turf2;x.fillRect(0,0,w,h);const s=w/8;x.fillStyle=FPAL.turf;for(let i=1;i<8;i+=2)x.fillRect(Math.round(i*s),0,Math.ceil(s),h);
  const lw=Math.max(1,Math.round(w/420));x.fillStyle='rgba(255,255,255,.5)';for(let i=1;i<8;i++)if(i!==4)x.fillRect(Math.round(i*s),0,lw,h);
- x.fillStyle='#4df0ff';x.fillRect(Math.round(w/2)-lw,0,lw*2+1,h)}
+ x.fillStyle=FPAL.los;x.fillRect(Math.round(w/2)-lw,0,lw*2+1,h)}
 /* the picture itself: ua = the left team's uniform (faces right), ub = the right team's (faces left) */
 /* v2.71: how many px at the bottom of a picture are kept for the name strips (CSS token --res on the picture) */
 const foRes=c=>{try{return Math.max(0,parseFloat(getComputedStyle(c.parentNode).getPropertyValue('--res'))||0)}catch(e){return 0}};

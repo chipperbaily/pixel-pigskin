@@ -83,7 +83,7 @@ function flBuild(look,flip,ezL,ezR,notex,o){
  o=o||{mid:flMidGet(),ez:flEzGet(),wet:false};
  const t0=performance.now(),K=FLK[look],c=document.createElement('canvas');c.width=FLPW;c.height=FLPH;const g=c.getContext('2d');if(!g)return null;
  /* 1: mow stripes every 5 yards and the two end zones in the teams' own colors */
- for(let k=0;k<24;k++){const x0=flip?FLPW-(k+1)*5*PPY:k*5*PPY;g.fillStyle=k<2?ezL:k>=22?ezR:(k&1?'#2e7d32':'#2a7030');g.fillRect(x0,0,5*PPY,FLPH)}
+ for(let k=0;k<24;k++){const x0=flip?FLPW-(k+1)*5*PPY:k*5*PPY;g.fillStyle=k<2?ezL:k>=22?ezR:(k&1?FPAL.turf:FPAL.turf2);g.fillRect(x0,0,5*PPY,FLPH)}
  /* 2: the end zone pattern in the second shade (45 degrees on the screen for the stripes and slashes). STRIPES: a band every 0.9 yard, 5% toward white (the old look). The others: SOLID has none; the second shade is 7 to 8% from the team color (darker on a pale end zone, lighter on a dark one); uia check 11 and flt.js measure the team name and the goal line against both shades */
  let im=g.getImageData(0,0,FLPW,FLPH),d=im.data;const ezW=10*PPY,sh=FL_EZS[o.ez]||0;
  if(sh>0){const nL=flip?o.nR:o.nL,nR=flip?o.nL:o.nR,bL=flip?ezR:ezL,bR=flip?ezL:ezR; /* the left end of the picture holds ezL unless the drive is flipped */
@@ -166,7 +166,7 @@ function flTurfOld(){
  const cp=Math.floor(cam.x*PPY);
  for(let yd=-10;yd<110;yd+=5){const a0=sx(yd),b0=sx(yd+5),a=Math.min(a0,b0),b=Math.max(a0,b0);if(b<0||a>W)continue;
   const ez=yd<0||yd>=100;
-  cx.fillStyle=yd<0?(G.lv?G.oc:myC()).d:yd>=100?(G.lv?myC():G.oc).d:(((yd+10)/5)%2?'#2e7d32':'#2a7030');cx.fillRect(a,FT,b-a+1,FB-FT);
+  cx.fillStyle=yd<0?(G.lv?G.oc:myC()).d:yd>=100?(G.lv?myC():G.oc).d:(((yd+10)/5)%2?FPAL.turf:FPAL.turf2);cx.fillRect(a,FT,b-a+1,FB-FT);
   if(ez){cx.save();cx.beginPath();cx.rect(a,FT,b-a+1,FB-FT);cx.clip();cx.strokeStyle='rgba(255,255,255,.09)';cx.lineWidth=5;cx.beginPath();for(let k=-FB;k<b-a+FB;k+=14){cx.moveTo(a+k,FT);cx.lineTo(a+k+(FB-FT),FB)}cx.stroke();cx.restore()}}
  if(!grassPat)grassPat=grassTile();
  if(grassPat){const m=((cp%64)+64)%64;cx.save();cx.translate(FLIP?m-64:-m,FT);cx.fillStyle=grassPat;cx.fillRect(0,0,W+128,FB-FT);cx.restore()}

@@ -284,7 +284,7 @@ function czDraw(){const{L}=czTarget(),t=L.teams[clamp(HOME.cz.team,0,L.teams.len
 /* v2.09 (UI step 7): a soft warning, never a block. Word plus a "!" symbol, not color alone. The turf test is the real game turf (two stripes, #2e7d32 and #2a7030) at under 3:1; the opponent test is the next opponent's jersey (delta E under 25 in normal, deuteranopia or protanopia vision) and only for your own team in the game that is open. */
 function czWarn(t,ti){
  try{const u=lgUni(t)||defaultUni(t.col),j=u.jersey.main;let m='';
-  if(Math.min(cRat(j,'#2e7d32'),cRat(j,'#2a7030'))<3&&dE76(j,'#2e7d32')<40)m='Jersey looks like the turf. The outline will help.';
+  if(Math.min(cRat(j,FPAL.turf),cRat(j,FPAL.turf2))<3&&dE76(j,FPAL.turf)<40)m='Jersey looks like the turf. The outline will help.';
   if(!m&&S&&S.lg&&HOME.cz.src===S.id&&S.lg.me===ti){const o=lgNextOpp(),ou=o.uni||defaultUni(o.col);
    if(jClose(j,ou.jersey.main)<25)m=`Jersey looks like your next opponent's. ${afIsOn()?'They will wear their second uniform.':'Turn on team color auto-fix in SETTINGS.'}`}
   return m?`<p class="czp czwr"><b class="czwi" aria-hidden="true">!</b><span>${sc(m)}</span></p>`:''}catch(e){return''}}

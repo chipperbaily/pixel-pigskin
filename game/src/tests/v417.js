@@ -1,7 +1,7 @@
 /* v4.17 (Dec 12, 2026) OFFENSE PLAYBOOK BY CONCEPT (bulletin #64; ofx.js). usage: node v417.js
    checks: the level comes from the style until set, then the setting is kept; BASIC shows 16 concept cards (QB SNEAK only in short yardage), a card calls its strip play,
-   the strip choice is remembered; ADVANCED groups every play once (concepts, OTHER, MY PLAYS); SIMPLE is the old sheet; the info sheet shows WORKS BEST VS only on the five
-   measured concepts and a read order; BOOK > OFFENSE shows the cards at BASIC and the same switch flips S.ofx; the library is covered (OTHER listed); no page errors. */
+   the strip choice is remembered; ADVANCED groups every play once (concepts, OTHER, MY PLAYS); SIMPLE is the old sheet; the concept window shows the play's own line and WORKS BEST VS (v5.04 #200: from the play, playBeats)
+   and a read order; BOOK > OFFENSE shows the cards at BASIC and the same switch flips S.ofx; the library is covered (OTHER listed); no page errors. */
 const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
 (async()=>{
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
@@ -25,7 +25,8 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   /* SIMPLE */
   pp.ofxSet('SIMPLE');pp.openCalls();await W();o.simple=!document.querySelector('#pcs [data-t="STARTER"]')&&!document.querySelector('#pcs .ofgrid')&&!!document.querySelector('#pcs .pgrid .pcb');pp.closeCalls();
   /* info sheets */
-  o.best=[];for(const cc of pp.OFF_CONCEPTS){pp.ofxInfo(cc.k);const d=document.getElementById('dcip');const t=d?d.innerText:'';if(/WORKS BEST VS/i.test(t))o.best.push(cc.k);if(cc.k==='SMASH')o.smashInfo=t;d&&d.remove()}
+  o.best=[];o.bad=[];for(const cc of pp.OFF_CONCEPTS){pp.pdwConcept(cc.k);const d=document.getElementById('dcip');const t=d?d.innerText:'';const n=pp.ofxCur(cc),p=n?S.plays.find(q=>q&&q.name===n):null;   /* v5.04 (#200): the concept window reads its play's own words */
+   if(p){const ln=(d.querySelector('.pdwl')||{}).textContent||'',bv=pp.playBeats(p),has=/WORKS BEST VS/i.test(t);if(ln!==pp.playLine(p)||has!==!!bv||(bv&&!t.toLowerCase().includes(bv.toLowerCase())))o.bad.push(cc.k+': "'+ln+'" / '+bv);if(has)o.best.push(cc.k)}if(cc.k==='SMASH')o.smashInfo=t;d&&d.remove()}
   /* the book */
   pp.ofxSet('BASIC');pp.openBook();await W();const bk=document.getElementById('book');o.bkCards=bk.querySelectorAll('.bkc[data-bpc]').length;bk.querySelector('[data-bkopt]').click();await W();document.getElementById('book').querySelector('[data-ofx="ADVANCED"]').click();await W();o.bkAfter=S.ofx;o.bkHd=document.getElementById('book').querySelectorAll('.ofh').length;
   o.tip=localStorage.getItem('pixelPigskin.offtip');return o});
@@ -36,7 +37,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  ok(r.sug>=1,'5: BASIC SUGGESTED shows concept cards ('+r.sug+')');
  ok(r.adv.n===r.adv.plays&&r.adv.uniq===r.adv.plays&&r.advHd>=17,'6: ADVANCED groups every play once ('+r.adv.n+' of '+r.adv.plays+', '+r.adv.groups.length+' groups); OTHER: '+r.adv.other.join(', '));
  ok(r.simple,'7: SIMPLE is the starter list (v4.57: no STARTER / ALL tabs), no concept cards');
- ok(JSON.stringify(r.best.sort())===JSON.stringify(['CURL-FLAT','MESH','SCREEN','SLANTS','SMASH'])&&/READ ORDER/i.test(r.smashInfo)&&/BUILT TO BEAT/i.test(r.smashInfo),'8: WORKS BEST VS only on SLANTS, SMASH, CURL-FLAT, MESH, SCREEN; the sheet has READ ORDER and BUILT TO BEAT');
+ ok(!r.bad.length&&r.best.length>=10&&/READ ORDER/i.test(r.smashInfo)&&!/BUILT TO BEAT/i.test(r.smashInfo),'8 (v5.04 #200): every concept window shows its play\'s own line and WORKS BEST VS = what that play beats ('+r.best.length+' concepts); READ ORDER, no separate BUILT TO BEAT '+r.bad.join(' | '));
  ok(r.bkCards>=16&&r.bkAfter==='ADVANCED'&&r.bkHd>=17&&r.tip==='1','9: BOOK > OFFENSE: concept cards at BASIC, the switch flips S.ofx, ADVANCED shows the headings; the tip shows once');
  ok(!errs.length,'10: no page errors '+errs.join('|').slice(0,200));
  await b.close();console.log(fails?`FAILED ${fails} of ${n}`:`PASS ${n}/${n}`);process.exit(fails?1:0)})();
