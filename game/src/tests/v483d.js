@@ -14,9 +14,9 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
  await p.evaluate(()=>window.__pp.ttlShow(true));await p.waitForTimeout(400);await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-tt="qp"]')].find(x=>x.offsetParent);if(b)b.click();else{const k=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/KICK OFF|QUICK GAME/.test(b.textContent));k&&k.click()}});
  ok(await toSnap(),'3: the game reaches its first snap');const h=await hud();ok(h.play!=='none'&&h.chk!=='none','4: PLAY CALL and CHECK show after the designer '+JSON.stringify(h));
  // 5: the play window (#dcip) still hides the game buttons
- await p.evaluate(()=>{const e=document.createElement('div');e.id='dcip';e.className='dcip pdw';document.body.appendChild(e)});
+ await p.evaluate(()=>window.__pp.dciOpen('c2'));await p.waitForTimeout(100);
  ok(await p.evaluate(()=>getComputedStyle(document.getElementById('bPlay')).display==='none'),'5: an open play window still hides PLAY CALL');
- await p.evaluate(()=>document.getElementById('dcip').remove());
+ await p.evaluate(()=>window.__pp.dciClose());await p.waitForTimeout(100);ok(await p.evaluate(()=>getComputedStyle(document.getElementById('bPlay')).display!=='none'),'5b: closing the play window brings PLAY CALL back');
  // 6: no game (G gone) but the last game's uniforms kept: the designer draws, no crash (#190 2)
  await p.click('#bMenu');await p.click('#gpz [data-pz=leave]');await p.click('[data-xp=yes]');await p.waitForTimeout(400);
  const st=await p.evaluate(()=>({g:!!window.__pp.G(),ru:!!window.__pp.RUNU()}));

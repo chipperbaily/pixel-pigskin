@@ -9,39 +9,40 @@ function endGameShow(d){const{win,tie,gm,go}=d;try{if(win&&!(G&&G.trn))musFan(d.
   <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS · RUSHING ${st.ryd} YDS · TURNOVERS ${st.to}`)}</p>${(p=>p?`<p class="awpog">${hmEsc(p)}</p>`:'')(awPog())}
   <div class="row"><button class="btn alt" id="bBox">BOX SCORE</button><button class="btn" id="bAgain">REMATCH</button><button class="btn xs alt" id="bPostGo">BACK</button></div>`;
   $('bBox').onclick=()=>{$('half').innerHTML=boxHTML(true)+'<div class="row"><button class="btn" id="bBoxBack">BACK</button></div>';show('half');$('bBoxBack').onclick=()=>show('post')};
-  $('bAgain').onclick=()=>{EXH={o,home:G.home,first:G.first==='me'?'opp':'me',psty:G.psty||null};startGame()}; /* v2.40: REMATCH = same teams, site and opponent record; the other team gets the opening kick */$('bPostGo').onclick=()=>{if(S&&S.sbx)xhLeave();else renderHub()};cnPost(win);recPost();hlPost();pdaPost();show('post');return}   /* v3.96: the COACH'S NOTE card (also after exhibitions and DEFENSE ONLY) */
+  $('bAgain').onclick=()=>{EXH={o,home:G.home,first:G.first==='me'?'opp':'me',psty:G.psty||null};startGame()}; /* v2.40: REMATCH = same teams, site and opponent record; the other team gets the opening kick */$('bPostGo').onclick=()=>{if(S&&S.sbx)xhLeave();else{gameReset();gameLand('league')}};   /* v4.88 (#199) */cnPost(win);recPost();hlPost();pdaPost();show('post');return}   /* v3.96: the COACH'S NOTE card (also after exhibitions and DEFENSE ONLY) */
  const{pt,lbl,cr,crW,pog,title,bxk}=d,st=G.st;
  $('post').innerHTML=`<div class="sm">${sc(`${lbl}`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
  <div style="font-size:1.4em">${S.name} ${gm} - ${go} ${G.opp.name}</div>${pt?`<p id="ptie">${sc(`TIED ${G.me}-${G.op} AFTER OVERTIME. ${pt.reg?'THIS LEAGUE HAS NO TIES':'A PLAYOFF GAME NEEDS A WINNER'}, SO THE LEAGUE ADDS 3 POINTS FOR ONE TEAM, CHOSEN AT RANDOM: ${pt.me?'THE 3 POINTS WENT TO YOUR TEAM.':'THE 3 POINTS WENT TO THE OTHER TEAM.'}`)}</p>`:''}
  <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS · RUSHING ${st.ryd} YDS · TURNOVERS ${st.to}`)}</p>
  ${awPostHtml(pog)}<p style="color:#ffd400">${sc(`+${cr} CREDITS EARNED`)+hmEsc(crW.toUpperCase())}</p>${fgPost()}<div class="row"><button class="btn alt" id="bBox">BOX SCORE</button>${awOn()?'<button class="btn alt" data-aws="game">SHARE</button>':''}<button class="btn" id="bPostGo">${S.over?'CONTINUE':'NEXT GAME'}</button></div>`;
  $('bBox').onclick=()=>{$('half').innerHTML=boxHTML(true)+'<div class="row"><button class="btn" id="bBoxBack">BACK</button></div>';show('half');$('bBoxBack').onclick=()=>show('post')};
- $('bPostGo').onclick=()=>{if(S.over)showSeasonEnd();else renderHub()};
+ $('bPostGo').onclick=()=>{gameReset();if(S.over)showSeasonEnd();else gameLand('league')};   /* v4.88 (#199): one reset, one landing (rst.js) */
  rcpPost(gm,go,title,bxk);   /* v3.89: the RECAP card (ai.js) */
  cnPost(win);   /* v3.96: the COACH'S NOTE card under it (ai.js) */
  recPost();hlPost();pdaPost();show('post')}
 /* v4.83 (#193): CASUAL halftime is simple: the band picture and its short block (hlsHtml), HALFTIME, the score line, who gets the ball and START 2ND HALF. The quarter box, TEAM STATS, the player lists and the simulated-drives note are not built in CASUAL (STANDARD and COACH keep the full box score). */
-const halfCas=()=>{try{return lvCas()&&!G.online}catch(e){return false}};
+const halfCas=()=>{try{return !styShows('fullHalftime')&&!G.online}catch(e){return false}};
 const halfCasHead=()=>`<h1 class="mh">HALFTIME</h1><div class="sm">${sc(`${hmEsc(tn(S.name))} ${G.me} - ${G.op} ${hmEsc(tn(G.opp.name))}`)}</div>`;
 function showHalfShow(d){const{tnl,tryl,cont}=d;   /* v3.90: was the screen half of showHalf (p3.js) */
  $('half').innerHTML=(typeof hlsHtml==='function'?hlsHtml():'')+(halfCas()?halfCasHead():boxHTML(false))+(tnl?'<div class="sm tnhl" role="status">'+sc(tnl)+'</div>':'')+(tryl?'<div class="sm tnhl cntry">'+sc(tryl)+'</div>':'')+'<div class="sm">'+sc((G.first==='me'?hmEsc(G.opp.name):'YOU')+' GET THE BALL TO START THE 2ND HALF')+'</div><div class="abar" role="group" aria-label="Halftime actions"><button class="btn" id="bHalf">START 2ND HALF</button></div>';
  show('half');try{musHype()}catch(e){}try{hlsStart()}catch(e){}$('bHalf').onclick=()=>{show('');cont()};}   /* v4.20: B STADIUM STOMP once at halftime */
 function toAskShow(d){const{start,n}=d;   /* v3.90: was the screen half of toAskDef (p3.js) */
- let e=document.getElementById('toask');if(!e){e=document.createElement('div');e.id='toask';e.className='screen ovp';document.getElementById('app').appendChild(e)}
+ const e=scrOvMake('toask');   /* v4.89 (#205) */
  e.innerHTML=`<div class="xpc"><h1 class="mh">THEIR BALL</h1><p class="tqq">Use your timeouts to stop the clock? (${n} left)</p><div class="row"><button class="btn" data-toq="1">YES</button><button class="btn alt" data-toq="0">NO</button></div></div>`;
- e.classList.add('on');e.onclick=x=>{const b=x.target.closest&&x.target.closest('[data-toq]');if(!b)return;e.classList.remove('on');e.innerHTML='';toAnswer(b.dataset.toq==='1',start)}}
+ scrOvShow('toask');e.onclick=x=>{const b=x.target.closest&&x.target.closest('[data-toq]');if(!b)return;scrOvHide('toask',true);toAnswer(b.dataset.toq==='1',start)}}
 /* ---------- v2.15 PLAY-BY-PLAY: the opponent's drive as a quick list (a DOM overlay over the game screen; the numbers are simOpp's, it only shows them) ----------
    Shown only with PLAY DETAIL ON (hp.js), never online (olHand does not come here), never with window.__PBPOFF. PBP_MS = the whole screen in ms.
    Timing: n lines, one every step = clamp(PBP_MS*.75/n, 90, 300) ms, then the result stays until the player goes on. SKIP or a tap jumps to the end;
    reduced motion shows the end at once. v2.21: NOTHING goes on by itself: the screen stays on the result bar with CONTINUE until the player taps CONTINUE (or anywhere), also on a hidden page. Leaving the game removes it and clears the timers. Nothing here is saved. */
 const PBP_MS=2000;
 const PBP={on:0,g:null,s:null,done:null,i:0,fin:0,tm:0,wd:0,cum:0,n:0,dn:0};
-const pbpWant=s=>!window.__PBPOFF&&!OL.on&&!!G&&!!GMD&&dtIsOn()&&!!s&&Array.isArray(s.pl)&&s.pl.length>0;
+const pbpWant=s=>!window.__PBPOFF&&!OL.on&&!!G&&!!GMD&&(dtIsOn()||styShows('driveField'))&&!!s&&Array.isArray(s.pl)&&s.pl.length>0;   /* v4.97 (#206 D): CASUAL shows its drive on the field (drv.js) */
 const pbpT=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
 const pbpPl=n=>n+(n===1?' play':' plays');
 function pbpClear(){clearTimeout(PBP.tm);clearInterval(PBP.wd);PBP.tm=0;PBP.wd=0;PBP.on=0;PBP.g=null;PBP.s=null;PBP.done=null;
  const e=document.getElementById('pbp');if(e){e.classList.remove('on','big');e.innerHTML=''}}
 function pbpOpen(d){const{s,done}=d;   /* v3.90: the PLAY_RESULT listener (was pbpShow, p3.js): their drive's list; d.begin() is the engine's mode change, at the same moment */
+ if(!d.full&&styShows('driveField'))return drvOpen(d);   /* v4.97 (#206 D): CASUAL: the panel over the field; its 'See their drive' comes back here with full */
  pbpClear();const e=$('pbp');if(!e)return false;
  PBP.on=1;PBP.g=G;PBP.s=s;PBP.done=done;PBP.i=0;PBP.fin=0;PBP.cum=0;PBP.n=s.pl.length;d.begin();
  const big=innerHeight>=640,me=S.name,op=G.opp.name,c1=myC().c,c2=G.oc.c,L=s.pl;

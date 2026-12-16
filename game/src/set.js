@@ -53,10 +53,10 @@ const SET_REG=[
  {id:'calltab',key:'pixelPigskin.calltab',label:'CALL SHEET',cat:'call',order:1,type:'choice',opts:['STARTER','ALL'],def:'ALL',enc:'calltab',kind:'device',if:()=>false,row:()=>ctRow()},   /* v4.57 (#135): STARTER / ALL PLAYS removed: SIMPLE is the starter list (the row is gone; the key stays readable) */
  {id:'defcall',key:'pixelPigskin.defcall',label:'CALL YOUR DEFENSE',cat:'call',order:2,type:'toggle',def:0,enc:'on1',kind:'device',cas:'dc',row:()=>dcRow()},
  {id:'dfx',key:'S.dfx',label:'DEFENSE PLAYBOOK',cat:'call',order:3,type:'choice',opts:['basic','advanced'],def:'basic',kind:'save',cas:'dfx',if:()=>!!S,row:()=>dfxRow()},
- {id:'ofx',key:'S.ofx',label:'OFFENSE PLAYBOOK',cat:'call',order:4,type:'choice',opts:['SIMPLE','BASIC','ADVANCED'],def:'SIMPLE',kind:'save',if:()=>!!S&&lvStd(),row:()=>ofxRow()},   /* v4.57: no playbook levels in CASUAL */
+ {id:'ofx',key:'S.ofx',label:'OFFENSE PLAYBOOK',cat:'call',order:4,type:'choice',opts:['SIMPLE','BASIC','ADVANCED'],def:'SIMPLE',kind:'save',if:()=>!!S&&styShows('bookLevels'),row:()=>ofxRow()},   /* v4.57: no playbook levels in CASUAL */
  {id:'rdp',key:null,label:'DEFAULT PLAYBOOK',cat:'call',order:5,type:'action',kind:'action',if:()=>!!S,row:()=>rdRow()},
  {id:'dcall',key:'S.dcall',label:'DEFAULT CALL',cat:'call',order:6,type:'choice',opts:['SUGGESTED','RANDOM','KEEP'],def:'SUGGESTED',kind:'save',cas:'dcall',if:()=>!!S,row:()=>dcallRow()},
- {id:'readorder',key:'pixelPigskin.readorder',label:'SHOW READ ORDER',cat:'call',order:7,type:'toggle',def:1,enc:'on1',kind:'device',if:()=>lvCoach(),row:()=>v24Row('ro')},   /* v4.57: COACH only */
+ {id:'readorder',key:'pixelPigskin.readorder',label:'SHOW READ ORDER',cat:'call',order:7,type:'toggle',def:1,enc:'on1',kind:'device',if:()=>styShows('readOrder'),row:()=>v24Row('ro')},   /* v4.57: COACH only */
  {id:'scouting',key:'pixelPigskin.scouting',label:'SCOUTING NOTE',cat:'call',order:8,type:'toggle',def:1,enc:'on1',kind:'device',cas:'sn',row:()=>v24Row('sn')},
  /* SCREEN */
  {id:'pres',key:'pixelPigskin.pres',label:'PRESENTATION',cat:'scr',order:1,type:'choice',opts:['full','quick','custom'],def:'full',enc:'str',kind:'device',row:()=>presRow(),note:'CASUAL sees FULL / QUICK only. Missing: CUSTOM when SHOW, NIGHT GAMES, PLAY CAM or HIGHLIGHTS was off, else FULL (hp.js presMode).'},
@@ -102,6 +102,6 @@ const setDef=id=>{const e=SET_BY[id];return e?e.def:undefined};
 /* PRESENTATION QUICK turns this one off (the quick flag) */
 const presQuickOff=id=>{try{const e=SET_BY[id];return!!(e&&e.quick&&typeof presQuick==='function'&&presQuick())}catch(x){return false}};
 /* SETTINGS: the rows of one category, in order, from the registry (hs.js hsSetBody0) */
-function setRows(cat){return SET_REG.filter(e=>e.cat===cat&&e.row&&!e.in).sort((a,b)=>a.order-b.order).map(e=>{if(e.if&&!e.if())return'';const h=e.row();return e.cas?styShow(e.cas,h):h})}
+function setRows(cat){return SET_REG.filter(e=>e.cat===cat&&e.row&&!e.in).sort((a,b)=>a.order-b.order).map(e=>{if(e.if&&!e.if())return'';const h=e.row();return e.cas&&!styShows(e.cas)?'':h})}
 /* p1.js (the first file of the game's script, before this one) reads SOUND and BUZZ while it loads, before the registry exists, so it got the defaults: read them again now */
 try{muted=sgv('sound',1)===0;BZON=sgv('buzz',1)!==0}catch(e){}

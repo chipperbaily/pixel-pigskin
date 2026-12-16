@@ -34,7 +34,7 @@ function tlAlign(D,all,l,bd){const T=G.tl;G.tlD=null;if(!T||T.def!==G.def||tlOff
  if(!d||!put(d,Math.min(d.x,x),y))return;G.tlD=d;
  if(T.clue){let s=null,b=99;for(const j of chDeep(D)){const e=all[j];if(!e||e===d)continue;const k=Math.abs(e.y-by);if(k<b){b=k;s=e}}if(s)put(s,Math.max(l+5,s.x-TELL_SDN),s.y)}
  tlTip()}
-function tlTip(){try{if(styCur()!=='casual'||lsGet('pixelPigskin.telltip')==='1')return;lsSet('pixelPigskin.telltip','1');G.tipTxt=TELL_TIP;G.hotMsg=performance.now()}catch(e){}}
+function tlTip(){try{if(!styShows('firstTips')||lsGet('pixelPigskin.telltip')==='1')return;lsSet('pixelPigskin.telltip','1');G.tipTxt=TELL_TIP;G.hotMsg=performance.now()}catch(e){}}
 /* cn.js cnEnd: the coach's note flags (e.tl: 'o' = you read a real blitz and gained 8+, 'i' = a real tell you didn't answer ended in a sack or a pick,
    'b' = you checked against a bluff and lost yards), plus the area (e.ar) and the half (e.h) for the halftime plan */
 function tlNote(e,kind,x){try{const p=G.play;if(!p)return;e.h=G.half?2:1;const yd=kind==='td'?100-e.los:(+x||e.los)-e.los,pk=kind==='int'||kind==='pick6';

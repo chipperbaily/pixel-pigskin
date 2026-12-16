@@ -51,6 +51,23 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.00',['BEHIND QB looks better: a higher, closer camera with bigger, crisper players; an arrow at the edge for a receiver off the screen; players running across the field turn sideways.']],
+  ['4.99',['REPLAY: a BEHIND QB button shows the last play from behind the quarterback (SIDE switches back). SAVE OR SEND records the view that is showing.']],
+  ['4.98',['CASUAL: BIG GAIN and INTERCEPTED! show big at the spot, and the camera leans ahead on a deep ball.']],
+  ['4.97',['CASUAL: their drive plays out in a small panel over the field, then it\'s your ball. Tap See their drive for the full list.']],
+  ['4.96',['Rollouts: an edge rusher on the roll side gets to the QB a little sooner, so they can be sacked against edge pressure.']],
+  ['4.95',['QB scramble: while you hold the ball on a pass, put another finger down to move the QB, or flick it to juke (arrow keys and Space too). Receivers break off their routes to help him.']],
+  ['4.94',['QB rollouts: three new plays (SPRINT OUT, ROLL SMASH, BOOTLEG) where the QB moves before he throws, with a dashed arrow showing his path.']],
+  ['4.93',['CASUAL: one target before the snap (the QB), and a RUN button beside PLAY CALL that snaps a run.']],
+  ['4.92',['CASUAL: between plays the players jog back, walk up and set; SET and HUT are called (tap to skip).']],
+  ['4.91',['CASUAL: a big down box over the line of scrimmage, with red zone, 3rd and 4th down and clock markers.','CASUAL: each play\'s result slides into the down box.']],
+  ['4.90',['Each play style (CASUAL, STANDARD, COACH) shows exactly its own features, from one list.']],
+  ['4.89',['Pop-up panels (help, backups, account, game log, report) open and close the same way everywhere.']],
+  ['4.88',['Leaving a game always lands in the right place, and nothing from the last game is left behind.']],
+  ['4.87',['The game starts faster on a new phone.']],
+  ['4.86',['Screens no longer hide behind one another: opening one closes the last, and nothing behind HOME can be tapped.']],
+  ['4.85',['At the top levels the pass rush no longer gets faster past level 7.','Defenders in man coverage play the ball better once it is thrown.']],
+  ['4.84',['Game buttons follow one switch, so they no longer vanish or show through menus.']],
   ['4.83',['Game buttons come back after you use the play designer.','CASUAL halftime is short: the score and who gets the ball.']],
   ['4.82',['The play designer shows its field in the light theme, and BACK returns to the play.','Defense cards look like the offense cards, and their (i) opens the full info screen.']],
   ['4.81',['HOME comes up at once, leaving a quick game from HOME goes back to HOME, and the HOME card says Champions after a title.','Two teams from one city show their nicknames on the scoreboard.']],

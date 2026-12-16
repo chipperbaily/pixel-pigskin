@@ -225,7 +225,8 @@ function lvAdjAnswer(a,keep,season){if(keep){a.kk=(a.kk|0)+1;if(a.kk>=2)a.ss=sea
 const dTrk=()=>G&&G.dfo?1:1+.03*(DK()+DD());      /* how fast defenders close on the ball in the air (v2.62: now used: the defenders who run to the landing spot, p2.js) */
 const dSpd=()=>G&&G.dfo?1:1+.035*(DK()+DD());     /* top speed of every defender */
 const dReact=()=>G&&G.dfo?1:1-.06*(DK()+DD());    /* defenders' reaction delay multiplier */
-const dSack=()=>G&&G.dfo?1:1-.05*(DK()+DD());     /* sack clock multiplier: lower = quicker pass rush */
+const SK_CAP=2;   /* v4.85 (Bots #202, owner: L9-10 rush too fast): the level's pass-rush speed-up stops at L7 (DK()+DD() capped at 2) */
+const dSack=()=>G&&G.dfo?1:1-.05*Math.min(DK()+DD(),SK_CAP);     /* sack clock multiplier: lower = quicker pass rush */
 const dDisg=()=>clamp((DISGUISE+.08*(DK()+DD()))*(typeof dsDis==='function'?dsDis():1),.1,.92);   /* v4.12: x the style's disguise (ds.js) */  /* how often the defense shows a disguised look */
 /* smarter play calls: a defense score from the down, the distance, the field position and how deep your called play goes */
 /* how deep the called play's routes go. Only memAdd reads it (it files the snap AFTER the call as long or short); pickDef and the pickers never do (v3.13). */

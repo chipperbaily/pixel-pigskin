@@ -84,8 +84,15 @@ function hmPoOpts(){
  return tg('rk',HOME.rk,'PLAYOFFS BY RANK')+`<div class="sm nlh">${sc(`THE PLAYOFF TEAMS ARE THE TOP ${hmPoN()} OF THE ${HOME.lk==='COL'?'TOP 25 ':''}RANKING, NOT THE CONFERENCE STANDINGS.`)}</div>`+
   tg('cpo',HOME.cpo,'CONFERENCE PLAYOFFS')+(HOME.cpo?crow('TEAMS IN EACH',`<button class="btn xs alt" data-cpn="-1" aria-label="FEWER TEAMS IN EACH CONFERENCE PLAYOFF">-</button><b style="min-width:3em;color:#ffd400">${HOME.cpn||4}</b><button class="btn xs alt" data-cpn="1" aria-label="MORE TEAMS IN EACH CONFERENCE PLAYOFF">+</button>`):'')+
   `<div class="sm nlh">${sc(`EACH CONFERENCE PLAYS ITS OWN PLAYOFF FIRST.${HOME.rk?` THE RESULTS COUNT IN THE RANKING. THE NATIONAL PLAYOFF IS THE TOP ${hmPoN()} OF THE RANKING AFTER THE CONFERENCE PLAYOFFS.`:' THE CONFERENCE CHAMPIONS GO ON TO THE NATIONAL PLAYOFF.'}`)}</div>`+(m?`<p class="sm" style="color:#ff6b6b" role="alert">${sc(hmEsc(m.toUpperCase()))}</p>`:'')}
+/* v4.86 (#204 START-UP TIMING): on a new phone HOME opens over MY LEAGUES' NEW LEAGUE tab, and drafting its preview league (stdDraft: 8 teams and a
+   shaped schedule) was the biggest cost before HOME showed (about 300 ms of 1,400 at CPU 4x). While the game starts (HM_BOOT) the tab is drawn empty;
+   hmBootEnd() (p4.js, right after the start-up screen goes) draws it for real on the next frame. Nothing the player sees changes: HOME covers it. */
+let HM_BOOT=true;
+function hmBootEnd(){HM_BOOT=false;try{if(HOME.tab==='new'&&HM_BOOT_SKIP)requestAnimationFrame(()=>{try{if(HOME.tab==='new')renderHome()}catch(e){}})}catch(e){}}
+let HM_BOOT_SKIP=false;
 function hmNew(){
- if(HOME.qk==null){HOME.qk=rdVis().length===0||styHidden('nlfull');if(HOME.qk)hmQuickApply(true)}   /* v3.40: QUICK LEAGUE is picked for a player with no leagues */   /* v3.46: before the draft is made, so the first QUICK LEAGUE screen shows its 8 teams */
+ if(HM_BOOT){HM_BOOT_SKIP=true;return''}
+ if(HOME.qk==null){HOME.qk=rdVis().length===0||!styShows('nlfull');if(HOME.qk)hmQuickApply(true)}   /* v3.40: QUICK LEAGUE is picked for a player with no leagues */   /* v3.46: before the draft is made, so the first QUICK LEAGUE screen shows its 8 teams */
  const sh=hmShape(),L=sh.ok?hmDraft():null,cf=L?lgCfg(L):null,cls=HOME.pl==='CLS',cs=HOME.cs;
  const lkb=(k,l)=>`<button class="btn xs ${HOME.lk===k?'on':'alt'}" data-lk="${k}" aria-pressed="${HOME.lk===k}"${cls&&(k==='8'||k==='CUSTOM')?' disabled':''}>${l}</button>`;
  const stp=(k,l,v)=>crow(l,`<button class="btn xs alt" data-cs="${k}:-1" aria-label="LESS ${l}">-</button><b style="min-width:3em;color:#ffd400">${v}</b><button class="btn xs alt" data-cs="${k}:1" aria-label="MORE ${l}">+</button>`);
@@ -104,17 +111,17 @@ function hmNew(){
  if(!L)return head+`<div class="abar"><button class="btn" disabled>START LEAGUE</button></div></div>`;
  const T=L.teams,t=T[HOME.pick]||T[0];
  const ovs=T.map((_,i)=>hmTeamOv(L,i)).filter(v=>v!=null).map(Number);   /* v3.72: the rating words come from this league's own teams */
- const conf=c=>`<div class="dv">${qk&&cf.nc===1?'':`<h4>${hmEsc(L.conf[c])}</h4>`}`+Array.from({length:cf.dv},(_,d)=>d).map(d=>(cf.dv>1?`<div class="sm" style="margin:.5em 0 .2em">${sc(`${hmEsc(L.div[d])}`)}</div>`:'')+`<div class="tg">`+lgDivIds(c,d,cf).map(id=>`<button class="tb ${id===HOME.pick?'on':''}" data-pick="${id}"><i style="background:${T[id].col.c};border-color:${T[id].col.d}"></i><span class="tbn">${hmEsc(T[id].name)}${(o=>o==null?'':(w=>w?`<small class="tbw">${w.toLowerCase()}</small>`:'')(rtWord(o,ovs)))(hmTeamOv(L,id))}</span>${(o=>o==null?'':lvCoach()?`<b class="tbr" aria-label="team rating ${o} out of 10">${o}</b>`:rtStarsHtml(rtStarN(o,ovs),'tbr'))(hmTeamOv(L,id))}</button>`).join('')+'</div>').join('')+'</div>';
+ const conf=c=>`<div class="dv">${qk&&cf.nc===1?'':`<h4>${hmEsc(L.conf[c])}</h4>`}`+Array.from({length:cf.dv},(_,d)=>d).map(d=>(cf.dv>1?`<div class="sm" style="margin:.5em 0 .2em">${sc(`${hmEsc(L.div[d])}`)}</div>`:'')+`<div class="tg">`+lgDivIds(c,d,cf).map(id=>`<button class="tb ${id===HOME.pick?'on':''}" data-pick="${id}"><i style="background:${T[id].col.c};border-color:${T[id].col.d}"></i><span class="tbn">${hmEsc(T[id].name)}${(o=>o==null?'':(w=>w?`<small class="tbw">${w.toLowerCase()}</small>`:'')(rtWord(o,ovs)))(hmTeamOv(L,id))}</span>${(o=>o==null?'':styShows('numbers')?`<b class="tbr" aria-label="team rating ${o} out of 10">${o}</b>`:rtStarsHtml(rtStarN(o,ovs),'tbr'))(hmTeamOv(L,id))}</button>`).join('')+'</div>').join('')+'</div>';
  const moreH=qk?'':`<details class="nlmo" id="nlmo"${hmMoOpen()?' open':''}><summary class="btn alt">MORE OPTIONS</summary><div class="nlg nlmi">${playersH}${optsH} ${acSaveRow(cls)}
  ${crow('TEAM PERSONALITIES',[[0,'OFF'],[1,'ON']].map(([v,t])=>`<button class="btn xs ${(HOME.tp!==false)===!!v?'on':'alt'}" data-act2="tp" data-tv="${v}" aria-pressed="${(HOME.tp!==false)===!!v}">${t}</button>`).join(''))}
  <div class="sm nlh">${sc(`SOME TEAMS RUN MORE, SOME PASS MORE. THE SCOUTING NOTE UNDER AN OPPONENT'S NAME GIVES A HINT.`)}</div>
 ${hmTsRow(cf,L)}${hmSetNote(cf,L)}<div id="ctpn">${hmCtInner(L)}</div>${HOME.svMsg?`<p class="sm" role="status">${sc(`${hmEsc(HOME.svMsg)}`)}</p>`:''}</div></details>`;
  return head+`
  <div class="sm">${HOME.qk?'Pick your team:':sc(`${cf.info} PICK YOUR TEAM:`)}</div>
- <p class="sm tpk">Higher = a stronger team (easier to win). Pick a weaker team for a challenge. ${lvCoach()?'Ratings are out of 10.':'Stars compare the teams in this league.'}</p>
+ <p class="sm tpk">Higher = a stronger team (easier to win). Pick a weaker team for a challenge. ${styShows('numbers')?'Ratings are out of 10.':'Stars compare the teams in this league.'}</p>
  <div class="dvg">${L.conf.map((_,c)=>conf(c)).join('')}</div>
  <div class="nlg1"><span class="sm" style="color:${hbInk(t.col.c)}">${sc(`YOU: ${hmEsc(tn(t.name))}`)}</span></div>${moreH}
- <div class="abar"><button class="btn" data-act2="start" ${HOME.saving?'disabled':''}>${HOME.saving?'SAVING...':'START LEAGUE'}</button></div>${styHidden('nlfull')&&HOME.qk?`<div class="row nlm"><button type="button" class="lnk nlmore" data-act2="qk" data-iv="0">More league types</button></div>`:''}</div>`}
+ <div class="abar"><button class="btn" data-act2="start" ${HOME.saving?'disabled':''}>${HOME.saving?'SAVING...':'START LEAGUE'}</button></div>${!styShows('nlfull')&&HOME.qk?`<div class="row nlm"><button type="button" class="lnk nlmore" data-act2="qk" data-iv="0">More league types</button></div>`:''}</div>`}
 
 /* v3.37: one short line under the team-set buttons that says what each one is (Atk, sentence case; the SIFA part stays while SIFA TEAMS is the chosen set) */
 /* v4.54 (#127 12): the team sets are a choice row with the one in use marked (they looked like actions). NEW RANDOM PLAYERS stays an action under it. */
@@ -135,7 +142,7 @@ function hmTeamOv(L,id){try{if(L._std){const t=L._std.teams[id],st=t.ro.filter(p
 const NLMO_KEY='pixelPigskin.nlmo';
 const hmMoOpen=()=>{try{return localStorage.getItem(NLMO_KEY)==='1'}catch(e){return false}};
 document.addEventListener('toggle',e=>{try{if(e.target&&e.target.id==='nlmo')localStorage.setItem(NLMO_KEY,e.target.open?'1':'0')}catch(x){}},true);
-const hmModeSeg=()=>styHidden('nlfull')&&HOME.qk?'':`<div class="seg nlm" role="group" aria-label="League type">${[[1,'QUICK LEAGUE'],[0,'FULL SEASON']].map(([v,t])=>`<button type="button" class="btn xs ${!!HOME.qk===!!v?'on':'alt'}" data-act2="qk" data-iv="${v}" aria-pressed="${!!HOME.qk===!!v}">${t}</button>`).join('')}</div>`;
+const hmModeSeg=()=>!styShows('nlfull')&&HOME.qk?'':`<div class="seg nlm" role="group" aria-label="League type">${[[1,'QUICK LEAGUE'],[0,'FULL SEASON']].map(([v,t])=>`<button type="button" class="btn xs ${!!HOME.qk===!!v?'on':'alt'}" data-act2="qk" data-iv="${v}" aria-pressed="${!!HOME.qk===!!v}">${t}</button>`).join('')}</div>`;
 const HM_QK={lk:'CUSTOM',pl:'STD',cs:{teams:8,conferences:1,divisions:2,games:7,playoff:4,noTie:true},inj:'OFF',ait:'LOW',tp:true,rk:false,cpo:false,age:false};
 function hmQuickApply(on){
  if(on){if(!HOME.fsv)HOME.fsv={lk:HOME.lk,pl:HOME.pl,cs:Object.assign({},HOME.cs),inj:HOME.inj,ait:HOME.ait,tp:HOME.tp,rk:HOME.rk,cpo:HOME.cpo,age:HOME.age};Object.assign(HOME,JSON.parse(JSON.stringify(HM_QK)))}

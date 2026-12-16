@@ -98,7 +98,7 @@ async function cgFetch(code){
 /* ---- panel ---- */
 function cgMovedRows(){try{const m=cgRead().m;return Object.keys(m).filter(id=>m[id]&&m[id].moved).map(id=>`<div class="slot"><div class="nm"><b>${hmEsc(tn(m[id].mnm||'LEAGUE'))}</b><div class="cgst ok">This league moved to your account (code ${hmEsc(m[id].moved)}).</div></div></div>`).join('')}catch(e){return''}}
 function cgPanel(){let e=$('cg');
- if(!e){e=document.createElement('div');e.id='cg';e.className='screen top ovp';e.style.background='#070a12';$('app').appendChild(e);
+ if(!e){e=scrOvMake('cg');   /* v4.89 (#205) */
   for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Enter'&&x.target&&x.target.id==='cgin'){x.preventDefault();cgFind()}}); /* typing never reaches the game keys */
   e.addEventListener('input',x=>{if(x.target&&x.target.id==='cgin')cgMsg('')})}
  return e}
@@ -147,10 +147,10 @@ function cgShow(view,arg){
   <div class="sm cgw">${sc(`IT WILL BE ADDED AS A NEW LEAGUE. NOTHING YOU ALREADY HAVE IS CHANGED.`)}</div>
   <div class="sm" id="cgmsg"></div>
   <div class="row"><button class="btn" data-cg="doit">RESTORE AS NEW LEAGUE</button><button class="btn alt" data-cg="${CG.pend.from==='home'?'close':'list'}">CANCEL</button></div>`}
- e.innerHTML=h;e.classList.add('on');e.scrollTop=0;CG.busy=false;
+ e.innerHTML=h;scrOvShow('cg');CG.busy=false;
  if(view==='code'&&arg)$('cgcode').textContent=arg;
  if(view==='restore'){const i=$('cgin');if(i&&!coarse())i.focus()}}
-function cgClose(){const e=$('cg');if(e){e.classList.remove('on');e.innerHTML=''}CG.pend=null;CG.busy=false;CG.seq++}
+function cgClose(){scrOvHide('cg',true);CG.pend=null;CG.busy=false;CG.seq++}
 function cgOpen(view,from){CG.from=from||'';CG.pend=null;cgShow(view||'list',from)}
 
 async function cgDo(kind,id){

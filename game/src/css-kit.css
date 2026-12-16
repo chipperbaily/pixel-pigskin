@@ -192,8 +192,55 @@ html.lt #app #pdp .sm{color:var(--L-mut,#545c70)}
 #app #pdhint{color:#eef2f8!important;background:rgba(8,12,24,.86)!important}
 /* v4.82 (#187 item 2): while HIGHLIGHTS play (#hlov), no game button shows through (PLAY CALL was behind SKIP / CLOSE) and the down / possession label
    is hidden (it read THEIR BALL during our own highlight) */
-body:has(#hlov.on) :is(#bMot,#bChk,#ckm,#hstrip,#bPlay,#bRpl,#bTo,#bFlag,#cc,#trnt,#ghdd){display:none!important}
 #app #ttl .hsk .hskt{min-width:0;overflow:hidden}#app #ttl .hsk .hskt small{white-space:normal;overflow-wrap:normal;word-break:normal}@media (max-height:500px){#app #ttl .hsk .hskt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}   /* v4.83 (#192 1): the CONTINUE card league line stays in its own box (a long line ran under QUICK GAME): it wraps, and on a short sideways phone it ends in ... */
 #app #dcs .btn.dcc .dcpic{background:#2e7d32;overflow:hidden}#app #dcs .btn.dcc .dcpic svg{overflow:visible}   /* v4.83 (#192 3): the defense pick picture fills its card (the field runs past the drawing, see dc.js cardSvg) */
 #dcip .dcit h3{margin:8px 0 2px;font:700 14px/1.3 'Atk',sans-serif!important;letter-spacing:0!important;text-transform:none}   /* v4.83 (#192 4): the defense info screen's section heads in the regular font, bold, like the offense info screen (.pdws h3) */
 @media (min-width:600px){#app .setw .crow>.stl{width:auto;flex:none;min-width:9em}}   /* v4.83 (#192 5): a SETTINGS label takes its grid column (the old fixed 112px label width from .crow made "Call your / defense" wrap in a narrow column) */
+[data-ctl-off]:not([data-ctl-off="k"]){display:none!important}[data-ctl-off="k"]{visibility:hidden!important;pointer-events:none!important}   /* v4.84 (#196): THE ONE RULE for the game controls. ctl.js sets data-ctl-off from one table (CTL_TABLE) and each control's own WANT; "k" keeps MENU's place in the scoreboard while a play runs. No other display / visibility rule may name these controls (tests/ctl-journeys.js checks). */
+.screen[data-under]{display:none!important}   /* v4.86 (#197): a screen under an opaque overlay (HOME, HOW TO PLAY, a full panel) leaves layout; scrm.js sets data-under */
+/* v4.91 (#206 A): the CASUAL DOWN BOX (dbx.js): over the line of scrimmage in the band between the scoreboard and the field */
+#dbox{position:absolute;z-index:7;top:var(--dbt);height:var(--dbh);box-sizing:border-box;display:flex;align-items:center;gap:calc(10px*var(--kb,1));padding:0 calc(12px*var(--kb,1));background:#0b1220;color:#fff;border:2px solid #3a4a6e;border-radius:6px;font:700 calc(13px*var(--kb,1))/1 'Atk',sans-serif;letter-spacing:0;white-space:nowrap;transition:left .35s ease-out;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+#dbox[hidden]{display:none}
+#dbox::after{content:'';position:absolute;left:var(--px,50%);bottom:-7px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#3a4a6e}
+#dbox .dbd{font:800 calc(19px*var(--kb,1))/1 'Atk',sans-serif}
+#dbox .dbs{color:#cfd8ea}#dbox .dbc{color:#cfd8ea;font-variant-numeric:tabular-nums}
+#dbox .dbz{font-style:normal;font-size:calc(11px*var(--kb,1));color:#fff;background:#d32f2f;padding:2px 6px;border-radius:3px}
+#dbox .dbl{font-size:calc(12px*var(--kb,1));color:#ffd400}
+#dbox.d3{border-color:#ffd400}#dbox.d3 .dbd{color:#ffd400}#dbox.d3::after{border-top-color:#ffd400}
+#dbox.d4{border-color:#ff8a3d}#dbox.d4 .dbd{color:#ff8a3d}#dbox.d4::after{border-top-color:#ff8a3d}
+#dbox.rz{box-shadow:inset 4px 0 0 #e53935,0 2px 0 rgba(0,0,0,.35)}
+#dbox.low .dbc{color:#ff8a3d;animation:dbtick 1s steps(2,start) infinite}
+@keyframes dbtick{50%{opacity:.45}}
+#dbox.new{animation:dbnew .5s ease-out}
+@keyframes dbnew{0%{transform:scale(1.12)}100%{transform:none}}
+#dres{position:absolute;z-index:8;pointer-events:none;opacity:0;font:800 calc(34px*var(--kb,1))/1 'Atk',sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.7);white-space:nowrap}
+#dres.on{opacity:1}#dres.fd{color:#7dff9c}#dres.bad{color:#ff7a7a}#dres.inc{color:#d6dbe6}
+#dbtmw{position:absolute;z-index:9;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;background:rgba(6,10,20,.88);color:#ffd400;border:2px solid #ffd400;border-radius:8px;padding:12px 22px;font:800 calc(24px*var(--kb,1))/1 'Atk',sans-serif;transition:opacity .25s,transform .25s}
+#dbtmw.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@media (prefers-reduced-motion:reduce){#dbox,#dbox.new,#dbox.low .dbc{transition:none;animation:none}}
+
+/* v4.93 (#206 C): CASUAL RUN button beside PLAY CALL, the same size class, on the inside of it */
+#bRun{position:absolute;bottom:calc(var(--pb) + 8px);width:calc(96px*var(--kb));height:calc(54px*var(--kb));min-width:0;min-height:0;padding:0;font:700 calc(20px*var(--kb))/1 'Atk',sans-serif;letter-spacing:0;background:#1f6f3d;color:#fff;border:3px solid #fff;z-index:6}#bRun.r{right:calc(var(--pr) + 16px + 150px*var(--kb))}#bRun.l{left:calc(var(--pl) + 16px + 150px*var(--kb))}
+
+/* v4.94 (#211): ROLL / BOOT tag on the play cards of a QB-moving play */
+.pcrl{display:inline-block;font:700 10px/1.2 'Atk',sans-serif;font-style:normal;letter-spacing:.04em;padding:0 4px;border-radius:3px;background:#fff;color:#123;vertical-align:middle}
+
+/* v4.97 (#206 D): CASUAL: their drive in a panel over the field (drv.js); the yard strip is #pbp's */
+#drvf{position:absolute;z-index:8;left:50%;transform:translateX(-50%);bottom:calc(var(--pb) + 16px + 54px*var(--kb,1));width:min(560px,74%);box-sizing:border-box;display:none;flex-direction:column;gap:6px;padding:8px 10px;background:rgba(11,18,32,.92);color:#fff;border:2px solid #3a4a6e;border-radius:8px;font:700 calc(13px*var(--kb,1))/1.15 'Atk',sans-serif;letter-spacing:0;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#drvf.on{display:flex}
+#drvf .dvh{display:flex;justify-content:space-between;align-items:baseline}#drvf .dvt{color:#ffd400}#drvf .dvn{font-weight:400;color:#cfd8ea}
+#drvf .ys{position:relative;height:22px;background:#2e7d32;overflow:hidden;border-radius:3px}
+#drvf .ys .ez{position:absolute;top:0;bottom:0;width:8.3333%;display:flex;align-items:center;justify-content:center}#drvf .ys .ez.l{left:0}#drvf .ys .ez.r{right:0}
+#drvf .ys .ez b{font:8px 'Press Start 2P',monospace;color:#fff;text-shadow:1px 1px 0 #0b0f1a,-1px -1px 0 #0b0f1a}
+#drvf .ys u{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.6)}
+#drvf .ys .yb{position:absolute;top:8px;height:6px;background:#ffd400}
+#drvf .ys .dm{position:absolute;top:5px;width:10px;height:10px;margin-left:-5px;background:#fff;border:2px solid #0b0f1a;transform:rotate(45deg)}
+#drvf .dvr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;opacity:0;transition:opacity .25s}#drvf.fin .dvr{opacity:1}
+#drvf .dva{padding:3px 6px;border-radius:3px;color:#10131f}#drvf .dva.g{background:#4ee08a}#drvf .dva.t{background:#ff8a3d}#drvf .dva.a{background:#ffb020}
+#drvf .dvb{flex:1 1 auto}#drvf .dvs{font-weight:400;color:#cfd8ea}
+#drvf .dvlk{align-self:flex-start;background:none;border:0;padding:2px 0;min-height:0;color:#9cc4ff;text-decoration:underline;font:400 calc(12px*var(--kb,1))/1.2 'Atk',sans-serif;cursor:pointer}
+
+/* v4.98 (#206 E): CASUAL impact words: BIG GAIN in the result word, INTERCEPTED! big at the catch (imp.js) */
+#dres.big{color:#ffd400;font-size:calc(40px*var(--kb,1))}
+#dimp{position:absolute;z-index:8;pointer-events:none;display:none;transform:translate(-50%,-60%);font:800 calc(40px*var(--kb,1))/1 'Atk',sans-serif;color:#ff6b6b;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.75);white-space:nowrap}
+#dimp.on{display:block}

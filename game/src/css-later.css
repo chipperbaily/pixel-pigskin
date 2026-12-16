@@ -253,7 +253,7 @@ html.lt #app:not(.gm) .dvg>.dv{background:none;border:0}
 html.lt #app:not(.gm) .btn.pc .sgm{color:var(--L-ink)}
 /* ===== v3.18 CALL A PLAY v2: the call card before the snap, RANDOM / FLIP row, the filters (sheet and BOOK), stars ===== */
 #cc{position:absolute;bottom:calc(var(--pb) + 8px + 54px*var(--kb) + 4px);width:calc(190px*var(--kb));display:flex;flex-direction:column;gap:1px;padding:calc(4px*var(--kb)) calc(6px*var(--kb));background:var(--pbg);border:2px solid #fff;color:var(--tx1);font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0;box-sizing:border-box;pointer-events:none}   /* v3.22: the small call tag above the corner button */
-#cc.l{left:calc(var(--pl) + 8px)}#cc.r{right:calc(var(--pr) + 8px)}#cc.hide{display:none}
+#cc.l{left:calc(var(--pl) + 8px)}#cc.r{right:calc(var(--pr) + 8px)}
 #cc .ccl{font-size:max(10px,calc(10px*var(--kb)));color:var(--lab);line-height:1.15}
 #cc .ccn{font-size:calc(15px*var(--kb));color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 #bPlay.cp{width:calc(150px*var(--kb));font-size:calc(17px*var(--kb))}
@@ -342,7 +342,7 @@ html.lt #app .rcph{color:#7a5a00}
 .ofc .ofb{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;width:100%;height:auto;min-height:0;padding:0;overflow:hidden}.ofc .ofb canvas{width:100%!important;height:auto!important;flex:1 1 auto;min-height:0;object-fit:contain;aspect-ratio:400/304}   /* v4.78 (#172): the PLAY CARD only; the small card (.ofk .oft .ofw .ofn) is gone */
 .ofc .ofi{position:absolute;top:4px;right:4px}.ofst{display:flex;flex-wrap:nowrap;gap:3px;height:30px;overflow:hidden}.ofst0{align-items:center;padding-left:4px;opacity:.75}.ofst .btn{min-height:30px;height:30px;padding:0 6px;font-size:11px;flex:1 1 0;min-width:0}
 .ofh{grid-column:1/-1;margin:.8em 0 .3em;color:#ffd400;display:flex;align-items:center;gap:6px}.ofxtip{color:#ffd400}.ofxs{display:inline-flex}
-#bRpl.rplc{position:fixed;margin:0;z-index:4;height:auto;min-height:40px;padding:4px 10px;font-size:13px;white-space:nowrap;background:#2b3a55;color:#fff;border:0;box-shadow:0 3px 0 #141c2c}#bRpl.hide{display:none}
+#bRpl.rplc{position:fixed;margin:0;z-index:4;height:auto;min-height:40px;padding:4px 10px;font-size:13px;white-space:nowrap;background:#2b3a55;color:#fff;border:0;box-shadow:0 3px 0 #141c2c}
 .hlov{position:fixed;inset:0;pointer-events:none;z-index:900;display:none}.hlov.on{display:block}
 .hlov .hlcap{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + var(--bn,52px) + 10px);transform:translateX(-50%);background:rgba(6,10,20,.85);color:#ffd400;border:2px solid #ffd400;font-family:'Atk',sans-serif;font-size:16px;padding:6px 14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 .hlov .hlb{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);pointer-events:auto;gap:8px}.hlov .hlb .btn{min-height:44px}
@@ -605,8 +605,8 @@ html.lt .pvl{color:#0b5c8a}
 #nett{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:60;display:none;pointer-events:none;font:10px/1.3 "Press Start 2P",monospace;color:#10142a;background:#f3ead2;border:2px solid #10142a;padding:4px 6px;max-width:60vw}#nett.on{display:block}
 .netx{opacity:.45;filter:grayscale(1)}.netx::after{content:" · NEEDS INTERNET";font-size:.8em}   /* v4.23: offline tag and online-only buttons (net.js) */
 .vmu{min-width:5.2em;margin-left:.4em}
-body.pzon #bChk,body.pzon #ckm,body.pzon #bFlag,body.pzon #bRpl,body.pzon #bPlay,body.pzon #cc{display:none!important}
-body.pzon:not(:has(#pzs.on)) #bMenu{display:none!important}   /* v4.53 (#126 19): on the MENU sheet itself RESUME is the way back, so MENU goes; in its SETTINGS it reads BACK, plain (not a second yellow button) */body.pzon #bMenu::before{display:none}
+
+   /* v4.53 (#126 19): on the MENU sheet itself RESUME is the way back, so MENU goes; in its SETTINGS it reads BACK, plain (not a second yellow button) */body.pzon #bMenu::before{display:none}
 #trno,#trno .btn,#trno select{font-family:'Atk',sans-serif}
 #trno .trnq{background:#13203a;border:2px solid #24365c;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 #trno .trnq h3{margin:0;font:600 16px/1.3 'Atk',sans-serif;color:#fff;text-transform:none;letter-spacing:0}
@@ -652,10 +652,10 @@ body:not(.prsc) .stw[data-sk="pcam"],body:not(.prsc) .stw[data-sk="pv"],body:not
 #book .bkc b{font-size:var(--t1)}
 
 /* v4.37 (owner: "buttons are not disappearing when they should... it makes it look like things are frozen") */
-body.hpon #gh,body.hpon #bChk,body.hpon #ckm,body.hpon #bFlag,body.hpon #bRpl,body.hpon #bPlay,body.hpon #cc,body.hpon #bTo,body.hpon #saveNote{display:none!important}
-body.rplon #bMenu,body.rplon #bChk,body.rplon #ckm,body.rplon #bFlag,body.rplon #bPlay,body.rplon #cc,body.rplon #bTo,body.rplon #saveNote,body.rplon #bHl{display:none!important}
+
+
 body.rplon #bRpl{z-index:950!important;background:#ffd400!important;color:#111!important;box-shadow:0 3px 0 #8a7400!important;font-weight:bold}
-body.pzon #bTo,body.pzon #saveNote{display:none!important}
+
 /* v4.38 (bulletin #93): SETTINGS category rail on the left, and a plain look: no Press Start anywhere in SETTINGS, flat segmented controls, 44 px targets */
 .setw{display:flex;gap:.8em;align-items:flex-start;width:100%;text-align:left}
 .setr{flex:0 0 8.2em;display:flex;flex-direction:column;gap:2px;position:sticky;top:0}
@@ -730,7 +730,7 @@ html.lt #ttl .inst,html.lt #ttl .inst b,html.lt #ttl .inst .sm{color:#fff!import
 /* v4.40 (bulletin #97, owner: "need to stop these overlaps with the orange text and menu button"): THEIR LAST CALL and the THEY'RE EXPECTING line sit in their own strip
    in the headroom rows right under the scoreboard (fit() keeps at least --hs px of headroom above the field), from MENU's right edge to the right side: regular font, nothing over the field. */
 .hstrip{position:absolute;z-index:6;top:var(--ct);left:calc(var(--pl) + max(60px,calc(64px*var(--k))) + 20px);right:calc(var(--pr) + 8px);height:var(--hsh,18px);display:flex;align-items:center;gap:10px;pointer-events:none;overflow:hidden}
-.hstrip[hidden]{display:none}
+
 .hstrip span{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 12.5px/1 'Atk',sans-serif;letter-spacing:0;padding:3px 8px;border-radius:3px;background:rgba(6,10,20,.78);color:#fff}
 .hstrip span:empty{display:none}.hstrip .hsr.sh{color:#ffd9a8}.hstrip .hsl{color:#ffe680}
 #app:not(.gm) .hstrip{display:none}

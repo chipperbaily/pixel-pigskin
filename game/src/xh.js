@@ -82,7 +82,7 @@ function xhGo(full){
  if(wl){try{const w=whiteLook(o,EXH.o.uni||defaultUni(o.col,true),o.col);if(w)EXH.o.uni=w}catch(e){}}
  if(!full&&XH.play==='def'&&devOn())dfoStart(XH.dfa);else startGame()} /* v2.58: PLAY: DEFENSE ONLY (TEST) */
 /* back to the home screen's EXHIBITION tab with the real league (if any) loaded again */
-function xhLeave(){if(S&&S.sbx){S=XH.prev;XH.prev=null}ctrl.down=false;fx=[];G=null;EXH=null;HOME.tab='ex';HOME.del=null;XH.cache={};resetSprites();renderHome();show(UI.hm||!S?'menu':'xex')}
+function xhLeave(){if(S&&S.sbx){S=XH.prev;XH.prev=null}gameReset();XH.cache={};gameLand('quick')}   /* v4.88 (#199): one reset and one landing (rst.js); HOME when the quick game came from HOME */
 $('menu').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xh]');if(!b)return;const v=b.dataset.xh;
  if(v==='go'){xhGo();return}
  if(v==='pers'){persOpen('ex',renderHome);return}

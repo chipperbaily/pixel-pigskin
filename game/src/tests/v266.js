@@ -6,7 +6,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  const page=fs.readFileSync('/home/claude/pp/index.html','utf8');
  ok(PPV.ver('2.66').test(page),'APP_VERSION 2.66');
  const re=(n2)=>new RegExp('const '+n2+'=\\(\\)=>[^\\n]*');
- for(const t of['dTrk','dSpd','dReact','dSack','dDisg'])ok(/\(DK\(\)\+DD\(\)\)/.test(page.match(re(t))[0]),t+' uses DK()+DD()');
+ for(const t of['dTrk','dSpd','dReact','dSack','dDisg'])ok(/\(DK\(\)\+DD\(\)[),]/.test(page.match(re(t))[0]),t+' uses DK()+DD()');
  ok(/const k=DK\(\)\+DD\(\);if\(k===0\|\|!G\.recs\)return pickWeighted\(\)/.test(page),'the smart scheme picker uses DK()+DD()');
  ok(/const k=DK\(\)-EVEN;/.test(page)&&/tilt:\{k:DK\(\)-EVEN,/.test(page)&&(page.match(/const EVEN=-1;/g)||[]).length===1,'simOpp, the drive tilt and EVEN are unchanged');
  ok(/const DK=\(\)=>DIFF\(\)-5;|DK=\(\)=>DIFF\(\)-5;/.test(page),'DK() itself is unchanged');
@@ -19,7 +19,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  const base=[pp.dTrk(),pp.dSpd(),pp.dReact(),pp.dSack(),pp.dDisg()];
  ok(pp.DD()===0&&base[1]===1&&base[2]===1&&base[3]===1,'dial 0 at level 5: everything is as today');
  S.dd=5;
- ok(Math.abs(pp.dSpd()-1.175)<1e-9&&Math.abs(pp.dReact()-.7)<1e-9&&Math.abs(pp.dSack()-.75)<1e-9&&Math.abs(pp.dTrk()-1.15)<1e-9,'+5 at level 5 equals level 10 for the defenders');
+ ok(Math.abs(pp.dSpd()-1.175)<1e-9&&Math.abs(pp.dReact()-.7)<1e-9&&Math.abs(pp.dSack()-.90)<1e-9&&Math.abs(pp.dTrk()-1.15)<1e-9,'+5 at level 5 equals level 10 for the defenders (v4.85 #203: the sack clock stops at +2, so .90)');
  S.dd=-5;
  ok(pp.dSpd()<1&&pp.dReact()>1&&pp.dSack()>1&&pp.dDisg()<base[4],'-5 makes the defenders worse');
  S.dd=9;ok(pp.DD()===5,'clamped at +5');S.dd=-9;ok(pp.DD()===-5,'clamped at -5');

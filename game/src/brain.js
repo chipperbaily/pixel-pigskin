@@ -177,7 +177,7 @@ function makeBrain(opts){
   const why=P.pending.why;let r=o.receivers.find(x=>x.id===P.pending.rid),away=false;   /* the receiver as he is NOW (the game's object moves between the decision and the release) */
   if(why!=='OPEN'){
    const ctx={rtMean:0,blitz:!!P.blitz,yardw:(P.man?C.M_YARDW:P.zone?C.Z_YARDW:C.YARDW)+(P.rot?C.ROTYW:0)};let best=null;
-   for(const x of o.receivers){if(x.route==='block')continue;const sr=scoreRec(o,x,ctx);if(!best||sr.s>best.s)best=sr}
+   for(const x of o.receivers){if(!qpOk(o,x))continue;const sr=scoreRec(o,x,ctx);if(!best||sr.s>best.s)best=sr}
    if(!best||best.sep<C.DEAD)away=true;else r=best.r}
   const t=o.t;T1.n++;T1.tsum+=t;P.why=why;P.tt=t;
   if(away){P.away=1;T1.away++;T1[why]++;return throwAway(o)}
@@ -186,20 +186,24 @@ function makeBrain(opts){
   const tx=p.x+gauss()*C.AIMERR;let ty=p.y+gauss()*C.AIMERR;
   const F=fieldOf(o,C.OOBPAD);if(F.on)ty=clampv(ty,F.amLo,F.amHi);   /* only when the adapter sent a field: an aimed throw never leaves it (the phone path is untouched) */
   return{throw:{x:tx,y:ty,bullet:false}}}
+ const qpOk=(o,r)=>r.route!=='block'&&(!o.qp||!o.qp.ids||o.qp.ids.includes(r.id));   /* v4.93 (#208): on a ROLL / BOOT only the roll-side receivers (obs.qp.ids, from the engine; BOOTLEG's deep crosser ends on the boot side so it is one) */
  function passTick(o){
   const t=o.t;
   if(!P.rt)P.rt=rnd(RTLO,RTHI);
   const STEP2=true;
   if(STEP2&&!P.read&&t>=C.TREAD){const r=readRush(o);P.read=r;P.rushSet=r.set;P.blitz=r.rush>=C.BLITZN&&!C.NOADJ;P.readInfo={rush:r.rush}}
   if(STEP2&&P.read&&!P.cover&&t>=C.TMAN){const c=readCover(o);P.cover=c;P.man=c.man&&!C.NOADJ;P.zone=!c.man&&!C.NOADJ;P.rot=c.rot>0&&!C.NOADJ;P.readInfo=Object.assign(P.readInfo||{},{man:c.man,mir:c.mir,rot:c.rot,cov:c.cov})}
+  if(o.scrOk&&!P.scr&&!(P.pending&&P.pending.why==='OPEN')){const q=o.qb;let dq=99;for(const d of o.defenders){const s=dist(d,q);if(s<dq)dq=s}
+   if(dq<=C.PRESS*.6){P.scr=1;P.pending=null;let up=0,dn=0;for(const d of o.defenders){if(d.y>q.y)up+=1/Math.max(1,dist(d,q));else dn+=1/Math.max(1,dist(d,q))}return{scr:{x:-.2,y:up<dn?1:-1}}}}   /* v4.94 (#209): near a sack, unless a throw to an open man is coming, he runs toward the side with more room, then reads again (only when the engine's SCR_BOT is on) */
   if(P.pending){if(t>=P.pending.at)return fire(o);return null}
   if(t<P.next)return null;P.next=t+C.TICK;
   const blitz=!!P.blitz,minwait=blitz?C.B_MINWAIT:(STEP2&&C.READWAIT&&!C.NOADJ?Math.max(C.MINWAIT,C.TMAN):C.MINWAIT),open=blitz?C.B_OPEN:C.OPEN,press=C.PRESS*(blitz?C.B_PRESS:1);
   if(t<minwait)return null;
   const ctx={rtMean:(RTLO+RTHI)/2,blitz,yardw:(P.man?C.M_YARDW:P.zone?C.Z_YARDW:C.YARDW)+(P.rot?C.ROTYW:0)};
-  let best=null;for(const r of o.receivers){if(r.route==='block')continue;const sr=scoreRec(o,r,ctx);if(!best||sr.s>best.s)best=sr}
-  if(!best)return null;
   const q=o.qb;let dq=99;for(const d of o.defenders){const s=dist(d,q);if(s<dq)dq=s}
+  if(o.qp&&!o.qp.set&&dq>press)return null;   /* v4.93 (#208): on a ROLL / BOOT he waits until he is set, unless the rush is on him */
+  let best=null;for(const r of o.receivers){if(!qpOk(o,r))continue;const sr=scoreRec(o,r,ctx);if(!best||sr.s>best.s)best=sr}
+  if(!best)return null;
   let why=null;if(best.s>=open)why='OPEN';else if(dq<=press)why='PRESS';else if(t>=C.MAXWAIT)why='MAXWAIT';
   if(why)P.pending={at:t+P.rt,why,rid:best.r.id};
   return null}

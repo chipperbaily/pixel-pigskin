@@ -76,7 +76,7 @@ case "$mode" in
   smoke)   LIST="$SMOKE" ;;
   only)    LIST="$*" ;;   # v3.02: sh run.sh only <suite> [suite...]
   full)    LIST="$FULL" ;;
-  gate)    LIST="$FULL typo walk kit-sweep offline look" ;;   # v4.76 (#170/#171 NO LEFTOVERS): kit-sweep fails on any NEW finding   # v4.68 (#149): look.js (screenshot check) reports, never blocks   # v4.62 (#142): the RELEASE GATE = full suite (inv, scens, saves in it) + typo check + screen walk + offline check; then perf.js (budget, warn only)
+  gate)    LIST="$FULL typo walk kit-sweep offline ctl-journeys scr-journeys rst-journeys sty-journeys look" ;;   # v4.86 (#196 / #197): the control and screen journey tests are part of the gate   # v4.76 (#170/#171 NO LEFTOVERS): kit-sweep fails on any NEW finding   # v4.68 (#149): look.js (screenshot check) reports, never blocks   # v4.62 (#142): the RELEASE GATE = full suite (inv, scens, saves in it) + typo check + screen walk + offline check; then perf.js (budget, warn only)
   changed)
     [ $# -gt 0 ] || { echo "usage: sh run.sh changed <file> [file...]"; exit 2; }
     # v4.60 (foundation #138): MAP.md (node mkmap.js) first; the old table only for a file MAP.md has no suites for
@@ -110,6 +110,8 @@ runlane() { # $1 = lane name, rest = suites; writes /tmp/rg/lane_$1.res (STATUS 
    fi; fi
   done
 }
+# v4.86 (#204): the gate times start-up FIRST, alone on a quiet machine (inside or after the suite it read 200-300 ms high); perf.js takes the median of 7 loads
+if [ "$mode" = gate ]; then timeout 600 node perf.js > /tmp/rg/perf.log 2>&1; fi
 T0=$(date +%s.%N)
 if [ "$mode" = changed ] && [ "${PAR:-1}" = 1 ]; then
   SOLO_SET=" sv turn gst exit2 figt spd v361 "   # timing-sensitive suites: run alone after the two lanes (they flake under load)
@@ -121,7 +123,7 @@ if [ "$mode" = changed ] && [ "${PAR:-1}" = 1 ]; then
 else runlane one $LIST; cp /tmp/rg/lane_one.res /tmp/rg/lane_all.res; fi
 N=$(grep -c . /tmp/rg/lane_all.res); P=$(grep -Ec "^(PASS|FLAKY) " /tmp/rg/lane_all.res)
 FAILED=$(awk '$1=="FAIL"{printf " %s",$2}' /tmp/rg/lane_all.res); SKIPPED=$(awk '$1=="SKIP"{printf " %s",$2}' /tmp/rg/lane_all.res); FLAKY=$(awk '$1=="FLAKY"{printf " %s",$2}' /tmp/rg/lane_all.res)
-if [ "$mode" = gate ]; then echo "performance budget (warn only):"; timeout 400 node perf.js > /tmp/rg/perf.log 2>&1; grep -E "^(PERF|WARN|ok |FAIL)" /tmp/rg/perf.log | sed "s/^/  /"; fi
+if [ "$mode" = gate ]; then echo "performance budget (warn only; timed alone before the suites):"; grep -E "^(PERF|WARN|ok |FAIL)" /tmp/rg/perf.log | sed "s/^/  /"; fi
 if [ "$mode" = gate ]; then echo "screenshot check (report only):"; grep -E "^LOOK" /tmp/rg/look.log | sed "s/^/  /"; fi
 T1=$(date +%s.%N)
 K=$(echo $SKIPPED | wc -w)

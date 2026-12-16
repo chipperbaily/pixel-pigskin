@@ -11,5 +11,5 @@ for(const d of['c0','b1']){const a=snapVs(d,'2TE RB SCREEN');ok(a.rb.route===a.r
 {const a=snapVs('c0','SLANTS');ok(a.rb.route==='block'&&a.rb.crel===1,'c0, SLANTS: the check-release still keeps the RB in')}
 {const a=snapVs('c0','2TE RB SCREEN',5,S=>{const p=S.plays.find(q=>q.name==='2TE RB SCREEN');p.p[0].d=9});ok(a.rb.route===a.r0&&!a.rb.crel,'an edited 2TE RB SCREEN keeps the flag (no check-release)')}
 {const g=load(3),E=g.PPENGINE,Y=g.__y;E.newGame({});const S=Y.S();S.plays.forEach(p=>{if(SCR.includes(p.name))delete p.scr});const ed=S.plays.find(p=>p.name==='WIDE SWING');if(ed)ed.p[0].d=15;S.libv=14;Y.fixPlays();
- ok(S.libv===15&&S.plays.filter(p=>SCR.includes(p.name)).every(p=>p.scr===1)&&S.plays.filter(p=>p.scr).length===S.plays.filter(p=>SCR.includes(p.name)).length,'libv 15: a v4.79 book gets scr:1 on its screens, edited ones too, and nowhere else')}
+ ok(S.libv>=15&&S.plays.filter(p=>SCR.includes(p.name)).every(p=>p.scr===1)&&S.plays.filter(p=>p.scr).length===S.plays.filter(p=>SCR.includes(p.name)).length,'libv 15: a v4.79 book gets scr:1 on its screens, edited ones too, and nowhere else')}
 console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0);

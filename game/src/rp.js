@@ -70,7 +70,7 @@ add('OPEN LEAGUE PARTS',()=>{if(!S||S.sbx)return'NONE OPEN';const sz=o=>{const a
 /* ----- panel (an overlay like the backup panels; it does not touch the game) ----- */
 const RP={msg:''};
 function rpPanel(){let e=$('rp');
- if(!e){e=document.createElement('div');e.id='rp';e.className='screen top ovp';e.style.background='#070a12';$('app').appendChild(e);
+ if(!e){e=scrOvMake('rp');   /* v4.89 (#205) */
   e.addEventListener('input',()=>rpRebuild());
   for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>x.stopPropagation()); /* typing must never reach the game's key controls */
   e.innerHTML=`<h1 class="mh">SEND REPORT</h1>
@@ -87,8 +87,8 @@ function rpPanel(){let e=$('rp');
  return e}
 function rpRebuild(){try{const i=$('rpin'),o=$('rpout');if(!i||!o)return;o.value=buildReport(i.value);const n=$('rpn');if(n)n.textContent=i.value.length+' / 300'}catch(e){}}
 function rpOpen(){try{usgScr('report')}catch(e){}try{const e=rpPanel();try{if($('app').lastElementChild!==e)$('app').appendChild(e)}catch(x){} /* v2.96: always on top of any panel that was opened after it (the in-game SETTINGS panel) */
- rpFb(false);$('rpm').textContent='';rpRebuild();e.classList.add('on');e.scrollTop=0}catch(x){}}
-function rpClose(){try{const e=$('rp');if(e)e.classList.remove('on')}catch(x){}}
+ rpFb(false);$('rpm').textContent='';rpRebuild();scrOvShow('rp')}catch(x){}}
+function rpClose(){try{scrOvHide('rp')}catch(x){}}
 const rpSay=t=>{const m=$('rpm');if(m)m.textContent=sc(t)};
 /* v3.60 (leftover buttons): only SEND; COPY / SHARE appear only after sending failed */
 function rpFb(on){try{document.querySelectorAll('#rp .rpfb').forEach(b=>{b.hidden=!on||(b.id==='rpsh'&&!navigator.share)})}catch(e){}}

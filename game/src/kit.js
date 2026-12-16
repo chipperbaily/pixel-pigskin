@@ -10,4 +10,4 @@ function kitTick(){try{if(muted||!AC||AC.state!=='running')return;const now=AC.c
 function kitTap(e){if(kitLive())return;const t=kitTapTarget(e);if(!t)return;kitTick();try{if(!(typeof G!=='undefined'&&G&&G.lv))buzz(6)}catch(x){}}
 try{document.addEventListener('pointerdown',kitTap,{passive:true,capture:true})}catch(e){}
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{KIT,kitTapTarget,kitLive,kitTick})}catch(e){}});
-queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{lyNow,lvCas,lvStd,lvCoach})}catch(e){}});   /* v4.68: the play-style layer for tests */
+queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{lyNow,styShows,STY_TABLE})}catch(e){}});   /* v4.68: the play-style layer for tests */

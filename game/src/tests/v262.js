@@ -7,9 +7,9 @@ const page=fs.readFileSync('/home/claude/pp/index.html','utf8');
  ok(PPV.ver('2.62').test(page),'APP_VERSION 2.62 or later');
  ok(!/data-pl="CLS"/.test(page),'NEW LEAGUE has no CLASSIC button');
  ok(/const throwSpd=\(\)=>\(20\+4\*2\.2\)/.test(page),'the ball speed no longer reads the QB arm');
- ok(/sg:1\.8/.test(page)&&/sg=G\.bullet\?sg0\*BUL\.sg\+BUL\.sg0:sg0/.test(page),'a bullet pass scatters wider');
+ ok(/sg:1\.8/.test(page)&&/sg1?=G\.bullet\?sg0\*BUL\.sg\+BUL\.sg0:sg0/.test(page),'a bullet pass scatters wider (v4.94: sg1, + the rollout miss)');
  ok(/G\.clock=Math\.max\(0,c0-5\)/.test(page),'an in-bounds play runs 5 s');
- ok(/PRE_DEF\*dTrk\(\)/.test(page),'dTrk is used by the defenders closing on the ball');
+ ok(/PRE_DEF\*dTrk\(\)|MAN_UND:1\.15\)\*dTrk\(\)/.test(page),'dTrk is used by the defenders closing on the ball');   /* v4.85 (#203): no PRE_DEF once the ball is in the air */
  ok(/lnBtn\('sync'/.test(page.slice(page.indexOf('function lnTag'),page.indexOf('function lnTag')+900)),'the standings tag has a SYNC NOW button');
  ok(/o\.q=s\.qLen/.test(page)&&/o\.lv=Math\.round\(s\.diff\)/.test(page)&&/x\.stx\.q===60/.test(page),'quarter length, level and drive direction travel in the options (stx)');
  {const env=make({pre:w=>{try{w.localStorage.setItem('pp_dev','1')}catch(e){}}});const {w,pp}=env;

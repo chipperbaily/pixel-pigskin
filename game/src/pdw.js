@@ -42,10 +42,10 @@ function pdwPlay(i,from){const p=S&&S.plays[i];if(!p)return;PDW.k='';PDW.i=i;PDW
 function pdwDrawPlay(from){const i=PDW.i,p=S.plays[i];if(!p){try{dciClose()}catch(e){}return}
  const c=pdwConceptOf(p.name),ds=pcDs(p),f=favHas(p.name),mine=pbMine(p),lib=NFLC.find(q=>q.name===p.name);
  let ro='';try{const r=readOrder(p);ro=r&&r.line?String(r.line)+(r.blitz?' · '+r.blitz:''):''}catch(e){}
- const canDs=!styHidden('designer')&&!(typeof G!=='undefined'&&G&&PC&&PC.on);
+ const canDs=!!styShows('designer')&&!(typeof G!=='undefined'&&G&&PC&&PC.on);
  const tag=(()=>{try{return TYSH[playType(p)]+' · '+formGroup(p)+(playMax(p)?' · MAX PROTECT':'')+(p.pa?' · PLAY-ACTION':'')}catch(e){return''}})();
  const html=`${pdwHead(p.name)}<div class="pdwg"><div class="pdwpic"><canvas width="400" height="304" aria-hidden="true"></canvas></div><div class="pdwtx">
-  ${lvCas()?`<p class="pdwl">${hmEsc(casLine(p))}</p><p class="sm pdwcs">${hmEsc(casInfo(p))}</p>`:`<p class="pdwl">${hmEsc(pdwShort(ds)||(c?'Beats '+c.beat+'.':''))}</p>
+  ${styShows('plainWords')?`<p class="pdwl">${hmEsc(casLine(p))}</p><p class="sm pdwcs">${hmEsc(casInfo(p))}</p>`:`<p class="pdwl">${hmEsc(pdwShort(ds)||(c?'Beats '+c.beat+'.':''))}</p>
   <div class="pdwt sm">${hmEsc(tag)}</div>
   ${pdwSec('WHAT IT DOES',ds)}${pdwSec('READ ORDER',ro)}${c?pdwSec('WHEN TO CALL IT',c.when):''}${c&&c.best?pdwSec('WORKS BEST VS',c.best):''}`}   ${''/* v4.57 (#135): CASUAL: the plain line only */}
   ${PDW.msg?`<div class="sm pdwm" role="status">${hmEsc(PDW.msg)}</div>`:''}</div></div>

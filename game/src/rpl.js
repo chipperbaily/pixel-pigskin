@@ -6,19 +6,22 @@
    with the caption and a PIXEL PIGSKIN mark drawn on it, plus 1 s of the last frame. MediaRecorder: video/mp4 when supported (iPhone/iPad), else webm; at most
    1280 px wide, about 2.5 Mbps. Then the share sheet (navigator.share with the file) or, without one, a download. iOS wants a tap for the share sheet: if it is refused,
    the button becomes SHARE VIDEO and shares on the next tap. ---------- */
-const RPL={el:null,raf:0,spd:1,rec:null,file:null,state:'',from:null};
+const RPL={el:null,raf:0,spd:1,rec:null,file:null,state:'',from:null,bq:false};   /* v4.99 (#206 F): bq = the replay is shown BEHIND QB (kept for the session) */
+const rplBqOk=()=>{try{const c=HL.rp&&HL.rp.mode==='last'?HL.rp.L[0]:HL.last;return !!c&&!c.dfo&&!!GMD&&!(OL&&OL.on)&&!(G&&G.online)}catch(e){return false}};   /* your own snap (not DEFENSE ONLY, not online): the behind camera can draw it */
+const rplBqWant=()=>{try{return RPL.bq&&!!HL.rp&&HL.rp.mode==='last'&&!!RPL.el&&RPL.el.classList.contains('on')&&rplBqOk()}catch(e){return false}};
+function rplView(b){RPL.bq=!RPL.bq;HL.rp&&(HL.rp.cam=null);if(b){b.textContent=RPL.bq?'SIDE':'BEHIND QB';b.setAttribute('aria-label',RPL.bq?'Show the replay from the side':'Show the replay from behind the QB')}}
 const rplHas=()=>!!(HL.last&&HL.last.g&&HL.last.g===G&&G&&!(OL&&OL.on)&&!G.online&&HL.last.fr&&HL.last.fr.length>1);
 /* the chip (ghUpdate, every frame) */
 function rplDraw(){try{const b=document.getElementById('bRpl');if(!b)return;const op=!!(RPL.el&&RPL.el.classList.contains('on'));   /* v4.37 (owner): while the replay is open the REPLAY chip is a yellow CLOSE and the other game buttons go away (body.rplon) */
  document.body.classList.toggle('rplon',op);if(b.dataset.t0==null)b.dataset.t0=b.innerHTML;const want=op?'CLOSE':b.dataset.t0;if(b.innerHTML!==want)b.innerHTML=want;b.dataset.rpl=op?'close':'open';b.setAttribute('aria-label',op?'Close the replay':'Replay the last play');
- const on=op||!!(G&&G.mode==='presnap'&&rplHas()&&!HL.rp&&(typeof UI==='undefined'||!UI.scr));b.classList.toggle('hide',!on);if(on){const m=document.getElementById('bMenu'),r=m&&m.getBoundingClientRect();if(r&&r.width){const L=Math.round(r.left)+'px',T=Math.round(r.bottom+36)+'px',Wd=Math.round(r.width)+'px';if(b.style.left!==L)b.style.left=L;if(b.style.top!==T)b.style.top=T;if(b.style.minWidth!==Wd)b.style.minWidth=Wd}}}catch(e){}}   /* v4.28: REPLAY sits under MENU (owner) */
+ const on=op||!!(G&&G.mode==='presnap'&&rplHas()&&!HL.rp&&(typeof UI==='undefined'||!UI.scr));ctlWant('bRpl',on);if(on){const m=document.getElementById('bMenu'),r=m&&m.getBoundingClientRect();if(r&&r.width){const L=Math.round(r.left)+'px',T=Math.round(r.bottom+36)+'px',Wd=Math.round(r.width)+'px';if(b.style.left!==L)b.style.left=L;if(b.style.top!==T)b.style.top=T;if(b.style.minWidth!==Wd)b.style.minWidth=Wd}}}catch(e){}}   /* v4.28: REPLAY sits under MENU (owner) */
 function rplPost(){try{if(!rplHas())return;const post=$('post');if(!post||post.querySelector('#bRplP'))return;const rows=post.querySelectorAll('.row'),row=rows[rows.length-1];if(!row)return;
  const b=document.createElement('button');b.className='btn alt';b.id='bRplP';b.dataset.rpl='open';b.textContent='REPLAY LAST PLAY';row.insertBefore(b,row.firstChild)}catch(e){}}
 function rplOpen(){if(!rplHas()||HL.rp)return;const c=HL.last;
  RPL.from={scr:UI.scr||null,over:G.mode==='over'};RPL.spd=1;RPL.state='';RPL.file=null;
  HL.rp={mode:'last',L:[c],i:0,t:0,last:performance.now(),cam:null};
  let e=$('rplov');if(!e){e=document.createElement('div');e.id='rplov';e.className='rplov';e.setAttribute('role','dialog');e.setAttribute('aria-label','Replay of the last play');(document.getElementById('app')||document.body).appendChild(e)}
- e.innerHTML=`<div class="hlcap rplcap" role="status">${hmEsc(c.cap||'LAST PLAY')}</div><div class="row rplb"><button type="button" class="btn xs alt" data-rpl="again">AGAIN</button><button type="button" class="btn xs alt" data-rpl="slow" aria-pressed="false">SLOW</button><button type="button" class="btn xs" data-rpl="save">SAVE OR SEND</button></div>`;
+ e.innerHTML=`<div class="hlcap rplcap" role="status">${hmEsc(c.cap||'LAST PLAY')}</div><div class="row rplb"><button type="button" class="btn xs alt" data-rpl="again">AGAIN</button><button type="button" class="btn xs alt" data-rpl="slow" aria-pressed="false">SLOW</button>${rplBqOk()?`<button type="button" class="btn xs alt" data-rpl="view" aria-label="${RPL.bq?'Show the replay from the side':'Show the replay from behind the QB'}">${RPL.bq?'SIDE':'BEHIND QB'}</button>`:''}<button type="button" class="btn xs" data-rpl="save">SAVE OR SEND</button></div>`;
  e.classList.add('on');RPL.el=e;try{rplDraw()}catch(x){}
  if(RPL.from.over)show(null);
  cancelAnimationFrame(RPL.raf);RPL.raf=requestAnimationFrame(rplStep)}
@@ -63,4 +66,4 @@ async function rplShare(tap){const f=RPL.file;if(!f)return;
  catch(e){if(e&&e.name==='AbortError'){rplBtn('SHARE VIDEO');return}if(!tap&&e&&e.name==='NotAllowedError'){const b=rplBtn('SHARE VIDEO');if(b)b.dataset.rpl='share';return}}
  try{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);RPL.state='saved';rplBtn('SAVED')}catch(e){rplBtn('COULD NOT SAVE')}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rpl]');if(!b)return;e.preventDefault();const a=b.dataset.rpl;
- if(a==='open')rplOpen();else if(a==='again')rplAgain();else if(a==='slow')rplSlow(b);else if(a==='save')rplSave();else if(a==='share')rplShare(true);else if(a==='close')rplClose()}catch(x){}});
+ if(a==='open')rplOpen();else if(a==='again')rplAgain();else if(a==='slow')rplSlow(b);else if(a==='view')rplView(b);else if(a==='save')rplSave();else if(a==='share')rplShare(true);else if(a==='close')rplClose()}catch(x){}});

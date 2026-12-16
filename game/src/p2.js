@@ -216,7 +216,7 @@ function snap(type){
   if(CREL_ON&&!dr&&!G.fake&&G.poss==='me'&&!(REC_CP&&REC_CP.scr)){const rb=G.recs[3];if(rb&&rb.route!=='block'&&rb.route!=='screen'&&G.rush.some(d=>!(G.dl||[]).includes(d))){rb.route='block';rb.crel=1}}   /* v4.62 (Bots #162): automatic RB check-release: he stays in to block when any LB / DB rushes, else runs his route; before protBl so protT counts him; no draw. v4.80 (Bots #180): never on a screen play (play.scr, pd.js): the screen's target runs his route */
   p.pbl=protBl();p.T*=protT()*RUSH_SPEED*dSack()*(G.home===true?1.05:G.home===false?.93:1);if(dr)rb0.route=rr0;
   if(G.slant){p.T+=SLANT.pass;G.dl.forEach(d=>{d.slm=1;d.sly=clamp(d.y+G.slant*SLANT.dy,.5,39.5)})}   /* v3.76: a slant is a run guess: the line has to recover against a pass */ /* v1.56: the crowd: a little more time at home, less on the road */
-  rushInit(p);try{orsSnap(p)}catch(e){}try{robSnap(p)}catch(e){}try{dmSnap(p)}catch(e){}   /* v4.10: the robber (rob.js) */   /* v4.09: automatic HOT vs the blitz (ors.js) */ /* v1.87: every rusher is paired with a lineman; the first one to win his block gets to the QB about p.T seconds in, on average */
+  qpSnap(p);rushInit(p);try{orsSnap(p)}catch(e){}try{robSnap(p)}catch(e){}try{dmSnap(p)}catch(e){}   /* v4.10: the robber (rob.js) */   /* v4.09: automatic HOT vs the blitz (ors.js) */ /* v1.87: every rusher is paired with a lineman; the first one to win his block gets to the QB about p.T seconds in, on average */
   if(!dr)G.st.att++;   /* v3.20: a DRAW is not a pass attempt */
   if(dr){p.dr={rb:rb0,hand:0};p.rn=rn;rn.stage='hole';p.ci=3}
   if(pa){p.pa=1;const m=(G.nrun|0)>=PA_RUNS?PA_MORE:(G.nrun|0)===0?PA_LESS:1;p.fzT=PA_FREEZE*m;
@@ -307,6 +307,23 @@ function juke(){
    The longer the play lasts the better each rusher's chance to win: the chance of winning per second grows in step with the time (a Rayleigh clock), and the numbers are set so that the FIRST
    rusher to get through reaches the QB at the sack timer p.T on average (p.T already holds the O-line rating, defense rating, rusher count, difficulty and home or away).
    A rusher's win time is drawn once at the snap from that clock; the pressure bar shows the closest rusher's progress. ---------- */
+/* v4.93 (#208, owner: 'the QB should move'): CALLED ROLLOUTS AND BOOTLEGS. A play can carry qp:{k:'roll'|'boot',s:+1|-1} (s = the side in field y, +1 toward y 40; FLIP mirrors it, pc.js flipPlay).
+   ROLL: after the snap the QB runs from his spot to ROLL.depth yards behind the line and ROLL.wide yards outside the tackle on side s, arriving at ROLL.t s, then sets there.
+   BOOT: the play-action fake first (BOOT.fake s, a BOOT.step-yard step toward the other side), then the same run to side s.
+   The QB's spot is live (G.qb.x / y every frame, G.qb.mv while he is still moving), so a later free-scramble job can drive the same object. He never crosses the line.
+   Throwing on the move: QMISS.run yards of extra scatter while he is moving, QMISS.cross when the throw goes back across his body (to the other side of him); none once he is set.
+   The rush (rushInit): rushers on the far side win QRUSH.far s later; an edge rusher on the roll side (outside the tackle) QRUSH.edge s sooner. Free rushers already chase the QB's real spot (rushStep). */
+const ROLL={depth:7,wide:8,t:1.6},BOOT={fake:.5,step:1,t:1.6},QMISS={run:.5,cross:1.2},QRUSH={far:.6,edge:-.4,edgeOut:.5,edgeFree:.45,edgeSp:.05,lead:.6};   /* edge: an edge rusher (outside the tackle by edgeOut) on the roll side is not blocked: he holds the edge, then comes at the QB at his win time + edge, but no later than edgeFree + up to edgeSp s (GAME CHECK Dec 15: free by 0.45-0.50 s; at 0.45 he sacks a rollout about 10% vs edge pressure, at 0.48 about 2%); lead: free rushers aim this far ahead of a moving QB */
+function qpSnap(p){p.qp=null;p.sc=null;try{QS.mx=QS.my=0;QS.aim=false}catch(e){}   /* v4.94: a new snap forgets the last scramble input (qs.js) */
+ const qp=G.qp,q=G.qb;if(!qp||!q)return;const l=G.los,by=20+BD(),s=qp.s>0?1:-1,boot=qp.k==='boot',t0=boot?BOOT.fake:0;
+ const fx=q.x0-.5,fy=boot?clamp(q.y0-s*BOOT.step,3,37):q.y0;
+ p.qp={k:qp.k,s,by,t0,t1:t0+(boot?BOOT.t:ROLL.t),fx,fy,ex:l-ROLL.depth,ey:clamp(by+s*(2*OL_SP+ROLL.wide),3,37),x0:q.x0,y0:q.y0};
+ const tk=by+s*2*OL_SP;p.qp.ids=G.recs.map((r,i)=>{const pa=r.path||[],e=pa[pa.length-1];return r.route!=='block'&&e&&Math.sign(e.y-by)===s?i:-1}).filter(i=>i>=0);p.qp.tk=tk}
+function qpStep(p,q,dt){const Q=p.qp,t=p.t,ox=q.x,oy=q.y;
+ if(t<Q.t0){const u=clamp(t/Q.t0,0,1);q.x=Q.x0+(Q.fx-Q.x0)*u;q.y=Q.y0+(Q.fy-Q.y0)*u}
+ else{const u=clamp((t-Q.t0)/(Q.t1-Q.t0),0,1),e=u*u*(3-2*u),sx=Q.t0>0?Q.fx:Q.x0,sy=Q.t0>0?Q.fy:Q.y0;q.x=sx+(Q.ex-sx)*e;q.y=sy+(Q.ey-sy)*e}
+ q.x=Math.min(q.x,G.los-1);q.mv=t<Q.t1;if(dt>0){q.vx=(q.x-ox)/dt;q.vy=(q.y-oy)/dt}}
+const qpPath=pl=>{try{if(!pl||!pl.qp)return null;const s=pl.qp.s>0?1:-1,boot=pl.qp.k==='boot',y0=20,pts=[{x:FM.qb[0],y:y0}];if(boot)pts.push({x:FM.qb[0]-.5,y:y0-s*BOOT.step});pts.push({x:-ROLL.depth,y:y0+s*(2*OL_SP+ROLL.wide)});return pts}catch(e){return null}};   /* for the pre-snap dashed QB arrow (drawing): x yards from the line, y field y with the ball at 20 */
 const RSH={eng:.25,floor:.38,trav:.60,push:1.5,cal:1,cap:2.2,lead:1.1}; /* eng = seconds to get to the lineman, floor = no block is lost sooner than this after the lock-up, trav = about how long the winner needs to reach the QB, cap = latest win as a multiple of p.T */
 function rushInit(p){
  const n=G.rush.length;G.ol.forEach(o=>{o.bx=o.x;o.by=o.y;o.lock=0;o.pb=0});
@@ -320,14 +337,17 @@ function rushInit(p){
  let lo=.05,hi=12;for(let i=0;i<26;i++){const s=(lo+hi)/2;if(avg(s)>target)hi=s;else lo=s}const sc=(lo+hi)/2;
  p.rs=L.map((r,i)=>{const u=Math.sqrt(-2*Math.log(Math.max(1e-4,grn()))),w=Math.min(Math.max(sc*u,f),Math.max(f+.2,p.T*RSH.cap-r.ta)),c=cnt.get(r.b);
   r.d.lock=0;r.d.rsi=i;r.d.free=false;
-  return Object.assign(r,{tb:r.ta+w,w,off:(c>1?(i%2?.55:-.55):0)+(grn()-.5)*.3,ph:grn()*6.3})})}
+  return Object.assign(r,{tb:r.ta+w,w,off:(c>1?(i%2?.55:-.55):0)+(grn()-.5)*.3,ph:grn()*6.3})});
+ if(p.qp){const Q=p.qp;for(const r of p.rs){const sd=Math.sign(r.d.y0-Q.by)||0;if(sd===-Q.s)r.tb+=QRUSH.far;else if(sd===Q.s&&Math.abs(r.d.y0-Q.by)>2*OL_SP+QRUSH.edgeOut){r.edge=1;r.tb=Math.max(.15,Math.min(QRUSH.edgeFree+grn()*QRUSH.edgeSp,r.tb+QRUSH.edge))}}}}   /* v4.93 (#208): the roll changes the rush clock: far side later, a roll-side edge rusher sooner */
 /* one frame of the rush; returns true when a free rusher has reached the QB */
 function rushStep(p,q,dt){
  let hit=false,k=0;const t=p.t;
  for(const r of p.rs){const d=r.d,b=r.b;
+  if(r.edge&&!d.free&&t<r.tb){steer(d,d.x0-.6,d.y0,2.5,20,dt);mv(d,dt);continue}   /* v4.93 (#208): the roll-side edge rusher is not blocked (the line slides away): he sets the edge, then comes free at tb */
   if(!d.free&&t>=r.tb){d.free=true;d.lock=0;b.miss=0;b.mdir=Math.sign(q.y-b.y+.01)||1;b.lock=0}
   if(d.free){ /* he beat his man: straight at the QB */
-   steer(d,q.x+.9,q.y+(r.off||0)*.4,Math.max(d.spd,G.wrS||8)*1.1,45,dt);mv(d,dt);k=1;if(dst(d,q)<1&&p.phase==='back'){hit=true;p.sk=d}continue}
+   if(d.qsh>0){d.qsh-=dt;d.vx*=.9;d.vy*=.9;mv(d,dt);continue}   /* v4.94 (#209): a QB juke made him miss */
+   {const sp=Math.max(d.spd,G.wrS||8)*1.1,tau=q.mv?Math.min(QRUSH.lead,dst(d,q)/sp):0;steer(d,q.x+.9+(q.vx||0)*tau,q.y+(r.off||0)*.4+(q.vy||0)*tau,sp,45,dt)}mv(d,dt);   /* v4.93 (#208): against a rolling QB he takes an angle (aims where the QB will be, up to QRUSH.lead s ahead) */k=1;if(dst(d,q)<1&&p.phase==='back'){hit=true;p.sk=d}continue}
   if(t<r.ta){ /* closing on the lineman */
    const u=clamp(t/r.ta,0,1),e=u*u*(3-2*u),ex=b.bx+RSH.lead,ey=b.by+r.off;d.x=d.x0+(ex-d.x0)*e;d.y=d.y0+(ey-d.y0)*e;d.vx=-4*(1-u);d.vy=0;continue}
   const prog=clamp((t-r.ta)/Math.max(.1,r.tb-r.ta),0,1),pg=prog*prog; /* share of the block already lost: the longer it lasts the closer he is */
@@ -427,7 +447,8 @@ function updateLive(dt){
    if(p.phase==='air'&&p.trks&&p.trks.includes(r)){steer(r,p.land.x,p.land.y,r.spd*1.15,45,dt);mv(r,dt)}else routeStep(r,dt)}}
  else{if(p.blk)blockStep(p,dt);for(const r of G.recs)if(r!==G.recs[p.ci!=null?p.ci:3]&&!r.blk)routeStep(r,dt)}
  if(p.phase==='back'||p.phase==='air'||(p.dr&&p.dr.hand&&p.t<p.dr.hand+p.dr.rt)){   /* v3.20: a DRAW's rushers and coverage play the pass for DRAW_REACT more after the handoff */
-  const q=G.qb;q.x=l-5-Math.min(p.t,.6)*3;
+  const q=G.qb;if(p.sc){if(p.phase==='back'){qsStep(p,q,dt);if(G.play!==p||p.phase!=='back')return}else{q.vx*=.85;q.vy*=.85;q.x+=q.vx*dt;q.y=clamp(q.y+q.vy*dt,.5,39.5)}}   /* v4.94 (#209): the scrambling QB (qs.js) */
+  else if(p.qp&&!p.dr)qpStep(p,q,dt);else q.x=l-5-Math.min(p.t,.6)*3;   /* v4.93 (#208): a ROLL / BOOT play moves the QB (qpStep) */
   if(!p.dr)blockFree(p); /* v3.16: a man defender on a protecting blocker drops to a hole at 0.5 s (df.js); v3.20: not on a DRAW (the linebacker stays on the RB) */
   banjoStep(p); /* v3.07: BANJO re-matches at 0.5 s (df.js); nothing happens in the 14 original schemes */
   if(p.rs){if(rushStep(p,q,dt)&&p.phase==='back'){sackAnim(q);endPlay('sack',q.x-grnd(0,1.2));return}}
@@ -436,7 +457,7 @@ function updateLive(dt){
   for(const[d,r]of G.cover){
    if(p.fz&&p.t<p.fzT*PA_MAN&&p.fz.has(d)){paStep(d,dt)}   /* v4.29 (tuning Dec 13): PA_MAN 0 = a man defender keeps his eyes on his man; zone defenders still freeze */
    else if(p.t<d.delay){d.vx=2.5;d.vy=0;mv(d,dt)}
-   else if(p.phase==='air'&&p.dtrks&&p.dtrks.includes(d)&&!(p.land.x-l>=12&&p.t-p.tt<MAN_BLIND)){steer(d,p.land.x,p.land.y,G.wrS*(r.x>d.x+.5?1:1.15)*PRE_DEF*dTrk(),45,dt);mv(d,dt)}
+   else if(p.phase==='air'&&p.dtrks&&p.dtrks.includes(d)&&!(p.land.x-l>=12&&p.t-p.tt<MAN_BLIND)){steer(d,p.land.x,p.land.y,G.wrS*(r.x>d.x+.5?MAN_UND:1.15)*dTrk(),45,dt);mv(d,dt)}
    else if(p.phase==='air'&&dst(d,p.land)<5&&!(p.land.x-l>=12&&p.t-p.tt<MAN_BLIND)){steer(d,p.land.x,p.land.y,d.spd*.85,30,dt);mv(d,dt)}
    else if(dmStep(d,r,p,dt)){}   /* v4.18: a man defender bites on a double move (dm.js) */
    else{let sp=(r.spd||d.spd)*PRE_DEF*(r===G.recs[4]&&G.lb.includes(d)?.9:1);
@@ -464,7 +485,8 @@ function updateLive(dt){
   if(tackled(r)){engEmit('TACKLE',{x:r.x});if(grn()<.012){endPlay('fumble',r.x)}else endPlay('tackle',r.x)}
  }
 }
-const MAN_BLIND=.45, /* v3.19: a man defender (back to the QB) does not see a deep throw (landing 12+ yards past the line) for this long after the release; then he breaks on it, at 1.0 x speed instead of 1.15 if he is underneath his receiver. Zone defenders are unchanged. One constant: tune it down (about .3) if scoring is too high. */
+const MAN_BLIND=.30,MAN_UND=1.1,   /* v4.85 (Bots #202, owner: DBs don't track the ball): was .45; underneath his receiver the man DB now breaks on the ball at 1.1 x (was 1.0), and PRE_DEF no longer slows him once the ball is in the air */
+  /* v3.19: a man defender (back to the QB) does not see a deep throw (landing 12+ yards past the line) for this long after the release; then he breaks on it, at 1.0 x speed instead of 1.15 if he is underneath his receiver. Zone defenders are unchanged. One constant: tune it down (about .3) if scoring is too high. */
  CATCH_BASE=.74,INT_OPEN=.80,INT_FAIL=.28, /* v1.86: receivers catch more (base .60 to .70); a defender with no receiver near the ball picks it about 75% of the time (was ~20%); a contested ball ends as an interception about 10% of the time (was ~7%) */
 QUICK_X=8,QUICK_PC=.03,QUICK_R=4,   /* v3.38 balance 9: short-catch tweak (yards past the line, per yard closer than QUICK_R, the distance) */
 BUL={spd:1.8,rng:.7,rad:.88,pc:.06,sg:1.8,sg0:.35}, /* v1.47 bullet pass: much faster ball, shorter range, smaller ring and a lower catch chance */
@@ -506,7 +528,7 @@ function throwAt(lx,ly){
  if(p.dr||(p.pa&&p.t<PA_T))return;   /* v3.20: no throw on a DRAW, none during the play-action fake */
  lx=Math.min(lx,RT_END+2);ly=clamp(ly,-2,42);   /* v4.76 (shake-out #169): a throw aimed past the end line lands just past it (an incomplete pass); before, a defender in man ran to x 130 after a ball thrown at the back of the stadium */
  const ax0=lx,ay0=ly;{const t=limitThrow(lx,ly);lx=t.x;ly=t.y}
- const q=G.qb,d0=Math.max(1,Math.hypot(lx-q.x,ly-q.y)),sg0=(.2+(10-RO().qb.acc)*.06)*(.5+d0/30),sg=G.bullet?sg0*BUL.sg+BUL.sg0:sg0; /* v2.62: a bullet pass is less accurate: the landing spot scatters 1.8 times as wide plus a third of a yard */
+ const q=G.qb,d0=Math.max(1,Math.hypot(lx-q.x,ly-q.y)),sg0=(.2+(10-RO().qb.acc)*.06)*(.5+d0/30),sg1=G.bullet?sg0*BUL.sg+BUL.sg0:sg0,qmv=p.sc?q.mv:(p.qp&&p.t<p.qp.t1),qsd=p.sc?(Math.sign(q.vy)||1):(p.qp?p.qp.s:1),sg=sg1+(qmv?(Math.sign(ly-q.y)===-qsd?QMISS.cross:QMISS.run):0);   /* v4.94: the scrambling QB too (qs.js) */ /* v4.93 (#208): more scatter while the QB is still moving (QMISS) */ /* v2.62: a bullet pass is less accurate: the landing spot scatters 1.8 times as wide plus a third of a yard */
  const L={x:Math.max(q.x-3,lx+(grn()-.5)*2*sg),y:clamp(ly+(grn()-.5)*2*sg,.3,39.7)};
  const d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y));
  try{tutMove(p.it?'tap':'drag')}catch(e){}   /* v3.40: the guided drive watches for a drag throw and a quick throw */

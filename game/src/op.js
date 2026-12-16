@@ -51,7 +51,7 @@ const scoutTxt=rec=>{try{const a=SCOUT_ON()?scoutPhrases(rec):[];return a.map((p
 const scoutHtml=rec=>{const t=scoutTxt(rec);return t?`<div class="sm scout">${sc(`${t}`)}</div>`:''};
 /* ----- the sheet ----- */
 function persOpen(k,fn){
- let e=$('pers');if(!e){e=document.createElement('div');e.id='pers';e.className='screen ovp';e.style.background='rgba(4,7,16,.94)';e.tabIndex=-1;$('app').appendChild(e);
+ let e=$('pers');if(!e){e=scrOvMake('pers');   /* v4.89 (#205) */
   e.addEventListener('keydown',x=>{x.stopPropagation();if(x.key==='Escape'){x.preventDefault();persClose()}});
   e.addEventListener('click',x=>{const b=x.target.closest&&x.target.closest('[data-pk]');
    if(!b){if(x.target===e)persClose();return}
@@ -65,5 +65,5 @@ function persOpen(k,fn){
  <div class="hbtd" style="width:100%;max-width:34em">${row('a','AUTO',"The usual: no special personality.",cur==null)}${PERS_N.map((p,i)=>row(i,p[0],p[1],cur===i)).join('')}</div>
  ${drvPref()?'':`<div class="sm">${sc(`Most of a personality shows with new drives.`)}</div>`}
  <button class="btn" data-pk="x">CLOSE</button></div>`;
- e.classList.add('on');e.scrollTop=0;try{e.focus()}catch(x){}}
-function persClose(){const e=$('pers');if(e){e.classList.remove('on');if(e.contains(document.activeElement))document.activeElement.blur()}}
+ scrOvShow('pers');try{e.focus()}catch(x){}}
+function persClose(){scrOvHide('pers')}

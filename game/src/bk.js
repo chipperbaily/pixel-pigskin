@@ -74,9 +74,9 @@ function bkMark(ids){try{const ix=rdIdx(),now=Date.now();let ch=false;ix.forEach
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{exportCode,importCode,decodeCode:bkUnpack})}catch(e){}});
 
 /* ----- panels (shown over whatever screen is open, so they work from the home page and the hub) ----- */
-function bkPanel(html){let e=$('bk');if(!e){e=document.createElement('div');e.id='bk';e.className='screen top ovp';$('app').appendChild(e);e.addEventListener('input',bkInput)}
- e.style.background='#070a12';e.innerHTML=html;e.classList.add('on');return e}
-function bkClose(){const e=$('bk');if(e)e.classList.remove('on');BK.seq++;BK.code='';BK.items=null;try{if($('menu').classList.contains('on'))renderHome()}catch(x){}}
+function bkPanel(html){let e=$('bk');if(!e){e=scrOvMake('bk');e.addEventListener('input',bkInput)}   /* v4.89 (#205): built, shown and hidden by the screen manager (scrm.js) */
+ e.innerHTML=html;scrOvShow('bk');return e}
+function bkClose(){scrOvHide('bk');BK.seq++;BK.code='';BK.items=null;try{if($('menu').classList.contains('on'))renderHome()}catch(x){}}
 const bkSet=(id,t)=>{const e=$(id);if(e)e.textContent=sc(t)};
 async function bkOpenExport(id){
  try{

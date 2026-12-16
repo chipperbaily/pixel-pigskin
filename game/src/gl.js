@@ -151,7 +151,7 @@ async function glCopy(text,btn){
   if(done){o.style.display='none';ok()}else glSay('Copy was blocked. The text is selected below: press and hold, then copy.')
  }catch(e){}}
 function glPanel(){let e=$('gl');
- if(!e){e=document.createElement('div');e.id='gl';e.className='screen top ovp';e.style.background='#070a12';$('app').appendChild(e);
+ if(!e){e=scrOvMake('gl');   /* v4.89 (#205) */
   for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'){x.preventDefault();glEsc()}else if(ev==='keydown'&&x.key==='Tab')glTab(x)}); /* keys typed here never reach the game; Tab stays inside the panel */
   e.addEventListener('click',x=>{const b=x.target.closest&&x.target.closest('[data-gl]');if(!b||b.disabled)return;const a=b.dataset.gl,ss=glSeasons();
    if(a==='back')glClose();
@@ -168,8 +168,8 @@ function glPanel(){let e=$('gl');
 function glTab(x){const e=$('gl');if(!e)return;const f=[...e.querySelectorAll('button:not([disabled]),textarea')].filter(b=>b.offsetParent);if(!f.length)return;const a=document.activeElement,i=f.indexOf(a);
  if(x.shiftKey&&i<=0){x.preventDefault();f[f.length-1].focus()}else if(!x.shiftKey&&(i<0||i===f.length-1)){x.preventDefault();f[0].focus()}}
 function glOpen(){if(GL.on||!S||HP.on||XP.on)return;try{usgScr('stats')}catch(e){}
- try{const e=glPanel();GL.on=true;GL.confirm=false;GL.msg='';GL.sea=null;GL.bx=null;glRender();e.classList.add('on');e.scrollTop=0;const n=e.querySelector('[data-gl=tab].btn:not(.alt)')||e.querySelector('[data-gl]');if(n)n.focus({preventScroll:true})}catch(x){GL.on=false}}
-function glClose(){if(!GL.on)return;GL.on=false;GL.confirm=false;try{const e=$('gl');if(e){e.classList.remove('on');if(e.contains(document.activeElement))document.activeElement.blur()}
+ try{const e=glPanel();GL.on=true;GL.confirm=false;GL.msg='';GL.sea=null;GL.bx=null;glRender();scrOvShow('gl');const n=e.querySelector('[data-gl=tab].btn:not(.alt)')||e.querySelector('[data-gl]');if(n)n.focus({preventScroll:true})}catch(x){GL.on=false}}
+function glClose(){if(!GL.on)return;GL.on=false;GL.confirm=false;try{scrOvHide('gl');
  const b=document.querySelector('#sub [data-shs=stats]');if(b)b.focus({preventScroll:true})}catch(x){}}
 function glEsc(){if(GL.bx){GL.bx=null;glRender();return}if(GL.confirm){GL.confirm=false;glRender();return}glClose()}
 function glSetTab(t){GL.tab=t;GL.bx=null}   /* v3.57 test hook */

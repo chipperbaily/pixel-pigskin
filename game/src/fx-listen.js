@@ -10,7 +10,7 @@ const FXL={
     (pixelPigskin.<k>tip, the keys the one-time tips always used); DEFENSE ONLY skips all but the tell tip, as before. Drawn by the moments queue (TIP). */
  /* v4.49 (#121): MOTION {i,y0,ty} / MOTION_SET {i}: the dotted path is drawn from G.mot (mot-ui.js); nothing else to show yet (no sound, no marker on the defender) */
  MOTION:()=>{},MOTION_SET:()=>{},
- TIP:d=>{try{if(!d||!d.k||!d.text)return;if(typeof styCur!=='function'||styCur()!=='casual')return;if(d.k!=='tell'&&G&&G.dfo)return;const key='pixelPigskin.'+d.k+'tip';if(lsGet(key)==='1')return;lsSet(key,'1');moment('TIP',d.text)}catch(e){}},
+ TIP:d=>{try{if(!d||!d.k||!d.text)return;if(typeof styShows!=='function'||!styShows('firstTips'))return;if(d.k!=='tell'&&G&&G.dfo)return;const key='pixelPigskin.'+d.k+'tip';if(lsGet(key)==='1')return;lsSet(key,'1');moment('TIP',d.text)}catch(e){}},
  SNAP:()=>{sfx('snap')},
  BROKEN_TACKLE:d=>{pop('BROKEN!',d.x,d.y-2,d.mine?'#4ee08a':'#ff6b6b')},
  JUKE_TRY:()=>{sfx('juke')},

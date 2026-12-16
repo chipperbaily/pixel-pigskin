@@ -1,6 +1,6 @@
 /* v4.62 (#142) PERFORMANCE BUDGET. usage: node perf.js [index.html] [--set]
    Measures (1) the size of index.html and engine.js, (2) start time: from page start to the start-up screen going away (ppBoot.done), in
-   headless Chrome with the CPU slowed 4x, median of 3 cold loads, (3) frame time: a QUICK PLAY driven for 10 s (runs, kicks), the game's own
+   headless Chrome with the CPU slowed 4x, median of 7 cold loads (v4.86; was 3), (3) frame time: a QUICK PLAY driven for 10 s (runs, kicks), the game's own
    frame counter (PERF: average ms and % of frames over 25 ms). The budget (perf-budget.json) is the Dec 14 numbers + 10%. Over budget prints
    WARN (the release report shows it); it never fails the run. --set writes today's numbers + 10% as the new budget (only when the owner agrees). */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
@@ -14,8 +14,8 @@ const BUD=path.join(__dirname,'perf-budget.json');
   if(slow){const s=await c.newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
   await p.goto('file://'+IDX);await p.waitForFunction(()=>window.__bootMs,null,{timeout:120000});return{c,p,errs}};
  const out={sizeKB:Math.round(fs.statSync(IDX).size/1024),engineKB:fs.existsSync(path.join(path.dirname(IDX),'engine.js'))?Math.round(fs.statSync(path.join(path.dirname(IDX),'engine.js')).size/1024):0};
- const st=[];for(let i=0;i<3;i++){const{c,p}=await fresh(true);st.push(Math.round(await p.evaluate(()=>window.__bootMs)));await c.close()}
- st.sort((a,b)=>a-b);out.startMs=st[1];
+ const st=[];for(let i=0;i<7;i++){const{c,p}=await fresh(true);st.push(Math.round(await p.evaluate(()=>window.__bootMs)));await c.close()}
+ st.sort((a,b)=>a-b);out.startMs=st[3];   /* v4.86 (#204): median of 7 (was 3) */
  {const{c,p,errs}=await fresh(false);
   const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.xhQuick();await W(500);
    const P=pp.PERF;let t0=performance.now();P.n=0;P.sum=0;P.max=0;P.s25=0;P.s50=0;

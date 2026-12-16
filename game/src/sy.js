@@ -1,14 +1,14 @@
 /* ----- v3.41 PLAY STYLES (CASUAL / STANDARD / COACH) and the casual helpers -----
    A play style is ONLY a preset (it sets ordinary settings) and a visibility list (it hides rows, buttons and tabs). No game code reads the style:
-   the game reads the ordinary settings, exactly as before. The style key is read only here (STYLES, styCur, styHidden), on the settings screen and in the visibility helpers.
+   the game reads the ordinary settings, exactly as before. The style key is read only here (STYLES, styCur; what each style shows is p1.js STY_TABLE), on the settings screen and in the visibility helpers.
    Device keys: pixelPigskin.style ('casual' | 'standard' | 'coach'), pixelPigskin.stykeep (the COACH values, put back on the way back to COACH),
    pixelPigskin.kicks ('AIM' | 'AUTO'), pixelPigskin.autoup ('MANUAL' | 'AUTO'), pixelPigskin.calltab ('STARTER' | 'ALL'). Never in a save, backup, cloud copy or report. */
 const STYLES={
- casual:{set:{kicks:'AUTO',up:'AUTO',ctab:'STARTER',to:0,dt:0,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},hide:['to','dt','dc','dfx','dcall','sn','pbtodo','designer','nlfull','credits','upmath'],   /* v4.07: PLAYBOOK shows in every style (CASUAL gets the basic view, bo.js); only the TO DO PLAYBOOK row stays hidden ('pbtodo') */
+ casual:{set:{kicks:'AUTO',up:'AUTO',ctab:'STARTER',to:0,dt:0,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},   /* v4.90 (#201): what CASUAL hides is in STY_TABLE (p1.js) */   /* v4.07: PLAYBOOK shows in every style (CASUAL gets the basic view, bo.js); only the TO DO PLAYBOOK row stays hidden ('pbtodo') */
   note:'Casual: just play. The game calls your defense and handles kicks, upgrades and timeouts.',line:'Just play. The game calls your defense and handles kicks, upgrades and timeouts.'},
- standard:{set:{kicks:'AIM',up:'MANUAL',ctab:'STARTER',to:1,dt:0,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},hide:[],
+ standard:{set:{kicks:'AIM',up:'MANUAL',ctab:'STARTER',to:1,dt:0,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},
   note:'Standard: you call your own plays from the BASIC book, plus CHECK, timeouts and scouting.',line:'You call your own plays from the BASIC book, plus CHECK, timeouts and scouting.'},
- coach:{set:{kicks:'AIM',up:'MANUAL',ctab:'ALL',to:1,dt:1,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},hide:[],keep:true,moreOpen:true,
+ coach:{set:{kicks:'AIM',up:'MANUAL',ctab:'ALL',to:1,dt:1,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},keep:true,moreOpen:true,
   note:'Coach: the full playbook and designer, motion, read order and scouting, and you can call your defense.',line:'The full playbook and designer, motion, read order and scouting, and you can call your defense.'}};
 const STY_KEY='pixelPigskin.style',STYK_KEY='pixelPigskin.stykeep',KK_KEY='pixelPigskin.kicks',UA_KEY='pixelPigskin.autoup',CT_KEY='pixelPigskin.calltab';
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -29,11 +29,10 @@ function styInit(){if(setRaw('style'))return;let old=false;
  try{old=rdVis().length>0||Object.keys(localStorage).some(k=>/^pixelPigskin\./.test(k)&&!/\.(tut|fg|fgq|hints|qs|nlmo|style|stykeep|kicks|autoup|calltab|playbook|lastv|pres|usg|theme)$/.test(k))   /* v4.57 (#135 fresh-device check): lastv, pres and usg are written at load, so a brand-new phone was taken for an old one and got COACH */}catch(e){}
  if(old)ssv('style','coach')}
 const styCur=()=>{const v=setRaw('style');return STYLES[v]?v:'casual'};   /* v4.46: set.js (STYLES is the list of styles) */
-const styHidden=id=>(STYLES[styCur()].hide||[]).includes(id)&&!devOn();   /* the developer switch shows everything on top of any style */
-const styShow=(id,html)=>styHidden(id)?'':html;
+/* v4.90 (#201): styHidden / styShow are gone; screens ask styShows(feature) (p1.js STY_TABLE) */
 /* v4.57 (#135, simple game): the three layers. CASUAL = play; STANDARD adds BASIC plays, timeouts, CHECK, the last-call strip, scouting; COACH adds everything
-   (ADVANCED books, the designer, MOTION, read-order badges, the numbers). The developer switch counts as COACH. Screens ask lvCas() / lvStd() / lvCoach(). */
-/* (lyNow / lvCas / lvStd / lvCoach live in p1.js, so the engine files that call them still run headless: there they answer COACH.) */
+   (ADVANCED books, the designer, MOTION, read-order badges, the numbers). The developer switch counts as COACH. Screens ask styShows(feature) (v4.90, #201). */
+/* (lyNow, STY_TABLE and styShows live in p1.js, so the engine files that call them still run headless: there they answer COACH.) */
 /* v4.57 (#135): CASUAL words. One plain line per play (beside the coach line from pcDs, the "Beats ..." words), and one for each play type when a play has no line of its own.
    CASUAL cards, CALL PLAY and the info screen use these; STANDARD and COACH keep the coach lines. No Cover 3 / Tampa 2 / man / zone / HOT / CK / BULLET here. */
 /* the data is claude/pixel-pigskin-casual-words.md (Main chat, Dec 14): [card line, info-screen sentence] by concept (OFF_CONCEPTS), then a card line by play type */
@@ -56,7 +55,8 @@ const CAS_CON={'SLANTS':['Quick throw over the middle','Receivers cut inside fas
  'QB SNEAK':['QB pushes ahead','The QB dives forward for a yard; for short yardage.'],
  'HAIL MARY':['Throw it up and hope','Everyone runs deep; throw it into the end zone.']};
 const CAS_TYPE={QUICK:'Quick, short throw',MIDDLE:'Medium throw',DEEP:'Deep throw',SIDELINE:'Throw to the sideline',SCREEN:'Throw behind the blockers',RUN:'Hand it off',MAX:'Extra blockers, then a deep throw'};
-function casCon(p){try{if(!p)return null;if(p.name==='QB SNEAK')return CAS_CON['QB SNEAK'];const c=OFF_CONCEPTS.find(c=>c.plays.includes(p.name));if(c&&CAS_CON[c.k])return CAS_CON[c.k];if(c&&c.k==='SITUATIONAL'&&/HAIL/.test(p.name))return CAS_CON['HAIL MARY'];return null}catch(e){return null}}
+const CAS_PLAY={'SPRINT OUT':['QB runs out to throw','The QB sprints to one side; throw to the open man on that side as he gets there.'],'ROLL SMASH':['Roll out, short or deep','The QB rolls out: a short hitch and a deeper corner on his side.'],'BOOTLEG':['Fake the run, QB runs the other way','Fake the handoff; the QB boots the other way with a short drag and a deep crosser.']};   /* v4.94 (#211): the rollout plays' own lines */
+function casCon(p){try{if(!p)return null;if(CAS_PLAY[p.name])return CAS_PLAY[p.name];if(p.name==='QB SNEAK')return CAS_CON['QB SNEAK'];const c=OFF_CONCEPTS.find(c=>c.plays.includes(p.name));if(c&&CAS_CON[c.k])return CAS_CON[c.k];if(c&&c.k==='SITUATIONAL'&&/HAIL/.test(p.name))return CAS_CON['HAIL MARY'];return null}catch(e){return null}}
 function casLine(p){try{if(!p)return'';const c=casCon(p);if(c)return c[0];let t='';try{t=playMax(p)?'MAX':playType(p)}catch(e){}if(p.run)t='RUN';return CAS_TYPE[t]||'Medium throw'}catch(e){return''}}
 function casInfo(p){const c=casCon(p);return c?c[1]:casLine(p)+'.'}
 /* the CASUAL SUGGESTED reason (first card of CALL A PLAY): the first that applies */

@@ -8,7 +8,7 @@
    6. Wind: one wording and one number everywhere (windWords; stk.js's gust uses the same mph). */
 
 /* ---------- 1. AUTO kicks in CASUAL ---------- */
-const kkAutoNow=()=>{try{return kicksAuto()&&lvCas()&&!!G&&!G.tut&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)}catch(e){return false}};
+const kkAutoNow=()=>{try{return kicksAuto()&&styShows('autoKickNow')&&!!G&&!G.tut&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)}catch(e){return false}};
 {const k0=showKickoffChoice,p0=showPatChoice;
  showKickoffChoice=function(){const r=k0.apply(this,arguments);if(kkAutoNow())queueMicrotask(()=>{try{if(G&&G.mode==='kickoff')INP.call('deep')}catch(e){}});return r};
  showPatChoice=function(){const r=p0.apply(this,arguments);if(kkAutoNow())queueMicrotask(()=>{try{if(G&&G.mode==='patchoice')INP.call('xp')}catch(e){}});return r}}
@@ -78,7 +78,7 @@ function ssFitTitle(){try{const h=document.querySelector('#season>h1');if(!h)ret
 function ssCard(){try{const c=S&&S.ssc;if(!c||c.s!==S.season||(S.week|0)>0||S.phase!=='reg'||c.done)return'';const o=hbNext(),lv=lvNext();
   return`<div class="card ssc" role="region" aria-label="Season ${c.s}"><div class="ssct">SEASON ${c.s}</div>
   <p>${hmEsc('Last season: '+c.rec+' · '+c.fin+'.')}</p><p>${hmEsc('First game: '+(o&&o.name?o.name:'')+' · '+siteTxt(o&&o.home).toLowerCase()+'.')}</p>
-  <p>${hmEsc((lvCas()?'Level: '+lv+' · ':'')+(S.credits|0)+' credits to spend'+(upAuto()?' (spent for you)':'')+'.')}</p>
+  <p>${hmEsc((styShows('levelLine')?'Level: '+lv+' · ':'')+(S.credits|0)+' credits to spend'+(upAuto()?' (spent for you)':'')+'.')}</p>
   <button type="button" class="btn xs alt" data-ssc="ok">GOT IT</button></div>`}catch(e){return''}}
 /* the level the next game plays, said once when it changes ("Level: PRO now. The first game played one level easier.") */
 function ssLevel(){try{if(!S||!S.lg||!S.id)return'';const K='pixelPigskin.lvseen';let m={};try{m=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}const v=lvNext(),was=m[S.id];if(v!==was){m[S.id]=v;try{localStorage.setItem(K,JSON.stringify(m))}catch(e){}}   /* v4.76: kept on the device, not in the save (a draw of the hub never changes the league) */
@@ -98,7 +98,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
 const TD={s:null,el:null,bn:null};
 {const a0=simOpp;simOpp=function(){const s=a0.apply(this,arguments);TD.s=s;return s}}
 {const b0=simOppDrv;simOppDrv=function(){const s=b0.apply(this,arguments);TD.s=s;return s}}
-const tdWant=s=>{try{return!!s&&!!G&&!G.online&&!G.dfo&&!(typeof OL!=='undefined'&&OL.on)&&lyNow()!=='coach'&&((s.pts|0)>0||(s.plays|0)>=4)}catch(e){return false}};
+const tdWant=s=>{try{return!!s&&!!G&&!G.online&&!G.dfo&&!(typeof OL!=='undefined'&&OL.on)&&styShows('tdShow')&&((s.pts|0)>0||(s.plays|0)>=4)}catch(e){return false}};
 function tdBest(s){try{let b=null;for(const p of s.pl||[]){const m=/^(?:Go for it: )?(Run|Pass) \+(\d+)/.exec(p.desc||'');if(!m)continue;const y=+m[2];if(!b||y>b.y||(p.td&&y===b.y))b={y,k:m[1].toLowerCase(),td:!!p.td}}
   if(!b){const t=(s.pl||[]).find(p=>p.td);return t?'Best play: the touchdown.':''}return'Best play: '+(/^(8|11|18)$|^8\d$/.test(String(b.y))?'an ':'a ')+b.y+'-yard '+(b.td?'touchdown ':'')+b.k+'.'}catch(e){return''}}
 function tdLines(s){const n=s.plays|0,yd=Math.max(0,Math.round(s.yd||0)),k=s.sub||s.kind;
@@ -118,8 +118,8 @@ function tdClear(){try{if(TD.el)TD.el.remove()}catch(e){}TD.el=null;TD.bn=null}
   h=h.replace(/(<h4>TEAM STATS<\/h4><table>[\s\S]*?<\/table>)/,m=>m.replace(/<td>-<\/td><\/tr>/g,'<td></td></tr>').replace(/(<tr><td>DRIVES \/ PLAYS<\/td>)<td>-<\/td>/,'$1<td></td>'));
   h=h.replace("THE OPPONENT'S DRIVES ARE SIMULATED, SO ONLY ITS SCORING, YARDS AND TURNOVERS ARE TRACKED.","THEIR DRIVES ARE SIMULATED: THEIR COLUMN SHOWS YARDS, SCORES, TURNOVERS, DRIVES AND PLAYS.")}catch(e){}return h}}
 
-{const h0=tnHalfLine;tnHalfLine=function(){try{if(lvCas())return null}catch(e){}return h0.apply(this,arguments)}}   /* v4.76 (#170): CASUAL halftime has no reading-you tip */
+{const h0=tnHalfLine;tnHalfLine=function(){try{if(!styShows('halfTips'))return null}catch(e){}return h0.apply(this,arguments)}}   /* v4.76 (#170): CASUAL halftime has no reading-you tip */
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{showKickoffChoice:()=>showKickoffChoice(),showPatChoice:()=>showPatChoice(),gpItems:()=>gpItems(),showBanner:(...a)=>showBanner(...a),boxHTML:f=>boxHTML(f),windTxt:()=>windTxt(),dcSit:()=>dcSit(),styMix,tdClear,lgPoLine:(L,c)=>lgPoLine(L,c),ssWeek1Opp,renderHub:()=>renderHub(),showSeasonEnd:()=>showSeasonEnd(),ssClinch,ssStake,ssStand,ssPoFinish,ssCard,ssLevel,tdLines,tdWant,TD,windWords,windMph,kkAutoNow,ssFreshWeek1})}catch(e){}});
 /* v4.82 (#187 item 1): CASUAL halftime has no tip (the cn.js "TRY:" line still showed; #170 item 7) */
-{const t0=cnTryLine;cnTryLine=function(){try{if(lvCas())return null}catch(e){}return t0.apply(this,arguments)}}
-{const h0=showHalfShow;showHalfShow=function(d){try{if(lvCas()&&d){d=Object.assign({},d,{tryl:null});if(d.tnl)d.tnl=String(d.tnl).replace(/\s*TRY:[^.]*\./g,'').trim()||null}}catch(e){}return h0.call(this,d)};try{engOn("HALF",showHalfShow)}catch(e){}}   /* engOn keeps the function it was given, so the wrapper registers itself; the 2nd-half plan's TRY: too (htPlan) */
+{const t0=cnTryLine;cnTryLine=function(){try{if(!styShows('halfTips'))return null}catch(e){}return t0.apply(this,arguments)}}
+{const h0=showHalfShow;showHalfShow=function(d){try{if(!styShows('halfTips')&&d){d=Object.assign({},d,{tryl:null});if(d.tnl)d.tnl=String(d.tnl).replace(/\s*TRY:[^.]*\./g,'').trim()||null}}catch(e){}return h0.call(this,d)};try{engOn("HALF",showHalfShow)}catch(e){}}   /* engOn keeps the function it was given, so the wrapper registers itself; the 2nd-half plan's TRY: too (htPlan) */

@@ -19,7 +19,7 @@ const TRN_SOFT={c2:'Cover 2: the seam between the safeties, and the sideline beh
  c0:'0 blitz: no deep help. One quick throw, or a deep shot, beats it.',bear:'Bear front: the box is loaded. Throw outside or use play-action.',
  gl62:'Goal line 6-2: everyone in the box. Play-action and fades.',pv:'Prevent: soft underneath. Run it and throw short.'};
 const trnBook=()=>{try{return(pbList()||[]).filter(p=>p&&p.name)}catch(e){return[]}};
-const trnDefList=()=>{const adv=(typeof styCur==='function'&&styCur()==='coach');const b=DEF_BASIC_IDS.map(id=>DEFD.find(d=>d.id===id)).filter(Boolean);
+const trnDefList=()=>{const adv=styShows('allDefenses');const b=DEF_BASIC_IDS.map(id=>DEFD.find(d=>d.id===id)).filter(Boolean);
  return adv?b.concat(DEFD.filter(d=>!DEF_BASIC_IDS.includes(d.id)&&!d.dfoOnly)):b};
 const trnDefName=id=>{if(id==='RND')return'RANDOM';const d=DEFD.find(x=>x.id===id);return d?d.name:String(id).toUpperCase()};
 const trnCard=d=>{try{return d?(d.card||(typeof dfBasicId==='function'?dfBasicId(d.id):d.id)):null}catch(e){return d&&d.id}};

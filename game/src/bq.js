@@ -11,17 +11,21 @@
    ground shadow; routes, receiver markers, the aim arc and ring, all projected. The banner, HUD and MENU are the normal ones.
    TOUCH (bqMap, through p4.js ptc): a press on a projected player (QB, RB, receivers) lands on that player; anything else lands on the ground under the finger.
    Pass aim is a slingshot: drag DOWN to throw UP the field, right to throw left (the same yards of reach as aimLanding). Run steering is left / right. ---------- */
-const BQ_BACK=13,BQ_HGT=6.5,BQ_PITCH=12,BQ_WIDE=21,BQ_LOSY=.60,BQ_FARY=.14,BQ_FAR=38,BQ_K='pixelPigskin.bqcam',BQ_FH=2.05,BQ_HIT=40;
+const BQ_BACK=11.5,BQ_HGT=9,BQ_PITCH=22,BQ_WIDE=15,BQ_LOSY=.60,BQ_FARY=.12,BQ_FAR=33,BQ_FLOOR=.6,BQ_SZ=4,BQ_K='pixelPigskin.bqcam',BQ_FH=2.05,BQ_HIT=40;
 const BQ={x:0,lat:0,F:1,cy0:0,cw:0,ch:0,c:1,s:0,t:0,init:false,a0:null,r0:null,fig:{},nfig:0,draws:0,g:null};
 const bqPref=()=>sgv('bqcam','side')==='behind';   /* v4.46: set.js */
 function bqSet(v){ssv('bqcam',v?'behind':'side');bqSync()}
 const bqLat=y=>(y-20)*FLFW/40,bqY=l=>l*40/FLFW+20;
 /* v4.28: also in the TRAINING ROOM (owner: the BEHIND QB button did nothing there); FLIP SIDES is DEFENSE ONLY, still side view */
-function bqOn(){try{if(!G)return false;const on=G.mode==='presnap'?(BQ.lon=bqPref()):(BQ.lon==null?bqPref():BQ.lon);   /* a change takes effect at the next snap */
+function bqOn(){try{if(!G)return false;if(typeof rplBqWant==='function'&&rplBqWant())return true;   /* v4.99 (#206 F): REPLAY's BEHIND QB switch draws the saved play with this camera */
+ const on=G.mode==='presnap'?(BQ.lon=bqPref()):(BQ.lon==null?bqPref():BQ.lon);   /* a change takes effect at the next snap */
  if(!on||!G||!GMD||!G.exh||G.online||OL.on||G.dfo||LV.on||DS.on||PS.on||(HL&&HL.rp)||(typeof RPL!=='undefined'&&RPL.el&&RPL.el.classList.contains('on'))   /* v4.37 fix: RPL.el stays set after the replay closes, so BEHIND QB went off for good after the first REPLAY (owner: "only showed for one play") */)return false;
  if(G.mode==='kickaim'||G.mode==='kick'||G.mode==='kickoff'||G.mode==='park'||G.mode==='half'||G.mode==='over'||G.mode==='pbp')return false;
  if(G.poss==='opp'||G.kick)return false;const p=G.play;if(p&&p.ret)return false;
  return G.mode==='presnap'||G.mode==='live'||G.mode==='banner'||G.mode==='patchoice'}catch(e){return false}}
+/* v5.00 (#207): the camera is higher (9 yd) and closer (11.5 yd), shows about 15 yd each side of the ball (was 21) with the line of scrimmage 60% down and
+   about 33 yd past it; far figures are never under BQ_FLOOR (60%) of one on the line; figures are drawn crisp (smoothing off, cached at their drawn size in
+   BQ_SZ-px steps, 1:1); a player moving mostly across the field uses the side figure; a receiver off the screen's edge gets an edge arrow. */
 /* the projection: world x (yards along the field), l (yards across, 0 = the middle), h (yards up) -> canvas units */
 function bqSetup(){const W0=W,H0=cv.height;BQ.cw=W0;BQ.ch=H0;
  const tt=(p,dz)=>{const c=Math.cos(p),s=Math.sin(p),zc=dz*c+BQ_HGT*s,up=dz*s-BQ_HGT*c;return up/zc};
@@ -69,10 +73,10 @@ function bqRoutes(c,alpha,live){G.recs.forEach((r,i)=>{const pts=[{x:r.x,y:r.y}]
  const col=r.route==='run'?'#ffd400':r.hot?'#ff8a3d':RCG[i];c.save();c.globalAlpha=alpha;c.strokeStyle=col;c.lineWidth=2;c.setLineDash([5,3]);c.beginPath();let st=false,last=null,prev=null;
  for(const q of pts){const s=bqP(q.x,bqLat(q.y),0);if(!s)continue;st?c.lineTo(s.x,s.y):c.moveTo(s.x,s.y);st=true;prev=last;last=s}c.stroke();c.setLineDash([]);
  if(last&&prev){const a=Math.atan2(last.y-prev.y,last.x-prev.x);c.fillStyle=col;c.translate(last.x,last.y);c.rotate(a);c.beginPath();c.moveTo(2,0);c.lineTo(-6,-4);c.lineTo(-6,4);c.closePath();c.fill()}c.restore()})}
-/* ---- the figures: front / back bitmaps from the uniform palette (32 x 56 units, drawn at BQ_R per unit) ---- */
-const BQ_R=3;
-function bqFig(side,face,num,tone,fr,crouch){const R=Math.max(2,Math.min(4,Math.round((FIG&&FIG.R)||BQ_R))),key=side+face+num+'|'+tone+'|'+fr+'|'+crouch+'|'+R;let b=BQ.fig[key];if(b)return b;
- const u=uniOf(side),pl=fgPal(u,SK[(tone||0)%3][0]),cv0=document.createElement('canvas');cv0.width=32*R;cv0.height=56*R;const c=cv0.getContext('2d');c.scale(R,R);
+/* ---- the figures: front / back bitmaps from the uniform palette (32 x 56 units, built at the size they are drawn) ---- */
+function bqFig(side,face,num,tone,fr,crouch,hu){const dp=(FIG&&FIG.R)||1,hd=Math.max(BQ_SZ*4,Math.round((hu||BQ_FH*20)*dp/BQ_SZ)*BQ_SZ),R=hd/56,key=side+face+num+'|'+tone+'|'+fr+'|'+crouch+'|'+hd;let b=BQ.fig[key];if(b)return b;   /* v5.00 (#207): built at the device-pixel size it is drawn at (BQ_SZ steps), drawn 1:1 with smoothing off */
+ if(BQ.nfig>=600){BQ.fig={};BQ.nfig=0}
+ const u=uniOf(side),pl=fgPal(u,SK[(tone||0)%3][0]),cv0=document.createElement('canvas');cv0.width=Math.round(32*R);cv0.height=hd;const c=cv0.getContext('2d');c.scale(R,R);
  const ol='rgba(10,10,18,.55)',box=(x,y,w,h,col)=>{c.fillStyle=ol;c.fillRect(x-.6,y-.6,w+1.2,h+1.2);c.fillStyle=col;c.fillRect(x,y,w,h)};
  const lift=crouch?8:0,leg=[0,3,0,-3][fr%4],arm=[0,-2,0,2][fr%4];
  /* legs: socks, pants, shoes */
@@ -87,25 +91,30 @@ function bqFig(side,face,num,tone,fr,crouch){const R=Math.max(2,Math.min(4,Math.
  const hy=4+lift;c.fillStyle=ol;c.beginPath();c.arc(16,hy+5,6.6,0,7);c.fill();c.fillStyle=pl.H;c.beginPath();c.arc(16,hy+5,6,0,7);c.fill();c.fillStyle=pl.hl;c.fillRect(13,hy+1,3,2);
  if(face==='b'){c.fillStyle=pl.hs;c.fillRect(15,hy-1,2,11)}else{c.fillStyle=pl.skin;c.fillRect(12.5,hy+4,7,5);c.strokeStyle=pl.m;c.lineWidth=.9;c.beginPath();c.moveTo(12,hy+6);c.lineTo(20,hy+6);c.moveTo(12,hy+8.5);c.lineTo(20,hy+8.5);c.moveTo(16,hy+4);c.lineTo(16,hy+10);c.stroke()}
  BQ.fig[key]=cv0;BQ.nfig++;return cv0}
-function bqFigs(){if(!FX)return;const R=FIG.R||1;FX.setTransform(R,0,0,R,0,0);const p=G.play,live=G.mode==='live'&&p&&p.phase!=='done';
+function bqFigs(){if(!FX)return;const R=FIG.R||1;FX.setTransform(R,0,0,R,0,0);const p=G.play,live=G.mode==='live'&&p&&p.phase!=='done';FX.imageSmoothingEnabled=false;const qL=bqP(G.los,BQ.lat,0),kL=qL?qL.k:1;
  const all=[];const add=(e,side,isO)=>{const q=bqP(e.x,bqLat(e.y),0);if(q)all.push([e,side,isO,q])};
  for(const e of G.ol)add(e,'me',1);add(G.qb,'me',1);G.recs.forEach(r=>add(r,'me',1));for(const d of G.defs)add(d,'op',0);
  all.sort((a,b)=>b[3].z-a[3].z);
  for(const[e,side,isO,q]of all){const sp=Math.abs(e.vx||0)+Math.abs(e.vy||0);let fr=0;if(live&&sp>1&&e.fall==null){e.bqr=(e.bqr||0)+ANIM_DT*sp*1.1;fr=1+Math.floor(e.bqr*2)%3}
   let face=isO?'b':'f';if((e.vx||0)<-1)face='f';else if((e.vx||0)>1)face='b';
-  const crouch=G.mode==='presnap'&&(e.k==='OL'||e.k==='DL')?1:0;const b=bqFig(side,face,face==='b'||isO===0?e.num:'',e.tone,fr,crouch);
-  let h=BQ_FH*q.k,w=h*32/56;const down=e.fall!=null&&e.fall>.15;
+  const crouch=G.mode==='presnap'&&(e.k==='OL'||e.k==='DL')?1:0;
+  const kk=Math.max(q.k,kL*BQ_FLOOR);let h=BQ_FH*kk,w=h*32/56;const down=e.fall!=null&&e.fall>.15;
+  /* sideways: mostly across the field (with hysteresis) -> the side figure, facing the way he goes */
+  const ax=Math.abs(e.vx||0),ay=Math.abs(e.vy||0);if(live&&e.fall==null){if(!e.bqS&&ay>2.2&&ay>ax*1.6)e.bqS=1;else if(e.bqS&&(ay<1.2||ax>ay*1.1))e.bqS=0}else e.bqS=0;
   FX.fillStyle='rgba(0,0,0,.28)';FX.beginPath();FX.ellipse(q.x,q.y,w*.38,Math.max(1,w*.12),0,0,7);FX.fill();
-  if(down){FX.save();FX.translate(q.x,q.y);FX.rotate((e.fdir||1)*1.3);FX.drawImage(b,-w/2,-h*.55,w,h*.55);FX.restore()}else FX.drawImage(b,q.x-w/2,q.y-h,w,h)}
+  if(e.bqS&&!down){try{const sc=Math.max(.25,Math.round(h/21*8)/8),fb=figSide(uniOf(side),e.tone||0,'run',(fr%4)/4,(e.vy||0)>=0?1:-1,FIG.R||1,sc);FX.drawImage(fb.c,Math.round((q.x-fb.ax/(FIG.R||1))*(FIG.R||1))/(FIG.R||1),Math.round((q.y-fb.ay/(FIG.R||1))*(FIG.R||1))/(FIG.R||1),fb.c.width/(FIG.R||1),fb.c.height/(FIG.R||1));continue}catch(x){}}
+  const b=bqFig(side,face,face==='b'||isO===0?e.num:'',e.tone,fr,crouch,h);const bw=b.width/(FIG.R||1),bh=b.height/(FIG.R||1);
+  if(down){FX.save();FX.translate(q.x,q.y);FX.rotate((e.fdir||1)*1.3);FX.drawImage(b,-bw/2,-bh*.55,bw,bh*.55);FX.restore()}else FX.drawImage(b,Math.round((q.x-bw/2)*(FIG.R||1))/(FIG.R||1),Math.round((q.y-bh)*(FIG.R||1))/(FIG.R||1),bw,bh)}
  /* receiver markers: a small colored tag over each eligible receiver */
  const showN=G.mode==='presnap'||(p&&(p.phase==='back'||p.phase==='air'));
- if(showN)G.recs.forEach((r,i)=>{if(r.route==='run'&&G.mode!=='presnap')return;const q=bqP(r.x,bqLat(r.y),BQ_FH+.35);if(!q)return;const s=Math.max(6,Math.min(14,q.k*.9));FX.fillStyle='rgba(6,10,20,.75)';FX.fillRect(q.x-s*.7,q.y-s*1.5,s*1.4,s*1.15);
+ if(showN)G.recs.forEach((r,i)=>{if(r.route==='run'&&G.mode!=='presnap')return;const q=bqP(r.x,bqLat(r.y),BQ_FH+.35);if(!q)return;const s=Math.max(6,Math.min(14,Math.max(q.k,kL*BQ_FLOOR)*.9));
+  if(q.x<4||q.x>BQ.cw-4){const L=q.x<4,ex=L?4:BQ.cw-4,ey=clamp(q.y,20,BQ.ch-20),z=12;FX.fillStyle='rgba(6,10,20,.8)';FX.fillRect(L?ex:ex-z*2.4,ey-z*.8,z*2.4,z*1.6);FX.fillStyle=RCG[i];FX.beginPath();FX.moveTo(ex,ey);FX.lineTo(ex+(L?z:-z),ey-z*.7);FX.lineTo(ex+(L?z:-z),ey+z*.7);FX.closePath();FX.fill();FX.font='bold 12px monospace';FX.textAlign='center';FX.textBaseline='middle';FX.fillText(String(i+1),ex+(L?z*1.7:-z*1.7),ey);return}   /* v5.00 (#207): off the edge: an arrow at that side, at his depth */FX.fillStyle='rgba(6,10,20,.75)';FX.fillRect(q.x-s*.7,q.y-s*1.5,s*1.4,s*1.15);
   FX.fillStyle=RCG[i];FX.beginPath();FX.moveTo(q.x-s*.45,q.y-s*.35);FX.lineTo(q.x+s*.45,q.y-s*.35);FX.lineTo(q.x,q.y+s*.1);FX.closePath();FX.fill();FX.font='bold '+Math.round(s)+'px monospace';FX.textAlign='center';FX.textBaseline='middle';FX.fillText(String(i+1),q.x,q.y-s*.95)});
  /* PASS / RUN words over the QB and the RB before the snap */
  if(G.mode==='presnap'){const tag=(e,t,col)=>{const q=bqP(e.x,bqLat(e.y),BQ_FH+.2);if(!q)return;FX.font='bold 11px monospace';FX.textAlign='center';const w=FX.measureText(t).width+8;FX.fillStyle='rgba(6,10,20,.75)';FX.fillRect(q.x-w/2,q.y-16,w,14);FX.fillStyle=col;FX.fillText(t,q.x,q.y-9)};
-  if(G.rn){const c=G.rn.c<0?G.qb:G.recs[G.rn.c];tag(c,'RUN','#ffd400')}else{tag(G.qb,'PASS','#fff');if(typeof rbBack==='function'&&rbBack())tag(G.recs[3],'RUN','#ffd400')}}
+  if(G.rn){const c=G.rn.c<0?G.qb:G.recs[G.rn.c];tag(c,'RUN','#ffd400')}else if(styShows('oneTarget')){}   /* v4.93 (#206 C): CASUAL: no PASS / RUN words */else{tag(G.qb,'PASS','#fff');if(typeof rbBack==='function'&&rbBack())tag(G.recs[3],'RUN','#ffd400')}}
  /* the ball at its height, with its shadow */
- const bl=curBall();if(bl){const l=bqLat(bl.y),g=bqP(bl.x,l,0),zy=.9+(bl.z||0)*1.4,q=bqP(bl.x,l,zy);if(g&&q){const r=Math.max(1.5,q.k*.22);FX.fillStyle='rgba(0,0,0,.35)';FX.beginPath();FX.ellipse(g.x,g.y,r*1.1,r*.4,0,0,7);FX.fill();
+ const bl=curBall();if(bl){const l=bqLat(bl.y),g=bqP(bl.x,l,0),zy=.9+(bl.z||0)*1.4,q=bqP(bl.x,l,zy);if(g&&q){const r=Math.max(1.5,Math.max(q.k,kL*BQ_FLOOR)*.22);FX.fillStyle='rgba(0,0,0,.35)';FX.beginPath();FX.ellipse(g.x,g.y,r*1.1,r*.4,0,0,7);FX.fill();
   FX.fillStyle='#8a4b1f';FX.beginPath();FX.ellipse(q.x,q.y,r,r*.7,-.3,0,7);FX.fill();FX.strokeStyle='#fff';FX.lineWidth=Math.max(.5,r*.15);FX.beginPath();FX.moveTo(q.x-r*.35,q.y);FX.lineTo(q.x+r*.35,q.y);FX.stroke()}}
  bqAim();FX.setTransform(1,0,0,1,0,0)}
 /* the aim: the dotted arc, the landing ring and the receiver it reaches; in the air, the pulsing ring */

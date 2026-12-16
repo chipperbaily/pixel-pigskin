@@ -50,13 +50,13 @@ function gsResume(){
 function gsAsk(next){
  let o=null;try{o=gsRead()}catch(e){}
  if(!o)return next();
- let e=$('gsq');if(!e){e=document.createElement('div');e.id='gsq';e.className='screen ovp';e.style.background='#070a12';$('app').appendChild(e)}
+ const e=scrOvMake('gsq');   /* v4.89 (#205) */
  e.innerHTML=`<h1 class="mh">ABANDON THE SAVED GAME?</h1><div class="sm">${sc(`${hmEsc(gsLine(o))}`)}</div><div class="row"><button class="btn" data-gs="no">NO</button><button class="btn alt" data-gs="yes">YES</button></div>`;
- gsAsk.next=next;e.classList.add('on')}
+ gsAsk.next=next;scrOvShow('gsq')}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-gs]');if(!b)return;const a=b.dataset.gs,q=$('gsq');
  if(a==='resume')gsResume();
- else if(a==='no'){if(q)q.classList.remove('on');gsAsk.next=null}
- else if(a==='yes'){if(q)q.classList.remove('on');const f=gsAsk.next;gsAsk.next=null;gsClear();if(f)f()}
+ else if(a==='no'){scrOvHide('gsq');gsAsk.next=null}
+ else if(a==='yes'){scrOvHide('gsq');const f=gsAsk.next;gsAsk.next=null;gsClear();if(f)f()}
  }catch(x){}});
 /* v1.81: does this league have a usable saved game? Reads the slot without making it the current league and removes a stale snapshot, like gsRead does. */
 function gsHas(id){try{

@@ -72,12 +72,12 @@ function dfoObsPre(){return{mode:'presnap',down:G.down,los:G.los,fd:G.fd,clock:G
 function dfoObsLive(){const p=G.play,D=G.dfo,q=p.runner;
  return{phase:p.phase==='run'?'run':'back',type:p.type,t:p.t,los:G.los,qb:{x:G.qb.x,y:G.qb.y,arm:RO().qb.arm},bullet:false,ballSpeed:airSpd(G.los),defenders:G.defs.map(dfoXy),preSnap:{defenders:D.pre},
   receivers:G.recs.map((r,i)=>{const pa=r.path||[],a=pa[pa.length-1],b=pa[pa.length-2]||{x:r.x0,y:r.y0};return{id:i,x:r.x,y:r.y,spd:r.spd,route:r.route,path:pa.slice(r.pi||0),cont:!!r.cont,lastLeg:[b,a]}}),
-  runner:q?{x:q.x,y:q.y,vx:q.vx,vy:q.vy,spd:q.spd,jcd:q.jcd}:null}}
+  runner:q?{x:q.x,y:q.y,vx:q.vx,vy:q.vy,spd:q.spd,jcd:q.jcd}:null,qp:p.qp?{k:p.qp.k,s:p.qp.s,set:p.t>=p.qp.t1,ids:p.qp.ids.slice()}:null,scrOk:SCR_BOT}}   /* v4.93 (#208): a ROLL / BOOT play: the side, whether the QB is set, the roll-side receivers (brain.js reads only those) */
 /* ---------- the live play: before updateLive the brain throws / steers / jukes and your defender moves; after it your defender's own step is undone and the tackle, sack and AUTO SWITCH are checked ---------- */
 function dfoBefore(dt){
  const D=G.dfo,p=G.play;if(!p||p.phase==='done')return;
  const b=D.brain;
- if(p.type==='pass'&&p.phase==='back'){const a=b.tick(dfoObsLive());if(a&&a.throw)throwAt(a.throw.x,a.throw.y)}
+ if(p.type==='pass'&&p.phase==='back'){const a=b.tick(dfoObsLive());if(a&&a.throw)throwAt(a.throw.x,a.throw.y);else if(a&&a.scr&&SCR_BOT)qsMove(a.scr.x,a.scr.y,false)}
  else if(p.phase==='run'&&p.runner){const a=b.tick(dfoObsLive());if(a){ctrl.ptr=true;ctrl.sv=clamp(+a.steer||0,-1,1);if(a.juke)juke()}}
  D.m0=null;D.hold=null;
  const m=D.sel;
