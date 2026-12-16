@@ -14,7 +14,16 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
   else{ok(!r.on&&r.dd!=='none',W+' 1: STANDARD: no DOWN BOX, the corner label stays '+JSON.stringify(r));
    await p.evaluate(()=>{const pp=window.__pp,L=pp.gpItems(),it=L.find(x=>/^RUN/.test(x[0]))||L.find(x=>/^PASS/.test(x[0]));it&&it[1]()});let ps=false;for(let i=0;i<200&&!ps;i++){ps=await p.evaluate(()=>{const G=window.__pp.G();if(G.bn)G.bn.left=0;if(G.mode==='dcall'){try{document.querySelector('#dcs [data-dc=go]').click()}catch(e){}}return G.mode==='presnap'});if(!ps)await p.waitForTimeout(50)}
    ok(ps&&!(await p.evaluate(()=>!!window.__pp.BEAT.on)),W+' 2: STANDARD: no between-play beat');
-   ok(await p.evaluate(()=>document.getElementById('bRun').getAttribute('data-ctl-off')!==null),W+' 3: STANDARD: no RUN button')}
+   ok(await p.evaluate(()=>document.getElementById('bRun').getAttribute('data-ctl-off')!==null),W+' 3: STANDARD: no RUN button')
+   /* v5.02 (#215 3): the defense pick cards' drawing fills the card's width (it was a fixed height, about half the width) */
+   await p.evaluate(()=>window.__pp.dcAsk(null));let dc=null;
+   for(let i=0;i<40&&!dc;i++){dc=await p.evaluate(()=>{const cs=[...document.querySelectorAll('#dcs .btn.dcc')].filter(e=>e.offsetWidth&&e.querySelector('.dcpic svg'));if(!cs.length)return null;
+     return cs.map(e=>{const s=e.querySelector('.dcpic svg').getBoundingClientRect(),r=e.getBoundingClientRect(),cst=getComputedStyle(e);return +(s.width/(r.width-parseFloat(cst.paddingLeft)-parseFloat(cst.paddingRight)-parseFloat(cst.borderLeftWidth)*2)).toFixed(2)})});if(!dc)await p.waitForTimeout(50)}
+   ok(dc&&Math.min(...dc)>=.95,W+' 14: defense pick cards: the drawing fills the card width '+JSON.stringify(dc));
+   for(const v of[{width:1180,height:820},{width:844,height:500}]){await p.setViewportSize(v);await p.waitForTimeout(250);
+    const d2=await p.evaluate(()=>[...document.querySelectorAll('#dcs .btn.dcc')].filter(e=>e.offsetWidth&&e.querySelector('.dcpic svg')).map(e=>{const s=e.querySelector('.dcpic svg').getBoundingClientRect(),r=e.getBoundingClientRect(),cst=getComputedStyle(e);return +(s.width/(r.width-parseFloat(cst.paddingLeft)-parseFloat(cst.paddingRight)-parseFloat(cst.borderLeftWidth)*2)).toFixed(2)}));
+    ok(d2.length&&Math.min(...d2)>=.95,W+' 14: and at '+v.width+'x'+v.height+' '+JSON.stringify(d2))}
+   await p.setViewportSize(vp)}
   if(sty==='casual'&&vp.width===844){
    const s=await p.evaluate(()=>{const pp=window.__pp,G=pp.G();G.down=4;G.los=85;G.fd=100;pp.dbxTick();const e=document.getElementById('dbox');return{cls:e.className,txt:e.textContent}});
    ok(/d4/.test(s.cls)&&/rz/.test(s.cls)&&/GOAL/.test(s.txt)&&/RED ZONE/.test(s.txt),W+' 5: 4th & GOAL in the red zone: orange, RED ZONE, GOAL '+JSON.stringify(s));
@@ -23,6 +32,9 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
    await p.evaluate(()=>{const pp=window.__pp,L=pp.gpItems(),it=L.find(x=>/^RUN/.test(x[0]))||L.find(x=>/^PASS/.test(x[0]));it&&it[1]()});
    let seen=null;for(let i=0;i<80&&!seen;i++){seen=await p.evaluate(()=>{const e=document.getElementById('dres'),G=window.__pp.G();return e&&e.classList.contains('on')&&G.bn&&G.bn.slide?e.textContent:null});if(!seen)await p.waitForTimeout(100)}
    ok(!!seen,W+' 7: the result shows as one big word at the spot ('+seen+')');
+   /* v5.02 (#215 1): the in-game REPLAY hides the DOWN BOX */
+   {await p.waitForTimeout(1700);const rr=await p.evaluate(()=>{const pp=window.__pp;pp.rplOpen();pp.dbxTick();const on=!!pp.HL.rp,box=!document.getElementById('dbox').hidden;pp.rplClose();pp.dbxTick();return{on,box,after:!document.getElementById('dbox').hidden}});
+    ok(rr.on&&!rr.box,W+' 15: REPLAY: the DOWN BOX is hidden while it plays '+JSON.stringify(rr))}
    await p.waitForTimeout(1600);const z=await p.evaluate(()=>{const e=document.getElementById('dres');return{gone:!e.classList.contains('on'),box:document.getElementById('dbox').textContent}});ok(z.gone,W+' 8: then it has slid into the box and the box shows the next down ('+z.box+')')
    /* v4.92 (#206 B): the between-play beat */
    await p.evaluate(()=>{const pp=window.__pp,L=pp.gpItems(),it=L.find(x=>/^RUN/.test(x[0]))||L.find(x=>/^PASS/.test(x[0]));it&&it[1]()});

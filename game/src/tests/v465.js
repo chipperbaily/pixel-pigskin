@@ -4,7 +4,7 @@
    ROSTER opens with its players, the explanation behind (i). Phone 844x390, iPad 1180x820, dark and light. */
 const {chromium}=require('playwright'),fs=require('fs');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
 (async()=>{const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/APP_VERSION="4\.(6[5-9]|[7-9]\d)"/.test(html),'0: version 4.65 or later');
+ ok(/APP_VERSION="(?:[5-9]\.\d\d|4\.(6[5-9]|[7-9]\d))"/.test(html),'0: version 4.65 or later');
  ok(html.indexOf('ONE KIT OF PARTS')>html.indexOf('css-later')&&html.lastIndexOf('</style>')>html.indexOf('--kt-sel'),'1: the kit CSS is in the page and comes after the other styles');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
  for(const theme of['dark','light'])for(const vp of[{width:844,height:390},{width:1180,height:820}]){const t=vp.width+'x'+vp.height+' '+theme+': ';

@@ -4,7 +4,7 @@
    upright key on resumes sideways. */
 const make=require('./glenv.js'),fs=require('fs');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
 (async()=>{const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/APP_VERSION="4\.(69|[7-9]\d)"/.test(html),'0: version 4.69 or later');
+ ok(/APP_VERSION="(?:[5-9]\.\d\d|4\.(69|[7-9]\d))"/.test(html),'0: version 4.69 or later');
  ok(/property="og:title" content="Pixel Pigskin Football"/.test(html)&&/property="og:image" content="https:\/\/chipperbaily\.github\.io\/pixel-pigskin\/icons\/share\.png"/.test(html)&&/name="twitter:card" content="summary_large_image"/.test(html)&&/og:description/.test(fs.readFileSync('/home/claude/pp/welcome.html','utf8')),'1: link preview tags in index.html and welcome.html (absolute share.png)');
  ok(!/id="tUp"|PLAY UPRIGHT<\/button>/.test(html),'2: no PLAY UPRIGHT button');
  const gaps=[];let white=0;

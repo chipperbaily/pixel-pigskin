@@ -55,8 +55,7 @@ const CAS_CON={'SLANTS':['Quick throw over the middle','Receivers cut inside fas
  'QB SNEAK':['QB pushes ahead','The QB dives forward for a yard; for short yardage.'],
  'HAIL MARY':['Throw it up and hope','Everyone runs deep; throw it into the end zone.']};
 const CAS_TYPE={QUICK:'Quick, short throw',MIDDLE:'Medium throw',DEEP:'Deep throw',SIDELINE:'Throw to the sideline',SCREEN:'Throw behind the blockers',RUN:'Hand it off',MAX:'Extra blockers, then a deep throw'};
-const CAS_PLAY={'SPRINT OUT':['QB runs out to throw','The QB sprints to one side; throw to the open man on that side as he gets there.'],'ROLL SMASH':['Roll out, short or deep','The QB rolls out: a short hitch and a deeper corner on his side.'],'BOOTLEG':['Fake the run, QB runs the other way','Fake the handoff; the QB boots the other way with a short drag and a deep crosser.']};   /* v4.94 (#211): the rollout plays' own lines */
-function casCon(p){try{if(!p)return null;if(CAS_PLAY[p.name])return CAS_PLAY[p.name];if(p.name==='QB SNEAK')return CAS_CON['QB SNEAK'];const c=OFF_CONCEPTS.find(c=>c.plays.includes(p.name));if(c&&CAS_CON[c.k])return CAS_CON[c.k];if(c&&c.k==='SITUATIONAL'&&/HAIL/.test(p.name))return CAS_CON['HAIL MARY'];return null}catch(e){return null}}
+function casCon(p){try{if(!p)return null;if(p.name==='QB SNEAK')return CAS_CON['QB SNEAK'];const c=OFF_CONCEPTS.find(c=>c.plays.includes(p.name));if(c&&CAS_CON[c.k])return CAS_CON[c.k];if(c&&c.k==='SITUATIONAL'&&/HAIL/.test(p.name))return CAS_CON['HAIL MARY'];return null}catch(e){return null}}
 function casLine(p){try{if(!p)return'';const c=casCon(p);if(c)return c[0];let t='';try{t=playMax(p)?'MAX':playType(p)}catch(e){}if(p.run)t='RUN';return CAS_TYPE[t]||'Medium throw'}catch(e){return''}}
 function casInfo(p){const c=casCon(p);return c?c[1]:casLine(p)+'.'}
 /* the CASUAL SUGGESTED reason (first card of CALL A PLAY): the first that applies */
@@ -88,6 +87,12 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  if(d.sty)styPick(d.sty);else if(d.kk)STY_IO.kicks[1](d.kk);else if(d.ua)STY_IO.up[1](d.ua);else if(d.ct)STY_IO.ctab[1](d.ct);
  styRedraw()}catch(x){}});
 /* ----- STARTER play list: about 12 well-rounded plays from the current book (book order): 2 quick, 3 mid, 2 deep, 1 side, 1 screen, 2 runs, 1 max protect ----- */
+/* v5.02 (#216): the plays on this level's CALL A PLAY sheet, as S.plays indices (CASUAL: the starters, plus HAIL MARY at the end of a half; STANDARD's BASIC: the concept cards' plays);
+   null = the whole book (ADVANCED). The SUGGESTED cards, the PLAY CALL default and CHECK's swaps pick only from these (pc.js sugTop3Sheet). */
+function sugSheet(){try{if(!S||!S.plays||typeof ofxLv!=='function')return null;const lv=ofxLv();
+ if(lv==='SIMPLE'){const L=starterIdx();S.plays.forEach((p,i)=>{if(p&&/HAIL MARY/.test(p.name)&&!L.includes(i)&&sitOk(p))L.push(i)});return L}
+ if(lv==='BASIC'){const L=[];ofxCards(true).forEach(c=>{const i=ofxIdx(ofxCur(c));if(i>=0&&!L.includes(i))L.push(i)});return L}
+ return null}catch(e){return null}}
 function starterIdx(){const want={QUICK:2,MIDDLE:3,DEEP:2,SIDELINE:1,SCREEN:1,RUN:2,MAX:1},got={},out=[];
  if(!S||!S.plays)return out;
  S.plays.forEach((p,i)=>{if(p&&p.run&&p.run.k==='wing')return;   /* v4.08: SINGLE WING is in ALL PLAYS, never a starter */let t;try{t=playMax(p)?'MAX':playType(p)}catch(e){return}if((got[t]|0)<(want[t]|0)){got[t]=(got[t]|0)+1;out.push(i)}});

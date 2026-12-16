@@ -21,5 +21,10 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
   await p.evaluate(()=>window.__pp.pbpSkip());await p.waitForTimeout(100);await p.click('#pbGo');const s2=await waitM(p,s=>s.mode!=='pbp',2000);ok(!s2.tbl&&s2.mode!=='pbp',' 4: and its CONTINUE goes on ('+s2.mode+')');await c.close()}
  {const{c,p}=await open('casual');await waitM(p,s=>s.drv,8000);await p.click('#drvf .dvh');const s=await waitM(p,s=>!s.drv,1000);ok(!s.drv&&s.mode!=='pbp',' 5: a tap on the panel goes on at once ('+s.mode+')');await c.close()}
  {const{c,p}=await open('standard');const s=await waitM(p,s=>s.tbl||s.drv||s.mode==='banner',8000);ok(!s.drv,' 6: STANDARD: no panel ('+(s.tbl?'table':s.mode)+')');await c.close()}
+ {let hit=0;for(let k=0;k<6&&!hit;k++){const{c,p}=await open('casual');await waitM(p,s=>s.drv,8000);   /* v5.02 (#215 4): the scoreboard agrees with the panel's score line while it shows */
+  const r=await p.evaluate(()=>{const d=window.__pp.DRV.d,e=document.querySelector('#drvf .dvs'),m=e&&e.textContent.match(/(\d+)\s*$/);return{pts:d&&d.s?d.s.pts|0:0,card:m?+m[1]:-1,board:+document.getElementById('ghs2').textContent}});
+  await p.waitForTimeout(200);const r2=await p.evaluate(()=>+document.getElementById('ghs2').textContent);
+  ok(r.card===r2,' 7: scoreboard '+r2+' = panel '+r.card+' (drive points '+r.pts+')');if(r.pts>0)hit=1;await c.close()}
+  ok(hit,' 7: a scoring drive was among the tries')}
  ok(errs.length===0,'no page errors '+errs.slice(0,2).join(' | '));
  await b.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

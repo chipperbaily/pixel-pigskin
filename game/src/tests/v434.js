@@ -9,7 +9,7 @@ const STUB=SEED=>{eval(SEED);window.__PBPOFF=true;localStorage.setItem('pixelPig
   window.__pp.ttlShow(true)};
 (async()=>{
  const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/APP_VERSION="4\.(3[4-9]|[4-9]\d)"/.test(html)&&/pp-v(20[4-9]|2[1-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 4.34 or newer');
+ ok(/APP_VERSION="(?:[5-9]\.\d\d|4\.(3[4-9]|[4-9]\d))"/.test(html)&&/pp-v(20[4-9]|2[1-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 4.34 or newer');
  ok(/v\.part=!!\(d&&d\.part===true\)/.test(html),'0b: config/recs.part is read (bool, missing = off)');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const ctx=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e)));

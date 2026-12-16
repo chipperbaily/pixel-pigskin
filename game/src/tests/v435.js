@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const fs=require('fs');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
 (async()=>{
  const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/APP_VERSION="4\.(3[5-9]|[4-9]\d)"/.test(html)&&/pp-v(20[5-9]|2[1-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 4.35 or newer');
+ ok(/APP_VERSION="(?:[5-9]\.\d\d|4\.(3[5-9]|[4-9]\d))"/.test(html)&&/pp-v(20[5-9]|2[1-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 4.35 or newer');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const c=await b.newContext({viewport:{width:1180,height:820}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard');window.__nvOn=true;window.__TITLE=1;window.__nvFetch=async()=>'9.99'});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.waitForTimeout(300);

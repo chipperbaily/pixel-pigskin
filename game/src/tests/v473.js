@@ -1,7 +1,7 @@
 /* v4.73 (#155 BUILD A: SEASON AND KICKS) check. usage: node v473.js (jsdom) */
 const make=require('./glenv.js'),fs=require('fs');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
 (async()=>{const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/APP_VERSION="4\.(7[3-9]|[89]\d)"/.test(html),'0: version 4.73 or later');
+ ok(/APP_VERSION="(?:[5-9]\.\d\d|4\.(7[3-9]|[89]\d))"/.test(html),'0: version 4.73 or later');
  const casual=w=>{w.localStorage.setItem('pixelPigskin.style','casual');w.localStorage.setItem('pixelPigskin.kicks','AUTO');w.localStorage.setItem('pixelPigskin.autoup','AUTO')};
  /* 1. AUTO kicks in CASUAL */
  {const E=make({pre:casual}),{w,pp}=E;pp.xhQuick();const G=pp.G();

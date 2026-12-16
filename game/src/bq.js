@@ -11,7 +11,7 @@
    ground shadow; routes, receiver markers, the aim arc and ring, all projected. The banner, HUD and MENU are the normal ones.
    TOUCH (bqMap, through p4.js ptc): a press on a projected player (QB, RB, receivers) lands on that player; anything else lands on the ground under the finger.
    Pass aim is a slingshot: drag DOWN to throw UP the field, right to throw left (the same yards of reach as aimLanding). Run steering is left / right. ---------- */
-const BQ_BACK=11.5,BQ_HGT=9,BQ_PITCH=22,BQ_WIDE=15,BQ_LOSY=.60,BQ_FARY=.12,BQ_FAR=33,BQ_FLOOR=.6,BQ_SZ=4,BQ_K='pixelPigskin.bqcam',BQ_FH=2.05,BQ_HIT=40;
+const BQ_QBK=7,BQ_BACK=11.5,BQ_HGT=9,BQ_PITCH=22,BQ_WIDE=15,BQ_LOSY=.60,BQ_FARY=.12,BQ_FAR=33,BQ_FLOOR=.6,BQ_SZ=4,BQ_K='pixelPigskin.bqcam',BQ_FH=2.05,BQ_HIT=40;
 const BQ={x:0,lat:0,F:1,cy0:0,cw:0,ch:0,c:1,s:0,t:0,init:false,a0:null,r0:null,fig:{},nfig:0,draws:0,g:null};
 const bqPref=()=>sgv('bqcam','side')==='behind';   /* v4.46: set.js */
 function bqSet(v){ssv('bqcam',v?'behind':'side');bqSync()}
@@ -43,7 +43,7 @@ function bqTarget(){const p=G.play;let x=G.los-BQ_BACK,l=bqLat(20+(typeof BD==='
  if(G.mode==='presnap'||!p)return{x,l};
  if(p.phase==='air'&&p.ball&&p.land){x=Math.max(G.los-BQ_BACK,Math.min(p.ball.x,p.land.x)-BQ_BACK*.85);l=(bqLat(p.ball.y)+bqLat(p.land.y))/2;return{x,l}}
  const c=(p.phase!=='back'&&p.phase!=='air'&&p.runner)||null;if(c){x=c.x-BQ_BACK;l=bqLat(c.y);return{x,l}}
- if(p.phase==='back'&&G.qb){l=bqLat(G.qb.y)}return{x,l}}
+ if(p.phase==='back'&&G.qb){l=bqLat(G.qb.y);if(p.qp||p.sc)x=Math.min(x,G.qb.x-BQ_QBK)}return{x,l}}   /* v5.02 (#215 2): on a rollout or a scramble the camera backs up with the QB, so he stays BQ_QBK yd in front of it (a drop-back keeps the snap camera) */
 function bqCam(){const now=performance.now(),dt=Math.min(.1,Math.max(0,(now-(BQ.t||now))/1000));BQ.t=now;const T=bqTarget();
  if(!BQ.init||BQ.g!==G||(G.mode==='presnap'&&Math.abs(BQ.x-T.x)>30)){BQ.x=T.x;BQ.lat=T.l;BQ.init=true;BQ.g=G;return}
  const k1=1-Math.exp(-dt*3),k2=1-Math.exp(-dt*2.5);BQ.x+=(T.x-BQ.x)*k1;BQ.lat+=(T.l-BQ.lat)*k2}
@@ -107,11 +107,16 @@ function bqFigs(){if(!FX)return;const R=FIG.R||1;FX.setTransform(R,0,0,R,0,0);co
   if(down){FX.save();FX.translate(q.x,q.y);FX.rotate((e.fdir||1)*1.3);FX.drawImage(b,-bw/2,-bh*.55,bw,bh*.55);FX.restore()}else FX.drawImage(b,Math.round((q.x-bw/2)*(FIG.R||1))/(FIG.R||1),Math.round((q.y-bh)*(FIG.R||1))/(FIG.R||1),bw,bh)}
  /* receiver markers: a small colored tag over each eligible receiver */
  const showN=G.mode==='presnap'||(p&&(p.phase==='back'||p.phase==='air'));
+ BQ.nt=[];   /* v5.02: the number tags drawn this frame (for the checks) */
  if(showN)G.recs.forEach((r,i)=>{if(r.route==='run'&&G.mode!=='presnap')return;const q=bqP(r.x,bqLat(r.y),BQ_FH+.35);if(!q)return;const s=Math.max(6,Math.min(14,Math.max(q.k,kL*BQ_FLOOR)*.9));
-  if(q.x<4||q.x>BQ.cw-4){const L=q.x<4,ex=L?4:BQ.cw-4,ey=clamp(q.y,20,BQ.ch-20),z=12;FX.fillStyle='rgba(6,10,20,.8)';FX.fillRect(L?ex:ex-z*2.4,ey-z*.8,z*2.4,z*1.6);FX.fillStyle=RCG[i];FX.beginPath();FX.moveTo(ex,ey);FX.lineTo(ex+(L?z:-z),ey-z*.7);FX.lineTo(ex+(L?z:-z),ey+z*.7);FX.closePath();FX.fill();FX.font='bold 12px monospace';FX.textAlign='center';FX.textBaseline='middle';FX.fillText(String(i+1),ex+(L?z*1.7:-z*1.7),ey);return}   /* v5.00 (#207): off the edge: an arrow at that side, at his depth */FX.fillStyle='rgba(6,10,20,.75)';FX.fillRect(q.x-s*.7,q.y-s*1.5,s*1.4,s*1.15);
+  if(q.x<4||q.x>BQ.cw-4){const L=q.x<4,ex=L?4:BQ.cw-4,ey=clamp(q.y,20,BQ.ch-20),z=12;FX.fillStyle='rgba(6,10,20,.8)';FX.fillRect(L?ex:ex-z*2.4,ey-z*.8,z*2.4,z*1.6);FX.fillStyle=RCG[i];FX.beginPath();FX.moveTo(ex,ey);FX.lineTo(ex+(L?z:-z),ey-z*.7);FX.lineTo(ex+(L?z:-z),ey+z*.7);FX.closePath();FX.fill();FX.font='bold 12px monospace';FX.textAlign='center';FX.textBaseline='middle';FX.fillText(String(i+1),ex+(L?z*1.7:-z*1.7),ey);return}   /* v5.00 (#207): off the edge: an arrow at that side, at his depth */BQ.nt[i]={x:q.x,y0:q.y-s*1.5,y1:q.y-s*.35};FX.fillStyle='rgba(6,10,20,.75)';FX.fillRect(q.x-s*.7,q.y-s*1.5,s*1.4,s*1.15);
   FX.fillStyle=RCG[i];FX.beginPath();FX.moveTo(q.x-s*.45,q.y-s*.35);FX.lineTo(q.x+s*.45,q.y-s*.35);FX.lineTo(q.x,q.y+s*.1);FX.closePath();FX.fill();FX.font='bold '+Math.round(s)+'px monospace';FX.textAlign='center';FX.textBaseline='middle';FX.fillText(String(i+1),q.x,q.y-s*.95)});
  /* PASS / RUN words over the QB and the RB before the snap */
- if(G.mode==='presnap'){const tag=(e,t,col)=>{const q=bqP(e.x,bqLat(e.y),BQ_FH+.2);if(!q)return;FX.font='bold 11px monospace';FX.textAlign='center';const w=FX.measureText(t).width+8;FX.fillStyle='rgba(6,10,20,.75)';FX.fillRect(q.x-w/2,q.y-16,w,14);FX.fillStyle=col;FX.fillText(t,q.x,q.y-9)};
+ if(G.mode==='presnap'){const tag=(e,t,col)=>{let q=bqP(e.x,bqLat(e.y),BQ_FH+.2);if(!q)return;
+   /* v5.02 (#215 5): a receiver (the RB too) has his number tag there already: the word sits just above it, not on top of it */
+   const ri=G.recs.indexOf(e);if(ri>=0){const qn=bqP(e.x,bqLat(e.y),BQ_FH+.35);if(qn&&qn.x>=4&&qn.x<=BQ.cw-4){const s=Math.max(6,Math.min(14,Math.max(qn.k,kL*BQ_FLOOR)*.9));q={x:qn.x,y:qn.y-s*1.5-1}}}
+   BQ.tg=BQ.tg||[];BQ.tg.push({t,x:q.x,y0:q.y-16,y1:q.y-2});
+   FX.font='bold 11px monospace';FX.textAlign='center';const w=FX.measureText(t).width+8;FX.fillStyle='rgba(6,10,20,.75)';FX.fillRect(q.x-w/2,q.y-16,w,14);FX.fillStyle=col;FX.fillText(t,q.x,q.y-9)};BQ.tg=[];
   if(G.rn){const c=G.rn.c<0?G.qb:G.recs[G.rn.c];tag(c,'RUN','#ffd400')}else if(styShows('oneTarget')){}   /* v4.93 (#206 C): CASUAL: no PASS / RUN words */else{tag(G.qb,'PASS','#fff');if(typeof rbBack==='function'&&rbBack())tag(G.recs[3],'RUN','#ffd400')}}
  /* the ball at its height, with its shadow */
  const bl=curBall();if(bl){const l=bqLat(bl.y),g=bqP(bl.x,l,0),zy=.9+(bl.z||0)*1.4,q=bqP(bl.x,l,zy);if(g&&q){const r=Math.max(1.5,Math.max(q.k,kL*BQ_FLOOR)*.22);FX.fillStyle='rgba(0,0,0,.35)';FX.beginPath();FX.ellipse(g.x,g.y,r*1.1,r*.4,0,0,7);FX.fill();

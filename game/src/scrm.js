@@ -10,10 +10,10 @@
 const SCR_BASE=['menu','hub','post','season','stand','book','half','exh','pd','pcs','dcs','coach','ros','gset','ol','ofs'];
 const SCR_OV={   /* overlay id -> close it; cover: opaque (the screen under it leaves layout); cls / bg / tab: how scrOvMake builds it (v4.89, #205) */
  ttl:{cover:1,close:()=>ttlHide()},
- hp:{cover:1,close:()=>hpClose(),cls:'screen top ovp',bg:'#070a12'},bk:{cover:1,cls:'screen top ovp',bg:'#070a12'},cg:{cover:1,cls:'screen top ovp',bg:'#070a12'},
- gl:{cover:1,cls:'screen top ovp',bg:'#070a12'},rp:{cover:1,cls:'screen top ovp',bg:'#070a12'},pers:{cover:1,cls:'screen ovp',bg:'rgba(4,7,16,.94)',tab:1},
- dcip:{cover:0,close:()=>dciClose()},xp:{cover:0,cls:'screen ovp',bg:'rgba(4,7,16,.9)'},pzs:{cover:0,cls:'screen ovp',bg:'rgba(4,7,16,.9)',tab:1},gpz:{cover:0},
- toask:{cover:0,cls:'screen ovp'},gsq:{cover:0,cls:'screen ovp',bg:'#070a12'},hlov:{cover:0}};
+ hp:{cover:1,close:()=>hpClose(),cls:'screen top ovp',bg:'var(--c-ovp)'},bk:{cover:1,cls:'screen top ovp',bg:'var(--c-ovp)'},cg:{cover:1,cls:'screen top ovp',bg:'var(--c-ovp)'},
+ gl:{cover:1,cls:'screen top ovp',bg:'var(--c-ovp)'},rp:{cover:1,cls:'screen top ovp',bg:'var(--c-ovp)'},pers:{cover:1,cls:'screen ovp',bg:'var(--c-ovp2)',tab:1},
+ dcip:{cover:0,close:()=>dciClose()},xp:{cover:0,cls:'screen ovp',bg:'var(--c-ovp3)'},pzs:{cover:0,cls:'screen ovp',bg:'var(--c-ovp3)',tab:1},gpz:{cover:0},
+ toask:{cover:0,cls:'screen ovp'},gsq:{cover:0,cls:'screen ovp',bg:'var(--c-ovp)'},hlov:{cover:0}};
 /* v4.89 (#205): THE ONE OPEN / CLOSE FOR THE OVERLAY PANELS. scrOvMake(id) builds the panel once (class, background, focusable from SCR_OV) and
    returns it; scrOvShow(id) puts it on; scrOvHide(id,clear) takes it off, lets go of the focus inside it and (clear) empties it. Each module keeps
    only its own content and its own key / input listeners (added once, right after scrOvMake). */

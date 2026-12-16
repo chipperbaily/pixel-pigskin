@@ -320,7 +320,7 @@ function lnPanel(){
  const sync=`<div class="row">${lnBtn('sync','SYNC NOW','xs alt',LNK.busy?'disabled':'')}${LNK.sure==='leave'?lnBtn('leave2','SURE? LEAVE','xs alt')+lnBtn('leave0','NO','xs alt'):lnBtn('leave','LEAVE LEAGUE','xs alt')}</div>`;
  if(st==='claimed'||st==='freed'||st==='gone'){
   const t=st==='claimed'?'This team is claimed by another device':st==='freed'?'The commissioner gave your team away or freed it':'The commissioner\'s league is not in the cloud any more';
-  h=`<p style="color:#ffd400">${sc(`${t}`)}</p><p class="sm">${sc(`YOU CAN KEEP THE LEAGUE ON THIS DEVICE AS A NORMAL LOCAL LEAGUE. IT STAYS AS IT IS NOW.`)}</p><div class="row">${lnBtn('keep','KEEP AS A LOCAL LEAGUE','')}</div>`}
+  h=`<p style="color:var(--c-acc)">${sc(`${t}`)}</p><p class="sm">${sc(`YOU CAN KEEP THE LEAGUE ON THIS DEVICE AS A NORMAL LOCAL LEAGUE. IT STAYS AS IT IS NOW.`)}</p><div class="row">${lnBtn('keep','KEEP AS A LOCAL LEAGUE','')}</div>`}
  else{
   const c=lnCur(s),q=lnSubItem(s),lines=[];
   lines.push(`PLAYING AS ${hmEsc(k.nm)}. ${lnIsCommish(s)?'You are the commissioner.':'The commissioner moves the league forward.'}`);
@@ -346,7 +346,7 @@ function lnWaitHub(){
  <div class="hbr">RECORD ${hbRec(s)}</div>
  <div class="card hbn"><h3>${txt}</h3><p class="sm">${sc(`${sub2}`)}</p>${s.last?`<p>${sc(`LAST: ${hmEsc(s.last)}`)}</p>`:''}</div>
  ${lnPanel()}<div class="card hbw"><h3>TO DO</h3><div class="hbtd">${row('up','UPGRADES','CREDITS TO SPEND')}${row('book','PLAYBOOK','DESIGN YOUR PLAYS')}${row('stand','STANDINGS','SCHEDULE AND PLAYOFFS')}</div></div>`}
-function lnTag(){return S&&S.lnk?`<div class="row" style="color:#ffd400;margin-bottom:.4em;align-items:center"><span class="sm" style="flex:1">${sc(`LINKED LEAGUE - LAST SYNCED ${lnClock(S.lnk.lastSync)}`)}</span>${lnBtn('sync',LNK.busy?'SYNCING...':'SYNC NOW','xs alt',LNK.busy?'disabled':'')}</div>`:''}   /* v2.62: a SYNC NOW button next to the time of the last sync, on the standings page */
+function lnTag(){return S&&S.lnk?`<div class="row" style="color:var(--c-acc);margin-bottom:.4em;align-items:center"><span class="sm" style="flex:1">${sc(`LINKED LEAGUE - LAST SYNCED ${lnClock(S.lnk.lastSync)}`)}</span>${lnBtn('sync',LNK.busy?'SYNCING...':'SYNC NOW','xs alt',LNK.busy?'disabled':'')}</div>`:''}   /* v2.62: a SYNC NOW button next to the time of the last sync, on the standings page */
 /* clicks on the hub card */
 async function lnHubClick(act){
  const s=S;if(!s||!s.lnk)return;
@@ -374,7 +374,7 @@ function lnAdvHtml(s){
  const fu=L.dp==='full'&&n.kind==='done',main=n.kind==='reg'?'ADVANCE WEEK':n.kind==='po'?'ADVANCE PLAYOFFS':fu?'OPEN THE OFFSEASON':'OFFSEASON';
  let h=`<div class="sm" style="margin-top:.6em">${sc(`${hmEsc(step)}`)}</div>`;
  if(b)h+=`<p class="sm">${sc(`WORKING...`)}</p>`;
- else if(LNA.msg)h+=`<p class="sm" style="color:#ffd400" role="status">${sc(`${hmEsc(LNA.msg)}`)}</p>`;
+ else if(LNA.msg)h+=`<p class="sm" style="color:var(--c-acc)" role="status">${sc(`${hmEsc(LNA.msg)}`)}</p>`;
  const sit=LNA.sit;
  if(sit&&!b&&sit.names.length)h+=`<p class="sm">${sc(`NOT PLAYED YET: ${hmEsc(sit.names.join(', '))}`)}</p>`;
  let btns=lnBtn(fu?'fopen':'adv',main,'',d);

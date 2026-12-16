@@ -32,5 +32,5 @@ X.NFLC.forEach((q,qi)=>{
   });
 });
 console.log('plays',N,'unique names',names.size,'MAXP',X.MAXP(),'seed',X.seedPlays().length);
-if(N!==78)bad.push('count '+N);   /* v4.18: + the 6 */   /* v4.08: + SINGLE WING */
-console.log(bad.length?'FAIL\n'+bad.join('\n'):'ALL 78 VALID');process.exit(bad.length?1:0);
+if(N!==81)bad.push('count '+N);   /* v4.18: + the 6 */   /* v4.08: + SINGLE WING */
+console.log(bad.length?'FAIL\n'+bad.join('\n'):'ALL 81 VALID');process.exit(bad.length?1:0);

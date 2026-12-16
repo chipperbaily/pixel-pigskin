@@ -31,6 +31,8 @@ function drvOpen(d){const{s}=d;drvClear();
   DRV.tm.push(setTimeout(drvGo,DRV_MOVE+DRV_HOLD))}
  DRV.wd=setInterval(()=>{const ap=document.getElementById('app');if(DRV.on&&(G!==DRV.g||!G||G.mode!=='pbp'||!ap||!ap.classList.contains('gm')))drvClear()},100);
  return true}
+/* v5.02 (#215 4): the points of the drive on show, for the scoreboard (p4.js), so it agrees with the panel's score line */
+function drvPts(){try{return DRV.on&&DRV.g===G&&DRV.d&&DRV.d.s?(DRV.d.s.pts|0):0}catch(e){return 0}}
 function drvGo(){if(!DRV.on)return;const d=DRV.d,g=DRV.g;drvClear();if(g!==G||!G)return;try{d.done&&d.done()}catch(x){window.__pbperr=(window.__pbperr||[]).concat(String(x&&x.stack||x));if(G&&G.mode==='pbp')G.mode='banner'}}
 function drvTable(){if(!DRV.on)return;const d=DRV.d;drvClear();pbpOpen(Object.assign({},d,{full:1,begin:()=>{}}))}   /* the mode is already 'pbp' */
 document.addEventListener('click',x=>{if(!DRV.on)return;const t=x.target;if(t.closest&&t.closest('#dvLk')){x.preventDefault();drvTable();return}if(t.closest&&t.closest('#drvf'))drvGo()},true);

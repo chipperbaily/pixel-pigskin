@@ -61,7 +61,7 @@ function mqCovered(y){try{if(!mqBanner()||G.bn&&G.bn.pre>0)return false;return M
 /* the bottom note: the look notice() had (one element, #saveNote) */
 function mqDom(m){try{const host=document.getElementById('app')||document.body;let e=MQ.el;
  if(!e){e=MQ.el=document.createElement('div');e.id='saveNote';e.setAttribute('role','status');e.setAttribute('aria-live','polite');
-  e.style.cssText='position:absolute;left:50%;bottom:.8em;transform:translateX(-50%);z-index:99;pointer-events:none;background:rgba(8,12,24,.92);color:#ffd400;border:.15em solid #2e4170;padding:.5em .9em;font-size:.7em;white-space:nowrap;opacity:0;transition:opacity .25s'}
+  e.style.cssText='position:absolute;left:50%;bottom:.8em;transform:translateX(-50%);z-index:99;pointer-events:none;background:rgba(8,12,24,.92);color:var(--c-acc);border:.15em solid #2e4170;padding:.5em .9em;font-size:.7em;white-space:nowrap;opacity:0;transition:opacity .25s'}
  if(e.parentNode!==host)host.appendChild(e);
  e.style.transition=(typeof RM==='function'&&RM())?'none':'opacity .25s';e.style.color=m.kind==='COACH'?'#fff':'#ffd400';e.dataset.kind=m.kind;
  e.textContent=m.text;e.style.opacity='1';clearTimeout(MQ.hid);MQ.hid=setTimeout(mqPump,(m.o.secs||MQ_SECS[m.kind]||3)*1000+20)}catch(x){}}

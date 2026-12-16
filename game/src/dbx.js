@@ -13,7 +13,8 @@ function dbxRoom(kb){try{return styShows('downBox')?Math.round(30*kb):0}catch(e)
 const dbxRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const dbxMS=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const dbxHalfLeft=()=>G.ot||G.half?G.clock:Math.max(0,G.clock-G.qLen*2);   /* seconds left in this half */
-function dbxOn(){try{return!!(GMD&&G&&styShows('downBox')&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&G.poss==='me'&&!G.pat&&!/^(kickoff|kickaim|kick|patchoice|pbp|over|half)$/.test(G.mode))}catch(e){return false}}
+/* v5.02 (#215 1): the in-game REPLAY (HL.rp) hides the DOWN BOX, as HIGHLIGHTS does */
+function dbxOn(){try{return!!(GMD&&G&&styShows('downBox')&&!(typeof HL!=='undefined'&&HL.rp)&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&G.poss==='me'&&!G.pat&&!/^(kickoff|kickaim|kick|patchoice|pbp|over|half)$/.test(G.mode))}catch(e){return false}}
 function dbxScreenX(x){const cv=document.getElementById('c');if(!cv)return -1;const r=cv.getBoundingClientRect();return r.left+sx(x)*r.width/cv.width}
 function dbxScreenY(y){const cv=document.getElementById('c');if(!cv)return -1;const r=cv.getBoundingClientRect();return r.top+sy(y)*r.height/cv.height}
 function dbxHtml(){
@@ -54,4 +55,4 @@ function dbxWord(t){t=String(t||'');let m;if(/^FIRST DOWN/.test(t))return['FIRST
   setTimeout(()=>{try{const b=DBX.el;if(!b||b.hidden||T1===0){e.className='';return}const r2=b.getBoundingClientRect();e.style.transition='left .42s ease-in, top .42s ease-in, transform .42s ease-in, opacity .42s ease-in';e.style.left=(r2.left+r2.width/2)+'px';e.style.top=(r2.top+r2.height/2)+'px';e.style.transform='translate(-50%,-50%) scale(.35)';e.style.opacity='.15'}catch(x){}},T0);
   setTimeout(()=>{try{e.className='';e.style.opacity='0'}catch(x){}},T0+T1+30)}catch(x){}
  return r}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DBX,dbxOn,dbxHtml,dbxWord,dbxTick})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DBX,dbxOn,dbxHtml,dbxWord,dbxTick,HL,rplOpen,rplClose})}catch(e){}})}catch(e){}

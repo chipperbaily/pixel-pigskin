@@ -11,11 +11,21 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
   ok(r.on&&r.losY>.55&&r.losY<.7&&r.farVis,W+' 1: camera: LOS '+r.losY+' down the screen, 30 yd past it visible, pitch '+r.pitch);
   ok(r.wideYd>=12&&r.wideYd<=18,W+' 1: about 14-16 yd each side at the line ('+r.wideYd+')');
   if(SH)await p.screenshot({path:'/tmp/sh/bq-'+vp.width+'.png'});
+  /* v5.02 (#215 5): the RB's RUN word sits above his number tag, not on it */
+  await p.evaluate(()=>{const pp=window.__pp,S=pp.S(),i=S.plays.findIndex(q=>q.name==='SLANTS');if(i>=0){pp.cdSet(i);pp.applyCall()}});await p.waitForTimeout(300);
+  const tg=await p.evaluate(()=>{const BQ=window.__pp.BQ,run=(BQ.tg||[]).find(t=>t.t==='RUN'),n=BQ.nt&&BQ.nt[3];return{run,n}});
+  ok(!tg.run||(tg.n&&tg.run.y1<=tg.n.y0+.5),W+' 5: RB: RUN word '+(tg.run?Math.round(tg.run.y0)+'-'+Math.round(tg.run.y1):'(none)')+' above his number tag '+(tg.n?Math.round(tg.n.y0)+'-'+Math.round(tg.n.y1):'-'));
   /* a sideways mover gets the side figure; the hint names this view */
   await p.evaluate(()=>{const pp=window.__pp,S=pp.S(),i=S.plays.findIndex(q=>q.name==='SLANTS');if(i>=0)pp.callPlay(i)});await p.waitForTimeout(200);
   const hint=await p.evaluate(()=>{const pp=window.__pp;return pp.ovTest().hn.length});
   await p.evaluate(()=>window.__pp.INP.snap('pass'));await p.waitForTimeout(800);
   const s=await p.evaluate(()=>{const G=window.__pp.G();return [G.recs,G.defs].flat().some(e=>e.bqS)});ok(s,W+' 4: a player moving mostly across the field is drawn as a side figure');
+  /* v5.02 (#215 2): on a rollout the camera keeps the QB in the picture */
+  {await p.evaluate(()=>{const pp=window.__pp;pp.G().mode='presnap'});await toSnap();
+   const has=await p.evaluate(()=>{const pp=window.__pp,S=pp.S(),i=S.plays.findIndex(q=>q.name==='SPRINT OUT');if(i>=0){pp.cdSet(i);pp.applyCall()}return i>=0});
+   if(has){await p.waitForTimeout(200);await p.evaluate(()=>window.__pp.INP.snap('pass'));let worst=1;
+    for(let k=0;k<14;k++){await p.waitForTimeout(100);const v=await p.evaluate(()=>{const pp=window.__pp,G=pp.G(),BQ=pp.BQ;if(!G.qb||G.mode!=='live')return null;const q=pp.bqP(G.qb.x,pp.bqLat(G.qb.y),0);return q?Math.min(q.x/BQ.cw,1-q.x/BQ.cw,q.y/BQ.ch,1-q.y/BQ.ch):-1});if(v!=null)worst=Math.min(worst,v)}
+    ok(worst>0,W+' 2: SPRINT OUT: the QB stays on screen (closest to an edge '+worst.toFixed(2)+' of the view)')}else ok(true,W+' 2: (no SPRINT OUT on this sheet)')}
   await c.close()}
  ok(errs.length===0,'no page errors '+errs.slice(0,2).join(' | '));
  await b.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

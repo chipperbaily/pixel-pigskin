@@ -22,7 +22,7 @@ function shDraw(){
  try{const k=UI.scr+'/'+(UI.scr==='menu'?HOME.tab:'');if(UI.shk!==undefined&&UI.shk!==k){const a=$('app');a.classList.add('swp');clearTimeout(UI.shT);UI.shT=setTimeout(()=>a.classList.remove('swp'),170)}UI.shk=k}catch(e){} /* v2.49: a quick 120 ms slide-fade on a screen or tab change (CSS, off under reduced motion) */
  if(UI.scr==='coach'||UI.scr==='ros')SHL.tm=UI.scr;
  const on=SH_ON[UI.scr];
- const items=hm?[]:SH_LG.filter(x=>(x[0]!=='book'||!styHidden('book'))&&(x[0]!=='league'&&x[0]!=='look'||(S&&S.lg))&&(x[0]!=='look'||!S.lnk||S.lnk.l2)); /* a classic game has no standings and nothing to dress; a linked league can dress only my team, and only from layout 2 (v2.98) */
+ const items=hm?[]:SH_LG.filter(x=>(x[0]!=='book'||!!styShows('book'))&&(x[0]!=='league'&&x[0]!=='look'||(S&&S.lg))&&(x[0]!=='look'||!S.lnk||S.lnk.l2)); /* a classic game has no standings and nothing to dress; a linked league can dress only my team, and only from layout 2 (v2.98) */
  nv.innerHTML=items.map(([k,s,l,i])=>`<button type="button" class="${k===on?'on':''}" data-shn="${k}" aria-label="${l}"${k===on?' aria-current="page"':''}>${shIc(i)}<span class="s">${s}</span><span class="l">${l}</span></button>`).join('');
  const t=UI.scr==='menu'?(SH_HT[HOME.tab]||'PIXEL PIGSKIN'):(SH_TT[UI.scr]||''),tp=$('top');
  if(hm){
@@ -33,7 +33,7 @@ function shDraw(){
   try{const L=S.lg?LG():null;col=myC();tn1=S.name;ln=(L?[lgLabel(),hbRec(L.rec[L.me])]:['CLASSIC SEASON '+S.season,hbRec(S)]).map(x=>`<span class="nb">${hmEsc(x)}</span>`).join(' · ')   /* v3.57: no league name here, so it fits one line upright */}catch(e){tn1=S.name||''}   /* v2.71: each part stays whole when the line wraps */
   const cr=S.credits==null?'':S.credits;
   tp.className='tc';tp.setAttribute('style',hsVars(col));
-  tp.innerHTML=`<div class="ttl"><b>${hmEsc(tn1)}</b><small>${sc(ln)}</small></div><div class="tcr">${cr!==''&&!styHidden('credits')?`<span class="cr" aria-label="${cr} credits">CREDITS ${cr}</span>`:''}<button type="button" class="hcb" data-shh="sw">SWITCH</button><button type="button" class="hcb" data-shh="home">HOME</button></div>`}   /* v2.71 A2: HOME is always the far right button (same spot on every HOME screen); SWITCH sits to its left, or under it at 360 (column-reverse) */
+  tp.innerHTML=`<div class="ttl"><b>${hmEsc(tn1)}</b><small>${sc(ln)}</small></div><div class="tcr">${cr!==''&&!!styShows('credits')?`<span class="cr" aria-label="${cr} credits">CREDITS ${cr}</span>`:''}<button type="button" class="hcb" data-shh="sw">SWITCH</button><button type="button" class="hcb" data-shh="home">HOME</button></div>`}   /* v2.71 A2: HOME is always the far right button (same spot on every HOME screen); SWITCH sits to its left, or under it at 360 (column-reverse) */
  shNavFit();shHdrFit();
  const sub=hm&&on!=='set'&&on!=='book'?null:shSubs(on);   /* v3.22: the HOME playbook shows OFFENSE and DEFENSE too */
  $('sub').innerHTML=sub?sub.map(([k,l])=>`<button type="button" role="tab" class="${shSubOn(on,k)?'on':''}" aria-selected="${shSubOn(on,k)}" data-shs="${k}">${l}</button>`).join(''):''}

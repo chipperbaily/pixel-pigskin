@@ -270,11 +270,11 @@ function olDown(st){if(st.pt)return'TWO-POINT TRY';const tg=st.f>=100?'GOAL':Mat
 function olNew(key){if(OL.vk===key)return false;OL.vk=key;OL.vAt=Date.now();OL.lc=0;OL.lastSt=null;OL.lastBt=null;return true}
 function olWaitView(key,st0){
  const st=st0||OL.room.st;   /* v3.58: the state just written (the room copy may still be the one before the play) */if(!olNew(key))return;G.mode='olwait';updCtl();
- olFrame(`<h1 class="mh">YOUR BALL</h1>${olScore(st)}<div class="sm" style="color:#ffd400">${sc(`${hmEsc(olDown(st))}`)}</div>
+ olFrame(`<h1 class="mh">YOUR BALL</h1>${olScore(st)}<div class="sm" style="color:var(--c-acc)">${sc(`${hmEsc(olDown(st))}`)}</div>
  ${olLeaveBtn}`)}
 function olWatchView(key,what,half){
  const st=OL.room.st;if(!olNew(key))return;G.mode='olwait';updCtl();olLog('WATCHING','SNAP '+st.s+(half?' HALFTIME':' AS DEFENSE')+', LINK '+(lkUp()?'UP':'NOT UP'));
- olFrame(`<h1 class="mh">${half?'HALFTIME':'YOUR DEFENSE'}</h1>${olScore(st)}<div class="sm" style="color:#ffd400">${sc(`${hmEsc(olDown(st))}`)}</div>
+ olFrame(`<h1 class="mh">${half?'HALFTIME':'YOUR DEFENSE'}</h1>${olScore(st)}<div class="sm" style="color:var(--c-acc)">${sc(`${hmEsc(olDown(st))}`)}</div>
  ${olLeaveBtn}`)}
 function olPickView(key,st0){
  const st=st0||OL.room.st;if(!olNew(key))return;olAp('pv',st.s);OL.pickAt=Date.now();
@@ -312,11 +312,11 @@ function olFin(why){
  const d=OL.room,st=d&&d.st;let h='';
  if(st){const me=OL.seat,mh=me==='h',a=mh?st.h:st.g,b=mh?st.g:st.h,win=a>b,tie=a===b,left=!!OL.left;
   const qa=mh?st.qh:st.qg,qb=mh?st.qg:st.qh,nq=st.ot?5:4,qn=['Q1','Q2','Q3','Q4','OT'].slice(0,nq);
-  h=`<div class="sm">${sc(`PLAY A FRIEND · DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:#4ee08a;text-shadow:none':''}">${left?'GAME OVER':win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}</h1>
+  h=`<div class="sm">${sc(`PLAY A FRIEND · DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:var(--c-good);text-shadow:none':''}">${left?'GAME OVER':win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}</h1>
   <div style="font-size:1.4em">${hmEsc(olTeam(me).name)} ${a} - ${b} ${hmEsc(olTeam(olO()).name)}</div>
   <div class="dv" style="width:100%;max-width:34em"><table><tr><td></td>${qn.map(q=>`<td>${q}</td>`).join('')}<td>T</td></tr><tr class="me"><td>${hmEsc(String(abbr(olTeam(me).name)).toUpperCase())}</td>${qn.map((q,i)=>`<td>${(qa||[])[i]||0}</td>`).join('')}<td><b>${a}</b></td></tr><tr><td>${hmEsc(String(abbr(olTeam(olO()).name)).toUpperCase())}</td>${qn.map((q,i)=>`<td>${(qb||[])[i]||0}</td>`).join('')}<td><b>${b}</b></td></tr></table></div>`}
  else h=`<div class="sm">${sc(`PLAY A FRIEND`)}</div><h1 class="mh">GAME OVER</h1>`;
- if(why&&!OL.left)h+=`<div class="sm" style="color:#ffd400">${sc(`${hmEsc(why)}`)}</div>`;
+ if(why&&!OL.left)h+=`<div class="sm" style="color:var(--c-acc)">${sc(`${hmEsc(why)}`)}</div>`;
  olFrame(h+(OL.left?`<div class="sm">${sc(OL.left===2?'THE ROOM IS CLOSED OR HAS EXPIRED. THE SCORE ABOVE IS FINAL.':'YOUR FRIEND LEFT. THE SCORE ABOVE IS FINAL.')}</div><div class="row"><button class="btn" data-ol="exit">OK</button></div>`:'<div class="row"><button class="btn" data-ol="exit">LEAVE</button></div>'))}   /* v3.58: OK back to EXHIBITION */
 /* leaving: tells the other phone, forgets the room, goes back to the EXHIBITION tab. No snapshot, log, credits or league change. */
 async function olLeave(){ /* v3.58: the leave is written to the room FIRST, straight away (not behind other queued writes), whether or not the link is up; it also goes over the link when the link is up */

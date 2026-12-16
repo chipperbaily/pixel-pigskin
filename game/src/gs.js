@@ -28,9 +28,9 @@ function gsMatch(o){try{
 function gsRead(){const o=gsPeek();if(o===null)return null;if(o===false||!gsMatch(o)){gsClear();return null}return o}
 function gsLine(o){const pd=o.g.pend;const g=o.g,qn=clamp(Math.ceil((g.qLen*4-g.clock)/g.qLen+.0001),1,4),c=g.ot?Math.ceil(g.clock):Math.ceil(Math.max(0,g.clock-(4-qn)*g.qLen)),q=g.ot?'OT':'Q'+qn; /* v2.46: the QUARTER clock, like the banner */
  return(o.exh?'QUICK PLAY IN PROGRESS: ':'GAME IN PROGRESS: ')+(g.home===false?'AT ':'VS ')+g.opp.name+' · '+q+' '+Math.floor(c/60)+':'+String(c%60).padStart(2,'0')+' · '+g.me+'-'+g.op+' · '+(pd?pd.k==='opp'?'THEIR BALL':pd.k==='me'?'YOUR BALL':pd.k==='ko'?'KICKOFF':'EXTRA POINT':!g.sn?'KICKOFF':ORD[Math.min(g.down,4)-1]+' & '+(g.fd>=100?'GOAL':Math.max(1,Math.round(g.fd-g.los))))}
-function gsLine2(){try{const o=gsRead();if(!o)return'';return`<div class="sm" style="color:#ffd400">${sc(`${hmEsc(gsLine(o))}`)}</div>`}catch(e){return''}}   /* v2.46: the hub shows the saved game's line; its RESUME GAME button is in the bottom bar */
+function gsLine2(){try{const o=gsRead();if(!o)return'';return`<div class="sm" style="color:var(--c-acc)">${sc(`${hmEsc(gsLine(o))}`)}</div>`}catch(e){return''}}   /* v2.46: the hub shows the saved game's line; its RESUME GAME button is in the bottom bar */
 function gsRow(){try{const o=gsRead();if(!o)return'';
- return`<div class="sm" style="color:#ffd400">${sc(`${hmEsc(gsLine(o))}`)}</div><div class="row"><button class="btn" data-gs="resume">RESUME GAME</button></div>`}catch(e){return''}}
+ return`<div class="sm" style="color:var(--c-acc)">${sc(`${hmEsc(gsLine(o))}`)}</div><div class="row"><button class="btn" data-gs="resume">RESUME GAME</button></div>`}catch(e){return''}}
 function gsResume(){
  try{
   const o=gsRead();if(!o){if(S.lg)renderHub();else renderHub();return}

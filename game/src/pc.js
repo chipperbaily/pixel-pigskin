@@ -9,7 +9,9 @@ const PC={on:false,g:null,rec:[],nxt:null},DEFA=[[-1,5],[-1,35],[-1.2,28],[-5,15
 const cdMode=()=>S&&S.dcall==='RANDOM'?'RANDOM':S&&S.dcall==='KEEP'?'KEEP':'SUGGESTED';
 /* the new call logic is on for: my offense (not DEFENSE ONLY), the setting SUGGESTED or RANDOM, and a book of 3 plays or more; otherwise everything is as before v3.18 (S.call sticks) */
 const cdOn=()=>!!G&&!G.dfo&&G.cs!==undefined&&cdMode()!=='KEEP'&&!!S&&Array.isArray(S.plays)&&S.plays.length>=3;
-function sugCached(){if(!G)return[];if(!G.sg)G.sg=sugTop3();return G.sg}
+function sugCached(){if(!G)return[];if(!G.sg)G.sg=sugTop3Sheet();return G.sg}
+/* v5.02 (#216, Build): the suggestion comes from the plays on the player's own CALL A PLAY sheet (sy.js sugSheet); the engine alone has no sheet and uses the whole book. i stays the S.plays index. */
+function sugTop3Sheet(){const L=typeof sugSheet==='function'?sugSheet():null;if(!L||L.length<3)return sugTop3();return sugTop3(L.map(i=>S.plays[i])).map(c=>Object.assign(c,{i:L[c.i]}))}
 const sugIdx=()=>{if(window.__NOSUG)return-1;const t=sugCached();return t.length?t[0].i:-1};
 /* FLIP: the play mirrored left to right (y -> 40 - y for every receiver); d and f stay, so routePath breaks to the mirrored side (the break side comes from y < 20) */
 const flipPlay=pl=>pl?Object.assign({},pl,{p:pl.p.map(s=>Object.assign({},s,{y:40-s.y}))},pl.run?{run:Object.assign({},pl.run,{h:[pl.run.h[0],-pl.run.h[1]]})}:null,pl.qp?{qp:Object.assign({},pl.qp,{s:-pl.qp.s})}:null):pl;   /* v4.93 (#208): a ROLL / BOOT side mirrors too */   /* v3.20: a run play's hole mirrors too (dy) */
@@ -98,6 +100,7 @@ function sugFeat(pl){const R=pl.p.map(sugEff).filter(Boolean),blocks=pl.p.filter
   quick:R.filter(r=>r.e<=6&&r.t!=='flat').length,bands:new Set(R.map(r=>r.e<7?0:r.e<15?1:2)).size}}
 function sugWin(s){const need=Math.min(s.need,20);let lo,hi;
  if(need<=3){lo=2;hi=8}else if(s.down===1&&need>=10){lo=5;hi=16}   /* 5, not 6: a route's real catch is about a yard shallower than its depth number (the receiver starts a yard behind the line) */else if(need<=12){lo=need-1;hi=need+6}else{lo=need-1;hi=need+12}return{lo,hi,need}}
+const SUG_QP=.15;   /* v5.01 (#216): the rollout change-up's step down in the suggestion */
 function sugScore(pl,s,jit){const f=sugFeat(pl);let sc=0;const{lo,hi,need}=sugWin(s),room=s.room;
  const fit=f.R.filter(r=>r.e>=lo&&r.e<=hi&&(need>3||r.t!=='flat')).length;sc+=1.4*Math.min(fit,3);
  if(need<=3||s.back)sc+=(s.back?.9:.5)*f.quick;
@@ -110,6 +113,7 @@ function sugScore(pl,s,jit){const f=sugFeat(pl);let sc=0;const{lo,hi,need}=sugWi
  if(s.lead){sc+=.6*f.mid+.5*(f.screen?1:0);sc-=.8*f.deep;sc-=.4*f.side}
  if(s.down===3&&need>=9&&!s.late)sc+=.3*f.deep;
  s.recent.forEach((n,i)=>{if(pl.name===n)sc-=[.7,.5,.3][i]||0});
+ if(pl.qp)sc-=SUG_QP;   /* v5.01 (#216): a rollout / bootleg is a change-up: it loses ties to the drop-back plays (they fit the same windows), so it isn't the default */
  return{sc:sc+jit,f,fit}}
 const sugSim=(a,b)=>a.p.filter((r,i)=>b.p[i]&&r.t===b.p[i].t&&Math.abs((r.d||0)-(b.p[i].d||0))<=2).length;
 /* the tie-break: a small hash of the spot, the down, the clock second and the size of the book (and the play's place in it); never Math.random, so a seeded game is untouched */

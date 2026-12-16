@@ -34,6 +34,10 @@ const {chromium}=require('playwright'),fs=require('fs');const URL='file:///home/
   ok(await toSnap(),T('5a: a quick game reaches the snap'));await p.waitForTimeout(200);
   {const r=await p.evaluate(()=>{const v=id=>{const e=document.getElementById(id);return!!e&&getComputedStyle(e).display!=='none'};return{chk:v('bChk'),bpb:!!document.querySelector('#bPlay .bpb')}});
    ok(r.chk===await want('check'),T('5b: CHECK '+r.chk));ok(!r.bpb||await want('beatsLine')||await want('plainWords'),T('5c: a line under the play name on PLAY CALL only where the table has one (beats line, or CASUAL plain words, v4.91) '+r.bpb))}
+  /* 5e (v5.02, #216): the SUGGESTED plays and the PLAY CALL default come only from the plays on this style's own CALL A PLAY sheet; CASUAL's first snap is a plain drop-back pass */
+  {const r=await p.evaluate(()=>{const pp=window.__pp,S=pp.S(),L=pp.sugSheet(),sg=pp.sugCached().map(c=>c.i),cp=pp.callPlay(),ci=cp?S.plays.indexOf(cp):-1;return{L,sg,ci,name:cp&&cp.name,qp:!!(cp&&cp.qp),run:!!(cp&&cp.run),pa:!!(cp&&cp.pa)}});
+   ok(!r.L||(r.sg.every(i=>r.L.includes(i))&&r.L.includes(r.ci)),T('5e: the suggestion and the default call are plays on its own sheet '+r.name+' '+JSON.stringify(r.sg)));
+   if(sty==='casual')ok(r.name&&!r.qp&&!r.run&&!r.pa&&!/SCREEN|SPRINT|ROLL|BOOT/.test(r.name),T('5f: the first snap suggests a plain drop-back pass ('+r.name+')'))}
   if(await want('check')){await p.evaluate(()=>document.getElementById('bChk').click());await p.waitForTimeout(200);const mo=await p.evaluate(()=>!!document.querySelector('#ckm [data-ck=motion]'));ok(!mo||await want('motion'),T('5d: MOTION in CHECK only where the table has it '+mo));await p.evaluate(()=>{const b=document.getElementById('bChk');b&&b.click()})}
   /* 6 a play, then the last-call strip */
   await p.evaluate(()=>{const pp=window.__pp,L=pp.gpItems(),it=L.find(x=>/^RUN/.test(x[0]))||L.find(x=>/^PASS/.test(x[0]));it&&it[1]()});ok(await toSnap(),T('6a: the next snap'));

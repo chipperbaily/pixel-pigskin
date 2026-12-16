@@ -95,7 +95,7 @@ function ckSwapNext(){try{const L=ckAlts().filter(i=>S.plays[i]);if(!L.length)re
 /* v4.39: back to the play that was called before the CHECK switched it */
 function ckBack(){const o=G.ckOrig;if(!o)return;S.call=o.call;if(o.callN)S.callN=o.callN;else delete S.callN;G.cs=o.cs;G.ci=o.ci;G.s0=o.s0;G.ckOrig=null}
 /* v4.39 (owner: "don't need the back button on check. make it a toggle for the other 2 suggested plays"): the two suggestions that are not the called play, fixed when the CHECK opens on this down */
-function ckAlts(){try{if(G.ckAlt)return G.ckAlt;const base=G.ckOrig?(G.ckOrig.cs==='SUG'?sugIdx():G.ckOrig.ci):cdIdx();G.ckAlt=sugTop3().map(c=>c.i).filter(i=>i!==base).slice(0,2);return G.ckAlt}catch(e){return[]}}
+function ckAlts(){try{if(G.ckAlt)return G.ckAlt;const base=G.ckOrig?(G.ckOrig.cs==='SUG'?sugIdx():G.ckOrig.ci):cdIdx();G.ckAlt=sugTop3Sheet().map(c=>c.i).filter(i=>i!==base).slice(0,2);return G.ckAlt}catch(e){return[]}}
 function ckDraw(){try{const b=document.getElementById('bChk'),m=document.getElementById('ckm');if(!b||!m)return;const on=styShows('check')&&GMD&&ckCan()&&!(typeof PC!=='undefined'&&PC.on)&&!(typeof UI!=='undefined'&&UI.scr&&UI.scr!=='game');   /* v4.11: not over the CALL A PLAY sheet or another screen */
  ctlWant('bChk',on);b.classList.toggle('l',CBS==='l');b.classList.toggle('r',CBS!=='l');{const bt=G&&(G.ckFlip||G.ckRun||G.ckHot||G.ckSw>=0||G.mot||G.motUsed)?'CHECK *':'CHECK';   /* v4.49: a motion counts as a check */if(b.textContent!==bt)b.textContent=bt}
  const op=on&&!!G.ckOpen;ctlWant('ckm',op);m.classList.toggle('l',CBS==='l');m.classList.toggle('r',CBS!=='l');

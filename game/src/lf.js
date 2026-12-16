@@ -55,7 +55,7 @@ function lfStatus(){
  return`<div class="card hbw rrcard"><h3>${lfWord[st]} ENTRIES</h3><div class="sm" role="status">${sc(`${mine}`)}</div>
  ${es?`<div class="sm">${sc(`${inn} OF ${tot} ENTRIES ARE IN. ${wait}`)}</div>`:`<div class="sm">${sc(wait||'')}</div>`}
  ${lfRows()}
- ${LF.msg?`<div class="sm" style="color:#ffd400" role="status">${sc(hmEsc(LF.msg))}</div>`:''}
+ ${LF.msg?`<div class="sm" style="color:var(--c-acc)" role="status">${sc(hmEsc(LF.msg))}</div>`:''}
  <div class="sm">${sc(synced)}</div>
  <div class="row">${lfBtn('sync','SYNC NOW','xs alt',LF.busy||LNK.busy?'disabled':'')}${lfIn(st)&&!(st==='cut'&&!lfCutNeed())?lfBtn('undo','TAKE BACK MY ENTRY','xs alt',LF.busy?'disabled':''):''}</div></div>`}
 /* the commissioner's card: one step at a time */
@@ -63,7 +63,7 @@ function lfCom(){
  if(!lnIsCommish(S))return'';
  const st=S.std.ph,b=LNA.busy,d=b?'disabled':'';
  return`<div class="card hbw"><h3>COMMISSIONER: ${lfWord[st]}</h3><div class="sm">${sc(`ADVANCE RUNS THE ${lfWord[st]} WITH THE ENTRIES THERE ARE. IT STOPS AT A PERSON WITH NO ENTRY. ADVANCE + AUTO FOR ANYONE WAITING PICKS FOR THOSE TEAMS LIKE COMPUTER TEAMS. EVERYTHING IS SAVED TO THE CLOUD.`)}</div>
- ${b?`<p class="sm">${sc('WORKING...')}</p>`:''}${!b&&(LF.com||LNA.msg)?`<p class="sm" style="color:#ffd400" role="status">${sc(hmEsc(LF.com||LNA.msg))}</p>`:''}
+ ${b?`<p class="sm">${sc('WORKING...')}</p>`:''}${!b&&(LF.com||LNA.msg)?`<p class="sm" style="color:var(--c-acc)" role="status">${sc(hmEsc(LF.com||LNA.msg))}</p>`:''}
  <div class="row">${lfBtn('step','ADVANCE: '+lfWord[st],'',d)}${lfBtn('stepauto','ADVANCE + AUTO FOR ANYONE WAITING','alt',d)}</div></div>`}
 /* ----- the screens ----- */
 function lfDraw(){
@@ -164,7 +164,7 @@ function lfDepthDraw(){
    return`${i===ns?`<div class="sm xogrp">${sc('BACKUPS')}</div>`:''}<div class="xodr"><span class="xomvb"><button type="button" class="btn xs alt xomv" data-lm="${ps}:${i}:-1" aria-label="MOVE ${hmEsc(p.nm)} UP" ${i?'':'disabled'}>^</button><button type="button" class="btn xs alt xomv" data-lm="${ps}:${i}:1" aria-label="MOVE ${hmEsc(p.nm)} DOWN" ${i<ids.length-1?'':'disabled'}>v</button></span><span class="rrw xodrp"><span class="rrp">${ps}</span><span class="rrm"><b class="rrn">${hmEsc(p.nm)}</b><small>${sc(`AGE ${p.ag|0} - ${i<ns?'STARTS':'BACKUP'}`)}</small><span class="rrx">${xoStars(p)}</span></span><span class="rro"><b>${stdR1(stdOv(p)).toFixed(1)}</b></span></span></div>`}).join('')+'</div>'}).join('');
  const h=`<h1 class="mh">${sc('DEPTH CHART')}</h1><div class="sm">${sc(`${hmEsc(L.nm)} - SEASON ${L.ssn} - ${hmEsc(S.name)} - LINKED LEAGUE`)}</div>
  <div class="card hbw rrcard"><h3>SEASON ${L.ssn} STARTS NEXT</h3><div class="sm">${sc(`THE BEST PLAYER AT EACH POSITION STARTS. YOU CAN CHANGE WHO STARTS (^ MOVES A PLAYER UP, v DOWN). YOU CAN ONLY DO THIS BEFORE GAME 1. IT IS SAVED TO THE CLOUD SO YOUR FRIENDS AND HQ SEE IT.`)}</div>
- ${LF.msg?`<div class="sm" style="color:#ffd400" role="status">${sc(hmEsc(LF.msg))}</div>`:''}
+ ${LF.msg?`<div class="sm" style="color:var(--c-acc)" role="status">${sc(hmEsc(LF.msg))}</div>`:''}
  <div class="sm hbnt">${sc('CREDITS ONLY HELP STARTERS. IF YOU MOVE A PLAYER YOU UPGRADED DOWN TO THE BENCH, THE CREDITS YOU SPENT ON HIM HELP NOBODY. EXPERIENCE (XP) IS ONLY EARNED BY STARTERS.')}</div></div>
  ${grp}
  ${lfBar(`<button class="btn alt" data-lf="dback">BACK</button>${ch?lfBtn('dbest','BEST FIRST AGAIN','alt',LF.busy?'disabled':''):''}${lfBtn('dsave','SAVE MY ORDER','',ch&&!LF.busy?'':'disabled')}`)}`;

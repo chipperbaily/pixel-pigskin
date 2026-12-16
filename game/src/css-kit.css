@@ -2,14 +2,11 @@
    and colors --c-*); the parts below give every TABS group, pressed control and sheet one look. See ui-rules KIT. */
 :root{--kt-r:6px;--kt-line:2px;--kt-sel:var(--c-navsel,#22346a);--kt-selink:#fff;--kt-fast:80ms;--kt-move:120ms;--kt-sheet:180ms;--kt-dis:.45}
 /* TABS: one segmented control. Selected = navy with a white underline; yellow is never a tab (it is the screen's one action). */
-#sub,.setr,.glt[role=tablist],.ofxs,.kt-tabs,.seg{display:flex;gap:0;border-radius:var(--kt-r);overflow:hidden;box-shadow:inset 0 0 0 var(--kt-line) var(--c-line,#34497a);background:var(--c-panel,#0a0f1d)}
-#sub>button,.setr>button,.glt[role=tablist]>button,.ofxs>button,.kt-tabs>button,.seg>button{flex:1 1 auto;min-height:var(--tp,44px);margin:0;border:0!important;border-radius:0!important;background:transparent!important;color:var(--c-mut,#aebbd8)!important;box-shadow:none!important;font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap;padding:.3em .7em}
+#sub,.setr,.glt[role=tablist],.ofxs,.kt-tabs,.seg{display:flex;gap:0;border-radius:var(--kt-r);overflow:hidden;box-shadow:inset 0 0 0 var(--kt-line) var(--c-tabln);background:var(--c-tabs)}
+#sub>button,.setr>button,.glt[role=tablist]>button,.ofxs>button,.kt-tabs>button,.seg>button{flex:1 1 auto;min-height:var(--tp,44px);margin:0;border:0!important;border-radius:0!important;background:transparent!important;color:var(--c-tabt)!important;box-shadow:none!important;font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap;padding:.3em .7em}
 #sub>button.on,.setr>button.on,.glt[role=tablist]>button[aria-selected=true],.ofxs>button.on,.ofxs>button[aria-pressed=true],.kt-tabs>button.on,.seg>button.on{background:var(--kt-sel)!important;color:var(--kt-selink)!important;box-shadow:inset 0 -3px 0 var(--kt-selink)!important}
 .setr>button{border-left:0!important}
 /* light theme: the same control in the theme's colors */
-html.lt #sub,html.lt .setr,html.lt .glt[role=tablist],html.lt .ofxs,html.lt .kt-tabs,html.lt .seg{background:var(--L-card,#f3ecda);box-shadow:inset 0 0 0 var(--kt-line) var(--L-line,#c9bc98)}
-html.lt #sub>button,html.lt .setr>button,html.lt .glt[role=tablist]>button,html.lt .ofxs>button,html.lt .kt-tabs>button,html.lt .seg>button{color:var(--L-mut,#5d5644)!important}
-html.lt #sub>button.on,html.lt .setr>button.on,html.lt .glt[role=tablist]>button[aria-selected=true],html.lt .ofxs>button.on,html.lt .ofxs>button[aria-pressed=true],html.lt .kt-tabs>button.on,html.lt .seg>button.on{background:#d9cfb6!important;color:var(--L-ink,#1d1a12)!important;box-shadow:inset 0 -3px 0 var(--L-ink,#1d1a12)!important}
 /* EVERY TAP: one pressed look (a quick dip) on buttons, tabs and tappable cards; disabled looks the same everywhere */
 @media (prefers-reduced-motion:no-preference){
  button,.btn,[role=tab],.card[data-pb],.kt-card{transition:transform var(--kt-fast) ease-out,filter var(--kt-fast) ease-out}
@@ -24,7 +21,6 @@ details.kti>summary::-webkit-details-marker{display:none}
 details.kti>summary::before{content:'i';display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor}
 details.kti[open]>summary::before{content:'\00d7';font-style:normal}
 details.kti>.kti-b{max-width:32em;font-family:'Atk',sans-serif;font-size:.82rem;line-height:1.35;padding:var(--s2,8px) var(--s3,12px);border-radius:var(--kt-r);background:var(--c-card,#141d36);box-shadow:inset 0 0 0 var(--kt-line) var(--c-line,#34497a);margin-top:var(--s1,4px)}
-html.lt details.kti>.kti-b{background:var(--L-card,#f3ecda);color:var(--L-ink,#1d1a12)}
 /* EMPTY STATE: one look for "nothing here yet, here is what to do" */
 .kt-empty{font-family:'Atk',sans-serif;font-size:.9rem;line-height:1.35;color:var(--c-mut,#aebbd8);padding:var(--s4,16px) var(--s3,12px);text-align:center}
 /* motion: tab and screen changes keep the 120 ms slide-fade; sheets open and close in 180 ms; reduced motion = no movement */
@@ -70,9 +66,8 @@ details.pcopt[open]>summary::after{content:' \2212'}
 #season>h1{font-size:min(1.8em,7vw)!important;margin-right:4.6em;overflow-wrap:normal;word-break:keep-all;hyphens:none;white-space:nowrap;line-height:1.15}   /* v4.76 (#170): shrinks to fit (ssn.js ssFitTitle), never breaks inside a word */
 @media (prefers-reduced-motion:reduce){.tdc{transition:none}}
 /* v4.75 (#157): team ratings as stars; the STANDINGS view switch */
-.rts{color:#ffd400;letter-spacing:.06em;white-space:nowrap;font-size:1em}
-.rts s{text-decoration:none;color:rgba(255,255,255,.22)}
-html.lt .rts s{color:rgba(0,0,0,.2)}
+.rts{color:var(--c-rts);letter-spacing:.06em;white-space:nowrap;font-size:1em}
+.rts s{text-decoration:none;color:var(--c-rtss)}
 .stvw{margin-bottom:.35em}
 #rcpg .rcpw,#rcps .rcpw,.rcpw{font-family:'Atk',sans-serif!important;text-transform:none!important;font-size:.8em;font-weight:400;letter-spacing:0}
 
@@ -81,9 +76,7 @@ html.lt .rts s{color:rgba(0,0,0,.2)}
 #app .rtp{background:var(--c-card,#141d36);color:var(--c-text,#fff)}
 #app .rtp b{color:inherit}
 /* play info screen: follows the theme outside the game; regular bold buttons; larger on iPad */
-html.lt .dcip{--c-panel:var(--L-card);--c-card:var(--L-card);--c-text:var(--L-ink);--c-mut:var(--L-mut);--c-line:var(--L-line)}
-html.lt .dcip .dcib h2{color:var(--L-ink)}
-html.lt #dcip .dcitg i{background:var(--L-row);color:var(--L-ink)}
+html.lt .dcip{--c-dcih2:var(--L-ink);--c-panel:var(--L-card);--c-card:var(--L-card);--c-text:var(--L-ink);--c-mut:var(--L-mut);--c-line:var(--L-line)}
 .pdwa .btn,.dcip .dcic{font-family:'Atk',sans-serif!important;font-weight:700!important;letter-spacing:0!important;text-transform:none}
 @media (min-width:1000px) and (min-height:700px){.pdw .pdwb{max-width:1080px}.pdwl{font-size:21px}.pdws p{font-size:18px}.pdws h3{font-size:16px!important}.pdwh h2{font-size:20px!important}.pdwa .btn{font-size:17px}}
 /* CHECK: one short row at the bottom, not a tall stack over receiver 4 */
@@ -98,8 +91,6 @@ html.lt #dcip .dcitg i{background:var(--L-row);color:var(--L-ink)}
 .ofxs>button.sel::before,.ofxs>button.sel::after{content:none!important}
 /* iPad band and HOME follow the light theme */
 @media (min-width:700px) and (min-height:700px){
- html.lt #app.sh:not(.bare)::before{background:var(--L-bg2)}
- html.lt body:has(#ttl.on),html.lt:has(#ttl.on){background:var(--L-bg)}
 }
 /* season end: the recap card sizes to its text */
 #season .rcpc{flex:none;height:auto;min-height:0}
@@ -112,25 +103,19 @@ html.lt #dcip .dcitg i{background:var(--L-row);color:var(--L-ink)}
  #app #ttl .hsk .hskt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 /* SAVES AND CODES: readable status lines in the light theme */
-html.lt #app #cg .cgst.wait{color:#7a5a00}
-html.lt #app #cg .cgst.ok{color:#1d6b2e}html.lt #app #cg .cgst.bad{color:#a01818}
 #pcs .ofc .ofst.ofcy,.ofst.ofcy{height:auto;overflow:visible}
-html.lt .rts{color:#8a5d00}
 .dcip .btn,.dcip .dcic,#dcip .ofcy .btn,#dcip .btn.xs{min-height:44px}
-html.lt .dcip .dcib :is(p,.sm,.pdwl,.pdwt,li){color:var(--L-ink)!important}html.lt .dcip .dcib :is(h3,.pdws h3){color:var(--L-mut)!important}
+html.lt .dcip .dcib{--c-sm:var(--L-ink)}
 #pcs details.pcopt[open]{display:block;width:100%;max-width:34em;margin-left:auto;margin-right:auto;overflow:visible}#pcs details.pcopt .ofxs{display:flex;width:100%}
 #pcs details.pcopt:not([open])>:not(summary){display:none!important}#pcs details.pcopt .ofxs>button{flex:1 1 0;min-width:0}
 @media (min-width:480px){#app #ttl .hsk{flex-wrap:nowrap;width:min(100%,40em)}#app #ttl .hsk .hskt small{white-space:nowrap}}
 /* v4.78 (#172 cleanup pass 2): the one-offs the inventory found (claude/pixel-pigskin-cleanup-inventory.md), moved to the kit.
    TABS: every choice row of 2-4 buttons (settings choices, training room, play info formations, the BOOK's OFFENSE / DEFENSE) is the kit segmented
    control; the selected one is navy with the underline, never yellow. */
-:is(.cc,.trnr,.pdwf):has(>button[aria-pressed]){display:flex!important;flex-wrap:nowrap;gap:0!important;border-radius:var(--kt-r);overflow:hidden;box-shadow:inset 0 0 0 var(--kt-line) var(--c-line,#34497a);background:var(--c-panel,#0a0f1d)}
-:is(.cc,.trnr,.pdwf):has(>button[aria-pressed])>button{flex:1 1 0;min-width:0;min-height:var(--tp,44px);margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--c-mut,#aebbd8)!important;box-shadow:none!important;font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap}
+:is(.cc,.trnr,.pdwf):has(>button[aria-pressed]){display:flex!important;flex-wrap:nowrap;gap:0!important;border-radius:var(--kt-r);overflow:hidden;box-shadow:inset 0 0 0 var(--kt-line) var(--c-tabln);background:var(--c-tabs)}
+:is(.cc,.trnr,.pdwf):has(>button[aria-pressed])>button{flex:1 1 0;min-width:0;min-height:var(--tp,44px);margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--c-tabt)!important;box-shadow:none!important;font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap}
 :is(.cc,.trnr,.pdwf):has(>button[aria-pressed])>button[aria-pressed=true]{background:var(--kt-sel)!important;color:var(--kt-selink)!important;box-shadow:inset 0 -3px 0 var(--kt-selink)!important}
 :is(.cc,.trnr,.pdwf):has(>button[aria-pressed])>button::before{content:none!important}
-html.lt :is(.cc,.trnr,.pdwf):has(>button[aria-pressed]){background:var(--L-card,#fbf8f1);box-shadow:inset 0 0 0 var(--kt-line) var(--L-line,#a89c80)}
-html.lt :is(.cc,.trnr,.pdwf):has(>button[aria-pressed])>button{color:var(--L-mut,#545c70)!important}
-html.lt :is(.cc,.trnr,.pdwf):has(>button[aria-pressed])>button[aria-pressed=true]{background:#d9cfb6!important;color:var(--L-ink,#1b2236)!important;box-shadow:inset 0 -3px 0 var(--L-ink,#1b2236)!important}
 .crow.g2>.cc:has(>button[aria-pressed]){display:flex!important}
 #trno .trnr:has(>button[aria-pressed]){justify-content:stretch;flex-wrap:nowrap}
 .bktop>.kt-tabs{flex:1 1 auto;min-width:0}.bktop>.kt-tabs>.bks{flex:1 1 0}
@@ -138,11 +123,8 @@ html.lt :is(.cc,.trnr,.pdwf):has(>button[aria-pressed])>button[aria-pressed=true
    division boxes use the kit card color with the kit corner (they had #16213a / #13203a and square corners). */
 #app:not(.gm) :is(.card,.dv,.slot,.sdt,.hpc,.trnq,.rtp),#trno .trnq{background:var(--c-card,#141d36);border-radius:var(--kt-r)}
 #app:not(.gm) .card{border:var(--kt-line) solid var(--c-line,#34497a)}
-html.lt #app:not(.gm) :is(.card,.dv,.slot,.sdt,.hpc,.trnq,.rtp),html.lt #trno .trnq{background:var(--L-card,#fbf8f1)}
-html.lt #app:not(.gm) .card{border-color:var(--L-line,#a89c80)}
 /* PANELS (bars): one bar color, dark --c-panel, light paper (it was #070a12 / #0b1424 / #0e1628 on CALL A PLAY, the defense pick, the training room, the wind line) */
-#app :is(.abar,.pch,.dcbar,.pdwa,.pst),#trno .trnhd,#app #awt{background:var(--c-panel,#0a0f1d)}
-html.lt #app :is(.abar,.pch,.dcbar,.pdwa,.pst),html.lt #trno .trnhd,html.lt #app #awt{background:#e4dcc8}
+#app :is(.abar,.pch,.dcbar,.pdwa,.pst),#trno .trnhd,#app #awt{background:var(--c-bar)}
 /* BUTTONS: the small round (i), the music and close buttons were Arial; the header buttons, roster rows, MY LEAGUES cards, the standings key and
    HOW TO PLAY's section buttons were pixel. All secondary controls are the regular bold font (pixel stays for the one big action). */
 #app :is(.stI,.hsmu,.dci,.pdwx),.dcip :is(.dci,.pdwx){font-family:'Atk',sans-serif!important;font-weight:700}
@@ -151,8 +133,6 @@ html.lt #app :is(.abar,.pch,.dcbar,.pdwa,.pst),html.lt #trno .trnhd,html.lt #app
    regular 12 / 14 / 16). Screen titles (h1) keep their sizes; the play info screen keeps its regular-font headings (#114). */
 #app:not(.gm) .screen :is(h3,h4),#app #pcs :is(h3,h4),#app #dcs :is(h3,h4),#trno h3{font-family:'Press Start 2P',monospace!important;font-size:12px!important;line-height:1.4;letter-spacing:.02em;font-weight:400}
 /* LOGO in the light theme: deep gold with a light shadow and ink FOOTBALL (it was yellow on cream, 1.2:1; #176) */
-html.lt #app #ttl h1.ttn{color:#8a5d00;text-shadow:2px 2px 0 #e2c26a,4px 4px 0 #cdb27a}
-html.lt #app #ttl .tts{color:var(--L-ink,#1b2236);text-shadow:none}
 /* v4.78 (#172 pass 2 look check): on an upright phone the season-end title wraps between words (it ran off the left edge); the kit tabs never show the old check mark */
 @media (max-width:560px){#season>h1{white-space:normal!important;margin-right:3.6em}}
 .kt-tabs>button::before,.seg>button::before,#sub>button::before,.setr>button::before{content:none!important}
@@ -185,9 +165,6 @@ body:has(#xp.on) #gpz.on{visibility:hidden}
 /* v4.80 (#186 items 1-3): THE DESIGNER in the light theme. 1: its screen (#pd) stays see-through, so the field canvas under it shows (the light theme's
    screen paper covered it: the canvas drew, the page hid it). 2: the panel is paper with ink, and "WR 1" stays on one line. 3: the hint is light text on
    a dark box (it was gray on near-black, 2.8:1) */
-html.lt #app #pd{background:transparent!important}
-html.lt #app #pdp{background:var(--L-card,#fbf8f1);color:var(--L-ink,#1b2236);border-left-color:var(--L-line,#a89c80)}
-html.lt #app #pdp .sm{color:var(--L-mut,#545c70)}
 #app #pdp .row>.btn[data-s]{white-space:nowrap}#app #pdp .row>.btn[data-s]::before{content:none!important}
 #app #pdhint{color:#eef2f8!important;background:rgba(8,12,24,.86)!important}
 /* v4.82 (#187 item 2): while HIGHLIGHTS play (#hlov), no game button shows through (PLAY CALL was behind SKIP / CLOSE) and the down / possession label

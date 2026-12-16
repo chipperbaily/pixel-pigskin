@@ -1,7 +1,7 @@
 /* v4.74 (#156 BUILD B: SAVES AND SOUND) check. usage: node v474.js (jsdom). The own-code-on-this-phone flow is in cgt.js section 8. */
 const make=require('./glenv.js'),fs=require('fs');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
 (async()=>{const html=fs.readFileSync('/home/claude/pp/index.html','utf8'),src=f=>fs.readFileSync('/home/claude/pp/'+f,'utf8');
- ok(/APP_VERSION="4\.(7[4-9]|[89]\d)"/.test(html),'0: version 4.74 or later');
+ ok(/APP_VERSION="(?:[5-9]\.\d\d|4\.(7[4-9]|[89]\d))"/.test(html),'0: version 4.74 or later');
  /* 1. the upload that was saved over gets booked again */
  ok(/p\.w=null;else cgAutoSoon\(CGA_GAP\+100\)/.test(src('cg.js'))&&/if\(CGA\.busy\[id\]\)\{again=Math\.max\(again,3000\);continue\}/.test(src('cg.js')),'1: saved again during an upload: another upload is booked (no stuck "Uploading soon")');
  {const E=make({url:'https://chipperbaily.github.io/pixel-pigskin/'}),{w,pp}=E;await new Promise(r=>setTimeout(r,0));const S0=pp.stdDraft('SAVES');pp.stdNew(S0,1);const id=pp.S().id;pp.saveNow();

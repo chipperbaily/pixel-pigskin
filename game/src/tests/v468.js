@@ -2,7 +2,7 @@
    play-style words; the tutorial in the CASUAL view at COACH, leaving it goes back where it started (HOME / HOW TO PLAY); the LEAVE dialog clock
    is the banner's; wide screens 1.15x; the phone's bottom rail: every label shown and not cut, TEAM's icon is not the SETTINGS gear. */
 const {chromium}=require('playwright'),fs=require('fs');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
-(async()=>{const html=fs.readFileSync('/home/claude/pp/index.html','utf8');ok(/APP_VERSION="4\.(6[89]|[7-9]\d)"/.test(html),'0: version 4.68 or later');
+(async()=>{const html=fs.readFileSync('/home/claude/pp/index.html','utf8');ok(/APP_VERSION="(?:[5-9]\.\d\d|4\.(6[89]|[7-9]\d))"/.test(html),'0: version 4.68 or later');
  ok(/Standard: you call your own plays from the BASIC book, plus CHECK, timeouts and scouting\./.test(html)&&!/you kick, call timeouts and spend your upgrades/.test(html),'1: STANDARD says what it adds in football terms');
  ok((html.match(/Your play style sets the starting value; change it any time\./g)||[]).length>=2,'1: KICKS and UPGRADES say the play style only sets their starting value');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});

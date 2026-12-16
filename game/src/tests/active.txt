@@ -130,3 +130,4 @@ qsui-check
 v494scr
 drv-check
 rplbq-check
+theme-check

@@ -1,7 +1,7 @@
 /* v4.75 (#157 BUILD C: WORDS PASS) check. usage: node v475.js (jsdom) */
 const make=require('./glenv.js'),fs=require('fs');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
 (async()=>{const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/APP_VERSION="4\.(7[5-9]|[89]\d)"/.test(html),'0: version 4.75 or later');
+ ok(/APP_VERSION="(?:[5-9]\.\d\d|4\.(7[5-9]|[89]\d))"/.test(html),'0: version 4.75 or later');
  ok(!/YDS FARTHER|CATCH RING|DEFENSE \(0 = NORMAL\)|Sends game stats to the owner|Tap CALL PLAY/.test(html),'1: the old words are gone (upgrades, QUICK PLAY, share stats, CALL PLAY hint)');
  ok(/Arm: throws up to/.test(html)&&/Throws land closer to the target/.test(html)&&/THEIR DEFENSE:/.test(html)&&/OPPONENT STYLE: /.test(html)&&/the game's maker\. No saves\./.test(html),'1: the new words are in');
  const casual=w=>{w.localStorage.setItem('pixelPigskin.style','casual')};
