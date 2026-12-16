@@ -120,7 +120,7 @@ ${hmTsRow(cf,L)}${hmSetNote(cf,L)}<div id="ctpn">${hmCtInner(L)}</div>${HOME.svM
  <div class="sm">${HOME.qk?'Pick your team:':sc(`${cf.info} PICK YOUR TEAM:`)}</div>
  <p class="sm tpk">Higher = a stronger team (easier to win). Pick a weaker team for a challenge. ${styShows('numbers')?'Ratings are out of 10.':'Stars compare the teams in this league.'}</p>
  <div class="dvg">${L.conf.map((_,c)=>conf(c)).join('')}</div>
- <div class="nlg1"><span class="sm" style="color:${hbInk(t.col.c)}">${sc(`YOU: ${hmEsc(tn(t.name))}`)}</span></div>${moreH}
+ <div class="nlg1"><span class="sm tkc" style="${tkS(t.col.c)}">${sc(`YOU: ${hmEsc(tn(t.name))}`)}</span></div>${moreH}
  <div class="abar"><button class="btn" data-act2="start" ${HOME.saving?'disabled':''}>${HOME.saving?'SAVING...':'START LEAGUE'}</button></div>${!styShows('nlfull')&&HOME.qk?`<div class="row nlm"><button type="button" class="lnk nlmore" data-act2="qk" data-iv="0">More league types</button></div>`:''}</div>`}
 
 /* v3.37: one short line under the team-set buttons that says what each one is (Atk, sentence case; the SIFA part stays while SIFA TEAMS is the chosen set) */
@@ -438,7 +438,7 @@ const hmCpBanner=()=>{const c=HOME.cpy;if(!c)return'';if(!hmCtTeams(c.id)){HOME.
   `<div class="stk"><button class="btn xs alt" data-act2="cpoff">STOP COPYING</button></div></div>`};
 /* the team buttons of the new league (names and colors) change after a copy; the rest of the page stays */
 function renderHomeTeams(){try{requestAnimationFrame(()=>tbFit());const L=hmDraft();if(!L)return;document.querySelectorAll('#mbody .tg .tb[data-pick]').forEach(b=>{const t=L.teams[+b.dataset.pick];if(!t)return;{const n=b.querySelector('.tbn');if(n)n.textContent=t.name;else b.lastChild.nodeValue=t.name}   /* v3.48: the name is in .tbn since v3.46 (the rating follows it) */const i=b.querySelector('i');if(i){i.style.background=t.col.c;i.style.borderColor=t.col.d}});
-  const y=document.querySelector('#mbody .nlg1 .sm');if(y){const t=L.teams[HOME.pick]||L.teams[0];y.textContent=sc('YOU: '+tn(t.name));y.style.color=hbInk(t.col.c)}}catch(x){}}
+  const y=document.querySelector('#mbody .nlg1 .sm');if(y){const t=L.teams[HOME.pick]||L.teams[0];y.textContent=sc('YOU: '+tn(t.name));y.setAttribute('style',tkS(t.col.c))}}catch(x){}}
 /* ----- events ----- */
 function hmStart(){try{styEnsure()}catch(e){}
  hmName();const L=hmDraft();if(!L)return;const nameEl=$('lgn');L.name=(nameEl?nameEl.value.trim().toUpperCase():L.name)||'PIXEL LEAGUE';

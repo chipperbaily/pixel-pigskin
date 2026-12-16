@@ -42,6 +42,10 @@ const found=new Set();
   await step('HOME signed out',()=>{const pp=window.__pp;window.__lnkT=pp.LNK.test;pp.LNK.test=1;pp.ttlShow(true)});await p.evaluate(()=>{const pp=window.__pp;pp.LNK.test=window.__lnkT;pp.ttlShow(true)});   /* v5.03 (#219): the 'Sign in' link shows only when sign-in can work (acOk); here it is forced so its contrast is checked */
   for(const k of['lg','pb','help','set'])await step('HOME > '+k.toUpperCase(),k=>{const pp=window.__pp;pp.ttlShow(true);const b=document.querySelector('#ttl [data-tt="'+k+'"]');if(!b)throw new Error('no '+k);b.click()},k);
   await step('league hub',()=>{const pp=window.__pp;const d=pp.stdDraft('SWEEP',undefined,false);pp.stdNew(d,1);window.__id=pp.S().id;pp.hmPlay(window.__id)});
+  /* v5.05 (#222): dark team colours (rust, purple) as team names on the hub, also after a theme switch that does not redraw the screen */
+  await step('league hub, dark team colours',()=>{const pp=window.__pp,S=pp.S(),cs=['#9f4928','#7f29ae','#1b2a6b','#5a1010'];(S.teams||[]).forEach((t,i)=>{if(t&&t.col){window.__tc=window.__tc||[];window.__tc[i]=t.col.c;t.col.c=cs[i%4]}});pp.hmPlay(window.__id)});
+  await step('league hub, dark team colours, theme switched after drawing',lt=>{const pp=window.__pp;if(!window.ppTheme)return;window.ppTheme.set(lt?'dark':'light');pp.hmPlay(window.__id);window.ppTheme.set(lt?'light':'dark')},theme==='light');
+  await p.evaluate(()=>{const pp=window.__pp,S=pp.S();(S.teams||[]).forEach((t,i)=>{if(t&&t.col&&window.__tc&&window.__tc[i])t.col.c=window.__tc[i]});pp.hmPlay(window.__id)});
   await step('HOME with a league',()=>window.__pp.ttlShow(true));
   const gos=await p.evaluate(()=>{window.__pp.hmPlay(window.__id);return[...document.querySelectorAll('#hub [data-go]')].filter(x=>x.offsetParent).map(x=>x.dataset.go)});
   for(const g of gos)await step('hub > '+g,g=>{const pp=window.__pp;pp.hmPlay(window.__id);const b=[...document.querySelectorAll('#hub [data-go]')].find(x=>x.dataset.go===g);if(!b)throw new Error('no '+g);b.click()},g);

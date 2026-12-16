@@ -131,3 +131,4 @@ v494scr
 drv-check
 rplbq-check
 theme-check
+v505sug

@@ -100,7 +100,6 @@ function sugFeat(pl){const R=pl.p.map(sugEff).filter(Boolean),blocks=pl.p.filter
   quick:R.filter(r=>r.e<=6&&r.t!=='flat').length,bands:new Set(R.map(r=>r.e<7?0:r.e<15?1:2)).size}}
 function sugWin(s){const need=Math.min(s.need,20);let lo,hi;
  if(need<=3){lo=2;hi=8}else if(s.down===1&&need>=10){lo=5;hi=16}   /* 5, not 6: a route's real catch is about a yard shallower than its depth number (the receiver starts a yard behind the line) */else if(need<=12){lo=need-1;hi=need+6}else{lo=need-1;hi=need+12}return{lo,hi,need}}
-const SUG_QP=.15;   /* v5.01 (#216): the rollout change-up's step down in the suggestion */
 function sugScore(pl,s,jit){const f=sugFeat(pl);let sc=0;const{lo,hi,need}=sugWin(s),room=s.room;
  const fit=f.R.filter(r=>r.e>=lo&&r.e<=hi&&(need>3||r.t!=='flat')).length;sc+=1.4*Math.min(fit,3);
  if(need<=3||s.back)sc+=(s.back?.9:.5)*f.quick;
@@ -113,7 +112,6 @@ function sugScore(pl,s,jit){const f=sugFeat(pl);let sc=0;const{lo,hi,need}=sugWi
  if(s.lead){sc+=.6*f.mid+.5*(f.screen?1:0);sc-=.8*f.deep;sc-=.4*f.side}
  if(s.down===3&&need>=9&&!s.late)sc+=.3*f.deep;
  s.recent.forEach((n,i)=>{if(pl.name===n)sc-=[.7,.5,.3][i]||0});
- if(pl.qp)sc-=SUG_QP;   /* v5.01 (#216): a rollout / bootleg is a change-up: it loses ties to the drop-back plays (they fit the same windows), so it isn't the default */
  return{sc:sc+jit,f,fit}}
 const sugSim=(a,b)=>a.p.filter((r,i)=>b.p[i]&&r.t===b.p[i].t&&Math.abs((r.d||0)-(b.p[i].d||0))<=2).length;
 /* the tie-break: a small hash of the spot, the down, the clock second and the size of the book (and the play's place in it); never Math.random, so a seeded game is untouched */
@@ -122,7 +120,7 @@ function sugJit(i){let h=(Math.round(G.los*4)*73856093)^((G.down||1)*19349663)^(
 const sitEndNow=()=>{try{if(!G)return false;const h=G.qLen*2,line=G.ot?0:(G.half||G.clock<=h?0:h);return G.clock-line<=10}catch(e){return false}};
 const sitOk=p=>!p||p.sit!=='end'||sitEndNow();
 function sugTop3(book){book=book||S.plays;if(!G||!S||!book||book.length<3)return[];const s=sugSit();
- const all=book.map((p,i)=>p.run||p.pa||!sitOk(p)?null:({p,i,...sugScore(p,s,sugJit(i))})).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i),out=[];   /* v3.20: the pass ranking never sees a run play or a play-action play (they come in below, by their own rules) */
+ const all=book.map((p,i)=>p.run||p.pa||p.qp/* v5.05 (#223): a QB-path play (SPRINT OUT, ROLL SMASH, BOOTLEG) is never suggested, so never the PLAY CALL default or a CHECK swap; still on the sheet; SUG_QP is gone */||!sitOk(p)?null:({p,i,...sugScore(p,s,sugJit(i))})).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i),out=[];   /* v3.20: the pass ranking never sees a run play or a play-action play (they come in below, by their own rules) */   /* v5.05 (#223): nor a play with a QB path (SPRINT OUT, ROLL SMASH, BOOTLEG): never suggested, so never the PLAY CALL default or a CHECK swap; still on the sheet (SUG_QP is gone) */
  for(const c of all){if(out.every(o=>sugSim(o.p,c.p)<3))out.push(c);if(out.length===3)break}
  out.forEach(c=>{const w=sugWhy(c,s);c.tag=w.tag;c.mk=w.mk});return sugExtra(book,s,out)}
 /* v3.20: THE RUNS AND PLAY ACTION IN THE SUGGESTIONS. Passing stays first: at most ONE run play, never in slot 1 (except DIVE at 1 yard or less to go). 2 or less to go, or goal to go inside the 5: DIVE or TOSS (they alternate with my run count G.nrun, so it is no tell). 2nd or 3rd and 7 or more: DRAW in slot 3. A play-action pass takes slot 2 on 1st and 10 or 2nd and 3 or less when I have run SUG_PA_RUNS times or more this game. Found by the play's run.k and pa field, never by name; a book without them just gets the passes. No random numbers. */
@@ -135,7 +133,7 @@ function sugExtra(book,s,out){
  else if((s.down===2||s.down===3)&&s.need>=7){run=kind('draw');slot=2;tag='DRAW VS THE PASS RUSH'}
  if(run){run.tag=tag;run.mk=RUN_MK[run.p.run.k]||'';if(slot===0)list.unshift(run);else if(list.length>=3)list[2]=run;else list.push(run)}
  if((G.nrun|0)>=SUG_PA_RUNS&&((s.down===1&&s.need>=10)||(s.down===2&&s.need<=3))&&list.length>=2&&!(list[1]&&list[1].p.run)){
-  const pa=book.map((p,i)=>p.pa?({p,i,...sugScore(p,s,sugJit(i))}):null).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i)[0];
+  const pa=book.map((p,i)=>p.pa&&!p.qp?({p,i,...sugScore(p,s,sugJit(i))}):null).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i)[0];
   if(pa&&!list.some(c=>c.i===pa.i)){pa.tag='PLAY ACTION AFTER THE RUNS';pa.mk='FAKE + '+sugMake(pa.f);list[1]=pa}}
  return list.slice(0,3)}
 const sugPl=(n,t)=>n>1?(t==='hitch'?'HITCHES':t==='go'?'GOES':t.toUpperCase()+'S'):t.toUpperCase();

@@ -179,6 +179,8 @@
 #app .pos .pxt{padding:0 var(--s3) var(--s3)}
 #app .pos .pb{position:relative;height:104px}
 #app .pos .pb canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+/* v5.05 (#222): a team colour as text: the ink for this theme (hb.js tkS sets both; the light block in css-light.css picks --tkl) */
+.tkc{color:var(--tkon,var(--tkd))!important}
 #app .pos .pn{font-size:var(--t2);line-height:1.35;margin-top:var(--s1);overflow-wrap:anywhere}
 #app .pos .pr{font-size:var(--t0);color:var(--c-pr);margin:0}
 #app .pos .pq{font-size:var(--t0);color:var(--c-lab);margin:0}
