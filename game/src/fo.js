@@ -71,7 +71,7 @@ function foHomeHtml(){FO.reg.home={a:{kind:'cl',u:()=>foHomeU()[0]},b:{kind:'cl'
 /* ----- NEXT GAME: my team and the next opponent in the picture; in a league each half opens the sheet ----- */
 function foHub(o,L){
  if(L){const t=L.teams[L.me],ot=L.teams[o.id],away=o.home===false;try{foDressT(t,away);foDressT(ot,!away)}catch(e){}   /* v3.37: the picture and the labels follow the schedule (home or away) */
-  return foHtml('next',{kind:'lg',t,away,name:t.name,role:'YOU',who:'YOUR TEAM.',sub:L.name+' · '+hbRec(L.rec[L.me])},{kind:'lg',t:ot,away:!away,name:o.name,role:hbRec(L.rec[o.id]),who:'OPPONENT.',sub:L.name+' · '+hbRec(L.rec[o.id])},true)}
+  return foHtml('next',{kind:'lg',t,away,name:t.name,role:'YOU',who:'YOUR TEAM.',sub:L.name+' · '+hbRecP(L,L.me,L.rec[L.me],poMine())},{kind:'lg',t:ot,away:!away,name:o.name,role:hbRecP(L,o.id,L.rec[o.id],poMine()),who:'OPPONENT.',sub:L.name+' · '+hbRecP(L,o.id,L.rec[o.id],poMine())},true)}
  return foHtml('next',{kind:'cl',name:S.name,role:'YOU',u:()=>hbUni('me',o)||defaultUni(myC())},{kind:'cl',name:o.name,role:'OPPONENT',u:()=>hbUni('op',o)||defaultUni(o.cobj,true)},false)}
 /* ----- the sheet ----- */
 const FO_FOC='button,input,[tabindex]:not([tabindex="-1"])';
@@ -132,6 +132,6 @@ function foSimShow(o,win,tie,mp,op,cr,lbl){
  <div class="fscs">${card(t,S.name,mp,win)}${card(ot,o.name,op,!win&&!tie)}</div>
  <div class="fop fosim" data-fo="sim" data-nb="1" aria-hidden="true"><canvas></canvas></div>
  ${(awNoteGame(o,mp,op,win,tie,''),awPostHtml(''))}
- <ul class="fres"><li><b>${sc(`RECORD`)}</b> ${hbRec(r)}</li>${po?`<li><b>${sc(`PLAYOFFS`)}</b> ${sc(`${win?'WON':'LOST'} ${lbl} ${mp}-${op}`)}</li>`:''}${place?`<li><b>${sc(`PLACE`)}</b> ${sc(place)}</li>`:''}<li><b>${sc(`CREDITS`)}</b> +${cr}</li></ul>
+ <ul class="fres"><li><b>${sc(`RECORD`)}</b> ${hbRecP(L,L.me,r,po)}</li>${po?`<li><b>${sc(`PLAYOFFS`)}</b> ${sc(`${win?'WON':'LOST'} ${lbl} ${mp}-${op}`)}</li>`:''}${place?`<li><b>${sc(`PLACE`)}</b> ${sc(place)}</li>`:''}<li><b>${sc(`CREDITS`)}</b> +${cr}</li></ul>
  <div class="row">${awOn()?'<button class="btn alt" data-aws="game">SHARE</button>':''}<button class="btn" id="bPostGo">${S.over?'CONTINUE':'NEXT GAME'}</button></div></div>`;
  $('bPostGo').onclick=()=>{if(S.over)showSeasonEnd();else renderHub()};show('post');foPaintAll($('post'))}

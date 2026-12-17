@@ -43,6 +43,7 @@ const SCREENS=[
  ['look-tab','coach','dark',LG+'pp.hmPlay(window.__id);pp.openLook()'],
  ['designer','coach','dark',LG+'pp.hmPlay(window.__id);pp.openDesigner()'],
  ['tutorial','casual','dark','pp.tutGo()'],
+ ['ranked','standard','dark',`localStorage.setItem('pixelPigskin.ranked',JSON.stringify({v:1,r:437,hist:[{me:24,op:10,lv:4.1,d:29,r:437,pl:0},{me:7,op:13,lv:4.3,d:-8,r:408,pl:0},{me:21,op:20,lv:2,d:null,r:205,pl:1}]}));pp.RKD.st=null;pp.rkOpen()`],   /* v5.14 (#245) */
  ...[['navy',{c:'#14213d',d:'#5a1010'}],['redgreen',{c:'#d00000',d:'#00a000'}]].flatMap(([n,tc])=>{const on=`localStorage.setItem('pixelPigskin.teamcol','{"v":1,"on":1}');pp.TM.over=${JSON.stringify(tc)};`;return[['tm-'+n+'-home','coach','dark',LG+on+'pp.saveNow();pp.ttlShow(true)'],['tm-'+n+'-hub','coach','dark',LG+on+'pp.hmPlay(window.__id)'],['tm-'+n+'-presnap','coach','dark',on+GAME]]}),   /* v5.10 (#225 B): TEAM COLORS with two sample teams, HOME, hub and game, 844 dark only */
 ];
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--font-render-hinting=none','--disable-gpu']});const res=[],t0=Date.now();

@@ -1,7 +1,7 @@
 const make=require('./glenv.js');
 let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FAIL',m)}else console.log('ok',m)};
 const e=make();const {w,pp,$,errs,finish}=e;const D=w.document;const ls=w.localStorage;
-const snap=()=>{const o={};for(let i=0;i<ls.length;i++){const k=ls.key(i);if(k!=='pixelPigskin.exh'&&k!=='pixelPigskin.hints'&&!/^pixelPigskin\.(pcs|pdn|pdq|pdnote|pdcfg|rateask|usg|errs|rpn|rpdue)$/.test(k))o[k]=k==='pixelPigskin.idx'?JSON.stringify(JSON.parse(ls.getItem(k)).map(e=>Object.assign({},e,{upd:0}))):ls.getItem(k)}return JSON.stringify(o)};const dif=(a,b)=>{a=JSON.parse(a);b=JSON.parse(b);return Object.keys(Object.assign({},a,b)).filter(k=>a[k]!==b[k])};
+const snap=()=>{const o={};for(let i=0;i<ls.length;i++){const k=ls.key(i);if(k!=='pixelPigskin.exh'&&k!=='pixelPigskin.hints'&&!/^pixelPigskin\.(pcs|pdn|pdq|pdnote|pdcfg|rateask|usg|errs|rpn|rpdue|speed)$/.test(k))   /* v5.14 (#245): choosing a QUICK PLAY level sets the game speed (a device setting, by design) */o[k]=k==='pixelPigskin.idx'?JSON.stringify(JSON.parse(ls.getItem(k)).map(e=>Object.assign({},e,{upd:0}))):ls.getItem(k)}return JSON.stringify(o)};const dif=(a,b)=>{a=JSON.parse(a);b=JSON.parse(b);return Object.keys(Object.assign({},a,b)).filter(k=>a[k]!==b[k])};
 const tab=t=>{pp.openMenu();if(t==='ex'){pp.hmOpen('ex');const m=D.querySelector('[data-xh=more]');if(m&&m.getAttribute('aria-expanded')!=='true')m.click()}else D.querySelector('#nav [data-tab='+t+']').click()}; /* v2.53: EXHIBITION is a HOME button / league menu item; the tab keys are gone */
 // a saved league with one game played-ish state
 pp.lgNew(pp.lgMake('REAL','NFL'),3);const id=pp.S().id;pp.S().credits=7;pp.S().r.rb=6;pp.saveNow();

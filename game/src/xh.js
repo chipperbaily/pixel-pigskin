@@ -97,7 +97,7 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest&&e.target.closes
  else if(v[0]==='q'){XH.q=+v.slice(1);xhSave()}
  else if(v[0]==='s'&&v.length>1){XH.site=v==='strue'?true:v==='sfalse'?false:null;xhSave()}
  else if(v==='dd-1'||v==='dd1'){XH.dd=clamp((XH.dd||0)+ +v.slice(2),-5,5);xhSave()}
- else if(v[0]==='d'&&v[1]==='l'){XH.diff=clamp(XH.diff+ +v.slice(2),1,10);xhSave()}
+ else if(v[0]==='d'&&v[1]==='l'){XH.diff=clamp(XH.diff+ +v.slice(2),1,10);spdLevel(XH.diff);xhSave()}
  if(v==='reroll'){XH.me=null;XH.opp=null}
  renderHome()});
 $('menu').addEventListener('change',e=>{const el=e.target;

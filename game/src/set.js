@@ -25,7 +25,7 @@ const SET_ENC={
    if(e.old){let o=null;try{o=localStorage.getItem(e.old)}catch(x){}if(o==='0')return 0}return e.def},
   put:v=>String(Math.max(0,Math.min(100,Math.round(+v||0))))},
  /* GAME SPEED {v:2,n:1..10}; the v1 words still read */
- speed:{get:(r,e)=>{try{const o=JSON.parse(r||'null');if(o&&o.v===2&&Number.isInteger(o.n)&&o.n>=1&&o.n<=10)return o.n;
+ speed:{get:(r,e)=>{try{const o=JSON.parse(r||'null');if(o&&o.v===2&&typeof o.n==='number'&&isFinite(o.n)&&o.n>=1&&o.n<=10)return Math.round(o.n*10)/10;   /* v5.14 (#245): one decimal (the level curve: 3.0, 3.4 ... 5.0) */
    if(o&&o.v===1&&typeof o.s==='string'&&Object.prototype.hasOwnProperty.call(SET_SPD_OLD,o.s))return SET_SPD_OLD[o.s]}catch(x){}return e.def},
   put:n=>JSON.stringify({v:2,n})},
  /* FIELD LOOK {v:2,look,mid,ez,wx}; a v1 look keeps its exact look (and is written back as v2 by hp.js) */
@@ -44,6 +44,7 @@ const SET_REG=[
  {id:'style',key:'pixelPigskin.style',label:'PLAY STYLE',cat:'play',order:1,type:'choice',opts:['casual','standard','coach'],def:'casual',enc:'style',kind:'device',row:()=>styRow(),note:'CASUAL / STANDARD / COACH: how much the game shows (sy.js).'},
  {id:'speed',key:'pixelPigskin.speed',label:'GAME SPEED',cat:'play',order:2,type:'slider',opts:[1,10],def:3,enc:'speed',kind:'device',row:()=>spdRow()},
  {id:'kicks',key:'pixelPigskin.kicks',label:'KICKS',cat:'play',order:3,type:'choice',opts:['AIM','AUTO'],def:'AIM',enc:'str',kind:'device',row:()=>kkRow()},
+ {id:'porec',key:'pixelPigskin.porec',label:'PLAYOFFS IN RECORD',cat:'play',order:4.5,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>prRow(),note:'v5.13 (#232): OFF shows the playoff record next to the season record; ON adds it in. Display only (hb.js hbRecP).'},
  {id:'autoup',key:'pixelPigskin.autoup',label:'UPGRADES',cat:'play',order:4,type:'choice',opts:['MANUAL','AUTO'],def:'MANUAL',enc:'str',kind:'device',row:()=>uaRow()},
  {id:'timeouts',key:'pixelPigskin.timeouts',label:'TIMEOUTS',cat:'play',order:5,type:'toggle',def:1,enc:'on1',kind:'device',cas:'to',row:()=>v24Row('to')},
  {id:'detail',key:'pixelPigskin.detail',label:'PLAY DETAIL',cat:'play',order:6,type:'toggle',def:1,enc:'on1',kind:'device',cas:'dt',row:()=>dtRow()},

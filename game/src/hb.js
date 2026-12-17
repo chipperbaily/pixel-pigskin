@@ -8,6 +8,12 @@ const hbBuy=()=>{const o=hbRo(),ok=(v,u)=>v<10&&S.credits>=upCost(v,u);return RK
 /* v2.94: one line on the first hub screen after the offseason that gave an older league the new upgrade rules (S.upw is set before that offseason and cleared here) */
 const pbNoteHub=()=>{const n=PBK.tidyN|0;if(n>0){PBK.tidyN=0;return`<p class="sm" id="pbnote">${sc('PLAYBOOK TIDIED: '+n+' OLD PLAY'+(n===1?'':'S')+' REMOVED')}</p>`}return''};
 const upNoteHub=()=>{if(S.upw&&S.std&&S.std.rules&&S.std.rules.up){S.upw=0;try{save()}catch(e){}return`<p class="sm" id="upnote">Upgrades now cost more, go higher, and other teams improve too.</p>`}return''};
+/* v5.13 (#232) PLAYOFFS IN RECORD (SETTINGS > GAME, this device, default OFF). A team's playoff games come from the results the league already keeps (L.poRes: rounds of [home, away, home score, away score]).
+   OFF: the season record, then ' · PLAYOFFS w-l' once the playoffs are on (0-0 before the first game); ON: the two added together. Standings and seeding never change (they read L.rec). */
+const poRecOn=()=>{try{return !!setGet('porec')}catch(e){return false}};
+const poRecOf=(L,id)=>{try{const R=L&&L.poRes;if(!R||!R.length)return null;const p={w:0,l:0,t:0};let n=0;for(const q of R)for(const g of(q.games||[])){const a=g[0],b=g[1];if(a!==id&&b!==id)continue;n++;const m=a===id?g[2]:g[3],o=a===id?g[3]:g[2];if(m>o)p.w++;else if(m<o)p.l++;else p.t++}return n?p:null}catch(e){return null}};
+const poMine=s=>{try{s=s||S;return !!(s&&s.std&&s.phase&&s.phase!=='reg'&&s.over!=='missed')}catch(e){return false}};   /* my team is in the playoffs (a Standard / FULL league) */
+const hbRecP=(L,id,r,inPo)=>{try{if(!L||!r)return hbRec(r);const p=poRecOf(L,id);if(poRecOn())return hbRec(p?{w:r.w+p.w,l:r.l+p.l,t:(r.t||0)+p.t}:r);return hbRec(r)+(p||inPo?' · PLAYOFFS '+hbRec(p||{w:0,l:0,t:0}):'')}catch(e){return hbRec(r)}};
 const hbRec=x=>{const y=x;   /* v3.37: the regular-season record only; playoff games are shown on their own line */
 return y.w+'-'+y.l+(y.t?'-'+y.t:'')};   /* v2.91: a league team's x = the record with its playoff games (std.js stdView); a classic record has no x */
 function hbNext(){
@@ -40,7 +46,7 @@ function hbHub(){try{autoUpSpend()}catch(e){}   /* v3.41: UPGRADES AUTO (a setti
  const sub=L?`${L.name} - SEASON ${S.season}${S.champs?' - TITLES '+S.champs:''}`:`SEASON ${S.season}${S.champs?' - TITLES '+S.champs:''}`;
  const rank=L&&!po&&S.week?' · '+lgRank(L.me)+' IN '+lgGrp(L,L.teams[L.me]):'';
  const label=L?lgLabel():nextLabel();
- const kind=L?(po?(cf.id==='COL'||cf.one?'PLAYOFF':L.teams[o.id].conf===L.teams[L.me].conf?'CONFERENCE':'INTERCONFERENCE'):lgKind(L.me,o.id)):'',oRec=L?`${po?'SEED '+L.seed[o.id]+' - ':''}${hbRec(L.rec[o.id])}`:'';
+ const kind=L?(po?(cf.id==='COL'||cf.one?'PLAYOFF':L.teams[o.id].conf===L.teams[L.me].conf?'CONFERENCE':'INTERCONFERENCE'):lgKind(L.me,o.id)):'',oRec=L?`${po?'SEED '+L.seed[o.id]+' - ':''}${hbRecP(L,o.id,L.rec[o.id],!!po&&!!S.std)}`:'';
  const row=(go,name,txt,bdg,good)=>`<button type="button" class="btn alt hbli" data-go="${go}"><span class="hbln"><b>${name}</b><small>${sc(`${txt}`)}</small></span>${bdg?`<i class="hbbd${good?' good':''}">${bdg}</i>`:''}<span class="hbgo" aria-hidden="true">&gt;</span></button>`;
  const hurt=S.std?rrInjLine():'',nOut=S.std&&rrMine()?rrMine().ro.filter(p=>p.ou>0).length:0;
  const todo=[...(upAuto()?[]:[row('up','UPGRADES',`${S.credits} CREDITS TO SPEND`,n?String(n):'',1)]),...(S.std?[row('ros','ROSTER',nOut?'PLAYERS HURT':'AGE, RATING, POTENTIAL AND CAREER',nOut?nOut+' OUT':'')]:[]),...(!styShows('pbtodo')?[]:[row('book','PLAYBOOK','DESIGN YOUR PLAYS')])];   /* v2.45: a Standard league has a ROSTER; a hurt starter shows as a badge */
@@ -49,7 +55,7 @@ function hbHub(){try{autoUpSpend()}catch(e){}   /* v3.41: UPGRADES AUTO (a setti
  if(styShows('simpleHub'))return hbHubCas(L,o,r,mc,sub,label,kind,oRec,rank,todo,dv);   /* v4.58 (#136): CASUAL's GAME tab */
  return`<div class="hbh" style="border-color:${mc}"><div style="text-align:left"><div class="hbt tkc" style="${tkS(mc)}">${hmEsc(S.name)}</div><div class="sm">${sc(`${hmEsc(sub)}`)}</div></div><div class="hbc"><span class="sm">${sc(`CREDITS`)}</span><b>${S.credits}</b></div></div>
  <div class="hbcols"><div class="hbc1"><div class="card hbn pos">${awRvBanner()}<div class="pst">${sc(`${label} · ${siteTxt(o.home)}${kind?' · '+kind:''}`)}</div>
- ${foHub(o,L)}<div class="pbd">${hbSide('me',(L?lgRkT(L.me):'')+S.name,myC(),'RECORD '+hbRec(r),rank?rank.slice(3):'',hbOff(),S.r.def,hbW(hbOff(),'off'),hbW(S.r.def,'def'))}<div class="pvs" aria-label="versus">VS</div>${hbSide('op',(L?lgRkT(o.id):'')+o.name,o.cobj,L?'RECORD '+oRec:'OPPONENT','',o.off,o.def,hbW(o.off,'off'),hbW(o.def,'def'))}</div>${hbRtInfo()}
+ ${foHub(o,L)}<div class="pbd">${hbSide('me',(L?lgRkT(L.me):'')+S.name,myC(),'RECORD '+(L?hbRecP(L,L.me,r,poMine()):hbRec(r)),rank?rank.slice(3):'',hbOff(),S.r.def,hbW(hbOff(),'off'),hbW(S.r.def,'def'))}<div class="pvs" aria-label="versus">VS</div>${hbSide('op',(L?lgRkT(o.id):'')+o.name,o.cobj,L?'RECORD '+oRec:'OPPONENT','',o.off,o.def,hbW(o.off,'off'),hbW(o.def,'def'))}</div>${hbRtInfo()}
  <div class="pxt">${persHubOK()?`<div class="row" style="margin-top:.9em">${persBtn('cl')}</div>${scoutHtml(persRec(persCur('cl')))}`:scoutHtml(L||S.std?styTeam(o.id,1):null)}
  ${S.std?stdOppLine(o):''}${dsHubLine(o)}${hurt?`<div class="sm hbinj">${sc(hurt)}</div>`:''}
  <div class="row lvrow"><button type="button" class="btn xs alt lvgo" data-lvgo="1">Level: ${hmEsc(lvNext())}</button></div><p style="margin-top:.6em">${sc(`${S.last&&!/^SEASON \d+ · NO AGING/.test(S.last)?'LAST: '+S.last:S.last?'':'FIRST GAME OF THE SEASON'}`)}</p>${upNoteHub()}${styUpNote()}${pbNoteHub()}</div></div>
@@ -64,7 +70,7 @@ function hbHubCas(L,o,r,mc,sub,label,kind,oRec,rank,todo,dv){
  const news=[awRvBanner(),S.last&&!/^SEASON \d+ · NO AGING/.test(S.last)?`<p>${sc('LAST: '+S.last)}</p>`:'',styUpNote(),gsLine2()].filter(Boolean).join('');
  return`<div class="hbh" style="border-color:${mc}"><div style="text-align:left"><div class="hbt tkc" style="${tkS(mc)}">${hmEsc(S.name)}</div><div class="sm">${sc(`${hmEsc(sub)}`)}</div></div></div>
  <div class="hbcols"><div class="hbc1"><div class="card hbn pos hbcas"><div class="pst">${sc(`${label} · ${siteTxt(o.home)}`)}</div>
- ${foHub(o,L)}<div class="pbd">${side('pm',S.name,myC(),'RECORD '+hbRec(r))}<div class="pvs" aria-label="versus">VS</div>${side('po',o.name,o.cobj,L?'RECORD '+oRec:'OPPONENT')}</div>
+ ${foHub(o,L)}<div class="pbd">${side('pm',S.name,myC(),'RECORD '+(L?hbRecP(L,L.me,r,poMine()):hbRec(r)))}<div class="pvs" aria-label="versus">VS</div>${side('po',o.name,o.cobj,L?'RECORD '+oRec:'OPPONENT')}</div>
  <p class="hbml">${hbMatchLine(o)}</p>
  ${news?`<details class="hbnews"><summary>Season news</summary>${news}</details>`:''}</div>
  ${S.lnk?lnPanel():''}</div><div class="hbc2"><div class="card hbw"><h3>TO DO</h3><div class="hbtd">${todo.join('')}</div></div>${dv}</div></div>
@@ -114,7 +120,7 @@ $('gset').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   else if(a==='upg'||a==='upgyes'||a==='upgno')xoUpTap(a);   /* v2.60: UPGRADE TO FULL */
   return}
  else if(d.ln){lnHubClick(d.ln)}
- else if(d.dl){S.diff=clamp(DIFF0()+ +d.dl,1,10);save();lnXMark(S);openSet()}
+ else if(d.dl){S.diff=clamp(DIFF0()+ +d.dl,1,10);spdLevel(S.diff);save();lnXMark(S);openSet()}
  else if(d.dd){S.dd=clamp(DD()+ +d.dd,-5,5);save();lnXMark(S);openSet()}  /* v2.66: the DEFENSE dial */
  else if(d.dir!=null){S.flip=d.dir==='1';save();lnXMark(S);openSet()}
  else if(d.q){S.qLen=+d.q;save();lnXMark(S);openSet()}

@@ -93,6 +93,6 @@ function fgPost(){if(!G||G.exh||G.tut||OL.on||G.online||!S||S.sbx)return'';if(G.
  return''}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-fg]');if(!b)return;tuSet(FGQ_KEY);
  if(S){S.adj=S.adj||{};lvAdjAnswer(S.adj,b.dataset.fg==='keep',S.season|0)}
- if(b.dataset.fg==='up'&&S){S.diff=clamp(Math.round(S.diff||5)+1,1,10)}if(b.dataset.fg==='down'&&S){S.diff=clamp(Math.round(S.diff||5)-1,1,10)}if(S)save();const q=document.getElementById('fgq');if(q)q.remove()}catch(x){}});
+ if(b.dataset.fg==='up'&&S){S.diff=clamp(Math.round(S.diff||5)+1,1,10);spdLevel(S.diff)}if(b.dataset.fg==='down'&&S){S.diff=clamp(Math.round(S.diff||5)-1,1,10);spdLevel(S.diff)}if(S)save();const q=document.getElementById('fgq');if(q)q.remove()}catch(x){}});
 /* v3.71: "Level: PRO" on the GAME card opens SETTINGS on the league tab, where the level row is */
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lvgo]');if(!b)return;hsSetTab('lg')}catch(x){}});

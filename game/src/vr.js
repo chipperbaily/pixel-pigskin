@@ -51,6 +51,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.14',['New: RANKED (on HOME). Play the bot matched to your rating, climb from COPPER to HALL OF FAME. Your first game places you.','The game speed now follows the level you choose (3.0 at level 1 up to 5.0 at level 6 and up); you can still change it in SETTINGS.']],
+  ['5.13',['Your playoff record now shows during the playoffs (12-5 · PLAYOFFS 1-0). New setting PLAYOFFS IN RECORD (SETTINGS > GAME) adds it into one record instead.']],
   ['5.12',['Aim past the sideline to throw the ball away: the circle turns grey with THROW AWAY and the pass falls incomplete. The circle and the throw now always agree at the sideline.','A scrambling QB steers like any runner.']],
   ['5.11',['Fixed: after a QB scramble, later runners could only drift one way and could not be steered. Every play now starts with clean controls.','The HUT call before the snap is off for now.']],
   ['5.10',['New: TEAM COLORS (SETTINGS > SCREEN). Turn it on and the header, main buttons, selected tab and scoreboard stripe take your team\'s colors, on any theme.']],

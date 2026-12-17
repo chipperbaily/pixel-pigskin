@@ -48,17 +48,21 @@ function dcallSync(){try{const m=cdMode();document.querySelectorAll('.cdw [data-
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-dcall]');if(b&&S){const v=b.dataset.dcall;S.dcall=v==='RANDOM'||v==='KEEP'?v:'SUGGESTED';save();dcallSync()}}catch(x){}});
 function dfxSync(){try{const adv=!!S&&S.dfx==='advanced';document.querySelectorAll('.dfxw [data-dfx],.dfxs [data-dfx]').forEach(b=>{const v=(b.dataset.dfx==='advanced')===adv;b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-dfx]');if(b&&S){S.dfx=b.dataset.dfx==='advanced'?'advanced':'basic';save();dfxSync();dfxApply()}}catch(x){}});
-function gameSpeed(){if(!spdLoaded)spdLoad();return SPD_MUL[spdN-1]||SPD_MUL[SPD_DEF-1]}
+function spdMulAt(n){n=clamp(+n||SPD_DEF,1,SPD_N);const i=Math.floor(n),f=n-i;return i>=SPD_N?SPD_MUL[SPD_N-1]:SPD_MUL[i-1]+(SPD_MUL[i]-SPD_MUL[i-1])*f}   /* v5.14 (#245): a speed with a decimal sits between its two steps */
+function gameSpeed(){if(!spdLoaded)spdLoad();return spdMulAt(spdN)||SPD_MUL[SPD_DEF-1]}
+/* v5.14 (#245, owner): the game speed follows the LEVEL: 3.0 at level 1, +0.4 a level, 5.0 at level 6 and up. Choosing a level sets it (the slider still changes it afterwards) */
+const spdOfLevel=l=>Math.round(clamp(3+.4*((+l||1)-1),3,5)*10)/10;
+function spdLevel(l){try{spdSet(spdOfLevel(l))}catch(e){}}
 function spdName(){if(!spdLoaded)spdLoad();return spdN+' OF '+SPD_N}
 /* one builder for every settings row (v1.83: GAME SPEED and CALL YOUR DEFENSE share it) and one SETTINGS group for every place they show */
 /* v2.71 B2: a choice row = the label in a left column and the controls in a right column that starts at the same x on every row; a long label wraps to two lines; a control that does not fit goes under its label, left-aligned. cls 'g2' = the controls as a 2 x 2 block. */
 const crow=(label,ctl,cls)=>`<div class="row crow${cls?' '+cls:''}"><span class="sm">${sc(`${label}`)}</span><div class="cc">${ctl}</div></div>`;
 function stRow(cls,label,btns,note){return`<div class="stw ${cls}">${crow(label,btns)}<div class="sm spdn">${sc(`${note}`)}</div></div>`}
 function spdRow(){if(!spdLoaded)spdLoad();
- return stRow('spdw','GAME SPEED',`<span class="spdc"><span class="spde">SLOWER</span><input class="spdr" type="range" min="1" max="${SPD_N}" step="1" value="${spdN}" data-spd aria-label="Game speed, 1 slowest to ${SPD_N} fastest" aria-valuetext="${spdN} of ${SPD_N}"><span class="spde">FASTER</span><span class="spdv" aria-hidden="true">${spdN}</span></span>`,'Slowest is 1. Fastest is 10, the original speed. The game clock follows the speed, so slower also makes each quarter take longer in real time.')}
+ return stRow('spdw','GAME SPEED',`<span class="spdc"><span class="spde">SLOWER</span><input class="spdr" type="range" min="1" max="${SPD_N}" step="0.1" value="${spdN}" data-spd aria-label="Game speed, 1 slowest to ${SPD_N} fastest" aria-valuetext="${spdN} of ${SPD_N}"><span class="spde">FASTER</span><span class="spdv" aria-hidden="true">${spdN}</span></span>`,'Slowest is 1. Fastest is 10, the original speed. The game clock follows the speed, so slower also makes each quarter take longer in real time.')}
 /* every row on the page follows the current choice, in place (keyboard focus stays on the slider) */
 function spdSync(){try{document.querySelectorAll('.spdw .spdr').forEach(r=>{if(+r.value!==spdN)r.value=spdN;r.setAttribute('aria-valuetext',spdN+' of '+SPD_N)});document.querySelectorAll('.spdw .spdv').forEach(v=>{v.textContent=spdN})}catch(e){}}
-function spdSet(n){n=+n;if(!Number.isInteger(n)||n<1||n>SPD_N)return;if(!spdLoaded)spdLoad();spdN=n;
+function spdSet(n){n=Math.round(+n*10)/10;if(!isFinite(n)||n<1||n>SPD_N)return;if(!spdLoaded)spdLoad();spdN=n;
  ssv('speed',n); /* blocked or full: the choice still holds for this session (set.js), no error */
  spdSync()}
 document.addEventListener('input',e=>{try{const r=e.target&&e.target.closest&&e.target.closest('.spdr');if(r)spdSet(r.value)}catch(x){}});
@@ -197,6 +201,11 @@ function thRedraw(){try{fpalSync()}catch(e){}try{tmSync()}catch(e){}try{const s=
 function thSet(v){try{if(window.ppTheme)window.ppTheme.set(v)}catch(e){}thRedraw()}
 window.__ppThemeChanged=thRedraw;
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-th]');if(b)thSet(b.dataset.th)}catch(x){}});
+/* v5.13 (#232): PLAYOFFS IN RECORD, OFF / ON */
+function prRow(){const on=poRecOn();
+ return stRow('prw','PLAYOFFS IN RECORD',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-prc="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Off: your playoff record shows next to the season record (12-5 · PLAYOFFS 1-0). On: playoff wins and losses are added to it (13-5). Standings and seeding always use the regular season.')}
+function prSet(v){ssv('porec',v?1:0);try{HS_C&&Object.keys(HS_C).forEach(k=>delete HS_C[k])}catch(e){}try{shDraw()}catch(e){}try{document.querySelectorAll('.prw [data-prc]').forEach(b=>{const s=b.dataset.prc==='1'===!!v;b.classList.toggle('alt',!s);b.classList.toggle('sel',s);b.setAttribute('aria-pressed',s?'true':'false')})}catch(e){}}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-prc]');if(b)prSet(b.dataset.prc==='1')}catch(x){}});
 /* v5.10 (#225 B): TEAM COLORS, ON / OFF (hs.js tmSync does the work) */
 function tmRow(){const on=tmIsOn();
  return stRow('tmw','TEAM COLORS',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-tmc="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'When on, the header, the main buttons, the selected tab and the scoreboard stripe take your team\'s colors, on top of any theme. A color that would be hard to read is adjusted. Takes effect at once.')}

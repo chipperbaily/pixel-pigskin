@@ -26,7 +26,7 @@ function glBuild(){
  let wk;if(S.phase==='reg')wk=(S.week|0)+1;else wk=-(((S.lg?S.lg.po&&S.lg.po.round:S.round)|0)+1);
  const opp=S.lg?(G.opp&&G.opp.id!=null?G.opp.id:-1):String(G.opp&&G.opp.name||'');
  if(!spdLoaded)spdLoad();
- const sp=SPD_STEP[spdN-1]|0;
+ const sp=SPD_STEP[Math.round(spdN)-1]|0;
  return[S.season|0,wk,opp,G.home===true?1:G.home===false?0:2,n(G.me),n(G.op),G.ot?1:0,DIFF(),sp,dcIsOn()?1:0,
   n(st.fdn),n(st.to),n(st.sacks),n(st.comp),n(st.att),n(st.pyd),n(st.ptd),n(st.ints),
   ratt,n(st.ryd),n(st.rtd),n(st.fg&&st.fg[0]),n(st.fg&&st.fg[1]),
