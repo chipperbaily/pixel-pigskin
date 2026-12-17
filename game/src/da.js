@@ -32,7 +32,7 @@ function daRow(){
  if(DA.st===1){
   const clr=DA.clr;
   return`<div class="daw dask" role="group" aria-label="Delete my account">
-<p class="sm"><b>${sc('DELETE MY ACCOUNT?')}</b> ${sc('This deletes what your account keeps online: your account playbook, the leagues you run on your own, the league copies with codes made here, and the reports and play data you sent. In a league with friends only your team is removed; the league stays for them. Then you are signed out. This cannot be undone.')}</p>
+<p class="sm"><b>${sc('DELETE MY ACCOUNT?')}</b> ${sc('This deletes what your account keeps online: your account playbook, your friends list and ranked rating online, the leagues you run on your own, the league copies with codes made here, and the reports and play data you sent. In a league with friends only your team is removed; the league stays for them. Then you are signed out. This cannot be undone.')}</p>
 <div class="row"><button class="btn xs ${clr?'on':'alt'}" data-da="clr" aria-pressed="${clr}">${sc('ALSO CLEAR THIS PHONE')}: ${clr?'ON':'OFF'}</button></div>
 <p class="sm">${sc(clr?'Every league, setting and playbook on this phone is erased too.':'The leagues on this phone stay on this phone.')}</p>
 <div class="row"><button class="btn xs dax" data-da="go">${sc('YES, DELETE MY ACCOUNT')}</button><button class="btn xs alt" data-da="no">NO</button></div></div>`}
@@ -93,6 +93,8 @@ async function daDelete(o){
   /* e. what I sent the admin */
   if(em)for(const col of['adminReports','gameRecs']){let l=null;try{l=await ad.listWhere(col,'from',em)}catch(e){r.bad++}
    if(l)for(const d of l)await daTry(r,()=>ad.del(col+'/'+d.id))}
+  /* v5.16 (#248): friends: invites, requests, both sides of each friendship, the friend code, the profile */
+  say('DELETING: FRIENDS...');try{await fdWipe(ad,uid,r)}catch(e){r.bad++}
   /* the phone: linked leagues become local leagues (or everything goes, with ALSO CLEAR THIS PHONE) */
   try{lnUnwatch()}catch(e){}
   let wasOpen=false;if(!o.clear){for(const s of local){try{DA_IO.local(s);DA_IO.write(s)}catch(e){}}try{if(S&&S.lnk){S=null;wasOpen=true}}catch(e){}}

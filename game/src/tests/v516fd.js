@@ -1,0 +1,93 @@
+/* v5.16 (#248) RANKED v2 FRIENDS, against the in-memory cloud with a JS copy of the friends rules (tests/fd/fdstore.js): sign-in needed, "coming soon"
+   when the rules refuse, nickname and code, request, accept, both lists sorted by rating, the HOME dot, invite (popup, HOME card, JOIN fills the room code),
+   invite expiry, rating sync (more games wins; the rules refuse +60, g +2, placement 400), ranked results queued for gameStats, remove, delete my account.
+   usage: node v516fd.js [index.html] */
+const path=require('path'),make=require('./glenv.js'),FS=require('./fd/fdstore.js');
+let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
+const W=ms=>new Promise(r=>setTimeout(r,ms));
+const IDX=process.argv[2]||'/home/claude/pp/index.html';
+const st=FS.createStore();
+function game(uid,email,ranked){const g=make({index:IDX,fresh:true,pre:w=>{w.__TITLE=1;w.__RKQTEST=1;if(ranked)w.localStorage.setItem('pixelPigskin.ranked',JSON.stringify(ranked))}});
+ g.uid=uid;g.ready=W(5).then(()=>{if(uid)g.pp.LN.test={ad:FS.adapter(st,uid),uid,email}});return g}
+async function gm(...a){const g=game(...a);await g.ready;return g}
+const txt=(g,id)=>{const e=g.$(id);return e?e.textContent:''};
+const on=(g,id)=>{const e=g.$(id);return!!(e&&e.classList.contains('on'))};
+async function settle(g){for(let i=0;i<100;i++){await W(10);if(!g.pp.FD.busy)break}await W(20)}
+const clickFd=(g,a,u)=>{const b=[...g.w.document.querySelectorAll('[data-fd="'+a+'"]')].find(x=>!u||x.dataset.u===u);if(b)b.click();return!!b};
+(async()=>{
+ /* 1. not signed in */
+ const N=game(null,null);await W(5);if(N.errs.length)console.log('ERRS',N.errs.slice(0,3));await N.pp.fdOpen();await settle(N);
+ ok(on(N,'fd')&&/GOOGLE SIGN-IN/i.test(txt(N,'fd')),'not signed in: FRIENDS says friends need a Google sign-in, with SIGN IN WITH GOOGLE');
+ const a0=N.pp.rkApply(14,7,'game');ok(a0&&a0.pl&&N.pp.rkLoad().g===1,'not signed in: a ranked result still counts on the phone (placed '+a0.r1+', 1 game)');
+ /* 2. the rules not published: every read refused */
+ const P=await gm('uidPPPPPPPPPPPPPPPP9','p@example.com');P.pp.LN.test.ad=Object.assign({},P.pp.LN.test.ad,{get:async()=>{throw Object.assign(new Error('x'),{code:'permission-denied'})}});
+ await P.pp.fdOpen();await settle(P);ok(/FRIENDS ARE COMING SOON/i.test(txt(P,'fd')),'rules not published: FRIENDS ARE COMING SOON');
+ /* 3. A: signed in, a phone rating of 437 after 3 games; picks a nickname */
+ const A=await gm('uidAliceAAAAAAAAAAAA1','alice@example.com',{v:1,r:437,hist:[{me:21,op:7},{me:14,op:10},{me:7,op:3}]});
+ const sent=[];A.pp.FD_IO.send=async(id,doc)=>{sent.push(doc)};
+ await A.pp.fdOpen();await settle(A);ok(/PICK A NICKNAME/i.test(txt(A,'fd')),'first time: PICK A NICKNAME');
+ A.$('fdnk').value='fu ck';clickFd(A,'nk');await settle(A);ok(/another nickname/i.test(txt(A,'fd')),'a blocked word is refused');
+ A.$('fdnk').value='  chip  ';clickFd(A,'nk');await settle(A);
+ const pa=st.docs.get('profiles/'+A.uid);ok(pa&&pa.nick==='CHIP'&&pa.r===437&&pa.g===3&&/^[A-HJKMNP-Z2-9]{6}$/.test(pa.code),'profile made from the phone: CHIP, 437, 3 games, code '+(pa&&pa.code));
+ ok(st.docs.get('friendCodes/'+pa.code).u===A.uid,'the friend code points at A');
+ ok(/CHIP/.test(txt(A,'fd'))&&new RegExp(pa.code).test(txt(A,'fd'))&&/LEADERBOARD/i.test(txt(A,'fd')),'the FRIENDS screen shows nickname, code, leaderboard');
+ /* 4. B: no rating yet, nickname BOB, adds A by code */
+ const B=await gm('uidBobBBBBBBBBBBBBBB2','bob@example.com');await B.pp.fdOpen();await settle(B);B.$('fdnk').value='Bob';clickFd(B,'nk');await settle(B);
+ const pb=st.docs.get('profiles/'+B.uid);ok(pb&&pb.r===0&&pb.g===0,'B before placement: r 0, g 0');
+ B.$('fdin').value=pa.code.toLowerCase();clickFd(B,'add');await settle(B);ok(/SEND A FRIEND REQUEST TO\s*CHIP/i.test(txt(B,'fd')),'ADD FRIEND by code shows the nickname first');
+ B.$('fdin')&&0;await B.pp.fdAddLook('ZZZZZZ');ok(/No player/.test(B.pp.FD.msg),'a code nobody has: "No player has that code."');
+ await B.pp.fdAddLook(pa.code);clickFd(B,'send');await settle(B);ok(st.docs.has('friendReqs/'+B.uid+'_'+A.uid)&&/WAITING FOR\s*CHIP/i.test(txt(B,'fd')),'request sent; B sees WAITING FOR CHIP');
+ ok(!FS.allow(st,'uidCarlCCCCCCCCCCCCC3','get','profiles/'+A.uid,null,pa),'a stranger cannot read A');
+ /* 5. A: the dot on HOME, then ACCEPT */
+ await A.pp.fdPoll();ok(/fddot/.test(A.pp.fdHomeBtn()),'HOME: FRIENDS has a dot for the request');
+ A.w.document.querySelector('[data-fd="home"]').click();await W(20);ok(!!A.w.document.querySelector('#ttl .hsrkw .hsfd'),'HOME shows FRIENDS beside RANKED');
+ await A.pp.fdOpen();await settle(A);ok(/REQUESTS/i.test(txt(A,'fd'))&&/BOB/.test(txt(A,'fd')),'A sees the request from BOB');
+ clickFd(A,'acc',B.uid);await settle(A);
+ ok(st.docs.has('friends/'+A.uid+'/list/'+B.uid)&&st.docs.has('friends/'+B.uid+'/list/'+A.uid)&&!st.docs.has('friendReqs/'+B.uid+'_'+A.uid),'ACCEPT: both sides, the request gone');
+ const la=A.pp.FD.list.map(r=>r.nick).join(',');await B.pp.fdOpen();await settle(B);const lb=B.pp.FD.list.map(r=>r.nick).join(',');
+ ok(la==='CHIP,BOB'&&lb==='CHIP,BOB','both lists show each other, sorted by rating ('+la+' / '+lb+')');
+ ok(/1\s*.*CHIP[\s\S]*GOLD 437/i.test(txt(B,'fd'))&&!!B.w.document.querySelector('#fd .fdme')&&/PLACEMENT/i.test(txt(B,'fd')),'the list: rank number, badge, nickname, rank and rating; me highlighted');
+ /* 6. invite: B plays A */
+ B.pp.FD_IO.create=async()=>{Object.assign(B.pp.OL,{on:true,seat:'h',code:'54321'})};
+ clickFd(B,'play',A.uid);for(let i=0;i<50&&!st.docs.has('invites/'+B.uid+'_'+A.uid);i++)await W(10);
+ const iv=st.docs.get('invites/'+B.uid+'_'+A.uid);ok(iv&&iv.room==='54321'&&iv.n==='BOB'&&iv.expires.toMillis()-Date.now()>9*60e3,'PLAY: a room and an invite for 10 minutes');B.pp.OL.on=false;
+ A.pp.FD.seen={};await A.pp.fdPoll();await W(20);ok(on(A,'fdi')&&/BOB WANTS TO PLAY/i.test(txt(A,'fdi')),'A (on a menu screen) gets the popup: BOB WANTS TO PLAY');
+ ok(/BOB wants to play/.test(A.pp.fdHomeCard())&&/data-fd="join"/.test(A.pp.fdHomeCard()),'and the HOME card while it lasts');
+ let pv=null;A.pp.FD_IO.preview=async()=>{pv=A.$('olin')&&A.$('olin').value};
+ A.w.document.querySelector('#fdi [data-fd="join"]').click();for(let i=0;i<50&&pv==null;i++)await W(10);
+ ok(String(pv).replace(/\D/g,'')==='54321'&&!st.docs.has('invites/'+B.uid+'_'+A.uid),'JOIN: the room code is filled in and the join starts, the invite is gone ('+pv+')');
+ /* popup never over a game */
+ await B.pp.fdOpen();await settle(B);B.pp.FD_IO.create=async()=>{Object.assign(B.pp.OL,{on:true,seat:'h',code:'60606'})};await B.pp.fdInvite(A.uid);B.pp.OL.on=false;
+ A.pp.OL.on=true;A.pp.FD.seen={};try{A.pp.scrOvHide('fdi')}catch(e){}await A.pp.fdPoll();await W(20);ok(!on(A,'fdi'),'no popup during an online game');A.pp.OL.on=false;
+ /* expiry */
+ st.docs.set('invites/'+B.uid+'_'+A.uid,Object.assign({},st.docs.get('invites/'+B.uid+'_'+A.uid),{expires:{toMillis:()=>Date.now()-1000}}));A.pp.FD.invs=[];A.pp.fdCacheSet({iv:[]});
+ await A.pp.fdPoll();ok(A.pp.FD.invs.length===0&&!/wants to play/.test(A.pp.fdHomeCard()),'an expired invite shows nowhere');
+ /* 7. rating sync */
+ const r0=A.pp.rkLoad().r;A.pp.rkApply(21,14,'game');await W(150);const p2=st.docs.get('profiles/'+A.uid);
+ ok(p2.g===4&&p2.r===A.pp.rkLoad().r&&p2.r!==r0,'a ranked game: the account gets g + 1 and the new rating ('+r0+' -> '+p2.r+')');
+ st.docs.set('profiles/'+A.uid,Object.assign({},p2,{g:10,r:600}));await A.pp.fdSync();ok(A.pp.rkLoad().r===600&&A.pp.rkLoad().g===10,'the cloud has more games: the phone takes 600 / 10');
+ const s2=A.pp.rkLoad();s2.g=15;s2.r=700;A.pp.rkSave();await A.pp.fdSync();const p3=st.docs.get('profiles/'+A.uid);ok(p3.g===15&&p3.r===700&&p3.nick==='CHIP'&&p3.code===pa.code,'the phone has more games (signed out): the account is written again, 700 / 15');
+ const old=st.docs.get('profiles/'+A.uid),t=Date.now();
+ ok(!FS.allow(st,A.uid,'update','profiles/'+A.uid,Object.assign({},old,{r:old.r+60,g:old.g+1,t}),old),'rules: +60 refused');
+ ok(!FS.allow(st,A.uid,'update','profiles/'+A.uid,Object.assign({},old,{r:old.r+10,g:old.g+2,t}),old),'rules: g + 2 refused');
+ ok(!FS.allow(st,B.uid,'update','profiles/'+B.uid,Object.assign({},pb,{r:400,g:1,t}),pb)&&FS.allow(st,B.uid,'update','profiles/'+B.uid,Object.assign({},pb,{r:300,g:1,t}),pb),'rules: placement 400 refused, 300 allowed');
+ /* 8. ranked results into the stats */
+ await A.pp.rkqRun();
+ const d=sent.length?JSON.parse(sent[sent.length-1].d):null;
+ ok(sent.length>=1&&sent[0].s===2&&sent[0].f==='k'&&sent[0].l.length===10&&d&&d.lg.type==='ranked'&&d.rk.ranked===true&&typeof d.rk.r1==='number'&&'r0'in d.rk&&'lv'in d.rk&&d.rk.margin===7,'ranked results go to gameStats (s 2, inside d: ranked, rating before/after, level, margin) '+(d&&JSON.stringify(d.rk)));
+ ok(A.pp.rkqRead().q.length===0,'the queue empties once sent');
+ const ff=A.pp.rkApply(0,20,'ff');await A.pp.rkqRun();ok(JSON.parse(sent[sent.length-1].d).rk.ff===1,'a forfeit is sent too (ff 1)');
+ /* 9. remove */
+ await B.pp.fdOpen();await settle(B);clickFd(B,'edit');clickFd(B,'rm',A.uid);ok(/YES, REMOVE/i.test(txt(B,'fd')),'REMOVE asks again');clickFd(B,'rm2',A.uid);await settle(B);
+ ok(!st.docs.has('friends/'+A.uid+'/list/'+B.uid)&&!st.docs.has('friends/'+B.uid+'/list/'+A.uid)&&B.pp.FD.list.length===1,'REMOVE: both sides go');
+ ok(!FS.allow(st,B.uid,'get','profiles/'+A.uid,null,st.docs.get('profiles/'+A.uid)),'after REMOVE B cannot read A');
+ /* 10. delete my account (B asks A again first, so there is something on every side) */
+ await B.pp.fdAddLook(pa.code);await B.pp.fdSend();await A.pp.fdOpen();await settle(A);await A.pp.fdAccept(B.uid);
+ await A.pp.fdOpen();await settle(A);A.pp.FD_IO.create=async()=>{Object.assign(A.pp.OL,{on:true,seat:'h',code:'77777'})};await A.pp.fdInvite(B.uid);A.pp.OL.on=false;
+ ok(st.docs.has('invites/'+A.uid+'_'+B.uid),'(A has an invite out, a friendship, a code, a profile)');
+ A.w.__NORELOAD=true;await A.pp.daDelete({});
+ const left=[...st.docs.keys()].filter(k=>k.includes(A.uid)||k==='friendCodes/'+pa.code);
+ ok(left.length===0,'DELETE MY ACCOUNT clears profile, code, both sides of the friendship and the invite'+(left.length?' LEFT: '+left.join(' '):''));
+ ok(B.pp.FD&&(await B.pp.fdLoad(),B.pp.FD.list.length===1),'B\'s list no longer has A');
+ const errs=[N,P,A,B].map(g=>g.errs.filter(e=>!/Not implemented|navigation/i.test(e))).flat();ok(!errs.length,'no errors '+errs.slice(0,3).join(' | '));
+ console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL crash',e&&e.stack);process.exit(1)});

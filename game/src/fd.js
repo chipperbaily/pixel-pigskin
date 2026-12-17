@@ -1,0 +1,190 @@
+/* ---------- v5.16 (#248) RANKED v2: FRIENDS. Design: claude/pixel-pigskin-prompt-ranked-v2.md ----------
+   Needs a Google sign-in (the account sign-in, ac.js). Without one, ranked works exactly as v5.14 (the rating stays on the phone) and FRIENDS says so.
+   CLOUD (rules: firestore.rules.friends-candidate):
+     profiles/{uid}           {nick, r, g, code, t}  the rating on the account (r 0 / g 0 before placement). Read by me and by the friends I accepted.
+     friendCodes/{code}       {u, n}                  6 characters, no 0 O 1 I L. Any signed-in player may GET one (never list): ADD FRIEND and the ?friend=CODE link.
+     friendReqs/{from_to}     {from, to, n, tn, t}    a request; ACCEPT writes both friendships and deletes it in one batch; DECLINE deletes it.
+     friends/{owner}/list/{f} {t}                     both sides; REMOVE deletes both.
+     invites/{from_to}        {from, to, n, room, expires, t}  PLAY on a friend: a room like PLAY A FRIEND (ol.js) and this invite, 10 minutes.
+   RATING SYNC (fdSync): the side with more ranked games wins. Cloud more: the phone takes it. Phone one more: one update (the rules check +1 game, at most 40 points).
+   Phone more by two or more (games played signed out): the profile is written again (delete, then create) with the phone's numbers.
+   RANKED RESULTS INTO THE STATS: each ranked result (game or forfeit) is queued on the phone (pixelPigskin.rkq) and sent to gameStats in the s:2 shape
+   (f 'k', d.lg.type 'ranked', d.rk = rating before and after, bot level with the blend, team boost, margin, placement, forfeit). The SHARE GAME STATS switch
+   (pixelPigskin.statsq on) covers it. No sign-in needed. No rules change (everything is inside d).
+   Before the rules are published every friends read is refused: FRIENDS says "FRIENDS ARE COMING SOON" and ranked goes on on the phone. ---------- */
+const FD_KEY='pixelPigskin.friends',RKQ_KEY='pixelPigskin.rkq',FD_POLL=20000,FD_INV_MS=10*60e3;
+const FD_BAD=['fuck','shit','bitch','cunt','dick','cock','puss','nigg','fag','slut','whore','porn','sex','rape','nazi','hitler','kkk','penis','vagin','anal','ass','tits','boob','cum','jizz','retard','kys'];
+const FD={st:'',msg:'',busy:false,me:null,list:null,reqs:[],out:[],invs:[],seen:{},look:null,edit:false,rm:'',nick:false,add:'',pre:'',poll:0,pollAt:0,dot:0,uid:''};
+/* stand-ins for the tests: the stats write (FD_IO.send) */
+const FD_IO={create:()=>olCreate(),preview:()=>olPreview(),send:async(id,doc)=>cgWith(async(s,uid)=>{const X=s.X;await X.setDoc(X.doc(s.db,'gameStats',id),Object.assign({},doc,{u:uid,t:X.serverTimestamp()}))})};
+function fdCache(){try{const o=JSON.parse(lsGet(FD_KEY)||'null');if(o&&o.v===1)return o}catch(e){}return{v:1}}
+function fdCacheSet(o){try{lsSet(FD_KEY,JSON.stringify(Object.assign(fdCache(),o)))}catch(e){}}
+/* nickname: 3 to 12 letters, digits and spaces, shown in capitals; a short blocked-words list (spaces ignored) */
+function fdNickFix(t){return String(t||'').toUpperCase().replace(/\s+/g,' ').trim()}
+function fdNickWhy(t){const n=fdNickFix(t);if(!/^[A-Z0-9 ]{3,12}$/.test(n))return'3 to 12 letters, numbers and spaces.';const q=n.toLowerCase().replace(/ /g,'');if(FD_BAD.some(w=>q.includes(w)))return'Pick another nickname.';return''}
+const fdCodeNorm=t=>{const c=String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/.test(c)?c:null};
+function fdCodeNew(){const A=CG_ALPHA;let s='';try{const b=new Uint8Array(6);crypto.getRandomValues(b);for(const x of b)s+=A[x%A.length]}catch(e){for(let i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)]}return s}
+const fdKind=e=>e&&e.fdKind?e.fdKind:e&&e.code==='permission-denied'?'soon':'net';
+async function fdConn(){if(!acEmail())throw{fdKind:'out'};let c;try{c=await lnConn()}catch(e){throw{fdKind:'net'}}if(!c||!c.google)throw{fdKind:'out'};FD.uid=c.uid;return c}
+const fdPhone=()=>{const st=rkLoad();return{r:st.r==null?0:Math.round(st.r),g:st.g|0}};
+/* ---- the profile and the rating ---- */
+async function fdProfile(c){const d=await c.ad.get('profiles/'+c.uid);return d&&d.exists?d.data:null}
+async function fdSync(c){c=c||await fdConn();let p=await fdProfile(c);if(!p)return null;const ph=fdPhone(),st=rkLoad();
+ if(p.g>ph.g||(p.g===ph.g&&p.r!==ph.r)){st.r=p.g?p.r:null;st.g=p.g;rkSave()}
+ else if(ph.g>p.g){const up={nick:p.nick,code:p.code,r:ph.r,g:ph.g,t:Date.now()};
+  const one=ph.g===p.g+1&&(p.g===0?ph.r>=100&&ph.r<=300:Math.abs(ph.r-p.r)<=40&&ph.r>=100);
+  if(one)await c.ad.set('profiles/'+c.uid,up);else{await c.ad.del('profiles/'+c.uid);await c.ad.set('profiles/'+c.uid,up)}p=up}
+ FD.me=Object.assign({uid:c.uid},p);fdCacheSet({u:c.uid,nick:p.nick,code:p.code});return p}
+async function fdCreate(c,nick){const ph=fdPhone();
+ for(let i=0;i<6;i++){const code=fdCodeNew(),ex=await c.ad.get('friendCodes/'+code);if(ex&&ex.exists)continue;
+  await c.ad.set('friendCodes/'+code,{u:c.uid,n:nick});const p={nick,r:ph.g?Math.max(100,ph.r):0,g:ph.g,code,t:Date.now()};if(p.g===1&&p.r>300)p.r=300;
+  await c.ad.set('profiles/'+c.uid,p);FD.me=Object.assign({uid:c.uid},p);fdCacheSet({u:c.uid,nick,code});return p}
+ throw{fdKind:'net'}}
+async function fdRename(c,nick){const p=FD.me;if(!p)return;await c.ad.batch([{op:'update',path:'profiles/'+c.uid,data:{nick,t:Date.now()}},{op:'set',path:'friendCodes/'+p.code,data:{u:c.uid,n:nick}}]);p.nick=nick;fdCacheSet({nick})}
+/* ---- the list, the requests ---- */
+async function fdLoad(c){c=c||await fdConn();const uid=c.uid;
+ const p=await fdSync(c);if(!p){FD.st='nick';return}
+ const [fl,rin,rout]=await Promise.all([c.ad.list('friends/'+uid+'/list'),c.ad.listWhere('friendReqs','to',uid),c.ad.listWhere('friendReqs','from',uid)]);
+ const rows=[];for(const f of fl){let d=null;try{d=await c.ad.get('profiles/'+f.id)}catch(e){d=null}if(d&&d.exists&&d.data)rows.push(Object.assign({uid:f.id},d.data))}
+ rows.push(Object.assign({uid,mine:1},FD.me));rows.sort((a,b)=>(b.r|0)-(a.r|0)||(b.g|0)-(a.g|0)||String(a.nick).localeCompare(String(b.nick)));
+ FD.list=rows;FD.reqs=rin.map(d=>({uid:d.data.from,n:d.data.n}));FD.out=rout.filter(d=>!rows.some(r=>r.uid===d.data.to)).map(d=>({uid:d.data.to,n:d.data.tn}));
+ FD.dot=FD.reqs.length;FD.st='ok'}
+async function fdAddLook(code){const c=await fdConn(),k=fdCodeNorm(code);
+ if(!k){FD.msg='A friend code has 6 letters and numbers.';return}
+ if(FD.me&&k===FD.me.code){FD.msg="That's your own code.";return}
+ const d=await c.ad.get('friendCodes/'+k);if(!d||!d.exists||!d.data){FD.msg='No player has that code.';return}
+ if((FD.list||[]).some(r=>r.uid===d.data.u)){FD.msg=d.data.n+' is already your friend.';return}
+ FD.look={code:k,u:d.data.u,n:d.data.n};FD.msg=''}
+async function fdSend(){const c=await fdConn(),l=FD.look;if(!l||!FD.me)return;
+ if(FD.reqs.some(q=>q.uid===l.u)){await fdAccept(l.u);FD.look=null;return}   /* they asked me already: that is an accept */
+ await c.ad.set('friendReqs/'+c.uid+'_'+l.u,{from:c.uid,to:l.u,n:FD.me.nick,tn:l.n,t:Date.now()});FD.look=null;FD.add='';FD.msg='Request sent to '+l.n+'. They must accept it.';await fdLoad(c)}
+async function fdAccept(f){const c=await fdConn(),now=Date.now(),ops=[{op:'set',path:'friends/'+c.uid+'/list/'+f,data:{t:now}},{op:'set',path:'friends/'+f+'/list/'+c.uid,data:{t:now}},{op:'delete',path:'friendReqs/'+f+'_'+c.uid}];
+ await c.ad.batch(ops);try{if(FD.out.some(q=>q.uid===f))await c.ad.del('friendReqs/'+c.uid+'_'+f)}catch(e){}FD.msg='';await fdLoad(c)}
+async function fdDecline(f){const c=await fdConn();await c.ad.del('friendReqs/'+f+'_'+c.uid);await fdLoad(c)}
+async function fdRemove(f){const c=await fdConn();await c.ad.batch([{op:'delete',path:'friends/'+c.uid+'/list/'+f},{op:'delete',path:'friends/'+f+'/list/'+c.uid}]);FD.rm='';await fdLoad(c)}
+/* ---- invites ---- */
+async function fdInvite(f){const row=(FD.list||[]).find(r=>r.uid===f);if(!row||!FD.me)return;
+ scrOvHide('fd');try{hmOpen('ex')}catch(e){}await FD_IO.create();if(!(OL.on&&OL.seat==='h'&&OL.code)){return}
+ try{const c=await fdConn(),now=Date.now();await c.ad.set('invites/'+c.uid+'_'+f,{from:c.uid,to:f,n:FD.me.nick,room:OL.code,expires:new Date(now+FD_INV_MS),t:now});olMsg('INVITE SENT TO '+row.nick+'. Waiting for them to join.')}
+ catch(e){olMsg(fdKind(e)==='soon'?'Invites are coming soon. Share the code instead.':'The invite was not sent. Share the code instead.',true)}}
+async function fdPoll(){if(FD.poll||!acEmail()||!acOk())return;FD.poll=1;FD.pollAt=Date.now();
+ try{const c=await fdConn(),l=await c.ad.listWhere('invites','to',c.uid),now=Date.now();
+  FD.invs=l.map(d=>Object.assign({id:d.id},d.data)).filter(v=>{const x=v.expires&&v.expires.toMillis?v.expires.toMillis():+new Date(v.expires);v.x=x;return x>now&&/^[1-9][0-9]{4}$/.test(v.room)});
+  try{const r=await c.ad.listWhere('friendReqs','to',c.uid);FD.dot=r.length}catch(e){}
+  fdCacheSet({iv:FD.invs.map(v=>({id:v.id,n:v.n,room:v.room,x:v.x})),rq:FD.dot});fdPaint()}
+ catch(e){}finally{FD.poll=0}}
+const fdBusyGame=()=>{try{return!!(OL.on||(G&&G.mode&&G.mode!=='over'&&!G.ended&&UI.scr!=='menu'))}catch(e){return false}};
+function fdInvList(){const now=Date.now();let l=FD.invs&&FD.invs.length?FD.invs:(fdCache().iv||[]);return l.filter(v=>v.x>now)}
+/* the popup (never over a game: it waits for the next poll after the game screen closes) and the HOME card */
+function fdPaint(){try{const t=$('ttl');if(t&&t.classList.contains('on'))ttlShow(true)}catch(e){}
+ try{const v=fdInvList().find(v=>!FD.seen[v.id]);if(v&&!fdBusyGame()&&!fdOvOn('fdi'))fdPopup(v)}catch(e){}}
+const fdOvOn=id=>{const e=$(id);return!!(e&&e.classList.contains('on'))};
+function fdPopup(v){const e=scrOvMake('fdi');FD.seen[v.id]=1;
+ e.innerHTML=`<div class="fdpop" role="dialog" aria-label="Invite to play"><div class="fdpt">${hmEsc(v.n)} WANTS TO PLAY</div><div class="sm">${sc('AN ONLINE GAME, NOTHING SAVED OR COUNTED.')}</div>
+ <div class="row"><button class="btn" data-fd="join" data-room="${hmEsc(v.room)}" data-id="${hmEsc(v.id)}">JOIN</button><button class="btn alt" data-fd="later">NOT NOW</button></div></div>`;
+ scrOvShow('fdi');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}
+function fdHomeCard(){try{if(OL.on)return'';const v=fdInvList()[0];if(!v)return'';
+ return`<div class="olhc fdhc" role="region" aria-label="Invite to play"><span class="olhct">${hmEsc(v.n)} wants to play</span><span class="olhcb"><button class="btn" data-fd="join" data-room="${hmEsc(v.room)}" data-id="${hmEsc(v.id)}">JOIN</button><button class="btn xs alt" data-fd="nope" data-id="${hmEsc(v.id)}">NO</button></span></div>`}catch(e){return''}}
+async function fdJoin(room,id){try{scrOvHide('fdi')}catch(e){}FD.invs=(FD.invs||[]).filter(v=>v.id!==id);fdCacheSet({iv:fdInvList().filter(v=>v.id!==id)});
+ try{const c=await fdConn();c.ad.del('invites/'+id).catch(()=>{})}catch(e){}
+ OL.pre=room;try{hmOpen('ex')}catch(e){HOME.tab='ex';renderHome();show('menu')}
+ const i=$('olin');if(i)i.value=room;OL.pre='';try{await FD_IO.preview()}catch(e){}}
+async function fdNope(id){FD.invs=(FD.invs||[]).filter(v=>v.id!==id);fdCacheSet({iv:fdInvList().filter(v=>v.id!==id)});FD.seen[id]=1;try{const c=await fdConn();await c.ad.del('invites/'+id)}catch(e){}fdPaint()}
+/* ---- the FRIENDS screen ---- */
+function fdRow(r,i){const mine=r.mine,rk=r.g?rkRankName(r.r)+' '+r.r:'PLACEMENT';
+ const act=mine?'<span class="fdyou">YOU</span>':FD.edit?(FD.rm===r.uid?`<button class="btn xs dax" data-fd="rm2" data-u="${hmEsc(r.uid)}">YES, REMOVE</button>`:`<button class="btn xs alt" data-fd="rm" data-u="${hmEsc(r.uid)}">REMOVE</button>`):`<button class="btn xs" data-fd="play" data-u="${hmEsc(r.uid)}">PLAY</button>`;
+ return`<li class="fdr${mine?' fdme':''}"><span class="fdn">${i+1}</span>${rkBadge(r.g?r.r:null,30)}<span class="fdt"><b>${hmEsc(r.nick)}</b><small>${hmEsc(rk)}</small></span>${act}</li>`}
+function fdHtml(){const st=FD.st,msg=FD.msg?`<div class="sm fdmsg" role="status">${hmEsc(FD.msg)}</div>`:'';let body='';
+ if(FD.busy&&!FD.list&&st!=='nick')body=`<p class="sm">${sc('LOADING...')}</p>`;
+ else if(st==='out')body=`<p class="sm">${sc('FRIENDS NEED A GOOGLE SIGN-IN. RANKED STILL WORKS WITHOUT ONE: YOUR RATING STAYS ON THIS PHONE.')}</p>${acOk()?'<div class="row"><button class="btn nock acb" data-ac="in">SIGN IN WITH GOOGLE</button></div><p class="sm">You must be 13 or older to sign in.</p>':''}`;
+ else if(st==='soon')body=`<p class="fdsoon">${sc('FRIENDS ARE COMING SOON.')}</p><p class="sm">${sc('RANKED WORKS AS ALWAYS: YOUR RATING IS KEPT ON THIS PHONE.')}</p>`;
+ else if(st==='net')body=`<p class="sm">${sc('NEEDS INTERNET. FRIENDS COME BACK WHEN YOU ARE ONLINE.')}</p><div class="row"><button class="btn alt" data-fd="retry">TRY AGAIN</button></div>`;
+ else if(st==='nick'||FD.nick){const re=st!=='nick';body=`<h3>${sc(re?'CHANGE NICKNAME':'PICK A NICKNAME')}</h3><p class="sm">${sc('YOUR FRIENDS SEE THIS NAME, YOUR RANK AND YOUR RATING. NEVER YOUR E-MAIL.')}</p>
+  <div class="row"><input id="fdnk" aria-label="Nickname" maxlength="12" autocomplete="off" spellcheck="false" value="${hmEsc(re&&FD.me?FD.me.nick:'')}" placeholder="NICKNAME"><button class="btn" data-fd="nk">SAVE</button>${re?'<button class="btn alt" data-fd="nk0">CANCEL</button>':''}</div><p class="sm">${sc('3 TO 12 LETTERS, NUMBERS AND SPACES.')}</p>`}
+ else if(st==='ok'&&FD.me){const me=FD.me,r=me.g?me.r:null;
+  const top=`<div class="fdtop">${rkBadge(r,56)}<div class="fdtt"><b>${hmEsc(me.nick)}</b><small>${hmEsc(r==null?'PLACEMENT':rkRankName(r)+' '+r)}</small><small>${sc('YOUR CODE')} <b class="fdcode">${hmEsc(me.code)}</b></small></div></div>
+  <div class="row"><button class="btn alt xs" data-fd="share">SHARE LINK</button><button class="btn alt xs" data-fd="nkc">CHANGE NICKNAME</button></div>`;
+  const add=FD.look?`<div class="fdlook"><div>${sc('SEND A FRIEND REQUEST TO')} <b>${hmEsc(FD.look.n)}</b>?</div><div class="row"><button class="btn" data-fd="send">SEND REQUEST</button><button class="btn alt" data-fd="look0">CANCEL</button></div></div>`
+   :`<div class="row fdadd"><input id="fdin" aria-label="Friend code" maxlength="7" autocomplete="off" spellcheck="false" placeholder="FRIEND CODE" value="${hmEsc(FD.add||'')}"><button class="btn alt" data-fd="add">ADD FRIEND</button></div>`;
+  const rq=FD.reqs.length?`<h3>${sc('REQUESTS')}</h3><ul class="fdl">${FD.reqs.map(q=>`<li class="fdr"><span class="fdt"><b>${hmEsc(q.n)}</b><small>${sc('WANTS TO BE FRIENDS')}</small></span><button class="btn xs" data-fd="acc" data-u="${hmEsc(q.uid)}">ACCEPT</button><button class="btn xs alt" data-fd="dec" data-u="${hmEsc(q.uid)}">DECLINE</button></li>`).join('')}</ul>`:'';
+  const ls=FD.list||[];const lst=`<h3>${sc('LEADERBOARD')}</h3><ol class="fdl">${ls.map(fdRow).join('')}</ol>${ls.length<2?`<p class="sm">${sc('NO FRIENDS YET. SHARE YOUR LINK OR YOUR CODE, OR TYPE A FRIEND\'S CODE ABOVE.')}</p>`:`<div class="row"><button class="btn alt xs" data-fd="edit">${FD.edit?'DONE':'EDIT LIST'}</button></div>`}`;
+  const out=FD.out.length?`<p class="sm">${sc('WAITING FOR')} ${FD.out.map(q=>hmEsc(q.n)).join(', ')}.</p>`:'';
+  body=top+add+rq+lst+out}
+ return`<div class="fdw"><h1 class="mh">FRIENDS</h1>${msg}${body}<div class="row"><button class="btn alt" data-fd="rk">RANKED</button><button class="btn alt" data-fd="home">HOME</button></div></div>`}
+function fdDraw(){const e=scrOvMake('fd');e.innerHTML=fdHtml();return e}
+function fdShow(){try{ttlHide()}catch(x){}fdDraw();scrOvShow('fd')}   /* draw what FD holds, no cloud (the look pictures) */
+async function fdOpen(msg){FD.msg=msg||'';FD.edit=false;FD.rm='';FD.nick=false;FD.look=null;try{ttlHide()}catch(x){}try{scrOvHide('rk')}catch(x){}
+ const e=fdDraw();scrOvShow('fd');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}
+ await fdRun(async()=>{await fdLoad();if(FD.pre&&FD.st==='ok'){const k=FD.pre;FD.pre='';FD.add=k;await fdAddLook(k)}})}
+/* every cloud step goes through here: busy, the error line, a redraw */
+async function fdRun(fn){if(FD.busy)return;FD.busy=true;if(fdOvOn('fd'))fdDraw();
+ try{await fn()}catch(e){const k=fdKind(e);FD.st=k==='out'?'out':k==='soon'?'soon':(FD.st==='ok'?'ok':'net');if(k==='net'&&FD.st==='ok')FD.msg='No connection. Try again when you are online.';if(k==='soon'&&FD.list)FD.st='soon'}
+ finally{FD.busy=false;if(fdOvOn('fd'))fdDraw()}}
+async function fdShare(){const c=FD.me&&FD.me.code;if(!c)return;const link=OL_URL+'?friend='+c,text='Be my friend on Pixel Pigskin Football. My friend code is '+c+' - ';
+ try{if(navigator.share){await navigator.share({title:'Pixel Pigskin Football',text,url:link});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+link);FD.msg='Link copied.'}catch(e){FD.msg='Your link: '+link}fdDraw()}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-fd]');if(!b)return;const a=b.dataset.fd,u=b.dataset.u;
+ if(a==='home'){scrOvHide('fd');show('menu');ttlShow(true)}
+ else if(a==='rk'){scrOvHide('fd');rkOpen()}
+ else if(a==='retry')fdOpen();
+ else if(a==='nk'){const v=$('fdnk'),n=fdNickFix(v&&v.value),why=fdNickWhy(n);if(why){FD.msg=why;fdDraw();return}FD.msg='';
+  fdRun(async()=>{const c=await fdConn();if(FD.st==='nick'){await fdCreate(c,n);await fdLoad(c)}else{await fdRename(c,n);FD.nick=false;await fdLoad(c)}})}
+ else if(a==='nkc'){FD.nick=true;FD.msg='';fdDraw()}else if(a==='nk0'){FD.nick=false;fdDraw()}
+ else if(a==='add'){const v=$('fdin');FD.add=v?v.value:'';fdRun(()=>fdAddLook(FD.add))}
+ else if(a==='look0'){FD.look=null;fdDraw()}
+ else if(a==='send')fdRun(fdSend);
+ else if(a==='acc')fdRun(()=>fdAccept(u));else if(a==='dec')fdRun(()=>fdDecline(u));
+ else if(a==='edit'){FD.edit=!FD.edit;FD.rm='';fdDraw()}
+ else if(a==='rm'){FD.rm=u;fdDraw()}else if(a==='rm2')fdRun(()=>fdRemove(u));
+ else if(a==='play')fdInvite(u);
+ else if(a==='share')fdShare();
+ else if(a==='join')fdJoin(b.dataset.room,b.dataset.id);
+ else if(a==='later'){scrOvHide('fdi');fdPaint()}
+ else if(a==='nope')fdNope(b.dataset.id)}catch(x){}});
+document.addEventListener('keydown',e=>{try{if(e.key!=='Enter')return;const t=e.target;if(t&&t.id==='fdin'){const b=document.querySelector('[data-fd="add"]');if(b)b.click()}else if(t&&t.id==='fdnk'){const b=document.querySelector('[data-fd="nk"]');if(b)b.click()}}catch(x){}});
+/* ---- HOME: a FRIENDS button beside RANKED (a dot for requests or invites), the invite card above everything ---- */
+function fdHomeBtn(){const c=fdCache(),dot=acEmail()&&((FD.dot||c.rq|0)>0||fdInvList().length>0);return`<button type="button" class="btn alt hsfd" data-tt="fd" aria-label="Friends${dot?', something new':''}">FRIENDS${dot?'<i class="fddot" aria-hidden="true"></i>':''}</button>`}
+{const h0=rkHomeBtn;rkHomeBtn=function(){return`<div class="hsrkw">${h0()}${fdHomeBtn()}</div>`}}
+{const c0=olHomeCard;olHomeCard=function(){return c0()+fdHomeCard()}}
+/* ---- after every ranked result: the rating to the account, the result to the stats ---- */
+function rkqRead(){try{const o=JSON.parse(lsGet(RKQ_KEY)||'null');if(o&&o.v===1&&Array.isArray(o.q)&&typeof o.l==='string')return o}catch(e){}
+ const A='abcdefghijklmnopqrstuvwxyz0123456789';let l='';for(let i=0;i<10;i++)l+=A[Math.floor(Math.random()*36)];return{v:1,l,q:[]}}
+function rkqWrite(o){try{lsSet(RKQ_KEY,JSON.stringify(o))}catch(e){}}
+function rkStatOf(a,me,op,how){const rk=(G&&G.rk)||{},d={dv:2,lg:{type:'ranked'},g:{pts_for:me|0,pts_against:op|0,overtime:G&&G.ot?1:0},
+ rk:{ranked:true,r0:a.r0==null?null:a.r0,r1:a.r1,pl:a.pl?1:0,ff:how==='ff'?1:0,lv:Math.round(a.lv*100)/100,boost:Math.round((rk.boost||0)*100)/100,margin:clamp((me|0)-(op|0),-20,20),spd:Math.round((rk.spd||0)*100)/100,ot:G&&G.rkOt?G.rkOt:0}};
+ try{if(how!=='ff'&&G&&G.st){const s=G.st;d.st={att:s.att|0,comp:s.comp|0,pyd:s.pyd|0,ryd:s.ryd|0,to:s.to|0,sacks:s.sacks|0}}}catch(e){}
+ return JSON.stringify(d)}
+function rkqAdd(dj){const o=rkqRead();const A='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';let id='';for(let i=0;i<20;i++)id+=A[Math.floor(Math.random()*62)];o.q.push({id,d:dj});o.q=o.q.slice(-30);rkqWrite(o)}
+const RKQ={busy:0,next:0};
+async function rkqRun(){if(RKQ.busy||window.__SQOFF||Date.now()<RKQ.next)return;
+ try{if(!sqRead().on)return}catch(e){}
+ if(!(window.__RKQTEST||(cgHostOK()&&navigator.onLine!==false&&!CG.stale)))return;
+ RKQ.busy=1;try{let o=rkqRead();for(const it of o.q.slice(0,10)){
+   try{await FD_IO.send(it.id,{d:it.d,v:String(APP_VERSION),f:'k',l:o.l,s:2})}catch(e){if(!(e&&e.code==='permission-denied'&&it.tr)){it.tr=1;rkqWrite(o);RKQ.next=Date.now()+60000;break}}   /* a refused second try: the first one landed */
+   o=rkqRead();o.q=o.q.filter(x=>x.id!==it.id);rkqWrite(o)}}
+ finally{RKQ.busy=0}}
+{const a0=rkApply;rkApply=function(me,op,how){const a=a0.apply(this,arguments);
+ try{rkqAdd(rkStatOf(a,me,op,how));setTimeout(()=>{rkqRun().catch(()=>{})},50)}catch(e){}
+ try{if(acEmail())setTimeout(()=>{fdConn().then(c=>fdSync(c)).catch(()=>{})},60)}catch(e){}
+ return a}}
+/* the RANKED screen syncs the rating first when signed in (quietly; nothing changes when the cloud can't be read) */
+{const o0=rkOpen;rkOpen=function(msg){o0.apply(this,arguments);try{if(acEmail()&&acOk()&&!FD.busy){const r0=rkLoad().r;fdConn().then(c=>fdSync(c)).then(()=>{if(fdOvOn('rk')&&rkLoad().r!==r0){const e=$('rk');if(e)e.innerHTML=rkHtml(msg)}}).catch(()=>{})}}catch(e){}}}
+/* signing in on the FRIENDS screen opens the list; signing out forgets it */
+{const a0=acRefresh;acRefresh=function(){a0.apply(this,arguments);try{if(!acEmail()){FD.me=null;FD.list=null;FD.invs=[];FD.dot=0;if(FD.st==='ok')FD.st='out'}else if(fdOvOn('fd')&&FD.st==='out'&&!FD.busy)fdOpen()}catch(e){}}}
+/* ---- start-up: ?friend=CODE opens FRIENDS with the code ready; invites are looked for now and then on a menu screen ---- */
+function fdBoot(){try{const q=new URLSearchParams(location.search),c=fdCodeNorm(q.get('friend'));
+  if(q.has('friend')){q.delete('friend');const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}
+  if(c){FD.pre=c;setTimeout(()=>{try{fdOpen()}catch(e){}},400)}}catch(e){}}
+try{fdBoot()}catch(e){}
+try{setInterval(()=>{try{if(document.hidden||!acEmail())return;if(Date.now()-FD.pollAt>=FD_POLL)fdPoll()}catch(e){}},5000);
+ document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&acEmail())fdPoll()}catch(e){}});
+ addEventListener('online',()=>{try{rkqRun().catch(()=>{})}catch(e){}});setTimeout(()=>{try{rkqRun().catch(()=>{})}catch(e){}},4000)}catch(e){}
+/* ---- DELETE MY ACCOUNT: everything above, my side and the friends' sides that point at me (da.js calls this) ---- */
+async function fdWipe(ad,uid,r){const T=(fn)=>daTry(r,fn),L=async(c,f)=>{try{return await ad.listWhere(c,f,uid)}catch(e){return[]}};
+ for(const col of['invites','friendReqs'])for(const f of['from','to'])for(const d of await L(col,f))await T(()=>ad.del(col+'/'+d.id));
+ let fl=[];try{fl=await ad.list('friends/'+uid+'/list')}catch(e){fl=[]}
+ for(const d of fl){await T(()=>ad.del('friends/'+d.id+'/list/'+uid));await T(()=>ad.del('friends/'+uid+'/list/'+d.id))}
+ let p=null;try{const g=await ad.get('profiles/'+uid);p=g&&g.exists?g.data:null}catch(e){p=null}
+ if(p){if(p.code)await T(()=>ad.del('friendCodes/'+p.code));await T(()=>ad.del('profiles/'+uid))}
+ FD.me=null;FD.list=null;FD.st='';try{lsDel(FD_KEY)}catch(e){}}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{FD,FD_IO,fdShow,fdLoad,fdSync,fdCreate,fdRename,fdAddLook,fdSend,fdAccept,fdDecline,fdRemove,fdInvite,fdPoll,fdJoin,fdNope,fdOpen,fdHtml,fdHomeCard,fdHomeBtn,fdWipe,fdNickWhy,fdCodeNorm,fdCodeNew,rkqRead,rkqRun,rkStatOf,fdPaint,fdPopup,fdCacheSet})}catch(e){}})}catch(e){}

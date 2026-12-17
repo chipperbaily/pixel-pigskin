@@ -118,7 +118,7 @@ function ttlGo(a){try{
   hmPlay(id);if(g)gsResume();return}
  if(a==='ex'){try{lsSet(QS_KEY,'1')}catch(x){}}   /* the first-launch pulse stops after the first tap */
  if(a==='qp'){ttlHide();UI.hm=true;XH.fromHome=1;xhQuick();return}
- if(a==='rk'){rkOpen();return}   /* v5.14 (#245) */   /* v4.58 (#136): HOME's QUICK PLAY goes straight to kickoff (random opponent, today's settings) */
+ if(a==='rk'){rkOpen();return}if(a==='fd'){fdOpen();return}   /* v5.16 (#248) */   /* v5.14 (#245) */   /* v4.58 (#136): HOME's QUICK PLAY goes straight to kickoff (random opponent, today's settings) */
  hmOpen(a)}catch(x){try{openMenu()}catch(y){}}}
 /* the PLAYBOOK on HOME needs a league object to hang the designer on when no league is open: a throwaway one (never saved), like the exhibition's */
 function hsEnsureS(){if(S)return;try{S=lgNew(lgMake('PLAYBOOK','NFL'),0,true);S.sbx=1}catch(e){}}

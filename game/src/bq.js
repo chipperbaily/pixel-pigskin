@@ -154,6 +154,6 @@ function bqMap(x,y){try{bqSetup();
  const g=bqInv(x,y);if(!g)return{x:-999,y:-999};return{x:sx(g.x),y:sy(clamp(bqY(g.l),-5,45))}}catch(e){return{x,y:y+FT-HR}}}
 try{addEventListener('pointerup',()=>{BQ.a0=null});addEventListener('pointercancel',()=>{BQ.a0=null})}catch(e){}
 /* ---- the CAMERA row (EXHIBITION setup, and MENU > SETTINGS during an exhibition) ---- */
-function bqRow(){const on=bqPref();return stRow('bqw','CAMERA',[[0,'SIDE'],[1,'BEHIND QB']].map(([v,t])=>`<button class="btn xs ${(v===1)===on?'sel':'alt'}" data-bq="${v}" aria-pressed="${(v===1)===on}">${t}</button>`).join(''),'Behind QB: your own snaps are shown from behind the offense (QUICK PLAY only). Drag down from the QB to throw up the field; swipe left or right to steer a run.')}
+function bqRow(){const on=bqPref();return stRow('bqw','CAMERA',[[0,'SIDE'],[1,'BEHIND QB']].map(([v,t])=>`<button class="btn xs ${(v===1)===on?'sel':'alt'}" data-bq="${v}" aria-pressed="${(v===1)===on}">${t}</button>`).join(''),'Behind QB: your own snaps are shown from behind the offense (QUICK PLAY and RANKED). Drag down from the QB to throw up the field; swipe left or right to steer a run.')}
 function bqSync(){try{document.querySelectorAll('.bqw [data-bq]').forEach(b=>{const v=(b.dataset.bq==='1')===bqPref();b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-bq]');if(b){bqSet(b.dataset.bq==='1')}}catch(x){}});

@@ -1,0 +1,52 @@
+/* v5.16: an in-memory cloud for the FRIENDS tests, with a JavaScript copy of the friends rules (firestore.rules.friends-candidate).
+   The adapter has the shape of lk.js's (get, list, listWhere, set, update, del, batch). It is NOT the rules engine: rules.friends.test.mjs with the emulator is the check that counts. */
+const DENY=()=>Object.assign(new Error('Missing or insufficient permissions.'),{code:'permission-denied'});
+const NICK=n=>typeof n==='string'&&/^[A-Z0-9 ]{3,12}$/.test(n),CODE=c=>typeof c==='string'&&/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/.test(c);
+const INT=x=>Number.isInteger(x),UID=u=>typeof u==='string'&&u.length>=1&&u.length<=128&&!/[\/_]/.test(u);
+const keys=(d,ks,all)=>d&&typeof d==='object'&&Object.keys(d).every(k=>ks.includes(k))&&(!all||ks.every(k=>k in d));
+const msOf=x=>x&&typeof x.getTime==='function'?x.getTime():x&&typeof x.toMillis==='function'?x.toMillis():NaN;
+function createStore(){return{docs:new Map(),on:true,writes:0,reads:0}}
+const NOW=()=>Date.now(),fdNow=t=>INT(t)&&t>NOW()-600000&&t<=NOW()+300000;
+function profOK(d){return keys(d,['nick','r','g','code','t'],1)&&NICK(d.nick)&&CODE(d.code)&&INT(d.r)&&INT(d.g)&&fdNow(d.t)&&((d.g===0&&d.r===0)||(d.g>=1&&d.g<=100000&&d.r>=100&&d.r<=5000))}
+/* may uid do op on path, with data (the new document) and old (the document before), in the store st (the state before the batch)? */
+function allow(st,uid,op,path,data,old){const p=path.split('/'),ex=q=>st.docs.has(q);
+ if(!uid)return false;
+ if(p[0]==='profiles'&&p.length===2){const u=p[1];
+  if(op==='get')return uid===u||ex('friends/'+u+'/list/'+uid);
+  if(op==='list')return false;
+  if(op==='delete')return uid===u;
+  if(uid!==u||!profOK(data))return false;
+  if(!old)return data.g!==1||data.r<=300;
+  if(data.r===old.r&&data.g===old.g)return true;
+  return data.g===old.g+1&&(old.g===0?data.r>=100&&data.r<=300:Math.abs(data.r-old.r)<=40)}
+ if(p[0]==='friendCodes'&&p.length===2){if(op==='get')return true;if(op==='list')return false;
+  if(op==='delete')return !!old&&old.u===uid;
+  if(old&&old.u!==uid)return false;return CODE(p[1])&&keys(data,['u','n'],1)&&data.u===uid&&NICK(data.n)}
+ if(p[0]==='friendReqs'&&p.length===2){if(op==='get'||op==='list'||op==='delete')return !!old&&(old.from===uid||old.to===uid);
+  if(old)return false;return keys(data,['from','to','n','tn','t'],1)&&data.from===uid&&UID(data.to)&&data.to!==uid&&p[1]===uid+'_'+data.to&&NICK(data.n)&&NICK(data.tn)&&fdNow(data.t)}
+ if(p[0]==='friends'&&p.length===4&&p[2]==='list'){const o=p[1],f=p[3];
+  if(op==='get'||op==='list')return uid===o;if(op==='delete')return uid===o||uid===f;if(old)return false;
+  return o!==f&&keys(data,['t'],1)&&fdNow(data.t)&&((uid===o&&ex('friendReqs/'+f+'_'+o))||(uid===f&&ex('friendReqs/'+o+'_'+f)))}
+ if(p[0]==='invites'&&p.length===2){if(op==='get'||op==='list'||op==='delete')return !!old&&(old.from===uid||old.to===uid);
+  const x=msOf(data&&data.expires);
+  return keys(data,['from','to','n','room','expires','t'],1)&&data.from===uid&&UID(data.to)&&p[1]===uid+'_'+data.to&&NICK(data.n)&&typeof data.room==='string'&&/^[1-9][0-9]{4}$/.test(data.room)
+   &&x>NOW()&&x<=NOW()+15*60000&&fdNow(data.t)&&ex('friends/'+data.to+'/list/'+uid)}
+ return false}
+const clone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x,(k,v)=>v));
+function keep(d){const o={};for(const k of Object.keys(d)){const v=d[k];o[k]=v&&typeof v.getTime==='function'?{__ms:v.getTime(),toMillis(){return this.__ms}}:clone(v)}return o}
+function adapter(st,uid){const net=()=>{if(!st.on)throw{cgKind:'net'}};
+ const coll=p=>[...st.docs.keys()].filter(k=>k.startsWith(p+'/')&&k.split('/').length===p.split('/').length+1);
+ const out=k=>({id:k.split('/').pop(),data:Object.assign({},st.docs.get(k))});
+ const ad={
+  async get(p){net();st.reads++;const old=st.docs.get(p);if(!allow(st,uid,'get',p,null,old||null)){if(old||!(p.startsWith('profiles/')||p.startsWith('friendCodes/')))throw DENY()}return{id:p.split('/').pop(),exists:!!old,data:old?Object.assign({},old):null}},
+  async list(p){net();const ks=coll(p);for(const k of ks)if(!allow(st,uid,'list',k,null,st.docs.get(k)))throw DENY();if(p.startsWith('friends/')&&!allow(st,uid,'list',p+'/x',null,null))throw DENY();return ks.map(out)},
+  async listWhere(p,f,v){net();if(p==='profiles'||p==='friendCodes')throw DENY();const ks=coll(p).filter(k=>st.docs.get(k)[f]===v);for(const k of ks)if(!allow(st,uid,'list',k,null,st.docs.get(k)))throw DENY();
+   if(!(f==='from'||f==='to')||v!==uid)throw DENY();return ks.map(out)},
+  async set(p,d){net();const old=st.docs.get(p)||null;if(!allow(st,uid,old?'update':'create',p,d,old))throw DENY();st.docs.set(p,keep(d));st.writes++},
+  async update(p,d){net();const old=st.docs.get(p);if(!old)throw Object.assign(new Error('no doc'),{code:'not-found'});const n=Object.assign({},old,d);if(!allow(st,uid,'update',p,n,old))throw DENY();st.docs.set(p,keep(n));st.writes++},
+  async del(p){net();const old=st.docs.get(p)||null;if(!old){if(p.startsWith('profiles/')&&p==='profiles/'+uid)return;throw DENY()}if(!allow(st,uid,'delete',p,null,old))throw DENY();st.docs.delete(p);st.writes++},
+  async batch(ops){net();for(const o of ops){const old=st.docs.get(o.path)||null;const nd=o.op==='update'?Object.assign({},old,o.data):o.data;
+    if(o.op==='delete'?!old||!allow(st,uid,'delete',o.path,null,old):!allow(st,uid,old?'update':'create',o.path,nd,old))throw DENY()}
+   for(const o of ops){if(o.op==='delete')st.docs.delete(o.path);else st.docs.set(o.path,keep(o.op==='update'?Object.assign({},st.docs.get(o.path),o.data):o.data))}st.writes+=ops.length}};
+ return ad}
+module.exports={createStore,adapter,allow};

@@ -141,3 +141,5 @@ v231steer
 v512ring
 v513po
 v514rk
+v515cam
+v516fd

@@ -14,7 +14,9 @@ const RK_RANKS=[['COPPER','#d9714a','#8f3a1c'],['BRONZE','#b48a4e','#6b4f22'],['
  ['EMERALD','#2fbf71','#137a45'],['DIAMOND','#8fe3ff','#3b9fc4'],['ALL-PRO','#3b6cff','#1d3a9e'],['LEGEND','#b04cff','#6a1fa8'],['HALL OF FAME','#ffd84a','#9c6b00']];
 const RKD={st:null,arm:null};
 function rkLoad(){if(RKD.st)return RKD.st;let o=null;try{o=JSON.parse(lsGet(RK_KEY)||'null')}catch(e){o=null}
- if(!o||o.v!==1||!(o.r===null||(typeof o.r==='number'&&isFinite(o.r)))||!Array.isArray(o.hist))o={v:1,r:null,hist:[]};RKD.st=o;return o}
+ if(!o||o.v!==1||!(o.r===null||(typeof o.r==='number'&&isFinite(o.r)))||!Array.isArray(o.hist))o={v:1,r:null,hist:[]};
+ if(!(o.g>=0&&Number.isInteger(o.g)))o.g=o.r==null?0:Math.max(1,o.hist.length);   /* v5.16: ranked games played (the account rating compares it); a v5.14 rating counts its history */
+ RKD.st=o;return o}
 function rkSave(){try{lsSet(RK_KEY,JSON.stringify(RKD.st))}catch(e){}}
 const rkRankIx=r=>r==null?-1:clamp(Math.floor(r/100)-1,0,9);
 const rkRankName=r=>r==null?'PLACEMENT':RK_RANKS[rkRankIx(r)][0];
@@ -26,7 +28,7 @@ function rkDelta(r,me,op){const m=clamp(me-op,-20,20),win=m>0,s=win?.6+.4*m/20:.
 const rkPlace=(me,op)=>Math.max(100,200+5*clamp(me-op,-20,20));
 /* the result of one game (or a forfeit): the new rating, history, and what the post screen says */
 function rkApply(me,op,how){const st=rkLoad(),r0=st.r,pl=r0==null,r1=pl?rkPlace(me,op):Math.max(100,r0+rkDelta(r0,me,op)),lv=pl?2:rkLevel(r0);
- st.r=r1;st.hist.unshift({me,op,lv:Math.round(lv*100)/100,d:pl?null:r1-r0,r:r1,pl:pl?1:0,ff:how==='ff'?1:0,t:Date.now()});st.hist=st.hist.slice(0,20);rkSave();
+ st.r=r1;st.g=(st.g|0)+1;st.hist.unshift({me,op,lv:Math.round(lv*100)/100,d:pl?null:r1-r0,r:r1,pl:pl?1:0,ff:how==='ff'?1:0,t:Date.now()});st.hist=st.hist.slice(0,20);rkSave();
  return{r0,r1,pl,lv,up:!pl&&rkRankIx(r1)>rkRankIx(r0),down:!pl&&rkRankIx(r1)<rkRankIx(r0)}}
 /* ---- the badge: one shield shape for all ten, in the rank's colours; the gems facet, the top three get stars, a laurel and a ring ---- */
 function rkBadge(r,px){const i=rkRankIx(r),c=i<0?['','#59606e','#30353f']:RK_RANKS[i],f=c[1],d=c[2],id='rkg'+i+'_'+(px|0);
@@ -99,12 +101,13 @@ function rkHtml(msg){const st=rkLoad(),r=st.r,pl=r==null,ix=rkRankIx(r),sv=rkSav
  <div class="rkhd">${rkBadge(r,88)}<div class="rkhdt"><div class="rkr">${pl?'—':r}</div><div class="rkn">${sc(rkRankName(r))}</div></div></div>
  ${pl?`<p class="sm">${sc('YOUR FIRST RANKED GAME IS A PLACEMENT GAME AGAINST THE LEVEL 2 BOT. IT PLACES YOU BETWEEN COPPER AND SILVER BY THE SCORE.')}</p>`
   :`<div class="rkbar" role="img" aria-label="${ix>=9?'Top rank':pct+' of 100 to '+nx}"><i style="width:${pct}%"></i></div><div class="sm">${sc(ix>=9?'THE TOP RANK. EVERY 100 POINTS MAKES THE BOT TEAM STRONGER.':(100-pct)+' TO '+nx)}</div>`}
- <div class="sm rkset">${sc(`NEXT GAME: LEVEL ${(Math.floor(lv*10)/10).toFixed(1)} BOT · BOTH TEAMS RATED 5 · 90 S QUARTERS · SPEED ${spd.toFixed(1)} · NO TIES`)}</div>
+ <div class="sm rkset">${sc(`NEXT GAME: LEVEL ${(Math.floor(lv*10)/10).toFixed(1)} BOT · BOTH TEAMS RATED 5 · 90-SECOND QUARTERS · SPEED ${spd.toFixed(1)} · NO TIES`)}</div>
+ <div class="rkcam">${typeof bqRow==='function'?bqRow():''}</div>   ${''/* v5.15: the CAMERA choice (the one bqcam setting, shared with QUICK PLAY) */}
  ${res}${last?`<h3>${sc('LAST GAMES')}</h3><ul class="rkl">${last}</ul>`:''}
- <div class="row"><button class="btn alt" data-rk="home">HOME</button></div></div>`}
+ <div class="row"><button class="btn alt" data-rk="fd">FRIENDS</button><button class="btn alt" data-rk="home">HOME</button></div></div>`}
 function rkOpen(msg){const e=scrOvMake('rk');e.innerHTML=rkHtml(msg);try{ttlHide()}catch(x){}scrOvShow('rk');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rk]');if(!b)return;const a=b.dataset.rk;
- if(a==='play')rkGo();else if(a==='resume')rkResume();else if(a==='ff')rkForfeit();else if(a==='home'){scrOvHide('rk');show('menu');ttlShow(true)}}catch(x){}});
+ if(a==='play')rkGo();else if(a==='resume')rkResume();else if(a==='ff')rkForfeit();else if(a==='home'){scrOvHide('rk');show('menu');ttlShow(true)}else if(a==='fd'){scrOvHide('rk');fdOpen()}}catch(x){}});
 /* the HOME button: badge, rank and rating */
 function rkHomeBtn(){try{const r=rkLoad().r;return`<button type="button" class="btn alt hsrk" data-tt="rk">${rkBadge(r,26)}<span>RANKED</span><small>${r==null?'PLACEMENT':hmEsc(rkRankName(r))+' '+r}</small></button>`}catch(e){return''}}
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKD,spdOfLevel,spdLevel,spdMulAt,gameSpeed:()=>gameSpeed(),DKnow:()=>DK(),dcIsOnNow:()=>dcIsOn(),endGameNow:()=>endGame(),gsWriteNow:()=>gsWrite(),xpOpenNow:()=>xpOpen(),rkLoad,rkSave,rkApply,rkDelta,rkPlace,rkGo,rkResume,rkForfeit,rkOpen,rkSaved,rkBadge,rkRankName,rkSpeed,rkLevel,rkK})}catch(e){}})}catch(e){}
