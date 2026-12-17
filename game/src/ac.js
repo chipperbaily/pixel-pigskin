@@ -22,10 +22,10 @@ function acRow(){try{acWarmSoon()}catch(e){}   /* v3.54 */
  else if(em){
   btns=ACC.sure?`<button class="btn xs" data-ac="out2" ${ACC.busy?'disabled':''}>YES, SIGN OUT</button><button class="btn xs alt" data-ac="out0">NO</button>`:`<button class="btn xs alt" data-ac="out" ${ACC.busy?'disabled':''}>SIGN OUT</button>`;
   note='';}
- else{btns=`<button class="btn xs alt nock acb" data-ac="in" ${ACC.busy?'disabled':''}>SIGN IN WITH GOOGLE</button>`;note=ACC.msg?'':'Not signed in. You must be 13 or older to sign in.'}   /* v4.35 (owner): SIGN IN here too, not only on HOME; one line, not two */
+ else{btns=`<button class="btn xs alt nock acb" data-ac="in" ${ACC.busy?'disabled':''}>SIGN IN WITH GOOGLE</button>`;note=ACC.msg?'':'Not signed in.'}   /* v4.35 (owner): SIGN IN here too, not only on HOME; one line, not two */
  /* v3.55: an e-mail address is never put through sc() (it capitalised "gmail.Com"); the signed-in line is written in sentence case by hand */
  const who=em&&!ACC.busy?acWho(em)+' '+sc('LEAGUES YOU SAVE TO YOUR ACCOUNT SHOW ON EVERY DEVICE YOU SIGN IN ON.'):'';
- return`<div class="stw acw">${btns?crow('ACCOUNT',btns):''}<div class="sm spdn" role="status">${ACC.busy?sc('WORKING...'):(ACC.msg?sc(hmEsc(ACC.msg))+' ':'')+(note?sc(note):'')+who}</div></div>`}
+ return`<div class="stw acw">${btns?crow('ACCOUNT',btns):''}<div class="sm spdn" role="status">${ACC.busy?sc('WORKING...'):(ACC.msg?sc(hmEsc(ACC.msg))+' ':'')+(note?sc(note)+(em?'':'<span class="ac13">You must be 13 or older to sign in.</span>'):'')+who}</div></div>`}   /* v5.17 (#254 6): the age line is a small footnote */
 /* v3.55: "Signed in as <email>." (right after signing in, once: "... Your account's leagues and playbook are back.") */
 function acWho(em){return'Signed in as '+hmEsc(em)+'.'+(ACC.hi&&Date.now()-ACC.hi<20000?" Your account's leagues and playbook are back.":'')}
 /* v2.75: WHOSE LEAGUES (see rdVis, p1.js). Device list of the accounts that have signed in on this phone: pixelPigskin.owners = [fingerprints, ...] (never in a save, backup or report). The FIRST account ever adopts the leagues already on the phone (they get its stamp); an account the phone has not seen before gets none of them. */

@@ -13,8 +13,10 @@
    Pass aim is a slingshot: drag DOWN to throw UP the field, right to throw left (the same yards of reach as aimLanding). Run steering is left / right. ---------- */
 const BQ_QBK=7,BQ_BACK=11.5,BQ_HGT=9,BQ_PITCH=22,BQ_WIDE=15,BQ_LOSY=.60,BQ_FARY=.12,BQ_FAR=33,BQ_FLOOR=.6,BQ_SZ=4,BQ_K='pixelPigskin.bqcam',BQ_FH=2.05,BQ_HIT=40;
 const BQ={x:0,lat:0,F:1,cy0:0,cw:0,ch:0,c:1,s:0,t:0,init:false,a0:null,r0:null,fig:{},nfig:0,draws:0,g:null};
-const bqPref=()=>sgv('bqcam','side')==='behind';   /* v4.46: set.js */
-function bqSet(v){ssv('bqcam',v?'behind':'side');bqSync()}
+const rkInGame=()=>{try{return!!(G&&G.rk&&GMD&&G.mode&&G.mode!=='over')}catch(e){return false}};   /* v5.17 (#255): a ranked game is running */
+const bqPrefOf=k=>sgv(k==='rk'?'rkcam':'bqcam','side')==='behind';   /* v5.17 (#255): ranked has its own camera (default SIDE) */
+const bqPref=()=>bqPrefOf(G&&G.rk?'rk':'qp');   /* v4.46: set.js */
+function bqSet(v,k){ssv(k==='rk'?'rkcam':'bqcam',v?'behind':'side');bqSync()}
 const bqLat=y=>(y-20)*FLFW/40,bqY=l=>l*40/FLFW+20;
 /* v4.28: also in the TRAINING ROOM (owner: the BEHIND QB button did nothing there); FLIP SIDES is DEFENSE ONLY, still side view */
 function bqOn(){try{if(!G)return false;if(typeof rplBqWant==='function'&&rplBqWant())return true;   /* v4.99 (#206 F): REPLAY's BEHIND QB switch draws the saved play with this camera */
@@ -154,6 +156,9 @@ function bqMap(x,y){try{bqSetup();
  const g=bqInv(x,y);if(!g)return{x:-999,y:-999};return{x:sx(g.x),y:sy(clamp(bqY(g.l),-5,45))}}catch(e){return{x,y:y+FT-HR}}}
 try{addEventListener('pointerup',()=>{BQ.a0=null});addEventListener('pointercancel',()=>{BQ.a0=null})}catch(e){}
 /* ---- the CAMERA row (EXHIBITION setup, and MENU > SETTINGS during an exhibition) ---- */
-function bqRow(){const on=bqPref();return stRow('bqw','CAMERA',[[0,'SIDE'],[1,'BEHIND QB']].map(([v,t])=>`<button class="btn xs ${(v===1)===on?'sel':'alt'}" data-bq="${v}" aria-pressed="${(v===1)===on}">${t}</button>`).join(''),'Behind QB: your own snaps are shown from behind the offense (QUICK PLAY and RANKED). Drag down from the QB to throw up the field; swipe left or right to steer a run.')}
-function bqSync(){try{document.querySelectorAll('.bqw [data-bq]').forEach(b=>{const v=(b.dataset.bq==='1')===bqPref();b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-bq]');if(b){bqSet(b.dataset.bq==='1')}}catch(x){}});
+/* v5.17 (#255): bqRow('rk') = the RANKED camera (data-rkq, pixelPigskin.rkcam); during a ranked game it is the only CAMERA row */
+function bqRow(k){const rk=k==='rk',on=bqPrefOf(rk?'rk':'qp'),at=rk?'data-rkq':'data-bq';
+ return stRow(rk?'bqw rkqw':'bqw',rk&&!rkInGame()?'RANKED CAMERA':'CAMERA',[[0,'SIDE'],[1,'BEHIND QB']].map(([v,t])=>`<button class="btn xs ${(v===1)===on?'sel':'alt'}" ${at}="${v}" aria-pressed="${(v===1)===on}">${t}</button>`).join(''),
+  rk?'Ranked games: your own snaps from the side or from behind the offense. A change shows at the next snap.':'Behind QB: your own snaps are shown from behind the offense (QUICK PLAY). Drag down from the QB to throw up the field; swipe left or right to steer a run.')}
+function bqSync(){try{for(const[at,k]of[['bq','qp'],['rkq','rk']])document.querySelectorAll('[data-'+at+']').forEach(b=>{const v=(b.dataset[at]==='1')===bqPrefOf(k);b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-bq]');if(b){bqSet(b.dataset.bq==='1');return}const r=e.target.closest&&e.target.closest('[data-rkq]');if(r)bqSet(r.dataset.rkq==='1','rk')}catch(x){}});

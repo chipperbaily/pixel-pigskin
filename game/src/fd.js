@@ -22,8 +22,10 @@ function fdCacheSet(o){try{lsSet(FD_KEY,JSON.stringify(Object.assign(fdCache(),o
 /* nickname: 3 to 12 letters, digits and spaces, shown in capitals; a short blocked-words list (spaces ignored) */
 function fdNickFix(t){return String(t||'').toUpperCase().replace(/\s+/g,' ').trim()}
 function fdNickWhy(t){const n=fdNickFix(t);if(!/^[A-Z0-9 ]{3,12}$/.test(n))return'3 to 12 letters, numbers and spaces.';const q=n.toLowerCase().replace(/ /g,'');if(FD_BAD.some(w=>q.includes(w)))return'Pick another nickname.';return''}
-const fdCodeNorm=t=>{const c=String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/.test(c)?c:null};
-function fdCodeNew(){const A=CG_ALPHA;let s='';try{const b=new Uint8Array(6);crypto.getRandomValues(b);for(const x of b)s+=A[x%A.length]}catch(e){for(let i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)]}return s}
+/* v5.17 (#254): a friend code is 6 digits, 100000-999999 (never mixed up with PLAY A FRIEND's 5-digit room codes). A v5.16 letter code is swapped on the next FRIENDS (fdRecode). */
+const FD_CODE=/^[1-9][0-9]{5}$/;
+const fdCodeNorm=t=>{const c=String(t||'').replace(/[^0-9]/g,'');return FD_CODE.test(c)?c:null};
+function fdCodeNew(){let n=0;try{const b=new Uint32Array(1);do{crypto.getRandomValues(b)}while(b[0]>=4294800000);n=b[0]%900000}catch(e){n=Math.floor(Math.random()*900000)}return String(100000+n)}
 const fdKind=e=>e&&e.fdKind?e.fdKind:e&&e.code==='permission-denied'?'soon':'net';
 async function fdConn(){if(!acEmail())throw{fdKind:'out'};let c;try{c=await lnConn()}catch(e){throw{fdKind:'net'}}if(!c||!c.google)throw{fdKind:'out'};FD.uid=c.uid;return c}
 const fdPhone=()=>{const st=rkLoad();return{r:st.r==null?0:Math.round(st.r),g:st.g|0}};
@@ -34,7 +36,13 @@ async function fdSync(c){c=c||await fdConn();let p=await fdProfile(c);if(!p)retu
  else if(ph.g>p.g){const up={nick:p.nick,code:p.code,r:ph.r,g:ph.g,t:Date.now()};
   const one=ph.g===p.g+1&&(p.g===0?ph.r>=100&&ph.r<=300:Math.abs(ph.r-p.r)<=40&&ph.r>=100);
   if(one)await c.ad.set('profiles/'+c.uid,up);else{await c.ad.del('profiles/'+c.uid);await c.ad.set('profiles/'+c.uid,up)}p=up}
+ if(!FD_CODE.test(String(p.code)))p=await fdRecode(c,p);
  FD.me=Object.assign({uid:c.uid},p);fdCacheSet({u:c.uid,nick:p.nick,code:p.code});return p}
+/* v5.17 (#254 2): an old letter code: a new 6-digit code doc, the profile points at it, the old code doc goes (friendships are by uid, so none break) */
+async function fdRecode(c,p){for(let i=0;i<6;i++){const code=fdCodeNew(),ex=await c.ad.get('friendCodes/'+code);if(ex&&ex.exists)continue;
+  await c.ad.set('friendCodes/'+code,{u:c.uid,n:p.nick});await c.ad.update('profiles/'+c.uid,{code,t:Date.now()});const old=p.code;p=Object.assign({},p,{code});
+  try{if(old)await c.ad.del('friendCodes/'+old)}catch(e){}return p}
+ return p}
 async function fdCreate(c,nick){const ph=fdPhone();
  for(let i=0;i<6;i++){const code=fdCodeNew(),ex=await c.ad.get('friendCodes/'+code);if(ex&&ex.exists)continue;
   await c.ad.set('friendCodes/'+code,{u:c.uid,n:nick});const p={nick,r:ph.g?Math.max(100,ph.r):0,g:ph.g,code,t:Date.now()};if(p.g===1&&p.r>300)p.r=300;
@@ -49,8 +57,8 @@ async function fdLoad(c){c=c||await fdConn();const uid=c.uid;
  rows.push(Object.assign({uid,mine:1},FD.me));rows.sort((a,b)=>(b.r|0)-(a.r|0)||(b.g|0)-(a.g|0)||String(a.nick).localeCompare(String(b.nick)));
  FD.list=rows;FD.reqs=rin.map(d=>({uid:d.data.from,n:d.data.n}));FD.out=rout.filter(d=>!rows.some(r=>r.uid===d.data.to)).map(d=>({uid:d.data.to,n:d.data.tn}));
  FD.dot=FD.reqs.length;FD.st='ok'}
-async function fdAddLook(code){const c=await fdConn(),k=fdCodeNorm(code);
- if(!k){FD.msg='A friend code has 6 letters and numbers.';return}
+async function fdAddLook(code){const c=await fdConn(),raw=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,''),k=fdCodeNorm(raw);
+ if(!k){FD.msg=raw.length===6?'No player has that code.':'A friend code has 6 numbers.';return}   /* an old letter code (an old link) is simply not found */
  if(FD.me&&k===FD.me.code){FD.msg="That's your own code.";return}
  const d=await c.ad.get('friendCodes/'+k);if(!d||!d.exists||!d.data){FD.msg='No player has that code.';return}
  if((FD.list||[]).some(r=>r.uid===d.data.u)){FD.msg=d.data.n+' is already your friend.';return}
@@ -96,16 +104,16 @@ function fdRow(r,i){const mine=r.mine,rk=r.g?rkRankName(r.r)+' '+r.r:'PLACEMENT'
  return`<li class="fdr${mine?' fdme':''}"><span class="fdn">${i+1}</span>${rkBadge(r.g?r.r:null,30)}<span class="fdt"><b>${hmEsc(r.nick)}</b><small>${hmEsc(rk)}</small></span>${act}</li>`}
 function fdHtml(){const st=FD.st,msg=FD.msg?`<div class="sm fdmsg" role="status">${hmEsc(FD.msg)}</div>`:'';let body='';
  if(FD.busy&&!FD.list&&st!=='nick')body=`<p class="sm">${sc('LOADING...')}</p>`;
- else if(st==='out')body=`<p class="sm">${sc('FRIENDS NEED A GOOGLE SIGN-IN. RANKED STILL WORKS WITHOUT ONE: YOUR RATING STAYS ON THIS PHONE.')}</p>${acOk()?'<div class="row"><button class="btn nock acb" data-ac="in">SIGN IN WITH GOOGLE</button></div><p class="sm">You must be 13 or older to sign in.</p>':''}`;
+ else if(st==='out')body=`<p class="sm">Friends need a Google sign-in. Ranked still works without one: your rating stays on this phone.</p>${acOk()?'<div class="row"><button class="btn nock acb" data-ac="in">SIGN IN WITH GOOGLE</button></div><span class="ac13">You must be 13 or older to sign in.</span>':''}`;   /* v5.17 (#253 4): written by hand so Google keeps its capital; (#254 6) the age line is a small footnote */
  else if(st==='soon')body=`<p class="fdsoon">${sc('FRIENDS ARE COMING SOON.')}</p><p class="sm">${sc('RANKED WORKS AS ALWAYS: YOUR RATING IS KEPT ON THIS PHONE.')}</p>`;
  else if(st==='net')body=`<p class="sm">${sc('NEEDS INTERNET. FRIENDS COME BACK WHEN YOU ARE ONLINE.')}</p><div class="row"><button class="btn alt" data-fd="retry">TRY AGAIN</button></div>`;
  else if(st==='nick'||FD.nick){const re=st!=='nick';body=`<h3>${sc(re?'CHANGE NICKNAME':'PICK A NICKNAME')}</h3><p class="sm">${sc('YOUR FRIENDS SEE THIS NAME, YOUR RANK AND YOUR RATING. NEVER YOUR E-MAIL.')}</p>
   <div class="row"><input id="fdnk" aria-label="Nickname" maxlength="12" autocomplete="off" spellcheck="false" value="${hmEsc(re&&FD.me?FD.me.nick:'')}" placeholder="NICKNAME"><button class="btn" data-fd="nk">SAVE</button>${re?'<button class="btn alt" data-fd="nk0">CANCEL</button>':''}</div><p class="sm">${sc('3 TO 12 LETTERS, NUMBERS AND SPACES.')}</p>`}
  else if(st==='ok'&&FD.me){const me=FD.me,r=me.g?me.r:null;
   const top=`<div class="fdtop">${rkBadge(r,56)}<div class="fdtt"><b>${hmEsc(me.nick)}</b><small>${hmEsc(r==null?'PLACEMENT':rkRankName(r)+' '+r)}</small><small>${sc('YOUR CODE')} <b class="fdcode">${hmEsc(me.code)}</b></small></div></div>
-  <div class="row"><button class="btn alt xs" data-fd="share">SHARE LINK</button><button class="btn alt xs" data-fd="nkc">CHANGE NICKNAME</button></div>`;
+  <div class="row"><button class="btn alt xs" data-fd="share">SHARE CODE</button><button class="btn alt xs" data-fd="nkc">CHANGE NICKNAME</button></div>`;
   const add=FD.look?`<div class="fdlook"><div>${sc('SEND A FRIEND REQUEST TO')} <b>${hmEsc(FD.look.n)}</b>?</div><div class="row"><button class="btn" data-fd="send">SEND REQUEST</button><button class="btn alt" data-fd="look0">CANCEL</button></div></div>`
-   :`<div class="row fdadd"><input id="fdin" aria-label="Friend code" maxlength="7" autocomplete="off" spellcheck="false" placeholder="FRIEND CODE" value="${hmEsc(FD.add||'')}"><button class="btn alt" data-fd="add">ADD FRIEND</button></div>`;
+   :`<div class="row fdadd"><input id="fdin" aria-label="Friend code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" spellcheck="false" placeholder="123456" value="${hmEsc(String(FD.add||'').replace(/[^0-9]/g,'').slice(0,6))}"><button class="btn alt" data-fd="add">ADD FRIEND</button></div>`;
   const rq=FD.reqs.length?`<h3>${sc('REQUESTS')}</h3><ul class="fdl">${FD.reqs.map(q=>`<li class="fdr"><span class="fdt"><b>${hmEsc(q.n)}</b><small>${sc('WANTS TO BE FRIENDS')}</small></span><button class="btn xs" data-fd="acc" data-u="${hmEsc(q.uid)}">ACCEPT</button><button class="btn xs alt" data-fd="dec" data-u="${hmEsc(q.uid)}">DECLINE</button></li>`).join('')}</ul>`:'';
   const ls=FD.list||[];const lst=`<h3>${sc('LEADERBOARD')}</h3><ol class="fdl">${ls.map(fdRow).join('')}</ol>${ls.length<2?`<p class="sm">${sc('NO FRIENDS YET. SHARE YOUR LINK OR YOUR CODE, OR TYPE A FRIEND\'S CODE ABOVE.')}</p>`:`<div class="row"><button class="btn alt xs" data-fd="edit">${FD.edit?'DONE':'EDIT LIST'}</button></div>`}`;
   const out=FD.out.length?`<p class="sm">${sc('WAITING FOR')} ${FD.out.map(q=>hmEsc(q.n)).join(', ')}.</p>`:'';
@@ -141,6 +149,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  else if(a==='join')fdJoin(b.dataset.room,b.dataset.id);
  else if(a==='later'){scrOvHide('fdi');fdPaint()}
  else if(a==='nope')fdNope(b.dataset.id)}catch(x){}});
+document.addEventListener('input',e=>{try{const t=e.target;if(t&&t.id==='fdin'){const v=t.value.replace(/[^0-9]/g,'').slice(0,6);if(v!==t.value)t.value=v}}catch(x){}});   /* v5.17 (#254 4): digits only */
 document.addEventListener('keydown',e=>{try{if(e.key!=='Enter')return;const t=e.target;if(t&&t.id==='fdin'){const b=document.querySelector('[data-fd="add"]');if(b)b.click()}else if(t&&t.id==='fdnk'){const b=document.querySelector('[data-fd="nk"]');if(b)b.click()}}catch(x){}});
 /* ---- HOME: a FRIENDS button beside RANKED (a dot for requests or invites), the invite card above everything ---- */
 function fdHomeBtn(){const c=fdCache(),dot=acEmail()&&((FD.dot||c.rq|0)>0||fdInvList().length>0);return`<button type="button" class="btn alt hsfd" data-tt="fd" aria-label="Friends${dot?', something new':''}">FRIENDS${dot?'<i class="fddot" aria-hidden="true"></i>':''}</button>`}
@@ -172,7 +181,7 @@ async function rkqRun(){if(RKQ.busy||window.__SQOFF||Date.now()<RKQ.next)return;
 /* signing in on the FRIENDS screen opens the list; signing out forgets it */
 {const a0=acRefresh;acRefresh=function(){a0.apply(this,arguments);try{if(!acEmail()){FD.me=null;FD.list=null;FD.invs=[];FD.dot=0;if(FD.st==='ok')FD.st='out'}else if(fdOvOn('fd')&&FD.st==='out'&&!FD.busy)fdOpen()}catch(e){}}}
 /* ---- start-up: ?friend=CODE opens FRIENDS with the code ready; invites are looked for now and then on a menu screen ---- */
-function fdBoot(){try{const q=new URLSearchParams(location.search),c=fdCodeNorm(q.get('friend'));
+function fdBoot(){try{const q=new URLSearchParams(location.search),c=String(q.get('friend')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)||null;   /* a 6-digit code; an old letter code says "not found" */
   if(q.has('friend')){q.delete('friend');const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}
   if(c){FD.pre=c;setTimeout(()=>{try{fdOpen()}catch(e){}},400)}}catch(e){}}
 try{fdBoot()}catch(e){}

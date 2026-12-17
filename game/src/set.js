@@ -41,8 +41,8 @@ const SET_ENC={
  theme:{get:(r,e)=>{try{return window.ppTheme?window.ppTheme.get():e.def}catch(x){return e.def}},put:null}};
 const SET_REG=[
  /* PLAY */
- {id:'style',key:'pixelPigskin.style',label:'PLAY STYLE',cat:'play',order:1,type:'choice',opts:['casual','standard','coach'],def:'casual',enc:'style',kind:'device',row:()=>styRow(),note:'CASUAL / STANDARD / COACH: how much the game shows (sy.js).'},
- {id:'speed',key:'pixelPigskin.speed',label:'GAME SPEED',cat:'play',order:2,type:'slider',opts:[1,10],def:3,enc:'speed',kind:'device',row:()=>spdRow()},
+ {id:'style',key:'pixelPigskin.style',label:'PLAY STYLE',cat:'play',order:1,type:'choice',opts:['casual','standard','coach'],def:'casual',enc:'style',kind:'device',if:()=>!rkInGame(),row:()=>styRow(),note:'CASUAL / STANDARD / COACH: how much the game shows (sy.js).'},
+ {id:'speed',key:'pixelPigskin.speed',label:'GAME SPEED',cat:'play',order:2,type:'slider',opts:[1,10],def:3,enc:'speed',kind:'device',row:()=>rkInGame()?`<div class="stw rkspw">${crow('GAME SPEED',`<span class="rksp">Set by your rating: ${(Math.round(G.rk.spd*10)/10).toFixed(1)}</span>`)}</div>`:spdRow()},   /* v5.17 (#253 2): fixed in a ranked game */
  {id:'kicks',key:'pixelPigskin.kicks',label:'KICKS',cat:'play',order:3,type:'choice',opts:['AIM','AUTO'],def:'AIM',enc:'str',kind:'device',row:()=>kkRow()},
  {id:'porec',key:'pixelPigskin.porec',label:'PLAYOFFS IN RECORD',cat:'play',order:4.5,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>prRow(),note:'v5.13 (#232): OFF shows the playoff record next to the season record; ON adds it in. Display only (hb.js hbRecP).'},
  {id:'autoup',key:'pixelPigskin.autoup',label:'UPGRADES',cat:'play',order:4,type:'choice',opts:['MANUAL','AUTO'],def:'MANUAL',enc:'str',kind:'device',row:()=>uaRow()},
@@ -61,7 +61,8 @@ const SET_REG=[
  {id:'scouting',key:'pixelPigskin.scouting',label:'SCOUTING NOTE',cat:'call',order:8,type:'toggle',def:1,enc:'on1',kind:'device',cas:'sn',row:()=>v24Row('sn')},
  /* SCREEN */
  {id:'pres',key:'pixelPigskin.pres',label:'PRESENTATION',cat:'scr',order:1,type:'choice',opts:['full','quick','custom'],def:'full',enc:'str',kind:'device',row:()=>presRow(),note:'CASUAL sees FULL / QUICK only. Missing: CUSTOM when SHOW, NIGHT GAMES, PLAY CAM or HIGHLIGHTS was off, else FULL (hp.js presMode).'},
- {id:'bqcam',key:'pixelPigskin.bqcam',label:'CAMERA',cat:'scr',order:2,type:'choice',opts:['side','behind'],def:'side',enc:'str',kind:'device',row:()=>typeof bqRow==='function'?bqRow():''},
+ {id:'bqcam',key:'pixelPigskin.bqcam',label:'CAMERA',cat:'scr',order:2,type:'choice',opts:['side','behind'],def:'side',enc:'str',kind:'device',if:()=>!rkInGame(),row:()=>typeof bqRow==='function'?bqRow():''},
+ {id:'rkcam',key:'pixelPigskin.rkcam',label:'RANKED CAMERA',cat:'scr',order:2.1,type:'choice',opts:['side','behind'],def:'side',enc:'str',kind:'device',row:()=>typeof bqRow==='function'?bqRow('rk'):'',note:'v5.17 (#255): ranked games only, default SIDE; in a ranked game it is the CAMERA row.'},
  {id:'field',key:'pixelPigskin.fieldlook',label:'FIELD LOOK / MIDFIELD / END ZONES / WEATHER',cat:'scr',order:3,type:'choice',def:{look:0,mid:3,ez:0,wx:0},enc:'field',kind:'device',row:()=>flRow(),note:'Four rows in one key; WEATHER is a CUSTOM pacing row.'},
  {id:'night',key:'pixelPigskin.night',label:'NIGHT GAMES',cat:'scr',order:3.1,type:'toggle',def:1,enc:'not0',kind:'device',in:'field'},
  {id:'shows',key:'pixelPigskin.shows',label:'SHOW',cat:'scr',order:3.2,type:'toggle',def:1,enc:'not0',kind:'device',in:'field',quick:true},

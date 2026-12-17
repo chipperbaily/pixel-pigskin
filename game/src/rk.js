@@ -102,12 +102,32 @@ function rkHtml(msg){const st=rkLoad(),r=st.r,pl=r==null,ix=rkRankIx(r),sv=rkSav
  ${pl?`<p class="sm">${sc('YOUR FIRST RANKED GAME IS A PLACEMENT GAME AGAINST THE LEVEL 2 BOT. IT PLACES YOU BETWEEN COPPER AND SILVER BY THE SCORE.')}</p>`
   :`<div class="rkbar" role="img" aria-label="${ix>=9?'Top rank':pct+' of 100 to '+nx}"><i style="width:${pct}%"></i></div><div class="sm">${sc(ix>=9?'THE TOP RANK. EVERY 100 POINTS MAKES THE BOT TEAM STRONGER.':(100-pct)+' TO '+nx)}</div>`}
  <div class="sm rkset">${sc(`NEXT GAME: LEVEL ${(Math.floor(lv*10)/10).toFixed(1)} BOT · BOTH TEAMS RATED 5 · 90-SECOND QUARTERS · SPEED ${spd.toFixed(1)} · NO TIES`)}</div>
- <div class="rkcam">${typeof bqRow==='function'?bqRow():''}</div>   ${''/* v5.15: the CAMERA choice (the one bqcam setting, shared with QUICK PLAY) */}
  ${res}${last?`<h3>${sc('LAST GAMES')}</h3><ul class="rkl">${last}</ul>`:''}
- <div class="row"><button class="btn alt" data-rk="fd">FRIENDS</button><button class="btn alt" data-rk="home">HOME</button></div></div>`}
+ <div class="row"><button class="btn alt" data-rk="how">HOW RANKED WORKS</button></div><div class="row"><button class="btn alt" data-rk="fd">FRIENDS</button><button class="btn alt" data-rk="home">HOME</button></div></div>`}
+/* ---- v5.17 (#255 B): HOW RANKED WORKS, one scrolling sheet. Every number comes from the functions above (rkLevel, rkDelta, rkPlace, rkSpeed, rkBoost). ---- */
+function rkHowHtml(){const r=rkLoad().r,me=rkRankIx(r),sg=n=>n===0?'0':(n>0?'+':'−')+Math.abs(n),chg=(r0,m)=>Math.max(100,r0+rkDelta(r0,m>0?m:0,m>0?0:-m))-r0;
+ const ranks=RK_RANKS.map((x,i)=>{const lo=(i+1)*100,mid=lo+50,lv=i<9?'Level '+(i+1)+' to '+(i+2)+' bot':'Level 10 bot, stronger every 100';
+  return`<li class="rkhr${i===me?' rkhme':''}">${rkBadge(mid,34)}<span class="rkht"><b>${hmEsc(x[0])}</b><small>${i<9?lo+'–'+(lo+99):'1000+'} · ${lv}</small></span>${i===me?'<span class="rkyou">You are here</span>':''}</li>`}).join('');
+ const ex=[100,500,1000],cols=[['Win by 20+',20],['Win by 1',1],['Lose by 1',-1],['Lose by 20+',-20]];
+ const tbl=`<table class="rkhx"><thead><tr><th>Rating</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${ex.map(r0=>`<tr><th>${r0}</th>${cols.map(c=>`<td>${sg(chg(r0,c[1]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ const p0=rkPlace(0,20),p1=rkPlace(20,0),s0=rkSpeed(100),s1=rkSpeed(1000);
+ const lines=[`You play offense against a bot matched to your rating. The computer runs its drives.`,
+  `Your first game places you: against the level 2 bot, the score puts you between ${p0} and ${p1}.`,
+  `A win raises your rating and a loss lowers it. The bigger the margin (up to 20 points), the bigger the change.`,
+  `It's easier to climb low and harder high: wins count for more at low ratings, losses for more at high ones.`,
+  `A forfeit counts as a loss by 20. No ties: a tie goes to sudden-death overtime, again and again.`,
+  `Both teams are rated 5 with no upgrades. Quarters are 90 seconds.`,
+  `Game speed rises with your rating, from ${s0.toFixed(1)} at 100 to ${s1.toFixed(1)} at 1000. Above 1000 the bot's team gets stronger.`,
+  `Signed in with Google, your rating follows your account, and friends you accept see your rank on the FRIENDS leaderboard.`];
+ return`<div class="rkhw"><div class="rkhh"><h1 class="mh">HOW RANKED WORKS</h1><button class="btn" data-rk="howx">CLOSE</button></div>
+ <h3>THE RANKS</h3>${me<0?'<p class="sm">You are not placed yet: play your placement game.</p>':''}<ol class="rkhl">${ranks}</ol>
+ <h3>HOW IT WORKS</h3><ul class="rkhi">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
+ <h3>EXAMPLE CHANGES</h3>${tbl}<p class="sm">A rating never goes below 100.</p>
+ <div class="row"><button class="btn alt" data-rk="howx">CLOSE</button></div></div>`}
+function rkHowOpen(){const e=scrOvMake('rkh');e.innerHTML=rkHowHtml();scrOvShow('rkh');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}
 function rkOpen(msg){const e=scrOvMake('rk');e.innerHTML=rkHtml(msg);try{ttlHide()}catch(x){}scrOvShow('rk');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rk]');if(!b)return;const a=b.dataset.rk;
- if(a==='play')rkGo();else if(a==='resume')rkResume();else if(a==='ff')rkForfeit();else if(a==='home'){scrOvHide('rk');show('menu');ttlShow(true)}else if(a==='fd'){scrOvHide('rk');fdOpen()}}catch(x){}});
+ if(a==='play')rkGo();else if(a==='resume')rkResume();else if(a==='ff')rkForfeit();else if(a==='home'){scrOvHide('rk');show('menu');ttlShow(true)}else if(a==='fd'){scrOvHide('rk');fdOpen()}else if(a==='how')rkHowOpen();else if(a==='howx')scrOvHide('rkh')}catch(x){}});
 /* the HOME button: badge, rank and rating */
 function rkHomeBtn(){try{const r=rkLoad().r;return`<button type="button" class="btn alt hsrk" data-tt="rk">${rkBadge(r,26)}<span>RANKED</span><small>${r==null?'PLACEMENT':hmEsc(rkRankName(r))+' '+r}</small></button>`}catch(e){return''}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKD,spdOfLevel,spdLevel,spdMulAt,gameSpeed:()=>gameSpeed(),DKnow:()=>DK(),dcIsOnNow:()=>dcIsOn(),endGameNow:()=>endGame(),gsWriteNow:()=>gsWrite(),xpOpenNow:()=>xpOpen(),rkLoad,rkSave,rkApply,rkDelta,rkPlace,rkGo,rkResume,rkForfeit,rkOpen,rkSaved,rkBadge,rkRankName,rkSpeed,rkLevel,rkK})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKD,spdOfLevel,spdLevel,spdMulAt,gameSpeed:()=>gameSpeed(),DKnow:()=>DK(),dcIsOnNow:()=>dcIsOn(),endGameNow:()=>endGame(),gsWriteNow:()=>gsWrite(),xpOpenNow:()=>xpOpen(),rkLoad,rkSave,rkApply,rkDelta,rkPlace,rkGo,rkResume,rkForfeit,rkOpen,rkSaved,rkBadge,rkHowOpen,rkHowHtml,rkRankName,rkSpeed,rkLevel,rkK})}catch(e){}})}catch(e){}

@@ -14,7 +14,8 @@ const dbxRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').match
 const dbxMS=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const dbxHalfLeft=()=>G.ot||G.half?G.clock:Math.max(0,G.clock-G.qLen*2);   /* seconds left in this half */
 /* v5.02 (#215 1): the in-game REPLAY (HL.rp) hides the DOWN BOX, as HIGHLIGHTS does */
-function dbxOn(){try{return!!(GMD&&G&&styShows('downBox')&&!(typeof HL!=='undefined'&&HL.rp)&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&G.poss==='me'&&!G.pat&&!/^(kickoff|kickaim|kick|patchoice|pbp|over|half)$/.test(G.mode))}catch(e){return false}}
+const dbxCovered=()=>{try{const g=document.getElementById('gset');return!!(g&&g.classList.contains('on'))||scrOpenOv().some(k=>k!=='dcip')}catch(e){return false}};   /* v5.17 (#253 1): under SETTINGS and every overlay, as under REPLAY */
+function dbxOn(){try{return!!(GMD&&G&&styShows('downBox')&&!dbxCovered()&&!(typeof HL!=='undefined'&&HL.rp)&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&G.poss==='me'&&!G.pat&&!/^(kickoff|kickaim|kick|patchoice|pbp|over|half)$/.test(G.mode))}catch(e){return false}}
 function dbxScreenX(x){const cv=document.getElementById('c');if(!cv)return -1;const r=cv.getBoundingClientRect();return r.left+sx(x)*r.width/cv.width}
 function dbxScreenY(y){const cv=document.getElementById('c');if(!cv)return -1;const r=cv.getBoundingClientRect();return r.top+sy(y)*r.height/cv.height}
 function dbxHtml(){

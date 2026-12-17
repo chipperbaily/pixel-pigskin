@@ -135,3 +135,11 @@ test('fd-9: the old collections are unchanged (a room, a stats document)', async
   await assertFails(setDoc(doc(as(A), 'nothing/x'), { a: 1 }));
   await assertFails(getDocs(collection(as(A), 'gameStats')));
 });
+test('fd-10 (v5.17): a 6-digit friend code is valid; a profile may move from its letter code to a digit code', async () => {
+  await assertSucceeds(setDoc(doc(as(A), 'friendCodes/482913'), { u: A, n: 'ALICE' }));
+  await assertFails(setDoc(doc(as(A), 'friendCodes/082913'), { u: A, n: 'ALICE' }));
+  await assertFails(setDoc(doc(as(A), 'friendCodes/12345'), { u: A, n: 'ALICE' }));
+  await setDoc(doc(as(A), 'profiles/' + A), prof({ g: 3, r: 250 }));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { code: '482913', t: now() }));
+  await assertSucceeds(setDoc(doc(as(B), 'profiles/' + B), prof({ nick: 'BOB', code: '777123' })));
+});

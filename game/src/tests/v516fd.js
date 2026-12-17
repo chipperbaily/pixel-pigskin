@@ -28,14 +28,14 @@ const clickFd=(g,a,u)=>{const b=[...g.w.document.querySelectorAll('[data-fd="'+a
  await A.pp.fdOpen();await settle(A);ok(/PICK A NICKNAME/i.test(txt(A,'fd')),'first time: PICK A NICKNAME');
  A.$('fdnk').value='fu ck';clickFd(A,'nk');await settle(A);ok(/another nickname/i.test(txt(A,'fd')),'a blocked word is refused');
  A.$('fdnk').value='  chip  ';clickFd(A,'nk');await settle(A);
- const pa=st.docs.get('profiles/'+A.uid);ok(pa&&pa.nick==='CHIP'&&pa.r===437&&pa.g===3&&/^[A-HJKMNP-Z2-9]{6}$/.test(pa.code),'profile made from the phone: CHIP, 437, 3 games, code '+(pa&&pa.code));
+ const pa=st.docs.get('profiles/'+A.uid);ok(pa&&pa.nick==='CHIP'&&pa.r===437&&pa.g===3&&/^[1-9][0-9]{5}$/.test(pa.code),'profile made from the phone: CHIP, 437, 3 games, code '+(pa&&pa.code));
  ok(st.docs.get('friendCodes/'+pa.code).u===A.uid,'the friend code points at A');
  ok(/CHIP/.test(txt(A,'fd'))&&new RegExp(pa.code).test(txt(A,'fd'))&&/LEADERBOARD/i.test(txt(A,'fd')),'the FRIENDS screen shows nickname, code, leaderboard');
  /* 4. B: no rating yet, nickname BOB, adds A by code */
  const B=await gm('uidBobBBBBBBBBBBBBBB2','bob@example.com');await B.pp.fdOpen();await settle(B);B.$('fdnk').value='Bob';clickFd(B,'nk');await settle(B);
  const pb=st.docs.get('profiles/'+B.uid);ok(pb&&pb.r===0&&pb.g===0,'B before placement: r 0, g 0');
- B.$('fdin').value=pa.code.toLowerCase();clickFd(B,'add');await settle(B);ok(/SEND A FRIEND REQUEST TO\s*CHIP/i.test(txt(B,'fd')),'ADD FRIEND by code shows the nickname first');
- B.$('fdin')&&0;await B.pp.fdAddLook('ZZZZZZ');ok(/No player/.test(B.pp.FD.msg),'a code nobody has: "No player has that code."');
+ B.$('fdin').value=pa.code;clickFd(B,'add');await settle(B);ok(/SEND A FRIEND REQUEST TO\s*CHIP/i.test(txt(B,'fd')),'ADD FRIEND by code shows the nickname first');
+ B.$('fdin')&&0;await B.pp.fdAddLook('999998');ok(/No player/.test(B.pp.FD.msg),'a code nobody has: "No player has that code."');
  await B.pp.fdAddLook(pa.code);clickFd(B,'send');await settle(B);ok(st.docs.has('friendReqs/'+B.uid+'_'+A.uid)&&/WAITING FOR\s*CHIP/i.test(txt(B,'fd')),'request sent; B sees WAITING FOR CHIP');
  ok(!FS.allow(st,'uidCarlCCCCCCCCCCCCC3','get','profiles/'+A.uid,null,pa),'a stranger cannot read A');
  /* 5. A: the dot on HOME, then ACCEPT */
@@ -77,16 +77,26 @@ const clickFd=(g,a,u)=>{const b=[...g.w.document.querySelectorAll('[data-fd="'+a
  ok(sent.length>=1&&sent[0].s===2&&sent[0].f==='k'&&sent[0].l.length===10&&d&&d.lg.type==='ranked'&&d.rk.ranked===true&&typeof d.rk.r1==='number'&&'r0'in d.rk&&'lv'in d.rk&&d.rk.margin===7,'ranked results go to gameStats (s 2, inside d: ranked, rating before/after, level, margin) '+(d&&JSON.stringify(d.rk)));
  ok(A.pp.rkqRead().q.length===0,'the queue empties once sent');
  const ff=A.pp.rkApply(0,20,'ff');await A.pp.rkqRun();ok(JSON.parse(sent[sent.length-1].d).rk.ff===1,'a forfeit is sent too (ff 1)');
+ /* v5.17 (#254): digits-only box, SHARE CODE, an old letter code swapped on the next FRIENDS, an old letter link not found */
+ {await A.pp.fdOpen();await settle(A);const i=A.$('fdin');i.value='ab12c3x4';i.dispatchEvent(new A.w.Event('input',{bubbles:true}));
+  ok(i.value==='1234'&&i.getAttribute('inputmode')==='numeric'&&i.maxLength===6,'the FRIEND CODE box takes digits only, numeric keypad, 6 long ('+i.value+')');
+  ok(/SHARE CODE/.test(txt(A,'fd'))&&!/SHARE LINK/.test(txt(A,'fd')),'the button says SHARE CODE');
+  const cur=st.docs.get('profiles/'+A.uid);st.docs.delete('friendCodes/'+cur.code);st.docs.set('friendCodes/K7M2QX',{u:A.uid,n:cur.nick});st.docs.set('profiles/'+A.uid,Object.assign({},cur,{code:'K7M2QX'}));
+  await A.pp.fdOpen();await settle(A);const np=st.docs.get('profiles/'+A.uid);
+  ok(/^[1-9][0-9]{5}$/.test(np.code)&&st.docs.get('friendCodes/'+np.code).u===A.uid&&!st.docs.has('friendCodes/K7M2QX')&&new RegExp(np.code).test(txt(A,'fd')),'an old letter code becomes a 6-digit code: new code doc, profile updated, old doc gone ('+np.code+')');
+  ok(st.docs.has('friends/'+A.uid+'/list/'+B.uid)&&A.pp.FD.list.some(r=>r.uid===B.uid),'friendships stay after the new code (stored by uid)');
+  await B.pp.fdAddLook('K7M2QX');ok(/No player has that code/.test(B.pp.FD.msg),'an old letter code (old link) is simply not found');
+  ok(!/google sign-in/.test(txt(N,'fd'))&&/Google sign-in/.test(txt(N,'fd'))&&!!N.w.document.querySelector('#fd .ac13, #fd p'),'signed out: "Google" keeps its capital');}
  /* 9. remove */
  await B.pp.fdOpen();await settle(B);clickFd(B,'edit');clickFd(B,'rm',A.uid);ok(/YES, REMOVE/i.test(txt(B,'fd')),'REMOVE asks again');clickFd(B,'rm2',A.uid);await settle(B);
  ok(!st.docs.has('friends/'+A.uid+'/list/'+B.uid)&&!st.docs.has('friends/'+B.uid+'/list/'+A.uid)&&B.pp.FD.list.length===1,'REMOVE: both sides go');
  ok(!FS.allow(st,B.uid,'get','profiles/'+A.uid,null,st.docs.get('profiles/'+A.uid)),'after REMOVE B cannot read A');
  /* 10. delete my account (B asks A again first, so there is something on every side) */
- await B.pp.fdAddLook(pa.code);await B.pp.fdSend();await A.pp.fdOpen();await settle(A);await A.pp.fdAccept(B.uid);
+ const ac=st.docs.get('profiles/'+A.uid).code;await B.pp.fdAddLook(ac);await B.pp.fdSend();await A.pp.fdOpen();await settle(A);await A.pp.fdAccept(B.uid);
  await A.pp.fdOpen();await settle(A);A.pp.FD_IO.create=async()=>{Object.assign(A.pp.OL,{on:true,seat:'h',code:'77777'})};await A.pp.fdInvite(B.uid);A.pp.OL.on=false;
  ok(st.docs.has('invites/'+A.uid+'_'+B.uid),'(A has an invite out, a friendship, a code, a profile)');
  A.w.__NORELOAD=true;await A.pp.daDelete({});
- const left=[...st.docs.keys()].filter(k=>k.includes(A.uid)||k==='friendCodes/'+pa.code);
+ const left=[...st.docs.keys()].filter(k=>k.includes(A.uid)||k==='friendCodes/'+ac);
  ok(left.length===0,'DELETE MY ACCOUNT clears profile, code, both sides of the friendship and the invite'+(left.length?' LEFT: '+left.join(' '):''));
  ok(B.pp.FD&&(await B.pp.fdLoad(),B.pp.FD.list.length===1),'B\'s list no longer has A');
  const errs=[N,P,A,B].map(g=>g.errs.filter(e=>!/Not implemented|navigation/i.test(e))).flat();ok(!errs.length,'no errors '+errs.slice(0,3).join(' | '));

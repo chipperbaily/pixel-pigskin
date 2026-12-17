@@ -1,3 +1,4 @@
+// FRIENDS candidate, v5.17 update (Dec 17 2026, bulletin #254): fdCode also accepts 6-digit codes (100000-999999). Nothing else changed from the v5.16 candidate.
 // FRIENDS candidate (build chat, Dec 17 2026, v5.16, bulletin #248 RANKED v2) = today's D:\Pigskin\firestore.rules + FIVE new collections, nothing else changed:
 //   profiles/{uid}          {nick, r, g, code, t}: the ranked rating on the Google account. Read by the player and by players he has accepted as friends.
 //                           Update: nickname/code only (r and g unchanged), or ONE ranked game: g + 1 and r moves at most 40 (placement, g 0 -> 1: r 100 to 300); r never below 100.
@@ -865,7 +866,8 @@ service cloud.firestore {
 
     // ---------- v5.16 FRIENDS (RANKED v2, bulletin #248) ----------
     function fdNick(n) { return n is string && n.matches('^[A-Z0-9 ]{3,12}$'); }
-    function fdCode(c) { return c is string && c.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$'); }
+    // v5.17 (#254): new codes are 6 digits (100000-999999); a v5.16 letter code stays valid until the phone swaps it.
+    function fdCode(c) { return c is string && (c.matches('^[1-9][0-9]{5}$') || c.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$')); }
     function fdUid(u) { return u is string && u.size() >= 1 && u.size() <= 128 && !u.matches('.*[/_].*'); }
     function fdNow(t) { return t is int && t > request.time.toMillis() - 600000 && t <= request.time.toMillis() + 300000; }
     function fdFriend(owner, other) { return exists(/databases/$(database)/documents/friends/$(owner)/list/$(other)); }
