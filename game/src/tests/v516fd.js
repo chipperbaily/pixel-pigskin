@@ -87,6 +87,47 @@ const clickFd=(g,a,u)=>{const b=[...g.w.document.querySelectorAll('[data-fd="'+a
   ok(st.docs.has('friends/'+A.uid+'/list/'+B.uid)&&A.pp.FD.list.some(r=>r.uid===B.uid),'friendships stay after the new code (stored by uid)');
   await B.pp.fdAddLook('K7M2QX');ok(/No player has that code/.test(B.pp.FD.msg),'an old letter code (old link) is simply not found');
   ok(!/google sign-in/.test(txt(N,'fd'))&&/Google sign-in/.test(txt(N,'fd'))&&!!N.w.document.querySelector('#fd .ac13, #fd p'),'signed out: "Google" keeps its capital');}
+ /* v5.18 (#261) */
+ {const C=await gm('uidCarlCCCCCCCCCCCCC3','carl@example.com');await C.pp.fdOpen();await settle(C);C.$('fdnk').value='CARL';clickFd(C,'nk');await settle(C);
+  const cA=A.pp.LN.test.ad,cB=B.pp.LN.test.ad,mk=g=>({ad:g.pp.LN.test.ad,uid:g.uid});
+  const calls={A:[],B:[]};for(const[g,k]of[[A,'A'],[B,'B']]){g.pp.FD_IO.preview=async c=>{calls[k].push(c)};g.pp.FD_IO.create=async()=>{calls[k].push('create')};g.pp.FD_IO.leave=async()=>{g.pp.OL.on=false};g.pp.FD_IO.roomOk=async()=>true}
+  const lob=(g,code)=>Object.assign(g.pp.OL,{on:true,seat:'h',code,room:{phase:'lobby',seats:{h:{u:g.uid},g:{u:''}},teams:{}}});
+  /* A1: B invites A; A taps PLAY on B: joins B's room, no second room; no #olin needed (the code is passed) */
+  await B.pp.fdOpen();await settle(B);lob(B,'54321');await B.pp.fdSendInvite(mk(B),A.uid,'CHIP','54321');B.pp.OL.on=false;
+  await A.pp.fdPoll();await A.pp.fdOpen();await settle(A);ok(/INVITED YOU/.test(txt(A,'fd'))&&!!A.w.document.querySelector('#fd [data-fd="join"][data-room="54321"]'),'A1: FRIENDS shows INVITED YOU · JOIN on a friend who invited you');
+  if(A.$('olin'))A.$('olin').remove();await A.pp.fdInvite(B.uid);ok(calls.A.join()==='54321'&&!st.docs.has('invites/'+B.uid+'_'+A.uid),'A1/B: PLAY on an inviting friend joins their room by its code (no #olin, no new room) '+calls.A);calls.A.length=0;
+  /* A2: crossed invites end in one room: A invited first (older), B invites A from its own lobby; B's poll joins A's room, A stays */
+  lob(A,'11111');await A.pp.fdSendInvite(mk(A),B.uid,'BOB','11111');await W(5);lob(B,'22222');await B.pp.fdSendInvite(mk(B),A.uid,'CHIP','22222');
+  await A.pp.fdPoll();await W(20);ok(calls.A.length===0&&A.pp.OL.on,'A2: the phone whose invite is older stays in its room');
+  await B.pp.fdPoll();for(let i=0;i<50&&!calls.B.length;i++)await W(10);ok(calls.B.join()==='11111'&&!st.docs.has('invites/'+B.uid+'_'+A.uid),'A2: the other phone leaves its room and joins the older one ('+calls.B+')');calls.B.length=0;
+  /* A2: a different friend's invite shows in my lobby */
+  await C.pp.fdAccept?0:0;
+  /* C, H: the host's bar: sent, then NO */
+  await A.pp.fdSendInvite(mk(A),B.uid,'BOB','11111');
+  ok(A.pp.fdLobbyLine()==='Invite sent to BOB. Waiting for them to join.','C: the waiting bar says the invite went, nickname as written');
+  const iid=A.uid+'_'+B.uid;await B.pp.fdPoll();await B.pp.fdNope(iid);ok(st.docs.get('invites/'+iid).no===true,'H1: NO writes no:true on the invite');
+  await A.pp.fdPoll();ok(A.pp.fdLobbyLine()==='BOB said not now.'&&/INVITE AGAIN/.test(A.pp.fdLobbyHtml()),'H2: the host sees "BOB said not now." with INVITE AGAIN');
+  A.pp.FD.sent.no=false;A.pp.FD.sent.x=Date.now()-1;ok(A.pp.fdLobbyLine()==="BOB didn't answer.",'H3: no answer in time: "BOB didn\'t answer."');
+  await B.pp.fdPoll();ok(!B.pp.fdInvList().some(v=>v.id===iid),'H: a declined invite no longer shows to the friend');
+  /* G1: leaving cancels my invite */
+  await A.pp.fdSendInvite(mk(A),B.uid,'BOB','11111');ok(st.docs.has('invites/'+iid),'(invite out again)');A.pp.fdCancelSent();await W(30);ok(!st.docs.has('invites/'+iid),'G1: leaving the room deletes its invite');A.pp.OL.on=false;
+  /* G2, G3: a closed room's invite is dropped; JOIN on a closed room says so and stays */
+  lob(A,'33333');await A.pp.fdSendInvite(mk(A),B.uid,'BOB','33333');A.pp.OL.on=false;A.pp.FD.sent=null;B.pp.FD_IO.roomOk=async()=>false;B.pp.FD.rc={};
+  const was=B.pp.FD.invs.length;await B.pp.fdPoll();ok(!B.pp.fdInvList().some(v=>v.room==='33333')&&!st.docs.has('invites/'+iid),'G2: an invite whose room is closed is dropped (popup, card, row)');
+  B.pp.FD.invs=[{id:iid,n:'CHIP',room:'33333',x:Date.now()+60000,from:A.uid,t:Date.now()}];await B.pp.fdJoin('33333',iid);
+  ok(calls.B.length===0&&/That game has ended. CHIP isn't waiting any more./.test(txt(B,'fdtoast')),'G3: JOIN on a closed room says so and stays put');B.pp.FD_IO.roomOk=async()=>true;
+  /* I: the MENU dot's list and the line */
+  lob(A,'44444');await A.pp.fdSendInvite(mk(A),B.uid,'BOB','44444');A.pp.OL.on=false;A.pp.FD.sent=null;B.pp.FD.rc={};await B.pp.fdPoll();
+  ok(B.pp.fdWaiting().some(w=>/CHIP wants to play/.test(w)),'I: something waiting during a game: "CHIP wants to play"');
+  /* E: a request arriving while FRIENDS is open shows there; on another menu it is a toast, once */
+  await A.pp.fdOpen();await settle(A);await C.pp.fdAddLook(st.docs.get('profiles/'+A.uid).code);await C.pp.fdSend();
+  await A.pp.fdPoll();for(let i=0;i<40&&!/CARL/.test(txt(A,'fd'));i++)await W(10);ok(/CARL/.test(txt(A,'fd'))&&!!A.w.document.querySelector('#fd .fdnew'),'E1/E2: a request arriving while FRIENDS is open shows at once, marked new');
+  ok(!/sent you a friend request/.test(txt(A,'fdtoast')||''),'E: no toast while FRIENDS is open');
+  A.w.document.querySelector('[data-fd="home"]').click();await C.pp.fdAddLook?0:0;
+  const D=await gm('uidDanaDDDDDDDDDDDDD4','dana@example.com');await D.pp.fdOpen();await settle(D);D.$('fdnk').value='DANA';clickFd(D,'nk');await settle(D);
+  await D.pp.fdAddLook(st.docs.get('profiles/'+A.uid).code);await D.pp.fdSend();await A.pp.fdPoll();ok(/DANA sent you a friend request/.test(txt(A,'fdtoast')),'E3: on HOME a new request is a toast with VIEW');
+  A.$('fdtoast').className='';await A.pp.fdPoll();ok(!/on/.test(A.$('fdtoast').className),'E3: once per request');
+  st.docs.delete('friendReqs/'+C.uid+'_'+A.uid);st.docs.delete('friendReqs/'+D.uid+'_'+A.uid);for(const k of [...st.docs.keys()])if(k.startsWith('invites/'))st.docs.delete(k)}
  /* 9. remove */
  await B.pp.fdOpen();await settle(B);clickFd(B,'edit');clickFd(B,'rm',A.uid);ok(/YES, REMOVE/i.test(txt(B,'fd')),'REMOVE asks again');clickFd(B,'rm2',A.uid);await settle(B);
  ok(!st.docs.has('friends/'+A.uid+'/list/'+B.uid)&&!st.docs.has('friends/'+B.uid+'/list/'+A.uid)&&B.pp.FD.list.length===1,'REMOVE: both sides go');

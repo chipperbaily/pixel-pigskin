@@ -53,6 +53,8 @@ window.addEventListener('pageshow',e=>{if(OL.on)olLog('PAGE','PAGESHOW'+(e&&e.pe
 const olWaitMs=ms=>new Promise(r=>setTimeout(r,ms));
 /* ----- codes (v2.12): 5 digits, the first 1 to 9 (90,000 codes), shown as typed with no dash. Old 6-character codes (v1.99 to v2.11) are no longer made or accepted by the game; the Firestore rule still accepts both patterns. ----- */
 function olMake(){const d=[];while(d.length<5){const b=new Uint8Array(16);crypto.getRandomValues(b);for(const x of b){if(d.length>=5)break;if(!d.length){if(x<243)d.push(1+x%9)}else if(x<250)d.push(x%10)}}return d.join('')} /* no modulo bias: 243 = 27 x 9, 250 = 25 x 10 */
+/* v5.18 (#261 C): the link to this page (beta shares /beta/); off the game's own hosts it is the live address */
+function olUrl(){try{if(cgHostOK()&&/^https?:$/.test(location.protocol))return location.origin+location.pathname.replace(/[^/]*$/,'')}catch(e){}return OL_URL}
 function olNorm(t){const s=String(t||'').replace(/[^0-9]/g,'');return/^[1-9][0-9]{4}$/.test(s)?s:null}
 const olFmt=c=>String(c);
 /* the one device-wide key. It is NOT part of any save, backup, export, cloud copy or problem report. */
@@ -126,8 +128,8 @@ async function olCreate(){
 function olEnter(code,seat,exp,doc,how){
  Object.assign(OL,{on:true,code,seat,exp,room:doc,n:-1,s:0,snap:0,fp:'h',q:[],rcSeen:0,rcPend:null,rcBusy:false,vk:'',over:false,fin:false,routed:false,wcount:0,hbAt:0,seen:{t:0,at:Date.now()},lc:0,early:0,wd:false,bk:0,bnSeen:'',bothAt:0,left:0,gone:0,ov:'',pAt:0});
  olgStart(code,seat,how||'REJOIN');OL.ap={};LK.was=false;LK.t0=0;LK.code='';LK.gave=false;LK.tries=0;LK.trying=0;LK.pingAt=0;lvStop();LV.deadS=-1;LV.s=-1;LV.preDead=-1;olKeyPut();olSub();if(!OL.tm)OL.tm=setInterval(olTick,1000);olIn(doc)}
-async function olPreview(){ /* JOIN GAME: look at the room, show the host's team, let the guest pick their own */
- if(OL.busy||OL.on)return;const inp=$('olin'),code=olNorm(inp&&inp.value);
+async function olPreview(code0){ /* JOIN GAME: look at the room, show the host's team, let the guest pick their own. v5.18 (#261 B): an invite passes the code itself (no #olin needed) */
+ if(OL.busy||OL.on)return;const inp=$('olin'),code=olNorm(code0!=null?code0:inp&&inp.value);
  if(!code){olMsg(inp&&!String(inp.value||'').replace(/\s/g,'')?"Type your friend's 5-number code first.":'That code looks wrong. It has 5 numbers.',true);return}
  OL.busy=true;olMsg('CONNECTING...');
  try{const d=await olFetch(code);
@@ -280,7 +282,7 @@ function olPickView(key,st0){
  const st=st0||OL.room.st;if(!olNew(key))return;olAp('pv',st.s);OL.pickAt=Date.now();
  G.dcStyles=null;dcAsk(st.l)}
 function olLobby(){
- const d=OL.room,host=OL.seat==='h',h=olTeam('h'),g=d.teams&&d.teams.g?olTeam('g'):null,link=OL_URL+'?room='+OL.code;
+ const d=OL.room,host=OL.seat==='h',h=olTeam('h'),g=d.teams&&d.teams.g?olTeam('g'):null,link=olUrl()+'?room='+OL.code;
  const sw=t=>`<span style="display:inline-block;width:.9em;height:.9em;background:${t.col.c};border:.12em solid ${t.col.d};vertical-align:-.1em"></span> ${hmEsc(t.name)}`;
  olFrame(`<h1 class="mh">PLAY A FRIEND</h1>
  ${host?`<div class="row"><button class="btn" data-ol="share">SHARE</button></div><div class="sm" style="word-break:break-all">${hmEsc(link)}</div>`:''}
@@ -356,7 +358,7 @@ function olCard(){
  <div class="row"><button class="btn" data-ol="create">CREATE GAME</button>${k?`<button class="btn alt" data-ol="rejoin">REJOIN ${olFmt(k.c)}</button>`:''}</div>
  <div class="sm">${sc('GAME CODE')}</div><div class="row"><input id="olin" aria-label="Game code" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="12345" value="${pre?olFmt(pre):''}" autocomplete="off" spellcheck="false" style="width:9em;letter-spacing:.1em"><button class="btn alt" data-ol="join">JOIN GAME</button></div><div class="sm" id="olmsg"></div></div>`}
 async function olShare(){
- const link=OL_URL+'?room='+OL.code,text='Play Pixel Pigskin Football with me. Game code '+olFmt(OL.code)+' - ';
+ const link=olUrl()+'?room='+OL.code,text='Play Pixel Pigskin Football with me. Game code '+olFmt(OL.code)+' - ';
  try{if(navigator.share){await navigator.share({title:'Pixel Pigskin Football',text,url:link});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text+link);olMsg('LINK COPIED',false)}catch(e){olMsg('Could not copy. The link is shown above.',true)}}
 function olStartGame(){
@@ -712,7 +714,7 @@ function olBarModel(){
  if(OL.fin)return OL.left?{k:'left',w:'FRIEND LEFT',s:OL.left===2?'The room is closed or has expired. The game is over.':'Your friend left the room. The game is over.',code:'',ln:'',x:'',wn:0,pk:0,v:''}:null;
  if(!d)return null;
  const lobby=d.phase==='lobby',both=!!(d.seats&&d.seats.g&&d.seats.g.u);
- if(lobby&&!both)return{k:'wait',w:'WAITING FOR FRIEND',s:'TELL YOUR FRIEND THIS GAME CODE',code:olFmt(OL.code),ln:'',x:'',wn:0,pk:0,v:''};
+ if(lobby&&!both){const fs=typeof fdLobbyLine==='function'?fdLobbyLine():'';return{k:'wait',w:'WAITING FOR FRIEND',s:fs||'TELL YOUR FRIEND THIS GAME CODE',raw:!!fs,code:olFmt(OL.code),ln:'',x:fs?'leave':'',wn:0,pk:0,v:''}}   /* v5.18 (#261 C, H): the invite's line, nickname as written */
  const lk=olLinkK(),m=lk==='live'?{k:'live',w:'LIVE. CONNECTED',s:''}:lk==='conn'?{k:'conn',w:lobby?'FRIEND JOINED. CONNECTING...':'CONNECTING...',s:''}:{k:'none',w:'NO LIVE LINK',s:LK.gave?'Live view is off for this game. Plays still count; you see each result when the play ends.':'You will not see their plays live. You get each result after the play.'};
  m.rt=lk==='none'&&lkInGame()&&lkCan()?1:0;   /* v3.58: TRY AGAIN */
  m.code='';m.ln='';m.x='';m.wn=0;m.pk=0;m.v=OL.ov&&OL.ov!==String(APP_VERSION)?'Friend is on version '+OL.ov+'. Close and reopen both apps.':'';
@@ -742,7 +744,9 @@ function olBarSync(){
   const b=olBarEl();if(!b)return;const m=olBarModel();
   if(!m){if(OLBK){OLBK='';b.className='';b.dataset.k='';if(OLBS){OLBS='';olLog('STRIP','HIDDEN')}}if(!b.isConnected){const a=document.getElementById('app');if(a)a.appendChild(b)}return}
   olBarPlace();
-  const fl=b.classList.contains('fl'),lv=m.x==='exit'||(m.x==='leave'&&(!fl||m.wt))?m.x:'';
+  const fl0=b.classList.contains('fl');let lv=m.x==='exit'||(m.x==='leave'&&(!fl0||m.wt||m.k==='wait'))?m.x:'';
+  try{if(!lv&&!OL.fin&&!olPlaying()&&(UI.scr==='dcs'||(G&&G.online&&G.mode==='olwait'&&!ctlOn('bMenu'))))lv='leave'}catch(e){}   /* v5.18 (#261 D): a way out on the defense pick and while waiting */
+  const fl=fl0;
   /* v3.58: LIVE with nothing to do = a small green LIVE pill in the top bar; a new instruction line shows for about 3 s */
   const now=Date.now();if(m.ln!==OLBL.ln){OLBL.ln=m.ln;OLBL.at=now;if(m.ln){clearTimeout(OLBL.t);OLBL.t=setTimeout(olBarSync,3100)}}
   const pk=UI.scr==='dcs',mini=m.k==='live'&&(!fl||pk)&&!m.wn&&!m.pk&&!m.v&&!lv&&!m.s,fresh=false,tt=olTurnTxt(m.tn),play=olPlaying(),dot=play&&(m.k!=='live'||m.wn);   /* v3.68: the whose-turn line replaces the 3 s instruction line; the pick screen gets the small pill too; nothing (or a dot for a link problem) while a play runs */
@@ -753,7 +757,7 @@ function olBarSync(){
   {let t=q('#olturn');if(!t){t=document.createElement('div');t.id='olturn';q('#olsbw').after(t)}t.textContent=tt;t.className=tt?'on '+(m.tn&&m.tn.me?'me':'them'):''}
   q('#olsbw').innerHTML='<i class="olsy">'+(m.k==='none'?'!':'')+'</i><b>'+(mini?'LIVE':m.w)+'</b>';
   const kk=q('#olsbk');kk.textContent=m.code;kk.className='olsbk'+(m.code?' on':'');
-  const xx=q('#olsbx');xx.innerHTML=m.s?sc(m.s):'';xx.className='olsbx'+(m.s?' on':'');
+  const xx=q('#olsbx');xx.innerHTML=m.s?(m.raw?hmEsc(m.s):sc(m.s)):'';xx.className='olsbx'+(m.s?' on':'');
   const vv=q('#olsbv');vv.textContent=m.v;vv.className='olsbv'+(m.v?' on':'');
   const ln=q('#lkst');ln.innerHTML=m.ln?sc(m.ln):'';ln.className=(m.ln?'on':'')+(m.wn?' warn':'');
   q('#lkbtn').className=m.pk?'on':'';

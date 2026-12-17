@@ -28,6 +28,7 @@ function allow(st,uid,op,path,data,old){const p=path.split('/'),ex=q=>st.docs.ha
   if(op==='get'||op==='list')return uid===o;if(op==='delete')return uid===o||uid===f;if(old)return false;
   return o!==f&&keys(data,['t'],1)&&fdNow(data.t)&&((uid===o&&ex('friendReqs/'+f+'_'+o))||(uid===f&&ex('friendReqs/'+o+'_'+f)))}
  if(p[0]==='invites'&&p.length===2){if(op==='get'||op==='list'||op==='delete')return !!old&&(old.from===uid||old.to===uid);
+  if(old&&old.to===uid&&op==='update'){const ks=new Set([...Object.keys(old),...Object.keys(data||{})].filter(k=>JSON.stringify(old[k])!==JSON.stringify(data[k])));return [...ks].every(k=>k==='no')&&data.no===true}   /* v5.18: NO */
   const x=msOf(data&&data.expires);
   return keys(data,['from','to','n','room','expires','t'],1)&&data.from===uid&&UID(data.to)&&p[1]===uid+'_'+data.to&&NICK(data.n)&&typeof data.room==='string'&&/^[1-9][0-9]{4}$/.test(data.room)
    &&x>NOW()&&x<=NOW()+15*60000&&fdNow(data.t)&&ex('friends/'+data.to+'/list/'+uid)}

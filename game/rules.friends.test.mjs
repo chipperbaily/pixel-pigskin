@@ -143,3 +143,13 @@ test('fd-10 (v5.17): a 6-digit friend code is valid; a profile may move from its
   await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { code: '482913', t: now() }));
   await assertSucceeds(setDoc(doc(as(B), 'profiles/' + B), prof({ nick: 'BOB', code: '777123' })));
 });
+test('fd-11 (v5.18): the invited friend may mark an invite no:true, and nothing else; others may not', async () => {
+  await friends(A, B);
+  await setDoc(doc(as(A), 'invites/' + A + '_' + B), { from: A, to: B, n: 'ALICE', room: '12345', expires: exp(10), t: now() });
+  await assertFails(updateDoc(doc(as(C), 'invites/' + A + '_' + B), { no: true }));
+  await assertFails(updateDoc(doc(as(B), 'invites/' + A + '_' + B), { room: '54321' }));
+  await assertFails(updateDoc(doc(as(B), 'invites/' + A + '_' + B), { no: false }));
+  await assertSucceeds(updateDoc(doc(as(B), 'invites/' + A + '_' + B), { no: true }));
+  const g = await assertSucceeds(getDoc(doc(as(A), 'invites/' + A + '_' + B)));
+  if (g.data().no !== true) throw new Error('no not read back');
+});

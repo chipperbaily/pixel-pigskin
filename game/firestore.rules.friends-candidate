@@ -1,3 +1,4 @@
+// FRIENDS candidate, v5.18 update (Dec 17 2026, bulletin #261 H): the invited friend may set no:true on an invite (NOT NOW / NO); nothing else changed.
 // FRIENDS candidate, v5.17 update (Dec 17 2026, bulletin #254): fdCode also accepts 6-digit codes (100000-999999). Nothing else changed from the v5.16 candidate.
 // FRIENDS candidate (build chat, Dec 17 2026, v5.16, bulletin #248 RANKED v2) = today's D:\Pigskin\firestore.rules + FIVE new collections, nothing else changed:
 //   profiles/{uid}          {nick, r, g, code, t}: the ranked rating on the Google account. Read by the player and by players he has accepted as friends.
@@ -929,6 +930,9 @@ service cloud.firestore {
         && request.resource.data.expires is timestamp && request.resource.data.expires > request.time
         && request.resource.data.expires <= request.time + duration.value(15, 'm') && fdNow(request.resource.data.t)
         && fdFriend(request.resource.data.to, request.auth.uid);
+      // v5.18 (#261 H): the friend it was sent to may answer NO: only the field no, set to true (the host's waiting room shows it).
+      allow update: if googleIn() && resource.data.to == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['no']) && request.resource.data.no == true;
       allow delete: if googleIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
     }
 
