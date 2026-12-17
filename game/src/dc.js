@@ -92,7 +92,7 @@ function cardSvg(O,D,gl){const S=DCS.S,PX=dcPX,PY=dcPY,R=O.r,c=O.c,C=DCC;let s=`
  return`<svg viewBox="0 0 360 330" width="100%" aria-hidden="true" style="display:block;font-family:sans-serif">${s}</svg>`}
 /* one picture per scheme, made once (it never depends on the team colors) */
 const dcCache={};
-function dcCacheClear(){}
+function dcCacheClear(){for(const k in dcCache)delete dcCache[k]}   /* v5.07: the theme's field colours (FPAL) are in the cached drawings, so a theme change clears them */
 function dcSvg(d){if(dcCache[d.id])return dcCache[d.id];const q=dcSpots(d);
  return dcCache[d.id]=cardSvg({c:20,ol:FM.ol,r:FM.rc},q.rows,d.sy?3:null)}
 function dcPaintCards(e){} /* the pictures are inline SVG now; nothing to paint */
@@ -115,7 +115,7 @@ const DC_FLAVOR={c2:'Sometimes they play it as TAMPA 2: the middle linebacker ru
 /* v4.06: the names coaches use (BASIC and ADVANCED cards) */
 const DC_ALSO={c1:'MAN FREE',c0:'ZERO, ALL-OUT',c3:'THREE DEEP',c4:'QUARTERS',c6:'QUARTER-QUARTER-HALF',fz:'ZONE BLITZ, FIRE 3',drop8:'RUSH 3, DIME DROP',c2m:'2-MAN UNDER',bear:'46 BEAR',pv:'DIME PREVENT'};
 function dcCard(d,gt){const on=DC.sel===d.id,sg=dcSug===defId(d.id);   /* v3.65: gt = the group's name, a small tag on the first card of each group (shown on short landscape screens instead of the group heading) */
- return`<div class="dcx"><button class="btn alt dcc${on?' on':''}${sg?' sug':''}${gt?' gt':''}" data-dc="${d.id}" aria-pressed="${on}">${gt?'<em class="dcgt">'+gt+'</em>':''}<i class="dcpic" aria-hidden="true">${dcSvg(d)}</i><b title="${hmEsc(d.name)}">${d.name}</b><span class="dch" title="${hmEsc(dcBest(d))}">${hmEsc(dcBest(d))}</span><span class="dctg">${dcChips(d).map(t=>`<i>${t}</i>`).join('')}</span>${DC_ALSO[d.id]?`<span class="dcak">${DC_ALSO[d.id]}</span>`:''}</button><button type="button" class="dci" data-dci="${d.id}" aria-label="${hmEsc(d.name)}: what it does"><i aria-hidden="true">i</i></button></div>`}
+ return`<div class="dcx"><button class="btn alt dcc${on?' on':''}${sg?' sug':''}${gt?' gt':''}" data-dc="${d.id}" aria-pressed="${on}">${gt?'<em class="dcgt">'+gt+'</em>':''}<i class="dcpic" aria-hidden="true">${dcSvg(d)}</i><b title="${hmEsc(d.name)}">${d.name}</b><span class="dch" title="${hmEsc(dcBest(d))}">${hmEsc(dcBest(d))}</span><span class="dctg">${dcChips(d).map(t=>`<i>${t}</i>`).join('')}</span>${DC_ALSO[d.id]?`<span class="dcak">${DC_ALSO[d.id]}</span>`:''}</button><button type="button" class="dci" data-dci="${d.id}" aria-label="${hmEsc(d.name)}: what it does"><i aria-hidden="true">i</i></button><button type="button" class="btn dcgo2" data-dc="go" tabindex="-1">CALL IT</button></div>`}   /* v5.06: the tapped card's own CALL IT (CSS shows it on the selected card only; the bar's button stays for the keyboard) */
 /* v3.22: a card shows only the name, the picture and one line (BEST VS); the rest (BEST VS / WEAK VS, what it does, best and weak against) is here. */ /* v3.07: the info panel of a card (name, family, personnel, rush count, then WHAT, BEST AGAINST, WEAK AGAINST). A real button on each card opens it; CLOSE or Escape shuts it. The 14 originals show their one-line text and their BEST VS / WEAK VS tags. */
 const DC_FN={Z:'ZONE',M:'MAN',P:'PRESSURE',B:'BEAR / GOAL LINE',V:'PREVENT'};
 let dciFrom=null;
@@ -150,7 +150,7 @@ function dcAutoPick(){try{if(!DC.auto||!DFA().some(x=>x.id===DC.auto))DC.auto=OL
 const dcGoTxt=id=>'CALL IT: '+(id==='auto'?'AUTO ('+dcName(dcAutoPick())+')':dcName(id));
 function dcPaint(){const e=$('dcs');if(!e)return;
  const sd=G.dcStyles||[],off=!OL.on&&!G.dfo,ap=dcAutoPick(),ad=DEFD.find(x=>x.id===defId(ap));dcSug=ap;
- const auto=`<div class="dcxa"><button class="btn alt dcc dca${DC.sel==='auto'?' on':''}" data-dc="auto" aria-pressed="${DC.sel==='auto'}"><i class="dcpic" aria-hidden="true">${ad?dcSvg(ad):''}</i><b>AUTO: ${hmEsc(dcName(ap))}</b><span class="dch">The game's call for this down</span></button></div>`;
+ const auto=`<div class="dcxa"><button class="btn alt dcc dca${DC.sel==='auto'?' on':''}" data-dc="auto" aria-pressed="${DC.sel==='auto'}"><i class="dcpic" aria-hidden="true">${ad?dcSvg(ad):''}</i><b>AUTO: ${hmEsc(dcName(ap))}</b><span class="dch">The game's call for this down</span></button><button type="button" class="btn dcgo2" data-dc="go" tabindex="-1">CALL IT</button></div>`;
  const hot=OL.on&&!G.dfo&&!G.pat&&G.down>=4;
  e.innerHTML=`<div class="dchd${off?' off':''}"><h1 class="mh">CALL YOUR DEFENSE</h1>
 ${G.dfo?`<div class="sm" style="color:#ffd400">${sc(`${dfoLine()}`)}</div><div class="sm">${sc('CALL IT KEEPS THE HIGHLIGHTED ONE')}</div>`:`<div class="dcdd${hot?' hot':''}">${dcDD()}</div><div class="sm dcsit">${dcSit()}${OL.on?' · <span id="olcd">Pick in '+OL_PICK+'</span>':''}</div>`}
@@ -162,9 +162,9 @@ ${(()=>{const nt=off?`You call it once; their whole drive plays out.${sd.length?
 function dcAsk(start){
  G.poss='opp';G.mode='dcall';DC.on=true;DC.start=start;DC.auto=null;DC.sl=0;DC.sel=S&&S.dcall==='KEEP'&&G.dcLast&&DFA().some(d=>d.id===defId(G.dcLast))?defId(G.dcLast):'auto';   /* v4.53 (#126 21): AUTO's call is selected each drive unless DEFAULT CALL is KEEP LAST */
  updCtl();dcPaint();show('dcs');const e=$('dcs');e.scrollTop=0;
- try{const b=e.querySelector('[data-dc=go]');b&&b.focus({preventScroll:true})}catch(x){}}
+ try{const b=e.querySelector('.dcbar [data-dc=go]');b&&b.focus({preventScroll:true})}catch(x){}}
 function dcSelect(id){if(!DC.on)return;if(id!=='auto'&&!DFA().some(d=>d.id===id))return;DC.sel=id;
- const e=$('dcs');e.querySelectorAll('[data-dc]').forEach(b=>{const k=b.dataset.dc;if(k==='go'){b.textContent=dcGoTxt(id);return}const on=k===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})}
+ const e=$('dcs');e.querySelectorAll('[data-dc]').forEach(b=>{const k=b.dataset.dc;if(k==='go'){if(!b.classList.contains('dcgo2'))b.textContent=dcGoTxt(id);return}const on=k===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})}
 /* v2.35: AUTO calls by the textbook table, the `rules` policy of the defense brain (def-brain.js, BOTS chat B), ported as it is. It sees only what the player sees on the pick screen:
    where their drive starts, the score, the clock and the quarter, whether the opponent trails or leads late. It never reads the hidden tendency (dcTend) or the style drawn for the coming drive.
    It draws no random number (the style draw in dcGo happens for AUTO exactly as before). */

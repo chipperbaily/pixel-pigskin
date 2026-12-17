@@ -38,12 +38,14 @@ function bqSetup(){const W0=W,H0=cv.height;BQ.cw=W0;BQ.ch=H0;
 function bqP(x,l,h){const dz=x-BQ.x,dy=(h||0)-BQ_HGT,dx=l-BQ.lat,zc=dz*BQ.c-dy*BQ.s,up=dz*BQ.s+dy*BQ.c;if(zc<.3)return null;const k=BQ.F/zc;return{x:BQ.cw/2+dx*k,y:BQ.cy0-up*k,k,z:zc}}
 /* canvas point -> the ground under it (or null above the horizon) */
 function bqInv(u,v){const X=(u-BQ.cw/2)/BQ.F,Y=(BQ.cy0-v)/BQ.F,df=BQ.c+Y*BQ.s,du=-BQ.s+Y*BQ.c;if(du>=-1e-4)return null;const t=-BQ_HGT/du;return{x:BQ.x+t*df,l:BQ.lat+t*X}}
+/* v5.08 (#227): how far the camera stays behind the dropping QB: enough that he stands no lower than about 62% of the screen, so there is room under him to pull a long throw */
+function bqDropK(){try{const a=BQ.cw/Math.max(1,BQ.ch);return a>2.1?10:a>1.6?8.5:BQ_QBK}catch(e){return BQ_QBK}}
 /* the camera's aim this frame */
 function bqTarget(){const p=G.play;let x=G.los-BQ_BACK,l=bqLat(20+(typeof BD==='function'?BD():0));
  if(G.mode==='presnap'||!p)return{x,l};
  if(p.phase==='air'&&p.ball&&p.land){x=Math.max(G.los-BQ_BACK,Math.min(p.ball.x,p.land.x)-BQ_BACK*.85);l=(bqLat(p.ball.y)+bqLat(p.land.y))/2;return{x,l}}
  const c=(p.phase!=='back'&&p.phase!=='air'&&p.runner)||null;if(c){x=c.x-BQ_BACK;l=bqLat(c.y);return{x,l}}
- if(p.phase==='back'&&G.qb){l=bqLat(G.qb.y);if(p.qp||p.sc)x=Math.min(x,G.qb.x-BQ_QBK)}return{x,l}}   /* v5.02 (#215 2): on a rollout or a scramble the camera backs up with the QB, so he stays BQ_QBK yd in front of it (a drop-back keeps the snap camera) */
+ if(p.phase==='back'&&G.qb){l=bqLat(G.qb.y);x=Math.min(x,G.qb.x-(p.qp||p.sc?BQ_QBK:bqDropK()))}return{x,l}}   /* v5.08 (#227): a drop-back backs up too, by bqDropK, so on a short screen the QB stands high enough to pull down from */   /* v5.02 (#215 2): on a rollout or a scramble the camera backs up with the QB, so he stays BQ_QBK yd in front of it (a drop-back keeps the snap camera) */
 function bqCam(){const now=performance.now(),dt=Math.min(.1,Math.max(0,(now-(BQ.t||now))/1000));BQ.t=now;const T=bqTarget();
  if(!BQ.init||BQ.g!==G||(G.mode==='presnap'&&Math.abs(BQ.x-T.x)>30)){BQ.x=T.x;BQ.lat=T.l;BQ.init=true;BQ.g=G;return}
  const k1=1-Math.exp(-dt*3),k2=1-Math.exp(-dt*2.5);BQ.x+=(T.x-BQ.x)*k1;BQ.lat+=(T.l-BQ.lat)*k2}
@@ -58,7 +60,7 @@ function bqField(c){const H0=BQ.ch,W0=BQ.cw,x0=BQ.x+.6;
  /* the apron, then the turf bands near to far are drawn far to near so the near ones win */
  const ap=[bqP(Math.max(x0,-16),-34,0),bqP(Math.max(x0,-16),34,0),bqP(124,34,0),bqP(124,-34,0)];if(ap.every(Boolean))bqQuad(c,ap[0],ap[1],ap[2],ap[3],'#3d6b3a');
  const mine=myC(),theirs=G.oc;
- for(let k=25;k>=-2;k--){let xa=k*5,xb=xa+5;if(xb<=x0)continue;xa=Math.max(xa,x0);const ez=xa<0||xa>=100,col=xa<0?mine.d:xa>=100&&xa<110?theirs.d:xa>=110?'#3d6b3a':(k&1?FPAL.turf:FPAL.turf2);
+ for(let k=25;k>=-2;k--){let xa=k*5,xb=xa+5;if(xb<=x0)continue;xa=Math.max(xa,x0);const ez=xa<0||xa>=100,col=xa<0||(xa>=100&&xa<110)?homeC().d:xa>=110?'#3d6b3a':(k&1?FPAL.turf:FPAL.turf2);
   bqQuad(c,bqP(xa,-BQ_HW,0),bqP(xa,BQ_HW,0),bqP(xb,BQ_HW,0),bqP(xb,-BQ_HW,0),col)}
  /* lines: yard lines every 5 (goal lines brighter), the sidelines, hashes every yard */
  c.fillStyle='rgba(255,255,255,.85)';
@@ -128,16 +130,22 @@ function bqAim(){const p=G.play;if(!p)return;const ring=(L,col,pu)=>{const c0=bq
  const a=ctrl.aim;if(!a||p.phase!=='back')return;const dx=a.cx-a.px,dy=a.cy-a.py;if(Math.hypot(dx,dy)<cancelR()){const q=bqP(G.qb.x,bqLat(G.qb.y),1);if(q){FX.strokeStyle='#fff';FX.lineWidth=1.5;FX.beginPath();FX.arc(q.x,q.y,16,0,7);FX.stroke()}return}
  const L=aimLanding(dx,dy),q=G.qb,d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y));FX.fillStyle='#fff';
  for(let i=1;i<=24;i++){const u=i/24,x=q.x+(L.x-q.x)*u,y=q.y+(L.y-q.y)*u,h=1.9*(1-u)+Math.sin(Math.PI*u)*(.1*d+1)*1.1,s=bqP(x,bqLat(y),h);if(s)FX.fillRect(s.x-1.2,s.y-1.2,2.4,2.4)}
- ring(L,'#ffd400');let best=null,bd=8;G.recs.forEach((r,i)=>{const k=dst(r,L);if(k<bd){bd=k;best=i}});
+ if(L.away){const c0=bqP(L.x,bqLat(L.y),0);if(c0){const r=catchR()*c0.k,cxp=Math.max(r+4,Math.min(BQ.cw-r-4,c0.x));FX.setLineDash([4,3]);FX.strokeStyle='#a8a8a8';FX.lineWidth=2;FX.beginPath();FX.ellipse(cxp,c0.y,r,r*.35,0,0,7);FX.stroke();FX.setLineDash([]);   /* pinned on screen */
+   FX.font='bold 11px system-ui,sans-serif';const tw=FX.measureText('THROW AWAY').width,tx=Math.max(tw/2+4,Math.min(BQ.cw-tw/2-4,cxp)),ty=c0.y-r*.35-8;FX.textAlign='center';FX.lineWidth=3;FX.strokeStyle='#000';FX.strokeText('THROW AWAY',tx,ty);FX.fillStyle='#fff';FX.fillText('THROW AWAY',tx,ty)}return}   /* v5.11 (#229 3): past the sideline, grey dashed with THROW AWAY */
+ ring(L,L.oob?'#a8a8a8':'#ffd400');let best=null,bd=8;G.recs.forEach((r,i)=>{const k=dst(r,L);if(k<bd){bd=k;best=i}});
  if(best!==null){const r=G.recs[best],g=predictRec(r,d/airSpd(L.x)),s=bqP(g.x,bqLat(g.y),.4);if(s){FX.strokeStyle=RCG[best];FX.lineWidth=2;FX.beginPath();FX.arc(s.x,s.y,Math.max(5,s.k*.7),0,7);FX.stroke()}}}
 /* ---- one frame (p4.js render0 calls it instead of the side field when bqOn) ---- */
 function bqRender(lo){bqSetup();bqCam();BQ.draws++;const c=lo;c.save();c.setTransform(1,0,0,1,0,0);
  try{bqField(c);const p=G.play;if(G.mode==='presnap'){if(typeof cdSrc!=='function'||cdSrc()!=='RND')bqRoutes(c,.55,false)}else if(p&&p.phase==='back')bqRoutes(c,.6,true);else if(p&&p.phase==='air')bqRoutes(c,.25,true)}finally{c.restore()}
  const lay=figBegin();if(lay){bqFigs();cx=TX}else cx=lo;drawOverlay()}
 /* ---- touch: canvas units -> the side view's coordinates the old hit-tests use ---- */
+/* v5.08 (#227): the pull down from the QB is the side view's pull, one to one near the QB, then eased up so a pull to 24 px above the bottom edge reaches the longest
+   throw (maxThrow, as aimLanding turns the side pull into yards: 3.4 px per px, PPY px a yard; the side pull itself stops at 140, as in p4-loop.js). The room is measured from where the finger went down, on this screen. */
+function bqPull(d){try{if(d<=0)return d;const room=Math.max(30,BQ.ch-24/cssK()-BQ.a0.y),need=Math.min(140,maxThrow()*PPY/3.4*1.03);if(need<=room)return d;
+ const t=Math.min(d/room,1);return d+(need-room)*t*t+(d>room?(d-room)*need/room:0)}catch(e){return d}}
 function bqMap(x,y){try{bqSetup();
  const a=ctrl.aim,p=G.play;
- if(a&&BQ.a0){const ddx=x-BQ.a0.x,ddy=y-BQ.a0.y;return{x:a.px+(FLIP?1:-1)*ddy,y:a.py+ddx}}   /* the slingshot: down = up the field, right = to the left */
+ if(a&&BQ.a0){const ddx=x-BQ.a0.x,ddy=y-BQ.a0.y;return{x:a.px+(FLIP?1:-1)*bqPull(ddy),y:a.py+ddx}}   /* the slingshot: down = up the field, right = to the left */
  if(ctrl.down&&p&&p.phase==='run'&&G.mode==='live')return{x,y:x};   /* steering: left / right is across the field */
  BQ.a0={x,y};
  /* a press near a projected player (QB, RB, receivers) lands on him */

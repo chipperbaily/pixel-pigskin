@@ -50,7 +50,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  ok(r.rsd===1||r.rsd===-1,'6e: my runs are remembered by side (PC.rsd)');
  /* the chip: DEFENSE ONLY shows it on the CALL IT row; it resets; a simulated drive has none */
  const ch=await p.evaluate(async()=>{const pp=window.__pp,w=ms=>new Promise(r=>setTimeout(r,ms)),o={},G=pp.G();
-  G.dfo={};G.mode='presnap';pp.dcAsk(30);await w(80);const e=document.getElementById('dcs'),go=e.querySelector('[data-dc=go]'),chip=e.querySelector('.dcsl');
+  G.dfo={};G.mode='presnap';pp.dcAsk(30);await w(80);const e=document.getElementById('dcs'),go=e.querySelector('.dcbar [data-dc=go]'),chip=e.querySelector('.dcsl');
   o.chip=!!chip;o.btns=chip?[...chip.querySelectorAll('[data-dsl]')].map(x=>x.textContent):[];o.none=chip?chip.querySelector('[data-dsl="0"]').getAttribute('aria-pressed'):null;
   o.row=chip&&go?Math.abs(chip.getBoundingClientRect().top+chip.getBoundingClientRect().height/2-(go.getBoundingClientRect().top+go.getBoundingClientRect().height/2))<4:false;
   o.goB=go.getBoundingClientRect().bottom<=innerHeight+1;

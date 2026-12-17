@@ -132,3 +132,10 @@ drv-check
 rplbq-check
 theme-check
 v505sug
+v508
+v510tm
+v511
+v229dir
+v229aim
+v231steer
+v512ring

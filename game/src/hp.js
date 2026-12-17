@@ -129,7 +129,7 @@ const flBtns=(names,k,att)=>names.map((n,i)=>`<button class="btn xs ${i===k?'sel
 function flRow(){const k=flGet(),m=flMidGet(),e=flEzGet(),w=flWxGet();
  return stRow('flw','FIELD LOOK',flBtns(FL_NAMES,k,'fl'),'The field you play on. Clean is the normal turf. Worn adds worn grass down the middle and along the sidelines. Takes effect at once.')
  +stRow('fmw','MIDFIELD',flBtns(FM_NAMES,m,'fm'),'What is painted at midfield, faint. Star is the ring and star the field always had. Monogram and shield use your team colors.')
- +stRow('few','END ZONE',flBtns(FE_NAMES,e,'fe'),'The pattern in the end zones. Each end zone keeps its team colors.')
+ +stRow('few','END ZONE',flBtns(FE_NAMES,e,'fe'),'The pattern in the end zones. Both end zones show the home team.')
  +stRow('fww','WEATHER',[[0,'OFF'],[1,'RAIN'],[3,'SNOW'],[2,'RANDOM']].map(([i,n])=>`<button class="btn xs ${i===w?'sel':'alt'}" data-fx="${i}" aria-pressed="${i===w}">${n}</button>`).join(''),'Rain: darker, wetter turf and falling streaks. Snow: a light dusting and a few flakes (looks only). Random: about 1 game in 4 has weather, decided at kickoff (in a league, snow late in the season and in the playoffs).')
  +(typeof ambRows==='function'?ambRows():'')}   /* v4.22: SNOW (wx 3) and the NIGHT GAMES / SHOWS rows (amb.js) */
 function flSync(){try{const set=(sel,att,k)=>document.querySelectorAll(sel+' [data-'+att+']').forEach(b=>{const v=+b.getAttribute('data-'+att)===k;b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')});
@@ -188,15 +188,20 @@ function v24Set(k,v){const o=V240[k];if(!o.ld)v24Load(k);o.cur=v?1:0;
  v24Sync()}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-v24]');if(b){const d=b.dataset.v24;v24Set(d.slice(0,2),d[2]==='1')}}catch(x){}});
 /* ----- THEME, v2.47. A per-device preference: localStorage 'pixelPigskin.theme' = {v:1,t:'dark'|'light'|'phone'} (read and written by window.ppTheme, the small script at the top of the page, so the class lt is on <html> before the first paint). Default DARK; PHONE follows the device's light/dark setting and its changes. Menus only; the game screen keeps its colors. Never part of a save, backup, export, cloud copy or report. ----- */
-const TH_NAMES=[['dark','DARK'],['light','LIGHT'],['phone','PHONE']];
+const TH_NAMES=[['dark','DARK'],['light','LIGHT'],['retro','RETRO'],['phone','PHONE']];   /* v5.07 (#225 A): RETRO, black and yellow with an NES-green field */
 function thGet(){try{return window.ppTheme?window.ppTheme.get():'dark'}catch(e){return'dark'}}
 function thRow(){const k=thGet();
- return stRow('thw','THEME',TH_NAMES.map(x=>`<button class="btn xs ${x[0]===k?'sel':'alt'}" data-th="${x[0]}" aria-pressed="${x[0]===k}">${x[1]}</button>`).join(''),'Dark is the night look. Light is paper. Phone follows your phone\'s own light or dark setting. Menus only: the GAME screen looks the same. Takes effect at once.')}
+ return stRow('thw','THEME',TH_NAMES.map(x=>`<button class="btn xs ${x[0]===k?'sel':'alt'}" data-th="${x[0]}" aria-pressed="${x[0]===k}">${x[1]}</button>`).join(''),'Dark is the night look. Light is paper. Retro is black and yellow with a bright green field. Phone follows your phone\'s own light or dark setting. Takes effect at once.')}
 function thSync(){try{const k=thGet();document.querySelectorAll('.thw [data-th]').forEach(b=>{const v=b.dataset.th===k;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
-function thRedraw(){try{const s=UI.scr;if(s==='hub')renderHub();else if(s==='exh')openExh();thSync()}catch(e){}}
+function thRedraw(){try{fpalSync()}catch(e){}try{tmSync()}catch(e){}try{const s=UI.scr;if(s==='hub')renderHub();else if(s==='exh')openExh();thSync()}catch(e){}}
 function thSet(v){try{if(window.ppTheme)window.ppTheme.set(v)}catch(e){}thRedraw()}
 window.__ppThemeChanged=thRedraw;
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-th]');if(b)thSet(b.dataset.th)}catch(x){}});
+/* v5.10 (#225 B): TEAM COLORS, ON / OFF (hs.js tmSync does the work) */
+function tmRow(){const on=tmIsOn();
+ return stRow('tmw','TEAM COLORS',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-tmc="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'When on, the header, the main buttons, the selected tab and the scoreboard stripe take your team\'s colors, on top of any theme. A color that would be hard to read is adjusted. Takes effect at once.')}
+function tmSet(v){ssv('teamcol',v?1:0);try{tmSync();shDraw()}catch(e){}try{document.querySelectorAll('.tmw [data-tmc]').forEach(b=>{const s=b.dataset.tmc==='1'===!!v;b.classList.toggle('alt',!s);b.classList.toggle('sel',s);b.setAttribute('aria-pressed',s?'true':'false')})}catch(e){}}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-tmc]');if(b)tmSet(b.dataset.tmc==='1')}catch(x){}});
 const toIsOn=()=>v24On('to'),hxIsOn=()=>v24On('hx');
 /* v2.49 SOUND and BUZZ rows (THIS DEVICE group) and the touchdown confetti (a burst of pixel squares in a layer under the corner buttons; off with reduced motion; its own number generator so no game roll moves) */
 const SNB=(c,l,on,a)=>[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-${a}="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join('');

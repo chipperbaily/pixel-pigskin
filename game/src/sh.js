@@ -27,12 +27,13 @@ function shDraw(){
  const t=UI.scr==='menu'?(SH_HT[HOME.tab]||'PIXEL PIGSKIN'):(SH_TT[UI.scr]||''),tp=$('top');
  if(hm){
   tp.className='';tp.style.removeProperty('--tcp');tp.removeAttribute('style');tp.style.setProperty('--acc','#ffd400');
+  try{tmSync();if(TM.col){tp.className='tc';tp.setAttribute('style',hsVars(TM.col))}}catch(e){}   /* v5.10 (#225 B): TEAM COLORS on HOME's header too */
   tp.innerHTML=`<div class="ttl"><b>${hmEsc(t)}</b><small>PIXEL PIGSKIN</small></div><button type="button" class="hcb" data-shh="home">HOME</button>`}
  else{
   let col=null,ln='',tn1='';
   try{const L=S.lg?LG():null;col=myC();tn1=S.name;ln=(L?[lgLabel(),hbRec(L.rec[L.me])]:['CLASSIC SEASON '+S.season,hbRec(S)]).map(x=>`<span class="nb">${hmEsc(x)}</span>`).join(' · ')   /* v3.57: no league name here, so it fits one line upright */}catch(e){tn1=S.name||''}   /* v2.71: each part stays whole when the line wraps */
   const cr=S.credits==null?'':S.credits;
-  tp.className='tc';tp.setAttribute('style',hsVars(col));
+  tp.className='tc';tp.setAttribute('style',hsVars(col));try{tmSync()}catch(e){}
   tp.innerHTML=`<div class="ttl"><b>${hmEsc(tn1)}</b><small>${sc(ln)}</small></div><div class="tcr">${cr!==''&&!!styShows('credits')?`<span class="cr" aria-label="${cr} credits">CREDITS ${cr}</span>`:''}<button type="button" class="hcb" data-shh="sw">SWITCH</button><button type="button" class="hcb" data-shh="home">HOME</button></div>`}   /* v2.71 A2: HOME is always the far right button (same spot on every HOME screen); SWITCH sits to its left, or under it at 360 (column-reverse) */
  shNavFit();shHdrFit();
  const sub=hm&&on!=='set'&&on!=='book'?null:shSubs(on);   /* v3.22: the HOME playbook shows OFFENSE and DEFENSE too */

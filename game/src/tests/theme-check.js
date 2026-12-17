@@ -9,15 +9,15 @@ const LIST=process.argv.includes('--list');let total=0,rules=0;const per={};
 for(const f of FILES){const p=path.join(DIR,f);if(!fs.existsSync(p))continue;let s=fs.readFileSync(p,'utf8').replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' '));
  if(/\.html$/.test(f)){s=(s.match(/<style[^>]*>[\s\S]*?<\/style>/g)||[]).join('\n')}
  let n=0;const walk=(t)=>{let i=0;while(i<t.length){const o=t.indexOf('{',i);if(o<0)break;const sel=t.slice(i,o).trim();let d=1,j=o+1;while(j<t.length&&d){if(t[j]==='{')d++;else if(t[j]==='}')d--;j++}
-   const body=t.slice(o+1,j-1);if(/^@/.test(sel)){walk(body)}else if(/html\.lt/.test(sel)){
+   const body=t.slice(o+1,j-1);if(/^@/.test(sel)){walk(body)}else if(/html\.(lt|rt)/.test(sel)){   /* v5.07: the RETRO theme (html.rt) too */
     const decls=body.split(';').map(x=>x.trim()).filter(Boolean),vars=decls.every(x=>x.startsWith('--')||/^outline(-color|-offset|-width|-style)?\s*:/.test(x));   /* v5.03 (#218): a light-only outline (the button edge and the focus ring; dark has none to name) is allowed next to the variables */
     if(!vars){const parts=[];let dd=0,cur='';for(const ch of sel){if(ch==='('||ch==='[')dd++;if(ch===')'||ch===']')dd--;if(ch===','&&!dd){parts.push(cur);cur=''}else cur+=ch}parts.push(cur);
-     const k=parts.filter(x=>/html\.lt/.test(x)).length;n+=k;rules++;if(LIST)console.log(f+':'+(s.slice(0,i).split('\n').length)+'  '+k+'  '+sel.replace(/\s+/g,' ').slice(0,140))}}
+     const k=parts.filter(x=>/html\.(lt|rt)/.test(x)).length;n+=k;rules++;if(LIST)console.log(f+':'+(s.slice(0,i).split('\n').length)+'  '+k+'  '+sel.replace(/\s+/g,' ').slice(0,140))}}
    i=j}};walk(s);per[f]=n;total+=n}
 console.log('theme-check: '+total+' html.lt selectors outside the variable blocks in '+rules+' rules ('+Object.entries(per).filter(e=>e[1]).map(e=>e[0]+' '+e[1]).join(', ')+'); baseline '+BASE);
 /* v5.03 (#198 3): no new hard-coded colours in the screen CSS. A colour literal (#hex, rgb(), rgba(), hsl()) that is not a colour name's own value (a --name: declaration) and not a fallback inside var() is counted;
    the count may only go down. A new colour gets a name in css-light.css (:root dark, html.lt light) and the screen rule reads var(--name). */
-const COLOUR_BASE=+(process.env.COLOUR_BASE||368);let lit=0;const litPer={};
+const COLOUR_BASE=+(process.env.COLOUR_BASE||366);let lit=0;const litPer={};
 for(const f of FILES){const p=path.join(DIR,f);if(!fs.existsSync(p))continue;let t=fs.readFileSync(p,'utf8').replace(/\/\*[\s\S]*?\*\//g,'');if(/\.html$/.test(f))t=(t.match(/<style[^>]*>[\s\S]*?<\/style>/g)||[]).join('\n');
  t=t.replace(/--[\w-]+\s*:[^;}]*/g,'');for(let k=0;k<4;k++)t=t.replace(/var\(--[\w-]+\s*,([^()]|\([^()]*\))*\)/g,'');
  const n=(t.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/g)||[]).length;litPer[f]=n;lit+=n}

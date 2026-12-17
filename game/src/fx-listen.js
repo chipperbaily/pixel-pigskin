@@ -18,7 +18,7 @@ const FXL={
  INT:d=>{pop('INTERCEPTED!',d.x,d.y-2,'#ff6b6b');sfx('bad');try{sndHitStop()}catch(e){}},
  TACKLE:()=>{sfx('tackle');buzz(20)},
  THROW:()=>{sfx('throw')},
- INCOMPLETE:d=>{pop('INCOMPLETE',d.x,d.y-2,'#ff6b6b')},
+ INCOMPLETE:d=>{pop(d&&d.away?'THROWN AWAY':'INCOMPLETE',d.x,Math.max(1,Math.min(39,d.y))-2,'#ff6b6b')},   /* v5.11 (#229): a throw-away says so, on the field */
  CATCH:d=>{sfx('catch');try{sndSlap(d.x)}catch(e){}},
  WHISTLE:d=>{try{sndWhistle();if(d.kind==='fumble')sndHitStop()}catch(e){}},
  TURNOVER:d=>{if(!d.pick6)sfx('bad');buzz(60);try{sndFan(false)}catch(e){}},

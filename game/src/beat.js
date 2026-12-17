@@ -31,6 +31,8 @@ document.addEventListener('pointerdown',e=>{try{if(BEAT.on&&G&&G.mode==='presnap
 /* VOICE: recorded clips when present, else text-to-speech (CASUAL) */
 function beatSay(w){try{if(typeof muted!=='undefined'&&muted)return;if(!window.speechSynthesis||!styShows('beat'))return;const u=new SpeechSynthesisUtterance(w);u.pitch=.4;u.rate=1.15;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function beatClip(k){try{const ks=k==='hut'?['hut','hut2','hut3'].filter(x=>SND.buf[x]):SND.buf[k]?[k]:[];if(!ks.length)return false;return sndClip(ks[Math.floor(Math.random()*ks.length)],.8)}catch(e){return false}}
-{const h0=sndHut;sndHut=function(){const r=h0.apply(this,arguments);try{if(sndCan()&&styShows('beat')&&!beatClip('hut'))beatSay('Hut!')}catch(e){}return r}}
+/* v5.11 (#230, owner: 'turn off the Hut word before plays for now. not the right timing'): BEAT_HUT=false plays no HUT at all (no speech, no hut clip, no synth bark); the code and the hut.m4a / hut2 / hut3 slots stay, so true brings it back */
+const BEAT_HUT=false;
+{const h0=sndHut;sndHut=function(){if(!BEAT_HUT){try{if(sndCan()){SND.set=1;SND.last='hut'}}catch(e){}return}const r=h0.apply(this,arguments);try{if(sndCan()&&styShows('beat')&&!beatClip('hut'))beatSay('Hut!')}catch(e){}return r}}
 {const s0=sndSetCall;sndSetCall=function(){if(BEAT.on&&!BEAT.on.say)return;   /* during the beat SET comes at the freeze, not on the usual timer */const r=s0.apply(this,arguments);try{if(sndCan()&&styShows('beat')&&!beatClip('set'))beatSay('Set')}catch(e){}return r}}
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{BEAT,beatK})}catch(e){}})}catch(e){}

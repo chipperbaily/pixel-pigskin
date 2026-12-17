@@ -16,7 +16,7 @@ const known=new Set((fs.existsSync(KF)?fs.readFileSync(KF,'utf8'):'').split('\n'
 const retired=(fs.existsSync(RF)?fs.readFileSync(RF,'utf8'):'').split('\n').map(s=>s.replace(/#.*/,'').trim()).filter(Boolean);
 const found=new Set();
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
- for(const theme of['dark','light'])for(const vp of[{width:844,height:390},{width:375,height:812},{width:1180,height:820}]){const tag=vp.width+'x'+vp.height+' '+theme;
+ for(const theme of['dark','light','retro'])for(const vp of[{width:844,height:390},{width:375,height:812},{width:1180,height:820}]){const tag=vp.width+'x'+vp.height+' '+theme;
   const c=await b.newContext({viewport:vp});await c.addInitScript(th=>{if(!sessionStorage.getItem('clr')){localStorage.clear();sessionStorage.setItem('clr','1')}localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard');localStorage.setItem('pixelPigskin.theme',JSON.stringify({v:1,t:th}))},theme);
   const p=await c.newPage();await p.goto('file://'+IDX);await p.waitForFunction(()=>window.__pp);
   await p.evaluate(ret=>{window.__sweep=(light)=>{const out=[],vis=e=>{if(!e.getClientRects().length)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&+cs.opacity>0};
@@ -35,7 +35,7 @@ const found=new Set();
      const fg=rgb(cs.color),bg=bgOf(e);if(bg&&fg[3]!==0){const L1=lum(fg),L2=lum(bg),cr=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05),fs=parseFloat(cs.fontSize),big=fs>=24||(fs>=18.7&&+cs.fontWeight>=700);if(cr<(big?3:4.5))out.push('CONTRAST | '+cr.toFixed(1)+':1 '+nm(e))}}
     if(e.tagName==='BUTTON'||(e.classList&&e.classList.contains('btn'))){const c=rgb(cs.backgroundColor);if(c[0]>230&&c[1]>190&&c[2]<80&&(c.length<4||c[3]>.5))yellow++;
      if(r.height<43.5||r.width<43.5)out.push('SMALL | '+Math.round(r.width)+'x'+Math.round(r.height)+' '+nm(e))}}
-   if(yellow>1)out.push('YELLOW | '+yellow+' yellow buttons');return[...new Set(out)]}},retired);
+   if(yellow>1&&!document.documentElement.classList.contains('tm'))out.push('YELLOW | '+yellow+' yellow buttons');   /* v5.10 (#225 B): with TEAM COLORS on, a yellow team's colour is not the theme's one yellow button (v510tm checks the trim's contrast) */return[...new Set(out)]}},retired);
   const step=async(name,fn,arg)=>{try{await p.evaluate(fn,arg)}catch(e){found.add(tag+' | '+name+' | STEP | '+String(e.message||e).slice(0,80));return}await p.waitForTimeout(300);
    const r=await p.evaluate(l=>window.__sweep(l),theme==='light');for(const x of r)found.add(tag+' | '+name+' | '+x)};
   await step('HOME',()=>window.__pp.ttlShow(true));
@@ -57,6 +57,12 @@ const found=new Set();
   await p.waitForTimeout(2000);
   await step('CALL A PLAY (BASIC)',async()=>{const pp=window.__pp;for(let i=0;i<40&&pp.G()&&pp.G().mode!=='presnap';i++){if(pp.G().bn)pp.G().bn.left=0;await new Promise(r=>setTimeout(r,120))}localStorage.setItem('pixelPigskin.ofx','BASIC');pp.openCalls()});
   await step('play info',()=>{const b=document.querySelector('#pcs [data-ofi]');if(!b)throw new Error('no (i)');b.click()});
+  /* v5.10 (#225 B): TEAM COLORS ON with four sample teams (dark pair, light pair, clashing pair, normal), at 844 in every theme */
+  if(vp.width===844)for(const[tn,tc]of[['navy/maroon',{c:'#14213d',d:'#5a1010'}],['yellow/white',{c:'#ffe600',d:'#ffffff'}],['red/green',{c:'#d00000',d:'#00a000'}],['normal',{c:'#1f6feb',d:'#f0f0f0'}]]){
+   await p.evaluate(tc=>{const pp=window.__pp;try{pp.gameReset&&pp.gameReset()}catch(e){}localStorage.setItem('pixelPigskin.teamcol','{"v":1,"on":1}');pp.TM.over=tc},tc);
+   await step('TEAM COLORS '+tn+': HOME',()=>window.__pp.ttlShow(true));
+   await step('TEAM COLORS '+tn+': league hub',()=>window.__pp.hmPlay(window.__id));
+   await step('TEAM COLORS '+tn+': settings',()=>{const pp=window.__pp;pp.hmPlay(window.__id);pp.openSet()})}
   await c.close()}
  await b.close();
  const all=[...found].sort();if(BASE){fs.writeFileSync(KF,'# kit-sweep known findings (v4.76 baseline). Delete a line when it is fixed; the cleanup sweep (#172) burns these down.\n'+all.join('\n')+'\n');console.log('BASELINE: '+all.length+' findings written to kit-sweep-known.txt');process.exit(0)}

@@ -221,3 +221,5 @@ body:has(#xp.on) #gpz.on{visibility:hidden}
 #dres.big{color:#ffd400;font-size:calc(40px*var(--kb,1))}
 #dimp{position:absolute;z-index:8;pointer-events:none;display:none;transform:translate(-50%,-60%);font:800 calc(40px*var(--kb,1))/1 'Atk',sans-serif;color:#ff6b6b;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.75);white-space:nowrap}
 #dimp.on{display:block}
+/* v5.10 (#225 B) TEAM COLORS: the scoreboard gets a stripe in your team colour (tmSync sets --tm-sb; the shadow keeps the layout) */
+html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transparent)}

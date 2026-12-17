@@ -1,3 +1,7 @@
+/* v5.11 (#231 2, safety net): no input outlives its play. At every snap the steering and aim left from before (ctrl.dir from a scramble's move finger or a key with no keyup, ctrl.sv / ptr, an aim, a kick aim) are cleared; at every play's end the finger-down flag too. A finger that snaps a play keeps ctrl.down (it is really down); a held arrow key starts again on its next keydown. */
+function ctrlClear(all){try{ctrl.dir=0;ctrl.sv=0;ctrl.ptr=false;ctrl.aim=null;ctrl.kaim=null;if(all)ctrl.down=false}catch(e){}}
+{const s0=snap;snap=function(){if(G&&G.mode==='presnap')ctrlClear(false);return s0.apply(this,arguments)}}
+{const e0=endPlay;endPlay=function(){const p=G&&G.play,was=p&&p.phase!=='done';const r=e0.apply(this,arguments);if(was)ctrlClear(true);return r}}
 /* ---------- v4.84 (#196): ONE SWITCH FOR THE GAME CONTROLS ----------
    Before: PLAY CALL, CHECK, MOTION, TIMEOUT, FEEDBACK ... were hidden by 7 separate CSS rules (#app:not(.gm), body.pzon, body.hpon, body.rplon,
    body:has(<sheets>), body:has(#hlov.on), each control's own .hide) plus about 9 JS spots, each with its own list. The lists disagreed, and one rule

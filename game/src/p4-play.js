@@ -42,7 +42,7 @@ function parkShrink(src,tw,th){let s=src,w=s.width,h=s.height;
 /* the two field pictures of this game and look: PS.fine = the game's own field (turf, lines, numbers, end zone names, posts, no LOS or first-down lines) for all 120 yards at the game scale (1440 x FB rows, the field band is rows FT..FB);
    PS.cf = the whole field at 1.35 px per yard (the turf picture made smaller, plus the mock-up's 1-pixel lines) with a 10 pixel margin. Made again only when the look, the drive direction or a team changes. */
 function parkField(){
- const look=flGet(),key=look+'|'+flMidGet()+'|'+flEzGet()+'|'+(wxRain()?1:0)+'|'+(FLIP?1:0)+'|'+S.name+'|'+G.opp.name+'|'+(G.lv?1:0)+'|'+myC().c+'|'+myC().d+'|'+G.oc.c+'|'+G.oc.d;
+ const look=flGet(),key=look+'|'+flMidGet()+'|'+flEzGet()+'|'+(wxRain()?1:0)+'|'+(FLIP?1:0)+'|'+S.name+'|'+G.opp.name+'|'+(G.lv?1:0)+'|'+myC().c+'|'+myC().d+'|'+G.oc.c+'|'+G.oc.d+'|'+homeN();
  if(PS.fkey===key&&PS.fine&&PS.cf)return;
  const t0=performance.now(),c0=document.createElement('canvas');c0.width=1440;c0.height=FB;const g=c0.getContext('2d');g.imageSmoothingEnabled=false;
  const sv={cx,W,VW,x:cam.x,m:G.mode};cx=g;W=1440;VW=1440/PPY;cam.x=-10;G.mode='over';
@@ -97,7 +97,7 @@ function drawField(){
  if(flMidGet()===3){const mx=Math.round(sx(50)),my=Math.round(sy(20));if(mx>-60&&mx<W+60){cx.save();cx.translate(mx,my);cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=3;cx.beginPath();cx.arc(0,0,34,0,6.283);cx.stroke();
    cx.fillStyle='rgba(255,255,255,.32)';cx.beginPath();for(let i=0;i<10;i++){const r=i%2?7:17,t=-Math.PI/2+i*Math.PI/5;cx.lineTo(Math.cos(t)*r,Math.sin(t)*r)}cx.closePath();cx.fill();cx.restore()}}
  /* team names in the end zones, bigger */
- for(const[x,n,c]of G.lv?[[-5,G.opp.name,G.oc.c],[105,S.name,myC().c]]:[[-5,S.name,myC().c],[105,G.opp.name,G.oc.c]]){cx.save();cx.translate(sx(x),sy(20));cx.rotate(-Math.PI/2);txt(n,0,6,Math.max(8,Math.min(14,Math.floor((FB-FT-24)/Math.max(1,String(n).length)))),c,'center');cx.restore()}   /* v4.40 (#98 4): a long team name shrinks to fit its end zone */
+ for(const[x,n,c]of[[-5,homeN(),homeC().c],[105,homeN(),homeC().c]]){   /* v5.08 (#226): both end zones carry the home team's name */cx.save();cx.translate(sx(x),sy(20));cx.rotate(-Math.PI/2);txt(n,0,6,Math.max(8,Math.min(14,Math.floor((FB-FT-24)/Math.max(1,String(n).length)))),c,'center');cx.restore()}   /* v4.40 (#98 4): a long team name shrinks to fit its end zone */
  /* goal posts and pylons */
  flPosts();
  for(const px of[0,100])for(const py of[FT,FB]){const a=Math.round(sx(px));cx.fillStyle='#ff7a1a';cx.fillRect(a-3,py-3,6,6);cx.fillStyle='#ffd0a0';cx.fillRect(a-3,py-3,6,2)}
@@ -210,7 +210,7 @@ function optDrawMesh(){const p=G.play;if(!p||!p.opt||p.opt.done||G.dfo)return;co
  if(hnText('TAP QB TO KEEP',sz,'#ffd400',st,cs,q)||hnText('KEEP?',sz,'#ffd400',st,cs,q))HNB.opt=true}   /* every other player, the read end too, stays clear of the tip */
 function aimLanding(dx,dy){
  const q=G.qb,px=sx(q.x)-dx*3.4,py=sy(q.y)-dy*1.5;
- return limitThrow(Math.max(q.x-3,FLIP?cam.x+(W-px)/PPY:px/PPY+cam.x),clamp((py-FT)/UNIT,.4,39.6))}
+ return aimPoint(FLIP?cam.x+(W-px)/PPY:px/PPY+cam.x,(py-FT)/UNIT)}   /* v5.11 (#229): the throw's own aim rule (p2.js aimPoint); .away = past the sideline, a throw-away */
 /* v2.46: letting go within about 30 CSS px of where the finger went down throws nothing (it was 14 drawing units) */
 function cancelR(){return 30/cssK()}
 function drawAim(){
@@ -220,9 +220,11 @@ function drawAim(){
  const dx=a.cx-a.px,dy=a.cy-a.py,q=G.qb,qx=sx(q.x),qy=sy(q.y)-6;
  if(Math.hypot(dx,dy)<cancelR()){cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.beginPath();cx.arc(qx,qy,Math.max(9,16/cssK()),0,6.283);cx.stroke();rtx('LET GO HERE TO CANCEL',qx,qy-Math.max(9,16/cssK())-5,6,11,'#fff','center');return} /* v2.46: no arc and no ring inside the cancel zone */
  cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=2;cx.beginPath();cx.moveTo(qx,qy);cx.lineTo(qx+dx,qy+dy);cx.stroke();
- const L=aimLanding(dx,dy),d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y)),lx=sx(L.x),ly=sy(L.y); const fl=floatF(L.x);
+ const L=aimLanding(dx,dy),d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y)),lx=sx(L.x),rv=catchR()*UNIT,ly=L.away?(L.y<20?FT+rv:FB-rv):sy(L.y); const fl=floatF(L.x);   /* v5.11 (#229 3): a throw-away's ring is pinned just inside its sideline, so it stays on screen (3 yd out is under the scoreboard or off the bottom) */
  cx.fillStyle='#fff';for(let i=1;i<=22;i++){const u=i/22,x=qx+(lx-qx)*u,y=qy+(ly-qy)*u-Math.sin(Math.PI*u)*(.1*d+1)*5*(1+.9*fl);cx.fillRect(Math.round(x)-1,Math.round(y)-1,3,3)}
- cx.strokeStyle='#ffd400';cx.lineWidth=2;cx.beginPath();cx.ellipse(lx,ly,catchR()*PPY,catchR()*UNIT,0,0,6.283);cx.stroke();
+ /* v5.11 (#229 3): past the sideline (L.away) the ring is grey and dashed with THROW AWAY; in the strip where a catch is ruled out (L.oob) it is grey */
+ cx.strokeStyle=L.away||L.oob?'#a8a8a8':'#ffd400';cx.lineWidth=2;if(L.away)cx.setLineDash([4,3]);cx.beginPath();cx.ellipse(lx,ly,catchR()*PPY,catchR()*UNIT,0,0,6.283);cx.stroke();cx.setLineDash([]);
+ if(L.away){rtx('THROW AWAY',lx,ly+(L.y<20?rv+12:-(rv+26)),6,11,'#fff','center');return}   /* above a bottom ring, clear of the bottom-right buttons */
  let best=null,bd=8;G.recs.forEach((r,i)=>{const k=dst(r,L);if(k<bd){bd=k;best=i}});
  if(best!==null){const r=G.recs[best],g=predictRec(r,d/airSpd(L.x));cx.strokeStyle=RCG[best];cx.lineWidth=2;cx.beginPath();cx.arc(sx(g.x),sy(g.y)-3,5,0,6.283);cx.stroke()}}
 /* v2.34: QB box white (as before), RB box yellow #ffd400 drawn solid (3.58:1 on the lighter turf stripe, 3.01:1 would be the margin at .85), each with its word in its own color */

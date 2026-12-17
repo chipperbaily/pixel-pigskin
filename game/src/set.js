@@ -69,7 +69,8 @@ const SET_REG=[
  {id:'hitfx',key:'pixelPigskin.hitfx',label:'HIT EFFECTS',cat:'scr',order:6,type:'toggle',def:1,enc:'on1',kind:'device',row:()=>v24Row('hx')},
  {id:'autofix',key:'pixelPigskin.autofix',label:'TEAM COLOR AUTO-FIX',cat:'scr',order:7,type:'toggle',def:1,enc:'on1',kind:'device',row:()=>afRow()},
  {id:'cbhelp',key:'pixelPigskin.cbhelp',label:'COLOR HELP',cat:'scr',order:8,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>v24Row('cb')},
- {id:'theme',key:'pixelPigskin.theme',label:'THEME',cat:'scr',order:9,type:'choice',opts:['dark','light','phone'],def:'dark',enc:'theme',kind:'device',row:()=>thRow(),note:'Read and written by the head script (window.ppTheme).'},
+ {id:'theme',key:'pixelPigskin.theme',label:'THEME',cat:'scr',order:9,type:'choice',opts:['dark','light','retro','phone'],def:'dark',enc:'theme',kind:'device',row:()=>thRow(),note:'Read and written by the head script (window.ppTheme).'},
+ {id:'teamcol',key:'pixelPigskin.teamcol',label:'TEAM COLORS',cat:'scr',order:9.5,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>tmRow(),note:'v5.10 (#225 B): the trim on top of any theme (hs.js tmSync).'},
  {id:'hl',key:'pixelPigskin.hl',label:'HIGHLIGHTS',cat:'scr',order:10,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>hlRow()},
  /* SOUND */
  {id:'sound',key:'pixelPigskin.sound',label:'SOUND',cat:'snd',order:1,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>sndRow()},

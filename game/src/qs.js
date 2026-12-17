@@ -18,13 +18,13 @@ function qsOk(){const p=G&&G.play;return!!(p&&G.mode==='live'&&p.type==='pass'&&
 function qsStart(p,q){if(p.sc)return p.sc;p.sc={x0:q.x,y0:q.y,out:0,still:0,drill:false,side:0,rb:false};if(p.qp)p.qp.t1=Math.min(p.qp.t1,p.t);q.vx=q.vx||0;q.vy=q.vy||0;return p.sc}
 function qsMove(mx,my,aim){mx=+mx||0;my=+my||0;const L=Math.hypot(mx,my);if(L>1){mx/=L;my/=L}QS.mx=mx;QS.my=my;QS.aim=!!aim;
  if((mx||my)&&qsOk()){qsStart(G.play,G.qb);return true}
- const p=G&&G.play;if(p&&p.phase==='run'&&p.runner===G.qb&&p.sc){ctrl.dir=Math.abs(my)>.3?Math.sign(my):0}   /* past the line: the move input steers him like the RB */
+ /* v5.11 (#231): past the line the move finger is p4-loop.js's runner swipe (ctrl.ptr / ctrl.sv, cleared when the finger lifts) and the arrow keys are ctrl.dir (cleared on keyup), as for the RB. qs.js never writes ctrl.dir: on a phone nothing ever cleared it, and every later runner drifted one way. */
  return false}
 function qsJuke(dx,dy){if(!qsOk())return false;const p=G.play,q=G.qb,sc=qsStart(p,q);if(q.jcd>0)return false;const L=Math.hypot(dx,dy)||1;q.jx=dx/L;q.jy=dy/L;q.jt=SCR.jukeT;q.jcd=SCR.cool;engEmit('JUKE_TRY');
  let hit=false;for(const r of(p.rs||[])){const d=r.d;if(!d.free)continue;const dd=dst(d,q),cl=(d.vx||0)*(q.x-d.x)+(d.vy||0)*(q.y-d.y)>0;if(dd<SCR.missR&&cl){const R=RRT();if(grn()<clamp(SCR.miss0+SCR.missK*(R.qb||4),.2,.8)){d.qsh=SCR.back;hit=true}}}
  if(hit)engEmit('JUKE',{x:q.x,y:q.y});return true}
 function qsRunner(p,q){const R=RRT();p.type='run';p.phase='run';p.runner=q;q.spd=OPT.qbs*.9+(R.qb||4)*.1;q.rating=R.qb||4;q.jk=0;q.inv=0;q.mv=false;p.pz=0;p.rn=null;p.qsRun=1;for(const d of G.defs){d.spd=d.spdFull||d.spd;d.wait=0;d.lock=0}
- ctrl.dir=Math.abs(QS.my)>.3?Math.sign(QS.my):0;engEmit('QB_RUN',{x:q.x,y:q.y})}   /* he crossed the line: a runner now, no throw */
+ engEmit('QB_RUN',{x:q.x,y:q.y})}   /* he crossed the line: a runner now, no throw */
 function qsStep(p,q,dt){const sc=p.sc,R=RRT(),by=20+BD();
  if(q.jcd>0)q.jcd-=dt;
  const top=(SCR.spd0+SCR.spdK*(R.qb||4))*(QS.aim?SCR.aimSpd:1);if(q.jt>0){q.jt-=dt;q.vx=q.jx*SCR.juke/SCR.jukeT;q.vy=q.jy*SCR.juke/SCR.jukeT}   /* the juke: SCR.juke yd in SCR.jukeT s */

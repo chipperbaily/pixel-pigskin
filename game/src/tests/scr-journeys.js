@@ -46,7 +46,7 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
   await ovCheck('bk',()=>window.__pp.bkOpenImport(),()=>{const b=document.querySelector('#bk [data-bk=close],#bk [data-bk=back],#bk .hcb');if(b)b.click();else{const e=document.getElementById('bk');e&&e.classList.remove('on')}},'BACKUPS');
   /* the in-game panels: a league game at its first snap */
   await p.evaluate(()=>{const pp=window.__pp;pp.renderHub();pp.startGame()});
-  await p.evaluate(async()=>{const pp=window.__pp;for(let i=0;i<150;i++){const G=pp.G();if(G&&G.mode==='presnap')return;if(G&&G.mode==='kickoff')pp.kickDeep();if(G&&G.bn)G.bn.left=0;if(G&&G.mode==='dcall'){try{document.querySelector('#dcs [data-dc=go]').click()}catch(e){}}await new Promise(r=>setTimeout(r,100))}});
+  await p.evaluate(async()=>{const pp=window.__pp;for(let i=0;i<150;i++){const G=pp.G();if(G&&G.mode==='presnap')return;if(G&&G.mode==='kickoff')pp.kickDeep();if(G&&G.bn)G.bn.left=0;if(G&&G.mode==='dcall'){try{document.querySelector('#dcs .dcbar [data-dc=go]').click()}catch(e){}}await new Promise(r=>setTimeout(r,100))}});
   await ovCheck('hp',()=>window.__pp.helpOpen(),()=>window.__pp.helpClose(),'HOW TO PLAY (in the game)');
   await ovCheck('xp',()=>window.__pp.xpOpen(),()=>{const b=document.querySelector('#xp [data-xp=keep],#xp [data-xp=no]');if(b)b.click()},'LEAVE GAME');
   await ovCheck('pzs',()=>{const pp=window.__pp;pp.pzOpen();pp.pzSet()},()=>{const pp=window.__pp;pp.pzEsc();pp.pzClose()},'MENU > SETTINGS');

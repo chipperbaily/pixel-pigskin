@@ -14,7 +14,11 @@ function hbNext(){
  if(S.lg){const o=lgNextOpp();return{name:o.name,col:o.col.c,cobj:o.col,off:o.off,def:o.def,home:o.home,id:o.id}}
  const o=nextOpp();return{name:o.name,col:COLORS[o.ci].c,cobj:COLORS[o.ci],off:o.off,def:o.def,home:homeOf(o)}}
 /* v2.42: a team colour used as TEXT is lifted toward white until it reads on the dark card (4.6:1); a few violet and blue colours were too dark */
-const hbInk=(c,LT)=>{try{const lt=LT===undefined?document.documentElement.classList.contains('lt'):!!LT,bg=lt?'#efe9dc':'#1c2a4a';if(cRat(c,bg)>=4.6)return c;const[r,g,b]=hexRGB(hx6(c));for(let t=.1;t<=1.01;t+=.1){const s='#'+[r,g,b].map(v=>Math.round(lt?v*(1-t)+27*t:v+(255-v)*t).toString(16).padStart(2,'0')).join('');if(cRat(s,bg)>=4.6)return s}}catch(e){}return(LT===undefined?document.documentElement.classList.contains('lt'):LT)?'#1b2236':'#ffffff'};
+/* v5.10 (#225 B): THE one team-colour contrast function, used by tkS (hbInk) and the TEAM COLORS trim (tm.js). tcFit(c, against, min, to, max): c if it reaches min:1 against 'against'; else c mixed toward 'to' ('dark' = rgb 27, 'light' = white, 'auto' = away from 'against') in steps of .1, at most 'max' of the way; else null.
+   tcPick(col, against, min, max, fb): the team's first colour fitted, else its second, else fb (the theme's own). */
+const tcFit=(c,bg,min,to,max)=>{try{if(cRat(c,bg)>=min)return c;const dk=to==='dark'||(to==='auto'&&cRat('#ffffff',bg)<cRat('#1b1b1b',bg)),[r,g,b]=hexRGB(hx6(c));for(let t=.1;t<=(max==null?1:max)+.01;t+=.1){const s='#'+[r,g,b].map(v=>Math.round(dk?v*(1-t)+27*t:v+(255-v)*t).toString(16).padStart(2,'0')).join('');if(cRat(s,bg)>=min)return s}}catch(e){}return null};
+const tcPick=(col,bg,min,max,fb)=>{const a=col&&(col.c||col),b=col&&col.d;return(a&&tcFit(a,bg,min,'auto',max))||(b&&tcFit(b,bg,min,'auto',max))||fb};
+const hbInk=(c,LT)=>{const lt=LT===undefined?document.documentElement.classList.contains('lt'):!!LT;return tcFit(c,lt?'#efe9dc':'#1c2a4a',4.6,lt?'dark':'light',1)||(lt?'#1b2236':'#ffffff')};
 /* v5.05 (#222): a team colour used as TEXT carries both inks, the dark theme's (--tkd) and the light theme's (--tkl); CSS .tkc picks one, so a theme change that does not redraw the screen
    (the theme switch, the system following) still reads at 4.6:1. Before, the colour was worked out once for the theme of the moment: in dark after light it could be 2.25:1. */
 const tkS=c=>`--tkd:${hbInk(c,false)};--tkl:${hbInk(c,true)}`; /* v2.47: in the LIGHT theme the team colour is darkened toward ink until it reads on paper (4.6:1) */

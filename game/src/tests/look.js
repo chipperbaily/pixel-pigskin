@@ -7,6 +7,7 @@
    Needs pngjs and pixelmatch (npm install --no-save pngjs pixelmatch@5 in /tmp/nm). */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{PNG}=require('pngjs'),pixelmatch=require('pixelmatch');
 const args=process.argv.slice(2),APPROVE=args.includes('--approve'),IDX=args.find(a=>/\.html$/.test(a))||'/home/claude/pp/index.html';
+const RT_ALL=['home','presnap','calls-simple','calls-basic','calls-advanced'];
 const ONLY=APPROVE?args.filter(a=>a!=='--approve'&&!/\.html$/.test(a)):[];
 const OK=path.join(__dirname,'look-ok'),DIFF=path.join(__dirname,'look-diff'),TOL=+(process.env.LOOK_TOL||0.003);
 fs.mkdirSync(OK,{recursive:true});fs.rmSync(DIFF,{recursive:true,force:true});fs.mkdirSync(DIFF,{recursive:true});
@@ -42,9 +43,10 @@ const SCREENS=[
  ['look-tab','coach','dark',LG+'pp.hmPlay(window.__id);pp.openLook()'],
  ['designer','coach','dark',LG+'pp.hmPlay(window.__id);pp.openDesigner()'],
  ['tutorial','casual','dark','pp.tutGo()'],
+ ...[['navy',{c:'#14213d',d:'#5a1010'}],['redgreen',{c:'#d00000',d:'#00a000'}]].flatMap(([n,tc])=>{const on=`localStorage.setItem('pixelPigskin.teamcol','{"v":1,"on":1}');pp.TM.over=${JSON.stringify(tc)};`;return[['tm-'+n+'-home','coach','dark',LG+on+'pp.saveNow();pp.ttlShow(true)'],['tm-'+n+'-hub','coach','dark',LG+on+'pp.hmPlay(window.__id)'],['tm-'+n+'-presnap','coach','dark',on+GAME]]}),   /* v5.10 (#225 B): TEAM COLORS with two sample teams, HOME, hub and game, 844 dark only */
 ];
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--font-render-hinting=none','--disable-gpu']});const res=[],t0=Date.now();
- for(const vp of[{width:844,height:390},{width:375,height:812},{width:1180,height:820}])for(const th of['dark','light'])for(const[nm,sty,,steps]of SCREENS){const id=nm+(th==='light'?'-light':'')+'-'+vp.width;   /* v4.78 (#172 / #174): every screen at the 3 sizes, dark and light */
+ for(const vp of[{width:844,height:390},{width:375,height:812},{width:1180,height:820}])for(const th of['dark','light','retro'])for(const[nm,sty,,steps]of SCREENS){if(th==='retro'&&vp.width!==844&&!RT_ALL.includes(nm))continue;if(nm.startsWith('tm-')&&(vp.width!==844||th!=='dark'))continue;const id=nm+(th==='light'?'-light':th==='retro'?'-retro':'')+'-'+vp.width;   /* v5.07 (#225 A): RETRO at 844x390 for every screen, at 375 and 1180 for HOME, the game screen and CALL A PLAY */   /* v4.78 (#172 / #174): every screen at the 3 sizes, dark and light */
   const c=await b.newContext({viewport:vp,deviceScaleFactor:1,reducedMotion:'reduce'});
   await c.addInitScript(([sty,th])=>{try{localStorage.clear()}catch(e){}localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style',sty);localStorage.setItem('pixelPigskin.theme',JSON.stringify({v:1,t:th}));   /* v4.78: the head script reads {v:1,t}; a bare 'light' was read as dark, so the old light pictures were dark */localStorage.setItem('pixelPigskin.sound','0');
    let k=20261214;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296};const T=Date.UTC(2026,11,14,23,0,0);let dn=0;const D=Date;

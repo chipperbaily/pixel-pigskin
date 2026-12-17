@@ -30,7 +30,7 @@ const {chromium}=require('playwright'),fs=require('fs');const URL='file:///home/
   {const s=await p.evaluate(()=>!!document.querySelector('.setcas'));ok(s===await want('simpleSettings'),T('4: the simple settings page '+s))}
   /* 5 the snap */
   await p.evaluate(()=>{const pp=window.__pp;pp.ttlShow(true);pp.xhQuick()});
-  const toSnap=()=>p.evaluate(async()=>{const pp=window.__pp;for(let i=0;i<150;i++){const G=pp.G();if(G&&G.mode==='presnap')return true;if(G&&G.mode==='kickoff')pp.kickDeep();if(G&&G.bn)G.bn.left=0;if(G&&G.mode==='dcall'){try{document.querySelector('#dcs [data-dc=go]').click()}catch(e){}}await new Promise(r=>setTimeout(r,100))}return false});
+  const toSnap=()=>p.evaluate(async()=>{const pp=window.__pp;for(let i=0;i<150;i++){const G=pp.G();if(G&&G.mode==='presnap')return true;if(G&&G.mode==='kickoff')pp.kickDeep();if(G&&G.bn)G.bn.left=0;if(G&&G.mode==='dcall'){try{document.querySelector('#dcs .dcbar [data-dc=go]').click()}catch(e){}}await new Promise(r=>setTimeout(r,100))}return false});
   ok(await toSnap(),T('5a: a quick game reaches the snap'));await p.waitForTimeout(200);
   {const r=await p.evaluate(()=>{const v=id=>{const e=document.getElementById(id);return!!e&&getComputedStyle(e).display!=='none'};return{chk:v('bChk'),bpb:!!document.querySelector('#bPlay .bpb')}});
    ok(r.chk===await want('check'),T('5b: CHECK '+r.chk));ok(!r.bpb||await want('beatsLine')||await want('plainWords'),T('5c: a line under the play name on PLAY CALL only where the table has one (beats line, or CASUAL plain words, v4.91) '+r.bpb))}

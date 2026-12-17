@@ -225,7 +225,7 @@
 #app #ttl .hsf{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;justify-content:center;margin-top:var(--s3);min-height:44px}#app #ttl .hsv{color:var(--c-mtx,#cfd6ea)}#app #ttl .hsshr{background:none;border:0;padding:10px 6px;min-height:44px;color:var(--c-mtx,#cfd6ea);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}#app #ttl .hsshr:hover,#app #ttl .hsshr:focus-visible{color:#fff}#app #ttl .hsa .sm{color:var(--c-hsa,#fff)}
 #app #ttl .ttb{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:var(--s3);justify-content:center;margin-top:var(--s3)}
 #app #ttl .btn{min-width:11em;min-height:44px}
-#app #ttl .btn.alt{background:#10213a;color:#fff;border-color:#9fb4d8}
+#app #ttl .btn.alt{background:var(--c-ttlalt,#10213a);color:#fff;border-color:var(--c-ttlaltln,#9fb4d8)}
 @keyframes ppfade{from{opacity:0}to{opacity:1}}
 @keyframes ppslide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes pptop{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:none}}

@@ -17,7 +17,7 @@ const ROOT='/home/claude/pp',FILE='file:///home/claude/pp/index.html',URL='http:
   await p.evaluate(()=>{const pp=window.__pp;pp.G().me=0;pp.G().op=7;pp.dcAsk(70)});await sleep(250);
   const r=await biggest(p);ok(/dcdd/.test(r.cls||'')&&/1ST & 10/.test(r.txt),W+'x'+H+' coach: the largest text is the down & distance "'+r.txt+'" ('+r.z+' px)');
   ok(/^at your 30 · down 7/.test(r.sit),W+'x'+H+' the line under it: "'+r.sit+'"');
-  const a=await p.evaluate(()=>{const e=document.getElementById('dcs'),au=e.querySelector('[data-dc=auto]');return{card:au.textContent,svg:!!au.querySelector('svg'),go:e.querySelector('[data-dc=go]').textContent,tag:[...e.querySelectorAll('.dcsg')].map(x=>x.closest('[data-dc]').dataset.dc),id:window.__pp.dcAutoPick()}});
+  const a=await p.evaluate(()=>{const e=document.getElementById('dcs'),au=e.querySelector('[data-dc=auto]');return{card:au.textContent,svg:!!au.querySelector('svg'),go:e.querySelector('.dcbar [data-dc=go]').textContent,tag:[...e.querySelectorAll('.dcsg')].map(x=>x.closest('[data-dc]').dataset.dc),id:window.__pp.dcAutoPick()}});
   ok(/AUTO: [A-Z0-9]/.test(a.card)&&a.svg&&/CALL IT: AUTO \(.+\)/.test(a.go)&&a.tag.length===1&&a.tag[0]===a.id,W+'x'+H+' AUTO card "'+a.card.slice(0,30)+'" with its diagram; "'+a.go+'"; AUTO PICK tag on '+a.tag);
   ok(!errs.length,W+'x'+H+' no page errors '+errs.slice(0,1));await c.close()}
  /* 2 Coach: 50 snaps, the AUTO call shown is the call played */

@@ -51,6 +51,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.12',['Aim past the sideline to throw the ball away: the circle turns grey with THROW AWAY and the pass falls incomplete. The circle and the throw now always agree at the sideline.','A scrambling QB steers like any runner.']],
+  ['5.11',['Fixed: after a QB scramble, later runners could only drift one way and could not be steered. Every play now starts with clean controls.','The HUT call before the snap is off for now.']],
+  ['5.10',['New: TEAM COLORS (SETTINGS > SCREEN). Turn it on and the header, main buttons, selected tab and scoreboard stripe take your team\'s colors, on any theme.']],
+  ['5.09',['Defenders take better angles and one DB on each defense is a burner, so long catch-and-runs get run down.','Suggestions mix it up more, add a run now and then, favor your favorites (and their variations), and from level 8 include rollouts.']],
+  ['5.08',['BEHIND QB: on a phone held sideways, the QB stands higher and a pull to the bottom of the screen throws your longest pass.','Both end zones now show the home team\'s colors and name.']],
+  ['5.07',['New theme: RETRO (SETTINGS > SCREEN > THEME): black and yellow menus with a bright green field.']],
+  ['5.06',['Defense pick: tap a defense and a CALL IT button shows right on its card; no scrolling to the bottom.']],
   ['5.05',['Rollouts and the bootleg are no longer suggested; they\'re still in your playbook to call yourself.','Every pass play\'s info now says what it works best against.','Team names on the league hub stay readable after you switch between dark and light.']],
   ['5.04',['Play cards, the PLAYBOOK and the info screens now say the same thing about what a play or defense beats.']],
   ['5.03',['Behind the scenes: the light theme now only swaps colour names, and the field and play drawings share one colour list (no look change).']],

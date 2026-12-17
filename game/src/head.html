@@ -33,10 +33,10 @@ var IS_BETA=/\/beta\/(index\.html)?$/i.test(location.pathname),LSB={pfx:IS_BETA?
 }catch(e){}})();</script>
 <script>/* v2.47 THEME: device-only key pixelPigskin.theme {v:1,t:'dark'|'light'|'phone'}, never in a save/backup/export. Runs here so the class is on <html> before the first paint (no dark flash). */
 (function(w,d){var K='pixelPigskin.theme',mq=null;
-function get(){try{var o=JSON.parse(w.localStorage.getItem(K)||'null');if(o&&(o.t==='light'||o.t==='phone'||o.t==='dark'))return o.t}catch(e){}return'dark'}
+function get(){try{var o=JSON.parse(w.localStorage.getItem(K)||'null');if(o&&(o.t==='light'||o.t==='phone'||o.t==='dark'||o.t==='retro'))return o.t}catch(e){}return'dark'}
 function isLt(t){if(t==='light')return true;if(t==='phone'){try{return !!(w.matchMedia&&w.matchMedia('(prefers-color-scheme: light)').matches)}catch(e){}}return false}
-function apply(){var t=get(),lt=isLt(t),h=d.documentElement;h.classList.toggle('lt',lt);var m=d.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',lt?'#efe9dc':'#1d2a44');return lt}
-function set(t){if(t!=='light'&&t!=='phone')t='dark';try{w.localStorage.setItem(K,JSON.stringify({v:1,t:t}))}catch(e){}var was=d.documentElement.classList.contains('lt'),lt=apply();return lt!==was}
+function apply(){var t=get(),lt=isLt(t),rt=t==='retro',h=d.documentElement;h.classList.toggle('lt',lt);h.classList.toggle('rt',rt);var m=d.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',lt?'#efe9dc':rt?'#000000':'#1d2a44');return lt}   /* v5.07 (#225 A): RETRO sets html.rt (not lt) */
+function set(t){if(t!=='light'&&t!=='phone'&&t!=='retro')t='dark';try{w.localStorage.setItem(K,JSON.stringify({v:1,t:t}))}catch(e){}var c=d.documentElement.classList,was=c.contains('lt')+'/'+c.contains('rt');apply();return(c.contains('lt')+'/'+c.contains('rt'))!==was}
 try{mq=w.matchMedia&&w.matchMedia('(prefers-color-scheme: light)');if(mq){var f=function(){if(get()==='phone'){var was=d.documentElement.classList.contains('lt');if(apply()!==was&&w.__ppThemeChanged)w.__ppThemeChanged()}};if(mq.addEventListener)mq.addEventListener('change',f);else if(mq.addListener)mq.addListener(f)}}catch(e){}
 w.ppTheme={get:get,set:set,apply:apply,isLight:function(){return d.documentElement.classList.contains('lt')}};apply()})(window,document);</script>
 <script>/* font: the copy in the repo on the GitHub Pages site (works offline), Google Fonts everywhere else, as before */

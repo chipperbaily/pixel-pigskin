@@ -5,7 +5,7 @@
    v3.18 CALL A PLAY v2: each snap starts with the call set to SUGGESTION 1 (S.dcall SUGGESTED, the default), or RANDOM, or KEEP LAST (the old behavior: the last pick stays).
    G.cs = where this snap's call comes from: 'SUG' | 'PICK' | 'RND' (per snap, in G, never saved); G.ci = the picked index; G.flip = the play is mirrored for this snap; G.sg = the top 3 suggestions, scored once per pre-snap.
    S.call always holds the index of the play that will be used (the default is written at the pre-snap, a tap writes it at once), so every old reader of S.call sees the right play. setRoutes() lines the receivers up and gives them their routes. */
-const PC={on:false,g:null,rec:[],nxt:null},DEFA=[[-1,5],[-1,35],[-1.2,28],[-5,15.5],[-1,11]];
+const PC={on:false,g:null,rec:[],cnt:{},nxt:null},DEFA=[[-1,5],[-1,35],[-1.2,28],[-5,15.5],[-1,11]];
 const cdMode=()=>S&&S.dcall==='RANDOM'?'RANDOM':S&&S.dcall==='KEEP'?'KEEP':'SUGGESTED';
 /* the new call logic is on for: my offense (not DEFENSE ONLY), the setting SUGGESTED or RANDOM, and a book of 3 plays or more; otherwise everything is as before v3.18 (S.call sticks) */
 const cdOn=()=>!!G&&!G.dfo&&G.cs!==undefined&&cdMode()!=='KEEP'&&!!S&&Array.isArray(S.plays)&&S.plays.length>=3;
@@ -40,10 +40,10 @@ function cdSrc(){if(!G||G.dfo||G.cs===undefined)return null;return cdIdx()<0?'RN
 /* the call is made: i = playbook index, -1 = RANDOM */
 function cdSet(i){const ok=i>=0&&S.plays[i];S.call=ok?i:-1;if(ok)S.callN=S.plays[i].name;else delete S.callN;
  if(G&&G.cs!==undefined){G.s0=S.call;G.cs=ok?'PICK':'RND';G.ci=S.call}
- if(!cdOn()&&ok){sugSit();PC.rec.unshift(S.plays[i].name);PC.rec.length=Math.min(PC.rec.length,3)}   /* the old way: the recent list takes a pick at the tap; with v3.18 it takes the play that was snapped (callSnap) */
+ if(!cdOn()&&ok){sugSit();sugNote(S.plays[i])}   /* the old way: the recent list takes a pick at the tap; with v3.18 it takes the play that was snapped (callSnap) */
  save()}
 /* the snap (p2.js snap(), before memAdd): the play used counts as a called play for the recent list, so the same spot rotates to another play and the defense's last 8 calls (G.mem) see the real call */
-function callSnap(type){if(!G||G.dfo||!cdOn())return;const p=callPlay();if(p&&(type==='pass'||p.run)){sugSit();PC.rec.unshift(p.name);PC.rec.length=Math.min(PC.rec.length,3)}}
+function callSnap(type){if(!G||G.dfo||!cdOn())return;const p=callPlay();if(p&&(type==='pass'||p.run)){sugSit();sugNote(p)}}
 const callName=()=>{const p=callPlay();return p?p.name:'RANDOM'+(G&&G.cpt?': '+G.cpt.name:'')};
 function setRoutes(keep){
  const cp=G&&G.ckRun?(NFLC.find(q=>q.name==='DIVE')||callPlay()):callPlay();let pl=cp||(keep&&G.cpt?G.cpt:(G.cpt=pick(NFLR.filter(q=>q.name!=='HAIL MARY'))));if(cp)G.cpt=null;   /* v4.09: a CHECK to RUN plays DIVE this down */
@@ -89,7 +89,7 @@ const SUG_SIDE=new Set(['out','corner','comeback','flat']),SUG_MID=new Set(['in'
 const ORDN=['1ST','2ND','3RD','4TH'];
 function sugSit(){const down=G.down||1,need=Math.max(1,Math.round(G.fd>=100?100-G.los:G.fd-G.los)),room=100-G.los,h=G.qLen*2,secondHalf=G.clock<=h,tl=toTl(),late=!G.ot&&tl<=SUG_LATE*G.qLen,diff=G.me-G.op;
  const trail=late&&(!secondHalf||diff<=0),lead=late&&secondHalf&&diff>0;
- if(PC.g!==G){PC.g=G;PC.rec=[]}
+ if(PC.g!==G){PC.g=G;PC.rec=[];PC.cnt={}}
  return{down,need,room,secondHalf,late,diff,trail,lead,back:room>=90,fd10:need>=10&&down===1,recent:PC.rec.slice()}}
 /* eff = yards past the line where the catch happens, from the real route points (measured from the line): the end of the first leg for a go, in, out, curl, comeback and hitch; a flat counts 1.5; a post or corner counts at the break plus about 3; a slant at its end */
 function sugEff(sp){if(sp.t==='block')return null;const pt=routePath(sp,sp.x,sp.y).pts;if(!pt.length)return null;const end=pt[pt.length-1].x;
@@ -111,16 +111,36 @@ function sugScore(pl,s,jit){const f=sugFeat(pl);let sc=0;const{lo,hi,need}=sugWi
  if(s.trail){sc+=.9*Math.min(f.side,3);if(f.side<2)sc-=.8;if(f.screen)sc-=1.5;sc-=.3*f.mid;if(s.diff<=-9)sc+=.6*f.deep}
  if(s.lead){sc+=.6*f.mid+.5*(f.screen?1:0);sc-=.8*f.deep;sc-=.4*f.side}
  if(s.down===3&&need>=9&&!s.late)sc+=.3*f.deep;
- s.recent.forEach((n,i)=>{if(pl.name===n)sc-=[.7,.5,.3][i]||0});
+ s.recent.forEach((n,i)=>{if(pl.name===n)sc-=SUG_REC[i]||0});sc-=Math.min(SUG_GAMEX,SUG_GAMEP*(PC.cnt[pl.name]||0));sc+=sugFav(pl);   /* v5.08: favorites and their variations (sugFav); a longer memory and a per-game count, so the default doesn't keep landing on the same few plays */
  return{sc:sc+jit,f,fit}}
 const sugSim=(a,b)=>a.p.filter((r,i)=>b.p[i]&&r.t===b.p[i].t&&Math.abs((r.d||0)-(b.p[i].d||0))<=2).length;
 /* the tie-break: a small hash of the spot, the down, the clock second and the size of the book (and the play's place in it); never Math.random, so a seeded game is untouched */
-function sugJit(i){let h=(Math.round(G.los*4)*73856093)^((G.down||1)*19349663)^(Math.floor(G.clock)*83492791)^(S.plays.length*2654435761)^((i+1)*40503);h=Math.imul(h^(h>>>15),2246822519);h=Math.imul(h^(h>>>13),3266489917);h^=h>>>16;return((h>>>0)%1000)/1000*.05}
+/* v5.08 (owner, Dec 16: "make sure it has good variety. mix in some small portion of run plays. at level 8 and above, include qb rolls"; Henry took the default on all 62 snaps of
+   two v5.05 games, and 5 plays were 40% of them). VARIETY: the last SUG_RECN plays called each cost SUG_REC[i]; every earlier call of a play this game costs SUG_GAMEP (up to SUG_GAMEX);
+   the tie-break hash is SUG_JIT wide (was .05). RUNS: on an ordinary down (1st and 8+, or 2nd and 3 to 6; not late, not far behind, not inside the 5) with no run in the last SUG_RUN_GAP
+   calls, a run is the default about SUG_RUN_P of the time (by the hash of the spot, no random draws), else it shows in slot 3; the run rotates over DIVE, INSIDE ZONE, TOSS, STRETCH,
+   POWER, JET SWEEP and READ OPTION (whatever the sheet has). ROLLOUTS: from level SUG_QP_LV up, plays with a QB path rank with the passes again (below it they never show, #223),
+   at most one in SUG_QP_GAP calls. */
+const SUG_RECN=8,SUG_REC=[1.3,1.1,.9,.7,.55,.4,.3,.2],SUG_GAMEP=.15,SUG_GAMEX=1.2,SUG_JIT=.45,SUG_RUN_GAP=6,SUG_RUN_P=.45,SUG_QP_LV=8,SUG_QP_GAP=4,SUG_RUNK=['dive','toss','power','jet','read'];
+/* v5.08 (owner, Dec 16: "if he sets any to favorites, suggest those more often. but give them with variations, especially at higher levels"). A FAVORITE scores SUG_FAV more.
+   Once a favorite has been called in the last few calls (1 at levels 1-4, 3 at 5-7, 5 at 8-10: the better defenses read a habit sooner), it rests and its VARIATIONS take the
+   boost instead (SUG_FAV_VAR x): plays that run at least two of its routes from the same spots (sugSim), a different look at the same idea. */
+const SUG_FAV=.9,SUG_FAV_VAR=.75;
+const sugFavGap=()=>{const L=S&&S.diff|0;return L>=8?5:L>=5?3:1};
+function sugFav(pl){let fav;try{fav=favList()}catch(e){fav=S&&S.fav}if(!Array.isArray(fav)||!fav.length)return 0;
+ const rec=PC.rec.slice(0,sugFavGap());
+ if(fav.includes(pl.name))return rec.includes(pl.name)?0:SUG_FAV;
+ for(const n of rec){if(!fav.includes(n))continue;const f=(S.plays||[]).find(q=>q.name===n);if(f&&f.p&&pl.p&&sugSim(f,pl)>=2)return SUG_FAV*SUG_FAV_VAR}
+ return 0}
+function sugNote(p){PC.rec.unshift(p.name);PC.rec.length=Math.min(PC.rec.length,SUG_RECN);PC.cnt[p.name]=(PC.cnt[p.name]||0)+1}
+const sugRecPl=(f,k)=>PC.rec.slice(0,k||SUG_RECN).some(n=>{const q=(S.plays||[]).find(x=>x.name===n)||(typeof NFLC!=='undefined'?NFLC.find(x=>x.name===n):null);return q&&f(q)});
+const sugQpOk=()=>!!S&&(S.diff|0)>=SUG_QP_LV&&!PC.rec.slice(0,SUG_QP_GAP).some(n=>{const q=(S.plays||[]).find(x=>x.name===n);return q&&q.qp});
+function sugJit(i){let h=(Math.round(G.los*4)*73856093)^((G.down||1)*19349663)^(Math.floor(G.clock)*83492791)^(S.plays.length*2654435761)^((i+1)*40503);h=Math.imul(h^(h>>>15),2246822519);h=Math.imul(h^(h>>>13),3266489917);h^=h>>>16;return((h>>>0)%1000)/1000*SUG_JIT}
 /* v4.19 (#69): HAIL MARY (sit:'end') is only offered in the last 0:10 of a half */
 const sitEndNow=()=>{try{if(!G)return false;const h=G.qLen*2,line=G.ot?0:(G.half||G.clock<=h?0:h);return G.clock-line<=10}catch(e){return false}};
 const sitOk=p=>!p||p.sit!=='end'||sitEndNow();
 function sugTop3(book){book=book||S.plays;if(!G||!S||!book||book.length<3)return[];const s=sugSit();
- const all=book.map((p,i)=>p.run||p.pa||p.qp/* v5.05 (#223): a QB-path play (SPRINT OUT, ROLL SMASH, BOOTLEG) is never suggested, so never the PLAY CALL default or a CHECK swap; still on the sheet; SUG_QP is gone */||!sitOk(p)?null:({p,i,...sugScore(p,s,sugJit(i))})).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i),out=[];   /* v3.20: the pass ranking never sees a run play or a play-action play (they come in below, by their own rules) */   /* v5.05 (#223): nor a play with a QB path (SPRINT OUT, ROLL SMASH, BOOTLEG): never suggested, so never the PLAY CALL default or a CHECK swap; still on the sheet (SUG_QP is gone) */
+ const qpOk=sugQpOk(),all=book.map((p,i)=>p.run||(p.pa&&!p.qp)||(p.qp&&!qpOk)/* v5.05 (#223): below level SUG_QP_LV a QB-path play (SPRINT OUT, ROLL SMASH, BOOTLEG) is never suggested; v5.08: from level 8 it ranks with the passes, at most one in SUG_QP_GAP calls */||!sitOk(p)?null:({p,i,...sugScore(p,s,sugJit(i))})).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i),out=[];   /* v3.20: the pass ranking never sees a run play or a play-action play (they come in below, by their own rules) */   /* v5.05 (#223): nor a play with a QB path (SPRINT OUT, ROLL SMASH, BOOTLEG): never suggested, so never the PLAY CALL default or a CHECK swap; still on the sheet (SUG_QP is gone) */
  for(const c of all){if(out.every(o=>sugSim(o.p,c.p)<3))out.push(c);if(out.length===3)break}
  out.forEach(c=>{const w=sugWhy(c,s);c.tag=w.tag;c.mk=w.mk});return sugExtra(book,s,out)}
 /* v3.20: THE RUNS AND PLAY ACTION IN THE SUGGESTIONS. Passing stays first: at most ONE run play, never in slot 1 (except DIVE at 1 yard or less to go). 2 or less to go, or goal to go inside the 5: DIVE or TOSS (they alternate with my run count G.nrun, so it is no tell). 2nd or 3rd and 7 or more: DRAW in slot 3. A play-action pass takes slot 2 on 1st and 10 or 2nd and 3 or less when I have run SUG_PA_RUNS times or more this game. Found by the play's run.k and pa field, never by name; a book without them just gets the passes. No random numbers. */
@@ -131,6 +151,9 @@ function sugExtra(book,s,out){
  if(s.need<=2||s.room<=5){const r3=((G.nrun|0)>>1)%3,ins=(r3===2?kind('read'):r3===1?kind('power'):kind('dive'))||kind('dive')||kind('power')||kind('read');   /* v3.81: READ OPTION alternates with DIVE and POWER (never at 1 yard to go: that slot stays QB SNEAK's) */   /* v3.77: POWER shows where DIVE does, alternating with it */
   run=s.need<=1?(kind('sneak')||kind('dive')||kind('toss')):(alt?kind('toss'):ins)||ins||kind('toss');slot=s.need<=1&&run?0:2;tag='SHORT YARDAGE RUN'}   /* v3.77: at 1 yard or less, QB SNEAK takes the short-yardage slot */
  else if((s.down===2||s.down===3)&&s.need>=7){run=kind('draw');slot=2;tag='DRAW VS THE PASS RUSH'}
+ else if(!s.late&&s.room>5&&!(s.trail&&s.diff<=-9)&&((s.down===1&&s.need>=8)||(s.down===2&&s.need>=3&&s.need<=6))&&!sugRecPl(q=>q.run,SUG_RUN_GAP)){   /* v5.08: an ordinary-down run */
+  const pool=book.map((p,i)=>p.run&&SUG_RUNK.includes(p.run.k)&&!p.nai&&sitOk(p)?{p,i,sc:0,f:sugFeat(p)}:null).filter(Boolean);
+  if(pool.length){const h=sugJit(-7)/SUG_JIT;run=pool[((G.nrun|0)+Math.floor(h*97))%pool.length];slot=PC.rec.length>=SUG_RUN_GAP&&h<SUG_RUN_P?0:2;tag=s.down===1?'MIX IN THE RUN':'RUN TO SET UP 3RD AND SHORT'}}
  if(run){run.tag=tag;run.mk=RUN_MK[run.p.run.k]||'';if(slot===0)list.unshift(run);else if(list.length>=3)list[2]=run;else list.push(run)}
  if((G.nrun|0)>=SUG_PA_RUNS&&((s.down===1&&s.need>=10)||(s.down===2&&s.need<=3))&&list.length>=2&&!(list[1]&&list[1].p.run)){
   const pa=book.map((p,i)=>p.pa&&!p.qp?({p,i,...sugScore(p,s,sugJit(i))}):null).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i)[0];

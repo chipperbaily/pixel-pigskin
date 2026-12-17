@@ -12,7 +12,7 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
    return{on,dd:getComputedStyle(gd).display,txt:e.textContent,offField:R.bottom<=C.top+1,overLos:X>=R.left-2&&X<=R.right+2||R.left<=6||R.right>=innerWidth-6}});
   if(sty==='casual'){ok(r.on&&/1ST & 10/.test(r.txt)&&/OWN \d+/.test(r.txt)&&/Q\d/.test(r.txt),W+' 1: the DOWN BOX shows down, spot and clock '+JSON.stringify(r));ok(r.offField,W+' 2: it sits off the field (above the canvas)');ok(r.overLos,W+' 3: it stands over the line of scrimmage');ok(r.dd==='none',W+' 4: the corner down label is gone')}
   else{ok(!r.on&&r.dd!=='none',W+' 1: STANDARD: no DOWN BOX, the corner label stays '+JSON.stringify(r));
-   await p.evaluate(()=>{const pp=window.__pp,L=pp.gpItems(),it=L.find(x=>/^RUN/.test(x[0]))||L.find(x=>/^PASS/.test(x[0]));it&&it[1]()});let ps=false;for(let i=0;i<200&&!ps;i++){ps=await p.evaluate(()=>{const G=window.__pp.G();if(G.bn)G.bn.left=0;if(G.mode==='dcall'){try{document.querySelector('#dcs [data-dc=go]').click()}catch(e){}}return G.mode==='presnap'});if(!ps)await p.waitForTimeout(50)}
+   await p.evaluate(()=>{const pp=window.__pp,L=pp.gpItems(),it=L.find(x=>/^RUN/.test(x[0]))||L.find(x=>/^PASS/.test(x[0]));it&&it[1]()});let ps=false;for(let i=0;i<200&&!ps;i++){ps=await p.evaluate(()=>{const G=window.__pp.G();if(G.bn)G.bn.left=0;if(G.mode==='dcall'){try{document.querySelector('#dcs .dcbar [data-dc=go]').click()}catch(e){}}return G.mode==='presnap'});if(!ps)await p.waitForTimeout(50)}
    ok(ps&&!(await p.evaluate(()=>!!window.__pp.BEAT.on)),W+' 2: STANDARD: no between-play beat');
    ok(await p.evaluate(()=>document.getElementById('bRun').getAttribute('data-ctl-off')!==null),W+' 3: STANDARD: no RUN button')
    /* v5.02 (#215 3): the defense pick cards' drawing fills the card's width (it was a fixed height, about half the width) */
@@ -20,6 +20,13 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
    for(let i=0;i<40&&!dc;i++){dc=await p.evaluate(()=>{const cs=[...document.querySelectorAll('#dcs .btn.dcc')].filter(e=>e.offsetWidth&&e.querySelector('.dcpic svg'));if(!cs.length)return null;
      return cs.map(e=>{const s=e.querySelector('.dcpic svg').getBoundingClientRect(),r=e.getBoundingClientRect(),cst=getComputedStyle(e);return +(s.width/(r.width-parseFloat(cst.paddingLeft)-parseFloat(cst.paddingRight)-parseFloat(cst.borderLeftWidth)*2)).toFixed(2)})});if(!dc)await p.waitForTimeout(50)}
    ok(dc&&Math.min(...dc)>=.95,W+' 14: defense pick cards: the drawing fills the card width '+JSON.stringify(dc));
+   /* v5.06 (owner: 'click and have a button to go'): the tapped card shows its own CALL IT, on screen, and it calls that defense */
+   {const gv=await p.evaluate(async()=>{const e=document.getElementById('dcs');const vis=g=>{if(!g)return false;const q=g.getBoundingClientRect();const x=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return q.height>0&&q.top>=0&&q.bottom<=innerHeight+1&&g.contains(x)};
+     e.scrollTop=0;await new Promise(r=>setTimeout(r,50));const shown0=[...e.querySelectorAll('.dcgo2')].filter(g=>g.offsetWidth).length,autoGo=vis(e.querySelector('.dcxa .dcgo2'));
+     const cs=[...e.querySelectorAll('.dcx>.btn.dcc')],m=cs[Math.floor(cs.length/2)];m.scrollIntoView({block:'center'});m.click();await new Promise(r=>setTimeout(r,80));
+     const g=m.parentElement.querySelector('.dcgo2'),shown=[...e.querySelectorAll('.dcgo2')].filter(g=>g.offsetWidth).length,v=vis(g),id=m.dataset.dc;g.click();await new Promise(r=>setTimeout(r,80));
+     const r={shown0,autoGo,shown,v,id,called:window.__pp.G().dcLast||null,on:window.__pp.DC.on};window.__pp.dcAsk(null);await new Promise(r=>setTimeout(r,200));return r});
+    ok(gv.shown0===1&&gv.autoGo&&gv.shown===1&&gv.v&&!gv.on,W+' 16: defense pick: the tapped card shows its own CALL IT, on screen, and it calls '+JSON.stringify(gv))}
    for(const v of[{width:1180,height:820},{width:844,height:500}]){await p.setViewportSize(v);await p.waitForTimeout(250);
     const d2=await p.evaluate(()=>[...document.querySelectorAll('#dcs .btn.dcc')].filter(e=>e.offsetWidth&&e.querySelector('.dcpic svg')).map(e=>{const s=e.querySelector('.dcpic svg').getBoundingClientRect(),r=e.getBoundingClientRect(),cst=getComputedStyle(e);return +(s.width/(r.width-parseFloat(cst.paddingLeft)-parseFloat(cst.paddingRight)-parseFloat(cst.borderLeftWidth)*2)).toFixed(2)}));
     ok(d2.length&&Math.min(...d2)>=.95,W+' 14: and at '+v.width+'x'+v.height+' '+JSON.stringify(d2))}

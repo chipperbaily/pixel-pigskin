@@ -203,7 +203,8 @@ function snap(type){
  const R=RRT(),o=G.opp,l=G.los;
  const ro=RO(),wrB=i=>7.6+.34*ro.wr[i].spd,teB=7.6+.34*ro.te.spd,wrS=(wrB(0)+wrB(1)+wrB(2)+teB)/4,pm=G.pat?.9:1,dsp=(8+o.def*.34)*DEF_BOOST*dSpd();G.wrS=wrS; /* v1.46: wrS is the average speed of the four receivers */
  G.recs.forEach((r,i)=>{r.cat=i===3?R.rb:i===4?ro.te.cat:ro.wr[i].cat;r.sr=i===3?R.rb:i===4?ro.te.spd:ro.wr[i].spd}); /* v1.45: defenders are 10% slower on the two-point try */
- for(const d of G.defs){d.slm=1;d.sly=null;d.skill=grnd(.95,1.04);d.delay=grnd(.12,.38)*dReact();d.spdFull=dsp*d.skill*pm;d.spd=d.spdFull;d.blkd=0}
+ for(const d of G.defs){d.slm=1;d.sly=null;d.skill=grnd(.95,1.04);d.delay=grnd(.12,.38)*dReact();d.spdFull=dsp*d.skill*pm;d.spd=d.spdFull;d.blkd=0;d.burn=0;d.chs=DSPD_ROLE[d.k]||1}
+ dspdBurn();   /* v5.08 (owner, Dec 16): speeds by role + one burner DB, see dspdBurn */
  const dr=!!rn&&rn.k==='draw',asPass=type==='pass'||dr;   /* v3.20: a DRAW plays as a pass for DRAW_T */
  if(G.roP>0){G.clock=Math.max(0,G.clock-G.roP);G.roP=0}   /* v3.60: the rest of the run-off at the snap (the total per play is unchanged) */
  const p=G.play={type:asPass?'pass':type,t:0,phase:'back',thrown:false,tgt:null,ball:null,runner:null,T:0};G.ro=0;G.rev=null;G.recap=null;RC_SHOW=false;OL.rcPend=null;G.bullet=false;
@@ -261,12 +262,27 @@ function routeStep(r,dt){
  else{r.vx*=.85;r.vy*=.85}
  mv(r,dt)}
 let CU=1.05,CU_R=8;   /* v4.47 (#115): chasers catch up a little */
+/* v5.08 (owner, Dec 16, from Henry's v5.05 games: three 75+ yd catch-and-runs where every chaser trailed straight behind at the runner's speed for 50 yards).
+   SPEEDS BY ROLE: in the open field (the runner PUR_OPEN yd past the line) a chaser runs DSPD_ROLE x his speed (d.chs): linemen slower, linebackers a little slower,
+   DBs a little quicker; at the line, in coverage and in the rush nothing changes. One DB each snap is the BURNER (the DB with the best roll of the day, d.burn=1): DSPD_BURN x more,
+   fast enough to run a runner down from behind. No random draws are added (the burner is picked from the skill rolls already made).
+   PURSUIT ANGLES: a chaser aims where he can meet the runner (the intercept point of a runner who keeps going, bent PUR_GOAL toward the goal line), at most PUR_TMAX s
+   ahead, instead of trailing behind him; within PUR_NEAR yd he goes at the runner as before. A chaser who is not faster than the runner keeps the old short lead. */
+let DSPD_ROLE={DL:.92,LB:.98,DB:1.02},DSPD_BURN=1.07,PUR_OPEN=2,PUR_GOAL=.3,PUR_TMAX=1.6,PUR_NEAR=2,PUR_ON=true;
+function dspdBurn(){let b=null;for(const d of G.defs)if(d.k==='DB'&&(!b||d.skill>b.skill))b=d;if(b){b.chs*=DSPD_BURN;b.burn=1}}
+function purAim(d,r,sp,dd,bh){
+ const old=Math.min(dd/sp,bh?.7:1.2)*.85;
+ if(!PUR_ON||dd<PUR_NEAR)return[r.x+r.vx*old,r.y+r.vy*old];
+ const rs=Math.hypot(r.vx,r.vy),vx=r.vx*(1-PUR_GOAL)+rs*PUR_GOAL,vy=r.vy*(1-PUR_GOAL),rx=r.x-d.x,ry=r.y-d.y,a=vx*vx+vy*vy-sp*sp,b=2*(rx*vx+ry*vy),c=rx*rx+ry*ry;
+ if(a>-.01)return[r.x+r.vx*old,r.y+r.vy*old];   /* not faster than the runner: the old chase */
+ const t=Math.min(PUR_TMAX,(-b-Math.sqrt(Math.max(0,b*b-4*a*c)))/(2*a));
+ return[r.x+vx*t,r.y+vy*t]}
 function pursue(d,r,dt){
  if(d.cool>0)d.cool-=dt;
  if(d.stun>0){d.stun-=dt;d.vx*=.9;d.vy*=.9;mv(d,dt);return}
  if(d.wait>0){d.wait-=dt;steer(d,d.x+.5,d.y+clamp(r.y-d.y,-1,1)*2,2.2,15,dt);mv(d,dt);return}
- const dd=dst(d,r),bh=d.x<r.x-.5,lead=Math.min(dd/d.spd,bh?.7:1.2)*.85,sp=d.spd*(bh&&dd<CU_R?CU:1);   /* v4.47 (Bots #115): a chaser behind the runner and within CU_R yd runs CU x; level or ahead, a fuller intercept point */
- steer(d,r.x+r.vx*lead,r.y+r.vy*lead,sp,32,dt);mv(d,dt)}
+ const dd=dst(d,r),bh=d.x<r.x-.5,sp=d.spd*(bh&&dd<CU_R?CU:1)*(r.x>(G.los||0)+PUR_OPEN?(d.chs||1):1);   /* v5.08: the role speed (chs, burner included) counts once the runner is PUR_OPEN yd past the line, in the open field */   /* v4.47 (Bots #115): a chaser behind the runner and within CU_R yd runs CU x; level or ahead, a fuller intercept point */
+ const[ax,ay]=purAim(d,r,sp,dd,bh);steer(d,ax,ay,sp,32,dt);mv(d,dt)}   /* v5.08: the pursuit angle (purAim) */
 /* v2.92: R2 = the extra numbers of the gameStats record (field r2), my hand-played offense only, counted at spots that already exist: the throw (hold time, deep attempts), the catch (deep completions), the end of a pass play (air yards, YAC, 20+ and 40+ plays, the longest) and a missed tackle. air = yards from the line to the catch spot, yac = the rest of the gain, so air + yac = the pass yards the game counts. G.r2 is saved with a mid-game snapshot (gs.js GS_PLAIN). */
 const r2new=()=>({air:0,yac:0,da:0,dc:0,b20:0,b40:0,lg:0,mt:0,hs:0,hn:0});
 const r2g=()=>G.r2||(G.r2=r2new());
@@ -523,13 +539,21 @@ const floatF=x=>G&&!G.bullet?clamp((x-G.los-10)/15,0,1):0,airSpd=x=>throwSpd()*(
 function toggleBullet(){if(!G||G.mode!=='live'||!G.play||G.play.phase!=='back'||G.play.type!=='pass'||G.play.dr)return;G.bullet=!G.bullet;updCtl()}
 function leadPoint(r){const q=G.qb;let t=dst(q,r)/airSpd(r.x),p={x:r.x,y:r.y};for(let i=0;i<4;i++){p=predictRec(r,t);t=Math.max(.3,dst(q,p)/airSpd(p.x))}return p}
 function throwTo(r){if(!G||G.mode!=='live'||!G.play||G.play.phase!=='back'||!r)return;const p=leadPoint(r);G.play.it=r;throwAt(p.x,p.y)}
+/* v5.11 (#229, owner: 'at the sidelines, somehow the throw isn't matching with where the circle is showing ... maybe need to let the circle go out of bounds some, like throwing it away'):
+   ONE AIM RULE. aimPoint is the only place the aim spot is decided: the ring (p4-play.js aimLanding, also BEHIND QB) and the throw (throwAt) both call it, so they clamp the same way, in the same order.
+   The aim may go AIM_OOB yards past either sideline (it stopped at .4 / 39.6 for the ring, and the throw had its own -2..42 clamp). After the arm's reach (limitThrow), an aim still past
+   the sideline (y < 0 or > 40) is a THROW-AWAY (t.away): the ball sails out of bounds, incomplete, the clock stops, no catch and no pick chance. Scatter never pulls it back in;
+   an in-bounds aim scatters and stays in bounds as before. The end line cap (RT_END+2) and 'not more than 3 yd behind the QB' are now in the ring too. */
+let AIM_OOB=3,AIM_SCAT=1;   /* AIM_SCAT: scatter multiplier (1 = the game; tests set 0 to compare ring and landing exactly) */
+function aimPoint(x,y){const q=G.qb;x=Math.max(q.x-3,Math.min(+x||0,RT_END+2));y=clamp(+y||0,-AIM_OOB,40+AIM_OOB);const t=limitThrow(x,y);t.away=t.y<0||t.y>40;if(!t.away)t.y=clamp(t.y,.3,39.7);t.oob=t.away||t.y<=.8||t.y>=39.2;return t}   /* t.oob: also inside the .8-yd strip where a catch is ruled OUT OF BOUNDS (resolveCatch) */   /* in bounds: the landing's own edge (.3 / 39.7), so ring and landing agree to the inch */
+try{if(typeof window!=='undefined'&&typeof queueMicrotask==='function')queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{aimPoint,aimRing:(dx,dy)=>aimLanding(dx,dy),aimScat:v=>{AIM_SCAT=v}})}catch(e){}})}catch(e){}   /* test hooks (v229aim.js) */
 function throwAt(lx,ly){
  const p=G&&G.play;if(!p||G.mode!=='live'||p.phase!=='back')return;
  if(p.dr||(p.pa&&p.t<PA_T))return;   /* v3.20: no throw on a DRAW, none during the play-action fake */
- lx=Math.min(lx,RT_END+2);ly=clamp(ly,-2,42);   /* v4.76 (shake-out #169): a throw aimed past the end line lands just past it (an incomplete pass); before, a defender in man ran to x 130 after a ball thrown at the back of the stadium */
- const ax0=lx,ay0=ly;{const t=limitThrow(lx,ly);lx=t.x;ly=t.y}
+    /* v4.76 (shake-out #169, the cap is now in aimPoint): a throw aimed past the end line lands just past it (an incomplete pass); before, a defender in man ran to x 130 after a ball thrown at the back of the stadium */
+ const ax0=Math.min(lx,RT_END+2),ay0=clamp(ly,-AIM_OOB,40+AIM_OOB),aw=aimPoint(lx,ly);lx=aw.x;ly=aw.y;p.away=aw.away?1:0;   /* v5.11 (#229): the one aim rule */
  const q=G.qb,d0=Math.max(1,Math.hypot(lx-q.x,ly-q.y)),sg0=(.2+(10-RO().qb.acc)*.06)*(.5+d0/30),sg1=G.bullet?sg0*BUL.sg+BUL.sg0:sg0,qmv=p.sc?q.mv:(p.qp&&p.t<p.qp.t1),qsd=p.sc?(Math.sign(q.vy)||1):(p.qp?p.qp.s:1),sg=sg1+(qmv?(Math.sign(ly-q.y)===-qsd?QMISS.cross:QMISS.run):0);   /* v4.94: the scrambling QB too (qs.js) */ /* v4.93 (#208): more scatter while the QB is still moving (QMISS) */ /* v2.62: a bullet pass is less accurate: the landing spot scatters 1.8 times as wide plus a third of a yard */
- const L={x:Math.max(q.x-3,lx+(grn()-.5)*2*sg),y:clamp(ly+(grn()-.5)*2*sg,.3,39.7)};
+ const L={x:Math.max(q.x-3,lx+(grn()-.5)*2*sg*AIM_SCAT),y:ly+(grn()-.5)*2*sg*AIM_SCAT};L.y=p.away?(ly>40?Math.max(40.3,L.y):Math.min(-.3,L.y)):clamp(L.y,.3,39.7);   /* v5.11: a throw-away stays out of bounds; an in-bounds aim stays in, as before */
  const d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y));
  try{tutMove(p.it?'tap':'drag')}catch(e){}   /* v3.40: the guided drive watches for a drag throw and a quick throw */
  if(!p.it){let bd=6,bt=null;for(const r of G.recs){const dd=Math.hypot(r.x-ax0,r.y-ay0);if(dd<bd){bd=dd;bt=r}}p.it=bt}   /* v3.44: the intended receiver = the one nearest the aim point within 6 yards (the recorder's rule); none = null */
@@ -547,6 +571,7 @@ function resolveCatch(){
  let r=null,rd=catchR();{const it=p.it,di=it?dst(it,L):1e9;if(it&&di<rd){r=it;rd=di}else for(const x of G.recs){const d=dst(x,L);if(d<rd){rd=d;r=x}}}   /* v3.44: the receiver you threw to makes the catch when he is within reach; otherwise the nearest, as before */
  let dd2=99,n2=null;for(const d of G.defs){const x=dst(d,L);if(x<dd2){dd2=x;n2=d}}   /* v4.00: n2 = the defender nearest the catch spot */
  const oob=L.y<=.8||L.y>=39.2;
+ if(p.away){p.why='THROWN AWAY';p.wby=null;engEmit('INCOMPLETE',{x:L.x,y:L.y,away:1});endPlay('incomplete',L.x);return}   /* v5.11 (#229): a throw-away: no catch, no pick */
  const inc=(w,by)=>{p.why=w||null;p.wby=by||null;engEmit('INCOMPLETE',{x:L.x,y:L.y});endPlay('incomplete',L.x)}; /* v1.98: w = why it fell incomplete (only when the engine knows), by = the defender */
  if(!r){if(!oob&&dd2<1.8&&grn()<INT_OPEN+(o.def-5)*.03){intercept(L.x,L.y);return}inc(oob?'OUT OF BOUNDS':null);return}
  if(oob||r.y<=.8||r.y>=39.2){inc('OUT OF BOUNDS');return}

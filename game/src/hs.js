@@ -13,6 +13,26 @@ function hsFitAll(){try{document.querySelectorAll('#top .ttl b').forEach(el=>{if
 let hsFitT=0;try{new MutationObserver(()=>{clearTimeout(hsFitT);hsFitT=setTimeout(hsFitAll,30)}).observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(x){}
 document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('#ttl .hsv'))devTap()}catch(x){}});   /* home = SETTINGS was opened from HOME (no LEAGUE tab) */
 const hsInk=c=>{try{return cRat(c,'#ffffff')>=cRat(c,'#10131c')?'#ffffff':'#10131c'}catch(e){return'#ffffff'}};   /* white or dark text, whichever reads better on the team's primary color */
+/* v5.10 (#225 B) TEAM COLORS: an ON/OFF trim on top of any theme (SETTINGS > SCREEN, key pixelPigskin.teamcol, default OFF). When ON, the header bar and its accent stripe (HOME too), the yellow primary button, the selected-tab mark and the game scoreboard's bottom stripe take your team's colours. Every colour goes through tcPick (hb.js, the same function as tkS): text on it reaches 4.5:1, the scoreboard stripe 3:1; else the team's other colour; else the theme's own. Team: the league you are in; on HOME and in QUICK GAME the HOME league card's team; with no league your quick-game team; with none, off. */
+const tmIsOn=()=>{try{return !!setGet('teamcol')}catch(e){return false}};
+function tmTeam(){try{if(TM.over!==undefined)return TM.over;   /* the tests' sample team */
+  const home=!S||!!(typeof UI!=='undefined'&&UI.hm),qg=!!(S&&S.sbx);
+  if(S&&!home&&!qg)return myC();
+  try{const l=hsLastIdx(rdVis());if(l){const i=hsInfo(l);if(i&&i.col&&(i.col.c||i.col.d))return i.col}}catch(e){}
+  if(qg)return myC();
+  return null}catch(e){return null}}
+const TM_VARS=['--c-y','--c-btnsh','--kt-sel','--tm-sb'];
+const tmHex=s=>{s=String(s).trim();if(/^#[0-9a-f]{3}$/i.test(s))return'#'+[...s.slice(1)].map(x=>x+x).join('');const m=s.match(/^rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)/);if(m)return'#'+[m[1],m[2],m[3]].map(v=>Math.round(+v).toString(16).padStart(2,'0')).join('');return/^#[0-9a-f]{6}$/i.test(s)?s:'#ffffff'};
+const tmMix=(c,t)=>{try{const[r,g,b]=hexRGB(hx6(c));return'#'+[r,g,b].map(v=>Math.round(v*(1-t)).toString(16).padStart(2,'0')).join('')}catch(e){return c}};
+function tmSync(){try{const h=document.documentElement,col=tmIsOn()?tmTeam():null;
+  TM_VARS.forEach(v=>h.style.removeProperty(v));
+  if(!col){h.classList.remove('tm');TM.col=null;return}
+  const cs=getComputedStyle(h),ink=(cs.getPropertyValue('--kt-selink')||'#ffffff').trim()||'#ffffff',set=(v,x)=>{if(x)h.style.setProperty(v,x)};
+  const y=tcPick(col,'#111111',4.5,.4,null);set('--c-y',y);if(y)set('--c-btnsh',tmMix(y,.45));   /* the button's text is #111 */
+  set('--kt-sel',tcPick(col,tmHex(ink),4.5,.4,null));   /* the selected tab's own ink stays */
+  set('--tm-sb',tcPick(col,'#10131c',3,.4,null));      /* the stripe on the dark scoreboard */
+  h.classList.add('tm');TM.col=col}catch(e){}}
+const TM={col:null,over:undefined};
 const hsVars=col=>{const c=(col&&col.c)||'#3b7cff',d=(col&&col.d)||'#163a8c';const k=hsInk(c);return`--tcp:${c};--tcs:${d};--tci:${k};--tcb:${k==='#ffffff'?'rgba(0,0,0,.4)':'rgba(255,255,255,.62)'}`};   /* v3.80: --tcb backs the small buttons on the team color, so their text keeps 4.5 to 1 on a mid-tone color */
 /* one league's card facts (team, league, week, record, kind, colors) from its index entry: the open league is read live, any other from its save (cached by the time it was written) */
 const HS_C={};
@@ -71,7 +91,7 @@ function hsInstHint(){try{if(!instOn())return'';let n=+(lsGet(HINST_K)||0);if(!s
  return`<div class="sm hsih" role="note">Add it to your home screen: full screen, works offline. ${act}<button type="button" class="hsihx" data-inst="no" aria-label="Hide this hint">×</button></div>`}catch(e){return''}}   /* v4.10: the 13+ line under the sign-in button (#45) */   /* v3.51: a redirect sign-in that came back signed out says so on HOME */
 /* v4.31: the level PLAY NOW really plays at (tu.js ezDrop: two levels below at 5 and under), in the same words as the league screen (df.js lvNext) */
 const hsFirstLv=()=>{try{const d=Math.round(XH.diff||5);return lvName(Math.max(1,d-(d<=5?2:1)))}catch(e){return'AMATEUR'}};
-function ttlShow(force){try{if(OL.pre)return;if(!force&&(navigator.webdriver||/jsdom/i.test(navigator.userAgent))&&!window.__TITLE)return;
+function ttlShow(force){try{if(OL.pre)return;try{tmSync()}catch(e){}if(!force&&(navigator.webdriver||/jsdom/i.test(navigator.userAgent))&&!window.__TITLE)return;
   const e=ttlEl(),ix=rdVis(),last=hsLastIdx(ix),n=ix.length,pulse=xhQsPulse(),pn=tutPlayNow();   /* v3.40: PLAY NOW on a phone with no leagues until the tutorial was done or skipped */
   const ci=last?hsInfo(last):null;
   e.innerHTML=`<div class="ttw">${olHomeCard()}<h1 class="ttn">PIXEL PIGSKIN</h1><div class="tts">FOOTBALL</div>${foHomeHtml()}
