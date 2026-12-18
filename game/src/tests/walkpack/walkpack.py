@@ -27,8 +27,9 @@ NEEDS_SIGNIN = ['FRIENDS with friends (leaderboard, requests, NEWS, TODAY line)'
 
 # The page starts the same way look.js starts it: a fresh profile, the tutorial and first-run notes done, a fixed clock and seeded random,
 # animations off, so a picture changes only when the screen does.
-INIT = """([sty,th])=>{try{localStorage.clear()}catch(e){}localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');
- localStorage.setItem('pixelPigskin.style',sty);localStorage.setItem('pixelPigskin.theme',JSON.stringify({v:1,t:th}));
+# v5.25 (#289 1): a /beta/ page keeps its keys as pixelPigskinBeta.* (head.html maps them once its first script runs, after this one), so the start keys go in under both names.
+INIT = """([sty,th])=>{try{localStorage.clear()}catch(e){}const set=(k,v)=>{localStorage.setItem(k,v);localStorage.setItem(k.replace('pixelPigskin.','pixelPigskinBeta.'),v)};set('pixelPigskin.tut','1');set('pixelPigskin.fg','1');
+ set('pixelPigskin.style',sty);set('pixelPigskin.theme',JSON.stringify({v:1,t:th}));
  let k=20261214;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296};const T=Date.UTC(2026,11,14,23,0,0);const D=Date;
  window.Date=class extends D{constructor(...a){if(a.length)super(...a);else super(T)}static now(){return T}};window.__INST=1;
  document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';document.head.appendChild(s)})}"""

@@ -8,7 +8,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.waitForFunction(()=>window.__pp&&window.__pp.rkDelta);
  /* 1: the table */
  const t=await p.evaluate(()=>{const pp=window.__pp,o={};for(const r of[100,500,1000])o[r]=[pp.rkDelta(r,27,7),pp.rkDelta(r,8,7),pp.rkDelta(r,7,8),pp.rkDelta(r,7,27)];return{o,pl:[pp.rkPlace(0,35),pp.rkPlace(14,10),pp.rkPlace(35,0)],sp:[1,2,4,6,9].map(pp.spdOfLevel)}});
- ok(JSON.stringify(t.o)==='{"100":[40,10,-5,-20],"500":[31,7,-6,-24],"1000":[20,5,-7,-30]}','the rating table matches the design: '+JSON.stringify(t.o));
+ ok(JSON.stringify(t.o)==='{"100":[40,20,-5,-20],"500":[31,15,-6,-24],"1000":[20,6,-7,-30]}','the rating table matches the design (v5.25 #286: close wins worth more): '+JSON.stringify(t.o));
  ok(JSON.stringify(t.pl)==='[100,220,300]','placement: lose by 20+ = 100, win by 4 = 220, win by 20+ = 300 ('+t.pl+')');
  ok(JSON.stringify(t.sp)==='[3,3.4,4.2,5,5]','the speed curve by level 1/2/4/6/9: '+t.sp);
  /* 2: HOME and the RANKED screen */

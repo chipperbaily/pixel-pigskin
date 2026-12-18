@@ -94,7 +94,9 @@ const unit=(dx,dy)=>{const d=Math.hypot(dx,dy)||1e-6;return[dx/d,dy/d]};
    - While the block holds, the pair drifts AWAY from the hole (RBK.pushY yd/s, at most RBK.capY; none on an outside run) and back (RBK.pushX yd/s, at most RBK.capX): the lane opens.
    - When the block is lost, the defender is free after RBK.rec s. A blocked defender cannot tackle or chase (blkd, as before).
    Measured by the Bots chat on v3.65: claude/pixel-pigskin-prompt-run-blocking.md */
-const RBK={"hold":1.7,"olk":0.1,"sp":0.35,"inh":0.6,"inR":0.93,"box":6,"wide":11,"pushY":0.8,"capY":1,"pushX":0.6,"capX":1,"cl":7.5,"dlp":3,"reach":3.5,"outY":5,"outP":0,"outH":0.7,"eng":0.3,"rec":0.15,"lbH":0.5,"lbP":1};
+/* v5.25 RUN GAME (owner: 'yes, do the run game fixes'; claude/pixel-pigskin-run-game-findings-dec18.md): runs averaged about 3.2 yd at every level with almost no 10+ runs, because the run blocks let go fast (hold 1.7 s) and the back (8 + .3 x rating) was slower than every defender. RB_BASE 8 -> 8.5 (the back, the draw back and the SINGLE WING tailback) and RBK.hold 1.7 -> 2.0. Bots, levels 3 and 7, run plays: 3.2 -> about 4.1 yd. GAME CHECK run lab: median 2.7 -> 4.4 a carry. (9 and 2.2 tested first: STRETCH went to 9.9 a carry, a flag.) */
+const RB_BASE=8.5;
+const RBK={"hold":2.0,"olk":0.1,"sp":0.35,"inh":0.6,"inR":0.93,"box":6,"wide":11,"pushY":0.8,"capY":1,"pushX":0.6,"capX":1,"cl":7.5,"dlp":3,"reach":3.5,"outY":5,"outP":0,"outH":0.7,"eng":0.3,"rec":0.15,"lbH":0.5,"lbP":1};
 function runBlocks(p,skip){
  const l=G.los,hy=p.rn&&p.rn.hole?p.rn.hole.y:(skip?skip.y:G.qb.y),me=G.dfo&&G.dfo.sel,taken=new Set(),done=new Set(),pr=[];p.blk=[];p.hy=hy;
  let pull=null;if(p.rn&&p.rn.k==='wing'){for(const r of[G.recs[3],G.recs[1]])if(r){done.add(r);p.blk.push({b:r,d:null,st:-1,t:0,hold:0,py:0,px:0,ph:0})}}   /* v4.08 SINGLE WING: the fullback and the blocking back lead through the hole (pwLead) */
@@ -146,6 +148,8 @@ function optStep(p,dt){const o=p.opt,e=o.end,rb=o.rb;
  if(keep){const q=G.qb;q.spd=OPT.qbs;q.rating=5;q.jk=0;if(S.names&&S.names.qb)q.nm=S.names.qb;p.runner=q;G.lb.forEach(d=>{d.wait=Math.max(d.wait,OPT.flow)});p.rn=Object.assign({},p.rn,{hole:o.kh,stage:'hole',own:false,k:'keep'})}}
 /* the tap during the mesh: a run with p.opt that is not done; true when it took */
 function optTap(){const p=G&&G.play;if(!p||!p.opt||p.opt.done||G.dfo)return false;p.opt.tap=true;return true}
+/* v5.25 PASS POCKET CAP: above rating 1000 a ranked opponent's defense rating goes up .5 per 100 (rk.js rkBoost). It still makes the defenders faster, surer tacklers and better at picks, but in the pass rush (protection time and the line's hold) it counts only up to PROT_RK_CAP over 5 (rating 1100), so the pocket stays about as long as at rating 1100. Other games (league ratings) are unchanged. */
+const PROT_RK_CAP=.5;const protDef=o=>G&&G.rk?Math.min(o.def,5+PROT_RK_CAP):o.def;
 function blockStep(p,dt){
  const R=RRT(),o=G.opp,hy=p.hy!=null?p.hy:20;
  for(const k of p.blk){if(k.st===-1){pwLead(p,k,dt);if(k.st===-1)continue}const{b,d}=k;
@@ -175,7 +179,7 @@ function drawRelease(p){const R=RRT(),o=G.opp,held=new Set(),heldO=new Set();p.b
  G.ol.forEach(x=>{if(!heldO.has(x))x.lock=0})}
 function drawHand(p){
  if(REC.cur){try{recHand()}catch(e){}}
- const rb=p.dr.rb,R=RRT(),h=p.rn.hole;p.dr.hand=p.t;p.dr.rt=G.def&&G.def.fam==='B'?DRAW_REACT_B:DRAW_REACT;p.type='run';p.phase='run';p.runner=rb;rb.spd=8+R.rb*.3;rb.rating=R.rb;rb.jk=0;rb.inv=0;p.pz=0;p.rn.stage='hole';
+ const rb=p.dr.rb,R=RRT(),h=p.rn.hole;p.dr.hand=p.t;p.dr.rt=G.def&&G.def.fam==='B'?DRAW_REACT_B:DRAW_REACT;p.type='run';p.phase='run';p.runner=rb;rb.spd=RB_BASE+R.rb*.3;rb.rating=R.rb;rb.jk=0;rb.inv=0;p.pz=0;p.rn.stage='hole';
  const[ux,uy]=unit(h.x-rb.x,h.y-rb.y);rb.vx=ux*rb.spd*.4;rb.vy=uy*rb.spd*.4;
  for(const d of G.defs){d.spd=d.spdFull;d.wait=0}}
 function runAuto(rn,r,dt){
@@ -211,7 +215,7 @@ function snap(type){
  if(asPass){
   G.recs.forEach((r,i)=>{r.spd=(i===3?8+R.rb*.3:i===4?teB*.93:wrB(i))+grnd(-.35,.35)});
   for(const d of G.defs)d.spd=wrS*PRE_DEF; /* v1.90: slightly slower than the offense (PRE_DEF) until the catch; v1.74: on a pass play every defender runs at exactly the receivers' speed until the catch (no skill roll, difficulty or two-point slowdown; a man defender uses his own receiver's speed below) */
-  p.T=clamp(3+(R.ol-o.def)*.35+grnd(-.5,.5),2,6.5);
+  p.T=clamp(3+(R.ol-protDef(o))*.35+grnd(-.5,.5),2,6.5);   /* v5.25 (owner: 'make sure the pocket doesn't get too tight at higher levels'): protDef caps the ranked HALL OF FAME boost's part in the pass rush */
   const rb0=G.recs[3],rr0=rb0.route;if(dr)rb0.route='block';   /* v3.20: on a DRAW the RB counts as a blocker in protT during the fake */
   G.fake?fakeAssign():assignDef();try{motSnap()}catch(e){}
   if(CREL_ON&&!dr&&!G.fake&&G.poss==='me'&&!(REC_CP&&REC_CP.scr)){const rb=G.recs[3];if(rb&&rb.route!=='block'&&rb.route!=='screen'&&G.rush.some(d=>!(G.dl||[]).includes(d))){rb.route='block';rb.crel=1}}   /* v4.62 (Bots #162): automatic RB check-release: he stays in to block when any LB / DB rushes, else runs his route; before protBl so protT counts him; no draw. v4.80 (Bots #180): never on a screen play (play.scr, pd.js): the screen's target runs his route */
@@ -224,14 +228,14 @@ function snap(type){
    p.fz=new Set([...G.lb,...G.db.filter((d,i)=>i>=2&&d.x0-l<=PA_NEAR)].filter(d=>!G.rush.includes(d)))}   /* the freeze: every LB and a near safety that is not rushing */
  }else{
   const ci=rn?rn.c:3,rb=ci<0?G.qb:G.recs[ci];
-  if(ci<0&&rn&&rn.k==='wing'){rb.nm=S.names.qb;rb.spd=8+R.rb*.3;rb.rating=R.rb}   /* v4.08: SINGLE WING's tailback: the QB carries at a back's speed, no stuff roll */
-  else if(ci<0){rb.nm=S.names.qb;rb.spd=PW.qbs;rb.rating=5;const na=G.defs.filter(d=>Math.abs(d.y-G.qb.y)<3.5&&d.x-G.los<4).length;p.na=na;p.stuff=grnd(0,1)<clamp(PW.s0+PW.sn*na+(G.opp.def-R.ol)*PW.so,.03,.45)}else if(rn&&ci===2){rb.spd=wrB(2);rb.rating=rb.sr}else{rb.spd=8+R.rb*.3;rb.rating=R.rb}
+  if(ci<0&&rn&&rn.k==='wing'){rb.nm=S.names.qb;rb.spd=RB_BASE+R.rb*.3;rb.rating=R.rb}   /* v4.08: SINGLE WING's tailback: the QB carries at a back's speed, no stuff roll */
+  else if(ci<0){rb.nm=S.names.qb;rb.spd=PW.qbs;rb.rating=5;const na=G.defs.filter(d=>Math.abs(d.y-G.qb.y)<3.5&&d.x-G.los<4).length;p.na=na;p.stuff=grnd(0,1)<clamp(PW.s0+PW.sn*na+(G.opp.def-R.ol)*PW.so,.03,.45)}else if(rn&&ci===2){rb.spd=wrB(2);rb.rating=rb.sr}else{rb.spd=RB_BASE+R.rb*.3;rb.rating=R.rb}
   if(rn){p.rn=rn;rn.stage='hole';p.ci=ci;p.pz=rn.k==='toss'||rn.k==='sneak'?0:rn.k==='power'?PW.pz:rn.k==='wing'?PW.pz+WING_SNAP:RUN_PAUSE}
   if(rn&&rn.k==='jet'){p.jet=rb;p.phase='jet'}else{p.runner=rb;p.phase='run'}
   if(rn&&rn.k==='read')optInit(p,rb,rn);   /* v3.81 READ OPTION */
   rb.jk=0;
   G.recs.filter(r=>r!==rb).forEach(r=>{r.spd=wrS*.9;r.pi=0;if(!rn){r.path=[{x:r.x+40,y:r.y}];r.cont=true}});   /* v3.20: on a run play a receiver runs the route as drawn; a blocker has none */
-  const D=G.def,hold=clamp(1.1+(R.ol-o.def)*.14+grnd(-.3,.5),.4,2.4);
+  const D=G.def,hold=clamp(1.1+(R.ol-protDef(o))*.14+grnd(-.3,.5),.4,2.4);
   G.dl.forEach(d=>{d.wait=hold+grnd(-.15,.25)});G.lb.forEach(d=>{d.wait=d.delay+D.lbw});G.db.forEach(d=>{d.wait=d.delay+D.dbw});
   if(rn){   /* v3.20: the carrier starts toward the hole; blockers take the nearest defender; a DB near a receiver who runs a real route waits RUN_PULL longer */
    const h=rn.hole,[ux,uy]=unit(h.x-rb.x,h.y-rb.y),k=rn.k==='toss'?TOSS_SPD:rn.k==='jet'?JET_SPD:.5;rb.vx=ux*rb.spd*k;rb.vy=uy*rb.spd*k;

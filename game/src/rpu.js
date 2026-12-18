@@ -5,7 +5,9 @@
 const RPU={g:null,last:null,sending:false,sent:null};
 {const g0=startGame;startGame=function(){const out=g0.apply(this,arguments);try{RPU.last=null;RPU.sent=null;
  if(devOn()&&G&&!recOnline()&&typeof rpfStart==='function'){rpfStart({src:'phone'});RPU.g=G}else RPU.g=null}catch(e){}return out}}
-const rpuStop=()=>{try{if(RPU.g&&RPU.g===G&&typeof rpfStop==='function'){const r=rpfStop();RPU.g=null;return r}}catch(e){}return null};
+/* v5.25 (#287): the replay says which kind of game it was, like SAVE RECORDING (ranked: its rating at the start) */
+const rpuMode=r=>{try{if(r&&G){r.mode=G.dfo?'dfo':G.rk?'ranked':G.exh?'quick':'league';r.rating=G.rk&&G.rk.r!=null?G.rk.r:null}}catch(e){}return r};
+const rpuStop=()=>{try{if(RPU.g&&RPU.g===G&&typeof rpfStop==='function'){const r=rpfStop();RPU.g=null;rpuMode(r);return r}}catch(e){}return null};
 {const e0=recGameEnd;recGameEnd=function(){const out=e0.apply(this,arguments);const r=rpuStop();if(r)RPU.last=r;return out}}
 {const l0=recLeave;recLeave=function(){const out=l0.apply(this,arguments);rpuStop();RPU.last=null;return out}}
 const rpuName=()=>recName().replace('pigskin-rec-','pigskin-replay-');
@@ -31,4 +33,12 @@ const rpuDoc=(R,z,email,len)=>({z,t:Date.now(),v:chV(),from:String(email).slice(
  const s=document.createElement('button');s.className='btn alt';s.id='bRpuSend';s.textContent='SEND THIS GAME';s.addEventListener('click',()=>rpuSend(s));
  const v=document.createElement('button');v.className='btn alt';v.id='bRpuSave';v.textContent='SAVE REPLAY';v.addEventListener('click',()=>rpuSave(v));
  row.appendChild(s);row.appendChild(v);const rows=post.querySelectorAll('.row'),last=rows[rows.length-1];if(last&&last.parentNode)last.parentNode.insertBefore(row,last.nextSibling);else post.appendChild(row)}catch(e){}return out}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RPU,rpuSend,rpuSave,rpuDoc})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RPU,rpuSend,rpuSave,rpuDoc,rpuSoFar})}catch(e){}})}catch(e){}
+/* v5.25 (to-do, owner: 'add the fix for later'): LEAVE THIS GAME? (developer switch, a game being recorded) also has SAVE REPLAY and SEND THIS GAME,
+   for the plays so far (a copy of the recording; the game keeps recording if the player stays; LEAVE still drops it). */
+const rpuSoFar=()=>{try{const g=typeof rpfNow==='function'?rpfNow():null;if(!g)return null;const c=JSON.parse(JSON.stringify(g));c.end={me:G?G.me:null,op:G?G.op:null,clock:G?Math.round(G.clock*100)/100:null,over:false,left:true};return rpuMode(c)}catch(e){return null}};
+{const d0=xpDraw;xpDraw=function(){const out=d0.apply(this,arguments);try{if(!devOn()||XP.v!=='main'||!RPU.g||RPU.g!==G||!RPF.on)return out;const e=$('xp'),box=e&&(e.querySelector('.xpc')||e);if(!box||box.querySelector('#bRpuSendX'))return out;
+ const row=document.createElement('div');row.className='row rpurow';
+ const s=document.createElement('button');s.className='btn alt';s.id='bRpuSendX';s.textContent='SEND THIS GAME';s.addEventListener('click',()=>{const r=rpuSoFar();if(!r)return;RPU.last=r;rpuSend(s)});
+ const v=document.createElement('button');v.className='btn alt';v.id='bRpuSaveX';v.textContent='SAVE REPLAY';v.addEventListener('click',()=>{const r=rpuSoFar();if(!r)return;RPU.last=r;rpuSave(v)});
+ row.appendChild(s);row.appendChild(v);box.appendChild(row)}catch(e){}return out}}

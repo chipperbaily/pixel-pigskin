@@ -289,7 +289,7 @@ function olLobby(){
  const d=OL.room,host=OL.seat==='h',h=olTeam('h'),g=d.teams&&d.teams.g?olTeam('g'):null,link=olUrl()+'?room='+OL.code;
  const sw=t=>`<span style="display:inline-block;width:.9em;height:.9em;background:${t.col.c};border:.12em solid ${t.col.d};vertical-align:-.1em"></span> ${hmEsc(t.name)}`;
  olFrame(`${olHomeBtn}<h1 class="mh">PLAY A FRIEND</h1>
- ${host?`<div class="row"><button class="btn" data-ol="share">SHARE</button></div><div class="sm" style="word-break:break-all">${hmEsc(link)}</div>`:''}
+ ${host?`<div class="row"><button class="btn" data-ol="share">SHARE</button></div><div class="sm ollink">${olLinkHtml(link)}</div>`:''}
  <div class="sm">${sc(`${sw(h)}${host?' (YOU)':' (HOST)'}`)}</div>${g?`<div class="sm">${sc(`${sw(g)+(host?'':' (YOU)')}`)}</div>`:''}
  ${host&&g?`<div class="oljn" role="status"><i style="background:${g.col.c};border-color:${g.col.d}"></i>${hmEsc(g.name)} JOINED</div>`:''}
  <div class="sm">${sc(`${hmEsc('EQUAL TEAMS - LEVEL '+((d.settings&&d.settings.lv)||5)+' - '+((d.settings&&d.settings.q)||90)+'S QUARTERS')}`)}</div>
@@ -361,6 +361,8 @@ function olCard(){
  return`<div class="card" ${card}><h3>PLAY A FRIEND (ONLINE)</h3><div class="sm">${sc(`ONE GAME OVER THE INTERNET, NO ACCOUNT NEEDED. EQUAL TEAMS: ONLY YOUR TEAM'S NAME AND COLORS TRAVEL. NOTHING IS SAVED OR COUNTED.`)}</div>
  <div class="row"><button class="btn" data-ol="create">CREATE GAME</button>${k?`<button class="btn alt" data-ol="rejoin">REJOIN ${olFmt(k.c)}</button>`:''}</div>
  <div class="sm">${sc('GAME CODE')}</div><div class="row"><input id="olin" aria-label="Game code" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="12345" value="${pre?olFmt(pre):''}" autocomplete="off" spellcheck="false" style="width:9em;letter-spacing:.1em"><button class="btn alt" data-ol="join">JOIN GAME</button></div><div class="sm" id="olmsg"></div></div>`}
+/* v5.25 (#281 4): the room link under SHARE, without https:// and split only before ?room= (it was broken mid-word at 375 px) */
+const olLinkHtml=l=>{const t=String(l).replace(/^https?:\/\//,''),i=t.indexOf('?');return i<0?`<span style="white-space:nowrap">${hmEsc(t)}</span>`:`<span style="white-space:nowrap">${hmEsc(t.slice(0,i))}</span><wbr><span style="white-space:nowrap">${hmEsc(t.slice(i))}</span>`};
 async function olShare(){
  const link=olUrl()+'?room='+OL.code,text='Play Pixel Pigskin Football with me. Game code '+olFmt(OL.code)+' - ';
  try{if(navigator.share){await navigator.share({title:'Pixel Pigskin Football',text,url:link});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -799,4 +801,4 @@ function drawDefOv(){   /* v3.63: the same pictures as the defense cards (dc.js 
    const ln=()=>{cx.beginPath();cx.moveTo(ex+ux*6,ey+uy*6);cx.lineTo(bx,by)};halo(2,ln);cx.strokeStyle=C.red;cx.lineWidth=2;ln();cx.stroke();
    cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(bx-uy*4.5,by+ux*4.5);cx.lineTo(bx+uy*4.5,by-ux*4.5);cx.closePath();cx.fillStyle=C.red;cx.fill();cx.strokeStyle='rgba(11,15,26,.55)';cx.lineWidth=1;cx.stroke()}});
  cx.setLineDash([]);cx.restore()}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{olJoinView,olHomeTap})}catch(e){}})}catch(e){}   /* v5.24 (#262): for the tests */
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{olJoinView,olHomeTap,olLinkHtml})}catch(e){}})}catch(e){}   /* v5.24 (#262): for the tests */

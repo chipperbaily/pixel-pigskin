@@ -5,7 +5,7 @@ const fs=require('fs');const {chromium}=require('playwright');
 let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
 const URL='http://localhost:8140/index.html';
 async function page(b,o){o=o||{};const ctx=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'no-preference'});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(String(e)));
- await p.addInitScript('window.__PBPOFF=true');if(o.title)await p.addInitScript('window.__TITLE=true');await p.goto(URL);await p.waitForTimeout(500);return p}
+ await p.addInitScript('window.__PBPOFF=true');if(o.init)await p.addInitScript(o.init);if(o.title)await p.addInitScript('window.__TITLE=true');await p.goto(URL);await p.waitForTimeout(500);return p}
 (async()=>{
  const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
  ok(!/tpOpen|TP_C|tpDraw|tpClose|data-tp|id="tp"|id='tp'|#tp\b/.test(html),'1 no TIPS code in the build (tpOpen, TP_C, data-tp, #tp)');
@@ -22,7 +22,7 @@ async function page(b,o){o=o||{};const ctx=await b.newContext({viewport:{width:8
  ok(r.tips===0&&r.dtp===0&&!r.tp&&r.cards===9,'1 in-game HOW TO PLAY: no TIPS, five cards ('+JSON.stringify(r)+')');
  await q.close();
  /* 2: v2.53: the title screen is HOME (six destinations, QUICK GAME is gone, the pulse is on EXHIBITION and a tap opens it); v253.js covers it. Here: only that QUICK GAME no longer exists. */
- q=await page(b,{title:true});
+ q=await page(b,{title:true,init:"localStorage.setItem('pixelPigskin.tut','1')"});   /* v5.25 (#281): past the tutorial (a brand-new player gets PLAY NOW) */
  r=await q.evaluate(()=>{const t=document.getElementById('ttl');return{on:t.classList.contains('on'),b:[...t.querySelectorAll('.btn:not([data-ac])')].map(x=>x.textContent),quick:!!t.querySelector('[data-tt=quick]')}});
  ok(r.on&&!r.quick&&r.b.join()==='QUICK PLAY,RANKEDPLACEMENT,FRIENDS,DAILY,LEAGUES,PLAYBOOK,HOW TO PLAY,','2 HOME has no QUICK GAME (v4.58: one QUICK PLAY + the small row; '+JSON.stringify(r)+')');
  await q.close();

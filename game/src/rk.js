@@ -24,7 +24,12 @@ const rkLevel=r=>clamp(r/100,1,10);   /* the bot level as a number (4.37) */
 const rkSpeed=r=>clamp(3+.4*(r/100-1),3,5);   /* the game speed curve (also normal games: spdLevel) */
 const rkBoost=r=>r>1000?.5*(r-1000)/100:0;
 function rkK(r,win){const t=clamp((r-100)/900,0,1);return win?80-40*t:40+20*t}
-function rkDelta(r,me,op){const m=clamp(me-op,-20,20),win=m>0,s=win?.6+.4*m/20:.4-.4*Math.abs(m)/20;return Math.round(rkK(r,win)*(s-.5))}
+/* v5.25 (#286, owner: close wins worth more): a WIN goes from the win-by-1 value to the win-by-20 value at that rating (straight line in the margin);
+   both come from the anchors below, a straight line in the rating between them, flat above 1000. LOSSES unchanged (rkK down curve). */
+const RK_WIN=[[100,20,40],[500,15,31],[800,12,27],[1000,6,20]];
+function rkWin(r,m){const A=RK_WIN;let a=A[0],b=A[0];if(r>=A[A.length-1][0])a=b=A[A.length-1];else for(let i=1;i<A.length;i++)if(r<=A[i][0]){a=A[i-1];b=A[i];break}
+ const t=b[0]===a[0]?0:clamp((r-a[0])/(b[0]-a[0]),0,1),w1=a[1]+(b[1]-a[1])*t,w20=a[2]+(b[2]-a[2])*t;return Math.round(w1+(w20-w1)*(clamp(m,1,20)-1)/19)}
+function rkDelta(r,me,op){const m=clamp(me-op,-20,20);if(m>0)return rkWin(r,m);const s=.4-.4*Math.abs(m)/20;return Math.round(rkK(r,false)*(s-.5))}
 const rkPlace=(me,op)=>Math.max(100,200+5*clamp(me-op,-20,20));
 /* the result of one game (or a forfeit): the new rating, history, and what the post screen says */
 function rkApply(me,op,how){const st=rkLoad(),r0=st.r,pl=r0==null,r1=pl?rkPlace(me,op):Math.max(100,r0+rkDelta(r0,me,op)),lv=pl?2:rkLevel(r0);

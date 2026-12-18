@@ -23,7 +23,8 @@ const recDot=()=>REC.arm&&!!G&&!recOnline()&&G.mode!=='over';
 function recNew(){
  const lv=(()=>{try{return DIFF()}catch(e){return null}})();let sp=null;try{gameSpeed();sp=spdN}catch(e){}
  REC.g=G;
- REC.rec={fmt:1,app:APP_VERSION,when:new Date().toISOString(),mode:G.dfo?'dfo':G.exh?'quick':'league',level:lv,speed:sp,dfx:(S&&S.dfx)||'basic',fdt:REC_DT,
+ REC.rec={fmt:1,app:APP_VERSION,when:new Date().toISOString(),mode:G.dfo?'dfo':G.rk?'ranked':G.exh?'quick':'league',level:lv,rating:G.rk&&G.rk.r!=null?G.rk.r:null,  /* v5.25 (owner: 'these were ranked games'): a ranked game says RANKED and its rating (the bot plays rating/100), not QUICK */
+   speed:sp,dfx:(S&&S.dfx)||'basic',fdt:REC_DT,
   me:{name:S&&S.name,r:S&&S.r,ro:S&&S.ro},opp:{name:G.opp&&G.opp.name,off:G.opp&&G.opp.off,def:G.opp&&G.opp.def},
   recOrder:REC_ROLE.recOrder,defOrder:'each snap has roles: the role (DL, LB or DB) of every defender in G.defs order; ADVANCED schemes use 3 to 7 linemen',snaps:[],flags:[],n:0};
  REC.cur=null}
@@ -146,7 +147,8 @@ async function recSend(btn){
   const txt=JSON.stringify(R),z=await recGz(txt);
   if(z.length>REC_ZMAX){say('Too big to send, use SAVE PLAY DATA');return}
   const live=R.snaps.filter(x=>!x.k).length,fl=(R.flags||[]).length,kb=Math.max(1,Math.round(txt.length/1024));
-  const doc={z,t:Date.now(),v:chV(),from:String(c.email).slice(0,120),mode:R.mode==='dfo'||R.mode==='quick'?R.mode:'league',snaps:live,flags:fl,kb};
+  /* v5.25 (Build): the cloud document keeps the three modes the rules allow (a ranked game is a quick game there); the file inside (z) says 'ranked' */
+  const doc={z,t:Date.now(),v:chV(),from:String(c.email).slice(0,120),mode:R.mode==='dfo'||R.mode==='quick'?R.mode:R.mode==='ranked'?'quick':'league',snaps:live,flags:fl,kb};
   try{const p='gameRecs/'+recDocId();await ttlSet(x=>c.ad.set(p,x),doc,TTL_DAYS.rec)}catch(e){   /* v4.10: expires in 90 days (da.js) */let k='';try{k=lnKind(e)}catch(x){}
    say(k==='denied'?'The cloud refused this. The new rules may not be published yet. Use SAVE PLAY DATA.':k==='net'?'No connection. Use SAVE PLAY DATA.':'Could not send. Use SAVE PLAY DATA.');return}
   REC.sentTxt='PLAY DATA SENT ('+Math.max(1,Math.round(z.length/1024))+' KB)';REC.sent={r:R,n:nS,d:dn};say(REC.sentTxt,true);

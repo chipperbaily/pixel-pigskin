@@ -544,7 +544,7 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 .pcstrip .btn{flex:none}
 .bkds{font-family:'Atk',sans-serif!important;letter-spacing:0!important;font-size:max(12px,var(--t0,10px));line-height:1.3;text-align:center;opacity:.9}
 
-.tbn .tbw{display:block;font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(11px,.8em);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbn .tbw{display:block;font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(11px,.8em);opacity:.85;white-space:normal;line-height:1.15;overflow-wrap:normal;word-break:normal}   /* v5.25 (#289 3): 'below average' wraps in a narrow button instead of being cut off */
 .tpk,.jlh,.crearn{font-family:'Atk',sans-serif!important;letter-spacing:0!important;line-height:1.35}
 .jlh{margin:.4em 0 0;text-align:center}
 .up .rtw{font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(11px,.95em);opacity:.9;text-transform:none}
@@ -754,6 +754,7 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #app #dcs .btn.dcc .dcpic{height:auto;overflow:hidden}
 #app #dcs .btn.dcc .dcpic svg{width:100%;height:auto;max-height:none;margin:0}
 #app #dcs .btn.dcc .dch{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
+@media (max-width:599px) and (min-height:600px){#app #dcs .btn.dcc .dch{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;text-overflow:clip;line-height:1.3;min-height:2.6em}}   /* v5.25 (#281 3): an upright phone has the room, so the line under each defense card wraps to two lines, not cut off */
 #dcip .dcitg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
 #dcip .dcitg i{font-style:normal;font:600 12px/1 'Atk',sans-serif;background:var(--c-dcitg);color:var(--c-dcitgt);padding:4px 6px;border-radius:3px}
 #dcip .dcak{font:13px/1.35 'Atk',sans-serif;margin:2px 0}

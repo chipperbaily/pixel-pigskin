@@ -216,7 +216,7 @@ html{background:var(--c-body)}
 .rrw{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:var(--tp);padding:var(--s2) var(--s3);background:#1c2a4a;border:2px solid var(--c-line);color:var(--c-text);text-align:left;font-family:inherit;cursor:pointer;margin:0}
 .rrw+.rrw{margin-top:var(--s1)}.rrw.rrsp{margin-top:var(--s3)}.rrw:first-child{margin-top:0}
 .rrw:hover,.rrw:focus-visible{border-color:var(--c-y)}.rrw.hurt{border-color:var(--c-hurt,var(--c-r))}
-.rrp{flex:none;width:2.4em;color:var(--c-y);font-size:var(--t1)}
+.rrp{flex:none;width:3.9em;white-space:nowrap;color:var(--c-y);font-size:var(--t1)}
 .rrm{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s1)}
 .rrn{font-weight:normal;font-size:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rrx{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}

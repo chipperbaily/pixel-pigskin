@@ -337,6 +337,7 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #rk .rkwl.l{background:var(--rk-dn)}
 #app #rk .rksc{flex:none;min-width:3.4em;font-size:13px!important}
 #app #rk .rkop{flex:1 1 auto;min-width:0;font-size:12px!important;color:var(--rk-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app #rk .rkop{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}#app #rk .rkop i{font-style:normal;white-space:nowrap}   /* v5.25 (#289 2): 'Level 2.0' and 'Level 3.9 · RANK UP' wrap onto a second line in a narrow column instead of being cut off */
 #app #rk .rkd{flex:none;font-size:13px!important}
 /* the badges: the gleam on big badges; the rank-up on the post screen */
 .rkgl{animation:rkgl 3.2s ease-in-out infinite}

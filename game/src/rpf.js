@@ -24,6 +24,7 @@ function rpfStart(o){o=o||{};RPF.on=true;RPF.p=null;RPF.last=null;RPF.mv=null;
   level:typeof DIFF==='function'&&S?DIFF():null,style:rpfStyle(),flip:typeof FLIP!=='undefined'?!!FLIP:null,plays:[],ev:[],end:null};return RPF.g}
 function rpfStop(){if(!RPF.g)return null;rpfClose();const g=RPF.g;try{g.end={me:G?G.me:null,op:G?G.op:null,clock:G?rpr(G.clock):null,over:!!(G&&G.mode==='over')}}catch(e){}RPF.on=false;RPF.g=null;RPF.p=null;return g}
 function rpfNow(){return RPF.g}
+/* v5.25 (Build, #289 4): h.play names what ran: a RUN tap on a called pass reads 'RUN (from TE SEAM)'; h.called keeps the called play */
 /* the players in a fixed order: QB, the five receivers, the line, the eleven defenders */
 function rpfWho(){const L=[];if(!G)return L;if(G.qb)L.push([G.qb,'QB','O','QB']);
  (G.recs||[]).forEach((r,i)=>L.push([r,(r.k||'R')+(r.n||i+1),'O',r.k||'R']));(G.ol||[]).forEach((o,i)=>L.push([o,'OL'+(i+1),'O','OL']));(G.defs||[]).forEach((d,i)=>L.push([d,'D'+(i+1)+(d.k?'-'+d.k:''),'D',d.k||'D']));return L}
@@ -32,7 +33,7 @@ function rpfOpen(){const p=G.play;rpfClose();if(!RPF.g)return;if(RPF.g.plays.len
  const L=rpfWho(),cp=typeof REC_CP!=='undefined'&&REC_CP?REC_CP:null,routes={};
  L.forEach(([o,id,side])=>{if(side==='O'&&o.path&&o.route&&o.route!=='block')routes[id]=o.path.map(a=>[rpr(a.x),rpr(a.y)])});
  RPF.p={ref:p,who:L,paths:L.map(([o])=>o.path),play:{h:{n:RPF.g.plays.length+1,down:G.down,togo:rpr(Math.min(G.fd,100)-G.los),los:rpr(G.los),fd:rpr(G.fd),clock:rpr(G.clock),qLen:G.qLen,me:G.me,op:G.op,poss:G.poss||'me',
-   play:cp?cp.name:(p.type==='run'?'RUN':'PASS'),run:p.type==='run'?1:0,pa:p.pa?1:0,def:G.def?{id:G.def.id,name:G.def.name||null,fam:G.def.fam||null}:null,level:typeof DIFF==='function'?DIFF():null,
+   play:cp&&(p.type==='run')===!!cp.run?cp.name:(p.type==='run'?'RUN':'PASS')+(cp?' (from '+cp.name+')':''),called:cp?cp.name:null,run:p.type==='run'?1:0,pa:p.pa?1:0,def:G.def?{id:G.def.id,name:G.def.name||null,fam:G.def.fam||null}:null,level:typeof DIFF==='function'?DIFF():null,
    bq:typeof bqOn==='function'&&bqOn()?1:0,kneel:p.kneel?1:0,pat:G.pat?1:0,ot:G.ot?1:0,in0:rpfSteer()},
   who:L.map(([o,id,side,pos])=>({id,side,pos,route:o.route||null})),routes,f:[],ev:[],inp:[],end:null}};
  if(RPF.pin){RPF.p.play.inp.push(RPF.pin);RPF.pin=null}RPF.nt=0;RPF.g.plays.push(RPF.p.play)}
