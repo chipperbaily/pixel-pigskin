@@ -148,7 +148,7 @@ async function fdListen(){if(FD.lis||LNK.test||!acEmail()||!acOk()||!cgHostOK())
 /* ---- the FRIENDS screen ---- */
 function fdRow(r,i){const mine=r.mine,rk=r.g?rkRankName(r.r)+' '+r.r:'PLACEMENT';
  const iv=mine?null:fdInvFrom(r.uid);   /* A1: a friend who invited me shows JOIN, never PLAY */
- const act=mine?'<span class="fdyou">YOU</span>':iv&&!FD.edit?`<span class="fdinv">INVITED YOU</span><button class="btn xs" data-fd="join" data-room="${hmEsc(iv.room)}" data-id="${hmEsc(iv.id)}">JOIN</button>`:FD.edit?(FD.rm===r.uid?`<button class="btn xs dax" data-fd="rm2" data-u="${hmEsc(r.uid)}">YES, REMOVE</button>`:`<button class="btn xs alt" data-fd="rm" data-u="${hmEsc(r.uid)}">REMOVE</button>`):`<button class="btn xs" data-fd="play" data-u="${hmEsc(r.uid)}">PLAY</button>`;
+ const act=mine?'<span class="fdyou">YOU</span>':iv&&!FD.edit?`<span class="fdinv">INVITED YOU</span><button class="btn xs" data-fd="join" data-room="${hmEsc(iv.room)}" data-id="${hmEsc(iv.id)}">JOIN</button><button class="btn xs alt" data-fd="nope" data-id="${hmEsc(iv.id)}">NO</button>`:FD.edit?(FD.rm===r.uid?`<button class="btn xs dax" data-fd="rm2" data-u="${hmEsc(r.uid)}">YES, REMOVE</button>`:`<button class="btn xs alt" data-fd="rm" data-u="${hmEsc(r.uid)}">REMOVE</button>`):`<button class="btn xs" data-fd="play" data-u="${hmEsc(r.uid)}">PLAY</button>`;
  return`<li class="fdr${mine?' fdme':''}"><span class="fdn">${i+1}</span>${rkBadge(r.g?r.r:null,30)}<span class="fdt"><b>${hmEsc(r.nick)}</b><small>${hmEsc(rk)}</small></span>${act}</li>`}
 function fdHtml(){const st=FD.st,msg=FD.msg?`<div class="sm fdmsg" role="status">${hmEsc(FD.msg)}</div>`:'';let body='';
  if(FD.busy&&!FD.list&&st!=='nick')body=`<p class="sm">${sc('LOADING...')}</p>`;
@@ -196,7 +196,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  else if(a==='share')fdShare();
  else if(a==='join')fdJoin(b.dataset.room,b.dataset.id);
  else if(a==='later'){scrOvHide('fdi');fdPaint()}
- else if(a==='nope')fdNope(b.dataset.id)
+ else if(a==='nope'){fdNope(b.dataset.id).then(()=>{if(fdOvOn('fd'))fdDraw()})}
  else if(a==='again'){const s=FD.sent;if(s&&OL.on)fdConn().then(c=>fdSendInvite(c,s.to,s.n,OL.code)).catch(()=>{})}}catch(x){}});
 /* v5.18 (#261): the lobby: INVITE AGAIN after a NO or no answer; a different friend's invite shows here (A2: JOIN THEIR GAME); G1: leaving, starting or closing cancels my invite */
 function fdLobbyHtml(){if(!OL.on||OL.seat!=='h')return'';let h='';

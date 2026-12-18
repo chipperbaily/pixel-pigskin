@@ -309,3 +309,7 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #ol .fdinvl{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 @media (min-width:1000px) and (min-height:700px){#app #dcs .btn.dcgo2{min-height:52px}}
 #app #dcs > #olsb.fl{position:sticky;top:0;z-index:6}   /* v5.18 (#261 D): online, the strip (and its LEAVE ROOM) stays in view on the defense pick */
+/* v5.19 (#270 2): HOW RANKED WORKS in the readable body font; only the big title keeps the pixel font */
+#app #rkh .rkhw :is(h3,p,li,small,b,span,th,td,.rkyou){font-family:'Atk',sans-serif!important}
+#app #rkh h3{font-weight:700;font-size:16px!important;letter-spacing:.02em}
+#app #rkh .rkht b{font-weight:700}

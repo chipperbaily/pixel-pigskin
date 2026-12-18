@@ -290,7 +290,7 @@ function olLobby(){
  ${host&&g?`<div class="oljn" role="status"><i style="background:${g.col.c};border-color:${g.col.d}"></i>${hmEsc(g.name)} JOINED</div>`:''}
  <div class="sm">${sc(`${hmEsc('EQUAL TEAMS - LEVEL '+((d.settings&&d.settings.lv)||5)+' - '+((d.settings&&d.settings.q)||90)+'S QUARTERS')}`)}</div>
  ${olVerHtml(d)}
- <div class="row">${host?`<button class="btn" data-ol="start" ${g&&!olVerState(d)?'':'disabled'}>START GAME</button>`:''}</div><div class="sm" id="olmsg"></div>${olLeaveBtn}`)}
+ <div class="row">${host?`<button class="btn" data-ol="start" ${g&&!olVerState(d)?'':'disabled'}>START GAME</button>`:''}</div><div class="sm" id="olmsg"></div>${g?olLeaveBtn:''}`)}
 /* ----- v3.97 ONLINE VERSION CHECK (bulletin #29). Each phone writes its version and play-library size into its seat as v ('3.97|71'). In the lobby, when both seats are taken and
    the versions differ, both phones say so and START is blocked: the newer phone asks the friend to update, the older one gets TAP TO UPDATE. A friend with no v (a version
    before 3.97) counts as older. If my own seat has no v (the room rules refused it), the check is off: nobody is blocked. Beta and stable count only by version. */
@@ -377,6 +377,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else if(a==='olwait'){OL.mayW=Date.now()+OL_GONE;olBarSync()}
  else if(a==='hlv'){if(!OL.hlc||Date.now()-OL.hlc>4000){OL.hlc=Date.now();b.textContent='TAP AGAIN TO LEAVE'}else olLeaveKey()}
  else if(a==='hrj'){try{hmOpen('ex')}catch(x){HOME.tab='ex';renderHome();show('menu')}olRejoin()}
+ else if(a==='leaveg'){try{xpOpen(true)}catch(x){}if(!(typeof XP!=='undefined'&&XP.on)){if(!OL.lc||Date.now()-OL.lc>4000){OL.lc=Date.now();b.textContent='TAP AGAIN TO LEAVE'}else olLeave()}}   /* v5.19 (#270 4): MENU > LEAVE GAME's confirm */
  else if(a==='leave'){if(!OL.lc||Date.now()-OL.lc>4000){OL.lc=Date.now();b.textContent='TAP AGAIN TO LEAVE'}else olLeave()}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='olT')XH.me=+e.target.value});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='olin'){const v=t.value.replace(/[^0-9]/g,'').slice(0,5);if(v!==t.value)t.value=v}}); /* v2.12: the code box takes digits only */
@@ -714,7 +715,7 @@ function olBarModel(){
  if(OL.fin)return OL.left?{k:'left',w:'FRIEND LEFT',s:OL.left===2?'The room is closed or has expired. The game is over.':'Your friend left the room. The game is over.',code:'',ln:'',x:'',wn:0,pk:0,v:''}:null;
  if(!d)return null;
  const lobby=d.phase==='lobby',both=!!(d.seats&&d.seats.g&&d.seats.g.u);
- if(lobby&&!both){const fs=typeof fdLobbyLine==='function'?fdLobbyLine():'';return{k:'wait',w:'WAITING FOR FRIEND',s:fs||'TELL YOUR FRIEND THIS GAME CODE',raw:!!fs,code:olFmt(OL.code),ln:'',x:fs?'leave':'',wn:0,pk:0,v:''}}   /* v5.18 (#261 C, H): the invite's line, nickname as written */
+ if(lobby&&!both){const fs=typeof fdLobbyLine==='function'?fdLobbyLine():'';return{k:'wait',w:'WAITING FOR FRIEND',s:fs||'TELL YOUR FRIEND THIS GAME CODE',raw:!!fs,code:olFmt(OL.code),ln:'',x:'leave',wn:0,pk:0,v:''}}   /* v5.19 (#270 5): waiting alone, the bar's LEAVE ROOM is the one way out (the frame's link goes) */   /* v5.18 (#261 C, H): the invite's line, nickname as written */
  const lk=olLinkK(),m=lk==='live'?{k:'live',w:'LIVE. CONNECTED',s:''}:lk==='conn'?{k:'conn',w:lobby?'FRIEND JOINED. CONNECTING...':'CONNECTING...',s:''}:{k:'none',w:'NO LIVE LINK',s:LK.gave?'Live view is off for this game. Plays still count; you see each result when the play ends.':'You will not see their plays live. You get each result after the play.'};
  m.rt=lk==='none'&&lkInGame()&&lkCan()?1:0;   /* v3.58: TRY AGAIN */
  m.code='';m.ln='';m.x='';m.wn=0;m.pk=0;m.v=OL.ov&&OL.ov!==String(APP_VERSION)?'Friend is on version '+OL.ov+'. Close and reopen both apps.':'';
@@ -761,7 +762,7 @@ function olBarSync(){
   const vv=q('#olsbv');vv.textContent=m.v;vv.className='olsbv'+(m.v?' on':'');
   const ln=q('#lkst');ln.innerHTML=m.ln?sc(m.ln):'';ln.className=(m.ln?'on':'')+(m.wn?' warn':'');
   q('#lkbtn').className=m.pk?'on':'';
-  const lb=q('#olsbl');lb.dataset.ol=lv==='exit'?'exit':'leave';lb.textContent='LEAVE ROOM';lb.className=(lv?'on':'')+(lv==='exit'?' big':'');
+  const lb=q('#olsbl'),inG=!!(OL.room&&OL.room.phase!=='lobby'&&!OL.fin);lb.dataset.ol=lv==='exit'?'exit':inG?'leaveg':'leave';lb.textContent=inG&&lv!=='exit'?'LEAVE GAME':'LEAVE ROOM';   /* v5.19 (#270 4) */lb.className=(lv?'on':'')+(lv==='exit'?' big':'');
   {let r=q('#olsbr');if(!r){r=document.createElement('button');r.id='olsbr';r.dataset.ol='lkretry';r.textContent='TRY AGAIN';q('#olsbb').insertBefore(r,q('#olsbb').firstChild)}r.className=m.rt&&!m.wt?'on':''}
   {let w=q('#olsbwt');if(!w){w=document.createElement('button');w.id='olsbwt';w.dataset.ol='olwait';w.textContent='WAIT';q('#olsbb').insertBefore(w,q('#olsbb').firstChild)}w.className=m.wt?'on':''}
   q('#olsbb').className='olsbb'+(m.pk||lv||m.rt||m.wt?' on':'');

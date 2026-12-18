@@ -221,7 +221,7 @@ html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-v
 .dcpic{display:block;width:100%;font-style:normal;flex:none;background:#F7F5EF;line-height:0}
 .dcpic svg{display:block;width:100%;height:auto}
 /* v5.06 (owner: 'click and have a button to go'): the tapped defense card shows its own CALL IT button over the bottom of its picture, so the call needs no scroll to the bar */
-#app #dcs .btn.dcgo2{display:none;position:absolute;left:0;right:0;transform:none;bottom:0;border-radius:0 0 8px 8px;z-index:3;white-space:nowrap;font-size:14px;min-height:44px;padding:0 1.1em;box-shadow:0 .2em 0 var(--c-btnsh,#000),0 0 0 3px var(--c-dcgo2r,rgba(0,0,0,.35))}
+#app #dcs .btn.dcgo2{display:none;position:static;order:-1;width:100%;margin:0 0 4px;transform:none;border-radius:8px;z-index:3;white-space:nowrap;font-size:14px;min-height:44px;padding:0 1.1em;box-shadow:0 .2em 0 var(--c-btnsh,#000),0 0 0 3px var(--c-dcgo2r,rgba(0,0,0,.35))}
 #app #dcs :is(.dcx,.dcxa):has(>.btn.dcc.on)>.btn.dcgo2{display:flex;align-items:center;justify-content:center}
 .dci{position:absolute;top:0;right:0;width:44px;height:44px;min-width:44px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
 .dci i{font-style:normal;font-family:'Press Start 2P',monospace;font-size:12px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:#fff;color:#10142a;border:2px solid #10142a;border-radius:50%;line-height:1}

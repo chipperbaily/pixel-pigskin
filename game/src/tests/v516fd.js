@@ -94,7 +94,7 @@ const clickFd=(g,a,u)=>{const b=[...g.w.document.querySelectorAll('[data-fd="'+a
   const lob=(g,code)=>Object.assign(g.pp.OL,{on:true,seat:'h',code,room:{phase:'lobby',seats:{h:{u:g.uid},g:{u:''}},teams:{}}});
   /* A1: B invites A; A taps PLAY on B: joins B's room, no second room; no #olin needed (the code is passed) */
   await B.pp.fdOpen();await settle(B);lob(B,'54321');await B.pp.fdSendInvite(mk(B),A.uid,'CHIP','54321');B.pp.OL.on=false;
-  await A.pp.fdPoll();await A.pp.fdOpen();await settle(A);ok(/INVITED YOU/.test(txt(A,'fd'))&&!!A.w.document.querySelector('#fd [data-fd="join"][data-room="54321"]'),'A1: FRIENDS shows INVITED YOU · JOIN on a friend who invited you');
+  await A.pp.fdPoll();await A.pp.fdOpen();await settle(A);ok(/INVITED YOU/.test(txt(A,'fd'))&&!!A.w.document.querySelector('#fd [data-fd="join"][data-room="54321"]')&&!!A.w.document.querySelector('#fd .fdr [data-fd="nope"]'),'A1: FRIENDS shows INVITED YOU · JOIN, with a NO beside it (#270 3), on a friend who invited you');
   if(A.$('olin'))A.$('olin').remove();await A.pp.fdInvite(B.uid);ok(calls.A.join()==='54321'&&!st.docs.has('invites/'+B.uid+'_'+A.uid),'A1/B: PLAY on an inviting friend joins their room by its code (no #olin, no new room) '+calls.A);calls.A.length=0;
   /* A2: crossed invites end in one room: A invited first (older), B invites A from its own lobby; B's poll joins A's room, A stays */
   lob(A,'11111');await A.pp.fdSendInvite(mk(A),B.uid,'BOB','11111');await W(5);lob(B,'22222');await B.pp.fdSendInvite(mk(B),A.uid,'CHIP','22222');
