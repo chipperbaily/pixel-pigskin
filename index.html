@@ -776,6 +776,11 @@ html.lt #app.sh:not(.gm){--nbg:var(--L-bg2);--nln:var(--L-line);--nmu:var(--L-mu
 /* previews keep the turf; a thin ink frame */
 /* v2.48 in light: poster text, divider rows */
 html.lt #app:not(.gm) .btn.hbli:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+/* v5.20 (#271): the RANKED and FRIENDS stadium look: dark navy (dark), pale blue with white cards (light), black with white lines (retro). Names only. */
+:root{--rk-bg:#10153a;--rk-card:#1a2156;--rk-ln:#3a4a9a;--rk-deep:#0d1230;--rk-beam:rgba(255,255,255,.035);--rk-floor:#16224a;--rk-title:#f7d35a;--rk-h1sh:3px 3px 0 #8a2a0a;--rk-txt:#fff;--rk-mut:#aab3e6;--rk-sub:#dfe3ff;--rk-up:#7ff0ad;--rk-dn:#ff9a8a;--rk-gold:#f7d35a;--rk-goldsh:#a8861c;--rk-goldt:#2a1a00;--rk-next:#f2c230;--rk-me:#2a3470;--rk-live:#ff5a5a;--rk-p1:#f2c230;--rk-p2:#c9ced4;--rk-p3:#d08a4a;--rk-pt:#10153a;--rk-wbg:#3a0f14;--rk-wln:#ff6b6b;--rk-ok:#1d5a35;--rk-flash:#fff6c8;--rk-wlt:#10153a}
+html.lt{--rk-bg:#e6eaf7;--rk-card:#fff;--rk-ln:#8e9ad0;--rk-deep:#eef1fb;--rk-beam:rgba(16,21,58,.035);--rk-floor:#d6dcf1;--rk-title:#8a3b12;--rk-h1sh:2px 2px 0 #e2c9a8;--rk-txt:#10153a;--rk-mut:#4a5376;--rk-sub:#2a3256;--rk-up:#157a3e;--rk-dn:#b3261e;--rk-next:#b8860b;--rk-me:#fff3b0;--rk-live:#c01818;--rk-pt:#10153a;--rk-wbg:#fde8e8;--rk-wln:#c01818;--rk-ok:#d6f2df;--rk-flash:#fff;--rk-wlt:#fff}
+html.rt{--rk-bg:#000;--rk-card:#000;--rk-ln:#fff;--rk-deep:#000;--rk-beam:transparent;--rk-floor:#000;--rk-title:#fcd000;--rk-h1sh:3px 3px 0 #b81800;--rk-txt:#fff;--rk-mut:#d0d0d0;--rk-sub:#fff;--rk-up:#58d854;--rk-dn:#ff6b4a;--rk-gold:#fcd000;--rk-goldsh:#887000;--rk-goldt:#000;--rk-next:#fcd000;--rk-me:#3c3c3c;--rk-live:#ff6b4a;--rk-pt:#000;--rk-wbg:#000;--rk-wln:#ff6b4a;--rk-ok:#000;--rk-wlt:#000}
+html.lt #app .rknm{--rkh:var(--rkd)}   /* a rank name in its rank's colour: the light value on cream-white, the bright one on navy */
 /* ===== v2.53 THE MENUS (hs.js, sh.js): the team-color header card, the home screen, the league cards, the seven-item menu, the settings tabs ===== */
 /* league card: PRIMARY background, SECONDARY stripe on the edge and bottom line, text white or dark by contrast (--tcp --tcs --tci are set inline) */
 .hsc,.hsk{--tcp:#3b7cff;--tcs:#163a8c;--tci:#fff}
@@ -1806,51 +1811,15 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #ttl .hsrk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:6px 0 2px;font-family:'Atk',sans-serif;font-weight:700;font-size:14px;letter-spacing:0}
 #app #ttl .hsrk small{font-size:12px;font-weight:700;color:inherit;opacity:1}
 #app #ttl .hsrk .rkbdg{flex:none}
-#rk .rkw{max-width:560px;margin:0 auto;padding:16px;text-align:center}
-#rk .rkhd{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0}
-#app #rk .rkr{font-size:40px!important;font-weight:700;line-height:1;font-family:'Atk',sans-serif}
-#app #rk .rkn{font-size:18px!important;font-weight:700;color:var(--c-acc);margin-top:6px;font-family:'Atk',sans-serif}
-#app #rk .rkhdt{text-align:left}
-#app #rk h3{margin:14px 0 4px}
-#app #rk .row{margin-top:8px}
-#rk .rkbar{height:12px;border-radius:6px;background:var(--c-row);box-shadow:inset 0 0 0 2px var(--c-line);overflow:hidden;margin:8px auto 4px;max-width:360px}
-#rk .rkbar i{display:block;height:100%;background:var(--c-acc)}
-#rk .rkset{margin:10px 0 4px;opacity:.9}
-#rk .rkmsg{color:var(--c-acc);margin:4px 0 8px}
-#rk .rkl{list-style:none;padding:0;margin:4px 0 12px}
-#rk .rkl li{padding:4px 0;border-bottom:1px solid var(--c-line)}
 #post .rkpost{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0}
 #post .rkpr{font-size:1.15em;font-weight:700}
 #post .rkup{color:var(--c-good)}
 #post .rkdn{color:var(--c-bad)}
-#app #rk .rkcam{max-width:520px;margin:8px auto 0;text-align:left}
-#app #rk .rkcam .stw{width:auto!important;max-width:100%}
 /* v5.16 (#248) FRIENDS: the HOME pair (RANKED wide, FRIENDS beside it), the FRIENDS screen, the invite popup */
 #app #ttl .hsrkw{display:flex;gap:8px;width:100%;align-items:stretch}
 #app #ttl .hsrkw .hsrk{flex:1 1 auto;width:auto;min-width:0}
 #app #ttl .hsfd{position:relative;flex:0 0 auto;min-height:44px;margin:6px 0 2px;padding:0 14px;font-family:'Atk',sans-serif;font-weight:700;font-size:14px;letter-spacing:0}
 #app .fddot{position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:var(--c-bad);box-shadow:0 0 0 2px var(--c-card)}
-#fd .fdw{max-width:560px;margin:0 auto;padding:16px;text-align:center}
-#fd .fdtop{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0}
-#app #fd .fdtt{text-align:left;display:flex;flex-direction:column;gap:2px}
-#app #fd .fdtt b{font-size:22px!important;font-family:'Atk',sans-serif;line-height:1.1}
-#app #fd .fdtt small{font-size:14px!important;font-weight:700;color:var(--c-text)}
-#app #fd .fdcode{font-size:16px!important;letter-spacing:.12em;color:var(--c-acc)}
-#app #fd .row{margin-top:8px}
-#app #fd h3{margin:14px 0 4px}
-#fd .fdmsg{color:var(--c-acc);margin:4px 0 8px}
-#app #fd .fdsoon{font-size:20px!important;font-weight:700;font-family:'Atk',sans-serif;margin:24px 0 8px}
-#fd .fdadd input,#fd #fdnk{width:11em;max-width:60vw;letter-spacing:.06em;text-transform:uppercase}
-#fd .fdlook{margin:10px auto;padding:10px;max-width:420px;border:2px solid var(--c-line);border-radius:8px}
-#fd .fdl{list-style:none;margin:6px auto;padding:0;max-width:480px;text-align:left}
-#fd .fdr{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;background:var(--c-card);margin:4px 0;border:1px solid var(--c-line)}
-#fd .fdme{border:2px solid var(--c-acc)}
-#app #fd .fdn{flex:0 0 1.6em;text-align:right;font-weight:700;font-size:16px!important}
-#fd .fdt{flex:1 1 auto;display:flex;flex-direction:column;min-width:0}
-#app #fd .fdt b{font-size:16px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#app #fd .fdt small{font-size:13px!important;color:var(--c-mut)}
-#app #fd .fdyou{font-weight:700;font-size:13px!important;color:var(--c-acc);padding:0 8px}
-#fd .fdr .btn{flex:none;min-height:40px}
 #fdi .fdpop{max-width:420px;margin:18vh auto 0;padding:18px;border-radius:12px;background:var(--c-card);border:2px solid var(--c-acc);text-align:center}
 #app #fdi .fdpt{font-size:20px!important;font-weight:700;font-family:'Atk',sans-serif;margin-bottom:6px}
 #app #fdi{z-index:96}   /* over HOME (#ttl is 90) */
@@ -1876,8 +1845,6 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #rkh .rkhx thead th{font-size:12px!important}
 #app .hpl{background:none;border:0;padding:0;font:inherit;color:var(--c-acc);text-decoration:underline;cursor:pointer;min-height:24px}
 /* v5.18 (#261): JOIN on a friend who invited you, the new-request mark, the toast, the MENU dot, the MENU sheet line, the lobby rows */
-#app #fd .fdinv{font-size:12px!important;font-weight:700;color:var(--c-acc);white-space:nowrap}
-#fd .fdnew{border:2px solid var(--c-acc)}
 #app #fdtoast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:97;align-items:center;gap:10px;max-width:min(92vw,520px);padding:8px 10px 8px 14px;border-radius:10px;background:var(--c-card);border:2px solid var(--c-acc);color:var(--c-text);font-size:15px}
 #app #fdtoast.on{display:flex}
 #app #fdtoast .btn{min-height:44px}
@@ -1892,6 +1859,254 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #rkh .rkhw :is(h3,p,li,small,b,span,th,td,.rkyou){font-family:'Atk',sans-serif!important}
 #app #rkh h3{font-weight:700;font-size:16px!important;letter-spacing:.02em}
 #app #rkh .rkht b{font-weight:700}
+/* v5.20 (#271 2-3): RANKED and FRIENDS in the stadium look. One column upright, three (RANKED) or two (FRIENDS) columns on a sideways phone with no
+   scrolling, two columns on an iPad. The pixel font only for the screen title and the main button (PLAY RANKED / RESUME); the rest the body font. */
+#app :is(#rk,#fd,#rt).screen{background-image:linear-gradient(105deg,transparent 8%,var(--rk-beam) 8%,var(--rk-beam) 22%,transparent 22%,transparent 60%,var(--rk-beam) 60%,var(--rk-beam) 70%,transparent 70%),linear-gradient(transparent 86%,var(--rk-floor) 86%)!important;color:var(--rk-txt);justify-content:flex-start;align-items:stretch}
+#app :is(#rk,#fd,#rt) .rks{display:flex;flex-direction:column;gap:10px;width:100%;max-width:1180px;margin:0 auto;flex:1 1 auto;min-height:0;font-family:'Atk',sans-serif;text-align:left;line-height:1.25}
+#app :is(#rk,#fd,#rt) .rks *{font-family:'Atk',sans-serif}
+#app :is(#rk,#fd,#rt) .rktop{display:flex;align-items:center;gap:10px;min-height:44px;flex:none}
+#app :is(#rk,#fd,#rt) .rktop h1.mh{margin:0;font-family:'Press Start 2P',monospace!important;font-size:18px!important;color:var(--rk-title);text-shadow:var(--rk-h1sh);letter-spacing:1px}
+#app :is(#rk,#fd,#rt) .rkfill{flex:1 1 auto}
+#app :is(#rk,#fd,#rt) .rktb{min-height:44px;padding:0 14px;font-size:14px!important;font-weight:700;letter-spacing:.04em;background:var(--rk-card);color:var(--rk-txt);border:2px solid var(--rk-ln);box-shadow:none}
+#app :is(#rk,#fd,#rt) .rktb.rkhome{border-color:var(--rk-gold);color:var(--rk-title)}
+#app :is(#rk,#fd,#rt) .rkmsg{flex:none;padding:6px 10px;border:2px solid var(--rk-next);background:var(--rk-card);font-size:14px!important;font-weight:700}
+#app :is(#rk,#fd,#rt) .rkg{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
+#app :is(#rk,#fd,#rt) .rkc{background:var(--rk-card);border:2px solid var(--rk-ln);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;position:relative}
+#app :is(#rk,#fd,#rt) .rklab{font-size:12px!important;font-weight:700;letter-spacing:.08em;color:var(--rk-mut);display:flex;align-items:center;gap:6px}
+#app :is(#rk,#fd,#rt) .rksub{font-size:13px!important;color:var(--rk-sub);margin:0}
+#app :is(#rk,#fd,#rt) .rksub b{color:var(--rk-txt)}
+#app :is(#rk,#fd,#rt) .rknm{color:var(--rkh,var(--rk-title))}
+#app :is(#rk,#fd,#rt) .rklink{background:none;border:0;padding:0;min-height:36px;font-size:13px!important;font-weight:700;color:var(--rk-title);text-decoration:underline;cursor:pointer;text-align:left;align-self:flex-start}
+#app :is(#rk,#fd,#rt) .rkpos{color:var(--rk-up)}
+#app :is(#rk,#fd,#rt) .rkneg{color:var(--rk-dn)}
+/* the hero */
+#app #rk .rkhero{align-items:center;text-align:center;gap:2px}
+#app #rk .rkhero .rknm{font-size:22px!important;font-weight:700;letter-spacing:.12em}
+#app #rk .rkrat{display:flex;align-items:baseline;gap:8px}
+#app #rk .rkrat b{font-size:38px!important;line-height:1}
+#app #rk .rkrat span{font-size:12px!important;font-weight:700;color:var(--rk-mut);letter-spacing:.08em}
+#app #rk .rkbarw{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px}
+#app #rk .rklo{font-size:12px!important;font-weight:700;color:var(--rk-mut)}
+#app #rk .rkbar{flex:1 1 auto;height:12px;background:var(--rk-deep);border:2px solid var(--rk-ln);position:relative;overflow:hidden}
+#app #rk .rkbar i{position:absolute;left:0;top:0;bottom:0;background:var(--rkh,var(--rk-gold));display:block}
+/* the next game */
+#app #rk .rknext{border-color:var(--rk-next);gap:8px}
+#app #rk .rkvs{display:flex;align-items:center;gap:10px}
+#app #rk .rkvs .rkhelm{flex:none;width:52px;height:auto}
+#app #rk .rkvst{font-size:12px!important;font-weight:700;color:var(--rk-mut)}
+#app #rk .rkvsi{flex:1 1 auto;min-width:0}
+#app #rk .rkopn{font-size:18px!important;font-weight:700;color:var(--rk-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app #rk .rkchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#app #rk .rkchips span{padding:2px 7px;background:var(--rk-deep);border:1px solid var(--rk-ln);font-size:12px!important;font-weight:700}
+#app #rk .rkplay{display:flex;flex-direction:column;gap:6px}
+#app :is(#rk,#fd,#rt) .btn.rkgo{min-height:52px;width:100%;font-family:'Press Start 2P',monospace!important;font-size:15px!important;letter-spacing:1px;background:var(--rk-gold);color:var(--rk-goldt);border:0;box-shadow:0 4px 0 var(--rk-goldsh)}
+#app #rk .rkstk{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;color:var(--rk-mut)}
+#app #rk .rkstk span{white-space:nowrap}
+#app #rk .rkstk span{font-size:12px!important}
+#app #rk .rkstk b{font-size:13px!important}
+#app #rk .rkprog .rklab{color:var(--rk-txt)}
+#app #rk .rklive{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rk-live)}
+#app #rk .rkscore{display:flex;justify-content:space-around;align-items:center;text-align:center}
+#app #rk .rkscore small{display:block;font-size:12px!important;font-weight:700;color:var(--rk-mut)}
+#app #rk .rkscore b{font-size:30px!important;line-height:1.1}
+#app #rk .rkclk b{font-size:18px!important}
+#app #rk .rkffw{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#app #rk .rkffw .btn{min-height:44px}
+#app #rk .rkffw span{font-size:12px!important;color:var(--rk-sub);flex:1 1 12em}
+#app #rk .rkw3{display:flex;gap:10px;align-items:center}
+/* the last games */
+#app #rk .rkgms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+#app #rk .rkgm{display:flex;align-items:center;gap:8px;min-height:24px;font-size:13px!important}
+#app #rk .rkwl{flex:none;width:22px;text-align:center;font-weight:700;font-size:12px!important;color:var(--rk-wlt);background:var(--rk-up)}
+#app #rk .rkwl.l{background:var(--rk-dn)}
+#app #rk .rksc{flex:none;min-width:3.4em;font-size:13px!important}
+#app #rk .rkop{flex:1 1 auto;min-width:0;font-size:12px!important;color:var(--rk-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app #rk .rkd{flex:none;font-size:13px!important}
+/* the badges: the gleam on big badges; the rank-up on the post screen */
+.rkgl{animation:rkgl 3.2s ease-in-out infinite}
+@keyframes rkgl{0%{transform:translateX(-40px) skewX(-20deg)}55%,100%{transform:translateX(140px) skewX(-20deg)}}
+#post .rkbw{position:relative;display:inline-flex;align-items:center;justify-content:center;line-height:0;cursor:pointer}
+#post .rkflip{position:relative;display:inline-block;width:96px;height:96px;perspective:400px}
+#post .rkflip>span{position:absolute;inset:0;backface-visibility:hidden}
+#post .rkf1{transform:rotateY(180deg)}
+#post .rkanim .rkflip>span{animation:rkfl 1s .2s ease-in-out forwards}
+#post .rkanim .rkf1{animation-name:rkfl1}
+#post .rkdone .rkf0{display:none}
+#post .rkdone .rkf1{transform:none}
+@keyframes rkfl{to{transform:rotateY(180deg)}}
+@keyframes rkfl1{to{transform:rotateY(360deg)}}
+#post .rkflash{position:absolute;inset:-20%;border-radius:50%;background:radial-gradient(var(--rk-flash),transparent 65%);opacity:0;pointer-events:none}
+#post .rkanim .rkflash{animation:rkfs .6s .7s ease-out}
+@keyframes rkfs{0%{opacity:0;transform:scale(.4)}30%{opacity:.95}100%{opacity:0;transform:scale(1.4)}}
+#post .rkspk{position:absolute;left:50%;top:50%;width:6px;height:6px;background:var(--rk-gold);opacity:0;pointer-events:none}
+#post .rkanim .rkspk{animation:rksp .8s .75s ease-out}
+#post .rkspk:nth-of-type(1){--a:0deg}#post .rkspk:nth-of-type(2){--a:45deg}#post .rkspk:nth-of-type(3){--a:90deg}#post .rkspk:nth-of-type(4){--a:135deg}
+#post .rkspk:nth-of-type(5){--a:180deg}#post .rkspk:nth-of-type(6){--a:225deg}#post .rkspk:nth-of-type(7){--a:270deg}#post .rkspk:nth-of-type(8){--a:315deg}
+@keyframes rksp{0%{opacity:1;transform:rotate(var(--a)) translateX(10px)}100%{opacity:0;transform:rotate(var(--a)) translateX(70px)}}
+@media (prefers-reduced-motion:reduce){.rkgl,#post .rkanim *{animation:none!important}#post .rkanim .rkf0{display:none}#post .rkanim .rkf1{transform:none}}
+/* FRIENDS */
+#app #fd .fdcol{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+#app #fd .fdme1{display:flex;align-items:center;gap:12px}
+#app #fd .fdtt{display:flex;flex-direction:column;gap:1px;min-width:0}
+#app #fd .fdtt b{font-size:22px!important;line-height:1.1}
+#app #fd .fdtt small{font-size:14px!important;font-weight:700}
+#app #fd .fdtt small:nth-of-type(2){font-weight:400;color:var(--rk-sub);font-size:13px!important}
+#app #fd .fdtt .rklink{min-height:28px}
+#app #fd .fdcodew{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--rk-deep);border:2px dashed var(--rk-ln)}
+#app #fd .fdcode{font-size:26px!important;font-weight:700;letter-spacing:.14em;color:var(--rk-title);line-height:1.1}
+#app #fd .fdcodew .btn{min-height:44px;font-size:13px!important}
+#app #fd .fdadd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#app #fd .fdadd .rklab{flex:none}
+#app #fd #fdnk{text-transform:uppercase}
+#app #fd :is(.fdadd input,#fdnk){flex:1 1 7em;min-width:6em;max-width:14em;min-height:44px;letter-spacing:.06em;background:var(--rk-deep);color:var(--rk-txt);border:2px solid var(--rk-ln)}
+#app #fd .fdadd .btn{min-height:44px}
+#app #fd .fdlook{padding:8px;border:2px solid var(--rk-next)}
+#app #fd .fdwait{border-color:var(--rk-wln);background:var(--rk-wbg)}
+#app #fd .fddot2{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rk-live)}
+#app #fd .fdrqh{font-size:12px!important;font-weight:700;letter-spacing:.08em;color:var(--rk-mut);margin-top:4px}
+#app #fd .fdl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;min-height:0;overflow:auto}
+#app #fd .fdr{display:flex;align-items:center;gap:8px;padding:4px 8px;background:var(--rk-deep);border:1px solid var(--rk-ln);min-height:48px}
+#app #fd .fdr.fdme{background:var(--rk-me);border:2px solid var(--rk-gold)}
+#app #fd .fdr.fdnew{border:2px solid var(--rk-gold)}
+#app #fd .fdn{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px!important;border:2px solid var(--rk-ln);border-radius:50%}
+#app #fd .fdn.fdp1{background:var(--rk-p1);color:var(--rk-pt);border-color:var(--rk-p1)}
+#app #fd .fdn.fdp2{background:var(--rk-p2);color:var(--rk-pt);border-color:var(--rk-p2)}
+#app #fd .fdn.fdp3{background:var(--rk-p3);color:var(--rk-pt);border-color:var(--rk-p3)}
+#app #fd .fdr .rkbdg,#app #fd .fdr .rkhelm{flex:none}
+#app #fd .fdt{flex:1 1 auto;display:flex;flex-direction:column;min-width:0}
+#app #fd .fdt b{font-size:16px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app #fd .fdt small{font-size:13px!important;font-weight:700;color:var(--rk-sub)}
+#app #fd .fdt small.rknm{color:var(--rkh,var(--rk-sub))}
+#app #fd .fdyou{font-weight:700;font-size:13px!important;color:var(--rk-title);padding:0 8px}
+#app #fd .fdr .btn{flex:none;min-height:44px}
+#app #fd .fdnone{align-items:center;text-align:center;justify-content:center}
+#app #fd .fdw3{display:flex;gap:10px}
+#app #fd .fdbig{font-size:20px!important;font-weight:700}
+#app #fd .fdsoon{font-size:20px!important;font-weight:700;margin:12px 0 4px}
+#app #fd .fdpitch{align-items:flex-start;gap:10px}
+#app #fd .fdwhy{gap:10px}
+#app #fd .fdwi{display:flex;align-items:center;gap:10px}
+#app #fd .fdwi>div{display:flex;flex-direction:column}
+#app #fd .fdwi b{font-size:15px!important}
+#app #fd .fdwi small{font-size:13px!important;color:var(--rk-mut)}
+#app #fd .row{margin:0;justify-content:flex-start}
+/* a sideways phone: RANKED in three columns, FRIENDS in two, nothing scrolls */
+@media (orientation:landscape) and (max-height:540px){
+ #app :is(#rk,#fd,#rt).screen.ovp{padding:calc(6px + var(--pt,0px)) calc(12px + var(--pr,0px)) calc(6px + var(--pb,0px)) calc(12px + var(--pl,0px))!important}
+ #app :is(#rk,#fd,#rt) .rks{gap:6px}
+ #app #fd .fdcol .rkc{padding:6px 10px}
+ #app #rk .rkg{display:grid;grid-template-columns:200px minmax(0,1fr) 200px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"hero next last" "hero where last";gap:8px}
+ #app #rk .rks:not(.rkpl) .rkg{grid-template-areas:"hero next last" "hero next last"}
+ #app #rk .rknext{justify-content:space-evenly}
+ #app #rk .rkhero{grid-area:hero;justify-content:center}#app #rk .rknext{grid-area:next}#app #rk .rkwhere{grid-area:where}#app #rk .rklast{grid-area:last;overflow:hidden}
+ #app #rk .rkhero .rkbdg.rkbig{width:96px;height:96px}
+ #app #rk .rkhero .rknm{font-size:18px!important}
+ #app #rk .rkrat b{font-size:30px!important}
+ #app #rk .rkvs .rkhelm{width:44px}
+ #app #rk .rkopn{font-size:16px!important}
+ #app #rk .rkchips span{font-size:11px!important;padding:1px 5px}
+ #app :is(#rk,#fd,#rt) .rkc{padding:7px 10px;gap:4px}
+ #app #fd .rkg{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:8px}
+ #app #fd.screen .fdempty .rkg,#app #fd.screen .fdout .rkg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #app #fd .fdlb{min-height:0;overflow:hidden}
+ #app #fd .fdme1 .rkbdg{width:52px;height:52px}
+ #app #fd .fdtt b{font-size:18px!important}
+ #app #fd .fdtt .rklink{min-height:24px}
+ #app #fd .fdcode{font-size:20px!important}
+ #app #fd .fdcodew{padding:4px 8px}
+ #app #fd .fdadd .rklab{display:none}
+ #app #fd .fdcol{gap:6px}
+ #app #fd .fdr{min-height:44px;padding:2px 8px}
+ #app #fd .fdr .rkbdg{width:34px;height:34px}
+}
+/* an iPad: RANKED in two columns (the hero on the left), FRIENDS in two; bigger type */
+@media (min-width:900px) and (min-height:600px){
+ #app :is(#rk,#fd,#rt) .rks{gap:16px}
+ #app :is(#rk,#fd,#rt) .rktop h1.mh{font-size:30px!important}
+ #app :is(#rk,#fd,#rt) .rktb{min-height:52px;font-size:15px!important}
+ #app :is(#rk,#fd,#rt) .rkc{padding:16px 20px;gap:10px}
+ #app #rk .rkg{display:grid;grid-template-columns:420px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"hero next" "hero where" "hero last";gap:18px}
+ #app #rk .rkhero{grid-area:hero;justify-content:center}#app #rk .rknext{grid-area:next}#app #rk .rkwhere{grid-area:where}#app #rk .rklast{grid-area:last}
+ #app #rk .rks:not(.rkpl) .rkg{grid-template-areas:"hero next" "hero last" "hero last"}
+ #app #rk .rkhero .rkbdg.rkbig{width:200px;height:200px}
+ #app #rk .rkhero .rknm{font-size:34px!important}
+ #app #rk .rkrat b{font-size:54px!important}
+ #app #rk .rksub,#app #fd .rksub{font-size:15px!important}
+ #app #rk .rkvs .rkhelm{width:72px}
+ #app #rk .rkopn{font-size:28px!important}
+ #app #rk .rkchips span{font-size:13px!important;padding:4px 10px}
+ #app :is(#rk,#fd,#rt) .btn.rkgo{min-height:68px;font-size:20px!important}
+ #app #rk .rkstk span,#app #rk .rkstk b,#app #rk .rkgm,#app #rk .rksc{font-size:15px!important}
+ #app #rk .rkgm{min-height:34px}
+ #app #fd .rkg{display:grid;grid-template-columns:420px minmax(0,1fr);gap:18px}
+ #app #fd .fdme1 .rkbdg{width:110px;height:110px}
+ #app #fd .fdtt b{font-size:30px!important}
+ #app #fd .fdcode{font-size:34px!important}
+ #app #fd .fdr{min-height:64px}
+ #app #fd .fdr .rkbdg{width:52px;height:52px}
+}
+#app #fd .fdwait,#app #fd .fdlb{min-height:0;flex:0 1 auto}
+#app #fd .fdcol{overflow:hidden}
+/* v5.21 (#271 4): MY RANKED TEAM: the helmet button on the next-game card, the editor (preview and name on the left, tabs on the right, the unlock strip) */
+#app #rk .rkedit{display:inline-flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;padding:0;cursor:pointer;min-height:44px;color:var(--rk-title)}
+#app #rk .rkedit span{font-size:10px!important;font-weight:700;letter-spacing:.06em}
+#app #rk .rkplas{font-size:13px!important;color:var(--rk-sub)}
+#app #rk .rkplas b{color:var(--rk-txt)}
+#app #fd .fdr .rthelm{width:34px;height:auto}
+#app #rt .rkg{display:flex;flex-direction:column;gap:10px}
+#app #rt .rtprev{align-items:stretch}
+#app #rt .rtpv{display:flex;align-items:center;justify-content:center;gap:16px}
+#app #rt .rtjer{position:relative;display:inline-flex}
+#app #rt .rtjer i{display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;border:5px solid;border-radius:12px 12px 6px 6px;font-style:normal;font-weight:700;font-size:26px!important}
+#app #rt .rtslv{position:absolute;left:-12px;top:2px;line-height:0}
+#app #rt .rtname{display:flex;gap:8px;align-items:center}
+#app #rt .rtname input{flex:1 1 auto;min-width:0;min-height:44px;background:var(--rk-deep);color:var(--rk-txt);border:2px solid var(--rk-ln);text-transform:uppercase;letter-spacing:.04em;padding:0 10px}
+#app #rt .rtname .btn{min-height:44px}
+#app #rt .rttb{display:flex;flex-wrap:wrap;gap:6px}
+#app #rt .rttb .btn{min-height:44px;font-family:'Atk',sans-serif!important;font-size:13px!important;font-weight:700}
+#app #rt .rtbody{display:flex;flex-direction:column;gap:6px;min-height:0}
+#app #rt .rkgrid{display:flex;flex-wrap:wrap;gap:6px}
+#app #rt .rtch{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;background:var(--rk-deep);color:var(--rk-txt);border:2px solid var(--rk-ln);font-size:13px!important;font-weight:700;cursor:pointer}
+#app #rt .rtch.on{border:3px solid var(--rk-gold)}
+#app #rt .rtch.rtlkd{opacity:.7;cursor:not-allowed}
+#app #rt .rtlk{display:inline-flex;align-items:center;gap:3px;font-size:10px!important;color:var(--rk-mut)}
+#app #rt .rtlogos .rtch{flex-direction:column;justify-content:center;width:64px;min-height:64px;padding:2px;gap:0}
+#app #rt .rtlogos .rtch span{font-size:10px!important}
+#app #rt .rtuj{display:inline-block;width:18px;height:18px;border:3px solid}
+#app #rt .rtsw{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+#app #rt .rtc{aspect-ratio:1;min-height:24px;border:2px solid var(--rk-ln);cursor:pointer;padding:0}
+#app #rt .rtc.on{outline:3px solid var(--rk-gold);outline-offset:1px}
+#app #rt .rttiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#app #rt .rttier{display:flex;align-items:center;gap:6px;padding:4px 6px;border:2px solid var(--rk-ln);background:var(--rk-deep)}
+#app #rt .rttier.on{border-color:var(--rk-up)}
+#app #rt .rttier span{display:flex;flex-direction:column;min-width:0}
+#app #rt .rttier b{font-size:12px!important}
+#app #rt .rttier small{font-size:11px!important;color:var(--rk-mut);line-height:1.2}
+#app #rt .rttier.on b{color:var(--rk-up)}
+#app #rt .rktop .btn[data-rt="back"]{order:-1}
+@media (orientation:landscape) and (max-height:540px){
+ #app #rt .rkg{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px}
+ #app #rt .rtprev{justify-content:center}
+ #app #rt .rttiers small{display:none}
+ #app #rt .rtc{min-height:20px}
+ #app #rt .rtsw{grid-template-columns:repeat(12,minmax(0,22px))}
+ #app #rt .rttabs{overflow:hidden}
+}
+@media (min-width:900px) and (min-height:600px){
+ #app #rt .rkg{display:grid;grid-template-columns:400px minmax(0,1fr);gap:18px}
+ #app #rt .rtpv .rthelm{width:150px;height:auto}
+ #app #rt .rtjer i{width:96px;height:96px;font-size:36px!important}
+}
+#app #rt .rtlogos .rtch{width:74px}
+#app #rt .rtlogos .rtlk{font-size:8px!important;white-space:nowrap;letter-spacing:0}
+@media (orientation:portrait) and (max-width:600px){#app #rt .rttiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (orientation:landscape) and (max-height:540px){#app #rt .rkg{grid-template-columns:270px minmax(0,1fr)}#app #rt .rtname .btn{padding:0 8px;font-size:12px!important}}
+#app #rt .rttabs{min-height:0}
+#app #rt .rtbody{flex:1 1 auto;overflow:auto;min-height:0}
+#app #rt .rttiers{flex:none}
+@media (orientation:landscape) and (max-height:540px){#app #rt .rtch{min-height:40px}#app #rt .rttabs{gap:4px}#app #rt .rtbody .rksub{display:none}}
+#app #rt .rtname .btn{flex:none}
+#app #rt .rttier{min-width:0}#app #rt .rttier small{white-space:normal;overflow-wrap:anywhere}
 </style></head><body>
 <div id="boot" role="status" aria-label="Loading Pixel Pigskin"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFt0lEQVR4Xu3dvYpdVRgG4ERmmjhFmiAkhU2IEC28ACtJEVJJwJRibSlikQtIIZLSUoJtQISAWAQrL8BCA4a0CQSbFInNFLEQth84y7M2Z6+Z2ed9nmpmOH+zz3lZL9/+OWcv33rw+sxAhy//HPjoZ87sH1wY+vhe//9b+/Z/Y+inB045ASCaABBNAIgmAEQTAKIJANEEgGgCQDQBIJoAEE0AiCYARBMAogkA0QSAaAJANAEgmgAQTQCIJgBEEwCiCQDR9kZf92Y0r/9krX37WwGIJgBEEwCiCQDRBIBoAkA0ASCaABBNAIgmAEQTAKIJANEEgGgCQDQBIJoAEE0AiCYARBMAogkA0QSAaAJANAEg2t7+wYWhG2D0dWOWev1//fTxrO2w/8E3s27fstTrb1nL9j+p128FIJoAEG0v4b+fW296HP7y2cabLVWTGMcKQDQBINrOVqCe2vPVtbdmvfmPnr2cbn/74dPp5ysXzx/5OK2apBqdHlYAogkA0XaqArVqz9yq01JrT/X42Yvp1zvXLh1593uPXk1/r9XosNz63PX7R96XcawARBMAou1UBRrho+/+2PiwrdpTfXr1zY3VqFXhVKNxrABEEwCi7WwF2mby01N7fvjknemDc/XiwfRz3VnWo1ajOimqajVSh5ZlBSCaABBt9RWo55ifHnNrT8tSdaiq1UgdWpYVgGgCQLTVV6BtLFV7RtShqjUpUoe2ZwUgmgAQbW/0dWNOynvvvzs99W+//j79PLr2nIY6dJxnnK3982MFIJoAEC1iCjSi9tTHrMcFVa3bbLOzrGc6VM84O846tEZWAKIJANHOvn3j29e7sgXq0l9PVG9pVZcePbWq6nmuuYdSt7QOq1aH/ssKQDQBINrOVqCq1qEnd28e+YbXnWVztepQT+1pTYrUoeNhBSCaABAtogL9+MWHs97knjrUqi6mQ+tiBSCaABBtpypQVXeKza1AVc+h1D3HAlWmQ6eHFYBoAkC0iApULVWHWuZOh2odat23ZZudZY4X+ocVgGgCQLSdrUDVUhOhqrWzrKfGbHPskDq0LCsA0QSAaGcv33ow9Iyw0deN2T+4sPENbF1BepuJUHX58++nX+fu5GppTYeq1nMtNR3qOYOsZ/tvY/TnxwpANAEgWkQFqkbXoRHToZ7a0zK3Ds3dQaYCwYqpQESLuDTicapXpZ47HeqZ/FQ9O9TmXoax52tbd4kVgGgCQLS4KdBxToSqnulQa9rTqjqt2/fomQ71TIRMgWDFVCCiRU+Bzl2/P735dQfZja9/nv6+1PFCre8s66kxc6dDPVrTodsPn053v3fxfM9DrZoVgGgCQLToKVDL6OOFqhHTodZh0i09U6YrpQ7Vw6RNgWDFVCCiqUAbnFQd6jm5fhs9tefOtUv/ToQevTry6eokbQRnhMFAKhDRVKAN6hJcry9ULbWzrGpNh7bRU3taE6QvHz5XgWDXqEBEi7g04ghrqUPb1J6qVYF6rh10mlkBiCYARIs+HHobdemvdeikDqWulqo9CawARBMAopkCLaw1HaqW2nHW8xWu1dzDpFtToLVPfiorANEEgGgq0ECj61C99GLLUrWnUoFgR6hARLMjbKBWVWjtOKtak6LRtSeNFYBoAkA0U6BTpGdqVD1+9mL69cndm0f+Jz1nlrUOdd7VyU9lBSCaABBNBVqBudVoKbu0w6vFCkA0ASCaHWEr0FNF5taknsdMYAUgmgAQzaURNxh9deK1f8HE2l+/FYBoAkA0ASCaABBNAIgmAEQTAKIJANEEgGgCQDQBIJoAEE0AiCYARBMAogkA0QSAaAJANAEgmgAQTQCIJgBEEwCi7Y2+7s1oXv/JWvv2twIQTQCIJgBEEwCiCQDRBIBoAkA0ASCaABBNAIgmAEQTAKIJANEEgGgCQDQBIJoAEE0AiCYARBMAogkA0QSAaAJAtL8Bfrc7qr5h1LAAAAAASUVORK5CYII=" alt=""><div class="bootn">PIXEL PIGSKIN</div><div class="bootb" aria-hidden="true"><i></i></div><div class="boots">LOADING</div></div>
 <div id="crash" hidden role="alertdialog" aria-modal="true" aria-labelledby="crashh"><div class="crw"><h2 id="crashh">Something went wrong.</h2><p>Your saves are safe.</p><button type="button" id="crashR">RELOAD</button><p class="crd" id="crashD"></p><p class="crd" id="crashS"></p></div></div>
@@ -1948,7 +2163,7 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 (function(){
 'use strict';
 const IS_BETA=(typeof window!=='undefined'&&window.IS_BETA===true),LSB=(typeof window!=='undefined'&&window.LSB)||{pfx:'pixelPigskin.',stableKeys:()=>[],betaKeys:()=>[],copy:()=>0};   /* v3.75: set by the first script in head.html; a page without it (test harnesses) is stable */
-const APP_VERSION="5.19"; /* v5.19: v5.18 walk misses (#270) */ /* v5.18: friends and online fix pack (#261) */ /* v5.17: ranked camera + HOW RANKED WORKS (#255), 6-digit friend codes (#254), walk fixes (#253) */ /* v5.16: RANKED v2 FRIENDS (#248) */ /* v5.15: RANKED camera choice */ /* v5.14: RANKED v1 and the level speed curve (#245) */ /* v5.13: PLAYOFFS IN RECORD (#232) */ /* v5.12: throw-away past the sideline, one aim rule (#229), scramble steering (#231 qs.js) */ /* v5.11: no input outlives its play (#231 safety net); HUT call off (#230) */ /* v5.10: TEAM COLORS trim (#225 B) */ /* v5.09: pursuit angles, role speeds, a burner DB; suggestion variety, runs, L8 rollouts, favorites (Gameplay #228) */ /* v5.08: BEHIND QB long throws on a short screen (#227), both end zones show the home team (#226) */ /* v5.07: RETRO theme (#225 stage A) */ /* v5.06: defense pick, the tapped card shows its own CALL IT (owner) */ /* v5.05: #223 no rollouts suggested, #221 Works best vs (Gameplay); #222 team names readable in both themes */ /* v5.04: #200 one source for each play's text (Gameplay) */ /* v5.03: colour names, stage 2 (#198, #218): light theme = names only; one field palette FPAL */ /* v5.02: suggestions from the style's own sheet (#216, #217), five fixes (#215) */ /* v5.01: colour names, stage 1 (#198) */ /* v4.82: designer and defense pick (#186) */ /* v4.70: ambiance pack 3 (#146) */ /* v4.69: first impression (#153) */ /* v4.68: cohesion leftovers (#151) */ /* v4.67: RB check-release (#165) */ /* v4.66: kit part 2, play cards (#148) */ /* v4.65: one kit of parts (#148) */ /* v4.64: faster start (#144) */ /* v4.63: play cards (#163; the RB check-release waits for Gameplay) */ /* v4.62: release gate + crash breadcrumbs (#142) */ /* v4.61: shake-out fixes (#160) */ /* v4.60: test cleanup + tests map (#138) */ /* v4.59: game-rules checks + goal-line spot fix (#150) */ /* v4.58: simple game JOB B + JOB C (#136, #137) */ /* v4.57: simple game JOB A, what CASUAL sees (#135) */ /* v4.56: KNEEL gates (#134) */ /* v4.55: KNEEL, there-and-back motion (#130) */ /* v4.54: deep-walk restyle (#127) */ /* v4.53: deep-walk fixes (#126) */ /* v4.52: MOTION hidden under sheets (#125) */ /* v4.51: MOTION 3 yd (#124) */ /* v4.50: p4.js and head.html split into smaller files (build joins them) */ /* v4.49: pre-snap MOTION (#121) */ /* v4.48: SMASH / FLOOD route reads (#120) */ /* v4.47: fitted play pictures, call sheet cards, light-walk fixes, chasers (#111 #114 #110 #116) */ /* v4.46: settings registry (#109) */ /* v4.45: moments queue (#103 stage 2) */ /* v4.44: coverage checks (#107) */ /* v4.43: engine events (#103 stage 1) */ /* v4.42: late-in-a-half rules scale with the quarter (#105) */ /* v4.41: run blocks on RUN from a pass play, fewer deep picks, coach's note wording */ /* v4.40: bigger play pictures, full info screens, settings fixes, last-call strip, music toggle */ /* v4.39: CHECK plays, beats line, QUICK PLAY */ /* v4.38: settings rail, playbook top bar */ /* v4.37: owner playtest fixes + sideline routes */ /* v4.36: tight-line fix (Gameplay #88 #89) */ /* v4.35: playbook screens and the play window (owner playtest) */ /* v4.34: play data from unfinished games (#85) */ /* v4.33: Gameplay text (op/df/sl) */ /* v4.32: one voice for the text (sentence case) */ /* v4.24: BEHIND-THE-QB CAMERA (bq.js) */ /* was 4.23: */ /* v4.23: OFFLINE / ONLINE STATES (net.js) */ /* was 4.22: */ /* v4.22: AMBIANCE PACK 2 (amb.js) */ /* was 4.21: */ /* v4.21: SOUND SETTINGS (snd.js volumes, silent switch, duck) */ /* was 4.20: */ /* v4.20: MENU MUSIC (mus.js) */ /* was 4.19: */ /* v4.19: double moves + new plays (dm.js, Gameplay #66) */ /* was 4.18: */ /* v4.18: AMBIANCE PACK 1 (snd.js) */ /* was 4.17: */ /* v4.17: OFFENSE PLAYBOOK BY CONCEPT (ofx.js) */ /* was 4.16: */ /* v4.16: CAMERA MOMENTS (cm.js) */ /* was 4.15: */ /* v4.15: PLAY CAM (pcam.js) */ /* was 4.14: */ /* v4.14: REPLAY LAST PLAY + SAVE OR SEND (rpl.js) */ /* was 4.13: */ /* v4.13: TRAINING ROOM (trn.js) */ /* was 4.12: */ /* v4.12: Gameplay hand-off (rob.js, tl.js, ds.js: robber + trips rotation, blitz tells + 2nd-half plan, defensive personalities) + the scouting line (scout.js) */ /* was 4.11: */ /* v4.11: presentation (pres.js): start-up screen, crash screen, install card, welcome.html; CHECK hide fix */ /* was 4.10: */ /* v4.10: privacy and data (da.js): DELETE MY ACCOUNT, 13+, expires for TTL */ /* was 4.09: */ /* v4.09: smarter offense (ors.js): sit in the hole, OPTION routes, automatic HOT, CHECK */ /* was 4.08: */ /* v4.08: SINGLE WING (pd.js, pc.js, p2.js) */ /* was 4.07: */ /* v4.07: PLAYBOOK in every style (CASUAL basic view), SHOW QR CODE as a page layer */ /* was 4.06: */ /* v4.06: BASIC variants (COVER 1 rats, robber, okie; COVER 6; C1 BLITZ; C0; GOAL LINE), coach names (df.js, dc.js) */ /* was 4.05: */ /* v4.05: BASIC 15 defenses (df.js, dc.js) */ /* was 4.04: */ /* v4.04: read order on the play cards (ro.js) */ /* was 4.03: */ /* v4.03: LB CROWD, a third cheat (df.js) */ /* was 4.02: */ /* v4.02: defenders who cheat (df.js) */ /* was 4.01: */ /* v4.01: QB SNEAK no longer freezes the snap screen (p4.js) */ /* was 4.00: */ /* v4.00: play-level counters (tn.js), undercut picks (p2.js) */ /* was 3.99: */ /* v3.99: measured counters in TN_COUNTER (tn.js) */ /* was 3.98: */ /* v3.98: SHARE THE GAME (shg.js) */ /* was 3.97: */ /* v3.97: online version check in the lobby (ol.js) */ /* was 3.96: */ /* v3.96: COACH'S NOTE after each game (cn.js), counters in one table (tn.js TN_COUNTER) */ /* was 3.95: */ /* v3.95: AI recaps on (App Check reCAPTCHA Enterprise key) */ /* was 3.94: */ /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
+const APP_VERSION="5.21"; /* v5.21: MY RANKED TEAM (#271 4) */ /* v5.20: ranked look (#271): smooth badges, RANKED and FRIENDS screens */ /* v5.19: v5.18 walk misses (#270) */ /* v5.18: friends and online fix pack (#261) */ /* v5.17: ranked camera + HOW RANKED WORKS (#255), 6-digit friend codes (#254), walk fixes (#253) */ /* v5.16: RANKED v2 FRIENDS (#248) */ /* v5.15: RANKED camera choice */ /* v5.14: RANKED v1 and the level speed curve (#245) */ /* v5.13: PLAYOFFS IN RECORD (#232) */ /* v5.12: throw-away past the sideline, one aim rule (#229), scramble steering (#231 qs.js) */ /* v5.11: no input outlives its play (#231 safety net); HUT call off (#230) */ /* v5.10: TEAM COLORS trim (#225 B) */ /* v5.09: pursuit angles, role speeds, a burner DB; suggestion variety, runs, L8 rollouts, favorites (Gameplay #228) */ /* v5.08: BEHIND QB long throws on a short screen (#227), both end zones show the home team (#226) */ /* v5.07: RETRO theme (#225 stage A) */ /* v5.06: defense pick, the tapped card shows its own CALL IT (owner) */ /* v5.05: #223 no rollouts suggested, #221 Works best vs (Gameplay); #222 team names readable in both themes */ /* v5.04: #200 one source for each play's text (Gameplay) */ /* v5.03: colour names, stage 2 (#198, #218): light theme = names only; one field palette FPAL */ /* v5.02: suggestions from the style's own sheet (#216, #217), five fixes (#215) */ /* v5.01: colour names, stage 1 (#198) */ /* v4.82: designer and defense pick (#186) */ /* v4.70: ambiance pack 3 (#146) */ /* v4.69: first impression (#153) */ /* v4.68: cohesion leftovers (#151) */ /* v4.67: RB check-release (#165) */ /* v4.66: kit part 2, play cards (#148) */ /* v4.65: one kit of parts (#148) */ /* v4.64: faster start (#144) */ /* v4.63: play cards (#163; the RB check-release waits for Gameplay) */ /* v4.62: release gate + crash breadcrumbs (#142) */ /* v4.61: shake-out fixes (#160) */ /* v4.60: test cleanup + tests map (#138) */ /* v4.59: game-rules checks + goal-line spot fix (#150) */ /* v4.58: simple game JOB B + JOB C (#136, #137) */ /* v4.57: simple game JOB A, what CASUAL sees (#135) */ /* v4.56: KNEEL gates (#134) */ /* v4.55: KNEEL, there-and-back motion (#130) */ /* v4.54: deep-walk restyle (#127) */ /* v4.53: deep-walk fixes (#126) */ /* v4.52: MOTION hidden under sheets (#125) */ /* v4.51: MOTION 3 yd (#124) */ /* v4.50: p4.js and head.html split into smaller files (build joins them) */ /* v4.49: pre-snap MOTION (#121) */ /* v4.48: SMASH / FLOOD route reads (#120) */ /* v4.47: fitted play pictures, call sheet cards, light-walk fixes, chasers (#111 #114 #110 #116) */ /* v4.46: settings registry (#109) */ /* v4.45: moments queue (#103 stage 2) */ /* v4.44: coverage checks (#107) */ /* v4.43: engine events (#103 stage 1) */ /* v4.42: late-in-a-half rules scale with the quarter (#105) */ /* v4.41: run blocks on RUN from a pass play, fewer deep picks, coach's note wording */ /* v4.40: bigger play pictures, full info screens, settings fixes, last-call strip, music toggle */ /* v4.39: CHECK plays, beats line, QUICK PLAY */ /* v4.38: settings rail, playbook top bar */ /* v4.37: owner playtest fixes + sideline routes */ /* v4.36: tight-line fix (Gameplay #88 #89) */ /* v4.35: playbook screens and the play window (owner playtest) */ /* v4.34: play data from unfinished games (#85) */ /* v4.33: Gameplay text (op/df/sl) */ /* v4.32: one voice for the text (sentence case) */ /* v4.24: BEHIND-THE-QB CAMERA (bq.js) */ /* was 4.23: */ /* v4.23: OFFLINE / ONLINE STATES (net.js) */ /* was 4.22: */ /* v4.22: AMBIANCE PACK 2 (amb.js) */ /* was 4.21: */ /* v4.21: SOUND SETTINGS (snd.js volumes, silent switch, duck) */ /* was 4.20: */ /* v4.20: MENU MUSIC (mus.js) */ /* was 4.19: */ /* v4.19: double moves + new plays (dm.js, Gameplay #66) */ /* was 4.18: */ /* v4.18: AMBIANCE PACK 1 (snd.js) */ /* was 4.17: */ /* v4.17: OFFENSE PLAYBOOK BY CONCEPT (ofx.js) */ /* was 4.16: */ /* v4.16: CAMERA MOMENTS (cm.js) */ /* was 4.15: */ /* v4.15: PLAY CAM (pcam.js) */ /* was 4.14: */ /* v4.14: REPLAY LAST PLAY + SAVE OR SEND (rpl.js) */ /* was 4.13: */ /* v4.13: TRAINING ROOM (trn.js) */ /* was 4.12: */ /* v4.12: Gameplay hand-off (rob.js, tl.js, ds.js: robber + trips rotation, blitz tells + 2nd-half plan, defensive personalities) + the scouting line (scout.js) */ /* was 4.11: */ /* v4.11: presentation (pres.js): start-up screen, crash screen, install card, welcome.html; CHECK hide fix */ /* was 4.10: */ /* v4.10: privacy and data (da.js): DELETE MY ACCOUNT, 13+, expires for TTL */ /* was 4.09: */ /* v4.09: smarter offense (ors.js): sit in the hole, OPTION routes, automatic HOT, CHECK */ /* was 4.08: */ /* v4.08: SINGLE WING (pd.js, pc.js, p2.js) */ /* was 4.07: */ /* v4.07: PLAYBOOK in every style (CASUAL basic view), SHOW QR CODE as a page layer */ /* was 4.06: */ /* v4.06: BASIC variants (COVER 1 rats, robber, okie; COVER 6; C1 BLITZ; C0; GOAL LINE), coach names (df.js, dc.js) */ /* was 4.05: */ /* v4.05: BASIC 15 defenses (df.js, dc.js) */ /* was 4.04: */ /* v4.04: read order on the play cards (ro.js) */ /* was 4.03: */ /* v4.03: LB CROWD, a third cheat (df.js) */ /* was 4.02: */ /* v4.02: defenders who cheat (df.js) */ /* was 4.01: */ /* v4.01: QB SNEAK no longer freezes the snap screen (p4.js) */ /* was 4.00: */ /* v4.00: play-level counters (tn.js), undercut picks (p2.js) */ /* was 3.99: */ /* v3.99: measured counters in TN_COUNTER (tn.js) */ /* was 3.98: */ /* v3.98: SHARE THE GAME (shg.js) */ /* was 3.97: */ /* v3.97: online version check in the lobby (ol.js) */ /* was 3.96: */ /* v3.96: COACH'S NOTE after each game (cn.js), counters in one table (tn.js TN_COUNTER) */ /* was 3.95: */ /* v3.95: AI recaps on (App Check reCAPTCHA Enterprise key) */ /* was 3.94: */ /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
 /* v5.03 (#198 item 5): FPAL, ONE COLOUR LIST FOR THE FIELD AND THE PLAY DRAWINGS. The game field, the BEHIND QB field, the play cards, the play window, the designer and the defense cards read these;
    a later theme (Retro, Team Colors) changes them here. route = the five receivers' colours (cards, designer); routeField = the same five, lightened where they read under 3:1 on the turf (the game field). */
 const FPAL={turf:'#2e7d32',turf2:'#2a7030',turfNight:'#1c4a24',los:'#4df0ff',fd:'#ffd400',losDiag:'#4aa3ff',losLab:'#9cc8ff',run:'#ffd400',hot:'#ff8a3d',
@@ -9048,6 +9263,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.21',['MY RANKED TEAM: name your ranked team and pick its colors, uniform, helmet logo, field and where your rank badge goes. More unlocks as you climb (GOLD, DIAMOND, HALL OF FAME). Your team plays your ranked games, and your friends see its helmet on FRIENDS.']],
+  ['5.20',['New rank badges: every rank has its own shield, and the top ranks get wings, flames and a crown. A rank-up now flips your badge. RANKED and FRIENDS have a new stadium look, with HOME at the top right.']],
   ['5.19',['CALL IT now sits on top of the defense card you pick, so you can see the play and its name. HOW RANKED WORKS is easier to read. On FRIENDS you can say NO to an invite. Online, the way out says LEAVE GAME once the game has started.']],
   ['5.18',['FRIENDS: if a friend has already invited you, PLAY becomes JOIN, and if you both invite each other you end up in the same game. Tapping NO tells your friend. Invites to games that have ended go away.','Online: MENU and LEAVE are always there while you wait on defense. CALL IT no longer covers the defense picture. A red dot on MENU tells you something is waiting.']],
   ['5.17',['RANKED: HOW RANKED WORKS shows every rank and badge, how your rating moves, and where you are. Ranked has its own camera (SIDE unless you change it in SETTINGS).','FRIENDS: friend codes are now 6 numbers. SHARE CODE sends yours.']],
@@ -20114,7 +20331,7 @@ const SCR_OV={   /* overlay id -> close it; cover: opaque (the screen under it l
  hp:{cover:1,close:()=>hpClose(),cls:'screen top ovp',bg:'var(--c-ovp)'},bk:{cover:1,cls:'screen top ovp',bg:'var(--c-ovp)'},cg:{cover:1,cls:'screen top ovp',bg:'var(--c-ovp)'},
  gl:{cover:1,cls:'screen top ovp',bg:'var(--c-ovp)'},rp:{cover:1,cls:'screen top ovp',bg:'var(--c-ovp)'},pers:{cover:1,cls:'screen ovp',bg:'var(--c-ovp2)',tab:1},
  dcip:{cover:0,close:()=>dciClose()},xp:{cover:0,cls:'screen ovp',bg:'var(--c-ovp3)'},pzs:{cover:0,cls:'screen ovp',bg:'var(--c-ovp3)',tab:1},gpz:{cover:0},
- toask:{cover:0,cls:'screen ovp'},rk:{cover:1,cls:'screen top ovp',bg:'var(--c-ovp)'},rkh:{cover:1,cls:'screen top ovp',bg:'var(--c-ovp)'},fd:{cover:1,cls:'screen top ovp',bg:'var(--c-ovp)'},fdi:{cover:0,cls:'screen top ovp',bg:'rgba(0,0,0,.55)'},gsq:{cover:0,cls:'screen ovp',bg:'var(--c-ovp)'},hlov:{cover:0}};
+ toask:{cover:0,cls:'screen ovp'},rk:{cover:1,cls:'screen top ovp',bg:'var(--rk-bg)'},rkh:{cover:1,cls:'screen top ovp',bg:'var(--c-ovp)'},fd:{cover:1,cls:'screen top ovp',bg:'var(--rk-bg)'},rt:{cover:1,cls:'screen top ovp',bg:'var(--rk-bg)'},fdi:{cover:0,cls:'screen top ovp',bg:'rgba(0,0,0,.55)'},gsq:{cover:0,cls:'screen ovp',bg:'var(--c-ovp)'},hlov:{cover:0}};
 /* v4.89 (#205): THE ONE OPEN / CLOSE FOR THE OVERLAY PANELS. scrOvMake(id) builds the panel once (class, background, focusable from SCR_OV) and
    returns it; scrOvShow(id) puts it on; scrOvHide(id,clear) takes it off, lets go of the focus inside it and (clear) empties it. Each module keeps
    only its own content and its own key / input listeners (added once, right after scrOvMake). */
@@ -20580,6 +20797,292 @@ async function fdWipe(ad,uid,r){const T=(fn)=>daTry(r,fn),L=async(c,f)=>{try{ret
  if(p){if(p.code)await T(()=>ad.del('friendCodes/'+p.code));await T(()=>ad.del('profiles/'+uid))}
  FD.me=null;FD.list=null;FD.st='';try{lsDel(FD_KEY)}catch(e){}}
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{FD,FD_IO,fdShow,fdSendInvite,fdLobbyLine,fdLobbyHtml,fdCrossed,fdInvList,fdWaiting,fdCancelSent,fdToast,fdFriendsLive,fdInvFrom,fdLoad,fdSync,fdCreate,fdRename,fdAddLook,fdSend,fdAccept,fdDecline,fdRemove,fdInvite,fdPoll,fdJoin,fdNope,fdOpen,fdHtml,fdHomeCard,fdHomeBtn,fdWipe,fdNickWhy,fdCodeNorm,fdCodeNew,rkqRead,rkqRun,rkStatOf,fdPaint,fdPopup,fdCacheSet})}catch(e){}})}catch(e){}
+/* v5.20 (#271 1): THE SMOOTH BADGES. One SVG per rank, drawn in code (no image files): each rank has its own shield shape, emblem and trim.
+   rkBadge(r,px,o): r = the rating (null = not placed yet), px = the size, o = {ribbon, shine, big}. Below 44 px the fine detail goes (facets, laurel,
+   rivets, sprig) and the tier shape stays (spikes, wings, crown). The big badge gets the rank name on a ribbon and a gleam that sweeps across
+   every few seconds (CSS .rkgl, off for prefers-reduced-motion). Placement grey "?" at index 0, COPPER .. HALL OF FAME at 1..10. */
+const RKB=(()=>{const R=[['PLACEMENT','#8a9099','#c9ced4','#4a5058',0],['COPPER','#b5482a','#f2896a','#66200f',1],['BRONZE','#9a6a2e','#d9a45f','#553510',1],['SILVER','#9ea6ae','#f2f5f8','#5d656e',1],
+ ['GOLD','#d4a017','#ffe27a','#7d5a05',2],['PLATINUM','#9fc6e0','#ffffff','#4f7590',2],['EMERALD','#1f9d5a','#86f0b4','#0b4d2a',3],['DIAMOND','#4fc0ec','#e6f9ff','#16698f',3],
+ ['ALL-PRO','#6a4bd0','#c4b5ff','#2f1c78',4],['LEGEND','#c0392b','#ff9a8a','#5e140c',5],['HALL OF FAME','#23234a','#5a5a9a','#0c0c22',6]];
+ const CLASSIC='M50 6 L88 18 L88 52 C88 78 70 96 50 104 C30 96 12 78 12 52 L12 18 Z';
+ const SH={COPPER:'M14 12 H86 V50 C86 78 68 94 50 104 C32 94 14 78 14 50 Z',BRONZE:'M14 18 Q50 0 86 18 V54 C86 78 68 94 50 104 C32 94 14 78 14 54 Z',
+  SILVER:'M50 4 L84 14 L90 44 C88 72 70 92 50 104 C30 92 12 72 10 44 L16 14 Z',GOLD:'M24 8 H76 L90 22 V52 C90 78 70 96 50 104 C30 96 10 78 10 52 V22 Z',
+  PLATINUM:'M50 4 L88 20 L88 62 C80 84 66 96 50 104 C34 96 20 84 12 62 L12 20 Z',EMERALD:'M50 6 C72 6 88 14 88 30 V52 C88 78 70 96 50 104 C30 96 12 78 12 52 V30 C12 14 28 6 50 6 Z',
+  DIAMOND:'M50 2 L80 12 L92 40 L84 72 L50 106 L16 72 L8 40 L20 12 Z','ALL-PRO':'M50 2 L62 12 L88 14 L86 54 C84 78 68 94 50 104 C32 94 16 78 14 54 L12 14 L38 12 Z',
+  LEGEND:'M50 8 L68 12 L90 2 L88 52 C88 78 70 96 50 104 C30 96 12 78 12 52 L10 2 L32 12 Z','HALL OF FAME':'M50 4 L72 8 L90 18 L90 52 C90 80 70 98 50 106 C30 98 10 80 10 52 L10 18 L28 8 Z'};
+ const pt=(a,r)=>(50+Math.cos(a)*r).toFixed(1)+' '+(54+Math.sin(a)*r).toFixed(1);
+ const spikes=(angs,r1,r2,h)=>angs.map(a=>'M'+pt(a-h,r1)+' L'+pt(a,r2)+' L'+pt(a+h,r1)+' Z').join(' ');
+ const rays=(n,r1,r2,h)=>{const a=[];for(let k=0;k<n;k++)a.push(k/n*Math.PI*2-Math.PI/2);return spikes(a,r1,r2,h)};
+ const deg=l=>l.map(d=>d*Math.PI/180);
+ return{R,SH,CLASSIC,rays,spikes,deg,n:0}})();
+const rkKey=r=>r==null?0:rkRankIx(r)+1;   /* the rating -> 0 (placement) .. 10 (HALL OF FAME) */
+const rkCol=r=>RKB.R[rkKey(r)];           /* [name, colour, hi, dark, tier] */
+function rkBadgeK(k,px,o){o=o||{};const[name,c,hi,dk,t]=RKB.R[k],G='#f2c230',sm=px<44,big=!!o.big,id='rb'+(++RKB.n),sh=RKB.SH[name]||RKB.CLASSIC;
+ const ribbon=!!o.ribbon&&!sm,shine=!!o.shine&&!sm&&k>0,w=t>=5?1.25:1,s=[];
+ /* behind the shield */
+ if(t>=4&&!sm)s.push(`<ellipse cx="50" cy="55" rx="${t>=5?64:56}" ry="${t>=5?64:56}" fill="${t===6?G:hi}" opacity=".22"/>`);
+ if(name==='SILVER'||name==='GOLD'||k===10)s.push(`<path d="${k===10?RKB.rays(24,44,76,.07):name==='GOLD'?RKB.rays(16,36,68,.11):RKB.rays(12,38,62,.1)}" fill="${name==='GOLD'||k===10?'#ffe27a':'#f2f5f8'}" opacity="${k===10?.6:name==='GOLD'?.5:.35}"/>`);
+ if(name==='PLATINUM')s.push(`<path d="M50 -8 L106 50 L50 110 L-6 50 Z" fill="${dk}" stroke="${hi}" stroke-width="${sm?4:2.5}"/>`+(sm?'':`<path d="M50 2 L96 50 L50 100 L4 50 Z" fill="none" stroke="${hi}" stroke-width="1" opacity=".6"/>`));
+ if(name==='DIAMOND')s.push(`<path d="${RKB.spikes(RKB.deg([-150,-120,-60,-30,0,180,20,160]),40,64,.16)}" fill="#d9f5ff" stroke="#16698f" stroke-width="1.5"/>`+(sm?'':`<path d="${RKB.spikes(RKB.deg([-165,-135,-90,-45,-15,10,170]),40,56,.1)}" fill="#8fdcf7" stroke="#16698f" stroke-width="1"/>`));
+ if(name==='EMERALD'&&!sm)for(const a of[-38,38])s.push(`<g transform="rotate(${a} 50 54)"><ellipse cx="50" cy="54" rx="66" ry="12" fill="#7a3e16" stroke="#3a1a06" stroke-width="2"/><path d="M-10 54 H110" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 5"/></g>`);
+ if(name==='LEGEND')s.push(`<g transform="translate(50 40) scale(1.45 1.35) translate(-50 -40)"><path d="M14 70 C-2 56 2 36 10 24 C10 36 16 40 18 40 C14 24 22 8 34 0 C32 14 38 20 42 22 C42 10 48 0 50 -12 C52 0 58 10 58 22 C62 20 68 14 66 0 C78 8 86 24 82 40 C84 40 90 36 90 24 C98 36 102 56 86 70 Z" fill="#ff8a3d" stroke="#8a2a0a" stroke-width="2"/>${sm?'':'<path d="M24 64 C16 52 20 40 26 32 C28 42 34 44 36 44 C34 32 42 20 50 12 C58 20 66 32 64 44 C66 44 72 42 74 32 C80 40 84 52 76 64 Z" fill="#ffd23d"/>'}</g>`);
+ if(name==='GOLD'&&!sm)s.push(`<g fill="${hi}" stroke="${dk}" stroke-width="2"><path d="M12 26 C-4 22 -10 38 0 44 C6 48 12 42 8 36 C4 40 0 36 4 32 C6 30 10 30 12 32 Z"/><path d="M88 26 C104 22 110 38 100 44 C94 48 88 42 92 36 C96 40 100 36 96 32 C94 30 90 30 88 32 Z"/></g>`);
+ if(t>=4)s.push(`<g fill="${t===6?G:hi}" stroke="${dk}" stroke-width="${sm?3:2}"><path transform="translate(14 30) scale(${w}) translate(-14 -30)" d="M14 30 C-6 24 -18 32 -20 44 C-8 40 0 44 2 48 C-10 50 -14 58 -14 66 C-4 60 4 62 8 64 C2 70 2 76 4 82 C10 74 16 70 20 68 Z"/><path transform="translate(86 30) scale(${w}) translate(-86 -30)" d="M86 30 C106 24 118 32 120 44 C108 40 100 44 98 48 C110 50 114 58 114 66 C104 60 96 62 92 64 C98 70 98 76 96 82 C90 74 84 70 80 68 Z"/></g>`);
+ /* the shield and its trim */
+ s.push(`<path d="${sh}" fill="url(#${id}g)" stroke="${dk}" stroke-width="${sm?5:3}"/>`);
+ if(!sm){const cl=[];
+  if(name==='COPPER')cl.push(`<path d="M0 60 L50 80 L100 60 L100 70 L50 90 L0 70 Z" fill="${hi}" opacity=".55"/>`);
+  if(name==='BRONZE')cl.push(`<path d="M-10 76 L76 -10 L92 -10 L6 76 Z" fill="${hi}" opacity=".4"/><path d="M10 96 L96 10 L104 10 L18 96 Z" fill="${dk}" opacity=".35"/>`);
+  if(name==='SILVER')cl.push(`<rect x="0" y="26" width="100" height="9" fill="${dk}" opacity=".45"/><rect x="0" y="26" width="100" height="2" fill="${hi}" opacity=".9"/>`);
+  if(name==='GOLD'||name==='PLATINUM')cl.push(`<path d="M50 0 V110 M0 46 H100" stroke="${dk}" stroke-width="5" opacity=".35"/>`);
+  if(cl.length)s.push(`<g clip-path="url(#${id}c)">${cl.join('')}</g>`);
+  if(k>0)s.push(`<path d="${sh}" fill="none" stroke="${t===6?G:hi}" stroke-width="${t>=2?3:2}" opacity="${t>=2?1:.8}" transform="translate(50 55) scale(.84) translate(-50 -55)"/>`);
+  const riv=name==='COPPER'?[[20,18,2.4],[50,18,2.4],[80,18,2.4],[20,40,2.4],[80,40,2.4]]:name==='GOLD'?[[10,30,3.2],[90,30,3.2],[10,60,3.2],[90,60,3.2]]:name==='PLATINUM'?[[50,-4,3.6],[102,50,3.6],[-2,50,3.6]]:[];
+  for(const p of riv)s.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="${hi}" stroke="${dk}" stroke-width="1.2"/>`)}
+ /* the emblem */
+ const emb=name==='COPPER'?'#4a1608':dk;
+ if(k===0)s.push(`<path d="M37 42 C37 26 63 26 63 40 C63 51 50 52 50 63" fill="none" stroke="#f3f4f6" stroke-width="${sm?12:9}" stroke-linecap="round"/><circle cx="50" cy="${sm?80:78}" r="${sm?7:5.5}" fill="#f3f4f6"/>`);   /* the "?" as a path (CSS font sizes can't touch it) */
+ else if(sm){const gem=t===3||k>=8;
+  s.push(gem?`<polygon points="50,30 70,45 62,74 38,74 30,45" fill="${t===3?hi:k===10?'#e33333':k===9?G:'#ffe27a'}" stroke="${dk}" stroke-width="3"/>`:`<ellipse cx="50" cy="52" rx="20" ry="13" fill="${emb}"/>`)}
+ else{
+  if(name==='COPPER'||name==='BRONZE')s.push(`<ellipse cx="50" cy="52" rx="19" ry="11" fill="${emb}" stroke="${hi}" stroke-width="1.5" transform="rotate(-20 50 52)"/><path d="M42 55 L58 49 M45 50 L47 56 M49 48.5 L51 54.5 M53 47 L55 53" stroke="#fff" stroke-width="1.5" fill="none"/>`);
+  if(name==='BRONZE')s.push(`<g fill="#7fb96a" stroke="#2e5a22" stroke-width=".8"><ellipse cx="36" cy="70" rx="2.6" ry="5.5" transform="rotate(-55 36 70)"/><ellipse cx="42" cy="73" rx="2.6" ry="5.5" transform="rotate(-70 42 73)"/><ellipse cx="64" cy="70" rx="2.6" ry="5.5" transform="rotate(55 64 70)"/><ellipse cx="58" cy="73" rx="2.6" ry="5.5" transform="rotate(70 58 73)"/></g>`);
+  if(name==='SILVER')s.push(`<path d="M33 60 C31 40 45 32 56 34 C67 36 71 47 69 57 L61 57 L59 63 L44 63 L41 60 Z" fill="${emb}" stroke="${hi}" stroke-width="1.5"/><path d="M45 35 C51 37 54 46 51 61" fill="none" stroke="${hi}" stroke-width="2.5"/><path d="M61 51 H72 M61 57 H72 M68 49 V60" fill="none" stroke="${hi}" stroke-width="1.8"/><circle cx="58" cy="48" r="2.5" fill="${hi}"/>`);
+  if(name==='GOLD')s.push(`<path d="M50 74 V58 M35 58 H65 M35 58 V32 M65 58 V32" fill="none" stroke="${emb}" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="50" cy="42" rx="8" ry="5" fill="#7a3e16" stroke="${emb}" stroke-width="1.2" transform="rotate(-35 50 42)"/><path d="M47 44 L53 40" stroke="#fff" stroke-width="1.2"/>`);
+  if(name==='PLATINUM')s.push(`<path d="M38 34 C30 34 29 48 40 49 M62 34 C70 34 71 48 60 49" fill="none" stroke="${emb}" stroke-width="3"/><path d="M37 32 H63 V43 C63 53 57 59 50 59 C43 59 37 53 37 43 Z" fill="${emb}" stroke="${hi}" stroke-width="1.2"/><rect x="47" y="59" width="6" height="7" fill="${emb}"/><rect x="39" y="66" width="22" height="6" rx="1" fill="${emb}" stroke="${hi}" stroke-width="1"/><path d="M42 36 C42 46 45 52 49 55" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>`);
+  if(name==='EMERALD')s.push(`<polygon points="40,28 60,28 70,38 70,64 60,74 40,74 30,64 30,38" fill="#1f9d5a" stroke="#0b4d2a" stroke-width="2.5"/><polygon points="43,34 57,34 64,41 64,61 57,68 43,68 36,61 36,41" fill="#4fd48a" stroke="#0b4d2a" stroke-width="1"/><polygon points="45,40 55,40 58,43 58,59 55,62 45,62 42,59 42,43" fill="#86f0b4" stroke="#0b4d2a" stroke-width=".8"/><path d="M40 28 L45 40 M60 28 L55 40 M70 64 L58 59 M30 64 L42 59" stroke="#0b4d2a" stroke-width=".8"/><polygon points="44,36 50,34 47,46" fill="#fff" opacity=".75"/>`);
+  if(name==='DIAMOND')s.push(`<polygon points="36,40 42,30 58,30 64,40 50,76" fill="#bdeeff" stroke="#16698f" stroke-width="2"/><polygon points="36,40 64,40 50,76" fill="#7fd6f5" stroke="#16698f" stroke-width="1"/><path d="M42 30 L46 40 L50 30 L54 40 L58 30 M46 40 L50 76 L54 40 M36 40 L50 76" fill="none" stroke="#16698f" stroke-width=".8"/><polygon points="43,32 47,32 45,39" fill="#fff"/><path d="M70 30 L72 26 L74 30 L78 32 L74 34 L72 38 L70 34 L66 32 Z" fill="#fff"/>`);
+  if(name==='ALL-PRO')s.push(`<circle cx="50" cy="51" r="19" fill="#f2c230" stroke="#7d5a05" stroke-width="2"/><circle cx="50" cy="51" r="15" fill="#2f1c78" stroke="#ffe27a" stroke-width="1.5"/><polygon points="50,39 53.5,47 62,47 55,52 57.5,61 50,56 42.5,61 45,52 38,47 46.5,47" fill="#ffe27a" stroke="#7d5a05" stroke-width="1"/>`);
+  if(name==='LEGEND')s.push(`<ellipse cx="50" cy="50" rx="20" ry="12" fill="#f2c230" stroke="#7d5a05" stroke-width="2" transform="rotate(-25 50 50)"/><path d="M41 54 L59 46 M44 49 L46 55 M48 47.5 L50 53.5 M52 46 L54 52" stroke="#7d5a05" stroke-width="1.6" fill="none"/><path d="M38 44 C40 40 44 38 48 38" stroke="#fff3b0" stroke-width="2" fill="none"/>`);
+  if(k===10)s.push(`<circle cx="50" cy="50" r="20" fill="#f2c230" stroke="#7d5a05" stroke-width="2"/><circle cx="50" cy="50" r="16" fill="none" stroke="#7d5a05" stroke-width="1" stroke-dasharray="2 2.5"/><polygon points="50,36 61,44 57,61 43,61 39,44" fill="#e33333" stroke="#6e0f0f" stroke-width="1.5"/><path d="M39 44 L50 49 L61 44 M50 36 V49 L43 61 M50 49 L57 61" fill="none" stroke="#6e0f0f" stroke-width=".8"/><polygon points="45,41 50,38 50,46" fill="#fff" opacity=".8"/>`);
+  const ns=t>=4?t-3:0;for(let j=0;j<ns;j++)s.push(`<polygon transform="translate(${50+(j-(ns-1)/2)*16} 82)" points="0,-6 1.8,-1.9 6.2,-1.9 2.6,.9 3.9,5.3 0,2.7 -3.9,5.3 -2.6,.9 -6.2,-1.9 -1.8,-1.9" fill="#f2c230" stroke="${dk}" stroke-width=".8"/>`);
+  if(t>=5){const L=[[6,84,-30],[5,73,-22],[4,62,-14],[3,51,-6]];s.push(`<g fill="#7fb96a" stroke="#2e5a22" stroke-width="1">${L.map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="3.5" ry="7" transform="rotate(${p[2]} ${p[0]} ${p[1]})"/><ellipse cx="${100-p[0]}" cy="${p[1]}" rx="3.5" ry="7" transform="rotate(${-p[2]} ${100-p[0]} ${p[1]})"/>`).join('')}</g>`)}}
+ if(k===10)s.push(sm?`<path d="M30 2 L34 -14 L42 -4 L50 -18 L58 -4 L66 -14 L70 2 Z" fill="#f2c230" stroke="#7d5a05" stroke-width="3"/>`
+  :`<path d="${sh}" fill="none" stroke="#f2c230" stroke-width="4" transform="translate(50 55) scale(1.12) translate(-50 -55)"/><path d="M26 4 L28 -14 L38 -4 L50 -20 L62 -4 L72 -14 L74 4 Z" fill="#f2c230" stroke="#7d5a05" stroke-width="2"/><rect x="26" y="0" width="48" height="6" rx="1" fill="#ffe27a" stroke="#7d5a05" stroke-width="1.5"/><circle cx="28" cy="-14" r="2.6" fill="#fff3b0" stroke="#7d5a05" stroke-width="1"/><circle cx="72" cy="-14" r="2.6" fill="#fff3b0" stroke="#7d5a05" stroke-width="1"/><circle cx="50" cy="-20" r="3" fill="#fff3b0" stroke="#7d5a05" stroke-width="1"/><circle cx="50" cy="-5" r="3.2" fill="#e33333" stroke="#6e0f0f" stroke-width="1"/><circle cx="38" cy="3" r="1.8" fill="#4fc0ec"/><circle cx="62" cy="3" r="1.8" fill="#4fc0ec"/><circle cx="44" cy="3" r="1.5" fill="#1f9d5a"/><circle cx="56" cy="3" r="1.5" fill="#1f9d5a"/>`);
+ if(shine)s.push(`<g clip-path="url(#${id}c)"><rect class="rkgl" x="0" y="-10" width="16" height="130" fill="#fff" opacity=".35"/></g>`);
+ if(ribbon){const rw=name.length>8?96:78;s.push(`<path d="M${50-rw/2-8} 98 L${50-rw/2} 92 H${50+rw/2} L${50+rw/2+8} 98 L${50+rw/2} 104 H${50-rw/2} Z" fill="${k===10?G:dk}" stroke="${k===10?'#7d5a05':hi}" stroke-width="1.5"/><text x="50" y="101.5" text-anchor="middle" style="font:bold ${name.length>8?8.5:10}px monospace!important" font-weight="bold" fill="${k===10?'#23234a':'#fff'}" letter-spacing="1">${name}</text>`)}
+ const lab=o.label===false?'aria-hidden="true"':`role="img" aria-label="${k?name.charAt(0)+name.slice(1).toLowerCase():'Not placed yet'} badge"`;
+ return`<svg class="rkbdg${big?' rkbig':''}" data-rk="${k}" width="${px}" height="${px}" viewBox="-22 -18 144 144" ${lab}><defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${dk}"/></linearGradient><clipPath id="${id}c"><path d="${sh}"/></clipPath></defs>${s.join('')}</svg>`}
+rkBadge=function(r,px,o){return rkBadgeK(rkKey(r),px,Object.assign({label:false},o||{}))};
+/* v5.20 (#271 2): THE RANKED SCREEN in the stadium look (the canvas: RANKED iPad, phone sideways, phone upright, before placement, game in progress).
+   Top bar: RANKED, FRIENDS, HOME at the top right. The hero (big badge, rank, rating, the bar to the next rank), the next game (helmets, the settings,
+   PLAY RANKED and the stakes from rkDelta), the last games, HOW RANKED WORKS. Not built yet, so no slot: the daily challenge (#264), the career tiles,
+   RANK PROTECTED and the named rival (#263). Layouts by CSS only (css-kit.css .rks): one column upright, three columns sideways, two on an iPad. */
+const rkNum=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
+const rkLv=v=>(Math.floor(v*10)/10).toFixed(1);
+/* a helmet facing right (flip: facing left); c = {sh: shell, st: stripe, fm: facemask, lg: logo colour} */
+function rkHelm(c,px,flip,lab){c=c||{};const sh=c.sh||'#59606e',st=c.st||'#30353f',fm=c.fm||'#ffffff',lg=c.lg||st;
+ return`<svg class="rkhelm" width="${px}" height="${Math.round(px*.83)}" viewBox="0 0 96 80"${flip?' style="transform:scaleX(-1)"':''} ${lab?`role="img" aria-label="${hmEsc(lab)}"`:'aria-hidden="true"'}><path d="M10 52 C6 24 28 6 52 8 C74 10 88 26 86 46 L70 46 L66 58 L30 60 L22 54 Z" fill="${sh}" stroke="${st}" stroke-width="4"/><path d="M34 10 C44 16 48 34 44 58" fill="none" stroke="${st}" stroke-width="7"/><path d="M70 40 H92 M70 50 H92 M84 36 V56" fill="none" stroke="${fm}" stroke-width="5"/><circle cx="58" cy="34" r="6" fill="${lg}"/></svg>`}
+/* the bot's helmet in its rank's colours (#263 will give it a name and a team) */
+const rkBotHelm=(r,px)=>{const c=rkCol(r==null?200:r);return rkHelm({sh:c[1],st:c[3],fm:'#ffffff',lg:c[2]},px,true,'Level '+rkLv(r==null?2:rkLevel(r))+' bot helmet')};
+const rkStakes=r=>[['Win by 20+',rkDelta(r,20,0)],['Win by 1',rkDelta(r,1,0)],['Lose by 1',rkDelta(r,0,1)],['Lose by 20+',rkDelta(r,0,20)]];
+function rkLastHtml(st,n){const h=st.hist.slice(0,n);if(!h.length)return'';
+ return h.map(g=>{const w=!g.ff&&g.me>g.op,note=[g.pl?'PLACED':'',g.ot?'OT':'',g.up?'RANK UP':'',g.ff?'FORFEIT':''].filter(Boolean).join(' · ');
+  return`<li class="rkgm"><span class="rkwl ${w?'w':'l'}">${w?'W':'L'}</span><b class="rksc">${g.ff?'—':g.me+'-'+g.op}</b><span class="rkop">Level ${rkLv(g.lv)}${note?' · '+note:''}</span><b class="rkd ${g.pl||g.d>=0?'rkpos':'rkneg'}">${g.pl?g.r:rkNum(g.d)}</b></li>`}).join('')}
+/* the saved game in progress: score, quarter and clock (what gsPeek can read) */
+function rkProg(){try{const o=rkSaved();if(!o)return null;const p0=S;S=o.S;let g=null;try{g=gsPeek(RK_ID)}finally{S=p0}const G0=g&&g.g;if(!G0)return null;
+ const ql=G0.qLen||90,q=G0.ot?'OT':'Q'+clamp(Math.ceil((ql*4-G0.clock)/ql+.0001),1,4),cl=G0.ot?Math.max(0,G0.clock|0):Math.max(0,Math.round(G0.clock-ql*(4-clamp(Math.ceil((ql*4-G0.clock)/ql+.0001),1,4))));
+ return{me:G0.me|0,op:G0.op|0,q,clk:Math.floor(cl/60)+':'+String(cl%60).padStart(2,'0'),opn:(G0.opp&&G0.opp.name)||(o.S&&o.S.oppName)||'BOT'}}catch(e){return null}}
+rkHtml=function(msg){const st=rkLoad(),r=st.r,pl=r==null,ix=rkRankIx(r),sv=rkSaved(),k=rkKey(r),col=RKB.R[k],nx=ix>=0&&ix<9?RK_RANKS[ix+1][0]:'',lo=pl?0:(ix+1)*100;
+ const pct=pl?0:ix>=9?100:Math.round(r%100),lv=pl?2:rkLevel(r),spd=pl?rkSpeed(200):rkSpeed(r);
+ const top=`<div class="rktop"><h1 class="mh">RANKED</h1><span class="rkfill"></span>${typeof rtBtn==='function'?rtBtn():''}<button class="btn alt rktb" data-rk="fd">FRIENDS</button><button class="btn alt rktb rkhome" data-rk="home">HOME</button></div>`;
+ const m=msg?`<div class="rkmsg" role="status">${hmEsc(msg)}</div>`:'';
+ const ink=`style="--rkh:${col[2]};--rkd:${col[3]}"`;
+ const hero=pl?`<section class="rkc rkhero" ${ink}>${rkBadgeK(0,110,{big:1})}<div class="rknm">NOT PLACED YET</div><div class="rksub">Your first game decides where you start.</div></section>`
+  :`<section class="rkc rkhero" ${ink}>${rkBadgeK(k,110,{big:1,shine:1})}<div class="rknm">${hmEsc(col[0])}</div><div class="rkrat"><b>${r}</b><span>RATING</span></div>
+   ${sv?'<div class="rksub">Rating changes when this game ends.</div>':`<div class="rkbarw"><span class="rklo">${lo}</span><div class="rkbar" role="img" aria-label="${ix>=9?'Top rank':pct+' of 100 to '+nx}"><i style="width:${pct}%"></i></div>${ix<9?rkBadgeK(k+1,30):''}</div>
+   <div class="rksub">${ix>=9?'The top rank. Every 100 points makes the bot team stronger.':`<b>${100-pct}</b> to ${hmEsc(nx)}`}</div>`}</section>`;
+ const chips=`<div class="rkchips"><span>Level ${rkLv(lv)} bot</span><span>Speed ${spd.toFixed(1)}</span><span>90-second quarters</span><span>No ties</span></div>`;
+ const me=typeof rtHelm==='function'?`<button type="button" class="rkedit" data-rt="open" aria-label="Edit my ranked team">${rtHelm(64)}<span>EDIT</span></button>`:'';
+ const vs=`<div class="rkvs">${me}${me?'<span class="rkvst">VS</span>':''}${rkBotHelm(pl?200:r,64)}<div class="rkvsi"><div class="rklab">${pl?'PLACEMENT GAME':'NEXT GAME'}</div><div class="rkopn">${pl?'vs the level 2 bot':'Level '+rkLv(lv)+' bot'}</div>${typeof rtLine==='function'?rtLine():''}${chips}</div></div>`;
+ let next;
+ if(sv){const p=rkProg(),ff=pl?'counts as a loss by 20 (placed at '+rkPlace(0,20)+')':'counts as a loss by 20 ('+rkNum(Math.max(100,r+rkDelta(r,0,20))-r)+')';
+  next=`<section class="rkc rknext rkprog"><div class="rklab"><i class="rklive"></i>GAME IN PROGRESS</div>
+   ${p?`<div class="rkscore"><div><small>${hmEsc(String(p.opn).toUpperCase())}</small><b>${p.op}</b></div><div class="rkclk"><small>${p.q}</small><b>${p.clk}</b></div><div><small>YOU</small><b>${p.me}</b></div></div>`:''}
+   <button class="btn rkgo" data-rk="resume">RESUME</button>
+   <div class="rkffw">${RKD.ffAsk?`<button class="btn xs dax" data-rk="ff2">YES, FORFEIT</button><button class="btn xs alt" data-rk="ff0">KEEP PLAYING</button>`:`<button class="btn xs alt" data-rk="ff1">FORFEIT</button>`}<span>${RKD.ffAsk?'Forfeit '+ff+'?':'Forfeit '+ff+'. Asks once more before it ends the game.'}</span></div></section>`}
+ else next=`<section class="rkc rknext">${vs}<div class="rkplay"><button class="btn rkgo" data-rk="play">${pl?'PLACEMENT GAME':'PLAY RANKED'}</button>
+   ${pl?'':`<div class="rkstk">${rkStakes(r).map(s=>`<span>${s[0]} <b class="${s[1]>=0?'rkpos':'rkneg'}">${rkNum(s[1])}</b></span>`).join('')}</div>`}</div></section>`;
+ const where=pl?`<section class="rkc rkwhere"><div class="rklab">WHERE YOU COULD START</div><div class="rkw3">${[1,2,3].map(i=>rkBadgeK(i,40,{label:true})).join('')}</div><div class="rksub">Lose big: COPPER. Close game: BRONZE. Win big: SILVER.</div></section>`:'';
+ const last=rkLastHtml(st,5);
+ const side=`<section class="rkc rklast">${sv?'<div class="rksub">A new ranked game can\'t start until this one is finished or forfeited.</div>':''}<div class="rklab">LAST GAMES</div>
+  ${last?`<ul class="rkgms">${last}</ul>`:'<div class="rksub">Your last games show here after your first game.</div>'}<button type="button" class="rklink" data-rk="how">HOW RANKED WORKS</button></section>`;
+ return`<div class="rks${pl?' rkpl':''}${sv?' rkip':''}">${top}${m}<div class="rkg">${hero}${next}${where}${side}</div></div>`};
+/* forfeit from the RANKED screen asks once more (the in-game leave panel already asks) */
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rk]');if(!b)return;const a=b.dataset.rk;
+ if(a==='ff1'){RKD.ffAsk=1;RKD.ffKeep=1;rkOpen()}else if(a==='ff0'){RKD.ffAsk=0;rkOpen()}else if(a==='ff2'){RKD.ffAsk=0;rkForfeit()}}catch(x){}});
+{const o0=rkOpen;rkOpen=function(){if(!RKD.ffKeep)RKD.ffAsk=0;RKD.ffKeep=0;return o0.apply(this,arguments)}}
+/* the history row remembers overtime and a rank-up (the LAST GAMES notes) */
+{const a0=rkApply;rkApply=function(me,op,how){const a=a0.apply(this,arguments);try{const st=rkLoad(),h=st.hist[0];if(h){if(G&&G.ot&&how==='game')h.ot=1;if(a.up)h.up=1}
+ st.pk=Math.max(st.pk|0,a.r0|0,a.r1|0);rkSave()}catch(e){}return a}}   /* pk: the peak rating (MY RANKED TEAM unlocks go by it) */
+const rkPeak=()=>{const st=rkLoad();return st.r==null?null:Math.max(st.pk|0,st.r|0)};
+
+/* ---- v5.20 (#271 1): the rank-up on the post screen: the old badge flips into the new one with a flash and a few sparks, about 1.5 s, tap to skip.
+   A rank down swaps quietly. The fanfare only with sound on. ---- */
+function rkUpAnim(k0,k1){const w=$('post')&&$('post').querySelector('.rkpost .rkbw');if(!w)return;
+ w.innerHTML=`<span class="rkflip"><span class="rkf0">${rkBadgeK(k0,96)}</span><span class="rkf1">${rkBadgeK(k1,96,{big:1,shine:1,ribbon:1})}</span></span><i class="rkflash"></i>${'<i class="rkspk"></i>'.repeat(8)}`;
+ w.classList.add('rkanim');const done=()=>{w.classList.remove('rkanim');w.classList.add('rkdone')};const t=setTimeout(done,1500);
+ w.addEventListener('click',()=>{clearTimeout(t);done()},{once:true});try{sfx('td')}catch(e){}}
+{const p0=endGameShow;endGameShow=function(d){const out=p0.apply(this,arguments);try{if(G&&G.rk&&G.rkDone){const a=G.rkDone,b=$('post')&&$('post').querySelector('.rkpost .rkbdg');
+ if(b){const w=document.createElement('span');w.className='rkbw';b.replaceWith(w);
+  if(a.up)rkUpAnim(rkKey(a.r0),rkKey(a.r1));else w.innerHTML=rkBadgeK(rkKey(a.r1),a.pl?96:64,{big:1,shine:1,ribbon:a.pl?1:0})}}}catch(e){}return out}}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKB,rkHomeBtn,rkBadgeK,rkKey,rkHelm,rkProg,rkPeak,rkUpAnim,rkStakes})}catch(e){}})}catch(e){}
+/* v5.20 (#271 3): THE FRIENDS SCREEN in the stadium look (the canvas: FRIENDS iPad, phone sideways, phone upright, signed out, no friends yet).
+   Top bar: FRIENDS, RANKED, HOME at the top right. A profile card (badge, nickname, rank and rating, your place, the friend code big with SHARE CODE,
+   the add box, Change nickname), WAITING FOR YOU (invites JOIN / NO, requests ACCEPT / DECLINE, a red dot and a count), the LEADERBOARD
+   (gold / silver / bronze places, badge, nickname, rank and rating in the rank's colour, PLAY / INVITED YOU · JOIN / YOU, Edit list).
+   Not built yet, so no slot: NEWS, streaks (#263) and today's stars (#264). Every data-fd action and field id is the same as before (fd.js runs them). */
+const fdCodeFmt=c=>{c=String(c||'');return c.length===6?c.slice(0,3)+' '+c.slice(3):c};
+const fdOrd=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
+const fdRankLine=(g,r)=>g?`${hmEsc(rkRankName(r))} · ${r}`:'Not placed yet';
+fdRow=function(r,i){const mine=r.mine,k=r.g?rkKey(r.r):0,col=RKB.R[k];
+ const iv=mine?null:fdInvFrom(r.uid);   /* A1: a friend who invited me shows JOIN, never PLAY */
+ const act=mine?'<span class="fdyou">YOU</span>':iv&&!FD.edit?`<button class="btn xs" data-fd="join" data-room="${hmEsc(iv.room)}" data-id="${hmEsc(iv.id)}">INVITED YOU · JOIN</button>`:FD.edit?(FD.rm===r.uid?`<button class="btn xs dax" data-fd="rm2" data-u="${hmEsc(r.uid)}">YES, REMOVE</button>`:`<button class="btn xs alt" data-fd="rm" data-u="${hmEsc(r.uid)}">REMOVE</button>`):`<button class="btn xs" data-fd="play" data-u="${hmEsc(r.uid)}">PLAY</button>`;
+ const helm=mine&&typeof rtHelm==='function'?rtHelm(34):r.tm&&typeof rtHelmOf==='function'?rtHelmOf(r.tm,34):'';
+ return`<li class="fdr${mine?' fdme':''}" style="--rkh:${col[2]};--rkd:${col[3]}"><span class="fdn fdp${i<3?i+1:''}">${i+1}</span>${rkBadgeK(k,40)}${helm}<span class="fdt"><b>${hmEsc(r.nick)}</b><small class="rknm">${fdRankLine(r.g,r.r)}</small></span>${act}</li>`};
+fdHtml=function(){const st=FD.st,msg=FD.msg?`<div class="rkmsg fdmsg" role="status">${hmEsc(FD.msg)}</div>`:'';let body='',cls='';
+ const top=`<div class="rktop"><h1 class="mh">FRIENDS</h1><span class="rkfill"></span><button class="btn alt rktb" data-fd="rk">RANKED</button><button class="btn alt rktb rkhome" data-fd="home">HOME</button></div>`;
+ if(FD.busy&&!FD.list&&st!=='nick')body=`<section class="rkc fdone"><p class="rksub">Loading...</p></section>`;
+ else if(st==='out'){cls=' fdout';body=`<section class="rkc fdpitch"><div class="fdbig">Play your friends. See their ranks.</div><p class="rksub">Friends need a Google sign-in so your rank, code and invites follow you to any phone. Ranked still works without one: your rating stays on this phone.</p>${acOk()?'<div class="row"><button class="btn nock acb" data-ac="in">SIGN IN WITH GOOGLE</button></div><span class="ac13">You must be 13 or older to sign in.</span>':''}</section>
+  <section class="rkc fdwhy"><div class="fdwi">${rkBadgeK(6,44)}<div><b>A leaderboard of your friends</b><small>Ranks and ratings</small></div></div><div class="fdwi">${rkHelm({sh:'#7a1420',st:'#3a0810',lg:'#f2c230'},44)}<div><b>Invite a friend to play</b><small>Live games, phone to phone</small></div></div></section>`}   /* v5.17 (#253 4): written by hand so Google keeps its capital; (#254 6) the age line is a small footnote */
+ else if(st==='soon')body=`<section class="rkc fdone"><p class="fdsoon">Friends are coming soon.</p><p class="rksub">Ranked works as always: your rating is kept on this phone.</p></section>`;
+ else if(st==='net')body=`<section class="rkc fdone"><p class="rksub">Needs internet. Friends come back when you are online.</p><div class="row"><button class="btn alt" data-fd="retry">TRY AGAIN</button></div></section>`;
+ else if(st==='nick'||FD.nick){const re=st!=='nick';body=`<section class="rkc fdone"><div class="rklab">${re?'CHANGE NICKNAME':'PICK A NICKNAME'}</div><p class="rksub">Your friends see this name, your rank and your rating. Never your e-mail.</p>
+  <div class="row"><input id="fdnk" aria-label="Nickname" maxlength="12" autocomplete="off" spellcheck="false" value="${hmEsc(re&&FD.me?FD.me.nick:'')}" placeholder="NICKNAME"><button class="btn" data-fd="nk">SAVE</button>${re?'<button class="btn alt" data-fd="nk0">CANCEL</button>':''}</div><p class="rksub">3 to 12 letters, numbers and spaces.</p></section>`}
+ else if(st==='ok'&&FD.me){const me=FD.me,r=me.g?me.r:null,k=rkKey(r),col=RKB.R[k],ls=FD.list||[],n=ls.length,pos=ls.findIndex(x=>x.mine)+1;
+  const add=FD.look?`<div class="fdlook"><div>Send a friend request to <b>${hmEsc(FD.look.n)}</b>?</div><div class="row"><button class="btn" data-fd="send">SEND REQUEST</button><button class="btn alt" data-fd="look0">CANCEL</button></div></div>`
+   :`<div class="fdadd"><label for="fdin" class="rklab">ADD A FRIEND</label><input id="fdin" aria-label="Friend code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" spellcheck="false" placeholder="6-digit code" value="${hmEsc(String(FD.add||'').replace(/[^0-9]/g,'').slice(0,6))}"><button class="btn alt" data-fd="add">ADD</button></div>`;
+  const prof=`<section class="rkc fdprof"><div class="fdme1" style="--rkh:${col[2]};--rkd:${col[3]}">${rkBadgeK(k,64,{shine:1})}<div class="fdtt"><b>${hmEsc(me.nick)}</b><small class="rknm">${fdRankLine(me.g,r)}</small><small>${n>1&&pos?fdOrd(pos)+' of '+n+' friends':me.g?'':'<button type="button" class="rklink" data-fd="rk">Play your placement game</button>'}</small><button type="button" class="rklink" data-fd="nkc">Change nickname</button></div></div>
+   <div class="fdcodew"><div><div class="rklab">YOUR FRIEND CODE</div><div class="fdcode" aria-label="Your friend code ${hmEsc(me.code)}">${hmEsc(fdCodeFmt(me.code))}</div></div><button class="btn alt" data-fd="share">SHARE CODE</button></div>
+   ${add}</section>`;
+  const iv=fdInvList(),rq=FD.reqs||[],wn=iv.length+rq.length;
+  const wait=wn?`<section class="rkc fdwait"><div class="rklab"><i class="fddot2"></i>WAITING FOR YOU · ${wn}</div><ul class="fdl">${iv.map(v=>`<li class="fdr"><span class="fdt"><b>${hmEsc(v.n)}</b><small>wants to play</small></span><button class="btn xs" data-fd="join" data-room="${hmEsc(v.room)}" data-id="${hmEsc(v.id)}">JOIN</button><button class="btn xs alt" data-fd="nope" data-id="${hmEsc(v.id)}">NO</button></li>`).join('')}
+    ${rq.length?`<li class="fdrqh">REQUESTS</li>`:''}${rq.map(q=>{const nw=FD.rqNew[q.uid]&&Date.now()-FD.rqNew[q.uid]<90000;return`<li class="fdr${nw?' fdnew':''}"><span class="fdt"><b>${hmEsc(q.n)}</b><small>friend request</small></span><button class="btn xs" data-fd="acc" data-u="${hmEsc(q.uid)}">ACCEPT</button><button class="btn xs alt" data-fd="dec" data-u="${hmEsc(q.uid)}">DECLINE</button></li>`}).join('')}</ul></section>`:'';
+  const out=FD.out.length?`<p class="rksub">Waiting for ${FD.out.map(q=>hmEsc(q.n)).join(', ')} to accept.</p>`:'';
+  let lst;
+  if(n<2){cls=' fdempty';lst=`<section class="rkc fdnone"><div class="fdw3">${[3,5,7].map(i=>rkBadgeK(i,48)).join('')}</div><div class="fdbig">No friends yet</div><p class="rksub">Send your code to a friend. When they add it, you'll see each other's rank here and can invite each other to play.</p>${out}</section>`}
+  else lst=`<section class="rkc fdlb"><div class="rklab">LEADERBOARD</div><ol class="fdl">${ls.map(fdRow).join('')}</ol>${out}<button type="button" class="rklink" data-fd="edit">${FD.edit?'Done':'Edit list'}</button></section>`;
+  body=`<div class="fdcol">${prof}${wait}</div>${lst}`}
+ return`<div class="rks fds${cls}">${top}${msg}<div class="rkg">${body}</div></div>`};
+/* v5.21 (#271 4): MY RANKED TEAM. Looks only: both teams stay rated 5 and nothing here changes play.
+   The team: name (16 characters, RANDOM), two colours, the uniform (HOME / AWAY / WHITE from the LOOK wardrobe builder, czWd), helmet stripes, gold trim,
+   gold facemask, a helmet logo, the field (turf, midfield, end zones: the FIELD LOOK pictures), and the rank badge as a helmet decal and/or a sleeve patch.
+   Unlocks go by the PEAK rank (rkPeak), so a later drop takes nothing away: START (name, colours, uniform, 6 logos, the helmet badge),
+   GOLD (stripes, 3 logos, the sleeve patch), DIAMOND (the field patterns and end zone art, 2 logos), HALL OF FAME (gold trim, gold facemask, the crest).
+   Stored on the phone (pixelPigskin.rkTeam) and, signed in, in the cloud profile (tm) so friends draw it. Shows in ranked games, on RANKED, on FRIENDS
+   and in online games started from FRIENDS (the friend's phone gets it as the room's team). */
+const RT_KEY='pixelPigskin.rkTeam';
+const RT_TIER=[[0,'START'],[4,'GOLD'],[7,'DIAMOND'],[10,'HALL OF FAME']];   /* rank keys (rkKey): GOLD 4, DIAMOND 7, HALL OF FAME 10 */
+/* the 12 helmet logos, drawn as paths around (0,0), radius about 10; need = the rank key that unlocks it */
+const RT_LOGOS=[['M','Letter',0],['star','Star',0],['ball','Ball',0],['dia','Diamond',0],['plus','Plus',0],['peak','Peak',0],
+ ['bolt','Bolt',4],['spark','Spark',4],['shield','Shield',4],['burst','Burst',7],['crown','Crown',7],['crest','Crest',10]];
+const RT_MID=[['NONE',0],['PANTHER',7],['MONOGRAM',7],['STAR',0],['SHIELD',7]],RT_EZ=[['STRIPES',0],['SOLID',0],['SLASHES',7],['CHEVRONS',7],['CHECKER',7],['DIAMONDS',7]];
+const RT_BD=[['HELMET',0],['SLEEVE',4],['BOTH',4],['OFF',0]];
+const RT_HEX=/^#[0-9a-f]{6}$/;
+const RTE={tab:'col',fr:0};
+function rtFix(o){o=o&&typeof o==='object'?o:{};const n=v=>Number.isInteger(v)?v:0,b=v=>v===true;
+ return{n:rtNameFix(o.n)||'',c:RT_HEX.test(o.c)?o.c:'#7a1522',d:RT_HEX.test(o.d)?o.d:'#ffc324',u:clamp(n(o.u),0,2),lg:clamp(n(o.lg),0,RT_LOGOS.length-1),st:b(o.st),gt:b(o.gt),fm:b(o.fm),
+  fl:clamp(n(o.fl),0,1),mid:clamp(Number.isInteger(o.mid)?o.mid:3,0,4),ez:clamp(n(o.ez),0,5),bd:clamp(n(o.bd),0,3)}}
+const rtNameFix=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9 ']/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+function rtNameWhy(t){const n=rtNameFix(t);if(n.length<3)return'3 to 16 letters, numbers, spaces and \'.';const q=n.toLowerCase().replace(/[ ']/g,'');if(FD_BAD.some(w=>q.includes(w)))return'Pick a different name.';return''}
+function rtGet(){try{const o=JSON.parse(lsGet(RT_KEY)||'null');if(o&&o.v===1)return Object.assign(rtFix(o),{set:1})}catch(e){}return rtFix({n:rtDefName()})}
+function rtSet(t){const o=Object.assign(rtFix(t),{v:1});try{lsSet(RT_KEY,JSON.stringify(o))}catch(e){}rtCloudSoon()}
+const rtOn=()=>{try{return!!lsGet(RT_KEY)}catch(e){return false}};
+function rtDefName(){try{const n=FD.me&&FD.me.nick;if(n)return rtNameFix(n.split(' ')[0]+"'S "+'MAULERS')}catch(e){}return'MY RANKED TEAM'}
+function rtRandName(){let n,g=0;do{n=rtNameFix(pick(LG_CITY)+' '+pick(LG_MASC))}while(n.length>16&&g++<200);return n}
+/* what the peak rank unlocks */
+const rtKey=()=>{const p=rkPeak();return p==null?0:rkKey(p)};
+const rtOpen=need=>rtKey()>=need;
+const rtTierName=need=>(RT_TIER.find(x=>x[0]===need)||[0,''])[1];
+/* the uniform: the LOOK wardrobe for the two colours, the picked style, then stripes, gold trim and the gold facemask */
+function rtUni(t){t=t||rtGet();const tm={name:t.n,col:{c:t.c,d:t.d}};let u;try{const w=czWd(tm),N=czN(w),i=Math.min(t.u,N-1);u=JSON.parse(JSON.stringify(czUniK(tm,i)))}catch(e){u=defaultUni(tm.col)}
+ const k=rtKeyOf(t),G='#f2c230';if(!(t.st&&k>=4))u.helmet.stripe=u.helmet.shell;
+ if(t.gt&&k>=10){u.jersey.trim=G;u.pants.stripe=G;u.socks.stripe=G;if(t.st)u.helmet.stripe=G}if(t.fm&&k>=10)u.helmet.mask=G;
+ u.gloves=u.gloves||'#f4f4f8';u.shoes=u.shoes||'#16161c';u.outline=u.outline||'#0b0b12';return u}
+const rtKeyOf=t=>t&&t.pk!=null?rkKey(t.pk):rtKey();   /* a friend's team carries their own peak */
+/* a logo as SVG at (x,y), r = radius */
+function rtLogo(i,x,y,r,c,t){const s=r/10,k=(RT_LOGOS[i]||RT_LOGOS[0])[0],tr=`transform="translate(${x} ${y}) scale(${s})"`;
+ const P={star:'M0 -10 L2.9 -3.1 L9.5 -3.1 L4.3 1.2 L5.9 8.1 L0 4.2 L-5.9 8.1 L-4.3 1.2 L-9.5 -3.1 L-2.9 -3.1 Z',dia:'M0 -10 L8 0 L0 10 L-8 0 Z',plus:'M-3 -10 H3 V-3 H10 V3 H3 V10 H-3 V3 H-10 V-3 H-3 Z',peak:'M-10 8 L0 -9 L10 8 Z',
+  bolt:'M2 -10 L-7 2 H-1 L-3 10 L7 -3 H1 Z',spark:'M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z',shield:'M0 -10 L8 -7 V0 C8 5 4 8 0 10 C-4 8 -8 5 -8 0 V-7 Z',
+  burst:'M0 -10 L2 -4 L7 -7 L4 -2 L10 0 L4 2 L7 7 L2 4 L0 10 L-2 4 L-7 7 L-4 2 L-10 0 L-4 -2 L-7 -7 L-2 -4 Z',crown:'M-9 6 L-10 -6 L-5 -1 L0 -9 L5 -1 L10 -6 L9 6 Z'};
+ if(k==='M'){const L=String((t&&t.n)||'M').replace(/[^A-Z0-9]/g,'')[0]||'M';return`<text ${tr} x="0" y="5" text-anchor="middle" style="font:bold 15px 'Atk',sans-serif!important" fill="${c}">${L}</text>`}
+ if(k==='ball')return`<g ${tr}><ellipse cx="0" cy="0" rx="10" ry="6.5" fill="${c}" transform="rotate(-25)"/><path d="M-4 2 L4 -2 M-2 -1.5 L-1 1.5 M1 -2.5 L2 .5" stroke="#000" stroke-opacity=".45" stroke-width="1.4" fill="none"/></g>`;
+ if(k==='crest')return`<g ${tr}><circle r="10" fill="#f2c230" stroke="#7d5a05" stroke-width="1.5"/><polygon points="0,-7 6,-2 4,6 -4,6 -6,-2" fill="#e33333" stroke="#6e0f0f" stroke-width="1"/></g>`;
+ return`<path ${tr} d="${P[k]}" fill="${c}"/>`}
+/* the helmet (rkHelm's shape) with the logo and the rank badge decal; px wide; t = a team (default mine) */
+function rtHelmSvg(t,px,o){o=o||{};const u=rtUni(t),k=rtKeyOf(t),bd=t.bd,decal=(bd===0||bd===2)&&!o.nob,lab=o.lab||((t.n||'Team')+' helmet');
+ const badge=decal?(()=>{const sv=rkBadgeK(o.bk!=null?o.bk:k,22,{label:false});return sv.replace('<svg ',`<svg x="14" y="30" `)})():'';
+ return`<svg class="rkhelm rthelm" width="${px}" height="${Math.round(px*.83)}" viewBox="0 0 96 80"${o.flip?' style="transform:scaleX(-1)"':''} role="img" aria-label="${hmEsc(lab)}"><path d="M10 52 C6 24 28 6 52 8 C74 10 88 26 86 46 L70 46 L66 58 L30 60 L22 54 Z" fill="${u.helmet.shell}" stroke="#0b0b12" stroke-width="3"/>${u.helmet.stripe!==u.helmet.shell?`<path d="M34 10 C44 16 48 34 44 58" fill="none" stroke="${u.helmet.stripe}" stroke-width="7"/>`:''}<path d="M70 40 H92 M70 50 H92 M84 36 V56" fill="none" stroke="${u.helmet.mask}" stroke-width="5"/>${rtLogo(t.lg,60,30,10,u.helmet.logo===u.helmet.shell?t.d:u.helmet.logo,t)}${badge}</svg>`}
+/* used by rkl.js (RANKED) and fdl.js (FRIENDS) */
+function rtHelm(px){return rtHelmSvg(rtGet(),px,{lab:'My ranked team helmet'})}
+function rtHelmOf(tm,px){try{if(!tm||typeof tm!=='object')return'';const t=rtFix(tm);if(!t.n)return'';t.pk=Number.isInteger(tm.pk)?tm.pk:null;return rtHelmSvg(t,px,{lab:t.n+' helmet'})}catch(e){return''}}
+function rtBtn(){return`<button class="btn alt rktb" data-rt="open">MY TEAM</button>`}
+function rtLine(){return`<div class="rkplas">You play as <b>${hmEsc(rtGet().n)}</b></div>`}
+/* ---- the editor (overlay rt): BACK to RANKED, HOME top right; the preview and the name on the left, the tabs on the right ---- */
+const RT_TABS=[['col','COLORS'],['uni','UNIFORM'],['logo','LOGO'],['fld','FIELD'],['bd','RANK BADGE']];
+const rtLock=need=>`<span class="rtlk"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><rect x="1" y="6" width="10" height="8" rx="1" fill="currentColor"/><path d="M3 6 V4 C3 0 9 0 9 4 V6" fill="none" stroke="currentColor" stroke-width="2"/></svg>${rtTierName(need)}</span>`;
+function rtChoice(att,i,label,on,need,inner){const ok=rtOpen(need);return`<button type="button" class="rtch${on?' on':''}${ok?'':' rtlkd'}" data-${att}="${i}" aria-pressed="${on}"${ok?'':` aria-disabled="true" aria-label="${hmEsc(label)}, unlocks at ${rtTierName(need)}"`}>${inner||''}<span>${hmEsc(label)}</span>${ok?'':rtLock(need)}</button>`}
+function rtTabHtml(t){const k=rtKey();
+ if(RTE.tab==='col'){const sw=(p,cur)=>`<div class="rtsw">${CZ_PAL.map(c=>`<button type="button" class="rtc${c===cur?' on':''}" data-rtc="${p}${c}" style="background:${c}" aria-label="${p==='c'?'Primary':'Secondary'} color ${c}" aria-pressed="${c===cur}"></button>`).join('')}</div>`;
+  return`<div class="rklab">PRIMARY</div>${sw('c',t.c)}<div class="rklab">SECONDARY</div>${sw('d',t.d)}<button type="button" class="rklink" data-rt="rcol">Random colors</button>`}
+ if(RTE.tab==='uni'){const tm={name:t.n,col:{c:t.c,d:t.d}};let un=[];try{un=czUnis(czWd(tm)).filter(x=>x.built).slice(0,3)}catch(e){un=[{i:0,n:'HOME'},{i:1,n:'AWAY'}]}
+  return`<div class="rkgrid">${un.map(x=>{const u=rtUni(Object.assign({},t,{u:x.i}));return rtChoice('rtu',x.i,x.n,t.u===x.i,0,`<i class="rtuj" style="background:${u.jersey.main};border-color:${u.jersey.trim}"></i>`)}).join('')}</div>
+   <div class="rkgrid">${rtChoice('rtx','st','Helmet stripes',t.st,4)}${rtChoice('rtx','gt','Gold trim',t.gt,10)}${rtChoice('rtx','fm','Gold facemask',t.fm,10)}</div>`}
+ if(RTE.tab==='logo')return`<div class="rkgrid rtlogos">${RT_LOGOS.map((l,i)=>rtChoice('rtl',i,l[1],t.lg===i,l[2],rtOpen(l[2])?`<svg width="30" height="30" viewBox="-12 -12 24 24" aria-hidden="true">${rtLogo(i,0,0,10,'currentColor',t)}</svg>`:'')).join('')}</div>`;
+ if(RTE.tab==='fld')return`<div class="rklab">TURF</div><div class="rkgrid">${['CLEAN','WORN'].map((n,i)=>rtChoice('rtf',i,n,t.fl===i,0)).join('')}</div>
+  <div class="rklab">MIDFIELD</div><div class="rkgrid">${RT_MID.map((m,i)=>rtChoice('rtm',i,m[0],t.mid===i,m[1])).join('')}</div>
+  <div class="rklab">END ZONES</div><div class="rkgrid">${RT_EZ.map((m,i)=>rtChoice('rte',i,m[0],t.ez===i,m[1])).join('')}</div><p class="rksub">Your end zones carry your team name and colors.</p>`;
+ return`<div class="rkgrid">${RT_BD.map((m,i)=>rtChoice('rtb',i,m[0],t.bd===i,m[1])).join('')}</div><p class="rksub">Your current rank's badge, on the helmet, the sleeve or both.</p>`}
+function rtHtml(msg){const t=rtGet(),k=rtKey(),u=rtUni(t),sleeve=(t.bd===1||t.bd===2)&&k>=4;
+ const tiers=RT_TIER.map(([need,name],i)=>`<div class="rttier${k>=need?' on':''}">${rkBadgeK(need===0?1:need,26)}<span><b>${name}</b><small>${['Name, colors, uniform, 6 logos, helmet badge','Stripes, 3 logos, sleeve patch','Field patterns, end zones, 2 logos','Gold trim, gold facemask, crest'][i]}</small></span></div>`).join('');
+ return`<div class="rks rts"><div class="rktop"><button class="btn alt rktb" data-rt="back">BACK</button><h1 class="mh">MY RANKED TEAM</h1><span class="rkfill"></span><button class="btn alt rktb rkhome" data-rt="home">HOME</button></div>
+ ${msg?`<div class="rkmsg" role="status">${hmEsc(msg)}</div>`:''}
+ <div class="rkg"><section class="rkc rtprev"><div class="rtpv">${rtHelmSvg(t,96)}<div class="rtjer" aria-hidden="true"><i style="background:${u.jersey.main};border-color:${u.jersey.trim};color:${u.jersey.number}">${String((FD.me&&FD.me.nick)||'1').length%9+1}</i>${sleeve?`<span class="rtslv">${rkBadgeK(k,20)}</span>`:''}</div></div>
+   <label class="rklab" for="rtnm">TEAM NAME</label><div class="rtname"><input id="rtnm" maxlength="16" autocomplete="off" spellcheck="false" value="${hmEsc(t.n)}" aria-label="Team name"><button class="btn alt" data-rt="rname">RANDOM</button></div>
+   <p class="rksub">Looks only: both teams are still rated 5.</p></section>
+  <section class="rkc rttabs"><div class="rttb" role="tablist">${RT_TABS.map(([id,n])=>`<button type="button" class="btn xs ${RTE.tab===id?'sel':'alt'}" role="tab" aria-selected="${RTE.tab===id}" data-rtt="${id}">${n}</button>`).join('')}</div>
+   <div class="rtbody" role="tabpanel">${rtTabHtml(t)}</div>
+   <div class="rklab">UNLOCKS AS YOU CLIMB</div><div class="rttiers">${tiers}</div></section></div></div>`}
+function rtDraw(msg){const e=scrOvMake('rt');const f=document.activeElement&&document.activeElement.id;e.innerHTML=rtHtml(msg);if(f){const x=document.getElementById(f);if(x)try{x.focus({preventScroll:true})}catch(y){}}return e}
+function rtOpenEd(){try{ttlHide()}catch(x){}try{scrOvHide('rk')}catch(x){}rtDraw();scrOvShow('rt');const b=$('rt').querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}
+function rtNameSave(){const v=$('rtnm');if(!v)return true;const n=rtNameFix(v.value),why=rtNameWhy(n);if(why){rtDraw(why);return false}const t=rtGet();if(n!==t.n||!t.set){t.n=n;rtSet(t)}return true}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rt],[data-rtt],[data-rtc],[data-rtu],[data-rtx],[data-rtl],[data-rtf],[data-rtm],[data-rte],[data-rtb]');if(!b)return;
+ if(b.classList.contains('rtlkd'))return;   /* a locked item can't be picked */
+ const d=b.dataset,t=rtGet();
+ if(d.rt==='open'){try{if(G&&G.rk&&G.rkDone&&UI.scr==='post')rkLand()}catch(x){}rtOpenEd();return}   /* from the post screen: land first (the sandbox goes, as RANKED does) */
+ if(d.rt==='back'){if(!rtNameSave())return;scrOvHide('rt');rkOpen();return}
+ if(d.rt==='home'){if(!rtNameSave())return;scrOvHide('rt');show('menu');ttlShow(true);return}
+ if(!rtNameSave())return;const t2=rtGet();
+ if(d.rt==='rname')t2.n=rtRandName();
+ else if(d.rt==='rcol'){t2.c=pick(CZ_PAL);let g=0;do{t2.d=pick(CZ_PAL)}while(cRat(t2.c,t2.d)<2.5&&g++<50)}
+ else if(d.rtt){RTE.tab=d.rtt;rtDraw();return}
+ else if(d.rtc)t2[d.rtc[0]]=d.rtc.slice(1);
+ else if(d.rtu!=null)t2.u=+d.rtu;else if(d.rtx)t2[d.rtx]=!t2[d.rtx];else if(d.rtl!=null)t2.lg=+d.rtl;else if(d.rtf!=null)t2.fl=+d.rtf;else if(d.rtm!=null)t2.mid=+d.rtm;else if(d.rte!=null)t2.ez=+d.rte;else if(d.rtb!=null)t2.bd=+d.rtb;
+ else return;rtSet(t2);rtDraw()}catch(x){}});
+/* ---- in a ranked game: my side is the ranked team (name, colours, uniform) and the field is its field ---- */
+{const g0=startGame;startGame=function(){try{if(RKD.arm&&S&&S.sbx&&S.lg){const t=rtGet(),u=rtUni(t);S.lg=Object.assign({},S.lg,{teams:S.lg.teams.slice()});const L=S.lg;const me=L.teams[L.me]=Object.assign({},L.teams[L.me]);   /* a copy: the quick-play league the sandbox came from keeps its team */
+  me.name=t.n;me.col={c:t.c,d:t.d};me.uni=null;me.wd={helmet:[u.helmet],jersey:[u.jersey],pants:[u.pants],socks:[u.socks],sel:{helmet:0,jersey:0,pants:0,socks:0},gloves:u.gloves,shoes:u.shoes};S.name=t.n;
+  try{const o=EXH&&EXH.o;if(o&&jClose(u.jersey.main,(o.uni||defaultUni(o.col,true)).jersey.main)<XQ_DE){const w=whiteLook(o,o.uni||defaultUni(o.col,true),o.col);if(w)o.uni=w}}catch(e){}}}catch(e){}
+ return g0.apply(this,arguments)}}
+{const f0=flGet,m0=flMidGet,z0=flEzGet,inRk=()=>{try{return!!(G&&G.rk&&rtOn())}catch(e){return false}};
+ flGet=function(){return inRk()?rtGet().fl:f0()};flMidGet=function(){if(!inRk())return m0();const t=rtGet();return rtOpen(RT_MID[t.mid][1])?t.mid:3};flEzGet=function(){if(!inRk())return z0();const t=rtGet();return rtOpen(RT_EZ[t.ez][1])?t.ez:0}}
+/* ---- an online game started from FRIENDS: my side is the ranked team, so the friend's phone draws it ---- */
+{const i0=fdInvite;fdInvite=function(){RTE.fr=1;return i0.apply(this,arguments)}}
+{const j0=fdJoin;fdJoin=function(){RTE.fr=1;return j0.apply(this,arguments)}}
+{const m0=olMe;olMe=function(){if(RTE.fr&&rtOn()){const t=rtGet(),c=olCol({c:t.c,d:t.d});return{n:olNm(t.n),c,u:olUni(rtUni(t),c)}}return m0.apply(this,arguments)}}
+{const x0=olExit;olExit=function(){RTE.fr=0;return x0.apply(this,arguments)}}
+/* ---- the cloud profile carries the team (tm) and the peak (pk), so it follows the account and friends can draw it ---- */
+let RT_CT=0;function rtCloudSoon(){clearTimeout(RT_CT);RT_CT=setTimeout(()=>{rtCloud().catch(()=>{})},1500)}
+function rtCloudOf(){if(!rtOn())return null;const t=rtGet();return{n:t.n,c:t.c,d:t.d,u:t.u,lg:t.lg,st:t.st,gt:t.gt,fm:t.fm,fl:t.fl,mid:t.mid,ez:t.ez,bd:t.bd}}
+async function rtCloud(){if(!acEmail()||!FD.me)return;const c=await fdConn(),tm=rtCloudOf(),pk=rkPeak();if(!tm)return;
+ await c.ad.update('profiles/'+c.uid,{tm,pk:pk==null?0:pk,t:Date.now()});FD.me.tm=tm;FD.me.pk=pk}
+/* every profile write keeps tm and pk (fdSync / fdCreate / fdRename write the whole profile) */
+{const s0=fdSync;fdSync=async function(c){const p=await s0.apply(this,arguments);try{if(p&&!rtOn()&&p.tm&&typeof p.tm==='object'){rtSet(p.tm)}
+  else if(p&&rtOn()&&JSON.stringify(p.tm||null)!==JSON.stringify(rtCloudOf())){rtCloudSoon()}}catch(e){}return p}}   /* a new phone takes the team from the account */
+/* the post screen after the placement game: a one-time "Make it yours" */
+{const p0=endGameShow;endGameShow=function(d){const out=p0.apply(this,arguments);try{if(G&&G.rk&&G.rkDone&&G.rkDone.pl&&!rtOn()){const r=$('post')&&$('post').querySelector('.row');
+ if(r)r.insertAdjacentHTML('afterbegin','<button class="btn alt" data-rt="open">MAKE IT YOURS: NAME YOUR TEAM</button>')}}catch(e){}return out}}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RTE,rtCloud,rtGet,rtSet,rtFix,rtUni,rtOn,rtKey,rtOpenEd,rtHelmSvg,rtCloudOf,rtNameWhy,rtLogo,RT_LOGOS,olMeNow:()=>olMe()})}catch(e){}})}catch(e){}
 /* ---------- v2.06 UI step 6 part A: the game screen's DOM parts ----------
    BANNER (#gh): team chips and scores, the clock box with a green dot (running) or hollow square (stopped), PAUSE, down and distance. ghUpdate() copies the state the old canvas HUD drew, once a frame, and touches the DOM only when a value changed.
    CORNER BUTTON (#bPlay): PLAYS before the snap (and after a touchdown), JUKE while a runner has the ball, BULLET ON/OFF while a pass is being aimed. It sits in the lower corner BEHIND THE BALL: the offense drives left (FLIP) = lower right, drives right = lower left. The side is chosen when a pre-snap starts (updCtl) and does not change during the play.
