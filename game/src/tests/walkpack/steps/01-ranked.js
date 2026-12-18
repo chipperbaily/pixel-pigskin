@@ -1,9 +1,9 @@
-// RANKED (v5.14-v5.23): placement, the +9 win by 1 at 270, the career line, a forfeit at placement, nothing outside ranked changes.
+// RANKED (v5.14-v5.23): placement, the +18 win by 1 at 270 (#286, v5.25), the career line, a forfeit at placement, nothing outside ranked changes.
 localStorage.removeItem('pixelPigskin.ranked');pp.RKD.st=null;
 const keep=()=>Object.keys(localStorage).filter(k=>!/ranked|rkTeam|daily|rkq|fdCache/.test(k)).sort().map(k=>k+'='+localStorage.getItem(k)).join('|');
 const before=keep();
 const a=pp.rkApply(24,10);ok(a.pl&&pp.rkLoad().r===270,'placement 24-10 lands at '+pp.rkLoad().r+' (want 270)');
-const b=pp.rkApply(14,13);ok(b.r1-b.r0===9,'a win by 1 at 270: '+(b.r1-b.r0)+' (want +9)');
+const b=pp.rkApply(14,13);ok(b.r1-b.r0===pp.rkDelta(270,14,13)&&b.r1-b.r0===18,'a win by 1 at 270: '+(b.r1-b.r0)+' (want +18, the #286 table)');
 const st=pp.rkLoad();ok(st.cw===2&&st.cl===0&&st.ws===2,'career after two wins: '+st.cw+'-'+st.cl+', streak W'+st.ws);
 ok(keep()===before,'nothing outside ranked changed (credits, leagues, settings)');
 pp.rkOpen();await W(200);const t=document.querySelector('#rk')?document.querySelector('#rk').innerText:'';

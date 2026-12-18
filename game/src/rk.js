@@ -58,7 +58,9 @@ function rkGo(){const st=rkLoad();if(rkSaved())return;   /* one ranked game at a
  try{scrOvHide('rk');ttlHide();xhGo(true)}finally{RKD.arm=null;Object.assign(XH,sv)}}
 {const g0=startGame;startGame=function(){const rk=RKD.arm;
  if(rk&&S&&S.sbx){S.r={qb:5,wr:5,rb:5,ol:5,def:5,k:5};delete S.ro;S.id=RK_ID;S.diff=rk.lv;S.dd=0;S.qLen=90;
-  if(EXH&&EXH.o){EXH.o.off=5+rk.boost;EXH.o.def=5+rk.boost}}
+  if(EXH&&EXH.o){EXH.o.off=5+rk.boost;EXH.o.def=5+rk.boost}
+  /* v5.28 (#299): a real coin toss in RANKED (an exhibition always gave the player the opening kick); the other team receives the 2nd half (secondHalf reads G.first), RESUME keeps G.first (gs.js) */
+  if(EXH&&!(EXH.first==='me'||EXH.first==='opp'))EXH.first=window.__RKFIRST==='me'||window.__RKFIRST==='opp'?window.__RKFIRST:Math.random()<.5?'me':'opp'}   /* window.__RKFIRST: tests only */
  const out=g0.apply(this,arguments);
  if(rk&&G&&S&&S.id===RK_ID){G.rk=rk;G.label='RANKED';try{lsSet(RKS_KEY,JSON.stringify({v:1,S,rk}))}catch(e){}}
  return out}}

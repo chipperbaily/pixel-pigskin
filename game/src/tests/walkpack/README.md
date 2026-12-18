@@ -67,14 +67,12 @@ ok(JSON.stringify(pp.dlMake(20261218))===JSON.stringify(pp.dlMake(20261218)),'th
 
 ## Not in the pack yet (do by hand or add a step)
 These were in the walk-pack prompt but have no step yet:
-- BEHIND QB keeps the QB in view on a scramble.
 - The sideline throw circle matches the landing spot.
-- Steering after a scramble.
-- The playoff record line.
 - Every play card matches its play window.
 - RESUME after a reload (needs a page reload; tests/v514rk.js covers it).
-- The ranked camera default.
 
 Added in v5.27 (#292): 06-casual-suggest (no QB-path play suggested, 1,440 situations), 07-ranked-stakes (the close-win table and the RANKED stakes line), 08-ranked-ot (no ties). The signed-in two-player walk is online.py (--emu).
+
+Added in v5.28: 09-ranked-camera, 10-playoff-line, 11-behind-qb-scramble (Main's, #297; the QB scramble also covers steering), 12-ranked-coin-toss (#299).
 
 The release gate already covers the theme contrast scan (kit-sweep, theme-check).
