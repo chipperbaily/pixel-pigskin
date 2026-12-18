@@ -287,10 +287,10 @@ function olPickView(key,st0){
  G.dcStyles=null;dcAsk(st.l)}
 function olLobby(){
  const d=OL.room,host=OL.seat==='h',h=olTeam('h'),g=d.teams&&d.teams.g?olTeam('g'):null,link=olUrl()+'?room='+OL.code;
- const sw=t=>`<span style="display:inline-block;width:.9em;height:.9em;background:${t.col.c};border:.12em solid ${t.col.d};vertical-align:-.1em"></span> ${hmEsc(t.name)}`;
+ const sw=t=>`<span style="display:inline-block;width:.9em;height:.9em;background:${t.col.c};border:.12em solid ${t.col.d};vertical-align:-.1em;margin-right:.35em"></span>${hmEsc(String(t.name).toUpperCase())}`;   /* v5.26 (#291 2): team names in capitals as everywhere else, outside the sentence-case call */
  olFrame(`${olHomeBtn}<h1 class="mh">PLAY A FRIEND</h1>
  ${host?`<div class="row"><button class="btn" data-ol="share">SHARE</button></div><div class="sm ollink">${olLinkHtml(link)}</div>`:''}
- <div class="sm">${sc(`${sw(h)}${host?' (YOU)':' (HOST)'}`)}</div>${g?`<div class="sm">${sc(`${sw(g)+(host?'':' (YOU)')}`)}</div>`:''}
+ <div class="sm">${sw(h)}${host?' (you)':' (host)'}</div>${g?`<div class="sm">${sw(g)}${host?'':' (you)'}</div>`:''}
  ${host&&g?`<div class="oljn" role="status"><i style="background:${g.col.c};border-color:${g.col.d}"></i>${hmEsc(g.name)} JOINED</div>`:''}
  <div class="sm">${sc(`${hmEsc('EQUAL TEAMS - LEVEL '+((d.settings&&d.settings.lv)||5)+' - '+((d.settings&&d.settings.q)||90)+'S QUARTERS')}`)}</div>
  ${olVerHtml(d)}
@@ -310,7 +310,7 @@ function olVerHtml(d){const v=olVerState(d);if(!v)return'';
    :`<div class="row"><button class="btn" data-ol="upd">TAP TO UPDATE</button></div><div class="sm">${sc('YOUR SPOT IN THE GAME IS KEPT: AFTER THE UPDATE, TAP REJOIN.')}</div>`)}
 function olJoinView(){
  const pv=OL.pv,h=pv.d.teams.h,hc=olCol(h.c),sel=xhLeague();xhTeams(sel);
- olFrame(`${olHomeBtn}<h1 class="mh">JOIN GAME ${olFmt(pv.code)}</h1><div class="sm">${sc(`HOST: <span style="display:inline-block;width:.9em;height:.9em;background:${hc.c};border:.12em solid ${hc.d};vertical-align:-.1em"></span> ${hmEsc(olNm(h.n))}`)}</div>
+ olFrame(`${olHomeBtn}<h1 class="mh">JOIN GAME ${olFmt(pv.code)}</h1><div class="sm">${sc('HOST:')} <span style="display:inline-block;width:.9em;height:.9em;background:${hc.c};border:.12em solid ${hc.d};vertical-align:-.1em;margin-right:.35em"></span>${hmEsc(String(olNm(h.n)).toUpperCase())}</div>
  <div class="sm">${sc(`PICK YOUR TEAM (FROM THE LEAGUE ON THE QUICK PLAY SCREEN)`)}</div><div class="row"><select id="olT" style="min-width:20em;max-width:100%">${xhOpts(sel,XH.me,-1)}</select></div>
  <div class="row"><button class="btn" data-ol="joingo">JOIN THIS GAME</button><button class="btn xs alt" data-ol="back">BACK</button></div><div class="sm" id="olmsg"></div>`)}
 function olFin(why){

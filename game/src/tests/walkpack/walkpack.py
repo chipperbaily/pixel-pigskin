@@ -19,6 +19,7 @@ from playwright.async_api import async_playwright
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
 SIZES = [(844, 390), (375, 812), (1180, 820)]
 THEMES = ['dark', 'light']
@@ -145,6 +146,17 @@ async def run(args):
             for ok, m in res:
                 rep.append(f'- {"PASS" if ok else "**FAIL**"} {name}: {m}')
                 npass += ok; nfail += (not ok)
+        # 1b. v5.26 (#291): the signed-in walk, two players, when --emu gives the local emulators' ports (see README)
+        if args.emu:
+            import online
+            rep += ['', '## Signed in, two players (local emulators ' + args.emu + ')', '']
+            def okO(c, m):
+                nonlocal npass, nfail
+                rep.append(f'- {"PASS" if c else "**FAIL**"} online: {m}'); npass += bool(c); nfail += (not c)
+            try:
+                await online.walk(br, args.url, args.emu, INIT, okO)
+            except Exception as e:
+                okO(False, 'STEP ERROR ' + str(e).splitlines()[0][:160])
         rep.insert(4, f'**Steps: {npass} pass, {nfail} fail.**')
 
         # 2. the screens: every size and theme; words from the dark pass at each size
@@ -252,7 +264,7 @@ async def run(args):
         rep += [f'**Changed since the previous pack: {len(changed)}** (red outline on the sheets)', ''] + [f'- {c}' for c in changed]
     else:
         rep += ['No previous pack given (--prev), so nothing is marked changed.'] + [f'- {c}' for c in changed if 'STEP ERROR' in c]
-    rep += ['', '## Needs sign-in (not in the pack)', ''] + [f'- {x}' for x in NEEDS_SIGNIN]
+    rep += ['', '## Needs sign-in (not in the pack)' + (' (covered above by the signed-in walk)' if args.emu else ''), ''] + [f'- {x}' for x in NEEDS_SIGNIN]
     rep += ['', f'Words: see words.md. Time: {round(time.time() - t0)} s.']
     open(os.path.join(out, 'report.md'), 'w', encoding='utf-8').write('\n'.join(rep) + '\n')
     print(f'WALK PACK v{ver}: steps {npass} pass / {nfail} fail; {sum(sheets.values())} pictures; changed {len(changed)}; {round(time.time() - t0)} s -> {out}')
@@ -264,4 +276,5 @@ if __name__ == '__main__':
     ap.add_argument('--url', required=True)
     ap.add_argument('--out'); ap.add_argument('--outroot'); ap.add_argument('--prev'); ap.add_argument('--look'); ap.add_argument('--steps')
     ap.add_argument('--quick', action='store_true')
+    ap.add_argument('--emu', help='firestore:auth emulator ports (e.g. 8085:9199) for the signed-in two-player walk; the game must be on localhost')
     sys.exit(asyncio.run(run(ap.parse_args())))

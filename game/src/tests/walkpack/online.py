@@ -1,0 +1,106 @@
+# v5.26 (#291): the signed-in walk, two players, against local Firebase emulators (nothing touches the real project or a real account).
+# Needs: the emulators running (see README: emu.sh), and the game served on localhost (the game honours ?cloudemu=<firestore>:<auth> on localhost only).
+# Two fake Google users sign in through the game's own acSignIn; then: nickname, friend code, request, accept, leaderboard, invite, JOIN, start the game,
+# and SEND THIS GAME (developer switch) with the gameRecs document read back from the emulator.
+import asyncio, json, time, urllib.request
+
+SIGN = """async([sub,email,name])=>{const W=t=>new Promise(r=>setTimeout(r,t));const pp=window.__pp;try{pp.ttlShow(true)}catch(e){}pp.acWarm();
+ for(let i=0;i<60&&!(pp.ACW&&pp.ACW.s);i++)await W(250);const s0=pp.ACW.s;if(!s0)return null;
+ const F0=s0.F,cred=F0.GoogleAuthProvider.credential(JSON.stringify({sub,email,email_verified:true,name}));
+ const F=Object.assign({},F0,{signInWithPopup:(a,p)=>F0.signInWithCredential(a,cred),linkWithPopup:(u,p)=>F0.linkWithCredential(u,cred)});
+ pp.ACW.s=Object.assign({},s0,{F});pp.acSignIn();for(let i=0;i<60&&pp.ACC.busy!==false;i++)await W(250);return s0.auth.currentUser&&s0.auth.currentUser.email}"""
+FDT = "()=>{const e=document.querySelector('#fd');return e?e.innerText.replace(/\\n+/g,' | '):''}"
+BODY = "()=>document.body.innerText.replace(/\\n+/g,' | ')"
+# the online pages keep the real clock and random (sign-in tokens and room codes need them), unlike the screen pictures
+OINIT = """()=>{try{localStorage.clear()}catch(e){}const set=(k,v)=>{localStorage.setItem(k,v);localStorage.setItem(k.replace('pixelPigskin.','pixelPigskinBeta.'),v)};set('pixelPigskin.tut','1');set('pixelPigskin.fg','1');set('pixelPigskin.style','standard')}"""
+GST = "()=>{const G=window.__pp.G();return {mode:G&&G.mode,ol:!!(window.__pp.OL&&window.__pp.OL.on)}}"
+
+
+def emu_url(url, emu):
+    return url + ('&' if '?' in url else '?') + 'cloudemu=' + emu
+
+
+async def walk(br, url, emu, init, ok):
+    fs_port = emu.split(':')[0]
+    stamp = str(int(time.time() * 1000))
+    pages = {}
+    for who in ('alpha', 'bravo'):
+        c = await br.new_context(viewport={'width': 844, 'height': 390})
+        await c.add_init_script(script="(" + OINIT + ")()")
+        p = await c.new_page(); p.errs = []
+        p.on('pageerror', lambda e, p=p: p.errs.append(str(e)[:140]))
+        await p.goto(emu_url(url, emu)); await p.wait_for_function('()=>window.__pp', timeout=30000); await p.wait_for_timeout(400)
+        em = await p.evaluate(SIGN, [who + stamp, who + stamp + '@example.com', who.upper()])
+        ok(bool(em), f'{who.upper()} signs in (fake Google user on the emulator): {em}')
+        pages[who] = p
+    A, B = pages['alpha'], pages['bravo']
+    # nickname and friend code
+    codes = {}
+    for p, n in ((A, 'ALPHA'), (B, 'BRAVO')):
+        await p.evaluate('()=>window.__pp.fdOpen()'); await p.wait_for_timeout(1500)
+        t = await p.evaluate(FDT)
+        ok('PICK A NICKNAME' in t, f'{n}: FRIENDS asks for a nickname first')
+        await p.fill('#fdnk', n); await p.click('#fd [data-fd="nk"]'); await p.wait_for_timeout(2500)
+        t = await p.evaluate(FDT)
+        code = await p.evaluate("()=>{const m=(document.querySelector('#fd')||{innerText:''}).innerText.match(/(\\d{3} \\d{3})/);return m?m[1]:''}")
+        codes[n] = code
+        ok(n in t and code, f'{n}: nickname saved, friend code {code}')
+    # request and accept
+    await B.fill('#fdin', codes['ALPHA'].replace(' ', '')); await B.click('#fd [data-fd="add"]'); await B.wait_for_timeout(2500)
+    ok('Send a friend request to ALPHA?' in await B.evaluate(FDT), 'BRAVO adds ALPHA\'s code: "Send a friend request to ALPHA?"')
+    await B.click('#fd [data-fd="send"]'); await B.wait_for_timeout(2500)
+    ok('Request sent to ALPHA' in await B.evaluate(FDT), 'BRAVO: SEND REQUEST says "Request sent to ALPHA"')
+    await A.evaluate('()=>window.__pp.fdOpen()'); await A.wait_for_timeout(3000)
+    t = await A.evaluate(FDT)
+    ok('WAITING FOR YOU' in t and 'BRAVO' in t and await A.query_selector('#fd [data-fd="acc"]'), 'ALPHA: WAITING FOR YOU shows BRAVO\'s request with ACCEPT')
+    await A.click('#fd [data-fd="acc"]'); await A.wait_for_timeout(2500)
+    t = await A.evaluate(FDT)
+    ok('LEADERBOARD' in t and 'BRAVO' in t and await A.query_selector('#fd [data-fd="play"]'), 'ALPHA after ACCEPT: the LEADERBOARD lists BRAVO with PLAY')
+    await B.evaluate('()=>window.__pp.fdOpen()'); await B.wait_for_timeout(2500)
+    t = await B.evaluate(FDT)
+    ok('LEADERBOARD' in t and 'ALPHA' in t and "TODAY'S CHALLENGE" in t, 'BRAVO: the LEADERBOARD lists ALPHA, with TODAY\'S CHALLENGE')
+    # invite, join, start
+    await A.click('#fd [data-fd="play"]'); await A.wait_for_timeout(4000)
+    ok('Invite sent to BRAVO' in await A.evaluate(BODY), 'ALPHA taps PLAY: a room is made, "Invite sent to BRAVO"')
+    await B.wait_for_timeout(4000)
+    t = await B.evaluate(BODY)
+    ok('ALPHA WANTS TO PLAY' in t and await B.query_selector('[data-fd="join"]'), 'BRAVO gets "ALPHA WANTS TO PLAY" with JOIN')
+    if await B.query_selector('[data-fd="join"]'):
+        await B.click('[data-fd="join"]'); await B.wait_for_timeout(3500)
+        t = await B.evaluate(BODY)
+        ok('JOIN GAME' in t and '  ' not in t.split('JOIN GAME', 1)[1][:60], 'BRAVO: JOIN GAME shows the host, one space after HOST:')
+        if await B.query_selector('[data-ol="joingo"]'):
+            await B.click('[data-ol="joingo"]'); await B.wait_for_timeout(4000)
+        t = await A.evaluate(BODY)
+        ok('JOINED' in t and await A.query_selector('[data-ol="start"]'), 'ALPHA\'s lobby: the friend JOINED, START GAME')
+        names = await A.evaluate("()=>[...document.querySelectorAll('#ol .sm, .olf .sm')].map(e=>e.innerText.trim()).filter(t=>/\\(you\\)|\\(host\\)/i.test(t))")
+        ok(names and all(n.split(' (')[0] == n.split(' (')[0].upper() for n in names), f'lobby team names in capitals: {names}')
+        if await A.query_selector('[data-ol="start"]'):
+            await A.click('[data-ol="start"]'); await A.wait_for_timeout(6000)
+        a, b = await A.evaluate(GST), await B.evaluate(GST)
+        ok(a['ol'] and b['ol'] and a['mode'] and b['mode'], f'both phones are in the online game (ALPHA {a["mode"]}, BRAVO {b["mode"]})')
+    for p, n in ((A, 'ALPHA'), (B, 'BRAVO')):
+        for e in p.errs:
+            ok(False, f'{n} page error: {e}')
+        await p.context.close()
+    # SEND THIS GAME, signed in, developer switch on
+    c = await br.new_context(viewport={'width': 844, 'height': 390})
+    await c.add_init_script(script="(" + OINIT + ")();localStorage.setItem('pp_dev','1');localStorage.setItem('pixelPigskinBeta.pp_dev','1')")
+    p = await c.new_page(); await p.goto(emu_url(url, emu)); await p.wait_for_function('()=>window.__pp', timeout=30000); await p.wait_for_timeout(400)
+    em = await p.evaluate(SIGN, ['charlie' + stamp, 'charlie' + stamp + '@example.com', 'CHARLIE'])
+    msg = await p.evaluate("""async()=>{const W=t=>new Promise(r=>setTimeout(r,t));const pp=window.__pp;pp.ttlShow(true);pp.xhQuick();
+     const pre=async()=>{for(let i=0;i<400;i++){const G=pp.G();if(G&&G.mode==='presnap'&&!(pp.BEAT&&pp.BEAT.on))return;if(G&&G.mode==='kickoff')pp.kickDeep();if(G&&G.bn)G.bn.left=0;if(pp.BEAT)pp.BEAT.on=null;await W(50)}};
+     await pre();for(let k=0;k<2;k++){const S=pp.S(),i=S.plays.findIndex(q=>q.run);if(i>=0)pp.callPlay(i);pp.INP.snap('run');await pre()}
+     pp.endGameNow();await W(800);const b=document.querySelector('#bRpuSend');if(!b)return 'no SEND THIS GAME button';b.click();
+     for(let i=0;i<60&&/SENDING|SEND THIS GAME/.test(b.textContent);i++)await W(250);return b.textContent}""")
+    ok(bool(em) and msg.startswith('GAME SENT'), f'SEND THIS GAME, signed in: "{msg}"')
+    try:
+        req = urllib.request.Request(f'http://127.0.0.1:{fs_port}/v1/projects/pixel-pigskin/databases/(default)/documents/gameRecs?pageSize=300',
+                                     headers={'Authorization': 'Bearer owner'})
+        docs = json.load(urllib.request.urlopen(req, timeout=10)).get('documents', [])
+        mine = [d for d in docs if d.get('fields', {}).get('from', {}).get('stringValue', '').startswith('charlie' + stamp)]
+        f = mine[0]['fields'] if mine else {}
+        ok(bool(mine) and set(['z', 't', 'v', 'from', 'mode', 'snaps', 'flags', 'kb']) <= set(f), f'the gameRecs document is in the emulator (mode {f.get("mode", {}).get("stringValue")}, snaps {f.get("snaps", {}).get("integerValue")})')
+    except Exception as e:
+        ok(False, 'reading gameRecs from the emulator: ' + str(e)[:120])
+    await c.close()

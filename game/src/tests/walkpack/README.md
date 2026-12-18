@@ -40,7 +40,19 @@ Then read `report.md` and `words.md`, and look at the sheets with Read.
 
 To compare with the last release, run the pack on the live root (`--url http://localhost:8765/`) first, then on `beta/` with `--prev` pointing at the first pack.
 
-Main's workspace already has Python Playwright and /usr/bin/google-chrome. Sign-in does not work there because accounts.google.com is blocked. The pack never signs in.
+Main's workspace already has Python Playwright and /usr/bin/google-chrome. Real Google sign-in does not work there (accounts.google.com is blocked), so the signed-in part runs against local emulators (next section).
+
+## Signed in, two players (v5.26, #291)
+`--emu 8085:9199` adds a signed-in walk with two fake Google users against local Firebase emulators (online.py). Nothing touches the real project or a real account. It walks: sign in, PICK A NICKNAME, friend code, ADD and SEND REQUEST, WAITING FOR YOU and ACCEPT, both LEADERBOARDs, PLAY (invite), the WANTS TO PLAY popup, JOIN GAME, the lobby (JOINED, team names), START GAME (both phones in the game), and SEND THIS GAME (developer switch) with the gameRecs document read back from the emulator. The game must be served on **localhost** (the game honours `?cloudemu=` only there).
+```
+# once: firebase-tools 13 (14+ needs Java 25) and the Firestore emulator jar
+npm i -g firebase-tools@13        # or set FIREBASE=/path/to/node_modules/.bin/firebase
+mkdir -p ~/.cache/firebase/emulators   # cloud-firestore-emulator-v1.19.8.jar goes here; a sandbox that can't download it copies it from the owner's PC (C:\Users\micah\.cache\firebase\emulators)
+sh /tmp/pps/game/src/tests/walkpack/emu.sh /tmp/pps/game/firestore.rules.friends-candidate
+python3 /tmp/pps/game/src/tests/walkpack/walkpack.py --url http://localhost:8765/beta/ --outroot /tmp/walkpack --emu 8085:9199 [--quick]
+sh /tmp/pps/game/src/tests/walkpack/emu.sh stop
+```
+The results are in report.md under "Signed in, two players". Use the rules file that is live (today: firestore.rules.friends-candidate, the only one with friends, invites and rooms).
 
 ## Adding a walk step
 Every Build or Gameplay job that adds a feature also adds its walk step, the way a bug fix adds a test (house rules #213).
