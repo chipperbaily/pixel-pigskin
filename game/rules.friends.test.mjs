@@ -20,10 +20,10 @@ const prof = (o) => Object.assign({ nick: 'ALICE', r: 0, g: 0, code: 'ABC234', t
 const exp = (min) => Timestamp.fromMillis(Date.now() + min * 60000);
 async function friends(x, y) { // x asks, y accepts
   await setDoc(doc(as(x), 'friendReqs/' + x + '_' + y), { from: x, to: y, n: 'XNAME', tn: 'YNAME', t: now() });
-  const b = writeBatch(as(y));
-  b.set(doc(as(y), 'friends/' + y + '/list/' + x), { t: now() });
-  b.set(doc(as(y), 'friends/' + x + '/list/' + y), { t: now() });
-  b.delete(doc(as(y), 'friendReqs/' + x + '_' + y));
+  const db = as(y), b = writeBatch(db);   // v5.21: one Firestore instance for the batch and its documents (each as() is a new instance)
+  b.set(doc(db, 'friends/' + y + '/list/' + x), { t: now() });
+  b.set(doc(db, 'friends/' + x + '/list/' + y), { t: now() });
+  b.delete(doc(db, 'friendReqs/' + x + '_' + y));
   await b.commit();
 }
 test('fd-1: a profile: create my own, read my own; not anonymous, not someone else', async () => {
@@ -80,10 +80,10 @@ test('fd-5: a request, then accept writes both sides; strangers read nothing', a
   await assertFails(getDocs(collection(as(B), 'friendReqs')));
   await assertFails(setDoc(doc(as(C), 'friends/' + C + '/list/' + A), { t: now() }));   // no request: no friendship
   await assertFails(setDoc(doc(as(A), 'friends/' + A + '/list/' + B), { t: now() }));   // the asker can't accept his own request
-  const b = writeBatch(as(B));
-  b.set(doc(as(B), 'friends/' + B + '/list/' + A), { t: now() });
-  b.set(doc(as(B), 'friends/' + A + '/list/' + B), { t: now() });
-  b.delete(doc(as(B), 'friendReqs/' + A + '_' + B));
+  const dbB = as(B), b = writeBatch(dbB);
+  b.set(doc(dbB, 'friends/' + B + '/list/' + A), { t: now() });
+  b.set(doc(dbB, 'friends/' + A + '/list/' + B), { t: now() });
+  b.delete(doc(dbB, 'friendReqs/' + A + '_' + B));
   await assertSucceeds(b.commit());
   await assertSucceeds(getDoc(doc(as(B), 'profiles/' + A)));
   await assertSucceeds(getDoc(doc(as(A), 'profiles/' + B)));
@@ -152,4 +152,19 @@ test('fd-11 (v5.18): the invited friend may mark an invite no:true, and nothing 
   await assertSucceeds(updateDoc(doc(as(B), 'invites/' + A + '_' + B), { no: true }));
   const g = await assertSucceeds(getDoc(doc(as(A), 'invites/' + A + '_' + B)));
   if (g.data().no !== true) throw new Error('no not read back');
+});
+test('fd-12 (v5.21): MY RANKED TEAM on the profile: allowed keys and values only; a friend can read it', async () => {
+  const tm = { n: "MICAH'S MAULERS", c: '#7a1522', d: '#ffc324', u: 0, lg: 1, st: true, gt: false, fm: false, fl: 0, mid: 3, ez: 0, bd: 0 };
+  await assertSucceeds(setDoc(doc(as(A), 'profiles/' + A), prof({ code: '123456' })));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { tm, pk: 0, t: now() }));
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { tm: Object.assign({}, tm, { x: 1 }), t: now() }));          // an unknown key
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { tm: Object.assign({}, tm, { n: 'http://bad.link' }), t: now() }));   // not a team name
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { tm: Object.assign({}, tm, { c: 'red' }), t: now() }));     // not a colour
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { tm: Object.assign({}, tm, { lg: 99 }), t: now() }));       // no such logo
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { pk: 99999, t: now() }));                                     // a peak out of range
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { tm, r: 900, t: now() }));                                    // the rating still moves only by the game rule
+  await friends(B, A);
+  const got = await assertSucceeds(getDoc(doc(as(B), 'profiles/' + A)));
+  if (!got.data().tm || got.data().tm.n !== "MICAH'S MAULERS") throw new Error('the friend reads the team');
+  await assertFails(updateDoc(doc(as(B), 'profiles/' + A), { tm, t: now() }));                                           // only the owner writes it
 });

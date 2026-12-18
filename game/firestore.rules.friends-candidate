@@ -1,7 +1,7 @@
 // FRIENDS candidate, v5.18 update (Dec 17 2026, bulletin #261 H): the invited friend may set no:true on an invite (NOT NOW / NO); nothing else changed.
 // FRIENDS candidate, v5.17 update (Dec 17 2026, bulletin #254): fdCode also accepts 6-digit codes (100000-999999). Nothing else changed from the v5.16 candidate.
 // FRIENDS candidate (build chat, Dec 17 2026, v5.16, bulletin #248 RANKED v2) = today's D:\Pigskin\firestore.rules + FIVE new collections, nothing else changed:
-//   profiles/{uid}          {nick, r, g, code, t}: the ranked rating on the Google account. Read by the player and by players he has accepted as friends.
+//   profiles/{uid}          {nick, r, g, code, t, tm?, pk?}: the ranked rating on the Google account (v5.21: tm = MY RANKED TEAM, pk = the peak rating). Read by the player and by players he has accepted as friends.
 //                           Update: nickname/code only (r and g unchanged), or ONE ranked game: g + 1 and r moves at most 40 (placement, g 0 -> 1: r 100 to 300); r never below 100.
 //   friendCodes/{code}      {u, n}: friend code -> uid and nickname. Any Google-signed-in player may GET (never LIST). Only its owner writes or deletes it.
 //   friendReqs/{from_to}    {from, to, n, tn, t}: a friend request. Read and delete by either side; created by "from" only.
@@ -873,8 +873,20 @@ service cloud.firestore {
     function fdNow(t) { return t is int && t > request.time.toMillis() - 600000 && t <= request.time.toMillis() + 300000; }
     function fdFriend(owner, other) { return exists(/databases/$(database)/documents/friends/$(owner)/list/$(other)); }
     function fdReq(from, to) { return exists(/databases/$(database)/documents/friendReqs/$(from + '_' + to)); }
+    // v5.21 (#271 4): MY RANKED TEAM, looks only: tm = {n name, c d colours, u uniform, lg logo, st gt fm stripes / gold trim / gold facemask,
+    // fl mid ez the field, bd the badge spot}; pk = the peak rating (the unlocks). Both optional; only these keys, short strings, small numbers.
+    function fdHex(c) { return c is string && c.matches('^#[0-9a-f]{6}$'); }
+    function fdSmall(v, hi) { return v is int && v >= 0 && v <= hi; }
+    function fdTeamOK(t) {
+      return t is map && t.keys().hasOnly(['n', 'c', 'd', 'u', 'lg', 'st', 'gt', 'fm', 'fl', 'mid', 'ez', 'bd']) && t.keys().hasAll(['n', 'c', 'd'])
+          && t.n is string && t.n.matches("^[A-Z0-9 ']{3,16}$") && fdHex(t.c) && fdHex(t.d)
+          && (!('u' in t) || fdSmall(t.u, 2)) && (!('lg' in t) || fdSmall(t.lg, 11))
+          && (!('st' in t) || t.st is bool) && (!('gt' in t) || t.gt is bool) && (!('fm' in t) || t.fm is bool)
+          && (!('fl' in t) || fdSmall(t.fl, 1)) && (!('mid' in t) || fdSmall(t.mid, 4)) && (!('ez' in t) || fdSmall(t.ez, 5)) && (!('bd' in t) || fdSmall(t.bd, 3));
+    }
     function fdProfOK(d) {
-      return d.keys().hasOnly(['nick', 'r', 'g', 'code', 't']) && d.keys().hasAll(['nick', 'r', 'g', 'code', 't'])
+      return d.keys().hasOnly(['nick', 'r', 'g', 'code', 't', 'tm', 'pk']) && d.keys().hasAll(['nick', 'r', 'g', 'code', 't'])
+          && (!('tm' in d) || fdTeamOK(d.tm)) && (!('pk' in d) || (d.pk is int && d.pk >= 0 && d.pk <= 5000))
           && fdNick(d.nick) && fdCode(d.code) && d.r is int && d.g is int && fdNow(d.t)
           && ((d.g == 0 && d.r == 0) || (d.g >= 1 && d.g <= 100000 && d.r >= 100 && d.r <= 5000));
     }

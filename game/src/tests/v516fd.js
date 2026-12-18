@@ -10,6 +10,7 @@ const st=FS.createStore();
 function game(uid,email,ranked){const g=make({index:IDX,fresh:true,pre:w=>{w.__TITLE=1;w.__RKQTEST=1;if(ranked)w.localStorage.setItem('pixelPigskin.ranked',JSON.stringify(ranked))}});
  g.uid=uid;g.ready=W(5).then(()=>{if(uid)g.pp.LN.test={ad:FS.adapter(st,uid),uid,email}});return g}
 async function gm(...a){const g=game(...a);await g.ready;return g}
+const cd=c=>new RegExp(String(c).slice(0,3)+'\\s?'+String(c).slice(3));   /* v5.20 (#271): the code shows as 263 451 */
 const txt=(g,id)=>{const e=g.$(id);return e?e.textContent:''};
 const on=(g,id)=>{const e=g.$(id);return!!(e&&e.classList.contains('on'))};
 async function settle(g){for(let i=0;i<100;i++){await W(10);if(!g.pp.FD.busy)break}await W(20)}
@@ -30,7 +31,7 @@ const clickFd=(g,a,u)=>{const b=[...g.w.document.querySelectorAll('[data-fd="'+a
  A.$('fdnk').value='  chip  ';clickFd(A,'nk');await settle(A);
  const pa=st.docs.get('profiles/'+A.uid);ok(pa&&pa.nick==='CHIP'&&pa.r===437&&pa.g===3&&/^[1-9][0-9]{5}$/.test(pa.code),'profile made from the phone: CHIP, 437, 3 games, code '+(pa&&pa.code));
  ok(st.docs.get('friendCodes/'+pa.code).u===A.uid,'the friend code points at A');
- ok(/CHIP/.test(txt(A,'fd'))&&new RegExp(pa.code).test(txt(A,'fd'))&&/LEADERBOARD/i.test(txt(A,'fd')),'the FRIENDS screen shows nickname, code, leaderboard');
+ ok(/CHIP/.test(txt(A,'fd'))&&cd(pa.code).test(txt(A,'fd'))&&/YOUR FRIEND CODE/i.test(txt(A,'fd')),'the FRIENDS screen shows nickname and the code (no friends yet: the empty state)');   /* v5.20: the code shows as 263 451; one player = no friends yet, so no leaderboard */
  /* 4. B: no rating yet, nickname BOB, adds A by code */
  const B=await gm('uidBobBBBBBBBBBBBBBB2','bob@example.com');await B.pp.fdOpen();await settle(B);B.$('fdnk').value='Bob';clickFd(B,'nk');await settle(B);
  const pb=st.docs.get('profiles/'+B.uid);ok(pb&&pb.r===0&&pb.g===0,'B before placement: r 0, g 0');
@@ -46,7 +47,7 @@ const clickFd=(g,a,u)=>{const b=[...g.w.document.querySelectorAll('[data-fd="'+a
  ok(st.docs.has('friends/'+A.uid+'/list/'+B.uid)&&st.docs.has('friends/'+B.uid+'/list/'+A.uid)&&!st.docs.has('friendReqs/'+B.uid+'_'+A.uid),'ACCEPT: both sides, the request gone');
  const la=A.pp.FD.list.map(r=>r.nick).join(',');await B.pp.fdOpen();await settle(B);const lb=B.pp.FD.list.map(r=>r.nick).join(',');
  ok(la==='CHIP,BOB'&&lb==='CHIP,BOB','both lists show each other, sorted by rating ('+la+' / '+lb+')');
- ok(/1\s*.*CHIP[\s\S]*GOLD 437/i.test(txt(B,'fd'))&&!!B.w.document.querySelector('#fd .fdme')&&/PLACEMENT/i.test(txt(B,'fd')),'the list: rank number, badge, nickname, rank and rating; me highlighted');
+ ok(/1\s*.*CHIP[\s\S]*GOLD\W*437/i.test(txt(B,'fd'))&&/LEADERBOARD/.test(txt(B,'fd'))&&!!B.w.document.querySelector('#fd .fdme')&&/Not placed yet/i.test(txt(B,'fd')),'the list: rank number, badge, nickname, rank and rating; me highlighted');
  /* 6. invite: B plays A */
  B.pp.FD_IO.create=async()=>{Object.assign(B.pp.OL,{on:true,seat:'h',code:'54321'})};
  clickFd(B,'play',A.uid);for(let i=0;i<50&&!st.docs.has('invites/'+B.uid+'_'+A.uid);i++)await W(10);
@@ -83,7 +84,7 @@ const clickFd=(g,a,u)=>{const b=[...g.w.document.querySelectorAll('[data-fd="'+a
   ok(/SHARE CODE/.test(txt(A,'fd'))&&!/SHARE LINK/.test(txt(A,'fd')),'the button says SHARE CODE');
   const cur=st.docs.get('profiles/'+A.uid);st.docs.delete('friendCodes/'+cur.code);st.docs.set('friendCodes/K7M2QX',{u:A.uid,n:cur.nick});st.docs.set('profiles/'+A.uid,Object.assign({},cur,{code:'K7M2QX'}));
   await A.pp.fdOpen();await settle(A);const np=st.docs.get('profiles/'+A.uid);
-  ok(/^[1-9][0-9]{5}$/.test(np.code)&&st.docs.get('friendCodes/'+np.code).u===A.uid&&!st.docs.has('friendCodes/K7M2QX')&&new RegExp(np.code).test(txt(A,'fd')),'an old letter code becomes a 6-digit code: new code doc, profile updated, old doc gone ('+np.code+')');
+  ok(/^[1-9][0-9]{5}$/.test(np.code)&&st.docs.get('friendCodes/'+np.code).u===A.uid&&!st.docs.has('friendCodes/K7M2QX')&&cd(np.code).test(txt(A,'fd')),'an old letter code becomes a 6-digit code: new code doc, profile updated, old doc gone ('+np.code+')');
   ok(st.docs.has('friends/'+A.uid+'/list/'+B.uid)&&A.pp.FD.list.some(r=>r.uid===B.uid),'friendships stay after the new code (stored by uid)');
   await B.pp.fdAddLook('K7M2QX');ok(/No player has that code/.test(B.pp.FD.msg),'an old letter code (old link) is simply not found');
   ok(!/google sign-in/.test(txt(N,'fd'))&&/Google sign-in/.test(txt(N,'fd'))&&!!N.w.document.querySelector('#fd .ac13, #fd p'),'signed out: "Google" keeps its capital');}
@@ -128,6 +129,12 @@ const clickFd=(g,a,u)=>{const b=[...g.w.document.querySelectorAll('[data-fd="'+a
   await D.pp.fdAddLook(st.docs.get('profiles/'+A.uid).code);await D.pp.fdSend();await A.pp.fdPoll();ok(/DANA sent you a friend request/.test(txt(A,'fdtoast')),'E3: on HOME a new request is a toast with VIEW');
   A.$('fdtoast').className='';await A.pp.fdPoll();ok(!/on/.test(A.$('fdtoast').className),'E3: once per request');
   st.docs.delete('friendReqs/'+C.uid+'_'+A.uid);st.docs.delete('friendReqs/'+D.uid+'_'+A.uid);for(const k of [...st.docs.keys()])if(k.startsWith('invites/'))st.docs.delete(k)}
+ /* v5.21 (#271 4): MY RANKED TEAM goes to the cloud profile; a friend's FRIENDS list draws it; a new phone takes it from the account */
+ {B.w.localStorage.setItem('pixelPigskin.rkTeam',JSON.stringify({v:1,n:"BOB'S BISON",c:'#163a8c',d:'#ffffff',u:0,lg:2,st:false,gt:false,fm:false,fl:0,mid:3,ez:0,bd:0}));
+  await B.pp.fdLoad();await B.pp.rtCloud();const pb=st.docs.get('profiles/'+B.uid);ok(pb&&pb.tm&&pb.tm.n==="BOB'S BISON"&&Number.isInteger(pb.pk),'MY RANKED TEAM is saved in the cloud profile (tm, pk)');
+  ok(!FS.allow(st,B.uid,'update','profiles/'+B.uid,Object.assign({},pb,{tm:Object.assign({},pb.tm,{n:'<b>X</b>'}),t:Date.now()}),pb),'the rules copy refuses a team name that is not letters, numbers, spaces or \'');
+  await A.pp.fdOpen();await settle(A);const rowB=[...A.w.document.querySelectorAll('#fd .fdr')].find(e=>/BOB/.test(e.textContent));ok(!!rowB&&!!rowB.querySelector('.rthelm[aria-label*="BOB\'S BISON"]'),'A\'s FRIENDS draws BOB\'s ranked team helmet');
+  const B2=await gm(B.uid,'bob@example.com');await B2.pp.fdLoad();ok(B2.pp.rtOn()&&B2.pp.rtGet().n==="BOB'S BISON",'a new phone takes MY RANKED TEAM from the account')}
  /* 9. remove */
  await B.pp.fdOpen();await settle(B);clickFd(B,'edit');clickFd(B,'rm',A.uid);ok(/YES, REMOVE/i.test(txt(B,'fd')),'REMOVE asks again');clickFd(B,'rm2',A.uid);await settle(B);
  ok(!st.docs.has('friends/'+A.uid+'/list/'+B.uid)&&!st.docs.has('friends/'+B.uid+'/list/'+A.uid)&&B.pp.FD.list.length===1,'REMOVE: both sides go');

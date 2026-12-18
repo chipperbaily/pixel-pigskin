@@ -7,7 +7,10 @@ const keys=(d,ks,all)=>d&&typeof d==='object'&&Object.keys(d).every(k=>ks.includ
 const msOf=x=>x&&typeof x.getTime==='function'?x.getTime():x&&typeof x.toMillis==='function'?x.toMillis():NaN;
 function createStore(){return{docs:new Map(),on:true,writes:0,reads:0}}
 const NOW=()=>Date.now(),fdNow=t=>INT(t)&&t>NOW()-600000&&t<=NOW()+300000;
-function profOK(d){return keys(d,['nick','r','g','code','t'],1)&&NICK(d.nick)&&CODE(d.code)&&INT(d.r)&&INT(d.g)&&fdNow(d.t)&&((d.g===0&&d.r===0)||(d.g>=1&&d.g<=100000&&d.r>=100&&d.r<=5000))}
+const HEX=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/.test(c),SM=(v,hi)=>Number.isInteger(v)&&v>=0&&v<=hi;   /* v5.21 (#271 4): MY RANKED TEAM (tm) and the peak (pk), as in the rules candidate */
+function teamOK(t){return!!t&&typeof t==='object'&&Object.keys(t).every(k=>['n','c','d','u','lg','st','gt','fm','fl','mid','ez','bd'].includes(k))&&['n','c','d'].every(k=>k in t)&&typeof t.n==='string'&&/^[A-Z0-9 ']{3,16}$/.test(t.n)&&HEX(t.c)&&HEX(t.d)
+ &&(!('u' in t)||SM(t.u,2))&&(!('lg' in t)||SM(t.lg,11))&&['st','gt','fm'].every(k=>!(k in t)||typeof t[k]==='boolean')&&(!('fl' in t)||SM(t.fl,1))&&(!('mid' in t)||SM(t.mid,4))&&(!('ez' in t)||SM(t.ez,5))&&(!('bd' in t)||SM(t.bd,3))}
+function profOK(d){const e=Object.assign({},d);if('tm' in e){if(!teamOK(e.tm))return false;delete e.tm}if('pk' in e){if(!SM(e.pk,5000))return false;delete e.pk}return keys(e,['nick','r','g','code','t'],1)&&NICK(d.nick)&&CODE(d.code)&&INT(d.r)&&INT(d.g)&&fdNow(d.t)&&((d.g===0&&d.r===0)||(d.g>=1&&d.g<=100000&&d.r>=100&&d.r<=5000))}
 /* may uid do op on path, with data (the new document) and old (the document before), in the store st (the state before the batch)? */
 function allow(st,uid,op,path,data,old){const p=path.split('/'),ex=q=>st.docs.has(q);
  if(!uid)return false;

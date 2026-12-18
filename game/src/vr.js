@@ -51,6 +51,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.21',['MY RANKED TEAM: name your ranked team and pick its colors, uniform, helmet logo, field and where your rank badge goes. More unlocks as you climb (GOLD, DIAMOND, HALL OF FAME). Your team plays your ranked games, and your friends see its helmet on FRIENDS.']],
+  ['5.20',['New rank badges: every rank has its own shield, and the top ranks get wings, flames and a crown. A rank-up now flips your badge. RANKED and FRIENDS have a new stadium look, with HOME at the top right.']],
   ['5.19',['CALL IT now sits on top of the defense card you pick, so you can see the play and its name. HOW RANKED WORKS is easier to read. On FRIENDS you can say NO to an invite. Online, the way out says LEAVE GAME once the game has started.']],
   ['5.18',['FRIENDS: if a friend has already invited you, PLAY becomes JOIN, and if you both invite each other you end up in the same game. Tapping NO tells your friend. Invites to games that have ended go away.','Online: MENU and LEAVE are always there while you wait on defense. CALL IT no longer covers the defense picture. A red dot on MENU tells you something is waiting.']],
   ['5.17',['RANKED: HOW RANKED WORKS shows every rank and badge, how your rating moves, and where you are. Ranked has its own camera (SIDE unless you change it in SETTINGS).','FRIENDS: friend codes are now 6 numbers. SHARE CODE sends yours.']],
