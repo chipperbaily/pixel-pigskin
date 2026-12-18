@@ -72,8 +72,9 @@ These were in the walk-pack prompt but have no step yet:
 - Steering after a scramble.
 - The playoff record line.
 - Every play card matches its play window.
-- A ranked tie goes to overtime, and RESUME works after a reload.
+- RESUME after a reload (needs a page reload; tests/v514rk.js covers it).
 - The ranked camera default.
-- No CASUAL rollouts across all situations.
+
+Added in v5.27 (#292): 06-casual-suggest (no QB-path play suggested, 1,440 situations), 07-ranked-stakes (the close-win table and the RANKED stakes line), 08-ranked-ot (no ties). The signed-in two-player walk is online.py (--emu).
 
 The release gate already covers the theme contrast scan (kit-sweep, theme-check).

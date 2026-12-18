@@ -1,4 +1,4 @@
-/* v5.14 (#245): RANKED v1, light checks. The rating table and placement; the HOME button and the RANKED screen; a placement game's fixed settings;
+/* v5.27 (#292): the RANKED screen's FORFEIT is ff1 + ff2 now (asks once more, v5.18); the last-games row reads W24-10 in textContent. */ /* v5.14 (#245): RANKED v1, light checks. The rating table and placement; the HOME button and the RANKED screen; a placement game's fixed settings;
    a score is never tied (overtime again); a won game moves the rating and shows it; the blend and the speed follow the rating; 1000+ makes the bot team
    stronger; resume after a reload; forfeit = a loss by 20; the speed curve for normal levels. usage: node v514rk.js [index.html] */
 const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/home/claude/pp/index.html');let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
@@ -25,7 +25,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  /* 4: resume after a reload */
  await p.evaluate(async()=>{const pp=window.__pp;for(let i=0;i<200;i++){const G=pp.G();if(G&&G.mode==='presnap'&&!(pp.BEAT&&pp.BEAT.on))break;if(G&&G.mode==='kickoff')pp.kickDeep();if(G&&G.bn)G.bn.left=0;if(pp.BEAT)pp.BEAT.on=null;await new Promise(r=>setTimeout(r,50))}const G=pp.G();G.me=10;G.op=3;pp.gsWriteNow()});
  await p.reload();await p.waitForFunction(()=>window.__pp&&window.__pp.rkOpen);
- const rs=await p.evaluate(async()=>{const pp=window.__pp;pp.rkOpen();const res=!!document.querySelector('#rk [data-rk="resume"]'),ff=!!document.querySelector('#rk [data-rk="ff"]');document.querySelector('#rk [data-rk="resume"]').click();await new Promise(r=>setTimeout(r,400));const G=pp.G();return{res,ff,me:G&&G.me,op:G&&G.op,rk:G&&G.rk&&G.rk.r,sbx:!!(pp.S()&&pp.S().sbx)}});
+ const rs=await p.evaluate(async()=>{const pp=window.__pp;pp.rkOpen();const res=!!document.querySelector('#rk [data-rk="resume"]'),ff=!!document.querySelector('#rk [data-rk="ff1"],#rk [data-rk="ff"]');document.querySelector('#rk [data-rk="resume"]').click();await new Promise(r=>setTimeout(r,400));const G=pp.G();return{res,ff,me:G&&G.me,op:G&&G.op,rk:G&&G.rk&&G.rk.r,sbx:!!(pp.S()&&pp.S().sbx)}});
  ok(rs.res&&rs.ff,'after a reload the RANKED screen shows RESUME and FORFEIT');
  ok(rs.me===10&&rs.op===3&&rs.rk===200&&rs.sbx,'RESUME brings the game back (10-3, still ranked) '+JSON.stringify(rs));
  /* 5: no ties: overtime again */
@@ -35,7 +35,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  const en=await p.evaluate(async()=>{const pp=window.__pp,G=pp.G();G.me=24;G.op=10;pp.endGameNow();for(let i=0;i<60&&!document.getElementById('bRkBack');i++)await new Promise(r=>setTimeout(r,100));const post=(document.getElementById('post')||{}).textContent||'';const r=pp.rkLoad().r;const kept=!!localStorage.getItem('pixelPigskin.rkS');const bb=document.getElementById('bRkBack');if(bb)bb.click();await new Promise(r=>setTimeout(r,200));return{post,r,kept,rk:(document.getElementById('rk')||{}).textContent||'',sbx:!!(pp.S()&&pp.S().sbx)}});
  ok(en.r===270,'placement 24-10 places at 270 ('+en.r+')');
  ok(/RANKED/i.test(en.post)&&/270/.test(en.post)&&/BRONZE/i.test(en.post),'the post screen shows the rating and rank ('+en.post.replace(/\s+/g,' ').slice(0,140)+')');
- ok(!en.kept&&!en.sbx&&/W 24-10/i.test(en.rk)&&/PLAY RANKED/i.test(en.rk),'RANKED again: the real league back, the game listed, PLAY RANKED');
+ ok(!en.kept&&!en.sbx&&/W\s*24-10/i.test(en.rk)&&/PLAY RANKED/i.test(en.rk),'RANKED again: the real league back, the game listed, PLAY RANKED');
  /* 7: the blend and the speed at 437; 1000+ */
  const bl=await p.evaluate(async()=>{const pp=window.__pp,st=pp.rkLoad();st.r=437;pp.rkSave();pp.rkGo();await new Promise(r=>setTimeout(r,300));const G=pp.G(),o={lv:G.rk.lv,frac:Math.round(G.rk.frac*100)/100,diff:pp.S().diff,dk:Math.round(pp.DKnow()*100)/100,sp:pp.gameSpeed()};
   /* leave it: FORFEIT from the leave panel */
@@ -44,7 +44,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  ok(Math.abs(bl.sp-window_spd(4.348))<1e-3,'speed 4.35 at 437 (3 + .4 x 3.37) ('+bl.sp+')');
  ok(bl.ffBtn&&bl.after===437-24&&bl.hist&&bl.hist.ff===1,'FORFEIT on the leave panel is a loss by 20 (437 -> '+bl.after+')');
  const hi=await p.evaluate(async()=>{const pp=window.__pp,st=pp.rkLoad();st.r=1200;pp.rkSave();pp.rkGo();await new Promise(r=>setTimeout(r,300));const G=pp.G(),o={lv:G.rk.lv,opp:[G.opp.off,G.opp.def],sp:G.rk.spd};G.mode='presnap';pp.xpOpenNow();await new Promise(r=>setTimeout(r,100));const s=document.querySelector('[data-rkx="save"]');o.save=!!s;if(s)s.click();await new Promise(r=>setTimeout(r,200));o.kept=!!localStorage.getItem('pixelPigskin.rkS');o.resume=!!document.querySelector('#rk [data-rk="resume"]');
-  document.querySelector('#rk [data-rk="ff"]').click();await new Promise(r=>setTimeout(r,100));o.after=pp.rkLoad().r;return o});
+  document.querySelector('#rk [data-rk="ff1"],#rk [data-rk="ff"]').click();await new Promise(r=>setTimeout(r,100));{const y=document.querySelector('#rk [data-rk="ff2"]');if(y){y.click();await new Promise(r=>setTimeout(r,100))}}   /* v5.25: FORFEIT asks once more (ff1, then YES, FORFEIT = ff2) */o.after=pp.rkLoad().r;return o});
  ok(hi.lv===10&&hi.opp[0]===6&&hi.opp[1]===6&&hi.sp===5,'rating 1200: level 10, the bot team 6 / 6, speed 5 ('+JSON.stringify(hi)+')');
  ok(hi.save&&hi.kept&&hi.resume&&hi.after===1200-30,'SAVE AND EXIT keeps it for RESUME; FORFEIT on the RANKED screen = -30 at 1200 ('+hi.after+')');
  /* 8: a save that can't be resumed is dropped and not counted */

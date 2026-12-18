@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.27',['Fixed: RANKED last games: a placement game that went to overtime reads OT without a stray dot.']],
   ['5.26',['Fixed: PLAY A FRIEND shows team names in capitals, like everywhere else.']],
   ['5.25',['Better: in RANKED a close win is worth more (win by 1: +20 at 100, +15 at 500, +6 at 1000).','Fixed: QUICK PLAY has one name everywhere; O-LINE stays on one line; the line under each defense card is no longer cut off on an upright phone.']],
   ['5.24',['Better: DAILY CHALLENGE scores look like real football scores (DOWN 10, 14-24).','Fixed: small labels on the RANKED career tiles are easier to read, and HOW TO PLAY fits on one line on a phone.']],
