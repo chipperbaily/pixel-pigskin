@@ -17,12 +17,14 @@ function dlDate(n){const[y,m,d]=dlYmd(n),u=new Date(Date.UTC(y,m-1,d));return['S
 function dlRng(seed){let a=(Math.imul(seed|0,2654435761)^0x5bd1e995)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 /* the challenge for a day: same date, same challenge, on every phone */
 function dlMake(day){const R=dlRng(day),pick=a=>a[Math.floor(R()*a.length)];
- const k=pick(['2MIN','RZ','FGR','CB','KILL','GAUNT']),b=pick([10,14,17,20,21,24]);let rv=3+Math.floor(R()*4),lv=rv+1+Math.floor(R()*10)/10,sit,goal,s2,s3,plays=0,full=0;
- if(k==='2MIN'){const d=3+Math.floor(R()*5);sit={q:4,t:35,me:b-d,op:b,at:25,down:1,togo:10,to:{me:1,op:3}};goal='Score to take the lead';s2='with 10 or more seconds left';s3='and no sack'}
+ const k=pick(['2MIN','RZ','FGR','CB','KILL','GAUNT']),bi=Math.floor(R()*6),b=[10,14,17,20,21,24][bi];
+ /* v5.24 (#278): real football scores (me, them); the same number of draws as v5.23 */
+ const sc=(tab,r)=>tab[Math.min(tab.length-1,Math.floor((bi+r)/6*tab.length))];let rv=3+Math.floor(R()*4),lv=rv+1+Math.floor(R()*10)/10,sit,goal,s2,s3,plays=0,full=0;
+ if(k==='2MIN'){const[me,op]=sc([[3,7],[7,10],[10,14],[14,17],[17,21],[14,20],[21,24],[20,24],[17,20],[24,28],[10,13],[13,17]],R());sit={q:4,t:35,me,op,at:25,down:1,togo:10,to:{me:1,op:3}};goal='Score to take the lead';s2='with 10 or more seconds left';s3='and no sack'}
  else if(k==='RZ'){const at=R()<.5?90:85;sit={q:1,t:90,me:0,op:0,at,down:1,togo:'G',to:{me:0,op:0}};plays=4;goal='A touchdown in 4 plays';s2='in 2 plays or fewer';s3='on the first play'}
- else if(k==='FGR'){const d=Math.floor(R()*3);sit={q:4,t:20,me:b-d,op:b,at:30,down:1,togo:10,to:{me:1,op:3}};goal=d?'Score to take the lead':'Score to break the tie';s2='with a touchdown';s3='a touchdown and no sack'}
- else if(k==='CB'){sit={q:4,t:90,me:b-10,op:b,at:25,down:1,togo:10,to:{me:3,op:3}};full=1;goal='Come back and win';s2='with no turnover';s3='by 4 or more, no turnover'}
- else if(k==='KILL'){sit={q:4,t:45,me:b+3,op:b,at:30,down:1,togo:10,to:{me:0,op:3}};goal='Keep the ball until 0:00';s2='and make a first down';s3='and make two first downs'}
+ else if(k==='FGR'){const[me,op]=sc([[7,7],[10,10],[14,14],[17,17],[20,20],[13,14],[20,21],[6,7],[16,17],[21,23],[24,24],[27,28]],R()),d=op-me;sit={q:4,t:20,me,op,at:30,down:1,togo:10,to:{me:1,op:3}};goal=d?'Score to take the lead':'Score to break the tie';s2='with a touchdown';s3='a touchdown and no sack'}
+ else if(k==='CB'){const[me,op]=sc([[0,10],[7,17],[10,20],[14,24],[17,27],[13,23]],0);sit={q:4,t:90,me,op,at:25,down:1,togo:10,to:{me:3,op:3}};full=1;goal='Come back and win';s2='with no turnover';s3='by 4 or more, no turnover'}
+ else if(k==='KILL'){const[me,op]=sc([[10,7],[17,14],[20,17],[24,21],[27,24],[13,10]],0);sit={q:4,t:45,me,op,at:30,down:1,togo:10,to:{me:0,op:3}};goal='Keep the ball until 0:00';s2='and make a first down';s3='and make two first downs'}
  else{rv=6;lv=7.5;sit={q:1,t:90,me:0,op:0,at:25,down:1,togo:10,to:{me:3,op:3}};goal='Score on one drive';s2='with a touchdown';s3='a touchdown and no sack'}
  const tw=R()<1/3?pick(['rain','noto','nosug']):'';if(tw==='noto')sit.to.me=0;
  return{day,k,name:DL_T[k],sit,goal,s2,s3,plays,full,rv,lv:Math.round(lv*10)/10,riv:RK_RIVALS[rv],tw}}
@@ -32,7 +34,7 @@ function dlSave(o){try{lsSet(DL_KEY,JSON.stringify(o))}catch(e){}}
 function dlToday(){const o=dlLoad(),t=dlDay();return{o,t,played:o.d===t&&o.s!=null,stars:o.d===t?o.s:null,pb:o.d===t?o.pb:null,streak:o.d===t||o.d===dlPrev(t)?o.st|0:0,best:o.bs|0}}
 /* the situation line: "Q4 0:35 · 13-17 · OWN 25 · 1 TIMEOUT" */
 function dlSitLine(c){const f=c.sit,tos=f.to.me,tl=c.k==='RZ'||c.k==='GAUNT'?'NO CLOCK':'Q'+f.q+' '+sitClk(f.t);
- return[tl,c.k==='RZ'||c.k==='GAUNT'?'':(f.me<f.op?'DOWN ':f.me>f.op?'UP ':'TIED ')+f.me+'-'+f.op,f.togo==='G'?(f.at>=90?'1ST AND GOAL AT THE 10':'1ST AND GOAL AT THE 15'):sitSpot(f.at),c.k==='RZ'?c.plays+' PLAYS':tos+' TIMEOUT'+(tos===1?'':'S')].filter(Boolean).join(' · ')}
+ return[tl,c.k==='RZ'||c.k==='GAUNT'?'':(f.me<f.op?'DOWN '+(f.op-f.me)+' ('+f.me+'-'+f.op+')':f.me>f.op?'UP '+(f.me-f.op)+' ('+f.me+'-'+f.op+')':'TIED '+f.me+'-'+f.op),f.togo==='G'?(f.at>=90?'1ST AND GOAL AT THE 10':'1ST AND GOAL AT THE 15'):sitSpot(f.at),c.k==='RZ'?c.plays+' PLAYS':tos+' TIMEOUT'+(tos===1?'':'S')].filter(Boolean).join(' · ')}
 const dlStar=(on,px)=>`<svg class="dlst${on?' on':''}" viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true"><path d="M12 2 L14.9 8.6 L22 9.3 L16.6 14 L18.2 21 L12 17.3 L5.8 21 L7.4 14 L2 9.3 L9.1 8.6 Z"/></svg>`;
 const dlStars=(n,px)=>`<span class="dlss" role="img" aria-label="${n|0} of 3 stars">${[1,2,3].map(i=>dlStar(i<=n,px)).join('')}</span>`;
 /* ---- the screen ---- */

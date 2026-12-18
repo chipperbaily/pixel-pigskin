@@ -72,6 +72,13 @@ suites_for() { # touched file -> suites (the tiering table from the timing repor
 }
 
 mode=$1; shift
+if [ "$mode" = "walkpack" ]; then   # v5.24 (#256): the WALK PACK. sh run.sh walkpack [index.html] [--quick]; writes <repo>/walkpack/v<version>/ and marks what changed since the newest earlier pack
+  T=$(cd "$(dirname "$0")" && pwd); IDX="${1:-$T/../../index.html}"; case "$IDX" in --*) IDX="$T/../../index.html";; *) [ $# -gt 0 ] && shift;; esac
+  [ -f "$IDX" ] || IDX="/home/claude/pp/index.html"; IDX=$(cd "$(dirname "$IDX")" && pwd)/$(basename "$IDX")
+  WP="$(dirname "$IDX")/walkpack"; [ -d /home/claude/pp ] && [ "$IDX" = "/home/claude/pp/index.html" ] && WP=/home/claude/walkpack
+  PREV=$(ls -d "$WP"/v* 2>/dev/null | grep -v -- -prev | sort -V | tail -1); 
+  python3 "$T/walkpack/walkpack.py" --url "file://$IDX" --outroot "$WP" ${PREV:+--prev "$PREV"} "$@"; exit $?
+fi
 case "$mode" in
   smoke)   LIST="$SMOKE" ;;
   only)    LIST="$*" ;;   # v3.02: sh run.sh only <suite> [suite...]
@@ -83,7 +90,7 @@ case "$mode" in
     WANT="$SMOKE kit-sweep theme-check"; for f in "$@"; do   # v4.76 (#171): kit-sweep runs in every changed set
  m=$(grep -E "^$(basename "$f"): " MAP.md 2>/dev/null | sed 's/^[^:]*: //'); if [ -n "$m" ]; then WANT="$WANT $m"; else WANT="$WANT $(suites_for "$f")"; fi; done
     LIST=$(echo $WANT | tr ' ' '\n' | awk 'NF&&!seen[$0]++' | while read s; do [ -f "$s.js" ] && echo "$s"; done | tr '\n' ' ') ;; # dedupe, keep only suites that exist here
-  *) echo "usage: sh run.sh smoke | changed <files> | only <suites> | full | gate"; exit 2 ;;
+  *) echo "usage: sh run.sh smoke | changed <files> | only <suites> | full | gate | walkpack [index.html] [--quick]"; exit 2 ;;
 esac
 
 servers

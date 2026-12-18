@@ -152,3 +152,6 @@ v265rk
 v523
 v524rk
 v524dl
+v524
+v257rpf
+v524rp
