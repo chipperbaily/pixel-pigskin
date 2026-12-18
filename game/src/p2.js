@@ -544,20 +544,22 @@ function throwTo(r){if(!G||G.mode!=='live'||!G.play||G.play.phase!=='back'||!r)r
    The aim may go AIM_OOB yards past either sideline (it stopped at .4 / 39.6 for the ring, and the throw had its own -2..42 clamp). After the arm's reach (limitThrow), an aim still past
    the sideline (y < 0 or > 40) is a THROW-AWAY (t.away): the ball sails out of bounds, incomplete, the clock stops, no catch and no pick chance. Scatter never pulls it back in;
    an in-bounds aim scatters and stays in bounds as before. The end line cap (RT_END+2) and 'not more than 3 yd behind the QB' are now in the ring too. */
+const CATCH_END=109.2;   /* v5.18: a catch at or past this x is out of bounds (the end line is 110; .8 yd for the feet, as at the sidelines) */
 let AIM_OOB=3,AIM_SCAT=1;   /* AIM_SCAT: scatter multiplier (1 = the game; tests set 0 to compare ring and landing exactly) */
-function aimPoint(x,y){const q=G.qb;x=Math.max(q.x-3,Math.min(+x||0,RT_END+2));y=clamp(+y||0,-AIM_OOB,40+AIM_OOB);const t=limitThrow(x,y);t.away=t.y<0||t.y>40;if(!t.away)t.y=clamp(t.y,.3,39.7);t.oob=t.away||t.y<=.8||t.y>=39.2;return t}   /* t.oob: also inside the .8-yd strip where a catch is ruled OUT OF BOUNDS (resolveCatch) */   /* in bounds: the landing's own edge (.3 / 39.7), so ring and landing agree to the inch */
+function aimPoint(x,y){const q=G.qb;x=Math.max(q.x-3,Math.min(+x||0,RT_END+2));y=clamp(+y||0,-AIM_OOB,40+AIM_OOB);const t=limitThrow(x,y);t.away=t.y<0||t.y>40;if(!t.away)t.y=clamp(t.y,.3,39.7);t.oob=t.away||t.y<=.8||t.y>=39.2||t.x>=CATCH_END;return t}   /* t.oob: also inside the .8-yd strip where a catch is ruled OUT OF BOUNDS (resolveCatch) */   /* in bounds: the landing's own edge (.3 / 39.7), so ring and landing agree to the inch */
 try{if(typeof window!=='undefined'&&typeof queueMicrotask==='function')queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{aimPoint,aimRing:(dx,dy)=>aimLanding(dx,dy),aimScat:v=>{AIM_SCAT=v}})}catch(e){}})}catch(e){}   /* test hooks (v229aim.js) */
 function throwAt(lx,ly){
  const p=G&&G.play;if(!p||G.mode!=='live'||p.phase!=='back')return;
  if(p.dr||(p.pa&&p.t<PA_T))return;   /* v3.20: no throw on a DRAW, none during the play-action fake */
     /* v4.76 (shake-out #169, the cap is now in aimPoint): a throw aimed past the end line lands just past it (an incomplete pass); before, a defender in man ran to x 130 after a ball thrown at the back of the stadium */
- const ax0=Math.min(lx,RT_END+2),ay0=clamp(ly,-AIM_OOB,40+AIM_OOB),aw=aimPoint(lx,ly);lx=aw.x;ly=aw.y;p.away=aw.away?1:0;   /* v5.11 (#229): the one aim rule */
+ const ax0=Math.min(lx,RT_END+2),ay0=clamp(ly,-AIM_OOB,40+AIM_OOB),aw=aimPoint(lx,ly);lx=aw.x;ly=aw.y;p.away=aw.away?1:0;p.aw={x:aw.x,y:aw.y,away:p.away};   /* v5.11 (#229): the one aim rule */
  const q=G.qb,d0=Math.max(1,Math.hypot(lx-q.x,ly-q.y)),sg0=(.2+(10-RO().qb.acc)*.06)*(.5+d0/30),sg1=G.bullet?sg0*BUL.sg+BUL.sg0:sg0,qmv=p.sc?q.mv:(p.qp&&p.t<p.qp.t1),qsd=p.sc?(Math.sign(q.vy)||1):(p.qp?p.qp.s:1),sg=sg1+(qmv?(Math.sign(ly-q.y)===-qsd?QMISS.cross:QMISS.run):0);   /* v4.94: the scrambling QB too (qs.js) */ /* v4.93 (#208): more scatter while the QB is still moving (QMISS) */ /* v2.62: a bullet pass is less accurate: the landing spot scatters 1.8 times as wide plus a third of a yard */
  const L={x:Math.max(q.x-3,lx+(grn()-.5)*2*sg*AIM_SCAT),y:ly+(grn()-.5)*2*sg*AIM_SCAT};L.y=p.away?(ly>40?Math.max(40.3,L.y):Math.min(-.3,L.y)):clamp(L.y,.3,39.7);   /* v5.11: a throw-away stays out of bounds; an in-bounds aim stays in, as before */
  const d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y));
  try{tutMove(p.it?'tap':'drag')}catch(e){}   /* v3.40: the guided drive watches for a drag throw and a quick throw */
  if(!p.it){let bd=6,bt=null;for(const r of G.recs){const dd=Math.hypot(r.x-ax0,r.y-ay0);if(dd<bd){bd=dd;bt=r}}p.it=bt}   /* v3.44: the intended receiver = the one nearest the aim point within 6 yards (the recorder's rule); none = null */
- p.phase='air';p.tt=p.t;updCtl();p.land=L;{const q2=r2g();q2.hs+=Math.max(0,p.tt||0);q2.hn++;if(L.x-G.los>=20){q2.da++;p.deep=1}}p.ball={x:q.x,y:q.y,z:0,sx:q.x,sy:q.y,d0:d,t:0,fl:floatF(L.x),dur:Math.max(.3,d/airSpd(L.x))};engEmit('THROW',{x:L.x,y:L.y,deep:L.x-G.los,bullet:!!G.bullet});if(REC.cur){try{recThrow(ax0,ay0)}catch(e){}}}
+ p.phase='air';p.tt=p.t;updCtl();p.land=L;p.sg=sg*AIM_SCAT;   /* v5.18 (#257): the scatter, for the replay (rpf.js) */
+ {const q2=r2g();q2.hs+=Math.max(0,p.tt||0);q2.hn++;if(L.x-G.los>=20){q2.da++;p.deep=1}}p.ball={x:q.x,y:q.y,z:0,sx:q.x,sy:q.y,d0:d,t:0,fl:floatF(L.x),dur:Math.max(.3,d/airSpd(L.x))};engEmit('THROW',{x:L.x,y:L.y,deep:L.x-G.los,bullet:!!G.bullet});if(REC.cur){try{recThrow(ax0,ay0)}catch(e){}}}
 function updateBall(dt){
  const p=G.play,b=p.ball,L=p.land;b.t+=dt;const u=clamp(b.t/b.dur,0,1);
  b.x=b.sx+(L.x-b.sx)*u;b.y=b.sy+(L.y-b.sy)*u;b.z=Math.sin(Math.PI*u)*(.1*b.d0+1)*(1+.9*(b.fl||0));
@@ -570,11 +572,11 @@ function resolveCatch(){
  const p=G.play,L=p.land,R=RRT(),o=G.opp,b=p.ball,acc=RO().qb.acc;
  let r=null,rd=catchR();{const it=p.it,di=it?dst(it,L):1e9;if(it&&di<rd){r=it;rd=di}else for(const x of G.recs){const d=dst(x,L);if(d<rd){rd=d;r=x}}}   /* v3.44: the receiver you threw to makes the catch when he is within reach; otherwise the nearest, as before */
  let dd2=99,n2=null;for(const d of G.defs){const x=dst(d,L);if(x<dd2){dd2=x;n2=d}}   /* v4.00: n2 = the defender nearest the catch spot */
- const oob=L.y<=.8||L.y>=39.2;
+ const oob=L.y<=.8||L.y>=39.2||L.x>=CATCH_END;   /* v5.18: the end line's strip, the same .8 yd as the sidelines' */
  if(p.away){p.why='THROWN AWAY';p.wby=null;engEmit('INCOMPLETE',{x:L.x,y:L.y,away:1});endPlay('incomplete',L.x);return}   /* v5.11 (#229): a throw-away: no catch, no pick */
  const inc=(w,by)=>{p.why=w||null;p.wby=by||null;engEmit('INCOMPLETE',{x:L.x,y:L.y});endPlay('incomplete',L.x)}; /* v1.98: w = why it fell incomplete (only when the engine knows), by = the defender */
  if(!r){if(!oob&&dd2<1.8&&grn()<INT_OPEN+(o.def-5)*.03){intercept(L.x,L.y);return}inc(oob?'OUT OF BOUNDS':null);return}
- if(oob||r.y<=.8||r.y>=39.2){inc('OUT OF BOUNDS');return}
+ if(oob||r.y<=.8||r.y>=39.2||r.x>=CATCH_END){inc('OUT OF BOUNDS');return}   /* v5.18 (owner: 'send the catch fix'): past the end line too (a catch at x 110-112 used to score) */
  let dd=99,nd=null;for(const d of G.defs){const x=dst(d,r);if(x<dd){dd=x;nd=d}}
  if(dd2<rd-.5&&dd2<1.7&&grn()<(.32+(o.def-5)*.03+(5-acc)*.01)*intBehind(n2,L)){intercept(L.x,L.y);return}
  const pc=clamp(CATCH_BASE+(G.pat?.08:0)+.076*Math.min(dd,5)+.04*((r.cat!=null?r.cat:R.wr)-5)+.025*(acc-5)-Math.max(0,b.d0-22)*.01-(o.def-5)*.015-Math.max(0,rd-1.5)*.05-Math.max(0,2.2-dd)*(L.x-G.los>=15?.07:.04)-(G.bullet?BUL.pc:0)-(L.x-G.los<QUICK_X?Math.max(0,QUICK_R-dd)*QUICK_PC:0),.1,.98);   /* v3.38: a contested short catch is a little harder */

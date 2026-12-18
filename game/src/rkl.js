@@ -8,27 +8,27 @@ const rkLv=v=>(Math.floor(v*10)/10).toFixed(1);
 function rkHelm(c,px,flip,lab){c=c||{};const sh=c.sh||'#59606e',st=c.st||'#30353f',fm=c.fm||'#ffffff',lg=c.lg||st;
  return`<svg class="rkhelm" width="${px}" height="${Math.round(px*.83)}" viewBox="0 0 96 80"${flip?' style="transform:scaleX(-1)"':''} ${lab?`role="img" aria-label="${hmEsc(lab)}"`:'aria-hidden="true"'}><path d="M10 52 C6 24 28 6 52 8 C74 10 88 26 86 46 L70 46 L66 58 L30 60 L22 54 Z" fill="${sh}" stroke="${st}" stroke-width="4"/><path d="M34 10 C44 16 48 34 44 58" fill="none" stroke="${st}" stroke-width="7"/><path d="M70 40 H92 M70 50 H92 M84 36 V56" fill="none" stroke="${fm}" stroke-width="5"/><circle cx="58" cy="34" r="6" fill="${lg}"/></svg>`}
 /* the bot's helmet in its rank's colours (#263 will give it a name and a team) */
-const rkBotHelm=(r,px)=>{const c=rkCol(r==null?200:r);return rkHelm({sh:c[1],st:c[3],fm:'#ffffff',lg:c[2]},px,true,'Level '+rkLv(r==null?2:rkLevel(r))+' bot helmet')};
-const rkStakes=r=>[['Win by 20+',rkDelta(r,20,0)],['Win by 1',rkDelta(r,1,0)],['Lose by 1',rkDelta(r,0,1)],['Lose by 20+',rkDelta(r,0,20)]];
+const rkBotHelm=(r,px)=>{const c=rkCol(r==null?200:r);return rkHelm({sh:c[1],st:c[3],fm:'#ffffff',lg:c[2]},px,true,(typeof rkRival==='function'?rkRival(r).n:'Level '+rkLv(r==null?2:rkLevel(r))+' bot')+' helmet')};
+const rkStakes=r=>[['Win by 20+',20,0],['Win by 1',1,0],['Lose by 1',0,1],['Lose by 20+',0,20]].map(([l,a,b])=>[l,Math.max(100,r+rkDelta(r,a,b))-r]);   /* v5.22 (#277 1): a rating never goes below 100, as HOW RANKED WORKS says */
 function rkLastHtml(st,n){const h=st.hist.slice(0,n);if(!h.length)return'';
- return h.map(g=>{const w=!g.ff&&g.me>g.op,note=[g.pl?'PLACED':'',g.ot?'OT':'',g.up?'RANK UP':'',g.ff?'FORFEIT':''].filter(Boolean).join(' · ');
-  return`<li class="rkgm"><span class="rkwl ${w?'w':'l'}">${w?'W':'L'}</span><b class="rksc">${g.ff?'—':g.me+'-'+g.op}</b><span class="rkop">Level ${rkLv(g.lv)}${note?' · '+note:''}</span><b class="rkd ${g.pl||g.d>=0?'rkpos':'rkneg'}">${g.pl?g.r:rkNum(g.d)}</b></li>`}).join('')}
+ return h.map(g=>{const w=!g.ff&&g.me>g.op,note=[g.ot?'OT':'',g.up?'RANK UP':''].filter(Boolean).join(' · ');   /* v5.22 (#277 2): FORFEIT in place of the score; a placement shows 'placed N' in a neutral colour */
+  return`<li class="rkgm"><span class="rkwl ${w?'w':'l'}">${w?'W':'L'}</span><b class="rksc">${g.ff?'FORFEIT':g.me+'-'+g.op}</b><span class="rkop">Level ${rkLv(g.lv)}${note?' · '+note:''}</span><b class="rkd ${g.pl?'rkneu':g.d>=0?'rkpos':'rkneg'}">${g.pl?'placed '+g.r:rkNum(g.d)}</b></li>`}).join('')}
 /* the saved game in progress: score, quarter and clock (what gsPeek can read) */
 function rkProg(){try{const o=rkSaved();if(!o)return null;const p0=S;S=o.S;let g=null;try{g=gsPeek(RK_ID)}finally{S=p0}const G0=g&&g.g;if(!G0)return null;
  const ql=G0.qLen||90,q=G0.ot?'OT':'Q'+clamp(Math.ceil((ql*4-G0.clock)/ql+.0001),1,4),cl=G0.ot?Math.max(0,G0.clock|0):Math.max(0,Math.round(G0.clock-ql*(4-clamp(Math.ceil((ql*4-G0.clock)/ql+.0001),1,4))));
  return{me:G0.me|0,op:G0.op|0,q,clk:Math.floor(cl/60)+':'+String(cl%60).padStart(2,'0'),opn:(G0.opp&&G0.opp.name)||(o.S&&o.S.oppName)||'BOT'}}catch(e){return null}}
-rkHtml=function(msg){const st=rkLoad(),r=st.r,pl=r==null,ix=rkRankIx(r),sv=rkSaved(),k=rkKey(r),col=RKB.R[k],nx=ix>=0&&ix<9?RK_RANKS[ix+1][0]:'',lo=pl?0:(ix+1)*100;
+rkHtml=function(msg){const st=rkLoad(),r=st.r,pl=r==null,ix=rkRankIx(r),sv=rkSaved(),k=rkKey(r),col=RKBD.R[k],nx=ix>=0&&ix<9?RK_RANKS[ix+1][0]:'',lo=pl?0:(ix+1)*100;
  const pct=pl?0:ix>=9?100:Math.round(r%100),lv=pl?2:rkLevel(r),spd=pl?rkSpeed(200):rkSpeed(r);
  const top=`<div class="rktop"><h1 class="mh">RANKED</h1><span class="rkfill"></span>${typeof rtBtn==='function'?rtBtn():''}<button class="btn alt rktb" data-rk="fd">FRIENDS</button><button class="btn alt rktb rkhome" data-rk="home">HOME</button></div>`;
  const m=msg?`<div class="rkmsg" role="status">${hmEsc(msg)}</div>`:'';
  const ink=`style="--rkh:${col[2]};--rkd:${col[3]}"`;
  const hero=pl?`<section class="rkc rkhero" ${ink}>${rkBadgeK(0,110,{big:1})}<div class="rknm">NOT PLACED YET</div><div class="rksub">Your first game decides where you start.</div></section>`
-  :`<section class="rkc rkhero" ${ink}>${rkBadgeK(k,110,{big:1,shine:1})}<div class="rknm">${hmEsc(col[0])}</div><div class="rkrat"><b>${r}</b><span>RATING</span></div>
+  :`<section class="rkc rkhero" ${ink}>${rkBadgeK(k,110,{big:1,shine:1,ribbon:1})}<div class="rknm">${hmEsc(col[0])}</div><div class="rkrat"><b>${r}</b><span>RATING</span></div>
    ${sv?'<div class="rksub">Rating changes when this game ends.</div>':`<div class="rkbarw"><span class="rklo">${lo}</span><div class="rkbar" role="img" aria-label="${ix>=9?'Top rank':pct+' of 100 to '+nx}"><i style="width:${pct}%"></i></div>${ix<9?rkBadgeK(k+1,30):''}</div>
    <div class="rksub">${ix>=9?'The top rank. Every 100 points makes the bot team stronger.':`<b>${100-pct}</b> to ${hmEsc(nx)}`}</div>`}</section>`;
  const chips=`<div class="rkchips"><span>Level ${rkLv(lv)} bot</span><span>Speed ${spd.toFixed(1)}</span><span>90-second quarters</span><span>No ties</span></div>`;
  const me=typeof rtHelm==='function'?`<button type="button" class="rkedit" data-rt="open" aria-label="Edit my ranked team">${rtHelm(64)}<span>EDIT</span></button>`:'';
- const vs=`<div class="rkvs">${me}${me?'<span class="rkvst">VS</span>':''}${rkBotHelm(pl?200:r,64)}<div class="rkvsi"><div class="rklab">${pl?'PLACEMENT GAME':'NEXT GAME'}</div><div class="rkopn">${pl?'vs the level 2 bot':'Level '+rkLv(lv)+' bot'}</div>${typeof rtLine==='function'?rtLine():''}${chips}</div></div>`;
+ const vs=`<div class="rkvs">${me}${me?'<span class="rkvst">VS</span>':''}${rkBotHelm(pl?200:r,64)}<div class="rkvsi"><div class="rklab">${pl?'PLACEMENT GAME':'NEXT GAME'}</div><div class="rkopn">${typeof rkRival==='function'?hmEsc(rkRival(pl?200:r).n):''}</div><div class="rksub rkopl">${pl?'Level 2 bot':'Level '+rkLv(lv)+' bot'}</div>${typeof rtLine==='function'?rtLine():''}${chips}</div></div>`;
  let next;
  if(sv){const p=rkProg(),ff=pl?'counts as a loss by 20 (placed at '+rkPlace(0,20)+')':'counts as a loss by 20 ('+rkNum(Math.max(100,r+rkDelta(r,0,20))-r)+')';
   next=`<section class="rkc rknext rkprog"><div class="rklab"><i class="rklive"></i>GAME IN PROGRESS</div>
@@ -59,5 +59,5 @@ function rkUpAnim(k0,k1){const w=$('post')&&$('post').querySelector('.rkpost .rk
  w.addEventListener('click',()=>{clearTimeout(t);done()},{once:true});try{sfx('td')}catch(e){}}
 {const p0=endGameShow;endGameShow=function(d){const out=p0.apply(this,arguments);try{if(G&&G.rk&&G.rkDone){const a=G.rkDone,b=$('post')&&$('post').querySelector('.rkpost .rkbdg');
  if(b){const w=document.createElement('span');w.className='rkbw';b.replaceWith(w);
-  if(a.up)rkUpAnim(rkKey(a.r0),rkKey(a.r1));else w.innerHTML=rkBadgeK(rkKey(a.r1),a.pl?96:64,{big:1,shine:1,ribbon:a.pl?1:0})}}}catch(e){}return out}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKB,rkHomeBtn,rkBadgeK,rkKey,rkHelm,rkProg,rkPeak,rkUpAnim,rkStakes})}catch(e){}})}catch(e){}
+  if(a.up)rkUpAnim(rkKey(a.r0),rkKey(a.r1));else w.innerHTML=rkBadgeK(rkKey(a.r1),96,{big:1,shine:1,ribbon:1})}}}catch(e){}return out}}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKBD,rkHomeBtn,rkBadgeK,rkKey,rkHelm,rkProg,rkPeak,rkUpAnim,rkStakes})}catch(e){}})}catch(e){}

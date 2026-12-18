@@ -111,7 +111,7 @@ function cgShow(view,arg){
  if(view==='list'){try{const m=cgRead().m;if(Object.keys(m).some(id=>m[id]&&m[id].w&&!m[id].moved&&!(m[id].f>=3)))cgAutoSoon(600)}catch(x){}}   /* v4.74 (#156): opening SAVES AND CODES books an upload for a league still waiting, so its line moves on to 'Up to date online' */
  if(view==='list'||!cgHostOK()){   /* v3.61 SAVES AND CODES: every league with its status, open a league from a code, and (folded) file backups */
   const ix=rdVis(),host=cgHostOK();
-  h=`<h1 class="mh">SAVES AND CODES</h1>
+  h=`<button class="btn alt trb" data-cg="close">CLOSE</button><h1 class="mh">SAVES AND CODES</h1>
   <div class="lst cgl">`+(ix.length?ix.map(x=>{const c=cgGet(x.id),acct=typeof bkSafe==='function'&&bkSafe(x.id)==='acct',out=acct&&!cgSignedIn();   /* v3.65: the team leads (every league can be called PIXEL LEAGUE); a league in the account or linked online never gets KEEP IT ONLINE, even signed out */
    const mine=!x.lk||x.acct||(typeof acIsMine==='function'&&acIsMine(x)),ast=!acct?'':out?(x.acct||!x.lk?'In your account':'Online, '+(/^\d{5}$/.test(String(x.lk))?'old code ':'code ')+hmEsc(x.lk))+' (sign in to sync)':mine?'In your account':'Linked league · online';
    return`<div class="slot"><div class="nm"><b>${hmEsc(tn(x.team))}</b><div class="sm cgln">${hmEsc((t=>/[a-z]/.test(t)?t:t.charAt(0)+t.slice(1).toLowerCase())(String(x.name||"")))} · season ${x.season}</div>${acct?'<div class="cgst ok">'+ast+'</div>':c?cgStatusHtml(x.id,c):'<div class="cgst wait">Only on this device</div>'}</div>`+
@@ -119,8 +119,7 @@ function cgShow(view,arg){
   <div class="sm" id="cgmsg"></div>
   ${host?`<div class="cgsec"><h3 class="sth">OPEN A LEAGUE FROM A CODE</h3><div class="row"><input id="cgin" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="League code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"><button class="btn alt" data-cg="find">OPEN</button></div><p class="cgnote">A league code opens your league on any device.</p></div>`:'<p class="cgnote">League codes work on the installed or GitHub version.</p>'}
   <div class="cgsec cgfb"><h3 class="sth">FILE BACKUPS</h3><div class="row">${ix.length?'<button class="btn alt" data-bk="allfile">SAVE A BACKUP FILE</button>':''}<button class="btn alt" data-bk="import">OPEN A BACKUP FILE</button></div><p class="cgnote">A file of all your leagues, for this phone or another one.</p></div>   <!-- v4.76 (#170): open, not folded: the buttons were hidden behind the closed FILE BACKUPS fold -->
-  <p class="cgnote">Signed in? Your account keeps your leagues up to date. A league code is for opening a league without signing in.</p>
-  <div class="row"><button class="btn alt" data-cg="close">CLOSE</button></div>`}
+  <p class="cgnote">Signed in? Your account keeps your leagues up to date. A league code is for opening a league without signing in.</p>`}   /* v5.24 (#262): CLOSE moved to the top right */
  else if(view==='code'){
   h=`<h1 class="mh">YOUR LEAGUE CODE</h1><div class="cgcode" id="cgcode"></div>
   <p class="cgnote cgq">Write this code down. It opens this league on any phone. Anyone with it can open it.</p>

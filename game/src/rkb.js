@@ -2,7 +2,7 @@
    rkBadge(r,px,o): r = the rating (null = not placed yet), px = the size, o = {ribbon, shine, big}. Below 44 px the fine detail goes (facets, laurel,
    rivets, sprig) and the tier shape stays (spikes, wings, crown). The big badge gets the rank name on a ribbon and a gleam that sweeps across
    every few seconds (CSS .rkgl, off for prefers-reduced-motion). Placement grey "?" at index 0, COPPER .. HALL OF FAME at 1..10. */
-const RKB=(()=>{const R=[['PLACEMENT','#8a9099','#c9ced4','#4a5058',0],['COPPER','#b5482a','#f2896a','#66200f',1],['BRONZE','#9a6a2e','#d9a45f','#553510',1],['SILVER','#9ea6ae','#f2f5f8','#5d656e',1],
+const RKBD=(()=>{const R=[['PLACEMENT','#8a9099','#c9ced4','#4a5058',0],['COPPER','#b5482a','#f2896a','#66200f',1],['BRONZE','#9a6a2e','#d9a45f','#553510',1],['SILVER','#9ea6ae','#f2f5f8','#5d656e',1],
  ['GOLD','#d4a017','#ffe27a','#7d5a05',2],['PLATINUM','#9fc6e0','#ffffff','#4f7590',2],['EMERALD','#1f9d5a','#86f0b4','#0b4d2a',3],['DIAMOND','#4fc0ec','#e6f9ff','#16698f',3],
  ['ALL-PRO','#6a4bd0','#c4b5ff','#2f1c78',4],['LEGEND','#c0392b','#ff9a8a','#5e140c',5],['HALL OF FAME','#23234a','#5a5a9a','#0c0c22',6]];
  const CLASSIC='M50 6 L88 18 L88 52 C88 78 70 96 50 104 C30 96 12 78 12 52 L12 18 Z';
@@ -17,14 +17,14 @@ const RKB=(()=>{const R=[['PLACEMENT','#8a9099','#c9ced4','#4a5058',0],['COPPER'
  const deg=l=>l.map(d=>d*Math.PI/180);
  return{R,SH,CLASSIC,rays,spikes,deg,n:0}})();
 const rkKey=r=>r==null?0:rkRankIx(r)+1;   /* the rating -> 0 (placement) .. 10 (HALL OF FAME) */
-const rkCol=r=>RKB.R[rkKey(r)];           /* [name, colour, hi, dark, tier] */
-function rkBadgeK(k,px,o){o=o||{};const[name,c,hi,dk,t]=RKB.R[k],G='#f2c230',sm=px<44,big=!!o.big,id='rb'+(++RKB.n),sh=RKB.SH[name]||RKB.CLASSIC;
- const ribbon=!!o.ribbon&&!sm,shine=!!o.shine&&!sm&&k>0,w=t>=5?1.25:1,s=[];
+const rkCol=r=>RKBD.R[rkKey(r)];           /* [name, colour, hi, dark, tier] */
+function rkBadgeK(k,px,o){o=o||{};const[name,c,hi,dk,t]=RKBD.R[k],G='#f2c230',sm=px<44,big=!!o.big,id='rb'+(++RKBD.n),sh=RKBD.SH[name]||RKBD.CLASSIC;
+ const ribbon=!!(o.ribbon||(o.big&&px>=88))&&!sm,shine=!!o.shine&&!sm&&k>0,w=t>=5?1.25:1,s=[];
  /* behind the shield */
  if(t>=4&&!sm)s.push(`<ellipse cx="50" cy="55" rx="${t>=5?64:56}" ry="${t>=5?64:56}" fill="${t===6?G:hi}" opacity=".22"/>`);
- if(name==='SILVER'||name==='GOLD'||k===10)s.push(`<path d="${k===10?RKB.rays(24,44,76,.07):name==='GOLD'?RKB.rays(16,36,68,.11):RKB.rays(12,38,62,.1)}" fill="${name==='GOLD'||k===10?'#ffe27a':'#f2f5f8'}" opacity="${k===10?.6:name==='GOLD'?.5:.35}"/>`);
+ if(name==='SILVER'||name==='GOLD'||k===10)s.push(`<path d="${k===10?RKBD.rays(24,44,76,.07):name==='GOLD'?RKBD.rays(16,36,68,.11):RKBD.rays(12,38,62,.1)}" fill="${name==='GOLD'||k===10?'#ffe27a':'#f2f5f8'}" opacity="${k===10?.6:name==='GOLD'?.5:.35}"/>`);
  if(name==='PLATINUM')s.push(`<path d="M50 -8 L106 50 L50 110 L-6 50 Z" fill="${dk}" stroke="${hi}" stroke-width="${sm?4:2.5}"/>`+(sm?'':`<path d="M50 2 L96 50 L50 100 L4 50 Z" fill="none" stroke="${hi}" stroke-width="1" opacity=".6"/>`));
- if(name==='DIAMOND')s.push(`<path d="${RKB.spikes(RKB.deg([-150,-120,-60,-30,0,180,20,160]),40,64,.16)}" fill="#d9f5ff" stroke="#16698f" stroke-width="1.5"/>`+(sm?'':`<path d="${RKB.spikes(RKB.deg([-165,-135,-90,-45,-15,10,170]),40,56,.1)}" fill="#8fdcf7" stroke="#16698f" stroke-width="1"/>`));
+ if(name==='DIAMOND')s.push(`<path d="${RKBD.spikes(RKBD.deg([-150,-120,-60,-30,0,180,20,160]),40,64,.16)}" fill="#d9f5ff" stroke="#16698f" stroke-width="1.5"/>`+(sm?'':`<path d="${RKBD.spikes(RKBD.deg([-165,-135,-90,-45,-15,10,170]),40,56,.1)}" fill="#8fdcf7" stroke="#16698f" stroke-width="1"/>`));
  if(name==='EMERALD'&&!sm)for(const a of[-38,38])s.push(`<g transform="rotate(${a} 50 54)"><ellipse cx="50" cy="54" rx="66" ry="12" fill="#7a3e16" stroke="#3a1a06" stroke-width="2"/><path d="M-10 54 H110" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 5"/></g>`);
  if(name==='LEGEND')s.push(`<g transform="translate(50 40) scale(1.45 1.35) translate(-50 -40)"><path d="M14 70 C-2 56 2 36 10 24 C10 36 16 40 18 40 C14 24 22 8 34 0 C32 14 38 20 42 22 C42 10 48 0 50 -12 C52 0 58 10 58 22 C62 20 68 14 66 0 C78 8 86 24 82 40 C84 40 90 36 90 24 C98 36 102 56 86 70 Z" fill="#ff8a3d" stroke="#8a2a0a" stroke-width="2"/>${sm?'':'<path d="M24 64 C16 52 20 40 26 32 C28 42 34 44 36 44 C34 32 42 20 50 12 C58 20 66 32 64 44 C66 44 72 42 74 32 C80 40 84 52 76 64 Z" fill="#ffd23d"/>'}</g>`);
  if(name==='GOLD'&&!sm)s.push(`<g fill="${hi}" stroke="${dk}" stroke-width="2"><path d="M12 26 C-4 22 -10 38 0 44 C6 48 12 42 8 36 C4 40 0 36 4 32 C6 30 10 30 12 32 Z"/><path d="M88 26 C104 22 110 38 100 44 C94 48 88 42 92 36 C96 40 100 36 96 32 C94 30 90 30 88 32 Z"/></g>`);

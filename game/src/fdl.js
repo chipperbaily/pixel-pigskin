@@ -6,7 +6,7 @@
 const fdCodeFmt=c=>{c=String(c||'');return c.length===6?c.slice(0,3)+' '+c.slice(3):c};
 const fdOrd=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 const fdRankLine=(g,r)=>g?`${hmEsc(rkRankName(r))} · ${r}`:'Not placed yet';
-fdRow=function(r,i){const mine=r.mine,k=r.g?rkKey(r.r):0,col=RKB.R[k];
+fdRow=function(r,i){const mine=r.mine,k=r.g?rkKey(r.r):0,col=RKBD.R[k];
  const iv=mine?null:fdInvFrom(r.uid);   /* A1: a friend who invited me shows JOIN, never PLAY */
  const act=mine?'<span class="fdyou">YOU</span>':iv&&!FD.edit?`<button class="btn xs" data-fd="join" data-room="${hmEsc(iv.room)}" data-id="${hmEsc(iv.id)}">INVITED YOU · JOIN</button>`:FD.edit?(FD.rm===r.uid?`<button class="btn xs dax" data-fd="rm2" data-u="${hmEsc(r.uid)}">YES, REMOVE</button>`:`<button class="btn xs alt" data-fd="rm" data-u="${hmEsc(r.uid)}">REMOVE</button>`):`<button class="btn xs" data-fd="play" data-u="${hmEsc(r.uid)}">PLAY</button>`;
  const helm=mine&&typeof rtHelm==='function'?rtHelm(34):r.tm&&typeof rtHelmOf==='function'?rtHelmOf(r.tm,34):'';
@@ -20,7 +20,7 @@ fdHtml=function(){const st=FD.st,msg=FD.msg?`<div class="rkmsg fdmsg" role="stat
  else if(st==='net')body=`<section class="rkc fdone"><p class="rksub">Needs internet. Friends come back when you are online.</p><div class="row"><button class="btn alt" data-fd="retry">TRY AGAIN</button></div></section>`;
  else if(st==='nick'||FD.nick){const re=st!=='nick';body=`<section class="rkc fdone"><div class="rklab">${re?'CHANGE NICKNAME':'PICK A NICKNAME'}</div><p class="rksub">Your friends see this name, your rank and your rating. Never your e-mail.</p>
   <div class="row"><input id="fdnk" aria-label="Nickname" maxlength="12" autocomplete="off" spellcheck="false" value="${hmEsc(re&&FD.me?FD.me.nick:'')}" placeholder="NICKNAME"><button class="btn" data-fd="nk">SAVE</button>${re?'<button class="btn alt" data-fd="nk0">CANCEL</button>':''}</div><p class="rksub">3 to 12 letters, numbers and spaces.</p></section>`}
- else if(st==='ok'&&FD.me){const me=FD.me,r=me.g?me.r:null,k=rkKey(r),col=RKB.R[k],ls=FD.list||[],n=ls.length,pos=ls.findIndex(x=>x.mine)+1;
+ else if(st==='ok'&&FD.me){const me=FD.me,r=me.g?me.r:null,k=rkKey(r),col=RKBD.R[k],ls=FD.list||[],n=ls.length,pos=ls.findIndex(x=>x.mine)+1;
   const add=FD.look?`<div class="fdlook"><div>Send a friend request to <b>${hmEsc(FD.look.n)}</b>?</div><div class="row"><button class="btn" data-fd="send">SEND REQUEST</button><button class="btn alt" data-fd="look0">CANCEL</button></div></div>`
    :`<div class="fdadd"><label for="fdin" class="rklab">ADD A FRIEND</label><input id="fdin" aria-label="Friend code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" spellcheck="false" placeholder="6-digit code" value="${hmEsc(String(FD.add||'').replace(/[^0-9]/g,'').slice(0,6))}"><button class="btn alt" data-fd="add">ADD</button></div>`;
   const prof=`<section class="rkc fdprof"><div class="fdme1" style="--rkh:${col[2]};--rkd:${col[3]}">${rkBadgeK(k,64,{shine:1})}<div class="fdtt"><b>${hmEsc(me.nick)}</b><small class="rknm">${fdRankLine(me.g,r)}</small><small>${n>1&&pos?fdOrd(pos)+' of '+n+' friends':me.g?'':'<button type="button" class="rklink" data-fd="rk">Play your placement game</button>'}</small><button type="button" class="rklink" data-fd="nkc">Change nickname</button></div></div>

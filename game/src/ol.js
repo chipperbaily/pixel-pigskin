@@ -265,7 +265,11 @@ function olPickFor(){ /* offense side, after 45 s of no pick: play it with AUTO,
  OL.wd=false;OL.snap=d.st.s;DEFFORCE=null;OL.vk='';show(null);OL.go=true;try{setPresnap()}finally{OL.go=false}}
 /* ----- views ----- */
 function olFrame(h){const e=$('ol');if(!e)return;lvStop();e.innerHTML=h;show('ol')}
-const olLeaveBtn='<button class="oltl" data-ol="leave">LEAVE ROOM</button>';   /* v3.58: a small text button, away from CALL IT */
+const olLeaveBtn='<button class="oltl" data-ol="leave">LEAVE ROOM</button>';
+const olHomeBtn='<button class="btn alt trb" data-ol="home">HOME</button>';   /* v5.24 (#262): the top-right HOME of the lobby and JOIN GAME; the same code as LEAVE ROOM / BACK */
+function olHomeTap(){if(!OL.room){OL.pv=null;OL.code='';renderHome();show('menu');return}   /* JOIN GAME: BACK */
+ const both=!!(OL.room.teams&&OL.room.teams.g);if(!both){olLeave();return}   /* waiting alone: leave straight away (cancels the invite, as LEAVE ROOM) */
+ const m=$('olmsg');if(m){m.innerHTML=`<div class="olhq" role="alert">${sc('LEAVE THIS GAME?')}<div class="row"><button class="btn" data-ol="homey">LEAVE</button><button class="btn alt" data-ol="homen">STAY</button></div></div>`;m.style.color=''}}   /* v3.58: a small text button, away from CALL IT */
 function olScore(st){const me=OL.seat,mh=me==='h',a=mh?st.h:st.g,b=mh?st.g:st.h,mn=olTeam(me).name,on=olTeam(olO()).name;
  return`<div class="olsc"><span>${hmEsc(mn)}</span> <b>${a} - ${b}</b> <span>${hmEsc(on)}</span></div><div class="sm">${sc(`${xpQ({ot:!!st.ot,qLen:G.qLen,clock:st.q})}`)}</div>`}
 function olDown(st){if(st.pt)return'TWO-POINT TRY';const tg=st.f>=100?'GOAL':Math.max(1,Math.round(st.f-st.l));return ORD[st.d-1]+' & '+tg+' - '+(st.po===OL.seat?'YOUR':'THEIR')+' BALL AT '+spotTxt(st.l)}
@@ -284,7 +288,7 @@ function olPickView(key,st0){
 function olLobby(){
  const d=OL.room,host=OL.seat==='h',h=olTeam('h'),g=d.teams&&d.teams.g?olTeam('g'):null,link=olUrl()+'?room='+OL.code;
  const sw=t=>`<span style="display:inline-block;width:.9em;height:.9em;background:${t.col.c};border:.12em solid ${t.col.d};vertical-align:-.1em"></span> ${hmEsc(t.name)}`;
- olFrame(`<h1 class="mh">PLAY A FRIEND</h1>
+ olFrame(`${olHomeBtn}<h1 class="mh">PLAY A FRIEND</h1>
  ${host?`<div class="row"><button class="btn" data-ol="share">SHARE</button></div><div class="sm" style="word-break:break-all">${hmEsc(link)}</div>`:''}
  <div class="sm">${sc(`${sw(h)}${host?' (YOU)':' (HOST)'}`)}</div>${g?`<div class="sm">${sc(`${sw(g)+(host?'':' (YOU)')}`)}</div>`:''}
  ${host&&g?`<div class="oljn" role="status"><i style="background:${g.col.c};border-color:${g.col.d}"></i>${hmEsc(g.name)} JOINED</div>`:''}
@@ -306,7 +310,7 @@ function olVerHtml(d){const v=olVerState(d);if(!v)return'';
    :`<div class="row"><button class="btn" data-ol="upd">TAP TO UPDATE</button></div><div class="sm">${sc('YOUR SPOT IN THE GAME IS KEPT: AFTER THE UPDATE, TAP REJOIN.')}</div>`)}
 function olJoinView(){
  const pv=OL.pv,h=pv.d.teams.h,hc=olCol(h.c),sel=xhLeague();xhTeams(sel);
- olFrame(`<h1 class="mh">JOIN GAME ${olFmt(pv.code)}</h1><div class="sm">${sc(`HOST: <span style="display:inline-block;width:.9em;height:.9em;background:${hc.c};border:.12em solid ${hc.d};vertical-align:-.1em"></span> ${hmEsc(olNm(h.n))}`)}</div>
+ olFrame(`${olHomeBtn}<h1 class="mh">JOIN GAME ${olFmt(pv.code)}</h1><div class="sm">${sc(`HOST: <span style="display:inline-block;width:.9em;height:.9em;background:${hc.c};border:.12em solid ${hc.d};vertical-align:-.1em"></span> ${hmEsc(olNm(h.n))}`)}</div>
  <div class="sm">${sc(`PICK YOUR TEAM (FROM THE LEAGUE ON THE QUICK PLAY SCREEN)`)}</div><div class="row"><select id="olT" style="min-width:20em;max-width:100%">${xhOpts(sel,XH.me,-1)}</select></div>
  <div class="row"><button class="btn" data-ol="joingo">JOIN THIS GAME</button><button class="btn xs alt" data-ol="back">BACK</button></div><div class="sm" id="olmsg"></div>`)}
 function olFin(why){
@@ -370,6 +374,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(a==='create')olCreate();else if(a==='join')olPreview();else if(a==='rejoin')olRejoin();
  else if(a==='joingo'){const s=$('olT');if(s)XH.me=+s.value;olJoin()}
  else if(a==='back'){OL.pv=null;OL.code='';renderHome();show('menu')}
+ else if(a==='home')olHomeTap();else if(a==='homey')olLeave();else if(a==='homen'){const m=$('olmsg');if(m)m.innerHTML=''}
  else if(a==='share')olShare();else if(a==='start'){if(olVerState()){olMsg('Both phones need the same version.',true);return}olStartGame()}
  else if(a==='upd'){try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}   /* v3.97: the older phone updates from the lobby */else if(a==='exit')olExit();
  else if(a==='pickfor')olPickFor();
@@ -794,3 +799,4 @@ function drawDefOv(){   /* v3.63: the same pictures as the defense cards (dc.js 
    const ln=()=>{cx.beginPath();cx.moveTo(ex+ux*6,ey+uy*6);cx.lineTo(bx,by)};halo(2,ln);cx.strokeStyle=C.red;cx.lineWidth=2;ln();cx.stroke();
    cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(bx-uy*4.5,by+ux*4.5);cx.lineTo(bx+uy*4.5,by-ux*4.5);cx.closePath();cx.fillStyle=C.red;cx.fill();cx.strokeStyle='rgba(11,15,26,.55)';cx.lineWidth=1;cx.stroke()}});
  cx.setLineDash([]);cx.restore()}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{olJoinView,olHomeTap})}catch(e){}})}catch(e){}   /* v5.24 (#262): for the tests */

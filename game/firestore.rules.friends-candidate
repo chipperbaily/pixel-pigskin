@@ -884,9 +884,23 @@ service cloud.firestore {
           && (!('st' in t) || t.st is bool) && (!('gt' in t) || t.gt is bool) && (!('fm' in t) || t.fm is bool)
           && (!('fl' in t) || fdSmall(t.fl, 1)) && (!('mid' in t) || fdSmall(t.mid, 4)) && (!('ez' in t) || fdSmall(t.ez, 5)) && (!('bd' in t) || fdSmall(t.bd, 3));
     }
+    function fdTime(v) { return v is int && v >= 0 && v <= request.time.toMillis() + 86400000; }
+    function fdCrOK(m) {   // v5.23 (#263): the ranked career, for friend NEWS
+      return m is map && m.keys().hasOnly(['w', 'l', 'ws', 'bs', 'bm', 'ru', 'rut', 'pkt'])
+          && (!('w' in m) || fdSmall(m.w, 100000)) && (!('l' in m) || fdSmall(m.l, 100000))
+          && (!('ws' in m) || (m.ws is int && m.ws >= -100000 && m.ws <= 100000)) && (!('bs' in m) || fdSmall(m.bs, 100000))
+          && (!('bm' in m) || fdSmall(m.bm, 200)) && (!('ru' in m) || fdSmall(m.ru, 9))
+          && (!('rut' in m) || fdTime(m.rut)) && (!('pkt' in m) || fdTime(m.pkt));
+    }
+    function fdDyOK(m) {   // v5.23 (#264): today's daily challenge {d: yyyymmdd, s: stars, st: day streak, bs: best streak}
+      return m is map && m.keys().hasOnly(['d', 's', 'st', 'bs']) && m.keys().hasAll(['d', 's'])
+          && m.d is int && m.d >= 20260101 && m.d <= 21001231 && fdSmall(m.s, 3)
+          && (!('st' in m) || fdSmall(m.st, 100000)) && (!('bs' in m) || fdSmall(m.bs, 100000));
+    }
     function fdProfOK(d) {
-      return d.keys().hasOnly(['nick', 'r', 'g', 'code', 't', 'tm', 'pk']) && d.keys().hasAll(['nick', 'r', 'g', 'code', 't'])
+      return d.keys().hasOnly(['nick', 'r', 'g', 'code', 't', 'tm', 'pk', 'cr', 'dy']) && d.keys().hasAll(['nick', 'r', 'g', 'code', 't'])
           && (!('tm' in d) || fdTeamOK(d.tm)) && (!('pk' in d) || (d.pk is int && d.pk >= 0 && d.pk <= 5000))
+          && (!('cr' in d) || fdCrOK(d.cr)) && (!('dy' in d) || fdDyOK(d.dy))
           && fdNick(d.nick) && fdCode(d.code) && d.r is int && d.g is int && fdNow(d.t)
           && ((d.g == 0 && d.r == 0) || (d.g >= 1 && d.g <= 100000 && d.r >= 100 && d.r <= 5000));
     }

@@ -168,3 +168,33 @@ test('fd-12 (v5.21): MY RANKED TEAM on the profile: allowed keys and values only
   if (!got.data().tm || got.data().tm.n !== "MICAH'S MAULERS") throw new Error('the friend reads the team');
   await assertFails(updateDoc(doc(as(B), 'profiles/' + A), { tm, t: now() }));                                           // only the owner writes it
 });
+
+test('fd-13 (v5.23): the ranked career (cr) on the profile: allowed keys and values only; a friend can read it', async () => {
+  const cr = { w: 14, l: 8, ws: 3, bs: 6, bm: 24, ru: 3, rut: Date.now() - 3600000, pkt: Date.now() - 600000 };
+  await assertSucceeds(setDoc(doc(as(A), 'profiles/' + A), prof({ code: '123456' })));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { cr, t: now() }));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { cr: { w: 0, l: 2, ws: -2, bs: 0, bm: 0 }, t: now() }));   // a losing streak, no rank-up yet
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { cr: Object.assign({}, cr, { x: 1 }), t: now() }));          // an unknown key
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { cr: Object.assign({}, cr, { ru: 12 }), t: now() }));        // no such rank
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { cr: Object.assign({}, cr, { w: 'many' }), t: now() }));     // not a number
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { cr: Object.assign({}, cr, { rut: Date.now() + 9e9 }), t: now() }));   // a time far in the future
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { cr: 'text', t: now() }));                                    // not a map
+  await friends(B, A);
+  const got = await assertSucceeds(getDoc(doc(as(B), 'profiles/' + A)));
+  if (!got.data().cr || got.data().cr.l !== 2) throw new Error('the friend reads the career');
+  await assertFails(updateDoc(doc(as(B), 'profiles/' + A), { cr, t: now() }));                                           // only the owner writes it
+});
+
+test('fd-14 (v5.23): the daily challenge (dy) on the profile: allowed keys and values only; a friend can read it', async () => {
+  const dy = { d: 20261218, s: 2, st: 4, bs: 6 };
+  await assertSucceeds(setDoc(doc(as(A), 'profiles/' + A), prof({ code: '123456' })));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { dy, t: now() }));
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { dy: Object.assign({}, dy, { s: 4 }), t: now() }));          // at most 3 stars
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { dy: Object.assign({}, dy, { x: 1 }), t: now() }));          // an unknown key
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { dy: { s: 1 }, t: now() }));                                  // no day
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { dy: Object.assign({}, dy, { d: 'today' }), t: now() }));    // not a day number
+  await friends(B, A);
+  const got = await assertSucceeds(getDoc(doc(as(B), 'profiles/' + A)));
+  if (!got.data().dy || got.data().dy.s !== 2) throw new Error('the friend reads the daily result');
+  await assertFails(updateDoc(doc(as(B), 'profiles/' + A), { dy, t: now() }));                                           // only the owner writes it
+});

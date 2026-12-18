@@ -8,7 +8,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  const re=(n2)=>new RegExp('const '+n2+'=\\(\\)=>[^\\n]*');
  for(const t of['dTrk','dSpd','dReact','dSack','dDisg'])ok(/\(DK\(\)\+DD\(\)[),]/.test(page.match(re(t))[0]),t+' uses DK()+DD()');
  ok(/const k=DK\(\)\+DD\(\);if\(k===0\|\|!G\.recs\)return pickWeighted\(\)/.test(page),'the smart scheme picker uses DK()+DD()');
- ok(/const k=DK\(\)-EVEN;/.test(page)&&/tilt:\{k:DK\(\)-EVEN,/.test(page)&&(page.match(/const EVEN=-1;/g)||[]).length===1,'simOpp, the drive tilt and EVEN are unchanged');
+ ok(/const k=DKO?\(\)-EVEN;/.test(page)&&/tilt:\{k:DKO?\(\)-EVEN,/.test(page)&&(page.match(/const EVEN=-1;/g)||[]).length===1,'simOpp, the drive tilt and EVEN are unchanged (v5.23 #269: DKO() = DK() outside ranked)');
  ok(/DK=\(\)=>DIFF\(\)-5(;|\+\(G&&G\.rk&&G\.rk\.frac\?G\.rk\.frac:0\);)/.test(page),'DK() itself is unchanged (v5.14: plus the ranked fraction, ranked games only)');
  ok((page.match(/DD\(\)/g)||[]).length>=12,'DD() used');
  const env=make({pre:w=>{try{w.localStorage.setItem('pp_dev','1')}catch(e){}}});const {w,pp,$}=env;

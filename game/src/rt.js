@@ -22,7 +22,9 @@ function rtNameWhy(t){const n=rtNameFix(t);if(n.length<3)return'3 to 16 letters,
 function rtGet(){try{const o=JSON.parse(lsGet(RT_KEY)||'null');if(o&&o.v===1)return Object.assign(rtFix(o),{set:1})}catch(e){}return rtFix({n:rtDefName()})}
 function rtSet(t){const o=Object.assign(rtFix(t),{v:1});try{lsSet(RT_KEY,JSON.stringify(o))}catch(e){}rtCloudSoon()}
 const rtOn=()=>{try{return!!lsGet(RT_KEY)}catch(e){return false}};
-function rtDefName(){try{const n=FD.me&&FD.me.nick;if(n)return rtNameFix(n.split(' ')[0]+"'S "+'MAULERS')}catch(e){}return'MY RANKED TEAM'}
+/* v5.22 (#277 3): one default from the first time a nickname is known, kept (pixelPigskin.rkTeamDef); it always fits 16 and is never cut mid-word */
+function rtDefName(){try{const k='pixelPigskin.rkTeamDef',s=lsGet(k);if(s)return s;const n=(FD.me&&FD.me.nick)||fdCache().nick;if(!n)return'MY RANKED TEAM';
+ const b=rtNameFix(n),w=['MAULERS','BISON','HAWKS','CREW','TEAM'].map(x=>b+"'S "+x).find(x=>x.length<=16)||(b.length<=16?b:b.split(' ')[0]).slice(0,16);lsSet(k,w);return w}catch(e){}return'MY RANKED TEAM'}
 function rtRandName(){let n,g=0;do{n=rtNameFix(pick(LG_CITY)+' '+pick(LG_MASC))}while(n.length>16&&g++<200);return n}
 /* what the peak rank unlocks */
 const rtKey=()=>{const p=rkPeak();return p==null?0:rkKey(p)};

@@ -277,24 +277,24 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #rkh .rkht b{font-weight:700}
 /* v5.20 (#271 2-3): RANKED and FRIENDS in the stadium look. One column upright, three (RANKED) or two (FRIENDS) columns on a sideways phone with no
    scrolling, two columns on an iPad. The pixel font only for the screen title and the main button (PLAY RANKED / RESUME); the rest the body font. */
-#app :is(#rk,#fd,#rt).screen{background-image:linear-gradient(105deg,transparent 8%,var(--rk-beam) 8%,var(--rk-beam) 22%,transparent 22%,transparent 60%,var(--rk-beam) 60%,var(--rk-beam) 70%,transparent 70%),linear-gradient(transparent 86%,var(--rk-floor) 86%)!important;color:var(--rk-txt);justify-content:flex-start;align-items:stretch}
-#app :is(#rk,#fd,#rt) .rks{display:flex;flex-direction:column;gap:10px;width:100%;max-width:1180px;margin:0 auto;flex:1 1 auto;min-height:0;font-family:'Atk',sans-serif;text-align:left;line-height:1.25}
-#app :is(#rk,#fd,#rt) .rks *{font-family:'Atk',sans-serif}
-#app :is(#rk,#fd,#rt) .rktop{display:flex;align-items:center;gap:10px;min-height:44px;flex:none}
-#app :is(#rk,#fd,#rt) .rktop h1.mh{margin:0;font-family:'Press Start 2P',monospace!important;font-size:18px!important;color:var(--rk-title);text-shadow:var(--rk-h1sh);letter-spacing:1px}
-#app :is(#rk,#fd,#rt) .rkfill{flex:1 1 auto}
-#app :is(#rk,#fd,#rt) .rktb{min-height:44px;padding:0 14px;font-size:14px!important;font-weight:700;letter-spacing:.04em;background:var(--rk-card);color:var(--rk-txt);border:2px solid var(--rk-ln);box-shadow:none}
-#app :is(#rk,#fd,#rt) .rktb.rkhome{border-color:var(--rk-gold);color:var(--rk-title)}
-#app :is(#rk,#fd,#rt) .rkmsg{flex:none;padding:6px 10px;border:2px solid var(--rk-next);background:var(--rk-card);font-size:14px!important;font-weight:700}
-#app :is(#rk,#fd,#rt) .rkg{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
-#app :is(#rk,#fd,#rt) .rkc{background:var(--rk-card);border:2px solid var(--rk-ln);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;position:relative}
-#app :is(#rk,#fd,#rt) .rklab{font-size:12px!important;font-weight:700;letter-spacing:.08em;color:var(--rk-mut);display:flex;align-items:center;gap:6px}
-#app :is(#rk,#fd,#rt) .rksub{font-size:13px!important;color:var(--rk-sub);margin:0}
-#app :is(#rk,#fd,#rt) .rksub b{color:var(--rk-txt)}
-#app :is(#rk,#fd,#rt) .rknm{color:var(--rkh,var(--rk-title))}
-#app :is(#rk,#fd,#rt) .rklink{background:none;border:0;padding:0;min-height:36px;font-size:13px!important;font-weight:700;color:var(--rk-title);text-decoration:underline;cursor:pointer;text-align:left;align-self:flex-start}
-#app :is(#rk,#fd,#rt) .rkpos{color:var(--rk-up)}
-#app :is(#rk,#fd,#rt) .rkneg{color:var(--rk-dn)}
+#app :is(#rk,#fd,#rt,#dl).screen{background-image:linear-gradient(105deg,transparent 8%,var(--rk-beam) 8%,var(--rk-beam) 22%,transparent 22%,transparent 60%,var(--rk-beam) 60%,var(--rk-beam) 70%,transparent 70%),linear-gradient(transparent 86%,var(--rk-floor) 86%)!important;color:var(--rk-txt);justify-content:flex-start;align-items:stretch}
+#app :is(#rk,#fd,#rt,#dl) .rks{display:flex;flex-direction:column;gap:10px;width:100%;max-width:1180px;margin:0 auto;flex:1 1 auto;min-height:0;font-family:'Atk',sans-serif;text-align:left;line-height:1.25}
+#app :is(#rk,#fd,#rt,#dl) .rks *{font-family:'Atk',sans-serif}
+#app :is(#rk,#fd,#rt,#dl) .rktop{display:flex;align-items:center;gap:10px;min-height:44px;flex:none}
+#app :is(#rk,#fd,#rt,#dl) .rktop h1.mh{margin:0;font-family:'Press Start 2P',monospace!important;font-size:18px!important;color:var(--rk-title);text-shadow:var(--rk-h1sh);letter-spacing:1px}
+#app :is(#rk,#fd,#rt,#dl) .rkfill{flex:1 1 auto}
+#app :is(#rk,#fd,#rt,#dl) .rktb{min-height:44px;padding:0 14px;font-size:14px!important;font-weight:700;letter-spacing:.04em;background:var(--rk-card);color:var(--rk-txt);border:2px solid var(--rk-ln);box-shadow:none}
+#app :is(#rk,#fd,#rt,#dl) .rktb.rkhome{border-color:var(--rk-gold);color:var(--rk-title)}
+#app :is(#rk,#fd,#rt,#dl) .rkmsg{flex:none;padding:6px 10px;border:2px solid var(--rk-next);background:var(--rk-card);font-size:14px!important;font-weight:700}
+#app :is(#rk,#fd,#rt,#dl) .rkg{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
+#app :is(#rk,#fd,#rt,#dl) .rkc{background:var(--rk-card);border:2px solid var(--rk-ln);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;position:relative}
+#app :is(#rk,#fd,#rt,#dl) .rklab{font-size:12px!important;font-weight:700;letter-spacing:.08em;color:var(--rk-mut);display:flex;align-items:center;gap:6px}
+#app :is(#rk,#fd,#rt,#dl) .rksub{font-size:13px!important;color:var(--rk-sub);margin:0}
+#app :is(#rk,#fd,#rt,#dl) .rksub b{color:var(--rk-txt)}
+#app :is(#rk,#fd,#rt,#dl) .rknm{color:var(--rkh,var(--rk-title))}
+#app :is(#rk,#fd,#rt,#dl) .rklink{background:none;border:0;padding:0;min-height:36px;font-size:13px!important;font-weight:700;color:var(--rk-title);text-decoration:underline;cursor:pointer;text-align:left;align-self:flex-start}
+#app :is(#rk,#fd,#rt,#dl) .rkpos{color:var(--rk-up)}
+#app :is(#rk,#fd,#rt,#dl) .rkneg{color:var(--rk-dn)}
 /* the hero */
 #app #rk .rkhero{align-items:center;text-align:center;gap:2px}
 #app #rk .rkhero .rknm{font-size:22px!important;font-weight:700;letter-spacing:.12em}
@@ -315,7 +315,7 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #rk .rkchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 #app #rk .rkchips span{padding:2px 7px;background:var(--rk-deep);border:1px solid var(--rk-ln);font-size:12px!important;font-weight:700}
 #app #rk .rkplay{display:flex;flex-direction:column;gap:6px}
-#app :is(#rk,#fd,#rt) .btn.rkgo{min-height:52px;width:100%;font-family:'Press Start 2P',monospace!important;font-size:15px!important;letter-spacing:1px;background:var(--rk-gold);color:var(--rk-goldt);border:0;box-shadow:0 4px 0 var(--rk-goldsh)}
+#app :is(#rk,#fd,#rt,#dl) .btn.rkgo{min-height:52px;width:100%;font-family:'Press Start 2P',monospace!important;font-size:15px!important;letter-spacing:1px;background:var(--rk-gold);color:var(--rk-goldt);border:0;box-shadow:0 4px 0 var(--rk-goldsh)}
 #app #rk .rkstk{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;color:var(--rk-mut)}
 #app #rk .rkstk span{white-space:nowrap}
 #app #rk .rkstk span{font-size:12px!important}
@@ -408,8 +408,8 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #fd .row{margin:0;justify-content:flex-start}
 /* a sideways phone: RANKED in three columns, FRIENDS in two, nothing scrolls */
 @media (orientation:landscape) and (max-height:540px){
- #app :is(#rk,#fd,#rt).screen.ovp{padding:calc(6px + var(--pt,0px)) calc(12px + var(--pr,0px)) calc(6px + var(--pb,0px)) calc(12px + var(--pl,0px))!important}
- #app :is(#rk,#fd,#rt) .rks{gap:6px}
+ #app :is(#rk,#fd,#rt,#dl).screen.ovp{padding:calc(6px + var(--pt,0px)) calc(12px + var(--pr,0px)) calc(6px + var(--pb,0px)) calc(12px + var(--pl,0px))!important}
+ #app :is(#rk,#fd,#rt,#dl) .rks{gap:6px}
  #app #fd .fdcol .rkc{padding:6px 10px}
  #app #rk .rkg{display:grid;grid-template-columns:200px minmax(0,1fr) 200px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"hero next last" "hero where last";gap:8px}
  #app #rk .rks:not(.rkpl) .rkg{grid-template-areas:"hero next last" "hero next last"}
@@ -421,7 +421,7 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
  #app #rk .rkvs .rkhelm{width:44px}
  #app #rk .rkopn{font-size:16px!important}
  #app #rk .rkchips span{font-size:11px!important;padding:1px 5px}
- #app :is(#rk,#fd,#rt) .rkc{padding:7px 10px;gap:4px}
+ #app :is(#rk,#fd,#rt,#dl) .rkc{padding:7px 10px;gap:4px}
  #app #fd .rkg{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:8px}
  #app #fd.screen .fdempty .rkg,#app #fd.screen .fdout .rkg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  #app #fd .fdlb{min-height:0;overflow:hidden}
@@ -437,10 +437,10 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 }
 /* an iPad: RANKED in two columns (the hero on the left), FRIENDS in two; bigger type */
 @media (min-width:900px) and (min-height:600px){
- #app :is(#rk,#fd,#rt) .rks{gap:16px}
- #app :is(#rk,#fd,#rt) .rktop h1.mh{font-size:30px!important}
- #app :is(#rk,#fd,#rt) .rktb{min-height:52px;font-size:15px!important}
- #app :is(#rk,#fd,#rt) .rkc{padding:16px 20px;gap:10px}
+ #app :is(#rk,#fd,#rt,#dl) .rks{gap:16px}
+ #app :is(#rk,#fd,#rt,#dl) .rktop h1.mh{font-size:30px!important}
+ #app :is(#rk,#fd,#rt,#dl) .rktb{min-height:52px;font-size:15px!important}
+ #app :is(#rk,#fd,#rt,#dl) .rkc{padding:16px 20px;gap:10px}
  #app #rk .rkg{display:grid;grid-template-columns:420px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"hero next" "hero where" "hero last";gap:18px}
  #app #rk .rkhero{grid-area:hero;justify-content:center}#app #rk .rknext{grid-area:next}#app #rk .rkwhere{grid-area:where}#app #rk .rklast{grid-area:last}
  #app #rk .rks:not(.rkpl) .rkg{grid-template-areas:"hero next" "hero last" "hero last"}
@@ -451,7 +451,7 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
  #app #rk .rkvs .rkhelm{width:72px}
  #app #rk .rkopn{font-size:28px!important}
  #app #rk .rkchips span{font-size:13px!important;padding:4px 10px}
- #app :is(#rk,#fd,#rt) .btn.rkgo{min-height:68px;font-size:20px!important}
+ #app :is(#rk,#fd,#rt,#dl) .btn.rkgo{min-height:68px;font-size:20px!important}
  #app #rk .rkstk span,#app #rk .rkstk b,#app #rk .rkgm,#app #rk .rksc{font-size:15px!important}
  #app #rk .rkgm{min-height:34px}
  #app #fd .rkg{display:grid;grid-template-columns:420px minmax(0,1fr);gap:18px}
@@ -523,3 +523,73 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 @media (orientation:landscape) and (max-height:540px){#app #rt .rtch{min-height:40px}#app #rt .rttabs{gap:4px}#app #rt .rtbody .rksub{display:none}}
 #app #rt .rtname .btn{flex:none}
 #app #rt .rttier{min-width:0}#app #rt .rttier small{white-space:normal;overflow-wrap:anywhere}
+/* v5.22 (#277): a placement's 'placed N' in a neutral colour; the hero badge 110 px sideways; one-line top bar upright; the team name fits 16 capitals */
+#app #rk .rkneu{color:var(--rk-sub)}
+#app #rk .rkhero .rkbdg.rkbig{flex:none}
+@media (orientation:landscape) and (max-height:540px){#app #rk .rkhero .rkbdg.rkbig{width:110px!important;height:110px!important}#app #rk .rkhero{gap:0}#app #rk .rkhero .rksub{font-size:12px!important}}
+#app :is(#rk,#fd,#rt,#dl) .rktb{white-space:nowrap}
+@media (max-width:480px){#app :is(#rk,#fd,#rt,#dl) .rktop{gap:6px}#app :is(#rk,#fd,#rt,#dl) .rktb{padding:0 9px;font-size:13px!important}#app :is(#rk,#fd,#rt,#dl) .rktop h1.mh{font-size:14px!important}}
+#app #rt .rtname input{letter-spacing:0;padding:0 6px}
+@media (orientation:landscape) and (max-height:540px){#app #rt .rkg{grid-template-columns:310px minmax(0,1fr)}}
+/* v5.24 (#262): one HOME, same place, every screen. The header's HOME (and SWITCH) is a proper button inside the bar, clear of the rule under it;
+   the lobby, JOIN GAME and SAVES AND CODES get the same button at the top right (.trb). 44 px, 52 on an iPad. */
+#app:not(.gm) #top{padding-bottom:var(--s2,8px);align-items:center}
+#app:not(.gm) #top .hcb{min-height:44px;min-width:64px;padding:0 14px;font-size:14px!important;font-weight:700;letter-spacing:.02em;align-self:center;box-shadow:0 .2em 0 var(--c-altsh)}
+#app:not(.gm) #top:not(.tc) .hcb{background:var(--c-alt);color:var(--c-altt);border:0}
+#app .screen .trb{position:absolute;top:calc(8px + var(--pt,0px));right:calc(12px + var(--pr,0px));z-index:3;margin:0;min-height:44px;min-width:64px;padding:0 14px;font-size:14px!important;font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+#app :is(#ol,#cg) h1.mh{margin-left:84px;margin-right:84px;align-self:stretch}
+#app #ol .trb{top:calc(8px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+#app #ol .olhq{display:flex;flex-direction:column;align-items:center;gap:6px}
+@media (min-width:1000px) and (min-height:700px){#app:not(.gm) #top .hcb,#app .screen .trb{min-height:52px;font-size:15px!important}#app :is(#ol,#cg) h1.mh{margin-left:96px;margin-right:96px}}
+@media (max-width:480px){#app :is(#ol,#cg) h1.mh{margin-left:0;margin-right:0;margin-top:52px}}
+@media (max-width:600px){#app:has(#ol.on .trb) #olsb{margin-top:56px}}   /* a phone held upright: the online bar moves under the lobby's HOME instead of under it */
+#app #cg h1.mh{min-height:52px;display:flex;align-items:center;justify-content:center;margin-top:0;margin-bottom:0}   /* the list starts below CLOSE */
+/* v5.24 (#263): the career tiles, RANK PROTECTED, the rival's level line, friend NEWS */
+#app #rk .rkcar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px}
+#app #rk .rkct{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border:2px solid var(--rk-ln);background:var(--rk-card);min-width:0}
+#app #rk .rkct small{font-size:10px!important;letter-spacing:.08em;color:var(--rk-mut)}
+#app #rk .rkct b{display:flex;align-items:center;gap:3px;font-size:16px!important;color:var(--rk-title);white-space:nowrap}
+#app #rk .rkct b .rkbdg{width:20px;height:20px}
+#app #rk .rkct span{font-size:11px!important;color:var(--rk-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#app #rk .rkct .rkql{font-style:normal;color:var(--rk-mut)}
+#app #rk .rkprot{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px!important;font-weight:700;color:var(--rk-title);margin:2px 0}
+#app #rk .rkprot .rkshd{flex:none}
+#app #post .rkprp{display:inline-flex;align-items:center;gap:6px}
+#app #rk .rkopl{margin:0;font-size:12px!important}
+#app #fd .fdnwh{margin-top:10px}
+#app #fd .fdnews{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+#app #fd .fdnews li{display:flex;align-items:center;gap:8px;padding:4px 6px;border:2px solid var(--rk-ln);background:var(--rk-card);text-align:left}
+#app #fd .fdnews li span{flex:1;min-width:0;font-size:14px!important;color:var(--rk-txt)}
+#app #fd .fdnews li b{color:var(--rk-title)}
+#app #fd .fdnews li small{flex:none;font-size:11px!important;color:var(--rk-mut)}
+#app #fd .fdnews .rkbdg{flex:none;width:22px;height:22px}
+@media (orientation:landscape) and (max-height:540px){
+ #app #rk .rkcar{grid-template-columns:1fr 1fr;gap:3px;margin-bottom:4px}
+ #app #rk .rkct{flex-direction:row;justify-content:space-between;padding:2px 5px;gap:4px}
+ #app #rk .rkct small{font-size:9px!important}#app #rk .rkct b{font-size:13px!important}#app #rk .rkct b .rkbdg{width:14px;height:14px}#app #rk .rkct span{display:none}
+ #app #rk .rkcar~.rkgms .rkgm:nth-child(n+4){display:none}
+ #app #rk .rkprot{font-size:10px!important;gap:4px}#app #rk .rkprot .rkshd{width:16px;height:19px}
+}
+@media (min-width:900px) and (min-height:600px){#app #rk .rks:not(.rkpl) .rkg{grid-template-rows:auto auto auto}#app #rk .rkcar{gap:10px}}
+/* v5.24 (#264): the DAILY screen, the stars, the HOME button, FRIENDS' TODAY line */
+#app #dl .dlnm{font-family:'Press Start 2P',monospace!important;font-size:18px!important;color:var(--rk-title);line-height:1.3}
+#app #dl .dlsit{font-size:15px!important;font-weight:700;color:var(--rk-txt)}
+#app #dl .dlvs{display:flex;align-items:center;gap:10px}
+#app #dl .dlvs div{display:flex;flex-direction:column}#app #dl .dlvs b{font-size:15px!important;color:var(--rk-txt)}#app #dl .dlvs small{font-size:12px!important;color:var(--rk-mut)}
+#app #dl .dltw{align-self:flex-start;padding:3px 8px;border:2px solid var(--rk-gold);color:var(--rk-title);font-size:13px!important;font-weight:700}
+#app #dl .dlrl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#app #dl .dlrl li{display:flex;align-items:center;gap:8px;font-size:14px!important;color:var(--rk-txt)}
+#app #dl .dlrl .dlss{flex:none;width:56px}
+#app .dlst{fill:var(--rk-ln);stroke:none}#app .dlst.on{fill:var(--rk-gold)}
+#app .dlss{display:inline-flex;gap:2px;vertical-align:middle}
+#app #dl .dlres{display:flex;align-items:center;gap:10px}#app #dl .dlres div{display:flex;flex-direction:column}#app #dl .dlres b{font-size:16px!important;color:var(--rk-title)}#app #dl .dlres small{font-size:12px!important;color:var(--rk-sub)}
+#app #dl .dlstk{display:flex;gap:16px;font-size:13px!important;color:var(--rk-mut)}#app #dl .dlstk b{color:var(--rk-txt);font-size:15px!important}
+#app #dl .dlgo .btn.rkgo{width:100%}
+#app #ttl .hsdl{position:relative;flex:0 0 auto;min-height:44px;margin:6px 0 2px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-family:'Atk',sans-serif;font-weight:700;font-size:14px;letter-spacing:0}
+#app #ttl .hsdl .dlst{fill:var(--c-altsh)}#app #ttl .hsdl .dlst.on{fill:var(--c-y)}
+#app #fd .fdtoday{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px}
+#app #fd .fdtoday li{display:inline-flex;align-items:center;gap:5px;font-size:14px!important;font-weight:700;color:var(--rk-txt)}
+#app #fd .fdtoday small{font-size:12px!important;font-weight:400;color:var(--rk-mut)}
+@media (orientation:landscape) and (max-height:540px){#app #dl .rkg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:8px}#app #dl .dlnm{font-size:14px!important}}
+@media (min-width:900px) and (min-height:600px){#app #dl .rkg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"card rules" "card go";gap:18px;align-content:start}#app #dl .dlcard{grid-area:card;justify-content:flex-start;gap:14px}#app #dl .dlrules{grid-area:rules}#app #dl .dlgo{grid-area:go}#app #dl .dlnm{font-size:28px!important}#app #dl .dlsit{font-size:20px!important}#app #dl .dlrl li{font-size:17px!important}}
+@media (orientation:landscape) and (max-height:540px){#app #fd .fdlb{overflow-y:auto}#app #fd .fdlb>*{flex:none}}   /* the leaderboard keeps its rows; TODAY and NEWS scroll under it */
