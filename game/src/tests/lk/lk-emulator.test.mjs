@@ -1,7 +1,7 @@
 // The GAME's linked-league player side against the REAL Firestore rules, in the Firebase emulator.  NOT RUN by the author (the sandbox cannot download the emulator).
 //
 // What it does: runs the real game page in jsdom (the same index.html, the same lk.js code), gives each simulated friend an adapter on the emulator's Firestore
-// (anonymous sign-in identity), and lets HQ's own cloud layer be the commissioner (Google identity). The candidate rules text (firestore.rules.linked-candidate)
+// (anonymous sign-in identity), and lets HQ's own cloud layer be the commissioner (Google identity). The rules text (firestore.rules)
 // decides every write. It joins, plays, sends results, buys upgrades, meets a conflict, a stale upgrade, an offseason and a leave, and checks that the rules refuse
 // what they must refuse (a score of 57, a baseline change, another team's chunk, a result for a game I am not in).
 //
@@ -10,7 +10,7 @@
 //   npm install --no-save jsdom            (only if "Cannot find module 'jsdom'" appears; the game tests in src\tests use it)
 //   copy src\tests\lk\lk-emulator.test.mjs D:\Pigskin\lk-emulator.test.mjs
 //   npx firebase emulators:exec --only firestore --project demo-pixel-pigskin "node --test lk-emulator.test.mjs"
-// Optional environment: RULES_FILE (default firestore.rules.linked-candidate in D:\Pigskin), LK_TESTS (default D:/Pigskin/src/tests/lk).
+// Optional environment: RULES_FILE (default firestore.rules in D:\Pigskin), LK_TESTS (default D:/Pigskin/src/tests/lk).
 // The same script runs against the sandbox's in-memory fake (copy of the candidate rules) with   LK_FAKE=1 node lk-emulator.test.mjs   from src\tests\lk,
 // which is how the author checked that the script itself is right; only the emulator run proves the real rules.
 import { test, before, after } from 'node:test';
@@ -74,7 +74,7 @@ async function emuInfra() {
   const { initializeTestEnvironment } = await import('@firebase/rules-unit-testing');
   const X = wrapX(await import('firebase/firestore'));
   const [HOST, PORT] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080').split(':');
-  const rules = fs.readFileSync(path.resolve(process.env.RULES_FILE || 'firestore.rules.linked-candidate'), 'utf8');
+  const rules = fs.readFileSync(path.resolve(process.env.RULES_FILE || 'firestore.rules'), 'utf8');
   const env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules, host: HOST, port: +PORT } });
   let n = 0;
   return {

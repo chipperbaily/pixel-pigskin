@@ -131,6 +131,7 @@ else runlane one $LIST; cp /tmp/rg/lane_one.res /tmp/rg/lane_all.res; fi
 N=$(grep -c . /tmp/rg/lane_all.res); P=$(grep -Ec "^(PASS|FLAKY) " /tmp/rg/lane_all.res)
 FAILED=$(awk '$1=="FAIL"{printf " %s",$2}' /tmp/rg/lane_all.res); SKIPPED=$(awk '$1=="SKIP"{printf " %s",$2}' /tmp/rg/lane_all.res); FLAKY=$(awk '$1=="FLAKY"{printf " %s",$2}' /tmp/rg/lane_all.res)
 if [ "$mode" = gate ]; then echo "performance budget (warn only; timed alone before the suites):"; grep -E "^(PERF|WARN|ok |FAIL)" /tmp/rg/perf.log | sed "s/^/  /"; fi
+if [ "$mode" = gate ]; then echo "rules check (warn only, v5.31 #301):"; node rules-pub.js 2>&1 | sed "s/^/  /"; fi
 if [ "$mode" = gate ]; then echo "screenshot check (report only):"; grep -E "^LOOK" /tmp/rg/look.log | sed "s/^/  /"; fi
 T1=$(date +%s.%N)
 K=$(echo $SKIPPED | wc -w)

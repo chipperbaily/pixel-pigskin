@@ -2,7 +2,7 @@
 # v5.26 (#291): start local Firebase emulators (Firestore 8085, Auth 9199) for the signed-in walk: sh emu.sh <rules file> [stop]
 # Needs Java 21+, and firebase-tools 13 (npm i firebase-tools@13; newer versions need Java 25). The Firestore emulator jar must already be in
 # ~/.cache/firebase/emulators/ (cloud-firestore-emulator-v1.19.8.jar; a sandbox that can't download it copies it from a PC's same folder).
-# Rules: firestore.rules.friends-candidate (the rules file with friends, invites and rooms). Nothing here touches the real project.
+# Rules: firestore.rules (the one rules file, v5.31 #301). Nothing here touches the real project.
 set -e
 if [ "$2" = stop ] || [ "$1" = stop ]; then pkill -f "emulators:start" || true; echo "emulators stopped"; exit 0; fi
 R=${1:?usage: sh emu.sh <rules file> | sh emu.sh stop}

@@ -1,4 +1,4 @@
-// HQ cloud layer against the REAL candidate Firestore rules, in the Firebase emulator.   (v2, Nov 23: realm fix + one test per area)
+// HQ cloud layer against the REAL Firestore rules (firestore.rules), in the Firebase emulator.   (v2, Nov 23: realm fix + one test per area)
 //
 // WHAT IT DOES: takes the cloud layer text out of hq.html (the same text the page runs), runs it in a vm with the page's own embedded lg-std and
 // lg-engine, hands it the emulator's Firestore through the rules-unit-testing contexts, and plays a league through the areas below. The candidate
@@ -18,7 +18,7 @@
 //   copy D:\PigskinHQ\tests\hq-emulator.test.mjs D:\Pigskin\hq-emulator.test.mjs
 //   cd D:\Pigskin
 //   npx firebase emulators:exec --only firestore --project demo-pixel-pigskin "node --test hq-emulator.test.mjs"
-// Environment: HQ_HTML (default D:/PigskinHQ/hq.html), RULES_FILE (default firestore.rules.linked-candidate next to this file), HQ_REPORT,
+// Environment: HQ_HTML (default D:/PigskinHQ/hq.html), RULES_FILE (default firestore.rules next to this file), HQ_REPORT,
 // HQ_EMU_SHIM (sandbox only: a stand-in for the emulator built on the in-memory fake; never set on the PC).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,7 +32,7 @@ const RUT = SHIM ? await import(pathToFileURL(SHIM).href) : await import('@fireb
 const X0 = SHIM ? RUT.X : await import('firebase/firestore');
 const [HOST, PORT] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080').split(':');
 const HQ_HTML = process.env.HQ_HTML || 'D:/PigskinHQ/hq.html';
-const RULES_TEXT = SHIM ? '' : fs.readFileSync(new URL('./' + (process.env.RULES_FILE || 'firestore.rules.linked-candidate'), import.meta.url), 'utf8');
+const RULES_TEXT = SHIM ? '' : fs.readFileSync(new URL('./' + (process.env.RULES_FILE || 'firestore.rules'), import.meta.url), 'utf8');
 const REPORT_FILE = process.env.HQ_REPORT || 'hq-emu-report.txt';
 const html = fs.readFileSync(HQ_HTML, 'utf8');
 

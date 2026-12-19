@@ -23,7 +23,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  const added=pp.pbMerge(inc);
  ok(pp.pbList().length===150&&added===150-have&&pp.PBK.full>=1,'6: a merge stops at 150 plays ('+pp.pbList().length+', added '+added+', PBK.full '+pp.PBK.full+')');
  /* the rules candidate and the fake Firestore */
- const R='/mnt/user-data/outputs/pb120/firestore.rules.pb120-candidate';
+ const R=process.env.RULES||require('path').join(__dirname,'..','..','firestore.rules');   /* v5.31 (#301): the one rules file */
  if(fs.existsSync(R)){const t=fs.readFileSync(R,'utf8');ok(/data\.plays\.size\(\) <= 120/.test(t)&&/d\.pb\.plays\.size\(\) <= 120/.test(t)&&!/plays\.size\(\) <= 80/.test(t),'7: rules candidate: account book and team pb at most 120, no 80 left on plays')}
  else console.log('     (rules candidate not in this workspace: check skipped)');
  const F=fs.readFileSync('/home/claude/t/lk/fake-firestore.mjs','utf8');

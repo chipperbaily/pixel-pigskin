@@ -48,11 +48,11 @@ Main's workspace already has Python Playwright and /usr/bin/google-chrome. Real 
 # once: firebase-tools 13 (14+ needs Java 25) and the Firestore emulator jar
 npm i -g firebase-tools@13        # or set FIREBASE=/path/to/node_modules/.bin/firebase
 mkdir -p ~/.cache/firebase/emulators   # cloud-firestore-emulator-v1.19.8.jar goes here; a sandbox that can't download it copies it from the owner's PC (C:\Users\micah\.cache\firebase\emulators)
-sh /tmp/pps/game/src/tests/walkpack/emu.sh /tmp/pps/game/firestore.rules.friends-candidate
+sh /tmp/pps/game/src/tests/walkpack/emu.sh /tmp/pps/game/firestore.rules
 python3 /tmp/pps/game/src/tests/walkpack/walkpack.py --url http://localhost:8765/beta/ --outroot /tmp/walkpack --emu 8085:9199 [--quick]
 sh /tmp/pps/game/src/tests/walkpack/emu.sh stop
 ```
-The results are in report.md under "Signed in, two players". Use the rules file that is live (today: firestore.rules.friends-candidate, the only one with friends, invites and rooms).
+The results are in report.md under "Signed in, two players". Use firestore.rules: the one rules file (v5.31, #301). firestore.rules.published is what is live.
 
 ## Adding a walk step
 Every Build or Gameplay job that adds a feature also adds its walk step, the way a bug fix adds a test (house rules #213).

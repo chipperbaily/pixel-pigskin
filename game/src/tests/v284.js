@@ -18,12 +18,12 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  ok(pp.pbList().length===60,'3: 60 plays stay whole (the old cap cut them to 40)');
  const key=JSON.parse(E.w.localStorage.getItem('pixelPigskin.playbook'));
  ok(key.plays.length===60&&JSON.stringify(key).length<40000,'4: 60 plays on the device: '+JSON.stringify(key).length+' characters');
- /* the rules candidate */
- const R=fs.readFileSync('/mnt/user-data/outputs/pb120/firestore.rules.pb120-candidate','utf8');
+ /* the rules (firestore.rules) */
+ const R=fs.readFileSync(process.env.RULES||require('path').join(__dirname,'..','..','firestore.rules'),'utf8')   /* v5.31 (#301): the one rules file */;
  ok(/data\.plays\.size\(\) <= 120/.test(R)&&/d\.pb\.plays\.size\(\) <= 120/.test(R),'5: rules: account playbook and team pb both at most 120');
  ok(!/plays\.size\(\) <= 80/.test(R),'5: rules: no 80 left on plays');
  ok(!/plays\.size\(\) <= 40/.test(R),'5: rules: no 40 left on plays');
- const R2=fs.readFileSync('/mnt/user-data/uploads/Pigskin/firestore.rules.admin-reports-candidate','utf8');
+ const R2=fs.readFileSync(process.env.RULES||require('path').join(__dirname,'..','..','firestore.rules'),'utf8');
  const strip=s=>s.split('\n').filter(l=>!/^\s*\/\//.test(l)).join('\n');
  const d=strip(R2).split('\n'),e=strip(R).split('\n');let diff=0;for(let i=0;i<Math.max(d.length,e.length);i++)if(d[i]!==e[i])diff++;
  ok(diff===2,'5: the candidate differs from admin-reports (the newest) in exactly 2 code lines ('+diff+')');

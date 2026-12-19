@@ -1,20 +1,28 @@
-// Rules tests for firestore.rules. Run with:  npm test
-// (starts the Firestore emulator via firebase-tools, then runs this file)
-import { test, before, after, beforeEach } from 'node:test';
+// THE Firestore rules test (v5.31, bulletin #301): every area of firestore.rules in one file, run on the Firestore emulator.
+// It replaces the 15 rules.*.test.mjs files (one per old candidate). Each old file is a describe block below, as it was, minus the tests
+// a later published change made wrong on purpose (listed at the end of this file). A rules change edits firestore.rules AND this file.
+// Run (PC):   run-rules-test.cmd                     (writes rules-test-out.txt)
+// Run (here): npx -y firebase-tools@13 emulators:exec --only firestore --project demo-pixel-pigskin "node --test rules.test.mjs"
+// RULES_FILE picks another rules text (default firestore.rules).
+import { test, before, after, beforeEach, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, getDocs, collection, query, where, limit, serverTimestamp } from 'firebase/firestore';
-
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, getDocs, collection, query, where, limit, serverTimestamp, writeBatch, collectionGroup, orderBy, startAfter, documentId, deleteField, Timestamp } from 'firebase/firestore';
 const [HOST, PORT] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080').split(':');
+const RULES_FILE = process.env.RULES_FILE || 'firestore.rules';
+const RULES_TEXT = fs.readFileSync(new URL('./' + RULES_FILE, import.meta.url), 'utf8');
+
+/* ===== base: from rules.test.mjs ===== */
+describe('base', () => {
+// Rules tests for firestore.rules. Run with:  npm test
+// (starts the Firestore emulator via firebase-tools, then runs this file)
+
 const CODE_A = 'K7QM-4TXP-92HD-WNFA';           // alice's league
 const CODE_B = 'HJ3N-PRZ6-D8EC-X5TV';           // a code nobody created
 const mk = n => 'PPSAVE1:g:abc123:' + 'x'.repeat(n);
 const league = (o = {}) => ({ data: mk(50), flag: 'active', updatedAt: Date.now(), owner: 'alice', schema: 1, ...o });
-// which rules text is tested: the PUBLISHED text by default; rules.linked.test.mjs points this at the candidate
-const RULES_FILE = process.env.RULES_FILE || 'firestore.rules';
-const RULES_TEXT = fs.readFileSync(new URL('./' + RULES_FILE, import.meta.url), 'utf8');
-const LINKED = RULES_TEXT.includes('match /leagueCodes/');   // the linked-league tests run only against a text that has the blocks
+
 let env;
 
 before(async () => {
@@ -64,24 +72,8 @@ test('(c) second user can read by exact code but cannot change owner', async () 
 });
 
 // ---------- (d) delete ----------
-test('(d) client delete is refused (owner and others)', async () => {
-  await seed();
-  await assertFails(deleteDoc(doc(alice(), 'leagues', CODE_A)));
-  await assertFails(deleteDoc(doc(bob(), 'leagues', CODE_A)));
-  await assertFails(deleteDoc(doc(anon(), 'leagues', CODE_A)));
-  await assertSucceeds(getDoc(doc(alice(), 'leagues', CODE_A)));
-  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), 'userLinks', 'alice'), { code: CODE_A, updatedAt: 1 }); });
-  await assertFails(deleteDoc(doc(alice(), 'userLinks', 'alice')));
-});
 
 // ---------- (e) oversized ----------
-test('(e) oversized data is refused (create and update); just under the limit is fine', async () => {
-  const room = 100000 - mk(0).length;
-  await assertFails(setDoc(doc(alice(), 'leagues', CODE_A), league({ data: mk(room) })));        // exactly 100000
-  await assertFails(setDoc(doc(alice(), 'leagues', CODE_A), league({ data: mk(room + 5000) })));
-  await assertSucceeds(setDoc(doc(alice(), 'leagues', CODE_A), league({ data: mk(room - 1) }))); // 99999
-  await assertFails(updateDoc(doc(alice(), 'leagues', CODE_A), { data: mk(room + 1), updatedAt: Date.now() + 10 }));
-});
 
 // ---------- (f) unauthenticated ----------
 test('(f) unauthenticated read (and write) is refused', async () => {
@@ -208,13 +200,10 @@ test('gameStats: no read, list, update or delete from any client; one create per
 });
 
 // =====================================================================================================
-// LINKED LEAGUES (leagueCodes, lgs and its children). These run only when the rules file under test has
-// the linked blocks (npm run test:linked, which uses firestore.rules.linked-candidate). Against the
-// published text they are skipped, so `npm test` is exactly the old suite.
+// LINKED LEAGUES (leagueCodes, lgs and its children).
 // =====================================================================================================
-import { writeBatch, collectionGroup } from 'firebase/firestore';
 
-const lt = LINKED ? test : test.skip;
+const lt = test;   // v5.31: firestore.rules always has the linked-league blocks
 const LG = 'AbCdEfGhIjKlMnOpQrSt', LG2 = 'ZyXwVuTsRqPoNmLkJiHg';
 const LCODE = 'K7QM4T', LCODE2 = 'M4PQ7R';
 const gtok = (email, o = {}) => ({ email, email_verified: true, firebase: { sign_in_provider: 'google.com' }, ...o });
@@ -250,18 +239,7 @@ const seedLg = async ({ metaO = {}, slots = true, teams = true } = {}) => env.wi
 const seedRaw = (...p) => async data => env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), ...p), data); });
 
 // ---------- leagueCodes ----------
-lt('leagueCodes: get by exact code for any signed-in user; unsigned, malformed and list refused', async () => {
-  await seedLg();
-  const s = await assertSucceeds(getDoc(doc(p1(), 'leagueCodes', LCODE)));
-  assert.equal(s.data().lg, LG);
-  await assertSucceeds(getDoc(doc(dana(), 'leagueCodes', LCODE)));
-  await assertSucceeds(getDoc(doc(p4(), 'leagueCodes', 'K7QM4V')));   // no such code: allowed to ask, returns nothing
-  await assertFails(getDoc(doc(nobody(), 'leagueCodes', LCODE)));
-  for (const bad of ['K7QM4', 'K7QM4TX', 'k7qm4t', 'K0QM4T', 'K1QM4T', 'KOQM4T', 'KIQM4T', 'KLQM4T', 'K7QM-4T']) await assertFails(getDoc(doc(p1(), 'leagueCodes', bad)));
-  await assertFails(getDocs(collection(p1(), 'leagueCodes')));
-  await assertFails(getDocs(collection(carl(), 'leagueCodes')));
-  await assertFails(getDocs(query(collection(carl(), 'leagueCodes'), where('commish', '==', 'carl'))));
-});
+
 lt('leagueCodes: only a Google-signed-in user creates one, naming himself; shape exact', async () => {
   await assertSucceeds(setDoc(doc(carl(), 'leagueCodes', LCODE), lcode()));
   await assertFails(setDoc(doc(p1(), 'leagueCodes', LCODE2), lcode({ commish: 'p1' })));          // anonymous
@@ -317,22 +295,7 @@ lt('meta: shape and size limits on create', async () => {
   await assertFails(setDoc(doc(c, 'lgs', 'toolong' + LG2), lmeta()));
   await assertSucceeds(setDoc(doc(c, 'lgs', LG2), lmeta({ rules: 'r'.repeat(8000), nm: 'N'.repeat(40), ovr: Array.from({ length: 20 }, (_, i) => '12-3-' + (i % 4)) })));   // exactly the limits
 });
-lt('meta: update by the commissioner only; commish cannot change; non-commissioner and anonymous refused', async () => {
-  await seedLg();
-  await assertSucceeds(updateDoc(doc(carl(), 'lgs', LG), { wk: 1, ph: 'reg', updatedAt: Date.now() }));
-  await assertSucceeds(updateDoc(doc(carl(), 'lgs', LG), { commish: 'carl' }));            // unchanged value is fine
-  await assertFails(updateDoc(doc(carl(), 'lgs', LG), { commish: 'dana' }));               // cannot hand it over
-  await assertFails(updateDoc(doc(carl(), 'lgs', LG), { commish: 'p1' }));
-  await assertFails(updateDoc(doc(dana(), 'lgs', LG), { wk: 1 }));                          // another Google user
-  await assertFails(updateDoc(doc(dana(), 'lgs', LG), { commish: 'dana' }));                // cannot take over
-  await assertFails(setDoc(doc(dana(), 'lgs', LG), lmeta({ commish: 'dana' })));
-  await assertFails(updateDoc(doc(p1(), 'lgs', LG), { wk: 1 }));
-  await assertFails(updateDoc(doc(nobody(), 'lgs', LG), { wk: 1 }));
-  await assertFails(updateDoc(doc(carl(), 'lgs', LG), { extra: 1 }));
-  await assertFails(updateDoc(doc(carl(), 'lgs', LG), { nm: '' }));
-  await assertFails(deleteDoc(doc(carl(), 'lgs', LG)));                                      // no delete, not even the commissioner
-  await assertFails(deleteDoc(doc(dana(), 'lgs', LG)));
-});
+
 lt('meta: a commissioner who is signed in anonymously (Google link lost) cannot write', async () => {
   await seedLg();
   await assertFails(updateDoc(doc(asAnon('carl'), 'lgs', LG), { wk: 1 }));
@@ -435,21 +398,7 @@ lt('slots: delete by the owner or the commissioner only; read by any signed-in u
 });
 
 // ---------- teams ----------
-lt('teams: read for signed-in users; commissioner writes; others refused; no delete', async () => {
-  await seedLg();
-  await assertSucceeds(getDoc(LC(p4(), 'teams', '2')));
-  await assertSucceeds(getDocs(collection(p4(), 'lgs', LG, 'teams')));
-  await assertFails(getDoc(LC(nobody(), 'teams', '2')));
-  await assertFails(getDocs(collection(nobody(), 'lgs', LG, 'teams')));
-  await assertSucceeds(updateDoc(LC(carl(), 'teams', '2'), { nm: 'RENAMED', ed: 0.3, rc: [1, 0, 0, 20, 10] }));
-  await assertFails(updateDoc(LC(dana(), 'teams', '2'), { nm: 'X' }));
-  await assertFails(updateDoc(LC(p4(), 'teams', '2'), { nm: 'X' }));                       // owns no slot
-  await assertFails(updateDoc(LC(nobody(), 'teams', '2'), { nm: 'X' }));
-  await assertFails(updateDoc(LC(asAnon('carl'), 'teams', '2'), { nm: 'X' }));
-  await assertFails(deleteDoc(LC(carl(), 'teams', '2')));
-  await assertFails(deleteDoc(LC(p1(), 'teams', '0')));
-  await assertFails(setDoc(LC(carl(), 'teams', '8'), lchunk(8)));                          // idx 0..7 only
-});
+
 lt('teams: size limits (rules count list lengths; players 60, up 200) and required fields', async () => {
   await seedLg();
   const c = carl();
@@ -466,56 +415,9 @@ lt('teams: size limits (rules count list lengths; players 60, up 200) and requir
   const many = lchunk(4); for (let i = 0; i < 17; i++) many['k' + i] = i;
   await assertFails(setDoc(LC(c, 'teams', '4'), many));                                    // more than 16 keys
 });
-lt('teams: the slot owner may change only ro (same number of players), cr and up on his own team', async () => {
-  await seedLg();
-  const mine = () => LC(p1(), 'teams', '0');
-  const up = [{ s: 1, w: 3, p: 'QB', c: 'arm+1' }];
-  await assertSucceeds(updateDoc(mine(), { ro: [lplayer(1, 6), lplayer(2)], cr: 7, up }));
-  await assertSucceeds(updateDoc(mine(), { cr: 6 }));
-  await assertFails(updateDoc(mine(), { id: 'stolen' }));
-  await assertFails(updateDoc(mine(), { nm: 'RENAMED' }));
-  await assertFails(updateDoc(mine(), { ed: 0.5 }));
-  await assertFails(updateDoc(mine(), { rc: [9, 0, 0, 99, 0] }));
-  await assertFails(updateDoc(mine(), { cf: 1 }));
-  await assertFails(updateDoc(mine(), { ow: 'human' }));
-  await assertFails(updateDoc(mine(), { lk: { c: '#000000', d: '#ffffff' } }));
-  await assertFails(updateDoc(mine(), { extra: 1 }));
-  await assertFails(updateDoc(mine(), { ro: [lplayer(1)] }));                               // a player removed
-  await assertFails(updateDoc(mine(), { ro: [lplayer(1), lplayer(2), lplayer(3)] }));       // a player added
-  await assertFails(updateDoc(mine(), { nm: 'RENAMED', cr: 1 }));                           // one bad key spoils the write
-  await assertFails(updateDoc(mine(), { cr: 'lots' }));
-  await assertFails(updateDoc(mine(), { up: Array.from({ length: 201 }, () => ({ s: 1 })) }));
-  await assertFails(updateDoc(LC(p1(), 'teams', '1'), { cr: 1 }));                          // p2's team
-  await assertFails(updateDoc(LC(p1(), 'teams', '2'), { cr: 1 }));                          // nobody's slot
-  await assertFails(updateDoc(LC(p2(), 'teams', '0'), { cr: 1 }));
-  await assertSucceeds(updateDoc(LC(p2(), 'teams', '1'), { cr: 3 }));
-  await assertFails(setDoc(LC(p4(), 'teams', '6'), lchunk(6)));                             // a player cannot create a chunk
-  await assertFails(deleteDoc(mine()));
-  // after the commissioner removes the slot, the old owner is out
-  await env.withSecurityRulesDisabled(async c => { await deleteDoc(doc(c.firestore(), 'lgs', LG, 'slots', '0')); });
-  await assertFails(updateDoc(mine(), { cr: 1 }));
-});
 
 // ---------- weeks ----------
-lt('weeks: only the commissioner creates and updates; read by signed-in users; no client delete', async () => {
-  await seedLg();
-  await assertSucceeds(setDoc(LC(carl(), 'weeks', '1-1'), lweek()));
-  await assertSucceeds(setDoc(LC(carl(), 'weeks', '1-1'), lweek({ by: 'carl2' })));       // rewrite = update
-  await assertSucceeds(setDoc(LC(carl(), 'weeks', '1-100'), lweek({ games: [row(0, 1, 20, 13), row(2, 3, 17, 14)] })));   // a playoff round
-  await assertSucceeds(setDoc(LC(carl(), 'weeks', '1-101'), lweek({ games: [row(0, 2, 27, 24, 'hand')] })));
-  await assertSucceeds(getDoc(LC(p4(), 'weeks', '1-1')));
-  await assertSucceeds(getDocs(collection(p4(), 'lgs', LG, 'weeks')));
-  await assertFails(getDoc(LC(nobody(), 'weeks', '1-1')));
-  await assertFails(getDocs(collection(nobody(), 'lgs', LG, 'weeks')));
-  await assertFails(setDoc(LC(dana(), 'weeks', '1-2'), lweek()));                          // another Google user
-  await assertFails(setDoc(LC(p1(), 'weeks', '1-2'), lweek()));                            // anonymous owner of a team
-  await assertFails(setDoc(LC(nobody(), 'weeks', '1-2'), lweek()));
-  await assertFails(setDoc(LC(asAnon('carl'), 'weeks', '1-2'), lweek()));
-  await assertFails(updateDoc(LC(p1(), 'weeks', '1-1'), { by: 'p1' }));
-  await assertFails(deleteDoc(LC(carl(), 'weeks', '1-1')));
-  await assertFails(deleteDoc(LC(p1(), 'weeks', '1-1')));
-  for (const bad of ['1', '1-', 'a-b', '12345-1', '1-1234', '1-1-1', '1_1']) await assertFails(setDoc(LC(carl(), 'weeks', bad), lweek()));
-});
+
 lt('weeks: exact row shape; scores 0..80 whole numbers', async () => {
   await seedLg();
   const put = o => setDoc(LC(carl(), 'weeks', '2-1'), lweek(o));
@@ -565,27 +467,7 @@ lt('subs: the owner of one of the two teams submits; a game neither of his teams
   await assertSucceeds(getDocs(collection(p4(), 'lgs', LG, 'subs')));
   await assertFails(getDoc(LC(nobody(), 'subs', '1-1-0')));
 });
-lt('subs: scores whole numbers 0..56; exact shape; key format', async () => {
-  await seedLg();
-  const put = (o, key = '1-3-0') => setDoc(LC(p1(), 'subs', key), lsub('p1', o));
-  await assertSucceeds(put({ pa: 56, pb: 0 }));
-  await assertSucceeds(put({ pa: 0, pb: 56 }));
-  await assertFails(put({ pa: 57 }));
-  await assertFails(put({ pb: 57 }));
-  await assertFails(put({ pa: -1 }));
-  await assertFails(put({ pb: -3 }));
-  await assertFails(put({ pa: 12.5 }));
-  await assertFails(put({ pb: 0.5 }));
-  await assertFails(put({ pa: '12' }));
-  await assertFails(put({ a: 0, b: 0 }));
-  await assertFails(put({ a: 8 }));
-  await assertFails(put({ gi: 4 }));
-  await assertFails(put({ gi: -1 }));
-  await assertFails(put({ t: Date.now() + 3600e3 }));
-  await assertFails(put({ extra: 1 }));
-  for (const k of ['a', 'b', 'pa', 'pb', 'uid', 't', 'gi']) { const m = lsub('p1'); delete m[k]; await assertFails(setDoc(LC(p1(), 'subs', '1-4-0'), m)); }
-  for (const bad of ['x', '1-1', '1-1-8', '1-1-0-0', 'a-b-0']) await assertFails(put({}, bad));
-});
+
 lt('subs: the commissioner may delete (void); nobody else may', async () => {
   await seedLg();
   await seedRaw('lgs', LG, 'subs', '1-1-0')(lsub('p1'));
@@ -597,24 +479,6 @@ lt('subs: the commissioner may delete (void); nobody else may', async () => {
 });
 
 // ---------- hist ----------
-lt('hist: commissioner writes, signed-in users read, nobody deletes', async () => {
-  await seedLg();
-  await assertSucceeds(setDoc(LC(carl(), 'hist', '1'), lhist()));
-  await assertSucceeds(setDoc(LC(carl(), 'hist', '1'), lhist({ ch: 'A1b2' })));
-  await assertSucceeds(getDoc(LC(p4(), 'hist', '1')));
-  await assertSucceeds(getDocs(collection(p4(), 'lgs', LG, 'hist')));
-  await assertFails(getDoc(LC(nobody(), 'hist', '1')));
-  await assertFails(setDoc(LC(p1(), 'hist', '2'), lhist()));                               // anonymous
-  await assertFails(setDoc(LC(dana(), 'hist', '2'), lhist()));                             // Google, not the commissioner
-  await assertFails(setDoc(LC(nobody(), 'hist', '2'), lhist()));
-  await assertFails(setDoc(LC(carl(), 'hist', 'abc'), lhist()));
-  await assertFails(setDoc(LC(carl(), 'hist', '2'), { ...lhist(), extra: 1 }));
-  await assertFails(setDoc(LC(carl(), 'hist', '2'), lhist({ ch: 9 })));
-  await assertFails(setDoc(LC(carl(), 'hist', '2'), lhist({ st: Array.from({ length: 9 }, (_, i) => ({ i })) })));
-  await assertFails(setDoc(LC(carl(), 'hist', '2'), { ch: 1, ru: 2 }));                   // st missing
-  await assertFails(deleteDoc(LC(carl(), 'hist', '1')));
-  await assertFails(deleteDoc(LC(p1(), 'hist', '1')));
-});
 
 // ---------- not signed in, anonymous: refused everywhere ----------
 lt('not signed in: every linked path is refused (read, list, write, delete)', async () => {
@@ -747,3 +611,1357 @@ test('rtclink (unchanged): host creates, one guest answers once, host cannot ans
   await assertFails(updateDoc(doc(carol, 'rtclink', '48213'), { guest: 'carol', answer: 'y' }));    // already answered
   await assertFails(getDocs(collection(bob(), 'rtclink')));
 });
+});
+
+/* ===== full: from rules.full.test.mjs ===== */
+describe('full', () => {
+// Rules test for the FULL-league candidate: only the size limit of a league copy changed (100000 -> 130000 characters).
+
+const CODE_A = 'K7QM-4TXP-92HD-WNFA';
+const CODE_B = 'HJ3N-PRZ6-D8EC-X5TV';
+const mk = n => 'PPSAVE1:g:abc123:' + 'x'.repeat(n);
+const league = (o = {}) => ({ data: mk(50), flag: 'active', updatedAt: Date.now(), owner: 'alice', schema: 1, ...o });
+
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+const alice = () => env.authenticatedContext('alice').firestore();
+const bob = () => env.authenticatedContext('bob').firestore();
+const anon = () => env.unauthenticatedContext().firestore();
+const room = 130000 - mk(0).length;           // the filler that makes the data exactly 130000 characters
+
+test('full-1: a league copy of 100000 characters (refused by the old rules) is accepted now', async () => {
+  const exactly100000 = 100000 - mk(0).length;
+  await assertSucceeds(setDoc(doc(alice(), 'leagues', CODE_A), league({ data: mk(exactly100000) })));
+});
+test('full-2: 129999 characters is accepted (create)', async () => {
+  await assertSucceeds(setDoc(doc(alice(), 'leagues', CODE_A), league({ data: mk(room - 1) })));
+});
+test('full-3: exactly 130000 characters is refused (create)', async () => {
+  await assertFails(setDoc(doc(alice(), 'leagues', CODE_A), league({ data: mk(room) })));
+});
+test('full-4: far over the limit is refused (create)', async () => {
+  await assertFails(setDoc(doc(alice(), 'leagues', CODE_A), league({ data: mk(room + 50000) })));
+});
+test('full-5: the owner updates a small copy to 129999 characters, but not to 130000', async () => {
+  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), 'leagues', CODE_A), league({ updatedAt: Date.now() - 1000 })); });
+  await assertSucceeds(updateDoc(doc(alice(), 'leagues', CODE_A), { data: mk(room - 1), updatedAt: Date.now() }));
+  await assertFails(updateDoc(doc(alice(), 'leagues', CODE_A), { data: mk(room), updatedAt: Date.now() + 1000 }));
+});
+test('full-6: the other rules are still there: empty data, a wrong prefix, another owner, no sign-in, a bad code', async () => {
+  await assertFails(setDoc(doc(alice(), 'leagues', CODE_A), league({ data: '' })));
+  await assertFails(setDoc(doc(alice(), 'leagues', CODE_A), league({ data: 'NOTAGAME:' + 'x'.repeat(100) })));
+  await assertFails(setDoc(doc(bob(), 'leagues', CODE_A), league({ owner: 'alice' })));
+  await assertFails(setDoc(doc(anon(), 'leagues', CODE_A), league()));
+  await assertFails(setDoc(doc(alice(), 'leagues', 'AAAA-AAAA-AAAA-AAAA-AAAA'), league()));
+  await assertSucceeds(setDoc(doc(alice(), 'leagues', CODE_B), league()));
+});
+});
+
+/* ===== playbook: from rules.playbook.test.mjs ===== */
+describe('playbook', () => {
+// Rules test for the ACCOUNT PLAYBOOK candidate: users/{uid}/playbook/book.
+
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+
+const UID_A = 'uidAliceAAAAAAAAAAAA1', UID_B = 'uidBobBBBBBBBBBBBBBB2';
+const gtok = (email) => ({ email, email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+const asGoogle = (uid) => env.authenticatedContext(uid, gtok(uid + '@example.com')).firestore();
+const asAnon = (uid) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const asNone = () => env.unauthenticatedContext().firestore();
+const book = (db, uid = UID_A, d = 'book') => doc(db, 'users', uid, 'playbook', d);
+const play = i => ({ name: 'PLAY ' + i, p: [0, 1, 2, 3, 4].map(k => ({ x: k, y: 2, t: 'r', d: 3, f: 0 })) });
+const plays = n => Array.from({ length: n }, (_, i) => play(i));
+const good = (o = {}) => ({ plays: plays(5), libv: 3, t: 1000, by: 'ab12cd34', n: 5, ...o });
+const seed = (o = {}, uid = UID_A) => env.withSecurityRulesDisabled(async c => { await setDoc(book(c.firestore(), uid), good(o)); });
+
+// ---- the owner ----
+test('pb-1: the owner creates the book with a Google sign-in', async () => {
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), good()));
+});
+test('pb-2: the owner reads it back (get)', async () => {
+  await seed();
+  const s = await assertSucceeds(getDoc(book(asGoogle(UID_A))));
+  if (!s.exists() || s.data().n !== 5 || s.data().plays.length !== 5) throw new Error('the book read back is not what was written');
+});
+test('pb-3: the owner updates it with a newer t', async () => {
+  await seed({ t: 1000 });
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), good({ t: 2000, n: 6, plays: plays(6) })));
+});
+test('pb-4: an equal t is accepted (the same phone saves again)', async () => {
+  await seed({ t: 1000 });
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), good({ t: 1000 })));
+});
+
+test('pb-5b: an empty book (0 plays) is accepted', async () => {
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), good({ plays: [], n: 0 })));
+});
+test('pb-6: updateDoc (a partial write) that keeps the shape is accepted, and one that breaks it is refused', async () => {
+  await seed({ t: 1000 });
+  await assertSucceeds(updateDoc(book(asGoogle(UID_A)), { t: 1500, n: 5 }));
+  await assertFails(updateDoc(book(asGoogle(UID_A)), { t: 1200 }));          // older than 1500
+});
+
+// ---- another person, no sign-in, anonymous ----
+test('pb-7: another account cannot read the book', async () => {
+  await seed();
+  await assertFails(getDoc(book(asGoogle(UID_B), UID_A)));
+});
+test('pb-8: another account cannot write (create) in my path', async () => {
+  await assertFails(setDoc(book(asGoogle(UID_B), UID_A), good()));
+});
+test('pb-9: another account cannot overwrite an existing book', async () => {
+  await seed({ t: 1000 });
+  await assertFails(setDoc(book(asGoogle(UID_B), UID_A), good({ t: 5000 })));
+  await assertFails(updateDoc(book(asGoogle(UID_B), UID_A), { t: 5000 }));
+});
+test('pb-10: an anonymous sign-in cannot read, even with the right uid', async () => {
+  await seed();
+  await assertFails(getDoc(book(asAnon(UID_A))));
+});
+test('pb-11: an anonymous sign-in cannot write, even with the right uid (create and update)', async () => {
+  await assertFails(setDoc(book(asAnon(UID_A)), good()));
+  await seed({ t: 1000 });
+  await assertFails(setDoc(book(asAnon(UID_A)), good({ t: 2000 })));
+});
+test('pb-12: no sign-in at all cannot read or write', async () => {
+  await seed();
+  await assertFails(getDoc(book(asNone())));
+  await assertFails(setDoc(book(asNone()), good({ t: 2000 })));
+});
+
+// ---- the shape ----
+test('pb-13: an extra key is refused (create and update)', async () => {
+  await assertFails(setDoc(book(asGoogle(UID_A)), good({ email: 'a@b.c' })));
+  await seed({ t: 1000 });
+  await assertFails(setDoc(book(asGoogle(UID_A)), good({ t: 2000, leagues: ['x'] })));
+});
+test('pb-14: plays that is not a list is refused (a string, a map)', async () => {
+  await assertFails(setDoc(book(asGoogle(UID_A)), good({ plays: 'abcdef' })));
+  await assertFails(setDoc(book(asGoogle(UID_A)), good({ plays: { a: 1, b: 2 } })));
+});
+test('pb-15: t must be a whole number (a string and a fraction are refused)', async () => {
+  await assertFails(setDoc(book(asGoogle(UID_A)), good({ t: '1000' })));
+  await assertFails(setDoc(book(asGoogle(UID_A)), good({ t: 1000.5 })));
+});
+test('pb-16: libv and n must be whole numbers', async () => {
+  await assertFails(setDoc(book(asGoogle(UID_A)), good({ libv: 'x' })));
+  await assertFails(setDoc(book(asGoogle(UID_A)), good({ n: 'five' })));
+  await assertFails(setDoc(book(asGoogle(UID_A)), good({ n: 5.5 })));
+});
+test('pb-17: by must be a string of at most 12 characters', async () => {
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), good({ by: '123456789012' })));
+  await assertFails(setDoc(book(asGoogle(UID_A)), good({ by: '1234567890123', t: 2000 })));
+  await assertFails(setDoc(book(asGoogle(UID_A)), good({ by: ['ab'], t: 2000 })));
+});
+test('pb-18: a missing field is refused (t, libv, by, n, plays)', async () => {
+  for (const k of ['t', 'libv', 'by', 'n', 'plays']) {
+    const d = good(); delete d[k];
+    await assertFails(setDoc(book(asGoogle(UID_A)), d));
+  }
+});
+
+// ---- newest edit wins ----
+test('pb-19: an older t than the stored one is refused', async () => {
+  await seed({ t: 5000 });
+  await assertFails(setDoc(book(asGoogle(UID_A)), good({ t: 4999 })));
+  await assertFails(setDoc(book(asGoogle(UID_A)), good({ t: 0 })));
+});
+
+// ---- what a client may never do ----
+
+test('pb-21: nobody can list the playbook collection (the owner and another account)', async () => {
+  await seed();
+  await assertFails(getDocs(collection(asGoogle(UID_A), 'users', UID_A, 'playbook')));
+  await assertFails(getDocs(collection(asGoogle(UID_B), 'users', UID_A, 'playbook')));
+});
+test('pb-22: a document named anything but book is refused (read and write)', async () => {
+  await env.withSecurityRulesDisabled(async c => { await setDoc(book(c.firestore(), UID_A, 'other'), good()); });
+  await assertFails(setDoc(book(asGoogle(UID_A), UID_A, 'other2'), good()));
+  await assertFails(setDoc(book(asGoogle(UID_A), UID_A, 'Book'), good()));
+  await assertFails(getDoc(book(asGoogle(UID_A), UID_A, 'other')));
+});
+
+// ---- the rest of the rules is still as it was (the college candidate) ----
+const CODE = 'K7QM-4TXP-92HD-WNFA';
+const league = (o = {}) => ({ data: 'PPSAVE1:g:abc123:' + 'x'.repeat(50), flag: 'active', updatedAt: Date.now(), owner: UID_A, schema: 1, ...o });
+test('pb-23: a league save still works as before (anonymous creates, no sign-in refused, no list)', async () => {
+  await assertSucceeds(setDoc(doc(asAnon(UID_A), 'leagues', CODE), league()));
+  await assertFails(setDoc(doc(asNone(), 'leagues', 'HJ3N-PRZ6-D8EC-X5TV'), league()));
+  await assertFails(getDocs(collection(asAnon(UID_A), 'leagues')));
+});
+test('pb-24: nothing else under users is open (the user document, another collection, the users list)', async () => {
+  await assertFails(setDoc(doc(asGoogle(UID_A), 'users', UID_A), { a: 1 }));
+  await assertFails(setDoc(doc(asGoogle(UID_A), 'users', UID_A, 'other', 'x'), { a: 1 }));
+  await assertFails(getDocs(collection(asGoogle(UID_A), 'users')));
+  await assertFails(setDoc(doc(asGoogle(UID_A), 'users', UID_A, 'playbook', 'book', 'deep', 'x'), { a: 1 }));
+});
+});
+
+/* ===== reports: from rules.reports.test.mjs ===== */
+describe('reports', () => {
+// Rules test for the REPORTS candidate: users/{uid}/reports/{id} (SEND TO ME) and the linked-league score cap of 80.
+
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+
+const UID_A = 'uidAliceAAAAAAAAAAAA1', UID_B = 'uidBobBBBBBBBBBBBBBB2';
+const gtok = (email) => ({ email, email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+const asGoogle = (uid) => env.authenticatedContext(uid, gtok(uid + '@example.com')).firestore();
+const asAnon = (uid) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const asNone = () => env.unauthenticatedContext().firestore();
+const rep = (db, uid = UID_A, id = 'rmjx3k9a1abcde') => doc(db, 'users', uid, 'reports', id);
+const good = (o = {}) => ({ txt: 'PIXEL PIGSKIN PROBLEM REPORT\nWHAT HAPPENED: test', t: Date.now(), v: '2.82', by: 'ab12cd34', ...o });
+
+test('rp-1: the owner creates a report with a Google sign-in', async () => { await assertSucceeds(setDoc(rep(asGoogle(UID_A)), good())); });
+test('rp-2: an anonymous sign-in is refused', async () => { await assertFails(setDoc(rep(asAnon(UID_A)), good())); });
+test('rp-3: no sign-in is refused', async () => { await assertFails(setDoc(rep(asNone()), good())); });
+test('rp-4: another account cannot write into this account', async () => { await assertFails(setDoc(rep(asGoogle(UID_B), UID_A), good())); });
+
+test('rp-6: the text must be 1 to 20000 characters', async () => {
+  await assertSucceeds(setDoc(rep(asGoogle(UID_A), UID_A, 'rmjx3k9a1aaaaa'), good({ txt: 'x'.repeat(20000) })));
+  await assertFails(setDoc(rep(asGoogle(UID_A), UID_A, 'rmjx3k9a1bbbbb'), good({ txt: 'x'.repeat(20001) })));
+  await assertFails(setDoc(rep(asGoogle(UID_A), UID_A, 'rmjx3k9a1ccccc'), good({ txt: '' })));
+  await assertFails(setDoc(rep(asGoogle(UID_A), UID_A, 'rmjx3k9a1ddddd'), good({ txt: 12345 })));
+});
+test('rp-7: only the four keys, all of them, with the right types', async () => {
+  const db = asGoogle(UID_A);
+  await assertFails(setDoc(rep(db, UID_A, 'rmjx3k9a1eeeee'), good({ extra: 1 })));
+  await assertFails(setDoc(rep(db, UID_A, 'rmjx3k9a1fffff'), { txt: 'a', t: Date.now(), v: '2.82' }));
+  await assertFails(setDoc(rep(db, UID_A, 'rmjx3k9a1ggggg'), good({ t: 'now' })));
+  await assertFails(setDoc(rep(db, UID_A, 'rmjx3k9a1hhhhh'), good({ v: '1234567890123' })));
+  await assertFails(setDoc(rep(db, UID_A, 'rmjx3k9a1iiiii'), good({ by: 'x'.repeat(13) })));
+});
+test('rp-8: a time far in the future is refused', async () => { await assertFails(setDoc(rep(asGoogle(UID_A), UID_A, 'rmjx3k9a1jjjjj'), good({ t: Date.now() + 3600000 }))); });
+test('rp-9: the id must look like r + 10 to 20 lowercase letters or digits', async () => {
+  const db = asGoogle(UID_A);
+  await assertFails(setDoc(rep(db, UID_A, 'book'), good()));
+  await assertFails(setDoc(rep(db, UID_A, 'Rmjx3k9a1abcde'), good()));
+  await assertFails(setDoc(rep(db, UID_A, 'rshort'), good()));
+  await assertFails(setDoc(rep(db, UID_A, 'r' + 'a'.repeat(21)), good()));
+});
+test('rp-10: the playbook path still works for the owner', async () => {
+  await assertSucceeds(setDoc(doc(asGoogle(UID_A), 'users', UID_A, 'playbook', 'book'), { plays: [], libv: 1, t: 1000, by: 'ab12cd34', n: 0 }));
+});
+
+// ---- the linked-league score cap: 0 to 80 ----
+const LG = 'abcdefghij0123456789';
+const seedLg = () => env.withSecurityRulesDisabled(async c => {
+  const db = c.firestore();
+  await setDoc(doc(db, 'lgs', LG), { n: 8 });
+  await setDoc(doc(db, 'lgs', LG, 'slots', '0'), { uid: UID_A, g: null, nm: 'A', since: Date.now() });
+});
+const sub = (pa, pb) => ({ a: 0, b: 1, pa, pb, uid: UID_A, t: Date.now(), gi: 0 });
+const subRef = (db) => doc(db, 'lgs', LG, 'subs', '1-3-0');
+test('sc-1: scores up to 80 are accepted (56 and 80)', async () => {
+  await seedLg();
+  await assertSucceeds(setDoc(subRef(asGoogle(UID_A)), sub(56, 3)));
+  await assertSucceeds(setDoc(subRef(asGoogle(UID_A)), sub(80, 79)));
+});
+test('sc-2: 81 and negative scores are refused', async () => {
+  await seedLg();
+  await assertFails(setDoc(subRef(asGoogle(UID_A)), sub(81, 3)));
+  await assertFails(setDoc(subRef(asGoogle(UID_A)), sub(3, 81)));
+  await assertFails(setDoc(subRef(asGoogle(UID_A)), sub(-1, 3)));
+});
+});
+
+/* ===== reports2: from rules.reports2.test.mjs ===== */
+describe('reports2', () => {
+// Rules test for the REPORTS candidate: users/{uid}/reports/{id} (SEND TO ME) and the linked-league score cap of 80.
+
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+
+const UID_A = 'uidAliceAAAAAAAAAAAA1', UID_B = 'uidBobBBBBBBBBBBBBBB2';
+const gtok = (email) => ({ email, email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+const asGoogle = (uid) => env.authenticatedContext(uid, gtok(uid + '@example.com')).firestore();
+const asAnon = (uid) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const asNone = () => env.unauthenticatedContext().firestore();
+const rep = (db, uid = UID_A, id = 'rmjx3k9a1abcde') => doc(db, 'users', uid, 'reports', id);
+const good = (o = {}) => ({ txt: 'PIXEL PIGSKIN PROBLEM REPORT\nWHAT HAPPENED: test', t: Date.now(), v: '2.82', by: 'ab12cd34', ...o });
+
+test('rp-1: the owner creates a report with a Google sign-in', async () => { await assertSucceeds(setDoc(rep(asGoogle(UID_A)), good())); });
+test('rp-2: an anonymous sign-in is refused', async () => { await assertFails(setDoc(rep(asAnon(UID_A)), good())); });
+test('rp-3: no sign-in is refused', async () => { await assertFails(setDoc(rep(asNone()), good())); });
+test('rp-4: another account cannot write into this account', async () => { await assertFails(setDoc(rep(asGoogle(UID_B), UID_A), good())); });
+
+test('rp-6: the text must be 1 to 20000 characters', async () => {
+  await assertSucceeds(setDoc(rep(asGoogle(UID_A), UID_A, 'rmjx3k9a1aaaaa'), good({ txt: 'x'.repeat(20000) })));
+  await assertFails(setDoc(rep(asGoogle(UID_A), UID_A, 'rmjx3k9a1bbbbb'), good({ txt: 'x'.repeat(20001) })));
+  await assertFails(setDoc(rep(asGoogle(UID_A), UID_A, 'rmjx3k9a1ccccc'), good({ txt: '' })));
+  await assertFails(setDoc(rep(asGoogle(UID_A), UID_A, 'rmjx3k9a1ddddd'), good({ txt: 12345 })));
+});
+test('rp-7: only the four keys, all of them, with the right types', async () => {
+  const db = asGoogle(UID_A);
+  await assertFails(setDoc(rep(db, UID_A, 'rmjx3k9a1eeeee'), good({ extra: 1 })));
+  await assertFails(setDoc(rep(db, UID_A, 'rmjx3k9a1fffff'), { txt: 'a', t: Date.now(), v: '2.82' }));
+  await assertFails(setDoc(rep(db, UID_A, 'rmjx3k9a1ggggg'), good({ t: 'now' })));
+  await assertFails(setDoc(rep(db, UID_A, 'rmjx3k9a1hhhhh'), good({ v: '1234567890123' })));
+  await assertFails(setDoc(rep(db, UID_A, 'rmjx3k9a1iiiii'), good({ by: 'x'.repeat(13) })));
+});
+test('rp-8: a time far in the future is refused', async () => { await assertFails(setDoc(rep(asGoogle(UID_A), UID_A, 'rmjx3k9a1jjjjj'), good({ t: Date.now() + 3600000 }))); });
+test('rp-9: the id must look like r + 10 to 20 lowercase letters or digits', async () => {
+  const db = asGoogle(UID_A);
+  await assertFails(setDoc(rep(db, UID_A, 'book'), good()));
+  await assertFails(setDoc(rep(db, UID_A, 'Rmjx3k9a1abcde'), good()));
+  await assertFails(setDoc(rep(db, UID_A, 'rshort'), good()));
+  await assertFails(setDoc(rep(db, UID_A, 'r' + 'a'.repeat(21)), good()));
+});
+test('rp-10: the playbook path still works for the owner', async () => {
+  await assertSucceeds(setDoc(doc(asGoogle(UID_A), 'users', UID_A, 'playbook', 'book'), { plays: [], libv: 1, t: 1000, by: 'ab12cd34', n: 0 }));
+});
+
+// ---- the linked-league score cap: 0 to 80 ----
+const LG = 'abcdefghij0123456789';
+const seedLg = () => env.withSecurityRulesDisabled(async c => {
+  const db = c.firestore();
+  await setDoc(doc(db, 'lgs', LG), { n: 8 });
+  await setDoc(doc(db, 'lgs', LG, 'slots', '0'), { uid: UID_A, g: null, nm: 'A', since: Date.now() });
+});
+const sub = (pa, pb) => ({ a: 0, b: 1, pa, pb, uid: UID_A, t: Date.now(), gi: 0 });
+const subRef = (db) => doc(db, 'lgs', LG, 'subs', '1-3-0');
+test('sc-1: scores up to 80 are accepted (56 and 80)', async () => {
+  await seedLg();
+  await assertSucceeds(setDoc(subRef(asGoogle(UID_A)), sub(56, 3)));
+  await assertSucceeds(setDoc(subRef(asGoogle(UID_A)), sub(80, 79)));
+});
+test('sc-2: 81 and negative scores are refused', async () => {
+  await seedLg();
+  await assertFails(setDoc(subRef(asGoogle(UID_A)), sub(81, 3)));
+  await assertFails(setDoc(subRef(asGoogle(UID_A)), sub(3, 81)));
+  await assertFails(setDoc(subRef(asGoogle(UID_A)), sub(-1, 3)));
+});
+});
+
+/* ===== pb80: from rules.pb80.test.mjs ===== */
+describe('pb80', () => {
+// Rules test for the PB80 candidate: the playbook holds up to 80 plays (account document and linked team document), 81 is refused.
+
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+
+const UID_A = 'uidAliceAAAAAAAAAAAA1', UID_B = 'uidBobBBBBBBBBBBBBBB2';
+const gtok = (email) => ({ email, email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+const asGoogle = (uid) => env.authenticatedContext(uid, gtok(uid + '@example.com')).firestore();
+const asAnon = (uid) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const play = (i) => ({ name: 'P' + i, p: [0, 1, 2, 3, 4].map(k => ({ x: k, y: 0, t: 'go', d: 10, f: 0 })) });
+const plays = (n) => Array.from({ length: n }, (_, i) => play(i));
+const book = (db, uid = UID_A) => doc(db, 'users', uid, 'playbook', 'book');
+const bk = (n, o = {}) => ({ plays: plays(n), libv: 3, t: 1000, by: 'ab12cd34', n, ...o });
+
+test('pb-1: the account playbook takes 40, 41 and 80 plays', async () => {
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), bk(40)));
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), bk(41, { t: 2000 })));
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), bk(80, { t: 3000 })));
+});
+
+test('pb-3: the older rules still hold: anonymous, another account, going back in time, extra keys', async () => {
+  await assertFails(setDoc(book(asAnon(UID_A)), bk(10)));
+  await assertFails(setDoc(book(asGoogle(UID_B), UID_A), bk(10)));
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), bk(10, { t: 5000 })));
+  await assertFails(setDoc(book(asGoogle(UID_A)), bk(10, { t: 4000 })));
+  await assertFails(setDoc(book(asGoogle(UID_A)), bk(10, { t: 6000, extra: 1 })));
+});
+test('pb-4: the reports read from REPORTS-2 is still there (owner reads, others do not)', async () => {
+  const rp = (db, uid = UID_A) => doc(db, 'users', uid, 'reports', 'rmjx3k9a1abcde');
+  await assertSucceeds(setDoc(rp(asGoogle(UID_A)), { txt: 'X', t: Date.now(), v: '2.84', by: 'ab12cd34' }));
+  await assertSucceeds(getDoc(rp(asGoogle(UID_A))));
+  await assertSucceeds(getDocs(collection(asGoogle(UID_A), 'users', UID_A, 'reports')));
+  await assertFails(getDoc(rp(asGoogle(UID_B), UID_A)));
+});
+
+// ---- the linked team document: pb.plays at most 80 ----
+const LG = 'abcdefghij0123456789';
+const seed = () => env.withSecurityRulesDisabled(async c => {
+  const db = c.firestore();
+  await setDoc(doc(db, 'lgs', LG), { n: 8, commish: 'someoneElse' });
+  await setDoc(doc(db, 'lgs', LG, 'slots', '0'), { uid: UID_A, g: null, nm: 'A', since: Date.now() });
+  await setDoc(doc(db, 'lgs', LG, 'teams', '0'), { id: '0', nm: 'ALPHA', ro: [1, 2, 3, 4, 5] });
+});
+const team = (db) => doc(db, 'lgs', LG, 'teams', '0');
+test('pb-5: the slot owner puts 40 and 80 plays into his team document', async () => {
+  await seed();
+  await assertSucceeds(updateDoc(team(asGoogle(UID_A)), { pb: { plays: plays(40), libv: 3 } }));
+  await assertSucceeds(updateDoc(team(asGoogle(UID_A)), { pb: { plays: plays(80), libv: 3 } }));
+});
+});
+
+/* ===== stats: from rules.stats.test.mjs ===== */
+describe('stats', () => {
+// Rules test for the STATS candidate (v2.86): box scores. A sub document may carry bx (string, at most 2500 characters),
+// a week document may carry bx (string, at most 40000), both optional; a number, a map or any other new key is refused; the old rules (pb80) still hold.
+
+const OWNER_UID = 'uidOwnerOOOOOOOOOOO9';
+
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+
+const CM = 'uidCommishCCCCCCCCC1', UID_A = 'uidAliceAAAAAAAAAAAA2', UID_B = 'uidBobBBBBBBBBBBBBBB3';
+const LG = 'abcdefghij0123456789';
+const gtok = (email) => ({ email, email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+const asGoogle = (uid) => env.authenticatedContext(uid, gtok(uid + '@example.com')).firestore();
+const asAnon = (uid) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const seed = () => env.withSecurityRulesDisabled(async c => {
+  const db = c.firestore();
+  await setDoc(doc(db, 'lgs', LG), { n: 8, commish: CM, lay: 2 });
+  await setDoc(doc(db, 'lgs', LG, 'slots', '0'), { uid: UID_A, g: null, nm: 'A', since: Date.now() });
+});
+const sub = (db) => doc(db, 'lgs', LG, 'subs', '3-2-0');
+const week = (db) => doc(db, 'lgs', LG, 'weeks', '3-2');
+const subDoc = (o = {}) => ({ a: 0, b: 1, pa: 24, pb: 17, uid: UID_A, t: Date.now(), gi: 0, ...o });
+const weekDoc = (o = {}) => ({ games: [{ a: 0, b: 1, pa: 24, pb: 17, src: 'sub' }, { a: 2, b: 3, pa: 10, pb: 7, src: 'sim' }, { a: 4, b: 5, pa: 3, pb: 0, src: 'sim' }, { a: 6, b: 7, pa: 21, pb: 20, src: 'sim' }], by: 'ab12cd34', t: Date.now(), ...o });
+const box = (n) => JSON.stringify([3, 2, 0, 1, 24, 17, [[12, 30, 20, 250, 2, 1, 25, 100, 1, 2, 1, 1, 2, 3, 350, 3, 2], [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, -1, 300, 2, 1]], [[['1', 30, 20, 250, 2, 1, 2]], []]]).padEnd(n, ' ');
+
+test('st-1: a sub document without bx is judged as before (old phones)', async () => {
+  await seed();
+  await assertSucceeds(setDoc(sub(asGoogle(UID_A)), subDoc()));
+  await assertSucceeds(setDoc(sub(asAnon(UID_A)), subDoc()));
+});
+test('st-2: a sub document may carry bx up to 2500 characters; 2501, a number, a list and another key are refused', async () => {
+  await seed();
+  await assertSucceeds(setDoc(sub(asGoogle(UID_A)), subDoc({ bx: box(700) })));
+  await assertSucceeds(setDoc(sub(asGoogle(UID_A)), subDoc({ bx: 'x'.repeat(2500) })));
+  await assertFails(setDoc(sub(asGoogle(UID_A)), subDoc({ bx: 'x'.repeat(2501) })));
+  await assertFails(setDoc(sub(asGoogle(UID_A)), subDoc({ bx: 5 })));
+  await assertFails(setDoc(sub(asGoogle(UID_A)), subDoc({ bx: [1, 2] })));
+  await assertFails(setDoc(sub(asGoogle(UID_A)), subDoc({ bx: box(700), extra: 1 })));
+});
+test('st-3: a sub document with bx is still only for the owner of one of the two teams', async () => {
+  await seed();
+  await assertFails(setDoc(sub(asGoogle(UID_B)), subDoc({ uid: UID_B, bx: box(700) })));
+  await assertFails(setDoc(sub(asGoogle(UID_A)), subDoc({ uid: UID_B, bx: box(700) })));
+  await assertFails(setDoc(sub(asGoogle(UID_A)), subDoc({ a: 0, b: 0, bx: box(700) })));
+});
+test('st-4: a week document without bx is judged as before (old commissioner)', async () => {
+  await seed();
+  await assertSucceeds(setDoc(week(asGoogle(CM)), weekDoc()));
+});
+test('st-5: a week document may carry bx up to 40000 characters; 40001, a map and another key are refused', async () => {
+  await seed();
+  await assertSucceeds(setDoc(week(asGoogle(CM)), weekDoc({ bx: '[' + box(700) + ']' })));
+  await assertSucceeds(setDoc(week(asGoogle(CM)), weekDoc({ bx: 'x'.repeat(40000) })));
+  await assertFails(setDoc(week(asGoogle(CM)), weekDoc({ bx: 'x'.repeat(40001) })));
+  await assertFails(setDoc(week(asGoogle(CM)), weekDoc({ bx: { a: 1 } })));
+  await assertFails(setDoc(week(asGoogle(CM)), weekDoc({ bx: box(700), extra: 1 })));
+});
+test('st-6: only the commissioner writes a week document, with or without bx', async () => {
+  await seed();
+  await assertFails(setDoc(week(asGoogle(UID_A)), weekDoc({ bx: '[' + box(700) + ']' })));
+  await assertFails(setDoc(week(asAnon(CM)), weekDoc({ bx: '[' + box(700) + ']' })));
+});
+test('st-7: any signed-in phone reads the week and sub documents with bx', async () => {
+  await seed();
+  await assertSucceeds(setDoc(week(asGoogle(CM)), weekDoc({ bx: '[' + box(700) + ']' })));
+  await assertSucceeds(setDoc(sub(asGoogle(UID_A)), subDoc({ bx: box(700) })));
+  const d = await assertSucceeds(getDoc(week(asAnon(UID_B))));
+  if (typeof d.data().bx !== 'string') throw new Error('bx missing in the week document');
+  await assertSucceeds(getDoc(sub(asAnon(UID_B))));
+});
+test('st-8: the result rows stay {a,b,pa,pb,src}: an extra key inside a row is refused', async () => {
+  await seed();
+  const w = weekDoc(); w.games[0].bx = 'x';
+  await assertFails(setDoc(week(asGoogle(CM)), w));
+});
+
+// ---- gameStats: create stays as it was, the owner alone reads (admin page) ----
+const stat = (uid, o = {}) => ({ d: '{"x":1}', v: '2.86', f: 's', l: 'abcdefghij', u: uid, t: serverTimestamp(), s: 2, ...o });
+const seedStats = () => env.withSecurityRulesDisabled(async c => {
+  const db = c.firestore();
+  for (let i = 0; i < 5; i++) await setDoc(doc(db, 'gameStats', 'g' + i), { d: '{"x":' + i + '}', v: '2.86', f: 's', l: 'abcdefghij', u: UID_A, t: new Date(), s: 2 });
+});
+
+test('st-10: create is unchanged (anonymous phone creates its own, not for another uid) and no client updates or deletes, not even the owner', async () => {
+  await assertSucceeds(setDoc(doc(asAnon(UID_A), 'gameStats', 'n1'), stat(UID_A)));
+  await assertFails(setDoc(doc(asAnon(UID_A), 'gameStats', 'n2'), stat(UID_B)));
+  await seedStats();
+  await assertFails(updateDoc(doc(asGoogle(OWNER_UID), 'gameStats', 'g0'), { v: '9' }));
+  await assertFails(deleteDoc(doc(asGoogle(OWNER_UID), 'gameStats', 'g0')));
+  await assertFails(setDoc(doc(asGoogle(OWNER_UID), 'gameStats', 'n3'), stat(UID_A)));
+});
+});
+
+/* ===== nopb: from rules.nopb.test.mjs ===== */
+describe('nopb', () => {
+// Rules test for the NOPB candidate (v2.88, Release B): a team document's pb (the old playbook copy) can no longer be written or changed; an existing pb may stay as it is and may be removed.
+// It also re-checks what the STATS candidate added (bx in sub and week documents, the owner's gameStats read), so this one file proves the new rules keep everything.
+
+const OWNER_UID = (RULES_TEXT.match(/function statsOwnerUid\(\) \{ return '([^']+)'/) || [])[1];   // the uid the candidate carries
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+
+const CM = 'uidCommishCCCCCCCCC1', UID_A = 'uidAliceAAAAAAAAAAAA2', UID_B = 'uidBobBBBBBBBBBBBBBB3';
+const LG = 'abcdefghij0123456789';
+const gtok = (email) => ({ email, email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+const asGoogle = (uid) => env.authenticatedContext(uid, gtok(uid + '@example.com')).firestore();
+const asAnon = (uid) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const play = (i) => ({ name: 'P' + i, p: [0, 1, 2, 3, 4].map(k => ({ x: k, y: 0, t: 'go', d: 10, f: 0 })) });
+const pbOf = (n) => ({ plays: Array.from({ length: n }, (_, i) => play(i)), libv: 3 });
+const teamData = (o = {}) => ({ id: '0', nm: 'ALPHA', ro: [1, 2, 3, 4, 5], ...o });
+const seed = (withPb) => env.withSecurityRulesDisabled(async c => {
+  const db = c.firestore();
+  await setDoc(doc(db, 'lgs', LG), { n: 8, commish: CM, lay: 2 });
+  await setDoc(doc(db, 'lgs', LG, 'slots', '0'), { uid: UID_A, g: null, nm: 'A', since: Date.now() });
+  await setDoc(doc(db, 'lgs', LG, 'teams', '0'), teamData(withPb ? { pb: pbOf(2) } : {}));
+});
+const team = (db) => doc(db, 'lgs', LG, 'teams', '0');
+
+test('nb-2: a document that already holds pb still accepts the owner\'s other changes (pb stays as it is)', async () => {
+  await seed(true);
+  await assertSucceeds(updateDoc(team(asGoogle(UID_A)), { nm: 'RENAMED' }));
+  await assertSucceeds(updateDoc(team(asGoogle(UID_A)), { stx: { relief: 1, drv: 0 } }));
+  await assertSucceeds(updateDoc(team(asGoogle(UID_A)), { pb: pbOf(2) }));   // the very same pb (unchanged) is a no-op
+});
+test('nb-3: the owner can REMOVE the old pb (what v2.87 does once)', async () => {
+  await seed(true);
+  await assertSucceeds(updateDoc(team(asGoogle(UID_A)), { pb: deleteField() }));
+  const d = await assertSucceeds(getDoc(team(asGoogle(UID_B))));
+  if (d.data().pb !== undefined) throw new Error('pb is still there');
+});
+
+test('nb-6: the other team-document extras are unchanged (look, wardrobe, options)', async () => {
+  await seed(false);
+  await assertSucceeds(updateDoc(team(asGoogle(UID_A)), { lk: { c: '#112233', d: '#445566' }, stx: { relief: 0, drv: 1, q: 90 }, lo: { wd: 1, un: 2 } }));
+  await assertFails(updateDoc(team(asGoogle(UID_A)), { sty: { a: 1 } }));   // the personality is the commissioner's (as before)
+});
+
+// ---- carried over from the STATS candidate ----
+const sub = (db) => doc(db, 'lgs', LG, 'subs', '3-2-0');
+const week = (db) => doc(db, 'lgs', LG, 'weeks', '3-2');
+const subDoc = (o = {}) => ({ a: 0, b: 1, pa: 24, pb: 17, uid: UID_A, t: Date.now(), gi: 0, ...o });
+const weekDoc = (o = {}) => ({ games: [{ a: 0, b: 1, pa: 24, pb: 17, src: 'sub' }, { a: 2, b: 3, pa: 10, pb: 7, src: 'sim' }, { a: 4, b: 5, pa: 3, pb: 0, src: 'sim' }, { a: 6, b: 7, pa: 21, pb: 20, src: 'sim' }], by: 'ab12cd34', t: Date.now(), ...o });
+test('nb-7: box scores still travel: a sub document with bx (<= 2500) and a week document with bx (<= 40000), larger refused', async () => {
+  await seed(false);
+  await assertSucceeds(setDoc(sub(asGoogle(UID_A)), subDoc({ bx: 'x'.repeat(700) })));
+  await assertFails(setDoc(sub(asGoogle(UID_A)), subDoc({ bx: 'x'.repeat(2501) })));
+  await assertSucceeds(setDoc(week(asGoogle(CM)), weekDoc({ bx: 'x'.repeat(5000) })));
+  await assertFails(setDoc(week(asGoogle(CM)), weekDoc({ bx: 'x'.repeat(40001) })));
+  await assertSucceeds(setDoc(week(asGoogle(CM)), weekDoc()));   // old commissioner: no bx
+});
+test('nb-8: the owner still reads gameStats in pages; nobody else does', async () => {
+  if (!OWNER_UID) throw new Error('the candidate has no statsOwnerUid');
+  await env.withSecurityRulesDisabled(async c => { const db = c.firestore(); for (let i = 0; i < 3; i++) await setDoc(doc(db, 'gameStats', 'g' + i), { d: '{}', v: '2.88', f: 's', l: 'abcdefghij', u: UID_A, t: new Date(), s: 2 }); });
+  await assertSucceeds(getDocs(query(collection(asGoogle(OWNER_UID), 'gameStats'), orderBy(documentId()), limit(2))));
+  await assertFails(getDocs(query(collection(asGoogle(UID_A), 'gameStats'), orderBy(documentId()), limit(2))));
+  await assertFails(getDoc(doc(asAnon(OWNER_UID), 'gameStats', 'g0')));
+});
+});
+
+/* ===== recs: from rules.recs.test.mjs ===== */
+describe('recs', () => {
+// Rules test for the RECS candidate: gameRecs/{id} (SEND RECORDING).
+
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+
+const UID_A = 'uidAliceAAAAAAAAAAAA1', UID_B = 'uidBobBBBBBBBBBBBBBB2', UID_ADM = 'uidAdminCCCCCCCCCCCC3';
+const ADMIN = 'micahbennett@gmail.com', ALICE = 'alice@example.com';
+const gtok = (email, verified = true) => ({ email, email_verified: verified, firebase: { sign_in_provider: 'google.com' } });
+const asAlice = () => env.authenticatedContext(UID_A, gtok(ALICE)).firestore();
+const asBob = () => env.authenticatedContext(UID_B, gtok('bob@example.com')).firestore();
+const asAdmin = () => env.authenticatedContext(UID_ADM, gtok(ADMIN)).firestore();
+const asAdminUnverified = () => env.authenticatedContext(UID_ADM, gtok(ADMIN, false)).firestore();
+const asAnon = (uid = UID_A) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const asNone = () => env.unauthenticatedContext().firestore();
+const rec = (db, id = 'gmjx3k9a1abcde') => doc(db, 'gameRecs', id);
+const good = (o = {}) => ({ z: 'H4sIAAAAAAAAA6tWSs5IzU3NK1GyUlDKSM3JyVcoyUhVKM7ILwEAbc8c3xoAAAA=', t: Date.now(), v: '3.36', from: ALICE, mode: 'quick', snaps: 24, flags: 2, kb: 92, ...o });
+const seed = (id = 'gmjx3k9a1abcde') => env.withSecurityRulesDisabled(async c => { await setDoc(rec(c.firestore(), id), good()); });
+
+test('gr-1: a signed-in player creates a recording with her own e-mail', async () => { await assertSucceeds(setDoc(rec(asAlice()), good())); });
+test('gr-2: league, quick and dfo are the only modes', async () => {
+  const db = asAlice();
+  await assertSucceeds(setDoc(rec(db, 'gmjx3k9a1aaaaa'), good({ mode: 'league' })));
+  await assertSucceeds(setDoc(rec(db, 'gmjx3k9a1bbbbb'), good({ mode: 'dfo' })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1ccccc'), good({ mode: 'online' })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1ddddd'), good({ mode: 5 })));
+});
+test('gr-3: a wrong or missing from is refused', async () => {
+  const db = asAlice();
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1aaaaa'), good({ from: 'someone@example.com' })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1bbbbb'), good({ from: ADMIN })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1ccccc'), good({ from: '' })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1ddddd'), good({ from: 5 })));
+  const { from, ...noFrom } = good();
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1eeeee'), noFrom));
+});
+test('gr-4: signed out and anonymous are refused', async () => {
+  await assertFails(setDoc(rec(asNone()), good()));
+  await assertFails(setDoc(rec(asAnon()), good()));
+});
+test('gr-5: a Google sign-in without a verified e-mail is refused', async () => {
+  await assertFails(setDoc(rec(env.authenticatedContext(UID_A, gtok(ALICE, false)).firestore()), good()));
+});
+test('gr-6: a player cannot get or list any recording, not even her own', async () => {
+  await seed();
+  const a = asAlice();
+  await assertFails(getDoc(rec(a)));
+  await assertFails(getDocs(collection(a, 'gameRecs')));
+  await assertFails(getDoc(rec(asBob())));
+  await assertFails(getDocs(collection(asBob(), 'gameRecs')));
+  await assertFails(getDoc(rec(asAnon())));
+  await assertFails(getDocs(collection(asNone(), 'gameRecs')));
+});
+test('gr-7: the admin (verified micahbennett@gmail.com) can get and list; unverified cannot', async () => {
+  await seed();
+  const db = asAdmin();
+  await assertSucceeds(getDoc(rec(db)));
+  await assertSucceeds(getDocs(collection(db, 'gameRecs')));
+  await assertFails(getDoc(rec(asAdminUnverified())));
+  await assertFails(getDocs(collection(asAdminUnverified(), 'gameRecs')));
+});
+
+test('gr-9: z must be a string of 1 to 900000 characters', async () => {
+  const db = asAlice();
+  await assertSucceeds(setDoc(rec(db, 'gmjx3k9a1aaaaa'), good({ z: 'A'.repeat(900000) })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1bbbbb'), good({ z: 'A'.repeat(900001) })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1ccccc'), good({ z: '' })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1ddddd'), good({ z: 12345 })));
+});
+test('gr-10: exactly the eight keys, the right types, sane numbers, a recent time', async () => {
+  const db = asAlice();
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1eeeee'), good({ extra: 1 })));
+  const { kb, ...noKb } = good();
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1fffff'), noKb));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1ggggg'), good({ t: 'now' })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1hhhhh'), good({ t: Date.now() + 3600000 })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1iiiii'), good({ v: '1234567890123' })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1jjjjj'), good({ snaps: -1 })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1kkkkk'), good({ snaps: 1001 })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1lllll'), good({ flags: 1001 })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1mmmmm'), good({ flags: 1.5 })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1nnnnn'), good({ kb: 0 })));
+  await assertFails(setDoc(rec(db, 'gmjx3k9a1ooooo'), good({ kb: 20001 })));
+  await assertSucceeds(setDoc(rec(db, 'gmjx3k9a1ppppp'), good({ snaps: 0, flags: 0, kb: 1 })));
+});
+test('gr-11: the id must look like g + 10 to 20 lowercase letters or digits', async () => {
+  const db = asAlice();
+  await assertFails(setDoc(rec(db, 'book'), good()));
+  await assertFails(setDoc(rec(db, 'Gmjx3k9a1abcde'), good()));
+  await assertFails(setDoc(rec(db, 'gshort'), good()));
+  await assertFails(setDoc(rec(db, 'g' + 'a'.repeat(21)), good()));
+  await assertFails(setDoc(rec(db, 'rmjx3k9a1abcde'), good()));
+  await assertSucceeds(setDoc(rec(db, 'g' + 'a'.repeat(20)), good()));
+});
+test('gr-12: adminReports still works as before (create by a player, no read by a player)', async () => {
+  const db = asAlice(), r = doc(db, 'adminReports', 'rmjx3k9a1abcde');
+  await assertSucceeds(setDoc(r, { txt: 'x', t: Date.now(), v: '3.36', by: 'ab12cd34', from: ALICE }));
+  await assertFails(getDoc(r));
+});
+
+// v3.48: config/{id} = the admin's PLAY DATA switch
+const cfg = (db, id = 'recs') => doc(db, 'config', id);
+test('cf-1: anyone can read config/recs; only the admin writes it, with on (bool) and every (1 to 20) only', async () => {
+  await env.withSecurityRulesDisabled(async c => { await setDoc(cfg(c.firestore()), { on: false, every: 3 }); });
+  await assertSucceeds(getDoc(cfg(asNone())));
+  await assertSucceeds(getDoc(cfg(asAnon())));
+  await assertSucceeds(getDoc(cfg(asAlice())));
+  await assertFails(getDocs(collection(asAlice(), 'config')));
+  await assertFails(setDoc(cfg(asAlice()), { on: true, every: 1 }));
+  await assertFails(setDoc(cfg(asAdminUnverified()), { on: true, every: 1 }));
+  await assertSucceeds(setDoc(cfg(asAdmin()), { on: true, every: 1 }));
+  await assertSucceeds(setDoc(cfg(asAdmin()), { on: false, every: 20 }));
+  await assertFails(setDoc(cfg(asAdmin()), { on: true, every: 0 }));
+  await assertFails(setDoc(cfg(asAdmin()), { on: true, every: 21 }));
+  await assertFails(setDoc(cfg(asAdmin()), { on: 'yes', every: 3 }));
+  await assertFails(setDoc(cfg(asAdmin()), { on: true, every: 2.5 }));
+  await assertFails(setDoc(cfg(asAdmin()), { on: true }));
+  await assertFails(setDoc(cfg(asAdmin()), { on: true, every: 3, extra: 1 }));
+  await assertFails(deleteDoc(cfg(asAdmin())));
+});
+test('cf-2: v3.50 rep (1 report every N games): optional, an int 1 to 20, admin only', async () => {
+  await assertSucceeds(setDoc(cfg(asAdmin()), { on: true, every: 3, rep: 1 }));
+  await assertSucceeds(setDoc(cfg(asAdmin()), { on: true, every: 3, rep: 20 }));
+  await assertSucceeds(setDoc(cfg(asAdmin()), { on: false, every: 3 }));
+  await assertFails(setDoc(cfg(asAdmin()), { on: true, every: 3, rep: 0 }));
+  await assertFails(setDoc(cfg(asAdmin()), { on: true, every: 3, rep: 21 }));
+  await assertFails(setDoc(cfg(asAdmin()), { on: true, every: 3, rep: '2' }));
+  await assertFails(setDoc(cfg(asAdmin()), { on: true, every: 3, rep: 1.5 }));
+  await assertFails(setDoc(cfg(asAlice()), { on: true, every: 3, rep: 2 }));
+  await assertFails(setDoc(cfg(asAdmin()), { on: true, every: 3, rep: 2, x: 1 }));
+});
+
+// ---------- v3.58 rtclink: link recovery (gen / agen / want) ----------
+const UID_H = 'uidHostHHHHHHHHHHHHH4', UID_G = 'uidGuestGGGGGGGGGGGG5';
+const asH = () => env.authenticatedContext(UID_H, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const asG = () => env.authenticatedContext(UID_G, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const rl = (db, c = '12345') => doc(db, 'rtclink', c);
+const off0 = () => ({ schema: 1, created: Date.now(), host: UID_H, offer: '{"type":"offer","sdp":"x"}', guest: null, answer: null });
+test('rl-1: the v2.12 lobby offer and answer still work', async () => {
+  await assertSucceeds(setDoc(rl(asH()), off0()));
+  await assertSucceeds(updateDoc(rl(asG()), { guest: UID_G, answer: '{"type":"answer"}' }));
+  await assertFails(updateDoc(rl(asG()), { guest: UID_G, answer: '{"type":"answer2"}' }));
+});
+test('rl-2: the host makes a new offer with a higher gen; the guest answers it with the same agen', async () => {
+  await assertSucceeds(setDoc(rl(asH()), off0()));
+  await assertSucceeds(updateDoc(rl(asG()), { guest: UID_G, answer: 'a' }));
+  await assertSucceeds(updateDoc(rl(asH()), { offer: 'o2', answer: null, guest: null, gen: 1, created: Date.now() }));
+  await assertFails(updateDoc(rl(asG()), { guest: UID_G, answer: 'b', agen: 0 }));
+  await assertSucceeds(updateDoc(rl(asG()), { guest: UID_G, answer: 'b', agen: 1 }));
+  await assertSucceeds(updateDoc(rl(asH()), { offer: 'o3', answer: null, guest: null, gen: 2, created: Date.now() }));
+});
+test('rl-3: a new offer must raise gen and clear the answer; only the host may make it', async () => {
+  await assertSucceeds(setDoc(rl(asH()), off0()));
+  await assertSucceeds(updateDoc(rl(asH()), { offer: 'o2', answer: null, guest: null, gen: 1, created: Date.now() }));
+  await assertFails(updateDoc(rl(asH()), { offer: 'o3', answer: null, guest: null, gen: 1, created: Date.now() }));
+  await assertFails(updateDoc(rl(asH()), { offer: 'o3', answer: 'x', guest: null, gen: 2, created: Date.now() }));
+  await assertFails(updateDoc(rl(asH()), { offer: 'o3', answer: null, guest: null, gen: 2, created: Date.now(), host: UID_G }));
+  await assertFails(updateDoc(rl(asG()), { offer: 'o3', answer: null, guest: null, gen: 2, created: Date.now() }));
+});
+test('rl-4: the guest may ask for a new offer (want); the host may not write want; nothing else rides along', async () => {
+  await assertSucceeds(setDoc(rl(asH()), off0()));
+  await assertSucceeds(updateDoc(rl(asG()), { want: Date.now() }));
+  await assertFails(updateDoc(rl(asG()), { want: 'soon' }));
+  await assertFails(updateDoc(rl(asG()), { want: Date.now(), answer: 'x' }));
+  await assertFails(updateDoc(rl(asH()), { want: Date.now() }));
+  await assertFails(updateDoc(rl(asNone()), { want: Date.now() }));
+});
+});
+
+/* ===== pb120: from rules.pb120.test.mjs ===== */
+describe('pb120', () => {
+// Rules test for the PB120 candidate: the playbook holds up to 120 plays (account document and linked team document), 121 is refused; 80 and 81 are accepted now.
+
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+
+const UID_A = 'uidAliceAAAAAAAAAAAA1', UID_B = 'uidBobBBBBBBBBBBBBBB2';
+const gtok = (email) => ({ email, email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+const asGoogle = (uid) => env.authenticatedContext(uid, gtok(uid + '@example.com')).firestore();
+const asAnon = (uid) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const play = (i) => ({ name: 'P' + i, p: [0, 1, 2, 3, 4].map(k => ({ x: k, y: 0, t: 'go', d: 10, f: 0 })) });
+const plays = (n) => Array.from({ length: n }, (_, i) => play(i));
+const book = (db, uid = UID_A) => doc(db, 'users', uid, 'playbook', 'book');
+const bk = (n, o = {}) => ({ plays: plays(n), libv: 3, t: 1000, by: 'ab12cd34', n, ...o });
+
+test('pb-1: the account playbook takes 40, 80, 81 and 120 plays', async () => {
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), bk(40)));
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), bk(80, { t: 2000 })));
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), bk(81, { t: 3000 })));
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), bk(120, { t: 4000 })));
+});
+test('pb-2: 121 plays are refused (create and update)', async () => {
+  await assertFails(setDoc(book(asGoogle(UID_A)), bk(121)));
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), bk(120)));
+  await assertFails(setDoc(book(asGoogle(UID_A)), bk(121, { t: 2000 })));
+});
+test('pb-3: the older rules still hold: anonymous, another account, going back in time, extra keys', async () => {
+  await assertFails(setDoc(book(asAnon(UID_A)), bk(10)));
+  await assertFails(setDoc(book(asGoogle(UID_B), UID_A), bk(10)));
+  await assertSucceeds(setDoc(book(asGoogle(UID_A)), bk(10, { t: 5000 })));
+  await assertFails(setDoc(book(asGoogle(UID_A)), bk(10, { t: 4000 })));
+  await assertFails(setDoc(book(asGoogle(UID_A)), bk(10, { t: 6000, extra: 1 })));
+});
+test('pb-4: the reports read from REPORTS-2 is still there (owner reads, others do not)', async () => {
+  const rp = (db, uid = UID_A) => doc(db, 'users', uid, 'reports', 'rmjx3k9a1abcde');
+  await assertSucceeds(setDoc(rp(asGoogle(UID_A)), { txt: 'X', t: Date.now(), v: '3.04', by: 'ab12cd34' }));
+  await assertSucceeds(getDoc(rp(asGoogle(UID_A))));
+  await assertSucceeds(getDocs(collection(asGoogle(UID_A), 'users', UID_A, 'reports')));
+  await assertFails(getDoc(rp(asGoogle(UID_B), UID_A)));
+});
+
+// ---- the linked team document: pb.plays at most 120 ----
+const LG = 'abcdefghij0123456789';
+const seed = () => env.withSecurityRulesDisabled(async c => {
+  const db = c.firestore();
+  await setDoc(doc(db, 'lgs', LG), { n: 8, commish: 'someoneElse' });
+  await setDoc(doc(db, 'lgs', LG, 'slots', '0'), { uid: UID_A, g: null, nm: 'A', since: Date.now() });
+  await setDoc(doc(db, 'lgs', LG, 'teams', '0'), { id: '0', nm: 'ALPHA', ro: [1, 2, 3, 4, 5] });
+});
+const team = (db) => doc(db, 'lgs', LG, 'teams', '0');
+test('pb-5: the slot owner puts 40, 80 and 120 plays into his team document', async () => {
+  await seed();
+  await assertSucceeds(updateDoc(team(asGoogle(UID_A)), { pb: { plays: plays(40), libv: 3 } }));
+  await assertSucceeds(updateDoc(team(asGoogle(UID_A)), { pb: { plays: plays(80), libv: 3 } }));
+  await assertSucceeds(updateDoc(team(asGoogle(UID_A)), { pb: { plays: plays(120), libv: 3 } }));
+});
+test('pb-6: 121 plays in a team document are refused; another account cannot write it', async () => {
+  await seed();
+  await assertFails(updateDoc(team(asGoogle(UID_A)), { pb: { plays: plays(121), libv: 3 } }));
+  await assertFails(updateDoc(team(asGoogle(UID_B)), { pb: { plays: plays(10), libv: 3 } }));
+});
+
+// ---- the rest of the candidate is the ADMIN-REPORTS one: SEND TO ADMIN still works ----
+const ADMIN = 'micahbennett@gmail.com';
+test('pb-7: SEND TO ADMIN is unchanged: a player creates an adminReports document with her own e-mail and cannot read it; the admin can', async () => {
+  const gt = (email) => ({ email, email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+  const alice = env.authenticatedContext(UID_A, gt('alice@example.com')).firestore();
+  const adm = env.authenticatedContext('uidAdminCCCCCCCCCCCC3', gt(ADMIN)).firestore();
+  const ref = (db) => doc(db, 'adminReports', 'rmjx3k9a1abcde');
+  await assertSucceeds(setDoc(ref(alice), { txt: 'REPORT', t: Date.now(), v: '3.04', by: 'ab12cd34', from: 'alice@example.com' }));
+  await assertFails(getDoc(ref(alice)));
+  await assertSucceeds(getDoc(ref(adm)));
+});
+});
+
+/* ===== adminreports: from rules.adminreports.test.mjs ===== */
+describe('adminreports', () => {
+// Rules test for the ADMIN-REPORTS candidate: adminReports/{id} (SEND TO ADMIN).
+
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+
+const UID_A = 'uidAliceAAAAAAAAAAAA1', UID_B = 'uidBobBBBBBBBBBBBBBB2', UID_ADM = 'uidAdminCCCCCCCCCCCC3';
+const ADMIN = 'micahbennett@gmail.com', ALICE = 'alice@example.com';
+const gtok = (email, verified = true) => ({ email, email_verified: verified, firebase: { sign_in_provider: 'google.com' } });
+const asAlice = () => env.authenticatedContext(UID_A, gtok(ALICE)).firestore();
+const asBob = () => env.authenticatedContext(UID_B, gtok('bob@example.com')).firestore();
+const asAdmin = () => env.authenticatedContext(UID_ADM, gtok(ADMIN)).firestore();
+const asAdminUnverified = () => env.authenticatedContext(UID_ADM, gtok(ADMIN, false)).firestore();
+const asAnon = (uid = UID_A) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const asNone = () => env.unauthenticatedContext().firestore();
+const rep = (db, id = 'rmjx3k9a1abcde') => doc(db, 'adminReports', id);
+const good = (o = {}) => ({ txt: 'PIXEL PIGSKIN PROBLEM REPORT\nWHAT HAPPENED: test', t: Date.now(), v: '2.95', by: 'ab12cd34', from: ALICE, ...o });
+const seed = (id = 'rmjx3k9a1abcde') => env.withSecurityRulesDisabled(async c => { await setDoc(rep(c.firestore(), id), good()); });
+
+test('ar-1: a signed-in player creates a report with her own e-mail', async () => { await assertSucceeds(setDoc(rep(asAlice()), good())); });
+test('ar-2: the admin can create one too (from = his own e-mail)', async () => { await assertSucceeds(setDoc(rep(asAdmin()), good({ from: ADMIN }))); });
+test('ar-3: a wrong or missing from is refused', async () => {
+  const db = asAlice();
+  await assertFails(setDoc(rep(db, 'rmjx3k9a1aaaaa'), good({ from: 'someone@example.com' })));
+  await assertFails(setDoc(rep(db, 'rmjx3k9a1bbbbb'), good({ from: ADMIN })));
+  await assertFails(setDoc(rep(db, 'rmjx3k9a1ccccc'), good({ from: '' })));
+  await assertFails(setDoc(rep(db, 'rmjx3k9a1ddddd'), good({ from: 5 })));
+  await assertFails(setDoc(rep(db, 'rmjx3k9a1eeeee'), { txt: 'a', t: Date.now(), v: '2.95', by: 'ab12cd34' }));
+});
+test('ar-4: signed out and anonymous are refused', async () => {
+  await assertFails(setDoc(rep(asNone()), good()));
+  await assertFails(setDoc(rep(asAnon()), good()));
+});
+test('ar-5: a Google sign-in without a verified e-mail is refused', async () => {
+  await assertFails(setDoc(rep(env.authenticatedContext(UID_A, gtok(ALICE, false)).firestore()), good()));
+});
+test('ar-6: a player cannot get or list any report, not even her own', async () => {
+  await seed();
+  const a = asAlice();
+  await assertFails(getDoc(rep(a)));
+  await assertFails(getDocs(collection(a, 'adminReports')));
+  await assertFails(getDoc(rep(asBob())));
+  await assertFails(getDocs(collection(asBob(), 'adminReports')));
+  await assertFails(getDoc(rep(asAnon())));
+  await assertFails(getDocs(collection(asNone(), 'adminReports')));
+});
+test('ar-7: the admin (verified micahbennett@gmail.com) can get and list', async () => {
+  await seed();
+  const db = asAdmin();
+  await assertSucceeds(getDoc(rep(db)));
+  await assertSucceeds(getDocs(collection(db, 'adminReports')));
+  await assertFails(getDoc(rep(asAdminUnverified())));
+  await assertFails(getDocs(collection(asAdminUnverified(), 'adminReports')));
+});
+
+test('ar-9: the text must be 1 to 20000 characters', async () => {
+  const db = asAlice();
+  await assertSucceeds(setDoc(rep(db, 'rmjx3k9a1aaaaa'), good({ txt: 'x'.repeat(20000) })));
+  await assertFails(setDoc(rep(db, 'rmjx3k9a1bbbbb'), good({ txt: 'x'.repeat(20001) })));
+  await assertFails(setDoc(rep(db, 'rmjx3k9a1ccccc'), good({ txt: '' })));
+  await assertFails(setDoc(rep(db, 'rmjx3k9a1ddddd'), good({ txt: 12345 })));
+});
+test('ar-10: only the five keys, the right types and sizes, a recent time', async () => {
+  const db = asAlice();
+  await assertFails(setDoc(rep(db, 'rmjx3k9a1eeeee'), good({ extra: 1 })));
+  await assertFails(setDoc(rep(db, 'rmjx3k9a1fffff'), good({ t: 'now' })));
+  await assertFails(setDoc(rep(db, 'rmjx3k9a1ggggg'), good({ v: '1234567890123' })));
+  await assertFails(setDoc(rep(db, 'rmjx3k9a1hhhhh'), good({ by: 'x'.repeat(13) })));
+  await assertFails(setDoc(rep(db, 'rmjx3k9a1iiiii'), good({ t: Date.now() + 3600000 })));
+});
+test('ar-11: the id must look like r + 10 to 20 lowercase letters or digits', async () => {
+  const db = asAlice();
+  await assertFails(setDoc(rep(db, 'book'), good()));
+  await assertFails(setDoc(rep(db, 'Rmjx3k9a1abcde'), good()));
+  await assertFails(setDoc(rep(db, 'rshort'), good()));
+  await assertFails(setDoc(rep(db, 'r' + 'a'.repeat(21)), good()));
+});
+test('ar-12: the old users/{uid}/reports path still works as before (own create and read)', async () => {
+  const db = asAlice();
+  const old = doc(db, 'users', UID_A, 'reports', 'rmjx3k9a1abcde');
+  await assertSucceeds(setDoc(old, { txt: 'old', t: Date.now(), v: '2.95', by: 'ab12cd34' }));
+  await assertSucceeds(getDoc(old));
+  await assertFails(getDoc(doc(asBob(), 'users', UID_A, 'reports', 'rmjx3k9a1abcde')));
+});
+});
+
+/* ===== privacy: from rules.privacy.test.mjs ===== */
+describe('privacy', () => {
+// Rules test for the PRIVACY candidate (v4.10, bulletin #45): DELETE MY ACCOUNT deletes and the optional expires field for TTL.
+
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+
+const UID_A = 'uidAliceAAAAAAAAAAAA1', UID_B = 'uidBobBBBBBBBBBBBBBB2', UID_ADM = 'uidAdminCCCCCCCCCCCC3';
+const ADMIN = 'micahbennett@gmail.com', ALICE = 'alice@example.com', BOB = 'bob@example.com';
+const gtok = (email, verified = true) => ({ email, email_verified: verified, firebase: { sign_in_provider: 'google.com' } });
+const asAlice = () => env.authenticatedContext(UID_A, gtok(ALICE)).firestore();
+const asBob = () => env.authenticatedContext(UID_B, gtok(BOB)).firestore();
+const asAdmin = () => env.authenticatedContext(UID_ADM, gtok(ADMIN)).firestore();
+const asAnon = (uid = UID_A) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const asNone = () => env.unauthenticatedContext().firestore();
+const seedDoc = (path, data) => env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), path), data); });
+const DAY = 864e5;
+const ts = ms => Timestamp.fromMillis(Date.now() + ms);
+const rep = (o = {}) => ({ txt: 'hello', t: Date.now(), v: '4.10', by: 'ab12', from: ALICE, ...o });
+const recd = (o = {}) => ({ z: 'H4sIAAAA', t: Date.now(), v: '4.10', from: ALICE, mode: 'quick', snaps: 3, flags: 0, kb: 1, ...o });
+const LG = 'AbCdEfGhIjKlMnOpQrSt', CODE = 'ABCD-EFGH-JKMN-PQRS';
+
+// ---------- the league copy (leagues/{code}) ----------
+test('pv-1: the owner deletes his league copy; another player, an anonymous other uid and nobody signed in cannot', async () => {
+  await seedDoc('leagues/' + CODE, { data: 'PPSAVE1:x', flag: 'active', updatedAt: 1, owner: UID_A, schema: 1 });
+  await assertFails(deleteDoc(doc(asBob(), 'leagues/' + CODE)));
+  await assertFails(deleteDoc(doc(asAnon(UID_B), 'leagues/' + CODE)));
+  await assertFails(deleteDoc(doc(asNone(), 'leagues/' + CODE)));
+  await assertSucceeds(deleteDoc(doc(asAnon(UID_A), 'leagues/' + CODE)));   // the same uid, anonymous or Google
+});
+test('pv-2: a league copy with a bad code is never deleted', async () => {
+  await seedDoc('leagues/abc', { owner: UID_A });
+  await assertFails(deleteDoc(doc(asAlice(), 'leagues/abc')));
+});
+// ---------- userLinks, playbook, own reports ----------
+test('pv-3: userLinks: my own only', async () => {
+  await seedDoc('userLinks/' + UID_A, { code: CODE, updatedAt: 1 });
+  await assertFails(deleteDoc(doc(asBob(), 'userLinks/' + UID_A)));
+  await assertSucceeds(deleteDoc(doc(asAlice(), 'userLinks/' + UID_A)));
+});
+test('pv-4: the account playbook: my own Google sign-in only, doc book only', async () => {
+  await seedDoc('users/' + UID_A + '/playbook/book', { plays: [], libv: 1, t: 1, by: 'x', n: 0 });
+  await seedDoc('users/' + UID_A + '/playbook/other', { x: 1 });
+  await assertFails(deleteDoc(doc(asAnon(UID_A), 'users/' + UID_A + '/playbook/book')));
+  await assertFails(deleteDoc(doc(asBob(), 'users/' + UID_A + '/playbook/book')));
+  await assertFails(deleteDoc(doc(asAlice(), 'users/' + UID_A + '/playbook/other')));
+  await assertSucceeds(deleteDoc(doc(asAlice(), 'users/' + UID_A + '/playbook/book')));
+});
+test('pv-5: users/{uid}/reports: my own Google sign-in lists and deletes; nobody else', async () => {
+  await seedDoc('users/' + UID_A + '/reports/rabcdefghij1', { txt: 'x', t: 1, v: '1', by: 'x' });
+  await assertSucceeds(getDocs(collection(asAlice(), 'users/' + UID_A + '/reports')));
+  await assertFails(deleteDoc(doc(asBob(), 'users/' + UID_A + '/reports/rabcdefghij1')));
+  await assertFails(deleteDoc(doc(asAnon(UID_A), 'users/' + UID_A + '/reports/rabcdefghij1')));
+  await assertSucceeds(deleteDoc(doc(asAlice(), 'users/' + UID_A + '/reports/rabcdefghij1')));
+});
+// ---------- what I sent: adminReports and gameRecs ----------
+for (const [col, id, mk] of [['adminReports', 'rmjx3k9a1abcde', rep], ['gameRecs', 'gmjx3k9a1abcde', recd]]) {
+  test(`pv-6 ${col}: the sender lists his own with where(from == his e-mail) and deletes them; still no get`, async () => {
+    await seedDoc(col + '/' + id, mk());
+    await seedDoc(col + '/' + id.slice(0, -1) + 'z', mk({ from: BOB }));
+    const a = asAlice();
+    await assertSucceeds(getDocs(query(collection(a, col), where('from', '==', ALICE))));
+    await assertFails(getDocs(collection(a, col)));                                   // no filter: refused
+    await assertFails(getDocs(query(collection(a, col), where('from', '==', BOB))));   // somebody else's: refused
+    await assertFails(getDoc(doc(a, col + '/' + id)));                                // still no get
+    await assertFails(deleteDoc(doc(a, col + '/' + id.slice(0, -1) + 'z')));          // Bob's
+    await assertFails(updateDoc(doc(a, col + '/' + id), { v: '9' }));                  // still no update
+    await assertSucceeds(deleteDoc(doc(a, col + '/' + id)));
+  });
+  test(`pv-7 ${col}: anonymous, unverified and signed-out cannot list or delete`, async () => {
+    await seedDoc(col + '/' + id, mk());
+    const un = env.authenticatedContext(UID_A, gtok(ALICE, false)).firestore();
+    for (const db of [asAnon(), un, asNone()]) {
+      await assertFails(getDocs(query(collection(db, col), where('from', '==', ALICE))));
+      await assertFails(deleteDoc(doc(db, col + '/' + id)));
+    }
+  });
+  test(`pv-8 ${col}: the admin still reads everything`, async () => {
+    await seedDoc(col + '/' + id, mk());
+    await assertSucceeds(getDocs(collection(asAdmin(), col)));
+    await assertSucceeds(getDoc(doc(asAdmin(), col + '/' + id)));
+  });
+  test(`pv-9 ${col}: expires is optional; a timestamp up to 91 days ahead; never past, never a number`, async () => {
+    const a = asAlice(), p = s => doc(a, col + '/' + id.slice(0, -5) + s);
+    await assertSucceeds(setDoc(p('aaaaa'), mk()));
+    await assertSucceeds(setDoc(p('bbbbb'), mk({ expires: ts(90 * DAY) })));
+    await assertFails(setDoc(p('ccccc'), mk({ expires: ts(95 * DAY) })));
+    await assertFails(setDoc(p('ddddd'), mk({ expires: ts(-DAY) })));
+    await assertFails(setDoc(p('eeeee'), mk({ expires: Date.now() + DAY })));
+    await assertFails(setDoc(p('fffff'), mk({ expires: ts(DAY), extra: 1 })));
+  });
+}
+// ---------- rtclink expires ----------
+test('pv-10: rtclink may carry expires up to 2 days ahead', async () => {
+  const a = asAlice(), base = { schema: 1, created: Date.now(), host: UID_A, offer: '{}', guest: null, answer: null };
+  await assertSucceeds(setDoc(doc(a, 'rtclink/12345'), base));
+  await assertSucceeds(setDoc(doc(a, 'rtclink/12346'), { ...base, expires: ts(DAY) }));
+  await assertFails(setDoc(doc(a, 'rtclink/12347'), { ...base, expires: ts(3 * DAY) }));
+  await assertFails(setDoc(doc(a, 'rtclink/12348'), { ...base, expires: 'tomorrow' }));
+});
+test('pv-11: the guest still answers a link that carries expires', async () => {
+  await seedDoc('rtclink/12345', { schema: 1, created: Date.now(), host: UID_A, offer: '{}', guest: null, answer: null, expires: ts(DAY) });
+  await assertSucceeds(updateDoc(doc(asBob(), 'rtclink/12345'), { guest: UID_B, answer: '{}' }));
+});
+// ---------- a league I run (lgs) ----------
+const seedLeague = async (lay = 2) => {
+  await seedDoc('lgs/' + LG, { commish: UID_A, lay, n: 8, nm: 'X' });
+  await seedDoc('lgs/' + LG + '/weeks/1-1', { games: [], by: 'x', t: 1 });
+  await seedDoc('lgs/' + LG + '/hist/1', { ch: 0, ru: 1, st: [] });
+  await seedDoc('lgs/' + LG + '/teams/3', { x: 1 });
+  await seedDoc('lgs/' + LG + '/subs/1-1-0', { a: 0, b: 1, pa: 1, pb: 0, uid: UID_B, t: 1, gi: 0 });
+  await seedDoc('lgs/' + LG + '/slots/3', { uid: UID_A, g: null, nm: 'A', since: 1 });
+  await seedDoc('lgs/' + LG + '/slots/4', { uid: UID_B, g: null, nm: 'B', since: 1 });
+  await seedDoc('leagueCodes/12345', { lg: LG, commish: UID_A });
+};
+test('pv-12: the commissioner deletes the whole league: weeks, hist, teams, subs, slots, then the league, then its code', async () => {
+  await seedLeague(2);
+  const a = asAlice(), P = 'lgs/' + LG;
+  for (const p of ['/weeks/1-1', '/hist/1', '/teams/3', '/subs/1-1-0', '/slots/3', '/slots/4']) await assertSucceeds(deleteDoc(doc(a, P + p)));
+  await assertSucceeds(deleteDoc(doc(a, P)));
+  await assertSucceeds(deleteDoc(doc(a, 'leagueCodes/12345')));
+});
+test('pv-13: a layout-1 team document can be deleted by the commissioner too', async () => {
+  await seedLeague(1);
+  await assertSucceeds(deleteDoc(doc(asAlice(), 'lgs/' + LG + '/teams/3')));
+});
+test('pv-14: a player who is not the commissioner deletes only his own slot; never the league, weeks, hist or teams', async () => {
+  await seedLeague(2);
+  const b = asBob(), P = 'lgs/' + LG;
+  for (const p of ['', '/weeks/1-1', '/hist/1', '/teams/3', '/slots/3']) await assertFails(deleteDoc(doc(b, P + p)));
+  await assertFails(deleteDoc(doc(b, 'leagueCodes/12345')));
+  await assertSucceeds(deleteDoc(doc(b, P + '/slots/4')));
+});
+test('pv-15: an anonymous sign-in of the commissioner uid cannot delete the league', async () => {
+  await seedLeague(2);
+  await assertFails(deleteDoc(doc(asAnon(UID_A), 'lgs/' + LG)));
+  await assertFails(deleteDoc(doc(asAnon(UID_A), 'lgs/' + LG + '/weeks/1-1')));
+});
+});
+
+/* ===== part: from rules.part.test.mjs ===== */
+describe('part', () => {
+// Rules test for the PART candidate (v4.34, bulletin #85): config/recs may carry part (bool, optional). Everything else = the privacy candidate.
+
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+const ADMIN = 'micahbennett@gmail.com', ALICE = 'alice@example.com';
+const gtok = (email, verified = true) => ({ email, email_verified: verified, firebase: { sign_in_provider: 'google.com' } });
+const asAdmin = () => env.authenticatedContext('uidAdminCCCCCCCCCCCC3', gtok(ADMIN)).firestore();
+const asAlice = () => env.authenticatedContext('uidAliceAAAAAAAAAAAA1', gtok(ALICE)).firestore();
+const asNone = () => env.unauthenticatedContext().firestore();
+const C = 'config/recs';
+test('pt-1: the admin writes part true or false, with or without rep', async () => {
+  await assertSucceeds(setDoc(doc(asAdmin(), C), { on: true, every: 1, part: true }));
+  await assertSucceeds(setDoc(doc(asAdmin(), C), { on: true, every: 2, rep: 3, part: false }));
+  await assertSucceeds(updateDoc(doc(asAdmin(), C), { part: true }));
+});
+test('pt-2: without part it works exactly as before (old admin page)', async () => {
+  await assertSucceeds(setDoc(doc(asAdmin(), C), { on: true, every: 1 }));
+  await assertSucceeds(setDoc(doc(asAdmin(), C), { on: false, every: 5, rep: 2 }));
+});
+test('pt-3: part must be a bool', async () => {
+  await assertFails(setDoc(doc(asAdmin(), C), { on: true, every: 1, part: 1 }));
+  await assertFails(setDoc(doc(asAdmin(), C), { on: true, every: 1, part: 'yes' }));
+  await assertFails(setDoc(doc(asAdmin(), C), { on: true, every: 1, part: null }));
+});
+test('pt-4: no other new key; the old checks still hold', async () => {
+  await assertFails(setDoc(doc(asAdmin(), C), { on: true, every: 1, part: true, x: 1 }));
+  await assertFails(setDoc(doc(asAdmin(), C), { on: true, part: true }));
+  await assertFails(setDoc(doc(asAdmin(), C), { on: true, every: 21, part: true }));
+  await assertFails(setDoc(doc(asAdmin(), C), { on: 'y', every: 1, part: true }));
+});
+test('pt-5: only the admin writes; anyone may get; no list, no delete', async () => {
+  await assertFails(setDoc(doc(asAlice(), C), { on: true, every: 1, part: true }));
+  await assertFails(setDoc(doc(asNone(), C), { on: true, every: 1, part: true }));
+  await assertSucceeds(setDoc(doc(asAdmin(), C), { on: true, every: 1, part: true }));
+  const g = await assertSucceeds(getDoc(doc(asNone(), C)));
+  if (g.data().part !== true) throw new Error('part not read back');
+  await assertSucceeds(getDoc(doc(asAlice(), C)));
+  await assertFails(getDocs(collection(asAlice(), 'config')));
+  await assertFails(deleteDoc(doc(asAdmin(), C)));
+});
+test('pt-6: a partial game recording is an ordinary gameRecs doc (no new field)', async () => {
+  const d = { z: 'H4sIAAAA', t: Date.now(), v: '4.34', from: ALICE, mode: 'quick', snaps: 3, flags: 0, kb: 1 };
+  await assertSucceeds(setDoc(doc(asAlice(), 'gameRecs/gabcdefghij12'), d));
+  await assertFails(setDoc(doc(asAlice(), 'gameRecs/gabcdefghij13'), { ...d, part: 1 }));
+});
+});
+
+/* ===== admindel: from rules.admindel.test.mjs ===== */
+describe('admindel', () => {
+// Rules test for the ADMIN-DELETE candidate (Dec 14 2026, bulletin #113): the admin may delete any adminReports / gameRecs document. Everything else = the part candidate.
+
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+const ADMIN = 'micahbennett@gmail.com', ALICE = 'alice@example.com', BOB = 'bob@example.com';
+const gtok = (email, verified = true) => ({ email, email_verified: verified, firebase: { sign_in_provider: 'google.com' } });
+const asAdmin = () => env.authenticatedContext('uidAdminCCCCCCCCCCCC3', gtok(ADMIN)).firestore();
+const asAlice = () => env.authenticatedContext('uidAliceAAAAAAAAAAAA1', gtok(ALICE)).firestore();
+const asBob = () => env.authenticatedContext('uidBobBBBBBBBBBBBBBB2', gtok(BOB)).firestore();
+const asUnverifiedAdmin = () => env.authenticatedContext('uidAdmin2CCCCCCCCCCC4', gtok(ADMIN, false)).firestore();
+const asNone = () => env.unauthenticatedContext().firestore();
+const now = () => Date.now() - 1000;
+const rep = from => ({ txt: 'a report', t: now(), v: '4.46', by: 'x', from });
+const rec = from => ({ z: 'H4sI', t: now(), v: '4.46', from, mode: 'quick', snaps: 10, flags: 0, kb: 1 });
+const seed = async () => env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+  await setDoc(doc(d, 'adminReports/rabcdefghij1'), rep(ALICE)); await setDoc(doc(d, 'gameRecs/gabcdefghij1'), rec(ALICE)); });
+test('ad-1: the admin deletes any report and any recording', async () => {
+  await seed();
+  await assertSucceeds(deleteDoc(doc(asAdmin(), 'adminReports/rabcdefghij1')));
+  await assertSucceeds(deleteDoc(doc(asAdmin(), 'gameRecs/gabcdefghij1')));
+});
+test('ad-2: another player cannot delete them; signed-out cannot; an unverified admin e-mail cannot', async () => {
+  await seed();
+  for (const db of [asBob(), asNone(), asUnverifiedAdmin()]) {
+    await assertFails(deleteDoc(doc(db, 'adminReports/rabcdefghij1')));
+    await assertFails(deleteDoc(doc(db, 'gameRecs/gabcdefghij1')));
+  }
+});
+test('ad-3: the sender still deletes his own (DELETE MY ACCOUNT)', async () => {
+  await seed();
+  await assertSucceeds(deleteDoc(doc(asAlice(), 'adminReports/rabcdefghij1')));
+  await assertSucceeds(deleteDoc(doc(asAlice(), 'gameRecs/gabcdefghij1')));
+});
+test('ad-4: unchanged: only the admin gets and lists; nobody updates; a player creates his own', async () => {
+  await seed();
+  await assertSucceeds(getDoc(doc(asAdmin(), 'adminReports/rabcdefghij1')));
+  await assertSucceeds(getDocs(collection(asAdmin(), 'gameRecs')));
+  await assertFails(getDoc(doc(asBob(), 'adminReports/rabcdefghij1')));
+  await assertFails(getDocs(collection(asBob(), 'gameRecs')));
+  await assertFails(updateDoc(doc(asAdmin(), 'adminReports/rabcdefghij1'), { txt: 'changed' }));
+  await assertFails(updateDoc(doc(asAlice(), 'gameRecs/gabcdefghij1'), { kb: 2 }));
+  await assertSucceeds(setDoc(doc(asBob(), 'adminReports/rbcdefghijk2'), rep(BOB)));
+  await assertFails(setDoc(doc(asBob(), 'adminReports/rbcdefghijk3'), rep(ALICE)));
+  await assertSucceeds(getDocs(query(collection(asAlice(), 'adminReports'), where('from', '==', ALICE))));
+});
+});
+
+/* ===== friends: from rules.friends.test.mjs ===== */
+describe('friends', () => {
+// Rules test for the FRIENDS candidate (v5.16, bulletin #248 RANKED v2): profiles, friendCodes, friendReqs, friends, invites. Everything else = today's firestore.rules.
+
+let env;
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-pixel-pigskin', firestore: { rules: RULES_TEXT, host: HOST, port: +PORT } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+const A = 'uidAliceAAAAAAAAAAAA1', B = 'uidBobBBBBBBBBBBBBBB2', C = 'uidCarlCCCCCCCCCCCCC3';
+const gtok = (email) => ({ email, email_verified: true, firebase: { sign_in_provider: 'google.com' } });
+const as = (u) => env.authenticatedContext(u, gtok(u + '@example.com')).firestore();
+const anon = (u) => env.authenticatedContext(u, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const now = () => Date.now();
+const prof = (o) => Object.assign({ nick: 'ALICE', r: 0, g: 0, code: 'ABC234', t: now() }, o);
+const exp = (min) => Timestamp.fromMillis(Date.now() + min * 60000);
+async function friends(x, y) { // x asks, y accepts
+  await setDoc(doc(as(x), 'friendReqs/' + x + '_' + y), { from: x, to: y, n: 'XNAME', tn: 'YNAME', t: now() });
+  const db = as(y), b = writeBatch(db);   // v5.21: one Firestore instance for the batch and its documents (each as() is a new instance)
+  b.set(doc(db, 'friends/' + y + '/list/' + x), { t: now() });
+  b.set(doc(db, 'friends/' + x + '/list/' + y), { t: now() });
+  b.delete(doc(db, 'friendReqs/' + x + '_' + y));
+  await b.commit();
+}
+test('fd-1: a profile: create my own, read my own; not anonymous, not someone else', async () => {
+  await assertFails(setDoc(doc(anon(A), 'profiles/' + A), prof()));
+  await assertFails(setDoc(doc(as(B), 'profiles/' + A), prof()));
+  await assertSucceeds(setDoc(doc(as(A), 'profiles/' + A), prof()));
+  await assertSucceeds(getDoc(doc(as(A), 'profiles/' + A)));
+  await assertFails(getDocs(collection(as(A), 'profiles')));
+});
+test('fd-2: profile shape: nickname 3-12 capitals, digits, spaces; r 0 only with g 0; code shape', async () => {
+  await assertFails(setDoc(doc(as(A), 'profiles/' + A), prof({ nick: 'al' })));
+  await assertFails(setDoc(doc(as(A), 'profiles/' + A), prof({ nick: 'ABCDEFGHIJKLM' })));
+  await assertFails(setDoc(doc(as(A), 'profiles/' + A), prof({ code: 'ABC10O' })));
+  await assertFails(setDoc(doc(as(A), 'profiles/' + A), prof({ g: 3, r: 0 })));
+  await assertFails(setDoc(doc(as(A), 'profiles/' + A), prof({ g: 1, r: 400 })));   // placement lands 100..300
+  await assertFails(setDoc(doc(as(A), 'profiles/' + A), prof({ email: 'x' })));
+  await assertSucceeds(setDoc(doc(as(A), 'profiles/' + A), prof({ g: 12, r: 640, nick: 'BIG AL 7' })));   // a phone's rating (more games) on first sign-in
+});
+test('fd-3: one ranked game a write: g + 1, r moves at most 40, never below 100; placement 100..300', async () => {
+  await setDoc(doc(as(A), 'profiles/' + A), prof());
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { g: 1, r: 400, t: now() }));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { g: 1, r: 260, t: now() }));
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { g: 2, r: 320, t: now() }));   // +60
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { g: 3, r: 270, t: now() }));   // g + 2
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { g: 1, r: 270, t: now() }));   // g + 0 and r changed
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { g: 2, r: 300, t: now() }));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { g: 3, r: 262, t: now() }));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { nick: 'NEW NAME', t: now() }));
+  await assertFails(updateDoc(doc(as(B), 'profiles/' + A), { g: 4, r: 270, t: now() }));
+  await setDoc(doc(as(C), 'profiles/' + C), prof({ g: 5, r: 110 }));
+  await assertFails(updateDoc(doc(as(C), 'profiles/' + C), { g: 6, r: 90, t: now() }));
+});
+test('fd-4: friend code: any Google player may get, nobody lists, only the owner writes', async () => {
+  await assertSucceeds(setDoc(doc(as(A), 'friendCodes/ABC234'), { u: A, n: 'ALICE' }));
+  await assertFails(setDoc(doc(as(B), 'friendCodes/ABC234'), { u: B, n: 'BOB' }));
+  await assertFails(setDoc(doc(as(B), 'friendCodes/XYZ999'), { u: A, n: 'BOB' }));
+  await assertFails(setDoc(doc(as(B), 'friendCodes/ab1234'), { u: B, n: 'BOB' }));
+  await assertSucceeds(getDoc(doc(as(B), 'friendCodes/ABC234')));
+  await assertFails(getDoc(doc(anon(C), 'friendCodes/ABC234')));
+  await assertFails(getDocs(collection(as(B), 'friendCodes')));
+  await assertSucceeds(updateDoc(doc(as(A), 'friendCodes/ABC234'), { n: 'AL' + 'ICE 2' }));
+  await assertFails(deleteDoc(doc(as(B), 'friendCodes/ABC234')));
+  await assertSucceeds(deleteDoc(doc(as(A), 'friendCodes/ABC234')));
+});
+test('fd-5: a request, then accept writes both sides; strangers read nothing', async () => {
+  await setDoc(doc(as(A), 'profiles/' + A), prof({ g: 4, r: 350 }));
+  await setDoc(doc(as(B), 'profiles/' + B), prof({ nick: 'BOB', code: 'BCD345', g: 2, r: 210 }));
+  await assertFails(getDoc(doc(as(B), 'profiles/' + A)));
+  await assertFails(setDoc(doc(as(A), 'friendReqs/' + B + '_' + A), { from: B, to: A, n: 'BOB', tn: 'ALICE', t: now() }));   // not as someone else
+  await assertFails(setDoc(doc(as(A), 'friendReqs/' + A + '_' + A), { from: A, to: A, n: 'ALICE', tn: 'ALICE', t: now() }));
+  await assertSucceeds(setDoc(doc(as(A), 'friendReqs/' + A + '_' + B), { from: A, to: B, n: 'ALICE', tn: 'BOB', t: now() }));
+  await assertSucceeds(getDocs(query(collection(as(B), 'friendReqs'), where('to', '==', B))));
+  await assertFails(getDocs(query(collection(as(C), 'friendReqs'), where('to', '==', B))));
+  await assertFails(getDocs(collection(as(B), 'friendReqs')));
+  await assertFails(setDoc(doc(as(C), 'friends/' + C + '/list/' + A), { t: now() }));   // no request: no friendship
+  await assertFails(setDoc(doc(as(A), 'friends/' + A + '/list/' + B), { t: now() }));   // the asker can't accept his own request
+  const dbB = as(B), b = writeBatch(dbB);
+  b.set(doc(dbB, 'friends/' + B + '/list/' + A), { t: now() });
+  b.set(doc(dbB, 'friends/' + A + '/list/' + B), { t: now() });
+  b.delete(doc(dbB, 'friendReqs/' + A + '_' + B));
+  await assertSucceeds(b.commit());
+  await assertSucceeds(getDoc(doc(as(B), 'profiles/' + A)));
+  await assertSucceeds(getDoc(doc(as(A), 'profiles/' + B)));
+  await assertSucceeds(getDocs(collection(as(A), 'friends/' + A + '/list')));
+  await assertFails(getDocs(collection(as(B), 'friends/' + A + '/list')));
+  await assertFails(getDoc(doc(as(C), 'profiles/' + A)));
+});
+test('fd-6: decline deletes the request; remove deletes both sides and ends the reading', async () => {
+  await setDoc(doc(as(C), 'friendReqs/' + C + '_' + B), { from: C, to: B, n: 'CARL', tn: 'BOB', t: now() });
+  await assertFails(deleteDoc(doc(as(A), 'friendReqs/' + C + '_' + B)));
+  await assertSucceeds(deleteDoc(doc(as(B), 'friendReqs/' + C + '_' + B)));
+  await setDoc(doc(as(A), 'profiles/' + A), prof());
+  await friends(A, B);
+  await assertSucceeds(getDoc(doc(as(B), 'profiles/' + A)));
+  await assertSucceeds(deleteDoc(doc(as(B), 'friends/' + B + '/list/' + A)));
+  await assertSucceeds(deleteDoc(doc(as(B), 'friends/' + A + '/list/' + B)));
+  await assertFails(getDoc(doc(as(B), 'profiles/' + A)));
+  await assertFails(deleteDoc(doc(as(C), 'friends/' + A + '/list/' + B)));
+});
+test('fd-7: invites only between friends, at most 15 minutes, read by the two of them', async () => {
+  const inv = (o) => Object.assign({ from: A, to: B, n: 'ALICE', room: '12345', expires: exp(10), t: now() }, o);
+  await assertFails(setDoc(doc(as(A), 'invites/' + A + '_' + B), inv()));   // not friends yet
+  await friends(A, B);
+  await assertSucceeds(setDoc(doc(as(A), 'invites/' + A + '_' + B), inv()));
+  await assertSucceeds(setDoc(doc(as(A), 'invites/' + A + '_' + B), inv({ room: '54321' })));
+  await assertFails(setDoc(doc(as(A), 'invites/' + A + '_' + B), inv({ expires: exp(30) })));
+  await assertFails(setDoc(doc(as(A), 'invites/' + A + '_' + B), inv({ room: '1234' })));
+  await assertFails(setDoc(doc(as(A), 'invites/' + A + '_' + C), inv({ to: C })));
+  await assertFails(setDoc(doc(as(C), 'invites/' + C + '_' + B), inv({ from: C, n: 'CARL' })));
+  await assertSucceeds(getDocs(query(collection(as(B), 'invites'), where('to', '==', B))));
+  await assertFails(getDocs(query(collection(as(C), 'invites'), where('to', '==', B))));
+  await assertFails(deleteDoc(doc(as(C), 'invites/' + A + '_' + B)));
+  await assertSucceeds(deleteDoc(doc(as(B), 'invites/' + A + '_' + B)));
+});
+test('fd-8: delete my account clears my side: profile, code, friendships, requests, invites', async () => {
+  await setDoc(doc(as(A), 'profiles/' + A), prof());
+  await setDoc(doc(as(A), 'friendCodes/ABC234'), { u: A, n: 'ALICE' });
+  await friends(A, B);
+  await setDoc(doc(as(A), 'invites/' + A + '_' + B), { from: A, to: B, n: 'ALICE', room: '12345', expires: exp(10), t: now() });
+  await setDoc(doc(as(C), 'friendReqs/' + C + '_' + A), { from: C, to: A, n: 'CARL', tn: 'ALICE', t: now() });
+  await assertSucceeds(deleteDoc(doc(as(A), 'invites/' + A + '_' + B)));
+  await assertSucceeds(deleteDoc(doc(as(A), 'friendReqs/' + C + '_' + A)));
+  await assertSucceeds(deleteDoc(doc(as(A), 'friends/' + B + '/list/' + A)));
+  await assertSucceeds(deleteDoc(doc(as(A), 'friends/' + A + '/list/' + B)));
+  await assertSucceeds(deleteDoc(doc(as(A), 'friendCodes/ABC234')));
+  await assertSucceeds(deleteDoc(doc(as(A), 'profiles/' + A)));
+});
+test('fd-9: the old collections are unchanged (a room, a stats document)', async () => {
+  await assertFails(setDoc(doc(as(A), 'nothing/x'), { a: 1 }));
+  await assertFails(getDocs(collection(as(A), 'gameStats')));
+});
+test('fd-10 (v5.17): a 6-digit friend code is valid; a profile may move from its letter code to a digit code', async () => {
+  await assertSucceeds(setDoc(doc(as(A), 'friendCodes/482913'), { u: A, n: 'ALICE' }));
+  await assertFails(setDoc(doc(as(A), 'friendCodes/082913'), { u: A, n: 'ALICE' }));
+  await assertFails(setDoc(doc(as(A), 'friendCodes/12345'), { u: A, n: 'ALICE' }));
+  await setDoc(doc(as(A), 'profiles/' + A), prof({ g: 3, r: 250 }));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { code: '482913', t: now() }));
+  await assertSucceeds(setDoc(doc(as(B), 'profiles/' + B), prof({ nick: 'BOB', code: '777123' })));
+});
+test('fd-11 (v5.18): the invited friend may mark an invite no:true, and nothing else; others may not', async () => {
+  await friends(A, B);
+  await setDoc(doc(as(A), 'invites/' + A + '_' + B), { from: A, to: B, n: 'ALICE', room: '12345', expires: exp(10), t: now() });
+  await assertFails(updateDoc(doc(as(C), 'invites/' + A + '_' + B), { no: true }));
+  await assertFails(updateDoc(doc(as(B), 'invites/' + A + '_' + B), { room: '54321' }));
+  await assertFails(updateDoc(doc(as(B), 'invites/' + A + '_' + B), { no: false }));
+  await assertSucceeds(updateDoc(doc(as(B), 'invites/' + A + '_' + B), { no: true }));
+  const g = await assertSucceeds(getDoc(doc(as(A), 'invites/' + A + '_' + B)));
+  if (g.data().no !== true) throw new Error('no not read back');
+});
+test('fd-12 (v5.21): MY RANKED TEAM on the profile: allowed keys and values only; a friend can read it', async () => {
+  const tm = { n: "MICAH'S MAULERS", c: '#7a1522', d: '#ffc324', u: 0, lg: 1, st: true, gt: false, fm: false, fl: 0, mid: 3, ez: 0, bd: 0 };
+  await assertSucceeds(setDoc(doc(as(A), 'profiles/' + A), prof({ code: '123456' })));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { tm, pk: 0, t: now() }));
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { tm: Object.assign({}, tm, { x: 1 }), t: now() }));          // an unknown key
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { tm: Object.assign({}, tm, { n: 'http://bad.link' }), t: now() }));   // not a team name
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { tm: Object.assign({}, tm, { c: 'red' }), t: now() }));     // not a colour
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { tm: Object.assign({}, tm, { lg: 99 }), t: now() }));       // no such logo
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { pk: 99999, t: now() }));                                     // a peak out of range
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { tm, r: 900, t: now() }));                                    // the rating still moves only by the game rule
+  await friends(B, A);
+  const got = await assertSucceeds(getDoc(doc(as(B), 'profiles/' + A)));
+  if (!got.data().tm || got.data().tm.n !== "MICAH'S MAULERS") throw new Error('the friend reads the team');
+  await assertFails(updateDoc(doc(as(B), 'profiles/' + A), { tm, t: now() }));                                           // only the owner writes it
+});
+
+test('fd-13 (v5.23): the ranked career (cr) on the profile: allowed keys and values only; a friend can read it', async () => {
+  const cr = { w: 14, l: 8, ws: 3, bs: 6, bm: 24, ru: 3, rut: Date.now() - 3600000, pkt: Date.now() - 600000 };
+  await assertSucceeds(setDoc(doc(as(A), 'profiles/' + A), prof({ code: '123456' })));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { cr, t: now() }));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { cr: { w: 0, l: 2, ws: -2, bs: 0, bm: 0 }, t: now() }));   // a losing streak, no rank-up yet
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { cr: Object.assign({}, cr, { x: 1 }), t: now() }));          // an unknown key
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { cr: Object.assign({}, cr, { ru: 12 }), t: now() }));        // no such rank
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { cr: Object.assign({}, cr, { w: 'many' }), t: now() }));     // not a number
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { cr: Object.assign({}, cr, { rut: Date.now() + 9e9 }), t: now() }));   // a time far in the future
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { cr: 'text', t: now() }));                                    // not a map
+  await friends(B, A);
+  const got = await assertSucceeds(getDoc(doc(as(B), 'profiles/' + A)));
+  if (!got.data().cr || got.data().cr.l !== 2) throw new Error('the friend reads the career');
+  await assertFails(updateDoc(doc(as(B), 'profiles/' + A), { cr, t: now() }));                                           // only the owner writes it
+});
+
+test('fd-14 (v5.23): the daily challenge (dy) on the profile: allowed keys and values only; a friend can read it', async () => {
+  const dy = { d: 20261218, s: 2, st: 4, bs: 6 };
+  await assertSucceeds(setDoc(doc(as(A), 'profiles/' + A), prof({ code: '123456' })));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { dy, t: now() }));
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { dy: Object.assign({}, dy, { s: 4 }), t: now() }));          // at most 3 stars
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { dy: Object.assign({}, dy, { x: 1 }), t: now() }));          // an unknown key
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { dy: { s: 1 }, t: now() }));                                  // no day
+  await assertFails(updateDoc(doc(as(A), 'profiles/' + A), { dy: Object.assign({}, dy, { d: 'today' }), t: now() }));    // not a day number
+  await friends(B, A);
+  const got = await assertSucceeds(getDoc(doc(as(B), 'profiles/' + A)));
+  if (!got.data().dy || got.data().dy.s !== 2) throw new Error('the friend reads the daily result');
+  await assertFails(updateDoc(doc(as(B), 'profiles/' + A), { dy, t: now() }));                                           // only the owner writes it
+});
+});
+
+/* Tests left out (each was right for its candidate, then a later published change made the opposite true on purpose):
+   - rules.test.mjs #4 "(d) client delete is refused (owner and others)": privacy (DELETE MY ACCOUNT: the owner may delete)
+   - rules.test.mjs #5 "(e) oversized data is refused (create and update); just under the limit is fine": full (bigger league documents)
+   - rules.test.mjs #19 "leagueCodes: get by exact code for any signed-in user; unsigned, malformed and list refused": full
+   - rules.test.mjs #25 "meta: update by the commissioner only; commish cannot change; non-commissioner and anonymous refused": privacy
+   - rules.test.mjs #34 "teams: read for signed-in users; commissioner writes; others refused; no delete": privacy
+   - rules.test.mjs #36 "teams: the slot owner may change only ro (same number of players), cr and up on his own team": full
+   - rules.test.mjs #37 "weeks: only the commissioner creates and updates; read by signed-in users; no client delete": privacy
+   - rules.test.mjs #40 "subs: scores whole numbers 0..56; exact shape; key format": full
+   - rules.test.mjs #42 "hist: commissioner writes, signed-in users read, nobody deletes": full
+   - rules.playbook.test.mjs #5 "pb-5: exactly 40 plays are accepted, 41 are refused (create and update)": pb80/pb120 (more plays)
+   - rules.playbook.test.mjs #21 "pb-20: the owner cannot delete the book": privacy (the owner may delete)
+   - rules.reports.test.mjs #5 "rp-5: the owner cannot read, list, update or delete a report from a client": reports2 (the owner reads his own reports)
+   - rules.reports2.test.mjs #5 "rp-5: the owner can read and list his reports, but not update or delete; others cannot read": privacy (the owner may delete)
+   - rules.pb80.test.mjs #2 "pb-2: 81 plays are refused (create and update)": pb120 (120 plays)
+   - rules.pb80.test.mjs #6 "pb-6: 81 plays in a team document are refused; another account cannot write it": pb120
+   - rules.stats.test.mjs #9 "st-9: the owner lists gameStats in pages (orderBy documentId, limit, startAfter) and gets one; nobody else reads": privacy (the owner may delete his stats)
+   - rules.stats.test.mjs #11 "st-11: the placeholder as shipped matches nobody (safe default)": the admin address is filled in (placeholder gone)
+   - rules.nopb.test.mjs #1 "nb-1: the owner of a team can not add a pb to his team document": pb80/pb120 (team playbooks came back, up to 120 plays)
+   - rules.nopb.test.mjs #4 "nb-4: a CHANGED pb is refused (an older phone with an edited playbook)": pb80/pb120
+   - rules.nopb.test.mjs #5 "nb-5: another account can not touch the document; the commissioner may write it back with pb unchanged or without pb, never with a new pb": pb80/pb120
+   - rules.recs.test.mjs #8 "gr-8: nobody can update or delete, the admin included; no overwrite": admin-delete
+   - rules.adminreports.test.mjs #8 "ar-8: nobody can update or delete, the admin included; no overwrite": admin-delete (the admin may delete)
+*/

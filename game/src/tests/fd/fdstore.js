@@ -1,5 +1,5 @@
-/* v5.16: an in-memory cloud for the FRIENDS tests, with a JavaScript copy of the friends rules (firestore.rules.friends-candidate).
-   The adapter has the shape of lk.js's (get, list, listWhere, set, update, del, batch). It is NOT the rules engine: rules.friends.test.mjs with the emulator is the check that counts. */
+/* v5.16: an in-memory cloud for the FRIENDS tests, with a JavaScript copy of the friends rules (firestore.rules).
+   The adapter has the shape of lk.js's (get, list, listWhere, set, update, del, batch). It is NOT the rules engine: rules.test.mjs with the emulator is the check that counts. */
 const DENY=()=>Object.assign(new Error('Missing or insufficient permissions.'),{code:'permission-denied'});
 const NICK=n=>typeof n==='string'&&/^[A-Z0-9 ]{3,12}$/.test(n),CODE=c=>typeof c==='string'&&(/^[1-9][0-9]{5}$/.test(c)||/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/.test(c));
 const INT=x=>Number.isInteger(x),UID=u=>typeof u==='string'&&u.length>=1&&u.length<=128&&!/[\/_]/.test(u);
