@@ -31,7 +31,7 @@ cv.addEventListener('pointerdown',e=>{try{if(!mvBack()||MV.id!=null)return;
  Object.assign(MV,{id:e.pointerId,t0:performance.now(),x0:r.x,y0:r.y,x:r.x,y:r.y,stick:false,run:false,tap});
  try{cv.setPointerCapture(e.pointerId)}catch(_){}
  e.stopImmediatePropagation()}catch(_){}},true);
-cv.addEventListener('pointermove',e=>{if(MV.id==null||e.pointerId!==MV.id||MV.run)return;const r=mvRaw(e);MV.x=r.x;MV.y=r.y;e.stopImmediatePropagation()},true);
+cv.addEventListener('pointermove',e=>{if(MV.id==null||e.pointerId!==MV.id)return;const r=mvRaw(e);MV.x=r.x;MV.y=r.y;if(!MV.run)e.stopImmediatePropagation()},true);   /* v5.30 (#305): steering keeps MV.x/y for the stick drawing; p4-loop.js still gets the event */
 addEventListener('pointerup',e=>{try{if(MV.id==null||e.pointerId!==MV.id)return;
  if(MV.run){mvEnd();return}   /* steering: p4-loop.js's own release resets the runner's swipe */
  const dt=(performance.now()-MV.t0)/1000,dx=MV.x-MV.x0,dy=MV.y-MV.y0,L=Math.hypot(dx,dy);
@@ -62,5 +62,17 @@ function mvTick(){try{
  if(v&&MV.id==null){MV.kOn=true;mvSend(v[0],v[1],1)}else if(MV.kOn){MV.kOn=false;try{INP.qbMove(0,0,!!ctrl.aim)}catch(_){}}
  if(mvBack()&&G.play.t<.5&&styShows('scrTip')&&MV.tipG!==G&&(matchMedia('(pointer:coarse)').matches)){MV.tipG=G;G.scrTipP=G.play}   /* once a game: p4-play.js drawOverlay shows the line during this drop-back (a TOAST would wait until the play ends) */
 }catch(e){}}
+/* v5.30 (#305): the stick is drawn while a move finger is held: a thin white ring (radius SCR.full, the full-speed pull) where the finger went
+   down and a dot at the finger, clamped to the ring. Drawn on the field canvas in its own pixels after the frame (side view, BEHIND QB and FLIP alike:
+   it is screen space, like the finger), gone when the finger lifts. Drawing only. MV_RING: the numbers (CSS px). */
+const MV_RING={a:.55,w:2,dot:7,da:.85};
+function mvStickOn(){return MV.id!=null&&(MV.stick||MV.run)&&!!G&&G.mode==='live'&&!(typeof HL!=='undefined'&&HL.rp)}
+function mvDraw(){try{if(!mvStickOn())return;const r=cv.getBoundingClientRect(),wr=ROT?r.height:r.width;if(!(wr>0))return;
+ const k=cv.width/wr,R=SCR.full*k,ax=MV.x0*k,ay=MV.y0*k;let dx=MV.x*k-ax,dy=MV.y*k-ay;const L=Math.hypot(dx,dy);if(L>R){dx*=R/L;dy*=R/L}
+ const c=LOWX;c.save();c.setTransform(1,0,0,1,0,0);
+ c.globalAlpha=MV_RING.a;c.strokeStyle='#fff';c.lineWidth=Math.max(2,MV_RING.w*k);c.beginPath();c.arc(ax,ay,R,0,Math.PI*2);c.stroke();
+ c.globalAlpha=MV_RING.da;c.fillStyle='#fff';c.beginPath();c.arc(ax+dx,ay+dy,MV_RING.dot*k,0,Math.PI*2);c.fill();
+ c.restore();MV.drawn={x:ax,y:ay,R,dx:ax+dx,dy:ay+dy,n:(MV.drawn&&MV.drawn.n||0)+1}}catch(e){}}
+try{queueMicrotask(()=>{try{const r0=render;render=function(){const v=r0.apply(this,arguments);mvDraw();return v}}catch(e){}})}catch(e){}
 (function mvLoop(){try{mvTick()}catch(e){}requestAnimationFrame(mvLoop)})();
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{MV,mvField,mvTick})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{MV,mvField,mvTick,mvDraw,mvStickOn})}catch(e){}})}catch(e){}

@@ -74,5 +74,6 @@ These were in the walk-pack prompt but have no step yet:
 Added in v5.27 (#292): 06-casual-suggest (no QB-path play suggested, 1,440 situations), 07-ranked-stakes (the close-win table and the RANKED stakes line), 08-ranked-ot (no ties). The signed-in two-player walk is online.py (--emu).
 
 Added in v5.28: 09-ranked-camera, 10-playoff-line, 11-behind-qb-scramble (Main's, #297; the QB scramble also covers steering), 12-ranked-coin-toss (#299).
+Added in v5.30: 13-scramble-stick (#305: the move-finger ring and dot in side view, FLIP and BEHIND QB).
 
 The release gate already covers the theme contrast scan (kit-sweep, theme-check).
