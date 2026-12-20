@@ -79,6 +79,52 @@ async def walk(br, url, emu, init, ok):
             await A.click('[data-ol="start"]'); await A.wait_for_timeout(6000)
         a, b = await A.evaluate(GST), await B.evaluate(GST)
         ok(a['ol'] and b['ol'] and a['mode'] and b['mode'], f'both phones are in the online game (ALPHA {a["mode"]}, BRAVO {b["mode"]})')
+        # v5.34 (#300 stage 1): a short two-phone game on the emulator: bots on both phones (olt.js's bot), every state both phones see must match
+        # (score, clock, spot, down, distance, half, possession), then the phone with the ball leaves and the other is told FRIEND LEFT
+        import os, re
+        bot = re.search(r'const BOT=`([\s\S]*?)`;', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'olt.js')).read()).group(1)
+        for p in (A, B):
+            await p.evaluate(bot)
+        STEP = "()=>{const q=window.__bot.info();window.__bot.act();window.__bot.step(8);return q}"   # looked at before its bot acts
+        seen = [{}, {}]
+        calm = ('olwait', 'presnap', 'patchoice', 'half', 'over')
+        t0 = time.time()
+        while time.time() - t0 < 150:
+            ia, ib = await A.evaluate(STEP), await B.evaluate(STEP)
+            for i, x in enumerate((ia, ib)):
+                if x['s'] and x['mode'] in calm and x['s'] not in seen[i]:
+                    seen[i][x['s']] = x
+            common = [k for k in seen[0] if k in seen[1]]
+            if len(common) >= 10:
+                break
+        bad = []
+        for k in sorted(k for k in seen[0] if k in seen[1]):
+            x, y = seen[0][k], seen[1][k]
+            if x['me'] != y['op'] or x['op'] != y['me'] or abs(x['clock'] - y['clock']) > .11 or abs(x['los'] - y['los']) > .5 or x['down'] != y['down'] or abs(x['fd'] - y['fd']) > .5 or x['half'] != y['half'] or (x.get('gp') and y.get('gp') and x['gp'] == y['gp']):
+                bad.append(f"s={k}: {[x['me'], x['op'], x['clock'], x['los'], x['down']]} vs {[y['op'], y['me'], y['clock'], y['los'], y['down']]}")
+        n = len([k for k in seen[0] if k in seen[1]])
+        ok(n >= 6 and not bad, f'two phones, {n} states: both show the same score, clock, spot, down, distance, half and possession' + (': ' + ' | '.join(bad[:3]) if bad else ''))
+        P = None
+        for _ in range(3000):
+            for X in (A, B):
+                q = await X.evaluate("()=>{const bt=window.__bot,i0=bt.info();if(i0.mode==='presnap')return i0;bt.act();bt.step(8);return bt.info()}")
+                if q['mode'] == 'presnap':
+                    P = X
+                    break
+            if P:
+                break
+        if P:
+            O = B if P is A else A
+            await P.evaluate('()=>window.__pp.xpOpen()'); await P.wait_for_timeout(200)
+            await P.click('[data-xp=olleave]'); await P.wait_for_timeout(500)
+            try:
+                await O.wait_for_function('()=>window.__pp.OL.fin', timeout=15000)
+            except Exception:
+                pass
+            ot = await O.evaluate("()=>(document.getElementById('ol')||{innerText:''}).innerText")
+            ok('FRIEND LEFT' in ot.upper(), 'the phone with the ball leaves: the other is told FRIEND LEFT')
+        else:
+            ok(False, 'no phone reached a pre-snap to leave from')
     for p, n in ((A, 'ALPHA'), (B, 'BRAVO')):
         for e in p.errs:
             ok(False, f'{n} page error: {e}')

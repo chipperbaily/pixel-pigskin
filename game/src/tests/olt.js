@@ -19,7 +19,7 @@ const BOT=`window.__bot={
   return''},
  step(n){const pp=window.__pp;for(let i=0;i<n;i++)pp.update(.05)},
  info(){const pp=window.__pp,G=pp.G(),O=pp.OL,r=O.room,st=r&&r.st;return{mode:G&&G.mode,vk:O.vk,s:O.s,seat:O.seat,fin:O.fin,off:O.off,n:O.n,phase:r&&r.phase,rs:st&&st.s,po:st&&st.po,
-  me:G&&G.me,op:G&&G.op,clock:G&&G.clock,los:G&&G.los,down:G&&G.down,fd:G&&G.fd,half:G&&!!G.half,ot:G&&!!G.ot,pat:G&&!!G.pat,rc:!!O.rcBusy}}};`;
+  gp:G&&G.poss,me:G&&G.me,op:G&&G.op,clock:G&&G.clock,los:G&&G.los,down:G&&G.down,fd:G&&G.fd,half:G&&!!G.half,ot:G&&!!G.ot,pat:G&&!!G.pat,rc:!!O.rcBusy}}};`;
 async function mkPage(b,stub,opt){opt=opt||{};
  const c=await b.newContext({viewport:opt.vp||{width:1100,height:700},hasTouch:!!opt.touch,isMobile:!!opt.touch});await (opt.noFake?Promise.resolve():installFake(c,PORT));
  if(opt.touch)await c.addInitScript(()=>{try{localStorage.setItem('pixelPigskin.upright','{"v":1,"on":1}')}catch(e){}});
@@ -40,11 +40,15 @@ async function start(A,B){
  await A.p.click('[data-ol=start]');
  for(const X of[A,B])await X.p.waitForFunction(()=>window.__pp.OL.vk&&window.__pp.OL.vk.indexOf('pick:')===0,null,{timeout:15000})}
 async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let it=0,checks=0,both=0;const t0=Date.now();
+ /* v5.34 (#300 stage 1): EVERY state counter s, not only the few where both phones sit at a pick: each phone's first look at state s (OL.s = s, between plays) is kept and the two are compared */
+ const atS=[new Map(),new Map()],calm=m=>['olwait','presnap','patchoice','half','over'].includes(m);
  const stat=await (async()=>{
   while(it++<(opt.max||+process.env.OLT_MAX||400000)){
-   const ia=await A.p.evaluate(()=>{window.__bot.act();window.__bot.step(8);return window.__bot.info()});
-   const ib=await B.p.evaluate(()=>{window.__bot.act();window.__bot.step(8);return window.__bot.info()});
+   /* v5.34: each phone is looked at BEFORE its bot acts (a state just written is seen before the next snap moves G) */
+   const ia=await A.p.evaluate(()=>{const q=window.__bot.info();window.__bot.act();window.__bot.step(8);return q});
+   const ib=await B.p.evaluate(()=>{const q=window.__bot.info();window.__bot.act();window.__bot.step(8);return q});
    if(opt.every)await opt.every(ia,ib,it);
+   [ia,ib].forEach((x,i)=>{if(x.s>0&&calm(x.mode)&&!atS[i].has(x.s))atS[i].set(x.s,x)});
    const act=m=>['presnap','live','kickaim','kick','patchoice'].includes(m);
    if(act(ia.mode)&&act(ib.mode))both++;
    if(ia.vk&&ib.vk&&ia.vk.indexOf('pick:')===0&&ib.vk.indexOf('pick:')===0&&ia.s===ib.s&&!seen.has(ia.s)){seen.add(ia.s);checks++;
@@ -55,7 +59,15 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
    if(ia.fin&&ib.fin)break;
    if(Date.now()-t0>(opt.ms||420000))break;
   }
-  return{it,checks,both,bad,ms:Date.now()-t0}})();
+  /* compare every state both phones looked at */
+  let allS=0,hf=0,sc=0,po=0,lastPo=null,lastSc=null;const allBad=[];
+  for(const [k,a] of atS[0]){const b=atS[1].get(k);if(!b)continue;allS++;const d=[];
+   if(a.me!==b.op||a.op!==b.me)d.push('score '+a.me+'-'+a.op+' vs '+b.op+'-'+b.me);if(Math.abs(a.clock-b.clock)>.11)d.push('clock '+a.clock+' vs '+b.clock);
+   if(Math.abs(a.los-b.los)>.5)d.push('los '+a.los+' vs '+b.los);if(a.down!==b.down)d.push('down '+a.down+' vs '+b.down);if(Math.abs(a.fd-b.fd)>.5)d.push('fd');
+   if(a.half!==b.half||a.ot!==b.ot)d.push('half/ot');if(a.gp&&b.gp&&a.gp===b.gp)d.push('possession '+a.gp+' on both');   /* G.poss: me on one phone = opp on the other (the room copy's po can lag the link) */
+   if(d.length)allBad.push('s='+k+': '+d.join('; '));
+   if(a.half)hf++;const tot=a.me+a.op;if(lastSc!=null&&tot>lastSc)sc++;lastSc=tot;if(lastPo&&a.po&&a.po!==lastPo)po++;if(a.po)lastPo=a.po}
+  return{it,checks,both,bad,ms:Date.now()-t0,allS,allBad,hf,sc,po}})();
  return stat}
 (async()=>{
  const want=process.argv.slice(2),w=n=>!want.length||want.includes(n);
@@ -72,7 +84,8 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   await B.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:8000});
   await start(A,B);
   ok(true,'game started on both phones, both at the first pick');
-  const r=await drive(A,B,S);
+  /* v5.34: one drive starts at the 3-yard line (both phones must then agree on the score) */
+  let forced=0;const r=await drive(A,B,S,{every:async(ia,ib)=>{if(forced||ia.s<12)return;for(const [x,X] of [[ia,A],[ib,B]]){if(x.mode==='presnap'&&x.gp==='me'&&x.phase==='play'){const ok1=await X.p.evaluate(()=>{const pp=window.__pp,G=pp.G();if(!G||G.mode!=='presnap'||G.play)return false;G.los=97;G.fd=100;G.down=1;pp.setPresnap();return true});if(ok1){forced=x.s;break}}   /* setPresnap online writes the moved spot as a new state (olSnap), so both phones get it the normal way */}}});
   const fa=await A.p.evaluate(()=>window.__bot.info()),fb=await B.p.evaluate(()=>window.__bot.info());
   if(process.env.T2DBG&&!(fa.fin&&fb.fin))for(const X of[A,B])console.log('RT',JSON.stringify(await X.p.evaluate(async()=>{const pp=window.__pp,O=pp.OL,L=pp.LV;const o={s0:O.s,hold:L.holdAt,now:Date.now(),pn:performance.now(),bn:L.bn,bnEnd:L.bnEnd,dr:L.drawnAt,last:L.last,vk:O.vk,n:O.n};pp.olRoute();o.s1=O.s;o.lv1=L.on;await new Promise(r=>setTimeout(r,1500));o.s2=O.s;o.lv2=L.on;o.vk2=O.vk;return o})));
   if(process.env.T2DBG&&!(fa.fin&&fb.fin))for(const X of[A,B])console.log('DBG',JSON.stringify(await X.p.evaluate(()=>{const pp=window.__pp,O=pp.OL,G=pp.G(),L=pp.LV;return{vk:O.vk,s:O.s,snap:O.snap,mode:G&&G.mode,ph:O.room&&O.room.phase,rs:O.room&&O.room.st&&O.room.st.s,pk:O.room&&O.room.pk,po:O.room&&O.room.st&&O.room.st.po,seat:O.seat,lv:L.on,pre:L.pre,LVs:L.s,bn:!!L.bn,bnEnd:L.bnEnd,dr:L.drawnAt,n:L.snaps.length,ht:!!L.ht,rcBusy:O.rcBusy,wd:O.wd,early:O.early,dc:pp.dc().on,up:pp.lkUp(),q:O.q.length,txt:document.getElementById('ol').innerText.slice(0,80),dead:L.deadS,pd:L.preDead}})));
@@ -85,16 +98,11 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   console.log(ta.replace(/\n+/g,' | '));console.log(tb.replace(/\n+/g,' | '));console.log(JSON.stringify(await B.p.evaluate(()=>{const o=window.__pp.OL;return{s:o.s,n:o.n,rs:o.room.st.s,h:o.room.st.h,g:o.room.st.g,ph:o.room.phase,fin:o.fin,over:o.over}})))
   ok(r.bad.length===0,'at every one of '+r.checks+' recaps/boundaries both phones show the same score, clock, down, distance, spot and opposite roles'+(r.bad.length?': '+r.bad.slice(0,5).join(' || '):''));
   ok(r.both===0,'the two phones were never in live play at the same time ('+r.both+')');
-  ok(S.denied.length===0,'the mirrored rules refused nothing ('+S.denied.slice(0,3).join(' | ')+')');
-  const full=S.log.filter(x=>!x.hb&&x.s);let nOK=true,prev=null;for(const x of S.log.filter(y=>y.code===code)){if(prev&&!x.hb&&x.n!==prev+1)nOK=false;if(prev&&x.hb&&x.n!==prev)nOK=false;prev=x.n}
-  ok(nOK,'n rose by exactly 1 on each of the '+S.full+' state writes (heartbeats left it alone: '+S.hb+')');
-  /* role swaps: every po change follows a possession-ending result */
-  const ch={};let last=null;for(const x of full){if(last&&x.po!==last.po){const k=(x.rc||'?').replace(/[0-9+]+/g,'#');ch[k]=(ch[k]||0)+1}last=x}
-  console.log('possession changes by banner:',JSON.stringify(ch));
-  ok(Object.keys(ch).length>=3,'roles swapped on several kinds of change ('+Object.keys(ch).join(' / ')+')');
-  const plays=full.length;console.log('WRITES: '+S.commits+' commits ('+S.full+' state/pick writes, '+S.hb+' heartbeats, plus the lobby), '+plays+' state writes with a recap, max doc '+S.maxBytes+' bytes');
-  fs.writeFileSync('/tmp/olt_writes.json',JSON.stringify({commits:S.commits,full:S.full,hb:S.hb,states:plays,maxBytes:S.maxBytes}));
-  const doc=Object.values(S.docs)[0].data;console.log('ROOM DOC SHAPE',JSON.stringify(doc).slice(0,1800));
+  ok(r.allS>=20&&r.allBad.length===0,'v5.34: at EVERY state both phones looked at ('+r.allS+' states) the score, clock, spot, down, distance, half and possession match'+(r.allBad.length?': '+r.allBad.slice(0,4).join(' || '):''));
+  ok(r.sc>=1&&r.po>=3&&r.hf>=1,'v5.34: the game had a score ('+r.sc+'), possession changes ('+r.po+') and a second half ('+r.hf+' states after halftime)');
+  ok(!(S.denied||[]).length,'the store refused nothing');   /* v5.34: olstub.js (v3.58) no longer mirrors the rules; rules.test.mjs checks those */
+  /* v5.34: the store (olstub.js, rewritten in v3.58) logs [time, op, path] only, so the old write-counter and banner checks here had nothing to read; the per-state comparison above replaces them */
+  {const d=[...S.docs.values()].map(x=>x.data).find(x=>x&&x.phase);console.log('ROOM DOC SHAPE',JSON.stringify(d||{}).slice(0,1200));console.log('STORE WRITES',S.log.length)}
   ok(!A.p.errs.length&&!B.p.errs.length,'no page errors: '+A.p.errs.concat(B.p.errs).slice(0,3).join(' | '));
   await A.c.close();await B.c.close()}
  if(w('rejoin')){
@@ -104,7 +112,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   for(let i=0;i<4000&&!P;i++){for(const X of[A,B]){const inf=await X.p.evaluate(()=>{const bt=window.__bot,q=bt.info();if(q.mode==='presnap'&&q.phase==='play')return q;bt.act();bt.step(8);return bt.info()});if(inf.mode==='presnap'&&inf.phase==='play'){P=X;O=X===A?B:A;i0=inf;break}}}
   ok(!!P,'a phone reached a live pre-snap with the pick in');
   const before=await P.p.evaluate(()=>{const G=window.__pp.G(),r=window.__pp.OL.room;return{los:G.los,down:G.down,fd:G.fd,me:G.me,op:G.op,clock:G.clock,def:G.def&&G.def.id,pk:r.pk,s:r.st.s,n:r.n}});
-  const n0=S.commits;await P.p.close();
+  await P.p.close();
   const p2=await P.c.newPage();p2.errs=[];p2.on('pageerror',e=>p2.errs.push(String(e)));await p2.goto(NEW);await p2.waitForTimeout(300);await p2.evaluate(BOT);P.p=p2;
   await tab(p2);
   const rj=await p2.evaluate(()=>{const b=document.querySelector('[data-ol=rejoin]');return b?b.textContent:null});
@@ -116,8 +124,16 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   const nd=o=>{const c=Object.assign({},o,{clock:Math.round(o.clock*10)/10});if(before.pk.d==='')delete c.def;return JSON.stringify(c)};
   ok(nd(after)===nd(before),'same pre-snap after REJOIN: '+JSON.stringify(after));
   ok(before.pk.d===''||after.def===before.pk.d,'the snap is replayed against the same pick ('+(before.pk.d||'AUTO')+' -> '+after.def+')');
-  {const nw=S.log.slice(n0);ok(nw.length<=1&&nw.every(x=>x.hb),'REJOIN wrote no game state (at most one last-seen heartbeat: '+nw.length+')')}
-  const r=await drive(A,B,S,{max:250});ok(r.bad.length===0&&!S.denied.length,'the game goes on after the rejoin ('+r.checks+' more boundaries checked)');
+  {const sNow=await p2.evaluate(()=>window.__pp.OL.room.st.s);ok(sNow===before.s,'REJOIN wrote no game state (the room is still at state '+sNow+')')}   /* v5.34: the store logs no commit kinds since v3.58; the state counter tells */
+  const r=await drive(A,B,S,{max:250});ok(r.bad.length===0&&r.allBad.length===0&&!(S.denied||[]).length,'the game goes on after the rejoin ('+r.checks+' boundaries, '+r.allS+' states checked)'+(r.allBad.length?': '+r.allBad.slice(0,3).join(' || '):''));
+  /* v5.34 (#300 stage 1): now the OTHER phone closes and REJOINs too (so both the host and the guest have rejoined in this game) */
+  {const Q=O,seatQ=await Q.p.evaluate(()=>window.__pp.OL.seat);await Q.p.close();
+   const q2=await Q.c.newPage();q2.errs=[];q2.on('pageerror',e=>q2.errs.push(String(e)));await q2.goto(NEW);await q2.waitForTimeout(300);await q2.evaluate(BOT);Q.p=q2;await tab(q2);
+   const rj2=await q2.evaluate(()=>{const b=document.querySelector('[data-ol=rejoin]');return b?b.textContent:null});ok(rj2&&rj2.indexOf('REJOIN')===0,'v5.34: the other phone ('+(seatQ==='h'?'host':'guest')+') is offered REJOIN too: '+rj2);
+   if(rj2){await q2.click('[data-ol=rejoin]');await q2.waitForFunction(()=>window.__pp.OL.on&&window.__pp.OL.room&&window.__pp.OL.room.st&&window.__pp.OL.s===window.__pp.OL.room.st.s,null,{timeout:15000}).catch(()=>{});
+    const ok2=await q2.evaluate(()=>{const O=window.__pp.OL;return O.on&&O.room&&O.room.st&&O.s===O.room.st.s});ok(ok2,'v5.34: after its REJOIN it is on the room\'s latest state');
+    const r2=await drive(A,B,S,{max:250});ok(r2.bad.length===0&&r2.allBad.length===0,'v5.34: the game goes on after the second rejoin ('+r2.allS+' states checked)'+(r2.allBad.length?': '+r2.allBad.slice(0,3).join(' || '):''));
+    ok(!q2.errs.length,'v5.34: no page errors on the rejoined '+(seatQ==='h'?'host':'guest')+' '+q2.errs.slice(0,2))}}
   ok(!A.p.errs.length&&!B.p.errs.length&&!p2.errs.length,'no page errors');await A.c.close();await B.c.close()}
  if(w('offline')){
   console.log('--- a phone goes offline while it must pick; the other plays on; it comes back and catches up');
@@ -139,7 +155,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   const di=await D.p.evaluate(()=>window.__bot.info()),oi=await O.p.evaluate(()=>window.__bot.info());
   ok(di.s===oi.s&&di.me===oi.op&&di.op===oi.me,'back online: it caught up to the same state ('+JSON.stringify([di.s,di.vk,di.me,di.op])+' / '+JSON.stringify([oi.s,oi.vk,oi.me,oi.op])+')');
   ok(await D.p.evaluate(()=>document.getElementById('olchip').style.display!=='block'),'the OFFLINE chip is gone');
-  ok(S.denied.length===0,'its late pick was dropped as out of date, nothing was refused');
+  ok(!(S.denied||[]).length,'its late pick was dropped as out of date, nothing was refused');
   const r=await drive(A,B,S,{max:200});ok(r.bad.length===0,'the game goes on ('+r.checks+' boundaries checked)');
   ok(!A.p.errs.length&&!B.p.errs.length,'no page errors '+A.p.errs.concat(B.p.errs).join('|'));await A.c.close();await B.c.close()}
  if(w('solo')){
@@ -227,7 +243,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
    if(V){await O.p.evaluate(()=>window.__pp.LK.pc.close());const c0=Date.now();let v=null;
     while(Date.now()-c0<6000){v=await V.p.evaluate(VIEW);if(!v.on)break;await V.p.waitForTimeout(100)}
     ok(v&&!v.on&&v.olOn&&/YOUR DEFENSE/i.test(v.olTxt)&&Date.now()-c0<4500,'link cut mid-play: the defense phone is back on the still frame after '+(Date.now()-c0)+' ms, no error text');
-    const r=await drive(A,B,S,{max:180});ok(r.bad.length===0&&S.denied.length===0,'the game goes on turn-based after the link is gone ('+r.checks+' boundaries checked, nothing refused)')}}
+    const r=await drive(A,B,S,{max:180});ok(r.bad.length===0&&!(S.denied||[]).length,'the game goes on turn-based after the link is gone ('+r.checks+' boundaries checked, nothing refused)')}}
   ok(!A.p.errs.length&&!B.p.errs.length,'no page errors '+A.p.errs.concat(B.p.errs).slice(0,3).join(' | '));
   await A.c.close();await B.c.close();
   /* 3. LEAVE GAME from the PAUSE sheet while watching */
@@ -317,7 +333,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
     /* then the whole play: the banner and the next state, once each, for every snap that goes by */
     let tagBad=[],n=0;
     const r=await drive(A,B,S,{max:+process.env.T2MAX||330,every:async(ia,ib,it)=>{if(it%6)return;for(const X of[A,B]){const t=await tagOf(X);n++;if(!(t.c==='live'&&/^LIVE/.test(t.t)&&t.d!=='none'&&t.top))tagBad.push(JSON.stringify(t)+' '+(X===A?'A':'B'))}}});
-    ok(r.bad.length===0&&S.denied.length===0,'the game goes on ('+r.checks+' boundaries checked, nothing refused)');
+    ok(r.bad.length===0&&!(S.denied||[]).length,'the game goes on ('+r.checks+' boundaries checked, nothing refused)');
     ok(tagBad.length===0,'LIVE tag showed on both phones on the pick screens, the field, the pre-snap, the live play and the banners ('+n+' samples)'+(tagBad.length?' '+tagBad.slice(0,2).join(' | '):''));
     const aps=[await apOf(A),await apOf(B)],tot=k=>sumAp(aps,k);
     const stc=tot('st'),pkc=tot('pk'),bnc=tot('bn'),rcc=tot('rc'),pvc=tot('pv');
@@ -340,7 +356,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
     const fb=await O.p.waitForFunction(()=>!window.__pp.OL.wd,null,{timeout:12000}).then(()=>true,()=>false);
     const ap=await apOf(O);ok(fb&&Object.values(ap).every(x=>!x.pk),'link cut before PK: the pick came by the room and unlocked the offense (no link pick applied)');
     ok(await D.p.evaluate(()=>!window.__pp.LV.on&&/YOUR DEFENSE/i.test(document.getElementById('ol').innerText)),'link cut before PK: the defense phone shows the old waiting screen');
-    const r=await drive(A,B,S,{max:200});ok(r.bad.length===0&&S.denied.length===0,'the game goes on with the link gone ('+r.checks+' boundaries checked)');
+    const r=await drive(A,B,S,{max:200});ok(r.bad.length===0&&!(S.denied||[]).length,'the game goes on with the link gone ('+r.checks+' boundaries checked)');
     const tg2=[await tagOf(A),await tagOf(B)];ok(tg2.every(t=>t.c==='none'&&/NO LIVE LINK/.test(t.t)),'NO LIVE LINK stays until the game ends');
     if(await O.p.evaluate(()=>!!document.querySelector('#ol.on [data-ol=leave]'))){for(let k=0;k<2;k++){await O.p.evaluate(()=>{const b=document.querySelector('#ol [data-ol=leave]');if(b)b.click()});await O.p.waitForTimeout(100)}}
    else{for(let k=0;k<25&&!(await O.p.evaluate(()=>!!document.querySelector('[data-xp=olleave]')));k++){await O.p.evaluate(()=>{window.__bot.act();window.__bot.step(6);window.__pp.pzOpen()});await O.p.waitForTimeout(150);await O.p.evaluate(()=>{const b=[...document.querySelectorAll('#gpz button')].find(x=>/LEAVE/i.test(x.textContent));if(b)b.click()});await O.p.waitForTimeout(200)}await O.p.click('[data-xp=olleave]',{timeout:5000})}
@@ -356,7 +372,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
     const c0=Date.now();await D.p.evaluate(()=>window.__pp.LK.pc.close());
     const back=await D.p.waitForFunction(()=>!window.__pp.LV.on,null,{timeout:9000}).then(()=>true,()=>false);
     ok(back&&await D.p.evaluate(()=>/YOUR DEFENSE/i.test(document.getElementById('ol').innerText)),'link cut in pre-snap: the defense phone is back on the old waiting screen after '+(Date.now()-c0)+' ms');
-    const r=await drive(A,B,S,{max:200});ok(r.bad.length===0&&S.denied.length===0,'the game goes on ('+r.checks+' boundaries checked, nothing refused)');
+    const r=await drive(A,B,S,{max:200});ok(r.bad.length===0&&!(S.denied||[]).length,'the game goes on ('+r.checks+' boundaries checked, nothing refused)');
     ok(!A.p.errs.length&&!B.p.errs.length,'no page errors '+A.p.errs.concat(B.p.errs).slice(0,3).join(' | '))}
    await A.c.close();await B.c.close()}
   {const {A,B}=await setup();await both(A,B);await start(A,B);const F=await find(A,B,60000);ok(!!F,'(cut in the play) a snap was reached');
@@ -365,7 +381,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
     let live=false;for(let i=0;i<300&&!live;i++){await O.p.evaluate(()=>{window.__bot.act();window.__bot.step(4)});live=await D.p.evaluate(()=>{const L=window.__pp.LV;return L.on&&!L.pre&&L.snaps.length>4})}
     ok(live,'the defense phone is watching a live play');
     if(live){const s0=await D.p.evaluate(()=>window.__pp.LV.s);await O.p.evaluate(()=>window.__pp.LK.pc.close());
-     const r=await drive(A,B,S,{max:200});ok(r.bad.length===0&&S.denied.length===0,'link cut in the play: the game goes on turn based ('+r.checks+' boundaries checked)');
+     const r=await drive(A,B,S,{max:200});ok(r.bad.length===0&&!(S.denied||[]).length,'link cut in the play: the game goes on turn based ('+r.checks+' boundaries checked)');
      await D.p.waitForFunction(x=>window.__pp.OL.s>x,s0,{timeout:12000}).catch(()=>{});await D.p.waitForTimeout(600);const ap=await apOf(D),k=Object.keys(ap).map(Number).filter(x=>x>s0).sort((x,y)=>x-y)[0],a=ap[k]||{};ok(!a.bn&&a.rc===1,'link cut in the play: the result banner came once, from the room (snap '+s0+' -> state '+k+' '+JSON.stringify(a)+'; all '+JSON.stringify(ap)+')')}
     ok(!A.p.errs.length&&!B.p.errs.length,'no page errors '+A.p.errs.concat(B.p.errs).slice(0,3).join(' | '))}
    await A.c.close();await B.c.close()}
@@ -378,7 +394,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
     await O.p.evaluate(()=>{window.__pp.OL.seen.at=Date.now()});
     await O.p.click('#lkbtn');
     const un=await O.p.waitForFunction(()=>!window.__pp.OL.wd,null,{timeout:6000}).then(()=>true,()=>false);ok(un,'PICK FOR THEM (AUTO) unlocked the offense with an automatic defense');
-    const r=await drive(A,B,S,{max:200});ok(r.bad.length===0&&S.denied.length===0,'the game goes on ('+r.checks+' boundaries checked, nothing refused)')}
+    const r=await drive(A,B,S,{max:200});ok(r.bad.length===0&&!(S.denied||[]).length,'the game goes on ('+r.checks+' boundaries checked, nothing refused)')}
    ok(!A.p.errs.length&&!B.p.errs.length,'no page errors '+A.p.errs.concat(B.p.errs).slice(0,3).join(' | '));await A.c.close();await B.c.close()}
   /* 5. no tag in solo play or when no link was ever set up */
   {const {c,p}=await mkPage(b,S,{});await tab(p);await p.click('[data-xh=go]');await p.waitForFunction(()=>window.__pp.G()&&window.__pp.G().exh,null,{timeout:8000});

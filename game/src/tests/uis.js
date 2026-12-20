@@ -1,8 +1,8 @@
 /* v2.00 UI audit (light): node uis.js [screens...]  - opens each menu screen at 4 sizes and reports text under 10 px (12 on iPad), controls under 44 px tall (52 iPad), horizontal page scroll.
    Not part of run.sh. PP_INDEX=/path/index.html to test another build. UIS_SHOTS=dir writes screenshots. */
-const {chromium}=require('playwright');const PAGE=require('./glpage.js');
+const {chromium}=require('playwright');   /* v5.34: glpage.js is gone (it was never used here); olt.js loads this file for FONT */
 const IDX=process.env.PP_INDEX||'file:///home/claude/pp/index.html',SH=process.env.UIS_SHOTS||'';
-const FONT='data:font/woff2;base64,'+require('fs').readFileSync('/home/claude/pwa/fonts/press-start-2p-latin-400-normal.woff2').toString('base64');
+const FONT='data:font/woff2;base64,'+require('fs').readFileSync(['/home/claude/pwa/fonts','../../pwa/fonts',__dirname+'/fonts'].map(d=>require('path').resolve(__dirname,d,'press-start-2p-latin-400-normal.woff2')).find(f=>require('fs').existsSync(f))).toString('base64');   /* v5.34: the first font copy that exists */
 module.exports.FONT=FONT;
 const MEAS=async function(){    await new Promise(r=>setTimeout(r,60));
     const ipad=innerWidth>=800&&innerHeight>=700,minT=ipad?12:10,minB=ipad?52:44;
