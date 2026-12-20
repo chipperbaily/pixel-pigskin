@@ -178,7 +178,7 @@ function drawRelease(p){const R=RRT(),o=G.opp,held=new Set(),heldO=new Set();p.b
  for(const d of G.defs)if(!held.has(d)){d.lock=0;d.free=false}
  G.ol.forEach(x=>{if(!heldO.has(x))x.lock=0})}
 function drawHand(p){
- if(REC.cur){try{recHand()}catch(e){}}
+
  const rb=p.dr.rb,R=RRT(),h=p.rn.hole;p.dr.hand=p.t;p.dr.rt=G.def&&G.def.fam==='B'?DRAW_REACT_B:DRAW_REACT;p.type='run';p.phase='run';p.runner=rb;rb.spd=RB_BASE+R.rb*.3;rb.rating=R.rb;rb.jk=0;rb.inv=0;p.pz=0;p.rn.stage='hole';
  const[ux,uy]=unit(h.x-rb.x,h.y-rb.y);rb.vx=ux*rb.spd*.4;rb.vy=uy*rb.spd*.4;
  for(const d of G.defs){d.spd=d.spdFull;d.wait=0}}
@@ -249,7 +249,7 @@ function snap(type){
    for(const d of G.db)if(rt.some(r=>Math.abs(r.y-d.y)<=RUN_PULLR))d.wait+=RUN_PULL}
   else runBlocks(p,rb);   /* v4.41 (#95, owner: "oline just stands there"): a handoff with no called run (RUN tapped on a pass play) gets run blocks too; the hole is the RB's lane (runBlocks falls back to his y); the DL wait is already set above */
  }
- engEmit('SNAP',{type});G.mode='live';updCtl();if(OL.on)lkSnapEv();if(REC.arm){try{recSnap(type,rn,pa)}catch(e){}}try{pcsSnap(type)}catch(e){}try{hlSnap()}catch(e){}try{usgSnapOwn()}catch(e){}try{usgSlant()}catch(e){}G.slant0=G.slant|0;G.slant=0;if(OL.on)OL.sl=0} /* v3.76: the slant never carries over */ /* v3.33: the game recorder (rec.js) only reads */
+ engEmit('SNAP',{type});G.mode='live';updCtl();if(OL.on)lkSnapEv();try{pcsSnap(type)}catch(e){}try{hlSnap()}catch(e){}try{usgSnapOwn()}catch(e){}try{usgSlant()}catch(e){}G.slant0=G.slant|0;G.slant=0;if(OL.on)OL.sl=0} /* v3.76: the slant never carries over */ /* v3.33: the game recorder (rec.js) only reads */
 
 /* ---------- movement helpers ---------- */
 function steer(e,tx,ty,max,acc,dt){
@@ -319,7 +319,7 @@ function juke(){
  const r=G.play.runner;if(r.jcd>0)return;r.jcd=1.1;engEmit('JUKE_TRY');
  let near=null;
  for(const d of G.defs){if(dst(d,r)<4&&d.stun<=0){if(!near||dst(d,r)<dst(near,r))near=d}}
- if(REC.cur){try{recJuke(r)}catch(e){}}
+
  r.jk=.5;if(near)r.y=clamp(r.y+(r.y>=near.y?1.0:-1.0),.5,39.5); /* v3.01: no stun loop, no untouchable time; sidestep 1.0 yard */engEmit('JUKE',{x:r.x,y:r.y})}
 
 /* ---------- live play ---------- */
@@ -387,7 +387,7 @@ function intercept(x,y){
  if(G.pat||x>=100||!p||p.type!=='pass'){endPlay('int',x);return} /* a two-point try or a ball in the end zone is dead at once, as before */
  let car=null,bd=99;for(const d of G.defs){const q=Math.hypot(d.x-x,d.y-y);if(q<bd){bd=q;car=d}}
  if(!car){endPlay('int',x);return}
- if(REC.cur){try{recInt(car)}catch(e){}}
+
  p.phase='ret';p.ball=null;p.runner=null;
  for(const d of G.defs){d.lock=0;d.free=false;d.stun=0;d.cool=0;d.wait=0;d.inv=0;d.spd=d.spdFull||d.spd}
  for(const o of G.ol)o.lock=0;
@@ -563,7 +563,7 @@ function throwAt(lx,ly){
  try{tutMove(p.it?'tap':'drag')}catch(e){}   /* v3.40: the guided drive watches for a drag throw and a quick throw */
  if(!p.it){let bd=6,bt=null;for(const r of G.recs){const dd=Math.hypot(r.x-ax0,r.y-ay0);if(dd<bd){bd=dd;bt=r}}p.it=bt}   /* v3.44: the intended receiver = the one nearest the aim point within 6 yards (the recorder's rule); none = null */
  p.phase='air';p.tt=p.t;updCtl();p.land=L;p.sg=sg*AIM_SCAT;   /* v5.18 (#257): the scatter, for the replay (rpf.js) */
- {const q2=r2g();q2.hs+=Math.max(0,p.tt||0);q2.hn++;if(L.x-G.los>=20){q2.da++;p.deep=1}}p.ball={x:q.x,y:q.y,z:0,sx:q.x,sy:q.y,d0:d,t:0,fl:floatF(L.x),dur:Math.max(.3,d/airSpd(L.x))};engEmit('THROW',{x:L.x,y:L.y,deep:L.x-G.los,bullet:!!G.bullet});if(REC.cur){try{recThrow(ax0,ay0)}catch(e){}}}
+ {const q2=r2g();q2.hs+=Math.max(0,p.tt||0);q2.hn++;if(L.x-G.los>=20){q2.da++;p.deep=1}}p.ball={x:q.x,y:q.y,z:0,sx:q.x,sy:q.y,d0:d,t:0,fl:floatF(L.x),dur:Math.max(.3,d/airSpd(L.x))};engEmit('THROW',{x:L.x,y:L.y,deep:L.x-G.los,bullet:!!G.bullet});}
 function updateBall(dt){
  const p=G.play,b=p.ball,L=p.land;b.t+=dt;const u=clamp(b.t/b.dur,0,1);
  b.x=b.sx+(L.x-b.sx)*u;b.y=b.sy+(L.y-b.sy)*u;b.z=Math.sin(Math.PI*u)*(.1*b.d0+1)*(1+.9*(b.fl||0));
@@ -586,7 +586,7 @@ function resolveCatch(){
  const pc=clamp(CATCH_BASE+(G.pat?.08:0)+.076*Math.min(dd,5)+.04*((r.cat!=null?r.cat:R.wr)-5)+.025*(acc-5)-Math.max(0,b.d0-22)*.01-(o.def-5)*.015-Math.max(0,rd-1.5)*.05-Math.max(0,2.2-dd)*(L.x-G.los>=15?.07:.04)-(G.bullet?BUL.pc:0)-(L.x-G.los<QUICK_X?Math.max(0,QUICK_R-dd)*QUICK_PC:0),.1,.98);   /* v3.38: a contested short catch is a little harder */
  const open=dd>=4.5; /* v1.61: a wide open receiver (no defender within 4.5 yards) with the ball in his ring catches it about every time (a bullet still costs .12) */ /* v1.60: a defender within 2.2 yards makes it a contested catch: up to -.09 */
  if(grn()<(open?Math.max(pc,.995-(G.bullet?BUL.pc:0)):pc)){
-  if(REC.cur){try{recCatch(r)}catch(e){}}engEmit('CATCH',{x:r.x,y:r.y});G.st.comp++;if(p.deep)r2g().dc++;p.ct={x:r.x,y:r.y};for(const d of G.defs){d.spd=d.spdFull;d.lock=0}G.ol.forEach(o=>o.lock=0);p.ball=null;p.phase='run';p.runner=r;r.jk=0;r.rating=r.sr!=null?r.sr:R.wr;r.inv=(r.x-G.los>=12||r.x-G.los<QUICK_X||G.def&&G.def.fam==='M'?0:.25);   /* v3.38: no free step after a short catch */   /* v3.21: no untouchable moment against man coverage (the defender is on him) */   /* v3.13: no untouchable moment after a catch 12+ yards downfield */
+  engEmit('CATCH',{x:r.x,y:r.y});G.st.comp++;if(p.deep)r2g().dc++;p.ct={x:r.x,y:r.y};for(const d of G.defs){d.spd=d.spdFull;d.lock=0}G.ol.forEach(o=>o.lock=0);p.ball=null;p.phase='run';p.runner=r;r.jk=0;r.rating=r.sr!=null?r.sr:R.wr;r.inv=(r.x-G.los>=12||r.x-G.los<QUICK_X||G.def&&G.def.fam==='M'?0:.25);   /* v3.38: no free step after a short catch */   /* v3.21: no untouchable moment against man coverage (the defender is on him) */   /* v3.13: no untouchable moment after a catch 12+ yards downfield */
   for(const d of G.defs)d.wait=0;
   G.recs.forEach(x=>{if(x!==r)x.cont=false});updCtl();return}
  if(dd<1.9&&grn()<(INT_FAIL+(o.def-5)*.03+(5-acc)*.01)*intBehind(nd,L)*(L.x-G.los>=15?INT_DEEP_F:1)){intercept(L.x,L.y);return}   /* v4.41 (Bots #99): a contested deep ball (15+ yd past the line) is picked .6 as often */

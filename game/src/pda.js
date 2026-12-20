@@ -3,8 +3,9 @@
      The real control is the admin's document config/recs = {on: bool, every: int 1-20}, read once when a game starts (pdaStart); the last value read is cached
      (pixelPigskin.pdcfg). A failed read uses the cache, or OFF when there is none; a missing document is OFF. A game is collected when the setting is on, the phone is signed in,
      config.on is true and this is the Nth finished game since the last collected one (N = every; counter pixelPigskin.pdn, per phone). Online games: never.
-     Collected = the recorder (rec.js) is armed for that game as if COLLECT PLAY DATA were on. At the end the recording waits on the final screen until the rating is given,
-     skipped, or the player leaves the final screen (pdaFlush), then goes as ONE gameRecs doc, exactly as SEND PLAY DATA (same 8 fields; rec.rate is inside z).
+     Collected = the game's replay (rec.js records every game not online in the replay format, rpf.js; v5.33 #304, before that the old REC format) is sent. At the end it waits
+     on the final screen until the rating is given, skipped, or the player leaves the final screen (pdaFlush), then goes as ONE gameRecs doc (the same 8 fields; z = the gzipped
+     replay, fmt 'pp-replay'; the rating is R.rate inside z).
      A send that fails is kept in a queue of at most 2 (pixelPigskin.pdq, the oldest dropped) and retried when the hub opens and the phone is online; a sent one is deleted.
      The first time a game is collected on this phone the final screen says what is sent, once (pixelPigskin.pdnote).
    PART 2 THE AFTER-GAME RATING: every finished hand-played game (league, quick, defense only) asks HOW DID THAT GAME FEEL? TOO EASY / ABOUT RIGHT / TOO HARD, SKIP,
@@ -21,20 +22,20 @@ async function pdaCfgRead(){try{const c=await lnConn();if(!c||!c.google||!c.emai
   const d=g&&g.exists&&g.data?g.data:null,v=d&&d.on===true&&Number.isInteger(d.every)&&d.every>=1&&d.every<=20?{on:true,every:d.every,rep:pdaRep(d.rep)}:{on:false,every:d&&Number.isInteger(d.every)?Math.max(1,Math.min(20,d.every)):1,rep:pdaRep(d&&d.rep)};
   v.part=!!(d&&d.part===true);   /* v4.34: config/recs.part (bool, optional, missing = off): a game left after a full quarter sends what it has (#85) */
   lsSet(PDA_K.cfg,JSON.stringify(v));return v}catch(e){return pdaCfgCached()}}
-/* a game starts: decide (asynchronously) whether this game is collected; the recorder arms when the answer comes, before the first snap in practice */
+/* a game starts: decide (asynchronously) whether this game is collected (it is recorded anyway, rec.js) */
 function pdaStart(){try{pdaPartSend();pdaFlushAll();PDA.want=false;PDA.auto=false;PDA.g=G;PDA.rated=null;PDA.part=false;PDA.gid='p'+Date.now().toString(36);
  if(!G||pdaOnline()||!pdaOn()||!pdaSigned())return;
  const g=G,n=(+lsGet(PDA_K.n)||0)+1;PDA.n=n;
  PDA.cfgP=pdaCfgRead().then(c=>{if(PDA.g!==g||G!==g||!c)return;PDA.want=!!c.on&&n>=c.every;PDA.part=PDA.want&&c.part===true;
-  if(PDA.want&&!REC.arm){REC.arm=true;PDA.auto=true;try{recSync()}catch(e){}}}).catch(()=>{})}catch(e){}}
+  if(PDA.want)PDA.auto=true}).catch(()=>{})}catch(e){}}
 /* a game ended (after recGameEnd): count it; keep the collected recording for the final screen */
 function pdaEnd(){try{usgFinish()}catch(e){}try{pdaPartDrop(PDA.gid)}catch(e){}try{if(!G||PDA.g!==G||pdaOnline())return;
  if(pdaOn()&&pdaSigned())lsSet(PDA_K.n,String(PDA.want?0:PDA.n));
  lsSet(RPN_K,String((+lsGet(RPN_K)||0)+1));PDA.repDue=repDueNow();PDA.rline='';   /* v3.50: one more finished game toward the next report */
- if(PDA.want&&REC.rec&&REC.g===G&&REC.rec.snaps.length){PDA.pending=REC.rec;PDA.line=''}}catch(e){}}
-/* the doc, as SEND PLAY DATA makes it; from and t are set when it is sent */
+ if(PDA.want&&RPR.last&&RPR.last.plays&&RPR.last.plays.length){PDA.pending=RPR.last;PDA.line=''}}catch(e){}}
+/* the doc (the same keys SEND THIS GAME writes, rpu.js); from and t are set when it is sent */
 async function pdaDoc(R){const txt=JSON.stringify(R),z=await recGz(txt);if(z.length>REC_ZMAX)return null;
- return{z,v:chV(),mode:R.mode==='dfo'||R.mode==='quick'?R.mode:'league',snaps:R.snaps.filter(x=>!x.k).length,flags:(R.flags||[]).length,kb:Math.max(1,Math.round(txt.length/1024))}}
+ return{z,v:chV(),mode:recDocMode(R),snaps:Math.min(1000,(R.plays||[]).length),flags:Math.min(1000,(R.flags||[]).length),kb:Math.max(1,Math.min(20000,Math.round(txt.length/1024)))}}
 const pdaQ=()=>{try{const a=JSON.parse(lsGet(PDA_K.q)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 function pdaQSet(a){while(a.length>PDA.qmax)a.shift();if(!a.length){try{localStorage.removeItem(PDA_K.q)}catch(e){}return}if(!lsSet(PDA_K.q,JSON.stringify(a))&&a.length>1){a.shift();lsSet(PDA_K.q,JSON.stringify(a))}}
 async function pdaPut(c,d){const p='gameRecs/'+recDocId();await ttlSet(x=>c.ad.set(p,x),Object.assign({},d,{t:Date.now(),from:String(c.email).slice(0,120)}),TTL_DAYS.rec)}   /* v4.10: expires in 90 days (da.js) */
@@ -65,15 +66,16 @@ function pdaPost(){try{const post=$('post');if(!post||!G||pdaOnline())return;let
  h+=rtAsk()?`<div class="rtp" id="rtp" role="dialog" aria-label="Rate this game"><b>HOW DID THAT GAME FEEL?</b><div class="row">${rtBtns()}</div><div class="row"><button class="btn xs alt" data-rt="skip">SKIP</button><button class="btn xs alt" data-rt="never">DON'T SHOW AGAIN</button></div></div>`
   :`<div class="rtp rtc" id="rtp"><button class="btn xs alt" data-rt="chip">RATE THIS GAME</button></div>`;
  const d=document.createElement('div');d.className='pdp';d.innerHTML=h;post.appendChild(d)}catch(e){}}
-function rtSet(v){PDA.rated=v;try{pcsRate(v)}catch(e){}try{if(REC.rec&&REC.g===G)REC.rec.rate=v}catch(e){}if(PDA.pending)PDA.pending.rate=v}
+/* v5.33: was rtSet, a name rt.js (v5.21, MY RANKED TEAM) also uses: its later definition won, so since v5.21 a rating went to the ranked team's save (reset to defaults) and never into play data */
+function pdaRateSet(v){PDA.rated=v;try{pcsRate(v)}catch(e){}try{if(RPR.last)RPR.last.rate=v}catch(e){}if(PDA.pending)PDA.pending.rate=v}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rt]');if(!b)return;const a=b.dataset.rt,box=$('rtp');
  if(a==='chip'){if(box)box.innerHTML=`<b>HOW DID THAT GAME FEEL?</b><div class="row">${rtBtns()}</div>`;return}
  if(a==='never'){ssv('rateask',0);if(box)box.innerHTML=`<button class="btn xs alt" data-rt="chip">RATE THIS GAME</button>`,box.classList.add('rtc');pdaFlushAll();return}
  if(a==='skip'){if(box)box.remove();pdaFlushAll();return}
- const v=+a;if(v>=1&&v<=3){rtSet(v);if(box){box.style.minHeight=box.offsetHeight+'px';box.style.display='flex';box.style.alignItems='center';box.style.justifyContent='center'}   /* v4.53 (#126 7): the box keeps its height, so nothing on the final screen moves under the next tap */
+ const v=+a;if(v>=1&&v<=3){pdaRateSet(v);if(box){box.style.minHeight=box.offsetHeight+'px';box.style.display='flex';box.style.alignItems='center';box.style.justifyContent='center'}   /* v4.53 (#126 7): the box keeps its height, so nothing on the final screen moves under the next tap */
  if(box)box.innerHTML=`<span class="sm">${sc('THANKS: '+RT_N[v])}</span>`;pdaFlushAll()}}catch(x){}});
 /* leaving the final screen sends a waiting recording */
-document.addEventListener('click',e=>{try{if(!PDA.pending&&!PDA.repDue)return;const b=e.target.closest&&e.target.closest('#post button');if(b&&!b.dataset.rt&&!b.dataset.aws&&!b.dataset.hl&&b.id!=='bRec'&&b.id!=='bRecSend'&&b.id!=='bBox')pdaFlushAll()}catch(x){}},true);
+document.addEventListener('click',e=>{try{if(!PDA.pending&&!PDA.repDue)return;const b=e.target.closest&&e.target.closest('#post button');if(b&&!b.dataset.rt&&!b.dataset.aws&&!b.dataset.hl&&b.id!=='bRpuSend'&&b.id!=='bRpuSave'&&b.id!=='bBox')pdaFlushAll()}catch(x){}},true);
 document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='hidden'){pdaFlushAll();pdaPartSave()}}catch(e){}});
 try{addEventListener('pagehide',()=>{try{pdaPartSave()}catch(e){}})}catch(e){}
 /* ----- v4.34 (#85) PLAY DATA FROM UNFINISHED GAMES. Only when the admin's config/recs.part is true (read at game start, like on / every) and this game is collected.
@@ -82,8 +84,8 @@ try{addEventListener('pagehide',()=>{try{pdaPartSave()}catch(e){}})}catch(e){}
    when the game is left (LEAVE / ABANDON / SAVE AND EXIT), or, if the app was closed, when the next game starts or the hub opens. A game that is finished clears it and sends
    the whole recording as before, so one game never makes two documents. A partial game also counts toward the automatic report (rep), like a finished one. ----- */
 PDA_K.part='pixelPigskin.pdpart';
-function pdaPartRec(){try{if(!PDA.part||!G||PDA.g!==G||pdaOnline()||!REC.rec||REC.g!==G||REC.rec.done||!REC.rec.snaps.length)return null;const q=recQ();if(q<2)return null;
- return Object.assign({},REC.rec,{done:false,part:Math.min(4,q-1),rate:0,final:[G.me,G.op]})}catch(e){return null}}
+function pdaPartRec(){try{if(!PDA.part||!G||PDA.g!==G||pdaOnline()||G.mode==='over')return null;const q=recQ();if(q<2)return null;const R=recSoFar();if(!R||!R.plays.length)return null;
+ return Object.assign(R,{done:false,part:Math.min(4,q-1),rate:0,final:[G.me,G.op]})}catch(e){return null}}
 async function pdaPartSave(R){try{R=R||pdaPartRec();if(!R||typeof CompressionStream!=='function')return false;const gid=PDA.gid,d=await pdaDoc(R);if(!d)return false;
  return lsSet(PDA_K.part,JSON.stringify({gid,q:R.part,d}))}catch(e){return false}}
 function pdaPartDrop(gid){try{const o=JSON.parse(lsGet(PDA_K.part)||'null');if(o&&(!gid||o.gid===gid))localStorage.removeItem(PDA_K.part)}catch(e){}}
@@ -94,7 +96,7 @@ function pdaPartSend(){try{const o=JSON.parse(lsGet(PDA_K.part)||'null');if(!o||
  const due=repDueNow();setTimeout(()=>{pdaRetry().then(()=>{if(due)repSend()}).catch(()=>{})},0);return true}catch(e){return false}}
 /* LEAVE GAME / ABANDON / SAVE AND EXIT (ex.js xpLeave, before the recorder is dropped) */
 function pdaPartLeave(){try{const R=pdaPartRec();if(!R)return;const gid=PDA.gid;pdaPartSave(R).then(ok=>{if(!ok)return;PDA.gid='x';try{const o=JSON.parse(lsGet(PDA_K.part)||'null');if(o&&o.gid===gid)pdaPartSend()}catch(e){}}).catch(()=>{})}catch(e){}}
-/* a quarter just ended (rec.js, the first snap of a new quarter): keep what we have */
+/* a quarter just ended (rec.js: the first snap of a new quarter): keep what we have */
 function pdaPartQ(){try{if(PDA.part)pdaPartSave()}catch(e){}}
 /* the app opens with a partial game kept from a closed app: send it (no game is being played) */
 try{setTimeout(()=>{try{if(!G)pdaPartSend()}catch(e){}},4000)}catch(e){}
@@ -109,7 +111,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 /* ----- PART 3: play-call stats ----- */
 function pcsGet(){try{const o=JSON.parse(lsGet(PDA_K.pcs)||'null');if(o&&o.v===1)return o}catch(e){}return{v:1,c:{},d:{},sn:0,sg:0,r:[0,0,0,0],rg:[]}}
 const pcsPut=o=>lsSet(PDA_K.pcs,JSON.stringify(o));
-/* at the snap (p2.js snap, after recSnap): what was called, and the defense that came */
+/* at the snap (p2.js snap): what was called, and the defense that came */
 function pcsSnap(type){try{if(!G||G.dfo||pdaOnline()||!G.play)return;
  G.play.pcs={n:String(REC_CP&&REC_CP.name||(type==='run'?'(RUN)':'(PASS)')).slice(0,24),sug:G.cs==='SUG'?1:0,d:G.def&&G.def.id||'?',dis:G.look&&G.def&&G.look.id!==G.def.id?1:0}}catch(e){}}
 /* at the end of the play (endPlay, before anything moves): yards, first down, TD, INT, sack */

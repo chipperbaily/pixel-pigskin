@@ -248,7 +248,7 @@ function confetti(){if(RM())return;const e=$('cf');if(!e||!G)return;const cols=[
  for(let i=0;i<40;i++){CFX=(CFX*1103515245+12345)&0x7fffffff;const r=CFX/0x7fffffff;CFX=(CFX*1103515245+12345)&0x7fffffff;const r2=CFX/0x7fffffff,d=document.createElement('i');d.style.left=Math.round(W0*(.1+.8*r))+'px';d.style.background=cols[i%cols.length];e.appendChild(d);
   try{d.animate([{transform:'translate('+Math.round((r2-.5)*60)+'px,'+Math.round(H0*.12)+'px)',opacity:1},{transform:'translate('+Math.round((r2-.5)*180)+'px,'+Math.round(H0*(.55+.4*r))+'px) rotate('+Math.round(r*540)+'deg)',opacity:0}],{duration:900+Math.round(r2*300),easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'})}catch(x){}}
  setTimeout(()=>{try{e.textContent=''}catch(x){}},1300)}
-const stSync=()=>{recSync();spdSync();dcSync();dfxSync();dtSync();upSync();zlSync();afSync();flSync();pvSync();v24Sync();sndSync();bzSync();sqSync();thSync()};
+const stSync=()=>{spdSync();dcSync();dfxSync();dtSync();upSync();zlSync();afSync();flSync();pvSync();v24Sync();sndSync();bzSync();sqSync();thSync()};
 /* ----- the ? overlay ----- */
 const HP={on:false};
 /* v2.49 HOW TO PLAY CARDS: ONE function builds the cards for the HELP tab (hm.js hmHelp) and the in-game MENU > HOW TO PLAY panel (below), so the two never differ. where = 'MENU' (in a game), 'MORE' (the shell) or '' (the home screen, where the settings follow right below). Text only; the controls are the v2.46 ones. */

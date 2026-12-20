@@ -43,7 +43,7 @@ To compare with the last release, run the pack on the live root (`--url http://l
 Main's workspace already has Python Playwright and /usr/bin/google-chrome. Real Google sign-in does not work there (accounts.google.com is blocked), so the signed-in part runs against local emulators (next section).
 
 ## Signed in, two players (v5.26, #291)
-`--emu 8085:9199` adds a signed-in walk with two fake Google users against local Firebase emulators (online.py). Nothing touches the real project or a real account. It walks: sign in, PICK A NICKNAME, friend code, ADD and SEND REQUEST, WAITING FOR YOU and ACCEPT, both LEADERBOARDs, PLAY (invite), the WANTS TO PLAY popup, JOIN GAME, the lobby (JOINED, team names), START GAME (both phones in the game), and SEND THIS GAME (developer switch) with the gameRecs document read back from the emulator. The game must be served on **localhost** (the game honours `?cloudemu=` only there).
+`--emu 8085:9199` adds a signed-in walk with two fake Google users against local Firebase emulators (online.py). Nothing touches the real project or a real account. It walks: sign in, PICK A NICKNAME, friend code, ADD and SEND REQUEST, WAITING FOR YOU and ACCEPT, both LEADERBOARDs, PLAY (invite), the WANTS TO PLAY popup, JOIN GAME, the lobby (JOINED, team names), START GAME (both phones in the game), and SEND THIS GAME (developer switch) with the gameRecs document read back from the emulator. From v5.33 (#304) also PLAY DATA: config/recs is set on (every game), a third player finishes a game and rates it, and the collected gameRecs document is read back and unpacked: the replay format (fmt pp-replay) with the rating inside. The game must be served on **localhost** (the game honours `?cloudemu=` only there).
 ```
 # once: firebase-tools 13 (14+ needs Java 25) and the Firestore emulator jar
 npm i -g firebase-tools@13        # or set FIREBASE=/path/to/node_modules/.bin/firebase
@@ -74,6 +74,7 @@ These were in the walk-pack prompt but have no step yet:
 Added in v5.27 (#292): 06-casual-suggest (no QB-path play suggested, 1,440 situations), 07-ranked-stakes (the close-win table and the RANKED stakes line), 08-ranked-ot (no ties). The signed-in two-player walk is online.py (--emu).
 
 Added in v5.28: 09-ranked-camera, 10-playoff-line, 11-behind-qb-scramble (Main's, #297; the QB scramble also covers steering), 12-ranked-coin-toss (#299).
+Added in v5.33: the collected-game round trip in online.py (#304).
 Added in v5.30: 13-scramble-stick (#305: the move-finger ring and dot in side view, FLIP and BEHIND QB).
 
 The release gate already covers the theme contrast scan (kit-sweep, theme-check).

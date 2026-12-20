@@ -21,7 +21,7 @@ function kneelSnap(){if(!kneelOK())return false;
  const q=G.qb;q.nm=S.names.qb;
  G.play={type:'run',t:0,phase:'run',thrown:false,tgt:null,ball:null,runner:q,T:0,kneel:1};G.ro=0;G.rev=null;G.recap=null;RC_SHOW=false;OL.rcPend=null;G.bullet=false;
  engEmit('SNAP',{type:'run',kneel:true});G.mode='live';updCtl();
- if(REC.arm){try{recSnap('run',null,false)}catch(e){}}try{pcsSnap('run')}catch(e){}try{hlSnap()}catch(e){}try{usgSnapOwn()}catch(e){}
+ try{pcsSnap('run')}catch(e){}try{hlSnap()}catch(e){}try{usgSnapOwn()}catch(e){}
  return true}
 /* the live frame: nobody else moves; the QB is down at the line - 1 after KNEEL_DUR */
 function kneelStep(dt){const p=G.play;p.t+=dt;const q=G.qb,tx=G.los-KNEEL_YD;q.x+=(tx-q.x)*Math.min(1,dt*6);

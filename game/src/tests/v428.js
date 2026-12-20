@@ -4,7 +4,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1});
  await c.addInitScript(()=>{window.__TITLE=1;localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.fbk','1')});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);
- await p.evaluate(()=>{const pp=window.__pp;pp.REC.arm=true;pp.newFranchise('ORS',0);pp.S().ofx='BASIC';pp.openExh();document.querySelector('[data-ex="go"]').click()});
+ await p.evaluate(()=>{const pp=window.__pp;pp.PDA.want=true;   /* v5.33 (#304): FEEDBACK shows while play data is collected (or with the developer switch) */pp.newFranchise('ORS',0);pp.S().ofx='BASIC';pp.openExh();document.querySelector('[data-ex="go"]').click()});
  for(let i=0;i<120;i++){if(await p.evaluate(()=>!document.getElementById('bChk').classList.contains('hide')))break;await p.waitForTimeout(400)}
  /* CHECK: a real tap on FLIP works; the button opens and closes the menu */
  await p.tap('#bChk');const o1=await p.evaluate(()=>!document.getElementById('ckm').classList.contains('hide'));

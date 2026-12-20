@@ -133,7 +133,7 @@ const hsHasLg=()=>!HS.home&&!!(S&&!S.sbx);
    shown as a rail on the left (hsSetWrap). Old keys still work: game -> PLAY, disp -> SCREEN. In a game ACCOUNT and LEAGUE are left out. */
 const SET_CATS=[['play','PLAY'],['call','PLAY CALLING'],['scr','SCREEN'],['snd','SOUND'],['acct','ACCOUNT'],['dev','DEVICE'],['lg','LEAGUE'],['dvp','DEVELOPER']],SET_OLD={game:'play',disp:'scr'};
 const setKey=k=>SET_OLD[k]||k;
-const hsSetTabs=inGame=>SET_CATS.filter(([k])=>(k!=='lg'||(!inGame&&hsHasLg()))&&(k!=='dvp'||devOn())&&!(inGame&&k==='acct'));
+const hsSetTabs=inGame=>SET_CATS.filter(([k])=>(k!=='lg'||(!inGame&&hsHasLg()))&&(k!=='dvp'||devOn()&&(!inGame||!!setRows('dvp')))&&!(inGame&&k==='acct'));
 /* v4.40: label | control | (i); a control that doesn't fit goes under the label, the (i) stays up (.cw) */
 function crowFit(root){try{(root||document).querySelectorAll('.setw .crow').forEach(r=>{r.classList.remove('cw');r.classList.add('cmz');const c=[...r.children].find(x=>!x.classList.contains('stl')&&!x.classList.contains('stI')),l=r.querySelector('.stl');
  const need=c?c.scrollWidth:0,lw=l?Math.min(l.scrollWidth,120):0;r.classList.remove('cmz');if(need>r.clientWidth-52-lw)r.classList.add('cw')})}catch(e){}}

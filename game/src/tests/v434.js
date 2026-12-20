@@ -28,7 +28,7 @@ const STUB=SEED=>{eval(SEED);window.__PBPOFF=true;localStorage.setItem('pixelPig
  const leave=async()=>{await p.evaluate(()=>window.__pp.xpLeave());await sleep(800)};
  const docs=()=>p.evaluate(()=>window.__T.docs.filter(d=>/^gameRecs\//.test(d.path)).length);
  const last=()=>p.evaluate(async()=>{const a=window.__T.docs.filter(d=>/^gameRecs\//.test(d.path)),d=a[a.length-1].doc,bin=Uint8Array.from(atob(d.z),c=>c.charCodeAt(0));
-   const t=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text(),R=JSON.parse(t);return{keys:Object.keys(d).sort().join(),done:R.done,part:R.part,snaps:R.snaps.length,maxq:Math.max(...R.snaps.map(s=>s.q))}});
+   const t=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text(),R=JSON.parse(t);return{keys:Object.keys(d).sort().join(),done:R.done,part:R.part,snaps:R.plays.length,fmt:R.fmt,maxq:Math.max(...R.plays.map(p=>Math.min(4,1+Math.floor((p.h.qLen*4-p.h.clock)/p.h.qLen))))}   /* v5.33 (#304): the replay format (plays; the quarter from each play's clock) */});
 
  await setCfg({on:true,every:1,rep:20,part:true});
  /* 1: left in the 1st quarter: nothing */
@@ -41,7 +41,7 @@ const STUB=SEED=>{eval(SEED);window.__PBPOFF=true;localStorage.setItem('pixelPig
  await leave();
  ok(await docs()===1,'4: left after a full quarter: ONE play data doc is sent');
  let L=await last();
- ok(L.keys.replace('expires,','')==='flags,from,kb,mode,snaps,t,v,z'&&L.done===false&&L.part===1&&L.maxq>=2,'5: same 8 fields (+ expires); inside, done false, part 1 (quarters played), snaps into Q2 ('+JSON.stringify(L)+')');
+ ok(L.keys.replace('expires,','')==='flags,from,kb,mode,snaps,t,v,z'&&L.fmt==='pp-replay'&&L.done===false&&L.part===1&&L.maxq>=2,'5: same 8 fields (+ expires); inside, done false, part 1 (quarters played), snaps into Q2 ('+JSON.stringify(L)+')');
  ok(!(await p.evaluate(()=>localStorage.getItem('pixelPigskin.pdpart'))),'6: the kept copy is cleared once sent');
  /* 3: part off: as before */
  await setCfg({on:true,every:1,rep:20});

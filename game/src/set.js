@@ -89,8 +89,7 @@ const SET_REG=[
  {id:'rateask',key:'pixelPigskin.rateask',label:'RATE EACH GAME',cat:'dev',order:4,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>rtRow()},
  {id:'pdshare',key:'pixelPigskin.pdshare',label:'SEND PLAY DATA',cat:'dev',order:5,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>pdaRow()},
  {id:'statsq',key:'pixelPigskin.statsq',label:'Share game stats',cat:'dev',order:6,type:'toggle',def:1,kind:'device',row:()=>sqRow(),note:'Its on/off lives inside the stats queue (cg.js sqRead / sqWrite), with the queued games, so cg.js keeps that key.'},
- /* DEVELOPER */
- {id:'rec',key:null,label:'RECORDER',cat:'dvp',order:1,type:'action',kind:'action',row:()=>recRow()}];
+];
 const SET_BY={};SET_REG.forEach(e=>{SET_BY[e.id]=e});
 /* the raw stored text (or null): only for a caller that must know whether a value was ever set (sy.js styInit, hp.js presMode's first-run choice) */
 function setRaw(id){const e=SET_BY[id];if(!e||!e.key)return null;try{const r=localStorage.getItem(e.key);if(r==null&&id in SET_MEM)return SET_MEM[id];return r}catch(x){return id in SET_MEM?SET_MEM[id]:null}}

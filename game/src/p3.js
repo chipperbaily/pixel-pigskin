@@ -88,7 +88,7 @@ function rcLines(c){
 function endPlay(kind,x){
  const p=G.play;if(!p||p.phase==='done')return;
  engEmit('WHISTLE',{kind});   /* v4.18: the whistle, and the hit-stop on a forced fumble (snd.js) */
- if(REC.cur){try{recEnd(kind,x)}catch(e){}}
+
  try{pcsEnd(kind,x)}catch(e){}   /* v3.48: play-call stats (pda.js) */
  if(HL.cur){try{hlEnd(kind,x)}catch(e){}}   /* v3.49: highlights (hl.js) */
  cnEnd(kind,x);   /* v3.96: the coach's note log (cn.js) */
@@ -148,8 +148,8 @@ const onsideOk=()=>!!G&&!G.ot&&!G.online&&!G.dfo&&!OL.on;
 const onsideExp=()=>qLbl(G)==='Q4'&&G.me<=G.op;
 function onsideP(){const b=onsideExp()?.12:.18,a=(RO().k&&gsNum(RO().k.acc))?RO().k.acc:5;return clamp(b+.01*(a-5),.05,.40)}
 function showKickoffChoice(){G.mode='kickoff';gsWrite({k:'ko'});updCtl()}
-function kickDeep(){G.rev=null;if(REC.arm){try{recKickRaw('kick',{deep:1})}catch(e){}}gpClose();gsWrite({k:'opp',x:25});oppPossession(25)}
-function kickOnside(){gpClose();const ok=grn()<onsideP();if(REC.arm){try{recKickRaw('onside',{ok:ok?1:0})}catch(e){}}G.clock=Math.max(0,G.clock-ONSIDE_T);
+function kickDeep(){G.rev=null;gpClose();gsWrite({k:'opp',x:25});oppPossession(25)}
+function kickOnside(){gpClose();const ok=grn()<onsideP();G.clock=Math.max(0,G.clock-ONSIDE_T);
  if(G.clock>0)gsWrite(ok?{k:'me',x:ONSIDE_X}:{k:'opp',x:100-ONSIDE_X}); /* the result is saved before the banner, so a resume cannot roll it again */
  const after=()=>{if(G.clock<=0){timeUp();return}if(ok){if(halfDue())showHalf(secondHalf);else startMyDrive(ONSIDE_X)}else oppPossession(100-ONSIDE_X)};
  G.rev={n:'ONSIDE KICK: '+(ok?'RECOVERED':'THEY HAVE IT'),l:null};
@@ -371,7 +371,7 @@ function simOppDrv(start,call){
  else out.text=out.plays+' PLAYS · PUNT TO YOUR '+out.next+'. YOUR D HELD';
  if(out.tags&&!d.cut)out.text+=' '+out.tags.slice(0,3).join(', ')+'.'; /* v2.59: the drive's situation, in the banner and the result bar */
  return out}
-function oppPossession(start){REC.fresh=null;
+function oppPossession(start){
  G.ro=0;G.sn=1;
  if(OL.on)return olHand(start); /* v1.99 PLAY A FRIEND: the other phone gets the ball */
  if(G.clock<=0){timeUp();return}
@@ -539,7 +539,7 @@ function updateKick(dt){
  const k=G.kick;k.t+=dt;const u=clamp(k.t/k.dur,0,1);
  G.bp={x:k.sx+(k.fx-k.sx)*u,y:20+(k.fy-20)*u,z:Math.sin(Math.PI*u)*(k.type==='punt'?14:7)};
  if(k.t<k.dur)return;
- G.mode='banner';G.kick=null;const l=G.los;rcKick(k,l);if(REC.arm){try{recKickEnt(k,l)}catch(e){}}
+ G.mode='banner';G.kick=null;const l=G.los;rcKick(k,l);
  if(k.blk){engEmit('KICK_RESULT',{type:k.type,ok:false,blk:true});if(k.type==='xp')showBanner('KICK IS BLOCKED!','NO GOOD',1.7,afterScore,'#ff6b6b');else{const st=Math.max(20,107-l);gsWrite({k:'opp',x:st});showBanner('KICK IS BLOCKED!','OPPONENT BALL · OWN '+Math.round(st),1.8,()=>oppPossession(st),'#ff6b6b')}return} /* v3.28: no return touchdowns; a field goal gives the ball over at the spot of the kick (100 - (los - 7), at least their 20) */
  if(k.type==='xp'){
   if(k.ok){addSc('me',1);engEmit('KICK_RESULT',{type:'xp',ok:true});showBanner('EXTRA POINT IS GOOD!','+1',1.6,afterScore,myC().c)}

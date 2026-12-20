@@ -104,3 +104,38 @@ async def walk(br, url, emu, init, ok):
     except Exception as e:
         ok(False, 'reading gameRecs from the emulator: ' + str(e)[:120])
     await c.close()
+    # v5.33 (#304): PLAY DATA, collected automatically: config/recs on (every game), a signed-in player finishes a game and rates it; the gameRecs
+    # document is read back from the emulator and its z unpacked: the replay format (fmt pp-replay) with the rating inside
+    import base64, gzip
+    try:
+        body = json.dumps({'fields': {'on': {'booleanValue': True}, 'every': {'integerValue': '1'}, 'rep': {'integerValue': '20'}}}).encode()
+        req = urllib.request.Request(f'http://127.0.0.1:{fs_port}/v1/projects/pixel-pigskin/databases/(default)/documents/config/recs', data=body, method='PATCH',
+                                     headers={'Authorization': 'Bearer owner', 'Content-Type': 'application/json'})
+        urllib.request.urlopen(req, timeout=10).read()
+        ok(True, 'config/recs set on the emulator: on, every game')
+    except Exception as e:
+        ok(False, 'setting config/recs on the emulator: ' + str(e)[:120])
+    c = await br.new_context(viewport={'width': 844, 'height': 390})
+    await c.add_init_script(script="(" + OINIT + ")()")
+    p = await c.new_page(); await p.goto(emu_url(url, emu)); await p.wait_for_function('()=>window.__pp', timeout=30000); await p.wait_for_timeout(400)
+    em = await p.evaluate(SIGN, ['delta' + stamp, 'delta' + stamp + '@example.com', 'DELTA'])
+    res = await p.evaluate("""async()=>{const W=t=>new Promise(r=>setTimeout(r,t));const pp=window.__pp;pp.ttlShow(true);pp.xhQuick();
+     const pre=async()=>{for(let i=0;i<400;i++){const G=pp.G();if(G&&G.mode==='presnap'&&!(pp.BEAT&&pp.BEAT.on))return;if(G&&G.mode==='kickoff')pp.kickDeep();if(G&&G.bn)G.bn.left=0;if(pp.BEAT)pp.BEAT.on=null;await W(50)}};
+     await pre();for(let i=0;i<40&&!pp.PDA.want;i++)await W(250);const want=pp.PDA.want;
+     for(let k=0;k<2;k++){const S=pp.S(),i=S.plays.findIndex(q=>q.run);if(i>=0)pp.callPlay(i);pp.INP.snap('run');await pre()}
+     pp.endGameNow();await W(800);const r=document.querySelector('#post [data-rt="2"]');if(r)r.click();
+     for(let i=0;i<60&&!/SENT|when online/.test((document.getElementById('pdl')||{}).textContent||'');i++)await W(250);
+     return {want,line:(document.getElementById('pdl')||{}).textContent||'',rated:!!r}}""")
+    ok(bool(em) and res['want'] and res['rated'] and res['line'].startswith('PLAY DATA SENT'), f'a collected game, signed in, rated ABOUT RIGHT: "{res["line"]}" (collected {res["want"]})')
+    try:
+        req = urllib.request.Request(f'http://127.0.0.1:{fs_port}/v1/projects/pixel-pigskin/databases/(default)/documents/gameRecs?pageSize=300',
+                                     headers={'Authorization': 'Bearer owner'})
+        docs = json.load(urllib.request.urlopen(req, timeout=10)).get('documents', [])
+        mine = [d for d in docs if d.get('fields', {}).get('from', {}).get('stringValue', '').startswith('delta' + stamp)]
+        f = mine[0]['fields'] if mine else {}
+        R = json.loads(gzip.decompress(base64.b64decode(f['z']['stringValue']))) if f else {}
+        ok(bool(mine) and set(['z', 't', 'v', 'from', 'mode', 'snaps', 'flags', 'kb']) <= set(f) and R.get('fmt') == 'pp-replay' and R.get('rate') == 2 and R.get('done') is True and len(R.get('plays', [])) >= 2,
+           f'the collected game round-trips: fmt {R.get("fmt")}, {len(R.get("plays", []))} plays, rate {R.get("rate")}, done {R.get("done")}, mode {f.get("mode", {}).get("stringValue")}, {f.get("kb", {}).get("integerValue")} KB')
+    except Exception as e:
+        ok(False, 'reading the collected game from the emulator: ' + str(e)[:120])
+    await c.close()

@@ -39,7 +39,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  ok(sent.join()==='false,false,true'&&await docs()===1,'5: with every = 3 only the third game is sent ('+sent+')');
  const d0=await p.evaluate(async()=>{const d=window.__T.docs[0].doc,bin=Uint8Array.from(atob(d.z),c=>c.charCodeAt(0));const ds=new DecompressionStream('gzip'),t=await new Response(new Blob([bin]).stream().pipeThrough(ds)).text(),R=JSON.parse(t);
   return{keys:Object.keys(d).sort().join(),path:window.__T.docs[0].path,rate:R.rate,from:d.from,line:(document.getElementById('pdl')||{}).textContent}});
- ok(d0.keys==='flags,from,kb,mode,snaps,t,v,z'&&/^gameRecs\/g[a-z0-9]{14}$/.test(d0.path)&&d0.from==='alice@example.com','6: the doc is the same 8 fields as SEND PLAY DATA');
+ ok(d0.keys.replace('expires,','')==='flags,from,kb,mode,snaps,t,v,z'&&/^gameRecs\/g[a-z0-9]{14}$/.test(d0.path)&&d0.from==='alice@example.com','6: the doc is the same 8 fields as SEND PLAY DATA');
  ok(d0.rate===3&&/^PLAY DATA SENT \(\d+ KB\)$/.test(d0.line),'7: it waited for the rating (rec.rate = 3) and the final screen says '+d0.line);
  for(let i=1;i<=3;i++){g=await game(2);if(i===3)ok(!g.note&&g.want,'8: the notice does not show again');await rate('skip')}
  ok(await docs()===2,'9: SKIP sends it too');

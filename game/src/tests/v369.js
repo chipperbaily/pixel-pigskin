@@ -37,7 +37,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  ok(r.pass===false,'4: no markers on a pass play');ok(r.dfo===false,'5: no markers in DEFENSE ONLY');
  ok(/!\(typeof LV!=='undefined'&&LV\.on&&LV\.g\)/.test(src),'5b: no markers on the online live view (gapShow checks LV); the choice stays on the offense phone (nothing new sent)');
  const ks=Object.keys(r.comp.seen);ok(ks.length>=3,'6: the computer\'s offense picks varied gaps over 50 seeded snaps '+JSON.stringify(r.comp.seen)+'; TOSS flips '+r.comp.flips+' of 30');
- ok(/g:rn\.g!=null\?rn\.g:null,fl:!!G\.flip/.test(src)&&/WITH A GAP PICKED \(runGap\)/.test(src),'7: rec.js writes run.g and run.fl; the USAGE report counts runGap');
+ ok(/'gap','gapStep'/.test(src)&&/WITH A GAP PICKED \(runGap\)/.test(src),'7: the replay (rpf.js) records the gap picks (v5.33 #304: the old rec.js is gone); the USAGE report counts runGap');
  ok(r.blk.ol>=3&&r.blk.locked>=3&&r.blk.hy,'8: on a DIVE the linemen take defenders and lock up ('+JSON.stringify(r.blk)+')');
  ok(/TAP A GAP TO PICK THE HOLE, THEN THE RUN BOX\./i.test(src)&&/PICK A GAP, THEN RUN\./i.test(src),'9: the hint lines');
  /* a real tap on a marker: picks it and does not snap */

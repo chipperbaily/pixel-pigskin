@@ -10,7 +10,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    try{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard');localStorage.setItem('pixelPigskin.hl',hl?'1':'0');localStorage.setItem('pixelPigskin.rateask','0')}catch(e){}},[hl,frz]);
   await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.evaluate(()=>{window.__PBPOFF=true});return{p,ctx,errs}};
  /* a scripted quick game: every snap a pass (or a run every third), stepped with update() only */
- const play=(p,o)=>p.evaluate(async o=>{const pp=window.__pp;pp.xhQuick();await new Promise(r=>setTimeout(r,200));const G=pp.G();if(o&&o.rec)pp.recSet(true);let snaps=0,fr=0;const T=[];
+ const play=(p,o)=>p.evaluate(async o=>{const pp=window.__pp;pp.xhQuick();await new Promise(r=>setTimeout(r,200));const G=pp.G();/* v5.33 (#304): every game is recorded (rec.js) */let snaps=0,fr=0;const T=[];
   for(let k=0;k<60000&&G.mode!=='over';k++){
    if(G.mode==='presnap'&&G.poss==='me'){if(G.down===4)G.down=1;pp.snap(snaps%3===2?'run':'pass');snaps++;for(let i=0;i<14&&G.play&&G.play.phase==='back';i++)pp.update(.05);if(G.mode==='live'&&G.play.phase==='back')pp.throwTo(G.recs[snaps%3]);continue}
    if(G.mode==='patchoice'){pp.startKickAim&&0;}
@@ -19,12 +19,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   if(G.mode!=='over')pp.endGame();
   T.sort((a,b)=>a-b);const avg=T.length?T.reduce((s,x)=>s+x,0)/T.length:0;
   return{me:G.me,op:G.op,clock:Math.round(G.clock*100)/100,rn:window.__RN(),snaps,top:pp.HL.top.length,cur:!!pp.HL.cur,hlms:pp.HL.ms,avg,p95:T.length?T[Math.floor(T.length*.95)]:0,nf:T.length,btn:!!document.querySelector('#post #bHl'),
-   rec:o&&o.rec&&pp.REC_GET().rec?JSON.stringify(pp.REC_GET().rec,(k,v)=>k==='when'?0:v):null}},o);
+   rec:o&&o.rec&&(pp.RPR.last||pp.rpfNow())?JSON.stringify(pp.RPR.last||pp.rpfNow(),(k,v)=>k==='t0'||k==='id'?0:v):null}},o);
  /* 1 the same game, ON and OFF */
  const A=await page(true,true),B=await page(false,true);   /* no animation frames: the test drives the game, so real time cannot change it */
  const ra=await play(A.p,{rec:true,max:30}),rb=await play(B.p,{rec:true,max:30});
  ok(ra.me===rb.me&&ra.op===rb.op&&ra.clock===rb.clock&&ra.rn===rb.rn&&ra.snaps===rb.snaps,'1: a seeded game plays the same with HIGHLIGHTS ON and OFF ('+[ra.me,ra.op,ra.clock,ra.rn].join(',')+' / '+[rb.me,rb.op,rb.clock,rb.rn].join(',')+')');
- fs.writeFileSync('/tmp/ra.json',ra.rec||'');fs.writeFileSync('/tmp/rb.json',rb.rec||'');ok(ra.rec&&ra.rec===rb.rec,'2: COLLECT PLAY DATA records the whole game, the same file with highlights ON ('+(ra.rec||'').length+' chars)');
+ fs.writeFileSync('/tmp/ra.json',ra.rec||'');fs.writeFileSync('/tmp/rb.json',rb.rec||'');ok(ra.rec&&ra.rec===rb.rec,'2: the game recorder records the whole game, the same replay with highlights ON ('+(ra.rec||'').length+' chars)');
  ok(ra.top>=1&&ra.top<=3&&!ra.cur,'3: at most 3 plays are held after the game ('+ra.top+'), nothing half-captured');
  ok(ra.btn&&!rb.btn&&rb.top===0,'4: HIGHLIGHTS button with ON; OFF: no capture ('+rb.top+') and no button');
  /* 2 a TD, a long gain and an interception among small plays */

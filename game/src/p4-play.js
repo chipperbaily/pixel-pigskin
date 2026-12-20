@@ -277,7 +277,7 @@ function drawScene(){
  }catch(err){cx=low;if(lay)TX.restore();throw err}}
 let OVR=0;
 function drawOverlay(){
- HNX=[];OVR=0;try{recDraw()}catch(e){}
+ HNX=[];OVR=0;
  if(G.mode==='kickoff'){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('KICKOFF',W/2,150,16,'#ffd400','center');txt('Kick deep = their ball at the 25   -   onside = one chance at your 46',W/2,180,7,'#b8c4dc','center');txt('TAP TO CHOOSE',W/2,198,7,'#ffd400','center')}   /* v4.73 (#155): a tap anywhere opens the choice */
  if(G.mode==='patchoice'&&!GPL.on){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('Extra point or two?',W/2,150,16,'#ffd400','center');txt('Kick = +1'+(kicksAuto()?'':' (you aim the kick)')+'   -   go for 2 = one play from the 2',W/2,180,7,'#b8c4dc','center');txt('TAP TO CHOOSE',W/2,198,7,'#ffd400','center')}   /* v4.73 (#155): '(you aim the kick)' only with KICKS AIM */   /* v4.40 (#98 5): not while the PLAYS sheet asks the same question */
  const p=G.play;let h='',hs=0;const yb=GMD?FB-6-GI.b:FB-6;let ys=GMD?[yb,FT+22]:[FB+16,FB-6,FT+22]; /* v1.79: every field tip fades with use (see hp.js) and picks a line that is clear of the QB, the receivers and the ball */

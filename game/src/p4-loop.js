@@ -12,7 +12,7 @@ function camBehind(){return clamp(VW/2-9,15,Math.max(15,VW-35))}
 let UPM='';
 function update(dt){   /* v3.90 REFACTOR stage 1: the frame's step = what watches the state as the frame starts (presentation), the game step (eng.js gameStep), then the camera and effects */
  if(!G)return;
- if(LV.on)lvStep();if(REC.cur){try{recTick()}catch(e){}}if(HL.cur){try{hlTick()}catch(e){}}if(G.mode==='live')USG.live+=dt;   /* watchers of the frame-start state: online watching, the recorder, highlights, usage */
+ if(LV.on)lvStep();if(HL.cur){try{hlTick()}catch(e){}}if(G.mode==='live')USG.live+=dt;   /* watchers of the frame-start state: online watching, the recorder, highlights, usage */
  if(OL.on)lkPreTick(dt); /* t2: the offense's pre-snap stream (4 a second, at once when the formation changes) */
  gameStep(dt);if(!G)return;
  for(const f of fx)f.life-=dt;fx=fx.filter(f=>f.life>0);try{mqTick()}catch(e){}
@@ -52,7 +52,6 @@ function pt(e){const r=cv.getBoundingClientRect(),CW=cv.width,CH=cv.height;
  return ptc((e.clientX-r.left)*CW/r.width,(e.clientY-r.top)*CH/r.height)}
 cv.addEventListener('pointerdown',e=>{
  if(DS.on){dsDown(e);return}
- if(REC.cur){try{recTap(e)}catch(_){}}
  if(G&&G.dfo&&(G.mode==='presnap'||G.mode==='live')){dfoPtr(e,0);return} /* v2.58: DEFENSE ONLY (TEST): a tap picks the defender, a finger steers him */
  if(G&&G.tdP&&G.mode==='banner'&&G.bn&&G.bn.pre>0){G.bn.pre=0;return}   /* v4.16: a tap skips the touchdown push-in (cm.js) */
  if(G&&G.mode==='banner'&&G.bn&&G.bn.dl&&!(G.bn.pre>0)){INP.skip();return}

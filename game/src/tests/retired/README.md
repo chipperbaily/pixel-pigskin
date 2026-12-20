@@ -43,3 +43,7 @@ v421  pins MUSIC default 35; it is 18 since v4.40 (owner).
 v428  pins MENU as a yellow BACK in SETTINGS; v4.53 hid MENU on its own sheet (owner).
 v431  pins rail labels EXHIB./EXHIBITION; renamed QUICK PLAY in v4.39.
 lagspd  timing against a fixed baseline in this container: failed its first run in most full runs since v4.26 (noise, not a real slowdown). The performance budget moves to tests/perf.js (foundation #142).
+v333  v5.33 (#304): the old game recorder (RECORD NEXT GAME, REC format) is gone; every game is recorded in the replay format (rpf.js). Covered by v533.
+v334  v5.33 (#304): FLAG A PLAY in the old REC format; FEEDBACK now marks the play in the replay (v533 6).
+v334b v5.33 (#304): the FEEDBACK button with the old recorder; v533 covers it on the replay.
+v336  v5.33 (#304): SEND RECORDING (the old REC format); PLAY DATA and SEND THIS GAME send the replay (v533, walkpack online.py round trip).

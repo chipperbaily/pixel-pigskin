@@ -8,7 +8,7 @@ const window={__ENGINE:1,__PBPOFF:true,__PARKOFF:true,__SQOFF:true,addEventListe
 const navigator=window.navigator,location=window.location,performance=window.performance,requestAnimationFrame=()=>0,addEventListener=()=>{},innerWidth=844,innerHeight=390,matchMedia=window.matchMedia;
 const queueMicrotask=f=>{try{Promise.resolve().then(f)}catch(e){}},getComputedStyle=()=>NOOP,screen={width:844,height:390},CSS={supports:()=>false},Image=function(){return NOOP},HTMLCanvasElement=function(){},OffscreenCanvas=undefined,crypto={getRandomValues:a=>{for(let i=0;i<a.length;i++)a[i]=(Math.random()*256)|0;return a},randomUUID:()=>'e'+Math.random().toString(36).slice(2)};
 /* the screen's own state and calls the play code checks or makes (online, park view, recorder, highlights, play data, tutorial, sound, banners' drawing): off, or no-ops */
-const OL={on:false,quiet:true,room:null},LV={on:false},PS={on:false},REC={cur:null,arm:false},HL={cur:null,rp:null},TURN={on:false},GPZ={on:false},GPL={on:false},XP={on:false};
+const OL={on:false,quiet:true,room:null},LV={on:false},PS={on:false},HL={cur:null,rp:null},TURN={on:false},GPZ={on:false},GPL={on:false},XP={on:false};
 /* names from the screen files (hm, lk, lg, ...) the play code reaches: STUB */
 const czShClose=()=>{},lnShown=()=>{},shDraw=()=>{},ezDrop=()=>0,camTarget=()=>0,parkRun=then=>then();   /* menus' closers; no tutorial easing; no camera; the park view's shot just goes on */
 let xpClose=STUB;

@@ -1,7 +1,7 @@
 /* ----- v3.49 GAME HIGHLIGHTS (src/hl.js). After a game you played: your 3 best plays again, about 5 s each.
    CAPTURE (always on unless SETTINGS > DISPLAY > HIGHLIGHTS is OFF; device key pixelPigskin.hl, '0' = off): the recorder's idea (rec.js), its own small copy.
    Read-only hooks like the recorder's: hlSnap at the end of snap(), hlTick at the end of update() (one frame every 0.1 play seconds), hlEnd at endPlay (before anything moves).
-   No random draw, no change to the update order. Independent of COLLECT PLAY DATA (that recorder keeps everything, as before).
+   No random draw, no change to the update order. Independent of the game recorder (rec.js, the replay format).
    One frame = a Float32Array: [t, phase, ball x, ball y, ball z, QB x, QB y, then x,y of every receiver, defender and lineman].
    Per snap only the current live play is held; when it ends it is scored and kept only if it is in the top 3 so far (a tie: the later play). So at most 3 + 1 plays are in memory.
    Nothing is written to storage. Only my own offensive snaps; not online, not in the tutorial game, not in DEFENSE ONLY. Kicks are not captured.
