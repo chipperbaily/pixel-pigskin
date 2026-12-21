@@ -9,22 +9,29 @@ const REC={tt:0};   /* the toast timer (FEEDBACK) */
 let REC_CP=null;    /* the play the snap called (set in snap(), read by rpf.js) */
 const RPR={g:null,last:null,q:0};   /* g = the game being recorded; last = the finished game's replay (until the next game) */
 const recOnline=()=>!!(OL.on||(G&&G.online));
+/* v5.38 (#300 stage 3): an ONLINE game (PLAY A FRIEND) is recorded too, with the developer switch on only (SAVE REPLAY / SEND THIS GAME on its final screen, rpu.js).
+   Each phone keeps its own snaps (the phone with the ball runs the play on the engine), as an offline game keeps only yours. PLAY DATA (pda.js), FEEDBACK, HIGHLIGHTS and
+   REPLAY LAST PLAY stay off online. */
+const recSkip=()=>recOnline()&&!devOn();
 const recKB=n=>n>=1000*1024?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
 const recQ=()=>{try{const l=qLbl(G);return l==='OT'?5:+String(l).slice(1)||0}catch(e){return 0}};
-const recMode=r=>{try{if(r&&G){r.mode=G.dfo?'dfo':G.rk?'ranked':G.exh?'quick':'league';r.rating=G.rk&&G.rk.r!=null?G.rk.r:null}}catch(e){}return r};
+const recMode=r=>{try{if(r&&G){r.mode=recOnline()?'online':G.dfo?'dfo':G.rk?'ranked':G.exh?'quick':'league';r.rating=G.rk&&G.rk.r!=null?G.rk.r:null}}catch(e){}return r};
 const recOn=()=>!!(RPR.g&&RPR.g===G&&typeof RPF!=='undefined'&&RPF.on&&RPF.g);
 /* a game starts: record it (not online) */
 {const g0=startGame;startGame=function(){const out=g0.apply(this,arguments);try{RPR.last=null;try{RPU.last=null}catch(e){}RPR.q=0;RPR.g=null;
- if(G&&!recOnline()&&typeof rpfStart==='function'){rpfStart({src:'phone'});RPR.g=G}}catch(e){}return out}}
+ if(G&&!recSkip()&&typeof rpfStart==='function'){rpfStart({src:'phone'});RPR.g=G}}catch(e){}return out}}
 /* v5.35 (#312): DEFENSE ONLY (dfoStart) and a RESUMED game (gsResume) do not go through startGame: they are recorded too (a resumed game from the resume on),
    so HIGHLIGHTS and REPLAY LAST PLAY (hl.js) have their plays */
-const recBegin=()=>{try{if(G&&!recOnline()&&!recOn()&&typeof rpfStart==='function'){RPR.last=null;RPR.q=0;rpfStart({src:'phone'});RPR.g=G}}catch(e){}};
+const recBegin=()=>{try{if(G&&!recSkip()&&!recOn()&&typeof rpfStart==='function'){RPR.last=null;RPR.q=0;rpfStart({src:'phone'});RPR.g=G}}catch(e){}};
 {const d0=dfoStart;dfoStart=function(){const out=d0.apply(this,arguments);recBegin();return out}}
 {const r0=gsResume;gsResume=function(){const out=r0.apply(this,arguments);recBegin();return out}}
 /* the end of the game (endGame, dfoOver): the replay is kept for the final screen */
 function recGameEnd(){try{if(!recOn())return;const r=rpfStop();RPR.g=null;if(!r)return;recMode(r);r.done=true;r.final=[G.me,G.op];r.flags=r.flags||[];RPR.last=r}catch(e){}}
 /* LEAVE GAME / ABANDON / SAVE AND EXIT: the recording goes */
 function recLeave(){try{if(RPR.g&&typeof rpfStop==='function'&&RPF.g)rpfStop()}catch(e){}RPR.g=null;RPR.last=null;try{RPU.last=null}catch(e){}}
+/* v5.38: an online game's final screen (olFin, both phones, also FRIEND LEFT) keeps the replay; leaving it (olLeave) drops it */
+{const f0=olFin;olFin=function(){try{recGameEnd()}catch(e){}return f0.apply(this,arguments)}}
+{const l0=olLeave;olLeave=function(){try{recLeave()}catch(e){}return l0.apply(this,arguments)}}
 /* the replay so far (a copy; the game keeps recording): a partial game, LEAVE THIS GAME's buttons */
 function recSoFar(){try{if(!recOn())return null;const c=JSON.parse(JSON.stringify(rpfNow()));c.end={me:G.me,op:G.op,clock:Math.round(G.clock*100)/100,over:false,left:true};c.flags=c.flags||[];return recMode(c)}catch(e){return null}}
 /* the final screen (endGame, dfoOver): rpu.js adds its developer buttons */
@@ -66,5 +73,5 @@ function recDocId(){const a='abcdefghijklmnopqrstuvwxyz0123456789';let r='g';
  return r}
 function recName(){const d=new Date(),z=n=>String(n).padStart(2,'0');return'pigskin-replay-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+'-v'+APP_VERSION+'.json'}
 /* the gameRecs document: {z,t,v,from,mode,snaps,flags,kb} (firestore.rules unchanged); mode is one of the three the rules allow (a ranked game is 'quick' there; z says 'ranked') */
-const recDocMode=R=>R&&R.mode==='dfo'?'dfo':R&&(R.mode==='quick'||R.mode==='ranked')?'quick':'league';
+const recDocMode=R=>R&&R.mode==='dfo'?'dfo':R&&(R.mode==='quick'||R.mode==='ranked'||R.mode==='online')?'quick':'league';   /* v5.38: the rules' three doc modes; the replay inside says 'online' */
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RPR,recSoFar,recFlagOk,recFlagPick,recLastPlay,recDocMode})}catch(e){}})}catch(e){}

@@ -46,5 +46,5 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   ok(!p.errs.length,'11: no page errors '+p.errs.slice(0,2));
   await p.context().close()}
  /* 12: the online game is not recorded */
- {const src=fs.readFileSync('/home/claude/pp/rec.js','utf8');ok(/if\(G&&!recOnline\(\)&&typeof rpfStart==='function'\)/.test(src),'12: online games are not recorded (rec.js startGame: !recOnline())')}
+ {const src=fs.readFileSync('/home/claude/pp/rec.js','utf8');ok(/if\(G&&!recSkip\(\)&&typeof rpfStart==='function'\)/.test(src)&&/const recSkip=\(\)=>recOnline\(\)&&!devOn\(\)/.test(src),'12: online games are recorded only with the developer switch (v5.38: rec.js recSkip; olt.js OLT_DEV checks both ways)')}
  await b.close();console.log(fails?fails+' of '+n+' FAILED':'ALL OK ('+n+')');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL crash',e);process.exit(1)});

@@ -1,4 +1,4 @@
-/* v5.24 (#257 items 4-5) SEND THIS GAME / SAVE REPLAY, developer switch only. v5.33 (#304): the recording itself is rec.js's (every game not online);
+/* v5.24 (#257 items 4-5) SEND THIS GAME / SAVE REPLAY, developer switch only. v5.33 (#304): the recording itself is rec.js's (every game; online with the developer switch, v5.38);
    this file only adds the two developer buttons: on the final screen (the finished game) and in LEAVE THIS GAME? (the plays so far).
    SEND THIS GAME writes the same gameRecs document as PLAY DATA (pda.js); SAVE REPLAY writes a .json file for tools/replay.html. */
 const RPU={last:null,sending:false,sent:null};
@@ -31,3 +31,9 @@ try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RPU,rpuSen
  const s=document.createElement('button');s.className='btn alt';s.id='bRpuSendX';s.textContent='SEND THIS GAME';s.addEventListener('click',()=>{const r=recSoFar();if(!r)return;RPU.last=r;rpuSend(s)});
  const v=document.createElement('button');v.className='btn alt';v.id='bRpuSaveX';v.textContent='SAVE REPLAY';v.addEventListener('click',()=>{const r=recSoFar();if(!r)return;RPU.last=r;rpuSave(v)});
  row.appendChild(s);row.appendChild(v);box.appendChild(row)}catch(e){}return out}}
+/* v5.38 (#300 stage 3): the online final screen (olFin's frame in #ol) gets the same two developer buttons for the online game's recording (rec.js) */
+{const f0=olFin;olFin=function(){const out=f0.apply(this,arguments);try{RPU.last=RPR.last;if(!devOn()||!RPU.last)return out;const e=$('ol');if(!e||e.querySelector('#bRpuSendO'))return out;
+ const row=document.createElement('div');row.className='row rpurow';
+ const s=document.createElement('button');s.className='btn alt';s.id='bRpuSendO';s.textContent='SEND THIS GAME';s.addEventListener('click',()=>rpuSend(s));
+ const v=document.createElement('button');v.className='btn alt';v.id='bRpuSaveO';v.textContent='SAVE REPLAY';v.addEventListener('click',()=>rpuSave(v));
+ row.appendChild(s);row.appendChild(v);const rows=e.querySelectorAll('.row'),last=rows[rows.length-1];if(last&&last.parentNode)last.parentNode.insertBefore(row,last);else e.appendChild(row)}catch(x){}return out}}

@@ -23,7 +23,8 @@ const BOT=`window.__bot={
 async function mkPage(b,stub,opt){opt=opt||{};
  const c=await b.newContext({viewport:opt.vp||{width:1100,height:700},hasTouch:!!opt.touch,isMobile:!!opt.touch});await (opt.noFake?Promise.resolve():installFake(c,PORT));
  if(opt.touch)await c.addInitScript(()=>{try{localStorage.setItem('pixelPigskin.upright','{"v":1,"on":1}')}catch(e){}});
- await c.addInitScript(nl=>{window.__ppIce=[];if(nl)window.__ppNoLink=true},!!process.env.OLT_NOLINK); /* v2.12: no STUN in the test (the game reads window.__ppIce) */
+ await c.addInitScript(nl=>{window.__ppIce=[];if(nl)window.__ppNoLink=true},!!process.env.OLT_NOLINK);
+ if(process.env.OLT_DEV)await c.addInitScript(()=>{try{localStorage.setItem('pp_dev','1')}catch(e){}});   /* v5.38 (#300 stage 3): OLT_DEV=1 = the developer switch on both phones (online games are recorded) */ /* v2.12: no STUN in the test (the game reads window.__ppIce) */
  await c.addInitScript(f=>{const st=document.createElement('style');st.textContent="@font-face{font-family:'Press Start 2P';src:url("+f+") format('woff2')}";const add=()=>document.head.appendChild(st);if(document.head)add();else document.addEventListener('DOMContentLoaded',add)},require('./uis.js').FONT);
  const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(String(e)));p.on('console',m=>{if(m.type()==='error'&&!/404|favicon|ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED|ERR_FAILED|ERR_NETWORK/.test(m.text()))p.errs.push('console: '+m.text())});
  p.reqs=[];c.on('request',r=>{if(/gstatic\.com\/firebasejs|127\.0\.0\.1:8150/.test(r.url()))p.reqs.push(r.url())});
@@ -90,6 +91,11 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   if(process.env.T2DBG&&!(fa.fin&&fb.fin))for(const X of[A,B])console.log('RT',JSON.stringify(await X.p.evaluate(async()=>{const pp=window.__pp,O=pp.OL,L=pp.LV;const o={s0:O.s,hold:L.holdAt,now:Date.now(),pn:performance.now(),bn:L.bn,bnEnd:L.bnEnd,dr:L.drawnAt,last:L.last,vk:O.vk,n:O.n};pp.olRoute();o.s1=O.s;o.lv1=L.on;await new Promise(r=>setTimeout(r,1500));o.s2=O.s;o.lv2=L.on;o.vk2=O.vk;return o})));
   if(process.env.T2DBG&&!(fa.fin&&fb.fin))for(const X of[A,B])console.log('DBG',JSON.stringify(await X.p.evaluate(()=>{const pp=window.__pp,O=pp.OL,G=pp.G(),L=pp.LV;return{vk:O.vk,s:O.s,snap:O.snap,mode:G&&G.mode,ph:O.room&&O.room.phase,rs:O.room&&O.room.st&&O.room.st.s,pk:O.room&&O.room.pk,po:O.room&&O.room.st&&O.room.st.po,seat:O.seat,lv:L.on,pre:L.pre,LVs:L.s,bn:!!L.bn,bnEnd:L.bnEnd,dr:L.drawnAt,n:L.snaps.length,ht:!!L.ht,rcBusy:O.rcBusy,wd:O.wd,early:O.early,dc:pp.dc().on,up:pp.lkUp(),q:O.q.length,txt:document.getElementById('ol').innerText.slice(0,80),dead:L.deadS,pd:L.preDead}})));
   ok(fa.fin&&fb.fin,'both phones reached the final screen ('+Math.round(r.ms/1000)+' s, '+r.it+' loops)');
+  /* v5.38 (#300 stage 3): with the developer switch each phone keeps its own snaps in the replay format (mode online) and the final screen has SEND THIS GAME / SAVE REPLAY; without it nothing is recorded */
+  {const rq=X=>X.p.evaluate(()=>{const pp=window.__pp,R=pp.RPR&&pp.RPR.last;return{dev:localStorage.getItem('pp_dev')==='1',has:!!R,fmt:R&&R.fmt,mode:R&&R.mode,plays:R?R.plays.length:0,own:R?R.plays.every(q=>q.h&&q.h.poss==='me'&&q.f&&q.f.length>2):false,done:R&&R.done,fin:R&&R.final,btn:!!document.querySelector('#ol #bRpuSendO')&&!!document.querySelector('#ol #bRpuSaveO'),doc:R&&pp.rpuDoc?pp.rpuDoc(R,'x','a@b.c',2048).mode:null,snaps:(pp.OL.mySnaps|0)}});
+   const qa=await rq(A),qb=await rq(B);
+   if(qa.dev)ok([qa,qb].every(q=>q.has&&q.fmt==='pp-replay'&&q.mode==='online'&&q.plays>0&&q.own&&q.done&&q.btn&&q.doc==='quick'),'developer switch: both phones recorded the online game, each its own snaps with frames (snaps: '+qa.plays+' / '+qb.plays+', mode online, doc mode quick) and show SEND THIS GAME / SAVE REPLAY '+JSON.stringify([qa,qb]));
+   else ok([qa,qb].every(q=>!q.has&&!q.btn),'no developer switch: the online game is not recorded and the final screen has no replay buttons '+JSON.stringify([qa.has,qb.has]))}
   const ta=await A.p.evaluate(()=>document.getElementById('ol').innerText),tb=await B.p.evaluate(()=>document.getElementById('ol').innerText);
   const sc=t=>{const m=/(\d+) - (\d+)/.exec(t);return m?[+m[1],+m[2]]:null};
   const sa=sc(ta),sb=sc(tb);
