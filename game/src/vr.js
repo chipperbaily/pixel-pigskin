@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.36',['PLAY A FRIEND: the next snap after a rejoin starts from the right hash, and the overtime coin toss comes from the game (the OVERTIME banner now says who gets the ball first).']],
   ['5.35',['HIGHLIGHTS and REPLAY LAST PLAY now come from the one game recording (nothing changes on screen).']],
   ['5.33',['Fixed: rating a game (TOO EASY / ABOUT RIGHT / TOO HARD) no longer resets MY RANKED TEAM.']],
   ['5.30',['New: when you hold a finger to move the QB, a ring shows where it went down and a dot follows your finger.']],

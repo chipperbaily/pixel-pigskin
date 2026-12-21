@@ -19,7 +19,8 @@ function engBot(rn){const g=G;if(!g)return;
 const ENG_HOOKS={pbList,applyCall,closeCalls,throwAt,predictRec,airSpd,juke,NFLC,routePath,DEFD,kickDeep,doKick,startKickAim,goForTwo,kickFire,snap,formation,defCtx,alignDef,assignDef,
  engOn,newFranchise,gameStep,startGame,toAnswer,ctrl,window,
  setCtrl:c=>Object.assign(ctrl,c),setDef:id=>{DEFFORCE=id||null},setLook:id=>{LOOKFORCE=id||null},setHash:v=>{HASHSTART=!!v},setEXH:v=>{EXH=v}};
-root.PPENGINE={version:APP_VERSION,newGame:engNew,step:gameStep,INP,G:()=>G,S:()=>S,on:engOn,bot:engBot,hooks:ENG_HOOKS,
+root.PPENGINE={version:APP_VERSION,newGame:engNew,step:gameStep,INP,G:()=>G,S:()=>S,on:engOn,bot:engBot,hooks:ENG_HOOKS,state:engState,load:engLoad,   /* v5.36: the between-plays state export / import (eng.js) */
+
  selfTest(seed,dfo){if(seed!=null){let s=(seed>>>0)%2147483647||1;Math.random=()=>(s=(s*48271)%2147483647)/2147483647}
   engNew({dfo:!!dfo});let n=0;while(G&&G.mode!=='over'&&n++<300000){engBot(Math.random);gameStep(.033)}
   return{over:!!G&&G.mode==='over',me:G&&G.me,op:G&&G.op,steps:n}}};

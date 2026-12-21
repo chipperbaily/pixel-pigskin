@@ -66,3 +66,10 @@ How it plays:
 The thresholds are at the top of analyze.js.
 
 A replay from SEND THIS GAME (gameRecs, `z` gzipped) also works. Unzip it to a `.json`, or name it `.json.gz`.
+
+## Collected games (#311, v5.33+)
+PLAY DATA now arrives as the replay format: each gameRecs document's z is base64 of the gzipped replay. Give analyze.js the downloaded document, an admin export (a list of documents, {docs:[...]} or {id: doc}), or a text file holding just z: it unpacks them and reads every game in the file.
+Each collected game gets a COLLECTED block: mode, version, time, FINISHED or PARTIAL (quarters played), RATED (too easy / about right / too hard / not rated), the score when sent, and each FEEDBACK mark (play, time, why). With several games a COLLECTED line totals the ratings and marks. Old REC documents are named as such (read them on the admin page).
+
+    node analyze.js gameRecs-export.json
+    QUIET=1 node analyze.js collected/          (flags, ratings and feedback only)

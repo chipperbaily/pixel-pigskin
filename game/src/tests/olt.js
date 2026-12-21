@@ -19,7 +19,7 @@ const BOT=`window.__bot={
   return''},
  step(n){const pp=window.__pp;for(let i=0;i<n;i++)pp.update(.05)},
  info(){const pp=window.__pp,G=pp.G(),O=pp.OL,r=O.room,st=r&&r.st;return{mode:G&&G.mode,vk:O.vk,s:O.s,seat:O.seat,fin:O.fin,off:O.off,n:O.n,phase:r&&r.phase,rs:st&&st.s,po:st&&st.po,
-  gp:G&&G.poss,me:G&&G.me,op:G&&G.op,clock:G&&G.clock,los:G&&G.los,down:G&&G.down,fd:G&&G.fd,half:G&&!!G.half,ot:G&&!!G.ot,pat:G&&!!G.pat,rc:!!O.rcBusy}}};`;
+  gp:G&&G.poss,me:G&&G.me,op:G&&G.op,clock:G&&G.clock,los:G&&G.los,down:G&&G.down,fd:G&&G.fd,half:G&&!!G.half,ot:G&&!!G.ot,pat:G&&!!G.pat,bd:G&&G.bd,rc:!!O.rcBusy}}};`;
 async function mkPage(b,stub,opt){opt=opt||{};
  const c=await b.newContext({viewport:opt.vp||{width:1100,height:700},hasTouch:!!opt.touch,isMobile:!!opt.touch});await (opt.noFake?Promise.resolve():installFake(c,PORT));
  if(opt.touch)await c.addInitScript(()=>{try{localStorage.setItem('pixelPigskin.upright','{"v":1,"on":1}')}catch(e){}});
@@ -64,7 +64,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   for(const [k,a] of atS[0]){const b=atS[1].get(k);if(!b)continue;allS++;const d=[];
    if(a.me!==b.op||a.op!==b.me)d.push('score '+a.me+'-'+a.op+' vs '+b.op+'-'+b.me);if(Math.abs(a.clock-b.clock)>.11)d.push('clock '+a.clock+' vs '+b.clock);
    if(Math.abs(a.los-b.los)>.5)d.push('los '+a.los+' vs '+b.los);if(a.down!==b.down)d.push('down '+a.down+' vs '+b.down);if(Math.abs(a.fd-b.fd)>.5)d.push('fd');
-   if(a.half!==b.half||a.ot!==b.ot)d.push('half/ot');if(a.gp&&b.gp&&a.gp===b.gp)d.push('possession '+a.gp+' on both');   /* G.poss: me on one phone = opp on the other (the room copy's po can lag the link) */
+   if(a.half!==b.half||a.ot!==b.ot)d.push('half/ot');if(a.gp&&b.gp&&a.gp===b.gp)d.push('possession '+a.gp+' on both');if(Math.abs((+a.bd||0)-(+b.bd||0))>.01)d.push('hash '+a.bd+' vs '+b.bd);   /* v5.36: the ball's hash rides in the state */   /* G.poss: me on one phone = opp on the other (the room copy's po can lag the link) */
    if(d.length)allBad.push('s='+k+': '+d.join('; '));
    if(a.half)hf++;const tot=a.me+a.op;if(lastSc!=null&&tot>lastSc)sc++;lastSc=tot;if(lastPo&&a.po&&a.po!==lastPo)po++;if(a.po)lastPo=a.po}
   return{it,checks,both,bad,ms:Date.now()-t0,allS,allBad,hf,sc,po}})();
@@ -98,7 +98,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   console.log(ta.replace(/\n+/g,' | '));console.log(tb.replace(/\n+/g,' | '));console.log(JSON.stringify(await B.p.evaluate(()=>{const o=window.__pp.OL;return{s:o.s,n:o.n,rs:o.room.st.s,h:o.room.st.h,g:o.room.st.g,ph:o.room.phase,fin:o.fin,over:o.over}})))
   ok(r.bad.length===0,'at every one of '+r.checks+' recaps/boundaries both phones show the same score, clock, down, distance, spot and opposite roles'+(r.bad.length?': '+r.bad.slice(0,5).join(' || '):''));
   ok(r.both===0,'the two phones were never in live play at the same time ('+r.both+')');
-  ok(r.allS>=20&&r.allBad.length===0,'v5.34: at EVERY state both phones looked at ('+r.allS+' states) the score, clock, spot, down, distance, half and possession match'+(r.allBad.length?': '+r.allBad.slice(0,4).join(' || '):''));
+  ok(r.allS>=20&&r.allBad.length===0,'v5.34: at EVERY state both phones looked at ('+r.allS+' states) the score, clock, spot, hash, down, distance, half and possession match'+(r.allBad.length?': '+r.allBad.slice(0,4).join(' || '):''));
   ok(r.sc>=1&&r.po>=3&&r.hf>=1,'v5.34: the game had a score ('+r.sc+'), possession changes ('+r.po+') and a second half ('+r.hf+' states after halftime)');
   ok(!(S.denied||[]).length,'the store refused nothing');   /* v5.34: olstub.js (v3.58) no longer mirrors the rules; rules.test.mjs checks those */
   /* v5.34: the store (olstub.js, rewritten in v3.58) logs [time, op, path] only, so the old write-counter and banner checks here had nothing to read; the per-state comparison above replaces them */

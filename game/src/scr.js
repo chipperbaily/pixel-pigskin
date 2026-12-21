@@ -108,4 +108,4 @@ function pbpWatch(){ /* left the game, or something else took over: remove the s
  e.addEventListener('click',x=>{if(x.target.closest&&x.target.closest('#pbGo')){pbpBtn();return}if(PBP.dn){PBP.dn=0;return}if(PBP.on&&PBP.fin)pbpGo()});
  document.addEventListener('keydown',x=>{if(!PBP.on)return;if(x.key==='Escape'||x.key==='Enter'||x.key===' '){x.preventDefault();x.stopImmediatePropagation();pbpBtn()}},true);
 })(); /* v2.21: no visibilitychange handler any more: a hidden page no longer goes on by itself, the report is still there when the player comes back */
-engOn('FINAL',d=>{try{cmFinal(d)}catch(e){endGameShow(d)}});   /* v4.16: the final whistle pull-out first (cm.js) */engOn('HALF',showHalfShow);engOn('ASK_DEFENSE',toAskShow);engOn('PLAY_RESULT',pbpOpen);
+engOn('FINAL',d=>{try{cmFinal(d)}catch(e){endGameShow(d)}});   /* v4.16: the final whistle pull-out first (cm.js) */engOn('HALF',showHalfShow);engOn('ASK_DEFENSE',toAskShow);engOn('PLAY_RESULT',pbpOpen);engOn('RECAP',olRecapEv);   /* v5.36: my play's recap goes to the online room (ol.js); offline nobody takes it */

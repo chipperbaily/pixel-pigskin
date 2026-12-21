@@ -53,7 +53,7 @@ function rcBuild(kind,x){
   }else{
    if(rn)o.dir=RC_WD[rcSide(rn.y)];
    if(kind==='tackle'||kind==='oob'||kind==='fumble'){const g=RC_GRP(p.tk);if(g)o.by=g}}
-  if(p.opt&&p.opt.done&&!OL.on)o.opt=(p.opt.keep?'K':'G')+(p.opt.crash?'C':'H');   /* v3.81 READ OPTION: the read (offline only: the room's recap keys are a fixed list) */
+  if(p.opt&&p.opt.done)o.opt=(p.opt.keep?'K':'G')+(p.opt.crash?'C':'H');   /* v3.81 READ OPTION: the read (v5.36: not sent online: ol.js keeps only the room's recap keys, OL_RCK) */
   G.recap=o;RC_SHOW=true
  }catch(e){G.recap=null;RC_SHOW=false}}
 function rcKick(k,l){
@@ -373,9 +373,9 @@ function simOppDrv(start,call){
  return out}
 function oppPossession(start){
  G.ro=0;G.sn=1;
- if(OL.on)return olHand(start); /* v1.99 PLAY A FRIEND: the other phone gets the ball */
  if(G.clock<=0){timeUp();return}
  if(halfDue())return showHalf(secondHalf);
+ if(OL.on)return olHand(start); /* v1.99 PLAY A FRIEND: the other phone gets the ball. v5.36 (#300 stage 2): below the time-up and halftime checks, so ol.js keeps no copy of them */
  if(toAskDef(start))return;   /* v3.60: trailing or tied late, with timeouts: use them on defense? */
  if(dcIsOn()){dcAsk(start);return} /* v1.83: CALL YOUR DEFENSE (setting ON) asks first, then oppDrive rolls the drive */
  oppDrive(start,null)}
@@ -437,12 +437,20 @@ function oppDrive(start,call){
   if(pk0)go();else parkRun(go)}}
 /* v3.90 stage 2: their drive's play-by-play screen is the PLAY_RESULT listener (scr.js, pbpOpen); the engine asks for it here and owns the mode change */
 function pbpShow(s,done){return engEmit('PLAY_RESULT',{s,done,begin:()=>{G.mode='pbp';updCtl()}})===true}
+/* v5.36 (#300 stage 2): ONE new series at spot x (own yards), used by startMyDrive, startOT and the online hand-off (ol.js olHand), so the three can't drift */
+function newSeries(x){G.los=x;G.down=1;G.fd=Math.min(100,x+10);G.bd=0;G.pat=false}
 function startMyDrive(x){
  G.rev=null;   /* v4.40 (bulletin #97): the last-call line only describes your last snap before their drive */
- G.ro=0;G.los=x;G.down=1;G.fd=Math.min(100,x+10);G.bd=0;formation();G.poss='me';
+ G.ro=0;newSeries(x);formation();G.poss='me';
  parkRun(()=>showBanner('YOUR BALL','OWN '+x,.9,setPresnap,null,true))} /* v2.20: the park shot, then the banner */
-function timeUp(){if(G.me===G.op&&!G.ot)startOT();else endGame()}
-function startOT(){if(OL.on&&olOT())return;G.ot=true;G.clock=60;G.los=25;G.down=1;G.fd=35;G.bd=0;G.rev=null;formation();showBanner('OVERTIME','SUDDEN DEATH: THE FIRST SCORE WINS. YOU GET THE BALL FIRST, AT YOUR 25.\n1:00 ON THE CLOCK. STILL TIED AFTER THAT: A TIE.',4,setPresnap,'#ffd400')}   /* v3.60: the real rules, said once */
+function timeUp(){if(G.me===G.op&&!G.ot)startOT(otToss());else endGame()}
+/* v5.36 (#300 stage 2): who gets the ball first in overtime. Offline: always you (v3.60). Online: a toss from the game's own random stream on the phone where time ran out;
+   the winner is the room state's po when the OT state is written (both phones then know it: engState's otf). */
+function otToss(){return OL.on?(grn()<.5?'me':'opp'):'me'}
+function startOT(first){G.ot=true;G.clock=60;G.otf=first==='opp'?'opp':'me';G.rev=null;G.ro=0;newSeries(25);
+ const R='\n1:00 ON THE CLOCK. STILL TIED AFTER THAT: A TIE.';
+ if(G.otf==='opp'){showBanner('OVERTIME','SUDDEN DEATH: THE FIRST SCORE WINS. '+G.opp.name+' GET THE BALL FIRST, AT THEIR 25.'+R,4,()=>oppPossession(25),'#ffd400');return}
+ formation();showBanner('OVERTIME','SUDDEN DEATH: THE FIRST SCORE WINS. YOU GET THE BALL FIRST, AT YOUR 25.'+R,4,setPresnap,'#ffd400')}   /* v3.60: the real rules, said once */
 
 /* ---------- kicks ---------- */
 /* v1.60: field goal / extra point formation: nine blockers on the line (five linemen, a tight end on each side), a holder and the kicker behind them; the defense stacks the line with two gunners and two deep men */

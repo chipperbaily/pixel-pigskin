@@ -1,5 +1,5 @@
 /* replay/analyze.js (Gameplay, #257): reads Pixel Pigskin replays (rpf.js format, fmt 'pp-replay' v1) and says what happened, play by play, then FLAGS oddities.
-   usage: node analyze.js <replay.json | folder> [...]      (a .json.gz works too)      env: QUIET=1 = flags only; JSON=1 = the result as JSON
+   usage: node analyze.js <replay.json | collected game | folder> [...]      (a .json.gz works too; #311: a gameRecs document or an admin export of them, z unpacked here)      env: QUIET=1 = flags only; JSON=1 = the result as JSON
    FLAGS (each has a test in test.js, from a hand-made replay that shows it):
      STUCK_INPUT    an input that outlives its play: steering (keys) still on at two snaps in a row, or a swipe / aim finger already down at the snap (the #231 bug)
      AIM_MISMATCH   the aim circle vs the landing spot more than AIM_TOL yd apart beyond the throw's scatter (the #229 bug)
@@ -16,8 +16,22 @@
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
 const T={AIM_TOL:1.5,CAM_N:3,OFF_Y:3,OFF_X:12,OVL_D:.25,OVL_N:10,PILE_R:2.5,TP_V:25,RT_D:3,RT_N:6,RT_T0:.4,RT_END:1.5};
 const yd=v=>v/10;
-function load(f){let b=fs.readFileSync(f);if(/\.gz$/.test(f))b=zlib.gunzipSync(b);const j=JSON.parse(b.toString('utf8'));
- if(j&&j.fmt==='pp-replay')return j;if(j&&j.replay&&j.replay.fmt==='pp-replay')return j.replay;throw new Error(f+': not a pp-replay file')}
+/* #311: COLLECTED GAMES. A file can be: a replay (.json / .json.gz); a gameRecs document {z, t, v, from, mode, snaps, flags, kb} whose z is base64 of the
+   gzipped replay; a list of such documents, or {docs:[...]} / {id: doc, ...} (an admin export); or a text file holding just the base64 z.
+   loadAll(f) returns every replay in the file, each with ._doc = the document's other keys and ._name = file (+ #id). load(f) = the first one. */
+function unz(s){const b=Buffer.from(String(s).trim(),'base64');let u;try{u=zlib.gunzipSync(b)}catch(e){throw new Error('z is not base64 of gzip')}return JSON.parse(u.toString('utf8'))}
+function asReplay(j,name){if(!j||typeof j!=='object')return null;
+ if(j.fmt==='pp-replay')return j;if(j.replay&&j.replay.fmt==='pp-replay')return j.replay;
+ if(typeof j.z==='string'){const r=unz(j.z);if(!r||r.fmt!=='pp-replay')throw new Error(name+': the document is an old REC recording (not pp-replay), read it on the admin page');
+  const d={};for(const k in j)if(k!=='z')d[k]=j[k];r._doc=d;return r}
+ return null}
+function loadAll(f){let b=fs.readFileSync(f);if(/\.gz$/.test(f))b=zlib.gunzipSync(b);const s=b.toString('utf8').trim(),out=[],base=path.basename(f);
+ if(!/^[\[{]/.test(s)){const r=unz(s);if(r.fmt!=='pp-replay')throw new Error(f+': not a pp-replay');r._name=base;return[r]}
+ const j=JSON.parse(s);const one=asReplay(j,base);if(one){one._name=base;return[one]}
+ const list=Array.isArray(j)?j.map((d,i)=>[i,d]):Array.isArray(j.docs)?j.docs.map((d,i)=>[d&&d.id||i,d&&d.data||d]):Object.entries(j);
+ for(const[id,d0] of list){const d=d0&&d0.data&&typeof d0.data==='object'&&!d0.fmt&&!d0.z?d0.data:d0;const r=asReplay(d,base+'#'+id);if(r){r._name=base+'#'+id;if(r._doc&&r._doc.id==null)r._doc.id=String(id);out.push(r)}}
+ if(!out.length)throw new Error(f+': no pp-replay in it (a replay, a gameRecs document, or a list of them)');return out}
+function load(f){return loadAll(f)[0]}
 const fx=v=>(Math.round(v*10)/10).toFixed(1);
 function clk(s,qLen){if(s==null)return'?';const q=qLen||90,qn=Math.max(1,Math.min(4,4-Math.floor((s-1e-6)/q))),left=s-(4-qn)*q,m=Math.floor(left/60),sec=Math.floor(left%60);return'Q'+qn+' '+m+':'+String(sec).padStart(2,'0')}
 function spot(los){return los==null?'?':los<50?'OWN '+Math.round(los):los>50?'OPP '+Math.round(100-los):'50'}
@@ -77,13 +91,24 @@ function analyze(g){const flags=[],lines=[],qLen=(g.plays[0]&&g.plays[0].h.qLen)
    if(!half&&!to&&!ot&&h.clock-prevEnd.clock>(prevEnd.ro||0)+.5)add('CLOCK',n,'the clock went up between plays ('+fx(prevEnd.clock)+' → '+fx(h.clock)+') with no timeout')}
   prevEnd=P.end?Object.assign({ot:h.ot},P.end):null});
  if(g.end&&g.end.over&&g.end.me===g.end.op)add('TIE',null,'the game ended tied '+g.end.me+'-'+g.end.op);
- return{id:g.id,app:g.app,src:g.src,plays:g.plays.length,end:g.end,lines,flags}}
+ return{id:g.id,app:g.app,src:g.src,plays:g.plays.length,end:g.end||(g.final?{me:g.final[0],op:g.final[1]}:null),lines,flags,col:collected(g)}}
+/* #311: what a collected game adds: the player's rating of the game, partial or finished, and the FEEDBACK marks (play.flag {why, at}; R.flags = play indexes) */
+const RATE=['not rated','TOO EASY','ABOUT RIGHT','TOO HARD'];
+function collected(g){const fb=[],idx=new Set(Array.isArray(g.flags)?g.flags.filter(n=>Number.isInteger(n)):[]);
+ g.plays.forEach((P,i)=>{if(P.flag||idx.has(i)){const f=P.flag||{};fb.push({play:i+1,why:f.why!=null?String(f.why):'',at:f.at!=null?f.at:null})}});
+ const has=g.rate!=null||g.done!=null||g.final!=null||fb.length||g._doc;if(!has)return null;
+ return{rate:g.rate==null?null:g.rate,rateTxt:g.rate==null?null:(RATE[g.rate]||String(g.rate)),done:g.done!==false,part:g.part==null?null:g.part,final:g.final||null,feedback:fb,doc:g._doc||null,name:g._name||null}}
 function report(r){const out=[];out.push('REPLAY '+r.id+'  v'+r.app+'  '+(r.src||'')+'  '+r.plays+' plays'+(r.end?'  final '+r.end.me+'-'+r.end.op:''));
+ const c=r.col;if(c){const d=c.doc||{},w=d.t?new Date(+d.t||d.t).toISOString().slice(0,16).replace('T',' '):'';
+  out.push('COLLECTED'+(c.name?' '+c.name:'')+(d.mode?'  mode '+d.mode:'')+(d.v?'  sent from v'+d.v:'')+(w?'  '+w+' UTC':'')+(d.from?'  from '+d.from:''));
+  out.push('  '+(c.done?'FINISHED':'PARTIAL'+(c.part!=null?' ('+c.part+' quarter'+(c.part===1?'':'s')+' played)':''))+'  RATED: '+(c.rateTxt||'not rated')+(c.final?'  score when sent '+c.final[0]+'-'+c.final[1]:''));
+  out.push(c.feedback.length?'  FEEDBACK ('+c.feedback.length+'):':'  FEEDBACK: none');for(const f of c.feedback)out.push('    play '+f.play+(f.at!=null?' at '+f.at:'')+': '+(f.why||'(no reason given)'))}
  if(!process.env.QUIET)out.push(...r.lines.map(l=>'  '+l));
  out.push(r.flags.length?'FLAGS ('+r.flags.length+'):':'FLAGS: none');for(const f of r.flags)out.push('  '+f.code+(f.play!=null?' play '+f.play:'')+': '+f.msg);return out.join('\n')}
-function files(a){const st=fs.statSync(a);return st.isDirectory()?fs.readdirSync(a).filter(f=>/\.json(\.gz)?$/.test(f)).sort().map(f=>path.join(a,f)):[a]}
-if(require.main===module){const args=process.argv.slice(2);if(!args.length){console.log('usage: node analyze.js <replay.json | folder> ...');process.exit(2)}
- const all=[];for(const a of args)for(const f of files(a)){const r=analyze(load(f));all.push(r);if(!process.env.JSON)console.log(report(r)+'\n')}
+function files(a){const st=fs.statSync(a);return st.isDirectory()?fs.readdirSync(a).filter(f=>/\.(json|txt|b64)(\.gz)?$/.test(f)).sort().map(f=>path.join(a,f)):[a]}
+if(require.main===module){const args=process.argv.slice(2);if(!args.length){console.log('usage: node analyze.js <replay.json | collected game (gameRecs doc / export) | folder> ...');process.exit(2)}
+ const all=[];for(const a of args)for(const f of files(a))for(const g of loadAll(f)){const r=analyze(g);all.push(r);if(!process.env.JSON)console.log(report(r)+'\n')}
  if(process.env.JSON)console.log(JSON.stringify(all,null,1));
+ const cs=all.filter(r=>r.col);if(cs.length>1&&!process.env.JSON){const rt=[0,0,0,0];cs.forEach(r=>rt[r.col.rate|0]++);console.log('COLLECTED: '+cs.length+' games ('+cs.filter(r=>!r.col.done).length+' partial); rated too easy '+rt[1]+', about right '+rt[2]+', too hard '+rt[3]+', not rated '+rt[0]+'; '+cs.reduce((s,r)=>s+r.col.feedback.length,0)+' FEEDBACK marks')}
  const n=all.reduce((s,r)=>s+r.flags.length,0);if(all.length>1&&!process.env.JSON)console.log('TOTAL: '+all.length+' games, '+all.reduce((s,r)=>s+r.plays,0)+' plays, '+n+' flags');}
-module.exports={analyze,load,report,T};
+module.exports={analyze,load,loadAll,report,collected,T};

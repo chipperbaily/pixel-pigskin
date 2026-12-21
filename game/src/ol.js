@@ -171,14 +171,21 @@ function olIn(d){
  const same=d.n===OL.n;OL.room=d;OL.n=d.n;if(same&&OL.routed)return;
  OL.routed=true;olRoute();olBarSync()}
 /* ----- the game state <-> the engine ----- */
+/* v5.36 (#300 stage 2): the room state is the engine's between-plays state (eng.js engState / engLoad) with the seats mapped: h / g = host / guest, po = who has the ball, fp = who had the
+   first possession, b = the ball's hash (new in v5.36, optional in the rules: an old phone's state without it loads as the middle). In overtime the first state written carries
+   the toss winner as po, so otf (who had the ball first) is taken from it when this phone enters overtime. */
 function olApply(st){
- const me=OL.seat,mh=me==='h';
- G.me=mh?st.h:st.g;G.op=mh?st.g:st.h;G.qs.me=(mh?st.qh:st.qg).slice(0,5);G.qs.op=(mh?st.qg:st.qh).slice(0,5);
- G.clock=st.q;G.los=st.l;G.down=st.d;G.fd=st.f;G.half=!!st.hf;G.ot=!!st.ot;G.pat=!!st.pt;G.first=st.fp===me?'me':'opp';G.poss=st.po===me?'me':'opp';OL.fp=st.fp}
-function olSt(po){const me=OL.seat,mh=me==='h',a=G.qs.me.slice(0,5),b=G.qs.op.slice(0,5);
- return{s:++OL.s,po,h:mh?G.me:G.op,g:mh?G.op:G.me,qh:mh?a:b,qg:mh?b:a,q:Math.round(G.clock*10)/10,l:Math.round(G.los),d:G.down,f:Math.round(G.fd),hf:G.half?1:0,ot:G.ot?1:0,pt:G.pat?1:0,fp:OL.fp}}
-/* the recap that rides in the room doc: the engine's tiny recap object plus the banner text. Firestore refuses undefined, so only real values go in. */
-function olRcPack(c,t,sub,col){const o={};for(const k in c){const v=c[k];if(typeof v==='number'?isFinite(v):typeof v==='string')o[k]=v}o.bt=String(t||'').slice(0,40);o.bs=String(sub||'').slice(0,90);if(olHex(col))o.bc=col;return o}
+ const me=OL.seat,mh=me==='h',was=!!G.ot;
+ engLoad({me:mh?st.h:st.g,op:mh?st.g:st.h,qme:mh?st.qh:st.qg,qop:mh?st.qg:st.qh,clock:st.q,los:st.l,down:st.d,fd:st.f,half:!!st.hf,ot:!!st.ot,pat:!!st.pt,
+  first:st.fp===me?'me':'opp',poss:st.po===me?'me':'opp',bd:st.b,otf:st.ot?(was&&G.otf?G.otf:st.po===me?'me':'opp'):null});OL.fp=st.fp}
+function olSt(po){const e=engState(),mh=OL.seat==='h';
+ return{s:++OL.s,po,h:mh?e.me:e.op,g:mh?e.op:e.me,qh:mh?e.qme:e.qop,qg:mh?e.qop:e.qme,q:e.clock,l:e.los,d:e.down,f:e.fd,hf:e.half?1:0,ot:e.ot?1:0,pt:e.pat?1:0,fp:OL.fp,b:e.bd}}
+/* the recap that rides in the room doc: the engine's RECAP event (showBanner, right after a play of mine: G.recap + the banner's title, sub and color). The room's recap keys are a
+   fixed short list (rules rcOK), so only real numbers and strings go in, and offline-only lines stay out. Firestore refuses undefined. v5.36: an engine event, not a call from showBanner. */
+const OL_RCK=['k','kind','play','def','look','gain','tgt','route','side','air','yac','by','why','ttt','dir','ret','dist','ok'];   /* the rules' rcOK list (firestore.rules), minus s / bt / bs / bc */
+function olRecapEv(d){if(!OL.on||OL.force||!d||!d.rc)return false;const c=d.rc,o={};
+ for(const k of OL_RCK){const v=c[k];if(typeof v==='number'?isFinite(v):typeof v==='string')o[k]=typeof v==='string'?v.slice(0,48):v}o.bt=String(d.t||'').slice(0,40);o.bs=String(d.sub||'').slice(0,90);if(olHex(d.col))o.bc=d.col;
+ OL.rcPend=o;return true}
 function olRcOut(s){const p=OL.rcPend;OL.rcPend=null;return p?Object.assign({s},p):null}
 function olJob(phase,st){
  const up={phase,st},rc=olRcOut(st.s);if(rc)up.rc=rc;up['seats.'+OL.seat+'.t']=Date.now();OL.rcSeen=Math.max(OL.rcSeen,st.s);OL.hbAt=Date.now();lkSt(phase,st,rc); /* t2: the same state goes over the link at the same moment (the room write is queued as before) */
@@ -237,18 +244,13 @@ function olRecap(rc,d){
 /* ----- boundaries written by the phone that has the ball ----- */
 function olSnap(){ /* a pre-snap is due on my side: write the state, then wait for the pick. t2: with the link up I do not wait on a text screen: I go to the field at once (olEarly). */
  const st=olSt(OL.seat);G.mode='olwait';G.poss='me';updCtl();olSend(olJob('pick',st));const key='pick:'+st.s+'o';if(!(lkUp()&&olEarly(st,key)))olWaitView(key,st)}
-function olHand(start){ /* the engine says the other team gets the ball (oppPossession): the roles swap and I become the defense */
- if(G.clock<=0){timeUp();return}
- if(halfDue())return showHalf(secondHalf);
- G.bd=0;const st=olSt(olO());st.l=Math.round(start);st.d=1;st.f=Math.min(100,st.l+10);st.pt=0;
- G.los=st.l;G.down=1;G.fd=st.f;G.pat=false;G.mode='olwait';G.poss='opp';updCtl();olSend(olJob('pick',st));olPickView('pick:'+st.s+'d',st)}
+function olHand(start){ /* the engine says the other team gets the ball (oppPossession, after its own time-up and halftime checks): the roles swap and I become the defense.
+   v5.36: the new series is the engine's (p3.js newSeries); this only writes the state and shows the pick view. */
+ newSeries(Math.round(start));G.mode='olwait';G.poss='opp';updCtl();const st=olSt(olO());olSend(olJob('pick',st));olPickView('pick:'+st.s+'d',st)}
 function olPat(){olSend(olJob('pat',olSt(OL.seat)))}
 function olHalfW(){olSend(olJob('half',olSt(OL.seat)))}
 function olEnd(){if(OL.over)return;OL.over=true;G.mode='over';updCtl();const st=olSt(OL.seat);OL.room=Object.assign({},OL.room,{phase:'over',st}); /* the final screen shows the state I am writing, not the last one I received */
  olSend(olJob('over',st));olFin()}
-function olOT(){ /* overtime: the engine gives the ball to me; online a coin flip decides */
- if(Math.random()<.5)return false;
- G.ot=true;G.clock=60;showBanner('OVERTIME!','SUDDEN DEATH - '+G.opp.name+' GET THE BALL',2.4,()=>oppPossession(25),'#ffd400');return true}
 /* the defense phone's pick (the v1.83 pick screen; AUTO = the game picks) */
 function olPicked(){
  if(!DC.on)return;DC.on=false;const sel=DC.sel,vm=/^pick:(\d+)d$/.exec(OL.vk||''),s=vm?+vm[1]:OL.room.st.s,d0=sel==='auto'?dcAutoPick():String(sel).slice(0,8),d=slEnc(d0,DC.sl|0);DC.sl=0;   /* v3.76: the slant goes with the call */   /* v3.59: the AUTO pick shown on the screen (drawn when it opened), also when the 30 s timer runs out */ /* t3: AUTO is decided on this phone (a weighted random scheme), so the pick is always a real scheme and this phone can show it */

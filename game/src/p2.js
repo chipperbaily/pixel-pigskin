@@ -55,7 +55,8 @@ function updCtl(){ /* v2.06: the old button row is gone; what is left is the wor
  if(pre){CBS=FLIP?'r':'l';try{if(GMD&&!cbClear(CBS)&&cbClear(CBS==='r'?'l':'r'))CBS=CBS==='r'?'l':'r'}catch(e){}}   /* v3.59: never over a player's starting spot: the other bottom corner when this one is taken */try{if(OL.on)olBarSync()}catch(e){}} /* the corner button goes behind the ball: the offense drives left (FLIP) = lower right; chosen here, at the pre-snap, so it never moves during a play */
 let BN_PRE=0; /* v1.60: seconds to wait before a banner is shown, so a tackle or sack can be seen first */
 function showBanner(t,sub,secs,fn,col,tc){G.mode='banner';
- let dl=null,bnx=false;if(RC_SHOW){RC_SHOW=false;if(G.recap&&OL.on&&!OL.force){OL.rcPend=olRcPack(G.recap,t,sub,col);bnx=true}if(G.recap&&(dtIsOn()||OL.force)){OL.force=false;dl=rcLines(G.recap);if(dl.length)secs+=Math.min(1.5,.5*dl.length);else dl=null}} /* v1.98 PLAY RECAP: detail lines under the usual banner, only with PLAY DETAIL ON; up to 1.5 s more */
+ let dl=null,bnx=false;if(RC_SHOW){RC_SHOW=false;if(G.recap&&engEmit('RECAP',{rc:G.recap,t,sub,col})===true)bnx=true;   /* v5.36: online (ol.js olRecapEv) packs it for the room */
+ if(G.recap&&(dtIsOn()||OL.force)){OL.force=false;dl=rcLines(G.recap);if(dl.length)secs+=Math.min(1.5,.5*dl.length);else dl=null}} /* v1.98 PLAY RECAP: detail lines under the usual banner, only with PLAY DETAIL ON; up to 1.5 s more */
  G.bn={t,sub,left:secs,fn,col,pre:BN_PRE,dl,tc:!!tc,a:0};BN_PRE=0;updCtl();if(bnx)lkBN(G.bn);engEmit('BANNER',{t,tc:!!tc})}   /* v4.45: BANNER event (mq.js holds the top area) */ /* t2: the watching phone gets the same banner at the same moment */
 
 /* ---------- snap ---------- */

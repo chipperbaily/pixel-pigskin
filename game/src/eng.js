@@ -47,3 +47,16 @@ const WXG={g:null,r:false,n:0,tint:''};
 function wxRoll(seed){let h=Math.imul((seed|0)^0x9e3779b9,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return(h>>>0)%4===0}
 function wxRain(){const m=flWxGet();if(m===0||m===3||!G)return false;   /* v4.22: SNOW (3) is looks only: no wind change */if(m===1)return true;
  if(WXG.g!==G){WXG.g=G;WXG.r=wxRoll(typeof G.rs==='number'?(G.rs^0x5bd1e995):(Date.now()^Math.imul(++WXG.n,2654435761))|0)}   /* v3.93: from the game's stream when it has one (a seed replays the weather too), else the clock */return WXG.r}
+/* v5.36 (#300 stage 2, Gameplay's review #313: claude/pixel-pigskin-online-stage2-review.md): THE BETWEEN-PLAYS STATE, one export and one import.
+   engState() = the game between snaps from THIS phone's side (me / op, first and poss 'me'|'opp'); engLoad(st) puts one back.
+   Online (ol.js olSt / olApply) maps it to the room's seats h / g; save/resume, tests and bots can use the same pair with no seat idea.
+   engLoad has NO side effects: it sets fields only (no formation, banner, event or sound) and clamps what it reads, so an old copy loads (missing bd = 0, missing otf = none).
+   Clock to 0.1 s and spots to whole yards, so two phones agree to the digit. bd = the hash the next snap starts from (v3.06); otf = who had the ball first in overtime.
+   LEFT OUT ON PURPOSE (do not add): timeouts (off online), the run-off G.ro / G.roP (offline only), wind, onside kicks, G.rev (the last-call line). The box stats stay on each phone. */
+function engState(){const r=Math.round;return{me:G.me,op:G.op,qme:G.qs.me.slice(0,5),qop:G.qs.op.slice(0,5),clock:r(G.clock*10)/10,los:r(G.los),down:G.down,fd:r(G.fd),
+ half:!!G.half,ot:!!G.ot,pat:!!G.pat,first:G.first==='opp'?'opp':'me',poss:G.poss==='opp'?'opp':'me',bd:isFinite(+G.bd)?clamp(Math.round(+G.bd*2)/2,-6,6):0,otf:G.ot&&(G.otf==='me'||G.otf==='opp')?G.otf:null}}
+function engLoad(st){if(!G||!st||typeof st!=='object')return false;
+ const n=(v,a,b,d)=>v!==null&&v!==''&&isFinite(+v)?clamp(+v,a,b):d,f5=q=>{const a=Array.isArray(q)?q.slice(0,5):[];while(a.length<5)a.push(0);return a.map(x=>n(x,0,200,0)|0)},side=v=>v==='opp'?'opp':'me';
+ G.me=n(st.me,0,200,0)|0;G.op=n(st.op,0,200,0)|0;G.qs.me=f5(st.qme);G.qs.op=f5(st.qop);
+ G.clock=n(st.clock,0,600,0);G.los=n(st.los,-5,110,25);G.down=n(st.down,1,4,1)|0;G.fd=n(st.fd,-5,120,35);
+ G.half=!!st.half;G.ot=!!st.ot;G.pat=!!st.pat;G.first=side(st.first);G.poss=side(st.poss);G.bd=n(st.bd,-6,6,0);G.otf=G.ot&&(st.otf==='me'||st.otf==='opp')?st.otf:null;return true}

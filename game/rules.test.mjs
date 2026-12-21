@@ -597,6 +597,17 @@ test('rooms (unchanged): create, get, guest joins once, no list, no delete, bad 
   const carol = env.authenticatedContext('carol').firestore();
   await assertFails(updateDoc(doc(carol, 'rooms', '48213'), { n: 2, 'teams.g': idn('THIRD'), 'seats.g': { u: 'carol', t: 3 } }));   // seat taken
 });
+test('rooms st (v5.36): the state may carry b, the ball\'s hash (-6..6); without b as before; out of range or a text refused', async () => {
+  const st = (o = {}) => ({ s: 1, po: 'h', h: 0, g: 0, qh: [0, 0, 0, 0, 0], qg: [0, 0, 0, 0, 0], q: 360, l: 25, d: 1, f: 35, hf: 0, ot: 0, pt: 0, fp: 'h', ...o });
+  await assertSucceeds(setDoc(doc(alice(), 'rooms', '51234'), roomDoc('alice')));
+  await assertSucceeds(updateDoc(doc(bob(), 'rooms', '51234'), { n: 1, 'teams.g': idn('AWAY'), 'seats.g': { u: 'bob', t: 2 } }));
+  await assertSucceeds(updateDoc(doc(alice(), 'rooms', '51234'), { n: 2, phase: 'pick', st: st(), 'seats.h': { u: 'alice', t: 3 } }));                 // an older phone: no b
+  await assertSucceeds(updateDoc(doc(alice(), 'rooms', '51234'), { n: 3, phase: 'pick', st: st({ s: 2, b: -2.5 }), 'seats.h': { u: 'alice', t: 4 } }));
+  await assertFails(updateDoc(doc(alice(), 'rooms', '51234'), { n: 4, phase: 'pick', st: st({ s: 3, b: 7 }), 'seats.h': { u: 'alice', t: 5 } }));      // off the field
+  await assertFails(updateDoc(doc(alice(), 'rooms', '51234'), { n: 4, phase: 'pick', st: st({ s: 3, b: 'L' }), 'seats.h': { u: 'alice', t: 5 } }));    // not a number
+  await assertFails(updateDoc(doc(alice(), 'rooms', '51234'), { n: 4, phase: 'pick', st: st({ s: 3, x: 1 }), 'seats.h': { u: 'alice', t: 5 } }));     // still no other new key
+  await assertSucceeds(updateDoc(doc(bob(), 'rooms', '51234'), { n: 4, phase: 'pick', st: st({ s: 3, po: 'g', b: 6 }), 'seats.g': { u: 'bob', t: 6 } }));
+});
 test('rtclink (unchanged): host creates, one guest answers once, host cannot answer, bad code refused', async () => {
   const link = (o = {}) => ({ schema: 1, created: Date.now(), host: 'alice', offer: 'sdp-offer', guest: null, answer: null, ...o });
   await assertSucceeds(setDoc(doc(alice(), 'rtclink', '48213'), link()));

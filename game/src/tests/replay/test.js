@@ -44,4 +44,22 @@ if(process.env.ENGINEJS){const {recGame}=require('./rec.js');const g=recGame(3,5
  ok(P&&P.ev.find(r=>r[1]==='THROW')[2].land&&P.ev.find(r=>r[1]==='SNAP'),'events with play time: SNAP, THROW with the landing spot');
  ok(per<30000,'size: '+(per/1024).toFixed(1)+' KB a play as JSON, '+(zl/1024).toFixed(0)+' KB gzipped for the game');
  const r=analyze(g);ok(r.lines.length===g.plays.length,'the analyzer reads it ('+r.flags.length+' flags)')}
+/* #311: collected games (gameRecs: z = base64 of the gzipped replay; rate, done/part, final, FEEDBACK flags) */
+{const fs=require('fs'),os=require('os'),zl=require('zlib'),path=require('path'),{loadAll,report}=require('./analyze.js');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'col-')),put=(n,s)=>{const f=path.join(dir,n);fs.writeFileSync(f,s);return f};
+ const g=game([null,null,null]);g.rate=3;g.done=false;g.part=2;g.final=[7,3];g.flags=[0];g.plays[0].flag={why:'BAD TACKLE',at:1.2};
+ const z=zl.gzipSync(JSON.stringify(g)).toString('base64'),doc={z,t:1797860000000,v:'5.33',from:'a@b.c',mode:'quick',snaps:3,flags:1,kb:4};
+ const [r1]=loadAll(put('one.json',JSON.stringify(doc)));const a1=analyze(r1),t1=report(a1);
+ ok(a1.col&&a1.col.rate===3&&!a1.col.done&&a1.col.part===2&&a1.col.feedback.length===1,'collected doc: unpacked, rate 3, partial after 2 quarters, 1 FEEDBACK mark');
+ ok(/RATED: TOO HARD/.test(t1)&&/PARTIAL \(2 quarters played\)/.test(t1)&&/play 1 at 1.2: BAD TACKLE/.test(t1)&&/sent from v5.33/.test(t1),'collected doc: the report shows rating, partial, feedback and version');
+ ok(a1.plays===3&&a1.end&&a1.end.me===7,'collected doc: a partial game uses its final score');
+ const g2=game([null]);g2.rate=2;g2.done=true;const d2={z:zl.gzipSync(JSON.stringify(g2)).toString('base64'),mode:'ranked'};
+ ok(loadAll(put('list.json',JSON.stringify([doc,d2]))).length===2,'an export as a list: 2 games');
+ ok(loadAll(put('docs.json',JSON.stringify({docs:[{id:'abc',data:doc},{id:'def',data:d2}]}))).map(r=>r._doc.id).join()==='abc,def','an export as {docs:[{id,data}]}: ids kept');
+ ok(loadAll(put('map.json',JSON.stringify({abc:doc,def:d2}))).length===2,'an export as {id: doc}: 2 games');
+ ok(loadAll(put('z.txt',z))[0].rate===3,'a text file holding just the base64 z');
+ let msg='';try{loadAll(put('old.json',JSON.stringify({z:zl.gzipSync(JSON.stringify({fmt:1,snaps:[]})).toString('base64')})))}catch(e){msg=e.message}
+ ok(/old REC/.test(msg),'an old REC document is named as such ('+msg+')');
+ const a3=analyze(game([null]));ok(a3.col===null&&!/COLLECTED/.test(report(a3)),'a plain replay shows no COLLECTED block');
+ fs.rmSync(dir,{recursive:true,force:true})}
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0);
