@@ -14,7 +14,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
    if(sx!=null){tap();o.held=G.mode;await W(600);tap();o.after=G.mode}else o.held=o.after='nosx';
    for(let i=0;i<400&&G.mode!=='presnap';i++)pp.update(.1);await W(300);
    /* 2: PLAYS sheet open: MOTION / CHECK / last-call pills hidden */
-   G.rev={n:'COVER 2',d:1};document.getElementById('gpl').classList.add('on');await W(50);o.hud=['bMot','bChk','hstrip'].map(id=>getComputedStyle(document.getElementById(id)).display);document.getElementById('gpl').classList.remove('on');
+   G.rev={n:'COVER 2',d:1};pp.gpOpen();await W(120);   /* v5.37 (#310): the real CALL A PLAY sheet (ctl.js reads GPL.on, not the class) */o.hud=['bMot','bChk','hstrip'].map(id=>{const c=getComputedStyle(document.getElementById(id));return c.display==='none'||c.visibility==='hidden'?'none':c.display});   /* v5.37 (#310): ctl.js keeps some in place hidden (visibility) since v4.86 */pp.gpClose();
    /* 5 */o.qb=pp.plTitle?pp.plTitle('QB SNEAK')+'|'+pp.plTitle('2TE MESH'):'';
    /* 10 */pp.doTimeout&&pp.doTimeout();await W(100);o.to=(document.getElementById('saveNote')||{}).textContent||'';
    /* 19 */pp.pzOpen&&pp.pzOpen();await W(100);o.menu=getComputedStyle(document.getElementById('bMenu')).display;pp.pzClose&&pp.pzClose();

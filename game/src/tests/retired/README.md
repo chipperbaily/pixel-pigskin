@@ -46,4 +46,5 @@ lagspd  timing against a fixed baseline in this container: failed its first run 
 v333  v5.33 (#304): the old game recorder (RECORD NEXT GAME, REC format) is gone; every game is recorded in the replay format (rpf.js). Covered by v533.
 v334  v5.33 (#304): FLAG A PLAY in the old REC format; FEEDBACK now marks the play in the replay (v533 6).
 v334b v5.33 (#304): the FEEDBACK button with the old recorder; v533 covers it on the replay.
-v336  v5.33 (#304): SEND RECORDING (the old REC format); PLAY DATA and SEND THIS GAME send the replay (v533, walkpack online.py round trip).
+v333  v5.33 (#304): SEND RECORDING (the old REC format); PLAY DATA and SEND THIS GAME send the replay (v533, walkpack online.py round trip).
+sit   v5.37 (#310): v4.33 situation presets: the developer form under KICK OFF moved (SETTINGS > DEVELOPER) and the late-half timeout question was rescaled with the quarter in v4.42 (same reason as v360); situations are covered by scens.

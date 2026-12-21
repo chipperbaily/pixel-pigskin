@@ -19,7 +19,7 @@ for(const[def,want]of[['COVER 2','2'],['TAMPA 2','2'],['COVER 3','1']]){
  const sides=[1,-1].map(s=>a.st.map((x,j)=>({j,d:(x.y0-mid)*s})).filter(o=>o.d>0&&o.j!==3).sort((p,q)=>q.d-p.d)[0]).filter(Boolean).map(o=>o.j);
  ok(sides.every(j=>!a.ret[j].chkBr)&&!a.ret[3].chkBr,def+': the widest receivers ('+sides+') and the RB never check')}
 for(const pn of['DOUBLE POST','DAGGER','LEVELS','MAX POST DIG','2TE POSTS','CORNER POST','EMPTY DIG']){const a=run('COVER 3',pn),b=run('COVER 2',pn),dg=a.ret.filter(r=>r.chkBr==='1post'),st=b.ret.filter(r=>r.chkBr==='2post');console.log('     '+pn+': vs C3 '+a.ret.map(r=>r.chkBr||'-')+' / vs C2 '+b.ret.map(r=>r.chkBr||'-'));if(dg.length||st.length)ok(dg.every(r=>r.route==='in')&&st.every(r=>r.route==='post'),pn+': a checking post becomes a dig (in) vs one high, stays a post vs two high')}
-{const a=run('COVER 2','SLANTS');ok(!a.ret.some(r=>r.chkBr),'SLANTS (not a deep concept): nobody checks')}
+{const a=run('COVER 2','SPLIT SLANTS');ok(a.G.plUsed&&a.G.plUsed.name==='SPLIT SLANTS'&&!a.ret.some(r=>r.chkBr),'SPLIT SLANTS (not a deep concept): nobody checks')}   /* v5.37 (#310): SLANTS is SPLIT SLANTS since the library grew; with no match the call fell to a vertical play */
 if(fs.existsSync(OLD)){const off=T.replace('const CHK_ON=true','const CHK_ON=false');const g=(t,seed)=>{const E=load(t);E.newGame({});E.G().rs=seed;let n=0;while(E.G().mode!=='over'&&n++<40000){E.bot(()=>.4);E.step(.033)}const G=E.G();return[G.me,G.op,n].join(',')};
  for(const sd of[8,21]){const x=g(off,sd),y=g(fs.readFileSync(OLD,'utf8'),sd);ok(x===y,'CHK_ON false = the old engine, seed '+sd+' ('+x+' / '+y+')')}}
 console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)

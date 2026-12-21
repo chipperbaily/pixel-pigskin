@@ -1,4 +1,4 @@
-/* v4.80 (#184): two QUICK GAMEs in one session. HOME > QUICK GAME > MENU > LEAVE GAME > LEAVE > KICK OFF: the second game still has PLAY CALL and CHECK,
+/* v4.80 (#184): two QUICK GAMEs in one session. v5.37 (#310): HOME says QUICK PLAY now. HOME > QUICK GAME > MENU > LEAVE GAME > LEAVE > KICK OFF: the second game still has PLAY CALL and CHECK,
    the pause sheet is closed and nothing is left marked open. */
 const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.html';let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const c=await b.newContext({viewport:{width:844,height:390}});
@@ -12,6 +12,6 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
  await p.click('#bMenu');await p.click('#gpz [data-pz=leave]');await p.click('[data-xp=yes]');await p.waitForTimeout(400);
  const left=await p.evaluate(()=>({gpz:document.getElementById('gpz').classList.contains('on'),xp:!!document.querySelector('#xp.on'),body:document.body.className}));
  ok(!left.gpz&&!left.xp&&!/pzon|hpon|rplon/.test(left.body),'2: leaving closes the pause sheet and the confirm '+JSON.stringify(left));
- const ko=await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/KICK OFF|QUICK GAME/.test(b.textContent));if(b){b.click();return b.textContent.trim()}return ''});ok(!!ko,'3: a second game starts ('+ko+')');
+ const ko=await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/KICK OFF|QUICK GAME|QUICK PLAY|PLAY NOW/.test(b.textContent));if(b){b.click();return b.textContent.trim()}return ''});ok(!!ko,'3: a second game starts ('+ko+')');
  ok(await toSnap(),'3: game 2 reaches its first snap');const h2=await hud();ok(h2.play!=='none'&&h2.chk!=='none'&&!h2.open,'4: PLAY CALL and CHECK show in game 2, nothing marked open '+JSON.stringify(h2));
  ok(errs.length===0,'5: no page errors '+errs.join('|'));await b.close();console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)})();

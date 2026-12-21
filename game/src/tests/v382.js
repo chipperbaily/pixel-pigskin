@@ -8,7 +8,7 @@ const txt=e=>e?e.textContent.replace(/\s+/g,' ').trim():'';
  const app=sdk.A.initializeApp({},'A'),db=sdk.X.getFirestore(app),raw=pp.LNC.makeSdkAdapter(sdk.X,db),uid=sdk.currentUser().uid;
  let failAt=0,batches=0;const ad=Object.assign({},raw,{batch:async ops=>{batches++;if(failAt&&batches===failAt)throw{code:'unavailable',message:'test: the connection dropped'};return raw.batch(ops)}});
  pp.LN.test={ad,uid,email:GOOGLE_A.email};
- check('0: the game stamps its version on league writes ('+pp.LNC.ENV.av+')',/^(3\.(8[2-9]|9\d)|4\.\d\d)/.test(pp.LNC.ENV.av));
+ check('0: the game stamps its version on league writes ('+pp.LNC.ENV.av+')',(/^\d+\.\d\d$/.test(pp.LNC.ENV.av)&&parseFloat(pp.LNC.ENV.av)>=3.82)   /* v5.37 (#310): any version from 3.82 on (the old pin stopped at 4.99) */);
  const S=()=>pp.S();
  const newLeague=(nm,pl)=>{pp.HOME.qk=false;pp.HOME.lk='8';pp.HOME.pl=pl||'STD';pp.HOME.sv=false;pp.openMenu();pp.HOME.tab='new';pp.renderHome();pp.HOME.nm=nm;pp.hmStart();if(S().std)S().kp='all'};
  const simWeeks=n=>{for(let i=0;i<n&&S().phase==='reg';i++)pp.lgSimMine()};

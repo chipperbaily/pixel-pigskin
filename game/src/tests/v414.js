@@ -6,14 +6,14 @@ const fs=require('fs'),{chromium}=require('playwright');let fails=0,n=0;const ok
 (async()=>{
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
  for(const [w,h] of [[844,390],[390,844],[1180,820]]){
- const c=await b.newContext({viewport:{width:w,height:h},acceptDownloads:true});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.hl','0')});
+ const c=await b.newContext({viewport:{width:w,height:h},acceptDownloads:true});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.hl','0');let k=7;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296}});   /* v5.37 (#310): seeded, so a turnover can't take the ball away mid-check */
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.waitForTimeout(500);
  const tag=w+'x'+h;
- const r=await p.evaluate(async()=>{const pp=window.__pp,o={};pp.newFranchise('RP',0);pp.openExh();document.querySelector('[data-ex="go"]').click();
+ const r=await p.evaluate(async()=>{const pp=window.__pp,o={};window.__rplVis=()=>{const e=document.getElementById('bRpl');return !e.hasAttribute('data-ctl-off')&&!e.classList.contains('hide')};   /* v5.37 (#310): ctl.js hides the chip with data-ctl-off since v4.86, not the hide class */pp.newFranchise('RP',0);pp.openExh();document.querySelector('[data-ex="go"]').click();
   let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2);await new Promise(r=>setTimeout(r,100));const G=pp.G();
-  o.chip0=!document.getElementById('bRpl').classList.contains('hide');
+  o.chip0=window.__rplVis();
   const play=async(kind)=>{pp.INP.snap(kind);let t=0;while(G.mode==='live'&&t<14){pp.update(.033);t+=.033;if(kind==='pass'&&G.play&&G.play.phase==='back'&&t>1.3){try{pp.INP.throw(G.recs[0])}catch(e){}}}
-   let k=0;while(G.mode!=='presnap'&&G.mode!=='over'&&k++<3000)pp.update(.2);await new Promise(r=>setTimeout(r,80));const L=pp.HLlast();return{cap:L&&L.cap,fr:L?L.fr.length:0,chip:!document.getElementById('bRpl').classList.contains('hide'),mode:G.mode}};
+   let k=0;while(G.mode!=='presnap'&&G.mode!=='over'&&k++<3000)pp.update(.2);await new Promise(r=>setTimeout(r,80));const L=pp.HLlast();return{cap:L&&L.cap,fr:L?L.fr.length:0,chip:window.__rplVis(),mode:G.mode}};
   o.pass=await play('pass');o.run=await play('run');
   /* the viewer */
   const pre={los:G.los,down:G.down,mode:G.mode,clock:G.clock};

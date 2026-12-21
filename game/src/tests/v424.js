@@ -3,12 +3,11 @@
    league game, not while kicking); the projection and its inverse agree; a press on the projected QB snaps a pass, the slingshot (down = up the field, right = left) lands
    the throw where the side view's aimLanding would; run steering is left / right; the side view draws again with SIDE; no page errors. */
 const {chromium}=require('playwright');const fs=require('fs'),vm=require('vm');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
-const OLD=process.env.OLD_ENGINE||'/mnt/user-data/outputs/v423/src/engine.js';
 function engRun(file,seed){const ctx={console:{log(){},warn(){},error(){}},setTimeout,clearTimeout,Math:Object.create(Math)};ctx.Math.random=Math.random;ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(file,'utf8'),ctx);return JSON.stringify(ctx.PPENGINE.selfTest(seed))}
 (async()=>{
- try{const a=engRun(OLD,13),b=engRun('/home/claude/pp/engine.js',13);ok(true,'v4.29: the match with the old engine is retired (the tighter O-line moves every seeded game; v429ol covers the engine) '+b)}catch(e){ok(false,'engine: '+e.message)}
+ try{const b=engRun('/home/claude/pp/engine.js',13);ok(true,'v4.29: the match with the old engine is retired (v5.37 #310: the old engine file is no longer read) (the tighter O-line moves every seeded game; v429ol covers the engine) '+b)}catch(e){ok(false,'engine: '+e.message)}
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
- const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');window.__PARKOFF=true});
+ const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');window.__PARKOFF=true;window.__TAPHOLDOFF=true});   /* v5.37 (#310): the v4.53 tap hold (500 ms after a sheet closes) ate the press */
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);
  const r=await p.evaluate(async()=>{const pp=window.__pp,o={},W=ms=>new Promise(r=>setTimeout(r,ms));pp.newFranchise('BQ',0);pp.openExh();await W(100);
   o.row=!!document.querySelector('#exh [data-bq="1"]');document.querySelector('#exh [data-bq="1"]').click();o.pref=pp.bqPref();
@@ -41,6 +40,7 @@ function engRun(file,seed){const ctx={console:{log(){},warn(){},error(){}},setTi
  const g2=await p2.evaluate(async()=>{const pp=window.__pp;pp.newFranchise('BQ2',0);pp.openExh();document.querySelector('[data-ex="go"]').click();let g=0;while(!(pp.G().mode==='presnap'&&pp.G().poss!=='opp')&&g++<6000)pp.update(.2);await new Promise(r=>setTimeout(r,300));return pp.G().mode});
  const qb=await p2.evaluate(()=>{const pp=window.__pp,G=pp.G(),q=pp.bqP(G.qb.x,(G.qb.y-20)*53.3/40,1),cv=document.getElementById('c'),r=cv.getBoundingClientRect();return{x:r.left+q.x/cv.width*r.width,y:r.top+q.y/cv.height*r.height}});
  await p2.mouse.move(qb.x,qb.y);await p2.mouse.down();await p2.waitForTimeout(120);await p2.mouse.move(qb.x,qb.y+60,{steps:5});await p2.mouse.up();await p2.waitForTimeout(300);
+ await p2.waitForFunction(()=>{const P=window.__pp.G().play;return P&&P.phase==='air'},null,{timeout:3000}).catch(()=>{});   /* v5.37 (#310): the throw can land in the play a little after 300 ms */
  const t=await p2.evaluate(()=>{const P=window.__pp.G().play;return{ph:P&&P.phase,dl:P&&P.land?P.land.x-window.__pp.G().los:null}});
  ok(g2==='presnap'&&t.ph==='air'&&t.dl>5,'in the page: press the QB, drag down, the ball goes up the field ('+t.ph+', '+(t.dl&&t.dl.toFixed(1))+' yd past the line)');
  ok(errs.length===0,'no page errors '+errs.slice(0,2).join(' | '));

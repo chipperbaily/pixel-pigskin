@@ -11,7 +11,8 @@ const NEW='file:///home/claude/pp/index.html',OLD=process.env.OLD?'file://'+proc
   await p.addInitScript(()=>{try{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard')}catch(e){}});
   await p.goto(url||NEW);await p.waitForFunction(()=>window.__pp);await sleep(250);return{p,ctx,errs}};
  const click=(p,t)=>p.evaluate(t=>{const e=[...document.querySelectorAll('#nav button,#app button')].find(x=>x.textContent.trim()===t&&x.getBoundingClientRect().width);if(e)e.click();return!!e},t);
- const league=async p=>{await p.evaluate(()=>window.__pp.ttlShow(true));await sleep(150);await click(p,'NEW LEAGUE');await sleep(350);await click(p,'START LEAGUE');await sleep(2500)};
+ const nlOpen=async p=>{if(await click(p,'NEW LEAGUE'))return;await click(p,'LEAGUES');await sleep(300);await click(p,'NEW LEAGUE')};   /* v5.37 (#310): NEW LEAGUE is behind LEAGUES on HOME since v4.58 */
+ const league=async p=>{await p.evaluate(()=>window.__pp.ttlShow(true));await sleep(150);await nlOpen(p);await sleep(350);await click(p,'START LEAGUE');await sleep(2500)};
  /* every visible clickable element and the score/clock text: its box */
  const boxes=p=>p.evaluate(()=>{const vis=e=>{const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;const s=getComputedStyle(e);if(s.visibility==='hidden'||s.display==='none'||+s.opacity===0)return false;
    const x=Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)),y=Math.min(innerHeight-1,Math.max(0,r.top+r.height/2)),t=document.elementFromPoint(x,y);return!!t&&(t===e||e.contains(t)||t.contains(e))};

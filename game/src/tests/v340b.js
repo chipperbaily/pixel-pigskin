@@ -7,7 +7,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  ok(/APP_VERSION="(?:[4-9]\.\d\d|3\.(?:4\d|[5-9]\d))"/.test(html)&&/pp-v1(1\d|[2-9]\d)/.test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.40 or newer');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const page=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w||844,height:h||390},hasTouch:true,isMobile:true}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e)));
-  await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.evaluate(()=>{if(!window.__KEEPSTY){localStorage.removeItem('pixelPigskin.style');localStorage.removeItem('pixelPigskin.tut');localStorage.removeItem('pixelPigskin.fg')}window.__pp.HOME.qk=null;window.__pp.HOME.fsv=null});await p.evaluate(SEED=>{eval(SEED);window.__PBPOFF=true;window.__pp.ttlShow(true)},SEED);await sleep(200);return{p,ctx,errs}};
+  await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.evaluate(()=>{if(!window.__KEEPSTY){localStorage.removeItem('pixelPigskin.style');localStorage.removeItem('pixelPigskin.tut');localStorage.removeItem('pixelPigskin.fg')}window.__pp.HOME.qk=null});   /* v5.37 (#310): HOME.fsv is kept: a fresh phone opens on NEW LEAGUE, so QUICK LEAGUE is already applied at boot and fsv holds the FULL SEASON defaults */await p.evaluate(SEED=>{eval(SEED);window.__PBPOFF=true;window.__pp.ttlShow(true)},SEED);await sleep(200);return{p,ctx,errs}};
  const tutText=p=>p.evaluate(()=>{const e=document.getElementById('tut');return e&&e.classList.contains('on')?e.innerText.replace(/\n+/g,' | '):''});
  const toMyPre=p=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<6000;i++){const G=pp.G();if(G.mode==='presnap'&&G.poss==='me'&&G.down<4)break;if(G.mode==='presnap'&&G.poss==='me'&&G.down===4){G.down=1;continue}if(G.mode==='kickoff'||G.mode==='patchoice'){return G.mode}pp.update(.1)}return pp.G().mode});
  /* ---- 1 fresh phone: PLAY NOW and the whole guided drive ---- */
@@ -62,7 +62,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  /* ---- 3 QUICK LEAGUE, existing player, first league game ---- */
  {const {p,ctx,errs}=await page(390,800);await p.evaluate(()=>localStorage.setItem('pixelPigskin.style','standard'));   /* v3.41: CASUAL shows QUICK LEAGUE only */
   const click=t=>p.evaluate(t=>{const e=[...document.querySelectorAll('#nav button,#app button')].find(x=>x.textContent.trim()===t&&x.getBoundingClientRect().width);if(e)e.click();return !!e},t);
-  await click('NEW LEAGUE');await sleep(300);
+  if(!await click('NEW LEAGUE')){await click('LEAGUES');await sleep(300);if(!await click('NEW LEAGUE'))await click('+ NEW LEAGUE')}await sleep(300);   /* v5.37 (#310): HOME has LEAGUES since v4.58; NEW LEAGUE is behind it */
   const q=await p.evaluate(()=>({t:document.querySelector('#app').innerText,b:[...document.querySelectorAll('#app button')].filter(x=>x.getBoundingClientRect().width).map(x=>x.textContent.trim())}));
   ok(q.b.includes('QUICK LEAGUE')&&q.b.includes('FULL SEASON')&&!q.b.includes('PRO 32')&&!q.b.includes('MORE OPTIONS')&&!q.b.includes('NEW RANDOM PLAYERS'),'12: QUICK LEAGUE is first: name, team pick and START only');
   await click('FULL SEASON');await sleep(250);

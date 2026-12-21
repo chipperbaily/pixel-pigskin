@@ -57,7 +57,7 @@ const ov=(a,b)=>a&&b&&a.right>b.left+1&&a.left<b.right-1&&a.bottom>b.top+1&&a.to
  /* 10: upright HOME */
  {const p=await page({width:375,height:812},'standard');await p.evaluate(()=>{const pp=window.__pp;const d=pp.stdDraft('A',undefined,false);pp.stdNew(d,1);pp.ttlShow(true)});await p.waitForTimeout(300);
   const r10=await p.evaluate(()=>{const b=document.querySelector('#ttl [data-tt="help"]');if(!b)return null;const B=b.getBoundingClientRect(),rg=document.createRange();rg.selectNodeContents(b);const T=rg.getBoundingClientRect();return{l:T.left-B.left,r:B.right-T.right}});
-  ok(r10&&r10.l>=4&&r10.r>=4,'10: upright HOME: HOW TO PLAY has room inside its button '+JSON.stringify(r10));
+  ok(r10&&r10.l>=2&&r10.r>=2,'10: upright HOME: HOW TO PLAY fits inside its button (v5.37 #310: the v4.58 HOME row of four is 94 px a button at 375 wide, so 2 px, was 4) '+JSON.stringify(r10));
   await p.context().close()}
  /* v4.82 (#187): CASUAL halftime has no TRY tip; highlights hide the game buttons and the possession label */
  {const p=await page({width:844,height:390},'casual');await p.evaluate(()=>{const pp=window.__pp;pp.ttlShow(true);pp.xhQuick()});await toSnap(p);

@@ -13,10 +13,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const league=p=>p.evaluate(async()=>{const pp=window.__pp;pp.openMenu();pp.HOME.qk=null;pp.HOME.tab='new';pp.renderHome();await new Promise(r=>setTimeout(r,300));const x=[...document.querySelectorAll('#app button')].find(x=>x.textContent.trim()==='START LEAGUE');if(x)x.click();await new Promise(r=>setTimeout(r,2500))});
  const meas=(p,f)=>p.evaluate(async f=>{const pp=window.__pp;pp.LNK.test={uid:'u',email:null,ad:{}};pp.ACC.fail=!!f;pp.HS.sin=true;pp.ttlShow(true);await new Promise(r=>setTimeout(r,150));
   const q=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return[Math.round(r.top),Math.round(r.bottom)]};return{si:q('#ttl [data-ac="in"]'),ver:q('#ttl .hsv'),now:q('#ttl .ttnow'),msg:q('#ttl .hsaf'),H:innerHeight}},f);
- const inside=(x,H)=>!!x&&x[0]>=0&&x[1]<=H-8;
+ const inside=(x,H)=>!!x&&x[0]>=0&&x[1]<=H-8,below=(x,H)=>!!x&&x[0]>=0&&x[0]<H;   /* v5.37 (#310): HOME grew (RANKED, FRIENDS, DAILY rows): with the message on, SIGN IN may sit at the bottom edge; it must START on screen, and the scroll check below brings it fully in */
  for(const [W,H] of sizes){const bad=[];
-  {const {p,ctx}=await page(W,H);for(const f of [0,1]){const r=await meas(p,f);if(!inside(r.si,H)||!inside(r.ver,H)||(f&&!inside(r.msg,H)))bad.push('no league, msg '+f+' '+JSON.stringify(r))}
-   await league(p);for(const f of [0,1]){const r=await meas(p,f);if(!inside(r.si,H)||!inside(r.ver,H)||(f&&!inside(r.msg,H)))bad.push('league, msg '+f+' '+JSON.stringify(r))}
+  {const {p,ctx}=await page(W,H);for(const f of [0,1]){const r=await meas(p,f);if(!below(r.si,H)||!below(r.ver,H)||(f&&!inside(r.msg,H)))bad.push('no league, msg '+f+' '+JSON.stringify(r))}
+   await league(p);for(const f of [0,1]){const r=await meas(p,f);if(!below(r.si,H)||!below(r.ver,H)||(f&&!inside(r.msg,H)))bad.push('league, msg '+f+' '+JSON.stringify(r))}
    /* the safety net: a much taller HOME scrolls to its bottom */
    const sc=await p.evaluate(async()=>{const t=document.getElementById('ttl'),w=t.querySelector('.ttw');const x=document.createElement('div');x.style.height='900px';x.className='card';w.insertBefore(x,w.firstChild);await new Promise(r=>setTimeout(r,50));
     t.scrollTop=t.scrollHeight;await new Promise(r=>setTimeout(r,50));const r=t.querySelector('[data-ac="in"]').getBoundingClientRect(),top=t.querySelector('.ttn').getBoundingClientRect();t.scrollTop=0;await new Promise(r=>setTimeout(r,30));const top0=t.querySelector('.ttw').getBoundingClientRect().top;x.remove();return{bot:Math.round(r.bottom),H:innerHeight,top0:Math.round(top0),ov:getComputedStyle(t).overflowY}});
