@@ -1,53 +1,59 @@
-/* ----- v3.49 GAME HIGHLIGHTS (src/hl.js). After a game you played: your 3 best plays again, about 5 s each.
-   CAPTURE (always on unless SETTINGS > DISPLAY > HIGHLIGHTS is OFF; device key pixelPigskin.hl, '0' = off): the recorder's idea (rec.js), its own small copy.
-   Read-only hooks like the recorder's: hlSnap at the end of snap(), hlTick at the end of update() (one frame every 0.1 play seconds), hlEnd at endPlay (before anything moves).
-   No random draw, no change to the update order. Independent of the game recorder (rec.js, the replay format).
-   One frame = a Float32Array: [t, phase, ball x, ball y, ball z, QB x, QB y, then x,y of every receiver, defender and lineman].
-   Per snap only the current live play is held; when it ends it is scored and kept only if it is in the top 3 so far (a tie: the later play). So at most 3 + 1 plays are in memory.
-   Nothing is written to storage. Only my own offensive snaps; not online, not in the tutorial game, not in DEFENSE ONLY. Kicks are not captured.
-   REPLAY: the final screen's HIGHLIGHTS button. The field is drawn by the game's own render(), with G swapped for a COPY built from the saved frame for the time of the draw only
-   (the live G, the camera and the game's state are put back right after every frame). Gone when the player leaves the final screen. ----- */
-const HL_K='pixelPigskin.hl',HL_DT=.1,HL_PH=['back','air','run','jet','ret','done','pa'];
-const HL={cur:null,top:[],rp:null,ms:0,n:0,g:null,last:null};   /* v4.14: last = the most recent live snap (offense or defense), for REPLAY LAST PLAY (rpl.js) */
+/* ----- v3.49 GAME HIGHLIGHTS and v4.14 REPLAY LAST PLAY (rpl.js): their plays come from THE game recording (v5.35, bulletin #312, owner: option B).
+   rec.js records every game not online in the replay format (rpf.js): every live play's frames, every 0.1 s of play time. This file keeps no frames of its own any more
+   (the old hlSnap / hlTick / hlFrame copy is gone). It adds only what the drawing needs and the replay file does not carry: at each snap, a copy of the players as they
+   are drawn (numbers, colors, sides, the play's header), held on the recorded play as play.vis, which is NOT enumerable, so it never goes into the JSON that is sent
+   or saved. When a play ends (hlEnd, at endPlay) it is scored; the 3 best of my own snaps are the HIGHLIGHTS, the latest live snap is REPLAY LAST PLAY. play.vis is
+   dropped from every other play, so at most 3 + 1 + the current play hold it.
+   Not online (no recording), not in the tutorial game, not in DEFENSE ONLY (its last play is kept). Kicks are not live plays and are not captured.
+   REPLAY: the field is drawn by the game's own render(), with G swapped for a COPY built from the recorded frame for the time of the draw only. ----- */
+const HL_K='pixelPigskin.hl',HL_PH=['back','air','run','jet','ret','done','pa'];
+const HL={top:[],rp:null,ms:0,n:0,g:null,last:null};
 const hlOn=()=>sgv('hl',1)!==0;   /* v4.46: set.js */
 const hlOk=()=>!!(G&&hlOn()&&!G.tut&&!G.dfo&&!(OL&&OL.on)&&!G.online);
 const hlLastOk=()=>!!(G&&!G.tut&&!(OL&&OL.on)&&!G.online);   /* v4.14: the last play is kept with HIGHLIGHTS off too, and in DEFENSE ONLY */
-function hlFrame(force){const c=HL.cur;if(!c||G.play!==c.p)return;const p=c.p,t=p.t||0;
- if(!force&&c.fr.length&&t-c.lt<HL_DT-1e-6)return;c.lt=t;
- const b=p.ball&&p.phase==='air'?p.ball:(p.ret&&p.ret.car)?p.ret.car:(p.runner||G.qb),R=G.recs,D=G.defs,O=G.ol;
- const f=new Float32Array(7+2*(R.length+D.length+O.length));let k=0;
- f[k++]=t;f[k++]=Math.max(0,HL_PH.indexOf(p.phase));f[k++]=b.x;f[k++]=b.y;f[k++]=b.z||0;f[k++]=G.qb.x;f[k++]=G.qb.y;
- for(const r of R){f[k++]=r.x;f[k++]=r.y}for(const d of D){f[k++]=d.x;f[k++]=d.y}for(const o of O){f[k++]=o.x;f[k++]=o.y}
- c.fr.push(f)}
-function hlSnap(){try{if(!G||!G.play)return;const top=hlOk()&&G.poss==='me';if(!top&&!hlLastOk())return;   /* v4.14 */const t0=performance.now();
- HL.g=G;HL.n++;
- HL.cur={top,dfo:!!G.dfo,p:G.play,fr:[],lt:-1,n:HL.n,q:qLbl(G),down:G.down,los:G.los,fd:G.fd,me:G.me,op:G.op,clock:G.clock,half:G.half,ot:G.ot,   /* v4.53 (#126 8): the scoreboard shows the play's clock, score and down */
-  qb:Object.assign({},G.qb),recs:G.recs.map(r=>Object.assign({},r)),defs:G.defs.map(d=>Object.assign({},d)),ol:G.ol.map(o=>Object.assign({},o))};
- hlFrame(1);HL.ms+=performance.now()-t0}catch(e){HL.cur=null}}
-function hlTick(){const c=HL.cur;if(!c)return;if(!G||G.play!==c.p){HL.cur=null;return}hlFrame(0)}
+/* what the drawing needs, on the recorded play (not enumerable: never in the replay JSON) */
+function hlVis(play){if(!play||!G||!hlLastOk())return;const t0=performance.now();HL.g=G;HL.n++;
+ Object.defineProperty(play,'vis',{value:{top:hlOk()&&G.poss==='me',dfo:!!G.dfo,n:HL.n,q:qLbl(G),down:G.down,los:G.los,fd:G.fd,me:G.me,op:G.op,clock:G.clock,half:G.half,ot:G.ot,
+  qb:Object.assign({},G.qb),recs:G.recs.map(r=>Object.assign({},r)),defs:G.defs.map(d=>Object.assign({},d)),ol:G.ol.map(o=>Object.assign({},o))},enumerable:false,configurable:true,writable:true});
+ HL.ms+=performance.now()-t0}
+const hlKept=play=>!!play&&(HL.top.some(c=>c.rp===play)||(HL.last&&HL.last.rp===play));
+function hlDrop(play){try{if(play&&play.vis&&!hlKept(play))delete play.vis}catch(e){}}
+/* a recorded play opens (rpf.js rpfOpen, at the SNAP event): copy the players; the play before it lets go of its copy unless it is kept */
+try{queueMicrotask(()=>{try{const o0=rpfOpen;rpfOpen=function(){const prev=RPF.p&&RPF.p.play;const out=o0.apply(this,arguments);try{hlDrop(prev);if(RPF.p&&RPF.p.play!==prev)hlVis(RPF.p.play)}catch(e){}return out}}catch(e){}})}catch(e){}
+/* the recorded frames in the drawing's layout: [t, phase, ball x, y, z, QB x, y, then x,y of every receiver, defender and lineman] (rpf keeps QB, receivers, line, defenders, in tenths) */
+function hlFrames(c){const P=c.rp,v=P&&P.vis;if(!v)return[];const f=P.f||[];if(c._fr&&c._fr.n===f.length)return c._fr.a;
+ const nR=v.recs.length,nO=v.ol.length,nD=v.defs.length,a=[];
+ let lb=null;for(const x of f){const pos=x[1],o=new Float32Array(7+2*(nR+nD+nO));let k=0;
+  let b=x[2];const st=b[4];if(st===3&&b[3]<0)b=lb||[pos[0],pos[1],0];else lb=b;   /* a loose ball has no spot in the file: keep the last one */
+  o[k++]=x[0];o[k++]=st===1?1:st===0?0:2;o[k++]=b[0]/10;o[k++]=b[1]/10;o[k++]=(b[2]||0)/10;o[k++]=pos[0]/10;o[k++]=pos[1]/10;
+  const at=i=>{o[k++]=pos[2*i]/10;o[k++]=pos[2*i+1]/10};
+  for(let i=0;i<nR;i++)at(1+i);for(let i=0;i<nD;i++)at(1+nR+nO+i);for(let i=0;i<nO;i++)at(1+nR+i);a.push(o)}
+ if(a.length)a.push(a[a.length-1]);   /* the last frame twice: the play holds a moment */
+ Object.defineProperty(c,'_fr',{value:{n:f.length,a},enumerable:false,configurable:true,writable:true});return a}
 /* recs order WR1 WR2 WR3 RB TE -> the box-score slots */
 const HL_SLOT=[2,3,4,1,5];
 function hlName(r){try{const i=G.recs.indexOf(r);if(i>=0)return String(glSlotName(HL_SLOT[i])).toUpperCase();if(r===G.qb)return String(glSlotName(0)).toUpperCase()}catch(e){}return''}
-function hlEnd(kind,x){const c=HL.cur;if(!c||!G||G.play!==c.p)return;const t0=performance.now();HL.cur=null;
- try{hlFrame(1);c.fr.push(c.fr[c.fr.length-1]);   /* the last frame twice: the play holds a moment */
-  const p=c.p,l=c.los,pass=p.type==='pass'&&!p.dr&&!!p.ct,td=kind==='td',it=kind==='int'||kind==='pick6',fu=kind==='fumble',sk=kind==='sack';
+function hlEnd(kind,x){const R=typeof RPF!=='undefined'?RPF.p:null;if(!R||!G||R.ref!==G.play||!R.play.vis)return;const t0=performance.now();
+ try{const v=R.play.vis,c=Object.assign({},v,{rp:R.play});Object.defineProperty(c,'fr',{get(){return hlFrames(this)},enumerable:false,configurable:true});
+  const p=R.ref,l=c.los,pass=p.type==='pass'&&!p.dr&&!!p.ct,td=kind==='td',it=kind==='int'||kind==='pick6',fu=kind==='fumble',sk=kind==='sack';
   const gain=td?Math.round(100-l):(kind==='incomplete'||it)?0:Math.round((+x||l)-l),conv=c.down===4&&!it&&kind!=='incomplete'&&(td||l+gain>=c.fd);
   let s=0;if(td)s+=10+gain/10;if(it||fu)s+=8;if(gain>=25)s+=gain/4;if(sk)s+=4;if(conv)s+=5;
   const who=hlName(p.runner||null);
-  try{HL.last=Object.assign({},c,{g:G,s,cap:hlLastCap(c,kind,gain,pass,who)});delete HL.last.p}catch(e){}   /* v4.14: REPLAY LAST PLAY (rpl.js) */
-  if(s<=0||!c.top)return;
-  const what=td?(gain+'-yd TD '+(pass?'pass to ':'run by ')+who):it?'INTERCEPTION':fu?'FUMBLE':sk?'SACK':gain>=25?(gain+'-yd '+(pass?'pass to ':'run by ')+who):'4th-down conversion';
-  c.s=s;c.cap=c.q+' · '+what.replace(/ (to|by) $/,'');delete c.p;
-  const T=HL.top;T.push(c);T.sort((a,b)=>b.s-a.s||b.n-a.n);while(T.length>3)T.pop()   /* the dropped play's frames go with it */
+  const old=HL.last&&HL.last.rp;
+  try{const L=Object.assign({},c,{g:G,s,cap:hlLastCap(c,kind,gain,pass,who)});Object.defineProperty(L,'fr',{get(){return hlFrames(this)},enumerable:false,configurable:true});HL.last=L}catch(e){}   /* v4.14: REPLAY LAST PLAY (rpl.js) */
+  if(s>0&&c.top){const what=td?(gain+'-yd TD '+(pass?'pass to ':'run by ')+who):it?'INTERCEPTION':fu?'FUMBLE':sk?'SACK':gain>=25?(gain+'-yd '+(pass?'pass to ':'run by ')+who):'4th-down conversion';
+   c.s=s;c.cap=c.q+' · '+what.replace(/ (to|by) $/,'');
+   const T=HL.top;T.push(c);T.sort((a,b)=>b.s-a.s||b.n-a.n);while(T.length>3)hlDrop(T.pop().rp)}   /* the dropped play lets go of its copy (its frames stay in the recording) */
+  if(old&&old!==R.play)hlDrop(old)
  }catch(e){}finally{HL.ms+=performance.now()-t0}}
-function hlClear(){HL.cur=null;HL.top=[];HL.g=null;HL.last=null;if(HL.rp)hlClose(true)}
+function hlClear(){HL.top=[];HL.g=null;HL.last=null;if(HL.rp)hlClose(true)}
 /* v4.14: the last play's caption: "Q2 · 3rd & 6 · 18-yd pass to R. NOLAN", "Q4 · 2nd & 10 · SACK", "Q3 · 1st & 10 · 4-yd run" */
 function hlLastCap(c,kind,gain,pass,who){const ord=['1st','2nd','3rd','4th'][Math.min(4,c.down|0||1)-1],tg=c.fd>=100?'Goal':Math.max(1,Math.round(c.fd-c.los));
  let w;if(kind==='td')w=gain+'-yd TD '+(pass?'pass':'run')+(who?(pass?' to ':' by ')+who:'');else if(kind==='int'||kind==='pick6')w='INTERCEPTION';else if(kind==='fumble')w='FUMBLE';
  else if(kind==='sack')w='SACK';else if(kind==='incomplete')w='INCOMPLETE';else w=(gain>=0?gain+'-yd ':'loss of '+(-gain)+' on a ')+(pass?'pass':'run')+(pass&&who&&gain>=0?' to '+who:'');
  return c.q+' · '+ord+' & '+tg+' · '+w}
 /* ----- the replay ----- */
-function hlPost(){HL.cur=null;   /* v4.69: a play still being captured when the game ends is dropped (nothing half-captured on the final screen) */
+function hlPost(){
  try{rplPost()}catch(e){}try{if(!HL.top.length||HL.g!==G||!hlOn())return;const post=$('post'),rows=post.querySelectorAll('.row'),row=rows[rows.length-1];if(!row||post.querySelector('#bHl'))return;
  const b=document.createElement('button');b.className='btn alt';b.id='bHl';b.dataset.hl='go';b.textContent='HIGHLIGHTS';row.insertBefore(b,row.firstChild)}catch(e){}}
 function hlGo(){if(!HL.top.length||HL.rp)return;const L=HL.top.slice().sort((a,b)=>a.n-b.n);
@@ -77,10 +83,10 @@ function hlG(){const r=HL.rp,c=r.L[r.i],fr=c.fr,last=fr[fr.length-1],T=last[0]||
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hl]');if(!b)return;const a=b.dataset.hl;
  if(a==='go')hlGo();else if(a==='skip')hlSkip();else if(a==='close')hlClose()}catch(x){}});
 /* leaving the final screen: the highlights go */
-document.addEventListener('click',e=>{try{if(!HL.top.length)return;const b=e.target.closest&&e.target.closest('#post button');if(b&&!b.dataset.hl&&!b.dataset.rpl&&!b.dataset.rt&&!b.dataset.aws&&b.id!=='bRec'&&b.id!=='bRecSend'&&b.id!=='bBox')setTimeout(()=>{if(!$('post').classList.contains('on'))hlClear()},0)}catch(x){}});
+document.addEventListener('click',e=>{try{if(!HL.top.length)return;const b=e.target.closest&&e.target.closest('#post button');if(b&&!b.dataset.hl&&!b.dataset.rpl&&!b.dataset.rt&&!b.dataset.aws&&b.id!=='bRpuSend'&&b.id!=='bRpuSave'&&b.id!=='bBox')setTimeout(()=>{if(!$('post').classList.contains('on'))hlClear()},0)}catch(x){}});
 /* SETTINGS > DISPLAY */
-function hlRow(){const on=hlOn();return stRow('hlw','HIGHLIGHTS',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-hlo="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Keeps your 3 best plays to watch after the game. Off saves a little phone work.')}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hlo]');if(!b)return;const on=b.dataset.hlo==='1';ssv('hl',on?1:0);if(!on){HL.cur=null;HL.top=[]}
+function hlRow(){const on=hlOn();return stRow('hlw','HIGHLIGHTS',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-hlo="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Shows your 3 best plays to watch after the game.')}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hlo]');if(!b)return;const on=b.dataset.hlo==='1';ssv('hl',on?1:0);if(!on){const T=HL.top;HL.top=[];T.forEach(c=>hlDrop(c.rp))}
  const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){}});
 /* v4.53 (#126 8): during a highlight or replay, the scoreboard reads the clip's own clock, score and down (p4.js ghUpdate); everything else is the live game */
 function hlBoardG(){try{const r=HL.rp;if(!r||!r.L||!G)return G;const c=r.L[r.i];if(!c||c.clock==null)return G;const g=Object.create(G);Object.assign(g,{clock:c.clock,me:c.me,op:c.op,down:c.down,fd:c.fd,los:c.los,half:c.half,ot:c.ot,mode:'presnap',pat:false});return g}catch(e){return G}}

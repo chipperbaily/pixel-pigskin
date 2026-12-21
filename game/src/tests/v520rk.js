@@ -20,7 +20,7 @@ const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/h
     stakes:e.querySelector('.rkstk').textContent.replace(/−/g,'-'),notes:e.querySelector('.rkgms').textContent,hero:!!e.querySelector('.rkhero .rkbdg.rkbig .rkgl')}}
    o.exp=[pp.rkDelta(437,20,0),pp.rkDelta(437,1,0),pp.rkDelta(437,0,1),pp.rkDelta(437,0,20)];
    st(null);pp.rkOpen();await Wt(120);{const e=document.getElementById('rk');o.pl={fit:fit('rk'),txt:e.textContent,where:e.querySelectorAll('.rkwhere .rkbdg').length,play:!!e.querySelector('[data-rk="play"]')}}
-   st(437,[{me:24,op:10,lv:4.1,d:29,r:437,pl:0}]);pp.rkGo();for(let i=0;i<200;i++){const G=pp.G();if(G&&G.mode==='presnap')break;if(G&&G.mode==='kickoff')pp.kickDeep();await Wt(30)}
+   st(437,[{me:24,op:10,lv:4.1,d:29,r:437,pl:0}]);window.__RKFIRST='me';pp.rkGo();for(let i=0;i<200;i++){const G=pp.G();if(G&&G.mode==='presnap')break;if(G&&G.mode==='kickoff')pp.kickDeep();await Wt(30)}
    pp.xpOpenNow();await Wt(60);document.querySelector('[data-rkx="save"]').click();await Wt(150);
    {const e=document.getElementById('rk');o.ip={fit:fit('rk'),res:!!e.querySelector('[data-rk="resume"]'),noPlay:!e.querySelector('[data-rk="play"]'),score:!!e.querySelector('.rkscore'),ff1:!!e.querySelector('[data-rk="ff1"]')};
     e.querySelector('[data-rk="ff1"]').click();await Wt(60);o.ip.ask=!!document.querySelector('#rk [data-rk="ff2"]')&&!!pp.rkSaved();

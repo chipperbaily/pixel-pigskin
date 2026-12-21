@@ -249,7 +249,7 @@ function snap(type){
    for(const d of G.db)if(rt.some(r=>Math.abs(r.y-d.y)<=RUN_PULLR))d.wait+=RUN_PULL}
   else runBlocks(p,rb);   /* v4.41 (#95, owner: "oline just stands there"): a handoff with no called run (RUN tapped on a pass play) gets run blocks too; the hole is the RB's lane (runBlocks falls back to his y); the DL wait is already set above */
  }
- engEmit('SNAP',{type});G.mode='live';updCtl();if(OL.on)lkSnapEv();try{pcsSnap(type)}catch(e){}try{hlSnap()}catch(e){}try{usgSnapOwn()}catch(e){}try{usgSlant()}catch(e){}G.slant0=G.slant|0;G.slant=0;if(OL.on)OL.sl=0} /* v3.76: the slant never carries over */ /* v3.33: the game recorder (rec.js) only reads */
+ engEmit('SNAP',{type});G.mode='live';updCtl();if(OL.on)lkSnapEv();try{pcsSnap(type)}catch(e){}try{usgSnapOwn()}catch(e){}try{usgSlant()}catch(e){}G.slant0=G.slant|0;G.slant=0;if(OL.on)OL.sl=0} /* v3.76: the slant never carries over */ /* v3.33: the game recorder (rec.js) only reads */
 
 /* ---------- movement helpers ---------- */
 function steer(e,tx,ty,max,acc,dt){

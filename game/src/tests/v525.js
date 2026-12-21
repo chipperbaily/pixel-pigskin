@@ -24,7 +24,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  const rn=await p.evaluate(()=>{const g=window.__pp.rpfNow(),h=g&&g.plays[g.plays.length-1].h;return h&&{play:h.play,called:h.called,run:h.run}});
  ok(rn&&rn.run===1&&/^RUN \(from /.test(rn.play)&&rn.called&&rn.play.indexOf(rn.called)>0,'#289 4: a RUN tap on a called pass names the run in the replay ('+JSON.stringify(rn)+')');
  await p.evaluate(async()=>{for(let i=0;i<40&&!document.querySelector('#xp.on, #xp');i++){window.__pp.xpOpenNow();await new Promise(r=>setTimeout(r,100))}});await W(200);
- const lv=await p.evaluate(()=>({s:!!document.querySelector('#xp #bRpuSendX'),v:!!document.querySelector('#xp #bRpuSaveX'),sf:(()=>{const r=window.__pp.rpuSoFar();return r&&r.plays.length})(),on:window.__pp.RPF.on}));
+ const lv=await p.evaluate(()=>({s:!!document.querySelector('#xp #bRpuSendX'),v:!!document.querySelector('#xp #bRpuSaveX'),sf:(()=>{const r=window.__pp.recSoFar();return r&&r.plays.length})(),on:window.__pp.RPF.on}));
  ok(lv.s&&lv.v&&lv.sf>=1&&lv.on,'LEAVE THIS GAME? has SEND THIS GAME and SAVE REPLAY, a copy of the plays so far ('+lv.sf+'), the game keeps recording');
  await p.evaluate(()=>document.querySelector('#xp #bRpuSaveX').click());await W(300);
  ok(await p.evaluate(()=>!!window.__pp.RPU.last&&window.__pp.RPU.last.end.left===true),'SAVE REPLAY there keeps the partial replay (end.left)');

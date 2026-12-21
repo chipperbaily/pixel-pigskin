@@ -14,12 +14,17 @@ const recQ=()=>{try{const l=qLbl(G);return l==='OT'?5:+String(l).slice(1)||0}cat
 const recMode=r=>{try{if(r&&G){r.mode=G.dfo?'dfo':G.rk?'ranked':G.exh?'quick':'league';r.rating=G.rk&&G.rk.r!=null?G.rk.r:null}}catch(e){}return r};
 const recOn=()=>!!(RPR.g&&RPR.g===G&&typeof RPF!=='undefined'&&RPF.on&&RPF.g);
 /* a game starts: record it (not online) */
-{const g0=startGame;startGame=function(){const out=g0.apply(this,arguments);try{RPR.last=null;RPR.q=0;RPR.g=null;
+{const g0=startGame;startGame=function(){const out=g0.apply(this,arguments);try{RPR.last=null;try{RPU.last=null}catch(e){}RPR.q=0;RPR.g=null;
  if(G&&!recOnline()&&typeof rpfStart==='function'){rpfStart({src:'phone'});RPR.g=G}}catch(e){}return out}}
+/* v5.35 (#312): DEFENSE ONLY (dfoStart) and a RESUMED game (gsResume) do not go through startGame: they are recorded too (a resumed game from the resume on),
+   so HIGHLIGHTS and REPLAY LAST PLAY (hl.js) have their plays */
+const recBegin=()=>{try{if(G&&!recOnline()&&!recOn()&&typeof rpfStart==='function'){RPR.last=null;RPR.q=0;rpfStart({src:'phone'});RPR.g=G}}catch(e){}};
+{const d0=dfoStart;dfoStart=function(){const out=d0.apply(this,arguments);recBegin();return out}}
+{const r0=gsResume;gsResume=function(){const out=r0.apply(this,arguments);recBegin();return out}}
 /* the end of the game (endGame, dfoOver): the replay is kept for the final screen */
 function recGameEnd(){try{if(!recOn())return;const r=rpfStop();RPR.g=null;if(!r)return;recMode(r);r.done=true;r.final=[G.me,G.op];r.flags=r.flags||[];RPR.last=r}catch(e){}}
 /* LEAVE GAME / ABANDON / SAVE AND EXIT: the recording goes */
-function recLeave(){try{if(RPR.g&&typeof rpfStop==='function'&&RPF.g)rpfStop()}catch(e){}RPR.g=null;RPR.last=null}
+function recLeave(){try{if(RPR.g&&typeof rpfStop==='function'&&RPF.g)rpfStop()}catch(e){}RPR.g=null;RPR.last=null;try{RPU.last=null}catch(e){}}
 /* the replay so far (a copy; the game keeps recording): a partial game, LEAVE THIS GAME's buttons */
 function recSoFar(){try{if(!recOn())return null;const c=JSON.parse(JSON.stringify(rpfNow()));c.end={me:G.me,op:G.op,clock:Math.round(G.clock*100)/100,over:false,left:true};c.flags=c.flags||[];return recMode(c)}catch(e){return null}}
 /* the final screen (endGame, dfoOver): rpu.js adds its developer buttons */

@@ -12,7 +12,7 @@ function camBehind(){return clamp(VW/2-9,15,Math.max(15,VW-35))}
 let UPM='';
 function update(dt){   /* v3.90 REFACTOR stage 1: the frame's step = what watches the state as the frame starts (presentation), the game step (eng.js gameStep), then the camera and effects */
  if(!G)return;
- if(LV.on)lvStep();if(HL.cur){try{hlTick()}catch(e){}}if(G.mode==='live')USG.live+=dt;   /* watchers of the frame-start state: online watching, the recorder, highlights, usage */
+ if(LV.on)lvStep();if(G.mode==='live')USG.live+=dt;   /* watchers of the frame-start state: online watching, the recorder, highlights, usage */
  if(OL.on)lkPreTick(dt); /* t2: the offense's pre-snap stream (4 a second, at once when the formation changes) */
  gameStep(dt);if(!G)return;
  for(const f of fx)f.life-=dt;fx=fx.filter(f=>f.life>0);try{mqTick()}catch(e){}

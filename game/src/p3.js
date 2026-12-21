@@ -90,7 +90,7 @@ function endPlay(kind,x){
  engEmit('WHISTLE',{kind});   /* v4.18: the whistle, and the hit-stop on a forced fumble (snd.js) */
 
  try{pcsEnd(kind,x)}catch(e){}   /* v3.48: play-call stats (pda.js) */
- if(HL.cur){try{hlEnd(kind,x)}catch(e){}}   /* v3.49: highlights (hl.js) */
+ try{hlEnd(kind,x)}catch(e){}   /* v3.49: highlights and the last play (hl.js; v5.35: from the game recording) */
  cnEnd(kind,x);   /* v3.96: the coach's note log (cn.js) */
  if(G.trn)return trnEnd(kind,x);   /* v4.13: TRAINING ROOM: the play just ends (trn.js) */
  if(G.dfo)return dfoEnd(kind,x); /* v2.58: DEFENSE ONLY (TEST): the drive bookkeeping is dfo.js */

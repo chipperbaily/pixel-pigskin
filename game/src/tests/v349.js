@@ -52,7 +52,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const lv=await C.p.evaluate(async()=>{document.getElementById('bPostGo').click();await new Promise(r=>setTimeout(r,100));return window.__pp.HL.top.length});
  ok(lv===0,'10: leaving the final screen releases the highlights');
  /* 3 the setting row */
- const row=await C.p.evaluate(()=>window.__pp.hlRow());ok(/HIGHLIGHTS/i.test(row)&&/Keeps your 3 best plays to watch after the game\. Off saves a little phone work\./i.test(row.replace(/<[^>]+>/g,'')),'11: SETTINGS > DISPLAY has HIGHLIGHTS ON/OFF with its line '+row.replace(/<[^>]+>/g,'|'));
+ const row=await C.p.evaluate(()=>window.__pp.hlRow());ok(/HIGHLIGHTS/i.test(row)&&/Shows your 3 best plays to watch after the game\./i.test(row.replace(/<[^>]+>/g,'')),'11: SETTINGS > DISPLAY has HIGHLIGHTS ON/OFF with its line '+row.replace(/<[^>]+>/g,'|'));
  /* 4 speed: draw frames ON vs OFF */
  const D1=await page(true),D2=await page(false);
  const f1=await play(D1.p,{draw:true,max:16}),f2=await play(D2.p,{draw:true,max:16}),f1b=await play(D1.p,{draw:true,max:16}),f2b=await play(D2.p,{draw:true,max:16});

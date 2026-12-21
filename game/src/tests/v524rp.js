@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');con
   await c.addInitScript(d=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard');window.__TITLE=1;window.__TAPHOLDOFF=1;if(d)localStorage.setItem('pp_dev','1')},dev);
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.waitForFunction(()=>window.__pp);
   await p.evaluate(()=>{const pp=window.__pp;pp.ttlShow(true);pp.xhQuick()});await toPresnap(p);
-  const on=await p.evaluate(()=>window.__pp.RPF.on);ok(on===dev,(dev?'switch on':'switch off')+': the replay recorder is '+(on?'on':'off')+' from the start of the game');
+  const on=await p.evaluate(()=>window.__pp.RPF.on);ok(on===true,(dev?'switch on':'switch off')+': the game is recorded from its start (v5.33 #304: every game not online is; the switch only shows the buttons)');
   if(dev){
    for(let k=0;k<2;k++){await p.evaluate(()=>{const pp=window.__pp,S=pp.S(),G=pp.G();G.down=1;G.fd=G.los+10;const i=S.plays.findIndex(q=>q.run);if(i>=0)pp.callPlay(i);pp.INP.snap('run')});await toPresnap(p)}
    await p.evaluate(()=>window.__pp.endGameNow());await p.waitForTimeout(800);

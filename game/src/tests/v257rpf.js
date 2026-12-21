@@ -9,7 +9,7 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
  const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.waitForFunction(()=>window.__pp);
  await p.evaluate(()=>{const pp=window.__pp;pp.ttlShow(true);pp.xhQuick()});await toPresnap(p);
  const ev=(type,id,x,y)=>p.evaluate(([type,id,x,y])=>{const e=new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:id,clientX:x,clientY:y,pointerType:'touch',isPrimary:true});(type==='pointerup'?window:document.getElementById('c')).dispatchEvent(e)},[type,id,x,y]);
- ok(await p.evaluate(()=>typeof window.__pp.rpfStart==='function'&&!window.__pp.RPF.on),'the recorder is there and off by default');
+ ok(await p.evaluate(()=>typeof window.__pp.rpfStart==='function'&&window.__pp.RPF.on&&window.__pp.RPR.g===window.__pp.G()),'the recorder is there and records the game (v5.33 #304: every game not online)');
  await p.evaluate(()=>window.__pp.rpfStart({src:'v257rpf'}));
  /* 1 a pass by a real drag on the QB */
  await p.evaluate(()=>{const pp=window.__pp,S=pp.S(),G=pp.G();G.down=1;G.fd=G.los+10;const i=S.plays.findIndex(q=>q.name==='FOUR VERTS');if(i>=0)pp.callPlay(i);pp.INP.snap('pass');for(const d of G.defs)d.x+=30});
