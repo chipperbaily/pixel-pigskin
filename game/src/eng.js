@@ -54,9 +54,9 @@ function wxRain(){const m=flWxGet();if(m===0||m===3||!G)return false;   /* v4.22
    Clock to 0.1 s and spots to whole yards, so two phones agree to the digit. bd = the hash the next snap starts from (v3.06); otf = who had the ball first in overtime.
    LEFT OUT ON PURPOSE (do not add): timeouts (off online), the run-off G.ro / G.roP (offline only), wind, onside kicks, G.rev (the last-call line). The box stats stay on each phone. */
 function engState(){const r=Math.round;return{me:G.me,op:G.op,qme:G.qs.me.slice(0,5),qop:G.qs.op.slice(0,5),clock:r(G.clock*10)/10,los:r(G.los),down:G.down,fd:r(G.fd),
- half:!!G.half,ot:!!G.ot,pat:!!G.pat,first:G.first==='opp'?'opp':'me',poss:G.poss==='opp'?'opp':'me',bd:isFinite(+G.bd)?clamp(Math.round(+G.bd*2)/2,-6,6):0,otf:G.ot&&(G.otf==='me'||G.otf==='opp')?G.otf:null}}
+ half:!!G.half,ot:!!G.ot,pat:!!G.pat,first:G.first==='opp'?'opp':'me',poss:G.poss==='opp'?'opp':'me',bd:isFinite(+G.bd)?clamp(Math.round(+G.bd*2)/2,-HASH_Y,HASH_Y):0,otf:G.ot&&(G.otf==='me'||G.otf==='opp')?G.otf:null}}
 function engLoad(st){if(!G||!st||typeof st!=='object')return false;
  const n=(v,a,b,d)=>v!==null&&v!==''&&isFinite(+v)?clamp(+v,a,b):d,f5=q=>{const a=Array.isArray(q)?q.slice(0,5):[];while(a.length<5)a.push(0);return a.map(x=>n(x,0,200,0)|0)},side=v=>v==='opp'?'opp':'me';
  G.me=n(st.me,0,200,0)|0;G.op=n(st.op,0,200,0)|0;G.qs.me=f5(st.qme);G.qs.op=f5(st.qop);
  G.clock=n(st.clock,0,600,0);G.los=n(st.los,-5,110,25);G.down=n(st.down,1,4,1)|0;G.fd=n(st.fd,-5,120,35);
- G.half=!!st.half;G.ot=!!st.ot;G.pat=!!st.pat;G.first=side(st.first);G.poss=side(st.poss);G.bd=n(st.bd,-6,6,0);G.otf=G.ot&&(st.otf==='me'||st.otf==='opp')?st.otf:null;return true}
+ G.half=!!st.half;G.ot=!!st.ot;G.pat=!!st.pat;G.first=side(st.first);G.poss=side(st.poss);G.bd=n(st.bd,-HASH_Y,HASH_Y,0);G.otf=G.ot&&(st.otf==='me'||st.otf==='opp')?st.otf:null;return true}

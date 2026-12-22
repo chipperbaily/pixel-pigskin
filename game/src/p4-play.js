@@ -89,7 +89,7 @@ function drawField(){
   fieldNum(n,a0,sy(36.5),false,toGoal);fieldNum(n,a0,sy(3.5),true,toGoal)}
  /* hash marks: wide and tall, every yard on both rows; sideline ticks; 5-yard ticks a little longer */
  for(let x=Math.floor(cam.x);x<cam.x+VW+1;x++){if(x<0||x>100)continue;const X=Math.round(sx(x));
-  cx.fillStyle='rgba(255,255,255,.78)';cx.fillRect(X-1,Math.round(sy(14))-4,2,8);cx.fillRect(X-1,Math.round(sy(26))-4,2,8);
+  cx.fillStyle='rgba(255,255,255,.78)';cx.fillRect(X-1,Math.round(sy(20-HASH_Y))-4,2,8);cx.fillRect(X-1,Math.round(sy(20+HASH_Y))-4,2,8);   /* v5.39: the hashes at 20 -/+ HASH_Y (p2.js), 45 ft from each sideline */
   const L=x%5===0?9:5;cx.fillStyle='rgba(255,255,255,.7)';cx.fillRect(X-1,FT,2,L);cx.fillRect(X-1,FB-L,2,L)}
  cx.fillStyle='#fff';cx.fillRect(sx(0)-2,FT,4,FB-FT);cx.fillRect(sx(100)-2,FT,4,FB-FT);
  if(GMD){cx.fillRect(0,FT,W,3);cx.fillRect(0,FB-3,W,3)}else{cx.fillRect(0,FT-1,W,3);cx.fillRect(0,FB-1,W,3)} /* v2.06: the sidelines sit on the very edges of the field area */

@@ -47,7 +47,7 @@ function flNoise(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,u=
 function flWear(X,Z){FLC.wearCalls++;
  const u=(Z-FLFW/2)/(FLFW/2);
  const mid=Math.exp(-Math.pow(u/.27,2))*(.35+.75*flNoise(X*.13,3.3));
- const hash=Math.exp(-Math.pow((Math.abs(u)-.28)/.1,2))*.35;
+ const hash=Math.exp(-Math.pow((Math.abs(u)-HASH_Y/20)/.1,2))*.35;   /* v5.39: the wear on the hashes follows HASH_Y (p2.js): u is -1..1 across the 40-yard field */
  const gd=Math.min(Math.abs(X-10),Math.abs(X-110)),ez=(X<10||X>110)?1:0;
  const gline=Math.exp(-Math.pow(gd/3.2,2))*(.55+.2*flNoise(X*.02,Z*.5))*Math.exp(-Math.pow(u/1.05,4));
  const gband=Math.exp(-Math.pow((gd-(ez?5:0))/(ez?6:9),2))*Math.exp(-Math.pow(u/.6,2))*(ez?.22:.12);

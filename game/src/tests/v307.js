@@ -37,12 +37,12 @@ async function game(index,seed,o){o=o||{};
   pp.setDefcall(true);pp.G().mode='presnap';
   try{pp.dcAsk&&0}catch(e){}
   try{w.close()}catch(e){}}
- /* 2: 43 schemes x 6 offenses x ball at -6,0,+6 (and -3,+3) */
+ /* 2: 43 schemes x 6 offenses x ball at -H,0,+H (and -3,+3); v5.39 #317: H = HASH_Y read from the game */
  {const E=start(IDX),{pp,w,errs}=E,S=pp.S();S.dfx='advanced';const L=pp.pbList();
   const offs=['SMASH','TRIPS SNAG','BUNCH MESH','EMPTY SPACING','TE SEAM','HEAVY SEAMS'].map(nm=>L.findIndex(p=>p.name===nm));
   ok(offs.every(i=>i>=0),'2: the six test offenses are in the book ('+offs+')');
   const bad=[];let cnt=0,rushAll=[];
-  for(const d of pp.DEFD){pp.setDef(d.id);for(const oi of offs)for(const bd of[-6,-3,0,3,6]){S.call=oi;pp.G().bd=bd;pp.formation();const G=pp.G();cnt++;
+  const H=-pp.hashBd(0);for(const d of pp.DEFD){pp.setDef(d.id);for(const oi of offs)for(const bd of[-H,-3,0,3,H]){S.call=oi;pp.G().bd=bd;pp.formation();const G=pp.G();cnt++;
     const D=[...G.dl,...G.lb,...G.db],nm=d.id+' off'+oi+' bd'+bd;
     if(D.length!==11)bad.push(nm+' count '+D.length);
     if(!D.every(e=>fin(e.x)&&fin(e.y)))bad.push(nm+' NaN');
@@ -50,7 +50,7 @@ async function game(index,seed,o){o=o||{};
      let mn=9;for(let i=0;i<11;i++)for(let j=i+1;j<11;j++)mn=Math.min(mn,Math.hypot(D[i].x-D[j].x,D[i].y-D[j].y));
      if(mn<1-1e-6)bad.push(nm+' two defenders '+R2(mn)+' apart')}
     const rc=D.filter(e=>e.k==='DL').length+0;void rc}}
-  ok(bad.length===0,'2: 43 x 6 offenses x bd -6,-3,0,+3,+6 ('+cnt+' lineups): 11 defenders, inside 1.5..38.5, no NaN, none closer than 1 ('+bad.slice(0,5).join(' | ')+')');
+  ok(bad.length===0,'2: 43 x 6 offenses x bd -'+H+',-3,0,+3,+'+H+' ('+cnt+' lineups): 11 defenders, inside 1.5..38.5, no NaN, none closer than 1 ('+bad.slice(0,5).join(' | ')+')');
   /* rushers 3..7 from the scheme */
   const rb=[];for(const d of pp.DEFD){const r=d.p.filter(s=>s.as==null&&s.r==='DL'||s.as&&s.as.mn===undefined&&0).length;void r}
   pp.setDef(null);try{w.close()}catch(e){}

@@ -36,24 +36,24 @@ async function game(index,seed,hash,mode){ /* mode: RANDOM | THREE (called trips
 (async()=>{
  ok(PPV.ver('3.06').test(page)&&PPV.sw('76').test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.06, sw.js pp-v76');
  ok(/let HASHSTART=true;/.test(page),'0: HASHSTART is on by default');
- /* 1: all 59 plays at bd -6, 0 and +6 */
+ /* 1: all the plays at bd -H, 0 and +H (v5.39 #317: H = HASH_Y, read from the game: -hashBd(0 yd) ... the hash nearest the sideline) */
  {const E=make({index:IDX}),{pp,w}=E;pp.newFranchise('AUTOC',0);pp.openExh();w.document.querySelector('[data-ex="go"]').click();
-  const S=pp.S(),L=pp.pbList();ok(L.length===81,'1: the book has the 78 plays (v4.19: + the six of #66; v4.08: + SINGLE WING) (68 since v3.20, + 2 in v3.77, + READ OPTION in v3.81) ('+L.length+')');
+  const S=pp.S(),L=pp.pbList(),H=-pp.hashBd(0);ok(L.length===81,'1: the book has the 78 plays (v4.19: + the six of #66; v4.08: + SINGLE WING) (68 since v3.20, + 2 in v3.77, + READ OPTION in v3.81) ('+L.length+')');
   const errs=[],at0={};
-  for(const hash of[false,true])for(const bd of[0,-6,6,-3,3,-.5]){
+  for(const hash of[false,true])for(const bd of[0,-H,H,-3,3,-.5]){
    if(!hash&&bd!==0)continue;pp.setHash(hash);
    for(let i=0;i<L.length;i++){S.call=i;pp.G().bd=bd;pp.formation();const G=pp.G();lineup(G,hash?bd:0,L[i].name+' bd '+bd,errs);
     if(bd===0){const key=L[i].name,sig=JSON.stringify(G.recs.map(r=>[r.x,r.y,r.path,r.cont,r.route]));if(!hash)at0[key]=sig;else if(at0[key]!==sig)errs.push(key+' bd 0 differs from the middle start')}}}
-  ok(errs.length===0,'1: 59 plays x bd -6,-3,-.5,0,+3,+6: everyone inside the field, receivers 2.5 from a sideline and 1.5 apart, no NaN, routes have points; bd 0 = the old middle start ('+errs.slice(0,4).join(' | ')+')');
+  ok(errs.length===0,'1: the plays x bd -'+H+',-3,-.5,0,+3,+'+H+': everyone inside the field, receivers 2.5 from a sideline and 1.5 apart, no NaN, routes have points; bd 0 = the old middle start ('+errs.slice(0,4).join(' | ')+')');
   /* old playToRoute path is untouched for bd 0 */
   pp.setHash(true);const P0=pp.NFLC[0];ok(JSON.stringify(pp.playToRoute(P0,0,30))===JSON.stringify(pp.playToRouteDy(P0,0,30,0)),'1: playToRouteDy with dy 0 equals playToRoute');
   /* a route keeps the side it was drawn with: shifted routes are the same shape moved by dy */
-  const dy=pp.hashDy(P0,-6);ok(dy.length===5&&dy.every(fin),'1: hashDy gives five numbers');
-  /* defense follows the ball: zones at bd +6 are 6 yards over (the c3 / cover 3 deep zones) */
+  const dy=pp.hashDy(P0,-H);ok(dy.length===5&&dy.every(fin),'1: hashDy gives five numbers');
+  /* defense follows the ball: zones at bd +H are H yards over (the c3 / cover 3 deep zones) */
   pp.G().bd=0;pp.formation();S.call=-1;
   try{w.close()}catch(e){}}
  /* 2: the spot rule */
- {const E=make({index:IDX}),{pp}=E;ok(pp.hashBd(20)===0&&pp.hashBd(14)===-6&&pp.hashBd(26)===6&&pp.hashBd(3)===-6&&pp.hashBd(37)===6&&pp.hashBd(17.3)===-2.5&&pp.hashBd(22.25)===2.5||pp.hashBd(22.25)===2,'2: hashBd: in between stays (to .5), outside the hash goes to the hash ('+[20,14,26,3,37,17.3,22.25].map(y=>pp.hashBd(y))+')');try{E.w.close()}catch(e){}}
+ {const E=make({index:IDX}),{pp}=E,H=-pp.hashBd(0);ok(H===5,'2: the hashes are 5 yd off the middle, 45 ft from each sideline (v5.39 #317) ('+H+')');ok(pp.hashBd(20)===0&&pp.hashBd(20-H)===-H&&pp.hashBd(20+H)===H&&pp.hashBd(14)===-H&&pp.hashBd(26)===H&&pp.hashBd(3)===-H&&pp.hashBd(37)===H&&pp.hashBd(17.3)===-2.5&&(pp.hashBd(22.25)===2.5||pp.hashBd(22.25)===2),'2: hashBd: in between stays (to .5), outside the hash goes to the hash ('+[20,15,25,14,26,3,37,17.3,22.25].map(y=>pp.hashBd(y))+')');try{E.w.close()}catch(e){}}
  /* 3: HASHSTART off plays exactly as v3.17 (HASHSTART off, DEFAULT CALL RANDOM) (same seed) */
  if(fs.existsSync(OLDX)){const a=await game(OLDX,918273,false,'RANDOM'),b=await game(IDX,918273,false,'RANDOM');
   ok(a.over&&b.over&&a.snaps>0&&b.snaps>0,'3: one seeded game, HASHSTART off, finishes in both builds (v3.21: log no longer equal to v3.19 by design, a catch against man has no untouchable moment) ('+a.snaps+' snaps, '+a.me+'-'+a.op+' vs '+b.snaps+' snaps, '+b.me+'-'+b.op+')')}
