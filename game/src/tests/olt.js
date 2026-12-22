@@ -213,7 +213,8 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
  }
  if(w('live')){
   console.log('--- v2.12 LIVE link: handshake in the lobby, the defense phone watches the snap, banner waits, fallback, leave');
-  const VIEW=()=>{const pp=window.__pp,LV=pp.LV,G=pp.G(),g=LV.g;return{on:LV.on,s:LV.s,n:LV.snaps.length,drawn:LV.drawnAt>0,rc:!!pp.OL.rcBusy,mode:G&&G.mode,btn:document.getElementById('bPlay').className,tag:(()=>{const e=document.getElementById('olsb');return e&&e.classList.contains('on')&&/LIVE/i.test(e.textContent)?'block':'none'})(),
+  const VIEW=()=>{const pp=window.__pp,LV=pp.LV,G=pp.G(),g=LV.g;return{on:LV.on,s:LV.s,n:LV.snaps.length,drawn:LV.drawnAt>0,rc:!!pp.OL.rcBusy,mode:G&&G.mode,btn:(e=>{const c=getComputedStyle(e);return c.display==='none'||c.visibility==='hidden'||e.hasAttribute('data-ctl-off')?'hide':'shown '+e.className})(document.getElementById('bPlay')),   /* v5.40 (#324): ctl.js hides with data-ctl-off (v4.86), not a class */
+ tag:(()=>{const e=document.getElementById('olsb');return e&&e.classList.contains('on')&&/LIVE/i.test(e.textContent)?'block':'none'})(),
    qx:G&&G.qb?G.qb.x:null,last:LV.last,ghost:g?pp.lkEnts?[...g.ol,g.qb,...g.recs,...g.dl,...g.lb,...g.db].map(e=>[e.x,e.y]):null:null,vk:pp.OL.vk,olOn:document.getElementById('ol').classList.contains('on'),olTxt:document.getElementById('ol').innerText,up:pp.lkUp()}};
   const OFFN=()=>window.__pp.lkEnts().map(e=>[e.x,e.y]);
   const both=async(A,B)=>Promise.all([A,B].map(X=>X.p.waitForFunction(()=>window.__pp.lkUp(),null,{timeout:20000}).then(()=>true,()=>false)));
