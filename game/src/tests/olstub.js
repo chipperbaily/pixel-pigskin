@@ -4,7 +4,7 @@
    The anonymous uid is kept in the page's localStorage, so a reload keeps the same player (as the real SDK does). */
 const http=require('http');
 function startStub(port){
- const S={docs:new Map(),rtw:0,waits:[],log:[]};
+ const S={docs:new Map(),rtw:0,rtlog:[],waits:[],log:[]};   /* v5.40: rtlog = each rtclink write {uid, answer, bytes} (olt.js live: offer then answer) */
  const notify=p=>{const w=S.waits;S.waits=[];for(const x of w){if(x.p===p)x.done();else S.waits.push(x)}};
  const get=p=>S.docs.get(p)||{v:0,data:null};
  const setPath=(o,k,v)=>{const ks=k.split('.');let c=o;for(let i=0;i<ks.length-1;i++){if(!c[ks[i]]||typeof c[ks[i]]!=='object')c[ks[i]]={};c=c[ks[i]]}c[ks[ks.length-1]]=v};
@@ -12,7 +12,7 @@ function startStub(port){
   if(op==='set')nd=JSON.parse(JSON.stringify(data));
   else{if(!cur.data)return{err:'not-found'};nd=JSON.parse(JSON.stringify(cur.data));for(const k in data)setPath(nd,k,data[k])}
   if(op==='del')nd=null;
-  S.docs.set(p,{v:cur.v+1,data:nd});if(p.startsWith('rtclink/'))S.rtw++;S.log.push([Date.now(),op,p]);notify(p);return{ok:1}};
+  S.docs.set(p,{v:cur.v+1,data:nd});if(p.startsWith('rtclink/')){S.rtw++;try{S.rtlog.push({uid:nd&&(nd.answer?nd.guest:nd.host),answer:!!(nd&&nd.answer),bytes:JSON.stringify(data||{}).length})}catch(e){}}S.log.push([Date.now(),op,p]);notify(p);return{ok:1}};
  const srv=http.createServer((q,r)=>{
   const u=new URL(q.url,'http://x'),send=(c,o)=>{r.writeHead(c,{'content-type':'application/json','access-control-allow-origin':'*','access-control-allow-headers':'*'});r.end(JSON.stringify(o))};
   if(q.method==='OPTIONS')return send(200,{});

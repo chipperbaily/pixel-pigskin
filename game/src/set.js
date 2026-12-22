@@ -85,6 +85,7 @@ const SET_REG=[
  {id:'upright',key:'pixelPigskin.upright',label:'UPRIGHT PLAY',cat:'dev',order:1,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>upRow(),if:()=>false},
  {id:'rot',key:'pixelPigskin.rot',label:'UPRIGHT PLAY TURNS',cat:'dev',order:1.1,type:'choice',opts:['1','-1'],def:'1',enc:'str',kind:'device',in:'upright',note:'AUTO / FLIP: which way the field turns with the phone upright (v4.54: only here, under UPRIGHT PLAY).'},
  {id:'zoomlock',key:'pixelPigskin.zoomlock',label:'ZOOM LOCK',cat:'dev',order:2,type:'toggle',def:0,enc:'on1',kind:'device',row:()=>zlRow()},
+ {id:'battery',key:'pixelPigskin.battery',label:'BATTERY SAVER',cat:'dev',order:2.5,type:'toggle',def:0,enc:'is1',kind:'device',row:()=>batRow(),note:'v5.40 (#322): ON = about 30 frames a second all the time and lighter figures (p4-loop.js FPS, FIG.cap 2). Default OFF.'},
  {id:'fbk',key:'pixelPigskin.fbk',label:'FEEDBACK BUTTON',cat:'dev',order:3,type:'toggle',def:0,enc:'is1',kind:'device',row:()=>fbRow()},
  {id:'rateask',key:'pixelPigskin.rateask',label:'RATE EACH GAME',cat:'dev',order:4,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>rtRow()},
  {id:'pdshare',key:'pixelPigskin.pdshare',label:'SEND PLAY DATA',cat:'dev',order:5,type:'toggle',def:1,enc:'not0',kind:'device',row:()=>pdaRow()},

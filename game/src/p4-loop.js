@@ -26,11 +26,38 @@ function perfTick(ms){
  if(PERF.settle>0){PERF.settle--;return}
  PERF.n++;PERF.sum+=ms;if(ms>PERF.max)PERF.max=ms;if(ms>25)PERF.s25++;if(ms>50)PERF.s50++;PERF.w++;if(ms>25)PERF.ws++;
  if(PERF.w>=120){const bad=PERF.ws/PERF.w>=.15;PERF.w=0;PERF.ws=0;
-  if(bad&&FIG.down<3&&FIG.R>1.55&&GMD){FIG.cap=Math.max(1.5,FIG.R*.75);FIG.down++;PERF.settle=40;try{fit()}catch(e){}}}}
+  if(bad&&FIG.down<3&&FIG.R>1.55&&GMD){FIG.cap=Math.max(1.5,FIG.R*.75);if(FIG.cap0)FIG.cap0=Math.min(FIG.cap0,FIG.cap);FIG.down++;PERF.settle=40;try{fit()}catch(e){}}}}
 let FRGM=true;
 let FRERR=0;const FRERR_MAX=30;
-function frame(ts){const raw=ts-PERF.t;PERF.t=ts;if(G&&GMD&&!TURN.on&&!document.hidden&&!gpFrozen())perfTick(raw);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;const fz=TURN.on||gpFrozen(),hs=sndHsOn();ANIM_DT=fz||hs?0:dt;try{hitShake(dt);if(!fz&&!hs)update(dt);if(!fz&&GMD)try{sndTick(dt)}catch(e){}   /* v4.18: the hit-stop holds the frame; the crowd follows the game (snd.js) */
- try{tutTick()}catch(e){}if(LV.on&&LV.g)lvDraw();else if(GMD||DS.on||!G||FRGM){render();ghUpdate()}FRGM=GMD||DS.on;try{scrSync();ctlApply()}catch(e){}try{dbxTick()}catch(e){}   /* v4.91 (#206 A): the DOWN BOX (dbx.js) */   /* v4.84 (#196): the one switch for the game controls (ctl.js), every frame *//* v2.76: the first frame after leaving the game screen is still drawn (the park shot and sprite clean-up run in render()); then a menu screen is up and the old game is still in memory: it is not drawn under the menus (it cost 1.9 ms a frame at 4x for nothing). fit() sets GMD again when a game screen opens, so the next frame draws it */FRERR=0}catch(e){console.error(e);const l=errLoc(e);errPush(e&&e.message,l[0],l[1],true);if(++FRERR>=FRERR_MAX)crFatal(e&&e.message)}requestAnimationFrame(frame)}   /* v4.11: a frame that keeps failing shows the crash screen (pres.js) */
+/* v5.40 (#322, the owner: the game drains the phone's battery): ONE SCHEDULER in front of the frame. requestAnimationFrame still wakes on every screen refresh, but
+   a frame is only run (update + render) when it is due, so a 90 / 120 Hz phone no longer draws 90 / 120 times a second:
+   - FULL (default): about 60 a second (FPS_FULL). Live play, aiming, motion, kicks, a touch in the last 0.6 s (FPS_TOUCH) and the live view of an online game are always full.
+   - CALM: about 30 a second (FPS_CALM) at the pre-snap, on a banner and while waiting online, with no finger down. A touch or a snap goes back to full at once (FPS.due=0).
+   - PAUSED (MENU over the game, gpFrozen) or TURN YOUR PHONE: drawn once, then only when something changes (the screen's size, the theme, the pause or turn sheet).
+   - BATTERY SAVER (SETTINGS > DEVICE, set.js 'battery', default OFF, this phone only): CALM all the time, and the figure layer at most 2 device pixels a unit (FIG.cap).
+   Frames are SKIPPED, not slowed: dt is the real time since the last frame that ran (update still clamps it at .05), so the game's speed and an online game's timing don't change.
+   perfTick (the slow-phone check, v2.73) only counts frames that were meant to be full speed, so a frame we held back on purpose never softens the figures. */
+const FPS_FULL=1000/60,FPS_CALM=1000/30,FPS_TOUCH=600;
+const FPS={due:0,touch:0,sig:'',full:true,ran:0,held:0,mode:'',rr:16.67,lt:0};   /* rr = this screen's refresh interval (ms, smoothed), so a frame is always a whole number of refreshes: even pacing */
+const batOn=()=>{try{return setGet('battery')===1}catch(e){return false}};
+function fpsMs(ts){   /* ms between frames that run; Infinity = only when something changes */
+ if(LV.on)return 0;   /* the live view of the other phone's play: every frame, as before */
+ if(TURN.on||gpFrozen())return Infinity;
+ const touch=ts-FPS.touch<FPS_TOUCH||ctrl.down||!!ctrl.aim||!!ctrl.kaim;
+ if(batOn())return touch&&G&&G.mode!=='presnap'&&G.mode!=='banner'?FPS_FULL:FPS_CALM;   /* SAVER: 30 always (an aim or a kick drag still gets 60) */
+ if(!G||!GMD)return FPS_FULL;
+ const calm=(G.mode==='presnap'||G.mode==='banner'||G.mode==='olwait')&&!touch&&!(G.mot&&!G.mot.done);
+ return calm?FPS_CALM:FPS_FULL}
+function fpsSig(){try{return[TURN.on?1:0,GPZ.on?1:0,GPZ.v||'',cv.width,cv.height,innerWidth,innerHeight,document.documentElement.className,document.body.className].join('|')}catch(e){return String(Math.random())}}
+/* a whole number of refreshes: 60 Hz 1 (60), 90 Hz 1 (90: 2 would be 45, and 1-2-1-2 would judder), 120 Hz 2 (60), 144 Hz 2 (72); calm: 60 Hz 2, 90 Hz 3, 120 Hz 4 (30) */
+const fpsQ=ms=>ms===0||ms===Infinity?ms:FPS.rr*Math.max(1,Math.floor(ms/FPS.rr+.25));
+function frame(ts){requestAnimationFrame(frame);{const d=ts-FPS.lt;FPS.lt=ts;if(d>3&&d<60)FPS.rr+=(d-FPS.rr)*.05}let ms;try{const md=G?G.mode:'';if(md!==FPS.mode){FPS.mode=md;FPS.due=0}ms=fpsQ(fpsMs(ts))}catch(e){ms=0}   /* a new mode (a snap, a banner, a kick) runs at once */
+ if(ms===Infinity){const s=fpsSig();if(s===FPS.sig){FPS.held++;last=ts;PERF.t=ts;return}FPS.sig=s}else FPS.sig='';
+ if(ms>0&&ms!==Infinity){if(ts+FPS.rr*.5<FPS.due){FPS.held++;return}FPS.due=ts-FPS.due>ms?ts+ms:FPS.due+ms}else FPS.due=0;
+ const wasFull=FPS.full;FPS.full=ms<=FPS.rr*1.5||ms<=FPS_FULL+.5;FPS.ran++;frameRun(ts,wasFull&&FPS.full)}
+addEventListener('pointerdown',()=>{FPS.touch=performance.now();FPS.due=0},true);addEventListener('keydown',()=>{FPS.touch=performance.now();FPS.due=0},true);
+function frameRun(ts,full){const raw=ts-PERF.t;PERF.t=ts;if(full&&G&&GMD&&!TURN.on&&!document.hidden&&!gpFrozen())perfTick(raw);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;const fz=TURN.on||gpFrozen(),hs=sndHsOn();ANIM_DT=fz||hs?0:dt;try{hitShake(dt);if(!fz&&!hs)update(dt);if(!fz&&GMD)try{sndTick(dt)}catch(e){}   /* v4.18: the hit-stop holds the frame; the crowd follows the game (snd.js) */
+ try{tutTick()}catch(e){}if(LV.on&&LV.g)lvDraw();else if(GMD||DS.on||!G||FRGM){render();ghUpdate()}FRGM=GMD||DS.on;try{scrSync();ctlApply()}catch(e){}try{dbxTick()}catch(e){}   /* v4.91 (#206 A): the DOWN BOX (dbx.js) */   /* v4.84 (#196): the one switch for the game controls (ctl.js), every frame *//* v2.76: the first frame after leaving the game screen is still drawn (the park shot and sprite clean-up run in render()); then a menu screen is up and the old game is still in memory: it is not drawn under the menus (it cost 1.9 ms a frame at 4x for nothing). fit() sets GMD again when a game screen opens, so the next frame draws it */FRERR=0}catch(e){console.error(e);const l=errLoc(e);errPush(e&&e.message,l[0],l[1],true);if(++FRERR>=FRERR_MAX)crFatal(e&&e.message)}}   /* v5.40: frame() schedules the next one */   /* v4.11: a frame that keeps failing shows the crash screen (pres.js) */
 
 /* ---------- input ---------- */
 /* ---------- rotation (v1.58): on a touch screen held upright the whole game (#wrap) is turned 90 degrees with CSS ----------

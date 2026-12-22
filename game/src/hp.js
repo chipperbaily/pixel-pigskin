@@ -236,6 +236,13 @@ function zlApply(){try{const m=document.querySelector('meta[name=viewport]');if(
   document.removeEventListener('touchmove',zlTouch,{passive:false});if(zlOn())document.addEventListener('touchmove',zlTouch,{passive:false});
   document.documentElement.classList.toggle('zl',zlOn())}catch(e){}}
 try{for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,zlStop,{passive:false});window.addEventListener('wheel',zlWheel,{passive:false});zlApply()}catch(e){}
+/* v5.40 (#322): BATTERY SAVER (SETTINGS > DEVICE, this phone): about 30 frames a second all the time and lighter figures (p4-loop.js fpsMs, FIG.cap 2) */
+function batRow(){const on=setGet('battery')===1;
+ return stRow('batw','BATTERY SAVER',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-bat="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'On: the game draws about 30 times a second and the players a little softer, so the phone lasts longer. Off: smoother, up to 60.')}
+function batApply(){try{const on=setGet('battery')===1;if(on){if(!FIG.cap0)FIG.cap0=FIG.cap;FIG.cap=Math.min(FIG.cap,2)}else if(FIG.cap0){FIG.cap=FIG.cap0;FIG.cap0=0}}catch(e){}}
+function batSet(v){setSet('battery',v?1:0);batApply();try{fit()}catch(e){}try{document.querySelectorAll('.batw [data-bat]').forEach(b=>{const s=(b.dataset.bat==='1')===!!v;b.classList.toggle('alt',!s);b.classList.toggle('sel',s);b.setAttribute('aria-pressed',s?'true':'false')})}catch(e){}}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-bat]');if(b&&(b.dataset.bat==='1'||b.dataset.bat==='0'))batSet(b.dataset.bat==='1')}catch(x){}});
+try{setTimeout(batApply,0)}catch(e){}
 function zlRow(){const on=zlOn();
  return stRow('zlw','LOCK ZOOM',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-zl="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'On: pinching the screen does not zoom the game. Off: pinch zoom works as it does on any web page.')}
 function zlSync(){try{const on=zlOn();document.querySelectorAll('.zlw [data-zl]').forEach(b=>{const v=b.dataset.zl==='1'===on;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}

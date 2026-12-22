@@ -72,6 +72,7 @@ These were in the walk-pack prompt but have no step yet:
 Added in v5.27 (#292): 06-casual-suggest (no QB-path play suggested, 1,440 situations), 07-ranked-stakes (the close-win table and the RANKED stakes line), 08-ranked-ot (no ties). The signed-in two-player walk is online.py (--emu).
 
 Added in v5.28: 09-ranked-camera, 10-playoff-line, 11-behind-qb-scramble (Main's, #297; the QB scramble also covers steering), 12-ranked-coin-toss (#299).
+Added in v5.40 (#322): 16-battery-saver (pre-snap about 30 frames a second, live play 60, MENU over the game draws nothing, SETTINGS > DEVICE > Battery saver makes play about 30).
 Added in v5.38 (#295): 14-sideline-circle (an aimed throw lands inside its ring near either sideline; past it THROW AWAY goes out; side view and FLIP), 15-play-card-window (every PLAYBOOK card opens the play window with its own name, SIMPLE / BASIC / ADVANCED).
 Added in v5.34: the two-phone game and FRIEND LEFT in online.py (#300 stage 1; the full online test is tests/olt.js via olserve.js).
 Added in v5.33: the collected-game round trip in online.py (#304).

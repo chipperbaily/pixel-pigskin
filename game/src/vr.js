@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.40',['Uses less battery: the game draws at most 60 times a second, about 30 before the snap, and stops drawing while paused.','SETTINGS > DEVICE > BATTERY SAVER: about 30 frames a second all the time, for a longer-lasting phone.']],
   ['5.39',['The hash marks are now 45 feet from each sideline, as on a real 40-yard field: after a play near the sideline the ball is spotted 5 yards off the middle instead of 6.']],
   ['5.36',['PLAY A FRIEND: the next snap after a rejoin starts from the right hash, and the overtime coin toss comes from the game (the OVERTIME banner now says who gets the ball first).']],
   ['5.35',['HIGHLIGHTS and REPLAY LAST PLAY now come from the one game recording (nothing changes on screen).']],
