@@ -1,3 +1,4 @@
+// v5.36 (Dec 21 2026, #300 stage 2): rooms/{code} st may carry b, the ball's hash for the next snap (a number -6..6). OPTIONAL: an older phone's state without b is judged as before. Nothing else changes.
 // FRIENDS candidate, v5.18 update (Dec 17 2026, bulletin #261 H): the invited friend may set no:true on an invite (NOT NOW / NO); nothing else changed.
 // FRIENDS candidate, v5.17 update (Dec 17 2026, bulletin #254): fdCode also accepts 6-digit codes (100000-999999). Nothing else changed from the v5.16 candidate.
 // FRIENDS candidate (build chat, Dec 17 2026, v5.16, bulletin #248 RANKED v2) = today's D:\Pigskin\firestore.rules + FIVE new collections, nothing else changed:
@@ -220,7 +221,7 @@ service cloud.firestore {
     // the game state (st): all numbers, fixed keys
     function stOK(s) {
       return s is map
-          && s.keys().hasOnly(['s', 'po', 'h', 'g', 'qh', 'qg', 'q', 'l', 'd', 'f', 'hf', 'ot', 'pt', 'fp'])
+          && s.keys().hasOnly(['s', 'po', 'h', 'g', 'qh', 'qg', 'q', 'l', 'd', 'f', 'hf', 'ot', 'pt', 'fp', 'b'])
           && s.keys().hasAll(['s', 'po', 'h', 'g', 'qh', 'qg', 'q', 'l', 'd', 'f', 'hf', 'ot', 'pt', 'fp'])
           && s.s is int && s.s >= 1 && s.po in ['h', 'g'] && s.fp in ['h', 'g']
           && s.h is int && s.h >= 0 && s.h <= 200 && s.g is int && s.g >= 0 && s.g <= 200
@@ -229,7 +230,8 @@ service cloud.firestore {
           && s.l is number && s.l >= -5 && s.l <= 110
           && s.d is int && s.d >= 1 && s.d <= 4
           && s.f is number && s.f <= 120
-          && s.hf in [0, 1] && s.ot in [0, 1] && s.pt in [0, 1];
+          && s.hf in [0, 1] && s.ot in [0, 1] && s.pt in [0, 1]
+          && (!('b' in s) || (s.b is number && s.b >= -6 && s.b <= 6));   // v5.36: the ball's hash for the next snap (optional: older phones don't send it)
     }
     // the latest recap: the game's own tiny recap object plus the banner text. Known keys only, short strings, numbers where numbers belong.
     function rcOK(r) {
