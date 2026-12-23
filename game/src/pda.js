@@ -15,7 +15,7 @@ const PDA_K={on:'pixelPigskin.pdshare',cfg:'pixelPigskin.pdcfg',n:'pixelPigskin.
 const PDA={want:false,auto:false,g:null,n:0,pending:null,line:'',busy:false,qmax:2,cfgP:null,rated:null};
 const pdaOn=()=>sgv('pdshare',1)!==0;   /* v4.46: set.js */
 const pdaSigned=()=>{try{return!!acHint()}catch(e){return false}};
-const pdaOnline=()=>{try{return!!(OL.on||(G&&G.online))}catch(e){return false}};
+const pdaOnline=()=>{try{return!!(OL.on||(G&&G.online)||n3Game())}catch(e){return false}};   /* v5.45 (#353): a NEW game sends no play data or play stats (like online) */
 const pdaRep=v=>Number.isInteger(v)&&v>=1&&v<=20?v:1;   /* v3.50: a missing or bad rep counts as 1 */
 function pdaCfgCached(){try{const c=JSON.parse(lsGet(PDA_K.cfg)||'null');if(c&&typeof c.on==='boolean')return{on:c.on,every:Math.max(1,Math.min(20,c.every|0||1)),rep:pdaRep(c.rep),part:c.part===true}}catch(e){}return{on:false,every:1,rep:1,part:false}}
 async function pdaCfgRead(){try{const c=await lnConn();if(!c||!c.google||!c.email)return null;const g=await c.ad.get('config/recs');
@@ -149,7 +149,7 @@ const USG={live:0,ctl:'touch',q:0,mode:null,fin:false};
 function usgGet(){try{const o=JSON.parse(lsGet(USG_K)||'null');if(o&&o.v===1)return o}catch(e){}return{v:1,g:{},set:{},lg:{se:0,sim:0,pl:0},up:{},pb:{nw:0,ed:0,own:0,lib:0},scr:{},ses:{open:0,min:0}}}
 function usgEdit(f){try{const o=usgGet();f(o);lsSet(USG_K,JSON.stringify(o))}catch(e){}}
 const usgInc=(o,k,n)=>{o[k]=(o[k]||0)+(n==null?1:n)};
-function usgMode(){try{if(OL.on||(G&&G.online))return'online';if(G&&G.dfo)return'dfo';if(G&&G.tut)return'tutorial';if(G&&G.exh)return USG.q?'quick':'exhibition';
+function usgMode(){try{if(OL.on||(G&&G.online))return'online';if(n3Game())return'new';if(G&&G.dfo)return'dfo';if(G&&G.tut)return'tutorial';if(G&&G.exh)return USG.q?'quick':'exhibition';
  if(S&&S.lnk)return'league linked';if(S&&S.std)return S.std.dp==='full'?'league full':'league standard';return'league classic'}catch(e){return'?'}}
 function usgStart(){try{usgFlush();const m=usgMode();USG.mode=m;USG.fin=false;USG.q=0;usgEdit(o=>{const a=o.g[m]||(o.g[m]=[0,0,0]);a[0]++})}catch(e){}}
 function usgFinish(){try{usgFlush();if(!USG.mode||USG.fin)return;USG.fin=true;const m=USG.mode;

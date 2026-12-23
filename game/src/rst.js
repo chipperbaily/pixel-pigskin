@@ -6,7 +6,7 @@
    setup for a quick game from MY LEAGUES, the exhibition screen, or the league hub. (Before: xhLeave picked from UI.hm, and hs.js wrapped it to
    go to HOME; after a season end UI.hm could point the other way, #192 item 2.)
    Called by: xpLeave (LEAVE GAME), xhLeave (a quick game ends or is left), the post screen's BACK, NEXT SEASON (newSeason). */
-function gameReset(){
+function gameReset(){try{if(typeof n3Drop==='function')n3Drop()}catch(e){}   /* v5.45 (#353): a NEW game's 3D view is freed with the game */
  try{Object.assign(ctrl,{down:false,aim:null,kaim:null,ptr:false,dir:0,sv:0})}catch(e){}
  fx=[];EXH=null;G=null;RUNU=null;
  try{dciClose()}catch(e){}try{if(typeof CTL!=='undefined')CTL.win=false}catch(e){}

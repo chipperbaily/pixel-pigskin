@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.45',['On a computer, QUICK PLAY can now be played NEW: the new play engine on a 3D field, with keyboard, mouse or a controller. CLASSIC stays as it was.']],
   ['5.43',['The game is a smaller download: about half as much to load, and the sounds stay on your phone between updates.']],
   ['5.42',['Play and defense card descriptions now wrap to a second line (a third on an iPad) instead of being cut off with ...']],
   ['5.40',['Uses less battery: the game draws at most 60 times a second, about 30 before the snap, and stops drawing while paused.','SETTINGS > DEVICE > BATTERY SAVER: about 30 frames a second all the time, for a longer-lasting phone.']],

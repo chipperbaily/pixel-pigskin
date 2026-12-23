@@ -6,7 +6,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');
 const SRC=path.resolve(__dirname,'..'),REL=path.join(SRC,'rel'),SW=['/home/claude/pwa/sw.js',path.join(SRC,'..','sw.js')].find(f=>fs.existsSync(f));let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 const T=fs.mkdtempSync('/tmp/v543-'),G=path.join(T,'g');fs.mkdirSync(G);
-for(const f of fs.readdirSync(REL))fs.copyFileSync(path.join(REL,f),path.join(G,f));fs.copyFileSync(SW,path.join(G,'sw.js'));
+for(const f of fs.readdirSync(REL))if(fs.statSync(path.join(REL,f)).isFile())fs.copyFileSync(path.join(REL,f),path.join(G,f));fs.copyFileSync(SW,path.join(G,'sw.js'));
 /* sw.js precaches the site's other files (icons, font, manifest, privacy page): copy them from the release clone when it is here, else a stand-in, so it installs */
 const PRE=(fs.readFileSync(path.join(G,'sw.js'),'utf8').match(/const PRECACHE = \[([\s\S]*?)\]/)||[,''])[1].match(/'\.\/([^']+)'/g)||[];
 for(const q of PRE){const f=q.slice(3,-1);const to=path.join(G,f);if(fs.existsSync(to))continue;fs.mkdirSync(path.dirname(to),{recursive:true});

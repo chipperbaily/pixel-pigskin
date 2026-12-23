@@ -12,7 +12,7 @@ const recOnline=()=>!!(OL.on||(G&&G.online));
 /* v5.38 (#300 stage 3): an ONLINE game (PLAY A FRIEND) is recorded too, with the developer switch on only (SAVE REPLAY / SEND THIS GAME on its final screen, rpu.js).
    Each phone keeps its own snaps (the phone with the ball runs the play on the engine), as an offline game keeps only yours. PLAY DATA (pda.js), FEEDBACK, HIGHLIGHTS and
    REPLAY LAST PLAY stay off online. */
-const recSkip=()=>recOnline()&&!devOn();
+const recSkip=()=>recOnline()&&!devOn()||n3Game();   /* v5.45 (#353): a NEW game is never recorded (its own format comes later) */
 const recKB=n=>n>=1000*1024?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
 const recQ=()=>{try{const l=qLbl(G);return l==='OT'?5:+String(l).slice(1)||0}catch(e){return 0}};
 const recMode=r=>{try{if(r&&G){r.mode=recOnline()?'online':G.dfo?'dfo':G.rk?'ranked':G.exh?'quick':'league';r.rating=G.rk&&G.rk.r!=null?G.rk.r:null}}catch(e){}return r};

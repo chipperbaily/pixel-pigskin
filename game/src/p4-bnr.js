@@ -75,6 +75,7 @@ function render0(){
  const BQV=typeof bqOn==='function'&&bqOn();   /* v4.24: the behind-the-QB camera (bq.js) */
  wxTint();try{ambParkPre()}catch(e){}parkDraw(!!(GMD&&!DS.on&&G&&!(G.mode==='kickaim'&&G.ka)&&!BQV));try{ambParkPost()}catch(e){} /* v4.22: towers and tablet sticks on the park (amb.js). v2.19: the park behind the field (the picture is made lazily at the first game frame) */
  if(DS.on){RBL.ok=false;figClear();drawDesigner();return}
+ if(n3Frame())return;   /* v5.45 (#353): a NEW game draws its 3D field instead (n3.js); with no game it frees the view */
  if(!G){figClear();if(!(RBL.ok&&RBL.w===cv.width&&RBL.h===cv.height)){cx.fillStyle='#101820';cx.fillRect(0,0,cv.width,cv.height);RBL.ok=true;RBL.w=cv.width;RBL.h=cv.height}return} /* v2.73: with no game the blank is painted once, not 60 times a second: a canvas that changes every frame kept the whole phone producing a full frame on every menu screen (HOME, hub, settings) */
  RBL.ok=false;
  if(G.mode==='kickaim'&&G.ka)figClear();

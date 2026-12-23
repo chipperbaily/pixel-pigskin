@@ -21,11 +21,11 @@ peAdd({id:'new',
  ready:su=>{const r=penPlay(su);PEN.p=r.p||null;PEN.rdy=r.no||null},
  start:su=>{PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.c0=G.clock;PEN.h0=!!G.hold;PEN.dir=0;PEN.kind='lob';
   if(!PEN.p||penSig()!==PEN.sig){const r=penPlay(su);PEN.p=r.p||null;if(!PEN.p){penFall(r.no||'?');return}}
-  PEN.sig='';PEN.p.step(0,[{t:'SNAP'}])},
+  PEN.sig='';const e0=PEN.p.step(0,[{t:'SNAP'}]);if(e0&&e0.length&&typeof n3Ev==='function')n3Ev(e0)},   /* v5.45 (#353): the view gets each step's events (n3.js) */
  step:dt=>{if(PEN.cl||!PEN.p){PE.list.classic.step(dt);return}
   const d=dt*gameSpeed(),a=PEN.acts;PEN.acts=[];
   if((ctrl.dir|0)!==PEN.dir){PEN.dir=ctrl.dir|0;a.push({t:'STEER',x:PEN.dir?.6:0,y:PEN.dir*.8})}
-  try{PEN.p.step(d,a)}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:PEN.p.setup||null,t:PEN.el};PEN.p=null;penFall('pack error');return}   /* the pack broke mid-play: CLASSIC plays this snap from the snap (its play was set up and is still at t 0); the clock keeps what it showed */
+  try{const ev=PEN.p.step(d,a);if(ev&&ev.length&&typeof n3Ev==='function')n3Ev(ev)}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:PEN.p.setup||null,t:PEN.el};PEN.p=null;penFall('pack error');return}   /* the pack broke mid-play: CLASSIC plays this snap from the snap (its play was set up and is still at t 0); the clock keeps what it showed */
   PEN.el+=d;
   if(!G.pat){const q=G.qLen,fl=G.ot?0:q*(Math.ceil(PEN.c0/q-1e-9)-1);G.clock=Math.max(fl>0?fl:0,PEN.c0-Math.floor(PEN.el*PEN.clockK*100)/100)}
   if(!PEN.p.done())return;

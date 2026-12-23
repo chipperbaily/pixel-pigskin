@@ -803,3 +803,13 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 /* v5.42 (#336 1): card descriptions wrap before they are cut off, where the card has room: the offense lines (PLAYBOOK, the call sheet, the play info) take 2 lines, and on an iPad (900+ px wide, 600+ high) 3, as do the defense card lines under CALL YOUR DEFENSE */
 #pcs .pcb .bkds,#book .bkds{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;text-overflow:clip;overflow:hidden}
 @media (min-width:900px) and (min-height:600px){#pcs .pcb .bkds,#book .bkds{-webkit-line-clamp:3}#app #dcs .btn.dcc .dch{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal;text-overflow:clip;line-height:1.3}}
+/* v5.45 (#353) NEW: the 3D field takes the field canvas's place (same box as #c, above it, under the HUD); the loading box, the controls card, the camera button */
+.n3c{position:absolute;left:var(--fm,0px);top:var(--ct,var(--bh));width:calc(100% - 2 * var(--fm,0px));height:var(--ch,calc(100% - var(--bh)));display:block;touch-action:none}
+.n3c[hidden],#n3cam[hidden],#n3ld[hidden]{display:none!important}
+.n3ov{pointer-events:none}
+#n3cam{position:absolute;right:calc(var(--fm,0px) + 10px);top:calc(var(--ct,var(--bh)) + 8px);z-index:6}
+#n3ld,#n3card{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:var(--c-n3dim)}
+#n3ld .n3lb,#n3card .n3lb{max-width:34em;background:var(--c-card,#13213f);border:2px solid var(--c-line,#2c3e66);border-radius:8px;padding:1em 1.2em;font:14px/1.45 Atk,sans-serif;color:var(--c-text,#fff)}
+#n3card h3{margin:0 0 .5em;font:14px 'Press Start 2P',monospace;color:var(--c-acc,#ffd400)}
+.n3bar{height:12px;border-radius:6px;background:var(--c-n3track);overflow:hidden;margin:.6em 0}.n3bar i{display:block;height:100%;background:var(--c-acc,#ffd400)}
+.n3ch{justify-content:center;gap:.5em}.n3chl{text-align:center;max-width:40em}

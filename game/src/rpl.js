@@ -10,7 +10,7 @@ const RPL={el:null,raf:0,spd:1,rec:null,file:null,state:'',from:null,bq:false}; 
 const rplBqOk=()=>{try{const c=HL.rp&&HL.rp.mode==='last'?HL.rp.L[0]:HL.last;return !!c&&!c.dfo&&!!GMD&&!(OL&&OL.on)&&!(G&&G.online)}catch(e){return false}};   /* your own snap (not DEFENSE ONLY, not online): the behind camera can draw it */
 const rplBqWant=()=>{try{return RPL.bq&&!!HL.rp&&HL.rp.mode==='last'&&!!RPL.el&&RPL.el.classList.contains('on')&&rplBqOk()}catch(e){return false}};
 function rplView(b){RPL.bq=!RPL.bq;HL.rp&&(HL.rp.cam=null);if(b){b.textContent=RPL.bq?'SIDE':'BEHIND QB';b.setAttribute('aria-label',RPL.bq?'Show the replay from the side':'Show the replay from behind the QB')}}
-const rplHas=()=>!!(HL.last&&HL.last.g&&HL.last.g===G&&G&&!(OL&&OL.on)&&!G.online&&HL.last.fr&&HL.last.fr.length>1);
+const rplHas=()=>!!(HL.last&&HL.last.g&&HL.last.g===G&&G&&!(OL&&OL.on)&&!G.online&&!n3Game()&&HL.last.fr&&HL.last.fr.length>1);
 /* the chip (ghUpdate, every frame) */
 function rplDraw(){try{const b=document.getElementById('bRpl');if(!b)return;const op=!!(RPL.el&&RPL.el.classList.contains('on'));   /* v4.37 (owner): while the replay is open the REPLAY chip is a yellow CLOSE and the other game buttons go away (body.rplon) */
  document.body.classList.toggle('rplon',op);if(b.dataset.t0==null)b.dataset.t0=b.innerHTML;const want=op?'CLOSE':b.dataset.t0;if(b.innerHTML!==want)b.innerHTML=want;b.dataset.rpl=op?'close':'open';b.setAttribute('aria-label',op?'Close the replay':'Replay the last play');

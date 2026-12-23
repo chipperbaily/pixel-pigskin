@@ -43,6 +43,7 @@ function hmExh(){
  return`${foHtmlArrows('exh',tm(x.me,0),tm(x.opp,1))}
  <div class="sm exl exhint">${sc(`Tap a team to change it`)}</div>
  <div class="abar" role="group" aria-label="Quick play actions"><button class="btn" data-xh="go">KICK OFF</button></div>
+ ${n3ChoiceHtml()}
  <div class="stk"><button class="btn alt exmore" data-xh="more" aria-expanded="${x.more}">${x.more?'LESS':'MORE'}</button></div>
  ${x.more?`<div class="exs"><label class="sm" for="xhS">${sc(`LEAGUE`)}</label><select id="xhS">${leagueOpts}</select></div>
  <div class="sm exl">${sc(`${hmEsc(sel.cf.info)}`)}</div>
@@ -79,17 +80,19 @@ function xhGo(full){
  const o=L.teams[XH.opp];
  XH.prev=S;S=s;resetSprites();
  EXH={o:{name:o.name,off:o.off,def:o.def,col:o.col,uni:lgUni(o),id:o.id},home:XH.site,psty:persEx()};
+ if(!full&&n3Pick()==='new'&&n3PackOk()&&!(XH.play==='def'&&devOn()))EXH.eng='new';   /* v5.45 (#353): NEW (computer only, exhibition only) */
  if(wl){try{const w=whiteLook(o,EXH.o.uni||defaultUni(o.col,true),o.col);if(w)EXH.o.uni=w}catch(e){}}
  if(!full&&XH.play==='def'&&devOn())dfoStart(XH.dfa);else startGame()} /* v2.58: PLAY: DEFENSE ONLY (TEST) */
 /* back to the home screen's EXHIBITION tab with the real league (if any) loaded again */
 function xhLeave(){if(S&&S.sbx){S=XH.prev;XH.prev=null}gameReset();XH.cache={};gameLand('quick')}   /* v4.88 (#199): one reset and one landing (rst.js); HOME when the quick game came from HOME */
 $('menu').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xh]');if(!b)return;const v=b.dataset.xh;
- if(v==='go'){xhGo();return}
+ if(v==='go'){if(n3Pick()==='new'){n3Load(()=>xhGo());return}xhGo();return}   /* v5.45 (#353): NEW loads its pack first (n3.js) */
  if(v==='pers'){persOpen('ex',renderHome);return}
  if(v==='ol')XH.on=!XH.on;
  else if(v==='pf'||v==='pd')XH.play=v==='pd'?'def':'full';
  else if(v==='da1'||v==='da0')XH.dfa=v==='da1';
  else if(v==='more')XH.more=!XH.more;
+ else if(v==='engC'||v==='engN')n3SetPick(v==='engN'?'new':'classic');   /* v5.45 (#353) */
  else if(/^[ab]-?1$/.test(v)){const sel=xhLeague();xhTeams(sel);const n=sel.L.teams.length,k=v[0],st=+v.slice(1),o=k==='a'?'opp':'me',f=k==='a'?'me':'opp';let nv=(XH[f]+st+n)%n;if(nv===XH[o])nv=(nv+st+n)%n;XH[f]=nv}
  else if(v==='reroll'){XH.drafts[XH.src]=null;XH.ul={}}
  else if(v==='rnd')XH.opp=null;

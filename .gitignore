@@ -1,3 +1,5 @@
 
 # v5.43 (#337): the release copy is built output (src/rel: rebuilt by build.sh / rel.js)
 game/src/rel/
+# v5.45 (#353): the play pack (copied from D:\PigskinPC\pack; built by the PC chats)
+game/play3d/

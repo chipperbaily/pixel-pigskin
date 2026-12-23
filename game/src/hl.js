@@ -9,7 +9,7 @@
 const HL_K='pixelPigskin.hl',HL_PH=['back','air','run','jet','ret','done','pa'];
 const HL={top:[],rp:null,ms:0,n:0,g:null,last:null};
 const hlOn=()=>sgv('hl',1)!==0;   /* v4.46: set.js */
-const hlOk=()=>!!(G&&hlOn()&&!G.tut&&!G.dfo&&!(OL&&OL.on)&&!G.online);
+const hlOk=()=>!!(G&&hlOn()&&!G.tut&&!G.dfo&&!(OL&&OL.on)&&!G.online&&!n3Game());   /* v5.45 (#353): no highlights in a NEW game (their own format comes later) */
 const hlLastOk=()=>!!(G&&!G.tut&&!(OL&&OL.on)&&!G.online);   /* v4.14: the last play is kept with HIGHLIGHTS off too, and in DEFENSE ONLY */
 /* what the drawing needs, on the recorded play (not enumerable: never in the replay JSON) */
 function hlVis(play){if(!play||!G||!hlLastOk())return;const t0=performance.now();HL.g=G;HL.n++;
