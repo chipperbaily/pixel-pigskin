@@ -1,15 +1,18 @@
 {
- "made": "2026-12-14",
+ "made": "2026-12-23",
  "from": {
-  "sizeKB": 2600,
-  "engineKB": 671,
-  "startMs": 1007,
-  "frameMs": 16.8,
-  "over25": 0.3,
-  "frames": 599,
+  "sizeKB": 1832,
+  "downKB": 640,
+  "sndKB": 267,
+  "engineKB": 730,
+  "startMs": 618,
+  "frameMs": 17,
+  "over25": 1,
+  "frames": 195,
   "errors": 0
  },
- "sizeKB": 2861,
- "startMs": 1108,
- "frameMs": 18.5
+ "downKB": 704,
+ "startMs": 748,
+ "frameMs": 18.7,
+ "note": "v5.43 (#337): measured on the release copy rel/index.html. downKB = gzip of the page a phone fetches to start (sounds come after start, sndKB). startMs from the higher of two runs today (680 and 618 ms) + 10%."
 }

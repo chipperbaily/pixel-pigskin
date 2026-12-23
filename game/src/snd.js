@@ -47,8 +47,15 @@ function sndOut(){const a=sndAC();if(!a)return null;
  if(!SND.dec)sndDecode();return SND.out}
 /* the embedded clips (snd-data.js), decoded once; a failure leaves that cue on its made sound */
 /* v4.63 (#144): the clips are a JSON text block after the game script (build.sh), parsed here at the first tap instead of compiled at start */
-function sndData(){try{if(typeof SND_DATA!=='undefined')return SND_DATA;const e=document.getElementById('snddata');return e?JSON.parse(e.textContent):null}catch(e){return null}}
-function sndDecode(){SND.dec=1;const D=AC?sndData():null;if(!D)return;
+function sndData(){try{if(typeof SND_DATA!=='undefined')return SND_DATA;const e=document.getElementById('snddata');if(e)return JSON.parse(e.textContent);return SND.ext||null}catch(e){return null}}
+/* v5.43 (#337 B): the release copy carries no #snddata; its clips are their own file, SND_FILE (snd-<hash>.json, set by rel.js), fetched once the start-up screen
+   has gone (sndFetch from p4.js's last line) and kept by sw.js under its own name, so a game release doesn't download them again. Offline on a first visit the
+   fetch fails quietly: the game plays with its made sounds and says nothing. The full build (index.html) still has #snddata and never fetches. */
+function sndFetch(){try{if(SND.ext||typeof window.SND_FILE==='undefined'||document.getElementById('snddata')||typeof fetch!=='function')return;
+ const F=window.SND_FILE,CN=(typeof IS_BETA!=='undefined'&&IS_BETA)?'pixel-pigskin-sndb':'pixel-pigskin-snd';   /* the same cache names as sw.js SNDC */
+ fetch(F).then(r=>{if(!r.ok)return null;try{if(window.caches){const cp=r.clone();caches.open(CN).then(c=>c.match(F).then(hit=>hit?0:c.keys().then(ks=>Promise.all(ks.filter(k=>!k.url.endsWith('/'+F)).map(k=>c.delete(k)))).then(()=>c.put(F,cp)))).catch(()=>{})}}catch(e){}return r.json()})   /* on a first visit sw.js may not control the page yet: keep the file in its cache from here too, so the next start offline has sound */
+  .then(d=>{if(!d)return;SND.ext=d;if(AC&&!SND.dec)sndDecode()}).catch(()=>{})}catch(e){}}
+function sndDecode(){if(!AC)return;const D=sndData();if(!D){if(typeof window.SND_FILE==='undefined')SND.dec=1;return}SND.dec=1;
  for(const k of Object.keys(D)){try{const s=atob(D[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
   const p=AC.decodeAudioData(u.buffer,b=>{SND.buf[k]=b},()=>{});if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
 /* the first tap or key wakes the sound (iPhone needs it in a gesture) */

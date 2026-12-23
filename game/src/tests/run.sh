@@ -83,7 +83,7 @@ case "$mode" in
   smoke)   LIST="$SMOKE" ;;
   only)    LIST="$*" ;;   # v3.02: sh run.sh only <suite> [suite...]
   full)    LIST="$FULL" ;;
-  gate)    LIST="$FULL typo shared walk kit-sweep theme-check offline ctl-journeys scr-journeys rst-journeys sty-journeys look" ;;   # v4.86 (#196 / #197): the control and screen journey tests are part of the gate   # v4.76 (#170/#171 NO LEFTOVERS): kit-sweep fails on any NEW finding   # v4.68 (#149): look.js (screenshot check) reports, never blocks   # v4.62 (#142): the RELEASE GATE = full suite (inv, scens, saves in it) + typo check + screen walk + offline check; then perf.js (budget, warn only)
+  gate)    LIST="$FULL typo shared walk kit-sweep theme-check offline v543 ctl-journeys scr-journeys rst-journeys sty-journeys look" ;;   # v5.43 (#337): v543 checks the release copy (rel/)   # v4.86 (#196 / #197): the control and screen journey tests are part of the gate   # v4.76 (#170/#171 NO LEFTOVERS): kit-sweep fails on any NEW finding   # v4.68 (#149): look.js (screenshot check) reports, never blocks   # v4.62 (#142): the RELEASE GATE = full suite (inv, scens, saves in it) + typo check + screen walk + offline check; then perf.js (budget, warn only)
   changed)
     [ $# -gt 0 ] || { echo "usage: sh run.sh changed <file> [file...]"; exit 2; }
     # v4.60 (foundation #138): MAP.md (node mkmap.js) first; the old table only for a file MAP.md has no suites for
