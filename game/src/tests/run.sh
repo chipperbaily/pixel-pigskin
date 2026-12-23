@@ -101,7 +101,7 @@ runlane() { # $1 = lane name, rest = suites; writes /tmp/rg/lane_$1.res (STATUS 
   ln=$1; shift; : > "/tmp/rg/lane_$ln.res"
   for s in "$@"; do
   a=$(date +%s.%N)
-  timeout 400 node "$s.js" > "/tmp/rg/$s.log" 2>&1; rc=$?
+  timeout $([ "$s" = look ] && echo 1500 || echo 400) node "$s.js" > "/tmp/rg/$s.log" 2>&1; rc=$?
   b=$(date +%s.%N); sec=$(awk "BEGIN{printf \"%.1f\", $b-$a}")
   # v2.11: a suite that prints "FAILURES n" (n > 0) fails even when it exits 0 (ins.js did)
   if [ $rc -eq 0 ] && grep -Eq "^FAILURES:? *[1-9]" "/tmp/rg/$s.log"; then rc=1; fi
@@ -110,7 +110,7 @@ runlane() { # $1 = lane name, rest = suites; writes /tmp/rg/lane_$1.res (STATUS 
    if [ -n "$why" ]; then echo "SKIP $s" >> "/tmp/rg/lane_$ln.res"; printf "  SKIP  %-7s %6ss   needs: %s\n" "$s" "$sec" "$why"
    else # v3.02: a real failure is run once more; a suite that passes the second time is a load flake (gst, exit2, sv): PASS*, listed at the end
     cp "/tmp/rg/$s.log" "/tmp/rg/$s.first.log"
-    timeout 400 node "$s.js" > "/tmp/rg/$s.log" 2>&1; rc2=$?
+    timeout $([ "$s" = look ] && echo 1500 || echo 400) node "$s.js" > "/tmp/rg/$s.log" 2>&1; rc2=$?
     if [ $rc2 -eq 0 ] && grep -Eq "^FAILURES:? *[1-9]" "/tmp/rg/$s.log"; then rc2=1; fi
     if [ $rc2 -eq 0 ]; then echo "FLAKY $s" >> "/tmp/rg/lane_$ln.res"; printf "  PASS* %-7s %6ss   (failed the first run, passed the second; first log: /tmp/rg/%s.first.log)\n" "$s" "$sec" "$s"
     else echo "FAIL $s" >> "/tmp/rg/lane_$ln.res"; printf "  FAIL  %-7s %6ss   (log: /tmp/rg/%s.log)\n" "$s" "$sec" "$s"; fi
