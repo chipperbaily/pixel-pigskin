@@ -1,0 +1,29 @@
+/* v5.41 (#331) THE PLAY CONNECTION, step 1. Logic only. The game talks to the engine that plays the snap through a PLAY SETUP (peSetup, at the snap; draws no number)
+   and a PLAY RESULT (CLASSIC's: classicResult, p3.js; the bookkeeping: applyPlay). Field lists: the engine guide. Only CLASSIC is in the game; tests/pe-same.js adds DUMMY.
+   DEFENSE ONLY, TRAINING ROOM, the fake field goal and online always use CLASSIC (peNow); kicks and kneel never come here. */
+const PE={list:{},cur:'classic',setup:null};
+const PE_SLOT=['QB','RB','WR1','WR2','WR3','TE','K'];   /* = GL_SLOT (gl.js, page only) */
+function peAdd(e){PE.list[e.id]=e}
+const peNow=()=>{const e=PE.list[PE.cur];return e&&!(G&&(G.dfo||G.trn||G.online||G.fake||OL.on))?e:PE.list.classic};
+function peStep(dt){peNow().step(dt)}
+function peAct(a,b,c,d){const f=peNow().act[a];return f?f(b,c,d):undefined}
+function peSnap(type){let s=null;try{s=peSetup(type)}catch(e){}PE.setup=s;const e=peNow();if(e.start)e.start(s)}
+function pePlayEnd(r){if(!G||G.mode!=='live'||!r)return;engEmit('WHISTLE',{kind:r.kind});applyPlay(r)}
+/* an engine that does not tick the clock live: updateLive's rule in one go (stops at the quarter line) */
+function peClock(s){if(!(s>0)||G.pat||G.hold||G.dfo)return;const fl=G.ot?0:G.qLen*(Math.ceil(G.clock/G.qLen-1e-9)-1);let nc=G.clock-s;if(fl>0&&nc<=fl){nc=fl;G.hold=true}G.clock=Math.max(0,nc)}
+const pePlain=v=>v==null?null:JSON.parse(JSON.stringify(v));
+function peSetup(type){
+ const l=G.los,o=G.opp||{},q=G.qLen||1,cp=typeof REC_CP!=='undefined'?REC_CP:null,rn=G.rn||null,sp=e=>e?{x:Math.round((e.x-l)*10)/10,y:Math.round(e.y*10)/10}:null;
+ const them={name:o.name,id:o.id,off:o.off,def:o.def,ci:o.ci};if(o.ro)them.ro=pePlain(o.ro);
+ const rs=typeof G.rs==='number'?G.rs:0;let h=Math.imul(rs^0x2545f491,0x9e3779b1);h^=h>>>15;
+ return{v:1,engine:PE.cur,type,
+  teams:{me:pePlain(RRT()),them,roster:pePlain(RO())},
+  call:{name:cp?cp.name:null,run:type==='run',kind:rn?rn.k||null:null,pa:!!(G.play&&G.play.pa),draw:!!(G.play&&G.play.dr),flip:!!G.flip,motion:G.mot?G.mot.i:null,check:G.ckRun?'run':G.ckHot?'hot':G.ckOpen?'open':G.ckFlip?'flip':G.ckAlt?'alt':null,
+   spots:{qb:sp(G.qb),ol:(G.ol||[]).map(sp),recs:(G.recs||[]).map((r,i)=>Object.assign(sp(r),{slot:PE_SLOT[plSlot(r)],route:r.route||null}))}},
+  def:{id:G.def?G.def.id:null,name:G.def?G.def.name:null,look:G.look?G.look.id:null,slant:G.slant0|0},
+  spot:{los:l,down:G.down,togo:G.fd-l,fd:G.fd,pat:!!G.pat,hash:HASH_Y?clamp((+G.bd||0)/HASH_Y,-1,1):0},
+  moment:{clock:G.clock,toQ:G.ot?G.clock:G.clock-q*(Math.ceil(G.clock/q-1e-9)-1),me:G.me,op:G.op,home:G.home,level:(S&&S.diff)|0,ot:!!G.ot,half:!!G.half,seed:h>>>0}}}
+/* CLASSIC: what gameStep's live branch and the INP actions called before */
+peAdd({id:'classic',
+ step:dt=>{if(G.dfo){const d2=dt*gameSpeed();dfoBefore(d2);updateLive(d2);if(G&&G.dfo)dfoAfter(d2)}else{updateLive(dt*gameSpeed());if(OL.on)lkTick(dt)}},
+ act:{throw:(a,b)=>typeof a==='number'?throwAt(a,b):throwTo(a),juke:()=>juke(),bullet:()=>toggleBullet(),keep:()=>optTap(),qbMove:(mx,my,aim)=>qsMove(mx,my,aim),qbJuke:(dx,dy)=>qsJuke(dx,dy)}});

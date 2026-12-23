@@ -252,7 +252,7 @@ function snap(type){
    for(const d of G.db)if(rt.some(r=>Math.abs(r.y-d.y)<=RUN_PULLR))d.wait+=RUN_PULL}
   else runBlocks(p,rb);   /* v4.41 (#95, owner: "oline just stands there"): a handoff with no called run (RUN tapped on a pass play) gets run blocks too; the hole is the RB's lane (runBlocks falls back to his y); the DL wait is already set above */
  }
- engEmit('SNAP',{type});G.mode='live';updCtl();if(OL.on)lkSnapEv();try{pcsSnap(type)}catch(e){}try{usgSnapOwn()}catch(e){}try{usgSlant()}catch(e){}G.slant0=G.slant|0;G.slant=0;if(OL.on)OL.sl=0} /* v3.76: the slant never carries over */ /* v3.33: the game recorder (rec.js) only reads */
+ engEmit('SNAP',{type});G.mode='live';updCtl();if(OL.on)lkSnapEv();try{pcsSnap(type)}catch(e){}try{usgSnapOwn()}catch(e){}try{usgSlant()}catch(e){}G.slant0=G.slant|0;G.slant=0;if(OL.on)OL.sl=0;peSnap(type)}   /* v5.41 (#331): the PLAY SETUP and the play engine's start (pe.js) */ /* v3.76: the slant never carries over */ /* v3.33: the game recorder (rec.js) only reads */
 
 /* ---------- movement helpers ---------- */
 function steer(e,tx,ty,max,acc,dt){
@@ -293,8 +293,8 @@ function pursue(d,r,dt){
 /* v2.92: R2 = the extra numbers of the gameStats record (field r2), my hand-played offense only, counted at spots that already exist: the throw (hold time, deep attempts), the catch (deep completions), the end of a pass play (air yards, YAC, 20+ and 40+ plays, the longest) and a missed tackle. air = yards from the line to the catch spot, yac = the rest of the gain, so air + yac = the pass yards the game counts. G.r2 is saved with a mid-game snapshot (gs.js GS_PLAIN). */
 const r2new=()=>({air:0,yac:0,da:0,dc:0,b20:0,b40:0,lg:0,mt:0,hs:0,hn:0});
 const r2g=()=>G.r2||(G.r2=r2new());
-function r2Comp(gain){const p=G.play,q=r2g(),air=p&&p.ct?Math.round(p.ct.x-G.los):0;q.air+=air;q.yac+=gain-air;
- if(p&&p.ct){if(gain>=20)q.b20++;if(gain>=40)q.b40++;if(gain>q.lg)q.lg=gain}}
+function r2Comp(gain,ctx){const q=r2g(),ct=ctx!=null,air=ct?Math.round(ctx-G.los):0;q.air+=air;q.yac+=gain-air;   /* v5.41 (#331): ctx = the catch spot x from the PLAY RESULT (null: no catch), no longer read from the live play */
+ if(ct){if(gain>=20)q.b20++;if(gain>=40)q.b40++;if(gain>q.lg)q.lg=gain}}
 const TK={a:0,s:0}; /* tackle attempts and makes, for testing */
 function tackled(r){
  if(r.inv>0)return false;

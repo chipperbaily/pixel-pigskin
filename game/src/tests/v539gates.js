@@ -1,4 +1,4 @@
-/* v5.39 (#315, Gameplay's answer to the online = offline compare: option B plus a guard). Every online gate in the engine files (OL.on / G.online in df, p1, p2, p3, kn, ors, eng)
+/* v5.39 (#315, Gameplay's answer to the online = offline compare: option B plus a guard). Every online gate in the engine files (OL.on / G.online in df, p1, p2, p3, kn, ors, eng, pe)
    must be on this list with its reason. A new gate, a gate moved to another line, or a second gate on a listed line fails, so any new online-only difference is named on purpose.
    RULE = online plays differently on purpose (Gameplay, #315: all intended); SYNC = the two phones' plumbing (room, live link); UI = what the screen shows.
    To add one: put [file, a piece of text unique to its line, how many gates on that line, kind, reason] below. usage: node v539gates.js */
@@ -40,11 +40,12 @@ const L=[
  ['p3.js','if(OL.on&&!OL.quiet)olH',1,'SYNC','halftime writes the state'],
  ['kn.js',"G.poss==='me'&&!G.dfo&&!G.online&&!OL.on",2,'RULE','no KNEEL online'],
  ['ors.js',"!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)",2,'RULE','no CHECK online'],
- ['eng.js','if(OL.on)lkTick(dt)',1,'SYNC','the live play streams to the watching phone'],
+ ['pe.js','if(OL.on)lkTick(dt)',1,'SYNC','the live play streams to the watching phone (v5.41: CLASSIC\'s step, was in eng.js)'],
+ ['pe.js','const peNow=()=>',2,'RULE','online always plays the snap with CLASSIC (v5.41, #331)'],
  ['eng.js','const toLeft=()=>G&&G.to&&!G.ot&&!G.online&&!OL.on',2,'RULE','no timeouts online'],
 ];
 const re=/OL\.on|G\.online/g;
-for(const f of ['df.js','p1.js','p2.js','p3.js','kn.js','ors.js','eng.js']){const lines=fs.readFileSync(D+f,'utf8').split('\n'),mine=L.filter(x=>x[0]===f),bad=[];let gates=0;
+for(const f of ['df.js','p1.js','p2.js','p3.js','kn.js','ors.js','eng.js','pe.js']){const lines=fs.readFileSync(D+f,'utf8').split('\n'),mine=L.filter(x=>x[0]===f),bad=[];let gates=0;
  lines.forEach((t,i)=>{const c=(t.match(re)||[]).length;if(!c)return;gates+=c;const hit=mine.filter(x=>t.includes(x[1]));
   if(hit.length!==1)bad.push('line '+(i+1)+(hit.length?' matches '+hit.length+' entries':' is not on the list')+': '+t.trim().slice(0,90));
   else if(hit[0][2]!==c)bad.push('line '+(i+1)+' has '+c+' gate(s), the list says '+hit[0][2]+': '+hit[0][1])});

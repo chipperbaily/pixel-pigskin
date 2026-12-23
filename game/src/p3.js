@@ -24,36 +24,58 @@ const RC_GRP=d=>!d||!G?null:G.dl.includes(d)?'DL':G.lb.includes(d)?'LB':G.db.ind
 const rcSide=y=>{const t=y<40/3?0:y>80/3?2:1;return t===1?'M':(t===0)===!!FLIP?'R':'L'}; /* y grows downward on screen; drive left (FLIP, the default): the offense's right hand is the top of the screen */
 const RC_WD={L:'LEFT',M:'MIDDLE',R:'RIGHT'};
 function rcNearDef(pt){let b=null,bd=99;for(const d of G.defs){const q=Math.hypot(d.x-pt.x,d.y-pt.y);if(q<bd){bd=q;b=d}}return b}
-function rcBuild(kind,x){
+/* v5.41 (#331): the recap in two halves. rcFacts (CLASSIC, in classicResult) reads the live play into plain facts; rcFrom (in applyPlay) builds G.recap from them
+   and the game fields: the same object, keys in the same order. null = no recap, {err:1} = a fault (no recap). */
+function rcFacts(kind,x){
+ try{
+  const p=G.play;if(!p||!G.def)return null;
+  const pass=p.type==='pass',rn=p.runner,f={pass,rn:!!rn};
+  if(!pass&&p.sli)f.sli=p.sli;
+  if(pass){
+   let t=null;
+   if(rn&&(kind==='tackle'||kind==='oob'||kind==='td'||kind==='fumble'))t=rn;
+   else if(p.land&&(kind==='incomplete'||kind==='int'||kind==='pick6')){t=p.it||null;if(!t){let bd=catchR()+3;for(const r of G.recs){const q=dst(r,p.land);if(q<bd){bd=q;t=r}}}}
+   if(t){f.tgt=GL_SLOT[plSlot(t)];const rt=RTD[t.route];if(rt&&rt.t!=='block')f.route=rt.l}
+   if(p.land)f.side=rcSide(p.ct?p.ct.y:t&&kind==='incomplete'?t.y:p.land.y);
+   if(p.ct)f.ctx=p.ct.x;
+   if(p.tt!=null)f.ttt=Math.round(p.tt*10)/10;
+   if(kind==='sack'){f.st=Math.round(p.t*10)/10;f.by=RC_GRP(p.sk||G.rush.reduce((b,d)=>!b||dst(d,G.qb)<dst(b,G.qb)?d:b,null))}
+   if(kind==='incomplete'){f.why=p.why||null;if(p.why==='BROKEN UP')f.by=RC_GRP(p.wby);f.over=!!(t&&p.land&&p.land.x>t.x+1.5)}
+   if(kind==='int'||kind==='pick6'){f.by=RC_GRP(p.ret?p.ret.car:p.land&&rcNearDef(p.land));if(p.ret)f.ret0=p.ret.x0}
+   if(kind==='tackle'||kind==='oob'||kind==='fumble')f.by=RC_GRP(p.tk);
+  }else{
+   if(rn)f.dir=RC_WD[rcSide(rn.y)];
+   if(kind==='tackle'||kind==='oob'||kind==='fumble')f.by=RC_GRP(p.tk)}
+  if(p.opt&&p.opt.done)f.opt=(p.opt.keep?'K':'G')+(p.opt.crash?'C':'H');   /* v3.81 READ OPTION: the read (v5.36: not sent online: ol.js keeps only the room's recap keys, OL_RCK) */
+  return f
+ }catch(e){return{err:1}}}
+function rcFrom(kind,x,f){
  G.recap=null;RC_SHOW=false;
  try{
-  const p=G.play,l=G.los;if(!p||!G.def)return;
-  const pass=p.type==='pass',rn=p.runner,o={};
+  if(!f||f.err||!G.def)return;
+  const l=G.los,pass=!!f.pass,o={};
   o.kind=kind==='tackle'||kind==='oob'?(pass?'complete':'run'):kind==='td'?'td':kind==='pick6'?'pick6':kind;
-  if(!pass&&p.sli)o.why=p.sli>0?'SLANT INTO':'SLANT AWAY';   /* v3.79: what the slant did to this run (rides in the online recap's why field, which a run never used: no rules change) */
+  if(!pass&&f.sli)o.why=f.sli>0?'SLANT INTO':'SLANT AWAY';   /* v3.79: what the slant did to this run (rides in the online recap's why field, which a run never used: no rules change) */
   if(pass){const pl=callPlay(),nm=pl?pl.name:G.cpt?G.cpt.name:null;if(nm)o.play=String(nm).toUpperCase()}
   o.def=G.def.name;if(G.look&&G.look!==G.def)o.look=G.look.name;
   const gain=kind==='td'?Math.round(100-l):Math.round(x-l);
   if(kind==='tackle'||kind==='oob'||kind==='td'||kind==='sack'||kind==='fumble')o.gain=gain;
   if(pass){
-   let t=null;
-   if(rn&&(kind==='tackle'||kind==='oob'||kind==='td'||kind==='fumble'))t=rn;
-   else if(p.land&&(kind==='incomplete'||kind==='int'||kind==='pick6')){t=p.it||null;if(!t){let bd=catchR()+3;for(const r of G.recs){const q=dst(r,p.land);if(q<bd){bd=q;t=r}}}}
-   if(t){o.tgt=GL_SLOT[plSlot(t)];const rt=RTD[t.route];if(rt&&rt.t!=='block')o.route=rt.l}
-   if(p.land)o.side=rcSide(p.ct?p.ct.y:t&&kind==='incomplete'?t.y:p.land.y);
-   if(p.ct&&rn&&(kind==='tackle'||kind==='oob'||kind==='td')){const a=Math.min(Math.round(p.ct.x-l),gain);o.air=a;o.yac=gain-a}
-   if(p.tt!=null)o.ttt=Math.round(p.tt*10)/10;
-   if(kind==='sack'){o.ttt=Math.round(p.t*10)/10;const g=RC_GRP(p.sk||G.rush.reduce((b,d)=>!b||dst(d,G.qb)<dst(b,G.qb)?d:b,null));if(g)o.by=g;delete o.side}
+   if('tgt' in f){o.tgt=f.tgt;if('route' in f)o.route=f.route}
+   if('side' in f)o.side=f.side;
+   if(f.ctx!=null&&f.rn&&(kind==='tackle'||kind==='oob'||kind==='td')){const a=Math.min(Math.round(f.ctx-l),gain);o.air=a;o.yac=gain-a}
+   if(f.ttt!=null)o.ttt=f.ttt;
+   if(kind==='sack'){o.ttt=f.st;if(f.by)o.by=f.by;delete o.side}
    if(kind==='incomplete'){
-    if(p.why==='OUT OF BOUNDS'||p.why==='DROPPED')o.why=p.why;
-    else if(p.why==='BROKEN UP'){o.why=p.why;const g=RC_GRP(p.wby);if(g)o.by=g}
-    else if(t&&p.land&&p.land.x>t.x+1.5)o.why='OVERTHROWN'}
-   if(kind==='int'||kind==='pick6'){const g=RC_GRP(p.ret?p.ret.car:p.land&&rcNearDef(p.land));if(g)o.by=g;if(kind==='int'&&p.ret)o.ret=Math.max(0,Math.round(p.ret.x0-x));if(kind==='pick6'&&p.ret)o.ret=Math.round(p.ret.x0)}
-   if(o.by===undefined&&(kind==='tackle'||kind==='oob'||kind==='fumble')){const g=RC_GRP(p.tk);if(g)o.by=g}
+    if(f.why==='OUT OF BOUNDS'||f.why==='DROPPED')o.why=f.why;
+    else if(f.why==='BROKEN UP'){o.why=f.why;if(f.by)o.by=f.by}
+    else if(f.over)o.why='OVERTHROWN'}
+   if(kind==='int'||kind==='pick6'){if(f.by)o.by=f.by;if(kind==='int'&&f.ret0!=null)o.ret=Math.max(0,Math.round(f.ret0-x));if(kind==='pick6'&&f.ret0!=null)o.ret=Math.round(f.ret0)}
+   if(o.by===undefined&&(kind==='tackle'||kind==='oob'||kind==='fumble')&&f.by)o.by=f.by
   }else{
-   if(rn)o.dir=RC_WD[rcSide(rn.y)];
-   if(kind==='tackle'||kind==='oob'||kind==='fumble'){const g=RC_GRP(p.tk);if(g)o.by=g}}
-  if(p.opt&&p.opt.done)o.opt=(p.opt.keep?'K':'G')+(p.opt.crash?'C':'H');   /* v3.81 READ OPTION: the read (v5.36: not sent online: ol.js keeps only the room's recap keys, OL_RCK) */
+   if(f.dir)o.dir=f.dir;
+   if((kind==='tackle'||kind==='oob'||kind==='fumble')&&f.by)o.by=f.by}
+  if(f.opt)o.opt=f.opt;
   G.recap=o;RC_SHOW=true
  }catch(e){G.recap=null;RC_SHOW=false}}
 function rcKick(k,l){
@@ -85,6 +107,8 @@ function rcLines(c){
    else if(has(c.gain)){L.push(gn+(c.by?(c.kind==='fumble'?' · FORCED BY ':' · TACKLED BY ')+c.by:'')+(c.kind==='td'?' · TOUCHDOWN':'')+(c.kind==='fumble'?' · FUMBLED':''))}}}
  if(c.opt&&OPT_RC[c.opt]){if(L.length>=3)L[1]=OPT_RC[c.opt];else L.push(OPT_RC[c.opt])}   /* v3.81 READ OPTION: the read, always shown (at most 3 lines) */
  return L.filter(s=>s&&!/UNDEFINED|NAN|NULL/i.test(s)).slice(0,3)}
+/* v5.41 (#331): endPlay keeps the guard, WHISTLE, the hooks and the TRAINING ROOM / DEFENSE ONLY exits, then classicResult (reads the live play), the link's
+   last frame, closes the play, and applyPlay. Another engine ends through pePlayEnd (pe.js). Same events, order and draws as v5.40 (tests/pe-same.js). */
 function endPlay(kind,x){
  const p=G.play;if(!p||p.phase==='done')return;
  engEmit('WHISTLE',{kind});   /* v4.18: the whistle, and the hit-stop on a forced fumble (snd.js) */
@@ -94,36 +118,50 @@ function endPlay(kind,x){
  cnEnd(kind,x);   /* v3.96: the coach's note log (cn.js) */
  if(G.trn)return trnEnd(kind,x);   /* v4.13: TRAINING ROOM: the play just ends (trn.js) */
  if(G.dfo)return dfoEnd(kind,x); /* v2.58: DEFENSE ONLY (TEST): the drive bookkeeping is dfo.js */
+ const r=classicResult(kind,x);
  if(OL.on)lkEndEv(); /* v2.12: tell the watching phone the play is over (a last frame, then END) */
- BN_PRE=(kind==='tackle'||kind==='sack'||kind==='fumble'||(kind==='int'&&p.ret))?.8:kind==='pick6'?.5:0;
- if(kind==='td'||kind==='pick6'){try{BN_PRE=Math.max(BN_PRE,cmTdHold(p))}catch(e){}}   /* v4.16: the touchdown push-in holds the banner (cm.js; page only, drawing only) */
+ p.phase='done';for(const d of G.defs)d.lock=0;for(const o of G.ol)o.lock=0;
+ applyPlay(r)}
+/* CLASSIC's PLAY RESULT: reads the play once, draws nothing, changes nothing */
+function classicResult(kind,x){
+ const p=G.play,rn=p.runner,c=(p.ret&&p.ret.car)||rn||null,bp=p.ret?{x:p.ret.car.x,y:p.ret.car.y}:{x:rn?rn.x:G.qb.x,y:rn?rn.y:20+BD()};
+ let who=null;if(rn){who={nm:rn.nm,pos:rn.k,slot:PE_SLOT[plSlot(rn)],key:plKey(rn)}}
+ return{kind,x,across:clamp((bp.y-20)/20,-1,1),type:p.type,run:p.type==='run',secs:p.t,clockDone:true,
+  who,passer:'QB',ret:p.ret?{x0:p.ret.x0}:null,ctx:p.ct?p.ct.x:null,
+  qx:G.qb.x,qy:G.qb.y,ry:rn?rn.y:20+BD(),bp,td:c?{x:c.x,y:c.y}:null,rc:rcFacts(kind,x)}}
+/* the bookkeeping, from the result and G's game fields only: never G.play / defs / rush / recs / ol / qb. clockDone false: the seconds come off here */
+function applyPlay(r){
+ const kind=r.kind,x=r.x,w=r.who;
+ if(!r.clockDone)peClock(r.secs);
+ BN_PRE=(kind==='tackle'||kind==='sack'||kind==='fumble'||(kind==='int'&&r.ret))?.8:kind==='pick6'?.5:0;
+ if(kind==='td'||kind==='pick6'){try{BN_PRE=Math.max(BN_PRE,cmTdHold(r.td))}catch(e){}}   /* v4.16: the touchdown push-in holds the banner (cm.js; page only, drawing only) */
  if(kind==='int'||kind==='pick6')G.st.ints++;if(kind==='sack')G.st.sacks++;
- if(G.def&&p.type)G.rev={n:(()=>{try{const a=!G.def.card&&!dfxAdv()&&typeof DC_ALSO!=='undefined'&&DC_ALSO[G.def.id];if(a&&((Math.round(G.los)+(G.down|0)*2+Math.round(G.clock/7))%3===0))return G.def.name+' · "'+a.split(',')[0].trim()+'"'}catch(e){}return G.def.name})(),   /* v4.06: a card with no variant uses one of its coach names about a third of the time (from the spot and clock, not G.rs) */l:G.look&&G.look!==G.def?G.look.name:null,d:1};   /* v3.57: d = it was THEIR defense call (on my snap) */
- rcBuild(kind,x);rcpNote(kind,G.recap);   /* v3.89: the big plays of the recap (ai.js) */
- const wasPass=p.type==='pass'&&kind!=='sack'&&kind!=='incomplete'&&kind!=='int'&&kind!=='pick6';
- const rn=p.runner;p.phase='done';for(const d of G.defs)d.lock=0;for(const o of G.ol)o.lock=0;G.bp=p.ret?{x:p.ret.car.x,y:p.ret.car.y,z:0}:{x:rn?rn.x:G.qb.x,y:rn?rn.y:20+BD(),z:0};
+ if(G.def&&r.type)G.rev={n:(()=>{try{const a=!G.def.card&&!dfxAdv()&&typeof DC_ALSO!=='undefined'&&DC_ALSO[G.def.id];if(a&&((Math.round(G.los)+(G.down|0)*2+Math.round(G.clock/7))%3===0))return G.def.name+' · "'+a.split(',')[0].trim()+'"'}catch(e){}return G.def.name})(),   /* v4.06: a card with no variant uses one of its coach names about a third of the time (from the spot and clock, not G.rs) */l:G.look&&G.look!==G.def?G.look.name:null,d:1};   /* v3.57: d = it was THEIR defense call (on my snap) */
+ rcFrom(kind,x,r.rc);rcpNote(kind,G.recap,w&&w.nm);   /* v3.89: the big plays of the recap (ai.js) */
+ const wasPass=r.type==='pass'&&kind!=='sack'&&kind!=='incomplete'&&kind!=='int'&&kind!=='pick6';
+ G.bp={x:r.bp.x,y:r.bp.y,z:0};
  if(G.pat){patResult(kind==='td');return}
  const l=G.los;
- if(kind==='td'){const y=Math.round(100-l);G.st[p.type==='run'?'ryd':'pyd']+=y;if(p.type!=='run')r2Comp(y);G.st[p.type==='run'?'rtd':'ptd']++;if(rn){const q=PLR(plKey(rn));q.pos=rn.k;if(p.type==='run'){q.rtd=(q.rtd||0)+1;q.att++;q.ruy+=y}else{q.td++;q.rec++;q.recy+=y}}scoreTD();return}
- if(kind==='pick6'){engEmit('TURNOVER',{kind,x,pick6:true});G.st.to++;G.ost.td++;pickSix(Math.round(p.ret.x0));return}
+ if(kind==='td'){const y=Math.round(100-l);G.st[r.type==='run'?'ryd':'pyd']+=y;if(r.type!=='run')r2Comp(y,r.ctx);G.st[r.type==='run'?'rtd':'ptd']++;if(w){const q=PLR(w.key);q.pos=w.pos;if(r.type==='run'){q.rtd=(q.rtd||0)+1;q.att++;q.ruy+=y}else{q.td++;q.rec++;q.recy+=y}}scoreTD();return}
+ if(kind==='pick6'){engEmit('TURNOVER',{kind,x,pick6:true});G.st.to++;G.ost.td++;pickSix(Math.round(r.ret.x0));return}
  if(kind==='int'||kind==='fumble'){G.st.to++;engEmit('TURNOVER',{kind,x});
-  turnover(x,kind==='int'?'INTERCEPTED!':'FUMBLE!',kind==='int'&&p.ret?Math.max(0,Math.round(p.ret.x0-x)):0);return}
+  turnover(x,kind==='int'?'INTERCEPTED!':'FUMBLE!',kind==='int'&&r.ret?Math.max(0,Math.round(r.ret.x0-x)):0);return}
  let stop=false,gain=0,title;
  if(kind==='sack')engEmit('SACK',{x}); /* v2.49 */
  if(kind==='incomplete'){stop=true;title='INCOMPLETE'}
  else{gain=Math.round(x-l);if(kind==='oob')stop=true;if(l+gain>=100)gain=99-l}   /* v4.57 (inv.js R2, foundation #139): a runner down short of the goal line (x 99.5-99.99) rounded to a spot ON the goal line (first and goal at 100, fd = los); he is down at the 1 */
  const nl=l+gain;
- engEmit('PLAY_END',{kind,gain,x,yds:gain,run:p.type==='run',qx:G.qb.x,qy:G.qb.y,ry:(rn?rn.y:20+BD())});   /* v4.18: one new pop at most, and the crowd groans a sack */
+ engEmit('PLAY_END',{kind,gain,x,yds:gain,run:r.type==='run',qx:r.qx,qy:r.qy,ry:r.ry});   /* v4.18: one new pop at most, and the crowd groans a sack */
  if(gain>=20&&kind!=='incomplete')engEmit('BIG_PLAY',{yds:gain}); /* v2.49: a 20+ yard play */
  if(nl<=0&&kind!=='incomplete'){safety();return}
  if(kind!=='incomplete'){
-  if(wasPass){G.st.pyd+=gain;r2Comp(gain)}else if(p.type==='run')G.st.ryd+=gain;
-  if(rn&&kind!=='sack'){const q=PLR(plKey(rn));q.pos=rn.k;if(wasPass){q.rec++;q.recy+=gain}else if(p.type==='run'){q.att++;q.ruy+=gain}}
-  const who=kind==='sack'?'SACKED!':(rn?rn.nm:'');
+  if(wasPass){G.st.pyd+=gain;r2Comp(gain,r.ctx)}else if(r.type==='run')G.st.ryd+=gain;
+  if(w&&kind!=='sack'){const q=PLR(w.key);q.pos=w.pos;if(wasPass){q.rec++;q.recy+=gain}else if(r.type==='run'){q.att++;q.ruy+=gain}}
+  const who=kind==='sack'?'SACKED!':(w?w.nm:'');
   title=kind==='sack'?'SACKED! '+gain+' YDS':(gain>0?who+' +'+gain:gain===0?who+' NO GAIN':who+' '+gain)}
  if(kind!=='incomplete')G.bd=hashBd(G.bp.y); /* v3.06: the next snap starts from the hash the play ended nearest to (an incomplete pass keeps the same side) */
  let sub;
- if(kind!=='incomplete'&&nl>=G.fd){G.down=1;G.los=nl;G.fd=Math.min(100,nl+10);G.st.fdn++;title='FIRST DOWN! '+(rn?rn.nm:'');sub=ORD[0]+' & '+togo()+' · '+spotTxt(nl);engEmit('FIRST_DOWN',{yds:gain})}
+ if(kind!=='incomplete'&&nl>=G.fd){G.down=1;G.los=nl;G.fd=Math.min(100,nl+10);G.st.fdn++;title='FIRST DOWN! '+(w?w.nm:'');sub=ORD[0]+' & '+togo()+' · '+spotTxt(nl);engEmit('FIRST_DOWN',{yds:gain})}
  else{G.los=nl;G.down++;
   if(G.down>4){showBanner('TURNOVER ON DOWNS','',1.4,()=>oppPossession(100-nl),'#ff6b6b');engEmit('DOWNS');return}
   sub=ORD[G.down-1]+' & '+togo()+' · '+spotTxt(nl)}

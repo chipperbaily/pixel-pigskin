@@ -56,10 +56,11 @@ function rcpGameIn(gm,go,title){
  return{me:Object.assign({name:S.name},mr||{}),op:Object.assign({name:o.name},orr||{}),score:[gm,go],qs:G.qs,ot:!!G.ot,slog:G.slog||[],st:G.st,ost:G.ost,pl:G.pl,qb:n.qb||'',
   big:G.bigp||[],playoff:po,title:!!title,round:po?'PLAYOFFS':null,half:typeof G.htFact==='string'?G.htFact:null}}   /* v4.12: the 2nd-half plan sentence (tl.js) */
 /* rcBuild (p3.js) calls this after each of my snaps: the big plays (a touchdown, a turnover, a gain of 20 or more) */
-function rcpNote(kind,o){try{if(!G||!o)return;const g=o.gain|0;
+function rcpNote(kind,o,nm){try{   /* v5.41 (#331): nm = the ball carrier's name from the PLAY RESULT (was read from the live play) */
+ if(!G||!o)return;const g=o.gain|0;
  if(!(kind==='td'||kind==='int'||kind==='pick6'||kind==='fumble'||g>=20))return;
  if(!Array.isArray(G.bigp))G.bigp=[];if(G.bigp.length>=30)return;
- const r=G.play&&G.play.runner;G.bigp.push({k:kind==='tackle'||kind==='oob'?'gain':kind,g,who:r&&r.nm?rcpNm(r.nm):'',q:qNow()})}catch(e){}}
+ G.bigp.push({k:kind==='tackle'||kind==='oob'?'gain':kind,g,who:nm?rcpNm(nm):'',q:qNow()})}catch(e){}}
 /* addSc (p3.js) calls this on every score: [quarter, clock, side, points, my score, their score] */
 function rcpScore(s,n){try{if(!G)return;if(!Array.isArray(G.slog))G.slog=[];if(G.slog.length<80)G.slog.push([qNow(),Math.round(G.clock||0),s,n,G.me|0,G.op|0])}catch(e){}}
 /* ---------- the card ---------- */

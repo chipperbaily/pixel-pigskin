@@ -16,7 +16,7 @@ const retired=new Set(fs.existsSync(path.join(T,'retired'))?fs.readdirSync(path.
 /* v4.60: only live suites: run.sh FULL + active.txt (the newer suites that pass); older helper scripts are left out */
 const runsh=fs.readFileSync(path.join(T,'run.sh'),'utf8'),FULLL=((runsh.match(/FULL="([^"]*)"/)||[])[1]||'').split(/\s+/).filter(Boolean),ACT=fs.existsSync(path.join(T,'active.txt'))?fs.readFileSync(path.join(T,'active.txt'),'utf8').split(/\s+/).filter(Boolean):[];
 const LIVE=new Set([...FULLL,...ACT,'hbt','xht','dcsim','bkt']);
-const suites=fs.readdirSync(T).filter(f=>/^([a-z]+\d*[a-z]*|v\d{3}[a-z0-9]*)\.js$/.test(f)&&!/^(_|mkmap|pbpoff|pwshim|run|glpage|olserve|old_)/.test(f)).map(f=>f.replace(/\.js$/,'')).filter(s=>!retired.has(s)&&LIVE.has(s));
+const suites=fs.readdirSync(T).filter(f=>/^([a-z]+\d*[a-z]*(-[a-z]+)?|v\d{3}[a-z0-9]*)\.js$/.test(f)&&!/^(_|mkmap|pbpoff|pwshim|run|glpage|olserve|old_)/.test(f)).map(f=>f.replace(/\.js$/,'')).filter(s=>!retired.has(s)&&LIVE.has(s));
 const cov={};srcFiles.forEach(f=>cov[f]=new Set());
 /* harness names (update, G, S, startGame ...) are used by most suites and say nothing about what a suite covers: skip names used by more than 1/5 of the suites */
 const nameUse={};for(const s of suites){let t;try{t=fs.readFileSync(path.join(T,s+'.js'),'utf8')}catch(e){continue}new Set([...t.matchAll(/\bpp\.([A-Za-z_$][\w$]*)/g)].map(m=>m[1])).forEach(n=>nameUse[n]=(nameUse[n]|0)+1)}
