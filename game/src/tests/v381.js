@@ -62,7 +62,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  ok(r.rc.every((L,i)=>L.includes(['QB KEPT IT: THE END CRASHED','HANDED OFF: THE END STAYED HOME','HANDED OFF INTO A CRASHING END','KEPT IT INTO A WAITING END'][i])&&L.length<=3),'14: the recap line for each read');
  ok(r.draw===true,'15: the thumbnail and the field arrows draw ('+r.draw+')');
  /* the mesh tip, screenshots */
- for(const[W,H,ex]of[[844,390,''],[390,844,`localStorage.setItem('pixelPigskin.upright',JSON.stringify({v:1,on:1}));`]]){const pg=W===844?{p,c,errs}:await page(W,H,ex);
+ for(const[W,H,ex]of[[844,390,''],[1180,820,'']]){   /* v5.41: UPRIGHT PLAY is gone (v4.69, owner); the second size is now the iPad (1180 x 820). An upright phone only shows TURN YOUR PHONE SIDEWAYS. */const pg=W===844?{p,c,errs}:await page(W,H,ex);
   const t=await pg.p.evaluate(async()=>{const pp=window.__pp,G=pp.G(),S=pp.S();localStorage.removeItem('pixelPigskin.hints');pp.hnReset&&pp.hnReset();localStorage.setItem('pixelPigskin.tut','1');
    G.mode='presnap';G.play=null;G.bd=0;pp.formation();pp.cdSet(S.plays.findIndex(q=>q.name==='READ OPTION'));pp.applyCall();G.slantForce=0;G.optForce=1;pp.snap('run');delete G.slantForce;delete G.optForce;
    for(let i=0;i<8;i++)pp.update(.03);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return{mesh:!!(G.play.opt&&!G.play.opt.done),hnb:pp.HNB().opt}});
