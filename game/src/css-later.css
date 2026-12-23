@@ -800,3 +800,6 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #dcs .dcopt{justify-content:flex-end;gap:6px;margin:4px 0}
 
 #dcs .dcbar{position:relative;z-index:6}#dcs .dci{z-index:1}#app #dcs .dcopt{display:flex;justify-content:flex-end}
+/* v5.42 (#336 1): card descriptions wrap before they are cut off, where the card has room: the offense lines (PLAYBOOK, the call sheet, the play info) take 2 lines, and on an iPad (900+ px wide, 600+ high) 3, as do the defense card lines under CALL YOUR DEFENSE */
+#pcs .pcb .bkds,#book .bkds{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;text-overflow:clip;overflow:hidden}
+@media (min-width:900px) and (min-height:600px){#pcs .pcb .bkds,#book .bkds{-webkit-line-clamp:3}#app #dcs .btn.dcc .dch{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal;text-overflow:clip;line-height:1.3}}
