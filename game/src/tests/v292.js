@@ -215,7 +215,7 @@ ok(PPV.ver('2.90').test(RAW)&&PPV.sw('60').test(fs2.readFileSync('/home/claude/p
   p.update(.033)}
  const hn=p.G().r2.hn;ok(hn>=1,'C the game has counted a throw ('+hn+')');
  const snap=p.G&&p.G(); 
- ok(/'r2'(,'nrun')?(,'wind')?(,'fakes')?(,'rs')?\]/.test(fs2.readFileSync('/home/claude/pp/gs.js','utf8')),'C r2 is in the saved game state list (GS_PLAIN)');E.close()}
+ ok(/'r2'(,'nrun')?(,'wind')?(,'fakes')?(,'rs')?(,'eng')?\]/.test(fs2.readFileSync('/home/claude/pp/gs.js','utf8')),'C r2 is in the saved game state list (GS_PLAIN)');E.close()}
 /* D. a game that throws deep on purpose: the 20+ yard counters move and stay in order */
 {const E=await mkEnv();const p=E.pp;p.lgNew(p.lgMake('R2D','NFL'),3);p.startGame();let g=0;
  while(p.G().mode!=='over'&&g++<200000){const G=p.G();

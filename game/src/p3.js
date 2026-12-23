@@ -139,6 +139,7 @@ function applyPlay(r){
  if(G.def&&r.type)G.rev={n:(()=>{try{const a=!G.def.card&&!dfxAdv()&&typeof DC_ALSO!=='undefined'&&DC_ALSO[G.def.id];if(a&&((Math.round(G.los)+(G.down|0)*2+Math.round(G.clock/7))%3===0))return G.def.name+' · "'+a.split(',')[0].trim()+'"'}catch(e){}return G.def.name})(),   /* v4.06: a card with no variant uses one of its coach names about a third of the time (from the spot and clock, not G.rs) */l:G.look&&G.look!==G.def?G.look.name:null,d:1};   /* v3.57: d = it was THEIR defense call (on my snap) */
  rcFrom(kind,x,r.rc);rcpNote(kind,G.recap,w&&w.nm);   /* v3.89: the big plays of the recap (ai.js) */
  const wasPass=r.type==='pass'&&kind!=='sack'&&kind!=='incomplete'&&kind!=='int'&&kind!=='pick6';
+ if(!r.clockDone&&wasPass&&w&&w.pos!=='QB')G.st.comp++;   /* v5.43: CLASSIC counts a completion at the catch (live); another engine's is counted here, from its result */
  G.bp={x:r.bp.x,y:r.bp.y,z:0};
  if(G.pat){patResult(kind==='td');return}
  const l=G.los;

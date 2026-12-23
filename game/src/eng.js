@@ -3,6 +3,7 @@
    DEFENSE ONLY's pre-snap, kicks, the kick-aim meter, the park walk and banners. update() in p4.js calls it between the watchers of the frame-start state and the camera. ----- */
 function gameStep(dt){
  if(!G)return;G.t+=dt;
+ if(G.eng&&G.mode==='presnap')penReady();   /* v5.43 (#344): a NEW game lines the play up before the snap (penew.js) */
  if(G.roP>0){if(G.mode==='presnap'){const d=Math.min(G.roP,dt);G.roP-=d;G.clock=Math.max(0,G.clock-d)}else if(G.mode!=='banner'&&G.mode!=='toask'){G.clock=Math.max(0,G.clock-G.roP);G.roP=0}}   /* v3.60: the late-game run-off ticks during the pre-snap */
  if(G.mode==='live'&&G.play&&G.play.kneel)kneelStep(dt*gameSpeed());   /* v4.55: KNEEL (kn.js) */
  else if(G.mode==='live')peStep(dt);   /* v5.41 (#331): the live play goes through the play engine (pe.js); CLASSIC's step is the old code, DEFENSE ONLY's brain included */
@@ -27,7 +28,8 @@ throw:(a,b)=>peAct('throw',a,b),juke:()=>peAct('juke'),bullet:()=>peAct('bullet'
  gap:i=>gapTap(i),gapStep:d=>gapStep(d),
  call:c=>c==='kneel'?kneelSnap():(c==='deep'||c==='onside')?(G&&G.mode==='kickoff'?(c==='deep'?kickDeep():kickOnside()):false):(c==='xp'||c==='two')?(G&&G.mode==='patchoice'?(c==='xp'?startKickAim('xp'):goForTwo()):false):doKick(c),   /* v4.58 (shake-out #154): a kickoff choice only at the kickoff, a try choice only at the try (doKick already needs the pre-snap); INP.snap does nothing in DEFENSE ONLY */
  kick:(dx,dy)=>kickFire(dx,dy),kickAim:()=>{if(G&&G.ka)G.ka.rt=0},skip:()=>{if(G&&G.bn)G.bn.left=0},timeout:()=>engTimeout(),motion:()=>motTap(),
- qbMove:(mx,my,aim)=>peAct('qbMove',mx,my,aim),qbJuke:(dx,dy)=>peAct('qbJuke',dx,dy)};   /* v4.94 (#209): the QB scramble (qs.js): the move finger / arrows / left stick as a field direction, and a flick / Space / RT juke */   /* v4.48: MOTION (mo.js; key M / the button) */
+ qbMove:(mx,my,aim)=>peAct('qbMove',mx,my,aim),qbJuke:(dx,dy)=>peAct('qbJuke',dx,dy),
+ stick:(x,y)=>peAct('stick',x,y),pump:i=>peAct('pump',i),pack:o=>peAct('pack',o)};   /* v5.43 (#344): NEW's own actions (penew.js): a full stick, a pump fake, any pack action; CLASSIC has none, so they do nothing */   /* v4.94 (#209): the QB scramble (qs.js): the move finger / arrows / left stick as a field direction, and a flick / Space / RT juke */   /* v4.48: MOTION (mo.js; key M / the button) */
 /* v3.90 stage 3: TIMEOUTS, the game half (was in p4.js). toLeft = mine left now (0 when they can't be used), toTl = seconds left in this half. engTimeout = call one before a snap:
    the run-off after my last play is given back. The screen's own guard (no sheet or screen up) is doTimeout in p4.js, which calls this. */
 const toLeft=()=>G&&G.to&&!G.ot&&!G.online&&!OL.on&&toIsOn()?G.to.me:0;

@@ -4,7 +4,7 @@
 const HL0={half:null,over:false};
 engOn('HALF',d=>{HL0.half=d.cont});engOn('FINAL',()=>{HL0.over=true});engOn('ASK_DEFENSE',d=>{toAnswer(false,d.start)});engOn('PLAY_RESULT',()=>false);
 function engNew(o){o=o||{};HL0.half=null;HL0.over=false;newFranchise(o.name||'ENGINE',o.ci|0);S.dcall='KEEP';
- EXH={o:o.opp||{name:'OPPONENT',id:9,off:5,def:5,ci:1,col:null},home:true,psty:null};if(o.dfo){dfoStart(true);return G}startGame();return G}
+ EXH={o:o.opp||{name:'OPPONENT',id:9,off:5,def:5,ci:1,col:null},home:true,psty:null,eng:o.eng||null};if(o.dfo){dfoStart(true);return G}startGame();return G}
 function engBot(rn){const g=G;if(!g)return;
  if(g.mode==='half'&&HL0.half){const c=HL0.half;HL0.half=null;c();return}
  if(g.mode==='dcall'){dcSelect('auto');dcGo();return}

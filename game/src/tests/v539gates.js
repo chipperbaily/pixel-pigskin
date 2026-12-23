@@ -42,10 +42,11 @@ const L=[
  ['ors.js',"!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)",2,'RULE','no CHECK online'],
  ['pe.js','if(OL.on)lkTick(dt)',1,'SYNC','the live play streams to the watching phone (v5.41: CLASSIC\'s step, was in eng.js)'],
  ['pe.js','const peNow=()=>',2,'RULE','online always plays the snap with CLASSIC (v5.41, #331)'],
+ ['penew.js','const penOn=()=>',2,'RULE','NEW is never online: exhibition only (v5.43, #344)'],
  ['eng.js','const toLeft=()=>G&&G.to&&!G.ot&&!G.online&&!OL.on',2,'RULE','no timeouts online'],
 ];
 const re=/OL\.on|G\.online/g;
-for(const f of ['df.js','p1.js','p2.js','p3.js','kn.js','ors.js','eng.js','pe.js']){const lines=fs.readFileSync(D+f,'utf8').split('\n'),mine=L.filter(x=>x[0]===f),bad=[];let gates=0;
+for(const f of ['df.js','p1.js','p2.js','p3.js','kn.js','ors.js','eng.js','pe.js','penew.js']){const lines=fs.readFileSync(D+f,'utf8').split('\n'),mine=L.filter(x=>x[0]===f),bad=[];let gates=0;
  lines.forEach((t,i)=>{const c=(t.match(re)||[]).length;if(!c)return;gates+=c;const hit=mine.filter(x=>t.includes(x[1]));
   if(hit.length!==1)bad.push('line '+(i+1)+(hit.length?' matches '+hit.length+' entries':' is not on the list')+': '+t.trim().slice(0,90));
   else if(hit[0][2]!==c)bad.push('line '+(i+1)+' has '+c+' gate(s), the list says '+hit[0][2]+': '+hit[0][1])});

@@ -146,13 +146,13 @@ function sugTop3(book){book=book||S.plays;if(!G||!S||!book||book.length<3)return
 /* v3.20: THE RUNS AND PLAY ACTION IN THE SUGGESTIONS. Passing stays first: at most ONE run play, never in slot 1 (except DIVE at 1 yard or less to go). 2 or less to go, or goal to go inside the 5: DIVE or TOSS (they alternate with my run count G.nrun, so it is no tell). 2nd or 3rd and 7 or more: DRAW in slot 3. A play-action pass takes slot 2 on 1st and 10 or 2nd and 3 or less when I have run SUG_PA_RUNS times or more this game. Found by the play's run.k and pa field, never by name; a book without them just gets the passes. No random numbers. */
 const SUG_PA_RUNS=3,RUN_MK={dive:'RUN INSIDE',toss:'RUN OUTSIDE',draw:'FAKE PASS, THEN HANDOFF',jet:'WR SWEEP',power:'GUARD PULLS, RUN INSIDE',sneak:'QB PUSH',read:'QB READS THE END'};
 function sugExtra(book,s,out){
- const kind=k=>{const i=book.findIndex(p=>p.run&&p.run.k===k);return i<0?null:{p:book[i],i,sc:0,f:sugFeat(book[i])}};
+ const kind=k=>{const i=book.findIndex(p=>p.run&&p.run.k===k);return i<0||!penCallOk(book[i])?null:{p:book[i],i,sc:0,f:sugFeat(book[i])}};   /* v5.43: a NEW game never suggests a play its engine can't run (penew.js) */
  const alt=(G.nrun|0)%2,list=out.slice();let run=null,slot=2,tag='';
  if(s.need<=2||s.room<=5){const r3=((G.nrun|0)>>1)%3,ins=(r3===2?kind('read'):r3===1?kind('power'):kind('dive'))||kind('dive')||kind('power')||kind('read');   /* v3.81: READ OPTION alternates with DIVE and POWER (never at 1 yard to go: that slot stays QB SNEAK's) */   /* v3.77: POWER shows where DIVE does, alternating with it */
   run=s.need<=1?(kind('sneak')||kind('dive')||kind('toss')):(alt?kind('toss'):ins)||ins||kind('toss');slot=s.need<=1&&run?0:2;tag='SHORT YARDAGE RUN'}   /* v3.77: at 1 yard or less, QB SNEAK takes the short-yardage slot */
  else if((s.down===2||s.down===3)&&s.need>=7){run=kind('draw');slot=2;tag='DRAW VS THE PASS RUSH'}
  else if(!s.late&&s.room>5&&!(s.trail&&s.diff<=-9)&&((s.down===1&&s.need>=8)||(s.down===2&&s.need>=3&&s.need<=6))&&!sugRecPl(q=>q.run,SUG_RUN_GAP)){   /* v5.08: an ordinary-down run */
-  const pool=book.map((p,i)=>p.run&&SUG_RUNK.includes(p.run.k)&&!p.nai&&sitOk(p)?{p,i,sc:0,f:sugFeat(p)}:null).filter(Boolean);
+  const pool=book.map((p,i)=>p.run&&SUG_RUNK.includes(p.run.k)&&!p.nai&&sitOk(p)&&penCallOk(p)?{p,i,sc:0,f:sugFeat(p)}:null).filter(Boolean);
   if(pool.length){const h=sugJit(-7)/SUG_JIT;run=pool[((G.nrun|0)+Math.floor(h*97))%pool.length];slot=PC.rec.length>=SUG_RUN_GAP&&h<SUG_RUN_P?0:2;tag=s.down===1?'MIX IN THE RUN':'RUN TO SET UP 3RD AND SHORT'}}
  if(run){run.tag=tag;run.mk=RUN_MK[run.p.run.k]||'';if(slot===0)list.unshift(run);else if(list.length>=3)list[2]=run;else list.push(run)}
  if((G.nrun|0)>=SUG_PA_RUNS&&((s.down===1&&s.need>=10)||(s.down===2&&s.need<=3))&&list.length>=2&&!(list[1]&&list[1].p.run)){

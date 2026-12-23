@@ -1,6 +1,6 @@
 /* ----- mid-game resume (v1.77). A device-only snapshot of the game is written each time a play is about to be called (pre-snap) and
    removed when the game ends, the league is deleted, a different game starts or the player abandons it. Not part of backup codes. ----- */
-const GSK='pixelPigskin.g.',GS_PLAIN=['opp','oc','label','exh','home','qLen','clock','me','op','los','down','fd','ot','t','poss','st','qs','pl','ost','half','first','pat','hold','rev','bullet','bp','dcStyles','dcLast','dseed','dsim','dsty','to','drv','psty','sn','mem','r2','nrun','wind','fakes','rs'];   /* v3.93: rs = the game's random stream (eng.js grn), so a resumed game goes on with the same rolls */   /* v3.20: nrun = my run snaps this game (the play-action freeze scales with it) */   /* v4.12: dsty = the opponent's defensive style this game (ds.js) */
+const GSK='pixelPigskin.g.',GS_PLAIN=['opp','oc','label','exh','home','qLen','clock','me','op','los','down','fd','ot','t','poss','st','qs','pl','ost','half','first','pat','hold','rev','bullet','bp','dcStyles','dcLast','dseed','dsim','dsty','to','drv','psty','sn','mem','r2','nrun','wind','fakes','rs','eng'];   /* v3.93: rs = the game's random stream (eng.js grn), so a resumed game goes on with the same rolls */   /* v3.20: nrun = my run snaps this game (the play-action freeze scales with it) */   /* v4.12: dsty = the opponent's defensive style this game (ds.js) */
 const gsRound=()=>S.lg?((S.lg.po&&S.lg.po.round)||0):(S.round||0);
 const gsGames=()=>(+S.w||0)+(+S.l||0)+(+S.t||0);
 const gsNum=v=>typeof v==='number'&&isFinite(v);

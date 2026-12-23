@@ -1,0 +1,41 @@
+/* v5.43 (#344) engine NEW: the PC engine's play pack (PPNEW, loaded later) through pe.js. Exhibition only (G.eng). Missing pack or an unsupported call: that snap is
+   CLASSIC (PEN.fb). penReady lines the play up before the snap. The clock moves on screen and is charged once at the whistle. clockK .7: CLASSIC plays average
+   1.75 game s, pack-1 plays 2.55 real s (measured, #344). Detail: the engine guide. */
+const PEN={label:'NEW',clockK:.7,p:null,sig:'',cl:false,acts:[],el:0,c0:0,h0:false,kind:'lob',dir:0,fb:0,why:{},nd:0};
+const penPack=()=>typeof PPNEW!=='undefined'&&PPNEW&&PPNEW.ver===1?PPNEW:null;
+const penOn=()=>!!(G&&G.eng==='new'&&G.exh&&!G.rk&&!G.dfo&&!G.trn&&!G.online&&!OL.on);
+let PEN_DEFS=null;const penDefs=()=>{const P=penPack();if(!P)return null;if(!PEN_DEFS)try{PEN_DEFS=new Set(P.list().defs)}catch(e){PEN_DEFS=new Set()}return PEN_DEFS};
+const PEN_NO=new Set(['read','wing']);
+function penCallOk(pl){if(!penOn())return true;const k=pl&&pl.run&&pl.run.k;return !(k&&PEN_NO.has(k))}
+/* an unknown defense plays as its card (DEF_BMAP) */
+function penDef(d){try{const L=penDefs();if(!penOn()||!d||!L||L.has(d.id))return d;const c=DEF_BMAP[d.id];const o=c&&L.has(c)?(DFA().find(x=>x.id===c)||DEFD.find(x=>x.id===c)):null;if(o){PEN.nd++;return o}}catch(e){}return d}
+function penSig(){const cp=typeof callPlay==='function'?callPlay():null;return[G.los,G.down,G.fd,G.bd,G.pat?1:0,cp?cp.name:'',G.flip?1:0,G.mot?G.mot.i+':'+(G.mot.done?1:0):'',G.ckRun?1:0,G.ckHot?1:0,G.ckSw,G.def&&G.def.id,G.look&&G.look.id,G.rn&&G.rn.hole?Math.round(G.rn.hole.y*2):''].join('|')}
+function penReady(){if(!penOn()||G.mode!=='presnap'||G.fake)return;const s=penSig();if(s===PEN.sig)return;PEN.sig=s;const e=peNow();if(e.ready)e.ready(peSetup(G.rn?'run':'pass'))}
+function penPlay(su){const P=penPack();if(!P||!su){return{no:P?'no setup':'the play pack is not loaded'}}try{const c=P.check(su);if(!c.supported)return{no:c.reason};const p=P.play(su,{clockK:PEN.clockK});return p&&p.supported?{p}:{no:p&&p.reason||'?'}}catch(e){return{no:'pack error: '+e.message}}}
+const penFall=why=>{PEN.cl=true;PEN.fb++;PEN.why[why]=(PEN.why[why]|0)+1};
+/* phone receiver order WR1 WR2 WR3 RB TE -> the pack's WR1 WR2 WR3 TE RB; phone y -> lab y (the pack's ppnY inverse) */
+const penRi=i=>i===3?4:i===4?3:i;
+const PEN_W=160/3,PEN_HL=3.08;
+function penLy(y){const d=y-20,a=Math.abs(d),s=Math.sign(d),m=PEN_W/2,q=a<=5?a*PEN_HL/5:PEN_HL+(a-5)*(m-PEN_HL)/15;return m+s*Math.min(m,q)}
+peAdd({id:'new',
+ ready:su=>{const r=penPlay(su);PEN.p=r.p||null;PEN.rdy=r.no||null},
+ start:su=>{PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.c0=G.clock;PEN.h0=!!G.hold;PEN.dir=0;PEN.kind='lob';
+  if(!PEN.p||penSig()!==PEN.sig){const r=penPlay(su);PEN.p=r.p||null;if(!PEN.p){penFall(r.no||'?');return}}
+  PEN.sig='';PEN.p.step(0,[{t:'SNAP'}])},
+ step:dt=>{if(PEN.cl||!PEN.p){PE.list.classic.step(dt);return}
+  const d=dt*gameSpeed(),a=PEN.acts;PEN.acts=[];
+  if((ctrl.dir|0)!==PEN.dir){PEN.dir=ctrl.dir|0;a.push({t:'STEER',x:PEN.dir?.6:0,y:PEN.dir*.8})}
+  try{PEN.p.step(d,a)}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:PEN.p.setup||null,t:PEN.el};PEN.p=null;penFall('pack error');return}   /* the pack broke mid-play: CLASSIC plays this snap from the snap (its play was set up and is still at t 0); the clock keeps what it showed */
+  PEN.el+=d;
+  if(!G.pat){const q=G.qLen,fl=G.ot?0:q*(Math.ceil(PEN.c0/q-1e-9)-1);G.clock=Math.max(fl>0?fl:0,PEN.c0-Math.floor(PEN.el*PEN.clockK*100)/100)}
+  if(!PEN.p.done())return;
+  let r=null;try{r=PEN.p.result()}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:PEN.p.setup||null,t:PEN.el}}PEN.p=null;if(!r){penFall('pack error');return}G.clock=PEN.c0;G.hold=PEN.h0;if(G.play)G.play.phase='done';pePlayEnd(r)},
+ act:{throw:(a,b)=>{if(PEN.cl)return PE.list.classic.act.throw(a,b);if(typeof a==='number')PEN.acts.push({t:'THROW_AT',x:a+10,y:penLy(b),kind:PEN.kind});else{const i=G.recs.indexOf(a);if(i>=0)PEN.acts.push({t:'THROW',target:penRi(i),kind:PEN.kind})}return true},
+  juke:()=>{if(PEN.cl)return PE.list.classic.act.juke();PEN.acts.push({t:'JUKE'});return true},
+  bullet:()=>{if(PEN.cl)return PE.list.classic.act.bullet();PEN.kind=PEN.kind==='bullet'?'lob':'bullet';G.bullet=PEN.kind==='bullet';return true},
+  keep:()=>PEN.cl?PE.list.classic.act.keep():false,
+  qbMove:(mx,my)=>{if(PEN.cl)return PE.list.classic.act.qbMove(mx,my);PEN.acts.push({t:'QBMOVE',x:+mx||0,y:+my||0});return true},
+  qbJuke:(dx,dy)=>{if(PEN.cl)return PE.list.classic.act.qbJuke(dx,dy);PEN.acts.push({t:'JUKE'});return true},
+  stick:(x,y)=>{if(PEN.cl)return false;PEN.acts.push({t:'QBMOVE',x:+x||0,y:+y||0},{t:'STEER',x:+x||0,y:+y||0});return true},
+  pump:i=>{if(PEN.cl)return false;PEN.acts.push({t:'PUMP',target:penRi(i|0)});return true},
+  pack:o=>{if(PEN.cl||!o||typeof o.t!=='string')return false;PEN.acts.push(o);return true}}});
