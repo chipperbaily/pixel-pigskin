@@ -160,6 +160,17 @@ addEventListener('pointerup',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id||!N3.T
 addEventListener('pointercancel',e=>{if(N3.ptr&&e.pointerId===N3.ptr.id){N3.ptr=null;try{N3.T&&N3.T.cancel()}catch(x){}}},true);
 /* each frame: the pack's answer (its actions go into n3Input; a snap request snaps the called play; aim and holding marks go to the view) */
 function n3Touch5(st,md){const T=N3.T;if(!T){N3.tp=null;N3.aim=null;return}let o=null;try{o=T.poll(n3Ctx())}catch(e){o=null}N3.tp=o;N3.aim=o&&o.marks&&o.marks.aim?o.marks.aim.to:null;if(o&&o.snap&&n3Pre())n3TouchSnap()}
+/* v5.60 (#396, owner: 'the results could stay up until the click'): in NEW the result of a play that continues the drive STAYS UP until the player taps
+   (the field or the box; Space / Enter on a keyboard). No timer moves it on; the game clock is charged per play (penew), so waiting runs no clock.
+   The tap goes straight to the next play: the men already set = ready to snap at once; still walking in = hurry() (on their spots in about 0.3 s).
+   TDs, tries, kicks, turnovers and quarter ends keep their own timed banners. Tests that play many snaps by script set window.__N3HOLDOFF (pbpoff.js). */
+{const s0=showBanner;showBanner=function(t,sub,secs,fn){const r=s0.apply(this,arguments);try{if(fn===continueDrive&&!window.__N3HOLDOFF&&n3Game()&&N3.v&&N3.ready&&G&&G.bn&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)){G.bn.n3h=1;G.bn.left=1e9}}catch(e){}return r}}
+const n3Held=()=>{try{return!!(G&&G.mode==='banner'&&G.bn&&G.bn.n3h&&!(G.bn.pre>0))}catch(e){return false}};
+function n3Next(){try{if(!n3Held())return false;G.bn.left=0;N3.nxh=performance.now()+800;return true}catch(e){return false}}
+addEventListener('pointerdown',e=>{try{if(!n3Held())return;const t=e.target;if(!t||!t.closest||!t.closest('#n3gl,#n3ov,#n3bn,#cv,#cfg,#ctp'))return;e.preventDefault();e.stopPropagation();n3Next()}catch(x){}},true);
+addEventListener('keydown',e=>{try{if(!n3Held()||e.repeat||!(e.key===' '||e.key==='Enter'))return;const a=document.activeElement;if(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(a.tagName))return;e.preventDefault();e.stopImmediatePropagation();n3Next()}catch(x){}},true);
+/* the next play after that tap: men still walking in are hurried to their spots */
+function n3NextHurry(){try{if(!N3.nxh)return;if(performance.now()>N3.nxh){N3.nxh=0;return}if(G&&G.mode==='presnap'&&N3.v&&N3.v.walking()){N3.v.hurry();N3.nxh=0}}catch(e){N3.nxh=0}}
 /* a snap press while the men walk in: straight to their spots first (the lab's rule) */
 {const s0=snap;snap=function(t){try{if(n3Game()&&N3.v&&N3.ready&&N3.v.walking()){N3.v.hurry();return}}catch(e){}return s0.apply(this,arguments)}}
 
@@ -208,7 +219,7 @@ function n3Bits(){try{const t=n3Touch(),sn=$('n3snap'),th=$('n3thr'),bn=$('n3bn'
  if(sn){const on=t&&n3Pre();if(sn.hidden===on)sn.hidden=!on;if(on)n3SnapPlace(sn)}
  {const f=$('n3flip');if(f){const on=N3.cam==='side'&&G&&G.mode!=='live';if(f.hidden===on)f.hidden=!on;f.classList.toggle('sel',!!N3.flip);f.setAttribute('aria-pressed',N3.flip?'true':'false')}}
  if(th){const on=t&&G&&G.mode!=='live';if(th.hidden===on)th.hidden=!on;const tx='THROWS: '+n3PassSet();if(th.textContent!==tx)th.textContent=tx}
- if(bn){const b=G&&G.mode==='banner'&&G.bn,on=!!(b&&!(b.pre>0)&&!b.tdc&&b.t);if(on){const k=b.t+'|'+b.sub+'|'+(b.dl||[]).join('|')+'|'+b.col;if(bn.dataset.k!==k){bn.dataset.k=k;bn.innerHTML=n3BnHtml(b)}}if(bn.hidden===on)bn.hidden=!on}}catch(e){}}
+ if(bn){const b=G&&G.mode==='banner'&&G.bn,on=!!(b&&!(b.pre>0)&&!b.tdc&&b.t);if(on){const k=b.t+'|'+b.sub+'|'+(b.dl||[]).join('|')+'|'+b.col+'|'+(b.n3h?1:0);if(bn.dataset.k!==k){bn.dataset.k=k;bn.innerHTML=n3BnHtml(b)+(b.n3h?'<i class="n3nx">TAP FOR THE NEXT PLAY</i>':'')}}if(bn.hidden===on)bn.hidden=!on}n3NextHurry()}catch(e){}}
 {const a0=ctlApply;ctlApply=function(){try{const card=!!(document.getElementById('n3card')||document.querySelector('#n3ld:not([hidden])'));ctlWant('n3snap',!card);ctlWant('n3thr',!card);ctlWant('n3flip',!card);ctlWant('n3bn',!card)}catch(e){}return a0.apply(this,arguments)}}
 /* v5.52 (#370): QB TYPE, NEW only, saved with the team (S.qbt): POCKET (as before) / HYBRID / SCRAMBLER / DUAL. Pack 11+ reads it (teams.me.qbType, penew.js); CLASSIC ignores it */
 const N3_QBT=[['POCKET','6.4','most accurate, slow'],['HYBRID','7.0','a bit of both'],['SCRAMBLER','7.8','runs well, a little less accurate'],['DUAL','8.4','runs best, least accurate']];

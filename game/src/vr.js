@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.60',['NEW: the result of a play stays up until you tap. One tap goes straight to the next play.']],
   ['5.59',['Behind the scenes: the player drawings now live in their own file, ready for a SPRITES look in NEW. Nothing changes on screen.']],
   ['5.58',['CLASSIC: the down and distance sits in the top bar, so the field gets more room.']],
   ['5.57',['NEW: the POCKET setting now changes how long your line holds. Play pack 14.']],
