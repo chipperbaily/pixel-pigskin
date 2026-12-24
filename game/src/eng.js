@@ -34,9 +34,10 @@ throw:(a,b)=>peAct('throw',a,b),juke:()=>peAct('juke'),bullet:()=>peAct('bullet'
    the run-off after my last play is given back. The screen's own guard (no sheet or screen up) is doTimeout in p4.js, which calls this. */
 const toLeft=()=>G&&G.to&&!G.ot&&!G.online&&!OL.on&&toIsOn()?G.to.me:0;
 const toTl=()=>{const h=G.qLen*2;return G.clock-(G.half||G.clock<=h?0:h)}; /* seconds left in this half */
-function engTimeout(){if(!G||G.dfo||G.mode!=='presnap'||G.pat||!(toLeft()>0)||!(G.clock>0))return false;
- G.to.me--;if(G.roP>0)G.roP=0;else if(G.ro>0)G.clock=Math.min(G.qLen*4,G.clock+G.ro);G.ro=0;   /* v3.60: a visible run-off stops where it is */
+function engTimeout(){if(!G||G.dfo||G.mode!=='presnap'||G.pat||G.toUsed||!(toLeft()>0)||!(G.clock>0))return false;   /* v5.61 (#410): ONE timeout a stoppage: more taps on TIMEOUT before the snap do nothing */
+ G.toUsed=1;G.to.me--;if(G.roP>0)G.roP=0;else if(G.ro>0)G.clock=Math.min(G.qLen*4,G.clock+G.ro);G.ro=0;   /* v3.60: a visible run-off stops where it is */
  return true}
+{const s0=setPresnap;setPresnap=function(){if(G)G.toUsed=0;return s0.apply(this,arguments)}}   /* v5.61 (#410): each new stoppage (the next pre-snap) may take one timeout */
 /* v3.93 stage 4: THE GAME'S RANDOM STREAM. Every roll of the play code (p2, p3, df, dfo) is grn(): the next number 0..1 of G.rs, a mulberry32 state kept as a plain integer in G,
    so a saved game resumes the same stream and a seed replays a whole game. G.rs is seeded when a game is made (startGame, dfoStart) from Math.random (rngSeed).
    No game, or a game without rs (an online game's copy, an old saved game): Math.random, as before. Menus, looks, names and the online room code keep Math.random. */

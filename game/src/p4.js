@@ -129,9 +129,9 @@ function ccUpdate(){const el=$('cc');if(!el)return;
 /* v2.40 TIMEOUTS. G.to = {me,op} left this half (3 each, back to 3 at halftime; an old snapshot resumes with 3). The setting (hp.js, TIMEOUTS ON/OFF) is read live. Not in online games, not in overtime.
    You call one before a snap: MENU sheet (TIMEOUT, n LEFT) any time, or the chip by the clock in the last 2 minutes of a half. It stops the clock: the run-off after your last play (G.ro, p3.js) is given back. */
 /* v3.90 stage 3: toLeft and toTl (timeouts left, seconds left in the half) are in eng.js */
-function toCan(menu){return!!G&&!G.dfo&&G.mode==='presnap'&&!G.pat&&toLeft()>0&&G.clock>0&&!GPL.on&&!PC.on&&!XP.on&&!HP.on&&!TURN.on&&!DS.on&&(!!menu||!GPZ.on)&&!document.querySelector('#app .screen.on:not(#pzs)')}
+function toCan(menu){return!!G&&!G.dfo&&G.mode==='presnap'&&!G.pat&&!G.toUsed&&toLeft()>0&&G.clock>0&&!GPL.on&&!PC.on&&!XP.on&&!HP.on&&!TURN.on&&!DS.on&&(!!menu||!GPZ.on)&&!document.querySelector('#app .screen.on:not(#pzs)')}
 function doTimeout(){if(!toCan(true))return false;   /* v3.90 stage 3: the screen's guard (no sheet or screen up) here; the timeout itself is the engine's (eng.js engTimeout) */
- engTimeout();
+ if(!engTimeout())return false;updCtl();   /* v5.61 (#410): one a stoppage; the button goes until the next pre-snap */
  try{pop('TIMEOUT · '+G.to.me+' LEFT',G.los,12,'#ffd400');sfx('catch')}catch(e){}
  try{moment('TOAST','Timeout: '+G.to.me+' left this half')}catch(e){}   /* v4.53 (#126 10): a clear note too (the field word was easy to miss) */
  gsWrite();return true}

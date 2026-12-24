@@ -54,7 +54,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  ok(!off.can&&off.left===0&&offUi.chip==='none'&&offUi.marks===0,'TIMEOUTS OFF: no timeout, no chip, no marks');
  await p.evaluate(()=>window.__pp.v24Set('to',1));
  /* chip: only before the snap in the last 2 minutes of a half, 44 px tap area, none left = gone; also at 568x320 */
- const chip=async(label)=>{const st=await p.evaluate(()=>{const pp=window.__pp,G=pp.G();G.half=true;G.ot=false;G.to={me:2,op:3};G.mode='presnap';const r=[];
+ const chip=async(label)=>{const st=await p.evaluate(()=>{const pp=window.__pp,G=pp.G();G.half=true;G.ot=false;G.to={me:2,op:3};G.mode='presnap';G.toUsed=0;   /* v5.61 (#410): a new stoppage (one timeout a stoppage; section 2 used one) */const r=[];
    for(const c of[200,121,120,60]){G.clock=c;r.push(pp.toCan(false)&&pp.toTl()<=120)}G.clock=100;G.to.me=0;r.push(pp.toCan(false)&&pp.toTl()<=120);G.to.me=2;G.mode='live';r.push(pp.toCan(false));G.mode='presnap';return r});
   ok(JSON.stringify(st)==='[false,false,true,true,false,false]',label+': the chip shows only in the last 2 minutes of a half, before the snap, with timeouts left ('+JSON.stringify(st)+')');
   await p.evaluate(()=>{const G=window.__pp.G();G.clock=Math.min(100,G.qLen-5);G.to={me:2,op:3};G.mode='presnap'});await p.waitForTimeout(150);
