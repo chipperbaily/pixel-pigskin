@@ -225,6 +225,13 @@ function n3Bits(){try{const t=n3Touch(),sn=$('n3snap'),th=$('n3thr'),bn=$('n3bn'
  if(th){const on=t&&G&&G.mode!=='live';if(th.hidden===on)th.hidden=!on;const tx='THROWS: '+n3PassSet();if(th.textContent!==tx)th.textContent=tx}
  if(bn){const b=G&&G.mode==='banner'&&G.bn,on=!!(b&&!(b.pre>0)&&!b.slide&&!b.tdc&&b.t);if(on){const k=b.t+'|'+b.sub+'|'+(b.dl||[]).join('|')+'|'+b.col;if(bn.dataset.k!==k){bn.dataset.k=k;bn.innerHTML=n3BnHtml(b)}}if(bn.hidden===on)bn.hidden=!on}}catch(e){}}
 {const a0=ctlApply;ctlApply=function(){try{const card=!!(document.getElementById('n3card')||document.querySelector('#n3ld:not([hidden])'));ctlWant('n3snap',!card);ctlWant('n3thr',!card);ctlWant('n3bn',!card)}catch(e){}return a0.apply(this,arguments)}}
+/* v5.52 (#370): QB TYPE, NEW only, saved with the team (S.qbt): POCKET (as before) / HYBRID / SCRAMBLER / DUAL. Pack 11+ reads it (teams.me.qbType, penew.js); CLASSIC ignores it */
+const N3_QBT=[['POCKET','6.4','most accurate, slow'],['HYBRID','7.0','a bit of both'],['SCRAMBLER','7.8','runs well, a little less accurate'],['DUAL','8.4','runs best, least accurate']];
+const n3QbType=()=>{try{const v=S&&S.qbt;return N3_QBT.some(x=>x[0]===v)?v:'POCKET'}catch(e){return'POCKET'}};
+function n3QbRow(){const v=n3QbType(),old=(N3.pack|0)<11;
+ return stRow('n3qw','NEW: QB TYPE',N3_QBT.map(x=>`<button class="btn xs ${x[0]===v?'sel':'alt'}" data-n3q="${x[0]}" aria-pressed="${x[0]===v}">${x[0]}</button>`).join(''),'Your QB in a NEW game (CLASSIC is not changed). '+N3_QBT.map(x=>x[0]+' '+x[1]+' yd/s: '+x[2]).join(' · ')+'. A faster QB runs better and throws a little worse, more so on the move.'+(old?' Needs play pack 11 or later.':''))}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3q]');if(!b||!S)return;S.qbt=b.dataset.n3q;try{save()}catch(x){}
+ document.querySelectorAll('[data-n3q]').forEach(x=>{const on=x.dataset.n3q===S.qbt;x.classList.toggle('sel',on);x.classList.toggle('alt',!on);x.setAttribute('aria-pressed',on?'true':'false')})}catch(x){}});
 /* SETTINGS > THROWS (set.js row n3pass) */
 function n3PassRow(){return stRow('n3pw','NEW: THROWS',styBtns('data-n3p',n3PassSet(),[['AUTO','AUTO'],['PULL','PULL'],['BUTTONS','BUTTONS']]),'For the NEW engine on a touch screen. AUTO: PULL with the SIDE camera, BUTTONS with the BEHIND camera. PULL: drag away from the target. BUTTONS: X Y B A RB, tap = bullet, hold = lob.')}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3p]');if(!b)return;setSet('n3pass',b.dataset.n3p);try{styRedraw()}catch(x){}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){}}catch(x){}});

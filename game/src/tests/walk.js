@@ -11,10 +11,10 @@ for(const theme of['dark','light'])for(const vp of[{width:844,height:390},{width
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,140)));
  await p.goto('file://'+IDX);await p.waitForFunction(()=>window.__pp);
  await p.evaluate(()=>{window.__out=()=>{const vw=innerWidth,bad=[];const boxOf=e=>{for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const o=getComputedStyle(a).overflowX;if(o==='visible')continue;const r=a.getBoundingClientRect();if((o==='auto'||o==='scroll')&&r.height<innerHeight*.4)return null;   /* a short strip that scrolls sideways (chips) is fine; a whole screen that would scroll sideways is not */
-  return{l:Math.max(r.left,0),r:Math.min(r.right,vw)}}return{l:0,r:vw}};   /* the edge that cuts it: a clipping parent, else the window; inside a sideways scroller it is never out */
+  return{l:Math.max(r.left,0),r:Math.min(r.right,vw)}}return{l:0,r:vw}};   /* the edge that cuts it: a clipping parent, else the window; inside a sideways scroller it is never out. v5.52: a position:fixed bar is cut only by the window (a parent's overflow doesn't clip it; v5.49's overflow-x:hidden on #mbody made the fixed .abar read as out) */
   for(const e of document.querySelectorAll('body *')){if(!e.offsetParent&&getComputedStyle(e).position!=='fixed')continue;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;
    const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity===0)continue;
-   const B=boxOf(e);if(B&&(r.right>B.r+2||r.left<B.l-2)){const t=(e.id?'#'+e.id:e.tagName.toLowerCase()+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:''))+' "'+(e.textContent||'').trim().slice(0,24)+'" '+Math.round(r.left)+'..'+Math.round(r.right);bad.push(t)}}
+   const B=cs.position==='fixed'?{l:0,r:vw}:boxOf(e);if(B&&(r.right>B.r+2||r.left<B.l-2)){const t=(e.id?'#'+e.id:e.tagName.toLowerCase()+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:''))+' "'+(e.textContent||'').trim().slice(0,24)+'" '+Math.round(r.left)+'..'+Math.round(r.right);bad.push(t)}}
   const outer=bad.filter((t,i)=>!bad.some((u,j)=>j<i&&false));return{bad:outer.slice(0,4),n:bad.length,doc:document.documentElement.scrollWidth>vw+2}}});
  const step=async(name,fn,arg)=>{const e0=errs.length;let err="";try{await p.evaluate(fn,arg)}catch(e){err=String(e.message||e).slice(0,140)}await p.waitForTimeout(350);
   const r=await p.evaluate(()=>window.__out());const pe=errs.slice(e0);

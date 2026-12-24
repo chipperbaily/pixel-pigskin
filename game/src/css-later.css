@@ -837,3 +837,5 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #n3bn{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--ct,var(--bh)) + 22%);z-index:6;max-width:min(92%,560px);min-width:min(80%,320px);background:var(--c-n3bnb);border-radius:6px;padding:10px 14px;text-align:center;pointer-events:none;display:flex;flex-direction:column;gap:5px}
 #n3bn b{font:18px/1.2 'Press Start 2P',monospace}#n3bn i{font:normal 10px/1.35 'Press Start 2P',monospace;color:var(--c-n3bns)}#n3bn i.n3bk{color:var(--c-n3bnk)}#n3bn i.n3bd{color:var(--c-n3bnd)}#n3bn i.n3bd.n3bk{color:var(--c-n3bnk)}
 #n3snap[hidden],#n3thr[hidden],#n3bn[hidden]{display:none!important}
+/* v5.52: inside #mbody (overflow-x hidden since v5.49, so the set-up can't slide sideways) the action bar no longer bleeds past the sides: it was cut there anyway; now it fits (walk: MY LEAGUES, HOME > LG) */
+#mbody .abar{width:100%;margin-left:0!important;margin-right:0!important}

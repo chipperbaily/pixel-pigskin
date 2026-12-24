@@ -11,7 +11,8 @@ function penCallOk(pl){if(!penOn())return true;const k=pl&&pl.run&&pl.run.k;retu
 function penDef(d){try{const L=penDefs();if(!penOn()||!d||!L||L.has(d.id))return d;const c=DEF_BMAP[d.id];const o=c&&L.has(c)?(DFA().find(x=>x.id===c)||DEFD.find(x=>x.id===c)):null;if(o){PEN.nd++;return o}}catch(e){}return d}
 function penSig(){const cp=typeof callPlay==='function'?callPlay():null;return[G.los,G.down,G.fd,G.bd,G.pat?1:0,cp?cp.name:'',G.flip?1:0,G.mot?G.mot.i+':'+(G.mot.done?1:0):'',G.ckRun?1:0,G.ckHot?1:0,G.ckSw,G.def&&G.def.id,G.look&&G.look.id,G.rn&&G.rn.hole?Math.round(G.rn.hole.y*2):''].join('|')}
 function penReady(){if(!penOn()||G.mode!=='presnap'||G.fake)return;const s=penSig();if(s===PEN.sig)return;PEN.sig=s;const e=peNow();if(e.ready)e.ready(peSetup(G.rn?'run':'pass'))}
-function penPlay(su){const P=penPack();if(!P||!su){return{no:P?'no setup':'the play pack is not loaded'}}try{const c=P.check(su);if(!c.supported)return{no:c.reason};const p=P.play(su,{clockK:PEN.clockK});return p&&p.supported?{p}:{no:p&&p.reason||'?'}}catch(e){return{no:'pack error: '+e.message}}}
+/* v5.52 (#370, Build at the owner's word): NEW sends your QB TYPE (S.qbt, n3.js) as teams.me.qbType; pack 11+ reads it, older packs ignore it. CLASSIC never sees it. */
+function penPlay(su){const P=penPack();if(!P||!su){return{no:P?'no setup':'the play pack is not loaded'}}try{if(su.teams&&su.teams.me&&typeof n3QbType==='function')su.teams.me.qbType=n3QbType();const c=P.check(su);if(!c.supported)return{no:c.reason};const p=P.play(su,{clockK:PEN.clockK});return p&&p.supported?{p}:{no:p&&p.reason||'?'}}catch(e){return{no:'pack error: '+e.message}}}
 const penFall=why=>{PEN.cl=true;PEN.fb++;PEN.why[why]=(PEN.why[why]|0)+1};
 /* phone receiver order WR1 WR2 WR3 RB TE -> the pack's WR1 WR2 WR3 TE RB; phone y -> lab y (the pack's ppnY inverse) */
 const penRi=i=>i===3?4:i===4?3:i;

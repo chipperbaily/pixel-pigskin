@@ -32,7 +32,8 @@ function xpEsc(){if(XP.v==='ask'){XP.v='main';xpDraw()}else xpClose()}
 /* back to where the game was started from: the exhibition entry, or the league / classic hub. G is dropped, so nothing keeps running. */
 function xpLeave(){try{pdaPartLeave()}catch(e){}try{recLeave()}catch(e){}try{usgQuit()}catch(e){}const exh=!!(G&&G.exh),tutFrom=G&&G.tut&&typeof TUT!=='undefined'?(TUT.from||'home'):null;xpClose();gameReset();   /* v4.88 (#199): one reset and one landing (rst.js) */
  if(exh){if(S&&S.sbx)xhLeave();else gameLand('exh')}else gameLand('league')
- if(tutFrom){try{if(TUT.on){TUT.on=false;TUT.soft=false;try{styEnsure()}catch(e){}tutDraw()}}catch(e){}try{if(tutFrom==='help')openHelp();else ttlShow(true)}catch(e){}}}   /* v4.68 (#151): the tutorial goes back where it was started from */
+ if(tutFrom){try{if(TUT.on){TUT.on=false;TUT.soft=false;try{styEnsure()}catch(e){}tutDraw()}}catch(e){}try{tuSet(TUT_KEY);lsSet(QS_KEY,'1')}catch(e){}   /* v5.52 (#373): leaving the first game marks it done, so HOME's PLAY NOW doesn't start the same guided game again; QUICK PLAY opens the set-up from then on */
+  try{if(tutFrom==='help')openHelp();else{ttlShow(true);hmOpen('ex')}}catch(e){try{ttlShow(true)}catch(x){}}}}   /* from HOME: land on the QUICK PLAY set-up (CLASSIC / NEW) */   /* v4.68 (#151): the tutorial goes back where it was started from */
 function xpSave(){if(!G||G.mode!=='presnap'||!S||!S.id)return;
  gsWrite(); /* the same function v1.77 calls at every pre-snap, so the snapshot is exactly current */
  let ok=false;try{const o=gsPeek();ok=!!o&&gsMatch(o)}catch(e){}

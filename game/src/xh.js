@@ -43,7 +43,7 @@ function hmExh(){
  return`${foHtmlArrows('exh',tm(x.me,0),tm(x.opp,1))}
  <div class="sm exl exhint">${sc(`Tap a team to change it`)}</div>
  ${n3ChoiceHtml(true,false)}
- ${x.more&&n3Pick()==='new'&&n3Touch()&&n3CanOffer()?'<div class="stg">'+n3PassRow()+'</div>':''}
+ ${x.more&&n3Pick()==='new'&&n3CanOffer()?'<div class="stg">'+(n3Touch()?n3PassRow():'')+(S?n3QbRow():'')+'</div>':''}
  ${x.more?`<div class="exs"><label class="sm" for="xhS">${sc(`LEAGUE`)}</label><select id="xhS">${leagueOpts}</select></div>
  <div class="sm exl">${sc(`${hmEsc(sel.cf.info)}`)}</div>
  ${sel.id?'':'<div class="stk"><button class="btn xs alt" data-xh="reroll">NEW TEAMS</button></div>'}`:''}
@@ -63,6 +63,7 @@ function xhBuild(){
  [XH.me,XH.opp].forEach(i=>{const p=XH.ul[XH.src+':'+i],tt=L.teams[i];if(p&&tt){czWd(tt);CZ_C.forEach(([k])=>{tt.wd.sel[k]=Math.max(0,Math.min(p[k],tt.wd[k].length-1))})}}); /* v2.53: the uniforms picked on the EXHIBITION screen go on the throwaway copy */
  if(!keep){s.r={qb:t.off,wr:t.off,rb:t.off,ol:t.off,def:t.def,k:(t.off+t.def)/2};delete s.ro;delete s.uni;s.names=nmRoster()}
  delete s.id;s.sbx=1;s.qLen=XH.q;s.flip=XH.flip;s.diff=XH.diff;s.dd=XH.dd||0;
+ try{if(S&&S!==s&&S.qbt)s.qbt=S.qbt}catch(e){}   /* v5.52 (#370): NEW's QB TYPE comes along from your team */
  return s}
 /* v2.50: first launch QUICK START (v2.51: the title screen's QUICK GAME is the same call, xhQuick). Device key pixelPigskin.qs = 1 once the first quick game was started (never in saves, backups or reports). */
 const QS_KEY='pixelPigskin.qs';

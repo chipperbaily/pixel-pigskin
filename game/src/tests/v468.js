@@ -15,10 +15,10 @@ const {chromium}=require('playwright'),fs=require('fs');let fails=0,n=0;const ok
    o.ly=pp.lyNow?pp.lyNow():'?';const vis=id=>{const e=document.getElementById(id);return!!(e&&e.offsetParent&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden')};o.coachBits=['bMot','bChk','hstrip'].filter(vis);
    pp.xpOpen(true);await W(200);const x=document.getElementById('xp');o.xpTxt=x?x.innerText.replace(/\s+/g,' '):'';o.banner=(document.getElementById('ghq')||{}).textContent+' '+(document.getElementById('ght')||{}).textContent;
    const yes=x&&[...x.querySelectorAll('[data-xp]')].find(b=>/^(yes|abandon)$/.test(b.dataset.xp));if(yes)yes.click();await W(300);if(document.querySelector('#xp [data-xp="yes"]'))document.querySelector('#xp [data-xp="yes"]').click();await W(400);
-   o.after={ttl:!!document.querySelector('#ttl.on'),help:!!(document.querySelector('.screen.on')&&/HOW TO PLAY|REPLAY TUTORIAL/.test(document.querySelector('.screen.on').innerText)),scr:[...document.querySelectorAll('.screen.on')].map(e=>e.id).join(',')};o.tutOn=pp.TUT?pp.TUT.on:null;o.lyAfter=pp.lyNow();return o},from);
+   o.after={xh:!!document.querySelector('[data-xh="go"]'),ttl:!!document.querySelector('#ttl.on'),help:!!(document.querySelector('.screen.on')&&/HOW TO PLAY|REPLAY TUTORIAL/.test(document.querySelector('.screen.on').innerText)),scr:[...document.querySelectorAll('.screen.on')].map(e=>e.id).join(',')};o.tutOn=pp.TUT?pp.TUT.on:null;o.lyAfter=pp.lyNow();return o},from);
   ok(r.ly==='casual'&&!r.coachBits.length,'2 ('+from+'): at COACH the tutorial shows the CASUAL view (layer '+r.ly+', coach bits on screen: '+r.coachBits.join(',')+')');
   ok(r.xpTxt.includes(r.banner.trim()),'3 ('+from+'): the LEAVE dialog shows the banner clock "'+r.banner+'"');
-  ok(from==='home'?r.after.ttl:r.after.help,'4 ('+from+'): leaving goes back to '+(from==='home'?'HOME':'HOW TO PLAY')+' '+JSON.stringify(r.after));
+  ok(from==='home'?r.after.xh:r.after.help,'4 ('+from+'): leaving goes back to '+(from==='home'?'the QUICK PLAY set-up (v5.52 #373: from HOME the first game ends on the set-up, not HOME)':'HOW TO PLAY')+' '+JSON.stringify(r.after));
   ok(r.lyAfter==='coach','4 ('+from+'): after leaving, the saved style is back ('+r.lyAfter+')');
   ok(!errs.length,'5 ('+from+'): no page errors '+errs.join(' | '));await c.close()}
  /* wide screen 1.15x, phone no zoom */
