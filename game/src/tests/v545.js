@@ -1,5 +1,5 @@
 /* v5.45 (#353, PC EXHIBITION job D) NEW ON THE SCREEN ('n3.js'). Serves the page (and play3d/<pack>/) on localhost in Chrome with WebGL (SwiftShader), then:
-   1 the QUICK PLAY set-up offers CLASSIC / NEW on a computer (1180x820, a mouse), not on a phone-sized window; CLASSIC is the default;
+   1 the QUICK PLAY set-up offers CLASSIC / NEW on a computer (1180x820, a mouse) and, from v5.48, on a touch phone with 3D; CLASSIC is the default;
    2 NEW: KICK OFF loads the pack (its own cache), the game is G.eng 'new', the 3D field shows in the field's place before the snap and in the play;
    3 a whole NEW game by a bot (60 s quarters) reaches the final: no page error, quarter scores add up to the score, NEW plays were played (CLASSIC fallbacks counted),
      the final screen says NEW, no highlights or replay in it;
@@ -29,8 +29,8 @@ async function setup(p,pick){await p.goto(URL());await p.waitForFunction(()=>win
 const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]').click());await p.waitForFunction(()=>{const G=__pp.G();return G&&(G.eng!=='new'||__pp.N3.ready)||document.querySelector('#n3ld:not([hidden]) [data-n3="classic"]')},null,{timeout:240000})};
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const errs=[],watch=p=>{p.on('pageerror',e=>errs.push(e.message))};
- /* 1: a phone-sized window gets no choice */
- {const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});await c.addInitScript(INIT);const p=await c.newPage();watch(p);const r=await setup(p,null);ok(r.go&&!r.choice,'a phone-sized window: QUICK PLAY has no CLASSIC / NEW choice');await c.close()}
+ /* 1: a phone (touch, 3D) gets the choice too (v5.48, #360; it had none before) */
+ {const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});await c.addInitScript(INIT);const p=await c.newPage();watch(p);const r=await setup(p,null);ok(r.go&&r.choice,'a phone with touch and 3D: QUICK PLAY has the CLASSIC / NEW choice (v5.48, #360)');await c.close()}
  const c=await b.newContext({viewport:{width:1100,height:760}});await c.addInitScript(INIT);const p=await c.newPage();watch(p);
  let r=await setup(p,null);ok(r.go&&r.choice&&r.def==='true','a computer: the choice is there, CLASSIC by default');
  r=await setup(p,'new');await kick(p);

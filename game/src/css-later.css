@@ -819,3 +819,5 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #trno .trnfm{display:flex;flex-direction:column;gap:4px}#trno .trnfl{font:600 14px/1.3 'Atk',sans-serif;color:var(--c-trnm,#c9d3e8)}
 #trno .trndc{height:auto;min-height:128px}#trno .trndc .dcpic{width:100%;max-width:120px;margin:0 auto}#trno .trndp{width:72px;flex:none}
 .pdwa .pdwrun{order:-1}
+/* v5.48 (#360): on a touch phone the 3D field's CAMERA button is a full 44 px tap */
+@media (pointer:coarse){#n3cam{min-height:44px;min-width:44px}}

@@ -16,7 +16,8 @@ const N3_SET={holdTime:.25,deadzone:.15,scheme:3,aimSens:1.25,stickCurve:'square
 function n3Game(){try{return!!(G&&G.eng==='new')}catch(e){return false}}
 /* a computer (a mouse and a wide window) with 3D graphics */
 function n3CanOffer(){try{if(N3.wgl===null){const c=document.createElement('canvas');N3.wgl=!!(c.getContext('webgl2')||c.getContext('webgl'))}
- return N3.wgl&&matchMedia('(pointer: fine)').matches&&innerWidth>=1000}catch(e){return false}}
+ return N3.wgl&&((matchMedia('(pointer: fine)').matches&&innerWidth>=1000)||n3Touch())}catch(e){return false}}   /* v5.48 (#360): a phone or tablet with working 3D gets NEW too */
+const n3Touch=()=>{try{return matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0&&!matchMedia('(pointer: fine)').matches}catch(e){return false}};
 function n3Pick(){try{return n3CanOffer()&&localStorage.getItem(N3.key)==='new'?'new':'classic'}catch(e){return'classic'}}
 function n3SetPick(v){try{localStorage.setItem(N3.key,v==='new'?'new':'classic')}catch(e){}}
 /* the choice on the QUICK PLAY set-up (xh.js) */
@@ -77,19 +78,20 @@ function n3Teams(){const me=myC()||COLORS[0],oc=G.oc||(G.opp&&G.opp.col)||COLORS
  return{off:{nm:String(nm||'HOME').toUpperCase(),lk:{c:me.c,d:me.d}},def:{nm:String(G.opp&&G.opp.name||'THEM').toUpperCase(),lk:{c:oc.c,d:oc.d}}}}
 /* a NEW game started: make the view (its own canvas each game), get the players ready behind the loading box */
 function n3Begin(){n3Drop();N3.g=G;N3.ready=false;n3Els();try{N3.cam=localStorage.getItem(N3.camKey)==='side'?'side':'behind'}catch(e){}
- let v;try{v=window.PPNEW.view(N3.cv,N3.ov,{teams:n3Teams(),quality:'HIGH',shadows:true,flip:false,cam:N3.cam})}catch(e){n3Broken(e);return}N3.v=v;
+ let v;try{v=window.PPNEW.view(N3.cv,N3.ov,{teams:n3Teams(),quality:n3Touch()?'LOW':'HIGH',shadows:!n3Touch(),flip:false,cam:N3.cam})}catch(e){n3Broken(e);return}N3.v=v;
  if(!N3.inp)try{N3.inp=window.PPNEW.input()}catch(e){N3.inp=null}
  n3LdShow('Getting the players ready...',0);const g=G;
  v.prepare(p=>{if(N3.g===g)n3LdShow('Getting the players ready...',p)}).then(()=>{if(N3.g!==g||N3.v!==v)return;N3.ready=true;n3LdHide();n3Card()},e=>{if(N3.g===g)n3Broken(e)})}
 /* no 3D after all (no WebGL, an error): this game goes on as CLASSIC, said in one line */
 function n3Broken(e){N3.after=null;N3.err=String(e&&e.message||e);N3.fails++;try{if(G&&G.eng==='new')G.eng=null}catch(x){}n3Drop();n3LdShow(`The 3D field could not start (${N3.err}). This game goes on as CLASSIC.`,0,true)}
-function n3Drop(){const v=N3.v;N3.v=null;N3.ready=false;N3.st=null;N3.evs=[];N3.g=null;N3.keys.clear();N3.q=[];N3.ptr=null;N3.aim=null;
+function n3Drop(){const v=N3.v;N3.v=null;N3.ready=false;N3.st=null;N3.evs=[];N3.g=null;N3.keys.clear();N3.q=[];N3.ptr=null;N3.aim=null;N3.tdir=null;
  if(v)try{v.dispose()}catch(e){}for(const id of['n3gl','n3ov','n3cam']){const e=$(id);if(e)e.remove()}N3.cv=N3.ov=null}
 function n3Vis(on){for(const id of['n3gl','n3ov','n3cam']){const e=$(id);if(e&&e.hidden===on)e.hidden=!on}if(on){const b=$('n3cam');if(b)b.textContent='CAMERA: '+(N3.cam==='side'?'SIDE':'BEHIND')}}
 function n3Cam(){N3.cam=N3.cam==='side'?'behind':'side';try{localStorage.setItem(N3.camKey,N3.cam)}catch(e){}try{if(N3.v)N3.v.camera(N3.cam)}catch(e){}n3Vis(!!(N3.cv&&!N3.cv.hidden))}
 /* the first NEW game: one card with the controls */
 function n3Card(){try{if(localStorage.getItem(N3.cardKey))return;localStorage.setItem(N3.cardKey,'1')}catch(e){return}let e=$('n3card');if(e)e.remove();e=document.createElement('div');e.id='n3card';e.setAttribute('role','dialog');e.setAttribute('aria-label',N3.label+' controls');
- e.innerHTML=`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Keyboard:</b> 1-5 throw to that receiver (Shift = lob) · arrows or WASD move the QB, then steer the runner · Space or J juke.</p>
+ e.innerHTML=n3Touch()?`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Throw:</b> tap a receiver's tag to throw to him · drag from anywhere to aim a lob where you let go.</p>
+ <p><b>Run:</b> once the ball is caught or handed off, hold a finger and drag the way the runner should go · a quick tap jukes.</p><p>Before the snap, call plays as always. CAMERA: behind the QB or from the side. Kicks use the 2D field.</p><div class="row"><button class="btn" data-n3c="ok">GOT IT</button></div></div>`:`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Keyboard:</b> 1-5 throw to that receiver (Shift = lob) · arrows or WASD move the QB, then steer the runner · Space or J juke.</p>
  <p><b>Mouse:</b> click a receiver's tag to throw to him · drag to aim a lob where you let go.</p><p><b>Controller:</b> hold a receiver's button to lock on, LT + left stick adjusts, let go to throw (RT = lob) · left stick moves and steers · A jukes on a run.</p>
  <p>Before the snap, call plays as always. V or CAMERA: behind the QB or from the side. Kicks use the 2D field.</p><div class="row"><button class="btn" data-n3c="ok">GOT IT</button></div></div>`;
  e.addEventListener('click',x=>{if(x.target.closest&&x.target.closest('[data-n3c]'))e.remove()});document.body.appendChild(e)}
@@ -118,7 +120,7 @@ function n3Input(st){const qbB=st.ball&&st.ball.state==='held',qb=n3Qb(st),run=!
  if(N3.inp)try{const o=N3.inp.poll({phase:'live',settings:N3_SET,now:performance.now()/1000,dt:ANIM_DT||1/60,world:Object.assign({los:st.los},PEN.p.sim.info),run,qbBall:qbB,aimDir:(x,y)=>N3.v.aimDir(x,y)});
   pad=!!(N3.inp.mode&&N3.inp.mode()==='pad');
   for(const a of o.actions){if(a.t==='SNAP'||a.t==='HOT')continue;if(!pad&&(a.t==='QBMOVE'||a.t==='STEER'))continue;acts.push(a)}}catch(e){}
- if(!pad||N3.keys.size){let kx=0,ky=0;for(const k of N3.keys){const d=N3_DIR[k];if(d){kx+=d[0];ky+=d[1]}}const f=kx||ky?N3.v.aimDir(kx,ky):{x:0,y:0};
+ if(!pad||N3.keys.size||N3.tdir){let kx=0,ky=0;for(const k of N3.keys){const d=N3_DIR[k];if(d){kx+=d[0];ky+=d[1]}}const f=kx||ky?N3.v.aimDir(kx,ky):N3.tdir&&(run||!qbB)?N3.tdir:{x:0,y:0};
   if(run||!qbB)acts.push({t:'STEER',x:f.x,y:f.y});else acts.push({t:'QBMOVE',x:f.x,y:f.y})}
  for(const a of acts)INP.pack(a)}
 /* keys in a NEW live play are the pack's, before the game's own handlers (registered here, ahead of qsui.js / p4-loop.js); V turns the camera any time in a NEW game */
@@ -135,16 +137,23 @@ addEventListener('keydown',e=>{try{if(!n3Game()||!N3.v)return;if(e.target&&(e.ta
 addEventListener('keyup',e=>{try{const k=e.key.toLowerCase();if(N3_DIR[k]&&N3.keys.has(k)){N3.keys.delete(k);if(n3Live()){e.preventDefault();e.stopImmediatePropagation()}}}catch(x){}},true);
 addEventListener('blur',()=>{N3.keys.clear()});
 /* the mouse on the 3D field: a click on a receiver's tag throws to him; a drag aims a lob where it is let go (PULL) */
-function n3Down(e){if(!n3Live()||e.button!==0)return;e.preventDefault();e.stopPropagation();N3.ptr={x:e.clientX,y:e.clientY,id:e.pointerId};try{N3.cv.setPointerCapture(e.pointerId)}catch(x){}}
+/* v5.48 (#360) TOUCH (and the mouse too): with the QB holding the ball, a tap on a tag throws and a drag aims a lob (as before); once the ball is run or caught,
+   a finger held and dragged steers the runner toward where it moved (STEER, as the arrows), and a quick tap jukes */
+function n3Down(e){if(!n3Live()||e.button!==0)return;e.preventDefault();e.stopPropagation();const st=N3.st,held=!!(st&&st.ball&&st.ball.state==='held');
+ N3.ptr={x:e.clientX,y:e.clientY,id:e.pointerId,run:!held,t0:performance.now(),mv:false};try{N3.cv.setPointerCapture(e.pointerId)}catch(x){}}
 function n3AimAt(e){const P=N3.ptr,st=N3.st;if(!P||!st)return null;const dx=e.clientX-P.x,dy=e.clientY-P.y,L=Math.hypot(dx,dy);if(L<10)return null;const qb=n3Qb(st);if(!qb)return null;
  const d=N3.v.aimDir(dx/L,dy/L),yd=clamp(L*.09,4,55);return{x:qb.x+d.x*yd,y:qb.y+d.y*yd}}
-addEventListener('pointermove',e=>{if(N3.ptr&&e.pointerId===N3.ptr.id){N3.aim=n3AimAt(e);e.stopPropagation()}},true);
-addEventListener('pointerup',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id)return;e.stopPropagation();const to=n3AimAt(e);N3.ptr=null;N3.aim=null;if(!n3Live())return;const st=N3.st;
+addEventListener('pointermove',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id)return;e.stopPropagation();
+ if(P.run){const dx=e.clientX-P.x,dy=e.clientY-P.y,L=Math.hypot(dx,dy);if(L>14){P.mv=true;try{N3.tdir=N3.v.aimDir(dx/L,dy/L)}catch(x){}}return}
+ N3.aim=n3AimAt(e)},true);
+addEventListener('pointerup',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id)return;e.stopPropagation();
+ if(P.run){N3.ptr=null;N3.tdir=null;if(!P.mv&&performance.now()-P.t0<300&&n3Live())N3.q.push({t:'JUKE'});return}
+ const to=n3AimAt(e);N3.ptr=null;N3.aim=null;if(!n3Live())return;const st=N3.st;
  if(to){N3.q.push({t:'THROW_AT',x:to.x,y:to.y,kind:'lob'});return}
  /* a click: the nearest receiver's tag on screen (the targets in the pack's order) */
  try{const r=N3.cv.getBoundingClientRect(),k=N3.ov.width/(r.width||1),mx=(e.clientX-r.left)*k,my=(e.clientY-r.top)*k,T=st.targets||[];let best=-1,bd=60*k;
   T.forEach((id,i)=>{const p=st.players.find(q=>q.id===(id&&id.id||id));if(!p)return;const s=N3.v.project(p.x,p.y,2.2);if(!s||s.hide)return;const d=Math.hypot(s.x-mx,s.y-my);if(d<bd){bd=d;best=i}});
   if(best>=0)N3.q.push({t:'THROW',target:best,kind:'bullet'})}catch(x){}},true);
-addEventListener('pointercancel',e=>{if(N3.ptr&&e.pointerId===N3.ptr.id){N3.ptr=null;N3.aim=null}},true);
+addEventListener('pointercancel',e=>{if(N3.ptr&&e.pointerId===N3.ptr.id){N3.ptr=null;N3.aim=null;N3.tdir=null}},true);
 /* a snap press while the men walk in: straight to their spots first (the lab's rule) */
 {const s0=snap;snap=function(t){try{if(n3Game()&&N3.v&&N3.ready&&N3.v.walking()){N3.v.hurry();return}}catch(e){}return s0.apply(this,arguments)}}
