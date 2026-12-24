@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.51',['NEW on a phone: a SNAP button, a THROWS button under CAMERA, and the play result after every play.']],
   ['5.50',['NEW plays at real speed (it was in slow motion), and between plays the teams line up by themselves, like CLASSIC.']],
   ['5.49',['NEW on phones, fixed: drag back from the QB to snap, as in CLASSIC. Throws: BUTTONS (X Y B A RB) with the BEHIND camera, PULL with SIDE, or pick one in SETTINGS. Smaller receiver tags; CLASSIC / NEW and MORE sit beside KICK OFF.']],
   ['5.48',['NEW on phones: a phone with 3D can now play QUICK PLAY as NEW, the new play engine on a 3D field. Tap a receiver to throw, drag to lob, drag to steer the runner, tap to juke.']],

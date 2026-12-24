@@ -830,3 +830,10 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #n3gl{touch-action:none}
 #menu,#xex,#mbody{overflow-x:hidden}#mbody{touch-action:pan-y}#menu select,#xex select{max-width:100%;min-width:0!important}
 #menu .xhbar,#xex .xhbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap}.xhbar .n3ch{margin:0;flex:none}.xhbar [data-xh=go]{flex:0 1 300px;min-width:0}.xhbar .exmore{flex:none;width:auto;min-width:88px}
+/* v5.51 (#369): NEW on touch: the SNAP button left of PLAY CALL (before the snap; CHECK sits where the pad's A goes), the THROWS chip under CAMERA, the play result box over the 3D field */
+#n3snap{position:absolute;right:calc(var(--fm,0px) + 172px);bottom:calc(var(--pb,0px) + 10px);width:88px;height:54px;border-radius:27px;border:2px solid var(--c-n3pbl);background:var(--c-n3a);color:var(--c-n3pbt);font:700 16px 'Atk',sans-serif;z-index:7;touch-action:none;padding:0}
+#n3thr{position:absolute;right:calc(var(--fm,0px) + 10px);top:calc(var(--ct,var(--bh)) + 60px);z-index:6}
+@media (pointer:coarse){#n3thr{min-height:44px;min-width:44px}}
+#n3bn{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--ct,var(--bh)) + 22%);z-index:6;max-width:min(92%,560px);min-width:min(80%,320px);background:var(--c-n3bnb);border-radius:6px;padding:10px 14px;text-align:center;pointer-events:none;display:flex;flex-direction:column;gap:5px}
+#n3bn b{font:18px/1.2 'Press Start 2P',monospace}#n3bn i{font:normal 10px/1.35 'Press Start 2P',monospace;color:var(--c-n3bns)}#n3bn i.n3bk{color:var(--c-n3bnk)}#n3bn i.n3bd{color:var(--c-n3bnd)}#n3bn i.n3bd.n3bk{color:var(--c-n3bnk)}
+#n3snap[hidden],#n3thr[hidden],#n3bn[hidden]{display:none!important}

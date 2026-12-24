@@ -74,7 +74,11 @@ function n3Els(){if(N3.cv&&N3.cv.isConnected)return;const c=$('c'),p=c.parentNod
  const b=document.createElement('button');b.type='button';b.id='n3cam';b.className='btn xs alt';b.textContent='CAMERA';b.addEventListener('click',e=>{e.stopPropagation();n3Cam()});
  const pd=document.createElement('div');pd.id='n3pad';pd.setAttribute('role','group');pd.setAttribute('aria-label','Throw buttons');
  pd.innerHTML=N3_GLY.map((g,i)=>`<button type="button" class="n3pb n3p${g}" data-n3b="${i}" aria-label="Throw to ${['WR1','WR2','WR3','TE','RB'][i]}">${g}</button>`).join('');
- const ct=$('ctp')||c;ct.after(a,o,b,pd);a.hidden=o.hidden=b.hidden=true;N3.cv=a;N3.ov=o;
+ const sn=document.createElement('button');sn.type='button';sn.id='n3snap';sn.className='n3sn';sn.textContent='SNAP';sn.setAttribute('aria-label','Snap the ball');sn.hidden=true;   /* v5.51 (#369): one tap snaps the called play, like A on a controller (the drag back still works) */
+ sn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});sn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(n3Pre())n3TouchSnap()});
+ const th=document.createElement('button');th.type='button';th.id='n3thr';th.className='btn xs alt';th.hidden=true;th.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();n3ThrNext()});   /* v5.51 (#369): THROWS on the field: the same setting as SETTINGS > NEW: THROWS */
+ const bn=document.createElement('div');bn.id='n3bn';bn.setAttribute('role','status');bn.hidden=true;   /* v5.51 (#369): the play result box (the field canvas's banner is under the 3D field) */
+ const ct=$('ctp')||c;ct.after(a,o,b,pd,sn,th,bn);a.hidden=o.hidden=b.hidden=true;N3.cv=a;N3.ov=o;
  a.addEventListener('pointerdown',n3Down);a.addEventListener('contextmenu',e=>e.preventDefault())}
 function n3Teams(){const me=myC()||COLORS[0],oc=G.oc||(G.opp&&G.opp.col)||COLORS[1],nm=S.lg&&S.lg.teams[S.lg.me]?S.lg.teams[S.lg.me].name:S.name;
  return{off:{nm:String(nm||'HOME').toUpperCase(),lk:{c:me.c,d:me.d}},def:{nm:String(G.opp&&G.opp.name||'THEM').toUpperCase(),lk:{c:oc.c,d:oc.d}}}}
@@ -87,14 +91,14 @@ function n3Begin(){n3Drop();N3.g=G;N3.ready=false;n3Els();try{N3.cam=localStorag
 /* no 3D after all (no WebGL, an error): this game goes on as CLASSIC, said in one line */
 function n3Broken(e){N3.after=null;N3.err=String(e&&e.message||e);N3.fails++;try{if(G&&G.eng==='new')G.eng=null}catch(x){}n3Drop();n3LdShow(`The 3D field could not start (${N3.err}). This game goes on as CLASSIC.`,0,true)}
 function n3Drop(){const v=N3.v;N3.v=null;N3.ready=false;N3.st=null;N3.evs=[];N3.g=null;N3.keys.clear();N3.q=[];N3.ptr=null;N3.aim=null;N3.tdir=null;N3.hold=null;
- if(v)try{v.dispose()}catch(e){}for(const id of['n3gl','n3ov','n3cam','n3pad']){const e=$(id);if(e)e.remove()}N3.cv=N3.ov=null}
-function n3Vis(on){for(const id of['n3gl','n3ov','n3cam']){const e=$(id);if(e&&e.hidden===on)e.hidden=!on}if(on){const b=$('n3cam');if(b)b.textContent='CAMERA: '+(N3.cam==='side'?'SIDE':'BEHIND')}}
+ if(v)try{v.dispose()}catch(e){}for(const id of['n3gl','n3ov','n3cam','n3pad','n3snap','n3thr','n3bn']){const e=$(id);if(e)e.remove()}N3.cv=N3.ov=null}
+function n3Vis(on){for(const id of['n3gl','n3ov','n3cam']){const e=$(id);if(e&&e.hidden===on)e.hidden=!on}if(!on)for(const id of['n3snap','n3thr','n3bn']){const e=$(id);if(e&&!e.hidden)e.hidden=true}if(on){const b=$('n3cam');if(b)b.textContent='CAMERA: '+(N3.cam==='side'?'SIDE':'BEHIND')}}
 function n3Cam(){N3.cam=N3.cam==='side'?'behind':'side';try{localStorage.setItem(N3.camKey,N3.cam)}catch(e){}try{if(N3.v)N3.v.camera(N3.cam)}catch(e){}n3Vis(!!(N3.cv&&!N3.cv.hidden))}
 /* the first NEW game: one card with the controls */
 function n3Card(){try{if(localStorage.getItem(N3.cardKey))return;localStorage.setItem(N3.cardKey,'1')}catch(e){return}let e=$('n3card');if(e)e.remove();e=document.createElement('div');e.id='n3card';e.setAttribute('role','dialog');e.setAttribute('aria-label',N3.label+' controls');
- e.innerHTML=n3Touch()?`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Snap:</b> drag back from the QB and let go, as in CLASSIC (a run: tap RUN).</p>
+ e.innerHTML=n3Touch()?`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Snap:</b> tap SNAP at the bottom right (or drag back from the QB and let go, as in CLASSIC; a run: tap RUN).</p>
  <p><b>Throw:</b> ${n3Pass()==='PULL'?'PULL: press on the QB or the right side and drag away from where the ball should go; let go to throw (short = bullet, far = lob).':'BUTTONS: tap a letter button (X Y B A RB) for a bullet, hold it for a lob; the tags show the same letters.'} You can also tap a receiver's tag.</p>
- <p><b>Move and run:</b> drag on the left side to move the QB and steer the runner · tap the right side to juke.</p><p>THROWS in SETTINGS: AUTO (PULL with the SIDE camera, BUTTONS with BEHIND), PULL or BUTTONS. Kicks use the 2D field.</p><div class="row"><button class="btn" data-n3c="ok">GOT IT</button></div></div>`:`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Keyboard:</b> 1-5 throw to that receiver (Shift = lob) · arrows or WASD move the QB, then steer the runner · Space or J juke.</p>
+ <p><b>Move and run:</b> drag on the left side to move the QB and steer the runner · tap the right side to juke.</p><p>THROWS (the button under CAMERA, or SETTINGS): AUTO (PULL with the SIDE camera, BUTTONS with BEHIND), PULL or BUTTONS. Kicks use the 2D field.</p><div class="row"><button class="btn" data-n3c="ok">GOT IT</button></div></div>`:`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Keyboard:</b> 1-5 throw to that receiver (Shift = lob) · arrows or WASD move the QB, then steer the runner · Space or J juke.</p>
  <p><b>Mouse:</b> click a receiver's tag to throw to him · drag to aim a lob where you let go.</p><p><b>Controller:</b> hold a receiver's button to lock on, LT + left stick adjusts, let go to throw (RT = lob) · left stick moves and steers · A jukes on a run.</p>
  <p>Before the snap, call plays as always. V or CAMERA: behind the QB or from the side. Kicks use the 2D field.</p><div class="row"><button class="btn" data-n3c="ok">GOT IT</button></div></div>`;
  e.addEventListener('click',x=>{if(x.target.closest&&x.target.closest('[data-n3c]'))e.remove()});document.body.appendChild(e)}
@@ -115,7 +119,7 @@ function n3Frame(){try{
  /* v5.50 (#366): between plays NEW keeps CLASSIC's rhythm: when the next play is lined up, the men go straight to their spots (no walk-back huddle, no tap); the result banner and the play call keep their time */
  if(st.phase==='pre'&&st!==N3.preSt){N3.preSt=st;N3.preT=performance.now()}
  if(st.phase==='pre'&&N3.preSt===st&&performance.now()-N3.preT<1500)try{if(v.walking())v.hurry()}catch(e){}
- v.show(st,N3.evs,n3Marks(st));v.draw();return true}catch(e){N3.err=String(e&&e.message||e);try{n3Broken(e)}catch(x){}return false}}
+ v.show(st,N3.evs,n3Marks(st));v.draw();n3Bits();return true}catch(e){N3.err=String(e&&e.message||e);try{n3Broken(e)}catch(x){}return false}}
 function n3Qb(st){const q=st.qb,id=q&&typeof q==='object'?q.id:q;return st.players.find(p=>p.id===id)||st.players.find(p=>p.pos==='QB'&&p.side==='off')}
 function n3Marks(st){const m={fdX:G&&G.fd!=null&&!G.pat?G.fd+10:null,showRoutes:st.phase==='pre',glyphs:n3Touch()&&n3Pass()==='BUTTONS'?N3_GLY.slice():N3.inp&&N3.inp.glyphs?N3.inp.glyphs():['1','2','3','4','5']};if(N3.hold)m.holding=N3.hold;
  if(N3.aim){const q=n3Qb(st);m.aim={from:q?{x:q.x,y:q.y}:N3.aim,to:N3.aim,rings:[{x:N3.aim.x,y:N3.aim.y,r:1.6,active:true}]}}return m}
@@ -166,7 +170,7 @@ addEventListener('pointercancel',e=>{if(N3.ptr&&e.pointerId===N3.ptr.id){N3.ptr=
 {const s0=snap;snap=function(t){try{if(n3Game()&&N3.v&&N3.ready&&N3.v.walking()){N3.v.hurry();return}}catch(e){}return s0.apply(this,arguments)}}
 
 /* ---------- v5.49 (#364) TOUCH: the lab's phone controls (claude/pixel-pigskin-prompt-3d-phone-pass.md, lab v1.11-v1.17), carried over as they are there.
-   SNAP: before the snap, drag back (away from the end zone you attack) and let go, as in CLASSIC; with PULL the same drag goes on into the throw.
+   SNAP: tap SNAP (bottom right), or drag back (away from the end zone you attack) and let go, as in CLASSIC; with PULL the same drag goes on into the throw.
    THROWS (SETTINGS > THROWS, setGet('n3pass')): AUTO = PULL with the SIDE camera, BUTTONS with BEHIND (it follows the camera); or PULL, or BUTTONS.
    PULL: press on the QB (70 px) or the right 40% and drag away from the target; 140 px = 40 yd downfield / 17.6 across, at most 6 yd back, under 14 px nothing,
    landing within 15 yd = bullet, beyond = lob. BUTTONS: the pad's diamond at the bottom right while the QB holds the ball (X Y B A, RB above = WR1 WR2 WR3 TE RB),
@@ -212,6 +216,15 @@ addEventListener('pointerup',e=>{const P=N3.padP;if(!P||e.pointerId!==P.id)retur
 setInterval(()=>{try{const P=N3.padP;if(P&&N3.hold)N3.hold.lob=performance.now()-P.t0>=N3_TK.hold}catch(e){}},50);
 /* the controls on the field obey the overlays (ctl.js): the camera button and the pad hide under MENU, SETTINGS, a sheet, a card or the loading box */
 {const a0=ctlApply;ctlApply=function(){try{const card=!!(document.getElementById('n3card')||document.querySelector('#n3ld:not([hidden])'));ctlWant('n3cam',!card);ctlWant('n3pad',!card&&n3PadOn())}catch(e){}return a0.apply(this,arguments)}}
+/* v5.51 (#369): the SNAP button (before the snap, touch), the THROWS chip under CAMERA (touch, not during a play) and the result box, each frame */
+function n3ThrNext(){const o=['AUTO','PULL','BUTTONS'],v=o[(o.indexOf(n3PassSet())+1)%3];try{setSet('n3pass',v)}catch(e){}n3Bits()}
+function n3BnHtml(b){const E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const ls=b.sub?String(b.sub).split('\n'):[];
+ return `<b style="color:${E(b.col||'#fff')}">${E(b.t)}</b>`+ls.map((l,i)=>`<i class="${i?'n3bk':''}">${E(l)}</i>`).join('')+(b.dl||[]).map((l,i)=>`<i class="n3bd${i?'':' n3bk'}">${E(l)}</i>`).join('')}
+function n3Bits(){try{const t=n3Touch(),sn=$('n3snap'),th=$('n3thr'),bn=$('n3bn');
+ if(sn){const on=t&&n3Pre();if(sn.hidden===on)sn.hidden=!on}
+ if(th){const on=t&&G&&G.mode!=='live';if(th.hidden===on)th.hidden=!on;const tx='THROWS: '+n3PassSet();if(th.textContent!==tx)th.textContent=tx}
+ if(bn){const b=G&&G.mode==='banner'&&G.bn,on=!!(b&&!(b.pre>0)&&!b.slide&&!b.tdc&&b.t);if(on){const k=b.t+'|'+b.sub+'|'+(b.dl||[]).join('|')+'|'+b.col;if(bn.dataset.k!==k){bn.dataset.k=k;bn.innerHTML=n3BnHtml(b)}}if(bn.hidden===on)bn.hidden=!on}}catch(e){}}
+{const a0=ctlApply;ctlApply=function(){try{const card=!!(document.getElementById('n3card')||document.querySelector('#n3ld:not([hidden])'));ctlWant('n3snap',!card);ctlWant('n3thr',!card);ctlWant('n3bn',!card)}catch(e){}return a0.apply(this,arguments)}}
 /* SETTINGS > THROWS (set.js row n3pass) */
 function n3PassRow(){return stRow('n3pw','NEW: THROWS',styBtns('data-n3p',n3PassSet(),[['AUTO','AUTO'],['PULL','PULL'],['BUTTONS','BUTTONS']]),'For the NEW engine on a touch screen. AUTO: PULL with the SIDE camera, BUTTONS with the BEHIND camera. PULL: drag away from the target. BUTTONS: X Y B A RB, tap = bullet, hold = lob.')}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3p]');if(!b)return;setSet('n3pass',b.dataset.n3p);try{styRedraw()}catch(x){}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){}}catch(x){}});
