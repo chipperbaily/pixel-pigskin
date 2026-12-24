@@ -7,7 +7,8 @@
    5 the pack blocked: KICK OFF with NEW says so in one line and PLAY CLASSIC starts a CLASSIC game.
    usage: node v545.js [page dir]   (default: the full page in ../; N3_ROOT=../rel for the release copy) */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
-const ROOT=path.resolve(process.argv[2]||process.env.N3_ROOT||path.join(__dirname,'..'));let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
+const FULL=process.argv.includes('--full')||!!process.env.V545_FULL,ARG=process.argv.slice(2).filter(a=>a!=='--full');   /* v5.47 (#361): short by default (8 NEW snaps, about 4 min in all); --full = the whole game (beta and full releases only) */
+const ROOT=path.resolve(ARG[0]||process.env.N3_ROOT||path.join(__dirname,'..'));let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 const TY={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.woff2':'font/woff2'};
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':TY[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))}).listen(0);
 const URL=()=>'http://localhost:'+srv.address().port+'/';
@@ -36,15 +37,16 @@ const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]
  r=await p.evaluate(()=>({eng:__pp.G().eng,ready:__pp.N3.ready,cache:null}));ok(r.eng==='new'&&r.ready,'NEW: KICK OFF loaded the pack, the game is NEW and the players are ready');
  r=await p.evaluate(async()=>(await caches.keys()).filter(k=>/^pp3d-pack-/.test(k)));ok(r.length===1,'the pack sits in its own cache: '+r.join());
  /* 3: a whole NEW game */
- const t0=Date.now();const g=await p.evaluate(()=>__bot(G=>G.mode==='over',1500000));
+ const t0=Date.now();const g=await p.evaluate(F=>__bot(F?(G=>G.mode==='over'):((G,o)=>o.snaps>=8||G.mode==='over'),F?1500000:300000),FULL);
  r=await p.evaluate(()=>{const G=__pp.G(),q=G.qs||{me:[],op:[]},sum=a=>(a||[]).reduce((x,y)=>x+(+y||0),0);const post=document.getElementById('post');
   return{mode:G.mode,me:G.me,op:G.op,qme:sum(q.me||q[0]),qop:sum(q.op||q[1]),fb:__pp.PEN.fb,why:__pp.PEN.why,nd:__pp.PEN.nd,err:__pp.PEN.err||0,st:G.st,lbl:post&&post.textContent.slice(0,80),hl:!!document.getElementById('bHl'),rpl:__pp.rplHas?__pp.rplHas():false}});
- ok(r.mode==='over','a whole NEW game reached the final ('+Math.round((Date.now()-t0)/1000)+' s): '+r.me+'-'+r.op);
- ok(!q0(r)||(r.qme===r.me&&r.qop===r.op),'quarter scores add up to the score ('+r.qme+'-'+r.qop+')');
- ok(g.new3d>50&&g.shown>50,'NEW plays were played and drawn in 3D (live frames '+g.new3d+', 3D frames '+g.shown+', snaps '+g.snaps+')');
+ if(FULL)ok(r.mode==='over','a whole NEW game reached the final ('+Math.round((Date.now()-t0)/1000)+' s): '+r.me+'-'+r.op);else ok(g.snaps>=8,'short form: '+g.snaps+' NEW snaps by the bot ('+Math.round((Date.now()-t0)/1000)+' s), score '+r.me+'-'+r.op+' (--full plays the whole game)');
+ if(FULL)ok(!q0(r)||(r.qme===r.me&&r.qop===r.op),'quarter scores add up to the score ('+r.qme+'-'+r.qop+')');
+ ok(g.new3d>(FULL?50:8)&&g.shown>(FULL?50:8),'NEW plays were played and drawn in 3D (live frames '+g.new3d+', 3D frames '+g.shown+', snaps '+g.snaps+')');
  ok(r.st.comp<=r.st.att,'box: '+r.st.comp+'/'+r.st.att+' passing, '+r.st.pyd+' yd, rushing '+r.st.ryd+' yd');
  console.log('     CLASSIC fallbacks: '+r.fb+' '+JSON.stringify(r.why)+', pack errors '+r.err+', defenses swapped '+r.nd);
- ok(/NEW/.test(r.lbl||''),'the final screen says NEW: '+(r.lbl||'').slice(0,40));ok(!r.hl&&!r.rpl,'no highlights and no replay after a NEW game');
+ if(FULL){ok(/NEW/.test(r.lbl||''),'the final screen says NEW: '+(r.lbl||'').slice(0,40));ok(!r.hl&&!r.rpl,'no highlights and no replay after a NEW game')}
+ if(!FULL)await p.evaluate(()=>__pp.xhLeave());
  /* 4: leave mid-game, CLASSIC, NEW again */
  r=await setup(p,'new');await kick(p);await p.evaluate(()=>__bot((G,o)=>o.snaps>=2,120000));
  const m1=await p.evaluate(()=>{try{return __pp.N3.v.memory()}catch(e){return null}});

@@ -10,7 +10,7 @@
    Off in a NEW game (hidden, not broken): REPLAY LAST PLAY, HIGHLIGHTS, the replay recorder and play data (rpl.js, hl.js, rec.js, pda.js check n3Game()). */
 const N3={label:'NEW',pack:7,files:[['engine.js',505176],['view-data.js',5475613],['view.js',1433149]],dl:'1.9 MB',key:'pixelPigskin.engine',cardKey:'pixelPigskin.n3Card',camKey:'pixelPigskin.n3Cam',
  ok:false,busy:null,err:'',v:null,ready:false,g:null,cv:null,ov:null,inp:null,st:null,evs:[],cam:'behind',keys:new Set(),q:[],ptr:null,aim:null,wgl:null,sz:'',fails:0};
-N3.dir=(IS_BETA&&/\/beta\//.test(location.pathname)?'../':'')+'play3d/'+N3.pack+'/';   /* beta/ reads the root's pack folder (one copy on the site) */N3.cache='pp3d-pack-'+N3.pack;
+N3.base=(IS_BETA&&/\/beta\//.test(location.pathname)?'../':'')+'play3d/';N3.dir=N3.base+N3.pack+'/';   /* beta/ reads the root's pack folder (one copy on the site) */N3.cache='pp3d-pack-'+N3.pack;
 const N3_CREDIT='Player model: "American Football Player" by Hikky (Blend Swap), CC-BY 4.0. Motion: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu); Adobe Mixamo. three.js (MIT).';
 const N3_SET={holdTime:.25,deadzone:.15,scheme:3,aimSens:1.25,stickCurve:'squared',aimAssist:1,hybridMax:2.5,aimStick:'left',camView:'behind',holdPower:false};   /* the lab's defaults, throw scheme 3 */
 function n3Game(){try{return!!(G&&G.eng==='new')}catch(e){return false}}
@@ -48,7 +48,18 @@ function n3Run(name,text){return new Promise((ok,no)=>{const s=document.createEl
 function n3Tidy(){try{if(window.caches)window.caches.keys().then(ks=>ks.filter(k=>/^pp3d-pack-/.test(k)&&k!==N3.cache).forEach(k=>window.caches.delete(k))).catch(()=>{})}catch(e){}}
 const n3PackOk=()=>{try{return typeof PPNEW!=='undefined'&&PPNEW&&PPNEW.ver===1&&PPNEW.pack===N3.pack&&typeof PPNEW.view==='function'&&typeof PPNEW.play==='function'}catch(e){return false}};
 /* load the pack, then go(): KICK OFF waits for it. A failure says so in one line and offers CLASSIC */
+/* v5.47 (#361): WHICH PACK lives beside the game, in play3d/current.js (window.PP3D_CURRENT = {pack, files:[[name, bytes]...], dl}), not in this file:
+   moving the pack up = copy play3d/<n>/ and edit current.js (the PC engine chat does it; tests/packcheck.js checks it). Read once per page, at the first NEW kickoff;
+   offline (or a bad file) the last one read on this device is used (pixelPigskin.n3Pack), else the pack written above. */
+const N3_CURK='pixelPigskin.n3Pack';
+function n3Use(o){try{if(!o||!(+o.pack>0)||!Array.isArray(o.files)||!o.files.length)return false;const f=o.files.map(x=>[String(x[0]),Math.max(1,+x[1]||1)]);
+ if(!['engine.js','view-data.js','view.js'].every(n=>f.some(x=>x[0]===n)))return false;
+ N3.pack=+o.pack|0;N3.files=f;if(o.dl)N3.dl=String(o.dl);N3.dir=N3.base+N3.pack+'/';N3.cache='pp3d-pack-'+N3.pack;return true}catch(e){return false}}
+function n3Current(){return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;
+  if(n3Use(window.PP3D_CURRENT)){try{lsSet(N3_CURK,JSON.stringify({pack:N3.pack,files:N3.files,dl:N3.dl}))}catch(e){}}else{try{n3Use(JSON.parse(lsGet(N3_CURK)||'null'))}catch(e){}}res()};
+ try{window.PP3D_CURRENT=null;const s=document.createElement('script');s.src=N3.base+'current.js?t='+Date.now();s.onload=fin;s.onerror=fin;document.head.appendChild(s);setTimeout(fin,4000)}catch(e){fin()}})}
 function n3Load(go){if(N3.ok&&n3PackOk()){go(false);return}if(N3.busy)return;N3.after=go;
+ if(!N3.cur){N3.cur=1;const me0={};N3.busy=me0;n3LdShow(`Loading ${N3.label}…`,0);n3Current().then(()=>{if(N3.busy!==me0){N3.cur=0;return}N3.busy=null;n3Load(go)});return}
  const tot=n3Total(),done={},ab=typeof AbortController==='function'?new AbortController():null,me={ab};N3.busy=me;
  const prog=()=>{const n=Object.values(done).reduce((a,b)=>a+b,0);n3LdShow(`Loading ${N3.label}: the 3D field (${N3.dl}, the first time only)`,n/tot)};prog();
  (async()=>{for(const[f,sz]of N3.files){if(N3.busy!==me)return;if(f==='engine.js'&&typeof PPNEW!=='undefined'&&PPNEW&&PPNEW.ver===1&&PPNEW.pack===N3.pack){done[f]=sz;continue}

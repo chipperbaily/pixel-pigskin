@@ -167,3 +167,4 @@ pe-new
 v545
 v545ctl
 v546
+packcheck
