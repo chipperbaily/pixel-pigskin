@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.46',['RUN THIS PLAY: from a play in the PLAYBOOK straight to the line in the TRAINING ROOM, then change the formation or the defense right on the field. A quick game can now be abandoned for a new one: LEAVE GAME > START A NEW GAME.']],
   ['5.45',['On a computer, QUICK PLAY can now be played NEW: the new play engine on a 3D field, with keyboard, mouse or a controller. CLASSIC stays as it was.']],
   ['5.43',['The game is a smaller download: about half as much to load, and the sounds stay on your phone between updates.']],
   ['5.42',['Play and defense card descriptions now wrap to a second line (a third on an iPad) instead of being cut off with ...']],

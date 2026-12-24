@@ -813,3 +813,9 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #n3card h3{margin:0 0 .5em;font:14px 'Press Start 2P',monospace;color:var(--c-acc,#ffd400)}
 .n3bar{height:12px;border-radius:6px;background:var(--c-n3track);overflow:hidden;margin:.6em 0}.n3bar i{display:block;height:100%;background:var(--c-acc,#ffd400)}
 .n3ch{justify-content:center;gap:.5em}.n3chl{text-align:center;max-width:40em}
+/* v5.46 (#343): the TRAINING ROOM's row on the field (FORMATION ›, CHANGE, BACK TO PLAYBOOK / DONE): under MENU on the left, clear of the players, PLAY CALL, CHECK and the tips bar; 44 px */
+#trnk{position:absolute;left:calc(var(--pl,0px) + 8px);top:calc(var(--pt,0px) + 52px);z-index:7;display:flex;flex-direction:column;align-items:stretch;gap:6px;width:max-content;max-width:min(200px,30vw)}
+#trnk .btn{min-height:44px;min-width:44px;margin:0;padding:4px 12px;font:700 13px/1.2 'Atk',sans-serif;white-space:normal;text-align:left;letter-spacing:0}
+#trno .trnfm{display:flex;flex-direction:column;gap:4px}#trno .trnfl{font:600 14px/1.3 'Atk',sans-serif;color:var(--c-trnm,#c9d3e8)}
+#trno .trndc{height:auto;min-height:128px}#trno .trndc .dcpic{width:100%;max-width:120px;margin:0 auto}#trno .trndp{width:72px;flex:none}
+.pdwa .pdwrun{order:-1}

@@ -8,14 +8,23 @@ function xpPanel(){let e=$('xp');
   e.addEventListener('click',x=>{if(x.target===e){xpEsc();return} /* a tap outside the panel */
    const b=x.target.closest&&x.target.closest('[data-xp]');if(!b)return;const a=b.dataset.xp;
    if(a==='save')xpSave();else if(a==='abandon'){XP.v='ask';xpDraw()}else if(a==='no'){XP.v='main';xpDraw()}
+   else if(a==='restart'){XP.v='rst';xpDraw()}else if(a==='rstyes')xpRestart();   /* v5.46 (owner): a quick game can be abandoned for a new one */
    else if(a==='yes')xpAbandon();else if(a==='keep')xpClose();else if(a==='olleave'){xpClose();olLeave()}})}
  return e}
+/* v5.46 (owner, Dec 23: "need way to abandon quick game. so can start a new one"): a QUICK PLAY game's LEAVE panel has START A NEW GAME: this game ends (it never counts) and
+   a fresh one kicks off at once with the same teams, level and setup (CLASSIC or NEW). Not online, not in the TRAINING ROOM, the tutorial, RANKED or the DAILY CHALLENGE. */
+const xpCanRestart=()=>{try{return !!(G&&G.exh&&G.opp&&!G.online&&!OL.on&&!G.trn&&!G.tut&&!G.rk&&!G.daily&&!G.dfo&&!(typeof TRN!=='undefined'&&TRN.on))}catch(e){return false}};
+function xpRestart(){if(!xpCanRestart())return;const nw=G.eng==='new',ex={o:G.opp,home:G.home,first:G.first,psty:G.psty||null,eng:nw?'new':null};   /* the same set-up REMATCH uses (scr.js), with the same team kicking off */
+ try{pdaPartLeave()}catch(e){}try{recLeave()}catch(e){}try{usgQuit()}catch(e){}xpClose();gameReset();
+ const go=()=>{EXH=ex;startGame()};
+ if(nw&&typeof n3Load==='function'){try{n3Load(cl=>{if(cl)ex.eng=null;go()})}catch(e){ex.eng=null;go()}}else go()}
 function xpDraw(msg){const e=xpPanel();if(!G)return;
  const m=msg?`<div class="sm" style="color:#ffd400" id="xpm">${sc(`${hmEsc(msg)}`)}</div>`:'<div id="xpm"></div>';
  e.innerHTML=XP.v==='ask'
   ?`<div class="xpc"><h1 class="mh">ABANDON GAME?</h1><div class="sm" style="line-height:1.7">${sc(`THIS GAME WILL NOT COUNT.${S.sbx?'':' THE SAVED GAME WILL BE DELETED.'}`)}</div><div class="row"><button class="btn" data-xp="no">NO</button><button class="btn alt" data-xp="yes">YES</button></div></div>`
+  :XP.v==='rst'?`<div class="xpc"><h1 class="mh">START A NEW GAME?</h1><div class="sm" style="line-height:1.7">${sc(`THIS GAME ENDS AND DOES NOT COUNT. A NEW ONE KICKS OFF WITH THE SAME TEAMS.`)}</div><div class="row"><button class="btn" data-xp="no">NO</button><button class="btn alt" data-xp="rstyes">YES, NEW GAME</button></div></div>`
   :`<div class="xpc"><h1 class="mh">LEAVE THIS GAME?</h1><div class="sm">${sc(`${G.home===false?'AT':'VS'} ${hmEsc(tn(G.opp.name))}`)}</div><div class="xps"><div><span>${hmEsc(S.name)}</span> <b>${G.me}</b></div><div><span>${hmEsc(G.opp.name)}</span> <b>${G.op}</b></div></div><div class="sm">${sc(`${xpQ(G)}`)}</div>${m}
-  ${S.sbx||G.online||G.mode!=='presnap'?'':'<button class="btn" data-xp="save">SAVE AND EXIT</button>'}${G.online?'<button class="btn alt" data-xp="olleave">LEAVE GAME</button>':G.exh?'<button class="btn alt" data-xp="yes">LEAVE</button>':'<button class="btn alt" data-xp="abandon">ABANDON GAME</button>'}<button class="btn alt" data-xp="keep">KEEP PLAYING</button></div>`}
+  ${S.sbx||G.online||G.mode!=='presnap'?'':'<button class="btn" data-xp="save">SAVE AND EXIT</button>'}${G.online?'<button class="btn alt" data-xp="olleave">LEAVE GAME</button>':G.exh?(xpCanRestart()?'<button class="btn alt" data-xp="restart">START A NEW GAME</button>':'')+'<button class="btn alt" data-xp="yes">LEAVE</button>':'<button class="btn alt" data-xp="abandon">ABANDON GAME</button>'}<button class="btn alt" data-xp="keep">KEEP PLAYING</button></div>`}
 function xpOpen(viaPause){if(XP.on||HP.on||PC.on||DS.on||!G||(viaPause!==true&&G.mode!=='presnap')||document.querySelector('#app .screen.on'))return; /* v2.06: LEAVE GAME on the PAUSE sheet (or the turn prompt's EXIT) opens it at any moment; SAVE AND EXIT is offered at a pre-snap only */
  try{XP.v='main';XP.fromPz=viaPause===true&&GPZ.on;XP.on=true;xpDraw();scrOvShow('xp')}catch(x){XP.on=false}}
 function xpClose(){if(!XP.on)return;XP.on=false;XP.v='main';const fp=XP.fromPz;XP.fromPz=false;turnXpEnd();if(fp)pzClose();try{scrOvHide('xp')}catch(x){}}   /* v4.89 (#205) */

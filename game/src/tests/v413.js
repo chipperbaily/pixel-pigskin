@@ -1,6 +1,6 @@
 /* v4.13 (Dec 12, 2026) TRAINING ROOM (bulletin #51; trn.js). usage: node v413.js
    checks: opens from EXHIBITION and from HOW TO PLAY; RUN PLAYS starts at the spot with the forced defense and play; 3 snaps VARY ON, 3 VARY OFF (OFF: the same look and alignment
-   each snap, no disguise); after each play the tips bar with AGAIN / CHANGE / DONE; the ball goes back to the spot, 1st and 10, no score; CHANGE reopens the setup; DONE goes back
+   each snap, no disguise); after each play the tips bar with AGAIN and the CHANGE / DONE row (v5.46, #343); the ball goes back to the spot, 1st and 10, no score; CHANGE opens the setup over the game; DONE goes back
    and restores everything (the forced defense, VARY OFF's switches, the real league); FLIP SIDES runs a snap with the computer running the chosen play; no page errors. */
 const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};
 (async()=>{
@@ -16,18 +16,18 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  ok(r1.btn&&r1.open,'1: TRAINING ROOM opens from EXHIBITION');
  await p.evaluate(()=>{document.querySelector('[data-trn="back"]').click()});
  const r2=await p.evaluate(async()=>{const pp=window.__pp;pp.HOME.tab='help';pp.renderHome();await new Promise(r=>setTimeout(r,100));const btn=document.querySelector('[data-trn="open"][data-from="hp"]');if(btn)btn.click();await new Promise(r=>setTimeout(r,100));
-  return{btn:!!btn,open:!!document.getElementById('trno'),defs:document.querySelectorAll('#trnD option').length,plays:(()=>{const b=document.querySelector('#trno [data-trn="pick"]');if(!b)return 0;b.click();const n=document.querySelectorAll('#trno [data-trn="pl"]').length;document.querySelector('#trno [data-trn="pickx"]').click();return n})()}   /* v4.28: YOUR PLAY is picked from the playbook diagrams */});
+  return{btn:!!btn,open:!!document.getElementById('trno'),defs:(()=>{const b=document.querySelector('#trno [data-trn="dpick"]');if(!b)return 0;b.click();const n=document.querySelectorAll('#trno .trndc').length;document.querySelector('#trno [data-trn="defx"]').click();return n})(),plays:(()=>{const b=document.querySelector('#trno [data-trn="pick"]');if(!b)return 0;b.click();const n=document.querySelectorAll('#trno [data-trn="pl"]').length;document.querySelector('#trno [data-trn="pickx"]').click();return n})()}   /* v4.28: YOUR PLAY is picked from the playbook diagrams */});
  ok(r2.btn&&r2.open&&r2.defs===16&&r2.plays>5,'2: and from HOW TO PLAY; THEIR DEFENSE lists the BASIC 15 + RANDOM ('+r2.defs+'), YOUR PLAY your book + SUGGESTED ('+r2.plays+')');
  /* 3. run with VARY ON: pick COVER 2 and a pass play, spot OWN 25 */
  const go=async(o)=>p.evaluate(async(o)=>{const pp=window.__pp,T=pp.TRN;Object.assign(T,o);pp.trnOpen(T.from);document.querySelector('[data-trn="go"]').click();
   let g=0;while((!pp.G()||pp.G().mode!=='presnap')&&g++<200){await new Promise(r=>setTimeout(r,20));try{pp.update(.2)}catch(e){}}return pp.G()&&pp.G().mode},o);
  const snapOnce=async()=>p.evaluate(async()=>{const pp=window.__pp,G=pp.G();const pre={los:G.los,down:G.down,fd:G.fd,top:(document.getElementById('trnt')||{}).textContent||'',call:pp.S().plays[pp.S().call]&&pp.S().plays[pp.S().call].name};
   pp.INP.snap('pass');let t=0;while(G.mode==='live'&&t<12){pp.update(.033);t+=.033;if(G.play&&G.play.phase==='back'&&t>1.2){const r=G.recs[0];try{pp.INP.throw(r)}catch(e){}}}
-  const bar=document.getElementById('trnb');return Object.assign(pre,{mode:G.mode,def:G.def&&G.def.id,look:G.look&&G.look.id,dpos:G.defs.map(d=>[+d.x0?.toFixed?.(1)||0]),bar:bar?bar.innerText:'',me:G.me,op:G.op})});
+  const bar=document.getElementById('trnb'),kk=document.getElementById('trnk');return Object.assign(pre,{keys:kk?kk.innerText:'',mode:G.mode,def:G.def&&G.def.id,look:G.look&&G.look.id,dpos:G.defs.map(d=>[+d.x0?.toFixed?.(1)||0]),bar:bar?bar.innerText:'',me:G.me,op:G.op})});
  const m3=await go({play:'CORNER POST',def:'c2',vary:true,spot:'25',flip:false});
  const on=[];for(let i=0;i<3;i++){on.push(await snapOnce());if(process.env.DBG)console.log(JSON.stringify(on[on.length-1]).slice(0,300));await p.evaluate(()=>{document.querySelector('[data-trn="again"]').click()});await W(60);await p.evaluate(()=>{const pp=window.__pp;let g=0;while(pp.G().mode!=='presnap'&&g++<100)pp.update(.1)})}
  const sameSpot=on.every(s=>s.los===25&&s.down===1&&s.fd===35);
- ok(m3==='presnap'&&sameSpot&&on.every(s=>s.mode==='trnw'&&/AGAIN/.test(s.bar)&&/BACK TO TRAINING ROOM/.test(s.bar)&&/DONE/.test(s.bar)),'3: VARY ON: 3 snaps from OWN 25, 1st & 10 each time, and the tips bar with AGAIN / CHANGE / DONE after each');
+ ok(m3==='presnap'&&sameSpot&&on.every(s=>s.mode==='trnw'&&/AGAIN/.test(s.bar)&&/CHANGE/.test(s.keys)&&/DONE/.test(s.keys)),'3: VARY ON: 3 snaps from OWN 25, 1st & 10 each time, the tips bar with AGAIN and the CHANGE / DONE row after each (v5.46)');
  ok(on.every(s=>['c2','t2','c2t','tampa'].includes(s.def)||/^c2|^t2/.test(s.def||''))&&on.every(s=>/TRAINING · CORNER POST vs /.test(s.top)&&s.call==='CORNER POST'),'4: the top line names the play and the defense; the chosen play is called every snap ('+on.map(s=>s.def+'/'+s.look).join(' ')+')');
  ok(on.every(s=>s.me===0&&s.op===0)&&on.some(s=>s.bar.split('\n').length>=2),'5: no score; tips have 2+ lines: '+on[0].bar.replace(/\n/g,' | ').slice(0,160));
  /* 6. VARY OFF: same look and alignment each snap */
@@ -37,9 +37,9 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   await p.evaluate(()=>{document.querySelector('[data-trn="again"]').click()});await W(60);await p.evaluate(()=>{const pp=window.__pp;let g=0;while(pp.G().mode!=='presnap'&&g++<100)pp.update(.1)})}
  ok(m6==='presnap'&&off.every(s=>s.los===50)&&off.every(s=>s.al===off[0].al)&&off.every(s=>s.def===off[0].def&&s.look===s.def)&&off[0].ff[1]==='c1'&&off[0].ff[2]===0,'6: VARY OFF: 3 snaps at MIDFIELD with the same alignment, no disguise (look = call '+off[0].def+'), cheats off');
  /* 7. CHANGE reopens the setup; DONE restores */
- await p.evaluate(async()=>{const pp=window.__pp,G=pp.G();pp.INP.snap('run');let t=0;while(G.mode==='live'&&t<12){pp.update(.033);t+=.033}document.querySelector('[data-trn="change"]').click()});await W(150);
+ await p.evaluate(async()=>{const pp=window.__pp,G=pp.G();pp.INP.snap('run');let t=0;while(G.mode==='live'&&t<12){pp.update(.033);t+=.033}document.querySelector('[data-trn="chg"]').click()});await W(150);
  const r7=await p.evaluate(()=>({open:!!document.getElementById('trno'),G:!!window.__pp.G(),ff:window.__pp.getDEFF(),sbx:!!(window.__pp.S()&&window.__pp.S().sbx),bar:!!document.getElementById('trnb')}));
- ok(r7.open&&!r7.G&&r7.ff[0]===null&&r7.ff[1]===null&&r7.ff[2]===1&&!r7.sbx&&!r7.bar,'7: CHANGE leaves the game, restores the forced defense and VARY OFF\'s switches and the real league, and reopens the setup');
+ ok(r7.open&&r7.G&&r7.sbx,'7: CHANGE opens the setup over the game (v5.46: the game stays open behind it)');
  /* 8. FLIP SIDES */
  const r8=await p.evaluate(async()=>{const pp=window.__pp,T=pp.TRN;Object.assign(T,{play:'CORNER POST',def:'c3',vary:true,spot:'25',flip:true});document.querySelector('[data-trn="flip"][data-v="1"]').click();await new Promise(r=>setTimeout(r,50));
   document.querySelector('[data-trn="go"]').click();let g=0;while(g++<400){const G=pp.G();if(G&&G.mode==='dcall'||(G&&document.querySelector('[data-dc]')))break;try{pp.update(.1)}catch(e){}await new Promise(r=>setTimeout(r,5))}

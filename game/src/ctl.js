@@ -14,7 +14,7 @@ function ctrlClear(all){try{ctrl.dir=0;ctrl.sv=0;ctrl.ptr=false;ctrl.aim=null;ct
    ctlApply() is the only thing that shows or hides them: data-ctl-off on the element, one CSS rule (css-kit.css). It runs every frame (p4-loop.js)
    and at once when an overlay opens or closes (the wrappers below). It reads state (GMD, GPZ, HP, PC, GPL, UI.scr, CTL.win, the overlays' own
    on state), never whether some element exists. */
-const CTL_IDS=['gh','ghdd','bMenu','bPlay','bRun','bChk','ckm','bMot','hstrip','bRpl','bTo','bFlag','cc','trnt','saveNote','bHl'];
+const CTL_IDS=['gh','ghdd','bMenu','bPlay','bRun','bChk','ckm','bMot','hstrip','bRpl','bTo','bFlag','cc','trnt','trnk','saveNote','bHl'];   /* v5.46 (#343): trnk = the TRAINING ROOM's FORMATION / CHANGE / BACK TO PLAYBOOK row (in no overlay row: sheets, MENU, HOW TO PLAY and REPLAY hide it) */
 const CTL_TABLE={
  out:['saveNote','bHl'],                               /* not on the game screen (menus, post, halftime, the designer): only the bottom note and the post screen's HIGHLIGHTS */
  sheet:['gh','ghdd','bMenu','saveNote','bHl'],         /* CALL A PLAY (gpl / pcs), CALL YOUR DEFENSE (dcs), the play window (#dcip) */

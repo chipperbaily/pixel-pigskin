@@ -50,7 +50,7 @@ function pdwDrawPlay(from){const i=PDW.i,p=S.plays[i];if(!p){try{dciClose()}catc
   <div class="pdwt sm">${hmEsc(tag)}</div>
   ${pdwSec('WHAT IT DOES',ds)}${pdwSec('READ ORDER',ro)}${c?pdwSec('WHEN TO CALL IT',c.when):''}${pdwSec('WORKS BEST VS',pdwCap(playBeats(p)))}`}   ${''/* v4.57 (#135): CASUAL: the plain line only */}
   ${PDW.msg?`<div class="sm pdwm" role="status">${hmEsc(PDW.msg)}</div>`:''}</div></div>
-  <div class="pdwa"><button type="button" class="btn alt" data-pw="fav" aria-pressed="${f}"><i class="star${f?' on':''}"></i> ${f?'FAVORITE':'ADD TO FAVORITES'}</button>
+  <div class="pdwa">${pdwRun(p.name,'')}<button type="button" class="btn alt" data-pw="fav" aria-pressed="${f}"><i class="star${f?' on':''}"></i> ${f?'FAVORITE':'ADD TO FAVORITES'}</button>
   ${canDs?`<button type="button" class="btn alt" data-pw="ds">${p.run?'OPEN IN DESIGNER (VIEW)':'OPEN IN DESIGNER'}</button>`:''}
   ${lib&&!pbLibSame(p,lib)?'<button type="button" class="btn alt" data-pw="rone">RESTORE ORIGINAL</button>':''}
   ${mine?`<button type="button" class="btn alt pdwdel${PDW.del?' on':''}" data-pw="del">${PDW.del?'TAP AGAIN TO DELETE':'DELETE THIS PLAY'}</button>`:''}
@@ -64,13 +64,16 @@ function pdwDrawConcept(from){const c=OFF_CONCEPTS.find(x=>x.k===PDW.k);if(!c)re
  const html=`${pdwHead(c.k)}<div class="pdwg"><div class="pdwpic"><canvas width="400" height="304" aria-hidden="true"></canvas></div><div class="pdwtx">
   <p class="pdwl">${hmEsc(p?playLine(p):'')}</p>${fm}
   ${pdwSec('WHAT IT DOES',c.what)}${p&&ro?pdwSec('READ ORDER',ro):''}${pdwSec('WHEN TO CALL IT',c.when)}${p?pdwSec('WORKS BEST VS',pdwCap(playBeats(p))):''}${c.also?pdwSec('ALSO CALLED',c.also):''}</div></div>
-  <div class="pdwa"><button type="button" class="btn alt" data-dcic>CLOSE</button></div>`;
+  ${PDW.msg?`<div class="sm pdwm" role="status">${hmEsc(PDW.msg)}</div>`:''}<div class="pdwa">${n?pdwRun(n,c.k):''}<button type="button" class="btn alt" data-dcic>CLOSE</button></div>`;
  const e=pdwShell(c.k+' info',html);if(p)thumbBig(e.querySelector('canvas'),p,pdwFlip());try{dciFrom=from||dciFrom}catch(x){}}
+/* v5.46 (#343): RUN THIS PLAY, the screen's one yellow button, first in the row: the PLAYBOOK's full info screen only, no game open, not online (trn.js trnRunOk / trnFromBook) */
+const pdwRun=(n,k)=>{try{return typeof trnRunOk==='function'&&trnRunOk()?`<button type="button" class="btn pdwrun" data-pwrun="${hmEsc(n)}" data-pwk="${hmEsc(k||'')}">RUN THIS PLAY</button>`:''}catch(e){return''}};
 function pdwDelete(i){const pl=S.plays;if(!pl[i]||pl.length<=1)return false;
  if(S.call===i){S.call=-1;delete S.callN}else if(S.call>i)S.call--;
  const gone=pl[i].name;pl.splice(i,1);favDrop(gone);try{if(BOK.sel>=pl.length)BOK.sel=-1}catch(e){}save();try{pbCallFix()}catch(e){}return true}
 function pdwAfter(){try{if(UI.scr==='book')boRe()}catch(e){}try{if(PC.on)pcsDraw()}catch(e){}}
 document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest)return;
+ const r=t.closest('[data-pwrun]');if(r){e.preventDefault();e.stopPropagation();trnFromBook({name:r.dataset.pwrun,k:r.dataset.pwk||''});return}
  const f=t.closest('[data-pwf]');if(f&&PDW.k){e.preventDefault();e.stopPropagation();ofxPickSet(PDW.k,f.dataset.pwf);pdwDrawConcept();try{ofxRedraw()}catch(x){}pdwAfter();return}
  const b=t.closest('[data-pw]');if(!b||PDW.i<0)return;e.preventDefault();e.stopPropagation();const a=b.dataset.pw,p=S.plays[PDW.i];if(!p)return;
  if(a==='fav'){favToggle(p.name);pdwDrawPlay();pdwAfter()}
