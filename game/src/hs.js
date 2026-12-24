@@ -117,7 +117,7 @@ function ttlGo(a){try{
   let id=ix[0].id,g=false;for(const e of ix){if(gsHas(e.id)){id=e.id;g=true;break}}
   hmPlay(id);if(g)gsResume();return}
  if(a==='ex'){try{lsSet(QS_KEY,'1')}catch(x){}}   /* the first-launch pulse stops after the first tap */
- if(a==='qp'){ttlHide();UI.hm=true;XH.fromHome=1;xhQuick();return}
+ if(a==='qp'){if(xhQsDone()){hmOpen('ex');return}ttlHide();UI.hm=true;XH.fromHome=1;xhQuick();return}   /* v5.47 (#359, owner: "not getting options for exhibition game"): after the first quick game, HOME's QUICK PLAY opens the QUICK PLAY set-up (KICK OFF, the opponent, level, CLASSIC / NEW), and leaving a game lands back there; only the very first quick game still kicks off at once */
  if(a==='rk'){rkOpen();return}if(a==='fd'){fdOpen();return}   /* v5.16 (#248) */   /* v5.14 (#245) */   /* v4.58 (#136): HOME's QUICK PLAY goes straight to kickoff (random opponent, today's settings) */
  hmOpen(a)}catch(x){try{openMenu()}catch(y){}}}
 /* the PLAYBOOK on HOME needs a league object to hang the designer on when no league is open: a throwaway one (never saved), like the exhibition's */

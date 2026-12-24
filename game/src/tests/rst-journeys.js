@@ -12,11 +12,11 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
  const after=async(name)=>{const s=await state();ok(!s.g&&!s.runu&&!s.crash,name+': the game state is cleared '+JSON.stringify(s));
   const e0=errs.length;await p.evaluate(()=>{window.__pp.ttlHide();window.__pp.openDesigner()});await p.waitForTimeout(500);await p.evaluate(()=>window.__pp.closeDesigner());await p.waitForTimeout(200);
   ok(errs.length===e0&&!(await state()).crash,name+': then PLAYBOOK > designer > BACK draws with no error '+errs.slice(e0).join('|'));
-  await p.evaluate(()=>{const pp=window.__pp;pp.show('menu');pp.ttlShow(true)});await p.waitForTimeout(300);await p.evaluate(()=>{const b=[...document.querySelectorAll('#ttl [data-tt="qp"]')].find(x=>x.offsetParent);b&&b.click()});
-  ok(await toSnap(),name+': then HOME > QUICK GAME reaches the snap');await leave();const s2=await state();ok(s2.ttl&&!s2.g,name+': and LEAVE lands on HOME '+JSON.stringify(s2))};
+  await p.evaluate(()=>{const pp=window.__pp;pp.show('menu');pp.ttlShow(true)});await p.waitForTimeout(300);await p.evaluate(async()=>{const b=[...document.querySelectorAll('#ttl [data-tt="qp"]')].find(x=>x.offsetParent);b&&b.click();if(!window.__pp.G()){await new Promise(r=>setTimeout(r,300));const g=document.querySelector('[data-xh="go"]');if(g&&g.offsetParent!==null)g.click()}});
+  ok(await toSnap(),name+': then HOME > QUICK GAME reaches the snap');await leave();const s2=await state();ok(!s2.g&&(s2.ttl||await p.evaluate(()=>!!document.querySelector('[data-xh="go"]'))),name+': and LEAVE lands on HOME or, after the first quick game, back on the QUICK PLAY set-up (v5.47, #359) '+JSON.stringify(s2))};
  await p.evaluate(()=>{const pp=window.__pp;const d=pp.stdDraft('A',undefined,false);pp.stdNew(d,1)});
  /* 1 LEAVE a quick game from HOME */
- await p.evaluate(()=>{const pp=window.__pp;pp.show('menu');pp.ttlShow(true)});await p.waitForTimeout(300);await p.evaluate(()=>{const b=[...document.querySelectorAll('#ttl [data-tt="qp"]')].find(x=>x.offsetParent);b&&b.click()});
+ await p.evaluate(()=>{const pp=window.__pp;pp.show('menu');pp.ttlShow(true)});await p.waitForTimeout(300);await p.evaluate(async()=>{const b=[...document.querySelectorAll('#ttl [data-tt="qp"]')].find(x=>x.offsetParent);b&&b.click();if(!window.__pp.G()){await new Promise(r=>setTimeout(r,300));const g=document.querySelector('[data-xh="go"]');if(g&&g.offsetParent!==null)g.click()}});
  ok(await toSnap(),'1 a quick game from HOME reaches the snap');await leave();{const s=await state();ok(s.ttl,'1 LEAVE lands on HOME '+JSON.stringify(s))}await after('1');
  /* 2 LEAVE a league game */
  await p.evaluate(()=>{const pp=window.__pp;pp.ttlHide();pp.renderHub();pp.startGame()});ok(await toSnap(),'2 a league game reaches the snap');await leave();{const s=await state();ok(!s.ttl&&/hub/.test(s.scr),'2 LEAVE lands on the league '+JSON.stringify(s))}await after('2');
