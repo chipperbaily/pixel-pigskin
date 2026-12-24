@@ -1,7 +1,7 @@
 /* v5.43 (#344) engine NEW: the PC engine's play pack (PPNEW, loaded later) through pe.js. Exhibition only (G.eng). Missing pack or an unsupported call: that snap is
    CLASSIC (PEN.fb). penReady lines the play up before the snap. The clock moves on screen and is charged once at the whistle. clockK .7: CLASSIC plays average
    1.75 game s, pack-1 plays 2.55 real s (measured, #344). Detail: the engine guide. */
-const PEN={label:'NEW',clockK:.7,p:null,sig:'',cl:false,acts:[],el:0,c0:0,h0:false,kind:'lob',dir:0,fb:0,why:{},nd:0};
+const PEN={label:'NEW',clockK:.61,p:null,sig:'',cl:false,acts:[],el:0,c0:0,h0:false,kind:'lob',dir:0,fb:0,why:{},nd:0};   /* v5.50 (#367, Build): clockK .7 -> .61: NEW now steps at real time (no GAME SPEED), so a play lasts 2.89 s instead of about 1.75; .61 keeps a NEW play's clock cost at CLASSIC's 1.75 s (pe-new's own even value) */
 const penPack=()=>typeof PPNEW!=='undefined'&&PPNEW&&PPNEW.ver===1?PPNEW:null;
 const penOn=()=>!!(G&&G.eng==='new'&&G.exh&&!G.rk&&!G.dfo&&!G.trn&&!G.online&&!OL.on);
 let PEN_DEFS=null;const penDefs=()=>{const P=penPack();if(!P)return null;if(!PEN_DEFS)try{PEN_DEFS=new Set(P.list().defs)}catch(e){PEN_DEFS=new Set()}return PEN_DEFS};
@@ -23,7 +23,7 @@ peAdd({id:'new',
   if(!PEN.p||penSig()!==PEN.sig){const r=penPlay(su);PEN.p=r.p||null;if(!PEN.p){penFall(r.no||'?');return}}
   PEN.sig='';const e0=PEN.p.step(0,[{t:'SNAP'}]);if(e0&&e0.length&&typeof n3Ev==='function')n3Ev(e0)},   /* v5.45 (#353): the view gets each step's events (n3.js) */
  step:dt=>{if(PEN.cl||!PEN.p){PE.list.classic.step(dt);return}
-  const d=dt*gameSpeed(),a=PEN.acts;PEN.acts=[];
+  const d=dt,a=PEN.acts;PEN.acts=[];   /* v5.50 (#367, Build): NEW steps at real time; GAME SPEED (0.5-1.0, CLASSIC's tuning) made the PC engine, already at NFL speed, play at about 60%: slow motion */
   if((ctrl.dir|0)!==PEN.dir){PEN.dir=ctrl.dir|0;a.push({t:'STEER',x:PEN.dir?.6:0,y:PEN.dir*.8})}
   try{const ev=PEN.p.step(d,a);if(ev&&ev.length&&typeof n3Ev==='function')n3Ev(ev)}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:PEN.p.setup||null,t:PEN.el};PEN.p=null;penFall('pack error');return}   /* the pack broke mid-play: CLASSIC plays this snap from the snap (its play was set up and is still at t 0); the clock keeps what it showed */
   PEN.el+=d;

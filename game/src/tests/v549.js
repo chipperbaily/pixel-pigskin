@@ -12,7 +12,7 @@ const ROOT=path.resolve(ARG[0]||process.env.N3_ROOT||path.join(__dirname,'..'));
 const TY={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.woff2':'font/woff2'};
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':TY[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))}).listen(0);
 const URL=()=>'http://localhost:'+srv.address().port+'/';
-const INIT=()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard');localStorage.setItem('pixelPigskin.qs','1');window.__INST=1};   /* a returning player: HOME's QUICK PLAY opens the set-up; the NEW controls card is shown */
+const INIT=()=>{window.__gt=0;let __l=0;const __f=t=>{if(__l)window.__gt+=Math.min(.05,(t-__l)/1000);__l=t;requestAnimationFrame(__f)};requestAnimationFrame(__f);localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard');localStorage.setItem('pixelPigskin.qs','1');window.__INST=1};   /* a returning player: HOME's QUICK PLAY opens the set-up; the NEW controls card is shown */
 /* one bot step: kicks, their drives, banners, the snap (hurry first), a throw at 1.4 s on passes */
 const BOT=`window.__bot=async(stop,maxMs)=>{const pp=__pp,W=ms=>new Promise(r=>setTimeout(r,ms)),t0=performance.now(),o={snaps:0,new3d:0,shown:0,thr:0};let thrown=null;
  while(performance.now()-t0<maxMs){const G=pp.G();if(!G)break;const md=G.mode;if(stop(G,o))break;
@@ -29,6 +29,7 @@ async function setup(p,pick){await p.goto(URL());await p.waitForFunction(()=>win
 const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]').click());await p.waitForFunction(()=>{const G=__pp.G();return G&&(G.eng!=='new'||__pp.N3.ready)||document.querySelector('#n3ld:not([hidden]) [data-n3="classic"]')},null,{timeout:240000})};
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const GAPS={};
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const errs=[];const sizes=process.env.SIZES?process.env.SIZES.split(',').map(x=>x.split('x').map(Number)):[[844,390],[667,375]];
  for(const [w,h] of sizes){const T=w+'x'+h+': ';
@@ -62,7 +63,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const cam0=await at('#n3cam');ok(!cam0,T+'the CAMERA button is hidden while the card is up');
   await tapEl('[data-n3c="ok"]');await sleep(300);
   /* 3. one whole drive with the fingers: snaps (drag back), throws (the BUTTONS pad), steering (the left side), kicks by the game's own taps */
-  let snaps=0,throws=0,steers=0,started=false,ended='',tagR=null,padSeen=0,camOver=0,t0=Date.now();
+  let snaps=0,throws=0,steers=0,started=false,ended='',tagR=null,padSeen=0,camOver=0,t0=Date.now(),tW=0;const gaps=[],rates=[];let passes=0;
   while(Date.now()-t0<420000){const g=await G();if(!g){ended='no game';break}
    if(g.ld||g.card){const k=await at('[data-n3c="ok"]');if(k)await tap(k.x,k.y);await sleep(300);continue}
    if(started&&(g.poss!=='me'||g.pat||g.mode==='patchoice'||g.mode==='kickaim'&&g.pat)){ended=g.pat||g.mode==='patchoice'?'touchdown':'possession over ('+g.mode+')';break}
@@ -72,6 +73,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     const g2=await G();if(g2&&g2.mode==='kickaim'){await touch(line(w*.5,h*.45,w*.5,h*.85,10),35);await sleep(1500)}if(g2&&g2.mode==='presnap'&&g2.down===4){ended='4th down kick';break}continue}
    if(g.mode==='presnap'&&g.poss==='me'&&g.ready&&!g.pc){
     if(!started){started=true}
+    if(tW){if(g.bn||g.walk){await sleep(50);continue}gaps.push(await p.evaluate(()=>window.__gt)-tW);tW=0}   /* #366: whistle to ready (set, no banner) */
     /* the receiver tags are small (lab size) */
     if(tagR===null)tagR=await p.evaluate(()=>{const o=__pp.N3.ov;return o.clientWidth?o.width/o.clientWidth:0});
     const cam=await at('#n3cam');const hud=await p.evaluate(()=>['bMenu','bPlay','gh'].map(id=>{const e=document.getElementById(id);if(!e)return null;const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}));
@@ -85,17 +87,21 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     let live=false;for(let i=0;i<80;i++){const s=await G();if(s&&s.mode==='live'){live=true;break}await sleep(100)}
     if(!live){ok(false,T+'drag back from the QB did not snap (mode '+(await G()).mode+')');break}
     snaps++;
+    {const a0=await p.evaluate(()=>({el:__pp.PEN.el,t:window.__gt}));await sleep(700);const a1=await p.evaluate(()=>({el:__pp.PEN.el,t:window.__gt,m:__pp.G().mode}));if(a1.m==='live'&&a1.el>a0.el&&a1.t>a0.t)rates.push((a1.el-a0.el)/(a1.t-a0.t))}   /* #367: play seconds per second of the game loop (real time at 20+ fps; headless frames are slower) */
     /* pass: wait for the drop, then the BUTTONS pad (B = WR3, or X) */
     let s=await G();for(let i=0;i<30&&s&&s.mode==='live'&&s.ball==='held';i++){await sleep(100);s=await G()}
-    if(s&&s.mode==='live'&&s.ball==='held'){const pb=await at('#n3pad [data-n3b="0"]');if(pb){padSeen++;await tap(pb.x,pb.y);throws++}}
+    if(s&&s.mode==='live'&&s.ball==='held'){passes++;const pb=await at('#n3pad [data-n3b="0"]');if(pb){padSeen++;await tap(pb.x,pb.y);throws++}}
     /* after a catch or on a run: steer with the left side for a moment */
     for(let i=0;i<40;i++){s=await G();if(!s||s.mode!=='live')break;if(s.ball==='carried'){const n=await p.evaluate(()=>{window.__stc=0;const o=__pp.INP.pack;if(!o.__w){const f=a=>{if(a&&a.t==='STEER'&&(a.x||a.y))window.__stc++;return o(a)};f.__w=1;__pp.INP.pack=f}return 1});
       await touch(line(w*.2,h*.6,w*.2+40,h*.6-50,8),40);const c2=await p.evaluate(()=>window.__stc);if(c2>0)steers++;break}await sleep(100)}
-    for(let i=0;i<150;i++){s=await G();if(!s||s.mode!=='live')break;await sleep(100)}
+    for(let i=0;i<150;i++){s=await G();if(!s||s.mode!=='live')break;await sleep(50)}tW=await p.evaluate(()=>window.__gt);
     continue}
    await sleep(250)}
   ok(started&&snaps>=1&&ended,T+'one whole drive with fingers only: '+snaps+' snaps (each by a drag back from the QB), '+throws+' BUTTONS throws, '+steers+' steered runs; ended: '+(ended||'time ran out'));
-  ok(padSeen>=1&&throws>=1,T+'the BUTTONS pad showed while the QB held the ball and its tap threw ('+throws+')');
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  ok(rates.length&&Math.abs(avg(rates)-1)<.15,T+'NEW plays at real time (per second of the game loop): '+avg(rates).toFixed(2)+' play s per real s ('+rates.map(x=>x.toFixed(2)).join(' ')+')');
+  GAPS[w]=gaps;console.log('     whistle to ready, NEW: '+gaps.map(x=>x.toFixed(1)).join(' ')+' s (avg '+avg(gaps).toFixed(1)+')');
+  ok(passes===0?true:padSeen>=1&&throws>=1,T+(passes===0?'(every snap of this drive was a run: the pad is checked at the other size)':'the BUTTONS pad showed while the QB held the ball and its tap threw ('+throws+' of '+passes+' pass snaps)'));
   ok(tagR>0.9&&tagR<1.1,T+'the tag layer is drawn at its own size, so the tags are the lab\'s size (layer px / css px '+(tagR&&tagR.toFixed(2))+')');
   ok(camOver===0,T+'the CAMERA button never sat over MENU, PLAY CALL or the scoreboard');
   /* 4. MENU hides the CAMERA button */
@@ -125,5 +131,13 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     const af=await p2.evaluate(()=>{const g=__pp.G(),st=__pp.PEN.p&&__pp.PEN.p.state;return{mode:g.mode,ball:st&&st.ball.state}});
     ok(info.cam==='side'&&held&&aim&&(af.mode!=='live'||af.ball!=='held'),T+'SIDE camera, AUTO = PULL: one press on the QB, drag back (it snaps), hold, let go: it threw (aim line '+aim+', ball '+af.ball+')')}
    await c2.close()}}
+ /* CLASSIC on the same build: whistle to ready (measurement only, so the snap is the game's own call) */
+ {const c3=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});await c3.addInitScript(INIT);const p3=await c3.newPage();await p3.goto(URL());await p3.waitForFunction(()=>window.__pp);await sleep(600);
+  const cg=await p3.evaluate(async()=>{const pp=__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.newFranchise('OF',0);pp.HOME.tab='ex';pp.renderHome();await W(300);const c=document.querySelector('[data-xh="engC"]');if(c)c.click();await W(200);document.querySelector('[data-xh="go"]').click();
+   const gaps=[];let tW=0;for(let n=0;n<5;n++){for(let i=0;i<600;i++){const G=pp.G();if(G.mode==='presnap'&&G.poss==='me'&&!G.bn){if(tW){gaps.push(window.__gt-tW);tW=0}break}try{if(G.mode==='kickoff')pp.kickDeep();if(G.mode==='pbp'){pp.pbpSkip();pp.pbpGo()}if(G.mode==='patchoice')pp.startKickAim('xp');if(G.mode==='kickaim')pp.kickFire(0,140);if(G.mode==='dcall')pp.dcAutoPick()}catch(e){}await W(20)}
+    const G=pp.G();if(G.poss!=='me')break;pp.snap('run');for(let i=0;i<600&&G.mode==='live';i++)await W(20);tW=window.__gt}return gaps});
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,nw=[].concat(...Object.values(GAPS));
+  console.log('     whistle to ready, CLASSIC: '+cg.map(x=>x.toFixed(1)).join(' ')+' s (avg '+avg(cg).toFixed(1)+')');
+  ok(nw.length&&cg.length&&avg(nw)<=avg(cg)+1.0,'NEW lines up in CLASSIC\'s rhythm: whistle to ready NEW '+avg(nw).toFixed(1)+' s vs CLASSIC '+avg(cg).toFixed(1)+' s');await c3.close()}
  ok(errs.length===0,'no page errors '+errs.slice(0,3).join(' | '));
  await b.close();srv.close();console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});

@@ -112,6 +112,9 @@ function n3Frame(){try{
  n3Vis(true);const v=N3.v,sz=N3.cv.clientWidth+'x'+N3.cv.clientHeight;if(sz!==N3.sz){N3.sz=sz;try{v.resize()}catch(e){}}
  {const o=N3.ov,w=Math.round(o.clientWidth),h=Math.round(o.clientHeight);if(w>0&&h>0&&(o.width!==w||o.height!==h)){o.width=w;o.height=h}}   /* v5.49 (#364): the tag layer is drawn in its box's own px (it stayed 300x150 and was stretched: the 'huge' tags) */
  if(st.phase==='live'&&PEN.p&&PEN.p.state===st&&md==='live')n3Input(st);else{N3.q=[];N3.aim=null}
+ /* v5.50 (#366): between plays NEW keeps CLASSIC's rhythm: when the next play is lined up, the men go straight to their spots (no walk-back huddle, no tap); the result banner and the play call keep their time */
+ if(st.phase==='pre'&&st!==N3.preSt){N3.preSt=st;N3.preT=performance.now()}
+ if(st.phase==='pre'&&N3.preSt===st&&performance.now()-N3.preT<1500)try{if(v.walking())v.hurry()}catch(e){}
  v.show(st,N3.evs,n3Marks(st));v.draw();return true}catch(e){N3.err=String(e&&e.message||e);try{n3Broken(e)}catch(x){}return false}}
 function n3Qb(st){const q=st.qb,id=q&&typeof q==='object'?q.id:q;return st.players.find(p=>p.id===id)||st.players.find(p=>p.pos==='QB'&&p.side==='off')}
 function n3Marks(st){const m={fdX:G&&G.fd!=null&&!G.pat?G.fd+10:null,showRoutes:st.phase==='pre',glyphs:n3Touch()&&n3Pass()==='BUTTONS'?N3_GLY.slice():N3.inp&&N3.inp.glyphs?N3.inp.glyphs():['1','2','3','4','5']};if(N3.hold)m.holding=N3.hold;
