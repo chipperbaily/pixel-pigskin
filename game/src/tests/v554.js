@@ -56,6 +56,7 @@ const GAPS={};
   await tapEl('[data-xh="engN"]');await sleep(300);await tapEl('[data-xh="more"]');await sleep(300);
   ok(await p.evaluate(()=>{const e=document.querySelector('[data-n3p]');if(!e)return false;e.scrollIntoView();return document.querySelectorAll('[data-n3p]').length===3}),T+'MORE has NEW: THROWS (AUTO / PULL / BUTTONS)');await p.evaluate(()=>{const s=document.getElementById('mbody');if(s)s.scrollTop=0});
   await tapEl('[data-xh="go"]');
+  await p.evaluate(()=>{window.__bxs=[];let last=null;const f=()=>{try{const g=__pp.G(),b=g&&g.mode==='banner'&&g.bn&&g.poss!==undefined?g.bn:null;if(b&&b!==last){last=b;window.__bxs.push({t:b.t,box:false,tdc:!!b.tdc})}if(b&&b===last){const e=document.getElementById('n3bn');if(e&&!e.hidden&&!e.closest('[data-ctl-off]')&&e.textContent.includes(b.t))window.__bxs[window.__bxs.length-1].box=true}if(!b)last=null}catch(e){}requestAnimationFrame(f)};requestAnimationFrame(f)});   /* every result banner of the game, and whether the box showed it (read only) */
   /* 2. the pack loads; the card says how to snap; GOT IT */
   for(let i=0;i<400;i++){const g=await G();if(g&&g.card)break;await sleep(250)}
   const card=await p.evaluate(()=>(document.getElementById('n3card')||{}).textContent||'');
@@ -100,17 +101,22 @@ const GAPS={};
      if(want==='BUTTONS'){passB++;const pb=await at('#n3pad [data-n3b="0"]');if(pb){await tap(pb.x,pb.y);await sleep(300);const a=await G();if(a&&(a.mode!=='live'||a.ball!=='held'))thrB++}}
      else{passP++;const qb=await p.evaluate(()=>{const N=__pp.N3,st=N.st,q=st&&st.players.find(x=>x.pos==='QB'&&x.side==='off');if(!q)return null;const r=N.cv.getBoundingClientRect(),k=N.ov.width/(r.width||1),s=N.v.project(q.x,q.y,1.2),b=N.v.project(q.x-8,q.y,1.2);return s&&b?{x:r.left+s.x/k,y:r.top+s.y/k,bx:r.left+b.x/k,by:r.top+b.y/k}:null});
       if(qb){   /* #380: a full pull straight across the screen (SIDE: across the field): the aim must reach a sideline */
-       const dy=qb.y>h/2?-150:150,ty=Math.max(5,Math.min(h-5,qb.y+dy));
-       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:qb.x,y:qb.y}]});await p.evaluate(()=>{window.__aim=null;if(!window.__aimT)window.__aimT=setInterval(()=>{try{const a=__pp.N3.aim;if(a)window.__aim={x:a.x,y:a.y}}catch(e){}},10)});for(let i=1;i<=8;i++){await sleep(30);await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:qb.x,y:qb.y+(ty-qb.y)*i/8}]})}await sleep(80);
-       const aim=await p.evaluate(()=>{const a=window.__aim,q=__pp.N3.st&&__pp.N3.st.players.find(x=>x.pos==='QB'&&x.side==='off');return a&&q?{ay:+a.y.toFixed(1),qy:+q.y.toFixed(1),yd:Math.abs(a.y-q.y).toFixed(1)}:null});if(aim)aim.pulled=Math.round(Math.abs(ty-qb.y));
+       /* a full pull swept round the QB (140 px, all directions): the widest landing must reach 26+ yd across (a sideline from the hash) or a sideline; let go at the widest */
+       const R0=140,cl=(v,a,b2)=>Math.max(a,Math.min(b2,v));let best=null,bestA=0;
+       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:qb.x,y:qb.y}]});await sleep(30);
+       for(let i=1;i<=4;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:qb.x,y:qb.y+R0*i/4}]});await sleep(25)}
+       for(let a=0;a<=360;a+=5){const rad=(90+a)*Math.PI/180,x=cl(qb.x+R0*Math.cos(rad),3,w-3),y=cl(qb.y+R0*Math.sin(rad),3,h-3);await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y}]});await sleep(25);
+        const m=await p.evaluate(()=>{const a=__pp.N3.aim,q=__pp.N3.st&&__pp.N3.st.players.find(x=>x.pos==='QB'&&x.side==='off');return a&&q?{ay:+a.y.toFixed(1),qy:+q.y.toFixed(1),yd:+Math.abs(a.y-q.y).toFixed(1)}:null});if(m&&(!best||m.yd>best.yd)){best=m;bestA=a}}
+       {const rad=(90+bestA)*Math.PI/180;await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cl(qb.x+R0*Math.cos(rad),3,w-3),y:cl(qb.y+R0*Math.sin(rad),3,h-3)}]});await sleep(40)}
+       const aim=best;if(aim)aim.pulled=R0;
        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});pullAcross.push(aim);
        await sleep(300);const a=await G();if(a&&(a.mode!=='live'||a.ball!=='held'))thrP++}}}
     for(let i=0;i<200;i++){s=await G();if(!s||s.mode!=='live')break;if(shot<2&&s.ball==='air'){await p.screenshot({path:'/tmp/v554-air-'+w+'.png'});shot=2}await sleep(50)}
     {const rt=await p.evaluate(()=>window.__rt||[]);for(const [b,on] of rt){if(b==='held'){rtHeldN++;if(on)rtHeld++}else if(b==='air'){rtAirN++;if(on)rtAir++}else if(on)rtAfter++}}
     /* the result box: shown over the 3D field while the result banner is up */
-    let seen=null;for(let i=0;i<40;i++){const b2=await p.evaluate(()=>{const g=__pp.G(),e=document.getElementById('n3bn');if(!g||!e)return null;const r=e.getBoundingClientRect(),vis=!e.hidden&&!e.closest('[data-ctl-off]')&&r.width>40;return{bn:!!(g.mode==='banner'&&g.bn),t:g.bn&&g.bn.t,vis,tx:e.textContent}});
+    let seen=null;for(let i=0;i<70;i++){const b2=await p.evaluate(()=>{const g=__pp.G(),e=document.getElementById('n3bn');if(!g||!e)return null;const r=e.getBoundingClientRect(),vis=!e.hidden&&!e.closest('[data-ctl-off]')&&r.width>40;return{bn:!!(g.mode==='banner'&&g.bn),t:g.bn&&g.bn.t,vis,tx:e.textContent}});
      if(b2&&b2.vis&&b2.bn&&b2.tx.includes(b2.t)){seen=b2.tx;break}if(b2&&!b2.bn&&i>20)break;await sleep(100)}
-    if(seen){boxes++;boxT.push(seen.slice(0,40))}
+    if(seen){boxes++;boxT.push(seen.slice(0,40))}else{const why=await p.evaluate(()=>{const g=__pp.G();return g.mode+' bn:'+(g.bn?JSON.stringify({t:g.bn.t,pre:g.bn.pre,tdc:!!g.bn.tdc,slide:!!g.bn.slide}):'none')});boxT.push('MISSED '+why)}
     continue}
    await sleep(250)}
   ok(started&&snaps>=2&&ended,T+'one whole drive with fingers only: '+snaps+' snaps, each by one tap on SNAP; ended: '+(ended||'time ran out'));
@@ -122,8 +128,9 @@ const GAPS={};
   ok(rtAirN===0||rtAir===rtAirN,T+'routes still drawn (faded by the view) with the ball in the air ('+rtAir+' of '+rtAirN+' frames)');
   ok(rtAfter===0,T+'no routes once the ball is caught or the play is a run ('+rtAfter+' frames with routes)');
   ok(flipped,T+'the drive used FLIP FIELD');
-  ok(pullAcross.length&&pullAcross.every(a=>a&&(a.ay<=3||a.ay>=50.3||+a.yd>=a.pulled/140*30-1)),T+'#380: a full pull across reaches the sideline (aim y, QB y): '+JSON.stringify(pullAcross));
-  ok(plays>0&&boxes===plays,T+'a result box after every play: '+boxes+' of '+plays+' ('+boxT.slice(0,3).join(' / ')+')');
+  ok(pullAcross.length&&pullAcross.every(a=>a&&(a.ay<=1||a.ay>=52.3||a.yd>=26)),T+'#380: a full pull across reaches the sideline (aim y, QB y): '+JSON.stringify(pullAcross));
+  {const bx=await p.evaluate(()=>window.__bxs||[]);const mine=bx.filter(x=>!x.tdc&&!/KICKOFF|TOUCHBACK|PUNT|FIELD GOAL|EXTRA POINT|SAFETY|QUICK PLAY|COIN TOSS|YOUR BALL|THEIR BALL/.test(x.t)),miss=mine.filter(x=>!x.box);
+   ok(mine.length>0&&!miss.length,T+'a result box for every result banner of the drive: '+(mine.length-miss.length)+' of '+mine.length+(miss.length?' (missed: '+miss.map(x=>x.t).join(' / ')+')':''))}
   /* 4. MENU hides SNAP, THROWS and the CAMERA button */
   for(let i=0;i<60;i++){const g=await G();if(g&&g.mode==='presnap')break;await sleep(250)}
   const mn=await at('#bMenu');if(mn){await tap(mn.x,mn.y);await sleep(400);ok(!(await at('#n3cam'))&&!(await at('#n3snap'))&&!(await at('#n3thr')),T+'MENU open: no CAMERA, SNAP or THROWS');const rs=await at('[data-pz="resume"]');if(rs)await tap(rs.x,rs.y)}

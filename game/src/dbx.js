@@ -9,7 +9,7 @@
    then the box shows the new down. Full-width banners stay for touchdowns, turnovers, kicks and the ends of quarters.
    CASUAL only (STY_TABLE downBox / resultSlide); STANDARD and COACH are unchanged. The corner down label (#ghdd) goes while the box shows. */
 const DBX={el:null,res:null,tmw:null,hold:0,frozen:'',lastHtml:'',x:-1};
-function dbxRoom(kb){try{return styShows('downBox')?Math.round(30*kb):0}catch(e){return 0}}
+function dbxRoom(kb){try{return styShows('downBox')&&!(typeof n3Game==='function'&&n3Game())?Math.round(30*kb):0}catch(e){return 0}}   /* v5.54 (#386): a NEW game puts the DOWN BOX in the top bar (css-later.css #app.n3on #dbox), so no band of its own */
 const dbxRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const dbxMS=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const dbxHalfLeft=()=>G.ot||G.half?G.clock:Math.max(0,G.clock-G.qLen*2);   /* seconds left in this half */
@@ -34,6 +34,7 @@ function dbxTick(){runBtnTick();try{
  e.hidden=false;const now=performance.now(),c=dbxHtml(),key=c.cls+'|'+c.h;
  if(now<DBX.hold){if(e.dataset.k!==DBX.frozen){e.dataset.k=DBX.frozen;const[f0,f1]=DBX.frozen.split('||');e.className=f0;e.innerHTML=f1}}
  else{if(e.dataset.k!==key){const was=e.dataset.k;e.dataset.k=key;e.className=c.cls+(was&&DBX.hold&&now-DBX.hold<600?' new':'');e.innerHTML=c.h}DBX.lastHtml=c.cls+'||'+c.h}
+ if(document.getElementById('app').classList.contains('n3on')){if(DBX.x!==null){DBX.x=null;e.style.left=''}dbxTmw();return}   /* v5.54 (#386): NEW: in the top bar, not at the line on the 2D field */
  const X=dbxScreenX(G.los),w=e.offsetWidth||160,L=Math.round(Math.max(4,Math.min(innerWidth-w-4,X-w/2)));
  if(DBX.x!==L){DBX.x=L;e.style.left=L+'px';e.style.setProperty('--px',Math.round(X-L)+'px')}
  dbxTmw()}catch(x){}}

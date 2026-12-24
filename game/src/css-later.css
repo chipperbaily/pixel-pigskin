@@ -845,3 +845,13 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #n3flip.sel{outline:2px solid var(--c-n3bnk)}
 #n3flip[hidden]{display:none!important}
 #n3bn{z-index:8;-webkit-transform:translateX(-50%) translateZ(0);transform:translateX(-50%) translateZ(0)}
+/* v5.54 (#386, owner's iPhone): a NEW game uses the screen: one slim top row (the DOWN BOX sits in the bar's right half, no band of its own; the clock is already in the scoreboard),
+   the 3D field from under the bar to the bottom, and the field, its tags and every button inside the notch and side safe areas */
+#app.n3on #dbox{top:calc(var(--pt,0px) + 2px);height:calc(var(--bh) - var(--pt,0px) - 4px);left:auto!important;right:calc(var(--pr,0px) + 8px);padding:0 8px;gap:8px;font-size:12px;box-shadow:none}
+#app.n3on #dbox::after{display:none}#app.n3on #dbox .dbd{font-size:15px}#app.n3on #dbox .dbc{display:none}#app.n3on #dbox .dbl{font-size:11px}
+#app.n3on .n3c{top:var(--bh);height:calc(100% - var(--bh));left:max(var(--fm,0px),var(--pl,0px));width:calc(100% - max(var(--fm,0px),var(--pl,0px)) - max(var(--fm,0px),var(--pr,0px)))}
+#app.n3on #n3cam,#app.n3on #n3thr,#app.n3on #n3flip{right:calc(max(var(--fm,0px),var(--pr,0px)) + 10px)}
+#app.n3on #n3cam{top:calc(var(--bh) + 8px)}#app.n3on #n3thr{top:calc(var(--bh) + 60px)}#app.n3on #n3flip{top:calc(var(--bh) + 112px)}
+#app.n3on #n3pad{right:calc(max(var(--fm,0px),var(--pr,0px)) + 14px)}
+#app.n3on #n3bn{top:calc(var(--bh) + 22%)}
+#app.n3on #c,#app.n3on #cbg,#app.n3on #cfg,#app.n3on #ctp{visibility:hidden}   /* the 2D field doesn't show beside the 3D one (under the notch) */
