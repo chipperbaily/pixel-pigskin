@@ -21,9 +21,9 @@ const n3Touch=()=>{try{return matchMedia('(pointer: coarse)').matches||navigator
 function n3Pick(){try{return n3CanOffer()&&localStorage.getItem(N3.key)==='new'?'new':'classic'}catch(e){return'classic'}}
 function n3SetPick(v){try{localStorage.setItem(N3.key,v==='new'?'new':'classic')}catch(e){}}
 /* the choice on the QUICK PLAY set-up (xh.js) */
-function n3ChoiceHtml(){if(!n3CanOffer())return'';const n=n3Pick()==='new';
- return`<div class="row n3ch" role="group" aria-label="How to play"><button class="btn xs ${n?'alt':'sel'}" data-xh="engC" aria-pressed="${!n}">CLASSIC</button><button class="btn xs ${n?'sel':'alt'}" data-xh="engN" aria-pressed="${n}">${N3.label}</button></div>
- <div class="sm exl n3chl">CLASSIC: the game as you know it. ${N3.label}: the computer's new play engine on a 3D field (a ${N3.dl} download the first time).</div>`}
+function n3ChoiceHtml(text=true,btns=true){if(!n3CanOffer())return'';const n=n3Pick()==='new';   /* v5.49 (#364): the two buttons sit in the bottom bar beside KICK OFF (always on screen); the line stays above it */
+ return`${btns?`<div class="row n3ch" role="group" aria-label="How to play"><button class="btn xs ${n?'alt':'sel'}" data-xh="engC" aria-pressed="${!n}">CLASSIC</button><button class="btn xs ${n?'sel':'alt'}" data-xh="engN" aria-pressed="${n}">${N3.label}</button></div>`:''}${text?`
+ <div class="sm exl n3chl">CLASSIC: the game as you know it. ${N3.label}: the computer's new play engine on a 3D field (a ${N3.dl} download the first time).</div>`:''}`}
 /* ---------- loading the pack ---------- */
 const n3Http=()=>/^https?:$/.test(location.protocol);
 function n3LdShow(t,p,err){let e=$('n3ld');if(!e){e=document.createElement('div');e.id='n3ld';e.setAttribute('role','dialog');e.setAttribute('aria-label','Loading');document.body.appendChild(e);
@@ -72,7 +72,9 @@ function n3Load(go){if(N3.ok&&n3PackOk()){go(false);return}if(N3.busy)return;N3.
 function n3Els(){if(N3.cv&&N3.cv.isConnected)return;const c=$('c'),p=c.parentNode;
  const a=document.createElement('canvas');a.id='n3gl';a.className='n3c';const o=document.createElement('canvas');o.id='n3ov';o.className='n3c n3ov';o.setAttribute('aria-hidden','true');
  const b=document.createElement('button');b.type='button';b.id='n3cam';b.className='btn xs alt';b.textContent='CAMERA';b.addEventListener('click',e=>{e.stopPropagation();n3Cam()});
- const ct=$('ctp')||c;ct.after(a,o,b);a.hidden=o.hidden=b.hidden=true;N3.cv=a;N3.ov=o;
+ const pd=document.createElement('div');pd.id='n3pad';pd.setAttribute('role','group');pd.setAttribute('aria-label','Throw buttons');
+ pd.innerHTML=N3_GLY.map((g,i)=>`<button type="button" class="n3pb n3p${g}" data-n3b="${i}" aria-label="Throw to ${['WR1','WR2','WR3','TE','RB'][i]}">${g}</button>`).join('');
+ const ct=$('ctp')||c;ct.after(a,o,b,pd);a.hidden=o.hidden=b.hidden=true;N3.cv=a;N3.ov=o;
  a.addEventListener('pointerdown',n3Down);a.addEventListener('contextmenu',e=>e.preventDefault())}
 function n3Teams(){const me=myC()||COLORS[0],oc=G.oc||(G.opp&&G.opp.col)||COLORS[1],nm=S.lg&&S.lg.teams[S.lg.me]?S.lg.teams[S.lg.me].name:S.name;
  return{off:{nm:String(nm||'HOME').toUpperCase(),lk:{c:me.c,d:me.d}},def:{nm:String(G.opp&&G.opp.name||'THEM').toUpperCase(),lk:{c:oc.c,d:oc.d}}}}
@@ -84,14 +86,15 @@ function n3Begin(){n3Drop();N3.g=G;N3.ready=false;n3Els();try{N3.cam=localStorag
  v.prepare(p=>{if(N3.g===g)n3LdShow('Getting the players ready...',p)}).then(()=>{if(N3.g!==g||N3.v!==v)return;N3.ready=true;n3LdHide();n3Card()},e=>{if(N3.g===g)n3Broken(e)})}
 /* no 3D after all (no WebGL, an error): this game goes on as CLASSIC, said in one line */
 function n3Broken(e){N3.after=null;N3.err=String(e&&e.message||e);N3.fails++;try{if(G&&G.eng==='new')G.eng=null}catch(x){}n3Drop();n3LdShow(`The 3D field could not start (${N3.err}). This game goes on as CLASSIC.`,0,true)}
-function n3Drop(){const v=N3.v;N3.v=null;N3.ready=false;N3.st=null;N3.evs=[];N3.g=null;N3.keys.clear();N3.q=[];N3.ptr=null;N3.aim=null;N3.tdir=null;
- if(v)try{v.dispose()}catch(e){}for(const id of['n3gl','n3ov','n3cam']){const e=$(id);if(e)e.remove()}N3.cv=N3.ov=null}
+function n3Drop(){const v=N3.v;N3.v=null;N3.ready=false;N3.st=null;N3.evs=[];N3.g=null;N3.keys.clear();N3.q=[];N3.ptr=null;N3.aim=null;N3.tdir=null;N3.hold=null;
+ if(v)try{v.dispose()}catch(e){}for(const id of['n3gl','n3ov','n3cam','n3pad']){const e=$(id);if(e)e.remove()}N3.cv=N3.ov=null}
 function n3Vis(on){for(const id of['n3gl','n3ov','n3cam']){const e=$(id);if(e&&e.hidden===on)e.hidden=!on}if(on){const b=$('n3cam');if(b)b.textContent='CAMERA: '+(N3.cam==='side'?'SIDE':'BEHIND')}}
 function n3Cam(){N3.cam=N3.cam==='side'?'behind':'side';try{localStorage.setItem(N3.camKey,N3.cam)}catch(e){}try{if(N3.v)N3.v.camera(N3.cam)}catch(e){}n3Vis(!!(N3.cv&&!N3.cv.hidden))}
 /* the first NEW game: one card with the controls */
 function n3Card(){try{if(localStorage.getItem(N3.cardKey))return;localStorage.setItem(N3.cardKey,'1')}catch(e){return}let e=$('n3card');if(e)e.remove();e=document.createElement('div');e.id='n3card';e.setAttribute('role','dialog');e.setAttribute('aria-label',N3.label+' controls');
- e.innerHTML=n3Touch()?`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Throw:</b> tap a receiver's tag to throw to him · drag from anywhere to aim a lob where you let go.</p>
- <p><b>Run:</b> once the ball is caught or handed off, hold a finger and drag the way the runner should go · a quick tap jukes.</p><p>Before the snap, call plays as always. CAMERA: behind the QB or from the side. Kicks use the 2D field.</p><div class="row"><button class="btn" data-n3c="ok">GOT IT</button></div></div>`:`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Keyboard:</b> 1-5 throw to that receiver (Shift = lob) · arrows or WASD move the QB, then steer the runner · Space or J juke.</p>
+ e.innerHTML=n3Touch()?`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Snap:</b> drag back from the QB and let go, as in CLASSIC (a run: tap RUN).</p>
+ <p><b>Throw:</b> ${n3Pass()==='PULL'?'PULL: press on the QB or the right side and drag away from where the ball should go; let go to throw (short = bullet, far = lob).':'BUTTONS: tap a letter button (X Y B A RB) for a bullet, hold it for a lob; the tags show the same letters.'} You can also tap a receiver's tag.</p>
+ <p><b>Move and run:</b> drag on the left side to move the QB and steer the runner · tap the right side to juke.</p><p>THROWS in SETTINGS: AUTO (PULL with the SIDE camera, BUTTONS with BEHIND), PULL or BUTTONS. Kicks use the 2D field.</p><div class="row"><button class="btn" data-n3c="ok">GOT IT</button></div></div>`:`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Keyboard:</b> 1-5 throw to that receiver (Shift = lob) · arrows or WASD move the QB, then steer the runner · Space or J juke.</p>
  <p><b>Mouse:</b> click a receiver's tag to throw to him · drag to aim a lob where you let go.</p><p><b>Controller:</b> hold a receiver's button to lock on, LT + left stick adjusts, let go to throw (RT = lob) · left stick moves and steers · A jukes on a run.</p>
  <p>Before the snap, call plays as always. V or CAMERA: behind the QB or from the side. Kicks use the 2D field.</p><div class="row"><button class="btn" data-n3c="ok">GOT IT</button></div></div>`;
  e.addEventListener('click',x=>{if(x.target.closest&&x.target.closest('[data-n3c]'))e.remove()});document.body.appendChild(e)}
@@ -107,10 +110,11 @@ function n3Frame(){try{
  if(PEN.p&&PEN.p.state!==N3.st){N3.st=PEN.p.state;N3.evs=[]}
  const st=N3.st;if(!st){n3Vis(false);return false}
  n3Vis(true);const v=N3.v,sz=N3.cv.clientWidth+'x'+N3.cv.clientHeight;if(sz!==N3.sz){N3.sz=sz;try{v.resize()}catch(e){}}
+ {const o=N3.ov,w=Math.round(o.clientWidth),h=Math.round(o.clientHeight);if(w>0&&h>0&&(o.width!==w||o.height!==h)){o.width=w;o.height=h}}   /* v5.49 (#364): the tag layer is drawn in its box's own px (it stayed 300x150 and was stretched: the 'huge' tags) */
  if(st.phase==='live'&&PEN.p&&PEN.p.state===st&&md==='live')n3Input(st);else{N3.q=[];N3.aim=null}
  v.show(st,N3.evs,n3Marks(st));v.draw();return true}catch(e){N3.err=String(e&&e.message||e);try{n3Broken(e)}catch(x){}return false}}
 function n3Qb(st){const q=st.qb,id=q&&typeof q==='object'?q.id:q;return st.players.find(p=>p.id===id)||st.players.find(p=>p.pos==='QB'&&p.side==='off')}
-function n3Marks(st){const m={fdX:G&&G.fd!=null&&!G.pat?G.fd+10:null,showRoutes:st.phase==='pre',glyphs:N3.inp&&N3.inp.glyphs?N3.inp.glyphs():['1','2','3','4','5']};
+function n3Marks(st){const m={fdX:G&&G.fd!=null&&!G.pat?G.fd+10:null,showRoutes:st.phase==='pre',glyphs:n3Touch()&&n3Pass()==='BUTTONS'?N3_GLY.slice():N3.inp&&N3.inp.glyphs?N3.inp.glyphs():['1','2','3','4','5']};if(N3.hold)m.holding=N3.hold;
  if(N3.aim){const q=n3Qb(st);m.aim={from:q?{x:q.x,y:q.y}:N3.aim,to:N3.aim,rings:[{x:N3.aim.x,y:N3.aim.y,r:1.6,active:true}]}}return m}
 /* ---------- the controls in a NEW live play ---------- */
 const n3Live=()=>!!(n3Game()&&N3.v&&N3.ready&&G.mode==='live'&&PEN.p&&!PEN.cl&&N3.st&&N3.st.phase==='live');
@@ -120,7 +124,7 @@ function n3Input(st){const qbB=st.ball&&st.ball.state==='held',qb=n3Qb(st),run=!
  if(N3.inp)try{const o=N3.inp.poll({phase:'live',settings:N3_SET,now:performance.now()/1000,dt:ANIM_DT||1/60,world:Object.assign({los:st.los},PEN.p.sim.info),run,qbBall:qbB,aimDir:(x,y)=>N3.v.aimDir(x,y)});
   pad=!!(N3.inp.mode&&N3.inp.mode()==='pad');
   for(const a of o.actions){if(a.t==='SNAP'||a.t==='HOT')continue;if(!pad&&(a.t==='QBMOVE'||a.t==='STEER'))continue;acts.push(a)}}catch(e){}
- if(!pad||N3.keys.size||N3.tdir){let kx=0,ky=0;for(const k of N3.keys){const d=N3_DIR[k];if(d){kx+=d[0];ky+=d[1]}}const f=kx||ky?N3.v.aimDir(kx,ky):N3.tdir&&(run||!qbB)?N3.tdir:{x:0,y:0};
+ if(!pad||N3.keys.size||N3.tdir){let kx=0,ky=0;for(const k of N3.keys){const d=N3_DIR[k];if(d){kx+=d[0];ky+=d[1]}}const f=kx||ky?N3.v.aimDir(kx,ky):N3.tdir?N3.tdir:{x:0,y:0};
   if(run||!qbB)acts.push({t:'STEER',x:f.x,y:f.y});else acts.push({t:'QBMOVE',x:f.x,y:f.y})}
  for(const a of acts)INP.pack(a)}
 /* keys in a NEW live play are the pack's, before the game's own handlers (registered here, ahead of qsui.js / p4-loop.js); V turns the camera any time in a NEW game */
@@ -139,14 +143,14 @@ addEventListener('blur',()=>{N3.keys.clear()});
 /* the mouse on the 3D field: a click on a receiver's tag throws to him; a drag aims a lob where it is let go (PULL) */
 /* v5.48 (#360) TOUCH (and the mouse too): with the QB holding the ball, a tap on a tag throws and a drag aims a lob (as before); once the ball is run or caught,
    a finger held and dragged steers the runner toward where it moved (STEER, as the arrows), and a quick tap jukes */
-function n3Down(e){if(!n3Live()||e.button!==0)return;e.preventDefault();e.stopPropagation();const st=N3.st,held=!!(st&&st.ball&&st.ball.state==='held');
+function n3Down(e){if(e.pointerType==='touch'){n3TDown(e);return}if(!n3Live()||e.button!==0)return;e.preventDefault();e.stopPropagation();const st=N3.st,held=!!(st&&st.ball&&st.ball.state==='held');
  N3.ptr={x:e.clientX,y:e.clientY,id:e.pointerId,run:!held,t0:performance.now(),mv:false};try{N3.cv.setPointerCapture(e.pointerId)}catch(x){}}
 function n3AimAt(e){const P=N3.ptr,st=N3.st;if(!P||!st)return null;const dx=e.clientX-P.x,dy=e.clientY-P.y,L=Math.hypot(dx,dy);if(L<10)return null;const qb=n3Qb(st);if(!qb)return null;
  const d=N3.v.aimDir(dx/L,dy/L),yd=clamp(L*.09,4,55);return{x:qb.x+d.x*yd,y:qb.y+d.y*yd}}
-addEventListener('pointermove',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id)return;e.stopPropagation();
+addEventListener('pointermove',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id)return;e.stopPropagation();if(P.touch){n3TMove(e,P);return}
  if(P.run){const dx=e.clientX-P.x,dy=e.clientY-P.y,L=Math.hypot(dx,dy);if(L>14){P.mv=true;try{N3.tdir=N3.v.aimDir(dx/L,dy/L)}catch(x){}}return}
  N3.aim=n3AimAt(e)},true);
-addEventListener('pointerup',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id)return;e.stopPropagation();
+addEventListener('pointerup',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id)return;e.stopPropagation();if(P.touch){n3TUp(e,P);return}
  if(P.run){N3.ptr=null;N3.tdir=null;if(!P.mv&&performance.now()-P.t0<300&&n3Live())N3.q.push({t:'JUKE'});return}
  const to=n3AimAt(e);N3.ptr=null;N3.aim=null;if(!n3Live())return;const st=N3.st;
  if(to){N3.q.push({t:'THROW_AT',x:to.x,y:to.y,kind:'lob'});return}
@@ -154,6 +158,57 @@ addEventListener('pointerup',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id)return
  try{const r=N3.cv.getBoundingClientRect(),k=N3.ov.width/(r.width||1),mx=(e.clientX-r.left)*k,my=(e.clientY-r.top)*k,T=st.targets||[];let best=-1,bd=60*k;
   T.forEach((id,i)=>{const p=st.players.find(q=>q.id===(id&&id.id||id));if(!p)return;const s=N3.v.project(p.x,p.y,2.2);if(!s||s.hide)return;const d=Math.hypot(s.x-mx,s.y-my);if(d<bd){bd=d;best=i}});
   if(best>=0)N3.q.push({t:'THROW',target:best,kind:'bullet'})}catch(x){}},true);
-addEventListener('pointercancel',e=>{if(N3.ptr&&e.pointerId===N3.ptr.id){N3.ptr=null;N3.aim=null;N3.tdir=null}},true);
+addEventListener('pointercancel',e=>{if(N3.ptr&&e.pointerId===N3.ptr.id){N3.ptr=null;N3.aim=null;N3.tdir=null;N3.hold=null}},true);
 /* a snap press while the men walk in: straight to their spots first (the lab's rule) */
 {const s0=snap;snap=function(t){try{if(n3Game()&&N3.v&&N3.ready&&N3.v.walking()){N3.v.hurry();return}}catch(e){}return s0.apply(this,arguments)}}
+
+/* ---------- v5.49 (#364) TOUCH: the lab's phone controls (claude/pixel-pigskin-prompt-3d-phone-pass.md, lab v1.11-v1.17), carried over as they are there.
+   SNAP: before the snap, drag back (away from the end zone you attack) and let go, as in CLASSIC; with PULL the same drag goes on into the throw.
+   THROWS (SETTINGS > THROWS, setGet('n3pass')): AUTO = PULL with the SIDE camera, BUTTONS with BEHIND (it follows the camera); or PULL, or BUTTONS.
+   PULL: press on the QB (70 px) or the right 40% and drag away from the target; 140 px = 40 yd downfield / 17.6 across, at most 6 yd back, under 14 px nothing,
+   landing within 15 yd = bullet, beyond = lob. BUTTONS: the pad's diamond at the bottom right while the QB holds the ball (X Y B A, RB above = WR1 WR2 WR3 TE RB),
+   tap = bullet, hold 0.25 s = lob; the tags show the same letters. Any mode: a tap on a tag = bullet, held = lob. The left 60%: a stick (QB move, then steer);
+   the right 40% after the throw or on a run: a tap = juke. ---------- */
+const N3_GLY=['X','Y','B','A','RB'],N3_TK={pull:140,min:14,down:40,across:17.6,back:6,bullet:15,qbR:70,left:.6,tap:300,hold:250,snap:30,tag:36};
+const n3PassSet=()=>{try{return setGet('n3pass')||'AUTO'}catch(e){return'AUTO'}};
+const n3Pass=()=>{const v=n3PassSet();return v==='AUTO'?(N3.cam==='side'?'PULL':'BUTTONS'):v};
+const n3Pre=()=>!!(n3Game()&&N3.v&&N3.ready&&G&&G.mode==='presnap'&&G.poss==='me'&&!G.pat&&N3.cv&&!N3.cv.hidden&&!(typeof PC!=='undefined'&&PC.on));
+function n3Scr(x,y,z){try{const r=N3.cv.getBoundingClientRect(),k=N3.ov.width/(r.width||1),s=N3.v.project(x,y,z||0);if(!s||s.hide)return null;return{x:r.left+s.x/k,y:r.top+s.y/k}}catch(e){return null}}
+function n3TagAt(cx,cy){const st=N3.st;if(!st)return-1;const T=st.targets||[];let best=-1,bd=N3_TK.tag;
+ T.forEach((id,i)=>{const p=st.players.find(q=>q.id===(id&&id.id||id));if(!p)return;const s=n3Scr(p.x,p.y,2.2);if(!s)return;const d=Math.hypot(s.x-cx,s.y-cy);if(d<bd){bd=d;best=i}});return best}
+function n3Land(P,cx,cy){const st=N3.st,q=st&&n3Qb(st);if(!q)return null;const dx=P.x-cx,dy=P.y-cy,L=Math.hypot(dx,dy);if(L<N3_TK.min)return null;
+ const f=N3.v.aimDir(dx/L,dy/L),k=Math.min(L,N3_TK.pull)/N3_TK.pull;let ax=f.x*N3_TK.down*k;const ay=f.y*N3_TK.across*k;if(ax<-N3_TK.back)ax=-N3_TK.back;
+ const d=Math.hypot(ax,ay);return{x:q.x+ax,y:q.y+ay,kind:d<=N3_TK.bullet?'bullet':'lob',yd:Math.round(d)}}
+/* the snap from a touch: the men walk in first (the lab's rule), then the called play */
+function n3TouchSnap(){try{const go=()=>{if(G&&G.mode==='presnap')snap(G.rn?'run':'pass')};
+ if(N3.v&&N3.v.walking()){N3.v.hurry();let n=0;const t=setInterval(()=>{if(!N3.v||n++>80){clearInterval(t);return}if(!N3.v.walking()){clearInterval(t);go()}},40);return}go()}catch(e){}}
+function n3TDown(e){const pre=n3Pre();if(!pre&&!n3Live())return;e.preventDefault();e.stopPropagation();
+ const r=N3.cv.getBoundingClientRect(),right=e.clientX-r.left>r.width*N3_TK.left,st=N3.st,q=st&&n3Qb(st),qs=q&&n3Scr(q.x,q.y,1.2),onQb=!!qs&&Math.hypot(qs.x-e.clientX,qs.y-e.clientY)<N3_TK.qbR;
+ const P={id:e.pointerId,x:e.clientX,y:e.clientY,t0:performance.now(),mv:false,touch:true};
+ if(pre){P.k='snap';P.pull=n3Pass()==='PULL'&&(onQb||right)}
+ else{const held=st.ball&&st.ball.state==='held';
+  if(held){const tg=n3TagAt(e.clientX,e.clientY);if(tg>=0){P.k='tag';P.tg=tg;N3.hold={target:tg}}else if(n3Pass()==='PULL'&&(onQb||right))P.k='pull';else P.k=right?'tap':'stick'}
+  else P.k=right?'juke':'stick'}
+ N3.ptr=P;try{N3.cv.setPointerCapture(e.pointerId)}catch(x){}}
+function n3TMove(e,P){const dx=e.clientX-P.x,dy=e.clientY-P.y,L=Math.hypot(dx,dy);if(L>N3_TK.min)P.mv=true;
+ if(P.k==='snap'){if(L>=N3_TK.snap){let f=null;try{f=N3.v.aimDir(dx/L,dy/L)}catch(x){}if(f&&f.x<-.3){P.k=P.pull?'pullpre':'snapped';n3TouchSnap()}}return}
+ if(P.k==='stick'){if(L>N3_TK.min)try{N3.tdir=N3.v.aimDir(dx/L,dy/L)}catch(x){}else N3.tdir=null;return}
+ if(P.k==='pull'||P.k==='pullpre'){if(n3Live()){P.k='pull';N3.aim=n3Land(P,e.clientX,e.clientY)}return}
+ if(P.k==='tag'&&N3.hold)N3.hold.lob=performance.now()-P.t0>=N3_TK.hold}
+function n3TUp(e,P){N3.ptr=null;N3.tdir=null;const dt=performance.now()-P.t0,live=n3Live();
+ if(P.k==='tag'){N3.hold=null;if(live)N3.q.push({t:'THROW',target:P.tg,kind:dt>=N3_TK.hold?'lob':'bullet'});return}
+ if(P.k==='pull'||P.k==='pullpre'){const to=live?n3Land(P,e.clientX,e.clientY):null;N3.aim=null;if(to)N3.q.push({t:'THROW_AT',x:to.x,y:to.y,kind:to.kind});return}
+ if(!P.mv&&dt<N3_TK.tap&&live){const st=N3.st,held=st&&st.ball&&st.ball.state==='held';
+  if(held){const tg=n3TagAt(e.clientX,e.clientY);if(tg>=0)N3.q.push({t:'THROW',target:tg,kind:'bullet'})}else if(P.k==='juke'||P.k==='stick')N3.q.push({t:'JUKE'})}}
+/* the BUTTONS pad: tap = bullet, hold = lob (a held button marks its receiver's tag) */
+const n3PadOn=()=>{try{return n3Touch()&&n3Live()&&n3Pass()==='BUTTONS'&&N3.st.ball&&N3.st.ball.state==='held'}catch(e){return false}};
+addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-n3b]');if(!b)return;e.preventDefault();e.stopPropagation();if(!n3Live())return;
+ const i=+b.dataset.n3b;N3.padP={id:e.pointerId,i,t0:performance.now()};N3.hold={target:i};b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(x){}},true);
+addEventListener('pointerup',e=>{const P=N3.padP;if(!P||e.pointerId!==P.id)return;e.preventDefault();e.stopPropagation();N3.padP=null;N3.hold=null;
+ try{document.querySelectorAll('#n3pad .on').forEach(x=>x.classList.remove('on'))}catch(x){}const dt=performance.now()-P.t0;if(n3Live())N3.q.push({t:'THROW',target:P.i,kind:dt>=N3_TK.hold?'lob':'bullet'})},true);
+setInterval(()=>{try{const P=N3.padP;if(P&&N3.hold)N3.hold.lob=performance.now()-P.t0>=N3_TK.hold}catch(e){}},50);
+/* the controls on the field obey the overlays (ctl.js): the camera button and the pad hide under MENU, SETTINGS, a sheet, a card or the loading box */
+{const a0=ctlApply;ctlApply=function(){try{const card=!!(document.getElementById('n3card')||document.querySelector('#n3ld:not([hidden])'));ctlWant('n3cam',!card);ctlWant('n3pad',!card&&n3PadOn())}catch(e){}return a0.apply(this,arguments)}}
+/* SETTINGS > THROWS (set.js row n3pass) */
+function n3PassRow(){return stRow('n3pw','NEW: THROWS',styBtns('data-n3p',n3PassSet(),[['AUTO','AUTO'],['PULL','PULL'],['BUTTONS','BUTTONS']]),'For the NEW engine on a touch screen. AUTO: PULL with the SIDE camera, BUTTONS with the BEHIND camera. PULL: drag away from the target. BUTTONS: X Y B A RB, tap = bullet, hold = lob.')}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3p]');if(!b)return;setSet('n3pass',b.dataset.n3p);try{styRedraw()}catch(x){}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){}}catch(x){}});

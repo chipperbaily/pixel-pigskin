@@ -42,9 +42,8 @@ function hmExh(){
  /* v4.58 (#136): the screen is the two teams and KICK OFF; the league, rules line, camera, TRAINING ROOM, ONLINE and GAME SETTINGS are under MORE */
  return`${foHtmlArrows('exh',tm(x.me,0),tm(x.opp,1))}
  <div class="sm exl exhint">${sc(`Tap a team to change it`)}</div>
- <div class="abar" role="group" aria-label="Quick play actions"><button class="btn" data-xh="go">KICK OFF</button></div>
- ${n3ChoiceHtml()}
- <div class="stk"><button class="btn alt exmore" data-xh="more" aria-expanded="${x.more}">${x.more?'LESS':'MORE'}</button></div>
+ ${n3ChoiceHtml(true,false)}
+ ${x.more&&n3Pick()==='new'&&n3Touch()&&n3CanOffer()?'<div class="stg">'+n3PassRow()+'</div>':''}
  ${x.more?`<div class="exs"><label class="sm" for="xhS">${sc(`LEAGUE`)}</label><select id="xhS">${leagueOpts}</select></div>
  <div class="sm exl">${sc(`${hmEsc(sel.cf.info)}`)}</div>
  ${sel.id?'':'<div class="stk"><button class="btn xs alt" data-xh="reroll">NEW TEAMS</button></div>'}`:''}
@@ -52,7 +51,8 @@ function hmExh(){
  ${devOn()&&x.play==='def'?`<div class="sm exl">${sc(`You defend every snap. Test mode: no league, no stats.`)}</div><div class="row" style="width:100%;max-width:40em;justify-content:flex-start" role="group" aria-label="Auto switch"><span class="sm">${sc(`AUTO SWITCH:`)}</span><button class="btn xs ${x.dfa?'sel':'alt'}" data-xh="da1" aria-pressed="${x.dfa}">ON</button><button class="btn xs ${x.dfa?'alt':'sel'}" data-xh="da0" aria-pressed="${!x.dfa}">OFF</button><span class="sm">${sc(`AFTER THE THROW THE RING JUMPS TO THE NEAREST DEFENDER`)}</span></div>`:''}
  ${x.more?`<div class="sm exl exnote">${sc(`${note}`)}</div>
  ${typeof bqRow==='function'?'<div class="stg">'+bqRow()+'</div>':''}<div class="stk"><button class="btn alt" data-trn="open" data-from="ex">TRAINING ROOM</button><button class="btn alt" data-xh="ol" aria-expanded="${!!(x.on||OL.pre)}">ONLINE: PLAY A FRIEND</button></div>${more}`:''}
- ${x.on||OL.pre?olCard():''}${devOn()?xhSitHtml(x):''}`}
+ ${x.on||OL.pre?olCard():''}${devOn()?xhSitHtml(x):''}
+ <div class="abar xhbar" role="group" aria-label="Quick play actions">${n3ChoiceHtml(false,true)}<button class="btn" data-xh="go">KICK OFF</button><button class="btn alt exmore" data-xh="more" aria-expanded="${x.more}">${x.more?'LESS':'MORE'}</button></div>`}   /* v5.49 (#364): KICK OFF is the last thing, so the CLASSIC / NEW choice and MORE sit above its bar (they were under it, off screen at 844x390) */
 /* build the throwaway league save the game will run on */
 function xhBuild(){
  const sel=xhLeague();xhTeams(sel);let s;
