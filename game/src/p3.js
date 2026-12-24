@@ -35,7 +35,7 @@ function rcFacts(kind,x){
    let t=null;
    if(rn&&(kind==='tackle'||kind==='oob'||kind==='td'||kind==='fumble'))t=rn;
    else if(p.land&&(kind==='incomplete'||kind==='int'||kind==='pick6')){t=p.it||null;if(!t){let bd=catchR()+3;for(const r of G.recs){const q=dst(r,p.land);if(q<bd){bd=q;t=r}}}}
-   if(t){f.tgt=GL_SLOT[plSlot(t)];const rt=RTD[t.route];if(rt&&rt.t!=='block')f.route=rt.l}
+   if(t){f.tgt=PE_SLOT[plSlot(t)];   /* v5.52 (#338): PE_SLOT (pe.js), in both builds; GL_SLOT is page-only, so engine.js had no pass recap */ const rt=RTD[t.route];if(rt&&rt.t!=='block')f.route=rt.l}
    if(p.land)f.side=rcSide(p.ct?p.ct.y:t&&kind==='incomplete'?t.y:p.land.y);
    if(p.ct)f.ctx=p.ct.x;
    if(p.tt!=null)f.ttt=Math.round(p.tt*10)/10;

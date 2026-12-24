@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.53',['NEW: MENU > SEND LAST PLAY shares the last play, so the PC engine chat can look at it.']],
   ['5.52',['NEW: pick your QB TYPE (POCKET, HYBRID, SCRAMBLER or DUAL) in the set-up\'s MORE or in SETTINGS. It plays from play pack 11.','Leaving your first game no longer starts it again: you land on the QUICK PLAY set-up.']],
   ['5.51',['NEW on a phone: a SNAP button, a THROWS button under CAMERA, and the play result after every play.']],
   ['5.50',['NEW plays at real speed (it was in slow motion), and between plays the teams line up by themselves, like CLASSIC.']],

@@ -44,6 +44,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const leaveFirst=async n=>{ok(await tapEl('[data-tt="now"]'),'fresh phone ('+n+'): HOME shows PLAY NOW, tapped');
    for(let i=0;i<60;i++){const t=await p3.evaluate(()=>{const g=__pp.G();return!!(g&&g.tut&&g.mode!=='over')});if(t)break;await sleep(250)}
    await sleep(1500);ok(await tapEl('#bMenu'),'fresh phone ('+n+'): MENU in the first game');await sleep(300);ok(await tapEl('[data-pz="leave"]'),'LEAVE GAME');await sleep(300);ok(await tapEl('[data-xp="yes"]'),'LEAVE');await sleep(800)};
+  for(let i=0;i<40;i++){if(await at('[data-tt="now"]'))break;const h0=await p3.evaluate(()=>[...document.querySelectorAll('button')].some(e=>/^\s*HOME\s*$/.test(e.textContent)&&e.getBoundingClientRect().width>2));if(h0)break;await sleep(250)}   /* a slow machine: wait for the first screen */
   if(!(await at('[data-tt="now"]'))){const h=await p3.evaluate(()=>{for(const e of document.querySelectorAll('button')){if(/^\s*HOME\s*$/.test(e.textContent)){const r=e.getBoundingClientRect();if(r.width>2)return{x:r.left+r.width/2,y:r.top+r.height/2}}}return null});if(h){await tap(h.x,h.y);await sleep(600)}}   /* a brand-new phone opens on NEW LEAGUE: its HOME button */
   await p3.screenshot({path:'/tmp/fresh0.png'});await leaveFirst('1st');
   let st=await p3.evaluate(()=>({g:!!(__pp.G()&&__pp.G().tut),engN:!!document.querySelector('[data-xh="engN"]'),go:!!document.querySelector('[data-xh="go"]'),now:!!document.querySelector('[data-tt="now"]')}));
