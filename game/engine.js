@@ -1,5 +1,5 @@
-/* PIXEL PIGSKIN ENGINE 5.58 (engine.js, written by build.sh / engb.js; refactor stage 5). The game engine with no page.
-   Files: p1.js st.js sl.js tn.js cn.js pbk.js bh-head.js brain.js bh-tail.js lg-drive.js hp.js dc.js gs.js op.js p2.js p3.js ps.js pd.js pc.js ro.js ors.js df.js rob.js tl.js ds.js dm.js mo.js kn.js qs.js dfo.js eng.js pe.js penew.js rpf.js. PPENGINE: newGame, step, INP, G, S, on, bot, selfTest. */
+/* PIXEL PIGSKIN ENGINE 5.59 (engine.js, written by build.sh / engb.js; refactor stage 5). The game engine with no page.
+   Files: p1.js st.js sl.js tn.js cn.js pbk.js bh-head.js brain.js bh-tail.js lg-drive.js hp.js dc.js gs.js op.js p2.js p3.js sprites.js ps.js pd.js pc.js ro.js ors.js df.js rob.js tl.js ds.js dm.js mo.js kn.js qs.js dfo.js eng.js pe.js penew.js rpf.js. PPENGINE: newGame, step, INP, G, S, on, bot, selfTest. */
 (function(root){'use strict';
 /* ----- headless stubs: the page the play code reaches for, as harmless no-ops (every element is a no-op object that absorbs any call) ----- */
 const STUB=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?(()=>0):k==="length"?0:k==="then"?undefined:STUB,apply:()=>undefined,construct:()=>({}),set:()=>true});   /* a screen name the play code calls: calls do nothing and return nothing */
@@ -29,7 +29,7 @@ let recPost=STUB;
 let pdaPost=STUB;
 /* ===== p1.js ===== */
 const IS_BETA=(typeof window!=='undefined'&&window.IS_BETA===true),LSB=(typeof window!=='undefined'&&window.LSB)||{pfx:'pixelPigskin.',stableKeys:()=>[],betaKeys:()=>[],copy:()=>0};   /* v3.75: set by the first script in head.html; a page without it (test harnesses) is stable */
-const APP_VERSION="5.58"; /* v5.58: #389 CLASSIC DOWN BOX in the top bar (owner B). v5.57: #394 POCKET reaches the pack (Gameplay's penew line), pack 14. v5.56: #384 NEW touch is the pack's (PPNEW.touch, pack 13), no line-up timer, v.flip; #381 POCKET row. v5.55: #386 NEW on a notched phone: SNAP beside RUN, one slim top row, the field inside the safe area. v5.54: #378 NEW result box in CASUAL, routes after the snap; #379 FLIP FIELD. v5.53: #374 SEND LAST PLAY (NEW, MENU); #338 pass recaps in engine.js. v5.52: #370 NEW: QB TYPE (S.qbt, pack 11+); #373 leaving the first game ends the loop. v5.51: #369 NEW on touch: SNAP button, THROWS chip, result box. v5.50: #367 NEW at real speed; #366 NEW lines up in CLASSIC's rhythm. v5.49: #364 NEW playable by touch (drag-back snap, PULL / BUTTONS throws, tag layer at its size, set-up bar). v5.48: #360 NEW on phones (touch). v5.47: #361 the play pack is named in play3d/current.js (moving the pack up needs no new version); v545 short by default. v5.46: #343 RUN THIS PLAY (the PLAYBOOK into the TRAINING ROOM), and START A NEW GAME in a quick game's LEAVE panel. v5.45: #353 PC EXHIBITION job D: NEW on the screen (nv.js, the play3d/3 pack). v5.44: #351 engine NEW plumbing (Gameplay job C: penew.js), players see no change. v5.43: #337 smaller download: release copy without comments (rel.js), sounds in their own file. v5.42: #336 card descriptions wrap before clipping. v5.41: #334 play connection step 1 (Gameplay #331): pe.js, classicResult + applyPlay, players see no change. v5.40: #322 battery: frame cap, calm 30, paused draws once, BATTERY SAVER. v5.39: #317 hashes 45 ft from each sideline (Gameplay), #315 online-gate test. v5.38: #300 stage 3 online games recorded (developer switch). v5.37: #310 old test suites fixed or retired (tests only). v5.36: #300 stage 2 online on the engine state (engState/engLoad), #314 collected-game reader */ /* v5.33: #304 one game recorder; v5.31-5.32 were tooling only (rules file, shared files) */ /* v5.30: #305 scramble stick ring */ /* v5.29: league first game is a coin toss */ /* v5.28: #299 ranked coin toss, #297 walk steps */ /* v5.27: #292 walk steps, v514rk */ /* v5.26: #291 signed-in walk + lobby names */ /* v5.25: #286 close ranked wins, #281 walk-pack fixes, #284 replay tools */ /* v5.24: #278 v5.23 walk nits */ /* v5.22: v5.21 walk misses (#277) */ /* v5.21: MY RANKED TEAM (#271 4) */ /* v5.20: ranked look (#271): smooth badges, RANKED and FRIENDS screens */ /* v5.19: v5.18 walk misses (#270) */ /* v5.18: friends and online fix pack (#261) */ /* v5.17: ranked camera + HOW RANKED WORKS (#255), 6-digit friend codes (#254), walk fixes (#253) */ /* v5.16: RANKED v2 FRIENDS (#248) */ /* v5.15: RANKED camera choice */ /* v5.14: RANKED v1 and the level speed curve (#245) */ /* v5.13: PLAYOFFS IN RECORD (#232) */ /* v5.12: throw-away past the sideline, one aim rule (#229), scramble steering (#231 qs.js) */ /* v5.11: no input outlives its play (#231 safety net); HUT call off (#230) */ /* v5.10: TEAM COLORS trim (#225 B) */ /* v5.09: pursuit angles, role speeds, a burner DB; suggestion variety, runs, L8 rollouts, favorites (Gameplay #228) */ /* v5.08: BEHIND QB long throws on a short screen (#227), both end zones show the home team (#226) */ /* v5.07: RETRO theme (#225 stage A) */ /* v5.06: defense pick, the tapped card shows its own CALL IT (owner) */ /* v5.05: #223 no rollouts suggested, #221 Works best vs (Gameplay); #222 team names readable in both themes */ /* v5.04: #200 one source for each play's text (Gameplay) */ /* v5.03: colour names, stage 2 (#198, #218): light theme = names only; one field palette FPAL */ /* v5.02: suggestions from the style's own sheet (#216, #217), five fixes (#215) */ /* v5.01: colour names, stage 1 (#198) */ /* v4.82: designer and defense pick (#186) */ /* v4.70: ambiance pack 3 (#146) */ /* v4.69: first impression (#153) */ /* v4.68: cohesion leftovers (#151) */ /* v4.67: RB check-release (#165) */ /* v4.66: kit part 2, play cards (#148) */ /* v4.65: one kit of parts (#148) */ /* v4.64: faster start (#144) */ /* v4.63: play cards (#163; the RB check-release waits for Gameplay) */ /* v4.62: release gate + crash breadcrumbs (#142) */ /* v4.61: shake-out fixes (#160) */ /* v4.60: test cleanup + tests map (#138) */ /* v4.59: game-rules checks + goal-line spot fix (#150) */ /* v4.58: simple game JOB B + JOB C (#136, #137) */ /* v4.57: simple game JOB A, what CASUAL sees (#135) */ /* v4.56: KNEEL gates (#134) */ /* v4.55: KNEEL, there-and-back motion (#130) */ /* v4.54: deep-walk restyle (#127) */ /* v4.53: deep-walk fixes (#126) */ /* v4.52: MOTION hidden under sheets (#125) */ /* v4.51: MOTION 3 yd (#124) */ /* v4.50: p4.js and head.html split into smaller files (build joins them) */ /* v4.49: pre-snap MOTION (#121) */ /* v4.48: SMASH / FLOOD route reads (#120) */ /* v4.47: fitted play pictures, call sheet cards, light-walk fixes, chasers (#111 #114 #110 #116) */ /* v4.46: settings registry (#109) */ /* v4.45: moments queue (#103 stage 2) */ /* v4.44: coverage checks (#107) */ /* v4.43: engine events (#103 stage 1) */ /* v4.42: late-in-a-half rules scale with the quarter (#105) */ /* v4.41: run blocks on RUN from a pass play, fewer deep picks, coach's note wording */ /* v4.40: bigger play pictures, full info screens, settings fixes, last-call strip, music toggle */ /* v4.39: CHECK plays, beats line, QUICK PLAY */ /* v4.38: settings rail, playbook top bar */ /* v4.37: owner playtest fixes + sideline routes */ /* v4.36: tight-line fix (Gameplay #88 #89) */ /* v4.35: playbook screens and the play window (owner playtest) */ /* v4.34: play data from unfinished games (#85) */ /* v4.33: Gameplay text (op/df/sl) */ /* v4.32: one voice for the text (sentence case) */ /* v4.24: BEHIND-THE-QB CAMERA (bq.js) */ /* was 4.23: */ /* v4.23: OFFLINE / ONLINE STATES (net.js) */ /* was 4.22: */ /* v4.22: AMBIANCE PACK 2 (amb.js) */ /* was 4.21: */ /* v4.21: SOUND SETTINGS (snd.js volumes, silent switch, duck) */ /* was 4.20: */ /* v4.20: MENU MUSIC (mus.js) */ /* was 4.19: */ /* v4.19: double moves + new plays (dm.js, Gameplay #66) */ /* was 4.18: */ /* v4.18: AMBIANCE PACK 1 (snd.js) */ /* was 4.17: */ /* v4.17: OFFENSE PLAYBOOK BY CONCEPT (ofx.js) */ /* was 4.16: */ /* v4.16: CAMERA MOMENTS (cm.js) */ /* was 4.15: */ /* v4.15: PLAY CAM (pcam.js) */ /* was 4.14: */ /* v4.14: REPLAY LAST PLAY + SAVE OR SEND (rpl.js) */ /* was 4.13: */ /* v4.13: TRAINING ROOM (trn.js) */ /* was 4.12: */ /* v4.12: Gameplay hand-off (rob.js, tl.js, ds.js: robber + trips rotation, blitz tells + 2nd-half plan, defensive personalities) + the scouting line (scout.js) */ /* was 4.11: */ /* v4.11: presentation (pres.js): start-up screen, crash screen, install card, welcome.html; CHECK hide fix */ /* was 4.10: */ /* v4.10: privacy and data (da.js): DELETE MY ACCOUNT, 13+, expires for TTL */ /* was 4.09: */ /* v4.09: smarter offense (ors.js): sit in the hole, OPTION routes, automatic HOT, CHECK */ /* was 4.08: */ /* v4.08: SINGLE WING (pd.js, pc.js, p2.js) */ /* was 4.07: */ /* v4.07: PLAYBOOK in every style (CASUAL basic view), SHOW QR CODE as a page layer */ /* was 4.06: */ /* v4.06: BASIC variants (COVER 1 rats, robber, okie; COVER 6; C1 BLITZ; C0; GOAL LINE), coach names (df.js, dc.js) */ /* was 4.05: */ /* v4.05: BASIC 15 defenses (df.js, dc.js) */ /* was 4.04: */ /* v4.04: read order on the play cards (ro.js) */ /* was 4.03: */ /* v4.03: LB CROWD, a third cheat (df.js) */ /* was 4.02: */ /* v4.02: defenders who cheat (df.js) */ /* was 4.01: */ /* v4.01: QB SNEAK no longer freezes the snap screen (p4.js) */ /* was 4.00: */ /* v4.00: play-level counters (tn.js), undercut picks (p2.js) */ /* was 3.99: */ /* v3.99: measured counters in TN_COUNTER (tn.js) */ /* was 3.98: */ /* v3.98: SHARE THE GAME (shg.js) */ /* was 3.97: */ /* v3.97: online version check in the lobby (ol.js) */ /* was 3.96: */ /* v3.96: COACH'S NOTE after each game (cn.js), counters in one table (tn.js TN_COUNTER) */ /* was 3.95: */ /* v3.95: AI recaps on (App Check reCAPTCHA Enterprise key) */ /* was 3.94: */ /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
+const APP_VERSION="5.59"; /* v5.59: #393 step 1 the player art moves to sprites.js (PPSPR), one home for CLASSIC and the coming SPRITES look. v5.58: #389 CLASSIC DOWN BOX in the top bar (owner B). v5.57: #394 POCKET reaches the pack (Gameplay's penew line), pack 14. v5.56: #384 NEW touch is the pack's (PPNEW.touch, pack 13), no line-up timer, v.flip; #381 POCKET row. v5.55: #386 NEW on a notched phone: SNAP beside RUN, one slim top row, the field inside the safe area. v5.54: #378 NEW result box in CASUAL, routes after the snap; #379 FLIP FIELD. v5.53: #374 SEND LAST PLAY (NEW, MENU); #338 pass recaps in engine.js. v5.52: #370 NEW: QB TYPE (S.qbt, pack 11+); #373 leaving the first game ends the loop. v5.51: #369 NEW on touch: SNAP button, THROWS chip, result box. v5.50: #367 NEW at real speed; #366 NEW lines up in CLASSIC's rhythm. v5.49: #364 NEW playable by touch (drag-back snap, PULL / BUTTONS throws, tag layer at its size, set-up bar). v5.48: #360 NEW on phones (touch). v5.47: #361 the play pack is named in play3d/current.js (moving the pack up needs no new version); v545 short by default. v5.46: #343 RUN THIS PLAY (the PLAYBOOK into the TRAINING ROOM), and START A NEW GAME in a quick game's LEAVE panel. v5.45: #353 PC EXHIBITION job D: NEW on the screen (nv.js, the play3d/3 pack). v5.44: #351 engine NEW plumbing (Gameplay job C: penew.js), players see no change. v5.43: #337 smaller download: release copy without comments (rel.js), sounds in their own file. v5.42: #336 card descriptions wrap before clipping. v5.41: #334 play connection step 1 (Gameplay #331): pe.js, classicResult + applyPlay, players see no change. v5.40: #322 battery: frame cap, calm 30, paused draws once, BATTERY SAVER. v5.39: #317 hashes 45 ft from each sideline (Gameplay), #315 online-gate test. v5.38: #300 stage 3 online games recorded (developer switch). v5.37: #310 old test suites fixed or retired (tests only). v5.36: #300 stage 2 online on the engine state (engState/engLoad), #314 collected-game reader */ /* v5.33: #304 one game recorder; v5.31-5.32 were tooling only (rules file, shared files) */ /* v5.30: #305 scramble stick ring */ /* v5.29: league first game is a coin toss */ /* v5.28: #299 ranked coin toss, #297 walk steps */ /* v5.27: #292 walk steps, v514rk */ /* v5.26: #291 signed-in walk + lobby names */ /* v5.25: #286 close ranked wins, #281 walk-pack fixes, #284 replay tools */ /* v5.24: #278 v5.23 walk nits */ /* v5.22: v5.21 walk misses (#277) */ /* v5.21: MY RANKED TEAM (#271 4) */ /* v5.20: ranked look (#271): smooth badges, RANKED and FRIENDS screens */ /* v5.19: v5.18 walk misses (#270) */ /* v5.18: friends and online fix pack (#261) */ /* v5.17: ranked camera + HOW RANKED WORKS (#255), 6-digit friend codes (#254), walk fixes (#253) */ /* v5.16: RANKED v2 FRIENDS (#248) */ /* v5.15: RANKED camera choice */ /* v5.14: RANKED v1 and the level speed curve (#245) */ /* v5.13: PLAYOFFS IN RECORD (#232) */ /* v5.12: throw-away past the sideline, one aim rule (#229), scramble steering (#231 qs.js) */ /* v5.11: no input outlives its play (#231 safety net); HUT call off (#230) */ /* v5.10: TEAM COLORS trim (#225 B) */ /* v5.09: pursuit angles, role speeds, a burner DB; suggestion variety, runs, L8 rollouts, favorites (Gameplay #228) */ /* v5.08: BEHIND QB long throws on a short screen (#227), both end zones show the home team (#226) */ /* v5.07: RETRO theme (#225 stage A) */ /* v5.06: defense pick, the tapped card shows its own CALL IT (owner) */ /* v5.05: #223 no rollouts suggested, #221 Works best vs (Gameplay); #222 team names readable in both themes */ /* v5.04: #200 one source for each play's text (Gameplay) */ /* v5.03: colour names, stage 2 (#198, #218): light theme = names only; one field palette FPAL */ /* v5.02: suggestions from the style's own sheet (#216, #217), five fixes (#215) */ /* v5.01: colour names, stage 1 (#198) */ /* v4.82: designer and defense pick (#186) */ /* v4.70: ambiance pack 3 (#146) */ /* v4.69: first impression (#153) */ /* v4.68: cohesion leftovers (#151) */ /* v4.67: RB check-release (#165) */ /* v4.66: kit part 2, play cards (#148) */ /* v4.65: one kit of parts (#148) */ /* v4.64: faster start (#144) */ /* v4.63: play cards (#163; the RB check-release waits for Gameplay) */ /* v4.62: release gate + crash breadcrumbs (#142) */ /* v4.61: shake-out fixes (#160) */ /* v4.60: test cleanup + tests map (#138) */ /* v4.59: game-rules checks + goal-line spot fix (#150) */ /* v4.58: simple game JOB B + JOB C (#136, #137) */ /* v4.57: simple game JOB A, what CASUAL sees (#135) */ /* v4.56: KNEEL gates (#134) */ /* v4.55: KNEEL, there-and-back motion (#130) */ /* v4.54: deep-walk restyle (#127) */ /* v4.53: deep-walk fixes (#126) */ /* v4.52: MOTION hidden under sheets (#125) */ /* v4.51: MOTION 3 yd (#124) */ /* v4.50: p4.js and head.html split into smaller files (build joins them) */ /* v4.49: pre-snap MOTION (#121) */ /* v4.48: SMASH / FLOOD route reads (#120) */ /* v4.47: fitted play pictures, call sheet cards, light-walk fixes, chasers (#111 #114 #110 #116) */ /* v4.46: settings registry (#109) */ /* v4.45: moments queue (#103 stage 2) */ /* v4.44: coverage checks (#107) */ /* v4.43: engine events (#103 stage 1) */ /* v4.42: late-in-a-half rules scale with the quarter (#105) */ /* v4.41: run blocks on RUN from a pass play, fewer deep picks, coach's note wording */ /* v4.40: bigger play pictures, full info screens, settings fixes, last-call strip, music toggle */ /* v4.39: CHECK plays, beats line, QUICK PLAY */ /* v4.38: settings rail, playbook top bar */ /* v4.37: owner playtest fixes + sideline routes */ /* v4.36: tight-line fix (Gameplay #88 #89) */ /* v4.35: playbook screens and the play window (owner playtest) */ /* v4.34: play data from unfinished games (#85) */ /* v4.33: Gameplay text (op/df/sl) */ /* v4.32: one voice for the text (sentence case) */ /* v4.24: BEHIND-THE-QB CAMERA (bq.js) */ /* was 4.23: */ /* v4.23: OFFLINE / ONLINE STATES (net.js) */ /* was 4.22: */ /* v4.22: AMBIANCE PACK 2 (amb.js) */ /* was 4.21: */ /* v4.21: SOUND SETTINGS (snd.js volumes, silent switch, duck) */ /* was 4.20: */ /* v4.20: MENU MUSIC (mus.js) */ /* was 4.19: */ /* v4.19: double moves + new plays (dm.js, Gameplay #66) */ /* was 4.18: */ /* v4.18: AMBIANCE PACK 1 (snd.js) */ /* was 4.17: */ /* v4.17: OFFENSE PLAYBOOK BY CONCEPT (ofx.js) */ /* was 4.16: */ /* v4.16: CAMERA MOMENTS (cm.js) */ /* was 4.15: */ /* v4.15: PLAY CAM (pcam.js) */ /* was 4.14: */ /* v4.14: REPLAY LAST PLAY + SAVE OR SEND (rpl.js) */ /* was 4.13: */ /* v4.13: TRAINING ROOM (trn.js) */ /* was 4.12: */ /* v4.12: Gameplay hand-off (rob.js, tl.js, ds.js: robber + trips rotation, blitz tells + 2nd-half plan, defensive personalities) + the scouting line (scout.js) */ /* was 4.11: */ /* v4.11: presentation (pres.js): start-up screen, crash screen, install card, welcome.html; CHECK hide fix */ /* was 4.10: */ /* v4.10: privacy and data (da.js): DELETE MY ACCOUNT, 13+, expires for TTL */ /* was 4.09: */ /* v4.09: smarter offense (ors.js): sit in the hole, OPTION routes, automatic HOT, CHECK */ /* was 4.08: */ /* v4.08: SINGLE WING (pd.js, pc.js, p2.js) */ /* was 4.07: */ /* v4.07: PLAYBOOK in every style (CASUAL basic view), SHOW QR CODE as a page layer */ /* was 4.06: */ /* v4.06: BASIC variants (COVER 1 rats, robber, okie; COVER 6; C1 BLITZ; C0; GOAL LINE), coach names (df.js, dc.js) */ /* was 4.05: */ /* v4.05: BASIC 15 defenses (df.js, dc.js) */ /* was 4.04: */ /* v4.04: read order on the play cards (ro.js) */ /* was 4.03: */ /* v4.03: LB CROWD, a third cheat (df.js) */ /* was 4.02: */ /* v4.02: defenders who cheat (df.js) */ /* was 4.01: */ /* v4.01: QB SNEAK no longer freezes the snap screen (p4.js) */ /* was 4.00: */ /* v4.00: play-level counters (tn.js), undercut picks (p2.js) */ /* was 3.99: */ /* v3.99: measured counters in TN_COUNTER (tn.js) */ /* was 3.98: */ /* v3.98: SHARE THE GAME (shg.js) */ /* was 3.97: */ /* v3.97: online version check in the lobby (ol.js) */ /* was 3.96: */ /* v3.96: COACH'S NOTE after each game (cn.js), counters in one table (tn.js TN_COUNTER) */ /* was 3.95: */ /* v3.95: AI recaps on (App Check reCAPTCHA Enterprise key) */ /* was 3.94: */ /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
 /* v5.03 (#198 item 5): FPAL, ONE COLOUR LIST FOR THE FIELD AND THE PLAY DRAWINGS. The game field, the BEHIND QB field, the play cards, the play window, the designer and the defense cards read these;
    a later theme (Retro, Team Colors) changes them here. route = the five receivers' colours (cards, designer); routeField = the same five, lightened where they read under 3:1 on the turf (the game field). */
 const FPAL={turf:'#2e7d32',turf2:'#2a7030',turfNight:'#1c4a24',los:'#4df0ff',fd:'#ffd400',losDiag:'#4aa3ff',losLab:'#9cc8ff',run:'#ffd400',hot:'#ff8a3d',
@@ -3312,107 +3312,22 @@ function showHalf(cont){
  engEmit('HALF',{tnl,tryl,cont});   /* v3.90 stage 2: the halftime screen is the HALF listener (scr.js) */
  if(OL.on&&!OL.quiet)olHalfW()}
 
-/* ===== ps.js ===== */
-
-/* ---------- sprites: layered and uniform-driven ----------
-   Every player is built from parts (helmet, jersey, pants, socks, shoes, gloves, number)
-   using a uniform object. S.uni is yours, G.opp.uni is the opponent's.
-   To customize later, change a field and call resetSprites().
-   uniform = { helmet:{shell,stripe,mask,logo}, jersey:{main,trim,number},
-               pants:{main,stripe}, socks:{main,stripe}, shoes, gloves, outline } */
-/* v2.02: shared colors (the old defense card art is gone since v3.07; dc.js cardSvg has its own DCC colors); the card colors do not follow the team colors */
-const PAL={dark:'#0b0f1a',light:'#f4f4f8',red:'#ff6b6b',redHi:'#ffa3a3',redLo:'#c23b3b',gold:'#ffe14d',man:'#ffd400',rush:'#c79bff',turf0:'#2a6034',turf1:'#2f6b3a',los:'#8cbcff'};
-const SW=12,SH=18;let ANIM_DT=0; /* v1.59: frame time for the run cycle */
+/* ===== sprites.js ===== */
+/* v5.59 (#393 step 1): THE ONE HOME OF THE PLAYER ART. CLASSIC's figures (skeleton, poses, uniform palette, soft outline, the side bitmap and the
+   front/back figures), the pose leans (tackled fall, dive, missed-tackle lunge, locked lineman), the pick jump, the ground shadow and the ball.
+   Standalone: it reads no game globals, so the game builds it in (build.sh, before ps.js) and the play pack's SPRITES view and the lab load this
+   same file (D:\Pigskin\src\sprites.js); nobody keeps a copy. It sets PPSPR (and window.PPSPR). The game's caches and side/uniform choices stay
+   in ps.js (figBmp, figPv, figFront, figSide) and drawP (p4-play.js) works out the pose clocks from the play, then draws through PPSPR.player.
+   CALLS: make(u,skin,pose,ph,face,R,sc,mk) -> {c,ax,ay}  (u = a uniform, skin = SK[tone][0], pose stand|ready|p3|run, ph 0..1 run phase in 8ths,
+          face 1 right / -1 left, R device px per game unit, sc scale (default SCALE), mk 1 = the COLOR HELP helmet ring);
+          frontMake(u,skin,pose,ph,back,ppu); lean(kind,t,dir,fs) -> {ang,ox} for 'fall' | 'dive' | 'miss' | 'lock' (t = seconds; for 'lock' the wobble phase);
+          jump(t) -> the pick jump height in game units; player(ctx,x,y,R,o) draws one figure and its shadow (x,y = the feet in game units on the
+          canvas, o = {b: a make() bitmap, ang, ox, jump, alpha, src (a tinted copy of b.c)}); ball(ctx,x,y,z) with ctx in game units. */
+var PPSPR=(function(){
+'use strict';
 const SK=[['#f1c9a0','#d9a97c'],['#c68c5f','#a96f45'],['#8a5a3b','#6e4429']];
-const DIG={'0':['11','10','11'],'1':['01','01','01'],'2':['11','01','10'],'3':['11','01','11'],'4':['10','11','01'],'5':['11','10','01'],'6':['10','11','11'],'7':['11','01','01'],'8':['11','11','11'],'9':['11','11','01']};
-const NUMS2={'0':['11','11'],'1':['1','1'],'2':['11','10'],'3':['01','11'],'4':['10','01'],'5':['10','11'],'6':['01','10'],'7':['11','01'],'8':['11','11'],'9':['11','00']};
-const NUMS={OL:[62,64,66,68,70],QB:[12],RB:[22],TE:[86],WR:[81,84,88],DL:[91,92,93,94],LB:[51,52,53],DB:[21,24,29,31],K:[3]};
-const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const shade=(h,f)=>'#'+hexRGB(h).map(v=>{v=f<0?v*(1+f):v+(255-v)*f;return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')}).join('');
-const lum=h=>{const[r,g,b]=hexRGB(h);return .3*r+.59*g+.11*b};
-function defaultUni(c,away){
- const ink=lum(c.c)>150?'#1a1a22':'#f4f4f8';
- return{helmet:{shell:c.d,stripe:'#f4f4f8',mask:'#cfd3dc',logo:c.c},
-  jersey:{main:c.c,trim:'#f4f4f8',number:ink},
-  pants:{main:away?c.d:'#e9ebf2',stripe:c.c},
-  socks:{main:c.c,stripe:'#f4f4f8'},shoes:'#16161c',gloves:'#f4f4f8',outline:'#0b0b12'}}
-function dress(e,side,i){
- const n=NUMS[e.k]||[0];e.side=side;e.num=n[i%n.length];e.tone=(e.k.charCodeAt(0)+i*5+(side==='me'?1:2))%3}
-const spriteCache={};
-function resetSprites(){for(const k in spriteCache)delete spriteCache[k];if(typeof FIG!=='undefined')FIG.bmp={};if(typeof FIGPV!=='undefined'){FIGPV.m={};FIGPV.n=0}if(typeof FIGX!=='undefined'){FIGX.m={};FIGX.n=0}dcCacheClear()}
-function spriteGrid(u,tone,frame,num,kind){
- const P=1,w=SW+2,h=SH+2,g=Array.from({length:h},()=>Array(w).fill(null)),sk=SK[tone%3];
- const put=(x,y,c)=>{if(c&&x>=0&&x<SW&&y>=0&&y<SH)g[y+P][x+P]=c};
- const rect=(x,y,ww,hh,c)=>{for(let j=0;j<hh;j++)for(let i=0;i<ww;i++)put(x+i,y+j,c)};
- const jm=u.jersey.main,jd=shade(jm,-.22);
- /* legs: [x, lift]. back leg first */
- /* v1.59: a four-pose run cycle (frames 1 to 4: far leg back / legs passing / far leg forward / passing) with arms swinging against the legs; frame 0 stands. [x, lift] with the far leg first.
-    v1.93: the body is turned more sideways (a narrower torso, arms and legs closer together) and the pants are longer (4 rows instead of 2) with a stripe down the side of each leg. */
- const L=[[[4,0],[5,0]],[[2,1],[6,0]],[[5,0],[4,2]],[[6,0],[2,1]],[[4,2],[5,0]]][frame%5];
- L.forEach(([x0,lift],idx)=>{
-  const pm=idx?u.pants.main:shade(u.pants.main,-.12),ph=4-lift,ps=idx?u.pants.stripe:shade(u.pants.stripe,-.15);
-  rect(x0,12,3,ph,pm);
-  for(let y=13;y<12+ph;y++){put(x0,y,shade(pm,.1));put(x0+2,y,shade(pm,-.15))}
-  rect(x0+1,12,1,ph,ps);                                   /* the side stripe, from the waist to the hem */
-  put(x0,12,shade(pm,-.3));put(x0+2,12,shade(pm,-.3));     /* waistband shadow */
-  rect(x0,16-lift,3,1,u.socks.main);if(lift<1)put(x0,16,u.socks.stripe);
-  rect(x0,17-lift,4,1,u.shoes);put(x0+3,17-lift,shade(u.shoes,.55));put(x0+1,17-lift,shade(u.shoes,.2))});
- rect(3,12,6,1,shade(u.pants.main,-.2));put(5,12,u.pants.stripe);put(6,12,u.pants.stripe);  /* belt line between the legs */
- /* arms */
- const AR=[[2,9],[10,1],[9,2],[1,10],[2,9]][frame%5];
- for(const[ax,back]of[[AR[0],1],[AR[1],0]]){
-  const m=back?jd:jm;
-  rect(ax,8,1,2,m);put(ax,8,back?jd:shade(jm,.14));put(ax,9,back?shade(u.jersey.trim,-.2):u.jersey.trim);
-  rect(ax,10,1,2,back?sk[1]:sk[0]);put(ax,11,back?shade(u.jersey.trim,-.25):u.jersey.trim);put(ax,12,back?shade(u.gloves,-.2):u.gloves)}
- /* torso: six wide, five tall (turned to the side) */
- rect(3,7,6,1,jm);rect(3,8,6,4,jm);rect(5,7,2,1,u.jersey.trim);
- /* shoulder pads: shaded, bulkier for linemen and linebackers */
- put(2,7,jd);put(9,7,jd);put(3,7,shade(jm,.2));put(4,7,shade(jm,.12));
- if(kind==='OL'||kind==='DL'||kind==='LB'){put(2,8,jd);put(9,8,jd)}
- /* torso shading: light on the left, dark on the right, hem at the bottom */
- for(let y=8;y<11;y++)put(3,y,shade(jm,.1));
- rect(8,8,1,4,jd);rect(3,11,6,1,jd);rect(7,9,1,2,shade(jm,-.1));
- for(let x=4;x<8;x++)put(x,11,shade(jm,-.14));
- /* v1.94: smaller jersey numbers: two rows tall (was three) and a 1 is one pixel wide, so a number like 81 or 12 is only 4 pixels across */
- const s=String(num),gl=[...s].map(c=>NUMS2[c]),wd=gl.reduce((a,b)=>a+b[0].length,0)+(gl.length-1);let nx=3+Math.floor((5-wd)/2);
- for(const d of gl){for(let r=0;r<2;r++)for(let c=0;c<d[r].length;c++)if(d[r][c]==='1')put(nx+c,8+r,u.jersey.number);nx+=d[0].length+1}
- /* neck + helmet */
- rect(5,6,3,1,sk[1]);
- const hs=u.helmet.shell;
- rect(4,0,4,1,hs);rect(3,1,5,5,hs);rect(3,5,5,1,shade(hs,-.2));
- rect(4,1,4,1,u.helmet.stripe);put(5,3,u.helmet.logo);put(5,4,u.helmet.logo);put(3,2,shade(hs,.25));put(4,2,shade(hs,.25));
- put(4,0,shade(hs,.35));put(5,0,shade(hs,.2));put(7,2,shade(hs,-.2));put(7,3,shade(hs,-.2));put(7,4,shade(hs,-.28));
- put(6,3,shade(hs,-.5));                      /* ear hole */
- rect(8,2,2,3,sk[0]);put(8,2,shade(sk[0],.1));put(9,2,sk[0]);
- put(8,3,'#f4f4f8');put(9,3,'#14141c');       /* eye: white and pupil */
- put(8,4,shade(sk[0],-.1));put(9,4,shade(sk[0],-.1));
- rect(8,5,2,1,sk[1]);
- /* facemask: a vertical bar down the front, a bar under the eye, the chin bar, and a chin strap */
- put(10,2,u.helmet.mask);put(10,3,u.helmet.mask);put(10,4,u.helmet.mask);put(10,5,u.helmet.mask);
- put(9,4,shade(u.helmet.mask,-.12));rect(8,5,2,1,u.helmet.mask);put(7,5,shade(hs,-.35));
-
- /* v1.59: running players lean the head and neck one pixel forward */
- if(frame>0)for(let y=0;y<=6;y++){const row=g[y+P];for(let x=SW-1;x>=1;x--)row[x+P]=row[x-1+P];row[P]=null}
- /* outline pass */
- const out=u.outline||'#0b0b12',src=g.map(r=>r.slice());
- for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(!src[j][i]){
-  if((j>0&&src[j-1][i])||(j<h-1&&src[j+1][i])||(i>0&&src[j][i-1])||(i<w-1&&src[j][i+1]))g[j][i]=out}
- return{g,w,h}}
-function getSprite(e,frame,face){
- const key=e.side+e.tone+'|'+e.num+'|'+e.k+'|'+frame+'|'+face;
- let c=spriteCache[key];if(c)return c;
- const u=uniOf(e.side),{g,w,h}=spriteGrid(u,e.tone,frame,e.num,e.k);
- c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
- for(let j=0;j<h;j++)for(let i=0;i<w;i++){const col=g[j][i];if(col){x.fillStyle=col;x.fillRect(face>0?i:w-1-i,j,1,1)}}
- return spriteCache[key]=c}
-
-/* ---------- v2.18: SMOOTH SIDE-VIEW FIGURES (the owner's pick from the sprite mock-up) ----------
-   Players are drawn at the screen's own resolution on their own canvas layer (#cfg, FIG.R device pixels per game unit), no pixel grid, from a small skeleton (feet, shins, thighs, torso, arms, helmet).
-   Each (side, skin tone, pose, run frame, facing) is drawn ONCE into a bitmap at the current scale and reused; resetSprites() and a resize/zoom (FIG.R changes) remake them. Nothing rebuilds the skeleton per frame.
-   Size is one constant: SPR_SCALE = 1.15 (115% of the old 12x18 sprite; the owner chose it, v2.18). The old 12x18 pixel sprites (getSprite, spriteGrid) stay for the play designer and the menu previews.
-   Outline = SOFT: each part gets a darker shade of its OWN color (shK(col,.5), multiplicative: this is NOT the lightening shade() above). Poses: 'stand', 'ready' (2-point), 'p3' (3-point), 'run' with 8 frames. */
+const hx6=h=>typeof h==='string'&&/^#[0-9a-fA-F]{6}$/.test(h)?h:'#808080';
 const SPR_SCALE=1.15;
-const FIG={R:1,dirty:false,n:0,bmp:{},cap:3,down:0}; /* v2.73: cap = the most device pixels per game unit the figure layer may use (3: on a 3x phone screen the full 4 made a 2.8 million pixel layer redrawn every frame, a big part of the lag); down = how many times the game stepped it down because play was slow (see perfTick in p4.js) */
 const FG_W=22,FG_H=24,FG_AX=11,FG_AY=22; /* bitmap box in game units; the feet centre sits at (AX,AY) */
 const shK=(h,k)=>{const n=parseInt(hx6(h).slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return'#'+[(n>>16)&255,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')};
 const FG_L1=3.7,FG_L2=3.5,FG_TORSO=4.4,FG_UA=2.9,FG_FA=2.6;
@@ -3511,21 +3426,10 @@ function figMake(u,skin,pose,ph,face,R,sc,mk){
  if(x){x.save();x.setTransform(face<0?-k:k,0,0,k,face<0?w-FG_AX*k:FG_AX*k,FG_AY*k);
   fgDraw(x,fgSolve(pose,ph),Object.assign(fgPal(u,skin),mk?{mk:1}:{}),FG_OL);x.restore()}
  return{c,ax:face<0?w-FG_AX*k:FG_AX*k,ay:FG_AY*k}}
-function figBmp(e,pose,ph,face){
- const mk=e.side==='me'&&cbHelp()?1:0,key=e.side+(e.tone%3)+'|'+pose+'|'+ph+'|'+face+'|'+FIG.R+(mk?'|m':'');let b=FIG.bmp[key];if(b)return b;
- FIG.n++;return FIG.bmp[key]=figMake(uniOf(e.side),SK[e.tone%3][0],pose,ph,face,FIG.R,undefined,mk)}
-function cbHelp(){try{return v24On('cb')}catch(e){return false}}
-/* v2.30: the preview bitmaps. Cached by the drawn colours (the whole palette fgPal makes, so a change in any drawn swatch is a new key) + skin + pose + face + R; cleared by resetSprites and bounded, so redraws never grow it. */
 const FGSH=[5.75,1.3,.2]; /* the ground shadow under a figure: half width, half height, drop, in game units (drawP uses the same numbers) */
-const FIGPV={m:{},n:0};
-function figPv(u,tone,pose,face,R){
- const sk=SK[tone%3][0],key=Object.values(fgPal(u,sk)).join(',')+'|'+pose+'|'+face+'|'+R;let b=FIGPV.m[key];if(b)return b;
- if(FIGPV.n>=96){FIGPV.m={};FIGPV.n=0}FIGPV.n++;return FIGPV.m[key]=figMake(u,sk,pose,0,face,R)}
-
 /* ---------- v2.39: the FRONT view (and its BACK view) of the same natural body, for the places that show players facing or turned away from the viewer (the kick screen). Drawn from the same parts and colors (fgPal) as the side figure; it is not the side figure turned around.
    Units: 1 = the side figure's game unit; the origin is the ground between the feet, y grows downward (the mock-up's frontSolve/drawFront). Poses: stand, ready, p3, run (8 frames, ph = 0..1). Cached per palette, skin, pose, frame, view and pixels-per-unit; resetSprites() clears it. ---------- */
 const FRB={W:14,H:20,AX:7,AY:19}; /* the bitmap box in front units; the feet centre sits at (AX,AY) */
-const FIGX={m:{},n:0};
 function fgFrontSolve(kind,ph){
  const P=(x,y)=>({x,y});let F;
  if(kind==='stand')F={ank:[P(-1.5,-.9),P(1.5,-.9)],knee:[P(-1.4,-4.4),P(1.4,-4.4)],hip:[P(-1.25,-8.0),P(1.25,-8.0)],wY:-8.4,wW:3.8,shY:-12.0,shW:6.0,head:P(0,-14.75),neck:1,elb:[P(-3.35,-9.6),P(3.35,-9.6)],hand:[P(-3.2,-7.55),P(3.2,-7.55)]};
@@ -3583,6 +3487,148 @@ function figFMake(u,skin,pose,ph,back,ppu){
  const w=Math.ceil(FRB.W*ppu),h=Math.ceil(FRB.H*ppu),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
  if(x){x.save();x.setTransform(ppu,0,0,ppu,FRB.AX*ppu,FRB.AY*ppu);fgFrontDraw(x,fgFrontSolve(pose,ph),fgPal(u,skin),FG_OL,back);x.restore()}
  return{c,ax:FRB.AX*ppu,ay:FRB.AY*ppu}}
+/* v5.59: the pose leans drawP used (fs = -1 when the field is flipped, dir = the way he goes over); identical numbers */
+function lean(kind,t,dir,fs){let ang=0,ox=0;
+ if(kind==='fall'){const u=Math.min(1,t/.35),k=u*u*(3-2*u);ang=fs*dir*k*1.52;ox=fs*dir*k*3}
+ else if(kind==='dive'){const u=Math.min(1,t/.28),k=u*(2-u);ang=fs*dir*k*1.35;ox=fs*dir*k*5}
+ else if(kind==='miss'){const k=Math.sin(Math.PI*Math.min(1,t/.5));ang=fs*dir*k*1.1;ox=fs*dir*k*4}
+ else if(kind==='lock'){ang=fs*dir*(.17+.05*Math.sin(t));ox=fs*dir*1.5}
+ return{ang,ox}}
+const jump=t=>Math.sin(Math.PI*Math.min(1,t/.5))*9;   /* the interceptor's jump (t = s since the pick, up to .55) */
+/* one figure with its ground shadow, at device pixels: x,y = his feet in game units on this canvas, R = device px per game unit */
+function player(ctx,x,y,R,o){const b=o.b,ang=o.ang||0,ox=o.ox||0,k=R*SPR_SCALE,dx=(x+ox)*R,dy=y*R;
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse((x+ox*.6)*R,(y+FGSH[2])*R,FGSH[0]*(1+.7*Math.abs(ang))*R,FGSH[1]*R,0,0,7);ctx.fill();
+ if(o.alpha!=null)ctx.globalAlpha=o.alpha;
+ const src=o.src||b.c;
+ if(ang){const pv=5*k,c=Math.cos(ang),s=Math.sin(ang);ctx.setTransform(c,s,-s,c,dx,dy-pv);ctx.drawImage(src,-b.ax,-(b.ay-pv));ctx.setTransform(1,0,0,1,0,0)}
+ else ctx.drawImage(src,Math.round(dx-b.ax),Math.round(dy-b.ay-Math.round(o.jump||0)*R));
+ ctx.globalAlpha=1}
+/* the ball, ctx already in game units; z = its height (yards) */
+function ball(ctx,x,y,z){
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+1,3.3,1.1,0,0,7);ctx.fill();
+ const yy=y-3-(z||0)*5;
+ ctx.fillStyle='#8a4b1f';ctx.beginPath();ctx.ellipse(x,yy,3.4,2.2,-.2,0,7);ctx.fill();
+ ctx.strokeStyle='#5a2d10';ctx.lineWidth=.5;ctx.stroke();
+ ctx.strokeStyle='#fff';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(x-1.2,yy-.1);ctx.lineTo(x+1.2,yy-.1);ctx.stroke()}
+return{version:1,SCALE:SPR_SCALE,SK,hx6,shK,FG_W,FG_H,FG_AX,FG_AY,FG_OL,FGSH,FRB,poses:FG_POSES,solve:fgSolve,pal:fgPal,draw:fgDraw,make:figMake,frontSolve:fgFrontSolve,frontDraw:fgFrontDraw,frontMake:figFMake,lean,jump,player,ball}
+})();
+if(typeof window!=='undefined')window.PPSPR=PPSPR;
+
+/* ===== ps.js ===== */
+
+/* ---------- sprites: layered and uniform-driven ----------
+   Every player is built from parts (helmet, jersey, pants, socks, shoes, gloves, number)
+   using a uniform object. S.uni is yours, G.opp.uni is the opponent's.
+   To customize later, change a field and call resetSprites().
+   uniform = { helmet:{shell,stripe,mask,logo}, jersey:{main,trim,number},
+               pants:{main,stripe}, socks:{main,stripe}, shoes, gloves, outline } */
+/* v2.02: shared colors (the old defense card art is gone since v3.07; dc.js cardSvg has its own DCC colors); the card colors do not follow the team colors */
+const PAL={dark:'#0b0f1a',light:'#f4f4f8',red:'#ff6b6b',redHi:'#ffa3a3',redLo:'#c23b3b',gold:'#ffe14d',man:'#ffd400',rush:'#c79bff',turf0:'#2a6034',turf1:'#2f6b3a',los:'#8cbcff'};
+const SW=12,SH=18;let ANIM_DT=0; /* v1.59: frame time for the run cycle */
+const SK=PPSPR.SK;   /* v5.59: the skin tones live in sprites.js */
+const DIG={'0':['11','10','11'],'1':['01','01','01'],'2':['11','01','10'],'3':['11','01','11'],'4':['10','11','01'],'5':['11','10','01'],'6':['10','11','11'],'7':['11','01','01'],'8':['11','11','11'],'9':['11','11','01']};
+const NUMS2={'0':['11','11'],'1':['1','1'],'2':['11','10'],'3':['01','11'],'4':['10','01'],'5':['10','11'],'6':['01','10'],'7':['11','01'],'8':['11','11'],'9':['11','00']};
+const NUMS={OL:[62,64,66,68,70],QB:[12],RB:[22],TE:[86],WR:[81,84,88],DL:[91,92,93,94],LB:[51,52,53],DB:[21,24,29,31],K:[3]};
+const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const shade=(h,f)=>'#'+hexRGB(h).map(v=>{v=f<0?v*(1+f):v+(255-v)*f;return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')}).join('');
+const lum=h=>{const[r,g,b]=hexRGB(h);return .3*r+.59*g+.11*b};
+function defaultUni(c,away){
+ const ink=lum(c.c)>150?'#1a1a22':'#f4f4f8';
+ return{helmet:{shell:c.d,stripe:'#f4f4f8',mask:'#cfd3dc',logo:c.c},
+  jersey:{main:c.c,trim:'#f4f4f8',number:ink},
+  pants:{main:away?c.d:'#e9ebf2',stripe:c.c},
+  socks:{main:c.c,stripe:'#f4f4f8'},shoes:'#16161c',gloves:'#f4f4f8',outline:'#0b0b12'}}
+function dress(e,side,i){
+ const n=NUMS[e.k]||[0];e.side=side;e.num=n[i%n.length];e.tone=(e.k.charCodeAt(0)+i*5+(side==='me'?1:2))%3}
+const spriteCache={};
+function resetSprites(){for(const k in spriteCache)delete spriteCache[k];if(typeof FIG!=='undefined')FIG.bmp={};if(typeof FIGPV!=='undefined'){FIGPV.m={};FIGPV.n=0}if(typeof FIGX!=='undefined'){FIGX.m={};FIGX.n=0}dcCacheClear()}
+function spriteGrid(u,tone,frame,num,kind){
+ const P=1,w=SW+2,h=SH+2,g=Array.from({length:h},()=>Array(w).fill(null)),sk=SK[tone%3];
+ const put=(x,y,c)=>{if(c&&x>=0&&x<SW&&y>=0&&y<SH)g[y+P][x+P]=c};
+ const rect=(x,y,ww,hh,c)=>{for(let j=0;j<hh;j++)for(let i=0;i<ww;i++)put(x+i,y+j,c)};
+ const jm=u.jersey.main,jd=shade(jm,-.22);
+ /* legs: [x, lift]. back leg first */
+ /* v1.59: a four-pose run cycle (frames 1 to 4: far leg back / legs passing / far leg forward / passing) with arms swinging against the legs; frame 0 stands. [x, lift] with the far leg first.
+    v1.93: the body is turned more sideways (a narrower torso, arms and legs closer together) and the pants are longer (4 rows instead of 2) with a stripe down the side of each leg. */
+ const L=[[[4,0],[5,0]],[[2,1],[6,0]],[[5,0],[4,2]],[[6,0],[2,1]],[[4,2],[5,0]]][frame%5];
+ L.forEach(([x0,lift],idx)=>{
+  const pm=idx?u.pants.main:shade(u.pants.main,-.12),ph=4-lift,ps=idx?u.pants.stripe:shade(u.pants.stripe,-.15);
+  rect(x0,12,3,ph,pm);
+  for(let y=13;y<12+ph;y++){put(x0,y,shade(pm,.1));put(x0+2,y,shade(pm,-.15))}
+  rect(x0+1,12,1,ph,ps);                                   /* the side stripe, from the waist to the hem */
+  put(x0,12,shade(pm,-.3));put(x0+2,12,shade(pm,-.3));     /* waistband shadow */
+  rect(x0,16-lift,3,1,u.socks.main);if(lift<1)put(x0,16,u.socks.stripe);
+  rect(x0,17-lift,4,1,u.shoes);put(x0+3,17-lift,shade(u.shoes,.55));put(x0+1,17-lift,shade(u.shoes,.2))});
+ rect(3,12,6,1,shade(u.pants.main,-.2));put(5,12,u.pants.stripe);put(6,12,u.pants.stripe);  /* belt line between the legs */
+ /* arms */
+ const AR=[[2,9],[10,1],[9,2],[1,10],[2,9]][frame%5];
+ for(const[ax,back]of[[AR[0],1],[AR[1],0]]){
+  const m=back?jd:jm;
+  rect(ax,8,1,2,m);put(ax,8,back?jd:shade(jm,.14));put(ax,9,back?shade(u.jersey.trim,-.2):u.jersey.trim);
+  rect(ax,10,1,2,back?sk[1]:sk[0]);put(ax,11,back?shade(u.jersey.trim,-.25):u.jersey.trim);put(ax,12,back?shade(u.gloves,-.2):u.gloves)}
+ /* torso: six wide, five tall (turned to the side) */
+ rect(3,7,6,1,jm);rect(3,8,6,4,jm);rect(5,7,2,1,u.jersey.trim);
+ /* shoulder pads: shaded, bulkier for linemen and linebackers */
+ put(2,7,jd);put(9,7,jd);put(3,7,shade(jm,.2));put(4,7,shade(jm,.12));
+ if(kind==='OL'||kind==='DL'||kind==='LB'){put(2,8,jd);put(9,8,jd)}
+ /* torso shading: light on the left, dark on the right, hem at the bottom */
+ for(let y=8;y<11;y++)put(3,y,shade(jm,.1));
+ rect(8,8,1,4,jd);rect(3,11,6,1,jd);rect(7,9,1,2,shade(jm,-.1));
+ for(let x=4;x<8;x++)put(x,11,shade(jm,-.14));
+ /* v1.94: smaller jersey numbers: two rows tall (was three) and a 1 is one pixel wide, so a number like 81 or 12 is only 4 pixels across */
+ const s=String(num),gl=[...s].map(c=>NUMS2[c]),wd=gl.reduce((a,b)=>a+b[0].length,0)+(gl.length-1);let nx=3+Math.floor((5-wd)/2);
+ for(const d of gl){for(let r=0;r<2;r++)for(let c=0;c<d[r].length;c++)if(d[r][c]==='1')put(nx+c,8+r,u.jersey.number);nx+=d[0].length+1}
+ /* neck + helmet */
+ rect(5,6,3,1,sk[1]);
+ const hs=u.helmet.shell;
+ rect(4,0,4,1,hs);rect(3,1,5,5,hs);rect(3,5,5,1,shade(hs,-.2));
+ rect(4,1,4,1,u.helmet.stripe);put(5,3,u.helmet.logo);put(5,4,u.helmet.logo);put(3,2,shade(hs,.25));put(4,2,shade(hs,.25));
+ put(4,0,shade(hs,.35));put(5,0,shade(hs,.2));put(7,2,shade(hs,-.2));put(7,3,shade(hs,-.2));put(7,4,shade(hs,-.28));
+ put(6,3,shade(hs,-.5));                      /* ear hole */
+ rect(8,2,2,3,sk[0]);put(8,2,shade(sk[0],.1));put(9,2,sk[0]);
+ put(8,3,'#f4f4f8');put(9,3,'#14141c');       /* eye: white and pupil */
+ put(8,4,shade(sk[0],-.1));put(9,4,shade(sk[0],-.1));
+ rect(8,5,2,1,sk[1]);
+ /* facemask: a vertical bar down the front, a bar under the eye, the chin bar, and a chin strap */
+ put(10,2,u.helmet.mask);put(10,3,u.helmet.mask);put(10,4,u.helmet.mask);put(10,5,u.helmet.mask);
+ put(9,4,shade(u.helmet.mask,-.12));rect(8,5,2,1,u.helmet.mask);put(7,5,shade(hs,-.35));
+
+ /* v1.59: running players lean the head and neck one pixel forward */
+ if(frame>0)for(let y=0;y<=6;y++){const row=g[y+P];for(let x=SW-1;x>=1;x--)row[x+P]=row[x-1+P];row[P]=null}
+ /* outline pass */
+ const out=u.outline||'#0b0b12',src=g.map(r=>r.slice());
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(!src[j][i]){
+  if((j>0&&src[j-1][i])||(j<h-1&&src[j+1][i])||(i>0&&src[j][i-1])||(i<w-1&&src[j][i+1]))g[j][i]=out}
+ return{g,w,h}}
+function getSprite(e,frame,face){
+ const key=e.side+e.tone+'|'+e.num+'|'+e.k+'|'+frame+'|'+face;
+ let c=spriteCache[key];if(c)return c;
+ const u=uniOf(e.side),{g,w,h}=spriteGrid(u,e.tone,frame,e.num,e.k);
+ c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const col=g[j][i];if(col){x.fillStyle=col;x.fillRect(face>0?i:w-1-i,j,1,1)}}
+ return spriteCache[key]=c}
+
+/* ---------- v2.18: SMOOTH SIDE-VIEW FIGURES (the owner's pick from the sprite mock-up) ----------
+   Players are drawn at the screen's own resolution on their own canvas layer (#cfg, FIG.R device pixels per game unit), no pixel grid, from a small skeleton (feet, shins, thighs, torso, arms, helmet).
+   Each (side, skin tone, pose, run frame, facing) is drawn ONCE into a bitmap at the current scale and reused; resetSprites() and a resize/zoom (FIG.R changes) remake them. Nothing rebuilds the skeleton per frame.
+   Size is one constant: SPR_SCALE = 1.15 (115% of the old 12x18 sprite; the owner chose it, v2.18). The old 12x18 pixel sprites (getSprite, spriteGrid) stay for the play designer and the menu previews.
+   Outline = SOFT: each part gets a darker shade of its OWN color (shK(col,.5), multiplicative: this is NOT the lightening shade() above). Poses: 'stand', 'ready' (2-point), 'p3' (3-point), 'run' with 8 frames. */
+const SPR_SCALE=PPSPR.SCALE,{FG_W,FG_H,FG_AX,FG_AY,shK,FG_OL,FGSH,FRB}=PPSPR,fgSolve=PPSPR.solve,fgPal=PPSPR.pal,fgDraw=PPSPR.draw,figMake=PPSPR.make,fgFrontSolve=PPSPR.frontSolve,fgFrontDraw=PPSPR.frontDraw,figFMake=PPSPR.frontMake;   /* v5.59 (#393): the figure art lives in sprites.js (PPSPR), the one home the SPRITES view shares; these names stay for the game */
+const FIG={R:1,dirty:false,n:0,bmp:{},cap:3,down:0}; /* v2.73: cap = the most device pixels per game unit the figure layer may use (3: on a 3x phone screen the full 4 made a 2.8 million pixel layer redrawn every frame, a big part of the lag); down = how many times the game stepped it down because play was slow (see perfTick in p4.js) */
+function figBmp(e,pose,ph,face){
+ const mk=e.side==='me'&&cbHelp()?1:0,key=e.side+(e.tone%3)+'|'+pose+'|'+ph+'|'+face+'|'+FIG.R+(mk?'|m':'');let b=FIG.bmp[key];if(b)return b;
+ FIG.n++;return FIG.bmp[key]=figMake(uniOf(e.side),SK[e.tone%3][0],pose,ph,face,FIG.R,undefined,mk)}
+function cbHelp(){try{return v24On('cb')}catch(e){return false}}
+/* v2.30: the preview bitmaps. Cached by the drawn colours (the whole palette fgPal makes, so a change in any drawn swatch is a new key) + skin + pose + face + R; cleared by resetSprites and bounded, so redraws never grow it. */
+const FIGPV={m:{},n:0};
+function figPv(u,tone,pose,face,R){
+ const sk=SK[tone%3][0],key=Object.values(fgPal(u,sk)).join(',')+'|'+pose+'|'+face+'|'+R;let b=FIGPV.m[key];if(b)return b;
+ if(FIGPV.n>=96){FIGPV.m={};FIGPV.n=0}FIGPV.n++;return FIGPV.m[key]=figMake(u,sk,pose,0,face,R)}
+
+/* ---------- v2.39: the FRONT view (and its BACK view) of the same natural body, for the places that show players facing or turned away from the viewer (the kick screen). Drawn from the same parts and colors (fgPal) as the side figure; it is not the side figure turned around.
+   Units: 1 = the side figure's game unit; the origin is the ground between the feet, y grows downward (the mock-up's frontSolve/drawFront). Poses: stand, ready, p3, run (8 frames, ph = 0..1). Cached per palette, skin, pose, frame, view and pixels-per-unit; resetSprites() clears it. ---------- */
+const FIGX={m:{},n:0};
 function figFront(u,tone,pose,ph,back,ppu){
  ppu=Math.max(.5,Math.round(ppu*16)/16);const sk=SK[tone%3][0],key=Object.values(fgPal(u,sk)).join(',')+'|F'+pose+'|'+ph+'|'+(back?1:0)+'|'+ppu;let b=FIGX.m[key];if(b)return b;
  if(FIGX.n>=160){FIGX.m={};FIGX.n=0}FIGX.n++;return FIGX.m[key]=figFMake(u,sk,pose,ph,back,ppu)}
@@ -3596,7 +3642,7 @@ function figSide(u,tone,pose,ph,face,R,sc){
    Side is shown by the outline alone: the team with the LIGHTER jersey (WCAG relative luminance) gets the dark outline, the other the light one, a tie gives the user's team the light one.
    Each team keeps its outline for the whole game. ---------- */
 const OLN_D='#0b0f1a',OLN_L='#f4f4f8';
-const hx6=h=>typeof h==='string'&&/^#[0-9a-fA-F]{6}$/.test(h)?h:'#808080';
+const hx6=PPSPR.hx6;   /* v5.59: sprites.js */
 const lin1=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
 const rLum=h=>{const[r,g,b]=hexRGB(hx6(h)).map(lin1);return .2126*r+.7152*g+.0722*b};
 const cRat=(a,b)=>{const x=rLum(a),y=rLum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};

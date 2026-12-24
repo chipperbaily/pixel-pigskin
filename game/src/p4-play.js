@@ -125,37 +125,24 @@ function drawP(e,col,dark,opt){
  const down=e.fall!=null||e.dive!=null;
  const sp=Math.abs(e.vx)+Math.abs(e.vy);let fr=0; /* v1.59: the stride rate follows the player's speed. v1.60: only while the play is live, so everyone stands when it ends. v2.18: the cycle has 8 frames (it had 4) over the same stride time, so fr is 1 to 8 */
  if(sp>1&&live&&!down&&e.miss==null){e.rp=(e.rp==null?(e.ph||0)*4:e.rp)+ANIM_DT*sp*1.1;fr=1+Math.floor(e.rp*2)%8}
- let jump=0;if(e.pick!=null){e.pick+=ANIM_DT;if(e.pick>.55)e.pick=null;else jump=Math.sin(Math.PI*Math.min(1,e.pick/.5))*9} /* v1.88: the interceptor jumps for the ball */
+ let jump=0;if(e.pick!=null){e.pick+=ANIM_DT;if(e.pick>.55)e.pick=null;else jump=PPSPR.jump(e.pick)} /* v1.88: the interceptor jumps for the ball */
  if(e.lock&&live&&!down){e.rp=(e.rp==null?(e.ph||0)*4:e.rp)+ANIM_DT*9;fr=1+Math.floor(e.rp*2)%8} /* v1.87: a locked lineman and rusher drive their legs */
  let f=e.fc||(e.side==='me'?1:-1);if(Math.abs(e.vx)>.8)f=e.vx>0?1:-1;
  /* v1.60: tackled runner falls away from the tackler, tacklers dive at him, a missed tackle is a short lunge */
- let ang=0,ox=0;
- if(e.fall!=null){const u=Math.min(1,e.fall/.35),k=u*u*(3-2*u);ang=fs*e.fdir*k*1.52;ox=fs*e.fdir*k*3}
- else if(e.dive!=null){const u=Math.min(1,e.dive/.28),k=u*(2-u);f=e.ddir;ang=fs*e.ddir*k*1.35;ox=fs*e.ddir*k*5}
- else if(e.miss!=null){const k=Math.sin(Math.PI*Math.min(1,e.miss/.5));f=e.mdir;ang=fs*e.mdir*k*1.1;ox=fs*e.mdir*k*4}
- else if(e.lock&&live){f=e.ldir;ang=fs*e.ldir*(.17+.05*Math.sin(G.t*11+(e.ph||0)));ox=fs*e.ldir*1.5}
+ /* v5.59 (#393): the lean numbers live in sprites.js (PPSPR.lean), shared with the SPRITES view */
+ const L=e.fall!=null?PPSPR.lean('fall',e.fall,e.fdir,fs):e.dive!=null?(f=e.ddir,PPSPR.lean('dive',e.dive,e.ddir,fs)):e.miss!=null?(f=e.mdir,PPSPR.lean('miss',e.miss,e.mdir,fs)):e.lock&&live?(f=e.ldir,PPSPR.lean('lock',G.t*11+(e.ph||0),e.ldir,fs)):null,ang=L?L.ang:0,ox=L?L.ox:0;
  const face=FLIP?-f:f;
  if(FX){ /* v2.18: the figure: a pre-drawn bitmap at the screen's own resolution (see ps.js), put on the figure layer at a device-pixel position */
-  const R=FIG.R,k=R*SPR_SCALE,oy=FT-HR,run=fr>0,pose=run?'run':e.fall!=null?'stand':(e.dive!=null||e.miss!=null)?'ready':figStance(e),b=figBmp(e,pose,run?(fr-1)/8:0,face),dx=(X+ox)*R,dy=(Y-oy)*R;
-  FX.setTransform(1,0,0,1,0,0);
-  FX.fillStyle='rgba(0,0,0,.3)';FX.beginPath();FX.ellipse((X+ox*.6)*R,(Y-oy+FGSH[2])*R,FGSH[0]*(1+.7*Math.abs(ang))*R,FGSH[1]*R,0,0,7);FX.fill();
-  if(e.stun>0)FX.globalAlpha=.55;
-  let src=b.c;if(e.hit>0){src=hitTint(b);if(ANIM_DT>0)e.hit--} /* v2.40: the white flash */
-  if(ang){const pv=5*k,c=Math.cos(ang),s=Math.sin(ang);FX.setTransform(c,s,-s,c,dx,dy-pv);FX.drawImage(src,-b.ax,-(b.ay-pv));FX.setTransform(1,0,0,1,0,0)}
-  else FX.drawImage(src,Math.round(dx-b.ax),Math.round(dy-b.ay-Math.round(jump)*R));
-  FX.globalAlpha=1}
+  const R=FIG.R,oy=FT-HR,run=fr>0,pose=run?'run':e.fall!=null?'stand':(e.dive!=null||e.miss!=null)?'ready':figStance(e),b=figBmp(e,pose,run?(fr-1)/8:0,face);
+  let src=null;if(e.hit>0){src=hitTint(b);if(ANIM_DT>0)e.hit--} /* v2.40: the white flash */
+  PPSPR.player(FX,X,Y-oy,R,{b,ang,ox,jump,alpha:e.stun>0?.55:null,src})}   /* v5.59 (#393): shadow + figure drawn by sprites.js */
  if(opt&&opt.ring&&!down){cx.strokeStyle=opt.ring;cx.lineWidth=1.5;cx.strokeRect(x-10,y-26,21,29)} /* v2.18: the ring and the number sit on the top layer, a little larger for the 115% figures */
  if(opt&&opt.n&&!down){const z=rsz(7,10);rstrip(''+opt.n,x,y-28,z,'center');txt(''+opt.n,x,y-28,z,opt.nc||'#fff','center')}}
 /* v2.18: the ball is drawn smooth on the figure layer (over the players), in game units */
 function drawBall(b){
  const x=sx(b.x),y=sy(b.y);
  if(!FX)return;
- figUnits();
- FX.fillStyle='rgba(0,0,0,.35)';FX.beginPath();FX.ellipse(x,y+1,3.3,1.1,0,0,7);FX.fill();
- const yy=y-3-(b.z||0)*5;
- FX.fillStyle='#8a4b1f';FX.beginPath();FX.ellipse(x,yy,3.4,2.2,-.2,0,7);FX.fill();
- FX.strokeStyle='#5a2d10';FX.lineWidth=.5;FX.stroke();
- FX.strokeStyle='#fff';FX.lineWidth=.55;FX.beginPath();FX.moveTo(x-1.2,yy-.1);FX.lineTo(x+1.2,yy-.1);FX.stroke();
+ figUnits();PPSPR.ball(FX,x,y,b.z||0);   /* v5.59 (#393): sprites.js */
  FX.setTransform(1,0,0,1,0,0)}
 function curBall(){
  const p=G.play;
