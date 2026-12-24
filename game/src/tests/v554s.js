@@ -19,7 +19,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  /* 1. HOME > SETTINGS (CASUAL's short page) */
  ok(await tapEl('[data-tt="set"]'),'HOME: SETTINGS');await sleep(500);
  const pg=await p.evaluate(()=>{const n=document.querySelector('.n3sg');return{nw:!!n,rows:n?[...n.querySelectorAll('.stl,.lab,b,label,h4')].map(e=>e.textContent.trim()).filter(Boolean).slice(0,12):[],txt:n?n.textContent.replace(/\s+/g,' ').slice(0,3000):'',spd:/CLASSIC: GAME SPEED/i.test(document.body.innerText)}});
- ok(pg.nw&&/THROWS/i.test(pg.txt)&&/CAMERA/i.test(pg.txt)&&/FLIP FIELD/i.test(pg.txt)&&/QB TYPE/i.test(pg.txt)&&/QUALITY/i.test(pg.txt),'SETTINGS has a NEW part with THROWS, CAMERA, FLIP FIELD, QB TYPE, QUALITY: '+pg.txt.slice(0,160));
+ ok(pg.nw&&/THROWS/i.test(pg.txt)&&/CAMERA/i.test(pg.txt)&&/FLIP FIELD/i.test(pg.txt)&&/QB TYPE/i.test(pg.txt)&&/QUALITY/i.test(pg.txt)&&/POCKET/i.test(pg.txt),'SETTINGS has a NEW part with THROWS, CAMERA, FLIP FIELD, QB TYPE, POCKET, QUALITY: '+pg.txt.slice(0,160));
  ok(pg.spd,'GAME SPEED reads CLASSIC: GAME SPEED');
  ok(await tapEl('.n3sg [data-n3p="PULL"]'),'tap THROWS: PULL');await sleep(300);ok(await tapEl('.n3sg [data-n3cs="side"]'),'tap CAMERA: SIDE');await sleep(300);
  const st=await p.evaluate(()=>({p:localStorage.getItem('pixelPigskin.n3Pass'),c:localStorage.getItem('pixelPigskin.n3Cam'),pSel:!!document.querySelector('.n3sg [data-n3p="PULL"].sel'),cSel:!!document.querySelector('.n3sg [data-n3cs="side"].sel')}));

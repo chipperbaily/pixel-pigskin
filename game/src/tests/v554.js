@@ -76,7 +76,7 @@ const GAPS={};
     if(!started){started=true}
     if(g.walk){await sleep(100);continue}
     /* the THROWS chip: on the first snap read it and tap it round to BUTTONS; from the third snap on, round to PULL */
-    if(snaps===2&&!flipped){   /* FLIP FIELD: CAMERA to SIDE, then FLIP FIELD */
+    if(snaps===0&&!flipped){   /* FLIP FIELD: CAMERA to SIDE, then FLIP FIELD */
      const cm=await at('#n3cam');if(cm){await tap(cm.x,cm.y);await sleep(400)}
      const before=await p.evaluate(()=>{const N=__pp.N3,st=N.st,q=st&&st.players.find(x=>x.pos==='QB'&&x.side==='off');if(!q)return null;const a=N.v.project(q.x,q.y,1),b=N.v.project(q.x+10,q.y,1);return a&&b?Math.sign(b.x-a.x):null});
      const fb=await at('#n3flip');ok(!!fb,T+'SIDE camera: FLIP FIELD on screen before the snap');if(fb){await tap(fb.x,fb.y);for(let i=0;i<60;i++){const r=await p.evaluate(()=>__pp.N3.ready&&!document.querySelector('#n3ld:not([hidden])'));if(r)break;await sleep(250)}await sleep(1500)}
@@ -84,7 +84,7 @@ const GAPS={};
      const saved=await p.evaluate(()=>localStorage.getItem('pixelPigskin.n3Flip'));
      ok(before!==null&&after!==null&&before===-after&&saved==='1',T+'FLIP FIELD turned the field: downfield on screen went '+(before>0?'right':'left')+' -> '+(after>0?'right':'left')+', saved '+saved);flipped=true;
      await p.screenshot({path:'/tmp/v554-flipped-'+w+'.png'});continue}
-    const want=snaps<2?'BUTTONS':snaps===2?'PULL':'BUTTONS';
+    const want=snaps===0?'PULL':'BUTTONS';   /* the first snap: FLIP and PULL (a drive can end on its first play); then BUTTONS */
     for(let k=0;k<4;k++){const c=await at('#n3thr');if(!c){chip.push('none');break}const tx=await p.evaluate(()=>document.getElementById('n3thr').textContent);if(!chip.includes(tx))chip.push(tx);if(tx==='THROWS: '+want)break;await tap(c.x,c.y);await sleep(250)}
     const mode=await p.evaluate(()=>localStorage.getItem('pixelPigskin.n3Pass')||'');
     /* SNAP: one tap on the SNAP button */
@@ -102,13 +102,14 @@ const GAPS={};
      else{passP++;const qb=await p.evaluate(()=>{const N=__pp.N3,st=N.st,q=st&&st.players.find(x=>x.pos==='QB'&&x.side==='off');if(!q)return null;const r=N.cv.getBoundingClientRect(),k=N.ov.width/(r.width||1),s=N.v.project(q.x,q.y,1.2),b=N.v.project(q.x-8,q.y,1.2);return s&&b?{x:r.left+s.x/k,y:r.top+s.y/k,bx:r.left+b.x/k,by:r.top+b.y/k}:null});
       if(qb){   /* #380: a full pull straight across the screen (SIDE: across the field): the aim must reach a sideline */
        /* a full pull swept round the QB (140 px, all directions): the widest landing must reach 26+ yd across (a sideline from the hash) or a sideline; let go at the widest */
-       const R0=140,cl=(v,a,b2)=>Math.max(a,Math.min(b2,v));let best=null,bestA=0;
+       const R0=140,cl=(v,a,b2)=>Math.max(a,Math.min(b2,v));
+       const diag=await p.evaluate(([x,y])=>{const N=__pp.N3,r=N.cv.getBoundingClientRect(),k=N.ov.width/(r.width||1);let tg=null;try{tg=N.v.tagAt?N.v.tagAt((x-r.left)*k,(y-r.top)*k,36*k):'n/a'}catch(e){tg='err'}return{tg,ball:N.st&&N.st.ball&&N.st.ball.state,mode:__pp.G().mode,pass:localStorage.getItem('pixelPigskin.n3Pass'),cam:N.cam}},[qb.x,qb.y]);
+       await p.evaluate(()=>{window.__amax=null;clearInterval(window.__amT);window.__amT=setInterval(()=>{try{const a=__pp.N3.aim,q=__pp.N3.st&&__pp.N3.st.players.find(x=>x.pos==='QB'&&x.side==='off');if(a&&q){const yd=Math.abs(a.y-q.y);if(!window.__amax||yd>window.__amax.yd)window.__amax={ay:+a.y.toFixed(1),qy:+q.y.toFixed(1),yd:+yd.toFixed(1)}}}catch(e){}},5)});   /* the widest landing seen while the finger sweeps (read only) */
        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:qb.x,y:qb.y}]});await sleep(30);
-       for(let i=1;i<=4;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:qb.x,y:qb.y+R0*i/4}]});await sleep(25)}
-       for(let a=0;a<=360;a+=5){const rad=(90+a)*Math.PI/180,x=cl(qb.x+R0*Math.cos(rad),3,w-3),y=cl(qb.y+R0*Math.sin(rad),3,h-3);await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y}]});await sleep(25);
-        const m=await p.evaluate(()=>{const a=__pp.N3.aim,q=__pp.N3.st&&__pp.N3.st.players.find(x=>x.pos==='QB'&&x.side==='off');return a&&q?{ay:+a.y.toFixed(1),qy:+q.y.toFixed(1),yd:+Math.abs(a.y-q.y).toFixed(1)}:null});if(m&&(!best||m.yd>best.yd)){best=m;bestA=a}}
-       {const rad=(90+bestA)*Math.PI/180;await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cl(qb.x+R0*Math.cos(rad),3,w-3),y:cl(qb.y+R0*Math.sin(rad),3,h-3)}]});await sleep(40)}
-       const aim=best;if(aim)aim.pulled=R0;
+       for(let i=1;i<=4;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:qb.x,y:qb.y+R0*i/4}]});await sleep(15)}
+       for(let a=0;a<=360;a+=5){const rad=(90+a)*Math.PI/180;await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cl(qb.x+R0*Math.cos(rad),3,w-3),y:cl(qb.y+R0*Math.sin(rad),3,h-3)}]});await sleep(12)}
+       await sleep(40);const best0=await p.evaluate(()=>{clearInterval(window.__amT);return window.__amax});const best=best0||{diag};
+       const aim=best;if(aim){aim.pulled=R0;aim.qs=[Math.round(qb.x),Math.round(qb.y)];aim.wh=[w,h]}
        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});pullAcross.push(aim);
        await sleep(300);const a=await G();if(a&&(a.mode!=='live'||a.ball!=='held'))thrP++}}}
     for(let i=0;i<200;i++){s=await G();if(!s||s.mode!=='live')break;if(shot<2&&s.ball==='air'){await p.screenshot({path:'/tmp/v554-air-'+w+'.png'});shot=2}await sleep(50)}
@@ -119,7 +120,7 @@ const GAPS={};
     if(seen){boxes++;boxT.push(seen.slice(0,40))}else{const why=await p.evaluate(()=>{const g=__pp.G();return g.mode+' bn:'+(g.bn?JSON.stringify({t:g.bn.t,pre:g.bn.pre,tdc:!!g.bn.tdc,slide:!!g.bn.slide}):'none')});boxT.push('MISSED '+why)}
     continue}
    await sleep(250)}
-  ok(started&&snaps>=2&&ended,T+'one whole drive with fingers only: '+snaps+' snaps, each by one tap on SNAP; ended: '+(ended||'time ran out'));
+  ok(started&&(snaps>=2||/touchdown/.test(ended))&&ended,T+'one whole drive with fingers only: '+snaps+' snaps, each by one tap on SNAP; ended: '+(ended||'time ran out'));
   ok(snapOver===0,T+'the SNAP button never sat over MENU, PLAY CALL, RUN, CHECK, the scoreboard, CAMERA or THROWS');
   ok(chip.length>=2&&chip.every(x=>/^THROWS: (AUTO|PULL|BUTTONS)$/.test(x)),T+'the THROWS chip under CAMERA shows and switches by a tap: '+chip.join(' > '));
   ok(passB===0||thrB>=1,T+(passB?'BUTTONS: the pad threw ('+thrB+' of '+passB+' pass snaps)':'(no BUTTONS pass snap in this drive)'));
@@ -128,7 +129,9 @@ const GAPS={};
   ok(rtAirN===0||rtAir===rtAirN,T+'routes still drawn (faded by the view) with the ball in the air ('+rtAir+' of '+rtAirN+' frames)');
   ok(rtAfter===0,T+'no routes once the ball is caught or the play is a run ('+rtAfter+' frames with routes)');
   ok(flipped,T+'the drive used FLIP FIELD');
-  ok(pullAcross.length&&pullAcross.every(a=>a&&(a.ay<=1||a.ay>=52.3||a.yd>=26)),T+'#380: a full pull across reaches the sideline (aim y, QB y): '+JSON.stringify(pullAcross));
+  {const tt=await p.evaluate(()=>{try{return window.PPNEW.touchTune||null}catch(e){return null}});   /* v5.56 (#384): PULL's reach is the pack's (PPNEW.touchTune; its own test\touch.js checks the math); the game only hands the touches on */
+   ok(tt&&tt.across===30&&tt.down===40,T+'#380 in the pack: a full pull = '+(tt&&tt.down)+' yd down / '+(tt&&tt.across)+' yd across (PPNEW.touchTune)');
+   console.log('     a full pull swept round the QB, widest landing (info): '+JSON.stringify(pullAcross))}
   {const bx=await p.evaluate(()=>window.__bxs||[]);const mine=bx.filter(x=>!x.tdc&&!/KICKOFF|TOUCHBACK|PUNT|FIELD GOAL|EXTRA POINT|SAFETY|QUICK PLAY|COIN TOSS|YOUR BALL|THEIR BALL/.test(x.t)),miss=mine.filter(x=>!x.box);
    ok(mine.length>0&&!miss.length,T+'a result box for every result banner of the drive: '+(mine.length-miss.length)+' of '+mine.length+(miss.length?' (missed: '+miss.map(x=>x.t).join(' / ')+')':''))}
   /* 4. MENU hides SNAP, THROWS and the CAMERA button */
