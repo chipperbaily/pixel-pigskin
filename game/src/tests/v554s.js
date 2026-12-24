@@ -21,7 +21,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const pg=await p.evaluate(()=>{const n=document.querySelector('.n3sg');return{nw:!!n,rows:n?[...n.querySelectorAll('.stl,.lab,b,label,h4')].map(e=>e.textContent.trim()).filter(Boolean).slice(0,12):[],txt:n?n.textContent.replace(/\s+/g,' ').slice(0,3000):'',spd:/CLASSIC: GAME SPEED/i.test(document.body.innerText)}});
  ok(pg.nw&&/THROWS/i.test(pg.txt)&&/CAMERA/i.test(pg.txt)&&/FLIP FIELD/i.test(pg.txt)&&/QB TYPE/i.test(pg.txt)&&/QUALITY/i.test(pg.txt)&&/POCKET/i.test(pg.txt),'SETTINGS has a NEW part with THROWS, CAMERA, FLIP FIELD, QB TYPE, POCKET, QUALITY: '+pg.txt.slice(0,160));
  ok(pg.spd,'GAME SPEED reads CLASSIC: GAME SPEED');
- ok(await tapEl('.n3sg [data-n3p="PULL"]'),'tap THROWS: PULL');await sleep(300);ok(await tapEl('.n3sg [data-n3cs="side"]'),'tap CAMERA: SIDE');await sleep(300);
+ ok(await tapEl('.n3sg [data-n3p="PULL"]'),'tap THROWS: PULL');await sleep(300);ok(await tapEl('.n3sg [data-n3cs="side"]'),'tap CAMERA: SIDE');await sleep(300);ok(await tapEl('.n3sg [data-n3pk="NFL"]'),'tap POCKET: NFL');await sleep(300);
  const st=await p.evaluate(()=>({p:localStorage.getItem('pixelPigskin.n3Pass'),c:localStorage.getItem('pixelPigskin.n3Cam'),pSel:!!document.querySelector('.n3sg [data-n3p="PULL"].sel'),cSel:!!document.querySelector('.n3sg [data-n3cs="side"].sel')}));
  ok(st.p==='PULL'&&st.c==='side'&&st.pSel&&st.cSel,'saved and marked: '+JSON.stringify(st));
  /* 2. a NEW game: the field's buttons say the same */
@@ -30,6 +30,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await sleep(800);const ch=await p.evaluate(()=>({cam:(document.getElementById('n3cam')||{}).textContent,thr:(document.getElementById('n3thr')||{}).textContent,flip:!!document.getElementById('n3flip')&&!document.getElementById('n3flip').hidden}));
  ok(ready&&ch.cam==='CAMERA: SIDE'&&ch.thr==='THROWS: PULL','the field\'s buttons match SETTINGS: '+JSON.stringify(ch));
  ok(ch.flip,'with SIDE, FLIP FIELD shows on the field');
+ const pk=await p.evaluate(()=>{const q=__pp.PEN.p,su=q&&q.setup;return su&&su.moment?su.moment.pocket:'(no setup)'});ok(pk==='NFL','POCKET NFL reaches the pack\'s play setup (moment.pocket '+pk+')');
  /* 3. the reverse: CAMERA on the field, then MENU > SETTINGS > NEW shows it */
  ok(await tapEl('#n3cam'),'tap the field\'s CAMERA');await sleep(300);ok(await tapEl('#bMenu'),'MENU');await sleep(300);ok(await tapEl('[data-pz="set"]'),'MENU > SETTINGS');await sleep(500);
  const ig=await p.evaluate(()=>({beh:!!document.querySelector('#pzs .n3sg [data-n3cs="behind"].sel'),txt:((document.querySelector('#pzs .n3sg')||{}).textContent||'').replace(/\s+/g,' ').slice(0,80)}));

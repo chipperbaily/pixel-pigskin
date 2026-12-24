@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.57',['NEW: the POCKET setting now changes how long your line holds. Play pack 14.']],
   ['5.56',['NEW: play pack 13. The touch controls now come from the play pack, the same as in the lab.','SETTINGS > NEW: POCKET (EASY, NORMAL, NFL).']],
   ['5.55',['NEW: SNAP no longer covers RUN or PLAY CALL.','NEW: one slim row at the top (the down and distance sits in it), and the field stays clear of the notch.']],
   ['5.54',['NEW: the play result now shows after every play (it was missing in CASUAL).','NEW: route lines stay on while the QB has the ball.','NEW: FLIP FIELD (with the SIDE camera) turns the field the other way.','NEW: a full PULL sideways now reaches the sideline.','SETTINGS has a NEW part: THROWS, CAMERA, FLIP FIELD, QB TYPE and QUALITY. GAME SPEED is now CLASSIC: GAME SPEED.']],
