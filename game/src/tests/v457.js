@@ -35,7 +35,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
    pp.styPick('coach');await W(100);const t=document.getElementById('stytoast');o.toast=t?{t:t.textContent,f:getComputedStyle(t).fontFamily}:null;
    pp.openSet();await W(200);pp.hsSetTab('call');await W(200);o.callCoach=[...g.querySelectorAll('.stw')].map(w=>w.dataset.sk);
    pp.hsSetTab('play');await W(200);o.styI=(g.querySelector('[data-sk="sty"] .stfull')||{}).textContent||'';return o});
-  ok(JSON.stringify(r.rows)===JSON.stringify(['Play style','Game speed','Ranked camera','Sound','Music','Theme','Presentation'])&&r.acct&&!r.rail,'3a CASUAL SETTINGS: seven rows (v5.37 #310: + Ranked camera, v5.15) and the account, no rail: '+r.rows);
+  ok(JSON.stringify(r.rows)===JSON.stringify(['Play style','Classic: game speed','Ranked camera','Sound','Music','Theme','Presentation'])&&r.acct&&!r.rail,'3a CASUAL SETTINGS: seven rows (v5.37 #310: + Ranked camera, v5.15; v5.54 #383: GAME SPEED reads CLASSIC: GAME SPEED) and the account, no rail: '+r.rows);
   ok(r.rail2&&r.back,'3b MORE SETTINGS opens the usual categories; FEWER SETTINGS goes back');
   ok(!r.call.includes('ct')&&!r.call.includes('ro'),'3c no CALL SHEET row; read order not in CASUAL: '+r.call);
   ok(r.callCoach.includes('ro')&&!r.callCoach.includes('ct'),'3d COACH has the read-order row, still no CALL SHEET row: '+r.callCoach);

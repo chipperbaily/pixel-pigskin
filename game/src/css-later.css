@@ -839,3 +839,9 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #n3snap[hidden],#n3thr[hidden],#n3bn[hidden]{display:none!important}
 /* v5.52: inside #mbody (overflow-x hidden since v5.49, so the set-up can't slide sideways) the action bar no longer bleeds past the sides: it was cut there anyway; now it fits (walk: MY LEAGUES, HOME > LG) */
 #mbody .abar{width:100%;margin-left:0!important;margin-right:0!important}
+/* v5.54 (#379): FLIP FIELD under THROWS (SIDE camera, not during a play); #378: the result box sits above the 3D field on iOS too (its own layer) */
+#n3flip{position:absolute;right:calc(var(--fm,0px) + 10px);top:calc(var(--ct,var(--bh)) + 112px);z-index:6}
+@media (pointer:coarse){#n3flip{min-height:44px;min-width:44px}}
+#n3flip.sel{outline:2px solid var(--c-n3bnk)}
+#n3flip[hidden]{display:none!important}
+#n3bn{z-index:8;-webkit-transform:translateX(-50%) translateZ(0);transform:translateX(-50%) translateZ(0)}

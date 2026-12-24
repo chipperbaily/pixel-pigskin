@@ -36,7 +36,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  ok(cl.eng!=='new'&&!cl.pen,'CLASSIC ('+cl.eng+'): its snap never goes through penPlay, so no qbType reaches any engine (PEN play '+cl.pen+')');
 
  /* v5.52 (#373): a brand-new phone, fingers only: PLAY NOW, MENU > LEAVE GAME > LEAVE lands on the QUICK PLAY set-up (CLASSIC / NEW); HOME's button then opens the set-up again, never the guided game */
- {const c3=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2});const p3=await c3.newPage();p3.on('pageerror',e=>errs.push('fresh: '+e.message));const cdp=await c3.newCDPSession(p3);
+ {const c3=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2});await c3.addInitScript(()=>{if(!sessionStorage.getItem('fr')){localStorage.clear();sessionStorage.setItem('fr','1')}});   /* a brand-new phone, also under run.sh (its pbpoff.js preload marks the tutorial done in every new context) */
+ const p3=await c3.newPage();p3.on('pageerror',e=>errs.push('fresh: '+e.message));const cdp=await c3.newCDPSession(p3);
   const tap=async(x,y)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await sleep(40);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
   const at=sel=>p3.evaluate(sel=>{for(const e of document.querySelectorAll(sel)){const r=e.getBoundingClientRect();if(r.width<2||r.height<2||e.closest('[hidden],[data-ctl-off]'))continue;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')continue;if(r.bottom<0||r.top>innerHeight)continue;const x=r.left+r.width/2,y=r.top+r.height/2,t=document.elementFromPoint(x,y);if(t&&!(t===e||e.contains(t)))continue;return{x,y}}return null},sel);
   const tapEl=async sel=>{for(let i=0;i<40;i++){const q=await at(sel);if(q){await tap(q.x,q.y);return true}await sleep(250)}return false};
@@ -46,7 +47,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    await sleep(1500);ok(await tapEl('#bMenu'),'fresh phone ('+n+'): MENU in the first game');await sleep(300);ok(await tapEl('[data-pz="leave"]'),'LEAVE GAME');await sleep(300);ok(await tapEl('[data-xp="yes"]'),'LEAVE');await sleep(800)};
   for(let i=0;i<40;i++){if(await at('[data-tt="now"]'))break;const h0=await p3.evaluate(()=>[...document.querySelectorAll('button')].some(e=>/^\s*HOME\s*$/.test(e.textContent)&&e.getBoundingClientRect().width>2));if(h0)break;await sleep(250)}   /* a slow machine: wait for the first screen */
   if(!(await at('[data-tt="now"]'))){const h=await p3.evaluate(()=>{for(const e of document.querySelectorAll('button')){if(/^\s*HOME\s*$/.test(e.textContent)){const r=e.getBoundingClientRect();if(r.width>2)return{x:r.left+r.width/2,y:r.top+r.height/2}}}return null});if(h){await tap(h.x,h.y);await sleep(600)}}   /* a brand-new phone opens on NEW LEAGUE: its HOME button */
-  await p3.screenshot({path:'/tmp/fresh0.png'});await leaveFirst('1st');
+  await p3.screenshot({path:'/tmp/fresh0.png'});await leaveFirst('1st');await p3.screenshot({path:'/tmp/fresh1.png'});
   let st=await p3.evaluate(()=>({g:!!(__pp.G()&&__pp.G().tut),engN:!!document.querySelector('[data-xh="engN"]'),go:!!document.querySelector('[data-xh="go"]'),now:!!document.querySelector('[data-tt="now"]')}));
   ok(!st.g&&st.go,'after LEAVE: no guided game running and the QUICK PLAY set-up is open ('+JSON.stringify(st)+')');
   /* back to HOME by the set-up's own BACK, then HOME's main button */

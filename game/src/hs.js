@@ -131,9 +131,9 @@ function xexOpen(){
 const hsHasLg=()=>!HS.home&&!!(S&&!S.sbx);
 /* v4.38 (bulletin #93, owner: "maybe it would be better to have the categories running on the left, like league screen... display/sound is a bad title"): SETTINGS categories,
    shown as a rail on the left (hsSetWrap). Old keys still work: game -> PLAY, disp -> SCREEN. In a game ACCOUNT and LEAGUE are left out. */
-const SET_CATS=[['play','PLAY'],['call','PLAY CALLING'],['scr','SCREEN'],['snd','SOUND'],['acct','ACCOUNT'],['dev','DEVICE'],['lg','LEAGUE'],['dvp','DEVELOPER']],SET_OLD={game:'play',disp:'scr'};
+const SET_CATS=[['play','PLAY'],['new','NEW'],['call','PLAY CALLING'],['scr','SCREEN'],['snd','SOUND'],['acct','ACCOUNT'],['dev','DEVICE'],['lg','LEAGUE'],['dvp','DEVELOPER']],SET_OLD={game:'play',disp:'scr'};
 const setKey=k=>SET_OLD[k]||k;
-const hsSetTabs=inGame=>SET_CATS.filter(([k])=>(k!=='lg'||(!inGame&&hsHasLg()))&&(k!=='dvp'||devOn()&&(!inGame||!!setRows('dvp')))&&!(inGame&&k==='acct'));
+const hsSetTabs=inGame=>SET_CATS.filter(([k])=>(k!=='new'||(()=>{try{return n3CanOffer()}catch(e){return false}})())&&(k!=='lg'||(!inGame&&hsHasLg()))&&(k!=='dvp'||devOn()&&(!inGame||!!setRows('dvp')))&&!(inGame&&k==='acct'));
 /* v4.40: label | control | (i); a control that doesn't fit goes under the label, the (i) stays up (.cw) */
 function crowFit(root){try{(root||document).querySelectorAll('.setw .crow').forEach(r=>{r.classList.remove('cw');r.classList.add('cmz');const c=[...r.children].find(x=>!x.classList.contains('stl')&&!x.classList.contains('stI')),l=r.querySelector('.stl');
  const need=c?c.scrollWidth:0,lw=l?Math.min(l.scrollWidth,120):0;r.classList.remove('cmz');if(need>r.clientWidth-52-lw)r.classList.add('cw')})}catch(e){}}
@@ -147,7 +147,8 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 /* v4.57 (#135): CASUAL settings = one short page (play style, game speed, sound and music, theme, presentation, account) and MORE SETTINGS for the rest, grouped as before */
 const CAS_SET=['style','speed','rkcam','sound','vol.music','theme','pres'];   /* v5.17 (#255): the ranked camera in CASUAL too */
 function hsCasBody(inGame){const rows=CAS_SET.map(id=>{const e=SET_REG.find(x=>x.id===id);if(!e||!e.row||(e.if&&!e.if()))return'';try{return e.row()}catch(x){return''}});
- return stgPretty(`<div class="stg">${rows.join('')}</div>`,'cas',inGame)+(inGame?'':`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}<div class="row"><button class="btn xs alt" data-cg="open">SAVES AND CODES</button></div></div>`)+`<div class="stk"><button type="button" class="btn alt" data-hsmore="1">MORE SETTINGS</button><p class="sm stmore">Field look, play calling, device and more.</p></div>`}
+ const nw=(()=>{try{return n3CanOffer()}catch(e){return false}})()?`<div class="card hbw n3sg"><h3>NEW</h3><div class="stg">${setRows('new').join('')}</div></div>`:'';   /* v5.54 (#383): CASUAL's short page shows the NEW section too */
+ return stgPretty(`<div class="stg">${rows.join('')}</div>`,'cas',inGame)+nw+(inGame?'':`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}<div class="row"><button class="btn xs alt" data-cg="open">SAVES AND CODES</button></div></div>`)+`<div class="stk"><button type="button" class="btn alt" data-hsmore="1">MORE SETTINGS</button><p class="sm stmore">Field look, play calling, device and more.</p></div>`}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hsmore]');if(!b)return;HS.more=b.dataset.hsmore==='1';
  if(document.getElementById('pzs')&&document.getElementById('pzs').classList.contains('on'))pzSetDraw();else openSet();const s=$('gset');if(s)s.scrollTop=0}catch(x){}});
 function hsSetWrap(t,inGame,attr){t=setKey(t);const cats=hsSetTabs(inGame);if(!cats.some(x=>x[0]===t))t=cats[0][0];
@@ -235,6 +236,7 @@ document.addEventListener('click',e=>{try{const i=e.target.closest&&e.target.clo
 function hsSetBody(t,inGame){t=setKey(t);return stgPretty(hsSetBody0(t,inGame),t,inGame)}
 function hsSetBody0(t,inGame){t=setKey(t);
  const st=a=>`<div class="stg">${a.join('')}</div>`;
+ if(t==='new')return st(setRows('new'));   /* v5.54 (#383): every NEW setting in one place */
  if(t==='play')return st(setRows('play'))+(inGame?dfCard():'');   /* v4.46 (#109): every category's rows come from the registry (set.js setRows) */
  if(t==='call')return st(setRows('call'))+(S?'':`<p class="sm stnote">${sc('THE PLAYBOOK LEVELS, THE DEFAULT CALL AND DEFAULT PLAYBOOK ARE SAVED WITH EACH LEAGUE. OPEN A LEAGUE OR A GAME TO CHANGE THEM.')}</p>`);   /* v4.40 (bulletin #96 2b.7): say why those rows are not here */
  if(t==='scr')return st(setRows('scr'));
