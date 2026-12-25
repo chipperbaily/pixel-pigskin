@@ -900,9 +900,9 @@ service cloud.firestore {
           && (!('st' in m) || fdSmall(m.st, 100000)) && (!('bs' in m) || fdSmall(m.bs, 100000));
     }
     function fdProfOK(d) {
-      return d.keys().hasOnly(['nick', 'r', 'g', 'code', 't', 'tm', 'pk', 'cr', 'dy']) && d.keys().hasAll(['nick', 'r', 'g', 'code', 't'])
+      return d.keys().hasOnly(['nick', 'r', 'g', 'code', 't', 'tm', 'pk', 'cr', 'dy', 'rs']) && d.keys().hasAll(['nick', 'r', 'g', 'code', 't'])
           && (!('tm' in d) || fdTeamOK(d.tm)) && (!('pk' in d) || (d.pk is int && d.pk >= 0 && d.pk <= 5000))
-          && (!('cr' in d) || fdCrOK(d.cr)) && (!('dy' in d) || fdDyOK(d.dy))
+          && (!('cr' in d) || fdCrOK(d.cr)) && (!('dy' in d) || fdDyOK(d.dy)) && (!('rs' in d) || (d.rs is string && d.rs.matches('^[0-9]{1,6}(,-?[0-9]{1,8}){20}$')))   // v5.67 (#411): ranked career stats, 21 whole numbers in one line (rks.js); one check, a map of 21 went over the 1000-check limit
           && fdNick(d.nick) && fdCode(d.code) && d.r is int && d.g is int && fdNow(d.t)
           && ((d.g == 0 && d.r == 0) || (d.g >= 1 && d.g <= 100000 && d.r >= 100 && d.r <= 5000));
     }

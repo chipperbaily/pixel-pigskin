@@ -1,0 +1,7 @@
+// RANKED STATS (#411, v5.67): the STATS bar on RANKED opens a sheet with career, per game and last 10. (Two whole games added up against their box scores: tests/v567.js.)
+localStorage.setItem('pixelPigskin.ranked',JSON.stringify({v:1,r:437,g:9,pk:512,hist:[],cs:{v:'5.67',g:4,ff:1,w:3,l:1,pf:84,pa:60,cp:51,at:75,py:640,pt:9,in:3,sk:4,ra:30,ry:126,rt:2,oy:900,tk:5,bp:35,lp:62,lr:24},sl:[{w:1,pf:35,pa:14,cp:20,at:25,py:260,pt:4,in:0,sk:1,ra:9,ry:40,rt:1,oy:260,tk:2,lp:62,lr:24}]}));pp.RKD.st=null;pp.rkOpen();await W(200);
+const b=document.querySelector('.rksb');ok(!!b&&/68\.0%/.test(b.textContent)&&/9 pass TD/.test(b.textContent)&&/28\.0 pts a game/.test(b.textContent),'the STATS bar: '+(b?b.textContent:'missing'));
+b.click();await W(250);const row=t=>{const r=[...document.querySelectorAll('#rkst tr')].find(x=>x.children[0].textContent===t);return r?[...r.children].slice(1).map(x=>x.textContent).join(' | '):''};
+ok(row('Attempts')==='75 | 25.0 | 25.0'&&row('Longest pass').startsWith('62'),'the sheet: attempts '+row('Attempts')+', longest pass '+row('Longest pass'));
+ok(/Counted since v5\.67/.test(document.getElementById('rkst').textContent)&&/1 forfeit counts as a loss with no stats/.test(document.getElementById('rkst').textContent),'it says since when it counts, and how forfeits count');
+document.querySelector('[data-rks="x"]').click();await W(150);ok(!document.querySelector('#rkst.on'),'BACK closes it');

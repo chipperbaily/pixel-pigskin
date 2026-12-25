@@ -125,6 +125,7 @@ function rkHowHtml(){const r=rkLoad().r,me=rkRankIx(r),sg=n=>n===0?'0':(n>0?'+':
   `A forfeit counts as a loss by 20. No ties: a tie goes to sudden-death overtime, again and again.`,
   `Both teams are rated 5 with no upgrades. Quarters are 90 seconds.`,
   `Game speed rises with your rating, from ${s0.toFixed(1)} at 100 to ${s1.toFixed(1)} at 1000. Above 1000 the bot's team gets stronger.`,
+  `STATS keeps your career numbers from every ranked game you finish.`,
   `Signed in with Google, your rating follows your account, and friends you accept see your rank on the FRIENDS leaderboard.`];
  return`<div class="rkhw"><div class="rkhh"><h1 class="mh">HOW RANKED WORKS</h1><button class="btn" data-rk="howx">CLOSE</button></div>
  <h3>THE RANKS</h3>${me<0?'<p class="sm">You are not placed yet: play your placement game.</p>':''}<ol class="rkhl">${ranks}</ol>

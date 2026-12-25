@@ -1,0 +1,2 @@
+# names that live outside the page: one per line, with why
+PPNEW   # the play pack (play3d/<n>/engine.js), loaded when a NEW game starts

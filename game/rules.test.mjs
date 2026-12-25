@@ -1921,6 +1921,18 @@ test('fd-12 (v5.21): MY RANKED TEAM on the profile: allowed keys and values only
   await assertFails(updateDoc(doc(as(B), 'profiles/' + A), { tm, t: now() }));                                           // only the owner writes it
 });
 
+test('fd-15 (v5.67): ranked career stats (rs) on the profile: one line of 21 whole numbers; rating, team and career writes still work with rs there', async () => {
+  const rs = '412,3,251,161,8123,6904,5210,7801,66120,611,188,402,2210,-14,130,70211,377,62,91,78,5067', P = 'profiles/' + A;
+  await assertSucceeds(setDoc(doc(as(A), P), prof({ code: '123456' })));
+  await assertSucceeds(updateDoc(doc(as(A), P), { rs, t: now() }));
+  await assertSucceeds(updateDoc(doc(as(A), P), { tm: { n: "MICAH'S MAULERS", c: '#7a1522', d: '#ffc324', u: 0, lg: 1, st: true, gt: false, fm: false, fl: 0, mid: 3, ez: 0, bd: 0 }, pk: 512, t: now() }));
+  await assertSucceeds(updateDoc(doc(as(A), P), { cr: { w: 14, l: 8, ws: 3, bs: 6, bm: 24, ru: 3, rut: Date.now() - 3600000, pkt: Date.now() - 600000 }, t: now() }));
+  await assertSucceeds(updateDoc(doc(as(A), P), { dy: { d: 20261225, s: 3, st: 4, bs: 9 }, rs, t: now() }));   // everything on the profile at once: under the limit
+  for (const bad of [rs + ',1', rs.replace('412,', ''), rs.replace('66120', '6.5'), rs.replace('66120', 'lots'), rs.replace('66120', '661200000'), 7, { g: 1 }, 'x'.repeat(5000)])
+    await assertFails(updateDoc(doc(as(A), P), { rs: bad, t: now() }));
+  await assertFails(updateDoc(doc(as(B), P), { rs, t: now() }));   // only the owner writes it
+});
+
 test('fd-13 (v5.23): the ranked career (cr) on the profile: allowed keys and values only; a friend can read it', async () => {
   const cr = { w: 14, l: 8, ws: 3, bs: 6, bm: 24, ru: 3, rut: Date.now() - 3600000, pkt: Date.now() - 600000 };
   await assertSucceeds(setDoc(doc(as(A), 'profiles/' + A), prof({ code: '123456' })));

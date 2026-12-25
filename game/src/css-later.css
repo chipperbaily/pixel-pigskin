@@ -867,9 +867,17 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #app #rku .rkus{gap:8px}#app #rku .fop{flex:1 1 auto;min-height:150px;max-height:420px;border:2px solid var(--rk-ln)}#app #rku .rkuh{text-align:center}
 #app #rku .rkplay{display:flex;justify-content:center}#app #rku .rkgo{min-width:min(340px,100%)}#app #rku #rkuw:empty{display:none}
 #app :is(#rku,#rt) .rkuck{display:flex;align-items:center;gap:10px;align-self:center;min-height:44px;padding:0 10px;background:none;border:0;color:var(--rk-txt);font-size:14px!important;cursor:pointer}
-#app :is(#rku,#rt) .rkuck i{width:24px;height:24px;flex:none;border:2px solid var(--rk-ln);background:var(--rk-card);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700}#app :is(#rku,#rt) .rkuck.on i{background:var(--rk-gold);color:#111;border-color:var(--rk-gold)}
+#app :is(#rku,#rt) .rkuck i{width:24px;height:24px;flex:none;border:2px solid var(--rk-ln);background:var(--rk-card);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700}#app :is(#rku,#rt) .rkuck.on i{background:var(--rk-gold);color:var(--c-n3pbk);border-color:var(--rk-gold)}
 #app #rku #fosh,#app #rt #czsh{position:fixed}
 #app #rt .rtlgc{align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:44px}#app #rt .rtlgc i{width:24px;height:24px;border:2px solid var(--rk-ln)}
 @media (orientation:portrait) and (max-width:599px){#app #rku .fop{flex:none;height:300px}}
 #app #rt .rkuck{align-self:stretch;text-align:left;padding:0}
 @media (orientation:landscape) and (max-height:480px){#app #rku .rkuh{display:none}}
+/* v5.67 (#411): RANKED's STATS bar and sheet (rks.js) */
+#app #rk .rksb{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 8px;padding:4px 10px;border:2px solid var(--rk-ln);background:var(--rk-card);color:var(--rk-txt);cursor:pointer;text-align:left;font-size:12px!important;overflow:hidden}
+#app #rk .rksb b{color:var(--rk-title);font-size:13px!important}#app #rk .rksb span{flex:1;display:flex;flex-wrap:wrap;gap:0 8px;line-height:1.25}#app #rk .rksb em{font-style:normal;white-space:nowrap}#app #rk .rksb i{margin-left:auto;font-style:normal;font-size:18px!important;color:var(--rk-mut)}
+#app #rkst .rkstt{width:100%;max-width:760px;margin:0 auto;border-collapse:collapse;font-size:14px!important;color:var(--rk-txt);background:var(--rk-card);border:2px solid var(--rk-ln)}
+#app #rkst .rkstt :is(th,td){padding:5px 8px;font-size:14px!important;text-align:right;font-weight:400;border-top:1px solid var(--rk-ln)}#app #rkst .rkstt th:first-child{text-align:left}#app #rkst .rkstt td:nth-child(2){font-weight:700}
+#app #rkst .rkstt thead th{font-weight:700;font-size:12px!important;color:var(--rk-mut);border:0;vertical-align:bottom}#app #rkst .rkstt .rksh th{color:var(--rk-title);font-weight:700;font-size:12px!important;letter-spacing:.06em;padding-top:10px}
+#app #rkst .rksub{max-width:760px;margin:0 auto}#app #rkst .rksr{display:flex;align-items:baseline;gap:6px;color:var(--rk-txt)}#app #rkst .rksr b{font-size:18px!important;color:var(--rk-title)}
+@media (orientation:landscape) and (max-height:540px){#app #rk .rksb{gap:6px;padding:2px 6px;margin-bottom:4px;font-size:11px!important}#app #rk .rksb em{font-size:11px!important}#app #rk .rkcar~.rkgms .rkgm:nth-child(n+3){display:none}}
