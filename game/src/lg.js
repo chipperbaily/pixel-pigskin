@@ -76,12 +76,14 @@ const styOpp=()=>G&&G.psty?styNorm(G.psty):G&&G.opp&&typeof G.opp.id==='number'?
 const styMine=()=>S?styTeam(S.std?S.stm|0:S.lg&&typeof S.lg.me==='number'?S.lg.me:-1):null;
 function lgMake(name,fmt){
  const c=lgCfg({fmt}),n=lgN(c),pc=c.dv*c.per,names=lgRollNames(n),hues=shuffle(Array.from({length:n},(_,i)=>(i*137.508)%360));
- return{name:name||'PIXEL LEAGUE',fmt:c.id,conf:c.conf.slice(),div:c.div.slice(),me:0,
+ return{name:name||'PIXEL LEAGUE',fmt:c.id,conf:((LG_REAL[c.id]||{}).conf||c.conf).slice(),div:c.div.slice(),me:0,
   teams:names.map((nm,i)=>({id:i,name:nm,conf:Math.floor(i/pc),div:Math.floor((i%pc)/c.per),off:lgRate(3.7,c.spread),def:lgRate(3.7,c.spread),col:lgCol(hues[i])}))}}
 /* ----- v1.66: real-style team sets (invented mascots on real-sounding cities / towns, no real franchise names). Order = team id.
    NFL: Pixel conf NORTH, SOUTH, EAST, WEST, then Gridiron conf the same. College: 6 conferences of 10. Colors: [primary] for NFL, golden-angle hues for college. ---- */
+/* v5.75 (#449) THE PRESETS PACK (packs/presets/current.json, checked by packs.js lgpCheck) replaces a set, or adds one (its button is its label). Only a league being made uses them: a saved league keeps its
+   names, and a linked league carries them in its record. How big a league is, its weeks and playoffs are rules, not presets. */
 const LG_REAL={
- NFL:{names:['BUFFALO FROST','CLEVELAND IRON','DETROIT FORGE','MILWAUKEE ALES','ATLANTA PEACHES','MIAMI TIDE','NASHVILLE KINGS','NOLA GATORS','BOSTON HARBORS','NEW YORK ACES','PHILLY FOUNDERS','PITTSBURGH MILL','SEATTLE ORCAS','PORTLAND ROSES','DENVER SUMMIT','SALT LAKE ELKS',
+ NFL:{conf:['ARCADE CONF','GRIDIRON CONF'],div:['NORTH','SOUTH','EAST','WEST'],names:['BUFFALO FROST','CLEVELAND IRON','DETROIT FORGE','MILWAUKEE ALES','ATLANTA PEACHES','MIAMI TIDE','NASHVILLE KINGS','NOLA GATORS','BOSTON HARBORS','NEW YORK ACES','PHILLY FOUNDERS','PITTSBURGH MILL','SEATTLE ORCAS','PORTLAND ROSES','DENVER SUMMIT','SALT LAKE ELKS',
    'CHICAGO WINDS','MINNESOTA PINES','OMAHA STAMPEDE','ST LOUIS ARCH','HOUSTON GUSHERS','DALLAS OUTLAWS','AUSTIN BATS','PHOENIX HEAT','BALTIMORE CRABS','D.C. SENATORS','RALEIGH RIVERS','PROVIDENCE FOG','L.A. SUNSETS','SAN DIEGO WAVES','SAN JOSE CHIPS','SACRAMENTO GOLD'],
   cols:['#4fb3ff','#f2792c','#2f55d4','#e8c030','#ff6b5c','#20c5b5','#9a5cf0','#3dbb4f','#d63a3a','#7aa2ff','#1f9d55','#f5c518','#3ac27a','#e0457b','#ff7a1a','#c8963e',
    '#e0442b','#6a3fc8','#e8a020','#2a6fd6','#cf2a2a','#1f5fbf','#f08a24','#ff5a1f','#f2a31a','#b32a3a','#2aa3d6','#5a8f3a','#f07a3a','#1fb5c8','#1f8fa8','#e8b81c']},
@@ -130,10 +132,13 @@ LG_REAL.SIFA.cols=[
  ['#8b919e','#e8782a'], /* U SOUTH TAMPA */
  ['#14285a','#c8302e'] /* V SOTHERN */
 ];
+const LG_BASE=Object.assign({},LG_REAL);
+function lgpUse(o){const c=lgpCheck(o);if(!c.ok)return false;for(const k in LG_REAL)delete LG_REAL[k];Object.assign(LG_REAL,LG_BASE,c.sets);return true}
+pkReg('presets',lgpUse);
 const lgDark=h=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*.5).toString(16).padStart(2,'0')).join('');
-function lgThemed(L,key){
+function lgThemed(L,key,saved){
  const id=lgCfg(L).sid||lgCfg(L).id,r=LG_REAL[key||id];   /* v2.42: a Standard NFL or college shape uses the NFL / COL sets */if(!r||(r.fmt&&r.fmt!==id)||r.names.length!==L.teams.length)return false;
- if(r.conf){L.conf=r.conf.slice();L.div=r.div.slice()}
+ if(r.conf&&(key||!saved)){L.conf=r.conf.slice();if(r.div)L.div=r.div.slice()}   /* v5.75: a saved league keeps its conference names with REAL-STYLE */
  if(r.league&&(!L.name||L.name==='PIXEL LEAGUE'))L.name=r.league;
  L.teams.forEach((t,i)=>{t.name=r.names[i];
   const k=r.cols&&r.cols[i];t.col=k?(Array.isArray(k)?{c:k[0],d:k[1]}:{c:k,d:lgDark(k)}):lgCol((i*137.508)%360);t.two=Array.isArray(k);t.uni=null;t.wd=null});

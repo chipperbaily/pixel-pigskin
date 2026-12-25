@@ -110,6 +110,7 @@ function flBuild(look,flip,ezL,ezR,notex,o){
    g.save();g.translate(px,py);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,'rgba(255,255,255,.075)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(-rx,-rx,2*rx,2*rx);g.restore()}}
  try{ambBake(g,o)}catch(e){}   /* v4.22: snow dusting and the night tint (amb.js), baked like the wet turf */
  /* 6: the midfield decoration at about 30% (PANTHER the old art; MONOGRAM and SHIELD from the team colors; STAR stays the per-frame ring and star of drawField) */
+ if(typeof o.mid==='string'){const p=RT_PIC[o.mid.slice(1)];if(p){g.imageSmoothingEnabled=true;g.globalAlpha=.3;g.drawImage(p,Math.round(FLPW/2-79),Math.round(FLPH/2-45));g.globalAlpha=1}}   /* v5.75 (#446): a midfield from the cosmetics pack (rt.js) */
  if(o.mid===1){g.imageSmoothingEnabled=false;g.globalAlpha=.3;g.drawImage(flLogo(),Math.round(FLPW/2-79),Math.round(FLPH/2-45),158,90);g.globalAlpha=1}
  else if(o.mid===2||o.mid===4){g.imageSmoothingEnabled=true;g.globalAlpha=.3;g.drawImage(flMonoCv(o.nm,o.c1,o.c2,o.mid===4),Math.round(FLPW/2-79),Math.round(FLPH/2-45));g.globalAlpha=1}
  FLC.builds++;FLC.ms=performance.now()-t0;return c}

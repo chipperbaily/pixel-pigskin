@@ -30,10 +30,8 @@ function seaFile(i){const T=seaTab();if(!T)return null;for(let k=Math.min(i,T.L.
 const seaArt=i=>SEAD.art[seaFile(i)]||null;
 /* an art file that makes sense, or null */
 function seaArtOf(o){try{if(!Array.isArray(o.ranks)||o.ranks.length!==10||!o.ranks.every(x=>typeof x==='string'&&x.length<60000)||!/^-?\d+ -?\d+ \d+ \d+$/.test(o.view)||!(o.outline===null||/^#[0-9a-f]{6}$/.test(o.outline))||typeof o.letters!=='object')return null;return o}catch(e){return null}}
-/* a file of the folder: the network, else what the cache kept; art files are read from the cache first (a changed picture gets a new file name) */
-async function seaGet(f,fresh){const U='seasons/'+f;let c=null;try{c=await window.caches.open(typeof IS_BETA!=='undefined'&&IS_BETA?'pixel-pigskin-sndb':'pixel-pigskin-snd')}catch(e){}
- if(!fresh&&c){const h=await c.match(U).catch(()=>null);if(h)return h.json()}
- const r=await fetch(U,fresh?{cache:'no-cache'}:{});if(!r.ok)throw new Error(String(r.status));if(!fresh&&c)c.put(U,r.clone()).catch(()=>{});return r.json()}
+/* a file of the folder (packs.js pkGet); art files come from the cache first (a changed picture gets a new file name) */
+const seaGet=(f,fresh)=>pkGet('seasons/'+f,fresh);
 /* read current.json again (at most every 10 minutes); then() runs when the season changed by it */
 function seaLoad(then){if(typeof window==='undefined'||window.__SEASONS||window.__SEASTART||typeof fetch!=='function'||location.protocol==='file:')return Promise.resolve(false);if(SEAD.ld)return SEAD.ld.then(ch=>{if(ch&&then)then();return ch});if(Date.now()-SEAD.at<6e5)return Promise.resolve(false);
  return SEAD.ld=seaGet('current.json',true).then(o=>{const t=seaTabOf(o);if(!t)return false;SEAD.at=Date.now();const was=JSON.stringify(seaTab());SEAD.tab=t;try{localStorage.setItem('pixelPigskin.sea',JSON.stringify(o))}catch(e){}return JSON.stringify(t)!==was}).catch(()=>false).then(ch=>{SEAD.ld=null;if(ch){SEAD.p={};if(then)try{then()}catch(e){}}return ch})}

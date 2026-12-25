@@ -127,7 +127,7 @@ ${hmTsRow(cf,L)}${hmSetNote(cf,L)}<div id="ctpn">${hmCtInner(L)}</div>${HOME.svM
 /* v4.54 (#127 12): the team sets are a choice row with the one in use marked (they looked like actions). NEW RANDOM PLAYERS stays an action under it. */
 function hmTset(cf,L){const t=L&&L._tset;if(t)return t;return cf.id==='STD'&&!cf.sid?'rnd':'real'}
 function hmTsRow(cf,L){const cur=hmTset(cf,L),std=cf.id==='STD',real=!(std&&!cf.sid),sifa=(cf.id==='NFL'||cf.sid==='NFL');
- const o=[];if(!real||!std)o.push(['rnd',std?'MADE-UP':'RANDOM','reroll']);if(real)o.push(['real','REAL-STYLE','theme']);if(real&&sifa)o.push(['sifa','SIFA','sifa']);o.push(['copy','COPY','cty'],['cust','CUSTOM','cust']);
+ const o=[];if(!real||!std)o.push(['rnd',std?'MADE-UP':'RANDOM','reroll']);if(real)o.push(['real','REAL-STYLE','theme']);if(real&&sifa)o.push(['sifa','SIFA','sifa']);if(real)for(const k in LG_REAL)if(!LG_BASE[k]&&LG_REAL[k].fmt===(cf.sid||cf.id))o.push([k,LG_REAL[k].label||k,'sifa']);   /* v5.75 (#449): sets the presets pack adds */o.push(['copy','COPY','cty'],['cust','CUSTOM','cust']);
  const b=([k,t,a])=>`<button class="btn xs ${cur===k?'on':'alt'}" data-act2="${a}" data-ts="${k}" aria-pressed="${cur===k}"${a==='cty'?` aria-expanded="${!!(HOME.ct&&HOME.ct.open)}"`:''}>${t}</button>`;
  return crow('TEAMS',o.map(b).join(''),'g2 tsrow')+(std?`<div class="stk"><button class="btn xs alt" data-act2="reroll">NEW RANDOM PLAYERS</button></div>`:'')}
 function hmSetNote(cf,L){try{const real=!(cf.id==='STD'&&!cf.sid),sifa=(cf.id==='NFL'||cf.sid==='NFL');
@@ -481,7 +481,7 @@ $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
  else if(d.cpn){hmName();HOME.cpn=Math.max(2,Math.min(8,(HOME.cpn||4)+(+d.cpn)));renderHome()}
  else if(d.act2==='inj'){hmName();HOME.inj=d.iv==='LOW'||d.iv==='NORMAL'?d.iv:'OFF';renderHome()}
  else if(d.act2==='ait'){hmName();HOME.ait=d.iv==='LOW'||d.iv==='HIGH'?d.iv:'NORMAL';renderHome()}   /* v2.94 */   /* v2.45 */
- else if(d.act2==='reroll'){hmName();const o0=hmDraft(),ts0=b.dataset.ts?null:o0&&o0._tset;HOME.drafts[HOME.fmt]=hmMake(HOME.nm||(HOME.drafts[HOME.fmt]||{}).name||'PIXEL LEAGUE');try{const L=hmDraft();if(L&&ts0&&ts0!=='copy'&&ts0!=='cust'){if(ts0==='sifa')lgThemed(L,'SIFA');if(L._std)stdLookBack(L._std,L);L._tset=ts0}}catch(x){}renderHome()}
+ else if(d.act2==='reroll'){hmName();const o0=hmDraft(),ts0=b.dataset.ts?null:o0&&o0._tset;HOME.drafts[HOME.fmt]=hmMake(HOME.nm||(HOME.drafts[HOME.fmt]||{}).name||'PIXEL LEAGUE');try{const L=hmDraft();if(L&&ts0&&ts0!=='copy'&&ts0!=='cust'){if(ts0==='sifa'||LG_REAL[ts0])lgThemed(L,ts0==='sifa'?'SIFA':ts0);if(L._std)stdLookBack(L._std,L);L._tset=ts0}}catch(x){}renderHome()}
  else if(d.lk){hmName();if(!(HOME.pl==='CLS'&&(d.lk==='8'||d.lk==='CUSTOM'))){HOME.lk=d.lk;hmPicked()}renderHome()}   /* v2.42 */
  else if(d.pl){hmName();HOME.pl=d.pl;if(d.pl==='CLS'&&(HOME.lk==='8'||HOME.lk==='CUSTOM'))HOME.lk='NFL';hmPicked();renderHome()}
  else if(d.cs){hmName();const[k,dr]=d.cs.split(':'),c=HOME.cs,s=+dr;
@@ -489,7 +489,7 @@ $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   else if(k==='divisions'){let v=c.divisions+s;if(v===1)v=s>0?2:0;c.divisions=clamp(v,0,4)}
   hmPicked();renderHome()}
  else if(d.act2==='theme'){hmName();const L=hmDraft();lgThemed(L);L._tset='real';if(L._std)stdLookBack(L._std,L);renderHome()}
- else if(d.act2==='sifa'){hmName();const L=hmDraft();lgThemed(L,'SIFA');L._tset='sifa';if(L._std)stdLookBack(L._std,L);HOME.pick=0;renderHome()}
+ else if(d.act2==='sifa'){hmName();const L=hmDraft();{const k=LG_REAL[d.ts]?d.ts:'SIFA';lgThemed(L,k);L._tset=k==='SIFA'?'sifa':k}if(L._std)stdLookBack(L._std,L);HOME.pick=0;renderHome()}
  else if(d.act2==='cust'){hmName();try{const L=hmDraft();if(L)L._tset='cust'}catch(x){}HOME.cz={src:'draft',team:HOME.pick};HOME.tab='cz';renderHome()}
  else if(d.act2==='cty'){hmName();HOME.ct=HOME.ct&&HOME.ct.open?{open:0}:{open:1,src:null,sel:[],msg:''};hmCtDraw();b.setAttribute('aria-expanded',String(!!HOME.ct.open))}
  else if(d.ctl&&HOME.ct){HOME.ct.src=d.ctl;HOME.ct.sel=[];HOME.ct.msg='';hmCtDraw()}
@@ -512,7 +512,7 @@ $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   else if(d.cz==='addth'){czWd(t).third=czThirdDef(t);czRebuild(t);czWd(t);HOME.cz.addth=1}   /* v3.02 */
   else if(d.cz==='rmth'){delete czWd(t).third;czRebuild(t);czWd(t)}
   else if(d.cz==='runi'){czRebuild(t,true)}
-  else if(d.cz==='theme'){lgThemed(L)}
+  else if(d.cz==='theme'){lgThemed(L,null,true)}
   else if(d.cz==='sifa'){lgThemed(L,'SIFA')}
   else if(d.cz==='allnames'){lgRollNames(L.teams.length).forEach((n,i)=>L.teams[i].name=n);hmNoDupCity(L)}
   else if(d.cz==='allcols'){const h=shuffle(Array.from({length:L.teams.length},(_,i)=>(i*137.508)%360));L.teams.forEach((x,i)=>{x.col=lgCol(h[i]);czRebuild(x,true,true)})}
