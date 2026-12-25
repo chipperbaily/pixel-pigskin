@@ -1,0 +1,45 @@
+{
+ "v": 1,
+ "logos": [
+  {"id":"M","name":"Letter","need":0},
+  {"id":"star","name":"Star","need":0},
+  {"id":"ball","name":"Ball","need":0},
+  {"id":"dia","name":"Diamond","need":0},
+  {"id":"plus","name":"Plus","need":0},
+  {"id":"peak","name":"Peak","need":0},
+  {"id":"bolt","name":"Bolt","need":4},
+  {"id":"spark","name":"Spark","need":4},
+  {"id":"shield","name":"Shield","need":4},
+  {"id":"burst","name":"Burst","need":7},
+  {"id":"crown","name":"Crown","need":7},
+  {"id":"crest","name":"Crest","need":10}
+ ],
+ "mid": [
+  {"id":"none","name":"NONE","need":0},
+  {"id":"panther","name":"PANTHER","need":7},
+  {"id":"monogram","name":"MONOGRAM","need":7},
+  {"id":"star","name":"STAR","need":0},
+  {"id":"shield","name":"SHIELD","need":7}
+ ],
+ "ez": [
+  {"id":"stripes","name":"STRIPES","need":0},
+  {"id":"solid","name":"SOLID","need":0},
+  {"id":"slashes","name":"SLASHES","need":7},
+  {"id":"chevrons","name":"CHEVRONS","need":7},
+  {"id":"checker","name":"CHECKER","need":7},
+  {"id":"diamonds","name":"DIAMONDS","need":7}
+ ],
+ "badge": [
+  {"id":"helmet","name":"HELMET","need":0},
+  {"id":"sleeve","name":"SLEEVE","need":4},
+  {"id":"both","name":"BOTH","need":4},
+  {"id":"off","name":"OFF","need":0}
+ ],
+ "extras": {"st":4,"gt":10,"fm":10},
+ "tiers": [
+  [0,"START","Name, colors, uniform, 6 logos, helmet badge"],
+  [4,"GOLD","Stripes, 3 logos, sleeve patch"],
+  [7,"DIAMOND","Field patterns, end zones, 2 logos"],
+  [10,"HALL OF FAME","Gold trim, gold facemask, crest"]
+ ]
+}
