@@ -880,7 +880,8 @@ service cloud.firestore {
     function fdHex(c) { return c is string && c.matches('^#[0-9a-f]{6}$'); }
     function fdSmall(v, hi) { return v is int && v >= 0 && v <= hi; }
     function fdTeamOK(t) {
-      return t is map && t.keys().hasOnly(['n', 'c', 'd', 'u', 'lg', 'st', 'gt', 'fm', 'fl', 'mid', 'ez', 'bd']) && t.keys().hasAll(['n', 'c', 'd'])
+      return t is map && t.keys().hasOnly(['n', 'c', 'd', 'u', 'lg', 'st', 'gt', 'fm', 'fl', 'mid', 'ez', 'bd', 'w']) && t.keys().hasAll(['n', 'c', 'd'])
+          && (!('w' in t) || (t.w is string && t.w.size() <= 4000))   // v5.68 (#434): the wardrobe as one text (rku.js)
           && t.n is string && t.n.matches("^[A-Z0-9 ']{3,16}$") && fdHex(t.c) && fdHex(t.d)
           && (!('u' in t) || fdSmall(t.u, 2)) && (!('lg' in t) || fdSmall(t.lg, 11))
           && (!('st' in t) || t.st is bool) && (!('gt' in t) || t.gt is bool) && (!('fm' in t) || t.fm is bool)

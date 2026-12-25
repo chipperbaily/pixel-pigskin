@@ -6,7 +6,8 @@ const GP={prev:[],ready:false,last:false,axY:0,aHold:0,nav:0,idx:0};
 const gpOk=()=>{try{return !!(G&&G.exh&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&!G.tut)}catch(e){return false}};
 function gpKey(k,up){try{dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k,bubbles:true}))}catch(e){}}
 /* the open sheet or screen whose buttons the D-pad walks (null = the field) */
-function gpLayer(){try{for(const id of['xp','gpz','gpl','pcs','dcs','hp']){const e=document.getElementById(id);if(e&&e.classList.contains('on')&&getComputedStyle(e).display!=='none')return e}
+function gpLayer(){try{{const c=document.getElementById('ckm');if(c&&c.offsetWidth&&G&&G.ckOpen)return c}   /* v5.68 (#412): the open CHECK row */
+  for(const id of['xp','gpz','gpl','pcs','dcs','hp']){const e=document.getElementById(id);if(e&&e.classList.contains('on')&&getComputedStyle(e).display!=='none')return e}
   return document.querySelector('#app .screen.on')||null}catch(e){return null}}
 function gpBtns(L){return[...L.querySelectorAll('button:not([disabled]),[data-p],summary')].filter(b=>b.offsetParent!==null&&b.getBoundingClientRect().width>4)}
 function gpFocus(L,step){const bs=gpBtns(L);if(!bs.length)return;let i=bs.indexOf(document.activeElement);
@@ -16,10 +17,11 @@ function gpLabel(i){return GP.last&&gpOk()?[['A','#4ee08a'],['B','#ff6b6b'],['X'
 function gpPress(b,pad){const g=G,L=gpLayer();GP.last=true;try{USG.ctl='gamepad'}catch(e){}
  if(!GP.ready){GP.ready=true;try{moment('TOAST','CONTROLLER READY')}catch(e){}}
  if(b===9){gpKey('Escape');return}
+ if(typeof n3PadMine==='function'&&n3PadMine())return;   /* v5.68 (#412): on NEW's field the presses are the pack's (they used to throw twice: once here, to CLASSIC's order of receivers) */
  if(L){   /* a sheet or a screen inside the game: D-pad walks, A presses, B backs */
   if(b===12||b===14)return gpFocus(L,-1);if(b===13||b===15)return gpFocus(L,1);
   if(b===0){const a=document.activeElement;if(a&&L.contains(a)&&a!==document.body)a.click();else gpFocus(L,0);return}
-  if(b===1){gpKey('Escape');return}return}
+  if(b===1){if(L.id==='ckm'){G.ckOpen=false;ckDraw()}else gpKey('Escape');return}return}
  if(!g)return;
  if(g.mode==='kickoff'){if(b===0)gpKey('1');else if(b===1)gpKey('2');return}
  if(g.mode==='patchoice'){if(b===0)gpKey('1');else if(b===1)gpKey('2');return}
@@ -39,9 +41,10 @@ function gpFrame(){try{if(!gpOk()){GP.prev=[];return}const pad=gpPad();if(!pad)r
   /* the left stick steers the runner (past the dead zone = full up / down, like W / S) and walks a sheet's buttons */
   const y=gpAx(pad.axes[1]),d=y<0?-1:y>0?1:0,L=gpLayer();
   if(L){const t=performance.now()/1000;if(d&&t>GP.nav){GP.nav=t+GP_NAV_REP;gpFocus(L,d)}if(!d)GP.nav=0}
+  else if(typeof n3PadMine==='function'&&n3PadMine()){GP.axY=0;return}
   else if(d!==GP.axY){if(d)gpKey(d<0?'ArrowUp':'ArrowDown');else gpKey('ArrowUp',true)}
   GP.axY=L?0:d}catch(e){}}
-(function gpLoop(){try{gpFrame()}catch(e){}requestAnimationFrame(gpLoop)})();
+(function gpLoop(){try{gpFrame();if(typeof n3PadPre==='function'&&n3Game()&&N3.v)n3PadPre()}catch(e){}requestAnimationFrame(gpLoop)})();
 /* a touch or a key gives the receivers their numbers back */
 try{addEventListener('pointerdown',()=>{GP.last=false},true);addEventListener('keydown',e=>{if(e.isTrusted)GP.last=false},true)}catch(e){}
-queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{GP,gpFrame,gpLabel,gpOk,gpCtrl:()=>ctrl})}catch(e){}});
+queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{GP,gpLayer,gpFrame,gpLabel,gpOk,gpCtrl:()=>ctrl})}catch(e){}});

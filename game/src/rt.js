@@ -48,7 +48,7 @@ function rtLogo(i,x,y,r,c,t){const s=r/10,k=(RT_LOGOS[i]||RT_LOGOS[0])[0],tr=`tr
 /* the helmet (rkHelm's shape) with the logo and the rank badge decal; px wide; t = a team (default mine) */
 function rtHelmSvg(t,px,o){o=o||{};const u=rtUni(t),k=rtKeyOf(t),bd=t.bd,decal=(bd===0||bd===2)&&!o.nob,lab=o.lab||((t.n||'Team')+' helmet');
  const badge=decal?(()=>{const sv=rkBadgeK(o.bk!=null?o.bk:k,22,{label:false});return sv.replace('<svg ',`<svg x="14" y="30" `)})():'';
- return`<svg class="rkhelm rthelm" width="${px}" height="${Math.round(px*.83)}" viewBox="0 0 96 80"${o.flip?' style="transform:scaleX(-1)"':''} role="img" aria-label="${hmEsc(lab)}"><path d="M10 52 C6 24 28 6 52 8 C74 10 88 26 86 46 L70 46 L66 58 L30 60 L22 54 Z" fill="${u.helmet.shell}" stroke="#0b0b12" stroke-width="3"/>${u.helmet.stripe!==u.helmet.shell?`<path d="M34 10 C44 16 48 34 44 58" fill="none" stroke="${u.helmet.stripe}" stroke-width="7"/>`:''}<path d="M70 40 H92 M70 50 H92 M84 36 V56" fill="none" stroke="${u.helmet.mask}" stroke-width="5"/>${rtLogo(t.lg,60,30,10,u.helmet.logo,t)}${badge}</svg>`}
+ return rkHelmet({shell:u.helmet.shell,stripe:u.helmet.stripe,mask:u.helmet.mask},px,{cls:'rthelm',flip:o.flip,lab,inner:rtLogo(t.lg,60,30,10,u.helmet.logo,t)+badge})}
 /* used by rkl.js (RANKED) and fdl.js (FRIENDS) */
 function rtHelm(px){return rtHelmSvg(rtGet(),px,{lab:'My ranked team helmet'})}
 function rtHelmOf(tm,px){try{if(!tm||typeof tm!=='object')return'';const t=rtFix(tm);if(!t.n)return'';t.pk=Number.isInteger(tm.pk)?tm.pk:null;return rtHelmSvg(t,px,{lab:t.n+' helmet'})}catch(e){return''}}
@@ -105,13 +105,14 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 {const x0=olExit;olExit=function(){RTE.fr=0;return x0.apply(this,arguments)}}
 /* ---- the cloud profile carries the team (tm) and the peak (pk), so it follows the account and friends can draw it ---- */
 let RT_CT=0;function rtCloudSoon(){clearTimeout(RT_CT);RT_CT=setTimeout(()=>{rtCloud().catch(()=>{})},1500)}
-function rtCloudOf(){if(!rtOn())return null;const t=rtGet();return{n:t.n,c:t.c,d:t.d,u:t.u,lg:t.lg,st:t.st,gt:t.gt,fm:t.fm,fl:t.fl,mid:t.mid,ez:t.ez,bd:t.bd}}
-async function rtCloud(){if(!acEmail()||!FD.me)return;const c=await fdConn(),tm=rtCloudOf(),pk=rkPeak();if(!tm)return;
- await c.ad.update('profiles/'+c.uid,{tm,pk:pk==null?0:pk,t:Date.now()});FD.me.tm=tm;FD.me.pk=pk}
+function rtCloudOf(){if(!rtOn())return null;const t=rtGet(),o={n:t.n,c:t.c,d:t.d,u:t.u,lg:t.lg,st:t.st,gt:t.gt,fm:t.fm,fl:t.fl,mid:t.mid,ez:t.ez,bd:t.bd},w=RTE.now?null:rkuTxt(t.w);if(w)o.w=w;return o}   /* v5.68 (#434): w = the wardrobe (pieces, my own uniforms, the logo colour) */
+async function rtCloud(){if(!acEmail()||!FD.me)return;const c=await fdConn(),pk=rkPeak();let tm=rtCloudOf();if(!tm)return;
+ try{await c.ad.update('profiles/'+c.uid,{tm,pk:pk==null?0:pk,t:Date.now()})}catch(e){if(!tm.w)throw e;RTE.now=1;tm=rtCloudOf();await c.ad.update('profiles/'+c.uid,{tm,pk:pk==null?0:pk,t:Date.now()})}   /* the rules without tm.w (not published yet) refuse it: the team goes up without it, as before */
+ FD.me.tm=tm;FD.me.pk=pk}
 /* every profile write keeps tm and pk (fdSync / fdCreate / fdRename write the whole profile) */
 {const s0=fdSync;fdSync=async function(c){const p=await s0.apply(this,arguments);try{if(p&&!rtOn()&&p.tm&&typeof p.tm==='object'){rtSet(p.tm)}
   else if(p&&rtOn()&&JSON.stringify(p.tm||null)!==JSON.stringify(rtCloudOf())){rtCloudSoon()}}catch(e){}return p}}   /* a new phone takes the team from the account */
 /* the post screen after the placement game: a one-time "Make it yours" */
 {const p0=endGameShow;endGameShow=function(d){const out=p0.apply(this,arguments);try{if(G&&G.rk&&G.rkDone&&G.rkDone.pl&&!rtOn()){const r=$('post')&&$('post').querySelector('.row');
  if(r)r.insertAdjacentHTML('afterbegin','<button class="btn alt" data-rt="open">MAKE IT YOURS: NAME YOUR TEAM</button>')}}catch(e){}return out}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RTE,rtCloud,rtGet,rtSet,rtFix,rtUni,rtOn,rtKey,rtOpenEd,rtHelmSvg,rtCloudOf,rtNameWhy,rtLogo,RT_LOGOS,olMeNow:()=>olMe()})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RTE,rtCloud,rtHelmOf,rtGet,rtSet,rtFix,rtUni,rtOn,rtKey,rtOpenEd,rtHelmSvg,rtCloudOf,rtNameWhy,rtLogo,RT_LOGOS,olMeNow:()=>olMe()})}catch(e){}})}catch(e){}

@@ -113,11 +113,7 @@ const n3VFlip=()=>{try{return N3.cam==='classic'?(!!FLIP)!==(!!N3.flip):!!N3.fli
 function n3Cam(to){N3.cam=N3_CAMS.includes(to)?to:N3_CAMS[(N3_CAMS.indexOf(N3.cam)+1)%N3_CAMS.length];   /* the chip steps BEHIND > SIDE > CLASSIC */try{setSet('n3cam',N3.cam)}catch(e){}try{if(N3.v)N3.v.camera(N3.cam)}catch(e){}try{if(N3.v&&typeof N3.v.flip==='function')N3.v.flip(n3VFlip())}catch(e){}n3Vis(!!(N3.cv&&!N3.cv.hidden))}
 /* the first NEW game: one card with the controls */
 function n3Card(){try{if(localStorage.getItem(N3.cardKey))return;localStorage.setItem(N3.cardKey,'1')}catch(e){return}let e=$('n3card');if(e)e.remove();e=document.createElement('div');e.id='n3card';e.setAttribute('role','dialog');e.setAttribute('aria-label',N3.label+' controls');
- e.innerHTML=n3Touch()?`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Snap:</b> tap SNAP at the bottom right (or drag back from the QB and let go, as in CLASSIC; a run: tap RUN).</p>
- <p><b>Throw:</b> ${n3Pass()==='PULL'?'PULL: press on the QB or the right side and drag away from where the ball should go; let go to throw (short = bullet, far = lob).':'BUTTONS: tap a letter button (X Y B A RB) for a bullet, hold it for a lob; the tags show the same letters.'} You can also tap a receiver's tag.</p>
- <p><b>Move and run:</b> drag on the left side to move the QB and steer the runner · tap the right side to juke.</p><p>THROWS (the button under CAMERA, or SETTINGS): BY CAMERA (PULL with the SIDE and CLASSIC cameras, BUTTONS behind the QB), PULL or BUTTONS. Kicks use the 2D field.</p><div class="row"><button class="btn" data-n3c="ok">GOT IT</button></div></div>`:`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Keyboard:</b> 1-5 throw to that receiver (Shift = lob) · arrows or WASD move the QB, then steer the runner · Space or J juke.</p>
- <p><b>Mouse:</b> click a receiver's tag to throw to him · drag to aim a lob where you let go.</p><p><b>Controller:</b> hold a receiver's button to lock on, LT + left stick adjusts, let go to throw (RT = lob) · left stick moves and steers · A jukes on a run.</p>
- <p>Before the snap, call plays as always. V or CAMERA: behind the QB, from the side or from above. Kicks use the 2D field.</p><div class="row"><button class="btn" data-n3c="ok">GOT IT</button></div></div>`;
+ e.innerHTML=`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3>${hpNew().filter(r=>r[1]!=='Controller'||!n3Touch()||gpPad()).map(r=>`<p><b>${r[1]}:</b> ${r[2]}</p>`).join('')}<div class="row"><button class="btn" data-n3c="ok">GOT IT</button></div></div>`;   /* v5.68 (#413): the words are HOW TO PLAY's (hp.js hpNew) */
  e.addEventListener('click',x=>{if(x.target.closest&&x.target.closest('[data-n3c]'))e.remove()});document.body.appendChild(e)}
 /* the finished play stays on screen until the next one is lined up; a kick, their drive or a CLASSIC snap clears it */
 const N3_KICK=new Set(['kickoff','kick','kickaim','pbp','dcall','half','over','park']);
@@ -150,12 +146,26 @@ function n3Input(st){const qbB=st.ball&&st.ball.state==='held',qb=n3Qb(st),run=!
  const acts=N3.q;N3.q=[];let pad=false;
  if(N3.inp)try{const o=N3.inp.poll({phase:'live',settings:N3_SET,now:performance.now()/1000,dt:ANIM_DT||1/60,world:Object.assign({los:st.los},PEN.p.sim.info),run,qbBall:qbB,aimDir:(x,y)=>N3.v.aimDir(x,y)});
   pad=!!(N3.inp.mode&&N3.inp.mode()==='pad');
-  for(const a of o.actions){if(a.t==='SNAP'||a.t==='HOT')continue;if(!pad&&(a.t==='QBMOVE'||a.t==='STEER'))continue;acts.push(a)}}catch(e){}
+  for(const a of o.actions){if(a.t==='SNAP'||a.t==='HOT')continue;   /* (the snap and the hot routes come before the play: n3PadPre) */
+   if(!pad&&(a.t==='QBMOVE'||a.t==='STEER'))continue;acts.push(a)}}catch(e){}
  const tp=N3.tp;if(tp){for(const a of tp.actions){if((a.t==='QBMOVE'||a.t==='STEER')&&pad&&!tp.stick&&!N3.keys.size)continue;acts.push(a)}}   /* the pack's touch: throws, jukes, and the stick or the arrow keys as QBMOVE / STEER */
  for(const a of acts)INP.pack(a)}
+/* v5.68 (#412): THE CONTROLLER IN NEW IS THE LAB'S, from the line-up on. The pack's input says what a press means (PPNEW.input: SNAP, RUN, CALLSHEET, KICK ...); here each
+   meaning is given to the game's own part. CLASSIC's controller code (gp.js) keeps the menus, the sheets and MENU. Polled every frame from gp.js's loop, also under a sheet (the field isn't drawn then), so a press that
+   closes a sheet isn't read again as a new one. */
+const n3PadMine=()=>{try{return !!(n3Game()&&N3.v&&N3.ready&&N3.inp&&(n3Live()||n3Pre()&&!gpLayer()))}catch(e){return false}};
+function n3PadPre(){if(!N3.inp||n3Live())return;let o=null;const now=n3Pre()&&!gpLayer(),pre=now&&N3.padWas;N3.padWas=now;   /* the frame a sheet, MENU or a result closes, its press is still down: not a new one */
+ try{o=N3.inp.poll({phase:pre?'pre':'off',sheet:!pre,settings:N3_SET,now:performance.now()/1000,dt:ANIM_DT||1/60,aimDir:(x,y)=>N3.v.aimDir(x,y)})}catch(e){return}
+ if(!pre||!o||N3.inp.mode()!=='pad')return;
+ for(const a of o.actions)if(a.t==='SNAP')n3TouchSnap();else if(a.t==='HOT')n3Hot(a.i);
+ for(const u of o.ui){const t=u.t;if(t==='RUN'){if(ckCan())ckDo('run')}else if(t==='CALLSHEET')gpKey('c');else if(t==='KICK'){const b=document.getElementById('bPlay');if(G.down===4&&b)b.click()}
+  else if(t==='CONCEPT'){if(ckCan())ckDo('swap')}else if(t==='DEFENSE'){if(ckCan()){G.ckOpen=true;ckDraw()}}else if(t==='VIEW')n3Cam()}}
+/* a hot route: the lined-up play takes it (the same play is snapped) */
+function n3Hot(i){try{if(!n3Pre()||!PEN.p||G.rn)return;const ev=PEN.p.step(0,[{t:'HOT',i}]);if(ev&&ev.length)n3Ev(ev)}catch(e){}}
 /* keys in a NEW live play are the pack's, before the game's own handlers (registered here, ahead of qsui.js / p4-loop.js); V turns the camera any time in a NEW game */
 addEventListener('keydown',e=>{try{if(!n3Game()||!N3.v)return;if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;const k=e.key.length===1?e.key.toLowerCase():e.key.toLowerCase();
  if(k==='v'&&!e.repeat&&N3.ready){n3Cam();e.preventDefault();e.stopImmediatePropagation();return}
+ if(n3Pre()&&!gpLayer()&&!e.repeat&&!e.ctrlKey&&!e.metaKey){const h='12345'.indexOf(k),b=document.activeElement;if(k===' '&&!(b&&b!==document.body&&/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(b.tagName))){n3TouchSnap();e.preventDefault();e.stopImmediatePropagation();return}if(h>=0&&k.length===1){n3Hot(h);e.preventDefault();e.stopImmediatePropagation();return}}   /* v5.68 (#412): the lab's keys before the snap: Space snaps, 1-5 change that receiver's route */
  if(!n3Live())return;
  const ti='12345'.indexOf(k)>=0?'12345'.indexOf(k):'!@#$%'.indexOf(e.key);
  if(ti>=0){if(!e.repeat)N3.q.push({t:'THROW',target:ti,kind:e.shiftKey?'lob':'bullet'})}

@@ -81,7 +81,7 @@ const GAPS={};
     /* SNAP: drag back from the QB */
     const qb=await p.evaluate(()=>{const N=__pp.N3,st=N.dr||N.st,q=st&&st.players.find(x=>x.pos==='QB'&&x.side==='off');if(!q)return null;const r=N.cv.getBoundingClientRect(),k=N.ov.width/(r.width||1),s=N.v.project(q.x,q.y,1.2);
      const b=N.v.project(q.x-8,q.y,1.2);return s?{x:r.left+s.x/k,y:r.top+s.y/k,bx:r.left+b.x/k,by:r.top+b.y/k}:null});
-    if(!qb||qb.x<5||qb.y<5||qb.x>w-5||qb.y>h-5){await sleep(100);continue}   /* v5.65: he is still walking in from off the screen (only here: this script's results are timed, a player's tap cuts to the line-up) */
+    if(!qb||qb.x<w*.2||qb.y<5||qb.x>w*.8||qb.y>h-5){await sleep(100);continue}   /* v5.65: he is still walking in from off the screen (only here: this script's results are timed, a player's tap cuts to the line-up) */
     const L=Math.hypot(qb.bx-qb.x,qb.by-qb.y)||1,ux=(qb.bx-qb.x)/L,uy=(qb.by-qb.y)/L,cl=(v,a,b2)=>Math.max(a,Math.min(b2,v));
     await touch(line(qb.x,qb.y,cl(qb.x+ux*70,5,w-5),cl(qb.y+uy*70,5,h-5),8),30);
     let live=false;for(let i=0;i<80;i++){const s=await G();if(s&&s.mode==='live'){live=true;break}await sleep(100)}

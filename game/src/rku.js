@@ -2,16 +2,20 @@
    PLAY RANKED opens one page (overlay rku) made of the parts a league game uses: the two-team picture and the uniform sheet (fo.js), YOU and the rival. EDIT COLORS AND UNIFORMS in the
    sheet opens LOOK (hm.js cz...) on that team: the same PICK A COLOR sheet with ANY COLOR. There is no second colour editor (rt.js lost its COLORS and UNIFORM tabs).
    HOW: rkuL() is a two-team league record (0 = my ranked team, 1 = the rival) that czTarget returns for HOME.cz.src 'rk'; czSave gives it back to rkuSave.
-   SAVED: my team in pixelPigskin.rkTeam (w = the wardrobe: my own uniforms, the picked colours, what is worn), each rival's in pixelPigskin.rkRivals by rank. The cloud profile keeps
-   its keys (name, two colours, uniform 0-2 and the rest), so the Firestore rules don't change: single pieces I picked stay on this phone, and FRIENDS games send the worn uniform.
+   SAVED: my team in pixelPigskin.rkTeam (w = the wardrobe: my own uniforms, the picked colours, what is worn), each rival's in pixelPigskin.rkRivals by rank. The cloud profile's
+   team (tm) carries the wardrobe as one text, w (v5.68), so another phone and friends' lists show it.
    AUTO-PICK (set.js rkauto, off by default): PLAY RANKED skips the page and wears what was worn last. Looks only: nothing here changes play. */
+const RKU_MAX=4000;   /* the longest wardrobe text on the account (firestore.rules fdTeamOK) */
 const RKU={L:null,ix:-1,ret:''},RKU_K='pixelPigskin.rkRivals';
 /* ----- a wardrobe, small: {own, ed, th, g, s, e, sel}; everything read back is checked ----- */
-function rkuFixW(w){try{if(!w||typeof w!=='object')return null;const o={own:[],ed:[]},hx=v=>typeof v==='string'&&RT_HEX.test(v),pc=(k,x)=>{const q={};if(!x||typeof x!=='object')return null;for(const f of CZ_F[k])if(hx(x[f]))q[f]=x[f];q.n=String(x.n||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,8);q.o=1;return CZ_F[k].every(f=>f==='sleeve'||q[f])?q:null};
+function rkuFixW(w){try{if(typeof w==='string')w=w.length<=RKU_MAX?JSON.parse(w):null;if(!w||typeof w!=='object')return null;const o={own:[],ed:[]},hx=v=>typeof v==='string'&&RT_HEX.test(v),pc=(k,x)=>{const q={};if(!x||typeof x!=='object')return null;for(const f of CZ_F[k])if(hx(x[f]))q[f]=x[f];q.n=String(x.n||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,8);q.o=1;return CZ_F[k].every(f=>f==='sleeve'||q[f])?q:null};
   for(const u of(Array.isArray(w.own)?w.own:[]).slice(0,CZ_MAXU)){const s={};if(u&&u.s&&CZ_C.every(([k])=>(s[k]=pc(k,u.s[k]))))o.own.push({s,sel:[]})}
   for(const e of(Array.isArray(w.ed)?w.ed:[]).slice(0,20)){if(!e||!CZ_F[e.k]||!/^(HOME|AWAY|WHITE|THIRD)$/.test(e.n)||!e.f)continue;const f={};for(const n of CZ_F[e.k])if(hx(e.f[n]))f[n]=e.f[n];if(Object.keys(f).length)o.ed.push({n:e.n,k:e.k,f})}
   for(const k of['th','g','s'])if(hx(w[k]))o[k]=w[k];
   o.sel={};for(const[k]of CZ_C)o.sel[k]=w.sel&&Number.isInteger(w.sel[k])?clamp(w.sel[k],0,12):0;return o}catch(e){return null}}
+/* v5.68 (#434): the wardrobe as one short text for the account (tm.w); too long: only the uniform that is worn of my own ones */
+function rkuTxt(w){w=rkuFixW(w);if(!w)return null;let s=JSON.stringify(w);if(s.length>RKU_MAX){const b=czSetN(w);w.own=w.own.filter((u,i)=>CZ_C.some(([k])=>w.sel[k]===b+i)).slice(0,2);s=JSON.stringify(w)}return s.length<=RKU_MAX?s:null}
+const czSetN=w=>3+(w.th?1:0);
 function rkuW(t){const w=czWd(t),e=Array.isArray(w.e)?w.e:[],o={own:czOwnOf(w).map(u=>({s:u.s})),ed:czEditsOf(w),sel:Object.assign({},w.sel)};if(w.third)o.th=w.third;if(e.includes('gloves'))o.g=w.gloves;if(e.includes('shoes'))o.s=w.shoes;return o}
 /* a team record with its wardrobe made from the saved one; u = the uniform worn when there is no saved one */
 function rkuTeam(n,c,d,w,u){const t={name:n,col:{c,d},conf:0,div:0,id:0,off:5,def:5};w=rkuFixW(w);czWd(t,w?w.own:null,w&&w.th||null);const N=k=>t.wd[k].length-1;

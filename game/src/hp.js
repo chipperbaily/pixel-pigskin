@@ -272,16 +272,28 @@ function hpCards(where){const K=s=>keyOn()?s:'';   /* v3.37: key hints only on a
   ['Y','CALL YOUR DEFENSE',`With CALL YOUR DEFENSE on (SETTINGS), you pick the scheme before each of their drives. AUTO is the computer's suggestion; the i on a card says what it stops and what beats it.`]);
  const tail=(where==='MENU'?'Settings are in MENU > SETTINGS.':'Settings are in SETTINGS.')+' Ranked: <button type="button" class="hpl" data-rk="how">How ranked works</button>.'+   /* v5.17 (#255 B) */' What the game keeps and sends: <a class="pvl" href="privacy.html" target="_blank" rel="noopener">Privacy</a>.'+(typeof n3CanOffer==='function'&&n3CanOffer()?' '+N3.label+' (on a computer), the 3D field: '+hmEsc(N3_CREDIT):'');   /* v5.45 (#353): the 3D credit line */ /* already in sentence case (sc would lower MORE) */
  return`<div class="hpcs">${C.map(c=>`<div class="hpc"><i class="hpi" aria-hidden="true">${c[0]}</i><h4>${c[1]}</h4><p>${sc(c[2])}</p></div>`).join('')}</div><p class="hpn">${tail}</p>${keyOn()?'<p class="hpn hpk">P pass snap · R run · 1-5 quick throw · B bullet · C play call · K punt · F field goal · up/down or W/S steer · space or shift juke · M mute</p>':''}`}
+/* v5.68 (#413): NEW's controls, written once: this list is in HOW TO PLAY and on the card before the first NEW game (n3.js). Each row: letter, title, words (HTML). */
+function hpNew(){const g=(()=>{try{return PPNEW.glyphs.slice()}catch(e){return['X','Y','B','A','RB']}})(),L=g.slice(0,-1).join(', ')+' or '+g[g.length-1],t=n3Touch();
+ return(t?[['S','Snap','Tap SNAP, or drag back from the QB and let go. It works while the men are still walking up.'],
+   ['T','Throw',(n3Pass()==='PULL'?'<b>PULL:</b> press on the QB or the right side and drag away from where the ball should go; let go to throw (short is a bullet, far is a lob).':`<b>BUTTONS:</b> tap ${L} for a bullet, hold it for a lob; the tags show the same letters.`)+' You can also tap a receiver\'s tag.'],
+   ['M','Move and run','Drag on the left side to move the QB and steer the runner. Tap the right side to juke.'],
+   ['C','Choices','THROWS (under CAMERA, or in SETTINGS): BY CAMERA uses PULL with the SIDE and CLASSIC cameras and BUTTONS behind the QB, or lock PULL or BUTTONS.']]
+  :[['K','Keyboard','Space snaps. 1 to 5 throw to that receiver (Shift for a lob); before the snap they change his route. Arrows or WASD move the QB, then steer the runner. Space or J jukes. V turns the camera.'],
+   ['T','Mouse','Click a receiver\'s tag to throw to him, or drag to aim a lob where you let go.']])
+ .concat([['P','Controller',`A snaps. X makes it a run, B opens the plays, Y kicks on 4th down. D-pad left or right swaps the play, up or down opens CHECK. Then ${L} throw to that receiver: tap for a bullet, hold to lock on, hold RT as you let go for a lob, double-tap for a pump fake. The left stick moves and steers, A jukes on a run. A goes on after a result. START is the menu.`],
+  ['F','Kicks','Kicks use the 2D field, as in CLASSIC.']])}
+const hpNewHtml=()=>{try{return n3CanOffer()?`<h4>${N3.label}: THE CONTROLS</h4><div class="hpcs">${hpNew().map(c=>`<div class="hpc"><i class="hpi" aria-hidden="true">${c[0]}</i><h4>${c[1].toUpperCase()}</h4><p>${c[2]}</p></div>`).join('')}</div>`:''}catch(e){return''}};
 const HP_TAIL=`<h4>ON A PHONE</h4><p>${sc(`HOLD YOUR PHONE SIDEWAYS. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER.`)}</p>
 <h4>LINKED LEAGUE</h4><p>${sc(`A LINKED LEAGUE IS A LEAGUE YOUR COMMISSIONER RUNS FOR SEVERAL FRIENDS. MY LEAGUES, JOIN LEAGUE: TYPE THE 5-DIGIT CODE (OLDER LEAGUES: 6 LETTERS AND DIGITS), PICK AN OPEN TEAM.`)}</p>
 <p>${sc(`PLAY YOUR GAME AS USUAL. WHEN IT ENDS THE RESULT IS SENT TO THE COMMISSIONER. NO CONNECTION: IT WAITS ON YOUR DEVICE AND IS SENT LATER. THE LEAGUE MOVES ON WHEN THE COMMISSIONER MOVES IT, AND HIS RESULT IS THE REAL ONE.`)}</p>
 <p>${sc(`UPGRADES YOU BUY GO TO YOUR TEAM IN THE CLOUD. LEAVE LEAGUE FREES YOUR TEAM AND KEEPS THE LEAGUE ON THIS DEVICE AS A LOCAL LEAGUE.`)}</p>`;
-const HP_TEXT=()=>`<div class="hph"><h1 class="mh">HOW TO PLAY</h1><button class="btn" data-hp="close">CLOSE</button></div><div class="hpt">${hpCards('MENU')}${HP_TAIL}</div>`;
+const HP_TEXT=()=>`<div class="hph"><h1 class="mh">HOW TO PLAY</h1><button class="btn" data-hp="close">CLOSE</button></div><div class="hpt">${hpCards('MENU')}${hpNewHtml()}${HP_TAIL}</div>`;
 function hpPanel(){let e=$('hp');
  if(!e){e=scrOvMake('hp');   /* v4.89 (#205) */
   for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'){x.preventDefault();hpClose()}}); /* keys typed here never reach the game */
   e.addEventListener('click',x=>{if(x.target.closest&&x.target.closest('[data-hp=close]'))hpClose()});
-  e.innerHTML=HP_TEXT()}
+ }
+ e.innerHTML=HP_TEXT();   /* each time: the words follow THROWS and the device */
  return e}
 function hpOpen(fromMenu){if(HP.on||PC.on||XP.on)return;if(fromMenu!==true&&(!G||G.mode!=='presnap'))return;try{usgScr('how to play')}catch(e){} /* from the HOW TO PLAY tab it opens over the home screen and touches no game state */
 

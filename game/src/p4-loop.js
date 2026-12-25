@@ -80,7 +80,7 @@ function pt(e){const r=cv.getBoundingClientRect(),CW=cv.width,CH=cv.height;
 cv.addEventListener('pointerdown',e=>{
  if(DS.on){dsDown(e);return}
  if(G&&G.dfo&&(G.mode==='presnap'||G.mode==='live')){dfoPtr(e,0);return} /* v2.58: DEFENSE ONLY (TEST): a tap picks the defender, a finger steers him */
- if(G&&G.tdP&&G.mode==='banner'&&G.bn&&G.bn.pre>0){G.bn.pre=0;return}   /* v4.16: a tap skips the touchdown push-in (cm.js) */
+ if(G&&G.tdP&&G.mode==='banner'&&G.bn&&G.bn.pre>0){INP.skipPush();return}   /* v4.16: a tap skips the touchdown push-in (cm.js) */
  if(G&&G.mode==='banner'&&G.bn&&G.bn.dl&&!(G.bn.pre>0)){INP.skip();return}
  if(G&&(G.mode==='kickoff'||G.mode==='patchoice')&&!GPL.on&&!(typeof OL!=='undefined'&&OL.on)){gpOpen();return}   /* v4.73 (#155): a tap anywhere on the KICKOFF / extra-point banner opens the choice */ /* v1.98: a tap skips a banner that carries recap lines */
  ctrl.down=true;

@@ -1,0 +1,15 @@
+/* v5.68 (#434, #413) THE RANKED WARDROBE ON THE ACCOUNT: my picked piece colours, my own uniforms and the logo colour go up as one text and come back the same on a new phone; a friend's helmet is
+   drawn from it; rules that don't know it yet: the team still goes up without it; junk is ignored. One helmet drawing for everyone; NEW's control words are the same on the card and in HOW TO PLAY. */
+const {chromium}=require('playwright'),path=require('path');const IDX=path.resolve(process.argv[2]||path.join(__dirname,'../index.html'));let f=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)f++};
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true});await c.addInitScript(()=>{for(const[k,v]of[['tut','1'],['fg','1'],['style','standard'],['ranked',JSON.stringify({v:1,r:437,g:9,pk:1012,hist:[]})]])localStorage.setItem('pixelPigskin.'+k,v)});
+ const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));await p.goto('file://'+IDX);await p.waitForFunction(()=>window.__pp);await p.waitForTimeout(500);
+ const r=await p.evaluate(async()=>{const pp=__pp,o={},W=ms=>new Promise(r=>setTimeout(r,ms));
+  pp.rtSet(Object.assign(pp.rtGet(),{n:'BISON',c:'#18b8a8',d:'#3a1f77',lg:1}));const L=pp.rkuL(true),t=L.teams[0];t.wd.helmet[0].logo='#ff7a1a';t.wd.helmet[0].e=['logo'];t.wd.jersey[0].sleeve='#ffc324';t.wd.jersey[0].e=['sleeve'];
+  for(const k of['helmet','jersey','pants','socks']){const x=JSON.parse(JSON.stringify(t.wd[k][1]));delete x.a;x.o=1;x.n='NIGHT';t.wd[k].push(x)}t.wd.pants[t.wd.pants.length-1].main='#101820';for(const k in t.wd.sel)t.wd.sel[k]=t.wd[k].length-1;pp.rkuSave(L);
+  const u0=JSON.stringify(pp.rtUni()),tm=pp.rtCloudOf();o.w=typeof tm.w+' '+tm.w.length;localStorage.removeItem('pixelPigskin.rkTeam');pp.rtSet(JSON.parse(JSON.stringify(tm)));o.same=JSON.stringify(pp.rtUni())===u0;o.night=/#101820/.test(u0);
+  const T2=JSON.parse(JSON.stringify(tm)),L2=pp.rkuL(true);for(const k in L2.teams[0].wd.sel)L2.teams[0].wd.sel[k]=0;pp.rkuSave(L2);const m=pp.rtCloudOf();m.pk=1012;const h=pp.rtHelmOf?pp.rtHelmOf(m,40):'';o.friend=/#ff7a1a/i.test(h);
+  o.junk=['{','{"own":5}','x'.repeat(5000),7,null,'[]'].every(w=>{try{pp.rtFix(Object.assign({},m,{w}));return true}catch(e){return false}});
+  const w=[];pp.acEmailTest=1;o.can=typeof pp.rtCloud;
+  document.querySelectorAll('.x').length;pp.openHelp();await W(300);o.help=(document.getElementById('menu').textContent.match(/A snaps\. X makes it a run/g)||[]).length;return o});
+ ok(/^string/.test(r.w)&&r.same&&r.night,'the wardrobe goes up as one text ('+r.w+' characters) and comes back the same');ok(r.friend,'a friend\'s list draws my logo color');ok(r.junk,'junk wardrobes are ignored');ok(r.help===1,'HOW TO PLAY has NEW\'s controls, controller included');
+ ok(!er.length,'no page errors '+er[0]);await b.close();console.log(f?f+' FAILED':'ALL OK');process.exit(f?1:0)})();

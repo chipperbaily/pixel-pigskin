@@ -23,6 +23,8 @@ function engEmit(ev,d){const f=ENG.on[ev];return f?f(d):undefined}
    The actions take effect at once, exactly when the old direct calls did: snap, throw (a receiver, or a spot x,y), juke, bullet, keep (READ OPTION), fake (fake field goal),
    gap/gapStep (the run gap), call (a kick or try choice), kick (the kick drag), kickAim (the RUSH meter starts), skip (a banner with recap lines), timeout. */
 const INP={steer:ctrl,
+ skipPush:()=>{if(G&&G.bn&&G.bn.pre>0)G.bn.pre=0},chTold:()=>{if(G)G.chTp=1},   /* v5.68 (#433): the two writes p4.js still made itself: a tap past the touchdown push-in, and 'the cheater tip was shown' */
+
  snap:k=>G&&G.dfo?false:snap(k),snapTo:ri=>{if(G&&G.dfo)return;snap('pass');if(G.mode==='live'&&G.play&&ri>=0)G.play.qt=ri},   /* snapTo: a tap on a receiver snaps a pass and throws to him as soon as the QB can (v3.46) */
 throw:(a,b)=>peAct('throw',a,b),juke:()=>peAct('juke'),bullet:()=>peAct('bullet'),keep:()=>peAct('keep'),fake:()=>fakeKeep(),   /* v5.41 (#331): the in-play actions go through the play engine (pe.js); CLASSIC calls what these called before */
  gap:i=>gapTap(i),gapStep:d=>gapStep(d),

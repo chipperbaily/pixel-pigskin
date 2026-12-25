@@ -1921,6 +1921,15 @@ test('fd-12 (v5.21): MY RANKED TEAM on the profile: allowed keys and values only
   await assertFails(updateDoc(doc(as(B), 'profiles/' + A), { tm, t: now() }));                                           // only the owner writes it
 });
 
+test('fd-16 (v5.68): the ranked wardrobe (tm.w) is one text of at most 4000 characters', async () => {
+  const tm = { n: "MICAH'S MAULERS", c: '#7a1522', d: '#ffc324', u: 0, lg: 1, st: true, gt: false, fm: false, fl: 0, mid: 3, ez: 0, bd: 0 }, P = 'profiles/' + A;
+  await assertSucceeds(setDoc(doc(as(A), P), prof({ code: '123456' })));
+  await assertSucceeds(updateDoc(doc(as(A), P), { tm: { ...tm, w: 'x'.repeat(4000) }, pk: 512, t: now() }));
+  await assertSucceeds(updateDoc(doc(as(A), P), { tm, pk: 512, t: now() }));                                    // a phone with an older version still writes its team
+  for (const w of ['x'.repeat(4001), 7, { a: 1 }]) await assertFails(updateDoc(doc(as(A), P), { tm: { ...tm, w }, pk: 512, t: now() }));
+  await assertFails(updateDoc(doc(as(B), P), { tm: { ...tm, w: 'x' }, t: now() }));                            // only the owner
+});
+
 test('fd-15 (v5.67): ranked career stats (rs) on the profile: one line of 21 whole numbers; rating, team and career writes still work with rs there', async () => {
   const rs = '412,3,251,161,8123,6904,5210,7801,66120,611,188,402,2210,-14,130,70211,377,62,91,78,5067', P = 'profiles/' + A;
   await assertSucceeds(setDoc(doc(as(A), P), prof({ code: '123456' })));
