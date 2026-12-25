@@ -32,6 +32,8 @@ const fdPhone=()=>{const st=rkLoad();return{r:st.r==null?0:Math.round(st.r),g:st
 /* ---- the profile and the rating ---- */
 async function fdProfile(c){const d=await c.ad.get('profiles/'+c.uid);return d&&d.exists?d.data:null}
 async function fdSync(c){c=c||await fdConn();let p=await fdProfile(c);if(!p)return null;const ph=fdPhone(),st=rkLoad();
+ const nr=seaHeld()?p.r:seaR(p);   /* v5.69 (#430): the account's rating in today's season */
+ if(nr!==p.r&&p.g>=ph.g){const up=Object.assign({},p,{r:nr,t:Date.now()});try{await c.ad.update('profiles/'+c.uid,{r:nr,t:up.t})}catch(e){if(!(e&&e.code==='permission-denied'))throw e;await c.ad.del('profiles/'+c.uid);await c.ad.set('profiles/'+c.uid,up)}p=up;if(seaIx()>=0)st.sn=seaIx()}
  if(p.g>ph.g||(p.g===ph.g&&p.r!==ph.r)){st.r=p.g?p.r:null;st.g=p.g;rkSave()}
  else if(ph.g>p.g){const up={nick:p.nick,code:p.code,r:ph.r,g:ph.g,t:Date.now()};
   const one=ph.g===p.g+1&&(p.g===0?ph.r>=100&&ph.r<=300:Math.abs(ph.r-p.r)<=40&&ph.r>=100);
@@ -53,7 +55,7 @@ async function fdRename(c,nick){const p=FD.me;if(!p)return;await c.ad.batch([{op
 async function fdLoad(c){c=c||await fdConn();const uid=c.uid;
  const p=await fdSync(c);if(!p){FD.st='nick';return}
  const [fl,rin,rout]=await Promise.all([c.ad.list('friends/'+uid+'/list'),c.ad.listWhere('friendReqs','to',uid),c.ad.listWhere('friendReqs','from',uid)]);
- const rows=[];for(const f of fl){let d=null;try{d=await c.ad.get('profiles/'+f.id)}catch(e){d=null}if(d&&d.exists&&d.data)rows.push(Object.assign({uid:f.id},d.data))}
+ const rows=[];for(const f of fl){let d=null;try{d=await c.ad.get('profiles/'+f.id)}catch(e){d=null}if(d&&d.exists&&d.data)rows.push(Object.assign({uid:f.id},d.data,{r:seaR(d.data)}))}
  rows.push(Object.assign({uid,mine:1},FD.me));rows.sort((a,b)=>(b.r|0)-(a.r|0)||(b.g|0)-(a.g|0)||String(a.nick).localeCompare(String(b.nick)));
  FD.list=rows;FD.reqs=rin.map(d=>({uid:d.data.from,n:d.data.n}));FD.out=rout.filter(d=>!rows.some(r=>r.uid===d.data.to)).map(d=>({uid:d.data.to,n:d.data.tn}));
  FD.dot=FD.reqs.length;FD.st='ok'}

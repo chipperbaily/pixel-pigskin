@@ -3,7 +3,7 @@
 // FRIENDS candidate, v5.17 update (Dec 17 2026, bulletin #254): fdCode also accepts 6-digit codes (100000-999999). Nothing else changed from the v5.16 candidate.
 // FRIENDS candidate (build chat, Dec 17 2026, v5.16, bulletin #248 RANKED v2) = today's D:\Pigskin\firestore.rules + FIVE new collections, nothing else changed:
 //   profiles/{uid}          {nick, r, g, code, t, tm?, pk?}: the ranked rating on the Google account (v5.21: tm = MY RANKED TEAM, pk = the peak rating). Read by the player and by players he has accepted as friends.
-//                           Update: nickname/code only (r and g unchanged), or ONE ranked game: g + 1 and r moves at most 40 (placement, g 0 -> 1: r 100 to 300); r never below 100.
+//                           Update: r and g unchanged, or r lowered (a new season, v5.69), or ONE ranked game: g + 1 and r moves at most 40 (placement, g 0 -> 1: r 100 to 300); r never below 100.
 //   friendCodes/{code}      {u, n}: friend code -> uid and nickname. Any Google-signed-in player may GET (never LIST). Only its owner writes or deletes it.
 //   friendReqs/{from_to}    {from, to, n, tn, t}: a friend request. Read and delete by either side; created by "from" only.
 //   friends/{owner}/list/{f} {t}: a friendship, both sides; written only while the request between the two exists. Either side may delete both sides.
@@ -880,8 +880,8 @@ service cloud.firestore {
     function fdHex(c) { return c is string && c.matches('^#[0-9a-f]{6}$'); }
     function fdSmall(v, hi) { return v is int && v >= 0 && v <= hi; }
     function fdTeamOK(t) {
-      return t is map && t.keys().hasOnly(['n', 'c', 'd', 'u', 'lg', 'st', 'gt', 'fm', 'fl', 'mid', 'ez', 'bd', 'w']) && t.keys().hasAll(['n', 'c', 'd'])
-          && (!('w' in t) || (t.w is string && t.w.size() <= 4000))   // v5.68 (#434): the wardrobe as one text (rku.js)
+      return t is map && t.keys().hasOnly(['n', 'c', 'd', 'u', 'lg', 'st', 'gt', 'fm', 'fl', 'mid', 'ez', 'bd', 'w', 'em']) && t.keys().hasAll(['n', 'c', 'd'])
+          && (!('w' in t) || (t.w is string && t.w.size() <= 4000)) && (!('em' in t) || t.em is bool)   // v5.68 (#434): the wardrobe as one text (rku.js)
           && t.n is string && t.n.matches("^[A-Z0-9 ']{3,16}$") && fdHex(t.c) && fdHex(t.d)
           && (!('u' in t) || fdSmall(t.u, 2)) && (!('lg' in t) || fdSmall(t.lg, 11))
           && (!('st' in t) || t.st is bool) && (!('gt' in t) || t.gt is bool) && (!('fm' in t) || t.fm is bool)
@@ -901,9 +901,10 @@ service cloud.firestore {
           && (!('st' in m) || fdSmall(m.st, 100000)) && (!('bs' in m) || fdSmall(m.bs, 100000));
     }
     function fdProfOK(d) {
-      return d.keys().hasOnly(['nick', 'r', 'g', 'code', 't', 'tm', 'pk', 'cr', 'dy', 'rs']) && d.keys().hasAll(['nick', 'r', 'g', 'code', 't'])
+      return d.keys().hasOnly(['nick', 'r', 'g', 'code', 't', 'tm', 'pk', 'cr', 'dy', 'rs', 'se']) && d.keys().hasAll(['nick', 'r', 'g', 'code', 't'])
           && (!('tm' in d) || fdTeamOK(d.tm)) && (!('pk' in d) || (d.pk is int && d.pk >= 0 && d.pk <= 5000))
           && (!('cr' in d) || fdCrOK(d.cr)) && (!('dy' in d) || fdDyOK(d.dy)) && (!('rs' in d) || (d.rs is string && d.rs.matches('^[0-9]{1,6}(,-?[0-9]{1,8}){20}$')))   // v5.67 (#411): ranked career stats, 21 whole numbers in one line (rks.js); one check, a map of 21 went over the 1000-check limit
+          && (!('se' in d) || (d.se is string && d.se.matches('^[0-9]{1,3};([0-9]{1,3}:[0-9],?){0,60}$')))   // v5.69 (#430): ranked seasons: the season, then the best rank of each (sea.js)
           && fdNick(d.nick) && fdCode(d.code) && d.r is int && d.g is int && fdNow(d.t)
           && ((d.g == 0 && d.r == 0) || (d.g >= 1 && d.g <= 100000 && d.r >= 100 && d.r <= 5000));
     }
@@ -912,7 +913,7 @@ service cloud.firestore {
       allow create: if googleIn() && request.auth.uid == uid && fdProfOK(request.resource.data)
         && (request.resource.data.g != 1 || request.resource.data.r <= 300);
       allow update: if googleIn() && request.auth.uid == uid && fdProfOK(request.resource.data)
-        && ((request.resource.data.r == resource.data.r && request.resource.data.g == resource.data.g)
+        && ((request.resource.data.r <= resource.data.r && request.resource.data.g == resource.data.g)   // v5.69 (#430): a new season may LOWER the rating with no game played
           || (request.resource.data.g == resource.data.g + 1
             && (resource.data.g == 0
               ? (request.resource.data.r >= 100 && request.resource.data.r <= 300)

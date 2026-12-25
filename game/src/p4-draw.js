@@ -100,6 +100,7 @@ function flBuild(look,flip,ezL,ezR,notex,o){
    if(tt<=.02)continue;const dc=FL_DIRT[flH2(cc*3,r*5)<.5?0:1];
    for(let y=r;y<r+2&&y<FLPH;y++)for(let x=cc;x<cc+2;x++){const i=(y*FLPW+x)*4;d[i]=Math.round(d[i]+(dc[0]-d[i])*tt);d[i+1]=Math.round(d[i+1]+(dc[1]-d[i+1])*tt);d[i+2]=Math.round(d[i+2]+(dc[2]-d[i+2])*tt)}}
   g.putImageData(im,0,0)}
+ if(o.mid===5)seaPaint(g);   /* v5.69 (#430): the season emblem, painted: under the lines, the rain, the snow and the night (sea.js). It is brighter than the .10 cap on midfield art (ui-rules v2.90): the owner's pick, season emblems only */
  /* 5 (v2.90, rain): wet turf = the chosen look made darker, a little bluer and less saturated, then a few soft lighter sheen patches between the hashes */
  if(o.wet){im=g.getImageData(0,0,FLPW,FLPH);d=im.data;
   for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],y=.299*r+.587*gg+.114*b;
@@ -147,7 +148,7 @@ function homeN(){try{return homeAway()&&G.opp?G.opp.name:S.name}catch(e){return 
 function flPic(look,flip,notex,oo){ /* the cached picture for a look and the field choices (also used by the tests; notex = a one-off build without the grass specks, for the contrast checks, never cached; oo = optional {mid,ez,wet} instead of the settings) */
  const lc=homeC(),rc=lc,ezL=lc.d,ezR=rc.d,o=Object.assign(flOpts(),oo||{});   /* v5.08 (#226): both end zones are the home team's */
  o.nL=lc.c;o.nR=rc.c;const mc=myC();o.c1=mc.c;o.c2=mc.d;o.nm=S.name;
- const key=look+'|'+(flip?1:0)+'|'+ezL+'|'+ezR+'|'+o.mid+'|'+o.ez+'|'+(o.wet?1:0)+(o.snow?'s':'')+(o.night?'n':'')+'|'+((o.ez!==0&&o.ez!==1)||o.mid===2||o.mid===4?lc.c+'|'+rc.c:'')+(o.mid===2||o.mid===4?'|'+mc.c+'|'+mc.d+'|'+(S.name||''):'');
+ const key=look+'|'+(flip?1:0)+'|'+ezL+'|'+ezR+'|'+o.mid+'|'+o.ez+'|'+(o.wet?1:0)+(o.snow?'s':'')+(o.night?'n':'')+'|'+((o.ez!==0&&o.ez!==1)||o.mid===2||o.mid===4?lc.c+'|'+rc.c:'')+(o.mid===2||o.mid===4?'|'+mc.c+'|'+mc.d+'|'+(S.name||''):'')+(o.mid===5?'|'+seaKey():'');
  if(notex){const b0=FLC.builds,w0=FLC.wearCalls,ms0=FLC.ms,p=flBuild(look,flip,ezL,ezR,true,o);FLC.builds=b0;FLC.wearCalls=w0;FLC.ms=ms0;return p}
  let p=FLC.m[key];
  if(p===undefined){try{p=flBuild(look,flip,ezL,ezR,false,o)}catch(e){p=null}

@@ -45,6 +45,8 @@ const SCREENS=[
  ['designer','coach','dark',LG+'pp.hmPlay(window.__id);pp.openDesigner()'],
  ['tutorial','casual','dark','pp.tutGo()'],
  ['ranked','standard','dark',`localStorage.setItem('pixelPigskin.ranked',JSON.stringify({v:1,r:437,hist:[{me:24,op:10,lv:4.1,d:29,r:437,pl:0},{me:7,op:13,lv:4.3,d:-8,r:408,pl:0},{me:21,op:20,lv:2,d:null,r:205,pl:1}]}));pp.RKD.st=null;pp.rkOpen()`],   /* v5.14 (#245) */
+ ['ranked-season','standard','dark',`window.__SEASTART='2020-01-06T05:00:00Z';window.__SEANOW=Date.parse('2020-01-08T05:00:00Z');localStorage.setItem('pixelPigskin.ranked',JSON.stringify({v:1,r:437,g:9,pk:512,hist:[],sn:0}));pp.RKD.st=null;pp.rkOpen();await W(400)`],   /* v5.69 (#430): the season emblem */
+ ['ranked-new','standard','dark',`window.__SEASTART='2020-01-06T05:00:00Z';window.__SEANOW=Date.parse('2020-01-29T05:00:00Z');localStorage.setItem('pixelPigskin.ranked',JSON.stringify({v:1,r:900,g:9,pk:512,hist:[],sn:0,sb:{0:4}}));pp.RKD.st=null;pp.rkOpen();await W(400)`],
  ['ranked-how','standard','dark',`localStorage.setItem('pixelPigskin.ranked',JSON.stringify({v:1,r:437,g:9,hist:[]}));pp.RKD.st=null;pp.rkOpen();await W(100);pp.rkHowOpen()`],   /* v5.17 (#255) */
  ['friends','standard','dark',`const F=pp.FD;F.st='ok';F.busy=false;F.me={uid:'u2',nick:'CHIP',r:437,g:9,code:'482913'};F.list=[{uid:'u1',nick:'ACE OF HEARTS',r:912,g:40},{uid:'u2',nick:'CHIP',r:437,g:9,mine:1},{uid:'u3',nick:'BOB',r:205,g:2},{uid:'u4',nick:'NEWBIE',r:0,g:0}];F.reqs=[{uid:'u5',n:'SAM'}];F.out=[{uid:'u6',n:'DANA'}];pp.fdShow()`],   /* v5.16 (#248) */
  ['ranked-place','standard','dark',`localStorage.setItem('pixelPigskin.ranked',JSON.stringify({v:1,r:null,g:0,hist:[]}));pp.RKD.st=null;pp.rkOpen()`],   /* v5.20 (#271 2): before placement */

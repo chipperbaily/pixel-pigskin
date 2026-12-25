@@ -16,7 +16,7 @@ const RT_HEX=/^#[0-9a-f]{6}$/;
 const RTE={tab:'logo',fr:0};
 function rtFix(o){o=o&&typeof o==='object'?o:{};const n=v=>Number.isInteger(v)?v:0,b=v=>v===true;
  return{n:rtNameFix(o.n)||'',c:RT_HEX.test(o.c)?o.c:'#7a1522',d:RT_HEX.test(o.d)?o.d:'#ffc324',u:clamp(n(o.u),0,2),lg:clamp(n(o.lg),0,RT_LOGOS.length-1),st:b(o.st),gt:b(o.gt),fm:b(o.fm),
-  fl:clamp(n(o.fl),0,1),mid:clamp(Number.isInteger(o.mid)?o.mid:3,0,4),ez:clamp(n(o.ez),0,5),bd:clamp(n(o.bd),0,3),w:rkuFixW(o.w)}}
+  fl:clamp(n(o.fl),0,1),mid:clamp(Number.isInteger(o.mid)?o.mid:3,0,4),ez:clamp(n(o.ez),0,5),bd:clamp(n(o.bd),0,3),w:rkuFixW(o.w),em:o.em!==false}}   /* em (v5.69, #430): the season emblem at midfield; mid is what shows without it */
 const rtNameFix=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9 ']/g,'').replace(/\s+/g,' ').trim().slice(0,16);
 function rtNameWhy(t){const n=rtNameFix(t);if(n.length<3)return'3 to 16 letters, numbers, spaces and \'.';const q=n.toLowerCase().replace(/[ ']/g,'');if(FD_BAD.some(w=>q.includes(w)))return'Pick a different name.';return''}
 function rtGet(){try{const o=JSON.parse(lsGet(RT_KEY)||'null');if(o&&o.v===1)return Object.assign(rtFix(o),{set:1})}catch(e){}return rtFix({n:rtDefName()})}
@@ -62,7 +62,7 @@ function rtTabHtml(t){const k=rtKey();
  if(RTE.tab==='xt')return`<div class="rkgrid">${rtChoice('rtx','st','Helmet stripe',t.st,4)}${rtChoice('rtx','gt','Gold trim',t.gt,10)}${rtChoice('rtx','fm','Gold facemask',t.fm,10)}</div><p class="rksub">These go on top of the uniform you wear.</p>`;
  if(RTE.tab==='logo')return`<button type="button" class="btn alt rtlgc" data-rt="lgc" aria-haspopup="dialog"><i style="background:${rtUni(t).helmet.logo}"></i>LOGO COLOR</button>${(h=>cRat(h.logo,h.shell)<1.6?'<p class="czp czwr"><b class="czwi" aria-hidden="true">!</b><span>The logo is hard to see on this helmet.</span></p>':'')(rtUni(t).helmet)}<div class="rkgrid rtlogos">${RT_LOGOS.map((l,i)=>rtChoice('rtl',i,l[1],t.lg===i,l[2],rtOpen(l[2])?`<svg width="30" height="30" viewBox="-12 -12 24 24" aria-hidden="true">${rtLogo(i,0,0,10,'currentColor',t)}</svg>`:'')).join('')}</div>`;
  if(RTE.tab==='fld')return`<div class="rklab">TURF</div><div class="rkgrid">${['CLEAN','WORN'].map((n,i)=>rtChoice('rtf',i,n,t.fl===i,0)).join('')}</div>
-  <div class="rklab">MIDFIELD</div><div class="rkgrid">${RT_MID.map((m,i)=>rtChoice('rtm',i,m[0],t.mid===i,m[1])).join('')}</div>
+  <div class="rklab">MIDFIELD</div><div class="rkgrid">${seaIx()>=0?rtChoice('rtm',9,'SEASON EMBLEM',t.em,0):''}${RT_MID.map((m,i)=>rtChoice('rtm',i,m[0],t.mid===i&&!(t.em&&seaIx()>=0),m[1])).join('')}</div>
   <div class="rklab">END ZONES</div><div class="rkgrid">${RT_EZ.map((m,i)=>rtChoice('rte',i,m[0],t.ez===i,m[1])).join('')}</div><p class="rksub">Your end zones carry your team name and colors.</p>`;
  return`<div class="rkgrid">${RT_BD.map((m,i)=>rtChoice('rtb',i,m[0],t.bd===i,m[1])).join('')}</div><p class="rksub">Your current rank's badge, on the helmet, the sleeve or both.</p>`}
 function rtHtml(msg){const t=rtGet(),k=rtKey(),u=rtUni(t),sleeve=(t.bd===1||t.bd===2)&&k>=4;
@@ -89,7 +89,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  else if(d.rt==='cz'){rkuL(true);rkuEdit(0,'rt');return}
  else if(d.rt==='lgc'){rkuLogo(b);return}
  else if(d.rtt){RTE.tab=d.rtt;rtDraw();return}
- else if(d.rtx)t2[d.rtx]=!t2[d.rtx];else if(d.rtl!=null)t2.lg=+d.rtl;else if(d.rtf!=null)t2.fl=+d.rtf;else if(d.rtm!=null)t2.mid=+d.rtm;else if(d.rte!=null)t2.ez=+d.rte;else if(d.rtb!=null)t2.bd=+d.rtb;
+ else if(d.rtx)t2[d.rtx]=!t2[d.rtx];else if(d.rtl!=null)t2.lg=+d.rtl;else if(d.rtf!=null)t2.fl=+d.rtf;else if(d.rtm!=null){if(+d.rtm===9)t2.em=true;else{t2.mid=+d.rtm;t2.em=false}}else if(d.rte!=null)t2.ez=+d.rte;else if(d.rtb!=null)t2.bd=+d.rtb;
  else return;rtSet(t2);rtDraw()}catch(x){}});
 /* ---- in a ranked game: my side is the ranked team (name, colours, uniform) and the field is its field ---- */
 {const g0=startGame;startGame=function(){try{if(RKD.arm&&S&&S.sbx&&S.lg){const t=rtGet(),u=rtUni(t);S.lg=Object.assign({},S.lg,{teams:S.lg.teams.slice()});const L=S.lg;const me=L.teams[L.me]=Object.assign({},L.teams[L.me]);   /* a copy: the quick-play league the sandbox came from keeps its team */
@@ -105,9 +105,9 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 {const x0=olExit;olExit=function(){RTE.fr=0;return x0.apply(this,arguments)}}
 /* ---- the cloud profile carries the team (tm) and the peak (pk), so it follows the account and friends can draw it ---- */
 let RT_CT=0;function rtCloudSoon(){clearTimeout(RT_CT);RT_CT=setTimeout(()=>{rtCloud().catch(()=>{})},1500)}
-function rtCloudOf(){if(!rtOn())return null;const t=rtGet(),o={n:t.n,c:t.c,d:t.d,u:t.u,lg:t.lg,st:t.st,gt:t.gt,fm:t.fm,fl:t.fl,mid:t.mid,ez:t.ez,bd:t.bd},w=RTE.now?null:rkuTxt(t.w);if(w)o.w=w;return o}   /* v5.68 (#434): w = the wardrobe (pieces, my own uniforms, the logo colour) */
+function rtCloudOf(){if(!rtOn())return null;const t=rtGet(),o={n:t.n,c:t.c,d:t.d,u:t.u,lg:t.lg,st:t.st,gt:t.gt,fm:t.fm,fl:t.fl,mid:t.mid,ez:t.ez,bd:t.bd},w=RTE.now?null:rkuTxt(t.w);if(w)o.w=w;if(!RTE.now&&t.em===false)o.em=false;return o}   /* v5.68 (#434): w = the wardrobe (pieces, my own uniforms, the logo colour) */
 async function rtCloud(){if(!acEmail()||!FD.me)return;const c=await fdConn(),pk=rkPeak();let tm=rtCloudOf();if(!tm)return;
- try{await c.ad.update('profiles/'+c.uid,{tm,pk:pk==null?0:pk,t:Date.now()})}catch(e){if(!tm.w)throw e;RTE.now=1;tm=rtCloudOf();await c.ad.update('profiles/'+c.uid,{tm,pk:pk==null?0:pk,t:Date.now()})}   /* the rules without tm.w (not published yet) refuse it: the team goes up without it, as before */
+ try{await c.ad.update('profiles/'+c.uid,{tm,pk:pk==null?0:pk,t:Date.now()})}catch(e){if(!tm.w&&!('em' in tm))throw e;RTE.now=1;tm=rtCloudOf();await c.ad.update('profiles/'+c.uid,{tm,pk:pk==null?0:pk,t:Date.now()})}   /* the rules without tm.w (not published yet) refuse it: the team goes up without it, as before */
  FD.me.tm=tm;FD.me.pk=pk}
 /* every profile write keeps tm and pk (fdSync / fdCreate / fdRename write the whole profile) */
 {const s0=fdSync;fdSync=async function(c){const p=await s0.apply(this,arguments);try{if(p&&!rtOn()&&p.tm&&typeof p.tm==='object'){rtSet(p.tm)}

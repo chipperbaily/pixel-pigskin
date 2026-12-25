@@ -1930,6 +1930,23 @@ test('fd-16 (v5.68): the ranked wardrobe (tm.w) is one text of at most 4000 char
   await assertFails(updateDoc(doc(as(B), P), { tm: { ...tm, w: 'x' }, t: now() }));                            // only the owner
 });
 
+test('fd-17 (v5.69): ranked seasons: se is one short text, tm.em a bool; a new season may lower the rating with no game, never raise it', async () => {
+  const P = 'profiles/' + A, tm = { n: "MICAH'S MAULERS", c: '#7a1522', d: '#ffc324', u: 0, lg: 1, st: true, gt: false, fm: false, fl: 0, mid: 3, ez: 0, bd: 0, w: 'x'.repeat(4000), em: false };
+  const rs = '412,3,251,161,8123,6904,5210,7801,66120,611,188,402,2210,-14,130,70211,377,62,91,78,5067', se = '61;' + Array.from({ length: 60 }, (_, i) => (i + 2) + ':9').join(',');
+  await assertSucceeds(setDoc(doc(as(A), P), prof({ code: '123456', r: 900, g: 40 })));
+  for (const x of ['1;', '1;1:3', '2;1:3,2:9', se]) await assertSucceeds(updateDoc(doc(as(A), P), { se: x, t: now() }));
+  for (const x of ['', 'x', '1', '2;1:66', '2;<b>', 7, { a: 1 }, se + ',62:9']) await assertFails(updateDoc(doc(as(A), P), { se: x, t: now() }));
+  await assertSucceeds(updateDoc(doc(as(A), P), { tm, rs, se, pk: 950, cr: { w: 14, l: 8, ws: 3, bs: 6, bm: 24, ru: 3, rut: Date.now() - 3600000, pkt: Date.now() - 600000 }, dy: { d: 20261225, s: 3, st: 4, bs: 9 }, t: now() }));   // everything at once: under the limit
+  await assertFails(updateDoc(doc(as(A), P), { tm: { ...tm, em: 1 }, t: now() }));
+  await assertFails(updateDoc(doc(as(A), P), { r: 901, t: now() }));
+  await assertSucceeds(updateDoc(doc(as(A), P), { r: 700, t: now() }));
+  await assertFails(updateDoc(doc(as(A), P), { r: 900, t: now() }));
+  await assertFails(updateDoc(doc(as(A), P), { r: 99, t: now() }));
+  await assertFails(updateDoc(doc(as(A), P), { r: 600, g: 41, t: now() }));   // a game still moves it at most 40
+  await assertSucceeds(updateDoc(doc(as(A), P), { r: 720, g: 41, t: now() }));
+  await assertFails(updateDoc(doc(as(B), P), { r: 600, t: now() }));
+});
+
 test('fd-15 (v5.67): ranked career stats (rs) on the profile: one line of 21 whole numbers; rating, team and career writes still work with rs there', async () => {
   const rs = '412,3,251,161,8123,6904,5210,7801,66120,611,188,402,2210,-14,130,70211,377,62,91,78,5067', P = 'profiles/' + A;
   await assertSucceeds(setDoc(doc(as(A), P), prof({ code: '123456' })));

@@ -42,7 +42,7 @@ function parkShrink(src,tw,th){let s=src,w=s.width,h=s.height;
 /* the two field pictures of this game and look: PS.fine = the game's own field (turf, lines, numbers, end zone names, posts, no LOS or first-down lines) for all 120 yards at the game scale (1440 x FB rows, the field band is rows FT..FB);
    PS.cf = the whole field at 1.35 px per yard (the turf picture made smaller, plus the mock-up's 1-pixel lines) with a 10 pixel margin. Made again only when the look, the drive direction or a team changes. */
 function parkField(){
- const look=flGet(),key=look+'|'+flMidGet()+'|'+flEzGet()+'|'+(wxRain()?1:0)+'|'+(FLIP?1:0)+'|'+S.name+'|'+G.opp.name+'|'+(G.lv?1:0)+'|'+myC().c+'|'+myC().d+'|'+G.oc.c+'|'+G.oc.d+'|'+homeN();
+ const look=flGet(),key=look+'|'+flMidGet()+(typeof seaKey==='function'?seaKey():'')+'|'+flEzGet()+'|'+(wxRain()?1:0)+'|'+(FLIP?1:0)+'|'+S.name+'|'+G.opp.name+'|'+(G.lv?1:0)+'|'+myC().c+'|'+myC().d+'|'+G.oc.c+'|'+G.oc.d+'|'+homeN();
  if(PS.fkey===key&&PS.fine&&PS.cf)return;
  const t0=performance.now(),c0=document.createElement('canvas');c0.width=1440;c0.height=FB;const g=c0.getContext('2d');g.imageSmoothingEnabled=false;
  const sv={cx,W,VW,x:cam.x,m:G.mode};cx=g;W=1440;VW=1440/PPY;cam.x=-10;G.mode='over';

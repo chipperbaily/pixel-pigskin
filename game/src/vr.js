@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.69',['NEW with a controller: before the snap, hold RB and press a receiver\'s button to change his route.','RANKED seasons are built and start on a date still to be announced: 3 weeks each, with an emblem for every rank.']],
   ['5.68',['NEW with a controller works like the lab: A snaps, X Y B A RB throw, RT makes it a lob. The full list is in HOW TO PLAY.','NEW on a keyboard: 1 to 5 before the snap change that receiver\'s route; Space snaps.','RANKED: the colors you pick for single pieces and the logo follow your Google account, and friends see your helmet with them.']],
   ['5.67',['RANKED: a STATS bar opens your career numbers: completion percentage, touchdowns, interceptions, rushing, scoring and your bests, with per game and last 10 columns. They start counting with this version.']],
   ['5.66',['RANKED: before the kickoff you see both teams. Tap one to pick its uniform or change its colors with the full color picker. Turn on AUTO-PICK to skip this.','MY RANKED TEAM: colors and uniforms open the same editor a league team uses, and the logo has its own color.']],

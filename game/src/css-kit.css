@@ -277,24 +277,24 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #rkh .rkht b{font-weight:700}
 /* v5.20 (#271 2-3): RANKED and FRIENDS in the stadium look. One column upright, three (RANKED) or two (FRIENDS) columns on a sideways phone with no
    scrolling, two columns on an iPad. The pixel font only for the screen title and the main button (PLAY RANKED / RESUME); the rest the body font. */
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst).screen{background-image:linear-gradient(105deg,transparent 8%,var(--rk-beam) 8%,var(--rk-beam) 22%,transparent 22%,transparent 60%,var(--rk-beam) 60%,var(--rk-beam) 70%,transparent 70%),linear-gradient(transparent 86%,var(--rk-floor) 86%)!important;color:var(--rk-txt);justify-content:flex-start;align-items:stretch}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rks{display:flex;flex-direction:column;gap:10px;width:100%;max-width:1180px;margin:0 auto;flex:1 1 auto;min-height:0;font-family:'Atk',sans-serif;text-align:left;line-height:1.25}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rks *{font-family:'Atk',sans-serif}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rktop{display:flex;align-items:center;gap:10px;min-height:44px;flex:none}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rktop h1.mh{margin:0;font-family:'Press Start 2P',monospace!important;font-size:18px!important;color:var(--rk-title);text-shadow:var(--rk-h1sh);letter-spacing:1px}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rkfill{flex:1 1 auto}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rktb{min-height:44px;padding:0 14px;font-size:14px!important;font-weight:700;letter-spacing:.04em;background:var(--rk-card);color:var(--rk-txt);border:2px solid var(--rk-ln);box-shadow:none}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rktb.rkhome{border-color:var(--rk-gold);color:var(--rk-title)}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rkmsg{flex:none;padding:6px 10px;border:2px solid var(--rk-next);background:var(--rk-card);font-size:14px!important;font-weight:700}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rkg{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rkc{background:var(--rk-card);border:2px solid var(--rk-ln);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;position:relative}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rklab{font-size:12px!important;font-weight:700;letter-spacing:.08em;color:var(--rk-mut);display:flex;align-items:center;gap:6px}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rksub{font-size:13px!important;color:var(--rk-sub);margin:0}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rksub b{color:var(--rk-txt)}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rknm{color:var(--rkh,var(--rk-title))}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rklink{background:none;border:0;padding:0;min-height:36px;font-size:13px!important;font-weight:700;color:var(--rk-title);text-decoration:underline;cursor:pointer;text-align:left;align-self:flex-start}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rkpos{color:var(--rk-up)}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rkneg{color:var(--rk-dn)}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean).screen{background-image:linear-gradient(105deg,transparent 8%,var(--rk-beam) 8%,var(--rk-beam) 22%,transparent 22%,transparent 60%,var(--rk-beam) 60%,var(--rk-beam) 70%,transparent 70%),linear-gradient(transparent 86%,var(--rk-floor) 86%)!important;color:var(--rk-txt);justify-content:flex-start;align-items:stretch}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rks{display:flex;flex-direction:column;gap:10px;width:100%;max-width:1180px;margin:0 auto;flex:1 1 auto;min-height:0;font-family:'Atk',sans-serif;text-align:left;line-height:1.25}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rks *{font-family:'Atk',sans-serif}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktop{display:flex;align-items:center;gap:10px;min-height:44px;flex:none}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktop h1.mh{margin:0;font-family:'Press Start 2P',monospace!important;font-size:18px!important;color:var(--rk-title);text-shadow:var(--rk-h1sh);letter-spacing:1px}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rkfill{flex:1 1 auto}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktb{min-height:44px;padding:0 14px;font-size:14px!important;font-weight:700;letter-spacing:.04em;background:var(--rk-card);color:var(--rk-txt);border:2px solid var(--rk-ln);box-shadow:none}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktb.rkhome{border-color:var(--rk-gold);color:var(--rk-title)}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rkmsg{flex:none;padding:6px 10px;border:2px solid var(--rk-next);background:var(--rk-card);font-size:14px!important;font-weight:700}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rkg{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rkc{background:var(--rk-card);border:2px solid var(--rk-ln);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;position:relative}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rklab{font-size:12px!important;font-weight:700;letter-spacing:.08em;color:var(--rk-mut);display:flex;align-items:center;gap:6px}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rksub{font-size:13px!important;color:var(--rk-sub);margin:0}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rksub b{color:var(--rk-txt)}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rknm{color:var(--rkh,var(--rk-title))}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rklink{background:none;border:0;padding:0;min-height:36px;font-size:13px!important;font-weight:700;color:var(--rk-title);text-decoration:underline;cursor:pointer;text-align:left;align-self:flex-start}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rkpos{color:var(--rk-up)}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rkneg{color:var(--rk-dn)}
 /* the hero */
 #app #rk .rkhero{align-items:center;text-align:center;gap:2px}
 #app #rk .rkhero .rknm{font-size:22px!important;font-weight:700;letter-spacing:.12em}
@@ -315,7 +315,7 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #rk .rkchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 #app #rk .rkchips span{padding:2px 7px;background:var(--rk-deep);border:1px solid var(--rk-ln);font-size:12px!important;font-weight:700}
 #app #rk .rkplay{display:flex;flex-direction:column;gap:6px}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .btn.rkgo{min-height:52px;width:100%;font-family:'Press Start 2P',monospace!important;font-size:15px!important;letter-spacing:1px;background:var(--rk-gold);color:var(--rk-goldt);border:0;box-shadow:0 4px 0 var(--rk-goldsh)}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .btn.rkgo{min-height:52px;width:100%;font-family:'Press Start 2P',monospace!important;font-size:15px!important;letter-spacing:1px;background:var(--rk-gold);color:var(--rk-goldt);border:0;box-shadow:0 4px 0 var(--rk-goldsh)}
 #app #rk .rkstk{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;color:var(--rk-mut)}
 #app #rk .rkstk span{white-space:nowrap}
 #app #rk .rkstk span{font-size:12px!important}
@@ -409,8 +409,8 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #fd .row{margin:0;justify-content:flex-start}
 /* a sideways phone: RANKED in three columns, FRIENDS in two, nothing scrolls */
 @media (orientation:landscape) and (max-height:540px){
- #app :is(#rk,#fd,#rt,#dl,#rku,#rkst).screen.ovp{padding:calc(6px + var(--pt,0px)) calc(12px + var(--pr,0px)) calc(6px + var(--pb,0px)) calc(12px + var(--pl,0px))!important}
- #app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rks{gap:6px}
+ #app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean).screen.ovp{padding:calc(6px + var(--pt,0px)) calc(12px + var(--pr,0px)) calc(6px + var(--pb,0px)) calc(12px + var(--pl,0px))!important}
+ #app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rks{gap:6px}
  #app #fd .fdcol .rkc{padding:6px 10px}
  #app #rk .rkg{display:grid;grid-template-columns:200px minmax(0,1fr) 200px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"hero next last" "hero where last";gap:8px}
  #app #rk .rks:not(.rkpl) .rkg{grid-template-areas:"hero next last" "hero next last"}
@@ -422,7 +422,7 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
  #app #rk .rkvs .rkhelm{width:44px}
  #app #rk .rkopn{font-size:16px!important}
  #app #rk .rkchips span{font-size:11px!important;padding:1px 5px}
- #app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rkc{padding:7px 10px;gap:4px}
+ #app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rkc{padding:7px 10px;gap:4px}
  #app #fd .rkg{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:8px}
  #app #fd.screen .fdempty .rkg,#app #fd.screen .fdout .rkg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  #app #fd .fdlb{min-height:0;overflow:hidden}
@@ -438,10 +438,10 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 }
 /* an iPad: RANKED in two columns (the hero on the left), FRIENDS in two; bigger type */
 @media (min-width:900px) and (min-height:600px){
- #app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rks{gap:16px}
- #app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rktop h1.mh{font-size:30px!important}
- #app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rktb{min-height:52px;font-size:15px!important}
- #app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rkc{padding:16px 20px;gap:10px}
+ #app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rks{gap:16px}
+ #app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktop h1.mh{font-size:30px!important}
+ #app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktb{min-height:52px;font-size:15px!important}
+ #app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rkc{padding:16px 20px;gap:10px}
  #app #rk .rkg{display:grid;grid-template-columns:420px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"hero next" "hero where" "hero last";gap:18px}
  #app #rk .rkhero{grid-area:hero;justify-content:center}#app #rk .rknext{grid-area:next}#app #rk .rkwhere{grid-area:where}#app #rk .rklast{grid-area:last}
  #app #rk .rks:not(.rkpl) .rkg{grid-template-areas:"hero next" "hero last" "hero last"}
@@ -452,7 +452,7 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
  #app #rk .rkvs .rkhelm{width:72px}
  #app #rk .rkopn{font-size:28px!important}
  #app #rk .rkchips span{font-size:13px!important;padding:4px 10px}
- #app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .btn.rkgo{min-height:68px;font-size:20px!important}
+ #app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .btn.rkgo{min-height:68px;font-size:20px!important}
  #app #rk .rkstk span,#app #rk .rkstk b,#app #rk .rkgm,#app #rk .rksc{font-size:15px!important}
  #app #rk .rkgm{min-height:34px}
  #app #fd .rkg{display:grid;grid-template-columns:420px minmax(0,1fr);gap:18px}
@@ -522,8 +522,8 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #rk .rkneu{color:var(--rk-sub)}
 #app #rk .rkhero .rkbdg.rkbig{flex:none}
 @media (orientation:landscape) and (max-height:540px){#app #rk .rkhero .rkbdg.rkbig{width:110px!important;height:110px!important}#app #rk .rkhero{gap:0}#app #rk .rkhero .rksub{font-size:12px!important}}
-#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rktb{white-space:nowrap}
-@media (max-width:480px){#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rktop{gap:6px}#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rktb{padding:0 9px;font-size:13px!important}#app :is(#rk,#fd,#rt,#dl,#rku,#rkst) .rktop h1.mh{font-size:14px!important}}
+#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktb{white-space:nowrap}
+@media (max-width:480px){#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktop{gap:6px}#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktb{padding:0 9px;font-size:13px!important}#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktop h1.mh{font-size:14px!important}}
 #app #rt .rtname input{letter-spacing:0;padding:0 6px}
 @media (orientation:landscape) and (max-height:540px){#app #rt .rkg{grid-template-columns:310px minmax(0,1fr)}}
 /* v5.24 (#262): one HOME, same place, every screen. The header's HOME (and SWITCH) is a proper button inside the bar, clear of the rule under it;
@@ -593,3 +593,34 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 @media (orientation:landscape) and (max-height:540px){#app #rk .rkct small{font-size:11px!important;letter-spacing:.02em}#app #rk .rkct b{font-size:12px!important}#app #rk .rkct{padding:2px 4px}}
 #app #rk .rkct small{white-space:nowrap}
 @media (max-width:480px){#app #ttl .hsrow .btn{white-space:nowrap!important;padding-left:8px!important;padding-right:8px!important;font-size:13px!important}}
+/* v5.69 (#430): the season emblem on RANKED, the title card before a ranked kickoff, the new-season card */
+.seaem{display:block;user-select:none;-webkit-user-select:none;pointer-events:none}
+#app #rk .seah{flex-shrink:0}
+#app #rk .seah .seaem{flex:none;width:210px;height:auto;margin:-4px 0 -2px}
+#app #rk .seasn{font-size:12px!important;font-weight:700;letter-spacing:.06em;color:var(--rk-mut);white-space:nowrap}
+@media (orientation:landscape) and (max-height:540px){#app #rk .seah .seaem{width:188px;margin:-6px -10px -4px}}
+@media (min-width:900px) and (min-height:600px){#app #rk .seah .seaem{width:380px}#app #rk .seasn{font-size:16px!important}}
+#seac{outline:0;position:absolute;left:0;right:0;top:var(--bh,46px);bottom:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,48px);padding:8px max(14px,var(--pr,0px)) max(8px,var(--pb,0px)) max(14px,var(--pl,0px));box-sizing:border-box;background:var(--c-seab);color:var(--c-sea1);cursor:pointer;touch-action:none;font-family:'Atk',sans-serif}
+#seac *{font-family:'Atk',sans-serif}
+#seac .seaem{flex:0 1 auto;width:min(51%,calc((var(--seh,100vh) - 70px)*1.45),620px);height:auto;min-width:0}
+#seac .seact{display:flex;flex-direction:column;gap:8px;min-width:0;text-align:left;line-height:1.25}
+#seac .seacl{font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--c-sea2)}
+#seac .seacr{display:flex;align-items:center;gap:14px}
+#seac .seacr>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#seac .seacr b{font-family:'Press Start 2P',monospace;font-weight:400;font-size:13px;line-height:1.3}
+#seac .seacr span{font-size:16px;font-weight:700}
+#seac .seacr small{font-size:14px;color:var(--c-sea3)}
+#seac .seacv{width:58px;text-align:center;font-size:14px;font-weight:700;color:var(--c-sea2)}
+#seac .seacw{font-size:13px;color:var(--c-sea4)}
+#seac .seacg{font-size:14px;color:var(--c-sea2)}
+#seac.seau{flex-direction:column}#seac.seau .seaem{width:min(92%,480px)}
+@media (min-width:1000px) and (min-height:700px){#seac .seacl{font-size:20px}#seac .seacr b{font-size:18px}#seac .seacr span{font-size:22px}#seac .seacr small,#seac .seacg{font-size:18px}}
+#app #sean .seanw{justify-content:center}
+#app #sean .seanb{display:flex;align-items:center;justify-content:center;gap:24px;margin:auto}
+@media (max-width:600px){#app #sean .seanb{flex-direction:column}#app #sean .seaem{width:min(300px,70vw)}}
+#app #sean .seank{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;max-width:360px}
+#app #sean .seank p{margin:0;font-size:15px!important;color:var(--rk-txt)}
+#app #sean .seaem{width:min(300px,38vw);height:auto}
+#app #sean h1.mh{margin:0;font-family:'Press Start 2P',monospace!important;font-size:16px!important;line-height:1.4;color:var(--rk-title)}
+#app #sean .rkgo{margin-top:6px}
+#app #sean .seank p b{font-size:inherit!important}
