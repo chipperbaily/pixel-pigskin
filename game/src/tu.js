@@ -6,12 +6,12 @@ const TUT_KEY='pixelPigskin.tut',FG_KEY='pixelPigskin.fg',FGQ_KEY='pixelPigskin.
 const tuGet=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return true}},tuSet=k=>{try{localStorage.setItem(k,'1')}catch(e){}};
 const TUT={on:false,step:0,soft:false,xp:0,done:false,ring:0};
 const TU_STEPS=[
- ['pass','Drag the QB back and let go.'],
- ['quick','Or tap a receiver to throw right away.'],
- ['run','Tap the running back, then swipe up or down to steer.'],
- ['call','Tap PLAY CALL to pick a play, or just snap and the suggested play runs.'],
- ['score',''],
- ['xp','Pull down to kick. Pull sideways to aim.']];
+ ['pass',()=>tx('first.pass')],
+ ['quick',()=>tx('first.quick')],
+ ['run',()=>tx('first.run')],
+ ['call',()=>tx('first.call')],
+ ['score',()=>''],
+ ['xp',()=>tx('first.xp')]];
 const tutDone=()=>tuGet(TUT_KEY);
 const tutPlayNow=()=>{try{return !tutDone()&&rdVis().length===0&&!OL.on}catch(e){return false}};
 const tuKey=()=>TU_STEPS[TUT.step]?TU_STEPS[TUT.step][0]:'';
@@ -37,8 +37,20 @@ function tutMove(m){if(!TUT.on||!G||!G.tut)return;const k=tuKey();
  tutDraw()}
 function tutSkip(){if(!TUT.on)return;TUT.on=false;TUT.soft=false;tuSet(TUT_KEY);try{styEnsure()}catch(e){}tutDraw()}
 function tutEnd(){TUT.on=false;TUT.soft=false;TUT.done=true;tuSet(TUT_KEY);try{styEnsure()}catch(e){}tutDraw()}
+/* v5.78 (#468, owner: "make sure exit tutorial is big obvious button"): EXIT TUTORIAL stands in the bottom corner across from PLAY CALL at every step. One tap: the tutorial is done, and the QUICK PLAY set-up opens
+   (or HOW TO PLAY, when it was started there), as LEAVE GAME does (ex.js xpLeave). Shown and hidden by ctl.js like the other game buttons */
+function tutXBtn(){try{const on=!!(TUT.on&&G&&G.tut);let b=document.getElementById('tutx');if(!b){if(!on)return;b=document.createElement('button');b.type='button';b.id='tutx';b.className='bt';b.textContent='EXIT TUTORIAL';
+  b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();if(TUT.on)xpLeave()});document.getElementById('app').appendChild(b)}
+ ctlWant('tutx',on);const p=document.getElementById('bPlay'),l=!!p&&p.classList.contains('l');if(b.classList.contains('r')!==l){b.classList.toggle('r',l)}}catch(e){}}
+/* "if any other kind of game has been played, clear quick game as if tutorial had been finished": any game that is not the tutorial counts, from its kickoff; and once at start-up for a phone that has played before (tutOld) */
+function tutOther(){try{if(!G||G.tut||TUT.on||TUT.og===G)return;TUT.og=G;if(!tutDone())tuSet(TUT_KEY);if(!tuGet(FG_KEY))tuSet(FG_KEY);lsSet(QS_KEY,'1')}catch(e){}}
+function tutOld(){try{const K='pixelPigskin.tutOld';if(localStorage.getItem(K)==='1')return;localStorage.setItem(K,'1');if(tutDone())return;
+  const has=k=>{const v=localStorage.getItem(k);return!!v&&v.length>2},u=usgGet().g||{};
+  if(rdVis().length||has('pixelPigskin.daily')||has('pixelPigskin.ranked')||Object.keys(u).some(m=>m!=='tutorial'&&u[m]&&u[m][0]>0)){tuSet(TUT_KEY);tuSet(FG_KEY);lsSet(QS_KEY,'1')}}catch(e){}}
+try{queueMicrotask(tutOld)}catch(e){}
 /* called every frame from the game loop */
 function tutTick(){
+ tutOther();tutXBtn();
  const el=document.getElementById('tut');
  if(!TUT.on&&!TUT.done){if(el&&el.dataset.s)tutDraw();return}
  if(!G||!G.tut){if(TUT.on||TUT.done){TUT.on=false;TUT.done=false;tutDraw()}return}
@@ -51,10 +63,10 @@ function tutTick(){
 /* v3.46: the step on screen now: the taught steps, plus two helper steps that teach nothing new (4th down, the extra-point choice) */
 const tuCur=()=>{if(!TUT.on||!G||!G.tut)return null;const k=tuKey();
  if(G.mode==='patchoice'&&!PC.on&&!GPZ.on&&!(GPL.on))return{k:'pat',t:'Tap PLAYS, then KICK.'};
- if(k==='xp')return G.mode==='kickaim'&&G.ka&&G.ka.type==='xp'?{k,t:TU_STEPS[TUT.step][1]}:null;
+ if(k==='xp')return G.mode==='kickaim'&&G.ka&&G.ka.type==='xp'?{k,t:TU_STEPS[TUT.step][1]()}:null;
  if(G.mode!=='presnap'||G.poss!=='me'||G.dfo||PC.on||GPZ.on)return null;
  if(G.down===4)return(GPL.on)?null:{k:'d4',t:'4th down: tap PLAYS. The yellow button is the suggested choice.'};
- return k!=='score'?{k,t:TU_STEPS[TUT.step][1]}:null};
+ return k!=='score'?{k,t:TU_STEPS[TUT.step][1]()}:null};
 const tuWait=()=>!!tuCur();
 function tutDraw(){
  let el=document.getElementById('tut');
@@ -64,8 +76,8 @@ function tutDraw(){
  let st='',html='';
  if(TUT.done&&G&&G.tut){st='ready';html=`<div class="tuc tur" role="dialog" aria-label="Tutorial done"><b>You're ready.</b><span class="tut-t">How do you want to play?</span><div class="row tusty">${['casual','standard','coach'].map(k=>`<button class="btn xs ${styCur()===k?'sel':'alt'}" data-tsy="${k}" aria-pressed="${styCur()===k}">${k.toUpperCase()}</button>`).join('')}</div><span class="tut-t tusl">${STYLES[styCur()].line}</span><div class="row"><button class="btn alt" data-tu="fin">FINISH THIS GAME</button><button class="btn" data-tu="lg">START A LEAGUE</button></div></div>`}
  else if(tuWait()){const c=tuCur(),k=c.k,t=c.t;st=k;
-  html=`<div class="tuh tuh-${k}" aria-hidden="true"><i></i></div><div class="tuc tus" role="status"><span class="tut-t">${t}</span><button class="btn xs alt tusk" data-tu="skip">SKIP TUTORIAL</button></div>`}
- else if(TUT.on&&TUT.ring&&performance.now()-TUT.ring<3500&&G&&G.tut){st='ring';html=`<div class="tuc tus" role="status"><span class="tut-t">Green is open, yellow is tight, red is covered.</span><button class="btn xs alt tusk" data-tu="skip">SKIP TUTORIAL</button></div>`}
+  html=`<div class="tuh tuh-${k}" aria-hidden="true"><i></i></div><div class="tuc tus" role="status"><span class="tut-t">${t}</span></div>`}
+ else if(TUT.on&&TUT.ring&&performance.now()-TUT.ring<3500&&G&&G.tut){st='ring';html=`<div class="tuc tus" role="status"><span class="tut-t">Green is open, yellow is tight, red is covered.</span></div>`}
  if(el.dataset.s!==st){el.dataset.s=st;el.innerHTML=html;el.classList.toggle('on',!!st)}
  if(st){try{const g=document.getElementById('gh'),b=g&&g.getBoundingClientRect();if(b&&b.height)el.style.setProperty('--tuy',Math.round(b.bottom+4)+'px')}catch(e){}}   /* v3.46: just under the scoreboard */
  if(st&&st!=='ready'&&st!=='ring')tuPlace(el,st)}

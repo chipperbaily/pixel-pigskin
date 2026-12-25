@@ -1,5 +1,5 @@
-/* PIXEL PIGSKIN ENGINE 5.77 (engine.js, written by build.sh / engb.js; refactor stage 5). The game engine with no page.
-   Files: p1.js st.js sl.js tn.js cn.js pbk.js bh-head.js brain.js bh-tail.js lg-drive.js hp.js dc.js gs.js op.js p2.js p3.js sprites.js ps.js pd.js pc.js ro.js ors.js df.js rob.js tl.js ds.js dm.js mo.js kn.js qs.js dfo.js eng.js pe.js penew.js rpf.js. PPENGINE: newGame, step, INP, G, S, on, bot, selfTest. */
+/* PIXEL PIGSKIN ENGINE 5.78 (engine.js, written by build.sh / engb.js; refactor stage 5). The game engine with no page.
+   Files: p1.js text.js st.js sl.js tn.js cn.js pbk.js bh-head.js brain.js bh-tail.js lg-drive.js hp.js dc.js gs.js op.js p2.js p3.js sprites.js ps.js pd.js pc.js ro.js ors.js df.js rob.js tl.js ds.js dm.js mo.js kn.js qs.js dfo.js eng.js pe.js penew.js rpf.js. PPENGINE: newGame, step, INP, G, S, on, bot, selfTest. */
 (function(root){'use strict';
 /* ----- headless stubs: the page the play code reaches for, as harmless no-ops (every element is a no-op object that absorbs any call) ----- */
 const STUB=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?(()=>0):k==="length"?0:k==="then"?undefined:STUB,apply:()=>undefined,construct:()=>({}),set:()=>true});   /* a screen name the play code calls: calls do nothing and return nothing */
@@ -29,7 +29,7 @@ let recPost=STUB;
 let pdaPost=STUB;
 /* ===== p1.js ===== */
 const IS_BETA=(typeof window!=='undefined'&&window.IS_BETA===true),LSB=(typeof window!=='undefined'&&window.LSB)||{pfx:'pixelPigskin.',stableKeys:()=>[],betaKeys:()=>[],copy:()=>0};   /* v3.75: set by the first script in head.html; a page without it (test harnesses) is stable */
-const APP_VERSION="5.77"; /* v5.77: #456 the WORLD leaderboard (wl.js), opt-in: THIS SEASON and ALL TIME. v5.76: #454 HOME shows the nickname, not the email; CHANGE NICKNAME in SETTINGS > ACCOUNT. v5.75: #446 #447 #449 content packs: cosmetics, daily challenges and league presets can change from packs/ (packs.js); new NFL-size leagues have the ARCADE CONF. v5.74: #445 (Gameplay) STADIUM: the computer answers SPREAD MILLS and MAX LEVELS too (tn.js). v5.73: #438 the engines are called STADIUM (was NEW) and PIXEL (was CLASSIC); #439 one ENGINE setting instead of the QUICK PLAY button; #443 (Gameplay) a hot route lasts to the snap; #440 menu pages reach the bottom of a sideways phone. v5.72: #430 seasons live in the seasons/ folder (sea.js reads it); S01 starts Dec 25 2026. v5.71: #350 a smaller first download: the season emblems and the older notes are their own files in the release copy (parts.js, rel.js). v5.70: #413 one result box (p4-bnr.js bnBox) and one REPLAY LAST PLAY for CLASSIC and NEW. v5.69: #430 ranked seasons (sea.js, sea-art.js): emblems, the title card, the reset; off until SEA_START has a date. v5.68: #412 NEW with a controller as in the lab; #413 one helmet drawing, one text for NEW's controls; #434 the ranked wardrobe on the account; #433. v5.67: #411 RANKED STATS (career, per game, last 10). v5.66: #409 the page before a RANKED game; my ranked team and the rival in LOOK's own editor; #405 walk steps and pictures. v5.65: #418 + #402 + #396 the men walk to the next line-up (PPNEW.between on); #428 the CPU answers repeated plays in NEW. v5.64: #420 step 3 NEW LOOK: 3D / SPRITES. v5.63: #423 NEW CAMERA CLASSIC follows CLASSIC's direction. v5.62: #420 NEW CAMERA: CLASSIC. v5.61: #410 one timeout a stoppage; #396 the NEW between-plays wiring is in n3.js but waits for Gameplay's penNextSetup (#418). v5.60: #396 NEW result box stays up until a tap, the tap goes to the next play. v5.59: #393 step 1 the player art moves to sprites.js (PPSPR), one home for CLASSIC and the coming SPRITES look. v5.58: #389 CLASSIC DOWN BOX in the top bar (owner B). v5.57: #394 POCKET reaches the pack (Gameplay's penew line), pack 14. v5.56: #384 NEW touch is the pack's (PPNEW.touch, pack 13), no line-up timer, v.flip; #381 POCKET row. v5.55: #386 NEW on a notched phone: SNAP beside RUN, one slim top row, the field inside the safe area. v5.54: #378 NEW result box in CASUAL, routes after the snap; #379 FLIP FIELD. v5.53: #374 SEND LAST PLAY (NEW, MENU); #338 pass recaps in engine.js. v5.52: #370 NEW: QB TYPE (S.qbt, pack 11+); #373 leaving the first game ends the loop. v5.51: #369 NEW on touch: SNAP button, THROWS chip, result box. v5.50: #367 NEW at real speed; #366 NEW lines up in CLASSIC's rhythm. v5.49: #364 NEW playable by touch (drag-back snap, PULL / BUTTONS throws, tag layer at its size, set-up bar). v5.48: #360 NEW on phones (touch). v5.47: #361 the play pack is named in play3d/current.js (moving the pack up needs no new version); v545 short by default. v5.46: #343 RUN THIS PLAY (the PLAYBOOK into the TRAINING ROOM), and START A NEW GAME in a quick game's LEAVE panel. v5.45: #353 PC EXHIBITION job D: NEW on the screen (nv.js, the play3d/3 pack). v5.44: #351 engine NEW plumbing (Gameplay job C: penew.js), players see no change. v5.43: #337 smaller download: release copy without comments (rel.js), sounds in their own file. v5.42: #336 card descriptions wrap before clipping. v5.41: #334 play connection step 1 (Gameplay #331): pe.js, classicResult + applyPlay, players see no change. v5.40: #322 battery: frame cap, calm 30, paused draws once, BATTERY SAVER. v5.39: #317 hashes 45 ft from each sideline (Gameplay), #315 online-gate test. v5.38: #300 stage 3 online games recorded (developer switch). v5.37: #310 old test suites fixed or retired (tests only). v5.36: #300 stage 2 online on the engine state (engState/engLoad), #314 collected-game reader */ /* v5.33: #304 one game recorder; v5.31-5.32 were tooling only (rules file, shared files) */ /* v5.30: #305 scramble stick ring */ /* v5.29: league first game is a coin toss */ /* v5.28: #299 ranked coin toss, #297 walk steps */ /* v5.27: #292 walk steps, v514rk */ /* v5.26: #291 signed-in walk + lobby names */ /* v5.25: #286 close ranked wins, #281 walk-pack fixes, #284 replay tools */ /* v5.24: #278 v5.23 walk nits */ /* v5.22: v5.21 walk misses (#277) */ /* v5.21: MY RANKED TEAM (#271 4) */ /* v5.20: ranked look (#271): smooth badges, RANKED and FRIENDS screens */ /* v5.19: v5.18 walk misses (#270) */ /* v5.18: friends and online fix pack (#261) */ /* v5.17: ranked camera + HOW RANKED WORKS (#255), 6-digit friend codes (#254), walk fixes (#253) */ /* v5.16: RANKED v2 FRIENDS (#248) */ /* v5.15: RANKED camera choice */ /* v5.14: RANKED v1 and the level speed curve (#245) */ /* v5.13: PLAYOFFS IN RECORD (#232) */ /* v5.12: throw-away past the sideline, one aim rule (#229), scramble steering (#231 qs.js) */ /* v5.11: no input outlives its play (#231 safety net); HUT call off (#230) */ /* v5.10: TEAM COLORS trim (#225 B) */ /* v5.09: pursuit angles, role speeds, a burner DB; suggestion variety, runs, L8 rollouts, favorites (Gameplay #228) */ /* v5.08: BEHIND QB long throws on a short screen (#227), both end zones show the home team (#226) */ /* v5.07: RETRO theme (#225 stage A) */ /* v5.06: defense pick, the tapped card shows its own CALL IT (owner) */ /* v5.05: #223 no rollouts suggested, #221 Works best vs (Gameplay); #222 team names readable in both themes */ /* v5.04: #200 one source for each play's text (Gameplay) */ /* v5.03: colour names, stage 2 (#198, #218): light theme = names only; one field palette FPAL */ /* v5.02: suggestions from the style's own sheet (#216, #217), five fixes (#215) */ /* v5.01: colour names, stage 1 (#198) */ /* v4.82: designer and defense pick (#186) */ /* v4.70: ambiance pack 3 (#146) */ /* v4.69: first impression (#153) */ /* v4.68: cohesion leftovers (#151) */ /* v4.67: RB check-release (#165) */ /* v4.66: kit part 2, play cards (#148) */ /* v4.65: one kit of parts (#148) */ /* v4.64: faster start (#144) */ /* v4.63: play cards (#163; the RB check-release waits for Gameplay) */ /* v4.62: release gate + crash breadcrumbs (#142) */ /* v4.61: shake-out fixes (#160) */ /* v4.60: test cleanup + tests map (#138) */ /* v4.59: game-rules checks + goal-line spot fix (#150) */ /* v4.58: simple game JOB B + JOB C (#136, #137) */ /* v4.57: simple game JOB A, what CASUAL sees (#135) */ /* v4.56: KNEEL gates (#134) */ /* v4.55: KNEEL, there-and-back motion (#130) */ /* v4.54: deep-walk restyle (#127) */ /* v4.53: deep-walk fixes (#126) */ /* v4.52: MOTION hidden under sheets (#125) */ /* v4.51: MOTION 3 yd (#124) */ /* v4.50: p4.js and head.html split into smaller files (build joins them) */ /* v4.49: pre-snap MOTION (#121) */ /* v4.48: SMASH / FLOOD route reads (#120) */ /* v4.47: fitted play pictures, call sheet cards, light-walk fixes, chasers (#111 #114 #110 #116) */ /* v4.46: settings registry (#109) */ /* v4.45: moments queue (#103 stage 2) */ /* v4.44: coverage checks (#107) */ /* v4.43: engine events (#103 stage 1) */ /* v4.42: late-in-a-half rules scale with the quarter (#105) */ /* v4.41: run blocks on RUN from a pass play, fewer deep picks, coach's note wording */ /* v4.40: bigger play pictures, full info screens, settings fixes, last-call strip, music toggle */ /* v4.39: CHECK plays, beats line, QUICK PLAY */ /* v4.38: settings rail, playbook top bar */ /* v4.37: owner playtest fixes + sideline routes */ /* v4.36: tight-line fix (Gameplay #88 #89) */ /* v4.35: playbook screens and the play window (owner playtest) */ /* v4.34: play data from unfinished games (#85) */ /* v4.33: Gameplay text (op/df/sl) */ /* v4.32: one voice for the text (sentence case) */ /* v4.24: BEHIND-THE-QB CAMERA (bq.js) */ /* was 4.23: */ /* v4.23: OFFLINE / ONLINE STATES (net.js) */ /* was 4.22: */ /* v4.22: AMBIANCE PACK 2 (amb.js) */ /* was 4.21: */ /* v4.21: SOUND SETTINGS (snd.js volumes, silent switch, duck) */ /* was 4.20: */ /* v4.20: MENU MUSIC (mus.js) */ /* was 4.19: */ /* v4.19: double moves + new plays (dm.js, Gameplay #66) */ /* was 4.18: */ /* v4.18: AMBIANCE PACK 1 (snd.js) */ /* was 4.17: */ /* v4.17: OFFENSE PLAYBOOK BY CONCEPT (ofx.js) */ /* was 4.16: */ /* v4.16: CAMERA MOMENTS (cm.js) */ /* was 4.15: */ /* v4.15: PLAY CAM (pcam.js) */ /* was 4.14: */ /* v4.14: REPLAY LAST PLAY + SAVE OR SEND (rpl.js) */ /* was 4.13: */ /* v4.13: TRAINING ROOM (trn.js) */ /* was 4.12: */ /* v4.12: Gameplay hand-off (rob.js, tl.js, ds.js: robber + trips rotation, blitz tells + 2nd-half plan, defensive personalities) + the scouting line (scout.js) */ /* was 4.11: */ /* v4.11: presentation (pres.js): start-up screen, crash screen, install card, welcome.html; CHECK hide fix */ /* was 4.10: */ /* v4.10: privacy and data (da.js): DELETE MY ACCOUNT, 13+, expires for TTL */ /* was 4.09: */ /* v4.09: smarter offense (ors.js): sit in the hole, OPTION routes, automatic HOT, CHECK */ /* was 4.08: */ /* v4.08: SINGLE WING (pd.js, pc.js, p2.js) */ /* was 4.07: */ /* v4.07: PLAYBOOK in every style (CASUAL basic view), SHOW QR CODE as a page layer */ /* was 4.06: */ /* v4.06: BASIC variants (COVER 1 rats, robber, okie; COVER 6; C1 BLITZ; C0; GOAL LINE), coach names (df.js, dc.js) */ /* was 4.05: */ /* v4.05: BASIC 15 defenses (df.js, dc.js) */ /* was 4.04: */ /* v4.04: read order on the play cards (ro.js) */ /* was 4.03: */ /* v4.03: LB CROWD, a third cheat (df.js) */ /* was 4.02: */ /* v4.02: defenders who cheat (df.js) */ /* was 4.01: */ /* v4.01: QB SNEAK no longer freezes the snap screen (p4.js) */ /* was 4.00: */ /* v4.00: play-level counters (tn.js), undercut picks (p2.js) */ /* was 3.99: */ /* v3.99: measured counters in TN_COUNTER (tn.js) */ /* was 3.98: */ /* v3.98: SHARE THE GAME (shg.js) */ /* was 3.97: */ /* v3.97: online version check in the lobby (ol.js) */ /* was 3.96: */ /* v3.96: COACH'S NOTE after each game (cn.js), counters in one table (tn.js TN_COUNTER) */ /* was 3.95: */ /* v3.95: AI recaps on (App Check reCAPTCHA Enterprise key) */ /* was 3.94: */ /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
+const APP_VERSION="5.78"; /* v5.78: #460 STADIUM kicks, punts and punt returns on the 3D field (n3k.js, Gameplay's penew.js, pack 29); #461 AUTO by default; #462 BETWEEN PLAYS: QUICK, STADIUM as fast as PIXEL; #463 new player art (sprites.js look 2, the Sprites chat's); #442 HIGHLIGHTS, the recorder and play data for STADIUM games, on the pack's films; #448 the long texts in text.js and the TEXT PACK. v5.77: #456 the WORLD leaderboard (wl.js), opt-in: THIS SEASON and ALL TIME. v5.76: #454 HOME shows the nickname, not the email; CHANGE NICKNAME in SETTINGS > ACCOUNT. v5.75: #446 #447 #449 content packs: cosmetics, daily challenges and league presets can change from packs/ (packs.js); new NFL-size leagues have the ARCADE CONF. v5.74: #445 (Gameplay) STADIUM: the computer answers SPREAD MILLS and MAX LEVELS too (tn.js). v5.73: #438 the engines are called STADIUM (was NEW) and PIXEL (was CLASSIC); #439 one ENGINE setting instead of the QUICK PLAY button; #443 (Gameplay) a hot route lasts to the snap; #440 menu pages reach the bottom of a sideways phone. v5.72: #430 seasons live in the seasons/ folder (sea.js reads it); S01 starts Dec 25 2026. v5.71: #350 a smaller first download: the season emblems and the older notes are their own files in the release copy (parts.js, rel.js). v5.70: #413 one result box (p4-bnr.js bnBox) and one REPLAY LAST PLAY for CLASSIC and NEW. v5.69: #430 ranked seasons (sea.js, sea-art.js): emblems, the title card, the reset; off until SEA_START has a date. v5.68: #412 NEW with a controller as in the lab; #413 one helmet drawing, one text for NEW's controls; #434 the ranked wardrobe on the account; #433. v5.67: #411 RANKED STATS (career, per game, last 10). v5.66: #409 the page before a RANKED game; my ranked team and the rival in LOOK's own editor; #405 walk steps and pictures. v5.65: #418 + #402 + #396 the men walk to the next line-up (PPNEW.between on); #428 the CPU answers repeated plays in NEW. v5.64: #420 step 3 NEW LOOK: 3D / SPRITES. v5.63: #423 NEW CAMERA CLASSIC follows CLASSIC's direction. v5.62: #420 NEW CAMERA: CLASSIC. v5.61: #410 one timeout a stoppage; #396 the NEW between-plays wiring is in n3.js but waits for Gameplay's penNextSetup (#418). v5.60: #396 NEW result box stays up until a tap, the tap goes to the next play. v5.59: #393 step 1 the player art moves to sprites.js (PPSPR), one home for CLASSIC and the coming SPRITES look. v5.58: #389 CLASSIC DOWN BOX in the top bar (owner B). v5.57: #394 POCKET reaches the pack (Gameplay's penew line), pack 14. v5.56: #384 NEW touch is the pack's (PPNEW.touch, pack 13), no line-up timer, v.flip; #381 POCKET row. v5.55: #386 NEW on a notched phone: SNAP beside RUN, one slim top row, the field inside the safe area. v5.54: #378 NEW result box in CASUAL, routes after the snap; #379 FLIP FIELD. v5.53: #374 SEND LAST PLAY (NEW, MENU); #338 pass recaps in engine.js. v5.52: #370 NEW: QB TYPE (S.qbt, pack 11+); #373 leaving the first game ends the loop. v5.51: #369 NEW on touch: SNAP button, THROWS chip, result box. v5.50: #367 NEW at real speed; #366 NEW lines up in CLASSIC's rhythm. v5.49: #364 NEW playable by touch (drag-back snap, PULL / BUTTONS throws, tag layer at its size, set-up bar). v5.48: #360 NEW on phones (touch). v5.47: #361 the play pack is named in play3d/current.js (moving the pack up needs no new version); v545 short by default. v5.46: #343 RUN THIS PLAY (the PLAYBOOK into the TRAINING ROOM), and START A NEW GAME in a quick game's LEAVE panel. v5.45: #353 PC EXHIBITION job D: NEW on the screen (nv.js, the play3d/3 pack). v5.44: #351 engine NEW plumbing (Gameplay job C: penew.js), players see no change. v5.43: #337 smaller download: release copy without comments (rel.js), sounds in their own file. v5.42: #336 card descriptions wrap before clipping. v5.41: #334 play connection step 1 (Gameplay #331): pe.js, classicResult + applyPlay, players see no change. v5.40: #322 battery: frame cap, calm 30, paused draws once, BATTERY SAVER. v5.39: #317 hashes 45 ft from each sideline (Gameplay), #315 online-gate test. v5.38: #300 stage 3 online games recorded (developer switch). v5.37: #310 old test suites fixed or retired (tests only). v5.36: #300 stage 2 online on the engine state (engState/engLoad), #314 collected-game reader */ /* v5.33: #304 one game recorder; v5.31-5.32 were tooling only (rules file, shared files) */ /* v5.30: #305 scramble stick ring */ /* v5.29: league first game is a coin toss */ /* v5.28: #299 ranked coin toss, #297 walk steps */ /* v5.27: #292 walk steps, v514rk */ /* v5.26: #291 signed-in walk + lobby names */ /* v5.25: #286 close ranked wins, #281 walk-pack fixes, #284 replay tools */ /* v5.24: #278 v5.23 walk nits */ /* v5.22: v5.21 walk misses (#277) */ /* v5.21: MY RANKED TEAM (#271 4) */ /* v5.20: ranked look (#271): smooth badges, RANKED and FRIENDS screens */ /* v5.19: v5.18 walk misses (#270) */ /* v5.18: friends and online fix pack (#261) */ /* v5.17: ranked camera + HOW RANKED WORKS (#255), 6-digit friend codes (#254), walk fixes (#253) */ /* v5.16: RANKED v2 FRIENDS (#248) */ /* v5.15: RANKED camera choice */ /* v5.14: RANKED v1 and the level speed curve (#245) */ /* v5.13: PLAYOFFS IN RECORD (#232) */ /* v5.12: throw-away past the sideline, one aim rule (#229), scramble steering (#231 qs.js) */ /* v5.11: no input outlives its play (#231 safety net); HUT call off (#230) */ /* v5.10: TEAM COLORS trim (#225 B) */ /* v5.09: pursuit angles, role speeds, a burner DB; suggestion variety, runs, L8 rollouts, favorites (Gameplay #228) */ /* v5.08: BEHIND QB long throws on a short screen (#227), both end zones show the home team (#226) */ /* v5.07: RETRO theme (#225 stage A) */ /* v5.06: defense pick, the tapped card shows its own CALL IT (owner) */ /* v5.05: #223 no rollouts suggested, #221 Works best vs (Gameplay); #222 team names readable in both themes */ /* v5.04: #200 one source for each play's text (Gameplay) */ /* v5.03: colour names, stage 2 (#198, #218): light theme = names only; one field palette FPAL */ /* v5.02: suggestions from the style's own sheet (#216, #217), five fixes (#215) */ /* v5.01: colour names, stage 1 (#198) */ /* v4.82: designer and defense pick (#186) */ /* v4.70: ambiance pack 3 (#146) */ /* v4.69: first impression (#153) */ /* v4.68: cohesion leftovers (#151) */ /* v4.67: RB check-release (#165) */ /* v4.66: kit part 2, play cards (#148) */ /* v4.65: one kit of parts (#148) */ /* v4.64: faster start (#144) */ /* v4.63: play cards (#163; the RB check-release waits for Gameplay) */ /* v4.62: release gate + crash breadcrumbs (#142) */ /* v4.61: shake-out fixes (#160) */ /* v4.60: test cleanup + tests map (#138) */ /* v4.59: game-rules checks + goal-line spot fix (#150) */ /* v4.58: simple game JOB B + JOB C (#136, #137) */ /* v4.57: simple game JOB A, what CASUAL sees (#135) */ /* v4.56: KNEEL gates (#134) */ /* v4.55: KNEEL, there-and-back motion (#130) */ /* v4.54: deep-walk restyle (#127) */ /* v4.53: deep-walk fixes (#126) */ /* v4.52: MOTION hidden under sheets (#125) */ /* v4.51: MOTION 3 yd (#124) */ /* v4.50: p4.js and head.html split into smaller files (build joins them) */ /* v4.49: pre-snap MOTION (#121) */ /* v4.48: SMASH / FLOOD route reads (#120) */ /* v4.47: fitted play pictures, call sheet cards, light-walk fixes, chasers (#111 #114 #110 #116) */ /* v4.46: settings registry (#109) */ /* v4.45: moments queue (#103 stage 2) */ /* v4.44: coverage checks (#107) */ /* v4.43: engine events (#103 stage 1) */ /* v4.42: late-in-a-half rules scale with the quarter (#105) */ /* v4.41: run blocks on RUN from a pass play, fewer deep picks, coach's note wording */ /* v4.40: bigger play pictures, full info screens, settings fixes, last-call strip, music toggle */ /* v4.39: CHECK plays, beats line, QUICK PLAY */ /* v4.38: settings rail, playbook top bar */ /* v4.37: owner playtest fixes + sideline routes */ /* v4.36: tight-line fix (Gameplay #88 #89) */ /* v4.35: playbook screens and the play window (owner playtest) */ /* v4.34: play data from unfinished games (#85) */ /* v4.33: Gameplay text (op/df/sl) */ /* v4.32: one voice for the text (sentence case) */ /* v4.24: BEHIND-THE-QB CAMERA (bq.js) */ /* was 4.23: */ /* v4.23: OFFLINE / ONLINE STATES (net.js) */ /* was 4.22: */ /* v4.22: AMBIANCE PACK 2 (amb.js) */ /* was 4.21: */ /* v4.21: SOUND SETTINGS (snd.js volumes, silent switch, duck) */ /* was 4.20: */ /* v4.20: MENU MUSIC (mus.js) */ /* was 4.19: */ /* v4.19: double moves + new plays (dm.js, Gameplay #66) */ /* was 4.18: */ /* v4.18: AMBIANCE PACK 1 (snd.js) */ /* was 4.17: */ /* v4.17: OFFENSE PLAYBOOK BY CONCEPT (ofx.js) */ /* was 4.16: */ /* v4.16: CAMERA MOMENTS (cm.js) */ /* was 4.15: */ /* v4.15: PLAY CAM (pcam.js) */ /* was 4.14: */ /* v4.14: REPLAY LAST PLAY + SAVE OR SEND (rpl.js) */ /* was 4.13: */ /* v4.13: TRAINING ROOM (trn.js) */ /* was 4.12: */ /* v4.12: Gameplay hand-off (rob.js, tl.js, ds.js: robber + trips rotation, blitz tells + 2nd-half plan, defensive personalities) + the scouting line (scout.js) */ /* was 4.11: */ /* v4.11: presentation (pres.js): start-up screen, crash screen, install card, welcome.html; CHECK hide fix */ /* was 4.10: */ /* v4.10: privacy and data (da.js): DELETE MY ACCOUNT, 13+, expires for TTL */ /* was 4.09: */ /* v4.09: smarter offense (ors.js): sit in the hole, OPTION routes, automatic HOT, CHECK */ /* was 4.08: */ /* v4.08: SINGLE WING (pd.js, pc.js, p2.js) */ /* was 4.07: */ /* v4.07: PLAYBOOK in every style (CASUAL basic view), SHOW QR CODE as a page layer */ /* was 4.06: */ /* v4.06: BASIC variants (COVER 1 rats, robber, okie; COVER 6; C1 BLITZ; C0; GOAL LINE), coach names (df.js, dc.js) */ /* was 4.05: */ /* v4.05: BASIC 15 defenses (df.js, dc.js) */ /* was 4.04: */ /* v4.04: read order on the play cards (ro.js) */ /* was 4.03: */ /* v4.03: LB CROWD, a third cheat (df.js) */ /* was 4.02: */ /* v4.02: defenders who cheat (df.js) */ /* was 4.01: */ /* v4.01: QB SNEAK no longer freezes the snap screen (p4.js) */ /* was 4.00: */ /* v4.00: play-level counters (tn.js), undercut picks (p2.js) */ /* was 3.99: */ /* v3.99: measured counters in TN_COUNTER (tn.js) */ /* was 3.98: */ /* v3.98: SHARE THE GAME (shg.js) */ /* was 3.97: */ /* v3.97: online version check in the lobby (ol.js) */ /* was 3.96: */ /* v3.96: COACH'S NOTE after each game (cn.js), counters in one table (tn.js TN_COUNTER) */ /* was 3.95: */ /* v3.95: AI recaps on (App Check reCAPTCHA Enterprise key) */ /* was 3.94: */ /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
 /* v5.03 (#198 item 5): FPAL, ONE COLOUR LIST FOR THE FIELD AND THE PLAY DRAWINGS. The game field, the BEHIND QB field, the play cards, the play window, the designer and the defense cards read these;
    a later theme (Retro, Team Colors) changes them here. route = the five receivers' colours (cards, designer); routeField = the same five, lightened where they read under 3:1 on the turf (the game field). */
 const FPAL={turf:'#2e7d32',turf2:'#2a7030',turfNight:'#1c4a24',los:'#4df0ff',fd:'#ffd400',losDiag:'#4aa3ff',losLab:'#9cc8ff',run:'#ffd400',hot:'#ff8a3d',
@@ -304,6 +304,7 @@ const lyNow=()=>{try{if(typeof TUT!=='undefined'&&TUT.on&&typeof G!=='undefined'
 const STY_TABLE={
  /* words and pictures */ plainWords:[1,0,0],beatsLine:[0,1,1],numbers:[0,0,1],levelLine:[1,0,0],
  /* calling plays */ check:[0,1,1],motion:[0,0,1],readOrder:[0,0,1],bullet:[0,1,1],lastCallStrip:[0,1,1],sugFirst:[1,0,0],simpleFourth:[1,0,0],kickNotes:[0,1,1],autoKickNow:[1,0,0],
+ /* STADIUM's chips on the field (v5.78, #462) */ n3chips:[0,1,1],
  /* CASUAL game feel (v4.91, #206) */ downBox:[1,0,0],resultSlide:[1,0,0],beat:[1,0,0],oneTarget:[1,0,0],runBtn:[1,0,0],scrTip:[1,0,0],driveField:[1,0,0],impact:[1,0,0],
  /* scouting and tips */ scouting:[0,1,1],halfTips:[0,1,1],fullHalftime:[0,1,1],tdShow:[1,1,0],
  /* playbook */ book:[1,1,1],bookOptions:[0,1,1],bookLevels:[0,1,1],designer:[0,1,1],pbtodo:[0,1,1],
@@ -382,6 +383,93 @@ function showSeasonEnd(){
  const m={champ:['CHAMPIONS!','You won the title! Season '+S.season+' goes in the books.'],elim:['ELIMINATED','Your playoff run ends here. Upgrade and go again.'],missed:['MISSED PLAYOFFS','You needed 5 wins to make the playoffs. Spend your CREDITS wisely.']}[S.over];
  $('season').innerHTML=`<h1 style="font-size:1.8em">${m[0]}</h1><p>${sc(`${m[1]}`)}</p><p>${sc(`RECORD ${S.w}-${S.l}${S.t?'-'+S.t:''} · TITLES ${S.champs} · CREDITS ${S.credits}`)}</p><button class="btn" id="bNext">NEXT SEASON</button>`;
  $('bNext').onclick=newSeason;rcpSeason();show('season')}   /* v3.89: SEASON RECAP (ai.js) */
+
+/* ===== text.js ===== */
+/* ---------- v5.78 (#448): THE GAME'S LONG TEXTS, AND THE TEXT PACK ----------
+   HOW TO PLAY, the STADIUM controls, HOW RANKED WORKS, the guided first drive, one-time tips and the coach's fixed notes, each under a key. Everything that shows one asks tx(key) or txh(key).
+   A TEXT PACK (packs/text/current.json, packs.js) can change any of them, and add or change What's new lines, with no game version: {v:1, text:{key: "words"}, news:{"5.81":["line"]}}. A key the pack doesn't have, or
+   a text that fails the check (txtCheck), shows the game's own words below. Button labels and short words on the field stay in the code.
+   IN A TEXT: {name} = a value the game puts in (a pack may use only the ones the game's own text has); {key:words} = shown only with a keyboard; **words** = bold. No HTML: a pack's text is always shown as plain text. ---------- */
+const TXB={
+ /* HOW TO PLAY */
+ "how.bullet":"; the BULLET button{key: (OR B)} throws harder.",
+ "how.pass":"Drag the QB back and let go. Pull away from where you want the ball to go. The ring shows where it lands: green = open, yellow = tight, red = covered. To cancel, let go near where you started. To scramble, hold another finger anywhere else: the QB runs toward it; flick it to juke{key: (OR ARROW KEYS TO MOVE, SPACE TO JUKE)}. The numbers are your receivers: tap one to throw to him{key: (OR PRESS 1-5 ON A KEYBOARD)}{bullet}",
+ "how.run":"Tap the RB, then swipe up or down to steer and keep your finger down. Tap the JUKE button{key: (OR SPACE)} to dodge. Tap the corner button{key: (OR PRESS C)} to CALL A PLAY; your call stays until you change it. Defenses can slant their line now: if they keep beating you to one side, run the other way. Two new RUN PLAYS: power (a guard pulls and leads through the hole) and QB sneak (the surest yard in football, but a stacked line can stop it). New players get a box count before RUN PLAYS and a heads-up when the defense might slant; after every run you see if their line slanted into it or away. In all plays: single wing, a direct snap to a deep tailback who follows two lead backs and a pulling guard off tackle.",
+ "how.kick":"Pull down from anywhere: pull farther for more power. Straight down aims straight; pull sideways to aim (pulling left aims right). The wind arrow shows how the wind pushes the ball. After a touchdown: kick for 1 point or go for 2.",
+ "how.fourth":"Tap the corner button: punt, field goal (only when in your kicker's range) or go for it. The % is for a good kick. Past midfield, punt short drops the ball inside their 14 with no return. Hold the pull too long and the kick can be blocked. The defense sometimes sends everyone: a fake beats that. You can also drag the QB or tap the RB to go for it. In the last 30 seconds of a half you can kick a field goal on any down.",
+ "how.defense":"When the other team has the ball the computer plays the drive. Turn on CALL YOUR DEFENSE in SETTINGS to pick a scheme before each drive. When you defend every snap (DEFENSE ONLY, or a friend online), slant your line to guess where the run is going.",
+ "how.gap":"On an inside run, tap a gap between your linemen before the snap to pick the hole. The RUN box on the carrier snaps it.",
+ "how.check":"Before the snap, CHECK changes the play at the line: FLIP it to the other side, RUN or HOT, or SWAP TO one of the suggested plays. A check lasts one down.",
+ "how.motion":"Before the snap, MOTION{key: (OR PRESS M)} sends your slot a few yards across. If a defender follows him, it is probably man; if the defense shifts, zone. Then CHECK > SWAP to the play that beats it.",
+ "how.calldef":"With CALL YOUR DEFENSE on (SETTINGS), you pick the scheme before each of their drives. AUTO is the computer's suggestion; the i on a card says what it stops and what beats it.",
+ "how.phone":"HOLD YOUR PHONE SIDEWAYS. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER.",
+ "how.linked1":"A LINKED LEAGUE IS A LEAGUE YOUR COMMISSIONER RUNS FOR SEVERAL FRIENDS. MY LEAGUES, JOIN LEAGUE: TYPE THE 5-DIGIT CODE (OLDER LEAGUES: 6 LETTERS AND DIGITS), PICK AN OPEN TEAM.",
+ "how.linked2":"PLAY YOUR GAME AS USUAL. WHEN IT ENDS THE RESULT IS SENT TO THE COMMISSIONER. NO CONNECTION: IT WAITS ON YOUR DEVICE AND IS SENT LATER. THE LEAGUE MOVES ON WHEN THE COMMISSIONER MOVES IT, AND HIS RESULT IS THE REAL ONE.",
+ "how.linked3":"UPGRADES YOU BUY GO TO YOUR TEAM IN THE CLOUD. LEAVE LEAGUE FREES YOUR TEAM AND KEEPS THE LEAGUE ON THIS DEVICE AS A LOCAL LEAGUE.",
+ /* STADIUM: THE CONTROLS (HOW TO PLAY and the first STADIUM game) */
+ "st.snap":"Tap SNAP, or drag back from the QB and let go. It works while the men are still walking up.",
+ "st.pull":"**PULL:** press on the QB or the right side and drag away from where the ball should go; let go to throw (short is a bullet, far is a lob).",
+ "st.buttons":"**BUTTONS:** tap {buttons} for a bullet, hold it for a lob; the tags show the same letters.",
+ "st.tag":"You can also tap a receiver's tag.",
+ "st.move":"Drag on the left side to move the QB and steer the runner. Tap the right side to juke.",
+ "st.choices":"SETTINGS > STADIUM has CAMERA and THROWS (in STANDARD and COACH also on the field): BY CAMERA uses PULL with the SIDE and PIXEL VIEW cameras and BUTTONS behind the QB, or lock PULL or BUTTONS.",
+ "st.keys":"Space snaps. 1 to 5 throw to that receiver (Shift for a lob); before the snap they change his route. Arrows or WASD move the QB, then steer the runner. Space or J jukes. V turns the camera.",
+ "st.mouse":"Click a receiver's tag to throw to him, or drag to aim a lob where you let go.",
+ "st.pad":"A snaps. X makes it a run, B opens the plays, Y kicks on 4th down. D-pad left or right swaps the play, up or down opens CHECK. Hold RB and press a receiver's button (LB for the back) to change his route. Then {buttons} throw to that receiver: tap for a bullet, hold to lock on, hold RT as you let go for a lob, double-tap for a pump fake. The left stick moves and steers, A jukes on a run. A goes on after a result. START is the menu.",
+ "st.kickauto":"Kicks, punts and returns play by themselves in a second or so; tap to skip to the result. To play them yourself, pick KICKS: MANUAL in SETTINGS > STADIUM.",
+ "st.kicktouch":"Drag back and let go to kick. On their punt: tap to start, tap for a fair catch, then drag to run and tap to juke.",
+ "st.kickkeys":"Space snaps, the arrows set power and aim, Space kicks. On their punt: Space to start, Space for a fair catch, the arrows run, Space jukes.",
+ /* HOW RANKED WORKS */
+ "rank.bot":"You play offense against a bot matched to your rating. The computer runs its drives.",
+ "rank.place":"Your first game places you: against the level 2 bot, the score puts you between {low} and {high}.",
+ "rank.margin":"A win raises your rating and a loss lowers it. The bigger the margin (up to 20 points), the bigger the change.",
+ "rank.climb":"It's easier to climb low and harder high: wins count for more at low ratings, losses for more at high ones.",
+ "rank.forfeit":"A forfeit counts as a loss by 20. No ties: a tie goes to sudden-death overtime, again and again.",
+ "rank.teams":"Both teams are rated 5 with no upgrades. Quarters are 90 seconds.",
+ "rank.speed":"Game speed rises with your rating, from {slow} at 100 to {fast} at 1000. Above 1000 the bot's team gets stronger.",
+ "rank.season":"A season lasts 3 weeks. When a new one starts, a rating above 500 moves halfway back to 500 (900 becomes {cut}). Your best rank of each season, your peak and your unlocks are kept.",
+ "rank.stats":"STATS keeps your career numbers from every ranked game you finish.",
+ "rank.account":"Signed in with Google, your rating follows your account, and friends you accept see your rank on the FRIENDS leaderboard.",
+ /* THE GUIDED FIRST DRIVE */
+ "first.pass":"Drag the QB back and let go.",
+ "first.quick":"Or tap a receiver to throw right away.",
+ "first.run":"Tap the running back, then swipe up or down to steer.",
+ "first.call":"Tap PLAY CALL to pick a play, or just snap and the suggested play runs.",
+ "first.xp":"Pull down to kick. Pull sideways to aim.",
+ /* ONE-TIME TIPS */
+ "tip.scout":"Every team defends its own way. Check the scouting line.",
+ "tip.motion":"MOTION: if a defender follows him, it's man. If they shift, it's zone. Then CHECK > SWAP.",
+ "tip.hot":"BLITZ! Your HOT receiver broke off: throw it now.",
+ "tip.robber":"A robber sat on your first read. Look to #2.",
+ "tip.rotate":"The safety rotated to your trips. The backside is open.",
+ "tip.blitz":"They're sending extra rushers! A quick throw or a screen works well.",
+ /* COACH'S NOTE */
+ "note.rot.good":"They rotated to your trips, and you went backside.",
+ "note.rob.good":"You read past the robber to your #2 and #3 reads.",
+ "note.rob.bad":"A robber sat on your first read and took it away. When the middle defender jumps #1, look to #2.",
+ "note.rot.bad":"They rotated to your trips and your throws to that side went nowhere. When the safety rotates over, throw backside.",
+ "note.tell.good":"You read their blitz and beat it.",
+ "note.tell.bad":"They showed blitz and got there. When a defender walks up into a gap, check to a screen or HOT.",
+ "note.bluff.bad":"They showed blitz and backed out, and your check lost yards. If both safeties stay deep, it may be a bluff.",
+ "note.crowd.bad":"They crowded the line with linebackers and your runs went nowhere. When they crowd, try play-action.",
+ "note.safety.bad":"You threw a pick in front of a safety cheating up. When he creeps up, go deep over him.",
+ "note.corner.bad":"You threw a pick near a corner cheating inside. When he cheats in, throw outside or deep on him."
+};
+const TXP={t:{},news:{}};
+/* the words of a key, the values put in. K = what {key:...} shows (HOW TO PLAY's own rule), else it is left out */
+function tx(k,V,K){const t=TXP.t[k]||TXB[k]||'';return t.replace(/\{key:([^}]*)\}/g,(m,a)=>K?K(a):'').replace(/\{([a-z]+)\}/g,(m,a)=>V&&V[a]!=null?String(V[a]):'')}
+/* the same, ready for the page: plain text made safe, **bold** */
+const txh=(k,V,K)=>tx(k,V,K).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+/* what a pack file says -> what the game uses (pure; tests/packs-check.js runs it too) */
+function txtCheck(o,B){const bad=[],text={},news={},R={ok:false,text,news,bad};if(!o||typeof o!=='object'||o.v!==1){bad.push('v is not 1');return R}
+ const line=(s,n)=>typeof s==='string'&&s.trim().length>=2&&s.length<=n&&!/[<`\u0000-\u001f]/.test(s),vars=s=>[...s.matchAll(/\{([a-z]+)(:[^}]*)?\}/g)].map(m=>m[1]);
+ for(const k of Object.keys(o.text||{})){const s=o.text[k];if(!(k in B)){bad.push(k+': the game has no such text');continue}if(!line(s,1500)){bad.push(k+': not plain text, or over 1500 letters');continue}
+  if(/[{}]/.test(s.replace(/\{([a-z]+)(:[^{}]*)?\}/g,''))||vars(s).some(v=>!vars(B[k]).includes(v))){bad.push(k+': a {value} this text does not have');continue}text[k]=s}
+ for(const v of Object.keys(o.news||{}).slice(0,40)){const L=o.news[v];if(!/^\d{1,2}\.\d{2}$/.test(v)||!Array.isArray(L)||!L.length||L.length>8||!L.every(s=>line(s,400))){bad.push('news '+v);continue}news[v]=L.slice()}
+ R.ok=true;return R}
+function txtUse(o){const r=txtCheck(o,TXB);if(!r.ok)return false;TXP.t=r.text;TXP.news=r.news;return true}
+try{if(typeof pkReg==='function')pkReg('text',txtUse)}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{TXB,TXP,tx,txh,txtCheck,txtUse})}catch(e){}})}catch(e){}
 
 /* ===== st.js ===== */
 /* ----- v3.74 START FROM A SITUATION (developer tool; logic only: no drawing, no page, no storage).
@@ -603,18 +691,18 @@ function coachNote(g,win,half){try{
  if(side==='o'&&out.hurt&&out.work&&out.hurt.beat&&out.work.key!==out.hurt.beat&&cnKind(out.work.wf)===cnKind(out.hurt.key)&&/\. [^.]*\.$/.test(out.hurt.text))out.hurt.text=out.hurt.text.replace(/ [^.]*\.$/,'');
  /* v4.10: the robber and the trips rotation (rob.js): one snap is enough, like the cheats below (which win when both happened) */
  if(side==='o'){const ro=L.find(e=>e.rb==='o'),ri=L.find(e=>e.rb==='i'),to=L.find(e=>e.rt==='o'),ti=L.find(e=>e.rt==='i');
-  if(to)out.work={k:'work',key:'ROT',text:'They rotated to your trips, and you went backside.',try:null};else if(ro)out.work={k:'work',key:'ROB',text:'You read past the robber to your #2 and #3 reads.',try:null};
-  if(ri)out.hurt={k:'hurt',key:'ROB',text:'A robber sat on your first read and took it away. When the middle defender jumps #1, look to #2.',try:'LOOK TO #2 WHEN A ROBBER SITS ON YOUR FIRST READ'};
-  else if(ti)out.hurt={k:'hurt',key:'ROT',text:'They rotated to your trips and your throws to that side went nowhere. When the safety rotates over, throw backside.',try:'THROW BACKSIDE WHEN THEY ROTATE TO YOUR TRIPS'}}
+  if(to)out.work={k:'work',key:'ROT',text:tx('note.rot.good'),try:null};else if(ro)out.work={k:'work',key:'ROB',text:tx('note.rob.good'),try:null};
+  if(ri)out.hurt={k:'hurt',key:'ROB',text:tx('note.rob.bad'),try:'LOOK TO #2 WHEN A ROBBER SITS ON YOUR FIRST READ'};
+  else if(ti)out.hurt={k:'hurt',key:'ROT',text:tx('note.rot.bad'),try:'THROW BACKSIDE WHEN THEY ROTATE TO YOUR TRIPS'}}
  /* v4.11: blitz tells (tl.js) */
  if(side==='o'){const o=L.find(e=>e.tl==='o'),i=L.find(e=>e.tl==='i'),b=L.find(e=>e.tl==='b');
-  if(o)out.work={k:'work',key:'TELL',text:'You read their blitz and beat it.',try:null};
-  if(i)out.hurt={k:'hurt',key:'TELL',text:'They showed blitz and got there. When a defender walks up into a gap, check to a screen or HOT.',try:'CHECK TO A SCREEN OR HOT WHEN THEY SHOW BLITZ'};
-  else if(b)out.hurt={k:'hurt',key:'TELL',text:'They showed blitz and backed out, and your check lost yards. If both safeties stay deep, it may be a bluff.',try:'TRUST THE BLUFF WHEN BOTH SAFETIES STAY DEEP'}}
+  if(o)out.work={k:'work',key:'TELL',text:tx('note.tell.good'),try:null};
+  if(i)out.hurt={k:'hurt',key:'TELL',text:tx('note.tell.bad'),try:'CHECK TO A SCREEN OR HOT WHEN THEY SHOW BLITZ'};
+  else if(b)out.hurt={k:'hurt',key:'TELL',text:tx('note.bluff.bad'),try:'TRUST THE BLUFF WHEN BOTH SAFETIES STAY DEEP'}}
  /* v4.02: a defender who cheated: beaten in the space he left (what worked) or a pick near him (what hurt) */
  if(side==='o'){const CW={S:'a safety cheating up',C:'a corner cheating inside',L:'linebackers crowding the line'},o1=L.find(e=>e.cho),i1=L.find(e=>e.chi);
   if(o1)out.work={k:'work',key:'CH'+o1.ch,text:`You made them pay for ${CW[o1.ch]}.`,try:null};
-  if(i1)out.hurt={k:'hurt',key:'CH'+i1.ch,text:i1.ch==='L'?'They crowded the line with linebackers and your runs went nowhere. When they crowd, try play-action.':i1.ch==='S'?'You threw a pick in front of a safety cheating up. When he creeps up, go deep over him.':'You threw a pick near a corner cheating inside. When he cheats in, throw outside or deep on him.',try:i1.ch==='L'?'PLAY-ACTION WHEN THE LINEBACKERS CROWD':i1.ch==='S'?'DEEP OVER A SAFETY CHEATING UP':'OUTSIDE OF A CORNER CHEATING INSIDE'}}
+  if(i1)out.hurt={k:'hurt',key:'CH'+i1.ch,text:i1.ch==='L'?tx('note.crowd.bad'):i1.ch==='S'?tx('note.safety.bad'):tx('note.corner.bad'),try:i1.ch==='L'?'PLAY-ACTION WHEN THE LINEBACKERS CROWD':i1.ch==='S'?'DEEP OVER A SAFETY CHEATING UP':'OUTSIDE OF A CORNER CHEATING INSIDE'}}
  if(side==='o'&&!out.read&&typeof dsNote==='function'){const ds=dsNote(L);if(ds&&(!out[ds.k]||(ds.k==='work'&&TN_OFF.includes(out.work.key))))out[ds.k]=ds}   /* v4.12: did I attack their style (ds.js): over the plain 'what worked', never over a robber / rotation / tell / cheat line */
  const order=win===true?['work','read','hurt']:['read','hurt','work'];
  const f=order.map(k=>out[k]).filter(Boolean).slice(0,2);if(!f.length)return null;
@@ -1643,7 +1731,7 @@ window.__ppThemeChanged=thRedraw;
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-th]');if(b)thSet(b.dataset.th)}catch(x){}});
 /* v5.13 (#232): PLAYOFFS IN RECORD, OFF / ON */
 function prRow(){const on=poRecOn();
- return stRow('prw','PLAYOFFS IN RECORD',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-prc="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Off: your playoff record shows next to the season record (12-5 · PLAYOFFS 1-0). On: playoff wins and losses are added to it (13-5). Standings and seeding always use the regular season.')}
+ return stRow('prw','PLAYOFFS IN RECORD',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-prc="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Off: your playoff record shows next to the season record (12\u2060-\u20605 · PLAYOFFS 1\u2060-\u20600). On: playoff wins and losses are added to it (13\u2060-\u20605). Standings and seeding always use the regular season.')}
 function prSet(v){ssv('porec',v?1:0);try{HS_C&&Object.keys(HS_C).forEach(k=>delete HS_C[k])}catch(e){}try{shDraw()}catch(e){}try{document.querySelectorAll('.prw [data-prc]').forEach(b=>{const s=b.dataset.prc==='1'===!!v;b.classList.toggle('alt',!s);b.classList.toggle('sel',s);b.setAttribute('aria-pressed',s?'true':'false')})}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-prc]');if(b)prSet(b.dataset.prc==='1')}catch(x){}});
 /* v5.10 (#225 B): TEAM COLORS, ON / OFF (hs.js tmSync does the work) */
@@ -1700,34 +1788,27 @@ const stSync=()=>{spdSync();dcSync();dfxSync();dtSync();upSync();zlSync();afSync
 const HP={on:false};
 /* v2.49 HOW TO PLAY CARDS: ONE function builds the cards for the HELP tab (hm.js hmHelp) and the in-game MENU > HOW TO PLAY panel (below), so the two never differ. where = 'MENU' (in a game), 'MORE' (the shell) or '' (the home screen, where the settings follow right below). Text only; the controls are the v2.46 ones. */
 function hpCards(where){const K=s=>keyOn()?s:'';   /* v3.37: key hints only on a device with a real keyboard (or after a key was pressed) */
- const C=[['P','PASS',`Drag the QB back and let go. Pull away from where you want the ball to go. The ring shows where it lands: green = open, yellow = tight, red = covered. To cancel, let go near where you started. To scramble, hold another finger anywhere else: the QB runs toward it; flick it to juke${K(' (OR ARROW KEYS TO MOVE, SPACE TO JUKE)')}. The numbers are your receivers: tap one to throw to him${K(' (OR PRESS 1-5 ON A KEYBOARD)')}${!styShows('bullet')?'.':`; the BULLET button${K(' (OR B)')} throws harder.`}`]   /* v4.78 (#172): CASUAL never names BULLET */,
- ['R','RUN',`Tap the RB, then swipe up or down to steer and keep your finger down. Tap the JUKE button${K(' (OR SPACE)')} to dodge. Tap the corner button${K(' (OR PRESS C)')} to CALL A PLAY; your call stays until you change it. Defenses can slant their line now: if they keep beating you to one side, run the other way. Two new RUN PLAYS: power (a guard pulls and leads through the hole) and QB sneak (the surest yard in football, but a stacked line can stop it). New players get a box count before RUN PLAYS and a heads-up when the defense might slant; after every run you see if their line slanted into it or away. In all plays: single wing, a direct snap to a deep tailback who follows two lead backs and a pulling guard off tackle.`],
- ['K','KICK',`Pull down from anywhere: pull farther for more power. Straight down aims straight; pull sideways to aim (pulling left aims right). The wind arrow shows how the wind pushes the ball. After a touchdown: kick for 1 point or go for 2.`],
- ['4','4TH DOWN',`Tap the corner button: punt, field goal (only when in your kicker's range) or go for it. The % is for a good kick. Past midfield, punt short drops the ball inside their 14 with no return. Hold the pull too long and the kick can be blocked. The defense sometimes sends everyone: a fake beats that. You can also drag the QB or tap the RB to go for it. In the last 30 seconds of a half you can kick a field goal on any down.`],
- ['D','DEFENSE',`When the other team has the ball the computer plays the drive. Turn on CALL YOUR DEFENSE in SETTINGS to pick a scheme before each drive. When you defend every snap (DEFENSE ONLY, or a friend online), slant your line to guess where the run is going.`]];
- /* v4.53 (#126 20): the newer controls get their cards too */
- C.push(['G','TAP THE GAP',`On an inside run, tap a gap between your linemen before the snap to pick the hole. The RUN box on the carrier snaps it.`],
-  ['C','CHECK',`Before the snap, CHECK changes the play at the line: FLIP it to the other side, RUN or HOT, or SWAP TO one of the suggested plays. A check lasts one down.`],
-  ['M','MOTION',`Before the snap, MOTION${K(' (OR PRESS M)')} sends your slot a few yards across. If a defender follows him, it is probably man; if the defense shifts, zone. Then CHECK > SWAP to the play that beats it.`],
-  ['Y','CALL YOUR DEFENSE',`With CALL YOUR DEFENSE on (SETTINGS), you pick the scheme before each of their drives. AUTO is the computer's suggestion; the i on a card says what it stops and what beats it.`]);
+ /* the words are in text.js (how.*), so a TEXT PACK can change them; {key:...} shows only with a keyboard, {bullet} is empty in CASUAL */
+ const V={bullet:styShows('bullet')?tx('how.bullet',{},K):'.'};   /* v4.78 (#172): CASUAL never names BULLET */
+ const C=[['P','PASS','pass'],['R','RUN','run'],['K','KICK','kick'],['4','4TH DOWN','fourth'],['D','DEFENSE','defense'],['G','TAP THE GAP','gap'],['C','CHECK','check'],['M','MOTION','motion'],['Y','CALL YOUR DEFENSE','calldef']].map(c=>[c[0],c[1],tx('how.'+c[2],V,K)]);
  const tail=(where==='MENU'?'Settings are in MENU > SETTINGS.':'Settings are in SETTINGS.')+' Ranked: <button type="button" class="hpl" data-rk="how">How ranked works</button>.'+   /* v5.17 (#255 B) */' What the game keeps and sends: <a class="pvl" href="privacy.html" target="_blank" rel="noopener">Privacy</a>.'+(typeof n3CanOffer==='function'&&n3CanOffer()?' '+N3.label+' (on a computer), the 3D field: '+hmEsc(N3_CREDIT):'');   /* v5.45 (#353): the 3D credit line */ /* already in sentence case (sc would lower MORE) */
  return`<div class="hpcs">${C.map(c=>`<div class="hpc"><i class="hpi" aria-hidden="true">${c[0]}</i><h4>${c[1]}</h4><p>${sc(c[2])}</p></div>`).join('')}</div><p class="hpn">${tail}</p>${keyOn()?'<p class="hpn hpk">P pass snap · R run · 1-5 quick throw · B bullet · C play call · K punt · F field goal · up/down or W/S steer · space or shift juke · M mute</p>':''}`}
 /* v5.68 (#413): NEW's controls, written once: this list is in HOW TO PLAY and on the card before the first NEW game (n3.js). Each row: letter, title, words (HTML). */
 function hpNew(){const g=(()=>{try{return PPNEW.glyphs.slice()}catch(e){return['X','Y','B','A','RB']}})(),L=g.slice(0,-1).join(', ')+' or '+g[g.length-1],t=n3Touch();
- return(t?[['S','Snap','Tap SNAP, or drag back from the QB and let go. It works while the men are still walking up.'],
-   ['T','Throw',(n3Pass()==='PULL'?'<b>PULL:</b> press on the QB or the right side and drag away from where the ball should go; let go to throw (short is a bullet, far is a lob).':`<b>BUTTONS:</b> tap ${L} for a bullet, hold it for a lob; the tags show the same letters.`)+' You can also tap a receiver\'s tag.'],
-   ['M','Move and run','Drag on the left side to move the QB and steer the runner. Tap the right side to juke.'],
-   ['C','Choices','THROWS (under CAMERA, or in SETTINGS): BY CAMERA uses PULL with the SIDE and PIXEL VIEW cameras and BUTTONS behind the QB, or lock PULL or BUTTONS.']]
-  :[['K','Keyboard','Space snaps. 1 to 5 throw to that receiver (Shift for a lob); before the snap they change his route. Arrows or WASD move the QB, then steer the runner. Space or J jukes. V turns the camera.'],
-   ['T','Mouse','Click a receiver\'s tag to throw to him, or drag to aim a lob where you let go.']])
- .concat([['P','Controller',`A snaps. X makes it a run, B opens the plays, Y kicks on 4th down. D-pad left or right swaps the play, up or down opens CHECK. Hold RB and press a receiver's button (LB for the back) to change his route. Then ${L} throw to that receiver: tap for a bullet, hold to lock on, hold RT as you let go for a lob, double-tap for a pump fake. The left stick moves and steers, A jukes on a run. A goes on after a result. START is the menu.`],
-  ['F','Kicks','Kicks use the 2D field, as in PIXEL.']])}
+ return(t?[['S','Snap',txh('st.snap')],
+   ['T','Throw',txh(n3Pass()==='PULL'?'st.pull':'st.buttons',{buttons:L})+' '+txh('st.tag')],
+   ['M','Move and run',txh('st.move')],
+   ['C','Choices',txh('st.choices')]]
+  :[['K','Keyboard',txh('st.keys')],
+   ['T','Mouse',txh('st.mouse')]])
+ .concat([['P','Controller',txh('st.pad',{buttons:L})],
+  ['F','Kicks',txh(n3KickAuto()?'st.kickauto':t?'st.kicktouch':'st.kickkeys')]])}
 const hpNewHtml=()=>{try{return n3CanOffer()?`<h4>${N3.label}: THE CONTROLS</h4><div class="hpcs">${hpNew().map(c=>`<div class="hpc"><i class="hpi" aria-hidden="true">${c[0]}</i><h4>${c[1].toUpperCase()}</h4><p>${c[2]}</p></div>`).join('')}</div>`:''}catch(e){return''}};
-const HP_TAIL=`<h4>ON A PHONE</h4><p>${sc(`HOLD YOUR PHONE SIDEWAYS. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER.`)}</p>
-<h4>LINKED LEAGUE</h4><p>${sc(`A LINKED LEAGUE IS A LEAGUE YOUR COMMISSIONER RUNS FOR SEVERAL FRIENDS. MY LEAGUES, JOIN LEAGUE: TYPE THE 5-DIGIT CODE (OLDER LEAGUES: 6 LETTERS AND DIGITS), PICK AN OPEN TEAM.`)}</p>
-<p>${sc(`PLAY YOUR GAME AS USUAL. WHEN IT ENDS THE RESULT IS SENT TO THE COMMISSIONER. NO CONNECTION: IT WAITS ON YOUR DEVICE AND IS SENT LATER. THE LEAGUE MOVES ON WHEN THE COMMISSIONER MOVES IT, AND HIS RESULT IS THE REAL ONE.`)}</p>
-<p>${sc(`UPGRADES YOU BUY GO TO YOUR TEAM IN THE CLOUD. LEAVE LEAGUE FREES YOUR TEAM AND KEEPS THE LEAGUE ON THIS DEVICE AS A LOCAL LEAGUE.`)}</p>`;
-const HP_TEXT=()=>`<div class="hph"><h1 class="mh">HOW TO PLAY</h1><button class="btn" data-hp="close">CLOSE</button></div><div class="hpt">${hpCards('MENU')}${hpNewHtml()}${HP_TAIL}</div>`;
+const HP_TAIL=()=>`<h4>ON A PHONE</h4><p>${sc(tx('how.phone'))}</p>
+<h4>LINKED LEAGUE</h4><p>${sc(tx('how.linked1'))}</p>
+<p>${sc(tx('how.linked2'))}</p>
+<p>${sc(tx('how.linked3'))}</p>`;
+const HP_TEXT=()=>`<div class="hph"><h1 class="mh">HOW TO PLAY</h1><button class="btn" data-hp="close">CLOSE</button></div><div class="hpt">${hpCards('MENU')}${hpNewHtml()}${HP_TAIL()}</div>`;
 function hpPanel(){let e=$('hp');
  if(!e){e=scrOvMake('hp');   /* v4.89 (#205) */
   for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'){x.preventDefault();hpClose()}}); /* keys typed here never reach the game */
@@ -3337,8 +3418,9 @@ function showHalf(cont){
  if(OL.on&&!OL.quiet)olHalfW()}
 
 /* ===== sprites.js ===== */
-/* v5.59 (#393 step 1): THE ONE HOME OF THE PLAYER ART. CLASSIC's figures (skeleton, poses, uniform palette, soft outline, the side bitmap and the
-   front/back figures), the pose leans (tackled fall, dive, missed-tackle lunge, locked lineman), the pick jump, the ground shadow and the ball.
+/* Pixel Pigskin: sprites.js (PPSPR), the player art, look 2: CLEAN (board #450, owner's pick, Dec 25 2026).
+   A dark ink line round the whole man, light from above, a helmet logo in LOGO COLOR, sleeve and side numbers, a full cage, a true 3-point stance, and real back figures.
+   In here: skin tones, the skeleton and poses, the uniform palette, the figure makers (side, front and back), the pose leans (tackled fall, dive, missed-tackle lunge, locked lineman), the pick jump, the ground shadow and the ball.
    Standalone: it reads no game globals, so the game builds it in (build.sh, before ps.js) and the play pack's SPRITES view and the lab load this
    same file (D:\Pigskin\src\sprites.js); nobody keeps a copy. It sets PPSPR (and window.PPSPR). The game's caches and side/uniform choices stay
    in ps.js (figBmp, figPv, figFront, figSide) and drawP (p4-play.js) works out the pose clocks from the play, then draws through PPSPR.player.
@@ -3349,168 +3431,177 @@ function showHalf(cont){
           canvas, o = {b: a make() bitmap, ang, ox, jump, alpha, src (a tinted copy of b.c)}); ball(ctx,x,y,z) with ctx in game units. */
 var PPSPR=(function(){
 'use strict';
+const T={L1:3.7,L2:3.5,TO:4.5,UA:2.7,FA:2.5,neck:2.45,stride:0.88,rlean:0.28,leg:1.65,arm:1.3,body:1.0,pads:1.0,head:0.9,hand:1.35,belt:0.8,pstripe:0.6,hstripe:0.75,mask:0.5,logo:1,num:0.55,tv:0.85,eye:1,gloss:0.35,seam:0.2,seamK:0.5,shade:0.34,hi:0.2,line:0.42,ink:'#0d1220'};
 const SK=[['#f1c9a0','#d9a97c'],['#c68c5f','#a96f45'],['#8a5a3b','#6e4429']];
-const hx6=h=>typeof h==='string'&&/^#[0-9a-fA-F]{6}$/.test(h)?h:'#808080';
-const SPR_SCALE=1.15;
-const FG_W=22,FG_H=24,FG_AX=11,FG_AY=22; /* bitmap box in game units; the feet centre sits at (AX,AY) */
-const shK=(h,k)=>{const n=parseInt(hx6(h).slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return'#'+[(n>>16)&255,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')};
-const FG_L1=3.7,FG_L2=3.5,FG_TORSO=4.4,FG_UA=2.9,FG_FA=2.6;
-const FG_POSES={
- stand:{lean:.14,hd:.02,tilt:0,legs:[[.24,.1],[-.2,.08]],arms:[[.10,.30],[-.10,.05]]},
- ready:{lean:.55,hd:.30,tilt:0,legs:[[.85,1.05],[.15,.55]],arms:[[.75,1.35],[.45,1.15]]},
- p3:{lean:1.18,hd:.62,tilt:-.28,legs:[[.95,1.18],[-.30,.32]],arms:[[.30,.70],[.15,1.05]]}};
-function fgRun(ph){
- const p=ph*Math.PI*2,legs=[],arms=[];
- for(let i=0;i<2;i++){const q=p+i*Math.PI;legs.push([.85*Math.cos(q),.25+1.0*Math.max(0,-Math.sin(q))])}
- for(let i=0;i<2;i++){const q=p+i*Math.PI,u=-.9*Math.cos(q)+.1;arms.push([u,u+1.15])}
- return{lean:.24,hd:.12,tilt:0,legs,arms,lift:.9*(1-Math.abs(Math.cos(p)))}}
-function fgSolve(kind,ph){
- const P=kind==='run'?fgRun(ph):FG_POSES[kind],hip={x:0,y:0},sh={x:FG_TORSO*Math.sin(P.lean),y:-FG_TORSO*Math.cos(P.lean)},hd=P.hd,head={x:sh.x+2.5*Math.sin(hd),y:sh.y-2.5*Math.cos(hd)};
- const legs=P.legs.map(([a,b])=>{const k={x:FG_L1*Math.sin(a),y:FG_L1*Math.cos(a)},bb=a-b,an={x:k.x+FG_L2*Math.sin(bb),y:k.y+FG_L2*Math.cos(bb)};
-  const t=Math.max(-.2,Math.min(.75,-bb*.5)),heel={x:an.x-.9*Math.cos(t),y:an.y-.9*Math.sin(t)+.2},toe={x:an.x+1.9*Math.cos(t),y:an.y+1.9*Math.sin(t)+.2};return{k,an,heel,toe,t}});
- const arms=P.arms.map(([u,f])=>{const e={x:sh.x+FG_UA*Math.sin(u),y:sh.y+FG_UA*Math.cos(u)};return{e,w:{x:e.x+FG_FA*Math.sin(f),y:e.y+FG_FA*Math.cos(f)}}});
- let low=-1e9,minx=1e9,maxx=-1e9;const pts=[hip,sh,head,{x:head.x+3.4,y:head.y},{x:head.x-3.2,y:head.y}];
- legs.forEach(l=>{pts.push(l.k,l.an,l.heel,l.toe);low=Math.max(low,l.heel.y+.5,l.toe.y+.5)});arms.forEach(a=>{pts.push(a.e,a.w)});
- pts.forEach(p=>{minx=Math.min(minx,p.x);maxx=Math.max(maxx,p.x)});
- return{P,hip,sh,head,legs,arms,tx:-(minx+maxx)/2,ty:-low-(P.lift||0),tilt:P.tilt||0}}
-/* v2.38: the palette of one uniform. Every drawn swatch is here (the preview cache key is made from all of it): helmet shell/stripe/mask/logo, jersey main/trim/number/sleeve, pants main/stripe, socks main/stripe, gloves, shoes. A missing or bad sleeve = the jersey's main color (SAME AS JERSEY). */
-const fgHx=(v,d)=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v:d;
-function fgPal(u,tone){const hj=u.helmet,jj=u.jersey,H=hx6(hj.shell),J=hx6(jj.main),SL=fgHx(jj.sleeve,J),P=hx6(u.pants.main),S=hx6(u.socks.main),T=hx6(jj.trim),G=hx6(u.gloves||jj.trim),B=hx6(u.shoes),Q=hx6(u.pants.stripe),C=hx6(u.socks.stripe),HS=hx6(hj.stripe);
- return{H,hk:shK(H,.78),hl:shK(H,1.16),hs:HS,m:hx6(hj.mask),lg:fgHx(hj.logo,HS),J,jl:shK(J,1.18),jk:shK(J,.78),t:T,tk:shK(T,.78),n:fgHx(jj.number,T),sl:SL,slk:shK(SL,.76),
-  P,pk:shK(P,.74),q:Q,qk:shK(Q,.78),S,sk:shK(S,.78),c:C,ck:shK(C,.78),g:G,gk:shK(G,.78),b:B,bk:shK(B,.78),skin:tone,skd:shK(tone,.8),e:'#1a1a1a'}}
-function fgCirc(c,x,y,r,col,ol){if(ol){c.beginPath();c.arc(x,y,r,0,7);c.lineWidth=ol.w*2;c.strokeStyle=ol.col(col);c.stroke()}c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=col;c.fill()}
-function fgLimb(c,a,b,wa,wb,col,ol){
- const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
- const quad=()=>{c.beginPath();c.moveTo(a.x+nx*wa/2,a.y+ny*wa/2);c.lineTo(b.x+nx*wb/2,b.y+ny*wb/2);c.lineTo(b.x-nx*wb/2,b.y-ny*wb/2);c.lineTo(a.x-nx*wa/2,a.y-ny*wa/2);c.closePath()};
- if(ol){c.strokeStyle=ol.col(col);c.lineWidth=ol.w*2;c.lineJoin='round';quad();c.stroke();c.beginPath();c.arc(a.x,a.y,wa/2,0,7);c.stroke();c.beginPath();c.arc(b.x,b.y,wb/2,0,7);c.stroke()}
- c.fillStyle=col;quad();c.fill();c.beginPath();c.arc(a.x,a.y,wa/2,0,7);c.fill();c.beginPath();c.arc(b.x,b.y,wb/2,0,7);c.fill()}
-const fgFrac=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
-/* v2.38: the shapes the natural body is made of. fgPoly = a polygon (optional soft outline), fgTap = a tapered bar as 4 points, fgSm/fgSfill = a smoothed (rounded) polygon */
-function fgPoly(c,pts,col,ol,join){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();
- if(ol){c.lineJoin=join||'round';c.miterLimit=2.2;c.lineWidth=ol.w*2;c.strokeStyle=ol.col(col);c.stroke()}
- c.fillStyle=col;c.fill()}
-function fgTap(a,b,wa,wb){const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
- return[{x:a.x+nx*wa/2,y:a.y+ny*wa/2},{x:b.x+nx*wb/2,y:b.y+ny*wb/2},{x:b.x-nx*wb/2,y:b.y-ny*wb/2},{x:a.x-nx*wa/2,y:a.y-ny*wa/2}]}
-function fgSm(c,pts){const n=pts.length,mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});c.beginPath();const m0=mid(pts[n-1],pts[0]);c.moveTo(m0.x,m0.y);
- for(let i=0;i<n;i++){const p=pts[i],m=mid(p,pts[(i+1)%n]);c.quadraticCurveTo(p.x,p.y,m.x,m.y)}c.closePath()}
-function fgSfill(c,pts,col,ol){fgSm(c,pts);if(ol){c.lineJoin='round';c.lineWidth=ol.w*2;c.strokeStyle=ol.col(col);c.stroke()}c.fillStyle=col;c.fill()}
-/* a leg: sock from the ankle to just under the knee with two square stripes, a short low cleat, and ONE pants shape from the hip to just below the knee (the side stripe on the near leg) */
-function fgLeg(c,l,hip,pl,far,ol){
- const k=l.k,an=l.an,Sc=far?pl.sk:pl.S,Pc=far?pl.pk:pl.P,Cc=far?pl.ck:pl.c,Bc=far?pl.bk:pl.b,Qc=far?pl.qk:pl.q,below=fgFrac(k,an,.2);
- fgLimb(c,an,fgFrac(k,an,.1),1.75,2.0,Sc,ol);
- fgPoly(c,fgTap(fgFrac(k,an,.5),fgFrac(k,an,.58),1.94,1.9),Cc,null);fgPoly(c,fgTap(fgFrac(k,an,.67),fgFrac(k,an,.73),1.9,1.86),Cc,null);
- const t=l.t,d={x:Math.cos(t),y:Math.sin(t)},n={x:-Math.sin(t),y:Math.cos(t)},P=(a2,b2)=>({x:an.x+d.x*a2+n.x*b2,y:an.y+d.y*a2+n.y*b2});
- fgSfill(c,[P(-.85,-.15),P(.3,-.3),P(1.3,.0),P(1.6,.45),P(1.45,.72),P(-.85,.72)],Bc,ol);
- fgPoly(c,[P(-.8,.54),P(1.5,.54),P(1.42,.7),P(-.8,.7)],shK(Bc,1.6),null);
- const nrm=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;return{x:-dy/L,y:dx/L}},n1=nrm(hip,k),n2=nrm(k,below),nk={x:(n1.x+n2.x)/2,y:(n1.y+n2.y)/2};
- const off=(p,nn,w)=>({x:p.x+nn.x*w,y:p.y+nn.y*w});
- fgPoly(c,[off(hip,n1,1.65),off(k,nk,1.3),off(below,n2,1.15),off(below,n2,-1.15),off(k,nk,-1.3),off(hip,n1,-1.65)],Pc,ol,'round');
- c.beginPath();c.arc(hip.x,hip.y,1.65,0,7);c.fillStyle=Pc;c.fill();
- fgPoly(c,fgTap(fgFrac(k,an,.14),below,2.28,2.26),shK(Pc,.82),null);
- if(!far)fgLimb(c,fgFrac(hip,k,.1),fgFrac(k,an,.1),.7,.7,Qc,null)}
-/* an arm: the sleeve color from the lower shoulder point to the elbow with a trim cuff, the forearm skin, the hand in the glove color; the near sleeve's edge is a soft darker shade (about .72) */
-function fgArm(c,sp,a,pl,far,ol){const sl=far?pl.slk:pl.sl,tr=far?pl.tk:pl.t,ol2=ol&&!far?{w:ol.w,col:x=>shK(x,.72)}:ol;
- fgLimb(c,sp,a.e,2.05,1.75,sl,ol2);
- fgLimb(c,fgFrac(sp,a.e,.66),fgFrac(sp,a.e,.86),1.86,1.78,tr,null);
- fgLimb(c,a.e,a.w,1.4,1.2,far?pl.skd:pl.skin,ol);
- fgCirc(c,a.w.x,a.w.y,.88,far?pl.gk:pl.g,ol)}
-/* the helmet (drawn at 90% of the old size by fgDraw): shell, shade, shine, stripe, logo, face, eye, mask */
-function fgHead(c,S,pl,ol){c.save();c.translate(S.head.x,S.head.y);c.rotate(S.tilt);const H=pl.H;
- if(pl.mk){c.beginPath();c.ellipse(0,0,3.0+(ol?ol.w:0)+.45,2.7+(ol?ol.w:0)+.45,0,0,7);c.lineWidth=.6;c.strokeStyle='#ffffff';c.stroke()}   /* v3.80 COLOR HELP: a thin white ring around my players' helmets */
- if(ol){c.beginPath();c.ellipse(0,0,3.0,2.7,0,0,7);c.lineWidth=ol.w*2;c.strokeStyle=ol.col(H);c.stroke()}
- c.beginPath();c.ellipse(0,0,3.0,2.7,0,0,7);c.fillStyle=H;c.fill();
- c.beginPath();c.ellipse(-.8,.55,2.1,1.9,0,0,7);c.fillStyle=pl.hk;c.fill();
- c.beginPath();c.ellipse(-.6,-1.1,1.3,.8,0,0,7);c.fillStyle=pl.hl;c.fill();
- c.beginPath();c.ellipse(0,0,2.3,2.0,0,Math.PI*1.1,Math.PI*1.9);c.lineWidth=.7;c.strokeStyle=pl.hs;c.stroke();
- fgPoly(c,[{x:.1,y:-1.55},{x:.65,y:-1.0},{x:.1,y:-.45},{x:-.45,y:-1.0}],pl.lg,null);
- c.beginPath();c.ellipse(1.55,.9,1.3,1.1,0,0,7);c.fillStyle=pl.skin;c.fill();
- c.beginPath();c.arc(1.75,.7,.32,0,7);c.fillStyle=pl.e;c.fill();
- c.beginPath();c.moveTo(1.7,-.35);c.lineTo(3.1,.6);c.lineTo(3.0,2.1);c.lineTo(1.4,2.2);c.moveTo(1.5,1.05);c.lineTo(3.05,1.15);c.lineWidth=.7;c.strokeStyle=pl.m;c.stroke();
- c.beginPath();c.arc(-.7,.5,.42,0,7);c.fillStyle=pl.e;c.fill();c.restore()}
-/* v2.38 the natural body: the same skeleton, poses and hands as before; a shaped hip and jersey hem, lower rounded shoulders (the arms hang from a point below the old shoulder; the elbows follow by .6 of the drop, the wrists stay), no arc across the chest, hem band and two number marks on the jersey side */
-function fgDraw(c,S,pl,ol){c.save();c.translate(S.tx,S.ty);c.lineJoin='round';
- const hip=S.hip,sh=S.sh,L=FG_TORSO,len=Math.hypot(sh.x-hip.x,sh.y-hip.y)||1,u={x:(sh.x-hip.x)/len,y:(sh.y-hip.y)/len},f={x:-u.y,y:u.x};
- const Q=(a,b)=>({x:hip.x+u.x*a+f.x*b,y:hip.y+u.y*a+f.y*b});
- const sp=Q(L-.85,.25),drop={x:sp.x-sh.x,y:sp.y-sh.y},arms=S.arms.map(a=>({e:{x:a.e.x+drop.x*.6,y:a.e.y+drop.y*.6},w:a.w}));
- fgArm(c,Q(L-.85,-.3),arms[1],pl,true,ol);fgLeg(c,S.legs[1],hip,pl,true,ol);
- fgSfill(c,[Q(.9,1.65),Q(.9,-1.65),Q(-.6,-2.0),Q(-1.4,-1.3),Q(-1.4,1.3),Q(-.5,1.85)],pl.P,ol);
- fgLeg(c,S.legs[0],hip,pl,false,ol);
- fgLimb(c,Q(L-.6,.3),S.head,1.7,1.6,pl.skd,ol);
- fgSfill(c,[Q(-.3,1.9),Q(1.4,1.7),Q(2.9,1.95),Q(L-.7,2.05),Q(L+.05,1.35),Q(L+.15,.2),Q(L-.1,-1.2),Q(L-.8,-2.05),Q(2.4,-1.95),Q(1.0,-1.75),Q(-.3,-2.0)],pl.J,ol);
- fgLimb(c,Q(1.3,.25),Q(L-1.1,.35),1.0,1.35,pl.jl,null);
- fgPoly(c,fgTap(Q(-.1,0),Q(.4,0),3.75,3.85),pl.t,null);
- fgPoly(c,fgTap(Q(1.6,.35),Q(3.1,.35),.55,.55),pl.n,null);fgPoly(c,fgTap(Q(1.6,1.2),Q(3.1,1.2),.55,.55),pl.n,null);
- c.save();c.translate(S.head.x,S.head.y);c.scale(.9,.9);c.translate(-S.head.x,-S.head.y);fgHead(c,S,pl,ol);c.restore();
- fgArm(c,sp,arms[0],pl,false,ol);c.restore()}
+const hx6=h=>typeof h==='string'&&/^#[0-9a-fA-F]{6}$/.test(h)?h:'#808080',fgHx=(v,d)=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v:d;
 const FG_OL={w:.45,col:c=>shK(c,.5)};
-/* the figure bitmap for one entity in one pose: {c: canvas, ax, ay: feet centre in bitmap pixels}. pose: stand|ready|p3|run; ph: 0..1 run phase (8 frames: 0, 1/8 ... 7/8); face: 1 right, -1 left (the bitmap is drawn mirrored) */
-/* v2.30: figMake is the one place a figure is drawn onto a canvas of its own: the game's bitmap cache (figBmp) and the previews (LOOK, locker room: figPv) both call it. R = device pixels per game unit. */
-function figMake(u,skin,pose,ph,face,R,sc,mk){
- const k=R*(sc||SPR_SCALE),w=Math.ceil(FG_W*k),h=Math.ceil(FG_H*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
- if(x){x.save();x.setTransform(face<0?-k:k,0,0,k,face<0?w-FG_AX*k:FG_AX*k,FG_AY*k);
-  fgDraw(x,fgSolve(pose,ph),Object.assign(fgPal(u,skin),mk?{mk:1}:{}),FG_OL);x.restore()}
- return{c,ax:face<0?w-FG_AX*k:FG_AX*k,ay:FG_AY*k}}
-const FGSH=[5.75,1.3,.2]; /* the ground shadow under a figure: half width, half height, drop, in game units (drawP uses the same numbers) */
-/* ---------- v2.39: the FRONT view (and its BACK view) of the same natural body, for the places that show players facing or turned away from the viewer (the kick screen). Drawn from the same parts and colors (fgPal) as the side figure; it is not the side figure turned around.
-   Units: 1 = the side figure's game unit; the origin is the ground between the feet, y grows downward (the mock-up's frontSolve/drawFront). Poses: stand, ready, p3, run (8 frames, ph = 0..1). Cached per palette, skin, pose, frame, view and pixels-per-unit; resetSprites() clears it. ---------- */
-const FRB={W:14,H:20,AX:7,AY:19}; /* the bitmap box in front units; the feet centre sits at (AX,AY) */
-function fgFrontSolve(kind,ph){
- const P=(x,y)=>({x,y});let F;
- if(kind==='stand')F={ank:[P(-1.5,-.9),P(1.5,-.9)],knee:[P(-1.4,-4.4),P(1.4,-4.4)],hip:[P(-1.25,-8.0),P(1.25,-8.0)],wY:-8.4,wW:3.8,shY:-12.0,shW:6.0,head:P(0,-14.75),neck:1,elb:[P(-3.35,-9.6),P(3.35,-9.6)],hand:[P(-3.2,-7.55),P(3.2,-7.55)]};
- else if(kind==='ready')F={ank:[P(-2.1,-.9),P(2.1,-.9)],knee:[P(-2.5,-3.7),P(2.5,-3.7)],hip:[P(-1.3,-6.4),P(1.3,-6.4)],wY:-6.6,wW:3.9,shY:-9.7,shW:6.0,head:P(0,-12.25),neck:.5,elb:[P(-3.4,-7.0),P(3.4,-7.0)],hand:[P(-2.35,-4.7),P(2.35,-4.7)]};
- else if(kind==='p3')F={ank:[P(-2.5,-.9),P(2.5,-.9)],knee:[P(-2.7,-3.1),P(2.7,-3.1)],hip:[P(-1.4,-5.0),P(1.4,-5.0)],wY:-5.2,wW:4.0,shY:-7.6,shW:6.1,head:P(0,-9.55),neck:0,elb:[P(-2.9,-4.4),P(3.35,-5.5)],hand:[P(-1.7,-.7),P(2.6,-3.9)]};
- else{const p=ph*Math.PI*2,lift=[0,1].map(i=>Math.max(0,Math.sin(p+i*Math.PI))),sw=[0,1].map(i=>Math.sin(p+i*Math.PI)),bob=-.5*(1-Math.abs(Math.cos(p)));
-  F={ank:[0,1].map(i=>P((i?1:-1)*1.35,-.9-lift[i]*2.6+bob)),knee:[0,1].map(i=>P((i?1:-1)*1.35,-4.4-lift[i]*1.9+bob)),hip:[P(-1.2,-8.0+bob),P(1.2,-8.0+bob)],wY:-8.4+bob,wW:3.8,shY:-11.9+bob,shW:6.0,head:P(0,-14.6+bob),neck:1,elb:[],hand:[],lift};
-  /* arm pump: the forearm keeps its length (2.05) in every frame; the forward hand rises toward the chest, the back hand drops toward the hip */
-  [0,1].forEach(i=>{const s=i?1:-1,t=(sw[1-i]+1)/2,e=P(s*3.25,F.shY+.55+2.45-.6*t),an=t*2.3,L=2.05;F.elb.push(e);F.hand.push(P(e.x-s*Math.sin(an)*L,e.y+Math.cos(an)*L))})}
- F.kind=kind;return F}
-/* back=true: the figure seen from behind: no face, cage or V collar; a straight collar band; the number 0 on the back */
-function fgFrontDraw(c,F,pl,ol,back){c.save();c.lineJoin='round';
- const soft=ol?{w:ol.w,col:x=>shK(x,.72)}:null;
- const order=F.lift?(F.lift[0]>F.lift[1]?[1,0]:[0,1]):[0,1];
- order.forEach(i=>{const an=F.ank[i],k=F.knee[i],h=F.hip[i],below=fgFrac(k,an,.2),side=i?1:-1;
-  fgLimb(c,an,fgFrac(k,an,.1),1.75,1.95,pl.S,ol);
-  fgPoly(c,fgTap(fgFrac(k,an,.42),fgFrac(k,an,.52),1.92,1.9),pl.c,null);fgPoly(c,fgTap(fgFrac(k,an,.62),fgFrac(k,an,.69),1.9,1.88),pl.c,null);
-  fgSfill(c,[{x:an.x-1.05,y:an.y+.25},{x:an.x-.85,y:an.y-.15},{x:an.x+.85,y:an.y-.15},{x:an.x+1.05,y:an.y+.25},{x:an.x+1.0,y:an.y+.72},{x:an.x-1.0,y:an.y+.72}],pl.b,ol);
-  fgPoly(c,[{x:an.x-1.0,y:an.y+.54},{x:an.x+1.0,y:an.y+.54},{x:an.x+.95,y:an.y+.72},{x:an.x-.95,y:an.y+.72}],shK(pl.b,1.6),null);
-  const nrm=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;return{x:-dy/L,y:dx/L}},n1=nrm(h,k),n2=nrm(k,below),nk={x:(n1.x+n2.x)/2,y:(n1.y+n2.y)/2},off=(p,nn,w)=>({x:p.x+nn.x*w,y:p.y+nn.y*w});
-  fgPoly(c,[off(h,n1,1.45),off(k,nk,1.22),off(below,n2,1.1),off(below,n2,-1.1),off(k,nk,-1.22),off(h,n1,-1.45)],pl.P,ol,'round');
-  fgPoly(c,fgTap(fgFrac(k,an,.14),below,2.12,2.12),shK(pl.P,.82),null);
-  const t1=fgFrac(h,k,.08),t2=fgFrac(k,an,.12);fgLimb(c,{x:t1.x+side*1.0,y:t1.y},{x:t2.x+side*.82,y:t2.y},.55,.5,pl.q,null)});
- fgSfill(c,[{x:-F.wW/2-.1,y:F.wY},{x:F.wW/2+.1,y:F.wY},{x:F.hip[1].x+1.4,y:F.hip[1].y+.6},{x:0,y:F.hip[0].y+1.2},{x:F.hip[0].x-1.4,y:F.hip[0].y+.6}],pl.P,ol);
- const hw=F.shW/2,wy=F.wY,sy=F.shY,ww=F.wW/2;
- if(F.neck)fgLimb(c,{x:0,y:sy+.2},{x:0,y:F.head.y+1.6},1.7,1.6,pl.skd,ol);
- fgSfill(c,[{x:-ww-.1,y:wy+.35},{x:ww+.1,y:wy+.35},{x:ww+.35,y:(wy+sy)/2+.2},{x:hw-.15,y:sy+.75},{x:hw-.75,y:sy-.15},{x:1.05,y:sy-.35},{x:-1.05,y:sy-.35},{x:-hw+.75,y:sy-.15},{x:-hw+.15,y:sy+.75},{x:-ww-.35,y:(wy+sy)/2+.2}],pl.J,ol);
- fgPoly(c,[{x:ww-.25,y:wy+.2},{x:ww+.2,y:wy+.2},{x:ww+.4,y:(wy+sy)/2},{x:hw-.35,y:sy+.9},{x:hw-1.1,y:sy+1.0},{x:ww-.6,y:(wy+sy)/2}],pl.jk,null);
- fgLimb(c,{x:-hw+1.1,y:sy+.25},{x:hw-1.1,y:sy+.25},.8,.8,pl.jl,null);
- fgPoly(c,fgTap({x:0,y:wy+.35},{x:0,y:wy-.15},F.wW+.2,F.wW+.15),pl.t,null);
- if(F.neck){if(back)fgPoly(c,[{x:-1.1,y:sy-.3},{x:1.1,y:sy-.3},{x:.9,y:sy+.2},{x:-.9,y:sy+.2}],pl.t,null);else fgPoly(c,[{x:-.95,y:sy-.3},{x:.95,y:sy-.3},{x:0,y:sy+.75}],pl.t,null)}
- /* the number 0, in the number color, on the chest (on the back from behind) */
- const nyT=sy+(F.kind==='p3'?.9:1.5),nyB=Math.min(wy-.6,nyT+(F.kind==='p3'?1.2:2.0));
- if(nyB>nyT+.4){const cy=(nyT+nyB)/2,rh=(nyB-nyT)/2,rw=Math.min(.85,rh*.62);c.beginPath();c.ellipse(0,cy,rw,rh,0,0,7);c.lineWidth=.5;c.strokeStyle=pl.n;c.stroke()}
- c.save();c.translate(F.head.x,F.head.y);const H=pl.H;
- if(ol){c.beginPath();c.ellipse(0,0,2.55,2.45,0,0,7);c.lineWidth=ol.w*2;c.strokeStyle=ol.col(H);c.stroke()}
- c.beginPath();c.ellipse(0,0,2.55,2.45,0,0,7);c.fillStyle=H;c.fill();
- c.beginPath();c.ellipse(0,.5,2.5,1.9,0,0,Math.PI);c.fillStyle=pl.hk;c.fill();
- c.beginPath();c.ellipse(-.8,-1.2,.9,.55,-.4,0,7);c.fillStyle=pl.hl;c.fill();
- fgPoly(c,fgTap({x:0,y:-2.45},{x:0,y:back?2.0:-.6},.75,.55),pl.hs,null);
- c.beginPath();c.arc(-2.2,.1,.38,0,7);c.arc(2.2,.1,.38,0,7);c.fillStyle=pl.lg;c.fill();
- if(!back){
-  c.beginPath();c.ellipse(0,.75,1.45,1.35,0,0,7);c.fillStyle=pl.skin;c.fill();
-  c.beginPath();c.arc(-.55,.45,.26,0,7);c.arc(.55,.45,.26,0,7);c.fillStyle=pl.e;c.fill();
-  c.strokeStyle=pl.m;c.lineWidth=.42;c.lineCap='round';c.beginPath();
-  c.moveTo(-1.75,.85);c.lineTo(1.75,.85);c.moveTo(-1.55,1.6);c.lineTo(1.55,1.6);c.moveTo(0,-.05);c.lineTo(0,2.3);
-  c.moveTo(-1.85,-.1);c.quadraticCurveTo(-1.9,2.0,0,2.35);c.quadraticCurveTo(1.9,2.0,1.85,-.1);c.stroke()}
+const SCALE=1.15,FG_W=22,FG_H=24,FG_AX=11,FG_AY=22,FRB={W:14,H:20,AX:7,AY:19},FGSH=[5.75,1.3,.2],PI=Math.PI;
+const shK=(h,k)=>{const n=parseInt(hx6(h).slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return'#'+[(n>>16)&255,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')};
+const lum=h=>{const n=parseInt(hx6(h).slice(1),16);return(.3*((n>>16)&255)+.59*((n>>8)&255)+.11*(n&255))/255};
+const mix=(a,b,t)=>{const p=h=>{const n=parseInt(hx6(h).slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]},A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+/* light and dark steps that also work on white and on black cloth */
+const dk=(h,t)=>mix(h,lum(h)>.8?'#5b6b86':'#070a16',t);
+function fgPal(u,tone){const h=u.helmet,j=u.jersey,H=hx6(h.shell),J=hx6(j.main),SL=fgHx(j.sleeve,J),P=hx6(u.pants.main),S=hx6(u.socks.main),t=hx6(j.trim),G=hx6(u.gloves||j.trim),B=hx6(u.shoes),Q=hx6(u.pants.stripe),C=hx6(u.socks.stripe),HS=hx6(h.stripe);
+ return{H,hk:shK(H,.78),hl:shK(H,1.16),hs:HS,m:hx6(h.mask),lg:fgHx(h.logo,HS),J,jl:shK(J,1.18),jk:shK(J,.78),t,tk:shK(t,.78),n:fgHx(j.number,t),sl:SL,slk:shK(SL,.76),P,pk:shK(P,.74),q:Q,qk:shK(Q,.78),S,sk:shK(S,.78),c:C,ck:shK(C,.78),g:G,gk:shK(G,.78),b:B,bk:shK(B,.78),skin:tone,skd:shK(tone,.8),e:'#1a1a1a'}}
+const L1=T.L1,L2=T.L2,TO=T.TO,UA=T.UA,FA=T.FA;
+const POSES={
+ stand:{lean:.08,hd:.04,tilt:0,legs:[[.20,.12],[-.16,.06]],arms:[[.12,.42],[-.16,.12]]},
+ ready:{lean:.62,hd:.36,tilt:.02,legs:[[.98,1.22],[.12,.72]],arms:[[.55,1.45],[.25,1.2]]},
+ p3:{lean:1.34,hd:1.04,tilt:.22,legs:[[1.22,1.46],[.10,.98]],arms:[[.1,.1],[-.35,.9]],down:1}};
+function run(ph){const p=ph*PI*2,legs=[],arms=[],st=T.stride;
+ for(let i=0;i<2;i++){const q=p+i*PI,c=Math.cos(q),s=Math.sin(q);legs.push([st*c+.16,.22+1.25*Math.max(0,-s)+.18*Math.max(0,-c)])}
+ for(let i=0;i<2;i++){const q=p+i*PI,c=-Math.cos(q);arms.push([.95*c-.05,.95*c+1.5+.15*c])}
+ return{lean:T.rlean,hd:.16,tilt:.02,legs,arms,lift:.8*(1-Math.abs(Math.cos(p)))}}
+function fgSolve(kind,ph){
+ const P=kind==='run'?run(ph):POSES[kind]||POSES.stand,hip={x:0,y:0},sh={x:TO*Math.sin(P.lean),y:-TO*Math.cos(P.lean)},hd=P.hd,nk=T.neck,head={x:sh.x+nk*Math.sin(hd),y:sh.y-nk*Math.cos(hd)};
+ const legs=P.legs.map(([a,b])=>{const k={x:L1*Math.sin(a),y:L1*Math.cos(a)},bb=a-b,an={x:k.x+L2*Math.sin(bb),y:k.y+L2*Math.cos(bb)};
+  const t=Math.max(-.25,Math.min(.95,-bb*.6)),heel={x:an.x-.9*Math.cos(t),y:an.y-.9*Math.sin(t)+.2},toe={x:an.x+1.9*Math.cos(t),y:an.y+1.9*Math.sin(t)+.2};return{k,an,heel,toe,t}});
+ const arms=P.arms.map(([u,f])=>{const e={x:sh.x+UA*Math.sin(u),y:sh.y+UA*Math.cos(u)};return{e,w:{x:e.x+FA*Math.sin(f),y:e.y+FA*Math.cos(f)}}});
+ let low=-1e9,minx=1e9,maxx=-1e9;legs.forEach(l=>{low=Math.max(low,l.heel.y+.5,l.toe.y+.5)});
+ if(P.down){const w={x:sh.x+.9,y:low-1.15};arms[0]={e:{x:(sh.x+w.x)/2-.35,y:(sh.y+w.y)/2},w}}   /* the 3-point hand is on the grass */
+ [hip,sh,head,{x:head.x+3.2,y:0},{x:head.x-3,y:0}].forEach(p=>{minx=Math.min(minx,p.x);maxx=Math.max(maxx,p.x)});legs.forEach(l=>[l.k,l.an,l.heel,l.toe].forEach(p=>{minx=Math.min(minx,p.x);maxx=Math.max(maxx,p.x)}));arms.forEach(a=>[a.e,a.w].forEach(p=>{minx=Math.min(minx,p.x);maxx=Math.max(maxx,p.x)}));
+ return{P,hip,sh,head,legs,arms,tx:-(minx+maxx)/2,ty:-low-(P.lift||0),tilt:P.tilt||0}}
+/* ---- shapes ---- */
+const F=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+function smooth(c,p){const n=p.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];c.beginPath();const s=m(p[n-1],p[0]);c.moveTo(s[0],s[1]);for(let i=0;i<n;i++){const q=m(p[i],p[(i+1)%n]);c.quadraticCurveTo(p[i][0],p[i][1],q[0],q[1])}c.closePath()}
+function poly(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}
+function limbP(c,a,b,wa,wb){const an=Math.atan2(b.y-a.y,b.x-a.x);c.beginPath();c.arc(a.x,a.y,wa/2,an+PI/2,an-PI/2);c.arc(b.x,b.y,wb/2,an-PI/2,an+PI/2);c.closePath()}
+const seam=(c,col)=>{if(T.seam){c.lineJoin='round';c.lineWidth=T.seam*2;c.strokeStyle=dk(col,T.seamK);c.stroke()}};
+const fill=(c,col,sm)=>{if(sm)seam(c,col);c.fillStyle=col;c.fill()};
+function limb(c,a,b,wa,wb,col,sm){limbP(c,a,b,wa,wb);fill(c,col,sm)}
+/* a band across a limb */
+function band(c,a,b,t0,t1,w,col){const p=F(a,b,t0),q=F(a,b,t1);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.lineWidth=w;c.lineCap='butt';c.strokeStyle=col;c.stroke()}
+/* light from above and in front, shade below and behind, painted only on what is already there */
+function light(c,p,q,k){const g=c.createLinearGradient(p[0],p[1],q[0],q[1]);if(!g)return;g.addColorStop(0,'rgba(255,255,255,'+T.hi*k+')');g.addColorStop(.42,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(8,12,34,0)');g.addColorStop(1,'rgba(8,12,34,'+T.shade*k+')');c.fillStyle=g;c.fill()}
+function leg(c,l,hip,pl,far){const k=l.k,an=l.an,f=far?.30:0,D=x=>far?dk(x,f):x,W=T.leg,below=F(k,an,.18);
+ limbP(c,F(k,an,.1),an,W*1.42,W*1.0);fill(c,D(pl.S),1);
+ band(c,k,an,.5,.62,W*1.24,D(pl.c));
+ const t=l.t,d=[Math.cos(t),Math.sin(t)],n=[-d[1],d[0]],P=(a,b)=>[an.x+d[0]*a+n[0]*b,an.y+d[1]*a+n[1]*b];
+ smooth(c,[P(-1.05,-.35),P(-.1,-.75),P(.7,-.5),P(1.7,-.05),P(2.0,.5),P(1.6,.74),P(-1.05,.74),P(-1.2,.3)]);fill(c,D(pl.b),1);
+ poly(c,[P(-1,.5),P(1.75,.5),P(1.6,.76),P(-.95,.76)]);c.fillStyle=lum(pl.b)>.5?dk(pl.b,.5):'#8f96a3';c.fill();
+ /* the pants: thigh into knee */
+ limbP(c,hip,k,W*1.98,W*1.42);if(T.seam)seam(c,D(pl.P));limbP(c,k,below,W*1.42,W*1.34);if(T.seam)seam(c,D(pl.P));
+ limbP(c,k,below,W*1.42,W*1.34);fill(c,D(pl.P));limbP(c,hip,k,W*1.98,W*1.42);fill(c,D(pl.P));if(!far)light(c,[hip.x+1,hip.y-1],[k.x-1,k.y+1.2],.8);
+ if(!far){c.beginPath();c.moveTo(hip.x,hip.y);c.lineTo(k.x,k.y);c.lineTo(below.x,below.y);c.lineWidth=T.pstripe;c.lineCap='butt';c.lineJoin='round';c.strokeStyle=pl.q;c.stroke()}}
+function arm(c,s,a,pl,far){const D=x=>far?dk(x,.30):x,W=T.arm;
+ limb(c,a.e,a.w,W*1.22,W*.95,D(pl.skin),1);
+ const h=F(a.e,a.w,1.12);limb(c,F(a.e,a.w,.93),h,T.hand,T.hand*1.05,D(pl.g),1);
+ limb(c,s,F(s,a.e,.86),W*(far?1.7:1.95),W*1.4,D(pl.sl),1);if(!far)light(c,[s.x+.4,s.y-1.3],[a.e.x-.6,a.e.y+.8],1);
+ band(c,s,a.e,.74,1.02,W*1.4,D(pl.t));
+ if(!far&&T.tv){const m=F(s,a.e,.22),r=Math.atan2(a.e.y-s.y,a.e.x-s.x)-PI/2;c.save();c.translate(m.x,m.y);c.rotate(r);c.fillStyle=pl.n;c.fillRect(-.62*T.tv,-.8*T.tv,.44*T.tv,1.5*T.tv);c.fillRect(.18*T.tv,-.8*T.tv,.44*T.tv,1.5*T.tv);c.restore()}}
+function dome(c){c.beginPath();c.moveTo(2.55,-.62);c.bezierCurveTo(2.3,-2.3,.9,-3.0,-.5,-2.95);c.bezierCurveTo(-2.2,-2.85,-3.15,-1.6,-3.1,-.05);c.bezierCurveTo(-3.08,.9,-2.8,1.6,-2.35,2.15);c.bezierCurveTo(-1.5,2.35,-.6,2.3,.15,2.62);c.bezierCurveTo(.75,2.7,1.0,2.2,.95,1.6);c.bezierCurveTo(.9,1.0,.75,.5,1.05,-.05);c.bezierCurveTo(1.45,-.5,2.0,-.62,2.55,-.62);c.closePath()}
+function head(c,S,pl){c.save();c.translate(S.head.x,S.head.y);c.rotate(S.tilt);c.scale(T.head,T.head);
+ c.beginPath();c.ellipse(1.15,.95,1.35,1.6,0,0,7);fill(c,dk(pl.skin,.12),1);
+ c.beginPath();c.ellipse(1.4,.05,1.2,.62,.1,0,7);c.fillStyle='rgba(10,8,14,.55)';c.fill();
+ if(T.eye){c.beginPath();c.ellipse(1.75,.42,.26,.34,0,0,7);c.fillStyle='#14141a';c.fill()}
+ dome(c);fill(c,pl.H,1);c.save();dome(c);c.clip();
+ dome(c);light(c,[1,-3],[-1.2,2.6],1.15);
+ if(T.gloss){c.beginPath();c.ellipse(.75,-1.95,.95,.42,.38,0,7);c.fillStyle='rgba(255,255,255,'+T.gloss+')';c.fill()}
+ c.beginPath();c.moveTo(2.6,-1.05);c.bezierCurveTo(2.1,-2.5,.9,-2.75,-.5,-2.75);c.bezierCurveTo(-2.1,-2.65,-2.95,-1.5,-2.95,0);c.lineWidth=T.hstripe;c.strokeStyle=pl.hs;c.stroke();
  c.restore();
- [0,1].forEach(i=>{const s=i?1:-1,sp={x:s*(hw-.85),y:sy+.55},e=F.elb[i],w=F.hand[i];
-  fgLimb(c,sp,e,2.0,1.72,pl.sl,soft);fgLimb(c,fgFrac(sp,e,.66),fgFrac(sp,e,.86),1.84,1.76,pl.t,null);
-  fgLimb(c,e,w,1.38,1.18,pl.skin,ol);fgCirc(c,w.x,w.y,.85,pl.g,ol)});
+ /* the logo: a swept wing in LOGO COLOR */
+ const g=T.logo;c.save();c.translate(-.85,-.1);c.scale(g,g);poly(c,[[-1.35,.75],[-.5,-.15],[-1.1,-.3],[.2,-.95],[1.35,-1.0],[.95,-.45],[.55,.15],[-.1,.55]]);c.fillStyle=pl.lg;c.fill();c.restore();
+ /* the cage */
+ const m=()=>{c.beginPath();c.moveTo(1.9,-.45);c.bezierCurveTo(2.9,.1,3.15,.9,2.85,2.25);c.lineTo(.8,2.1);c.moveTo(.85,1.12);c.lineTo(3.0,1.18)};c.lineCap='round';c.lineJoin='round';
+ m();c.lineWidth=T.mask+.42;c.strokeStyle=dk(pl.m,.72);c.stroke();m();c.lineWidth=T.mask;c.strokeStyle=pl.m;c.stroke();
  c.restore()}
-/* the bitmap of one front (back=false) or back (back=true) figure; ppu = device pixels per front unit. Returns {c, ax, ay} (the feet centre in bitmap pixels). */
-function figFMake(u,skin,pose,ph,back,ppu){
- const w=Math.ceil(FRB.W*ppu),h=Math.ceil(FRB.H*ppu),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
- if(x){x.save();x.setTransform(ppu,0,0,ppu,FRB.AX*ppu,FRB.AY*ppu);fgFrontDraw(x,fgFrontSolve(pose,ph),fgPal(u,skin),FG_OL,back);x.restore()}
- return{c,ax:FRB.AX*ppu,ay:FRB.AY*ppu}}
+function fgDraw(c,S,pl){c.save();c.translate(S.tx,S.ty);
+ const hip=S.hip,sh=S.sh,u=[(sh.x-hip.x)/TO,(sh.y-hip.y)/TO],f=[-u[1],u[0]],Q=(a,b)=>[hip.x+u[0]*a+f[0]*b,hip.y+u[1]*a+f[1]*b],pt=q=>({x:q[0],y:q[1]}),W=T.body;
+ const s0=pt(Q(TO-.75,.1)),s1=pt(Q(TO-.8,-.1)),dx=s0.x-sh.x,dy=s0.y-sh.y,ar=S.arms.map(a=>({e:{x:a.e.x+dx*.6,y:a.e.y+dy*.6},w:a.w}));
+ arm(c,s1,ar[1],pl,true);leg(c,S.legs[1],hip,pl,true);
+ smooth(c,[Q(1.1,1.6*W),Q(1.1,-1.6*W),Q(-.4,-2.05*W),Q(-1.5,-1.35*W),Q(-1.5,1.2*W),Q(-.5,1.75*W)]);fill(c,pl.P,1);
+ leg(c,S.legs[0],hip,pl,false);
+ limb(c,pt(Q(TO-.5,.2)),S.head,1.7,1.7,dk(pl.skin,.3),1);
+ const body=()=>smooth(c,[Q(-.2,1.75*W),Q(1.3,1.6*W),Q(2.7,2.0*W),Q(TO-.8,2.35*W),Q(TO+.1,1.7*W),Q(TO+.4,.2),Q(TO+.1,-1.6*W),Q(TO-.9,-2.35*W),Q(2.3,-1.95*W),Q(1.0,-1.6*W),Q(-.2,-1.85*W)]);
+ body();fill(c,pl.J,1);c.save();body();c.clip();body();light(c,Q(TO+.4,1.6),Q(-.2,-1.6),1.1);
+ c.beginPath();let a=Q(-.02,-3),b=Q(-.02,3);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineWidth=T.belt;c.lineCap='butt';c.strokeStyle=pl.t;c.stroke();c.restore();
+ /* the side number, on the ribs */
+ const nb=(v)=>{poly(c,[Q(.95,v),Q(2.75,v),Q(2.75,v+T.num),Q(.95,v+T.num)]);c.fillStyle=pl.n;c.fill()};nb(.35);nb(.35+T.num*1.65);
+ head(c,S,pl);arm(c,s0,ar[0],pl,false);c.restore()}
+/* ---- front and back ---- */
+function fgFrontSolve(kind,ph){const P=(x,y)=>({x,y});let G;
+ if(kind==='ready')G={ank:[P(-2.4,-.9),P(2.4,-.9)],knee:[P(-2.75,-3.7),P(2.75,-3.7)],hip:[P(-1.3,-6.2),P(1.3,-6.2)],wY:-6.5,wW:3.9,shY:-9.9,shW:6.6,head:P(0,-12.1),neck:.5,elb:[P(-3.75,-7.1),P(3.75,-7.1)],hand:[P(-2.5,-4.7),P(2.5,-4.7)]};
+ else if(kind==='p3')G={ank:[P(-2.7,-.9),P(2.7,-.9)],knee:[P(-3.0,-3.1),P(3.0,-3.1)],hip:[P(-1.4,-5.1),P(1.4,-5.1)],wY:-5.4,wW:4.0,shY:-8.0,shW:6.8,head:P(0,-9.3),neck:0,elb:[P(-2.6,-4.0),P(3.7,-5.4)],hand:[P(-1.7,-1.2),P(2.7,-3.7)]};
+ else if(kind==='run'){const p=ph*PI*2,lift=[0,1].map(i=>Math.max(0,Math.sin(p+i*PI))),sw=[0,1].map(i=>Math.sin(p+i*PI)),bob=-.5*(1-Math.abs(Math.cos(p)));
+  G={ank:[0,1].map(i=>P((i?1:-1)*1.3,-.9-lift[i]*3.0+bob)),knee:[0,1].map(i=>P((i?1:-1)*1.45,-4.5-lift[i]*2.0+bob)),hip:[P(-1.2,-8.0+bob),P(1.2,-8.0+bob)],wY:-8.3+bob,wW:3.8,shY:-12.0+bob,shW:6.6,head:P(0,-14.5+bob),neck:1,elb:[],hand:[],lift};
+  [0,1].forEach(i=>{const s=i?1:-1,t=(sw[1-i]+1)/2,e=P(s*3.5,G.shY+.6+2.5-.6*t),an=t*2.3,L=2.05;G.elb.push(e);G.hand.push(P(e.x-s*Math.sin(an)*L,e.y+Math.cos(an)*L))})}
+ else G={ank:[P(-1.6,-.9),P(1.6,-.9)],knee:[P(-1.5,-4.4),P(1.5,-4.4)],hip:[P(-1.25,-8),P(1.25,-8)],wY:-8.3,wW:3.8,shY:-12.1,shW:6.6,head:P(0,-14.6),neck:1,elb:[P(-3.6,-9.6),P(3.6,-9.6)],hand:[P(-3.4,-7.4),P(3.4,-7.4)]};
+ G.kind=kind;G.ph=ph;return G}
+function fgFrontDraw(c,G,pl,ol,back){if(back){backDraw(c,backSolve(G.kind,G.ph),pl);return}c.save();const W=T.leg,ord=G.lift?(G.lift[0]>G.lift[1]?[1,0]:[0,1]):[0,1];
+ ord.forEach(i=>{const an=G.ank[i],k=G.knee[i],h=G.hip[i],s=i?1:-1,below=F(k,an,.18);
+  limb(c,F(k,an,.1),an,W*1.36,W*1.02,pl.S,1);band(c,k,an,.46,.58,W*1.2,pl.c);
+  smooth(c,[[an.x-1.0,an.y-.4],[an.x+1.0,an.y-.4],[an.x+1.25,an.y+.4],[an.x+1.0,an.y+.76],[an.x-1.0,an.y+.76],[an.x-1.25,an.y+.4]]);fill(c,pl.b,1);
+  limbP(c,k,below,W*1.42,W*1.34);seam(c,pl.P);limb(c,h,k,W*1.72,W*1.42,pl.P,1);light(c,[h.x,h.y-1],[k.x,k.y+1.4],.8);limb(c,k,below,W*1.42,W*1.34,pl.P);
+  c.beginPath();c.moveTo(h.x+s*W*.68,h.y+.4);c.lineTo(k.x+s*W*.56,k.y);c.lineTo(below.x+s*W*.52,below.y);c.lineWidth=T.pstripe*.8;c.lineCap='butt';c.strokeStyle=pl.q;c.stroke()});
+ const ww=G.wW/2,hw=G.shW/2*T.pads,wy=G.wY,sy=G.shY,my=(wy+sy)/2;
+ smooth(c,[[-ww-.1,wy-.3],[ww+.1,wy-.3],[G.hip[1].x+1.5,G.hip[1].y+.7],[0,G.hip[0].y+1.3],[G.hip[0].x-1.5,G.hip[0].y+.7]]);fill(c,pl.P,1);
+ const armF=i=>{const s=i?1:-1,sp={x:s*(hw-1.0),y:sy+.75},e=G.elb[i],w=G.hand[i],A=T.arm;limb(c,e,w,A*1.2,A*.95,pl.skin,1);limb(c,F(e,w,.95),F(e,w,1.12),T.hand,T.hand,pl.g,1);limb(c,sp,F(sp,e,.86),A*1.95,A*1.4,pl.sl,1);light(c,[sp.x,sp.y-1.4],[e.x,e.y+.8],1);band(c,sp,e,.74,1.02,A*1.4,pl.t)};
+ const body=()=>smooth(c,[[-ww-.1,wy+.45],[ww+.1,wy+.45],[ww+.3,my+.3],[hw-.5,sy+1.3],[hw-.35,sy+.2],[1.6,sy-.55],[-1.6,sy-.55],[-hw+.35,sy+.2],[-hw+.5,sy+1.3],[-ww-.3,my+.3]]);
+ armF(0);armF(1);
+ if(G.neck)limb(c,{x:0,y:sy+.2},{x:0,y:G.head.y+1.4},1.9,1.8,dk(pl.skin,.3),1);
+ body();fill(c,pl.J,1);c.save();body();c.clip();body();light(c,[0,sy-.6],[0,wy+.6],1.1);c.beginPath();c.moveTo(-4,wy+.12);c.lineTo(4,wy+.12);c.lineWidth=T.belt;c.strokeStyle=pl.t;c.stroke();c.restore();
+ if(G.neck){if(back)poly(c,[[-1.2,sy-.45],[1.2,sy-.45],[1.0,sy+.1],[-1.0,sy+.1]]);else poly(c,[[-1.15,sy-.45],[1.15,sy-.45],[0,sy+.75]]);c.fillStyle=pl.t;c.fill()}
+ const top=sy+(G.kind==='p3'?1.35:G.kind==='ready'?.95:1.05),bot=wy-.35,hh=Math.min(2.3,bot-top);if(hh>.5){const bw=T.num*1.35;c.fillStyle=pl.n;c.fillRect(-bw*1.35,top,bw,hh);c.fillRect(bw*.35,top,bw,hh)}
+ frontHead(c,G,pl,false);
+ if(G.kind==='p3'||G.kind==='ready'||G.kind==='run')[0,1].forEach(i=>{const w=G.hand[i],e=G.elb[i];if(Math.abs(w.x)<3.2){limb(c,e,w,T.arm*1.2,T.arm*.95,pl.skin,1);limb(c,F(e,w,.95),F(e,w,1.12),T.hand,T.hand,pl.g,1);band(c,{x:(i?1:-1)*(hw-1),y:sy+.75},e,.74,1.02,T.arm*1.4,pl.t)}});
+ c.restore()}
+function frontHead(c,G,pl,back){
+ c.save();c.translate(G.head.x,G.head.y);const k=T.head*.93;c.scale(k,k);
+ const D=()=>{c.beginPath();c.moveTo(-2.65,.2);c.bezierCurveTo(-2.75,-1.9,-1.5,-2.95,0,-2.95);c.bezierCurveTo(1.5,-2.95,2.75,-1.9,2.65,.2);c.bezierCurveTo(2.6,1.3,2.2,2.3,1.5,2.5);c.lineTo(-1.5,2.5);c.bezierCurveTo(-2.2,2.3,-2.6,1.3,-2.65,.2);c.closePath()};
+ D();fill(c,pl.H,1);D();light(c,[0,-3],[0,2.6],1.15);
+ if(T.gloss){c.beginPath();c.ellipse(-1.15,-1.75,.75,.42,-.6,0,7);c.fillStyle='rgba(255,255,255,'+T.gloss+')';c.fill()}
+ c.fillStyle=pl.hs;poly(c,[[-.42,-2.92],[.42,-2.92],[.34,back?2.4:-.75],[-.34,back?2.4:-.75]]);c.fill();
+ c.fillStyle=pl.lg;[-1,1].forEach(s=>{poly(c,back?[[s*2.6,.3],[s*1.3,-.5],[s*2.5,-.9]]:[[s*2.6,.35],[s*1.75,-.2],[s*2.45,-1.0]]);c.fill()});
+ if(!back){c.beginPath();c.moveTo(-1.75,-.55);c.quadraticCurveTo(0,-.95,1.75,-.55);c.bezierCurveTo(1.85,1.0,1.3,2.35,0,2.4);c.bezierCurveTo(-1.3,2.35,-1.85,1.0,-1.75,-.55);c.closePath();fill(c,dk(pl.skin,.12));
+  c.beginPath();c.moveTo(-1.75,-.55);c.quadraticCurveTo(0,-.95,1.75,-.55);c.lineTo(1.7,.05);c.lineTo(-1.7,.05);c.closePath();c.fillStyle='rgba(10,8,14,.5)';c.fill();
+  if(T.eye){c.fillStyle='#14141a';[-.62,.62].forEach(q=>{c.beginPath();c.ellipse(q,.38,.24,.3,0,0,7);c.fill()})}
+  const m=()=>{c.beginPath();c.moveTo(-1.8,.0);c.bezierCurveTo(-1.95,1.6,-1.2,2.55,0,2.6);c.bezierCurveTo(1.2,2.55,1.95,1.6,1.8,0);c.moveTo(-1.75,1.1);c.lineTo(1.75,1.1);c.moveTo(0,1.1);c.lineTo(0,2.5)};c.lineCap='round';m();c.lineWidth=T.mask+.34;c.strokeStyle=dk(pl.m,.72);c.stroke();m();c.lineWidth=T.mask*.9;c.strokeStyle=pl.m;c.stroke()}
+ if(back){c.beginPath();c.moveTo(-1.75,2.2);c.quadraticCurveTo(0,2.75,1.75,2.2);c.lineWidth=.55;c.lineCap='round';c.strokeStyle=dk(pl.H,.45);c.stroke()}c.restore()}
+/* the man seen from behind: his own poses. Hands and forearms are on the far side of him, the seat and calves are nearest, a lifted foot shows its sole, and a crouch puts the head beyond the shoulders */
+function backSolve(kind,ph){const G=fgFrontSolve(kind,ph),P=(x,y)=>({x,y});
+ if(kind==='ready')Object.assign(G,{knee:[P(-2.6,-3.6),P(2.6,-3.6)],hip:[P(-1.45,-6.3),P(1.45,-6.3)],wY:-6.9,wW:4.1,shY:-10.0,head:P(0,-11.5),seat:1.25,elb:[P(-3.9,-7.4),P(3.9,-7.4)],hand:[P(-2.7,-5.6),P(2.7,-5.6)]});
+ else if(kind==='p3')Object.assign(G,{ank:[P(-2.5,-.9),P(2.5,-.9)],knee:[P(-2.8,-3.5),P(2.8,-3.5)],hip:[P(-1.55,-6.0),P(1.55,-6.0)],wY:-6.9,wW:4.3,shY:-8.7,shW:6.7,head:P(0,-9.1),seat:1.5,elb:[P(-1.5,-4.2),P(3.6,-6.2)],hand:[P(-.35,-1.3),P(2.6,-5.0)]});
+ else if(kind==='run'){[0,1].forEach(i=>{const l=G.lift[i],s=i?1:-1,b=G.hip[i].y;if(l>.05){G.knee[i]=P(s*1.4,b+3.6-.3*l);G.ank[i]=P(s*1.25,b+7.1-3.9*l)}});G.seat=1.05}
+ else G.seat=1;
+ return G}
+function backDraw(c,G,pl){c.save();const W=T.leg,A=T.arm,ww=G.wW/2,hw=G.shW/2*T.pads,wy=G.wY,sy=G.shY,my=(wy+sy)/2,low=G.kind==='ready'||G.kind==='p3';
+ const SP=i=>({x:(i?1:-1)*(hw-1.0),y:sy+.85});
+ [0,1].forEach(i=>{const e=G.elb[i],w=G.hand[i];limb(c,e,w,A*1.2,A*.95,dk(pl.skin,.12),1);limb(c,F(e,w,.95),F(e,w,1.12),T.hand,T.hand,dk(pl.g,.1),1)});
+ if(low)frontHead(c,G,pl,true);
+ const leg=i=>{const an=G.ank[i],k=G.knee[i],h=G.hip[i],s=i?1:-1,up=G.lift?G.lift[i]:0,below=F(k,an,.16);
+  limbP(c,h,k,W*1.8,W*1.42);fill(c,pl.P,1);light(c,[h.x,h.y-1],[k.x,k.y+1.4],.8);
+  limb(c,F(k,an,.1),an,W*1.46,W*.98,pl.S,1);if(up<.5)band(c,k,an,.5,.62,W*1.24,pl.c);
+  limb(c,k,below,W*1.42,W*1.38,pl.P);
+  c.beginPath();c.moveTo(h.x+s*W*.72,h.y+.4);c.lineTo(k.x+s*W*.58,k.y);c.lineTo(below.x+s*W*.54,below.y);c.lineWidth=T.pstripe*.8;c.lineCap='butt';c.strokeStyle=pl.q;c.stroke();
+  const sole=lum(pl.b)>.5?dk(pl.b,.45):'#7d8492';
+  if(up>.35){const r=.7+.75*up;c.beginPath();c.ellipse(an.x,an.y+.25,1.0,r,0,0,7);fill(c,pl.b,1);c.beginPath();c.ellipse(an.x,an.y+.25,.62,r*.68,0,0,7);c.fillStyle=sole;c.fill()}
+  else{smooth(c,[[an.x-.85,an.y-.75],[an.x+.85,an.y-.75],[an.x+1.0,an.y+.3],[an.x+.85,an.y+.76],[an.x-.85,an.y+.76],[an.x-1.0,an.y+.3]]);fill(c,pl.b,1);c.fillStyle=sole;c.fillRect(an.x-.72,an.y+.5,1.44,.24)}};
+ (G.lift&&G.lift[0]>G.lift[1]?[1,0]:[0,1]).forEach(leg);
+ const q=G.seat,hy=G.hip[0].y,sw=ww+.15+.35*(q-1);
+ smooth(c,[[-ww,wy-.35],[ww,wy-.35],[sw+.35,hy+.1],[sw-.1,hy+1.35*q],[.75,hy+1.45*q],[0,hy+1.0*q],[-.75,hy+1.45*q],[-sw+.1,hy+1.35*q],[-sw-.35,hy+.1]]);fill(c,pl.P,1);light(c,[0,wy-.4],[0,hy+1.7*q],.9);
+ c.beginPath();c.moveTo(0,wy+.5);c.lineTo(0,hy+.95*q);c.lineWidth=.28;c.lineCap='round';c.strokeStyle=dk(pl.P,.38);c.stroke();
+ if(!low&&G.neck)limb(c,{x:0,y:sy+.2},{x:0,y:G.head.y+1.4},1.9,1.8,dk(pl.skin,.3),1);
+ const body=()=>smooth(c,[[-ww-.1,wy+.45],[ww+.1,wy+.45],[ww+.35,my+.3],[hw-.45,sy+1.3],[hw-.3,sy+.2],[1.7,sy-.6],[-1.7,sy-.6],[-hw+.3,sy+.2],[-hw+.45,sy+1.3],[-ww-.35,my+.3]]);
+ body();fill(c,pl.J,1);c.save();body();c.clip();body();light(c,[0,sy-.6],[0,wy+.6],1.1);c.beginPath();c.moveTo(-4,wy+.12);c.lineTo(4,wy+.12);c.lineWidth=T.belt;c.strokeStyle=pl.t;c.stroke();c.restore();
+ /* sleeves: an arm reaching under him (the 3-point hand) keeps only its shoulder cap in sight */
+ [0,1].forEach(i=>{const s=SP(i),e=Math.abs(G.elb[i].x)<3?{x:s.x*1.12,y:s.y+1.7}:G.elb[i],in_=e!==G.elb[i];limb(c,s,F(s,e,.86),A*1.95,A*(in_?1.6:1.4),pl.sl,1);light(c,[s.x,s.y-1.4],[e.x,e.y+.8],1);if(!in_)band(c,s,e,.74,1.02,A*1.4,pl.t)});
+ poly(c,[[-1.2,sy-.45],[1.2,sy-.45],[1.0,sy+.1],[-1.0,sy+.1]]);c.fillStyle=pl.t;c.fill();
+ const top=sy+(low?.45:.75),hh=Math.min(2.5,wy-.35-top);if(hh>.5){const bw=T.num*1.5;c.fillStyle=pl.n;c.fillRect(-bw*1.35,top,bw,hh);c.fillRect(bw*.35,top,bw,hh)}
+ if(!low)frontHead(c,G,pl,true);
+ c.restore()}
+/* ---- one bitmap: the figure, a dark ink line round the whole man, and the COLOR HELP ring ---- */
+const CV=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function bitmap(w,h,k,fx,ax,ay,paint){
+ const out=CV(w,h),o=out.getContext('2d');if(!o)return out;
+ const s=CV(w,h),x=s.getContext('2d');x.setTransform(fx*k,0,0,k,ax,ay);paint(x);
+ halo(o,s,w,h,Math.max(.75,k*T.line),T.ink);o.drawImage(s,0,0);return out}
+function halo(o,s,w,h,r,col){const t=CV(w,h),x=t.getContext('2d');x.drawImage(s,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,w,h);for(let i=0;i<12;i++)o.drawImage(t,Math.cos(i*PI/6)*r,Math.sin(i*PI/6)*r)}
+function ringAt(c,S){c.save();c.translate(S.tx+S.head.x,S.ty+S.head.y);c.rotate(S.tilt);c.scale(T.head,T.head);c.beginPath();c.ellipse(-.1,-.1,3.75,3.55,0,0,7);c.lineWidth=.8;c.strokeStyle='#ffffff';c.stroke();c.restore()}
+function figMake(u,skin,pose,ph,face,R,sc,mk){const k=R*(sc||SCALE),w=Math.ceil(FG_W*k),h=Math.ceil(FG_H*k),ax=face<0?w-FG_AX*k:FG_AX*k,ay=FG_AY*k,pl=fgPal(u,skin),S=fgSolve(pose,ph);
+ const c=bitmap(w,h,k,face<0?-1:1,ax,ay,x=>fgDraw(x,S,pl));
+ if(mk){const x=c.getContext('2d');x.setTransform(face<0?-k:k,0,0,k,ax,ay);ringAt(x,S)}
+ return{c,ax,ay}}
+function figFMake(u,skin,pose,ph,back,ppu){const w=Math.ceil(FRB.W*ppu),h=Math.ceil(FRB.H*ppu),pl=fgPal(u,skin),ax=FRB.AX*ppu,ay=FRB.AY*ppu;return{c:bitmap(w,h,ppu,1,ax,ay,x=>{x.translate(0,-Math.max(.35,1.15/ppu));if(ppu<3){const f=1-.06*(3-ppu);x.scale(f,f)}fgFrontDraw(x,fgFrontSolve(pose,ph),pl,null,back)}),ax,ay}}
 /* v5.59: the pose leans drawP used (fs = -1 when the field is flipped, dir = the way he goes over); identical numbers */
 function lean(kind,t,dir,fs){let ang=0,ox=0;
  if(kind==='fall'){const u=Math.min(1,t/.35),k=u*u*(3-2*u);ang=fs*dir*k*1.52;ox=fs*dir*k*3}
@@ -3520,7 +3611,7 @@ function lean(kind,t,dir,fs){let ang=0,ox=0;
  return{ang,ox}}
 const jump=t=>Math.sin(Math.PI*Math.min(1,t/.5))*9;   /* the interceptor's jump (t = s since the pick, up to .55) */
 /* one figure with its ground shadow, at device pixels: x,y = his feet in game units on this canvas, R = device px per game unit */
-function player(ctx,x,y,R,o){const b=o.b,ang=o.ang||0,ox=o.ox||0,k=R*SPR_SCALE,dx=(x+ox)*R,dy=y*R;
+function player(ctx,x,y,R,o){const b=o.b,ang=o.ang||0,ox=o.ox||0,k=R*SCALE,dx=(x+ox)*R,dy=y*R;
  ctx.setTransform(1,0,0,1,0,0);
  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse((x+ox*.6)*R,(y+FGSH[2])*R,FGSH[0]*(1+.7*Math.abs(ang))*R,FGSH[1]*R,0,0,7);ctx.fill();
  if(o.alpha!=null)ctx.globalAlpha=o.alpha;
@@ -3535,7 +3626,8 @@ function ball(ctx,x,y,z){
  ctx.fillStyle='#8a4b1f';ctx.beginPath();ctx.ellipse(x,yy,3.4,2.2,-.2,0,7);ctx.fill();
  ctx.strokeStyle='#5a2d10';ctx.lineWidth=.5;ctx.stroke();
  ctx.strokeStyle='#fff';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(x-1.2,yy-.1);ctx.lineTo(x+1.2,yy-.1);ctx.stroke()}
-return{version:1,SCALE:SPR_SCALE,SK,hx6,shK,FG_W,FG_H,FG_AX,FG_AY,FG_OL,FGSH,FRB,poses:FG_POSES,solve:fgSolve,pal:fgPal,draw:fgDraw,make:figMake,frontSolve:fgFrontSolve,frontDraw:fgFrontDraw,frontMake:figFMake,lean,jump,player,ball}
+
+return{version:2,SCALE,SK,hx6,shK,FG_W,FG_H,FG_AX,FG_AY,FG_OL,FGSH,FRB,poses:POSES,solve:fgSolve,pal:fgPal,draw:fgDraw,make:figMake,frontSolve:fgFrontSolve,frontDraw:fgFrontDraw,frontMake:figFMake,lean,jump,player,ball}
 })();
 if(typeof window!=='undefined')window.PPSPR=PPSPR;
 
@@ -4495,7 +4587,7 @@ function roDesigner(pl,DX){try{if(!roOn())return;const r=readOrder(pl);if(!r)ret
    D. CHECK (ors UI: the CHECK button by PLAY, key A): FLIP, RUN (DIVE this down; tap the gap), HOT (the HOT conversion now, again to undo), BACK. This down only. Not online.
    Every draw from G.rs happens only when an option route reads a disguised snap, so with the flags off and no option routes the game is the old one. ----- */
 let SIT_ON=true,OPT_ON=true,HOT_AUTO=true;
-const SIT_MAXY=2,SIT_DRIFT=1,SIT_RE=.3,SIT_DIG=3.5,OPT_PLANT=.25,OPT_MAXY=4,OPT_MISREAD=.2,OPT_CUSH=3,HOT_SLANT=3,HOT_SIT=4,HOT_FLAT=2,HOT_TIP='BLITZ! Your HOT receiver broke off: throw it now.';
+const SIT_MAXY=2,SIT_DRIFT=1,SIT_RE=.3,SIT_DIG=3.5,OPT_PLANT=.25,OPT_MAXY=4,OPT_MISREAD=.2,OPT_CUSH=3,HOT_SLANT=3,HOT_SIT=4,HOT_FLAT=2,HOT_TIP=()=>tx('tip.hot');
 const orsMan=r=>(G.cover||[]).find(c=>c[1]===r);
 /* the room at a spot: the distance to the nearest zone (or deep) defender, 0.5 s ahead */
 function holeScore(x,y){let b=99;for(const z of G.zone||[]){const d=z[0];const px=d.x+(d.vx||0)*.5,py=d.y+(d.vy||0)*.5;b=Math.min(b,Math.hypot(px-x,py-y))}return b}
@@ -4585,7 +4677,7 @@ function ckDraw(){try{const b=document.getElementById('bChk'),m=document.getElem
  const op=on&&!!G.ckOpen;ctlWant('ckm',op);m.classList.toggle('l',CBS==='l');m.classList.toggle('r',CBS!=='l');
  if(op){const sw=ckSwapNext(),swl=sw?'SWAP TO <span class="ckn">'+hmEsc(plTitle(sw.name))+'</span>':'';const h=[['flip','FLIP',G.ckFlip],['run','RUN',G.ckRun],['hot','HOT',G.ckHot]].map(([k,t,a])=>`<button type="button" class="btn ${a?'':'alt'}" data-ck="${k}" aria-pressed="${!!a}">${t}</button>`).join('')+((()=>{try{return styShows('motion')&&typeof motCan==='function'&&motCan()}catch(x){return false}})()?`<button type="button" class="btn alt" data-ck="motion">MOTION</button>`:'')+(sw?`<button type="button" class="btn nock ${G.ckSw>=0?'':'alt'} ckp" data-ck="swap" aria-pressed="${G.ckSw>=0}">${swl}</button>`:'');   /* v4.39 (owner: "the back button becomes a toggle for the other plays. call it something else"): BACK is SWAP: each tap goes to the next of the other two suggested plays, then back to your call; it names the play the next tap gives */if(m._h!==h){m.innerHTML=h;m._h=h}}else m._h=''}catch(e){}}   /* v4.28: rewrite only when it changes (it ran every frame, so a tap's press and release landed on different buttons and nothing happened) */
 /* the orange tip line after a HOT conversion (CASUAL, once) */
-function orsDraw(){try{if(!G||!G.hotMsg)return;const t=(performance.now()-G.hotMsg)/1000;if(t>3){G.hotMsg=0;return}txt((G.tipTxt||HOT_TIP).toUpperCase(),W/2,FT+40,7,'#ff8a3d','center')}catch(e){}}
+function orsDraw(){try{if(!G||!G.hotMsg)return;const t=(performance.now()-G.hotMsg)/1000;if(t>3){G.hotMsg=0;return}txt((G.tipTxt||HOT_TIP()).toUpperCase(),W/2,FT+40,7,'#ff8a3d','center')}catch(e){}}
 try{document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#bChk')){if(ckCan()){G.ckOpen=!G.ckOpen;ckDraw()}return}const c=t.closest('[data-ck]');if(c&&c.dataset.ck==='motion'){G.ckOpen=false;ckDraw();try{INP.motion()}catch(x){}try{updCtl()}catch(x){}return}   /* v4.59 (#137): MOTION is a choice inside CHECK */
  if(c){ckDo(c.dataset.ck);if(c.dataset.ck==='back')G.ckOpen=false;ckDraw();try{updCtl()}catch(x){}}});
  document.addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&(t.closest('#bChk')||t.closest('#ckm')))e.stopPropagation()},true);
@@ -5076,7 +5168,7 @@ function dfCard(){
    Neither draws from G.rs, so with ROB_ON=[] and ROT_TRIPS=0 the game is the v4.09 game. Not online (both phones skip it), not in the guided drive. ----- */
 let ROB_ON=['lurk','c3','2mrat'],ROT_TRIPS=5;
 const ROB_T=.35,ROB_R=12,ROB_LEAD=.4,ROB_IN=1.5,ROB_BT=[.8,1.45,2.05],ROT_IN=4;
-const ROB_TIP='A robber sat on your first read. Look to #2.',ROT_TIP='The safety rotated to your trips. The backside is open.';
+const ROB_TIP=()=>tx('tip.robber'),ROT_TIP=()=>tx('tip.rotate');
 const robOff=()=>!G||G.tut||(typeof OL!=='undefined'&&OL.on);
 /* the side of the trips: -1 / 1, or 0 (D = the real scheme) */
 function rotSide(D){try{if(!(ROT_TRIPS>0)||robOff()||!G.recs||!D||!D.p||G.los>=90)return 0;
@@ -5109,7 +5201,7 @@ function robNote(e,kind,x){try{const p=G.play;if(!p||p.type!=='pass'||!p.land)re
  if(G.rot&&tg){const by=20+BD(),sd=Math.sign((tg.y0!=null?tg.y0:tg.y)-by)||0;
   if(sd===-G.rot&&cm&&yd>=15)e.rt='o';else if(sd===G.rot&&(pk||kind==='incomplete'||(cm&&yd<=2)))e.rt='i'}}catch(e){}}
 /* CASUAL: a one-time tip on ors.js's tip line */
-function robTip(k){try{if(G.dfo||!styShows('firstTips'))return;const key='pixelPigskin.'+k+'tip';if(lsGet(key)==='1')return;lsSet(key,'1');G.tipTxt=k==='rob'?ROB_TIP:ROT_TIP;G.hotMsg=performance.now()}catch(e){}}
+function robTip(k){try{if(G.dfo||!styShows('firstTips'))return;const key='pixelPigskin.'+k+'tip';if(lsGet(key)==='1')return;lsSet(key,'1');G.tipTxt=k==='rob'?ROB_TIP():ROT_TIP();G.hotMsg=performance.now()}catch(e){}}
 
 /* ===== tl.js ===== */
 /* ----- v4.11 (Gameplay job #52) BLITZ TELLS (and bluffs) + the 2ND-HALF PLAN (owner, Dec 12; claude/pixel-pigskin-prompt-tells-halftime.md). Logic only: no drawing, no page, no storage
@@ -5127,7 +5219,7 @@ function robTip(k){try{if(G.dfo||!styShows('firstTips'))return;const key='pixelP
 let TELL_ON=true,HT_ON=true;
 const TELL_P=[.85,.78,.70,.62,.55,.50,.45,.42,.38,.35],BLUFF_P=[.05,.075,.10,.125,.15,.175,.20,.217,.233,.25],TELL_CLUE=.75,TELL_LB=1.5,TELL_DB=3,TELL_SDN=4;
 const HT_CAP=.10,HT_DEEP=1.2,HT_MIN=3,HT_YD=30,HT_DYD=40;
-const TELL_TIP="They're sending extra rushers! A quick throw or a screen works well.";   /* v4.57 (#135): CASUAL words (CASUAL has no CHECK) */
+const TELL_TIP=()=>tx('tip.blitz');   /* v4.57 (#135): CASUAL words (CASUAL has no CHECK) */
 const tlOff=()=>!TELL_ON||!G||G.dfo||G.tut||G.online||(typeof OL!=='undefined'&&OL.on)||!G.recs;
 /* the real scheme's walk-up candidates: LB / DB players who rush (or green-dog) */
 const tlRushers=D=>(D.p||[]).map((s,i)=>({s,i})).filter(o=>o.s.r!=='DL'&&(!o.s.as||o.s.as.gd!=null)).map(o=>o.i);
@@ -5148,7 +5240,7 @@ function tlAlign(D,all,l,bd){const T=G.tl;G.tlD=null;if(!T||T.def!==G.def||tlOff
  if(!d||!put(d,Math.min(d.x,x),y))return;G.tlD=d;
  if(T.clue){let s=null,b=99;for(const j of chDeep(D)){const e=all[j];if(!e||e===d)continue;const k=Math.abs(e.y-by);if(k<b){b=k;s=e}}if(s)put(s,Math.max(l+5,s.x-TELL_SDN),s.y)}
  tlTip()}
-function tlTip(){try{if(!styShows('firstTips')||lsGet('pixelPigskin.telltip')==='1')return;lsSet('pixelPigskin.telltip','1');G.tipTxt=TELL_TIP;G.hotMsg=performance.now()}catch(e){}}
+function tlTip(){try{if(!styShows('firstTips')||lsGet('pixelPigskin.telltip')==='1')return;lsSet('pixelPigskin.telltip','1');G.tipTxt=TELL_TIP();G.hotMsg=performance.now()}catch(e){}}
 /* cn.js cnEnd: the coach's note flags (e.tl: 'o' = you read a real blitz and gained 8+, 'i' = a real tell you didn't answer ended in a sack or a pick,
    'b' = you checked against a bluff and lost yards), plus the area (e.ar) and the half (e.h) for the halftime plan */
 function tlNote(e,kind,x){try{const p=G.play;if(!p)return;e.h=G.half?2:1;const yd=kind==='td'?100-e.los:(+x||e.los)-e.los,pk=kind==='int'||kind==='pick6';
@@ -5178,7 +5270,7 @@ function htPlan(){try{G.htP=null;G.htA=null;G.htFact=null;if(!HT_ON||!G||G.dfo||
    style's card weights, 30% the normal pick. In BASIC the card plays its versions as always (dfVar); in ADVANCED a card's weight is shared evenly among its schemes.
    Disguise x dis (dDisg), cheats x ch (chPick), and RUN-STOPPER's cheats are half LB CROWD. PERSONALITY=false: no draws, the old game. ----- */
 let PERSONALITY=true;
-const DS_MIX=.7,DS_TIP='Every team defends its own way. Check the scouting line.';
+const DS_MIX=.7,DS_TIP=()=>tx('tip.scout');
 const DS_BAL={c2:.12,c3:.14,c4:.10,c1:.12,c2m:.08,fz:.08,b1:.08,c0:.06,drop8:.06,under:.08,c6:.08};
 const DS_STY={
  blitz:{name:'BLITZ-HAPPY',w:{c0:.20,b1:.20,fz:.30,drop8:.15,c2m:.15},dis:1,ch:1.3,plays:['screens','DBL WING DEEP','COMEBACKS','LEVELS'],kind:'screens and quick throws',
@@ -5261,7 +5353,7 @@ function dmStep(d,r,p,dt){if(!DM_ON||!r||!DM_T.has(r.route))return false;const S
    A CHECK > SWAP after the motion keeps it: alignDef calls motReapply(), which puts the motion man and the defenders who moved back on their motion spots.
    Events: MOTION {i,y0,ty} when he starts, MOTION_SET {i} when he sets, TIP {k:'motion',text} each tap (the screen decides CASUAL / once). G.mot is the state (Build: dotted path, CHECK *). */
 const MOT_ON=true,MOT_BACK=true,MOT_OUT=.8,MOT_T=1.6,MOT_DY=3,MOT_BUMP=1.5,MOT_GAP=1.5,MOT_NUM=7,MOT_BLUFF0=.05,MOT_BLUFF1=.25;   /* v4.51 (Bots #123): 3 yd (was 7): a 7 yd move broke the next play's spacing; 3 yd keeps the tell */
-const MOT_TIP="MOTION: if a defender follows him, it's man. If they shift, it's zone. Then CHECK > SWAP.";
+const MOT_TIP=()=>tx('tip.motion');
 const M_TY=(ty,s,o)=>ty+s*o;
 const motBluffP=()=>MOT_BLUFF0+(MOT_BLUFF1-MOT_BLUFF0)*(clamp(DIFF(),1,10)-1)/9;
 function motCan(){try{return !!(MOT_ON&&G&&G.mode==='presnap'&&G.poss==='me'&&!G.dfo&&!G.online&&!OL.on&&!G.pat&&!G.fake&&!G.mot&&(callPlay()||G.cpt)&&motWho()>=0)}catch(e){return false}}
@@ -5294,7 +5386,7 @@ function motTap(){if(!motCan())return false;
  else if(!bl||!near(null,true)){for(const z of J.zone){const d=z[0];if(z[1].dep>=15||G.dl.includes(d))continue;if(Math.abs(d.y-ty)<8)bump(d)}shown='zone'}
  else{const d=near(null,true);follow(d);const z=d&&J.zone.find(q=>q[0]===d);if(z)keepZ={k:di(d),z:Object.assign({},z[1])};shown='man'}
  G.mot={i,y0,ty,x:r.x,t:0,done:false,honest:hon,bluff:bl,shown,swap,keepZ,mv:mv.map(([k,x1,y1,fo])=>({k,x0:G.defs[k].x,y0:G.defs[k].y,x1,y1,f:!!fo}))};
- engEmit('MOTION',{i,y0,ty});engEmit('TIP',{k:'motion',text:MOT_TIP});
+ engEmit('MOTION',{i,y0,ty});engEmit('TIP',{k:'motion',text:MOT_TIP()});
  return true}
 /* one pre-snap frame of the motion (eng.js gameStep) */
 /* v4.55 there and back (MOT_BACK): out over MOT_OUT (the tells happen here), back to his own spot by MOT_T. A defender who follows him (man, or the zone bluff)
@@ -5759,6 +5851,130 @@ peAdd({id:'new',
   stick:(x,y)=>{if(PEN.cl)return false;PEN.acts.push({t:'QBMOVE',x:+x||0,y:+y||0},{t:'STEER',x:+x||0,y:+y||0});return true},
   pump:i=>{if(PEN.cl)return false;PEN.acts.push({t:'PUMP',target:penRi(i|0)});return true},
   pack:o=>{if(PEN.cl||!o||typeof o.t!=='string')return false;PEN.acts.push(o);return true}}});
+
+/* v5.77 (#457) FIELD GOALS AND EXTRA POINTS ON STADIUM (pack 28+). On STADIUM a field goal or an extra point is a pack play: the kick screen opens as before
+   (G.mode 'kickaim', G.ka, the kick formation), with G.ka.pen = 1 and PEN.p = the pack's kick play (state.kick, phase pre). The pack's drag (PPNEW.touch), pad
+   (PPNEW.kickInput) and KICKS AUTO send their actions through INP.pack / PEN.acts; INP.kick(dx, dy) (the old pull: the bots, tests) is turned into the pack's KICK
+   (power dy / 140, aim -dx / 100, as kickFire reads them). Each frame penKickStep steps the play; when it is over, penKickEnd books it exactly as kickFire does (the
+   made / tried count, the LAST PLAY label, 5 s off the clock for a field goal) and hands it to updateKick, so the points, the next spot, the banners and the recap are
+   PIXEL's own. Packs before 28 have no kick play: their kicks stay PIXEL's. The SAFE / BLOCK call is drawn as PIXEL draws it (the same dice) and sent as kick.call; kBlockChance's number rides as kick.blockP. A pack that refuses
+   the kick or breaks mid-kick: that kick is PIXEL's (PEN.fb, PEN.why). A fake field goal, PIXEL games and every other kick are unchanged. */
+const penKickOk=t=>{try{if(!penOn()||(t!=='fg'&&t!=='xp')||G.fake)return false;const P=penPack();return!!(P&&P.check&&(+P.pack||0)>=28)}catch(e){return false}};   /* packs before 28 have no kick play */
+{const s0=startKickAim;startKickAim=function(type){if(!penKickOk(type))return s0.apply(this,arguments);
+ const dist=type==='xp'?33:fgDist(),wind=(G.wind&&!OL.on&&!G.online)?G.wind.c+Math.round(grnd(-1,1)*2)/2:Math.round(grnd(-6,6)*2)/2,al=windAl();
+ const bp=kBlockChance(type,dist),kd=grn()<bp?'BLOCK':'SAFE';
+ kickFormation(type==='xp'?110-dist+7:G.los,kd==='BLOCK');
+ let p=null,no='?';try{const su=peSetup('pass');su.kick={type,wind:{c:G.wind?G.wind.c:wind,a:al},call:kd,blockP:bp,k:{acc:RO().k.acc,rng:RO().k.rng}};if(type==='xp')su.spot.los=85;
+  const r=penPlay(su);p=r.p||null;no=r.no||'?'}catch(e){no='pack error: '+e.message}
+ G.ka={type,dist,wind,al,kd,rt:0,maxR:40+RO().k.rng*3.5+al};G.mode='kickaim';ctrl.kaim=null;
+ if(p){G.ka.pen=1;PEN.p=p;PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.c0=G.clock;PEN.sig='';PEN.hots=null}else{PEN.fb=(PEN.fb|0)+1;PEN.why[no]=(PEN.why[no]|0)+1}
+ updCtl();if(kicksAuto()&&!(G.tut&&TUT.on)){if(p)PEN.acts.push({t:'KICK',auto:1});else autoKick()}}}
+{const k0=kickFire;kickFire=function(dx,dy){const a=G&&G.ka;if(a&&a.pen&&G.mode==='kickaim'){if(a.type==='puntret'||a.type==='koret')PEN.acts.push({t:'SNAP'},{t:'AUTO'});else PEN.acts.push({t:'KICK',power:clamp(dy/140,.05,1),aim:clamp(-dx/100,-1,1)});return}return k0.apply(this,arguments)}}
+function penKickStep(dt){const a=G.ka;if(!PEN.p){a.pen=0;return}const acts=PEN.acts;PEN.acts=[];let ev=null;
+ try{ev=PEN.p.step(dt,acts)}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:PEN.p.setup||null,t:PEN.el};PEN.p=null;a.pen=0;penKickPixel();return}
+ if(ev&&ev.length&&typeof n3Ev==='function')n3Ev(ev);PEN.el+=dt;
+ if(!PEN.p.done())return;penFilmKeep();let r=null;try{r=PEN.p.result()}catch(e){PEN.err=(PEN.err|0)+1}PEN.p=null;
+ if(!r){a.pen=0;penKickPixel();return}if(a.type==='punt')penPuntEnd(r);else if(a.type==='puntret')penRetEnd(r);else if(a.type==='ko')penKoEnd(r);else if(a.type==='koret')penKoRetEnd(r);else penKickEnd(r)}
+/* the pack broke mid-kick: PIXEL kicks it with a fair pull (the bots' pull) */
+function penKickPixel(){const a=G.ka;if(!a)return;if(a.type==='punt'){G.ka=null;G.mode='presnap';PEN.fbK=1;doKick('punt');return}if(a.type==='puntret'){const x=a.next;G.ka=null;PEN.od=null;startMyDrive(x);return}if(a.type==='ko'){G.ka=null;G.mode='banner';PEN.ko0(25);return}if(a.type==='koret'){G.ka=null;G.mode='banner';PEN.myDrive(25);return}const pw=Math.min(1,a.dist/a.maxR*1.04),ao=-a.wind*a.dist*.014;kickFire(-ao*10,140*pw)}
+function penKickEnd(r){const a=G.ka;if(!a)return;const t=a.type,blk=!!r.blocked,ok=!!r.good&&!blk,sx=t==='xp'?110-a.dist:G.los-7;
+ G.st[t==='xp'?'xp':'fg'][1]++;if(ok)G.st[t==='xp'?'xp':'fg'][0]++;
+ G.rev={n:(t==='xp'?'EXTRA POINT':'FIELD GOAL')+({SAFE:'',BLOCK:' VS A BLOCK TRY',RUSH:' VS A RUSH'}[a.kd]||''),l:null};
+ G.kick=blk?{type:t,dist:a.dist,t:0,dur:.01,ok:false,blk:1,sx,fx:sx+2.5,fy:20}:{type:t,dist:a.dist,t:0,dur:.01,ok,sx,fx:110,fy:20,pen:r};
+ PEN.kick=r;G.ka=null;ctrl.kaim=null;G.mode='kick';if(t==='fg'){const fl=G.fgl==='half'?G.qLen*2:0;G.clock=Math.max(fl,G.clock-5);G.fgl=null}engEmit('KICK',{type:'fg'})}
+{const g0=gameStep;gameStep=function(dt){try{if(G&&G.mode==='kickaim'&&G.ka&&G.ka.pen)penKickStep(Math.min(.05,+dt||0))}catch(e){}return g0.apply(this,arguments)}}
+
+/* v5.77 (#459) PUNTS AND PUNT RETURNS ON STADIUM (pack 29+). MY PUNT: doKick('punt' | 'short') on STADIUM opens a pack punt (PUNT DEEP and SHORT are one punt there:
+   the drag's power decides) the same way as a field goal: G.mode 'kickaim', G.ka = {type: 'punt', pen: 1}, PEN.p = the punt play. At its end (penPuntEnd) the result's x
+   (where the ball is next, MY yards) gives them the ball at their own 100 - x; a return touchdown is theirs (6, their extra point simulated as after a pick six); 4 s off
+   the clock, as PIXEL's punt. THEIR PUNT: their simulated drive (simOpp / lg-drive's simOppDrv, unchanged) still decides THAT they punt and from where; when it ends in a
+   punt, startMyDrive does not place my ball at the simulator's spot: a pack PUNT RETURN is played from their punt line (their last play's spot, in my yards 100 - line),
+   and its x is my new spot (a touchback 20; a return touchdown is mine: scoreTD). No extra clock (the drive's time already has the punt). The bots' kick pull, INP.kick,
+   is the pack's SNAP + AUTO on a return (a return starts with a SNAP: the tap). KICKS AUTO: {t: 'KICK', auto: 1} on my punt, SNAP + {t: 'AUTO'} on theirs. A refused or broken punt or return is PIXEL's (my punt: doKick
+   as before; theirs: the simulator's spot). Online, PIXEL games and packs before 29: unchanged. */
+const penPuntOk=()=>{try{if(!penOn()||G.fake)return false;const P=penPack();return!!(P&&P.check&&(+P.pack||0)>=29)}catch(e){return false}};
+{const d0=doKick;doKick=function(type){if(!((type==='punt'||type==='short')&&!PEN.fbK&&penPuntOk()&&G&&G.mode==='presnap'&&!(OL.on&&OL.wd)))return(PEN.fbK=0,d0.apply(this,arguments));
+ hnKick();let p=null,no='?';const al=windAl(),R=40+RO().k.rng*3.5+al;
+ try{const su=peSetup('pass');su.kick={type:'punt',wind:{c:G.wind?G.wind.c:0,a:al}};const r=penPlay(su);p=r.p||null;no=r.no||'?'}catch(e){no='pack error: '+e.message}
+ if(!p){PEN.fb=(PEN.fb|0)+1;PEN.why[no]=(PEN.why[no]|0)+1;return d0.apply(this,arguments)}
+ G.ka={type:'punt',dist:R,wind:0,al,kd:'SAFE',rt:0,maxR:R,pen:1};G.mode='kickaim';ctrl.kaim=null;PEN.p=p;PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.c0=G.clock;PEN.sig='';PEN.hots=null;
+ updCtl();if(kicksAuto()&&!(G.tut&&TUT.on))PEN.acts.push({t:'KICK',auto:1})}}
+const PEN_PEND={RETURN:'PUNT RETURNED',RETURN_OOB:'PUNT RETURNED OUT OF BOUNDS',RETURN_TD:'PUNT RETURNED FOR A TOUCHDOWN',FAIR_CATCH:'FAIR CATCH',DOWNED:'PUNT DOWNED',OOB:'PUNT OUT OF BOUNDS',TOUCHBACK:'PUNT · TOUCHBACK',BLOCKED:'PUNT IS BLOCKED!',NO_KICK:'NO PUNT'};
+function penPuntRc(r){try{G.recap={kind:'punt',dist:Math.round(+r.gross||+r.net||0)};RC_SHOW=true}catch(e){G.recap=null}}
+function penPuntEnd(r){const a=G.ka;G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';G.clock=Math.max(0,G.clock-4);engEmit('KICK',{type:'punt'});penPuntRc(r);
+ const x=clamp(Math.round(+r.x||0),0,100);
+ if(r.td||x<=0){const xp=!G.ot&&grn()<oppXp(),pts=G.ot?6:xp?7:6;addSc('op',pts);engEmit('THEY_SCORE',{pts,how:'punt'});if(!G.ot&&G.clock>0)gsWrite({k:'me',x:25});
+  showBanner('PUNT RETURNED FOR A TOUCHDOWN','THEIR BALL CARRIER WENT ALL THE WAY\n'+(G.ot?'':xp?'EXTRA POINT IS GOOD':'EXTRA POINT MISSED'),2.4,()=>{if(G.ot){endGame();return}if(G.clock<=0){timeUp();return}startMyDrive(25)},'#ff6b6b');return}
+ const st=clamp(100-x,1,99),net=Math.round(+r.net||0);gsWrite({k:'opp',x:st});
+ showBanner(r.end==='BLOCKED'?PEN_PEND.BLOCKED:r.end==='TOUCHBACK'?PEN_PEND.TOUCHBACK:(PEN_PEND[r.end]||'PUNT')+(net>0&&r.end!=='TOUCHBACK'?' · NET '+net+' YDS':''),'OPPONENT BALL · OWN '+st,1.6,()=>oppPossession(st),r.end==='BLOCKED'?'#ff6b6b':undefined)}
+/* their drive: the simulators' result is kept (unchanged) so the punt can be handed over */
+{const a0=simOpp;simOpp=function(start){const s=a0.apply(this,arguments);try{PEN.od=s;PEN.odS=start}catch(e){}return s}}
+{const a1=simOppDrv;simOppDrv=function(start){const s=a1.apply(this,arguments);try{PEN.od=s;PEN.odS=start}catch(e){}return s}}
+function penPuntLine(s,start){try{if(s.drv&&s.pl&&s.pl.length){const L=s.pl[s.pl.length-1];if(L&&L.tg==='punt'||L&&+L.sp>0)return clamp(+L.sp,1,95)}return clamp(Math.min(start+(+s.yd||0),92),1,95)}catch(e){return null}}
+{const m0=startMyDrive;startMyDrive=function(x){const s=PEN.od,st=PEN.odS;PEN.od=null;
+ if(s&&(s.kind==='td'||s.kind==='fg')&&x===25&&penKoOk())return penKoRet(x,m0);   /* v5.80: after their score they kick off to me */
+ if(!s&&x===25&&!G.ot&&penKoOk())return penKoRet(x,m0);   /* v5.80: the 2nd half, after a pick six or a punt / kickoff return touchdown, a resume before their kickoff */
+ if(!(s&&s.kind==='pt'&&s.sub==='punt'&&penPuntOk()&&G&&!G.dfo&&!G.online))return m0.apply(this,arguments);
+ const line=penPuntLine(s,st);if(line==null)return m0.apply(this,arguments);
+ const L=clamp(100-line,5,99);let p=null,no='?';
+ try{G.rev=null;G.ro=0;newSeries(L);formation();G.poss='me';const su=peSetup('pass');su.spot.los=L;su.kick={type:'puntret',wind:{c:G.wind?G.wind.c:0,a:windAl(true)},k:oppK()};const r=penPlay(su);p=r.p||null;no=r.no||'?'}catch(e){no='pack error: '+e.message}
+ if(!p){PEN.fb=(PEN.fb|0)+1;PEN.why[no]=(PEN.why[no]|0)+1;return m0.apply(this,arguments)}
+ G.ka={type:'puntret',dist:0,wind:0,al:0,kd:'SAFE',rt:0,maxR:1,pen:1,next:x};G.mode='kickaim';ctrl.kaim=null;PEN.p=p;PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.c0=G.clock;PEN.sig='';PEN.hots=null;
+ updCtl();if(kicksAuto()&&!(G.tut&&TUT.on))PEN.acts.push({t:'SNAP'},{t:'AUTO'})}
+ PEN.myDrive=m0}
+function penRetEnd(r){const a=G.ka;G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';penPuntRc(r);const x=clamp(Math.round(+r.x||0),0,100);
+ if(r.td||x>=100){G.los=Math.min(99,G.los);scoreTD();return}
+ const n=clamp(x,1,99),ry=Math.round(+r.retYds||0);gsWrite({k:'me',x:n});
+ showBanner((PEN_PEND[r.end]||'PUNT')+(ry>0&&/RETURN/.test(r.end||'')?' '+ry+' YDS':''),'YOUR BALL · OWN '+n,1.2,()=>PEN.myDrive(n))}
+
+
+/* v5.80 (#465, #466) KICKOFFS AND KICKOFF RETURNS ON STADIUM (pack 30+). PIXEL shows no kickoff: every drive after one starts at the 25. On STADIUM a kickoff is a
+   pack play (the NFL's 2025-26 kickoff; drives then start at about the 30). MINE (kick: {type: 'ko'}): kickDeep (after my score, when I don't go onside), the 2nd half when
+   they receive, and the opening kick when they receive. THEIRS (kick: {type: 'koret'}, my man returns it): after their touchdown or field goal, the 2nd half when I
+   receive, the opening kick when I receive, after a pick six or a return touchdown. KICKS AUTO (the default): PPNEW.kickNow settles it at once, nothing to watch, one
+   result line (1 s); MANUAL: the kick screen as a punt (G.mode 'kickaim', G.ka.type 'ko' / 'koret', G.ka.pen = 1; a return starts with a tap, SNAP). The result's x is
+   where the ball is next in MY yards: their ball at 100 - x after mine, mine at x after theirs; a return touchdown scores (theirs: 6 + their extra point, as after a
+   pick six; mine: scoreTD). Kickoffs take no clock (secs 0). Unchanged: the onside choice (PIXEL's), after a safety (PIXEL's free kick from the 40), overtime (PIXEL's
+   25), online, PIXEL games and packs before 30. A refused or broken kickoff is PIXEL's (the 25). */
+const penKoOk=()=>{try{if(!penOn()||!G||G.ot||G.online||G.dfo||G.clock<=0||(G.tut&&TUT.on))return false;const P=penPack();return!!(P&&P.check&&(+P.pack||0)>=30)}catch(e){return false}};
+const PEN_KOEND={RETURN:'RETURNED',RETURN_OOB:'RETURNED OUT OF BOUNDS',RETURN_TD:'RETURNED FOR A TOUCHDOWN',TOUCHBACK:'TOUCHBACK',OOB:'OUT OF BOUNDS',SHORT:'SHORT OF THE 20'};
+function penKoSu(t){const su=peSetup('pass');su.kick=t==='ko'?{type:'ko',wind:{c:G.wind?G.wind.c:0,a:windAl()}}:{type:'koret',wind:{c:G.wind?G.wind.c:0,a:windAl(true)},k:oppK()};return su}
+/* settle (AUTO: kickNow) or open the kick screen (MANUAL); false = PIXEL's */
+function penKoGo(t,next){let su=null;try{su=penKoSu(t)}catch(e){PEN.fb=(PEN.fb|0)+1;PEN.why['ko setup: '+e.message]=1;return false}
+ const P=penPack(),auto=kicksAuto()&&typeof P.kickNow==='function';
+ if(auto){let k=null;try{k=P.kickNow(su)}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:su,t:0};return false}
+  if(!k||k.supported===false||!k.result){PEN.fb=(PEN.fb|0)+1;const w=k&&k.reason||'?';PEN.why[w]=(PEN.why[w]|0)+1;return false}
+  try{PEN.p={film:k.film};penFilmKeep()}catch(e){}PEN.p=null;G.ka={type:t,pen:0,next};
+  if(t==='ko')penKoEnd(k.result);else penKoRetEnd(k.result);return true}
+ let p=null,no='?';try{const r=penPlay(su);p=r.p||null;no=r.no||'?'}catch(e){no='pack error: '+e.message}
+ if(!p){PEN.fb=(PEN.fb|0)+1;PEN.why[no]=(PEN.why[no]|0)+1;return false}
+ G.ka={type:t,dist:0,wind:0,al:0,kd:'SAFE',rt:0,maxR:1,pen:1,next};G.mode='kickaim';ctrl.kaim=null;PEN.p=p;PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.c0=G.clock;PEN.sig='';PEN.hots=null;
+ updCtl();return true}
+/* MY kickoff: oppPossession(25) when a kickoff is due */
+{const o0=oppPossession;PEN.ko0=o0;oppPossession=function(start){
+ const open=G&&!G.pko&&!G.half&&G.clock===G.qLen*4&&G.ost&&G.ost.dr===0&&G.me===0&&G.op===0;
+ const due=PEN.koDue||open;PEN.koDue=0;if(G)G.pko=1;
+ if(!(due&&start===25&&penKoOk()))return o0.apply(this,arguments);
+ G.rev=null;G.poss='opp';G.mode='banner';if(!penKoGo('ko',25))return o0.apply(this,arguments)}}
+{const k0=kickDeep;kickDeep=function(){PEN.koDue=1;return k0.apply(this,arguments)}}
+{const h0=secondHalf;secondHalf=function(){PEN.koDue=G&&G.first==='me'?1:0;PEN.od=null;return h0.apply(this,arguments)}}
+/* THEIR kickoff to me (startMyDrive above sends it here) */
+function penKoRet(x,m0){PEN.myDrive=m0;G.rev=null;G.ro=0;newSeries(25);formation();G.poss='me';G.mode='banner';
+ if(!penKoGo('koret',25))return m0(x);
+ if(G.ka&&G.ka.pen&&kicksAuto()&&!(G.tut&&TUT.on))PEN.acts.push({t:'SNAP'},{t:'AUTO'})}
+/* the opening kick when I receive: PIXEL goes straight to the snap at the 25 */
+{const p0=setPresnap;setPresnap=function(){if(G&&!G.pko&&G.first==='me'&&!G.half&&!G.ot&&G.clock===G.qLen*4&&G.me===0&&G.op===0&&G.ost&&G.ost.dr===0&&G.los===25&&G.down===1&&penKoOk()){G.pko=1;PEN.od=null;return startMyDrive(25)}if(G)G.pko=1;return p0.apply(this,arguments)}}
+function penKoLine(r,mine){const e=PEN_KOEND[r.end]||'KICKOFF',ry=Math.round(+r.retYds||0);return'KICKOFF · '+e+(ry>0&&/^RETURN/.test(r.end||'')&&r.end!=='RETURN_TD'?' '+ry+' YDS':'')}
+function penKoEnd(r){G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';engEmit('KICK',{type:'ko'});const x=clamp(Math.round(+r.x||0),0,100);
+ if(r.td||x<=0){const xp=grn()<oppXp(),pts=xp?7:6;addSc('op',pts);engEmit('THEY_SCORE',{pts,how:'kickoff'});if(G.clock>0)gsWrite({k:'me',x:25});
+  showBanner('KICKOFF RETURNED FOR A TOUCHDOWN','THEIR RETURNER WENT ALL THE WAY\n'+(xp?'EXTRA POINT IS GOOD':'EXTRA POINT MISSED'),2.4,()=>{if(G.clock<=0){timeUp();return}PEN.od=null;startMyDrive(25)},'#ff6b6b');return}
+ const st=clamp(100-x,1,99);gsWrite({k:'opp',x:st});
+ showBanner(penKoLine(r,1),'OPPONENT BALL · OWN '+st,1,()=>PEN.ko0(st))}
+function penKoRetEnd(r){G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';engEmit('KICK',{type:'koret'});const x=clamp(Math.round(+r.x||0),0,100);
+ if(r.td||x>=100){G.los=99;scoreTD();return}
+ const n=clamp(x,1,99);gsWrite({k:'me',x:n});
+ PEN.sbx={a:penKoLine(r,0),b:'YOUR BALL · OWN '+n};PEN.myDrive(n)}   /* one banner: startMyDrive's own YOUR BALL banner carries the kickoff line */
+{const b0=showBanner;showBanner=function(a,b){const x=PEN.sbx;if(x){PEN.sbx=null;if(a==='YOUR BALL'){const r=[].slice.call(arguments);r[0]=x.a;r[1]=x.b;r[2]=Math.max(+r[2]||0,1);return b0.apply(this,r)}}return b0.apply(this,arguments)}}
 
 /* ===== rpf.js ===== */
 /* rpf.js v5.18 (#257, owner: 'would it be helpful to create something that would make replays so you could analyse them. like the 3d work and simulation engine work are doing'):

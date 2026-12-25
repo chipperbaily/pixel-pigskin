@@ -6,7 +6,7 @@
    style's card weights, 30% the normal pick. In BASIC the card plays its versions as always (dfVar); in ADVANCED a card's weight is shared evenly among its schemes.
    Disguise x dis (dDisg), cheats x ch (chPick), and RUN-STOPPER's cheats are half LB CROWD. PERSONALITY=false: no draws, the old game. ----- */
 let PERSONALITY=true;
-const DS_MIX=.7,DS_TIP='Every team defends its own way. Check the scouting line.';
+const DS_MIX=.7,DS_TIP=()=>tx('tip.scout');
 const DS_BAL={c2:.12,c3:.14,c4:.10,c1:.12,c2m:.08,fz:.08,b1:.08,c0:.06,drop8:.06,under:.08,c6:.08};
 const DS_STY={
  blitz:{name:'BLITZ-HAPPY',w:{c0:.20,b1:.20,fz:.30,drop8:.15,c2m:.15},dis:1,ch:1.3,plays:['screens','DBL WING DEEP','COMEBACKS','LEVELS'],kind:'screens and quick throws',

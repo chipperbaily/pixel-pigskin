@@ -45,11 +45,11 @@ function mqPump(){const now=mqNow();
   MQ.q[a].shift();MQ.q[a].sort((x,y)=>y.pri-x.pri||x.t0-y.t0);mqShow(a,n)}
  clearTimeout(MQ.tm);if(MQ.cur.bottom||MQ.q.bottom.length||MQ.q.top.length&&!(typeof GMD!=='undefined'&&GMD))MQ.tm=setTimeout(mqPump,200)}
 /* every frame of a game (p4.js update): the engine's tip line becomes a TIP; the queue moves */
-function mqTick(){try{if(G&&G.hotMsg){const t=G.tipTxt||(typeof HOT_TIP!=='undefined'?HOT_TIP:'');G.hotMsg=0;G.tipTxt=null;if(t)moment('TIP',t)}}catch(e){}mqPump()}
+function mqTick(){try{if(G&&G.hotMsg){const t=G.tipTxt||(typeof HOT_TIP!=='undefined'?HOT_TIP():'');G.hotMsg=0;G.tipTxt=null;if(t)moment('TIP',t)}}catch(e){}mqPump()}
 /* the top-area canvas moment (p4.js draw, where orsDraw drew the tip): the TIP line */
 /* v4.59 (#137): ONE place that says a sheet or dialog is open (the CSS rule in css-game.css is the same list) */
 function sheetOpen(){try{const o=ctlOverlays();return o.includes('sheet')||o.includes('pause')||o.includes('pauseSet')}catch(e){return false}}   /* v4.84 (#196): the same overlay list as the game controls (ctl.js) */
-function mqDraw(){try{const c=MQ.cur.top;if(!c||c.kind!=='TIP'||mqBanner()||sheetOpen())return;txt(c.text.toUpperCase(),W/2,FT+40,7,'#ff8a3d','center')}catch(e){}}
+function mqDraw(){try{const c=MQ.cur.top;if(HL.rp||!c||c.kind!=='TIP'||mqBanner()||sheetOpen())return;txt(c.text.toUpperCase(),W/2,FT+40,7,'#ff8a3d','center')}catch(e){}}
 /* CALLOUT: the field word (was pop's fx.push). A new word takes the next row up when it would cover one still rising (4 rows at most) */
 function mqCallout(m){const o=m.o,f={t:m.text,x:o.x,y:o.y,c:o.c||'#fff',life:1,dy:0};
  try{const X=sx(f.x),Y=sy(f.y)-14,w=f.t.length*6+8;let row=0;
@@ -68,3 +68,4 @@ function mqDom(m){try{const host=document.getElementById('app')||document.body;l
 function mqDomHide(){try{const e=MQ.el;if(!e)return;e.style.opacity='0';clearTimeout(MQ.hid);MQ.hid=setTimeout(()=>{if(!MQ.cur.bottom)e.textContent=''},400)}catch(x){}}
 /* noticeClear() and leaving a screen: drop the bottom note and anything waiting there */
 function mqClear(kind){MQ.q.bottom=MQ.q.bottom.filter(m=>kind&&m.kind!==kind);const c=MQ.cur.bottom;if(c&&(!kind||c.kind===kind)){MQ.cur.bottom=null;try{if(MQ.el){MQ.el.style.opacity='0';MQ.el.textContent=''}}catch(e){}}}
+try{queueMicrotask(()=>{try{if(window.__pp)window.__pp.MQ=MQ}catch(e){}})}catch(e){}

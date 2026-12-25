@@ -25,7 +25,7 @@ function gpPress(b,pad){const g=G,L=gpLayer();GP.last=true;try{USG.ctl='gamepad'
  if(!g)return;
  if(g.mode==='kickoff'){if(b===0)gpKey('1');else if(b===1)gpKey('2');return}
  if(g.mode==='patchoice'){if(b===0)gpKey('1');else if(b===1)gpKey('2');return}
- if(g.mode==='kickaim'){if(b===0){GP.aHold=performance.now();try{INP.kickAim()}catch(e){}}return}
+ if(g.mode==='kickaim'){if(typeof n3Kick==='function'&&n3Kick()){if(b===0)n3KickSkip();return}if(b===0){GP.aHold=performance.now();try{INP.kickAim()}catch(e){}}return}
  if(g.bn&&g.mode!=='live'&&g.mode!=='presnap'){if(b===0)gpKey('Enter');return}   /* a banner or recap: A skips */
  if(g.mode==='presnap'){if(b===0)gpKey(g.rn?'r':'p');else if(b===2)gpKey('r');else if(b===14)gpKey('ArrowLeft');else if(b===15)gpKey('ArrowRight');
   else if(b===8)gpKey('c');else if(b===3)gpKey('a');else if(b===5){try{if(typeof motGo==='function')motGo()}catch(e){}}return}

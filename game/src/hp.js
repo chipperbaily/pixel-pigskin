@@ -203,7 +203,7 @@ window.__ppThemeChanged=thRedraw;
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-th]');if(b)thSet(b.dataset.th)}catch(x){}});
 /* v5.13 (#232): PLAYOFFS IN RECORD, OFF / ON */
 function prRow(){const on=poRecOn();
- return stRow('prw','PLAYOFFS IN RECORD',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-prc="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Off: your playoff record shows next to the season record (12-5 · PLAYOFFS 1-0). On: playoff wins and losses are added to it (13-5). Standings and seeding always use the regular season.')}
+ return stRow('prw','PLAYOFFS IN RECORD',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-prc="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Off: your playoff record shows next to the season record (12\u2060-\u20605 · PLAYOFFS 1\u2060-\u20600). On: playoff wins and losses are added to it (13\u2060-\u20605). Standings and seeding always use the regular season.')}
 function prSet(v){ssv('porec',v?1:0);try{HS_C&&Object.keys(HS_C).forEach(k=>delete HS_C[k])}catch(e){}try{shDraw()}catch(e){}try{document.querySelectorAll('.prw [data-prc]').forEach(b=>{const s=b.dataset.prc==='1'===!!v;b.classList.toggle('alt',!s);b.classList.toggle('sel',s);b.setAttribute('aria-pressed',s?'true':'false')})}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-prc]');if(b)prSet(b.dataset.prc==='1')}catch(x){}});
 /* v5.10 (#225 B): TEAM COLORS, ON / OFF (hs.js tmSync does the work) */
@@ -260,34 +260,27 @@ const stSync=()=>{spdSync();dcSync();dfxSync();dtSync();upSync();zlSync();afSync
 const HP={on:false};
 /* v2.49 HOW TO PLAY CARDS: ONE function builds the cards for the HELP tab (hm.js hmHelp) and the in-game MENU > HOW TO PLAY panel (below), so the two never differ. where = 'MENU' (in a game), 'MORE' (the shell) or '' (the home screen, where the settings follow right below). Text only; the controls are the v2.46 ones. */
 function hpCards(where){const K=s=>keyOn()?s:'';   /* v3.37: key hints only on a device with a real keyboard (or after a key was pressed) */
- const C=[['P','PASS',`Drag the QB back and let go. Pull away from where you want the ball to go. The ring shows where it lands: green = open, yellow = tight, red = covered. To cancel, let go near where you started. To scramble, hold another finger anywhere else: the QB runs toward it; flick it to juke${K(' (OR ARROW KEYS TO MOVE, SPACE TO JUKE)')}. The numbers are your receivers: tap one to throw to him${K(' (OR PRESS 1-5 ON A KEYBOARD)')}${!styShows('bullet')?'.':`; the BULLET button${K(' (OR B)')} throws harder.`}`]   /* v4.78 (#172): CASUAL never names BULLET */,
- ['R','RUN',`Tap the RB, then swipe up or down to steer and keep your finger down. Tap the JUKE button${K(' (OR SPACE)')} to dodge. Tap the corner button${K(' (OR PRESS C)')} to CALL A PLAY; your call stays until you change it. Defenses can slant their line now: if they keep beating you to one side, run the other way. Two new RUN PLAYS: power (a guard pulls and leads through the hole) and QB sneak (the surest yard in football, but a stacked line can stop it). New players get a box count before RUN PLAYS and a heads-up when the defense might slant; after every run you see if their line slanted into it or away. In all plays: single wing, a direct snap to a deep tailback who follows two lead backs and a pulling guard off tackle.`],
- ['K','KICK',`Pull down from anywhere: pull farther for more power. Straight down aims straight; pull sideways to aim (pulling left aims right). The wind arrow shows how the wind pushes the ball. After a touchdown: kick for 1 point or go for 2.`],
- ['4','4TH DOWN',`Tap the corner button: punt, field goal (only when in your kicker's range) or go for it. The % is for a good kick. Past midfield, punt short drops the ball inside their 14 with no return. Hold the pull too long and the kick can be blocked. The defense sometimes sends everyone: a fake beats that. You can also drag the QB or tap the RB to go for it. In the last 30 seconds of a half you can kick a field goal on any down.`],
- ['D','DEFENSE',`When the other team has the ball the computer plays the drive. Turn on CALL YOUR DEFENSE in SETTINGS to pick a scheme before each drive. When you defend every snap (DEFENSE ONLY, or a friend online), slant your line to guess where the run is going.`]];
- /* v4.53 (#126 20): the newer controls get their cards too */
- C.push(['G','TAP THE GAP',`On an inside run, tap a gap between your linemen before the snap to pick the hole. The RUN box on the carrier snaps it.`],
-  ['C','CHECK',`Before the snap, CHECK changes the play at the line: FLIP it to the other side, RUN or HOT, or SWAP TO one of the suggested plays. A check lasts one down.`],
-  ['M','MOTION',`Before the snap, MOTION${K(' (OR PRESS M)')} sends your slot a few yards across. If a defender follows him, it is probably man; if the defense shifts, zone. Then CHECK > SWAP to the play that beats it.`],
-  ['Y','CALL YOUR DEFENSE',`With CALL YOUR DEFENSE on (SETTINGS), you pick the scheme before each of their drives. AUTO is the computer's suggestion; the i on a card says what it stops and what beats it.`]);
+ /* the words are in text.js (how.*), so a TEXT PACK can change them; {key:...} shows only with a keyboard, {bullet} is empty in CASUAL */
+ const V={bullet:styShows('bullet')?tx('how.bullet',{},K):'.'};   /* v4.78 (#172): CASUAL never names BULLET */
+ const C=[['P','PASS','pass'],['R','RUN','run'],['K','KICK','kick'],['4','4TH DOWN','fourth'],['D','DEFENSE','defense'],['G','TAP THE GAP','gap'],['C','CHECK','check'],['M','MOTION','motion'],['Y','CALL YOUR DEFENSE','calldef']].map(c=>[c[0],c[1],tx('how.'+c[2],V,K)]);
  const tail=(where==='MENU'?'Settings are in MENU > SETTINGS.':'Settings are in SETTINGS.')+' Ranked: <button type="button" class="hpl" data-rk="how">How ranked works</button>.'+   /* v5.17 (#255 B) */' What the game keeps and sends: <a class="pvl" href="privacy.html" target="_blank" rel="noopener">Privacy</a>.'+(typeof n3CanOffer==='function'&&n3CanOffer()?' '+N3.label+' (on a computer), the 3D field: '+hmEsc(N3_CREDIT):'');   /* v5.45 (#353): the 3D credit line */ /* already in sentence case (sc would lower MORE) */
  return`<div class="hpcs">${C.map(c=>`<div class="hpc"><i class="hpi" aria-hidden="true">${c[0]}</i><h4>${c[1]}</h4><p>${sc(c[2])}</p></div>`).join('')}</div><p class="hpn">${tail}</p>${keyOn()?'<p class="hpn hpk">P pass snap · R run · 1-5 quick throw · B bullet · C play call · K punt · F field goal · up/down or W/S steer · space or shift juke · M mute</p>':''}`}
 /* v5.68 (#413): NEW's controls, written once: this list is in HOW TO PLAY and on the card before the first NEW game (n3.js). Each row: letter, title, words (HTML). */
 function hpNew(){const g=(()=>{try{return PPNEW.glyphs.slice()}catch(e){return['X','Y','B','A','RB']}})(),L=g.slice(0,-1).join(', ')+' or '+g[g.length-1],t=n3Touch();
- return(t?[['S','Snap','Tap SNAP, or drag back from the QB and let go. It works while the men are still walking up.'],
-   ['T','Throw',(n3Pass()==='PULL'?'<b>PULL:</b> press on the QB or the right side and drag away from where the ball should go; let go to throw (short is a bullet, far is a lob).':`<b>BUTTONS:</b> tap ${L} for a bullet, hold it for a lob; the tags show the same letters.`)+' You can also tap a receiver\'s tag.'],
-   ['M','Move and run','Drag on the left side to move the QB and steer the runner. Tap the right side to juke.'],
-   ['C','Choices','THROWS (under CAMERA, or in SETTINGS): BY CAMERA uses PULL with the SIDE and PIXEL VIEW cameras and BUTTONS behind the QB, or lock PULL or BUTTONS.']]
-  :[['K','Keyboard','Space snaps. 1 to 5 throw to that receiver (Shift for a lob); before the snap they change his route. Arrows or WASD move the QB, then steer the runner. Space or J jukes. V turns the camera.'],
-   ['T','Mouse','Click a receiver\'s tag to throw to him, or drag to aim a lob where you let go.']])
- .concat([['P','Controller',`A snaps. X makes it a run, B opens the plays, Y kicks on 4th down. D-pad left or right swaps the play, up or down opens CHECK. Hold RB and press a receiver's button (LB for the back) to change his route. Then ${L} throw to that receiver: tap for a bullet, hold to lock on, hold RT as you let go for a lob, double-tap for a pump fake. The left stick moves and steers, A jukes on a run. A goes on after a result. START is the menu.`],
-  ['F','Kicks','Kicks use the 2D field, as in PIXEL.']])}
+ return(t?[['S','Snap',txh('st.snap')],
+   ['T','Throw',txh(n3Pass()==='PULL'?'st.pull':'st.buttons',{buttons:L})+' '+txh('st.tag')],
+   ['M','Move and run',txh('st.move')],
+   ['C','Choices',txh('st.choices')]]
+  :[['K','Keyboard',txh('st.keys')],
+   ['T','Mouse',txh('st.mouse')]])
+ .concat([['P','Controller',txh('st.pad',{buttons:L})],
+  ['F','Kicks',txh(n3KickAuto()?'st.kickauto':t?'st.kicktouch':'st.kickkeys')]])}
 const hpNewHtml=()=>{try{return n3CanOffer()?`<h4>${N3.label}: THE CONTROLS</h4><div class="hpcs">${hpNew().map(c=>`<div class="hpc"><i class="hpi" aria-hidden="true">${c[0]}</i><h4>${c[1].toUpperCase()}</h4><p>${c[2]}</p></div>`).join('')}</div>`:''}catch(e){return''}};
-const HP_TAIL=`<h4>ON A PHONE</h4><p>${sc(`HOLD YOUR PHONE SIDEWAYS. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER.`)}</p>
-<h4>LINKED LEAGUE</h4><p>${sc(`A LINKED LEAGUE IS A LEAGUE YOUR COMMISSIONER RUNS FOR SEVERAL FRIENDS. MY LEAGUES, JOIN LEAGUE: TYPE THE 5-DIGIT CODE (OLDER LEAGUES: 6 LETTERS AND DIGITS), PICK AN OPEN TEAM.`)}</p>
-<p>${sc(`PLAY YOUR GAME AS USUAL. WHEN IT ENDS THE RESULT IS SENT TO THE COMMISSIONER. NO CONNECTION: IT WAITS ON YOUR DEVICE AND IS SENT LATER. THE LEAGUE MOVES ON WHEN THE COMMISSIONER MOVES IT, AND HIS RESULT IS THE REAL ONE.`)}</p>
-<p>${sc(`UPGRADES YOU BUY GO TO YOUR TEAM IN THE CLOUD. LEAVE LEAGUE FREES YOUR TEAM AND KEEPS THE LEAGUE ON THIS DEVICE AS A LOCAL LEAGUE.`)}</p>`;
-const HP_TEXT=()=>`<div class="hph"><h1 class="mh">HOW TO PLAY</h1><button class="btn" data-hp="close">CLOSE</button></div><div class="hpt">${hpCards('MENU')}${hpNewHtml()}${HP_TAIL}</div>`;
+const HP_TAIL=()=>`<h4>ON A PHONE</h4><p>${sc(tx('how.phone'))}</p>
+<h4>LINKED LEAGUE</h4><p>${sc(tx('how.linked1'))}</p>
+<p>${sc(tx('how.linked2'))}</p>
+<p>${sc(tx('how.linked3'))}</p>`;
+const HP_TEXT=()=>`<div class="hph"><h1 class="mh">HOW TO PLAY</h1><button class="btn" data-hp="close">CLOSE</button></div><div class="hpt">${hpCards('MENU')}${hpNewHtml()}${HP_TAIL()}</div>`;
 function hpPanel(){let e=$('hp');
  if(!e){e=scrOvMake('hp');   /* v4.89 (#205) */
   for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'){x.preventDefault();hpClose()}}); /* keys typed here never reach the game */

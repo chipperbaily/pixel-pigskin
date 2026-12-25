@@ -11,7 +11,7 @@
    Neither draws from G.rs, so with ROB_ON=[] and ROT_TRIPS=0 the game is the v4.09 game. Not online (both phones skip it), not in the guided drive. ----- */
 let ROB_ON=['lurk','c3','2mrat'],ROT_TRIPS=5;
 const ROB_T=.35,ROB_R=12,ROB_LEAD=.4,ROB_IN=1.5,ROB_BT=[.8,1.45,2.05],ROT_IN=4;
-const ROB_TIP='A robber sat on your first read. Look to #2.',ROT_TIP='The safety rotated to your trips. The backside is open.';
+const ROB_TIP=()=>tx('tip.robber'),ROT_TIP=()=>tx('tip.rotate');
 const robOff=()=>!G||G.tut||(typeof OL!=='undefined'&&OL.on);
 /* the side of the trips: -1 / 1, or 0 (D = the real scheme) */
 function rotSide(D){try{if(!(ROT_TRIPS>0)||robOff()||!G.recs||!D||!D.p||G.los>=90)return 0;
@@ -44,4 +44,4 @@ function robNote(e,kind,x){try{const p=G.play;if(!p||p.type!=='pass'||!p.land)re
  if(G.rot&&tg){const by=20+BD(),sd=Math.sign((tg.y0!=null?tg.y0:tg.y)-by)||0;
   if(sd===-G.rot&&cm&&yd>=15)e.rt='o';else if(sd===G.rot&&(pk||kind==='incomplete'||(cm&&yd<=2)))e.rt='i'}}catch(e){}}
 /* CASUAL: a one-time tip on ors.js's tip line */
-function robTip(k){try{if(G.dfo||!styShows('firstTips'))return;const key='pixelPigskin.'+k+'tip';if(lsGet(key)==='1')return;lsSet(key,'1');G.tipTxt=k==='rob'?ROB_TIP:ROT_TIP;G.hotMsg=performance.now()}catch(e){}}
+function robTip(k){try{if(G.dfo||!styShows('firstTips'))return;const key='pixelPigskin.'+k+'tip';if(lsGet(key)==='1')return;lsSet(key,'1');G.tipTxt=k==='rob'?ROB_TIP():ROT_TIP();G.hotMsg=performance.now()}catch(e){}}

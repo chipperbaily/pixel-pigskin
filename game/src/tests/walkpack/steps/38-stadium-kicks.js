@@ -1,0 +1,4 @@
+// STADIUM KICKS (#460, #461, v5.78): AUTO unless picked, whatever the play style; the row in SETTINGS > STADIUM. (The kicks themselves, by touch: tests/v578.js.)
+if(!pp.n3CanOffer())ok(true,'STADIUM is not offered on this device: nothing to check');else{
+ok(pp.n3KickAuto(),'STADIUM kicks start as AUTO');pp.setSet('engine','new');const sty0=pp.setGet('style');pp.setSet('style','standard');pp.openHome();pp.openSet();await W(300);{const t=document.querySelector('#gset [data-setc="new"]');if(t)t.click()}await W(300);const r=()=>document.querySelector('.n3kkw');ok(!!r()&&/AUTO/.test(r().textContent)&&/MANUAL/.test(r().textContent),'SETTINGS > STADIUM has KICKS');
+if(r()){r().querySelector('[data-n3kk="MANUAL"]').click();await W(200);ok(!pp.n3KickAuto(),'MANUAL sticks')}pp.setSet('n3kick','AUTO');pp.setSet('engine','classic');pp.setSet('style',sty0);pp.openHome();pp.ttlShow(true);}

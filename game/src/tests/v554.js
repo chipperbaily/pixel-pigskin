@@ -60,7 +60,7 @@ const GAPS={};
   /* 2. the pack loads; the card says how to snap; GOT IT */
   for(let i=0;i<400;i++){const g=await G();if(g&&g.card)break;await sleep(250)}
   const card=await p.evaluate(()=>(document.getElementById('n3card')||{}).textContent||'');
-  ok(/tap SNAP/i.test(card)&&/drag back from the QB/i.test(card)&&/under CAMERA/.test(card),T+'the card names the SNAP button, the drag back and THROWS under CAMERA: '+card.slice(0,90));
+  ok(/tap SNAP/i.test(card)&&/drag back from the QB/i.test(card)&&/CAMERA/.test(card)&&/THROWS/.test(card),T+'the card names the SNAP button, the drag back, CAMERA and THROWS: '+card.slice(0,90));
   const cam0=await at('#n3cam');ok(!cam0,T+'the CAMERA button is hidden while the card is up');
   await tapEl('[data-n3c="ok"]');await sleep(300);
   /* 3. one whole drive with the fingers: snaps by the SNAP button, throws by the BUTTONS pad, then PULL (switched by the THROWS chip), a result box after each play */

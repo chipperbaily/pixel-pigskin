@@ -21,23 +21,52 @@ function rplOpen(){if(!rplHas()||HL.rp)return;const c=HL.last;
  RPL.from={scr:UI.scr||null,over:G.mode==='over'};RPL.spd=1;RPL.state='';RPL.file=null;
  HL.rp={mode:'last',L:[c],i:0,t:0,last:performance.now(),cam:null,nw:!!c.nw};if(c.nw)n3RplStart(c);
  let e=$('rplov');if(!e){e=document.createElement('div');e.id='rplov';e.className='rplov';e.setAttribute('role','dialog');e.setAttribute('aria-label','Replay of the last play');(document.getElementById('app')||document.body).appendChild(e)}
- e.innerHTML=`<div class="hlcap rplcap" role="status">${hmEsc(c.cap||'LAST PLAY')}</div><div class="row rplb"><button type="button" class="btn xs alt" data-rpl="again">AGAIN</button><button type="button" class="btn xs alt" data-rpl="slow" aria-pressed="false">SLOW</button>${rplBqOk()?`<button type="button" class="btn xs alt" data-rpl="view" aria-label="${RPL.bq?'Show the replay from the side':'Show the replay from behind the QB'}">${RPL.bq?'SIDE':'BEHIND QB'}</button>`:''}${c.nw?`<button type="button" class="btn xs alt" data-rpl="cam">CAMERA: ${n3RplCamN()}</button>`:''}<button type="button" class="btn xs" data-rpl="save">SAVE OR SEND</button>${c.nw?'<button type="button" class="btn xs alt" data-rpl="film" aria-label="Send the play as a file, for the developer">PLAY FILE</button>':''}</div>`;
+ e.innerHTML=`<div class="hlcap rplcap" role="status">${hmEsc(c.cap||'LAST PLAY')}</div><div class="row rplb"><button type="button" class="btn xs alt" data-rpl="again">AGAIN</button><button type="button" class="btn xs alt" data-rpl="slow" aria-pressed="false">SLOW</button>${rplBqOk()?`<button type="button" class="btn xs alt" data-rpl="view" aria-label="${RPL.bq?'Show the replay from the side':'Show the replay from behind the QB'}">${RPL.bq?'SIDE':'BEHIND QB'}</button>`:''}${c.nw?`<button type="button" class="btn xs alt" data-rpl="cam">CAMERA: ${n3RplCamN()}</button>`:''}<button type="button" class="btn xs" data-rpl="save">SAVE OR SEND</button><button type="button" class="btn xs alt" data-rpl="shape" aria-label="The shape of the video">SHAPE: ${rplTall()?'TALL':'WIDE'}</button>${c.nw?'<button type="button" class="btn xs alt" data-rpl="film" aria-label="Send the play as a file, for the developer">PLAY FILE</button>':''}</div>`;
  e.classList.add('on');RPL.el=e;try{rplDraw()}catch(x){}
  if(RPL.from.over)show(null);
  cancelAnimationFrame(RPL.raf);RPL.raf=requestAnimationFrame(rplStep)}
 const rplLen=()=>{const r=HL.rp;if(r&&r.nw)return n3RplLen();const fr=r&&r.L[0].fr;return fr?(fr[fr.length-1][0]||.1):.1};
 function rplStep(now){const r=HL.rp;if(!r||r.mode!=='last')return;const dt=Math.min(.1,Math.max(0,(now-r.last)/1000));r.last=now;
- const T=rplLen();r.t=Math.min(T+1.2,r.t+dt*(RPL.rec?1:RPL.spd));if(r.nw&&!n3RplFrame(r.t))r.t=0;   /* NEW: drawn here, so a video frame is taken right after it; it waits while the players load */
- if(RPL.rec){rplComp();if(r.t>=T+1){const m=RPL.rec;RPL.rec=null;try{m.stop()}catch(e){}}}
+ const T=rplLen(),V=RPL.rec?RPL.v:null;if(V)V.t+=dt;if(!(V&&V.t<V.lead))r.t=Math.min(T+1.2,r.t+dt*(RPL.rec?1:RPL.spd));if(r.nw&&!n3RplFrame(r.t))r.t=0;   /* NEW: drawn here, so a video frame is taken right after it; it waits while the players load */
+ if(RPL.rec){rplComp();if(V.t>=Math.max(V.min,V.lead+T+V.tail)&&r.t>=T+.9){const m=RPL.rec;RPL.rec=null;rplTallEnd();try{m.stop()}catch(e){}}}
  RPL.raf=requestAnimationFrame(rplStep)}
 function rplAgain(){const r=HL.rp;if(!r)return;r.t=0;r.cam=null;r.last=performance.now()}
 function rplSlow(b){RPL.spd=RPL.spd===1?.5:1;if(b){b.setAttribute('aria-pressed',RPL.spd<1?'true':'false');b.classList.toggle('sel',RPL.spd<1);b.classList.toggle('alt',RPL.spd===1)}}
-function rplClose(){cancelAnimationFrame(RPL.raf);if(HL.rp&&HL.rp.nw)n3RplEnd();if(RPL.rec){try{RPL.rec.onstop=null;RPL.rec.stop()}catch(e){}RPL.rec=null}HL.rp=null;
+function rplClose(){cancelAnimationFrame(RPL.raf);rplTallEnd();if(HL.rp&&HL.rp.nw)n3RplEnd();if(RPL.rec){try{RPL.rec.onstop=null;RPL.rec.stop()}catch(e){}RPL.rec=null}HL.rp=null;
  const e=$('rplov');if(e){e.classList.remove('on');e.innerHTML=''}
  const f=RPL.from;RPL.from=null;if(f&&f.over&&G&&G.mode==='over')show('post');try{rplDraw()}catch(e){}}
 /* ----- the video ----- */
 const RPL_W=1280;let RPL_C=null;
-function rplComp(){try{const nw=!!(HL.rp&&HL.rp.nw),base=document.getElementById(nw?'n3gl':'c');if(!base)return;const bw=base.offsetWidth,bh=base.offsetHeight;if(!bw||!bh)return;   /* v4.15: offset boxes (the play cam's CSS scale changes the bounding box) */
+/* v5.78 (#479, owner: "do tall video") SHAPE: TALL (the default) = a 1080x1920 clip for Instagram, TikTok and Stories; WIDE = the video as before. Remembered on the phone.
+   TALL, top to bottom (numbers for 1080 wide): the result and the situation (y 130-265), the play (RPT.y to RPT.y+RPT.h) between two thin lines, PIXEL PIGSKIN and FREE PHONE FOOTBALL; nothing under y 1620, where
+   Instagram's own buttons are. PIXEL: the full height of the field, cropped in width, following the ball. STADIUM: the 3D canvas itself gets the play box's shape while the video is made (rplTallBox), so BEHIND
+   frames the play as on an upright screen; the screen shows it small in the middle meanwhile, and its size goes back at the end or on CLOSE. A phone that draws a frame in over 24 ms records 720x1280. No sound track, as before. */
+const RPT={w:1080,H:1920,y:300,h:1170,css:540},RPT_K='pixelPigskin.vidShape';
+const rplTall=()=>{try{return lsGet(RPT_K)!=='WIDE'}catch(e){return true}};
+function rplShape(b){if(RPL.rec)return;try{lsSet(RPT_K,rplTall()?'WIDE':'TALL')}catch(e){}if(b)b.textContent='SHAPE: '+(rplTall()?'TALL':'WIDE');RPL.file=null;const s=rplBtn('SAVE OR SEND');if(s)s.dataset.rpl='save'}
+function rplTallBox(on){for(const id of['n3gl','n3ov']){const e=document.getElementById(id);if(!e)continue;const s=e.style;if(!on){for(const k of['left','top','width','height','transform','transformOrigin'])s[k]='';continue}
+  const p=e.parentNode,W=p.offsetWidth,H=p.offsetHeight,h=Math.round(RPT.css*RPT.h/RPT.w),k=Math.min(1,H/h);Object.assign(s,{width:RPT.css+'px',height:h+'px',left:Math.round((W-RPT.css)/2)+'px',top:Math.round((H-h)/2)+'px',transform:'scale('+k.toFixed(3)+')',transformOrigin:'50% 50%'})}}
+function rplTallEnd(){if(!RPL.v||!RPL.v.box)return;RPL.v.box=0;rplTallBox(false);try{n3Size()}catch(e){}}
+/* the caption in two lines: "Q2 · 4th & 8 · TOUCHDOWN" = the result, then the situation; a kick's is "Q1 · 39-yd field goal · GOOD" */
+function rplCap2(cap){const p=String(cap||'LAST PLAY').split(' · ').map(x=>x.trim()).filter(Boolean);if(p.length<2)return[p[0]||'LAST PLAY',''];if(p.length>2&&!/&/.test(p[1]))return[p.slice(1).join(' '),p[0]];return[p[p.length-1],p.slice(0,-1).join(' · ')]}
+function rplCompTall(){const nw=!!(HL.rp&&HL.rp.nw),V=RPL.v,W=V.w,k=W/RPT.w,H=Math.round(RPT.H*k);if(!RPL_C)RPL_C=document.createElement('canvas');if(RPL_C.width!==W||RPL_C.height!==H){RPL_C.width=W;RPL_C.height=H}
+ const x=RPL_C.getContext('2d'),base=document.getElementById(nw?'n3gl':'c');if(!base)return;const bw=base.offsetWidth,bh=base.offsetHeight;if(!bw||!bh)return;
+ x.setTransform(k,0,0,k,0,0);x.fillStyle='#0e1424';x.fillRect(0,0,RPT.w,RPT.H);x.save();x.beginPath();x.rect(0,RPT.y,RPT.w,RPT.h);x.clip();x.fillStyle='#2f6b2f';x.fillRect(0,RPT.y,RPT.w,RPT.h);
+ if(nw){x.imageSmoothingEnabled=true;for(const id of['n3gl','n3ov']){const cv=document.getElementById(id);if(cv&&cv.width>1)try{x.drawImage(cv,0,RPT.y,RPT.w,RPT.h)}catch(e){}}}
+ else{x.imageSmoothingEnabled=false;const s=RPT.h/bh,cw=RPT.w/s,z=typeof PC_CUR!=='undefined'&&PC_CUR.z>1?PC_CUR:null;   /* s = page px to video px; cw = the page px that fit across */
+  let bx=bw/2;try{const f=rplBall();if(f!=null){bx=f*bw;if(z)bx=z.ox+(bx-z.ox)*z.z}}catch(e){}
+  const want=Math.max(0,Math.min(bw-cw,bx-cw/2));V.x=V.x==null?want:V.x+(want-V.x)*.12;
+  x.translate(-V.x*s,RPT.y);x.scale(s,s);
+  for(const id of['cbg','c','cfg','ctp']){const cv=document.getElementById(id);if(!cv||!cv.width||cv.width<2||!cv.offsetWidth)continue;x.save();if(z&&id!=='cbg'){x.translate(z.ox,z.oy);x.scale(z.z,z.z);x.translate(-z.ox,-z.oy)}
+   try{x.drawImage(cv,cv.offsetLeft-base.offsetLeft,cv.offsetTop-base.offsetTop,cv.offsetWidth,cv.offsetHeight)}catch(e){}x.restore()}}
+ x.restore();x.fillStyle='#ffd400';x.fillRect(0,RPT.y-6,RPT.w,6);x.fillRect(0,RPT.y+RPT.h,RPT.w,6);
+ const t=(s,y,px,font,col,w)=>{x.textAlign='center';x.textBaseline='alphabetic';let z=px;do{x.font=(w||'')+z+'px '+font;z-=2}while(x.measureText(s).width>RPT.w-100&&z>16);x.fillStyle=col;x.fillText(s,RPT.w/2,y)};
+ const c=rplCap2(HL.rp&&HL.rp.L[0].cap);t(c[0].toUpperCase(),190,58,"'Press Start 2P', Atk, monospace",'#ffd400');if(c[1])t(c[1].toUpperCase(),262,42,'Atk, sans-serif','#ffffff','700 ');
+ t('PIXEL PIGSKIN',1558,44,"'Press Start 2P', Atk, monospace",'#ffd400');t('FREE PHONE FOOTBALL',1612,34,'Atk, sans-serif','#ffffff','700 ');x.textAlign='start'}
+/* the ball's place across the field canvas, 0 to 1 (PIXEL): from the recorded frame that is on screen */
+function rplBall(){const r=HL.rp,fr=r&&r.L[0].fr;if(!fr||!fr.length||r.cam==null)return null;let f=fr[0];for(const q of fr){if(q[0]<=r.t+1e-6)f=q;else break}
+ if(rplBqWant())return .5;const px=(f[2]-r.cam)*PPY;return Math.max(0,Math.min(1,(FLIP?W-px:px)/W))}
+function rplComp(){if(RPL.v&&RPL.v.tall)try{return rplCompTall()}catch(e){RPL.verr=String(e&&e.message||e);return}try{const nw=!!(HL.rp&&HL.rp.nw),base=document.getElementById(nw?'n3gl':'c');if(!base)return;const bw=base.offsetWidth,bh=base.offsetHeight;if(!bw||!bh)return;   /* v4.15: offset boxes (the play cam's CSS scale changes the bounding box) */
  const W=Math.min(RPL_W,Math.round(bw*(window.devicePixelRatio||1))),H=Math.round(W*bh/bw),k=W/bw;
  if(!RPL_C){RPL_C=document.createElement('canvas')}if(RPL_C.width!==W||RPL_C.height!==H){RPL_C.width=W;RPL_C.height=H}
  const x=RPL_C.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#2f6b2f';x.fillRect(0,0,W,H);x.imageSmoothingEnabled=false;
@@ -54,16 +83,20 @@ function rplMime(){try{if(typeof MediaRecorder==='undefined')return null;for(con
 const rplName=ext=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return'pigskin-play-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.'+ext};
 function rplBtn(t,dis){try{const b=RPL.el&&RPL.el.querySelector('[data-rpl="save"],[data-rpl="share"]');if(b){b.textContent=t;b.disabled=!!dis}return b}catch(e){return null}}
 function rplSave(){if(RPL.file)return rplShare(true);if(RPL.rec)return;const mime=rplMime();
- if(!mime){rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}
- rplComp();let st;try{st=RPL_C.captureStream(30)}catch(e){rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}
- let m;try{m=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:2500000})}catch(e){try{m=new MediaRecorder(st)}catch(x){rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}}
+ if(!mime){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}
+ const tall=rplTall(),r0=HL.rp;rplTallEnd();RPL.v={tall,w:RPT.w,t:0,lead:tall?(r0&&r0.nw?.2:.8):0,tail:tall?1.2:1,min:tall?3.2:0,x:null,box:0};
+ if(tall){r0.t=0;if(r0.nw){RPL.v.box=1;rplTallBox(true);n3RplFrame(0)}const q=performance.now();for(let i=0;i<4;i++)rplComp();try{RPL_C.getContext('2d').getImageData(0,0,1,1)}catch(e){}RPL.v.ms=(performance.now()-q)/4;if(RPL.v.ms>24)RPL.v.w=720}
+ rplComp();let st;try{st=RPL_C.captureStream(30)}catch(e){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}
+ let m;try{m=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:tall?6000000:2500000})}catch(e){try{m=new MediaRecorder(st)}catch(x){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}}
  const parts=[];m.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
  m.onstop=()=>{try{st.getTracks().forEach(t=>t.stop())}catch(e){}const type=(m.mimeType||mime).split(';')[0],ext=/mp4/.test(type)?'mp4':'webm';
   const blob=new Blob(parts,{type});RPL.file=new File([blob],rplName(ext),{type});RPL.blobN=blob.size;rplShare(false)};
- const r=HL.rp;r.t=0;r.cam=null;r.last=performance.now();RPL.rec=m;rplBtn('MAKING VIDEO…',true);try{m.start(250)}catch(e){RPL.rec=null;rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true)}}
+ const r=HL.rp;r.t=0;r.cam=null;r.last=performance.now();RPL.rec=m;rplBtn('MAKING VIDEO…',true);try{m.start(250)}catch(e){RPL.rec=null;rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true)}}
 async function rplShare(tap){const f=RPL.file;if(!f)return;
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Pixel Pigskin',text:HL.last&&HL.last.cap||''});RPL.state='shared';rplBtn('SHARED');return}}
  catch(e){if(e&&e.name==='AbortError'){rplBtn('SHARE VIDEO');return}if(!tap&&e&&e.name==='NotAllowedError'){const b=rplBtn('SHARE VIDEO');if(b)b.dataset.rpl='share';return}}
  try{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);RPL.state='saved';rplBtn('SAVED')}catch(e){rplBtn('COULD NOT SAVE')}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rpl]');if(!b)return;e.preventDefault();const a=b.dataset.rpl;
- if(a==='open')rplOpen();else if(a==='again')rplAgain();else if(a==='slow')rplSlow(b);else if(a==='view')rplView(b);else if(a==='cam')b.textContent='CAMERA: '+n3RplCam();else if(a==='film')n3FilmSend(b);else if(a==='save')rplSave();else if(a==='share')rplShare(true);else if(a==='close')rplClose()}catch(x){}});
+ if(a==='open')rplOpen();else if(a==='again')rplAgain();else if(a==='slow')rplSlow(b);else if(a==='view')rplView(b);else if(a==='cam')b.textContent='CAMERA: '+n3RplCam();else if(a==='film')n3FilmSend(b);else if(a==='shape')rplShape(b);else if(a==='save')rplSave();else if(a==='share')rplShare(true);else if(a==='close')rplClose()}catch(x){}});
+
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RPL,RPL_CV:()=>RPL_C,rplCap2,rplTall})}catch(e){}})}catch(e){}

@@ -84,7 +84,7 @@ const t0=Date.now();
 {const P=PPN;if(typeof P.replay!=='function'){console.log('SKIP SEND LAST PLAY: this pack has no film (pack 11+)')}else{const A=load(5151,PPN),{E,X}=A;E.newGame({eng:'new'});let n=0,plays=0,same=0,kept=0;
  let lastKind=null;const w0=A.ENG.on.WHISTLE;A.ENG.on.WHISTLE=d=>{lastKind=d&&d.kind;return w0?w0(d):undefined};
  while(E.G().mode!=='over'&&plays<12&&n++<40000){const g=E.G();const was=g.mode;if(g.mode==='live'&&X.PEN.p){const st=X.PEN.p.state;if(st.phase==='live'&&st.ball&&st.ball.state==='held'&&st.t>1.6)newThrow(A,g)}
-  if(!(g.mode==='live'))E.bot(A.M.random);const f0=X.PEN.film;E.step(.033);const f1=X.PEN.film;
+  if(!(g.mode==='live'))E.bot(A.M.random);const f0=X.PEN.film,k0=X.PEN.kick;E.step(.033);const f1=X.PEN.film;if(X.PEN.kick&&X.PEN.kick!==k0)lastKind=X.PEN.kick.kind;   /* v5.77: a STADIUM kick has no WHISTLE; its result is PEN.kick */
   if(f1&&f1!==f0){plays++;if(f1.txt&&f1.txt.length>200)kept++;try{const r=P.replay(f1.txt);const rr=r&&r.result&&r.result();if(rr&&rr.kind===lastKind)same++}catch(e){}}}
  ok(plays>=8&&kept===plays,'SEND LAST PLAY: a film is kept after every NEW play ('+kept+' of '+plays+')');
  ok(same===plays,'SEND LAST PLAY: every kept film replays to the same kind of play end as the game saw ('+same+' of '+plays+')');

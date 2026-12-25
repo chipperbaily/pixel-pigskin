@@ -8,7 +8,7 @@
    browser's text-to-speech as a placeholder (a deep, short voice), off when the sound is muted. The old made-in-code voice (SND_VOICE) stays off. */
 const BEAT={on:null,arm:false,last:null};
 const beatRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
-const beatWant=()=>{try{return styShows('beat')&&GMD&&G&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&!G.trn&&!beatRM()}catch(e){return false}};
+const beatWant=()=>{try{return styShows('beat')&&GMD&&G&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&!G.trn&&!n3Game()&&!beatRM()}catch(e){return false}};
 const beatEnts=()=>[[G.qb],G.recs||[],G.ol||[],G.defs||[]];
 const beatSnap=()=>beatEnts().map(L=>L.map(e=>e?{x:e.x,y:e.y}:null));
 {const c0=continueDrive;continueDrive=function(){BEAT.arm=beatWant();return c0.apply(this,arguments)}}

@@ -39,6 +39,7 @@ function ghUpdate(){
  else if(G.mode==='kickoff'){dd='KICKOFF'}
  else if(G.mode==='patchoice'||(G.mode==='banner'&&G.bn&&/^TOUCHDOWN/.test(G.bn.t||''))){dd='TOUCHDOWN';cls='dd td'}
  else if((G.mode==='kickaim'&&G.ka&&G.ka.type==='xp')||(G.mode==='kick'&&G.kick&&G.kick.type==='xp'))dd='EXTRA POINT'; /* v3.37: the chip names the kick try */
+ else if(G.mode==='kickaim'&&G.ka&&G.ka.pen)dd={fg:'FIELD GOAL',punt:'PUNT',puntret:'PUNT RETURN'}[G.ka.type]||'KICK';   /* v5.78 (#460): STADIUM's kicks on the 3D field */
  else if(G.pat)dd='TWO-POINT TRY';
  else if(!G.sn&&G.mode!=='presnap'&&G.mode!=='live'&&!G.online&&!OL.on)dd='KICKOFF'; /* v2.46: until the first snap; v3.37: but once the ball is set for a scrimmage play it shows down and distance */
  else{dd=ORD[Math.min(G.down,4)-1]+' & '+togo();if(G.down>=4)cls='dd hot'}
@@ -72,7 +73,7 @@ function lateFgSug(lk){try{if(!lk||!fgInRange())return null;const h=G.qLen*2,lef
  if(left>10)return null;if(lk==='half'||d>=0&&d<=3)return'fg'}catch(e){}return null}
 function gpItems(){const a=[];if(!G)return a;
  if(G.mode==='presnap'){const d4=G.down===4,lk=lateKick(),fs=d4?fourthSug():lateFgSug(lk),SG=' - SUGGESTED';   /* v3.41: 4TH-DOWN HELP marks one choice */
-  if(d4){if(G.los>=50){a.push(['PUNT DEEP'+(fs==='punt'?SG:'')+kh('K'),()=>INP.call('punt'),fs==='punt'?1:0,0]);a.push(['PUNT SHORT',()=>INP.call('short'),0,0])}else a.push(['PUNT'+(fs==='punt'?SG:'')+kh('K'),()=>INP.call('punt'),fs==='punt'?1:0,0])} /* v3.27: past midfield there are two punts */
+  if(d4){if(G.los>=50&&!penPuntOk()){a.push(['PUNT DEEP'+(fs==='punt'?SG:'')+kh('K'),()=>INP.call('punt'),fs==='punt'?1:0,0]);a.push(['PUNT SHORT',()=>INP.call('short'),0,0])}else a.push(['PUNT'+(fs==='punt'?SG:'')+kh('K'),()=>INP.call('punt'),fs==='punt'?1:0,0])} /* v3.27: past midfield there are two punts */
   if((d4||lk)&&fgInRange())a.push(['FIELD GOAL '+Math.round(fgDist())+' YD - '+Math.round(kMake(fgDist(),RO().k.acc,RO().k.rng,false,windAl())*20)*5+'%'+(fs==='fg'?SG:'')+kh('F'),()=>INP.call('fg'),fs==='fg'?1:0,0]); /* v3.27: only inside the kicker's range; the % is a good kick (kMake), rounded to 5 */
   if(d4&&fgInRange())a.push(['FAKE',()=>INP.call('fake'),0,0]); /* v3.28: one live snap from the kick formation */
   const kOK=!d4&&typeof kneelOK==='function'&&kneelOK(),kSug=kOK&&kneelSug();   /* v4.55 (#127 / #130): KNEEL when leading late (kn.js) */
@@ -147,8 +148,10 @@ function hitShake(dt){let v='';
  if(v!==HIT.last){HIT.last=v;for(const id of['cbg','c','cfg','ctp'])$(id).style.translate=v}}
 /* PAUSE */
 const gpFrozen=()=>GPZ.on&&!(G&&(G.online||OL.on)); /* an online game keeps running: the other player does not wait */
+/* v5.78 (#470): a compact panel: PAUSED and the level, the score and the clock, RESUME as the one yellow button, and the way out apart from the rest. Every game's MENU is this one */
+function pzScore(){try{return`<div class="pzs1"><span>${hmEsc(String(S.name||'YOU'))} <b>${G.me|0}</b></span><span>${hmEsc(String(G.opp&&G.opp.name||'THEM'))} <b>${G.op|0}</b></span><span class="pzck">${hmEsc(xpQ(G))}</span></div>`}catch(e){return''}}
 function pzDraw(){const e=$('gpz');
- e.innerHTML=`<div class="shp" role="dialog" aria-label="Paused"><div class="lab">PAUSED</div>${OL.on||G.online||G.dfo?'':`<div class="sm pzlv">Level: ${hmEsc(lvNow())}${G.ez&&DIFF()<DIFF0()?'':G.exh?' · change it on QUICK PLAY setup':S&&S.lg?' · change it on the GAME tab between games':''}</div>`}<button class="bt p" data-pz="resume">RESUME</button>${toCan(true)?`<button class="bt" data-pz="to">TIMEOUT (${G.to.me} LEFT)</button>`:''}<button class="bt" data-pz="set">SETTINGS</button><button class="bt" data-pz="help">HOW TO PLAY</button><button class="bt" data-pz="leave">${G&&G.trn?'EXIT TRAINING ROOM':'LEAVE GAME'}</button></div>`}
+ e.innerHTML=`<div class="shp pzp" role="dialog" aria-label="Paused"><div class="pzh"><b class="lab">PAUSED</b>${OL.on||G.online||G.dfo?'':`<span class="pzlv">${hmEsc(lvNow().replace(/( \(|$)/,' level$1'))}</span>`}</div>${pzScore()}<button class="bt p" data-pz="resume">RESUME</button>${toCan(true)?`<button class="bt" data-pz="to">TIMEOUT (${G.to.me} LEFT)</button>`:''}<button class="bt" data-pz="set">SETTINGS</button><button class="bt" data-pz="help">HOW TO PLAY</button><button class="bt pzx" data-pz="leave">${G&&G.trn?'EXIT TRAINING ROOM':'LEAVE GAME'}</button></div>`}
 function pzHdr(){try{document.body.classList.toggle('pzon',!!GPZ.on);const mb=$('bMenu'),t=GPZ.on?'BACK':'MENU';if(mb&&mb.textContent!==t){mb.textContent=t;mb.setAttribute('aria-label',GPZ.on?'Back':'Menu')}}catch(x){}}
 function pzOpen(){if(GPZ.on||!G||!GMD||DS.on||TURN.on||XP.on||HP.on||PC.on||document.querySelector('#app .screen.on'))return;
  gpClose();ctrl.ptr=false;ctrl.down=false;ctrl.sv=0;ctrl.aim=null;ctrl.kaim=null;ctrl.dir=0; /* a finger that was down is let go */
@@ -189,6 +192,7 @@ function setInsets(o){INS_OVR=o?{t:Math.max(0,+o.t||0),r:Math.max(0,+o.r||0),b:M
    limited by the width, so the band and the bottom margin come out of the letterbox. Phones: unchanged. */
 const TAB_BAND=24,TAB_BAND_MIN=44,TAB_M=28;
 function tabPad(I){if(Math.min(innerWidth,innerHeight)<700)return I;return{t:Math.max(TAB_BAND_MIN,I.t+TAB_BAND),r:I.r+TAB_M,b:I.b+TAB_M,l:I.l+TAB_M}}
+const CORNER=14;
 function fit(){
  const W0=innerWidth,H0=innerHeight,wr=$('wrap'),a=$('app');
  const up=coarse()&&H0>W0; /* a touch screen held upright */
@@ -209,7 +213,9 @@ function fit(){
   else Object.assign(wr.style,{left:'0px',top:H0+'px',transform:'rotate(-90deg)'})}
  else{for(const k of['position','width','height','left','top','transform','transformOrigin'])wr.style[k]=''}
  if(GMD){ /* v2.06: the game screen. #app is the whole window (the field may run under the notch, the sides and the home bar); the DOM banner takes the top; the canvas is the field band (FT..FB, 258 rows) scaled to the rest of the height and as many columns as the width needs */
-  const Im=ROT===1?{t:I.r,r:I.b,b:I.l,l:I.t}:ROT===-1?{t:I.l,r:I.t,b:I.r,l:I.b}:{t:I.t,r:I.r,b:I.b,l:I.l};
+  const Im=ROT===1?{t:I.r,r:I.b,b:I.l,l:I.t}:ROT===-1?{t:I.l,r:I.t,b:I.r,l:I.b}:{t:I.t,r:I.r,b:I.b,l:I.l},
+   /* v5.78 (#469, owner's Android: the bar was cut off by the rounded corners): Android often reports no safe area, so on a phone the bar and the corner buttons keep at least CORNER px from the sides (+8 in the CSS). The field itself still uses the real insets (Im, --pl0, --pr0) */
+   cm=coarse()&&Math.min(GW,GH)<600?CORNER:0;
   /* v3.55 TABLETS: the field itself sits inside the side margins (28 px), but never smaller than a 1024-wide tablet's field (players keep their v3.53 size there) */
   const fm=Math.min(GW,GH)>=700?Math.max(0,Math.min(TAB_M,Math.floor((GW-1024)/2))):0,FW=GW-2*fm;
   const kb=clamp(GH/390,1,1.5),kk=.9*kb,bh=Math.round(34*kk)+Math.round(Im.t),dbh=(typeof dbxRoom==='function'?dbxRoom(kb):0),fh=Math.max(40,GH-bh-dbh),s0=FW/600,hsH=Math.round(18*kb),hrm=Math.min(18,Math.max(8,Math.ceil(hsH/Math.min(s0,fh/266)))),hr=clamp(Math.floor(fh/s0-258),hrm,18),s=Math.min(fh/(258+hr),s0),cw=Math.max(120,Math.round(FW/s)),chh=(258+hr)*s,sp=Math.max(0,(fh-chh)/2); /* v2.10: HR extra rows above the band (heads at the top sideline): 18 when the width limit leaves black strips anyway (free), at least 8 on tall-narrow phones (about 3% smaller) */ /* v2.07: never narrower than 50 yards (600 columns); when the width limit wins the field band is centered and the spare rows above and below are black */
@@ -223,7 +229,7 @@ function fit(){
   parkFit(s,bh+dbh+sp,chh,GH,bh+dbh);   /* v4.91 (#206 A): dbh = the DOWN BOX band under the scoreboard (CASUAL; 0 otherwise) */
   W=cw;H=258+HR;VW=W/PPY;GI={l:Im.l/s,r:Im.r/s,b:Math.max(0,(Im.b-sp)/s)};GEO={s,kb,Im,sp,ct:bh+dbh+sp,ch:chh,dbt:bh,dbh};
   a.style.setProperty('--hsh',hsH+'px');a.style.setProperty('--fm',fm+'px');a.style.setProperty('--k',kk);a.style.setProperty('--kb',kb);a.style.setProperty('--bh',bh+'px');a.style.setProperty('--ct',(bh+dbh+sp)+'px');a.style.setProperty('--dbt',bh+'px');a.style.setProperty('--dbh',dbh+'px');a.style.setProperty('--ch',chh+'px');
-  a.style.setProperty('--pt',Im.t+'px');a.style.setProperty('--pr',Im.r+'px');a.style.setProperty('--pb',Im.b+'px');a.style.setProperty('--pl',Im.l+'px');return}
+  a.style.setProperty('--pt',Im.t+'px');a.style.setProperty('--pr',Math.max(cm,Im.r)+'px');a.style.setProperty('--pb',Im.b+'px');a.style.setProperty('--pl',Math.max(cm,Im.l)+'px');a.style.setProperty('--pr0',Im.r+'px');a.style.setProperty('--pl0',Im.l+'px');return}
  /* the play designer keeps the 16:9 box and its 640x360 drawing */
  if(cv.width!==640||cv.height!==360){cv.width=640;cv.height=360;cx.imageSmoothingEnabled=false}
  W=640;H=360;VW=W/PPY;GI={l:0,r:0,b:0};

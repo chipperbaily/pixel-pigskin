@@ -66,18 +66,18 @@ function coachNote(g,win,half){try{
  if(side==='o'&&out.hurt&&out.work&&out.hurt.beat&&out.work.key!==out.hurt.beat&&cnKind(out.work.wf)===cnKind(out.hurt.key)&&/\. [^.]*\.$/.test(out.hurt.text))out.hurt.text=out.hurt.text.replace(/ [^.]*\.$/,'');
  /* v4.10: the robber and the trips rotation (rob.js): one snap is enough, like the cheats below (which win when both happened) */
  if(side==='o'){const ro=L.find(e=>e.rb==='o'),ri=L.find(e=>e.rb==='i'),to=L.find(e=>e.rt==='o'),ti=L.find(e=>e.rt==='i');
-  if(to)out.work={k:'work',key:'ROT',text:'They rotated to your trips, and you went backside.',try:null};else if(ro)out.work={k:'work',key:'ROB',text:'You read past the robber to your #2 and #3 reads.',try:null};
-  if(ri)out.hurt={k:'hurt',key:'ROB',text:'A robber sat on your first read and took it away. When the middle defender jumps #1, look to #2.',try:'LOOK TO #2 WHEN A ROBBER SITS ON YOUR FIRST READ'};
-  else if(ti)out.hurt={k:'hurt',key:'ROT',text:'They rotated to your trips and your throws to that side went nowhere. When the safety rotates over, throw backside.',try:'THROW BACKSIDE WHEN THEY ROTATE TO YOUR TRIPS'}}
+  if(to)out.work={k:'work',key:'ROT',text:tx('note.rot.good'),try:null};else if(ro)out.work={k:'work',key:'ROB',text:tx('note.rob.good'),try:null};
+  if(ri)out.hurt={k:'hurt',key:'ROB',text:tx('note.rob.bad'),try:'LOOK TO #2 WHEN A ROBBER SITS ON YOUR FIRST READ'};
+  else if(ti)out.hurt={k:'hurt',key:'ROT',text:tx('note.rot.bad'),try:'THROW BACKSIDE WHEN THEY ROTATE TO YOUR TRIPS'}}
  /* v4.11: blitz tells (tl.js) */
  if(side==='o'){const o=L.find(e=>e.tl==='o'),i=L.find(e=>e.tl==='i'),b=L.find(e=>e.tl==='b');
-  if(o)out.work={k:'work',key:'TELL',text:'You read their blitz and beat it.',try:null};
-  if(i)out.hurt={k:'hurt',key:'TELL',text:'They showed blitz and got there. When a defender walks up into a gap, check to a screen or HOT.',try:'CHECK TO A SCREEN OR HOT WHEN THEY SHOW BLITZ'};
-  else if(b)out.hurt={k:'hurt',key:'TELL',text:'They showed blitz and backed out, and your check lost yards. If both safeties stay deep, it may be a bluff.',try:'TRUST THE BLUFF WHEN BOTH SAFETIES STAY DEEP'}}
+  if(o)out.work={k:'work',key:'TELL',text:tx('note.tell.good'),try:null};
+  if(i)out.hurt={k:'hurt',key:'TELL',text:tx('note.tell.bad'),try:'CHECK TO A SCREEN OR HOT WHEN THEY SHOW BLITZ'};
+  else if(b)out.hurt={k:'hurt',key:'TELL',text:tx('note.bluff.bad'),try:'TRUST THE BLUFF WHEN BOTH SAFETIES STAY DEEP'}}
  /* v4.02: a defender who cheated: beaten in the space he left (what worked) or a pick near him (what hurt) */
  if(side==='o'){const CW={S:'a safety cheating up',C:'a corner cheating inside',L:'linebackers crowding the line'},o1=L.find(e=>e.cho),i1=L.find(e=>e.chi);
   if(o1)out.work={k:'work',key:'CH'+o1.ch,text:`You made them pay for ${CW[o1.ch]}.`,try:null};
-  if(i1)out.hurt={k:'hurt',key:'CH'+i1.ch,text:i1.ch==='L'?'They crowded the line with linebackers and your runs went nowhere. When they crowd, try play-action.':i1.ch==='S'?'You threw a pick in front of a safety cheating up. When he creeps up, go deep over him.':'You threw a pick near a corner cheating inside. When he cheats in, throw outside or deep on him.',try:i1.ch==='L'?'PLAY-ACTION WHEN THE LINEBACKERS CROWD':i1.ch==='S'?'DEEP OVER A SAFETY CHEATING UP':'OUTSIDE OF A CORNER CHEATING INSIDE'}}
+  if(i1)out.hurt={k:'hurt',key:'CH'+i1.ch,text:i1.ch==='L'?tx('note.crowd.bad'):i1.ch==='S'?tx('note.safety.bad'):tx('note.corner.bad'),try:i1.ch==='L'?'PLAY-ACTION WHEN THE LINEBACKERS CROWD':i1.ch==='S'?'DEEP OVER A SAFETY CHEATING UP':'OUTSIDE OF A CORNER CHEATING INSIDE'}}
  if(side==='o'&&!out.read&&typeof dsNote==='function'){const ds=dsNote(L);if(ds&&(!out[ds.k]||(ds.k==='work'&&TN_OFF.includes(out.work.key))))out[ds.k]=ds}   /* v4.12: did I attack their style (ds.js): over the plain 'what worked', never over a robber / rotation / tell / cheat line */
  const order=win===true?['work','read','hurt']:['read','hurt','work'];
  const f=order.map(k=>out[k]).filter(Boolean).slice(0,2);if(!f.length)return null;

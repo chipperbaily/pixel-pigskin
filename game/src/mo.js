@@ -10,7 +10,7 @@
    A CHECK > SWAP after the motion keeps it: alignDef calls motReapply(), which puts the motion man and the defenders who moved back on their motion spots.
    Events: MOTION {i,y0,ty} when he starts, MOTION_SET {i} when he sets, TIP {k:'motion',text} each tap (the screen decides CASUAL / once). G.mot is the state (Build: dotted path, CHECK *). */
 const MOT_ON=true,MOT_BACK=true,MOT_OUT=.8,MOT_T=1.6,MOT_DY=3,MOT_BUMP=1.5,MOT_GAP=1.5,MOT_NUM=7,MOT_BLUFF0=.05,MOT_BLUFF1=.25;   /* v4.51 (Bots #123): 3 yd (was 7): a 7 yd move broke the next play's spacing; 3 yd keeps the tell */
-const MOT_TIP="MOTION: if a defender follows him, it's man. If they shift, it's zone. Then CHECK > SWAP.";
+const MOT_TIP=()=>tx('tip.motion');
 const M_TY=(ty,s,o)=>ty+s*o;
 const motBluffP=()=>MOT_BLUFF0+(MOT_BLUFF1-MOT_BLUFF0)*(clamp(DIFF(),1,10)-1)/9;
 function motCan(){try{return !!(MOT_ON&&G&&G.mode==='presnap'&&G.poss==='me'&&!G.dfo&&!G.online&&!OL.on&&!G.pat&&!G.fake&&!G.mot&&(callPlay()||G.cpt)&&motWho()>=0)}catch(e){return false}}
@@ -43,7 +43,7 @@ function motTap(){if(!motCan())return false;
  else if(!bl||!near(null,true)){for(const z of J.zone){const d=z[0];if(z[1].dep>=15||G.dl.includes(d))continue;if(Math.abs(d.y-ty)<8)bump(d)}shown='zone'}
  else{const d=near(null,true);follow(d);const z=d&&J.zone.find(q=>q[0]===d);if(z)keepZ={k:di(d),z:Object.assign({},z[1])};shown='man'}
  G.mot={i,y0,ty,x:r.x,t:0,done:false,honest:hon,bluff:bl,shown,swap,keepZ,mv:mv.map(([k,x1,y1,fo])=>({k,x0:G.defs[k].x,y0:G.defs[k].y,x1,y1,f:!!fo}))};
- engEmit('MOTION',{i,y0,ty});engEmit('TIP',{k:'motion',text:MOT_TIP});
+ engEmit('MOTION',{i,y0,ty});engEmit('TIP',{k:'motion',text:MOT_TIP()});
  return true}
 /* one pre-snap frame of the motion (eng.js gameStep) */
 /* v4.55 there and back (MOT_BACK): out over MOT_OUT (the tells happen here), back to his own spot by MOT_T. A defender who follows him (man, or the zone bluff)

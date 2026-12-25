@@ -94,7 +94,7 @@ function rkOT(){G.ot=true;G.rkOt=(G.rkOt||0)+1;G.clock=60;G.los=25;G.down=1;G.fd
 /* ---- the leave panel in a ranked game: SAVE AND EXIT (resume later) or FORFEIT (a loss by 20) ---- */
 {const x0=xpDraw;xpDraw=function(msg){x0.apply(this,arguments);try{if(!(G&&G.rk)||XP.v==='ask')return;const e=$('xp'),c=e&&e.querySelector('.xpc');if(!c)return;
  c.querySelectorAll('[data-xp="yes"],[data-xp="save"],[data-xp="abandon"]').forEach(b=>b.remove());const k=c.querySelector('[data-xp="keep"]');
- const h=`<button class="btn" data-rkx="save">SAVE AND EXIT</button><button class="btn alt" data-rkx="ff">FORFEIT (LOSS BY 20)</button>`;if(k)k.insertAdjacentHTML('beforebegin',h);else c.insertAdjacentHTML('beforeend',h)}catch(e){}}}
+ const h=`<button class="btn" data-rkx="save">SAVE AND EXIT</button><button class="btn alt" data-rkx="ff">FORFEIT (LOSS BY 20)</button>`;if(k){k.classList.add('alt');k.insertAdjacentHTML('beforebegin',h)}else c.insertAdjacentHTML('beforeend',h)}catch(e){}}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rkx]');if(!b||!G||!G.rk)return;
  if(b.dataset.rkx==='save'){if(G.mode==='presnap')gsWrite();xpClose();rkLand('Saved. RESUME it here when you are ready.')}
  else if(b.dataset.rkx==='ff'){rkDrop();const a=rkApply(0,20,'ff');xpClose();rkLand('Forfeit: counted as a loss by 20 ('+(a.pl?'placed at '+a.r1:(a.r1-a.r0)+', now '+a.r1)+').')}}catch(x){}});
@@ -118,16 +118,7 @@ function rkHowHtml(){const r=rkLoad().r,me=rkRankIx(r),sg=n=>n===0?'0':(n>0?'+':
  const ex=[100,500,1000],cols=[['Win by 20+',20],['Win by 1',1],['Lose by 1',-1],['Lose by 20+',-20]];
  const tbl=`<table class="rkhx"><thead><tr><th>Rating</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${ex.map(r0=>`<tr><th>${r0}</th>${cols.map(c=>`<td>${sg(chg(r0,c[1]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  const p0=rkPlace(0,20),p1=rkPlace(20,0),s0=rkSpeed(100),s1=rkSpeed(1000);
- const lines=[`You play offense against a bot matched to your rating. The computer runs its drives.`,
-  `Your first game places you: against the level 2 bot, the score puts you between ${p0} and ${p1}.`,
-  `A win raises your rating and a loss lowers it. The bigger the margin (up to 20 points), the bigger the change.`,
-  `It's easier to climb low and harder high: wins count for more at low ratings, losses for more at high ones.`,
-  `A forfeit counts as a loss by 20. No ties: a tie goes to sudden-death overtime, again and again.`,
-  `Both teams are rated 5 with no upgrades. Quarters are 90 seconds.`,
-  `Game speed rises with your rating, from ${s0.toFixed(1)} at 100 to ${s1.toFixed(1)} at 1000. Above 1000 the bot's team gets stronger.`,
-  ...(seaIx()>=0?[`A season lasts 3 weeks. When a new one starts, a rating above 500 moves halfway back to 500 (900 becomes ${seaCut(900)}). Your best rank of each season, your peak and your unlocks are kept.`]:[]),
-  `STATS keeps your career numbers from every ranked game you finish.`,
-  `Signed in with Google, your rating follows your account, and friends you accept see your rank on the FRIENDS leaderboard.`];
+ const V={low:p0,high:p1,slow:s0.toFixed(1),fast:s1.toFixed(1),cut:seaCut(900)},lines=['bot','place','margin','climb','forfeit','teams','speed',...(seaIx()>=0?['season']:[]),'stats','account'].map(k=>txh('rank.'+k,V));
  return`<div class="rkhw"><div class="rkhh"><h1 class="mh">HOW RANKED WORKS</h1><button class="btn" data-rk="howx">CLOSE</button></div>
  <h3>THE RANKS</h3>${me<0?'<p class="sm">You are not placed yet: play your placement game.</p>':''}<ol class="rkhl">${ranks}</ol>
  <h3>HOW IT WORKS</h3><ul class="rkhi">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>

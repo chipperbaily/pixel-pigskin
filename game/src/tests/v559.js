@@ -1,12 +1,12 @@
 /* v5.59 (#393 step 1) THE PLAYER ART HAS ONE HOME: src/sprites.js (PPSPR).
    1. sprites.js runs on its own (only document.createElement), and has the calls the SPRITES view needs.
    2. NO LEFTOVERS: the built page has the art once (one fgDraw, one figMake, one fgFrontDraw) and CLASSIC draws through PPSPR.
-   3. SAME PICTURE: every side figure (3 skins x stand/ready/p3 + 8 run frames x both facings, with and without the COLOR HELP ring, 2 sizes),
-      every front/back figure and the side figure at the designer's scale are pixel-identical to v5.58's page; the lean and jump numbers match v5.58's drawP.
+   3. SAME PICTURE (v5.78: against sprites.js run by itself): every side figure (3 skins x stand/ready/p3 + 8 run frames x both facings, with and without the COLOR HELP ring, 2 sizes),
+      every front/back figure are pixel-identical; the lean and jump numbers match v5.58's drawP.
    4. A CLASSIC game plays 6 snaps with players on the figure layer and no page errors.
-   Usage: node v559.js [new index.html] [old index.html] */
+   Usage: node v559.js [index.html] */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),vm=require('vm');
-const NEW=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html')),OLD=path.resolve(process.argv[3]||'/home/claude/srcwt/game/index.html');
+const NEW=path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'));
 let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 /* 1 */
 const SRC=fs.readFileSync(path.join(__dirname,'..','sprites.js'),'utf8');
@@ -34,15 +34,19 @@ ok(H.includes(SRC.trim().slice(0,400))&&H.includes('PPSPR.player(FX,')&&H.includ
    const skins=['#f1c9a0','#c68c5f','#8a5a3b'],o=[];
    for(const R of[2,3])for(const sk of skins)for(const face of[1,-1])for(const mk of[0,1]){for(const pose of['stand','ready','p3'])o.push(P.figMake(u,sk,pose,0,face,R,undefined,mk).c.toDataURL());for(let i=0;i<8;i++)o.push(P.figMake(u,sk,'run',i/8,face,R,undefined,mk).c.toDataURL())}
    for(const t of[0,1,2])for(const pose of['stand','ready','p3','run'])for(const back of[false,true])o.push(P.figFront(u,t,pose,pose==='run'?.375:0,back,4.5).c.toDataURL());
-   for(const t of[0,1,2])o.push(P.figSide(u,t,'run',.25,1,3,1).c.toDataURL());
    return o});await c.close();return r};
- const A=await pics(OLD),B=await pics(NEW);let d=0;for(let i=0;i<A.length;i++)if(A[i]!==B[i])d++;
- ok(A.length===B.length&&A.length===291&&d===0,'figures pixel-identical to v5.58: '+B.length+' bitmaps, '+d+' differ');
+ /* v5.78 (#463): the baseline is sprites.js itself (it was v5.58's page): the page must draw exactly what the file draws on its own, whatever the art looks like */
+ const own=async()=>{const p=await br.newPage();await p.setContent('<body></body>');await p.addScriptTag({content:SRC});const r=await p.evaluate(()=>{const u={helmet:{shell:'#1d4ed8',stripe:'#ffffff',mask:'#cccccc',logo:'#ffd400'},jersey:{main:'#1d4ed8',trim:'#ffffff',number:'#ffffff',sleeve:'#0b2a8a'},pants:{main:'#eeeeee',stripe:'#1d4ed8'},socks:{main:'#1d4ed8',stripe:'#ffffff'},shoes:'#111111',gloves:'#ffffff'},P=PPSPR,o=[];
+   for(const R of[2,3])for(const sk of['#f1c9a0','#c68c5f','#8a5a3b'])for(const face of[1,-1])for(const mk of[0,1]){for(const pose of['stand','ready','p3'])o.push(P.make(u,sk,pose,0,face,R,undefined,mk).c.toDataURL());for(let i=0;i<8;i++)o.push(P.make(u,sk,'run',i/8,face,R,undefined,mk).c.toDataURL())}
+   for(const t of[0,1,2])for(const pose of['stand','ready','p3','run'])for(const back of[false,true])o.push(P.frontMake(u,P.SK[t][0],pose,pose==='run'?.375:0,back,4.5).c.toDataURL());return o});await p.close();return r};
+ const A=await own(),B=await pics(NEW);let d=0;for(let i=0;i<A.length;i++)if(A[i]!==B[i])d++;
+ ok(A.length===B.length&&A.length===288&&d===0,'the page draws sprites.js pixel for pixel: '+B.length+' bitmaps, '+d+' differ');
  /* a CLASSIC game */
  const c=await br.newContext({viewport:{width:844,height:390},deviceScaleFactor:2,hasTouch:true,isMobile:true});await c.addInitScript(()=>{localStorage.clear();localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.style','coach')});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+NEW);await p.waitForFunction(()=>window.__pp);
  await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.startGame()});let snaps=0,lit=0;
- const seen={};for(let i=0;i<1500&&snaps<6;i++){const s=await p.evaluate(()=>{const g=__pp.G();if(!g)return null;if(g.mode==='presnap'){try{__pp.snap()}catch(e){}return 'snap'}
+ const seen={};for(let i=0;i<1500&&snaps<6;i++){const s=await p.evaluate(()=>{const g=__pp.G();if(!g)return null;if(g.mode==='presnap'){if(g.down===4)g.down=1;try{__pp.snap()}catch(e){}return g.mode==='live'?'snap':'presnap'}
+   try{const pp=__pp;if(g.mode==='kickoff')pp.kickDeep();else if(g.mode==='pbp'){pp.pbpSkip();pp.pbpGo()}else if(g.mode==='patchoice')pp.startKickAim('xp');else if(g.mode==='kickaim')pp.kickFire(0,140);else if(g.mode==='half'){const h=document.getElementById('bHalf');if(h)h.click()}else if(g.mode==='banner'&&g.bn)g.bn.left=0}catch(e){}
    if(g.mode==='live'){const cv=document.getElementById('cfg');if(cv){const x=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let k=3;k<x.length;k+=64)if(x[k])n++;return 'live:'+n}}return g.mode});
   seen[String(s).split(':')[0]]=1;if(s==='snap')snaps++;else if(s&&s.startsWith('live:')&&+s.slice(5)>50)lit++;await new Promise(r=>setTimeout(r,60))}
  ok(snaps>=6&&lit>0,'a CLASSIC game: '+snaps+' snaps, players drawn on the figure layer in '+lit+' live frames (modes seen: '+Object.keys(seen).join(' ')+')');

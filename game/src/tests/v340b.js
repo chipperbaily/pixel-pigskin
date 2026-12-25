@@ -19,7 +19,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   ok(g0.first==='me'&&g0.tut&&g0.exh,'1b: PLAY NOW starts a quick game in which the player receives');
   ok(g0.d===1&&g0.d0===5,'1c: the guided drive plays easy (level '+g0.d+'), the saved setting stays '+g0.d0);
   await toMyPre(p);await sleep(150);
-  let t=await tutText(p);ok(/Drag the QB back and let go\./.test(t)&&/SKIP TUTORIAL/.test(t),'2: step 1 PASS shows with SKIP TUTORIAL: '+t);
+  let t=await tutText(p);ok(/Drag the QB back and let go\./.test(t)&&(await p.evaluate(()=>(document.getElementById("tutx")||{}).textContent))==="EXIT TUTORIAL","2: step 1 PASS shows with EXIT TUTORIAL: "+t);
   const c0=await p.evaluate(()=>{const pp=window.__pp,c=pp.G().clock;for(let i=0;i<50;i++)pp.update(.1);return[c,pp.G().clock,pp.G().mode]});
   ok(c0[0]===c0[1]&&c0[2]==='presnap','2b: the clock does not run while a step waits');
   const hand=await p.evaluate(()=>{const h=document.querySelector('.tuh');return h?h.className:''});ok(/tuh-pass/.test(hand),'2c: an animated hand shows the move');
@@ -53,11 +53,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await p.evaluate(()=>window.__pp.tutGo());await toMyPre(p);
   await p.evaluate(()=>{const pp=window.__pp,G=pp.G();pp.snap('pass');for(let i=0;i<40&&G.play.phase!=='back';i++)pp.update(.05);for(let i=0;i<12;i++)pp.update(.05);pp.throwAt(G.los+8,20);for(let i=0;i<400&&pp.G().mode==='live';i++)pp.update(.05)});
   await toMyPre(p);await sleep(150);ok(/Or tap a receiver/.test(await tutText(p)),'11: at step 2');
-  await p.evaluate(()=>document.querySelector('[data-tu="skip"]').click());await sleep(150);
-  ok((await tutText(p))===''&&!(await p.evaluate(()=>window.__pp.TUT.on)),'11b: SKIP TUTORIAL ends the steps');
-  const go=await p.evaluate(()=>{const pp=window.__pp;pp.snap('run');for(let i=0;i<400&&pp.G().mode==='live';i++)pp.update(.05);return pp.G().mode});
-  ok(go!=='live'&&(await tutText(p))==='','11c: the game plays on normally ('+go+')');
-  ok(await p.evaluate(()=>window.__pp.DIFF())===3,'11d: after a skip the game stays one notch easy (level 3 at setting 5), the soft defense is off');
+  await p.evaluate(()=>document.getElementById('tutx').click());await sleep(400);
+  ok((await tutText(p))===''&&!(await p.evaluate(()=>window.__pp.TUT.on||!!window.__pp.G()))&&await p.evaluate(()=>!!document.querySelector('[data-xh="go"]')&&localStorage.getItem('pixelPigskin.tut')==='1'),'11b: EXIT TUTORIAL (v5.78, #468): the tutorial is done and the QUICK PLAY set-up opens');
   ok(errs.length===0,'11e: no page errors '+errs.slice(0,2));await ctx.close()}
  /* ---- 3 QUICK LEAGUE, existing player, first league game ---- */
  {const {p,ctx,errs}=await page(390,800);await p.evaluate(()=>localStorage.setItem('pixelPigskin.style','standard'));   /* v3.41: CASUAL shows QUICK LEAGUE only */

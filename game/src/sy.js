@@ -23,7 +23,8 @@ const STY_IO={
  sn:[()=>v24On('sn')?1:0,v=>v24Set('sn',!!v)],
  dfx:[()=>S&&S.dfx==='advanced'?'advanced':'basic',v=>{if(S&&!S.sbx){S.dfx=v==='advanced'?'advanced':'basic';try{save()}catch(e){}}}],
  dcall:[()=>S&&(S.dcall==='RANDOM'||S.dcall==='KEEP')?S.dcall:'SUGGESTED',v=>{if(S&&!S.sbx){S.dcall=v==='RANDOM'||v==='KEEP'?v:'SUGGESTED';try{save()}catch(e){}}}]};
-const kicksAuto=()=>STY_IO.kicks[0]()==='AUTO',upAuto=()=>STY_IO.up[0]()==='AUTO',callTab0=()=>STY_IO.ctab[0]();
+const kicksAuto=()=>{try{if(n3Game())return n3KickAuto()}catch(e){}return STY_IO.kicks[0]()==='AUTO'},   /* v5.78 (#461): a STADIUM game has its own setting (n3k.js), AUTO by default */
+ upAuto=()=>STY_IO.up[0]()==='AUTO',callTab0=()=>STY_IO.ctab[0]();
 /* an existing player (any save or older setting on this phone) starts in COACH, so nothing disappears; a new player gets CASUAL when the tutorial ends or is skipped, or at the first league */
 function styInit(){if(setRaw('style'))return;let old=false;
  try{old=rdVis().length>0||Object.keys(localStorage).some(k=>/^pixelPigskin\./.test(k)&&!/\.(tut|fg|fgq|hints|qs|nlmo|style|stykeep|kicks|autoup|calltab|playbook|lastv|pres|usg|theme)$/.test(k))   /* v4.57 (#135 fresh-device check): lastv, pres and usg are written at load, so a brand-new phone was taken for an old one and got COACH */}catch(e){}

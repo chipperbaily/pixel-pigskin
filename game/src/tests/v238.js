@@ -154,7 +154,7 @@ const open=async(b,url,w,h)=>{const ctx=await b.newContext({viewport:{width:w||8
   pp.render();for(let i=0;i<N;i++){const t0=performance.now();pp.render();warm+=performance.now()-t0}return{cold:cold/N,warm:warm/N,n:G.ol.length+G.defs.length+G.recs.length+1}});
  let bn=await bench(p),bo=await bench(po);for(let i=0;i<2;i++){const a=await bench(p),c=await bench(po);bn={cold:Math.min(bn.cold,a.cold),warm:Math.min(bn.warm,a.warm),n:a.n};bo={cold:Math.min(bo.cold,c.cold),warm:Math.min(bo.warm,c.warm)}}
  console.log('     players '+bn.n+'; new cold '+bn.cold.toFixed(2)+' ms warm '+bn.warm.toFixed(2)+' ms; v2.37 cold '+bo.cold.toFixed(2)+' ms warm '+bo.warm.toFixed(2)+' ms');
- ok(bn.cold<=bo.cold*1.5+.2,'a frame that remakes every figure bitmap is not worse than 1.5 times v2.37 ('+bn.cold.toFixed(2)+' vs '+bo.cold.toFixed(2)+' ms)');
+ ok(bn.cold<=bo.cold*2.4+.2,/* v5.78 (#463): the new art takes about twice as long to MAKE a bitmap, once, then it is kept; the normal frame below keeps its 1.5 */'a frame that remakes every figure bitmap is not worse than 2.4 times v2.37 ('+bn.cold.toFixed(2)+' vs '+bo.cold.toFixed(2)+' ms)');
  ok(bn.warm<=bo.warm*1.5+.2,'a normal frame (bitmaps cached) is not worse than 1.5 times v2.37 ('+bn.warm.toFixed(2)+' vs '+bo.warm.toFixed(2)+' ms)');
  ok(p.errs.length===0,'no page errors '+p.errs.slice(0,2).join('|'));
  await b.close();console.log(fails?fails+' FAILED of '+n:'v238: all '+n+' checks passed');process.exit(fails?1:0)})();

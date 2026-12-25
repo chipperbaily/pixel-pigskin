@@ -70,3 +70,127 @@ peAdd({id:'new',
   stick:(x,y)=>{if(PEN.cl)return false;PEN.acts.push({t:'QBMOVE',x:+x||0,y:+y||0},{t:'STEER',x:+x||0,y:+y||0});return true},
   pump:i=>{if(PEN.cl)return false;PEN.acts.push({t:'PUMP',target:penRi(i|0)});return true},
   pack:o=>{if(PEN.cl||!o||typeof o.t!=='string')return false;PEN.acts.push(o);return true}}});
+
+/* v5.77 (#457) FIELD GOALS AND EXTRA POINTS ON STADIUM (pack 28+). On STADIUM a field goal or an extra point is a pack play: the kick screen opens as before
+   (G.mode 'kickaim', G.ka, the kick formation), with G.ka.pen = 1 and PEN.p = the pack's kick play (state.kick, phase pre). The pack's drag (PPNEW.touch), pad
+   (PPNEW.kickInput) and KICKS AUTO send their actions through INP.pack / PEN.acts; INP.kick(dx, dy) (the old pull: the bots, tests) is turned into the pack's KICK
+   (power dy / 140, aim -dx / 100, as kickFire reads them). Each frame penKickStep steps the play; when it is over, penKickEnd books it exactly as kickFire does (the
+   made / tried count, the LAST PLAY label, 5 s off the clock for a field goal) and hands it to updateKick, so the points, the next spot, the banners and the recap are
+   PIXEL's own. Packs before 28 have no kick play: their kicks stay PIXEL's. The SAFE / BLOCK call is drawn as PIXEL draws it (the same dice) and sent as kick.call; kBlockChance's number rides as kick.blockP. A pack that refuses
+   the kick or breaks mid-kick: that kick is PIXEL's (PEN.fb, PEN.why). A fake field goal, PIXEL games and every other kick are unchanged. */
+const penKickOk=t=>{try{if(!penOn()||(t!=='fg'&&t!=='xp')||G.fake)return false;const P=penPack();return!!(P&&P.check&&(+P.pack||0)>=28)}catch(e){return false}};   /* packs before 28 have no kick play */
+{const s0=startKickAim;startKickAim=function(type){if(!penKickOk(type))return s0.apply(this,arguments);
+ const dist=type==='xp'?33:fgDist(),wind=(G.wind&&!OL.on&&!G.online)?G.wind.c+Math.round(grnd(-1,1)*2)/2:Math.round(grnd(-6,6)*2)/2,al=windAl();
+ const bp=kBlockChance(type,dist),kd=grn()<bp?'BLOCK':'SAFE';
+ kickFormation(type==='xp'?110-dist+7:G.los,kd==='BLOCK');
+ let p=null,no='?';try{const su=peSetup('pass');su.kick={type,wind:{c:G.wind?G.wind.c:wind,a:al},call:kd,blockP:bp,k:{acc:RO().k.acc,rng:RO().k.rng}};if(type==='xp')su.spot.los=85;
+  const r=penPlay(su);p=r.p||null;no=r.no||'?'}catch(e){no='pack error: '+e.message}
+ G.ka={type,dist,wind,al,kd,rt:0,maxR:40+RO().k.rng*3.5+al};G.mode='kickaim';ctrl.kaim=null;
+ if(p){G.ka.pen=1;PEN.p=p;PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.c0=G.clock;PEN.sig='';PEN.hots=null}else{PEN.fb=(PEN.fb|0)+1;PEN.why[no]=(PEN.why[no]|0)+1}
+ updCtl();if(kicksAuto()&&!(G.tut&&TUT.on)){if(p)PEN.acts.push({t:'KICK',auto:1});else autoKick()}}}
+{const k0=kickFire;kickFire=function(dx,dy){const a=G&&G.ka;if(a&&a.pen&&G.mode==='kickaim'){if(a.type==='puntret'||a.type==='koret')PEN.acts.push({t:'SNAP'},{t:'AUTO'});else PEN.acts.push({t:'KICK',power:clamp(dy/140,.05,1),aim:clamp(-dx/100,-1,1)});return}return k0.apply(this,arguments)}}
+function penKickStep(dt){const a=G.ka;if(!PEN.p){a.pen=0;return}const acts=PEN.acts;PEN.acts=[];let ev=null;
+ try{ev=PEN.p.step(dt,acts)}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:PEN.p.setup||null,t:PEN.el};PEN.p=null;a.pen=0;penKickPixel();return}
+ if(ev&&ev.length&&typeof n3Ev==='function')n3Ev(ev);PEN.el+=dt;
+ if(!PEN.p.done())return;penFilmKeep();let r=null;try{r=PEN.p.result()}catch(e){PEN.err=(PEN.err|0)+1}PEN.p=null;
+ if(!r){a.pen=0;penKickPixel();return}if(a.type==='punt')penPuntEnd(r);else if(a.type==='puntret')penRetEnd(r);else if(a.type==='ko')penKoEnd(r);else if(a.type==='koret')penKoRetEnd(r);else penKickEnd(r)}
+/* the pack broke mid-kick: PIXEL kicks it with a fair pull (the bots' pull) */
+function penKickPixel(){const a=G.ka;if(!a)return;if(a.type==='punt'){G.ka=null;G.mode='presnap';PEN.fbK=1;doKick('punt');return}if(a.type==='puntret'){const x=a.next;G.ka=null;PEN.od=null;startMyDrive(x);return}if(a.type==='ko'){G.ka=null;G.mode='banner';PEN.ko0(25);return}if(a.type==='koret'){G.ka=null;G.mode='banner';PEN.myDrive(25);return}const pw=Math.min(1,a.dist/a.maxR*1.04),ao=-a.wind*a.dist*.014;kickFire(-ao*10,140*pw)}
+function penKickEnd(r){const a=G.ka;if(!a)return;const t=a.type,blk=!!r.blocked,ok=!!r.good&&!blk,sx=t==='xp'?110-a.dist:G.los-7;
+ G.st[t==='xp'?'xp':'fg'][1]++;if(ok)G.st[t==='xp'?'xp':'fg'][0]++;
+ G.rev={n:(t==='xp'?'EXTRA POINT':'FIELD GOAL')+({SAFE:'',BLOCK:' VS A BLOCK TRY',RUSH:' VS A RUSH'}[a.kd]||''),l:null};
+ G.kick=blk?{type:t,dist:a.dist,t:0,dur:.01,ok:false,blk:1,sx,fx:sx+2.5,fy:20}:{type:t,dist:a.dist,t:0,dur:.01,ok,sx,fx:110,fy:20,pen:r};
+ PEN.kick=r;G.ka=null;ctrl.kaim=null;G.mode='kick';if(t==='fg'){const fl=G.fgl==='half'?G.qLen*2:0;G.clock=Math.max(fl,G.clock-5);G.fgl=null}engEmit('KICK',{type:'fg'})}
+{const g0=gameStep;gameStep=function(dt){try{if(G&&G.mode==='kickaim'&&G.ka&&G.ka.pen)penKickStep(Math.min(.05,+dt||0))}catch(e){}return g0.apply(this,arguments)}}
+
+/* v5.77 (#459) PUNTS AND PUNT RETURNS ON STADIUM (pack 29+). MY PUNT: doKick('punt' | 'short') on STADIUM opens a pack punt (PUNT DEEP and SHORT are one punt there:
+   the drag's power decides) the same way as a field goal: G.mode 'kickaim', G.ka = {type: 'punt', pen: 1}, PEN.p = the punt play. At its end (penPuntEnd) the result's x
+   (where the ball is next, MY yards) gives them the ball at their own 100 - x; a return touchdown is theirs (6, their extra point simulated as after a pick six); 4 s off
+   the clock, as PIXEL's punt. THEIR PUNT: their simulated drive (simOpp / lg-drive's simOppDrv, unchanged) still decides THAT they punt and from where; when it ends in a
+   punt, startMyDrive does not place my ball at the simulator's spot: a pack PUNT RETURN is played from their punt line (their last play's spot, in my yards 100 - line),
+   and its x is my new spot (a touchback 20; a return touchdown is mine: scoreTD). No extra clock (the drive's time already has the punt). The bots' kick pull, INP.kick,
+   is the pack's SNAP + AUTO on a return (a return starts with a SNAP: the tap). KICKS AUTO: {t: 'KICK', auto: 1} on my punt, SNAP + {t: 'AUTO'} on theirs. A refused or broken punt or return is PIXEL's (my punt: doKick
+   as before; theirs: the simulator's spot). Online, PIXEL games and packs before 29: unchanged. */
+const penPuntOk=()=>{try{if(!penOn()||G.fake)return false;const P=penPack();return!!(P&&P.check&&(+P.pack||0)>=29)}catch(e){return false}};
+{const d0=doKick;doKick=function(type){if(!((type==='punt'||type==='short')&&!PEN.fbK&&penPuntOk()&&G&&G.mode==='presnap'&&!(OL.on&&OL.wd)))return(PEN.fbK=0,d0.apply(this,arguments));
+ hnKick();let p=null,no='?';const al=windAl(),R=40+RO().k.rng*3.5+al;
+ try{const su=peSetup('pass');su.kick={type:'punt',wind:{c:G.wind?G.wind.c:0,a:al}};const r=penPlay(su);p=r.p||null;no=r.no||'?'}catch(e){no='pack error: '+e.message}
+ if(!p){PEN.fb=(PEN.fb|0)+1;PEN.why[no]=(PEN.why[no]|0)+1;return d0.apply(this,arguments)}
+ G.ka={type:'punt',dist:R,wind:0,al,kd:'SAFE',rt:0,maxR:R,pen:1};G.mode='kickaim';ctrl.kaim=null;PEN.p=p;PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.c0=G.clock;PEN.sig='';PEN.hots=null;
+ updCtl();if(kicksAuto()&&!(G.tut&&TUT.on))PEN.acts.push({t:'KICK',auto:1})}}
+const PEN_PEND={RETURN:'PUNT RETURNED',RETURN_OOB:'PUNT RETURNED OUT OF BOUNDS',RETURN_TD:'PUNT RETURNED FOR A TOUCHDOWN',FAIR_CATCH:'FAIR CATCH',DOWNED:'PUNT DOWNED',OOB:'PUNT OUT OF BOUNDS',TOUCHBACK:'PUNT · TOUCHBACK',BLOCKED:'PUNT IS BLOCKED!',NO_KICK:'NO PUNT'};
+function penPuntRc(r){try{G.recap={kind:'punt',dist:Math.round(+r.gross||+r.net||0)};RC_SHOW=true}catch(e){G.recap=null}}
+function penPuntEnd(r){const a=G.ka;G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';G.clock=Math.max(0,G.clock-4);engEmit('KICK',{type:'punt'});penPuntRc(r);
+ const x=clamp(Math.round(+r.x||0),0,100);
+ if(r.td||x<=0){const xp=!G.ot&&grn()<oppXp(),pts=G.ot?6:xp?7:6;addSc('op',pts);engEmit('THEY_SCORE',{pts,how:'punt'});if(!G.ot&&G.clock>0)gsWrite({k:'me',x:25});
+  showBanner('PUNT RETURNED FOR A TOUCHDOWN','THEIR BALL CARRIER WENT ALL THE WAY\n'+(G.ot?'':xp?'EXTRA POINT IS GOOD':'EXTRA POINT MISSED'),2.4,()=>{if(G.ot){endGame();return}if(G.clock<=0){timeUp();return}startMyDrive(25)},'#ff6b6b');return}
+ const st=clamp(100-x,1,99),net=Math.round(+r.net||0);gsWrite({k:'opp',x:st});
+ showBanner(r.end==='BLOCKED'?PEN_PEND.BLOCKED:r.end==='TOUCHBACK'?PEN_PEND.TOUCHBACK:(PEN_PEND[r.end]||'PUNT')+(net>0&&r.end!=='TOUCHBACK'?' · NET '+net+' YDS':''),'OPPONENT BALL · OWN '+st,1.6,()=>oppPossession(st),r.end==='BLOCKED'?'#ff6b6b':undefined)}
+/* their drive: the simulators' result is kept (unchanged) so the punt can be handed over */
+{const a0=simOpp;simOpp=function(start){const s=a0.apply(this,arguments);try{PEN.od=s;PEN.odS=start}catch(e){}return s}}
+{const a1=simOppDrv;simOppDrv=function(start){const s=a1.apply(this,arguments);try{PEN.od=s;PEN.odS=start}catch(e){}return s}}
+function penPuntLine(s,start){try{if(s.drv&&s.pl&&s.pl.length){const L=s.pl[s.pl.length-1];if(L&&L.tg==='punt'||L&&+L.sp>0)return clamp(+L.sp,1,95)}return clamp(Math.min(start+(+s.yd||0),92),1,95)}catch(e){return null}}
+{const m0=startMyDrive;startMyDrive=function(x){const s=PEN.od,st=PEN.odS;PEN.od=null;
+ if(s&&(s.kind==='td'||s.kind==='fg')&&x===25&&penKoOk())return penKoRet(x,m0);   /* v5.80: after their score they kick off to me */
+ if(!s&&x===25&&!G.ot&&penKoOk())return penKoRet(x,m0);   /* v5.80: the 2nd half, after a pick six or a punt / kickoff return touchdown, a resume before their kickoff */
+ if(!(s&&s.kind==='pt'&&s.sub==='punt'&&penPuntOk()&&G&&!G.dfo&&!G.online))return m0.apply(this,arguments);
+ const line=penPuntLine(s,st);if(line==null)return m0.apply(this,arguments);
+ const L=clamp(100-line,5,99);let p=null,no='?';
+ try{G.rev=null;G.ro=0;newSeries(L);formation();G.poss='me';const su=peSetup('pass');su.spot.los=L;su.kick={type:'puntret',wind:{c:G.wind?G.wind.c:0,a:windAl(true)},k:oppK()};const r=penPlay(su);p=r.p||null;no=r.no||'?'}catch(e){no='pack error: '+e.message}
+ if(!p){PEN.fb=(PEN.fb|0)+1;PEN.why[no]=(PEN.why[no]|0)+1;return m0.apply(this,arguments)}
+ G.ka={type:'puntret',dist:0,wind:0,al:0,kd:'SAFE',rt:0,maxR:1,pen:1,next:x};G.mode='kickaim';ctrl.kaim=null;PEN.p=p;PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.c0=G.clock;PEN.sig='';PEN.hots=null;
+ updCtl();if(kicksAuto()&&!(G.tut&&TUT.on))PEN.acts.push({t:'SNAP'},{t:'AUTO'})}
+ PEN.myDrive=m0}
+function penRetEnd(r){const a=G.ka;G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';penPuntRc(r);const x=clamp(Math.round(+r.x||0),0,100);
+ if(r.td||x>=100){G.los=Math.min(99,G.los);scoreTD();return}
+ const n=clamp(x,1,99),ry=Math.round(+r.retYds||0);gsWrite({k:'me',x:n});
+ showBanner((PEN_PEND[r.end]||'PUNT')+(ry>0&&/RETURN/.test(r.end||'')?' '+ry+' YDS':''),'YOUR BALL · OWN '+n,1.2,()=>PEN.myDrive(n))}
+
+
+/* v5.80 (#465, #466) KICKOFFS AND KICKOFF RETURNS ON STADIUM (pack 30+). PIXEL shows no kickoff: every drive after one starts at the 25. On STADIUM a kickoff is a
+   pack play (the NFL's 2025-26 kickoff; drives then start at about the 30). MINE (kick: {type: 'ko'}): kickDeep (after my score, when I don't go onside), the 2nd half when
+   they receive, and the opening kick when they receive. THEIRS (kick: {type: 'koret'}, my man returns it): after their touchdown or field goal, the 2nd half when I
+   receive, the opening kick when I receive, after a pick six or a return touchdown. KICKS AUTO (the default): PPNEW.kickNow settles it at once, nothing to watch, one
+   result line (1 s); MANUAL: the kick screen as a punt (G.mode 'kickaim', G.ka.type 'ko' / 'koret', G.ka.pen = 1; a return starts with a tap, SNAP). The result's x is
+   where the ball is next in MY yards: their ball at 100 - x after mine, mine at x after theirs; a return touchdown scores (theirs: 6 + their extra point, as after a
+   pick six; mine: scoreTD). Kickoffs take no clock (secs 0). Unchanged: the onside choice (PIXEL's), after a safety (PIXEL's free kick from the 40), overtime (PIXEL's
+   25), online, PIXEL games and packs before 30. A refused or broken kickoff is PIXEL's (the 25). */
+const penKoOk=()=>{try{if(!penOn()||!G||G.ot||G.online||G.dfo||G.clock<=0||(G.tut&&TUT.on))return false;const P=penPack();return!!(P&&P.check&&(+P.pack||0)>=30)}catch(e){return false}};
+const PEN_KOEND={RETURN:'RETURNED',RETURN_OOB:'RETURNED OUT OF BOUNDS',RETURN_TD:'RETURNED FOR A TOUCHDOWN',TOUCHBACK:'TOUCHBACK',OOB:'OUT OF BOUNDS',SHORT:'SHORT OF THE 20'};
+function penKoSu(t){const su=peSetup('pass');su.kick=t==='ko'?{type:'ko',wind:{c:G.wind?G.wind.c:0,a:windAl()}}:{type:'koret',wind:{c:G.wind?G.wind.c:0,a:windAl(true)},k:oppK()};return su}
+/* settle (AUTO: kickNow) or open the kick screen (MANUAL); false = PIXEL's */
+function penKoGo(t,next){let su=null;try{su=penKoSu(t)}catch(e){PEN.fb=(PEN.fb|0)+1;PEN.why['ko setup: '+e.message]=1;return false}
+ const P=penPack(),auto=kicksAuto()&&typeof P.kickNow==='function';
+ if(auto){let k=null;try{k=P.kickNow(su)}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:su,t:0};return false}
+  if(!k||k.supported===false||!k.result){PEN.fb=(PEN.fb|0)+1;const w=k&&k.reason||'?';PEN.why[w]=(PEN.why[w]|0)+1;return false}
+  try{PEN.p={film:k.film};penFilmKeep()}catch(e){}PEN.p=null;G.ka={type:t,pen:0,next};
+  if(t==='ko')penKoEnd(k.result);else penKoRetEnd(k.result);return true}
+ let p=null,no='?';try{const r=penPlay(su);p=r.p||null;no=r.no||'?'}catch(e){no='pack error: '+e.message}
+ if(!p){PEN.fb=(PEN.fb|0)+1;PEN.why[no]=(PEN.why[no]|0)+1;return false}
+ G.ka={type:t,dist:0,wind:0,al:0,kd:'SAFE',rt:0,maxR:1,pen:1,next};G.mode='kickaim';ctrl.kaim=null;PEN.p=p;PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.c0=G.clock;PEN.sig='';PEN.hots=null;
+ updCtl();return true}
+/* MY kickoff: oppPossession(25) when a kickoff is due */
+{const o0=oppPossession;PEN.ko0=o0;oppPossession=function(start){
+ const open=G&&!G.pko&&!G.half&&G.clock===G.qLen*4&&G.ost&&G.ost.dr===0&&G.me===0&&G.op===0;
+ const due=PEN.koDue||open;PEN.koDue=0;if(G)G.pko=1;
+ if(!(due&&start===25&&penKoOk()))return o0.apply(this,arguments);
+ G.rev=null;G.poss='opp';G.mode='banner';if(!penKoGo('ko',25))return o0.apply(this,arguments)}}
+{const k0=kickDeep;kickDeep=function(){PEN.koDue=1;return k0.apply(this,arguments)}}
+{const h0=secondHalf;secondHalf=function(){PEN.koDue=G&&G.first==='me'?1:0;PEN.od=null;return h0.apply(this,arguments)}}
+/* THEIR kickoff to me (startMyDrive above sends it here) */
+function penKoRet(x,m0){PEN.myDrive=m0;G.rev=null;G.ro=0;newSeries(25);formation();G.poss='me';G.mode='banner';
+ if(!penKoGo('koret',25))return m0(x);
+ if(G.ka&&G.ka.pen&&kicksAuto()&&!(G.tut&&TUT.on))PEN.acts.push({t:'SNAP'},{t:'AUTO'})}
+/* the opening kick when I receive: PIXEL goes straight to the snap at the 25 */
+{const p0=setPresnap;setPresnap=function(){if(G&&!G.pko&&G.first==='me'&&!G.half&&!G.ot&&G.clock===G.qLen*4&&G.me===0&&G.op===0&&G.ost&&G.ost.dr===0&&G.los===25&&G.down===1&&penKoOk()){G.pko=1;PEN.od=null;return startMyDrive(25)}if(G)G.pko=1;return p0.apply(this,arguments)}}
+function penKoLine(r,mine){const e=PEN_KOEND[r.end]||'KICKOFF',ry=Math.round(+r.retYds||0);return'KICKOFF · '+e+(ry>0&&/^RETURN/.test(r.end||'')&&r.end!=='RETURN_TD'?' '+ry+' YDS':'')}
+function penKoEnd(r){G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';engEmit('KICK',{type:'ko'});const x=clamp(Math.round(+r.x||0),0,100);
+ if(r.td||x<=0){const xp=grn()<oppXp(),pts=xp?7:6;addSc('op',pts);engEmit('THEY_SCORE',{pts,how:'kickoff'});if(G.clock>0)gsWrite({k:'me',x:25});
+  showBanner('KICKOFF RETURNED FOR A TOUCHDOWN','THEIR RETURNER WENT ALL THE WAY\n'+(xp?'EXTRA POINT IS GOOD':'EXTRA POINT MISSED'),2.4,()=>{if(G.clock<=0){timeUp();return}PEN.od=null;startMyDrive(25)},'#ff6b6b');return}
+ const st=clamp(100-x,1,99);gsWrite({k:'opp',x:st});
+ showBanner(penKoLine(r,1),'OPPONENT BALL · OWN '+st,1,()=>PEN.ko0(st))}
+function penKoRetEnd(r){G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';engEmit('KICK',{type:'koret'});const x=clamp(Math.round(+r.x||0),0,100);
+ if(r.td||x>=100){G.los=99;scoreTD();return}
+ const n=clamp(x,1,99);gsWrite({k:'me',x:n});
+ PEN.sbx={a:penKoLine(r,0),b:'YOUR BALL · OWN '+n};PEN.myDrive(n)}   /* one banner: startMyDrive's own YOUR BALL banner carries the kickoff line */
+{const b0=showBanner;showBanner=function(a,b){const x=PEN.sbx;if(x){PEN.sbx=null;if(a==='YOUR BALL'){const r=[].slice.call(arguments);r[0]=x.a;r[1]=x.b;r[2]=Math.max(+r[2]||0,1);return b0.apply(this,r)}}return b0.apply(this,arguments)}}

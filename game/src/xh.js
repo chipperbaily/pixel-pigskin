@@ -42,7 +42,7 @@ function hmExh(){
  /* v4.58 (#136): the screen is the two teams and KICK OFF; the league, rules line, camera, TRAINING ROOM, ONLINE and GAME SETTINGS are under MORE */
  return`${foHtmlArrows('exh',tm(x.me,0),tm(x.opp,1))}
  <div class="sm exl exhint">${sc(`Tap a team to change it`)}</div>
- ${x.more&&n3Pick()==='new'&&n3CanOffer()?'<div class="stg">'+(n3Touch()?n3PassRow():'')+n3LookRow()+n3CamRow()+(S?n3QbRow():'')+'</div>':''}
+ ${x.more&&n3Pick()==='new'&&n3CanOffer()?'<div class="stg">'+(n3Touch()?n3PassRow():'')+n3LookRow()+n3CamRow()+(S?n3QbRow():'')+pkoRows('more')+'</div>':''}
  ${x.more?`<div class="exs"><label class="sm" for="xhS">${sc(`LEAGUE`)}</label><select id="xhS">${leagueOpts}</select></div>
  <div class="sm exl">${sc(`${hmEsc(sel.cf.info)}`)}</div>
  ${sel.id?'':'<div class="stk"><button class="btn xs alt" data-xh="reroll">NEW TEAMS</button></div>'}`:''}
@@ -51,7 +51,7 @@ function hmExh(){
  ${x.more?`<div class="sm exl exnote">${sc(`${note}`)}</div>
  ${typeof bqRow==='function'?'<div class="stg">'+bqRow()+'</div>':''}<div class="stk"><button class="btn alt" data-trn="open" data-from="ex">TRAINING ROOM</button><button class="btn alt" data-xh="ol" aria-expanded="${!!(x.on||OL.pre)}">ONLINE: PLAY A FRIEND</button></div>${more}`:''}
  ${x.on||OL.pre?olCard():''}${devOn()?xhSitHtml(x):''}
- <div class="abar xhbar" role="group" aria-label="Quick play actions"><button class="btn" data-xh="go">KICK OFF</button><button class="btn alt exmore" data-xh="more" aria-expanded="${x.more}">${x.more?'LESS':'MORE'}</button></div>`}   /* v5.49 (#364): KICK OFF is the last thing, so MORE sits above its bar (it was under it, off screen at 844x390) */
+ ${n3QpNote()}<div class="abar xhbar" role="group" aria-label="Quick play actions"><button class="btn alt exmore" data-xh="more" aria-expanded="${x.more}">${x.more?'LESS':'MORE'}</button>${n3QpSw()}<button class="btn" data-xh="go">KICK OFF</button></div>`}   /* v5.49 (#364): KICK OFF is the last thing, so MORE sits above its bar (it was under it, off screen at 844x390) */
 /* build the throwaway league save the game will run on */
 function xhBuild(){
  const sel=xhLeague();xhTeams(sel);let s;

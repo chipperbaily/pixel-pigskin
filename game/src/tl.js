@@ -13,7 +13,7 @@
 let TELL_ON=true,HT_ON=true;
 const TELL_P=[.85,.78,.70,.62,.55,.50,.45,.42,.38,.35],BLUFF_P=[.05,.075,.10,.125,.15,.175,.20,.217,.233,.25],TELL_CLUE=.75,TELL_LB=1.5,TELL_DB=3,TELL_SDN=4;
 const HT_CAP=.10,HT_DEEP=1.2,HT_MIN=3,HT_YD=30,HT_DYD=40;
-const TELL_TIP="They're sending extra rushers! A quick throw or a screen works well.";   /* v4.57 (#135): CASUAL words (CASUAL has no CHECK) */
+const TELL_TIP=()=>tx('tip.blitz');   /* v4.57 (#135): CASUAL words (CASUAL has no CHECK) */
 const tlOff=()=>!TELL_ON||!G||G.dfo||G.tut||G.online||(typeof OL!=='undefined'&&OL.on)||!G.recs;
 /* the real scheme's walk-up candidates: LB / DB players who rush (or green-dog) */
 const tlRushers=D=>(D.p||[]).map((s,i)=>({s,i})).filter(o=>o.s.r!=='DL'&&(!o.s.as||o.s.as.gd!=null)).map(o=>o.i);
@@ -34,7 +34,7 @@ function tlAlign(D,all,l,bd){const T=G.tl;G.tlD=null;if(!T||T.def!==G.def||tlOff
  if(!d||!put(d,Math.min(d.x,x),y))return;G.tlD=d;
  if(T.clue){let s=null,b=99;for(const j of chDeep(D)){const e=all[j];if(!e||e===d)continue;const k=Math.abs(e.y-by);if(k<b){b=k;s=e}}if(s)put(s,Math.max(l+5,s.x-TELL_SDN),s.y)}
  tlTip()}
-function tlTip(){try{if(!styShows('firstTips')||lsGet('pixelPigskin.telltip')==='1')return;lsSet('pixelPigskin.telltip','1');G.tipTxt=TELL_TIP;G.hotMsg=performance.now()}catch(e){}}
+function tlTip(){try{if(!styShows('firstTips')||lsGet('pixelPigskin.telltip')==='1')return;lsSet('pixelPigskin.telltip','1');G.tipTxt=TELL_TIP();G.hotMsg=performance.now()}catch(e){}}
 /* cn.js cnEnd: the coach's note flags (e.tl: 'o' = you read a real blitz and gained 8+, 'i' = a real tell you didn't answer ended in a sack or a pick,
    'b' = you checked against a bluff and lost yards), plus the area (e.ar) and the half (e.h) for the halftime plan */
 function tlNote(e,kind,x){try{const p=G.play;if(!p)return;e.h=G.half?2:1;const yd=kind==='td'?100-e.los:(+x||e.los)-e.los,pk=kind==='int'||kind==='pick6';

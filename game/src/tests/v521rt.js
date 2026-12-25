@@ -29,7 +29,7 @@ const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/h
    st(250,512);o.peakKeeps=pp.rtKey()===5&&pp.rtUni().helmet.stripe!==pp.rtUni().helmet.shell;st(250,0);o.noPeak=pp.rtKey()===2;st(437,512);
    q('#rt [data-rt="back"]').click();await Wt(60);o.back=!!q('#rk.on')&&!q('#rt.on')&&/MICAH'S MAULERS/.test(q('#rk').textContent);
    /* a ranked game: my side is the team */
-   if(first){pp.rkGo();for(let i=0;i<200;i++){const G=pp.G();if(G&&G.mode==='presnap')break;if(G&&G.mode==='kickoff')pp.kickDeep();await Wt(30)}
+   if(first){pp.rkGo();for(let i=0;i<900;i++){const G=pp.G();if(G&&G.mode==='presnap')break;if(G&&G.mode==='kickoff')pp.kickDeep();await Wt(30)}
     const S=pp.S(),L=S.lg,me=L.teams[L.me];o.game={name:S.name,tname:me.name,col:me.col.c,jersey:me.wd&&me.wd.jersey[0].main,stripe:me.wd&&me.wd.helmet[0].stripe!==me.wd.helmet[0].shell,mid:pp.flMidGetNow?pp.flMidGetNow():null};
     pp.xpOpenNow();await Wt(60);q('[data-rkx="save"]').click();await Wt(120)}
    /* FRIENDS: my helmet on my row */

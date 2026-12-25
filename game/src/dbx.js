@@ -9,7 +9,7 @@
    then the box shows the new down. Full-width banners stay for touchdowns, turnovers, kicks and the ends of quarters.
    CASUAL only (STY_TABLE downBox / resultSlide); STANDARD and COACH are unchanged. The corner down label (#ghdd) goes while the box shows. */
 const DBX={el:null,res:null,tmw:null,hold:0,frozen:'',lastHtml:'',x:-1};
-function dbxRoom(kb){return 0}   /* v5.58 (#389, owner's pick B): the DOWN BOX sits in the top bar in every game (css-later.css #app.gm #dbox), so no band of its own (v5.54 #386 did this for NEW) */
+function dbxRoom(kb){return 0}   /* v5.58 (#389, owner's pick B): the DOWN BOX sits in the top bar in every game (#app.gm #dbox), so no band of its own (v5.54 #386 did this for NEW) */
 const dbxRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const dbxMS=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const dbxHalfLeft=()=>G.ot||G.half?G.clock:Math.max(0,G.clock-G.qLen*2);   /* seconds left in this half */
@@ -55,4 +55,4 @@ function dbxWord(t){t=String(t||'');let m;if(/^FIRST DOWN/.test(t))return['FIRST
   setTimeout(()=>{try{const b=DBX.el;if(!b||b.hidden||T1===0){e.className='';return}const r2=b.getBoundingClientRect();e.style.transition='left .42s ease-in, top .42s ease-in, transform .42s ease-in, opacity .42s ease-in';e.style.left=(r2.left+r2.width/2)+'px';e.style.top=(r2.top+r2.height/2)+'px';e.style.transform='translate(-50%,-50%) scale(.35)';e.style.opacity='.15'}catch(x){}},T0);
   setTimeout(()=>{try{e.className='';e.style.opacity='0'}catch(x){}},T0+T1+30)}catch(x){}
  return r}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DBX,dbxOn,dbxHtml,dbxWord,dbxTick,HL,rplOpen,rplClose})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DBX,hlTop,hlScore,dbxOn,dbxHtml,dbxWord,dbxTick,HL,rplOpen,rplClose})}catch(e){}})}catch(e){}

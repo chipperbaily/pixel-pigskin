@@ -15,7 +15,7 @@ const PDA_K={on:'pixelPigskin.pdshare',cfg:'pixelPigskin.pdcfg',n:'pixelPigskin.
 const PDA={want:false,auto:false,g:null,n:0,pending:null,line:'',busy:false,qmax:2,cfgP:null,rated:null};
 const pdaOn=()=>sgv('pdshare',1)!==0;   /* v4.46: set.js */
 const pdaSigned=()=>{try{return!!acHint()}catch(e){return false}};
-const pdaOnline=()=>{try{return!!(OL.on||(G&&G.online)||n3Game())}catch(e){return false}};   /* v5.45 (#353): a NEW game sends no play data or play stats (like online) */
+const pdaOnline=()=>{try{return!!(OL.on||(G&&G.online))}catch(e){return false}};
 const pdaRep=v=>Number.isInteger(v)&&v>=1&&v<=20?v:1;   /* v3.50: a missing or bad rep counts as 1 */
 function pdaCfgCached(){try{const c=JSON.parse(lsGet(PDA_K.cfg)||'null');if(c&&typeof c.on==='boolean')return{on:c.on,every:Math.max(1,Math.min(20,c.every|0||1)),rep:pdaRep(c.rep),part:c.part===true}}catch(e){}return{on:false,every:1,rep:1,part:false}}
 async function pdaCfgRead(){try{const c=await lnConn();if(!c||!c.google||!c.email)return null;const g=await c.ad.get('config/recs');
@@ -112,7 +112,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 function pcsGet(){try{const o=JSON.parse(lsGet(PDA_K.pcs)||'null');if(o&&o.v===1)return o}catch(e){}return{v:1,c:{},d:{},sn:0,sg:0,r:[0,0,0,0],rg:[]}}
 const pcsPut=o=>lsSet(PDA_K.pcs,JSON.stringify(o));
 /* at the snap (p2.js snap): what was called, and the defense that came */
-function pcsSnap(type){try{if(!G||G.dfo||pdaOnline()||!G.play)return;
+function pcsSnap(type){try{if(!G||G.dfo||pdaOnline()||n3Game()||!G.play)return;
  G.play.pcs={n:String(REC_CP&&REC_CP.name||(type==='run'?'(RUN)':'(PASS)')).slice(0,24),sug:G.cs==='SUG'?1:0,d:G.def&&G.def.id||'?',dis:G.look&&G.def&&G.look.id!==G.def.id?1:0}}catch(e){}}
 /* at the end of the play (endPlay, before anything moves): yards, first down, TD, INT, sack */
 function pcsEnd(kind,x){try{const p=G&&G.play,q=p&&p.pcs;if(!q||q.done)return;q.done=1;const l=G.los;

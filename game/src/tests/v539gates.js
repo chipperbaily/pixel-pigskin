@@ -43,6 +43,10 @@ const L=[
  ['pe.js','if(OL.on)lkTick(dt)',1,'SYNC','the live play streams to the watching phone (v5.41: CLASSIC\'s step, was in eng.js)'],
  ['pe.js','const peNow=()=>',2,'RULE','online always plays the snap with CLASSIC (v5.41, #331)'],
  ['penew.js','const penOn=()=>',2,'RULE','NEW is never online: exhibition only (v5.43, #344)'],
+ ['penew.js','{const d0=doKick;doKick=function',1,'RULE','no pack punts online (v5.78, #460)'],
+ ['penew.js','const dist=type===',2,'SETUP','the wind of a kick: online draws its own (v5.78, #460)'],
+ ['penew.js',"s.sub==='punt'&&penPuntOk()",1,'RULE','no pack punt returns online (v5.78, #460)'],
+ ['penew.js','const penKoOk=()=>',1,'RULE','no pack kickoffs online (v5.78, #474)'],
  ['eng.js','const toLeft=()=>G&&G.to&&!G.ot&&!G.online&&!OL.on',2,'RULE','no timeouts online'],
 ];
 const re=/OL\.on|G\.online/g;

@@ -12,28 +12,35 @@ const recOnline=()=>!!(OL.on||(G&&G.online));
 /* v5.38 (#300 stage 3): an ONLINE game (PLAY A FRIEND) is recorded too, with the developer switch on only (SAVE REPLAY / SEND THIS GAME on its final screen, rpu.js).
    Each phone keeps its own snaps (the phone with the ball runs the play on the engine), as an offline game keeps only yours. PLAY DATA (pda.js), FEEDBACK, HIGHLIGHTS and
    REPLAY LAST PLAY stay off online. */
-const recSkip=()=>recOnline()&&!devOn()||n3Game();   /* v5.45 (#353): a NEW game is never recorded (its own format comes later) */
+const recSkip=()=>recOnline()&&!devOn();
+/* v5.78 (#442): A STADIUM GAME is recorded too. Its plays are the pack's films (set-up and inputs, played again exactly by the same pack), not frames: a play has h, end and film = its place in R.films, the films as they are
+   (not PPNEW.filmPack: in pack 29 it leaves out the rosters, and most of its films then play differently; gzipped a game is about as small without it); R.eng 'STADIUM', R.pack = the pack that made them. The reader: PPNEW.reel(R.films[i]). A snap PIXEL plays for STADIUM is recorded as ever. */
+let REC_F=[];
+{const o0=rpfOpen;rpfOpen=function(){try{if(n3Game()&&PEN.p)return}catch(e){}return o0.apply(this,arguments)}}
+function recFilm(kind){try{const f=PEN.film;if(!recOn()||!n3Game()||!f||!f.txt||RPF.g.plays.length>=RPF.max)return;REC_F.push(f.txt);const cp=REC_CP,k=G.ka&&G.ka.type;
+ RPF.g.plays.push({h:{n:RPF.g.plays.length+1,down:G.down,togo:rpr(Math.min(G.fd,100)-G.los),los:rpr(G.los),fd:rpr(G.fd),clock:rpr(G.clock),qLen:G.qLen,me:G.me,op:G.op,poss:G.poss||'me',play:k?k.toUpperCase():cp?cp.name:null,called:cp?cp.name:null,run:0,pa:0,def:G.def?{id:G.def.id,name:G.def.name||null,fam:G.def.fam||null}:null,level:typeof DIFF==='function'?DIFF():null,pat:G.pat?1:0,ot:G.ot?1:0},who:[],routes:{},f:[],ev:[],inp:[],end:{t:rpr(PEN.el),kind:kind||null},film:REC_F.length-1})}catch(e){}}
+function recFilms(r){try{if(!r||!REC_F.length)return r;r.eng='STADIUM';r.pack=N3.pack;r.films=REC_F.map(t=>JSON.parse(t))}catch(e){}return r}
 const recKB=n=>n>=1000*1024?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
 const recQ=()=>{try{const l=qLbl(G);return l==='OT'?5:+String(l).slice(1)||0}catch(e){return 0}};
 const recMode=r=>{try{if(r&&G){r.mode=recOnline()?'online':G.dfo?'dfo':G.rk?'ranked':G.exh?'quick':'league';r.rating=G.rk&&G.rk.r!=null?G.rk.r:null}}catch(e){}return r};
 const recOn=()=>!!(RPR.g&&RPR.g===G&&typeof RPF!=='undefined'&&RPF.on&&RPF.g);
 /* a game starts: record it (not online) */
-{const g0=startGame;startGame=function(){const out=g0.apply(this,arguments);try{RPR.last=null;try{RPU.last=null}catch(e){}RPR.q=0;RPR.g=null;
+{const g0=startGame;startGame=function(){const out=g0.apply(this,arguments);try{RPR.last=null;REC_F=[];try{RPU.last=null}catch(e){}RPR.q=0;RPR.g=null;
  if(G&&!recSkip()&&typeof rpfStart==='function'){rpfStart({src:'phone'});RPR.g=G}}catch(e){}return out}}
 /* v5.35 (#312): DEFENSE ONLY (dfoStart) and a RESUMED game (gsResume) do not go through startGame: they are recorded too (a resumed game from the resume on),
    so HIGHLIGHTS and REPLAY LAST PLAY (hl.js) have their plays */
-const recBegin=()=>{try{if(G&&!recSkip()&&!recOn()&&typeof rpfStart==='function'){RPR.last=null;RPR.q=0;rpfStart({src:'phone'});RPR.g=G}}catch(e){}};
+const recBegin=()=>{try{if(G&&!recSkip()&&!recOn()&&typeof rpfStart==='function'){RPR.last=null;REC_F=[];RPR.q=0;rpfStart({src:'phone'});RPR.g=G}}catch(e){}};
 {const d0=dfoStart;dfoStart=function(){const out=d0.apply(this,arguments);recBegin();return out}}
 {const r0=gsResume;gsResume=function(){const out=r0.apply(this,arguments);recBegin();return out}}
 /* the end of the game (endGame, dfoOver): the replay is kept for the final screen */
-function recGameEnd(){try{if(!recOn())return;const r=rpfStop();RPR.g=null;if(!r)return;recMode(r);r.done=true;r.final=[G.me,G.op];r.flags=r.flags||[];RPR.last=r}catch(e){}}
+function recGameEnd(){try{if(!recOn())return;const r=rpfStop();RPR.g=null;if(!r)return;recMode(r);recFilms(r);REC_F=[];r.done=true;r.final=[G.me,G.op];r.flags=r.flags||[];RPR.last=r}catch(e){}}
 /* LEAVE GAME / ABANDON / SAVE AND EXIT: the recording goes */
 function recLeave(){try{if(RPR.g&&typeof rpfStop==='function'&&RPF.g)rpfStop()}catch(e){}RPR.g=null;RPR.last=null;try{RPU.last=null}catch(e){}}
 /* v5.38: an online game's final screen (olFin, both phones, also FRIEND LEFT) keeps the replay; leaving it (olLeave) drops it */
 {const f0=olFin;olFin=function(){try{recGameEnd()}catch(e){}return f0.apply(this,arguments)}}
 {const l0=olLeave;olLeave=function(){try{recLeave()}catch(e){}return l0.apply(this,arguments)}}
 /* the replay so far (a copy; the game keeps recording): a partial game, LEAVE THIS GAME's buttons */
-function recSoFar(){try{if(!recOn())return null;const c=JSON.parse(JSON.stringify(rpfNow()));c.end={me:G.me,op:G.op,clock:Math.round(G.clock*100)/100,over:false,left:true};c.flags=c.flags||[];return recMode(c)}catch(e){return null}}
+function recSoFar(){try{if(!recOn())return null;const c=JSON.parse(JSON.stringify(rpfNow()));c.end={me:G.me,op:G.op,clock:Math.round(G.clock*100)/100,over:false,left:true};c.flags=c.flags||[];return recFilms(recMode(c))}catch(e){return null}}
 /* the final screen (endGame, dfoOver): rpu.js adds its developer buttons */
 function recPost(){}
 /* a quarter starts: pda.js keeps a collected game so far (#85) */

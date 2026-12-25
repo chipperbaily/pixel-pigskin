@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.78',['STADIUM: field goals, extra points, punts and punt returns are played on the 3D field. They take a second or so by themselves; to kick and run them yourself, pick MANUAL in SETTINGS > STADIUM > KICKS.','STADIUM: kickoffs are played too, so drives start about where they do in the NFL, near the 30. On AUTO a kickoff is just one line.','QUICK PLAY has the PIXEL / STADIUM switch again, a neater MENU during a game, and the top bar fits phones with rounded corners. SNAP sits in the corner.','SAVE OR SEND can make a TALL video, the shape Instagram and TikTok use.','The tutorial has a big EXIT TUTORIAL button, and playing any other game counts as doing it.','STADIUM is as quick as PIXEL between plays: the result goes by itself and you can snap at once. SETTINGS > STADIUM > BETWEEN PLAYS: WATCH brings back the old way.','STADIUM games have HIGHLIGHTS after the game, and REPLAY LAST PLAY works after a kick too.','New player art: bolder outlines, helmet logos, real face masks and a true 3-point stance.']],
   ['5.77',['FRIENDS has a WORLD leaderboard: THIS SEASON and ALL TIME. You are on it only if you turn on SHOW ME ON THE WORLD BOARD, and after 10 ranked games.']],
   ['5.76',['HOME shows your nickname instead of your email. SETTINGS > ACCOUNT has CHANGE NICKNAME.']],
   ['5.75',['New NFL-size leagues have an ARCADE CONF and a GRIDIRON CONF. Leagues you already have keep their names.','Behind the scenes: helmet logos, midfields, daily challenges and league team sets can now be added without a game update.']],
@@ -248,7 +249,9 @@ const NV_NOTES=[
  ['3.76','The defensive line can slant: a run into the slant meets a wall, a run away from it finds room.']]/*@end*/];
 let NV_UPD=null;
 function nvSeen(){try{const last=localStorage.getItem(NV_SEEN);localStorage.setItem(NV_SEEN,APP_VERSION);if(last&&nvCmp(APP_VERSION,last)>0)NV_UPD={from:last,to:APP_VERSION,t:Date.now()}}catch(e){}}
-function nvNotesSince(v){return NV_NOTES.filter(n=>nvCmp(n[0],v)>0&&nvCmp(n[0],APP_VERSION)<=0&&!/^Behind the scenes/i.test(n[1]))}   /* v3.97: lines that start 'Behind the scenes' stay in the notes, not in What's new */
+/* v5.78 (#448): a TEXT PACK's lines for a version stand in for the game's own, or add a version up to this one */
+const nvNotesAll=()=>{const P=TXP.news,L=NV_NOTES.map(n=>P[n[0]]?[n[0],P[n[0]]]:n);for(const v in P)if(!L.some(n=>n[0]===v))L.push([v,P[v]]);return L.sort((a,b)=>nvCmp(b[0],a[0]))};
+function nvNotesSince(v){return nvNotesAll().filter(n=>nvCmp(n[0],v)>0&&nvCmp(n[0],APP_VERSION)<=0&&!/^Behind the scenes/i.test(n[1]))}   /* v3.97: lines that start 'Behind the scenes' stay in the notes, not in What's new */
 function nvUpdNote(){
  try{document.querySelectorAll('#nvupd').forEach(e=>e.remove());if(!NV_UPD||Date.now()-NV_UPD.t>12000||UI.scr!=='menu')return;
   const m=$('menu');if(!m||!m.classList.contains('on'))return;

@@ -9,7 +9,7 @@
 const HL_K='pixelPigskin.hl',HL_PH=['back','air','run','jet','ret','done','pa'];
 const HL={top:[],rp:null,ms:0,n:0,g:null,last:null};
 const hlOn=()=>sgv('hl',1)!==0;   /* v4.46: set.js */
-const hlOk=()=>!!(G&&hlOn()&&!G.tut&&!G.dfo&&!(OL&&OL.on)&&!G.online&&!n3Game());   /* v5.45 (#353): no highlights in a NEW game (their own format comes later) */
+const hlOk=()=>!!(G&&hlOn()&&!G.tut&&!G.dfo&&!(OL&&OL.on)&&!G.online);
 const hlLastOk=()=>!!(G&&!G.tut&&!(OL&&OL.on)&&!G.online);   /* v4.14: the last play is kept with HIGHLIGHTS off too, and in DEFENSE ONLY */
 /* what the drawing needs, on the recorded play (not enumerable: never in the replay JSON) */
 function hlVis(play){if(!play||!G||!hlLastOk())return;const t0=performance.now();HL.g=G;HL.n++;
@@ -38,15 +38,18 @@ function hlEnd(kind,x){if(n3Game()){HL.last=null;return}   /* v5.70 (#413): NEW 
  try{const v=R.play.vis,c=Object.assign({},v,{rp:R.play});Object.defineProperty(c,'fr',{get(){return hlFrames(this)},enumerable:false,configurable:true});
   const p=R.ref,l=c.los,pass=p.type==='pass'&&!p.dr&&!!p.ct,td=kind==='td',it=kind==='int'||kind==='pick6',fu=kind==='fumble',sk=kind==='sack';
   const gain=td?Math.round(100-l):(kind==='incomplete'||it)?0:Math.round((+x||l)-l),conv=c.down===4&&!it&&kind!=='incomplete'&&(td||l+gain>=c.fd);
-  let s=0;if(td)s+=10+gain/10;if(it||fu)s+=8;if(gain>=25)s+=gain/4;if(sk)s+=4;if(conv)s+=5;
-  const who=hlName(p.runner||null);
+  const who=hlName(p.runner||null),sc=hlScore({kind,gain,down:c.down,fd:c.fd,los:l,pass,who}),s=sc.s;
   const old=HL.last&&HL.last.rp;
   try{const L=Object.assign({},c,{g:G,s,cap:hlLastCap(c,kind,gain,pass,who)});Object.defineProperty(L,'fr',{get(){return hlFrames(this)},enumerable:false,configurable:true});HL.last=L}catch(e){}   /* v4.14: REPLAY LAST PLAY (rpl.js) */
-  if(s>0&&c.top){const what=td?(gain+'-yd TD '+(pass?'pass to ':'run by ')+who):it?'INTERCEPTION':fu?'FUMBLE':sk?'SACK':gain>=25?(gain+'-yd '+(pass?'pass to ':'run by ')+who):'4th-down conversion';
-   c.s=s;c.cap=c.q+' · '+what.replace(/ (to|by) $/,'');
-   const T=HL.top;T.push(c);T.sort((a,b)=>b.s-a.s||b.n-a.n);while(T.length>3)hlDrop(T.pop().rp)}   /* the dropped play lets go of its copy (its frames stay in the recording) */
+  if(c.top)hlTop(c,sc);
   if(old&&old!==R.play)hlDrop(old)
  }catch(e){}finally{HL.ms+=performance.now()-t0}}
+/* how good a play is for the HIGHLIGHTS, and what it is called there; one rule for both engines (v5.78, #442) */
+function hlScore(o){const k=o.kind,g=o.gain,td=k==='td',it=k==='int'||k==='pick6',fu=k==='fumble',sk=k==='sack',conv=o.down===4&&!it&&k!=='incomplete'&&(td||o.los+g>=o.fd),by=o.pass?'pass to ':'run by ';
+ let s=0;if(td)s+=10+g/10;if(it||fu)s+=8;if(g>=25)s+=g/4;if(sk)s+=4;if(conv)s+=5;
+ return{s,what:td?g+'-yd TD '+by+o.who:it?'INTERCEPTION':fu?'FUMBLE':sk?'SACK':g>=25?g+'-yd '+by+o.who:'4th-down conversion'}}
+/* keep it when it is one of the 3 best; the play it pushes out lets go of its copy (its frames stay in the recording) */
+function hlTop(c,sc){if(!(sc.s>0))return;const h=c.nw?Object.assign({},c):c;h.s=sc.s;h.cap=c.q+' · '+sc.what.replace(/ (to|by) $/,'');HL.g=G;const T=HL.top;T.push(h);T.sort((a,b)=>b.s-a.s||b.n-a.n);while(T.length>3)hlDrop(T.pop().rp)}
 function hlClear(){HL.top=[];HL.g=null;HL.last=null;if(HL.rp)hlClose(true)}
 /* v4.14: the last play's caption: "Q2 · 3rd & 6 · 18-yd pass to R. NOLAN", "Q4 · 2nd & 10 · SACK", "Q3 · 1st & 10 · 4-yd run" */
 /* what a play was, for the caption: a run or a pass, how far, who; one reading for both engines */
@@ -59,17 +62,17 @@ function hlPost(){
  try{rplPost()}catch(e){}try{if(!HL.top.length||HL.g!==G||!hlOn())return;const post=$('post'),rows=post.querySelectorAll('.row'),row=rows[rows.length-1];if(!row||post.querySelector('#bHl'))return;
  const b=document.createElement('button');b.className='btn alt';b.id='bHl';b.dataset.hl='go';b.textContent='HIGHLIGHTS';row.insertBefore(b,row.firstChild)}catch(e){}}
 function hlGo(){if(!HL.top.length||HL.rp)return;const L=HL.top.slice().sort((a,b)=>a.n-b.n);
- HL.rp={L,i:0,t:0,last:performance.now(),cam:null};
+ HL.rp={L,i:0,t:0,last:performance.now(),cam:null,nw:!!L[0].nw};if(L[0].nw)n3RplStart(L[0]);
  let e=$('hlov');if(!e){e=document.createElement('div');e.id='hlov';e.className='hlov';(document.getElementById('app')||document.body).appendChild(e)}
  e.innerHTML='<div class="hlcap" id="hlcap" role="status"></div><div class="row hlb"><button class="btn xs alt" data-hl="skip">SKIP</button><button class="btn xs alt" data-hl="close">CLOSE</button></div>';e.classList.add('on');
  show(null);hlCap();requestAnimationFrame(hlStep)}
 function hlCap(){const r=HL.rp,e=$('hlcap');if(r&&e)e.textContent=r.L[r.i].cap+'   ('+(r.i+1)+' of '+r.L.length+')'}
 const HL_SEC=5;
-function hlStep(now){const r=HL.rp;if(!r)return;const dt=Math.min(.1,Math.max(0,(now-r.last)/1000));r.last=now;r.t+=dt;
- if(r.t>=HL_SEC){r.i++;r.t=0;r.cam=null;if(r.i>=r.L.length)return hlClose();hlCap()}
+function hlStep(now){const r=HL.rp;if(!r)return;const dt=Math.min(.1,Math.max(0,(now-r.last)/1000));r.last=now;r.t+=dt;if(r.nw&&!n3RplFrame(r.t))r.t=0;   /* STADIUM: the pack's film at its own speed (n3.js) */
+ if(r.t>=(r.nw?n3RplLen()+.6:HL_SEC))return hlSkip(1)
  requestAnimationFrame(hlStep)}
-function hlSkip(){const r=HL.rp;if(!r)return;r.i++;r.t=0;r.cam=null;if(r.i>=r.L.length)return hlClose();hlCap()}
-function hlClose(keep){if(HL.rp&&HL.rp.mode==='last')return rplClose();HL.rp=null;const e=$('hlov');if(e){e.classList.remove('on');e.innerHTML=''}if(!keep&&G&&G.mode==='over')show('post')}
+function hlSkip(on){const r=HL.rp;if(!r)return;r.i++;r.t=0;r.cam=null;if(r.i>=r.L.length)return hlClose();if(r.nw)n3RplStart(r.L[r.i]);hlCap();if(on)requestAnimationFrame(hlStep)}
+function hlClose(keep){if(HL.rp&&HL.rp.mode==='last')return rplClose();if(HL.rp&&HL.rp.nw)n3RplEnd();HL.rp=null;const e=$('hlov');if(e){e.classList.remove('on');e.innerHTML=''}if(!keep&&G&&G.mode==='over')show('post')}
 /* the copy of G for one frame of the replay */
 function hlG(){const r=HL.rp,c=r.L[r.i],fr=c.fr,last=fr[fr.length-1],T=last[0]||.1,tt=r.mode==='last'?Math.min(T,r.t):Math.min(T,r.t/HL_SEC*T*1.1);   /* v4.14: the last play runs at its own speed (rpl.js) */
  let f=fr[0];for(const x of fr){if(x[0]<=tt+1e-6)f=x;else break}
@@ -79,7 +82,7 @@ function hlG(){const r=HL.rp,c=r.L[r.i],fr=c.fr,last=fr[fr.length-1],T=last[0]||
  const ph=HL_PH[f[1]|0]||'run',ball={x:f[2],y:f[3],z:f[4]};
  const play={type:'pass',phase:ph==='done'?'run':ph,t:f[0],ball:ph==='air'?ball:null,runner:null,k:0};
  if(ph!=='air'&&ph!=='back'){let b=qb,bd=1e9;for(const a of [qb,...recs,...defs]){const d=Math.hypot(a.x-ball.x,a.y-ball.y);if(d<bd){bd=d;b=a}}play.runner=b}
- const g=Object.assign({},HL.g,{qb,recs,defs,ol,play,mode:'live',los:c.los,fd:c.fd,down:c.down,me:c.me,op:c.op,lv:null,lvPre:null,dfOv:null,rn:null,bn:null,ka:null});
+ const g=Object.assign({},HL.g,{qb,recs,defs,ol,play,mode:'live',los:c.los,fd:c.fd,down:c.down,me:c.me,op:c.op,lv:null,lvPre:null,dfOv:null,rn:null,bn:null,ka:null,hotMsg:0,tipTxt:null});
  const tgt=clamp((ph==='air'?ball.x+6:ph==='back'?qb.x+16:ball.x+9)-9-camBehind(),-10,110-VW);
  r.cam=r.cam==null?tgt:r.cam+(tgt-r.cam)*.12;return g}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hl]');if(!b)return;const a=b.dataset.hl;

@@ -60,7 +60,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;console.log((c?'PASS ':'FAIL ')+m);if(!c)fa
  ok(ds.disp==='block'&&ds.same,'the figure layer is on over the designer, the same box as the drawing (display '+ds.disp+')');
  ok(ds.n>3000&&ds.fw===Math.round(640*ds.R)&&ds.fh===Math.round(360*ds.R),'the designer players are drawn there at '+ds.R.toFixed(2)+' device pixels per unit (paint '+ds.n+')');
  const sz=await p.evaluate(()=>{const pp=window.__pp,R=4,u=pp.defaultUni({c:'#2b66ff',d:'#1c3877'}),m=pp.figSide(u,0,'stand',0,1,R,pp.DS_SC),d=m.c.getContext('2d').getImageData(0,0,m.c.width,m.c.height).data;let top=1e9,bot=-1;for(let y=0;y<m.c.height;y++)for(let x=0;x<m.c.width;x++)if(d[(y*m.c.width+x)*4+3]>20){if(y<top)top=y;if(y>bot)bot=y}return{h:(bot-top+1)/R,feet:(m.ay-bot)/R}});
- ok(sz.h>=17&&sz.h<=20,'a designer player is about as tall as the old 12x18 pixel player ('+sz.h.toFixed(1)+' units; the old one was 18 plus its border)');
+ ok(sz.h>=17&&sz.h<=21,/* 21: the v5.78 player art's bolder outline (#463) */'a designer player is about as tall as the old 12x18 pixel player ('+sz.h.toFixed(1)+' units; the old one was 18 plus its border)');
  if(process.env.SHOTS){await p.waitForTimeout(300);await p.screenshot({path:'shot239_designer.png'})}
  await p.evaluate(()=>{window.__pp.closeDesigner&&window.__pp.closeDesigner()});await p.waitForTimeout(200);
  /* 7. the caches: reset clears them; they stay bounded */

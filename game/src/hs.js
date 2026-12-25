@@ -147,7 +147,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 /* v4.57 (#135): CASUAL settings = one short page (play style, game speed, sound and music, theme, presentation, account) and MORE SETTINGS for the rest, grouped as before */
 const CAS_SET=['style','engine','speed','rkcam','sound','vol.music','theme','pres'];   /* v5.17 (#255): the ranked camera in CASUAL too */
 function hsCasBody(inGame){const rows=CAS_SET.map(id=>{const e=SET_REG.find(x=>x.id===id);if(!e||!e.row||(e.if&&!e.if()))return'';try{return e.row()}catch(x){return''}});
- const nw=n3SetOn()?`<div class="card hbw n3sg"><h3>STADIUM</h3><div class="stg">${setRows('new').join('')}</div></div>`:'';   /* v5.54 (#383): CASUAL's short page shows the STADIUM section too */
+ const nw=n3SetOn()?`<div class="card hbw n3sg"><h3>STADIUM</h3><div class="stg">${setRows('new').join('')}</div>${rsdRow('stadium')}</div>`:'';   /* v5.54 (#383): CASUAL's short page shows the STADIUM section too */
  return stgPretty(`<div class="stg">${rows.join('')}</div>`,'cas',inGame)+nw+(inGame?'':`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}<div class="row"><button class="btn xs alt" data-cg="open">SAVES AND CODES</button></div></div>`)+`<div class="stk"><button type="button" class="btn alt" data-hsmore="1">MORE SETTINGS</button><p class="sm stmore">Field look, play calling, device and more.</p></div>`}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hsmore]');if(!b)return;HS.more=b.dataset.hsmore==='1';
  if(document.getElementById('pzs')&&document.getElementById('pzs').classList.contains('on'))pzSetDraw();else openSet();const s=$('gset');if(s)s.scrollTop=0}catch(x){}});
@@ -236,8 +236,8 @@ document.addEventListener('click',e=>{try{const i=e.target.closest&&e.target.clo
 function hsSetBody(t,inGame){t=setKey(t);return stgPretty(hsSetBody0(t,inGame),t,inGame)}
 function hsSetBody0(t,inGame){t=setKey(t);
  const st=a=>`<div class="stg">${a.join('')}</div>`;
- if(t==='new')return st(setRows('new'));   /* v5.54 (#383): every NEW setting in one place */
- if(t==='play')return st(setRows('play'))+(inGame?dfCard():'');   /* v4.46 (#109): every category's rows come from the registry (set.js setRows) */
+ if(t==='new')return st(setRows('new'))+rsdRow('stadium');   /* v5.54 (#383): every NEW setting in one place */
+ if(t==='play')return st(setRows('play'))+(inGame?dfCard():'')+rsdRow('pixel');   /* v4.46 (#109): every category's rows come from the registry (set.js setRows) */
  if(t==='call')return st(setRows('call'))+(S?'':`<p class="sm stnote">${sc('THE PLAYBOOK LEVELS, THE DEFAULT CALL AND DEFAULT PLAYBOOK ARE SAVED WITH EACH LEAGUE. OPEN A LEAGUE OR A GAME TO CHANGE THEM.')}</p>`);   /* v4.40 (bulletin #96 2b.7): say why those rows are not here */
  if(t==='scr')return st(setRows('scr'));
  if(t==='snd')return st(setRows('snd'));

@@ -11,7 +11,7 @@ export NODE_PATH="${NODE_PATH:+$NODE_PATH:}/tmp/nm/node_modules"
 export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--require $(pwd)/pbpoff.js"
 # v3.02 tooling: the playwright suites need the Chrome shim (pwshim.js) in this workspace; added here so no suite is run by hand with it
 [ -f /home/claude/pwshim.js ] && export NODE_OPTIONS="$NODE_OPTIONS --require /home/claude/pwshim.js"
-SMOKE="hbt xht dcsim bkt split-check "   # v5.62 (#404): the split check (seconds) runs with every changed set and in the gate
+SMOKE="hbt xht dcsim bkt split-check dup-names "   # v5.62 (#404): the split check (seconds) runs with every changed set and in the gate
 FULL="inv scens saves v316 v314 v313 v311 v310 v308 v307 v306 v305 v304 v303 v302 v301 v300po v300 v298 v296 v295 v293 v292 v287 v286 v285 v284 v283 v281 v280 v279 v278 v277 v275 v274 v273 v270 v269 v268 v267 v266 v262 pbpton pkt pkvt figt flt stup stdsimple sv nv rpt mv xht ins bkt hbt turn dcsim fpclk cgt v238 v239 v240 v241 v242 v244 v245 v249 v251 v252 v254 v255 v256 lk1 lk2 lk3 lk4 lk5 " # v2.56: v254 v255 and the linked/look suites lk1-lk6 added
 mkdir -p /tmp/rg mx
 
