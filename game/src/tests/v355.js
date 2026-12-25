@@ -18,7 +18,7 @@ const NEW='file:///home/claude/pp/index.html',OLD=process.env.OLD?'file://'+proc
    const home=(document.querySelector('#ttl .hsa')||{}).textContent||'';const d=document.createElement('div');d.innerHTML=pp.acRowH?pp.acRowH():'';return{home}});
   const set=await p.evaluate(async()=>{const pp=window.__pp;document.querySelector('#ttl [data-tt="set"]').click();await new Promise(r=>setTimeout(r,300));const b=[...document.querySelectorAll('button')].find(x=>/^DEVICE$/i.test(x.textContent.trim())&&x.getBoundingClientRect().width);if(b)b.click();await new Promise(r=>setTimeout(r,300));
    return(document.querySelector('.acw .spdn')||{}).textContent||''});
-  ok(/treavormorton@gmail\.com/.test(r.home)&&!/\.Com/.test(r.home),'1: HOME: "'+r.home+'"');
+  ok(/^Signed in\. Your account's leagues/.test(r.home)&&!/treavor/i.test(r.home),'1: HOME: "'+r.home+'"');
   ok(/Signed in as treavormorton@gmail\.com\. Your account's leagues and playbook are back\./.test(set)&&!/\.Com/.test(set)&&!/google account|already had an ID/i.test(set),'2: SETTINGS > DEVICE: "'+set.slice(0,140)+'"');
   const st=await p.evaluate(()=>{const pp=window.__pp;pp.ACC.hi=Date.now()-60000;pp.acRefresh&&pp.acRefresh();return(document.querySelector('.acw .spdn')||{}).textContent||''});
   ok(/^Signed in as treavormorton@gmail\.com\. Leagues you save/.test(st),'3: later the steady line: "'+st.slice(0,80)+'"');

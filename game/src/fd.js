@@ -31,7 +31,7 @@ async function fdConn(){if(!acEmail())throw{fdKind:'out'};let c;try{c=await lnCo
 const fdPhone=()=>{const st=rkLoad();return{r:st.r==null?0:Math.round(st.r),g:st.g|0}};
 /* ---- the profile and the rating ---- */
 async function fdProfile(c){const d=await c.ad.get('profiles/'+c.uid);return d&&d.exists?d.data:null}
-async function fdSync(c){c=c||await fdConn();let p=await fdProfile(c);if(!p)return null;const ph=fdPhone(),st=rkLoad();
+async function fdSync(c){c=c||await fdConn();let p=await fdProfile(c);if(!p){fdCacheSet({u:c.uid,nick:'',code:''});fdNickPaint();return null}const ph=fdPhone(),st=rkLoad();
  const nr=seaHeld()?p.r:seaR(p);   /* v5.69 (#430): the account's rating in today's season */
  if(nr!==p.r&&p.g>=ph.g){const up=Object.assign({},p,{r:nr,t:Date.now()});try{await c.ad.update('profiles/'+c.uid,{r:nr,t:up.t})}catch(e){if(!(e&&e.code==='permission-denied'))throw e;await c.ad.del('profiles/'+c.uid);await c.ad.set('profiles/'+c.uid,up)}p=up;if(seaIx()>=0)st.sn=seaIx()}
  if(p.g>ph.g||(p.g===ph.g&&p.r!==ph.r)){st.r=p.g?p.r:null;st.g=p.g;rkSave()}
@@ -39,7 +39,7 @@ async function fdSync(c){c=c||await fdConn();let p=await fdProfile(c);if(!p)retu
   const one=ph.g===p.g+1&&(p.g===0?ph.r>=100&&ph.r<=300:Math.abs(ph.r-p.r)<=40&&ph.r>=100);
   if(one)await c.ad.set('profiles/'+c.uid,up);else{await c.ad.del('profiles/'+c.uid);await c.ad.set('profiles/'+c.uid,up)}p=up}
  if(!FD_CODE.test(String(p.code)))p=await fdRecode(c,p);
- FD.me=Object.assign({uid:c.uid},p);fdCacheSet({u:c.uid,nick:p.nick,code:p.code});return p}
+ FD.me=Object.assign({uid:c.uid},p);fdCacheSet({u:c.uid,nick:p.nick,code:p.code});fdNickPaint();return p}
 /* v5.17 (#254 2): an old letter code: a new 6-digit code doc, the profile points at it, the old code doc goes (friendships are by uid, so none break) */
 async function fdRecode(c,p){for(let i=0;i<6;i++){const code=fdCodeNew(),ex=await c.ad.get('friendCodes/'+code);if(ex&&ex.exists)continue;
   await c.ad.set('friendCodes/'+code,{u:c.uid,n:p.nick});await c.ad.update('profiles/'+c.uid,{code,t:Date.now()});const old=p.code;p=Object.assign({},p,{code});
@@ -48,9 +48,20 @@ async function fdRecode(c,p){for(let i=0;i<6;i++){const code=fdCodeNew(),ex=awai
 async function fdCreate(c,nick){const ph=fdPhone();
  for(let i=0;i<6;i++){const code=fdCodeNew(),ex=await c.ad.get('friendCodes/'+code);if(ex&&ex.exists)continue;
   await c.ad.set('friendCodes/'+code,{u:c.uid,n:nick});const p={nick,r:ph.g?Math.max(100,ph.r):0,g:ph.g,code,t:Date.now()};if(p.g===1&&p.r>300)p.r=300;
-  await c.ad.set('profiles/'+c.uid,p);FD.me=Object.assign({uid:c.uid},p);fdCacheSet({u:c.uid,nick,code});return p}
+  await c.ad.set('profiles/'+c.uid,p);FD.me=Object.assign({uid:c.uid},p);fdCacheSet({u:c.uid,nick,code});fdNickPaint();return p}
  throw{fdKind:'net'}}
-async function fdRename(c,nick){const p=FD.me;if(!p)return;await c.ad.batch([{op:'update',path:'profiles/'+c.uid,data:{nick,t:Date.now()}},{op:'set',path:'friendCodes/'+p.code,data:{u:c.uid,n:nick}}]);p.nick=nick;fdCacheSet({nick})}
+async function fdRename(c,nick){const p=FD.me;if(!p)return;await c.ad.batch([{op:'update',path:'profiles/'+c.uid,data:{nick,t:Date.now()}},{op:'set',path:'friendCodes/'+p.code,data:{u:c.uid,n:nick}}]);p.nick=nick;fdCacheSet({nick});fdNickPaint()}
+/* ---- v5.76 (#454): the nickname outside FRIENDS. fdMyNick: the signed-in account's nickname; '' = none picked yet; null = not known (it is asked for once, and HOME draws again). One editor: FRIENDS' own, opened
+   by fdNickOpen from HOME ('home') or SETTINGS ('set'); SAVE and CANCEL go back there. ---- */
+const fdMyUid=()=>{const t=LNK.test,h=acHint();return t?t.uid:h&&h.uid};
+function fdMyNick(){try{if(!acEmail())return null;const u=fdMyUid();if(FD.me&&FD.me.uid===u)return FD.me.nick;const c=fdCache();if(u&&c.u===u&&typeof c.nick==='string')return c.nick;fdNickAsk(u);return null}catch(e){return null}}
+function fdNickAsk(u){if(!u||FD.nkA===u||!acOk()||navigator.onLine===false||LNK.test&&!LNK.test.ad)return;FD.nkA=u;setTimeout(()=>{fdConn().then(c=>fdSync(c)).catch(()=>{setTimeout(()=>{if(FD.nkA===u)FD.nkA=''},30000)})},300)}
+let FD_NKP=null;function fdNickPaint(){const n=fdMyNick(),k=String(n);if(k===FD_NKP)return;FD_NKP=k;try{acPaint()}catch(e){}}
+const fdNickBtn=from=>{const n=fdMyNick();return n===null&&from==='home'?'':`<button type="button" class="${from==='home'?'hsshr sm':'btn xs alt'}" data-fdn="${from}">${n?'CHANGE NICKNAME':n===null?'NICKNAME':'PICK A NICKNAME'}</button>`};
+async function fdNickOpen(from){const go=()=>{FD.bk=from;FD.nick=true;FD.msg=''};if(FD.st==='ok'&&FD.me&&FD.me.uid===fdMyUid()&&!FD.busy){try{ttlHide()}catch(x){}go();fdDraw();scrOvShow('fd')}else{const p=fdOpen();go();fdDraw();await p;if(FD.bk===from)fdDraw()}
+ const v=$('fdnk');if(v)try{v.focus({preventScroll:true})}catch(x){}}
+function fdNickBack(){const b=FD.bk;FD.bk='';FD.nick=false;if(!b)return false;scrOvHide('fd');if(b==='home'){show('menu');ttlShow(true)}else try{acPaint()}catch(e){}return true}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-fdn]');if(b)fdNickOpen(b.dataset.fdn)}catch(x){}});
 /* ---- the list, the requests ---- */
 async function fdLoad(c){c=c||await fdConn();const uid=c.uid;
  const p=await fdSync(c);if(!p){FD.st='nick';return}
@@ -171,7 +182,7 @@ function fdHtml(){const st=FD.st,msg=FD.msg?`<div class="sm fdmsg" role="status"
  return`<div class="fdw"><h1 class="mh">FRIENDS</h1>${msg}${body}<div class="row"><button class="btn alt" data-fd="rk">RANKED</button><button class="btn alt" data-fd="home">HOME</button></div></div>`}
 function fdDraw(){const e=scrOvMake('fd');e.innerHTML=fdHtml();return e}
 function fdShow(){try{ttlHide()}catch(x){}fdDraw();scrOvShow('fd')}   /* draw what FD holds, no cloud (the look pictures) */
-async function fdOpen(msg){try{seaLoad()}catch(x){}FD.msg=msg||'';FD.edit=false;FD.rm='';FD.nick=false;FD.look=null;try{ttlHide()}catch(x){}try{scrOvHide('rk')}catch(x){}
+async function fdOpen(msg){try{seaLoad()}catch(x){}FD.msg=msg||'';FD.edit=false;FD.rm='';FD.nick=false;FD.bk='';FD.look=null;try{ttlHide()}catch(x){}try{scrOvHide('rk')}catch(x){}
  const e=fdDraw();scrOvShow('fd');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}
  await fdRun(async()=>{await fdLoad();if(FD.pre&&FD.st==='ok'){const k=FD.pre;FD.pre='';FD.add=k;await fdAddLook(k)}})}
 /* every cloud step goes through here: busy, the error line, a redraw */
@@ -186,8 +197,8 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  else if(a==='rk'){scrOvHide('fd');rkOpen()}
  else if(a==='retry')fdOpen();
  else if(a==='nk'){const v=$('fdnk'),n=fdNickFix(v&&v.value),why=fdNickWhy(n);if(why){FD.msg=why;fdDraw();return}FD.msg='';
-  fdRun(async()=>{const c=await fdConn();if(FD.st==='nick'){await fdCreate(c,n);await fdLoad(c)}else{await fdRename(c,n);FD.nick=false;await fdLoad(c)}})}
- else if(a==='nkc'){FD.nick=true;FD.msg='';fdDraw()}else if(a==='nk0'){FD.nick=false;fdDraw()}
+  fdRun(async()=>{const c=await fdConn();if(FD.st==='nick'){await fdCreate(c,n);await fdLoad(c)}else{await fdRename(c,n);FD.nick=false;await fdLoad(c)}if(FD.st==='ok')fdNickBack()})}
+ else if(a==='nkc'){FD.nick=true;FD.msg='';fdDraw()}else if(a==='nk0'){if(!fdNickBack()){FD.nick=false;fdDraw()}}
  else if(a==='add'){const v=$('fdin');FD.add=v?v.value:'';fdRun(()=>fdAddLook(FD.add))}
  else if(a==='look0'){FD.look=null;fdDraw()}
  else if(a==='send')fdRun(fdSend);

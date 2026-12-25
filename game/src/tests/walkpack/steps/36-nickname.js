@@ -1,0 +1,4 @@
+// THE NICKNAME ON HOME (#454, v5.76): signed in, HOME shows the nickname and never the email; SETTINGS > ACCOUNT shows both, with CHANGE NICKNAME. (Picking and changing it by touch: tests/v576.js.)
+const t0=pp.LNK.test,u='uidWalkAAAAAAAAAAAAA1',none=async()=>({exists:false,data:null});pp.newFranchise('OF',0);pp.LNK.test={uid:u,email:'walk@example.com',name:'Walk Google',ad:{get:none,list:async()=>[],listWhere:async()=>[]}};
+pp.FD.me={uid:u,nick:'CHIP',r:0,g:0,code:'482913'};const h=()=>document.querySelector('.hsa').textContent;pp.openHome();pp.ttlShow(true);await W(200);ok(/Signed in as CHIP\./.test(h())&&!/walk/i.test(document.getElementById('ttl').textContent),'HOME says: '+h());
+pp.hsSetTab('acct');await W(250);const s=[...document.querySelectorAll('.acw')].map(e=>e.textContent).join(' ');ok(/CHIP \(walk@example\.com\)/.test(s)&&/CHANGE NICKNAME/.test(s),'SETTINGS > ACCOUNT has both and CHANGE NICKNAME');pp.LNK.test=t0;pp.FD.me=null;pp.openHome();

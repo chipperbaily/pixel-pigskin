@@ -11,14 +11,14 @@ const seeded=(w,seed)=>{let a=seed>>>0;w.Math.random=()=>{a=(a+0x6D2B79F5)>>>0;l
  {const E=make({}),{w,pp,$}=E;
   ok(pp.hsAcctInner()==='','2: where signing in cannot work (this test page) HOME shows no sign-in button');
   pp.LNK.test={email:'chip@example.com',name:'CHIP'};
-  ok(/SIGNED IN AS CHIP@EXAMPLE\.COM/i.test(pp.hsAcctInner().replace(/<[^>]*>/g,'')),'2: signed in: HOME says who');
+  ok(/^SIGNED IN\./i.test(pp.hsAcctInner().replace(/<[^>]*>/g,'')),'2: signed in: HOME says who');
   pp.LNK.test=null;
   Object.defineProperty(w.location,'x',{value:1,configurable:true});
   const e0=pp.acEmail();ok(e0===null||e0===undefined,'2: signed out: no email');
   pp.ttlShow(true);const t=$('ttl').innerHTML;
   ok(/class="hsv sm"/.test(t)&&/V(2\.(6[789]|7\d|8[0123456789]|9\d)|[3-9]\.\d\d)/i.test(t.replace(/<[^>]*>/g,'')),'3: HOME shows the version (V2.67)');
   ok(/class="hsa"/.test(t),'2: HOME has the account line');
-  pp.LNK.test={email:'chip@example.com'};pp.ttlShow(true);ok(/SIGNED IN AS CHIP@EXAMPLE\.COM/i.test($('ttl').textContent),'2: HOME text after sign-in'); pp.LNK.test=null;
+  pp.LNK.test={email:'chip@example.com'};pp.ttlShow(true);ok(/SIGNED IN\./i.test($('ttl').textContent)&&!/chip@/i.test($('ttl').textContent),'2: HOME text after sign-in (no email since v5.76)'); pp.LNK.test=null;
   E.w.close()}
  /* 4: bracket on COLLEGE with conference playoffs */
  const play=(kind,o)=>{const E=make({}),{w,pp,$}=E;seeded(w,2670+kind.length);const H=pp.HOME;H.lk=kind;if(kind==='CUSTOM'){H.cs={teams:16,conferences:2,divisions:2,games:12,playoff:8,noTie:!!o.nt}}H.rk=!!o.rk;H.cpo=!!o.cp;H.cpn=o.cp||4;pp.hmTab('new');pp.hmStart();E.S=pp.S();return E};
