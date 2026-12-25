@@ -1,0 +1,13 @@
+# v5.62 (#404) THE SPLIT CHECK'S LIST (claude/pixel-pigskin-new-contract.md section 1, #385): what belongs to the play pack (PC engine + PC 3D) and must
+# never come back into the game's own source. One rule a line: FILES<TAB>REGEX<TAB>WHY. FILES = * (every game file) or a comma list (n3.js,dbx.js).
+# The game's source = src/*.js and src/*.css, comments stripped; not play3d/, tests/, engine.js (built), rel/, sprites.js (the shared art, Build's),
+# snd-data.js, or the League's shared files (lg-*.js, lc-*.js). When the pack takes on something new, its names go here in that job.
+*	\bN3_TK\b	the old NEW touch tuning table: the pack's PPNEW.touchTune since v5.56 (#384)
+*	\bn3(Land|TagAt|AimAt|TDown|TMove|TUp|Scr)\b	the old NEW touch handlers: PPNEW.touch since v5.56 (#384)
+*	set(Timeout|Interval)\([^;]{0,160}\bhurry\(	a line-up hurry on a timer: the line-up rhythm is the pack's (PPNEW.between, #396)
+*	\b(ppnBetween|PP_BETWEEN|ppnCoast)\b	the pack's between-plays motion copied into the game
+n3.js,dbx.js,ctl.js	\b(140|17\.6|36)\b	NEW touch tuning numbers (pull 140, across 17.6 / 30, tag 36 px): the pack's PPNEW.touchTune
+n3.js	\b(fov|near|far)\s*[:=]\s*\d	camera framing numbers: the view's (director / lens3d)
+n3.js	\.position\.set\(|\blookAt\(	moving the 3D camera from the game: the view's
+n3.js	\b(decel|accel|maxSpeed)\b|\bv[xy]\s*[+\-*]?=|\.(x|y)\s*[+\-]=	play motion (speeds, decel, moving a man): the pack's engine
+n3.js	\b(walkT|hurryT|lineupT|setAt)\s*[:=]	a line-up / huddle walk timer in the game: PPNEW.between's
