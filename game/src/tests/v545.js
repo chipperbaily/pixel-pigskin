@@ -45,7 +45,7 @@ const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]
  ok(g.new3d>(FULL?50:8)&&g.shown>(FULL?50:8),'NEW plays were played and drawn in 3D (live frames '+g.new3d+', 3D frames '+g.shown+', snaps '+g.snaps+')');
  ok(r.st.comp<=r.st.att,'box: '+r.st.comp+'/'+r.st.att+' passing, '+r.st.pyd+' yd, rushing '+r.st.ryd+' yd');
  console.log('     CLASSIC fallbacks: '+r.fb+' '+JSON.stringify(r.why)+', pack errors '+r.err+', defenses swapped '+r.nd);
- if(FULL){ok(/NEW/.test(r.lbl||''),'the final screen says NEW: '+(r.lbl||'').slice(0,40));ok(!r.hl&&!r.rpl,'no highlights and no replay after a NEW game')}
+ if(FULL){ok(/NEW/.test(r.lbl||''),'the final screen says NEW: '+(r.lbl||'').slice(0,40));ok(!r.hl&&!!r.rpl,'after a NEW game: REPLAY LAST PLAY (v5.70, #413), no highlights '+JSON.stringify([!!r.hl,!!r.rpl]))}
  if(!FULL)await p.evaluate(()=>__pp.xhLeave());
  /* 4: leave mid-game, CLASSIC, NEW again */
  r=await setup(p,'new');await kick(p);await p.evaluate(()=>__bot((G,o)=>o.snaps>=2,120000));
