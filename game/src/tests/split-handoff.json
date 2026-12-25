@@ -1,8 +1,8 @@
 {
- "note": "Gameplay ready/next-play (#402 / #400), dropped in v5.65",
- "at": "2026-12-25T02:31:50.813Z",
+ "note": "ready/hot-keep, #443",
+ "at": "2026-12-25T14:39:50.348Z",
  "files": {
-  "penew.js": "280c424036b7c765e51d0d5b9f6ce8eaf581af8f21ddadb628cb89b63881e642",
+  "penew.js": "747fbd630b0043ae73dea4cc3e3d42bb416c7836b4b52e1c61dd9aec007b3dcc",
   "pe.js": "7c21b720e08948b8cd8e60bdbcc03c8ca432528b9f7f324be8f06ce6140d7d5e"
  }
 }

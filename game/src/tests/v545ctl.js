@@ -24,8 +24,8 @@ const BOT=`window.__bot=async(stop,maxMs)=>{const pp=__pp,W=ms=>new Promise(r=>s
   const c=document.getElementById('n3gl');if(c&&!c.hidden)o.shown++;await W(40)}return o}`;
 async function setup(p,pick){await p.goto(URL());await p.waitForFunction(()=>window.__pp);await p.evaluate(BOT);
  return p.evaluate(async pick=>{const pp=__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.HOME.tab='ex';pp.renderHome();await W(400);pp.XH.q=60;
-  const o={go:!!document.querySelector('[data-xh="go"]'),choice:!!document.querySelector('[data-xh="engN"]'),def:document.querySelector('[data-xh="engC"]')&&document.querySelector('[data-xh="engC"]').getAttribute('aria-pressed')};
-  if(pick){const b=document.querySelector('[data-xh="'+(pick==='new'?'engN':'engC')+'"]');if(b)b.click();await W(200)}return o},pick)}
+  const o={go:!!document.querySelector('[data-xh="go"]'),choice:__pp.n3CanOffer(),def:String(__pp.setGet('engine')==='classic')};
+  if(pick){__pp.setSet('engine',pick==='new'?'new':'classic');__pp.renderHome();await W(200)}return o},pick)}
 const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]').click());await p.waitForFunction(()=>{const G=__pp.G();return G&&(G.eng!=='new'||__pp.N3.ready)||document.querySelector('#n3ld:not([hidden]) [data-n3="classic"]')},null,{timeout:240000})};
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const c=await b.newContext({viewport:{width:1100,height:760}});await c.addInitScript(INIT);const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));

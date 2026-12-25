@@ -27,12 +27,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await sleep(800);await p.screenshot({path:'/tmp/v562-classic-'+w+'.png'});
   /* NEW */
   await p.evaluate(()=>{try{__pp.xhLeave&&__pp.xhLeave()}catch(e){}__pp.openHome()});await sleep(600);
-  await tapEl('[data-tt="qp"]');await sleep(400);await tapEl('[data-xh="engN"]');await sleep(200);await tapEl('[data-xh="go"]');
+  await tapEl('[data-tt="qp"]');await sleep(400);await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(200);await tapEl('[data-xh="go"]');
   let ready=false;for(let i=0;i<500&&!ready;i++){const g=await G();if(g&&(g.m==='kickoff'||g.m==='kickaim')){if(await at('#bPlay'))await tapEl('#bPlay');await sleep(300);continue}ready=!!(g&&g.m==='presnap'&&g.poss==='me'&&g.r);if(!ready)await sleep(250)}
   ok(ready,T+'a NEW game reaches my first snap');if(!ready){await c.close();continue}
   let steps=[];for(let i=0;i<3;i++){const g=await G();steps.push(g.cam);if(g.cam==='classic')break;if(!(await tapEl('#n3cam')))break;await sleep(400)}
   const g0=await G(),lab=await at('#n3cam');steps.push(g0.cam);
-  ok(g0.cam==='classic'&&lab&&/CAMERA: CLASSIC/.test(lab.tx),T+'the CAMERA chip steps to CLASSIC ('+steps.join(' > ')+', chip "'+(lab&&lab.tx)+'")');
+  ok(g0.cam==='classic'&&lab&&/CAMERA: PIXEL VIEW/.test(lab.tx),T+'the CAMERA chip steps to CLASSIC ('+steps.join(' > ')+', chip "'+(lab&&lab.tx)+'")');
   ok(await p.evaluate(()=>localStorage.getItem('pixelPigskin.n3Cam'))==='classic',T+'the choice is saved (SETTINGS > NEW: CAMERA shows it too)');
   await sleep(1200);await p.screenshot({path:'/tmp/v562-new-classic-'+w+'.png'});
   const dir=()=>p.evaluate(()=>{const N=__pp.N3,st=N.st;if(!st)return null;const q=st.players.find(x=>x.pos==='QB'&&x.side==='off');const a=N.v.project(q.x,q.y,0),b=N.v.project(q.x+10,q.y,0);return a&&b?{left:b.x<a.x,classicLeft:!!__pp.FLIPG()}:null});

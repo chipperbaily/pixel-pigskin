@@ -24,8 +24,8 @@ const BOT=`window.__bot=async(stop,maxMs)=>{const pp=__pp,W=ms=>new Promise(r=>s
   const c=document.getElementById('n3gl');if(c&&!c.hidden)o.shown++;await W(40)}return o}`;
 async function setup(p,pick){await p.goto(URL());await p.waitForFunction(()=>window.__pp);await p.evaluate(BOT);
  return p.evaluate(async pick=>{const pp=__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.HOME.tab='ex';pp.renderHome();await W(400);pp.XH.q=60;
-  const o={go:!!document.querySelector('[data-xh="go"]'),choice:!!document.querySelector('[data-xh="engN"]'),def:document.querySelector('[data-xh="engC"]')&&document.querySelector('[data-xh="engC"]').getAttribute('aria-pressed')};
-  if(pick){const b=document.querySelector('[data-xh="'+(pick==='new'?'engN':'engC')+'"]');if(b)b.click();await W(200)}return o},pick)}
+  const o={go:!!document.querySelector('[data-xh="go"]'),choice:__pp.n3CanOffer(),def:String(__pp.setGet('engine')==='classic')};
+  if(pick){__pp.setSet('engine',pick==='new'?'new':'classic');__pp.renderHome();await W(200)}return o},pick)}
 const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]').click());await p.waitForFunction(()=>{const G=__pp.G();return G&&(G.eng!=='new'||__pp.N3.ready)||document.querySelector('#n3ld:not([hidden]) [data-n3="classic"]')},null,{timeout:240000})};
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const errs=[],watch=p=>{p.on('pageerror',e=>errs.push(e.message))};
@@ -45,7 +45,7 @@ const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]
  ok(g.new3d>(FULL?50:8)&&g.shown>(FULL?50:8),'NEW plays were played and drawn in 3D (live frames '+g.new3d+', 3D frames '+g.shown+', snaps '+g.snaps+')');
  ok(r.st.comp<=r.st.att,'box: '+r.st.comp+'/'+r.st.att+' passing, '+r.st.pyd+' yd, rushing '+r.st.ryd+' yd');
  console.log('     CLASSIC fallbacks: '+r.fb+' '+JSON.stringify(r.why)+', pack errors '+r.err+', defenses swapped '+r.nd);
- if(FULL){ok(/NEW/.test(r.lbl||''),'the final screen says NEW: '+(r.lbl||'').slice(0,40));ok(!r.hl&&!!r.rpl,'after a NEW game: REPLAY LAST PLAY (v5.70, #413), no highlights '+JSON.stringify([!!r.hl,!!r.rpl]))}
+ if(FULL){ok(/STADIUM/.test(r.lbl||''),'the final screen says NEW: '+(r.lbl||'').slice(0,40));ok(!r.hl&&!!r.rpl,'after a NEW game: REPLAY LAST PLAY (v5.70, #413), no highlights '+JSON.stringify([!!r.hl,!!r.rpl]))}
  if(!FULL)await p.evaluate(()=>__pp.xhLeave());
  /* 4: leave mid-game, CLASSIC, NEW again */
  r=await setup(p,'new');await kick(p);await p.evaluate(()=>__bot((G,o)=>o.snaps>=2,120000));
@@ -63,7 +63,7 @@ const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]
  {const c2=await b.newContext({viewport:{width:1100,height:760}});await c2.addInitScript(INIT);await c2.route('**/play3d/**',x=>x.abort());const p2=await c2.newPage();watch(p2);
   await setup(p2,'new');await p2.evaluate(()=>document.querySelector('[data-xh="go"]').click());
   await p2.waitForSelector('#n3ld:not([hidden]) [data-n3="classic"]',{timeout:60000}).catch(()=>{});
-  const t=await p2.evaluate(()=>{const e=document.getElementById('n3ld');return e&&!e.hidden?e.textContent:''});ok(/could not load/.test(t)&&/CLASSIC/.test(t),'pack blocked: one line, and PLAY CLASSIC: '+t.slice(0,70));
+  const t=await p2.evaluate(()=>{const e=document.getElementById('n3ld');return e&&!e.hidden?e.textContent:''});ok(/could not load/.test(t)&&/PLAY PIXEL/.test(t),'pack blocked: one line, and PLAY PIXEL: '+t.slice(0,70));
   await p2.click('[data-n3="classic"]');await p2.waitForFunction(()=>__pp.G(),null,{timeout:20000}).catch(()=>{});
   const e2=await p2.evaluate(()=>({g:!!__pp.G(),eng:__pp.G()&&__pp.G().eng}));ok(e2.g&&!e2.eng,'PLAY CLASSIC starts a CLASSIC game');await c2.close()}
  ok(errs.length===0,'no page errors '+errs.slice(0,3).join(' | '));

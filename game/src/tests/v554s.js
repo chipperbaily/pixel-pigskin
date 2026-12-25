@@ -17,15 +17,15 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const tapEl=async(sel,txt)=>{for(let i=0;i<30;i++){let q=await at(sel,txt);if(q&&q.scroll){await sleep(250);q=await at(sel,txt)}if(q){await tap(q.x,q.y);return true}await sleep(250)}return false};
  await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await sleep(800);await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome()});await sleep(500);
  /* 1. HOME > SETTINGS (CASUAL's short page) */
- ok(await tapEl('[data-tt="set"]'),'HOME: SETTINGS');await sleep(500);
- const pg=await p.evaluate(()=>{const n=document.querySelector('.n3sg');return{nw:!!n,rows:n?[...n.querySelectorAll('.stl,.lab,b,label,h4')].map(e=>e.textContent.trim()).filter(Boolean).slice(0,12):[],txt:n?n.textContent.replace(/\s+/g,' ').slice(0,3000):'',spd:/CLASSIC: GAME SPEED/i.test(document.body.innerText)}});
+ ok(await tapEl('[data-tt="set"]'),'HOME: SETTINGS');await sleep(500);ok(await tapEl('[data-n3e="new"]'),'ENGINE: STADIUM');await sleep(300);
+ const pg=await p.evaluate(()=>{const n=document.querySelector('.n3sg');return{nw:!!n,rows:n?[...n.querySelectorAll('.stl,.lab,b,label,h4')].map(e=>e.textContent.trim()).filter(Boolean).slice(0,12):[],txt:n?n.textContent.replace(/\s+/g,' ').slice(0,3000):'',spd:/PIXEL: GAME SPEED/i.test(document.body.innerText)}});
  ok(pg.nw&&/THROWS/i.test(pg.txt)&&/CAMERA/i.test(pg.txt)&&/FLIP FIELD/i.test(pg.txt)&&/QB TYPE/i.test(pg.txt)&&/QUALITY/i.test(pg.txt)&&/POCKET/i.test(pg.txt),'SETTINGS has a NEW part with THROWS, CAMERA, FLIP FIELD, QB TYPE, POCKET, QUALITY: '+pg.txt.slice(0,160));
  ok(pg.spd,'GAME SPEED reads CLASSIC: GAME SPEED');
  ok(await tapEl('.n3sg [data-n3p="PULL"]'),'tap THROWS: PULL');await sleep(300);ok(await tapEl('.n3sg [data-n3cs="side"]'),'tap CAMERA: SIDE');await sleep(300);ok(await tapEl('.n3sg [data-n3pk="NFL"]'),'tap POCKET: NFL');await sleep(300);
  const st=await p.evaluate(()=>({p:localStorage.getItem('pixelPigskin.n3Pass'),c:localStorage.getItem('pixelPigskin.n3Cam'),pSel:!!document.querySelector('.n3sg [data-n3p="PULL"].sel'),cSel:!!document.querySelector('.n3sg [data-n3cs="side"].sel')}));
  ok(st.p==='PULL'&&st.c==='side'&&st.pSel&&st.cSel,'saved and marked: '+JSON.stringify(st));
  /* 2. a NEW game: the field's buttons say the same */
- await p.evaluate(()=>__pp.openHome());await sleep(400);ok(await tapEl('[data-tt="qp"]'),'HOME: QUICK PLAY');await sleep(500);await tapEl('[data-xh="engN"]');await sleep(200);await tapEl('[data-xh="go"]');
+ await p.evaluate(()=>__pp.openHome());await sleep(400);ok(await tapEl('[data-tt="qp"]'),'HOME: QUICK PLAY');await sleep(500);await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(200);await tapEl('[data-xh="go"]');
  let ready=false;for(let i=0;i<500&&!ready;i++){const g=await p.evaluate(()=>{const g=__pp.G();return g?{m:g.mode,poss:g.poss,r:__pp.N3.ready,bn:!!g.bn}:null});if(g&&g.m==='kickoff'){await tapEl('#bPlay');continue}ready=!!(g&&g.m==='presnap'&&g.poss==='me'&&g.r&&!g.bn);await sleep(250)}
  await sleep(800);const ch=await p.evaluate(()=>({cam:(document.getElementById('n3cam')||{}).textContent,thr:(document.getElementById('n3thr')||{}).textContent,flip:!!document.getElementById('n3flip')&&!document.getElementById('n3flip').hidden}));
  ok(ready&&ch.cam==='CAMERA: SIDE'&&ch.thr==='THROWS: PULL','the field\'s buttons match SETTINGS: '+JSON.stringify(ch));

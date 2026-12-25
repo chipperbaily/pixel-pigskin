@@ -14,7 +14,7 @@ fs.mkdirSync(OK,{recursive:true});fs.rmSync(DIFF,{recursive:true,force:true});fs
 /* the screens: [name, style, theme, steps in the page] */
 const LG="const d=pp.stdDraft('LOOK LEAGUE',undefined,false);pp.stdNew(d,1);window.__id=pp.S().id;";
 const GAME="pp.xhQuick();await W(300);for(let g=0;g<80&&pp.G().mode!=='presnap';g++){if(pp.G().mode==='kickoff')pp.kickDeep();await W(100)}";
-const NEWG=`pp.setSet('n3look','spr');localStorage.setItem('pixelPigskin.n3Card','1');pp.newFranchise('OF',0);pp.HOME.tab='ex';pp.renderHome();await W(200);document.querySelector('[data-xh="engN"]').click();await W(100);document.querySelector('[data-xh="go"]').click();for(let i=0;i<300;i++){const g=pp.G();if(g){try{if(g.mode==='kickoff')pp.kickDeep();if(g.mode==='pbp'){pp.pbpSkip();pp.pbpGo()}if(g.mode==='dcall')pp.dcAutoPick()}catch(e){}if(g.mode==='presnap'&&g.poss==='me'&&!g.bn&&pp.N3.ready)break}await W(100)}await W(600);`;
+const NEWG=`pp.setSet('n3look','spr');localStorage.setItem('pixelPigskin.n3Card','1');pp.newFranchise('OF',0);pp.HOME.tab='ex';pp.renderHome();await W(200);pp.setSet('engine','new');await W(100);document.querySelector('[data-xh="go"]').click();for(let i=0;i<300;i++){const g=pp.G();if(g){try{if(g.mode==='kickoff')pp.kickDeep();if(g.mode==='pbp'){pp.pbpSkip();pp.pbpGo()}if(g.mode==='dcall')pp.dcAutoPick()}catch(e){}if(g.mode==='presnap'&&g.poss==='me'&&!g.bn&&pp.N3.ready)break}await W(100)}await W(600);`;
 const SCREENS=[
  ['home','casual','dark','pp.ttlShow(true)'],
  ['home-save','coach','dark',LG+'pp.saveNow();pp.ttlShow(true)'],
@@ -70,8 +70,8 @@ const SCREENS=[
  ['friends-invite','standard','dark',`pp.ttlShow(true);await W(100);pp.fdPopup({id:'u1_u2',n:'BOB',room:'54321',x:Date.now()+600000})`],
  ['home-invite','standard','dark',`pp.fdCacheSet({iv:[{id:'u1_u2',n:'BOB',room:'54321',x:Date.now()+600000}],rq:0});pp.ttlShow(true)`],
  /* v5.65 (#405): NEW's screens (a touch context, SPRITES: the same men on the same spots every time) */
- ['new-settings','coach','dark',LG+`pp.hmPlay(window.__id);pp.openSet();await W(200);{const b=[...document.querySelectorAll('button')].find(e=>e.offsetParent&&/^MORE SETTINGS|^ALL SETTINGS/i.test(e.textContent.trim()));if(b){b.click();await W(150)}}[...document.querySelectorAll('button,[role=tab]')].find(e=>e.offsetParent&&e.textContent.trim()==='NEW').click()`],
- ['new-more','coach','dark',`pp.newFranchise('OF',0);pp.HOME.tab='ex';pp.renderHome();await W(250);document.querySelector('[data-xh="engN"]').click();await W(150);{const m=document.querySelector('[data-xh="more"]');if(m.getAttribute('aria-expanded')!=='true')m.click()}await W(150);{const e=document.querySelector('[data-n3lk]');if(e)e.scrollIntoView({block:'center'})}`],
+ ['new-settings','coach','dark',LG+`pp.setSet('engine','new');pp.hmPlay(window.__id);pp.openSet();await W(200);{const b=[...document.querySelectorAll('button')].find(e=>e.offsetParent&&/^MORE SETTINGS|^ALL SETTINGS/i.test(e.textContent.trim()));if(b){b.click();await W(150)}}[...document.querySelectorAll('button,[role=tab]')].find(e=>e.offsetParent&&e.textContent.trim()==='STADIUM').click()`],
+ ['new-more','coach','dark',`pp.newFranchise('OF',0);pp.HOME.tab='ex';pp.renderHome();await W(250);pp.setSet('engine','new');await W(150);{const m=document.querySelector('[data-xh="more"]');if(m.getAttribute('aria-expanded')!=='true')m.click()}await W(150);{const e=document.querySelector('[data-n3lk]');if(e)e.scrollIntoView({block:'center'})}`],
  ['new-presnap','coach','dark',NEWG],
  ['new-check','coach','dark',NEWG+`document.getElementById('bChk').click()`],
  ['new-result','coach','dark',NEWG+`pp.snap('pass');for(let i=0;i<400;i++){const e=document.getElementById('n3bn');if(e&&!e.hidden&&pp.G().mode==='banner')break;await W(50)}for(const i of['n3gl','n3ov'])document.getElementById(i).style.visibility='hidden'`],   /* the box and its buttons; the pile behind it moves, so it is left out */

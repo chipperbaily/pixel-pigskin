@@ -42,7 +42,6 @@ function hmExh(){
  /* v4.58 (#136): the screen is the two teams and KICK OFF; the league, rules line, camera, TRAINING ROOM, ONLINE and GAME SETTINGS are under MORE */
  return`${foHtmlArrows('exh',tm(x.me,0),tm(x.opp,1))}
  <div class="sm exl exhint">${sc(`Tap a team to change it`)}</div>
- ${n3ChoiceHtml(true,false)}
  ${x.more&&n3Pick()==='new'&&n3CanOffer()?'<div class="stg">'+(n3Touch()?n3PassRow():'')+n3LookRow()+n3CamRow()+(S?n3QbRow():'')+'</div>':''}
  ${x.more?`<div class="exs"><label class="sm" for="xhS">${sc(`LEAGUE`)}</label><select id="xhS">${leagueOpts}</select></div>
  <div class="sm exl">${sc(`${hmEsc(sel.cf.info)}`)}</div>
@@ -52,7 +51,7 @@ function hmExh(){
  ${x.more?`<div class="sm exl exnote">${sc(`${note}`)}</div>
  ${typeof bqRow==='function'?'<div class="stg">'+bqRow()+'</div>':''}<div class="stk"><button class="btn alt" data-trn="open" data-from="ex">TRAINING ROOM</button><button class="btn alt" data-xh="ol" aria-expanded="${!!(x.on||OL.pre)}">ONLINE: PLAY A FRIEND</button></div>${more}`:''}
  ${x.on||OL.pre?olCard():''}${devOn()?xhSitHtml(x):''}
- <div class="abar xhbar" role="group" aria-label="Quick play actions">${n3ChoiceHtml(false,true)}<button class="btn" data-xh="go">KICK OFF</button><button class="btn alt exmore" data-xh="more" aria-expanded="${x.more}">${x.more?'LESS':'MORE'}</button></div>`}   /* v5.49 (#364): KICK OFF is the last thing, so the CLASSIC / NEW choice and MORE sit above its bar (they were under it, off screen at 844x390) */
+ <div class="abar xhbar" role="group" aria-label="Quick play actions"><button class="btn" data-xh="go">KICK OFF</button><button class="btn alt exmore" data-xh="more" aria-expanded="${x.more}">${x.more?'LESS':'MORE'}</button></div>`}   /* v5.49 (#364): KICK OFF is the last thing, so MORE sits above its bar (it was under it, off screen at 844x390) */
 /* build the throwaway league save the game will run on */
 function xhBuild(){
  const sel=xhLeague();xhTeams(sel);let s;
@@ -70,7 +69,7 @@ const QS_KEY='pixelPigskin.qs';
 const xhQsDone=()=>{try{return lsGet(QS_KEY)==='1'}catch(e){return true}};
 const xhQsPulse=()=>{try{return !xhQsDone()&&rdVis().length===0}catch(e){return false}}; /* a device with saves never pulses; v2.51: nor while the title screen is up (its QUICK GAME is the quick start there) */
 function xhQuick(){try{lsSet(QS_KEY,'1')}catch(e){}USG.q=1;   /* v3.50: usage counts it as a quick game */
- XH.me=null;XH.opp=null;xhGo(true)}
+ n3Start(()=>{XH.me=null;XH.opp=null;xhGo(true)})}
 const XQ_DE=45;   /* v4.69 (#153): the colour gap QUICK PLAY's opponent must have from your jersey */
 function xhGo(full){
  let s;try{s=xhBuild()}catch(e){s=null}
@@ -81,19 +80,18 @@ function xhGo(full){
  const o=L.teams[XH.opp];
  XH.prev=S;S=s;resetSprites();
  EXH={o:{name:o.name,off:o.off,def:o.def,col:o.col,uni:lgUni(o),id:o.id},home:XH.site,psty:persEx()};
- if(!full&&n3Pick()==='new'&&n3PackOk()&&!(XH.play==='def'&&devOn()))EXH.eng='new';   /* v5.45 (#353): NEW (computer only, exhibition only) */
+ if(!(!full&&XH.play==='def'&&devOn()))EXH.eng=n3Eng();   /* v5.73 (#439) */
  if(wl){try{const w=whiteLook(o,EXH.o.uni||defaultUni(o.col,true),o.col);if(w)EXH.o.uni=w}catch(e){}}
  if(!full&&XH.play==='def'&&devOn())dfoStart(XH.dfa);else startGame()} /* v2.58: PLAY: DEFENSE ONLY (TEST) */
 /* back to the home screen's EXHIBITION tab with the real league (if any) loaded again */
 function xhLeave(){if(S&&S.sbx){S=XH.prev;XH.prev=null}gameReset();XH.cache={};gameLand('quick')}   /* v4.88 (#199): one reset and one landing (rst.js); HOME when the quick game came from HOME */
 $('menu').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xh]');if(!b)return;const v=b.dataset.xh;
- if(v==='go'){if(n3Pick()==='new'){n3Load(()=>xhGo());return}xhGo();return}   /* v5.45 (#353): NEW loads its pack first (n3.js) */
+ if(v==='go'){if(XH.play==='def'&&devOn())xhGo();else n3Start(()=>xhGo());return}   /* v5.73 (#439): the ENGINE setting; STADIUM loads its pack first (n3.js) */
  if(v==='pers'){persOpen('ex',renderHome);return}
  if(v==='ol')XH.on=!XH.on;
  else if(v==='pf'||v==='pd')XH.play=v==='pd'?'def':'full';
  else if(v==='da1'||v==='da0')XH.dfa=v==='da1';
  else if(v==='more')XH.more=!XH.more;
- else if(v==='engC'||v==='engN')n3SetPick(v==='engN'?'new':'classic');   /* v5.45 (#353) */
  else if(/^[ab]-?1$/.test(v)){const sel=xhLeague();xhTeams(sel);const n=sel.L.teams.length,k=v[0],st=+v.slice(1),o=k==='a'?'opp':'me',f=k==='a'?'me':'opp';let nv=(XH[f]+st+n)%n;if(nv===XH[o])nv=(nv+st+n)%n;XH[f]=nv}
  else if(v==='reroll'){XH.drafts[XH.src]=null;XH.ul={}}
  else if(v==='rnd')XH.opp=null;

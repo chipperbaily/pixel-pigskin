@@ -1,5 +1,4 @@
-// NEW ON PHONES (#360, v5.48): the QUICK PLAY set-up shows CLASSIC / NEW (with its download size) exactly where NEW can run: a touch phone or tablet with 3D, or a computer with a mouse and a wide window. (The 3D game on a phone is checked by tests/v548.js.)
-pp.HOME.tab='ex';pp.renderHome();await W(400);
-const want=pp.n3CanOffer(),ch=!!document.querySelector('[data-xh="engN"]'),line=(document.querySelector('.n3chl')||{}).textContent||'';
-const touch=matchMedia('(pointer: coarse)').matches;
-ok(ch===want&&(!ch||/MB/.test(line)),'NEW choice '+(ch?'shown with its size ('+line.slice(0,60)+')':'not shown')+' on this device (touch '+touch+', width '+innerWidth+')');
+// STADIUM ON PHONES (#360, v5.48; #439, v5.73): SETTINGS > PLAY shows ENGINE (with the download size) exactly where STADIUM can run: a touch phone or tablet, or a computer with a mouse and a wide window.
+pp.newFranchise('OF',0);pp.hsSetTab('play');await W(400);
+const want=pp.n3CanOffer(),row=document.querySelector('.n3ew'),line=row?row.textContent.replace(/\s+/g,' '):'';
+ok(!!row===want&&(!row||/MB/.test(line)),'ENGINE '+(row?'shown with its size ('+line.slice(0,70)+')':'not shown')+' on this device (width '+innerWidth+')');

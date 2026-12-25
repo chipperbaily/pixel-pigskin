@@ -24,8 +24,8 @@ const BOT=`window.__bot=async(stop,maxMs)=>{const pp=__pp,W=ms=>new Promise(r=>s
   const c=document.getElementById('n3gl');if(c&&!c.hidden)o.shown++;await W(40)}return o}`;
 async function setup(p,pick){await p.goto(URL());await p.waitForFunction(()=>window.__pp);await p.evaluate(BOT);
  return p.evaluate(async pick=>{const pp=__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.HOME.tab='ex';pp.renderHome();await W(400);pp.XH.q=60;
-  const o={go:!!document.querySelector('[data-xh="go"]'),choice:!!document.querySelector('[data-xh="engN"]'),def:document.querySelector('[data-xh="engC"]')&&document.querySelector('[data-xh="engC"]').getAttribute('aria-pressed')};
-  if(pick){const b=document.querySelector('[data-xh="'+(pick==='new'?'engN':'engC')+'"]');if(b)b.click();await W(200)}return o},pick)}
+  const o={go:!!document.querySelector('[data-xh="go"]'),choice:__pp.n3CanOffer(),def:String(__pp.setGet('engine')==='classic')};
+  if(pick){__pp.setSet('engine',pick==='new'?'new':'classic');__pp.renderHome();await W(200)}return o},pick)}
 const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]').click());await p.waitForFunction(()=>{const G=__pp.G();return G&&(G.eng!=='new'||__pp.N3.ready)||document.querySelector('#n3ld:not([hidden]) [data-n3="classic"]')},null,{timeout:240000})};
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -49,11 +49,11 @@ const GAPS={};
   await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome()});await sleep(500);   /* the device's state only (a player with a league, as the owner): every action below is a touch */
   /* 1. HOME > QUICK PLAY: the set-up */
   ok(await tapEl('[data-tt="qp"]'),T+'HOME: tapped QUICK PLAY');await sleep(600);
-  const ko=await at('[data-xh="go"]'),nw=await at('[data-xh="engN"]'),mo=await at('[data-xh="more"]');
-  ok(ko&&nw&&mo&&Math.abs(nw.y-ko.y)<30&&Math.abs(mo.y-ko.y)<30,T+'the set-up shows CLASSIC / NEW and MORE on screen, in the bar beside KICK OFF (NEW y '+(nw&&Math.round(nw.y))+', MORE '+(mo&&Math.round(mo.y))+', KICK OFF '+(ko&&Math.round(ko.y))+')');
+  const ko=await at('[data-xh="go"]'),mo=await at('[data-xh="more"]');
+  ok(ko&&mo&&Math.abs(mo.y-ko.y)<30&&!(await p.evaluate(()=>!!document.querySelector('.n3ch'))),T+'the set-up has KICK OFF and MORE in one bar, no engine buttons (v5.73: SETTINGS > ENGINE)');
   const sw=await p.evaluate(()=>{const o=[];for(const e of document.querySelectorAll('#menu,#menu *,#xex,#xex *,#mbody')){if(e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflowX!=='hidden'&&getComputedStyle(e).overflowX!=='clip'&&e.clientWidth>0&&!/^(SELECT|OPTION|CANVAS)$/.test(e.tagName))o.push(e.id||e.className||e.tagName)}return{o:o.slice(0,4),doc:document.documentElement.scrollWidth-innerWidth}});
   ok(!sw.o.length&&sw.doc<=0,T+'nothing on the set-up scrolls sideways '+JSON.stringify(sw));
-  await tapEl('[data-xh="engN"]');await sleep(300);await tapEl('[data-xh="more"]');await sleep(300);
+  await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(300);await tapEl('[data-xh="more"]');await sleep(300);
   ok(await p.evaluate(()=>{const e=document.querySelector('[data-n3p]');if(!e)return false;e.scrollIntoView();return document.querySelectorAll('[data-n3p]').length===3}),T+'MORE has NEW: THROWS (BY CAMERA / PULL / BUTTONS)');await p.evaluate(()=>{const s=document.getElementById('mbody');if(s)s.scrollTop=0});
   await tapEl('[data-xh="go"]');
   /* 2. the pack loads; the card says how to snap; GOT IT */

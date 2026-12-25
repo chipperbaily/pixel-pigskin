@@ -12,12 +12,10 @@ function xpPanel(){let e=$('xp');
    else if(a==='yes')xpAbandon();else if(a==='keep')xpClose();else if(a==='olleave'){xpClose();olLeave()}})}
  return e}
 /* v5.46 (owner, Dec 23: "need way to abandon quick game. so can start a new one"): a QUICK PLAY game's LEAVE panel has START A NEW GAME: this game ends (it never counts) and
-   a fresh one kicks off at once with the same teams, level and setup (CLASSIC or NEW). Not online, not in the TRAINING ROOM, the tutorial, RANKED or the DAILY CHALLENGE. */
+   a fresh one kicks off at once with the same teams, level and setup (and the ENGINE setting). Not online, not in the TRAINING ROOM, the tutorial, RANKED or the DAILY CHALLENGE. */
 const xpCanRestart=()=>{try{return !!(G&&G.exh&&G.opp&&!G.online&&!OL.on&&!G.trn&&!G.tut&&!G.rk&&!G.daily&&!G.dfo&&!(typeof TRN!=='undefined'&&TRN.on))}catch(e){return false}};
-function xpRestart(){if(!xpCanRestart())return;const nw=G.eng==='new',ex={o:G.opp,home:G.home,first:G.first,psty:G.psty||null,eng:nw?'new':null};   /* the same set-up REMATCH uses (scr.js), with the same team kicking off */
- try{pdaPartLeave()}catch(e){}try{recLeave()}catch(e){}try{usgQuit()}catch(e){}xpClose();gameReset();
- const go=()=>{EXH=ex;startGame()};
- if(nw&&typeof n3Load==='function'){try{n3Load(cl=>{if(cl)ex.eng=null;go()})}catch(e){ex.eng=null;go()}}else go()}
+function xpRestart(){if(!xpCanRestart())return;const ex={o:G.opp,home:G.home,first:G.first,psty:G.psty||null,eng:null};   /* the same set-up REMATCH uses (scr.js), with the same team kicking off */
+ xpClose();n3Start(()=>{try{pdaPartLeave()}catch(e){}try{recLeave()}catch(e){}try{usgQuit()}catch(e){}gameReset();ex.eng=n3Eng();EXH=ex;startGame()})}   /* the pack loads first: CANCEL there leaves this game as it is */
 function xpDraw(msg){const e=xpPanel();if(!G)return;
  const m=msg?`<div class="sm" style="color:#ffd400" id="xpm">${sc(`${hmEsc(msg)}`)}</div>`:'<div id="xpm"></div>';
  e.innerHTML=XP.v==='ask'
@@ -33,7 +31,7 @@ function xpEsc(){if(XP.v==='ask'){XP.v='main';xpDraw()}else xpClose()}
 function xpLeave(){try{pdaPartLeave()}catch(e){}try{recLeave()}catch(e){}try{usgQuit()}catch(e){}const exh=!!(G&&G.exh),tutFrom=G&&G.tut&&typeof TUT!=='undefined'?(TUT.from||'home'):null;xpClose();gameReset();   /* v4.88 (#199): one reset and one landing (rst.js) */
  if(exh){if(S&&S.sbx)xhLeave();else gameLand('exh')}else gameLand('league')
  if(tutFrom){try{if(TUT.on){TUT.on=false;TUT.soft=false;try{styEnsure()}catch(e){}tutDraw()}}catch(e){}try{tuSet(TUT_KEY);lsSet(QS_KEY,'1')}catch(e){}   /* v5.52 (#373): leaving the first game marks it done, so HOME's PLAY NOW doesn't start the same guided game again; QUICK PLAY opens the set-up from then on */
-  try{if(tutFrom==='help')openHelp();else{ttlShow(true);hmOpen('ex')}}catch(e){try{ttlShow(true)}catch(x){}}}}   /* from HOME: land on the QUICK PLAY set-up (CLASSIC / NEW) */   /* v4.68 (#151): the tutorial goes back where it was started from */
+  try{if(tutFrom==='help')openHelp();else{ttlShow(true);hmOpen('ex')}}catch(e){try{ttlShow(true)}catch(x){}}}}   /* from HOME: land on the QUICK PLAY set-up set-up */   /* v4.68 (#151): the tutorial goes back where it was started from */
 function xpSave(){if(!G||G.mode!=='presnap'||!S||!S.id)return;
  gsWrite(); /* the same function v1.77 calls at every pre-snap, so the snapshot is exactly current */
  let ok=false;try{const o=gsPeek();ok=!!o&&gsMatch(o)}catch(e){}

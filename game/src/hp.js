@@ -59,7 +59,7 @@ function spdName(){if(!spdLoaded)spdLoad();return spdN+' OF '+SPD_N}
 const crow=(label,ctl,cls)=>`<div class="row crow${cls?' '+cls:''}"><span class="sm">${sc(`${label}`)}</span><div class="cc">${ctl}</div></div>`;
 function stRow(cls,label,btns,note){return`<div class="stw ${cls}">${crow(label,btns)}<div class="sm spdn">${sc(`${note}`)}</div></div>`}
 function spdRow(){if(!spdLoaded)spdLoad();
- return stRow('spdw','CLASSIC: GAME SPEED',`<span class="spdc"><span class="spde">SLOWER</span><input class="spdr" type="range" min="1" max="${SPD_N}" step="0.1" value="${spdN}" data-spd aria-label="Game speed, 1 slowest to ${SPD_N} fastest" aria-valuetext="${spdN} of ${SPD_N}"><span class="spde">FASTER</span><span class="spdv" aria-hidden="true">${spdN}</span></span>`,'Slowest is 1. Fastest is 10, the original speed. The game clock follows the speed, so slower also makes each quarter take longer in real time.')}
+ return stRow('spdw','PIXEL: GAME SPEED',`<span class="spdc"><span class="spde">SLOWER</span><input class="spdr" type="range" min="1" max="${SPD_N}" step="0.1" value="${spdN}" data-spd aria-label="Game speed, 1 slowest to ${SPD_N} fastest" aria-valuetext="${spdN} of ${SPD_N}"><span class="spde">FASTER</span><span class="spdv" aria-hidden="true">${spdN}</span></span>`,'Slowest is 1. Fastest is 10, the original speed. The game clock follows the speed, so slower also makes each quarter take longer in real time.')}
 /* every row on the page follows the current choice, in place (keyboard focus stays on the slider) */
 function spdSync(){try{document.querySelectorAll('.spdw .spdr').forEach(r=>{if(+r.value!==spdN)r.value=spdN;r.setAttribute('aria-valuetext',spdN+' of '+SPD_N)});document.querySelectorAll('.spdw .spdv').forEach(v=>{v.textContent=spdN})}catch(e){}}
 function spdSet(n){n=Math.round(+n*10)/10;if(!isFinite(n)||n<1||n>SPD_N)return;if(!spdLoaded)spdLoad();spdN=n;
@@ -277,11 +277,11 @@ function hpNew(){const g=(()=>{try{return PPNEW.glyphs.slice()}catch(e){return['
  return(t?[['S','Snap','Tap SNAP, or drag back from the QB and let go. It works while the men are still walking up.'],
    ['T','Throw',(n3Pass()==='PULL'?'<b>PULL:</b> press on the QB or the right side and drag away from where the ball should go; let go to throw (short is a bullet, far is a lob).':`<b>BUTTONS:</b> tap ${L} for a bullet, hold it for a lob; the tags show the same letters.`)+' You can also tap a receiver\'s tag.'],
    ['M','Move and run','Drag on the left side to move the QB and steer the runner. Tap the right side to juke.'],
-   ['C','Choices','THROWS (under CAMERA, or in SETTINGS): BY CAMERA uses PULL with the SIDE and CLASSIC cameras and BUTTONS behind the QB, or lock PULL or BUTTONS.']]
+   ['C','Choices','THROWS (under CAMERA, or in SETTINGS): BY CAMERA uses PULL with the SIDE and PIXEL VIEW cameras and BUTTONS behind the QB, or lock PULL or BUTTONS.']]
   :[['K','Keyboard','Space snaps. 1 to 5 throw to that receiver (Shift for a lob); before the snap they change his route. Arrows or WASD move the QB, then steer the runner. Space or J jukes. V turns the camera.'],
    ['T','Mouse','Click a receiver\'s tag to throw to him, or drag to aim a lob where you let go.']])
  .concat([['P','Controller',`A snaps. X makes it a run, B opens the plays, Y kicks on 4th down. D-pad left or right swaps the play, up or down opens CHECK. Hold RB and press a receiver's button (LB for the back) to change his route. Then ${L} throw to that receiver: tap for a bullet, hold to lock on, hold RT as you let go for a lob, double-tap for a pump fake. The left stick moves and steers, A jukes on a run. A goes on after a result. START is the menu.`],
-  ['F','Kicks','Kicks use the 2D field, as in CLASSIC.']])}
+  ['F','Kicks','Kicks use the 2D field, as in PIXEL.']])}
 const hpNewHtml=()=>{try{return n3CanOffer()?`<h4>${N3.label}: THE CONTROLS</h4><div class="hpcs">${hpNew().map(c=>`<div class="hpc"><i class="hpi" aria-hidden="true">${c[0]}</i><h4>${c[1].toUpperCase()}</h4><p>${c[2]}</p></div>`).join('')}</div>`:''}catch(e){return''}};
 const HP_TAIL=`<h4>ON A PHONE</h4><p>${sc(`HOLD YOUR PHONE SIDEWAYS. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER.`)}</p>
 <h4>LINKED LEAGUE</h4><p>${sc(`A LINKED LEAGUE IS A LEAGUE YOUR COMMISSIONER RUNS FOR SEVERAL FRIENDS. MY LEAGUES, JOIN LEAGUE: TYPE THE 5-DIGIT CODE (OLDER LEAGUES: 6 LETTERS AND DIGITS), PICK AN OPEN TEAM.`)}</p>

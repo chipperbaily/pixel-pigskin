@@ -131,9 +131,9 @@ function xexOpen(){
 const hsHasLg=()=>!HS.home&&!!(S&&!S.sbx);
 /* v4.38 (bulletin #93, owner: "maybe it would be better to have the categories running on the left, like league screen... display/sound is a bad title"): SETTINGS categories,
    shown as a rail on the left (hsSetWrap). Old keys still work: game -> PLAY, disp -> SCREEN. In a game ACCOUNT and LEAGUE are left out. */
-const SET_CATS=[['play','PLAY'],['new','NEW'],['call','PLAY CALLING'],['scr','SCREEN'],['snd','SOUND'],['acct','ACCOUNT'],['dev','DEVICE'],['lg','LEAGUE'],['dvp','DEVELOPER']],SET_OLD={game:'play',disp:'scr'};
+const SET_CATS=[['play','PLAY'],['new','STADIUM'],['call','PLAY CALLING'],['scr','SCREEN'],['snd','SOUND'],['acct','ACCOUNT'],['dev','DEVICE'],['lg','LEAGUE'],['dvp','DEVELOPER']],SET_OLD={game:'play',disp:'scr'};
 const setKey=k=>SET_OLD[k]||k;
-const hsSetTabs=inGame=>SET_CATS.filter(([k])=>(k!=='new'||(()=>{try{return n3CanOffer()}catch(e){return false}})())&&(k!=='lg'||(!inGame&&hsHasLg()))&&(k!=='dvp'||devOn()&&(!inGame||!!setRows('dvp')))&&!(inGame&&k==='acct'));
+const hsSetTabs=inGame=>SET_CATS.filter(([k])=>(k!=='new'||n3SetOn())&&(k!=='lg'||(!inGame&&hsHasLg()))&&(k!=='dvp'||devOn()&&(!inGame||!!setRows('dvp')))&&!(inGame&&k==='acct'));
 /* v4.40: label | control | (i); a control that doesn't fit goes under the label, the (i) stays up (.cw) */
 function crowFit(root){try{(root||document).querySelectorAll('.setw .crow').forEach(r=>{r.classList.remove('cw');r.classList.add('cmz');const c=[...r.children].find(x=>!x.classList.contains('stl')&&!x.classList.contains('stI')),l=r.querySelector('.stl');
  const need=c?c.scrollWidth:0,lw=l?Math.min(l.scrollWidth,120):0;r.classList.remove('cmz');if(need>r.clientWidth-52-lw)r.classList.add('cw')})}catch(e){}}
@@ -145,9 +145,9 @@ const hsMuHtml=()=>{let off=false;try{off=muted||!volGet('music')}catch(e){}   /
 function hsMuPaint(){document.querySelectorAll('[data-hsmu]').forEach(b=>{const t=document.createElement('div');t.innerHTML=hsMuHtml();b.replaceWith(t.firstElementChild)})}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hsmu]');if(!b)return;const was=muted||!volGet('music');if(was){if(muted){sndSet(true);try{sndSync()}catch(x){}try{crowdSync();silApply()}catch(x){}}if(!volGet('music'))volMute('music')}else volMute('music');try{volPaint()}catch(x){}hsMuPaint();try{musTick()}catch(x){}}catch(x){}});
 /* v4.57 (#135): CASUAL settings = one short page (play style, game speed, sound and music, theme, presentation, account) and MORE SETTINGS for the rest, grouped as before */
-const CAS_SET=['style','speed','rkcam','sound','vol.music','theme','pres'];   /* v5.17 (#255): the ranked camera in CASUAL too */
+const CAS_SET=['style','engine','speed','rkcam','sound','vol.music','theme','pres'];   /* v5.17 (#255): the ranked camera in CASUAL too */
 function hsCasBody(inGame){const rows=CAS_SET.map(id=>{const e=SET_REG.find(x=>x.id===id);if(!e||!e.row||(e.if&&!e.if()))return'';try{return e.row()}catch(x){return''}});
- const nw=(()=>{try{return n3CanOffer()}catch(e){return false}})()?`<div class="card hbw n3sg"><h3>NEW</h3><div class="stg">${setRows('new').join('')}</div></div>`:'';   /* v5.54 (#383): CASUAL's short page shows the NEW section too */
+ const nw=n3SetOn()?`<div class="card hbw n3sg"><h3>STADIUM</h3><div class="stg">${setRows('new').join('')}</div></div>`:'';   /* v5.54 (#383): CASUAL's short page shows the STADIUM section too */
  return stgPretty(`<div class="stg">${rows.join('')}</div>`,'cas',inGame)+nw+(inGame?'':`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}<div class="row"><button class="btn xs alt" data-cg="open">SAVES AND CODES</button></div></div>`)+`<div class="stk"><button type="button" class="btn alt" data-hsmore="1">MORE SETTINGS</button><p class="sm stmore">Field look, play calling, device and more.</p></div>`}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hsmore]');if(!b)return;HS.more=b.dataset.hsmore==='1';
  if(document.getElementById('pzs')&&document.getElementById('pzs').classList.contains('on'))pzSetDraw();else openSet();const s=$('gset');if(s)s.scrollTop=0}catch(x){}});
@@ -196,7 +196,7 @@ const STG_SHORT={sty:v=>({casual:'Just play: kicks and upgrades are automatic.',
  kp:v=>v==='all'?'You manage the whole roster.':'You manage 10; the game does the rest.',dv:'New: opponents play to their style. Next game on.',q:'Length of each quarter.',dl:v=>'How hard the games are. '+lvLab(typeof dName==='function'?dName():'')+(typeof LV_LINE!=='undefined'&&LV_LINE[dName()]?': '+LV_LINE[dName()]:'')};   /* v4.54 (#127 15): LEVEL, QUARTER and DRIVE get the (i) like the other categories */
 const STG_GROUPS={dev:[['THIS DEVICE',['up','zl','fbk']],['HELP IMPROVE THE GAME',['rta','pda','sq','*'],'You can turn these off.']],lg:[["THIS LEAGUE'S GAMES",['dl','q','dir','dd']],['TEAMS',['kp','ag','ai','rl','dv','*']]]};   /* v4.38: one plain list per category; DEVICE has two small headings */
 const stgKey=w=>{if(w.classList.contains('acw'))return'ac';for(const c of w.querySelectorAll('button,input,select'))for(const a of c.attributes)if(a.name.startsWith('data-')){const k=a.name.slice(5);return k==='v24'?String(a.value).replace(/\d$/,''):k}return''};
-const stgLabel=t=>{t=String(t||'').trim();const w=t.split(' ').map(x=>/^(AI|QB|RB|WR|TE|MENU|DL|LB|DB|XP)$/.test(x)?x:x.toLowerCase()).join(' ');return w.charAt(0).toUpperCase()+w.slice(1)};
+const stgLabel=t=>{t=String(t||'').trim();const w=t.split(' ').map(x=>/^(AI|QB|RB|WR|TE|MENU|DL|LB|DB|XP|PIXEL:?|STADIUM)$/.test(x)?x:x.toLowerCase()).join(' ');return w.charAt(0).toUpperCase()+w.slice(1)};
 const stgSel=w=>{const b=[...w.querySelectorAll('button')].find(x=>!x.classList.contains('alt')&&x.dataset&&Object.keys(x.dataset).length);if(!b)return'';const k=Object.keys(b.dataset)[0];return String(b.dataset[k]).replace(/^(to|sn|hx|cb)/,'')};
 const stgTx=x=>String(x.textContent||'').replace(/[^A-Z]/g,'');
 function stgRow(w){const key=stgKey(w),row=w.querySelector('.row'),lab=row&&row.querySelector('.sm');w.dataset.sk=key;

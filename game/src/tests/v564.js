@@ -26,7 +26,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const info=()=>p.evaluate(()=>{const N=__pp.N3;return{look:N.look,cam:N.cam,sp:!!N.v&&typeof N.v.tagAt==='function',ctx:N.cv&&N.cv.width+'x'+N.cv.height,err:N.err||null}});
   await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await sleep(800);
   await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome()});await sleep(500);   /* the device: a team */
-  await tapEl('[data-tt="qp"]');await sleep(400);const hasNew=await tapEl('[data-xh="engN"]');await sleep(300);await tapEl('[data-xh="more"]');await sleep(400);
+  await tapEl('[data-tt="qp"]');await sleep(400);const hasNew=await p.evaluate(()=>{__pp.setSet('engine','new');__pp.renderHome();return __pp.n3CanOffer()});await sleep(300);await tapEl('[data-xh="more"]');await sleep(400);
   const more=await p.evaluate(()=>({look:[...document.querySelectorAll('[data-n3lk]')].map(e=>e.textContent+(e.disabled?' off':'')),cam:[...document.querySelectorAll('[data-n3cs]')].map(e=>e.textContent)}));
   ok(hasNew&&more.look.join()===(gl?'3D,SPRITES':'3D off,SPRITES')&&more.cam.length===3,T+'QUICK PLAY > NEW > MORE has LOOK ('+more.look.join(' / ')+') and CAMERA ('+more.cam.join(' / ')+')');
   await p.evaluate(()=>{const e=document.querySelector('[data-n3lk="spr"]');e&&e.scrollIntoView({block:'center'})});await sleep(300);await shot('more');

@@ -10,7 +10,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    if(!sessionStorage.getItem('s')){localStorage.clear();sessionStorage.setItem('s','1');for(const[k,v]of[['tut','1'],['fg','1'],['style','coach'],['qs','1'],['n3Look','spr']])localStorage.setItem('pixelPigskin.'+k,v)}});
   const p=await c.newPage();p.on('pageerror',e=>errs.push(T+e.message));await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await sleep(600);
   await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome();window.__TH=[];const q=__pp.PE?0:0;});
-  await p.click('[data-tt="qp"]');await sleep(300);await p.click('[data-xh="engN"]');await sleep(150);await p.click('[data-xh="go"]');
+  await p.click('[data-tt="qp"]');await sleep(300);await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(150);await p.click('[data-xh="go"]');
   await p.evaluate(k=>{window.__padOn=k==='pad'},kind);
   const btn=async(i,ms=90)=>{await p.evaluate(i=>{const x=__PAD.buttons[i];x.pressed=true;x.value=1},i);await sleep(ms);await p.evaluate(i=>{const x=__PAD.buttons[i];x.pressed=false;x.value=0},i);await sleep(130)};
   const stick=async(x,y,ms)=>{await p.evaluate(([x,y])=>{__PAD.axes[0]=x;__PAD.axes[1]=y},[x,y]);await sleep(ms);await p.evaluate(()=>{__PAD.axes[0]=0;__PAD.axes[1]=0})};

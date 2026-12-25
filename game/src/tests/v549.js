@@ -24,8 +24,8 @@ const BOT=`window.__bot=async(stop,maxMs)=>{const pp=__pp,W=ms=>new Promise(r=>s
   const c=document.getElementById('n3gl');if(c&&!c.hidden)o.shown++;await W(40)}return o}`;
 async function setup(p,pick){await p.goto(URL());await p.waitForFunction(()=>window.__pp);await p.evaluate(BOT);
  return p.evaluate(async pick=>{const pp=__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.HOME.tab='ex';pp.renderHome();await W(400);pp.XH.q=60;
-  const o={go:!!document.querySelector('[data-xh="go"]'),choice:!!document.querySelector('[data-xh="engN"]'),def:document.querySelector('[data-xh="engC"]')&&document.querySelector('[data-xh="engC"]').getAttribute('aria-pressed')};
-  if(pick){const b=document.querySelector('[data-xh="'+(pick==='new'?'engN':'engC')+'"]');if(b)b.click();await W(200)}return o},pick)}
+  const o={go:!!document.querySelector('[data-xh="go"]'),choice:__pp.n3CanOffer(),def:String(__pp.setGet('engine')==='classic')};
+  if(pick){__pp.setSet('engine',pick==='new'?'new':'classic');__pp.renderHome();await W(200)}return o},pick)}
 const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]').click());await p.waitForFunction(()=>{const G=__pp.G();return G&&(G.eng!=='new'||__pp.N3.ready)||document.querySelector('#n3ld:not([hidden]) [data-n3="classic"]')},null,{timeout:240000})};
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -49,11 +49,11 @@ const GAPS={};
   await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome()});await sleep(500);   /* the device's state only (a player with a league, as the owner): every action below is a touch */
   /* 1. HOME > QUICK PLAY: the set-up */
   ok(await tapEl('[data-tt="qp"]'),T+'HOME: tapped QUICK PLAY');await sleep(600);
-  const ko=await at('[data-xh="go"]'),nw=await at('[data-xh="engN"]'),mo=await at('[data-xh="more"]');
-  ok(ko&&nw&&mo&&Math.abs(nw.y-ko.y)<30&&Math.abs(mo.y-ko.y)<30,T+'the set-up shows CLASSIC / NEW and MORE on screen, in the bar beside KICK OFF (NEW y '+(nw&&Math.round(nw.y))+', MORE '+(mo&&Math.round(mo.y))+', KICK OFF '+(ko&&Math.round(ko.y))+')');
+  const ko=await at('[data-xh="go"]'),mo=await at('[data-xh="more"]');
+  ok(ko&&mo&&Math.abs(mo.y-ko.y)<30&&!(await p.evaluate(()=>!!document.querySelector('.n3ch'))),T+'the set-up has KICK OFF and MORE in one bar, no engine buttons (v5.73: SETTINGS > ENGINE)');
   const sw=await p.evaluate(()=>{const o=[];for(const e of document.querySelectorAll('#menu,#menu *,#xex,#xex *,#mbody')){if(e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflowX!=='hidden'&&getComputedStyle(e).overflowX!=='clip'&&e.clientWidth>0&&!/^(SELECT|OPTION|CANVAS)$/.test(e.tagName))o.push(e.id||e.className||e.tagName)}return{o:o.slice(0,4),doc:document.documentElement.scrollWidth-innerWidth}});
   ok(!sw.o.length&&sw.doc<=0,T+'nothing on the set-up scrolls sideways '+JSON.stringify(sw));
-  await tapEl('[data-xh="engN"]');await sleep(300);await tapEl('[data-xh="more"]');await sleep(300);
+  await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(300);await tapEl('[data-xh="more"]');await sleep(300);
   ok(await p.evaluate(()=>{const e=document.querySelector('[data-n3p]');if(!e)return false;e.scrollIntoView();return document.querySelectorAll('[data-n3p]').length===3}),T+'MORE has NEW: THROWS (BY CAMERA / PULL / BUTTONS)');await p.evaluate(()=>{const s=document.getElementById('mbody');if(s)s.scrollTop=0});
   await tapEl('[data-xh="go"]');
   /* 2. the pack loads; the card says how to snap; GOT IT */
@@ -113,7 +113,7 @@ const GAPS={};
    const tp=async(x,y)=>{await cdp2.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await sleep(40);await cdp2.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
    const at2=sel=>p2.evaluate(sel=>{for(const e of document.querySelectorAll(sel)){const r=e.getBoundingClientRect();if(r.width<2||e.closest('[hidden],[data-ctl-off]'))continue;const x=r.left+r.width/2,y=r.top+r.height/2,t=document.elementFromPoint(x,y);if(t&&(t===e||e.contains(t)))return{x,y}}return null},sel);
    await p2.goto(URL());await p2.waitForFunction(()=>window.__pp);await sleep(800);await p2.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome()});await sleep(500);
-   for(const sel of['[data-tt="qp"]','[data-xh="engN"]','[data-xh="go"]']){const q=await at2(sel);if(q)await tp(q.x,q.y);await sleep(500)}
+   await p2.evaluate(()=>__pp.setSet('engine','new'));for(const sel of['[data-tt="qp"]','[data-xh="go"]']){const q=await at2(sel);if(q)await tp(q.x,q.y);await sleep(500)}
    let pr=false;for(let i=0;i<600;i++){const g=await p2.evaluate(()=>{const g=__pp.G();return g&&{mode:g.mode,poss:g.poss,ready:__pp.N3.ready,bn:!!g.bn,down:g.down}});
     if(g&&g.mode==='presnap'&&g.poss==='me'&&g.ready&&!g.bn){pr=true;break}
     if(g&&g.mode==='kickoff'){const q=await at2('#bPlay');if(q){await tp(q.x,q.y);await sleep(300)}const k2=await p2.evaluate(()=>{for(const e of document.querySelectorAll('[data-gp]')){if(/KICK/.test(e.textContent)){const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}}return null});if(k2){await tp(k2.x,k2.y);await sleep(400)}}
@@ -133,7 +133,7 @@ const GAPS={};
    await c2.close()}}
  /* CLASSIC on the same build: whistle to ready (measurement only, so the snap is the game's own call) */
  {const c3=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});await c3.addInitScript(INIT);const p3=await c3.newPage();await p3.goto(URL());await p3.waitForFunction(()=>window.__pp);await sleep(600);
-  const cg=await p3.evaluate(async()=>{const pp=__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.newFranchise('OF',0);pp.HOME.tab='ex';pp.renderHome();await W(300);const c=document.querySelector('[data-xh="engC"]');if(c)c.click();await W(200);document.querySelector('[data-xh="go"]').click();
+  const cg=await p3.evaluate(async()=>{const pp=__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.newFranchise('OF',0);pp.HOME.tab='ex';pp.renderHome();await W(300);pp.setSet('engine','classic');await W(200);document.querySelector('[data-xh="go"]').click();
    const gaps=[];let tW=0;for(let n=0;n<5;n++){for(let i=0;i<600;i++){const G=pp.G();if(G.mode==='presnap'&&G.poss==='me'&&!G.bn){if(tW){gaps.push(window.__gt-tW);tW=0}break}try{if(G.mode==='kickoff')pp.kickDeep();if(G.mode==='pbp'){pp.pbpSkip();pp.pbpGo()}if(G.mode==='patchoice')pp.startKickAim('xp');if(G.mode==='kickaim')pp.kickFire(0,140);if(G.mode==='dcall')pp.dcAutoPick()}catch(e){}await W(20)}
     const G=pp.G();if(G.poss!=='me')break;pp.snap('run');for(let i=0;i<600&&G.mode==='live';i++)await W(20);tW=window.__gt}return gaps});
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,nw=[].concat(...Object.values(GAPS));

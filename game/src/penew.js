@@ -25,7 +25,15 @@ function penNextSetup(){if(G&&G.pnx)return G.pnx.su;
  if(su&&sp&&cur!==sp)su.call.spots=null;   /* the men on G are the mode's own call; the pack lines the suggested play up from its name */
  G.pnx={los:G.los,down:G.down,fd:G.fd,su,sug:sp?sp.name:null};return su}
 function penSetupFor(){if(!penOn()||G.mode!=='presnap')return null;const cp=callPlay();return peSetup(cp&&cp.run?'run':'pass')}
-function penPlay(su){const P=penPack();if(!P||!su){return{no:P?'no setup':'the play pack is not loaded'}}try{if(su.teams&&su.teams.me&&typeof n3QbType==='function')su.teams.me.qbType=n3QbType();if(su.moment&&typeof n3Pocket==='function')su.moment.pocket=n3Pocket();const c=P.check(su);if(!c.supported)return{no:c.reason};const p=P.play(su,{clockK:PEN.clockK});return p&&p.supported?{p}:{no:p&&p.reason||'?'}}catch(e){return{no:'pack error: '+e.message}}}
+/* v5.72 (#437) A HOT ROUTE LASTS TO THE SNAP. A hot route (n3.js n3Hot: a controller's RB + a receiver, keys 1-5) is an action on the lined-up play, PEN.p.
+   penReady makes a new PEN.p whenever penSig changes, and some of those changes keep the same play: MOTION (the man going, then set), a CHECK FLIP, the CPU's look.
+   v5.71 lost the hot route then (the new PEN.p had the called routes again). Now the HOT actions sent to PEN.p before the snap are kept (PEN.hots), and a new PEN.p for
+   the SAME play (same spot, down, distance and call; not a run) gets them again. A new call, a CHECK SWAP / RUN or a new down clears them; so does the snap. */
+function penHotKey(){const cp=typeof callPlay==='function'?callPlay():null;return[G.los,G.down,G.fd,cp?cp.name:'',G.ckRun?1:0,G.rn?1:0].join('|')}
+function penHotKeep(p){if(!p||p.__hk)return p;const s0=p.step;p.__hk=1;
+ p.step=function(dt,acts){try{if(acts&&!PEN.hre&&p.state&&p.state.phase==='pre')for(const a of acts)if(a&&a.t==='HOT'){if(!PEN.hots||PEN.hk!==penHotKey()){PEN.hots=[];PEN.hk=penHotKey()}PEN.hots.push(Object.assign({},a))}}catch(e){}return s0.apply(p,arguments)};return p}
+function penHotRe(p){try{if(!p||!PEN.hots||!PEN.hots.length)return;if(PEN.hk!==penHotKey()||G.rn){PEN.hots=null;return}PEN.hre=1;const ev=p.step(0,PEN.hots.map(a=>Object.assign({},a)));if(ev&&ev.length&&typeof n3Ev==='function')n3Ev(ev)}catch(e){}finally{PEN.hre=0}}
+function penPlay(su){const P=penPack();if(!P||!su){return{no:P?'no setup':'the play pack is not loaded'}}try{if(su.teams&&su.teams.me&&typeof n3QbType==='function')su.teams.me.qbType=n3QbType();if(su.moment&&typeof n3Pocket==='function')su.moment.pocket=n3Pocket();const c=P.check(su);if(!c.supported)return{no:c.reason};const p=P.play(su,{clockK:PEN.clockK});return p&&p.supported?{p:penHotKeep(p)}:{no:p&&p.reason||'?'}}catch(e){return{no:'pack error: '+e.message}}}
 const penFall=why=>{PEN.cl=true;PEN.fb++;PEN.why[why]=(PEN.why[why]|0)+1};
 /* phone receiver order WR1 WR2 WR3 RB TE -> the pack's WR1 WR2 WR3 TE RB; phone y -> lab y (the pack's ppnY inverse) */
 const penRi=i=>i===3?4:i===4?3:i;
@@ -41,10 +49,10 @@ async function penFilmShare(){const f=PEN.film;if(!f||typeof navigator==='undefi
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.txt],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();return'saved'}catch(e){}return'none'}
 function penLy(y){const d=y-20,a=Math.abs(d),s=Math.sign(d),m=PEN_W/2,q=a<=5?a*PEN_HL/5:PEN_HL+(a-5)*(m-PEN_HL)/15;return m+s*Math.min(m,q)}
 peAdd({id:'new',
- ready:su=>{const r=penPlay(su);PEN.p=r.p||null;PEN.rdy=r.no||null},
+ ready:su=>{const r=penPlay(su);PEN.p=r.p||null;PEN.rdy=r.no||null;penHotRe(PEN.p)},
  start:su=>{PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.c0=G.clock;PEN.h0=!!G.hold;PEN.dir=0;PEN.kind='lob';
-  if(!PEN.p||penSig()!==PEN.sig){const r=penPlay(su);PEN.p=r.p||null;if(!PEN.p){penFall(r.no||'?');return}}
-  PEN.sig='';const e0=PEN.p.step(0,[{t:'SNAP'}]);if(e0&&e0.length&&typeof n3Ev==='function')n3Ev(e0)},   /* v5.45 (#353): the view gets each step's events (n3.js) */
+  if(!PEN.p||penSig()!==PEN.sig){const r=penPlay(su);PEN.p=r.p||null;if(!PEN.p){penFall(r.no||'?');return}penHotRe(PEN.p)}
+  PEN.sig='';PEN.hots=null;const e0=PEN.p.step(0,[{t:'SNAP'}]);if(e0&&e0.length&&typeof n3Ev==='function')n3Ev(e0)},   /* v5.45 (#353): the view gets each step's events (n3.js) */
  step:dt=>{if(PEN.cl||!PEN.p){PE.list.classic.step(dt);return}
   const d=dt,a=PEN.acts;PEN.acts=[];   /* v5.50 (#367, Build): NEW steps at real time; GAME SPEED (0.5-1.0, CLASSIC's tuning) made the PC engine, already at NFL speed, play at about 60%: slow motion */
   if((ctrl.dir|0)!==PEN.dir){PEN.dir=ctrl.dir|0;a.push({t:'STEER',x:PEN.dir?.6:0,y:PEN.dir*.8})}

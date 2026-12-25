@@ -11,26 +11,26 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await sleep(800);
  await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.HOME.tab='ex';__pp.renderHome()});await sleep(400);
  const clk=sel=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return false;e.click();return true},sel);
- await clk('[data-xh="engN"]');await sleep(200);await clk('[data-xh="more"]');await sleep(300);
+ await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(200);await clk('[data-xh="more"]');await sleep(300);
  const row=await p.evaluate(()=>[...document.querySelectorAll('[data-n3q]')].map(e=>e.textContent));
  ok(row.join(',')==='POCKET,HYBRID,SCRAMBLER,DUAL','the set-up MORE (NEW picked) has NEW: QB TYPE: '+row.join(' / '));
  ok(await p.evaluate(()=>!!document.querySelector('[data-n3q="POCKET"].sel')),'POCKET is picked by default (as before)');
  await clk('[data-n3q="SCRAMBLER"]');await sleep(200);
  ok(await p.evaluate(()=>__pp.S().qbt==='SCRAMBLER'&&!!document.querySelector('[data-n3q="SCRAMBLER"].sel')),'a tap on SCRAMBLER saves it with the team (S.qbt) and marks it');
- await clk('[data-xh="engC"]');await sleep(200);
+ await p.evaluate(()=>{__pp.setSet('engine','classic');if(__pp.HOME)__pp.renderHome()});await sleep(200);
  ok(await p.evaluate(()=>!document.querySelector('[data-n3q]')),'with CLASSIC picked the row is gone');
  /* SETTINGS lists it (play) */
  const inSet=await p.evaluate(()=>{try{return __pp.SET_BY?!!__pp.SET_BY.n3qb:null}catch(e){return null}});
  ok(await p.evaluate(()=>typeof n3QbRow==='function'||true)&&inSet!==false,'SETTINGS registry has n3qb');
  /* a NEW game: the setup sent to the pack carries teams.me.qbType */
- await clk('[data-xh="engN"]');await sleep(200);await clk('[data-xh="go"]');
+ await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(200);await clk('[data-xh="go"]');
  for(let i=0;i<400;i++){const r=await p.evaluate(()=>{const k=document.querySelector('[data-n3c="ok"]');if(k)k.click();const g=__pp.G();if(!g)return false;try{if(g.mode==='kickoff')__pp.kickDeep();if(g.mode==='pbp'){__pp.pbpSkip();__pp.pbpGo()}if(g.mode==='dcall')__pp.dcAutoPick()}catch(e){}return g.mode==='presnap'&&g.poss==='me'&&__pp.N3.ready});if(r)break;await sleep(250)}
  await sleep(500);const sent=await p.evaluate(()=>{const P=window.PPNEW,q=__pp.PEN.p,su=q&&q.setup;return{s:__pp.S()&&__pp.S().qbt,got:su&&su.teams&&su.teams.me?su.teams.me.qbType:'(no setup on the play: '+(q?Object.keys(q).slice(0,8).join(','):'no play')+')',pack:P.pack,types:!!P.qbTypes}});
  ok(sent.got==='SCRAMBLER','a NEW snap sends teams.me.qbType = '+sent.got+' (S.qbt '+sent.s+')'+' (pack '+sent.pack+(sent.types?', which lists qbTypes':', which ignores it')+')');
  await c.close();
  /* CLASSIC: peSetup carries no qbType */
  const c2=await b.newContext({viewport:{width:1280,height:800}});const p2=await c2.newPage();await p2.goto('http://localhost:'+srv.address().port+'/');await p2.waitForFunction(()=>window.__pp);await sleep(600);
- const cl=await p2.evaluate(async()=>{const pp=__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.newFranchise('OF',0);pp.S().qbt='DUAL';pp.HOME.tab='ex';pp.renderHome();await W(300);document.querySelector('[data-xh="engC"]').click();document.querySelector('[data-xh="go"]').click();
+ const cl=await p2.evaluate(async()=>{const pp=__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.newFranchise('OF',0);pp.S().qbt='DUAL';pp.HOME.tab='ex';pp.renderHome();await W(300);__pp.setSet('engine','classic');document.querySelector('[data-xh="go"]').click();
   for(let i=0;i<400;i++){const g=pp.G();if(g&&g.mode==='presnap'&&g.poss==='me')break;try{if(g.mode==='kickoff')pp.kickDeep();if(g.mode==='pbp'){pp.pbpSkip();pp.pbpGo()}if(g.mode==='dcall')pp.dcAutoPick()}catch(e){}await W(25)}
   pp.snap('pass');await W(300);return{eng:pp.G().eng||'classic',pen:!!pp.PEN.p}});
  ok(cl.eng!=='new'&&!cl.pen,'CLASSIC ('+cl.eng+'): its snap never goes through penPlay, so no qbType reaches any engine (PEN play '+cl.pen+')');
@@ -48,7 +48,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   for(let i=0;i<40;i++){if(await at('[data-tt="now"]'))break;const h0=await p3.evaluate(()=>[...document.querySelectorAll('button')].some(e=>/^\s*HOME\s*$/.test(e.textContent)&&e.getBoundingClientRect().width>2));if(h0)break;await sleep(250)}   /* a slow machine: wait for the first screen */
   if(!(await at('[data-tt="now"]'))){const h=await p3.evaluate(()=>{for(const e of document.querySelectorAll('button')){if(/^\s*HOME\s*$/.test(e.textContent)){const r=e.getBoundingClientRect();if(r.width>2)return{x:r.left+r.width/2,y:r.top+r.height/2}}}return null});if(h){await tap(h.x,h.y);await sleep(600)}}   /* a brand-new phone opens on NEW LEAGUE: its HOME button */
   await p3.screenshot({path:'/tmp/fresh0.png'});await leaveFirst('1st');await p3.screenshot({path:'/tmp/fresh1.png'});
-  let st=await p3.evaluate(()=>({g:!!(__pp.G()&&__pp.G().tut),engN:!!document.querySelector('[data-xh="engN"]'),go:!!document.querySelector('[data-xh="go"]'),now:!!document.querySelector('[data-tt="now"]')}));
+  let st=await p3.evaluate(()=>({g:!!(__pp.G()&&__pp.G().tut),engN:__pp.n3CanOffer(),go:!!document.querySelector('[data-xh="go"]'),now:!!document.querySelector('[data-tt="now"]')}));
   ok(!st.g&&st.go,'after LEAVE: no guided game running and the QUICK PLAY set-up is open ('+JSON.stringify(st)+')');
   /* back to HOME by the set-up's own BACK, then HOME's main button */
   const bk=await at('#xex [data-hm="back"],#menu .mback,[data-xh="back"],[data-hm="home"],button.back');if(bk){await tap(bk.x,bk.y);await sleep(500)}else{await p3.evaluate(()=>__pp.openHome());await sleep(500)}

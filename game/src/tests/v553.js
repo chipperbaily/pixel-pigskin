@@ -16,7 +16,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const tapEl=async sel=>{for(let i=0;i<40;i++){const q=await at(sel);if(q){await tap(q.x,q.y);return true}await sleep(250)}return false};
  const G=()=>p.evaluate(()=>{const g=__pp.G();return g?{mode:g.mode,poss:g.poss,bn:!!g.bn,ready:__pp.N3.ready,card:!!document.getElementById('n3card')}:null});
  await p.goto(U);await p.waitForFunction(()=>window.__pp);await sleep(800);await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome()});await sleep(500);
- ok(await tapEl('[data-tt="qp"]'),'HOME: QUICK PLAY');await sleep(500);await tapEl('[data-xh="engN"]');await sleep(200);await tapEl('[data-xh="go"]');
+ ok(await tapEl('[data-tt="qp"]'),'HOME: QUICK PLAY');await sleep(500);await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(200);await tapEl('[data-xh="go"]');
  /* to my first snap (kicks by the game's own taps) */
  let snapped=false;for(let i=0;i<600&&!snapped;i++){const g=await G();if(!g){await sleep(250);continue}if(g.card){await tapEl('[data-n3c="ok"]');continue}
   if(g.mode==='kickoff'||g.mode==='kickaim'){if(await at('#bPlay'))await tapEl('#bPlay');await sleep(300);continue}
@@ -43,7 +43,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await p.evaluate(()=>{const g=__pp.G();g.me=7;g.op=3;__pp.endGameNow()});await sleep(1200);ok(await tapEl('#bRplP'),'the final screen has REPLAY LAST PLAY');for(let i=0;i<150;i++){r=await R();if(r.t>.5)break;await sleep(200)}ok(r.on&&r.t>.5,'and it plays there too');await p.screenshot({path:'/tmp/v553-d.png'});await tapEl('#bRpl');await sleep(400);ok(await p.evaluate(()=>!document.querySelector('#rplov.on')&&!!document.querySelector('#post.on')),'CLOSE goes back to the final screen');
  /* CLASSIC: no SEND LAST PLAY in MENU */
  const c2=await b.newContext({viewport:{width:1280,height:800}});await c2.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1')});const p2=await c2.newPage();await p2.goto(U);await p2.waitForFunction(()=>window.__pp);await sleep(600);
- const cl=await p2.evaluate(async()=>{const pp=__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.newFranchise('OF',0);pp.HOME.tab='ex';pp.renderHome();await W(300);document.querySelector('[data-xh="engC"]').click();document.querySelector('[data-xh="go"]').click();
+ const cl=await p2.evaluate(async()=>{const pp=__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.newFranchise('OF',0);pp.HOME.tab='ex';pp.renderHome();await W(300);__pp.setSet('engine','classic');document.querySelector('[data-xh="go"]').click();
   for(let i=0;i<400;i++){const g=pp.G();if(g&&g.mode==='presnap'&&g.poss==='me')break;try{if(g.mode==='kickoff')pp.kickDeep();if(g.mode==='pbp'){pp.pbpSkip();pp.pbpGo()}if(g.mode==='dcall')pp.dcAutoPick()}catch(e){}await W(25)}
   pp.snap('run');for(let i=0;i<400;i++){const g=pp.G();if(g.mode==='presnap'&&!g.bn)break;await W(25)}pp.pzOpen();await W(200);return!!document.querySelector('[data-pz="film"]')});
  ok(!cl,'CLASSIC: MENU has no SEND LAST PLAY');await c2.close();

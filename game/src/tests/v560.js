@@ -20,7 +20,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const G=()=>p.evaluate(()=>{const g=__pp.G();if(!g)return null;const v=__pp.N3.v,bn=document.getElementById('n3bn');return{m:g.mode,poss:g.poss,r:__pp.N3.ready,held:!!(g.bn&&g.bn.n3h),bt:g.bn&&g.bn.t,clock:g.clock,walk:!!(v&&v.walking&&v.walking()),box:!!(bn&&!bn.hidden),boxTx:bn?bn.textContent:'',ball:__pp.PEN.p&&__pp.PEN.p.state&&__pp.PEN.p.state.ball&&__pp.PEN.p.state.ball.state}});
   await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await sleep(800);
   await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome();__pp.setSet('n3pass','BUTTONS')});await sleep(500);
-  await tapEl('[data-tt="qp"]');await sleep(400);await tapEl('[data-xh="engN"]');await sleep(200);await tapEl('[data-xh="go"]');
+  await tapEl('[data-tt="qp"]');await sleep(400);await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(200);await tapEl('[data-xh="go"]');
   let ready=false;for(let i=0;i<500&&!ready;i++){const g=await G();if(g&&(g.m==='kickoff'||g.m==='kickaim')){if(await at('#bPlay'))await tapEl('#bPlay');await sleep(300);continue}ready=!!(g&&g.m==='presnap'&&g.poss==='me'&&g.r);if(!ready)await sleep(250)}
   ok(ready,T+'a NEW game reaches my first snap');if(!ready){await c.close();continue}
   let plays=0,held=0,stayed=0,hint=0,oneTap=0,set=0,snapOn=0,clockKept=0,other=0,shot=false;

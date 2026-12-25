@@ -18,7 +18,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));const NOTCH=59;
   const tapEl=async sel=>{for(let i=0;i<30;i++){const q=await at(sel);if(q){await tap(q.x,q.y);return true}await sleep(250)}return false};
   await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await sleep(800);
   await p.evaluate(n=>{__pp.setInsets({t:0,r:0,b:21,l:n});__pp.newFranchise('OF',0);__pp.openHome()},NOTCH);await sleep(500);   /* the device: a notch and a league */
-  await tapEl('[data-tt="qp"]');await sleep(400);await tapEl('[data-xh="engN"]');await sleep(200);await tapEl('[data-xh="go"]');
+  await tapEl('[data-tt="qp"]');await sleep(400);await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(200);await tapEl('[data-xh="go"]');
   let ready=false;for(let i=0;i<500&&!ready;i++){const g=await p.evaluate(()=>{const g=__pp.G();return g?{m:g.mode,poss:g.poss,r:__pp.N3.ready,bn:!!g.bn}:null});if(g&&(g.m==='kickoff'||g.m==='kickaim')){if(await at('#bPlay'))await tapEl('#bPlay');await sleep(300);continue}ready=!!(g&&g.m==='presnap'&&g.poss==='me'&&g.r&&!g.bn);if(!ready)await sleep(250)}
   await sleep(1500);
   const L=await p.evaluate(()=>{const R=id=>{const e=document.getElementById(id);if(!e||e.hidden||e.closest('[hidden],[data-ctl-off]')||getComputedStyle(e).display==='none'||getComputedStyle(e).visibility==='hidden')return null;const r=e.getBoundingClientRect();return r.width>1?{l:r.left,t:r.top,r:r.right,b:r.bottom}:null};

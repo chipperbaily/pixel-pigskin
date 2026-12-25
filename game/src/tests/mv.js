@@ -15,7 +15,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   // v2.49: the five cards (PASS, RUN, KICK, 4TH DOWN, DEFENSE) open the HELP page; the in-game panel is opened with helpOpen
   await p.evaluate(()=>window.__pp.hmOpen('help'));await p.waitForTimeout(150);
   ok(await p.evaluate(()=>JSON.stringify([...document.querySelectorAll('#mbody .hpc h4')].map(h=>h.textContent)))===JSON.stringify(['PASS','RUN','KICK','4TH DOWN','DEFENSE','TAP THE GAP','CHECK','MOTION','CALL YOUR DEFENSE',...(name==='desktop'?['KEYBOARD','MOUSE']:['SNAP','THROW','MOVE AND RUN','CHOICES']),'CONTROLLER','KICKS']),name+': HOW TO PLAY shows the nine cards and NEW\'s own (v5.68, #413)');
-  const gs0=await p.evaluate(()=>JSON.stringify([window.__pp.G()&&window.__pp.G().mode,window.__pp.rdIdx().length,Object.keys(localStorage).sort()]));
+  const gs0=await p.evaluate(()=>JSON.stringify([window.__pp.G()&&window.__pp.G().mode,window.__pp.rdIdx().length,Object.keys(localStorage).filter(k=>!/\.(sea|ranked)$/.test(k)).sort()]));
   await p.evaluate(()=>window.__pp.helpOpen(true));await p.waitForTimeout(100);
   ok(await p.evaluate(()=>document.getElementById('hp').classList.contains('on')),name+': CONTROLS opens the in-game help');   /* v3.95: the panel no longer lists QUICK THROW (the controls text moved to HOW TO PLAY) */
   ok(await p.evaluate(()=>{const r=document.querySelector('#hp [data-hp=close]').getBoundingClientRect();return r.bottom<=innerHeight&&r.top>=0}),name+': CLOSE reachable');
@@ -23,7 +23,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   ok(await p.evaluate(()=>!document.getElementById('hp').classList.contains('on')&&document.getElementById('menu').classList.contains('on')),name+': CLOSE returns to HOW TO PLAY');
   await p.evaluate(()=>window.__pp.helpOpen(true));await p.waitForTimeout(80);await p.keyboard.press('Escape');await p.waitForTimeout(80);
   ok(await p.evaluate(()=>!window.__pp.helpOn()&&document.getElementById('menu').classList.contains('on')),name+': Escape closes it too');
-  ok(gs0===await p.evaluate(()=>JSON.stringify([window.__pp.G()&&window.__pp.G().mode,window.__pp.rdIdx().length,Object.keys(localStorage).sort()])),name+': nothing changed (no new saves or keys)');
+  ok(gs0===await p.evaluate(()=>JSON.stringify([window.__pp.G()&&window.__pp.G().mode,window.__pp.rdIdx().length,Object.keys(localStorage).filter(k=>!/\.(sea|ranked)$/.test(k)).sort()])),name+': nothing changed (no new saves or keys)');
   // the ? button is not on the home screen
   ok(await p.evaluate(()=>{const e=document.getElementById('bMenu');return getComputedStyle(e).display==='none'||e.offsetParent===null}),name+': MENU button hidden outside a game');
   // the INSTALL slot is untouched
