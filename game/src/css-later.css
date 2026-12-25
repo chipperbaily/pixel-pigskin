@@ -858,3 +858,8 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #app.n3on #n3pad{right:calc(max(var(--fm,0px),var(--pr,0px)) + 14px)}
 #app.n3on #n3bn{top:calc(var(--bh) + 22%)}
 #app.n3on #c,#app.n3on #cbg,#app.n3on #cfg,#app.n3on #ctp{visibility:hidden}   /* the 2D field doesn't show beside the 3D one (under the notch) */
+/* v5.65: in NEW the open CHECK row stands in the free bottom corner (two short rows), not over the QB and SNAP: a drag back from the QB used to land on MOTION */
+#app.n3on #ckm{max-width:calc(236px*var(--kb,1));flex-wrap:wrap;transform:none;bottom:calc(var(--pb) + 10px)!important}
+#app.n3on #ckm.r{left:calc(max(var(--fm,0px),var(--pl,0px)) + 8px)!important;right:auto!important;justify-content:flex-start}
+#app.n3on #ckm.l{right:calc(max(var(--fm,0px),var(--pr,0px)) + 8px)!important;left:auto!important;justify-content:flex-end;bottom:calc(var(--pb) + 72px)!important}   /* above SNAP */
+@media (orientation:portrait){#app.n3on #ckm.r,#app.n3on #ckm.l{bottom:calc(var(--pb) + 20px + 94px*var(--kb))!important}}

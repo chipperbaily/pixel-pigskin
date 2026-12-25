@@ -44,7 +44,7 @@ const GAPS={};
     if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)continue;const x=r.left+r.width/2,y=r.top+r.height/2,top=document.elementFromPoint(x,y);if(top&&!(e===top||e.contains(top)))continue;return{x,y,r:[r.left,r.top,r.width,r.height]}}return null},[sel,txt]);
   const tapEl=async(sel,txt)=>{const q=await at(sel,txt);if(!q)return false;await tap(q.x,q.y);return true};
   const G=()=>p.evaluate(()=>{const g=__pp.G();if(!g)return null;const st=__pp.PEN.p&&__pp.PEN.p.state;return{mode:g.mode,poss:g.poss,down:g.down,los:g.los,me:g.me,op:g.op,bn:!!g.bn,eng:g.eng,pat:!!g.pat,
-    ph:st&&st.phase,ball:st&&st.ball&&st.ball.state,ready:__pp.N3.ready,card:!!document.getElementById('n3card'),ld:!!document.querySelector('#n3ld:not([hidden])'),pc:!!(__pp.PC&&__pp.PC.on),walk:(()=>{try{return __pp.N3.v.walking()}catch(e){return false}})()}});
+    ph:st&&st.phase,ball:st&&st.ball&&st.ball.state,ready:__pp.N3.ready,card:!!document.getElementById('n3card'),ld:!!document.querySelector('#n3ld:not([hidden])'),pc:!!(__pp.PC&&__pp.PC.on),walk:(()=>{try{return !!__pp.N3.B||__pp.N3.v.walking()}catch(e){return false}})()}});
   await p.goto(URL());await p.waitForFunction(()=>window.__pp);await sleep(800);
   await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome()});await sleep(500);   /* the device's state only (a player with a league, as the owner): every action below is a touch */
   /* 1. HOME > QUICK PLAY: the set-up */
@@ -73,19 +73,19 @@ const GAPS={};
     const g2=await G();if(g2&&g2.mode==='kickaim'){await touch(line(w*.5,h*.45,w*.5,h*.85,10),35);await sleep(1500)}if(g2&&g2.mode==='presnap'&&g2.down===4){ended='4th down kick';break}continue}
    if(g.mode==='presnap'&&g.poss==='me'&&g.ready&&!g.pc){
     if(!started){started=true}
-    if(tW){if(g.bn||g.walk){await sleep(50);continue}gaps.push(await p.evaluate(()=>window.__gt)-tW);tW=0}   /* #366: whistle to ready (set, no banner) */
+    if(tW){if(g.bn){await sleep(50);continue}gaps.push(await p.evaluate(()=>window.__gt)-tW);tW=0}   /* #366: whistle to ready (no banner; v5.65: a snap works while the men still walk, v565b) */
     /* the receiver tags are small (lab size) */
     if(tagR===null)tagR=await p.evaluate(()=>{const o=__pp.N3.ov;return o.clientWidth?o.width/o.clientWidth:0});
     const cam=await at('#n3cam');const hud=await p.evaluate(()=>['bMenu','bPlay','gh'].map(id=>{const e=document.getElementById(id);if(!e)return null;const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}));
     if(cam&&hud.some(r=>r&&cam.x>r[0]&&cam.x<r[0]+r[2]&&cam.y>r[1]&&cam.y<r[1]+r[3]))camOver++;
     /* SNAP: drag back from the QB */
-    const qb=await p.evaluate(()=>{const N=__pp.N3,st=N.st,q=st&&st.players.find(x=>x.pos==='QB'&&x.side==='off');if(!q)return null;const r=N.cv.getBoundingClientRect(),k=N.ov.width/(r.width||1),s=N.v.project(q.x,q.y,1.2);
+    const qb=await p.evaluate(()=>{const N=__pp.N3,st=N.dr||N.st,q=st&&st.players.find(x=>x.pos==='QB'&&x.side==='off');if(!q)return null;const r=N.cv.getBoundingClientRect(),k=N.ov.width/(r.width||1),s=N.v.project(q.x,q.y,1.2);
      const b=N.v.project(q.x-8,q.y,1.2);return s?{x:r.left+s.x/k,y:r.top+s.y/k,bx:r.left+b.x/k,by:r.top+b.y/k}:null});
-    if(!qb){await sleep(200);continue}
+    if(!qb||qb.x<5||qb.y<5||qb.x>w-5||qb.y>h-5){await sleep(100);continue}   /* v5.65: he is still walking in from off the screen (only here: this script's results are timed, a player's tap cuts to the line-up) */
     const L=Math.hypot(qb.bx-qb.x,qb.by-qb.y)||1,ux=(qb.bx-qb.x)/L,uy=(qb.by-qb.y)/L,cl=(v,a,b2)=>Math.max(a,Math.min(b2,v));
     await touch(line(qb.x,qb.y,cl(qb.x+ux*70,5,w-5),cl(qb.y+uy*70,5,h-5),8),30);
     let live=false;for(let i=0;i<80;i++){const s=await G();if(s&&s.mode==='live'){live=true;break}await sleep(100)}
-    if(!live){ok(false,T+'drag back from the QB did not snap (mode '+(await G()).mode+')');break}
+    if(!live){ok(false,T+'drag back from the QB did not snap (mode '+(await G()).mode+') from '+JSON.stringify(qb));break}
     snaps++;
     {const a0=await p.evaluate(()=>({el:__pp.PEN.el,t:window.__gt}));await sleep(700);const a1=await p.evaluate(()=>({el:__pp.PEN.el,t:window.__gt,m:__pp.G().mode}));if(a1.m==='live'&&a1.el>a0.el&&a1.t>a0.t)rates.push((a1.el-a0.el)/(a1.t-a0.t))}   /* #367: play seconds per second of the game loop (real time at 20+ fps; headless frames are slower) */
     /* pass: wait for the drop, then the BUTTONS pad (B = WR3, or X) */
@@ -120,11 +120,11 @@ const GAPS={};
     if(g&&g.mode==='kickaim'){await cdp2.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:w*.5,y:h*.45}]});for(let j=1;j<=10;j++){await sleep(35);await cdp2.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:w*.5,y:h*(.45+.04*j)}]})}await cdp2.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await sleep(1500)}
     await sleep(250)}
    if(!pr)ok(false,T+'SIDE / PULL: no offensive snap came up');
-   else{const info=await p2.evaluate(()=>{const N=__pp.N3,st=N.st,q=st&&st.players.find(x=>x.pos==='QB'&&x.side==='off');const r=N.cv.getBoundingClientRect(),k=N.ov.width/(r.width||1),s=N.v.project(q.x,q.y,1.2),b=N.v.project(q.x-8,q.y,1.2);return{cam:N.cam,x:r.left+s.x/k,y:r.top+s.y/k,bx:r.left+b.x/k,by:r.top+b.y/k}});
+   else{const info=await p2.evaluate(()=>{const N=__pp.N3,st=N.dr||N.st,q=st&&st.players.find(x=>x.pos==='QB'&&x.side==='off');const r=N.cv.getBoundingClientRect(),k=N.ov.width/(r.width||1),s=N.v.project(q.x,q.y,1.2),b=N.v.project(q.x-8,q.y,1.2);return{cam:N.cam,x:r.left+s.x/k,y:r.top+s.y/k,bx:r.left+b.x/k,by:r.top+b.y/k}});
     const L=Math.hypot(info.bx-info.x,info.by-info.y)||1,ux=(info.bx-info.x)/L,uy=(info.by-info.y)/L,cl=(v,a,b2)=>Math.max(a,Math.min(b2,v));
     await cdp2.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:info.x,y:info.y}]});
     for(let i=1;i<=6;i++){await sleep(30);await cdp2.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cl(info.x+ux*12*i,5,w-5),y:cl(info.y+uy*12*i,5,h-5)}]})}
-    let held=false;for(let i=0;i<40;i++){const s2=await p2.evaluate(()=>{const g=__pp.G(),st=__pp.PEN.p&&__pp.PEN.p.state;return{mode:g.mode,ball:st&&st.ball.state,walk:(()=>{try{return __pp.N3.v.walking()}catch(e){return false}})()}});if(s2.mode==='live'&&s2.ball==='held'&&!s2.walk){held=true;await sleep(900);break}await sleep(100)}
+    let held=false;for(let i=0;i<40;i++){const s2=await p2.evaluate(()=>{const g=__pp.G(),st=__pp.PEN.p&&__pp.PEN.p.state;return{mode:g.mode,ball:st&&st.ball.state,walk:(()=>{try{return !!__pp.N3.B||__pp.N3.v.walking()}catch(e){return false}})()}});if(s2.mode==='live'&&s2.ball==='held'&&!s2.walk){held=true;await sleep(900);break}await sleep(100)}
     await cdp2.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cl(info.x+ux*110,5,w-5),y:cl(info.y+uy*110,5,h-5)}]});await sleep(60);
     const aim=await p2.evaluate(()=>!!__pp.N3.aim);
     await cdp2.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await sleep(500);

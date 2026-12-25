@@ -13,6 +13,18 @@ function penSig(){const cp=typeof callPlay==='function'?callPlay():null;return[G
 function penReady(){if(!penOn()||G.mode!=='presnap'||G.fake)return;const s=penSig();if(s===PEN.sig)return;PEN.sig=s;const e=peNow();if(e.ready)e.ready(peSetup(G.rn?'run':'pass'))}
 /* v5.52 (#370, Build at the owner's word): NEW sends your QB TYPE (S.qbt, n3.js) as teams.me.qbType; pack 11+ reads it, older packs ignore it. CLASSIC never sees it. */
 /* v5.56 (#390): and your POCKET (SETTINGS > NEW, n3Pocket: EASY / NORMAL / NFL) as moment.pocket; pack 12+ reads it, missing = NORMAL (by level). */
+/* v5.60 (#400) THE NEXT PLAY'S LINE-UP. At the whistle of a play the drive goes on from (its banner then calls continueDrive), penNextSetup() does the next down's real
+   pre-snap work now (callInit + formation: the CPU's defense and look are picked now and are the ones used at the snap; setPresnap skips them, so there are no extra
+   draws and the game is identical with or without it), and returns the setup for the SUGGESTED play (sugIdx, CASUAL's PLAY CALL pick, in every mode). null when
+   there is no next line-up: a score, a try, a turnover, a kick, a half or the game ending, a fake, online. penSetupFor() is the setup for what is called now, in the
+   pre-snap (after a PLAY CALL, CHECK, motion or flip), for the shift (PPNEW.between(set state, setup, {shift:true})). Both draw nothing. */
+function penNextSetup(){if(G&&G.pnx)return G.pnx.su;
+ if(!penOn()||G.mode!=='banner'||!G.bn||G.bn.fn!==continueDrive||G.clock<=0||halfDue()||G.pat||G.fake)return null;
+ callInit();formation();const i=sugIdx(),sp=i>=0&&S.plays[i]?S.plays[i]:null,cur=callPlay();
+ PE_CALL=sp||cur;let su=null;try{su=peSetup(PE_CALL&&PE_CALL.run?'run':'pass')}finally{PE_CALL=null}
+ if(su&&sp&&cur!==sp)su.call.spots=null;   /* the men on G are the mode's own call; the pack lines the suggested play up from its name */
+ G.pnx={los:G.los,down:G.down,fd:G.fd,su,sug:sp?sp.name:null};return su}
+function penSetupFor(){if(!penOn()||G.mode!=='presnap')return null;const cp=callPlay();return peSetup(cp&&cp.run?'run':'pass')}
 function penPlay(su){const P=penPack();if(!P||!su){return{no:P?'no setup':'the play pack is not loaded'}}try{if(su.teams&&su.teams.me&&typeof n3QbType==='function')su.teams.me.qbType=n3QbType();if(su.moment&&typeof n3Pocket==='function')su.moment.pocket=n3Pocket();const c=P.check(su);if(!c.supported)return{no:c.reason};const p=P.play(su,{clockK:PEN.clockK});return p&&p.supported?{p}:{no:p&&p.reason||'?'}}catch(e){return{no:'pack error: '+e.message}}}
 const penFall=why=>{PEN.cl=true;PEN.fb++;PEN.why[why]=(PEN.why[why]|0)+1};
 /* phone receiver order WR1 WR2 WR3 RB TE -> the pack's WR1 WR2 WR3 TE RB; phone y -> lab y (the pack's ppnY inverse) */

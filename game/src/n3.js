@@ -100,7 +100,7 @@ function n3Begin(){n3Drop();N3.g=G;N3.ready=false;n3Els();N3.cam=n3SetCam();N3.f
  v.prepare(p=>{if(N3.g===g)n3LdShow('Getting the players ready...',p)}).then(()=>{if(N3.g!==g||N3.v!==v)return;N3.ready=true;n3LdHide();n3Card()},e=>{if(N3.g===g)n3Broken(e)})}
 /* no 3D after all (no WebGL, an error): this game goes on as CLASSIC, said in one line */
 function n3Broken(e){N3.after=null;N3.err=String(e&&e.message||e);N3.fails++;try{if(G&&G.eng==='new')G.eng=null}catch(x){}n3Drop();n3LdShow(`The ${N3.label} field could not start (${N3.err}). This game goes on as CLASSIC.`,0,true)}
-function n3Drop(){const v=N3.v;N3.v=null;N3.ready=false;N3.st=null;N3.evs=[];N3.g=null;N3.keys.clear();N3.q=[];N3.ptr=null;N3.aim=null;N3.T=null;N3.tp=null;N3.padP=null;
+function n3Drop(){N3.B=null;N3.dr=null;if(N3.sw){clearInterval(N3.sw);N3.sw=0}const v=N3.v;N3.v=null;N3.ready=false;N3.st=null;N3.evs=[];N3.g=null;N3.keys.clear();N3.q=[];N3.ptr=null;N3.aim=null;N3.T=null;N3.tp=null;N3.padP=null;
  if(v)try{v.dispose()}catch(e){}for(const id of['n3gl','n3ov','n3cam','n3pad','n3snap','n3thr','n3flip','n3bn']){const e=$(id);if(e)e.remove()}N3.cv=N3.ov=null}
 function n3Vis(on){try{const ap=document.getElementById('app');if(ap&&ap.classList.contains('n3on')!==!!on)ap.classList.toggle('n3on',!!on)}catch(e){}for(const id of['n3gl','n3ov','n3cam']){const e=$(id);if(e&&e.hidden===on)e.hidden=!on}if(!on)for(const id of['n3snap','n3thr','n3flip','n3bn']){const e=$(id);if(e&&!e.hidden)e.hidden=true}if(on){const b=$('n3cam');if(b)b.textContent='CAMERA: '+(N3_CAMN[N3.cam]||'BEHIND')}}
 /* v5.54 (#383): CAMERA, FLIP FIELD and QUALITY are registry settings (set.js n3cam / n3flip / n3qual): the buttons on the field, SETTINGS > NEW and the set-up's MORE are the same settings */
@@ -129,11 +129,11 @@ function n3Frame(){try{
  if(!N3.v||!N3.ready||!penOn()){n3Vis(false);return false}
  if(N3.look!==n3Look()&&G.mode==='presnap'&&!GPZ.on){   /* v5.64: LOOK changed in MENU > SETTINGS: from this line-up on (its files load first; if they can't, the LOOK goes back) */
   if(n3PackOk()){n3Begin();return false}if(!N3.busy){const was=N3.look;N3.err='';n3Load(()=>{});const t=setInterval(()=>{if(N3.busy)return;clearInterval(t);if(!n3PackOk()){try{setSet('n3look',was)}catch(e){}n3LdHide();try{notice(N3.label+': the other LOOK could not load. Still '+(was==='spr'?'SPRITES':'3D')+'.')}catch(e){}}},100)}}
- const md=G.mode;if(N3_KICK.has(md)||PEN.cl||G.fake||G.kick){N3.st=null;N3.evs=[];n3Vis(false);return false}
+ const md=G.mode;if(N3_KICK.has(md)||PEN.cl||G.fake||G.kick){N3.st=null;N3.evs=[];N3.B=null;N3.dr=null;n3Vis(false);return false}
  if(PEN.p&&PEN.p.state!==N3.st){const old=N3.st;N3.st=PEN.p.state;N3.evs=[];
-  if(md==='presnap'&&old&&old.phase==='pre'&&!N3.B&&n3BtwOk()&&typeof penSetupFor==='function')try{const su=penSetupFor();if(su){N3.B={b:PPNEW.between(old,su,{shift:true}),su,to:N3.st,shift:true};N3.nsh=(N3.nsh|0)+1}}catch(e){N3.B=null}}   /* v5.61: a new call while lined up: the men SHIFT (the engine's motion) */
+  if(md==='presnap'&&old&&old.phase==='pre'&&!N3.B&&n3BtwOk()&&!n3BtwSame(old,N3.st))n3BtwShift(old,N3.st)}   /* v5.61: a new call while lined up: the men SHIFT (the engine's motion) */
  const bst=n3BtwState(md);
- const st=bst||N3.st;if(!st){n3Vis(false);return false}
+ const st=bst||N3.st;N3.dr=st;if(!st){n3Vis(false);return false}   /* N3.dr = what is on the screen now */
  n3Vis(true);const v=N3.v,sz=N3.cv.clientWidth+'x'+N3.cv.clientHeight;if(sz!==N3.sz){N3.sz=sz;try{v.resize()}catch(e){}}
  {const o=N3.ov,w=Math.round(o.clientWidth),h=Math.round(o.clientHeight);if(w>0&&h>0&&(o.width!==w||o.height!==h)){o.width=w;o.height=h}}   /* v5.49 (#364): the tag layer is drawn in its box's own px (it stayed 300x150 and was stretched: the 'huge' tags) */
  n3Touch5(st,md);   /* v5.56 (#384): touches go to the pack's PPNEW.touch every frame (before the snap too: its snap drag) */
@@ -168,7 +168,7 @@ addEventListener('keyup',e=>{try{const k=e.key.toLowerCase();if(N3_DIR[k]&&N3.ke
 addEventListener('blur',()=>{N3.keys.clear()});
 /* v5.56 (#384): TOUCH AND MOUSE ON THE 3D FIELD ARE THE PACK'S (PPNEW.touch, pack 13+): one set of numbers and rules for the lab, the PC and the phone.
    The game only places its buttons and passes each pointer and pad press on; nothing here decides a throw */
-const n3Ctx=()=>{let kx=0,ky=0;for(const k of N3.keys){const d=N3_DIR[k];if(d){kx+=d[0];ky+=d[1]}}return{state:N3.st,keys:{x:kx,y:ky},pre:n3Pre(),live:n3Live(),pass:n3PassSet(),camera:N3.cam,t:performance.now()}};
+const n3Ctx=()=>{let kx=0,ky=0;for(const k of N3.keys){const d=N3_DIR[k];if(d){kx+=d[0];ky+=d[1]}}return{state:N3.B&&N3.dr?N3.dr:N3.st,keys:{x:kx,y:ky},pre:n3Pre(),live:n3Live(),pass:n3PassSet(),camera:N3.cam,t:performance.now()}};
 const n3PEv=e=>({id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),mouse:e.pointerType==='mouse'});
 function n3Down(e){const T=N3.T;if(!T||(e.pointerType==='mouse'&&e.button!==0))return;let took=false;try{took=T.down(n3PEv(e),n3Ctx())}catch(x){}if(!took)return;e.preventDefault();e.stopPropagation();N3.ptr={id:e.pointerId};try{N3.cv.setPointerCapture(e.pointerId)}catch(x){}}
 addEventListener('pointermove',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id||!N3.T)return;e.stopPropagation();try{N3.T.move(n3PEv(e),n3Ctx())}catch(x){}},true);
@@ -186,29 +186,36 @@ function n3Touch5(st,md){const T=N3.T;if(!T){N3.tp=null;N3.aim=null;return}let o
    In the pre-snap, a different call (PLAY CALL, CHECK, motion, flip) is a SHIFT: PPNEW.between(set state, penSetupFor(), {shift:true}). A tap (or SNAP) = B.hurry(): a cut.
    No walk after a score, a kick, a turnover or a half (penNextSetup is null). The game keeps no motion code or numbers of its own (#385). */
 const n3BtwOk=()=>{try{return !!(N3.v&&N3.ready&&typeof PPNEW!=='undefined'&&PPNEW&&typeof PPNEW.between==='function')}catch(e){return false}};
-function n3BtwStart(){N3.B=null;try{if(!n3BtwOk()||!N3.st||typeof penNextSetup!=='function')return;const su=penNextSetup();if(!su)return;N3.B={b:PPNEW.between(N3.st,su),su,from:N3.st,shift:false}}catch(e){N3.B=null;N3.berr=String(e&&e.message||e)}}
-function n3BtwShift(to){try{if(!n3BtwOk()||!N3.B||typeof penSetupFor!=='function')return false;const su=penSetupFor();if(!su)return false;N3.B={b:PPNEW.between(N3.B.b.state,su,{shift:true}),su,to,shift:true};N3.nsh=(N3.nsh|0)+1;return true}catch(e){N3.B=null;N3.berr=String(e&&e.message||e);return false}}
-const n3BtwBusy=()=>{try{return !!(N3.B&&!N3.B.b.set())}catch(e){return false}};
-const n3Walk=()=>{try{return n3BtwBusy()||!!(N3.v&&N3.v.walking())}catch(e){return false}};
-function n3Hurry(){try{if(n3BtwBusy())N3.B.b.hurry()}catch(e){}try{if(N3.v&&N3.v.walking())N3.v.hurry()}catch(e){}}
-/* each frame: which state the view draws between plays. null = draw the play's own state (no engine motion running) */
+function n3BtwStart(){N3.B=null;try{if(!n3BtwOk()||!N3.st||typeof penNextSetup!=='function')return;const su=penNextSetup();if(!su)return;const b=PPNEW.between(N3.st,su);N3.B=b?{b,su,to:null,shift:false}:null}catch(e){N3.B=null;N3.berr=String(e&&e.message||e)}}
+/* is everyone already on the new call's spots (paired by id)? then there is nothing to walk: the view just goes on with the called play */
+function n3BtwSame(a,b){try{const m={};for(const p of a.players)m[p.id]=p;for(const q of b.players){const p=m[q.id];if(!p||Math.hypot(p.x-q.x,p.y-q.y)>.5)return false}return true}catch(e){return false}}
+function n3BtwShift(from,to){try{if(!n3BtwOk()||typeof penSetupFor!=='function')return false;const su=penSetupFor();if(!su)return false;const b=PPNEW.between(from,su,{shift:true});if(!b)return false;N3.B={b,su,to,shift:true};N3.nsh=(N3.nsh|0)+1;return true}catch(e){N3.B=null;N3.berr=String(e&&e.message||e);return false}}
+/* v5.65 (#418): busy = the engine still has the men (walking, or set but the called play not handed over yet): a snap waits for that */
+const n3Walk=()=>{try{return !!N3.B||!!(N3.v&&N3.v.walking())}catch(e){return false}};
+/* a tap / SNAP: a cut. In the pre-snap it goes all the way to the CALLED play: if the men were heading for the suggested one, one shift more, cut too */
+function n3Hurry(){const B=N3.B;if(B)try{B.b.hurry();const to=G&&G.mode==='presnap'&&PEN.p?PEN.p.state:null;
+  if(to&&B.to!==to&&!n3BtwSame(B.b.state,to)){if(n3BtwShift(B.b.state,to))N3.B.b.hurry();else N3.B=null}}catch(e){N3.B=null}
+ try{if(N3.v&&N3.v.walking())N3.v.hurry()}catch(e){}}
+/* each frame: which state the view draws between plays. null = the play's own state (the engine has handed over) */
 function n3BtwState(md){const B=N3.B;if(!B)return null;
  if(md!=='banner'&&md!=='presnap'){N3.B=null;return null}
- try{B.b.step(ANIM_DT||1/60)}catch(e){N3.B=null;return null}
- if(md==='presnap'&&PEN.p&&PEN.p.state&&B.b.set()){const want=PEN.p.state;
-  if(B.shift){if(B.to===want){N3.B=null;return null}}   /* the shift reached the called play: the view goes on with the play's own state, everyone on his spot */
-  else{const sn=B.su&&B.su.call?B.su.call.name:null,cn=PEN.p.setup&&PEN.p.setup.call?PEN.p.setup.call.name:null;
-   if(sn&&sn===cn&&B.su.call.spots){N3.B=null;return null}}   /* lined up to the suggested play and that is the call: straight on */
-  if(!n3BtwShift(want)){N3.B=null;return null}}
- return N3.B?N3.B.b.state:null}
+ if(B.b.set()&&B.seen&&md==='presnap'){const to=PEN.p&&PEN.p.state;   /* set, and drawn there at least once (so a cut is seen as a cut) */
+  if(!to){if(PEN.rdy){N3.B=null;return null}}   /* the pack can't play this call: CLASSIC takes the snap, nothing to wait for */
+  else if(B.to===to||n3BtwSame(B.b.state,to)){N3.B=null;return null}
+  else if(!n3BtwShift(B.b.state,to)){N3.B=null;return null}}
+ const C=N3.B;try{C.b.step(ANIM_DT||1/60)}catch(e){N3.B=null;N3.berr=String(e&&e.message||e);return null}
+ if(C.b.set())C.seen=1;
+ return C.b.state}
 const n3Held=()=>{try{return!!(G&&G.mode==='banner'&&G.bn&&G.bn.n3h&&!(G.bn.pre>0))}catch(e){return false}};
 function n3Next(){try{if(!n3Held())return false;G.bn.left=0;N3.nxh=performance.now()+800;return true}catch(e){return false}}
 addEventListener('pointerdown',e=>{try{if(!n3Held())return;const t=e.target;if(!t||!t.closest||!t.closest('#n3gl,#n3ov,#n3bn,#cv,#cfg,#ctp'))return;e.preventDefault();e.stopPropagation();n3Next()}catch(x){}},true);
 addEventListener('keydown',e=>{try{if(!n3Held()||e.repeat||!(e.key===' '||e.key==='Enter'))return;const a=document.activeElement;if(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(a.tagName))return;e.preventDefault();e.stopImmediatePropagation();n3Next()}catch(x){}},true);
 /* the next play after that tap: men still walking in are hurried to their spots */
-function n3NextHurry(){try{if(!N3.nxh)return;if(performance.now()>N3.nxh){N3.nxh=0;return}if(G&&G.mode==='presnap'&&n3Walk()){n3Hurry();N3.nxh=0}}catch(e){N3.nxh=0}}
+function n3NextHurry(){try{if(!N3.nxh)return;if(performance.now()>N3.nxh){N3.nxh=0;return}if(G&&G.mode==='presnap'){if(!PEN.p&&!PEN.rdy)return;if(n3Walk())n3Hurry();N3.nxh=0}}catch(e){N3.nxh=0}}
 /* a snap press while the men walk in: straight to their spots first (the lab's rule) */
-{const s0=snap;snap=function(t){try{if(n3Game()&&N3.v&&N3.ready&&n3Walk()){n3Hurry();return}}catch(e){}return s0.apply(this,arguments)}}
+{const s0=snap;snap=function(t){try{if(n3Game()&&N3.v&&N3.ready&&G.mode==='presnap'&&n3Walk()){n3SnapWhenSet(()=>s0.call(this,t));return}}catch(e){}return s0.apply(this,arguments)}}
+/* v5.65 (#418): cut to the line-up, then snap as soon as the engine has handed over (a frame or two); every poll cuts again, so a shift that starts meanwhile can't hold the snap */
+function n3SnapWhenSet(go){if(N3.sw)return;const g=G;n3Hurry();let n=0;N3.sw=setInterval(()=>{const off=()=>{clearInterval(N3.sw);N3.sw=0};if(G!==g||!N3.v||G.mode!=='presnap'){off();return}if(n3Walk()&&n++<50){n3Hurry();return}off();N3.B=null;go()},30)}
 
 /* ---------- TOUCH (v5.49 #364; since v5.56 #384 the rules and numbers are the pack's PPNEW.touch / PPNEW.touchTune, see claude/pixel-pigskin-pc-updates-v1.72.md).
    The game keeps: the SNAP button, the THROWS / CAMERA / FLIP chips, the BUTTONS pad's place and labels, and SETTINGS > NEW. ---------- */
@@ -218,7 +225,7 @@ const n3Pass=()=>{const v=n3PassSet();return v==='AUTO'?(N3.cam==='side'||N3.cam
 const n3Pre=()=>!!(n3Game()&&N3.v&&N3.ready&&G&&G.mode==='presnap'&&G.poss==='me'&&!G.pat&&N3.cv&&!N3.cv.hidden&&!(typeof PC!=='undefined'&&PC.on));
 /* the snap from a touch: the men walk in first (the lab's rule), then the called play */
 function n3TouchSnap(){try{const go=()=>{if(G&&G.mode==='presnap')snap(G.rn?'run':'pass')};
- if(n3Walk()){n3Hurry();let n=0;const t=setInterval(()=>{if(!N3.v||n++>80){clearInterval(t);return}if(!n3Walk()){clearInterval(t);go()}},40);return}go()}catch(e){}}
+ go()}catch(e){}}   /* snap() itself waits for the men (n3SnapWhenSet) */
 /* the BUTTONS pad: tap = bullet, hold = lob (a held button marks its receiver's tag) */
 const n3PadOn=()=>{try{return n3Touch()&&!!(N3.tp&&N3.tp.padOn)}catch(e){return false}};   /* the pack says when the pad is live */
 addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-n3b]');if(!b)return;e.preventDefault();e.stopPropagation();if(!n3Live()||!N3.T)return;

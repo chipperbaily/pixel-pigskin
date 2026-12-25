@@ -45,11 +45,11 @@ function tlNote(e,kind,x){try{const p=G.play;if(!p)return;e.h=G.half?2:1;const y
 /* p3.js showHalf: the plan, or null. {line, try} */
 function htPlan(){try{G.htP=null;G.htA=null;G.htFact=null;if(!HT_ON||!G||G.dfo||G.tut||G.online||(typeof OL!=='undefined'&&OL.on)||!tnLv())return null;
  const L=(G.cnL||[]).filter(e=>e.s==='o'&&e.h===1);if(!L.length)return null;
- const by={},ar={};for(const e of L){if(e.pn&&PLAY_COUNTER[e.pn]){const q=by[e.pn]||(by[e.pn]={n:0,y:0});q.n++;q.y+=e.y|0}if(e.ar)ar[e.ar]=(ar[e.ar]||0)+(e.y|0)}
+ const by={},ar={};for(const e of L){if(e.pn&&tnPC()[e.pn]){const q=by[e.pn]||(by[e.pn]={n:0,y:0});q.n++;q.y+=e.y|0}if(e.ar)ar[e.ar]=(ar[e.ar]||0)+(e.y|0)}
  let P=null;for(const k in by){const q=by[k];if(q.n>=HT_MIN&&q.y>=HT_YD&&(!P||q.y>by[P].y))P=k}
  const top=Object.keys(ar).sort((a,b)=>ar[b]-ar[a])[0],deep=top==='deep'&&ar.deep>=HT_DYD;
  if(!P&&!deep)return null;const parts=[];let tr=null,fact=[];
- if(P){G.htP=P;const id0=PLAY_COUNTER[P][0],id=dfxAdv()?id0:dfBasicId(id0),dn=cnDefName(id),alt=cnBeats(id,P);
+ if(P){G.htP=P;const id0=tnPC()[P][0],id=dfxAdv()?id0:dfBasicId(id0),dn=cnDefName(id),alt=cnBeats(id,P);
   parts.push(`THEY'LL SIT ON YOUR ${P} (${by[P].y} YD IN THE 1ST HALF) WITH ${dn}`);if(alt.length)tr=alt.join(' OR ');fact.push(`sitting on ${P} with ${dn}`)}
  if(deep){G.htA='deep';parts.push(P?'AND GIVE MORE SAFETY HELP DEEP':'MORE SAFETY HELP DEEP');if(!tr)tr='UNDERNEATH THROWS';fact.push('more safety help deep')}
  G.htFact='The defense adjusted at halftime: '+fact.join(' and ')+'.';

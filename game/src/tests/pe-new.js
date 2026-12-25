@@ -15,7 +15,7 @@ const PACK=[process.argv[3],process.env.PE_PACK,'D:/PigskinPC/pack/engine.js',pa
 const NG=+(process.argv[4]||20);let fails=0;const ok=(c,m)=>{if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
 if(!PACK){console.log('SKIP: no play pack (set PE_PACK=<pack engine.js>)');process.exit(0)}
 const PPN=require(path.resolve(PACK));
-const T=fs.readFileSync(PHONE,'utf8').replace('root.PPENGINE={','root.__x={PEN,penOn,peNow,PE,engLoad,gsWrite,gsRead,penFilmShare,setDiff:v=>{S.diff=v}};root.__ENG=ENG;root.PPENGINE={');
+const T=fs.readFileSync(PHONE,'utf8').replace('root.PPENGINE={','root.__x={PEN,penOn,peNow,PE,engLoad,gsWrite,gsRead,penFilmShare,penNextSetup,penSetupFor,setDiff:v=>{S.diff=v}};root.__ENG=ENG;root.PPENGINE={');
 function load(seed,pack){globalThis.PPNEW=pack;const M=Object.create(Math);let s=((seed>>>0)%2147483646)+1;M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};
  const g={};new Function('Math','console','globalThis',T)(M,{log(){},warn(){},error(){}},g);return{E:g.PPENGINE,X:g.__x,ENG:g.__ENG,M}}
 /* the NEW bot's throw: the man with the most room (the pack's own state), phone order WR1 WR2 WR3 RB TE */
@@ -89,6 +89,22 @@ const t0=Date.now();
  ok(plays>=8&&kept===plays,'SEND LAST PLAY: a film is kept after every NEW play ('+kept+' of '+plays+')');
  ok(same===plays,'SEND LAST PLAY: every kept film replays to the same kind of play end as the game saw ('+same+' of '+plays+')');
  ok(typeof X.penFilmShare==='function','SEND LAST PLAY: penFilmShare is there for the button')}}
+/* 7 THE NEXT PLAY'S LINE-UP (#400): penNextSetup at every whistle the drive goes on from. The setup it gives matches the snap's own (spot, down, distance,
+   hash, the CPU's defense and look; the call is the suggested one), and a whole game is identical with or without it (the same work, sooner: no extra draws). */
+{const run=(prev,seed)=>{const A=load(seed,PPN),{E,X}=A;E.newGame({eng:'new'});X.setDiff(5);let n=0,pm=null,pend=null,made=0,match=0,nul=0,kicked=0,chk=0,bad=[];const log=[];
+  const w0=A.ENG.on.WHISTLE;A.ENG.on.WHISTLE=d=>{log.push((d&&d.kind)+' '+E.G().rs);return w0?w0(d):undefined};
+  const k0=A.ENG.on.KICK;A.ENG.on.KICK=d=>{if(pend){pend=null;kicked++}return k0?k0(d):undefined};   /* a 4th down kicked instead: that line-up was for a snap that never came */
+  const s0=A.ENG.on.SNAP;A.ENG.on.SNAP=d=>{const g=E.G();log.push('snap '+g.los+' '+g.down+' '+(g.def&&g.def.id)+' '+(g.look&&g.look.id)+' '+g.rs);if(pend){const hs=Math.max(-1,Math.min(1,(+g.bd||0)/5));const now={los:g.los,down:g.down,togo:g.fd-g.los,hash:hs,def:g.def&&g.def.id,look:g.look?g.look.id:null};const ok=now.los===pend.spot.los&&now.down===pend.spot.down&&now.togo===pend.spot.togo&&Math.abs(now.hash-pend.spot.hash)<1e-9&&now.def===pend.def.id&&now.look===pend.def.look;if(ok)match++;else bad.push(JSON.stringify([pend.spot,pend.def,now]).slice(0,300));pend=null}return s0?s0(d):undefined};
+  while(E.G().mode!=='over'&&n++<60000){const g=E.G();
+   if(prev&&g.mode==='banner'&&pm!=='banner'){const su=X.penNextSetup();if(su){made++;pend=su;try{if(PPN.check(su).supported)chk++;else bad.push('check refused: '+PPN.check(su).reason)}catch(e){bad.push('check threw: '+e.message)}if(X.penNextSetup()!==su)bad.push('second call not the same')}else nul++}
+   if(g.mode==='live'&&X.PEN.p){const st=X.PEN.p.state;if(st.phase==='live'&&st.ball&&st.ball.state==='held'&&st.t>1.6)newThrow(A,g)}
+   pm=g.mode;if(g.mode!=='live')E.bot(A.M.random);E.step(.033)}
+  return{log,made,match,nul,kicked,chk,bad,over:E.G().mode==='over',me:E.G().me,op:E.G().op}};
+ let made=0,match=0,nul=0,kicked=0,chk=0,same=0,bad=[];const G7=5;
+ for(let i=0;i<G7;i++){const a=run(false,8100+i*977),b=run(true,8100+i*977);made+=b.made;match+=b.match;nul+=b.nul;kicked+=b.kicked;chk+=b.chk;bad.push(...b.bad);if(JSON.stringify(a.log)===JSON.stringify(b.log)&&a.over&&b.over)same++}
+ ok(made>20&&match+kicked===made,'NEXT PLAY: penNextSetup made '+made+' line-ups; '+match+' match the snap (spot, down, distance, hash, the CPU defense and look), '+kicked+' were 4th downs the bot kicked instead; '+nul+' whistles had none (scores, turnovers, kicks, half ends)'+(bad.length?'\n       '+bad.slice(0,3).join('\n       '):''));
+ ok(chk===made,'NEXT PLAY: the pack accepts every line-up setup (PPNEW.check: '+chk+' of '+made+')');
+ ok(same===G7,'NEXT PLAY: '+same+' of '+G7+' whole NEW games identical with and without it (every whistle and snap, G.rs included)')}
 /* 4 */
 {const trap=new Proxy({},{get(){throw new Error('a CLASSIC game touched the pack')}});let err=null;try{const r=game({seed:99,eng:null,diff:5,pack:trap});if(!r.over)err='did not finish'}catch(e){err=e.message}
  ok(!err,'CLASSIC: a whole game never touches the pack'+(err?' ('+err+')':''))}

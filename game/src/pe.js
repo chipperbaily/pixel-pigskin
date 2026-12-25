@@ -13,14 +13,15 @@ function pePlayEnd(r){if(!G||G.mode!=='live'||!r)return;engEmit('WHISTLE',{kind:
 function peClock(s){if(!(s>0)||G.pat||G.hold||G.dfo)return;const fl=G.ot?0:G.qLen*(Math.ceil(G.clock/G.qLen-1e-9)-1);let nc=G.clock-s;if(fl>0&&nc<=fl){nc=fl;G.hold=true}G.clock=Math.max(0,nc)}
 /* v5.43 (#344): the CHECK hot route: i = the phone's receiver (G.recs: WR1 WR2 WR3 RB TE), slot, and the route it became (ors.js orsHotConvert) */
 function peHot(){if(!G.ckHot||!G.recs)return null;const i=G.recs.findIndex(r=>r.hot);if(i<0)return null;const r=G.recs[i];return{i,slot:PE_SLOT[plSlot(r)],type:i===3?'flat':r.sitHot?'hitch':'slant'}}
+let PE_CALL=null;   /* v5.60 (#400): set only while penNextSetup builds the next play's setup from the suggested call (penew.js) */
 const pePlain=v=>v==null?null:JSON.parse(JSON.stringify(v));
 function peSetup(type){
- const l=G.los,o=G.opp||{},q=G.qLen||1,cp=(G.mode==='presnap'?callPlay():typeof REC_CP!=='undefined'?REC_CP:null)||G.cpt||null,rn=G.rn||null,sp=e=>e?{x:Math.round((e.x-l)*10)/10,y:Math.round(e.y*10)/10}:null;
+ const l=G.los,o=G.opp||{},q=G.qLen||1,cp=PE_CALL||(G.mode==='presnap'?callPlay():typeof REC_CP!=='undefined'?REC_CP:null)||G.cpt||null,rn=G.rn||null,sp=e=>e?{x:Math.round((e.x-l)*10)/10,y:Math.round(e.y*10)/10}:null;
  const them={name:o.name,id:o.id,off:o.off,def:o.def,ci:o.ci};if(o.ro)them.ro=pePlain(o.ro);
  const rs=typeof G.rs==='number'?G.rs:0;let h=Math.imul(rs^0x2545f491,0x9e3779b1);h^=h>>>15;
  return{v:1,engine:peNow().id,type,
   teams:{me:pePlain(RRT()),them,roster:pePlain(RO()),names:pePlain(S&&S.names)},
-  call:{name:cp?cp.name:null,run:type==='run',kind:rn?rn.k||null:null,pa:!!(G.play&&G.play.pa),draw:!!(G.play&&G.play.dr),flip:!!G.flip,motion:G.mot?G.mot.i:null,check:G.ckRun?'run':G.ckHot?'hot':G.ckFlip?'flip':null,swap:(G.ckSw|0)>=0,hot:peHot(),   /* v5.43: G.ckAlt is SWAP's list cache and G.ckOpen is never set, so neither is a check; a SWAP is simply the new call */
+  call:{name:cp?cp.name:null,run:type==='run',kind:PE_CALL?(cp.run&&cp.run.k)||null:rn?rn.k||null:null,pa:PE_CALL?!!cp.pa:!!(G.play&&G.play.pa),draw:PE_CALL?!!(cp.run&&cp.run.k==='draw'):!!(G.play&&G.play.dr),flip:!!G.flip,motion:G.mot?G.mot.i:null,check:G.ckRun?'run':G.ckHot?'hot':G.ckFlip?'flip':null,swap:(G.ckSw|0)>=0,hot:peHot(),   /* v5.43: G.ckAlt is SWAP's list cache and G.ckOpen is never set, so neither is a check; a SWAP is simply the new call */
    spots:{qb:sp(G.qb),ol:(G.ol||[]).map(sp),recs:(G.recs||[]).map((r,i)=>Object.assign(sp(r),{slot:PE_SLOT[plSlot(r)],route:r.route||null}))}},
   def:{id:G.def?G.def.id:null,name:G.def?G.def.name:null,look:G.look?G.look.id:null,slant:G.slant0|0},
   spot:{los:l,down:G.down,togo:G.fd-l,fd:G.fd,pat:!!G.pat,hash:HASH_Y?clamp((+G.bd||0)/HASH_Y,-1,1):0},
