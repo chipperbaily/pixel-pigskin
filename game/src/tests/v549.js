@@ -54,7 +54,7 @@ const GAPS={};
   const sw=await p.evaluate(()=>{const o=[];for(const e of document.querySelectorAll('#menu,#menu *,#xex,#xex *,#mbody')){if(e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflowX!=='hidden'&&getComputedStyle(e).overflowX!=='clip'&&e.clientWidth>0&&!/^(SELECT|OPTION|CANVAS)$/.test(e.tagName))o.push(e.id||e.className||e.tagName)}return{o:o.slice(0,4),doc:document.documentElement.scrollWidth-innerWidth}});
   ok(!sw.o.length&&sw.doc<=0,T+'nothing on the set-up scrolls sideways '+JSON.stringify(sw));
   await tapEl('[data-xh="engN"]');await sleep(300);await tapEl('[data-xh="more"]');await sleep(300);
-  ok(await p.evaluate(()=>{const e=document.querySelector('[data-n3p]');if(!e)return false;e.scrollIntoView();return document.querySelectorAll('[data-n3p]').length===3}),T+'MORE has NEW: THROWS (AUTO / PULL / BUTTONS)');await p.evaluate(()=>{const s=document.getElementById('mbody');if(s)s.scrollTop=0});
+  ok(await p.evaluate(()=>{const e=document.querySelector('[data-n3p]');if(!e)return false;e.scrollIntoView();return document.querySelectorAll('[data-n3p]').length===3}),T+'MORE has NEW: THROWS (BY CAMERA / PULL / BUTTONS)');await p.evaluate(()=>{const s=document.getElementById('mbody');if(s)s.scrollTop=0});
   await tapEl('[data-xh="go"]');
   /* 2. the pack loads; the card says how to snap; GOT IT */
   for(let i=0;i<400;i++){const g=await G();if(g&&g.card)break;await sleep(250)}

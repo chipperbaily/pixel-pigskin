@@ -7,9 +7,10 @@ const DIR=path.resolve(process.argv[2]||[path.join(__dirname,'..','..','play3d')
 let cur=null;try{const ctx={window:{}};vm.runInNewContext(fs.readFileSync(path.join(DIR,'current.js'),'utf8'),ctx);cur=ctx.window.PP3D_CURRENT}catch(e){ok(false,'current.js: '+e.message)}
 ok(cur&&+cur.pack>0&&Array.isArray(cur.files),'current.js: pack '+(cur&&cur.pack));
 if(cur){const pd=path.join(DIR,String(cur.pack));
- for(const n of['engine.js','view-data.js','view.js']){const f=(cur.files||[]).find(x=>x[0]===n);const p=path.join(pd,n);const sz=fs.existsSync(p)?fs.statSync(p).size:-1;
+ for(const n of['engine.js','view-data.js','view.js','sprite.js']){   /* v5.64: sprite.js = the SPRITES look (pack 22+) */const f=(cur.files||[]).find(x=>x[0]===n);const p=path.join(pd,n);const sz=fs.existsSync(p)?fs.statSync(p).size:-1;
   ok(f&&sz===+f[1],n+': listed '+(f?f[1]:'missing')+' bytes, on disk '+(sz<0?'missing':sz))}
  try{const w={};global.window=w;delete require.cache[path.join(pd,'engine.js')];require(path.join(pd,'engine.js'));const P=w.PPNEW||global.PPNEW;
   ok(P&&P.pack===+cur.pack&&typeof P.play==='function'&&typeof P.check==='function','engine.js: PPNEW.pack '+(P&&P.pack)+', version '+(P&&P.version));
-}catch(e){ok(false,'engine.js did not load: '+e.message)}}
+ if(cur.files.some(x=>x[0]==='sprite.js')){require(path.join(pd,'sprite.js'));ok(typeof P.spriteView==='function','sprite.js: PPNEW.spriteView is there')}
+}catch(e){ok(false,'the pack did not load: '+e.message)}}
 console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0);

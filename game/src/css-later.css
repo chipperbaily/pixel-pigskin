@@ -834,6 +834,8 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #n3snap{position:absolute;right:calc(var(--fm,0px) + 172px);bottom:calc(var(--pb,0px) + 10px);width:88px;height:54px;border-radius:27px;border:2px solid var(--c-n3pbl);background:var(--c-n3a);color:var(--c-n3pbt);font:700 16px 'Atk',sans-serif;z-index:7;touch-action:none;padding:0}
 #n3thr{position:absolute;right:calc(var(--fm,0px) + 10px);top:calc(var(--ct,var(--bh)) + 60px);z-index:6}
 @media (pointer:coarse){#n3thr{min-height:44px;min-width:44px}}
+.n3kw .btn,.n3cw .btn{padding-left:.8em;padding-right:.8em}   /* v5.64 (#420): SPRITES / CLASSIC touched the button's edge in MENU > SETTINGS */
+#n3thr small{display:block;font-size:11px;line-height:1.1;font-weight:400}   /* v5.64 (#417) */
 #n3bn{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--ct,var(--bh)) + 22%);z-index:6;max-width:min(92%,560px);min-width:min(80%,320px);background:var(--c-n3bnb);border-radius:6px;padding:10px 14px;text-align:center;pointer-events:none;display:flex;flex-direction:column;gap:5px}
 #n3bn b{font:18px/1.2 'Press Start 2P',monospace}#n3bn i{font:normal 10px/1.35 'Press Start 2P',monospace;color:var(--c-n3bns)}#n3bn i.n3bk{color:var(--c-n3bnk)}#n3bn i.n3bd{color:var(--c-n3bnd)}#n3bn i.n3bd.n3bk{color:var(--c-n3bnk)}
 #n3bn i.n3nx{margin-top:6px;font-size:8px;color:var(--c-n3bnk);opacity:.85}   /* v5.60 (#396): the line under a held result */

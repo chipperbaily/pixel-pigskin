@@ -54,7 +54,7 @@ const GAPS={};
   const sw=await p.evaluate(()=>{const o=[];for(const e of document.querySelectorAll('#menu,#menu *,#xex,#xex *,#mbody')){if(e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflowX!=='hidden'&&getComputedStyle(e).overflowX!=='clip'&&e.clientWidth>0&&!/^(SELECT|OPTION|CANVAS)$/.test(e.tagName))o.push(e.id||e.className||e.tagName)}return{o:o.slice(0,4),doc:document.documentElement.scrollWidth-innerWidth}});
   ok(!sw.o.length&&sw.doc<=0,T+'nothing on the set-up scrolls sideways '+JSON.stringify(sw));
   await tapEl('[data-xh="engN"]');await sleep(300);await tapEl('[data-xh="more"]');await sleep(300);
-  ok(await p.evaluate(()=>{const e=document.querySelector('[data-n3p]');if(!e)return false;e.scrollIntoView();return document.querySelectorAll('[data-n3p]').length===3}),T+'MORE has NEW: THROWS (AUTO / PULL / BUTTONS)');await p.evaluate(()=>{const s=document.getElementById('mbody');if(s)s.scrollTop=0});
+  ok(await p.evaluate(()=>{const e=document.querySelector('[data-n3p]');if(!e)return false;e.scrollIntoView();return document.querySelectorAll('[data-n3p]').length===3}),T+'MORE has NEW: THROWS (BY CAMERA / PULL / BUTTONS)');await p.evaluate(()=>{const s=document.getElementById('mbody');if(s)s.scrollTop=0});
   await tapEl('[data-xh="go"]');
   await p.evaluate(()=>{window.__bxs=[];let last=null;const f=()=>{try{const g=__pp.G(),b=g&&g.mode==='banner'&&g.bn&&g.poss!==undefined?g.bn:null;if(b&&b!==last){last=b;window.__bxs.push({t:b.t,box:false,tdc:!!b.tdc})}if(b&&b===last){const e=document.getElementById('n3bn');if(e&&!e.hidden&&!e.closest('[data-ctl-off]')&&e.textContent.includes(b.t))window.__bxs[window.__bxs.length-1].box=true}if(!b)last=null}catch(e){}requestAnimationFrame(f)};requestAnimationFrame(f)});   /* every result banner of the game, and whether the box showed it (read only) */
   /* 2. the pack loads; the card says how to snap; GOT IT */
@@ -122,7 +122,7 @@ const GAPS={};
    await sleep(250)}
   ok(started&&(snaps>=2||/touchdown/.test(ended))&&ended,T+'one whole drive with fingers only: '+snaps+' snaps, each by one tap on SNAP; ended: '+(ended||'time ran out'));
   ok(snapOver===0,T+'the SNAP button never sat over MENU, PLAY CALL, RUN, CHECK, the scoreboard, CAMERA or THROWS');
-  ok(chip.length>=2&&chip.every(x=>/^THROWS: (AUTO|PULL|BUTTONS)$/.test(x)),T+'the THROWS chip under CAMERA shows and switches by a tap: '+chip.join(' > '));
+  ok(chip.length>=2&&chip.every(x=>/^THROWS: (PULL|BUTTONS)( \(BY CAMERA\))?$/.test(x)),T+'the THROWS chip under CAMERA shows and switches by a tap: '+chip.join(' > '));
   ok(passB===0||thrB>=1,T+(passB?'BUTTONS: the pad threw ('+thrB+' of '+passB+' pass snaps)':'(no BUTTONS pass snap in this drive)'));
   ok(passP===0||thrP>=1,T+(passP?'PULL: the drag from the QB threw ('+thrP+' of '+passP+' pass snaps)':'(no PULL pass snap in this drive)'));
   ok(rtHeldN>0&&rtHeld===rtHeldN,T+'routes stay on while the QB holds the ball after the snap ('+rtHeld+' of '+rtHeldN+' frames)');
