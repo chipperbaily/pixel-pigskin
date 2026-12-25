@@ -285,11 +285,8 @@ function drawOverlay(){
  try{if(typeof dbxZone==='function')dbxZone()}catch(e){}   /* v4.91 (#206 A): RED ZONE end-zone pulse (CASUAL) */
  hsStrip();   /* v4.40 (bulletin #97): THEY'RE EXPECTING and THEIR LAST CALL are DOM lines in their own strip under the scoreboard (hsStrip), no longer drawn on the field */
  try{MQ.bnY=-1}catch(e){}   /* v4.45: where a banner ends (mq.js mqCovered); -1 = it covers the field */
- if(G.mode==='banner'&&G.bn&&G.bn.dl&&!(G.bn.pre>0))bnRecap(G.bn);
- else if(G.mode==='banner'&&G.bn&&G.bn.tc&&!(G.bn.pre>0)){const b=G.bn,z1=rsz(8,11),z0=Math.min(rsz(12,15),Math.floor((W-16)/Math.max(1,b.t.length))),bh=z0+z1+16,y0=FT+4,off=RM()?0:-Math.round((1-Math.min(1,b.a/.15))*(bh+y0)); /* v2.49: a title card is a short band in the top third of the field (never over the line of scrimmage), its second line at least 11 CSS px, and it slides in from the top in about 150 ms (none with reduced motion) */
+ bnBox();   /* v5.70 (#413): a play's result: the one box for both engines (p4-bnr.js) */
+ if(G.mode==='banner'&&G.bn&&G.bn.tc&&!(G.bn.pre>0)){const b=G.bn,z1=rsz(8,11),z0=Math.min(rsz(12,15),Math.floor((W-16)/Math.max(1,b.t.length))),bh=z0+z1+16,y0=FT+4,off=RM()?0:-Math.round((1-Math.min(1,b.a/.15))*(bh+y0)); /* v2.49: a title card is a short band in the top third of the field (never over the line of scrimmage), its second line at least 11 CSS px, and it slides in from the top in about 150 ms (none with reduced motion) */
   cx.fillStyle='rgba(6,10,20,.82)';cx.fillRect(0,y0+off,W,bh);try{MQ.bnY=y0+off+bh+10}catch(e){}txt(b.t,W/2,y0+off+z0+6,z0,b.col||'#fff','center');if(b.sub)txt(String(b.sub).split('\n')[0],W/2,y0+off+z0+z1+11,z1,'#b8c4dc','center')}
- else if(G.mode==='banner'&&G.bn&&G.bn.tdc){}   /* v4.73 (#155): the THEIR DRIVE card (ssn.js) stands in for this banner */
- else if(G.mode==='banner'&&G.bn&&G.bn.slide){}   /* v4.91 (#206 A): CASUAL: the result is the big word that slides into the DOWN BOX (dbx.js) */
- else if(G.mode==='banner'&&G.bn&&!(G.bn.pre>0)){const b=G.bn;cx.fillStyle='rgba(6,10,20,.82)';cx.fillRect(0,130,W,90);txt(b.t,W/2,170,b.t.length>22?13:18,b.col||'#fff','center');if(b.sub){const ls=String(b.sub).split('\n');if(ls.length>1){txt(ls[0],W/2,196,8,'#b8c4dc','center');txt(ls[1],W/2,211,8,'#ffd400','center')}else txt(b.sub,W/2,200,8,'#b8c4dc','center')}}
  for(const f of fx){const fy=sy(f.y)-f.life*14+(f.dy||0);if(typeof mqCovered==='function'&&mqCovered(fy))continue;txt(f.t,sx(f.x),fy,8,f.c,'center')}   /* v4.45: CALLOUTs keep their row and are never drawn under a banner (mq.js) */
  if(G.dfo)dfoDraw()}

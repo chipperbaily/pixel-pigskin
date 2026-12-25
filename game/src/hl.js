@@ -33,7 +33,8 @@ function hlFrames(c){const P=c.rp,v=P&&P.vis;if(!v)return[];const f=P.f||[];if(c
 /* recs order WR1 WR2 WR3 RB TE -> the box-score slots */
 const HL_SLOT=[2,3,4,1,5];
 function hlName(r){try{const i=G.recs.indexOf(r);if(i>=0)return String(glSlotName(HL_SLOT[i])).toUpperCase();if(r===G.qb)return String(glSlotName(0)).toUpperCase()}catch(e){}return''}
-function hlEnd(kind,x){const R=typeof RPF!=='undefined'?RPF.p:null;if(!R||!G||R.ref!==G.play||!R.play.vis)return;const t0=performance.now();
+function hlEnd(kind,x){if(n3Game()){HL.last=null;return}   /* v5.70 (#413): NEW keeps its own film (n3.js n3Last); this is a snap CLASSIC played for it */
+ const R=typeof RPF!=='undefined'?RPF.p:null;if(!R||!G||R.ref!==G.play||!R.play.vis)return;const t0=performance.now();
  try{const v=R.play.vis,c=Object.assign({},v,{rp:R.play});Object.defineProperty(c,'fr',{get(){return hlFrames(this)},enumerable:false,configurable:true});
   const p=R.ref,l=c.los,pass=p.type==='pass'&&!p.dr&&!!p.ct,td=kind==='td',it=kind==='int'||kind==='pick6',fu=kind==='fumble',sk=kind==='sack';
   const gain=td?Math.round(100-l):(kind==='incomplete'||it)?0:Math.round((+x||l)-l),conv=c.down===4&&!it&&kind!=='incomplete'&&(td||l+gain>=c.fd);
@@ -48,6 +49,7 @@ function hlEnd(kind,x){const R=typeof RPF!=='undefined'?RPF.p:null;if(!R||!G||R.
  }catch(e){}finally{HL.ms+=performance.now()-t0}}
 function hlClear(){HL.top=[];HL.g=null;HL.last=null;if(HL.rp)hlClose(true)}
 /* v4.14: the last play's caption: "Q2 · 3rd & 6 · 18-yd pass to R. NOLAN", "Q4 · 2nd & 10 · SACK", "Q3 · 1st & 10 · 4-yd run" */
+/* what a play was, for the caption: a run or a pass, how far, who; one reading for both engines */
 function hlLastCap(c,kind,gain,pass,who){const ord=['1st','2nd','3rd','4th'][Math.min(4,c.down|0||1)-1],tg=c.fd>=100?'Goal':Math.max(1,Math.round(c.fd-c.los));
  let w;if(kind==='td')w=gain+'-yd TD '+(pass?'pass':'run')+(who?(pass?' to ':' by ')+who:'');else if(kind==='int'||kind==='pick6')w='INTERCEPTION';else if(kind==='fumble')w='FUMBLE';
  else if(kind==='sack')w='SACK';else if(kind==='incomplete')w='INCOMPLETE';else w=(gain>=0?gain+'-yd ':'loss of '+(-gain)+' on a ')+(pass?'pass':'run')+(pass&&who&&gain>=0?' to '+who:'');

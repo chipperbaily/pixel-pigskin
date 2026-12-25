@@ -148,7 +148,7 @@ function hitShake(dt){let v='';
 /* PAUSE */
 const gpFrozen=()=>GPZ.on&&!(G&&(G.online||OL.on)); /* an online game keeps running: the other player does not wait */
 function pzDraw(){const e=$('gpz');
- e.innerHTML=`<div class="shp" role="dialog" aria-label="Paused"><div class="lab">PAUSED</div>${OL.on||G.online||G.dfo?'':`<div class="sm pzlv">Level: ${hmEsc(lvNow())}${G.ez&&DIFF()<DIFF0()?'':G.exh?' · change it on QUICK PLAY setup':S&&S.lg?' · change it on the GAME tab between games':''}</div>`}<button class="bt p" data-pz="resume">RESUME</button>${toCan(true)?`<button class="bt" data-pz="to">TIMEOUT (${G.to.me} LEFT)</button>`:''}<button class="bt" data-pz="set">SETTINGS</button><button class="bt" data-pz="help">HOW TO PLAY</button>${typeof n3FilmOk==='function'&&n3FilmOk()?'<button class="bt" data-pz="film">SEND LAST PLAY</button><div class="sm pzfm" id="pzfm" role="status"></div>':''}<button class="bt" data-pz="leave">${G&&G.trn?'EXIT TRAINING ROOM':'LEAVE GAME'}</button></div>`}
+ e.innerHTML=`<div class="shp" role="dialog" aria-label="Paused"><div class="lab">PAUSED</div>${OL.on||G.online||G.dfo?'':`<div class="sm pzlv">Level: ${hmEsc(lvNow())}${G.ez&&DIFF()<DIFF0()?'':G.exh?' · change it on QUICK PLAY setup':S&&S.lg?' · change it on the GAME tab between games':''}</div>`}<button class="bt p" data-pz="resume">RESUME</button>${toCan(true)?`<button class="bt" data-pz="to">TIMEOUT (${G.to.me} LEFT)</button>`:''}<button class="bt" data-pz="set">SETTINGS</button><button class="bt" data-pz="help">HOW TO PLAY</button><button class="bt" data-pz="leave">${G&&G.trn?'EXIT TRAINING ROOM':'LEAVE GAME'}</button></div>`}
 function pzHdr(){try{document.body.classList.toggle('pzon',!!GPZ.on);const mb=$('bMenu'),t=GPZ.on?'BACK':'MENU';if(mb&&mb.textContent!==t){mb.textContent=t;mb.setAttribute('aria-label',GPZ.on?'Back':'Menu')}}catch(x){}}
 function pzOpen(){if(GPZ.on||!G||!GMD||DS.on||TURN.on||XP.on||HP.on||PC.on||document.querySelector('#app .screen.on'))return;
  gpClose();ctrl.ptr=false;ctrl.down=false;ctrl.sv=0;ctrl.aim=null;ctrl.kaim=null;ctrl.dir=0; /* a finger that was down is let go */
@@ -168,7 +168,7 @@ function pzSet(){let e=$('pzs');
  GPZ.v='set';scrOvShow('pzs');try{e.focus()}catch(x){}}
 $('gpz').addEventListener('click',e=>{if(e.target===$('gpz')){pzClose();return}
  const b=e.target.closest&&e.target.closest('[data-pz]');if(!b)return;const a=b.dataset.pz;
- if(a.startsWith('fl:'))recFlagPick(a.slice(3));else if(a==='resume')pzClose();else if(a==='to'){pzClose();doTimeout()}else if(a==='set')pzSet();else if(a==='help')hpOpen(true);else if(a==='film')n3FilmSend();else if(a==='leave')xpOpen(true)});   /* v5.53 (#374): SEND LAST PLAY (NEW only, n3.js) */
+ if(a.startsWith('fl:'))recFlagPick(a.slice(3));else if(a==='resume')pzClose();else if(a==='to'){pzClose();doTimeout()}else if(a==='set')pzSet();else if(a==='help')hpOpen(true);else if(a==='leave')xpOpen(true)});
 $('bMenu').addEventListener('click',()=>{$('bMenu').blur();if(GPZ.on){pzEsc();return}pzOpen()});   /* v4.28: while MENU or SETTINGS is open it reads BACK: one step back */ /* v2.34: MENU (was the PAUSE icon): the same sheet */
 /* portrait turn-sideways prompt: EXIT does what LEAVE GAME does (the same confirm panel; it is shown in place of the prompt and the prompt comes back after KEEP PLAYING) */
 /* v4.69 (#153): PLAY UPRIGHT removed (the v2.46 button turned on UPRIGHT PLAY) */

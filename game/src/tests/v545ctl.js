@@ -37,5 +37,5 @@ const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]
    if(how==='click')await p.mouse.click(box.x,box.y);else{await p.mouse.move(box.cx,box.cy);await p.mouse.down();await p.mouse.move(box.cx+40,box.cy-160,{steps:5});await p.mouse.up()}}
   await p.waitForTimeout(700);const r=await p.evaluate(()=>{const P=__pp.PEN.p;return P?{b:P.state.ball.state,t:P.state.t}:{done:1}});ok(r.done||r.b!=='held','throw by '+how+': ball '+st0+' -> '+(r.b||'play over'))}
  const c0=await p.evaluate(()=>__pp.N3.cam);await p.keyboard.press('v');await p.waitForTimeout(100);const c1=await p.evaluate(()=>__pp.N3.cam);ok(c0!==c1,'V turns the camera: '+c0+' -> '+c1);
- await p.evaluate(()=>{for(const b of document.querySelectorAll('#n3cam'))b.click()});const c2=await p.evaluate(()=>__pp.N3.cam);ok(c2===c0,'the CAMERA button turns it back: '+c2);
+ const c2=await p.evaluate(c0=>{for(let i=0;i<3&&__pp.N3.cam!==c0;i++)document.getElementById('n3cam').click();return __pp.N3.cam},c0);   /* three cameras since v5.62 */ok(c2===c0,'the CAMERA button turns it back: '+c2);
  await p.screenshot({path:'/tmp/n3t/k.png'});ok(errs.length===0,'no page errors '+errs.slice(0,2).join('|'));await b.close();srv.close();console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});

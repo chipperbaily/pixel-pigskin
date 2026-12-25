@@ -1,18 +1,13 @@
-/* v1.98 PLAY RECAP: a banner with detail lines. Title and usual sub line(s) as before, then up to three detail lines in the same pixel font. The font is exactly 1 em wide, so a line is
-   s.length*size px: if a line is wider than the screen, words are shortened first (BN_AB), then the font drops to 7 and 6. Nothing is drawn over the field's top bar. */
-const BN_AB=[[' IN THE AIR',' AIR'],[' AFTER CATCH',' YAC'],['TACKLED BY','TKL BY'],['SHOWED','SHOW'],[' - ',' ']];
-function bnFit(s){let z=8;const mw=W-14;if(s.length*z>mw){for(const a of BN_AB){s=s.split(a[0]).join(a[1]);if(s.length*z<=mw)break}}
- while(s.length*z>mw&&z>5)z--;return[s,z]}
-function bnRecap(b){
- const ls=b.sub?String(b.sub).split('\n'):[],d=b.dl;
- const items=[];let y=40;
- for(let i=0;i<ls.length;i++){y+=i?14:24;items.push([ls[i],y,i?'#ffd400':'#b8c4dc'])}
- y+=ls.length?8:0;
- for(let i=0;i<d.length;i++){y+=i?13:14;items.push([d[i],y,i===0?(/\(SHOW/.test(d[i])?'#ff9f43':'#ffd400'):'#e8eefc'])}
- const hh=y+12,top=Math.round(184-hh/2);
- cx.fillStyle='rgba(6,10,20,.88)';cx.fillRect(0,top,W,hh);
- txt(b.t,W/2,top+(b.t.length>22?32:36),b.t.length>22?13:18,b.col||'#fff','center');
- for(const it of items){const f=bnFit(it[0]);txt(f[0],W/2,top+it[1],f[1],it[2],'center')}}
+/* ---------- THE RESULT BOX (v5.70, #413 merge 5): one box for a play's result in CLASSIC and NEW (it was a band painted on CLASSIC's canvas and a box over NEW's field).
+   A DOM box (#n3bn) in the upper middle: the title, the sub line(s), PLAY DETAIL's lines (v1.98) and, when NEW holds the result, TAP FOR THE NEXT PLAY. It takes no taps itself. G.bn and its timer are
+   unchanged. Not here: CASUAL's result that slides into the DOWN BOX (dbx.js; on NEW's 3D field, which covers that slide, it is shown here), the THEIR DRIVE and season cards (tdc) and, on the 2D field,
+   the short title strip (tc, p4-play.js). ctl.js hides it under sheets, MENU and overlays. */
+function bnHtml(b){const E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const ls=b.sub?String(b.sub).split('\n'):[];
+ return `<b style="color:${E(b.col||'#fff')}">${E(b.t)}</b>`+ls.map((l,i)=>`<i class="${i?'n3bk':''}">${E(l)}</i>`).join('')+(b.dl||[]).map((l,i)=>`<i class="n3bd${i?'':' n3bk'}">${E(l)}</i>`).join('')+(b.n3h?'<i class="n3nx">TAP FOR THE NEXT PLAY</i>':'')}
+let bnApp=null;
+function bnBox(){try{const ap=bnApp||(bnApp=document.getElementById('app')),b=GMD&&G&&G.mode==='banner'&&G.bn,on=!!(b&&!(b.pre>0)&&!b.tdc&&b.t&&(ap.classList.contains('n3on')||!b.tc&&!b.slide));let e=document.getElementById('n3bn');
+ if(!e){if(!on)return;e=document.createElement('div');e.id='n3bn';e.setAttribute('role','status');e.hidden=true;ap.appendChild(e)}
+ if(on){const k=b.t+'|'+b.sub+'|'+(b.dl||[]).join('|')+'|'+b.col+'|'+(b.n3h?1:0);if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=bnHtml(b)}}if(e.hidden===on)e.hidden=!on}catch(e){}}
 /* v1.60: the field goal unit as seen from behind the kicker: our line from the back, their rush from the front */
 function kickFig(u,x,yf,s,back){
  const R=(a,b,w,h,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x+(a-4.5)*s),Math.round(yf-(13-b)*s),Math.ceil(w*s),Math.ceil(h*s))};
@@ -68,7 +63,7 @@ function drawKickAim(){
  if(!(TUT.on&&G.tut)){rtx('Pull down from anywhere. Pull farther for more power.',W/2,FB-2,7,11,'#fff','center',kk);rtx('Straight down aims straight; wind pushes the ball.',W/2,FB+14,7,11,'#b8c4dc','center',kk);rtx('Green line = minimum. Let go to kick.',W/2,FB+30,7,11,'#fff','center',kk)}   /* v3.72: power and aim in plain words */}   /* v3.46: one kick instruction during the guided drive */
 const RBL={ok:false,w:0,h:0}; /* v2.73: the blank (no game) picture is already on the canvas */
 /* v3.49 HIGHLIGHTS: during a replay the field is drawn from a copy of G made from the saved frame (hl.js hlG); the live G and the camera are put back after the draw */
-function render(){if(HL.rp&&G&&!DS.on&&!PS.on){const g0=G,c0=cam.x,r=HL.rp;try{G=hlG();cam.x=r.cam;render0();if(!r.pz)r.pz={z:1,fx:50,fy:20};const now=performance.now(),dt=r.pzt?Math.min(.1,(now-r.pzt)/1000):0;r.pzt=now;pcEase(r.pz,pcTarget(G),dt);pcApply(r.pz.z,r.pz.fx,r.pz.fy+(r.pz.ly||0))}catch(e){HL.err=String(e&&e.stack||e)}finally{G=g0;cam.x=c0}return}render0();try{pcApply(cam.z,cam.fx,cam.fy+(cam.ly||0))}catch(e){}}   /* v4.15: PLAY CAM zoom on the canvases, replays included (pcam.js) */
+function render(){if(HL.rp&&!HL.rp.nw&&G&&!DS.on&&!PS.on){const g0=G,c0=cam.x,r=HL.rp;try{G=hlG();cam.x=r.cam;render0();if(!r.pz)r.pz={z:1,fx:50,fy:20};const now=performance.now(),dt=r.pzt?Math.min(.1,(now-r.pzt)/1000):0;r.pzt=now;pcEase(r.pz,pcTarget(G),dt);pcApply(r.pz.z,r.pz.fx,r.pz.fy+(r.pz.ly||0))}catch(e){HL.err=String(e&&e.stack||e)}finally{G=g0;cam.x=c0}return}render0();try{pcApply(cam.z,cam.fx,cam.fy+(cam.ly||0))}catch(e){}}   /* v4.15: PLAY CAM zoom on the canvases, replays included (pcam.js) */
 function render0(){
  cx=LOWX;
  if(PS.on){if(!G||G!==PS.g||!GMD||G.mode!=='park')parkEnd(false);else{let ok=true;try{parkShot()}catch(e){ok=false;PS.err=e;console.error(e);parkEnd(true)}if(ok)return}} /* v2.20: the park shot draws itself on #cbg and nothing else; leaving the game or an error ends it */
