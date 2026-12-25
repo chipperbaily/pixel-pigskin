@@ -15,6 +15,8 @@ const seaIx=()=>seaAt(seaT());
 const seaId=i=>'S'+String(i+1).padStart(2,'0'),seaName=i=>(SEA[i]||[])[1]||'',seaFull=i=>seaId(i)+(seaName(i)?' · '+seaName(i):'');
 /* a season with no art yet shows the last one that has it */
 const seaArt=i=>SEA_ART[seaId(Math.min(i,SEA.length-1))];
+/* the emblems are their own file in the release copy (parts.js): true when they are here; else they are asked for, and then() runs when they come (RANKED draws again, midfield shows them) */
+function seaHas(then){if(SEA_ART.S01)return true;partGet('sea').then(k=>{if(k&&then)try{then()}catch(e){}});return false}
 const seaCut=r=>r>500?500+Math.round((r-500)/2):r;
 /* ----- the pictures ----- */
 function seaText(s){return s.replace(/<text([^>]*)>([^<]*)<\/text>/g,(m,a,t)=>{const at=(k,d)=>{const q=a.match(new RegExp(' '+k+'="([^"]*)"'));return q?q[1]:d},T=SEA_GL[at('f')?'R':'U'],z=+at('font-size')/100,ls=+at('letter-spacing',0),sw=+at('stroke-width',0);
@@ -27,9 +29,9 @@ function seaSvg(i,k,vb,w,h,paint){const a=seaText(seaArt(i)[k]);return`<svg xmln
 const seaSrc=s=>'data:image/svg+xml,'+encodeURIComponent(s);
 /* the full-colour emblem as an <img> (its own document, so no id can clash); k = the rank 0-9 */
 const seaVb=i=>i>=2?'24 -3 272 187':'40 0 240 165';
-function seaImg(i,k,cls){return`<img class="seaem${cls?' '+cls:''}" src="${seaSrc(seaSvg(i,k,seaVb(i),480,330))}" width="240" height="165" alt="${hmEsc(seaId(i)+' '+RK_RANKS[k][0]+' emblem')}" draggable="false">`}
+function seaImg(i,k,cls){if(!seaHas())return'';return`<img class="seaem${cls?' '+cls:''}" src="${seaSrc(seaSvg(i,k,seaVb(i),480,330))}" width="240" height="165" alt="${hmEsc(seaId(i)+' '+RK_RANKS[k][0]+' emblem')}" draggable="false">`}
 /* the painted one: a canvas made once per season and rank; null while it loads, false when it can't be drawn (the usual midfield then) */
-function seaPic(i,k){const key=i+'|'+k,P=SEAD.p;if(P[key]!==undefined)return P[key];P[key]=null;
+function seaPic(i,k){if(!seaHas())return null;const key=i+'|'+k,P=SEAD.p;if(P[key]!==undefined)return P[key];P[key]=null;
  try{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=640;c.height=360;const g=c.getContext('2d');g.drawImage(im,0,0,640,360);const h=document.createElement('canvas');h.width=SEA_W;h.height=SEA_H;const q=h.getContext('2d');q.imageSmoothingEnabled=true;try{q.imageSmoothingQuality='high'}catch(e){}q.drawImage(c,0,0,SEA_W,SEA_H);P[key]=h}catch(e){P[key]=false}};
   im.onerror=()=>{P[key]=false};im.src=seaSrc(seaSvg(i,k,'0 0 320 180',640,360,true))}catch(e){P[key]=false}
  return P[key]}
@@ -62,11 +64,11 @@ function seaCloudSoon(){clearTimeout(SEAD.ct);SEAD.ct=setTimeout(()=>{seaCloud()
 async function seaCloud(){if(SEAD.no||!(typeof acEmail==='function'&&acEmail())||!FD.me)return;const se=seaTxt(rkLoad());if(!se||FD.me.se===se)return;const c=await fdConn();await c.ad.update('profiles/'+c.uid,{se,t:Date.now()});FD.me.se=se}   /* the rules without se refuse it: tried once a session, nothing else is touched */
 {const s0=fdSync;fdSync=async function(c){const p=await s0.apply(this,arguments);try{const q=p&&seaRead(p.se);if(q){const st=rkLoad(),b=st.sb=st.sb||{};let ch=false;for(const n in q.sb)if(!(b[n]>=q.sb[n])){b[n]=q.sb[n];ch=true}if(ch)rkSave()}if(p&&seaIx()>=0)seaCloudSoon()}catch(e){}return p}}
 /* ----- RANKED: the emblem in the big badge's place, the season under the rank ----- */
-{const h0=rkHtml;rkHtml=function(){let s=h0.apply(this,arguments);try{const st=rkLoad(),i=seaIx();if(i<0||st.r==null)return s;const n=Number.isInteger(st.sn)?st.sn:i;   /* a game left from the old season: its season until it is settled */
+{const h0=rkHtml;rkHtml=function(){let s=h0.apply(this,arguments);try{const st=rkLoad(),i=seaIx();if(i<0||st.r==null)return s;if(!seaHas(()=>{if(scrOvOn('rk'))rkOpen()}))return s;const n=Number.isInteger(st.sn)?st.sn:i;   /* a game left from the old season: its season until it is settled */
   s=s.replace(/(<section class="rkc rkhero)("[^>]*>)<svg[\s\S]*?<\/svg>(<div class="rknm">[^<]*<\/div>)/,(m,a,b,c)=>a+' seah'+b+seaImg(n,rkRankIx(st.r))+c+`<div class="seasn">${hmEsc(seaFull(n))}</div>`)}catch(e){}return s}}
 /* ----- the title card before a ranked kickoff (p2.js): it stands in for the opening strip, the pregame show and the coin toss; it goes on by itself, a tap goes sooner ----- */
 function seaClear(){try{if(SEAD.el)SEAD.el.remove()}catch(e){}SEAD.el=null;SEAD.bn=null}
-function seaCard(wind,go){const m=seaMid();if(!m&&!(G&&G.rk&&!G.rk.pl&&seaIx()>=0))return false;
+function seaCard(wind,go){if(seaIx()<0||!seaHas())return false;const m=seaMid();if(!m&&!(G&&G.rk&&!G.rk.pl&&seaIx()>=0))return false;
  const i=G.rk.sn!=null?G.rk.sn:seaIx(),r=G.rk.r,k=rkRankIx(r),col=RKBD.R[k+1],mine=G.first==='me',kick='<small>Receives the opening kick</small>';
  showBanner('RANKED','',3.6,()=>{seaClear();go()});G.bn.tdc=1;
  try{seaClear();const e=document.createElement('div');e.id='seac';e.setAttribute('role','status');
@@ -84,7 +86,7 @@ function seaNewHtml(st){const n=st.sno,i=st.sn,b=st.sb||{},f=n.f>=0&&b[n.f]!=nul
   <div class="seank seanr"><div class="rklab">NEW SEASON</div><h1 class="mh">${hmEsc(seaFull(i))}</h1>
   <p>${ch?`Your rating moves halfway back to 500: <b>${n.r0}</b> to <b>${n.r1}</b>.`:`Your rating stays at <b>${n.r1}</b>.`} Your peak, unlocks and stats are kept.</p><p class="rksub">A season lasts 3 weeks. Your emblem follows your rank.</p>
   <button class="btn rkgo" data-sea="ok">CONTINUE</button></div></div></div>`}
-function seaNew(){const st=rkLoad();if(!st.sno||st.r==null||seaIx()<0)return;const e=scrOvMake('sean');e.innerHTML=seaNewHtml(st);scrOvShow('sean');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}
+function seaNew(re){const st=rkLoad();if(!st.sno||st.r==null||seaIx()<0)return;if(re!==1&&!SEA_ART.S01){partGet('sea').then(()=>{if(scrOvOn('rk'))seaNew(1)});return}   /* without the picture when it can't load */const e=scrOvMake('sean');e.innerHTML=seaNewHtml(st);scrOvShow('sean');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}
 function seaNewOk(){const st=rkLoad();delete st.sno;rkSave();scrOvHide('sean',true);const b=document.querySelector('#rk .rkgo');if(b)try{b.focus({preventScroll:true})}catch(x){}}
 document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('[data-sea="ok"]'))seaNewOk()}catch(x){}});
 {const o0=rkOpen;rkOpen=function(){const r=o0.apply(this,arguments);try{seaNew()}catch(e){}return r}}

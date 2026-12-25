@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.71',['Behind the scenes: a smaller first download.']],
   ['5.70',['NEW has REPLAY LAST PLAY, the same as CLASSIC: watch the last play again, slow it down, turn the camera, and save or send it as a video.','A play\'s result shows in the same box in CLASSIC and NEW.']],
   ['5.69',['NEW with a controller: before the snap, hold RB and press a receiver\'s button to change his route.','RANKED seasons are built and start on a date still to be announced: 3 weeks each, with an emblem for every rank.']],
   ['5.68',['NEW with a controller works like the lab: A snaps, X Y B A RB throw, RT makes it a lob. The full list is in HOW TO PLAY.','NEW on a keyboard: 1 to 5 before the snap change that receiver\'s route; Space snaps.','RANKED: the colors you pick for single pieces and the logo follow your Google account, and friends see your helmet with them.']],
@@ -61,6 +62,7 @@ const NV_NOTES=[
   ['5.63',['NEW: the CLASSIC camera shows your offense going the same way as in a CLASSIC game.']],
   ['5.62',['NEW: a CLASSIC camera, the field from above like the CLASSIC game. Tap CAMERA on the field, or pick it in SETTINGS > NEW.']],
   ['5.61',['Fixed: tapping TIMEOUT more than once no longer uses more than one timeout.']],
+  .../*@part:notes*/[
   ['5.60',['NEW: the result of a play stays up until you tap. One tap goes straight to the next play.']],
   ['5.59',['Behind the scenes: the player drawings now live in their own file, ready for a SPRITES look in NEW. Nothing changes on screen.']],
   ['5.58',['CLASSIC: the down and distance sits in the top bar, so the field gets more room.']],
@@ -237,7 +239,7 @@ const NV_NOTES=[
  ['3.80','Fixes: the Full offseason works upright, clearer draft and roster texts, readable play filters, a better light theme, and COLOR HELP in SETTINGS > DISPLAY.'],
  ['3.79','Tips before runs: how many defenders are in the box, and whether they have seen your runs go one way.'],
  ['3.77','New runs: POWER (a guard pulls and leads) and QB SNEAK (1 yard to go).'],
- ['3.76','The defensive line can slant: a run into the slant meets a wall, a run away from it finds room.']];
+ ['3.76','The defensive line can slant: a run into the slant meets a wall, a run away from it finds room.']]/*@end*/];
 let NV_UPD=null;
 function nvSeen(){try{const last=localStorage.getItem(NV_SEEN);localStorage.setItem(NV_SEEN,APP_VERSION);if(last&&nvCmp(APP_VERSION,last)>0)NV_UPD={from:last,to:APP_VERSION,t:Date.now()}}catch(e){}}
 function nvNotesSince(v){return NV_NOTES.filter(n=>nvCmp(n[0],v)>0&&nvCmp(n[0],APP_VERSION)<=0&&!/^Behind the scenes/i.test(n[1]))}   /* v3.97: lines that start 'Behind the scenes' stay in the notes, not in What's new */
@@ -249,7 +251,8 @@ function nvUpdNote(){
   d.innerHTML=`<button class="btn xs alt" data-nv="new">UPDATED TO V${hmEsc(APP_VERSION)} · WHAT'S NEW</button>`;
   const h=m.querySelector('h1');m.insertBefore(d,h?h.nextSibling:m.firstChild);
   clearTimeout(NV.ut);NV.ut=setTimeout(()=>{const e=$('nvupd');if(e)e.remove()},Math.max(0,12000-(Date.now()-NV_UPD.t)))}catch(e){}}
-function nvWhatsNew(){try{const L=nvNotesSince(NV_UPD?NV_UPD.from:'0');const old=$('nvnew');if(old)old.remove();
+partIn('notes',d=>NV_NOTES.push(...d));   /* v5.71 (#350): the older notes are their own file in the release copy (parts.js) */
+function nvWhatsNew(re){try{if(re!==1&&partFile('notes')&&nvCmp(NV_NOTES[NV_NOTES.length-1][0],NV_UPD?NV_UPD.from:'0')>0){partGet('notes').then(()=>nvWhatsNew(1));return}const L=nvNotesSince(NV_UPD?NV_UPD.from:'0');const old=$('nvnew');if(old)old.remove();
  const d=document.createElement('div');d.id='nvnew';d.className='card';d.setAttribute('role','dialog');d.setAttribute('aria-label',"What's new");
  d.innerHTML=`<h3>WHAT'S NEW</h3>${L.length?L.map(n=>`<p class="sm"><b>V${hmEsc(n[0])}</b> ${hmEsc(n[1])}</p>`).join(''):'<p class="sm">Small fixes.</p>'}<button class="btn alt" data-nv="newx">CLOSE</button>`;
  const host=nvHost()||$('menu');host.insertBefore(d,host.firstChild);const u=$('nvupd');if(u)u.remove();NV_UPD=null}catch(e){}}
@@ -257,3 +260,4 @@ nvSeen();
 {const mv=$('mver');if(mv)mv.textContent='V'+APP_VERSION}
 if(NV_ON){setTimeout(nvCheck,10000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')nvCheck()});
  setInterval(()=>{if(!nvBusyScreen())nvCheck()},60000)}   /* every 20 minutes while a menu screen is up (nvCheck's own gap); none in a game or an online room */
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{nvWhatsNewT:()=>{NV_UPD=null;nvWhatsNew()}})}catch(e){}})}catch(e){}

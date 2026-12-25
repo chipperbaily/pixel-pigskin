@@ -13,6 +13,8 @@ let s=fs.readFileSync(FULL,'utf8');
 const sm=s.match(/<script type="text\/plain" id="snddata">([\s\S]*?)<\/script>/);if(!sm)throw new Error('rel.js: no #snddata block in index.html');
 const sj=sm[1],h=crypto.createHash('sha256').update(sj).digest('hex').slice(0,8),SF='snd-'+h+'.json';
 s=s.replace(sm[0],'');
+/* C (v5.71, #350): the data parts out: /*@part:NAME*\/ value /*@end*\/ in the scripts becomes an empty object or list, and part-NAME-<hash>.json holds the value (parts.js loads it) */
+const parts={},pf={};s=s.replace(/\/\*@part:([a-z]+)\*\/([\s\S]*?)\/\*@end\*\//g,(m,nm,v)=>{const list=v.trim()[0]==='[';const val=new Function('return '+v)();const t=JSON.stringify(val),hh=crypto.createHash('sha256').update(t).digest('hex').slice(0,8);pf[nm]=`part-${nm}-${hh}.json`;parts[pf[nm]]=t;return list?'[]':'{}'});
 /* A: strip comments and whitespace, script by script and the style block; text/plain and other typed blocks untouched */
 let out='',i=0,m;const re=/<(script|style)([^>]*)>([\s\S]*?)<\/\1>/g,n={js:0,css:0};
 while((m=re.exec(s))){out+=s.slice(i,m.index);const[all,tag,attr,body]=m;let nb=body;
@@ -21,10 +23,10 @@ while((m=re.exec(s))){out+=s.slice(i,m.index);const[all,tag,attr,body]=m;let nb=
  out+=`<${tag}${attr}>${nb}</${tag}>`;i=m.index+all.length}
 out+=s.slice(i);
 /* SND_FILE for snd.js, before the first script */
-const k=out.indexOf('<script>');out=out.slice(0,k)+`<script>var SND_FILE="${SF}"</script>`+out.slice(k);
-fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^snd-[0-9a-f]{8}\.json$/.test(f)&&f!==SF)fs.unlinkSync(path.join(OUT,f));
+const k=out.indexOf('<script>');out=out.slice(0,k)+`<script>var SND_FILE="${SF}",PART_FILES=${JSON.stringify(pf)}</script>`+out.slice(k);
+fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^(snd|part-[a-z]+)-[0-9a-f]{8}\.json$/.test(f)&&f!==SF&&!parts[f])fs.unlinkSync(path.join(OUT,f));for(const f in parts)fs.writeFileSync(path.join(OUT,f),parts[f]);
 fs.writeFileSync(path.join(OUT,'index.html'),out);fs.writeFileSync(path.join(OUT,SF),sj);
 /* the copy must still parse: the game script (the last one) */
 const j=out.lastIndexOf('<script>');new Function(out.slice(j+8,out.indexOf('</script>',j)));
 const gz=b=>require('zlib').gzipSync(b,{level:9}).length;
-console.log(`rel ok: index.html ${out.length} (gzip ${gz(out)}), ${SF} ${sj.length} (gzip ${gz(sj)}); full ${fs.statSync(FULL).size}; ${n.js} scripts, ${n.css} style`);
+console.log(`rel ok: index.html ${out.length} (gzip ${gz(out)}), ${SF} ${sj.length} (gzip ${gz(sj)}); full ${fs.statSync(FULL).size}; ${n.js} scripts, ${n.css} style; parts: ${Object.entries(parts).map(([f,t])=>f+' '+t.length+' (gzip '+gz(t)+')').join(', ')}`);
