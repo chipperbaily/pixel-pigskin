@@ -82,6 +82,6 @@ check('done false with no part says THE PLAYER LEFT BEFORE THE END', /NOT A FINI
 
 console.log('== the source');
 const src = fs.readFileSync(new URL('../src/admin.js', import.meta.url).pathname, 'utf8');
-check('still exactly one write call, on config/recs, and part only when true', (src.match(/\bsetDoc\(/g) || []).length === 1 && /if \(cf\.dPart\) data\.part = true;/.test(src) && /CF_PATH = 'config\/recs'/.test(src) && !/\b(addDoc|updateDoc|deleteDoc|writeBatch|runTransaction)\(/.test(src));
+check('still exactly one write call, on config/recs, and part only when true', (src.match(/\bsetDoc\(/g) || []).length === 1 && /if \(cf\.dPart\) data\.part = true;/.test(src) && /CF_PATH = 'config\/recs'/.test(src) && !/\b(addDoc|updateDoc|writeBatch|runTransaction)\(/.test(src));
 check('no other write in any run', [w2, w3, w4, w6].every((w) => w.writes === 0 && !w.badWrites));
 summary('hq-v038-part');

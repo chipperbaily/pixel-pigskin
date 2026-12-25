@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin ADMIN v0.41</title>
+<title>Pixel Pigskin ADMIN v0.43</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -385,7 +385,7 @@ var CLOUD_CONFIG = {apiKey:"AIzaSyAp3vPyxdsRs7LRcc_iPQRQVNDXJ9W6GUI",authDomain:
 var SDK_BASE = 'https://www.gstatic.com/firebasejs/';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var APP_NAME = 'hq-admin';
-var ADMIN_VERSION = '0.41';
+var ADMIN_VERSION = '0.43';
 var FREE = {reads:50000, writes:20000, deletes:20000, gib:1};       /* the Spark (free) plan, as assumed: the Firebase console Usage page has the real numbers */
 var HV_DAYS = 7, REP_LIMIT = 50, BAL_CAP = 10000, PAGE = 500, QUIET_DAYS = 14, WEEK_BX_MAX = 39000, DOC_MAX = 1048576;
 var LINKS = {
@@ -394,7 +394,7 @@ var LINKS = {
   data: 'https://console.firebase.google.com/project/pixel-pigskin/firestore/data',
   rules: 'https://console.firebase.google.com/project/pixel-pigskin/firestore/rules'
 };
-var TABS = [['reports', 'REPORTS'], ['recs', 'RECORDINGS'], ['balance', 'BALANCE'], ['leagues', 'LEAGUES AND LOGINS'], ['health', 'HEALTH'], ['library', 'LIBRARY']];
+var TABS = [['reports', 'REPORTS'], ['recs', 'RECORDINGS'], ['balance', 'BALANCE'], ['ranked', 'RANKED'], ['leagues', 'LEAGUES AND LOGINS'], ['health', 'HEALTH'], ['library', 'LIBRARY']];
 
 /* ---------- small helpers (the page is built from text nodes only: a strange name in the cloud can never run as code) ---------- */
 function add(n, kids){
@@ -1084,16 +1084,47 @@ async function recText(r){
   var all = new Uint8Array(n), o = 0; parts.forEach(function(p){ all.set(p, o); o += p.length; });
   return new TextDecoder('utf-8').decode(all);
 }
+/* HQ 0.43 (board #282, Build v5.24): SEND THIS GAME sends a REPLAY: gameRecs with the same eight keys, but z unzips to {fmt:'pp-replay', plays:[...]} (snaps = plays). recKinds remembers what each recording unpacked to ('replay', 'rec' = the old format, '?' = unreadable), so the list can tag it and the download can be named pigskin-replay-... */
+var recKinds = {};
+function recIsReplay(text){ return /^\s*\{\s*"fmt"\s*:\s*"pp-replay"/.test(String(text).slice(0, 80)); }
+async function recPeek(){
+  var rc = state.rc; if (rc.peeking) return; rc.peeking = true;
+  try {
+    for (var i = 0; i < rc.rows.length; i++){
+      var r = rc.rows[i]; if (recKinds[r.id]) continue;
+      try { recKinds[r.id] = recIsReplay(await recText(r)) ? 'replay' : 'rec'; } catch (e){ recKinds[r.id] = '?'; }
+    }
+  } finally { rc.peeking = false; }
+  if (state.rc === rc && state.tab === 'recs' && !rc.sel && !rc.saving) render();
+}
 function recName(r){
   var d = new Date(r.t), who = String(r.from || '').split('@')[0].toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 16) || 'x', v = String(r.v || '').replace(/[^A-Za-z0-9.]/g, '') || 'x';
-  return 'pigskin-rec-' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '-v' + v + '-' + who + '.json';
+  return (recKinds[r.id] === 'replay' ? 'pigskin-replay-' : 'pigskin-rec-') + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '-v' + v + '-' + who + '.json';
 }
 async function recSave(r){
   var text = await recText(r); JSON.parse(text);          /* a file that is not JSON is never saved */
+  recKinds[r.id] = recIsReplay(text) ? 'replay' : 'rec';
   download(recName(r), text, 'application/json'); recMark(r.id);
   return text;
 }
 /* the short summary of one recording (read from the JSON) */
+/* the summary of a REPLAY (rpf.js): {fmt, v, app, id, src, t0, level, style, flip, plays:[{h:{n, down, togo, los, clock, me, op, play, run, pa, def, level, kneel, pat, ot}, who, routes, f, ev, inp, end:{kind, gain, why, me, op}}], ev, end:{me, op, clock, over}} */
+function rpSummary(o){
+  var plays = (Array.isArray(o.plays) ? o.plays : []).filter(isObj), e0 = isObj(o.end) ? o.end : {};
+  var s = {app:str(o.app, '-'), src:str(o.src, '-'), level:isNum(o.level) ? String(o.level) : str(o.level, '-'), style:str(o.style, '-'), id:cut(str(o.id, '-'), 40), n:plays.length, pass:0, run:0,
+    score:isNum(e0.me) && isNum(e0.op) ? [e0.me, e0.op] : null, over:e0.over === true, rows:[]};
+  plays.forEach(function(p, i){
+    var h = isObj(p.h) ? p.h : {}, e = isObj(p.end) ? p.end : {}, name = str(h.play, '-'), special = h.pat === 1 || h.kneel === 1;
+    if (!special){ if (h.run === 1) s.run++; else s.pass++; }
+    s.rows.push({n:isNum(h.n) ? h.n : i + 1,
+      dd:h.pat === 1 ? 'TRY' : (isNum(h.down) ? h.down + ' & ' + (isNum(h.togo) ? Math.round(h.togo) : '?') + (h.ot === 1 ? ' OT' : '') : '-'),
+      play:h.kneel === 1 ? 'KNEEL' : (h.run === 1 ? 'RUN' + (name !== '-' && name !== 'RUN' ? ' (CALLED ' + cut(name, 16) + ')' : '') : cut(name, 24)),
+      def:isObj(h.def) ? cut(str(h.def.name, str(h.def.id, '-')), 24) : '-',
+      res:(e.kind ? String(e.kind).toUpperCase() : '-') + (isNum(e.gain) ? ' ' + (e.gain >= 0 ? '+' : '') + Math.round(e.gain) + ' YD' : '') + (e.why ? ' (' + cut(String(e.why).toUpperCase(), 20) + ')' : ''),
+      score:isNum(e.me) && isNum(e.op) ? e.me + '-' + e.op : '-', ev:Array.isArray(p.ev) ? p.ev.length : 0, inp:Array.isArray(p.inp) ? p.inp.length : 0});
+  });
+  return s;
+}
 function recSummary(o){
   var s = {snaps:0, pass:0, run:0, comp:0, sack:0, int:0, score:null, flagged:[], head:{}};
   if (!isObj(o)) return s;
@@ -1226,13 +1257,15 @@ function vRecs(main){
       rc.saving = false; rc.msg = ok + ' FILE' + (ok === 1 ? '' : 'S') + ' SAVED' + (bad ? '. ' + bad + ' COULD NOT BE UNPACKED.' : '.'); render(); }}, 'DOWNLOAD ALL NEW (' + nNew + ')'),
     el('button', {type:'button', class:'btn', id:'btnRecRefresh', disabled:loading, onclick:function(){ rc.status = 'idle'; rc.msg = ''; state.cf.status = 'idle'; render(); }}, 'REFRESH LIST'), note]));
   add(main, clearBox(rc, 'recordings', rc.rows.filter(function(r){ return !isNew(r); }).map(function(r){ return r.id; }), 'gameRecs', function(done){ rc.rows = rc.rows.filter(function(r){ return done.indexOf(r.id) < 0; }); }));
+  if (rc.rows.some(function(r){ return !recKinds[r.id]; })) recPeek();
+  if (rc.rows.some(function(r){ return recKinds[r.id] === 'replay'; })) add(main, el('p', {class:'note', id:'recReplayNote'}, 'REPLAY = a game sent with SEND THIS GAME (developer switch); its SNAPS are plays. DOWNLOAD saves it as pigskin-replay-...json for tools\\replay.html or analyze.js.'));
   add(main, el('p', {class:'note', id:'recCount'}, rc.rows.length + ' recording' + (rc.rows.length === 1 ? '' : 's') + ', newest first. NEW = not yet saved on this computer.'));
   add(main, table([
     {h:'SENT', v:function(r){ return when(r.t, false); }},
     {h:'', v:function(r){ return isNew(r) ? tag('NEW', 'bk') : ''; }},
     {h:'FROM', v:function(r){ return r.from; }},
     {h:'V', v:function(r){ return r.v; }},
-    {h:'MODE', v:function(r){ return r.mode; }},
+    {h:'MODE', v:function(r){ return recKinds[r.id] === 'replay' ? [r.mode + ' ', tag('REPLAY', 'bk')] : r.mode; }},
     {h:'SNAPS', n:true, v:function(r){ return String(r.snaps); }},
     {h:'FLAGS', n:true, v:function(r){ return String(r.flags); }},
     {h:'SIZE', n:true, hm:true, v:function(r){ return r.kb + ' KB'; }},
@@ -1250,11 +1283,19 @@ function vRecOne(main, r){
   add(main, el('p', {class:'note', id:'recMeta'}, 'SENT ' + when(r.t, true) + '. FROM ' + r.from + '. APP VERSION ' + r.v + '. MODE ' + r.mode + '. ' + r.snaps + ' SNAPS, ' + r.flags + ' FLAGGED, ' + r.kb + ' KB UNPACKED.'));
   if (!rc.sum || rc.sum.id !== r.id){
     var mine = rc.sum = {id:r.id, status:'loading'};
-    recText(r).then(function(text){ mine.s = recSummary(JSON.parse(text)); mine.status = 'ok'; }, function(er){ mine.status = 'fail'; mine.note = cut(er && er.message, 140); }).then(function(){ if (state.tab === 'recs' && rc.sum === mine) render(); });
+    recText(r).then(function(text){ var o = JSON.parse(text); if (isObj(o) && o.fmt === 'pp-replay'){ recKinds[r.id] = 'replay'; mine.rp = rpSummary(o); } else mine.s = recSummary(o); mine.status = 'ok'; }, function(er){ mine.status = 'fail'; mine.note = cut(er && er.message, 140); }).then(function(){ if (state.tab === 'recs' && rc.sum === mine) render(); });
   }
   var m = rc.sum;
   if (m.status === 'loading') return add(main, el('p', {class:'note', id:'recSumBusy', role:'status'}, 'Unpacking the recording...'));
   if (m.status === 'fail') return add(main, el('div', {class:'msg err', id:'recSumFail', role:'alert'}, 'The summary could not be made (the file is still there: use DOWNLOAD). ' + str(m.note, '')));
+  if (m.rp){
+    var q = m.rp;
+    add(main, [el('h2', null, 'SUMMARY: A REPLAY'), el('p', {class:'note', id:'rpHead'}, 'THIS IS A REPLAY (SEND THIS GAME, DEVELOPER SWITCH), NOT THE OLD PLAY DATA. APP ' + q.app + '. SOURCE ' + q.src + '. LEVEL ' + q.level + '. STYLE ' + q.style + '. GAME ' + q.id + '. DOWNLOAD IT AND OPEN IT IN tools\\replay.html (IN D:\\PIGSKIN) OR RUN analyze.js. THIS PAGE ONLY LISTS THE PLAYS.'),
+      el('div', {id:'rpCards'}, cards([['PLAYS', String(q.n)], ['PASS PLAYS', String(q.pass)], ['RUN PLAYS', String(q.run)], ['SCORE AT THE END', q.score ? q.score[0] + ' - ' + q.score[1] : '-'], ['GAME OVER', q.over ? 'YES' : 'NO']]))]);
+    if (!q.rows.length) return add(main, el('p', {class:'note', id:'rpNone'}, 'THIS REPLAY HAS NO PLAYS.'));
+    return add(main, table([{h:'PLAY', n:true, v:function(x){ return String(x.n); }}, {h:'DOWN & DIST', v:function(x){ return x.dd; }}, {h:'CALL', v:function(x){ return x.play; }}, {h:'DEFENSE', hm:true, v:function(x){ return x.def; }},
+      {h:'RESULT', v:function(x){ return x.res; }}, {h:'SCORE', n:true, v:function(x){ return x.score; }}, {h:'EVENTS', n:true, hm:true, v:function(x){ return String(x.ev); }}, {h:'INPUTS', n:true, hm:true, v:function(x){ return String(x.inp); }}], q.rows, {id:'rpPlays'}));
+  }
   var s = m.s;
   add(main, [el('h2', null, 'SUMMARY'), s.unfin !== null ? el('p', {class:'note', id:'recUnfin'}, 'NOT A FINISHED GAME: ' + (s.unfin >= 1 ? s.unfin + ' QUARTER' + (s.unfin === 1 ? '' : 'S') + ' PLAYED, THEN THE PLAYER LEFT.' : 'THE PLAYER LEFT BEFORE THE END.')) : null, el('p', {class:'note', id:'recHead'}, 'MODE ' + s.head.mode + '. LEVEL ' + s.head.level + '. SPEED ' + s.head.speed + '. DEFENSE ' + s.head.dfx + '. ' + s.head.me + ' VS ' + s.head.opp + '.'),
     el('div', {id:'recCards'}, cards([['SCORE (AT THE LAST SNAP)', s.score ? s.score[0] + ' - ' + s.score[1] : '-'], ['LIVE SNAPS', String(s.snaps)], ['PASSES', String(s.pass)], ['RUNS', String(s.run)], ['COMPLETIONS', String(s.comp)], ['SACKS', String(s.sack)], ['INTERCEPTIONS', String(s.int)], ['FLAGGED', String(s.flagged.length)]]))]);
@@ -1353,7 +1394,7 @@ async function loadBalanceLive(){
       if (last) cs.push(X.startAfter(last));
       var snap = await readDocs(X.query.apply(X, cs));
       snap.docs.forEach(function(d){ docs.push({id:d.id, data:d.data()}); });
-      b.progress = docs.length; if (state.tab === 'balance') render();
+      b.progress = docs.length; if (state.tab === 'balance' || state.tab === 'ranked') render();
       if (snap.docs.length < PAGE) break;
       last = snap.docs[snap.docs.length - 1];
       if (docs.length >= BAL_CAP){ b.capped = true; break; }
@@ -1362,7 +1403,7 @@ async function loadBalanceLive(){
   } catch (e){
     var k = classify(e); b.status = k === 'denied' ? 'refused' : (k === 'net' ? 'net' : 'other'); b.note = errText(e); b.rows = []; b.stats = null;
   }
-  if (state.tab === 'balance') render();
+  if (state.tab === 'balance' || state.tab === 'ranked') render();
 }
 function finishBalance(docs, keepNames){
   var b = state.bal, pr = prepare(docs);
@@ -1455,6 +1496,57 @@ function vBalance(main){
       el('div', {id:'balStd'}, cards([['STANDARD GAMES', String(std.length)], ['RELIEF ON', String(rl.on)], ['RELIEF OFF', String(rl.off)], ['NO SETTING', String(rl.none)]]
         .concat(['below 0', '0', '1 to 50', '51 or more', 'unknown'].filter(function(k){ return tp[k]; }).map(function(k){ return ['TEAM POWER ' + k.toUpperCase(), String(tp[k])]; }))))]);
   }
+}
+
+/* ===================== RANKED (HQ 0.42, board #250): how ranked games went at each rank ===================== */
+/* Same reading as BALANCE (state.bal: one READ FROM THE CLOUD feeds both tabs). A ranked game is a gameStats s:2 doc with d.lg.type 'ranked' and d.rk = {ranked, r0 (rating before, null for the placement game), r1, pl, ff (forfeit), lv, boost, margin, spd, ot} plus d.g = {pts_for, pts_against, overtime} (Build v5.16 item 6). The rank is the hundreds of r0. Read only. */
+var RK_NAMES = ['COPPER', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'ALL-PRO', 'LEGEND', 'HALL OF FAME'];
+var RK_FEW = 10;
+function rkRows(rows){ return rows.filter(function(g){ return g.s === 2 && g.d && g.d.lg && g.d.lg.type === 'ranked' && isObj(g.d.rk); }); }
+function rkMargin(g){
+  var rk = g.d.rk, gx = isObj(g.d.g) ? g.d.g : {};
+  if (isNum(rk.margin)) return rk.margin;
+  return isNum(gx.pts_for) && isNum(gx.pts_against) ? gx.pts_for - gx.pts_against : null;
+}
+function rkCalc(rows){
+  var rr = rkRows(rows), groups = [], i;
+  for (i = 0; i <= 10; i++) groups.push({label:i === 0 ? 'PLACEMENT (FIRST GAME)' : RK_NAMES[i - 1] + ' ' + (i * 100) + (i === 10 ? '+' : '-' + (i * 100 + 99)), games:[], ff:0, who:{}});
+  var total = {games:rr.length, who:{}, ff:0, pl:0};
+  rr.forEach(function(g){
+    var rk = g.d.rk, pl = rk.pl === true || !isNum(rk.r0), k = pl ? 0 : Math.max(1, Math.min(10, Math.floor(rk.r0 / 100))), G = groups[k];
+    total.who[g.tester] = 1; G.who[g.tester] = 1; if (pl) total.pl++;
+    if (rk.ff === true || rk.ff === 1){ G.ff++; total.ff++; return; }
+    G.games.push({m:rkMargin(g), chg:isNum(rk.r1) ? rk.r1 - (pl ? 200 : rk.r0) : null});
+  });
+  groups.forEach(function(G){
+    var wm = G.games.filter(function(x){ return x.m != null && x.m !== 0; }), ch = G.games.filter(function(x){ return x.chg != null; });
+    G.n = G.games.length; G.players = Object.keys(G.who).length;
+    G.win = wm.length ? 100 * wm.filter(function(x){ return x.m > 0; }).length / wm.length : null;
+    G.mar = wm.length ? wm.reduce(function(a, x){ return a + x.m; }, 0) / wm.length : null;
+    G.chg = ch.length ? ch.reduce(function(a, x){ return a + x.chg; }, 0) / ch.length : null;
+  });
+  total.players = Object.keys(total.who).length;
+  return {groups:groups, total:total};
+}
+function signed(v, d){ return v == null ? '-' : (v >= 0 ? '+' : '') + v.toFixed(d); }
+function vRanked(main){
+  var b = state.bal;
+  add(main, [el('h1', null, 'RANKED'), el('p', {class:'sub'}, 'How ranked games went at each rank, from the games the phones sent (the gameStats collection), so you can see if a rank is too easy or too hard. Look only. It uses the same reading as the BALANCE tab: a read done there shows here too.')]);
+  var loading = b.status === 'loading';
+  add(main, el('div', {class:'row'}, el('button', {type:'button', class:'btn pri', id:'btnRkLive', disabled:loading || !!state.busy, onclick:function(){ loadBalanceLive(); }}, 'READ FROM THE CLOUD')));
+  add(main, el('p', {class:'note', id:'rkCost'}, 'READ FROM THE CLOUD reads every game once (500 at a time, at most ' + BAL_CAP + '): each game counts as one read against the free daily limit. A JSONL file opened on the BALANCE tab works too; a CSV has no ranked games.'));
+  if (b.status === 'idle') return add(main, el('p', {class:'note', id:'rkIdle'}, 'Nothing loaded yet. Press READ FROM THE CLOUD.'));
+  if (loading) return add(main, el('div', {class:'msg warn', id:'rkBusy', role:'status'}, 'Reading the games... ' + b.progress + ' so far.'));
+  if (b.status === 'refused') return add(main, el('div', {class:'msg err', id:'rkRefused', role:'alert'}, 'THE CLOUD DOES NOT SHOW THE GAMES TO THIS ACCOUNT YET. See the BALANCE tab for what that needs.'));
+  if (b.status === 'net' || b.status === 'other') return add(main, el('div', {class:'msg err', id:'rkErr', role:'alert'}, str(b.note, 'The games could not be read.')));
+  var c = rkCalc(b.rows), t = c.total;
+  add(main, [el('div', {id:'rkCards'}, cards([['RANKED GAMES', String(t.games)], ['PLAYERS', String(t.players)], ['PLACEMENT GAMES', String(t.pl)], ['FORFEITS', String(t.ff)]])),
+    el('p', {class:'note', id:'rkNote'}, (b.src === 'cloud' ? 'FROM THE CLOUD' + (b.capped ? ' (STOPPED AT ' + BAL_CAP + ' GAMES: MORE EXIST)' : '') : 'FROM THE FILE ' + str(b.fileName, '').toUpperCase()) + ', ' + when(b.at, false) + '. ONLY PHONES WITH SHARE GAME STATS ON SEND RANKED GAMES. A RANK IS THE HUNDREDS OF THE RATING BEFORE THE GAME. GAMES, WIN % AND AVERAGE MARGIN COUNT FINISHED GAMES ONLY; A FORFEIT (A LOSS BY 20) IS COUNTED IN ITS OWN COLUMN. THE MARGIN IS YOUR POINTS MINUS THE BOT\'S. A RATING CHANGE IS THE RATING AFTER MINUS BEFORE (FOR PLACEMENT: MINUS 200). A ROW WITH FEWER THAN ' + RK_FEW + ' GAMES IS MARKED FEW: TOO SMALL TO TRUST.')]);
+  if (!t.games) return add(main, el('p', {class:'note', id:'rkNone'}, 'NO RANKED GAMES IN WHAT WAS READ. RANKED RESULTS COME FROM PHONES ON V5.16 OR NEWER.'));
+  add(main, table([{h:'RANK', v:function(g){ return g.label; }}, {h:'GAMES', n:true, v:function(g){ return String(g.n); }},
+    {h:'', v:function(g){ return g.n && g.n < RK_FEW ? tag('FEW', 'bk') : ''; }},
+    {h:'WIN %', n:true, v:function(g){ return g.win == null ? '-' : g.win.toFixed(0) + '%'; }}, {h:'AVG MARGIN', n:true, v:function(g){ return signed(g.mar, 1); }},
+    {h:'AVG RATING CHANGE', n:true, hm:true, v:function(g){ return signed(g.chg, 1); }}, {h:'FORFEITS', n:true, v:function(g){ return String(g.ff); }}, {h:'PLAYERS', n:true, hm:true, v:function(g){ return String(g.players); }}], c.groups, {id:'rkTable'}));
 }
 
 /* ===================== LEAGUES AND LOGINS (what this account can see) ===================== */
@@ -1704,7 +1796,7 @@ function renderMenu(){
   nav.appendChild(top);
 }
 /* HQ 0.40: what each tab shows once you are signed in, said in one line on the signed-out card (LIBRARY works without signing in, so it has none) */
-var TAB_WHAT = {reports:'REPORTS: the reports the phones sent, with a digest, errors and downloads.', recs:'RECORDINGS: the play data the phones sent, to download for the Bots chat, and the AUTO DATA setting.', balance:'BALANCE: game-play numbers from finished games, by version, level and format.', leagues:'LEAGUES AND LOGINS: the linked leagues you started and who holds a team in them.', health:'HEALTH: whether the cloud is answering, the daily limits, the rules and the leagues.'};
+var TAB_WHAT = {reports:'REPORTS: the reports the phones sent, with a digest, errors and downloads.', recs:'RECORDINGS: the play data the phones sent, to download for the Bots chat, and the AUTO DATA setting.', balance:'BALANCE: game-play numbers from finished games, by version, level and format.', ranked:'RANKED: how ranked games went at each rank: games, win % and average margin.', leagues:'LEAGUES AND LOGINS: the linked leagues you started and who holds a team in them.', health:'HEALTH: whether the cloud is answering, the daily limits, the rules and the leagues.'};
 function vSignIn(main){
   add(main, [el('h1', null, 'PIXEL PIGSKIN ADMIN'), el('p', {class:'sub'}, 'Reports, game-play balance, leagues and logins, and the health of the cloud. One page, one sign-in.')]);
   add(main, el('div', {class:'hero', id:'adminSignIn'}, [el('h2', null, 'SIGN IN WITH THE OWNER ACCOUNT'),
@@ -1778,7 +1870,7 @@ function render(){
     if (state.busy) main.appendChild(el('div', {class:'msg warn', id:'busyMsg', role:'status'}, state.busy));
     if (state.msg) main.appendChild(el('div', {class:'msg ' + state.msg.kind, role:'alert'}, state.msg.text));
     vHealthView(main);
-    ({reports:vReports, recs:vRecs, balance:vBalance, leagues:vLeagues, health:vHealth})[state.tab](main);
+    ({reports:vReports, recs:vRecs, balance:vBalance, ranked:vRanked, leagues:vLeagues, health:vHealth})[state.tab](main);
   }
   if (LIB_ONLY) document.getElementById('foot').textContent = 'Pixel Pigskin LIBRARY (working copy) v' + ADMIN_VERSION + '. Nothing is sent or saved except the files you save.';
   else document.getElementById('foot').textContent = 'Pixel Pigskin ADMIN v' + ADMIN_VERSION + '. Looks, downloads, and clears only what you confirm. Reads by this page: ' + state.reads + '.';

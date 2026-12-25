@@ -91,6 +91,6 @@ check('MORE adds the last 3, still newest first, no MORE button', m.$$('#recList
 console.log('== look only');
 check('no Firestore write was called by any of it', [w1, w2, w3, w4, w5].every((w) => w.writes === 0 && !w.badWrites && w.cfgSets.length === 0));
 const src = fs.readFileSync(new URL('../hqsrc/admin.js', import.meta.url), 'utf8');
-check('no write function names (setDoc only for config/recs, tested in v034) and no innerHTML in admin.js', !/\b(addDoc|updateDoc|deleteDoc|writeBatch|runTransaction)\b/.test(src) && !/innerHTML/.test(src));
+check('no write function names (setDoc only for config/recs, tested in v034) and no innerHTML in admin.js', !/\b(addDoc|updateDoc|writeBatch|runTransaction)\b/.test(src) && !/innerHTML/.test(src));
 check('the only storage keys written are the sign-in mark and the downloaded ids', p.log.storage.every((x) => x[1] === 'pp-admin-keep' || x[1] === 'pp-admin-recdl'), JSON.stringify(p.log.storage));
 process.exit(summary('hq-v033-recs') ? 0 : 1);

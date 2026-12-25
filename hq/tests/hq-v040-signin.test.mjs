@@ -11,7 +11,7 @@ const w = makeWorld('uidAdminAAAA1');
 const p = openPage(w.sdk({ google: { uid: 'uidAdminAAAA1', email: 'micahbennett@gmail.com' }, restored: false }), { html, url: 'https://chipperbaily.github.io/pixel-pigskin/pigskin-admin.html', storage: {} });
 for (let i = 0; i < 100 && !p.$('#adminSignIn'); i++) await sleep(10);
 const card = () => ((p.$('#adminSignIn') || {}).textContent || '');
-const WHAT = { reports: 'REPORTS:', recs: 'RECORDINGS:', balance: 'BALANCE:', leagues: 'LEAGUES AND LOGINS:', health: 'HEALTH:' };
+const WHAT = { reports: 'REPORTS:', recs: 'RECORDINGS:', balance: 'BALANCE:', ranked: 'RANKED:', leagues: 'LEAGUES AND LOGINS:', health: 'HEALTH:' };
 check('signed out: the sign-in card shows', !!p.$('#adminSignIn') && !!p.$('#btnAdminGoogle'));
 check('it says what the page does now', /Reads reports and stats\. Deletes only items you have downloaded, after you confirm\./.test(card()), card());
 check('no "look only" and no "never changes, deletes" anywhere on the signed-out page', !/look only|never changes|only reads/i.test(p.text()), p.text().slice(0, 300));
@@ -22,7 +22,7 @@ for (const [tab, label] of Object.entries(WHAT)) {
   seen.add((p.$('#signInWhat') || {}).textContent);
   check('tab ' + tab + ': one line says what it shows after sign-in', !!p.$('#adminSignIn') && !!p.$('#signInWhat') && p.$('#signInWhat').textContent.indexOf('AFTER YOU SIGN IN, THIS TAB SHOWS ' + label) === 0, (p.$('#signInWhat') || {}).textContent);
 }
-check('the five lines are different from each other', seen.size === 5, String(seen.size));
+check('the six lines are different from each other', seen.size === 6, String(seen.size));
 await p.click('[data-sec="library"]', false); await sleep(40);
 check('LIBRARY works without signing in: no sign-in card, no "after you sign in" line', !p.$('#adminSignIn') && !p.$('#signInWhat'));
 check('nothing was read or written signed out', w.reads === 0 && w.writes === 0 && !(w.deletes || []).length);

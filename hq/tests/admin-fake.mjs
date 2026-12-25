@@ -24,7 +24,7 @@ export function makeWorld(owner) {
     const signed = () => !!cur && !cur.isAnonymous;
     const X = {
       getFirestore(app) { return { app }; }, setLogLevel() {}, connectFirestoreEmulator() {},
-      doc(db, path) { return { path, id: path.split('/').pop() }; },
+      doc(db, ...segs) { const path = segs.join('/'); return { path, id: path.split('/').pop() }; },
       collection(db, path) { return { path, collection: true }; },
       where(field, op, value) { return { __where: true, field, op, value }; },
       orderBy(f, dir) { return { __order: true, field: f && f.__docId ? '__id' : f, dir: dir || 'asc' }; },
@@ -78,7 +78,14 @@ export function makeWorld(owner) {
       for (const [k, a] of Object.entries(spec)) out[k] = a.__agg === 'count' ? docs.length : docs.reduce((t, d) => t + (typeof d[a.f] === 'number' ? d[a.f] : 0), 0);
       return { data: () => out };
     };
-    for (const k of ['updateDoc', 'deleteDoc', 'addDoc', 'writeBatch', 'runTransaction']) X[k] = () => { w.writes++; throw new Error('WRITE ATTEMPTED: ' + k); };
+    /* deleteDoc (0.39): allowed only for the signed-in admin on adminReports/{id} and gameRecs/{id}, and only when w.adminDelete is not false (set it false to test the rules refusing). Counted in w.deletes, never in w.writes. */
+    X.deleteDoc = async (ref) => {
+      w.calls.push(['deleteDoc', ref.path]);
+      const okPath = /^(adminReports|gameRecs)\/[^/]+$/.test(ref.path);
+      if (!okPath || !signed() || cur.email !== 'micahbennett@gmail.com' || w.adminDelete === false) { w.badDeletes = (w.badDeletes || 0) + 1; throw DENY(); }
+      w.deletes = w.deletes || []; w.deletes.push(ref.path); w.docs.delete(ref.path);
+    };
+    for (const k of ['updateDoc', 'addDoc', 'writeBatch', 'runTransaction']) X[k] = () => { w.writes++; throw new Error('WRITE ATTEMPTED: ' + k); };
     return { A, F, X, currentUser: user };
   };
   return w;
