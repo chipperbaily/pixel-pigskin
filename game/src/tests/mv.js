@@ -14,7 +14,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   ok(true,name+': (v2.53: HELP tab text checks moved to v253.js)');
   // v2.49: the five cards (PASS, RUN, KICK, 4TH DOWN, DEFENSE) open the HELP page; the in-game panel is opened with helpOpen
   await p.evaluate(()=>window.__pp.hmOpen('help'));await p.waitForTimeout(150);
-  ok(await p.evaluate(()=>JSON.stringify([...document.querySelectorAll('#mbody .hpc h4')].map(h=>h.textContent)))===JSON.stringify(['PASS','RUN','KICK','4TH DOWN','DEFENSE','TAP THE GAP','CHECK','MOTION','CALL YOUR DEFENSE']),name+': HOW TO PLAY shows the five cards');
+  ok(await p.evaluate(()=>JSON.stringify([...document.querySelectorAll('#mbody .hpc h4')].map(h=>h.textContent)))===JSON.stringify(['PASS','RUN','KICK','4TH DOWN','DEFENSE','TAP THE GAP','CHECK','MOTION','CALL YOUR DEFENSE',...(name==='desktop'?['KEYBOARD','MOUSE']:['SNAP','THROW','MOVE AND RUN','CHOICES']),'CONTROLLER','KICKS']),name+': HOW TO PLAY shows the nine cards and NEW\'s own (v5.68, #413)');
   const gs0=await p.evaluate(()=>JSON.stringify([window.__pp.G()&&window.__pp.G().mode,window.__pp.rdIdx().length,Object.keys(localStorage).sort()]));
   await p.evaluate(()=>window.__pp.helpOpen(true));await p.waitForTimeout(100);
   ok(await p.evaluate(()=>document.getElementById('hp').classList.contains('on')),name+': CONTROLS opens the in-game help');   /* v3.95: the panel no longer lists QUICK THROW (the controls text moved to HOW TO PLAY) */

@@ -37,10 +37,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   ok(m.cleared,T+'resetSprites() empties the figure bitmaps');
   ok(m.fp>22*40,T+'the figure layer has paint ('+m.fp+' pixels)');
   ok(m.mir<.02,T+'facing left is the facing-right bitmap mirrored (difference '+(m.mir*100).toFixed(2)+'%)');
-  /* banner: top layer paints over the figures */
-  const bn=await p.evaluate(()=>{const pp=window.__pp,G=pp.G();G.mode='banner';G.bn={t:'TEST',sub:'',left:9,pre:0,col:'#fff'};pp.render();const t=document.getElementById('ctp'),f=document.getElementById('cfg'),g=t.getContext('2d');
-   const y=Math.round(190+8-0)+0,d=g.getImageData(40,150+8,10,10).data;let a=0;for(let i=3;i<d.length;i+=4)a+=d[i];G.bn=null;G.mode='presnap';pp.render();return{a:a/(d.length/4)}});
-  ok(bn.a>150,T+'a banner is drawn on the top layer, above the figures (average alpha '+bn.a.toFixed(0)+')');
+  /* v5.70 (#413): a play's result is the one DOM box, above every canvas; a title strip (tc) is still painted on the top layer */
+  const bn=await p.evaluate(async()=>{const pp=window.__pp,G=pp.G();G.mode='banner';G.bn={t:'TEST',sub:'',left:9,pre:0,col:'#fff'};pp.render();const e=document.getElementById('n3bn'),z=x=>+getComputedStyle(x).zIndex||0,r={on:!!e&&!e.hidden&&e.offsetWidth>0&&/TEST/.test(e.textContent),z:e?[z(e),z(document.getElementById('ctp')),z(document.getElementById('cfg'))]:[],pe:e&&getComputedStyle(e).pointerEvents};G.bn=null;G.mode='presnap';pp.render();r.off=!e||e.hidden;return r});
+  ok(bn.on&&bn.off&&bn.z[0]>bn.z[1]&&bn.z[0]>bn.z[2]&&bn.pe==='none',T+'a result shows in its box above the figures, takes no taps, and goes away '+JSON.stringify(bn));
   /* taps */
   const geo=await p.evaluate(()=>{const pp=window.__pp,G=pp.G(),c=document.getElementById('c'),r=c.getBoundingClientRect(),k=r.width/c.width,flip=pp.S().flip!==false,cam=pp.cam().x;
    const X=x=>flip?c.width-(x-cam)*12:(x-cam)*12,Y=y=>58+y*258/40,HR=c.height-258;

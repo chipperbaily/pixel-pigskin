@@ -15,11 +15,11 @@ async function page(b,o){o=o||{};const ctx=await b.newContext({viewport:{width:8
  await q.evaluate(()=>{window.__pp.openMenu();window.__pp.hmTab('help')});await q.waitForTimeout(300);
  let r=await q.evaluate(()=>({tips:[...document.querySelectorAll('#menu button')].filter(x=>/^TIPS$/i.test(x.textContent.trim())).length,dtp:document.querySelectorAll('[data-tp]').length,tp:!!document.getElementById('tp'),fn:typeof window.__pp.tpOpen,cards:[...document.querySelectorAll('#menu .hpc h4')].map(x=>x.textContent)}));
  ok(r.tips===0&&r.dtp===0&&!r.tp&&r.fn==='undefined','1 HOW TO PLAY tab: no TIPS button, no #tp, no tpOpen ('+JSON.stringify(r)+')');
- ok(r.cards.join()==='PASS,RUN,KICK,4TH DOWN,DEFENSE,TAP THE GAP,CHECK,MOTION,CALL YOUR DEFENSE','1 HOW TO PLAY keeps its five cards ('+r.cards+')');
+ ok(r.cards.join()==='PASS,RUN,KICK,4TH DOWN,DEFENSE,TAP THE GAP,CHECK,MOTION,CALL YOUR DEFENSE,SNAP,THROW,MOVE AND RUN,CHOICES,CONTROLLER,KICKS','1 HOW TO PLAY has its nine cards and NEW\'s six ('+r.cards+')');
  await q.evaluate(()=>{window.__pp.lgNew(window.__pp.lgMake('NOTIP','NFL'),3);window.__pp.startGame()});await q.waitForTimeout(300);
  await q.evaluate(()=>window.__pp.helpOpen(true));await q.waitForTimeout(150);
  r=await q.evaluate(()=>({tips:[...document.querySelectorAll('#hp button')].filter(x=>/^TIPS$/i.test(x.textContent.trim())).length,dtp:document.querySelectorAll('[data-tp]').length,tp:!!document.getElementById('tp'),cards:document.querySelectorAll('#hp .hpc').length}));
- ok(r.tips===0&&r.dtp===0&&!r.tp&&r.cards===9,'1 in-game HOW TO PLAY: no TIPS, five cards ('+JSON.stringify(r)+')');
+ ok(r.tips===0&&r.dtp===0&&!r.tp&&r.cards===15,'1 in-game HOW TO PLAY: no TIPS, all 15 cards ('+JSON.stringify(r)+')');
  await q.close();
  /* 2: v2.53: the title screen is HOME (six destinations, QUICK GAME is gone, the pulse is on EXHIBITION and a tap opens it); v253.js covers it. Here: only that QUICK GAME no longer exists. */
  q=await page(b,{title:true,init:"localStorage.setItem('pixelPigskin.tut','1')"});   /* v5.25 (#281): past the tutorial (a brand-new player gets PLAY NOW) */
