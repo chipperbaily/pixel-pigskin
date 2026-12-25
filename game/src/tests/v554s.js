@@ -33,7 +33,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const pk=await p.evaluate(()=>{const q=__pp.PEN.p,su=q&&q.setup;return su&&su.moment?su.moment.pocket:'(no setup)'});ok(pk==='NFL','POCKET NFL reaches the pack\'s play setup (moment.pocket '+pk+')');
  /* 3. the reverse: CAMERA on the field, then MENU > SETTINGS > NEW shows it */
  ok(await tapEl('#n3cam'),'tap the field\'s CAMERA');await sleep(300);ok(await tapEl('#bMenu'),'MENU');await sleep(300);ok(await tapEl('[data-pz="set"]'),'MENU > SETTINGS');await sleep(500);
- const ig=await p.evaluate(()=>({beh:!!document.querySelector('#pzs .n3sg [data-n3cs="behind"].sel'),txt:((document.querySelector('#pzs .n3sg')||{}).textContent||'').replace(/\s+/g,' ').slice(0,80)}));
- ok(ig.beh,'MENU > SETTINGS > NEW shows CAMERA: BEHIND after the field\'s tap '+JSON.stringify(ig));
+ const ig=await p.evaluate(()=>({beh:!!document.querySelector('#pzs .n3sg [data-n3cs="classic"].sel'),txt:((document.querySelector('#pzs .n3sg')||{}).textContent||'').replace(/\s+/g,' ').slice(0,80)}));
+ ok(ig.beh,'MENU > SETTINGS > NEW shows CAMERA: CLASSIC after the field\'s tap from SIDE (v5.62: BEHIND > SIDE > CLASSIC) '+JSON.stringify(ig));
  ok(errs.length===0,'no page errors '+errs.slice(0,3).join(' | '));
  await b.close();srv.close();console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});
