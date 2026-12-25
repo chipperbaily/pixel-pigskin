@@ -85,7 +85,7 @@ function n3Teams(){const me=myC()||COLORS[0],oc=G.oc||(G.opp&&G.opp.col)||COLORS
  return{off:{nm:String(nm||'HOME').toUpperCase(),lk:{c:me.c,d:me.d}},def:{nm:String(G.opp&&G.opp.name||'THEM').toUpperCase(),lk:{c:oc.c,d:oc.d}}}}
 /* a NEW game started: make the view (its own canvas each game), get the players ready behind the loading box */
 function n3Begin(){n3Drop();N3.g=G;N3.ready=false;n3Els();N3.cam=n3SetCam();N3.flip=n3SetFlip();
- let v;try{v=window.PPNEW.view(N3.cv,N3.ov,{teams:n3Teams(),quality:n3Qual(),shadows:n3Qual()==='HIGH',flip:!!N3.flip,cam:N3.cam})}catch(e){n3Broken(e);return}N3.v=v;
+ let v;try{v=window.PPNEW.view(N3.cv,N3.ov,{teams:n3Teams(),quality:n3Qual(),shadows:n3Qual()==='HIGH',flip:n3VFlip(),cam:N3.cam})}catch(e){n3Broken(e);return}N3.v=v;
  if(!N3.inp)try{N3.inp=window.PPNEW.input()}catch(e){N3.inp=null}
  N3.T=null;try{if(window.PPNEW.touch)N3.T=window.PPNEW.touch({view:v,canvas:N3.ov})}catch(e){N3.T=null}   /* v5.56 (#384): the pack's touch controls (pack 13+) */
  n3LdShow('Getting the players ready...',0);const g=G;
@@ -99,7 +99,10 @@ function n3Vis(on){try{const ap=document.getElementById('app');if(ap&&ap.classLi
 const N3_CAMS=['behind','side','classic'],N3_CAMN={behind:'BEHIND',side:'SIDE',classic:'CLASSIC'};   /* v5.62 (#420): CLASSIC = CLASSIC's own field from above (the pack's view.camera('classic'), L3D 1.42+) */
 const n3SetCam=()=>{try{const v=setGet('n3cam');return N3_CAMS.includes(v)?v:'behind'}catch(e){return'behind'}},n3SetFlip=()=>{try{return!!setGet('n3flip')}catch(e){return false}};
 const n3Qual=()=>{let v='';try{v=setGet('n3qual')}catch(e){}return v==='LOW'||v==='HIGH'?v:(n3Touch()?'LOW':'HIGH')};
-function n3Cam(to){N3.cam=N3_CAMS.includes(to)?to:N3_CAMS[(N3_CAMS.indexOf(N3.cam)+1)%N3_CAMS.length];   /* the chip steps BEHIND > SIDE > CLASSIC */try{setSet('n3cam',N3.cam)}catch(e){}try{if(N3.v)N3.v.camera(N3.cam)}catch(e){}n3Vis(!!(N3.cv&&!N3.cv.hidden))}
+/* v5.63 (#423, owner 'yes'): CAMERA CLASSIC follows CLASSIC's direction (FLIP: your offense goes the way it does in a CLASSIC game, right to left by default);
+   FLIP FIELD still turns it round from there. SIDE and BEHIND: FLIP FIELD alone, as before. */
+const n3VFlip=()=>{try{return N3.cam==='classic'?(!!FLIP)!==(!!N3.flip):!!N3.flip}catch(e){return !!N3.flip}};
+function n3Cam(to){N3.cam=N3_CAMS.includes(to)?to:N3_CAMS[(N3_CAMS.indexOf(N3.cam)+1)%N3_CAMS.length];   /* the chip steps BEHIND > SIDE > CLASSIC */try{setSet('n3cam',N3.cam)}catch(e){}try{if(N3.v)N3.v.camera(N3.cam)}catch(e){}try{if(N3.v&&typeof N3.v.flip==='function')N3.v.flip(n3VFlip())}catch(e){}n3Vis(!!(N3.cv&&!N3.cv.hidden))}
 /* the first NEW game: one card with the controls */
 function n3Card(){try{if(localStorage.getItem(N3.cardKey))return;localStorage.setItem(N3.cardKey,'1')}catch(e){return}let e=$('n3card');if(e)e.remove();e=document.createElement('div');e.id='n3card';e.setAttribute('role','dialog');e.setAttribute('aria-label',N3.label+' controls');
  e.innerHTML=n3Touch()?`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3><p><b>Snap:</b> tap SNAP at the bottom right (or drag back from the QB and let go, as in CLASSIC; a run: tap RUN).</p>
@@ -217,7 +220,7 @@ addEventListener('pointerup',e=>{const P=N3.padP;if(!P||e.pointerId!==P.id)retur
 /* v5.51 (#369): the SNAP button (before the snap, touch), the THROWS chip under CAMERA (touch, not during a play) and the result box, each frame */
 /* FLIP FIELD: the pack's view takes flip when it is made, so a flip makes the view again (the models are already loaded: about a second, behind the loading box); saved on this device */
 function n3Flip(to){if(N3.busyFlip||(G&&G.mode==='live'&&N3.v))return;N3.flip=typeof to==='boolean'?to:!N3.flip;try{setSet('n3flip',N3.flip?1:0)}catch(e){}if(!N3.v||!n3Game())return;
- if(typeof N3.v.flip==='function'){try{N3.v.flip(N3.flip);return}catch(e){}}   /* view L3D 1.38+: v.flip() */
+ if(typeof N3.v.flip==='function'){try{N3.v.flip(n3VFlip());return}catch(e){}}   /* view L3D 1.38+: v.flip() */
  N3.busyFlip=1;try{n3Begin()}finally{N3.busyFlip=0}}
 /* SETTINGS > NEW rows (the same settings as the field's buttons) */
 /* v5.56 (#381): POCKET (EASY / NORMAL / NFL; NORMAL = by level) for the pack's setup.moment.pocket (pack 12+); penew.js (Gameplay's) reads n3Pocket() */

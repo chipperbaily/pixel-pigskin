@@ -35,8 +35,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   ok(g0.cam==='classic'&&lab&&/CAMERA: CLASSIC/.test(lab.tx),T+'the CAMERA chip steps to CLASSIC ('+steps.join(' > ')+', chip "'+(lab&&lab.tx)+'")');
   ok(await p.evaluate(()=>localStorage.getItem('pixelPigskin.n3Cam'))==='classic',T+'the choice is saved (SETTINGS > NEW: CAMERA shows it too)');
   await sleep(1200);await p.screenshot({path:'/tmp/v562-new-classic-'+w+'.png'});
-  const f0=g0.flip,fl=await at('#n3flip');let fl1=null,fl2=null;if(fl){await tap(fl.x,fl.y);await sleep(600);fl1=(await G()).flip;await tap(fl.x,fl.y);await sleep(600);fl2=(await G()).flip}
+  const dir=()=>p.evaluate(()=>{const N=__pp.N3,st=N.st;if(!st)return null;const q=st.players.find(x=>x.pos==='QB'&&x.side==='off');const a=N.v.project(q.x,q.y,0),b=N.v.project(q.x+10,q.y,0);return a&&b?{left:b.x<a.x,classicLeft:!!__pp.FLIPG()}:null});
+  const d0=await dir();ok(!!d0&&d0.left===d0.classicLeft,T+'CAMERA CLASSIC: your offense goes the way it does in CLASSIC ('+(d0&&d0.left?'right to left':'left to right')+', CLASSIC '+(d0&&d0.classicLeft?'right to left':'left to right')+')');
+  const f0=g0.flip,fl=await at('#n3flip');let fl1=null,fl2=null;if(fl){await tap(fl.x,fl.y);await sleep(600);fl1=(await G()).flip;globalThis.__d1=await dir();await tap(fl.x,fl.y);await sleep(600);fl2=(await G()).flip}
   ok(!!fl&&fl1===!f0&&fl2===f0,T+'FLIP FIELD shows in CLASSIC, a tap flips the field and a tap flips it back');
+  {const d1=globalThis.__d1;ok(!!d1&&d0&&d1.left===!d0.left,T+'FLIP FIELD turns CLASSIC round from there')}
   let plays=0,pull=0,tagT=0,held=0,next=0;
   for(let n=0;n<4;n++){let g=await G();for(let i=0;i<80&&!(g.m==='presnap'&&g.poss==='me');i++){await sleep(150);g=await G()}if(g.m!=='presnap'||g.poss!=='me')break;
    await sleep(500);if(!(await tapEl('#n3snap')))break;let live=false;for(let i=0;i<40;i++){g=await G();if(g.m==='live'){live=true;break}await sleep(100)}if(!live)break;

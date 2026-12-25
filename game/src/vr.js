@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.63',['NEW: the CLASSIC camera shows your offense going the same way as in a CLASSIC game.']],
   ['5.62',['NEW: a CLASSIC camera, the field from above like the CLASSIC game. Tap CAMERA on the field, or pick it in SETTINGS > NEW.']],
   ['5.61',['Fixed: tapping TIMEOUT more than once no longer uses more than one timeout.']],
   ['5.60',['NEW: the result of a play stays up until you tap. One tap goes straight to the next play.']],
