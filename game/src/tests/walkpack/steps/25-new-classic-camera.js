@@ -5,6 +5,6 @@ for(let i=0;i<600;i++){const k=document.querySelector('[data-n3c="ok"]');if(k)k.
 const chip=document.getElementById('n3cam'),seen=[];for(let i=0;i<3&&chip;i++){seen.push(pp.N3.cam);if(pp.N3.cam==='classic')break;chip.click();await W(300)}seen.push(pp.N3.cam);
 ok(pp.N3.cam==='classic'&&/CAMERA: CLASSIC/.test(chip?chip.textContent:''),'NEW: the CAMERA chip steps to CLASSIC ('+seen.join(' > ')+')');
 const fl=document.getElementById('n3flip');ok(!!fl&&!fl.hidden,'NEW CLASSIC: FLIP FIELD shows on the field');
-pp.pzOpen();await W(300);const s=document.querySelector('[data-pz="set"]');if(s){s.click();await W(500)}const cb=document.querySelector('#pzs .n3sg [data-n3cs="classic"]');ok(!!cb&&cb.classList.contains('sel'),'SETTINGS > NEW: CAMERA has CLASSIC, selected');
+pp.pzOpen();await W(300);const s=document.querySelector('[data-pz="set"]');if(s){s.click();await W(500);const t=document.querySelector('[data-pzt="new"]');if(t){t.click();await W(300)}}const cb=document.querySelector('#pzs [data-n3cs="classic"]');ok(!!cb&&cb.classList.contains('sel'),'SETTINGS > NEW: CAMERA has CLASSIC, selected');
 pp.pzClose();await W(200);pp.snap('pass');let done=false;for(let i=0;i<400;i++){const g=pp.G();if(g&&g.mode==='banner'){done=true;break}await W(50)}ok(done,'NEW CLASSIC: a play runs to its result');
 document.querySelector('[data-n3cs="behind"]')?document.querySelector('[data-n3cs="behind"]').click():pp.setSet('n3cam','behind');await W(200)}

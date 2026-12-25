@@ -16,7 +16,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  ok(h&&/RANKED/i.test(h.t)&&/PLACEMENT/i.test(h.t),'HOME has the RANKED button with PLACEMENT ('+(h&&h.t)+')');
  ok(h&&h.on&&/PLACEMENT GAME/i.test(h.txt)&&h.btn,'the RANKED screen opens with PLACEMENT GAME');
  /* 3: a placement game's settings */
- await p.evaluate(()=>{window.__RKFIRST='me';document.querySelector('#rk [data-rk="play"]').click();window.__RKFIRST=null});   /* v5.28 (#299): pin the coin toss to YOU RECEIVE for this check (the resume step plays from the player's first snap) */await W(400);
+ await p.evaluate(()=>{window.__RKFIRST='me';document.querySelector('#rk [data-rk="play"]').click();document.querySelector('#rku .rkgo').click();window.__RKFIRST=null});   /* v5.28 (#299): pin the coin toss to YOU RECEIVE for this check (the resume step plays from the player's first snap) */await W(400);
  const g=await p.evaluate(()=>{const pp=window.__pp,G=pp.G(),S=pp.S();return G&&{rk:G.rk,q:G.qLen,r:S.r,opp:[G.opp.off,G.opp.def],sp:pp.gameSpeed(),dk:pp.DKnow(),dc:pp.dcIsOnNow(),label:G.label,saved:!!localStorage.getItem('pixelPigskin.rkS'),rkOff:!document.getElementById('rk').classList.contains('on')}});
  ok(g&&g.rk&&g.rk.r===200&&g.rk.pl===1&&g.q===90&&g.label==='RANKED','placement game: rating 200, 90 s quarters, RANKED ('+JSON.stringify(g&&{rk:g.rk,q:g.q})+')');
  ok(g&&Object.values(g.r).every(v=>v===5)&&g.opp[0]===5&&g.opp[1]===5,'both teams flat 5 ('+JSON.stringify(g&&{r:g.r,opp:g.opp})+')');

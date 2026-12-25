@@ -18,9 +18,10 @@ const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/h
    const lk=[...document.querySelectorAll('#rt [data-rtl]')];o.locked=lk.filter(e=>e.classList.contains('rtlkd')).map(e=>+e.dataset.rtl);
    lk[11].click();await Wt(30);o.lgAfterLocked=pp.rtGet().lg;lk[6].click();await Wt(30);o.lgBolt=pp.rtGet().lg;
    /* uniform: stripes open at GOLD, gold trim locked */
-   q('#rt [data-rtt="uni"]').click();await Wt(30);q('#rt [data-rtx="st"]').click();await Wt(30);q('#rt [data-rtx="gt"]').click();await Wt(30);o.st=pp.rtGet().st;o.gt=pp.rtGet().gt;
+   q('#rt [data-rtt="xt"]').click();await Wt(30);q('#rt [data-rtx="st"]').click();await Wt(30);q('#rt [data-rtx="gt"]').click();await Wt(30);o.st=pp.rtGet().st;o.gt=pp.rtGet().gt;
    /* colours */
-   q('#rt [data-rtt="col"]').click();await Wt(30);q('#rt [data-rtc="c#163a8c"]').click();await Wt(30);q('#rt [data-rtc="d#ffc324"]').click();await Wt(30);o.col=[pp.rtGet().c,pp.rtGet().d];
+   q('#rt [data-rt="cz"]').click();await Wt(400);   /* v5.66 (#409): LOOK's editor */
+   for(const[k,v]of[['c','#163a8c'],['d','#ffc324']]){q('#mbody [data-csw="'+k+'"]').click();await Wt(200);q('[data-shc="'+v+'"]').click();await Wt(100);q('#czsh [data-shx="1"]').click();await Wt(200)}q('[data-ret]').click();await Wt(300);o.col=[pp.rtGet().c,pp.rtGet().d];
    /* field: MONOGRAM locked at GOLD; STAR open */
    q('#rt [data-rtt="fld"]').click();await Wt(30);q('#rt [data-rtm="2"]').click();await Wt(30);o.midLocked=pp.rtGet().mid;q('#rt [data-rtm="0"]').click();await Wt(30);o.mid=pp.rtGet().mid;
    o.fitRt=document.getElementById('rt').scrollHeight<=document.getElementById('rt').clientHeight+1;

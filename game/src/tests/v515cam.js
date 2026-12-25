@@ -13,7 +13,8 @@ const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/h
   o.ranks=h.querySelectorAll('.rkhr').length;o.me=[...h.querySelectorAll('.rkhme')].map(e=>e.textContent);o.tbl=h.querySelectorAll('.rkhx tbody tr').length;
   o.d500=[...h.querySelectorAll('.rkhx tbody tr')][1].textContent;o.exp=[pp.rkDelta(500,20,0),pp.rkDelta(500,0,20)];
   document.querySelector('#rkh [data-rk="howx"]').click();
-  document.querySelector('#rk [data-rk="play"]').click();
+  document.querySelector('#rk [data-rk="play"]').click();document.querySelector('#rku .rkgo').click();   /* v5.66 (#409): the two-team page's KICK OFF */
+  
   for(let i=0;i<300;i++){const G=pp.G();if(G&&G.mode==='presnap'&&G.poss==='me'&&!(pp.BEAT&&pp.BEAT.on))break;if(G&&G.mode==='kickoff')pp.kickDeep();if(G&&G.bn)G.bn.left=0;if(pp.BEAT)pp.BEAT.on=null;await W(50)}
   o.rk=!!pp.G().rk;o.sideDefault=!pp.bqOn();const db=document.getElementById('dbox');o.boxBefore=!!db&&!db.hidden;
   pp.openSet();await W(300);const db2=document.getElementById('dbox');o.boxUnder=!db2||db2.hidden;

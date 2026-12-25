@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.66',['RANKED: before the kickoff you see both teams. Tap one to pick its uniform or change its colors with the full color picker. Turn on AUTO-PICK to skip this.','MY RANKED TEAM: colors and uniforms open the same editor a league team uses, and the logo has its own color.']],
   ['5.65',['NEW: after the whistle the players walk back and line up for the next play. Call a different play and they shift to it. A tap puts everyone straight on his spot.','NEW: the computer now answers you if you keep calling ROLL SMASH and 7 other plays it used to ignore.','NEW: the open CHECK row no longer covers the QB and SNAP.']],
   ['5.64',['NEW: pick a LOOK in SETTINGS > NEW or QUICK PLAY > MORE. SPRITES draws the players like the CLASSIC game, with a smaller download.','NEW: THROWS: AUTO is now called BY CAMERA, and the button on the field always shows which throw control you have.']],
   ['5.63',['NEW: the CLASSIC camera shows your offense going the same way as in a CLASSIC game.']],

@@ -151,6 +151,7 @@ function hmQuickApply(on){
 /* ----- tab 3: customize (draft league or any saved league) ----- */
 function czTarget(){
  const src=HOME.cz.src;
+ if(src==='rk'){if(HOME.ret==='rku'||HOME.ret==='rt')return{L:rkuL(),obj:null};HOME.cz={src:'draft',team:0};return{L:hmCzDraft(),obj:null}}   /* v5.66 (#409): my ranked team and the rival (rku.js) */
  if(src==='draft')return{L:hmCzDraft(),obj:null};
  let obj=S&&S.id===src?S:loadSlot(src);
  if(!obj||!obj.lg||(obj.lnk&&!obj.lnk.l2)){HOME.cz.src='draft';return{L:hmCzDraft(),obj:null}}
@@ -158,7 +159,7 @@ function czTarget(){
  return{L:obj.lg,obj}}
 /* the draft the LOOK screen edits; a custom shape that cannot work falls back to the NFL league */
 function hmCzDraft(){let L=hmDraft();if(!L){HOME.lk='NFL';L=hmDraft()}return L}
-function czSave(o){const T=o?null:czTarget(),obj=o||T.obj;if(!obj){const D=T&&T.L;if(D&&D._std)stdLookBack(D._std,D);return}   /* v2.42: names, colors and uniforms of a Standard league go back into its record */   /* v1.66: save the object that was edited (re-reading the slot here threw away edits to a league that is not the active one) */
+function czSave(o){const T=o?null:czTarget(),obj=o||T.obj;if(!obj){const D=T&&T.L;if(D&&D._rk){rkuSave(D);return}if(D&&D._std)stdLookBack(D._std,D);return}   /* v2.42: names, colors and uniforms of a Standard league go back into its record */   /* v1.66: save the object that was edited (re-reading the slot here threw away edits to a league that is not the active one) */
  const keep=S;S=obj;
  const me=obj.lg.teams[obj.lg.me];
  if(obj.lnk){   /* v2.98: a linked league: only MY team's look goes into the record (the league name and every other team are the commissioner's), and it is marked to go up to my team document (lnPushMine) before the next pull */
@@ -220,22 +221,22 @@ let CZSH=null,CZRO=null; /* CZSH = the open sheet: {t:'team'|'league'|'color', p
 const czGet=(t,p)=>{const wd=czWd(t);if(p==='c'||p==='d')return t.col[p];if(p==='e')return wd.third||t.col.c;if(p[0]==='g')return wd[p.slice(2)];const cat=HOME.cz.cat||'helmet',v=czEd(t,cat)[p.slice(2)];return v||(p==='w:sleeve'?czEd(t,'jersey').main:v)};
 const czSame=(t,p)=>p==='w:sleeve'&&!czEd(t,'jersey').sleeve;
 const czSwBtn=(t,p,l)=>{const v=czGet(t,p),tx=czSame(t,p)?'SAME AS JERSEY':v.toUpperCase();return`<button class="czsw" data-csw="${p}" aria-haspopup="dialog" aria-label="${l} color ${tx}. Change it"><i style="background:${v}"></i><span>${l}${czSame(t,p)?`<b>${tx}</b>`:devOn()?`<b>${tx}</b>`:''}</span></button>`};   /* v3.57: the hex code only with the developer switch (and in the color picker) */
-const czSub=(L,t)=>hmEsc(L.conf[t.conf]||'')+(lgCfg(L).dv>1?' '+hmEsc(L.div[t.div]||''):'');
+const czSub=(L,t)=>L._rk?(t._rt?'YOUR RANKED TEAM':'THE RIVAL'):hmEsc(L.conf[t.conf]||'')+(lgCfg(L).dv>1?' '+hmEsc(L.div[t.div]||''):'');
 function czLgLabel(){if(HOME.cz.src==='draft')return'NEW LEAGUE (NOT STARTED)';const e=rdIdx().find(x=>x.id===HOME.cz.src);return e?e.name:czTarget().L.name}
 /* v2.38: the warning under the colors (never a block) and the preview rows: one row of the four players (QB, WR, OL, RB) for HOME, AWAY, WHITE (if there is one) and each uniform of your own */
 function czColWarn(t){const r=cRat(t.col.c,t.col.d);if(r>=3)return'';
  const hw=czUnis(czWd(t)).some(u=>u.n==='WHITE'),tx=r<1.6?'These colors are very close. HOME and AWAY will look alike'+(hw?'; the WHITE uniform helps.':'.'):sc('THE COLORS ARE CLOSE: STRIPES WILL BE FAINT.');   /* v2.52: a plain string under 1.6:1, so HOME, AWAY and WHITE keep their capitals */
  return`<p class="czp czwr"><b class="czwi" aria-hidden="true">!</b><span>${tx}</span></p>`}
 function czRowsHtml(t){return czUnis(czWd(t)).map(u=>`<div class="czur"><b>${hmEsc(u.n)}${u.own?' (YOURS)':''}</b><canvas class="czrc" data-czr="${u.i}" role="img" aria-label="${hmEsc(u.n)} uniform preview, four players"></canvas></div>`).join('')}
-function czRowsPaint(t){document.querySelectorAll('#mbody canvas[data-czr]').forEach(c=>{try{czPaintRow(c,czUniK(t,+c.dataset.czr))}catch(e){}})}
+function czRowsPaint(t){document.querySelectorAll('#mbody canvas[data-czr]').forEach(c=>{try{czPaintRow(c,rkuU(t,czUniK(t,+c.dataset.czr)))}catch(e){}})}
 function czRowsSync(){const{L}=czTarget(),t=L.teams[clamp(HOME.cz.team,0,L.teams.length-1)],r=$('czrows');
  if(r){r.innerHTML=czRowsHtml(t);czRowsPaint(t)}const w=$('czcw');if(w)w.innerHTML=czColWarn(t)}
 function hmCustom(){
  const{L,obj}=czTarget(),T=L.teams,ti=clamp(HOME.cz.team,0,T.length-1),t=T[ti];HOME.cz.team=ti;
- const lkd=!!(obj&&obj.lnk),steps=lkd?CZ_STEPS.filter(x=>x[0]!=='lg'):CZ_STEPS,wd=czWd(t),cat=HOME.cz.cat||'helmet',step=lkd&&HOME.cz.step==='lg'?'team':HOME.cz.step||'team',pn=CZ_C.find(x=>x[0]===cat)[1],un=czUnis(wd),ui=czUi(t),cu=un[ui];
+ const rkd=!!L._rk,lkd=rkd||!!(obj&&obj.lnk),steps=lkd?CZ_STEPS.filter(x=>x[0]!=='lg'):CZ_STEPS,wd=czWd(t),cat=HOME.cz.cat||'helmet',step=lkd&&HOME.cz.step==='lg'?'team':HOME.cz.step||'team',pn=CZ_C.find(x=>x[0]===cat)[1],un=czUnis(wd),ui=czUi(t),cu=un[ui];
  const sw=(p,l)=>czSwBtn(t,p,l),fld=(id,l,v,max,extra)=>`<label class="czlb" for="${id}">${l}</label><input id="${id}" ${extra||''} maxlength="${max}" value="${hmEsc(v)}" autocomplete="off" autocapitalize="characters" spellcheck="false">`;
  let body;
- if(step==='team')body=`<div class="czs"><h4>TEAM NAME</h4>${fld('czname','NAME',t.name,15)}<div class="row"><button class="btn xs alt" data-cz="rname">RANDOM NAME</button></div></div>
+ if(step==='team')body=`${rkd?'':`<div class="czs"><h4>TEAM NAME</h4>${fld('czname','NAME',t.name,15)}<div class="row"><button class="btn xs alt" data-cz="rname">RANDOM NAME</button></div></div>`}
   <div class="czs"><h4>TEAM COLORS</h4>${sw('c','PRIMARY')}${sw('d','SECONDARY')}${wd.third?sw('e','THIRD'):''}<div class="row">${wd.third?'<button class="btn xs alt" data-cz="rmth">REMOVE THIRD COLOR</button>':'<button class="btn xs alt" data-cz="addth">+ ADD THIRD COLOR</button>'}</div><div class="row"><button class="btn xs alt" data-cz="rcol">RANDOM COLORS</button><button class="btn xs alt" data-cz="runi">RESET UNIFORM</button></div><p class="czp">${sc(`CHANGING A TEAM COLOR REBUILDS HOME, AWAY AND WHITE FROM THE COLORS. YOUR OWN UNIFORMS STAY.${wd.third?' THE THIRD UNIFORM IS THE THIRD COLOR WITH YOUR PRIMARY AS THE HIGHLIGHTS.':' A THIRD COLOR MAKES A THIRD UNIFORM: THE THIRD COLOR WITH YOUR PRIMARY AS THE HIGHLIGHTS.'}`)}</p><div id="czcw">${czColWarn(t)}</div></div>
   <div class="czs"><h4>UNIFORMS</h4><div id="czrows">${czRowsHtml(t)}</div></div>`;
  else if(step==='ward')body=`<div class="czs"><h4>UNIFORM</h4><div class="seg" role="group" aria-label="Uniform to edit">${un.map(u=>`<button class="sb ${u.i===ui?'on':''}" data-wuni="${u.i}" aria-pressed="${u.i===ui}">EDIT ${hmEsc(u.n)}</button>`).join('')}</div>
@@ -243,12 +244,12 @@ function hmCustom(){
   ${cu.own?fld('czitn','UNIFORM NAME',cu.n,8):`<p class="czp">${sc(`${hmEsc(cu.n)} IS BUILT FROM THE TEAM COLORS.`)}</p>`}
   <p class="czp">${sc(un.length>=czMax(wd)?`THAT IS THE MOST: ${czMax(wd)} UNIFORMS. DELETE ONE OF YOURS TO MAKE ROOM.`:`+ NEW UNIFORM COPIES THE ONE YOU ARE EDITING. CHANGING A TEAM COLOR REBUILDS HOME, AWAY AND WHITE (AND THEIR EDITS) AND KEEPS YOUR OWN.`)}</p></div>
   <div class="czs"><h4>PIECE</h4><div class="seg" role="group" aria-label="Uniform piece">${CZ_C.map(([k,l])=>`<button class="sb ${cat===k?'on':''}" data-wcat="${k}" aria-pressed="${cat===k}">${l}</button>`).join('')}</div>
-  ${CZ_F[cat].map(f=>sw('w:'+f,f==='sleeve'?'SLEEVES':f.toUpperCase())).join('')}</div>
+  ${CZ_F[cat].map(f=>t._rt&&f==='stripe'&&cat==='helmet'&&!(rtGet().st&&rtOpen(4))?`<p class="czp">${rtOpen(4)?'HELMET STRIPE is off: turn it on in MY TEAM > UNLOCKS.':'HELMET STRIPE unlocks at GOLD.'}</p>`:sw('w:'+f,f==='sleeve'?'SLEEVES':f.toUpperCase())).join('')}</div>
   <div class="czs"><h4>ALL UNIFORMS</h4>${sw('g:gloves','GLOVES')}${sw('g:shoes','SHOES')}</div>`;
  else body=`<div class="czs"><h4>NAMES</h4>${fld('czln','LEAGUE',L.name,16)}${L.conf.map((_,c)=>fld('czcn'+c,'CONFERENCE '+(c+1),L.conf[c],14,`data-cn="${c}"`)).join('')}${(L.div.length>1?L.div:[]).map((_,d)=>fld('czdn'+d,'DIVISION '+(d+1),L.div[d],10,`data-dn="${d}"`)).join('')}</div>
   <div class="czs"><h4>ALL TEAMS</h4><div class="row"><button class="btn xs alt" data-cz="theme">REAL-STYLE TEAMS</button>${lgCfg(L).id==='NFL'?'<button class="btn xs alt" data-cz="sifa">SIFA TEAMS</button>':''}<button class="btn xs alt" data-cz="allnames">RANDOM TEAM NAMES</button><button class="btn xs alt" data-cz="allcols">RANDOM COLORS</button></div>${HOME.cz.sure?(()=>{const n=L.teams.length,q={theme:`Give all ${n} teams real-style names and colors?`,sifa:`Give all ${n} teams SIFA names and colors?`,allnames:`Change all ${n} teams' names?`,allcols:`Change all ${n} teams' colors?`}[HOME.cz.sure];return`<div class="czsure" role="alert"><p class="glmsg">${q} This can't be undone.</p><div class="row"><button class="btn xs" data-cz="${HOME.cz.sure}">YES, CHANGE THEM</button><button class="btn xs alt" data-cz="czno">NO</button></div></div>`})():''}
   <p class="czp">${sc(`${obj?'SAVED AUTOMATICALLY.':'APPLIES WHEN YOU START THE LEAGUE.'}`)}</p></div>`;
- return`<div class="czw"><div class="czbox"><div class="czl">${HOME.ret?`<button class="btn xs alt" data-ret="1">${HOME.ret==='next'?'BACK TO NEXT GAME':'BACK TO QUICK PLAY'}</button>`:''}
+ return`<div class="czw"><div class="czbox"><div class="czl">${HOME.ret?`<button class="btn xs alt" data-ret="1">${HOME.ret==='next'?'BACK TO NEXT GAME':HOME.ret==='rku'?'BACK TO RANKED GAME':HOME.ret==='rt'?'BACK TO MY TEAM':'BACK TO QUICK PLAY'}</button>`:''}
   <button class="czt" ${lkd?'':'data-czs="team" aria-haspopup="dialog"'}><i class="czdot" style="background:${t.col.c};box-shadow:0 0 0 2px ${t.col.d}"></i><span class="czn"><b id="czpn">${hmEsc(t.name)}</b><small>${sc(`${czSub(L,t)}`)}</small></span>${lkd?'':'<em class="czchg">CHANGE TEAM</em>'}</button>
   <div class="czpv"><canvas id="czp" role="img" aria-label="Uniform preview"></canvas></div><div id="czwarn" role="status">${czWarn(t,ti)}</div></div>
   <div class="czr"><div class="seg czst kt-tabs" role="group" aria-label="Customize step">${steps.map(([k,l])=>`<button class="sb ${step===k?'on':''}" data-czstep="${k}" aria-pressed="${step===k}">${l}</button>`).join('')}</div>${body}</div></div></div>`}
@@ -279,7 +280,7 @@ const CZ_ROWH=76,CZ_ROWR=2.2;
 function czFit(c,u,d){
  const r=c.parentNode.getBoundingClientRect(),W=Math.floor(r.width),H=Math.floor(r.height);
  if(W<40||H<40)return;czScene(c,u,W,H,d);c.style.width=W+'px';c.style.height=H+'px'}
-function czDraw(){const{L}=czTarget(),t=L.teams[clamp(HOME.cz.team,0,L.teams.length-1)];czWd(t);const c=$('czp');czPaint(c,lgUni(t),true);czRowsPaint(t);
+function czDraw(){const{L}=czTarget(),t=L.teams[clamp(HOME.cz.team,0,L.teams.length-1)];czWd(t);const c=$('czp');czPaint(c,rkuU(t,lgUni(t)),true);czRowsPaint(t);
  if(c&&window.ResizeObserver){if(!CZRO)CZRO=new ResizeObserver(()=>{if(HOME.tab==='cz'&&$('czp'))czDraw()});if(CZRO.el!==c.parentNode){CZRO.disconnect();CZRO.el=c.parentNode;CZRO.observe(c.parentNode)}}}   /* v2.80: observe a new picture box once; observing again at every draw made the browser deliver a first notice at every frame, a draw at every frame and a ResizeObserver loop error at every frame on the LOOK screen */
 /* v2.09 (UI step 7): a soft warning, never a block. Word plus a "!" symbol, not color alone. The turf test is the real game turf (two stripes, #2e7d32 and #2a7030) at under 3:1; the opponent test is the next opponent's jersey (delta E under 25 in normal, deuteranopia or protanopia vision) and only for your own team in the game that is open. */
 function czWarn(t,ti){

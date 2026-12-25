@@ -30,13 +30,13 @@ function foPaint(c,ua,ub,ball){try{
 const foWd=t=>t.wd&&!(t.two&&t.wv!==2)?t.wd:czWd(Object.assign({},t));   /* a team's wardrobe, made on a copy when the team has none yet (the team itself is not touched) */
 const foAt=(t,sel)=>{const w=foWd(t),g=k=>w[k][Math.min(sel[k],w[k].length-1)];return{helmet:g('helmet'),jersey:g('jersey'),pants:g('pants'),socks:g('socks'),gloves:w.gloves,shoes:w.shoes,outline:'#0b0b12'}};
 const foSelDef=(t,away)=>{if(t.wd)return Object.assign({},t.wd.sel);const v=!t.uni&&away?1:0;return{helmet:v,jersey:v,pants:v,socks:v}};
-const foUni=(t,away,pick)=>pick?foAt(t,pick):(t.wd||t.uni)?lgUni(t):defaultUni(t.col,away);
+const foUni=(t,away,pick)=>pick?foAt(t,pick):(t.wd||t.uni)?rkuU(t,lgUni(t)):defaultUni(t.col,away);
 function foDressT(t,away){const a=away?1:0;if(!t.wd&&!t.uni){czWd(t);const s=t.wd.sel;s.helmet=s.jersey=s.pants=s.socks=a;t.wd.au=a}
  else if(t.wd&&t.wd.au!==undefined&&t.wd.au!==a){const s=t.wd.sel,w=t.wd;for(const k of['helmet','jersey','pants','socks'])s[k]=Math.min(a,(w[k]||[0]).length-1);w.au=a}}   /* v3.37: a wardrobe the game dressed itself (au) follows the schedule: home or away again each week, until the player picks a look (foSetSel clears au) */   /* what the locker room did on its first look at a team */
 function foDress(){try{if(!S||!S.lg||S.sbx)return;const L=S.lg,t=L.teams[L.me],o=lgNextOpp(),ot=L.teams[o.id];foDressT(ot,o.home!==false);foDressT(t,o.home===false)}catch(e){}}
 function foPlay(){foDress();startGame()}
 /* a picture side: T = {kind:'lg'|'xh'|'cl', t, away, name, role, key, u} */
-const foSel=T=>T.kind==='lg'?(T.t.wd?T.t.wd.sel:foSelDef(T.t,T.away)):(XH.ul[T.key]||foSelDef(T.t,T.away));
+const foSel=T=>T.kind==='lg'||T.kind==='rk'?(T.t.wd?T.t.wd.sel:foSelDef(T.t,T.away)):(XH.ul[T.key]||foSelDef(T.t,T.away));
 const foTU=T=>T.kind==='cl'?(typeof T.u==='function'?T.u():T.u):T.kind==='xh'?foUni(T.t,T.away,XH.ul[T.key]):foUni(T.t,T.away);
 function foWear(T){try{if(T.kind==='cl')return '';const wd=foWd(T.t),sel=foSel(T),u=czUnis(wd).find(u=>CZ_C.every(([k])=>sel[k]===Math.min(u.i,wd[k].length-1)));return u?u.n:'MIXED'}catch(e){return ''}}
 const foSub=(T,short)=>short?(T.role?T.role+' · ':'')+foWear(T):(T.role?T.role+' · ':'')+(T.kind==='cl'?'':foWear(T));
@@ -75,7 +75,8 @@ function foHub(o,L){
  return foHtml('next',{kind:'cl',name:S.name,role:'YOU',u:()=>hbUni('me',o)||defaultUni(myC())},{kind:'cl',name:o.name,role:'OPPONENT',u:()=>hbUni('op',o)||defaultUni(o.cobj,true)},false)}
 /* ----- the sheet ----- */
 const FO_FOC='button,input,[tabindex]:not([tabindex="-1"])';
-function foHost(){let h=$('fosh');if(!h){h=document.createElement('div');h.id='fosh';$('view').appendChild(h);h.addEventListener('click',foShClick);h.addEventListener('keydown',foShKey)}return h}
+function foHost(){let h=$('fosh');if(!h){h=document.createElement('div');h.id='fosh';$('view').appendChild(h);h.addEventListener('click',foShClick);h.addEventListener('keydown',foShKey)}
+ const pr=FO.sh&&FO.sh.T.kind==='rk'?$('rku'):$('view');if(pr&&h.parentNode!==pr)pr.appendChild(h);return h}   /* v5.66 (#409): over the ranked page, which is an overlay */
 function foOpen(id,s,op){const r=FO.reg[id];if(!r)return;const T=s?r.b:r.a;if(T.kind==='cl')return;
  if(T.kind==='lg')foDressT(T.t,T.away);
  FO.sh={T,id,s,op:op||document.activeElement,parts:FO.sh?FO.sh.parts:false};foShDraw();
@@ -83,7 +84,7 @@ function foOpen(id,s,op){const r=FO.reg[id];if(!r)return;const T=s?r.b:r.a;if(T.
 function foClose(){const sh=FO.sh;FO.sh=null;const h=$('fosh');if(h)h.innerHTML='';foRefresh();
  if(sh&&sh.op&&document.contains(sh.op))try{sh.op.focus({preventScroll:true})}catch(e){}}
 function foShDraw(){const sh=FO.sh;if(!sh)return;const T=sh.T,t=T.t,wd=foWd(t),sel=foSel(T),uns=czUnis(wd),h=foHost();
- const canEdit=T.kind==='lg'?!(S&&S.lnk)||!!(S.lnk.l2&&T.t.id===(S.stm|0)):T.kind==='xh'&&!!T.ed;   /* v2.98: a linked league (layout 2) can edit MY team only */
+ const canEdit=T.kind==='lg'?!(S&&S.lnk)||!!(S.lnk.l2&&T.t.id===(S.stm|0)):T.kind==='rk'||T.kind==='xh'&&!!T.ed;   /* v2.98: a linked league (layout 2) can edit MY team only */
  const on=u=>CZ_C.every(([k])=>sel[k]===Math.min(u.i,wd[k].length-1));
  h.innerHTML=`<div class="czbg" data-fox="bg"><div class="czsheet fosheet" role="dialog" aria-modal="true" aria-label="Uniform for ${hmEsc(t.name)}">
  <div class="hsc fotc" style="${hsVars(t.col)}"><span class="hst">${hmEsc(t.name)}</span><span class="hsl">${sc(`${hmEsc(T.sub||'')}`)}</span></div>
@@ -99,6 +100,7 @@ function foOne(){const c=$('fo1');if(!c||!FO.sh)return;const T=FO.sh.T,u=foTU(T)
  x.clearRect(0,0,c.width,c.height);x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(W/2*d,(H*.9+FGSH[2]*z)*d,FGSH[0]*z*d,FGSH[1]*z*d,0,0,7);x.fill();
  const b=figPv(u,0,'ready',face,R);x.drawImage(b.c,Math.round(W/2*d-b.ax),Math.round(H*.9*d-b.ay))}
 function foSetSel(T,fn){
+ if(T.kind==='rk'){const wd=czWd(T.t);fn(wd.sel,wd);rkuSave(rkuL());const w=$('rkuw');if(w)w.innerHTML=rkuWarn(rkuL());return}
  if(T.kind==='lg'){const wd=czWd(T.t);fn(wd.sel,wd);delete wd.au;if(S&&S.lnk&&S.std&&T.t.id===(S.stm|0))try{stdLookBack(S.std,S.lg);lnXMark(S)}catch(e){}   /* v2.54: my uniform pick in a linked league goes into the record and to my team document */
   if(S&&S.std&&S.lg&&!S.lnk)try{stdLookTeam(S.std,S.lg,T.t.id|0)}catch(e){}   /* v2.75: in a league on this phone the pick goes into the league record (it was only on the read-only view, so it was gone the next time the league loaded) */
   try{save()}catch(e){}resetSprites()}
@@ -116,10 +118,12 @@ function foShKey(e){if(!FO.sh)return;if(e.key==='Escape'){e.preventDefault();foC
   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}
 /* EDIT COLORS AND UNIFORMS: LOOK on that team in that league, with a button that comes back to this screen */
 function foEdit(){const sh=FO.sh;if(!sh)return;const T=sh.T,id=sh.id;FO.sh=null;const h=$('fosh');if(h)h.innerHTML='';
- if(T.kind==='lg'){try{save()}catch(e){}UI.hm=false;HOME.cz={src:S.id,team:T.t.id};HOME.tab='cz';HOME.ret='next';HOME.del=null;show('look');renderHome()}
+ if(T.kind==='rk')rkuEdit(T.t.id,'rku');
+ else if(T.kind==='lg'){try{save()}catch(e){}UI.hm=false;HOME.cz={src:S.id,team:T.t.id};HOME.tab='cz';HOME.ret='next';HOME.del=null;show('look');renderHome()}
  else{const home=!!UI.hm;HOME.cz={src:XH.src,team:T.t.id,cat:'helmet'};HOME.tab='cz';HOME.ret=home?'exhh':'exh';HOME.del=null;show(home?'menu':'look');renderHome()}}
 /* BACK in LOOK (hm.js data-ret) */
 function foBack(){const r=HOME.ret;HOME.ret=null;
+ if(r==='rku'||r==='rt'){rkuBack(r);return}
  if(r==='next'){UI.hm=false;renderHub()}
  else{XH.cache={};HOME.tab='ex';HOME.del=null;if(r==='exhh'){UI.hm=true;show('menu')}else show('xex');renderHome()}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fot]');if(!b)return;const p=b.dataset.fot.split(':');foOpen(p[0],+p[1],b)});

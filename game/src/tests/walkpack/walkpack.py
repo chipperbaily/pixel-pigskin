@@ -131,7 +131,7 @@ async def run(args):
         for f in sorted(glob.glob(os.path.join(args.steps or os.path.join(HERE, 'steps'), '*.js'))):
             body = open(f, encoding='utf-8').read()
             name = os.path.basename(f)[:-3]
-            ctx = await br.new_context(viewport={'width': 844, 'height': 390})
+            ctx = await br.new_context(viewport={'width': 844, 'height': 390}, has_touch='n3CanOffer' in body, is_mobile='n3CanOffer' in body)   # v5.66 (#405): the NEW steps need a touch screen, or NEW isn't offered and they check nothing
             await ctx.add_init_script(script="(" + INIT + ")(['standard','dark'])")
             pg = await ctx.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:140]))
@@ -170,11 +170,11 @@ async def run(args):
                 for nm, sty, steps in scr:
                     if nm.startswith('tm-') and w != 844:
                         continue
-                    key = (sty, th)
+                    tch = nm.startswith('new-'); key = (sty, th, tch)
                     if cur.get('key') != key:
                         if cur.get('ctx'):
                             await cur['ctx'].close()
-                        c = await br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, reduced_motion='reduce')
+                        c = await br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, reduced_motion='reduce', has_touch=tch, is_mobile=tch)
                         await c.add_init_script(script="(" + INIT + f")(['{sty}','{th}'])")
                         cur = {'key': key, 'ctx': c, 'pg': await c.new_page()}
                     pg = cur['pg']; err = ''
