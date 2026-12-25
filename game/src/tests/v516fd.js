@@ -47,7 +47,7 @@ const clickFd=(g,a,u)=>{const b=[...g.w.document.querySelectorAll('[data-fd="'+a
  ok(st.docs.has('friends/'+A.uid+'/list/'+B.uid)&&st.docs.has('friends/'+B.uid+'/list/'+A.uid)&&!st.docs.has('friendReqs/'+B.uid+'_'+A.uid),'ACCEPT: both sides, the request gone');
  const la=A.pp.FD.list.map(r=>r.nick).join(',');await B.pp.fdOpen();await settle(B);const lb=B.pp.FD.list.map(r=>r.nick).join(',');
  ok(la==='CHIP,BOB'&&lb==='CHIP,BOB','both lists show each other, sorted by rating ('+la+' / '+lb+')');
- ok(/1\s*.*CHIP[\s\S]*GOLD\W*437/i.test(txt(B,'fd'))&&/LEADERBOARD/.test(txt(B,'fd'))&&!!B.w.document.querySelector('#fd .fdme')&&/Not placed yet/i.test(txt(B,'fd')),'the list: rank number, badge, nickname, rank and rating; me highlighted');
+ ok(/1\s*.*CHIP[\s\S]*GOLD\W*437/i.test(txt(B,'fd'))&&/FRIENDS\s*WORLD/.test(txt(B,'fd'))&&!!B.w.document.querySelector('#fd .fdme')&&/Not placed yet/i.test(txt(B,'fd')),'the list: rank number, badge, nickname, rank and rating; me highlighted');
  /* 6. invite: B plays A */
  B.pp.FD_IO.create=async()=>{Object.assign(B.pp.OL,{on:true,seat:'h',code:'54321'})};
  clickFd(B,'play',A.uid);for(let i=0;i<50&&!st.docs.has('invites/'+B.uid+'_'+A.uid);i++)await W(10);

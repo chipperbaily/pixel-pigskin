@@ -1947,6 +1947,62 @@ test('fd-17 (v5.69): ranked seasons: se is one short text, tm.em a bool; a new s
   await assertFails(updateDoc(doc(as(B), P), { r: 600, t: now() }));
 });
 
+test('wl-1 (v5.77): the world board: only an opted-in player, with what his profile says, from 10 games; every other write is refused', async () => {
+  const P = 'profiles/' + A, S = 'leaderboard/3/e/' + A, L = 'leaderboardAll/' + A, e = (o = {}) => ({ n: 'ALFA', r: 540, g: 12, t: now(), ...o });
+  const base = { nick: 'ALFA', code: '123456', r: 540, g: 30, se: '3;3:4', s0: '3:18', pk: 610 };
+  await assertSucceeds(setDoc(doc(as(A), P), prof(base)));
+  await assertFails(setDoc(doc(as(A), S), e())); await assertFails(setDoc(doc(as(A), L), e({ r: 610, g: 30 })));                 // not opted in
+  await assertSucceeds(updateDoc(doc(as(A), P), { wl: false, t: now() })); await assertFails(setDoc(doc(as(A), S), e()));
+  for (const x of [{ wl: 'yes' }, { wl: 1 }, { s0: 18 }, { s0: '3' }, { s0: '3:18:1' }]) await assertFails(updateDoc(doc(as(A), P), { ...x, t: now() }));
+  await assertSucceeds(updateDoc(doc(as(A), P), { wl: true, t: now() }));
+  for (const x of [{ n: 'BRAVO' }, { r: 541 }, { r: 539 }, { g: 13 }, { g: 9 }, { g: '12' }, { t: 5 }, { email: 'a@b.c' }, { code: '123456' }]) await assertFails(setDoc(doc(as(A), S), e(x)));
+  await assertFails(setDoc(doc(as(A), 'leaderboard/2/e/' + A), e())); await assertFails(setDoc(doc(as(A), 'leaderboard/x/e/' + A), e()));   // another season
+  await assertFails(setDoc(doc(as(B), S), e())); await assertFails(setDoc(doc(as(A), 'leaderboard/3/e/' + B), e()));             // somebody else's entry
+  await assertSucceeds(setDoc(doc(as(A), S), e()));
+  for (const x of [{ r: 540, g: 30 }, { r: 900, g: 30 }, { r: 610, g: 31 }, { r: 610, g: 12 }]) await assertFails(setDoc(doc(as(A), L), e(x)));
+  await assertSucceeds(setDoc(doc(as(A), L), e({ r: 610, g: 30 })));
+  await assertSucceeds(updateDoc(doc(as(A), P), { r: 575, g: 31, t: now() }));
+  await assertFails(updateDoc(doc(as(A), S), { r: 575, t: now() })); await assertSucceeds(updateDoc(doc(as(A), S), { r: 575, g: 13, t: now() }));   // the next game
+  await assertSucceeds(updateDoc(doc(as(A), P), { pk: 900, t: now() })); await assertFails(updateDoc(doc(as(A), L), { r: 900, g: 31, t: now() }));  // the best can't jump
+  await assertFails(deleteDoc(doc(as(B), S))); await assertFails(deleteDoc(doc(as(B), L)));
+  await assertSucceeds(deleteDoc(doc(as(A), S))); await assertSucceeds(deleteDoc(doc(as(A), L))); await assertSucceeds(deleteDoc(doc(as(A), 'leaderboard/1/e/' + A)));
+});
+
+test('wl-2 (v5.77): under 10 games, or a rating no one can have after that many games, is refused', async () => {
+  const P = 'profiles/' + A, e = o => ({ n: 'ALFA', t: now(), ...o }), base = { nick: 'ALFA', code: '123456', se: '1;', s0: '1:0', wl: true };
+  await assertSucceeds(setDoc(doc(as(A), P), prof({ ...base, r: 400, g: 9, pk: 400 })));
+  await assertFails(setDoc(doc(as(A), 'leaderboard/1/e/' + A), e({ r: 400, g: 9 }))); await assertFails(setDoc(doc(as(A), 'leaderboardAll/' + A), e({ r: 400, g: 9 })));
+  await assertSucceeds(deleteDoc(doc(as(A), P))); await assertSucceeds(setDoc(doc(as(A), P), prof({ ...base, r: 5000, g: 12, pk: 5000 })));
+  await assertFails(setDoc(doc(as(A), 'leaderboard/1/e/' + A), e({ r: 5000, g: 12 }))); await assertFails(setDoc(doc(as(A), 'leaderboardAll/' + A), e({ r: 5000, g: 12 })));
+});
+
+test('wl-3 (v5.77): any signed-in player reads the board, 100 at most in one query; signed out or anonymous, nothing', async () => {
+  const P = 'profiles/' + A;
+  await assertSucceeds(setDoc(doc(as(A), P), prof({ nick: 'ALFA', code: '123456', r: 540, g: 30, se: '3;', s0: '3:18', pk: 610, wl: true })));
+  await assertSucceeds(setDoc(doc(as(A), 'leaderboard/3/e/' + A), { n: 'ALFA', r: 540, g: 12, t: now() })); await assertSucceeds(setDoc(doc(as(A), 'leaderboardAll/' + A), { n: 'ALFA', r: 610, g: 30, t: now() }));
+  for (const c of ['leaderboard/3/e', 'leaderboardAll']) {
+    const q = (db, ...x) => getDocs(query(collection(db, c), orderBy('r', 'desc'), ...x));
+    const got = await assertSucceeds(q(as(B), limit(100))); if (got.size !== 1) throw new Error('one entry');
+    await assertFails(q(as(B), limit(101))); await assertFails(q(as(B)));
+    await assertFails(q(env.unauthenticatedContext().firestore(), limit(100)));
+  }
+  await assertFails(getDoc(doc(as(B), P)));   // the profile itself stays between friends
+});
+
+test('wl-4 (v5.77): REPORT NAME: one per player, the nickname as it is, only about somebody on the board; the admin reads and clears', async () => {
+  const id = B + '_' + A, R = 'nameReports/' + id, d = (o = {}) => ({ from: B, to: A, n: 'ALFA', t: now(), ...o });
+  await assertSucceeds(setDoc(doc(as(A), 'profiles/' + A), prof({ nick: 'ALFA', code: '123456' })));
+  await assertFails(setDoc(doc(as(B), R), d()));
+  await assertSucceeds(updateDoc(doc(as(A), 'profiles/' + A), { wl: true, t: now() }));
+  for (const x of [{ n: 'OTHER' }, { from: A }, { to: B }, { why: 'x' }, { t: 1 }]) await assertFails(setDoc(doc(as(B), R), d(x)));
+  await assertFails(setDoc(doc(as(B), 'nameReports/zz'), d())); await assertSucceeds(setDoc(doc(as(B), R), d())); await assertFails(setDoc(doc(as(B), R), d()));
+  await assertFails(getDoc(doc(as(A), R)));                                                                                    // the reported player can't see it
+  const ad = env.authenticatedContext('admin', { email: 'micahbennett@gmail.com', email_verified: true, firebase: { sign_in_provider: 'google.com' } }).firestore();
+  const l = await assertSucceeds(getDocs(collection(ad, 'nameReports'))); if (l.size !== 1) throw new Error('the admin lists it');
+  await assertFails(getDocs(collection(as(A), 'nameReports'))); await assertSucceeds(getDocs(query(collection(as(B), 'nameReports'), where('from', '==', B))));
+  await assertSucceeds(deleteDoc(doc(ad, R)));
+});
+
 test('fd-15 (v5.67): ranked career stats (rs) on the profile: one line of 21 whole numbers; rating, team and career writes still work with rs there', async () => {
   const rs = '412,3,251,161,8123,6904,5210,7801,66120,611,188,402,2210,-14,130,70211,377,62,91,78,5067', P = 'profiles/' + A;
   await assertSucceeds(setDoc(doc(as(A), P), prof({ code: '123456' })));

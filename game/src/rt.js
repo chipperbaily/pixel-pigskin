@@ -32,7 +32,7 @@ function rtFix(o){o=o&&typeof o==='object'?o:{};const x=rtFixX(o),n=v=>Number.is
  return Object.assign(x?{x}:{},{n:rtNameFix(o.n)||'',c:RT_HEX.test(o.c)?o.c:'#7a1522',d:RT_HEX.test(o.d)?o.d:'#ffc324',u:clamp(n(o.u),0,2),lg:clamp(n(o.lg),0,RT_NOWN.lg-1),st:b(o.st),gt:b(o.gt),fm:b(o.fm),
   fl:clamp(n(o.fl),0,1),mid:clamp(Number.isInteger(o.mid)?o.mid:3,0,4),ez:clamp(n(o.ez),0,5),bd:clamp(n(o.bd),0,3),w:rkuFixW(o.w),em:o.em!==false})}   /* em (v5.69, #430): the season emblem at midfield; mid is what shows without it */
 const rtNameFix=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9 ']/g,'').replace(/\s+/g,' ').trim().slice(0,16);
-function rtNameWhy(t){const n=rtNameFix(t);if(n.length<3)return'3 to 16 letters, numbers, spaces and \'.';const q=n.toLowerCase().replace(/[ ']/g,'');if(FD_BAD.some(w=>q.includes(w)))return'Pick a different name.';return''}
+function rtNameWhy(t){const n=rtNameFix(t);if(n.length<3)return'3 to 16 letters, numbers, spaces and \'.';if(fdBad(n))return'Pick a different name.';return''}
 function rtGet(){try{const o=JSON.parse(lsGet(RT_KEY)||'null');if(o&&o.v===1)return Object.assign(rtFix(o),{set:1})}catch(e){}return rtFix({n:rtDefName()})}
 function rtSet(t){const o=Object.assign(rtFix(t),{v:1});try{lsSet(RT_KEY,JSON.stringify(o))}catch(e){}rtCloudSoon()}
 const rtOn=()=>{try{return!!lsGet(RT_KEY)}catch(e){return false}};

@@ -1,0 +1,5 @@
+// THE WORLD LEADERBOARD (#456, v5.77): FRIENDS has FRIENDS | WORLD; WORLD has THIS SEASON | ALL TIME and the switch, off by default; strangers have no PLAY. (By touch with three players: tests/v577.js.)
+const t0=pp.LNK.test,u='uidWalkAAAAAAAAAAAAA1',none=async()=>({exists:false,data:null}),BD=[['TANK',900],['CHIP',540]].map(([n,r],i)=>({id:i?u:'s1',data:{n,r,g:12,t:1}}));pp.LNK.test={uid:u,email:'walk@example.com',ad:{get:none,list:async()=>[],listWhere:async()=>[],top:async()=>BD}};
+Object.assign(pp.FD,{st:'ok',me:{uid:u,nick:'CHIP',r:540,g:30,code:'482913'},list:[],busy:false,nick:false,msg:''});pp.WL.d={};pp.WL.tab='f';pp.fdShow();await W(200);const q=s=>document.querySelector('#fd '+s);q('[data-wl="tab"][data-v="w"]').click();await W(400);
+ok(/TANK/.test(q('.wlc').textContent)&&/You're not on it/.test(q('.wlc').textContent),'WORLD: the board, and I am off');ok(!q('.wlc [data-fd="play"]')&&!!q('.wlc [data-wl="rep"]'),'no PLAY for a stranger, REPORT instead');
+pp.LNK.test=t0;pp.FD.me=null;pp.FD.list=null;pp.FD.st='';pp.WL.tab='f';pp.WL.d={};pp.openHome();pp.ttlShow(true);

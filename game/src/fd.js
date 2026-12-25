@@ -21,7 +21,7 @@ function fdCache(){try{const o=JSON.parse(lsGet(FD_KEY)||'null');if(o&&o.v===1)r
 function fdCacheSet(o){try{lsSet(FD_KEY,JSON.stringify(Object.assign(fdCache(),o)))}catch(e){}}
 /* nickname: 3 to 12 letters, digits and spaces, shown in capitals; a short blocked-words list (spaces ignored) */
 function fdNickFix(t){return String(t||'').toUpperCase().replace(/\s+/g,' ').trim()}
-function fdNickWhy(t){const n=fdNickFix(t);if(!/^[A-Z0-9 ]{3,12}$/.test(n))return'3 to 12 letters, numbers and spaces.';const q=n.toLowerCase().replace(/ /g,'');if(FD_BAD.some(w=>q.includes(w)))return'Pick another nickname.';return''}
+function fdNickWhy(t){const n=fdNickFix(t);if(!/^[A-Z0-9 ]{3,12}$/.test(n))return'3 to 12 letters, numbers and spaces.';if(fdBad(n))return'Pick another nickname.';return''}
 /* v5.17 (#254): a friend code is 6 digits, 100000-999999 (never mixed up with PLAY A FRIEND's 5-digit room codes). A v5.16 letter code is swapped on the next FRIENDS (fdRecode). */
 const FD_CODE=/^[1-9][0-9]{5}$/;
 const fdCodeNorm=t=>{const c=String(t||'').replace(/[^0-9]/g,'');return FD_CODE.test(c)?c:null};
@@ -35,7 +35,8 @@ async function fdSync(c){c=c||await fdConn();let p=await fdProfile(c);if(!p){fdC
  const nr=seaHeld()?p.r:seaR(p);   /* v5.69 (#430): the account's rating in today's season */
  if(nr!==p.r&&p.g>=ph.g){const up=Object.assign({},p,{r:nr,t:Date.now()});try{await c.ad.update('profiles/'+c.uid,{r:nr,t:up.t})}catch(e){if(!(e&&e.code==='permission-denied'))throw e;await c.ad.del('profiles/'+c.uid);await c.ad.set('profiles/'+c.uid,up)}p=up;if(seaIx()>=0)st.sn=seaIx()}
  if(p.g>ph.g||(p.g===ph.g&&p.r!==ph.r)){st.r=p.g?p.r:null;st.g=p.g;rkSave()}
- else if(ph.g>p.g){const up={nick:p.nick,code:p.code,r:ph.r,g:ph.g,t:Date.now()};
+ else if(ph.g>p.g){const up={nick:p.nick,code:p.code,r:ph.r,g:ph.g,t:Date.now()};if('wl' in p)up.wl=p.wl;if(p.s0)up.s0=p.s0;   /* v5.77: the world board's switch stays (wl.js) */
+ 
   const one=ph.g===p.g+1&&(p.g===0?ph.r>=100&&ph.r<=300:Math.abs(ph.r-p.r)<=40&&ph.r>=100);
   if(one)await c.ad.set('profiles/'+c.uid,up);else{await c.ad.del('profiles/'+c.uid);await c.ad.set('profiles/'+c.uid,up)}p=up}
  if(!FD_CODE.test(String(p.code)))p=await fdRecode(c,p);

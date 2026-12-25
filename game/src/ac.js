@@ -25,7 +25,7 @@ function acRow(){try{acWarmSoon()}catch(e){}   /* v3.54 */
  else{btns=`<button class="btn xs alt nock acb" data-ac="in" ${ACC.busy?'disabled':''}>SIGN IN WITH GOOGLE</button>`;note=ACC.msg?'':'Not signed in.'}   /* v4.35 (owner): SIGN IN here too, not only on HOME; one line, not two */
  /* v3.55: an e-mail address is never put through sc() (it capitalised "gmail.Com"); the signed-in line is written in sentence case by hand */
  const who=em&&!ACC.busy?acWho(em)+' '+sc('LEAGUES YOU SAVE TO YOUR ACCOUNT SHOW ON EVERY DEVICE YOU SIGN IN ON.'):'';
- return`<div class="stw acw">${btns?crow('ACCOUNT',btns):''}<div class="sm spdn" role="status">${ACC.busy?sc('WORKING...'):(ACC.msg?sc(hmEsc(ACC.msg))+' ':'')+(note?sc(note)+(em?'':'<span class="ac13">You must be 13 or older to sign in.</span>'):'')+who}</div></div>`}   /* v5.17 (#254 6): the age line is a small footnote */
+ return`<div class="stw acw">${btns?crow('ACCOUNT',btns):''}<div class="sm spdn" role="status">${ACC.busy?sc('WORKING...'):(ACC.msg?sc(hmEsc(ACC.msg))+' ':'')+(note?sc(note)+(em?'':'<span class="ac13">You must be 13 or older to sign in.</span>'):'')+who}</div>${em&&acOk()?wlRow():''}</div>`}   /* v5.17 (#254 6): the age line is a small footnote */
 /* the sign-in line on HOME and the ACCOUNT row in SETTINGS, drawn again (v5.76: also when the nickname comes in or changes, fd.js) */
 function acPaint(){
  try{document.querySelectorAll('.hsa').forEach(e=>{e.innerHTML=hsAcctInner()})}catch(e){}   /* v2.67: the line on HOME */

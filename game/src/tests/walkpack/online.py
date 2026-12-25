@@ -55,18 +55,28 @@ async def walk(br, url, emu, init, ok):
     ok('WAITING FOR YOU' in t and 'BRAVO' in t and await A.query_selector('#fd [data-fd="acc"]'), 'ALPHA: WAITING FOR YOU shows BRAVO\'s request with ACCEPT')
     await A.click('#fd [data-fd="acc"]'); await A.wait_for_timeout(2500)
     t = await A.evaluate(FDT)
-    ok('LEADERBOARD' in t and 'BRAVO' in t and await A.query_selector('#fd [data-fd="play"]'), 'ALPHA after ACCEPT: the LEADERBOARD lists BRAVO with PLAY')
+    ok('WORLD' in t and 'BRAVO' in t and await A.query_selector('#fd [data-fd="play"]'), 'ALPHA after ACCEPT: the LEADERBOARD lists BRAVO with PLAY')
     await B.evaluate('()=>window.__pp.fdOpen()'); await B.wait_for_timeout(2500)
     t = await B.evaluate(FDT)
-    ok('LEADERBOARD' in t and 'ALPHA' in t and "TODAY'S CHALLENGE" in t, 'BRAVO: the LEADERBOARD lists ALPHA, with TODAY\'S CHALLENGE')
+    ok('WORLD' in t and 'ALPHA' in t and "TODAY'S CHALLENGE" in t, 'BRAVO: the LEADERBOARD lists ALPHA, with TODAY\'S CHALLENGE')
+    # v5.77 (#456): the WORLD board through the real SDK and the real rules: ALPHA, 14 ranked games, turns it on; BRAVO sees him, is not on it, reports the name; ALPHA turns it off
+    await A.evaluate("async()=>{const pp=window.__pp,R=pp.rkLoadNow();Object.assign(R,{r:540,g:14,pk:610,hist:Array.from({length:12},(_,i)=>({me:21,op:14,lv:4,d:9,r:540,t:Date.now()-(i+1)*6e4}))});await pp.fdSync();await pp.wlSet(true)}")
+    await B.evaluate("async()=>{const pp=window.__pp;pp.WL.tab='w';pp.WL.sub='a';pp.fdShow();await pp.wlLoad(true)}"); await B.wait_for_timeout(600)
+    w = await B.evaluate("()=>document.querySelector('#fd .wlc').innerText.replace(/\\s+/g,' ')")
+    ok('ALPHA' in w and '610' in w and '14 games' in w and 'BRAVO' not in w, 'WORLD: BRAVO sees ALPHA (610, 14 games) and is not on it himself: ' + w[:200])
+    await B.evaluate("async()=>{const pp=window.__pp;await pp.wlReport(pp.WL.d.a.rows[0].uid)}")
+    ok('Reported. Thank you' in await B.evaluate("()=>document.querySelector('#fd .wlc').innerText"), 'WORLD: REPORT goes through')
+    await A.evaluate("()=>window.__pp.wlSet(false)"); await B.evaluate("()=>window.__pp.wlLoad(true)")
+    ok('ALPHA' not in await B.evaluate("()=>document.querySelector('#fd .wlc').innerText"), 'WORLD: ALPHA off: his entry is gone')
+    await B.evaluate("()=>{const pp=window.__pp;pp.WL.tab='f';pp.fdShow()}")
     # invite, join, start
     await A.click('#fd [data-fd="play"]'); await A.wait_for_timeout(4000)
     ok('Invite sent to BRAVO' in await A.evaluate(BODY), 'ALPHA taps PLAY: a room is made, "Invite sent to BRAVO"')
     await B.wait_for_timeout(4000)
     t = await B.evaluate(BODY)
     ok('ALPHA WANTS TO PLAY' in t and await B.query_selector('[data-fd="join"]'), 'BRAVO gets "ALPHA WANTS TO PLAY" with JOIN')
-    if await B.query_selector('[data-fd="join"]'):
-        await B.click('[data-fd="join"]'); await B.wait_for_timeout(3500)
+    if await B.query_selector('#fdi [data-fd="join"]'):
+        await B.click('#fdi [data-fd="join"]'); await B.wait_for_timeout(3500)
         t = await B.evaluate(BODY)
         ok('JOIN GAME' in t and '  ' not in t.split('JOIN GAME', 1)[1][:60], 'BRAVO: JOIN GAME shows the host, one space after HOST:')
         if await B.query_selector('[data-ol="joingo"]'):

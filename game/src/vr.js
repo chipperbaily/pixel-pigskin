@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.77',['FRIENDS has a WORLD leaderboard: THIS SEASON and ALL TIME. You are on it only if you turn on SHOW ME ON THE WORLD BOARD, and after 10 ranked games.']],
   ['5.76',['HOME shows your nickname instead of your email. SETTINGS > ACCOUNT has CHANGE NICKNAME.']],
   ['5.75',['New NFL-size leagues have an ARCADE CONF and a GRIDIRON CONF. Leagues you already have keep their names.','Behind the scenes: helmet logos, midfields, daily challenges and league team sets can now be added without a game update.']],
   ['5.74',['STADIUM: the computer now has an answer if you keep calling SPREAD MILLS or MAX LEVELS.']],

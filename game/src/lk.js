@@ -23,7 +23,7 @@ async function lnConn(){
  if(!cgHostOK())throw{cgKind:'net'};
  const s=await cgT(cgLoad()),uid=await cgT(cgUid(s));
  if(!LNK.ad||LNK.adDb!==s.db){const a=LNC.makeSdkAdapter(s.X,s.db),lim=f=>(...x)=>cgT(f(...x));
-  LNK.ad={get:lim(a.get),list:lim(a.list),listWhere:lim(a.listWhere),set:lim(a.set),update:lim(a.update),del:lim(a.del),batch:lim(a.batch),transaction:(...x)=>cgT(a.transaction(...x),25000),onSnapshot:a.onSnapshot};LNK.adDb=s.db}
+  LNK.ad={top:lim((p,f,n)=>s.X.getDocs(s.X.query(s.X.collection(s.db,p),s.X.orderBy(f,'desc'),s.X.limit(n))).then(q=>q.docs.map(d=>({id:d.id,data:d.data()})))),get:lim(a.get),list:lim(a.list),listWhere:lim(a.listWhere),set:lim(a.set),update:lim(a.update),del:lim(a.del),batch:lim(a.batch),transaction:(...x)=>cgT(a.transaction(...x),25000),onSnapshot:a.onSnapshot};LNK.adDb=s.db}
  const u=s.auth.currentUser,g=!!(u&&!u.isAnonymous&&(u.providerData||[]).some(p=>p&&p.providerId==='google.com'));
  return{ad:LNK.ad,uid,email:g&&u.emailVerified&&u.email?String(u.email).toLowerCase():null,google:g}}
 const lnMetaOf=m=>({season:m.season,wk:m.wk,ph:m.ph,ovr:(m.ovr||[]).slice(),hold:!!m.hold,nm:m.nm,u:m.updatedAt||0,cm:typeof m.commish==='string'?m.commish:''});   /* v2.44: cm = the commissioner's id, so the phone knows when the league is its own to advance */
