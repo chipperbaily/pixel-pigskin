@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.74',['STADIUM: the computer now has an answer if you keep calling SPREAD MILLS or MAX LEVELS.']],
   ['5.73',['New names for the two engines: NEW is now STADIUM, and CLASSIC is now PIXEL.','SETTINGS > PLAY has ENGINE: pick STADIUM or PIXEL once for the whole game. STADIUM plays QUICK PLAY for now; leagues, the TRAINING ROOM, RANKED and online follow.','STADIUM: a hot route you set before the snap stays on when you send a man in motion or flip the play.','On a sideways phone, menu pages use the screen down to the bottom.']],
   ['5.72',['RANKED: Season 1, OPENING DRIVE, is on. Your rank has a new emblem on RANKED, before the kickoff and painted at midfield. A season lasts 3 weeks.']],
   ['5.71',['Behind the scenes: a smaller first download.']],
