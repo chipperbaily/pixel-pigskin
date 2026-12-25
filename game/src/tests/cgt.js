@@ -398,7 +398,7 @@ await R('restore, 10 s timeout (sign-in hangs)',{prep:()=>{A.auth.currentUser=nu
  /* update checker */
  A.w.document.body.dataset.x='';await pp.updateCheck();
  const nonCloud=A.log.fetch.filter(f=>!/gstatic/.test(f.u));
- ok(nonCloud.every(f=>f.u==='./index.html'&&!has(JSON.stringify(f),real))&&!has(A.w.document.body.innerHTML,real),'5 the update checker only fetches ./index.html and carries no code ('+nonCloud.length+' requests)');
+ ok(nonCloud.every(f=>(f.u==='./index.html'||/^(seasons|packs\/[a-z]+)\/[a-z0-9-]+\.json$/.test(f.u))&&!has(JSON.stringify(f),real))&&!has(A.w.document.body.innerHTML,real),'5 the update checker only fetches ./index.html, the seasons and packs only their own files (v5.72, v5.75), and none carries a code ('+nonCloud.length+' requests)');
  ok(A.log.fetch.filter(f=>/gstatic/.test(f.u)).every(f=>/^https:\/\/www\.gstatic\.com\/firebasejs\/10\.14\.1\/firebase-app\.js$/.test(f.u)&&!has(JSON.stringify(f),real))&&A.log.imp.every(u=>!has(u,real)),'5 the SDK probe and imports (official gstatic CDN, 10.14.1) carry no code');
  /* v1.96: a recovery code typed into REPORT A PROBLEM is replaced by [CODE] */
  {const plain=real[0],nodash=plain.replace(/-/g,''),spaced=plain.replace(/-/g,' '),grp4=nodash.match(/.{4}/g);
