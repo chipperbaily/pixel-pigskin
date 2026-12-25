@@ -39,9 +39,9 @@ function rplClose(){cancelAnimationFrame(RPL.raf);rplTallEnd();if(HL.rp&&HL.rp.n
 const RPL_W=1280;let RPL_C=null;
 /* v5.78 (#479, owner: "do tall video") SHAPE: TALL (the default) = a 1080x1920 clip for Instagram, TikTok and Stories; WIDE = the video as before. Remembered on the phone.
    TALL, top to bottom (numbers for 1080 wide): the result and the situation (y 130-265), the play (RPT.y to RPT.y+RPT.h) between two thin lines, PIXEL PIGSKIN and FREE PHONE FOOTBALL; nothing under y 1620, where
-   Instagram's own buttons are. PIXEL: the full height of the field, cropped in width, following the ball. STADIUM: the 3D canvas itself gets the play box's shape while the video is made (rplTallBox), so BEHIND
+   Instagram's own buttons are. PIXEL: 5 video pixels to a field pixel, following the ball. STADIUM: the 3D canvas itself gets the play box's shape while the video is made (rplTallBox), so BEHIND
    frames the play as on an upright screen; the screen shows it small in the middle meanwhile, and its size goes back at the end or on CLOSE. A phone that draws a frame in over 24 ms records 720x1280. No sound track, as before. */
-const RPT={w:1080,H:1920,y:300,h:1170,css:540},RPT_K='pixelPigskin.vidShape';
+const RPT={w:1080,H:1920,y:300,h:1170,css:540,px:5},RPT_K='pixelPigskin.vidShape';
 const rplTall=()=>{try{return lsGet(RPT_K)!=='WIDE'}catch(e){return true}};
 function rplShape(b){if(RPL.rec)return;try{lsSet(RPT_K,rplTall()?'WIDE':'TALL')}catch(e){}if(b)b.textContent='SHAPE: '+(rplTall()?'TALL':'WIDE');RPL.file=null;const s=rplBtn('SAVE OR SEND');if(s)s.dataset.rpl='save'}
 function rplTallBox(on){for(const id of['n3gl','n3ov']){const e=document.getElementById(id);if(!e)continue;const s=e.style;if(!on){for(const k of['left','top','width','height','transform','transformOrigin'])s[k]='';continue}
@@ -53,19 +53,19 @@ function rplCompTall(){const nw=!!(HL.rp&&HL.rp.nw),V=RPL.v,W=V.w,k=W/RPT.w,H=Ma
  const x=RPL_C.getContext('2d'),base=document.getElementById(nw?'n3gl':'c');if(!base)return;const bw=base.offsetWidth,bh=base.offsetHeight;if(!bw||!bh)return;
  x.setTransform(k,0,0,k,0,0);x.fillStyle='#0e1424';x.fillRect(0,0,RPT.w,RPT.H);x.save();x.beginPath();x.rect(0,RPT.y,RPT.w,RPT.h);x.clip();x.fillStyle='#2f6b2f';x.fillRect(0,RPT.y,RPT.w,RPT.h);
  if(nw){x.imageSmoothingEnabled=true;for(const id of['n3gl','n3ov']){const cv=document.getElementById(id);if(cv&&cv.width>1)try{x.drawImage(cv,0,RPT.y,RPT.w,RPT.h)}catch(e){}}}
- else{x.imageSmoothingEnabled=false;const s=RPT.h/bh,cw=RPT.w/s,z=typeof PC_CUR!=='undefined'&&PC_CUR.z>1?PC_CUR:null;   /* s = page px to video px; cw = the page px that fit across */
-  let bx=bw/2;try{const f=rplBall();if(f!=null){bx=f*bw;if(z)bx=z.ox+(bx-z.ox)*z.z}}catch(e){}
-  const want=Math.max(0,Math.min(bw-cw,bx-cw/2));V.x=V.x==null?want:V.x+(want-V.x)*.12;
-  x.translate(-V.x*s,RPT.y);x.scale(s,s);
-  for(const id of['cbg','c','cfg','ctp']){const cv=document.getElementById(id);if(!cv||!cv.width||cv.width<2||!cv.offsetWidth)continue;x.save();if(z&&id!=='cbg'){x.translate(z.ox,z.oy);x.scale(z.z,z.z);x.translate(-z.ox,-z.oy)}
+ else{x.imageSmoothingEnabled=false;const s=RPT.px*base.height/bh,cw=RPT.w/s,ch=RPT.h/s;   /* every pixel of the field is RPT.px video pixels, a whole number, so none is wider than its neighbour. s = page px to video px; cw, ch = the page px that fit in the box */
+  let bx=bw/2,by=bh/2;try{const f=rplBall();if(f!=null){bx=f[0]*bw;by=f[1]*bh}}catch(e){}
+  const want=Math.max(0,Math.min(bw-cw,bx-cw/2));V.x=V.x==null?want:V.x+(want-V.x)*.12;const wy=Math.max(0,Math.min(bh-ch,by-ch/2));V.y=V.y==null?wy:V.y+(wy-V.y)*.08;
+  x.translate(-Math.round(V.x*s),RPT.y-Math.round(V.y*s));x.scale(s,s);
+  for(const id of['cbg','c','cfg','ctp']){const cv=document.getElementById(id);if(!cv||!cv.width||cv.width<2||!cv.offsetWidth)continue;x.save();
    try{x.drawImage(cv,cv.offsetLeft-base.offsetLeft,cv.offsetTop-base.offsetTop,cv.offsetWidth,cv.offsetHeight)}catch(e){}x.restore()}}
  x.restore();x.fillStyle='#ffd400';x.fillRect(0,RPT.y-6,RPT.w,6);x.fillRect(0,RPT.y+RPT.h,RPT.w,6);
  const t=(s,y,px,font,col,w)=>{x.textAlign='center';x.textBaseline='alphabetic';let z=px;do{x.font=(w||'')+z+'px '+font;z-=2}while(x.measureText(s).width>RPT.w-100&&z>16);x.fillStyle=col;x.fillText(s,RPT.w/2,y)};
  const c=rplCap2(HL.rp&&HL.rp.L[0].cap);t(c[0].toUpperCase(),190,58,"'Press Start 2P', Atk, monospace",'#ffd400');if(c[1])t(c[1].toUpperCase(),262,42,'Atk, sans-serif','#ffffff','700 ');
  t('PIXEL PIGSKIN',1558,44,"'Press Start 2P', Atk, monospace",'#ffd400');t('FREE PHONE FOOTBALL',1612,34,'Atk, sans-serif','#ffffff','700 ');x.textAlign='start'}
-/* the ball's place across the field canvas, 0 to 1 (PIXEL): from the recorded frame that is on screen */
-function rplBall(){const r=HL.rp,fr=r&&r.L[0].fr;if(!fr||!fr.length||r.cam==null)return null;let f=fr[0];for(const q of fr){if(q[0]<=r.t+1e-6)f=q;else break}
- if(rplBqWant())return .5;const px=(f[2]-r.cam)*PPY;return Math.max(0,Math.min(1,(FLIP?W-px:px)/W))}
+/* the ball's place on the field canvas, [across, down], each 0 to 1 (PIXEL): from the recorded frames around the time on screen */
+function rplBall(){const r=HL.rp,fr=r&&r.L[0].fr;if(!fr||!fr.length||r.cam==null)return null;let f=fr[0],f2=null;for(const q of fr){if(q[0]<=r.t+1e-6)f=q;else{f2=q;break}}f=hlMix(f,f2,r.t);
+ if(rplBqWant())return[.5,.6];const px=(f[2]-r.cam)*PPY,c=v=>Math.max(0,Math.min(1,v));return[c((FLIP?W-px:px)/W),c((sy(f[3])-(FT-HR))/H)]}
 function rplComp(){if(RPL.v&&RPL.v.tall)try{return rplCompTall()}catch(e){RPL.verr=String(e&&e.message||e);return}try{const nw=!!(HL.rp&&HL.rp.nw),base=document.getElementById(nw?'n3gl':'c');if(!base)return;const bw=base.offsetWidth,bh=base.offsetHeight;if(!bw||!bh)return;   /* v4.15: offset boxes (the play cam's CSS scale changes the bounding box) */
  const W=Math.min(RPL_W,Math.round(bw*(window.devicePixelRatio||1))),H=Math.round(W*bh/bw),k=W/bw;
  if(!RPL_C){RPL_C=document.createElement('canvas')}if(RPL_C.width!==W||RPL_C.height!==H){RPL_C.width=W;RPL_C.height=H}
@@ -84,10 +84,10 @@ const rplName=ext=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return'pig
 function rplBtn(t,dis){try{const b=RPL.el&&RPL.el.querySelector('[data-rpl="save"],[data-rpl="share"]');if(b){b.textContent=t;b.disabled=!!dis}return b}catch(e){return null}}
 function rplSave(){if(RPL.file)return rplShare(true);if(RPL.rec)return;const mime=rplMime();
  if(!mime){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}
- const tall=rplTall(),r0=HL.rp;rplTallEnd();RPL.v={tall,w:RPT.w,t:0,lead:tall?(r0&&r0.nw?.2:.8):0,tail:tall?1.2:1,min:tall?3.2:0,x:null,box:0};
+ const tall=rplTall(),r0=HL.rp;rplTallEnd();RPL.v={tall,w:RPT.w,t:0,lead:tall?(r0&&r0.nw?.2:.8):0,tail:tall?1.2:1,min:tall?3.2:0,x:null,y:null,box:0};
  if(tall){r0.t=0;if(r0.nw){RPL.v.box=1;rplTallBox(true);n3RplFrame(0)}const q=performance.now();for(let i=0;i<4;i++)rplComp();try{RPL_C.getContext('2d').getImageData(0,0,1,1)}catch(e){}RPL.v.ms=(performance.now()-q)/4;if(RPL.v.ms>24)RPL.v.w=720}
- rplComp();let st;try{st=RPL_C.captureStream(30)}catch(e){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}
- let m;try{m=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:tall?6000000:2500000})}catch(e){try{m=new MediaRecorder(st)}catch(x){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}}
+ rplComp();let st;try{st=RPL_C.captureStream(tall&&RPL.v.ms<11?60:30)}catch(e){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}
+ let m;try{m=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:tall?8000000:2500000})}catch(e){try{m=new MediaRecorder(st)}catch(x){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}}
  const parts=[];m.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
  m.onstop=()=>{try{st.getTracks().forEach(t=>t.stop())}catch(e){}const type=(m.mimeType||mime).split(';')[0],ext=/mp4/.test(type)?'mp4':'webm';
   const blob=new Blob(parts,{type});RPL.file=new File([blob],rplName(ext),{type});RPL.blobN=blob.size;rplShare(false)};

@@ -74,8 +74,12 @@ function hlStep(now){const r=HL.rp;if(!r)return;const dt=Math.min(.1,Math.max(0,
 function hlSkip(on){const r=HL.rp;if(!r)return;r.i++;r.t=0;r.cam=null;if(r.i>=r.L.length)return hlClose();if(r.nw)n3RplStart(r.L[r.i]);hlCap();if(on)requestAnimationFrame(hlStep)}
 function hlClose(keep){if(HL.rp&&HL.rp.mode==='last')return rplClose();if(HL.rp&&HL.rp.nw)n3RplEnd();HL.rp=null;const e=$('hlov');if(e){e.classList.remove('on');e.innerHTML=''}if(!keep&&G&&G.mode==='over')show('post')}
 /* the copy of G for one frame of the replay */
+/* v5.79 (#479, owner on the first clip: 'low frame rate'): the recording holds a frame every 0.1 s; a replay draws the men and the ball BETWEEN two of them, so it moves on every screen frame.
+   A man (or the ball) who is more than 3 yards away in the next frame (6 for the ball) is not slid: that is a cut, not a run */
+function hlMix(a,b,t){if(!b||!(b[0]>a[0])||b[0]-a[0]>.4||t<=a[0])return a;const w=Math.min(1,(t-a[0])/(b[0]-a[0])),o=Float32Array.from(a);o[0]=t;
+ const mv=(i,far)=>{const dx=b[i]-a[i],dy=b[i+1]-a[i+1];if(Math.hypot(dx,dy)<=far){o[i]=a[i]+dx*w;o[i+1]=a[i+1]+dy*w;return true}return false};if(mv(2,6))o[4]=a[4]+(b[4]-a[4])*w;for(let i=5;i+1<a.length;i+=2)mv(i,3);return o}
 function hlG(){const r=HL.rp,c=r.L[r.i],fr=c.fr,last=fr[fr.length-1],T=last[0]||.1,tt=r.mode==='last'?Math.min(T,r.t):Math.min(T,r.t/HL_SEC*T*1.1);   /* v4.14: the last play runs at its own speed (rpl.js) */
- let f=fr[0];for(const x of fr){if(x[0]<=tt+1e-6)f=x;else break}
+ let f=fr[0],f2=null;for(const x of fr){if(x[0]<=tt+1e-6)f=x;else{f2=x;break}}f=hlMix(f,f2,tt);
  const set=(a,o,k)=>{a.x=f[k];a.y=f[k+1]};
  const qb=Object.assign({},c.qb,{x:f[5],y:f[6]}),recs=c.recs.map(o=>Object.assign({},o)),defs=c.defs.map(o=>Object.assign({},o)),ol=c.ol.map(o=>Object.assign({},o));
  let k=7;for(const a of recs){set(a,0,k);k+=2}for(const a of defs){set(a,0,k);k+=2}for(const a of ol){set(a,0,k);k+=2}
