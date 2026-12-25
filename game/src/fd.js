@@ -171,7 +171,7 @@ function fdHtml(){const st=FD.st,msg=FD.msg?`<div class="sm fdmsg" role="status"
  return`<div class="fdw"><h1 class="mh">FRIENDS</h1>${msg}${body}<div class="row"><button class="btn alt" data-fd="rk">RANKED</button><button class="btn alt" data-fd="home">HOME</button></div></div>`}
 function fdDraw(){const e=scrOvMake('fd');e.innerHTML=fdHtml();return e}
 function fdShow(){try{ttlHide()}catch(x){}fdDraw();scrOvShow('fd')}   /* draw what FD holds, no cloud (the look pictures) */
-async function fdOpen(msg){FD.msg=msg||'';FD.edit=false;FD.rm='';FD.nick=false;FD.look=null;try{ttlHide()}catch(x){}try{scrOvHide('rk')}catch(x){}
+async function fdOpen(msg){try{seaLoad()}catch(x){}FD.msg=msg||'';FD.edit=false;FD.rm='';FD.nick=false;FD.look=null;try{ttlHide()}catch(x){}try{scrOvHide('rk')}catch(x){}
  const e=fdDraw();scrOvShow('fd');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}
  await fdRun(async()=>{await fdLoad();if(FD.pre&&FD.st==='ok'){const k=FD.pre;FD.pre='';FD.add=k;await fdAddLook(k)}})}
 /* every cloud step goes through here: busy, the error line, a redraw */

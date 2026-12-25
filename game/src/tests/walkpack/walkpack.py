@@ -104,6 +104,17 @@ def sheet(items, out, cols=6):
     S.save(out)
 
 
+# v5.72 (#430): the seasons folder, for steps and screens that turn a season on (window.__SEASTART); see tests/seastub.js
+def seasons_js():
+    for d in ('../../seasons', '../../../seasons'):
+        p = os.path.join(HERE, d)
+        if os.path.exists(os.path.join(p, 'current.json')):
+            rd = lambda f: json.load(open(os.path.join(p, f), encoding='utf-8'))
+            cur = rd('current.json')
+            return 'window.__SEASONS=' + json.dumps({'cur': cur, 'art': {s['art']: rd(s['art']) for s in cur['seasons'] if s.get('art')}}) + ';\n'
+    return ''
+SEAS = seasons_js()
+
 async def run(args):
     t0 = time.time()
     look_js = args.look or os.path.join(HERE, '..', 'look.js')
@@ -113,7 +124,7 @@ async def run(args):
         br = await pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox', '--font-render-hinting=none', '--disable-gpu'])
         # version and the screen list
         ctx = await br.new_context(viewport={'width': 844, 'height': 390})
-        await ctx.add_init_script(script="(" + INIT + ")(['standard','dark'])")
+        await ctx.add_init_script(script=SEAS + "(" + INIT + ")(['standard','dark'])")
         pg = await ctx.new_page(); await pg.goto(args.url); await pg.wait_for_function('()=>window.__pp', timeout=30000)
         ver = await pg.evaluate("()=>{try{window.__pp.ttlShow(true)}catch(e){}const m=document.body.innerText.match(/\\bV(\\d+\\.\\d+)\\b/);return m?m[1]:'unknown'}")
         scr = await screen_list(pg, src)
@@ -132,7 +143,7 @@ async def run(args):
             body = open(f, encoding='utf-8').read()
             name = os.path.basename(f)[:-3]
             ctx = await br.new_context(viewport={'width': 844, 'height': 390}, has_touch='n3CanOffer' in body, is_mobile='n3CanOffer' in body)   # v5.66 (#405): the NEW steps need a touch screen, or NEW isn't offered and they check nothing
-            await ctx.add_init_script(script="(" + INIT + ")(['standard','dark'])")
+            await ctx.add_init_script(script=SEAS + "(" + INIT + ")(['standard','dark'])")
             pg = await ctx.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:140]))
             try:
@@ -175,7 +186,7 @@ async def run(args):
                         if cur.get('ctx'):
                             await cur['ctx'].close()
                         c = await br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, reduced_motion='reduce', has_touch=tch, is_mobile=tch)
-                        await c.add_init_script(script="(" + INIT + f")(['{sty}','{th}'])")
+                        await c.add_init_script(script=SEAS + "(" + INIT + f")(['{sty}','{th}'])")
                         cur = {'key': key, 'ctx': c, 'pg': await c.new_page()}
                     pg = cur['pg']; err = ''
                     try:

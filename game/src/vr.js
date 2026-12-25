@@ -51,6 +51,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.72',['RANKED: Season 1, OPENING DRIVE, is on. Your rank has a new emblem on RANKED, before the kickoff and painted at midfield. A season lasts 3 weeks.']],
   ['5.71',['Behind the scenes: a smaller first download.']],
   ['5.70',['NEW has REPLAY LAST PLAY, the same as CLASSIC: watch the last play again, slow it down, turn the camera, and save or send it as a video.','A play\'s result shows in the same box in CLASSIC and NEW.']],
   ['5.69',['NEW with a controller: before the snap, hold RB and press a receiver\'s button to change his route.','RANKED seasons are built and start on a date still to be announced: 3 weeks each, with an emblem for every rank.']],
