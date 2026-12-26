@@ -11,7 +11,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await p.evaluate(()=>{['style','calltab','stykeep'].forEach(k=>localStorage.removeItem('pixelPigskin.'+k));localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');window.__pp.styPick('standard');window.__pp.HOME.qk=null;window.__pp.HOME.fsv=null});
   await p.evaluate(SEED=>{eval(SEED);window.__PBPOFF=true;window.__pp.ttlShow(true)},SEED);await sleep(200);return{p,ctx,errs}};
  const click=(p,t)=>p.evaluate(t=>{const e=[...document.querySelectorAll('#nav button,#app button')].find(x=>x.textContent.trim()===t&&x.getBoundingClientRect().width);if(e)e.click();return !!e},t);
- const nlOpen=async p=>{if(await click(p,'NEW LEAGUE'))return;await click(p,'LEAGUES');await sleep(300);await click(p,'NEW LEAGUE')};   /* v5.37 (#310): NEW LEAGUE is behind LEAGUES on HOME since v4.58 */
+ const nlOpen=async p=>{if(await click(p,'NEW LEAGUE'))return;await p.evaluate(()=>{const b=document.querySelector('#ttl [data-tt=lg]');if(b)b.click()});await sleep(300);await click(p,'NEW LEAGUE')};   /* v5.37 (#310): NEW LEAGUE is behind LEAGUES on HOME since v4.58 */
  const newLeague=async p=>{await nlOpen(p);await sleep(300);await click(p,'QUICK LEAGUE');await sleep(200);await click(p,'START LEAGUE');await sleep(2500)};
  /* play my game by hand: real snaps, then the result moved so I win (the quarter scores are kept equal to the final score) */
  const playHand=(p,margin)=>p.evaluate(margin=>{const pp=window.__pp;pp.renderHub();document.querySelector('#hub [data-act=play]').click();

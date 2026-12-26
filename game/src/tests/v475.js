@@ -3,7 +3,7 @@ const make=require('./glenv.js'),fs=require('fs');let fails=0,n=0;const ok=(c,m)
 (async()=>{const html=fs.readFileSync('/home/claude/pp/index.html','utf8');
  ok(/APP_VERSION="(?:[5-9]\.\d\d|4\.(7[5-9]|[89]\d))"/.test(html),'0: version 4.75 or later');
  ok(!/YDS FARTHER|CATCH RING|DEFENSE \(0 = NORMAL\)|Sends game stats to the owner|Tap CALL PLAY/.test(html),'1: the old words are gone (upgrades, QUICK PLAY, share stats, CALL PLAY hint)');
- ok(/Arm: throws up to/.test(html)&&/Throws land closer to the target/.test(html)&&/THEIR DEFENSE:/.test(html)&&/OPPONENT STYLE: /.test(html)&&/the game's maker\. No saves\./.test(html),'1: the new words are in');
+ ok(/Arm: throws up to/.test(html)&&/Throws land closer to the target/.test(html)&&/THEIR DEFENSE/.test(html)&&/OPPONENT STYLE: /.test(html)&&/the game's maker\. No saves\./.test(html),'1: the new words are in');
  const casual=w=>{w.localStorage.setItem('pixelPigskin.style','casual')};
  {const E=make({pre:casual}),{w,pp}=E;await new Promise(r=>setTimeout(r,0));
   ok(pp.wdRev('FIELD GOAL VS A BLOCK TRY')==='field goal (they tried to block it)'&&pp.wdRev('EXTRA POINT')==='extra point'&&pp.wdRev('SLANT')==='SLANT','1: last play after a kick in words ('+pp.wdRev('FIELD GOAL VS A BLOCK TRY')+')');

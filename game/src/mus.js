@@ -4,7 +4,7 @@
    B STADIUM STOMP (8 bars, played once, never looped) in two hype spots: NEXT GAME the first time it opens for a game, and HALFTIME.
    WHERE: musWant() every MU_TICK ms: title screen = A; menus = the loop (moving between menus does not restart it); the game screen, the final screen, replays,
    a hidden page, SOUND OFF and MUSIC OFF = none (a fade of MU_FADE s; the #65 crowd takes over at kickoff).
-   FANFARES (A style, over the crowd): musFan('td' | 'win' | 'champ'); false when MUSIC is OFF, so the caller keeps its old sound.
+   FANFARES (A style, over the crowd): musFan('win' | 'champ'); false when SOUND or EFFECTS is off.
    SCHEDULER: one bar at a time, MU_AHEAD s ahead (no whole loop of nodes at once). Each section has its own gain (dry + reverb send), so a fade also fades its tail.
    ---------- */
 const MUSIC_VOL=.3,MENU_SOFT=.7,HYPE_VOL=.9,MU_FADE=1,MU_AHEAD=1.2,MU_TICK=200,MU_K='pixelPigskin.music';
@@ -13,14 +13,16 @@ const MU={went:0,pend:null,bus:null,rev:null,nb:null,sec:null,cur:null,P:null,ba
 const mf=m=>440*Math.pow(2,(m-69)/12);
 const MN=s=>{const t={C:0,D:2,E:4,F:5,G:7,A:9,B:11},m=s.match(/^([A-G])(b|#)?(\d)$/);return 12*(+m[3]+1)+t[m[1]]+(m[2]==='b'?-1:m[2]==='#'?1:0)};
 function musBus(){const a=sndAC();if(!a)return null;const o=sndOut();if(!o)return null;
- if(!MU.bus){MU.mv=a.createGain();MU.mv.gain.value=volGain('music');MU.mv.connect(o);MU.bus=a.createGain();MU.bus.gain.value=1;MU.bus.connect(MU.mv);MU.fb=a.createGain();MU.fb.gain.value=1;MU.fb.connect(MU.mv);   /* v4.21: mv = the MUSIC volume; bus = the loop (ducked by fanfares and the roar); fb = the fanfares */
+ if(!MU.bus){MU.mv=a.createGain();MU.mv.gain.value=volGain('music');MU.mv.connect(o);MU.bus=a.createGain();MU.bus.gain.value=1;MU.bus.connect(MU.mv);MU.fb=a.createGain();MU.fb.gain.value=musFanGain();MU.fb.connect(o);   /* v4.21: mv = the MUSIC volume; bus = the loop (ducked by fanfares and the roar); fb = the fanfares, which follow EFFECTS, not MUSIC (v5.84, #514) */
   try{const n=Math.floor(a.sampleRate*2.2),b=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(sndRnd()*2-1)*Math.pow(1-i/n,3.5)}
-   MU.rev=a.createConvolver();MU.rev.buffer=b;const g=a.createGain();g.gain.value=.3;MU.rev.connect(g);g.connect(MU.mv)}catch(e){MU.rev=null}
+   MU.rev=a.createConvolver();MU.rev.buffer=b;const g=a.createGain();g.gain.value=.3;MU.rev.connect(g);g.connect(MU.mv);MU.frev=a.createConvolver();MU.frev.buffer=b;const h=a.createGain();h.gain.value=.3;MU.frev.connect(h);h.connect(MU.fb)}catch(e){MU.rev=null}
   const n=a.sampleRate,nb=a.createBuffer(1,n,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=sndRnd()*2-1;MU.nb=nb}
  return MU.bus}
+/* v5.84 (#514): a fanfare is as loud as it was with MUSIC at its old default (18), scaled by EFFECTS */
+const musFanGain=()=>18/VOL_MUSIC0*volGet('fx')/100;
 /* a section: dry gain + reverb send, faded together */
 function musSec(vol,fadeIn,fan){const a=AC,b0=musBus();if(!b0)return null;const b=fan?MU.fb:b0;const g=a.createGain(),r=a.createGain(),t=a.currentTime;
- g.gain.setValueAtTime(fadeIn?.0001:vol,t);if(fadeIn)g.gain.linearRampToValueAtTime(vol,t+fadeIn);r.gain.value=1;g.connect(b);r.connect(g);if(MU.rev){const rs=a.createGain();rs.gain.value=1;r.disconnect();r.connect(rs);rs.connect(MU.rev);r._rs=rs}
+ g.gain.setValueAtTime(fadeIn?.0001:vol,t);if(fadeIn)g.gain.linearRampToValueAtTime(vol,t+fadeIn);r.gain.value=1;g.connect(b);r.connect(g);if(MU.rev){const rs=a.createGain();rs.gain.value=1;r.disconnect();r.connect(rs);rs.connect(fan?MU.frev:MU.rev);r._rs=rs}
  return{g,r,vol}}
 function musSecEnd(s,fade){if(!s)return;try{const t=AC.currentTime;s.g.gain.cancelScheduledValues(t);s.g.gain.setValueAtTime(s.g.gain.value,t);s.g.gain.linearRampToValueAtTime(.0001,t+fade);
  if(s.r._rs){s.r._rs.gain.setValueAtTime(1,t);s.r._rs.gain.linearRampToValueAtTime(.0001,t+fade)}setTimeout(()=>{try{s.g.disconnect();s.r.disconnect();s.r._rs&&s.r._rs.disconnect()}catch(e){}},(fade+3)*1000)}catch(e){}}
@@ -135,17 +137,15 @@ setInterval(musTick,MU_TICK);
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden)musStop(.2)}catch(e){}});
 /* halftime: B once (scr.js showHalfShow) */
 function musHype(){try{if(!musicOn()||muted)return;MU.hype=1}catch(e){}}
-/* ---- fanfares: 'td' (about 3 s), 'win' (about 4-5 s), 'champ' (about 8 s). False when MUSIC is OFF or there is no sound. ---- */
-function musFan(k){try{if(muted||!musicOn())return false;const a=sndAC();if(!a||!musBus())return false;if(a.state==='suspended'&&a.resume)a.resume();
+/* ---- fanfares: 'win' (about 4-5 s), 'champ' (about 8 s). False when SOUND or EFFECTS is off. The touchdown has its own sound: snd.js sndTd (v5.88). ---- */
+function musFan(k){try{if(muted||!volGet('fx'))return false;const a=sndAC();if(!a||!musBus())return false;if(a.state==='suspended'&&a.resume)a.resume();
  if(MU.fan)musSecEnd(MU.fan,.2);const sec=musSec(MUSIC_VOL*1.2,0,1);MU.fan=sec;const keep=MS;MS=sec;const bt=60/116;let t=a.currentTime+.05;
- if(k==='td'){const tr=[MN('G4'),MN('C5'),MN('E5')];tr.forEach((m,i)=>{brass(t+i*bt/3,m,bt/3*.95,.07,.6,3200);brass(t+i*bt/3,m-12,bt/3*.95,.03,.4,2000)});
-  for(let i=0;i<6;i++)MD.s(t+i*bt/6,.35+i*.08,.3);const t1=t+bt;chord(t1,[MN('C5'),MN('E5'),MN('G5'),MN('C6')],3*bt,.045,.7,3400);brass(t1,MN('C3'),3*bt,.08,.3,900);MD.timp(t1,MN('C3'),1.2);MD.c(t1,1);MD.k(t1,.9)}
- else{const bars=k==='champ'?[12,13,14,15]:[14,15],ev=MP.A.ev;bars.forEach((b,j)=>{const t0=t+j*4*bt;aBar(t0,b,bt);for(const e of ev)if(e[0]>=b*4&&e[0]<b*4+4)aMel(t0+(e[0]-b*4)*bt,e[1],e[2]*bt*.95)});
+ {const bars=k==='champ'?[12,13,14,15]:[14,15],ev=MP.A.ev;bars.forEach((b,j)=>{const t0=t+j*4*bt;aBar(t0,b,bt);for(const e of ev)if(e[0]>=b*4&&e[0]<b*4+4)aMel(t0+(e[0]-b*4)*bt,e[1],e[2]*bt*.95)});
   const tE=t+bars.length*4*bt,C=[MN('C5'),MN('E5'),MN('G5'),MN('C6')];chord(tE,C,4*bt,.045,.7,3400);brass(tE,MN('C3'),4*bt,.08,.3,900);MD.c(tE,1);MD.timp(tE,MN('C3'),1.2);
   if(k==='champ'){chord(tE,C.map(x=>x+12),4*bt,.02,.7,3800);for(let i=0;i<12;i++)MD.s(tE+i*bt/4,.3+i*.05,.4);MD.c(tE+4*bt-.02,.8)}}
- MS=keep;MU.last='fan:'+k;try{sndDuck(k==='td'?3:k==='win'?6.5:10.5)}catch(e){}return true}   /* v4.21: the crowd bed and the loop dip under it */catch(e){return false}}
+ MS=keep;MU.last='fan:'+k;try{sndDuck(k==='win'?6.5:10.5)}catch(e){}return true}   /* v4.21: the crowd bed and the loop dip under it */catch(e){return false}}
 /* SETTINGS > MUSIC: a slider since v4.21 (snd.js volRow; 0 = off), hidden while SOUND is OFF */
-function musRow(){return volRow('music','mzw','MUSIC','MENU music, a title theme, and a fanfare when you score or win. 0 turns it off.')}
+function musRow(){return volRow('music','mzw','MUSIC','MENU music and a title theme. Off until you turn it up. The fanfare when you score or win goes with EFFECTS.')}
 function musSync(){crowdSync()}
-function musSet(on){volSet('music',on?(volGet('music')||VOL_DEF.music):0);if(on){try{sndWake();musTick()}catch(e){}}}
+function musSet(on){volSet('music',on?(volGet('music')||VOL_ON.music):0);if(on){try{sndWake();musTick()}catch(e){}}}
 document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('[data-snd]')&&muted)musStop(.15)}catch(x){}});

@@ -1,4 +1,4 @@
-/* ---------- v2.53 THE MENUS. HOME is the old title screen (#ttl) made permanent: PIXEL PIGSKIN over a field strip, CONTINUE inside the team-color card of the last-played league, then MY LEAGUES, NEW LEAGUE, EXHIBITION, PLAYBOOK, HOW TO PLAY, SETTINGS. A tap closes it (show() hides it) and opens the screen; every home screen has a HOME button in its header (sh.js, data-shh). UI.hm = "the screen was opened from HOME" (no league menu, a plain header); inside a league the header is the team-color card and the league menu has seven items.
+/* ---------- v2.53 THE MENUS. HOME is the old title screen (#ttl) made permanent: v5.84 (#514): PLAY NOW, two tiles (RANKED, LEAGUES) and one small row (DAILY, PLAYBOOK, HOW TO PLAY, the gear); friends are inside RANKED. A tap closes it (show() hides it) and opens the screen; every home screen has a HOME button in its header (sh.js, data-shh). UI.hm = "the screen was opened from HOME" (no league menu, a plain header); inside a league the header is the team-color card and the league menu has seven items.
    This file holds: the team-color helpers, the league cards (MY LEAGUES and CONTINUE), SETTINGS with its four tabs (GAME, DISPLAY, DEVICE, LEAGUE), the openers for HOME and the home destinations. Nothing here writes a save except the LEAGUE tab (rename / delete) which uses the old calls. ---------- */
 const HS={set:'game',ren:false,del:false,home:false};
 /* v3.37 DEVELOPER SWITCH: seven taps on the version number on HOME within about 3 seconds toggle DEVELOPER MODE (localStorage pp_dev, per device, default OFF). OFF hides the testing tools: DEFENSE ONLY (TEST), the difficulty detail rows, UPDATE SAVES. It touches no save, league or cloud data. */
@@ -9,7 +9,7 @@ function devTap(){const now=Date.now();if(!DEV_T.t||now-DEV_T.t>3000){DEV_T.t=no
   try{recToast('DEVELOPER MODE '+(v?'ON':'OFF'))}catch(e){}try{ttlShow(true)}catch(e){}return v}return null}
 /* v3.37: a team name never breaks mid-word. It wraps at spaces (CSS); if one word is still wider than the card the text shrinks a step at a time (never below 9px). */
 function hsFitAll(){try{document.querySelectorAll('#top .ttl b').forEach(el=>{if(!el.offsetParent)return;el.style.fontSize='';let n=0,fs=parseFloat(getComputedStyle(el).fontSize)||12;while(n++<6&&el.scrollWidth>el.clientWidth+1&&fs>10){fs-=1;el.style.fontSize=fs+'px'}})}catch(e){}   /* v3.46: a long league name shrinks (down to 10 px) before it is cut */
- try{document.querySelectorAll('#app .hsc .hst,#app .hsk b,#app .xps span').forEach(el=>{if(!el.offsetParent)return;el.style.fontSize='';let n=0,fs=parseFloat(getComputedStyle(el).fontSize)||12;while(n++<8&&el.scrollWidth>el.clientWidth+1&&fs>9){fs-=1;el.style.fontSize=fs+'px'}})}catch(x){}}
+ try{document.querySelectorAll('#app .hsc .hst,#app .xps span').forEach(el=>{if(!el.offsetParent)return;el.style.fontSize='';let n=0,fs=parseFloat(getComputedStyle(el).fontSize)||12;while(n++<8&&el.scrollWidth>el.clientWidth+1&&fs>9){fs-=1;el.style.fontSize=fs+'px'}})}catch(x){}}
 let hsFitT=0;try{new MutationObserver(()=>{clearTimeout(hsFitT);hsFitT=setTimeout(hsFitAll,30)}).observe(document.body||document.documentElement,{childList:true,subtree:true})}catch(x){}
 document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('#ttl .hsv'))devTap()}catch(x){}});   /* home = SETTINGS was opened from HOME (no LEAGUE tab) */
 const hsInk=c=>{try{return cRat(c,'#ffffff')>=cRat(c,'#10131c')?'#ffffff':'#10131c'}catch(e){return'#ffffff'}};   /* white or dark text, whichever reads better on the team's primary color */
@@ -47,7 +47,7 @@ function hsInfo(e){
 /* v4.74 (#156): a Standard league's tag is its own type (8 TEAMS, 32 TEAMS, COLLEGE), not STANDARD (that word is a play style) */
 function hsKind(d){try{const L=d&&d.std;if(!L)return'LEAGUE';const sh=L.shape;if(!sh)return(L.teams?L.teams.length:8)+' TEAMS';if(sh.k==='COLLEGE')return'COLLEGE';return(L.teams?L.teams.length:0)+' TEAMS'}catch(e){return'LEAGUE'}}
 const hsSub=i=>sc(hmEsc(i.league))+' · <span class="nwr">'+sc(i.wk+' · '+i.rec).replace(/ /g,'\u00a0')+'</span>';   /* v3.80: and no break inside the record either ("0-0" broke at the hyphen in the light theme at 390 px) */   /* v3.37: the week and the record stay together (no break inside "week 1 · 0-0") */
-queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{hsKind,hsMuHtml,hsInfo:e=>hsInfo(e)})}catch(e){}});
+queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{hsKind,SET_REG,musFan:k=>musFan(k),hsInfo:e=>hsInfo(e)})}catch(e){}});
 const hsLastIdx=ix=>(ix||rdVis()).slice().sort((p,q)=>(q.upd||0)-(p.upd||0))[0]||null;
 /* a team-color league card; the tag is only for MY LEAGUES */
 function hsCard(e,attr,tag){const i=hsInfo(e);
@@ -91,15 +91,17 @@ function hsInstHint(){try{if(!instOn())return'';let n=+(lsGet(HINST_K)||0);if(!s
  const act=pwaEv?`<button type="button" class="hsshr sm" data-inst="go">Install</button>`:`<a class="hsshr sm" href="welcome.html#install" target="_blank" rel="noopener" data-inst="how">How to install</a>`;
  return`<div class="sm hsih" role="note">Add it to your home screen: full screen, works offline. ${act}<button type="button" class="hsihx" data-inst="no" aria-label="Hide this hint">×</button></div>`}catch(e){return''}}   /* v4.10: the 13+ line under the sign-in button (#45) */   /* v3.51: a redirect sign-in that came back signed out says so on HOME */
 /* v4.31: the level PLAY NOW really plays at (tu.js ezDrop: two levels below at 5 and under), in the same words as the league screen (df.js lvNext) */
-const hsFirstLv=()=>{try{const d=Math.round(XH.diff||5);return lvName(Math.max(1,d-(d<=5?2:1)))}catch(e){return'AMATEUR'}};
+const hsFirstLv=()=>{try{const d=Math.round(XH.diff||5);return lvTxt(Math.max(1,d-(d<=5?2:1)))}catch(e){return'AMATEUR · 3'}};
+/* v5.84 (#514): the line under PLAY NOW: the level and the engine */
+const hsPnSub=pn=>(pn?(setRaw('style')?hsFirstLv()+' (first game)':'Your first game'):lvTxt(XH.diff))+' · '+(!pn&&n3Pick()==='new'?N3.label:N3.old);
 function ttlShow(force){try{if(OL.pre)return;try{tmSync()}catch(e){}if(!force&&(navigator.webdriver||/jsdom/i.test(navigator.userAgent))&&!window.__TITLE)return;
-  const e=ttlEl(),ix=rdVis(),last=hsLastIdx(ix),n=ix.length,pulse=xhQsPulse(),pn=tutPlayNow();   /* v3.40: PLAY NOW on a phone with no leagues until the tutorial was done or skipped */
+  const e=ttlEl(),ix=rdVis(),last=hsLastIdx(ix),pn=tutPlayNow();   /* v3.40: PLAY NOW on a phone with no leagues until the tutorial was done or skipped */
   const ci=last?hsInfo(last):null;
   e.innerHTML=`<div class="ttw">${olHomeCard()}<h1 class="ttn">PIXEL PIGSKIN</h1><div class="tts">FOOTBALL</div>${foHomeHtml()}
-  ${ci?`<div class="hsk" style="${hsVars(ci.col)}"><div class="hskt"><b>${hmEsc(ci.team)}</b><small>${hsSub(ci)}</small></div><button type="button" class="hsqg" data-tt="qp">QUICK PLAY</button><button class="btn" data-tt="cont">CONTINUE</button></div>`:''}   ${''/* v4.76 (#170): a quick game for players with leagues too */}
-  ${ci?'':pn?'<button class="btn ttnow" data-tt="now">PLAY NOW</button><div class="sm lvpn">Level: '+hsFirstLv()+' (first game)</div>':`<button class="btn ttnow${pulse?' qsp':''}" data-tt="qp">QUICK PLAY</button>`}
-  ${rkHomeBtn()}<div class="ttb ttsm hsrow"><button class="btn alt" data-tt="lg">LEAGUES</button>${!styShows('book')?'':'<button class="btn alt" data-tt="pb">PLAYBOOK</button>'}<button class="btn alt" data-tt="help">HOW TO PLAY</button><button class="btn alt hsgear" data-tt="set" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></div>
-  ${hsInstHint()}${pbAskHtml()}<div class="hsf"><span class="hsa">${hsAcctInner()}</span><span class="hsv sm">${sc('V'+APP_VERSION)}${IS_BETA?' <b class="betat">BETA</b>':''}${devOn()?' <b class="devm">DEV</b>':''}</span><button type="button" class="hsshr sm" data-shr="go">Share the game</button>${hsMuHtml()}</div></div>`;   /* v4.25: SHARE is a small link by the version (no QR button on HOME) */
+  <button class="btn ttnow" data-tt="${pn?'now':'qp'}"><span>PLAY NOW</span><small class="lvpn">${hsPnSub(pn)}</small></button>
+  <div class="hstls">${rkHomeBtn()}<button type="button" class="btn alt hstl hslg" data-tt="lg"><svg viewBox="0 0 34 30" width="30" height="27" aria-hidden="true"><path d="M5 26V12M13 26V6M21 26V15M29 26V9" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/></svg><span>LEAGUES</span><small>${ci?sc(ci.wk+' · '+ci.rec):'Start a season'}</small></button></div>
+  <div class="hsbar"><div class="hsnav">${dlHomeBtn()}${!styShows('book')?'':'<button class="btn alt" data-tt="pb">PLAYBOOK</button>'}<button class="btn alt" data-tt="help">HOW TO PLAY</button><button class="btn alt hsgear" data-tt="set" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></div>
+  <div class="hsf"><span class="hsa">${hsAcctInner()}</span><span class="hsv sm">${sc('V'+APP_VERSION)}${IS_BETA?' <b class="betat">BETA</b>':''}${devOn()?' <b class="devm">DEV</b>':''}</span><button type="button" class="hsshr sm" data-shr="go">Share the game</button></div></div>${hsInstHint()}${pbAskHtml()}</div>`;   /* v4.25: SHARE is a small link by the version (no QR button on HOME) */
   e.classList.add('on');foPaintAll(e);try{acWarmSoon()}catch(x){}try{nvBar()}catch(x){}   /* v3.54: get sign-in ready after HOME is drawn */
   const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}catch(x){}}
 function openHome(){try{if(S&&!S.sbx)save()}catch(e){}UI.hm=true;HOME.tab=rdVis().length?'lg':'new';HOME.del=null;HOME.join=null;HOME.ret=null;renderHome();show('menu');ttlShow(true)}
@@ -112,13 +114,10 @@ function hmOpen(k){ttlHide();UI.hm=true;HOME.del=null;HOME.join=null;HOME.ret=nu
  else if(k==='set'){HS.set='play';HS.home=true;openSet()}
  try{const b=document.querySelector('#top button[data-shh]');if(b)b.focus({preventScroll:true})}catch(e){}}
 function ttlGo(a){try{
- if(a==='now'){tutGo();return}   /* v3.40 */
- if(a==='cont'){ttlHide();const ix=rdVis().slice().sort((p,q)=>(q.upd||0)-(p.upd||0));if(!ix.length){hmOpen('new');return}
-  let id=ix[0].id,g=false;for(const e of ix){if(gsHas(e.id)){id=e.id;g=true;break}}
-  hmPlay(id);if(g)n3Resume();return}
+ if(a==='now'){styFirst(tutGo);return}   /* v3.40 */
  if(a==='ex'){try{lsSet(QS_KEY,'1')}catch(x){}}   /* the first-launch pulse stops after the first tap */
  if(a==='qp'){if(xhQsDone()){hmOpen('ex');return}ttlHide();UI.hm=true;XH.fromHome=1;xhQuick();return}   /* v5.47 (#359, owner: "not getting options for exhibition game"): after the first quick game, HOME's QUICK PLAY opens the QUICK PLAY set-up (KICK OFF, the opponent, level, CLASSIC / NEW), and leaving a game lands back there; only the very first quick game still kicks off at once */
- if(a==='rk'){rkOpen();return}if(a==='fd'){fdOpen();return}   /* v5.16 (#248) */   /* v5.14 (#245) */   /* v4.58 (#136): HOME's QUICK PLAY goes straight to kickoff (random opponent, today's settings) */
+ if(a==='rk'){rkOpen();return}   /* v5.16 (#248) */   /* v5.14 (#245) */   /* v4.58 (#136): HOME's QUICK PLAY goes straight to kickoff (random opponent, today's settings) */
  hmOpen(a)}catch(x){try{openMenu()}catch(y){}}}
 /* the PLAYBOOK on HOME needs a league object to hang the designer on when no league is open: a throwaway one (never saved), like the exhibition's */
 function hsEnsureS(){if(S)return;try{S=lgNew(lgMake('PLAYBOOK','NFL'),0,true);S.sbx=1}catch(e){}}
@@ -131,29 +130,24 @@ function xexOpen(){
 const hsHasLg=()=>!HS.home&&!!(S&&!S.sbx);
 /* v4.38 (bulletin #93, owner: "maybe it would be better to have the categories running on the left, like league screen... display/sound is a bad title"): SETTINGS categories,
    shown as a rail on the left (hsSetWrap). Old keys still work: game -> PLAY, disp -> SCREEN. In a game ACCOUNT and LEAGUE are left out. */
-const SET_CATS=[['play','PLAY'],['new','STADIUM'],['call','PLAY CALLING'],['scr','SCREEN'],['snd','SOUND'],['acct','ACCOUNT'],['dev','DEVICE'],['lg','LEAGUE'],['dvp','DEVELOPER']],SET_OLD={game:'play',disp:'scr'};
+/* v5.84 (#514): by topic. CAMERA holds every camera; STADIUM OPTIONS shows with STADIUM, LEAGUE once you have a league */
+const SET_CATS=[['play','PLAY'],['cam','CAMERA'],['new','STADIUM OPTIONS'],['lg','LEAGUE'],['scr','LOOK'],['snd','SOUND'],['acct','ACCOUNT'],['dev','DEVICE'],['dvp','DEVELOPER']],SET_OLD={game:'play',disp:'scr',call:'play'};
 const setKey=k=>SET_OLD[k]||k;
-const hsSetTabs=inGame=>SET_CATS.filter(([k])=>(k!=='new'||n3SetOn())&&(k!=='lg'||(!inGame&&hsHasLg()))&&(k!=='dvp'||devOn()&&(!inGame||!!setRows('dvp')))&&!(inGame&&k==='acct'));
+const hsSetTabs=inGame=>SET_CATS.filter(([k])=>(k!=='new'||n3SetOn())&&(k!=='lg'||hsHasLg()||(!rkInGame()&&rdVis().length>0))&&(k!=='dvp'||devOn()&&(!inGame||!!setRows('dvp')))&&!(inGame&&k==='acct'));
 /* v4.40: label | control | (i); a control that doesn't fit goes under the label, the (i) stays up (.cw) */
 function crowFit(root){try{(root||document).querySelectorAll('.setw .crow').forEach(r=>{r.classList.remove('cw');r.classList.add('cmz');const c=[...r.children].find(x=>!x.classList.contains('stl')&&!x.classList.contains('stI')),l=r.querySelector('.stl');
  const need=c?c.scrollWidth:0,lw=l?Math.min(l.scrollWidth,120):0;r.classList.remove('cmz');if(need>r.clientWidth-52-lw)r.classList.add('cw')})}catch(e){}}
 new MutationObserver(()=>{if(crowFit.t)return;crowFit.t=requestAnimationFrame(()=>{crowFit.t=0;crowFit(document.getElementById('gset'));crowFit(document.getElementById('pzs'))})}).observe(document.body,{childList:true,subtree:true});
 window.addEventListener('resize',()=>{crowFit()});
-/* v4.40 (bulletin #98, owner: "have a small quiet toggle the music on and off on the home screen"): a note on HOME's bottom line, struck through when MUSIC is off.
-   It is SETTINGS > SOUND's MUSIC mute (volMute), so the level comes back when it is turned on and the two always agree. */
-const hsMuHtml=()=>{let off=false;try{off=muted||!volGet('music')}catch(e){}   /* v4.74 (#156): off whenever SOUND or MUSIC is off */return`<button type="button" class="hsmu${off?' off':''}" data-hsmu aria-pressed="${off}" aria-label="${off?'Music is off: turn it on':'Music is on: turn it off'}"><i aria-hidden="true">♪</i></button>`};
-function hsMuPaint(){document.querySelectorAll('[data-hsmu]').forEach(b=>{const t=document.createElement('div');t.innerHTML=hsMuHtml();b.replaceWith(t.firstElementChild)})}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hsmu]');if(!b)return;const was=muted||!volGet('music');if(was){if(muted){sndSet(true);try{sndSync()}catch(x){}try{crowdSync();silApply()}catch(x){}}if(!volGet('music'))volMute('music')}else volMute('music');try{volPaint()}catch(x){}hsMuPaint();try{musTick()}catch(x){}}catch(x){}});
-/* v4.57 (#135): CASUAL settings = one short page (play style, game speed, sound and music, theme, presentation, account) and MORE SETTINGS for the rest, grouped as before */
-const CAS_SET=['style','engine','speed','rkcam','sound','vol.music','theme','pres'];   /* v5.17 (#255): the ranked camera in CASUAL too */
-function hsCasBody(inGame){const rows=CAS_SET.map(id=>{const e=SET_REG.find(x=>x.id===id);if(!e||!e.row||(e.if&&!e.if()))return'';try{return e.row()}catch(x){return''}});
- const nw=n3SetOn()?`<div class="card hbw n3sg"><h3>STADIUM</h3><div class="stg">${setRows('new').join('')}</div>${rsdRow('stadium')}</div>`:'';   /* v5.54 (#383): CASUAL's short page shows the STADIUM section too */
- return stgPretty(`<div class="stg">${rows.join('')}</div>`,'cas',inGame)+nw+(inGame?'':`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}<div class="row"><button class="btn xs alt" data-cg="open">SAVES AND CODES</button></div></div>`)+`<div class="stk"><button type="button" class="btn alt" data-hsmore="1">MORE SETTINGS</button><p class="sm stmore">Field look, play calling, device and more.</p></div>`}
+/* v4.57 (#135), v5.84 (#514): CASUAL settings = one short page; MORE OPTIONS opens the topics */
+const CAS_SET=['style','engine','level','sound','vol.music'];
+function hsCasBody(inGame){const rows=(rkInGame()?['speed','rkcam','sound','vol.music']:CAS_SET).map(id=>{const e=SET_REG.find(x=>x.id===id);if(!e||!e.row||(e.if&&!e.if()))return'';try{return e.row()}catch(x){return''}});
+ return stgPretty(`<div class="stg">${rows.join('')}</div>${rsdRow('play')}`,'cas',inGame)+`<div class="stk"><button type="button" class="btn alt" data-hsmore="1">MORE OPTIONS</button><p class="sm stmore">Cameras, kicks, play calling, looks, sign-in and more.</p></div>`}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hsmore]');if(!b)return;HS.more=b.dataset.hsmore==='1';
  if(document.getElementById('pzs')&&document.getElementById('pzs').classList.contains('on'))pzSetDraw();else openSet();const s=$('gset');if(s)s.scrollTop=0}catch(x){}});
 function hsSetWrap(t,inGame,attr){t=setKey(t);const cats=hsSetTabs(inGame);if(!cats.some(x=>x[0]===t))t=cats[0][0];
  if(styShows('simpleSettings')&&!HS.more)return`<div class="setw setcas"><div class="setb">${hsCasBody(inGame)}</div></div>`;
- return`<div class="setw"><nav class="setr" aria-label="Settings categories">${cats.map(([k,l])=>`<button type="button" class="${k===t?'on':''}" ${attr}="${k}" aria-current="${k===t?'page':'false'}">${l}</button>`).join('')}</nav><div class="setb">${hsSetBody(t,inGame)}${styShows('simpleSettings')?`<div class="stk"><button type="button" class="btn alt" data-hsmore="0">FEWER SETTINGS</button></div>`:''}</div></div>`}
+ return`<div class="setw"><nav class="setr" aria-label="Settings categories">${cats.map(([k,l])=>`<button type="button" class="${k===t?'on':''}" ${attr}="${k}" aria-current="${k===t?'page':'false'}">${l}</button>`).join('')}</nav><div class="setb">${hsSetBody(t,inGame)}${styShows('simpleSettings')?`<div class="stk"><button type="button" class="btn alt" data-hsmore="0">FEWER OPTIONS</button></div>`:''}</div></div>`}
 /* v2.94 AI TRAINING: how fast the other teams improve = rules.up.aiPct (LOW 0.5, NORMAL 0.8, HIGH 1.0). A local league can change it; a linked or account league shows it (its rules live in the cloud copy). */
 const AIT=[['LOW',0.5],['NORMAL',0.8],['HIGH',1]];
 const aiLevel=s=>{const u=s&&s.std&&s.std.rules&&s.std.rules.up;if(!u)return null;return(AIT.reduce((b,x)=>Math.abs(x[1]-u.aiPct)<Math.abs(b[1]-u.aiPct)?x:b,AIT[1]))[0]};
@@ -185,7 +179,9 @@ const lgNameOf=s=>{try{const L=s.lg||(s.std?stdView(s):null);return L?L.name:s.n
    gives each row one short line (the full text behind (i)), turns OFF/ON rows into switches (the original buttons stay, hidden, and the switch clicks them),
    puts labels in sentence case, drops "Takes effect at once." and the per-tab "saved on this phone" note (one "Saved on this device." line at the bottom). */
 const lvLab=t=>String(t||'').toLowerCase().replace(/(^|[\s-])[a-z]/g,c=>c.toUpperCase());   /* v4.54: ALL-PRO -> All-Pro */
-const STG_SHORT={sty:v=>({casual:'Just play: kicks and upgrades are automatic.',standard:'Adds your own plays, timeouts, CHECK and scouting.',coach:'Everything: every playbook, MOTION and the numbers.'})[v],
+const STG_SHORT={n3e:'PIXEL: the game as you know it. STADIUM: a 3D field.',lvs:'1 is the easiest, 10 the hardest.',n3bw:'QUICK: straight to the next play. WATCH: it waits for a tap.',n3kk:v=>v==='AUTO'?'Kicks and returns play by themselves.':'You kick, and run the returns.',
+ n3cs:'Also in the game\'s MENU.',n3fs:'Watch from the other sideline.',n3p:'How you throw on a touch screen.',n3pk:'How long your line holds. NORMAL follows the level.',n3lk:'3D players, or SPRITES as in PIXEL.',n3ql:'LOW is smoother. HIGH adds shadows.',pres:v=>v==='quick'?'Skips the shows.':v==='custom'?'You pick each show below.':'Every show and replay moment.',
+ sty:v=>({casual:'Just play: kicks and upgrades are automatic.',standard:'Adds your own plays, timeouts, CHECK and scouting.',coach:'Everything: every playbook, MOTION and the numbers.'})[v],
  spd:'Slower also makes quarters take longer.',kk:v=>v==='AUTO'?'Extra points and field goals kick themselves.':'You aim every kick.',ua:v=>v==='AUTO'?'The coach spends your credits after each game.':'You spend your credits on upgrades.',
  ct:'Starter is a short list. All plays is the whole book.',dcs:'You pick a defense when they get the ball.',dfx:'Advanced: more choices, not stronger.',ofx:'Simple: starter plays. Advanced: every play.'   /* v4.53 (#127 17): the offense playbook row gets its (i) like every other row */,dcall:'Suggested = the top play for the down.',
  to:'3 timeouts a half, called from the MENU.',dt:'The banner names the play and the tackler.',rec:'Records one game of play data, then turns off.',rta:'After each game: too easy, right or too hard?',
@@ -195,9 +191,9 @@ const STG_SHORT={sty:v=>({casual:'Just play: kicks and upgrades are automatic.',
  up:'Plays sideways while the phone is upright.',zl:'Stops pinch zoom on the game.',dir:'Which way you drive on screen.',dd:'Your defenders, -5 to +5. 0 is normal.',
  rl:'Weaker than average? Opponents go softer.',ai:'How fast the other teams improve.',ar:'A short write-up after each game. Needs the internet.',cn:'After each game: what beat you and what to try.',ro:'1, 2, 3, HOT and CK on the play cards.',ag:v=>v==='0'?'Ages and ratings stay. Nobody retires.':'Players grow, peak, decline and retire.',
  kp:v=>v==='all'?'You manage the whole roster.':'You manage 10; the game does the rest.',dv:'New: opponents play to their style. Next game on.',q:'Length of each quarter.',dl:v=>'How hard the games are. '+lvLab(typeof dName==='function'?dName():'')+(typeof LV_LINE!=='undefined'&&LV_LINE[dName()]?': '+LV_LINE[dName()]:'')};   /* v4.54 (#127 15): LEVEL, QUARTER and DRIVE get the (i) like the other categories */
-const STG_GROUPS={dev:[['THIS DEVICE',['up','zl','fbk']],['HELP IMPROVE THE GAME',['rta','pda','sq','*'],'You can turn these off.']],lg:[["THIS LEAGUE'S GAMES",['dl','lgs','q','dir','dd']],['TEAMS',['kp','ag','ai','rl','dv','*']]]};   /* v4.38: one plain list per category; DEVICE has two small headings */
+const STG_GROUPS={play:[['',['*']],['PLAY CALLING',['dcs','dfx','ofx','rdp','dcall','ro','sn']],['AFTER THE GAME',['ar','cn']]],dev:[['THIS DEVICE',['up','zl','fbk']],['HELP IMPROVE THE GAME',['rta','pda','sq','*'],'You can turn these off.']],lg:[['EVERY LEAGUE',['ua','pr']],["THIS LEAGUE'S GAMES",['dl','lgs','q','dir','dd']],['TEAMS',['kp','ag','ai','rl','dv','*']]]};   /* v4.38: one plain list per category; DEVICE has two small headings */
 const stgKey=w=>{if(w.classList.contains('acw'))return'ac';if(w.classList.contains('lgew'))return'lgs';for(const c of w.querySelectorAll('button,input,select'))for(const a of c.attributes)if(a.name.startsWith('data-')){const k=a.name.slice(5);return k==='v24'?String(a.value).replace(/\d$/,''):k}return''};
-const stgLabel=t=>{t=String(t||'').trim();const w=t.split(' ').map(x=>/^(AI|QB|RB|WR|TE|MENU|DL|LB|DB|XP|PIXEL:?|STADIUM)$/.test(x)?x:x.toLowerCase()).join(' ');return w.charAt(0).toUpperCase()+w.slice(1)};
+const stgLabel=t=>{t=String(t||'').trim();const w=t.split(' ').map(x=>/^(AI|QB|RB|WR|TE|MENU|DL|LB|DB|XP|PIXEL:?|STADIUM:?)$/.test(x)?x:x.toLowerCase()).join(' ');return w.charAt(0).toUpperCase()+w.slice(1)};
 const stgSel=w=>{const b=[...w.querySelectorAll('button')].find(x=>!x.classList.contains('alt')&&x.dataset&&Object.keys(x.dataset).length);if(!b)return'';const k=Object.keys(b.dataset)[0];return String(b.dataset[k]).replace(/^(to|sn|hx|cb)/,'')};
 const stgTx=x=>String(x.textContent||'').replace(/[^A-Z]/g,'');
 function stgRow(w){const key=stgKey(w),row=w.querySelector('.row'),lab=row&&row.querySelector('.sm');w.dataset.sk=key;
@@ -219,7 +215,7 @@ function stgPretty(html,t,inGame){try{if(typeof document==='undefined')return ht
   const anchor=document.createElement('div');anchor.className='stgs';
   const first=rows[0];if(first){const host=first.closest('.card')||first.closest('.stg')||first;host.before(anchor)}else R.appendChild(anchor);
   for(const [title,keys,note] of G){const mine=[];for(const k of keys){if(k==='*')rows.forEach(w=>{if(!used.has(w)&&!G.some(g=>g[1].includes(w.dataset.sk))){used.add(w);mine.push(w)}});else rows.forEach(w=>{if(!used.has(w)&&w.dataset.sk===k){used.add(w);mine.push(w)}})}
-   if(!mine.length)continue;const c=document.createElement('div');c.className='card hbw stc';c.dataset.sg=title;c.innerHTML=`<h3 class="sth">${title}</h3>${note?`<div class="sm stn">${note}</div>`:''}`;mine.forEach(w=>c.appendChild(w));anchor.appendChild(c)}
+   if(!mine.length)continue;const c=document.createElement('div');c.className='card hbw stc';c.dataset.sg=title;c.innerHTML=`${title?`<h3 class="sth">${title}</h3>`:''}${note?`<div class="sm stn">${note}</div>`:''}`;mine.forEach(w=>c.appendChild(w));anchor.appendChild(c)}
   R.querySelectorAll('.stg').forEach(x=>{if(!x.querySelector('.stw')&&!x.textContent.trim())x.remove()});
   R.querySelectorAll('.card').forEach(x=>{if(!x.classList.contains('stc')&&x.querySelector('h3')&&!x.querySelector('.stw,.row,.stk,p,.sm:not(h3)')&&x.children.length===1)x.remove()})}
  if(t==='acct'||t==='dev'){const ac=[...R.querySelectorAll('.card h3')].find(h=>/YOUR ACCOUNT/.test(h.textContent));if(ac){ac.textContent='ACCOUNT';ac.classList.add('sth');ac.parentNode.classList.add('stc');ac.parentNode.dataset.sg='ACCOUNT'}
@@ -237,15 +233,15 @@ document.addEventListener('click',e=>{try{const i=e.target.closest&&e.target.clo
 function hsSetBody(t,inGame){t=setKey(t);return stgPretty(hsSetBody0(t,inGame),t,inGame)}
 function hsSetBody0(t,inGame){t=setKey(t);
  const st=a=>`<div class="stg">${a.join('')}</div>`;
- if(t==='new')return st(setRows('new'))+rsdRow('stadium');   /* v5.54 (#383): every NEW setting in one place */
- if(t==='play')return st(setRows('play'))+(inGame?dfCard():'')+rsdRow('pixel');   /* v4.46 (#109): every category's rows come from the registry (set.js setRows) */
- if(t==='call')return st(setRows('call'))+(S?'':`<p class="sm stnote">${sc('THE PLAYBOOK LEVELS, THE DEFAULT CALL AND DEFAULT PLAYBOOK ARE SAVED WITH EACH LEAGUE. OPEN A LEAGUE OR A GAME TO CHANGE THEM.')}</p>`);   /* v4.40 (bulletin #96 2b.7): say why those rows are not here */
- if(t==='scr')return st(setRows('scr'));
- if(t==='snd')return st(setRows('snd'));
+ if(t==='new')return st(setRows('new'))+rsdRow('new');
+ if(t==='cam')return st(setRows('cam'))+rsdRow('cam');   /* v5.54 (#383): every NEW setting in one place */
+ if(t==='play')return st(setRows('play'))+(S||!styShows('bookLevels')?'':`<p class="sm stnote">The playbook levels and the default call are saved with each league. Open a league or a game to change them.</p>`)+(inGame?dfCard():'')+rsdRow('play');   /* v4.46 (#109): every category's rows come from the registry (set.js setRows) */
+ if(t==='scr')return st(setRows('scr'))+rsdRow('scr');
+ if(t==='snd')return st(setRows('snd'))+rsdRow('snd');
  if(t==='acct')return`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}${daRow()}<div class="row"><button class="btn xs alt" data-cg="open">SAVES AND CODES</button></div></div>`;
- if(t==='dev')return st(setRows('dev'))+(inGame?(OL.on&&G&&G.online?`<div class="stk"><button class="btn alt" data-rp="open">SEND REPORT</button></div>`:''):`<div class="stk">${shgBtns()}<div class="sm shgl">${sc('SEND A FRIEND THE LINK TO THE GAME.')}</div><button class="btn alt" data-hs="help">HOW TO PLAY</button><button class="btn alt" data-rp="open">SEND REPORT</button></div><p class="sm">${sc(`VERSION V${APP_VERSION}`)}</p>`);
+ if(t==='dev')return st(setRows('dev'))+rsdRow('dev')+(inGame?(OL.on&&G&&G.online?`<div class="stk"><button class="btn alt" data-rp="open">SEND REPORT</button></div>`:''):`<div class="stk">${shgBtns()}<div class="sm shgl">${sc('SEND A FRIEND THE LINK TO THE GAME.')}</div><button class="btn alt" data-hs="help">HOW TO PLAY</button><button class="btn alt" data-rp="open">SEND REPORT</button></div><p class="sm">${sc(`VERSION V${APP_VERSION}`)}</p>`);
  if(t==='dvp')return st(setRows('dvp'))+(inGame?'':svuCard());
- return hsLgBody()}
+ return st(setRows('lg'))+rsdRow('lg')+(hsHasLg()&&!inGame?hsLgBody():'')}
 /* v2.79: UPDATE SAVES card (SETTINGS > DEVICE) */
 function svuCard(){let a;try{a=saveAudit()}catch(e){return''}
  const kb=Math.round(a.chars/1000),n=a.old+a.extra+a.orphan;

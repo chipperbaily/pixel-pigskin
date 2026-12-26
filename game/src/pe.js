@@ -25,7 +25,7 @@ function peSetup(type){
  const rs=typeof G.rs==='number'?G.rs:0;let h=Math.imul(rs^0x2545f491,0x9e3779b1);h^=h>>>15;
  return{v:1,engine:peNow().id,type,
   teams:{me:pePlain(RRT()),them,roster:pePlain(RO()),names:pePlain(S&&S.names)},
-  call:{name:cp?cp.name:null,run:type==='run',kind:PE_CALL?(cp.run&&cp.run.k)||null:rn?rn.k||null:null,pa:PE_CALL?!!cp.pa:!!(G.play&&G.play.pa),draw:PE_CALL?!!(cp.run&&cp.run.k==='draw'):!!(G.play&&G.play.dr),flip:!!G.flip,motion:G.mot?G.mot.i:null,check:G.ckRun?'run':G.ckHot?'hot':G.ckFlip?'flip':null,swap:(G.ckSw|0)>=0,hot:peHot(),   /* v5.43: G.ckAlt is SWAP's list cache and G.ckOpen is never set, so neither is a check; a SWAP is simply the new call */
+  call:{name:cp?cp.name:null,trick:cp&&cp.trick||null,run:type==='run',kind:PE_CALL?(cp.run&&cp.run.k)||null:rn?rn.k||null:null,pa:PE_CALL?!!cp.pa:!!(G.play&&G.play.pa),draw:PE_CALL?!!(cp.run&&cp.run.k==='draw'):!!(G.play&&G.play.dr),flip:!!G.flip,motion:G.mot?G.mot.i:null,check:G.ckRun?'run':G.ckHot?'hot':G.ckFlip?'flip':null,swap:(G.ckSw|0)>=0,hot:peHot(),   /* v5.43: G.ckAlt is SWAP's list cache and G.ckOpen is never set, so neither is a check; a SWAP is simply the new call */
    spots:{qb:sp(G.qb),ol:(G.ol||[]).map(sp),recs:(G.recs||[]).map((r,i)=>Object.assign(sp(r),{slot:PE_SLOT[plSlot(r)],route:r.route||null}))}},
   def:{id:G.def?G.def.id:null,name:G.def?G.def.name:null,look:G.look?G.look.id:null,slant:G.slant0|0},
   spot:{los:l,down:G.down,togo:G.fd-l,fd:G.fd,pat:!!G.pat,hash:HASH_Y?clamp((+G.bd||0)/HASH_Y,-1,1):0},

@@ -24,11 +24,16 @@ try{addEventListener('online',()=>{NET.fail=false;netPaint();try{pdaRetry()}catc
 /* is anything waiting to go up? (the cloud copy, a linked league's queue, play data) */
 function netPending(){try{if(S){if(S.lnk&&typeof lnPending==='function'&&lnPending(S))return true;if(typeof cgStatus==='function'){const c=cgStatus(S.id);if(c&&c.k==='wait')return true}}}catch(e){}
  try{if(typeof pdaQ==='function'&&pdaQ().length)return true}catch(e){}return false}
+/* v5.83 (#513): the tag stands beside the screen's title, never on a button; a screen without a title (HOME) has it in the top left corner, and if a button is in the way it goes to the bottom left */
+function netPlace(t){try{const vis=e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(e).visibility!=='hidden'&&!!e.offsetParent},hit=(x,y,w,h)=>[...document.querySelectorAll('button,a,select,input')].some(b=>{if(!vis(b))return false;const r=b.getBoundingClientRect();return r.left<x+w&&r.right>x&&r.top<y+h&&r.bottom>y&&(e=>!!e&&(e===b||b.contains(e)))(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))});
+  const w=t.offsetWidth||80,h=t.offsetHeight||24,T=[...document.querySelectorAll('#app .bar .s,#app header b,#app h1,#app h2')].filter(vis).filter(e=>e.getBoundingClientRect().top<70&&!e.closest('#ttl')&&(o=>{const r=e.getBoundingClientRect(),q=document.elementFromPoint(r.left+4,r.top+r.height/2);return!!q&&(q===e||e.contains(q)||q.contains(e))&&!q.closest('#ttl')})()).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0];
+  const P=[];if(T){const g=document.createRange();g.selectNodeContents(T);const r=g.getBoundingClientRect();P.push([r.right+12,r.top+r.height/2-h/2])}P.push([10,8],[10,innerHeight-h-10]);
+  const p=P.find(([x,y])=>x+w<innerWidth-4&&!hit(x,y,w,h))||P[P.length-1];t.style.left=Math.round(p[0])+'px';t.style.top=Math.round(p[1])+'px';t.style.right='auto'}catch(e){}}
 /* the tag and the greyed buttons */
 function netPaint(){try{let t=document.getElementById('nett');
  const off=netOff(),show=off&&!(typeof GMD!=='undefined'&&GMD);   /* menus only: never on the game screen */
  if(!t){t=document.createElement('div');t.id='nett';t.setAttribute('role','status');t.setAttribute('aria-live','polite');(document.getElementById('app')||document.body).appendChild(t)}
- const txt=show?'OFFLINE'+(netPending()?" · Will sync when you're back online":''):'';if(t.textContent!==txt)t.textContent=txt;t.classList.toggle('on',show);
+ const txt=show?'OFFLINE'+(netPending()?" · Will sync when you're back online":''):'';if(t.textContent!==txt)t.textContent=txt;t.classList.toggle('on',show);if(show)netPlace(t);
  document.querySelectorAll(NET_SEL).forEach(b=>{const was=b.classList.contains('netx');if(was===off)return;b.classList.toggle('netx',off);if(off){b.setAttribute('aria-disabled','true');b.dataset.nettitle=b.title||'';b.title='Needs internet'}else{b.removeAttribute('aria-disabled');b.title=b.dataset.nettitle||'';delete b.dataset.nettitle}})}catch(e){}}
 setInterval(netPaint,800);
 /* a tap on an online-only button while offline: say so, do nothing else */

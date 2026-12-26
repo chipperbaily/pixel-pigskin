@@ -11,3 +11,13 @@ dcbs  # v4.80: its score block
 dcbd  # v4.80: its down line
 dcbk  # v4.80: its clock block
 bkbar # v4.80: the BOOK action bar (boBar, deleted in v4.79)
+hsmu  # v5.84 (#514): the music note on HOME
+hsk   # v5.84: the CONTINUE card
+hskt  # v5.84: its text
+hsqg  # v5.84: its QUICK PLAY link
+hsrkw # v5.84: the RANKED / FRIENDS row
+hsfd  # v5.84: the FRIENDS button on HOME
+ttb   # v5.84: the old HOME button grid
+ttsm  # v5.84: its small row
+hsrow # v5.84: its one-line row
+tusty # v5.84: the style picker on the tutorial's last card (it is the first pick now)

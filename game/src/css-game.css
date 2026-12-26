@@ -27,7 +27,6 @@
 .bt.p{background:var(--bt);color:var(--btx);border-color:#fff}
 .bt.mn{display:flex;align-items:center;justify-content:center;flex:none;position:relative;width:max(52px,calc(58px*var(--k)));min-width:0;height:calc(34px*var(--k));min-height:0;padding:0;border:0;font-size:calc(14px*var(--k));background:#2b3a55;color:#fff;box-shadow:0 calc(3px*var(--k)) 0 #141c2c;margin-right:calc(6px*var(--k))} /* v2.34: MENU, upper left of the banner, the old quiet menu-button look (the v1.8x .btn.alt colors), NOT yellow. Drawn about 31 px tall to fit the banner; the tap area is 44+ px tall (52 on an iPad) through the ::after, as PAUSE had. Hidden (space kept, no taps) from the snap until the play is over. */
 .bt.mn::after{content:'';position:absolute;left:-4px;right:-4px;top:calc(-1*max(0px,(var(--tp) - 34px*var(--k))/2));bottom:calc(-1*max(0px,(var(--tp) - 34px*var(--k))/2))}
-
 /* v2.40: timeouts left as small marks under each team's name in the banner; the TIMEOUT chip sits just right of the clock (absolute, so the clock stays centered) and is shown before the snap in the last 2 minutes of a half. Tap area 44+ px through ::after (52 on an iPad, like MENU). */
 .gh .abw{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:calc(2px*var(--k))}
 .gh .tos{display:flex;gap:calc(2px*var(--k));height:max(3px,calc(5px*var(--k)));font-style:normal}.gh .tos:empty{display:none}
@@ -35,12 +34,10 @@
 .gh .bmid{position:relative}
 .gh .bt.tcp{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:calc(8px*var(--k));min-width:0;width:auto;height:calc(24px*var(--k));min-height:0;padding:0 calc(8px*var(--k));border:0;font-size:calc(12px*var(--k));background:#ffb52e;color:#10142a;box-shadow:0 calc(2px*var(--k)) 0 #141c2c;display:flex;align-items:center;justify-content:center}
 .gh .bt.tcp::after{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:max(44px,100%);transform:translateY(-50%)}
-
 @media (max-width:640px){.bt.mn{width:44px;margin-right:2px}.gh .bsc{gap:calc(4.5px*var(--k))}.gh .n{margin-right:calc(3.6px*var(--k))}} /* v2.34: on a very small phone (568x320) the left group, MENU included, still stays clear of the centered clock */
 #bPlay{position:absolute;bottom:calc(var(--pb) + 8px);width:calc(128px*var(--kb));min-width:0;height:calc(54px*var(--kb));min-height:0;padding:0;font-size:calc(20px*var(--kb));background:var(--bt);color:var(--btx);border:3px solid #fff}
 /* v3.34 FLAG A PLAY (rec.js): only while a game is being recorded, only between plays; under the banner at the left safe edge, 44 px or more to tap, quiet blue-grey (yellow is for the one main action) */
 #bFlag{position:absolute;left:calc(var(--pl) + 8px);top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:3;display:flex;align-items:center;justify-content:center;min-width:max(56px,calc(64px*var(--k)));height:max(44px,calc(46px*var(--k)));min-height:0;padding:0 calc(10px*var(--k));border:0;font-size:max(10px,calc(13px*var(--k)));background:#2b3a55;color:#fff;box-shadow:0 calc(3px*var(--k)) 0 #141c2c}
-
 .shp .g2 .bt.fw{white-space:normal;line-height:1.3;padding:calc(6px*var(--k)) calc(4px*var(--k))}
 .shp .bt.fw.sel{background:var(--sel,#fff);color:var(--selt,#10142a)}
 /* v2.97 THE ONLINE STATUS STRIP (#olsb): one strip on both phones, replacing the old LIVE / LINK LOST tag and the status line. A state word on a solid color with a symbol (yellow = wait, green = good, red = problem), then one instruction line (#lkst). On the field it floats under the game banner (clear of MENU, the corner button and the scoreboard); on the room, pick and halftime screens (.fl) it is the first thing inside the screen. Text 13 px or more, buttons 44 px (52 on an iPad). */
@@ -75,7 +72,6 @@
 /* v4.49 (#121): MOTION, right above CHECK, the same size and side */
 #bMot{position:absolute;bottom:calc(var(--pb) + 14px + 100px*var(--kb));width:calc(110px*var(--kb));height:calc(40px*var(--kb));min-height:0;padding:0;font-size:calc(15px*var(--kb));font-family:'Atk',sans-serif;font-weight:700;z-index:6}
 #bMot.l{left:calc(var(--pl) + 8px)}#bMot.r{right:calc(var(--pr) + 8px)}
-
 /* v4.84 (#196): the game controls are shown and hidden by one switch (ctl.js, rule in css-kit.css); the per-overlay hide rules that were here are gone */
 .shb{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:calc(var(--pt) + 8px) calc(var(--pr) + 8px) calc(var(--pb) + 8px) calc(var(--pl) + 8px)}
 .shb.on{display:flex}
@@ -96,7 +92,6 @@
 /* ===== v2.08 UI step 6 part B: the readable font. Descriptive text (notes, labels, sublines, table captions, the key) is Atkinson Hyperlegible 400 in sentence case (the case is made in the source by sc(), p1.js). Size = 1.3 times the Press Start step it replaces: the old 12 px note step (--t1) becomes 15.6 px, the old 10 px step (--t0) becomes 13 px (iPad 18.2 and 15.6); 13 px is the floor; line height 1.35. Titles, nav labels, tabs, buttons, headings, team names and numbers stay Press Start 2P. ===== */
 #app :is(.sm,p,.stp,.lgkey dd,.dckey li):not(.btn):not(.stt):not(.x9):not(.x8){font-family:'Atk',sans-serif!important;font-weight:400!important;letter-spacing:0!important;font-size:max(13px,calc(var(--t1)*1.3))!important;line-height:1.35!important}
 #app :is(small,.czp,.dcc span,.bkd span,.bkn.dim,.hbnt):not(.btn):not(.x9):not(.x8){font-family:'Atk',sans-serif!important;font-weight:400!important;letter-spacing:0!important;font-size:max(13px,calc(var(--t0)*1.3))!important;line-height:1.35!important}
-
 /* v3.37: one rule for fonts: pixel font for titles, buttons, names and short labels; Atk for every sentence, description and stat line */
 #app :is(.btn.pc .sgr,.btn.pc .sgm,.gle,.sugs){font-family:'Atk',sans-serif!important;font-weight:400!important;letter-spacing:0!important;font-size:max(13px,calc(var(--t1)*1.3))!important;line-height:1.35!important}
 #app .sm #olcd{font-size:inherit!important} /* v2.11: the pick countdown is a span inside .sm; the generic `* {font-size:var(--t1)}` rule made it 12 px, under the 13 px floor */
@@ -216,14 +211,11 @@
 #app .hpt .hpk{font-size:.7em}
 #cf{position:absolute;inset:0;pointer-events:none;overflow:hidden}#cf i{position:absolute;top:0;width:6px;height:6px;will-change:transform,opacity}
 #ttl{justify-content:center;background:var(--c-ttl);padding:max(var(--s4),env(safe-area-inset-top)) max(var(--s4),env(safe-area-inset-right)) max(var(--s4),env(safe-area-inset-bottom)) max(var(--s4),env(safe-area-inset-left));overflow:hidden;z-index:90}
-
-
 #app #ttl h1.ttn{position:relative;z-index:1;margin:0;font-size:clamp(20px,min(6.4vw,11vh),52px);color:var(--c-ttn);text-shadow:var(--c-ttnsh);letter-spacing:.04em;line-height:1.2;text-align:center}
 #app #ttl .tts{position:relative;z-index:1;font-size:clamp(10px,2.4vw,16px);color:var(--c-tts);letter-spacing:.3em;text-shadow:var(--c-ttssh)}
 #app #ttl .ttw{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:var(--s3);margin:auto 0}
 #app #ttl .hsq{position:relative;z-index:1;margin:var(--s3) auto 0;max-width:360px;padding:var(--s2) var(--s3);border-radius:10px;background:rgba(0,0,0,.45);text-align:center}#app #ttl .hsq .sm{color:#fff;display:block;margin-bottom:var(--s2)}#app #ttl .hsqb{display:flex;flex-direction:column;gap:var(--s2)}.pbl{flex:none;display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;justify-content:space-between;padding:var(--s2) var(--s3);margin:var(--s2) 0;border-radius:8px;background:rgba(255,204,0,.14);border:1px solid var(--yel,#fc0)}.pbl .sm{flex:1 1 200px}.pblb{display:flex;gap:var(--s2)}
 #app #ttl .hsf{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;justify-content:center;margin-top:var(--s3);min-height:44px}#app #ttl .hsv{color:var(--c-mtx,#cfd6ea)}#app #ttl .hsshr{background:none;border:0;padding:10px 6px;min-height:44px;color:var(--c-mtx,#cfd6ea);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}#app #ttl .hsshr:hover,#app #ttl .hsshr:focus-visible{color:#fff}#app #ttl .hsa .sm{color:var(--c-hsa,#fff)}
-#app #ttl .ttb{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:var(--s3);justify-content:center;margin-top:var(--s3)}
 #app #ttl .btn{min-width:11em;min-height:44px}
 #app #ttl .btn.alt{background:var(--c-ttlalt,#10213a);color:#fff;border-color:var(--c-ttlaltln,#9fb4d8)}
 @keyframes ppfade{from{opacity:0}to{opacity:1}}
@@ -234,5 +226,4 @@
  .ovp.on,#xp.on,.shp{animation:ppfade .12s ease-out}
 }
 /* v2.50: first-launch pulse on EXHIBITION (soft glow; none under reduced motion) */
-@media (prefers-reduced-motion:no-preference){#nav button.qsp{animation:ppqs 1.8s ease-in-out infinite}}
 @keyframes ppqs{0%,100%{box-shadow:inset 0 0 0 0 rgba(255,212,0,0)}50%{box-shadow:inset 0 0 14px 2px rgba(255,212,0,.55)}}

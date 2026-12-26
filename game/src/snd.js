@@ -15,17 +15,17 @@ const CROWD_LAYER=.72,MASTER_VOL=1,CROWD_BASE=.045,CROWD_SWELL=.11,CROWD_HUSH=.0
  HIT_BIG_VOL=.34,HIT_SM_VOL=.2,SLAP_VOL=.13,SND_VAR=.08,ECHO_MIX=.16,PAN_MAX=.35,HITSTOP_MS=80,HITSTOP_MIN=.7;
 const CROWD_K='pixelPigskin.crowd';
 /* v4.21 (#70) SOUND SETTINGS: three volumes, 0-100 each (device keys pixelPigskin.vol.fx / .crowd / .music), each its own gain into the master; 0 = off.
-   EFFECTS = hits, whistle, HUT, slap and the beeps; CROWD = the bed, cheers, groans and the roar; MUSIC = the menu music and fanfares (mus.js).
-   MUSIC's default VOL_MUSIC0 is today's level (MUSIC_VOL); 100 is about 3x that. The old CROWD / MUSIC ON-OFF keys carry over (OFF = 0).
+   EFFECTS = hits, whistle, HUT, slap, the beeps and the fanfares; CROWD = the bed, cheers, groans and the roar; MUSIC = the menu music (mus.js).
+   MUSIC is OFF until the player turns it on (v5.84, #514); it then comes in at VOL_ON.music (18). VOL_MUSIC0 is the slider's place for full loudness (MUSIC_VOL); 100 is about 3x that. The old CROWD / MUSIC ON-OFF keys carry over (OFF = 0).
    PLAY SOUND ON SILENT (pixelPigskin.silent, default OFF): navigator.audioSession.type 'ambient' (respects the silent switch, plays alongside the phone's own music)
    or 'playback' (ON). Where audioSession does not exist the row is hidden and nothing changes.
    DUCK: a fanfare or the roar lowers the crowd bed and the menu music to DUCK_TO for its length (sndDuck). */
-const VOL_K='pixelPigskin.vol.',VOL_DEF={fx:100,crowd:100,music:18},VOL_MUSIC0=35,SIL_K='pixelPigskin.silent',DUCK_TO=.4;
+const VOL_K='pixelPigskin.vol.',VOL_DEF={fx:100,crowd:100,music:0},VOL_ON={fx:100,crowd:100,music:18},VOL_MUSIC0=35,SIL_K='pixelPigskin.silent',DUCK_TO=.4;
 function volGet(k){return sgv('vol.'+k,VOL_DEF[k])}   /* v4.46: set.js (enc vol; the old CROWD / MUSIC off keys still read as 0) */
 const volGain=k=>k==='music'?volGet('music')/VOL_MUSIC0:volGet(k)/100;
-function volSet(k,v){v=Math.max(0,Math.min(100,Math.round(+v||0)));ssv('vol.'+k,v);volApply();if(k==='crowd'&&!v)sndBedStop(.3);if(k==='music'&&!v){try{musStop(.15);if(MU.fan){musSecEnd(MU.fan,.15);MU.fan=null}}catch(e){}}}
+function volSet(k,v){v=Math.max(0,Math.min(100,Math.round(+v||0)));ssv('vol.'+k,v);volApply();if(k==='crowd'&&!v)sndBedStop(.3);if(k==='music'&&!v){try{musStop(.15)}catch(e){}}if(k==='fx'&&!v){try{if(MU.fan){musSecEnd(MU.fan,.15);MU.fan=null}}catch(e){}}}
 function volApply(){try{if(!AC)return;const t=AC.currentTime;if(SND.fx)SND.fx.gain.setTargetAtTime(volGain('fx'),t,.03);if(SND.cb)SND.cb.gain.setTargetAtTime(volGain('crowd'),t,.03);
- if(typeof MU!=='undefined'){if(MU.mv)MU.mv.gain.setTargetAtTime(volGain('music'),t,.03)}}catch(e){}}
+ if(typeof MU!=='undefined'){if(MU.mv)MU.mv.gain.setTargetAtTime(volGain('music'),t,.03);if(MU.fb)MU.fb.gain.setTargetAtTime(musFanGain(),t,.03)}}catch(e){}}
 const silOn=()=>sgv('silent',0)===1;
 const silCan=()=>{try{return !!navigator.audioSession}catch(e){return false}};
 function silApply(){try{if(navigator.audioSession&&!muted)navigator.audioSession.type=silOn()?'playback':'ambient'}catch(e){}}
@@ -68,7 +68,7 @@ function sndDest(pan,echo,bus){const a=AC,o=sndOut();if(!o)return null;const cr=
  if(echo&&ev){const s=a.createGain();s.gain.value=1;s.connect(d);s.connect(ev);d=s}return d}
 /* a recorded clip: true if it played */
 function sndClip(k,vol,o){o=o||{};const b=SND.buf[k];if(!b||muted)return false;try{const a=AC,d=sndDest(o.pan||0,o.echo,o.bus);if(!d)return false;
- const s=a.createBufferSource();s.buffer=b;s.playbackRate.value=(o.rate||1)*(1+(sndRnd()-.5)*SND_VAR);
+ const s=a.createBufferSource();s.buffer=b;s.playbackRate.value=(o.rate||1)*(o.flat?1:1+(sndRnd()-.5)*SND_VAR);
  const g=a.createGain(),t=a.currentTime+(o.at||0),v=vol*(1+(sndRnd()-.5)*SND_VAR*2),dur=o.dur||b.duration;
  g.gain.setValueAtTime(v,t);if(o.dur){g.gain.setValueAtTime(v,t+Math.max(.01,dur-.06));g.gain.linearRampToValueAtTime(.0001,t+dur)}
  let n=s;if(o.lp){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;s.connect(f);n=f}n.connect(g);g.connect(d);s.start(t,o.off||0);s.stop(t+dur+.05);SND.last=k;return true}catch(e){return false}}   /* SND.last: the last cue, for the checks */
@@ -108,6 +108,9 @@ function sndFan(good,big){if(!sndCrowdOk()||!sndOut())return;const c=sndAway()?!
  if(c){if(!sndClip('cheer',CHEER_VOL*v*(big?1.2:1),{echo:1,dur:big?3.4:2.2,bus:'c'}))(SND.last='cheer*',sndNoise(CHEER_VOL*.5*v,1.5,'bandpass',1100,1500,{echo:1,atk:.2,q:.5,bus:'c'}))}
  else if(!sndClip('groan',GROAN_VOL*v,{echo:1,lp:1800,bus:'c'})){SND.last='groan*';sndNoise(GROAN_VOL*.5*v,1.4,'lowpass',900,280,{echo:1,atk:.15,bus:'c'})}}
 function sndRoar(){if(muted||!sndOut()||!crowdOn())return !!(muted||!crowdOn());const v=sndAway()?.45:1;const r=sndClip('roar',ROAR_VOL*v,{echo:1,bus:'c'});if(r)sndDuck(2.4);return r}   /* v4.21: on the crowd bus (CROWD 0 = no roar); it ducks the bed */
+/* v5.88 (#535 4, owner: "Use sound c") THE TOUCHDOWN SOUND, the game's own: a short pixel fanfare with a drum (snd/td.m4a, made in code), always at the same pitch. EFFECTS volume. Before the clips are ready: the old three beeps */
+const TD_VOL=.3;
+function sndTd(){if(!sndCan())return;if(sndClip('td',TD_VOL,{flat:1})){sndDuck(1.8);return}sfx('td')}
 /* lower the crowd bed and the menu music for a while */
 function sndDuck(sec){try{if(!AC)return;const t=AC.currentTime;for(const g of [SND.duck,typeof MU!=='undefined'?MU.bus:null]){if(!g)continue;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(DUCK_TO,t+.12);g.gain.setValueAtTime(DUCK_TO,t+Math.max(.2,sec-.4));g.gain.linearRampToValueAtTime(1,t+sec)}}catch(e){}}
 function sndBedStart(){if(SND.bed||!sndCrowdOk())return;const a=AC;if(!a||!sndOut())return;try{
@@ -142,13 +145,13 @@ const sndHsOn=()=>SND.hs>0&&performance.now()<SND.hs;
 function volRow(k,cls,label,note){const v=volGet(k);return stRow(cls+(muted?' crh':''),label,`<input type="range" class="vrng" min="0" max="100" step="5" value="${v}" data-vol="${k}" aria-label="${label} VOLUME" aria-valuetext="${v ? v : 'OFF'}"><span class="vnum" data-vn="${k}">${v||'OFF'}</span>${vmuBtn(k,v,label)}`,note)}
 /* v4.25 MUTE on each sound row: one tap to 0, a second tap back to the level it had (pixelPigskin.vol.<k>.last) */
 const vmuBtn=(k,v,label)=>`<button type="button" class="btn xs ${v?'alt':'sel'} vmu" data-vmu="${k}" aria-pressed="${!v}" aria-label="${v?'Mute':'Unmute'} ${String(label||k).toLowerCase()}">${v?'MUTE':'MUTED'}</button>`;
-/* v4.40 (bulletin #98, owner: "have the music half the volume, by default"): MUSIC's default is 18 (half of the old 35; volGain still counts 35 as the old full level). A level a player set stays. */
-function volMute(k){const v=volGet(k);if(v>0){try{localStorage.setItem(VOL_K+k+'.last',String(v))}catch(e){}volSet(k,0)}else{let l=0;try{l=+localStorage.getItem(VOL_K+k+'.last')||0}catch(e){}volSet(k,l>0?l:VOL_DEF[k]);try{sndWake()}catch(e){}}
+/* v4.40 (bulletin #98, owner: "have the music half the volume, by default"): MUSIC comes on at 18 (half of the old 35; volGain still counts 35 as the old full level). A level a player set stays. v5.84 (#514): the default is off. */
+function volMute(k){const v=volGet(k);if(v>0){try{localStorage.setItem(VOL_K+k+'.last',String(v))}catch(e){}volSet(k,0)}else{let l=0;try{l=+localStorage.getItem(VOL_K+k+'.last')||0}catch(e){}volSet(k,l>0?l:VOL_ON[k]);try{sndWake()}catch(e){}}
  try{crowdSync()}catch(e){}try{musTick()}catch(e){}volPaint();return volGet(k)}
-function volPaint(){try{if(typeof hsMuPaint==='function')hsMuPaint()}catch(e){}try{document.querySelectorAll('[data-vmu]').forEach(b=>{const k=b.dataset.vmu,v=volGet(k),lab=(b.getAttribute('aria-label')||'').replace(/^(Mute|Unmute) /,'');b.textContent=v?'MUTE':'MUTED';b.classList.toggle('alt',!!v);b.classList.toggle('sel',!v);b.setAttribute('aria-pressed',String(!v));b.setAttribute('aria-label',(v?'Mute ':'Unmute ')+lab)});
+function volPaint(){try{document.querySelectorAll('[data-vmu]').forEach(b=>{const k=b.dataset.vmu,v=volGet(k),lab=(b.getAttribute('aria-label')||'').replace(/^(Mute|Unmute) /,'');b.textContent=v?'MUTE':'MUTED';b.classList.toggle('alt',!!v);b.classList.toggle('sel',!v);b.setAttribute('aria-pressed',String(!v));b.setAttribute('aria-label',(v?'Mute ':'Unmute ')+lab)});
  document.querySelectorAll('[data-vol]').forEach(r=>{const v=volGet(r.dataset.vol);if(+r.value!==v)r.value=v;r.setAttribute('aria-valuetext',v?String(v):'OFF')});document.querySelectorAll('[data-vn]').forEach(x=>{const v=volGet(x.dataset.vn);x.textContent=v||'OFF'})}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-vmu]');if(!b)return;e.preventDefault();volMute(b.dataset.vmu)}catch(x){}});
-const fxRow=()=>volRow('fx','fxw','EFFECTS','Hits, the whistle, the snap count and the beeps. 0 turns them off.');
+const fxRow=()=>volRow('fx','fxw','EFFECTS','Hits, the whistle, the snap count, the beeps, and the fanfare when you score or win. 0 turns them off.');
 function crowdRow(){return volRow('crowd','cdw','CROWD','A crowd you can hear all game: it cheers, groans and goes quiet before a big down. 0 turns it off.')}
 function silRow(){return silCan()?stRow('slw'+(muted?' crh':''),'PLAY SOUND ON SILENT',SNB('slw','',silOn(),'sil'),'On: the game plays even with the ring switch on silent, and pauses your own music. Off: it follows the switch and plays alongside your music.'):''}
 function crowdSync(){try{document.querySelectorAll('.stw.cdw,.stw.fxw,.stw.mzw,.stw.slw').forEach(e=>e.classList.toggle('crh',muted));

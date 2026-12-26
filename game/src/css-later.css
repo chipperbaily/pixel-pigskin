@@ -1,6 +1,6 @@
 /* ===== v2.53 THE MENUS (hs.js, sh.js): the team-color header card, the home screen, the league cards, the seven-item menu, the settings tabs ===== */
 /* league card: PRIMARY background, SECONDARY stripe on the edge and bottom line, text white or dark by contrast (--tcp --tcs --tci are set inline) */
-.hsc,.hsk{--tcp:#3b7cff;--tcs:#163a8c;--tci:#fff}
+.hsc{--tcp:#3b7cff;--tcs:#163a8c;--tci:#fff}
 .hsc{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1);width:100%;min-height:calc(var(--tp) + var(--s4));box-sizing:border-box;padding:var(--s3) var(--s4) var(--s3) calc(var(--s4) + 14px);text-align:left;font:inherit;cursor:pointer;color:var(--tci)!important;background:var(--tcp)!important;border:0;border-bottom:4px solid var(--tcs);border-radius:0;box-shadow:inset 8px 0 0 var(--tcs),inset 12px 0 0 var(--tcp),inset 16px 0 0 var(--tcs)}
 .hsc .hst{font-size:var(--t2);line-height:1.35;overflow-wrap:normal;word-break:normal;max-width:100%}
 .hsc .hsl{font-family:var(--rf,system-ui,sans-serif);font-size:var(--t1);line-height:1.4;overflow-wrap:normal;word-break:normal}
@@ -9,25 +9,18 @@
 .hsb.hsx{min-height:calc(var(--tp) + var(--s4));--tcp:#1c2438;--tcs:#2b3a55;--tci:#8f9bb8;opacity:.6;align-items:center;justify-content:center}.hsb.hsx .hst{font-size:var(--t1)}
 .hsbl{padding-bottom:var(--s3)}@media (min-width:800px){.hsl2.hsbl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:60em}}   /* v3.43b: two big cards a row on a wide screen */
 .devm{font-weight:400;color:#111;background:#ffd400;padding:0 .3em;margin-left:.3em;font-size:.8em}
-#app .hsc .hst,#app .hsk b{overflow-wrap:normal;word-break:normal}   /* v3.37: a name wraps only at spaces */
+#app .hsc .hst{overflow-wrap:normal;word-break:normal}   /* v3.37: a name wraps only at spaces */
 .hsc .hsg{font-size:var(--t0);padding:2px var(--s2);border:2px solid currentColor;margin-top:var(--s1)}
 .hsc:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .hsl2{display:flex;flex-direction:column;gap:var(--s3);width:100%;max-width:46em}
-.hsk{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;justify-content:space-between;box-sizing:border-box;width:min(100%,34em);padding:var(--s3) var(--s4) var(--s3) calc(var(--s4) + 14px);color:var(--tci);background:var(--tcp);border-bottom:4px solid var(--tcs);box-shadow:inset 8px 0 0 var(--tcs),inset 12px 0 0 var(--tcp),inset 16px 0 0 var(--tcs);position:relative;z-index:1;text-align:left}
-.hsk .hskt{flex:1 1 10em;min-width:0}.hsk b{display:block;font-weight:normal;font-size:var(--t2);line-height:1.35;overflow-wrap:normal;word-break:normal}.hsk small{display:block;font-size:var(--t1);line-height:1.4;overflow-wrap:anywhere}
-#app #ttl .hsk .btn{min-width:8em}
-#app #ttl .ttb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,38em)}
-@media (max-width:560px){#app #ttl .ttb{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-height:420px){#app #ttl .ttw{gap:var(--s2)}#app #ttl .tts{display:none}}
 #app #ttl .btn{min-width:0}
-@media (prefers-reduced-motion:no-preference){#ttl .btn.qsp{animation:ppqs 1.8s ease-in-out infinite}}
 /* the header card inside a league: team name, then league - week - record; the screen's name, CREDITS, HOME and SWITCH */
 #app:not(.gm) #top.tc{--tcp:#3b7cff;--tcs:#163a8c;--tci:#fff;flex-wrap:wrap;row-gap:var(--s1);color:var(--tci)!important;background:var(--tcp)!important;border-left:0;border-bottom:4px solid var(--tcs);padding-left:calc(var(--s3) + 18px);box-shadow:inset 8px 0 0 var(--tcs),inset 12px 0 0 var(--tcp),inset 16px 0 0 var(--tcs)}
 #app:not(.gm) #top.tc .ttl{flex:1 1 12em}
 #app:not(.gm) #top.tc b,#app:not(.gm) #top.tc small{color:var(--tci)!important}
 #app:not(.gm) #top.tc small{font-family:var(--rf,system-ui,sans-serif);font-size:var(--t1)}
 #top .tcr{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;justify-content:flex-end;flex:0 1 auto}
-
 #app:not(.gm) #top.tc .hcb{background:var(--tcb,rgba(0,0,0,.4))}
 #app:not(.gm) #top.tc .cr{color:var(--tci)!important;background:var(--tcb,rgba(0,0,0,.28))!important;box-shadow:none;border:2px solid var(--tci)}
 #top .hcb{flex:none;min-width:var(--tp);min-height:var(--tp);padding:0 var(--s3);font:inherit;font-size:var(--t0);color:var(--tci,var(--c-hcbt,var(--ny)));background:var(--c-hcb);border:2px solid var(--tci,var(--nln));border-radius:0;cursor:pointer}
@@ -101,7 +94,6 @@ button.fob:focus-visible,.fob .fn:focus-visible,.fob .fa:focus-visible{outline:3
 .fres{list-style:none;margin:0;padding:0;width:100%;text-align:left}
 .fres li{padding:var(--s2) 0;border-top:2px solid var(--c-line)}.fres b{display:inline-block;min-width:6em;font-weight:normal;color:var(--c-lab)}
 /* ===== v2.71 UI POLISH (Nov 29, 2026; owner's design review). One block, later rules win. ===== */
-
 /* B19 texture: one static pattern on the page background of the menu screens, never on the game, kick, designer or opponent-drive screens. --tx is the pattern: white at 4% on dark, black at 4% on light (set in html.lt). Cards, buttons and text sit on their own fills and are not touched. */
 :root{--tx:conic-gradient(rgba(255,255,255,.04) 25%,transparent 0 50%,rgba(255,255,255,.04) 0 75%,transparent 0)}
 html.lt{--tx:conic-gradient(rgba(0,0,0,.04) 25%,transparent 0 50%,rgba(0,0,0,.04) 0 75%,transparent 0)}
@@ -202,8 +194,6 @@ html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-v
 /* B6a the NEXT GAME top line is readable text */
 #app .pos .pst{font-family:'Atk',sans-serif;font-weight:400;letter-spacing:0;font-size:max(13px,calc(var(--t1)*1.1))}
 /* B10 HOME buttons: HOW TO PLAY stays on one line at 360 and 390 wide (a little less word spacing and padding, the button text stays 14 px); on a narrower phone all rows are the same height with the label wrapping inside the button */
-@media (max-width:560px){#app #ttl .ttb{gap:var(--s2);width:min(calc(100% + var(--s2)),38em);grid-auto-rows:1fr}
-#app #ttl .ttb .btn{padding:0 var(--s2);word-spacing:-.4em;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center}}
 .exs{display:flex;flex-direction:column;align-items:stretch;gap:var(--s1);width:100%;max-width:40em;text-align:left}
 .exs select{width:100%;max-width:none;min-height:var(--tp);box-sizing:border-box}
 /* B13 nav labels: a small label under each icon (13 px, the readable font) */
@@ -213,7 +203,6 @@ html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-v
 .glb{display:flex;justify-content:space-between;align-items:center;gap:.6em;width:100%;min-height:44px;margin:.25em 0;text-align:left}.glb b{font-weight:normal;white-space:nowrap}
 .glk{min-height:44px;min-width:44px}.bxlist{width:100%;box-sizing:border-box}.bxh{margin:.1em 0}.bxl{display:grid;grid-template-columns:1fr;gap:var(--s1);padding:var(--s2) 0;border-top:1px solid var(--c-line)}.bxl b{font-weight:normal;font-size:var(--t1)}
 #gl .glr .btn{min-height:44px}
-
 /* v3.07: defense cards: inline SVG pictures, the info button, the info panel */
 #dcs .dcx,#dcs .dcxa,.bkd.dcx{position:relative;display:flex;flex-direction:column;min-width:0}
 #dcs .dcx>.btn.dcc,#dcs .dcxa>.btn.dcc{flex:1;width:100%}
@@ -254,29 +243,17 @@ html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-v
 .star{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;background:currentColor;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .star.on{background:#ffd400}.btn.sel .star.on{background:#c99a00}
 .pcr{display:grid;grid-template-columns:1fr 1fr;gap:.6em;width:100%;margin:0 0 .6em}.pcr .btn{width:100%;min-height:var(--tp,44px)}
-
 .pff,.pfl{display:flex;gap:.2em;width:100%;margin:.35em 0}
 .pff .btn,.pfl .btn{flex:1 1 0;min-width:0;min-height:var(--tp,44px);padding:.3em 0;font-size:.6em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip}
    /* v3.20: 8 chips (RUN added): the menu-mode min-width (--tp) would push the row past 360 px, so the type row's chips may narrow (height stays at --tp) */@media(max-width:340px){#app .pff .btn.xs{font-size:.52em;padding:.3em 0}}
 /* v3.80: the play type tabs keep 10 px text (12 px on a tablet) and wrap to a second row instead of shrinking (the beta check measured 6 px at 844 x 390) */
-
-
-@media (min-width:800px) and (min-height:700px){}
-
 .pff .btn:first-child{flex:2.2 1 0}.pfl{flex-wrap:wrap}.pfl .btn{flex:1 1 30%}
 .pfn{width:100%;text-align:center;padding:1.2em 0;color:var(--c-y,#ffd400)}
 .btn.pc .cld{font-style:normal;font-size:.7em;margin-left:.6em;padding:.1em .45em;background:var(--c-cld);color:var(--c-cldt);vertical-align:.1em}
 .btn.pc span .star{margin-left:.4em}
 .bkw{position:relative;display:flex;flex-direction:column;min-width:0}.bkw .bkc{flex:1}
-
-
-
 .bkfl{display:flex;flex-direction:column;gap:var(--s1);width:100%}
-
-
 /* ===== v3.40 FIRST FIVE MINUTES ===== */
-#app #ttl .ttnow{display:block;width:min(100%,22em);min-height:64px;margin:var(--s3) auto 0;font-size:calc(var(--t2)*1.3)}
-#app #ttl .ttb.ttsm .btn{font-size:var(--t0);min-height:44px}
 .tut{position:fixed;inset:0;pointer-events:none;z-index:1000;display:none}.tut.on{display:block}
 .tut .tuc{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + var(--tuy,56px));transform:translateX(-50%);pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;max-width:min(92vw,34em);padding:10px 14px;background:rgba(10,14,28,.9);border:3px solid #ffd400;box-sizing:border-box}
 .tut .tut-t{font-family:'Atk',sans-serif;font-size:max(15px,var(--t1));line-height:1.35;color:#fff;text-align:center}.tut .tus{flex-wrap:nowrap;padding:4px 6px 4px 12px;gap:8px;max-width:96vw}.tut .tus .tut-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:max(13px,calc(var(--t1)*.95));min-width:0}.tut .tusl{font-size:max(13px,var(--t1));opacity:.9}.tut .tuh{z-index:2}   /* v3.46: the card is one line in the top strip under the scoreboard; the hand stays on top */
@@ -297,19 +274,17 @@ details.nlmo{width:100%;max-width:34em}details.hqm{width:100%}details.nlmo>summa
 .nlmi{margin-top:.6em}
 .hql{display:flex;flex-direction:column;gap:10px;width:100%;max-width:34em;margin:.6em auto}.hqi{display:flex;gap:12px;align-items:center}.hqi h4{margin:0 0 2px}.hqt{font-family:'Atk',sans-serif;margin:0;line-height:1.35}.hqp{flex:none;image-rendering:pixelated;border:2px solid #0b0b12}
 .hqr{justify-content:center}
-
 /* ===== v3.41 PLAY STYLES ===== */
 .syl{font-family:'Atk',sans-serif}.aupn{font-family:'Atk',sans-serif;color:#7dff9a}
 .pct{justify-content:center;margin:.4em 0}.pct .btn{min-height:44px;flex:1 1 8em}
-.tusty .btn{min-height:44px}.nlmore{min-height:44px;font-family:'Atk',sans-serif;letter-spacing:0}
-
+.nlmore{min-height:44px;font-family:'Atk',sans-serif;letter-spacing:0}
 /* ===== v3.45 KEY PLAYERS ===== */
 details.kpf>summary{list-style:none;cursor:pointer;min-height:44px}details.kpf>summary::-webkit-details-marker{display:none}
 details.kpf>summary .kpg{margin-left:auto;padding:0 .4em;transition:transform .15s}details.kpf[open]>summary .kpg{transform:rotate(90deg)}
 details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-family:'Atk',sans-serif}
 .tb .tbn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.tb .tbr{font-weight:400;opacity:.85;flex:none;margin-left:auto}
 #app .nlm{justify-content:center;margin-top:var(--s2)}#app .lnk.nlmore{background:none;border:0;color:inherit;font-family:'Atk',sans-serif;font-size:max(13px,var(--t1));text-decoration:underline;min-height:44px;cursor:pointer;opacity:.85}
-@media (max-width:560px){#app #ttl .ttb>.btn:last-child:nth-child(odd){grid-column:1/-1}}   /* v3.46: no lone button on the last HOME row (the 2-column phone grid; v3.51: not in a 3-column grid) */
+   /* v3.46: no lone button on the last HOME row (the 2-column phone grid; v3.51: not in a 3-column grid) */
 /* v3.47 awards, milestones, share, rivalry */
 #app .awpog,#app .awrvl,#app .awms{font-family:'Atk',sans-serif;font-size:max(14px,var(--t1));margin:.3em 0}#app .awpog{color:#ffd400}#app .awms{color:#4ee08a}
 /* v3.98 SHARE THE GAME (shg.js): the button row, the card, the QR on white (scanners need the contrast, also in the dark theme) */
@@ -343,15 +318,12 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 @media (min-width:700px) and (min-height:900px){
  #app #ttl h1.ttn{font-size:78px}#app #ttl .tts{font-size:22px}
  #ttl .fotl{width:min(100%,640px);height:250px}
- #app #ttl .ttb{width:auto;grid-template-columns:repeat(2,260px);gap:14px}
- #app #ttl .ttb .btn,#app #ttl .ttb.ttsm .btn{min-width:260px;width:260px;font-size:18px;white-space:nowrap;min-height:58px;word-spacing:normal}
- #app #ttl .ttb>.btn:last-child:nth-child(odd){grid-column:1/-1;justify-self:center}
- #app #ttl .ttnow{width:min(100%,534px);min-height:84px;font-size:26px}
+ 
+ 
  #app #ttl .ttw{gap:18px}
  #top{--t0:15px;--t1:16px;--t2:20px}#top .hcb{min-height:50px;padding:0 16px}
  .hsaf{font-size:16px}
 }
-@media (min-width:1000px) and (min-height:900px){#app #ttl .ttb{grid-template-columns:repeat(3,260px)}#app #ttl .ttb>.btn:last-child:nth-child(odd){grid-column:auto}#app #ttl .ttb>.btn:last-child:nth-child(odd):nth-child(3n+1){grid-column:1/-1}}
 #app .hsaf{font-family:'Atk',sans-serif;font-size:max(14px,var(--t1));color:#ffb3b3;background:rgba(0,0,0,.45);padding:6px 10px;margin:0 0 6px;max-width:30em;text-align:center}
 .gh .ab{white-space:nowrap}   /* v3.51: '#7 VAL' stays on one line */
 /* v3.52 HOME ALWAYS FITS: the screen itself scrolls when its content is taller (the safety net); the block is centered by its auto margins, so nothing is cut off at the top */
@@ -359,13 +331,11 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 #app #ttl .ttw{margin:auto 0;padding-bottom:env(safe-area-inset-bottom,0px)}
 /* short screens fit before they scroll: a smaller title and field picture first */
 @media (max-height:820px){#ttl .fotl{height:clamp(64px,16vh,130px)}#app #ttl h1.ttn{font-size:clamp(20px,min(6.4vw,8vh),48px)}#app #ttl .ttw{gap:var(--s2)}}
-@media (max-height:500px){#app #ttl h1.ttn{font-size:clamp(18px,7vh,30px)}#app #ttl .tts{display:none}#ttl .fotl{height:clamp(40px,12vh,56px)}#app #ttl .ttnow{min-height:48px;margin-top:var(--s1)}#app #ttl .hsk{padding:var(--s1) var(--s2) var(--s1) calc(var(--s2) + 18px)}   /* v4.27: clear the 16px team stripe on the left */#app #ttl .hsf{margin-top:var(--s2)}}
-@media (max-height:420px){#ttl .fotl{display:none}#app #ttl .ttb{margin-top:var(--s2)}#app #ttl .ttw{gap:6px}#ttl{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}}
+@media (max-height:500px){#app #ttl h1.ttn{font-size:clamp(18px,7vh,30px)}#app #ttl .tts{display:none}#ttl .fotl{height:clamp(40px,12vh,56px)}   /* v4.27: clear the 16px team stripe on the left */#app #ttl .hsf{margin-top:var(--s2)}}
+@media (max-height:420px){#ttl .fotl{display:none}#app #ttl .ttw{gap:6px}#ttl{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}}
 /* v4.31 (bulletin #78): HOME shows your team: the team strip (the face-off picture) stays on a sideways phone too, CONTINUE / PLAY NOW is the one big button, the six others are a smaller row under it */
-@media (max-height:420px){#ttl .fotl{display:block;height:46px;width:min(100%,38em);border-width:3px}#app #ttl .ttb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;width:min(100%,36em);gap:6px}#app #ttl .ttb .btn{min-width:0;min-height:40px;font-size:11px;padding:0 6px;line-height:1.2;white-space:nowrap;word-spacing:normal}#app #ttl .ttb>.btn:last-child:nth-child(odd){grid-column:auto}   /* v4.38 (owner, screenshot: "why the buttons in 1 row instead of 2"): a sideways phone shows the six HOME buttons as 2 rows of 3, one line each; one row of six squeezed EXHIBITION / PLAYBOOK / SETTINGS out of their boxes */#app #ttl .hsk .btn{min-height:48px;font-size:16px}}
-@media (max-height:380px){#ttl .fotl{height:30px}#app #ttl .ttw{gap:4px}#app #ttl .ttb{margin-top:4px;gap:5px}#app #ttl .hsk .btn{min-height:44px}#ttl .hsf{margin-top:4px}}   /* v4.38: the 2-row HOME still fits a short phone (667x375, 740x360) without scrolling */
-@media (min-height:421px){#app #ttl .ttb .btn{min-height:44px;font-size:var(--t0)}#app #ttl .ttb .btn,#app #ttl .ttb.ttsm .btn{min-height:44px}}
-@media (min-width:1000px) and (min-height:700px){#app #ttl .ttb .btn,#app #ttl .ttb.ttsm .btn{min-height:46px;font-size:14px}#app #ttl .hsk .btn{min-height:56px;font-size:20px}}
+@media (max-height:420px){#ttl .fotl{display:block;height:46px;width:min(100%,38em);border-width:3px}   /* v4.38 (owner, screenshot: "why the buttons in 1 row instead of 2"): a sideways phone shows the six HOME buttons as 2 rows of 3, one line each; one row of six squeezed EXHIBITION / PLAYBOOK / SETTINGS out of their boxes */}
+@media (max-height:380px){#ttl .fotl{height:30px}#app #ttl .ttw{gap:4px}#ttl .hsf{margin-top:4px}}   /* v4.38: the 2-row HOME still fits a short phone (667x375, 740x360) without scrolling */
 /* the sign-in message: one short line on a sideways screen, and an X */
 #app .hsaf{display:flex;align-items:center;gap:6px;justify-content:center}#app .hsaf .hsafs{display:none}#app .hsaf .hsax{flex:none;min-width:44px;min-height:44px;padding:0;background:none;border:0;color:#ffb3b3;font:inherit;font-size:18px;cursor:pointer}
 @media (orientation:landscape) and (max-height:900px){#app .hsaf .hsafl{display:none}#app .hsaf .hsafs{display:inline}#app .hsaf{padding:0 0 0 10px;white-space:nowrap}}
@@ -381,7 +351,6 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 #app.gm #c,#app.gm #cfg,#app.gm #ctp,#app.gm #cbg{left:var(--fm,0px);width:calc(100% - 2 * var(--fm,0px))}
 @media (min-width:700px) and (min-height:700px){#app.gm{background:#14261a}}
 /* v3.55 wide but not tall (e.g. iPad 1180 x 820): HOME labels on one line */
-@media (min-width:1000px) and (max-height:899px){#app #ttl .ttb{width:auto;grid-template-columns:repeat(3,220px)}#app #ttl .ttb .btn{width:220px;white-space:nowrap;word-spacing:normal}}
 /* v3.56 PLAY DESIGNER on a phone: every control 44 px or more (the 16:9 box makes em units tiny, so these are px); the panel scrolls, the field stays */
 #pdp{width:max(30%,236px)}
 #pdp .btn,#pdp .btn.xs{min-height:44px;min-width:44px;font-size:10px;padding:4px 6px;line-height:1.2}
@@ -428,7 +397,6 @@ span.nwr{white-space:nowrap}
 #dcs .dckw .btn.dca span{font-family:Atk,sans-serif;font-size:12px;text-transform:none}
 #dcs .btn.dcc .dch{font-family:Atk,sans-serif;font-size:12px;line-height:1.3;color:var(--c-mtx,#c8d2e8);text-transform:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #dcs .btn.dcc{position:relative}
-
 #dcs .btn.dcc.sug{border-color:var(--c-sug)}
 @media (orientation:landscape) and (max-height:520px){
  #dcs .dchd{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 14px;min-height:44px}
@@ -493,7 +461,6 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 .bkask{flex-wrap:wrap;align-items:center;gap:8px}.bkask .bkq{font:15px Atk,sans-serif;color:var(--c-text)}
 #rp #rpout{height:min(38vh,18em)!important}   /* v3.60 16 px text: keep the report box inside the screen */
 [hidden]{display:none!important}   /* v3.61: hidden means hidden, whatever the class says */
-
 /* v3.65: CALL YOUR DEFENSE on a sideways phone (height 430 or less): one header row (down & distance and the situation on the left, BASIC / ADVANCED / KEY on the right; the drive note moves into KEY),
    the group headings become a small tag on each group's first card, and cards are at most 150 px (picture about 80 px, name and hint one line each, cut with "..."; the full text is behind the i). */
 #dcs .dcgt{display:none}
@@ -509,7 +476,6 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
  #dcs .dcg+h4+.dcg,#dcs .dcl .dcg{margin-top:6px}
  #app #dcs .dcgt{display:block;position:absolute;top:4px;left:4px;font:normal 10px/1 'Press Start 2P',monospace!important;background:#c8d2e8;color:#0b1220;padding:3px 5px;z-index:1}
  
- 
  #dcs .btn.dcc::before{display:none!important}   /* the picked card shows by its border and background; the check mark row would cost 15 px */
  #dcs .btn.dcc{height:auto;max-height:150px;justify-content:flex-start;padding:4px 4px 5px;gap:3px}
  #dcs .btn.dcc .dcpic{height:80px;overflow:hidden}
@@ -517,7 +483,6 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
  #dcs .btn.dcc b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;font-size:10px;line-height:14px;max-height:28px;flex:none}   /* long scheme names get two lines (still inside 150 px); AUTO: X fits on one */
  #dcs .btn.dcc .dch{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;font-size:12px;line-height:16px;flex:none}
 }
-
 /* v3.68 WHOSE TURN line (#olturn): 13 px Atk, yellow on dark for YOUR TURN, white for WAITING FOR. In the top bar next to the small LIVE pill; a row of its own in the full strip. Hidden while a play runs (.play); a link problem shows only a small dot then (.dot). */
 #app #olsb #olturn{display:none;padding:3px 10px;font:700 13px 'Atk',sans-serif;letter-spacing:0;line-height:1.3;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #app #olsb #olturn.on{display:block}
@@ -531,7 +496,6 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 #app #olsb.play.dot>*:not(.olsbw){display:none!important}
 #app #olsb.play.dot .olsbw{padding:2px;background:none!important;border:0}#app #olsb.play.dot .olsbw b{display:none}
 #app #olsb.play.dot .olsy{width:12px;height:12px;border:0;border-radius:50%;background:#d3322a;color:transparent}#app #olsb.play.dot.k-conn .olsy,#app #olsb.play.dot.k-live .olsy{background:#ffd400}
-
 /* v3.72 CLARITY */
 .nw{font-style:normal;white-space:nowrap;display:inline-block;max-width:none}
 .btn.pc span,.btn.pc .sgt b,.bkc,.bkc b{word-break:normal!important;overflow-wrap:normal!important;hyphens:none}
@@ -543,7 +507,6 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 .pcstrip .pcst b{font-family:inherit;font-weight:700}
 .pcstrip .btn{flex:none}
 .bkds{font-family:'Atk',sans-serif!important;letter-spacing:0!important;font-size:max(12px,var(--t0,10px));line-height:1.3;text-align:center;opacity:.9}
-
 .tbn .tbw{display:block;font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(11px,.8em);opacity:.85;white-space:normal;line-height:1.15;overflow-wrap:normal;word-break:normal}   /* v5.25 (#289 3): 'below average' wraps in a narrow button instead of being cut off */
 .tpk,.jlh,.crearn{font-family:'Atk',sans-serif!important;letter-spacing:0!important;line-height:1.35}
 .jlh{margin:.4em 0 0;text-align:center}
@@ -551,10 +514,8 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 .hbri{margin:.4em 0 0}.hbri .row{justify-content:center;gap:.2em}.hbri .stfull{text-align:center}
 .pdds{font-family:'Atk',sans-serif;letter-spacing:0}
 #pdDs{width:100%;box-sizing:border-box}
-
 /* v3.73 privacy link */
 .pvl{color:var(--c-pvl);text-decoration:underline;font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(13px,.9em);text-transform:none;min-height:24px;display:inline-flex;align-items:center;padding:0 .4em}
-
 /* v3.74 START FROM A SITUATION (developer) */
 .xsit{width:100%;max-width:40em;box-sizing:border-box;margin:.6em auto}
 .xsit>summary{list-style:none;cursor:pointer;min-height:44px}
@@ -562,27 +523,29 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 .xsit .xsr,.xsit .xsp{display:flex;flex-wrap:wrap;align-items:center;gap:.35em .5em;margin:.45em 0}
 .xsit .btn.xs{min-height:44px;min-width:44px}
 .xsit .xsv{min-width:3.2em;text-align:center;display:inline-block}
-
 /* v3.75 BETA */
 .betat{background:#ff8a1f;color:#10142a;font-weight:normal;padding:.1em .4em;margin-left:.3em;font-size:.9em}
 .btof{position:fixed;inset:0;z-index:99;background:rgba(6,10,20,.88);display:flex;align-items:center;justify-content:center;padding:1em}
 .btof .card{max-width:28em;text-align:center}
 .btof p{font-family:'Atk',sans-serif;letter-spacing:0;line-height:1.4;font-size:max(15px,1em)}
-
 /* v3.76 SLANT chip: on the CALL IT row, so CALL IT never moves down */
 #dcs .dcbar{display:flex;align-items:center;justify-content:center;gap:.6em;flex-wrap:nowrap}
 #dcs .dcsl{display:flex;align-items:center;gap:.25em;flex:none}
 #dcs .dcsl .btn.xs{min-width:44px;min-height:44px;padding:0 .5em}
 #dcs .dcsl .sm{margin-right:.2em}
 /* v4.11 #46: START-UP SCREEN (#boot) and CRASH SCREEN (#crash). Plain CSS: they work before the game's script has run. */
+/* #539 ONE LOOK: the start-up screen. Replaces the #boot rules in css-later.css (the #crash rules stay; keep #crash's own dark background). */
 #boot,#crash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d1b2a;color:#e8eef5;font-family:'Atk',system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
-#boot img{width:96px;height:96px;image-rendering:pixelated;border-radius:18px}
-#boot .bootn{font-family:'Press Start 2P','Atk',monospace;font-size:clamp(18px,5vw,34px);color:#ffd400;text-shadow:3px 3px 0 #a8701c,5px 5px 0 #5a3410;letter-spacing:.04em}
-#boot .bootb{width:min(320px,70vw);height:12px;border:2px solid #ffd400;border-radius:3px;overflow:hidden;background:#13283d}
-#boot .bootb i{display:block;height:100%;width:6%;background:#ffd400;animation:bootfill 3.2s cubic-bezier(.2,.7,.3,1) forwards}
+#boot{--bt-blue:#1e49a0;--bt-blue2:#2456b3;--bt-ink:#070b1f;--bt-bar:#0b1437;--bt-yel:#ffd400;--bt-shade:#b45309;--bt-line:#e9edf7;--bt-yard:#c8dcca;--bt-g1:#297330;--bt-g2:#2f8136;--bt-txt:#fff}   /* the start-up screen's own colors: the same in every theme */
+#boot{justify-content:flex-start;gap:0;padding:0 16px;padding-top:max(8vh,env(safe-area-inset-top));overflow:hidden;background:conic-gradient(var(--bt-blue2) 25%,var(--bt-blue) 0 50%,var(--bt-blue) 0 75%,var(--bt-blue) 0) 0 0/88px 88px}
+#boot::after{content:'';position:absolute;left:0;right:0;bottom:0;height:18vh;border-top:4px solid var(--bt-line);background:repeating-linear-gradient(115deg,var(--bt-g1) 0 88px,var(--bt-yard) 88px 91px,var(--bt-g2) 91px 179px,var(--bt-yard) 179px 182px)}
+#boot .bootn{font-family:'Press Start 2P','Atk',monospace;font-size:clamp(20px,5vw,44px);line-height:1.25;color:var(--bt-yel);text-shadow:-2px -2px 0 var(--bt-ink),2px -2px 0 var(--bt-ink),-2px 2px 0 var(--bt-ink),3px 3px 0 var(--bt-shade),5px 5px 0 var(--bt-ink)}
+#boot .bootb{width:min(320px,70vw);height:12px;margin-top:16px;border:3px solid var(--bt-bar);border-radius:3px;overflow:hidden;background:var(--bt-bar);flex:none}
+#boot .bootb i{display:block;height:100%;width:6%;background:var(--bt-yel);animation:bootfill 3.2s cubic-bezier(.2,.7,.3,1) forwards}
 #boot.done .bootb i{animation:none;width:100%;transition:width .15s}
 #boot.done{pointer-events:none}#boot.out{opacity:0;transition:opacity .25s}
-#boot .boots{font-size:13px;letter-spacing:.12em;opacity:.8}
+#boot .boots{font-size:14px;font-weight:700;letter-spacing:.12em;margin-top:10px;color:var(--bt-txt);text-shadow:0 1px 2px var(--bt-ink),0 0 4px var(--bt-ink)}
+#boot img{position:absolute;z-index:1;left:50%;transform:translateX(-50%);bottom:6vh;height:min(46vh,72vw);width:auto}
 @keyframes bootfill{to{width:88%}}
 @media (prefers-reduced-motion:reduce){#boot .bootb i{animation-duration:.01s}}
 #crash[hidden]{display:none}
@@ -594,10 +557,9 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 .vrng{width:min(180px,40vw);height:44px;accent-color:#f3ead2;vertical-align:middle}.vnum{display:inline-block;min-width:3.2em;text-align:right;margin-left:8px}   /* v4.21: the volume sliders */   /* v4.18: CROWD hides while SOUND is OFF */
 #pgs{position:absolute;inset:0;z-index:40;background:transparent;cursor:pointer}#pgs canvas{width:100%;height:100%;image-rendering:pixelated;display:block}#pgs .pgsk{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));font:10px "Press Start 2P",monospace;color:#f3ead2;background:rgba(0,0,0,.45);padding:6px 8px}
 .hls{display:flex;gap:12px;align-items:flex-start;margin:4px 0 10px}.hlsc{flex:0 0 auto;width:min(52%,560px);max-height:42vh;aspect-ratio:216/90;object-fit:contain;image-rendering:pixelated;border:2px solid #0a2010}.hlsk{flex:1 1 auto;min-width:0}.hlsk h4{margin:0 0 2px}.hlsk table td{padding:2px 8px 2px 0}   /* v4.22: the pregame and halftime shows */
-#nett{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:60;display:none;pointer-events:none;font:10px/1.3 "Press Start 2P",monospace;color:#10142a;background:#f3ead2;border:2px solid #10142a;padding:4px 6px;max-width:60vw}#nett.on{display:block}
+#nett{position:fixed;top:max(6px,env(safe-area-inset-top));left:10px;z-index:200;display:none;pointer-events:none;font:10px/1.3 "Press Start 2P",monospace;color:#10142a;background:#f3ead2;border:2px solid #10142a;padding:4px 6px;max-width:60vw}#nett.on{display:block}
 .netx{opacity:.45;filter:grayscale(1)}.netx::after{content:" · NEEDS INTERNET";font-size:.8em}   /* v4.23: offline tag and online-only buttons (net.js) */
 .vmu{min-width:5.2em;margin-left:.4em}
-
    /* v4.53 (#126 19): on the MENU sheet itself RESUME is the way back, so MENU goes; in its SETTINGS it reads BACK, plain (not a second yellow button) */body.pzon #bMenu::before{display:none}
 #trno,#trno .btn,#trno select{font-family:'Atk',sans-serif}
 #trno .trnq{background:#13203a;border:2px solid var(--c-trnqln,#24365c);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
@@ -613,7 +575,6 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 #trno .trnpn{font:13px/1.25 'Atk',sans-serif;text-align:center;white-space:normal;color:var(--c-trnpn)}
 #trno .trnsg{font:600 16px/1.3 'Atk',sans-serif;color:var(--c-trnac,#ffd400);margin-top:18px}
 body:not(.prsc) .stw[data-sk="pcam"],body:not(.prsc) .stw[data-sk="pv"],body:not(.prsc) .stw[data-sk="shw"],body:not(.prsc) .stw[data-sk="ngt"],body:not(.prsc) .stw[data-sk="fx"]{display:none}
-
 /* v4.35 the play window (pdw.js) and the one playbook card (bo.js) */
 .pdw .pdwb{max-width:640px;gap:10px;padding:14px 16px 16px}
 .pdwg{display:flex;flex-direction:column;gap:10px}
@@ -637,17 +598,10 @@ body:not(.prsc) .stw[data-sk="pcam"],body:not(.prsc) .stw[data-sk="pv"],body:not
 .pdwa{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:8px -16px -16px;padding:8px 16px 12px;position:sticky;bottom:-16px;background:var(--c-panel,#121a33);border-top:1px solid var(--c-line,#3b4a78)}
 .pdwm{font-family:'Atk',sans-serif}
 .pdwdel.on{background:#b3261e;color:#fff;border-color:#b3261e}
-
-
-
 #book .bkc canvas{width:100%;max-width:240px;height:auto;aspect-ratio:100/76;image-rendering:auto}
 #book .bkc b{font-size:var(--t1)}
-
 /* v4.37 (owner: "buttons are not disappearing when they should... it makes it look like things are frozen") */
-
-
 body.rplon #bRpl{z-index:950!important;background:#ffd400!important;color:#111!important;box-shadow:0 3px 0 #8a7400!important;font-weight:bold}
-
 /* v4.38 (bulletin #93): SETTINGS category rail on the left, and a plain look: no Press Start anywhere in SETTINGS, flat segmented controls, 44 px targets */
 .setw{display:flex;gap:.8em;align-items:flex-start;width:100%;text-align:left}
 .setr{flex:0 0 8.2em;display:flex;flex-direction:column;gap:2px;position:sticky;top:0}
@@ -719,13 +673,10 @@ body.rplon #bRpl{z-index:950!important;background:#ffd400!important;color:#111!i
 /* v4.40 (bulletin #97, owner: "need to stop these overlaps with the orange text and menu button"): THEIR LAST CALL and the THEY'RE EXPECTING line sit in their own strip
    in the headroom rows right under the scoreboard (fit() keeps at least --hs px of headroom above the field), from MENU's right edge to the right side: regular font, nothing over the field. */
 .hstrip{position:absolute;z-index:6;top:var(--ct);left:calc(var(--pl) + max(60px,calc(64px*var(--k))) + 20px);right:calc(var(--pr) + 8px);height:var(--hsh,18px);display:flex;align-items:center;gap:10px;pointer-events:none;overflow:hidden}
-
 .hstrip span{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 12.5px/1 'Atk',sans-serif;letter-spacing:0;padding:3px 8px;border-radius:3px;background:rgba(6,10,20,.78);color:#fff}
 .hstrip span:empty{display:none}.hstrip .hsr.sh{color:#ffd9a8}.hstrip .hsl{color:#ffe680}
 #app:not(.gm) .hstrip{display:none}
 /* v4.40 (#98): HOME's quiet music toggle */
-.hsmu{min-width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;opacity:.65;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;position:relative}
-.hsmu i{font-style:normal;font-size:18px;line-height:1}.hsmu.off::after{content:'';position:absolute;left:12px;right:12px;top:50%;height:2px;background:currentColor;transform:rotate(-45deg)}
 /* v4.40 (#98 2): the THEIR DRIVE result line wraps to a second line instead of being cut */
 #pbp .rb{height:auto;min-height:40px;white-space:normal;flex-wrap:wrap;row-gap:2px;padding-top:4px;padding-bottom:4px;line-height:1.25}
 /* v4.53 (#126 18): the REPLAY caption sits under the scoreboard, never on the game clock */
@@ -758,7 +709,6 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #dcip .dcitg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
 #dcip .dcitg i{font-style:normal;font:600 12px/1 'Atk',sans-serif;background:var(--c-dcitg);color:var(--c-dcitgt);padding:4px 6px;border-radius:3px}
 #dcip .dcak{font:13px/1.35 'Atk',sans-serif;margin:2px 0}
-
 @media (orientation:landscape) and (max-height:520px){#app #dcs .btn.dcc{height:auto;max-height:none}
  #app #dcs .btn.dcc .dcpic{height:auto;overflow:hidden}
  #app #dcs .btn.dcc .dcpic svg{width:100%;height:auto;margin:0}}   /* v5.02 (#215 3): on a short landscape phone the drawing fills the card's width too, like the offense PLAY CARD (it was 118 px tall, about half the width) */
@@ -769,7 +719,6 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #app .tg .tb .tbn .tbw{font-weight:400}
 #app .tg .tb .tbr{font-weight:600}
 #app #mbody .tsrow .cc{display:flex;flex-wrap:wrap;gap:6px}
-
 #app #mbody .tsrow .cc{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #app #mbody .nlg .btn:not(.abar .btn){font-family:'Atk',sans-serif!important;letter-spacing:0;font-size:15px;font-weight:600;text-shadow:none}
 /* v4.57 (#135): the play-style toast: regular font, bottom centre, over nothing important */
@@ -780,9 +729,6 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #coach .upauto .upac{font:15px/1.4 'Atk',sans-serif;margin:.3em 0}
 #coach .upauto .upml{background:none;border:0;padding:8px 0;min-height:44px;font:600 14px 'Atk',sans-serif;text-decoration:underline;color:inherit;cursor:pointer}
 /* v4.58 (#136): HOME = one big PLAY, a small row (LEAGUES / PLAYBOOK / HOW TO PLAY / gear), small sign-in and install lines */
-#ttl .hsrow{display:flex!important;flex-wrap:wrap;justify-content:center;gap:8px;grid-template-columns:none!important}
-#app #ttl .hsrow .btn{flex:1 1 auto;min-width:0;min-height:44px;font-family:'Atk',sans-serif!important;font-weight:700!important;font-size:14px!important;letter-spacing:0!important;padding:.35em .7em!important;white-space:nowrap;word-spacing:normal}
-#app #ttl .hsrow .hsgear{flex:0 0 52px;display:flex;align-items:center;justify-content:center;padding:0}
 #ttl .hsih{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:14px/1.3 'Atk',sans-serif;opacity:.9}
 #ttl .hsih .hsihx{background:none;border:0;color:inherit;font:18px/1 'Atk',sans-serif;min-width:32px;min-height:32px;cursor:pointer}
 #ttl .hsf .ac13{font:13px 'Atk',sans-serif}
@@ -798,21 +744,18 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #pbp .pr .dn,#pbp .tg{font-family:'Atk',sans-serif!important;font-weight:700!important;font-size:13px!important}
 #app .rcph,#app :is(#half,#post) h4{font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0}
 #dcs .dcopt{justify-content:flex-end;gap:6px;margin:4px 0}
-
 #dcs .dcbar{position:relative;z-index:6}#dcs .dci{z-index:1}#app #dcs .dcopt{display:flex;justify-content:flex-end}
 /* v5.42 (#336 1): card descriptions wrap before they are cut off, where the card has room: the offense lines (PLAYBOOK, the call sheet, the play info) take 2 lines, and on an iPad (900+ px wide, 600+ high) 3, as do the defense card lines under CALL YOUR DEFENSE */
 #pcs .pcb .bkds,#book .bkds{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;text-overflow:clip;overflow:hidden}
 @media (min-width:900px) and (min-height:600px){#pcs .pcb .bkds,#book .bkds{-webkit-line-clamp:3}#app #dcs .btn.dcc .dch{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal;text-overflow:clip;line-height:1.3}}
 /* v5.45 (#353) NEW: the 3D field takes the field canvas's place (same box as #c, above it, under the HUD); the loading box, the controls card, the camera button */
 .n3c{position:absolute;left:var(--fm,0px);top:var(--ct,var(--bh));width:calc(100% - 2 * var(--fm,0px));height:var(--ch,calc(100% - var(--bh)));display:block;touch-action:none}
-.n3c[hidden],#n3cam[hidden],#n3ld[hidden]{display:none!important}
+.n3c[hidden],#n3ld[hidden]{display:none!important}
 .n3ov{pointer-events:none}
-#n3cam{position:absolute;right:calc(var(--fm,0px) + 10px);top:calc(var(--ct,var(--bh)) + 8px);z-index:6}
 #n3ld,#n3card{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:var(--c-n3dim)}
 #n3ld .n3lb,#n3card .n3lb{max-width:34em;background:var(--c-card,#13213f);border:2px solid var(--c-line,#2c3e66);border-radius:8px;padding:1em 1.2em;font:14px/1.45 Atk,sans-serif;color:var(--c-text,#fff)}
 #n3card h3{margin:0 0 .5em;font:14px 'Press Start 2P',monospace;color:var(--c-acc,#ffd400)}
 .n3bar{height:12px;border-radius:6px;background:var(--c-n3track);overflow:hidden;margin:.6em 0}.n3bar i{display:block;height:100%;background:var(--c-acc,#ffd400)}
-
 /* v5.46 (#343): the TRAINING ROOM's row on the field (FORMATION ›, CHANGE, BACK TO PLAYBOOK / DONE): under MENU on the left, clear of the players, PLAY CALL, CHECK and the tips bar; 44 px */
 #trnk{position:absolute;left:calc(var(--pl,0px) + 8px);top:calc(var(--pt,0px) + 52px);z-index:7;display:flex;flex-direction:column;align-items:stretch;gap:6px;width:max-content;max-width:min(200px,30vw)}
 #trnk .btn{min-height:44px;min-width:44px;margin:0;padding:4px 12px;font:700 13px/1.2 'Atk',sans-serif;white-space:normal;text-align:left;letter-spacing:0}
@@ -820,7 +763,6 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #trno .trndc{height:auto;min-height:128px}#trno .trndc .dcpic{width:100%;max-width:120px;margin:0 auto}#trno .trndp{width:72px;flex:none}
 .pdwa .pdwrun{order:-1}
 /* v5.48 (#360): on a touch phone the 3D field's CAMERA button is a full 44 px tap */
-@media (pointer:coarse){#n3cam{min-height:44px;min-width:44px}}
 /* v5.49 (#364): the BUTTONS throws (touch, NEW): the pad's diamond at the bottom right, Y top, X left, B right, A bottom, RB above */
 #n3pad{position:absolute;right:calc(var(--fm,0px) + 14px);bottom:calc(var(--pb,0px) + 74px);width:156px;height:178px;z-index:7;pointer-events:none}
 #n3pad .n3pb{position:absolute;width:50px;height:50px;border-radius:50%;border:2px solid var(--c-n3pbl);font:700 16px 'Atk',sans-serif;color:var(--c-n3pbt);pointer-events:auto;touch-action:none;padding:0;opacity:.92}
@@ -835,29 +777,20 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 @media (max-width:520px){#menu .xhbar,#xex .xhbar{flex-wrap:wrap}.xhbar .xhen{order:-1;flex:1 0 100%}.xhbar .xhen>button{flex:1 1 0}}
 /* v5.51 (#369): NEW on touch: the SNAP button left of PLAY CALL (before the snap; CHECK sits where the pad's A goes), the THROWS chip under CAMERA, the play result box over the 3D field */
 #n3snap{position:absolute;right:calc(var(--fm,0px) + 172px);bottom:calc(var(--pb,0px) + 10px);width:88px;height:54px;border-radius:27px;border:2px solid var(--c-n3pbl);background:var(--c-n3a);color:var(--c-n3pbt);font:700 16px 'Atk',sans-serif;z-index:7;touch-action:none;padding:0}
-#n3thr{position:absolute;right:calc(var(--fm,0px) + 10px);top:calc(var(--ct,var(--bh)) + 60px);z-index:6}
-@media (pointer:coarse){#n3thr{min-height:44px;min-width:44px}}
 :is(#gset,#pzs,#menu,#xex) :is(.n3ew,.n3kw,.n3cw,.n3pw) .cc .btn{flex:1 1 auto!important;padding-left:.8em!important;padding-right:.8em!important}   /* v5.64 (#420): SPRITES / CLASSIC touched the button's edge in MENU > SETTINGS; v5.73: with the ids, so it holds (PIXEL VIEW was cut) */
-#n3thr small{display:block;font-size:11px;line-height:1.1;font-weight:400}   /* v5.64 (#417) */
 #n3bn{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--ct,var(--bh)) + 22%);z-index:6;max-width:min(92%,560px);min-width:min(80%,320px);background:var(--c-n3bnb);border-radius:6px;padding:10px 14px;text-align:center;pointer-events:none;display:flex;flex-direction:column;gap:5px}
 #n3bn b{font:18px/1.2 'Press Start 2P',monospace}#n3bn i{font:normal 10px/1.35 'Press Start 2P',monospace;color:var(--c-n3bns)}#n3bn i.n3bk{color:var(--c-n3bnk)}#n3bn i.n3bd{color:var(--c-n3bnd)}#n3bn i.n3bd.n3bk{color:var(--c-n3bnk)}
 #n3bn i.n3nx{margin-top:6px;font-size:8px;color:var(--c-n3bnk);opacity:.85}   /* v5.60 (#396): the line under a held result */
-#n3snap[hidden],#n3thr[hidden],#n3bn[hidden]{display:none!important}
+#n3snap[hidden],#n3bn[hidden]{display:none!important}
 /* v5.52: inside #mbody (overflow-x hidden since v5.49, so the set-up can't slide sideways) the action bar no longer bleeds past the sides: it was cut there anyway; now it fits (walk: MY LEAGUES, HOME > LG) */
 #mbody .abar{width:100%;margin-left:0!important;margin-right:0!important}
 /* v5.54 (#379): FLIP FIELD under THROWS (SIDE camera, not during a play); #378: the result box sits above the 3D field on iOS too (its own layer) */
-#n3flip{position:absolute;right:calc(var(--fm,0px) + 10px);top:calc(var(--ct,var(--bh)) + 112px);z-index:6}
-@media (pointer:coarse){#n3flip{min-height:44px;min-width:44px}}
-#n3flip.sel{outline:2px solid var(--c-n3bnk)}
-#n3flip[hidden]{display:none!important}
 #n3bn{z-index:8;-webkit-transform:translateX(-50%) translateZ(0);transform:translateX(-50%) translateZ(0)}
 /* v5.54 (#386, owner's iPhone): a NEW game uses the screen: one slim top row (the DOWN BOX sits in the bar's right half, no band of its own; the clock is already in the scoreboard),
    the 3D field from under the bar to the bottom, and the field, its tags and every button inside the notch and side safe areas */
 #app.gm #dbox{top:calc(var(--pt,0px) + 2px);height:calc(var(--bh) - var(--pt,0px) - 4px);left:auto!important;right:calc(var(--pr,0px) + 8px);padding:0 8px;gap:8px;font-size:12px;box-shadow:none}
 #app.gm #dbox::after{display:none}#app.gm #dbox .dbd{font-size:15px}#app.gm #dbox .dbc{display:none}#app.gm #dbox .dbl{font-size:11px}   /* v5.58 (#389): every game, CLASSIC too */
 #app.n3on .n3c{top:var(--bh);height:calc(100% - var(--bh));left:max(var(--fm,0px),var(--pl0,0px));width:calc(100% - max(var(--fm,0px),var(--pl0,0px)) - max(var(--fm,0px),var(--pr0,0px)))}
-#app.n3on #n3cam,#app.n3on #n3thr,#app.n3on #n3flip{right:calc(max(var(--fm,0px),var(--pr,0px)) + 10px)}
-#app.n3on #n3cam{top:calc(var(--bh) + 8px)}#app.n3on #n3thr{top:calc(var(--bh) + 60px)}#app.n3on #n3flip{top:calc(var(--bh) + 112px)}
 #app.n3on #n3pad{right:calc(max(var(--fm,0px),var(--pr,0px)) + 14px)}
 #app.n3on #n3bn{top:calc(var(--bh) + 22%)}
 #app.n3on #c,#app.n3on #cbg,#app.n3on #cfg,#app.n3on #ctp{visibility:hidden}   /* the 2D field doesn't show beside the 3D one (under the notch) */
@@ -888,7 +821,6 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #app #mbody .nlg .cc:has(>[data-lk]){display:flex!important;flex-wrap:nowrap}#app #mbody .nlg .cc>.btn[data-lk]{flex:1 1 auto!important;width:auto!important;padding-left:.3em!important;padding-right:.3em!important}
 @media (max-width:420px){#app #mbody .nlg .cc:has(>[data-lk]){flex-wrap:wrap}#app #mbody .nlg .cc>.btn[data-lk]{flex:1 1 45%!important}}
 #n3kh{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--pb,0px) + 14px);z-index:6;background:var(--c-n3bnb);color:var(--c-n3bnk);border-radius:6px;padding:8px 12px;font:10px/1.3 'Press Start 2P',monospace;pointer-events:none;max-width:70%;text-align:center}#n3kh[hidden]{display:none!important}   /* v5.78 (#460): what to do in a kick */
-
 /* v5.78 (#469): SNAP in the corner, PLAY CALL / RUN / CHECK in beside it (n3.js n3SnapPlace) */
 #app.n3on{--sn:calc(92px*var(--kb,1))}
 #app.n3on #n3snap{width:var(--sn);height:calc(54px*var(--kb,1));right:calc(max(var(--fm,0px),var(--pr,0px)) + 8px);bottom:calc(var(--pb,0px) + 8px)}
@@ -896,7 +828,7 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #app.n3sp #bPlay.r{right:calc(var(--pr) + 18px + var(--sn))}#app.n3sp #bPlay.l{left:calc(var(--pl) + 18px + var(--sn))}
 #app.n3sp #bRun{width:var(--sn);bottom:calc(var(--pb) + 16px + 54px*var(--kb))}#app.n3sp #bRun.r{right:calc(var(--pr) + 8px)}#app.n3sp #bRun.l{left:calc(var(--pl) + 8px)}   /* RUN on top of SNAP (CASUAL has no CHECK there): in a row of three it stood on the QB on a small phone */
 /* v5.78 (#468): EXIT TUTORIAL, the corner across from PLAY CALL */
-#tutx{position:absolute;z-index:8;left:calc(var(--pl) + 8px);bottom:calc(var(--pb) + 8px);min-width:0;height:calc(54px*var(--kb,1));min-height:48px;padding:0 16px;font:700 calc(16px*var(--kb,1))/1 'Atk',sans-serif;border:3px solid var(--c-pzh)}#tutx.r{left:auto;right:calc(var(--pr) + 8px)}
+#tutx{position:absolute;z-index:45;right:calc(var(--pr) + 8px);top:calc(var(--bh) + 6px);min-width:0;height:44px;min-height:44px;padding:0 12px;font:700 14px/1 'Atk',sans-serif;border:3px solid var(--c-pzh)}
 /* v5.78 (#470): the game's MENU and LEAVE panels: compact, one quiet frame, buttons of one width */
 #gpz .pzp{width:min(300px,100%);min-width:0;box-sizing:border-box;border:2px solid var(--c-line);border-radius:8px;padding:14px;gap:8px;background:var(--c-pzb)}
 @media (max-height:420px){#gpz .pzp{padding:10px 14px 12px;gap:6px}}
@@ -916,7 +848,6 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 @media (orientation:landscape) and (max-height:430px){.fop.fxr{height:min(240px,calc(100vh - 152px))}.fop.fxr:has(~.xhdl){height:min(240px,calc(100vh - 182px))}}   /* v5.78 (#470): the team names' second line was cut off by the button row on a short phone */
 #app :is(#gset,#pzs) .setb .stw .spdn{white-space:normal;text-overflow:clip;overflow:visible}   /* v5.78 (#473): a narrower column: the short line wraps rather than ending in ... */
 .rsd{margin-top:14px;max-width:340px}.rsd .row{flex-wrap:nowrap}.rsd .row .btn{flex:1 1 0}   /* v5.78 (#481) */
-
 /* v5.81 (#498): the tip line under the scoreboard */
 #mqtip{position:absolute;z-index:8;left:50%;top:calc(var(--bh) + 8px);transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(62%,520px);padding:6px 12px;border-radius:6px;background:var(--c-n3tipb);border:1px solid var(--c-n3tipl);color:var(--c-n3tipt);font:600 14px/1.3 'Atk',sans-serif;text-align:center;pointer-events:none}
 /* v5.81 (#497): TRY CAMERAS: its name, the vote strip, the results */
@@ -924,3 +855,28 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #n3tv{position:absolute;z-index:46;left:50%;bottom:calc(max(var(--pb,0px),0px) + 8px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:8px;background:var(--c-n3tvb);border:1px solid var(--c-n3tvl);color:var(--c-n3tvt);font:400 14px/1.2 'Atk',sans-serif;white-space:nowrap}
 #n3tv .btn{min-width:48px;min-height:44px;font-size:18px;padding:4px 10px}#n3tv [data-tcv="s"]{font-size:13px}
 .camr .caml{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-top:1px solid var(--c-tbln)}.camr .caml:first-of-type{border-top:0}.camr small{font-size:13px;white-space:nowrap}.camr .camn{color:var(--c-good,#4ee08a)}
+/* v5.82 (#476): the CHALLENGE line, SIMPLE PLAY CALL, the automatic replay */
+#fngo{position:absolute;z-index:6;left:50%;top:calc(var(--bh) + 6px);transform:translateX(-50%);box-sizing:border-box;max-width:min(52%,380px);padding:4px 12px;border-radius:6px;background:var(--c-n3tcb);color:var(--c-n3tipt);font:600 13px/1.25 'Atk',sans-serif;text-align:center;pointer-events:none;white-space:nowrap}
+#fngo small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--c-n3tct)}#fngo .fnd{color:var(--c-n3tct);font-size:15px}
+#pcs .fnc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}#pcs .fnc.f4{grid-template-columns:repeat(4,minmax(0,1fr))}#pcs .fnk h4{margin:0;font:800 18px/1.2 'Atk',sans-serif!important;letter-spacing:.02em}#pcs .fnk small{display:block;margin:0 0 6px;font:400 13px/1.25 'Atk',sans-serif;opacity:.85}
+@media (orientation:portrait) and (max-width:600px){#pcs .fnc,#pcs .fnc.f4{grid-template-columns:1fr 1fr}}
+body.fnrp #rplov .rplb{display:none!important}body.fnrp #rplov .rplcap::after{content:'  ·  TAP TO SKIP';opacity:.8}
+/* v5.83 (#513) */
+#app .btn{font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0}
+#app .abar .btn:not(.alt),#app .pagn .btn:not(.alt),#app .hqr .btn:not(.alt){font-family:'Atk',sans-serif!important;font-weight:800;font-size:18px}
+.pagn #bAgain{min-width:min(100%,16em);min-height:56px;font-size:22px!important}
+.mlc{align-self:center;margin-top:8px;min-height:44px}
+#pcs .pgrid.pccas{gap:8px;margin:8px 0 0}#pcs .pccas .pcb canvas{height:var(--pch,120px)!important;aspect-ratio:auto}#pcs .pccas .pcb{position:relative}#pcs .pccas .pcb .bkds{display:none}#pcs .pccas .pcb .bkn1{padding:5px 8px 6px}#app #pcs .pccas .pcb .pcsgt{position:absolute!important;top:6px;left:6px;margin:0}
+.xhrows{width:100%;max-width:40em}.xhrows select,.xhmo select{max-width:100%;min-width:0}.xhlv{min-width:7em;text-align:center;font:700 15px/1.2 'Atk',sans-serif}.xhmo{width:100%;max-width:40em}.xhmo>summary{width:max-content;margin:10px auto;min-height:44px}
+.pzlv{white-space:nowrap;font-size:12px!important}.abar>.stk2.mlb{width:min(100%,500px)}.xhrows{scroll-margin-top:8px}
+.xhrows .crow{flex-wrap:nowrap}.xhrows .crow>.cc{flex:1 1 0}.xhrows .cc>.btn{padding-left:.6em;padding-right:.6em}.xhrows .stw{padding:3px 0}.xhlv{font-size:15px!important}
+@media (orientation:portrait) and (max-width:600px){#app .hqr .btn:not(.alt){font-size:15px}.pagn #bAgain{flex:1 1 100%}}
+/* v5.88 (#555 5): MENU's STADIUM group: one row */
+.n3mg{display:flex;flex-direction:column;gap:4px}#gpz .pzp .n3mg .lab{font-size:13px;text-align:left}.n3mg>div{display:flex;gap:6px}#gpz .pzp .n3mg .bt{flex:1 1 0;min-width:0;padding:4px;font-size:13px;line-height:1.15;white-space:normal}.n3mg small{display:block;font-size:12px;font-weight:400}
+#gpz .pzp:has(.n3mg){width:min(620px,100%);display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row dense}#gpz .pzp:has(.n3mg)>:is(.pzh,.pzs1,.n3mg,.p){grid-column:1/-1}#gpz .pzp:has(.n3mg)>.pzx{margin-top:0}   /* every size: an upright phone turns the game sideways, so its own width can't be asked */
+/* v5.88 (#555 6): a sideways phone gives SETTINGS its whole width */
+@media (orientation:landscape) and (max-height:500px){.setw{--setm:1000px}}
+@media (orientation:landscape) and (max-height:500px){#app .setb .spdc .spdr{flex:0 1 min(190px,20vw)}}   /* the wide page: the speed slider leaves room for its own label */
+/* v5.88 (#555 8): the first STADIUM game's card: three short lines, big enough to read */
+#app~#n3card .n3lb,#n3card .n3lb{width:min(440px,92vw)}#n3card .n3lb p{font-size:16px;line-height:1.4;margin:.45em 0}#n3card .n3lb p.sm{font-size:14px}#n3card .n3lb .btn{min-height:48px;min-width:140px;font-size:16px}
+@media (max-width:700px){#app .setw .btn[data-pko]{white-space:normal;line-height:1.1}}   /* v5.88 (#555 7): PIXEL VIEW FOLLOW */

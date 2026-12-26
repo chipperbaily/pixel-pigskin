@@ -30,7 +30,7 @@ function engRun(file,seed){const ctx={console:{log(){},warn(){},error(){}},setTi
   /* snap: HUT; play end: whistle */
   pp.SND.last='';pp.snapX?0:0;try{window.__pp.sfxX&&0}catch(e){}
   return o});
- ok(r.ac==='running'&&r.bufs===13,'v4.30: the 13 embedded clips decode, the crowd bed is two layers ('+r.bufs+', audio '+r.ac+')');
+ ok(r.ac==='running'&&r.bufs===14,'v5.88: the 14 embedded clips decode, the crowd bed is two layers ('+r.bufs+', audio '+r.ac+')');
  ok(r.bed&&r.rec,'the crowd bed runs in a hand-played game, on the recorded loop');
  ok(r.l1>=.045-1e-9&&r.l1<=.09&&Math.abs(r.l3-.018)<1e-9,'the crowd hushes (v4.70: the 1st-down level now follows STAKES, .045 to .09) before a 3rd-down snap ('+r.l1+' > '+r.l3+')');
  ok(r.setPlayed,'SET plays once the pre-snap has sat a while');

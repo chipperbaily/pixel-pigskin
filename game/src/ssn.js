@@ -81,7 +81,7 @@ function ssCard(){try{const c=S&&S.ssc;if(!c||c.s!==S.season||(S.week|0)>0||S.ph
   <p>${hmEsc((styShows('levelLine')?'Level: '+lv+' · ':'')+(S.credits|0)+' credits to spend'+(upAuto()?' (spent for you)':'')+'.')}</p>
   <button type="button" class="btn xs alt" data-ssc="ok">GOT IT</button></div>`}catch(e){return''}}
 /* the level the next game plays, said once when it changes ("Level: PRO now. The first game played one level easier.") */
-function ssLevel(){try{if(!S||!S.lg||!S.id)return'';const K='pixelPigskin.lvseen';let m={};try{m=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}const v=lvNext(),was=m[S.id];if(v!==was){m[S.id]=v;try{localStorage.setItem(K,JSON.stringify(m))}catch(e){}}   /* v4.76: kept on the device, not in the save (a draw of the hub never changes the league) */
+function ssLevel(){try{if(!S||!S.lg||!S.id)return'';const K='pixelPigskin.lvseen';let m={};try{m=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}const v=lvNext(),w0=m[S.id],was=w0&&!/·/.test(w0)&&v.replace(/ · \d+/,'')===w0?v:w0;if(v!==w0){m[S.id]=v;try{localStorage.setItem(K,JSON.stringify(m))}catch(e){}}   /* v4.76: kept on the device, not in the save (a draw of the hub never changes the league) */
   if(!was||was===v)return'';const plain=v.replace(/ \(first game\)$/,'');return'Level: '+plain+' now.'+(/\(first game\)/.test(was)&&!/\(first game\)/.test(v)?' The first game played easier.':'')}catch(e){return''}}
 {const h0=hbHub;hbHub=function(){let h=h0.apply(this,arguments);try{const st=ssStake(),lv=ssLevel(),cd=ssCard();
   const ln=[st,lv].filter(Boolean).map(t=>`<div class="hbstk">${hmEsc(t)}</div>`).join('');

@@ -11,13 +11,13 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await sleep(800);
  await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.HOME.tab='ex';__pp.renderHome()});await sleep(400);
  const clk=sel=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return false;e.click();return true},sel);
- await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(200);await clk('[data-xh="more"]');await sleep(300);
+ await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(200);await p.evaluate(()=>{__pp.setSet('style','coach');__pp.openSet();__pp.hsSetTab('new')});await sleep(300);   /* v5.83 (#513): SETTINGS > STADIUM only */
  const row=await p.evaluate(()=>[...document.querySelectorAll('[data-n3q]')].map(e=>e.textContent));
- ok(row.join(',')==='POCKET,HYBRID,SCRAMBLER,DUAL','the set-up MORE (NEW picked) has NEW: QB TYPE: '+row.join(' / '));
+ ok(row.join(',')==='POCKET,HYBRID,SCRAMBLER,DUAL','SETTINGS > STADIUM has QB TYPE: '+row.join(' / '));
  ok(await p.evaluate(()=>!!document.querySelector('[data-n3q="POCKET"].sel')),'POCKET is picked by default (as before)');
  await clk('[data-n3q="SCRAMBLER"]');await sleep(200);
  ok(await p.evaluate(()=>__pp.S().qbt==='SCRAMBLER'&&!!document.querySelector('[data-n3q="SCRAMBLER"].sel')),'a tap on SCRAMBLER saves it with the team (S.qbt) and marks it');
- await p.evaluate(()=>{__pp.setSet('engine','classic');if(__pp.HOME)__pp.renderHome()});await sleep(200);
+ await p.evaluate(()=>{__pp.setSet('engine','classic');__pp.openSet()});await sleep(200);
  ok(await p.evaluate(()=>!document.querySelector('[data-n3q]')),'with CLASSIC picked the row is gone');
  /* SETTINGS lists it (play) */
  const inSet=await p.evaluate(()=>{try{return __pp.SET_BY?!!__pp.SET_BY.n3qb:null}catch(e){return null}});

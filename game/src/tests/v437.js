@@ -7,7 +7,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.waitForTimeout(300);
  const r=await p.evaluate(async()=>{const pp=window.__pp,o={},W=ms=>new Promise(r=>setTimeout(r,ms)),vis=id=>{const e=document.getElementById(id);return!!e&&getComputedStyle(e).display!=='none'};
   o.tabs=pp.hsSetTabs().map(x=>x[1]).join();
-  const d=document.createElement('div');d.innerHTML=pp.hsSetBody('disp');o.dispCam=!!d.querySelector('[data-bq]');o.dispSnd=!!d.querySelector('[data-vmu],[data-snd]');d.innerHTML=pp.hsSetBody('snd');o.sndRows=d.querySelectorAll('.stw').length;o.sndMute=!!d.querySelector('[data-vmu]');d.innerHTML=pp.hsSetBody('dev');o.fbRow=!!d.querySelector('[data-fbk]');o.fbOff=!!d.querySelector('[data-fbk="0"].sel,[data-fbk="0"][aria-pressed="true"]');
+  const d=document.createElement('div');d.innerHTML=pp.hsSetBody('cam');o.dispCam=!!d.querySelector('[data-bq]');d.innerHTML=pp.hsSetBody('disp');o.dispSnd=!!d.querySelector('[data-vmu],[data-snd]');d.innerHTML=pp.hsSetBody('snd');o.sndRows=d.querySelectorAll('.stw').length;o.sndMute=!!d.querySelector('[data-vmu]');d.innerHTML=pp.hsSetBody('dev');o.fbRow=!!d.querySelector('[data-fbk]');o.fbOff=!!d.querySelector('[data-fbk="0"].sel,[data-fbk="0"][aria-pressed="true"]');
   pp.newFranchise('OF',0);pp.openExh();document.querySelector('[data-ex="go"]').click();let k=0;while(pp.G().mode!=='presnap'&&k++<5000)pp.update(.1);const G=pp.G();
   o.bq0=pp.bqOn();pp.snap('run');for(let i=0;i<400&&G.mode!=='presnap';i++)pp.update(.05);for(let i=0;i<20;i++)pp.update(.05);await W(100);
   o.chip=vis('bRpl');document.getElementById('bRpl').click();await W(200);
@@ -21,8 +21,8 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   /* FEEDBACK: off by default, on with the option while play data is collected */
   o.fb0=localStorage.getItem('pixelPigskin.fbk');
   return o});
- ok(/^PLAY,PLAY CALLING,SCREEN,SOUND,ACCOUNT,DEVICE/.test(r.tabs),'1: SETTINGS categories (v4.38 rail: PLAY ... DEVICE; was GAME / DISPLAY / SOUND / DEVICE) ('+r.tabs+')');
- ok(r.dispCam&&!r.dispSnd&&r.sndRows>=4&&r.sndMute,'2: DISPLAY has CAMERA and no sound rows; SOUND has the sound rows with MUTE');
+ ok(/^PLAY,CAMERA,(LEAGUE,)?LOOK,SOUND,ACCOUNT,DEVICE/.test(r.tabs),'1: SETTINGS categories (v4.38 rail: PLAY ... DEVICE; was GAME / DISPLAY / SOUND / DEVICE) ('+r.tabs+')');
+ ok(r.dispCam&&!r.dispSnd&&r.sndRows>=4&&r.sndMute,'2: CAMERA has the camera, LOOK no sound rows; SOUND has the sound rows with MUTE');
  ok(r.fbRow&&r.fbOff,'3: DEVICE has FEEDBACK BUTTON, OFF by default');
  ok(r.bq0,'4: BEHIND QB on at the first snap');
  ok(r.chip&&r.rpl.txt==='CLOSE'&&r.rpl.chip&&!r.rpl.menu&&!r.rpl.play&&!r.rpl.chk&&!r.rpl.bottomClose,'5: during REPLAY the chip is CLOSE and MENU, CALL PLAY and CHECK are gone '+JSON.stringify(r.rpl));

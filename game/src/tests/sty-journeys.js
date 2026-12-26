@@ -1,13 +1,13 @@
 /* v4.90 (#201) STYLE JOURNEYS: one table (p1.js STY_TABLE: feature x CASUAL / STANDARD / COACH) decides what each play style shows.
    (0) no screen file checks the style itself any more (lvCas / lvStd / lvCoach / styHidden / styShow / styCur()==='...' are gone, except the
-   tutorial's own style picker and the settings screen that sets the style);
+   style cards (sy.js styCards: the first pick and SETTINGS, v5.84) and the settings screen that sets the style);
    (1) for each style, styShows(f) gives the table's column for every feature;
    (2) a short scripted game in each style, checked against the table on the screens it reaches: HOME's league hub (simple GAME tab, the 0-10
    numbers), PLAYBOOK (OPTIONS, DESIGNER), SETTINGS (the simple page), the snap (CHECK, the last-call strip, the beats line on PLAY CALL), CHECK's
    MOTION, and halftime (the full box score, the TRY tips). usage: node sty-journeys.js */
 const {chromium}=require('playwright'),fs=require('fs');const URL='file:///home/claude/pp/index.html';let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 {const src=fs.readdirSync('/home/claude/pp').filter(f=>/\.js$/.test(f)&&!/^(engine|engine-check|engine-api|full|snd-data)\.js$/.test(f)).map(f=>[f,fs.readFileSync('/home/claude/pp/'+f,'utf8')]);
- const bad=[];for(const[f,s]of src){const t=s.replace(/\/\*[\s\S]*?\*\//g,'');for(const re of[/\blvCas\(|\blvStd\(|\blvCoach\(/g,/\bstyHidden\(|\bstyShow\(/g,/styCur\(\)\s*[!=]==/g,/lyNow\(\)\s*[!=]==/g]){let m;while((m=re.exec(t))){if(f==='tu.js'||f==='p1.js'&&/STY_COL/.test(t.slice(m.index-80,m.index+80)))continue;bad.push(f+': '+t.slice(Math.max(0,m.index-30),m.index+30).replace(/\s+/g,' '))}}}
+ const bad=[];for(const[f,s]of src){const t=s.replace(/\/\*[\s\S]*?\*\//g,'');for(const re of[/\blvCas\(|\blvStd\(|\blvCoach\(/g,/\bstyHidden\(|\bstyShow\(/g,/styCur\(\)\s*[!=]==/g,/lyNow\(\)\s*[!=]==/g]){let m;while((m=re.exec(t))){if(f==='tu.js'||f==='sy.js'&&/setRaw\('style'\)&&$/.test(t.slice(0,m.index))||f==='p1.js'&&/STY_COL/.test(t.slice(m.index-80,m.index+80)))continue;bad.push(f+': '+t.slice(Math.max(0,m.index-30),m.index+30).replace(/\s+/g,' '))}}}
  ok(bad.length===0,'0: no screen file checks the style itself '+JSON.stringify(bad.slice(0,5)))}
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const errs=[];
  for(const sty of['casual','standard','coach']){const col={casual:0,standard:1,coach:2}[sty],T=x=>sty.toUpperCase()+' '+x;

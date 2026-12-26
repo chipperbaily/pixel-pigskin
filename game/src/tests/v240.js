@@ -164,7 +164,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  const g1=await r5.evaluate(()=>{const G=window.__pp.G();return{n:G.opp.name,id:G.opp.id,home:G.home,first:G.first,exh:G.exh,lg:window.__pp.S().lg.me}});
  await r5.evaluate(()=>{const pp=window.__pp,G=pp.G();G.me=21;G.op=14;pp.endGame()});
  const bt=await r5.evaluate(()=>({again:(document.getElementById('bAgain')||{}).textContent,box:!!document.getElementById('bBox'),back:!!document.getElementById('bPostGo')}));
- ok(bt.again==='REMATCH'&&bt.box&&bt.back,'the exhibition final screen has REMATCH (and BOX SCORE, BACK) ('+bt.again+')');
+ ok(bt.again==='PLAY AGAIN'&&bt.box&&bt.back,'the exhibition final screen has PLAY AGAIN (HOME, BOX SCORE) ('+bt.again+')');
  await r5.click('#bAgain');await r5.waitForTimeout(300);
  const g2=await r5.evaluate(()=>{const G=window.__pp.G();return{n:G.opp.name,id:G.opp.id,home:G.home,first:G.first,exh:G.exh,me:G.me,op:G.op,to:JSON.stringify(G.to),clock:G.clock,qLen:G.qLen}});
  ok(g2.n===g1.n&&g2.id===g1.id&&g2.home===g1.home&&g2.exh===true,'REMATCH starts the same matchup: same opponent and site ('+g2.n+', home '+g2.home+')');

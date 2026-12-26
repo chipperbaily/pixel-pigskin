@@ -278,7 +278,7 @@ function drawOverlay(){
  if(typeof roField==='function')roField();
  if(typeof orsDraw==='function')orsDraw();if(typeof motPath==='function')motPath();   /* v4.49: the motion man's dotted path (mot-ui.js) */   /* v4.45: the TIP line (mq.js) */   /* v4.09: the one-time HOT tip */   /* v4.04: CASUAL: the read order over the receivers, fading after a second */
  if(h&&typeof bqOn==='function'&&bqOn()&&Array.isArray(h))h=h.map(t=>String(t).replace('Drag the QB back to pass','Drag down from the QB to throw').replace('Drag QB = pass','Drag down from QB = throw').replace('Tap the RB to run.','Tap the RB, swipe left/right to steer.').replace('Tap RB = run.','Tap RB, swipe to steer.'));   /* v5.00 (#207): BEHIND QB: the tips name this view's directions */
- if(TUT.on&&tuWait())h='';   /* v3.40: a guided step shows its own line in the tip's place */
+ if(TUT.on&&tuWait()||QPX.quizOn())h='';   /* v3.40: a guided step shows its own line in the tip's place */
  if(h&&!G.lv){const A=GMD?hintArea():{c:W/2,w:W},z=rsz(7,11);let t=h[0];if(t.length*z>A.w)t=h[1]; /* v2.46: at least 11 CSS px tall on a dark strip; when the room is narrow the SHORTER words are used, not a smaller size */
   hnText(t,t.length*z>A.w?Math.max(6,Math.floor(A.w/t.length)):z,'#fff',hs,ys.map(y=>[A.c,y,'center']))}
  /* v2.56: THEY NOTICE HOW YOU PLAY: one line when the lean is strong (df.js memLean). Drawn after the how-to tip (the tip keeps its line, the hint takes the other free one), at full strength; gone at the snap; never online */

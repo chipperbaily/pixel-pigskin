@@ -55,15 +55,15 @@ function mrotUI(){const e=$('mrot');if(e){e.innerHTML='';return}   /* v4.54 (#12
 /* ----- tab 1: saved leagues ----- */
 /* v2.46: BACKUPS AND CODES: a small sheet with the three things that used to be loose buttons */
 function hmBks(){cgOpen('list')}   /* v3.61: one SAVES AND CODES screen (cg.js), the same from MY LEAGUES and SETTINGS > DEVICE */
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hm]');if(!b)return;if(b.dataset.hm==='bks')hmBks();else if(b.dataset.hm==='tut'){try{localStorage.removeItem('pixelPigskin.tut')}catch(z){}tutGo()}}catch(x){}});
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hm]');if(!b)return;if(b.dataset.hm==='bks')hmBks();else if(b.dataset.hm==='tut'){try{localStorage.removeItem('pixelPigskin.tut')}catch(z){}styFirst(tutGo)}}catch(x){}});
 function hmLeagues(){
  if(HOME.join)return lnJoinHtml();   /* v2.33: JOIN LEAGUE (a linked league) */
  const olc=olHomeCard();if(olc)return olc+hmLeagues0();return hmLeagues0()}
 function hmLeagues0(){
  const ix=rdVis();acKick();const ac=acRows(ix);   /* v2.43: the leagues in the account too, each marked ON THIS PHONE / IN YOUR ACCOUNT */
  /* v2.53: MY LEAGUES only picks. Each league is a team-color card (team, league, week, record, STANDARD / SIMPLE / LINKED); a tap opens it. Rename, back up and delete are in SETTINGS > LEAGUE of the open league. */
- const btns=`<div class="abar"><div class="stk2 mlb"><button class="btn${ix.length||ac.rows?' alt':''}" data-tab="new">NEW LEAGUE</button><button class="btn alt" data-ln="join">JOIN LEAGUE</button><button class="btn alt" data-hm="bks">SAVES AND CODES</button></div><p class="sm jlh">Join league: play a season with friends. Each of you runs a team in the same league.</p></div>`;   /* v2.71 B5: one width, the pair equal, centered as a block */
- if(!ix.length&&!ac.rows)return`<div class="mlz">${foHomeHtml().replace('fop fotl','fop fotl fosm')}<p class="mlt">No leagues yet. Start one, or restore one from a code.</p>${cgRestoreBtn('alt')}</div>${ac.line}`+btns;   /* v3.60 */   /* v2.71 B15 */
+ const btns=`<div class="abar"><div class="stk2 mlb"><button class="btn${ix.length||ac.rows?' alt':''}" data-tab="new">NEW LEAGUE</button><button class="btn alt" data-ln="join">JOIN A FRIEND'S LEAGUE</button></div><button class="btn xs alt mlc" data-hm="bks">SAVES AND CODES</button></div>`;   /* v2.71 B5: one width, the pair equal, centered as a block */
+ if(!ix.length&&!ac.rows)return`<div class="mlz">${foHomeHtml().replace('fop fotl','fop fotl fosm')}<p class="mlt">No leagues yet. Start one, or play a season with friends in theirs.</p></div>${ac.line}`+btns;   /* v3.60 */   /* v2.71 B15 */
  return'<div class="lgcols"><div class="lgmain"><div class="lst hsl2 hsbl">'+ix.map(e=>hsBig(e,'data-play')).join('')+(ix.length===1&&!ac.rows?'<button type="button" class="hsc hsb hsx" data-tab="new"><span class="hst">START ANOTHER LEAGUE</span></button>':'')+ac.rows+'</div>'+ac.line+'</div></div>'+btns}   /* v3.37: big cards; with one league a faint START ANOTHER LEAGUE card opens NEW LEAGUE */
 
 /* ----- tab 2: new league wizard ----- */
@@ -361,15 +361,15 @@ const HQ_ROWS=[
  ['PASS','Drag the QB back and let go. The ring shows where it lands.',HQ_PIX(HQ_P+'x="5" y="5" width="2" height="2"/>'+HQ_W+'x="2" y="5" width="3" height="1"/>'+HQ_W+'x="11" y="3" width="2" height="2"/><rect fill="none" stroke="#4ee08a" stroke-width=".6" x="10.5" y="2.5" width="3" height="3"/>')],
  ['QUICK THROW','Tap a receiver to throw to him right away.',HQ_PIX(HQ_P+'x="4" y="5" width="2" height="2"/>'+HQ_W+'x="11" y="5" width="2" height="2"/>'+HQ_W+'x="11" y="8" width="1" height="3"/>')],
  ['RUN','Tap the running back, then swipe up or down to steer.',HQ_PIX(HQ_P+'x="4" y="7" width="2" height="2"/>'+HQ_W+'x="7" y="3" width="1" height="3"/>'+HQ_W+'x="7" y="9" width="1" height="2"/>'+HQ_W+'x="6" y="7" width="5" height="1"/>')],
- ['CALL A PLAY','Tap PLAY CALL to pick a play, or just snap and the suggested play runs.',HQ_PIX('<rect fill="#2b3a55" x="9" y="7" width="6" height="4"/>'+HQ_P+'x="10" y="8" width="4" height="1"/>'+HQ_W+'x="10" y="10" width="2" height="1"/>')],
+ ['PLAY CALL','Tap PLAY CALL to pick a play, or just snap and the suggested play runs.',HQ_PIX('<rect fill="#2b3a55" x="9" y="7" width="6" height="4"/>'+HQ_P+'x="10" y="8" width="4" height="1"/>'+HQ_W+'x="10" y="10" width="2" height="1"/>')],
  ['KICK','Pull down to kick. Pull sideways to aim, and watch the wind.',HQ_PIX(HQ_P+'x="7" y="2" width="2" height="2"/>'+HQ_W+'x="7.5" y="5" width="1" height="5"/><rect fill="#fff" x="13" y="3" width="1" height="6"/>')],
  ['4TH DOWN','Tap the corner button: punt, field goal or go for it.',HQ_PIX(HQ_R+'x="2" y="2" width="4" height="4"/>'+HQ_W+'x="3" y="3" width="2" height="2"/>'+HQ_P+'x="9" y="6" width="5" height="4"/>')]];
 function hmHelp(){return`<div class="hpt">
 <div class="row hqr"><button class="btn" data-hm="tut">REPLAY TUTORIAL</button><button class="btn alt" data-trn="open" data-from="hp">TRAINING ROOM</button></div><p class="sm hqt">${sc(`Training room: try any play against any defense.`)}</p>
-<div class="hql">${HQ_ROWS.map(r=>`<div class="hqi">${r[2]}<div><h4>${r[0]}</h4><p class="hqt">${r[1]}</p></div></div>`).join('')}</div>
+${n3Pick()==='new'?hpNewHtml():`<div class="hql">${HQ_ROWS.map(r=>`<div class="hqi">${r[2]}<div><h4>${r[0]}</h4><p class="hqt">${r[1]}</p></div></div>`).join('')}</div>`}
 <details class="hqm"><summary class="btn alt">MORE DETAILS</summary>
-${hpCards('SET')}
-${hpNewHtml()}
+${n3Pick()==='new'?`<h4>${N3.old}</h4>`:''}${hpCards('SET')}
+${n3Pick()==='new'?'':hpNewHtml()}
 <h4>ON A PHONE</h4><p>${sc(`HOLD YOUR PHONE SIDEWAYS. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER.`)}</p>
 <h4>STARTING OUT</h4><p>${sc(`NEW LEAGUE: NAME IT, PICK THE FORMAT AND YOUR TEAM, THEN START LEAGUE. YOUR LEAGUES LIVE ON MY LEAGUES.`)}</p>
 <h4>EACH WEEK</h4><p>${sc(`PLAY GAME: PLAY IT YOURSELF. TAP A TEAM ON THE GAME CARD FIRST IF YOU WANT TO PICK ITS UNIFORM. SIM GAME: THE COMPUTER PLAYS IT.<br>PLAYBOOK: DESIGN YOUR OWN PLAYS.<br>LEFT A GAME HALFWAY? TAP RESUME GAME ON YOUR LEAGUE SCREEN.<br>EARN CREDITS AFTER EVERY LEAGUE GAME AND SPEND THEM ON THE TEAM TAB, UPGRADES.`)}</p>
@@ -451,7 +451,7 @@ function hmStart(){try{styEnsure()}catch(e){}
  if(L._std&&HOME.pl!=='CLS'&&HOME.age===false)STD.setAging(L._std,false);   /* v3.43: AGING OFF (no key = ON) */   /* v2.45: a Standard league starts with the chosen setting */
  const eng=hmEng();   /* v5.80 (#439) */
  if(acWantsCloud(L)){Object.defineProperty(L,'_eng',{value:eng,configurable:true});hmStartCloud(L);return}   /* v2.43: SAVE TO MY ACCOUNT: the league is made in the account (lk.js, ac.js). v2.54: personalities and injuries go up with it (lg-cloud 1.1) */
- if(L._std)stdNew(L,HOME.pick);else lgNew(L,HOME.pick);lgEngNew(eng);if(L._std&&HOME.kp==='all'&&S&&S.std){S.kp='all';save()}HOME.kp=undefined;   /* v3.45 MANAGE: EVERYONE */if(HOME.qk)hmQuickApply(false);HOME.qk=null;HOME.age=undefined;HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.cpy=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();renderHub();try{save();saveNow();0/* v4.74 (#156): KEEP IT SAFE is asked after the first game (bk.js bkNag), not before it */}catch(e){}}   /* v3.60: offer the cloud copy once */
+ if(L._std)stdNew(L,HOME.pick);else lgNew(L,HOME.pick);if(S&&!S.lnk)S.diff=XH.diff;   /* v5.84 (#514): a new league starts at the level of SETTINGS > PLAY */lgEngNew(eng);if(L._std&&HOME.kp==='all'&&S&&S.std){S.kp='all';save()}HOME.kp=undefined;   /* v3.45 MANAGE: EVERYONE */if(HOME.qk)hmQuickApply(false);HOME.qk=null;HOME.age=undefined;HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.cpy=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();renderHub();try{save();saveNow();0/* v4.74 (#156): KEEP IT SAFE is asked after the first game (bk.js bkNag), not before it */}catch(e){}}   /* v3.60: offer the cloud copy once */
 /* v2.42 RENAME: the league's name, for every league that is not linked (a commissioner names those). A Standard league keeps it in its record (std.nm), a simple league in lg.name, a classic game is named by its team. Same 16 letters as when it was made. */
 function hmRename(id,nm){
  nm=String(nm||'').trim().toUpperCase().slice(0,16);if(!nm)return false;

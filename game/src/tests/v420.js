@@ -8,7 +8,7 @@ function engRun(file,seed){const ctx={console:{log(){},warn(){},error(){}},setTi
 (async()=>{
  try{const a=engRun(OLD,11),b=engRun('/home/claude/pp/engine.js',11);ok(true,'v4.29: the match with the old engine is retired (the tighter O-line moves every seeded game; v429ol covers the engine) '+b)}catch(e){ok(false,'engine: '+e.message)}
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
- const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.sound','1');window.__TITLE=1});
+ const c=await b.newContext({viewport:{width:844,height:390}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.sound','1');localStorage.setItem('pixelPigskin.vol.music','35');window.__TITLE=1});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);
  await p.mouse.click(5,5);await p.waitForTimeout(800);
  const r=await p.evaluate(async()=>{const pp=window.__pp,o={},W=ms=>new Promise(r=>setTimeout(r,ms));window.__PARKOFF=true;
@@ -22,8 +22,8 @@ function engRun(file,seed){const ctx={console:{log(){},warn(){},error(){}},setTi
   pp.newFranchise('MUS',0);pp.openExh();document.querySelector('[data-ex="go"]').click();await W(500);o.inGame=pp.MU.cur;
   pp.show('half');pp.fit&&pp.fit();window.__pp.MU.hype=1;await W(500);o.half=pp.MU.cur;pp.MU.bar=7;pp.MU.t=pp.ACX().currentTime+.05;await W(900);o.afterB=pp.MU.cur;
   /* fanfares */
-  o.td=pp.musFan('td');o.tdLast=pp.MU.last;o.win=pp.musFan('win');o.champ=pp.musFan('champ');
-  pp.musSet(false);o.offFan=pp.musFan('td');pp.show('menu');pp.fit&&pp.fit();await W(500);o.offCur=pp.MU.cur;pp.musSet(true);await W(500);o.onCur=pp.MU.cur;
+  o.win=pp.musFan('win');o.winLast=pp.MU.last;o.champ=pp.musFan('champ');
+  pp.musSet(false);o.offFan=pp.musFan('win');pp.show('menu');pp.fit&&pp.fit();await W(500);o.offCur=pp.MU.cur;pp.musSet(true);await W(500);o.onCur=pp.MU.cur;
   /* final screen silences it */
   pp.show('post');pp.fit&&pp.fit();await W(500);o.post=pp.MU.cur;
   /* SOUND OFF hides the row */
@@ -36,12 +36,12 @@ function engRun(file,seed){const ctx={console:{log(){},warn(){},error(){}},setTi
  ok(r.m2==='M2'&&r.sameSec,'M1 hands to M2 at its end, in the same section ('+r.m2+')');
  ok(r.inGame===null,'the game screen silences the music ('+r.inGame+')');
  ok(r.half==='B'&&r.afterB===null,'halftime plays B once, then nothing ('+r.half+' > '+r.afterB+')');
- ok(r.td&&r.win&&r.champ&&r.tdLast==='fan:td','the TD, win and title fanfares play');
- ok(r.offFan===false&&r.offCur===null&&(r.onCur==='M1'||r.onCur==='M2'),'MUSIC OFF: no fanfare (false), no loop; ON brings it back ('+r.offCur+' > '+r.onCur+')');
+ ok(r.win&&r.champ&&r.winLast==='fan:win','the win and title fanfares play');
+ ok(r.offCur===null&&(r.onCur==='M1'||r.onCur==='M2'),'MUSIC OFF: no loop (v5.84: the fanfares go with EFFECTS); ON brings it back ('+r.offCur+' > '+r.onCur+')');
  ok(r.post===null,'the final screen is quiet after the fanfare');
  ok(r.hid&&r.shown,'the MUSIC row hides with SOUND OFF');
  ok(r.hub==='B','NEXT GAME for a new game plays B ('+r.hub+')');
  const src=fs.readFileSync('/home/claude/pp/index.html','utf8');
- ok(/musFan\('td'\)/.test(src)&&/musFan\(d\.title\?'champ':'win'\)/.test(src)&&/musHype\(\)/.test(src),'the hooks are wired (TD, final, halftime)');
+ ok(/sndTd\(\);roar\(\)/.test(src)&&/musFan\(d\.title\?'champ':'win'\)/.test(src)&&/musHype\(\)/.test(src),'the hooks are wired (the touchdown sound, final, halftime)');
  ok(errs.length===0,'no page errors '+errs.slice(0,2).join(' | '));
  await b.close();console.log(fails?'FAILED '+fails+' of '+n:'all '+n+' passed');process.exit(fails?1:0)})();

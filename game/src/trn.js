@@ -49,7 +49,7 @@ function trnOpen(from){if(OL.on)return;TRN.from=from||TRN.from||'ex';trnClose();
  const cur=TRN.play==='SUG'?null:book.find(p=>p.name===TRN.play);
  el.innerHTML=`<div class="trnw"><div class="trnhd trntop"><div class="ttl"><h2 id="trnh">TRAINING ROOM</h2><small>PIXEL PIGSKIN</small></div><button type="button" class="hcb" data-trn="back">BACK</button></div>
 <p class="trnn">Run any play against any defense. No clock, no score, nothing saved.</p>
-${q(TRN.flip?'Their play (the computer runs it)':'Your play',`<div class="trnpk">${cur?'<canvas width="100" height="76" class="trnth" aria-hidden="true"></canvas>':''}<b>${cur?hmEsc(cur.name):'SUGGESTED'}</b><button type="button" class="btn alt" data-trn="pick">PICK FROM PLAYBOOK</button></div>${trnFormRow(cur)}`)}
+${TRN.over?'':QPX.quizRow()}${q(TRN.flip?'Their play (the computer runs it)':'Your play',`<div class="trnpk">${cur?'<canvas width="100" height="76" class="trnth" aria-hidden="true"></canvas>':''}<b>${cur?hmEsc(cur.name):'SUGGESTED'}</b><button type="button" class="btn alt" data-trn="pick">PICK FROM PLAYBOOK</button></div>${trnFormRow(cur)}`)}
 ${q(TRN.flip?'Your defense (you call it each snap; this is the first pick)':'Their defense',`<div class="trnpk">${trnDefPic()}<b>${hmEsc(trnDefName(TRN.def))}</b><button type="button" class="btn alt" data-trn="dpick">PICK A DEFENSE</button></div>`)}
 ${q('Vary the defense?',`<div class="row trnr">${bt('vary',1,TRN.vary,'ON')}${bt('vary',0,!TRN.vary,'OFF')}</div>`,TRN.vary?'On: the defense shows different versions of its call.':'Off: the same look every time.')}
 ${q('Where on the field?',`<div class="row trnr">${Object.entries(TRN_SPOT).map(([k,s])=>bt('spot',k,TRN.spot===k,s.t)).join('')}</div>`)}

@@ -51,7 +51,7 @@ const FILE='file:///home/claude/pp/index.html';
  {const {c,p}=await page(844,390);await league(p);
   const r=await p.evaluate(async()=>{const pp=window.__pp,W=t=>new Promise(r=>setTimeout(r,t));pp.renderHub();const a0=!!document.getElementById('bknag');
    pp.lgSimMine();pp.renderHub();await W(100);const e=document.getElementById('bknag'),t=e?e.innerText:'';if(e)e.querySelector('[data-bk="nodis"]').click();
-   pp.lgSimMine();pp.renderHub();await W(100);const again=!!document.getElementById('bknag');
+   pp.lgSimMine();pp.renderHub();await W(100);const e2=document.getElementById('bknag'),again=!!e2&&!/Your season is only on this device/.test(e2.innerText);   /* v5.86 (#515): from the third week one more line, once (v586.js) */
    const id=pp.S().id;localStorage.removeItem('pixelPigskin.safeask');pp.cgPut(id,'ABCD-EFGH-JKMN-PQRS',Date.now());pp.lgSimMine();pp.renderHub();await W(100);const safe=!!document.getElementById('bknag');
    return{a0,t,again,safe}});
   ok(!r.a0&&/only on this device/i.test(r.t)&&!r.again,'10: after the first game the hub asks once ("'+r.t.replace(/\n/g,' ')+'"), NOT NOW ends it');

@@ -27,12 +27,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  /* 2. a NEW game: the field's buttons say the same */
  await p.evaluate(()=>__pp.openHome());await sleep(400);ok(await tapEl('[data-tt="qp"]'),'HOME: QUICK PLAY');await sleep(500);await p.evaluate(()=>{__pp.setSet('engine','new');__pp.setSet('style','standard');/* v5.78 (#462): CASUAL shows no chips on the field */if(__pp.HOME)__pp.renderHome()});await sleep(200);await tapEl('[data-xh="go"]');
  let ready=false;for(let i=0;i<500&&!ready;i++){const g=await p.evaluate(()=>{const g=__pp.G();return g?{m:g.mode,poss:g.poss,r:__pp.N3.ready,bn:!!g.bn}:null});if(g&&g.m==='kickoff'){await tapEl('#bPlay');continue}ready=!!(g&&g.m==='presnap'&&g.poss==='me'&&g.r&&!g.bn);await sleep(250)}
- await sleep(800);const ch=await p.evaluate(()=>({cam:(document.getElementById('n3cam')||{}).textContent,thr:(document.getElementById('n3thr')||{}).textContent,flip:!!document.getElementById('n3flip')&&!document.getElementById('n3flip').hidden}));
- ok(ready&&ch.cam==='CAMERA: SIDE'&&ch.thr==='THROWS: PULL','the field\'s buttons match SETTINGS: '+JSON.stringify(ch));
- ok(ch.flip,'with SIDE, FLIP FIELD shows on the field');
+ await sleep(800);const ch=await p.evaluate(()=>{const m=__pp.n3MenuRow(),g=k=>k+': '+(new RegExp(k+' <small>([^<]*)').exec(m)||[])[1];return{cam:g('CAMERA'),thr:g('THROWS'),flip:/data-n3m="flip"/.test(m)}});
+ ok(ready&&ch.cam==='CAMERA: SIDE'&&ch.thr==='THROWS: PULL','MENU\'s STADIUM group matches SETTINGS: '+JSON.stringify(ch));
+ ok(ch.flip,'with SIDE, MENU has FLIP FIELD');
  const pk=await p.evaluate(()=>{const q=__pp.PEN.p,su=q&&q.setup;return su&&su.moment?su.moment.pocket:'(no setup)'});ok(pk==='NFL','POCKET NFL reaches the pack\'s play setup (moment.pocket '+pk+')');
  /* 3. the reverse: CAMERA on the field, then MENU > SETTINGS > NEW shows it */
- ok(await tapEl('#n3cam'),'tap the field\'s CAMERA');await sleep(300);await p.evaluate(()=>__pp.setSet('style','casual'));ok(await tapEl('#bMenu'),'MENU');await sleep(300);ok(await tapEl('[data-pz="set"]'),'MENU > SETTINGS');await sleep(500);
+ ok(await tapEl('#bMenu'),'MENU');await sleep(300);ok(await tapEl('[data-n3m="cam"]'),'MENU: tap CAMERA');await sleep(300);await p.evaluate(()=>__pp.setSet('style','casual'));ok(await tapEl('[data-pz="set"]'),'MENU > SETTINGS');await sleep(500);
  const ig=await p.evaluate(()=>({beh:!!document.querySelector('#pzs .n3sg [data-n3cs="classic"].sel'),txt:((document.querySelector('#pzs .n3sg')||{}).textContent||'').replace(/\s+/g,' ').slice(0,80)}));
  ok(ig.beh,'MENU > SETTINGS > NEW shows CAMERA: CLASSIC after the field\'s tap from SIDE (v5.62: BEHIND > SIDE > CLASSIC) '+JSON.stringify(ig));
  ok(errs.length===0,'no page errors '+errs.slice(0,3).join(' | '));

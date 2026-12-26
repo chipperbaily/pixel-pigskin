@@ -216,13 +216,13 @@ const DD=()=>G&&G.dfo?0:clamp(Math.round(S&&S.dd||0),-5,5);
 /* v2.65 LEVEL 5 = EVEN: EVEN = opponent-scoring offset; + makes the game easier, - harder; about 1.3 points of margin per unit; level 5 equal teams is set from the BOTS chat's level-even report (claude/pixel-pigskin-bots-level-even.md). It is used in TWO places only (simOpp and the drive context tilt in p3.js; the DIFFICULTY card shows the shifted number) and moves ONLY the opponent's scoring, not DK() itself or the five defense terms. Change it here. */
 const EVEN=-1;
 /* v3.71 DIFFICULTY YOU CAN SEE: five names over the ten levels (the numbers and the game logic are unchanged). LV_WHAT says only what the level really changes (dTrk, dSpd, dReact, dSack, dDisg, the smarter calls, the opponent's drives). */
-const DNAMES=['ROOKIE','ROOKIE','AMATEUR','AMATEUR','PRO','PRO','ALL-PRO','ALL-PRO','LEGEND','LEGEND'],lvName=n=>DNAMES[clamp(Math.round(+n||5),1,10)-1],dName=()=>lvName(DIFF0());
+const DNAMES=['ROOKIE','ROOKIE','AMATEUR','AMATEUR','PRO','PRO','ALL-PRO','ALL-PRO','LEGEND','LEGEND'],lvName=n=>DNAMES[clamp(Math.round(+n||5),1,10)-1],dName=()=>lvName(DIFF0()),lvTxt=(n,d)=>lvName(n)+' · '+(d?(+n).toFixed(1):clamp(Math.round(+n||5),1,10));   /* v5.83 (#513): one form everywhere, the name then the number: "PRO · 5" */
 const LV_WHAT="Higher levels: defenders are faster, react quicker, rush the passer harder, disguise more and call smarter defenses, and the other team's drives score more. Your own players don't change.";
 const LV_LINE={ROOKIE:'Lots of open receivers. Good for learning.',AMATEUR:'Forgiving. Mistakes are usually not punished.',PRO:'The normal game.','ALL-PRO':'Tight coverage and more pressure.',LEGEND:'Every mistake is punished.'};
 /* the level a game is playing at right now, as a label: "PRO", or "AMATEUR (first game)" while the first league game (or PLAY NOW) plays below the setting */
-function lvNow(){try{if(!G)return lvName(DIFF0());const e=DIFF(),f=G.ez&&e<DIFF0();return lvName(e)+(f?' (first game)':'')}catch(e){return''}}
+function lvNow(){try{const d0=DIFF0();if(!G)return lvTxt(d0);const soft=G.tut&&TUT.on&&TUT.soft,e=soft?Math.max(1,d0-(d0<=5?2:1)):DIFF(),f=G.ez&&e<d0;return lvTxt(e)+(f?' (first game)':'')}catch(e){return''}}   /* v5.83: the guided first drive's soft defense doesn't change the game's level */
 /* the level the NEXT league game will play at (the GAME card): the first league game plays easier (tu.js ezDrop: two levels at 5 and below, else one) */
-function lvNext(){try{const d=DIFF0();if(fgDue())return lvName(Math.max(1,d-(d<=5?2:1)))+' (first game)';return lvName(d)}catch(e){return''}}
+function lvNext(){try{const d=DIFF0();if(fgDue())return lvTxt(Math.max(1,d-(d<=5?2:1)))+' (first game)';return lvTxt(d)}catch(e){return''}}
 /* the blowout question (logic only): a = the league's record {h:[margins], n:games since the last question, kk:KEEP IT answers in a row, ss:season it stopped}. Returns 'down', 'up' or ''. */
 function lvAdjAsk(a,margin,season,style,diff){
  a.h=(a.h||[]).concat(margin).slice(-2);a.n=(a.n|0)+1;if(a.ss!=null&&a.ss!==season){a.ss=null;a.kk=0}

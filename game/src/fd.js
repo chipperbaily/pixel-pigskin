@@ -228,9 +228,8 @@ setInterval(()=>{try{const b=$('bMenu');if(b)b.classList.toggle('mdot',fdWaiting
 {const p0=pzDraw;pzDraw=function(){p0.apply(this,arguments);try{const w=fdWaiting();if(!w.length)return;const l=$('gpz').querySelector('.lab');if(l)l.insertAdjacentHTML('afterend',`<div class="sm pzfd" role="status">${w.slice(0,2).map(hmEsc).join(' · ')}${w.length>2?' · and more':''}. Answer after the game.</div>`)}catch(e){}}}
 document.addEventListener('input',e=>{try{const t=e.target;if(t&&t.id==='fdin'){const v=t.value.replace(/[^0-9]/g,'').slice(0,6);if(v!==t.value)t.value=v}}catch(x){}});   /* v5.17 (#254 4): digits only */
 document.addEventListener('keydown',e=>{try{if(e.key!=='Enter')return;const t=e.target;if(t&&t.id==='fdin'){const b=document.querySelector('[data-fd="add"]');if(b)b.click()}else if(t&&t.id==='fdnk'){const b=document.querySelector('[data-fd="nk"]');if(b)b.click()}}catch(x){}});
-/* ---- HOME: a FRIENDS button beside RANKED (a dot for requests or invites), the invite card above everything ---- */
-function fdHomeBtn(){const c=fdCache(),dot=acEmail()&&((FD.dot||c.rq|0)>0||fdInvList().length>0);return`<button type="button" class="btn alt hsfd" data-tt="fd" aria-label="Friends${dot?', something new':''}">FRIENDS${dot?'<i class="fddot" aria-hidden="true"></i>':''}</button>`}
-{const h0=rkHomeBtn;rkHomeBtn=function(){return`<div class="hsrkw">${h0()}${fdHomeBtn()}</div>`}}
+/* ---- HOME: a red dot on the RANKED tile (and on RANKED's own FRIENDS button) for requests or invites (v5.84, #514), the invite card above everything ---- */
+const fdDot=()=>{try{const c=fdCache();return acEmail()&&((FD.dot||c.rq|0)>0||fdInvList().length>0)?'<i class="fddot" aria-hidden="true"></i>':''}catch(e){return''}};
 {const c0=olHomeCard;olHomeCard=function(){return c0()+fdHomeCard()}}
 /* ---- after every ranked result: the rating to the account, the result to the stats ---- */
 function rkqRead(){try{const o=JSON.parse(lsGet(RKQ_KEY)||'null');if(o&&o.v===1&&Array.isArray(o.q)&&typeof o.l==='string')return o}catch(e){}
@@ -273,4 +272,4 @@ async function fdWipe(ad,uid,r){const T=(fn)=>daTry(r,fn),L=async(c,f)=>{try{ret
  let p=null;try{const g=await ad.get('profiles/'+uid);p=g&&g.exists?g.data:null}catch(e){p=null}
  if(p){if(p.code)await T(()=>ad.del('friendCodes/'+p.code));await T(()=>ad.del('profiles/'+uid))}
  FD.me=null;FD.list=null;FD.st='';try{lsDel(FD_KEY)}catch(e){}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{FD,FD_IO,fdShow,fdSendInvite,fdLobbyLine,fdLobbyHtml,fdCrossed,fdInvList,fdWaiting,fdCancelSent,fdToast,fdFriendsLive,fdInvFrom,fdLoad,fdSync,fdCreate,fdRename,fdAddLook,fdSend,fdAccept,fdDecline,fdRemove,fdInvite,fdPoll,fdJoin,fdNope,fdOpen,fdHtml,fdHomeCard,fdHomeBtn,fdWipe,fdNickWhy,fdCodeNorm,fdCodeNew,rkqRead,rkqRun,rkStatOf,fdPaint,fdPopup,fdCacheSet})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{FD,FD_IO,fdShow,fdSendInvite,fdLobbyLine,fdLobbyHtml,fdCrossed,fdInvList,fdWaiting,fdCancelSent,fdToast,fdFriendsLive,fdInvFrom,fdLoad,fdSync,fdCreate,fdRename,fdAddLook,fdSend,fdAccept,fdDecline,fdRemove,fdInvite,fdPoll,fdJoin,fdNope,fdOpen,fdHtml,fdHomeCard,fdDot,fdWipe,fdNickWhy,fdCodeNorm,fdCodeNew,rkqRead,rkqRun,rkStatOf,fdPaint,fdPopup,fdCacheSet})}catch(e){}})}catch(e){}

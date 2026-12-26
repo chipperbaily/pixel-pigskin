@@ -6,7 +6,6 @@ const CG_KEY='pixelPigskin.cloud',CG_ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',CG_
 const CG={sdk:null,sdkP:null,busy:false,view:'list',pend:null,seq:0};
 function cgHostOK(){try{const h=location.hostname;return h==='chipperbaily.github.io'||h==='localhost'}catch(e){return false}}
 function cgFoot(){try{const b=$('mcgr');if(b)b.hidden=!cgHostOK()}catch(e){}} /* the footer RESTORE FROM CODE shows only where cloud save works; a new device opens on the NEW LEAGUE tab, so it must be reachable from there */
-function cgRestoreBtn(c){return cgHostOK()?'<button class="btn '+(c||'alt')+'" data-cg="open">OPEN A LEAGUE FROM A CODE</button>':''}   /* v3.61: opens SAVES AND CODES */
 const cgNoNet='No connection. Try again later';
 
 /* ---- recovery codes: same generator as cloud-test.html. 31-character alphabet (no 0 O 1 I L), 16 characters = about 79 random bits,
@@ -238,7 +237,8 @@ function sqLines(){
  const st=G.st,nm=S.names||{},ro=S.ro||null,r=S.r||{},L={},line=s=>L[s]||(L[s]={slot:s,pos:GL_SLOT[s],name:sqName(glSlotName(s))});
  const rt=s=>{const q=s===0?ro&&ro.qb:s===1?{run:r.rb}:s>=2&&s<=4?ro&&ro.wr&&ro.wr[s-2]:s===5?ro&&ro.te:ro&&ro.k;if(!q)return null;const o={};for(const k of Object.keys(q))o[k]=sqN(q[k],2);return o};
  const add=(s,k,v)=>{v=Math.round(+v)||0;if(v){const l=line(s);l[k]=(l[k]||0)+v}};
- line(0);add(0,'pass_att',st.att);add(0,'pass_comp',st.comp);add(0,'pass_yds',st.pyd);add(0,'pass_td',st.ptd);add(0,'pass_int',st.ints);add(0,'sacks_taken',st.sacks);
+ line(0);const hb=st.hb||null,ps=(s,q)=>{add(s,'pass_att',q.att);add(s,'pass_comp',q.comp);add(s,'pass_yds',q.yd);add(s,'pass_td',q.td);add(s,'pass_int',q.ints)};ps(0,hb?penQbLine():{att:st.att,comp:st.comp,yd:st.pyd,td:st.ptd,ints:st.ints});if(hb)ps(1,hb);   /* v5.85 (#542): the halfback pass is the back's */
+ add(0,'sacks_taken',st.sacks);
  for(const[k,v]of Object.entries(G.pl||{})){const s=glSlotOf(k,v.pos);add(s,'rush_att',v.att);add(s,'rush_yds',v.ruy);add(s,'rush_td',v.rtd);add(s,'catches',v.rec);add(s,'rec_yds',v.recy);add(s,'rec_td',v.td)}
  add(6,'fg_made',st.fg&&st.fg[0]);add(6,'fg_tried',st.fg&&st.fg[1]);add(6,'xp_made',st.xp&&st.xp[0]);add(6,'xp_tried',st.xp&&st.xp[1]);
  const out=[];

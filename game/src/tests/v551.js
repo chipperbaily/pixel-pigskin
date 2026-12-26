@@ -60,7 +60,7 @@ const GAPS={};
   for(let i=0;i<400;i++){const g=await G();if(g&&g.card)break;await sleep(250)}
   const card=await p.evaluate(()=>(document.getElementById('n3card')||{}).textContent||'');
   ok(/tap SNAP/i.test(card)&&/touch the QB/i.test(card)&&/CAMERA/.test(card)&&/THROWS/.test(card),T+'the card names the SNAP button, the drag back, CAMERA and THROWS: '+card.slice(0,90));
-  const cam0=await at('#n3cam');ok(!cam0,T+'the CAMERA button is hidden while the card is up');
+  ok(!(await at('#n3snap')),T+'SNAP is hidden while the card is up');
   await tapEl('[data-n3c="ok"]');await sleep(300);
   /* 3. one whole drive with the fingers: snaps by the SNAP button, throws by the BUTTONS pad, then PULL (switched by the THROWS chip), a result box after each play */
   let snaps=0,thrB=0,thrP=0,passB=0,passP=0,started=false,ended='',boxes=0,plays=0,chip=[],snapOver=0,t0=Date.now();const boxT=[];
@@ -76,11 +76,11 @@ const GAPS={};
     if(g.walk){await sleep(100);continue}
     /* the THROWS chip: on the first snap read it and tap it round to BUTTONS; from the third snap on, round to PULL */
     const want=snaps<2?'BUTTONS':'PULL';
-    for(let k=0;k<4;k++){const c=await at('#n3thr');if(!c){chip.push('none');break}const tx=await p.evaluate(()=>document.getElementById('n3thr').textContent);if(!chip.includes(tx))chip.push(tx);if(tx==='THROWS: '+want)break;await tap(c.x,c.y);await sleep(250)}
+    for(let k=0;k<4;k++){const tx='THROWS: '+(await p.evaluate(()=>{const v=__pp.setGet('n3pass');return v==='AUTO'?'BY CAMERA':v}));if(!chip.includes(tx))chip.push(tx);if(tx==='THROWS: '+want)break;await p.evaluate(()=>__pp.n3ThrNext());await sleep(250)}
     const mode=await p.evaluate(()=>localStorage.getItem('pixelPigskin.n3Pass')||'');
     /* SNAP: one tap on the SNAP button */
     const sb=await at('#n3snap');if(!sb){ok(false,T+'no SNAP button on screen before snap '+(snaps+1));break}
-    const hud=await p.evaluate(()=>['bMenu','bPlay','bRun','bChk','gh','n3cam','n3thr'].map(id=>{const e=document.getElementById(id);if(!e||e.closest('[hidden],[data-ctl-off]'))return null;const r=e.getBoundingClientRect();return r.width?[r.left,r.top,r.width,r.height]:null}));
+    const hud=await p.evaluate(()=>['bMenu','bPlay','bRun','bChk','gh','n3snap'].map(id=>{const e=document.getElementById(id);if(!e||e.closest('[hidden],[data-ctl-off]'))return null;const r=e.getBoundingClientRect();return r.width?[r.left,r.top,r.width,r.height]:null}));
     const sr=sb.r;if(hud.some(r=>r&&sr[0]<r[0]+r[2]&&sr[0]+sr[2]>r[0]&&sr[1]<r[1]+r[3]&&sr[1]+sr[3]>r[1]))snapOver++;
     await tap(sb.x,sb.y);
     let live=false;for(let i=0;i<60;i++){const s=await G();if(s&&s.mode==='live'){live=true;break}await sleep(100)}
@@ -106,7 +106,7 @@ const GAPS={};
   ok(plays>0&&boxes===plays,T+'a result box after every play: '+boxes+' of '+plays+' ('+boxT.slice(0,3).join(' / ')+')');
   /* 4. MENU hides SNAP, THROWS and the CAMERA button */
   for(let i=0;i<60;i++){const g=await G();if(g&&g.mode==='presnap')break;await sleep(250)}
-  const mn=await at('#bMenu');if(mn){await tap(mn.x,mn.y);await sleep(400);ok(!(await at('#n3cam'))&&!(await at('#n3snap'))&&!(await at('#n3thr')),T+'MENU open: no CAMERA, SNAP or THROWS');const rs=await at('[data-pz="resume"]');if(rs)await tap(rs.x,rs.y)}
+  const mn=await at('#bMenu');if(mn){await tap(mn.x,mn.y);await sleep(400);ok(!(await at('#n3snap')),T+'MENU open: no SNAP');const rs=await at('[data-pz="resume"]');if(rs)await tap(rs.x,rs.y)}
   await p.screenshot({path:'/tmp/v551-'+w+'.png'});await c.close()}
  ok(errs.length===0,'no page errors '+errs.slice(0,3).join(' | '));
  await b.close();srv.close();console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});

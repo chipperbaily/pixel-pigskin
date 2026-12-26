@@ -19,7 +19,7 @@ const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/h
   o.rk=!!pp.G().rk;o.sideDefault=!pp.bqOn();const db=document.getElementById('dbox');o.boxBefore=!!db&&!db.hidden;
   pp.openSet();await W(300);const db2=document.getElementById('dbox');o.boxUnder=!db2||db2.hidden;
   const g=document.getElementById('gset');o.speed=(g.textContent.match(/Set by your rating: [0-9.]+/)||[''])[0];o.spd=pp.G().rk.spd;o.style=/PLAY STYLE/i.test(g.textContent);
-  let t=[...g.querySelectorAll('button')].find(b=>/^\s*SCREEN\s*$/i.test(b.textContent));if(t&&!g.querySelector('[data-rkq]')){t.click();await W(200)}
+  let t=[...g.querySelectorAll('button')].find(b=>/^\s*CAMERA\s*$/.test(b.textContent));if(t&&!g.querySelector('[data-rkq]')){t.click();await W(200)}
   const rq=[...g.querySelectorAll('[data-rkq="1"]')].find(vis);o.dbg=[!!rq,!!g.querySelector('[data-bq]'),rq&&rq.closest('.stw').textContent.slice(0,60)];o.inGame=!!rq&&!g.querySelector('[data-bq]')&&/camera/i.test(rq.closest('.stw').textContent)&&!/ranked camera/i.test(rq.closest('.stw').textContent);if(rq)rq.click();
   o.saved=localStorage.getItem('pixelPigskin.rkcam');o.qp=localStorage.getItem('pixelPigskin.bqcam');const cb=[...g.querySelectorAll('button')].find(b=>/^\s*(BACK|CLOSE|RESUME|DONE)/i.test(b.textContent)&&b.offsetParent);o.cb=cb&&cb.textContent;if(cb)cb.click();else if(pp.show)pp.show(null);await W(300);pp.G().mode='presnap';o.gmd=[document.getElementById('gset').classList.contains('on')];o.behind=pp.bqOn();
   return o});
@@ -33,7 +33,7 @@ const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/h
  /* outside a game: SETTINGS > SCREEN shows both rows; QUICK PLAY's camera does not move the ranked one */
  const s=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms));localStorage.setItem('pixelPigskin.rkcam','side');localStorage.setItem('pixelPigskin.style','standard');
   try{pp.styReload&&pp.styReload()}catch(e){}const G=pp.G();if(G)G.mode='over';pp.openSet();await W(300);const g=document.getElementById('gset');
-  const t=[...g.querySelectorAll('button')].find(b=>/^\s*SCREEN\s*$/i.test(b.textContent));if(t){t.click();await W(200)}
+  const t=[...g.querySelectorAll('button')].find(b=>/^\s*CAMERA\s*$/.test(b.textContent));if(t){t.click();await W(200)}
   return{rk:/RANKED CAMERA/i.test(g.textContent)&&!!g.querySelector('[data-rkq]'),qp:!!g.querySelector('[data-bq]'),side:g.querySelector('[data-rkq="0"]')&&g.querySelector('[data-rkq="0"]').classList.contains('sel')}});
  ok(s.rk&&s.qp&&s.side,'SETTINGS > SCREEN (no game): CAMERA and RANKED CAMERA '+JSON.stringify(s));
  ok(!errs.length,'no page errors '+errs.slice(0,2).join(' | '));

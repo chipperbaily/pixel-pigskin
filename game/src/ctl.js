@@ -14,7 +14,7 @@ function ctrlClear(all){try{ctrl.dir=0;ctrl.sv=0;ctrl.ptr=false;ctrl.aim=null;ct
    ctlApply() is the only thing that shows or hides them: data-ctl-off on the element, one CSS rule (css-kit.css). It runs every frame (p4-loop.js)
    and at once when an overlay opens or closes (the wrappers below). It reads state (GMD, GPZ, HP, PC, GPL, UI.scr, CTL.win, the overlays' own
    on state), never whether some element exists. */
-const CTL_IDS=['gh','ghdd','bMenu','bPlay','bRun','bChk','ckm','bMot','hstrip','bRpl','bTo','bFlag','cc','trnt','trnk','n3cam','n3pad','n3snap','n3thr','n3flip','n3kh','tutx','n3bn','n3tc','n3tv','mqtip','saveNote','bHl'];   /* v5.49 (#364): n3cam (the 3D CAMERA button) and n3pad (the BUTTONS throws) are in no overlay row either: MENU, SETTINGS, sheets, HOW TO PLAY and REPLAY hide them */   /* v5.46 (#343): trnk = the TRAINING ROOM's FORMATION / CHANGE / BACK TO PLAYBOOK row (in no overlay row: sheets, MENU, HOW TO PLAY and REPLAY hide it) */
+const CTL_IDS=['gh','ghdd','bMenu','bPlay','bRun','bChk','ckm','bMot','hstrip','bRpl','bTo','bFlag','cc','trnt','trnk','n3pad','n3snap','n3kh','tutx','n3bn','n3tc','n3tv','fngo','mqtip','saveNote','bHl'];   /* v5.49 (#364): n3pad (the BUTTONS throws) is in no overlay row either: MENU, SETTINGS, sheets, HOW TO PLAY and REPLAY hide them */   /* v5.46 (#343): trnk = the TRAINING ROOM's FORMATION / CHANGE / BACK TO PLAYBOOK row (in no overlay row: sheets, MENU, HOW TO PLAY and REPLAY hide it) */
 const CTL_TABLE={
  out:['saveNote','bHl'],                               /* not on the game screen (menus, post, halftime, the designer): only the bottom note and the post screen's HIGHLIGHTS */
  sheet:['gh','ghdd','bMenu','saveNote','bHl'],         /* CALL A PLAY (gpl / pcs), CALL YOUR DEFENSE (dcs), the play window (#dcip) */
@@ -27,7 +27,10 @@ const CTL_TABLE={
 const CTL_SET={};for(const k in CTL_TABLE)CTL_SET[k]=new Set(CTL_TABLE[k]);
 const CTL={want:{},win:false,last:''};
 function ctlWant(id,on){CTL.want[id]=!!on}
-const ctlWants=id=>CTL.want[id]!==false;
+/* v5.85: the TRAINING ROOM's quiz has none of a play's buttons (#523), and a STADIUM pass has no BULLET / SOFT button: a tap is a bullet, a hold a lob (#551) */
+const CTL_QZ=new Set(['bPlay','bChk','bRun','trnk','hstrip','bMot']);
+const ctlNo=id=>{try{return CTL_QZ.has(id)&&QPX.quizOn()||id==='bPlay'&&document.getElementById('app').classList.contains('n3ps')}catch(e){return false}};
+const ctlWants=id=>CTL.want[id]!==false&&!ctlNo(id);
 const ctlOnOf=id=>{try{const e=document.getElementById(id);return !!e&&e.classList.contains('on')}catch(e){return false}};   /* an overlay's own open state */
 function ctlOverlays(){const o=[];
  try{if(typeof GMD==='undefined'||!GMD)o.push('out')}catch(e){o.push('out')}

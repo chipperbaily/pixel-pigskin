@@ -47,10 +47,10 @@ const dlStar=(on,px)=>`<svg class="dlst${on?' on':''}" viewBox="0 0 24 24" width
 const dlStars=(n,px)=>`<span class="dlss" role="img" aria-label="${n|0} of 3 stars">${[1,2,3].map(i=>dlStar(i<=n,px)).join('')}</span>`;
 /* ---- the screen ---- */
 function dlHtml(msg){const c=dlMake(dlDay()),T=dlToday(),v=rkRival(c.rv*100+150);
- const top=`<div class="rktop"><h1 class="mh">DAILY</h1><span class="rkfill"></span><button class="btn alt rktb" data-dly="rk">RANKED</button><button class="btn alt rktb rkhome" data-dly="home">HOME</button></div>`;
+ const top=`<div class="rktop"><h1 class="mh">DAILY</h1><span class="rkfill"></span><button class="btn alt rktb" data-dly="rk">RANKED</button><button class="btn alt rktb rkhome" data-dly="home">HOME</button></div>${n3OnOld()}`;
  const m=msg?`<div class="rkmsg" role="status">${hmEsc(msg)}</div>`:'';
  const card=`<section class="rkc dlcard"><div class="rklab">${dlDate(c.day)} · TODAY'S CHALLENGE</div><div class="dlnm">${hmEsc(c.name)}</div><div class="dlsit">${hmEsc(dlSitLine(c))}</div>
-  <div class="dlvs">${rkHelm({sh:v.col.c,st:v.col.d,fm:'#ffffff',lg:v.col.d},44,true,c.riv+' helmet')}<div><b>vs ${hmEsc(c.riv)}</b><small>Level ${rkLv(c.lv)} defense</small></div></div>
+  <div class="dlvs">${rkHelm({sh:v.col.c,st:v.col.d,fm:'#ffffff',lg:v.col.d},44,true,c.riv+' helmet')}<div><b>vs ${hmEsc(c.riv)}</b><small>${lvName(c.lv)} defense · ${rkLv(c.lv)}</small></div></div>
   ${c.tw?`<div class="dltw">TWIST: ${hmEsc(DL_TW[c.tw])}</div>`:''}</section>`;
  const rules=`<section class="rkc dlrules"><div class="rklab">STARS</div><ol class="dlrl"><li>${dlStars(1,16)}<span>${hmEsc(c.goal)}</span></li><li>${dlStars(2,16)}<span>${hmEsc(c.s2)}</span></li><li>${dlStars(3,16)}<span>${hmEsc(c.s3)}</span></li></ol></section>`;
  const res=T.played?`<div class="dlres">${dlStars(T.stars,30)}<div><b>${T.stars} STAR${T.stars===1?'':'S'} TODAY</b><small>${T.pb!=null?'Practice best: '+T.pb+' · ':''}New challenge at midnight Eastern.</small></div></div>`
@@ -111,7 +111,6 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  else if(a==='rk'){scrOvHide('dl');rkOpen()}else if(a==='open'){dlOpen()}}catch(x){}});
 /* ---- HOME: a DAILY button beside RANKED and FRIENDS, with a dot until today's is played ---- */
 function dlHomeBtn(){const T=dlToday();return`<button type="button" class="btn alt hsdl" data-dly="open" aria-label="Daily challenge${T.played?'':', not played today'}">DAILY${T.played?dlStars(T.stars,12):'<i class="fddot" aria-hidden="true"></i>'}</button>`}
-{const h0=rkHomeBtn;rkHomeBtn=function(){const s=h0.apply(this,arguments);return s.replace(/<\/div>$/,dlHomeBtn()+'</div>')}}
 /* ---- the cloud: dy on the profile {d: the day, s: stars, st: day streak, bs: best} ---- */
 /* v5.75 (#447): my phone played the day from the date while a hand-picked one was on (it had no connection), or the other way round: friends had a different challenge, so today's stars are not sent; the streak is */
 function dlCloudOf(){const o=dlLoad();if(!o.d)return null;const odd=o.d===dlDay()&&o.s!=null&&o.hp!=null&&!!o.hp!==!!dlHand(o.d);return{d:odd?dlPrev(o.d):o.d,s:odd||o.s==null?0:Math.max(0,Math.min(3,o.s|0)),st:Math.max(0,Math.min(100000,o.st|0)),bs:Math.max(0,Math.min(100000,o.bs|0))}}

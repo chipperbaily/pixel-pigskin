@@ -274,13 +274,13 @@ function hpNew(){const g=(()=>{try{return PPNEW.glyphs.slice()}catch(e){return['
   :[['K','Keyboard',txh('st.keys')],
    ['T','Mouse',txh('st.mouse')]])
  .concat([['P','Controller',txh('st.pad',{buttons:L})],
-  ['F','Kicks',txh(n3KickAuto()?'st.kickauto':t?'st.kicktouch':'st.kickkeys')]])}
+  ...(()=>{try{return pkoList().some(o=>o.id==='funMoves')&&t?[['A','FUN moves',txh('st.fun')]]:[]}catch(e){return[]}})(),['F','Kicks',txh(n3KickAuto()?'st.kickauto':t?'st.kicktouch':'st.kickkeys')]])}
 const hpNewHtml=()=>{try{return n3CanOffer()?`<h4>${N3.label}: THE CONTROLS</h4><div class="hpcs">${hpNew().map(c=>`<div class="hpc"><i class="hpi" aria-hidden="true">${c[0]}</i><h4>${c[1].toUpperCase()}</h4><p>${c[2]}</p></div>`).join('')}</div>`:''}catch(e){return''}};
 const HP_TAIL=()=>`<h4>ON A PHONE</h4><p>${sc(tx('how.phone'))}</p>
 <h4>LINKED LEAGUE</h4><p>${sc(tx('how.linked1'))}</p>
 <p>${sc(tx('how.linked2'))}</p>
 <p>${sc(tx('how.linked3'))}</p>`;
-const HP_TEXT=()=>`<div class="hph"><h1 class="mh">HOW TO PLAY</h1><button class="btn" data-hp="close">CLOSE</button></div><div class="hpt">${hpCards('MENU')}${hpNewHtml()}${HP_TAIL()}</div>`;
+const HP_TEXT=()=>`<div class="hph"><h1 class="mh">HOW TO PLAY</h1><button class="btn" data-hp="close">CLOSE</button></div><div class="hpt">${n3Game()?hpNewHtml()+`<h4>${N3.old}</h4>`+hpCards('MENU'):hpCards('MENU')+hpNewHtml()}${HP_TAIL()}</div>`;
 function hpPanel(){let e=$('hp');
  if(!e){e=scrOvMake('hp');   /* v4.89 (#205) */
   for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'){x.preventDefault();hpClose()}}); /* keys typed here never reach the game */

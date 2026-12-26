@@ -36,11 +36,11 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
   localStorage.setItem('pixelPigskin.style','coach');S.adj={};o.coach=ask(0,35);localStorage.setItem('pixelPigskin.style','casual');
   return o});
  ok(JSON.stringify(r.names)==='["ROOKIE","ROOKIE","AMATEUR","AMATEUR","PRO","PRO","ALL-PRO","ALL-PRO","LEGEND","LEGEND"]','1: five names over the ten levels');
- ok(r.card==='Level: AMATEUR (first game)','2: the GAME card of a new level-5 league: "'+r.card+'"');
+ ok(r.card==='Level: AMATEUR · 3 (first game)','2: the GAME card of a new level-5 league: "'+r.card+'"');
  ok(r.set.on&&r.set.nm==='Pro','3: tapping it opens SETTINGS with the level row "'+r.set.nm+'"');
  ok(r.set.what==='How hard the games are. Pro: The normal game.'&&/^Higher levels: defenders are faster/.test(r.set.line||'')&&/Your own players don't change\. Pro: The normal game\.$/.test(r.set.line||''),'4: the plain sentence: "'+r.set.what+'"');
  ok(r.set7.nm==='All-Pro'&&r.set7.line==='How hard the games are. All-Pro: Tight coverage and more pressure.','5: the level line follows the level ("'+r.set.line+'" -> "'+r.set7.line+'")');
- ok(r.menu==='AMATEUR level (first game)','6: the in-game MENU during the first game: "'+r.menu+'"');
+ ok(r.menu==='Level: AMATEUR · 3 (first game)','6: the in-game MENU during the first game: "'+r.menu+'"');
  ok(r.q1,'7: a 0-28 hand-played loss in CASUAL asks "Want it easier?"');
  ok(r.drop[1]===r.drop[0]-1,'8: EASIER drops one level ('+r.drop.join(' -> ')+')');
  ok(r.next2.every(x=>x==='')&&r.third,'9: the next two games do not ask; the third one may');

@@ -43,13 +43,13 @@ const ctx=async(b,w,h,theme)=>{const c=await b.newContext({viewport:{width:w,hei
   await c.close()}
  /* 3: the last-call strip and HOME's music note at 844x390 */
  {const {c,p,errs}=await ctx(b,844,390);const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms)),o={},R=s=>{const e=document.querySelector(s);return e?e.getBoundingClientRect():null},ov=(a,b)=>a&&b&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
-   o.vol=pp.volGet('music');try{pp.ttlShow&&(window.__TITLE=1,pp.ttlShow(true))}catch(e){}await W(100);const mu=document.querySelector('[data-hsmu]');o.mu=!!mu;if(mu){mu.click();await W(50);o.off=pp.volGet('music')===0&&document.querySelector('[data-hsmu]').classList.contains('off');document.querySelector('[data-hsmu]').click();o.on=pp.volGet('music')===18}
+   o.vol=pp.volGet('music');try{pp.ttlShow&&(window.__TITLE=1,pp.ttlShow(true))}catch(e){}await W(100);o.mu=!document.querySelector('[data-hsmu]');
    pp.newFranchise('OF',0);pp.openExh();document.querySelector('[data-ex="go"]').click();let g=0;const G=()=>pp.G();while(G().mode!=='presnap'&&g++<3000)pp.update(.2);pp.snap('run');for(let i=0;i<600&&G().mode!=='presnap';i++)pp.update(.05);for(let i=0;i<5;i++)pp.update(.05);await W(100);
    const s=R('#hstrip');o.txt=document.getElementById('hstrip').textContent;o.str=!!s&&!document.getElementById('hstrip').hidden&&s.width>0;o.ovl=['#bMenu','#gh','.rplb','#bChk','#bPlay'].filter(k=>ov(s,R(k))&&k!=='#gh').join();o.belowGh=s&&s.top>=R('#gh').bottom-0.5;
    const sp=document.querySelector('#hstrip .hsr');o.clip=sp.scrollWidth>sp.clientWidth+1;
    G().rev={n:'COVER 3',l:null,d:1};pp.startMyDrive&&pp.startMyDrive(25);for(let i=0;i<3;i++)pp.update(.05);await W(50);o.cleared=!G().rev;return o});E.push(...errs);
-  ok(r.vol===18,'15: MUSIC is 18 by default (half of 35)');
-  ok(r.mu&&r.off&&r.on,'16: HOME\'s music note turns MUSIC off (struck through) and back on to its level');
+  ok(r.vol===0,'15: MUSIC is off by default (v5.84)');
+  ok(r.mu,'16: no music note on HOME (v5.84)');
   ok(r.str&&/^Their last call: /.test(r.txt)&&!r.ovl&&r.belowGh&&!r.clip,'17: the last call is in its own strip under the scoreboard, clear of MENU / REPLAY / CHECK / CALL PLAY, not cut ('+r.txt+' / '+r.ovl+')');
   ok(r.cleared,'18: a new drive of yours clears the last call');
   await c.close()}

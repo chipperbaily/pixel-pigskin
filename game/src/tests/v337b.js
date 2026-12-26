@@ -28,7 +28,7 @@ const SEED=`let k=7;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;ret
  ok(xhOn.some(t=>/DEFENSE ONLY/.test(t)),'3c: DEFENSE ONLY (TEST) shows with the switch ON');
  ok(xhOn.some(t=>/NEW PRO LEAGUE/.test(t))||(await text()).includes('NEW PRO LEAGUE'),'3c2: exhibition picker says NEW PRO LEAGUE');
  await tab('SETTINGS');const t1=await text();const sb1=await btns();console.log('  ',sb1.slice(0,12).join(';'),'|',t1.slice(0,80).replace(/\n/g,' '));
- ok(['PLAY','PLAY CALLING','SCREEN','SOUND','ACCOUNT','DEVICE'].every(k=>sb1.includes(k)),'4: HOME > SETTINGS has the category rail PLAY ... DEVICE (v4.38)');
+ ok(['PLAY','CAMERA','LOOK','SOUND','ACCOUNT','DEVICE'].every(k=>sb1.includes(k)),'4: HOME > SETTINGS has the category rail PLAY ... DEVICE (v4.38)');
  await p.evaluate(()=>[...document.querySelectorAll('#app button')].find(x=>x.textContent.trim()==='DEVELOPER').click());await p.waitForTimeout(200);
  ok(/UPDATE SAVES/.test(await text()),'4b: DEVELOPER category shows UPDATE SAVES when dev is ON (v4.38)');
  /* switch OFF */
@@ -70,7 +70,7 @@ const SEED=`let k=7;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;ret
  const po0=await text();ok(/The playoff picture starts after week 1\./.test(po0)&&!/\bIN\b/.test(po0.replace(/[^A-Z ]/g,' ').replace(/\bPLAYOFFS?\b/g,'')),'9: PLAYOFFS before week 1 is one line, no 0-0 table');
  /* STATS tabs on one row */
  await tab('HOME');await p.evaluate(()=>window.__pp.ttlShow(true));
- await p.evaluate(()=>document.querySelector('.hsk .btn')&&document.querySelector('.hsk .btn').click());await p.waitForTimeout(700);
+ await p.evaluate(()=>{document.querySelector('#ttl [data-tt=lg]').click();document.querySelector('#menu [data-play]').click()});await p.waitForTimeout(700);
  await p.evaluate(()=>window.__pp.glOpen&&0);
  const gl=await p.evaluate(()=>{const nav=[...document.querySelectorAll('#nav button')].find(x=>/^Team/i.test(x.textContent.trim()));if(nav)nav.click();return !!nav});await p.waitForTimeout(400);
  await p.evaluate(()=>{const e=[...document.querySelectorAll('#sub button')].find(x=>/STATS/.test(x.textContent));if(e)e.click()});await p.waitForTimeout(500);
@@ -78,7 +78,7 @@ const SEED=`let k=7;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;ret
  ok(st.n===4&&st.tops.length<=2&&st.h.every(h=>h>=44),'10: STATS tabs SEASON / PLAYERS / HISTORY / GAMES fit upright in one row or a tidy 2 x 2 '+JSON.stringify(st.tops)+' h='+st.h);
  ok(/No games logged yet/.test(st.empty)&&/Atk/.test(st.efam),'10b: the STATS empty line is sentence case in Atk ('+st.empty.slice(0,40)+')');
  /* sim the whole season */
- await tab('HOME');await p.evaluate(()=>window.__pp.ttlShow(true));await p.evaluate(()=>document.querySelector('.hsk .btn')&&document.querySelector('.hsk .btn').click());await p.waitForTimeout(700);
+ await tab('HOME');await p.evaluate(()=>window.__pp.ttlShow(true));await p.evaluate(()=>{document.querySelector('#ttl [data-tt=lg]').click();document.querySelector('#menu [data-play]').click()});await p.waitForTimeout(700);
  let first=null;
  for(let i=0;i<70;i++){const r=await p.evaluate(()=>{const f=t=>[...document.querySelectorAll('#app button')].find(x=>x.textContent.trim()===t&&x.getBoundingClientRect().width);const e=f('CONTINUE')||f('NEXT GAME')||f('SIM GAME');if(e){e.click();return 'c'}return 'none'});await p.waitForTimeout(110);
   if(!first){const t=await p.evaluate(()=>{const e=document.querySelector('#app .screen.on');return e?e.innerText:''});if(/SIM GAME - final/i.test(t))first=t.replace(/\n+/g,' | ')}
@@ -107,7 +107,7 @@ const SEED=`let k=7;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;ret
  await q.evaluate(()=>window.__pp.pzOpen());await q.waitForTimeout(300);
  await q.evaluate(()=>[...document.querySelectorAll('#gpz button')].find(x=>x.textContent.trim()==='SETTINGS').click());await q.waitForTimeout(300);
  const ps=await q.evaluate(()=>{const e=document.querySelector('#pzs');return{t:e.innerText,h:(e.innerText.match(/SETTINGS/g)||[]).length,tabs:[...e.querySelectorAll('[data-pzt]')].map(x=>x.textContent.trim())}});
- ok(/^PLAY,PLAY CALLING,SCREEN,SOUND,DEVICE/.test(ps.tabs.join())&&ps.h===1,'15: in-game MENU > SETTINGS has the rail PLAY ... DEVICE, no ACCOUNT (v4.38) and its heading once '+ps.tabs.join());
+ ok(/^PLAY,CAMERA,(LEAGUE,)?LOOK,SOUND,DEVICE/.test(ps.tabs.join())&&ps.h===1,'15: in-game MENU > SETTINGS has the rail PLAY ... DEVICE, no ACCOUNT (v4.38) and its heading once '+ps.tabs.join());
  ok(!/UPDATE SAVES/.test(ps.t),'15b: no UPDATE SAVES in the game menu with developer mode off');
  await q.evaluate(()=>document.getElementById('bMenu').click());   /* v4.28: SETTINGS has no bottom BACK; the header's MENU reads BACK */await q.waitForTimeout(200);
  await q.evaluate(()=>[...document.querySelectorAll('#gpz button')].find(x=>x.textContent.trim()==='LEAVE GAME').click());await q.waitForTimeout(400);

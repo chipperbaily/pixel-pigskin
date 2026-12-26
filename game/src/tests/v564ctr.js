@@ -11,7 +11,8 @@ const NEW8=['ROLL SMASH','SPRINT OUT','SLUGGO','STUTTER GO','OUT AND UP','BOOTLE
 ok(n===C.PLAY_COUNTER_NEW,'NEW game: the play read uses PLAY_COUNTER_NEW');
 ok(NEW8.every(p=>Array.isArray(n[p])&&n[p].length===3),'NEW: the 8 plays that had no counter have 3 each ('+NEW8.join(', ')+')');
 ok(n['TWINS SWITCH'].join()==='c6,c4,pv','NEW: TWINS SWITCH = c6, c4, pv');
-ok(c===C.PLAY_COUNTER&&!c['ROLL SMASH']&&c['TWINS SWITCH'].join()==='t2,c2,c3','CLASSIC game: PLAY_COUNTER exactly (no ROLL SMASH line, TWINS SWITCH t2, c2, c3)');
+ok(n['ROLL SMASH'].join()==='bear,c0,fz'&&n['TRIPS SNAG'].join()==='c2m,2mrat,bear','NEW (v5.82, #507): ROLL SMASH = bear, c0, fz; TRIPS SNAG = c2m, 2mrat, bear (the defenses that hold the repeated throw, pack 37)');
+ok(c===C.PLAY_COUNTER&&!c['ROLL SMASH']&&JSON.stringify(c['TRIPS SNAG'])!=='["c2m","2mrat","bear"]'&&c['TWINS SWITCH'].join()==='t2,c2,c3','CLASSIC game: PLAY_COUNTER exactly (no ROLL SMASH line, TWINS SWITCH t2, c2, c3)');
 const ids=new Set(C.DEFD.map(d=>d.id));const bad=[];for(const p in n)for(const d of n[p])if(!ids.has(d)&&!['tite','six','sb','fz','under','drop8','2mrat','bear','pv','c2m'].includes(d))bad.push(p+':'+d);
 ok(!bad.length,'every NEW counter is a known defense'+(bad.length?' '+bad.slice(0,5).join(' '):''));
 console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0);

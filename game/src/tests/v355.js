@@ -42,8 +42,8 @@ const NEW='file:///home/claude/pp/index.html',OLD=process.env.OLD?'file://'+proc
   ok(a.l>=28&&a.r>=28,'10: at 1180x820 the field starts 28 px or more from each side');ok(!c0||c.k>=c0.k-1e-6,'11: at 1024x768 the players are no smaller than v3.54')}
  /* 5 iPad HOME 1180x820: no label wraps */
  {const {p,ctx}=await page(1180,820);await p.evaluate(()=>window.__pp.ttlShow(true));await sleep(250);
-  const w=await p.evaluate(()=>[...document.querySelectorAll('#ttl .ttb .btn')].filter(x=>x.getBoundingClientRect().width).map(x=>{const r=document.createRange();r.selectNodeContents(x);return[x.textContent,r.getClientRects().length,Math.round(x.getBoundingClientRect().width)]}));
-  ok(w.length>=6&&w.every(x=>x[1]===1),'12: iPad 1180x820 HOME: no label wraps '+JSON.stringify(w));await ctx.close()}
+  const w=await p.evaluate(()=>[...document.querySelectorAll('#ttl .hsnav .btn')].filter(x=>x.getBoundingClientRect().width).map(x=>{const r=document.createRange();r.selectNodeContents(x);return[x.textContent,r.getClientRects().length,Math.round(x.getBoundingClientRect().width)]}));
+  ok(w.length>=4&&w.every(x=>x[1]===1),'12: iPad 1180x820 HOME: no label wraps '+JSON.stringify(w));await ctx.close()}
  /* 6 phones unchanged */
  if(OLD)for(const [W,H] of [[390,844],[844,390],[667,375]]){const pos=async url=>{const {p,ctx}=await page(W,H,url);await p.evaluate(()=>window.__pp.ttlShow(true));await sleep(250);
    const h=await p.evaluate(()=>[...document.querySelectorAll('#ttl button')].filter(x=>x.getBoundingClientRect().width).map(x=>{const r=x.getBoundingClientRect();return[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]}));

@@ -27,7 +27,7 @@ const FXL={
  BIG_PLAY:()=>{roar()},
  FIRST_DOWN:d=>{sfx('catch');try{sndFan(true,d.yds>=20)}catch(e){}},
  DOWNS:()=>{sfx('bad')},
- TOUCHDOWN:()=>{(()=>{try{if(musFan('td'))return}catch(e){}sfx('td')})();roar()},
+ TOUCHDOWN:()=>{sndTd();roar()},
  TD_PARTY:()=>{buzz([60,40,60]);try{confetti()}catch(e){}},
  TWO_PT:d=>{sfx(d.good?'td':'bad')},
  ONSIDE:d=>{sfx(d.ok?'td':'bad')},
@@ -38,6 +38,6 @@ const FXL={
  KICK_RESULT:d=>{sfx(d.ok?'td':'bad')},
  D_SACK:d=>{try{pop('SACK!',d.x,d.y-2,'#4ee08a')}catch(e){}},
  D_THEY_SCORE:d=>{sfx('bad');if(d.pts>3)buzz(60)},
- D_PICK_SIX:()=>{sfx('td');roar()},
+ D_PICK_SIX:()=>{sndTd();roar()},
  D_TAKEAWAY:()=>{sfx('catch')}};
 for(const k in FXL)engOn(k,FXL[k]);

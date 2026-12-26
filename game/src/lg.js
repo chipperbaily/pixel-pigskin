@@ -133,6 +133,7 @@ LG_REAL.SIFA.cols=[
  ['#14285a','#c8302e'] /* V SOTHERN */
 ];
 const LG_BASE=Object.assign({},LG_REAL);
+LGF.NFL.tag='PRO FORMAT';LGF.NFL.btn='PRO: 32 TEAMS';   /* v5.86 (#544 1): the screen says PRO; the shared engine file, the keys and the saves keep their NFL */
 function lgpUse(o){const c=lgpCheck(o);if(!c.ok)return false;for(const k in LG_REAL)delete LG_REAL[k];Object.assign(LG_REAL,LG_BASE,c.sets);return true}
 pkReg('presets',lgpUse);
 const lgDark=h=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*.5).toString(16).padStart(2,'0')).join('');

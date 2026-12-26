@@ -30,7 +30,7 @@ const E=(p,f,a)=>p.evaluate(f,a);
  const idB=await mk('BRAVO LG');
  await E(p,()=>{window.__pp.openHome()});
  ok(/BRAVO LG/i.test(await E(p,()=>document.querySelector('#ttl .hsk').innerText)),'CONTINUE shows the last-played league (BRAVO)');
- await p.click('#ttl [data-tt=cont]');await p.waitForTimeout(150);
+ await p.click('#ttl [data-tt=lg]');await p.waitForTimeout(250);await p.click('#menu [data-play]');await p.waitForTimeout(150);
  let s=await E(p,()=>({hub:document.getElementById('hub').classList.contains('on'),id:window.__pp.S().id,ttl:document.getElementById('ttl').classList.contains('on')}));
  ok(s.hub&&s.id===idB&&!s.ttl,'CONTINUE opens the last league (its NEXT GAME screen) and HOME goes away');
  /* ===== the team-color card on every league tab, the seven items ===== */

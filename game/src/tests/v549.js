@@ -12,7 +12,7 @@ const ROOT=path.resolve(ARG[0]||process.env.N3_ROOT||path.join(__dirname,'..'));
 const TY={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.woff2':'font/woff2'};
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':TY[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))}).listen(0);
 const URL=()=>'http://localhost:'+srv.address().port+'/';
-const INIT=()=>{window.__gt=0;let __l=0;const __f=t=>{if(__l)window.__gt+=Math.min(.05,(t-__l)/1000);__l=t;requestAnimationFrame(__f)};requestAnimationFrame(__f);localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard');localStorage.setItem('pixelPigskin.qs','1');window.__INST=1};   /* a returning player: HOME's QUICK PLAY opens the set-up; the NEW controls card is shown */
+const INIT=()=>{window.__gt=0;window.__gp=0;let __l=0;const __f=t=>{if(__l){const d=(t-__l)/1000;window.__gt+=Math.min(.05,d);window.__gp+=Math.min(.15,d)};__l=t;requestAnimationFrame(__f)};requestAnimationFrame(__f);localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard');localStorage.setItem('pixelPigskin.qs','1');window.__INST=1};   /* a returning player: HOME's QUICK PLAY opens the set-up; the NEW controls card is shown */
 /* one bot step: kicks, their drives, banners, the snap (hurry first), a throw at 1.4 s on passes */
 const BOT=`window.__bot=async(stop,maxMs)=>{const pp=__pp,W=ms=>new Promise(r=>setTimeout(r,ms)),t0=performance.now(),o={snaps:0,new3d:0,shown:0,thr:0};let thrown=null;
  while(performance.now()-t0<maxMs){const G=pp.G();if(!G)break;const md=G.mode;if(stop(G,o))break;
@@ -46,7 +46,7 @@ const GAPS={};
   const G=()=>p.evaluate(()=>{const g=__pp.G();if(!g)return null;const st=__pp.PEN.p&&__pp.PEN.p.state;return{mode:g.mode,poss:g.poss,down:g.down,los:g.los,me:g.me,op:g.op,bn:!!g.bn,eng:g.eng,pat:!!g.pat,
     ph:st&&st.phase,ball:st&&st.ball&&st.ball.state,ready:__pp.N3.ready,card:!!document.getElementById('n3card'),ld:!!document.querySelector('#n3ld:not([hidden])'),pc:!!(__pp.PC&&__pp.PC.on),walk:(()=>{try{return !!__pp.N3.B||__pp.N3.v.walking()}catch(e){return false}})()}});
   await p.goto(URL());await p.waitForFunction(()=>window.__pp);await sleep(800);
-  await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome()});await sleep(500);   /* the device's state only (a player with a league, as the owner): every action below is a touch */
+  await p.evaluate(()=>{localStorage.setItem('pixelPigskin.n3Cam','behind');__pp.newFranchise('OF',0);__pp.openHome()});await sleep(500);   /* the device's state only (a player with a league, as the owner): every action below is a touch */
   /* 1. HOME > QUICK PLAY: the set-up */
   ok(await tapEl('[data-tt="qp"]'),T+'HOME: tapped QUICK PLAY');await sleep(600);
   const ko=await at('[data-xh="go"]'),mo=await at('[data-xh="more"]');
@@ -54,13 +54,13 @@ const GAPS={};
   const sw=await p.evaluate(()=>{const o=[];for(const e of document.querySelectorAll('#menu,#menu *,#xex,#xex *,#mbody')){if(e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflowX!=='hidden'&&getComputedStyle(e).overflowX!=='clip'&&e.clientWidth>0&&!/^(SELECT|OPTION|CANVAS)$/.test(e.tagName))o.push(e.id||e.className||e.tagName)}return{o:o.slice(0,4),doc:document.documentElement.scrollWidth-innerWidth}});
   ok(!sw.o.length&&sw.doc<=0,T+'nothing on the set-up scrolls sideways '+JSON.stringify(sw));
   await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(300);await tapEl('[data-xh="more"]');await sleep(300);
-  ok(await p.evaluate(()=>{const e=document.querySelector('[data-n3p]');if(!e)return false;e.scrollIntoView();return document.querySelectorAll('[data-n3p]').length===3}),T+'MORE has NEW: THROWS (BY CAMERA / PULL / BUTTONS)');await p.evaluate(()=>{const s=document.getElementById('mbody');if(s)s.scrollTop=0});
+  /* v5.83 (#513): THROWS is in SETTINGS > STADIUM only (v581, v578p) */
   await tapEl('[data-xh="go"]');
   /* 2. the pack loads; the card says how to snap; GOT IT */
   for(let i=0;i<400;i++){const g=await G();if(g&&g.card)break;await sleep(250)}
   const card=await p.evaluate(()=>(document.getElementById('n3card')||{}).textContent||'');
-  ok(/touch the QB/i.test(card)&&/BUTTONS/.test(card),T+'the card says how to snap and throw: '+card.slice(0,90));
-  const cam0=await at('#n3cam');ok(!cam0,T+'the CAMERA button is hidden while the card is up');
+  ok(/touch the QB/i.test(card)&&/Throw:/.test(card),T+'the card says how to snap and throw: '+card.slice(0,90));
+  ok(!(await at('#n3snap')),T+'SNAP is hidden while the card is up');
   await tapEl('[data-n3c="ok"]');await sleep(300);
   /* 3. one whole drive with the fingers: snaps (drag back), throws (the BUTTONS pad), steering (the left side), kicks by the game's own taps */
   let snaps=0,throws=0,steers=0,started=false,ended='',tagR=null,padSeen=0,camOver=0,t0=Date.now(),tW=0;const gaps=[],rates=[];let passes=0;
@@ -76,7 +76,7 @@ const GAPS={};
     if(tW){if(g.bn){await sleep(50);continue}gaps.push(await p.evaluate(()=>window.__gt)-tW);tW=0}   /* #366: whistle to ready (no banner; v5.65: a snap works while the men still walk, v565b) */
     /* the receiver tags are small (lab size) */
     if(tagR===null)tagR=await p.evaluate(()=>{const o=__pp.N3.ov;return o.clientWidth?o.width/o.clientWidth:0});
-    const cam=await at('#n3cam');const hud=await p.evaluate(()=>['bMenu','bPlay','gh'].map(id=>{const e=document.getElementById(id);if(!e)return null;const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}));
+    const cam=await at('#n3snap');const hud=await p.evaluate(()=>['bMenu','bPlay','gh'].map(id=>{const e=document.getElementById(id);if(!e)return null;const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}));
     if(cam&&hud.some(r=>r&&cam.x>r[0]&&cam.x<r[0]+r[2]&&cam.y>r[1]&&cam.y<r[1]+r[3]))camOver++;
     /* SNAP: drag back from the QB */
     const qb=await p.evaluate(()=>{const N=__pp.N3,st=N.dr||N.st,q=st&&st.players.find(x=>x.pos==='QB'&&x.side==='off');if(!q)return null;const r=N.cv.getBoundingClientRect(),k=N.ov.width/(r.width||1),s=N.v.project(q.x,q.y,1.2);
@@ -87,7 +87,7 @@ const GAPS={};
     let live=false;for(let i=0;i<80;i++){const s=await G();if(s&&s.mode==='live'){live=true;break}await sleep(100)}
     if(!live){ok(false,T+'drag back from the QB did not snap (mode '+(await G()).mode+') from '+JSON.stringify(qb));break}
     snaps++;
-    {const a0=await p.evaluate(()=>({el:__pp.PEN.el,t:window.__gt}));await sleep(700);const a1=await p.evaluate(()=>({el:__pp.PEN.el,t:window.__gt,m:__pp.G().mode}));if(a1.m==='live'&&a1.el>a0.el&&a1.t>a0.t)rates.push((a1.el-a0.el)/(a1.t-a0.t))}   /* #367: play seconds per second of the game loop (real time at 20+ fps; headless frames are slower) */
+    {const a0=await p.evaluate(()=>({el:__pp.PEN.el,t:window.__gp}));await sleep(700);const a1=await p.evaluate(()=>({el:__pp.PEN.el,t:window.__gp,m:__pp.G().mode}));if(a1.m==='live'&&a1.el>a0.el&&a1.t>a0.t)rates.push((a1.el-a0.el)/(a1.t-a0.t))}   /* v5.85 (#542): a live STADIUM play gets frames up to .15 s, the rest .05 */   /* #367: play seconds per second of the game loop (real time at 20+ fps; headless frames are slower) */
     /* pass: wait for the drop, then the BUTTONS pad (B = WR3, or X) */
     let s=await G();for(let i=0;i<30&&s&&s.mode==='live'&&s.ball==='held';i++){await sleep(100);s=await G()}
     if(s&&s.mode==='live'&&s.ball==='held'){passes++;const pb=await at('#n3pad [data-n3b="0"]');if(pb){padSeen++;await tap(pb.x,pb.y);throws++}}
@@ -105,7 +105,7 @@ const GAPS={};
   ok(tagR>0.9&&tagR<1.1,T+'the tag layer is drawn at its own size, so the tags are the lab\'s size (layer px / css px '+(tagR&&tagR.toFixed(2))+')');
   ok(camOver===0,T+'the CAMERA button never sat over MENU, PLAY CALL or the scoreboard');
   /* 4. MENU hides the CAMERA button */
-  const mn=await at('#bMenu');if(mn){await tap(mn.x,mn.y);await sleep(400);ok(!(await at('#n3cam'))&&!(await at('#n3pad [data-n3b]')),T+'MENU open: no CAMERA button and no pad');const rs=await at('[data-pz="resume"]');if(rs)await tap(rs.x,rs.y)}
+  const mn=await at('#bMenu');if(mn){await tap(mn.x,mn.y);await sleep(400);ok(!(await at('#n3snap'))&&!(await at('#n3pad [data-n3b]')),T+'MENU open: no SNAP and no pad');const rs=await at('[data-pz="resume"]');if(rs)await tap(rs.x,rs.y)}
   await p.screenshot({path:'/tmp/v549-'+w+'.png'});await c.close()
   if(w===sizes[0][0]){   /* 5. SIDE camera: AUTO = PULL; the first snap and its throw by one press-drag-release from the QB */
    const c2=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:2});await c2.addInitScript(()=>{localStorage.setItem('pixelPigskin.n3Cam','side');localStorage.setItem('pixelPigskin.n3Card','1')});await c2.addInitScript(INIT);

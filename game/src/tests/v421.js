@@ -26,7 +26,7 @@ function engRun(file,seed){const ctx={console:{log(){},warn(){},error(){}},setTi
   /* CROWD 0 stops the bed; MUSIC 0 = off */
   pp.newFranchise('VOL',0);pp.openExh();document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2);await W(900);o.bed=!!pp.SND.bed;
   pp.volSet('crowd',0);await W(400);o.bed0=!pp.SND.bed&&!pp.crowdOn();pp.volSet('crowd',60);await W(600);o.bedBack=!!pp.SND.bed;
-  pp.volSet('music',0);o.mus0=!pp.musicOn()&&pp.musFan('td')===false;pp.volSet('music',35);
+  pp.volSet('music',0);o.mus0=!pp.musicOn()&&pp.musFan('win')===false;pp.volSet('music',35);
   /* duck */
   pp.sndDuck(1.5);await W(400);o.duck=Math.round(pp.SND.duck.gain.value*100)/100;await W(1400);o.unduck=Math.round(pp.SND.duck.gain.value*100)/100;
   /* SOUND OFF hides the rows */

@@ -223,3 +223,45 @@ function penTellTip(){try{if(!penOn()||!G||G.poss!=='me'||G.pat)return;const T=G
  if(a==='YOUR BALL'&&fn===setPresnap&&G&&!G.pko&&G.first==='me'&&!G.half&&!G.ot&&G.clock===G.qLen*4&&G.me===0&&G.op===0&&G.ost&&G.ost.dr===0&&G.los===25&&penKoOk()){G.pko=1;PEN.od=null;return startMyDrive(25)}
  const o=PEN.sbo;if(o){PEN.sbo=null;if(a==='OPPONENT DRIVE'){const r=[].slice.call(arguments);r[1]=o+'\n'+(b||'');return b0.apply(this,r)}}
  return b0.apply(this,arguments)}}
+
+
+/* v5.82 (#476 C 3, Gameplay) TRICK PLAYS IN THE PLAY CALL (STADIUM ARCADE with FUN). The pack lists its trick plays in PPNEW.list().tricks, in the phone's play form
+   ({id, name, ds, p}: today the FLEA FLICKER). They are not in the playbook and are never saved in S.plays: a trick is called for ONE snap.
+   penTricks() = the tricks that can be called now (STADIUM, my offense, not a 2-point try, not RANKED, ONLINE or DEFENSE ONLY), each {id, name, ds, p, trick}; [] otherwise.
+   Whether the TRICK card shows at all is Build's (STYLE ARCADE, FUN on, TRICK PLAYS on: the pack refuses a trick without them).
+   penTrickCall(id) calls it for this snap: callPlay() then returns it, so the call card, the routes on the field and the setup all see it (pe.js sends call.name and
+   call.trick). Any other pick (cdSet), the next line-up (callInit) or a new game clears it. If the pack still refuses it, the snap falls back to PIXEL like any refused
+   play, and PIXEL runs its routes as a plain pass. */
+PEN.trk=null;
+function penTricks(){try{if(!penOn()||!G||G.poss!=='me'||G.pat||G.rk||G.online||G.dfo||(typeof OL!=='undefined'&&OL.on))return[];const P=penPack(),L=P&&typeof P.list==='function'?P.list():null;
+ return((L&&L.tricks)||[]).filter(t=>t&&t.id&&Array.isArray(t.p)&&t.p.length===5).map(t=>({id:t.id,name:t.name,ds:t.ds||'',p:t.p.map(q=>Object.assign({},q)),trick:t.id}))}catch(e){return[]}}
+function penTrickCall(id){const t=penTricks().find(x=>x.id===id||x.name===id);if(!t)return false;PEN.trk=t;try{G.flip=false;if(G.mode==='presnap')formation()}catch(e){}return true}
+{const c0=callPlay;callPlay=function(){if(PEN.trk&&penOn()&&G&&G.poss==='me'&&!G.pat){if(G.rn)G.rn=null;return PEN.trk}return c0.apply(this,arguments)}}   /* a trick is a pass: no run hole left from the play before */
+{const q0=peSetup;peSetup=function(type){if(PEN.trk&&penOn()&&G&&G.poss==='me'&&!G.pat){G.rn=null;type='pass'}return q0.apply(this,[type].concat([].slice.call(arguments,1)))}}   /* the snap's type comes from the play before it: a trick is always a pass */
+{const i0=callInit;callInit=function(){PEN.trk=null;return i0.apply(this,arguments)}}
+{const s0=cdSet;cdSet=function(){PEN.trk=null;return s0.apply(this,arguments)}}
+{const f0=penFresh;penFresh=function(){PEN.trk=null;return f0.apply(this,arguments)}}
+
+/* v5.82 (#530, #522, Gameplay) COACH ONLY: the computer's QB runs the plays you call (pack 41+). The pack plays it when the setup asks (pk.js sends QUICK PLAY's
+   QB: COACH ONLY as setup.opts.coach; the play then has state.coach), but it waits for SNAP like any play. So on such a line-up the hand-off snaps by itself
+   PEN_COACH_WAIT (1.25 s) after the men are set: time to read the look and CHECK; a CHECK, a new call or a flip re-sets the men and starts the wait again;
+   the call sheet or a pause holds it; SNAP still snaps at once. Kicks, 4th-down choices and the two-point choice stay the player's (they are not coach plays). */
+const PEN_COACH_WAIT=1.25;
+function penCoachTick(dt){if(!penOn()||!G||G.mode!=='presnap'||G.poss!=='me'){PEN.cT=0;return}
+ const st=PEN.p&&PEN.p.state;if(!st||!st.coach){PEN.cT=0;return}
+ if((typeof PC!=='undefined'&&PC.on)||G.paused||G.pause)return;
+ if(PEN.cSig!==PEN.sig){PEN.cSig=PEN.sig;PEN.cT=0}
+ PEN.cT=(PEN.cT||0)+(+dt||0);if(PEN.cT>=PEN_COACH_WAIT){PEN.cT=0;PEN.cN=(PEN.cN|0)+1;snap(G.rn?'run':'pass')}}
+{const g0=gameStep;gameStep=function(dt){const r=g0.apply(this,arguments);try{penCoachTick(dt)}catch(e){}return r}}
+
+/* v5.84 (#542 item 3, Gameplay) THE HALFBACK PASS'S STATS (pack 42+, ARCADE with FUN and TRICK PLAYS): on that play the result says passer 'RB'. The team's passing (G.st: att, comp,
+   pyd, ptd, ints) counts it as before, so team totals, drives and leagues don't change; what the back threw is ALSO kept in G.st.hb {key, att, comp, yd, td, ints}, the back's
+   key as in G.pl (plKey). The QB's own line is G.st minus G.st.hb (penQbLine()); the back's is G.st.hb. A sack of the back counts as the team's sack, not an attempt. */
+function penQbLine(){const s=G&&G.st;if(!s)return null;const h=s.hb||{att:0,comp:0,yd:0,td:0,ints:0};return{att:s.att-h.att,comp:s.comp-h.comp,yd:s.pyd-h.yd,td:s.ptd-h.td,ints:s.ints-h.ints}}
+{const a0=applyPlay;applyPlay=function(r){
+ if(!(r&&r.passer==='RB'&&r.type==='pass'&&G&&!G.pat&&penOn()))return a0.apply(this,arguments);
+ const s=G.st,b={comp:s.comp,yd:s.pyd,td:s.ptd,ints:s.ints};
+ const res=a0.apply(this,arguments);
+ try{const n=S.names||{},h=s.hb||(s.hb={key:plKey({nm:n.rb,k:'RB'}),att:0,comp:0,yd:0,td:0,ints:0});
+  if(r.kind!=='sack')h.att++;h.comp+=s.comp-b.comp;h.yd+=s.pyd-b.yd;h.td+=s.ptd-b.td;h.ints+=s.ints-b.ints;PEN.hbN=(PEN.hbN|0)+1}catch(e){}
+ return res}}

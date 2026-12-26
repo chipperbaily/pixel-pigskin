@@ -21,13 +21,8 @@ const make=require('./glenv.js'),fs=require('fs');let fails=0,n=0;const ok=(c,m)
  ok(!/setTimeout\(\(\)=>cgOffer\(S&&S\.id\),400\)/.test(src('hm.js'))&&/g<1\)return;/.test(src('bk.js')),'6: START LEAGUE no longer asks; the GAME tab asks after the first game');
  /* 7. the HOME music button */
  {const E=make({pre:w=>{w.localStorage.setItem('pixelPigskin.sound','0')}}),{w,pp}=E;await new Promise(r=>setTimeout(r,0));
-  ok(/hsmu off/.test(pp.hsMuHtml())&&/Music is off/.test(pp.hsMuHtml()),'7: SOUND off: the music button shows off');
-  const d=w.document.createElement('div');d.innerHTML=pp.hsMuHtml();w.document.body.appendChild(d);d.firstElementChild.click();
-  ok(pp.muted()===false&&pp.volGet('music')>0&&!/hsmu off/.test(pp.hsMuHtml()),'7: tapping it turns SOUND on and MUSIC back on (music '+pp.volGet('music')+')');
-  w.document.querySelector('[data-hsmu]').click();
-  ok(pp.muted()===false&&pp.volGet('music')===0&&/hsmu off/.test(pp.hsMuHtml()),'7: tapping it again turns MUSIC off and leaves SOUND on');
   E.w.close()}
  {const E=make({pre:w=>{w.localStorage.setItem('pixelPigskin.sound','0')}}),{w,pp}=E;await new Promise(r=>setTimeout(r,0));
   ok(/Effects, crowd and music show here when sound is on\./.test(w.eval?'':'')||/Effects, crowd and music show here when sound is on\./.test(src('hp.js')),'7: the SOUND row says where the sliders went');
-  ok(pp.volGet('music')===18,'7: the #98 half-volume music default is in (18)');E.w.close()}
+  ok(pp.volGet('music')===0,'7: music is off until asked for (v5.84)');E.w.close()}
  console.log(fails?fails+' of '+n+' FAILED':'ALL '+n+' OK');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL v474: '+e.stack);process.exit(1)});

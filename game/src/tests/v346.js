@@ -15,9 +15,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const toMyPre=p=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<6000;i++){const G=pp.G();if(G.mode==='presnap'&&G.poss==='me'&&G.down<4)break;if(G.mode==='presnap'&&G.poss==='me'&&G.down===4){G.down=1;continue}if(G.mode==='kickoff'||G.mode==='patchoice')return G.mode;pp.update(.1)}return pp.G().mode});
  /* ---- 1 the guided drive ---- */
  {const {p,ctx,errs}=await page();
-  const hb=await p.evaluate(()=>{const r=[...document.querySelectorAll('#ttl .ttb>.btn')].filter(x=>x.getBoundingClientRect().width).map(x=>x.getBoundingClientRect());const l=r[r.length-1],row=r.filter(x=>Math.abs(x.top-l.top)<2);return{n:r.length,row:row.length,w:Math.round(l.width),w0:Math.round(r[0].width)}});
+  const hb=await p.evaluate(()=>{const r=[...document.querySelectorAll('#ttl .hsnav>.btn')].filter(x=>x.getBoundingClientRect().width).map(x=>x.getBoundingClientRect());const l=r[r.length-1],row=r.filter(x=>Math.abs(x.top-l.top)<2);return{n:r.length,row:row.length,w:Math.round(l.width),w0:Math.round(r[0].width)}});
   ok(hb.row>1||hb.w>hb.w0*1.5,'1: HOME (new player): no lone button on the last row '+JSON.stringify(hb));
-  await p.evaluate(()=>document.querySelector('[data-tt="now"]').click());await sleep(300);await toMyPre(p);await sleep(150);
+  await p.evaluate(()=>{document.querySelector('[data-tt="now"]').click();const b=document.querySelector('#styp.on [data-styp="casual"]');if(b)b.click()});await sleep(300);await toMyPre(p);await sleep(150);
   const d=await p.evaluate(()=>{const pp=window.__pp,ids=[],lk=[];for(let i=0;i<30;i++){const r=pp.pickDef();ids.push(r.id);lk.push(pp.pickLook(r)===r)}const c=pp.DEFD.find(x=>x.id==='c3');return{soft:pp.TUT.soft,ids:[...new Set(ids)],look:lk.every(x=>x),bl:!!(c&&c.blitz)}});
   ok(d.soft&&d.ids.join()==='c3'&&d.look,'2: from the first snap the tutorial defense is a soft zone, no disguise '+JSON.stringify(d));
   const pos=await p.evaluate(()=>{const e=document.querySelector('#tut .tuc'),h=document.querySelector('#tut .tuh'),r=e.getBoundingClientRect(),g=document.getElementById('gh'),gb=g&&g.getBoundingClientRect();return{top:Math.round(r.top),h:Math.round(r.height),vh:innerHeight,gb:gb?Math.round(gb.bottom):null,z:+getComputedStyle(document.getElementById('tut')).zIndex,hand:!!h}});
@@ -38,14 +38,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await p.evaluate(()=>{const G=window.__pp.G();G.mode='presnap'});
   /* the ready card */
   await p.evaluate(()=>{const T=window.__pp.TUT;T.done=true;window.__pp.tutDraw()});await sleep(150);
-  const r1=await p.evaluate(()=>document.getElementById('tut').innerText);
-  await p.evaluate(()=>document.querySelector('#tut [data-tsy="coach"]').click());await sleep(150);
-  const r2=await p.evaluate(()=>document.getElementById('tut').innerText),L=await p.evaluate(()=>[window.__pp.STYLES[window.__pp.styCur()].line,window.__pp.STYLES.casual.line]);
-  ok(r2.includes(L[0])&&r1!==r2,'8: the ready card shows the picked style\'s one line, and it changes on a tap ('+L[0]+')');
+  ok(await p.evaluate(()=>/You're ready/.test(document.getElementById('tut').innerText)&&!document.querySelector('#tut [data-tsy]')),'8: the ready card, with no style buttons (v5.84: the style is the first pick)');
   ok(errs.length===0,'9: no page errors '+errs.slice(0,2).join(' | '));await ctx.close()}
  /* ---- 2 CALL A PLAY before a style is chosen; the first-game question ---- */
  {const {p,ctx,errs}=await page();
-  await p.evaluate(()=>document.querySelector('[data-tt="now"]').click());await sleep(300);
+  await p.evaluate(()=>{document.querySelector('[data-tt="now"]').click();const b=document.querySelector('#styp.on [data-styp="casual"]');if(b)b.click()});await sleep(300);
   const c=await p.evaluate(()=>window.__pp.STY_IO.ctab[0]());ok(c==='STARTER','10: until a style is chosen CALL A PLAY opens on STARTER ('+c+')');
   const q=await p.evaluate(()=>{const G=window.__pp.G()||{};const o={};const run=(me,op)=>{localStorage.removeItem('pixelPigskin.fgq');Object.assign(G,{ezLg:true,me,op});return fgPost()};const fgPost=window.__pp.fgPost;o.win=run(21,7);o.big=run(3,24);o.close=run(10,14);return o});
   /* RETIRED v3.95 (the first-game level question moved to S.adj / lvAdjAsk in v3.71; checked by v371): ok(/Want it harder\?/.test(q.win)&&/Want it easier\?/.test(q.big)&&/EASIER/.test(q.big)&&q.close==='','11: first league game: harder after a win, easier after a 14+ loss, nothing after a close loss'); */

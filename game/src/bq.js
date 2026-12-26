@@ -158,7 +158,7 @@ try{addEventListener('pointerup',()=>{BQ.a0=null});addEventListener('pointercanc
 /* ---- the CAMERA row (EXHIBITION setup, and MENU > SETTINGS during an exhibition) ---- */
 /* v5.17 (#255): bqRow('rk') = the RANKED camera (data-rkq, pixelPigskin.rkcam); during a ranked game it is the only CAMERA row */
 function bqRow(k){const rk=k==='rk',on=bqPrefOf(rk?'rk':'qp'),at=rk?'data-rkq':'data-bq';
- return stRow(rk?'bqw rkqw':'bqw',rk&&!rkInGame()?'RANKED CAMERA':'CAMERA',[[0,'SIDE'],[1,'BEHIND QB']].map(([v,t])=>`<button class="btn xs ${(v===1)===on?'sel':'alt'}" ${at}="${v}" aria-pressed="${(v===1)===on}">${t}</button>`).join(''),
+ return stRow(rk?'bqw rkqw':'bqw',rk&&!rkInGame()?'RANKED CAMERA':!rk&&n3SetOn()?'PIXEL: CAMERA':'CAMERA',[[0,'SIDE'],[1,'BEHIND QB']].map(([v,t])=>`<button class="btn xs ${(v===1)===on?'sel':'alt'}" ${at}="${v}" aria-pressed="${(v===1)===on}">${t}</button>`).join(''),
   rk?'Ranked games: your own snaps from the side or from behind the offense. A change shows at the next snap.':'Behind QB: your own snaps are shown from behind the offense (QUICK PLAY). Drag down from the QB to throw up the field; swipe left or right to steer a run.')}
 function bqSync(){try{for(const[at,k]of[['bq','qp'],['rkq','rk']])document.querySelectorAll('[data-'+at+']').forEach(b=>{const v=(b.dataset[at]==='1')===bqPrefOf(k);b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-bq]');if(b){bqSet(b.dataset.bq==='1');return}const r=e.target.closest&&e.target.closest('[data-rkq]');if(r)bqSet(r.dataset.rkq==='1','rk')}catch(x){}});

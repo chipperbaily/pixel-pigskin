@@ -40,8 +40,8 @@ const clickFd=(g,a,u)=>{const b=[...g.w.document.querySelectorAll('[data-fd="'+a
  await B.pp.fdAddLook(pa.code);clickFd(B,'send');await settle(B);ok(st.docs.has('friendReqs/'+B.uid+'_'+A.uid)&&/WAITING FOR\s*CHIP/i.test(txt(B,'fd')),'request sent; B sees WAITING FOR CHIP');
  ok(!FS.allow(st,'uidCarlCCCCCCCCCCCCC3','get','profiles/'+A.uid,null,pa),'a stranger cannot read A');
  /* 5. A: the dot on HOME, then ACCEPT */
- await A.pp.fdPoll();ok(/fddot/.test(A.pp.fdHomeBtn()),'HOME: FRIENDS has a dot for the request');
- A.w.document.querySelector('[data-fd="home"]').click();await W(20);ok(!!A.w.document.querySelector('#ttl .hsrkw .hsfd'),'HOME shows FRIENDS beside RANKED');
+ await A.pp.fdPoll();ok(/fddot/.test(A.pp.fdDot()),'HOME: RANKED has a dot for the request');
+ A.w.document.querySelector('[data-fd="home"]').click();await W(20);ok(!!A.w.document.querySelector('#ttl .hsrk'),'HOME shows RANKED, with FRIENDS inside');
  await A.pp.fdOpen();await settle(A);ok(/REQUESTS/i.test(txt(A,'fd'))&&/BOB/.test(txt(A,'fd')),'A sees the request from BOB');
  clickFd(A,'acc',B.uid);await settle(A);
  ok(st.docs.has('friends/'+A.uid+'/list/'+B.uid)&&st.docs.has('friends/'+B.uid+'/list/'+A.uid)&&!st.docs.has('friendReqs/'+B.uid+'_'+A.uid),'ACCEPT: both sides, the request gone');

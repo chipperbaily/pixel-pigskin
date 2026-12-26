@@ -28,11 +28,11 @@ function rplOpen(){if(!rplHas()||HL.rp)return;const c=HL.last;
 const rplLen=()=>{const r=HL.rp;if(r&&r.nw)return n3RplLen();const fr=r&&r.L[0].fr;return fr?(fr[fr.length-1][0]||.1):.1};
 function rplStep(now){const r=HL.rp;if(!r||r.mode!=='last')return;const dt=Math.min(.1,Math.max(0,(now-r.last)/1000));r.last=now;
  const T=rplLen(),V=RPL.rec?RPL.v:null;if(V)V.t+=dt;if(!(V&&V.t<V.lead))r.t=Math.min(T+1.2,r.t+dt*(RPL.rec?1:RPL.spd));if(r.nw&&!n3RplFrame(r.t))r.t=0;   /* NEW: drawn here, so a video frame is taken right after it; it waits while the players load */
- if(RPL.rec){rplComp();if(V.t>=Math.max(V.min,V.lead+T+V.tail)&&r.t>=T+.9){const m=RPL.rec;RPL.rec=null;rplTallEnd();try{m.stop()}catch(e){}}}
+ if(RPL.rec){if(V.end==null&&V.t>=Math.max(V.min,V.lead+T+V.tail)&&r.t>=T+.9)V.end=V.t+(V.tall&&RPL_EC.im?RPL_EC.sec:0);if(V.end!=null&&V.card==null)V.card=V.end>V.t;rplComp();if(V.end!=null&&V.t>=V.end){const m=RPL.rec;RPL.rec=null;rplTallEnd();try{m.stop()}catch(e){}}}
  RPL.raf=requestAnimationFrame(rplStep)}
 function rplAgain(){const r=HL.rp;if(!r)return;r.t=0;r.cam=null;r.last=performance.now()}
 function rplSlow(b){RPL.spd=RPL.spd===1?.5:1;if(b){b.setAttribute('aria-pressed',RPL.spd<1?'true':'false');b.classList.toggle('sel',RPL.spd<1);b.classList.toggle('alt',RPL.spd===1)}}
-function rplClose(){cancelAnimationFrame(RPL.raf);rplTallEnd();if(HL.rp&&HL.rp.nw)n3RplEnd();if(RPL.rec){try{RPL.rec.onstop=null;RPL.rec.stop()}catch(e){}RPL.rec=null}HL.rp=null;
+function rplClose(){cancelAnimationFrame(RPL.raf);rplTallEnd();if(HL.rp&&HL.rp.nw)n3RplEnd();if(RPL.rec){try{VSND.stop()}catch(e){}try{RPL.rec.onstop=null;RPL.rec.stop()}catch(e){}RPL.rec=null}HL.rp=null;
  const e=$('rplov');if(e){e.classList.remove('on');e.innerHTML=''}
  const f=RPL.from;RPL.from=null;if(f&&f.over&&G&&G.mode==='over')show('post');try{rplDraw()}catch(e){}}
 /* ----- the video ----- */
@@ -40,7 +40,10 @@ const RPL_W=1280;let RPL_C=null;
 /* v5.78 (#479, owner: "do tall video") SHAPE: TALL (the default) = a 1080x1920 clip for Instagram, TikTok and Stories; WIDE = the video as before. Remembered on the phone.
    TALL, top to bottom (numbers for 1080 wide): the result and the situation (y 130-265), the play (RPT.y to RPT.y+RPT.h) between two thin lines, PIXEL PIGSKIN and FREE PHONE FOOTBALL; nothing under y 1620, where
    Instagram's own buttons are. PIXEL: 5 video pixels to a field pixel, following the ball. STADIUM: the 3D canvas itself gets the play box's shape while the video is made (rplTallBox), so BEHIND
-   frames the play as on an upright screen; the screen shows it small in the middle meanwhile, and its size goes back at the end or on CLOSE. A phone that draws a frame in over 24 ms records 720x1280. No sound track, as before. */
+   frames the play as on an upright screen; the screen shows it small in the middle meanwhile, and its size goes back at the end or on CLOSE. A phone that draws a frame in over 24 ms records 720x1280. Sound: vsnd.js (#535). */
+/* v5.88 (#539) THE END CARD: a TALL video ends with one second of icons/endcard.webp (Art's title card). It is fetched at the tap on SAVE OR SEND; if it isn't here when the play is over, the video ends as before: nobody waits for it */
+const RPL_EC={im:null,p:null,sec:1};
+function rplCard(){if(RPL_EC.im||RPL_EC.p||typeof createImageBitmap!=='function'||!/^http/.test(location.protocol))return;RPL_EC.p=fetch('icons/endcard.webp').then(r=>{if(!r.ok)throw new Error('end card '+r.status);return r.blob()}).then(createImageBitmap).then(b=>{RPL_EC.im=b}).catch(()=>{RPL_EC.p=null})}   /* offline: the next video tries again */
 const RPT={w:1080,H:1920,y:300,h:1170,css:540,px:5},RPT_K='pixelPigskin.vidShape';
 const rplTall=()=>{try{return lsGet(RPT_K)!=='WIDE'}catch(e){return true}};
 function rplShape(b){if(RPL.rec)return;try{lsSet(RPT_K,rplTall()?'WIDE':'TALL')}catch(e){}if(b)b.textContent='SHAPE: '+(rplTall()?'TALL':'WIDE');RPL.file=null;const s=rplBtn('SAVE OR SEND');if(s)s.dataset.rpl='save'}
@@ -51,7 +54,7 @@ function rplTallEnd(){if(!RPL.v||!RPL.v.box)return;RPL.v.box=0;rplTallBox(false)
 function rplCap2(cap){const p=String(cap||'LAST PLAY').split(' · ').map(x=>x.trim()).filter(Boolean);if(p.length<2)return[p[0]||'LAST PLAY',''];if(p.length>2&&!/&/.test(p[1]))return[p.slice(1).join(' '),p[0]];return[p[p.length-1],p.slice(0,-1).join(' · ')]}
 function rplCompTall(){const nw=!!(HL.rp&&HL.rp.nw),V=RPL.v,W=V.w,k=W/RPT.w,H=Math.round(RPT.H*k);if(!RPL_C)RPL_C=document.createElement('canvas');if(RPL_C.width!==W||RPL_C.height!==H){RPL_C.width=W;RPL_C.height=H}
  const x=RPL_C.getContext('2d'),base=document.getElementById(nw?'n3gl':'c');if(!base)return;const bw=base.offsetWidth,bh=base.offsetHeight;if(!bw||!bh)return;
- x.setTransform(k,0,0,k,0,0);x.fillStyle='#0e1424';x.fillRect(0,0,RPT.w,RPT.H);x.save();x.beginPath();x.rect(0,RPT.y,RPT.w,RPT.h);x.clip();x.fillStyle='#2f6b2f';x.fillRect(0,RPT.y,RPT.w,RPT.h);
+ x.setTransform(k,0,0,k,0,0);if(V.card&&RPL_EC.im){x.imageSmoothingEnabled=true;x.drawImage(RPL_EC.im,0,0,RPT.w,RPT.H);return}x.fillStyle='#0e1424';x.fillRect(0,0,RPT.w,RPT.H);x.save();x.beginPath();x.rect(0,RPT.y,RPT.w,RPT.h);x.clip();x.fillStyle='#2f6b2f';x.fillRect(0,RPT.y,RPT.w,RPT.h);
  if(nw){x.imageSmoothingEnabled=true;for(const id of['n3gl','n3ov']){const cv=document.getElementById(id);if(cv&&cv.width>1)try{x.drawImage(cv,0,RPT.y,RPT.w,RPT.h)}catch(e){}}}
  else{x.imageSmoothingEnabled=false;const s=RPT.px*base.height/bh,cw=RPT.w/s,ch=RPT.h/s;   /* every pixel of the field is RPT.px video pixels, a whole number, so none is wider than its neighbour. s = page px to video px; cw, ch = the page px that fit in the box */
   let bx=bw/2,by=bh/2;try{const f=rplBall();if(f!=null){bx=f[0]*bw;by=f[1]*bh}}catch(e){}
@@ -84,14 +87,18 @@ const rplName=ext=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return'pig
 function rplBtn(t,dis){try{const b=RPL.el&&RPL.el.querySelector('[data-rpl="save"],[data-rpl="share"]');if(b){b.textContent=t;b.disabled=!!dis}return b}catch(e){return null}}
 function rplSave(){if(RPL.file)return rplShare(true);if(RPL.rec)return;const mime=rplMime();
  if(!mime){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}
- const tall=rplTall(),r0=HL.rp;rplTallEnd();RPL.v={tall,w:RPT.w,t:0,lead:tall?(r0&&r0.nw?.2:.8):0,tail:tall?1.2:1,min:tall?3.2:0,x:null,y:null,box:0};
+ const tall=rplTall(),r0=HL.rp;if(tall)rplCard();rplTallEnd();RPL.v={tall,w:RPT.w,t:0,lead:tall?(r0&&r0.nw?.2:.8):0,tail:tall?1.2:1,min:tall?3.2:0,x:null,y:null,box:0};
  if(tall){r0.t=0;if(r0.nw){RPL.v.box=1;rplTallBox(true);n3RplFrame(0)}const q=performance.now();for(let i=0;i<4;i++)rplComp();try{RPL_C.getContext('2d').getImageData(0,0,1,1)}catch(e){}RPL.v.ms=(performance.now()-q)/4;if(RPL.v.ms>24)RPL.v.w=720}
  rplComp();let st;try{st=RPL_C.captureStream(tall&&RPL.v.ms<11?60:30)}catch(e){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}
- let m;try{m=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:tall?8000000:2500000})}catch(e){try{m=new MediaRecorder(st)}catch(x){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}}
+ /* #535: the sound track (vsnd.js); without one, or if this phone can't record it, the video is silent, as before */
+ let snd=null,am=null;const T0=rplLen(),R=r0&&r0.nw?N3R:null;try{am=VSND.mime(mime);const rl=R&&R.R&&R.R.reel;snd=am&&VSND.start(r0.L[0].cap,T0,RPL.v.lead,Math.max(RPL.v.min,RPL.v.lead+T0+RPL.v.tail)+(tall?RPL_EC.sec:0),R?{ev:rl&&rl.events,t0:R.t0}:{fr:r0.L[0].fr});if(snd)st.addTrack(snd)}catch(e){snd=null}
+ const quiet=()=>{try{VSND.stop();if(snd)st.removeTrack(snd)}catch(e){}snd=null},vb=tall?8000000:2500000;
+ let m=null;if(snd)try{m=new MediaRecorder(st,{mimeType:am,videoBitsPerSecond:vb,audioBitsPerSecond:128000})}catch(e){quiet()}
+ if(!m)try{m=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:vb})}catch(e){try{m=new MediaRecorder(st)}catch(x){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}}
  const parts=[];m.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
- m.onstop=()=>{try{st.getTracks().forEach(t=>t.stop())}catch(e){}const type=(m.mimeType||mime).split(';')[0],ext=/mp4/.test(type)?'mp4':'webm';
+ RPL.snd=!!snd;m.onstop=()=>{try{VSND.stop()}catch(e){}try{st.getTracks().forEach(t=>t.stop())}catch(e){}const type=(m.mimeType||mime).split(';')[0],ext=/mp4/.test(type)?'mp4':'webm';
   const blob=new Blob(parts,{type});RPL.file=new File([blob],rplName(ext),{type});RPL.blobN=blob.size;rplShare(false)};
- const r=HL.rp;r.t=0;r.cam=null;r.last=performance.now();RPL.rec=m;rplBtn('MAKING VIDEO…',true);try{m.start(250)}catch(e){RPL.rec=null;rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true)}}
+ const r=HL.rp;r.t=0;r.cam=null;r.last=performance.now();RPL.rec=m;rplBtn('MAKING VIDEO…',true);try{m.start(250)}catch(e){RPL.rec=null;try{VSND.stop()}catch(x){}rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true)}}
 async function rplShare(tap){const f=RPL.file;if(!f)return;
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Pixel Pigskin',text:HL.last&&HL.last.cap||''});RPL.state='shared';rplBtn('SHARED');return}}
  catch(e){if(e&&e.name==='AbortError'){rplBtn('SHARE VIDEO');return}if(!tap&&e&&e.name==='NotAllowedError'){const b=rplBtn('SHARE VIDEO');if(b)b.dataset.rpl='share';return}}
@@ -99,4 +106,4 @@ async function rplShare(tap){const f=RPL.file;if(!f)return;
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rpl]');if(!b)return;e.preventDefault();const a=b.dataset.rpl;
  if(a==='open')rplOpen();else if(a==='again')rplAgain();else if(a==='slow')rplSlow(b);else if(a==='view')rplView(b);else if(a==='cam')b.textContent='CAMERA: '+n3RplCam();else if(a==='film')n3FilmSend(b);else if(a==='shape')rplShape(b);else if(a==='save')rplSave();else if(a==='share')rplShare(true);else if(a==='close')rplClose()}catch(x){}});
 
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RPL,RPL_CV:()=>RPL_C,rplCap2,rplTall})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RPL,RPL_EC,RPL_CV:()=>RPL_C,rplCap2,rplTall})}catch(e){}})}catch(e){}

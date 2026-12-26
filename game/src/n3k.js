@@ -1,8 +1,8 @@
 /* ---------- v5.78 (#460, #461) KICKS, PUNTS AND PUNT RETURNS ON THE 3D FIELD ----------
    penew.js (Gameplay) makes a field goal, an extra point, my punt and their punt a play of the pack: G.mode 'kickaim' with G.ka.pen set (G.ka.type fg / xp / punt / puntret), PEN.p = the play. Here the game shows it and
    passes the player's input on; what a drag, a tap or the pad means is the pack's (PPNEW.touch, PPNEW.kickInput). No G.ka.pen = PIXEL's kick screen, as before.
-   AUTO (owner: "keep kicks default to auto"): SETTINGS > STADIUM > KICKS, AUTO unless the player picks MANUAL, whatever his play style is. AUTO asks for no tap: the kick or the return plays by itself, and a tap skips to
-   how it ends. MANUAL: he kicks and runs the return himself. The chip under CAMERA is the same setting (THROWS' place during a kick). In a STADIUM game this is what kicksAuto() reads (sy.js). ---------- */
+   AUTO (owner: "keep kicks default to auto"): SETTINGS > PLAY > KICKS, AUTO unless the player picks MANUAL, whatever his play style is. AUTO asks for no tap: the kick or the return plays by itself, and a tap skips to
+   how it ends. MANUAL: he kicks and runs the return himself.  In a STADIUM game this is what kicksAuto() reads (sy.js). ---------- */
 const n3KickAuto=()=>{try{return setGet('n3kick')!=='MANUAL'}catch(e){return true}};
 /* AUTO is brief in every play style (owner, Dec 25: 'Yes, in every mode'): sped up, and after N3_KMAX seconds it goes to its result, like a tap */
 const N3_KMAX=1.4;
@@ -27,9 +27,9 @@ function n3KickHint(){try{if(!n3Kick())return'';if(N3.kauto)return'TAP TO SKIP';
  if(k.plan||N3.kmark)return'';return t?(G.ka.type==='punt'?'DRAG BACK AND LET GO TO PUNT':'DRAG BACK AND LET GO TO KICK'):pad?'A SNAPS, STICK AIMS, A KICKS':'SPACE SNAPS, ARROWS AIM, SPACE KICKS'}catch(e){return''}}
 function n3KickBits(){try{let e=$('n3kh');const s=G.bn?'':n3KickHint();if(!e){if(!s)return;e=document.createElement('div');e.id='n3kh';e.setAttribute('role','status');$('app').appendChild(e)}if(e.textContent!==s)e.textContent=s;const h=!s;if(e.hidden!==h)e.hidden=h}catch(x){}}
 {const a0=ctlApply;ctlApply=function(){try{ctlWant('n3kh',!document.getElementById('n3card'))}catch(e){}return a0.apply(this,arguments)}}
-/* the setting: the chip on the field and SETTINGS > STADIUM > KICKS. To AUTO while a kick waits: it goes now */
+/* the setting: SETTINGS > PLAY > KICKS. To AUTO while a kick waits: it goes now */
 function n3KickSet(v){try{setSet('n3kick',v)}catch(e){}if(v==='AUTO'&&n3Kick()&&!N3.kauto&&PEN.p.state.phase==='pre'){N3.kauto=true;if(PEN.p.state.kick.mine===false)PEN.acts.push({t:'SNAP'},{t:'AUTO'});else PEN.acts.push({t:'KICK',auto:1})}}
-function n3KickRow(){const v=n3KickAuto()?'AUTO':'MANUAL';return n3Row('n3kkw','KICKS',styBtns('data-n3kk',v,[['AUTO','AUTO'],['MANUAL','MANUAL']]),'Field goals, extra points, punts, kickoffs and returns in a STADIUM game. AUTO: they take a second or so by themselves, a tap skips to the result, and a kickoff is one line. MANUAL: you kick, and you run the return.')}
+function n3KickRow(){const v=n3KickAuto()?'AUTO':'MANUAL';return n3Row('n3kkw','STADIUM: KICKS',styBtns('data-n3kk',v,[['AUTO','AUTO'],['MANUAL','MANUAL']]),'Field goals, extra points, punts, kickoffs and returns in a STADIUM game. AUTO: they take a second or so by themselves, a tap skips to the result, and a kickoff is one line. MANUAL: you kick, and you run the return.')}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3kk]');if(!b)return;n3KickSet(b.dataset.n3kk);try{styRedraw()}catch(x){}try{if(typeof GPZ!=='undefined'&&GPZ.on)pzSetDraw()}catch(x){}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){}}catch(x){}});
 /* keys during a pack kick: held arrows / WASD and Space are the pack's; AUTO: Space or Enter skips */
 const N3_KK={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right',' ':'fire',enter:'fire'};

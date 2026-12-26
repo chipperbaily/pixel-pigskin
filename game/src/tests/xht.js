@@ -10,7 +10,7 @@ tab('ex');pp.saveNow();const before=snap();const body=$('mbody');
 ok(!!body.querySelector('#xhS')&&!!body.querySelector('#xhM')&&!!body.querySelector('#xhO'),'tab shows league, team and opponent pickers');
 ok(D.querySelector('#top b').textContent==='QUICK PLAY','QUICK PLAY (was EXHIBITION) screen is up (header says so)');
 const opts=[...body.querySelectorAll('#xhS option')].map(o=>o.textContent);console.log(opts.join(' | '));
-ok(opts.some(o=>/REAL/.test(o))&&opts.some(o=>/NEW COLLEGE/.test(o))&&opts.some(o=>/NEW PRO/.test(o)),'lists saved league and the two fresh formats');
+ok(opts.some(o=>/REAL/.test(o))&&opts.some(o=>/COLLEGE TEAMS/.test(o))&&opts.some(o=>/PRO TEAMS/.test(o)),'lists saved league and the two fresh formats');
 ok(+body.querySelector('#xhM').value===3,'your team defaults to the saved league team');
 // pick the fresh college league
 const pickSrc=v=>{const s=$('xhS');s.value=v;s.dispatchEvent(new w.Event('change',{bubbles:true}))};

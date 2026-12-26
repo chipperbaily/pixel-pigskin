@@ -10,7 +10,7 @@ const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{if(!c){fails
   await p.evaluate(()=>{window.__TITLE=false;const pp=window.__pp;document.getElementById('ttl').classList.remove('on');pp.hmTab('new');document.querySelector('[data-act2="start"]').click()});await p.waitForTimeout(300);
   await p.evaluate(()=>{window.__TITLE=true;window.__pp.ttlShow()});
   await p.screenshot({path:`p49_${th}_title2.png`});
-  await p.click('#ttl [data-tt=cont]');await p.waitForTimeout(400);
+  await p.click('#ttl [data-tt=lg]');await p.waitForTimeout(250);await p.click('#menu [data-play]');await p.waitForTimeout(400);
   ok(await p.evaluate(()=>window.__pp.UI.scr==='hub'),`[${th}] CONTINUE -> hub`);
   await p.screenshot({path:`p49_${th}_hub.png`});
   await p.evaluate(()=>window.__pp.startGame());await p.waitForTimeout(300);

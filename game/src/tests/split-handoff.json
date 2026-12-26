@@ -1,8 +1,8 @@
 {
- "note": "stadium-tips #506 (penew.js), stadium-league-level #494 (pe.js)",
- "at": "2026-12-26T05:06:44.504Z",
+ "note": "ready/coach-only, one-drive, quiz, halfback-pass #540",
+ "at": "2026-12-26T10:30:52.588Z",
  "files": {
-  "penew.js": "5e64a63c02f3b3ee718cfa35fe4452afb2a51fb2062cb32be16011ef9a9827fc",
-  "pe.js": "a1e26132acacc3eb53d783ec357a74d740106a561f7428d2ee526dea26a3a8cc"
+  "penew.js": "9cb22b387639fef25dcfd46162e7f78084a33af3e70d28b6481d45c7fb194c07",
+  "pe.js": "8fdde6ebe367578c30fc7355a285179627d3c409afc0ea189b45567640612213"
  }
 }

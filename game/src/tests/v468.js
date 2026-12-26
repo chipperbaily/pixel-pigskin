@@ -3,8 +3,8 @@
    is the banner's; wide screens 1.15x; the phone's bottom rail: every label shown and not cut, TEAM's icon is not the SETTINGS gear. */
 const {chromium}=require('playwright'),fs=require('fs');let fails=0,n=0;const ok=(c,m)=>{n++;if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
 (async()=>{const html=fs.readFileSync('/home/claude/pp/index.html','utf8');ok(/APP_VERSION="(?:[5-9]\.\d\d|4\.(6[89]|[7-9]\d))"/.test(html),'0: version 4.68 or later');
- ok(/Standard: you call your own plays from the BASIC book, plus CHECK, timeouts and scouting\./.test(html)&&!/you kick, call timeouts and spend your upgrades/.test(html),'1: STANDARD says what it adds in football terms');
- ok((html.match(/Your play style sets the starting value; change it any time\./g)||[]).length>=2,'1: KICKS and UPGRADES say the play style only sets their starting value');
+ ok(/Standard: your own plays from the BASIC book, at PRO, plus CHECK, timeouts and scouting\./.test(html)&&!/you kick, call timeouts and spend your upgrades/.test(html),'1: STANDARD says what it adds in football terms');
+ ok((html.match(/Your play style sets the starting value; change it any time\./g)||[]).length>=1&&/The 4th-down choice stays yours/.test(html),'1: UPGRADES says the play style only sets its starting value (v5.84: a style now sets KICKS)');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const page=async(vp,sty,mob)=>{const c=await b.newContext(Object.assign({viewport:vp},mob?{isMobile:true,hasTouch:true}:{}));await c.addInitScript(s=>{if(!sessionStorage.getItem('clr')){localStorage.clear();sessionStorage.setItem('clr','1')}localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style',s);localStorage.setItem('pixelPigskin.upright','1');window.__INST=1},sty);
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,140)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);return{c,p,errs}};

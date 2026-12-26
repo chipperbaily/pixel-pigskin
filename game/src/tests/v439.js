@@ -12,7 +12,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   const tap=async()=>{sw().click();await W(100);pp.update(.02);await W(50);return nm()};
   o.n1=await tap();o.star=document.getElementById('bChk').textContent;o.lab2=sw().textContent;o.n2=await tap();o.n3=await tap();o.star3=document.getElementById('bChk').textContent;
   return o});
- ok(r.home==='QUICK PLAY'&&r.xh==='QUICK PLAY','1: HOME button and the setup heading say QUICK PLAY ('+r.home+' / '+r.xh+')');
+ ok(/^PLAY NOW/.test(r.home)&&r.xh==='QUICK PLAY','1: HOME button and the setup heading say QUICK PLAY ('+r.home+' / '+r.xh+')');
  ok(/^Beats /.test(r.beats),'2: the CALL PLAY button shows the beats line ('+r.beats+')');
  ok(!r.back&&r.btns.join()==='flip,run,hot,swap'&&/^SWAP TO /.test(r.lab),'3: CHECK opens FLIP, RUN, HOT and SWAP (no BACK); SWAP names the next play ('+r.lab+')');
  ok(r.clear,'4: the CHECK menu stays below the banner');

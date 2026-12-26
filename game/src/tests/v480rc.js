@@ -16,7 +16,7 @@ const ov=(a,b)=>a&&b&&a.right>b.left+1&&a.left<b.right-1&&a.bottom>b.top+1&&a.to
   ok(!r.w||(!/press|start/i.test(r.w.ff)&&(r.w.t===''||r.w.t==='Written by AI from the stats'||r.w.t==='Offline recap')),'6: the recap label is regular font, one wording ('+JSON.stringify(r.w)+')');
   /* 8: HOME card after the title */
   const h8=await p.evaluate(()=>{const pp=window.__pp,S=pp.S(),L=S.lg||S.std&&S.lg;const i=pp.hsInfo?pp.hsInfo({id:S.id}):null;return{over:S.over,champ:L&&L.champ,me:L&&L.me,i}}).catch(e=>({err:e.message}));
-  const card=await p.evaluate(()=>{window.__pp.ttlShow(true);const e=document.querySelector('#ttl .hsk');return e?e.textContent:''});
+  const card=await p.evaluate(()=>{window.__pp.ttlShow(true);const e=document.querySelector('#ttl .hslg');return e?e.textContent:''});
   ok(!/Playoffs/.test(card)||/Champions|Season complete/.test(card),'8: after the season the HOME card says Champions or Season complete, not Playoffs ('+card.replace(/\s+/g,' ').slice(0,80)+')');
   /* 2: STANDINGS view switch */
   const s2=await p.evaluate(async()=>{const pp=window.__pp;pp.ttlHide&&pp.ttlHide();pp.hmPlay(pp.S().id);const b=[...document.querySelectorAll('#hub [data-go]')].find(x=>x.dataset.go==='stand'||/STAND/.test(x.textContent));if(b)b.click();await new Promise(r=>setTimeout(r,200));
@@ -70,8 +70,8 @@ const ov=(a,b)=>a&&b&&a.right>b.left+1&&a.left<b.right-1&&a.bottom>b.top+1&&a.to
   await p.context().close()}
  /* v4.83 (#192 1-5): the v4.82 walk misses */
  {const p=await page({width:844,height:390},'coach');await p.evaluate(()=>{const pp=window.__pp;const d=pp.stdDraft('A',undefined,false);pp.stdNew(d,1);pp.ttlShow(true)});await p.waitForTimeout(400);
-  const r1=await p.evaluate(()=>{const s=document.querySelector('#ttl .hsk small'),q=document.querySelector('#ttl .hsqg');s.textContent='Pixel league 2 · Champions · 4-3 · a long league line';const cs=getComputedStyle(s);return{r:s.getBoundingClientRect().right,q:q.getBoundingClientRect().left,clip:cs.overflow==='hidden'||s.scrollWidth<=s.clientWidth}});
-  ok(r1.r<=r1.q&&r1.clip,'192-1: a long HOME card league line stays clear of QUICK GAME '+JSON.stringify(r1));
+  const r1=await p.evaluate(()=>{const s=document.querySelector('#ttl .hslg small'),q=document.querySelector('#ttl .hslg');s.textContent='Pixel league 2 · Champions · 4-3 · a long league line';const cs=getComputedStyle(s);return{r:s.getBoundingClientRect().right,q:q.getBoundingClientRect().right,clip:cs.overflow==='hidden'||s.scrollWidth<=s.clientWidth}});
+  ok(r1.r<=r1.q&&r1.clip,'192-1: a long HOME card league line stays inside its tile '+JSON.stringify(r1));
   await p.evaluate(()=>{const pp=window.__pp,S=pp.S();S.over='champ';if(S.lg&&S.lg.champ==null)S.lg.champ=S.lg.me;pp.ttlHide();pp.lgSeasonEnd()});await p.waitForTimeout(300);await p.click('#bSeaHome');await p.waitForTimeout(400);
   await p.evaluate(()=>[...document.querySelectorAll('[data-tt="qp"]')].find(x=>x.offsetParent).click());const s2=await toSnap(p);
   await p.click('#bMenu');await p.click('#gpz [data-pz=leave]');await p.click('[data-xp=yes]');await p.waitForTimeout(400);

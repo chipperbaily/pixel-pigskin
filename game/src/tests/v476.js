@@ -9,7 +9,7 @@ const make=require('./glenv.js'),fs=require('fs');let fails=0,n=0;const ok=(c,m)
  ok(/class="btn xs alt" data-cg="create"/.test(html),'7: KEEP IT ONLINE is a secondary button');
  ok(/QUICK PLAY · DOES NOT COUNT/.test(html)&&/· TITLES \$\{S\.champs\} · CREDITS/.test(html),'7: "·" on the final screen and the season-end line');
  {const E=make({pre:w=>{w.localStorage.setItem('pixelPigskin.style','casual')}}),{w,pp}=E;await new Promise(r=>setTimeout(r,0));
-  const d=pp.stdDraft('Q');pp.stdNew(d,1);pp.saveNow();w.__TITLE=1;pp.ttlShow(true);ok(!!w.document.querySelector('#ttl [data-tt="cont"]')&&!!w.document.querySelector('#ttl .hsqg[data-tt="qp"]'),'6: HOME with a league: QUICK GAME under CONTINUE');
+  const d=pp.stdDraft('Q');pp.stdNew(d,1);pp.saveNow();w.__TITLE=1;pp.ttlShow(true);ok(/Week/i.test(w.document.querySelector('#ttl .hslg').textContent)&&!!w.document.querySelector('#ttl .ttnow[data-tt="qp"]'),'6: HOME with a league: PLAY NOW is a quick game, LEAGUES says the week');
   pp.xhQuick();const G=pp.G();G.mode='presnap';G.down=4;G.los=60;G.fd=65;G.bn=null;ok(pp.gpItems().length===2,'7: CASUAL 4th down still two choices');
   E.w.close()}
  {const E=make({pre:w=>{w.localStorage.setItem('pixelPigskin.style','standard')}}),{w,pp}=E;await new Promise(r=>setTimeout(r,0));

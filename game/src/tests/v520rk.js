@@ -16,7 +16,7 @@ const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/h
     o.badges={shapes:new Set(k.map(shape)).size-1,smaller:sm.every((s,i)=>s.length<k[i].length),wings:[8,9,10].every(i=>/translate\(14 30\)/.test(sm[i])),crown:/M30 2 L34 -14/.test(sm[10]),ribbon:k.slice(1).every(s=>/letter-spacing="1"/.test(s)),gleam:k.slice(1).every(s=>/rkgl/.test(s))&&!/rkgl/.test(sm[5]),home:/rkbdg/.test(pp.rkHomeBtn())}}
    /* RANKED: rated, placement, a game in progress */
    st(437,[{me:24,op:10,lv:4.1,d:29,r:437,pl:0,ot:1,up:1},{me:7,op:13,lv:4.3,d:-8,r:408,pl:0}]);pp.rkOpen();await Wt(120);
-   {const e=document.getElementById('rk');o.rk={fit:fit('rk'),home:home('rk','.rkhome'),title:px(ff(e.querySelector('h1.mh'))),go:px(ff(e.querySelector('.rkgo'))),body:!px(ff(e.querySelector('.rksub')))&&!px(ff(e.querySelector('.rkopn'))),
+   {const e=document.getElementById('rk');o.rk={fit:fit('rk'),home:home('rk','.rkhome'),title:px(ff(e.querySelector('h1.mh'))),go:!px(ff(e.querySelector('.rkgo'))),body:!px(ff(e.querySelector('.rksub')))&&!px(ff(e.querySelector('.rkopn'))),
     stakes:e.querySelector('.rkstk').textContent.replace(/−/g,'-'),notes:e.querySelector('.rkgms').textContent,hero:!!e.querySelector('.rkhero .rkbdg.rkbig .rkgl')}}
    o.exp=[pp.rkDelta(437,20,0),pp.rkDelta(437,1,0),pp.rkDelta(437,0,1),pp.rkDelta(437,0,20)];
    st(null);pp.rkOpen();await Wt(120);{const e=document.getElementById('rk');o.pl={fit:fit('rk'),txt:e.textContent,where:e.querySelectorAll('.rkwhere .rkbdg').length,play:!!e.querySelector('[data-rk="play"]')}}
@@ -38,7 +38,7 @@ const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/h
    return o});
   if(vp.width===844){const B=r.badges;ok(B.shapes===10&&B.smaller&&B.wings&&B.crown&&B.ribbon&&B.gleam&&B.home,'badges: 10 shield shapes for the ranks, small ones lighter but keep wings and the crown, ribbon and gleam on big ones only '+JSON.stringify(B))}
   ok(r.rk.home.right<=(side||vp.width<500?24:60)&&r.rk.home.top<=(vp.width>1000?80:40)&&r.rk.home.h>=44,W+' RANKED: HOME at the top right, 44 px+ '+JSON.stringify(r.rk.home));
-  ok(r.rk.title&&r.rk.go&&r.rk.body,W+' RANKED: the pixel font only on the title and PLAY RANKED');
+  ok(r.rk.title&&r.rk.go&&r.rk.body,W+' RANKED: the pixel font only on the title (v5.83: PLAY RANKED is in the regular font)');
   ok(r.rk.stakes.includes('+'+r.exp[0])&&r.rk.stakes.includes(String(r.exp[3])),W+' RANKED: the stakes come from rkDelta '+r.rk.stakes);
   ok(/OT/.test(r.rk.notes)&&/RANK UP/.test(r.rk.notes)&&r.rk.hero,W+' RANKED: last games note OT and RANK UP; the big badge has the gleam');
   ok(/NOT PLACED YET/.test(r.pl.txt)&&r.pl.where===3&&r.pl.play&&/WHERE YOU COULD START/.test(r.pl.txt),W+' RANKED before placement: NOT PLACED YET, where you could start (3 badges), PLACEMENT GAME');

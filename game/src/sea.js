@@ -100,7 +100,7 @@ function seaCard(wind,go){if(seaIx()<0||!seaHas(G&&G.rk&&G.rk.sn!=null?G.rk.sn:s
  try{seaClear();const e=document.createElement('div');e.id='seac';e.setAttribute('role','status');
   e.innerHTML=`${seaImg(i,k)}<div class="seact"><div class="seacl">RANKED · ${hmEsc(seaId(i)+' '+seaName(i))}</div>
    <div class="seacr">${rtHelm(58)}<div><b>${hmEsc(S.name)}</b><span style="color:${col[2]}">${hmEsc(RK_RANKS[k][0])} ${r}</span>${mine?kick:''}</div></div><div class="seacv">VS</div>
-   <div class="seacr">${rkBotHelm(r,58)}<div><b>${hmEsc(G.opp.name)}</b><span>Level ${rkLv(rkLevel(r))} bot</span>${mine?'':kick}</div></div>${wind?`<div class="seacw">${hmEsc(wind)}</div>`:''}<div class="seacg">Tap to start</div></div>`;
+   <div class="seacr">${rkBotHelm(r,58)}<div><b>${hmEsc(G.opp.name)}</b><span>${rkBotT(rkLevel(r))}</span>${mine?'':kick}</div></div>${wind?`<div class="seacw">${hmEsc(wind)}</div>`:''}<div class="seacg">Tap to start</div></div>`;
   e.addEventListener('pointerdown',v=>{v.preventDefault();v.stopPropagation();try{INP.skip()}catch(x){}});
   const a=$('app'),W0=a.clientWidth,H0=a.clientHeight;e.className=W0<H0?'seau':'';e.style.setProperty('--seh',H0+'px');a.appendChild(e);SEAD.el=e;SEAD.bn=G.bn;
   const lp=()=>{if(SEAD.el!==e)return;if(!G||G.bn!==SEAD.bn||G.mode!=='banner'){seaClear();return}requestAnimationFrame(lp)};requestAnimationFrame(lp)}catch(x){}

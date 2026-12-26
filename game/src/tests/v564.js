@@ -28,18 +28,16 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome()});await sleep(500);   /* the device: a team */
   await tapEl('[data-tt="qp"]');await sleep(400);const hasNew=await p.evaluate(()=>{__pp.setSet('engine','new');__pp.renderHome();return __pp.n3CanOffer()});await sleep(300);await tapEl('[data-xh="more"]');await sleep(400);
   const more=await p.evaluate(()=>({look:[...document.querySelectorAll('[data-n3lk]')].map(e=>e.textContent+(e.disabled?' off':'')),cam:[...document.querySelectorAll('[data-n3cs]')].map(e=>e.textContent)}));
-  ok(hasNew&&more.look.join()===(gl?'3D,SPRITES':'3D off,SPRITES')&&more.cam.length===3,T+'QUICK PLAY > NEW > MORE has LOOK ('+more.look.join(' / ')+') and CAMERA ('+more.cam.join(' / ')+')');
-  await p.evaluate(()=>{const e=document.querySelector('[data-n3lk="spr"]');e&&e.scrollIntoView({block:'center'})});await sleep(300);await shot('more');
-  if(gl){await tapEl('[data-n3lk="spr"]');await sleep(300)}
-  ok(await p.evaluate(()=>{const e=document.querySelector('[data-n3lk="spr"]');return !!e&&e.classList.contains('sel')}),T+'SPRITES is selected');
+  ok(hasNew&&!more.look.length&&more.cam.length===3,T+'QUICK PLAY > NEW > MORE has CAMERA, not LOOK (SETTINGS > STADIUM only, v5.83 #513) ('+more.cam.join(' / ')+')');
+  await shot('more');await p.evaluate(()=>__pp.setSet('n3look','spr'));   /* picked by touch in SETTINGS further down */
   await tapEl('[data-xh="go"]');
   let ready=false;for(let i=0;i<500&&!ready;i++){const g=await G();if(g&&(g.m==='kickoff'||g.m==='kickaim')){if(await at('#bPlay'))await tapEl('#bPlay');await sleep(300);continue}ready=!!(g&&g.m==='presnap'&&g.poss==='me'&&g.r);if(!ready)await sleep(250)}
   const i0=await info();ok(ready&&i0.look==='spr',T+'a NEW game in SPRITES reaches my first snap ('+JSON.stringify(i0)+')');if(!ready){await c.close();continue}
   ok([...new Set(got)].sort().join()==='engine.js,sprite.js',T+'it loaded only '+[...new Set(got)].join(' and '));
-  const camTo=async k=>{for(let i=0;i<4;i++){if((await G()).cam===k)return true;if(!(await tapEl('#n3cam')))return false;await sleep(350)}return(await G()).cam===k};
+  const camTo=async k=>{for(let i=0;i<4;i++){if((await G()).cam===k)return true;await p.evaluate(()=>__pp.n3Cam());await sleep(350)}return(await G()).cam===k};
   const chips=[];let chip=0,plays=0,thr=0,tagT=0,held=0,next=0;const cams={};
   for(let n=0;n<(gl?5:2);n++){let g=await G();for(let i=0;i<300&&!(g.m==='presnap'&&g.poss==='me');i++){await theirs();await sleep(200);g=await G()}if(g.m!=='presnap'||g.poss!=='me')break;
-   const k=['classic','behind','side'][n%3];if(await camTo(k))cams[k]=1;await sleep(700);const ch=await p.evaluate(()=>(document.getElementById('n3thr')||{}).textContent);if(ch===(k==='behind'?'THROWS: BUTTONS (BY CAMERA)':'THROWS: PULL (BY CAMERA)'))chip++;chips.push(ch);if(n<3)await shot(k);
+   const k=['classic','behind','side'][n%3];if(await camTo(k))cams[k]=1;await sleep(700);const ch=await p.evaluate(()=>'THROWS: '+(/THROWS <small>([^<]*)/.exec(__pp.n3MenuRow())||[])[1]);if(ch===(k==='behind'?'THROWS: BUTTONS (BY CAMERA)':'THROWS: PULL (BY CAMERA)'))chip++;chips.push(ch);if(n<3)await shot(k);
    if(!(await tapEl('#n3snap')))break;let live=false;for(let i=0;i<60;i++){g=await G();if(g.m==='live'){live=true;break}await sleep(100)}if(!live)break;
    await sleep(850);g=await G();if(n===0)await shot('live');
    if(g.m==='live'&&g.ball==='held'){
@@ -51,15 +49,15 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    if(!g.held)continue;held++;await sleep(500);await tap(w*.5,h*.62);for(let i=0;i<20;i++){const q=await G();if(q.m==='presnap'){next++;break}if(q.m!=='banner')break;await sleep(100)}}
   ok(plays>=2,T+'a drive in SPRITES by touch: '+plays+' plays, cameras '+Object.keys(cams).join(' '));
   ok(thr+tagT>=1,T+'throws in SPRITES: PULL / letter button '+thr+', tag tap '+tagT);
-  ok(chips.length>0&&chip===chips.length,T+'#417: the THROWS chip names the control in use and follows CAMERA ('+[...new Set(chips)].join(' | ')+')');
+  ok(chips.length>0&&chip===chips.length,T+'#417: THROWS in MENU names the control in use and follows CAMERA ('+[...new Set(chips)].join(' | ')+')');
   ok(next===held,T+'each held result: one tap to the next play ('+next+' of '+held+')');
-  if(gl){let q=null;for(let i=0;i<100&&!(q=await at('#n3thr'));i++)await sleep(200);const lk=[];for(let i=0;i<3&&q;i++){await tap(q.x,q.y);await sleep(300);lk.push(await p.evaluate(()=>document.getElementById('n3thr').textContent))}
+  if(gl){const lk=[];for(let i=0;i<3;i++){await p.evaluate(()=>__pp.n3ThrNext());await sleep(300);lk.push(await p.evaluate(()=>'THROWS: '+(/THROWS <small>([^<]*)/.exec(__pp.n3MenuRow())||[])[1]))}
    ok(lk[0]==='THROWS: PULL'&&lk[1]==='THROWS: BUTTONS'&&/BY CAMERA/.test(lk[2]||''),T+'#417: tapping it locks PULL, then BUTTONS, then BY CAMERA ('+lk.join(' > ')+')')}
   if(gl){   /* LOOK in the game: 3D, then back */
    let g=await G();for(let i=0;i<200&&!(g.m==='presnap'&&g.poss==='me');i++){await theirs();await sleep(200);g=await G()}
    if(g.m==='presnap'&&g.poss==='me'){for(const [k,nm] of [['3d','3D'],['spr','SPRITES']]){
      await tapEl('#bMenu');await sleep(300);await tapEl('[data-pz="set"]');await sleep(500);
-     await tapEl('[data-pzt="new"]');await sleep(400);await p.evaluate(k=>{const e=document.querySelector('#pzs [data-n3lk="'+k+'"]');if(e)e.scrollIntoView({block:'center'})},k);await sleep(300);   /* v5.80: LOOK is further down since v5.78's rows: the tab once, then scroll (tapping the tab again went back to the top) */
+     await tapEl('[data-pzt="scr"]');await sleep(400);await p.evaluate(k=>{const e=document.querySelector('#pzs [data-n3lk="'+k+'"]');if(e)e.scrollIntoView({block:'center'})},k);await sleep(300);   /* v5.80: LOOK is further down since v5.78's rows: the tab once, then scroll (tapping the tab again went back to the top) */
      const t=await tapEl('[data-n3lk="'+k+'"]');await sleep(300);if(k==='3d')await shot('settings');
      for(let i=0;i<4&&(await p.evaluate(()=>__pp.pzOn()));i++){const q=await at('[data-pz="resume"]')||await at('#bMenu')||await at('[data-pz="back"]');if(q)await tap(q.x,q.y);await sleep(400)}
      let r=null;for(let i=0;i<240;i++){r=await p.evaluate(()=>({look:__pp.N3.look,r:__pp.N3.ready,m:__pp.G()&&__pp.G().mode,on:__pp.pzOn()}));if(r.look===k&&r.r)break;await sleep(250)}

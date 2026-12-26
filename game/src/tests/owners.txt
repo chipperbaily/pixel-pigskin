@@ -1,0 +1,9 @@
+# v5.83 (#526) WHO MAY DROP WHAT IN with dropin.js (claude/pixel-pigskin-light-rules.md, Who owns what). One owner a line: OWNER<TAB>files, * = any name in that folder.
+# Anything not listed is Build's (screens, menus, p1.js, build order, saves of the account, the version). The play pack (play3d\) is PC engine's own: packcheck.js, not this.
+gameplay	st.js sl.js tn.js cn.js pbk.js bh-head.js brain.js bh-tail.js hp.js dc.js gs.js op.js p2.js p3.js ps.js pd.js pc.js ro.js ors.js df.js rob.js tl.js mo.js kn.js qs.js dfo.js eng.js pe.js penew.js
+gameplay	tests/*.js tests/scen/* tests/walkpack/steps/*
+# v5.88 (#557): the Cleanup chat, plan step 3 only (claude/pixel-pigskin-cleanup-plan.md): these stay Build's too; it never changes words, screens or the version
+cleanup	hm.js cg.js rt.js mus.js hs.js amb.js sea.js fd.js dl.js ol.js stk.js wl.js
+cleanup	tests/*.js
+# test tools that judge a drop: never part of one
+never	tests/run.sh tests/split-check.js tests/split-list.txt tests/split-handoff.json tests/owners.txt tests/dup-names.js tests/globals.txt tests/packcheck.js tests/v539gates.js tests/own-names.js tests/own-names-old.txt

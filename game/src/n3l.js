@@ -20,7 +20,7 @@ function gsNoEng(){try{const k=GSK+S.id,o=JSON.parse(lsGet(k));delete o.g.eng;ls
 const hmEng=()=>!n3CanOffer()?'classic':HOME.eng||n3Pick();
 function hmEngRow(){if(!n3CanOffer())return'';const v=hmEng();
  return`${crow('ENGINE',[['classic',N3.old],['new',N3.label]].map(([k,t])=>`<button type="button" class="btn xs ${v===k?'on':'alt'}" data-lge="${k}" aria-pressed="${v===k}">${t}</button>`).join(''))}
- <div class="sm nlh">${v==='new'&&!n3PackOk()&&!lsGet(N3_CURK)?`Downloads about ${n3Dl(n3Look())} once. `:''}You can change it between seasons.</div>`}
+ <div class="sm nlh">${v==='new'&&!n3PackOk()&&!lsGet(N3_CURK)?'A one-time download. ':''}You can change it between seasons.</div>`}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lge]');if(!b)return;hmName();HOME.eng=b.dataset.lge;renderHome()}catch(x){}});
 /* the league was just made on this phone */
 function lgEngNew(v){try{if(v==='new'&&S&&!S.lnk){S.eng='new';save()}}catch(e){}HOME.eng=null}

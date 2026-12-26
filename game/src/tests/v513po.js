@@ -8,7 +8,7 @@ const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/h
  const st=await p.evaluate(()=>{const pp=window.__pp;for(let k=0;k<12;k++){const d=pp.stdDraft('PO TEST '+k,undefined,false);pp.stdNew(d,1);window.__id=pp.S().id;pp.hmPlay(window.__id);const S=pp.S();let g=0;while(S.phase==='reg'&&!S.over&&g++<40)pp.lgSimMine();if(S.phase!=='reg'&&S.over!=='missed')return{ok:true,k,phase:S.phase,over:S.over}}return{ok:false}});
  ok(st.ok,'a league with my team in the playoffs ('+JSON.stringify(st)+')');
  const view=()=>p.evaluate(()=>{const pp=window.__pp,S=pp.S();pp.hmPlay(window.__id);const L=pp.S().std?null:null;const top=(document.querySelector('#top .ttl small')||{}).textContent||'';const hub=(document.getElementById('hub')||{}).textContent||'';
-  pp.saveNow();pp.ttlShow(true);const home=(document.querySelector('#ttl .hsk small')||{}).textContent||'';pp.hmPlay(window.__id);return{top:top.toUpperCase(),hub:hub.toUpperCase(),home:home.replace(/\u00a0/g,' ').toUpperCase(),over:S.over,phase:S.phase}});
+  pp.saveNow();pp.ttlShow(true);const home=(document.querySelector('#ttl .hslg small')||{}).textContent||'';pp.hmPlay(window.__id);return{top:top.toUpperCase(),hub:hub.toUpperCase(),home:home.replace(/\u00a0/g,' ').toUpperCase(),over:S.over,phase:S.phase}});
  const set=on=>p.evaluate(on=>{localStorage.setItem('pixelPigskin.porec',JSON.stringify({v:1,on:on?1:0}))},on);
  const reg=await p.evaluate(()=>{const S=window.__pp.S();return S.w+'-'+S.l+(S.t?'-'+S.t:'')});
  await set(false);let v=await view();

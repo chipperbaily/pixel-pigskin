@@ -30,14 +30,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await tapEl('[data-tt="qp"]');await sleep(400);await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(200);await tapEl('[data-xh="go"]');
   let ready=false;for(let i=0;i<500&&!ready;i++){const g=await G();if(g&&(g.m==='kickoff'||g.m==='kickaim')){if(await at('#bPlay'))await tapEl('#bPlay');await sleep(300);continue}ready=!!(g&&g.m==='presnap'&&g.poss==='me'&&g.r);if(!ready)await sleep(250)}
   ok(ready,T+'a NEW game reaches my first snap');if(!ready){await c.close();continue}
-  let steps=[];for(let i=0;i<3;i++){const g=await G();steps.push(g.cam);if(g.cam==='classic')break;if(!(await tapEl('#n3cam')))break;await sleep(400)}
-  const g0=await G(),lab=await at('#n3cam');steps.push(g0.cam);
-  ok(g0.cam==='classic'&&lab&&/CAMERA: PIXEL VIEW/.test(lab.tx),T+'the CAMERA chip steps to CLASSIC ('+steps.join(' > ')+', chip "'+(lab&&lab.tx)+'")');
+  let steps=[];for(let i=0;i<3;i++){const g=await G();steps.push(g.cam);if(g.cam==='classic')break;await p.evaluate(()=>__pp.n3Cam());await sleep(400)}
+  const g0=await G(),lab={tx:await p.evaluate(()=>'CAMERA: '+(/CAMERA <small>([^<]*)/.exec(__pp.n3MenuRow())||[])[1])};steps.push(g0.cam);
+  ok(g0.cam==='classic'&&lab&&/CAMERA: PIXEL VIEW/.test(lab.tx),T+'CAMERA in MENU steps to CLASSIC ('+steps.join(' > ')+', chip "'+(lab&&lab.tx)+'")');
   ok(await p.evaluate(()=>localStorage.getItem('pixelPigskin.n3Cam'))==='classic',T+'the choice is saved (SETTINGS > NEW: CAMERA shows it too)');
   await sleep(1200);await p.screenshot({path:'/tmp/v562-new-classic-'+w+'.png'});
   const dir=()=>p.evaluate(()=>{const N=__pp.N3,st=N.st;if(!st)return null;const q=st.players.find(x=>x.pos==='QB'&&x.side==='off');const a=N.v.project(q.x,q.y,0),b=N.v.project(q.x+10,q.y,0);return a&&b?{left:b.x<a.x,classicLeft:!!__pp.FLIPG()}:null});
   const d0=await dir();ok(!!d0&&d0.left===d0.classicLeft,T+'CAMERA CLASSIC: your offense goes the way it does in CLASSIC ('+(d0&&d0.left?'right to left':'left to right')+', CLASSIC '+(d0&&d0.classicLeft?'right to left':'left to right')+')');
-  const f0=g0.flip,fl=await at('#n3flip');let fl1=null,fl2=null;if(fl){await tap(fl.x,fl.y);await sleep(600);fl1=(await G()).flip;globalThis.__d1=await dir();await tap(fl.x,fl.y);await sleep(600);fl2=(await G()).flip}
+  const f0=g0.flip,fl=await p.evaluate(()=>/data-n3m="flip"/.test(__pp.n3MenuRow()));let fl1=null,fl2=null;if(fl){await p.evaluate(()=>__pp.n3Flip());await sleep(600);fl1=(await G()).flip;globalThis.__d1=await dir();await p.evaluate(()=>__pp.n3Flip());await sleep(600);fl2=(await G()).flip}
   ok(!!fl&&fl1===!f0&&fl2===f0,T+'FLIP FIELD shows in CLASSIC, a tap flips the field and a tap flips it back');
   {const d1=globalThis.__d1;ok(!!d1&&d0&&d1.left===!d0.left,T+'FLIP FIELD turns CLASSIC round from there')}
   let plays=0,pull=0,tagT=0,held=0,next=0;

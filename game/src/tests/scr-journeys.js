@@ -21,7 +21,7 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
    if(exp){const m=await p.evaluate(exp);ok(m===true,W+' '+name+': '+(m===true?'as expected':m))}};
   await p.evaluate(()=>{const pp=window.__pp;const d=pp.stdDraft('A',undefined,false);pp.stdNew(d,1);pp.HOME&&(pp.HOME.tab='ex');pp.renderHome();pp.show('menu');pp.ttlShow(true)});
   await check('1 HOME over the QUICK setup',()=>{const k=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&/KICK OFF|^MORE/.test(b.textContent.trim())&&!b.closest('#ttl'));return k.length===0?true:'findable behind HOME: '+k.map(b=>b.textContent.trim()).join(',')});
-  await p.evaluate(()=>{const b=document.querySelector('#ttl [data-tt="cont"]');b&&b.click()});await check('2 CONTINUE -> the league');
+  await p.evaluate(()=>{const b=document.querySelector('#ttl [data-tt="lg"]');b&&b.click();const q=document.querySelector('#menu [data-play]');q&&q.click()});await check('2 LEAGUES -> the league');
   await p.evaluate(()=>window.__pp.openBook());await check('3 PLAYBOOK');
   await p.evaluate(()=>window.__pp.pdwPlay(0));await check('4 a play\'s info',()=>!!document.getElementById('dcip')||'no info screen');
   await p.evaluate(()=>window.__pp.openSet());await check('5 SETTINGS from the info screen',()=>!document.getElementById('dcip')?true:'the play info stayed open over SETTINGS');

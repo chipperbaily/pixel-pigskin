@@ -25,7 +25,7 @@ const make=require('./glenv.js'),fs=require('fs');let fails=0,n=0;const ok=(c,m)
   /* 6. defense pick header */
   g.me=7;g.op=0;ok(/up 7-0/.test(pp.dcSit())&&!/up 7 7-0/.test(pp.dcSit()),'6: defense pick header says "up 7-0"');
   /* 6. play style mix */
-  ok(pp.styMix()==='','6: CASUAL as set: no mix line');w.localStorage.setItem('pixelPigskin.kicks','AIM');ok(pp.styMix()==='Now: CASUAL, kicks changed','6: KICKS changed: "'+pp.styMix()+'"');
+  pp.styPick('casual',true);ok(pp.styMix()==='','6: CASUAL as set: no mix line');w.localStorage.setItem('pixelPigskin.kicks','AIM');ok(pp.styMix()==='CUSTOM: CASUAL with your own kicks','6: KICKS changed: "'+pp.styMix()+'"');
   ok(pp.kkAutoNow()===false,'1: KICKS AIM: no automatic kick');
   E.w.close()}
  /* 6. the coach's note: one point (quick throws worked against two-deep, zone held you: no 'deep shots beat zone' beside 'keep using them') */

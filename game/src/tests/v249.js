@@ -115,7 +115,7 @@ const toBanner=(p)=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<4000;i++)
  const t1=await p.evaluate(()=>{const e=document.getElementById('ttl');return{on:e.classList.contains('on'),b:[...e.querySelectorAll('.btn:not([data-ac])')].map(x=>x.textContent),yel:getComputedStyle(e.querySelector('.btn')).backgroundColor}});
  ok(t1.on&&JSON.stringify(t1.b)===JSON.stringify(['CONTINUE','RANKEDPLACEMENT','FRIENDS','DAILY','LEAGUES','PLAYBOOK','HOW TO PLAY','']),'title with a league (v4.58): CONTINUE and the small row ('+t1.b+')');
  ok(t1.yel==='rgb(255, 212, 0)','CONTINUE is the yellow button');
- await p.click('#ttl [data-tt=cont]');await p.waitForTimeout(500);
+ await p.click('#ttl [data-tt=lg]');await p.waitForTimeout(250);await p.click('#menu [data-play]');await p.waitForTimeout(500);
  ok(await p.evaluate(()=>{const g=window.__pp.G();return!!g&&!document.getElementById('ttl').classList.contains('on')&&(g.mode==='presnap'||g.mode==='banner')}),'CONTINUE resumes the saved game');
  /* not after a game: leave to the menu, no title */
  await p.evaluate(()=>window.__pp.openMenu());await p.waitForTimeout(200);
@@ -135,7 +135,7 @@ const toBanner=(p)=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<4000;i++)
  await p.evaluate(`(()=>{const pp=window.__pp;${NEWL}})()`);await p.waitForTimeout(300);
  const st2=await p.ctx.storageState();await p.ctx.close();
  p=await page(b,{title:true,state:st2});
- await p.click('#ttl [data-tt=cont]');await p.waitForTimeout(400);
+ await p.click('#ttl [data-tt=lg]');await p.waitForTimeout(250);await p.click('#menu [data-play]');await p.waitForTimeout(400);
  ok(await p.evaluate(()=>window.__pp.UI.scr==='hub'&&!window.__pp.G()),'CONTINUE with no saved game goes to the league hub');
  await p.ctx.close();
  /* automation does not show the title unless asked (older suites rely on it) */

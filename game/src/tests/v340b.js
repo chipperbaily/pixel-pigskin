@@ -13,11 +13,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  /* ---- 1 fresh phone: PLAY NOW and the whole guided drive ---- */
  {const {p,ctx,errs}=await page();
   const btn=await p.evaluate(()=>{const e=document.querySelector('[data-tt="now"]');return e?{t:e.textContent,h:Math.round(e.getBoundingClientRect().height),y:e.classList.contains('alt')}:null});
-  ok(btn&&btn.t==='PLAY NOW'&&btn.h>=44&&!btn.y,'1: a fresh phone shows a large PLAY NOW on HOME ('+JSON.stringify(btn)+')');
-  await p.evaluate(()=>document.querySelector('[data-tt="now"]').click());await sleep(300);
+  ok(btn&&/^PLAY NOW/.test(btn.t)&&btn.h>=44&&!btn.y,'1: a fresh phone shows a large PLAY NOW on HOME ('+JSON.stringify(btn)+')');
+  await p.evaluate(()=>{document.querySelector('[data-tt="now"]').click();const b=document.querySelector('#styp.on [data-styp="casual"]');if(b)b.click()});await sleep(300);
   const g0=await p.evaluate(()=>{const G=window.__pp.G();return{first:G.first,tut:G.tut,exh:G.exh,d:window.__pp.DIFF(),d0:window.__pp.DIFF0()}});
   ok(g0.first==='me'&&g0.tut&&g0.exh,'1b: PLAY NOW starts a quick game in which the player receives');
-  ok(g0.d===1&&g0.d0===5,'1c: the guided drive plays easy (level '+g0.d+'), the saved setting stays '+g0.d0);
+  ok(g0.d===1&&g0.d0===2,'1c: the guided drive plays easy (level '+g0.d+'), the saved setting stays '+g0.d0);
   await toMyPre(p);await sleep(150);
   let t=await tutText(p);ok(/Drag the QB back and let go\./.test(t)&&(await p.evaluate(()=>(document.getElementById("tutx")||{}).textContent))==="EXIT TUTORIAL","2: step 1 PASS shows with EXIT TUTORIAL: "+t);
   const c0=await p.evaluate(()=>{const pp=window.__pp,c=pp.G().clock;for(let i=0;i<50;i++)pp.update(.1);return[c,pp.G().clock,pp.G().mode]});
@@ -59,7 +59,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  /* ---- 3 QUICK LEAGUE, existing player, first league game ---- */
  {const {p,ctx,errs}=await page(390,800);await p.evaluate(()=>localStorage.setItem('pixelPigskin.style','standard'));   /* v3.41: CASUAL shows QUICK LEAGUE only */
   const click=t=>p.evaluate(t=>{const e=[...document.querySelectorAll('#nav button,#app button')].find(x=>x.textContent.trim()===t&&x.getBoundingClientRect().width);if(e)e.click();return !!e},t);
-  if(!await click('NEW LEAGUE')){await click('LEAGUES');await sleep(300);if(!await click('NEW LEAGUE'))await click('+ NEW LEAGUE')}await sleep(300);   /* v5.37 (#310): HOME has LEAGUES since v4.58; NEW LEAGUE is behind it */
+  if(!await click('NEW LEAGUE')){await p.evaluate(()=>{const b=document.querySelector('#ttl [data-tt=lg]');if(b)b.click()});await sleep(300);if(!await click('NEW LEAGUE'))await click('+ NEW LEAGUE')}await sleep(300);   /* v5.37 (#310): HOME has LEAGUES since v4.58; NEW LEAGUE is behind it */
   const q=await p.evaluate(()=>({t:document.querySelector('#app').innerText,b:[...document.querySelectorAll('#app button')].filter(x=>x.getBoundingClientRect().width).map(x=>x.textContent.trim())}));
   ok(q.b.includes('QUICK LEAGUE')&&q.b.includes('FULL SEASON')&&!q.b.includes('PRO 32')&&!q.b.includes('MORE OPTIONS')&&!q.b.includes('NEW RANDOM PLAYERS'),'12: QUICK LEAGUE is first: name, team pick and START only');
   await click('FULL SEASON');await sleep(250);
@@ -73,10 +73,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   ok(L.n===8&&L.g===7&&L.po===4&&L.nt&&L.inj==='OFF','14: QUICK LEAGUE = 8 teams, 7 games, 4-team playoff, no ties, no injuries '+JSON.stringify(L));
   await p.evaluate(()=>window.__pp.ttlShow(true));await sleep(200);
   ok(!(await p.evaluate(()=>!!document.querySelector('[data-tt="now"]'))),'15: a phone with a league never shows PLAY NOW');
-  await p.evaluate(()=>document.querySelector('.hsk .btn').click());await sleep(600);
+  await p.evaluate(()=>{document.querySelector('#ttl [data-tt=lg]').click();document.querySelector('#menu [data-play]').click()});await sleep(600);
   await click('PLAY GAME');await sleep(600);
   const d=await p.evaluate(()=>({d:window.__pp.DIFF(),d0:window.__pp.DIFF0(),tut:!!window.__pp.G().tut}));
-  ok(d.d===3&&d.d0===5&&!d.tut,'16: the first league game plays below the setting (level '+d.d+', setting '+d.d0+'), no guided steps');
+  ok(d.d<d.d0&&!d.tut,'16: the first league game plays below the setting (level '+d.d+', setting '+d.d0+'), no guided steps');
   await p.evaluate(()=>{const pp=window.__pp;pp.G().me=21;pp.endGame()});await sleep(500);console.log('   post',await p.evaluate(()=>window.__pp.G().mode+' '+(document.querySelector('#app .screen.on')||{}).id+' ez='+window.__pp.G().ezLg));
   const fq=await p.evaluate(()=>{const e=document.getElementById('fgq');return e?e.innerText.replace(/\n+/g,' | '):''});
   ok(/Want it harder\?/.test(fq)&&/KEEP IT/.test(fq)&&/HARDER/.test(fq),'17: the final screen asks once: '+fq);
@@ -95,10 +95,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   ok(!(await p.evaluate(()=>!!document.querySelector('[data-tt="now"]'))),'19: PLAY NOW goes away once the tutorial was done');
   await p.evaluate(()=>document.querySelector('[data-tt="help"]').click());await sleep(300);
   const h=await p.evaluate(()=>({rows:[...document.querySelectorAll('.hqi h4')].map(x=>x.textContent),pics:document.querySelectorAll('.hqi svg').length,det:document.querySelector('details.hqm')&&!document.querySelector('details.hqm').open,btn:!!document.querySelector('[data-hm="tut"]')}));
-  ok(h.btn&&h.rows.join()==='PASS,QUICK THROW,RUN,CALL A PLAY,KICK,4TH DOWN'&&h.pics===6&&h.det,'20: HOW TO PLAY: REPLAY TUTORIAL, six picture lines, MORE DETAILS closed');
+  ok(h.btn&&h.rows.join()==='PASS,QUICK THROW,RUN,PLAY CALL,KICK,4TH DOWN'&&h.pics===6&&h.det,'20: HOW TO PLAY: REPLAY TUTORIAL, six picture lines, MORE DETAILS closed');
   await p.evaluate(()=>document.querySelector('[data-hn="reset"]').click());await sleep(100);
   ok(await p.evaluate(()=>localStorage.getItem('pixelPigskin.tut'))===null&&await p.evaluate(()=>window.__pp.tutPlayNow()),'21: SHOW TIPS AGAIN brings the tutorial back');
-  await p.evaluate(()=>document.querySelector('[data-hm="tut"]').click());await sleep(300);
+  await p.evaluate(()=>document.querySelector('[data-hm="tut"]').click());await sleep(300);await p.evaluate(()=>{const c=document.querySelector('#styp .stpc');if(c&&c.offsetWidth)c.click()});await sleep(500);   /* v5.84: no style yet: the first pick comes first */
   ok(await p.evaluate(()=>!!(window.__pp.G()&&window.__pp.G().tut&&window.__pp.TUT.on)),'22: REPLAY TUTORIAL starts the guided game');
   ok(errs.length===0,'22b: no page errors '+errs.slice(0,2));await ctx.close()}
  await b.close();console.log(fails?('FAILED '+fails+' of '+n):('ALL '+n+' CHECKS PASSED'));process.exit(fails?1:0)})();

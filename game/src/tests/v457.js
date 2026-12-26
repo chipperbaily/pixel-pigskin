@@ -34,14 +34,14 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
    g.querySelector('[data-hsmore="0"]').click();await W(200);o.back=!g.querySelector('.setr');
    pp.styPick('coach');await W(100);const t=document.getElementById('stytoast');o.toast=t?{t:t.textContent,f:getComputedStyle(t).fontFamily}:null;
    pp.openSet();await W(200);pp.hsSetTab('call');await W(200);o.callCoach=[...g.querySelectorAll('.stw')].map(w=>w.dataset.sk);
-   pp.hsSetTab('play');await W(200);o.styI=(g.querySelector('[data-sk="sty"] .stfull')||{}).textContent||'';return o});
-  ok(JSON.stringify(r.rows)===JSON.stringify(['Play style','PIXEL: game speed','Ranked camera','Sound','Music','Theme','Presentation'])&&r.acct&&!r.rail,'3a CASUAL SETTINGS: seven rows (v5.37 #310: + Ranked camera, v5.15; v5.54 #383: GAME SPEED reads PIXEL: GAME SPEED) and the account, no rail: '+r.rows);
+   pp.hsSetTab('play');await W(200);o.styI=[...g.querySelectorAll('[data-sty] b')].map(x=>x.textContent).join();return o});
+  ok(JSON.stringify(r.rows)===JSON.stringify(['Level','Sound','Music'])&&!r.acct&&!r.rail,'3a CASUAL SETTINGS (v5.84): the presets, then engine, level, sound and music, no rail: '+r.rows);
   ok(r.rail2&&r.back,'3b MORE SETTINGS opens the usual categories; FEWER SETTINGS goes back');
   ok(!r.call.includes('ct')&&!r.call.includes('ro'),'3c no CALL SHEET row; read order not in CASUAL: '+r.call);
   ok(r.callCoach.includes('ro')&&!r.callCoach.includes('ct'),'3d COACH has the read-order row, still no CALL SHEET row: '+r.callCoach);
   ok(!/hit-stop|park shots|custom/i.test(r.pres),'3e CASUAL presentation note in plain words: '+r.pres);
   ok(r.toast&&/Atk/.test(r.toast.f)&&/Coach/.test(r.toast.t),'3f the play-style toast is in the regular font: '+JSON.stringify(r.toast));
-  ok(/Casual:.*Standard:.*Coach:/.test(r.styI),'6c the Play style (i) says the three levels');await c.close()}
+  ok(r.styI==='CASUAL,STANDARD,COACH','6c three presets on PLAY');await c.close()}
  /* 4 upgrades on AUTO */
  {const {c,p}=await page({width:390,height:844},'casual');
   const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.styPick('casual',true);const d=pp.stdDraft('T');pp.stdNew(d,3);pp.S().credits=30;pp.autoUpSpend();pp.openCoach();await W(200);const e=document.getElementById('coach');

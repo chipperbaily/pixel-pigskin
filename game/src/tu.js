@@ -37,11 +37,11 @@ function tutMove(m){if(!TUT.on||!G||!G.tut)return;const k=tuKey();
  tutDraw()}
 function tutSkip(){if(!TUT.on)return;TUT.on=false;TUT.soft=false;tuSet(TUT_KEY);try{styEnsure()}catch(e){}tutDraw()}
 function tutEnd(){TUT.on=false;TUT.soft=false;TUT.done=true;tuSet(TUT_KEY);try{styEnsure()}catch(e){}tutDraw()}
-/* v5.78 (#468, owner: "make sure exit tutorial is big obvious button"): EXIT TUTORIAL stands in the bottom corner across from PLAY CALL at every step. One tap: the tutorial is done, and the QUICK PLAY set-up opens
+/* v5.78 (#468, owner: "make sure exit tutorial is big obvious button"): EXIT TUTORIAL stands in the top right corner, under the scoreboard, at every step, the opening show included (v5.83, #513: it moved from corner to corner). One tap: the tutorial is done, and the QUICK PLAY set-up opens
    (or HOW TO PLAY, when it was started there), as LEAVE GAME does (ex.js xpLeave). Shown and hidden by ctl.js like the other game buttons */
 function tutXBtn(){try{const on=!!(TUT.on&&G&&G.tut);let b=document.getElementById('tutx');if(!b){if(!on)return;b=document.createElement('button');b.type='button';b.id='tutx';b.className='bt';b.textContent='EXIT TUTORIAL';
   b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();if(TUT.on)xpLeave()});document.getElementById('app').appendChild(b)}
- ctlWant('tutx',on);const p=document.getElementById('bPlay'),l=!!p&&p.classList.contains('l');if(b.classList.contains('r')!==l){b.classList.toggle('r',l)}}catch(e){}}
+ ctlWant('tutx',on)}catch(e){}}
 /* "if any other kind of game has been played, clear quick game as if tutorial had been finished": any game that is not the tutorial counts, from its kickoff; and once at start-up for a phone that has played before (tutOld) */
 function tutOther(){try{if(!G||G.tut||TUT.on||TUT.og===G)return;TUT.og=G;if(!tutDone())tuSet(TUT_KEY);if(!tuGet(FG_KEY))tuSet(FG_KEY);lsSet(QS_KEY,'1')}catch(e){}}
 function tutOld(){try{const K='pixelPigskin.tutOld';if(localStorage.getItem(K)==='1')return;localStorage.setItem(K,'1');if(tutDone())return;
@@ -71,10 +71,10 @@ const tuWait=()=>!!tuCur();
 function tutDraw(){
  let el=document.getElementById('tut');
  if(!el){el=document.createElement('div');el.id='tut';el.className='tut';(document.getElementById('app')||document.body).appendChild(el);
-  el.addEventListener('click',e=>{const y=e.target.closest&&e.target.closest('[data-tsy]');if(y){e.stopPropagation();styPick(y.dataset.tsy);el.dataset.s='';tutDraw();return}const b=e.target.closest&&e.target.closest('[data-tu]');if(!b)return;e.stopPropagation();const a=b.dataset.tu;
+  el.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tu]');if(!b)return;e.stopPropagation();const a=b.dataset.tu;
    if(a==='skip')tutSkip();else if(a==='fin'){TUT.done=false;tutDraw()}else if(a==='lg'){TUT.done=false;tutDraw();tutLeague()}})}
  let st='',html='';
- if(TUT.done&&G&&G.tut){st='ready';html=`<div class="tuc tur" role="dialog" aria-label="Tutorial done"><b>You're ready.</b><span class="tut-t">How do you want to play?</span><div class="row tusty">${['casual','standard','coach'].map(k=>`<button class="btn xs ${styCur()===k?'sel':'alt'}" data-tsy="${k}" aria-pressed="${styCur()===k}">${k.toUpperCase()}</button>`).join('')}</div><span class="tut-t tusl">${STYLES[styCur()].line}</span><div class="row"><button class="btn alt" data-tu="fin">FINISH THIS GAME</button><button class="btn" data-tu="lg">START A LEAGUE</button></div></div>`}
+ if(TUT.done&&G&&G.tut){st='ready';html=`<div class="tuc tur" role="dialog" aria-label="Tutorial done"><b>You're ready.</b><div class="row"><button class="btn alt" data-tu="fin">FINISH THIS GAME</button><button class="btn" data-tu="lg">START A LEAGUE</button></div></div>`}
  else if(tuWait()){const c=tuCur(),k=c.k,t=c.t;st=k;
   html=`<div class="tuh tuh-${k}" aria-hidden="true"><i></i></div><div class="tuc tus" role="status"><span class="tut-t">${t}</span></div>`}
  else if(TUT.on&&TUT.ring&&performance.now()-TUT.ring<3500&&G&&G.tut){st='ring';html=`<div class="tuc tus" role="status"><span class="tut-t">Green is open, yellow is tight, red is covered.</span></div>`}

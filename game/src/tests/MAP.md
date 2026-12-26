@@ -20,6 +20,7 @@ cg.js: scr-journeys v361 v382 v383 v474 v523
 cl.js: v482bv
 cm.js: v416 v418
 cn.js: inv packcheck pe-new pe-same scens typo v265rk v394 v396 v400 v402 v403 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441 v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v473 v480scr v482bv v483tag v485rush v493roll v494scr v505sug v508 v518endline v539hash v564ctr
+credits.html: hbt mv v438home v453 v454 v457 v458 xht
 crumb.js: v462
 css-game.css: ctl-journeys hbt mv theme-check v438home v453 v454 v457 v458 xht
 css-kit.css: ctl-journeys hbt mv theme-check v438home v453 v454 v457 v458 xht
@@ -34,6 +35,7 @@ df.js: dcsim inv packcheck pe-new pe-same scens typo v241 v256 v262 v265rk v266 
 dfo.js: inv packcheck pe-new pe-same scens typo v265rk v305 v306 v307 v377 v381 v393 v394 v405 v406 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v480scr v482bv v483tag v485rush v493roll v494scr v505sug v508 v518endline v535 v539hash v564ctr
 dl.js: v524 v524dl
 dm.js: inv packcheck pe-new pe-same scens typo v265rk v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v480scr v482bv v483tag v485rush v493roll v494scr v505sug v508 v518endline v539hash v564ctr
+dropin.js: 
 drv.js: drv-check
 ds.js: inv packcheck pe-new pe-same scens typo v265rk v394 v410rob v411tl v412 v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v480scr v482bv v483tag v485rush v493roll v494scr v505sug v508 v518endline v539hash v564ctr
 eng.js: inv packcheck pe-new pe-same qsui-check rplbq-check scens sty-journeys typo v229aim v229dir v231steer v240 v241 v256 v257rpf v265rk v390 v393 v394 v410rob v411 v411tl v412ds v413 v414 v415 v416 v422 v424 v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v480rc v480scr v482bv v483tag v485rush v493roll v494scr v505sug v508 v511 v512ring v518endline v524rp v525 v533 v535 v536 v539gates v539hash v540 v545 v545ctl v546 v548 v549 v564ctr v567 v568
@@ -42,6 +44,7 @@ ex.js: scr-journeys v434 v468 v546 xht
 fd.js: v516fd v520rk v521rt v524dl v524rk v569b
 fdl.js: 
 fo.js: v275 v298
+fr.js: 
 full.js: v345l v382
 fx-listen.js: v443
 gl.js: scr-journeys v286 v357 v361 v465
@@ -73,10 +76,13 @@ mot-ui.js: v449
 mq.js: dbx-check v445
 mus.js: v420 v425
 n3.js: v545 v545ctl v548 v549 v564
+n3f.js: 
 n3k.js: 
 n3l.js: 
+n3s.js: 
 n3t.js: 
 net.js: v423
+od.js: 
 ofx.js: v417 v419 v435 v457 v465 v480rc v482bv
 ol.js: v238 v296 v367 v368 v379 v397 v518ol v523 v525 v526 v536
 op.js: inv packcheck pe-new pe-same scens scr-journeys typo v241 v256 v265rk v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v480scr v482bv v483tag v485rush v493roll v494scr v505sug v508 v518endline v539hash v564ctr
@@ -101,15 +107,19 @@ pdw.js: scr-journeys v417 v435 v447 v482bv v546
 pe.js: inv packcheck pe-new pe-same scens typo v265rk v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v480scr v482bv v483tag v485rush v493roll v494scr v505sug v508 v518endline v539gates v539hash v564ctr
 penew.js: inv packcheck pe-new pe-same scens typo v265rk v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v480scr v482bv v483tag v485rush v493roll v494scr v505sug v508 v518endline v539gates v539hash v545 v545ctl v548 v549 v564 v564ctr v565 v565b v568
 pk.js: 
+pkdef.js: 
 pres.js: v411
 ps.js: figt inv packcheck pe-new pe-same rst-journeys scens typo v238 v239 v240 v265rk v273 v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v480scr v482bv v483d v483tag v485rush v493roll v494scr v505sug v508 v518endline v539hash v564ctr
 pw.js: mv
+qpx.js: 
 qs.js: inv packcheck pe-new pe-same scens typo v265rk v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v480scr v482bv v483tag v485rush v493roll v494scr v505sug v508 v518endline v539hash v564ctr
 qsui.js: 
+qz.js: 
 rcp.js: v412
 rec.js: v257rpf v349 v525 v533 v535
 rel.js: v543
 rk.js: v514rk v515cam v516fd v518ol v520rk v521rt v522 v524 v524rk v525 v566 v567 v569 v569b
+rkall.js: 
 rkb.js: v520rk
 rkc.js: v524rk
 rkl.js: v520rk
@@ -138,6 +148,7 @@ ssn.js: v473
 st.js: inv packcheck pe-new pe-same scens typo v265rk v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v480scr v482bv v483tag v485rush v493roll v494scr v505sug v508 v518endline v539hash v564ctr
 std.js: ctl-journeys lk3 lk4 lk5 offline rst-journeys scr-journeys stdsimple sty-journeys v241 v242 v244 v245 v254 v255 v262 v266 v269 v270 v275 v277 v278 v279 v280 v283 v286 v296 v298 v339 v343 v357 v382 v387 v454 v457 v458 v465 v468 v471 v473 v474 v475 v476 v480ds v480rc v480two v483d v510tm v513po walk
 stk.js: v470
+swq.js: 
 sy.js: sty-journeys v347 v350 v408 v412 v434 v457 v473
 text.js: inv packcheck pe-new pe-same scens typo v265rk v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v480scr v482bv v483tag v485rush v493roll v494scr v505sug v508 v518endline v539hash v564ctr
 tl.js: inv packcheck pe-new pe-same scens typo v265rk v394 v410rob v411tl v412ds v425fix v429ol v429tune v435tight v437side v441fix v442chk v442late v443 v447cu v447sf v455mot v456kneel v458fix v462 v462rb v480scr v482bv v483tag v485rush v493roll v494scr v505sug v508 v518endline v539hash v564ctr
@@ -145,6 +156,7 @@ tn.js: inv packcheck pe-new pe-same scens typo v265rk v313 v394 v396 v400 v405 v
 trn.js: v413 v414 v525 v546 walk
 tu.js: sty-journeys v340b v371 v468
 vr.js: v383 v435
+vsnd.js: 
 wd.js: v475
 wl.js: 
 xh.js: dbx-check drv-check offline perf qsui-check rplbq-check sty-journeys v229aim v229dir v231steer v257rpf v349 v350 v434 v457 v465 v469 v470 v471 v473 v476 v480ds v480rc v510tm v511 v512ring v518ol v524rp v525 v533 v535 v536 v540 v545 walk

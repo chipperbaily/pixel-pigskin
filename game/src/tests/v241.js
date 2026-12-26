@@ -92,7 +92,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  const rm=await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('RM',1);pp.openExh();pp.PERS.ex=3;document.querySelector('#exh [data-ex=go]').click();const G=pp.G(),w=JSON.stringify(G.psty),f=G.first;G.me=7;G.op=0;pp.endGame();return{w,f,ag:document.getElementById('bAgain').textContent}});
  await p.click('#bAgain');await p.waitForTimeout(200);
  const rm2=await p.evaluate(()=>{const G=window.__pp.G();return{psty:JSON.stringify(G.psty),first:G.first}});
- ok(rm.ag==='REMATCH'&&rm2.psty===rm.w&&rm2.first!==rm.f,'REMATCH plays the same personality and flips the kickoff');
+ ok(rm.ag==='PLAY AGAIN'&&rm2.psty===rm.w&&rm2.first!==rm.f,'REMATCH plays the same personality and flips the kickoff');
  /* the classic NEXT GAME card: button, pick, line, game */
  const cl=await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('HUB',2);pp.renderHub();const b=document.querySelector('#hub [data-pers=cl]');return{has:!!b,h:b?b.getBoundingClientRect().height:0,sc:document.querySelectorAll('#hub .scout').length}});
  ok(cl.has&&cl.h>=44&&cl.sc===0,'the classic NEXT GAME card has the PERSONALITY button (44 px) and no line for AUTO');

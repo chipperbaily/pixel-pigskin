@@ -47,6 +47,7 @@ const L=[
  ['penew.js','const dist=type===',2,'SETUP','the wind of a kick: online draws its own (v5.78, #460)'],
  ['penew.js',"s.sub==='punt'&&penPuntOk()",1,'RULE','no pack punt returns online (v5.78, #460)'],
  ['penew.js','const penKoOk=()=>',1,'RULE','no pack kickoffs online (v5.78, #474)'],
+ ['penew.js','function penTricks()',2,'RULE','no trick plays online or in RANKED (v5.82, #512)'],
  ['eng.js','const toLeft=()=>G&&G.to&&!G.ot&&!G.online&&!OL.on',2,'RULE','no timeouts online'],
 ];
 const re=/OL\.on|G\.online/g;

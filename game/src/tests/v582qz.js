@@ -1,0 +1,32 @@
+/* v5.82 (#523, Gameplay) READ THE COVERAGE. Node only, about 1 min. node v582qz.js <built engine.js with qz.js> <pack engine.js>
+   1 every round of steps 1-3: four different choices, the answer among them, the answer = the defense's own family;
+   2 THE THROW IS RIGHT ON FRESH SEEDS: every round's play against its defense on PIXEL at level 5, each receiver thrown to at 1.6 s (150 snaps each, seeds the
+     table didn't use): the round's receiver is the best one (the margin is printed);
+   3 nameIt / pickThrow say right and wrong, with a why line; 4 the best streak is kept. */
+const fs=require('fs');const[,,PHONE,PACK]=process.argv;globalThis.PPNEW=require(require('path').resolve(PACK));
+let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
+const mem={};globalThis.localStorage={getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]},key:()=>null,length:0};
+const SRC=fs.readFileSync(PHONE,'utf8');if(!SRC.includes('const QZ=(()=>{')){console.log('FAIL qz.js is not in this engine');process.exit(1)}
+const S2=SRC.replace('function pickDef(){','function pickDef(){if(root.__fd){const d=DEFD.find(x=>x.id===root.__fd);if(d)return d}').replace('root.PPENGINE={','root.__q={QZ,S:()=>S,G:()=>G,cdSet:i=>cdSet(i)};root.PPENGINE={');
+const g0={};new Function('Math','console','globalThis',S2)(Math,{log(){},warn(){},error(){}},g0);g0.PPENGINE.newGame({eng:null});const QZ=g0.__q.QZ;
+/* 1 */
+const rounds=[];for(const st of[1,2,3]){const n=QZ.round(st,0).of;let good=0;for(let i=0;i<n;i++){const r=QZ.round(st,i);rounds.push(r);const c=r.name.choices;if(c.length===4&&new Set(c).size===4&&c.includes(r.name.answer)&&r.name.answer===QZ.fam(r.def.id))good++}
+ ok(good===n,'1 step '+st+': '+good+' of '+n+' rounds have four choices with the right answer ('+QZ.labels(st).join(', ')+')')}
+/* 2 */
+const T=new Map();for(const r of rounds)if(r.throw)T.set(r.def.id+'|'+r.throw.play,r);let held=0,tot=0,T1=0;const miss=[];
+for(const[k,r]of T){const[df,pl]=k.split('|');const g={__fd:df};let s=(pl.length*131+df.length*17+977)>>>0;const M=Object.create(Math);M.random=()=>{s=(s*48271+3)%2147483647;return s/2147483647};
+ new Function('Math','console','globalThis',S2)(M,{log(){},warn(){},error(){}},g);const E=g.PPENGINE,Q=g.__q;E.newGame({eng:null});Q.S().diff=5;const pi=Q.S().plays.findIndex(p=>p.name===pl);
+ const res=[[],[],[],[],[]];let cur=null,k2=0,n=0,t0=0;E.on('PLAY_END',d=>{if(cur!==null){res[cur].push(d.kind==='int'||d.kind==='pick6'?-45:d.kind==='sack'?-7:+d.gain||0);cur=null}});
+ while(k2<750&&n++<200000){const G=E.G();if(G.mode==='over'){E.newGame({eng:null});Q.S().diff=5;continue}
+  if(G.mode==='presnap'&&G.poss==='me'){if(G.down>=4||G.pat){E.bot(M.random);E.step(.033);continue}Q.cdSet(pi);G.flip=false;const tg=k2%5;E.INP.snap('pass');t0=0;E.step(.033);if(E.G().mode==='live'){cur=tg;k2++}continue}
+  if(G.mode==='live'&&cur!==null&&G.poss==='me'){t0+=.033;if(t0>=1.6&&!G.thrown&&G.recs&&G.recs[cur]){E.INP.throw(G.recs[cur]);G.thrown=1}}
+  if(G.mode!=='live')E.bot(M.random);E.step(.033);if(E.G().mode!=='live')E.G().thrown=0}
+ const av=res.map(a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:-99),b=r.throw.slot,second=Math.max(...av.filter((v,i)=>i!==b));tot++;if(av[b]-second>=1)T1++;
+ if(av[b]>second)held++;else miss.push(pl+' vs '+df+': '+QZ.SLOT[b]+' '+av[b].toFixed(1)+', next '+second.toFixed(1))}
+ok(held===tot,'2 fresh seeds: the round\'s receiver is the best one in '+held+' of '+tot+' plays ('+T1+' by 1 yd a throw or more)'+(miss.length?' (not: '+miss.join('; ')+')':''));
+/* 3 */
+{const r=rounds.find(x=>x.throw);const a=QZ.nameIt(r,r.name.answer),w=QZ.nameIt(r,r.name.choices.find(c=>c!==r.name.answer)),p=QZ.pickThrow(r,r.throw.slot),q=QZ.pickThrow(r,(r.throw.slot+1)%5);
+ ok(a.right&&!w.right&&p.right&&!q.right&&[a,w,p,q].every(x=>x.why.length>20),'3 right and wrong both answered, with a why: "'+w.why+'" / "'+q.why+'"')}
+/* 4 */
+ok(QZ.streak()===0&&QZ.streak(4)===4&&QZ.streak(2)===4&&QZ.streak()===4,'4 the best streak is kept (4, then 2 keeps 4)');
+console.log(bad?bad+' FAILED':'ALL OK');process.exit(bad?1:0);

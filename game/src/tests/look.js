@@ -70,7 +70,7 @@ const SCREENS=[
  ['friends-invite','standard','dark',`pp.ttlShow(true);await W(100);pp.fdPopup({id:'u1_u2',n:'BOB',room:'54321',x:Date.now()+600000})`],
  ['home-invite','standard','dark',`pp.fdCacheSet({iv:[{id:'u1_u2',n:'BOB',room:'54321',x:Date.now()+600000}],rq:0});pp.ttlShow(true)`],
  /* v5.65 (#405): NEW's screens (a touch context, SPRITES: the same men on the same spots every time) */
- ['new-settings','coach','dark',LG+`pp.setSet('engine','new');pp.hmPlay(window.__id);pp.openSet();await W(200);{const b=[...document.querySelectorAll('button')].find(e=>e.offsetParent&&/^MORE SETTINGS|^ALL SETTINGS/i.test(e.textContent.trim()));if(b){b.click();await W(150)}}[...document.querySelectorAll('button,[role=tab]')].find(e=>e.offsetParent&&e.textContent.trim()==='STADIUM').click()`],
+ ['new-settings','coach','dark',LG+`pp.setSet('engine','new');pp.hmPlay(window.__id);pp.openSet();await W(200);{const b=[...document.querySelectorAll('button')].find(e=>e.offsetParent&&/^MORE OPTIONS|^MORE SETTINGS/i.test(e.textContent.trim()));if(b){b.click();await W(150)}}[...document.querySelectorAll('button,[role=tab]')].find(e=>e.offsetParent&&e.textContent.trim()==='STADIUM').click()`],
  ['new-more','coach','dark',`pp.newFranchise('OF',0);pp.HOME.tab='ex';pp.renderHome();await W(250);pp.setSet('engine','new');await W(150);{const m=document.querySelector('[data-xh="more"]');if(m.getAttribute('aria-expanded')!=='true')m.click()}await W(150);{const e=document.querySelector('[data-n3lk]');if(e)e.scrollIntoView({block:'center'})}`],
  ['new-presnap','coach','dark',NEWG],
  ['new-check','coach','dark',NEWG+`document.getElementById('bChk').click()`],
