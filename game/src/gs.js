@@ -54,7 +54,7 @@ function gsAsk(next){
  e.innerHTML=`<h1 class="mh">ABANDON THE SAVED GAME?</h1><div class="sm">${sc(`${hmEsc(gsLine(o))}`)}</div><div class="row"><button class="btn" data-gs="no">NO</button><button class="btn alt" data-gs="yes">YES</button></div>`;
  gsAsk.next=next;scrOvShow('gsq')}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-gs]');if(!b)return;const a=b.dataset.gs,q=$('gsq');
- if(a==='resume')gsResume();
+ if(a==='resume')n3Resume();   /* v5.80 (#439): the pack first */
  else if(a==='no'){scrOvHide('gsq');gsAsk.next=null}
  else if(a==='yes'){scrOvHide('gsq');const f=gsAsk.next;gsAsk.next=null;gsClear();if(f)f()}
  }catch(x){}});

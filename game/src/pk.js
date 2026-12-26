@@ -7,14 +7,16 @@
    Skipped: a kind this file doesn't know, a bad entry, an id listed twice, an id in PK_HIDE (the game's right to hide one). No pack yet or an older pack: no rows, and setup.opts is not there.
    RANKED and online games never send options: the pack's own defaults play. The list of the last pack is kept (pixelPigskin.pkList), so the rows are there before the first kickoff of a session. ---------- */
 const PK_K='pixelPigskin.pk.',PK_LK='pixelPigskin.pkList',PK_HIDE=new Set(),PK_MAX=40,PKO={src:null,list:[]};
+/* v5.80 (#487): a refused row says why in the console, once, so the pack's chat can see it. Ids may have a dot; a choice may have up to 10 */
+const PK_NO=new Set();function pkoNo(o,why){try{const t='pack setting refused: '+String(o&&o.id)+' ('+why+')';if(PK_NO.has(t))return;PK_NO.add(t);console.warn(t)}catch(e){}}
 function pkoCheck(a){const out=[],seen=new Set();if(!Array.isArray(a))return out;
- for(const o of a){try{if(out.length>=PK_MAX||!o||typeof o!=='object'||typeof o.id!=='string'||!/^[A-Za-z][\w-]{0,31}$/.test(o.id)||seen.has(o.id)||PK_HIDE.has(o.id)||typeof o.label!=='string'||!o.label.trim())continue;
+ for(const o of a){try{if(out.length>=PK_MAX||!o||typeof o!=='object'||typeof o.id!=='string'||!/^[A-Za-z][\w.-]{0,31}$/.test(o.id)||seen.has(o.id)||PK_HIDE.has(o.id)||typeof o.label!=='string'||!o.label.trim()){pkoNo(o,'a bad, repeated or hidden id, or no label');continue}
   const e={id:o.id,label:o.label.trim().slice(0,40),help:typeof o.help==='string'?o.help.trim().slice(0,240):'',kind:o.kind,group:typeof o.group==='string'?o.group.trim().slice(0,30):'',scope:/^(arcade|fun)$/.test(o.scope)?o.scope:'stadium',
    where:Array.isArray(o.where)&&o.where.length?o.where.filter(w=>w==='settings'||w==='more'):['settings'],showIf:o.showIf&&typeof o.showIf==='object'&&!Array.isArray(o.showIf)?Object.assign({},o.showIf):null};
-  if(o.kind==='choice'){const c=(Array.isArray(o.choices)?o.choices:[]).map(x=>x&&typeof x==='object'&&!Array.isArray(x)?[x.v,x.t]:Array.isArray(x)?x:[x,x]).map(x=>[String(x[0]),String(x[1]==null?x[0]:x[1]).slice(0,16)]);if(c.length<2||c.length>6||new Set(c.map(x=>x[0])).size!==c.length)continue;e.choices=c;e.def=c.some(x=>x[0]===String(o.def))?String(o.def):c[0][0]}
+  if(o.kind==='choice'){const c=(Array.isArray(o.choices)?o.choices:[]).map(x=>x&&typeof x==='object'&&!Array.isArray(x)?[x.v,x.t]:Array.isArray(x)?x:[x,x]).map(x=>[String(x[0]),String(x[1]==null?x[0]:x[1]).slice(0,16)]);if(c.length<2||c.length>10||new Set(c.map(x=>x[0])).size!==c.length){pkoNo(o,'2 to 10 different choices are needed');continue}e.choices=c;e.def=c.some(x=>x[0]===String(o.def))?String(o.def):c[0][0]}
   else if(o.kind==='switch')e.def=o.def===true;
-  else if(o.kind==='slider'){const lo=+o.min,hi=+o.max;if(!isFinite(lo)||!isFinite(hi)||!(hi>lo)||o.min==null||o.max==null)continue;e.min=lo;e.max=hi;e.step=+o.step>0?+o.step:(hi-lo)/20;e.def=pkoNum(e,o.def==null?lo:+o.def)}
-  else continue;
+  else if(o.kind==='slider'){const lo=+o.min,hi=+o.max;if(!isFinite(lo)||!isFinite(hi)||!(hi>lo)||o.min==null||o.max==null){pkoNo(o,'min and max');continue}e.min=lo;e.max=hi;e.step=+o.step>0?+o.step:(hi-lo)/20;e.def=pkoNum(e,o.def==null?lo:+o.def)}
+  else{pkoNo(o,'an unknown kind');continue}
   if(o.defBy&&typeof o.defBy==='object')e.defBy=Object.assign({},o.defBy);   /* a default by play style: {casual: 'arcade'} */
   seen.add(e.id);out.push(e)}catch(x){}}
  return out}
@@ -44,7 +46,7 @@ function pkoRows(where){try{if(pkoFair())return'';const L=pkoList();let g='';ret
   const c=e.kind==='switch'?[['0','OFF'],['1','ON']].map(([k,t])=>`<button class="btn xs ${v===(k==='1')?'sel':'alt'}" ${at} data-pkv="${k}" aria-pressed="${v===(k==='1')}">${t}</button>`).join('')
    :e.kind==='choice'?e.choices.map(([k,t])=>`<button class="btn xs ${v===k?'sel':'alt'}" ${at} data-pkv="${hmEsc(k)}" aria-pressed="${v===k}">${hmEsc(t)}</button>`).join('')
    :`<span class="pks"><input type="range" ${at} min="${e.min}" max="${e.max}" step="${e.step}" value="${v}" aria-label="${hmEsc(e.label)}"><output>${v}</output></span>`;
-  return h+n3Row('pkw',hmEsc(e.label),c,hmEsc(e.help))}).join('')}catch(e){return''}}
+  return h+n3Row(e.kind==='choice'&&e.choices.length>5?'pkw pkm':'pkw',hmEsc(e.label),c,hmEsc(e.help))}).join('')}catch(e){return''}}
 const pkoRedraw=()=>{try{styRedraw()}catch(x){}try{if(typeof GPZ!=='undefined'&&GPZ.on)pzSetDraw()}catch(x){}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){}};
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('button[data-pko]');if(!b)return;pkoSet(b.dataset.pko,b.dataset.pkv);pkoRedraw()}catch(x){}});
 document.addEventListener('input',e=>{try{const b=e.target;if(!b||!b.matches||!b.matches('input[data-pko]'))return;pkoSet(b.dataset.pko,b.value);const o=b.parentNode.querySelector('output');if(o)o.textContent=b.value}catch(x){}});

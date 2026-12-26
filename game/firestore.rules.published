@@ -901,10 +901,11 @@ service cloud.firestore {
           && (!('st' in m) || fdSmall(m.st, 100000)) && (!('bs' in m) || fdSmall(m.bs, 100000));
     }
     function fdProfOK(d) {
-      return d.keys().hasOnly(['nick', 'r', 'g', 'code', 't', 'tm', 'pk', 'cr', 'dy', 'rs', 'se']) && d.keys().hasAll(['nick', 'r', 'g', 'code', 't'])
+      return d.keys().hasOnly(['nick', 'r', 'g', 'code', 't', 'tm', 'pk', 'cr', 'dy', 'rs', 'se', 'wl', 's0']) && d.keys().hasAll(['nick', 'r', 'g', 'code', 't'])
           && (!('tm' in d) || fdTeamOK(d.tm)) && (!('pk' in d) || (d.pk is int && d.pk >= 0 && d.pk <= 5000))
           && (!('cr' in d) || fdCrOK(d.cr)) && (!('dy' in d) || fdDyOK(d.dy)) && (!('rs' in d) || (d.rs is string && d.rs.matches('^[0-9]{1,6}(,-?[0-9]{1,8}){20}$')))   // v5.67 (#411): ranked career stats, 21 whole numbers in one line (rks.js); one check, a map of 21 went over the 1000-check limit
           && (!('se' in d) || (d.se is string && d.se.matches('^[0-9]{1,3};([0-9]{1,3}:[0-9],?){0,60}$')))   // v5.69 (#430): ranked seasons: the season, then the best rank of each (sea.js)
+          && (!('wl' in d) || d.wl is bool) && (!('s0' in d) || (d.s0 is string && d.s0.matches('^[0-9]{1,3}:[0-9]{1,6}$')))   // v5.77 (#456): "show me on the world board", and "season:my ranked games before it"
           && fdNick(d.nick) && fdCode(d.code) && d.r is int && d.g is int && fdNow(d.t)
           && ((d.g == 0 && d.r == 0) || (d.g >= 1 && d.g <= 100000 && d.r >= 100 && d.r <= 5000));
     }
@@ -920,6 +921,45 @@ service cloud.firestore {
               : (request.resource.data.r - resource.data.r <= 40 && resource.data.r - request.resource.data.r <= 40))));
       allow delete: if googleIn() && request.auth.uid == uid;
       // no list
+    }
+    // ---------- v5.77 (bulletin #456): the WORLD LEADERBOARD, opt-in ----------
+    //   leaderboard/{season}/e/{uid}  THIS SEASON: {n nickname, r rating, g ranked games this season, t}     leaderboardAll/{uid}  ALL TIME: {n, r = the best rating ever, g = all ranked games, t}
+    // Written by the player's own phone, only while his profile says wl: true, and only with what the profile says (nickname, rating or peak, games), from 10 games on. No e-mail, no friend code.
+    // Any signed-in player may read them, at most 100 in one query. The player may always delete his own.
+    // KNOWN LIMIT: results are worked out on the phone and a profile may be written anew, so these checks keep an entry honest to the profile and believable for its games; they can't prove the games were played.
+    function wlProf(uid) { return get(/databases/$(database)/documents/profiles/$(uid)).data; }
+    function wlOK(d, p) {
+      return d.keys().hasOnly(['n', 'r', 'g', 't']) && d.keys().hasAll(['n', 'r', 'g', 't']) && fdNow(d.t)
+          && p.get('wl', false) == true && d.n == p.nick && d.r is int && d.g is int && d.g >= 10 && d.g <= p.g
+          && d.r >= 100 && d.r <= 5000 && d.r <= 260 + 40 * p.g;
+    }
+    function wlStep(d, o) { return d.g >= o.g && (d.r <= o.r || d.r - o.r <= 40 * (d.g - o.g)); }   // up at most 40 a game
+    function wlSea(s, d, p) { return s.matches('^[1-9][0-9]{0,2}$') && p.se.matches(s + ';.*') && p.s0.matches(s + ':.*') && d.g == p.g - int(p.s0.split(':')[1]) && d.r == p.r; }
+    match /leaderboard/{s}/e/{uid} {
+      allow get: if googleIn();
+      allow list: if googleIn() && request.query.limit <= 100;
+      allow create: if googleIn() && request.auth.uid == uid && wlOK(request.resource.data, wlProf(uid)) && wlSea(s, request.resource.data, wlProf(uid));
+      allow update: if googleIn() && request.auth.uid == uid && wlOK(request.resource.data, wlProf(uid)) && wlSea(s, request.resource.data, wlProf(uid)) && wlStep(request.resource.data, resource.data);
+      allow delete: if googleIn() && request.auth.uid == uid;
+    }
+    match /leaderboardAll/{uid} {
+      allow get: if googleIn();
+      allow list: if googleIn() && request.query.limit <= 100;
+      allow create: if googleIn() && request.auth.uid == uid && wlOK(request.resource.data, wlProf(uid)) && request.resource.data.g == wlProf(uid).g && request.resource.data.r == wlProf(uid).pk;
+      allow update: if googleIn() && request.auth.uid == uid && wlOK(request.resource.data, wlProf(uid)) && request.resource.data.g == wlProf(uid).g && request.resource.data.r == wlProf(uid).pk
+        && wlStep(request.resource.data, resource.data);
+      allow delete: if googleIn() && request.auth.uid == uid;
+    }
+    // REPORT NAME: one per reporter and player, {from, to, n = the nickname as it is now, t}. The admin reads and clears them; the sender may find and delete his own (DELETE MY ACCOUNT).
+    match /nameReports/{id} {
+      allow get, list: if reportsAdmin() || (googleIn() && resource.data.from == request.auth.uid);
+      allow create: if googleIn()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'n', 't']) && request.resource.data.keys().hasAll(['from', 'to', 'n', 't'])
+        && request.resource.data.from == request.auth.uid && fdUid(request.resource.data.to) && request.resource.data.to != request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.to && fdNow(request.resource.data.t)
+        && wlProf(request.resource.data.to).get('wl', false) == true && request.resource.data.n == wlProf(request.resource.data.to).nick;
+      allow delete: if reportsAdmin() || (googleIn() && resource.data.from == request.auth.uid);
+      // no update
     }
     match /friendCodes/{code} {
       allow get: if googleIn();

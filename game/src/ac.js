@@ -153,7 +153,7 @@ async function acCreate(L,pick){
  const std=L._std;stdLookBack(std,L);std.nm=L.name||'PIXEL LEAGUE';
  const c=await lnConn();if(!c.google)throw LNC.CloudError('denied','Sign in with Google first.');
  const step=m=>{HOME.svMsg=m;try{if(UI.scr==='menu'&&HOME.tab==='new'&&HOME.saving)renderHome()}catch(e){}};   /* v2.75: the screen says which step it is on */
- const plan=LNC.planOf(std,c.uid,LNC.ENV.lg(),LNC.ENV.now(),2);
+ const plan=LNC.planOf(std,c.uid,LNC.ENV.lg(),LNC.ENV.now(),2);if(L._eng==='new')plan.meta.opts=Object.assign({},plan.meta.opts,{eng:'new'});   /* v5.80 (#439) */
  step('Saving to your account: 1 of 3, making the league...');
  await LNC.createLeague(c.ad,plan);
  const nm=acNm();
@@ -184,7 +184,7 @@ async function acMoveToAccount(){if(!acCanMove(S)||ACC.mv)return;ACC.mv=1;HS.acM
   stdLookBack(S.std,view);S.std.nm=view.name.slice(0,16);
   S.std.teams[S.stm|0].cr=S.credits|0;   /* the save's credits go on my team */
   let bx;try{bx=typeof bxWeeksOf==='function'?bxWeeksOf(S):undefined}catch(e){}
-  const plan=LNC.planPlayed(S.std,c.uid,LNC.ENV.lg(),LNC.ENV.now(),S.stm|0,bx?{bx}:undefined);
+  const plan=LNC.planPlayed(S.std,c.uid,LNC.ENV.lg(),LNC.ENV.now(),S.stm|0,bx?{bx}:undefined);if(lgEngOf(S)==='new')plan.meta.opts=Object.assign({},plan.meta.opts,{eng:'new'});   /* v5.80 (#439): the league's engine goes along */
   await LNC.movePlayed(c.ad,plan,acNm());
   s=await lnEnter(plan.lg,plan.code,S.stm|0,acNm(),c.uid,c.ad);
   for(const k of Object.keys(old))if(!(k in s))s[k]=JSON.parse(JSON.stringify(old[k]));   /* every top-level key the account copy lacks (stats, game log, uniforms, options, ...) */
@@ -204,13 +204,13 @@ async function hmStartCloud(L){
  if(HOME.saving)return;const pick=HOME.pick;HOME.saving=true;HOME.svMsg='Saving to your account...';renderHome();let s=null,err=null;
  try{s=await acCreate(L,pick)}catch(e){err=e}
  HOME.saving=false;HOME.svMsg='';
- if(s){ACC.list=null;ACC.listAt=0;HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();
+ if(s){HOME.eng=null;ACC.list=null;ACC.listAt=0;HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();
   const kept=!!(s.id&&loadSlot(s.id));   /* v2.75: when this phone could not keep its own copy (storage full), the league is still opened from memory instead of the screen staying on SAVING... */
   try{s.lnk.acct=1}catch(x){}   /* v3.55: a league in MY account (not one joined with friends) */
   if(kept)hmPlay(s.id);else{S=s;try{stdAttach(S)}catch(e){}resetSprites();renderHub();try{sqKick()}catch(e){}}
   notice(kept?'Saved to your account. Code '+s.lnk.code:'Saved to your account. Code '+s.lnk.code+'. This phone has no room for a copy. Open it from MY LEAGUES after freeing space.');return s}
  /* never lose a league: the same league, made on this phone only */
- stdNew(L,pick);HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();renderHub();
+ stdNew(L,pick);lgEngNew(L._eng);HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();renderHub();
  notice('Could not save to your account ('+String(lnMsg(err)).slice(0,90)+'). The league is on this phone only.');return null}
 /* ----- MY LEAGUES: the account's leagues ----- */
 const acAccountOn=()=>!!(acEmail()&&acOk());

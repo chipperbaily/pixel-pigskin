@@ -3,7 +3,8 @@
    1.75 game s, pack-1 plays 2.55 real s (measured, #344). Detail: the engine guide. */
 const PEN={label:'NEW',clockK:.61,film:null,p:null,sig:'',cl:false,acts:[],el:0,c0:0,h0:false,kind:'lob',dir:0,fb:0,why:{},nd:0};   /* v5.50 (#367, Build): clockK .7 -> .61: NEW now steps at real time (no GAME SPEED), so a play lasts 2.89 s instead of about 1.75; .61 keeps a NEW play's clock cost at CLASSIC's 1.75 s (pe-new's own even value) */
 const penPack=()=>typeof PPNEW!=='undefined'&&PPNEW&&PPNEW.ver===1?PPNEW:null;
-const penOn=()=>!!(G&&G.eng==='new'&&G.exh&&!G.rk&&!G.dfo&&!G.trn&&!G.online&&!OL.on);
+/* v5.80 (#485): a league game too. Build sets G.eng 'new' on a league game only when the league's engine is STADIUM and the pack is loaded, so old leagues never get here. */
+const penOn=()=>!!(G&&G.eng==='new'&&!G.rk&&!G.dfo&&!G.trn&&!G.online&&!OL.on);
 let PEN_DEFS=null;const penDefs=()=>{const P=penPack();if(!P)return null;if(!PEN_DEFS)try{PEN_DEFS=new Set(P.list().defs)}catch(e){PEN_DEFS=new Set()}return PEN_DEFS};
 const PEN_NO=new Set(['read','wing']);
 function penCallOk(pl){if(!penOn())return true;const k=pl&&pl.run&&pl.run.k;return !(k&&PEN_NO.has(k))}
@@ -194,3 +195,9 @@ function penKoRetEnd(r){G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';engE
  const n=clamp(x,1,99);gsWrite({k:'me',x:n});
  PEN.sbx={a:penKoLine(r,0),b:'YOUR BALL · OWN '+n};PEN.myDrive(n)}   /* one banner: startMyDrive's own YOUR BALL banner carries the kickoff line */
 {const b0=showBanner;showBanner=function(a,b){const x=PEN.sbx;if(x){PEN.sbx=null;if(a==='YOUR BALL'){const r=[].slice.call(arguments);r[0]=x.a;r[1]=x.b;r[2]=Math.max(+r[2]||0,1);return b0.apply(this,r)}}return b0.apply(this,arguments)}}
+
+/* v5.80 (#485) A NEW GAME OR A RESUMED ONE STARTS CLEAN: league games come one after another in one session, so nothing of the last game's last play, kick or drive
+   may carry over (PEN.p would still hold the last play's finished state at the first line-up). PEN.film (SEND LAST PLAY) and the counts (fb, why, nd) stay. */
+function penFresh(){PEN.p=null;PEN.sig='';PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.h0=false;PEN.od=null;PEN.odS=null;PEN.koDue=0;PEN.sbx=null;PEN.kick=null;PEN.hots=null;PEN.last=null}
+{const s0=startGame;startGame=function(){penFresh();return s0.apply(this,arguments)}}
+{const r0=gsResume;gsResume=function(){penFresh();return r0.apply(this,arguments)}}

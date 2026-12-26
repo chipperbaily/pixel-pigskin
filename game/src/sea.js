@@ -88,9 +88,10 @@ function seaR(p){const i=seaIx();return p&&p.g&&i>0&&seaOf(p)<i?seaCut(p.r):p?p.
 function seaCloudSoon(){clearTimeout(SEAD.ct);SEAD.ct=setTimeout(()=>{seaCloud().catch(()=>{SEAD.no=1})},2500)}
 async function seaCloud(){if(SEAD.no||!(typeof acEmail==='function'&&acEmail())||!FD.me)return;const se=seaTxt(rkLoad());if(!se||FD.me.se===se)return;const c=await fdConn();await c.ad.update('profiles/'+c.uid,{se,t:Date.now()});FD.me.se=se}   /* the rules without se refuse it: tried once a session, nothing else is touched */
 {const s0=fdSync;fdSync=async function(c){const p=await s0.apply(this,arguments);try{const q=p&&seaRead(p.se);if(q&&q.rs===seaRs()){const st=rkLoad(),b=st.sb=st.sb||{};let ch=false;for(const n in q.sb)if(!(b[n]>=q.sb[n])){b[n]=q.sb[n];ch=true}if(ch)rkSave()}if(p&&seaIx()>=0)seaCloudSoon()}catch(e){}return p}}
-/* ----- RANKED: the emblem in the big badge's place, the season under the rank ----- */
-{const h0=rkHtml;rkHtml=function(){let s=h0.apply(this,arguments);try{const st=rkLoad(),i=seaIx();if(i<0||st.r==null)return s;const n=Number.isInteger(st.sn)?st.sn:i;if(!seaHas(n,()=>{if(seaArt(n)&&scrOvOn('rk'))rkOpen()}))return s;   /* a game left from the old season: its season until it is settled */
-  s=s.replace(/(<section class="rkc rkhero)("[^>]*>)<svg[\s\S]*?<\/svg>(<div class="rknm">[^<]*<\/div>)/,(m,a,b,c)=>a+' seah'+b+seaImg(n,rkRankIx(st.r))+c+`<div class="seasn">${hmEsc(seaFull(n))}</div>`)}catch(e){}return s}}
+/* ----- RANKED: the season's name under the rank. v5.80 (#495, owner: "use the ranked emblems for the ranked home page, not the season ones"): the big picture is the RANK badge again; the season's emblem is on the title card, at midfield, on the new-season card and in MY RANKED TEAM > FIELD ----- */
+{const h0=rkHtml;rkHtml=function(){let s=h0.apply(this,arguments);try{const st=rkLoad(),i=seaIx();if(i<0||st.r==null)return s;const n=Number.isInteger(st.sn)?st.sn:i;   /* a game left from the old season: its season until it is settled */
+  seaHas(n);   /* its art comes in now, for the title card */
+  s=s.replace(/(<section class="rkc rkhero"[^>]*>[\s\S]*?<div class="rknm">[^<]*<\/div>)/,(m,a)=>a+`<div class="seasn">${hmEsc(seaFull(n))}</div>`)}catch(e){}return s}}
 /* ----- the title card before a ranked kickoff (p2.js): it stands in for the opening strip, the pregame show and the coin toss; it goes on by itself, a tap goes sooner ----- */
 function seaClear(){try{if(SEAD.el)SEAD.el.remove()}catch(e){}SEAD.el=null;SEAD.bn=null}
 function seaCard(wind,go){if(seaIx()<0||!seaHas(G&&G.rk&&G.rk.sn!=null?G.rk.sn:seaIx()))return false;const m=seaMid();if(!m&&!(G&&G.rk&&!G.rk.pl&&seaIx()>=0))return false;

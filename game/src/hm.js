@@ -107,7 +107,7 @@ function hmNew(){
  ${hmOptIn()?hmPoOpts():''}
  `;
  const head=`<div class="nlg">${hmCpBanner()}${hmModeSeg()}${crow('LEAGUE NAME',`<input id="lgn" aria-label="League name" maxlength="16" value="${hmEsc(L?L.name:HOME.nm||'PIXEL LEAGUE')}">`,'nm')}
- ${qk?'<p class="sm nlq">8 teams · 7 games · top 4 make the playoffs.</p>':sizeH+customH}`;
+ ${qk?'<p class="sm nlq">8 teams · 7 games · top 4 make the playoffs.</p>':sizeH+customH}${hmEngRow()}`;
  if(!L)return head+`<div class="abar"><button class="btn" disabled>START LEAGUE</button></div></div>`;
  const T=L.teams,t=T[HOME.pick]||T[0];
  const ovs=T.map((_,i)=>hmTeamOv(L,i)).filter(v=>v!=null).map(Number);   /* v3.72: the rating words come from this league's own teams */
@@ -427,11 +427,11 @@ function hmCopyLeague(id){
   const up=sd.rules&&sd.rules.up&&sd.rules.up.aiPct,a=AIT.find(x=>x[1]===up);HOME.ait=a?a[0]:'NORMAL'}
  else{HOME.pl='CLS';HOME.lk=o.lg.teams.length>40?'COL':'NFL'}
  if(!sh){HOME.rk=false;HOME.cpo=false}
- HOME.cpy={id,name:lgNameOf(o),pl:true};HOME.nm=hmCpName(lgNameOf(o));HOME.drafts={};HOME.ct=null;HOME.ctU=null;HOME.pick=0;
+ HOME.cpy={id,name:lgNameOf(o),pl:true};HOME.eng=lgEngOf(o);HOME.nm=hmCpName(lgNameOf(o));HOME.drafts={};HOME.ct=null;HOME.ctU=null;HOME.pick=0;
  openMenu();HOME.tab='new';
  const L=hmDraft();if(L&&L.teams.length>1)HOME.pick=((o.lg.me|0)+1)%L.teams.length;
  renderHome();return true}
-function hmCpOff(){hmName();HOME.cpy=null;HOME.drafts={};HOME.pick=0;renderHome()}
+function hmCpOff(){hmName();HOME.cpy=null;HOME.eng=null;HOME.drafts={};HOME.pick=0;renderHome()}
 const hmCpBanner=()=>{const c=HOME.cpy;if(!c)return'';if(!hmCtTeams(c.id)){HOME.cpy=null;return''}
  const can=hmCpCan(c),pl=can&&c.pl!==false,tg=(v,l)=>`<button class="btn xs ${pl===v?'on':'alt'}" data-act2="cppl" data-iv="${v?1:0}" aria-pressed="${pl===v}">${l}</button>`;
  return`<div class="card" style="flex:none;width:100%;max-width:34em"><h4>${sc('COPY OF '+hmEsc(String(c.name||'').toUpperCase()))}</h4><div class="sm">${sc('SAME TEAMS (NAMES, COLORS, UNIFORMS), SEASON 1. PICK A DIFFERENT TEAM TO PLAY. CHANGE THE LEAGUE, TEAMS, PLAYOFF OR OPTIONS BELOW. TEAMS BEYOND THE OLD LEAGUE GET NEW NAMES AND NEW PLAYERS.')}</div>`+
@@ -449,8 +449,9 @@ function hmStart(){try{styEnsure()}catch(e){}
  if(L._std&&HOME.pl!=='CLS'&&L._std.rules&&L._std.rules.up){const a=AIT.find(x=>x[0]===HOME.ait);if(a)L._std.rules.up.aiPct=a[1]}   /* v2.94 */
  if(L._std&&HOME.pl!=='CLS'&&(HOME.inj==='LOW'||HOME.inj==='NORMAL'))STD.setInjuries(L._std,HOME.inj);
  if(L._std&&HOME.pl!=='CLS'&&HOME.age===false)STD.setAging(L._std,false);   /* v3.43: AGING OFF (no key = ON) */   /* v2.45: a Standard league starts with the chosen setting */
- if(acWantsCloud(L)){hmStartCloud(L);return}   /* v2.43: SAVE TO MY ACCOUNT: the league is made in the account (lk.js, ac.js). v2.54: personalities and injuries go up with it (lg-cloud 1.1) */
- if(L._std)stdNew(L,HOME.pick);else lgNew(L,HOME.pick);if(L._std&&HOME.kp==='all'&&S&&S.std){S.kp='all';save()}HOME.kp=undefined;   /* v3.45 MANAGE: EVERYONE */if(HOME.qk)hmQuickApply(false);HOME.qk=null;HOME.age=undefined;HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.cpy=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();renderHub();try{save();saveNow();0/* v4.74 (#156): KEEP IT SAFE is asked after the first game (bk.js bkNag), not before it */}catch(e){}}   /* v3.60: offer the cloud copy once */
+ const eng=hmEng();   /* v5.80 (#439) */
+ if(acWantsCloud(L)){Object.defineProperty(L,'_eng',{value:eng,configurable:true});hmStartCloud(L);return}   /* v2.43: SAVE TO MY ACCOUNT: the league is made in the account (lk.js, ac.js). v2.54: personalities and injuries go up with it (lg-cloud 1.1) */
+ if(L._std)stdNew(L,HOME.pick);else lgNew(L,HOME.pick);lgEngNew(eng);if(L._std&&HOME.kp==='all'&&S&&S.std){S.kp='all';save()}HOME.kp=undefined;   /* v3.45 MANAGE: EVERYONE */if(HOME.qk)hmQuickApply(false);HOME.qk=null;HOME.age=undefined;HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.cpy=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();renderHub();try{save();saveNow();0/* v4.74 (#156): KEEP IT SAFE is asked after the first game (bk.js bkNag), not before it */}catch(e){}}   /* v3.60: offer the cloud copy once */
 /* v2.42 RENAME: the league's name, for every league that is not linked (a commissioner names those). A Standard league keeps it in its record (std.nm), a simple league in lg.name, a classic game is named by its team. Same 16 letters as when it was made. */
 function hmRename(id,nm){
  nm=String(nm||'').trim().toUpperCase().slice(0,16);if(!nm)return false;

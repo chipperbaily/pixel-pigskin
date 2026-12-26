@@ -261,6 +261,7 @@ function sqDetail(rec,x){
  const tm={off:sqN(hbOff(),3),def:sqN(r.def,3),qb:sqN(r.qb,3),wr:sqN(r.wr,3),rb:sqN(r.rb,3),ol:sqN(r.ol,3),k:sqN(r.k,3),sh:sqN(upShift(),3)};
  if(ro){tm.qb_arm=sqN(ro.qb.arm,2);tm.qb_acc=sqN(ro.qb.acc,2);(ro.wr||[]).forEach((w,i)=>{tm['wr'+(i+1)+'_spd']=sqN(w.spd,2);tm['wr'+(i+1)+'_cat']=sqN(w.cat,2)});if(ro.te){tm.te_spd=sqN(ro.te.spd,2);tm.te_cat=sqN(ro.te.cat,2)}if(ro.k){tm.k_acc=sqN(ro.k.acc,2);tm.k_rng=sqN(ro.k.rng,2)}}
  const ob=G.ost||{},st=G.st||{},op={off:sqN(o.off,3),def:sqN(o.def,3)},lg={type:S.std?'standard':S.lg?((S.lg.fmt||'NFL')==='COL'?'college':'nfl'):'classic'};
+ if(n3Game())lg.pe='stadium';   /* v5.80 (#439): played on STADIUM (key absent on PIXEL) */
  if(S.std){lg.team_power=sqN(teamPower(),2);lg.opp_shift=sqN(upShift(),3);lg.relief=S.stx&&(S.stx.relief===0||S.stx.relief===1)?S.stx.relief:null;lg.seed=+S.std.rs||0}
  /* v2.27 (dv 2): context and units, all read from what the league already holds. tm.off / tm.def and every rating on a player line are the CURRENT ratings, upgrades included (a credit upgrade raises the player's own rating; no pre-upgrade number is stored, so there is no off_base / def_base). The hand-played game uses these no-edge numbers; ed / eff_off / eff_def are what the engine uses for a SIMULATED game (strength plus edge). */
  const LGo=S.lg&&S.lg.rec?S.lg:null,oi=rec[2],rc=i=>{const q=LGo&&typeof i==='number'&&i>=0?LGo.rec[i]:null;return q?[q.w|0,q.l|0,q.t|0,q.pf|0,q.pa|0]:null};

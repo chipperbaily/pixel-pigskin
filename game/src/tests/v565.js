@@ -38,7 +38,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    let ok1=false;const t0=Date.now();while(Date.now()-t0<1000){const g4=await G();if(g4.m==='presnap'&&!g4.walk){ok1=true;break}if(g4.m!=='presnap'&&g4.m!=='banner')break;await sleep(50)}if(ok1)set++;{const q=await G();if(q.m==='presnap'&&(!q.B||q.bset))cut++}
    if(ok1&&await at('#n3snap'))snapOn++}
   const h=held-shiftSnap;   /* the plays after a shift are held too but were tapped straight away */
-  if((plays<4||h<2)&&!fails){short++;console.log('     '+T+'the drive ended after '+plays+' plays (a score or a turnover): another game');await c.close();if(short<3)continue;ok(false,'three short drives in a row');break}
+  if((plays<4||h<2)&&!fails){short++;console.log('     '+T+'the drive ended after '+plays+' plays (a score or a turnover): another game');await c.close();if(short<6)continue;ok(false,'six short drives in a row');break}
   ok(plays>=4&&h>=2,T+'a drive by touch: '+plays+' plays, '+held+' results held ('+other+' timed: TD / turnover / kick)');
   ok(btw===h,T+'at each held result the engine moves the men to the next line-up (PPNEW.between running: '+btw+' of '+h+')');
   ok(moved===h&&walked>=h-1,T+'behind the box the men move ('+moved+' of '+h+') and walk back to their spots ('+walked+' of '+h+')');

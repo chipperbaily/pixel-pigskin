@@ -15,6 +15,10 @@ function peClock(s){if(!(s>0)||G.pat||G.hold||G.dfo)return;const fl=G.ot?0:G.qLe
 function peHot(){if(!G.ckHot||!G.recs)return null;const i=G.recs.findIndex(r=>r.hot);if(i<0)return null;const r=G.recs[i];return{i,slot:PE_SLOT[plSlot(r)],type:i===3?'flat':r.sitHot?'hitch':'slant'}}
 let PE_CALL=null;   /* v5.60 (#400): set only while penNextSetup builds the next play's setup from the suggested call (penew.js) */
 const pePlain=v=>v==null?null:JSON.parse(JSON.stringify(v));
+/* v5.81 (#492, Gameplay): the level a STADIUM play is played at is the game's own DIFF(), as in PIXEL: the first league game (G.ez, tu.js ezDrop) plays one level lower, or two at 5 and below.
+   A game without G.ez (every exhibition, every other league game) sends S.diff exactly as before. HELP FOR A WEAK TEAM (upShift) needs nothing here: in PIXEL it moves only the
+   opponent's drives (simOpp and lg-drive's tilt), and on STADIUM their drives are those same simulators, so it already applies. */
+const peLevel=()=>{try{return DIFF()}catch(e){return(S&&S.diff)|0}};
 function peSetup(type){
  const l=G.los,o=G.opp||{},q=G.qLen||1,cp=PE_CALL||(G.mode==='presnap'?callPlay():typeof REC_CP!=='undefined'?REC_CP:null)||G.cpt||null,rn=G.rn||null,sp=e=>e?{x:Math.round((e.x-l)*10)/10,y:Math.round(e.y*10)/10}:null;
  const them={name:o.name,id:o.id,off:o.off,def:o.def,ci:o.ci};if(o.ro)them.ro=pePlain(o.ro);
@@ -25,7 +29,7 @@ function peSetup(type){
    spots:{qb:sp(G.qb),ol:(G.ol||[]).map(sp),recs:(G.recs||[]).map((r,i)=>Object.assign(sp(r),{slot:PE_SLOT[plSlot(r)],route:r.route||null}))}},
   def:{id:G.def?G.def.id:null,name:G.def?G.def.name:null,look:G.look?G.look.id:null,slant:G.slant0|0},
   spot:{los:l,down:G.down,togo:G.fd-l,fd:G.fd,pat:!!G.pat,hash:HASH_Y?clamp((+G.bd||0)/HASH_Y,-1,1):0},
-  moment:{clock:G.clock,toQ:G.ot?G.clock:G.clock-q*(Math.ceil(G.clock/q-1e-9)-1),me:G.me,op:G.op,home:G.home,level:(S&&S.diff)|0,ot:!!G.ot,half:!!G.half,seed:h>>>0}}}
+  moment:{clock:G.clock,toQ:G.ot?G.clock:G.clock-q*(Math.ceil(G.clock/q-1e-9)-1),me:G.me,op:G.op,home:G.home,level:G&&G.ez?peLevel():(S&&S.diff)|0,ot:!!G.ot,half:!!G.half,seed:h>>>0}}}
 /* CLASSIC: what gameStep's live branch and the INP actions called before */
 peAdd({id:'classic',
  step:dt=>{if(G.dfo){const d2=dt*gameSpeed();dfoBefore(d2);updateLive(d2);if(G&&G.dfo)dfoAfter(d2)}else{updateLive(dt*gameSpeed());if(OL.on)lkTick(dt)}},

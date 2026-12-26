@@ -26,7 +26,7 @@ async function lnConn(){
   LNK.ad={top:lim((p,f,n)=>s.X.getDocs(s.X.query(s.X.collection(s.db,p),s.X.orderBy(f,'desc'),s.X.limit(n))).then(q=>q.docs.map(d=>({id:d.id,data:d.data()})))),get:lim(a.get),list:lim(a.list),listWhere:lim(a.listWhere),set:lim(a.set),update:lim(a.update),del:lim(a.del),batch:lim(a.batch),transaction:(...x)=>cgT(a.transaction(...x),25000),onSnapshot:a.onSnapshot};LNK.adDb=s.db}
  const u=s.auth.currentUser,g=!!(u&&!u.isAnonymous&&(u.providerData||[]).some(p=>p&&p.providerId==='google.com'));
  return{ad:LNK.ad,uid,email:g&&u.emailVerified&&u.email?String(u.email).toLowerCase():null,google:g}}
-const lnMetaOf=m=>({season:m.season,wk:m.wk,ph:m.ph,ovr:(m.ovr||[]).slice(),hold:!!m.hold,nm:m.nm,u:m.updatedAt||0,cm:typeof m.commish==='string'?m.commish:''});   /* v2.44: cm = the commissioner's id, so the phone knows when the league is its own to advance */
+const lnMetaOf=m=>({season:m.season,wk:m.wk,ph:m.ph,ovr:(m.ovr||[]).slice(),hold:!!m.hold,nm:m.nm,u:m.updatedAt||0,cm:typeof m.commish==='string'?m.commish:'',...(m.opts&&m.opts.eng==='new'?{eng:'new'}:{})});   /* v5.80 (#439): eng = the league's engine */   /* v2.44: cm = the commissioner's id, so the phone knows when the league is its own to advance */
 const lnClock=ms=>{const d=new Date(ms);return isFinite(d)&&ms?cgP2(d.getHours())+':'+cgP2(d.getMinutes()):'NEVER'};
 const lnNG=L=>L.sch.length;
 const lnWkNo=(L,n)=>n.kind==='reg'?n.week:100+n.round;      /* the number in a week document's key: a regular week is its own number, the semifinals 100, the final 101 */

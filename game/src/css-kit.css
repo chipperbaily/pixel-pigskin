@@ -520,7 +520,7 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #rt .rttier{min-width:0}#app #rt .rttier small{white-space:normal;overflow-wrap:anywhere}
 /* v5.22 (#277): a placement's 'placed N' in a neutral colour; the hero badge 110 px sideways; one-line top bar upright; the team name fits 16 capitals */
 #app #rk .rkneu{color:var(--rk-sub)}
-#app #rk .rkhero .rkbdg.rkbig{flex:none}
+#app #rk .rkhero .rkbdg.rkbig{flex:none;overflow:visible}
 @media (orientation:landscape) and (max-height:540px){#app #rk .rkhero .rkbdg.rkbig{width:110px!important;height:110px!important}#app #rk .rkhero{gap:0}#app #rk .rkhero .rksub{font-size:12px!important}}
 #app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktb{white-space:nowrap}
 @media (max-width:480px){#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktop{gap:6px}#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktb{padding:0 9px;font-size:13px!important}#app :is(#rk,#fd,#rt,#dl,#rku,#rkst,#sean) .rktop h1.mh{font-size:14px!important}}
@@ -595,11 +595,8 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 @media (max-width:480px){#app #ttl .hsrow .btn{white-space:nowrap!important;padding-left:8px!important;padding-right:8px!important;font-size:13px!important}}
 /* v5.69 (#430): the season emblem on RANKED, the title card before a ranked kickoff, the new-season card */
 .seaem{display:block;user-select:none;-webkit-user-select:none;pointer-events:none}
-#app #rk .seah{flex-shrink:0}
-#app #rk .seah .seaem{flex:none;width:210px;height:auto;margin:-4px 0 -2px}
 #app #rk .seasn{font-size:12px!important;font-weight:700;letter-spacing:.06em;color:var(--rk-mut);white-space:nowrap}
-@media (orientation:landscape) and (max-height:540px){#app #rk .seah .seaem{width:188px;margin:-6px -10px -4px}}
-@media (min-width:900px) and (min-height:600px){#app #rk .seah .seaem{width:380px}#app #rk .seasn{font-size:16px!important}}
+@media (min-width:900px) and (min-height:600px){#app #rk .seasn{font-size:16px!important}}
 #seac{outline:0;position:absolute;left:0;right:0;top:var(--bh,46px);bottom:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,48px);padding:8px max(14px,var(--pr,0px)) max(8px,var(--pb,0px)) max(14px,var(--pl,0px));box-sizing:border-box;background:var(--c-seab);color:var(--c-sea1);cursor:pointer;touch-action:none;font-family:'Atk',sans-serif}
 #seac *{font-family:'Atk',sans-serif}
 #seac .seaem{flex:0 1 auto;width:min(51%,calc((var(--seh,100vh) - 70px)*1.45),620px);height:auto;min-width:0}

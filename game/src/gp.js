@@ -3,7 +3,7 @@
    behaves exactly like the matching key. Standard mapping: A0 B1 X2 Y3 LB4 RB5 LT6 RT7 View8 Menu9 LS10 D-pad 12-15, left stick axes 0/1. */
 const GP_DZ=.25,GP_RAMP=1.0,GP_AIMX=60,GP_NAV_REP=.28;   /* stick dead zone; seconds of holding A for a full-power kick; sideways kick aim at full stick; menu repeat */
 const GP={prev:[],ready:false,last:false,axY:0,aHold:0,nav:0,idx:0};
-const gpOk=()=>{try{return !!(G&&G.exh&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&!G.tut)}catch(e){return false}};
+const gpOk=()=>{try{return !!(G&&(G.exh||n3Game())&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&!G.tut)}catch(e){return false}};
 function gpKey(k,up){try{dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k,bubbles:true}))}catch(e){}}
 /* the open sheet or screen whose buttons the D-pad walks (null = the field) */
 function gpLayer(){try{{const c=document.getElementById('ckm');if(c&&c.offsetWidth&&G&&G.ckOpen)return c}   /* v5.68 (#412): the open CHECK row */

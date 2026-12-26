@@ -7,7 +7,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-gpu']});const errs=[];
  for(const kind of(process.env.ONLY||'pad,keys').split(',')){const T=kind+': ';const c=await b.newContext({viewport:{width:1180,height:760}});
   await c.addInitScript(()=>{window.__N3HOLDOFF=false;window.__PBPOFF=true;window.__PAD={id:'Xbox 360 Controller (STANDARD GAMEPAD)',index:0,connected:true,mapping:'standard',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};window.__padOn=false;navigator.getGamepads=()=>window.__padOn?[window.__PAD]:[];
-   if(!sessionStorage.getItem('s')){localStorage.clear();sessionStorage.setItem('s','1');for(const[k,v]of[['tut','1'],['fg','1'],['style','coach'],['qs','1'],['n3Look','spr']])localStorage.setItem('pixelPigskin.'+k,v)}});
+   if(!sessionStorage.getItem('s')){localStorage.clear();localStorage.setItem('pixelPigskin.n3Between','WATCH');sessionStorage.setItem('s','1');for(const[k,v]of[['tut','1'],['fg','1'],['style','coach'],['qs','1'],['n3Look','spr']])localStorage.setItem('pixelPigskin.'+k,v)}});
   const p=await c.newPage();p.on('pageerror',e=>errs.push(T+e.message));await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await sleep(600);
   await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome();window.__TH=[];const q=__pp.PE?0:0;});
   await p.click('[data-tt="qp"]');await sleep(300);await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(150);await p.click('[data-xh="go"]');

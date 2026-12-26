@@ -911,6 +911,8 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #app :is(#gset,#pzs) .setw>.setb{flex:0 1 var(--setm);max-width:var(--setm)}#app :is(#gset,#pzs) .setb :is(.stgs,.stc,.stsv){max-width:100%}#app :is(#gset,#pzs) .setb .stsv{text-align:left}
 /* v5.78 (#477): rows the play pack declares */
 .pks{display:flex;align-items:center;gap:8px;min-width:200px}.pks input{flex:1 1 auto;min-width:0;height:44px}.pks output{min-width:2.4em;text-align:right;font-size:14px}.setb .pkg{margin:10px 0 0}
+/* v5.80 (#487): a pack choice with 6 to 10 answers: rows of 4, never one squeezed line */
+.pkm .crow{grid-template-columns:minmax(0,1fr) 44px!important;grid-template-areas:"l i" "c c"!important}.pkm .crow>.cc{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%!important;max-width:none!important}.pkm .crow>.cc>.btn{min-width:0;width:100%}
 @media (orientation:landscape) and (max-height:430px){.fop.fxr{height:min(240px,calc(100vh - 152px))}.fop.fxr:has(~.xhdl){height:min(240px,calc(100vh - 182px))}}   /* v5.78 (#470): the team names' second line was cut off by the button row on a short phone */
 #app :is(#gset,#pzs) .setb .stw .spdn{white-space:normal;text-overflow:clip;overflow:visible}   /* v5.78 (#473): a narrower column: the short line wraps rather than ending in ... */
 .rsd{margin-top:14px;max-width:340px}.rsd .row{flex-wrap:nowrap}.rsd .row .btn{flex:1 1 0}   /* v5.78 (#481) */

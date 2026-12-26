@@ -59,7 +59,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    let g=await G();for(let i=0;i<200&&!(g.m==='presnap'&&g.poss==='me');i++){await theirs();await sleep(200);g=await G()}
    if(g.m==='presnap'&&g.poss==='me'){for(const [k,nm] of [['3d','3D'],['spr','SPRITES']]){
      await tapEl('#bMenu');await sleep(300);await tapEl('[data-pz="set"]');await sleep(500);
-     for(let i=0;i<8&&!(await at('[data-n3lk="'+k+'"]'));i++){await p.evaluate(k=>{const e=document.querySelector('#pzs [data-n3lk="'+k+'"]');if(e)e.scrollIntoView({block:'center'});else{}},k);await sleep(200);if(!(await at('[data-n3lk="'+k+'"]'))){const t=await at('[data-pzt="new"]');if(t)await tap(t.x,t.y);else await p.evaluate(()=>{const e=document.querySelector('[data-pzt="new"]');e&&e.scrollIntoView({block:'center',inline:'center'})})}await sleep(300)}
+     await tapEl('[data-pzt="new"]');await sleep(400);await p.evaluate(k=>{const e=document.querySelector('#pzs [data-n3lk="'+k+'"]');if(e)e.scrollIntoView({block:'center'})},k);await sleep(300);   /* v5.80: LOOK is further down since v5.78's rows: the tab once, then scroll (tapping the tab again went back to the top) */
      const t=await tapEl('[data-n3lk="'+k+'"]');await sleep(300);if(k==='3d')await shot('settings');
      for(let i=0;i<4&&(await p.evaluate(()=>__pp.pzOn()));i++){const q=await at('[data-pz="resume"]')||await at('#bMenu')||await at('[data-pz="back"]');if(q)await tap(q.x,q.y);await sleep(400)}
      let r=null;for(let i=0;i<240;i++){r=await p.evaluate(()=>({look:__pp.N3.look,r:__pp.N3.ready,m:__pp.G()&&__pp.G().mode,on:__pp.pzOn()}));if(r.look===k&&r.r)break;await sleep(250)}

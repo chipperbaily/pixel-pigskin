@@ -8,7 +8,7 @@
    the mouse: click a receiver's tag to throw to him, or drag from anywhere to aim a lob (PULL); a controller: the lab's in-play controls (throw scheme 3: hold a
    receiver's button to lock on, LT + stick adjusts, release throws; the left stick moves and steers; RT = lob). V or the CAMERA button: BEHIND / SIDE.
    Since v5.78 (#442) HIGHLIGHTS, the recorder and play data work in a STADIUM game too, on the pack's films (below; rec.js). */
-const N3={label:'STADIUM',old:'PIXEL',pack:7,files:[['engine.js',505176],['view-data.js',5475613],['view.js',1433149]],dl:'1.9 MB',key:'pixelPigskin.engine',cardKey:'pixelPigskin.n3Card',camKey:'pixelPigskin.n3Cam',
+const N3={label:'STADIUM',old:'PIXEL',pack:31,files:[['engine.js',626212],['view-data.js',3364871],['view.js',1495237],['sprite.js',197886]],dl:'1.9 MB',key:'pixelPigskin.engine',cardKey:'pixelPigskin.n3Card',camKey:'pixelPigskin.n3Cam',
  ok:false,busy:null,err:'',v:null,ready:false,g:null,cv:null,ov:null,inp:null,st:null,evs:[],cam:'behind',keys:new Set(),q:[],ptr:null,aim:null,wgl:null,sz:'',fails:0};
 N3.base=(IS_BETA&&/\/beta\//.test(location.pathname)?'../':'')+'play3d/';N3.dir=N3.base+N3.pack+'/';   /* beta/ reads the root's pack folder (one copy on the site) */N3.cache='pp3d-pack-'+N3.pack;
 const N3_CREDIT='Player model: "American Football Player" by Hikky (Blend Swap), CC-BY 4.0. Motion: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu); Adobe Mixamo. three.js (MIT).';
@@ -32,14 +32,17 @@ const n3Eng=()=>n3Pick()==='new'&&n3PackOk()?'new':null;
 function n3Start(go){if(n3Pick()==='new')n3Load(()=>go());else go()}
 /* the STADIUM settings show when it is the engine, or this game runs on it */
 const n3SetOn=()=>{try{return n3CanOffer()&&(n3Pick()==='new'||n3Game())}catch(e){return false}};
-function n3EngRow(){const v=n3Pick();return n3Row('n3ew','ENGINE',styBtns('data-n3e',v,[['classic',N3.old],['new',N3.label]]),`${N3.old}: the game as you know it. ${N3.label}: the new play engine on a 3D field, in QUICK PLAY for now (a ${n3Dl(n3Look())} download the first time). It starts with your next game.`)}
+function n3EngRow(){const v=n3Pick();return n3Row('n3ew','ENGINE',styBtns('data-n3e',v,[['classic',N3.old],['new',N3.label]]),`${N3.old}: the game as you know it. ${N3.label}: the new play engine on a 3D field, in QUICK PLAY and in new leagues (a ${n3Dl(n3Look())} download the first time). It starts with your next game.`)}
 /* v5.78 (#470, owner: "could there be a select engine option in quick play menu"): the same setting as SETTINGS > PLAY > ENGINE, as a switch on the QUICK PLAY page; the first time it says what STADIUM downloads */
 const n3QpOn=()=>{try{return n3CanOffer()&&!(XH.play==='def'&&devOn())}catch(e){return false}};
 function n3QpSw(){return n3QpOn()?`<div class="seg xhen" role="group" aria-label="Engine">${[['classic',N3.old],['new',N3.label]].map(([v,t])=>`<button type="button" class="${n3Pick()===v?'on':''}" data-n3e="${v}" aria-pressed="${n3Pick()===v}">${t}</button>`).join('')}</div>`:''}
 function n3QpNote(){try{return n3QpOn()&&n3Pick()==='new'&&!n3PackOk()&&!lsGet(N3_CURK)?`<div class="sm exl xhdl">${N3.label} downloads about ${n3Dl(n3Look())} once, at the first kickoff.</div>`:''}catch(e){return''}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3e]');if(!b)return;setSet('engine',b.dataset.n3e);try{styRedraw()}catch(x){}try{if(typeof GPZ!=='undefined'&&GPZ.on)pzSetDraw()}catch(x){}try{if(b.closest('.xhbar'))renderHome()}catch(x){}}catch(x){}});
-const N3_SOON=[[()=>G.tut,null],[()=>G.rk,'RANKED'],[()=>G.online||OL.on,'ONLINE GAMES'],[()=>G.trn||TRN.on,'the TRAINING ROOM'],[()=>G.daily,'!The DAILY CHALLENGE uses '],[()=>G.dfo,'DEFENSE ONLY'],[()=>!G.exh,'LEAGUES']];
-function n3Tell(){try{if(!G||n3Pick()!=='new'||n3Game())return;const m=N3_SOON.find(x=>x[0]());if(!m||!m[1])return;const k='pixelPigskin.n3Told',l=(localStorage.getItem(k)||'').split(','),w=m[1].replace(/^!The |^the | uses $/g,'');if(l.includes(w))return;localStorage.setItem(k,l.concat(w).filter(Boolean).join());
+const N3_SOON=[[()=>G.tut,null],[()=>G.rk,'RANKED'],[()=>G.online||OL.on,'ONLINE GAMES'],[()=>G.trn||TRN.on,'the TRAINING ROOM'],[()=>G.daily,'!The DAILY CHALLENGE uses '],[()=>G.dfo,'DEFENSE ONLY']];
+/* a league game that is not on STADIUM: why, once for each reason (v5.80, #439) */
+function n3TellLg(){const lg=lgEngOf(S)==='new',k='pixelPigskin.n3ToldLg',l=(lsGet(k)||'').split(','),w=lg?'scr':'old';if(!lg&&n3Pick()!=='new'||l.includes(w))return;lsSet(k,l.concat(w).filter(Boolean).join());
+ notice(lg?`This league is on ${N3.label}, which can't run on this screen; this game uses ${N3.old}`:`This league is on ${N3.old}. You can change it between seasons in the league's settings`)}
+function n3Tell(){try{if(!G||n3Game())return;if(!G.exh&&!G.trn&&!G.tut&&!G.online&&!OL.on&&!G.dfo&&!G.rk){n3TellLg();return}if(n3Pick()!=='new')return;const m=N3_SOON.find(x=>x[0]());if(!m||!m[1])return;const k='pixelPigskin.n3Told',l=(localStorage.getItem(k)||'').split(','),w=m[1].replace(/^!The |^the | uses $/g,'');if(l.includes(w))return;localStorage.setItem(k,l.concat(w).filter(Boolean).join());
   notice(m[1][0]==='!'?m[1].slice(1)+N3.old:`${N3.label} is coming to ${m[1]}; this game uses ${N3.old}`)}catch(e){}}
 {const g0=startGame;startGame=function(){const r=g0.apply(this,arguments);setTimeout(n3Tell,0);return r}}
 {const d0=dfoStart;dfoStart=function(){const r=d0.apply(this,arguments);setTimeout(n3Tell,0);return r}}
