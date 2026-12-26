@@ -75,7 +75,7 @@ function styPick(name,quiet){if(!STYLES[name])return;const was=setRaw('style'),s
 /* ----- the settings rows (all ordinary settings) ----- */
 const styBtns=(attr,cur,opts)=>opts.map(([v,t])=>`<button class="btn xs ${cur===v?'sel':'alt'}" ${attr}="${v}" aria-pressed="${cur===v}">${t}</button>`).join('');
 /* v4.73 (#155): when KICKS or UPGRADES differ from the style's own set, the row says so ("Now: CASUAL, kicks changed") */
-function styMix(){try{const c=styCur(),st=STYLES[c]&&STYLES[c].set;if(!st)return'';const ch=[];if(STY_IO.kicks[0]()!==st.kicks)ch.push('kicks');if(STY_IO.up[0]()!==st.up)ch.push('upgrades');
+function styMix(){try{if(!setRaw('style'))return'';   /* v5.81 (#499): no style picked yet: nothing was changed */const c=styCur(),st=STYLES[c]&&STYLES[c].set;if(!st)return'';const ch=[];if(STY_IO.kicks[0]()!==st.kicks)ch.push('kicks');if(STY_IO.up[0]()!==st.up)ch.push('upgrades');
  return ch.length?'Now: '+c.toUpperCase()+', '+ch.join(' and ')+' changed':''}catch(e){return''}}
 function styRow(){const c=styCur(),mx=styMix();return`<div class="stw syw">${crow('PLAY STYLE',styBtns('data-sty',c,[['casual','CASUAL'],['standard','STANDARD'],['coach','COACH']]))}${mx?`<p class="sm symix">${hmEsc(mx)}</p>`:''}<p class="sm spdn syl">${STY_3}</p></div>`}
 /* v4.57 (#135): the Play style (i) says the three layers in three lines */

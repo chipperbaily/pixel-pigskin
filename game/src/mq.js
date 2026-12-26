@@ -5,7 +5,7 @@
      CALLOUT (field): the pop words on the field (JUKE!, INTERCEPTED!, +12). Pixel font 8, rising for 1 s (fx[], drawn by p4.js). Two at once never overlap: a new one takes the
              next row up. None is drawn under a banner.
      COACH   (bottom): a coach line in the game (white on the dark note, 4 s).
-     TIP     (top, under the scoreboard): the one-time CASUAL tips (HOT, robber, rotation, tells): orange pixel font 7, 3 s. The engine still sets G.hotMsg / G.tipTxt
+     TIP     (top, under the scoreboard): the one-time CASUAL tips (HOT, robber, rotation, tells): a line under the scoreboard (#mqtip, v5.81), 5 s. The engine still sets G.hotMsg / G.tipTxt
              (ors.js, rob.js, tl.js); mqTick turns that into a TIP.
      TOAST   (bottom): system notes (saved, synced, offline, errors): yellow on the dark note, 2.8 s. notice() (p1.js) calls moment('TOAST').
    Priority BANNER > CALLOUT > COACH > TIP > TOAST. One at a time per area. A lower one waits (or is dropped once stale) and is never drawn on top of a higher one; a higher
@@ -14,7 +14,7 @@
    Screen-side only (index.html, built after fx-listen.js); engine.js has no moment(), and every caller guards for that. ---------- */
 const MQ_PRI={BANNER:5,CALLOUT:4,COACH:3,TIP:2,TOAST:1};
 const MQ_AREA={BANNER:'top',CALLOUT:'field',COACH:'bottom',TIP:'top',TOAST:'bottom'};
-const MQ_SECS={TIP:3,TOAST:2.8,COACH:4};
+const MQ_SECS={TIP:5,TOAST:2.8,COACH:4};
 const MQ_STALE={TIP:8,TOAST:10,COACH:12};
 const MQ={q:{top:[],bottom:[]},cur:{top:null,bottom:null},seen:[],el:null,tm:0,bnY:-1};
 const mqNow=()=>{try{return performance.now()/1000}catch(e){return Date.now()/1000}};
@@ -45,11 +45,12 @@ function mqPump(){const now=mqNow();
   MQ.q[a].shift();MQ.q[a].sort((x,y)=>y.pri-x.pri||x.t0-y.t0);mqShow(a,n)}
  clearTimeout(MQ.tm);if(MQ.cur.bottom||MQ.q.bottom.length||MQ.q.top.length&&!(typeof GMD!=='undefined'&&GMD))MQ.tm=setTimeout(mqPump,200)}
 /* every frame of a game (p4.js update): the engine's tip line becomes a TIP; the queue moves */
-function mqTick(){try{if(G&&G.hotMsg){const t=G.tipTxt||(typeof HOT_TIP!=='undefined'?HOT_TIP():'');G.hotMsg=0;G.tipTxt=null;if(t)moment('TIP',t)}}catch(e){}mqPump()}
-/* the top-area canvas moment (p4.js draw, where orsDraw drew the tip): the TIP line */
+/* v5.81 (#498): the tip is a line of its own under the scoreboard, on a dark back, in both engines (it was small orange pixel text over the players, and STADIUM's 3D field covered it) */
+function mqTip(){try{const c=MQ.cur.top,on=!!(c&&c.kind==='TIP'&&!HL.rp&&!mqBanner()&&!sheetOpen()&&GMD);let e=document.getElementById('mqtip');if(on&&!e){e=document.createElement('div');e.id='mqtip';e.setAttribute('role','status');document.getElementById('app').appendChild(e)}
+ if(on&&e.textContent!==c.text)e.textContent=c.text;ctlWant('mqtip',on)}catch(e){}}
+function mqTick(){mqTip();try{if(G&&G.hotMsg){const t=G.tipTxt||(typeof HOT_TIP!=='undefined'?HOT_TIP():'');G.hotMsg=0;G.tipTxt=null;if(t)moment('TIP',t)}}catch(e){}mqPump()}
 /* v4.59 (#137): ONE place that says a sheet or dialog is open (the CSS rule in css-game.css is the same list) */
 function sheetOpen(){try{const o=ctlOverlays();return o.includes('sheet')||o.includes('pause')||o.includes('pauseSet')}catch(e){return false}}   /* v4.84 (#196): the same overlay list as the game controls (ctl.js) */
-function mqDraw(){try{const c=MQ.cur.top;if(HL.rp||!c||c.kind!=='TIP'||mqBanner()||sheetOpen())return;txt(c.text.toUpperCase(),W/2,FT+40,7,'#ff8a3d','center')}catch(e){}}
 /* CALLOUT: the field word (was pop's fx.push). A new word takes the next row up when it would cover one still rising (4 rows at most) */
 function mqCallout(m){const o=m.o,f={t:m.text,x:o.x,y:o.y,c:o.c||'#fff',life:1,dy:0};
  try{const X=sx(f.x),Y=sy(f.y)-14,w=f.t.length*6+8;let row=0;

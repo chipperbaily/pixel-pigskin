@@ -11,7 +11,7 @@
   "how.check": "Before the snap, CHECK changes the play at the line: FLIP it to the other side, RUN or HOT, or SWAP TO one of the suggested plays. A check lasts one down.",
   "how.motion": "Before the snap, MOTION{key: (OR PRESS M)} sends your slot a few yards across. If a defender follows him, it is probably man; if the defense shifts, zone. Then CHECK > SWAP to the play that beats it.",
   "how.calldef": "With CALL YOUR DEFENSE on (SETTINGS), you pick the scheme before each of their drives. AUTO is the computer's suggestion; the i on a card says what it stops and what beats it.",
-  "st.snap": "Tap SNAP, or drag back from the QB and let go. It works while the men are still walking up.",
+  "st.snap": "Tap SNAP, or touch the QB: the same finger then aims the throw. SNAP works while the men are still walking up.",
   "st.pull": "**PULL:** press on the QB or the right side and drag away from where the ball should go; let go to throw (short is a bullet, far is a lob).",
   "st.buttons": "**BUTTONS:** tap {buttons} for a bullet, hold it for a lob; the tags show the same letters.",
   "st.tag": "You can also tap a receiver's tag.",

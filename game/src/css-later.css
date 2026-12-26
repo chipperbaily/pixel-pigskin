@@ -916,3 +916,11 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 @media (orientation:landscape) and (max-height:430px){.fop.fxr{height:min(240px,calc(100vh - 152px))}.fop.fxr:has(~.xhdl){height:min(240px,calc(100vh - 182px))}}   /* v5.78 (#470): the team names' second line was cut off by the button row on a short phone */
 #app :is(#gset,#pzs) .setb .stw .spdn{white-space:normal;text-overflow:clip;overflow:visible}   /* v5.78 (#473): a narrower column: the short line wraps rather than ending in ... */
 .rsd{margin-top:14px;max-width:340px}.rsd .row{flex-wrap:nowrap}.rsd .row .btn{flex:1 1 0}   /* v5.78 (#481) */
+
+/* v5.81 (#498): the tip line under the scoreboard */
+#mqtip{position:absolute;z-index:8;left:50%;top:calc(var(--bh) + 8px);transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(62%,520px);padding:6px 12px;border-radius:6px;background:rgba(8,14,28,.92);border:1px solid #ff8a3d;color:#fff;font:600 14px/1.3 'Atk',sans-serif;text-align:center;pointer-events:none}
+/* v5.81 (#497): TRY CAMERAS: its name, the vote strip, the results */
+#n3tc{position:absolute;z-index:7;left:calc(max(var(--fm,0px),var(--pl,0px)) + 10px);top:calc(var(--bh) + 10px);padding:6px 10px;border-radius:6px;background:rgba(8,14,28,.88);color:#ffd400;font:700 13px/1.2 'Atk',sans-serif;pointer-events:none}
+#n3tv{position:absolute;z-index:46;left:50%;bottom:calc(max(var(--pb,0px),0px) + 8px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:8px;background:rgba(8,14,28,.95);border:1px solid #3a4a6e;color:#fff;font:400 14px/1.2 'Atk',sans-serif;white-space:nowrap}
+#n3tv .btn{min-width:48px;min-height:44px;font-size:18px;padding:4px 10px}#n3tv [data-tcv="s"]{font-size:13px}
+.camr .caml{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-top:1px solid var(--c-tbln)}.camr .caml:first-of-type{border-top:0}.camr small{font-size:13px;white-space:nowrap}.camr .camn{color:var(--c-good,#4ee08a)}

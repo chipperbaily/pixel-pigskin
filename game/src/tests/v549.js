@@ -59,7 +59,7 @@ const GAPS={};
   /* 2. the pack loads; the card says how to snap; GOT IT */
   for(let i=0;i<400;i++){const g=await G();if(g&&g.card)break;await sleep(250)}
   const card=await p.evaluate(()=>(document.getElementById('n3card')||{}).textContent||'');
-  ok(/drag back from the QB/i.test(card)&&/BUTTONS/.test(card),T+'the card says how to snap and throw: '+card.slice(0,90));
+  ok(/touch the QB/i.test(card)&&/BUTTONS/.test(card),T+'the card says how to snap and throw: '+card.slice(0,90));
   const cam0=await at('#n3cam');ok(!cam0,T+'the CAMERA button is hidden while the card is up');
   await tapEl('[data-n3c="ok"]');await sleep(300);
   /* 3. one whole drive with the fingers: snaps (drag back), throws (the BUTTONS pad), steering (the left side), kicks by the game's own taps */

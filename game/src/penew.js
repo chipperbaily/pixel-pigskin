@@ -189,7 +189,7 @@ function penKoEnd(r){G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';engEmit
  if(r.td||x<=0){const xp=grn()<oppXp(),pts=xp?7:6;addSc('op',pts);engEmit('THEY_SCORE',{pts,how:'kickoff'});if(G.clock>0)gsWrite({k:'me',x:25});
   showBanner('KICKOFF RETURNED FOR A TOUCHDOWN','THEIR RETURNER WENT ALL THE WAY\n'+(xp?'EXTRA POINT IS GOOD':'EXTRA POINT MISSED'),2.4,()=>{if(G.clock<=0){timeUp();return}PEN.od=null;startMyDrive(25)},'#ff6b6b');return}
  const st=clamp(100-x,1,99);gsWrite({k:'opp',x:st});
- showBanner(penKoLine(r,1),'OPPONENT BALL · OWN '+st,1,()=>PEN.ko0(st))}
+ PEN.sbo=penKoLine(r,1);PEN.ko0(st)}   /* v5.81 (#504): no banner of its own: the line rides in their OPPONENT DRIVE banner */
 function penKoRetEnd(r){G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';engEmit('KICK',{type:'koret'});const x=clamp(Math.round(+r.x||0),0,100);
  if(r.td||x>=100){G.los=99;scoreTD();return}
  const n=clamp(x,1,99);gsWrite({k:'me',x:n});
@@ -201,3 +201,25 @@ function penKoRetEnd(r){G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';engE
 function penFresh(){PEN.p=null;PEN.sig='';PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.h0=false;PEN.od=null;PEN.odS=null;PEN.koDue=0;PEN.sbx=null;PEN.kick=null;PEN.hots=null;PEN.last=null}
 {const s0=startGame;startGame=function(){penFresh();return s0.apply(this,arguments)}}
 {const r0=gsResume;gsResume=function(){penFresh();return r0.apply(this,arguments)}}
+
+/* v5.81 (#498) COACH TIPS ON STADIUM. PIXEL's pre-snap tell tip (tl.js tlTip, once a phone, CASUAL's firstTips) fires when PIXEL draws a WALK-UP: a linebacker or
+   back who creeps up, sometimes as a bluff. STADIUM draws the pack's own line-up, so there is no walk-up and the tip never fired. On STADIUM it now fires at the line-up
+   when the call is a REAL extra-rusher read (G.tl.k 'T' and real: the scheme sends 5+, and the pack plays that scheme), at PIXEL's own odds by level (tl.js tlPick);
+   never on a bluff, since nothing on the field would show one. Its own once-a-phone key, so a player who learned the walk-up in PIXEL still gets STADIUM's read once.
+   Words: TELL_TIP() (the text pack's), as PIXEL ("They're sending extra rushers! A quick throw or a screen works well."). It rides PIXEL's tip line (G.tipTxt + G.hotMsg); where it shows
+   on STADIUM (the tips bar) = Build. PIXEL's other one-time tips (HOT, ROBBER, ROTATION) come from PIXEL's own play and defense, which STADIUM doesn't run. */
+const PEN_TELLKEY='pixelPigskin.telltipS';
+function penTellTip(){try{if(!penOn()||!G||G.poss!=='me'||G.pat)return;const T=G.tl;if(!T||T.k!=='T'||!T.real)return;
+ if(!styShows('firstTips')||lsGet(PEN_TELLKEY)==='1')return;lsSet(PEN_TELLKEY,'1');G.tipTxt=typeof TELL_TIP==='function'?TELL_TIP():TELL_TIP;G.hotMsg=performance.now()}catch(e){}}
+{const t0=tlTip;tlTip=function(){if(penOn())return;return t0.apply(this,arguments)}}   /* STADIUM: no PIXEL walk-up tip (a bluff's would be untrue) */
+{const g0=gameStep;gameStep=function(){const r=g0.apply(this,arguments);try{const m=G&&G.mode;if(m==='presnap'&&PEN.tpm!=='presnap')penTellTip();PEN.tpm=m}catch(e){}return r}}   /* when the line-up is ready to snap: the defense on the field is the one read */
+
+
+/* v5.81 (#504) ONE BANNER FOR EVERY KICKOFF. PC engine timed the opening kick on v5.79 when I receive: COIN TOSS, then the toss's own YOUR BALL (0.9 s), then
+   startMyDrive's YOUR BALL with the kickoff line: one banner too many (1.1 s). Now the toss's YOUR BALL banner starts the kickoff instead, so the one YOUR BALL banner
+   that follows carries "KICKOFF · RETURNED 30 YDS". My own kickoff (after my score, the opening kick and the 2nd half when they receive) showed a 1 s line of its
+   own before their drive; now that line goes at the top of their OPPONENT DRIVE banner, so a kickoff adds no banner anywhere (PIXEL shows none). */
+{const b0=showBanner;showBanner=function(a,b,secs,fn){
+ if(a==='YOUR BALL'&&fn===setPresnap&&G&&!G.pko&&G.first==='me'&&!G.half&&!G.ot&&G.clock===G.qLen*4&&G.me===0&&G.op===0&&G.ost&&G.ost.dr===0&&G.los===25&&penKoOk()){G.pko=1;PEN.od=null;return startMyDrive(25)}
+ const o=PEN.sbo;if(o){PEN.sbo=null;if(a==='OPPONENT DRIVE'){const r=[].slice.call(arguments);r[1]=o+'\n'+(b||'');return b0.apply(this,r)}}
+ return b0.apply(this,arguments)}}

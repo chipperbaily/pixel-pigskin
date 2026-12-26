@@ -4,7 +4,7 @@ const byWho=b=>BYWHO[String(b).toUpperCase()]||b;
 
 /* ---------- play results & drives ---------- */
 const ORD=['1ST','2ND','3RD','4TH'];
-const togo=()=>G.fd>=100?'GOAL':Math.max(1,Math.round(G.fd-G.los));
+const togo=(g=G)=>g.fd>=100?'GOAL':Math.max(1,Math.round(g.fd-g.los));   /* v5.81 (#499): g = the replayed play (hl.js hlBoardG) */
 const spotTxt=x=>x<=50?'OWN '+Math.round(x):'OPP '+Math.round(100-x);
 const qNow=()=>G.ot?5:clamp(Math.ceil((G.qLen*4-G.clock)/G.qLen+.0001),1,4);
 function addSc(s,n){G[s]+=n;const q=qNow()-1;G.qs[s][q]=(G.qs[s][q]||0)+n;rcpScore(s,n)}   /* v3.89: the scoring log of the recap (ai.js) */

@@ -38,7 +38,7 @@ const touch=(p,pts)=>p.evaluate(async pts=>{const cv=document.getElementById('n3
   let r=await setup(p,null);ok(r.go&&r.choice,T+'the QUICK PLAY set-up has CLASSIC / NEW on a touch phone');
   r=await setup(p,'new');await p.evaluate(()=>localStorage.removeItem('pixelPigskin.n3Card'));await kick(p);await p.waitForTimeout(800);
   r=await p.evaluate(()=>({eng:__pp.G().eng,ready:__pp.N3.ready,card:(document.getElementById('n3card')||{}).textContent||'',ld:''}));
-  ok(r.eng==='new'&&r.ready,T+'NEW loads on the phone and the players are ready');ok(/drag back from the QB/i.test(r.card)&&/left side to move/i.test(r.card),T+'the controls card is the touch one (v5.49 words)');
+  ok(r.eng==='new'&&r.ready,T+'NEW loads on the phone and the players are ready');ok(/touch the QB/i.test(r.card)&&/left side to move/i.test(r.card),T+'the controls card is the touch one (v5.49 words)');
   await p.evaluate(()=>{const e=document.getElementById('n3card');if(e)e.remove()});
   const q=await p.evaluate(()=>{try{return{q:__pp.N3.v&&__pp.N3.v.opts?__pp.N3.v.opts.quality:null}}catch(e){return{}}});
   /* a pass: snap, then a tap on the first receiver's tag */

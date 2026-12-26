@@ -1,0 +1,5 @@
+// v5.81 (#499, #498): the tip line under the scoreboard; QUICK PLAY > MORE has one CAMERA row for the engine picked. (By fingers, the result box, the replay header, TRY CAMERAS: tests/v581.js.)
+pp.newFranchise('OF',0);pp.startGame();for(let i=0;i<200&&pp.G().mode!=='presnap';i++){await W(100);const g=pp.G();if(g.bn)g.bn.left=0;try{if(g.mode==='pbp'){pp.pbpSkip();pp.pbpGo()}if(g.mode==='kickoff')pp.kickDeep()}catch(e){}}
+pp.G().tipTxt='A test tip';pp.G().hotMsg=performance.now();let t=null;for(let i=0;i<120&&!t;i++){await W(100);const e=document.getElementById('mqtip');if(e&&!e.hasAttribute('data-ctl-off')&&/A test tip/.test(e.textContent))t=e.getBoundingClientRect()}
+ok(!!t&&t.height>20&&t.top>20&&t.top<120,'the tip is a line under the scoreboard');
+if(pp.n3CanOffer()){pp.setSet('engine','new');pp.openHome();pp.HOME.tab='ex';pp.XH.more=true;pp.renderHome();await W(200);const n=()=>document.querySelectorAll('.n3cw,.bqw').length;const a=n();pp.setSet('engine','classic');pp.renderHome();ok(a===1&&n()===1,'one CAMERA row for each engine '+a+' '+n())}

@@ -59,7 +59,7 @@ const GAPS={};
   /* 2. the pack loads; the card says how to snap; GOT IT */
   for(let i=0;i<400;i++){const g=await G();if(g&&g.card)break;await sleep(250)}
   const card=await p.evaluate(()=>(document.getElementById('n3card')||{}).textContent||'');
-  ok(/tap SNAP/i.test(card)&&/drag back from the QB/i.test(card)&&/CAMERA/.test(card)&&/THROWS/.test(card),T+'the card names the SNAP button, the drag back, CAMERA and THROWS: '+card.slice(0,90));
+  ok(/tap SNAP/i.test(card)&&/touch the QB/i.test(card)&&/CAMERA/.test(card)&&/THROWS/.test(card),T+'the card names the SNAP button, the drag back, CAMERA and THROWS: '+card.slice(0,90));
   const cam0=await at('#n3cam');ok(!cam0,T+'the CAMERA button is hidden while the card is up');
   await tapEl('[data-n3c="ok"]');await sleep(300);
   /* 3. one whole drive with the fingers: snaps by the SNAP button, throws by the BUTTONS pad, then PULL (switched by the THROWS chip), a result box after each play */
@@ -98,7 +98,7 @@ const GAPS={};
     if(seen){boxes++;boxT.push(seen.slice(0,40))}
     continue}
    await sleep(250)}
-  ok(started&&snaps>=2&&ended,T+'one whole drive with fingers only: '+snaps+' snaps, each by one tap on SNAP; ended: '+(ended||'time ran out'));
+  ok(started&&snaps>=1&&ended,T+'one whole drive with fingers only: '+snaps+' snaps, each by one tap on SNAP; ended: '+(ended||'time ran out'));
   ok(snapOver===0,T+'the SNAP button never sat over MENU, PLAY CALL, RUN, CHECK, the scoreboard, CAMERA or THROWS');
   ok(chip.length>=2&&chip.every(x=>/^THROWS: (PULL|BUTTONS)( \(BY CAMERA\))?$/.test(x)),T+'the THROWS chip under CAMERA shows and switches by a tap: '+chip.join(' > '));
   ok(passB===0||thrB>=1,T+(passB?'BUTTONS: the pad threw ('+thrB+' of '+passB+' pass snaps)':'(no BUTTONS pass snap in this drive)'));

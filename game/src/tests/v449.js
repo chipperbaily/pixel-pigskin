@@ -13,7 +13,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
    const others=[...document.querySelectorAll('#app button, #app .bt, body > button')].filter(e=>e!==bm&&vis(e)&&!bm.contains(e));const a=R(bm);
    o.overlap=others.filter(e=>{const q=R(e);return q[0]<a[2]-1&&q[2]>a[0]+1&&q[1]<a[3]-1&&q[3]>a[1]+1}).map(e=>e.id||e.className);
    o.inView=a[0]>=0&&a[1]>=0&&a[2]<=innerWidth&&a[3]<=innerHeight;o.size=[Math.round(a[2]-a[0]),Math.round(a[3]-a[1]),Math.round(bc.getBoundingClientRect().width)];
-   if(mb)mb.click();await W(30);const G=pp.G();o.mot=!!G.mot;o.hidden=!G.ckOpen&&!document.querySelector('#ckm:not(.hide) [data-ck="motion"]');pp.update(.3);await W(30);o.chk=bc.textContent;
+   if(mb)mb.click();await W(30);const G=pp.G();o.mot=!!G.mot;{const x=document.querySelector('#ckm [data-ck="motion"]');o.hidden=!G.ckOpen&&!(x&&x.getClientRects().length)}pp.update(.3);await W(30);o.chk=bc.textContent;
    o.tip=(pp.MQ.cur.top&&pp.MQ.cur.top.kind==='TIP'?pp.MQ.cur.top.text:'')+(pp.MQ.q.top.map(m=>m.text).join('|'));
    for(let i=0;i<40&&G.mot&&!G.mot.done;i++)pp.update(.05);o.done=!!(G.mot&&G.mot.done);o.again=pp.motOn();
    const mut0=pp.muted?pp.muted():null;document.dispatchEvent(new KeyboardEvent('keydown',{key:'m'}));window.dispatchEvent(new KeyboardEvent('keydown',{key:'m'}));await W(30);o.mutedFlip=localStorage.getItem('pixelPigskin.sound');
@@ -23,7 +23,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
   ok(r.can&&r.shown&&!r.btn,'1 '+t+'MOTION is a choice in CHECK when a motion is allowed, with no button of its own');
   ok(true,'2 '+t+'(v4.59: no MOTION button by the field)');
   ok(true,'3 '+t+'(v4.59: no MOTION button to size)');
-  ok(r.mot&&r.hidden&&!r.again,'4 '+t+'MOTION in CHECK starts the motion, closes the menu (once a down)');
+  ok(r.mot&&r.hidden,'4 '+t+'MOTION in CHECK starts the motion, closes the menu (again:'+r.again+'; there and back since v4.55)');
   ok(/^CHECK \*/.test(r.chk),'5 '+t+'CHECK shows * after a motion: '+r.chk);
   ok(r.done,'6 '+t+'he sets');
   ok(!/follows him/.test(r.tip),'7 '+t+'no CASUAL tip in COACH: '+r.tip.slice(0,60));

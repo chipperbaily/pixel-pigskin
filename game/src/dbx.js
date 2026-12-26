@@ -49,7 +49,9 @@ function dbxWord(t){t=String(t||'');let m;if(/^FIRST DOWN/.test(t))return['FIRST
  if(/INCOMPLETE/.test(t))return['INCOMPLETE','inc'];if(/NO GAIN/.test(t))return['NO GAIN','inc'];if((m=t.match(/([+-]\d+)\s*$/)))return[m[1].replace('-','−'),+m[1]<0?'bad':'good'];return[t,'good']}
 {const s0=showBanner;showBanner=function(t,sub,secs,fn,col,tc){const was=DBX.lastHtml,ok=(()=>{try{return styShows('resultSlide')&&fn===continueDrive&&G&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&GMD}catch(e){return false}})();
  const r=s0.apply(this,arguments);if(!ok||!G.bn)return r;G.bn.slide=true;
- try{const[w,k]=dbxWord(t);if(k==='good'||k==='fd'){DBX.good=true;DBX.miss=false}else DBX.miss=true;let e=DBX.res;if(!e){e=DBX.res=document.createElement('div');e.id='dres';(document.getElementById('app')||document.body).appendChild(e)}
+ try{const[w,k]=dbxWord(t);if(k==='good'||k==='fd'){DBX.good=true;DBX.miss=false}else DBX.miss=true;
+  if(n3Game()&&document.getElementById('app').classList.contains('n3on')){DBX.hold=0;return r}   /* v5.81 (#499, owner's yes): STADIUM shows the result once, in its box, and the DOWN BOX has the new down with it */
+  let e=DBX.res;if(!e){e=DBX.res=document.createElement('div');e.id='dres';(document.getElementById('app')||document.body).appendChild(e)}
   const X=dbxScreenX(G.los),Y=dbxScreenY(G.bp&&isFinite(G.bp.y)?G.bp.y:20);e.textContent=w;e.className='on '+k;e.style.transition='none';e.style.left=X+'px';e.style.top=Y+'px';e.style.opacity='1';e.style.transform='translate(-50%,-50%) scale(1)';
   DBX.frozen=was||DBX.frozen;const T0=dbxRM()?600:900,T1=dbxRM()?0:420;DBX.hold=performance.now()+T0+T1;
   setTimeout(()=>{try{const b=DBX.el;if(!b||b.hidden||T1===0){e.className='';return}const r2=b.getBoundingClientRect();e.style.transition='left .42s ease-in, top .42s ease-in, transform .42s ease-in, opacity .42s ease-in';e.style.left=(r2.left+r2.width/2)+'px';e.style.top=(r2.top+r2.height/2)+'px';e.style.transform='translate(-50%,-50%) scale(.35)';e.style.opacity='.15'}catch(x){}},T0);

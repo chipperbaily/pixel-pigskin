@@ -257,6 +257,7 @@ function svuCard(){let a;try{a=saveAudit()}catch(e){return''}
 function openSetIf(){try{if($('gset').classList.contains('on')&&(HS.set==='dev'||HS.set==='acct'))$('gset').innerHTML=hsSetWrap(HS.set,false,'data-setc')}catch(e){}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-setc]');if(b){hsSetTab(b.dataset.setc);try{const s=$('gset');if(s)s.scrollTop=0}catch(x){}}}catch(x){}});
 function openSet(){
+ try{if(!setRaw('style')&&!setRaw('kicks')&&!rdIdx().length)styEnsure()}catch(e){}   /* v5.81 (#499): a fresh phone: CASUAL's own values are set before the page shows them */
  HS.set=setKey(HS.set||'play');if(!hsSetTabs().some(x=>x[0]===HS.set))HS.set='play';
  $('gset').innerHTML=hsSetWrap(HS.set,false,'data-setc');   /* v4.38: the category rail */
  show('gset')}
