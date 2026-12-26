@@ -374,7 +374,7 @@ function drawDesigner(){
  cx.fillStyle='rgba(255,255,255,.25)';for(let x=-10;x<26;x++){cx.fillRect(DX(x),sy(14),1,2);cx.fillRect(DX(x),sy(26),1,2)}
  cx.fillStyle=FPAL.losDiag;cx.fillRect(DX(0)-1,FT,2,FB-FT);txt('LOS',DX(0)+3,FB-5,5,FPAL.losLab);
  cx.fillStyle='#fff';cx.fillRect(0,FT-1,DX(26),2);cx.fillRect(0,FB-1,DX(26),2);
- txt('PLAY DESIGNER',8,22,10,'#ffd400');txt(pl.name,8,42,8,'#fff');
+ txt('PLAY DESIGNER',8,22,10,'#ffd400','left',true);txt(pl.name,8,42,8,'#fff');
     /* v3.56: the two instruction lines are DOM text now (#pdhint, Atk 13 px), not 5-unit canvas text */
  const pv=DS.prev;
  if(pv){pv.t+=dt;if(pv.t>3.6)pv.t=-.7}

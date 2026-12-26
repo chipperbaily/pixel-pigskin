@@ -20,7 +20,7 @@ function dfoStart(auto){
   st:{att:0,comp:0,pyd:0,ryd:0,to:0,ints:0,sacks:0,fdn:0,ptd:0,rtd:0,xp:[0,0],fg:[0,0],tp:[0,0]},qs:{me:[0,0,0,0,0],op:[0,0,0,0,0]},pl:{},ost:{dr:0,pl:0,yd:0,td:0,fg:0,to:0,pt:0},half:false,first:'opp',bp:{x:25,y:20,z:0},ro:0,rs:rngSeed()}; /* v3.93: rs = the game's random stream (eng.js grn) */ /* no G.to: no timeouts */
  try{usgStart()}catch(e){}try{pdaStart()}catch(e){}D.pbk=dfoPbk();D.brain=BRAIN.makeBrain({skill:DFO_SK[DIFF()-1],rng:()=>grn()});D.brain.newGame();
  if(S.lg){const _t=S.lg.teams[S.lg.me];S.uni=lgUni(_t)||defaultUni(_t.col)}else if(!S.uni)S.uni=defaultUni(myC());G.opp.uni=G.opp.uni||defaultUni(G.oc,true);unisSet();
- FLIP=S.flip!==false;show(null);formation();cam.x=camTarget();
+ FLIP=driveL();show(null);formation();cam.x=camTarget();
  showBanner('DEFENSE ONLY (TEST)',(ex.home===false?'AT ':'VS ')+o.name+'\nYOU DEFEND EVERY SNAP · '+DFO_N+' POSSESSIONS',2,dfoNext,'#ffd400',true)}
 function dfoNext(){
  const D=G.dfo;if(G.trn){trnDfoSpot();return dfoUp()}   /* v4.13: TRAINING ROOM (trn.js) */

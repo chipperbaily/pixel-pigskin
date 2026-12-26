@@ -2,12 +2,17 @@
 /* ---------- drawing ---------- */
 const sx=x=>FLIP?W-(x-cam.x)*PPY:(x-cam.x)*PPY,sy=y=>FT+y*UNIT;
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}; /* v2.49: reduced motion: no slides, no confetti */
-function txt(s,x,y,size,col,al){cx.font=size+'px "Press Start 2P",monospace';cx.textAlign=al||'left';cx.fillStyle='#000';cx.fillText(s,x+1,y+1);cx.fillStyle=col||'#fff';cx.fillText(s,x,y)}
+/* v5.89 (#536): TEXT DRAWN ON THE FIELD. The pixel font is for big words (12 and up: titles, scores, !); anything small is the plain font (Atk). Nothing on the game's canvas is under TX_MIN px on the
+   screen: size is raised, whatever the caller asked (the canvas's own scale and cx's are counted). big = true / false says it outright. txw = a line's width in the plain font. window.__TXL (tests) lists each line drawn. */
+const TX_MIN=11,TX_BIG=12,txFont=(z,big)=>big?z+'px "Press Start 2P",monospace':'700 '+z+'px Atk,sans-serif';
+function txw(s,z){try{cx.save();cx.font=txFont(z,false);const w=cx.measureText(s).width;cx.restore();return w}catch(e){return s.length*z*.62}}
+function txFloor(size){try{const c=cx.canvas;if(c!==cv&&c.height!==cv.height)return size;   /* a card's drawing keeps its own size; the field's own layer is as tall as the canvas */const m=cx.getTransform();return Math.max(size,Math.ceil(10*TX_MIN*(typeof TXZ!=='undefined'?TXZ.k:1)/(cssK()*(Math.hypot(m.a,m.b)||1)))/10)}catch(e){return size}}
+function txt(s,x,y,size,col,al,big){if(big===undefined)big=size>=TX_BIG;const z=txFloor(size);y+=(z-size)*.35;if(window.__TXL)try{const m=cx.getTransform();window.__TXL.push([String(s),z*cssK()*Math.hypot(m.a,m.b),!!big])}catch(e){}cx.font=txFont(z,big);cx.textAlign=al||'left';cx.fillStyle='#000';cx.fillText(s,x+1,y+1);cx.fillStyle=col||'#fff';cx.fillText(s,x,y)}
 /* v2.46: readable game text. cssK() = CSS px per drawing row (the canvas is scaled up to the screen; rotated 90 degrees the rows run across); the kick screen is drawn scaled by k, so its units are k times smaller. rsz() is the font size in drawing units that is at least min CSS px tall; rtx() draws such text on a dark half-opaque strip (the pixel font is exactly 1 em wide). */
 function cssK(){try{const r=cv.getBoundingClientRect(),h=ROT?r.width:r.height;return h>0&&cv.height>0?h/cv.height:1}catch(e){return 1}}
 function rsz(base,min,k){return Math.max(base,Math.ceil(min/(cssK()*(k||1))))}
-function rstrip(s,x,y,z,al){const w=s.length*z,x0=al==='center'?x-w/2:al==='right'?x-w:x;cx.fillStyle='rgba(6,10,20,.58)';cx.fillRect(Math.round(x0-3),Math.round(y-z-1),Math.round(w+6),Math.round(z+5))}
-function rtx(s,x,y,base,min,col,al,k){const z=rsz(base,min,k);rstrip(s,x,y,z,al);txt(s,x,y,z,col,al);return z}
+function rstrip(s,x,y,z,al){const w=txw(s,z),x0=al==='center'?x-w/2:al==='right'?x-w:x;cx.fillStyle='rgba(6,10,20,.58)';cx.fillRect(Math.round(x0-3),Math.round(y-z-1),Math.round(w+6),Math.round(z+5))}
+function rtx(s,x,y,base,min,col,al,k){const z=rsz(base,min,k);rstrip(s,x,y,z,al);txt(s,x,y,z,col,al,false);return z}
 /* v2.46: kick drag: full power = 90 CSS px of pull (and 64 CSS px sideways) from wherever the finger went down, on every screen. kickFull() = that pull in kick units; KN() turns a pull in kick units into the old scale (140 = full) that kickFire() and the aim math still use. */
 function kickFull(){const k=cv.height/310;return 90/(cssK()*k)}
 function KN(){return 140/kickFull()}

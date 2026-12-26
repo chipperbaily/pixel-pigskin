@@ -97,7 +97,7 @@ function drawField(){
  if(flMidGet()===3){const mx=Math.round(sx(50)),my=Math.round(sy(20));if(mx>-60&&mx<W+60){cx.save();cx.translate(mx,my);cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=3;cx.beginPath();cx.arc(0,0,34,0,6.283);cx.stroke();
    cx.fillStyle='rgba(255,255,255,.32)';cx.beginPath();for(let i=0;i<10;i++){const r=i%2?7:17,t=-Math.PI/2+i*Math.PI/5;cx.lineTo(Math.cos(t)*r,Math.sin(t)*r)}cx.closePath();cx.fill();cx.restore()}}
  /* team names in the end zones, bigger */
- for(const[x,n,c]of[[-5,homeN(),homeC().c],[105,homeN(),homeC().c]]){   /* v5.08 (#226): both end zones carry the home team's name */cx.save();cx.translate(sx(x),sy(20));cx.rotate(-Math.PI/2);txt(n,0,6,Math.max(8,Math.min(14,Math.floor((FB-FT-24)/Math.max(1,String(n).length)))),c,'center');cx.restore()}   /* v4.40 (#98 4): a long team name shrinks to fit its end zone */
+ for(const[x,n,c]of[[-5,homeN(),homeC().c],[105,homeN(),homeC().c]]){   /* v5.08 (#226): both end zones carry the home team's name */cx.save();cx.translate(sx(x),sy(20));cx.rotate(-Math.PI/2);txt(n,0,6,Math.max(8,Math.min(14,Math.floor((FB-FT-24)/Math.max(1,String(n).length)))),c,'center',true);cx.restore()}   /* v4.40 (#98 4): a long team name shrinks to fit its end zone */
  /* goal posts and pylons */
  flPosts();
  for(const px of[0,100])for(const py of[FT,FB]){const a=Math.round(sx(px));cx.fillStyle='#ff7a1a';cx.fillRect(a-3,py-3,6,6);cx.fillStyle='#ffd0a0';cx.fillRect(a-3,py-3,6,2)}
@@ -137,7 +137,7 @@ function drawP(e,col,dark,opt){
   let src=null;if(e.hit>0){src=hitTint(b);if(ANIM_DT>0)e.hit--} /* v2.40: the white flash */
   PPSPR.player(FX,X,Y-oy,R,{b,ang,ox,jump,alpha:e.stun>0?.55:null,src})}   /* v5.59 (#393): shadow + figure drawn by sprites.js */
  if(opt&&opt.ring&&!down){cx.strokeStyle=opt.ring;cx.lineWidth=1.5;cx.strokeRect(x-10,y-26,21,29)} /* v2.18: the ring and the number sit on the top layer, a little larger for the 115% figures */
- if(opt&&opt.n&&!down){const z=rsz(7,10);rstrip(''+opt.n,x,y-28,z,'center');txt(''+opt.n,x,y-28,z,opt.nc||'#fff','center')}}
+ if(opt&&opt.n&&!down){const z=rsz(7,10);rstrip(''+opt.n,x,y-28,z,'center');txt(''+opt.n,x,y-28,z,opt.nc||'#fff','center',false)}}
 /* v2.18: the ball is drawn smooth on the figure layer (over the players), in game units */
 function drawBall(b){
  const x=sx(b.x),y=sy(b.y);
@@ -279,14 +279,14 @@ function drawOverlay(){
  if(typeof orsDraw==='function')orsDraw();if(typeof motPath==='function')motPath();   /* v4.49: the motion man's dotted path (mot-ui.js) */   /* v4.45: the TIP line (mq.js) */   /* v4.09: the one-time HOT tip */   /* v4.04: CASUAL: the read order over the receivers, fading after a second */
  if(h&&typeof bqOn==='function'&&bqOn()&&Array.isArray(h))h=h.map(t=>String(t).replace('Drag the QB back to pass','Drag down from the QB to throw').replace('Drag QB = pass','Drag down from QB = throw').replace('Tap the RB to run.','Tap the RB, swipe left/right to steer.').replace('Tap RB = run.','Tap RB, swipe to steer.'));   /* v5.00 (#207): BEHIND QB: the tips name this view's directions */
  if(TUT.on&&tuWait()||QPX.quizOn())h='';   /* v3.40: a guided step shows its own line in the tip's place */
- if(h&&!G.lv){const A=GMD?hintArea():{c:W/2,w:W},z=rsz(7,11);let t=h[0];if(t.length*z>A.w)t=h[1]; /* v2.46: at least 11 CSS px tall on a dark strip; when the room is narrow the SHORTER words are used, not a smaller size */
-  hnText(t,t.length*z>A.w?Math.max(6,Math.floor(A.w/t.length)):z,'#fff',hs,ys.map(y=>[A.c,y,'center']))}
+ if(h&&!G.lv){const A=GMD?hintArea():{c:W/2,w:W},z=rsz(7,11);let t=h[0];if(txw(t,z)>A.w)t=h[1]; /* v2.46: at least 11 CSS px tall on a dark strip; when the room is narrow the SHORTER words are used, not a smaller size */
+  hnText(t,txw(t,z)>A.w?Math.max(6,Math.floor(z*A.w/txw(t,z))):z,'#fff',hs,ys.map(y=>[A.c,y,'center']))}
  /* v2.56: THEY NOTICE HOW YOU PLAY: one line when the lean is strong (df.js memLean). Drawn after the how-to tip (the tip keeps its line, the hint takes the other free one), at full strength; gone at the snap; never online */
  try{if(typeof dbxZone==='function')dbxZone()}catch(e){}   /* v4.91 (#206 A): RED ZONE end-zone pulse (CASUAL) */
  hsStrip();   /* v4.40 (bulletin #97): THEY'RE EXPECTING and THEIR LAST CALL are DOM lines in their own strip under the scoreboard (hsStrip), no longer drawn on the field */
  try{MQ.bnY=-1}catch(e){}   /* v4.45: where a banner ends (mq.js mqCovered); -1 = it covers the field */
  bnBox();   /* v5.70 (#413): a play's result: the one box for both engines (p4-bnr.js) */
  if(G.mode==='banner'&&G.bn&&G.bn.tc&&!(G.bn.pre>0)){const b=G.bn,z1=rsz(8,11),z0=Math.min(rsz(12,15),Math.floor((W-16)/Math.max(1,b.t.length))),bh=z0+z1+16,y0=FT+4,off=RM()?0:-Math.round((1-Math.min(1,b.a/.15))*(bh+y0)); /* v2.49: a title card is a short band in the top third of the field (never over the line of scrimmage), its second line at least 11 CSS px, and it slides in from the top in about 150 ms (none with reduced motion) */
-  cx.fillStyle='rgba(6,10,20,.82)';cx.fillRect(0,y0+off,W,bh);try{MQ.bnY=y0+off+bh+10}catch(e){}txt(b.t,W/2,y0+off+z0+6,z0,b.col||'#fff','center');if(b.sub)txt(String(b.sub).split('\n')[0],W/2,y0+off+z0+z1+11,z1,'#b8c4dc','center')}
+  cx.fillStyle='rgba(6,10,20,.82)';cx.fillRect(0,y0+off,W,bh);try{MQ.bnY=y0+off+bh+10}catch(e){}txt(b.t,W/2,y0+off+z0+6,z0,b.col||'#fff','center');if(b.sub)txt(String(b.sub).split('\n')[0],W/2,y0+off+z0+z1+11,z1,'#b8c4dc','center',false)}
  for(const f of fx){const fy=sy(f.y)-f.life*14+(f.dy||0);if(typeof mqCovered==='function'&&mqCovered(fy))continue;txt(f.t,sx(f.x),fy,8,f.c,'center')}   /* v4.45: CALLOUTs keep their row and are never drawn under a banner (mq.js) */
  if(G.dfo)dfoDraw()}

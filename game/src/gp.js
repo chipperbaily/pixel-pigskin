@@ -44,7 +44,8 @@ function gpFrame(){try{if(!gpOk()){GP.prev=[];return}const pad=gpPad();if(!pad)r
   else if(typeof n3PadMine==='function'&&n3PadMine()){GP.axY=0;return}
   else if(d!==GP.axY){if(d)gpKey(d<0?'ArrowUp':'ArrowDown');else gpKey('ArrowUp',true)}
   GP.axY=L?0:d}catch(e){}}
-(function gpLoop(){try{gpFrame();if(typeof n3PadPre==='function'&&n3Game()&&N3.v)n3PadPre()}catch(e){}requestAnimationFrame(gpLoop)})();
+function gpLoop(){try{gpFrame();if(typeof n3PadPre==='function'&&n3Game()&&N3.v)n3PadPre()}catch(e){}requestAnimationFrame(gpLoop)}
+requestAnimationFrame(gpLoop);   /* v5.89 (#557): not while the page is still loading, so the files after this one can hide their own names */
 /* a touch or a key gives the receivers their numbers back */
 try{addEventListener('pointerdown',()=>{GP.last=false},true);addEventListener('keydown',e=>{if(e.isTrusted)GP.last=false},true)}catch(e){}
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{GP,gpLayer,gpFrame,gpLabel,gpOk,gpCtrl:()=>ctrl})}catch(e){}});

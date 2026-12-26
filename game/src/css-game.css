@@ -64,7 +64,7 @@
 #app #olsb .olsbb.on{display:flex}
 #app #olsb .olsbb button{display:none;pointer-events:auto;min-width:44px;min-height:max(44px,var(--tp,44px));padding:0 14px;border:3px solid #fff;background:#ffd400;color:#10142a;font:700 14px 'Atk',sans-serif;letter-spacing:0;cursor:pointer}
 #app #olsb .olsbb button.on{display:block}
-#app #olsb #lkbtn{font:10px 'Press Start 2P',monospace}
+#app #olsb #lkbtn{font:700 12px 'Atk',sans-serif}
 #app #olsb #olsbl.big{min-height:max(52px,var(--tp,44px));min-width:180px;font-size:16px}
 #bPlay.l{left:calc(var(--pl) + 8px)}
 #bChk{position:absolute;bottom:calc(var(--pb) + 14px + 54px*var(--kb));width:calc(110px*var(--kb));height:calc(40px*var(--kb));min-height:0;padding:0;font-size:calc(15px*var(--kb));font-family:'Atk',sans-serif;font-weight:700;z-index:6}#bChk.l{left:calc(var(--pl) + 8px)}#bChk.r{right:calc(var(--pr) + 8px)}
@@ -103,20 +103,20 @@
 #pbp.on{display:flex}
 @media (min-width:800px) and (min-height:700px){#pbp{padding-top:calc(var(--pt) + 104px)}}   /* v3.80: on a tablet the MENU button has its own band above THEIR DRIVE (it sat over the score chips) */#pbp.big{--rh:44px;--bw:160px;--bn:52px}
 #pbp *{box-sizing:border-box;letter-spacing:0}
-#pbp .ph{flex:none;height:var(--bn);display:flex;align-items:center;gap:16px;font:12px 'Press Start 2P',monospace}
+#pbp .ph{flex:none;height:var(--bn);display:flex;align-items:center;gap:16px;font:700 13px 'Atk',sans-serif}
 #pbp .ph{padding-left:76px}   /* v4.53 (#126 3): the score starts right of MENU (a long drive pushes this row up beside it) */
-#pbp .tm{display:flex;align-items:center;gap:6px;font:12px 'Press Start 2P',monospace}#pbp .tm i{display:block;width:14px;height:14px;border:2px solid #fff;flex:none}#pbp .tm b,#pbp .tm em{font:12px 'Press Start 2P',monospace;font-style:normal;font-weight:400}#pbp .tm em.us{color:#ffd400}
-#pbp .ptt{flex:1;text-align:center;font:12px 'Press Start 2P',monospace;color:#eef2ff}
-#pbp .pbtn{flex:none;width:var(--bw);height:var(--bn);min-width:0;min-height:0;padding:0;background:#ffd400;color:#10131f;border:3px solid #fff;font:12px 'Press Start 2P',monospace;cursor:pointer}#pbp .pbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#pbp .tm{display:flex;align-items:center;gap:6px;font:700 13px 'Atk',sans-serif}#pbp .tm i{display:block;width:14px;height:14px;border:2px solid #fff;flex:none}#pbp .tm b,#pbp .tm em{font:700 13px 'Atk',sans-serif;font-style:normal;font-weight:400}#pbp .tm em.us{color:#ffd400}
+#pbp .ptt{flex:1;text-align:center;font:700 13px 'Atk',sans-serif;color:#eef2ff}
+#pbp .pbtn{flex:none;width:var(--bw);height:var(--bn);min-width:0;min-height:0;padding:0;background:#ffd400;color:#10131f;border:3px solid #fff;font:700 13px 'Atk',sans-serif;cursor:pointer}#pbp .pbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #pbp .pls{flex:none;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;overflow:hidden}
 #pbp .pr{flex:none;height:var(--rh);display:flex;align-items:center;gap:12px;padding:0 8px;background:#18213a;font-size:15.6px;line-height:1;white-space:nowrap;overflow:hidden}
 #pbp .pr.new{background:#33437a;font-weight:700}
-#pbp .pr .dn{flex:none;width:64px;font:10px 'Press Start 2P',monospace;color:#a9b9e6}#pbp .pr .sp{flex:none;width:72px;color:#a9b9e6}#pbp .pr .ds{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-#pbp .tg{flex:none;font:10px 'Press Start 2P',monospace;padding:4px 6px;font-weight:400}
+#pbp .pr .dn{flex:none;width:64px;font:700 12px 'Atk',sans-serif;color:#a9b9e6}#pbp .pr .sp{flex:none;width:72px;color:#a9b9e6}#pbp .pr .ds{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#pbp .tg{flex:none;font:700 12px 'Atk',sans-serif;padding:4px 6px;font-weight:400}
 #pbp .tg.f{color:#4ee08a}#pbp .tg.t,#pbp .tg.g{background:#4ee08a;color:#10131f}#pbp .tg.b,#pbp .tg.a{background:#ffb020;color:#10131f}
 #pbp .ys{flex:none;position:relative;height:28px;background:#2e7d32;overflow:hidden}
 #pbp .ys .ez{position:absolute;top:0;bottom:0;width:8.3333%;display:flex;align-items:center;justify-content:center}#pbp .ys .ez.l{left:0}#pbp .ys .ez.r{right:0}
-#pbp .ys .ez b{font:10px 'Press Start 2P',monospace;font-weight:400;color:#fff;text-shadow:1px 1px 0 #0b0f1a,-1px -1px 0 #0b0f1a,1px -1px 0 #0b0f1a,-1px 1px 0 #0b0f1a}
+#pbp .ys .ez b{font:700 12px 'Atk',sans-serif;font-weight:400;color:#fff;text-shadow:1px 1px 0 #0b0f1a,-1px -1px 0 #0b0f1a,1px -1px 0 #0b0f1a,-1px 1px 0 #0b0f1a}
 #pbp .ys u{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.75)}
 #pbp .ys .yb{position:absolute;top:11px;height:6px;background:#ffd400;transition:left .12s linear,width .12s linear}
 #pbp .ys .dm{position:absolute;top:8px;width:12px;height:12px;margin-left:-6px;background:#fff;border:2px solid #0b0f1a;transform:rotate(45deg);transition:left .12s linear}

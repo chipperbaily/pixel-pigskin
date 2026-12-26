@@ -79,7 +79,7 @@ function orsSnap(p){try{if(!HOT_AUTO||!p||p.type!=='pass'||p.dr||G.ckHot)return;
  const i=orsHotIdx();if(i<0||G.recs[i].route==='block')return;if(orsHotConvert(i)){p.hotI=i;
   try{if(!G.dfo&&styShows('firstTips')&&lsGet('pixelPigskin.hottip')!=='1'){lsSet('pixelPigskin.hottip','1');G.tipTxt=null;G.hotMsg=performance.now()}}catch(e){}}}catch(e){}}
 /* D: CHECK */
-function ckCan(){return!!(G&&G.mode==='presnap'&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&G.poss!=='opp'&&!G.pat&&!(typeof gpKick==='function'&&gpKick())&&(callPlay()||G.ckRun))}
+function ckCan(){return!!(G&&G.mode==='presnap'&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&G.poss!=='opp'&&!(typeof gpKick==='function'&&gpKick())&&(callPlay()||G.ckRun))}
 function ckDo(k){if(!ckCan()&&k!=='back')return;
  if(k==='flip'){G.flip=!G.flip;G.ckFlip=!G.ckFlip;G.ckHot=false;applyCall(1)}
  else if(k==='run'){G.ckRun=!G.ckRun;G.ckHot=false;applyCall()}

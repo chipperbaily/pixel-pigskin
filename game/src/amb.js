@@ -112,7 +112,7 @@ function pgsScene(){const t=(performance.now()-PGS.t0)/1000,tr=PGS.run?PGS_RUN:0
  if(t>=tr+.5){const u=Math.min(1,(t-tr-.5)/1.2),X=sx(PGS.cx),Y0=sy(18),h=Math.sin(Math.min(1,u)*Math.PI)*55,sq=u<1?Math.abs(Math.cos(u*20)):1;
   cx.save();cx.fillStyle='#ffd400';cx.strokeStyle='#7a5a00';cx.lineWidth=1;cx.beginPath();cx.ellipse(X,Y0-h,3.4,Math.max(.7,3.4*sq),0,0,7);cx.fill();cx.stroke();cx.restore()}
  /* captions (the same strip and type as the game's other lines) */
- const z=rsz(7,10);if(t<tr&&PGS.cap){const l=PGS.cap;rstrip(l,W/2,FT+18,z,'center');txt(l,W/2,FT+18,z,'#fff','center')}
+ const z=rsz(7,10);if(t<tr&&PGS.cap){const l=PGS.cap;rstrip(l,W/2,FT+18,z,'center');txt(l,W/2,FT+18,z,'#fff','center',false)}
  if(t>=tr){const l=t>=tr+PGS_TOSS?PGS.res:'COIN TOSS';rstrip(l,W/2,FT+18,z,'center');txt(l,W/2,FT+18,z,t>=tr+PGS_TOSS?'#ffd400':'#fff','center')}}
 /* ---- 5 HALFTIME SHOW (scr.js showHalfShow puts it above the box score; the old text and START 2ND HALF stay) ---- */
 const AMB_FONT={A:'0e11111f111111',B:'1e11111e11111e',C:'0e11101010110e',D:'1e11111111111e',E:'1f10101e10101f',F:'1f10101e101010',G:'0e1110171111 0f',H:'1111111f111111',I:'0e04040404040e',J:'07020202021 20c',K:'11121418141211',L:'1010101010101f',M:'111b1515111111',N:'11191513111111',O:'0e11111111110e',P:'1e11111e101010',Q:'0e111111151 20d',R:'1e11111e141211',S:'0f10100e01011e',T:'1f040404040404',U:'1111111111110e',V:'11111111110a04',W:'11111115151b11',X:'11110a040a1111',Y:'11110a04040404',Z:'1f01020408101f',0:'0e11131519110e',1:'040c040404040e',2:'0e11010204081f',3:'1f02040201110e',4:'02060a121f0202',5:'1f101e0101110e',6:'0608101e11110e',7:'1f010204080808',8:'0e11110e11110e',9:'0e11110f01020c'};

@@ -42,7 +42,7 @@ function gsResume(){
   if(G.drv!==0&&G.drv!==1)G.drv=(G.dseed!==undefined||G.dsim)?1:0; /* v2.41: a snapshot from before 2.41 resumes in the mode it was started in: a game seed means NEW drives, none means CLASSIC */
   if(G.psty!==undefined){const n=styNorm(G.psty);if(n)G.psty=n;else delete G.psty}
   if(S.lg){const _t=S.lg.teams[S.lg.me];S.uni=lgUni(_t)||defaultUni(_t.col)}else if(!S.uni)S.uni=defaultUni(myC());G.opp.uni=G.opp.uni||defaultUni(G.oc,true);unisSet();
-  FLIP=S.flip!==false;show(null);formation();cam.x=camTarget();
+  FLIP=driveL();show(null);formation();cam.x=camTarget();
   const pd=G.pend;delete G.pend; /* v2.46 */
   if(pd&&pd.k==='opp'&&gsNum(pd.x))oppPossession(pd.x);else if(pd&&pd.k==='me'&&gsNum(pd.x))startMyDrive(pd.x);else if(pd&&pd.k==='pat')showPatChoice();else if(pd&&pd.k==='ko')showKickoffChoice();else setPresnap() /* no banners, no coin toss */
  }catch(e){gsClear();try{renderHub()}catch(x){}}}

@@ -20,7 +20,7 @@ function n3CanOffer(){try{if(N3.wgl===null){const c=document.createElement('canv
 const n3Touch=()=>{try{return matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0&&!matchMedia('(pointer: fine)').matches}catch(e){return false}};
 /* v5.64 (#420 step 3, #393): LOOK = what the men are drawn as: 3D (the pack's view.js + view-data.js) or SPRITES (its sprite.js with CLASSIC's own figures and uniforms: a small
    download, no 3D graphics needed). Any LOOK with any CAMERA; same engine, same plays. One registry setting (set.js n3look). A device without WebGL gets SPRITES. */
-const n3Look=()=>{try{n3CanOffer();if(!N3.wgl)return'spr';return setGet('n3look')==='spr'?'spr':'3d'}catch(e){return'3d'}};
+const n3Look=()=>{try{n3CanOffer();if(!N3.wgl)return'spr';return setGet('n3look')==='3d'?'3d':'spr'}catch(e){return'spr'}};
 const n3Need=(f,look)=>f==='engine.js'||(look==='spr'?f==='sprite.js':f==='view.js'||f==='view-data.js');
 const n3Files=look=>N3.files.filter(f=>n3Need(f[0],look));
 /* v5.73 (#439 stage A): ONE ENGINE SETTING for the whole game (SETTINGS > PLAY > ENGINE, set.js 'engine'): STADIUM (stored 'new') or PIXEL (stored 'classic'). Every place that starts a game asks here:
@@ -122,7 +122,7 @@ const n3SetCam=()=>{try{const v=setGet('n3cam');return N3_CAMS.includes(v)?v:'cl
 const n3Qual=()=>{let v='';try{v=setGet('n3qual')}catch(e){}return v==='LOW'||v==='HIGH'?v:(n3Touch()?'LOW':'HIGH')};
 /* v5.63 (#423, owner 'yes'): CAMERA CLASSIC follows CLASSIC's direction (FLIP: your offense goes the way it does in a CLASSIC game, right to left by default);
    FLIP FIELD still turns it round from there. SIDE and BEHIND: FLIP FIELD alone, as before. */
-const n3VFlip=()=>{try{return N3.cam==='classic'?(!!FLIP)!==(!!N3.flip):!!N3.flip}catch(e){return !!N3.flip}};
+const n3VFlip=()=>{try{return N3.cam==='classic'?(!!FLIP)!==(!!N3.flip):N3.cam==='side'?TXZ.left()!==(!!N3.flip):!!N3.flip}catch(e){return !!N3.flip}};
 function n3Cam(to){N3.cam=N3_CAMS.includes(to)?to:N3_CAMS[(N3_CAMS.indexOf(N3.cam)+1)%N3_CAMS.length];   /* a tap in MENU steps BEHIND > SIDE > CLASSIC */try{setSet('n3cam',N3.cam)}catch(e){}try{if(N3.v)N3.v.camera(N3.cam)}catch(e){}try{if(N3.v&&typeof N3.v.flip==='function')N3.v.flip(n3VFlip())}catch(e){}n3Vis(!!(N3.cv&&!N3.cv.hidden))}
 /* the first NEW game: one card with the controls */
 function n3Card(){try{if(localStorage.getItem(N3.cardKey))return;localStorage.setItem(N3.cardKey,'1')}catch(e){return}let e=$('n3card');if(e)e.remove();e=document.createElement('div');e.id='n3card';e.setAttribute('role','dialog');e.setAttribute('aria-label',N3.label+' controls');
@@ -150,8 +150,12 @@ function n3Frame(){try{
  N3.kmark=null;if(kf){N3.q=[];if(md==='kickaim')n3KickInput(st)}else if(st.phase==='live'&&PEN.p&&PEN.p.state===st&&md==='live')n3Input(st);else{N3.q=[]}
  v.show(st,N3.evs,n3Marks(st));v.draw();n3Bits();return true}catch(e){N3.err=String(e&&e.message||e);try{n3Broken(e)}catch(x){}return false}}
 function n3Qb(st){const q=st.qb,id=q&&typeof q==='object'?q.id:q;return st.players.find(p=>p.id===id)||st.players.find(p=>p.pos==='QB'&&p.side==='off')}
+/* v5.89 (#561): the play card numbers the men WR1 WR2 WR3 RB TE, the pack's list is WR1 WR2 WR3 TE RB: a number on the field, a key and the quiz all say the card's. n3Num = the number of the
+   pack's man i, n3KeyT = the pack's man for key number h (both count from 0; 4 and 5 change places). The X Y B A RB tags stay */
+const N3_NUM=['1','2','3','5','4'],n3KeyT=h=>h===3?4:h===4?3:h;
+const n3Glyphs=()=>{const g=n3Touch()&&N3.tp&&N3.tp.glyphs?N3.tp.glyphs:N3.inp&&N3.inp.glyphs?N3.inp.glyphs():N3_NUM;return g[0]==='1'?N3_NUM:g};
 function n3Marks(st){const m={fdX:G&&G.fd!=null&&!G.pat?G.fd+10:null,showRoutes:st.phase==='pre'||st.phase==='live'&&!!st.ball&&(st.ball.state==='held'||st.ball.state==='air'),   /* v5.54 (#378): as CLASSIC and the lab: each receiver's route stays while the QB holds the ball, fades in the air (the view fades it), gone after the catch */
- glyphs:n3Touch()&&N3.tp&&N3.tp.glyphs?N3.tp.glyphs:N3.inp&&N3.inp.glyphs?N3.inp.glyphs():['1','2','3','4','5']};
+ glyphs:n3Glyphs(),cols:FPAL.route,colsField:FPAL.routeField};   /* the card's colours (RETRO's too); a view older than L3D 1.63 ignores them */
  const tm=N3.tp&&N3.tp.marks;if(tm&&tm.holding)m.holding=tm.holding;if(tm&&tm.aim)m.aim=tm.aim.label==null?Object.assign({},tm.aim,{label:''}):tm.aim;   /* v5.83: a pull's aim has no words; without this the pack's view wrote "undefined" at the landing spot */
  if(tm&&tm.pullFrom)m.pullFrom=tm.pullFrom;if(N3.kmark)m.kick=N3.kmark;return m}   /* v5.62 (#419/#420): the pack's PULL ring on the QB before the snap (view L3D 1.44+ draws it) */
 /* ---------- the controls in a NEW live play ---------- */
@@ -180,10 +184,10 @@ function n3Hot(i){try{if(!n3Pre()||!PEN.p||G.rn)return;const ev=PEN.p.step(0,[{t
 /* keys in a NEW live play are the pack's, before the game's own handlers (registered here, ahead of qsui.js / p4-loop.js); V turns the camera any time in a NEW game */
 addEventListener('keydown',e=>{try{if(!n3Game()||!N3.v)return;if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;const k=e.key.length===1?e.key.toLowerCase():e.key.toLowerCase();
  if(k==='v'&&!e.repeat&&N3.ready){n3Cam();e.preventDefault();e.stopImmediatePropagation();return}
- if(n3Pre()&&!gpLayer()&&!e.repeat&&!e.ctrlKey&&!e.metaKey){const h='12345'.indexOf(k),b=document.activeElement;if(k===' '&&!(b&&b!==document.body&&/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(b.tagName))){n3TouchSnap();e.preventDefault();e.stopImmediatePropagation();return}if(h>=0&&k.length===1){n3Hot(h);e.preventDefault();e.stopImmediatePropagation();return}}   /* v5.68 (#412): the lab's keys before the snap: Space snaps, 1-5 change that receiver's route */
+ if(n3Pre()&&!gpLayer()&&!e.repeat&&!e.ctrlKey&&!e.metaKey){const h='12345'.indexOf(k),b=document.activeElement;if(k===' '&&!(b&&b!==document.body&&/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(b.tagName))){n3TouchSnap();e.preventDefault();e.stopImmediatePropagation();return}if(h>=0&&k.length===1){n3Hot(n3KeyT(h));e.preventDefault();e.stopImmediatePropagation();return}}   /* v5.68 (#412): the lab's keys before the snap: Space snaps, 1-5 change that receiver's route */
  if(!n3Live())return;
  const ti='12345'.indexOf(k)>=0?'12345'.indexOf(k):'!@#$%'.indexOf(e.key);
- if(ti>=0){if(!e.repeat)N3.q.push({t:'THROW',target:ti,kind:e.shiftKey?'lob':'bullet'})}
+ if(ti>=0){if(!e.repeat)N3.q.push({t:'THROW',target:n3KeyT(ti),kind:e.shiftKey?'lob':'bullet'})}
  else if(k===' '||k==='j'){if(!e.repeat)N3.q.push({t:'JUKE'})}
  else if(N3_DIR[k])N3.keys.add(k);
  else if(k==='shift')return;
@@ -252,7 +256,8 @@ function n3SnapWhenSet(go){if(N3.sw)return;const g=G;n3Hurry();let n=0;N3.sw=set
 const N3_GLY=['X','Y','B','A','RB'];   /* the pad's labels (where the buttons sit is the game's; what a press does is the pack's) */
 const n3PassSet=()=>{try{return setGet('n3pass')||'AUTO'}catch(e){return'AUTO'}};
 const n3Pass=()=>{const v=n3PassSet();return v==='AUTO'?(N3.cam==='side'||N3.cam==='classic'?'PULL':'BUTTONS'):v};   /* v5.62 (#420): the pack's BY CAMERA rule (pack 22+): SIDE and CLASSIC pull, BEHIND buttons */
-const n3Pre=()=>!!(n3Game()&&N3.v&&N3.ready&&G&&G.mode==='presnap'&&G.poss==='me'&&!G.pat&&N3.cv&&!N3.cv.hidden&&!n3RplOn()&&!(typeof PC!=='undefined'&&PC.on));
+/* v5.89 (#565): a two-point try (G.pat) is a line-up like any other: it was left out here, so a try had no SNAP and no swipe */
+const n3Pre=()=>!!(n3Game()&&N3.v&&N3.ready&&G&&G.mode==='presnap'&&G.poss==='me'&&N3.cv&&!N3.cv.hidden&&!n3RplOn()&&!(typeof PC!=='undefined'&&PC.on));
 /* the snap from a touch: the men walk in first (the lab's rule), then the called play */
 function n3TouchSnap(){try{const go=()=>{if(G&&G.mode==='presnap')snap(G.rn?'run':'pass')};
  go()}catch(e){}}   /* snap() itself waits for the men (n3SnapWhenSet) */

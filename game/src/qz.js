@@ -1,10 +1,11 @@
 /* v5.82 (#523, Gameplay) READ THE COVERAGE: a quiz in the TRAINING ROOM (the screen is Build's). Each round shows a defense lined up before the snap, from the
    game's own schemes (DEFD); 1) NAME IT: three or four big answers; 2) PICK THE THROW: tap the receiver who should be open, then the play runs so you see why.
    One line says why it was right or wrong, in the casual words. A streak count; no rating, no sign-in. PIXEL (the TRAINING ROOM is PIXEL today).
-   THE RIGHT THROW IS MEASURED, not guessed: on PIXEL at level 5, each round's play against its defense, every receiver thrown to at 1.6 s, 250 snaps each on
-   two separate seed sets (Gameplay's lab, Dec 26 2026, v5.82 + pack 40). A round keeps a throw only where both sets name the same receiver, by 1.5 yd a throw or
-   more in each, and he gains 8 or more. Only 10 of 68 play-and-defense pairs pass: in PIXEL the open man at 1.6 s seldom changes with the coverage.
-   The plays: FLOOD, CURL COMEBACK, STICK NOD and SPLIT SLANTS (SMASH's and MESH's open man is the same against every coverage, so they teach nothing here).
+   THE RIGHT THROW IS MEASURED, not guessed (v5.89, #523: a new list; the first one came from four plays, left interceptions out, and had WR1 right in 9 of 10):
+   63 pass plays on PIXEL at level 5 against the 17 defenses, every receiver thrown to at 1.6 s. A round keeps a throw only where two separate seed sets (200
+   throws a receiver each) name the same man, by 1.5 yd a throw or more in each with an interception counted as -45, he is picked at most 8% of the time, and he
+   gains the most yards too. 63 of 1071 play-and-defense pairs pass; these 26 give each defense one or two and spread the right man over WR1, WR2, WR3 and RB.
+   A play that is not in the player's book is left out (inBook), so the round never asks about a play that can't line up.
    STEPS: 1 = COVER 1 MAN, COVER 2, COVER 3, 0 BLITZ, COVER 1 BLITZ (answers MAN, COVER 2, COVER 3, BLITZ); 2 = also COVER 4, TAMPA 2, COVER 2 MAN, COVER 6;
    3 = also the looks that hide what they are: FIRE ZONE, SAFETY BLITZ, 4-3 UNDER, DIME DROP 8, COVER 3 SKY, MINT FRONT COVER 6, 2-MAN RAT, COVER 4 SOLO.
    A round with no measured throw (some defenses have none) is NAME IT only (throw: null).
@@ -16,8 +17,8 @@
                QZ.streak(n) keeps the phone's best streak and returns it; QZ.streak() reads it. */
 const QZ=(()=>{
  const KEY='pixelPigskin.quiz';
- /* [defense id, play, open slot, yd a throw to him, yd to the next best] */
-  const TH=[["b1","STICK NOD",1,10.9,9.2],["c4solo","CURL COMEBACK",0,11.7,8.6],["c4solo","FLOOD",0,10.9,8.8],["c4solo","SPLIT SLANTS",0,11.3,9.1],["drop8","CURL COMEBACK",0,11.3,9.0],["fz","SPLIT SLANTS",0,11.3,8.0],["mint6","CURL COMEBACK",0,11.2,8.7],["mint6","FLOOD",0,11.0,8.6],["mint6","STICK NOD",0,13.7,9.0],["sky","CURL COMEBACK",0,10.6,8.6]];
+ /* [defense id, play, open slot, yd a throw to him, yd to the next best] (an interception = 0 yd here) */
+  const TH=[["c1","TIGHT RUBS",2,9.0,6.6],["c2","MESH",0,11.5,4.5],["c2","SAIL",0,12.1,7.7],["c3","SPLIT FLARE",1,7.2,4.3],["c3","TE SEAM",1,9.1,8.2],["c0","SMASH",2,11.0,8.7],["b1","2TE POSTS",2,9.9,8.3],["c4","SAIL",1,9.0,8.3],["c4","TIGHT RUBS",2,9.7,5.9],["t2","2TE MESH",0,10.5,5.9],["t2","SPREAD MILLS",1,10.0,7.2],["c2m","SPRINT OUT",1,8.9,6.7],["c6","TIGHT RUBS",2,10.3,5.0],["fz","WIDE SWING",3,12.2,9.7],["fz","TE SHALLOW",2,10.4,8.3],["sb","WIDE CROSS",0,15.2,8.0],["sb","TE SEAM",1,10.3,7.2],["under","STACKS MESH",1,8.5,6.8],["drop8","TIGHT RUBS",2,8.7,5.7],["drop8","TRIPS FLOOD",0,9.9,8.1],["sky","SMASH",2,10.1,8.1],["sky","SPLIT FLARE",1,6.7,5.2],["mint6","ROLL SMASH",2,11.1,9.0],["mint6","MESH",0,15.3,6.4],["c4solo","BUNCH L SHOT",1,11.7,8.0],["c4solo","SPLIT FLARE",0,8.2,5.1]];
  const STEP=[null,['c1','c2','c3','c0','b1'],['c1','c2','c3','c0','b1','c4','t2','c2m','c6'],['c1','c2','c3','c0','b1','c4','t2','c2m','c6','fz','sb','under','drop8','sky','mint6','2mrat','c4solo']];
  const SLOT=['WR1','WR2','WR3','RB','TE'];
  const WHY={
@@ -39,11 +40,12 @@ const QZ=(()=>{
   return b==='c3'?'COVER 3':b==='c4'?'COVER 4':b==='c6'?'COVER 6':b==='c2'||b==='t2'?'COVER 2':d.hi<=1?'COVER 3':'COVER 2'}
  function labels(step){return[...new Set(STEP[step].map(id=>fam(dOf(id))).filter(Boolean))]}
  function playOf(name){try{return(S&&S.plays||[]).find(p=>p.name===name)||(typeof NFLC!=='undefined'?NFLC.find(p=>p.name===name):null)||null}catch(e){return null}}
+ function inBook(name){try{return!(S&&S.plays)||S.plays.some(p=>p.name===name)}catch(e){return true}}
  function routeOf(play,slot){const p=playOf(play),t=p&&p.p&&p.p[slot]?String(p.p[slot].t||''):'';return ROUTE[t]||t||'route'}
  function rng(seed){let a=seed>>>0||1;return()=>{a=(a*1664525+1013904223)>>>0;return a/4294967296}}
  function round(step,i){step=Math.max(1,Math.min(3,step|0||1));const ids=STEP[step],L=labels(step);
   /* each defense once with each of its measured throws, then the ones with none (NAME IT only) */
-  const list=[];for(const id of ids){const t=TH.filter(r=>r[0]===id);if(t.length)t.forEach(r=>list.push([id,r]));else list.push([id,null])}
+  const list=[];for(const id of ids){const t=TH.filter(r=>r[0]===id&&inBook(r[1]));if(t.length)t.forEach(r=>list.push([id,r]));else list.push([id,null])}
   const k=((i|0)%list.length+list.length)%list.length,[id,r]=list[k],d=dOf(id),ans=fam(d),R=rng(step*7919+k*104729);
   const others=L.filter(x=>x!==ans).sort(()=>R()-.5).slice(0,step===1?3:3),ch=[ans,...others].sort(()=>R()-.5);
   return{step,i:k,of:list.length,def:{id,name:d?d.name:id},name:{choices:ch,answer:ans},

@@ -58,12 +58,14 @@ suites(A.includes('--quick')||!code.length?'smoke':'changed '+code.join(' '),A.i
 /* a drop's own tests: page tests as they are; Node tests get the engine and the pack */
 const N=fs.existsSync(W+'/play3d/current.js')&&(/pack:(\d+)/.exec(fs.readFileSync(W+'/play3d/current.js','utf8'))||[])[1];
 for(const s of mine){const f=PP+'/tests/'+s+'.js',node=!/playwright/.test(fs.readFileSync(f,'utf8')),r=run('node '+s+'.js'+(node?` ${PP}/engine.js ${W}/play3d/${N}/engine.js`:''),PP+'/tests');if(r.status)red('your test '+s+': '+(r.stdout+r.stderr).split('\n').filter(l=>/FAIL|Error/.test(l)).slice(0,3).join(' | '));say('ok   your test '+s)}
+/* v5.89 (#526): a walk step the drop brings is run too (the first real drop was GREEN with a step that crashed) */
+{const st=files.filter(f=>/^tests\/walkpack\/steps\/[^/]+\.js$/.test(f));if(st.length){const r=run('node walkstep.js ../index.html '+st.map(f=>'walkpack/steps/'+path.basename(f)).join(' '),PP+'/tests');if(r.status)red('your walk step: '+(r.stdout+r.stderr).split('\n').filter(l=>/FAIL|Error/.test(l)).slice(0,3).join(' | '));say('ok   your '+st.length+' walk step(s)')}}
 /* green: lay out what goes to D:\Pigskin */
 const OUT=path.resolve(opt('out')||path.join(READY,'out'));fs.rmSync(OUT,{recursive:true,force:true});const C=[];
 const put=(from,rel,was)=>{if(was&&fs.existsSync(was)){if(sha(was)===sha(from))return;const b=path.join(OUT,'backup',rel);fs.mkdirSync(path.dirname(b),{recursive:true});fs.copyFileSync(was,b)}const d=path.join(OUT,'new',rel);fs.mkdirSync(path.dirname(d),{recursive:true});fs.copyFileSync(from,d);C.push({devicePath:'D:\\Pigskin\\'+rel.replace(/\//g,'\\'),stagedPath:d,isNew:!(was&&fs.existsSync(was))})};
 for(const f of files)put(path.join(READY,'src',f),'src/'+f,path.join(SRC,f));
 put(PP+'/index.html','index.html',oldIdx);put(PP+'/engine.js','engine.js',ENG);put(PP+'/tests/split-handoff.json','src/tests/split-handoff.json',SRC+'/tests/split-handoff.json');
 for(const f of fs.readdirSync(PP+'/rel').filter(f=>/\.(html|json)$/.test(f)))put(PP+'/rel/'+f,'src/rel/'+f,SRC+'/rel/'+f);
-{const z=OUT+'/kit.zip';kit(z,OUT+'/new');put(z,'src-kit.zip');fs.rmSync(z)}
+{const z=OUT+'/kit.zip';kit(z,OUT+'/new');put(z,'src-kit.zip');C[C.length-1].isNew=false;   /* D: always has one: look up its mtime */fs.rmSync(z)}
 fs.copyFileSync(log,OUT+'/dropin.log');fs.writeFileSync(OUT+'/commit.json',JSON.stringify(C,null,1));fs.rmSync(W,{recursive:true,force:true});
 console.log(`GREEN  ${C.length} file(s) in ${OUT}/new (list: commit.json), the old ones in ${OUT}/backup.\nNEXT: back up to D:\\Pigskin\\backups\\dropin-${path.basename(READY)}\\, commit the list in ONE call with each file's mtime, then post the DONE row (v${V}, no bump).`);

@@ -195,7 +195,7 @@ body:has(#xp.on) #gpz.on{visibility:hidden}
 #drvf .dvh{display:flex;justify-content:space-between;align-items:baseline}#drvf .dvt{color:#ffd400}#drvf .dvn{font-weight:400;color:#cfd8ea}
 #drvf .ys{position:relative;height:22px;background:#2e7d32;overflow:hidden;border-radius:3px}
 #drvf .ys .ez{position:absolute;top:0;bottom:0;width:8.3333%;display:flex;align-items:center;justify-content:center}#drvf .ys .ez.l{left:0}#drvf .ys .ez.r{right:0}
-#drvf .ys .ez b{font:8px 'Press Start 2P',monospace;color:#fff;text-shadow:1px 1px 0 #0b0f1a,-1px -1px 0 #0b0f1a}
+#drvf .ys .ez b{font:700 11px 'Atk',sans-serif;color:#fff;text-shadow:1px 1px 0 #0b0f1a,-1px -1px 0 #0b0f1a}
 #drvf .ys u{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.6)}
 #drvf .ys .yb{position:absolute;top:8px;height:6px;background:#ffd400}
 #drvf .ys .dm{position:absolute;top:5px;width:10px;height:10px;margin-left:-5px;background:#fff;border:2px solid #0b0f1a;transform:rotate(45deg)}

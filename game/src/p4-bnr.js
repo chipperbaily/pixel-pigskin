@@ -42,7 +42,7 @@ function drawKickAim(){
  const figOn=drawKickLine(cxm),kk=cv.height/310,dc=figOn?(TX.setTransform(kk,0,0,kk,0,-50*kk),TX):cx; /* v2.39: the trajectory dots go on the top layer so the figures do not cover them */
  cx.fillStyle='#ffd400';cx.fillRect(cxm-wpx/2,barY,wpx,3);cx.fillRect(cxm-wpx/2-1,upTop,3,barY-upTop);cx.fillRect(cxm+wpx/2-1,upTop,3,barY-upTop);cx.fillRect(cxm-1,barY,3,hor+6-barY);
  const wd=a.wind,wl=Math.abs(wd)*7;
- {const al=a.al||0,tot=Math.round(Math.hypot(wd,al)*1.5);const wt=typeof windWords==='function'?windWords(wd,al):tot?'WIND '+tot+' MPH':'NO WIND',wz=rsz(8,11,kk);cx.font=wz+'px "Press Start 2P",monospace';const ww=cx.measureText(wt).width;rtx(wt,Math.min(W-110,W-10-ww/2),70,8,11,'#fff','center',kk)}   /* v4.40 (#98 3): the wind line never runs off the right edge */   /* v3.60: ONE wind line, from the same two numbers (the arrow shows the crosswind) */
+ {const al=a.al||0,tot=Math.round(Math.hypot(wd,al)*1.5);const wt=typeof windWords==='function'?windWords(wd,al):tot?'WIND '+tot+' MPH':'NO WIND',wz=rsz(8,11,kk);const ww=txw(wt,wz);rtx(wt,Math.min(W-110,W-10-ww/2),70,8,11,'#fff','center',kk)}   /* v4.40 (#98 3): the wind line never runs off the right edge */   /* v3.60: ONE wind line, from the same two numbers (the arrow shows the crosswind) */
  if(wd){const dir=wd>0?1:-1,x0=W-110-dir*wl/2;cx.fillStyle='#4ea3ff';cx.fillRect(Math.min(x0,x0+dir*wl),82,wl,3);cx.beginPath();cx.moveTo(x0+dir*wl+dir*6,83.5);cx.lineTo(x0+dir*wl,79);cx.lineTo(x0+dir*wl,88);cx.closePath();cx.fill()}
  const ka=ctrl.kaim;let dx=0,dy=0;if(ka){dx=(ka.cx-ka.px)*KN();dy=Math.max(0,ka.cy-ka.py)*KN()}
  const power=clamp(dy/140,0,1),aimOff=clamp(-dx/100,-1,1)*10,tx=cxm+aimOff*pu;
@@ -56,7 +56,7 @@ function drawKickAim(){
  cx.fillStyle=power>=a.dist/a.maxR?'#4ee08a':'#ffd400';cx.fillRect(24,302-power*210,14,power*210);
  const pn=Math.min(1,a.dist/a.maxR);cx.fillStyle='#4ee08a';cx.fillRect(18,302-pn*210-1,26,3);
  {const T=kRushT(a),f=Math.min(1,(a.rt||0)/T),full=f>=1; /* v3.28: the RUSH meter, same pixel style, next to POWER */
-  cx.fillStyle='#000';cx.fillRect(48,90,14,214);cx.fillStyle='#223';cx.fillRect(50,92,10,210);cx.fillStyle=full?'#ff4d4d':'#4ea3ff';cx.fillRect(50,302-f*210,10,f*210);txt('RUSH',55,84,6,full?'#ff6b6b':'#fff','center')}
+  cx.fillStyle='#000';cx.fillRect(48,90,14,214);cx.fillStyle='#223';cx.fillRect(50,92,10,210);cx.fillStyle=full?'#ff4d4d':'#4ea3ff';cx.fillRect(50,302-f*210,10,f*210);txt('RUSH',55,318,6,full?'#ff6b6b':'#fff','center')}
  txt('POWER',31,84,6,'#fff','center');
  rtx((a.type==='xp'?'EXTRA POINT':'FIELD GOAL')+' - '+Math.round(a.dist)+' YD',W/2,76,10,11,'#ffd400','center',kk);
  if(a.dist>a.maxR)rtx('Out of range for your kicker!',W/2,100,7,11,'#ff6b6b','center',kk);

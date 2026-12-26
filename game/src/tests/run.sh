@@ -11,7 +11,7 @@ export NODE_PATH="${NODE_PATH:+$NODE_PATH:}/tmp/nm/node_modules"
 export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--require $(pwd)/pbpoff.js"
 # v3.02 tooling: the playwright suites need the Chrome shim (pwshim.js) in this workspace; added here so no suite is run by hand with it
 [ -f /home/claude/pwshim.js ] && export NODE_OPTIONS="$NODE_OPTIONS --require /home/claude/pwshim.js"
-SMOKE="hbt xht dcsim bkt split-check dup-names own-names "   # v5.62 (#404): the split check (seconds) runs with every changed set and in the gate
+SMOKE="hbt xht dcsim bkt split-check dup-names own-names hidden-check "   # v5.62 (#404): the split check (seconds) runs with every changed set and in the gate
 FULL="inv scens saves v316 v314 v313 v311 v310 v308 v307 v306 v305 v304 v303 v302 v301 v300po v300 v298 v296 v295 v293 v292 v287 v286 v285 v284 v283 v281 v280 v279 v278 v277 v275 v274 v273 v270 v269 v268 v267 v266 v262 pbpton pkt pkvt figt flt stup stdsimple sv nv rpt mv xht ins bkt hbt turn dcsim fpclk cgt v238 v239 v240 v241 v242 v244 v245 v249 v251 v252 v254 v255 v256 lk1 lk2 lk3 lk4 lk5 " # v2.56: v254 v255 and the linked/look suites lk1-lk6 added
 mkdir -p /tmp/rg mx
 
@@ -83,7 +83,7 @@ case "$mode" in
   smoke)   LIST="$SMOKE" ;;
   only)    LIST="$*" ;;   # v3.02: sh run.sh only <suite> [suite...]
   full)    LIST="$FULL" ;;
-  gate)    LIST="$FULL split-check own-names typo shared walk kit-sweep theme-check offline v543 ctl-journeys scr-journeys rst-journeys sty-journeys look" ;;   # v5.43 (#337): v543 checks the release copy (rel/)   # v4.86 (#196 / #197): the control and screen journey tests are part of the gate   # v4.76 (#170/#171 NO LEFTOVERS): kit-sweep fails on any NEW finding   # v4.68 (#149): look.js (screenshot check) reports, never blocks   # v4.62 (#142): the RELEASE GATE = full suite (inv, scens, saves in it) + typo check + screen walk + offline check; then perf.js (budget, warn only)
+  gate)    LIST="$FULL split-check own-names hidden-check v589sit typo shared walk kit-sweep theme-check offline v543 ctl-journeys scr-journeys rst-journeys sty-journeys look" ;;   # v5.43 (#337): v543 checks the release copy (rel/)   # v4.86 (#196 / #197): the control and screen journey tests are part of the gate   # v4.76 (#170/#171 NO LEFTOVERS): kit-sweep fails on any NEW finding   # v4.68 (#149): look.js (screenshot check) reports, never blocks   # v4.62 (#142): the RELEASE GATE = full suite (inv, scens, saves in it) + typo check + screen walk + offline check; then perf.js (budget, warn only)
   changed)
     [ $# -gt 0 ] || { echo "usage: sh run.sh changed <file> [file...]"; exit 2; }
     # v4.60 (foundation #138): MAP.md (node mkmap.js) first; the old table only for a file MAP.md has no suites for
@@ -101,7 +101,7 @@ runlane() { # $1 = lane name, rest = suites; writes /tmp/rg/lane_$1.res (STATUS 
   ln=$1; shift; : > "/tmp/rg/lane_$ln.res"
   for s in "$@"; do
   a=$(date +%s.%N)
-  timeout $(case "$s" in look|v545) echo 1500;; *) echo 400;; esac) node "$s.js" > "/tmp/rg/$s.log" 2>&1; rc=$?
+  timeout $(case "$s" in look|v545|v589sit) echo 1500;; *) echo 400;; esac) node "$s.js" > "/tmp/rg/$s.log" 2>&1; rc=$?
   b=$(date +%s.%N); sec=$(awk "BEGIN{printf \"%.1f\", $b-$a}")
   # v2.11: a suite that prints "FAILURES n" (n > 0) fails even when it exits 0 (ins.js did)
   if [ $rc -eq 0 ] && grep -Eq "^FAILURES:? *[1-9]" "/tmp/rg/$s.log"; then rc=1; fi
@@ -110,7 +110,7 @@ runlane() { # $1 = lane name, rest = suites; writes /tmp/rg/lane_$1.res (STATUS 
    if [ -n "$why" ]; then echo "SKIP $s" >> "/tmp/rg/lane_$ln.res"; printf "  SKIP  %-7s %6ss   needs: %s\n" "$s" "$sec" "$why"
    else # v3.02: a real failure is run once more; a suite that passes the second time is a load flake (gst, exit2, sv): PASS*, listed at the end
     cp "/tmp/rg/$s.log" "/tmp/rg/$s.first.log"
-    timeout $(case "$s" in look|v545) echo 1500;; *) echo 400;; esac) node "$s.js" > "/tmp/rg/$s.log" 2>&1; rc2=$?
+    timeout $(case "$s" in look|v545|v589sit) echo 1500;; *) echo 400;; esac) node "$s.js" > "/tmp/rg/$s.log" 2>&1; rc2=$?
     if [ $rc2 -eq 0 ] && grep -Eq "^FAILURES:? *[1-9]" "/tmp/rg/$s.log"; then rc2=1; fi
     if [ $rc2 -eq 0 ]; then echo "FLAKY $s" >> "/tmp/rg/lane_$ln.res"; printf "  PASS* %-7s %6ss   (failed the first run, passed the second; first log: /tmp/rg/%s.first.log)\n" "$s" "$sec" "$s"
     else echo "FAIL $s" >> "/tmp/rg/lane_$ln.res"; printf "  FAIL  %-7s %6ss   (log: /tmp/rg/%s.log)\n" "$s" "$sec" "$s"; fi

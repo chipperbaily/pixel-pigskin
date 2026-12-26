@@ -6,7 +6,8 @@ crowd (layer A, v4.30)  328623__timmyg62__college-football-game.wav (Freesound #
 crowd2 (layer B, v4.30) 39733__huubjeroen__noise01.aiff (Freesound #39733, huubjeroen)   179-185 + 65-70 + 266-271 + 25-29 + 281-284 + 147-150 s, 0.5 s crossfades, 23.0 s seamless loop, -3 dB at 2 kHz, AAC 32 kbps   CC0 (*)
   (v4.18-v4.29 used 3.5-16.5 s of 328623 as one 12 s loop; it held a clear voice at about 10-12 s that repeated every 12 s.)
 cheer         397434__foolboymedia__crowd-cheer.wav (Freesound #397434, foolboymedia)     0-3.6 s          CC0 (*)
-roar          691975__bmadore__crowd-and-field-noise-...-mlb-baseball-stadium.wav (Freesound #691975, bmadore)   13.8-19.8 s (the home-run roar)   CC0 (*)
+roar (v5.89) 328623 (timmyg62) 51.6-57.6 s + 397434 (foolboymedia) 1.6-7.6 s, 3 dB lower   mixed, swells for 1.1 s, fades from 3.9 s, set to the old roar's loudness   CC0 (*)
+  (v4.18-v5.88 used 13.8-19.8 s of 691975, bmadore: taken out because its page warns that copyrighted stadium music is audible in the recording.)
 groan         237684__quistard__football-crowd-near-miss-ooh-2-...wav (Freesound #237684, quistard)   1.6-5.2 s (the "ohhh")   CC BY 3.0: MUST BE CREDITED (credits.html)
 whistle       218318__splicesound__referee-whistle-blow-gymnasium.wav (Freesound #218318, splicesound)   0-0.45 s   CC0 (*)
 big0-2        kenney_impact-sounds\Audio\impactPunch_heavy_000-002.ogg (Kenney Impact Sounds 1.0)   whole, 90 Hz high-pass   CC0 (License.txt in the pack)
@@ -19,5 +20,5 @@ SET... HUT is made in code (no recording); a phone recording dropped here could 
 td (v5.88)    made in code (the Build chat, Dec 26, 2026; "C pixel fanfare", owner's pick)   whole   the game's own
 
 (*) Every Freesound page was opened on Dec 26, 2026 (https://freesound.org/s/<number>/): 328623, 39733, 397434, 691975 and 218318 are CC0. 237684 (groan) is CC BY 3.0, by Quistard, and is credited in credits.html.
-    691975 (roar): its page warns that copyrighted stadium music is audible in the recording. Not checked in our 6 seconds.
+    691975 is NOT USED any more (v5.89), see roar.
     Kenney's licence file is in the pack.
