@@ -1,4 +1,4 @@
-/* Pixel Pigskin PC engine PLAY PACK 26 (engine v1.86; engine.js; built 2026-12-25 by tools/pack/build_pack.js). One global: PPNEW. Summary data only; no raw tracking data. */
+/* Pixel Pigskin PC engine PLAY PACK 38 (engine v1.98; engine.js; built 2026-12-26 by tools/pack/build_pack.js). One global: PPNEW. Summary data only; no raw tracking data. */
 (function (root) {
 "use strict";
 /* ---- rng.js ---- */
@@ -28,7 +28,7 @@ function gauss(rng) {
    U144 = pixel-pigskin-updates-v144-v153.md, U161/U162/U165/U174/U187 = the update notes of those versions,
    BOT = pixel-pigskin-bot-smart.md, DATA = pixel-pigskin-data-model-draft.md. "mine" = not in the docs, my choice.
    Where an old design doc and a newer update note differ, the NEWER note is used (named below). */
-const PC_VERSION = '1.86';
+const PC_VERSION = '1.98';
 
 const PHONE_Y0 = (53.3 - 40) / 2;   /* shift from the phone's 0..40 field to the 0..53.3 field */
 const CFG = {
@@ -293,7 +293,7 @@ const SIM_OVR = {
     ACCEL: { ON: 1, A: { QB: 7, OL: 6, DL: 7, LB: 8, DB: 8.5, WR: 9, TE: 8, RB: 8, K: 7, X: 8 }, DEC_K: 1, VEC_K: 4, FREE_T: 0.5 },      /* v1.59 STOPS AND STARTS (bulletin #328; sim.js accelCap): the most a man's speed may change, yd/s2, by position (about the NFL's 99th percentile peak, PC 3D's 2023 tracking table: QB 6.9, OL 5.3-6.6, DL 6.5, LB 8.0, DB 8.1, WR 8.9, TE 7.9, RB 7.3); DEC_K scales the braking limit */
     SNEAK: { ON: 1, FALL: 1.5, LUNGE: 0.7 },      /* v1.56 QB SNEAK (sim.js stepRun): the QB falls forward FALL yd past the line (+ LUNGE). NFL: a sneak rarely gains more than a yard or two; about 81% convert with 2 or less to go */
     WIDE: { ON: 1, SPLIT: 1, SLOT: 0.9, FADE: { SL: 6, X: 10 }, OOB_R: 1.5 },      /* v1.57: SLOT = the share of the hash the slot man keeps his field place by (the owner's yes, Dec 23) */      /* v1.55 FIELD WIDTH (#347; sim.js outMan / al / setRoute; NFL 2021 tracking): from a hash the outside man of a spread side keeps his place on the field (SPLIT 1 = all of the hash; NFL widest man 10.3-10.5 yd from the sideline from either hash or the middle), and his go route fades to SL yd from the sideline by X yd (NFL go routes caught 5.6 yd from it). Bunch, stack, tight sets and player-made plays are left alone */
-    REL: { ON: 1, DELAY: 0.2, DELAY_RND: 0.1, ACC_K: 0.7, T_K: 1 },      /* v1.54 THE RELEASE (sim.js relOf / routeSpeed; NFL 2021 tracking): a receiver leaves DELAY s after the snap (+ up to DELAY_RND) and builds speed at ACC_K x his acceleration. NFL go routes: 0.9 yd past the line at 1.0 s, 6.1 at 2.0 s, 6.8 yd/s at 2.0 s. The QB's break times (PROG brkT) move with it (T_K) */
+    REL: { ON: 1, DELAY: 0.12, DELAY_RND: 0.1, ACC_K: 0.7, T_K: 1 },      /* v1.91 (#471; owner Dec 25: 'receiver delay after the snap is too slow'): DELAY 0.2 -> 0.12. NFL 2021 tracking, 7,932 WR routes: first quarter yard at 0.44 s, 0.38 / 1.95 / 4.45 yd at 0.5 / 1.0 / 1.5 s; before 0.52 s and 0.26 / 1.66 / 4.09, now 0.43 and 0.42 / 1.99 / 4.56 */      /* v1.54 THE RELEASE (sim.js relOf / routeSpeed; NFL 2021 tracking): a receiver leaves DELAY s after the snap (+ up to DELAY_RND) and builds speed at ACC_K x his acceleration. NFL go routes: 0.9 yd past the line at 1.0 s, 6.1 at 2.0 s, 6.8 yd/s at 2.0 s. The QB's break times (PROG brkT) move with it (T_K) */
     RET: { ON: 1, TURN: 0.1, TURN_RND: 0.1, REACT: 0.45, REACT_OL: 0.8, REACT_RND: 0.3, OL_SPD: 0.85, BLK_REACT: 0.3, BLK_R: 12, BLK_REACH: 10, BLK_ENGAGE: 1.1, BLK_T: [0.4, 1.4], MAX_T: 12, TKL: { OL: 3, QB: 2, WR: 3, TE: 3.5, RB: 3.5, X: 3 } },      /* v1.53 INTERCEPTION RETURNS (bulletin #332; sim.js retStart / retStep): the pick is run back. The picker first gathers and turns (TURN s + up to TURN_RND, from a standstill). The offense sees it REACT s late (+ up to REACT_RND), a lineman or the QB REACT_OL s, then chases (a lineman at OL_SPD x his speed) and tackles with the contact rules at a tackle rating by position (TKL). The picker's teammates block from BLK_REACT s: each takes the nearest pursuer within BLK_REACH yd of him and BLK_R of the returner; the block holds BLK_T s. JUDGMENT numbers, measured against the NFL's return yards and pick-six share (v1.53 notes) */
     ROUTES: { HITCH: { MIN: 7.5, BACK: 1 }, SLANT: { STEM: 4.5 }, FLAT: { SL: 9 }, OUT: { SL: 6 } },      /* v1.57 (#347 / route depths, NFL 2021 tracking): SLANT breaks after a 4.5 yd stem (NFL slant break 3.8 yd past the line; was 2 yd: 1.1 past it); FLAT and OUT run to SL yd from the sideline */      /* v1.42 NFL-shaped short routes (sim.js routePts): HITCH = at least MIN yd deep, comes back BACK; SLANT = a STEM-yd stem before the break (was 2; tried STEM 3.5: no better, so not set). Set from the v1.41 route check (NFL Next Gen Stats: hitch air 7.7 yd, slant 6.0) */
     AUD: { ON: 1, HOT: { LIST: ['SLANT', 'FLAT', 'HITCH', 'OUT', 'CURL', 'GO'], DEPTH: { SLANT: 7, FLAT: 6, HITCH: 6, OUT: 10, CURL: 12, GO: 22 } } },      /* v1.39 audibles and hot routes (SIM): HOT = the routes a receiver can be switched to at the line (sim.js hotRoute); the audible keeps the defense (game.js) */
@@ -373,6 +373,14 @@ const SIM_OVR = {
       EDGE_W: 3.2, EDGE_DEEP: 2.5, EDGE_PUSH: 2.0, EDGE_SHED_X: 0.5, EDGE_LATE: 1.0, BURST_IN: 0.6, IN_EXTRA: 1.0, EDGE_TURN: 0.35, FLOOR: 2.5, FLOOR_SOFT: 1.5,      /* v0.39 the pocket: edges are ridden 3.2 yd wide of the QB and on past him; inside push stops 3.5 yd behind the line (soft over 1.5 yd) */      /* ... a rusher who beats his block comes off it at 60% of his speed */                /* an edge rusher (5+ yd off the ball) arcs to a point 1.5 yd behind and 1.5 yd outside the QB */
     },
     SPY: { ON: 1, DEPTH: 4.5, K: 0.9, COME: 1.0, T0: 0.3 },      /* v1.04 (SIM): the QB spy (sim.js spyStep): a linebacker mirrors the QB DEPTH yd past the line at K x his speed from T0 s, and comes after him when the QB breaks the pocket or gets within COME yd of the line */
+    PLAYACT: { ON: 1, MESH_X: 1, SHOW: 1.1, FREE: 1.2, FREE_BOOT: 0.8, DROP_T: 0.4, LEV: 0.3, LEV_T: 0.7, LB: 0.64, NEAR: 0.5, DEEP: 9, SEE: 0.3, SEE_RND: 0.25, UP: 0.55, UP_RND: 0.35, SPD: 0.45 },
+      /* v1.95 (SIM; bulletin #488) PLAY ACTION FOR REAL (the phone's pa plays with the back staying in; missing key = the fake isn't played, as before). The back crosses to MESH_X yd in front of the QB and runs into the line until SHOW s (then he blocks);
+         the QB's drop takes DROP_T s longer and he can't throw before FREE s (a bootleg FREE_BOOT); a blocked rusher reads run until LEV_T s (at most LEV past his man). Linebackers (chance LB) and defensive backs lined up under DEEP yd (chance NEAR, not in man coverage) step up:
+         from SEE (+ up to SEE_RND) s, for UP (+ up to UP_RND) s, at SPD x their speed, then drop as they would have. Deep men are never fooled.
+         NFL 2018 tracking (Big Data Bowl 2021, 1st and 2nd down, 4 to 12 to go, 727 play-action throws against 2,831): linebackers 1.2 yd shallower at 1.5 s, 64% step up 0.5+ yd (20% on a plain pass); near safeties 0.7 yd, 40%; deep safeties 0 */
+    PEDAL: { ON: 1, DEEP: 9, SIDE: 9, T: 2.75, HALF: [[0.25, 0.8], [0.75, 1.5], [1.25, 2.3], [1.75, 2.8], [2.5, 2.9]], REST: [[0.25, 0.4], [0.75, 0.85], [1.25, 1.5], [1.75, 2.0], [2.5, 2.35]] },
+      /* v1.96 (SIM; bulletin #488 B) DEEP MEN BACKPEDAL (sim.js pedV; missing key = as before). A defensive back in a deep zone, lined up DEEP+ yd off the ball, gives ground at [time after the snap, yd/s] (HALF: a Cover 2 safety; REST: every other deep zone)
+         until T s, or until a receiver within SIDE yd across the field comes at him: then as fast as COVER.KEEP asks. Before, he ran at about 5 yd/s to his spot and then stood there. ARCADE leaves it off: it made always going deep better there. The speeds are the NFL's own (Big Data Bowl 2023, 2021 season weeks 1-8, 3,925 plain dropbacks) */
     ROLL: { NO_DRILL: 1, ON: 1, T0: 0.25, X: 5.5, Y: 8, DRIFT: 0.35, BOOT_FAKE: 0.6, BOOT_READ: 1.0, BITE_P: 0.5, BITE_T: 0.5 },      /* v1.02 (SIM): called rollouts and bootlegs (sim.js qbStep): the QB heads from T0 s for a spot Y yd outside the ball and X yd behind the line (a bootleg first fakes the handoff the other way for BOOT_FAKE s), then drifts toward the sideline; the throw on the move uses the usual on-the-move rules (his type) */
     QBP: { ON: 1, MIX: [['GUNSLINGER', 0.2], ['MANAGER', 0.2], ['TIMING', 0.2], ['IMPROVISER', 0.2], ['PROCESSOR', 0.2]],      /* v0.99 step 6: QB PERSONALITIES (brain-adapter read rules; sim.js gives each QB one from his id, the same every game, any type with any one).
         NEED: x the room he wants before he throws; DEEP: added room he wants on a deep route (15+; minus = takes contested shots); LEAD: s earlier than usual he looks at a route (throws before the break); READ_DT: s per read;
@@ -527,7 +535,7 @@ const REALISM = ['SIM', 'ARCADE'];
 const LEVEL_PASS = { DK: 3, RK: 0.02, PBU: 1.5, HI: 0.6 };      /* HI: above level 5 each level counts 0.6 (level 10 plays like 8 would at full strength: 47.5% completions there was too harsh) */
 const LEVEL_POCKET = { DRIFT: 0.45, LEV0: 0.5 };      /* v1.71 POCKET (#381, owner: 'Yes do all that'): pf 0 = the NFL pocket (as before), 1 = the easiest: the rushers' leverage drifts and moves (LINE DRIFT, DRIFT_EDGE, RATE) x (1 - .45 pf) and each block starts calmer (RUSH.LEV0 x (1 - .5 pf)). Time to a sack with no throw (pack, 1,775 snaps): pf 0 2.8 s, pf 1 3.85 s of game time (the phone's own clock reads about 1.5 x that: 4.3 -> about 5.8 s) */
 function pocketPf(level, pocket) {      /* EASY = 1, NFL = 0, NORMAL or missing = by level: 1 at level 1 down to 0 at level 5, 0 above */
-  const P = String(pocket || '').toUpperCase(); if (P === 'EASY') return 1; if (P === 'NFL') return 0;
+  if (typeof pocket === 'number') return pocket; const P = String(pocket || '').toUpperCase(); if (P === 'EASY') return 1; if (P === 'NFL') return 0;
   const lv = isFinite(level) ? Math.max(1, Math.min(10, level)) : 5; return lv < 5 ? (5 - lv) / 4 : 0;
 }
 function pocketCfg(C, pf) {
@@ -543,6 +551,35 @@ function levelCfg(C, level, pocket) {
   const nb = Object.assign({}, B, { MAN: sh(B.MAN), EYES: sh(B.EYES), CATCH: B.CATCH ? Object.assign(sh(B.CATCH), L.PBU ? { PBU: B.CATCH.PBU + B.CATCH.PBU_DEF * L.PBU * k } : {}) : B.CATCH,
     RUSH: B.RUSH ? Object.assign({}, B.RUSH, { BASE: B.RUSH.BASE * (1 + L.RK * k) }) : B.RUSH });
   return Object.assign({}, C, { BODY: nb });
+}
+/* v1.91, the owner's softeners ('Yes and yes', Dec 25): PICK = x every chance to catch a pick at the spot (the rest fall incomplete); PULL_R = how near a pulled throw must land to go to the man; PRESS_K / HIT_K = how wild a hurried or hit throw is; WHIFF / W_JUKE = a tackler's miss chance, and into a juke;
+   QB_SPD / QB_MOVE = x the QB's running speed and x his error throwing on the move */
+/* v1.91 (#472) STADIUM ARCADE (owner, Dec 25: 'a sort of casual mode for stadium ... not so much random sacks ... lots of deep passes ... quick and fun. Gun slinging'): the play pack's setup.style 'arcade'.
+   Laid over the SIM config; missing or 'sim' = SIM exactly. All JUDGMENTS, set by playing the same QB rule on this and on PIXEL. PF: the pocket at every level (1 = EASY; 1.5 = half again as much help, because the speed runs the rush faster too). LV0 + LVK x level = the level the DEFENSE plays at
+   (level 1 plays like 5.7, 5 like 7.7, 10 like 10): the extra time and the quick start make throwing easier, so coverage gives some back; difficulty comes from coverage, not sacks. SPEED: the game's speed (1 = true speed) when the setup sends none: L1 at level 1, PER more a level, at most TOP; a setup's own speed is kept in MIN..MAX.
+   REL: a near-instant start. DEEPH (BODY.CATCH.DEEPH, sim.js): help on balls past FROM air yards, all of it W yd later: REACT s later before a defender breaks on it, SPD x his speed to it, PBU x his chance to knock it out, INT x his chance to pick it, ERR x the throw's miss. Tried and left at no effect, because ARCADE then scored more than PIXEL + 3: REACT .25, PBU .5; kept as dials.
+   v1.98 (#490): ERR .9 -> 1.1 and INT 1 -> 1.3 (a deep ball's pick chance is then .78 of SIM's, a short one's still .6): always going deep was the best plan (level 5: 9.0 points a game against 5.5 for the open man). WHIFF and W_JUKE now reach the tackling (BODY.CONTACT); from v1.91 to v1.97 they were laid on the wrong block and did nothing */
+const STYLE_ARCADE = { PF: 1.5, LV0: 5.2, LVK: 0.5, REL: { DELAY: 0.03, DELAY_RND: 0.05, ACC_K: 0.7 }, DEEPH: { ON: 1, FROM: 10, W: 8, REACT: 0, SPD: 1, PBU: 1, INT: 1.3, ERR: 1.1 },
+  PICK: 0.6, PULL_R: 3.5, PRESS_K: 0.4, HIT_K: 1.5, WHIFF: 0.05, W_JUKE: 0.4, QB_SPD: 1.1, QB_MOVE: 0.8, SPEED: { MIN: 1, MAX: 1.4, L1: 1.15, PER: 0.04, TOP: 1.3 } };
+/* v1.92 (#476, owner Dec 25: silly extras behind one FUN switch; 'not too much worry about balance'). ARCADE only; numbers are judgments.
+   HELP (automatic in ARCADE): at levels 1..MAXLV, down FROM or more points, the defense plays LV levels easier at FULL points down, half of that at FROM.
+   HOT (FUN): N completions in a row and the QB is hot: ACC added to his accuracy until a pass isn't caught or he is sacked. SLOW (FUN): a ball going AY+ air yards: the last T s of its flight run at K x the speed, eased in and out over EASE s */
+const STYLE_FUN = { HELP: { MAXLV: 3, FROM: 14, FULL: 28, LV: 3 }, HOT: { N: 3, ACC: 1.5 }, SLOW: { AY: 20, T: 0.6, K: 0.45, EASE: 0.15 }, STEP: 0.04,
+  PICK_OFF: 0.6, GRAB: { WIN: 0.9, DIVE: 0.7, LEAP: 0.3, GAP: 0.35, HANG: 0.2, DOWN: 0.75, SLOW: 0.75, PBU: 0.8 },
+  FLEA: { MESH_X: 1.2, MESH_R: 1.9, RUN_X: 2, TURN: 0.2, FL: 0.4, PRESS: 1.2, TKL_R: 1.3, LEV: 0.7, PUSH: 0.6, BITE: { LB: 0.85, S: 0.5, CB: 0.3, MAN: 0.12 }, SEE: 0.2, SEE_RND: 0.2, BACK: 0.3, BACK_RND: 0.4, SPD: 0.85, LVL: 0.03, AGAIN: 0.45 } };      /* v1.94 (#476 C 3) THE FLEA FLICKER (BODY.TRICK), judgments. The back takes the ball MESH_X yd in front of the QB, runs at the line, stops RUN_X yd short of it (or when a free man is within PRESS yd), turns for TURN s and pitches it back (FL s in the air). A free man within TKL_R yd can tackle him first.
+     LEV / PUSH: until the ball is back a blocked rusher gets at most LEV of the way past his man and drives him PUSH as hard.
+     BITE: the chance a man plays the run (a linebacker or other short zone man, a deep man, a corner in zone, anyone in man coverage), LVL less a level above 5, and x AGAIN for each time it was called before in the game. He comes up at SPD x his speed from SEE (+ up to SEE_RND) s after the handoff until BACK (+ up to BACK_RND) s after the pitch */      /* v1.93 (#476 C 2) THE MOVES (FUN), small on purpose. PICK_OFF (BODY.CONTACT.MOVES): the runner's move may be named (JUKE with move spin / stiff / juke); one that doesn't fit the man in front of him works PICK_OFF as well.
+     GRAB (BODY.CATCH.GRAB): a tap in the last WIN s of a throw: he dives (when he would be more than GAP yd short) and reaches DIVE yd farther, then lies DOWN s (a touch ends it); or he leaps, LEAP yd higher, and lands HANG s later at SLOW x his speed. Either way a defender knocks it out PBU x as often */
+function funTrickCfg(C) { return Object.assign({}, C, { BODY: Object.assign({}, C.BODY, { TRICK: STYLE_FUN.FLEA }) }); }      /* v1.94 */
+/* the pack's own trick plays, in the phone's form (WR1 WR2 WR3 RB TE) */
+const TRICK_PLAYS = [{ id: 'flea', name: 'FLEA FLICKER', ds: 'Hand off, pitch it back, throw deep.', p: [{ x: -1, y: 5, t: 'post', d: 18, f: 0 }, { x: -1, y: 35, t: 'go', d: 24, f: 0 }, { x: -1, y: 28, t: 'in', d: 14, f: 0 }, { x: -5, y: 15.5, t: 'flat', d: 4, f: 0 }, { x: -1, y: 11, t: 'block', d: 0, f: 0 }] }];
+function funMovesCfg(C) {      /* v1.93: the moves on top of ARCADE */
+  const B = C.BODY; return Object.assign({}, C, { BODY: Object.assign({}, B, { CATCH: Object.assign({}, B.CATCH, { GRAB: STYLE_FUN.GRAB }), CONTACT: Object.assign({}, B.CONTACT, { MOVES: Object.assign({}, B.CONTACT.MOVES, { PICK_OFF: STYLE_FUN.PICK_OFF }) }) }) });
+}
+function arcadeCfg(C) {
+  if (!C.BODY || !C.BODY.CATCH) return C; const A = STYLE_ARCADE, B = C.BODY;
+  return Object.assign({}, C, { BODY: Object.assign({}, B, { PEDAL: Object.assign({}, B.PEDAL, { ON: 0 }), REL: Object.assign({}, B.REL, A.REL), CATCH: Object.assign({}, B.CATCH, { DEEPH: A.DEEPH, PICK: A.PICK, PRESS_K: A.PRESS_K, HIT_K: A.HIT_K, PULL: Object.assign({}, B.CATCH.PULL, { R: A.PULL_R }) }),
+    CONTACT: Object.assign({}, B.CONTACT, { W0: A.WHIFF, W_JUKE: A.W_JUKE }), QBT: Object.keys(B.QBT || {}).reduce(function (o, k) { const q = B.QBT[k]; o[k] = q && q.spd ? Object.assign({}, q, { spd: q.spd * A.QB_SPD, move: q.move * A.QB_MOVE }) : q; return o; }, {}) }) });
 }
 function cfgFor(mode) { return mode === 'ARCADE' ? CFG : Object.assign({}, CFG, SIM_OVR); }
 let PC_ACTIVE = CFG;                                    /* the config in use; the lab sets it from SETTINGS > REALISM. Node tests leave it at CFG (ARCADE), so their hashes do not move. */
@@ -1060,7 +1097,7 @@ function createSim(o) {
     ball: { x: 0, y: 0, height: 0, state: 'held', carrier: null }, outcome: null };
   let events = [], recs = [], defs = [], rushers = [], ols = [], QB = null, banjo = null;
   let ret = null, retInfo = null;      /* v1.53: the interception return (BODY.RET) */
-  let recSpec = [], jumpPlan = null, jumpN = 0, fillPlan = null, fillN = 0, spyWant = null, ctlMv = { x: 0, y: 0 }, opts_front = null, runLosY = null, runFirst = null, called = false, isRun = false, runPl = null, runId = null, front = null, diffK = 0, steer = { x: 0, y: 0 }, juke = null, jukeCd = 0, blockers = [], thr = null, thrRec = null, tSack = 0, winner = null, tThrow = null, res = null, wrS = 0, carrier = null, landSpot = null, teamStats = null, yacMan = false, qbm = null;
+  let playPA = false, recSpec = [], jumpPlan = null, jumpN = 0, fillPlan = null, fillN = 0, spyWant = null, ctlMv = { x: 0, y: 0 }, opts_front = null, runLosY = null, runFirst = null, called = false, isRun = false, runPl = null, runId = null, front = null, diffK = 0, steer = { x: 0, y: 0 }, juke = null, jukeCd = 0, blockers = [], thr = null, thrRec = null, tSack = 0, winner = null, tThrow = null, res = null, wrS = 0, carrier = null, landSpot = null, teamStats = null, yacMan = false, qbm = null;
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -1158,7 +1195,7 @@ function createSim(o) {
     QB = mk(S('QB')[0], 'off', 'QB', LOS + C.QB_X, MID); pl.push(QB);
     const wr = S('WR'), te = S('TE')[0], rb = S('RB')[0];
     /* v0.12: the receivers line up where the play's specs say (x from the line, y in the phone's 0..40 units + PHONE_Y0); a run uses SMASH's alignment and routes */
-    const play = playOf(isRun ? 'SMASH' : (opts.play || state.concept)) || PLAY_BY_ID.smash; state.concept = play.name; state.playId = play.id;
+    const play = playOf(isRun ? 'SMASH' : (opts.play || state.concept)) || PLAY_BY_ID.smash; state.concept = play.name; state.playId = play.id; playPA = !!play.pa; if (state.pa) delete state.pa;
     if (BD && BD.QBT && QB) {      /* v0.70: the QB's type */
       let ty = opts.qbType && BD.QBT[opts.qbType] ? opts.qbType : BD.QBT.FORCE && BD.QBT[BD.QBT.FORCE] ? BD.QBT.FORCE : null;
       if (!ty) { const u = hash01(String(QB.id || QB.nm || 'qb'), 11); let acc0 = 0; ty = BD.QBT.MIX[BD.QBT.MIX.length - 1][0]; for (let i = 0; i < BD.QBT.MIX.length; i++) { acc0 += BD.QBT.MIX[i][1]; if (u < acc0) { ty = BD.QBT.MIX[i][0]; break; } } }
@@ -1503,6 +1540,8 @@ function createSim(o) {
     });
     if (state.motion) defs.forEach(function (d) { if (d.motDelay) d.delay += d.motDelay; if (d.motReact !== undefined) d.delay = Math.min(d.delay, d.motReact); });      /* v1.35: motion: a busted traveler is a step late; a jet chaser is already running */
     if (PR && !isRun) proInit();
+    if (state.trick) recs[4].mode = 'trick';
+    if (BD && BD.PLAYACT && BD.PLAYACT.ON && !isRun && !state.trick && playPA && recs[4].rtype === 'BLOCK') paStart();
     if (SM && PR && !isRun && SM.CHIP_ADD) chipInit();      /* v0.41 */
     if (CV) defs.forEach(function (d) {      /* v0.37: the press: the corner jams his man (he loses speed off the line) or gets beaten (the corner turns late) */
       if (!d.press || !d.cov || d.cov.type !== 'man') return; const r = recs[d.cov.r]; if (!r) return;
@@ -1580,7 +1619,8 @@ function createSim(o) {
         if (CT.HIT_R && pr < CT.HIT_R && rng() < CT.HIT_P * (1 - pr / CT.HIT_R + 0.3) / 1.3) { mk *= CT.HIT_K; shortK += CT.HIT_SHORT; emit('QB_HIT', { by: prD ? prD.id : null }); qbHitV = { by: prD ? prD.id : null, until: state.t + 0.4 }; }      /* v0.60: hit as he lets it go: a wounded duck */
       }
       { const TD = BD && BD.THROWD && BD.THROWD.ON ? BD.THROWD : null, ay0 = land.x - LOS; if (TD && ay0 > TD.FROM) mk *= 1 + TD.K * (ay0 - TD.FROM); }      /* v1.65 (BODY.THROWD; NFL 2023): a long ball is harder to place: the miss grows K an air yard past FROM (NFL: with 3-5 yd of room a 20+ yd ball is caught 47%, a 0-9 yd one 88%; the lab's deep balls were caught 73%) */
-      const da = g() * ((CT.ANG + CT.ANG_PER * (10 - acc)) * mk + (CT.ANG0 || 0)), zL = g(), eL0 = CT.LEN0_LAND ? zL * (CT.LEN0 || 0) : 0, eL = zL * ((CT.LEN + CT.LEN_PER * (10 - acc)) * mk + (CT.LEN0 || 0)),      /* v1.81 (CATCH.ANG0 / LEN0): a floor every throw has, set feet or not (NFL: even a clean throw lands about a yard off); missing = 0, as before */ lineL = CT.LINE_LEN && CT.HGT && bullet;
+      const dE = CT.DEEPH ? 1 - (1 - CT.DEEPH.ERR) * deepU(land.x) : 1; mk *= dE;      /* v1.91 (CATCH.DEEPH.ERR) */
+      const da = g() * ((CT.ANG + CT.ANG_PER * (10 - acc)) * mk + (CT.ANG0 || 0) * dE), zL = g(), eL0 = CT.LEN0_LAND ? zL * (CT.LEN0 || 0) * dE : 0, eL = zL * ((CT.LEN + CT.LEN_PER * (10 - acc)) * mk + (CT.LEN0 || 0) * dE),      /* v1.81 (CATCH.ANG0 / LEN0): a floor every throw has, set feet or not (NFL: even a clean throw lands about a yard off); missing = 0, as before */ lineL = CT.LINE_LEN && CT.HGT && bullet;
       const dl = 1 - shortK + (lineL ? eL0 : eL);      /* v1.85 (CATCH.LEN0_LAND): on a bullet the LEN0 floor moves where the ball gets to him along its line (he adjusts to it), not only its height; before, it all went into the height, so it made balls in the dirt */
       land = { x: QB.x + Math.cos(a0 + da) * d0 * dl, y: QB.y + Math.sin(a0 + da) * d0 * dl };
       if (CT.HGT) vErr = gH() * (CT.ANG + CT.ANG_PER * (10 - acc)) * mk * CT.VERR * (bullet ? 1 : CT.VERR_LOB) * d0;      /* v0.64: the miss up or down */
@@ -1618,7 +1658,7 @@ function createSim(o) {
       let best = null, bd = 1e9; const alsoR = CT && CT.RALLY_R && list === defs ? CT.RALLY_R : C.BREAK_ALSO;      /* v0.82 (SIM): every cover man within RALLY_R yd of the spot rallies to the ball (after his own reaction; blind ones later), not only those within 4 yd */
       list.forEach(function (p) { const q = dist(p, land); if (q < bd) { bd = q; best = p; } });
       list.forEach(function (p) { const q = dist(p, land); if (p === best || q <= alsoR) {      /* v0.24 = phone v2.68: the nearest goes at any distance */
-        if (mode === 'ball' && CT && p.side === 'def') { p.tb = state.t + catchReact(p, land, flight); if (EY && p.cov && p.cov.type === 'zone' && Math.abs(p.lean || 0) > EY.LATE_FROM && Math.sign(p.lean) !== Math.sign(land.y - p.cov.zy - p.lean)) p.tb += EY.LATE * Math.min(1, Math.abs(p.lean) / EY.LEAN_DEEP); }      /* v0.53: he sees the throw (facing the QB) or reads the receiver (back to the QB) */
+        if (mode === 'ball' && CT && p.side === 'def') { p.tb = state.t + catchReact(p, land, flight) + (CT.DEEPH ? CT.DEEPH.REACT * deepU(land.x) : 0); if (EY && p.cov && p.cov.type === 'zone' && Math.abs(p.lean || 0) > EY.LATE_FROM && Math.sign(p.lean) !== Math.sign(land.y - p.cov.zy - p.lean)) p.tb += EY.LATE * Math.min(1, Math.abs(p.lean) / EY.LEAN_DEEP); }      /* v0.53: he sees the throw (facing the QB) or reads the receiver (back to the QB) */
         else if (mode === 'ball' && p.cov && p.cov.type === 'man' && land.x - LOS >= C.MAN_BLIND_X) p.tb = state.t + C.MAN_BLIND;
         else if (mode === 'ball' && EY && p.cov && p.cov.type === 'zone' && Math.abs(p.lean || 0) > EY.LATE_FROM && Math.sign(p.lean) !== Math.sign(land.y - p.cov.zy - p.lean)) p.tb = state.t + EY.LATE * Math.min(1, Math.abs(p.lean) / EY.LEAN_DEEP);      /* v0.33: he was leaning with the QB's eyes the other way: he breaks late */
         else p.mode = mode; } });      /* v0.25 = phone v3.19: a man defender is blind to a deep throw for .45 s (he stays in cover) */
@@ -1644,9 +1684,11 @@ function createSim(o) {
     if (isRun) {                       /* v0.9: a run play only takes SNAP, STEER and JUKE */
       if (a.t === 'SNAP' && state.phase === 'pre') snapRun();
       else if (a.t === 'STEER') { const m = Math.hypot(a.x, a.y); steer = m > 1 ? { x: a.x / m, y: a.y / m } : { x: a.x || 0, y: a.y || 0 }; if (state.yac && m > 0.25) yacMan = true; }
-      else if (a.t === 'JUKE') { if (state.yac) yacMan = true; doJuke(); }
+      else if (a.t === 'JUKE') { if (state.yac) yacMan = true; doJuke(a); }
       return;
     }
+    if (state.trick && !state.trick.done && state.phase === 'live') { if (a.t === 'THROW' || a.t === 'THROW_AT') qbm.pend = a; return; }      /* v1.94: the QB has no ball to throw yet: it goes as soon as he has it back */
+    if (state.pa && state.phase === 'live' && state.t < state.pa.free && (a.t === 'THROW' || a.t === 'THROW_AT')) { qbm.pend = a; return; }      /* v1.95: his hands are busy with the fake: the throw goes when they are free */
     if ((a.t === 'THROW' || a.t === 'THROW_AT') && state.t < qbm.pumpT) { qbm.pend = a; return; }      /* v0.33: a throw during a pump fake goes as soon as the pump is over */
     if (a.t === 'HOT' && state.phase === 'pre') { hotRoute(a); return; }
     if (a.t === 'SNAP' && state.phase === 'pre') snap();
@@ -1657,7 +1699,8 @@ function createSim(o) {
     else if (a.t === 'PUMP') doPump(a.target);
     else if (a.t === 'LOOKDIR') { if (state.ball.state === 'held') { const m = Math.hypot(a.x, a.y) || 1; let best = null, bc = 0.5; recs.forEach(function (r, i) { if (r.rtype === 'BLOCK') return; const dx = r.x - QB.x, dy = r.y - QB.y, dd = Math.hypot(dx, dy) || 1, c = (dx * a.x + dy * a.y) / (dd * m); if (c > bc) { bc = c; best = i; } }); if (best !== null && best !== qbm.look) { qbm.look = best; qbm.lookT0 = state.t; state.qb.look = best; } } }      /* v0.34: the right stick points his eyes at the receiver most in that direction */
     else if (a.t === 'STEER' && state.yac) { const m = Math.hypot(a.x, a.y); steer = m > 1 ? { x: a.x / m, y: a.y / m } : { x: a.x || 0, y: a.y || 0 }; if (m > 0.25) yacMan = true; }      /* v0.29: after a catch you steer the catcher */
-    else if (a.t === 'JUKE' && state.yac) { yacMan = true; doJuke(); }
+    else if (a.t === 'JUKE' && state.yac) { yacMan = true; doJuke(a); }
+    else if (a.t === 'GRAB') doGrab();
   }
 
   /* ---------- movement ---------- */
@@ -1705,6 +1748,7 @@ function createSim(o) {
   function bodyGain(p, v, top, dt) { return Math.min(top, v + accOf(p) * Math.max(0.15, 1 - BD.A_K * v / Math.max(1, top)) * dt); }      /* the acceleration falls off near top speed */
   function bodyMove(p, tx, ty, spd, dt, through) {
     bodySync(p);
+    if (p.ped !== undefined && p.ped < 50 && tx > p.x - 0.01) { const v = Math.min(Math.max(p.ped, 0.3), Math.max(0, 108 - p.x) * 2), l = clamp((ty - p.y) * 2, -spd, spd); tx = p.x + v; ty = p.y + l; spd = Math.min(spd, Math.hypot(v, l)); through = true; }      /* v1.96 (BODY.PEDAL): back at his pedal's speed, across as he needs */
     const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
     if (d < BD.ARRIVE && !through) { const s = Math.min(d, Math.max(p.bv, 1) * dt); if (d > 1e-6) { p.x += dx / d * s; p.y += dy / d * s; } p.bv = s / dt; p.vx = d > 1e-6 ? dx / d * p.bv : 0; p.vy = d > 1e-6 ? dy / d * p.bv : 0; return; }
     const th = Math.atan2(dy, dx); let df = th - p.bh; while (df > Math.PI) df -= 2 * Math.PI; while (df < -Math.PI) df += 2 * Math.PI;
@@ -1933,6 +1977,8 @@ function createSim(o) {
     if (RU && RU.LEV0) d.lev = Math.max(LN.L_MIN, RU.LEV0 * gH0());      /* v1.49: each block starts its own way (a good get-off, a bad set) */
   }
   function lineStep(d, b, edge, dt) {
+    if (state.trick && !state.trick.done) { d.lev = Math.min(d.lev, BD.TRICK.LEV); return LN.PUSH * BD.TRICK.PUSH; }      /* v1.94: the rush plays the run until the ball is back */
+    if (state.pa && state.t < BD.PLAYACT.LEV_T) d.lev = Math.min(d.lev, BD.PLAYACT.LEV);      /* v1.95 */
     const t = state.t; if (d.engT === null) d.engT = t;
     const adv = lineAdv(d, b, d.move), g = Math.sqrt(-2 * Math.log(1 - rngH() * 0.999999)) * Math.cos(2 * Math.PI * rngH());
     d.lev = Math.max(LN.L_MIN, d.lev + ((edge ? LN.DRIFT_EDGE : LN.DRIFT) + LN.RATE * adv) * dt + LN.SIG * Math.sqrt(dt) * g);
@@ -1974,7 +2020,7 @@ function createSim(o) {
     if (PR.SLIDE && free.length) {      /* v0.81 (SIM): the slide: a blocker left with no man (none within his reach) takes the free rusher nearest him, however far (before: a 5-man rush against 6 or 7 blockers could still leave a man free when the spare blocker was over 3.5 yd away across) */
       bl.forEach(function (b) { if (b.pr || !free.length) return; let best = null, bd = 1e9; free.forEach(function (d) { const q = Math.abs(d.y - b.y); if (q < bd) { bd = q; best = d; } }); if (best && bd <= PR.SLIDE) { b.pr = best; best.bl = b; free.splice(free.indexOf(best), 1); if (b.pos === 'OL') b.man = best; } });
     }
-    if (PR.CHECK_REL && free.length) {      /* v0.75 (SIM): the check release: a back with a route looks for a blitzer before he goes out; with a rusher nobody has, he stays in and blocks him (the free man nearest the QB) */
+    if (PR.CHECK_REL && free.length && !state.trick) {      /* v0.75 (SIM): the check release: a back with a route looks for a blitzer before he goes out; with a rusher nobody has, he stays in and blocks him (the free man nearest the QB) */
       const rb = recs[4];
       if (rb && rb.rtype !== 'BLOCK' && rb.x < LOS && dist(rb, QB) <= PR.CHECK_REL) {
         let best = null, bd = 1e9; free.forEach(function (d) { const q = dist(d, QB); if (q < bd) { bd = q; best = d; } });
@@ -2007,7 +2053,7 @@ function createSim(o) {
       const dx = ax - d.x, dy = ay - d.y, dd = Math.hypot(dx, dy) || 1, ux = dx / dd, uy = dy / dd;
       if (!d.eng) {
         bodyMove(d, ax, ay, d.spdFull * (RU && RU.APPROACH ? RU.APPROACH : PR.APPROACH), dt, true);
-        chase(b, d.x + ux * PR.CONTACT, d.y + uy * PR.CONTACT, PR.SET_SPD, dt);
+        if (!(state.pa && !state.pa.done && b === recs[4])) chase(b, d.x + ux * PR.CONTACT, d.y + uy * PR.CONTACT, PR.SET_SPD, dt);      /* v1.95: the back fakes first */
         if (dist(d, b) <= PR.ENGAGE) { d.eng = true; d.wasEng = b.id; emit('BLOCK', { blocker: b.id, defender: d.id }); }
         return;
       }
@@ -2022,7 +2068,7 @@ function createSim(o) {
       if (dist(d, QB) <= PR.COLLAPSE) { d.tb = t; }      /* driven into the QB: he is free next step */
     });
     ols.concat(recs).forEach(function (h) {      /* a helper stands beside the pair he doubles */
-      if (!h.prHelp || h.pr) return; const d = h.prHelp; if (d.mode !== 'rush' || !d.eng) { if (h.pos === 'OL' && d.mode !== 'rush') freeBlocker(h, dt); return; }
+      if (!h.prHelp || h.pr || (state.pa && !state.pa.done && h === recs[4])) return; const d = h.prHelp; if (d.mode !== 'rush' || !d.eng) { if (h.pos === 'OL' && d.mode !== 'rush') freeBlocker(h, dt); return; }
       chase(h, d.x + (QB.x - d.x) * 0.15, d.y + (Math.sign(h.y - d.y) || 1) * 0.8, PR.SET_SPD, dt);
     });
   }
@@ -2121,11 +2167,22 @@ function createSim(o) {
      (opens and runs), faster as the cushion runs out: standing still KEEP_RUN yd before the cushion, the receiver's own speed at the cushion. Before, he
      stood still until the receiver was 3.5 yd off, then had to start from nothing, and a vertical ran past him by 2-4 yd while the ball was in the air.
      A faster receiver than he is (SPEED_K a yd/s of edge) gets more cushion. */
+  /* v1.96 (BODY.PEDAL): how fast a deep zone man gives ground now: the backpedal's own speed by the clock, or what the closest receiver coming at him asks (COVER.KEEP) */
+  function pedT(d) { const L = BD.PEDAL[d.pedH ? 'HALF' : 'REST'], t = state.t; if (t <= L[0][0]) return L[0][1] * t / L[0][0]; for (let i = 1; i < L.length; i++) if (t < L[i][0]) return L[i - 1][1] + (L[i][1] - L[i - 1][1]) * (t - L[i - 1][0]) / (L[i][0] - L[i - 1][0]); return L[L.length - 1][1]; }
+  function pedV(d, cv) {
+    const PE = BD && BD.PEDAL && BD.PEDAL.ON ? BD.PEDAL : null; d.ped = undefined;
+    if (!PE || !CV || !CV.KEEP || !cv || cv.type !== 'zone' || !cv.deep || d.pos !== 'DB' || state.t > PE.T || d.x0 - LOS < PE.DEEP || state.ball.state !== 'held' || qbm.loose) return;
+    if (d.pedH === undefined) { const had = d.pmRole; d.pedH = pmRole(d, cv) === 'half'; d.pmRole = had; }
+    if (!PE[d.pedH ? 'HALF' : 'REST']) return;
+    let v = pedT(d);
+    recs.forEach(function (r) { if (r.rtype === 'BLOCK' || !(r.vx > 2) || Math.abs(r.y - d.y) > PE.SIDE || r.x > d.x + 3) return; const g = d.x - r.x, cush = CV.CUSH + CV.KEEP.SPEED_K * Math.max(0, (r.spd || 0) - d.spdFull); v = Math.max(v, g < cush ? 99 : r.vx * clamp(1 - (g - cush) / CV.KEEP.RUN, 0, 1)); });
+    d.ped = v;
+  }
   function deepChase(d, r, ty, spd, dt) {
     const K = CV.KEEP; if (!K || !(r.vx > 2)) return chase(d, deepX(d, r), ty, spd, dt);
     const cush = CV.CUSH + K.SPEED_K * Math.max(0, (r.spd || 0) - d.spdFull), g = d.x - r.x;
     if (g < cush) return chase(d, r.x + cush, ty, spd, dt);
-    const vb = Math.min(d.spdFull, r.vx * clamp(1 - (g - cush) / K.RUN, 0, 1));
+    const vb = Math.max(Math.min(d.spdFull, r.vx * clamp(1 - (g - cush) / K.RUN, 0, 1)), d.ped === undefined ? 0 : pedT(d));
     chase(d, d.x + Math.max(vb, 0.3) * 0.5, ty, Math.min(spd, Math.max(vb, Math.abs(ty - d.y) * 2)), dt);
   }
   function ZLp(d, r, dt) {      /* v1.66 (BODY.ZLANE, PM): a flat or curl-flat defender playing a short receiver walls off the throwing lane CUSH yd from him at SHORT_CLOSE of his speed, once the receiver has broken (before: he jumped to a yard off him at full speed) */
@@ -2289,16 +2346,20 @@ function createSim(o) {
     if (banjo) banjoStep();
     if (spyWant && !state.spy) spyPick();
     defs.forEach(function (d) {
+      d.ped = undefined;
       const dt = d.dropK && d.cov && d.cov.type === 'zone' && d.mode !== 'pursue' ? dt0 * d.dropK : dt0;      /* v0.27 = phone v3.25: a fake blitz's dropping lineman, in every zone move and breaking on the ball */
       if (d.tb && state.t >= d.tb && d.mode === 'cover' && state.ball.state === 'air') { d.tb = 0; d.mode = 'ball'; }      /* v0.25: the blind time is over: he breaks on the ball */
       if (d.mode === 'ball') { if (CT && CT.OWN_SPD) { const tu = CT.THRU && CT.THRU_DEF && thr && thr.rec && thr.rec.thruU; let ek = 1; const EA = CT.EARLY; if (tu && EA && EA.ON && thr) { const spare = thr.t0 + thr.flight - state.t - dist(d, landSpot) / Math.max(d.spdFull || 7, 1); ek = Math.min(d.earlyK === undefined ? 1 : d.earlyK, (EA.K || 0) + (1 - (EA.K || 0)) * clamp((EA.T + EA.W - spare) / EA.W, 0, 1)); d.earlyK = ek; }      /* v1.82 (CATCH.EARLY): a defender who will get to the spot with time to spare plays the spot itself, not THRU_DEF past it (he sits on the route); kept once set */
-        moveToward(d, landSpot.x + (tu ? tu.x * CT.THRU_DEF * ek : 0), landSpot.y + (tu ? tu.y * CT.THRU_DEF * ek : 0), d.spdFull, dt); return; }      /* v1.62 (CATCH.THRU_DEF): with the target running through the catch, a defender breaks to where he is going (THRU_DEF yd past the spot) */ const und = d.cov && d.cov.type === 'man' && recs[d.cov.r].x > d.x + C.MAN_UNDER; moveToward(d, landSpot.x, landSpot.y, wrS * (und ? 1 : C.TRACK_MULT) * C.TRACK_DEF, dt); return; }      /* v0.53 (SIM): his own speed */      /* v0.25 = v3.19: 1.0 x (not 1.15) when underneath his man */
+        moveToward(d, landSpot.x + (tu ? tu.x * CT.THRU_DEF * ek : 0), landSpot.y + (tu ? tu.y * CT.THRU_DEF * ek : 0), CT.DEEPH ? d.spdFull * (1 - (1 - CT.DEEPH.SPD) * deepU(landSpot.x)) : d.spdFull, dt); return; }      /* v1.62 (CATCH.THRU_DEF): with the target running through the catch, a defender breaks to where he is going (THRU_DEF yd past the spot) */ const und = d.cov && d.cov.type === 'man' && recs[d.cov.r].x > d.x + C.MAN_UNDER; moveToward(d, landSpot.x, landSpot.y, wrS * (und ? 1 : C.TRACK_MULT) * C.TRACK_DEF, dt); return; }      /* v0.53 (SIM): his own speed */      /* v0.25 = v3.19: 1.0 x (not 1.15) when underneath his man */
       if (d.mode === 'pursue') { if (state.t < d.stun) { stunStep(d, dt); return; } pursue(d, carrier, d.spdFull, dt, C.PURSUE_LEAD); return; }
       if (d.mode !== 'cover') { stand(d); return; }
+      if (d.flea && t >= d.flea.t0) { if (t < d.flea.t1 && (!thr)) { chase(d, Math.max(recs[4].x, LOS - 1), recs[4].y, d.spdFull * BD.TRICK.SPD, dt); return; } d.flea = null; }      /* v1.94: he plays the run */
+      if (d.pab && t >= d.pab.t0) { if (t < d.pab.t1 && state.ball.state === 'held' && !qbm.loose) { chase(d, LOS + 1, d.y + (recs[4].y - d.y) * 0.3, d.spdFull * BD.PLAYACT.SPD, dt); return; } d.pab = null; }      /* v1.95: he steps up for the run */
       if (d.spy) { if (state.ball.state === 'held' && !carrier) { if (spyStep(d, dt)) return; } else { d.spy = false; if (state.ball.state === 'air') { d.mode = 'ball'; return; } } }      /* v1.04: the spy mirrors the QB; once the ball is out he goes to it */
       if (d.bite && t >= d.bite.t0 && t < d.bite.t1 && state.ball.state === 'held') { chase(d, d.bite.x, d.bite.y, d.spdFull * EY.BITE_SPD, dt); return; }      /* v0.33: he bites on the pump fake */
       if (d.jump && state.ball.state === 'held' && t < d.jump.t1) { const r = recs[d.jump.r]; chase(d, r.x + (r.vx || 0) * EY.JUMP.LEAD, r.y + (r.vy || 0) * EY.JUMP.LEAD, d.spdFull, dt); return; }      /* v1.32 (SIM, EYES.JUMP): he jumps the route the QB is staring at: drives on where the receiver is going */
       if (SM && SM.PL_R && state.scrDrill && state.ball.state === 'held' && t >= d.delay && d.cov && d.cov.type !== 'man' && plasterStep(d, dt)) return;      /* v0.44: plaster on a scramble */
+      pedV(d, d.cov);
       const cv = d.cov, LN = d.lean || 0;      /* v0.33 (SIM): a zone defender with no receiver to play drifts with the QB's eyes (d.lean) */
       if (t < d.delay && !(MN && MN.NO_READ && cv.type === 'man' && !(d.beatT && t < d.beatT))) { moveToward(d, d.x + 10, d.y, C.BACKPEDAL, dt); return; } /* RULES 4: backpedals while he reads (v0.68 SIM: not a man defender: his lag is in manStep) */
       if (cv.type === 'man') {
@@ -2372,6 +2433,7 @@ function createSim(o) {
   /* v0.53 (SIM): how long after the throw a defender breaks on the ball. A zone defender (eyes on the QB) or a man defender facing within SEE rad of the QB sees it leave and breaks after REACT;
      with his back to the QB (running with a receiver) he only knows when the receiver looks back and reaches: BACK_LATE s before it gets there,
      and he never sees the ball itself (p.blindBall: he can only play through the receiver's hands). */
+  function deepU(x) { const H = CT && CT.DEEPH; return H && H.ON ? clamp((x - state.los - H.FROM) / H.W, 0, 1) : 0; }      /* v1.91 (CATCH.DEEPH, STADIUM ARCADE): 0 on a short ball, 1 on a deep one; missing = 0 = as before */
   function catchReact(p, land, flight) {
     const f = p.facing !== undefined ? p.facing : (p.bh || 0), a = Math.atan2(QB.y - p.y, QB.x - p.x); let df = Math.abs(a - f); while (df > Math.PI) df = Math.abs(df - 2 * Math.PI);
     const rt = (p.rt && p.rt.def) || 5;
@@ -2393,7 +2455,8 @@ function createSim(o) {
     if (thr && thr.junk) { ball.height = 0; return incomplete('THROWN_AWAY'); }      /* v1.25 (BODY.JUNK): a throw-away: it hits the grass (or goes out of bounds) */
     let rec = null, rq = 1e9;
     recs.forEach(function (r) { if (r.rtype === 'BLOCK' && r.mode !== 'ball') return; const q = dist(r, L); if (q < rq) { rq = q; rec = r; } });
-    if (rq > RM) rec = null;
+    const GB = CT.GRAB && state.grab && thr && thr.rec && rec === thr.rec ? CT.GRAB : null, dvU = GB && state.grab.move === 'dive' ? GB.DIVE : 0;      /* v1.93: his dive */
+    if (rq > RM + dvU) rec = null;
     const H = thr.ln ? thr.h1 : null, over = function (p) { return H !== null && p.top !== undefined && H > p.top; };      /* v0.64: the ball's height when it gets there */
     let why0 = 'NO_RECEIVER';
     if (H !== null && H < CT.LOW) { if (!oob) return incomplete('LOW'); }
@@ -2407,20 +2470,21 @@ function createSim(o) {
     const lungeK = function (q) { return q <= CT.REACH ? 1 : 1 - CT.LUNGE_K * (q - CT.REACH) / CT.LUNGE; };
     const hgtK = function (p) { return H === null || p.reach === undefined ? 1 : clamp(1 - CT.HIGH_K * Math.max(0, H - p.reach) - CT.LOW_K * Math.max(0, CT.COMF - H), 0.2, 1); };      /* v0.64: a jump or a scoop is harder */
     const hpK = function (d) { return H === null || !rec || d.top === undefined || H <= Math.min(rec.reach, d.reach) ? 1 : clamp(1 + CT.HP_K * (d.top - rec.top), 0.3, 1.7); };      /* v0.64: a high ball goes to whoever gets higher */
+    const dU = deepU(L.x), DH = dU > 0 ? CT.DEEPH : null, dI = (DH ? 1 - (1 - DH.INT) * dU : 1) * (CT.PICK === undefined ? 1 : CT.PICK), dP = DH ? 1 - (1 - DH.PBU) * dU : 1;      /* v1.91 (CATCH.DEEPH) */
     const ID = CT.INTD && CT.INTD.ON ? CT.INTD : null, dB = ID ? clamp((L.x - state.los - ID.FROM) * ID.K, 0, ID.MAX) : 0;      /* v1.70 (CATCH.INTD): on a ball thrown past FROM air yards, a defender in position catches more of what he gets his hands on (K a yard, up to MAX): he has had time to find it. NFL 2023: about 1 interception to 4.3 balls defended (the lab had 1 to 8), and picks on 10+ yd balls 4.7-5.1% (lab 1.3-2.7%) */
     const first = ds.find(function (e) { return e.saw && e.q <= RM; });
     if (first && (!rec || first.q <= rq - CT.INT_EDGE)) {      /* he is there first: his ball */
-      const pk = clamp((rec ? CT.INT_HANDS : CT.INT_FREE) + dB + CT.INT_DEF * (dr(first.d) - 5), 0.05, 0.9) * lungeK(first.q) * hgtK(first.d);
+      const pk = clamp((rec ? CT.INT_HANDS : CT.INT_FREE) + dB + CT.INT_DEF * (dr(first.d) - 5), 0.05, 0.9) * lungeK(first.q) * hgtK(first.d) * dI;
       if (rng() < pk) return intercept(first.d);
       return incomplete(rec ? 'BROKEN_UP' : why0, first.d);
     }
     if (!rec) return incomplete(why0);
     for (let i = 0; i < ds.length; i++) {      /* defenders at the catch point try to get it out, the nearest first */
       const e = ds[i]; if (e.ta >= CT.SECURE) continue;      /* he gets to the catch while it is being secured */
-      const p = clamp(CT.PBU + CT.PBU_DEF * (dr(e.d) - 5), 0.05, 0.95) * Math.pow(1 - e.ta / CT.SECURE, CT.LATE_POW || 1) * (e.saw ? 1 : CT.PBU_BLIND) * hpK(e.d) * (CT.PBU_ZONE && e.d.cov && e.d.cov.type === 'zone' && L.x - state.los < (CT.PBU_ZONE_X || 99) ? CT.PBU_ZONE : 1);      /* v1.73 (CATCH.PBU_ZONE): a zone defender coming to the catch knocks it away less than one on the man (NFL 2023, 0-9 air yards, 1-2 yd of room at the arrival: caught 69% vs zone, 65% vs man; the lab had 55% vs zone, 69% vs man) */
-      if (rng() < p) { if (e.saw && e.q <= RM && e.q - rq < CT.INT_EDGE && rng() < CT.TIP + dB) return intercept(e.d); return incomplete('BROKEN_UP', e.d); }
+      const p = (GB && GB.PBU ? GB.PBU : 1) * clamp(CT.PBU + CT.PBU_DEF * (dr(e.d) - 5), 0.05, 0.95) * Math.pow(1 - e.ta / CT.SECURE, CT.LATE_POW || 1) * (e.saw ? 1 : CT.PBU_BLIND) * hpK(e.d) * (CT.PBU_ZONE && e.d.cov && e.d.cov.type === 'zone' && L.x - state.los < (CT.PBU_ZONE_X || 99) ? CT.PBU_ZONE : 1) * dP;      /* v1.73 (CATCH.PBU_ZONE): a zone defender coming to the catch knocks it away less than one on the man (NFL 2023, 0-9 air yards, 1-2 yd of room at the arrival: caught 69% vs zone, 65% vs man; the lab had 55% vs zone, 69% vs man) */
+      if (rng() < p) { if (e.saw && e.q <= RM && e.q - rq < CT.INT_EDGE && rng() < (CT.TIP + dB) * dI) return intercept(e.d); return incomplete('BROKEN_UP', e.d); }
     }
-    const lk = lungeK(rq), hk = hgtK(rec);
+    const lk = dvU ? (rq <= CT.REACH ? 1 : 1 - CT.LUNGE_K * (rq - CT.REACH) / (CT.LUNGE + dvU)) : lungeK(rq), hk = hgtK(rec);
     let pc = clamp(CT.HANDS + CT.HANDS_K * (rec.cat - 5), 0.5, 0.99) * lk * hk;
     if (thr.bullet && thr.d < CT.BULLET_D) pc -= CT.BULLET_CLOSE;
     if (rng() < pc) return complete(rec);
@@ -2463,6 +2527,9 @@ function createSim(o) {
   }
   function complete(r) {
     const ball = state.ball; ball.state = 'carried'; ball.carrier = r.id;
+    if (state.grab && state.grab.id === r.id && CT && CT.GRAB) { const G = CT.GRAB, dv = state.grab.move === 'dive'; state.grab.caught = true; state.grab.up = r2(state.t + (dv ? G.DOWN : G.HANG)); if (dv) { r.downT = state.t + G.DOWN; r.vx = 0; r.vy = 0; r.bv = 0; } else { r.vx *= G.SLOW; r.vy *= G.SLOW; r.bv = (r.bv || 0) * G.SLOW; } }
+    else if (state.grab) state.grab.caught = false;      /* a teammate got there first */
+    if (r.leapU) { r.top -= r.leapU; r.reach -= r.leapU; r.leapU = 0; }
     carrier = r; r.mode = 'run'; r.catchX = r.x; r.catchT = state.t; state.yac = true;      /* v0.29: the lab hands the stick to you now */
     r.safe = BD && BD.NO_SAFE ? 0 : (r.x - LOS >= C.SAFE_LONG || state.defense === 'MAN' || (state.live && (C.SAFE_MAN.indexOf(state.live.scheme) >= 0 || state.live.man))) ? 0 : C.TK_SAFE;      /* v0.27: an ADVANCED man scheme (family M) too */      /* v0.25 = phone v3.13/v3.21 */
     emit('CATCH', BD ? { receiver: r.id, x: r2(r.x), y: r2(r.y), air: r2(r.x - LOS), room: r2(roomAt(r)) } : { receiver: r.id, x: r2(r.x), y: r2(r.y), air: r2(r.x - LOS) });      /* v1.00: room = the nearest defender when the ball got there */
@@ -2471,11 +2538,13 @@ function createSim(o) {
   function helpOf(d) { return d.cov && d.cov.type === 'man' && thr && thr.rec && recs[d.cov.r] === thr.rec ? 'MAN' : d.pos === 'DB' && d.x0 - LOS >= 8 ? 'SAFETY' : d.pos === 'DL' ? 'LINEMAN' : 'ZONE'; }      /* v1.00: who made the play on the ball: the target's own man, a safety coming over, a zone defender, a lineman */
   function roomAt(r) { let m = 99; defs.concat(rushers).forEach(function (q) { m = Math.min(m, dist(q, r)); }); return m; }
   function incomplete(why, by) {
+    if (state.grab) state.grab.caught = false;
     state.ball.state = 'dead'; state.ball.height = 0;      /* v0.30: an incomplete pass ends on the grass */
     const ie = by ? { why: why, target: thr.rec ? thr.rec.id : null, by: by.id } : { why: why, target: thr.rec ? thr.rec.id : null }; if (BD && thr.rec) ie.room = r2(roomAt(thr.rec)); if (BD && by) ie.help = helpOf(by); emit('INCOMPLETE', ie); if (thrRec) thrRec.why = why + (ie.help ? '/' + ie.help : '');      /* v1.43: why it fell (for the by-route numbers) */      /* v0.63: who knocked it down */
     whistle('INCOMPLETE', null, 0);
   }
   function intercept(d) {
+    if (state.grab) state.grab.caught = false;
     state.ball.state = 'picked'; state.ball.carrier = d.id; d.stat.pk = 1; if (thrRec && BD) thrRec.why = 'INT/' + helpOf(d);
     emit('INTERCEPTION', BD ? { defender: d.id, x: r2(d.x), y: r2(d.y), help: helpOf(d) } : { defender: d.id, x: r2(d.x), y: r2(d.y) });
     const RT = BD && BD.RET && BD.RET.ON ? BD.RET : null;      /* v1.53 (SIM, BODY.RET; bulletin #332): the pick is run back */
@@ -2508,6 +2577,7 @@ function createSim(o) {
   }
   function updBall(dt) {
     const b = state.ball;
+    if (state.trick && !state.trick.done && b.state !== 'held') return;      /* v1.94: trickStep has the ball */
     if (b.state === 'held') { b.x = QB.x; b.y = QB.y; b.height = 1.2; }
     else if (b.state === 'air') {
       const u = (state.t - thr.t0) / thr.flight;
@@ -2548,7 +2618,8 @@ function createSim(o) {
   }
   function updCarrier(dt) {
     const r = carrier, spd = r.spd * C.RUN_BOOST;
-    if (yacMan) { yacStep(r, spd, dt); if (state.phase !== 'live') return; }      /* v0.29: you steer him (stick / arrows, A or RT = juke) */
+    const lying = r.downT && state.t < r.downT; if (lying) { r.vx = 0; r.vy = 0; r.bv = 0; }      /* v1.93: after a diving catch he gets up first */
+    else if (yacMan) { yacStep(r, spd, dt); if (state.phase !== 'live') return; }      /* v0.29: you steer him (stick / arrows, A or RT = juke) */
     else {
     let vyT = 0, near = null, nd = 1e9;
     defs.concat(rushers).forEach(function (d) { const dx = d.x - r.x; if (dx > -1 && dx < 7 && Math.abs(d.y - r.y) < 4 && dx < nd) { nd = dx; near = d; } });
@@ -2572,6 +2643,7 @@ function createSim(o) {
       const behind = d.x < r.x, reach = behind ? C.TK_REACH_BEHIND : C.TK_REACH_HEAD, q = dist(d, r);
       if (q > reach) continue;
       state.contact = { by: d.id, runner: r.id, t: state.t };      /* v0.62 view only: the moment a tackle try starts */
+      if (lying) { emit('CONTACT', { defender: d.id, runner: r.id, angle: 'head-on', x: r2(r.x - LOS) }); d.stat.tkl = 1; return whistle('COMPLETE', d, r.x - LOS); }      /* v1.93: touched on the ground */
       let near = 0; all.forEach(function (e) { if (dist(e, r) <= C.TK_EXTRA_R) near++; });
       const rr = r.pos === 'RB' ? r.rt.run : r.rt.spd;
       if (CN) {      /* v0.65: contact (a QB on the run can fumble; a receiver's fumbles wait for the game to count them) */
@@ -2764,17 +2836,28 @@ function createSim(o) {
     if (MV && k === 'juke' && state.t < juke.t0) return { sp: spd * MV.PLANT_SPD, vy: vyT };      /* v0.90: the plant step: he keeps his line at PLANT_SPD for PLANT s (the cut starts at t0) */
     return { sp: spd * jkBoost(), vy: clamp(vyT + juke.dir * RC.JUKE_VY, -RC.VY_MAX * 1.2, RC.VY_MAX * 1.2) };
   }
-  function doJuke() {
+  /* v1.93 (CATCH.GRAB; FUN): the player goes for the ball: the target dives or leaps. Once a throw */
+  function doGrab() {
+    const G = CT && CT.GRAB; if (!G || !thr || !thr.rec || thr.junk || thr.batted || state.grab || state.ball.state !== 'air' || !landSpot) return;
+    const T = thr.t0 + thr.flight - state.t, r = thr.rec; if (T > G.WIN || T <= 0) return;
+    const v = r.spd || 7, gap = dist(r, landSpot) - v * T, dive = gap > G.GAP;
+    if (!dive && r.top !== undefined) { r.top += G.LEAP; r.reach += G.LEAP; r.leapU = G.LEAP; }
+    state.grab = { id: r.id, move: dive ? 'dive' : 'leap', t0: r2(state.t), at: r2(thr.t0 + thr.flight), dir: r2(Math.atan2(landSpot.y - r.y, landSpot.x - r.x)), caught: null, up: null };
+    emit('GRAB', { by: r.id, move: state.grab.move, at: state.grab.at, dir: state.grab.dir });
+  }
+  function doJuke(a) {
     if (state.phase !== 'live' || !carrier || carrier.mode !== 'run' || state.t < jukeCd) return;
     let dir = Math.abs(steer.y) > 0.2 ? Math.sign(steer.y) : 0, near = null, nd = 1e9;
     rushers.concat(defs).forEach(function (d) { const q = dist(d, carrier); if (d.mode === 'pursue' && q < nd) { nd = q; near = d; } });
+    const MP = BD && BD.CONTACT && BD.CONTACT.MOVES && BD.CONTACT.MOVES.PICK_OFF !== undefined ? BD.CONTACT.MOVES.PICK_OFF : null, ask = MP !== null && a && (a.move === 'spin' || a.move === 'stiff' || a.move === 'juke') ? a.move : null;      /* v1.93: a named move (FUN) */
+    if (ask && a.dir) dir = Math.sign(a.dir);
     if (!dir) dir = near ? (carrier.y >= near.y ? 1 : -1) : 1;
     if (carrier.y < 6) dir = 1; else if (carrier.y > FW - 6) dir = -1;
     juke = { t0: state.t, dir: dir }; jukeCd = state.t + RC.JUKE_CD;
     carrier.jk = state.t + RC.JUKE_WIN;      /* v0.24 = phone v3.01: a window that lowers the tackle chance; no stun, no free pass */
     const MV = BD && BD.CONTACT && BD.CONTACT.MOVES;
     if (MV) {      /* v0.87 (SIM): one button, the move that fits the man it is aimed at (the nearest pursuer): square in front and close, a SPIN; coming from the side, a STIFF ARM (not at a man behind him: a cut); else a JUKE (a cut). The move works on that man only */
-      const a0 = near ? angOf(near, carrier) : 0; juke.move = !near || a0 === 2 ? 'juke' : a0 === 1 ? 'stiff' : nd < MV.SPIN_R ? 'spin' : 'juke'; carrier.jkOn = near; carrier.jkMove = juke.move;
+      const a0 = near ? angOf(near, carrier) : 0; juke.move = !near || a0 === 2 ? 'juke' : a0 === 1 ? 'stiff' : nd < MV.SPIN_R ? 'spin' : 'juke'; carrier.jkFit = 1; if (ask) { if (ask !== juke.move) carrier.jkFit = MP; juke.move = ask; } carrier.jkOn = near; carrier.jkMove = juke.move;
       const pT = juke.move === 'juke' && MV.PLANT ? MV.PLANT : 0; if (pT) { juke.t0 = state.t + pT; carrier.jk = state.t + pT + RC.JUKE_WIN; }      /* v0.90 (#280): a juke plants first: the cut and its window start PLANT s later */
       emit('JUKE', pT ? { dir: dir, move: juke.move, at: near ? near.id : null, plantT: pT } : { dir: dir, move: juke.move, at: near ? near.id : null }); return;
     }
@@ -2939,9 +3022,10 @@ function createSim(o) {
     const bite = CN.JUKE_BITE ? clamp((close - CN.JUKE_BITE[0]) / (CN.JUKE_BITE[1] - CN.JUKE_BITE[0]), 0, 1) : 1, MV = CN.MOVES;
     if (!MV) return CN.W_JUKE * bite;
     if (r.jkOn !== d) return 0;      /* v0.87: a move beats the man it was aimed at, not everyone who arrives in the next half second */
-    if (r.jkMove === 'spin') return MV.W_SPIN * bite;
-    if (r.jkMove === 'stiff') { const a = r.ab || {}, pw = a.power !== undefined ? a.power : 5; return MV.W_STIFF * clamp(wtOf(r) / wtOf(d), 0.6, 1.5) * (1 + MV.POW_K * (pw - 5)); }      /* a stiff arm: his weight over the tackler's, and his power */
-    return CN.W_JUKE * bite;
+    const fit = r.jkFit === undefined ? 1 : r.jkFit;      /* v1.93: a named move that doesn't fit works less */
+    if (r.jkMove === 'spin') return MV.W_SPIN * bite * fit;
+    if (r.jkMove === 'stiff') { const a = r.ab || {}, pw = a.power !== undefined ? a.power : 5; return MV.W_STIFF * clamp(wtOf(r) / wtOf(d), 0.6, 1.5) * (1 + MV.POW_K * (pw - 5)) * fit; }      /* a stiff arm: his weight over the tackler's, and his power */
+    return CN.W_JUKE * bite * fit;
   }
   function contactTry(d, r, jk) {
     const dx = r.x - d.x, dy = r.y - d.y, q = Math.hypot(dx, dy) || 1, ux = dx / q, uy = dy / q;
@@ -3374,11 +3458,58 @@ function createSim(o) {
       p._avx = (p.x - p._ax) / dt; p._avy = (p.y - p._ay) / dt; p._av = v1;
     });
   }
+  /* v1.95 (BODY.PLAYACT) PLAY ACTION: state.pa = { by, phase: 'mesh' | 'show' | 'done', done, free }: the back's fake; the ball stays the QB's */
+  function paStart() {
+    const K = BD.PLAYACT, boot = state.qb.roll && state.qb.roll.k === 'boot';
+    state.pa = { by: recs[4].id, phase: 'mesh', done: false, free: boot ? K.FREE_BOOT : K.FREE };
+    if (state.qb.drop && !boot) state.qb.drop = Object.assign({}, state.qb.drop, { t: r2(state.qb.drop.t + K.DROP_T), ready: r2(state.qb.drop.ready + K.DROP_T) });
+    defs.forEach(function (d) { const u = rng(), v = rng(), w = rng(), dep = d.x0 - LOS, lb = d.pos !== 'DB', man = d.cov && d.cov.type === 'man'; if (d.spy || dep < 2 || (!lb && (dep >= K.DEEP || man)) || u >= (lb ? K.LB : K.NEAR)) return; const t0 = K.SEE + v * K.SEE_RND; d.pab = { t0: t0, t1: t0 + K.UP + w * K.UP_RND }; emit('BITE', { def: d.id, fake: 'PA' }); });
+  }
+  function paStep(dt) {
+    const K = BD.PLAYACT, A = state.pa, rb = recs[4], t = state.t, eng = rb.pr && rb.pr.eng;
+    if (t >= K.SHOW || eng || state.ball.state !== 'held' || qbm.loose) { A.done = true; A.phase = 'done'; return; }
+    if (A.phase === 'mesh') { const mx = QB.x + K.MESH_X, sd = Math.sign(rb.y0 - QB.y) || 1; chase(rb, mx, QB.y + sd * 0.4, rb.spd, dt); if (Math.hypot(rb.x - mx, rb.y - QB.y) < 1.5) { A.phase = 'show'; A.at = r2(t); emit('FAKE', { qb: QB.id, back: rb.id, x: r2(rb.x), y: r2(rb.y) }); } }
+    else chase(rb, LOS - 1.5, QB.y - (Math.sign(rb.y0 - QB.y) || 1) * 1.2, rb.spd, dt);
+  }
+  /* v1.94 (BODY.TRICK, FUN) THE FLEA FLICKER: state.trick = { id, by, phase: 'mesh' | 'run' | 'turn' | 'pitch' | 'back', done, ... }. While it is on, the ball is not the QB's:
+     no sack, no throw (a throw asked for early goes when he has it back), and the rush reads run (lineStep) */
+  function trickStep(dt) {
+    const K = BD.TRICK, T = state.trick, rb = recs[4], t = state.t, b = state.ball; if (!K) { T.done = true; return; }
+    if (T.phase === 'mesh') {
+      const mx = QB.x + K.MESH_X, my = QB.y; chase(rb, mx, my, rb.spd, dt);
+      if (Math.hypot(rb.x - mx, rb.y - my) <= K.MESH_R && t >= dropT()) {
+        T.phase = 'run'; T.hand = r2(t); b.state = 'carried'; b.carrier = rb.id; emit('HANDOFF', { runner: rb.id, x: r2(rb.x), y: r2(rb.y), trick: T.id });
+        defs.forEach(function (d) { const man = d.cov && d.cov.type === 'man', deep = d.x0 - LOS >= 8, pr = (man ? K.BITE.MAN : deep ? K.BITE.S : d.pos === 'DB' ? K.BITE.CB : K.BITE.LB) * clamp(1 - K.LVL * diffK, 0.4, 1.3) * Math.pow(K.AGAIN, T.again || 0); const u = rng(), v = rng(); if (u < pr) d.flea = { t0: t + K.SEE + v * K.SEE_RND, t1: 1e9, v: v }; });
+      }
+      return;
+    }
+    let near = null, nd = 1e9; defs.concat(rushers).forEach(function (d) { if (d.bl && d.mode === 'rush') return; const q = dist(d, rb); if (q < nd) { nd = q; near = d; } });
+    if (T.phase === 'run') {
+      chase(rb, LOS - K.RUN_X, rb.y, rb.spd, dt);
+      if (rb.x >= LOS - K.RUN_X - 0.4 || nd <= K.PRESS || t - T.hand > 1.6) { T.phase = 'turn'; T.turn = r2(t); }
+    } else if (T.phase === 'turn') {
+      chase(rb, rb.x + 0.05, rb.y, 1, dt); rb.facing = Math.PI;
+      if (t - T.turn >= K.TURN) { T.phase = 'pitch'; T.at = t; T.fl = K.FL * clamp(dist(rb, QB) / 5, 0.5, 1.4); T.fx = rb.x; T.fy = rb.y; b.state = 'air'; b.carrier = null; emit('PITCH', { by: rb.id, to: QB.id, x: r2(rb.x), y: r2(rb.y), flight: r2(T.fl) }); defs.forEach(function (d) { if (d.flea) d.flea.t1 = t + K.BACK + d.flea.v * K.BACK_RND; }); }
+    }
+    if (T.phase === 'pitch') {
+      const u = clamp((t - T.at) / T.fl, 0, 1); b.x = T.fx + (QB.x - T.fx) * u; b.y = T.fy + (QB.y - T.fy) * u; b.height = 1 + 1.4 * u * (1 - u) * 2; chase(rb, rb.x, rb.y, 1, dt);
+      if (u >= 1) { T.phase = 'back'; T.done = true; T.back = r2(t); b.state = 'held'; b.x = QB.x; b.y = QB.y; b.height = 1.2; rb.mode = 'idle'; rb.rtype = 'BLOCK'; emit('PITCH_BACK', { qb: QB.id, x: r2(QB.x), y: r2(QB.y) }); }
+      return;
+    }
+    b.x = rb.x; b.y = rb.y; b.height = 0.9;
+    if (near && nd <= K.TKL_R && t >= (near.cd || 0) && t >= (near.stun || 0)) {      /* caught before the pitch: a run play that lost yards */
+      carrier = rb; rb.catchT = null; state.contact = { by: near.id, runner: rb.id, t: t };
+      if (CN ? contactTry(near, rb, false) : rng() < 0.7) { T.done = true; T.phase = 'down'; return whistle('RUSH', near, rb.x - LOS); }
+      carrier = null; near.stun = t + C.TK_STUN[1]; near.cd = t + C.TK_COOL; emit('MISSED_TACKLE', { defender: near.id });
+    }
+  }
   function step1(dt) {
     if (ret) { retStep(dt); return; }      /* v1.53: an interception being returned */
     if (isRun) { stepRun(dt); return; }
+    if (state.trick && !state.trick.done) { trickStep(dt); if (state.phase !== 'live') return; }
+    if (state.pa && !state.pa.done) paStep(dt);
     if (state.ball.state === 'held') { qbStep(dt); if (state.phase !== 'live') return; }
-    if (qbm.pend && state.t >= qbm.pumpT && state.ball.state === 'held') { const a = qbm.pend; qbm.pend = null; act(a); }      /* v0.33: the throw held back by a pump */
+    if (qbm.pend && state.t >= qbm.pumpT && !(state.pa && state.t < state.pa.free) && state.ball.state === 'held') { const a = qbm.pend; qbm.pend = null; act(a); }      /* v0.33: the throw held back by a pump */
     eyesStep(dt);
     updReceivers(dt); updRushers(dt); if (qbm.loose || PR) qbChase(dt); if (state.phase !== 'live') return; updDefenders(dt); rzClamp(); updBall(dt);
     if (xCap < 1e8) state.players.forEach(function (p) { if (p.x > xCap) p.x = xCap; });
@@ -3735,6 +3866,8 @@ function createInput() {
       else if (k === 'x' && ctx.phase === 'pre') out.ui.push({ t: 'RUN' });
       else if (k === 'c' && ctx.phase === 'pre') out.ui.push({ t: 'CALLSHEET' });
       else if ((k === INPUT_MAP.keySnap || k === 'j') && ctx.phase === 'live' && ctx.run) out.actions.push({ t: 'JUKE' });
+      else if (ctx.moves && ctx.phase === 'live' && ctx.run && (k === 'q' || k === 'e')) out.actions.push({ t: 'JUKE', move: k === 'q' ? 'spin' : 'stiff' });      /* v1.93 (#476, FUN): ctx.moves = state.moves; ctx.air = the ball is in the air */
+      else if (ctx.moves && ctx.air && ctx.phase === 'live' && (k === INPUT_MAP.keySnap || k === 'j')) out.actions.push({ t: 'GRAB' });
       else if (k === 'm' || k === 'M') out.ui.push({ t: 'FILM', note: true });
       else if (k === 'w' || k === 'W') out.ui.push({ t: 'WHY' });      /* v0.62: the WHY overlay on / off */      /* v0.62: SAVE PLAY with a note (and the first pick of the film folder) */
       else if (k === 'v') out.ui.push({ t: 'VIEW' });
@@ -3817,6 +3950,8 @@ function createInput() {
         const runLive = ctx.phase === 'live' && ctx.run;
         if (ctx.defense && ctx.phase === 'live' && pressed('A')) out.actions.push({ t: 'DSWITCH' });      /* v1.03 */
         if (runLive && (pressed('A') || pressed('RT'))) out.actions.push({ t: 'JUKE' });
+        if (runLive && ctx.moves) { if (pressed('B')) out.actions.push({ t: 'JUKE', move: 'spin' }); if (pressed('X')) out.actions.push({ t: 'JUKE', move: 'stiff' }); }      /* v1.93 (#476, FUN) */
+        if (ctx.moves && ctx.air && ctx.phase === 'live' && !ctx.defense && pressed('A')) out.actions.push({ t: 'GRAB' });
         const sc = out.scheme, lt = !!cur.LT && !ctx.freeView, sctx = { phase: ctx.phase, settings: ctx.settings, now: now, dt: ctx.dt || 0, rt: (st.val[pad.index] || {}).RT || 0, world: ctx.world, lt: lt };
         const push = function (l) { l.forEach(function (a) { out.actions.push(a); }); };
         const noThrow = runLive || ctx.defense;      /* v1.10: in PLAY DEFENSE the face buttons don't load a throw (the AI is the QB) */
@@ -3917,23 +4052,24 @@ function createInput() {
                                 ctx = { state (the sim's live state, PPNEW.play(...).state), keys ({x, y} on the screen from the arrows / WASD; it wins over the stick), pre (before the snap, our ball, ready), live (in a live play), pass ('AUTO' | 'PULL' | 'BUTTONS'), camera ('side' | 'behind' | 'classic') }
                                 each returns true when the pack took the touch (the game then stops it there)
    The BUTTONS pad (the game draws it):  T.padDown(i, t), T.padUp(i, t)    i = 0..4 = WR1 WR2 WR3 TE RB (the pack's order)
-   Each frame:  const o = T.poll(ctx)  -> { actions: [...] for play.step (THROW, THROW_AT, JUKE, QBMOVE / STEER from the stick), snap: true once when a touch asks to snap,
+   Each frame:  const o = T.poll(ctx)  -> { actions: [...] for play.step (THROW, THROW_AT, JUKE, GRAB, QBMOVE / STEER from the stick), snap: true once when a touch asks to snap,
                                             marks: { aim, holding, pullFrom } for the view's marks (pullFrom, v1.82 #419: PULL before the snap until a drag starts = { id, x, y, z, sx, sy (CSS px: the centre a press is measured from), r (CSS px), feet: { sx, sy }, back: { x, y } (screen unit vector toward his own goal) }, else null), padOn: whether the pad should show }
    T.cancel() drops every pointer.  PPNEW.touchTune is the numbers (read only). */
-const PP_TOUCH = { qbZ: 1.2, pull: 140, min: 14, down: 40, across: 30, back: 6, bullet: 15, qbR: 70, left: 0.6, tap: 300, hold: 250, snap: 30, tag: 36, mouseYd: 0.09, mouseMin: 10, mouseTag: 60 };
+const PP_TOUCH = { qbZ: 1.2, pull: 140, min: 14, down: 40, across: 30, back: 6, bullet: 15, qbR: 70, left: 0.6, tap: 300, hold: 250, snap: 30, snapWait: 250, tag: 36, mouseYd: 0.09, mouseMin: 10, mouseTag: 60, kick: 90, kickX: 64, swipe: 350, swipeMin: 24 };      /* v1.88 (#441): a kick: 90 px back = full power (PIXEL's), 64 px sideways = full aim */
 /* pull: a 140 px drag is a full throw: 40 yd downfield, 30 across (a full pull reaches either sideline from the middle), at most 6 yd back; under 14 px nothing.
    A landing within 15 yd is a bullet, beyond it a lob. The QB answers a press within 70 px; the right 40% of the field also starts a PULL. Taps under 300 ms,
-   a button or tag held 250 ms throws a lob. A snap drag is 30 px back. A tag answers within 36 px (60 canvas px for a mouse click). */
+   a button or tag held 250 ms throws a lob. v1.97 (#500, owner): a touch on the QB snaps at once, as in PIXEL, and the same finger's pull then aims the throw; not in the
+   first 250 ms after the men are set (snapWait), so a tap that hurries the line-up doesn't snap: then, or anywhere else on the field, a snap drag is 30 px back. A tag answers within 36 px (60 canvas px for a mouse click). */
 const PP_GLYPHS = ['X', 'Y', 'B', 'A', 'RB'];
 function createTouch(o) {
   const K = PP_TOUCH, V = o.view, CV = o.canvas;
-  let P = null, padP = null, q = [], snapReq = false, aim = null, hold = null, tdir = null;
+  let P = null, padP = null, q = [], snapReq = false, preT = null, aim = null, hold = null, tdir = null;
   const qbOf = function (st) { const qq = st.qb, id = qq && typeof qq === 'object' ? qq.id : qq; return st.players.find(function (p) { return p.id === id; }) || st.players.find(function (p) { return p.pos === 'QB' && p.side === 'off'; }); };
   const rect = function () { return CV.getBoundingClientRect(); };
   const k = function () { const r = rect(); return CV.width / (r.width || 1); };      /* canvas px per CSS px */
   const scr = function (x, y, z) { try { const r = rect(), kk = k(), s = V.project(x, y, z || 0); if (!s || s.hide) return null; return { x: r.left + s.x / kk, y: r.top + s.y / kk }; } catch (e) { return null; } };
   const passOf = function (ctx) { const v = ctx.pass || 'AUTO'; return v === 'AUTO' ? (ctx.camera === 'side' || ctx.camera === 'classic' ? 'PULL' : 'BUTTONS') : v; };      /* v1.82 (#420): CLASSIC's top view drags like SIDE */
-  const held = function (st) { return !!(st && st.ball && st.ball.state === 'held'); };
+  const held = function (st) { return !!(st && st.ball && (st.ball.state === 'held' || (st.trick && !st.trick.done))); };      /* v1.94: during a flea flicker a drag aims already; the throw goes when he has it back */
   const tagAt = function (st, cx, cy, R) { if (typeof V.tagAt === 'function') { try { const r = rect(), kk = k(), i = V.tagAt((cx - r.left) * kk, (cy - r.top) * kk, R * kk); if (typeof i === 'number') return i; } catch (x) {} }      /* view L3D 1.38+: the tags as drawn (they follow the drawn men) */ const T = st.targets || []; let best = -1, bd = R; T.forEach(function (id, i) { const p = st.players.find(function (qq) { return qq.id === (id && id.id || id); }); if (!p) return; const s = scr(p.x, p.y, 2.2); if (!s) return; const d = Math.hypot(s.x - cx, s.y - cy); if (d < bd) { bd = d; best = i; } }); return best; };
   const land = function (st, p, cx, cy) {      /* PULL: drag back from the target; the landing spot and the kind */
     const qb = qbOf(st); if (!qb) return null; const dx = p.x - cx, dy = p.y - cy, L = Math.hypot(dx, dy); if (L < K.min) return null;
@@ -3941,19 +4077,25 @@ function createTouch(o) {
     const d = Math.hypot(ax, ay); return { x: qb.x + ax, y: qb.y + ay, kind: d <= K.bullet ? 'bullet' : 'lob', yd: Math.round(d) };
   };
   const mouseAim = function (st, p, cx, cy) { const dx = cx - p.x, dy = cy - p.y, L = Math.hypot(dx, dy); if (L < K.mouseMin) return null; const qb = qbOf(st); if (!qb) return null; const d = V.aimDir(dx / L, dy / L), yd = Math.max(4, Math.min(55, L * K.mouseYd)); return { x: qb.x + d.x * yd, y: qb.y + d.y * yd }; };
+  const kickOf = function (p, x, y) { const dx = p.x - x, dy = p.y - y, L = Math.hypot(dx, dy); if (L < 1) return { power: 0, aim: 0 }; const f = V.aimDir(dx / L, dy / L); return { power: Math.max(0, Math.min(1, f.x * L / K.kick)), aim: Math.max(-1, Math.min(1, f.y * L / K.kickX)) }; };      /* v1.88: a kick's drag, back from the posts */
+  const swipe = function (dx, dy) { const L = Math.hypot(dx, dy); if (L < K.swipeMin) return null; let f; try { f = V.aimDir(dx / L, dy / L); } catch (x) { return null; } return f.x > 0.7 ? { t: 'JUKE', move: 'stiff' } : f.x < -0.7 ? { t: 'JUKE', move: 'spin' } : { t: 'JUKE', move: 'juke', dir: f.y > 0 ? 1 : -1 }; };
   const T = {
     down: function (e, ctx) {
       const st = ctx.state; if (!st || !(ctx.pre || ctx.live)) return false;
+      if (st.kick && st.kick.mine === false) { P = { id: e.id, x: e.x, y: e.y, t0: e.t, mv: false, pr: true, k: ctx.pre ? 'snap' : 'stick' }; return true; }      /* v1.89: their punt, my returner: tap = snap, then a tap = fair catch, then a drag steers and a tap jukes */
+      if (st.kick) { if (st.kick.plan) return true; P = { id: e.id, x: e.x, y: e.y, t0: e.t, mv: false, kick: true, a: { power: 0, aim: 0 } }; return true; }      /* v1.88 (#441): field goals and extra points: drag back anywhere */
       if (e.mouse) { if (!ctx.live) return false; P = { id: e.id, x: e.x, y: e.y, t0: e.t, mv: false, mouse: true, run: !held(st) }; return true; }
       const r = rect(), right = e.x - r.left > r.width * K.left, qb = qbOf(st), qs = qb && scr(qb.x, qb.y, K.qbZ), onQb = !!qs && Math.hypot(qs.x - e.x, qs.y - e.y) < K.qbR;
       P = { id: e.id, x: e.x, y: e.y, t0: e.t, mv: false };
-      if (ctx.pre) { P.k = 'snap'; P.pull = passOf(ctx) === 'PULL' && (onQb || right); }
+      if (ctx.pre) { P.k = 'snap'; P.pull = passOf(ctx) === 'PULL' && (onQb || right); if (onQb && preT !== null && e.t - preT >= K.snapWait) { P.k = P.pull && !st.run ? 'pullpre' : 'snapped'; snapReq = true; } }      /* v1.97 (#500) */
       else if (held(st)) { const tg = tagAt(st, e.x, e.y, K.tag); if (tg >= 0) { P.k = 'tag'; P.tg = tg; hold = { target: tg }; } else if (passOf(ctx) === 'PULL' && (onQb || right)) P.k = 'pull'; else P.k = right ? 'tap' : 'stick'; }
       else P.k = right ? 'juke' : 'stick';
       return true;
     },
     move: function (e, ctx) {
       if (!P || e.id !== P.id) return false; const st = ctx.state, dx = e.x - P.x, dy = e.y - P.y, L = Math.hypot(dx, dy);
+      if (P.pr) { if (L > K.min) { P.mv = true; if (P.k === 'snap' && ctx.live) P.k = 'stick'; if (P.k === 'stick') { try { tdir = V.aimDir(dx / L, dy / L); } catch (x) {} } } else tdir = null; return true; }
+      if (P.kick) { if (L > K.min) P.mv = true; P.a = kickOf(P, e.x, e.y); if (ctx.pre && !P.sn && L >= K.snap && P.a.power > 0) { P.sn = true; snapReq = true; } return true; }
       if (P.mouse) { if (P.run) { if (L > K.min) { P.mv = true; try { tdir = V.aimDir(dx / L, dy / L); } catch (x) {} } } else aim = st ? mouseAim(st, P, e.x, e.y) : null; return true; }
       if (L > K.min) P.mv = true;
       if (P.k === 'snap') { if (L >= K.snap) { let f = null; try { f = V.aimDir(dx / L, dy / L); } catch (x) {} if (f && f.x < -0.3) { P.k = P.pull ? 'pullpre' : 'snapped'; snapReq = true; } } return true; }      /* drag back: the snap (with PULL the same drag goes on into the throw) */
@@ -3964,22 +4106,27 @@ function createTouch(o) {
     },
     up: function (e, ctx) {
       if (!P || e.id !== P.id) return false; const p = P, st = ctx.state, dt = e.t - p.t0, live = !!ctx.live; P = null; tdir = null;
+      if (p.pr) { if (!p.mv && dt < K.tap) { if (live && st) q.push({ t: st.ball.state === 'carried' ? 'JUKE' : 'FAIR' }); else snapReq = true; } return true; }
+      if (p.kick) { const a = kickOf(p, e.x, e.y); if (p.mv && a.power >= 0.05 && (live || p.sn) && st && st.kick && !st.kick.plan) q.push({ t: 'KICK', power: a.power, aim: a.aim }); return true; }      /* let go: the kick (a tap or a drag forward does nothing) */
       if (p.mouse) {
-        if (p.run) { if (!p.mv && dt < K.tap && live) q.push({ t: 'JUKE' }); return true; }
+        if (p.run) { if (!p.mv && dt < K.tap && live) q.push({ t: st && st.moves && st.ball.state === 'air' ? 'GRAB' : 'JUKE' }); return true; }
         const to = st ? mouseAim(st, p, e.x, e.y) : null; aim = null; if (!live || !st) return true;
         if (to) { q.push({ t: 'THROW_AT', x: to.x, y: to.y, kind: 'lob' }); return true; }
         const tg = tagAt(st, e.x, e.y, K.mouseTag / k()); if (tg >= 0) q.push({ t: 'THROW', target: tg, kind: 'bullet' }); return true;
       }
       if (p.k === 'tag') { hold = null; if (live) q.push({ t: 'THROW', target: p.tg, kind: dt >= K.hold ? 'lob' : 'bullet' }); return true; }
       if (p.k === 'pull' || p.k === 'pullpre') { const to = live && st ? land(st, p, e.x, e.y) : null; aim = null; if (to) q.push({ t: 'THROW_AT', x: to.x, y: to.y, kind: to.kind }); return true; }
-      if (!p.mv && dt < K.tap && live && st) { if (held(st)) { const tg = tagAt(st, e.x, e.y, K.tag); if (tg >= 0) q.push({ t: 'THROW', target: tg, kind: 'bullet' }); } else if (p.k === 'juke' || p.k === 'stick') q.push({ t: 'JUKE' }); }
+      if (!p.mv && dt < K.tap && live && st) { if (held(st)) { const tg = tagAt(st, e.x, e.y, K.tag); if (tg >= 0) q.push({ t: 'THROW', target: tg, kind: 'bullet' }); } else if (st.moves && st.ball && st.ball.state === 'air') q.push({ t: 'GRAB' }); else if (p.k === 'juke' || p.k === 'stick') q.push({ t: 'JUKE' }); }
+      else if (p.mv && live && st && st.moves && dt < K.swipe && (p.k === 'juke' || p.k === 'tap') && st.ball && st.ball.state === 'carried') { const mv = swipe(e.x - p.x, e.y - p.y); if (mv) q.push(mv); }      /* v1.93 (#476, FUN): a quick swipe right of the stick: forward = STIFF ARM, back = SPIN, sideways = a JUKE that way */
       return true;
     },
     padDown: function (i, t) { padP = { i: i, t0: t }; hold = { target: i }; },
     padUp: function (i, t, ctx) { const p = padP; padP = null; hold = null; if (p && (!ctx || ctx.live)) q.push({ t: 'THROW', target: p.i, kind: t - p.t0 >= K.hold ? 'lob' : 'bullet' }); },
     cancel: function () { P = null; padP = null; aim = null; hold = null; tdir = null; },
     poll: function (ctx) {
-      const st = ctx && ctx.state, acts = q; q = [];
+      const st = ctx && ctx.state, acts = q; q = []; if (!ctx || !ctx.pre) preT = null; else if (preT === null && ctx.t !== undefined) preT = ctx.t;      /* v1.97: since when the ball can be snapped */
+      if (st && st.kick && st.kick.mine === false) { const sn = snapReq; snapReq = false; if (ctx.live && st.ball.state === 'carried') { const kd = ctx.keys && (ctx.keys.x || ctx.keys.y) ? V.aimDir(ctx.keys.x, ctx.keys.y) : null, f = kd || tdir || { x: 0, y: 0 }; acts.push({ t: 'STEER', x: f.x, y: f.y }); } return { actions: acts, snap: sn, marks: { aim: null, holding: null, pullFrom: null, kick: null }, padOn: false, stick: !!tdir, glyphs: null }; }
+      if (st && st.kick) { const sn = snapReq; snapReq = false; return { actions: acts, snap: sn, marks: { aim: null, holding: null, pullFrom: null, kick: P && P.kick ? ppnKickMark(st, P.a.power, P.a.aim) : null }, padOn: false, stick: false, glyphs: null }; }
       if (padP && hold && ctx && ctx.t !== undefined) hold.lob = ctx.t - padP.t0 >= K.hold;
       if (st && ctx.live) { const qbB = held(st), run = !!st.run || (!qbB && st.ball && st.ball.state === 'carried'), kd = ctx.keys && (ctx.keys.x || ctx.keys.y) ? (function () { try { return V.aimDir(ctx.keys.x, ctx.keys.y); } catch (x) { return null; } })() : null, f = kd || tdir || { x: 0, y: 0 }; acts.push(run || !qbB ? { t: 'STEER', x: f.x, y: f.y } : { t: 'QBMOVE', x: f.x, y: f.y }); }
       const sn = snapReq; snapReq = false; let m = null;
@@ -3991,6 +4138,361 @@ function createTouch(o) {
     tune: function () { return Object.assign({}, K); }
   };
   return T;
+}
+
+/* ---- kick.js ---- */
+/* kick.js - v1.88 (#441, owner Dec 25: "Yes" to kicks played on STADIUM). PART A: FIELD GOALS AND EXTRA POINTS as plays of the pack.
+   PPNEW.play(setup) with setup.kick gives a kick instead of a pass or run; every other setup is untouched (no setup.kick = this file is never used).
+     setup.kick = { type: 'fg' | 'xp', wind: { c, a } (the phone's G.wind.c and windAl(): crosswind, + = toward high y; along, + = at the kicker's back), gust: a number (missing = the pack rolls -1 .. +1 in halves, as PIXEL),
+                    call: 'SAFE' | 'BLOCK' (missing = rolled with blockP, default BLOCKP), k: { acc, rng } (missing = the team's kicker) }
+     setup.spot.los = where the ball is snapped (an extra point: missing = 85, a 33 yd kick), spot.hash as on any play, teams as on any play.
+   The play object is the same as a pass play's: state, step(dt, actions), done(), result(), film(). Actions: { t: 'SNAP' } and { t: 'KICK', power: 0..1, aim: -1..1 } (aim + = toward high y, the offense's right; 1 = AIM_YD),
+   { t: 'KICK', auto: 1 } = a fair kick (just enough power, the wind allowed for; for KICKS AUTO).
+   state.kick = { type, dist, wind, gust, call, need (the least power that reaches), max (yd at full power), hold: { x, y }, posts: { x, y, half, bar }, contact (s after the snap, once known), plan: { power, aim } | null, rush: 0..1 (1 = the free time is up), out }.
+   MAKE CHANCE = PIXEL's own numbers (p3.js kickFire / kMake), so a kicker is worth the same on both engines. The spread is in PIXEL yards (posts +-3.5 there, +-3.08 real yards here: everything sideways is scaled by that).
+   BLOCK CHANCE = PIXEL's RUSH METER, counted from the snap. How the men rush, the ball's arc and the times are mine (judgment), except the 1.3 s from snap to kick and the real posts. */
+const PP_KICK = { HOLD: { fg: 7, xp: 8 }, XP_LOS: 85, POSTX: 121, HALF: 3.08, BAR: 3.33,
+  R0: 40, R1: 3.5, S0: 0.59, S1: 0.13, SD: 30, SP: 0.4, XPK: 0.5, WINDK: 0.006, PX: 3.5, AIM: 10,      /* PIXEL: range, spread, wind, posts, full aim */
+  T_SNAP: 0.42, T_DOWN: 0.75, T_OP: 1.3, LEAD: 0.45, T_MAX: 3.8,      /* the snap reaches the holder, the ball is down, the soonest kick, let go -> foot on the ball, the rush gets there anyway */
+  FREE: { fg: 1.6, xp: 2.0 }, FAST: 1.3, FLAT: 0.06, PER: 0.05, CAP: 0.4, BLOCKP: 0.15, AUTO: 1.04, SLOPE: 0.75, G: 10.73, DEAD: 0.45, DOINK: 0.12 };
+function ppnKickRange(k, al) { return PP_KICK.R0 + PP_KICK.R1 * k.rng + (al || 0); }
+function ppnKick(su, opts) {
+  if (su.kick.type === 'punt' || su.kick.type === 'puntret' || su.kick.type === 'ko' || su.kick.type === 'koret') return ppnPunt(su, opts);      /* v1.89: punt.js */
+  opts = opts || {}; const Q = PP_KICK, kk = su.kick || {}, sp = su.spot || {}, type = kk.type === 'xp' ? 'xp' : 'fg', no = function (r) { return { supported: false, reason: r, notes: [] }; };
+  if (su.v !== 1) return no('setup version ' + su.v + ' (pack reads v1)'); if (kk.type !== 'fg' && kk.type !== 'xp') return no('kick ' + kk.type + ' is not in the pack yet');
+  const los = isFinite(sp.los) && sp.los !== null ? +sp.los : type === 'xp' ? Q.XP_LOS : NaN; if (!isFinite(los)) return no('no line of scrimmage');
+  if (los < 1 || los > 99) return no('line of scrimmage ' + los);
+  /* the men: a normal play's 22 (same teams, same ids, so between plays each man walks to his place), then the kicking places */
+  const base = ppnPlay({ v: 1, type: 'pass', teams: su.teams, call: { name: 'SMASH', spots: { recs: [] } }, def: { id: 'c2' }, spot: { los: los, down: sp.down || 4, togo: sp.togo || 10, fd: sp.fd, hash: sp.hash }, moment: { level: su.moment && su.moment.level, seed: su.moment && su.moment.seed } }, { level: opts.level });
+  if (!base.supported) return base;
+  const S = base.state, rnd = mulberry32(((((su.moment && su.moment.seed) >>> 0) || 1) ^ 0x4B1C4) >>> 0), DT = 1 / 60;
+  const ms = su.teams && su.teams.me || {}, team = ppnTeam(ms.name || 'MY TEAM', { off: ms.off, def: ms.def, qb: ms.qb, rb: ms.rb, ol: ms.ol, wr: ms.wr, k: ms.k }, ms && su.teams.roster, su.teams && su.teams.names || null, 0), KM = team.ro.filter(function (m) { return m.ps === 'K'; })[0];
+  const K = { acc: ppnN(kk.k && kk.k.acc, KM.rt.acc), rng: ppnN(kk.k && kk.k.rng, KM.rt.rng) }, w = kk.wind || {}, wc = +w.c || 0, wa = +w.a || 0;
+  const r1 = rnd(), r2 = rnd(), call = kk.call === 'BLOCK' || kk.call === 'SAFE' ? kk.call : r2 < (isFinite(kk.blockP) ? kk.blockP : Q.BLOCKP) ? 'BLOCK' : 'SAFE';
+  const gust = isFinite(kk.gust) && kk.gust !== null ? +kk.gust : Math.round((r1 * 2 - 1) * 2) / 2, wind = wc + (kk.wind ? gust : 0);
+  const X = 10 + los, yc = CFG.FIELD_W / 2, by = S.ball.y, hx = X - Q.HOLD[type], dist = 120 - hx, maxR = ppnKickRange(K, wa), LK = Q.HALF / Q.PX, xpk = type === 'xp' ? Q.XPK : 1;
+  const free = Q.FREE[type] / (call === 'BLOCK' ? Q.FAST : 1), D = S.players, role = {}; D.forEach(function (p) { role[p.side + p.role] = p; });
+  const kr = role.offRB; Object.assign(kr, { id: KM.id, nm: KM.nm, pos: 'K', role: 'K', rt: { acc: K.acc, rng: K.rng } });
+  const put = function (p, x, y, job, face) { p.x = p.x0 = x; p.y = p.y0 = y; p.vx = p.vy = 0; p.facing = p.face = face; p.job = job; p.look = { x: hx, y: by }; p.drop = null; p.act = job === 'HOLD' || job === 'KICK' || job === 'BACK' ? 'ready' : 'stance'; p.mode = 'kick'; p.rtype = null; p.path = null; };
+  ['OL1', 'OL2', 'OL3', 'OL4', 'OL5'].forEach(function (r, i) { put(role['off' + r], X - 1, by + (i - 2) * 1.0, i === 2 ? 'SNAP' : 'LINE', 0); });
+  put(role.offTE, X - 1, by - 3, 'LINE', 0); put(role.offWR3, X - 1, by + 3, 'LINE', 0); put(role.offWR1, X - 2, by - 3.9, 'WING', -0.35); put(role.offWR2, X - 2, by + 3.9, 'WING', 0.35);
+  put(role.offQB, hx - 0.15, by + 0.75, 'HOLD', -0.35); put(kr, hx - 2.7, by - 1.9, 'KICK', 0.6);
+  const RS = [['DL1', -2.4], ['DL2', -0.85], ['DL3', 0.85], ['DL4', 2.4], ['LB1', -3.7], ['LB3', 3.7]], pi = Math.PI, blk = call === 'BLOCK';
+  RS.forEach(function (r) { put(role['def' + r[0]], X + 1.2, by + r[1], 'RUSH', pi); }); put(role.defLB2, X + (blk ? 1.3 : 3.6), by + (blk ? 0 : 0.4), blk ? 'RUSH' : 'BACK', pi);
+  put(role.defDB1, X + 1.2, by - 5.2, 'EDGE', pi); put(role.defDB2, X + 1.2, by + 5.2, 'EDGE', pi);
+  put(role.defDB3, X + (blk ? 1.3 : 9), by + (blk ? -6.4 : -5), blk ? 'EDGE2' : 'BACK', pi); put(role.defDB4, X + (blk ? 1.3 : 9), by + (blk ? 6.4 : 5), blk ? 'EDGE2' : 'BACK', pi);
+  D.forEach(function (p) { p.kv = 0.9 + rnd() * 0.2; });
+  Object.assign(S, { phase: 'pre', t: 0, targets: [], run: null, runPath: null, outcome: null, concept: type === 'xp' ? 'EXTRA POINT' : 'FIELD GOAL', ball: { x: X, y: by, height: 0.15, state: 'ground', carrier: null } });
+  const need = dist / maxR, kst = S.kick = { type: type, dist: dist, wind: wind, along: wa, gust: kk.wind ? gust : 0, call: call, need: need, max: maxR, hold: { x: hx, y: by }, posts: { x: Q.POSTX, y: yc, half: Q.HALF, bar: Q.BAR }, contact: null, plan: null, rush: 0, out: null };
+  const autoPlan = function () { return { power: Math.min(1, need * Q.AUTO), aim: Math.max(-1, Math.min(1, -wind * dist * Q.WINDK * xpk / Q.AIM)) }; };
+  let F = null, after = 0, blocker = null, resv = null;
+  const fl = { v: 1, pack: PPNEW_API_PACK, eng: PPN_VER, setup: JSON.parse(JSON.stringify(su)), opts: { level: opts.level, clockK: opts.clockK, pocket: opts.pocket }, steps: [] };
+  const flPush = function (dt, acts) { const L = fl.steps[fl.steps.length - 1]; if (!acts.length && L && L.length === 2 && L[1] === dt) L[0]++; else fl.steps.push(acts.length ? [1, dt, JSON.parse(JSON.stringify(acts))] : [1, dt]); };
+  const go = function (p, x, y, v, dt, face) {      /* run to a spot, never faster than v */
+    const dx = x - p.x, dy = y - p.y, L = Math.hypot(dx, dy), s0 = Math.hypot(p.vx, p.vy), sp1 = Math.min(v, s0 + 14 * dt, L / dt); if (L < 1e-6) { p.vx = p.vy = 0; } else { p.vx = dx / L * sp1; p.vy = dy / L * sp1; } p.x += p.vx * dt; p.y += p.vy * dt;
+    const a = face !== undefined ? face : sp1 > 0.4 ? Math.atan2(p.vy, p.vx) : p.facing; let d = a - p.facing; while (d > pi) d -= 2 * pi; while (d < -pi) d += 2 * pi; p.facing += Math.max(-7 * dt, Math.min(7 * dt, d)); p.face = p.facing; };
+  const men = function (dt) {
+    const t = S.t, kicked = !!F, tA = free + Q.LEAD;      /* tA: when the first rusher can be at the ball: just after the last free kick */
+    D.forEach(function (p) {
+      if (p.side === 'off') {
+        const sd = p.y0 < by ? -1 : 1;
+        if (p.job === 'HOLD') { p.act = 'idle'; go(p, p.x0, p.y0, 2, dt, -0.35); return; }
+        if (p.job === 'KICK') { p.act = 'idle';
+          const c = kst.contact; if (c === null) { go(p, p.x0, p.y0, 2, dt, 0.6); return; }
+          if (!kicked) { const left = c - t, px = hx - 0.35, py = by - 0.25, L = Math.hypot(px - p.x, py - p.y); if (left <= Q.LEAD) { const v = L / Math.max(dt, left); p.vx = (px - p.x) / (L || 1) * v; p.vy = (py - p.y) / (L || 1) * v; p.x += p.vx * dt; p.y += p.vy * dt; p.facing = p.face = Math.atan2(py - p.y0, px - p.x0); } else go(p, p.x0, p.y0, 2, dt, 0.6); }
+          else go(p, hx + 1.6, by + 0.5, Math.max(0.6, 4.5 - 4 * after), dt, 0);
+          return; }
+        const back = Math.min(1, t / 2) * (p.job === 'WING' ? 0.5 : p.job === 'SNAP' ? 1.2 : 1.0) * (blk ? 1.25 : 1); p.act = kicked && after > 0.5 ? 'idle' : 'block'; go(p, p.x0 - back, p.y0 + sd * 0.15 * back, 3, dt, p.job === 'WING' ? sd * 0.5 : 0); return;
+      }
+      if (kicked) { p.act = p === blocker ? (after < 0.8 ? 'bat' : 'idle') : 'idle'; const k = Math.max(0, 1 - after * 1.6); go(p, p.x + p.vx * k, p.y + p.vy * k, Math.hypot(p.vx, p.vy) * k, dt); return; }
+      const sd = p.y0 < by ? -1 : 1;
+      if (p.job === 'RUSH') { const push = Math.min(1, t / 2) * 1.0 * (blk ? 1.25 : 1); p.act = 'block'; go(p, X + 0.15 - push, p.y0, 4, dt, pi); }
+      else if (p.job === 'BACK') { p.act = 'idle'; go(p, p.x0 - 1.5, p.y0, 3, dt, pi); }
+      else {      /* the edge: round the wing, then flat to a point just in front of the ball; his speed is set so he gets there at tA (the second man off the edge a little later) */
+        const e2 = p.job === 'EDGE2' ? 0.3 : 0, wx = X - 2.6, wy = by + sd * (5.0 + e2 * 2), ex = hx + 1.7 + e2 * 3, ey = by + sd * (0.9 + e2 * 2); p.act = 'rush';
+        const d1 = Math.hypot(wx - p.x, wy - p.y), d2 = Math.hypot(ex - wx, ey - wy); if (!p.turned && d1 < 0.5) p.turned = true; const L = p.turned ? Math.hypot(ex - p.x, ey - p.y) : d1 + d2, left = Math.max(0.12, tA + 0.05 + e2 - t), v = Math.min(8.5, L / left * (0.97 + 0.03 * p.kv));
+        if (p.turned) go(p, ex, ey, v, dt); else go(p, wx, wy, v, dt);
+      }
+    });
+  };
+  const fire = function (es) {      /* foot on the ball: everything is decided here */
+    const pl = kst.plan, pw = Math.max(0.05, Math.min(1, pl.power)), reach = pw * maxR, g = (rnd() + rnd() + rnd() - 1.5) * 2, sg = (Q.S0 + (10 - K.acc) * Q.S1) * (dist / Q.SD) * (1 + Q.SP * pw) * xpk;
+    const aim = pl.aim * Q.AIM, wd = wind * dist * Q.WINDK * xpk, off = aim + wd + g * sg, late = Math.max(0, S.t - Q.LEAD - free), pb = Math.min(Q.CAP, late / 0.1 * Q.PER) + (blk ? Q.FLAT : 0), blkd = rnd() < pb, short = reach < dist, wide = Math.abs(off) > Q.PX;
+    const RX = kst.posts.x - hx, rr = reach * RX / dist, V2 = Math.max(rr / Math.max(0.35, 1 - Q.BAR / (Q.SLOPE * Math.max(rr, 1))), 6), vx = Math.sqrt(V2 * Q.G / (2 * Q.SLOPE));      /* the arc comes down through the bar's height exactly at its reach; vx from gravity, so it hangs as long as a real one */
+    const doink = !short && Math.abs(Math.abs(off) - Q.PX) * LK < Q.DOINK, inner = (aim + g * sg) * LK, bend = wd * LK;
+    F = { t: 0, vx: vx, R2: V2, RX: RX, side: inner, bend: bend, blk: blkd, ok: !blkd && !short && !wide };
+    kst.out = { ok: F.ok, why: blkd ? 'BLOCKED' : short ? (reach > dist - 0.6 && !wide ? 'CROSSBAR' : 'SHORT') : wide ? (off < 0 ? 'WIDE_LEFT' : 'WIDE_RIGHT') : 'GOOD', post: doink || (short && reach > dist - 0.6 && !wide), off: Math.round(off * LK * 100) / 100, reach: Math.round(reach * 10) / 10, late: Math.round(late * 100) / 100 };
+    if (blkd) { let bd = 1e9; D.forEach(function (p) { if (p.job !== 'EDGE' && p.job !== 'RUSH') return; const d = p.job === 'EDGE' ? Math.max(0, Math.hypot(p.x - (hx + 2), p.y - by) - 1.2) * 20 : 4 + Math.abs(p.y - by); if (d < bd) { bd = d; blocker = p; } }); }      /* an edge man who has got there, or else a man in the middle of the line with his hands up */
+    S.ball.state = 'air'; S.ball.carrier = null; es.push({ type: 'KICK', t: S.t, power: pw, aim: pl.aim, dist: dist, reach: kst.out.reach, flight: Math.round(RX / vx * 100) / 100 });
+  };
+  const ballAt = function (dt, es) {
+    const b = S.ball, t = S.t, h = role.offQB;
+    if (!F) {
+      if (t < Q.T_SNAP) { const u = t / Q.T_SNAP; b.state = 'air'; b.x = X - 0.3 + (hx + 0.35 - X + 0.3) * u; b.y = by + 0.25 * u; b.height = 0.35 + 0.75 * u + Math.sin(pi * u) * 0.25; }
+      else { const u = Math.min(1, (t - Q.T_SNAP) / (Q.T_DOWN - Q.T_SNAP)); if (b.state !== 'held') { b.state = 'held'; b.carrier = h.id; es.push({ type: 'HOLD', t: t }); } b.x = hx + 0.35 * (1 - u); b.y = by + 0.25 * (1 - u); b.height = 1.1 - 0.95 * u; }
+      return; }
+    F.t += dt; const d = F.vx * F.t;
+    if (F.blk) {      /* low into his hands, then loose on the grass beside him */
+      if (!F.hit) { const L = Math.hypot(blocker.x - 0.4 - hx, blocker.y - by) || 1, u = Math.min(1, d / L); F.vx = 17; b.x = hx + (blocker.x - 0.4 - hx) * u; b.y = by + (blocker.y - by) * u; b.height = 0.15 + 2.6 * u; if (u >= 1) { F.hit = F.t; F.bx = b.x; F.by = b.y; blocker.act = 'bat'; es.push({ type: 'KICK_BLOCKED', t: t, by: blocker.id }); } return; }
+      const q = F.t - F.hit, k = Math.min(q, 1.1); b.x = F.bx - k * 2.4; b.y = F.by + (blocker.y0 < by ? 1 : -1) * k * 2.2; b.height = Math.max(0.15, 2.75 - 5.4 * q * q); if (b.height <= 0.16) b.state = 'ground'; if (q > 0.95 && !F.over) over(es); return; }
+    const u = Math.min(d, F.R2) / F.RX, slope = Q.SLOPE; let x = hx + Math.min(d, F.R2), y = by + (yc - by) * u + F.side * u + F.bend * u * u, z = 0.15 * (1 - Math.min(1, u * 4)) + slope * Math.min(d, F.R2) * (1 - Math.min(d, F.R2) / F.R2);
+    if (F.t0 === undefined && x >= kst.posts.x) { F.t0 = F.t; F.y0 = y; F.z0 = z; if (kst.out.post) es.push({ type: 'KICK_POST', t: t }); }
+    if (kst.out.post && F.t0 !== undefined && !F.ok) { const q = F.t - F.t0; x = kst.posts.x - Math.min(q, 1.2) * 5; y = F.y0 + (F.y0 < yc ? -1 : 1) * Math.min(q, 1.2) * 1.5; z = Math.max(0.15, F.z0 - 5.4 * q * q); }
+    if (d >= F.R2) { x = hx + F.R2 + Math.min(1, (d - F.R2) / 8) * 3; z = 0.15; }      /* down: it rolls on a little */
+    b.x = x; b.y = y; b.height = z; if (z <= 0.16 && d >= F.R2) b.state = 'ground';
+    if (!F.over && (F.t0 !== undefined && F.t - F.t0 > Q.DEAD || F.t0 === undefined && d >= F.R2 + 1)) over(es);
+  };
+  const over = function (es) { F.over = true; S.phase = 'dead'; S.outcome = kst.out.ok ? 'KICK_GOOD' : 'KICK_NO_GOOD'; es.push({ type: kst.out.ok ? 'KICK_GOOD' : 'KICK_NO_GOOD', t: S.t, why: kst.out.why, post: !!kst.out.post }); D.forEach(function (p) { p.cv = { x: p.vx, y: p.vy }; }); resv = result(); fl.end = ppnFilmEnd(S, resv); };
+  const result = function () {
+    if (S.phase !== 'dead') return null; const o = kst.out, xs = Math.round((hx - 10) * 10) / 10;
+    return { kind: type, good: o.ok, why: o.why, post: !!o.post, blocked: o.why === 'BLOCKED', dist: Math.round(dist), off: o.off, x: los, holdX: xs, type: 'kick', run: false, secs: type === 'fg' ? 5 : 0, clockDone: false, who: { nm: kr.nm, pos: 'K', slot: 'K', key: kr.nm }, passer: 'QB', ret: null, ctx: null, qx: xs, qy: ppnY(by), ry: 20, across: 0, bp: { x: los, y: ppnY(by) }, td: null, rc: { kick: type },
+      eng: { v: PPN_VER, outcome: S.outcome, yds: 0, t: Math.round(S.t * 100) / 100, contact: kst.contact, power: kst.plan && kst.plan.power, aim: kst.plan && kst.plan.aim, call: call, reach: o.reach, late: o.late } }; };
+  const step = function (dt, actions) {
+    dt = dt || DT; if (!opts.raw) dt = Math.max(1, Math.round(dt * PPN_DTU)) / PPN_DTU; const es = [];
+    if (S.phase === 'dead') { if (F && !F.blk) ballAt(dt, []); ppnCoast(S, dt); return es; }
+    const acts = (actions || []).filter(function (a) { return a && (a.t === 'SNAP' || a.t === 'KICK'); }).map(function (a) { return a.t === 'KICK' && !a.auto ? { t: 'KICK', power: Math.round(Math.max(0, Math.min(1, +a.power || 0)) * 1000) / 1000, aim: Math.round(Math.max(-1, Math.min(1, +a.aim || 0)) * 1000) / 1000 } : a.t === 'KICK' ? { t: 'KICK', auto: 1 } : { t: 'SNAP' }; });
+    flPush(dt, acts);
+    acts.forEach(function (a) { if (S.phase === 'pre') { S.phase = 'live'; S.t = 0; es.push({ type: 'SNAP', t: 0 }); }      /* a KICK before the snap snaps it too */
+      if (a.t === 'KICK' && !kst.plan) { const p = a.auto ? autoPlan() : { power: a.power, aim: a.aim }; kst.plan = p; kst.contact = Math.max(Q.T_OP, S.t + Q.LEAD); } });
+    if (S.phase !== 'live') return es;
+    S.t += dt; kst.rush = Math.min(1, S.t / free); if (F) after += dt;
+    if (!F && kst.contact !== null && S.t >= kst.contact) { fire(es); }
+    if (!F && kst.contact === null && S.t >= Q.T_MAX) { kst.out = { ok: false, why: 'NO_KICK', post: false, off: 0, reach: 0, late: Math.round((S.t - free) * 100) / 100 }; F = {}; over(es); return es; }
+    men(dt); ballAt(dt, es); return es; };
+  return { supported: true, reason: null, notes: [], kick: true, sim: { info: base.sim.info, state: S, result: function () { return { play: { outcome: S.outcome, yds: 0, t: S.t, thr: null, kick: resv }, pl: {} }; } }, state: S, step: step, done: function () { return S.phase === 'dead'; }, result: function () { return resv; }, setup: su, film: function () { return JSON.stringify(fl); } };
+}
+/* THE KICK'S INPUT. Touch and mouse: PPNEW.touch does it by itself when ctx.state is a kick (drag back from the posts: how far = power, sideways = aim; the drag snaps the ball, letting go kicks it).
+   PPNEW.kickInput() is the controller and keyboard: const o = KI.poll({ state, pre, live, pad (a Gamepad, standard layout), keys: { left, right, up, down, fire } (held), dt }) -> { actions, snap, marks }
+   A / Space snaps. Then the left stick: back = power, sideways = aim the other way (like the drag); A / Space again kicks. Keys: DOWN / UP power, LEFT / RIGHT aim. */
+function createKickInput() {
+  let was = true, pw = 0, am = 0, cur = null;
+  return { poll: function (c) {
+    const st = c.state, out = { actions: [], snap: false, marks: { kick: null } }; if (!st || !st.kick) { was = true; return out; } if (cur !== st) { cur = st; pw = 0; am = 0; was = true; }
+    const p = c.pad, k = c.keys || {}, dt = c.dt || 1 / 60, b = !!(p && p.buttons && p.buttons[0] && p.buttons[0].pressed) || !!k.fire, hit = b && !was; was = b;
+    const ax = p && p.axes ? p.axes[0] || 0 : 0, ay = p && p.axes ? p.axes[1] || 0 : 0, L = Math.hypot(ax, ay);
+    if (st.kick.mine === false) {      /* v1.89: my man takes their punt: A = snap, then fair catch, then a juke; the stick or the arrows steer him (c.aimDir = the view's, so they follow the camera) */
+      if (st.phase === 'pre') { if (hit) out.snap = true; return out; } if (st.phase !== 'live') return out; const kx = (k.right ? 1 : 0) - (k.left ? 1 : 0), ky = (k.down ? 1 : 0) - (k.up ? 1 : 0), sx = L > 0.2 ? ax : kx, sy = L > 0.2 ? ay : ky;
+      if (st.ball.state === 'carried') { const m = Math.min(1, Math.hypot(sx, sy)), f = m > 0 ? (c.aimDir ? c.aimDir(sx / Math.hypot(sx, sy), sy / Math.hypot(sx, sy)) : { x: -sy, y: sx }) : { x: 0, y: 0 }; out.actions.push({ t: 'STEER', x: f.x * m, y: f.y * m }); if (hit) out.actions.push({ t: 'JUKE' }); } else if (hit) out.actions.push({ t: 'FAIR' });
+      return out; }
+    if (st.phase === 'live' && !st.kick.plan) {
+      if (L > 0.2) { pw = Math.max(0, Math.min(1, ay)); am = Math.max(-1, Math.min(1, -ax)); if (Math.abs(am) < 0.08) am = 0; }
+      else { pw = Math.max(0, Math.min(1, pw + ((k.down ? 1 : 0) - (k.up ? 1 : 0)) * 0.9 * dt)); am = Math.max(-1, Math.min(1, am + ((k.right ? 1 : 0) - (k.left ? 1 : 0)) * 0.6 * dt)); }
+      out.marks.kick = ppnKickMark(st, pw, am); if (hit && pw >= 0.05) out.actions.push({ t: 'KICK', power: pw, aim: am }); }
+    else if (st.phase === 'pre' && hit) out.snap = true;
+    return out; } };
+}
+function ppnKickMark(st, power, aim) { const K = st.kick; if (K.landAt) { const l = K.landAt(power, aim); return { from: { x: K.hold.x, y: K.hold.y }, to: l, land: l, punt: true, power: power, need: K.need, enough: power >= K.minp && power <= K.need + 0.03, long: K.need < 1 && power > K.need + 0.03, rush: K.rush, aim: aim }; }      /* a punt: where it comes down, and need = the power that drops it at their 9 (1 = a full punt) */
+  return { from: { x: K.hold.x, y: K.hold.y }, to: { x: K.posts.x, y: K.posts.y + aim * PP_KICK.AIM * PP_KICK.HALF / PP_KICK.PX }, power: power, need: K.need, enough: power >= K.need, rush: K.rush, aim: aim }; }
+/* v1.90 (#461 kicks default to AUTO, #462 pace): any kick settled at once, by itself, with nothing to watch. PPNEW.kickNow(setup) -> { supported, reason, result, state, film() }: the same play, the same odds and the same film as watching it on AUTO */
+function ppnKickNow(su, opts) {
+  if (!su || !su.kick) return { supported: false, reason: 'not a kick', notes: [] }; const p = ppnPlay(su, opts || {}); if (!p.supported) return p;
+  const mine = su.kick.type !== 'puntret' && su.kick.type !== 'koret'; p.step(1 / 60, mine ? [{ t: 'SNAP' }, { t: 'KICK', auto: 1 }] : [{ t: 'SNAP' }, { t: 'AUTO' }]); let n = 0; while (!p.done() && n++ < 3600) p.step(1 / 60, []);
+  return { supported: true, reason: null, notes: [], result: p.result(), state: p.state, film: p.film }; }
+
+/* ---- punt.js ---- */
+/* punt.js - v1.89 (#441 part B, owner Dec 25: "Yes" to punts and punt returns played on STADIUM). setup.kick.type:
+     'punt'     my team punts, their man returns it (or fair catches, lets it roll ...)
+     'puntret'  they punt, MY man returns it and the player steers him. Everything is turned round so I run toward x 110, as on any play.
+   setup.kick = { type, wind: { c, a } (c in my field directions, a + = behind the kicker), mode: 'deep' | 'short' (a hint for the auto kick), k: { acc, rng } (missing = the team's kicker; 5 / 5 for theirs) }; setup.spot.los = the line, in MY yards, for both.
+   Actions: SNAP; KICK { power, aim } or { auto: 1 } ('punt'; in 'puntret' they kick by themselves); in 'puntret' FAIR (or JUKE before the catch) = fair catch, then STEER { x, y } and JUKE. No stick = he runs straight ahead. AUTO = he does it all himself (KICKS AUTO).
+   DISTANCE: the average NET is PIXEL's punt (34 + 1.7 x range, + 1.5 yd a yard of tail wind); PIXEL has no returns, so the kick itself goes GAP yd farther.
+   Rates (fair catch, return, downed, out of bounds, touchback, return yards) are set against the NFL's 2024 regular season (32 teams, 2,034 punts). How each man runs is judgment.
+   Inside, the kick always goes toward +x; out() turns it round for 'puntret'. */
+const PP_PUNT = { BASE: 34, PER: 1.7, MEAN: 1, GAP: [6, 0.7], ALONG: 1.5, CROSS: 0.5, SD: 4.2, SDY: [3.6, 0.4], AIM: 20, MINP: 0.35, HANG: [2.95, 0.031, 0.2], G: 10.73,
+  DEEP: 14.5, T_SNAP: 0.78, T_OP: 2.05, LEAD: 0.45, FREE: 2.6, PER01: 0.05, CAP: 0.4, BLOCKP: 0.006, T_MAX: 5, STEP: 2.4,
+  PR_DEEP: 45, LEAVE: 8, EDGE: 5, FC: [1.6, 2], FC20: 3, ROLL: [0.4, 7], SPD: { GUN: 9.2, WING: 8.5, PP: 8.4, LINE: 7.9, LS: 7.6, P: 7.4, VISE: 9.1, HOLD: 7.9, BACK: 8.5, PR: 8.6 }, SPDK: 0.12,
+  JAM: 0.45, JAM_OUT: 0.3, BLK: 0.55, BLK_OUT: 1, TKL: 0.74, TKLB: 0.2, JUKE: 0.5, JUKE_T: 0.4, JUKE_CD: 0.9, ACC: 8, TURN: 5.5, REACH: 1.15, SEE: 1.6, DOWN: 1.3 };
+/* v1.90 (#441 part C, owner Dec 25: "Yes" to kickoffs): 'ko' = I kick off and they return it, 'koret' = they kick off and MY man returns it. The NFL's kickoff of 2025 and 2026: the ball on the kicker's 35, his ten
+   mates on the receivers' 40, nine receivers between their 35 and 30, two back; nobody but the kicker and the two may move until the ball is caught or lands. It must land inside their 20: short or out of bounds = their 40,
+   in the end zone on the fly = their 35, rolling in = their 20. Set against the 2025 season (32 teams, 2,785 kickoffs). Same code as the punt's return; only these numbers and the line-up differ. */
+const PP_KO = { SPOT: 35, FULL: [66, 1.1], ALONG: 0.8, CROSS: 0.5, SD: 3.8, SDY: [4.6, 1.0], AIM: 21, MINP: 0.3, HANG: [2.1, 0.03, 0.15], T_OP: 1.3, LEAD: 1.3, T_MAX: 1e9, TARGET: 107.6,
+  SPD: { P: 8.4, COV: 9.2, SETUP: 8.3, PR: 8.5, R2: 8.5 }, BLK: 0.5, BLK_OUT: 0.65, TKL: 0.62, TKLB: 0.14, SEE: 1.6, ROLL: [0.4, 6], TB: 35, TB_ROLL: 20, SHORT: 40, SIDE: 2.5 };
+function ppnPuntReach(k, al) { const Q = PP_PUNT; return Q.BASE + Q.PER * k.rng + Q.MEAN + Q.GAP[0] + Q.GAP[1] * (k.rng - 5) + Q.ALONG * (al || 0); }
+function ppnPunt(su, opts) {
+  opts = opts || {}; const kk = su.kick || {}, sp = Object.assign({}, su.spot || {}), KO = kk.type === 'ko' || kk.type === 'koret', Q = KO ? Object.assign({}, PP_PUNT, PP_KO) : PP_PUNT, mine = kk.type === 'punt' || kk.type === 'ko', no = function (r) { return { supported: false, reason: r, notes: [] }; };
+  if (KO) { sp.los = mine ? (isFinite(sp.los) && sp.los !== null ? +sp.los : Q.SPOT) : (isFinite(sp.los) && sp.los !== null ? +sp.los : 100 - Q.SPOT); sp.hash = 0; }
+  if (su.v !== 1) return no('setup version ' + su.v + ' (pack reads v1)'); if (!isFinite(sp.los) || sp.los === null) return no('no line of scrimmage'); const los = +sp.los; if (los < 1 || los > 99) return no('line of scrimmage ' + los);
+  const base = ppnPlay({ v: 1, type: 'pass', teams: su.teams, call: { name: 'SMASH', spots: { recs: [] } }, def: { id: 'c2' }, spot: { los: los, down: sp.down || 4, togo: sp.togo || 10, fd: sp.fd, hash: sp.hash }, moment: { level: su.moment && su.moment.level, seed: su.moment && su.moment.seed } }, { level: opts.level });
+  if (!base.supported) return base;
+  const S = base.state, rnd = mulberry32(((((su.moment && su.moment.seed) >>> 0) || 1) ^ 0x9D3A7) >>> 0), FW = CFG.FIELD_W, pi = Math.PI, gs = function () { return (rnd() + rnd() + rnd() - 1.5) * 2; };
+  const cx = function (x) { return mine ? x : 120 - x; }, cy = function (y) { return mine ? y : FW - y; };      /* the same both ways */
+  const clampY = function (y) { return Math.max(1, Math.min(FW - 1, y)); };
+  const ms = su.teams && su.teams.me || {}, team = ppnTeam(ms.name || 'MY TEAM', { off: ms.off, def: ms.def, qb: ms.qb, rb: ms.rb, ol: ms.ol, wr: ms.wr, k: ms.k }, su.teams && su.teams.roster, su.teams && su.teams.names || null, 0), KM = team.ro.filter(function (m) { return m.ps === 'K'; })[0], th = su.teams && su.teams.them || {};
+  const K = mine ? { acc: ppnN(kk.k && kk.k.acc, KM.rt.acc), rng: ppnN(kk.k && kk.k.rng, KM.rt.rng) } : { acc: ppnN(kk.k && kk.k.acc, 5), rng: ppnN(kk.k && kk.k.rng, 5) }, w = kk.wind || {}, wc = (+w.c || 0) * (mine ? 1 : -1), wa = +w.a || 0;
+  const X = cx(10 + los), by = cy(S.ball.y), D = S.players, R = {}; D.forEach(function (p) { R[p.side + p.role] = p; });
+  /* the men */
+  const M = [], add = function (role, x, y, job, u, pair) { const p = R[role], rt = p.rt || {}, r = rt.spd || rt.run || rt.def || rt.blk || 5, m = { p: p, u: u, job: job, x: x, y: y, x0: x, y0: y, vx: 0, vy: 0, f: u === 'K' ? 0 : pi, v: Q.SPD[job] + Q.SPDK * (r - 5), rt: r, st: 'set', pair: pair, act: 'ready', cd: 0 }; M.push(m); p.job = job; p.mode = 'kick'; p.rtype = null; p.path = null; p.drop = null; return m; };
+  if (mine) { Object.assign(R.offQB, { id: KM.id, nm: KM.nm, rt: { acc: K.acc, rng: K.rng } }); }
+  else {      /* my fastest receiver goes back for it; he takes the quarterback's place on the field, and a reserve takes his */
+    const ws = ['offWR1', 'offWR2', 'offWR3'].map(function (k) { return R[k]; }), f = ws.reduce(function (a, b) { return (b.rt.spd || 0) > (a.rt.spd || 0) ? b : a; }), q = R.offQB, me = { id: f.id, nm: f.nm, rt: f.rt };
+    Object.assign(f, { id: 'rsv' + (ppnHash(f.id) % 1e6).toString(36), nm: 'RESERVE', rt: { spd: 5, cat: 5 } }); Object.assign(q, me); }
+  const KU = mine ? { P: 'offQB', PP: 'offWR3', LS: 'offOL3', L: ['offOL1', 'offOL2', 'offOL4', 'offOL5'], W: ['offTE', 'offRB'], G: ['offWR1', 'offWR2'] } : { P: 'defDB3', PP: 'defDB4', LS: 'defLB2', L: ['defDL1', 'defDL2', 'defDL3', 'defDL4'], W: ['defLB1', 'defLB3'], G: ['defDB1', 'defDB2'] };
+  const RU = mine ? { PR: 'defDB3', H: ['defDL1', 'defDL2', 'defDL3', 'defDL4', 'defLB1', 'defLB3'], B: ['defLB2', 'defDB4'], V: ['defDB1', 'defDB2'] } : { PR: 'offQB', H: ['offOL1', 'offOL2', 'offOL3', 'offOL4', 'offOL5', 'offTE'], B: ['offWR3', 'offRB'], V: ['offWR1', 'offWR2'] };
+  let P, PP, LS, G = [], cov, PR, R2 = null; const reach = KO ? Q.FULL[0] + Q.FULL[1] * (K.rng - 5) + Q.ALONG * wa : ppnPuntReach(K, wa);
+  if (KO) {
+    P = add(KU.P, X - 7, by - 2.6, 'P', 'K'); cov = [KU.G[0], KU.W[0]].concat(KU.L.slice(0, 2), [KU.LS, KU.PP], KU.L.slice(2), [KU.W[1], KU.G[1]]).map(function (r, i) { return add(r, 70, by + (i - 4.5) * 5, 'COV', 'K'); });
+    [RU.V[0], RU.H[4], RU.H[0], RU.H[1], RU.H[2], RU.H[3], RU.H[5], RU.V[1]].forEach(function (r, i) { const f = i === 2 || i === 5; add(r, f ? 79 : 75, by + (i - 3.5) * 5.6, 'SETUP', 'R'); }); add(RU.B[0], 76, by + 0.4, 'SETUP', 'R');
+    PR = add(RU.PR, 104, by - 9, 'PR', 'R'); R2 = add(RU.B[1], 104, by + 9, 'R2', 'R');
+    const free = cov.slice(); M.filter(function (m) { return m.job === 'SETUP'; }).forEach(function (h) { let b = null, bd = 1e9; free.forEach(function (c) { const d = Math.abs(c.y - h.y); if (d < bd) { bd = d; b = c; } }); if (b) { free.splice(free.indexOf(b), 1); h.pair = b; } });
+  } else {
+    P = add(KU.P, X - Q.DEEP, by, 'P', 'K'); PP = add(KU.PP, X - 5, by + 1.2, 'PP', 'K'); const gy = [Math.max(4, by - 19), Math.min(FW - 4, by + 19)];
+    LS = add(KU.LS, X - 1, by, 'LS', 'K'); KU.L.forEach(function (r, i) { add(r, X - 1, by + [-2.2, -1.1, 1.1, 2.2][i], 'LINE', 'K'); }); KU.W.forEach(function (r, i) { add(r, X - 2, by + (i ? 3.4 : -3.4), 'WING', 'K'); }); G = KU.G.map(function (r, i) { return add(r, X - 1, gy[i], 'GUN', 'K'); });
+    cov = [LS].concat(M.filter(function (m) { return m.job === 'LINE' || m.job === 'WING'; }), [PP]);
+    RU.H.forEach(function (r, i) { add(r, X + 1.2, by + [-1.7, -0.6, 0.6, 1.7, -3.2, 3.2][i], 'HOLD', 'R'); }); RU.B.forEach(function (r, i) { add(r, X + 5 + i * 3, by + (i ? 5 : -4), 'BACK', 'R'); }); RU.V.forEach(function (r, i) { add(r, X + 0.8, gy[i] + (i ? -0.7 : 0.7), 'VISE', 'R', G[i]); });
+    PR = add(RU.PR, Math.min(110 - 8, X + Math.min(Q.PR_DEEP, reach - 3)), clampY(by * 0.6 + FW * 0.2), 'PR', 'R');
+    { const free = cov.slice(); M.filter(function (m) { return m.job === 'HOLD' || m.job === 'BACK'; }).forEach(function (h) { let b = null, bd = 1e9; free.forEach(function (c) { const d = Math.abs(c.y - h.y) + (c === PP || c === LS ? 1 : 0); if (d < bd) { bd = d; b = c; } }); if (b) { free.splice(free.indexOf(b), 1); h.pair = b; } }); }
+  }
+  const B = { x: X, y: by, z: 0.15, st: 'ground', c: null };
+  const kst = S.kick = { type: kk.type, mine: mine, dist: Math.round(reach), wind: +w.c || 0, along: wa, call: 'SAFE', need: 1, max: reach, minp: Q.MINP, hold: { x: cx(KO ? X : X - Q.DEEP + Q.STEP), y: cy(by) }, los: 10 + los, goal: cx(110), posts: null, contact: null, plan: null, rush: 0, out: null, returner: PR.p.id, fair: false };
+  const landOf = function (pw, aim) { const y = by + aim * Q.AIM + wc * Q.CROSS; return { x: X + reach * Math.max(Q.MINP, pw), y: y }; };
+  kst.need = Math.min(1, Math.max(Q.MINP, ((KO ? Q.TARGET : 110 - 9) - X) / reach)); if (KO) kst.minp = (91 - X) / reach; kst.landAt = function (pw, aim) { const l = landOf(pw, mine ? aim : -aim); return { x: cx(l.x), y: cy(l.y) }; };
+  const autoPlan = function () { const s = rnd() < 0.5 ? -1 : 1; return { power: kst.need < 1 ? Math.max(Q.MINP, kst.need - 0.01) : 1, aim: Math.max(-1, Math.min(1, s * (KO ? rnd() * 0.45 : 0.35 + rnd() * 0.65) - wc * Q.CROSS / Q.AIM)) }; };
+  Object.assign(S, { phase: 'pre', t: 0, targets: [], run: null, runPath: null, outcome: null, yac: false, ret: null, concept: KO ? 'KICKOFF' : 'PUNT' });
+  let fall = null, selfRun = mine, F = null, E = null, car = null, resv = null, stick = null, cd0 = 0, jukeT = -9, endT = 0, catchX = 0, blocker = null, want = null, lastAim = pi;
+  const fl = { v: 1, pack: PPNEW_API_PACK, eng: PPN_VER, setup: JSON.parse(JSON.stringify(su)), opts: { level: opts.level, clockK: opts.clockK, pocket: opts.pocket }, steps: [] };
+  const flPush = function (dt, acts) { const L = fl.steps[fl.steps.length - 1]; if (!acts.length && L && L.length === 2 && L[1] === dt) L[0]++; else fl.steps.push(acts.length ? [1, dt, JSON.parse(JSON.stringify(acts))] : [1, dt]); };
+  const sync = function () { M.forEach(function (m) { const p = m.p; p.x = cx(m.x); p.y = cy(m.y); p.vx = mine ? m.vx : -m.vx; p.vy = mine ? m.vy : -m.vy; p.facing = p.face = mine ? m.f : m.f + pi; p.act = m.act; p.look = { x: cx(B.x), y: cy(B.y) }; }); const b = S.ball; b.x = cx(B.x); b.y = cy(B.y); b.height = B.z; b.state = B.st; b.carrier = B.c ? B.c.p.id : null; };
+  M.forEach(function (m) { if (m.job !== 'P' && m.job !== 'PP' && m.job !== 'PR' && m.job !== 'BACK' && !KO) m.act = 'stance'; }); sync(); M.forEach(function (m) { m.p.x0 = m.p.x; m.p.y0 = m.p.y; });
+  const go = function (m, x, y, v, dt, face) {      /* toward a spot: speed up and turn like a man */
+    const dx = x - m.x, dy = y - m.y, L = Math.hypot(dx, dy), wv = Math.min(v, L / dt, m.chase ? 99 : Math.sqrt(16 * L)), tx = L > 1e-6 ? dx / L * wv : 0, ty = L > 1e-6 ? dy / L * wv : 0, ax = tx - m.vx, ay = ty - m.vy, A = Math.hypot(ax, ay), mx = (wv < Math.hypot(m.vx, m.vy) ? 16 : Q.ACC) * dt, k = A > mx ? mx / A : 1;
+    m.vx += ax * k; m.vy += ay * k; m.x += m.vx * dt; m.y += m.vy * dt; const s = Math.hypot(m.vx, m.vy), a = face !== undefined ? face : s > 0.6 ? Math.atan2(m.vy, m.vx) : m.f; let d = a - m.f; while (d > pi) d -= 2 * pi; while (d < -pi) d += 2 * pi; m.f += Math.max(-8 * dt, Math.min(8 * dt, d)); };
+  const stop = function (m, dt) { const s = Math.hypot(m.vx, m.vy), k = s > 0 ? Math.max(0, s - 9 * dt) / s : 0; m.vx *= k; m.vy *= k; m.x += m.vx * dt; m.y += m.vy * dt; };
+  const near = function (o, list) { let b = null, bd = 1e9; list.forEach(function (m) { const d = Math.hypot(m.x - o.x, m.y - o.y); if (d < bd) { bd = d; b = m; } }); return { m: b, d: bd }; };
+  const KM_ = M.filter(function (m) { return m.u === 'K'; }), RM0 = M.filter(function (m) { return m.u === 'R'; });
+  const moved = function () { return !!car || !!(F && (F.down || F.touched)); };
+  const fire = function (es) {
+    const pl = kst.plan, late = Math.max(0, S.t - Q.LEAD - Q.FREE), pb = KO ? 0 : Q.BLOCKP + Math.min(Q.CAP, late / 0.1 * Q.PER01), blk = rnd() < pb, l = landOf(pl.power, mine ? pl.aim : -pl.aim), pw = Math.max(Q.MINP, pl.power), g1 = gs(), g2 = gs(), g3 = gs();
+    const gross = Math.max(18, l.x - X + g1 * Q.SD * (0.35 + 0.65 * pw) * (KO ? 1 + 0.05 * (5 - K.acc) : 1)), sdy = (Q.SDY[0] + Q.SDY[1] * (10 - K.acc)) * (0.5 + 0.5 * pw), H = Math.max(2.6, Q.HANG[0] + Q.HANG[1] * gross + g3 * Q.HANG[2]);
+    F = { t: 0, x0: B.x, y0: B.y, x1: X + gross, y1: l.y + g2 * sdy, H: H, blk: blk, gross: gross, late: late };
+    /* a ball that crosses the sideline in the air is out where it crosses */
+    if (F.y1 < 0 || F.y1 > FW) { const u = ((F.y1 < 0 ? 0 : FW) - F.y0) / (F.y1 - F.y0); F.oobU = u; }
+    B.st = 'air'; B.c = null; P.st = 'done'; kst.out = { ok: true, why: 'KICKED', land: { x: cx(F.x1), y: cy(F.y1) }, hang: Math.round(H * 100) / 100, gross: Math.round(gross * 10) / 10 };
+    if (KO) { if (Math.hypot(R2.x - F.x1, R2.y - F.y1) < Math.hypot(PR.x - F.x1, PR.y - F.y1)) { const z = PR; PR = R2; R2 = z; PR.job = PR.p.job = 'PR'; R2.job = R2.p.job = 'R2'; kst.returner = PR.p.id; } F.out = Math.min(F.y1, FW - F.y1) < Q.SIDE; F.leave = F.x1 >= 110 || F.x1 < 90 || F.oobU !== undefined || F.out; }      /* the man nearer to it takes it; one in the end zone, short or going out is left alone */
+    else if (blk) { blocker = near({ x: B.x + 2, y: B.y }, RM0.filter(function (m) { return m.job === 'HOLD'; })).m; kst.out = { ok: false, why: 'BLOCKED', land: null, hang: 0, gross: 0 }; }
+    else { const inG = F.x1 > 110 - Q.LEAVE, run = Math.hypot(F.x1 - PR.x, F.y1 - PR.y) / 7.2 + 0.6; const edge = Math.min(F.y1, FW - F.y1) < Q.EDGE; F.leave = inG || !!F.oobU || run > H || edge; }
+    es.push({ type: 'KICK', t: S.t, punt: !KO, kickoff: KO, power: pl.power, aim: pl.aim, gross: kst.out.gross, hang: kst.out.hang, flight: kst.out.hang, land: kst.out.land }); };
+  const finish = function (why, x, es, by) {
+    if (E) return; E = { why: why, x: x, by: by || null }; S.phase = 'dead'; endT = S.t; const tb = why === 'TOUCHBACK', bx = KO && tb ? 110 - (F.rolled ? Q.TB_ROLL : Q.TB) : KO && (why === 'OOB' || why === 'SHORT') ? 110 - Q.SHORT : tb ? 90 : x, td = why === 'RETURN_TD', net = td ? X - 10 : bx - X;
+    S.outcome = (KO ? 'KICKOFF_' : 'PUNT_') + why; kst.out = Object.assign({}, kst.out, { why: why, ok: true }); M.forEach(function (m) { m.p.cv = { x: mine ? m.vx : -m.vx, y: mine ? m.vy : -m.vy }; });
+    es.push({ type: KO ? 'KICKOFF_END' : 'PUNT_END', t: S.t, why: why, by: by ? by.p.id : null }); if (td) es.push({ type: 'TOUCHDOWN', t: S.t, carrier: car.p.id });
+    const r1 = function (v) { return Math.round(v * 10) / 10; }, ph = function (v) { return r1(cx(v) - 10); }, ret = car ? r1(catchX - (td ? 10 : x)) : 0;
+    resv = { kind: kk.type, end: why, why: why, x: td ? (mine ? 0 : 100) : ph(bx), good: null, blocked: why === 'BLOCKED', td: td, tb: tb, gross: F && !F.blk ? r1(Math.min(110, F.oobU !== undefined ? x : F.x1) - X) : 0, net: r1(net), land: F && !F.blk ? ph(Math.min(120, F.x1)) : null, hang: kst.out.hang || 0, retYds: ret, returned: why === 'RETURN' || why === 'RETURN_OOB' || td, los: los, type: 'kick', run: false, secs: KO ? 0 : 4, clockDone: false,
+      who: car ? { nm: car.p.nm, key: car.p.nm, pos: car.p.pos, slot: 'PR' } : null, passer: 'QB', ret: null, ctx: null, qx: ph(P.x), qy: ppnY(P.p.y), ry: 20, across: 0, bp: { x: ph(bx), y: tb || KO && (why === 'OOB' || why === 'SHORT') ? 20 : ppnY(cy(B.y)) }, rc: { kick: kk.type },
+      eng: { v: PPN_VER, outcome: S.outcome, yds: 0, t: Math.round(S.t * 100) / 100, contact: kst.contact, power: kst.plan && kst.plan.power, aim: kst.plan && kst.plan.aim } };
+    sync(); fl.end = ppnFilmEnd(S, resv); };
+  const ballStep = function (dt, es) {
+    const t = S.t;
+    if (car) { B.x = car.x; B.y = car.y; B.z = 1.1; B.st = 'carried'; B.c = car; return; }
+    if (!F && KO) { B.st = 'ground'; B.x = X; B.y = by; B.z = 0.15; return; }
+    if (!F) {
+      if (t < Q.T_SNAP) { const u = t / Q.T_SNAP; B.st = 'air'; B.x = X - 0.3 - (Q.DEEP - 0.6) * u; B.y = by; B.z = 0.35 + 0.95 * u + Math.sin(pi * u) * 0.5; }
+      else { if (B.st !== 'held') es.push({ type: 'HOLD', t: t }); B.st = 'held'; B.c = P; B.x = P.x + 0.4; B.y = P.y; B.z = 1.1; const c = kst.contact; if (c !== null && c - t < 0.25) B.z = Math.max(0.5, 1.1 - (0.25 - (c - t)) * 2.6); }
+      return; }
+    F.t += dt;
+    if (F.blk) { if (!F.hit) { const L = Math.max(0.6, Math.hypot(blocker.x - F.x0, blocker.y - F.y0)), u = Math.min(1, F.t * 17 / L); B.x = F.x0 + (blocker.x - F.x0) * u; B.y = F.y0 + (blocker.y - F.y0) * u; B.z = 0.6 + 2 * u; if (u >= 1) { F.hit = F.t; F.bx = B.x; F.by = B.y; blocker.act = 'bat'; blocker.cd = S.t + 0.8; es.push({ type: 'KICK_BLOCKED', t: t, by: blocker.p.id }); } return; }
+      const q = F.t - F.hit, k = Math.min(q, 1.1); B.x = F.bx - k * 1.5; B.y = F.by + (blocker.y0 < by ? 1 : -1) * k * 2.2; B.z = Math.max(0.15, 2.6 - 5.4 * q * q); if (B.z <= 0.16) B.st = 'ground'; if (q > 1.3) finish('BLOCKED', B.x, es, blocker); return; }
+    const u = F.t / F.H;
+    if (u < 1 || !F.down) { const q = Math.min(1, u); B.x = F.x0 + (F.x1 - F.x0) * q; B.y = F.y0 + (F.y1 - F.y0) * q; B.z = 0.5 * (1 - q) + 4 * q * (1 - q) * Q.G * F.H * F.H / 8;
+      if (F.oobU !== undefined && q >= F.oobU) { finish('OOB', Math.min(109, B.x), es); return; }
+      const h = PR; if (!F.leave && u > 0.8 && B.z < 2 && Math.hypot(h.x - F.x1, h.y - F.y1) < 1.1) {      /* the catch */
+        catchX = h.x; car = h; h.act = 'catch'; h.cd = S.t + 0.25; S.yac = !mine; if (mine) S.ret = { carrier: h.p.id, t0: Math.round(S.t * 100) / 100 }; es.push({ type: 'CATCH_K', t: t, by: h.p.id, fair: !!kst.fair }); lastAim = pi;
+        if (kst.fair) { ballStep(dt, es); finish('FAIR_CATCH', h.x, es, h); } return; }
+      if (u >= 1) { F.down = true; const rl = Q.ROLL[0] + gs() * 0.2, L = Q.ROLL[1] * (0.5 + rnd()) * (rnd() < 0.16 ? -0.4 : 1), a = Math.atan2(F.y1 - F.y0, F.x1 - F.x0) + gs() * 0.35; F.rv = { x: Math.cos(a) * L * 1.5, y: Math.sin(a) * L * 1.5 }; if (F.out) F.rv = { x: 2, y: F.y1 < FW / 2 ? -7 : 7 }; F.rt = F.t; B.st = 'ground'; es.push({ type: 'BOUNCE', t: t }); if (B.x >= 110) { finish('TOUCHBACK', 110, es); } else if (KO && B.x < 90) finish('SHORT', B.x, es); }
+      return; }
+    const q = F.t - F.rt, k = Math.exp(-1.5 * q); B.x += F.rv.x * k * dt; B.y += F.rv.y * k * dt; B.z = 0.15 + Math.abs(Math.sin(q * 5.5)) * 2.2 * Math.exp(-1.8 * q); B.st = B.z > 0.3 ? 'air' : 'ground';      /* it bounces and rolls */
+    if (KO) { F.rolled = true; if (!F.out && Math.hypot(PR.x - B.x, PR.y - B.y) < 1 && B.z < 1.6) { catchX = PR.x; car = PR; PR.act = 'catch'; PR.cd = S.t + 0.3; S.yac = !mine; if (mine) S.ret = { carrier: PR.p.id, t0: Math.round(S.t * 100) / 100 }; es.push({ type: 'CATCH_K', t: t, by: PR.p.id, fair: false }); lastAim = pi; return; } }      /* picked up off the bounce */
+    if (B.x >= 110) { finish('TOUCHBACK', 110, es); return; } if (B.y < 0 || B.y > FW) { finish('OOB', B.x, es); return; }
+    const n = near(B, KM_); if (n.d < 0.9 && q > 0.15) { B.st = 'held'; B.c = n.m; finish('DOWNED', B.x, es, n.m); return; } if (q > 3.2) finish('DOWNED', B.x, es, n.m);
+  };
+  const menStep = function (dt, es) {
+    const t = S.t, kicked = !!F, tk = kst.contact, tA = Q.FREE + Q.LEAD + 0.1, LX = F && !F.blk ? F.x1 : null, tgt = car || (F && F.down ? B : LX !== null ? { x: LX, y: clampY(F.y1), vx: 0, vy: 0 } : null);
+    M.forEach(function (m) {
+      if (m === fall) return; if (m.cd > t && m.act === 'down') { stop(m, dt); return; } if (m.act === 'down') m.act = 'idle';
+      /* the kicking team */
+      if (KO && !moved() && m !== P && m !== PR) { if (m === R2 && F) { m.act = 'idle'; go(m, Math.min(F.x1 - 9, 99), F.y1 + (R2.y0 < PR.y0 ? -2.5 : 2.5), 6.5, dt, pi); } else { m.act = 'ready'; stop(m, dt); } return; }      /* nobody moves until it is caught or lands */
+      if (KO && m === P && !kicked) { m.act = 'idle'; if (tk !== null) { const left = tk - t, L = Math.hypot(X - 0.3 - m.x, by - 0.2 - m.y); if (left > 0) { const v = L / Math.max(dt, left), a = Math.atan2(by - m.y, X - m.x); m.vx = Math.cos(a) * v; m.vy = Math.sin(a) * v; m.x += m.vx * dt; m.y += m.vy * dt; m.f = a; } } else stop(m, dt); return; }
+      if (m.u === 'K') {
+        if (m === P) { if (!kicked) { m.act = 'idle'; if (tk !== null && tk - t < 0.9) go(m, X - Q.DEEP + Q.STEP, by, 4, dt, 0); else stop(m, dt); } else { if (F.t < 0.7) { m.act = 'kick'; stop(m, dt); } else if (car && Math.hypot(car.x - P.x, car.y - P.y) < 18) { m.act = 'idle'; m.chase = true; const T1 = Math.min(1.5, Math.hypot(car.x - P.x, car.y - P.y) / 14); go(m, car.x + car.vx * T1, clampY(car.y + car.vy * T1), m.v, dt); } else if (tgt) { m.act = 'idle'; go(m, Math.min(tgt.x - 18, X + 12), tgt.y * 0.5 + FW * 0.25, 4.5, dt); } } return; }
+        const released = m.job === 'GUN' ? t > 0.05 : kicked || (tk !== null && t > tk - 0.15);
+        if (!released) { m.act = 'block'; go(m, m.x0 - Math.min(1, t) * (m === PP ? 0 : 1.6), m.y0 * 0.93 + by * 0.07, 3.2, dt, 0); return; }
+        if (F && F.blk) { m.act = 'idle'; stop(m, dt); return; }
+        /* cover: his own lane until he is near, then to the man or the ball. A blocked man is slow until he sheds it */
+        m.chase = !!car; let v = m.v; if (m.bk) { v *= m.job === 'GUN' ? Q.JAM : Q.BLK; }
+        m.act = 'idle';
+        if (!tgt) { go(m, m.x + 20, m.y, v, dt); return; }
+        const dx = tgt.x - m.x, dy = tgt.y - m.y, L = Math.hypot(dx, dy); let ax = tgt.x, ay = tgt.y;
+        if (car) { let T0 = 0; for (let i = 0; i < 5; i++) { ax = Math.max(10, tgt.x + Math.min(car.vx, -4) * T0); ay = clampY(tgt.y + car.vy * 0.7 * T0); T0 = Math.min(Q.SEE, Math.hypot(ax - m.x, ay - m.y) / v); } }      /* he runs to where he can meet the runner, looking at most SEE s ahead */
+        if (F && F.down && !car) { go(m, B.x + F.rv.x * 0.15, B.y, v, dt); return; }
+        const lane = KO ? (m.y0 - tgt.y) * 0.55 * Math.max(0, Math.min(1, (L - 9) / 20)) : m === G[0] || m === G[1] ? 0 : (m.y0 - by) * 2.4 * Math.max(0, Math.min(1, (L - 7) / 20));
+        if (!car && L < 2.6 && !(F && F.leave)) { m.act = 'ready'; go(m, tgt.x - 2.4 * Math.sign(dx || 1), m.y, 3, dt, Math.atan2(dy, dx)); return; }      /* he gives him room to catch it */
+        if (!car && F && F.leave && L < 4 && LX > 110 - Q.LEAVE - 1) { go(m, Math.min(108.5, LX + 1.5), clampY(F.y1 + (m.y0 < by ? -1.2 : 1.2)), v, dt); return; }      /* he gets between the ball and the goal line */
+        go(m, ax, ay + lane, car && L < 4 && tgt.x > m.x + 0.5 ? Math.min(v, 6.8) : v, dt); return; }      /* under control when the runner is coming at him */
+      /* the receiving team */
+      if (m === PR) {
+        if (m === car) { carry(dt, es); return; }
+        if (!F || F.blk) { m.act = 'ready'; stop(m, dt); return; }
+        if (F.t < 0.35) { m.act = 'ready'; return; }
+        if (KO && F.down && !F.out) { m.act = 'idle'; go(m, B.x + F.rv.x * 0.1, B.y + F.rv.y * 0.1, 7.5, dt); return; } if (KO && F.leave) { m.act = 'ready'; stop(m, dt); return; }
+        if (F.leave) { m.act = 'idle'; go(m, Math.min(m.x, F.x1 - 1), F.y1 + (F.y1 > FW / 2 ? -9 : 9), 4.5, dt, pi); return; }
+        m.act = 'idle'; go(m, F.x1, F.y1, 7.8, dt, Math.hypot(m.x - F.x1, m.y - F.y1) < 3 ? pi : undefined); return; }
+      if (m === blocker) { if (m.cd < t) m.act = 'idle'; stop(m, dt); return; } if (F && F.blk) { m.act = 'idle'; stop(m, dt); return; }
+      const c = m.pair;
+      if (!kicked && m.job === 'HOLD') { const rush = Math.abs(m.y0 - by) > 2.5; if (tk !== null && t > tk - 0.1) { m.act = 'idle'; stop(m, dt); } else if (rush) { m.act = 'rush'; const tx = X - Q.DEEP + Q.STEP + 1.6, ty = by + (m.y0 < by ? -1 : 1) * 1.1, L = Math.hypot(tx - m.x, ty - m.y); go(m, tx, ty, Math.min(7, L / Math.max(0.15, tA - t)), dt); } else { m.act = 'block'; go(m, X - 0.3 - Math.min(1, t) * 0.8, m.y0, 3, dt, pi); } return; }
+      if (!kicked && m.job === 'BACK') { m.act = 'ready'; go(m, m.x0 + Math.max(0, t - 1) * 1.5, m.y0, 3, dt, pi); return; }
+      if (c) {      /* run with his man, between him and the ball; when he has him he slows him */
+        const g = tgt || { x: c.x + 10, y: c.y }, dx = g.x - c.x, dy = g.y - c.y, L = Math.hypot(dx, dy) || 1; m.act = c.bk === m ? 'block' : 'idle'; go(m, c.x + dx / L * 0.75, c.y + dy / L * 0.75, m.v + (c.bk === m ? 0.6 : 0), dt); return; }
+      m.act = 'idle'; if (tgt) go(m, tgt.x - (KO ? 5 : 8), tgt.y, m.v, dt); });
+    blocks(dt, es); if (car) tackles(dt, es);
+    /* nobody stands inside another man */
+    for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) { const a = M[i], b = M[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 0.6 && d > 1e-6 && a !== car && b !== car) { const k = Math.min(0.6 - d, 3 * dt) / 2 / d; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; } }
+  };
+  const blocks = function (dt, es) {
+    if (!F && kst.contact === null) { G.forEach(function (c, i) { const v = M.filter(function (m) { return m.job === 'VISE'; })[i]; grab(c, v, dt, es, Q.JAM_OUT); }); return; }
+    if (KO && !moved()) return; RM0.forEach(function (m) { if (m === PR) return; if (m === R2 && car) { const n = near(m, KM_.filter(function (c) { return c !== P && !c.bk && c.act !== 'down' && c.x < m.x + 2; })); if (n.m && n.d < 9 && !(m.pair && m.pair.bk === m)) m.pair = n.m; } if (m.pair) grab(m.pair, m, dt, es, m.job === 'VISE' ? Q.JAM_OUT : Q.BLK_OUT); }); };
+  const grab = function (c, m, dt, es, out) {      /* m blocks c: takes hold when close, keeps him until he sheds it (out = chances a second), then can't take the same man again for a while */
+    const d = Math.hypot(c.x - m.x, c.y - m.y);
+    if (c.bk === m) { if (d > 1.9 || rnd() < 1 - Math.exp(-out * (1 + 0.08 * (c.rt - m.rt)) * dt) || m.act === 'down') { c.bk = null; m.off = S.t + 1.6; } }
+    else if (!c.bk && d < 1.2 && !(m.off > S.t) && m.act !== 'down') { c.bk = m; es.push({ type: 'BLOCK', t: S.t, blocker: m.p.id, defender: c.p.id }); } };
+  const carry = function (dt, es) {
+    const m = car, t = S.t;
+    if (fall) {      /* wrapped up: he falls forward as far as his speed takes him */
+      const s = Math.hypot(m.vx, m.vy), k = s > 0 ? Math.max(0, s - 32 * dt) / s : 0; m.vx *= k; m.vy *= k; m.x += m.vx * dt; m.y += m.vy * dt; m.act = 'down'; fall.vx = m.vx; fall.vy = m.vy; fall.x += m.vx * dt; fall.y += m.vy * dt; fall.act = 'tackle';
+      if (m.x <= 10) finish('RETURN_TD', 10, es, null); else if (m.y < 0.3 || m.y > FW - 0.3) finish('RETURN_OOB', Math.min(110, m.x), es, fall); else if (s * k < 0.5) finish(m.x >= 110 ? 'TOUCHBACK' : 'RETURN', Math.min(110, m.x), es, fall); return; }
+    if (t - 0.12 < (m.cd - 0.25)) { stop(m, dt); m.act = 'catch'; return; } m.act = t - jukeT < Q.JUKE_T ? 'juke' : 'carry';
+    let a;
+    if (!selfRun) { const s = stick && Math.hypot(stick.x, stick.y) > 0.2 ? stick : null; a = s ? Math.atan2(cy(0) ? -s.y : s.y, -s.x) : pi; }      /* the stick is in my field directions; inside, everything is turned round */
+    else {      /* their returner: the lane with the fewest free men in it, still going forward */
+      if (t >= cd0) { cd0 = t + 0.12; let best = pi, bs = -1e9; for (let i = -7; i <= 7; i++) { const q = pi + i * 0.17, ux = Math.cos(q), uy = Math.sin(q); let s = -ux * 2.2 - Math.abs(i) * 0.02 - Math.abs(q - lastAim) * 0.5;
+          KM_.forEach(function (c) { if (c.act === 'down') return; const dx = c.x - m.x, dy = c.y - m.y, L = Math.hypot(dx, dy); if (L > 16) return; const f = (dx * ux + dy * uy) / (L || 1); if (f > 0.35) s -= (c.bk ? 0.4 : 1) * (f - 0.35) * 14 / (L + 2); });
+          const yy = m.y + uy * 8; if (yy < 2 || yy > FW - 2) s -= 1.6; if (s > bs) { bs = s; best = q; } } lastAim = best; }
+      a = lastAim; if (t - jukeT > Q.JUKE_CD) { const n = near(m, KM_.filter(function (c) { return !c.bk && c.act !== 'down'; })); if (n.d < 2.4 && rnd() < 2.2 * dt) juke(es, n.m); } }
+    const s0 = Math.hypot(m.vx, m.vy), ca = s0 > 0.5 ? Math.atan2(m.vy, m.vx) : a; let d = a - ca; while (d > pi) d -= 2 * pi; while (d < -pi) d += 2 * pi;
+    const na = ca + Math.max(-Q.TURN * dt, Math.min(Q.TURN * dt, d)), v = m.v * (1 - Math.min(0.35, Math.abs(d) * 0.25)), s1 = s0 < v ? Math.min(v, s0 + Q.ACC * dt) : Math.max(v, s0 - 12 * dt); m.vx = Math.cos(na) * s1; m.vy = Math.sin(na) * s1; m.x += m.vx * dt; m.y += m.vy * dt; if (t - jukeT < Q.JUKE_T) m.y += (want || 1) * 3.2 * dt; m.f = na;
+    if (m.x <= 10) { finish('RETURN_TD', 10, es, null); return; } if (m.y < 0.3 || m.y > FW - 0.3) { es.push({ type: 'OUT_OF_BOUNDS', t: t }); finish('RETURN_OOB', Math.min(110, m.x), es, null); } };
+  const juke = function (es, n) { const t = S.t; if (!car || t - jukeT < Q.JUKE_CD) return; jukeT = t; const c = n || near(car, KM_).m; want = c && c.y > car.y ? -1 : 1; es.push({ type: 'JUKE', t: t, dir: mine ? want : -want, move: 'juke' }); };
+  const tackles = function (dt, es) {
+    if (fall) return; KM_.forEach(function (c) { if (E || fall || c === P && c.x > car.x || c.act === 'down' || c.cd > S.t) return; const d = Math.hypot(c.x - car.x, c.y - car.y); if (d > Q.REACH || S.t < car.cd) return;
+      let p = c.bk ? Q.TKLB : Q.TKL + 0.02 * (c.rt - car.rt); if (c === P) p *= 0.6; if (S.t - jukeT < Q.JUKE_T) p *= Q.JUKE; const s = Math.hypot(car.vx, car.vy); if (c.x > car.x + 0.4) p *= 0.85;
+      if (rnd() < p) { c.act = 'tackle'; c.cd = S.t + 3; car.act = 'down'; fall = c; es.push({ type: 'TACKLE', t: S.t, tackler: c.p.id, defender: c.p.id, runner: car.p.id }); }
+      else if (!c.bk) { c.act = 'down'; c.cd = S.t + Q.DOWN; car.vx *= 0.72; car.vy *= 0.72; es.push({ type: 'MISSED_TACKLE', t: S.t, defender: c.p.id }); } else c.cd = S.t + 0.5; }); };
+  const decideFair = function () {      /* about a second before it comes down: is the first man there with him? */
+    if (KO || F.leave || F.fcd || F.t < F.H - 0.9) return; F.fcd = true; if (!selfRun) return;
+    let q = 1e9; KM_.forEach(function (c) { if (c === P) return; const L = Math.hypot(F.x1 - c.x, F.y1 - c.y) - c.v * (c.bk ? 0.55 : 1) * 0.9; if (L < q) q = L; });
+    const thr = Q.FC[0] + gs() * Q.FC[1] + (F.x1 > 90 ? Q.FC20 : 0); if (q < thr) kst.fair = true; };
+  const step = function (dt, actions) {
+    dt = dt || 1 / 60; if (!opts.raw) dt = Math.max(1, Math.round(dt * PPN_DTU)) / PPN_DTU; const es = [];
+    if (S.phase === 'dead') { ppnCoast(S, dt); return es; }
+    const r2 = function (v) { return Math.round(Math.max(-1, Math.min(1, +v || 0)) * 100) / 100; }, r3 = function (v, lo) { return Math.round(Math.max(lo, Math.min(1, +v || 0)) * 1000) / 1000; };
+    const acts = (actions || []).filter(function (a) { return a && (a.t === 'SNAP' || a.t === 'KICK' && mine || !mine && (a.t === 'STEER' || a.t === 'JUKE' || a.t === 'FAIR' || a.t === 'AUTO')); }).map(function (a) { return a.t === 'KICK' ? a.auto ? { t: 'KICK', auto: 1 } : { t: 'KICK', power: r3(a.power, 0), aim: r3(a.aim, -1) } : a.t === 'STEER' ? { t: 'STEER', x: r2(a.x), y: r2(a.y) } : { t: a.t }; });
+    flPush(dt, acts);
+    acts.forEach(function (a) { if (a.t === 'AUTO') { selfRun = true; return; } if (a.t === 'STEER') { stick = a; return; } if (a.t === 'JUKE' || a.t === 'FAIR') { if (car) { if (a.t === 'JUKE') juke(es, null); } else if (!KO && F && !F.blk && !F.leave && F.t > 0.3 && !kst.fair) { kst.fair = true; es.push({ type: 'FAIR_SIGNAL', t: S.t, by: PR.p.id }); } return; }
+      if (S.phase === 'pre') { S.phase = 'live'; S.t = 0; es.push({ type: 'SNAP', t: 0 }); if (!mine) { kst.plan = autoPlan(); kst.contact = Q.T_OP + rnd() * 0.15; } } if (a.t === 'KICK' && !kst.plan) { kst.plan = a.auto ? autoPlan() : { power: a.power, aim: a.aim }; kst.contact = Math.max(Q.T_OP, S.t + Q.LEAD); } });
+    if (S.phase !== 'live') return es;
+    S.t += dt; kst.rush = Math.min(1, S.t / Q.FREE); if (!F && kst.contact !== null && S.t >= kst.contact) { ballStep(0, es); fire(es); }
+    if (!F && kst.contact === null && S.t >= Q.T_MAX) { finish('NO_KICK', P.x, es, null); return es; }
+    if (F && !F.blk && !car) { const f0 = kst.fair; decideFair(); if (kst.fair && !f0) es.push({ type: 'FAIR_SIGNAL', t: S.t, by: PR.p.id }); }
+    menStep(dt, es); if (!E) ballStep(dt, es); sync(); return es; };
+  return { supported: true, reason: null, notes: [], kick: true, sim: { info: base.sim.info, state: S, result: function () { return { play: { outcome: S.outcome, yds: 0, t: S.t, thr: null, kick: resv }, pl: {} }; } }, state: S, step: step, done: function () { return S.phase === 'dead'; }, result: function () { return resv; }, setup: su, film: function () { return JSON.stringify(fl); } };
 }
 
 /* ---- pack.js ---- */
@@ -4063,6 +4565,8 @@ function ppnPlan(su) {
   const c = su.call || {}, sp = su.spot || {}, m = su.moment || {}, d = su.def || {};
   if (!isFinite(sp.los)) return no('no line of scrimmage');
   const o = { two: !!sp.pat, flip: !!c.flip };
+  const trk = TRICK_PLAYS.filter(function (q) { return q.name === String(c.name || '').toUpperCase() || (c.trick && q.id === c.trick); })[0] || null;
+  if (trk) { const q = ppnStyle(su, isFinite(m.level) ? m.level : 5); if (!q.trick) return no(trk.name + ' needs ARCADE with FUN and TRICK PLAYS on'); if (o.two) return no(trk.name + ' is not for two-point tries'); }
   const name = String(c.name || '').toUpperCase(), ph = PHONE_PLAYS.filter(function (q) { return q.name === name; })[0] || null;
   if (c.run) {
     const k = c.kind || (ph && ph.run && ph.run.k) || null;
@@ -4076,7 +4580,8 @@ function ppnPlan(su) {
     if (c.pa) notes.push('run with play action: run as called');
   } else {
     let pl = null;
-    if (c.play) { const bad = ppnCheckPlay(c.play); if (bad) return no('player-made play: ' + bad); pl = fromPhone(c.play); if (c.play.qp) pl.qp = c.play.qp; }
+    if (trk) { pl = fromPhone(trk); o.trick = trk.id; }
+    else if (c.play) { const bad = ppnCheckPlay(c.play); if (bad) return no('player-made play: ' + bad); pl = fromPhone(c.play); if (c.play.qp) pl.qp = c.play.qp; }
     else pl = playOf(name) || (ph && !ph.run ? fromPhone(ph) : null);
     if (!pl) return no('pass play ' + (name || '?') + ' not in the pack (send call.play as data for a player-made play)');
     if (ph && ph.nai) notes.push(name + ': the phone marks it nai; played as drawn');
@@ -4109,29 +4614,81 @@ function ppnPlan(su) {
 const PPN_KIND = { COMPLETE: 'tackle', RUSH: 'tackle', SACKED: 'sack', INCOMPLETE: 'incomplete', THROWN_AWAY: 'incomplete', INTERCEPTED: 'int', FUMBLE: 'fumble' };
 const PPN_SLOT = { QB: 'QB', RB: 'RB', WR1: 'WR1', WR2: 'WR2', WR3: 'WR3', TE: 'TE', K: 'K' };
 function ppnGrp(p) { if (!p) return null; if (p.pos === 'DL') return 'DL'; if (p.pos === 'LB') return 'LB'; if (p.pos === 'DB') return p.role === 'DB4' ? 'S' : 'CB'; return null; }
+function ppnStyleSpeed(level) { const S = STYLE_ARCADE.SPEED, l = isFinite(level) ? Math.max(1, Math.min(10, level)) : 5; return Math.round(Math.min(S.TOP, S.L1 + S.PER * (l - 1)) * 1000) / 1000; }
+/* v1.92 (#477) THE PACK'S OWN SETTINGS: PPNEW.options(host) -> the rows the game's settings page draws; the game sends the picks back in every setup as setup.opts {id: value}.
+   host (optional) = what the game itself can do, e.g. { quarter: 1 }: an option that needs the game is left out until the game says it is there, so no switch does nothing. RANKED and ONLINE send no opts: SIM. */
+function ppnOptions(host, api) {
+  host = host || {}; const A = { style: 'arcade' }, F = { style: 'arcade', fun: true }, L = [
+    { id: 'style', label: 'STYLE', help: 'SIM plays like the NFL. ARCADE is quick and fun: more time to throw, more deep balls.', kind: 'choice', choices: [{ v: 'sim', t: 'SIM' }, { v: 'arcade', t: 'ARCADE' }], def: 'sim', defBy: { casual: 'arcade' }, group: 'STYLE', where: ['settings', 'more'], scope: 'stadium' },
+    { id: 'speed', label: 'GAME SPEED', help: '5 is the speed made for your level. Lower is slower.', kind: 'slider', min: 1, max: 9, step: 1, def: 5, group: 'STYLE', showIf: A, where: ['settings'], scope: 'arcade' }];
+  if (host.quarter) L.push({ id: 'quarter', label: 'QUARTER LENGTH', help: 'SHORT is 60 seconds a quarter: a game of about five minutes.', kind: 'choice', choices: [{ v: 'normal', t: 'NORMAL' }, { v: 'short', t: 'SHORT' }], def: 'normal', group: 'STYLE', showIf: A, where: ['settings', 'more'], scope: 'arcade' });
+  L.push({ id: 'fun', label: 'FUN', help: 'Silly extras for ARCADE. Turn off any you do not like below.', kind: 'switch', def: false, group: 'FUN', showIf: A, where: ['settings', 'more'], scope: 'arcade' },
+    { id: 'funHot', label: 'HOT STREAK', help: 'Three catches in a row and your QB is on fire, until a miss or a sack.', kind: 'switch', def: true, group: 'FUN', showIf: F, where: ['settings'], scope: 'fun' },
+    { id: 'funSlow', label: 'SLOW MOTION', help: 'Deep balls slow down for a moment as they come down.', kind: 'switch', def: true, group: 'FUN', showIf: F, where: ['settings'], scope: 'fun' },
+    { id: 'funMoves', label: 'MOVES', help: 'Swipe on a run: forward is a stiff arm, back is a spin, sideways is a juke. Tap while a pass is in the air to dive or leap for it.', kind: 'switch', def: true, group: 'FUN', showIf: F, where: ['settings'], scope: 'fun' });
+  if (host.trick) L.push({ id: 'funTrick', label: 'TRICK PLAYS', help: 'Adds the flea flicker to your play call.', kind: 'switch', def: true, group: 'FUN', showIf: F, where: ['settings'], scope: 'fun' });      /* v1.94: only when the game can call them */
+  try { const v = (api || (typeof PPNEW !== 'undefined' ? PPNEW : {})).viewOptions, w = typeof v === 'function' ? v(host) : v; if (Array.isArray(w)) w.forEach(function (o) { if (o && o.id && !L.some(function (q) { return q.id === o.id; })) L.push(o); }); } catch (e) { /* the view's rows are extra: never lose the engine's */ }      /* PC 3D's own rows (camera presets, #475): view.js sets PPNEW.viewOptions = [rows] or a function */
+  return JSON.parse(JSON.stringify(L));
+}
+const ppnOn = function (v, d) { return v === undefined || v === null ? d : !(v === false || v === 0 || /^(off|false|0|)$/i.test(String(v))); };
+/* the streak runs from play to play in one game; the count a play starts with is written into its film (setup.streak), so a replay is exact. The game may send setup.streak itself. A new game (the clock goes up, another opponent, a lower score) starts at 0 */
+let ppnHot = { n: 0, k: null, clock: 0, pts: 0 };
+function ppnStreak(su) {
+  if (isFinite(su.streak) && su.streak !== null) return Math.max(0, +su.streak);
+  const m = su.moment || {}, k = String(((su.teams || {}).them || {}).name), pts = (+m.me || 0) + (+m.op || 0), ck = +m.clock || 0;
+  if (ppnHot.k !== k || pts < ppnHot.pts || (ck > ppnHot.clock + 1 && !m.ot)) ppnHot.n = 0;
+  ppnHot.k = k; ppnHot.pts = pts; ppnHot.clock = ck; return ppnHot.n;
+}
+/* v1.94: how often this trick was run before in this game (the defense remembers); counted when it is snapped, kept in the film (setup.trickN), a new game starts at 0 */
+let ppnTk = { n: {}, k: null, clock: 0, pts: 0 };
+function ppnAgain(su, id) {
+  if (isFinite(su.trickN) && su.trickN !== null) return Math.max(0, +su.trickN);
+  const m = su.moment || {}, k = String(((su.teams || {}).them || {}).name), pts = (+m.me || 0) + (+m.op || 0), ck = +m.clock || 0;
+  if (ppnTk.k !== k || pts < ppnTk.pts || (ck > ppnTk.clock + 1 && !m.ot)) ppnTk.n = {};
+  ppnTk.k = k; ppnTk.pts = pts; ppnTk.clock = ck; return ppnTk.n[id] || 0;
+}
+/* the style, speed and FUN a setup asks for: setup.style / setup.speed win over setup.opts */
+function ppnStyle(su, level) {
+  const O = su.opts || {}, arc = String(su.style || O.style || '').toLowerCase() === 'arcade', S = STYLE_ARCADE.SPEED, own = ppnStyleSpeed(level), cl = function (v) { return Math.max(S.MIN, Math.min(S.MAX, v)); };
+  if (!arc) return { arc: false, spd: 1, help: 0, hot: false, slow: false, moves: false, trick: false, streak: 0 };
+  const m = su.moment || {}, H = STYLE_FUN.HELP, down = (+m.op || 0) - (+m.me || 0), help = level <= H.MAXLV && down >= H.FROM ? Math.min(1, 0.5 + 0.5 * (down - H.FROM) / (H.FULL - H.FROM)) : 0, fun = ppnOn(O.fun, false);
+  return { arc: true, spd: su.speed > 0 ? cl(+su.speed) : +O.speed > 0 ? Math.round(cl(own + (+O.speed - 5) * STYLE_FUN.STEP) * 1000) / 1000 : own, help: help, hot: fun && ppnOn(O.funHot, true), slow: fun && ppnOn(O.funSlow, true), moves: fun && ppnOn(O.funMoves, true), trick: fun && ppnOn(O.funTrick, true), streak: fun && ppnOn(O.funHot, true) ? ppnStreak(su) : 0 };
+}
 function ppnPlay(su, opts) {
-  opts = opts || {};
+  opts = opts || {}; if (su && su.kick) return ppnKick(su, opts);      /* v1.88 (#441): a field goal or an extra point (kick.js) */
   const P = ppnPlan(su); if (!P.supported) return { supported: false, reason: P.reason, notes: P.notes };
   const lv = opts.level !== undefined ? opts.level : null; if (lv !== null) { P.opts.diffK = Math.max(1, Math.min(10, lv)) - 5; P.level = P.opts.diffK + 5; }
   const t = su.teams || {}, me = t.me || {}, th = t.them || {};
   const teamA = ppnTeam(me.name || 'MY TEAM', { off: me.off, def: me.def, qb: me.qb, rb: me.rb, ol: me.ol, wr: me.wr, k: me.k }, t.roster, t.names || null, 0);
   const teamB = th.ro && Array.isArray(th.ro) ? Object.assign({ id: th.id || 1, nm: th.name || 'THEM', lk: { c: '#cc3333', d: '#222222' } }, { ro: th.ro }) : ppnTeam(th.name || 'THEM', { off: th.off, def: th.def }, null, null, th.id || 1);
-  const pkt = su.moment && su.moment.pocket !== undefined ? su.moment.pocket : (opts.pocket !== undefined ? opts.pocket : ''), base = levelCfg(cfgFor('SIM'), P.level, pkt),      /* v1.71 (#381): moment.pocket EASY / NORMAL / NFL (missing = NORMAL = by level: a longer pocket at levels 1-4, as before at 5 and up) */ cfg = Object.assign({}, base, { LOS: 10 + P.los });      /* pack 6 (#355): the level plays the pass better or worse (config.js levelCfg); level 5 = as before */
+  const pkt = su.moment && su.moment.pocket !== undefined ? su.moment.pocket : (opts.pocket !== undefined ? opts.pocket : ''), STY = ppnStyle(su, P.level), arc = STY.arc, hotOn = STY.hot && STY.streak >= STYLE_FUN.HOT.N, tkC = P.opts.trick ? funTrickCfg : function (q) { return q; }, base = arc ? levelCfg(tkC(STY.moves ? funMovesCfg(arcadeCfg(cfgFor('SIM'))) : arcadeCfg(cfgFor('SIM'))), STYLE_ARCADE.LV0 + STYLE_ARCADE.LVK * P.level - STYLE_FUN.HELP.LV * STY.help, STYLE_ARCADE.PF) : levelCfg(cfgFor('SIM'), P.level, pkt),      /* v1.91 (#472): setup.style 'arcade' (config.js STYLE_ARCADE); missing or 'sim' = as before */
+    SPD = STY.spd,      /* v1.91: ARCADE's game speed: the whole play clock runs SPD x (men, ball, rush together). The film keeps the sim's own time, so it replays exactly */      /* v1.71 (#381): moment.pocket EASY / NORMAL / NFL (missing = NORMAL = by level: a longer pocket at levels 1-4, as before at 5 and up) */ cfg = Object.assign({}, base, { LOS: 10 + P.los });      /* pack 6 (#355): the level plays the pass better or worse (config.js levelCfg); level 5 = as before */
   if (base.BODY && base.BODY.DC) cfg.BODY = Object.assign({}, base.BODY, { DC: Object.assign({}, base.BODY.DC, { ON: 0 }) });      /* the game's own defense call is in charge */
+  if (hotOn) { teamA.ro = teamA.ro.map(function (q) { return q.ps === 'QB' ? Object.assign({}, q, { rt: Object.assign({}, q.rt, { acc: q.rt.acc + STYLE_FUN.HOT.ACC }) }) : q; }); }      /* v1.92: the hot QB */
   const seed = ((su.moment && su.moment.seed) >>> 0) || 1, sim = createSim({ teams: [teamA, teamB], rng: mulberry32(seed), config: cfg });
   { const qt = String(me.qbType || '').toUpperCase().replace(/[^A-Z]/g, ''), QTN = { POCKET: 'POCKET', HYBRID: 'HYBRID', SCRAMBLER: 'SCRAMBLER', DUAL: 'DUAL', DUALTHREAT: 'DUAL' }; if (QTN[qt]) P.opts.qbType = QTN[qt]; }      /* pack 11 (owner, Dec 24): the phone's NEW-only QB TYPE setting (teams.me.qbType: POCKET / HYBRID / SCRAMBLER / DUAL). Missing or unknown = as before (the type comes from the QB's id) */
   sim.setup(P.opts);
+  const tkN = P.opts.trick ? ppnAgain(su, P.opts.trick) : 0; if (P.opts.trick) sim.state.qb.drop = null;      /* the short drop, to the handoff */
+  if (P.opts.trick) sim.state.trick = { id: P.opts.trick, by: sim.state.players.filter(function (q) { return q.pos === 'RB' && q.side === 'off'; })[0].id, phase: 'mesh', done: false, again: tkN };      /* v1.94 */
   if (P.hot.length) sim.step(cfg.DT, P.hot);
+  if (arc) { sim.state.style = 'arcade'; sim.state.speed = SPD; sim.state.slow = 1; if (STY.hot) sim.state.hot = { n: STY.streak, on: hotOn }; if (STY.moves) { sim.state.moves = true; sim.state.grab = null; } }      /* v1.92, for the view: state.hot (the streak; on = on fire), state.slow (1 = normal, less = slow motion now) */
+  let slowA = 0, slowB = 0; const slowK = function () { const W = STYLE_FUN.SLOW, t0 = sim.state.t; if (!(slowB > slowA) || sim.state.ball.state !== 'air' || t0 <= slowA) return 1; return 1 - (1 - W.K) * Math.min(1, (t0 - slowA) / W.EASE, Math.max(0.2, (slowB - t0) / W.EASE)); };
   const ev = { oob: false, td: false, ret: null };
-  const fl = { v: 1, pack: PPNEW_API_PACK, eng: PPN_VER, setup: JSON.parse(JSON.stringify(su)), opts: { level: opts.level, clockK: opts.clockK }, steps: [] };      /* pack 11 (owner, Dec 24): the FILM of this play: the setup and every step's dt and actions, so the same play can be played again exactly (PPNEW.replay) */
+  const fl = { v: 1, pack: PPNEW_API_PACK, eng: PPN_VER, setup: JSON.parse(JSON.stringify(Object.assign({}, su, STY.hot ? { streak: STY.streak } : null, P.opts.trick ? { trickN: tkN } : null))), opts: { level: opts.level, clockK: opts.clockK, pocket: opts.pocket }, steps: [] };      /* pack 11 (owner, Dec 24): the FILM of this play: the setup and every step's dt and actions, so the same play can be played again exactly (PPNEW.replay) */
   const flPush = function (dt, acts) { const L = fl.steps[fl.steps.length - 1]; if (!acts.length && L && L.length === 2 && L[1] === dt) L[0]++; else fl.steps.push(acts.length ? [1, dt, JSON.parse(JSON.stringify(acts))] : [1, dt]); };
   let resDead = null; const coast = function (dt) { if (!resDead) resDead = result(); ppnCoast(sim.state, dt); };      /* the result is taken at the whistle, before anyone glides */
   const step = function (dt, actions) {
+    if (arc && sim.state.phase !== 'dead') { const sk = STY.slow ? slowK() : 1; sim.state.slow = sk; if (!opts.raw && SPD * sk !== 1) dt = (dt || cfg.DT) * SPD * sk; }
+    if (dt && !opts.raw) dt = Math.max(1, Math.round(dt * PPN_DTU)) / PPN_DTU;      /* v1.87 (#442): frame times and stick values on a fine grid (1/60 s is exactly on it), so a film is small and still exact. raw = a film being played back: its steps as they are */
+    if (actions && actions.length && !opts.raw) actions = actions.map(function (a) { return a && PPN_STICK[a.t] && typeof a.x === 'number' && typeof a.y === 'number' ? Object.assign({}, a, { x: Math.round(a.x * 100) / 100, y: Math.round(a.y * 100) / 100 }) : a; });
     if (sim.state.phase === 'dead') { coast(dt || cfg.DT); return []; }      /* v1.74 (BODY.COAST): after the whistle the men slow down, the play's result already set */
     flPush(dt || cfg.DT, actions || []);
     (actions || []).forEach(function (a) { if (a && a.slot && PPN_REC_I[a.slot] !== undefined && a.target === undefined) a.target = PPN_REC_I[a.slot]; });      (actions || []).forEach(function (a) { if (a && a.t === 'THROW_AT' && !a.junk && a.help === undefined) a.help = 1; });      /* v1.71 (#381): NEW's PULL throws get the help (CATCH.PULL); send help: 0 to aim with none */      /* pack 4: an action may name its receiver by slot ('WR1'..'TE'); target is the engine's own index (WR1 WR2 WR3 TE RB) */
     sim.step(dt || cfg.DT, actions || []);
-    const es = sim.drainEvents(); es.forEach(function (e) { if (e.type === 'OUT_OF_BOUNDS') ev.oob = true; if (e.type === 'TOUCHDOWN') ev.td = true; });
+    const es = sim.drainEvents(); es.forEach(function (e) { if (e.type === 'OUT_OF_BOUNDS') ev.oob = true; if (e.type === 'TOUCHDOWN') ev.td = true; if (STY.slow && e.type === 'THROW' && e.x - cfg.LOS >= STYLE_FUN.SLOW.AY) { slowB = sim.state.t + e.flight; slowA = slowB - Math.min(STYLE_FUN.SLOW.T, e.flight * 0.6); } });
+    if (sim.state.phase === 'dead' && P.opts.trick && !opts.raw) ppnTk.n[P.opts.trick] = tkN + 1;
+    if (sim.state.phase === 'dead' && STY.hot && !P.opts.run) { const oc = sim.result().play.outcome, n1 = oc === 'COMPLETE' ? STY.streak + 1 : oc === 'RUSH' ? STY.streak : 0; sim.state.hot = { n: n1, on: n1 >= STYLE_FUN.HOT.N }; if (!opts.raw) ppnHot.n = n1; }      /* v1.92: a catch adds one, a scramble leaves it, anything else cools him */
+    if (sim.state.phase === 'dead') fl.end = ppnFilmEnd(sim.state, result());      /* v1.87: how it ended, so a replay on another pack or phone can tell whether it came out the same */
     return es;      /* the sim's own events of this step, as the lab has them (for the view: SNAP, THROW, CATCH, TACKLE, RETURN ...) */
   };
   const result = function () {
@@ -4297,18 +4854,72 @@ function ppnBetween(dead, nextSetup, opts) {
   };
   B.t = 0; return B;
 }
-const PPNEW_API_PACK = 26;
+const PPNEW_API_PACK = 38;
 function ppnReplay(film) {      /* pack 11: play a film back exactly: the same setup, then every step as it was. Returns the play, done (its state and result() as they ended) */
-  const F = typeof film === 'string' ? JSON.parse(film) : film, p = ppnPlay(F.setup, F.opts || {}); if (!p || !p.supported) return p;
+  const F = ppnFilmRead(film), p = ppnPlay(F.setup, Object.assign({}, F.opts, { raw: 1 })); if (!p || !p.supported) return p;
   (F.steps || []).forEach(function (s) { for (let i = 0; i < s[0]; i++) p.step(s[1], s[2] ? JSON.parse(JSON.stringify(s[2])) : []); });
   return p;
 }
-const PPNEW_API = { version: PPN_VER, pack: PPNEW_API_PACK, replay: ppnReplay, coast: ppnCoast, between: ppnBetween, touch: function (o) { return createTouch(o); }, touchTune: Object.assign({}, PP_TOUCH), glyphs: PP_GLYPHS.slice(),      /* v1.72 (#384): touch input in the pack (touch.js) */ qbTypes: [{ id: 'POCKET', name: 'Pocket passer', spd: 6.4 }, { id: 'HYBRID', name: 'Hybrid', spd: 7.0 }, { id: 'SCRAMBLER', name: 'Scrambler', spd: 7.8 }, { id: 'DUAL', name: 'Dual threat', spd: 8.4 }], check: function (su) { const P = ppnPlan(su); return { supported: P.supported, reason: P.reason, notes: P.notes }; }, play: ppnPlay,
-  list: function () { return { plays: PHONE_PLAYS.map(function (q) { return { name: q.name, run: q.run || null, pa: q.pa || 0, qp: q.qp || null }; }), defs: Object.keys(LIVE_BY_ID) }; },
+/* ---------- films (v1.87, bulletin #442) ----------
+   A FILM is what play.film() gives (JSON text: v 1, pack, eng, setup, opts, steps, end). It holds the setup and the inputs, not the picture, so it plays back exactly on the pack that made it.
+   PPNEW.filmPack(film or [films]) -> one small text (teams kept once, the steps squeezed); PPNEW.filmUnpack(text) -> [films] again, exactly.
+   PPNEW.reel(film, { tail: 0.8 }) -> { ok, reason, same, pack, dur, snapT, whistleT, setup, result, events: [{ t, ...event }], at(t), between(a, b) }
+     at(t) = the state at t s (any t, in any order: pause, slow, scrub, backwards), men and ball smooth between two steps; draw it like a play's state. It is a copy: nothing in it changes later.
+     between(a, b) = the events with a < t <= b (empty when going back).
+     ok false = this pack (or this phone) doesn't play it the way it was: reason says so; don't show it. A film with no end mark (made before pack 27) is only trusted on its own pack. */
+const PPN_DTU = 61440, PPN_STICK = { STEER: 's', QBMOVE: 'q', LOOKDIR: 'l' };
+function ppnFilmEnd(st, res) { return { k: res ? res.kind : null, x: res ? res.x : null, p: st.players.map(function (q) { return [Math.round(q.x * 10), Math.round(q.y * 10)]; }) }; }
+function ppnFilmRead(film) { const F = typeof film === 'string' ? JSON.parse(film) : film; if (F && F.f === 'ppf') return ppnFilmUnpack(F)[0] || null; return F && F.setup && F.steps ? F : null; }
+function ppnFilmPack(films) {
+  const L = (Array.isArray(films) ? films : [films]).map(ppnFilmRead).filter(Boolean), T = [], ti = {};
+  const team = function (o) { const j = JSON.stringify(o === undefined ? null : o); if (ti[j] === undefined) { ti[j] = T.length; T.push(o === undefined ? null : o); } return ti[j]; };
+  const act = function (a) { const k = Object.keys(a), c = PPN_STICK[a.t], x = Math.round(a.x * 100), y = Math.round(a.y * 100); return c && k.length === 3 && x / 100 === a.x && y / 100 === a.y ? c + x + '_' + y : JSON.stringify(a); };
+  return JSON.stringify({ f: 'ppf', v: 2, T: T, P: L.map(function (F) {
+    const su = Object.assign({}, F.setup), t = su.teams || {}, tm = [team(t.me), team(t.them)], tx = Object.keys(t).filter(function (k) { return k !== 'me' && k !== 'them' && t[k] !== undefined; }).map(function (k) { return [k, team(t[k])]; }), D = [], di = {}, out = []; delete su.teams; let ld = null, la = null;
+    F.steps.forEach(function (s) { const u = Math.round(s[1] * PPN_DTU), d = u / PPN_DTU === s[1] ? u.toString(36) : '~' + s[1]; let a = ''; if (s[2] && s[2].length) { const v = s[2].map(act), j = v.join('\n'); if (di[j] === undefined) { di[j] = D.length; D.push(v); } a = ':' + di[j].toString(36); }
+      const L0 = out[out.length - 1]; if (L0 && ld === d && la === a) L0.n += s[0]; else out.push({ d: d === ld ? '' : d, a: a, n: s[0] }); ld = d; la = a; });
+    return { p: F.pack, e: F.eng, s: su, t: tm, u: tx.length ? tx : undefined,      /* v1.94 (#484): the rest of setup.teams (roster, names): without it a real team's film played with made-up men */ o: F.opts || {}, D: D, q: out.map(function (z) { return z.d + z.a + (z.n > 1 ? '*' + z.n.toString(36) : ''); }).join(','), z: F.end || null }; }) });
+}
+function ppnFilmUnpack(txt) {
+  const G = typeof txt === 'string' ? JSON.parse(txt) : txt; if (!G || G.f !== 'ppf') return G && G.setup ? [G] : [];
+  const cp = function (o) { return JSON.parse(JSON.stringify(o)); }, inv = {}; Object.keys(PPN_STICK).forEach(function (k) { inv[PPN_STICK[k]] = k; });
+  const act = function (a) { if (a[0] === '{') return JSON.parse(a); const xy = a.slice(1).split('_'); return { t: inv[a[0]], x: +xy[0] / 100, y: +xy[1] / 100 }; };
+  return G.P.map(function (P) {
+    const st = []; let ld = 0;
+    if (P.q) P.q.split(',').forEach(function (z) { const m = z.split('*'), n = m[1] ? parseInt(m[1], 36) : 1, w = m[0].split(':'); if (w[0]) ld = w[0][0] === '~' ? +w[0].slice(1) : parseInt(w[0], 36) / PPN_DTU; if (w[1] === undefined) st.push([n, ld]); else for (let i = 0; i < n; i++) st.push([1, ld, P.D[parseInt(w[1], 36)].map(act)]); });
+    const tms = { me: cp(G.T[P.t[0]]), them: cp(G.T[P.t[1]]) }; (P.u || []).forEach(function (q) { tms[q[0]] = cp(G.T[q[1]]); });
+    const su = Object.assign({}, P.s, { teams: tms }), F = { v: 1, pack: P.p, eng: P.e, setup: su, opts: P.o, steps: st }; if (P.z) F.end = P.z; return F; });
+}
+function ppnReel(film, o) {
+  o = o || {}; const no = function (r, F) { return { ok: false, same: false, reason: r, pack: F ? F.pack : null, dur: 0 }; };
+  let F = null; try { F = ppnFilmRead(film); } catch (e) { F = null; } if (!F) return no('not a film');
+  let p; try { p = ppnPlay(F.setup, Object.assign({}, F.opts, { raw: 1 })); } catch (e) { return no("can't replay on this pack (made on pack " + F.pack + ')', F); }
+  if (!p || !p.supported) return no("can't replay on this pack (made on pack " + F.pack + ')', F);
+  const S = [], EV = []; let t = 0, snapT = null, whistleT = null;
+  const shot = function () { const st = p.state, c = Object.assign({}, st); c.players = st.players.map(function (q) { return Object.assign({}, q); }); c.ball = st.ball ? Object.assign({}, st.ball) : st.ball; c.qb = st.qb ? Object.assign({}, st.qb) : st.qb; if (st.kick) c.kick = Object.assign({}, st.kick); ['trick', 'grab', 'hot', 'pa'].forEach(function (k) { if (st[k]) c[k] = Object.assign({}, st[k]); });      /* v1.94: copies, so an early frame doesn't know how it ended */ S.push({ t: t, st: c }); };
+  shot();
+  F.steps.forEach(function (s) { for (let i = 0; i < s[0]; i++) { if (p.done()) return; const es = p.step(s[1], s[2] ? JSON.parse(JSON.stringify(s[2])) : []) || []; t += s[1]; es.forEach(function (e) { EV.push(Object.assign({ t: t }, e, { at: t })); if (e.type === 'SNAP' && snapT === null) snapT = t; }); shot(); if (p.done()) whistleT = t; } });
+  const res = p.result(), E = F.end; let same = true;
+  if (E) { const now = ppnFilmEnd(p.state, res); same = now.k === E.k && Math.abs((now.x || 0) - (E.x || 0)) <= 0.2 && now.p.length === E.p.length && now.p.every(function (q, i) { return Math.abs(q[0] - E.p[i][0]) <= 2 && Math.abs(q[1] - E.p[i][1]) <= 2; }); }
+  else same = F.pack === PPNEW_API_PACK;
+  if (!same) return no(F.pack === PPNEW_API_PACK ? "this phone plays it differently from the one that made it" : "can't replay on this pack (made on pack " + F.pack + ')', F);
+  const tail = p.done() ? (o.tail === undefined ? 0.8 : o.tail) : 0; for (let k = 0; k < Math.round(tail * 60); k++) { p.step(1 / 60, []); t += 1 / 60; shot(); }
+  const lerp = function (a, b, k) { return a + (b - a) * k; };
+  const at = function (q) {
+    q = Math.max(0, Math.min(t, +q || 0)); let lo = 0, hi = S.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (S[m].t <= q) lo = m; else hi = m; }
+    const A = S[lo], B = S[hi], k = B.t > A.t ? Math.min(1, (q - A.t) / (B.t - A.t)) : 0, base = k >= 1 ? B.st : A.st, out = Object.assign({}, base);
+    out.players = base.players.map(function (m, i) { const a = A.st.players[i], b = B.st.players[i], c = Object.assign({}, m); if (a && b && Math.hypot(a.x - b.x, a.y - b.y) < 2) { c.x = lerp(a.x, b.x, k); c.y = lerp(a.y, b.y, k); } return c; });
+    if (base.ball) { const a = A.st.ball, b = B.st.ball; out.ball = Object.assign({}, base.ball); if (a && b && a.state === b.state && a.carrier === b.carrier) ['x', 'y', 'height'].forEach(function (z) { if (typeof a[z] === 'number' && typeof b[z] === 'number') out.ball[z] = lerp(a[z], b[z], k); }); }
+    if (typeof A.st.t === 'number' && typeof B.st.t === 'number') out.t = lerp(A.st.t, B.st.t, k); return out; };
+  return { ok: true, same: true, reason: null, pack: F.pack, dur: t, snapT: snapT, whistleT: whistleT, setup: F.setup, speed: p.state.speed || 1, result: res, events: EV, at: at, between: function (a, b) { return EV.filter(function (e) { return e.at > a && e.at <= b; }); } };
+}
+const PPNEW_API = { options: function (host) { return ppnOptions(host, this); },      /* v1.92 (#477) */ style: { list: ['sim', 'arcade'], min: STYLE_ARCADE.SPEED.MIN, max: STYLE_ARCADE.SPEED.MAX, speed: function (level) { return ppnStyleSpeed(level); } },      /* v1.91 (#472): STADIUM's styles; speed(level) = ARCADE's own speed at a level, min / max = the slider's ends */
+  version: PPN_VER, pack: PPNEW_API_PACK, filmPack: ppnFilmPack, filmUnpack: ppnFilmUnpack, reel: ppnReel, replay: ppnReplay, coast: ppnCoast, between: ppnBetween, touch: function (o) { return createTouch(o); }, touchTune: Object.assign({}, PP_TOUCH), glyphs: PP_GLYPHS.slice(),      /* v1.72 (#384): touch input in the pack (touch.js) */ qbTypes: [{ id: 'POCKET', name: 'Pocket passer', spd: 6.4 }, { id: 'HYBRID', name: 'Hybrid', spd: 7.0 }, { id: 'SCRAMBLER', name: 'Scrambler', spd: 7.8 }, { id: 'DUAL', name: 'Dual threat', spd: 8.4 }], kickNow: function (su, o) { return ppnKickNow(su, o); }, kickInput: function () { return createKickInput(); }, kickTune: Object.assign({}, PP_KICK), puntTune: Object.assign({}, PP_PUNT), koTune: Object.assign({}, PP_KO), check: function (su) { const P = su && su.kick ? ppnKick(su, {}) : ppnPlan(su); return { supported: P.supported, reason: P.reason, notes: P.notes }; }, play: ppnPlay,
+  list: function () { return { plays: PHONE_PLAYS.map(function (q) { return { name: q.name, run: q.run || null, pa: q.pa || 0, qp: q.qp || null }; }), defs: Object.keys(LIVE_BY_ID), tricks: JSON.parse(JSON.stringify(TRICK_PLAYS)) }; },
   input: function () { return typeof createInput === 'function' ? createInput() : null; }, ver: 1 };
 
 ;PC_ACTIVE = cfgFor('SIM');
-PPNEW_API.files = ["rng.js","config.js","data.js","phone_plays.js","phone_defs.js","plays.js","sim.js","input.js","touch.js","pack.js"];
+PPNEW_API.files = ["rng.js","config.js","data.js","phone_plays.js","phone_defs.js","plays.js","sim.js","input.js","touch.js","kick.js","punt.js","pack.js"];
 root.PPNEW = Object.assign(root.PPNEW || {}, PPNEW_API);
 if (typeof module === 'object' && module.exports) module.exports = root.PPNEW;
 })(typeof window !== 'undefined' ? window : globalThis);

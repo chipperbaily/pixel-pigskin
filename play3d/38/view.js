@@ -1,7 +1,7 @@
-/* Pixel Pigskin 3D play pack, view.js, L3D 1.46 (PC 3D chat). PPNEW.view(canvas, overlay, opts): the 3D field for a PC-engine play, with no lab page.
+/* Pixel Pigskin 3D play pack, view.js, L3D 1.60 (PC 3D chat). PPNEW.view(canvas, overlay, opts): the 3D field for a PC-engine play, with no lab page.
    API: see the comment at packdoor3d below. Load view-data.js first (or before prepare()). Credits (PPNEW.view(...).credit): player model "American Football Player" by Hikky (Blend Swap), CC-BY 4.0; motion: CMU Graphics Lab Motion Capture Database, Adobe Mixamo; three.js (MIT). */
 (function () {
-var L3D_PACKED = true, L3D_VERSION = '1.46', L3D_MODELS, L3D_CLIPS_BAKED, L3D_PLAYER, MOCAP3D, THREE, CANNON,
+var L3D_PACKED = true, L3D_VERSION = '1.60', L3D_MODELS, L3D_CLIPS_BAKED, L3D_PLAYER, MOCAP3D, THREE, CANNON,
     L3D_CLIPS, L3D_CLIPS2, L3D_CLIPS3, L3D_FIGURE, L3D_PEOPLE, SND3D, RP3D, FB;      /* 1.39: three.js and cannon stay inside the pack, and the lab page's own 3D names (its Mixamo clips, figure, people, sound, replays, feedback panel) can't reach in, so the pack's view draws the same on the lab's 3D page as in the game */
 /* Three.js r187 (MIT License, Copyright 2010-2025 three.js authors, https://threejs.org) + BufferGeometryUtils, SkeletonUtils, GLTFLoader, FBXLoader (and fflate, MIT), and cannon-es (MIT, physics, window.CANNON; L3D ragdoll falls), bundled with esbuild as ONE classic script that sets window.THREE, so lab3d.html opens by double-click (file://). Do not edit; rebuild from npm. */
 (()=>{var Py=Object.defineProperty;var Vc=(o,e)=>{for(var t in e)Py(o,t,{get:e[t],enumerable:!0})};var qp={};Vc(qp,{ACESFilmicToneMapping:()=>Xu,AddEquation:()=>ks,AddOperation:()=>fp,AdditiveAnimationBlendMode:()=>td,AdditiveBlending:()=>Uu,AgXToneMapping:()=>Yu,AlphaFormat:()=>Qu,AlwaysCompare:()=>rd,AlwaysDepth:()=>Pa,AlwaysStencilFunc:()=>_p,AmbientLight:()=>Er,AnimationAction:()=>Ll,AnimationClip:()=>kn,AnimationLoader:()=>Qh,AnimationMixer:()=>zo,AnimationObjectGroup:()=>cu,AnimationUtils:()=>Jh,ArcCurve:()=>Za,ArrayCamera:()=>Rl,ArrowHelper:()=>Pu,AttachedBindMode:()=>Ph,Audio:()=>Il,AudioAnalyser:()=>lu,AudioContext:()=>Oo,AudioListener:()=>ou,AudioLoader:()=>su,AxesHelper:()=>Lu,BackSide:()=>Mn,BasicDepthPacking:()=>xp,BasicShadowMap:()=>V0,BatchedMesh:()=>Ha,BezierInterpolant:()=>_l,Bone:()=>pi,BooleanKeyframeTrack:()=>Ii,Box2:()=>Nl,Box3:()=>Xt,Box3Helper:()=>Cu,BoxGeometry:()=>Fs,BoxHelper:()=>Ru,BufferAttribute:()=>rt,BufferGeometry:()=>We,BufferGeometryLoader:()=>El,ByteType:()=>Zu,Cache:()=>di,Camera:()=>Tr,CameraHelper:()=>Eu,CanvasTexture:()=>Zh,CapsuleGeometry:()=>Xa,CatmullRomCurve3:()=>ja,CineonToneMapping:()=>Wu,CircleGeometry:()=>qa,ClampToEdgeWrapping:()=>jt,Clock:()=>gu,Color:()=>he,ColorKeyframeTrack:()=>Fo,ColorManagement:()=>Xe,Compatibility:()=>Tv,CompressedArrayTexture:()=>Yh,CompressedCubeTexture:()=>Kh,CompressedTexture:()=>_r,CompressedTextureLoader:()=>eu,ConeGeometry:()=>So,ConstantAlphaFactor:()=>hp,ConstantColorFactor:()=>lp,Controls:()=>Fu,CubeCamera:()=>Rr,CubeDepthTexture:()=>xo,CubeReflectionMapping:()=>Ni,CubeRefractionMapping:()=>Vs,CubeTexture:()=>Ns,CubeTextureLoader:()=>tu,CubicBezierCurve:()=>Mo,CubicBezierCurve3:()=>$a,CubicInterpolant:()=>xl,CullFaceBack:()=>Bu,CullFaceFront:()=>qf,CullFaceFrontBack:()=>k0,CullFaceNone:()=>Xf,Curve:()=>Sn,CurvePath:()=>Qa,CustomBlending:()=>Kf,CustomToneMapping:()=>qu,CylinderGeometry:()=>_o,Cylindrical:()=>xu,Data3DTexture:()=>pr,DataArrayTexture:()=>fr,DataTexture:()=>Tn,DataTextureLoader:()=>nu,DataUtils:()=>Bh,DecrementStencilOp:()=>iv,DecrementWrapStencilOp:()=>rv,DefaultLoadingManager:()=>Lp,DepthFormat:()=>Ti,DepthStencilFormat:()=>Fi,DepthTexture:()=>Ri,DetachedBindMode:()=>pp,DirectionalLight:()=>ss,DirectionalLightHelper:()=>Tu,DiscreteInterpolant:()=>yl,DodecahedronGeometry:()=>Ya,DoubleSide:()=>Kn,DstAlphaFactor:()=>ip,DstColorFactor:()=>rp,DynamicCopyUsage:()=>_v,DynamicDrawUsage:()=>pv,DynamicReadUsage:()=>vv,EdgesGeometry:()=>Ka,EllipseCurve:()=>Sr,EqualCompare:()=>bp,EqualDepth:()=>Na,EqualStencilFunc:()=>cv,EquirectangularReflectionMapping:()=>Gs,EquirectangularRefractionMapping:()=>Ho,Euler:()=>$t,EventDispatcher:()=>On,ExternalTexture:()=>yo,ExtrudeGeometry:()=>il,FileLoader:()=>cn,Float16BufferAttribute:()=>Gh,Float32BufferAttribute:()=>Te,FloatType:()=>vn,Fog:()=>za,FogExp2:()=>Oa,FramebufferTexture:()=>qh,FrontSide:()=>vi,Frustum:()=>Ei,FrustumArray:()=>vo,GLBufferAttribute:()=>pu,GLSL1:()=>Mv,GLSL3:()=>od,GreaterCompare:()=>wp,GreaterDepth:()=>Da,GreaterEqualCompare:()=>sd,GreaterEqualDepth:()=>Fa,GreaterEqualStencilFunc:()=>fv,GreaterStencilFunc:()=>uv,GridHelper:()=>wu,Group:()=>gn,HTMLTexture:()=>jh,HalfFloatType:()=>ni,HemisphereLight:()=>Ml,HemisphereLightHelper:()=>bu,IcosahedronGeometry:()=>sl,ImageBitmapLoader:()=>Uo,ImageLoader:()=>Us,ImageUtils:()=>Ua,IncrementStencilOp:()=>nv,IncrementWrapStencilOp:()=>sv,InstancedBufferAttribute:()=>Rn,InstancedBufferGeometry:()=>Tl,InstancedInterleavedBuffer:()=>fu,InstancedMesh:()=>vr,Int16BufferAttribute:()=>kh,Int32BufferAttribute:()=>Vh,Int8BufferAttribute:()=>Uh,IntType:()=>Dl,InterleavedBuffer:()=>fi,InterleavedBufferAttribute:()=>Qn,Interpolant:()=>mi,InterpolateBezier:()=>Lh,InterpolateDiscrete:()=>Es,InterpolateLinear:()=>Rs,InterpolateSmooth:()=>Aa,InterpolationSamplingMode:()=>Av,InterpolationSamplingType:()=>wv,InvertStencilOp:()=>ov,KeepStencilOp:()=>Ta,KeyframeTrack:()=>Pn,LOD:()=>Ga,LatheGeometry:()=>rl,Layers:()=>mr,LessCompare:()=>Mp,LessDepth:()=>La,LessEqualCompare:()=>id,LessEqualDepth:()=>ur,LessEqualStencilFunc:()=>hv,LessStencilFunc:()=>lv,Light:()=>gi,LightProbe:()=>wl,LightShadow:()=>Ar,Line:()=>Cn,Line3:()=>_u,LineBasicMaterial:()=>Gt,LineCurve:()=>bo,LineCurve3:()=>Ja,LineDashedMaterial:()=>vl,LineLoop:()=>xr,LineSegments:()=>In,LinearFilter:()=>wt,LinearInterpolant:()=>No,LinearMipMapLinearFilter:()=>q0,LinearMipMapNearestFilter:()=>X0,LinearMipmapLinearFilter:()=>Ln,LinearMipmapNearestFilter:()=>Hs,LinearSRGBColorSpace:()=>xn,LinearToneMapping:()=>Gu,LinearTransfer:()=>ho,Loader:()=>Ut,LoaderUtils:()=>Vn,LoadingManager:()=>Do,LoopOnce:()=>mp,LoopPingPong:()=>vp,LoopRepeat:()=>gp,MOUSE:()=>O0,Material:()=>Nt,MaterialBlending:()=>G0,MaterialLoader:()=>Al,MathUtils:()=>Ht,Matrix2:()=>yu,Matrix3:()=>Ke,Matrix4:()=>we,MaxEquation:()=>Jf,Mesh:()=>Pt,MeshBasicMaterial:()=>_n,MeshDepthMaterial:()=>Po,MeshDistanceMaterial:()=>Lo,MeshLambertMaterial:()=>wr,MeshMatcapMaterial:()=>gl,MeshNormalMaterial:()=>ml,MeshPhongMaterial:()=>Ci,MeshPhysicalMaterial:()=>ln,MeshStandardMaterial:()=>ts,MeshToonMaterial:()=>pl,MinEquation:()=>$f,MirroredRepeatWrapping:()=>Ts,MixOperation:()=>dp,MultiplyBlending:()=>zu,MultiplyOperation:()=>Go,NearestFilter:()=>It,NearestMipMapLinearFilter:()=>W0,NearestMipMapNearestFilter:()=>H0,NearestMipmapLinearFilter:()=>rs,NearestMipmapNearestFilter:()=>Wo,NeutralToneMapping:()=>Ku,NeverCompare:()=>Sp,NeverDepth:()=>Ia,NeverStencilFunc:()=>av,NoBlending:()=>zs,NoColorSpace:()=>Bi,NoNormalPacking:()=>$0,NoToneMapping:()=>xi,NormalAnimationBlendMode:()=>vc,NormalBlending:()=>Ir,NormalGAPacking:()=>Q0,NormalRGPacking:()=>J0,NotEqualCompare:()=>Ap,NotEqualDepth:()=>Ba,NotEqualStencilFunc:()=>dv,NumberKeyframeTrack:()=>ti,Object3D:()=>st,ObjectLoader:()=>iu,ObjectSpaceNormalMap:()=>yp,OctahedronGeometry:()=>Ro,OneFactor:()=>ep,OneMinusConstantAlphaFactor:()=>up,OneMinusConstantColorFactor:()=>cp,OneMinusDstAlphaFactor:()=>sp,OneMinusDstColorFactor:()=>op,OneMinusSrcAlphaFactor:()=>Vu,OneMinusSrcColorFactor:()=>np,OrthographicCamera:()=>is,PCFShadowMap:()=>Vo,PCFSoftShadowMap:()=>Yf,PMREMGenerator:()=>Sc,Path:()=>Ds,PerspectiveCamera:()=>Dt,Plane:()=>Jn,PlaneGeometry:()=>br,PlaneHelper:()=>Iu,PointLight:()=>Li,PointLightHelper:()=>Mu,Points:()=>yr,PointsMaterial:()=>Ls,PolarGridHelper:()=>Au,PolyhedronGeometry:()=>es,PositionalAudio:()=>au,PropertyBinding:()=>ut,PropertyMixer:()=>Pl,QuadraticBezierCurve:()=>wo,QuadraticBezierCurve3:()=>Ao,Quaternion:()=>yt,QuaternionKeyframeTrack:()=>zn,QuaternionLinearInterpolant:()=>Sl,R11_EAC_Format:()=>Kl,RED_GREEN_RGTC2_Format:()=>$o,RED_RGTC1_Format:()=>pc,REVISION:()=>Wf,RG11_EAC_Format:()=>jo,RGBADepthPacking:()=>K0,RGBAFormat:()=>En,RGBAIntegerFormat:()=>kl,RGBA_ASTC_10x10_Format:()=>lc,RGBA_ASTC_10x5_Format:()=>rc,RGBA_ASTC_10x6_Format:()=>oc,RGBA_ASTC_10x8_Format:()=>ac,RGBA_ASTC_12x10_Format:()=>cc,RGBA_ASTC_12x12_Format:()=>hc,RGBA_ASTC_4x4_Format:()=>$l,RGBA_ASTC_5x4_Format:()=>Jl,RGBA_ASTC_5x5_Format:()=>Ql,RGBA_ASTC_6x5_Format:()=>ec,RGBA_ASTC_6x6_Format:()=>tc,RGBA_ASTC_8x5_Format:()=>nc,RGBA_ASTC_8x6_Format:()=>ic,RGBA_ASTC_8x8_Format:()=>sc,RGBA_BPTC_Format:()=>uc,RGBA_ETC2_EAC_Format:()=>Yl,RGBA_PVRTC_2BPPV1_Format:()=>Wl,RGBA_PVRTC_4BPPV1_Format:()=>Hl,RGBA_S3TC_DXT1_Format:()=>Yo,RGBA_S3TC_DXT3_Format:()=>Ko,RGBA_S3TC_DXT5_Format:()=>Zo,RGBDepthPacking:()=>Z0,RGBFormat:()=>ed,RGBIntegerFormat:()=>Y0,RGB_BPTC_SIGNED_Format:()=>dc,RGB_BPTC_UNSIGNED_Format:()=>fc,RGB_ETC1_Format:()=>Xl,RGB_ETC2_Format:()=>ql,RGB_PVRTC_2BPPV1_Format:()=>Gl,RGB_PVRTC_4BPPV1_Format:()=>Vl,RGB_S3TC_DXT1_Format:()=>qo,RGDepthPacking:()=>j0,RGFormat:()=>os,RGIntegerFormat:()=>zl,RawShaderMaterial:()=>Io,Ray:()=>$i,Raycaster:()=>mu,RectAreaLight:()=>bl,RedFormat:()=>Ol,RedIntegerFormat:()=>Xo,ReinhardToneMapping:()=>Hu,RenderObjectRefreshType:()=>Ev,RenderTarget:()=>po,RenderTarget3D:()=>hu,RepeatWrapping:()=>qn,ReplaceStencilOp:()=>tv,ReverseSubtractEquation:()=>jf,RingGeometry:()=>ol,SIGNED_R11_EAC_Format:()=>Zl,SIGNED_RED_GREEN_RGTC2_Format:()=>gc,SIGNED_RED_RGTC1_Format:()=>mc,SIGNED_RG11_EAC_Format:()=>jl,SRGBColorSpace:()=>mt,SRGBTransfer:()=>St,Scene:()=>ka,ShaderChunk:()=>nt,ShaderLib:()=>yi,ShaderMaterial:()=>ei,ShadowMaterial:()=>fl,Shape:()=>Bs,ShapeGeometry:()=>al,ShapePath:()=>Nu,ShapeUtils:()=>Un,ShortType:()=>ju,Skeleton:()=>Qi,SkeletonHelper:()=>ko,SkinnedMesh:()=>Ji,Source:()=>Nh,Sphere:()=>Vt,SphereGeometry:()=>Co,Spherical:()=>vu,SphericalHarmonics3:()=>Bo,SplineCurve:()=>To,SpotLight:()=>ns,SpotLightHelper:()=>Su,Sprite:()=>Va,SpriteMaterial:()=>go,SrcAlphaFactor:()=>ku,SrcAlphaSaturateFactor:()=>ap,SrcColorFactor:()=>tp,StaticCopyUsage:()=>yv,StaticDrawUsage:()=>xc,StaticReadUsage:()=>gv,StereoCamera:()=>ru,StreamCopyUsage:()=>Sv,StreamDrawUsage:()=>mv,StreamReadUsage:()=>xv,StringKeyframeTrack:()=>Pi,SubtractEquation:()=>Zf,SubtractiveBlending:()=>Ou,TOUCH:()=>z0,TangentSpaceNormalMap:()=>Di,TetrahedronGeometry:()=>ll,Texture:()=>Et,TextureLoader:()=>Os,TextureSource:()=>Xn,TextureUtils:()=>Du,Timer:()=>Cl,TimestampQuery:()=>bv,TorusGeometry:()=>cl,TorusKnotGeometry:()=>hl,Triangle:()=>ui,TriangleFanDrawMode:()=>Lr,TriangleStripDrawMode:()=>Jo,TrianglesDrawMode:()=>nd,TubeGeometry:()=>ul,UVMapping:()=>Fl,Uint16BufferAttribute:()=>Ps,Uint32BufferAttribute:()=>mo,Uint8BufferAttribute:()=>Oh,Uint8ClampedBufferAttribute:()=>zh,Uniform:()=>uu,UniformsGroup:()=>du,UniformsLib:()=>Re,UniformsUtils:()=>Pp,UnsignedByteType:()=>Nn,UnsignedInt101111Type:()=>Ju,UnsignedInt248Type:()=>Ws,UnsignedInt5999Type:()=>$u,UnsignedIntType:()=>Zn,UnsignedShort4444Type:()=>Bl,UnsignedShort5551Type:()=>Ul,UnsignedShortType:()=>Pr,VSMShadowMap:()=>Cr,Vector2:()=>se,Vector3:()=>L,Vector4:()=>ct,VectorKeyframeTrack:()=>Yn,VideoFrameTexture:()=>Xh,VideoTexture:()=>Wa,WebGL3DRenderTarget:()=>Dh,WebGLArrayRenderTarget:()=>Fh,WebGLCoordinateSystem:()=>Bn,WebGLCubeRenderTarget:()=>ea,WebGLRenderTarget:()=>yn,WebGLRenderer:()=>Xp,WebGLUtils:()=>Sx,WebGPUCoordinateSystem:()=>Cs,WebXRController:()=>gr,WireframeGeometry:()=>dl,WrapAroundEnding:()=>co,ZeroCurvatureEnding:()=>ws,ZeroFactor:()=>Qf,ZeroSlopeEnding:()=>As,ZeroStencilOp:()=>ev,createCanvasElement:()=>Tp,error:()=>ze,getConsoleFunction:()=>Iv,log:()=>fo,setConsoleFunction:()=>Cv,warn:()=>be,warnOnce:()=>Ai});/**
@@ -4944,14 +4944,17 @@ function playDirector(state, mem, o) {
     f.mode = 'pull'; const c = byId(b.carrier) || b; f.keep.push({ x: c.x, y: c.y, who: 'carrier' });
   } else if (!pre) f.mode = state.phase === 'dead' ? 'dead' : 'play';
   if (state.phase === 'dead') {
-    if (!state.run && b.state !== 'held' && b.state !== 'carried' && o.lastThrow) { f.mode = 'ball'; f.focus = { x: b.x, y: b.y }; } }
+    if (!state.run && b.state !== 'held' && b.state !== 'carried' && (o.lastThrow || (state.kick && state.kick.out))) { f.mode = 'ball'; f.focus = { x: b.x, y: b.y }; } }      /* 1.50: after a kick, stay on the ball */
   if (live && b.state === 'air' && !state.run) {
-    f.mode = 'air'; f.keep.push({ x: b.x, y: b.y, who: 'ball' }); const L = o.lastThrow;
+    const K = state.kick, kicked = !!(K && K.out && (K.posts || K.out.land));      /* 1.51 (#458): a punt heads for where it comes down */      /* L3D 1.50 (#441, pack 28+): a field goal or extra point in the air heads for the posts, like a deep throw; the snap back to the holder doesn't */
+    f.mode = 'air'; f.keep.push({ x: b.x, y: b.y, who: 'ball' }); const L = kicked ? (K.posts ? { x: K.posts.x, y: K.posts.y, fromX: K.hold.x } : { x: K.out.land.x, y: K.out.land.y, fromX: K.hold.x }) : K ? null : o.lastThrow; if (kicked) f.land = L;
     if (L) { f.keep.push({ x: L.x, y: L.y, who: 'land' }); if (qb) f.deep = L.x - (L.fromX !== undefined ? L.fromX : qb.x) > D.DEEP; }
     const thrown = o.thrown !== undefined ? o.thrown : true;
     if (L && thrown && !o.batted) { const dl = Math.hypot(L.x - b.x, L.y - b.y), kL = dl > 0 ? Math.min(D.LEAD, D.LEAD_MAX / dl) : 0;
       f.lead = { x: b.x + (L.x - b.x) * kL, y: b.y + Math.max(-D.LEAD_MAX_Y, Math.min(D.LEAD_MAX_Y, (L.y - b.y) * kL)) }; }
   }
+  if (state.kick && (state.kick.type === 'puntret' || state.kick.type === 'koret') && b.state !== 'carried') {      /* 1.53: their kickoff too */      /* 1.51 (#458): their punt: the camera stays with MY returner (the man the player steers) and keeps the ball in the picture, before the snap too */
+    const pr = byId(state.kick.returner); if (pr) { f.mode = pre ? 'pre' : 'run'; f.focus = { x: pr.x, y: pr.y }; f.qb = null; f.keep = [{ x: pr.x, y: pr.y, who: 'carrier' }, { x: b.x, y: b.y, who: 'ball' }]; f.lead = null; f.zoom = pre ? 'pre' : 'run'; } }
   if (qb && (pre || mem.q0 === undefined)) mem.q0 = qb.x;      /* the QB's spot at the snap, kept through the play */
   return f;
 }
@@ -4977,6 +4980,7 @@ const CAM3D = {
   DROP_BACK: 2.5, HOLD: true, HOLD_QB: 3,   /* 1.14 (Madden clip): through the drop the camera holds where it was at the snap; it backs up only once the QB drops more than HOLD_QB yd past that spot (so he stays in the frame) */    /* 1.0: yards the camera eases back while the QB holds the ball */   /* 0.95: with the ball in the air it frames the point 70% of the way from the ball to where it comes down, and follows 2.2x faster */
   LAT_MIN: 10, LAT_LEAD: 3,       /* the camera stays this far in from the sidelines */
 };
+const L3D_CAMSOFT = { KEEP_K: 10, KEEP_HARD: 0.8, PIXEL_SPRING: true, PIXEL_AIM: 7, PIXEL_T: 0.22, ZOOM_T: 0.45, SLOW_ZOOM: 0.12 };      /* L3D 1.55 (#475) */
 const L3D_QBFRAME = { ON: true, KEEP: 0.6, EDGE: 0.8, KEEP_V: 0.7 };      /* 1.36: while the QB holds the ball, he stays within KEEP of the half-width of the picture from its middle (BEHIND across, SIDE along), whatever the zoom */
 const L3D_RET = { ON: true, AHEAD: 8, TURN_T: 1.1, TURN_DELAY: 0.25, TV_AHEAD: 0.6 };      /* 1.33 (bulletin #333, lab v1.53 interception returns): the camera frames AHEAD yd in front of the returner and swings round behind him (TURN_T s, from TURN_DELAY s after the pick), so he runs up the screen as an offense does; the side camera leads his way */
 const CAM_TV = {
@@ -4991,7 +4995,70 @@ const CAM_TV = {
 /* L3D 1.42 (#393): the CLASSIC-style camera, for both LOOKs: CLASSIC's own field from the game (index.html: sx = (x - cam.x) * PPY, PPY 12 px a yard on a 360 px tall
    canvas, so 30 yd of field per screen height; the field band FT..FB = 258 of 360 px across; it follows camTarget() at 5 a second). Seen from far off (nearly
    flat, like CLASSIC's drawing) from the near sideline, offense left to right (FLIP turns it round); FOLLOW is CLASSIC's lead per phase (yards from the play's spot). */
-const CAM_CLASSIC = { DIST: 1500, PPY: 12, EASE: 5, BEHIND: 15, PRE: 9, BACK: 16, AIR: 6, RUN: 9, RET: -5, DEAD: 8, DEAD_RET: -5 };
+const CAM_CLASSIC = { DIST: 12000,      /* L3D 1.60 (#501): 12,000 yd off (was 1,500), so PIXEL VIEW has no perspective lean: yard lines stand straight, as PIXEL's */
+   PPY: 12, EASE: 5, BEHIND: 15, PRE: 9, BACK: 16, AIR: 6, RUN: 9, RET: -5, DEAD: 8, DEAD_RET: -5 };
+/* L3D 1.55 (#475): CAMERA DIALS and PRESETS. Each dial is a multiplier on today's numbers (1 = today), except snapZoom (the zoom before the snap, today 1.25), easeOut (how long the
+   snap zoom takes to ease back, 1 = today) and reduce (REDUCE MOTION: no swing, no side step, gentler zooms). ppCamTune(dials | presetName | null) sets them for every camera; null
+   = today's camera. The base numbers are copied once, so tuning never drifts. A preset is just a set of dials plus the camera it is meant for. */
+const L3D_CAM_PRESETS = {
+  today:       { cam: null,      label: "TODAY'S", help: 'The camera as it is now.', d: {} },
+  broadcast:   { cam: 'side',    label: 'BROADCAST', help: 'From the side, high and steady, slow pans.', d: { height: 1.2, distance: 1.1, stiff: 0.7, lead: 0.8, snapZoom: 1.1 } },
+  arcade:      { cam: 'behind',  label: 'ARCADE', help: 'Closer, quick to follow, leads the ball.', d: { height: 0.8, distance: 0.8, stiff: 1.5, lead: 1.3, fov: 1.05 } },
+  tight:       { cam: 'behind',  label: 'TIGHT BEHIND', help: 'Low and close behind the QB.', d: { height: 0.6, distance: 0.65, fov: 0.92, stiff: 1.2 } },
+  high:        { cam: 'behind',  label: 'HIGH BEHIND', help: 'Higher, sees the whole field.', d: { height: 1.5, distance: 1.2, fov: 1.05, stiff: 0.9 } },
+  pixel:       { cam: 'classic', label: 'PIXEL VIEW FOLLOW', help: 'From above, scrolls with the ball like PIXEL.', d: { stiff: 1.2, lead: 1.2 } },
+  coach:       { cam: 'behind',  label: 'COACH', help: 'Wide, all 22 men in view.', d: { height: 1.8, distance: 1.4, fov: 1.15, stiff: 0.8, swing: 0.5, snapZoom: 1 } }
+};
+const L3D_CAM_DIALS = { height: 1, distance: 1, fov: 1, stiff: 1, lead: 1, swing: 1, snapZoom: 1.25, easeOut: 1, reduce: false };
+let ppCamBase = null, ppCamNow = { preset: 'today', d: Object.assign({}, L3D_CAM_DIALS) };
+function ppCamTune(t) {
+  const cl = function (v, a, b, def) { v = +v; return isFinite(v) ? Math.max(a, Math.min(b, v)) : def; };
+  if (!ppCamBase) ppCamBase = { b: Object.assign({}, CAM3D), tv: Object.assign({}, CAM_TV), c: Object.assign({}, CAM_CLASSIC), r: Object.assign({}, L3D_RET), s: typeof PC_SNAPZ !== 'undefined' ? Object.assign({}, PC_SNAPZ) : null, soft: Object.assign({}, L3D_CAMSOFT) };
+  if (t === undefined) return { preset: ppCamNow.preset, dials: Object.assign({}, ppCamNow.d) };
+  let preset = 'custom', raw = t || {};
+  if (typeof t === 'string') { const P = L3D_CAM_PRESETS[t]; if (!P) return null; preset = t; raw = P.d; } else if (!t) preset = 'today';
+  const d = Object.assign({}, L3D_CAM_DIALS);
+  d.height = cl(raw.height, 0.4, 2.5, 1); d.distance = cl(raw.distance, 0.4, 2.5, 1); d.fov = cl(raw.fov, 0.6, 1.5, 1); d.stiff = cl(raw.stiff, 0.3, 3, 1);
+  d.lead = cl(raw.lead, 0, 2.5, 1); d.swing = cl(raw.swing, 0, 2, 1); d.snapZoom = cl(raw.snapZoom, 1, 1.6, 1.25); d.easeOut = cl(raw.easeOut, 0.3, 3, 1); d.reduce = !!raw.reduce;
+  const B = ppCamBase, sw = d.reduce ? 0 : d.swing;
+  Object.assign(CAM3D, B.b, { HEIGHT: B.b.HEIGHT * d.height, BACK: B.b.BACK * d.distance, HFOV: Math.min(100, B.b.HFOV * d.fov), FOLLOW_X: B.b.FOLLOW_X * d.stiff, FOLLOW_Y: B.b.FOLLOW_Y * d.stiff,
+    LEAD_MAX: B.b.LEAD_MAX * d.lead, LEAD_MAX_Y: B.b.LEAD_MAX_Y * d.lead, LEAD_FOLLOW: B.b.LEAD_FOLLOW * Math.max(0.5, d.lead), RUN_SIDE: B.b.RUN_SIDE * sw, BALL_PULL: B.b.BALL_PULL * sw, RUN_UP: B.b.RUN_UP * d.height,
+    RUN_ZOOM: d.reduce ? 1 + (B.b.RUN_ZOOM - 1) * 0.5 : B.b.RUN_ZOOM, YAC_ZOOM: d.reduce ? 1 + (B.b.YAC_ZOOM - 1) * 0.5 : B.b.YAC_ZOOM, DEEP_ZOOM: d.reduce ? 1 - (1 - B.b.DEEP_ZOOM) * 0.5 : B.b.DEEP_ZOOM });
+  Object.assign(CAM_TV, B.tv, { HEIGHT: B.tv.HEIGHT * d.height, SIDE: B.tv.SIDE * d.distance, VFOV: B.tv.VFOV * d.fov, VFOV_PRE: B.tv.VFOV_PRE * d.fov, VFOV_LIVE: B.tv.VFOV_LIVE * d.fov, FOLLOW: B.tv.FOLLOW * d.stiff, AHEAD: B.tv.AHEAD * d.lead });
+  Object.assign(CAM_CLASSIC, B.c, { AIR: B.c.AIR * d.lead, RUN: B.c.RUN * d.lead });
+  Object.assign(L3D_RET, B.r, { TURN_T: d.reduce ? B.r.TURN_T * 2 : B.r.TURN_T });
+  Object.assign(L3D_CAMSOFT, B.soft, { SLOW_ZOOM: B.soft.SLOW_ZOOM * (d.reduce ? 0.5 : 1), PIXEL_T: B.soft.PIXEL_T / d.stiff, ZOOM_T: (B.soft.ZOOM_T || 0.45) * (d.reduce ? 2 : 1) });
+  if (B.s) Object.assign(PC_SNAPZ, { pre: d.reduce ? 1 + (d.snapZoom - 1) * 0.5 : d.snapZoom, rate: B.s.rate / d.easeOut / (d.reduce ? 1.5 : 1) });
+  ppCamNow = { preset: preset, d: d };
+  return { preset: preset, dials: Object.assign({}, d) };
+}
+/* the options the pack declares for the game's SETTINGS (bulletin #477's list format) */
+function ppCamOptions() {
+  const P = Object.keys(L3D_CAM_PRESETS);
+  return [
+    { id: 'cam_preset', label: 'CAMERA STYLE', help: 'Try a different camera feel. TODAY\'S keeps the camera as it is.', kind: 'choice', choices: P.map(function (k) { return { v: k, t: L3D_CAM_PRESETS[k].label }; }).concat([{ v: 'custom', t: 'MY OWN' }]), def: 'today', group: 'CAMERA', where: ['settings'], scope: 'stadium' },
+    { id: 'cam_tryout', label: 'TRY CAMERAS', help: 'A different camera style each drive. Vote after the drive.', kind: 'switch', def: false, group: 'CAMERA', where: ['settings'], scope: 'stadium' },      /* L3D 1.58 (#475 step 5): Build's try-out; the order comes from ppCamTryList */
+    { id: 'cam_reduce', label: 'REDUCE MOTION', help: 'No swing, gentler zooms.', kind: 'switch', def: false, group: 'CAMERA', where: ['settings'], scope: 'stadium' },
+    { id: 'cam_height', label: 'HEIGHT', help: 'Lower or higher.', kind: 'slider', min: 0.5, max: 2, step: 0.1, def: 1, group: 'CAMERA TUNE', where: ['settings'], scope: 'stadium', showIf: { cam_preset: 'custom' } },
+    { id: 'cam_distance', label: 'DISTANCE', help: 'Closer or farther.', kind: 'slider', min: 0.5, max: 2, step: 0.1, def: 1, group: 'CAMERA TUNE', where: ['settings'], scope: 'stadium', showIf: { cam_preset: 'custom' } },
+    { id: 'cam_fov', label: 'FIELD OF VIEW', help: 'Narrow or wide.', kind: 'slider', min: 0.7, max: 1.4, step: 0.05, def: 1, group: 'CAMERA TUNE', where: ['settings'], scope: 'stadium', showIf: { cam_preset: 'custom' } },
+    { id: 'cam_stiff', label: 'FOLLOW', help: 'Smooth (low) or tight (high).', kind: 'slider', min: 0.4, max: 2.5, step: 0.1, def: 1, group: 'CAMERA TUNE', where: ['settings'], scope: 'stadium', showIf: { cam_preset: 'custom' } },
+    { id: 'cam_lead', label: 'LOOK AHEAD', help: 'How far it leads the ball and the runner.', kind: 'slider', min: 0, max: 2, step: 0.1, def: 1, group: 'CAMERA TUNE', where: ['settings'], scope: 'stadium', showIf: { cam_preset: 'custom' } },
+    { id: 'cam_swing', label: 'SWING', help: 'How much it moves with the play.', kind: 'slider', min: 0, max: 2, step: 0.1, def: 1, group: 'CAMERA TUNE', where: ['settings'], scope: 'stadium', showIf: { cam_preset: 'custom' } },
+    { id: 'cam_snapZoom', label: 'SNAP ZOOM', help: 'How close before the snap (1 = off).', kind: 'slider', min: 1, max: 1.5, step: 0.05, def: 1.25, group: 'CAMERA TUNE', where: ['settings'], scope: 'stadium', showIf: { cam_preset: 'custom' } }
+  ];
+}
+/* L3D 1.58 (#475 step 5): the presets to try, in order, for the camera in use ('behind' | 'side' | 'classic'); TODAY'S first, so every other drive is a fair comparison */
+function ppCamTryList(cam) { const c = cam === 'side' || cam === 'tv' ? 'side' : cam === 'classic' ? 'classic' : 'behind';
+  return ['today'].concat(Object.keys(L3D_CAM_PRESETS).filter(function (k) { return L3D_CAM_PRESETS[k].cam === c; })); }
+/* the game's saved values (opts) to dials: a preset, or 'custom' with the sliders */
+function ppCamFromOpts(o) {
+  if (!o) return null; const g = function (k) { return o['cam_' + k] !== undefined ? o['cam_' + k] : o['cam.' + k] !== undefined ? o['cam.' + k] : o[k]; };      /* L3D 1.56 (#487): ids are cam_*; cam.* still read */
+  const pre = g('preset'), red = !!g('reduce');
+  if (pre && pre !== 'custom' && L3D_CAM_PRESETS[pre]) return Object.assign({}, L3D_CAM_PRESETS[pre].d, { reduce: red || !!L3D_CAM_PRESETS[pre].d.reduce });
+  const d = {}; ['height', 'distance', 'fov', 'stiff', 'lead', 'swing', 'snapZoom', 'easeOut'].forEach(function (k) { if (g(k) !== undefined) d[k] = g(k); }); d.reduce = red; return d;
+}
+
 function ppSmoothDamp(cur, tgt, vel, st, dt) {      /* 1.4: critically damped spring (no overshoot): st = about how long it takes to arrive */
   st = Math.max(0.05, st); const w = 2 / st, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), ch = cur - tgt, tmp = (vel + w * ch) * dt;
   return [tgt + (ch + tmp) * e, (vel - w * tmp) * e];
@@ -5009,6 +5076,7 @@ function ppLens(state, camS, dt, o) {
     const batted = ev.batT !== null && ev.batT !== undefined && ev.throwT !== null && Math.abs(ev.batT - ev.throwT) < 0.1;      /* 1.3: a ball batted at the line goes nowhere: no lead downfield */
     if (camS.px === undefined) { camS.px = qb.x - CAM3D.BACK; camS.py = qb.y; }
     camS.dm = camS.dm || {}; const F = playDirector(state, camS.dm, { lastThrow: o.lastThrow, thrown: wound, batted: batted }); camS.dir = F;
+    if (state.kick && (state.kick.type === 'puntret' || state.kick.type === 'koret') && F.mode === 'pre' && F.focus) { tx = F.focus.x; ty = F.focus.y; }      /* 1.51 (#458): their punt: behind MY returner before the snap */
     const retOn = L3D_RET.ON && F.mode === 'ret';      /* 1.33: a pick being run back (the carrier is a defender, heading for x = 10) */
     if (retOn) { tx = F.focus.x - L3D_RET.AHEAD - lookAhead(); ty = F.focus.y; }
     else if (F.mode === 'run' || F.mode === 'yac') { tx = F.focus.x - (F.mode === 'run' ? CAM3D.RUN_BACK : CAM3D.YAC_BACK); ty = F.focus.y; }      /* 1.0: a little further back after the catch, so the tacklers coming in are in the picture */
@@ -5030,7 +5098,7 @@ function ppLens(state, camS, dt, o) {
       if (Math.abs(off) > lim) { camS.py += off - Math.sign(off) * lim; camS.vy = qb.vy || 0; }
       const h = camS.h || CAM3D.HEIGHT, la = CAM3D.BACK + lookAhead(), halfV = Math.atan(Math.tan(camera.fov * Math.PI / 360) / Math.max(0.3, camera.zoom || 1)),
         dmin = h / Math.tan(Math.min(1.45, Math.atan2(h, la) + halfV * L3D_QBFRAME.KEEP_V));      /* and not too near the bottom edge: the camera backs up with a QB who drops deep or retreats */
-      if (qb.x - camS.px < dmin) { camS.px = qb.x - dmin; camS.vx = Math.min(camS.vx || 0, qb.vx || 0); } }
+      if (qb.x - camS.px < dmin) { const pxm = qb.x - dmin; camS.px += (pxm - camS.px) * Math.min(1, L3D_CAMSOFT.KEEP_K * dt); if (qb.x - camS.px < dmin * L3D_CAMSOFT.KEEP_HARD) camS.px = qb.x - dmin * L3D_CAMSOFT.KEEP_HARD; camS.vx = Math.min(camS.vx || 0, qb.vx || 0); } }      /* L3D 1.55 (#475): it eases back with the QB (was a hard push, the jolt at the snap), with a hard stop only nearer the bottom edge */
     if (lead) { if (F.deep) camS.zm += (Math.min(camS.zm, CAM3D.DEEP_ZOOM) - camS.zm) * Math.min(1, 3 * dt); }
     if ((state.yac || retOn) && state.ball.state === 'carried') camS.zm = Math.min(camS.zm, CAM3D.YAC_ZOOM);
     if (state.run && state.phase !== 'pre' && (state.ball.state === 'carried' || state.phase === 'dead')) camS.zm += (CAM3D.RUN_ZOOM - camS.zm) * Math.min(1, 2 * dt);      /* 1.3: closer on a run, so the runner and the hole read */      /* 1.0: the lab's catch zoom (1.55) was too tight in 3D */
@@ -5043,7 +5111,8 @@ function ppLens(state, camS, dt, o) {
     if (camS.tx === undefined || state !== lastState) { camS.tx = tvx; camS.tvv = 0; } { const rt = smoothDamp(camS.tx, tvx, camS.tvv || 0, CAM3D.SPRING / CAM_TV.FOLLOW, dt); camS.tx = rt[0]; camS.tvv = rt[1]; }
     if (qbHold) { const d = Math.hypot(CAM_TV.SIDE + FW / 2, CAM_TV.HEIGHT), hw = d * Math.tan(camera.fov * Math.PI / 360) * (camera.aspect || 1.78) / Math.max(0.3, camera.zoom || 1), lim = hw * L3D_QBFRAME.EDGE, off = qb.x - camS.tx;
       if (Math.abs(off) > lim) { camS.tx += off - Math.sign(off) * lim; camS.tvv = qb.vx || 0; } }      /* 1.36: and the spring can't fall so far behind that he leaves the picture */
-    if (camS.zo === undefined) { camS.zo = camS.zm || 1; camS.zv = 0; } { const rz = smoothDamp(camS.zo, camS.zm || 1, camS.zv || 0, 0.45, dt); camS.zo = rz[0]; camS.zv = rz[1]; }      /* 1.4: zoom changes ease in and out too (the catch's zoom was a snap) */
+    const zmS = (camS.zm || 1) * (state.slow > 0 && state.slow < 1 ? 1 + L3D_CAMSOFT.SLOW_ZOOM * Math.min(1, (1 - state.slow) / 0.55) : 1);      /* L3D 1.56 (#482): slow motion pushes in a little */
+    if (camS.zo === undefined) { camS.zo = camS.zm || 1; camS.zv = 0; } { const rz = smoothDamp(camS.zo, zmS, camS.zv || 0, L3D_CAMSOFT.ZOOM_T || 0.45, dt); camS.zo = rz[0]; camS.zv = rz[1]; }      /* 1.4: zoom changes ease in and out too (the catch's zoom was a snap) */
     const aspect = o.aspect || 16 / 9; camera.aspect = aspect;      /* 1.16: the phone page's own shape */ camera.zoom = camS.zo * UZOOM.k;      /* 1.9: times the owner's own zoom (wheel, + / -) */
     let aim;
     if (view === 'tv') {
@@ -5082,8 +5151,9 @@ function lensClassic(state, camS, dt, o, out) {      /* the CLASSIC-style camera
   const C = CAM_CLASSIC, FW = CFG.FIELD_W, F = playDirector(state, camS.dm || (camS.dm = {}), { lastThrow: o.lastThrow, thrown: true, batted: false }), a = o.aspect || 16 / 9; let vw;
   let f = state.los + C.PRE;
   if (F.mode === 'drop' || F.mode === 'pull') { const qb = state.players.find(function (p) { return p.side === 'off' && p.pos === 'QB'; }); f = (qb ? qb.x : state.los) + C.BACK; }
-  else if (F.mode === 'air' && state.ball) f = state.ball.x + C.AIR;
+  else if (F.mode === 'air' && state.ball) f = state.ball.x + C.AIR;      /* 1.50 (#441): a kick in the air too; the window may go past the goal line to the posts (below) */
   else if (F.mode === 'run' || F.mode === 'yac') f = F.focus.x + C.RUN;
+  if (state.kick && state.kick.type === 'ko' && !state.kick.out) f = state.los + C.PRE + 10;      /* 1.53 (#465): my kickoff: the kicker and both lines (mine on their 40, theirs on their 35) in the window */
   else if (F.mode === 'ret') f = F.focus.x + C.RET;
   else if (F.mode === 'dead' || F.mode === 'ball') f = (state.ball ? state.ball.x : state.los) + (state.ret ? C.DEAD_RET : C.DEAD);
   /* L3D 1.45 (#393 side by side): CLASSIC's own layout (index.html's resize): the canvas is the field band (258 rows, sideline to sideline) plus HR rows above it for heads,
@@ -5092,10 +5162,13 @@ function lensClassic(state, camS, dt, o, out) {      /* the CLASSIC-style camera
   const hp = o.hpx > 40 ? o.hpx : 340, wp = hp * a, s0 = wp / 600, hrm = Math.min(18, Math.max(8, Math.ceil(18 / Math.min(s0, hp / 266)))), hr = Math.max(hrm, Math.min(18, Math.floor(hp / s0 - 258))), sc = Math.min(hp / (258 + hr), s0);
   const Vu = hp / sc, sp = Math.max(0, (Vu - (258 + hr)) / 2), dU = sp + hr + 129 - Vu / 2;      /* rows: the band's centre sits dU rows below the screen's middle */
   vw = (wp / sc) / C.PPY;
-  const behind = Math.max(C.BEHIND, Math.min(vw / 2 - 9, Math.max(C.BEHIND, vw - 35))), left = Math.max(-10, Math.min(110 - vw, f - 9 - behind)), cx = left + vw / 2;
+  const behind = Math.max(C.BEHIND, Math.min(vw / 2 - 9, Math.max(C.BEHIND, vw - 35))), left = Math.max(-10, Math.min((state.kick ? 123 : 110) - vw, f - 9 - behind)), cx = left + vw / 2;
   const flp = !!o.flip;      /* with FLIP the offense goes right to left: the same window, seen from the other sideline */
   if (camS.cx === undefined || o.fresh && camS.cxSt !== state) { if (camS.cx === undefined) camS.cx = cx; camS.cxSt = state; }
-  camS.cx += (cx - camS.cx) * Math.min(1, dt * C.EASE);
+  if (L3D_CAMSOFT.PIXEL_SPRING) {      /* L3D 1.55 (#475): the aim glides and a spring follows it, so the window never starts moving at full speed (the throw's jump of 10 yd in the aim was a jolt) */
+    if (camS.cxT === undefined) { camS.cxT = cx; camS.cxV = 0; } camS.cxT += (cx - camS.cxT) * Math.min(1, L3D_CAMSOFT.PIXEL_AIM * dt);
+    const rc = ppSmoothDamp(camS.cx, camS.cxT, camS.cxV || 0, L3D_CAMSOFT.PIXEL_T, dt); camS.cx = rc[0]; camS.cxV = rc[1];
+  } else camS.cx += (cx - camS.cx) * Math.min(1, dt * C.EASE);
   const sinE = (258 / C.PPY) / FW, e = Math.asin(Math.min(0.95, sinE)), D = C.DIST, yc = FW / 2, ly = yc + (flp ? 1 : -1) * (dU / C.PPY) / sinE;      /* 258 rows = the field's width, at 12 rows a yard along the view */
   out.pos = [camS.cx, (flp ? ly - D * Math.cos(e) : ly + D * Math.cos(e)), D * Math.sin(e)]; out.look = [camS.cx, ly, 0];
   out.fov = 2 * Math.atan((Vu / C.PPY / 2) / D) * 180 / Math.PI; out.zoom = 1; out.aspect = a; out.aim = [camS.cx, yc, 0]; out.near = D - 200; out.far = D + 200; out.classic = true;
@@ -5112,13 +5185,17 @@ function ppMarks(ctx, state, opt, info, P, W, H) {
   const tagScr = [], byId = P.byId, scr = function (x, y, z) { return P.scr(x, y, z, W, H); };
     if (!state.run && !(L3D_RET.ON && state.ret)) state.targets.forEach(function (id, i) {      /* 1.33: not over the offense while a pick is run back */
       const r = byId[id]; if (!r) return; const top = P.height(id) + 0.55, at = P.drawnAt(r);      /* 1.38: over the man as he's drawn (while they walk in, his new spot was ahead of him) */
-      const p = scr(at.x, at.y, top); if (p.hide) return;
-      tagScr[i] = { i: i, id: id, x: p.x, y: p.y, r: 13 };
+      const p0 = scr(at.x, at.y, top); if (p0.hide) return;
+      /* L3D 1.47 (#444): a tag past an edge (BEHIND before the snap: the wide X and Y) is held just inside the screen, and its pointer turns toward its man */
+      const M = 3, p = { x: Math.max(13 + M, Math.min(W - 13 - M, p0.x)), y: Math.max(13 + M, Math.min(H - 19 - M, p0.y)) }, off = Math.hypot(p.x - p0.x, p.y - p0.y) > 1.5;
+      tagScr[i] = { i: i, id: id, x: p.x, y: p.y, r: 13, edge: off };
       const col = GLYPH_COL[INPUT_MAP.padGlyphs[i]] || '#ccc', held = opt.holding && opt.holding.target === i, g = opt.glyphs[i];
       ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, 7); ctx.fill();
       ctx.lineWidth = held ? 3.5 : 2; ctx.strokeStyle = held ? (opt.holding.lob ? '#fff' : '#000') : '#101828'; ctx.stroke();
       ctx.fillStyle = (INPUT_MAP.padGlyphs[i] === 'Y') ? '#111' : '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g, p.x, p.y + 0.5);
-      ctx.beginPath(); ctx.moveTo(p.x - 5, p.y + 12); ctx.lineTo(p.x + 5, p.y + 12); ctx.lineTo(p.x, p.y + 18); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+      if (!off) { ctx.beginPath(); ctx.moveTo(p.x - 5, p.y + 12); ctx.lineTo(p.x + 5, p.y + 12); ctx.lineTo(p.x, p.y + 18); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); }
+      else { const a = Math.atan2(p0.y + 18 - p.y, p0.x - p.x), ca = Math.cos(a), sa = Math.sin(a);      /* the pointer aims at where his tag would be */
+        ctx.beginPath(); ctx.moveTo(p.x + ca * 21, p.y + sa * 21); ctx.lineTo(p.x + ca * 12 - sa * 6, p.y + sa * 12 + ca * 6); ctx.lineTo(p.x + ca * 12 + sa * 6, p.y + sa * 12 - ca * 6); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#101828'; ctx.stroke(); }
       if (held && opt.holding.power !== undefined) { const pw = opt.holding.power; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(p.x - 18, p.y + 20, 36, 6); ctx.fillStyle = pw >= 1 ? '#ff5a3c' : '#ffd400'; ctx.fillRect(p.x - 18, p.y + 20, 36 * pw, 6); }
       if (held && (opt.holding.lob || opt.holding.bullet)) { ctx.fillStyle = opt.holding.bullet ? '#ffd400' : '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.fillText(opt.holding.bullet ? 'BULLET' : 'LOB', p.x, p.y - 22); }
       ctx.restore();
@@ -5135,6 +5212,17 @@ function ppMarks(ctx, state, opt, info, P, W, H) {
      radius in CSS px, feet his feet on screen, back a screen direction toward his own goal). A ring of exactly that size round the press centre (so the ring IS
      where a press counts), a soft pulse, and a short DRAG BACK arrow from his feet away from the line; white at 85% with a dark edge so it reads on both turf stripes.
      PPNEW.touch drops it the moment a drag starts and after the snap. */
+  /* L3D 1.50 (#441): a kick being aimed (PPNEW.touch / kickInput marks.kick: from, to, power, need, enough, rush, aim): the aim line from the hold to the posts, and a power bar by the holder with a tick at just enough (green once it reaches), and the rush coming */
+  const km = opt.kick;
+  if (km && km.land && km.punt) { const c = scr(km.land.x, km.land.y, 0.03), e = scr(km.land.x + 2, km.land.y, 0.03), f2 = scr(km.land.x, km.land.y + 2, 0.03);      /* 1.51 (#458): a punt: a ring where it comes down (2 yd across), red when it would go too far */
+    if (!c.hide && !e.hide && !f2.hide) { const rx = Math.max(6, Math.hypot(e.x - c.x, e.y - c.y)), ry = Math.max(3, Math.hypot(f2.x - c.x, f2.y - c.y)); ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(c.x, c.y, rx, ry, 0, 0, 7); ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = km.long ? '#ff5a3c' : km.enough ? '#3ddc6a' : '#ffffff'; ctx.stroke(); ctx.restore(); } }
+  if (km && km.from && km.to) { const a0 = scr(km.from.x, km.from.y, 0.05), a1 = scr(km.to.x, km.to.y, km.punt ? 0.05 : 3.33);
+    if (!a0.hide && !a1.hide) { ctx.save(); ctx.setLineDash([7, 6]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y); ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.stroke(); ctx.setLineDash([]); ctx.restore(); }
+    if (!a0.hide) { const bw = 70, bh = 9, bx = Math.max(4, Math.min(W - bw - 4, a0.x - bw / 2)), by = Math.max(4, Math.min(H - bh - 26, a0.y + 22)), pw = Math.max(0, Math.min(1, km.power || 0)), nd = Math.max(0, Math.min(1, km.need || 0));
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4); ctx.fillStyle = km.enough ? '#3ddc6a' : '#ffd400'; ctx.fillRect(bx, by, bw * pw, bh);
+      ctx.fillStyle = '#fff'; ctx.fillRect(bx + bw * nd - 1, by - 3, 2, bh + 6);
+      if (km.rush) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(bx - 2, by + bh + 4, bw + 4, 6); ctx.fillStyle = '#ff5a3c'; ctx.fillRect(bx, by + bh + 5, bw * Math.max(0, Math.min(1, km.rush)), 4); }
+      ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#fff'; ctx.fillText('POWER', bx + bw / 2, by - 3); ctx.restore(); } }
   let pf = opt.pullFrom; const nowS = (typeof performance !== 'undefined' ? performance.now() : 0) / 1000, PF = PP_PULLMK.get(ctx) || {};
   if (pf && state.phase === 'pre' && pf.sx !== undefined) { PF.last = pf; PF.t = nowS; PF.a = 1; } else if (PF.last && state.phase === 'pre' && nowS - PF.t < 0.18) { pf = PF.last; PF.a = 1 - (nowS - PF.t) / 0.18; } else { pf = null; PF.last = null; }   /* a 0.18 s fade once the drag starts */
   PP_PULLMK.set(ctx, PF);
@@ -5196,6 +5284,49 @@ function ppRgb(h) { const n = parseInt(String(h || '#000').replace('#', '').slic
 function ppClash(a, b) { const x = ppRgb(a), y = ppRgb(b), dr = x[0] - y[0], dg = x[1] - y[1], db = x[2] - y[2], lum = function (c) { return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; };
   return Math.sqrt(2 * dr * dr + 4 * dg * dg + 3 * db * db) < 190 && lum(x) < 200 && lum(y) < 200; }
 
+/* film3d.js (L3D 1.48, #442): plays a STADIUM film back through either LOOK (3D or SPRITES), on the engine's PPNEW.reel (pack 27+).
+   v.playFilm(film | packed text | reel, { speed, from, camera, marks }) -> R
+     R.play() / R.pause() / R.playing   R.speed(x) 0.25..2   R.seek(t) any time, backwards too   R.t  R.dur  R.snapT  R.whistleT
+     R.ok / R.reason (a film this pack can't replay: nothing is drawn, R.ok false)   R.onEnd(fn)   R.stop() (back to what the host shows)
+   While a film plays the view draws it and ignores the host's show(); the host keeps calling v.draw() and drives the buttons.
+   The views keep one state object for the whole film (their play memory, falls and poses are keyed on it), so each frame reel.at(t) is copied into it.
+   A seek, or going back, is a CUT: a fresh state object and the view's cut, so nobody slides from where the film was. Events go in as the play's list so far. */
+function ppFilmPlayer(PP, src, hooks, o) {
+  o = o || {};
+  let R = null;
+  try { R = src && typeof src === 'object' && typeof src.at === 'function' && src.ok !== undefined ? src : PP.reel(src, { tail: o.tail === undefined ? 0.8 : o.tail }); } catch (e) { R = { ok: false, reason: 'not a film' }; }
+  if (!R || !R.ok) return { ok: false, reason: (R && R.reason) || 'not a film', dur: 0, t: 0, play: function () {}, pause: function () {}, speed: function () {}, seek: function () {}, onEnd: function () {}, stop: function () { hooks.done(); }, playing: false };
+  let t = Math.max(0, Math.min(R.dur, +o.from || 0)), rate = Math.max(0.25, Math.min(2, +o.speed || 1)), playing = true, endFn = null, ended = false, st = null, last = null;
+  const evAll = R.events || [];
+  function evTo(x) { const L = []; for (let i = 0; i < evAll.length; i++) { if (evAll[i].at <= x + 1e-9) L.push(evAll[i]); else break; } return L.length > 60 ? L.slice(L.length - 60) : L; }
+  function fill(x, fresh) {
+    const a = R.at(x);
+    if (!st || fresh) { st = Object.assign({}, a); st.players = a.players.map(function (p) { return Object.assign({}, p); }); st.ball = a.ball ? Object.assign({}, a.ball) : a.ball; st.__film = true; return; }
+    const keepP = st.players, keepB = st.ball;
+    Object.keys(a).forEach(function (k) { if (k !== 'players' && k !== 'ball') st[k] = a[k]; });
+    if (keepP.length === a.players.length) a.players.forEach(function (p, i) { Object.assign(keepP[i], p); }); else st.players = a.players.map(function (p) { return Object.assign({}, p); });
+    if (a.ball && keepB) Object.assign(keepB, a.ball); else st.ball = a.ball ? Object.assign({}, a.ball) : a.ball;
+  }
+  function show(fresh) { fill(t, fresh); if (fresh) hooks.cut(); hooks.show(st, evTo(t)); }
+  const ctl = {
+    ok: true, reason: null, dur: R.dur, snapT: R.snapT, whistleT: R.whistleT, result: R.result, reel: R,
+    get t() { return t; }, get playing() { return playing; },
+    play: function () { if (t >= R.dur - 1e-6) { t = 0; show(true); } playing = true; ended = false; last = null; },
+    pause: function () { playing = false; },
+    speed: function (x) { if (x !== undefined) rate = Math.max(0.25, Math.min(2, +x || 1)); return rate; },
+    seek: function (x) { const nx = Math.max(0, Math.min(R.dur, +x || 0)); const back = nx < t - 1e-6, far = Math.abs(nx - t) > 0.25; t = nx; ended = t >= R.dur - 1e-6; show(back || far); last = null; },
+    onEnd: function (fn) { endFn = fn; },
+    stop: function () { playing = false; hooks.done(); },
+    /* the view calls this once a frame, before drawing */
+    __tick: function (now) {
+      const dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000); last = now;
+      if (playing && dt > 0) { t = Math.min(R.dur, t + dt * rate); show(false); if (t >= R.dur - 1e-6 && !ended) { ended = true; playing = false; if (endFn) try { endFn(); } catch (e) {} } }
+    }
+  };
+  show(true);
+  return ctl;
+}
+
 /* view3d.js - L3D 0.2: the lab drawn in real 3D (Three.js): behind the QB, or the TV sideline view (0.2). DRAWING ONLY.
    lab3d.html loads the lab's own src files exactly as index.html joins them, then this file, then lab.js. This file replaces the one
    drawing call (drawWorld) with the 3D view; the sim, ratings, timings, controller and throw schemes are the lab's own and untouched.
@@ -5239,6 +5370,10 @@ const L3D_BALLRING = true;      /* 1.9: the yellow ring under the ball carrier *
 const L3D_POP = { ON: true, T: 0.9 };      /* 0.9 s (was 1.6) so it is gone as the lab's own flash (#296 play note) comes up */      /* 1.9: INCOMPLETE / INTERCEPTED / FUMBLE in big letters for T s */
 const L3D_PUMP = { ELBOW: 1.45 };      /* 1.9: the ball carrier's free arm: elbow bend (rad) while he runs */
 const L3D_JUMPCATCH = false;
+const L3D_JMPV = 12;      /* L3D 1.60: yd/s */
+const L3D_DOWNPIN = { ON: true, UPB: 2.3, UPF: 1.9 };      /* L3D 1.59: the downed runner is held where he lies until the get-up's rise (clip seconds) */
+const L3D_PA = { ON: true, QB_IN: 0.2, QB_OUT: 0.42, RB_IN: 0.3, RB_OUT: 0.5, REACH: 0.42, DN: 0.12, POCKET_OUT: 0.2, TOSS_T: 0.32, TOSS_REACH: 0.5 };      /* L3D 1.57 (#488, #486): the play fake (QB's hands out into the back's belly from QB_IN s before the FAKE to QB_OUT after; the back's pocket), the flea flicker's toss */
+const L3D_FUN = { HOT_SPIN: 50, DIVE_LEAD: 0.32, DIVE_REACH: 1.1, SLOW_ZOOM: 0.12, still: function () { try { return !!(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } } };      /* L3D 1.56 (#482, #483): ARCADE FUN looks: hot streak spiral (rad/s; 32 normal), the dive starts DIVE_LEAD s before the ball arrives and reaches DIVE_REACH yd toward it, slow motion pushes the camera in by SLOW_ZOOM */
 const L3D_DECAL = true, L3D_DECAL_OUT = 0.02;      /* 1.9: jersey numbers and names as skinned decals on the cloth (model units out from the surface) */
 const L3D_GROUND_HAND = 0.04;      /* 1.9: pre-snap, linemen's down hand to this height (yd); 0 turns it off */
 const L3D_PILE_PUSH = false;
@@ -5255,7 +5390,7 @@ const L3D_CAP = { UP: 0.118, R: 0.148 };      /* 1.7: the officials' cap: how fa
 const REF_BODY = { CHEST: 0.84, SHOULDER: 0.7 };
 const PEOPLE = { STRIPE_K: 0.11 };
 const CAP = { BAND: 0.68, FIT: 1.05, FIT_Z: 1.13, TOP: 1.1, TILT: 0.2, BILL: 0.34, BILL_DIP: 0.1 };      /* 1.7: the ball cap, in shares of his own head: band height (from the chin), crown fit, crown height over the skull, back tilt, bill length, bill droop */      /* 1.7: officials' shirt stripes per model unit (cm) across the body */      /* 1.7: officials' chest/shoulder bones shrunk to take the pads out of the shirt (1 = as the player model) */
-const L3D_LINES = { los: 0x29d4cf, fd: 0xff7a1a };      /* 1.7 (owner: the line of scrimmage and first-down line were the blue and yellow of the X and Y routes): teal and orange, no route uses either */      /* 1.7: false = the old Mixamo get-up */      /* 1.0: how much bigger the ball is drawn in flight */      /* seconds the drawn shotgun snap takes */
+const L3D_LINES = { los: 0x4df0ff, fd: 0xffd400 };      /* L3D 1.60 (#501, owner's v5.79 walk): PIXEL's colours in both engines: line of scrimmage cyan, line to gain yellow (was teal / orange) */      /* 1.7 (owner: the line of scrimmage and first-down line were the blue and yellow of the X and Y routes): teal and orange, no route uses either */      /* 1.7: false = the old Mixamo get-up */      /* 1.0: how much bigger the ball is drawn in flight */      /* seconds the drawn shotgun snap takes */
 
 const V3D = (function () {
   const T = THREE;      /* 1.39: the THREE in scope: the page's on the lab page, the pack's own inside pack\view.js */
@@ -5277,6 +5412,7 @@ const V3D = (function () {
   function saveSet() { try { localStorage.setItem(L3D_SET_KEY, JSON.stringify(Object.assign({}, set, { bodies: set.bodies === 'MODELS' ? 'PADDED' : set.bodies }))); } catch (e) {} }
   const nextBodies = function (b) { let n = b; for (let i = 0; i < 4; i++) { n = n === 'PLAYER' ? 'FIGURE' : n === 'FIGURE' ? 'MODELS' : n === 'MODELS' ? 'SHAPES' : 'PLAYER'; if (!(n === 'FIGURE' && typeof L3D_FIGURE === 'undefined') && !(n === 'MODELS' && MOD.noMesh)) break; } return n; };      /* 1.16: skips a body the page doesn't have (the online copy has no FIGURE and no X Bot skin) */      /* 0.9: F9 / R3 cycle PLAYER, FIGURE, PADDED, SHAPES */
   const V = (x, y, z) => new T.Vector3(x, -y, z || 0);
+  const POSTMAT = [], L3D_POSTFADE = { ON: true, NEAR: 26, MIN: 0.22, K: 6 };      /* L3D 1.56 (#475 step 4): a goalpost between the camera and the ball, with the camera within NEAR yd of it, fades to MIN (their kickoff and punt in BEHIND sat behind the posts) */
   let R = null, scene, camera, sun, failed = false, glCanvas = null;
   const fps = { n: 0, t0: performance.now(), val: 0 };
   /* 1.10 (owner: "some kind of feedback loop"): while he plays, cheap checks flag moments that look wrong (a body jumping, sliding with still legs, a spin in place);
@@ -5406,8 +5542,9 @@ const V3D = (function () {
     });
     parts.forEach(function (gs, m) { const mesh = new T.Mesh(T.BufferGeometryUtils.mergeGeometries(gs), m); scene.add(mesh); gs.forEach(function (g) { g.dispose(); }); });
     /* goal posts */
-    const gp = new T.MeshLambertMaterial({ color: 0xffd400 });
+    POSTMAT.length = 0;
     [0, FL].forEach(function (x) {
+      const gp = new T.MeshLambertMaterial({ color: 0xffd400, transparent: true, opacity: 1 }); POSTMAT.push({ m: gp, x: x + (x ? 1 : -1), o: 1 });      /* L3D 1.56 (#475 step 4): each end its own, so one near the lens can fade */
       const post = new T.Mesh(new T.CylinderGeometry(0.12, 0.12, 3.3, 8), gp); post.rotation.x = Math.PI / 2; post.position.copy(V(x + (x ? 1 : -1), FW / 2, 1.65)); scene.add(post);
       const bar = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 6.2, 8), gp); bar.position.copy(V(x + (x ? 1 : -1), FW / 2, 3.3)); scene.add(bar);
       [-3.08, 3.08].forEach(function (dy) { const u = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 10, 8), gp); u.rotation.x = Math.PI / 2; u.position.copy(V(x + (x ? 1 : -1), FW / 2 + dy, 8.3)); scene.add(u); });
@@ -5440,6 +5577,19 @@ const V3D = (function () {
 
   /* ---------------- marks on the grass ---------------- */
   const M = {};
+  /* L3D 1.49 (#431): a picture the game hands in (a season emblem) painted on the grass at midfield, CLASSIC's size (17 x 23.8 yd); under the lines, men and marks */
+  const MID = { mesh: null, tex: null };
+  function midfield(o) {
+    if (MID.mesh) { scene.remove(MID.mesh); MID.mesh.geometry.dispose(); MID.mesh.material.dispose(); if (MID.tex) MID.tex.dispose(); MID.mesh = null; MID.tex = null; }
+    if (!o || !scene) return; const src = o.img || o, w = o.w || 17, h = o.h || w * 23.77 / 17;
+    const put = function (im) { if (!scene || !(im && (im.width > 0))) return; if (MID.mesh) midfield(null);
+      const tx = new T.Texture(im); tx.needsUpdate = true; if (T.SRGBColorSpace) tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4;
+      const m = new T.MeshLambertMaterial({ map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const q = new T.Mesh(new T.PlaneGeometry(w, h), m); q.position.copy(V(60, FW / 2, 0.012)); q.renderOrder = 1; q.receiveShadow = true; scene.add(q); MID.mesh = q; MID.tex = tx; };
+    if (typeof Blob !== 'undefined' && src instanceof Blob) { const im = new Image(); im.onload = function () { put(im); }; im.src = URL.createObjectURL(src); }
+    else if (typeof src === 'string') { const im = new Image(); im.onload = function () { put(im); }; im.src = src; }
+    else if (src.complete === false) src.addEventListener('load', function () { put(src); }, { once: true }); else put(src);
+  }
   function flatMat(color, op) { return new T.MeshBasicMaterial({ color: color, transparent: true, opacity: op === undefined ? 1 : op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); }
   function buildMarks() {
     M.los = new T.Mesh(new T.PlaneGeometry(0.28, FW), flatMat(L3D_LINES.los, 0.9)); M.los.renderOrder = 2; scene.add(M.los);
@@ -5448,7 +5598,7 @@ const V3D = (function () {
     M.rings = [];            /* receiver rings (button colours) */
     M.landing = new T.Mesh(new T.RingGeometry(0.9, 1, 48), flatMat(0xffffff, 0.95)); M.landing.renderOrder = 3; scene.add(M.landing);
     M.runRing = new T.Mesh(new T.RingGeometry(1.0, 1.2, 40), flatMat(0xffd400, 0.95)); M.runRing.renderOrder = 3; scene.add(M.runRing);
-    M.ballRing = new T.Mesh(new T.RingGeometry(0.62, 0.78, 40), flatMat(0xffd400, 0.95)); M.ballRing.renderOrder = 3; M.ballRing.visible = false; scene.add(M.ballRing);      /* 1.9 (owner: "need some indicator of who has the ball. maybe a circle"): under whoever has the ball, and on the man who had it after the whistle */
+    M.ballRing = new T.Mesh(new T.RingGeometry(0.62, 0.78, 40), flatMat(0xffd400, 0.95)); M.ballRing.renderOrder = 3; M.ballRing.visible = false; scene.add(M.ballRing); M.hotRing = new T.Mesh(new T.RingGeometry(0.86, 1.12, 48), flatMat(0xff6a1a, 0.85)); M.hotRing.renderOrder = 3; M.hotRing.visible = false; scene.add(M.hotRing);      /* L3D 1.56 (#482): the hot streak, a fire-orange ring round the QB */      /* 1.9 (owner: "need some indicator of who has the ball. maybe a circle"): under whoever has the ball, and on the man who had it after the whistle */
     M.aimRings = [];
     M.routes = {};           /* key -> mesh */
     /* eye cone: a flat sector with a fading texture */
@@ -5679,7 +5829,8 @@ const V3D = (function () {
   function mocapClips() {
     if (typeof MOCAP3D === 'undefined') return;
     const tgt = T.SkeletonUtils.clone(MOD.gltf.scene); tgt.updateMatrixWorld(true);
-    const tb = [], byN = {}; tgt.traverse(function (x) { if (x.isBone) { tb.push(x); byN[x.name.replace(/^mixamorig:?/, '')] = x; } });
+    const isB = function (x) { return !!x && (x.isBone || /^mixamorig/.test(x.name || '')); };      /* L3D 1.56: the pack's X Bot is the skeleton alone, so its joints load as plain nodes, not Bones: by name too (without it the capture falls and get-ups were never built in the pack or online: tacklers floated in the old dive) */
+    const tb = [], byN = {}; tgt.traverse(function (x) { if (isB(x)) { tb.push(x); byN[x.name.replace(/^mixamorig:?/, '')] = x; } });
     const hips = byN.Hips; if (!hips) return;
     const headYaw = function (clip, t) { const m = T.SkeletonUtils.clone(MOD.gltf.scene), mx = new T.AnimationMixer(m); mx.clipAction(clip).play(); mx.setTime(t); m.updateMatrixWorld(true); const h = bone(m, 'Hips').getWorldPosition(new T.Vector3()), hd = bone(m, 'Head').getWorldPosition(new T.Vector3()); return Math.atan2(hd.x - h.x, hd.z - h.z); };
     /* the get-up must start lying the way the fall before it ends (head the same way), or the blend between them swings the body round through a half turn: the checker's 70-80 yd/s snap at the fall-to-get-up */
@@ -5693,7 +5844,7 @@ const V3D = (function () {
       for (let i = 0; i < N; i++) {
         times[i] = i / fps;
         tb.forEach(function (x) {
-          const nm = x.name.replace(/^mixamorig:?/, ''), pw = x.parent && x.parent.isBone ? world[x.parent.name] : x.parent.getWorldQuaternion(new T.Quaternion());
+          const nm = x.name.replace(/^mixamorig:?/, ''), pw = x.parent && isB(x.parent) && world[x.parent.name] ? world[x.parent.name] : x.parent.getWorldQuaternion(new T.Quaternion());
           let w; const B = S.bones[nm];
           if (B && Qr[nm]) { qs.set(B[i * 4], B[i * 4 + 1], B[i * 4 + 2], B[i * 4 + 3]); if (yaw) qs.premultiply(qY); w = qs.clone().multiply(C[nm]).multiply(Qr[nm]); }
           else w = pw.clone().multiply(x.quaternion);
@@ -6089,6 +6240,18 @@ const V3D = (function () {
     });
     const dz = lowZ() - z0; if (dz < 0) { B.Hips.getWorldPosition(crV); crV.z -= dz; B.Hips.parent.worldToLocal(crV); B.Hips.position.copy(crV); B.Hips.updateMatrixWorld(true); }
   }
+  /* L3D 1.50 (#441): the kick itself. No kick clip, so the kicking leg swings through on top of his run: the thigh comes forward and up, the knee snaps straight, the other leg plants */
+  const L3D_KICK = { STEPS: 0.5, SWING: 0.55, UP: 0.9, HOLD_LOW: 0.95, LEG: 1.55, KNEE: 0.9, LEAN: 0.25, PRE: 0.12 };
+  function kickLeg(b, state) {
+    const d = b.userData, P = d.pp, K = state.kick; if (!P || !K || K.contact === null) return; const B = P.bones; if (!B.RightUpLeg || !B.RightLeg) return;
+    const u = (state.t - K.contact + L3D_KICK.PRE) / L3D_KICK.SWING; if (u <= 0 || u >= 1) return;
+    const back = u < 0.3 ? -Math.sin(u / 0.3 * Math.PI / 2) * 0.45 : 0, fwd = u >= 0.3 ? Math.sin((u - 0.3) / 0.7 * Math.PI) : 0;      /* the leg cocks back, then whips through and up */
+    b.getWorldQuaternion(lfB); crA.set(0, 1, 0).applyQuaternion(lfB);
+    crQ.setFromAxisAngle(crA, -(L3D_KICK.LEG * fwd + back)); rotWorld(B.RightUpLeg, crQ);
+    crQ.setFromAxisAngle(crA, u < 0.3 ? 0.9 * (-back) / 0.45 * L3D_KICK.KNEE : L3D_KICK.KNEE * Math.max(0, 0.6 - fwd)); rotWorld(B.RightLeg, crQ);
+    if (B.Spine) { crQ.setFromAxisAngle(crA, -L3D_KICK.LEAN * fwd); rotWorld(B.Spine, crQ); }      /* he leans back as the leg comes through */
+  }
+  const L3D_STANCE_OUT = 15;      /* 1.54: per second; 10 elsewhere */
   function crouch(b, dt, tgt) {
     const d = b.userData, P = d.pp; if (!P || d.rag) return;
     d.crW = (d.crW || 0) + ((tgt || 0) - (d.crW || 0)) * Math.min(1, CRB.IN * dt); const a = d.crW; if (a < 0.01) return;
@@ -6147,6 +6310,13 @@ const V3D = (function () {
       rcC.z += L3D_DRIFT.HIP_UP; rcC.addScaledVector(fw, L3D_DRIFT.HIP_FW); rcT[0].copy(rcC).addScaledVector(lfA, L3D_DRIFT.HIP_W); rcT[1].copy(rcC).addScaledVector(lfA, -L3D_DRIFT.HIP_W); ik2(d.wrB.L, rcT[0], d.rcW, 1); ik2(d.wrB.R, rcT[1], d.rcW, -1); return; }
     if (kind === 'carry') { const sp = P.bones.Spine2 || P.bones.Spine1; if (!sp) return; sp.getWorldPosition(rcC); const fw = rcM.set(1, 0, 0).applyQuaternion(lfB); fw.z = 0; if (fw.lengthSq() < 1e-6) return; fw.normalize();      /* 1.25: the QB's two-hand carry, high at the chest */
       rcC.addScaledVector(fw, L3D_QBCARRY.OUT); rcC.z -= L3D_QBCARRY.DN; rcC.addScaledVector(lfA, -L3D_QBCARRY.SIDE); rcT[0].copy(rcC).addScaledVector(lfA, L3D_QBCARRY.W); rcT[1].copy(rcC).addScaledVector(lfA, -L3D_QBCARRY.W); }
+    else if (kind === 'fake' || kind === 'toss') { const ob = bodies[d.reachOpp], OP = ob && ob.userData.pp, sp = P.bones.Spine2 || P.bones.Spine1; if (!OP || !sp) return; sp.getWorldPosition(rcM); (OP.bones.Spine1 || OP.bones.Hips).getWorldPosition(rcC);      /* L3D 1.57: toward the other man's middle */
+      rcU.set(rcC.x - rcM.x, rcC.y - rcM.y, 0); const dl = rcU.length(); if (dl < 1e-3) return; rcU.multiplyScalar(1 / dl);
+      const k = kind === 'fake' ? Math.max(0, Math.min(1, (d.fakeU + L3D_PA.QB_IN) / (L3D_PA.QB_IN + 0.12)) * Math.min(1, Math.max(0, (L3D_PA.QB_OUT - d.fakeU) / 0.2))) : 1;      /* out and back, eased */
+      rcC.copy(rcM).addScaledVector(rcU, Math.min(dl * 0.7, kind === 'fake' ? L3D_PA.REACH * k + 0.2 : L3D_PA.TOSS_REACH)); rcC.z -= kind === 'fake' ? L3D_PA.DN : 0.05;
+      rcT[0].copy(rcC).addScaledVector(lfA, RCH.BALL_W); rcT[1].copy(rcC).addScaledVector(lfA, -RCH.BALL_W); }
+    else if (kind === 'pocket') { const sp = P.bones.Spine1 || P.bones.Spine; if (!sp) return; sp.getWorldPosition(rcC); const fw = rcM.set(1, 0, 0).applyQuaternion(lfB); fw.z = 0; if (fw.lengthSq() < 1e-6) return; fw.normalize();
+      rcC.addScaledVector(fw, L3D_PA.POCKET_OUT); rcT[0].copy(rcC).addScaledVector(lfA, 0.06); rcT[0].z += 0.09; rcT[1].copy(rcC).addScaledVector(lfA, -0.06); rcT[1].z -= 0.08; }      /* one arm above, one below: the mesh pocket */
     else if (kind === 'ball') { if (!M.ball || !M.ball.visible) return; rcC.copy(M.ball.position); rcT[0].copy(rcC).addScaledVector(lfA, RCH.BALL_W); rcT[1].copy(rcC).addScaledVector(lfA, -RCH.BALL_W); }
     else if (kind === 'chest') { const ob = bodies[d.reachOpp], OP = ob && ob.userData.pp; if (!OP) return; const sp2 = OP.bones.Spine2 || OP.bones.Spine1; if (!sp2) return; sp2.getWorldPosition(rcC);
       (P.bones.Spine2 || P.bones.Hips).getWorldPosition(rcM); rcU.set(rcM.x - rcC.x, rcM.y - rcC.y, 0); if (rcU.lengthSq() < 1e-6) return; rcU.normalize();
@@ -6262,7 +6432,7 @@ const V3D = (function () {
       else { if (d.oneOut) d.oneOut.a.setEffectiveWeight(0); d.oneOut = old && d.oneW > 0.02 ? { a: old, w: d.oneW } : null; if (old && !d.oneOut) old.setEffectiveWeight(0); d.oneW = 0; }
       d.oneRole = want.role; }
     if (d.oneOut) { d.oneOut.w *= 1 - Math.min(1, (/^up[BF]$/.test(d.oneRole || '') ? 3.5 : 10) * dt); if (d.oneOut.w < 0.01) { d.oneOut.a.setEffectiveWeight(0); d.oneOut = null; } else d.oneOut.a.setEffectiveWeight(d.oneOut.w); }
-    const oneK = /^up[BF]$/.test(d.oneRole || '') && (d.oneOut || !has) ? 4 : 10;      /* lying in one pose to lying in another (the fall into a get-up): a slower blend, so arms and legs don't sweep across in a blink */
+    const oneK = /^up[BF]$/.test(d.oneRole || '') && (d.oneOut || !has) ? 4 : !has && /^stance/.test(d.oneRole || '') ? L3D_STANCE_OUT : 10;      /* 1.54 (#471): out of the stance faster at the snap (about 0.3 s, was 0.45), so he is up as his first step comes */      /* lying in one pose to lying in another (the fall into a get-up): a slower blend, so arms and legs don't sweep across in a blink */
     d.oneW += ((has ? 1 : 0) - d.oneW) * Math.min(1, oneK * dt);
     if (d.oneRole && d.one[d.oneRole]) { const a = d.one[d.oneRole]; if (has) a.time = Math.max(0, Math.min(a.getClip().duration - 0.001, want.time)); a.setEffectiveWeight(d.oneW); if (d.oneW < 0.01 && !has) d.oneRole = null; }
     const unitM = sp / d.sc;      /* metres a second in the model's own size */
@@ -6697,6 +6867,7 @@ const V3D = (function () {
       if (e.type === 'BATTED') ev.batT = e.t;
       if (e.type === 'COUNTER' && e.rusher !== undefined) { ev.ctr = ev.ctr || {}; ev.ctr[e.rusher] = { t: e.t !== undefined ? e.t : state.t, move: e.move || 'speed' }; }      /* lab v0.66 (#248): a rusher switches moves */
       if (e.type === 'PRESSURE' || e.type === 'QB_HIT') ev.pressT = e.t;
+      if (e.type === 'THROW') ev.hotThrow = !!(state.hot && state.hot.on);      /* L3D 1.56 (#482): a hot QB throws a tight spiral */
       if (e.type === 'THROW') { const qq = state.players.find(function (o) { return o.side === 'off' && o.pos === 'QB'; }); ev.wob = (qq && qq.act === 'hit') || e.t - ev.pressT < 0.45 ? 0.38 : (qq && Math.hypot(qq.vx || 0, qq.vy || 0) > 4 ? 0.12 : 0); }      /* hit or under pressure as he lets it go: a duck; on the run: a little wobble */
       if (e.type === 'TRIPPED' && e.runner !== undefined) { const rr = state.players.find(function (o) { return o.id === e.runner; }), dd = state.players.find(function (o) { return o.id === e.defender; }); if (rr) { const hd = Math.hypot(rr.vx || 0, rr.vy || 0) > 0.3 ? Math.atan2(rr.vy, rr.vx) : 0; setDive(e.runner, { x: rr.x + Math.cos(hd) * 2, y: rr.y + Math.sin(hd) * 2 }, true, 'lunge'); if (dd) setDive(e.defender, { x: rr.x, y: rr.y }, true, 'lunge'); } }      /* 1.3: tripped up at speed (lab v0.69): he sprawls forward and the man who caught his legs goes down with him */
       if (e.type === 'JUKE' && state.ball.carrier !== null && state.ball.carrier !== undefined) { ev.jk = ev.jk || {}; ev.jk[state.ball.carrier] = { t: e.t !== undefined ? e.t : state.t, dir: e.dir || 1, move: e.move || 'juke', at: e.at !== undefined ? e.at : null, plantT: e.plantT || 0 }; }      /* lab v0.88: juke | spin | stiff, and the man it's aimed at */
@@ -6717,6 +6888,9 @@ const V3D = (function () {
       camera.position.copy(V(labCam.ex, labCam.ey, Math.max(0.6, labCam.ez))); camera.lookAt(V(labCam.lx, labCam.ly, labCam.lz + 0.8)); camera.zoom = 1; camera.fov = 2 * Math.atan(Math.tan((labCam.fov || 60) * Math.PI / 360) / Math.max(0.5, camera.aspect)) * 180 / Math.PI; }
     { const co = camTest || camOverride; if (co) { camera.position.copy(V(co.x, co.y, co.z)); camera.lookAt(V(co.lx, co.ly, co.lz)); camera.zoom = 1; camera.fov = 40; } }      /* camTest: the motion report's pictures (a replay can't clear it) */      /* test hook (V3D.camAt) */
     camera.updateProjectionMatrix();
+    if (L3D_POSTFADE.ON && POSTMAT.length) { const cx = camera.position.x, bx = state.ball && isFinite(state.ball.x) ? state.ball.x : state.los;
+      POSTMAT.forEach(function (P) { const tgt = (cx - P.x) * (bx - P.x) < 0 && Math.abs(cx - P.x) < L3D_POSTFADE.NEAR ? L3D_POSTFADE.MIN : 1; P.o += (tgt - P.o) * Math.min(1, L3D_POSTFADE.K * (dt || 0.016));
+        if (Math.abs(P.o - tgt) < 0.01) P.o = tgt; P.m.opacity = P.o; P.m.depthWrite = P.o > 0.99; P.m.visible = P.o > 0.01; }); }
     const aim = V(r.aim[0], r.aim[1], r.aim[2]); sun.target.position.copy(aim); sun.position.copy(aim).add(new T.Vector3(-30, 38, 70)); sun.target.updateMatrixWorld();
   }
   function lookPoint(state, opt, byId, qb) {
@@ -6855,12 +7029,12 @@ const V3D = (function () {
         else { const e2 = 1 - (k * k * (3 - 2 * k)); d.wOff = { x: d.walk.x * e2, y: d.walk.y * e2, vx: -d.walk.x * 6 * k * (1 - k) / d.walk.dur, vy: -d.walk.y * 6 * k * (1 - k) / d.walk.dur }; } } }
       let wo = d.wOff || { x: 0, y: 0 }; if (!isFinite(wo.x) || !isFinite(wo.y)) { wo = { x: 0, y: 0 }; d.wOff = null; d.walk = null; }      /* 1.29: never let a bad walk number lose a body */
       { /* 1.7 (lab v0.83): at the whistle the sim can move a man in one step (the tackled runner falls forward up to 0.6 yd). Glide there over 0.35 s instead of popping */
-        if (d.lpS === state && d.lpx !== undefined && state.phase === 'dead') { const jx = pl.x - d.lpx, jy = pl.y - d.lpy, jl = Math.hypot(jx, jy); if (jl > 0.2 && jl < 2.5) { const o2 = d.jmp ? jmpOff(d.jmp) : { x: 0, y: 0 }; d.jmp = { x: o2.x - jx, y: o2.y - jy, dx: jx, dy: jy, t0: realNow() }; } }
+        if (d.lpS === state && d.lpx !== undefined && state.phase === 'dead') { const jx = pl.x - d.lpx, jy = pl.y - d.lpy, jl = Math.hypot(jx, jy), jmin = Math.max(0.2, L3D_JMPV * (dt || 0)); if (jl > jmin && jl < 2.5) {      /* L3D 1.60 (#500 part 4): a step is a pop only if it is faster than L3D_JMPV yd/s: at 30 FPS the engine's own jog back between plays (6-9 yd/s) moved 0.2+ yd a frame, so every frame restarted the glide and the 3D men fell up to 7 yd behind their spots */ const o2 = d.jmp ? jmpOff(d.jmp) : { x: 0, y: 0 }; d.jmp = { x: o2.x - jx, y: o2.y - jy, dx: jx, dy: jy, t0: realNow() }; } }
         d.lpx = pl.x; d.lpy = pl.y; d.lpS = state;
         if (d.pin) { let px = d.pin.x - pl.x - (d.pinOff ? 0 : dr.x + st2.x), py = d.pin.y - pl.y - (d.pinOff ? 0 : dr.y + st2.y);      /* 1.9: while he is down the after-whistle drift doesn't move him either */      /* 1.7: a man on the ground stays where he fell while the sim (still chasing) moves on; once he is up, he catches up over 0.8 s */
           if (d.pinOff) {      /* 1.8 (owner's film 10:53: "...and then reappearing downfield"): once up he RUNS to catch up with where the sim has him, closing the gap at CATCH yd/s on top of the sim's own speed; he no longer jumps there when the gap passes 12 yd */
             const tN = realNow(), dtc = Math.min(0.1, (tN - (d.pinOff.tl || tN)) / 1000); d.pinOff.tl = tN; const L0 = Math.hypot(px, py), keep = L0 > 1e-3 ? Math.max(0, L0 - L3D_LUNGE.CATCH * dtc) / L0 : 0;
-            d.pin = { x: pl.x + px * keep, y: pl.y + py * keep }; px *= keep; py *= keep; if (keep === 0) { d.pin = null; d.pinOff = null; } }
+            d.pin = { x: pl.x + px * keep, y: pl.y + py * keep }; px *= keep; py *= keep; if (keep === 0) { d.pin = null; d.pinOff = null; d.pinDn = false; } }
           wo = { x: wo.x + px, y: wo.y + py }; }
         if (d.jmp) { const o3 = jmpOff(d.jmp); if (realNow() - d.jmp.t0 > 400) d.jmp = null; else wo = { x: wo.x + o3.x, y: wo.y + o3.y }; } }
       b.position.copy(V(pl.x + d.sep.x + dr.x + st2.x + wo.x, pl.y + d.sep.y + dr.y + st2.y + wo.y, 0)); d.lastDrawn = { x: pl.x + dr.x + st2.x + wo.x, y: pl.y + dr.y + st2.y + wo.y, st: state };      /* drawn a touch apart where bodies would overlap, plus the after-whistle drift */
@@ -7060,6 +7234,13 @@ const V3D = (function () {
         if (M2.juke && pl.act === 'juke') { if (d.jk0 === undefined) d.jk0 = T0; want = { role: 'juke', time: 0.1 + (T0 - d.jk0) * 1.6 }; } else d.jk0 = undefined;
         /* ---- L3D 1.0: the owner's second batch of clips ---- */
         if (live && !state.run && pl.side === 'off' && pl.pos === 'OL' && pl.id !== ev.centerId && M2.kick && T0 < 0.75 && qb) want = { role: pl.y < qb.y ? 'kick' : 'kickM', time: T0 * 1.1 };      /* pass set: the kick step out to his side (the left side flipped) */
+        if (state.kick) { const KK = state.kick, pre0 = state.phase === 'pre';      /* L3D 1.50 (#441, pack 28+): a field goal or extra point. The holder down on a knee, the kicker set in his two-point stance until his steps; the line and the rush down in their stances */
+          if (pl.job === 'KICK' || pl.job === 'P') { if (pre0 || KK.contact === null || state.t < KK.contact - L3D_KICK.STEPS) want = M2.dready ? { role: 'dready', time: pl.job === 'P' ? 0.25 : 0.05 } : want; else if (state.t < KK.contact + L3D_KICK.SWING) want = null; }      /* 1.51 (#458): the punter set, hands out for the snap, then his steps and the kick */
+          if (pre0 && M2.dready && /^(GUN|VISE|PR|BACK|PP|SETUP|R2)$/.test(pl.job || '')) want = { role: 'dready', time: 0.3 };      /* gunners, the men on them, the returner, the personal protector: ready */
+          if (pl.job === 'PR' && KK.fair && M2.point && !(state.ball && state.ball.state === 'carried')) { if (d.fc0 === undefined) d.fc0 = rt; if (rt - d.fc0 < 0.9) want = { role: 'point', time: 0.35 + (rt - d.fc0) * 0.4 }; } else if (pl.job === 'PR') d.fc0 = undefined;      /* the fair-catch wave: an arm up */
+          if (pl.job === 'HOLD' && (KK.type === 'fg' || KK.type === 'xp') && M2.dready && (KK.contact === null || state.t < KK.contact + L3D_KICK.UP)) want = { role: 'dready', time: 0.4 };
+          if (pre0 && M2.stance && (pl.job === 'LINE' || pl.job === 'SNAP' || pl.job === 'LS' || pl.job === 'RUSH' || pl.job === 'EDGE' || pl.job === 'EDGE2' || pl.job === 'HOLD' && KK.type !== 'fg' && KK.type !== 'xp' || pl.job === 'BLOCK')) want = { role: M2.stanceM && hashOf(String(pl.id) + 'h') % 2 ? 'stanceM' : 'stance', time: 2.15 };
+          if (pre0 && pl.job === 'WING' && M2.dready) want = { role: 'dready', time: 0.2 }; }
         if (live && pl.side === 'def' && (pl.pos === 'DB' || pl.pos === 'LB') && M2.plant && sp > 2.2 && pl.vx !== undefined) {      /* a defender planting and breaking on a cut */
           const h = Math.atan2(pl.vy, pl.vx); if (d.ph === undefined) d.ph = h;
           const turn = angDiff(h, d.ph); if (Math.abs(turn) > 1.1 && !(d.plant0 && rt - d.plant0 < 1.2)) { d.plant0 = rt; d.plantM = turn > 0; }
@@ -7101,6 +7282,12 @@ const V3D = (function () {
           if (live && ballAir && (ev.throwTo === pl.id || pl.act === 'catch') && (Math.hypot(state.ball.x - pl.x, state.ball.y - pl.y) < (deepB ? L3D_RUNCATCH.YD : 6) || (ev.throwFl && state.t - ev.throwT > ev.throwFl - (deepB ? L3D_RUNCATCH.T : 0.55))) && (!L3D_JUMPCATCH || hashOf(String(pl.id) + (ev.throwT || 0)) % 12)) d.reachK = 'ball';      /* both hands to the ball for its last half second, or its last 6 yd (about 1 in 12 keeps the clip's one-hand reach) */
           if (d.catch0 !== undefined && T0 - d.catch0 < 0.22 && pl.id === carrierId && d.reachK0 === 'ball') d.reachK = 'ball';      /* and on it as it arrives */
           if (L3D_QBCARRY.ON && !d.reachK && live && pl.pos === 'QB' && pl.side === 'off' && state.ball.state === 'held' && !state.run && (ev.throwT === null || ev.throwT === undefined) && pl.act !== 'pump' && pl.act !== 'throw' && !(state.qb && state.t < state.qb.pump) && (d.rsF !== undefined ? d.rsF : sp) < L3D_QBCARRY.MAX_SP) d.reachK = 'carry';      /* 1.25 (film study: the QB carried the ball low at his hip in one hand on every drop): both hands on it, high at the chest, until the throw starts or he runs */
+          if (live && L3D_PA.ON) { const A = state.pa, TK = state.trick;      /* L3D 1.57 (#488, #486): the play fake and the flea flicker, by hand reach */
+            if (A && A.at !== undefined && A.at !== null && A.by !== undefined) { const u = state.t - A.at;
+              if (pl.side === 'off' && pl.pos === 'QB' && u > -L3D_PA.QB_IN && u < L3D_PA.QB_OUT && state.ball.state === 'held') { d.reachK = 'fake'; d.reachOpp = A.by; d.fakeU = u; }      /* the QB holds the ball out into the back's belly, then pulls it back */
+              if (pl.id === A.by && u > -L3D_PA.RB_IN && u < L3D_PA.RB_OUT) d.reachK = 'pocket'; }      /* the back folds his arms over the ball that isn't there */
+            if (TK && TK.phase === 'pitch') { if (pl.id === TK.by && state.t - (TK.at || 0) < L3D_PA.TOSS_T) { const qbT = state.players.find(function (q) { return q.side === 'off' && q.pos === 'QB'; }); d.reachK = 'toss'; d.reachOpp = qbT && qbT.id; }      /* the back's two-hand toss back */
+              if (pl.side === 'off' && pl.pos === 'QB') d.reachK = 'ball'; } }      /* and the QB's hands go to it */
           d.rcDef = pl.side === 'def'; d.pid = pl.id;      /* 1.9: which hands go inside (see handReach 'chest') */
           if (blocking) { let ob = null, bd2 = 1.6; state.players.forEach(function (o) { if (o.side !== pl.side) { const dd = Math.hypot(o.x - pl.x, o.y - pl.y); if (dd < bd2 && Math.cos(Math.atan2(o.y - pl.y, o.x - pl.x) + d.yaw) > 0.3) { bd2 = dd; ob = o; } } }); if (ob && bodies[ob.id]) { d.reachK = 'chest'; d.reachOpp = ob.id; } }      /* hands on the chest of the man in front of him */
           if (d.stiff) { d.reachK = 'stiff'; d.reachOpp = d.stiff.at; }
@@ -7109,8 +7296,13 @@ const V3D = (function () {
               if (!ob) { let bd3 = 2.2; state.players.forEach(function (o) { if (o.side !== pl.side) { const dd = Math.hypot(o.x - pl.x, o.y - pl.y); if (dd < bd3) { bd3 = dd; ob = o; } } }); }
               if (ob && bodies[ob.id]) { d.reachK = c.move === 'power' ? 'punch' : hashOf(String(pl.id) + c.t) % 2 ? 'swim' : 'rip'; d.reachOpp = ob.id; d.ctrU = u; } } }
           if (d.reachK) d.reachK0 = d.reachK; }
+        { const G = state.grab;      /* L3D 1.56 (#483): ARCADE FUN: the receiver goes for it. A DIVE: the capture lunge toward the ball, timed to reach it as it arrives; a LEAP: the jumping catch clip */
+          if (G && G.id === pl.id && live) {
+            if (G.move === 'dive' && !d.grabDone && state.t >= G.at - L3D_FUN.DIVE_LEAD) { d.grabDone = G.t0; setDive(pl.id, { x: pl.x + Math.cos(G.dir) * L3D_FUN.DIVE_REACH, y: pl.y + Math.sin(G.dir) * L3D_FUN.DIVE_REACH }, false, 'lunge'); }
+            if (G.move === 'leap' && pl.act === 'catch' && d.catch0 === undefined) d.grabLeap = G.t0; }
+          if (!G || G.id !== pl.id) { d.grabDone = undefined; d.grabLeap = undefined; } }
         if (pl.act === 'catch') {
-          if (d.catch0 === undefined) { d.catch0 = T0; d.catchHi = L3D_JUMPCATCH && state.ball.height > 2.9 && ballAir; }      /* 1.9 (owner 14:46: "pass at helmet is good. just raise his hands to catch. not jump and reach up"): no jumping catch clip; his hands go up to the ball (handReach) with the hands-out layer. (catch0 was often set while the ball was still high in its arc, so most catches jumped) */      /* only a ball arriving above his head gets the jumping catch */
+          if (d.catch0 === undefined) { d.catch0 = T0; d.catchHi = (L3D_JUMPCATCH || d.grabLeap !== undefined) && (d.grabLeap !== undefined || state.ball.height > 2.9) && ballAir; }      /* 1.9 (owner 14:46: "pass at helmet is good. just raise his hands to catch. not jump and reach up"): no jumping catch clip; his hands go up to the ball (handReach) with the hands-out layer. (catch0 was often set while the ball was still high in its arc, so most catches jumped) */      /* only a ball arriving above his head gets the jumping catch */
           if (pl.side === 'off' && M2.catch && d.catchHi) want = { role: 'catch', time: M2.catch.catchT - 0.4 + (T0 - d.catch0) };
           else if (pl.side === 'off' && MOD.up) wantUp = { time: 0.62 };      /* hands out in front, still running */
           else if (pl.side === 'def' && M2.intercept) want = { role: 'intercept', time: M2.intercept.reach - 0.4 + (T0 - d.catch0) };
@@ -7146,7 +7338,10 @@ const V3D = (function () {
             want = e < 1.05 ? { role: 'down', time: 0.6 + e } : { role: 'upB', time: Math.min(up - 0.05, Math.max(0, UP0 - d.dnHold) + (e - 1.05) * 1.15) }; }
           else want = e < 0.7 + d.dnHold ? { role: 'down', time: Math.min(1.75, 0.6 + e) + (e > 1.15 ? Math.sin(e * 2.1) * 0.02 : 0) } : { role: 'getup', time: Math.min(M2.getup.dur - 0.05, 0.35 + (e - 0.7 - d.dnHold) * 0.9) };
           d.clipFallDn = true;
-        } else { d.dn0 = undefined; d.dnX = 0; d.clipFallDn = false; }
+          if (L3D_DOWNPIN.ON && want) { const lying = want.role === 'down' || want.role === 'fallF' || want.role === 'roll' || (want.role === 'upB' && want.time < L3D_DOWNPIN.UPB) || (want.role === 'upF' && want.time < L3D_DOWNPIN.UPF);      /* L3D 1.59: a tackled runner lying on the grass stays where he is drawn; the engine's after-whistle glide (coast, between) moved him along the grass at 3-4 yd/s (fallcheck.py, 2 of 16 plays) */
+            if (lying && !d.pin) { d.pin = d.lastDrawn && d.lastDrawn.st === state ? { x: d.lastDrawn.x, y: d.lastDrawn.y } : { x: pl.x, y: pl.y }; d.pinDn = true; d.pinOff = null; }
+            else if ((!lying || (pl.btw && pl.btw !== 'down' && want.role !== 'down' && want.role !== 'fallF')) && d.pin && d.pinDn && !d.pinOff) d.pinOff = { tl: realNow() }; }      /* L3D 1.60 (#500 part 4): once the engine has him walking and he is rising, he follows (the get-up already runs faster then) */      /* up again: he walks to where the engine has him (the lunge's catch-up) */
+        } else { d.dn0 = undefined; d.dnX = 0; d.clipFallDn = false; if (d.pinDn && d.pin && !d.pinOff) d.pinOff = { tl: realNow() }; }
         d.clipFall = !!(want && want.role === 'tackle');
         const fwdV = live ? pl.vx * Math.cos(-d.yaw) + pl.vy * Math.sin(-d.yaw) : 0;      /* 1.8: along the way he is drawn facing (his coverage facing can differ from the sim's) */
         const holdsIt = (live && pl.id === carrierId) || (!live && state.phase === 'dead' && ev.lastCarrier === pl.id && state.outcome !== 'INCOMPLETE' && state.outcome !== 'FUMBLE');
@@ -7182,7 +7377,7 @@ const V3D = (function () {
         if (d.jkFull && M2[d.jkFull.role]) want = d.jkFull;
         if (dbgPose && (!dbgPose.id || dbgPose.id === pl.id)) { if (dbgPose.ov) { d.ovRole = dbgPose.ov; d.ovT = dbgPose.time; } else want = { role: dbgPose.role, time: dbgPose.time }; }      /* test hook: V3D.pose({role, time, id}) shows one clip frame */
         modelStep(b, Math.max(live || d.dv || d.wOff ? d.rs : 0, Math.abs(d.yawR || 0) > 1.8 && !want ? 0.7 : 0), dt, back, want, wantUp, { fwd: fwdV, lat: lat, def: pl.side === 'def' && (pl.pos === 'DB' || pl.pos === 'LB'), tuck: tuck, qb: pl === qb, scr: pl === qb && live && state.ball.state === 'held' });
-        if (b.userData.pp) { syncPlayer(b); life(b, dt, hashOf(String(pl.id))); lean(b, dt); if (L3D_LOW.ON) crouch(b, dt, lowFor(pl, d, want, live, carrierId, blocking, state)); if (L3D_STRIDE.ON) legStraight(b, dt, !want && !blocking && !d.wrapR && !d.dv && !d.pin && !(d.fall > 0.1)); groundLock(b, dt); footLock(b, dt); armWrap(b, dt); if (!d.wrapR) handReach(b, dt); }      /* 0.8: the player model takes the pose; 1.4: never through the grass */
+        if (b.userData.pp) { syncPlayer(b); life(b, dt, hashOf(String(pl.id))); lean(b, dt); if (L3D_LOW.ON) crouch(b, dt, state.kick && pl.job === 'HOLD' && (state.kick.type === 'fg' || state.kick.type === 'xp') && (state.kick.contact === null || state.t < state.kick.contact + L3D_KICK.UP) ? L3D_KICK.HOLD_LOW : lowFor(pl, d, want, live, carrierId, blocking, state)); if (state.kick && (pl.job === 'KICK' || pl.job === 'P')) kickLeg(b, state); if (L3D_STRIDE.ON) legStraight(b, dt, !want && !blocking && !d.wrapR && !d.dv && !d.pin && !(d.fall > 0.1)); groundLock(b, dt); footLock(b, dt); armWrap(b, dt); if (!d.wrapR) handReach(b, dt); }      /* 0.8: the player model takes the pose; 1.4: never through the grass */
       }
       else { d.head.rotation.z = d.headYaw * 0.75; d.torso.rotation.z = (pl.pos === 'QB' ? d.headYaw * 0.3 : 0) + d.j.tw; }
       d.qbLook = pl.pos === 'QB' && pl.side === 'off' ? { x: lx, y: ly } : null;
@@ -7198,6 +7393,10 @@ const V3D = (function () {
   function updateMarks(state, opt, info) {
     const byId = info.byId, qb = info.qb;
     M.los.position.copy(V(state.los, FW / 2, 0.02));
+    { const K = state.kick, on = !!(K && (K.type === 'ko' || K.type === 'koret') && !K.out && state.ball);      /* 1.53 (#465): the kickoff tee under the ball until it is kicked */
+      if (on && !M.tee) { M.tee = new T.Mesh(new T.CylinderGeometry(0.03, 0.09, 0.16, 10), new T.MeshLambertMaterial({ color: 0xff7a1a })); M.tee.rotation.x = Math.PI / 2; scene.add(M.tee); }
+      if (M.tee) { M.tee.visible = on; if (on) M.tee.position.copy(V(state.ball.x, state.ball.y, 0.08)); } }
+    if (MID.mesh) MID.mesh.rotation.z = set.flip ? Math.PI : 0;      /* 1.49 (#431): FLIP turns the midfield picture round, never mirrors it */
     const lab = LAB(), fdX = opt.fdX !== undefined && opt.fdX !== null ? opt.fdX : (lab && lab.mode !== 'game' ? state.los + 10 : null);      /* the Training Room has no down and distance: it shows the line 10 yards on, TV style */
     const fd = fdX !== null && fdX < 109.5; M.fd.visible = fd; if (state.phase !== 'dead') fdNow = { st: state, x: fd ? fdX : null }; if (fd) M.fd.position.copy(V(fdX, FW / 2, 0.02));
     /* routes: dashed before the snap, fading during the play (1.42: which and how bright come from marks3d.js's ppRoutes, shared with the sprite view) */
@@ -7217,6 +7416,10 @@ const V3D = (function () {
       const bb = L3D_BALLRING && cid !== null && bodies[cid], hp = bb && bb.userData.pp && bb.userData.pp.bones && bb.userData.pp.bones.Hips;
       M.ballRing.visible = !!bb && !(B.state === 'held' && state.phase === 'pre');
       if (bb) { if (hp) { hp.getWorldPosition(brV); M.ballRing.position.set(brV.x, brV.y, 0.04); } else M.ballRing.position.set(bb.position.x, bb.position.y, 0.04); if (rb && cid === rb.id) M.runRing.visible = false; } }
+    { const H = state.hot, qbH = H && H.on ? state.players.find(function (q) { return q.side === 'off' && q.pos === 'QB'; }) : null, bq = qbH && bodies[qbH.id];      /* L3D 1.56 (#482): on fire: the ring under the QB, a slow glow (held still under Reduce Motion) */
+      M.hotRing.visible = !!bq && state.phase !== 'dead';
+      if (bq) { const hpq = bq.userData.pp && bq.userData.pp.bones && bq.userData.pp.bones.Hips; if (hpq) { hpq.getWorldPosition(brV); M.hotRing.position.set(brV.x, brV.y, 0.045); } else M.hotRing.position.set(bq.position.x, bq.position.y, 0.045);
+        const still = L3D_FUN.still(), k = still ? 1 : 1 + 0.06 * Math.sin(realNow() / 1000 * 4.2); M.hotRing.scale.setScalar(k); M.hotRing.material.opacity = still ? 0.8 : 0.62 + 0.25 * (0.5 + 0.5 * Math.sin(realNow() / 1000 * 4.2)); } }
     /* landing ring while the ball is in the air */
     const air = opt.ring && state.ball.state === 'air';
     M.landing.visible = !!air; if (air) { const pulse = 1 + 0.1 * Math.sin(state.t * 14); M.landing.position.copy(V(opt.ring.x, opt.ring.y, 0.04)); M.landing.scale.setScalar(opt.ring.r * pulse); }
@@ -7289,8 +7492,9 @@ const V3D = (function () {
         for (let i = 0; i < pts.length; i++) { pa.setXYZ(i, pts[i].x, pts[i].y, pts[i].z); const k = (i + 1) / pts.length; ca.setXYZ(i, k, k, k * 0.9); }
         pa.needsUpdate = true; ca.needsUpdate = true; M.trail.geometry.setDrawRange(0, pts.length); M.trail.visible = pts.length > 1; }
       if (B.state === 'air') { const dv = p.clone().sub(prev); if (dv.lengthSq() > 1e-6) { M.ball.quaternion.setFromUnitVectors(new T.Vector3(1, 0, 0), dv.normalize());
-          if (ev.wob) { const w = ev.wob * Math.sin(state.t * 11), w2 = ev.wob * 0.6 * Math.cos(state.t * 7); M.ball.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(0, w2, w))); }      /* 1.5: a hurried throw wobbles (nose swinging off line) instead of a tight spiral */
-        } M.ballSpin.rotation.x = state.t * (ev.wob ? 11 : 32); }
+          if (state.kick && state.kick.out && !/^punt/.test(state.kick.type)) M.ball.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(0, state.t * 12, 0)));      /* 1.50 (#441): a kick turns end over end */
+          else if (ev.wob && !ev.hotThrow) { const w = ev.wob * Math.sin(state.t * 11), w2 = ev.wob * 0.6 * Math.cos(state.t * 7); M.ball.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(0, w2, w))); }      /* 1.5: a hurried throw wobbles (nose swinging off line) instead of a tight spiral */
+        } M.ballSpin.rotation.x = state.kick && state.kick.out && !/^punt/.test(state.kick.type) ? 0 : state.t * (ev.hotThrow ? L3D_FUN.HOT_SPIN : ev.wob ? 11 : 32); }
       else if (snapK < 0) {
         const cid = keep ? ev.lastCarrier : (B.state === 'carried' ? B.carrier : null), cb = cid !== null && cid !== undefined && bodies[cid] && bodies[cid].userData;
         const fa = cb && cb.mroot && (cb.tuckW || 0) > 0.3 ? (cb.foreR || bone(cb.mroot, 'RightForeArm')) : null;
@@ -7492,8 +7696,9 @@ const V3D = (function () {
     if (fk !== fieldKey) { fieldKey = fk; paintField(tm.off, tm.def); crowd.userData.recolor(tm.off.lk.c, tm.def.lk.c); }
     readEvents(state);
     camUpdate(state, dtR);
-    ragStep(dtR);
-    const info = updatePlayers(state, opt, dtR);
+    const dtP = dtR * (state.slow > 0 && state.slow < 1 ? state.slow : 1);      /* L3D 1.56 (#482): in slow motion the bodies' own clocks (clips, falls, IK easing) slow with the play */
+    ragStep(dtP);
+    const info = updatePlayers(state, opt, dtP);
     updateMarks(state, opt, info);
     lastState = state;
     if (camTest) { camera.position.copy(V(camTest.x, camTest.y, camTest.z)); camera.up.set(0, 0, 1); camera.lookAt(V(camTest.lx, camTest.ly, camTest.lz)); camera.zoom = 1; camera.fov = 40; camera.updateProjectionMatrix(); }
@@ -7557,9 +7762,9 @@ const V3D = (function () {
   }
   function memory() { return R ? { geometries: R.info.memory.geometries, textures: R.info.memory.textures, programs: R.info.programs ? R.info.programs.length : 0, calls: R.info.render.calls } : null; }
   function jmpOff(j) { const k = Math.min(1, (realNow() - j.t0) / 350), e = 1 - k * k * (3 - 2 * k); return { x: j.x * e, y: j.y * e }; }      /* 1.6 (owner: "they should already be back on the line after a replay"): set when an instant replay closes; the next play's players start on their spots */
-  return { camOverride: function (fn) { camOv = fn; }, isPhone: function () { return PHONE; }, look: function () { return { quality: set.quality, shadows: set.shadows, flip: !!set.flip }; }, camPos: function () { return camera ? [+camera.position.x.toFixed(4), +camera.position.y.toFixed(4), +camera.position.z.toFixed(4), +camera.zoom.toFixed(4)] : null; }, source: function (fn) { SRC = fn; }, mount: mount, dispose: dispose, memory: memory, ready: function () { return !!MOD.ready && (!PP_KINDS.PLAYER.data || set.bodies !== 'PLAYER' || !!MOD.pp.PLAYER); }      /* 1.39: and the football player model, so the first play isn't drawn with stand-ins */, failed: function () { return failed; }, setView: function (v) { view = v === 'side' ? 'tv' : 'behind'; }, setFlip: function (on) { set.flip = !!on; }, tagsScr: function () { return tagScr.filter(Boolean).map(function (t) { return { i: t.i, id: t.id, x: t.x, y: t.y, r: t.r }; }); }, flipped: function () { return !!set.flip; }, project: function (x, y, z) { return scr(x, y, z || 0, hudW, hudH); }, clipFeet: function (role) { const c = MOD.foot[role]; if (!c) return null; const m = T.SkeletonUtils.clone(MOD.gltf.scene), mx = new T.AnimationMixer(m); mx.clipAction(c).play(); const L = bone(m, 'LeftToeBase'), Rb = bone(m, 'RightToeBase'), H = bone(m, 'Hips'), v = new T.Vector3(), out = [];
+  return { camOverride: function (fn) { camOv = fn; }, isPhone: function () { return PHONE; }, look: function () { return { quality: set.quality, shadows: set.shadows, flip: !!set.flip }; }, camPos: function () { return camera ? [+camera.position.x.toFixed(4), +camera.position.y.toFixed(4), +camera.position.z.toFixed(4), +camera.zoom.toFixed(4)] : null; }, camInfo: function () { if (!camera) return null; const f = new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); return { p: [camera.position.x, camera.position.y, camera.position.z], f: [f.x, f.y, f.z], fov: camera.fov / (camera.zoom || 1) }; }, source: function (fn) { SRC = fn; }, mount: mount, dispose: dispose, memory: memory, ready: function () { return !!MOD.ready && (!PP_KINDS.PLAYER.data || set.bodies !== 'PLAYER' || !!MOD.pp.PLAYER); }      /* 1.39: and the football player model, so the first play isn't drawn with stand-ins */, failed: function () { return failed; }, setView: function (v) { view = v === 'side' ? 'tv' : 'behind'; }, setFlip: function (on) { set.flip = !!on; }, tagsScr: function () { return tagScr.filter(Boolean).map(function (t) { return { i: t.i, id: t.id, x: t.x, y: t.y, r: t.r }; }); }, flipped: function () { return !!set.flip; }, project: function (x, y, z) { return scr(x, y, z || 0, hudW, hudH); }, clipFeet: function (role) { const c = MOD.foot[role]; if (!c) return null; const m = T.SkeletonUtils.clone(MOD.gltf.scene), mx = new T.AnimationMixer(m); mx.clipAction(c).play(); const L = bone(m, 'LeftToeBase'), Rb = bone(m, 'RightToeBase'), H = bone(m, 'Hips'), v = new T.Vector3(), out = [];
       for (let t = 0; t <= c.duration; t += 1 / 30) { mx.setTime(t); m.updateMatrixWorld(true); const l = L.getWorldPosition(new T.Vector3()), r = Rb.getWorldPosition(new T.Vector3()), h = H.getWorldPosition(new T.Vector3()); out.push([+t.toFixed(2), +l.x.toFixed(2), +l.y.toFixed(2), +l.z.toFixed(2), +r.x.toFixed(2), +r.y.toFixed(2), +r.z.toFixed(2), +h.x.toFixed(2), +h.y.toFixed(2), +h.z.toFixed(2)]); } return out; },
-    cut: function () { cutNow = true; },      /* 1.43: the next frame is a cut (B.hurry() in pack 19+) */
+    cut: function () { cutNow = true; }, midfield: function (o) { midfield(o); },      /* 1.43: the next frame is a cut (B.hurry() in pack 19+) */
     pose: function (o) { dbgPose = o; }, gest: function (o) { dbgGest = o; }, roles: function (ids) { const r = {}; (ids || Object.keys(bodies)).forEach(function (id) { const d = bodies[id] && bodies[id].userData; if (d) r[id] = { one: d.oneRole, w: +(d.oneW || 0).toFixed(2), tk: +(d.tuckW || 0).toFixed(2), rs: +(d.rs || 0).toFixed(1), wrap: d.wrapR || null, pin: !!d.pin, fall: d.fall || 0, rag: !!d.rag, z: +bodies[id].position.z.toFixed(2), hk: +(d.hitK || 0).toFixed(2), hoff: +(d.hitOff || 0).toFixed(2), brx: d.body ? +d.body.rotation.x.toFixed(2) : null, bry: d.body ? +d.body.rotation.y.toFixed(2) : null, jmp: d.jmp ? 1 : 0, ov: d.ovRole || null }; }); return r; }, yaws: function () { const r = {}; for (const id in bodies) { const d = bodies[id].userData; if (d && d.yaw !== undefined) r[id] = +d.yaw.toFixed(3); } return r; }, ctr: function (id, move) { ev.ctr = ev.ctr || {}; const st = LAB() && LAB().sim.state; ev.ctr[id] = { t: st ? st.t : 0, move: move || 'speed' }; }, sig: function () { const r = {}; for (const id in bodies) { const d = bodies[id].userData; if (d && d.gsW > 0.3 && d.gsLast) r[id] = d.gsLast.kind; } return r; }, noWalk: function () { noWalk = true; Object.keys(bodies).forEach(function (k) { const d = bodies[k].userData; if (d) { d.walk = null; d.wOff = null; } }); }, walking: walking, dbgWalk: dbgWalk, hurry: hurry, setEvents: function (o) { evSrc = o; }, camera: function () { return camera; }, geoCache: geoCache, camAt: function (o) { camOverride = o; }, perf: function () { return PERF_LOG.list.slice(); }, camTest: function (o) { camTest = o; }, flags: function () { return { cur: FLAGS.cur.slice(), prev: FLAGS.prev.slice() }; }, kp: function () {      /* 1.25 test hook (video measuring): per body the drawn joints in world yards, z up: head, L/R shoulder, elbow, wrist, hip, knee, ankle */
       const r = {}, v = new THREE.Vector3(), N = ['Head', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftFoot', 'RightFoot'];
       for (const id in bodies) { const bd = bodies[id], P = bd.userData && bd.userData.pp; if (!P || !bd.visible) continue; bd.updateMatrixWorld(true); const o = [];
@@ -7608,8 +7813,10 @@ const V3D = (function () {
   const clash = ppClash;      /* 1.42: in marks3d.js, shared with the sprite view */
   PP.viewClash = clash;
   PP.viewVersion = typeof L3D_VERSION !== 'undefined' ? L3D_VERSION : '?';
+  if (!PP.viewOptions) PP.viewOptions = function () { return ppCamOptions(); };      /* L3D 1.55 (#477): the view's rows for the game's SETTINGS list; PPNEW.options() can add them to its own */
   PP.view = function (canvas, overlay, opts) {
     opts = opts || {}; const teams = opts.teams || { off: TEAM_A, def: TEAM_B };
+    { const oo = opts.opts || opts, has = opts.camTune !== undefined || Object.keys(oo).some(function (k) { return /^cam[._]/.test(k); }); if (has) try { ppCamTune(opts.camTune !== undefined ? opts.camTune : ppCamFromOpts(oo)); } catch (e) {} }      /* L3D 1.55 (#475, #477): the camera style and dials from the game's saved options */
     const S = { camView: opts.cam === 'side' ? 'side' : opts.cam === 'classic' ? 'classic' : 'behind', debug: false, youPlay: 'OFFENSE', passStyle: 'TAGS', qbEyes: false, routes: true, touch: 'OFF' };
     const src = { mode: 'game', game: { teams: { me: teams.off, cpu: teams.def } }, sim: { state: null }, events: [], lastThrow: null, last: null, stage: 'play', settingsOpen: false, eyes0: null, settings: function () { return S; } };
     const octx = overlay && overlay.getContext ? overlay.getContext('2d') : document.createElement('canvas').getContext('2d');
@@ -7656,11 +7863,12 @@ const V3D = (function () {
         const now = performance.now(), cdt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0; lastT = now;
         src.enginePost = !!(btw && btwMap) || typeof PP.coast === 'function';      /* with coast the engine glides them (the view calls it, or the host keeps stepping) */
         if (btw && btwMap) applyBetween();      /* the engine moves them (#396) */
-        else if (opts.coast !== false && typeof PP.coast === 'function' && src.sim.state.phase === 'dead' && cdt > 0) try { PP.coast(src.sim.state, cdt); } catch (e) {}      /* 1.40 (#395, pack 15): after the whistle the men slow down instead of stopping dead; the game stops stepping at done(), so the view coasts the state it draws until the next show(). opts.coast false for a host that keeps stepping (the lab) */
+        else if (opts.coast !== false && typeof PP.coast === 'function' && src.sim.state.phase === 'dead' && !src.sim.state.__film && cdt > 0) try { PP.coast(src.sim.state, cdt); } catch (e) {}      /* 1.40 (#395, pack 15): after the whistle the men slow down instead of stopping dead; the game stops stepping at done(), so the view coasts the state it draws until the next show(). opts.coast false for a host that keeps stepping (the lab) */
         const st = src.sim.state, o = { why: false, qbEyes: false, eyes: marks.eyes !== undefined ? marks.eyes : null, showRoutes: marks.showRoutes !== false, glyphs: marks.glyphs || TAGS,
-          holding: marks.holding || null, aim: marks.aim || null, ring: marks.ring || null, pullFrom: marks.pullFrom || null, cssK: overlay && overlay.clientWidth ? overlay.width / overlay.clientWidth : 1, uniOff: uni.off, uniDef: uni.def, fdX: marks.fdX !== undefined ? marks.fdX : null };
+          holding: marks.holding || null, aim: marks.aim || null, ring: marks.ring || null, pullFrom: marks.pullFrom || null, kick: marks.kick || null, cssK: overlay && overlay.clientWidth ? overlay.width / overlay.clientWidth : 1, uniOff: uni.off, uniDef: uni.def, fdX: marks.fdX !== undefined ? marks.fdX : null };
         V3D.draw(octx, null, st, o);
       },
+      midfield: function (o) { V3D.midfield(o); },      /* 1.49 (#431): a picture at midfield (img, canvas, Blob or URL; {img, w, h} in yards, default CLASSIC's 17 x 23.8); null takes it away */
       camera: function (v) { S.camView = v === 'side' ? 'side' : v === 'classic' ? 'classic' : 'behind'; },      /* 1.42: 'classic' = the CLASSIC-style camera (#393) */
       tags: function () { return V3D.tagsScr(); },      /* 1.38b (#384, touch in the pack): the receiver tags as drawn last frame, [{ i (target 0-4), id, x, y, r }] in overlay pixels */
       tagAt: function (sx, sy, slop) { const L = V3D.tagsScr(); let best = -1, bd = 1e9; const s2 = slop === undefined ? 14 : slop;      /* the target whose tag a touch at (sx, sy) hits (r + slop px), or -1 */
@@ -7673,9 +7881,22 @@ const V3D = (function () {
       aimDir: function (sx, sy) { const c = src.drawCam; return c && c.aimDir ? c.aimDir(sx, sy) : { x: sx, y: sy }; },
       cam: function () { return src.drawCam || null; },      /* 1.39: this view's camera object { project, aimDir, W } (what the lab's drawCam gives), for a host that aims through it */
       memory: function () { return V3D.memory(); },
-      qa: function () { return V3D.qa(); },      /* 1.39: the motion report's per-body sample (checks only) */
+      qa: function () { return V3D.qa(); },
+      camTune: function (t) { return ppCamTune(t === undefined ? undefined : (t && typeof t === 'object' && Object.keys(t).some(function (k) { return /^cam[._]/.test(k); }) ? ppCamFromOpts(t) : t)); },      /* L3D 1.55 (#475): a preset name ('broadcast', 'arcade', 'tight', 'high', 'pixel', 'coach', 'today'), dials {height, distance, fov, stiff, lead, swing, snapZoom, easeOut, reduce}, the game's saved cam.* values, or null (today's); no argument reads it back */
+      cameraOptions: function () { return ppCamOptions(); },
+      cameraTryList: function (cam) { return ppCamTryList(cam || S.camView); },      /* L3D 1.58 (#475 step 5): the presets for TRY CAMERAS, for this camera */      /* L3D 1.55 (#477): the camera rows for SETTINGS > STADIUM */
+      cameraPresets: function () { return Object.keys(L3D_CAM_PRESETS).map(function (k) { const P = L3D_CAM_PRESETS[k]; return { id: k, label: P.label, help: P.help, cam: P.cam }; }); },
+      camInfo: function () { return V3D.camInfo ? V3D.camInfo() : null; },      /* 1.55 (#475): the camera as drawn (3D look's world), for checks */      /* 1.39: the motion report's per-body sample (checks only) */
       dispose: function () { if (gone) return; gone = true; mounted = false; V3D.dispose(); canvas.__ppGone = true; V3D.source(null); if (live === api) live = null; try { octx.clearRect(0, 0, octx.canvas.width, octx.canvas.height); } catch (e) {} }
     };
+    /* L3D 1.48 (#442): film playback on PPNEW.reel (film3d.js); the host's own show() waits while a film plays */
+    { let film = null, held = null; const hostShow = api.show, hostDraw = api.draw;
+      api.show = function (s, e, m) { if (film) { held = [s, e, m]; return; } hostShow(s, e, m); };
+      api.draw = function () { if (film) film.__tick(performance.now()); hostDraw(); };
+      api.playFilm = function (src, o) { o = o || {}; if (film) film.stop();
+        const f = ppFilmPlayer(PP, src, { show: function (s, e) { hostShow(s, e, o.marks || {}); }, cut: function () { V3D.cut(); }, done: function () { if (film === f || film === null) { film = null; if (held) { const h = held; held = null; hostShow(h[0], h[1], h[2]); } } } }, o);
+        if (!f.ok) return f; film = f; if (o.camera) api.camera(o.camera); return f; };
+      api.filming = function () { return !!film; }; }
     return api;
   };
 })();
