@@ -2,7 +2,7 @@
    1 the QUICK PLAY set-up offers CLASSIC / NEW on a computer (1180x820, a mouse) and, from v5.48, on a touch phone with 3D; CLASSIC is the default;
    2 NEW: KICK OFF loads the pack (its own cache), the game is G.eng 'new', the 3D field shows in the field's place before the snap and in the play;
    3 a whole NEW game by a bot (60 s quarters) reaches the final: no page error, quarter scores add up to the score, NEW plays were played (CLASSIC fallbacks counted),
-     the final screen says NEW, no highlights or replay in it;
+     the final screen says STADIUM, with HIGHLIGHTS and REPLAY LAST PLAY;
    4 leave mid-game, a CLASSIC game (no 3D, eng null), then NEW again (a fresh view);
    5 the pack blocked: KICK OFF with NEW says so in one line and PLAY CLASSIC starts a CLASSIC game.
    usage: node v545.js [page dir]   (default: the full page in ../; N3_ROOT=../rel for the release copy) */
@@ -45,7 +45,7 @@ const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]
  ok(g.new3d>(FULL?50:8)&&g.shown>(FULL?50:8),'NEW plays were played and drawn in 3D (live frames '+g.new3d+', 3D frames '+g.shown+', snaps '+g.snaps+')');
  ok(r.st.comp<=r.st.att,'box: '+r.st.comp+'/'+r.st.att+' passing, '+r.st.pyd+' yd, rushing '+r.st.ryd+' yd');
  console.log('     CLASSIC fallbacks: '+r.fb+' '+JSON.stringify(r.why)+', pack errors '+r.err+', defenses swapped '+r.nd);
- if(FULL){ok(/STADIUM/.test(r.lbl||''),'the final screen says NEW: '+(r.lbl||'').slice(0,40));ok(!r.hl&&!!r.rpl,'after a NEW game: REPLAY LAST PLAY (v5.70, #413), no highlights '+JSON.stringify([!!r.hl,!!r.rpl]))}
+ if(FULL){ok(/STADIUM/.test(r.lbl||''),'the final screen says NEW: '+(r.lbl||'').slice(0,40));ok(!!r.hl&&!!r.rpl,'after a STADIUM game: HIGHLIGHTS and REPLAY LAST PLAY (v5.78, #442) '+JSON.stringify([!!r.hl,!!r.rpl]))}
  if(!FULL)await p.evaluate(()=>__pp.xhLeave());
  /* 4: leave mid-game, CLASSIC, NEW again */
  r=await setup(p,'new');await kick(p);await p.evaluate(()=>__bot((G,o)=>o.snaps>=2,120000));
