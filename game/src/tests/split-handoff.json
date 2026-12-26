@@ -1,8 +1,8 @@
 {
- "note": "stadium-kickoffs, #474",
- "at": "2026-12-25T20:02:48.792Z",
+ "note": "stadium-tips #506 (penew.js), stadium-league-level #494 (pe.js)",
+ "at": "2026-12-26T05:06:44.504Z",
  "files": {
-  "penew.js": "23ce97ee0b46dd1434958b7a4316da2e069030803a98429102e4b5b311a4e590",
-  "pe.js": "7c21b720e08948b8cd8e60bdbcc03c8ca432528b9f7f324be8f06ce6140d7d5e"
+  "penew.js": "5e64a63c02f3b3ee718cfa35fe4452afb2a51fb2062cb32be16011ef9a9827fc",
+  "pe.js": "a1e26132acacc3eb53d783ec357a74d740106a561f7428d2ee526dea26a3a8cc"
  }
 }
