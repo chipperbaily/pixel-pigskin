@@ -49,9 +49,9 @@ const {chromium}=require('playwright'),fs=require('fs');let fails=0,n=0;const ok
    o.cards=cards.length;o.chipRows=cards.filter(x=>x.querySelectorAll('.ofst [data-ofs]').length>1).length;o.cyc=cards.filter(x=>x.querySelector('.ofcy [data-ofs]')).length;
    o.cut=cards.filter(x=>{const b=x.querySelector('.ofcy .btn');return b&&b.scrollWidth>b.clientWidth+1}).length;
    const op=e.querySelector('details.pcopt');o.opt=!!op&&!op.open&&!!op.querySelector('[data-a="rand"]')&&!!op.querySelector('[data-a="flip"]');
-   pp.dcAsk(null);await W(400);const gr=document.querySelector('#dcs .dcg');o.cols=gr?getComputedStyle(gr).gridTemplateColumns.split(' ').length:0;return o});
+   pp.dcAsk(null);await W(400);const gr=document.querySelector('#dcs .dngrid');o.cols=gr?getComputedStyle(gr).gridTemplateColumns.split(' ').length:document.querySelector('#dcs .dnr').querySelectorAll('.dnx').length;return o});
   ok(r.cards>=3&&r.chipRows===0&&r.cyc>=1&&r.cut===0,t+'8: BASIC: no chip rows, one Formation button per card with more than one formation, nothing cut ('+JSON.stringify(r)+')');
   ok(r.opt,t+'8: RANDOM and FLIP are under a closed OPTIONS');
-  ok(r.cols===(vp.width>1000?4:3),t+'8: the defense pick is '+r.cols+' across');
+  ok(r.cols===(vp.width>1000?3:2),t+'8: the defense pick is '+r.cols+' across');
   await c.close()}
  await b.close();console.log(fails?fails+' of '+n+' FAILED':'ALL '+n+' OK');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL v465: '+e.message);process.exit(1)});

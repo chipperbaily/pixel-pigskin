@@ -31,6 +31,7 @@
    The game's own opponent drive (simOpp + odApply + odCut) rolls the RESULT first and writes plays to fit it. This file does it the other way round: it draws the PLAYS
    (run or pass, yards, sacks, incompletions, turnovers, the kick decision on 4th down, the clock) and the result EMERGES. Named players are not credited.
    Interface (design note, section 3):
+     1.7: ctx.snap(state) = a call for each down, ctx.tick(dt, state) = a timeout; without them nothing changes, draw for draw.
      simDrive(ctx, rng) -> { plays, result, kind, sub, pts, endSpot, endClock, nextSpot, next, time, stop, cut, stats }
      simGame(A, B, ctx, rng) -> { drives, score:[pa,pb], ot, stats }
    ctx (every number in yards and game seconds):
@@ -58,7 +59,7 @@
    Result members added in 1.3: on a touchdown `try` ('xp' or 'two') and `tryGood` (true when the try scored); pts is 6 + the try's points (7, 6, 8). */
 const LGD=(function(){
 'use strict';
-const VERSION='lg-drive 1.6 (regular-season overtime)';
+const VERSION='lg-drive 1.7 (a call for each down)';
 
 /* ===================== PARAMETERS: every number the simulator uses is here ===================== */
 const P={
@@ -204,6 +205,21 @@ function callFactors(call,lateTrail){
  if(DC_TILT_V2){const s=DC_T[call.id];if(s)return s[call.style]||s.PASS}
  if(call.id==='c4'&&call.style==='RUN')return DC_C4RUN;
  const t=DC_F[fam];return t?(t[call.style]||t.PASS):null}
+/* ROUND 7 (1.7, #578): A CALL FOR EACH DOWN. What a defense does to ONE play, by scheme id, else by family. SET by hand and balanced by simulation (tests/v593dd.js): the same zone or man call on every down
+   gives about as many points as no call; the same pressure, bear or prevent call on every down gives more. Not used unless ctx.snap is given: today's table (DC_T) is made for a whole drive and is wrong for a single down.
+   run = the yards of a run that gains x this; stuff = the chance a run is stopped for -1 to 1; sack, inc = added to those chances; int = the interception chance x this;
+   deep = the weight of the 18-40 yard completions x this (a third of it goes to the 9-17 yard ones). lean = what the offense adds to its pass chance after three calls of the same family in a row. */
+const DN_F={Z:{run:1.16,stuff:0,sack:0,int:1.1,inc:0,deep:.45},M:{run:1.02,stuff:0,sack:0,int:1,inc:.03,deep:1.15},P:{run:1.1,stuff:.06,sack:.03,int:1.2,inc:0,deep:2.1},B:{run:.85,stuff:.26,sack:-.01,int:.85,inc:-.07,deep:1.35},V:{run:1.32,stuff:0,sack:-.02,int:.9,inc:-.04,deep:.04}};
+const DN_T={
+ c2:{run:1.15,deep:.55,inc:.004},c3:{run:1.1,deep:.58,int:1.05},t2:{run:1.2,deep:.45,inc:.012},c4:{run:1.27,deep:.32},c6:{run:1.22,deep:.36},under:{run:1.07,deep:.76},drop8:{run:1.28,deep:.3,inc:.045,sack:-.03},
+ c2m:{run:1.12,deep:.72,inc:.022},'2mrat':{run:1.14,deep:.78,inc:.03,sack:-.005},
+ c0:{stuff:.09,sack:.05,int:1.3,deep:2.9},b1:{stuff:.05,sack:.025,deep:1.75},fz:{stuff:.05,sack:.028,int:1.35,deep:1.95},six:{stuff:.08,sack:.04,deep:2.35},sb:{stuff:.06,sack:.032,deep:2.05},
+ creep:{run:1.08,stuff:.03,sack:.012,int:1.2,deep:1.75},gl62:{run:.78,stuff:.33,inc:-.1,deep:1.7}};
+const DN_LEAN={Z:-.12,M:0,P:.08,B:.18,V:-.2};
+function downEffect(id,fam){const f=fam||DC_FAM[id],b=DN_F[f];return b?Object.assign({},b,DN_T[id]||null):null}
+/* the families called so far in this drive -> the lean of the next play */
+function downLean(fams){const n=fams.length;return n>=3&&fams[n-1]===fams[n-2]&&fams[n-1]===fams[n-3]?DN_LEAN[fams[n-1]]||0:0}
+const dnMix=(w,k)=>{const a=w[0][0],b=w[1][0]*(1+(k-1)*.35),c=w[2][0]*k,q=a+b+c;return[[a/q,w[0][1],w[0][2]],[b/q,w[1][1],w[1][2]],[c/q,w[2][1],w[2][2]]]};
 const pickMix=(mix,rng)=>{let r=rng(),i=0;for(;i<mix.length-1;i++){if(r<mix[i][0])break;r-=mix[i][0]}const b=mix[i];return b[1]+Math.floor(rng()*(b[2]-b[1]+1))};
 
 /* ===================== one drive ===================== */
@@ -297,19 +313,25 @@ function simDrive(ctx,rng){
   let pp=passOff+(down>=3&&tg>=7?P.pass3rdLong:0)+(tg<=2?P.passShortYd:0);if(dr)pp+=P.drPass*lam;if(mk)pp-=P.milkPass;pp=clamp(pp,P.passMin,P.passMax);
   const mS=Math.pow(Math.max(0,1-P.toFarK*Math.max(0,start-P.toFarS)),P.toFarP)*(1+P.toLoK*Math.max(0,25-start)/25),mY=mS*(P.toDeep>0?Math.exp(-P.toDeep*Math.max(0,spot-start)/30):1)*rampM(np),pint_=(dr?pintD:pint)*mY,pfum_=pfum*mY,sk=dr?sackD:sack,ic=dr?incD:inc,mixX=dr?dMixD:dMix,dYX=dr?dYmD:dYm,tm=dr?tmD:mk?P.milkT:1;
   if(dr)nDrill++;else if(mk)nMilk++;
+  let E=null;
+  if(ctx.snap){ /* 1.7: the defense is called for this down. ctx.snap(state) gives {id, family, lean} (or an effect of its own), null = no call, or 'stop' = no call made yet: the drive stops here and says where it stands. The same seed and the same calls always give the same drive, so the next try goes on from here. */
+   const c=ctx.snap({down,tg,spot,t,n:np,plays:plays||[]});
+   if(c==='stop')return{stopped:true,plays:plays||[],at:{down,tg,spot:Math.round(spot),t,n:np,clock:clockGame-t}};
+   if(c){E=c.run!=null?c:downEffect(c.id,c.family);if(E&&c.lean)pp=clamp(pp+c.lean,P.passMin,P.passMax)}}
   const isPass=rng()<pp,dn=down,tg0=tg,sp0=spot;let y=0,res,ty=isPass?'pass':'run',dt,turn=0;
   if(isPass){
-   const r=rng();
-   if(r<sk){y=-(3+Math.floor(rng()*7));res='sack';dt=secs(P.tSack,tm);if(rng()<pfum_){turn=2}}
-   else if(r<sk+pint_){res='int';dt=secs(P.tInt,tm);turn=1;y=P.intDepth[0]+Math.floor(rng()*(P.intDepth[1]-P.intDepth[0]+1))}
-   else if(r<sk+pint_+ic){res='inc';dt=secs(P.tInc,tm)}
-   else{y=Math.max(1,Math.round(pickMix(mixX,rng)*ys*P.passYs*dYX));res='comp';dt=secs(P.tComp,tm);if(y<100-spot&&rng()<pfum_)turn=2}
+   const r=rng(),sk1=E?clamp(sk+E.sack,.01,.3):sk,pi1=E?pint_*E.int:pint_,ic1=E?clamp(ic+E.inc,.05,.7):ic;
+   if(r<sk1){y=-(3+Math.floor(rng()*7));res='sack';dt=secs(P.tSack,tm);if(rng()<pfum_){turn=2}}
+   else if(r<sk1+pi1){res='int';dt=secs(P.tInt,tm);turn=1;y=P.intDepth[0]+Math.floor(rng()*(P.intDepth[1]-P.intDepth[0]+1))}
+   else if(r<sk1+pi1+ic1){res='inc';dt=secs(P.tInc,tm)}
+   else{y=Math.max(1,Math.round(pickMix(E?dnMix(mixX,E.deep):mixX,rng)*ys*P.passYs*dYX));res='comp';dt=secs(P.tComp,tm);if(y<100-spot&&rng()<pfum_)turn=2}
   }else{
-   y=pickMix(P.runMix,rng);if(y>0)y=Math.round(y*ys*P.runYs);res='run';dt=secs(P.tRun,tm);if(rng()<pfum_)turn=2}
+   y=pickMix(P.runMix,rng);if(y>0)y=Math.round(y*ys*P.runYs*(E?E.run:1));if(E&&E.stuff&&rng()<E.stuff)y=Math.min(y,Math.floor(rng()*3)-1);res='run';dt=secs(P.tRun,tm);if(rng()<pfum_)turn=2}
   if(!turn&&res!=='sack'&&y<tg&&(tg<=P.cvTg||(P.cvF>0&&np===2&&down===3))){let cv=(down===3?P.cv3:down===4?P.cv4:0)*cvM;if(P.cvF>0&&np===2&&down===3)cv=1-(1-cv)*(1-P.cvF);if(cv>0&&rng()<cv){y=tg;if(res==='inc')res='comp'}}
   if(P.stallS>0&&!turn&&np===5&&down===3&&y>=tg&&y<100-spot&&rng()<P.stallS){y=Math.max(0,tg-1)}
   if(dr&&!turn&&res==='comp'&&rng()<P.drSide*lam)dt=secs(P.drSideT); /* a sideline catch stops the clock */
   if(spot+y<1)y=1-spot;
+  if(ctx.tick&&!turn&&res!=='inc'&&spot+y<100)dt=ctx.tick(dt,{t,n:np,res}); /* 1.7: a timeout right after this play gives some of its time back */
   t+=dt;np++;
   if(turn){ /* an interception or a lost fumble: the ball changes hands where the play ended (an interception: downfield) */
    rec(dn,tg0,sp0,ty,turn===1?'int':'fum',turn===1?0:Math.max(0,y),dt,0,0);
@@ -361,5 +383,5 @@ function simGame(A,B,ctx,rng){
   if(score[0]===score[1]){if(rng()<.5)score[0]+=3;else score[1]+=3}}
  return{drives:drives||[],score:[score[0],score[1]],ot,stats:{A:st[0],B:st[1],first}}}
 
-return{version:VERSION,P,fitted:P_FITTED,simDrive,simGame,styleFor,dcHash,dcTend,neutralStyle:NEUTRAL,callFactors,tiltV2:on=>{DC_TILT_V2=!!on},tiltTable:()=>DC_T,styleDefault,styleNormalize}})();
+return{version:VERSION,P,fitted:P_FITTED,simDrive,simGame,styleFor,dcHash,dcTend,neutralStyle:NEUTRAL,callFactors,downEffect,downLean,downTable:()=>({F:DN_F,T:DN_T}),tiltV2:on=>{DC_TILT_V2=!!on},tiltTable:()=>DC_T,styleDefault,styleNormalize}})();
 if(typeof module!=='undefined'&&module.exports)module.exports=LGD;   /* Node, the league tool and HQ load this same text; inside the game's IIFE `module` does not exist and this line does nothing */

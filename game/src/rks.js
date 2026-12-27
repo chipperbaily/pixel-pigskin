@@ -15,7 +15,7 @@ function rksAdd(me,op,ff){const s=rkLoad(),c=rksGet(),win=!ff&&me>op;c.g++;win?c
  else{const b=rksBox(me,op);for(const k of['pf','pa','cp','at','py','pt','in','sk','ra','ry','rt','oy','tk'])c[k]+=b[k];c.bp=Math.max(c.bp,b.pf);c.lp=Math.max(c.lp,b.lp);c.lr=Math.max(c.lr,b.lr);
   s.sl=[Object.assign({w:win?1:0},b)].concat(Array.isArray(s.sl)?s.sl:[]).slice(0,10)}
  s.cs=c;rkSave();try{lsDel(RKS_L)}catch(e){/*fine: storage*/}rksCloudSoon()}
-{const a0=rkApply;rkApply=function(me,op,how){const a=a0.apply(this,arguments);try{rksAdd(me,op,how==='ff'||!(G&&G.rk&&G.st))}catch(e){quiet('rks:rkApply',e)}return a}}
+onRankedResult('stats',{after({me,op,how}){try{rksAdd(me,op,how==='ff'||!(G&&G.rk&&G.st))}catch(e){quiet('rks:rkApply',e)}}});
 /* the longest pass and run of the game going on (kept beside the saved game, so RESUME keeps them) */
 {const p0=applyPlay;applyPlay=function(r){const g=G,k=g&&g.rk&&!g.pat&&g.st,p=k?g.st.pyd:0,q=k?g.st.ryd:0,out=p0.apply(this,arguments);
  try{if(k){const L=rksLong(),a=Math.round(g.st.pyd-p),b=Math.round(g.st.ryd-q);if(a>L.lp||b>L.lr)lsSet(RKS_L,JSON.stringify({lp:Math.max(a,L.lp),lr:Math.max(b,L.lr)}))}}catch(e){quiet('rks:applyPlay',e)}return out}}
@@ -26,9 +26,9 @@ function rksRead(t){if(typeof t!=='string'||!/^\d{1,6}(,-?\d{1,8}){20}$/.test(t)
 function rksCloudSoon(){clearTimeout(RKS.ct);RKS.ct=setTimeout(()=>{rksCloud().catch(()=>{RKS.no=1})},3500)}
 async function rksCloud(){if(RKS.no||!(typeof acEmail==='function'&&acEmail())||!FD.me)return;const rs=rksCloudOf();if(!rs||FD.me.rs===rs)return;
  const c=await fdConn();await c.ad.update('profiles/'+c.uid,{rs,t:Date.now()});FD.me.rs=rs}
-{const s0=fdSync;fdSync=async function(c){const p=await s0.apply(this,arguments);try{if(p){const s=rkLoad(),q=rksRead(p.rs);
+onFdSync('stats',{after({p}){try{if(p){const s=rkLoad(),q=rksRead(p.rs);
   if(q&&q.g>rksGet().g){s.cs=q;rkSave()}   /* a new phone takes the career from the account; the last 10 games stay on the phone that played them */
-  else if(s.cs)rksCloudSoon()}}catch(e){quiet('rks:fdSync',e)}return p}}
+  else if(s.cs)rksCloudSoon()}}catch(e){quiet('rks:fdSync',e)}}});
 /* ----- what is shown ----- */
 const rksPct=(a,b)=>b>0?glF(a/b*100,1)+'%':'—',rksPer=(a,b,d)=>b>0?glF(a/b,d==null?1:d):'—';
 function rksBar(){const c=rksGet(),n=c.g-c.ff;return`<button type="button" class="rksb" data-rks="open" aria-haspopup="dialog"><b>STATS</b>${n>0?`<span>${[rksPct(c.cp,c.at),c.pt+' pass TD',c.in+' INT',rksPer(c.pf,n)+' pts a game'].map(x=>`<em>${x}</em>`).join(' ')}</span>`:'<span>They start with your next game.</span>'}<i aria-hidden="true">›</i></button>`}

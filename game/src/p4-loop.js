@@ -97,7 +97,7 @@ cv.addEventListener('pointerdown',e=>{
  else if(p.phase==='run'){ctrl.ptr=true;ctrl.swp=1;ctrl.anchor=q.y;ctrl.sv=0;try{cv.setPointerCapture(e.pointerId)}catch(_){/*fine: pointer gone*/}}});
 cv.addEventListener('pointermove',e=>{if(DS.on){dsMove(e);return}if(G&&G.dfo){dfoPtr(e,1);return}if(ctrl.aim&&ctrl.aim.id!=null&&e.pointerId!==ctrl.aim.id)return;const q=pt(e);
  if(ctrl.kaim){let dx=q.x-ctrl.kaim.px,dy=q.y-ctrl.kaim.py;const F=kickFull();dx=clamp(dx,-F*100/140,F*100/140);dy=clamp(dy,0,F);ctrl.kaim.cx=ctrl.kaim.px+dx;ctrl.kaim.cy=ctrl.kaim.py+dy}
- else if(ctrl.aim){let dx=q.x-ctrl.aim.px,dy=q.y-ctrl.aim.py;const L=Math.hypot(dx,dy);if(L>140){dx*=140/L;dy*=140/L}ctrl.aim.cx=ctrl.aim.px+dx;ctrl.aim.cy=ctrl.aim.py+dy}
+ else if(ctrl.aim){let dx=q.x-ctrl.aim.px,dy=q.y-ctrl.aim.py;const L=Math.hypot(dx,dy),M=pullMax();if(L>M){dx*=M/L;dy*=M/L}ctrl.aim.cx=ctrl.aim.px+dx;ctrl.aim.cy=ctrl.aim.py+dy}
  else if(ctrl.down&&G&&G.mode==='live'&&G.play&&G.play.phase==='run'){
   if(!ctrl.ptr){ctrl.ptr=true;ctrl.swp=1;ctrl.anchor=q.y;ctrl.sv=0}
   /* swipe steering: how far the finger is above/below its anchor sets up/down speed; the anchor trails the finger so reversing is instant */
@@ -112,14 +112,14 @@ addEventListener('pointerup',rel);addEventListener('pointercancel',()=>{if(G&&G.
 addEventListener('keydown',e=>{
  KEYUSED=true; /* v2.46 */
  if(DS.on){dsKey(e);return}
- if(DC.on){if(e.key==='Escape'){e.preventDefault();dcEsc()}return}
+ if(DC.on&&UI.scr==='dcs'){if(e.key==='Escape'){e.preventDefault();pzOpen()}return}   /* v5.92 (#575): Escape opens MENU here too (it used to call AUTO) */
  if(GL.on){if(e.key==='Escape'){e.preventDefault();glEsc()}return}
  if(HP.on){if(e.key==='Escape'){e.preventDefault();hpClose()}return}
  if(XP.on){if(e.key==='Escape'){e.preventDefault();xpEsc()}return}
  if(PC.on){if(e.key==='Escape')closeCalls();return}
  if(GPZ.on){if(e.key==='Escape'){e.preventDefault();pzEsc()}return}
  if(GPL.on){if(e.key==='Escape'){e.preventDefault();gpClose()}return}
- if(e.key==='Escape'){e.preventDefault();pzOpen();return}
+ if(e.key==='Escape'){e.preventDefault();if(PNAV.menu()){PNAV.back();return}pzOpen();return}
  if(G&&G.dfo)return; /* v2.58: no offense keys in DEFENSE ONLY */ /* v2.06: Escape opens the PAUSE sheet (v1.81: it used to open LEAVE THIS GAME? at a pre-snap) */
  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return; /* v2.04: typing in a text field is never a game key (S and W were swallowed in team and league names; M and B flipped sound and bullet mode) */
  const k=e.key.toLowerCase();

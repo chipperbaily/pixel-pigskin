@@ -143,7 +143,7 @@ function bqRender(lo){bqSetup();bqCam();BQ.draws++;const c=lo;c.save();c.setTran
 /* ---- touch: canvas units -> the side view's coordinates the old hit-tests use ---- */
 /* v5.08 (#227): the pull down from the QB is the side view's pull, one to one near the QB, then eased up so a pull to 24 px above the bottom edge reaches the longest
    throw (maxThrow, as aimLanding turns the side pull into yards: 3.4 px per px, PPY px a yard; the side pull itself stops at 140, as in p4-loop.js). The room is measured from where the finger went down, on this screen. */
-function bqPull(d){try{if(d<=0)return d;const room=Math.max(30,BQ.ch-24/cssK()-BQ.a0.y),need=Math.min(140,maxThrow()*PPY/3.4*1.03);if(need<=room)return d;
+function bqPull(d){try{if(d<=0)return d;const room=Math.max(30,BQ.ch-24/cssK()-BQ.a0.y),need=Math.min(140,maxThrow()*PPY/3.4*1.03)/pullF();if(need<=room)return d;
  const t=Math.min(d/room,1);return d+(need-room)*t*t+(d>room?(d-room)*need/room:0)}catch(e){return d}}
 function bqMap(x,y){try{bqSetup();
  const a=ctrl.aim,p=G.play;

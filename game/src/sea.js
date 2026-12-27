@@ -76,10 +76,10 @@ function seaRoll(st){const i=seaIx();if(i<0)return;const rs=seaRs(),old=Number.i
  rkSave();seaCloudSoon()}
 {const l0=rkLoad;rkLoad=function(){const st=l0.apply(this,arguments);if(!SEAD.in){SEAD.in=1;try{seaRoll(st)}catch(e){quiet('sea:rkLoad',e)}SEAD.in=0}return st}}
 /* a finished game: the best rank of the season (a forfeit is not a finished game) */
-{const a0=rkApply;rkApply=function(me,op,how){const h=SEAD.in;SEAD.in=1;let a;try{a=a0.apply(this,arguments);
-   try{const st=rkLoad(),i=Number.isInteger(st.sn)?st.sn:seaIx();if(i>=0&&how!=='ff'){const b=st.sb=st.sb&&typeof st.sb==='object'?st.sb:{},k=rkRankIx(a.r1);if(!(b[i]>=k))b[i]=k;if(!Number.isInteger(st.sn)){st.sn=i;st.srs=seaRs()}rkSave();seaCloudSoon()}}catch(e){quiet('sea:rkApply',e)}}
-  finally{SEAD.in=h}return a}}
-{const g0=startGame;startGame=function(){const rk=RKD.arm;if(rk){const st=rkLoad();if(seaIx()>=0)rk.sn=Number.isInteger(st.sn)?st.sn:seaIx()}return g0.apply(this,arguments)}}   /* the emblem stays the one the game started with, also after RESUME */
+onRankedResult('season',{before(c){c.seaIn=SEAD.in;SEAD.in=1},after({a,how}){
+   try{const st=rkLoad(),i=Number.isInteger(st.sn)?st.sn:seaIx();if(i>=0&&how!=='ff'){const b=st.sb=st.sb&&typeof st.sb==='object'?st.sb:{},k=rkRankIx(a.r1);if(!(b[i]>=k))b[i]=k;if(!Number.isInteger(st.sn)){st.sn=i;st.srs=seaRs()}rkSave();seaCloudSoon()}}catch(e){quiet('sea:rkApply',e)}},
+  done(c){if('seaIn' in c)SEAD.in=c.seaIn}});
+onGameStart('season',{before(){const rk=RKD.arm;if(rk){const st=rkLoad();if(seaIx()>=0)rk.sn=Number.isInteger(st.sn)?st.sn:seaIx()}}});   /* the emblem stays the one the game started with, also after RESUME */
 /* ----- the cloud: se on the profile, and other people's ratings ----- */
 function seaTxt$(st){if(!Number.isInteger(st.sn)||(st.srs||1)!==seaRs())return null;const b=st.sb||{},o=50*(seaRs()-1)+1;return(st.sn+o)+';'+Object.keys(b).map(Number).filter(n=>n>=0&&n<50&&b[n]>=0&&b[n]<=9).sort((x,y)=>x-y).map(n=>(n+o)+':'+b[n]).join(',')}
 /* {rs, sn, sb}: the bests of its own restart only */
@@ -90,7 +90,7 @@ const seaOf=p=>{const q=seaRead(p&&p.se),rs=seaRs();if(q&&q.rs>rs)return Infinit
 function seaR$(p){const i=seaIx();return p&&p.g&&i>0&&seaOf(p)<i?seaCut(p.r):p?p.r:0}
 function seaCloudSoon(){clearTimeout(SEAD.ct);SEAD.ct=setTimeout(()=>{seaCloud().catch(()=>{SEAD.no=1})},2500)}
 async function seaCloud(){if(SEAD.no||!(typeof acEmail==='function'&&acEmail())||!FD.me)return;const se=seaTxt(rkLoad());if(!se||FD.me.se===se)return;const c=await fdConn();await c.ad.update('profiles/'+c.uid,{se,t:Date.now()});FD.me.se=se}   /* the rules without se refuse it: tried once a session, nothing else is touched */
-{const s0=fdSync;fdSync=async function(c){const p=await s0.apply(this,arguments);try{const q=p&&seaRead(p.se);if(q&&q.rs===seaRs()){const st=rkLoad(),b=st.sb=st.sb||{};let ch=false;for(const n in q.sb)if(!(b[n]>=q.sb[n])){b[n]=q.sb[n];ch=true}if(ch)rkSave()}if(p&&seaIx()>=0)seaCloudSoon()}catch(e){quiet('sea:fdSync',e)}return p}}
+onFdSync('season',{after({p}){try{const q=p&&seaRead(p.se);if(q&&q.rs===seaRs()){const st=rkLoad(),b=st.sb=st.sb||{};let ch=false;for(const n in q.sb)if(!(b[n]>=q.sb[n])){b[n]=q.sb[n];ch=true}if(ch)rkSave()}if(p&&seaIx()>=0)seaCloudSoon()}catch(e){quiet('sea:fdSync',e)}}});
 /* ----- RANKED: the season's name under the rank. v5.80 (#495, owner: "use the ranked emblems for the ranked home page, not the season ones"): the big picture is the RANK badge again; the season's emblem is on the title card, at midfield, on the new-season card and in MY RANKED TEAM > FIELD ----- */
 {const h0=rkHtml;rkHtml=function(){let s=h0.apply(this,arguments);try{const st=rkLoad(),i=seaIx();if(i<0||st.r==null)return s;const n=Number.isInteger(st.sn)?st.sn:i;   /* a game left from the old season: its season until it is settled */
   seaHas(n);   /* its art comes in now, for the title card */

@@ -50,10 +50,10 @@ const GAPS={};
   /* 1. HOME > QUICK PLAY: the set-up */
   ok(await tapEl('[data-tt="qp"]'),T+'HOME: tapped QUICK PLAY');await sleep(600);
   const ko=await at('[data-xh="go"]'),mo=await at('[data-xh="more"]');
-  ok(ko&&mo&&Math.abs(mo.y-ko.y)<30&&!(await p.evaluate(()=>!!document.querySelector('.n3ch'))),T+'the set-up has KICK OFF and MORE in one bar, no engine buttons (v5.73: SETTINGS > ENGINE)');
+  ok(ko&&mo&&Math.abs(mo.y-ko.y)<70&&!(await p.evaluate(()=>!!document.querySelector('.n3ch'))),T+'the set-up has KICK OFF and CHANGE side by side with the engine pictures (v5.93, #592)');
   const sw=await p.evaluate(()=>{const o=[];for(const e of document.querySelectorAll('#menu,#menu *,#xex,#xex *,#mbody')){if(e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflowX!=='hidden'&&getComputedStyle(e).overflowX!=='clip'&&e.clientWidth>0&&!/^(SELECT|OPTION|CANVAS)$/.test(e.tagName))o.push(e.id||e.className||e.tagName)}return{o:o.slice(0,4),doc:document.documentElement.scrollWidth-innerWidth}});
   ok(!sw.o.length&&sw.doc<=0,T+'nothing on the set-up scrolls sideways '+JSON.stringify(sw));
-  await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(300);await tapEl('[data-xh="more"]');await sleep(300);
+  await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(300);
   /* v5.83 (#513): THROWS is in SETTINGS > STADIUM only (v581, v578p) */
   await tapEl('[data-xh="go"]');
   /* 2. the pack loads; the card says how to snap; GOT IT */

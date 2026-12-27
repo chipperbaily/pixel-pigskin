@@ -32,7 +32,16 @@ function rkWin(r,m){const A=RK_WIN;let a=A[0],b=A[0];if(r>=A[A.length-1][0])a=b=
 function rkDelta(r,me,op){const m=clamp(me-op,-20,20);if(m>0)return rkWin(r,m);const s=.4-.4*Math.abs(m)/20;return Math.round(rkK(r,false)*(s-.5))}
 const rkPlace=(me,op)=>Math.max(100,200+5*clamp(me-op,-20,20));
 /* the result of one game (or a forfeit): the new rating, history, and what the post screen says */
-function rkApply(me,op,how){const st=rkLoad(),r0=st.r,pl=r0==null,r1=pl?rkPlace(me,op):Math.max(100,r0+rkDelta(r0,me,op)),lv=pl?2:rkLevel(r0);
+/* what other files do with it: the ONE list, see partList in p2.js. c = {me, op, how} and, after, a = what is returned */
+const RKRES=partList(['board',   /* wl.js   before: games played before this one */
+ 'season',   /* sea.js   the season's best rank; no season change in the middle */
+ 'stats',    /* rks.js   the career numbers */
+ 'career',   /* rkc.js   wins, streak, best win, RANK PROTECTED (it may change a.r1) */
+ 'history',  /* rkl.js   the LAST GAMES notes, the peak */
+ 'send']);   /* fd.js    after, first of all: the result goes to the account */
+const onRankedResult=(name,part)=>RKRES.add(name,part);
+function rkApply(me,op,how){const c={me,op,how};try{RKRES.before(c);c.a=rkApplyCore(me,op,how);RKRES.after(c)}finally{RKRES.done(c)}return c.a}
+function rkApplyCore(me,op,how){const st=rkLoad(),r0=st.r,pl=r0==null,r1=pl?rkPlace(me,op):Math.max(100,r0+rkDelta(r0,me,op)),lv=pl?2:rkLevel(r0);
  st.r=r1;st.g=(st.g|0)+1;st.hist.unshift({me,op,lv:Math.round(lv*100)/100,d:pl?null:r1-r0,r:r1,pl:pl?1:0,ff:how==='ff'?1:0,t:Date.now()});st.hist=st.hist.slice(0,20);rkSave();
  return{r0,r1,pl,lv,up:!pl&&rkRankIx(r1)>rkRankIx(r0),down:!pl&&rkRankIx(r1)<rkRankIx(r0)}}
 /* ---- the badge: one shield shape for all ten, in the rank's colours; the gems facet, the top three get stars, a laurel and a ring ---- */
@@ -56,14 +65,14 @@ function rkGo(){const st=rkLoad();if(rkSaved())return;   /* one ranked game at a
  const sv={q:XH.q,diff:XH.diff,dd:XH.dd,site:XH.site,play:XH.play,me:XH.me,opp:XH.opp};
  XH.q=90;XH.diff=lv;XH.dd=0;XH.site=true;XH.play='full';XH.me=null;XH.opp=null;RKD.arm=rk;
  try{scrOvHide('rk');ttlHide();xhGo(true)}finally{RKD.arm=null;Object.assign(XH,sv)}}
-{const g0=startGame;startGame=function(){const rk=RKD.arm;
+onGameStart('ranked',{before(c){const rk=c.rk=RKD.arm;
  if(rk&&S&&S.sbx){S.r={qb:5,wr:5,rb:5,ol:5,def:5,k:5};delete S.ro;S.id=RK_ID;S.diff=rk.lv;S.dd=0;S.qLen=90;
   if(EXH&&EXH.o){EXH.o.off=5+rk.boost;EXH.o.def=5+rk.boost}
   /* v5.28 (#299): a real coin toss in RANKED (an exhibition always gave the player the opening kick); the other team receives the 2nd half (secondHalf reads G.first), RESUME keeps G.first (gs.js) */
   if(EXH&&!(EXH.first==='me'||EXH.first==='opp'))EXH.first=window.__RKFIRST==='me'||window.__RKFIRST==='opp'?window.__RKFIRST:Math.random()<.5?'me':'opp'}   /* window.__RKFIRST: tests only */
- const out=g0.apply(this,arguments);
+ },after(c){const rk=c.rk;
  if(rk&&G&&S&&S.id===RK_ID){G.rk=rk;G.label='RANKED';try{lsSet(RKS_KEY,JSON.stringify({v:1,S,rk}))}catch(e){/*fine: storage*/}}
- return out}}
+ }});
 function rkResume(){const o=rkSaved();if(!o)return;
  const p0=S;S=o.S;let g=null;try{g=gsPeek(RK_ID)}catch(e){g=false}
  if(!g||!g.exh){S=p0;rkDrop();rkOpen('That game could not be resumed. It does not count.');return}
@@ -80,9 +89,8 @@ function rkOT(){G.ot=true;G.rkOt=(G.rkOt||0)+1;G.clock=60;G.los=25;G.down=1;G.fd
 {const d0=dcIsOn;dcIsOn=function(){if(G&&G.rk)return false;return d0.apply(this,arguments)}}
 {const s0=gameSpeed;gameSpeed=function(){if(G&&G.rk)return spdMulAt(G.rk.spd);return s0.apply(this,arguments)}}
 /* ---- the end of a ranked game: the rating moves once, then the post screen says how ---- */
-{const p0=endGameShow;endGameShow=function(d){if(!(G&&G.rk&&d&&d.exh))return p0.apply(this,arguments);
- const rk=G.rk;if(!G.rkDone){G.rkDone=rkApply(d.gm,d.go,'game');rkDrop()}const a=G.rkDone,win=d.gm>d.go;
- try{p0.apply(this,arguments)}catch(e){quiet('rk:endGameShow',e)}
+onEndShow('ranked',{before(c){const d=c.d;if(!(G&&G.rk&&d&&d.exh))return;c.rk=1;if(!G.rkDone){G.rkDone=rkApply(d.gm,d.go,'game');rkDrop()}},
+ after(c){if(!c.rk)return;const d=c.d,a=G.rkDone,win=d.gm>d.go;
  const st=G.st,o=G.opp,rank=rkRankName(a.r1),chg=a.pl?'PLACED AT '+a.r1:(a.r1>=a.r0?'+':'')+(a.r1-a.r0);
  $('post').innerHTML=`<div class="sm">${sc(`RANKED · LEVEL ${(Math.floor(a.lv*10)/10).toFixed(1)} BOT`)}</div><h1 class="${win?'win':'lose'}" style="font-size:2em;${win?'color:var(--c-good);text-shadow:none':''}">${win?'VICTORY!':'DEFEAT'}${G.ot?' (OT)':''}</h1>
  <div style="font-size:1.4em">${hmEsc(S.name)} ${d.gm} - ${d.go} ${hmEsc(o.name)}</div>
@@ -90,7 +98,7 @@ function rkOT(){G.ot=true;G.rkOt=(G.rkOt||0)+1;G.clock=60;G.los=25;G.down=1;G.fd
  <p>${sc(`PASSING ${st.comp}/${st.att} FOR ${st.pyd} YDS · RUSHING ${st.ryd} YDS · TURNOVERS ${st.to}`)}</p>
  <div class="row"><button class="btn alt" id="bBox">BOX SCORE</button><button class="btn" id="bRkBack">RANKED</button></div>`;
  $('bBox').onclick=()=>{$('half').innerHTML=boxHTML(true)+'<div class="row"><button class="btn" id="bBoxBack">BACK</button></div>';show('half');$('bBoxBack').onclick=()=>show('post')};
- $('bRkBack').onclick=()=>rkLand();show('post')}}
+ $('bRkBack').onclick=()=>rkLand();show('post')}});
 /* ---- the leave panel in a ranked game: SAVE AND EXIT (resume later) or FORFEIT (a loss by 20) ---- */
 {const x0=xpDraw;xpDraw=function(msg){x0.apply(this,arguments);try{if(!(G&&G.rk)||XP.v==='ask')return;const e=$('xp'),c=e&&e.querySelector('.xpc');if(!c)return;
  c.querySelectorAll('[data-xp="yes"],[data-xp="save"],[data-xp="abandon"]').forEach(b=>b.remove());const k=c.querySelector('[data-xp="keep"]');

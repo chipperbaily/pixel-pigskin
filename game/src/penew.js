@@ -4,12 +4,13 @@
 const PEN={label:'NEW',clockK:.61,film:null,p:null,sig:'',cl:false,acts:[],el:0,c0:0,h0:false,kind:'lob',dir:0,fb:0,why:{},nd:0};   /* v5.50 (#367, Build): clockK .7 -> .61: NEW now steps at real time (no GAME SPEED), so a play lasts 2.89 s instead of about 1.75; .61 keeps a NEW play's clock cost at CLASSIC's 1.75 s (pe-new's own even value) */
 const penPack=()=>typeof PPNEW!=='undefined'&&PPNEW&&PPNEW.ver===1?PPNEW:null;
 /* v5.80 (#485): a league game too. Build sets G.eng 'new' on a league game only when the league's engine is STADIUM and the pack is loaded, so old leagues never get here. */
-const penOn=()=>!!(G&&G.eng==='new'&&!G.rk&&!G.dfo&&!G.trn&&!G.online&&!OL.on);
+/* v5.91 (#439 stage C1, Build): the TRAINING ROOM too (your play; FLIP SIDES is G.dfo and stays CLASSIC) */
+const penOn=()=>!!(G&&G.eng==='new'&&!G.rk&&!G.dfo&&!G.online&&!OL.on);
 let PEN_DEFS=null;const penDefs=()=>{const P=penPack();if(!P)return null;if(!PEN_DEFS)try{PEN_DEFS=new Set(P.list().defs)}catch(e){PEN_DEFS=new Set()}return PEN_DEFS};
 const PEN_NO=new Set(['read','wing']);
 function penCallOk(pl){if(!penOn())return true;const k=pl&&pl.run&&pl.run.k;return !(k&&PEN_NO.has(k))}
 /* an unknown defense plays as its card (DEF_BMAP) */
-function penDef(d){try{const L=penDefs();if(!penOn()||!d||!L||L.has(d.id))return d;const c=DEF_BMAP[d.id];const o=c&&L.has(c)?(DFA().find(x=>x.id===c)||DEFD.find(x=>x.id===c)):null;if(o){PEN.nd++;return o}}catch(e){}return d}
+function penDef(d){try{const L=penDefs();if(!penOn()||!d||!L||L.has(d.id))return d;const c=DEF_BMAP[d.id];const o=c&&L.has(c)?(DFA().find(x=>x.id===c)||DEFD.find(x=>x.id===c)):null;if(o){PEN.nd++;return o}}catch(e){quiet('penew:penDef',e)}return d}
 function penSig(){const cp=typeof callPlay==='function'?callPlay():null;return[G.los,G.down,G.fd,G.bd,G.pat?1:0,cp?cp.name:'',G.flip?1:0,G.mot?G.mot.i+':'+(G.mot.done?1:0):'',G.ckRun?1:0,G.ckHot?1:0,G.ckSw,G.def&&G.def.id,G.look&&G.look.id,G.rn&&G.rn.hole?Math.round(G.rn.hole.y*2):''].join('|')}
 function penReady(){if(!penOn()||G.mode!=='presnap'||G.fake)return;const s=penSig();if(s===PEN.sig)return;PEN.sig=s;const e=peNow();if(e.ready)e.ready(peSetup(G.rn?'run':'pass'))}
 /* v5.52 (#370, Build at the owner's word): NEW sends your QB TYPE (S.qbt, n3.js) as teams.me.qbType; pack 11+ reads it, older packs ignore it. CLASSIC never sees it. */
@@ -32,8 +33,8 @@ function penSetupFor(){if(!penOn()||G.mode!=='presnap')return null;const cp=call
    the SAME play (same spot, down, distance and call; not a run) gets them again. A new call, a CHECK SWAP / RUN or a new down clears them; so does the snap. */
 function penHotKey(){const cp=typeof callPlay==='function'?callPlay():null;return[G.los,G.down,G.fd,cp?cp.name:'',G.ckRun?1:0,G.rn?1:0].join('|')}
 function penHotKeep(p){if(!p||p.__hk)return p;const s0=p.step;p.__hk=1;
- p.step=function(dt,acts){try{if(acts&&!PEN.hre&&p.state&&p.state.phase==='pre')for(const a of acts)if(a&&a.t==='HOT'){if(!PEN.hots||PEN.hk!==penHotKey()){PEN.hots=[];PEN.hk=penHotKey()}PEN.hots.push(Object.assign({},a))}}catch(e){}return s0.apply(p,arguments)};return p}
-function penHotRe(p){try{if(!p||!PEN.hots||!PEN.hots.length)return;if(PEN.hk!==penHotKey()||G.rn){PEN.hots=null;return}PEN.hre=1;const ev=p.step(0,PEN.hots.map(a=>Object.assign({},a)));if(ev&&ev.length&&typeof n3Ev==='function')n3Ev(ev)}catch(e){}finally{PEN.hre=0}}
+ p.step=function(dt,acts){try{if(acts&&!PEN.hre&&p.state&&p.state.phase==='pre')for(const a of acts)if(a&&a.t==='HOT'){if(!PEN.hots||PEN.hk!==penHotKey()){PEN.hots=[];PEN.hk=penHotKey()}PEN.hots.push(Object.assign({},a))}}catch(e){quiet('penew:step',e)}return s0.apply(p,arguments)};return p}
+function penHotRe(p){try{if(!p||!PEN.hots||!PEN.hots.length)return;if(PEN.hk!==penHotKey()||G.rn){PEN.hots=null;return}PEN.hre=1;const ev=p.step(0,PEN.hots.map(a=>Object.assign({},a)));if(ev&&ev.length&&typeof n3Ev==='function')n3Ev(ev)}catch(e){quiet('penew:penHotRe',e)}finally{PEN.hre=0}}
 function penPlay(su){const P=penPack();if(!P||!su){return{no:P?'no setup':'the play pack is not loaded'}}try{if(su.teams&&su.teams.me&&typeof n3QbType==='function')su.teams.me.qbType=n3QbType();if(su.moment&&typeof n3Pocket==='function')su.moment.pocket=n3Pocket();const c=P.check(su);if(!c.supported)return{no:c.reason};const p=P.play(su,{clockK:PEN.clockK});return p&&p.supported?{p:penHotKeep(p)}:{no:p&&p.reason||'?'}}catch(e){return{no:'pack error: '+e.message}}}
 const penFall=why=>{PEN.cl=true;PEN.fb++;PEN.why[why]=(PEN.why[why]|0)+1};
 /* phone receiver order WR1 WR2 WR3 RB TE -> the pack's WR1 WR2 WR3 TE RB; phone y -> lab y (the pack's ppnY inverse) */
@@ -46,8 +47,8 @@ function penFilmKeep(){try{const f=PEN.p&&PEN.p.film&&PEN.p.film();PEN.film=f?{t
 async function penFilmShare(){const f=PEN.film;if(!f||typeof navigator==='undefined')return'none';
  const nm='pixel-pigskin-play-v'+f.v+'-pack'+f.pack+'-'+new Date(f.at).toISOString().slice(0,19).replace(/[:T]/g,'-')+'.json';
  try{const file=new File([f.txt],nm,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Pixel Pigskin play'});return'shared'}}catch(e){if(e&&e.name==='AbortError')return'none'}
- try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(f.txt);return'copied'}}catch(e){}
- try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.txt],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();return'saved'}catch(e){}return'none'}
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(f.txt);return'copied'}}catch(e){/*fine: no clipboard here, so it is saved as a file next*/}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.txt],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();return'saved'}catch(e){quiet('penew:penFilmShare',e)}return'none'}
 function penLy(y){const d=y-20,a=Math.abs(d),s=Math.sign(d),m=PEN_W/2,q=a<=5?a*PEN_HL/5:PEN_HL+(a-5)*(m-PEN_HL)/15;return m+s*Math.min(m,q)}
 peAdd({id:'new',
  ready:su=>{const r=penPlay(su);PEN.p=r.p||null;PEN.rdy=r.no||null;penHotRe(PEN.p)},
@@ -102,7 +103,7 @@ function penKickEnd(r){const a=G.ka;if(!a)return;const t=a.type,blk=!!r.blocked,
  G.rev={n:(t==='xp'?'EXTRA POINT':'FIELD GOAL')+({SAFE:'',BLOCK:' VS A BLOCK TRY',RUSH:' VS A RUSH'}[a.kd]||''),l:null};
  G.kick=blk?{type:t,dist:a.dist,t:0,dur:.01,ok:false,blk:1,sx,fx:sx+2.5,fy:20}:{type:t,dist:a.dist,t:0,dur:.01,ok,sx,fx:110,fy:20,pen:r};
  PEN.kick=r;G.ka=null;ctrl.kaim=null;G.mode='kick';if(t==='fg'){const fl=G.fgl==='half'?G.qLen*2:0;G.clock=Math.max(fl,G.clock-5);G.fgl=null}engEmit('KICK',{type:'fg'})}
-{const g0=gameStep;gameStep=function(dt){try{if(G&&G.mode==='kickaim'&&G.ka&&G.ka.pen)penKickStep(Math.min(.05,+dt||0))}catch(e){}return g0.apply(this,arguments)}}
+{const g0=gameStep;gameStep=function(dt){try{if(G&&G.mode==='kickaim'&&G.ka&&G.ka.pen)penKickStep(Math.min(.05,+dt||0))}catch(e){quiet('penew:gameStep',e)}return g0.apply(this,arguments)}}
 
 /* v5.77 (#459) PUNTS AND PUNT RETURNS ON STADIUM (pack 29+). MY PUNT: doKick('punt' | 'short') on STADIUM opens a pack punt (PUNT DEEP and SHORT are one punt there:
    the drag's power decides) the same way as a field goal: G.mode 'kickaim', G.ka = {type: 'punt', pen: 1}, PEN.p = the punt play. At its end (penPuntEnd) the result's x
@@ -126,10 +127,10 @@ function penPuntEnd(r){const a=G.ka;G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='
  if(r.td||x<=0){const xp=!G.ot&&grn()<oppXp(),pts=G.ot?6:xp?7:6;addSc('op',pts);engEmit('THEY_SCORE',{pts,how:'punt'});if(!G.ot&&G.clock>0)gsWrite({k:'me',x:25});
   showBanner('PUNT RETURNED FOR A TOUCHDOWN','THEIR BALL CARRIER WENT ALL THE WAY\n'+(G.ot?'':xp?'EXTRA POINT IS GOOD':'EXTRA POINT MISSED'),2.4,()=>{if(G.ot){endGame();return}if(G.clock<=0){timeUp();return}startMyDrive(25)},'#ff6b6b');return}
  const st=clamp(100-x,1,99),net=Math.round(+r.net||0);gsWrite({k:'opp',x:st});
- showBanner(r.end==='BLOCKED'?PEN_PEND.BLOCKED:r.end==='TOUCHBACK'?PEN_PEND.TOUCHBACK:(PEN_PEND[r.end]||'PUNT')+(net>0&&r.end!=='TOUCHBACK'?' · NET '+net+' YDS':''),'OPPONENT BALL · OWN '+st,1.6,()=>oppPossession(st),r.end==='BLOCKED'?'#ff6b6b':undefined)}
+ showBanner(r.end==='BLOCKED'?PEN_PEND.BLOCKED:r.end==='TOUCHBACK'?PEN_PEND.TOUCHBACK:(PEN_PEND[r.end]||'PUNT')+(net>0&&r.end!=='TOUCHBACK'?' · NET '+net+' YDS':''),oppBall(st),1.6,()=>oppPossession(st),r.end==='BLOCKED'?'#ff6b6b':undefined)}
 /* their drive: the simulators' result is kept (unchanged) so the punt can be handed over */
-{const a0=simOpp;simOpp=function(start){const s=a0.apply(this,arguments);try{PEN.od=s;PEN.odS=start}catch(e){}return s}}
-{const a1=simOppDrv;simOppDrv=function(start){const s=a1.apply(this,arguments);try{PEN.od=s;PEN.odS=start}catch(e){}return s}}
+{const a0=simOpp;simOpp=function(start){const s=a0.apply(this,arguments);try{PEN.od=s;PEN.odS=start}catch(e){quiet('penew:simOpp',e)}return s}}
+{const a1=simOppDrv;simOppDrv=function(start){const s=a1.apply(this,arguments);try{PEN.od=s;PEN.odS=start}catch(e){quiet('penew:simOppDrv',e)}return s}}
 function penPuntLine(s,start){try{if(s.drv&&s.pl&&s.pl.length){const L=s.pl[s.pl.length-1];if(L&&L.tg==='punt'||L&&+L.sp>0)return clamp(+L.sp,1,95)}return clamp(Math.min(start+(+s.yd||0),92),1,95)}catch(e){return null}}
 {const m0=startMyDrive;startMyDrive=function(x){const s=PEN.od,st=PEN.odS;PEN.od=null;
  if(s&&(s.kind==='td'||s.kind==='fg')&&x===25&&penKoOk())return penKoRet(x,m0);   /* v5.80: after their score they kick off to me */
@@ -145,7 +146,7 @@ function penPuntLine(s,start){try{if(s.drv&&s.pl&&s.pl.length){const L=s.pl[s.pl
 function penRetEnd(r){const a=G.ka;G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';penPuntRc(r);const x=clamp(Math.round(+r.x||0),0,100);
  if(r.td||x>=100){G.los=Math.min(99,G.los);scoreTD();return}
  const n=clamp(x,1,99),ry=Math.round(+r.retYds||0);gsWrite({k:'me',x:n});
- showBanner((PEN_PEND[r.end]||'PUNT')+(ry>0&&/RETURN/.test(r.end||'')?' '+ry+' YDS':''),'YOUR BALL · OWN '+n,1.2,()=>PEN.myDrive(n))}
+ showBanner((PEN_PEND[r.end]||'PUNT')+(ry>0&&/RETURN/.test(r.end||'')?' '+ry+' YDS':''),myBall(n),1.2,()=>PEN.myDrive(n))}
 
 
 /* v5.80 (#465, #466) KICKOFFS AND KICKOFF RETURNS ON STADIUM (pack 30+). PIXEL shows no kickoff: every drive after one starts at the 25. On STADIUM a kickoff is a
@@ -156,15 +157,15 @@ function penRetEnd(r){const a=G.ka;G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='b
    where the ball is next in MY yards: their ball at 100 - x after mine, mine at x after theirs; a return touchdown scores (theirs: 6 + their extra point, as after a
    pick six; mine: scoreTD). Kickoffs take no clock (secs 0). Unchanged: the onside choice (PIXEL's), after a safety (PIXEL's free kick from the 40), overtime (PIXEL's
    25), online, PIXEL games and packs before 30. A refused or broken kickoff is PIXEL's (the 25). */
-const penKoOk=()=>{try{if(!penOn()||!G||G.ot||G.online||G.dfo||G.clock<=0||(G.tut&&TUT.on))return false;const P=penPack();return!!(P&&P.check&&(+P.pack||0)>=30)}catch(e){return false}};
+const penKoOk=()=>{try{if(!penOn()||!G||G.ot||G.online||G.dfo||G.trn||G.clock<=0||(G.tut&&TUT.on))return false;const P=penPack();return!!(P&&P.check&&(+P.pack||0)>=30)}catch(e){return false}};
 const PEN_KOEND={RETURN:'RETURNED',RETURN_OOB:'RETURNED OUT OF BOUNDS',RETURN_TD:'RETURNED FOR A TOUCHDOWN',TOUCHBACK:'TOUCHBACK',OOB:'OUT OF BOUNDS',SHORT:'SHORT OF THE 20'};
-function penKoSu(t){const su=peSetup('pass');su.kick=t==='ko'?{type:'ko',wind:{c:G.wind?G.wind.c:0,a:windAl()}}:{type:'koret',wind:{c:G.wind?G.wind.c:0,a:windAl(true)},k:oppK()};return su}
+function penKoSu(t){const su=peSetup('pass');su.kick=t==='ko'?{type:'ko',wind:{c:G.wind?G.wind.c:0,a:windAl()}}:{type:'koret',wind:{c:G.wind?G.wind.c:0,a:windAl(true)},k:oppK()};su.spot.los=t==='ko'?35:65;su.spot.hash=0;return su}   /* v5.93 (#582): kicked from the kicker's own 35, in MY yards: 35 for mine, 65 for theirs. Before, the last play's spot went to the pack (my kickoff after a touchdown came from their goal line, theirs always from my 25) */
 /* settle (AUTO: kickNow) or open the kick screen (MANUAL); false = PIXEL's */
 function penKoGo(t,next){let su=null;try{su=penKoSu(t)}catch(e){PEN.fb=(PEN.fb|0)+1;PEN.why['ko setup: '+e.message]=1;return false}
  const P=penPack(),auto=kicksAuto()&&typeof P.kickNow==='function';
  if(auto){let k=null;try{k=P.kickNow(su)}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:su,t:0};return false}
   if(!k||k.supported===false||!k.result){PEN.fb=(PEN.fb|0)+1;const w=k&&k.reason||'?';PEN.why[w]=(PEN.why[w]|0)+1;return false}
-  try{PEN.p={film:k.film};penFilmKeep()}catch(e){}PEN.p=null;G.ka={type:t,pen:0,next};
+  try{PEN.p={film:k.film};penFilmKeep()}catch(e){quiet('penew:penKoGo',e)}PEN.p=null;G.ka={type:t,pen:0,next};
   if(t==='ko')penKoEnd(k.result);else penKoRetEnd(k.result);return true}
  let p=null,no='?';try{const r=penPlay(su);p=r.p||null;no=r.no||'?'}catch(e){no='pack error: '+e.message}
  if(!p){PEN.fb=(PEN.fb|0)+1;PEN.why[no]=(PEN.why[no]|0)+1;return false}
@@ -193,13 +194,13 @@ function penKoEnd(r){G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';engEmit
 function penKoRetEnd(r){G.ka=null;ctrl.kaim=null;PEN.kick=r;G.mode='banner';engEmit('KICK',{type:'koret'});const x=clamp(Math.round(+r.x||0),0,100);
  if(r.td||x>=100){G.los=99;scoreTD();return}
  const n=clamp(x,1,99);gsWrite({k:'me',x:n});
- PEN.sbx={a:penKoLine(r,0),b:'YOUR BALL · OWN '+n};PEN.myDrive(n)}   /* one banner: startMyDrive's own YOUR BALL banner carries the kickoff line */
+ PEN.sbx={a:penKoLine(r,0),b:myBall(n)};PEN.myDrive(n)}   /* one banner: startMyDrive's own YOUR BALL banner carries the kickoff line */
 {const b0=showBanner;showBanner=function(a,b){const x=PEN.sbx;if(x){PEN.sbx=null;if(a==='YOUR BALL'){const r=[].slice.call(arguments);r[0]=x.a;r[1]=x.b;r[2]=Math.max(+r[2]||0,1);return b0.apply(this,r)}}return b0.apply(this,arguments)}}
 
 /* v5.80 (#485) A NEW GAME OR A RESUMED ONE STARTS CLEAN: league games come one after another in one session, so nothing of the last game's last play, kick or drive
    may carry over (PEN.p would still hold the last play's finished state at the first line-up). PEN.film (SEND LAST PLAY) and the counts (fb, why, nd) stay. */
 function penFresh(){PEN.p=null;PEN.sig='';PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.h0=false;PEN.od=null;PEN.odS=null;PEN.koDue=0;PEN.sbx=null;PEN.kick=null;PEN.hots=null;PEN.last=null}
-{const s0=startGame;startGame=function(){penFresh();return s0.apply(this,arguments)}}
+onGameStart('fresh',{before(){penFresh()}});
 {const r0=gsResume;gsResume=function(){penFresh();return r0.apply(this,arguments)}}
 
 /* v5.81 (#498) COACH TIPS ON STADIUM. PIXEL's pre-snap tell tip (tl.js tlTip, once a phone, CASUAL's firstTips) fires when PIXEL draws a WALK-UP: a linebacker or
@@ -210,9 +211,9 @@ function penFresh(){PEN.p=null;PEN.sig='';PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.
    on STADIUM (the tips bar) = Build. PIXEL's other one-time tips (HOT, ROBBER, ROTATION) come from PIXEL's own play and defense, which STADIUM doesn't run. */
 const PEN_TELLKEY='pixelPigskin.telltipS';
 function penTellTip(){try{if(!penOn()||!G||G.poss!=='me'||G.pat)return;const T=G.tl;if(!T||T.k!=='T'||!T.real)return;
- if(!styShows('firstTips')||lsGet(PEN_TELLKEY)==='1')return;lsSet(PEN_TELLKEY,'1');G.tipTxt=typeof TELL_TIP==='function'?TELL_TIP():TELL_TIP;G.hotMsg=performance.now()}catch(e){}}
+ if(!styShows('firstTips')||lsGet(PEN_TELLKEY)==='1')return;lsSet(PEN_TELLKEY,'1');G.tipTxt=typeof TELL_TIP==='function'?TELL_TIP():TELL_TIP;G.hotMsg=performance.now()}catch(e){quiet('penew:penTellTip',e)}}
 {const t0=tlTip;tlTip=function(){if(penOn())return;return t0.apply(this,arguments)}}   /* STADIUM: no PIXEL walk-up tip (a bluff's would be untrue) */
-{const g0=gameStep;gameStep=function(){const r=g0.apply(this,arguments);try{const m=G&&G.mode;if(m==='presnap'&&PEN.tpm!=='presnap')penTellTip();PEN.tpm=m}catch(e){}return r}}   /* when the line-up is ready to snap: the defense on the field is the one read */
+{const g0=gameStep;gameStep=function(){const r=g0.apply(this,arguments);try{const m=G&&G.mode;if(m==='presnap'&&PEN.tpm!=='presnap')penTellTip();PEN.tpm=m}catch(e){quiet('penew:gameStep',e)}return r}}   /* when the line-up is ready to snap: the defense on the field is the one read */
 
 
 /* v5.81 (#504) ONE BANNER FOR EVERY KICKOFF. PC engine timed the opening kick on v5.79 when I receive: COIN TOSS, then the toss's own YOUR BALL (0.9 s), then
@@ -235,7 +236,7 @@ function penTellTip(){try{if(!penOn()||!G||G.poss!=='me'||G.pat)return;const T=G
 PEN.trk=null;
 function penTricks(){try{if(!penOn()||!G||G.poss!=='me'||G.pat||G.rk||G.online||G.dfo||(typeof OL!=='undefined'&&OL.on))return[];const P=penPack(),L=P&&typeof P.list==='function'?P.list():null;
  return((L&&L.tricks)||[]).filter(t=>t&&t.id&&Array.isArray(t.p)&&t.p.length===5).map(t=>({id:t.id,name:t.name,ds:t.ds||'',p:t.p.map(q=>Object.assign({},q)),trick:t.id}))}catch(e){return[]}}
-function penTrickCall(id){const t=penTricks().find(x=>x.id===id||x.name===id);if(!t)return false;PEN.trk=t;try{G.flip=false;if(G.mode==='presnap')formation()}catch(e){}return true}
+function penTrickCall(id){const t=penTricks().find(x=>x.id===id||x.name===id);if(!t)return false;PEN.trk=t;try{G.flip=false;if(G.mode==='presnap')formation()}catch(e){quiet('penew:penTrickCall',e)}return true}
 {const c0=callPlay;callPlay=function(){if(PEN.trk&&penOn()&&G&&G.poss==='me'&&!G.pat){if(G.rn)G.rn=null;return PEN.trk}return c0.apply(this,arguments)}}   /* a trick is a pass: no run hole left from the play before */
 {const q0=peSetup;peSetup=function(type){if(PEN.trk&&penOn()&&G&&G.poss==='me'&&!G.pat){G.rn=null;type='pass'}return q0.apply(this,[type].concat([].slice.call(arguments,1)))}}   /* the snap's type comes from the play before it: a trick is always a pass */
 {const i0=callInit;callInit=function(){PEN.trk=null;return i0.apply(this,arguments)}}
@@ -252,7 +253,7 @@ function penCoachTick(dt){if(!penOn()||!G||G.mode!=='presnap'||G.poss!=='me'){PE
  if((typeof PC!=='undefined'&&PC.on)||G.paused||G.pause)return;
  if(PEN.cSig!==PEN.sig){PEN.cSig=PEN.sig;PEN.cT=0}
  PEN.cT=(PEN.cT||0)+(+dt||0);if(PEN.cT>=PEN_COACH_WAIT){PEN.cT=0;PEN.cN=(PEN.cN|0)+1;snap(G.rn?'run':'pass')}}
-{const g0=gameStep;gameStep=function(dt){const r=g0.apply(this,arguments);try{penCoachTick(dt)}catch(e){}return r}}
+{const g0=gameStep;gameStep=function(dt){const r=g0.apply(this,arguments);try{penCoachTick(dt)}catch(e){quiet('penew:gameStep',e)}return r}}
 
 /* v5.84 (#542 item 3, Gameplay) THE HALFBACK PASS'S STATS (pack 42+, ARCADE with FUN and TRICK PLAYS): on that play the result says passer 'RB'. The team's passing (G.st: att, comp,
    pyd, ptd, ints) counts it as before, so team totals, drives and leagues don't change; what the back threw is ALSO kept in G.st.hb {key, att, comp, yd, td, ints}, the back's
@@ -263,5 +264,5 @@ function penQbLine(){const s=G&&G.st;if(!s)return null;const h=s.hb||{att:0,comp
  const s=G.st,b={comp:s.comp,yd:s.pyd,td:s.ptd,ints:s.ints};
  const res=a0.apply(this,arguments);
  try{const n=S.names||{},h=s.hb||(s.hb={key:plKey({nm:n.rb,k:'RB'}),att:0,comp:0,yd:0,td:0,ints:0});
-  if(r.kind!=='sack')h.att++;h.comp+=s.comp-b.comp;h.yd+=s.pyd-b.yd;h.td+=s.ptd-b.td;h.ints+=s.ints-b.ints;PEN.hbN=(PEN.hbN|0)+1}catch(e){}
+  if(r.kind!=='sack')h.att++;h.comp+=s.comp-b.comp;h.yd+=s.pyd-b.yd;h.td+=s.ptd-b.td;h.ints+=s.ints-b.ints;PEN.hbN=(PEN.hbN|0)+1}catch(e){quiet('penew:applyPlay',e)}
  return res}}

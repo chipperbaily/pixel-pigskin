@@ -59,9 +59,9 @@ function hlLastCap(c,kind,gain,pass,who){const ord=['1st','2nd','3rd','4th'][Mat
  return c.q+' · '+ord+' & '+tg+' · '+w}
 /* ----- the replay ----- */
 function hlPost(){
- try{rplPost()}catch(e){quiet('hl:hlPost',e)}try{if(!HL.top.length||HL.g!==G||!hlOn())return;const post=$('post'),rows=post.querySelectorAll('.row'),row=rows[rows.length-1];if(!row||post.querySelector('#bHl'))return;
+ try{rplPost()}catch(e){quiet('hl:hlPost',e)}try{if(!HL.top.some(c=>!!c.nw===n3Game())||HL.g!==G||!hlOn())return;const post=$('post'),rows=post.querySelectorAll('.row'),row=rows[rows.length-1];if(!row||post.querySelector('#bHl'))return;
  const b=document.createElement('button');b.className='btn alt';b.id='bHl';b.dataset.hl='go';b.textContent='HIGHLIGHTS';row.insertBefore(b,row.firstChild)}catch(e){quiet('hl:hlPost',e)}}
-function hlGo(){if(!HL.top.length||HL.rp)return;const L=HL.top.slice().sort((a,b)=>a.n-b.n);
+function hlGo(){if(!HL.top.length||HL.rp)return;const nw=n3Game(),L=HL.top.filter(c=>!!c.nw===nw).sort((a,b)=>a.n-b.n);if(!L.length)return;   /* v5.93: a game that changed its engine shows the plays of the engine it ended on */
  HL.rp={L,i:0,t:0,last:performance.now(),cam:null,nw:!!L[0].nw};if(L[0].nw)n3RplStart(L[0]);
  let e=$('hlov');if(!e){e=document.createElement('div');e.id='hlov';e.className='hlov';(document.getElementById('app')||document.body).appendChild(e)}
  e.innerHTML='<div class="hlcap" id="hlcap" role="status"></div><div class="row hlb"><button class="btn xs alt" data-hl="skip">SKIP</button><button class="btn xs alt" data-hl="close">CLOSE</button></div>';e.classList.add('on');

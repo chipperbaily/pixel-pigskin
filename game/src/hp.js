@@ -65,7 +65,7 @@ function spdSync(){try{document.querySelectorAll('.spdw .spdr').forEach(r=>{if(+
 function spdSet(n){n=Math.round(+n*10)/10;if(!isFinite(n)||n<1||n>SPD_N)return;if(!spdLoaded)spdLoad();spdN=n;
  ssv('speed',n); /* blocked or full: the choice still holds for this session (set.js), no error */
  spdSync()}
-document.addEventListener('input',e=>{try{const r=e.target&&e.target.closest&&e.target.closest('.spdr');if(r)spdSet(r.value)}catch(x){quiet('hp:on input',x)}});
+document.addEventListener('input',e=>{try{const r=e.target&&e.target.closest&&e.target.closest('[data-spd]');if(r)spdSet(r.value)}catch(x){quiet('hp:on input',x)}});
 /* ----- CALL YOUR DEFENSE, the setting (v1.83). A per-device preference in localStorage 'pixelPigskin.defcall' = {v:1,on:0|1}. Default OFF.
    Missing, unreadable or unknown = OFF. If storage is blocked or full the choice stays in memory for the session. Never part of a league save,
    backup code, export, cloud copy, report log or the mid-game snapshot. It only changes a flag: it takes effect at the next opponent possession. ----- */
@@ -280,7 +280,7 @@ const HP_TAIL=()=>`<h4>ON A PHONE</h4><p>${sc(tx('how.phone'))}</p>
 <h4>LINKED LEAGUE</h4><p>${sc(tx('how.linked1'))}</p>
 <p>${sc(tx('how.linked2'))}</p>
 <p>${sc(tx('how.linked3'))}</p>`;
-const HP_TEXT=()=>`<div class="hph"><h1 class="mh">HOW TO PLAY</h1><button class="btn" data-hp="close">CLOSE</button></div><div class="hpt">${n3Game()?hpNewHtml()+`<h4>${N3.old}</h4>`+hpCards('MENU'):hpCards('MENU')+hpNewHtml()}${HP_TAIL()}</div>`;
+const HP_TEXT=()=>`<div class="hph"><h1 class="mh">HOW TO PLAY</h1><button class="btn" data-hp="close">CLOSE</button></div><div class="hpt">${n3Game()?hpNewHtml()+`<h4>${N3.old}</h4>`+hpCards('MENU'):hpCards('MENU')+hpNewHtml()}${HP_TAIL()}${G?CTRP.btn('btn alt'):''}</div>`;
 function hpPanel(){let e=$('hp');
  if(!e){e=scrOvMake('hp');   /* v4.89 (#205) */
   for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'){x.preventDefault();hpClose()}}); /* keys typed here never reach the game */

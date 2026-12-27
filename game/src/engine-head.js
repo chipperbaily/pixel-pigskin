@@ -25,3 +25,4 @@ const hmEsc=s=>String(s);   /* text escaping for screens (hm.js): plain here */
 let recPost=STUB;
 let pdaPost=STUB;
 const quiet=()=>{};   /* v5.90 (#528): the counted catches (crumb.js): nothing to count without the page */
+const DCN={ask:()=>false,paint:()=>{},first:()=>null,picked:()=>{}};   /* v5.92 (#578): the CALL YOUR DEFENSE screen (dcn.js) */

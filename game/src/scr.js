@@ -1,7 +1,15 @@
 /* ----- v3.90 SCREENS OF THE GAME'S EVENTS (refactor stage 2, claude/pixel-pigskin-refactor-plan.md). The engine decides and emits one event (eng.js engEmit); these listeners show exactly
    what the same functions showed before, in the same order and with the same timing: FINAL = the post screen (endGame), ASK_DEFENSE = THEIR BALL timeouts question (toAskDef),
    PLAY_RESULT = their drive's play-by-play (pbpShow, the whole pbp block moved here), HALF = halftime (showHalf). ----- */
-function endGameShow(d){const{win,tie,gm,go}=d;try{if(win&&!(G&&G.trn))musFan(d.title?'champ':'win')}catch(e){quiet('scr:endGameShow',e)}   /* v4.20: the win / title fanfare (mus.js) */
+/* what other files do with the final screen: the ONE list, see partList in p2.js. c = {d}; c.rk = a ranked game: its own screen comes after, so a fault in this one is only counted */
+const ENDSHOW=partList(['protect',   /* rkc.js   RANK PROTECTED */
+ 'myteam',   /* rt.js    MAKE IT YOURS */
+ 'badge',    /* rkl.js   the big badge, the rank-up */
+ 'ranked',   /* rk.js    before: the result counts; after: RANKED's own screen */
+ 'stand']);  /* ssn.js   after, first of all: where you stand in the league */
+const onEndShow=(name,part)=>ENDSHOW.add(name,part);
+function endGameShow(d){const c={d};ENDSHOW.before(c);try{endGameShowCore(d)}catch(e){if(!c.rk)throw e;quiet('rk:endGameShow',e)}ENDSHOW.after(c)}
+function endGameShowCore(d){const{win,tie,gm,go}=d;try{if(win&&!(G&&G.trn))musFan(d.title?'champ':'win')}catch(e){quiet('scr:endGameShow',e)}   /* v4.20: the win / title fanfare (mus.js) */
    /* v3.90: was the screen half of endGame (p3.js), same order */
  if(d.exh){const st=G.st,o=G.opp;
   $('post').innerHTML=`<div class="sm">${sc(n3Game()?`QUICK PLAY · ${N3.label} · DOES NOT COUNT`:`QUICK PLAY · DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:var(--c-good);text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
@@ -57,7 +65,7 @@ function pbpOpen(d){const{s,done}=d;   /* v3.90: the PLAY_RESULT listener (was p
  try{$('pbGo').focus({preventScroll:true})}catch(x){quiet('scr:pbpOpen',x)}
  PBP.wd=setInterval(pbpWatch,100);
  const rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
- if(rm)pbpAll(); /* v2.21: reduced motion shows the final state at once and waits for CONTINUE (no timer) */
+ if(rm||DCN.seen())pbpAll(); /* v2.21: reduced motion shows the final state at once and waits for CONTINUE (no timer) */
  else{const n=L.length,step=clamp(PBP_MS*.75/n,90,300);PBP.step=step;PBP.tm=setTimeout(pbpLine,step)}
  return true}
 function pbpRow(p,i,last){
@@ -81,7 +89,7 @@ function pbpBar(){
 if(s.tags&&s.tags.length&&k!=='cut')line+='. '+s.tags.slice(0,3).join(', '); /* v2.59 */
  e.innerHTML=`<span class="tg ${col}">${tag}</span><span class="ln">${hmEsc(line)}</span><span class="scl">${hmEsc(abPair(S.name,G.opp.name)[0])} ${G.me}, ${hmEsc(abPair(S.name,G.opp.name)[1])} ${G.op+s.pts}</span>`}
 function pbpLine(){
- if(!PBP.on||PBP.fin)return;const s=PBP.s,L=s.pl,i=PBP.i,l=$('pbL');if(!l)return;
+ if(!PBP.on||PBP.fin)return;if(gpFrozen()){PBP.tm=setTimeout(pbpLine,150);return}   /* v5.92 (#575): their drive waits under MENU */const s=PBP.s,L=s.pl,i=PBP.i,l=$('pbL');if(!l)return;
  const old=l.querySelector('.new');if(old)old.classList.remove('new');
  l.insertAdjacentHTML('beforeend',pbpRow(L[i],i,true));while(l.children.length>60)l.removeChild(l.firstChild);
  PBP.cum+=(s.plt&&s.plt[i])||0;PBP.i=i+1;pbpBall(i);
@@ -106,6 +114,6 @@ function pbpWatch(){ /* left the game, or something else took over: remove the s
  /* v2.21: a tap anywhere: while lines come it jumps to the end (on pointerdown); once the result shows, a tap (on click) goes on. The click that follows a skipping pointerdown is ignored, so one tap never does both. */
  e.addEventListener('pointerdown',x=>{PBP.dn=0;if(x.target.closest&&x.target.closest('button'))return;if(PBP.on&&!PBP.fin){PBP.dn=1;pbpSkip()}});
  e.addEventListener('click',x=>{if(x.target.closest&&x.target.closest('#pbGo')){pbpBtn();return}if(PBP.dn){PBP.dn=0;return}if(PBP.on&&PBP.fin)pbpGo()});
- document.addEventListener('keydown',x=>{if(!PBP.on)return;if(x.key==='Escape'||x.key==='Enter'||x.key===' '){x.preventDefault();x.stopImmediatePropagation();pbpBtn()}},true);
+ document.addEventListener('keydown',x=>{if(!PBP.on||GPZ.on)return;if(x.key==='Escape'){x.preventDefault();x.stopImmediatePropagation();pzOpen();return}   /* v5.92 (#575) */if(x.key==='Enter'||x.key===' '){x.preventDefault();x.stopImmediatePropagation();pbpBtn()}},true);
 })(); /* v2.21: no visibilitychange handler any more: a hidden page no longer goes on by itself, the report is still there when the player comes back */
 engOn('FINAL',d=>{try{cmFinal(d)}catch(e){endGameShow(d)}});   /* v4.16: the final whistle pull-out first (cm.js) */engOn('HALF',showHalfShow);engOn('ASK_DEFENSE',toAskShow);engOn('PLAY_RESULT',pbpOpen);engOn('RECAP',olRecapEv);   /* v5.36: my play's recap goes to the online room (ol.js); offline nobody takes it */

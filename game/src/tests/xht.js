@@ -21,9 +21,9 @@ ok($('mbody').querySelectorAll('#xhM optgroup').length===6,'grouped by the 6 con
 const M=$('xhM');M.value='5';M.dispatchEvent(new w.Event('change',{bubbles:true}));
 const O=$('xhO');O.value='17';O.dispatchEvent(new w.Event('change',{bubbles:true}));
 ok(+$('xhM').value===5&&+$('xhO').value===17,'team and opponent picks stick');
-D.querySelector('#mbody [data-xh=q60]').click();D.querySelector('#mbody [data-xh=sfalse]').click();D.querySelector('#mbody [data-xh=dl1]').click();D.querySelector('#mbody [data-xh=d0]').click();
+const act=v=>{const b=D.createElement('button');b.dataset.xh=v;D.body.appendChild(b);b.click();b.remove()};D.querySelector('#mbody [data-xh=q60]').click();act('sfalse');D.querySelector('#mbody [data-xh=dl1]').click();act('d0');   /* v5.93 (#592): SITE and the direction are in SETTINGS > PLAY; DONE leaves GAME OPTIONS */
 const L0=pp.lgMake?0:0;
-D.querySelector('#mbody [data-xh=go]').click();
+{const g=()=>D.querySelector('#mbody [data-xh=go]');if(!g())D.querySelector('#mbody [data-xh=more]').click();g().click()}
 const S=pp.S(),G=pp.G();
 ok(S!==real&&S.sbx===1&&!S.id,'game runs on a throwaway league (sbx, no id)');
 ok(G&&G.exh===true&&G.home===false&&G.qLen===60,'exhibition game, away, 60 s quarters');
@@ -39,8 +39,8 @@ ok(pp.S()===real,'real league loaded again after leaving');
 ok($('menu').classList.contains('on')&&D.querySelector('#top b').textContent==='QUICK PLAY','back on the QUICK PLAY screen');
 ok(pp.S().credits===7&&pp.S().r.rb===6&&pp.S().w===0,'real league credits, ratings and record untouched');
 // saved league as the source, own team (keeps upgrades) and another team
-pickSrc(id);ok(+$('xhM').value===3,'back to the saved league: team 3');
-D.querySelector('#mbody [data-xh=go]').click();
+D.querySelector('#mbody [data-xh=more]').click();pickSrc(id);ok(+$('xhM').value===3,'back to the saved league: team 3');
+{const g=()=>D.querySelector('#mbody [data-xh=go]');if(!g())D.querySelector('#mbody [data-xh=more]').click();g().click()}
 ok(pp.S().sbx===1&&pp.S().r.rb===6&&pp.S().lg.rec.every(r=>r.w===0&&r.l===0),'own team from a saved league keeps its upgrades (RB 6)');
 // leave through the exit panel (pre-snap)
 for(let i=0;i<80&&pp.G().mode!=='presnap';i++)pp.update(.5);
@@ -53,7 +53,7 @@ ok(pp.S()===real&&$('menu').classList.contains('on'),'ABANDON GAME goes back to 
 ok(snap()===before,'still nothing saved');
 // a team other than your own
 tab('ex');pickSrc(id);const M2=$('xhM');M2.value='9';M2.dispatchEvent(new w.Event('change',{bubbles:true}));
-D.querySelector('#mbody [data-xh=go]').click();
+{const g=()=>D.querySelector('#mbody [data-xh=go]');if(!g())D.querySelector('#mbody [data-xh=more]').click();g().click()}
 ok(pp.S().lg.me===9&&Math.abs(pp.S().r.rb-pp.S().lg.teams[9].off)<.01,'another team uses its own ratings');
 ok(errs.length===0,'no errors '+errs.join('|'));
 ok(snap()===before,'final: storage identical '+dif(snap(),before));

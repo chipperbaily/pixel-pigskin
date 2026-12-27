@@ -5,7 +5,24 @@ let fx=[];
 /* v4.43 (#103): pop() moved to fx-listen.js (screen side); the engine emits events instead */
 function mk(k,x,y,ex){return Object.assign({k,x,y,x0:x,y0:y,vx:0,vy:0,stun:0,cool:0,wait:0,inv:0,stumble:0,ph:grn()*2},ex)}
 const RRT=()=>G&&G.dfo?G.dfo.r:S.r; /* v2.58: the ratings of the team with the ball (the opponent's in DEFENSE ONLY) */
-function startGame(){
+/* ONE WRITTEN LIST of what other files do around a step, instead of each file replacing the function (#556 step 2, #595). before(c) runs from top to bottom, after(c) from
+   bottom to top, done(c) as after, also when the step failed; c is one object for this time. A name that isn't on the list, or comes twice, is an error at once.
+   The lists: GSTART here (a game starts), RKRES in rk.js (a ranked result), FSYNC in fd.js (the friends sync), ENDSHOW in scr.js (the final screen). Nobody replaces startGame, rkApply, fdSync or endGameShow. */
+function partList(names){const P={},run=(k,c,up)=>{for(const n of up?names.slice().reverse():names){const p=P[n];if(p&&p[k])p[k](c)}};
+ return{add(n,p){if(!names.includes(n)||P[n])throw new Error('partList: '+n);P[n]=p},before(c){run('before',c)},after(c){run('after',c,1)},done(c){run('done',c,1)}}}
+const GSTART=partList(['quick',   /* qpx.js   ONE DRIVE and COACH ONLY, from QUICK PLAY's EXH; arms 'drive' */
+ 'drive',    /* od.js    ONE DRIVE's situation; marks the game */
+ 'daily',    /* dl.js    the DAILY's ratings, level and rival; marks the game */
+ 'season',   /* sea.js   the season a ranked game counts for */
+ 'rival',    /* rkc.js   the ranked rival's name and colours: before 'myteam', which checks the jerseys */
+ 'myteam',   /* rt.js    MY RANKED TEAM */
+ 'ranked',   /* rk.js    the ranked ratings, level and coin toss; marks the game */
+ 'tell',     /* n3.js    after: says once why a game is on PIXEL */
+ 'fresh',    /* penew.js nothing of the last STADIUM game is left */
+ 'film']);    /* rec.js   after, first of all: the recorder starts */
+const onGameStart=(name,part)=>GSTART.add(name,part);
+function startGame(){const c={};GSTART.before(c);startGameCore();GSTART.after(c)}
+function startGameCore(){
  gsClear(); /* v1.77: a new game replaces any saved one */
  const ex=EXH;EXH=null;const o=ex?ex.o:nextOpp(),home=ex?ex.home:homeOf(o);
  G={opp:o,oc:o.col||COLORS[o.ci],label:typeof RKD!=='undefined'&&RKD.arm?'RANKED':ex?'QUICK PLAY':nextLabel(),exh:!!ex,home,qLen:S.qLen,clock:S.qLen*4,me:0,op:0,los:25,down:1,fd:35,mode:'banner',ot:false,play:null,bn:null,kick:null,t:0,poss:'me',

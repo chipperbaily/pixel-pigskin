@@ -89,8 +89,8 @@ function ssLevel(){try{if(!S||!S.lg||!S.id)return'';const K='pixelPigskin.lvseen
   if(cd){const k=h.indexOf('<div class="hbcols">');if(k>0)h=h.slice(0,k)+cd+h.slice(k)}}catch(e){quiet('ssn:hbHub',e)}return h}}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-ssc]');if(!b)return;try{if(S&&S.ssc){S.ssc.done=1;save()}const c=b.closest('.ssc');if(c)c.remove()}catch(x){quiet('ssn:on click',x)}});
 /* the result screens: one "where you stand" line under the score */
-{const e0=endGameShow;endGameShow=function(d){const r=e0.apply(this,arguments);try{if(d&&!d.exh&&!(G&&G.exh)){const t=ssStand(),p=document.getElementById('post');
-  if(t&&p&&!p.querySelector('.ssst')){const at=p.querySelector('h1'),e=document.createElement('p');e.className='ssst';e.textContent=t;if(at&&at.nextElementSibling)at.nextElementSibling.after(e);else p.appendChild(e)}}}catch(x){quiet('ssn:endGameShow',x)}return r}}
+onEndShow('stand',{after({d}){try{if(d&&!d.exh&&!(G&&G.exh)){const t=ssStand(),p=document.getElementById('post');
+  if(t&&p&&!p.querySelector('.ssst')){const at=p.querySelector('h1'),e=document.createElement('p');e.className='ssst';e.textContent=t;if(at&&at.nextElementSibling)at.nextElementSibling.after(e);else p.appendChild(e)}}}catch(x){quiet('ssn:endGameShow',x)}}});
 {const f0=foSimShow;foSimShow=function(){const r=f0.apply(this,arguments);try{const t=ssStand(),u=document.querySelector('#post .fres');if(t&&u&&!u.querySelector('.ssst')){
   const li=document.createElement('li');li.className='ssst';li.textContent=t;u.appendChild(li);const pl=[...u.children].find(x=>/^PLACE/i.test(x.textContent||'')&&x!==li);if(pl&&/^Place:/.test(t))pl.remove()}}catch(e){quiet('ssn:foSimShow',e)}return r}}
 

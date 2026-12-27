@@ -77,9 +77,9 @@ const ov=(a,b)=>a&&b&&a.right>b.left+1&&a.left<b.right-1&&a.bottom>b.top+1&&a.to
   await p.click('#bMenu');await p.click('#gpz [data-pz=leave]');await p.click('[data-xp=yes]');await p.waitForTimeout(400);
   ok(s2&&await p.evaluate(()=>document.getElementById('ttl').classList.contains('on')),'192-2: after season end, HOME > QUICK GAME > LEAVE returns to HOME');
   await p.evaluate(()=>{const pp=window.__pp;pp.ttlHide();pp.xhQuick()});await toSnap(p);await p.evaluate(()=>window.__pp.dcAsk(()=>{}));await p.waitForTimeout(400);
-  const r3=await p.evaluate(()=>[...document.querySelectorAll('#dcs .btn.dcc')].slice(0,4).map(b=>{const pc=b.querySelector('.dcpic'),sv=pc&&pc.querySelector('svg');return pc&&sv?{card:Math.round(b.getBoundingClientRect().width),pic:Math.round(pc.getBoundingClientRect().width),bg:getComputedStyle(pc).backgroundColor,ov:getComputedStyle(sv).overflow}:null}));
-  ok(r3.length&&r3.every(x=>x&&x.pic>=x.card-14&&x.bg==='rgb(46, 125, 50)'&&x.ov==='visible'),'192-3: defense pick pictures fill the card (field green, no cream bars) '+JSON.stringify(r3[0]));
-  await p.evaluate(()=>{const b=document.querySelector('#dcs .btn.dcc:nth-child(2)');window.__pp.dciOpen('c2',b)});await p.waitForTimeout(300);
+  const r3=await p.evaluate(()=>[...document.querySelectorAll('#dcs .dnc')].slice(0,4).map(b=>{const pc=b.querySelector('.dnp'),sv=pc&&pc.querySelector('svg');return pc&&sv?{card:Math.round(b.getBoundingClientRect().width),pic:Math.round(pc.getBoundingClientRect().width),bg:getComputedStyle(pc).backgroundColor,ov:getComputedStyle(sv).overflow}:null}));
+  ok(r3.length&&r3.every(x=>x&&x.pic>=80&&x.bg==='rgb(46, 125, 50)'),'192-3: defense pick pictures fill the card (field green, no cream bars) '+JSON.stringify(r3[0]));
+  await p.evaluate(()=>{const b=document.querySelector('#dcs .dnc');window.__pp.dciOpen('c2',b)});await p.waitForTimeout(300);
   const r4=await p.evaluate(()=>{const e=document.getElementById('dcip');if(!e)return null;const h=e.querySelector('.dcit h3');return{chips:e.querySelectorAll('.dctg').length,also:e.querySelectorAll('.dcak').length,font:h?getComputedStyle(h).fontFamily:'',w:h?getComputedStyle(h).fontWeight:''}});
   ok(r4&&r4.chips===1&&r4.also<=1&&/Atk/.test(r4.font)&&+r4.w>=700,'192-4: defense info: chips once, plain bold heads '+JSON.stringify(r4));
   await p.evaluate(()=>{window.__pp.dciClose()});

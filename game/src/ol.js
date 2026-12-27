@@ -238,7 +238,7 @@ function olRecap(rc,d){
  olAp('rc',d.st.s);const st=d.st;let t='',sb='';
  try{
   if(rc.k==='toss'){t='COIN TOSS';sb=(st.fp===OL.seat?'YOU':G.opp.name)+' RECEIVE'+(st.fp===OL.seat?'':'S')+' THE OPENING KICK'}
-  else{const c=Object.assign({},rc);t=olTxt(c.bt,40);sb=olTxt(c.bs,90).replace(/OPPONENT BALL/g,'YOUR BALL').replace(/OPPONENT \+2/g,'YOUR TEAM +2');
+  else{const c=Object.assign({},rc);t=olTxt(c.bt,40);sb=olTxt(c.bs,90).replace(/THEIR BALL AT (YOUR|THEIR|MIDFIELD)/,(m,w)=>'YOUR BALL AT '+(w==='YOUR'?'THEIR':w==='THEIR'?'YOUR':w)).replace(/OPPONENT BALL/g,'YOUR BALL').replace(/OPPONENT \+2/g,'YOUR TEAM +2');
    if(c.kind!=='pick6'&&!/YOUR/.test(sb)&&sb.indexOf('\n')<0)sb=G.opp.name.slice(0,16)+(sb?' - '+sb:'');
    for(const k of['s','bt','bs','bc','k'])delete c[k];c.dview=1;G.recap=c;RC_SHOW=true;OL.force=true}   /* v3.79: dview = the defense phone reads it (YOUR SLANT GUESSED ...) */
  }catch(e){quiet('ol:olRecap',e)}
@@ -652,7 +652,7 @@ function olLinkBn(m){ /* the result banner of the play I am watching, shown at o
  if(!OL.on||OL.fin||!LV.on||!LV.g||!G||!G.online||!m||m.s!==LV.s||LV.bn)return;
  const key=m.s+':'+m.k,ns=+m.ns;if(OL.bnSeen===key||!(ns>0)||ns<=OL.rcSeen)return; /* already shown (room copy first) */
  const secs=Math.max(.3,Math.min(8,+m.secs||1.4)),pre=Math.max(0,Math.min(2,+m.pre||0));
- let sb=olTxt(m.sub,90).replace(/OPPONENT BALL/g,'YOUR BALL').replace(/OPPONENT \+2/g,'YOUR TEAM +2');
+ let sb=olTxt(m.sub,90).replace(/THEIR BALL AT (YOUR|THEIR|MIDFIELD)/,(m,w)=>'YOUR BALL AT '+(w==='YOUR'?'THEIR':w==='THEIR'?'YOUR':w)).replace(/OPPONENT BALL/g,'YOUR BALL').replace(/OPPONENT \+2/g,'YOUR TEAM +2');
  if(m.kd!=='pick6'&&!/YOUR/.test(sb)&&sb.indexOf('\n')<0)sb=G.opp.name.slice(0,16)+(sb?' - '+sb:'');
  const dl=Array.isArray(m.dl)?m.dl.slice(0,5).map(x=>olTxt(x,80)).filter(Boolean):null;
  OL.bnSeen=key;OL.rcSeen=Math.max(OL.rcSeen,ns);

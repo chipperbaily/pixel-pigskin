@@ -25,8 +25,8 @@ const OD=(()=>{
   if(typeof api.onEnd==='function'){try{api.onEnd(r)}catch(e){try{endGame()}catch(x){quiet('od:end',x)}}}else{try{endGame()}catch(e){quiet('od:end',e)}}
   return true}
  /* the start */
- {const s0=startGame;startGame=function(){const a=armed;armed=false;if(a)SIT_GO=sitNorm(SIT,G&&G.qLen||(typeof S!=='undefined'&&S&&S.qLen)||90);const r=s0.apply(this,arguments);
-  if(a&&G){G.od={n:0,me0:G.me|0,done:0,res:null}}return r}}
+ onGameStart('drive',{before(c){const a=c.drive=armed;armed=false;if(a)SIT_GO=sitNorm(SIT,G&&G.qLen||(typeof S!=='undefined'&&S&&S.qLen)||90);},after(c){
+  if(c.drive&&G)G.od={n:0,me0:G.me|0,done:0,res:null}}});
  /* the plays used: every snap of mine (a run or a pass, a spike or a kneel) */
  {const n0=continueDrive;continueDrive=function(){if(live())G.od.n++;return n0.apply(this,arguments)}}
  /* how it ends */

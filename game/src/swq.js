@@ -23,7 +23,7 @@ const SWQ=(()=>{
  function feed(){const h=H;if(!h)return;try{const now=performance.now();if(now-h.t>1500||!n3Game()){H=null;return}if(!h.mv||!n3Pre()||n3Walk()||!PEN.p||N3.B)return;H=null;
   const q=qbAt(N3.st),near=on(q,h.x,h.y);if(!q||!near&&!h.old)return;const dx=near?0:q.x-h.x,dy=near?0:q.y-h.y,ev=(x,y,t)=>({id:h.id,x:x+dx,y:y+dy,t,mouse:false});
   if(!N3.T.down(ev(h.x,h.y,now+PPNEW.touchTune.snapWait+50),n3Ctx()))return;api.n++;   /* the pack's wait after a line-up is for taps; this finger has moved, so it means the snap */
-  if(h.up){N3.T.up(ev(h.cx,h.cy,now),n3Ctx());return}N3.ptr={id:h.id,dx,dy};N3.T.move(ev(h.cx,h.cy,now),n3Ctx())}catch(x){H=null}}
+  if(h.up){N3.T.up(ev(h.cx,h.cy,now),n3Ctx());return}n3PsAdd({id:h.id,dx,dy});N3.T.move(ev(h.cx,h.cy,now),n3Ctx())}catch(x){H=null}}
  addEventListener('pointermove',e=>{const h=H;if(!h||e.pointerId!==h.id)return;h.cx=e.clientX;h.cy=e.clientY;if(Math.hypot(h.cx-h.x,h.cy-h.y)>=MIN)h.mv=true},true);
  addEventListener('pointerup',e=>{if(H&&e.pointerId===H.id){if(H.mv)H.up=true;else H=null}},true);addEventListener('pointercancel',()=>{H=null},true);
  const api={n:0,MIN,hold,feed};return api})();

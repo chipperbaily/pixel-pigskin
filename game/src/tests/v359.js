@@ -16,16 +16,16 @@ const ROOT='/home/claude/pp',FILE='file:///home/claude/pp/index.html',URL='http:
  for(const [W,H] of [[844,390],[390,844]]){const {c,p,errs}=await page(W,H);await game(p);
   await p.evaluate(()=>{const pp=window.__pp;pp.G().me=0;pp.G().op=7;pp.dcAsk(70)});await sleep(250);
   const r=await biggest(p);ok(/dcdd/.test(r.cls||'')&&/1ST & 10/.test(r.txt),W+'x'+H+' coach: the largest text is the down & distance "'+r.txt+'" ('+r.z+' px)');
-  ok(/^at your 30 · down 7/.test(r.sit),W+'x'+H+' the line under it: "'+r.sit+'"');
-  const a=await p.evaluate(()=>{const e=document.getElementById('dcs'),au=e.querySelector('[data-dc=auto]');return{card:au.textContent,svg:!!au.querySelector('svg'),go:e.querySelector('.dcbar [data-dc=go]').textContent,tag:[...e.querySelectorAll('.dcsg')].map(x=>x.closest('[data-dc]').dataset.dc),id:window.__pp.dcAutoPick()}});
-  ok(/AUTO: [A-Z0-9]/.test(a.card)&&a.svg&&/CALL IT: AUTO \(.+\)/.test(a.go)&&a.tag.length===1&&a.tag[0]===a.id,W+'x'+H+' AUTO card "'+a.card.slice(0,30)+'" with its diagram; "'+a.go+'"; AUTO PICK tag on '+a.tag);
+  ok(/^down 0-7/.test(r.sit),W+'x'+H+' the line under it: "'+r.sit+'"');
+  const a=await p.evaluate(()=>{const e=document.getElementById('dcs'),au=e.querySelector('.dnl');return{card:au.querySelector('.dnq').textContent,svg:!!au.querySelector('svg'),go:e.querySelector('.dcbar [data-dc=go]').textContent,tag:[...e.querySelectorAll('.dns')].map(x=>x.parentNode.querySelector('[data-dc]').dataset.dc),id:window.__pp.dcAutoPick()}});
+  ok(/^[A-Z0-9]/.test(a.card)&&a.svg&&/^X?AUTO, THIS DRIVE/.test(a.go)&&a.tag.length===1&&a.tag[0]===a.id,W+'x'+H+' AUTO card "'+a.card.slice(0,30)+'" with its diagram; "'+a.go+'"; AUTO PICK tag on '+a.tag);
   ok(!errs.length,W+'x'+H+' no page errors '+errs.slice(0,1));await c.close()}
  /* 2 Coach: 50 snaps, the AUTO call shown is the call played */
  {const {c,p}=await page(844,390);await game(p);
   const r=await p.evaluate(async()=>{const pp=window.__pp,G=pp.G,bad=[];let k=0;
-   for(let i=0;i<50;i++){const g=G();g.me=(i*3)%28;g.op=(i*5)%31;g.half=false;g.ot=false;g.clock=g.qLen*4-5-(i%5)*20;pp.dcAsk(10+(i*13)%80);const shown=document.querySelector('#dcs [data-dc=auto] b').textContent.replace('AUTO: ','');
+   for(let i=0;i<50;i++){const g=G();g.me=(i*3)%28;g.op=(i*5)%31;g.half=false;g.ot=false;g.clock=g.qLen*4-5-(i%5)*20;pp.dcAsk(10+(i*13)%80);const shown=document.querySelector('#dcs .dnq b').textContent;
     pp.dcGo();let t=0,txt='';while(t++<400){const g2=G();txt=(g2&&g2.bn&&(g2.bn.sub||''))+' '+(document.getElementById('pbp')||{}).textContent;if(/YOU CALLED /.test(txt))break;pp.update(.05)}
-    const m=/YOU CALLED (.+?) - THEY/.exec(txt);if(m){k++;if(m[1]!==shown)bad.push([shown,m[1]])}
+    const m=/YOU CALLED (.+?) [-·] THEY/.exec(txt);if(m){k++;if(m[1]!==shown)bad.push([shown,m[1]])}
     let q=0;while(G().mode!=='presnap'&&G().mode!=='over'&&q++<3000)pp.update(.2);if(G().mode==='over')break}
    return{k,bad}});
   ok(r.k>=50&&!r.bad.length,'2: coach: over '+r.k+' drives the AUTO call shown is the call played '+JSON.stringify(r.bad.slice(0,3)));await c.close()}
@@ -54,8 +54,8 @@ const ROOT='/home/claude/pp',FILE='file:///home/claude/pp/index.html',URL='http:
    await A.p.waitForFunction(()=>{const b=document.querySelector('[data-ol=start]');return b&&!b.disabled},null,{timeout:10000});await A.p.click('[data-ol=start]');
    for(const X of [A,B])await X.p.waitForFunction(()=>{const d=window.__pp.OL.room;return d&&d.phase==='pick'},null,{timeout:10000});
    const def=await A.p.evaluate(()=>window.__pp.OL.room.st.po===window.__pp.OL.seat)?B:A;await def.p.waitForFunction(()=>window.__pp.dc().on,null,{timeout:8000}).catch(async e=>{console.log('DBG',await def.p.evaluate(()=>{const pp=window.__pp;return JSON.stringify({vk:pp.OL.vk,mode:pp.G()&&pp.G().mode,scr:pp.UI&&pp.UI.scr,turn:document.body.className,ol:(document.getElementById('ol')||{}).innerText})}));throw e});await sleep(300);
-   const r=await biggest(def.p);ok(/dcdd/.test(r.cls||'')&&/1ST & 10/.test(r.txt)&&/^at (your|their) \d+/.test(r.sit)&&/Pick in \d+/.test(r.sit),W+'x'+H+' online: "'+r.txt+'" is the largest text; "'+r.sit+'"');
-   const shown=await def.p.evaluate(()=>({id:window.__pp.dcAutoPick(),card:document.querySelector('#dcs [data-dc=auto] b').textContent}));
+   const r=await biggest(def.p);ok(/dcdd/.test(r.cls||'')&&/1ST & 10/.test(r.txt)&&/Pick in \d+/.test(r.sit),W+'x'+H+' online: "'+r.txt+'" is the largest text; "'+r.sit+'"');
+   const shown=await def.p.evaluate(()=>({id:window.__pp.dcAutoPick(),card:document.querySelector('#dcs .dnq b').textContent}));
    if(timeout)await def.p.evaluate(()=>{const pp=window.__pp;pp.OL.pickAt=Date.now()-31000;pp.olTick()});else await def.p.evaluate(()=>window.__pp.dcGo());
    let pk=null;for(let i=0;i<40&&!pk;i++){await sleep(150);const d=S.docs.get('rooms/'+code);pk=d&&d.data&&d.data.pk}
    ok(pk&&pk.d===shown.id,W+'x'+H+' online'+(timeout?' (the 30 s timer ran out)':'')+': the defense sent is the AUTO call shown ('+shown.card+' = '+(pk&&pk.d)+')');

@@ -19,7 +19,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  ok(t0.to==='{"me":3,"op":3}'&&t0.left===3,'a new game gives 3 timeouts to each team ('+t0.to+')');
  await p.click('#bMenu');await p.waitForTimeout(150);
  const mn=await p.evaluate(()=>{const b=document.querySelector('[data-pz=to]');const r=b&&b.getBoundingClientRect();return{t:b?b.textContent:null,h:r?r.height:0}});
- ok(mn.t==='TIMEOUT (3 LEFT)','the MENU sheet has TIMEOUT with the number left ('+mn.t+')');
+ ok(mn.t==='TIMEOUT (3)','the MENU sheet has TIMEOUT with the number left ('+mn.t+')');
  ok(mn.h>=44,'the MENU TIMEOUT button is at least 44 px tall ('+Math.round(mn.h)+')');
  await p.click('[data-pz=to]');await p.waitForTimeout(100);
  ok(await p.evaluate(()=>window.__pp.G().to.me)===2,'using one leaves 2 ('+await p.evaluate(()=>window.__pp.G().to.me)+') and the sheet closes');

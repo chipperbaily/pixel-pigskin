@@ -1,6 +1,6 @@
 /* v5.82 (#523, Gameplay) READ THE COVERAGE: a quiz in the TRAINING ROOM (the screen is Build's). Each round shows a defense lined up before the snap, from the
    game's own schemes (DEFD); 1) NAME IT: three or four big answers; 2) PICK THE THROW: tap the receiver who should be open, then the play runs so you see why.
-   One line says why it was right or wrong, in the casual words. A streak count; no rating, no sign-in. PIXEL (the TRAINING ROOM is PIXEL today).
+   One line says why it was right or wrong, in the casual words. A streak count; no rating, no sign-in. PIXEL, and STADIUM with its own list (THS, #589).
    THE RIGHT THROW IS MEASURED, not guessed (v5.89, #523: a new list; the first one came from four plays, left interceptions out, and had WR1 right in 9 of 10):
    63 pass plays on PIXEL at level 5 against the 17 defenses, every receiver thrown to at 1.6 s. A round keeps a throw only where two separate seed sets (200
    throws a receiver each) name the same man, by 1.5 yd a throw or more in each with an interception counted as -45, he is picked at most 8% of the time, and he
@@ -10,7 +10,7 @@
    3 = also the looks that hide what they are: FIRE ZONE, SAFETY BLITZ, 4-3 UNDER, DIME DROP 8, COVER 3 SKY, MINT FRONT COVER 6, 2-MAN RAT, COVER 4 SOLO.
    A round with no measured throw (some defenses have none) is NAME IT only (throw: null).
    Follows #527: one name for the game, QZ; everything else stays inside.
-   FOR BUILD:  QZ.round(step, i)   round i of a step (wraps), or QZ.next(step) for a fresh one (no repeat of the last 3):
+   FOR BUILD:  QZ.round(step, i, eng)   round i of a step (wraps), or QZ.next(step, eng) for a fresh one (no repeat of the last 3); eng 'new' = STADIUM's throws, else PIXEL's:
                  {step, def: {id, name}, name: {choices: [labels], answer: label}, throw: null | {play, slot (0 WR1, 1 WR2, 2 WR3, 3 RB, 4 TE), route, gain, next}}
                Line up: start the TRAINING ROOM's play with def.id forced (pickDef) and throw.play called; draw before the snap as the game does.
                QZ.nameIt(round, label) -> {right, why};   QZ.pickThrow(round, slot) -> {right, why}; then run the play (throw to the slot tapped) to show it.
@@ -19,6 +19,9 @@ const QZ=(()=>{
  const KEY='pixelPigskin.quiz';
  /* [defense id, play, open slot, yd a throw to him, yd to the next best] (an interception = 0 yd here) */
   const TH=[["c1","TIGHT RUBS",2,9.0,6.6],["c2","MESH",0,11.5,4.5],["c2","SAIL",0,12.1,7.7],["c3","SPLIT FLARE",1,7.2,4.3],["c3","TE SEAM",1,9.1,8.2],["c0","SMASH",2,11.0,8.7],["b1","2TE POSTS",2,9.9,8.3],["c4","SAIL",1,9.0,8.3],["c4","TIGHT RUBS",2,9.7,5.9],["t2","2TE MESH",0,10.5,5.9],["t2","SPREAD MILLS",1,10.0,7.2],["c2m","SPRINT OUT",1,8.9,6.7],["c6","TIGHT RUBS",2,10.3,5.0],["fz","WIDE SWING",3,12.2,9.7],["fz","TE SHALLOW",2,10.4,8.3],["sb","WIDE CROSS",0,15.2,8.0],["sb","TE SEAM",1,10.3,7.2],["under","STACKS MESH",1,8.5,6.8],["drop8","TIGHT RUBS",2,8.7,5.7],["drop8","TRIPS FLOOD",0,9.9,8.1],["sky","SMASH",2,10.1,8.1],["sky","SPLIT FLARE",1,6.7,5.2],["mint6","ROLL SMASH",2,11.1,9.0],["mint6","MESH",0,15.3,6.4],["c4solo","BUNCH L SHOT",1,11.7,8.0],["c4solo","SPLIT FLARE",0,8.2,5.1]];
+ /* the same for STADIUM (#589, pack 49): all 1,071 pairs of play and defense tried, the best 123 again on two fresh sets of throws, 72 held up; these 25 are spread over the defenses and the receivers and
+    came out right again on fresh throws. ARCADE, level 5, thrown at 1.6 s. The two lists share few plays: the engines' right man is not the same. Test: tests/v594qzs.js; run it again after a pack that changes coverage. */
+  const THS=[["c1","TRIPS SNAG",1,12.1,4.8],["c1","MESH",0,10.8,8.6],["c2","MESH",0,10.8,4.6],["c3","CORNER POST",0,12.2,7.7],["c0","DBL WING MESH",4,15.2,9.1],["c0","STACK SHOT",1,14.1,10.0],["b1","TIGHT RUBS",0,9.2,4.5],["b1","BUNCH L SHOT",1,10.5,4.7],["c4","BUNCH MESH",1,9.0,4.1],["c4","TIGHT VERTS",4,8.1,7.2],["t2","SPRINT OUT",1,12.4,5.3],["c2m","TRIPS SNAG",1,9.3,6.1],["c2m","TIGHT RUBS",2,7.9,4.3],["c6","STACKS MESH",1,14.3,9.4],["fz","TWINS SWITCH",0,11.7,8.9],["sb","SPREAD MILLS",1,13.6,5.7],["under","WING CROSS",0,10.6,5.5],["under","COMEBACKS",2,8.7,7.6],["drop8","SAIL",2,8.3,6.2],["sky","WHEEL",3,6.5,5.6],["sky","DEEP CROSS",2,10.2,6.1],["mint6","STACKS MESH",1,11.5,6.6],["mint6","EMPTY SPACING",4,7.2,5.6],["2mrat","WIDE SWING",4,8.3,7.1],["c4solo","DBL WING MESH",0,10.3,2.6]];
  const STEP=[null,['c1','c2','c3','c0','b1'],['c1','c2','c3','c0','b1','c4','t2','c2m','c6'],['c1','c2','c3','c0','b1','c4','t2','c2m','c6','fz','sb','under','drop8','sky','mint6','2mrat','c4solo']];
  const SLOT=['WR1','WR2','WR3','RB','TE'];
  const WHY={
@@ -43,14 +46,14 @@ const QZ=(()=>{
  function inBook(name){try{return!(S&&S.plays)||S.plays.some(p=>p.name===name)}catch(e){return true}}
  function routeOf(play,slot){const p=playOf(play),t=p&&p.p&&p.p[slot]?String(p.p[slot].t||''):'';return ROUTE[t]||t||'route'}
  function rng(seed){let a=seed>>>0||1;return()=>{a=(a*1664525+1013904223)>>>0;return a/4294967296}}
- function round(step,i){step=Math.max(1,Math.min(3,step|0||1));const ids=STEP[step],L=labels(step);
+ function round(step,i,eng){step=Math.max(1,Math.min(3,step|0||1));const ids=STEP[step],L=labels(step);
   /* each defense once with each of its measured throws, then the ones with none (NAME IT only) */
-  const list=[];for(const id of ids){const t=TH.filter(r=>r[0]===id&&inBook(r[1]));if(t.length)t.forEach(r=>list.push([id,r]));else list.push([id,null])}
+  const list=[],TB=eng==='new'?THS:TH;for(const id of ids){const t=TB.filter(r=>r[0]===id&&inBook(r[1]));if(t.length)t.forEach(r=>list.push([id,r]));else list.push([id,null])}
   const k=((i|0)%list.length+list.length)%list.length,[id,r]=list[k],d=dOf(id),ans=fam(d),R=rng(step*7919+k*104729);
   const others=L.filter(x=>x!==ans).sort(()=>R()-.5).slice(0,step===1?3:3),ch=[ans,...others].sort(()=>R()-.5);
   return{step,i:k,of:list.length,def:{id,name:d?d.name:id},name:{choices:ch,answer:ans},
    throw:r?{play:r[1],slot:r[2],route:routeOf(r[1],r[2]),gain:r[3],next:r[4]}:null}}
- const last=[];function next(step){const n=round(step,0).of;let i=0,t=0;do{i=Math.floor(Math.random()*n);t++}while(last.includes(step+':'+i)&&t<20);last.push(step+':'+i);if(last.length>3)last.shift();return round(step,i)}
+ const last=[];function next(step,eng){const n=round(step,0,eng).of;let i=0,t=0;do{i=Math.floor(Math.random()*n);t++}while(last.includes(step+':'+i)&&t<20);last.push(step+':'+i);if(last.length>3)last.shift();return round(step,i,eng)}
  function nameIt(r,label){const right=label===r.name.answer,w=WHY[r.name.answer]||'';
   return{right,why:(right?'Right: '+r.name.answer+'. ':'It was '+r.name.answer+' ('+r.def.name+'). ')+w}}
  function pickThrow(r,slot){const t=r.throw;if(!t)return{right:false,why:''};const right=(slot|0)===t.slot,who=SLOT[t.slot]+"'s "+t.route;

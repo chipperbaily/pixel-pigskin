@@ -24,17 +24,18 @@ function drvOpen(d){const{s}=d;drvClear();
   (s.pl&&s.pl.length?`<button type="button" class="dvlk" id="dvLk">See their drive</button>`:'');
  const yb=e.querySelector('#dvYB'),dm=e.querySelector('#dvDM');
  const put=x=>{yb.style.left=(10+Math.min(st,x))/120*100+'%';yb.style.width=Math.abs(x-st)/120*100+'%';dm.style.left=(10+x)/120*100+'%'};
- const rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||DCN.seen();
  e.classList.add('on');
- if(rm){put(end);e.classList.add('fin');DRV.tm.push(setTimeout(drvGo,DRV_HOLD+600))}
+ if(rm){put(end);e.classList.add('fin');DRV.tm.push(setTimeout(drvEnd,DRV_HOLD+600))}
  else{put(st);const t0=performance.now();const step=()=>{if(!DRV.on||DRV.g!==G)return;const u=Math.min(1,(performance.now()-t0)/DRV_MOVE),k=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;put(st+(end-st)*k);if(u<1)requestAnimationFrame(step);else e.classList.add('fin')};requestAnimationFrame(step);
-  DRV.tm.push(setTimeout(drvGo,DRV_MOVE+DRV_HOLD))}
+  DRV.tm.push(setTimeout(drvEnd,DRV_MOVE+DRV_HOLD))}
  DRV.wd=setInterval(()=>{const ap=document.getElementById('app');if(DRV.on&&(G!==DRV.g||!G||G.mode!=='pbp'||!ap||!ap.classList.contains('gm')))drvClear()},100);
  return true}
 /* v5.02 (#215 4): the points of the drive on show, for the scoreboard (p4.js), so it agrees with the panel's score line */
 function drvPts(){try{return DRV.on&&DRV.g===G&&DRV.d&&DRV.d.s?(DRV.d.s.pts|0):0}catch(e){return 0}}
+const drvEnd=()=>{const g=DRV.g;pzWait(()=>{if(DRV.g===g)drvGo()})};
 function drvGo(){if(!DRV.on)return;const d=DRV.d,g=DRV.g;drvClear();if(g!==G||!G)return;try{d.done&&d.done()}catch(x){window.__pbperr=(window.__pbperr||[]).concat(String(x&&x.stack||x));if(G&&G.mode==='pbp')G.mode='banner'}}
 function drvTable(){if(!DRV.on)return;const d=DRV.d;drvClear();pbpOpen(Object.assign({},d,{full:1,begin:()=>{}}))}   /* the mode is already 'pbp' */
 document.addEventListener('click',x=>{if(!DRV.on)return;const t=x.target;if(t.closest&&t.closest('#dvLk')){x.preventDefault();drvTable();return}if(t.closest&&t.closest('#drvf'))drvGo()},true);
-document.addEventListener('keydown',x=>{if(!DRV.on)return;if(x.key==='Escape'||x.key==='Enter'||x.key===' '){x.preventDefault();x.stopImmediatePropagation();drvGo()}},true);
+document.addEventListener('keydown',x=>{if(!DRV.on||GPZ.on)return;if(x.key==='Escape'){x.preventDefault();x.stopImmediatePropagation();pzOpen();return}   /* v5.92 (#575) */if(x.key==='Enter'||x.key===' '){x.preventDefault();x.stopImmediatePropagation();drvGo()}},true);
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DRV,drvOpen,drvGo,drvTable})}catch(e){quiet('drv:start',e)}})}catch(e){quiet('drv:start',e)}

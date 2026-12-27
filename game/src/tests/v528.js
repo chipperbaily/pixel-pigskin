@@ -2,8 +2,8 @@
    joins the trail, the REPORT names it, kept over a restart by version, cleared once sent; starting up and the menus leave none. Usage: node v528.js [page dir] */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const SRC=path.join(__dirname,'..'),ROOT=path.resolve(process.argv[2]||SRC);let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++;return !!c};
-/* not the game's own: Gameplay's (pe, penew), the League home's (lg-, lc-, bh-, brain, std), the helper itself */
-const NOT=/^(pe|penew|crumb|lg-.*|lc-.*|bh-.*|brain|std)\.js$/;
+/* not the game's own: the League home's (lg-, lc-, bh-, brain, std), the helper itself */
+const NOT=/^(crumb|lg-.*|lc-.*|bh-.*|brain|std)\.js$/;
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';const f=path.join(ROOT,u);if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript'}[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const list=/cat (head\.html[^>]*)>/.exec(fs.readFileSync(path.join(SRC,'build.sh'),'utf8'))[1].split(/\s+/).filter(f=>f.endsWith('.js')&&!NOT.test(f)),bad=[];let n=0;

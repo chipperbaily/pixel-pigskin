@@ -113,10 +113,10 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  else if(d.rtx)t2[d.rtx]=!t2[d.rtx];else if(d.rtl!=null)rtPick(t2,'lg',RT_LOGOS[+d.rtl][0],+d.rtl,RT_NOWN.lg);else if(d.rtf!=null)t2.fl=+d.rtf;else if(d.rtm!=null){if(+d.rtm===9)t2.em=true;else{const i=d.rtm[0]==='x'?RT_NOWN.mid+RT_MID.slice(RT_NOWN.mid).findIndex(m=>m[2]===d.rtm.slice(1)):+d.rtm;rtPick(t2,'mid',RT_MID[i][2],i,RT_NOWN.mid);t2.em=false}}else if(d.rte!=null)t2.ez=+d.rte;else if(d.rtb!=null)t2.bd=+d.rtb;
  else return;rtSet(t2);rtDraw()}catch(x){quiet('rt:on click',x)}});
 /* ---- in a ranked game: my side is the ranked team (name, colours, uniform) and the field is its field ---- */
-{const g0=startGame;startGame=function(){try{if(RKD.arm&&S&&S.sbx&&S.lg){const t=rtGet(),u=rtUni(t);S.lg=Object.assign({},S.lg,{teams:S.lg.teams.slice()});const L=S.lg;const me=L.teams[L.me]=Object.assign({},L.teams[L.me]);   /* a copy: the quick-play league the sandbox came from keeps its team */
+onGameStart('myteam',{before(){try{if(RKD.arm&&S&&S.sbx&&S.lg){const t=rtGet(),u=rtUni(t);S.lg=Object.assign({},S.lg,{teams:S.lg.teams.slice()});const L=S.lg;const me=L.teams[L.me]=Object.assign({},L.teams[L.me]);   /* a copy: the quick-play league the sandbox came from keeps its team */
   me.name=t.n;me.col={c:t.c,d:t.d};me.uni=null;me.wd={helmet:[u.helmet],jersey:[u.jersey],pants:[u.pants],socks:[u.socks],sel:{helmet:0,jersey:0,pants:0,socks:0},gloves:u.gloves,shoes:u.shoes};S.name=t.n;
   try{const o=EXH&&EXH.o;if(o)o.uni=rkuRivalUni(rkRival(RKD.arm.pl?200:RKD.arm.r),u.jersey.main);if(o&&o.uni)o.col=Object.assign({},rkuRivalTeam(rkRival(RKD.arm.pl?200:RKD.arm.r)).col)}catch(e){quiet('rt:startGame',e)}}}catch(e){quiet('rt:startGame',e)}
- return g0.apply(this,arguments)}}
+ }});
 {const f0=flGet,m0=flMidGet,z0=flEzGet,inRk=()=>{try{return!!(G&&G.rk&&rtOn())}catch(e){return false}};
  flGet=function(){return inRk()?rtGet().fl:f0()};flMidGet=function(){if(!inRk())return m0();const t=rtGet(),x=rtMidX(t);if(x&&rtOpen(x[1])&&rtMidPic(x,t.c,t.d))return'x'+x[2]+t.c+t.d;return rtOpen(RT_MID[t.mid][1])?t.mid:3};flEzGet=function(){if(!inRk())return z0();const t=rtGet();return rtOpen(RT_EZ[t.ez][1])?t.ez:0}}
 /* ---- an online game started from FRIENDS: my side is the ranked team, so the friend's phone draws it ---- */
@@ -135,10 +135,10 @@ async function rtCloud(){if(!acEmail()||!FD.me)return;const c=await fdConn(),pk=
  try{await c.ad.update('profiles/'+c.uid,{tm,pk:pk==null?0:pk,t:Date.now()})}catch(e){if(!tm.w&&!('em' in tm))throw e;RTE.now=1;tm=rtCloudOf();await c.ad.update('profiles/'+c.uid,{tm,pk:pk==null?0:pk,t:Date.now()})}   /* the rules without tm.w (not published yet) refuse it: the team goes up without it, as before */
  FD.me.tm=tm;FD.me.pk=pk}
 /* every profile write keeps tm and pk (fdSync / fdCreate / fdRename write the whole profile) */
-{const s0=fdSync;fdSync=async function(c){const p=await s0.apply(this,arguments);try{if(p&&!rtOn()&&p.tm&&typeof p.tm==='object'){rtSet(p.tm)}
-  else if(p&&rtOn()&&JSON.stringify(p.tm||null)!==JSON.stringify(rtCloudOf())){rtCloudSoon()}}catch(e){quiet('rt:fdSync',e)}return p}}   /* a new phone takes the team from the account */
+onFdSync('myteam',{after({p}){try{if(p&&!rtOn()&&p.tm&&typeof p.tm==='object'){rtSet(p.tm)}
+  else if(p&&rtOn()&&JSON.stringify(p.tm||null)!==JSON.stringify(rtCloudOf())){rtCloudSoon()}}catch(e){quiet('rt:fdSync',e)}}});   /* a new phone takes the team from the account */
 /* the post screen after the placement game: a one-time "Make it yours" */
-{const p0=endGameShow;endGameShow=function(d){const out=p0.apply(this,arguments);try{if(G&&G.rk&&G.rkDone&&G.rkDone.pl&&!rtOn()){const r=$('post')&&$('post').querySelector('.row');
- if(r)r.insertAdjacentHTML('afterbegin','<button class="btn alt" data-rt="open">MAKE IT YOURS: NAME YOUR TEAM</button>')}}catch(e){quiet('rt:endGameShow',e)}return out}}
+onEndShow('myteam',{after(){try{if(G&&G.rk&&G.rkDone&&G.rkDone.pl&&!rtOn()){const r=$('post')&&$('post').querySelector('.row');
+ if(r)r.insertAdjacentHTML('afterbegin','<button class="btn alt" data-rt="open">MAKE IT YOURS: NAME YOUR TEAM</button>')}}catch(e){quiet('rt:endGameShow',e)}}});
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{lgThemed,LG_REAL,LG_BASE,lgpUse,lgpCheck,RTE,RT_MID,RT_EZ,RT_BD,RT_BASE,RT_XT,cosUse,cosCheck,rtLgIx,rtMidX,rtOpen,rtTierName,PKS,pkLoad,rtCloud,rtHelmOf,rtGet,rtSet,rtFix,rtUni,rtOn,rtKey,rtOpenEd,rtHelmSvg,rtCloudOf,rtNameWhy,rtLogo,RT_LOGOS,olMeNow:()=>olMe()})}catch(e){quiet('rt:start',e)}})}catch(e){quiet('rt:start',e)}
 }

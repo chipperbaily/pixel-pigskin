@@ -12,7 +12,7 @@ function rkcInit(st){if(st.cw!=null&&st.cl!=null)return st;const h=st.hist||[];l
  let ws=0;for(const g of h){const win=!g.ff&&g.me>g.op;if(ws===0)ws=win?1:-1;else if(ws>0&&win)ws++;else if(ws<0&&!win)ws--;else break}
  let bs=0,run=0;for(let i=h.length-1;i>=0;i--){const g=h[i];if(!g.ff&&g.me>g.op){run++;bs=Math.max(bs,run)}else run=0}
  st.cw=w;st.cl=l;st.bw=bw;st.ws=ws;st.bs=bs;if(!('sh' in st))st.sh=null;return st}
-{const a0=rkApply;rkApply=function(me,op,how){const st=rkcInit(rkLoad()),sh=st.sh,pk0=Math.max(st.pk|0,st.r|0);const a=a0.apply(this,arguments);
+onRankedResult('career',{before(c){const st=c.st=rkcInit(rkLoad());c.sh=st.sh;c.pk0=Math.max(st.pk|0,st.r|0)},after({a,me,op,how,st,sh,pk0}){
  try{const win=how!=='ff'&&me>op;
   if(!a.pl&&!win&&Number.isInteger(sh)&&sh>=0){st.sh=null;const fl=(sh+1)*100;
    if(a.r1<fl){const h=st.hist[0];a.r1=fl;st.r=fl;if(h){h.r=fl;h.d=fl-a.r0;h.pr=1}a.down=rkRankIx(fl)<rkRankIx(a.r0);a.prot=1}}
@@ -20,7 +20,7 @@ function rkcInit(st){if(st.cw!=null&&st.cl!=null)return st;const h=st.hist||[];l
   else{st.cl++;st.ws=st.ws<0?st.ws-1:-1}
   if(a.up){const i=rkRankIx(a.r1);st.sh=i;st.ru={k:i,t:Date.now()}}
   if(!a.pl&&a.r1>pk0)st.pkt=Date.now();else if(a.pl)st.pkt=Date.now();
-  st.pk=Math.max(st.pk|0,st.r|0);rkSave();rkcCloudSoon()}catch(e){quiet('rkc:rkApply',e)}return a}}
+  st.pk=Math.max(st.pk|0,st.r|0);rkSave();rkcCloudSoon()}catch(e){quiet('rkc:rkApply',e)}}});
 const rkcShield=()=>{const st=rkLoad();return st.r!=null&&Number.isInteger(st.sh)&&st.sh>=0?st.sh:null};
 /* the career tiles on RANKED */
 function rkcHtml(){const st=rkcInit(rkLoad());if(st.r==null)return'';const pk=rkPeak(),k=rkKey(pk),b=st.bw,ws=st.ws|0;
@@ -31,10 +31,10 @@ const RKC_SHD='<svg class="rkshd" viewBox="0 0 20 24" width="22" height="26" ari
  const sh=rkcShield();if(sh!=null&&!rkSaved())s=s.replace('<div class="rkrat">',`<div class="rkprot" role="note">${RKC_SHD}<span>RANK PROTECTED: your next loss can't drop you below ${hmEsc(RK_RANKS[sh][0])}.</span></div><div class="rkrat">`);
  s=s.replace('<div class="rklab">LAST GAMES</div>',`${rkcHtml()}<div class="rklab">LAST GAMES</div>`)}catch(e){quiet('rkc:rkHtml',e)}return s}}
 /* the post screen: RANK PROTECTED */
-{const p0=endGameShow;endGameShow=function(d){const out=p0.apply(this,arguments);try{const a=G&&G.rk&&G.rkDone;if(a&&a.prot){const e=$('post')&&$('post').querySelector('.rkpost .sm');
- if(e)e.innerHTML=`<span class="rkprot rkprp">${RKC_SHD}${sc('RANK PROTECTED: STILL '+rkRankName(a.r1))}</span>`}}catch(e){quiet('rkc:endGameShow',e)}return out}}
+onEndShow('protect',{after(){try{const a=G&&G.rk&&G.rkDone;if(a&&a.prot){const e=$('post')&&$('post').querySelector('.rkpost .sm');
+ if(e)e.innerHTML=`<span class="rkprot rkprp">${RKC_SHD}${sc('RANK PROTECTED: STILL '+rkRankName(a.r1))}</span>`}}catch(e){quiet('rkc:endGameShow',e)}}});
 /* the rival team: the ranked bot's name and colours (look only; set before MY RANKED TEAM checks the jerseys don't clash) */
-{const g0=startGame;startGame=function(){try{if(RKD.arm&&S&&S.sbx&&EXH&&EXH.o){const v=rkRival(RKD.arm.pl?200:RKD.arm.r);EXH.o.name=v.n;EXH.o.col=v.col;EXH.o.uni=null}}catch(e){quiet('rkc:startGame',e)}return g0.apply(this,arguments)}}
+onGameStart('rival',{before(){try{if(RKD.arm&&S&&S.sbx&&EXH&&EXH.o){const v=rkRival(RKD.arm.pl?200:RKD.arm.r);EXH.o.name=v.n;EXH.o.col=v.col;EXH.o.uni=null}}catch(e){quiet('rkc:startGame',e)}}});
 /* ---- the cloud: cr on the profile (kept on every whole-profile write, like tm and pk) ---- */
 function rkcCloudOf(){const st=rkcInit(rkLoad());if(st.r==null)return null;const n=v=>Math.max(0,Math.min(100000,v|0));
  const o={w:n(st.cw),l:n(st.cl),ws:Math.max(-100000,Math.min(100000,st.ws|0)),bs:n(st.bs),bm:n(st.bw?st.bw.m:0)};
@@ -42,10 +42,10 @@ function rkcCloudOf(){const st=rkcInit(rkLoad());if(st.r==null)return null;const
 let RKC_CT=0;function rkcCloudSoon(){clearTimeout(RKC_CT);RKC_CT=setTimeout(()=>{rkcCloud().catch(()=>{})},2500)}
 async function rkcCloud(){if(!(typeof acEmail==='function'&&acEmail())||!FD.me)return;const cr=rkcCloudOf();if(!cr)return;if(JSON.stringify(FD.me.cr||null)===JSON.stringify(cr))return;
  const c=await fdConn();await c.ad.update('profiles/'+c.uid,{cr,t:Date.now()});FD.me.cr=cr}
-{const s0=fdSync;fdSync=async function(c){const p=await s0.apply(this,arguments);try{if(p){const st=rkLoad();
+onFdSync('career',{after({p}){try{if(p){const st=rkLoad();
   if(p.cr&&typeof p.cr==='object'&&(st.cw==null||(p.g|0)>=(st.g|0)&&((p.cr.w|0)+(p.cr.l|0))>((st.cw|0)+(st.cl|0)))){   /* a new phone takes the career from the account */
    const q=p.cr;st.cw=q.w|0;st.cl=q.l|0;st.ws=q.ws|0;st.bs=q.bs|0;if(q.bm&&(!st.bw||st.bw.m<q.bm))st.bw={m:q.bm,me:null,op:null};if(Number.isInteger(q.ru))st.ru={k:q.ru,t:q.rut|0};if(q.pkt)st.pkt=q.pkt;if(!('sh' in st))st.sh=null;rkSave()}
-  else if(JSON.stringify(p.cr||null)!==JSON.stringify(rkcCloudOf()))rkcCloudSoon()}}catch(e){quiet('rkc:fdSync',e)}return p}}
+  else if(JSON.stringify(p.cr||null)!==JSON.stringify(rkcCloudOf()))rkcCloudSoon()}}catch(e){quiet('rkc:fdSync',e)}}});
 /* ---- NEWS on FRIENDS: from the friends' career fields, the last 7 days, at most 5, newest first ---- */
 function fdNews(ls,now){now=now||Date.now();const wk=7*864e5,out=[];
  for(const f of ls||[]){if(f.mine||!f.cr||typeof f.cr!=='object')continue;const q=f.cr,nm=hmEsc(f.nick||'');

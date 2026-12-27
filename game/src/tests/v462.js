@@ -3,7 +3,7 @@ const make=require('./glenv.js'),fs=require('fs');let fails=0,n=0;const ok=(c,m)
 {const v=+(fs.readFileSync('/home/claude/pp/index.html','utf8').match(/APP_VERSION="(\d+\.\d+)"/)||[])[1],c=+(fs.readFileSync('/home/claude/pwa/sw.js','utf8').match(/pp-v(\d+)/)||[])[1];ok(v>=4.62&&c>=232,'0: version 4.62 or later ('+v+'), sw.js pp-v232 or later ('+c+')')}
 ok(!/crumbNow/.test(fs.readFileSync('/home/claude/pp/engine.js','utf8')),'1: the breadcrumbs are screen code only (not in engine.js)');
 (async()=>{const E=make(),{w,pp}=E;await new Promise(r=>setTimeout(r,0));w.Math.random=(()=>{let k=7;return()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296}})();
-const r0=pp.buildReport('x');ok(/KEY SETTINGS: .*style=/.test(r0)&&/LAST EVENTS .*NONE/.test(r0),'2: before any game: KEY SETTINGS listed, LAST EVENTS: NONE');
+const r0=pp.buildReport('x');ok(/KEY SETTINGS: .*style=/.test(r0)&&/LAST EVENTS .*(NONE|\n( .*QUIET .*\n)+PLAY CALLS)/.test(r0),'2: before any game: KEY SETTINGS listed, LAST EVENTS: NONE');
 pp.newFranchise('CRUMBS',0);pp.startGame();let snaps=0,g=0;
 while(g++<40000&&snaps<30){const G=pp.G();if(G.mode==='over')break;if(G.mode==='half'){E.$('bHalf').click();continue}
  if(G.mode==='kickoff')pp.kickDeep();else if(G.mode==='patchoice')pp.startKickAim('xp');else if(G.mode==='kickaim'){pp.kickFire(0,120)}

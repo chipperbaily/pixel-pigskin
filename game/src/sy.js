@@ -9,8 +9,8 @@ const STYLES={
   note:'Casual: just play, at ROOKIE. The game calls your defense and handles kicks, upgrades and timeouts.',line:'Just play. The game calls your defense and handles kicks, upgrades and timeouts.'},
  standard:{sug:1,t:'Real football',d:['Real football, still fast.','Automatic kicks','Halftime and touchdown shows','3 suggested plays, plus the whole book','Replays of your best plays'],set:{lv:5,pres:'full',hl:1,kicks:'AUTO',up:'MANUAL',ctab:'STARTER',to:1,dt:0,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},
   note:'Standard: your own plays from the BASIC book, at PRO, plus CHECK, timeouts and scouting. Kicks are automatic.',line:'You call your own plays from the BASIC book, plus CHECK, timeouts and scouting.'},
- coach:{t:'Every lever',d:['Every lever is yours.','You kick, and pick your team\'s upgrades','Every show','The full playbook, and you call the defense','Scouting and the numbers'],set:{lv:7,pres:'full',hl:1,kicks:'AIM',up:'MANUAL',ctab:'ALL',to:1,dt:1,dc:1,dfx:'basic',dcall:'SUGGESTED',sn:1},keep:true,moreOpen:true,
-  note:'Coach: the full playbook and designer, at ALL-PRO. You kick and you call the defense.',line:'The full playbook and designer, motion, read order and scouting. You kick and you call the defense.'}};
+ coach:{t:'Every lever',d:['Every lever is yours.','You kick, and pick your team\'s upgrades','Every show','The full playbook; call the defense too if you like (SETTINGS)','Scouting and the numbers'],set:{lv:7,pres:'full',hl:1,kicks:'AIM',up:'MANUAL',ctab:'ALL',to:1,dt:1,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},keep:true,moreOpen:true,
+  note:'Coach: the full playbook and designer, at ALL-PRO. You kick; the defense is on AUTO until you turn CALL YOUR DEFENSE on.',line:'The full playbook and designer, motion, read order and scouting. You kick, and you can call the defense too.'}};
 const STY_KEY='pixelPigskin.style',STYK_KEY='pixelPigskin.stykeep',KK_KEY='pixelPigskin.kicks',UA_KEY='pixelPigskin.autoup',CT_KEY='pixelPigskin.calltab';
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){/*fine: storage*/}};
 /* the ordinary settings a style touches: [read, write] */
@@ -71,7 +71,7 @@ function styToast(t){try{let e=document.getElementById('stytoast');if(!e){e=docu
 function styEnsure(){if(!setRaw('style'))styPick('casual',true)}
 function styPick(name,quiet){if(!STYLES[name])return;const was=setRaw('style'),st=STYLES[name];
  if(was==='coach'&&name!=='coach'){const k={};for(const x in STY_IO)k[x]=STY_IO[x][0]();lsS(STYK_KEY,JSON.stringify(k))}   /* what the player had in COACH */
- let keep={};if(st.keep&&was!==name){   /* v5.84: tapping the style you are on puts back its own values */try{keep=JSON.parse(lsG(STYK_KEY)||'{}')||{}}catch(e){keep={}}}
+ let keep={};if(st.keep&&was!==name){   /* v5.84: tapping the style you are on puts back its own values */try{keep=JSON.parse(lsG(STYK_KEY)||'{}')||{}}catch(e){keep={}}delete keep.dc}   /* v5.92 (#579): no style ever turns CALL YOUR DEFENSE on, also not COACH's own kept settings */
  for(const x in st.set)STY_IO[x][1](keep[x]!=null?keep[x]:st.set[x]);
  ssv('style',name);if(!quiet)styToast(st.note);   /* v4.57 (#135): a regular-font toast that says what changed */
  try{if(name==='coach')lsS(NLMO_KEY,'1')}catch(e){quiet('sy:styPick',e)}}

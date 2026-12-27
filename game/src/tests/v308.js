@@ -19,7 +19,7 @@ const IDX=process.env.PP_INDEX||'/home/claude/pp/index.html';
  pp.dcSelect('banjo');ok(pp.dc().sel==='banjo','1: a new card (banjo) can be selected in ADVANCED');
  sw('#dcs','basic').click();
  ok(S.dfx==='basic'&&cards()===NB,'1: BASIC again: BASIC cards ('+cards()+')');
- ok(pp.dc().sel==='auto'&&/CALL IT: AUTO/.test(doc.querySelector('#dcs .dcgo').textContent),'1: the selected ADVANCED card (banjo) fell back to AUTO');
+ ok(pp.dc().sel==='auto'&&/AUTO, THIS/.test(doc.querySelector('#dcs .dcgo').textContent),'1: the selected ADVANCED card (banjo) fell back to AUTO');
  pp.dcSelect('c3');sw('#dcs','advanced').click();ok(pp.dc().sel==='c3'&&cards()===41,'1: an original card stays selected when switching to ADVANCED');sw('#dcs','basic').click();
  /* 2: it is the same setting as SETTINGS */
  pp.pzSet();{const _c=doc.querySelector('#pzs [data-pzt=call]');if(_c)_c.click()}doc.querySelector('.dfxw [data-dfx="advanced"]').click();ok(S.dfx==='advanced','2: SETTINGS row flips the same S.dfx');

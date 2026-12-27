@@ -78,7 +78,7 @@ async function game(index,seed,o){o=o||{};
   doc.querySelector('[data-dfx="advanced"]').click();ok(S.dfx==='advanced','7: ADVANCED sets S.dfx');doc.querySelector('[data-dfx="basic"]').click();ok(S.dfx==='basic','7: BASIC sets it back');
   const cards=()=>doc.querySelectorAll('#dcs .dcx').length;
   pp.setDefcall(true);pp.dcAsk(false);ok(cards()===(pp.DEF_BASIC?pp.DEF_BASIC.length:14),'7: CALL YOUR DEFENSE shows the BASIC cards ('+cards()+')');
-  ok(doc.querySelectorAll('#dcs .dcx .dcpic svg').length===(pp.DEF_BASIC?pp.DEF_BASIC.length:14)&&doc.querySelectorAll('#dcs .dcx button.dci').length===(pp.DEF_BASIC?pp.DEF_BASIC.length:14),'7: each card has a picture and its own info button');
+  ok(doc.querySelectorAll('#dcs .dcx .dnp svg').length===(pp.DEF_BASIC?pp.DEF_BASIC.length:14)&&doc.querySelectorAll('#dcs .dcx button.dci').length===(pp.DEF_BASIC?pp.DEF_BASIC.length:14),'7: each card has a picture and its own info button');
   S.dfx='advanced';pp.dcAsk(false);ok(cards()===41,'7: 41 cards in ADVANCED ('+cards()+')');
   const b=doc.querySelector('#dcs button.dci[data-dci="banjo"]');ok(!!b,'7: the banjo card has an info button');
   if(b){b.click();const p=doc.getElementById('dcip');ok(!!p&&/best against/i.test(p.textContent)&&/weak against/i.test(p.textContent)&&/what it does/i.test(p.textContent),'7: the info panel opens with WHAT, BEST AGAINST, WEAK AGAINST');

@@ -29,7 +29,7 @@ const CTL={want:{},win:false,last:''};
 function ctlWant(id,on){CTL.want[id]=!!on}
 /* v5.85: the TRAINING ROOM's quiz has none of a play's buttons (#523), and a STADIUM pass has no BULLET / SOFT button: a tap is a bullet, a hold a lob (#551) */
 const CTL_QZ=new Set(['bPlay','bChk','bRun','trnk','hstrip','bMot']);
-const ctlNo=id=>{try{return CTL_QZ.has(id)&&QPX.quizOn()||id==='bPlay'&&(document.getElementById('app').classList.contains('n3ps')||n3Game()&&document.getElementById('bPlay').dataset.m==='bullet')}catch(e){return false}};   /* v5.90 (#569 3): nor in the moment between the catch and JUKE */
+const ctlNo=id=>{try{return CTL_QZ.has(id)&&QPX.quizOn()||id==='n3snap'&&QPX.asks()||id==='bPlay'&&(document.getElementById('app').classList.contains('n3ps')||n3Game()&&document.getElementById('bPlay').dataset.m==='bullet')}catch(e){return false}};   /* v5.90 (#569 3): nor in the moment between the catch and JUKE */
 const ctlWants=id=>CTL.want[id]!==false&&!ctlNo(id);
 const ctlOnOf=id=>{try{const e=document.getElementById(id);return !!e&&e.classList.contains('on')}catch(e){return false}};   /* an overlay's own open state */
 function ctlOverlays(){const o=[];

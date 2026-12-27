@@ -238,7 +238,7 @@ function hsSetBody0(t,inGame){t=setKey(t);
  const st=a=>`<div class="stg">${a.join('')}</div>`;
  if(t==='new')return st(setRows('new'))+rsdRow('new');
  if(t==='cam')return st(setRows('cam'))+rsdRow('cam');   /* v5.54 (#383): every NEW setting in one place */
- if(t==='play')return st(setRows('play'))+(S||!styShows('bookLevels')?'':`<p class="sm stnote">The playbook levels and the default call are saved with each league. Open a league or a game to change them.</p>`)+(inGame?dfCard():'')+rsdRow('play');   /* v4.46 (#109): every category's rows come from the registry (set.js setRows) */
+ if(t==='play')return st(setRows('play'))+(S||!styShows('bookLevels')?'':`<p class="sm stnote">The playbook levels and the default call are saved with each league. Open a league or a game to change them.</p>`)+(inGame?dfCard():'')+(CTRP.has()?`<div class="stk">${CTRP.btn('btn alt')}</div>`:'')+rsdRow('play');   /* v4.46 (#109): every category's rows come from the registry (set.js setRows) */
  if(t==='scr')return st(setRows('scr'))+rsdRow('scr');
  if(t==='snd')return st(setRows('snd'))+rsdRow('snd');
  if(t==='acct')return`<div class="card hbw"><h3>YOUR ACCOUNT</h3>${acRow()}${daRow()}<div class="row"><button class="btn xs alt" data-cg="open">SAVES AND CODES</button></div></div>`;

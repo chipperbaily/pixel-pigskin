@@ -15,9 +15,21 @@ function xhLeague(){
  let d=XH.cache[XH.src];if(d===undefined){d=XH.cache[XH.src]=(()=>{try{const s=loadSlot(XH.src);if(s&&!s.lg&&s.std){try{s.lg=stdView(s)}catch(x){quiet('xh:xhLeague',x)}}return s&&s.lg?s:null}catch(e){return null}})()}
  if(!d){XH.src='NFL';return xhLeague()}
  return{L:d.lg,id:XH.src,own:d.std?d.stm|0:d.lg.me,cf:lgCfg(d.lg)}}
+/* v5.92 (#583): the game's own pick of an opponent looks clearly different from your team: the jerseys as worn AND the two teams' main colors (trim, helmets, the squares on the scoreboard), in normal
+   vision and as a red-green color-blind player sees them (jClose). Your own pick of both teams stays as it is. Not for the DAILY CHALLENGE, RANKED or a set-up situation: their draw is as it was. */
+const xhJer=(t,away)=>(lgUni(t)||defaultUni(t.col,away)).jersey.main;
+const xhNear=(a,b)=>Math.min(jClose(xhJer(a),xhJer(b,true)),a.col&&b.col&&a.col.c&&b.col.c?jClose(a.col.c,b.col.c):99);
+const xhPlain=()=>!!((typeof DL!=='undefined'&&DL.arm)||(typeof RKD!=='undefined'&&RKD.arm)||SIT_GO);
+function xhDraw(T,me){const c=T.map((t,i)=>[i,i===me||!t?-1:xhNear(T[me],t)]).filter(x=>x[1]>=0),far=c.filter(x=>x[1]>=XQ_DE);
+ if(far.length)return{i:far[Math.floor(Math.random()*far.length)][0],far:true};c.sort((x,y)=>y[1]-x[1]);return{i:c.length?c[0][0]:-1,far:false}}
+/* before v5.92, kept for DAILY, RANKED and the set-up situations: the jerseys only */
+function xhDrawOld(T,me){const c=T.map((t,i)=>[i,i===me?-1:jClose(xhJer(T[me]),xhJer(t,true))]).filter(x=>x[0]!==me),far=c.filter(x=>x[1]>=XQ_DE);
+ if(far.length)return{i:far[Math.floor(Math.random()*far.length)][0],far:true};c.sort((x,y)=>y[1]-x[1]);return{i:c.length?c[0][0]:-1,far:false}}
 function xhTeams(sel){const n=sel.L.teams.length;
  const okT=v=>Number.isInteger(v)&&v>=0&&v<n;
  if(!okT(XH.me))XH.me=sel.own!=null&&sel.own<n?sel.own:0;
+ if(XH.oa&&okT(XH.opp)&&XH.opp!==XH.me&&!xhPlain()){try{if(xhNear(sel.L.teams[XH.me],sel.L.teams[XH.opp])<XQ_DE)XH.opp=null}catch(e){quiet('xh:xhTeams',e)}}   /* you changed your team: the game's pick is drawn again if it is too close now */
+ if((!okT(XH.opp)||XH.opp===XH.me)&&!xhPlain()){try{const d=xhDraw(sel.L.teams,XH.me);if(d.i>=0){XH.opp=d.i;XH.oa=d.far}}catch(e){quiet('xh:xhTeams',e)}}
  if(!okT(XH.opp)||XH.opp===XH.me){let o;do{o=ri(0,n-1)}while(o===XH.me);XH.opp=o}}
 function xhOpts(sel,cur,skip){const L=sel.L,cf=sel.cf;let h='';
  for(let c=0;c<cf.nc;c++)for(let d=0;d<cf.dv;d++){
@@ -38,24 +50,15 @@ function hmExh(){
  const site=x.site===true?'HOME':x.site===false?'AWAY':'NEUTRAL';
  /* v5.83 (#513), v5.85 (#540): MORE is six rows (TEAMS, LEVEL, QUARTER LENGTH, CAMERA, GAME, QB) and the two other modes; the rest is folded under MORE OPTIONS */
  const xr=(l,h,n)=>`<div class="stw">${crow(l,h)}${n?`<div class="sm spdn">${n}</div>`:''}</div>`,xb=(on,k,t)=>`<button class="btn xs ${on?'sel':'alt'}" data-xh="${k}" aria-pressed="${!!on}">${t}</button>`,n3on=n3Pick()==='new'&&n3CanOffer();
- const rows=!x.more?'':xr('TEAMS',`<select id="xhS" aria-label="Teams">${leagueOpts}</select>`)
-  +xr('LEVEL',`<button class="btn xs alt" data-xh="dl-1" aria-label="Easier">-</button><b class="xhlv">${lvTxt(x.diff)}</b><button class="btn xs alt" data-xh="dl1" aria-label="Harder">+</button>`,'1 is the easiest, 10 the hardest, 5 is even.')
-  +(QPX.P.od?'':xr('QUARTER LENGTH',[[60,'SHORT'],[90,'NORMAL'],[150,'LONG']].map(([q,t])=>xb(x.q===q,'q'+q,t)).join(''),'SHORT is 60 seconds, NORMAL 90, LONG 150.'))
-  +(n3on?n3CamRow():typeof bqRow==='function'?bqRow():'')+QPX.rows();
- const more=!x.more?'':`<details class="xhmo"${x.mo?' open':''}><summary class="btn alt">MORE OPTIONS</summary><div class="stg">${n3on?pkoRows('more'):''}
-  ${xr('LEFT TEAM',`<select id="xhM">${xhOpts(sel,x.me,x.opp)}</select>`)}${xr('RIGHT TEAM',`<select id="xhO">${xhOpts(sel,x.opp,x.me)}</select><button class="btn xs alt" data-xh="rnd">RANDOM</button>`)}
-  ${sel.id?'':xr('RANDOM TEAMS','<button class="btn xs alt" data-xh="reroll">NEW TEAMS</button>')}${xr('DRIVE',xb(!x.flip,'d0','RIGHT &gt;')+xb(x.flip,'d1','&lt; LEFT'))}
-  ${xr('SITE',[[true,'HOME'],[false,'AWAY'],[null,'NEUTRAL']].map(([v,t])=>xb(x.site===v,'s'+v,t)).join(''))}
-  ${xr('THEIR DEFENSE',`<button class="btn xs alt" data-xh="dd-1">-</button><span class="sm">${(x.dd||0)===0?'NORMAL':((x.dd||0)>0?'+':'')+x.dd}</span><button class="btn xs alt" data-xh="dd1">+</button>`)}</div>
-  <div class="row" style="margin-top:.6em">${persBtn('ex','data-xh="pers"')}</div>${scoutHtml(persRec(PERS.ex))}</details>`;
- /* v4.58 (#136): the screen is the two teams and KICK OFF; the league, rules line, camera, TRAINING ROOM, ONLINE and GAME SETTINGS are under MORE */
- return`${foHtmlArrows('exh',tm(x.me,0),tm(x.opp,1))}
- <div class="sm exl exhint">${sc(`Tap a team to change it`)}</div>
- ${devOn()?`<div class="row" style="width:100%;max-width:40em;justify-content:flex-start" role="group" aria-label="Play"><span class="sm">${sc(`PLAY:`)}</span><button class="btn xs ${x.play==='def'?'alt':'sel'}" data-xh="pf" aria-pressed="${x.play!=='def'}">FULL GAME</button><button class="btn xs ${x.play==='def'?'sel':'alt'}" data-xh="pd" aria-pressed="${x.play==='def'}">DEFENSE ONLY (TEST)</button></div>`:''}
- ${devOn()&&x.play==='def'?`<div class="sm exl">${sc(`You defend every snap. Test mode: no league, no stats.`)}</div><div class="row" style="width:100%;max-width:40em;justify-content:flex-start" role="group" aria-label="Auto switch"><span class="sm">${sc(`AUTO SWITCH:`)}</span><button class="btn xs ${x.dfa?'sel':'alt'}" data-xh="da1" aria-pressed="${x.dfa}">ON</button><button class="btn xs ${x.dfa?'alt':'sel'}" data-xh="da0" aria-pressed="${!x.dfa}">OFF</button><span class="sm">${sc(`AFTER THE THROW THE RING JUMPS TO THE NEAREST DEFENDER`)}</span></div>`:''}
- ${x.more?xhI(rows)+`<div class="stk"><button class="btn alt" data-trn="open" data-from="ex">TRAINING ROOM</button><button class="btn alt" data-xh="ol" aria-expanded="${!!(x.on||OL.pre)}">ONLINE: PLAY A FRIEND</button></div>${more}`:''}
- ${x.on||OL.pre?olCard():''}${devOn()?xhSitHtml(x):''}
- ${QPX.hint()}${n3QpNote()}<div class="abar xhbar" role="group" aria-label="Quick play actions"><button class="btn alt exmore" data-xh="more" aria-expanded="${x.more}">${x.more?'LESS':'MORE'}</button>${n3QpSw()}<button class="btn" data-xh="go">KICK OFF</button></div>`}   /* v5.49 (#364): KICK OFF is the last thing, so MORE sits above its bar (it was under it, off screen at 844x390) */
+ /* v5.93 (#592): GAME OPTIONS, one page; what has no place here is in SETTINGS > PLAY (qpt.js) */
+ const rows=!x.more?'':xhI(xr('LEVEL',`<button class="btn xs alt" data-xh="dl-1" aria-label="Easier">-</button><b class="xhlv">${lvTxt(x.diff)}</b><button class="btn xs alt" data-xh="dl1" aria-label="Harder">+</button>`,'1 is the easiest, 10 the hardest, 5 is even.')
+  +(QPX.P.od?'':xr('QUARTERS',[[60,'SHORT'],[90,'NORMAL'],[150,'LONG']].map(([q,t])=>xb(x.q===q,'q'+q,t)).join(''),'SHORT is 60 seconds, NORMAL 90, LONG 150.'))
+  +QPX.rows()+(n3on?n3CamRow():typeof bqRow==='function'?bqRow():'')
+  +xr('TEAMS',`<select id="xhS" aria-label="Teams">${leagueOpts}</select>${sel.id?'':'<button class="btn xs alt" data-xh="reroll">NEW TEAMS</button>'}`)
+  +xr('YOUR TEAM',`<select id="xhM" aria-label="Your team">${xhOpts(sel,x.me,x.opp)}</select>`)+xr('OPPONENT',`<select id="xhO" aria-label="Opponent">${xhOpts(sel,x.opp,x.me)}</select>`));
+ const dev=!devOn()?'':`<div class="row" style="width:100%;max-width:40em;justify-content:flex-start" role="group" aria-label="Play"><span class="sm">${sc(`PLAY:`)}</span><button class="btn xs ${x.play==='def'?'alt':'sel'}" data-xh="pf" aria-pressed="${x.play!=='def'}">FULL GAME</button><button class="btn xs ${x.play==='def'?'sel':'alt'}" data-xh="pd" aria-pressed="${x.play==='def'}">DEFENSE ONLY (TEST)</button></div>
+ ${x.play==='def'?`<div class="sm exl">${sc(`You defend every snap. Test mode: no league, no stats.`)}</div><div class="row" style="width:100%;max-width:40em;justify-content:flex-start" role="group" aria-label="Auto switch"><span class="sm">${sc(`AUTO SWITCH:`)}</span><button class="btn xs ${x.dfa?'sel':'alt'}" data-xh="da1" aria-pressed="${x.dfa}">ON</button><button class="btn xs ${x.dfa?'alt':'sel'}" data-xh="da0" aria-pressed="${!x.dfa}">OFF</button><span class="sm">${sc(`AFTER THE THROW THE RING JUMPS TO THE NEAREST DEFENDER`)}</span></div>`:''}${xhSitHtml(x)}`;
+ return QPT.html({teams:foHtmlArrows('exh',tm(x.me,0),tm(x.opp,1)),note:QPX.hint()+n3QpNote(),rows,dev,line:lvTxt(x.diff)})}
 /* build the throwaway league save the game will run on */
 function xhBuild(){
  const sel=xhLeague();xhTeams(sel);let s;
@@ -78,8 +81,7 @@ function xhGo(full){
  let s;try{s=xhBuild()}catch(e){s=null}
  if(!s)return;
  const L=s.lg;let wl=false;
- if(full){try{const mt=L.teams[XH.me],mj=(lgUni(mt)||defaultUni(mt.col)).jersey.main,cand=L.teams.map((t,i)=>[i,i===XH.me?-1:jClose(mj,(lgUni(t)||defaultUni(t.col,true)).jersey.main)]).filter(x=>x[0]!==XH.me),far=cand.filter(x=>x[1]>=XQ_DE);   /* v4.69 (#153): QUICK PLAY's random opponent looks clearly different (delta E 45+ as worn); else it wears its white look */
-  if(far.length)XH.opp=far[Math.floor(Math.random()*far.length)][0];else{cand.sort((x,y)=>y[1]-x[1]);if(cand.length)XH.opp=cand[0][0];wl=true}}catch(e){quiet('xh:xhGo',e)}}
+ if(full){try{const d=xhPlain()?xhDrawOld(L.teams,XH.me):xhDraw(L.teams,XH.me);if(d.i>=0)XH.opp=d.i;wl=!d.far}catch(e){quiet('xh:xhGo',e)}}   /* v4.69 (#153), v5.92 (#583): the random opponent looks clearly different; else it is the furthest one, in its white look */
  const o=L.teams[XH.opp];
  XH.prev=S;S=s;resetSprites();
  EXH={o:{name:o.name,off:o.off,def:o.def,col:o.col,uni:lgUni(o),id:o.id},home:XH.site,psty:persEx()};
@@ -88,14 +90,14 @@ function xhGo(full){
  if(!full&&XH.play==='def'&&devOn())dfoStart(XH.dfa);else startGame()} /* v2.58: PLAY: DEFENSE ONLY (TEST) */
 /* back to the home screen's EXHIBITION tab with the real league (if any) loaded again */
 function xhLeave(){if(S&&S.sbx){S=XH.prev;XH.prev=null}gameReset();XH.cache={};gameLand('quick')}   /* v4.88 (#199): one reset and one landing (rst.js); HOME when the quick game came from HOME */
-$('menu').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xh]');if(!b)return;const v=b.dataset.xh;
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-xh]');if(!b)return;const v=b.dataset.xh;
+ if(QPT.act(v)){if(v!=='fd')renderHome();return}
  if(v==='go'){if(XH.play==='def'&&devOn())xhGo();else n3Start(()=>xhGo());return}   /* v5.73 (#439): the ENGINE setting; STADIUM loads its pack first (n3.js) */
- if(v==='pers'){persOpen('ex',renderHome);return}
- if(v==='ol')XH.on=!XH.on;
- else if(v==='pf'||v==='pd')XH.play=v==='pd'?'def':'full';
+ if(v==='pers'){persOpen('ex',b.closest('.qpset')?styRedraw:renderHome);return}
+ if(v==='pf'||v==='pd')XH.play=v==='pd'?'def':'full';
  else if(v==='da1'||v==='da0')XH.dfa=v==='da1';
- else if(v==='more'){XH.more=!XH.more;if(XH.more)setTimeout(()=>{try{document.querySelector('.xhrows').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})}catch(x){quiet('xh:on click',x)}},60)}
- else if(/^[ab]-?1$/.test(v)){const sel=xhLeague();xhTeams(sel);const n=sel.L.teams.length,k=v[0],st=+v.slice(1),o=k==='a'?'opp':'me',f=k==='a'?'me':'opp';let nv=(XH[f]+st+n)%n;if(nv===XH[o])nv=(nv+st+n)%n;XH[f]=nv}
+ else if(v==='more'){XH.more=!XH.more;setTimeout(()=>{try{const f=document.querySelector(XH.more?'.qpo [data-xh=dl1]':'.qpgo [data-xh=more]');if(f&&document.documentElement.classList.contains('kb'))f.focus({preventScroll:true})}catch(x){quiet('xh:on click',x)}},30)}
+ else if(/^[ab]-?1$/.test(v)){const sel=xhLeague();xhTeams(sel);const n=sel.L.teams.length,k=v[0],st=+v.slice(1),o=k==='a'?'opp':'me',f=k==='a'?'me':'opp';let nv=(XH[f]+st+n)%n;if(nv===XH[o])nv=(nv+st+n)%n;XH[f]=nv;if(f==='opp')XH.oa=false}
  else if(v==='reroll'){XH.drafts[XH.src]=null;XH.ul={}}
  else if(v==='rnd')XH.opp=null;
  else if(v==='d0'||v==='d1'){XH.flip=v==='d1';xhSave()}
@@ -104,11 +106,12 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest&&e.target.closes
  else if(v==='dd-1'||v==='dd1'){XH.dd=clamp((XH.dd||0)+ +v.slice(2),-5,5);xhSave()}
  else if(v[0]==='d'&&v[1]==='l'){XH.diff=clamp(XH.diff+ +v.slice(2),1,10);spdLevel(XH.diff);xhSave()}
  if(v==='reroll'){XH.me=null;XH.opp=null}
- renderHome()});
+ if(b.closest('.qpset')){try{styRedraw()}catch(x){quiet('xh:on click',x)}return}
+ renderHome()}catch(x){quiet('xh:on click',x)}});
 $('menu').addEventListener('change',e=>{const el=e.target;
  if(el.id==='xhS'){XH.src=el.value;XH.me=null;XH.opp=null;xhSave();renderHome()}
  else if(el.id==='xhM'){XH.me=+el.value;if(XH.opp===XH.me)XH.opp=null;renderHome()}
- else if(el.id==='xhO'){XH.opp=+el.value;if(XH.me===XH.opp)XH.me=null;renderHome()}});
+ else if(el.id==='xhO'){XH.opp=+el.value;XH.oa=false;if(XH.me===XH.opp)XH.me=null;renderHome()}});
 
 /* ----- v3.74 START FROM A SITUATION (developer switch only): the form under KICK OFF. The logic is in st.js. ----- */
 function xhSitHtml(x){const f=XH.sf=sitNorm(XH.sf||SIT_PRESETS[0][2],x.q),B=(a,t,on,lbl)=>`<button type="button" class="btn xs ${on?'sel':'alt'}" data-xs="${a}"${lbl?` aria-label="${lbl}"`:''}${on!=null?` aria-pressed="${!!on}"`:''}>${t}</button>`,
@@ -142,3 +145,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 /* v5.83: MORE OPTIONS stays open while its buttons redraw the page */
 document.addEventListener('toggle',e=>{try{if(e.target&&e.target.classList&&e.target.classList.contains('xhmo'))XH.mo=e.target.open}catch(x){quiet('xh:on toggle',x)}},true);
+queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{xhLeague,xhTeams,xhDraw,xhNear})}catch(e){quiet('xh:start',e)}});

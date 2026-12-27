@@ -195,8 +195,10 @@ function optDrawMesh(){const p=G.play;if(!p||!p.opt||p.opt.done||G.dfo)return;co
  cx.strokeStyle='#ffd400';cx.lineWidth=2;cx.beginPath();cx.ellipse(x,y-12,14*pu,18*pu,0,0,6.283);cx.stroke();
  const st=hnStrN('opt',6,8);if(st<=0)return;const sz=rsz(6,11),d=FLIP?1:-1,cs=[[x,y+16,'center'],[x+d*16,y-30,d>0?'left':'right'],[x,y-40,'center']];
  if(hnText('TAP QB TO KEEP',sz,'#ffd400',st,cs,q)||hnText('KEEP?',sz,'#ffd400',st,cs,q))HNB.opt=true}   /* every other player, the read end too, stays clear of the tip */
+/* v5.93 (#585) PULL SENSITIVITY 1 to 10 (SETTINGS > PLAY, touch): 5 = as always, 1 = half as far for the same pull, 10 = 1.6 times. A weaker pull may be longer, so the longest throw stays the same; the cancel zone doesn't change. The pack uses the same factor (n3Ctx sens) */
+const pullSens=()=>{try{const v=+setGet('pullsens');return v>=1&&v<=10?v:5}catch(e){return 5}},pullF=()=>{const n=pullSens();return n<=5?.5+.125*(n-1):1+.12*(n-5)},pullMax=()=>140/pullF();
 function aimLanding(dx,dy){
- const q=G.qb,px=sx(q.x)-dx*3.4,py=sy(q.y)-dy*1.5;
+ const f=pullF();dx*=f;dy*=f;const q=G.qb,px=sx(q.x)-dx*3.4,py=sy(q.y)-dy*1.5;
  return aimPoint(FLIP?cam.x+(W-px)/PPY:px/PPY+cam.x,(py-FT)/UNIT)}   /* v5.11 (#229): the throw's own aim rule (p2.js aimPoint); .away = past the sideline, a throw-away */
 /* v2.46: letting go within about 30 CSS px of where the finger went down throws nothing (it was 14 drawing units) */
 function cancelR(){return 30/cssK()}
@@ -265,8 +267,8 @@ function drawScene(){
 let OVR=0;
 function drawOverlay(){
  HNX=[];OVR=0;
- if(G.mode==='kickoff'){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('KICKOFF',W/2,150,16,'#ffd400','center');txt('Kick deep = their ball at the 25   -   onside = one chance at your 46',W/2,180,7,'#b8c4dc','center');txt('TAP TO CHOOSE',W/2,198,7,'#ffd400','center')}   /* v4.73 (#155): a tap anywhere opens the choice */
- if(G.mode==='patchoice'&&!GPL.on){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('Extra point or two?',W/2,150,16,'#ffd400','center');txt('Kick = +1'+(kicksAuto()?'':' (you aim the kick)')+'   -   go for 2 = one play from the 2',W/2,180,7,'#b8c4dc','center');txt('TAP TO CHOOSE',W/2,198,7,'#ffd400','center')}   /* v4.73 (#155): '(you aim the kick)' only with KICKS AIM */   /* v4.40 (#98 5): not while the PLAYS sheet asks the same question */
+ if(G.mode==='kickoff'){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('KICKOFF',W/2,150,16,'#ffd400','center');txt('Kick deep = their ball at the 25   -   onside = one chance at your 46',W/2,180,7,'#b8c4dc','center');txt(chooseHint('DEEP','ONSIDE'),W/2,200,10,'#ffd400','center')}   /* v4.73 (#155): a tap anywhere opens the choice */
+ if(G.mode==='patchoice'&&!GPL.on){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('Extra point or two?',W/2,150,16,'#ffd400','center');txt('Kick = +1'+(kicksAuto()?'':' (you aim the kick)')+'   -   go for 2 = one play from the 2',W/2,180,7,'#b8c4dc','center');txt(chooseHint('KICK','GO FOR 2'),W/2,200,10,'#ffd400','center')}   /* v4.73 (#155): '(you aim the kick)' only with KICKS AIM */   /* v4.40 (#98 5): not while the PLAYS sheet asks the same question */
  const p=G.play;let h='',hs=0;const yb=GMD?FB-6-GI.b:FB-6;let ys=GMD?[yb,FT+22]:[FB+16,FB-6,FT+22]; /* v1.79: every field tip fades with use (see hp.js) and picks a line that is clear of the QB, the receivers and the ball */
  if(G.dfo){if(G.mode==='presnap'){h=['Tap a defender to steer him. Hold a finger down to run him.','TAP A DEFENDER TO STEER HIM'];hs=1;ys=[yb,FT+22]}}
  else if(G.mode==='live'&&p&&G.scrTipP===p&&p.phase==='back'){h=['USE YOUR OTHER THUMB TO MOVE THE QB. FLICK TO JUKE.','OTHER THUMB = MOVE QB. FLICK = JUKE.'];hs=1;ys=[yb,FT+22]}   /* v4.95 (#212): CASUAL's one scramble tip, first pass snap of a game on a touch screen (qsui.js) */
@@ -290,3 +292,8 @@ function drawOverlay(){
   cx.fillStyle='rgba(6,10,20,.82)';cx.fillRect(0,y0+off,W,bh);try{MQ.bnY=y0+off+bh+10}catch(e){quiet('p4-play:drawOverlay',e)}txt(b.t,W/2,y0+off+z0+6,z0,b.col||'#fff','center');if(b.sub)txt(String(b.sub).split('\n')[0],W/2,y0+off+z0+z1+11,z1,'#b8c4dc','center',false)}
  for(const f of fx){const fy=sy(f.y)-f.life*14+(f.dy||0);if(typeof mqCovered==='function'&&mqCovered(fy))continue;txt(f.t,sx(f.x),fy,8,f.c,'center')}   /* v4.45: CALLOUTs keep their row and are never drawn under a banner (mq.js) */
  if(G.dfo)dfoDraw()}
+queueMicrotask(()=>{try{if(window.__pp)window.__pp.chooseHint=chooseHint;if(window.__pp)Object.assign(window.__pp,{showPatChoice,showKickoffChoice,setSet})}catch(e){quiet('p4-play:start',e)}});
+/* v5.92 (#582): the choice's own buttons with a controller or a keyboard */
+function chooseHint(a,b){try{if(gpOk()&&gpPad()&&GP.last)return'A = '+a+'      B = '+b;if(keyOn())return'1 = '+a+'      2 = '+b}catch(e){quiet('p4-play:chooseHint',e)}return'TAP TO CHOOSE'}
+function pullRow(){const v=pullSens();return stRow('pulw','PULL SENSITIVITY',`<span class="spdc"><span class="spde">LESS</span><input class="spdr" type="range" min="1" max="10" step="1" value="${v}" data-pull aria-label="Pull sensitivity, 1 least to 10 most" aria-valuetext="${v} of 10"><span class="spde">MORE</span><span class="spdv" aria-hidden="true">${v}</span></span>`,'How far a pull throws the ball, in PIXEL and STADIUM. 5 is the usual feel; lower needs a longer pull.')}
+document.addEventListener('input',e=>{try{const r=e.target&&e.target.closest&&e.target.closest('[data-pull]');if(!r)return;setSet('pullsens',+r.value);r.setAttribute('aria-valuetext',r.value+' of 10');const o=r.parentElement.querySelector('.spdv');if(o)o.textContent=r.value}catch(x){quiet('p4-play:on input',x)}});

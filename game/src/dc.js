@@ -104,6 +104,8 @@ const dcTx=d=>d.nw?hmEsc(d.tx):sc(d.tx||'');   /* the new schemes' texts are alr
 /* v5.04 (#200): ONE SOURCE for a defense's words. dcBest = the scheme's BEST AGAINST line (d.best: the classics' in df.js, the 4.3 schemes' in DEF43_SRC): the card line
    (one distinct line per call, v3.57) and the info screen's BEST AGAINST. dcGood = the verdict from the scheme's numbers (dcTags): the BOOK tag and the info screen's first line.
    The old card-only table DC_HINT and dcHint are gone. */
+/* v5.92 (#582): these cards' line says what the defense is, not what it beats: the info says PASSES or RUNS, from the game's own numbers (dcTags) */
+const DC_DESC=new Set(['c1','c2m','c6','c0','b1','fz','six','sb']);
 const dcBest=d=>String((d&&d.best)||'').replace(/\.$/,'');
 const dcGood=d=>{const t=dcTags(d.id)[0];return t==='PASS'?'Good vs the pass':t==='RUN'?'Good vs the run':'Any call, when you lead late'};
 let dcSug=null;
@@ -114,15 +116,13 @@ const DC_FLAVOR={c2:'Sometimes they play it as TAMPA 2: the middle linebacker ru
  c1:'Sometimes: COVER 1 RAT, NOSE RAT, a ROBBER, OKIE.',c6:'Sometimes it follows the hash, or comes from a MINT front.',b1:'Sometimes the ends drop into coverage.',c0:'Sometimes two linebackers MUG the A gaps.',gl62:'Sometimes a GAP-8 front.'};
 /* v4.06: the names coaches use (BASIC and ADVANCED cards) */
 const DC_ALSO={c1:'MAN FREE',c0:'ZERO, ALL-OUT',c3:'THREE DEEP',c4:'QUARTERS',c6:'QUARTER-QUARTER-HALF',fz:'ZONE BLITZ, FIRE 3',drop8:'RUSH 3, DIME DROP',c2m:'2-MAN UNDER',bear:'46 BEAR',pv:'DIME PREVENT'};
-function dcCard(d,gt){const on=DC.sel===d.id,sg=dcSug===defId(d.id);   /* v3.65: gt = the group's name, a small tag on the first card of each group (shown on short landscape screens instead of the group heading) */
- return`<div class="dcx"><button class="btn alt dcc${on?' on':''}${sg?' sug':''}${gt?' gt':''}" data-dc="${d.id}" aria-pressed="${on}">${gt?'<em class="dcgt">'+gt+'</em>':''}<i class="dcpic" aria-hidden="true">${dcSvg(d)}</i><b title="${hmEsc(d.name)}">${d.name}</b><span class="dch" title="${hmEsc(dcBest(d))}">${hmEsc(dcBest(d))}</span><span class="dctg">${dcChips(d).map(t=>`<i>${t}</i>`).join('')}</span>${DC_ALSO[d.id]?`<span class="dcak">${DC_ALSO[d.id]}</span>`:''}</button><button type="button" class="dci" data-dci="${d.id}" aria-label="${hmEsc(d.name)}: what it does"><i aria-hidden="true">i</i></button><button type="button" class="btn dcgo2" data-dc="go" tabindex="-1">CALL IT</button></div>`}   /* v5.06: the tapped card's own CALL IT (CSS shows it on the selected card only; the bar's button stays for the keyboard) */
 /* v3.22: a card shows only the name, the picture and one line (BEST VS); the rest (BEST VS / WEAK VS, what it does, best and weak against) is here. */ /* v3.07: the info panel of a card (name, family, personnel, rush count, then WHAT, BEST AGAINST, WEAK AGAINST). A real button on each card opens it; CLOSE or Escape shuts it. The 14 originals show their one-line text and their BEST VS / WEAK VS tags. */
 const DC_FN={Z:'ZONE',M:'MAN',P:'PRESSURE',B:'BEAR / GOAL LINE',V:'PREVENT'};
 let dciFrom=null;
 function dciClose(){const e=document.getElementById('dcip');if(e)e.remove();try{PDW.full=false}catch(x){quiet('dc:dciClose',x)}document.removeEventListener('keydown',dciKey,true);try{dciFrom&&dciFrom.focus&&dciFrom.focus({preventScroll:true})}catch(x){quiet('dc:dciClose',x)}dciFrom=null}
 function dciKey(e){if(e.key==='Escape'||e.key==='Esc'){e.preventDefault();e.stopPropagation();dciClose()}}
 function dciOpen(id,from){const d=DEFD.find(x=>x.id===defId(id));if(!d)return;const fu=!!(typeof PDW!=='undefined'&&PDW.full)||!!(from&&from.closest&&from.closest('#dcs'));dciClose();   /* v4.80 (#186 item 6): from the defense pick it is the full info screen, like offense (BACK top left, no second close) */try{PDW.full=fu}catch(x){quiet('dc:dciOpen',x)}dciFrom=from||null;
- const t=dcTags(d.id),gd=d.p.some(s=>s.as&&s.as.gd!=null),r=dfRush(d),what=d.nw?d.what:(d.tx||''),best=dcBest(d),weak=d.nw?d.weak:t[1];   /* v5.04 (#200): BEST AGAINST is the card's own line (dcBest) */
+ const t=dcTags(d.id),gd=d.p.some(s=>s.as&&s.as.gd!=null),r=dfRush(d),what=d.nw?d.what:(d.tx||''),best=DC_DESC.has(d.id)?(t[0]==='RUN'?'Runs':'Passes'):dcBest(d),weak=d.nw?d.weak:t[1];   /* v5.04 (#200): BEST AGAINST is the card's own line (dcBest) */
  const row=(a,b)=>`<div class="dcir"><span>${sc(a)}</span><b>${sc(b)}</b></div>`;
  const e=document.createElement('div');e.id='dcip';e.className='dcip pdw'+(fu?' pdwfull':'');e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label',d.name+' info');
  e.innerHTML=`<div class="dcib pdwb">${pdwHead(d.name)}<div class="pdwg"><div class="pdwpic pdwsvg" role="img" aria-label="${hmEsc(d.name)}">${dcSvg(d)}</div><div class="pdwtx"><p class="pdwl">${hmEsc(dcGood(d))}</p><p class="dctg dcitg">${dcChips(d).map(x=>`<i>${x}</i>`).join('')}</p>${row('FAMILY',DC_FN[d.fam]||'')}${row('PERSONNEL',dfPers(d)+': '+d.p.filter(s=>s.r==='DL').length+' LINE, '+d.p.filter(s=>s.r==='LB').length+' LINEBACKERS, '+d.p.filter(s=>s.r==='DB').length+' BACKS')}${row('RUSH',gd?r+' OR '+(r+1):String(r))}${d.nw?row('BEST VS',t[0])+row('WEAK VS',t[1]):''}<div class="dcit"><h3>${sc('WHAT IT DOES')}</h3><p>${d.nw?hmEsc(what):sc(what)}</p>${!dfxAdv()&&DC_FLAVOR[d.id]?`<p class="dcfl">${hmEsc(DC_FLAVOR[d.id])}</p>`:''}${DC_ALSO[d.id]?`<p class="dcak">${sc('ALSO CALLED')}: ${hmEsc(DC_ALSO[d.id])}</p>`:''}<h3>${sc('BEST AGAINST')}</h3><p>${hmEsc(best)}</p><h3>${sc('WEAK AGAINST')}</h3><p>${d.nw?hmEsc(weak):sc(weak)}</p></div></div></div><div class="pdwa"><button type="button" class="btn alt dcic" data-dcic>CLOSE</button></div></div>`;   /* v4.83 (#192 4): the chips and ALSO CALLED show once (they were also repeated under WHAT IT DOES) */   /* v4.35: the same play window as offense (pdw.js): name and X, the picture big, one line, then the details */
@@ -147,24 +147,17 @@ const dcWhere=st=>{st=Math.round(st);return st>50?'your '+(100-st):st<50?'their 
 function dcSit(){const d=G.me-G.op,on=OL.on&&!G.dfo,st=on?G.los:DC.start;return`${G.pat&&on?'':'at '+dcWhere(st)+' · '}${d>0?'up':d<0?'down':'tied'} ${G.me}-${G.op} · ${xpQ(G)}`}
 function dcDD(){return OL.on&&!G.dfo?dcDn():'1ST & 10'}
 function dcAutoPick(){try{if(!DC.auto||!DFA().some(x=>x.id===DC.auto))DC.auto=OL.on&&!G.dfo?pickSit().id:dcAutoCall(DC.start)}catch(e){DC.auto=dcAutoCall(DC.start)}return DC.auto}
-const dcGoTxt=id=>'CALL IT: '+(id==='auto'?'AUTO ('+dcName(dcAutoPick())+')':dcName(id));
-function dcPaint(){const e=$('dcs');if(!e)return;
- const sd=G.dcStyles||[],off=!OL.on&&!G.dfo,ap=dcAutoPick(),ad=DEFD.find(x=>x.id===defId(ap));dcSug=ap;
- const auto=`<div class="dcxa"><button class="btn alt dcc dca${DC.sel==='auto'?' on':''}" data-dc="auto" aria-pressed="${DC.sel==='auto'}"><i class="dcpic" aria-hidden="true">${ad?dcSvg(ad):''}</i><b>AUTO: ${hmEsc(dcName(ap))}</b><span class="dch">The game's call for this down</span></button><button type="button" class="btn dcgo2" data-dc="go" tabindex="-1">CALL IT</button></div>`;
- const hot=OL.on&&!G.dfo&&!G.pat&&G.down>=4;
- e.innerHTML=`<div class="dchd${off?' off':''}"><h1 class="mh">CALL YOUR DEFENSE</h1>
-${G.dfo?`<div class="sm" style="color:#ffd400">${sc(`${dfoLine()}`)}</div><div class="sm">${sc('CALL IT KEEPS THE HIGHLIGHTED ONE')}</div>`:`<div class="dcdd${hot?' hot':''}">${dcDD()}</div><div class="sm dcsit">${dcSit()}${OL.on?' · <span id="olcd">Pick in '+OL_PICK+'</span>':''}</div>`}
-<div class="dckw"><button type="button" class="btn alt xs" data-dcopt aria-expanded="${!!DC.opt}">OPTIONS ${DC.opt?'−':'+'}</button></div></div>${DC.opt?`<div class="dckw dcopt">${dfxSwitch()}<button type="button" class="btn alt xs" data-dckey aria-expanded="false">KEY</button></div>`:''}
-${(()=>{const nt=off?`You call it once; their whole drive plays out.${sd.length?' Their last drives: '+hmEsc(sd.join(', ').toLowerCase())+'.':''}`:OL.on?'No pick in time = the AUTO call shown.':'';return`<p class="dcnote">${nt}</p><div class="dckey" hidden>${nt?'<p class="dckn">'+nt+'</p>':''}${dcKeyHtml()}</div>`})()}
-<div class="dcl">${
- DC_GRP.map((g,k)=>{const L=DFA().filter(d=>g[1].includes(DC_FAM[d.id]||'?'));return L.length||!k?`<h4>${k?g[0]:'AUTO · '+g[0]}</h4><div class="dcg dcgc">${k?'':auto}${L.map((d,j)=>dcCard(d,j?'':g[0])).join('')}</div>`:''}).join('')}</div>
-<div class="dcbar">${dcSlChip()}<button class="btn dcgo" data-dc="go">${hmEsc(dcGoTxt(DC.sel))}</button></div>${OL.on?'<div class="dclv">'+olLeaveBtn+'</div>':''}`;dcPaintCards(e);try{if(OL.on)olBarSync()}catch(x){quiet('dc:dcPaint',x)}}
-function dcAsk(start){
- G.poss='opp';G.mode='dcall';DC.on=true;DC.start=start;DC.auto=null;DC.sl=0;DC.sel=S&&S.dcall==='KEEP'&&G.dcLast&&DFA().some(d=>d.id===defId(G.dcLast))?defId(G.dcLast):'auto';   /* v4.53 (#126 21): AUTO's call is selected each drive unless DEFAULT CALL is KEEP LAST */
- updCtl();dcPaint();show('dcs');const e=$('dcs');e.scrollTop=0;
- try{const b=e.querySelector('.dcbar [data-dc=go]');b&&b.focus({preventScroll:true})}catch(x){quiet('dc:dcAsk',x)}}
-function dcSelect(id){if(!DC.on)return;if(id!=='auto'&&!DFA().some(d=>d.id===id))return;DC.sel=id;
- const e=$('dcs');e.querySelectorAll('[data-dc]').forEach(b=>{const k=b.dataset.dc;if(k==='go'){if(!b.classList.contains('dcgo2'))b.textContent=dcGoTxt(id);return}const on=k===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})}
+/* v5.92 (#578): the screen itself is dcn.js */
+function dcPaint(){const e=$('dcs');if(e)DCN.paint(e)}
+/* D (v5.92, #578): their drive one down at a time: {down, tg (yards to go or 'GOAL'), sp (yards from their goal line), first, sug (a defense id, optional), last:{txt,call}, drv:{p,r,yd}, go(id)}.
+   The screen answers once: D.go(a defense id), D.go('auto') or D.go('rest'). Without D: one call for the drive (oppDrive), DEFENSE ONLY's snap or the friend's snap. */
+function dcAsk(start,D){
+ const own=D?!D.first:S&&S.dcall==='KEEP',last=D&&D.prev?defId(D.prev):G.dcLast&&defId(G.dcLast);
+ G.poss='opp';G.mode='dcall';DC.on=true;DC.start=start;DC.D=D||null;DC.n=(DC.n|0)+1;DC.auto=D&&D.sug?defId(D.sug):null;DC.sl=0;DC.sel=own&&last&&DFA().some(d=>d.id===last)?last:'auto';   /* v4.53 (#126 21): the suggestion is where a drive starts, unless DEFAULT CALL is KEEP LAST */
+ updCtl();if(DCN.ask()){DC.sel='auto';dcGo();return}   /* online: AUTO for the rest of this drive */
+ dcPaint();show('dcs');const e=$('dcs');e.scrollTop=0;
+ try{const b=DCN.first(e);b&&b.focus({preventScroll:true})}catch(x){quiet('dc:dcAsk',x)}}
+function dcSelect(id){if(!DC.on||id!=='auto'&&!DFA().some(d=>d.id===id))return;DC.sel=id;dcPaint()}
 /* v2.35: AUTO calls by the textbook table, the `rules` policy of the defense brain (def-brain.js, BOTS chat B), ported as it is. It sees only what the player sees on the pick screen:
    where their drive starts, the score, the clock and the quarter, whether the opponent trails or leads late. It never reads the hidden tendency (dcTend) or the style drawn for the coming drive.
    It draws no random number (the style draw in dcGo happens for AUTO exactly as before). */
@@ -178,19 +171,21 @@ function dcAutoCall(start,g){
  if(los<=20)return'c3';
  if(late&&oppLead)return'bear';
  return'c2'}
-function dcGo(){
- if(!DC.on)return;if(OL.on)return olPicked(); /* v1.99: online, the pick goes to the other phone */
+function dcGo(rest){
+ if(!DC.on)return;if(OL.on){DCN.picked(DC.sel==='auto'?dcAutoPick():DC.sel);return olPicked()} /* v1.99: online, the pick goes to the other phone */
  DC.on=false;const sel=defId(DC.sel);show(null);
  if(G.dfo){G.slant=DC.sl|0;DC.sl=0;return dfoCalled(sel==='auto'?dcAutoPick():sel,sel)}   /* v3.76: my slant for this snap */ /* v2.58: DEFENSE ONLY (TEST): the call goes to the brain's offense (dfo.js) */
+ if(DC.D){const D=DC.D;DC.D=null;return D.go(rest?'rest':sel)}   /* v5.92 (#578): this down only */
  const style=dcPickStyle(),sch=sel==='auto'?dcAutoPick():sel;   /* v3.59: the AUTO call shown on the screen */ /* v2.35: AUTO is the rules call (below), the same drive path as a player's pick */
  G.dcStyles=(G.dcStyles||[]).concat(style).slice(-3);G.dcLast=sel==='auto'?null:sel; /* dcLast stays null for AUTO, so the pick screen keeps AUTO highlighted; a call of the player's own is remembered as before */
  oppDrive(DC.start,{sch,style})}
-function dcEsc(){if(!DC.on)return;DC.sel='auto';dcGo()}
 const dcLine=c=>'YOU CALLED '+dcName(c.sch)+' · THEY '+(c.style==='RUN'?'RAN':'PASSED')+' IT';
-document.addEventListener('click',e=>{try{if(!DC.on)return;const ob=e.target.closest&&e.target.closest('#dcs [data-dcopt]');if(ob){DC.opt=!DC.opt;dcPaint();return}   /* v4.59 (#137): BASIC / ADVANCED / KEY under OPTIONS */
+/* v5.93 (#599): MENU on the defense screen (a touch screen has no Escape). On an upright phone the game asks to turn it first; MENU opens when it is turned */
+function dcMenu(){pzOpen();if(GPZ.on)return;const g=G,t=setInterval(()=>{if(GPZ.on||!G||G!==g||!DC.on||UI.scr==='dcs'){clearInterval(t);return}if(!TURN.on){clearInterval(t);pzOpen()}},150)}
+document.addEventListener('click',e=>{try{if(!DC.on)return;if(e.target.closest&&e.target.closest('#dcs [data-dcmn]')){dcMenu();return}const ob=e.target.closest&&e.target.closest('#dcs [data-dcopt]');if(ob){DC.opt=!DC.opt;dcPaint();return}   /* v4.59 (#137): BASIC / ADVANCED / KEY under OPTIONS */
  const kb=e.target.closest&&e.target.closest('#dcs [data-dckey]');if(kb){const k=$('dcs').querySelector('.dckey');k.hidden=!k.hidden;kb.setAttribute('aria-expanded',!k.hidden);return}const sb=e.target.closest&&e.target.closest('#dcs [data-dsl]');if(sb){dcSlSet(+sb.dataset.dsl);return}const b=e.target.closest&&e.target.closest('#dcs [data-dc]');if(!b)return;
- if(b.dataset.dc==='go')dcGo();else dcSelect(b.dataset.dc)}catch(x){quiet('dc:on click',x)}});
-(function(){const e=document.getElementById('dcs');if(e)for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'&&!document.getElementById('dcip')){x.preventDefault();dcEsc()}})})(); /* keys typed here never reach the game; Escape means AUTO */
+ DC.sel=b.dataset.dc==='go'?'auto':b.dataset.dc;dcGo()}catch(x){quiet('dc:on click',x)}});
+(function(){const e=document.getElementById('dcs');if(e)for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'&&!document.getElementById('dcip')){x.preventDefault();pzOpen()}else if(ev==='keydown'&&(x.key==='x'||x.key==='X')&&!x.repeat){const g=e.querySelector('[data-dc=go]');if(g)g.click()}})})(); /* keys typed here never reach the game; v5.92 (#575): Escape opens MENU (it meant AUTO) */
 
 /* ----- v3.76 the SLANT chip (DEFENSE ONLY and the online defense phone: the snaps I defend for real; a simulated drive has no snaps, so no chip). NONE is the default and it resets after each snap.
    The arrows point the way the line moves on the screen: up/down on the field as drawn, left/right when the field is turned upright. ----- */

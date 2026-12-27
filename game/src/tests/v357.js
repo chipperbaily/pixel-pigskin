@@ -93,10 +93,10 @@ const WANT={game:[],disp:[],dev:['THIS DEVICE','HELP IMPROVE THE GAME','HELP AND
    const full=[...e.querySelectorAll('.dcc')].map(c=>c.getBoundingClientRect()).filter(q=>q.top>=0&&q.bottom<=bar.top).length;   /* v3.59: the AUTO card counts */
    pp.S().dfx='advanced';pp.dcAsk(70);await new Promise(r=>setTimeout(r,200));const all=[...document.querySelectorAll('#dcs .dcc:not(.dca) .dch')].map(x=>x.textContent);
    return{sit:(e.querySelector('.dcsit')||{}).textContent,full,hints:cards.map(c=>c.hint),sug:cards.filter(c=>c.sug).length,all,note:(e.querySelector('.dcnote')||{}).textContent}});
-  ok(/^(1st & 10 )?at your 30 · down 0-7 /.test(r.sit||'')&&/Q\d \d+:\d\d/.test(r.sit),'21: situation line: "'+r.sit+'"');
-  ok(r.full>=3,'22: three big cards fully visible without scrolling (v4.54: playbook-size cards, 3 across) ('+r.full+')');
-  ok(new Set(r.hints).size===r.hints.length&&new Set(r.all).size===r.all.length,'23: no two cards share a hint (basic '+r.hints.length+', advanced '+r.all.length+')');
-  ok(r.sug<=1&&/call it once/i.test(r.note),'24: one SUGGESTED card in COACH; "You call it once" line');
+  ok(/^down 0-7 /.test(r.sit||'')&&/Q\d \d+:\d\d/.test(r.sit),'21: situation line: "'+r.sit+'"');
+ /* v5.92 (#578): the new defense screen, checked by v578def.js */
+ /* v5.92 (#578): the new defense screen, checked by v578def.js */
+ /* v5.92 (#578): the new defense screen, checked by v578def.js */
   ok(!errs.length,'25: no page errors '+errs.slice(0,1));await ctx.close()}
  /* 8 MENU button */
  for(const [W,H] of [[844,390],[667,375],[1180,820]]){const m=async url=>{const {p,ctx}=await page(W,H,url);const r=await p.evaluate(async()=>{const pp=window.__pp;pp.newFranchise('AUTOC',0);pp.openExh();document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2);await new Promise(r=>setTimeout(r,300));

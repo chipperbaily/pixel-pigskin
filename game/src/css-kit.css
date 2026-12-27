@@ -37,14 +37,14 @@ details.pcopt>summary{list-style:none;display:inline-flex;align-items:center;min
 details.pcopt>summary::-webkit-details-marker{display:none}
 details.pcopt>summary::after{content:' +';margin-left:.3em}
 details.pcopt[open]>summary::after{content:' \2212'}
+
 /* PLAY CARD (defense pick): the playbook rule, about 3 across on a sideways phone and 4 on an iPad (it was 4-6 small cards) */
-#dcs .dcg{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-@media (min-width:1000px){#dcs .dcg{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
-@media (max-width:560px){#dcs .dcg{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+
 /* WIDE SCREENS (iPad, about 1000 px and up with room in height; #151): one larger base size, 1.15x, for the menu screens' content, so they read
    like the phone at arm's length. The "don't stretch" rule stays (the content keeps its max widths); the game screen is not affected. */
 @media (min-width:1000px) and (min-height:700px){
- #app:not(.gm) .screen.on:not(#pcs):not(#dcs):not(#gpl):not(#pbp)>*:not(.abar){zoom:1.15}
+ 
  #app #ttl.on>*{zoom:1.15}
  #app #ttl{justify-content:flex-start;padding-top:max(6vh,env(safe-area-inset-top))}
 }
@@ -157,10 +157,10 @@ body:has(#xp.on) #gpz.on{visibility:hidden}
    a dark box (it was gray on near-black, 2.8:1) */
 #app #pdp .row>.btn[data-s]{white-space:nowrap}#app #pdp .row>.btn[data-s]::before{content:none!important}
 #app #pdhint{color:#eef2f8!important;background:rgba(8,12,24,.86)!important}
+
+   
 /* v4.82 (#187 item 2): while HIGHLIGHTS play (#hlov), no game button shows through (PLAY CALL was behind SKIP / CLOSE) and the down / possession label
-   is hidden (it read THEIR BALL during our own highlight) */
-   /* v4.83 (#192 1): the CONTINUE card league line stays in its own box (a long line ran under QUICK GAME): it wraps, and on a short sideways phone it ends in ... */
-#app #dcs .btn.dcc .dcpic{background:#2e7d32;overflow:hidden}#app #dcs .btn.dcc .dcpic svg{overflow:visible}   /* v4.83 (#192 3): the defense pick picture fills its card (the field runs past the drawing, see dc.js cardSvg) */
+   is hidden (it read THEIR BALL during our own highlight) *//* v4.83 (#192 1): the CONTINUE card league line stays in its own box (a long line ran under QUICK GAME): it wraps, and on a short sideways phone it ends in ... */   /* v4.83 (#192 3): the defense pick picture fills its card (the field runs past the drawing, see dc.js cardSvg) */
 #dcip .dcit h3{margin:8px 0 2px;font:700 14px/1.3 'Atk',sans-serif!important;letter-spacing:0!important;text-transform:none}   /* v4.83 (#192 4): the defense info screen's section heads in the regular font, bold, like the offense info screen (.pdws h3) */
 @media (min-width:600px){#app .setw .crow>.stl{width:auto;flex:none;min-width:9em}}   /* v4.83 (#192 5): a SETTINGS label takes its grid column (the old fixed 112px label width from .crow made "Call your / defense" wrap in a narrow column) */
 [data-ctl-off]:not([data-ctl-off="k"]){display:none!important}[data-ctl-off="k"]{visibility:hidden!important;pointer-events:none!important}   /* v4.84 (#196): THE ONE RULE for the game controls. ctl.js sets data-ctl-off from one table (CTL_TABLE) and each control's own WANT; "k" keeps MENU's place in the scoreboard while a play runs. No other display / visibility rule may name these controls (tests/ctl-journeys.js checks). */
@@ -249,7 +249,7 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #bMenu.mdot::after{content:'';position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--c-bad);box-shadow:0 0 0 2px var(--c-card);pointer-events:none}
 #app #gpz .pzfd{color:var(--c-acc);font-weight:700;margin:4px 0 8px}
 #app #ol .fdinvl{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-@media (min-width:1000px) and (min-height:700px){#app #dcs .btn.dcgo2{min-height:52px}}
+
 #app #dcs > #olsb.fl{position:sticky;top:0;z-index:6}   /* v5.18 (#261 D): online, the strip (and its LEAVE ROOM) stays in view on the defense pick */
 /* v5.19 (#270 2): HOW RANKED WORKS in the readable body font; only the big title keeps the pixel font */
 #app #rkh .rkhw :is(h3,p,li,small,b,span,th,td,.rkyou){font-family:'Atk',sans-serif!important}

@@ -1,0 +1,14 @@
+/* v5.92 (#583) QUICK PLAY's own pick is never two teams of nearly the same color: 2,000 random picks for pro and college teams, every team still comes up as an opponent; changing your team draws a too-close opponent again;
+   your own pick of both stays; a quick game (PLAY NOW) too. usage: node v583col.js */
+const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const p=await(await b.newContext({viewport:{width:1440,height:810}})).newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>{for(const[k,v]of Object.entries({tut:'1',fg:'1',qs:'1',style:'standard'}))localStorage.setItem('pixelPigskin.'+k,v)});
+ await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.waitForTimeout(500);
+ for(const src of['NFL','COL']){const r=await p.evaluate(src=>{const pp=__pp,X=pp.XH;X.src=src;const n=pp.xhLeague().L.teams.length,seen=new Set();let bad=0,min=999,none=0;const w=[];
+   for(let i=0;i<2000;i++){X.me=i%n;X.opp=null;const s=pp.xhLeague();pp.xhTeams(s);const T=s.L.teams,d=Math.min(pp.jClose(T[X.me].col.c,T[X.opp].col.c));if(!X.oa)none++;if(d<45&&X.oa){bad++;w.push(T[X.me].name+' v '+T[X.opp].name)}min=Math.min(min,d);seen.add(X.opp)}
+   const T=pp.xhLeague().L.teams,cnt=T.map((t,i)=>T.filter((u,j)=>j!==i&&pp.xhNear(t,u)>=45).length);return{n,bad,min:Math.round(min),seen:seen.size,none,few:Math.min(...cnt),w:w.slice(0,3)}},src);console.log(JSON.stringify(r));
+  ok(!r.bad&&!r.none&&r.min>=45,src+': 2,000 picks, none too close (the closest '+r.min+')');ok(r.seen===r.n,src+': every team comes up ('+r.seen+' of '+r.n+')');ok(r.few>=3,src+': the team with the fewest opponents has '+r.few)}
+ const q=await p.evaluate(()=>{const pp=__pp,X=pp.XH;X.src='NFL';const s=pp.xhLeague(),T=s.L.teams;let a=-1,b=-1;for(let i=0;i<T.length&&a<0;i++)for(let j=0;j<T.length;j++)if(i!==j&&pp.xhNear(T[i],T[j])<20){a=i;b=j;break}
+  X.me=a;X.opp=b;X.oa=false;pp.xhTeams(s);const own=X.opp===b;X.oa=true;pp.xhTeams(s);return{a:T[a].name,b:T[b].name,own,re:X.opp!==b&&pp.xhNear(T[a],T[X.opp])>=45}});
+ ok(q.own,'both picked by the player: '+q.a+' v '+q.b+' stays');ok(q.re,'the game\'s own pick is drawn again when your team changes to a close one');
+ let c=0;for(let i=0;i<12;i++){const d=await p.evaluate(()=>{const pp=__pp;pp.xhQuick();const G=pp.G(),o=G.opp,S=pp.S();const t=S.lg.teams[S.lg.me];return{d:pp.jClose(t.col.c,o.col.c),me:t.name,o:o.name}});if(d.d<45){c++;console.log(JSON.stringify(d))}await p.waitForTimeout(60)}ok(!c,'12 quick games: none too close');
+ ok(!errs.length,'no page errors '+errs.slice(0,2).join(' | '));console.log(fails?fails+' FAILED':'ALL OK');await b.close();process.exit(fails?1:0)})().catch(e=>{console.log('CRASH '+e.stack);process.exit(1)});

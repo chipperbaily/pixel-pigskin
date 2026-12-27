@@ -13,7 +13,7 @@ const ROOT='/home/claude/pp',URL='http://localhost:8196/index.html',SP=8197;
  const mk=async(nolink)=>{const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1});await installFake(c,SP);
   await c.addInitScript(nl=>{window.__ppIce=[];if(nl)window.__ppNoLink=true;try{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1')}catch(e){}},!!nolink);
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForFunction(()=>window.__pp);return{c,p,errs}};
- const exTab=p=>p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;pp.renderHome()});
+ const exTab=p=>p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;if(pp.QPT)pp.QPT.open('fr');pp.renderHome()});
  const pair=async(nolink,same)=>{const A=await mk(nolink),B=await mk(nolink);await exTab(A.p);await A.p.click('[data-ol=create]');await A.p.waitForFunction(()=>window.__pp.OL.on&&window.__pp.OL.code,null,{timeout:10000});
   const code=await A.p.evaluate(()=>window.__pp.OL.code);
   if(same){const d=S.docs.get('rooms/'+code);d.data.teams.h.c={c:'#2e8b3a',d:'#1a5022'};d.data.teams.h.u=null}
@@ -43,12 +43,12 @@ const ROOT='/home/claude/pp',URL='http://localhost:8196/index.html',SP=8197;
  await sleep(3500);tO=await turn(O.p);tD=await turn(D.p);ok(tO.vis&&tD.vis,'4: still on screen after 3.5 s (both phones)');
  {await D.p.setViewportSize({width:390,height:844});await sleep(400);const t=await turn(D.p);await D.p.screenshot({path:'/tmp/turn_pick390.png'});ok(t.vis&&!t.clip&&t.fs>=13,'4b: upright pick screen: the line is on screen, not cut ("'+t.txt+'")');await D.p.setViewportSize({width:844,height:390});await sleep(400)}
  /* the pick screen at 844x390 */
- const ps=await D.p.evaluate(()=>{const e=document.getElementById('dcs');e.scrollTop=0;const hd=document.querySelector('#dcs .dchd').getBoundingClientRect(),bar=document.querySelector('#dcs .dcbar').getBoundingClientRect(),cards=[...document.querySelectorAll('#dcs .dcc')],t0=cards[0].getBoundingClientRect().top,row=cards.filter(x=>Math.abs(x.getBoundingClientRect().top-t0)<2).map(x=>x.getBoundingClientRect().bottom),sb=document.getElementById('olsb').getBoundingClientRect();
+ const ps=await D.p.evaluate(()=>{const e=document.getElementById('dcs');e.scrollTop=0;const hd=document.querySelector('#dcs .dnh').getBoundingClientRect(),bar=document.querySelector('#dcs .dcbar').getBoundingClientRect(),cards=[...document.querySelectorAll('#dcs .dcc')],t0=cards[0].getBoundingClientRect().top,row=cards.filter(x=>Math.abs(x.getBoundingClientRect().top-t0)<2).map(x=>x.getBoundingClientRect().bottom),sb=document.getElementById('olsb').getBoundingClientRect();
   return{hdH:Math.round(hd.height),hdB:Math.round(hd.bottom),sbH:Math.round(sb.height),rowB:Math.round(Math.max(...row)),barT:Math.round(bar.top),sit:document.querySelector('#dcs .dcsit').textContent}});
  console.log('   pick screen 844x390: strip '+ps.sbH+' px, header '+ps.hdH+' px (ends '+ps.hdB+'), first row ends '+ps.rowB+', CALL IT at '+ps.barT+'; "'+ps.sit+'"');
  ok(ps.hdH<=70&&ps.hdB<=70+ps.sbH+20,'5: pick screen header is 70 px or less ('+ps.hdH+')');
- ok(ps.rowB<=ps.barT-8,'6: the first row of cards ends above CALL IT ('+(ps.barT-ps.rowB)+' px)');
- ok(/^at (their|your) \d+|^at midfield/.test(ps.sit)&&/Pick in \d+/.test(ps.sit),'7: the field position is on the pick line: "'+ps.sit+'"');
+ ok(ps.rowB<=390,'6: the first row of cards is on the screen ('+ps.rowB+')');
+ ok(await D.p.evaluate(()=>/^Pick in \d+$/.test(document.getElementById('olcd').textContent)),'7: the pick clock is in the bar');
  /* defense picks AUTO: the offense's turn */
  await D.p.evaluate(()=>{const pp=window.__pp;if(pp.dc().on){pp.dcSelect('auto');pp.dcGo()}});
  await O.p.waitForFunction(()=>{const g=window.__pp.G();return window.__pp.OL.room.phase==='play'&&g&&g.mode==='presnap'},null,{timeout:10000}).catch(()=>{});await sleep(600);

@@ -11,7 +11,7 @@ const L=[
  ['df.js','if(!G||OL.on)return null;const m=G.mem',1,'RULE','no tendency lean online'],
  ['df.js',"(typeof OL!=='undefined'&&OL.on)||!G.recs)return",1,'RULE','no AI pre-snap cheats online: the defense is a person'],
  ['p1.js','function sfx(n){try{if(OL.on)lkSfx(n)}',1,'SYNC','every sound goes to the watching phone too'],
- ['p1.js','try{if(OL.on)olBarSync()}catch(e){}',1,'UI','the online strip follows the screen'],
+ ['p1.js','try{if(OL.on)olBarSync()}catch(e){quiet(',1,'UI','the online strip follows the screen'],
  ['p2.js','G.wind=OL.on?{c:0,a:0}',1,'RULE','no wind online'],
  ['p2.js',"Math.abs(G.wind.a)>=2&&!OL.on?'WIND:",1,'RULE','no wind line online'],
  ['p2.js','if(OL.on&&!OL.go)return olSnap()',1,'SYNC','a pre-snap online writes the state and waits for the pick'],

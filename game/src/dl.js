@@ -69,12 +69,12 @@ function dlGo(practice){if(G&&G.daily&&!G.daily.done)return;const c=dlMake(dlDay
  const sv={q:XH.q,diff:XH.diff,dd:XH.dd,site:XH.site,play:XH.play,me:XH.me,opp:XH.opp};
  XH.q=90;XH.diff=Math.floor(c.lv);XH.dd=0;XH.site=true;XH.play='full';XH.me=null;XH.opp=null;DL.arm={c,pr:practice?1:0};SIT_GO=sitNorm(c.sit,90);
  try{scrOvHide('dl');ttlHide();xhGo(true)}finally{DL.arm=null;SIT_GO=null;Object.assign(XH,sv)}}
-{const g0=startGame;startGame=function(){const a=DL.arm;
+onGameStart('daily',{before(c){const a=c.daily=DL.arm;
  if(a&&S&&S.sbx){S.r={qb:5,wr:5,rb:5,ol:5,def:5,k:5};delete S.ro;S.id=DL_ID;S.diff=Math.floor(a.c.lv);S.dd=0;S.qLen=90;
   if(EXH&&EXH.o){const v=rkRival(a.c.rv*100+150);EXH.o.name=a.c.riv;EXH.o.col=v.col;EXH.o.uni=null;const b=Math.max(0,a.c.lv-Math.floor(a.c.lv));EXH.o.off=5+b;EXH.o.def=5+b}}
- const out=g0.apply(this,arguments);
+ },after(c){const a=c.daily;
  if(a&&G&&S&&S.id===DL_ID){G.daily={c:a.c,pr:a.pr,n:0,me0:G.me,op0:G.op,done:0};G.label='DAILY'}
- return out}}
+ }});
 /* the banner at the start says what it is */
 {const b0=showBanner;showBanner=function(t){if(DL.arm&&t==='SITUATION'){const c=DL.arm.c;arguments[0]='DAILY: '+c.name;arguments[1]=c.goal.toUpperCase()+(c.tw?'\nTWIST: '+DL_TW[c.tw].toUpperCase():'')}return b0.apply(this,arguments)}}
 /* the twists */
@@ -120,9 +120,9 @@ function dlCloudOf(){const o=dlLoad();if(!o.d)return null;const odd=o.d===dlDay(
 let DL_CT=0;function dlCloudSoon(){clearTimeout(DL_CT);DL_CT=setTimeout(()=>{dlCloud().catch(()=>{})},2500)}
 async function dlCloud(){if(!(typeof acEmail==='function'&&acEmail())||!FD.me)return;const dy=dlCloudOf();if(!dy)return;if(JSON.stringify(FD.me.dy||null)===JSON.stringify(dy))return;
  const c=await fdConn();await c.ad.update('profiles/'+c.uid,{dy,t:Date.now()});FD.me.dy=dy}
-{const s0=fdSync;fdSync=async function(c){const p=await s0.apply(this,arguments);try{if(p){const o=dlLoad(),q=p.dy;
+onFdSync('daily',{after({p}){try{if(p){const o=dlLoad(),q=p.dy;
   if(q&&typeof q==='object'&&(q.d|0)>(o.d|0)){o.d=q.d|0;o.s=q.s|0;o.st=q.st|0;o.bs=Math.max(o.bs|0,q.bs|0);dlSave(o)}   /* a new phone takes today's result from the account */
-  else if(JSON.stringify(p.dy||null)!==JSON.stringify(dlCloudOf()))dlCloudSoon()}}catch(e){quiet('dl:fdSync',e)}return p}}
+  else if(JSON.stringify(p.dy||null)!==JSON.stringify(dlCloudOf()))dlCloudSoon()}}catch(e){quiet('dl:fdSync',e)}}});
 /* ---- FRIENDS: the TODAY line and 3-star news ---- */
 function fdTodayHtml(ls){const t=dlDay(),fr=(ls||[]).filter(f=>!f.mine);if(!fr.length)return'';
  const one=f=>{const q=f.dy,on=q&&typeof q==='object'&&(q.d|0)===t;return`<li>${hmEsc(f.nick||'')} ${on?dlStars(q.s|0,12)+'<small>'+(q.s|0)+' star'+((q.s|0)===1?'':'s')+'</small>':'<small>not yet</small>'}${q&&(q.st|0)>1&&((q.d|0)===t||(q.d|0)===dlPrev(t))?'<small class="dlfs">'+(q.st|0)+'-day streak</small>':''}</li>`};

@@ -30,7 +30,20 @@ const dsOff=()=>!PERSONALITY||!G||G.dfo||G.tut||G.online||(typeof OL!=='undefine
 /* this game's style key, or null */
 function dsGame(){if(dsOff()||G.dsty==='off')return null;   /* 'off': no style this game (tests) */if(G.dsty&&DS_STY[G.dsty])return G.dsty;const o=G.opp||{};
  G.dsty=o.dsty&&DS_STY[o.dsty]?o.dsty:G.exh?DS_KEYS[dsHash((o.name||'')+':'+(G.rs|0))%DS_KEYS.length]:dsStyleOf(o);return G.dsty}
-const dsCur=()=>{const k=dsGame();return k?DS_STY[k]:null};
+/* v5.94 (#588, owner Dec 27: 'make defense more varied ... so not same play over and over') THE STYLE CHANGES DURING THE GAME. G.dsty stays the team's own style (scouting line, league, coach note).
+   Their first drive on the field is always their own style; every later drive it is their own DS_OWN of the time, else one of the other five. DS_FDS first downs in one drive and they change at once: what they did
+   wasn't working. No draws: a hash of the game's seed and the drive (G.dsv, saved with the game), so a resumed game goes on the same. RANKED and the DAILY keep one style a game. DS_VARY=false: the old game. */
+let DS_VARY=true;const DS_OWN=.5,DS_FDS=2;
+const dsHold=()=>!DS_VARY||!!G.rk||!!G.daily||(!!S&&S.id==='daily');
+function dsNow(){const k=dsGame();if(!k||dsHold())return k;const dr=(G.ost&&G.ost.dr)|0,fd=(G.st&&G.st.fdn)|0;let v=G.dsv;
+ const pick=(t,not)=>{const h=dsHash(v.g+':'+t+':'+k);if(k!==not&&h%1000<DS_OWN*1000)return k;const L=DS_KEYS.filter(x=>x!==k&&x!==not);return L[(h>>>12)%L.length]};
+ if(!v||!DS_STY[v.k]||v.o!==k)v=G.dsv={g:gameSeed(),o:k,d:dr,k,f:fd,n:0};
+ else if(v.d!==dr){v.d=dr;v.f=fd;v.n=0;v.k=pick(dr,null)}
+ else if(fd-v.f>=DS_FDS){v.f=fd;v.n++;v.k=pick(dr+'.'+v.n,v.k)}
+ return v.k}
+/* one number for this game, the same after a resume; no draw from G.rs */
+function gameSeed(){if(typeof G.gsd!=='number')G.gsd=dsHash((typeof G.dseed==='number'?G.dseed:G.rs|0)+':'+((G.opp&&G.opp.name)||''));return G.gsd}
+const dsCur=()=>{const k=dsNow();return k?DS_STY[k]:null};
 /* df.js pickDef0: the style's call, or null for the normal pick */
 function dsPick(){const st=dsCur();if(!st||!G.recs)return null;if(dfSy())return null;const c=dfCtx(false);if(c.late)return null;   /* v4.17 (#61): late in a half, leading or trailing, the normal pick decides (prevent / pressure leans) */
  if(grn()>=DS_MIX)return null;const A=dfAI();let t=0;const L=[];for(const id in st.w){const ms=A.filter(d=>(dfxAdv()?dfBasicId(d.id):d.id)===id);if(!ms.length)continue;L.push([ms,st.w[id]]);t+=st.w[id]}

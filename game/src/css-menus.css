@@ -163,15 +163,15 @@ html{background:var(--c-body)}
 
 
 
-#dcs .dcl{width:100%;max-width:60em;flex:none}
-#dcs .dcl h4{color:var(--c-y);margin:.7em 0 .3em;font-size:.8em;text-align:left}
-#dcs .dcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(10em,1fr));gap:.5em;width:100%}
-#dcs .btn.dcc{box-shadow:none;border:.2em solid var(--c-line);padding:.5em .4em;display:flex;flex-direction:column;align-items:center;gap:.3em;font-size:.6em;background:var(--c-tile);min-width:0;text-align:center}
-#dcs .btn.dcc.on{border-color:var(--c-pconln);outline:none;background:var(--c-pcon,#223156);box-shadow:var(--c-pconsh,none)}#dcs .btn.dcc.on[aria-pressed="true"]{color:var(--c-pcont,var(--selt))}
-#dcs .btn.dcc b{font-size:1.15em;color:var(--c-text)}
-#dcs .btn.dcc span{font-size:.85em;color:var(--c-sm);line-height:1.4}
-#dcs .dcbar{position:sticky;bottom:0;flex:none;width:100%;display:flex;justify-content:center;padding:.5em 0;background:var(--c-page)}
-#dcs .btn.dcgo{font-size:1.1em;padding:.7em 1.6em;min-width:14em}
+
+
+
+
+
+
+
+
+
 #olchip{display:none;position:absolute;top:.4em;right:.5em;z-index:60;font-size:max(var(--t0),.6em);background:#a33;color:#fff;padding:.25em .6em;border-radius:.4em;pointer-events:none}
 #xp{justify-content:flex-start}
 #xp .xpc{background:var(--c-xpc);border:.2em solid var(--c-line);padding:1em 1.4em;display:flex;flex-direction:column;gap:.7em;align-items:center;max-width:26em;width:100%;box-sizing:border-box;margin:auto 0;flex:none}
@@ -323,10 +323,10 @@ html{background:var(--c-body)}
 /* overlays opened over the shell cover it, so they carry the safe areas themselves */
 #app.sh .screen.ovp{padding:calc(var(--s4) + var(--pt)) calc(var(--s4) + var(--pr)) calc(var(--s4) + var(--pb)) calc(var(--s4) + var(--pl))}
 
-:is(#app.mn,.ovp) .hbu .up>.sm{width:auto!important;min-width:4.4em} /* v2.01: the 4/10 count was 36 px wide and ran under the +3 button */
-#dcs .dcgc{grid-template-columns:repeat(auto-fill,minmax(264px,1fr))}
+:is(#app.mn,.ovp) .hbu .up>.sm{width:auto!important;min-width:4.4em} 
+/* v2.01: the 4/10 count was 36 px wide and ran under the +3 button */
 
-@media (orientation:landscape) and (max-height:520px){#dcs .dcgc{grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}}
+
 
 /* ===== v2.03 UI step 3: LEAGUE (#stand) and BOOK (#book) as shell screens. They use the game's tokens and the shell's colours; each scrolls inside its own content area while the nav and the sub-tab strip stay put. Table columns appear as the table's CONTAINER gets wider (container queries), not by device. ===== */
 #stand,#book{background:var(--c-scr0);align-items:stretch;justify-content:flex-start;text-align:left;gap:var(--s3);padding:var(--s3) var(--s4) 0;overflow:hidden;font-size:var(--t1)}

@@ -13,7 +13,7 @@ const ROOT='/home/claude/pp',URL='http://localhost:8166/index.html',SP=8167;
  const mk=async(nolink)=>{const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1});await installFake(c,SP);
   await c.addInitScript(nl=>{window.__ppIce=[];if(nl)window.__ppNoLink=true;try{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1')}catch(e){}},!!nolink);
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForFunction(()=>window.__pp);return{c,p,errs}};
- const exTab=p=>p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;pp.renderHome()});
+ const exTab=p=>p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;if(pp.QPT)pp.QPT.open('fr');pp.renderHome()});
  const pair=async(nolink,same)=>{const A=await mk(nolink),B=await mk(nolink);await exTab(A.p);await A.p.click('[data-ol=create]');await A.p.waitForFunction(()=>window.__pp.OL.on&&window.__pp.OL.code,null,{timeout:10000});
   const code=await A.p.evaluate(()=>window.__pp.OL.code);
   if(same){const d=S.docs.get('rooms/'+code);d.data.teams.h.c={c:'#2e8b3a',d:'#1a5022'};d.data.teams.h.u=null}
@@ -42,7 +42,7 @@ const ROOT='/home/claude/pp',URL='http://localhost:8166/index.html',SP=8167;
    const bar=await P.A.p.evaluate(()=>{window.__pp.olBarSync();const m=window.__pp.olBarModel();return m&&m.k});ok(bar==='live','5: the strip says LIVE again ('+bar+')')}
   /* during the defense pick: whoever is defending reloads */
   const def=await P.A.p.evaluate(()=>{const d=window.__pp.OL.room;return d.phase==='pick'&&d.st.po!==window.__pp.OL.seat?'A':'B'});const X=P[def];
-  await X.p.reload();await X.p.waitForFunction(()=>window.__pp);await X.p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;pp.renderHome()});await X.p.click('[data-ol=rejoin]');await X.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:10000});
+  await X.p.reload();await X.p.waitForFunction(()=>window.__pp);await X.p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;if(pp.QPT)pp.QPT.open('fr');pp.renderHome()});await X.p.click('[data-ol=rejoin]');await X.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:10000});
   const t=await waitUp(P,20000);ok(t>=0,'6: reload during the defense pick: the link is back within 20 s ('+t+' ms)');
   /* TRY AGAIN: drop the link on one side; the button starts a new try at once */
   await P.B.p.evaluate(()=>{const pp=window.__pp;pp.lkDrop();pp.LK.was=true;pp.LK.nextAt=Date.now()+60000;pp.olBarSync()});await P.A.p.evaluate(()=>{const pp=window.__pp;pp.lkDrop();pp.LK.nextAt=Date.now()+60000;pp.olBarSync()});await sleep(200);

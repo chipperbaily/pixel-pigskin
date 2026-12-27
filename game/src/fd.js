@@ -1,6 +1,6 @@
 /* own names hidden (#556): 52 names stay in this file, 25 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let FD_BAD,FD,fdCache,fdCacheSet,fdNickWhy,fdConn,fdSync,fdRename,fdMyUid,fdMyNick,fdNickBtn,fdInvFrom,fdInvite,fdLobbyLine,fdInvList,fdOvOn,fdJoin,fdRow,fdHtml,fdDraw,fdOpen,fdDot,rkqAdd,rkqRun,fdWipe;
-{fdCache=fdCache$;fdCacheSet=fdCacheSet$;fdNickWhy=fdNickWhy$;fdConn=fdConn$;fdSync=fdSync$;fdRename=fdRename$;fdMyNick=fdMyNick$;fdInvite=fdInvite$;fdLobbyLine=fdLobbyLine$;fdInvList=fdInvList$;fdJoin=fdJoin$;fdRow=fdRow$;fdHtml=fdHtml$;fdDraw=fdDraw$;fdOpen=fdOpen$;rkqAdd=rkqAdd$;rkqRun=rkqRun$;fdWipe=fdWipe$;
+let FD_BAD,FD,fdCache,fdCacheSet,fdNickWhy,fdConn,fdSync,onFdSync,fdRename,fdMyUid,fdMyNick,fdNickBtn,fdInvFrom,fdInvite,fdLobbyLine,fdInvList,fdOvOn,fdJoin,fdRow,fdHtml,fdDraw,fdOpen,fdDot,rkqAdd,rkqRun,fdWipe;
+{fdCache=fdCache$;fdCacheSet=fdCacheSet$;fdNickWhy=fdNickWhy$;fdConn=fdConn$;fdSync=fdSync$;onFdSync=onFdSync$;fdRename=fdRename$;fdMyNick=fdMyNick$;fdInvite=fdInvite$;fdLobbyLine=fdLobbyLine$;fdInvList=fdInvList$;fdJoin=fdJoin$;fdRow=fdRow$;fdHtml=fdHtml$;fdDraw=fdDraw$;fdOpen=fdOpen$;rkqAdd=rkqAdd$;rkqRun=rkqRun$;fdWipe=fdWipe$;
 /* ---------- v5.16 (#248) RANKED v2: FRIENDS. Design: claude/pixel-pigskin-prompt-ranked-v2.md ----------
    Needs a Google sign-in (the account sign-in, ac.js). Without one, ranked works exactly as v5.14 (the rating stays on the phone) and FRIENDS says so.
    CLOUD (rules: firestore.rules.friends-candidate):
@@ -18,6 +18,7 @@ let FD_BAD,FD,fdCache,fdCacheSet,fdNickWhy,fdConn,fdSync,fdRename,fdMyUid,fdMyNi
 const FD_KEY='pixelPigskin.friends',RKQ_KEY='pixelPigskin.rkq',FD_POLL=20000,FD_INV_MS=10*60e3;
 FD_BAD=['fuck','shit','bitch','cunt','dick','cock','puss','nigg','fag','slut','whore','porn','sex','rape','nazi','hitler','kkk','penis','vagin','anal','ass','tits','boob','cum','jizz','retard','kys'];
 FD={st:'',msg:'',busy:false,me:null,list:null,reqs:[],out:[],invs:[],seen:{},look:null,edit:false,rm:'',nick:false,add:'',pre:'',poll:0,pollAt:0,dot:0,uid:''};
+FD.refresh=()=>fdRun(()=>fdLoad());   /* v5.93 (#592): QUICK PLAY > PLAY A FRIEND shows the same list (qpt.js) */
 /* stand-ins for the tests: the stats write (FD_IO.send) */
 const FD_IO={create:()=>olCreate(),preview:c=>olPreview(c),leave:()=>olLeave(),send:async(id,doc)=>cgWith(async(s,uid)=>{const X=s.X;await X.setDoc(X.doc(s.db,'gameStats',id),Object.assign({},doc,{u:uid,t:X.serverTimestamp()}))})};
 function fdCache$(){try{const o=JSON.parse(lsGet(FD_KEY)||'null');if(o&&o.v===1)return o}catch(e){/*fine: storage*/}return{v:1}}
@@ -34,7 +35,16 @@ async function fdConn$(){if(!acEmail())throw{fdKind:'out'};let c;try{c=await lnC
 const fdPhone=()=>{const st=rkLoad();return{r:st.r==null?0:Math.round(st.r),g:st.g|0}};
 /* ---- the profile and the rating ---- */
 async function fdProfile(c){const d=await c.ad.get('profiles/'+c.uid);return d&&d.exists?d.data:null}
-async function fdSync$(c){c=c||await fdConn();let p=await fdProfile(c);if(!p){fdCacheSet({u:c.uid,nick:'',code:''});fdNickPaint();return null}const ph=fdPhone(),st=rkLoad();
+/* what other files do after a sync: the ONE list, see partList in p2.js. c = {p}: the profile, or null */
+const FSYNC=partList(['daily',   /* dl.js   the DAILY's result */
+ 'board',    /* wl.js   the WORLD board */
+ 'season',   /* sea.js   the seasons' best ranks */
+ 'stats',    /* rks.js   the career numbers */
+ 'career',   /* rkc.js   wins, streak, best win */
+ 'myteam']); /* rt.js    MY RANKED TEAM: first of all */
+function onFdSync$(name,part){FSYNC.add(name,part)}
+async function fdSync$(c){const p=await fdSyncCore(c);FSYNC.after({p});return p}
+async function fdSyncCore(c){c=c||await fdConn();let p=await fdProfile(c);if(!p){fdCacheSet({u:c.uid,nick:'',code:''});fdNickPaint();return null}const ph=fdPhone(),st=rkLoad();
  const nr=seaHeld()?p.r:seaR(p);   /* v5.69 (#430): the account's rating in today's season */
  if(nr!==p.r&&p.g>=ph.g){const up=Object.assign({},p,{r:nr,t:Date.now()});try{await c.ad.update('profiles/'+c.uid,{r:nr,t:up.t})}catch(e){if(!(e&&e.code==='permission-denied'))throw e;await c.ad.del('profiles/'+c.uid);await c.ad.set('profiles/'+c.uid,up)}p=up;if(seaIx()>=0)st.sn=seaIx()}
  if(p.g>ph.g||(p.g===ph.g&&p.r!==ph.r)){st.r=p.g?p.r:null;st.g=p.g;rkSave()}
@@ -256,10 +266,9 @@ async function rkqRun$(){if(RKQ.busy||window.__SQOFF||Date.now()<RKQ.next)return
    try{await FD_IO.send(it.id,{d:it.d,v:String(APP_VERSION),f:'k',l:o.l,s:2})}catch(e){if(!(e&&e.code==='permission-denied'&&it.tr)){it.tr=1;rkqWrite(o);RKQ.next=Date.now()+60000;break}}   /* a refused second try: the first one landed */
    o=rkqRead();o.q=o.q.filter(x=>x.id!==it.id);rkqWrite(o)}}
  finally{RKQ.busy=0}}
-{const a0=rkApply;rkApply=function(me,op,how){const a=a0.apply(this,arguments);
+onRankedResult('send',{after({a,me,op,how}){
  try{rkqAdd(rkStatOf(a,me,op,how));setTimeout(()=>{rkqRun().catch(()=>{})},50)}catch(e){quiet('fd:rkApply',e)}
- try{if(acEmail())setTimeout(()=>{fdConn().then(c=>fdSync(c)).catch(()=>{})},60)}catch(e){quiet('fd:rkApply',e)}
- return a}}
+ try{if(acEmail())setTimeout(()=>{fdConn().then(c=>fdSync(c)).catch(()=>{})},60)}catch(e){quiet('fd:rkApply',e)}}});
 /* the RANKED screen syncs the rating first when signed in (quietly; nothing changes when the cloud can't be read) */
 {const o0=rkOpen;rkOpen=function(msg){o0.apply(this,arguments);try{if(acEmail()&&acOk()&&!FD.busy){const r0=rkLoad().r;fdConn().then(c=>fdSync(c)).then(()=>{if(fdOvOn('rk')&&rkLoad().r!==r0){const e=$('rk');if(e)e.innerHTML=rkHtml(msg)}}).catch(()=>{})}}catch(e){quiet('fd:rkOpen',e)}}}
 /* signing in on the FRIENDS screen opens the list; signing out forgets it */

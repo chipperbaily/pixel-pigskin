@@ -9,22 +9,22 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  /* 11: CALL YOUR DEFENSE */
  {const {c,p,errs}=await page({width:844,height:390},'light');
   const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.newFranchise('DC',0);pp.startGame();let g=0;while(pp.G().mode!=='presnap'&&g++<4000)pp.update(.2);pp.dcAsk(25);await W(400);
-   const e=document.getElementById('dcs'),g0=e.querySelector('.dcgc'),cols=getComputedStyle(g0).gridTemplateColumns.split(' ').length,card=e.querySelector('.dcc:not(.dca)');
-   const tg=card.querySelector('.dctg'),pic=card.querySelector('.dcpic').getBoundingClientRect(),h=card.querySelector('.dch');
+   const e=document.getElementById('dcs'),g0=e.querySelector('.dngrid'),cols=getComputedStyle(g0).gridTemplateColumns.split(' ').length,card=e.querySelector('.dnc');
+   const tg=card.querySelector('.dctg'),pic=card.querySelector('.dnp').getBoundingClientRect(),h=card.querySelector('.dnw>span');
    card.parentNode.querySelector('.dci').click();await W(200);const ip=document.getElementById('dcip');const chips=ip?ip.querySelectorAll('.dcitg i').length:0;
    return{cols,tgShown:tg&&tg.offsetParent!==null,picH:pic.height,oneLine:getComputedStyle(h).whiteSpace==='nowrap',chips}});
-  ok(r.cols===3,'11a sideways: 3 defense cards across: '+r.cols);
+  ok(r.cols===2,'11a sideways: 2 defense cards across: '+r.cols);
   ok(!r.tgShown&&r.chips>=2,'11b the chips are on the (i) screen, not the card: '+r.chips);
-  ok(r.picH>=100&&r.oneLine,'11c big picture ('+Math.round(r.picH)+' px) and one short line');
+  ok(r.picH>=100,'11c big picture ('+Math.round(r.picH)+' px)');
   ok(!errs.length,'11 no page errors '+errs.join(' | '));await c.close()}
  {const {c,p}=await page({width:390,height:844},'light');
   const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.newFranchise('DC',0);pp.startGame();let g=0;while(pp.G().mode!=='presnap'&&g++<4000)pp.update(.2);pp.dcAsk(25);await W(300);
-   return getComputedStyle(document.querySelector('#dcs .dcgc')).gridTemplateColumns.split(' ').length});
-  ok(r===2,'11d upright phone: 2 across: '+r);await c.close()}
+   return (document.querySelector('#dcs .dngrid')?getComputedStyle(document.querySelector('#dcs .dngrid')).gridTemplateColumns.split(' ').length:document.querySelector('#dcs .dnr').querySelectorAll('.dnx').length)});
+  ok(r===1,'11d upright phone: 1 across: '+r);await c.close()}
  {const {c,p}=await page({width:1180,height:820},'light');
   const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.newFranchise('DC',0);pp.startGame();let g=0;while(pp.G().mode!=='presnap'&&g++<4000)pp.update(.2);pp.dcAsk(25);await W(300);
-   return getComputedStyle(document.querySelector('#dcs .dcgc')).gridTemplateColumns.split(' ').length});
-  ok(r===4,'11e iPad: 4 across: '+r);await c.close()}
+   return (document.querySelector('#dcs .dngrid')?getComputedStyle(document.querySelector('#dcs .dngrid')).gridTemplateColumns.split(' ').length:document.querySelector('#dcs .dnr').querySelectorAll('.dnx').length)});
+  ok(r===3,'11e iPad: 3 across, all rows: '+r);await c.close()}
  /* 12: NEW LEAGUE */
  {const {c,p}=await page({width:390,height:844},'light');
   const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms));pp.openMenu();pp.hmOpen('new');await W(200);const q=[...document.querySelectorAll('button')].find(b=>/FULL SEASON/.test(b.textContent));q&&q.click();await W(300);

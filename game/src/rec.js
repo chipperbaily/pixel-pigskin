@@ -25,8 +25,8 @@ const recQ=()=>{try{const l=qLbl(G);return l==='OT'?5:+String(l).slice(1)||0}cat
 const recMode=r=>{try{if(r&&G){r.mode=recOnline()?'online':G.dfo?'dfo':G.rk?'ranked':G.exh?'quick':'league';r.rating=G.rk&&G.rk.r!=null?G.rk.r:null}}catch(e){quiet('rec:recMode',e)}return r};
 const recOn=()=>!!(RPR.g&&RPR.g===G&&typeof RPF!=='undefined'&&RPF.on&&RPF.g);
 /* a game starts: record it (not online) */
-{const g0=startGame;startGame=function(){const out=g0.apply(this,arguments);try{RPR.last=null;REC_F=[];try{RPU.last=null}catch(e){quiet('rec:startGame',e)}RPR.q=0;RPR.g=null;
- if(G&&!recSkip()&&typeof rpfStart==='function'){rpfStart({src:'phone'});RPR.g=G}}catch(e){quiet('rec:startGame',e)}return out}}
+onGameStart('film',{after(){try{RPR.last=null;REC_F=[];try{RPU.last=null}catch(e){quiet('rec:startGame',e)}RPR.q=0;RPR.g=null;
+ if(G&&!recSkip()&&typeof rpfStart==='function'){rpfStart({src:'phone'});RPR.g=G}}catch(e){quiet('rec:startGame',e)}}});
 /* v5.35 (#312): DEFENSE ONLY (dfoStart) and a RESUMED game (gsResume) do not go through startGame: they are recorded too (a resumed game from the resume on),
    so HIGHLIGHTS and REPLAY LAST PLAY (hl.js) have their plays */
 const recBegin=()=>{try{if(G&&!recSkip()&&!recOn()&&typeof rpfStart==='function'){RPR.last=null;REC_F=[];RPR.q=0;rpfStart({src:'phone'});RPR.g=G}}catch(e){quiet('rec:recBegin',e)}};

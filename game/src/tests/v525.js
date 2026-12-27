@@ -33,8 +33,8 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  ok(await p.evaluate(()=>!document.querySelector('#xp #bRpuSendX')),'switch off: no replay buttons on LEAVE THIS GAME?');await p.context().close();
  /* #281 3: defense card lines wrap on an upright phone */
  p=await mk(375,812,false);await p.evaluate(()=>{const pp=window.__pp;pp.ttlShow(true);pp.xhQuick()});await toPresnap(p);await p.evaluate(()=>window.__pp.dcAsk(null));await W(500);
- const dc=await p.evaluate(()=>{const a=[...document.querySelectorAll('#dcs .btn.dcc .dch')];return{n:a.length,cut:a.filter(e=>e.scrollHeight>e.clientHeight+1).length,ws:a[0]?getComputedStyle(a[0]).whiteSpace:''}});
- ok(dc.n>5&&dc.ws==='normal'&&dc.cut<=Math.ceil(dc.n/4),'#281 the line under each defense card wraps at 375x812 ('+JSON.stringify(dc)+')');await p.context().close();
+ const dc=await p.evaluate(()=>{const a=[...document.querySelectorAll('#dcs .dnc .dnw>span')];return{n:a.length,cut:a.filter(e=>e.scrollHeight>e.clientHeight+1).length,ws:a[0]?getComputedStyle(a[0]).whiteSpace:''}});
+ ok(dc.n>=3&&dc.ws==='normal'&&dc.cut<=Math.ceil(dc.n/4),'#281 the line under each defense card wraps at 375x812 ('+JSON.stringify(dc)+')');await p.context().close();
  /* #289 2 and 3: narrow labels wrap instead of being cut off */
  p=await mk(375,812,false);await p.evaluate(()=>window.__pp.trnOpen());await W(400);
  ok(await p.evaluate(()=>[...document.querySelectorAll('small.tbw')].every(e=>e.scrollWidth<=e.clientWidth+1)),'#289 3 TRAINING ROOM at 375: no rating word cut off');await p.context().close();

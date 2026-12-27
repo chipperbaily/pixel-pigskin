@@ -24,7 +24,7 @@ function wlS0(st,p){const k=wlKey();if(!k)return null;const q=/^(\d+):(\d+)$/.ex
  if(!st.s0||st.s0.k!==k||st.s0.g!==o){st.s0={k,g:o};rkSave()}return o}
 const wlGames=()=>{const st=rkLoad(),o=wlS0(st,FD.me);return{s:o==null?0:(st.g|0)-o,a:st.g|0}};
 const wlOn=()=>!!(FD.me?FD.me.wl===true:fdCache().u===fdMyUid()&&fdCache().wl===true);
-{const a0=rkApply;rkApply=function(){try{wlS0(rkLoad(),FD.me)}catch(e){quiet('wl:rkApply',e)}return a0.apply(this,arguments)}}   /* before the game counts */
+onRankedResult('board',{before(){try{wlS0(rkLoad(),FD.me)}catch(e){quiet('wl:rkApply',e)}}});   /* before the game counts */
 /* ----- writing my entries ----- */
 const wlDeny=e=>!!e&&e.code==='permission-denied';
 async function wlPut(c,path,d){const k=JSON.stringify([d.n,d.r,d.g]),w=fdCache().wlp||{};if(w[path]===k)return;
@@ -38,7 +38,7 @@ async function wlPush(c){const me=FD.me;if(!me||me.wl!==true||seaHeld()||fdNickW
  if(k&&se&&se.startsWith(k+';')&&me.g-o>=WL_MIN){await wlPut(c,'leaderboard/'+k+'/e/'+c.uid,e(me.r,me.g-o));wlMine('s',me.r,me.g-o)}
  if(me.g>=WL_MIN){await wlPut(c,'leaderboardAll/'+c.uid,e(pk,me.g));wlMine('a',pk,me.g)}}
 function wlSoon(){clearTimeout(WL.ct);WL.ct=setTimeout(()=>{wlPush().then(()=>{if(WL.tab==='w'&&fdOvOn('fd')&&!FD.nick&&!FD.busy)fdDraw()}).catch(()=>{})},1500)}
-{const s0=fdSync;fdSync=async function(c){const p=await s0.apply(this,arguments);try{if(p){fdCacheSet({wl:p.wl===true});if(p.wl===true)wlSoon()}}catch(e){quiet('wl:fdSync',e)}return p}}
+onFdSync('board',{after({p}){try{if(p){fdCacheSet({wl:p.wl===true});if(p.wl===true)wlSoon()}}catch(e){quiet('wl:fdSync',e)}}});
 {const r0=fdRename;fdRename=async function(){const r=await r0.apply(this,arguments);wlSoon();return r}}
 /* every entry of mine goes: all the seasons there have been, and ALL TIME */
 async function wlClear(c){const L=['leaderboardAll/'+c.uid];for(let k=Math.max(1,wlKey());k>=1;k--)L.push('leaderboard/'+k+'/e/'+c.uid);

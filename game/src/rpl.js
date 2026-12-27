@@ -11,12 +11,11 @@ const rplBqOk=()=>{try{const c=HL.rp&&HL.rp.mode==='last'?HL.rp.L[0]:HL.last;ret
 const rplBqWant=()=>{try{return RPL.bq&&!!HL.rp&&HL.rp.mode==='last'&&!!RPL.el&&RPL.el.classList.contains('on')&&rplBqOk()}catch(e){return false}};
 function rplView(b){RPL.bq=!RPL.bq;HL.rp&&(HL.rp.cam=null);if(b){b.textContent=RPL.bq?'SIDE':'BEHIND QB';b.setAttribute('aria-label',RPL.bq?'Show the replay from the side':'Show the replay from behind the QB')}}
 const rplHas=()=>!!(HL.last&&HL.last.g&&HL.last.g===G&&G&&!(OL&&OL.on)&&!G.online&&(HL.last.nw?n3Game()&&n3RplOk():!n3Game()&&HL.last.fr&&HL.last.fr.length>1));   /* v5.70 (#413): NEW's last play too (nw = its film, n3.js n3Rpl...); one viewer */
-/* v5.90 (#569 2): the chip stands under MENU, top left; from the 15 in with the offense going left that is on the receivers and the defense, so it waits until the ball is elsewhere */
-const rplOnMen=()=>{try{if(G.los<85)return false;if(!n3Game())return !!FLIP;if(N3.cam==='behind'||!N3.v)return false;return N3.v.project(110,20,0).x<N3.v.project(90,20,0).x}catch(e){return false}};
 /* the chip (ghUpdate, every frame) */
 function rplDraw(){try{const b=document.getElementById('bRpl');if(!b)return;const op=!!(RPL.el&&RPL.el.classList.contains('on'));   /* v4.37 (owner): while the replay is open the REPLAY chip is a yellow CLOSE and the other game buttons go away (body.rplon) */
  document.body.classList.toggle('rplon',op);if(b.dataset.t0==null)b.dataset.t0=b.innerHTML;const want=op?'CLOSE':b.dataset.t0;if(b.innerHTML!==want)b.innerHTML=want;b.dataset.rpl=op?'close':'open';b.setAttribute('aria-label',op?'Close the replay':'Replay the last play');
- const on=op||!!(G&&G.mode==='presnap'&&rplHas()&&!HL.rp&&(typeof UI==='undefined'||!UI.scr)&&!rplOnMen());ctlWant('bRpl',on);if(on){const m=document.getElementById('bMenu'),r=m&&m.getBoundingClientRect();if(r&&r.width){const L=Math.round(r.left)+'px',T=Math.round(r.bottom+36)+'px',Wd=Math.round(r.width)+'px';if(b.style.left!==L)b.style.left=L;if(b.style.top!==T)b.style.top=T;if(b.style.minWidth!==Wd)b.style.minWidth=Wd}}}catch(e){quiet('rpl:rplDraw',e)}}   /* v4.28: REPLAY sits under MENU (owner) */
+ const on=op;   /* v5.93 (#591, owner): never on the field: REPLAY is in MENU (gmn.js); here only the running replay's CLOSE */
+ ctlWant('bRpl',on);if(on){const m=document.getElementById('bMenu'),r=m&&m.getBoundingClientRect();if(r&&r.width){const L=Math.round(r.left)+'px',T=Math.round(r.bottom+36)+'px',Wd=Math.round(r.width)+'px';if(b.style.left!==L)b.style.left=L;if(b.style.top!==T)b.style.top=T;if(b.style.minWidth!==Wd)b.style.minWidth=Wd}}}catch(e){quiet('rpl:rplDraw',e)}}   /* v4.28: REPLAY sits under MENU (owner) */
 function rplPost(){try{if(!rplHas())return;const post=$('post');if(!post||post.querySelector('#bRplP'))return;const rows=post.querySelectorAll('.row'),row=rows[rows.length-1];if(!row)return;
  const b=document.createElement('button');b.className='btn alt';b.id='bRplP';b.dataset.rpl='open';b.textContent='REPLAY LAST PLAY';row.insertBefore(b,row.firstChild)}catch(e){quiet('rpl:rplPost',e)}}
 function rplOpen(){if(!rplHas()||HL.rp)return;const c=HL.last;
@@ -36,7 +35,7 @@ function rplAgain(){const r=HL.rp;if(!r)return;r.t=0;r.cam=null;r.last=performan
 function rplSlow(b){RPL.spd=RPL.spd===1?.5:1;if(b){b.setAttribute('aria-pressed',RPL.spd<1?'true':'false');b.classList.toggle('sel',RPL.spd<1);b.classList.toggle('alt',RPL.spd===1)}}
 function rplClose(){cancelAnimationFrame(RPL.raf);rplTallEnd();if(HL.rp&&HL.rp.nw)n3RplEnd();if(RPL.rec){try{VSND.stop()}catch(e){/*fine: sound*/}try{RPL.rec.onstop=null;RPL.rec.stop()}catch(e){/*fine: sound*/}RPL.rec=null}HL.rp=null;
  const e=$('rplov');if(e){e.classList.remove('on');e.innerHTML=''}
- const f=RPL.from;RPL.from=null;if(f&&f.over&&G&&G.mode==='over')show('post');try{rplDraw()}catch(e){quiet('rpl:rplClose',e)}}
+ const f=RPL.from;RPL.from=null;if(f&&f.over&&G&&G.mode==='over')show('post');try{rplDraw()}catch(e){quiet('rpl:rplClose',e)}if(f&&f.pz)f.pz()}
 /* ----- the video ----- */
 const RPL_W=1280;let RPL_C=null;
 /* v5.78 (#479, owner: "do tall video") SHAPE: TALL (the default) = a 1080x1920 clip for Instagram, TikTok and Stories; WIDE = the video as before. Remembered on the phone.

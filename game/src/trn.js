@@ -92,14 +92,16 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 function trnVaryOff(on){   /* VARY OFF: no disguise (LOOKFORCE in trnArm), no BASIC versions, no cheats, no blitz tells; everything back on leaving */
  if(on&&!TRN.keep){TRN.keep={dv:Object.assign({},DEF_VAR),ck:CHEAT_K,tl:typeof TELL_ON!=='undefined'?TELL_ON:null};for(const k of Object.keys(DEF_VAR))delete DEF_VAR[k];CHEAT_K=0;try{TELL_ON=false}catch(e){quiet('trn:trnVaryOff',e)}}
  else if(!on&&TRN.keep){Object.assign(DEF_VAR,TRN.keep.dv);CHEAT_K=TRN.keep.ck;try{if(TRN.keep.tl!==null)TELL_ON=TRN.keep.tl}catch(e){quiet('trn:trnVaryOff',e)}TRN.keep=null}}
-function trnGo(){if(OL.on)return;
+/* v5.91 (#439 stage C1): YOUR PLAY runs on the ENGINE setting: on STADIUM the pack loads first, as in QUICK PLAY. FLIP SIDES (the pack has no person on defense yet) and the quiz stay on PIXEL */
+function trnGo(px){if(OL.on)return;if(TRN.flip||px)trnRun(null);else n3Start(()=>trnRun(n3Eng()))}
+function trnRun(eng){if(OL.on)return;
  trnSave();TRN.prevS=S;TRN.n=0;TRN.last=null;
  let s;try{const L=lgMake('TRAINING','NFL');s=lgNew(L,0,true)}catch(e){return}
  const L=s.lg,t=L.teams[1];L.me=0;s.name=L.teams[0].name;s.r={qb:5,wr:5,rb:5,ol:5,def:5,k:5};delete s.ro;delete s.uni;s.names=nmRoster();
  s.sbx=1;s.qLen=90;s.flip=true;s.diff=(TRN.prevS&&TRN.prevS.diff)||XH.diff||5;s.dd=0;s.dfx=(TRN.prevS&&TRN.prevS.dfx)||'basic';
  if(TRN.def!=='RND'&&!DEF_BASIC_IDS.includes(TRN.def))s.dfx='advanced';
  S=s;resetSprites();TRN.on=true;trnVaryOff(!TRN.vary);trnForce();   /* the defense is picked when the play lines up, so it is forced before */
- EXH={o:{name:t.name,off:5,def:5,col:t.col,uni:lgUni(t),id:1},home:true,first:'me'};
+ EXH={o:{name:t.name,off:5,def:5,col:t.col,uni:lgUni(t),id:1},home:true,first:'me',eng};
  const sp=TRN_SPOT[TRN.spot]||TRN_SPOT['25'];
  if(TRN.flip){dfoStart(false);if(G)G.trn=1;return}
  SIT_GO=sitNorm({q:1,t:90,me:0,op:0,ball:'me',at:sp.at,down:1,togo:TRN.spot==='GL'?'G':10,to:{me:0,op:0}},90);
@@ -132,12 +134,12 @@ function trnTips(kind,g,p){const d=G.def,lk=G.look,flip=!!G.dfo,out=[];
  const dn=d?d.name:'THE DEFENSE';
  out.push(res+(TRN.def==='RND'&&!flip?'. THEY PLAYED '+dn+'.':'.'));
  if(lk&&d&&lk.id!==d.id)out.push(flip?`YOUR ${dn} SHOWED ${lk.name}.`:`THEY SHOWED ${lk.name}, PLAYED ${dn}.`);
- let why='';
+ let why='';if(!n3Game()){
  try{if(p.rob&&p.rob.on)why=flip?'Your robber jumped their first read.':'The robber jumped your first read. Look to #2.'}catch(e){quiet('trn:trnTips',e)}
  if(!why&&p.hotI!=null)why=flip?'They beat your blitz with the hot route.':'More rushers than blockers: the hot route was the answer.';
  if(!why){const n=(G.rush||[]).length;if(n>=6)why=(flip?'YOU SENT ':'BLITZ: ')+n+' RUSHERS.'}
  if(!why&&G.tl){why=G.tl.k==='B'?(flip?'Your walk-up was a bluff.':'The walk-up was a bluff.'):(flip?'Your walk-up was a real blitz.':'The walk-up was a real blitz.')}
- if(!why&&G.chk)why=G.chk==='S'?'A SAFETY CHEATED UP.':G.chk==='L'?'The linebackers crowded the line.':'A CORNER CHEATED INSIDE.';
+ if(!why&&G.chk)why=G.chk==='S'?'A SAFETY CHEATED UP.':G.chk==='L'?'The linebackers crowded the line.':'A CORNER CHEATED INSIDE.';}   /* v5.91: these read PIXEL's own men; STADIUM's defense moves them itself */
  if(why)out.push(why);
  const soft=TRN_SOFT[trnCard(d)];if(soft)out.push(flip?'YOUR SOFT SPOT: '+soft:soft);
  return out.slice(0,3)}
@@ -185,7 +187,7 @@ function trnFormNext(){if(!G||!G.trn||G.dfo)return;const L=trnVers(TRN.play);if(
 function trnChange(){if(!G||!G.trn)return;TRN.snap={play:TRN.play,def:TRN.def,vary:TRN.vary,spot:TRN.spot,flip:TRN.flip};TRN.over=true;TRN.view=null;trnOpen(TRN.from)}
 function trnApply(){const sn=TRN.snap||{};TRN.over=false;TRN.snap=null;TRN.view=null;trnClose();trnSave();
  const adv=TRN.def!=='RND'&&!DEF_BASIC_IDS.includes(TRN.def)&&!(S&&S.dfx==='advanced');
- if(sn.flip!==TRN.flip||adv){trnRestart();return}   /* FLIP SIDES, or a defense of the ADVANCED set: a new training game underneath */
+ if(sn.flip!==TRN.flip||adv){if(TRN.flip)trnRestart();else n3Start(trnRestart);return}   /* FLIP SIDES, or a defense of the ADVANCED set: a new training game underneath */
  if(sn.vary!==TRN.vary){trnVaryOff(false);trnVaryOff(!TRN.vary)}
  trnAgain(false)}
 function trnRestart(){trnBarOff();const back=TRN.prevS;DEFFORCE=null;LOOKFORCE=null;trnVaryOff(false);try{ctrl.down=false;fx=[]}catch(e){quiet('trn:trnRestart',e)}

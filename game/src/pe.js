@@ -1,14 +1,14 @@
 /* v5.41 (#331) THE PLAY CONNECTION, step 1. Logic only. The game talks to the engine that plays the snap through a PLAY SETUP (peSetup, at the snap; draws no number)
    and a PLAY RESULT (CLASSIC's: classicResult, p3.js; the bookkeeping: applyPlay). Field lists: the engine guide. Only CLASSIC is in the game; tests/pe-same.js adds DUMMY.
-   DEFENSE ONLY, TRAINING ROOM, the fake field goal and online always use CLASSIC (peNow); kicks and kneel never come here. */
+   DEFENSE ONLY (and the TRAINING ROOM's FLIP SIDES), the fake field goal and online always use CLASSIC (peNow); kicks and kneel never come here. */
 const PE={list:{},cur:'classic',setup:null};
 const PE_SLOT=['QB','RB','WR1','WR2','WR3','TE','K'];   /* = GL_SLOT (gl.js, page only) */
 function peAdd(e){PE.list[e.id]=e}
-const peNow=()=>{const e=PE.list[G&&G.eng==='new'&&penOn()?'new':PE.cur];return e&&!(G&&(G.dfo||G.trn||G.online||G.fake||OL.on))?e:PE.list.classic};
+const peNow=()=>{const e=PE.list[G&&G.eng==='new'&&penOn()?'new':PE.cur];return e&&!(G&&(G.dfo||G.trn&&!penOn()||G.online||G.fake||OL.on))?e:PE.list.classic};
 function peStep(dt){peNow().step(dt)}
 function peAct(a,b,c,d){const f=peNow().act[a];return f?f(b,c,d):undefined}
-function peSnap(type){let s=null;try{s=peSetup(type)}catch(e){}PE.setup=s;const e=peNow();if(e.start)e.start(s)}
-function pePlayEnd(r){if(!G||G.mode!=='live'||!r)return;engEmit('WHISTLE',{kind:r.kind});applyPlay(r)}
+function peSnap(type){let s=null;try{s=peSetup(type)}catch(e){quiet('pe:peSnap',e)}PE.setup=s;const e=peNow();if(e.start)e.start(s)}
+function pePlayEnd(r){if(!G||G.mode!=='live'||!r)return;engEmit('WHISTLE',{kind:r.kind});if(G.trn)return trnEnd(r.kind,r.x);applyPlay(r)}   /* v5.91: the TRAINING ROOM: the play just ends (trn.js), as in p3.js endPlay */
 /* an engine that does not tick the clock live: updateLive's rule in one go (stops at the quarter line) */
 function peClock(s){if(!(s>0)||G.pat||G.hold||G.dfo)return;const fl=G.ot?0:G.qLen*(Math.ceil(G.clock/G.qLen-1e-9)-1);let nc=G.clock-s;if(fl>0&&nc<=fl){nc=fl;G.hold=true}G.clock=Math.max(0,nc)}
 /* v5.43 (#344): the CHECK hot route: i = the phone's receiver (G.recs: WR1 WR2 WR3 RB TE), slot, and the route it became (ors.js orsHotConvert) */

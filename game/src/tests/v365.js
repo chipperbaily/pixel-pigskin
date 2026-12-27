@@ -18,19 +18,10 @@ const PS2P="@font-face{font-family:'Press Start 2P';src:url(/fonts/press-start-2
   await p.addStyleTag({content:PS2P});await p.evaluate(async()=>{await document.fonts.load('10px "Press Start 2P"')});
   const r=await p.evaluate(async()=>{const pp=window.__pp;pp.newFranchise('AUTOC',0);pp.S().dfx='advanced';pp.openExh();document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2);
    pp.dcAsk(34);await new Promise(r=>setTimeout(r,150));const e=document.getElementById('dcs');e.scrollTop=0;
-   const hd=document.querySelector('#dcs .dchd').getBoundingClientRect(),bar=document.querySelector('#dcs .dcbar').getBoundingClientRect(),cards=[...document.querySelectorAll('#dcs .dcc')];
-   const t0=cards[0].getBoundingClientRect().top,row=cards.filter(x=>Math.abs(x.getBoundingClientRect().top-t0)<2).map(x=>x.getBoundingClientRect());
-   const ab=document.querySelector('#dcs .dca b');
-   return{font:document.fonts.check('10px "Press Start 2P"'),hdB:Math.round(hd.bottom),barT:Math.round(bar.top),rowB:Math.round(Math.max(...row.map(q=>q.bottom))),n:row.length,maxH:Math.round(Math.max(...cards.map(x=>x.getBoundingClientRect().height))),
-    autoLines:Math.round(ab.getBoundingClientRect().height/14),hint:getComputedStyle(document.querySelector('#dcs .dcc .dch')).whiteSpace,tag:!!document.querySelector('#dcs .dcgt')&&getComputedStyle(document.querySelector('#dcs .dcgt')).display!=='none',
-    h4:getComputedStyle(document.querySelector('#dcs .dcl h4')).display,keyNote:/whole drive plays out/.test(document.querySelector('#dcs .dckey').textContent)}});
-  console.log('   '+w+'x'+h+': header bottom '+r.hdB+', first row '+r.n+' cards ending at '+r.rowB+', CALL IT bar at '+r.barT+', tallest card '+r.maxH);
+   const hd=document.querySelector('#dcs .dnh').getBoundingClientRect(),c0=document.querySelector('#dcs .dnx').getBoundingClientRect(),go=document.querySelector('#dcs .dcgo').getBoundingClientRect();return{font:document.fonts.check('10px "Press Start 2P"'),hdB:Math.round(hd.bottom),rowB:Math.round(c0.bottom),goB:Math.round(go.bottom)}});   /* v5.92 (#578): the new defense screen (v578def.js) */
   ok(r.font,w+'x'+h+': the pixel font is in use');
   ok(r.hdB<=70,w+'x'+h+': the header ends at '+r.hdB+' px (70 or less)');
-  ok(r.rowB<=r.barT-8,w+'x'+h+': the first row of cards ends '+(r.barT-r.rowB)+' px above the CALL IT bar (8 or more)');
-  {const q=await p.evaluate(()=>{const b=[...document.querySelectorAll('#dcs button')].filter(x=>/^CALL IT/i.test(x.textContent.trim())&&x.offsetWidth).map(x=>x.getBoundingClientRect())[0];return b?[Math.round(b.top),Math.round(b.bottom)]:null});ok(!!q&&q[0]>=0&&q[1]<=h,w+'x'+h+': CALL IT is on the screen without scrolling '+q)}   /* v5.90 (#516): was "every card is 150 px or less": the cards are big pictures now, with CALL IT on the picked one */
-  ok(r.autoLines===1&&r.hint==='nowrap','AUTO: X is one line, the hint is one line');
-  ok(r.tag&&r.h4==='none'&&r.keyNote,'group names are tags on the cards; the drive note is in KEY');
+  ok(r.rowB<=h&&r.goB<=h,w+'x'+h+': the first cards and AUTO are on the screen without scrolling ('+r.rowB+', '+r.goB+')');
   ok(!errs.length,'no page errors '+errs.slice(0,1));await c.close()}
  /* SAVES AND CODES: the team first; an account league signed out */
  {const c=await b.newContext({viewport:{width:390,height:844}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard');window.__CGAOFF=1;window.__SVUOFF=1});

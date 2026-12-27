@@ -29,7 +29,7 @@ async function mkPage(b,stub,opt){opt=opt||{};
  const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(String(e)));p.on('console',m=>{if(m.type()==='error'&&!/404|favicon|ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED|ERR_FAILED|ERR_NETWORK/.test(m.text()))p.errs.push('console: '+m.text())});
  p.reqs=[];c.on('request',r=>{if(/gstatic\.com\/firebasejs|127\.0\.0\.1:8150/.test(r.url()))p.reqs.push(r.url())});
  await p.goto(opt.url||NEW);await p.waitForTimeout(250);await p.evaluate(BOT);return{c,p}}
-const tab=async p=>{await p.evaluate(()=>{window.__pp.HOME.tab='ex';window.__pp.XH.on=true;window.__pp.renderHome()});await p.waitForTimeout(80)};
+const tab=async p=>{await p.evaluate(()=>{window.__pp.openMenu();window.__pp.HOME.tab='ex';window.__pp.XH.on=true;if(window.__pp.QPT)window.__pp.QPT.open('fr');window.__pp.renderHome()});await p.waitForTimeout(80)};
 async function pair(b,stub,opt){
  const A=await mkPage(b,stub,opt),B=await mkPage(b,stub,opt);
  await tab(A.p);await A.p.click('[data-ol=create]');await A.p.waitForFunction(()=>window.__pp.OL.on&&window.__pp.OL.code,null,{timeout:8000});
@@ -167,7 +167,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
  if(w('solo')){
   console.log('--- solo play never touches Firebase');
   const {c,p}=await mkPage(b,S,{});S.reqs=0;
-  await tab(p);await p.click('[data-xh=go]');await p.waitForFunction(()=>window.__pp.G()&&window.__pp.G().exh,null,{timeout:8000});
+  await tab(p);await p.evaluate(()=>{if(window.__pp.QPT){window.__pp.QPT.open('vs');window.__pp.renderHome()}});await p.click('[data-xh=go]');await p.waitForFunction(()=>window.__pp.G()&&window.__pp.G().exh,null,{timeout:8000});
   let over=false;for(let i=0;i<9000&&!over;i++){over=await p.evaluate(()=>{window.__bot.act();window.__bot.step(8);const G=window.__pp.G();return G.mode==='over'||document.getElementById('post').classList.contains('on')});}
   ok(over,'a whole solo exhibition game was played');
   ok(p.reqs.length===0&&S.reqs===0,'no request to the Firebase files or the room server ('+p.reqs.length+' / '+S.reqs+')');
@@ -404,7 +404,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
     const r=await drive(A,B,S,{max:200});ok(r.bad.length===0&&!(S.denied||[]).length,'the game goes on ('+r.checks+' boundaries checked, nothing refused)')}
    ok(!A.p.errs.length&&!B.p.errs.length,'no page errors '+A.p.errs.concat(B.p.errs).slice(0,3).join(' | '));await A.c.close();await B.c.close()}
   /* 5. no tag in solo play or when no link was ever set up */
-  {const {c,p}=await mkPage(b,S,{});await tab(p);await p.click('[data-xh=go]');await p.waitForFunction(()=>window.__pp.G()&&window.__pp.G().exh,null,{timeout:8000});
+  {const {c,p}=await mkPage(b,S,{});await tab(p);await p.evaluate(()=>{if(window.__pp.QPT){window.__pp.QPT.open('vs');window.__pp.renderHome()}});await p.click('[data-xh=go]');await p.waitForFunction(()=>window.__pp.G()&&window.__pp.G().exh,null,{timeout:8000});
    const t=await tagOf({p});ok(t.d==='none'&&t.c===''&&!(await p.evaluate(()=>document.getElementById('lkst').classList.contains('on'))),'solo play: no LIVE tag, no link status');await c.close()}
   {const A=await mkPage(b,S,{}),B=await mkPage(b,S,{});for(const X of[A,B])await X.p.evaluate(()=>{window.__ppNoLink=true});
    await tab(A.p);await A.p.click('[data-ol=create]');await A.p.waitForFunction(()=>window.__pp.OL.on&&window.__pp.OL.code,null,{timeout:8000});const code=await A.p.evaluate(()=>window.__pp.OL.code);

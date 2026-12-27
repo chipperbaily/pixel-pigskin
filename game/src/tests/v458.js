@@ -34,7 +34,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
    const vis=id=>{const e=document.getElementById(id);return !!e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none'};
    o.play0=vis('bPlay');pp.openCalls();await W(200);o.playSheet=vis('bPlay')||vis('bChk')||vis('hstrip');pp.closeCalls();await W(200);
    pp.pzOpen&&pp.pzOpen();await W(200);o.playMenu=vis('bPlay')||vis('bChk');pp.pzClose&&pp.pzClose();
-   pp.dcAsk(25);await W(300);o.dcTop=[...document.querySelectorAll('#dcs .dchd button')].map(b=>b.textContent.trim());pp.renderHub&&0;
+   pp.dcAsk(25);await W(300);o.dcTop=[...document.querySelectorAll('#dcs .dnh button')].map(b=>b.textContent.trim());pp.renderHub&&0;
    return o});
   ok(r.play0&&!r.playSheet&&!r.playMenu,'C2 nothing on the field HUD shows over CALL A PLAY or MENU '+JSON.stringify(r));
   ok(r.dcTop.length===1&&/OPTIONS/.test(r.dcTop[0]),'C3 CALL YOUR DEFENSE: BASIC / ADVANCED / KEY sit under OPTIONS: '+r.dcTop);

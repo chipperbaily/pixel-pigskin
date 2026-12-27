@@ -35,7 +35,7 @@ const W0=+(process.env.W||667),H0=+(process.env.H||375);const sleep=ms=>new Prom
     if(r&&r.sh)did++;else if(r&&r.d<=.5)same++;else unsh++}
    await sleep(Math.random()*(mode===2?1200:150));
    const q0=await p.evaluate(()=>{const N=__pp.N3;const st=N.dr||N.st,q=st&&st.players.find(x=>x.pos==='QB'&&x.side==='off');if(!q)return null;const r=N.cv.getBoundingClientRect(),k=N.ov.width/(r.width||1),a=N.v.project(q.x,q.y,1.2),b=N.v.project(q.x-8,q.y,1.2);return a?{x:r.left+a.x/k,y:r.top+a.y/k,bx:r.left+b.x/k,by:r.top+b.y/k,B:!!N.B,pre:__pp.G().mode,bn:!!__pp.G().bn}:null});
-   if(!q0||q0.pre!=='presnap'){await sleep(100);continue}if(q0.B)wk++;
+   if(!q0||q0.pre!=='presnap'){await sleep(100);continue}if(q0.x<0||q0.y<0||q0.x>W0||q0.y>H0){await sleep(100);continue}   /* #590: the camera cuts to a new drive */if(q0.B)wk++;
    const L=Math.hypot(q0.bx-q0.x,q0.by-q0.y)||1,ux=(q0.bx-q0.x)/L,uy=(q0.by-q0.y)/L;
    const X=v=>Math.max(5,Math.min(W0-5,v)),Y=v=>Math.max(5,Math.min(H0-5,v));
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:q0.x,y:q0.y}]});for(let k=1;k<=8;k++){await sleep(25);await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:X(q0.x+ux*9*k),y:Y(q0.y+uy*9*k)}]})}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});

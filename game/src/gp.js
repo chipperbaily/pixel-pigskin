@@ -3,10 +3,10 @@
    behaves exactly like the matching key. Standard mapping: A0 B1 X2 Y3 LB4 RB5 LT6 RT7 View8 Menu9 LS10 D-pad 12-15, left stick axes 0/1. */
 const GP_DZ=.25,GP_RAMP=1.0,GP_AIMX=60,GP_NAV_REP=.28;   /* stick dead zone; seconds of holding A for a full-power kick; sideways kick aim at full stick; menu repeat */
 const GP={prev:[],ready:false,last:false,axY:0,aHold:0,nav:0,idx:0};
-const gpOk=()=>{try{return !!(G&&(G.exh||n3Game())&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&!G.tut)}catch(e){return false}};
+const gpOk=()=>{try{return !!(G&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&!G.tut)}catch(e){return false}};
 function gpKey(k,up){try{dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k,bubbles:true}))}catch(e){quiet('gp:gpKey',e)}}
 /* the open sheet or screen whose buttons the D-pad walks (null = the field) */
-function gpLayer(){try{{const c=document.getElementById('ckm');if(c&&c.offsetWidth&&G&&G.ckOpen)return c}   /* v5.68 (#412): the open CHECK row */
+function gpLayer(){try{const n=document.getElementById('n3card');if(n)return n;   /* v5.92: the first STADIUM game's card: no press goes past it */{const c=document.getElementById('ckm');if(c&&c.offsetWidth&&G&&G.ckOpen)return c}   /* v5.68 (#412): the open CHECK row */
   for(const id of['xp','gpz','gpl','pcs','dcs','hp']){const e=document.getElementById(id);if(e&&e.classList.contains('on')&&getComputedStyle(e).display!=='none')return e}
   return document.querySelector('#app .screen.on')||null}catch(e){return null}}
 function gpBtns(L){return[...L.querySelectorAll('button:not([disabled]),[data-p],summary')].filter(b=>b.offsetParent!==null&&b.getBoundingClientRect().width>4)}
@@ -16,13 +16,15 @@ function gpFocus(L,step){const bs=gpBtns(L);if(!bs.length)return;let i=bs.indexO
 function gpLabel(i){return GP.last&&gpOk()?[['A','#4ee08a'],['B','#ff6b6b'],['X','#4ea3ff'],['Y','#ffd400'],['RB','#ffffff']][i]||null:null}
 function gpPress(b,pad){const g=G,L=gpLayer();GP.last=true;try{USG.ctl='gamepad'}catch(e){quiet('gp:gpPress',e)}
  if(!GP.ready){GP.ready=true;try{moment('TOAST','CONTROLLER READY')}catch(e){quiet('gp:gpPress',e)}}
- if(b===9){gpKey('Escape');return}
+ if(b===9){PNAV.start();return}   /* START: MENU, wherever the game is */
  if(typeof n3PadMine==='function'&&n3PadMine())return;   /* v5.68 (#412): on NEW's field the presses are the pack's (they used to throw twice: once here, to CLASSIC's order of receivers) */
- if(L){   /* a sheet or a screen inside the game: D-pad walks, A presses, B backs */
+ if(PNAV.menu())return PNAV.pad(b);   /* v5.92 (#575): every menu, sheet and panel: pad.js */
+ if(L){   /* the open CHECK row on the field: the D-pad walks it, A presses, B closes it */
   if(b===12||b===14)return gpFocus(L,-1);if(b===13||b===15)return gpFocus(L,1);
   if(b===0){const a=document.activeElement;if(a&&L.contains(a)&&a!==document.body)a.click();else gpFocus(L,0);return}
   if(b===1){if(L.id==='ckm'){G.ckOpen=false;ckDraw()}else gpKey('Escape');return}return}
  if(!g)return;
+ if(g.mode==='pbp'){if(b===0)PNAV.key('Enter');return}   /* v5.92 (#575): their drive: A goes on */
  if(g.mode==='kickoff'){if(b===0)gpKey('1');else if(b===1)gpKey('2');return}
  if(g.mode==='patchoice'){if(b===0)gpKey('1');else if(b===1)gpKey('2');return}
  if(g.mode==='kickaim'){if(typeof n3Kick==='function'&&n3Kick()){if(b===0)n3KickSkip();return}if(b===0){GP.aHold=performance.now();try{INP.kickAim()}catch(e){quiet('gp:gpPress',e)}}return}
@@ -34,10 +36,12 @@ function gpPress(b,pad){const g=G,L=gpLayer();GP.last=true;try{USG.ctl='gamepad'
   if(b===4)gpKey('b');else if(b===7)gpKey(' ');else if(b===6)gpKey('k');else if(b===12){gpKey('ArrowUp')}else if(b===13){gpKey('ArrowDown')}}}
 function gpRelease(b){if(b===12||b===13)gpKey('ArrowUp',true);
  if(b===0&&GP.aHold){const t=(performance.now()-GP.aHold)/1000;GP.aHold=0;try{if(G&&G.mode==='kickaim'){const pad=gpPad(),sx=pad?gpAx(pad.axes[0]):0;INP.kick(-sx*GP_AIMX,140*Math.min(1,Math.max(.05,t/GP_RAMP)))}}catch(e){quiet('gp:gpRelease',e)}}}
-const gpAx=v=>Math.abs(v||0)<GP_DZ?0:v;
-function gpPad(){try{const ps=navigator.getGamepads?navigator.getGamepads():[];for(const p of ps)if(p&&p.connected!==false)return p}catch(e){quiet('gp:gpPad',e)}return null}
-function gpFrame(){try{if(!gpOk()){GP.prev=[];return}const pad=gpPad();if(!pad)return;const now=pad.buttons.map(x=>!!(x&&(x.pressed||x.value>.5)));
-  now.forEach((on,i)=>{if(on&&!GP.prev[i])gpPress(i,pad);else if(!on&&GP.prev[i])gpRelease(i)});GP.prev=now;
+const gpAx=v=>Math.abs(v||0)<(typeof PADS!=='undefined'?PADS.dz(1):GP_DZ)?0:v;
+function gpPad(){try{return window.PPPAD.read()}catch(e){quiet('gp:gpPad',e)}return null}   /* v5.93 (#596): the one controller of the whole game, its buttons where a standard one has them (padhub.js) */
+function gpFrame(){try{const mn=PNAV.menu();if(!mn&&!gpOk()){GP.prev=[];return}const pad=gpPad();if(!pad)return;const now=pad.buttons.map(x=>!!(x&&(x.pressed||x.value>.5)));
+  now.forEach((on,i)=>{if(on&&!GP.prev[i])gpPress(i,pad);else if(!on&&GP.prev[i])gpRelease(i)});GP.prev=now;PNAV.zoom(!mn&&now[7]);
+  if(mn){const x=gpAx(pad.axes[0]),y=gpAx(pad.axes[1]),d=now[12]?'u':now[13]?'d':now[14]?'l':now[15]?'r':Math.abs(y)>.5&&Math.abs(y)>=Math.abs(x)?(y<0?'u':'d'):Math.abs(x)>.5?(x<0?'l':'r'):'',was=PNAV.now();GP.last=true;   /* v5.92: the stick and a held D-pad */
+   if(PNAV.hold(d)&&!(d!==was&&(now[12]||now[13]||now[14]||now[15])))PNAV.dir(d);GP.axY=0;return}
   /* the left stick steers the runner (past the dead zone = full up / down, like W / S) and walks a sheet's buttons */
   const y=gpAx(pad.axes[1]),d=y<0?-1:y>0?1:0,L=gpLayer();
   if(L){const t=performance.now()/1000;if(d&&t>GP.nav){GP.nav=t+GP_NAV_REP;gpFocus(L,d)}if(!d)GP.nav=0}

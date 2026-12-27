@@ -1,8 +1,8 @@
 {
- "note": "own names hidden, ol.js, #560",
- "at": "2026-12-26T23:49:37.862Z",
+ "note": "Build, Dec 27: penew.js, only the words of three banners (oppBall, myBall; Gameplay's OK on #601)",
+ "at": "2026-12-27T22:01:42.042Z",
  "files": {
-  "penew.js": "9cb22b387639fef25dcfd46162e7f78084a33af3e70d28b6481d45c7fb194c07",
-  "pe.js": "8fdde6ebe367578c30fc7355a285179627d3c409afc0ea189b45567640612213"
+  "penew.js": "2b4a07e95be7a5f0ac1837546ae2bcb2c061547238428fd90630d115154e8857",
+  "pe.js": "d94ae5f4ac4564230908ea6dc71a8477ed978a3d99fbca03a602ddbf9d94ec5d"
  }
 }
