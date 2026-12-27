@@ -1,17 +1,16 @@
 // Builds hq.html from the parts in this folder. Usage:
 //   node src\build.mjs [leagueFolder] [outFile]
-// leagueFolder: where lg-std.js, engine\lg-engine.js and rules.json are (default: ..\..\PigskinLeague when run from D:\PigskinHQ\src)
-// The page is ONE file: hq.html. This script only glues the parts together and copies the three shared files (lg-engine.js, lg-std.js and, from HQ 0.7,
-// lg-cloud.js, which lives in this folder and is also embedded by the phone game) in byte for byte.
+// leagueFolder: the ONE home of the shared files: lg-std.js, lg-full.js, rules.json, engine\lg-engine.js and cloud\lg-cloud.js (default: ..\..\PigskinLeague when run from D:\PigskinHQ\src)
+// The page is ONE file: hq.html. This script only glues the parts together and copies the shared files in byte for byte. HQ keeps no copy of its own (0.44, bulletin #309).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const league = process.argv[2] || path.resolve(here, '..', '..', 'PigskinLeague');
+const league = process.argv[2] || process.env.PIGSKIN_LEAGUE || path.resolve(here, '..', '..', 'PigskinLeague');
 const out = process.argv[3] || path.resolve(here, '..', 'hq.html');
 const rd = (p) => fs.readFileSync(p, 'utf8');
 const part = (n) => rd(path.join(here, n));
-const lge = rd(path.join(league, 'engine', 'lg-engine.js')), lgstd = rd(path.join(league, 'lg-std.js')), lgfull = rd(path.join(league, 'lg-full.js')), lgcloud = part('lg-cloud.js');
+const lge = rd(path.join(league, 'engine', 'lg-engine.js')), lgstd = rd(path.join(league, 'lg-std.js')), lgfull = rd(path.join(league, 'lg-full.js')), lgcloud = rd(path.join(league, 'cloud', 'lg-cloud.js'));
 for (const [n, t] of [['lg-engine.js', lge], ['lg-std.js', lgstd], ['lg-full.js', lgfull], ['lg-cloud.js', lgcloud]]) if (t.includes('</script') || t.includes('\r')) throw new Error(n + ' has </script or a CR: it cannot be inlined byte for byte');
 const pkgVer = JSON.parse(rd(path.join(here, '..', 'package.json'))).version;       // the ONE place the HQ version lives: package.json "version"
 if (!/^\d+\.\d+(\.\d+)?$/.test(pkgVer || '')) throw new Error('package.json needs a "version" like 0.8.0');

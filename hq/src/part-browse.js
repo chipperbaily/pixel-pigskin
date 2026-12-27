@@ -342,24 +342,18 @@ function vTeamStd(main){
   if (full){
     var bar = el('div', {class:'tpbar', id:'tpBar'}), pick = el('select', {id:'tpPick', 'aria-label':'Team', onchange:function(e){ state.selTeam = +e.target.value; render(); }});
     m.teams.slice().sort(function(a, b){ var x = groupOf(m, a).order - groupOf(m, b).order; return x || a.idx - b.idx; }).forEach(function(x){ pick.appendChild(el('option', {value:x.idx, selected:x.idx === t.idx ? true : null}, (x.mine ? '* ' : '') + x.name)); });
+    add(bar, [el('button', {type:'button', class:'btn sm', id:'btnTpLeague', onclick:function(){ go('team'); }}, '< BACK TO THE LEAGUE'),
+      state.tpFrom === 'myteams' ? el('button', {type:'button', class:'btn sm', id:'btnTpMine', onclick:function(){ go('myteams'); }}, '< MY TEAMS') : null,
+      el('span', {class:'lgn', id:'tpLeague'}, m.name), pick]);
     d.appendChild(bar);
   }
+  d.appendChild(el('h2', {style:'margin-top:0'}, [swatch(t.col.c), swatch(t.col.d), t.name, t.mine ? tag('MY TEAM', 'me') : null, full ? null : el('button', {type:'button', class:'lnk tpopen', id:'btnTpOpen', onclick:function(){ openTeamPage(t.idx, state.teamTab || 'overview', 'team'); }}, 'OPEN FULL SCREEN')]));
   var where = groupOf(m, t).label + (m.byDiv ? ' division' : '') + (m.played ? '  |  league place #' + m.place[t.idx] + ' of ' + m.teamCount : '');
   if (P && seedOf(P, t.id) > 0) where += '  |  playoff seed ' + seedOf(P, t.id) + (P.shaped && P.byes[t.id] ? ' (BYE)' : '') + ': ' + P.status[t.id];
   else if (P && P.cseedNo && P.cseedNo[t.id]) where += '  |  conference playoff seed ' + P.cseedNo[t.id] + (P.cbyes[t.id] ? ' (BYE)' : '') + ': ' + P.status[t.id];
   else if (P && !(P.rc && !P.fieldSet)) where += '  |  did not make the playoffs';
   if (m.poll){ var pk = m.poll.r.indexOf(t.id); if (pk >= 0) where += '  |  ' + rankName(m) + ': #' + (pk + 1); }
-  if (full){
-    /* HQ 0.31: ONE top line: the buttons, the team (colors, name, MY TEAM), its conference and standing, then the league name and the team picker on the right */
-    add(bar, [el('button', {type:'button', class:'btn sm', id:'btnTpLeague', onclick:function(){ go('team'); }}, '< BACK TO THE LEAGUE'),
-      state.tpFrom === 'myteams' ? el('button', {type:'button', class:'btn sm', id:'btnTpMine', onclick:function(){ go('myteams'); }}, '< MY TEAMS') : null,
-      el('h2', {class:'tph'}, [swatch(t.col.c), swatch(t.col.d), t.name, t.mine ? tag('MY TEAM', 'me') : null]),
-      el('span', {class:'note tpw', id:'teamWhere'}, where),
-      el('span', {class:'lgn', id:'tpLeague'}, m.name), pick]);
-  } else {
-    d.appendChild(el('h2', {style:'margin-top:0'}, [swatch(t.col.c), swatch(t.col.d), t.name, t.mine ? tag('MY TEAM', 'me') : null, el('button', {type:'button', class:'lnk tpopen', id:'btnTpOpen', onclick:function(){ openTeamPage(t.idx, state.teamTab || 'overview', 'team'); }}, 'OPEN FULL SCREEN')]));
-    d.appendChild(el('p', {class:'note', id:'teamWhere'}, where));
-  }
+  d.appendChild(el('p', {class:'note', id:'teamWhere'}, where));
   var tabs = [['overview', 'OVERVIEW'], ['roster', 'ROSTER'], ['games', 'GAMES'], ['seasons', 'SEASON STATS'], ['uniforms', 'UNIFORMS'], ['tech', 'TECH DETAILS'], ['past', 'PAST SEASONS'], ['data', 'ALL DATA']];
   d.appendChild(brTabs('teamTabs', tabs, tab, function(k){ state.teamTab = k; render(); }));
   var body = el('div', {class:'tabbody', id:'teamBody'}); d.appendChild(body);

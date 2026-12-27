@@ -157,7 +157,7 @@ async function applyMeta(cl, meta){
   var L = buildLeague(meta, parts.teamDocs, parts.weeks, parts.hist);
   cl.meta = meta; cl.slots = parts.slots; cl.teamDocs = parts.teamDocs; cl.L = L; cl.loadedAt = ENV.now(); cl.err = null;
   cl.role = roleOf(meta);
-  var m = buildStd(L, {from:'a linked league', warn:null, save:null}); m.linked = true;
+  var m = buildStd(L, {from:'a linked league', warn:null, save:null}); m.linked = true; m.eng = meta.opts && meta.opts.eng === 'new' ? 'new' : null;
   m.teams.forEach(function(t, i){ if (parts.slots[String(i)]) t.x = humanExtras(parts.teamDocs[i]); });      /* 0.13: his playbook, YOUR PLAYERS, options */
   var mi = myTeamIx(parts.slots);                        /* HQ 0.8: the team this account owns (a league made on the phone has the commissioner's own slot) */
   if (mi >= 0){ m.meIdx = mi; m.teams[mi].mine = true; m.myTeamName = m.teams[mi].name; }
@@ -256,22 +256,12 @@ function renderMenu(){
     try { var cur = sub.querySelector('button.on'); if (cur && sub.scrollWidth > sub.clientWidth) sub.scrollLeft = Math.max(0, cur.offsetLeft - 40); } catch (e){}
   }
 }
-/* HQ 0.31: no big page title; the page's instruction line moves to the bottom of the page */
-function pageTitles(main){
-  var home = state.view === 'open';      /* the leagues page keeps a SMALL title and no instruction line */
-  [].slice.call(main.children).forEach(function(c){
-    if (c.tagName === 'H1') c.className = 'pgsm';      /* every page: a small title */
-    else if (home && c.tagName === 'P' && /(^|\s)sub(\s|$)/.test(c.className)) main.removeChild(c);
-    else if (c.tagName === 'P' && /(^|\s)sub(\s|$)/.test(c.className)){ c.className += ' pgfoot'; main.appendChild(c); }
-  });
-}
 function render(){
   renderMenu();
   var main = document.getElementById('main'); main.textContent = ''; main.className = state.view === 'teampage' ? 'wide' : '';
   var fn = {open:vOpen, champs:vChamps, league:vLeague, standings:vStandings, team:vTeam, teampage:vTeam, player:vPlayer, schedule:vSchedule, stats:vStats, game:vGame, playbook:vPlaybook, fulloff:vFull, myteams:vMyTeams}[state.view];
   if (!viewOK(state.view)) fn = vOpen;
   fn(main);
-  pageTitles(main);
   if (typeof brBxKick === 'function') brBxKick();            /* HQ 0.23: reads the box scores of past seasons (read only) */
   document.getElementById('foot').textContent = 'Pixel Pigskin HQ v' + HQ_VERSION;
 }

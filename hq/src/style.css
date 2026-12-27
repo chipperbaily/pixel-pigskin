@@ -237,8 +237,8 @@ footer{background:transparent}
 .prow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;min-height:42px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font:inherit;cursor:pointer}
 .prow:hover{background:var(--panel2)}
 .prow.on{background:var(--sel);color:#fff;font-weight:700}
-.prow .pn{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;min-width:0}
-.prow .pn small{color:var(--muted);font-weight:400;font-size:.78em;flex-basis:100%}
+.prow .pn{display:flex;flex-direction:column;min-width:0}
+.prow .pn small{color:var(--muted);font-weight:400;font-size:.78em}
 .prow.on .pn small{color:#dbe6ff}
 .prow .pv{font-weight:700;font-variant-numeric:tabular-nums}
 .pdetail{min-width:0;border:2px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel)}
@@ -326,25 +326,6 @@ body.libonly .libscr{height:calc(100vh - 80px)}
 .teampane h2 .tpopen:hover{background:var(--sel);color:#fff}
 .tlist .trw>button:first-child span:last-child{white-space:nowrap}
 .split{grid-template-columns:18em minmax(0,1fr)}
-
-/* ===== HQ 0.31: no big page titles (the instructions go to the bottom), one-line team header, compact uniform colors ===== */
-#main > h1.pgt{display:none}
-#main > p.sub.pgfoot{margin:26px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:.85em;color:var(--muted)}
-.tpbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.tpbar h2.tph{margin:0;font-size:1.3em;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.tpbar .tpw{margin:0;font-size:.85em}
-.tpbar .lgn{margin-left:auto}
-#lookCard .pvrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 22px;margin:10px 0}
-#lookCard .unil{flex:0 1 340px;min-width:200px}
-#lookCard .unip{flex:1 1 220px;display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;align-items:center;align-content:start;margin:0}
-#lookCard .unr{display:contents}
-#lookCard .unr > b{display:block;margin:0;font-size:.8em;letter-spacing:.05em;color:var(--muted)}
-#lookCard .unc{display:flex;flex-wrap:wrap;gap:4px 8px}
-#lookCard .unk{display:inline-flex;flex-direction:column;align-items:center;gap:1px}
-#lookCard .unk .unb{display:block;width:30px;height:22px;border:2px solid #7a869e;border-radius:3px}
-#lookCard .unk small{font-size:.62em;color:var(--muted);letter-spacing:.03em}
-#lookCard .unow{grid-column:1/-1;font-size:.8em;color:var(--muted)}
-#main > h1.pgsm{font-size:1.05em;margin:0 0 12px;letter-spacing:.06em}
 
 /* HQ 0.36: the HEALTH VIEW box at the top of every tab */
 #healthView{margin:6px 0 14px;padding:8px 14px;background:var(--panel);border:2px solid var(--line);border-radius:8px}

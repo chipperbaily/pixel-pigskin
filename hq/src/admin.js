@@ -419,6 +419,74 @@ function secTables(x){
   if (x.dev) kids.push(el('h2', null, 'DEVICE'), table([{h:'SCREEN, RATIO, TOUCH, APP OR BROWSER, BROWSER', v:function(r){ return r; }}], [x.dev], {id:'secDev'}));
   return kids;
 }
+/* ----- HQ 0.45 (board #538, #528; Build v5.90): two lines in an automatic report are data for this page: 'SPEED {json}' and 'QUIET {json}'. Each holds only what came since the report before, so they add up.
+   SPEED {v:1, ph:phone, d:[screen w, h, ratio], g:{engine:[frames, ms, over 25 ms, over 50 ms, quality step-downs, switches to SPRITES by itself]}}; the version is the report's own.
+   QUIET {v:1, n:{version:{'file:function':count}}}. A line that is cut off or odd is skipped. The names come from phones: they are only ever shown as text. ----- */
+var SPD_FEW = 600, QT_TOP = 12;      /* under 600 frames (about 10 seconds of play) says little; the first 12 labels of a version */
+function repData(txt, word){
+  var o = null;
+  String(txt || '').split(/\r?\n/).forEach(function(l){ if (l.indexOf(word + ' {') !== 0) return; try { var x = JSON.parse(l.slice(word.length + 1)); if (isObj(x)) o = x; } catch (e){} });
+  return o;
+}
+function cnt(x){ return isNum(x) && x > 0 ? x : 0; }
+function speedRows(rows){
+  var by = {}, n = 0;
+  rows.forEach(function(r){
+    var o = repData(r.txt, 'SPEED'); if (!o || !isObj(o.g)) return;
+    var d = Array.isArray(o.d) ? o.d.map(cnt) : [], ph = cut(str(o.ph, 'unknown'), 40), had = false;
+    var scr = d[0] && d[1] ? Math.min(d[0], d[1]) + 'x' + Math.max(d[0], d[1]) + (d[2] ? ' @' + d[2] : '') : '-';      /* the short side first: a phone on its side is the same phone */
+    Object.keys(o.g).slice(0, 6).forEach(function(k){
+      var a = o.g[k]; if (!Array.isArray(a) || !cnt(a[0]) || !cnt(a[1])) return; had = true;
+      var key = [ph, scr, k, r.v].join('\u0001'), x = by[key] = by[key] || {ph:ph, scr:scr, eng:cut(k, 24), v:r.v, a:[0, 0, 0, 0, 0, 0], n:0};
+      for (var i = 0; i < 6; i++) x.a[i] += cnt(a[i]); x.n++;
+    });
+    if (had) n++;
+  });
+  var list = Object.keys(by).map(function(k){ var x = by[k]; x.fps = x.a[0] * 1000 / x.a[1]; x.few = x.a[0] < SPD_FEW; return x; });
+  list.sort(function(a, b){ return (a.few - b.few) || (a.fps - b.fps) || (b.a[0] - a.a[0]); });      /* worst first; too little play goes last */
+  return {n:n, list:list};
+}
+function quietRows(rows){
+  var by = {}, n = 0;
+  rows.forEach(function(r){
+    var o = repData(r.txt, 'QUIET'); if (!o || !isObj(o.n)) return; n++;
+    Object.keys(o.n).slice(0, 6).forEach(function(v){
+      var g = o.n[v]; if (!isObj(g)) return;
+      var x = by['v' + v] = by['v' + v] || {v:cut(v, 12), all:0, l:{}};
+      Object.keys(g).slice(0, 60).forEach(function(k){ var c = cnt(g[k]); if (!c) return; var y = x.l['l' + k] = x.l['l' + k] || {k:cut(k, 60), c:0, n:0}; y.c += c; y.n++; x.all += c; });
+    });
+  });
+  var list = Object.keys(by).map(function(k){ var x = by[k]; x.rows = Object.keys(x.l).map(function(q){ return x.l[q]; }).sort(function(a, b){ return b.c - a.c || (a.k < b.k ? -1 : 1); }); return x; }).filter(function(x){ return x.all; });
+  list.sort(function(a, b){ var p = hvVerKey(a.v) || [0, 0], q = hvVerKey(b.v) || [0, 0]; return hvVerCmp(q, p) || (a.v < b.v ? 1 : -1); });
+  return {n:n, list:list};
+}
+function pct0(a, b){ return b > 0 ? Math.round(a * 100 / b) + '%' : '-'; }
+function speedTable(list, id){
+  return table([{h:'PHONE', v:function(r){ return r.ph; }}, {h:'SCREEN', hm:true, v:function(r){ return r.scr; }}, {h:'DRAWN BY', v:function(r){ return r.eng; }}, {h:'VERSION', v:function(r){ return r.v; }},
+    {h:'FPS', n:true, v:function(r){ return el('span', null, [String(Math.round(r.fps)), r.few ? ' ' : null, r.few ? tag('LITTLE PLAY') : (r.fps < 40 ? ' ' : null), !r.few && r.fps < 40 ? tag('SLOW', 'rd') : null]); }},
+    {h:'SLOW FRAMES', n:true, v:function(r){ return pct0(r.a[2], r.a[0]); }}, {h:'VERY SLOW', n:true, hm:true, v:function(r){ return pct0(r.a[3], r.a[0]); }},
+    {h:'EASED', n:true, hm:true, v:function(r){ return String(r.a[4]); }}, {h:'TO SPRITES', n:true, hm:true, v:function(r){ return String(r.a[5]); }},
+    {h:'MINUTES', n:true, hm:true, v:function(r){ return String(Math.round(r.a[1] / 6000) / 10); }}, {h:'REPORTS', n:true, hm:true, v:function(r){ return String(r.n); }}], list, {id:id});
+}
+function vSpeed(rows){
+  var s = speedRows(rows), kids = [el('h2', null, 'WHICH PHONES STRUGGLE')];
+  if (!s.list.length) kids.push(el('p', {class:'note', id:'spdNone'}, 'NONE OF THE ' + rows.length + ' LOADED REPORTS HAS SPEED NUMBERS YET. PHONES SEND THEM FROM VERSION 5.90 ON.'));
+  else kids.push(el('p', {class:'note', id:'spdNote'}, 'Added up from ' + s.n + ' of the ' + rows.length + ' loaded reports, worst first. FPS = frames a second; 60 is smooth. SLOW FRAMES took over 25 ms, VERY SLOW over 50 ms. EASED = times the game lowered its own picture quality, TO SPRITES = times it left 3D by itself. An iPhone never says which model it is, so its screen size is the only clue. LITTLE PLAY = under ' + SPD_FEW + ' frames, too few to judge.'), speedTable(s.list, 'spdTable'));
+  return el('div', {id:'repSpeed'}, kids);
+}
+function vQuiet(rows){
+  var s = quietRows(rows), kids = [el('h2', null, 'HIDDEN ERRORS BY VERSION')];
+  if (!s.list.length) kids.push(el('p', {class:'note', id:'qtNone'}, s.n ? 'NO HIDDEN ERRORS IN THESE REPORTS.' : 'NO HIDDEN ERRORS IN THE ' + rows.length + ' LOADED REPORTS. PHONES COUNT THEM FROM VERSION 5.90 ON.'));
+  else {
+    kids.push(el('p', {class:'note', id:'qtNote'}, 'Failures the game caught and carried on from, so the player saw nothing. WHERE is the file and the function. Newest version first, at most ' + QT_TOP + ' places each.'));
+    s.list.forEach(function(x){
+      kids.push(el('h3', {'data-qv':x.v}, 'VERSION ' + x.v + ': ' + x.all + ' IN ' + x.rows.length + ' PLACE' + (x.rows.length === 1 ? '' : 'S')));
+      kids.push(table([{h:'TIMES', n:true, v:function(r){ return r.c + 'x'; }}, {h:'WHERE', v:function(r){ return r.k; }}, {h:'REPORTS', n:true, v:function(r){ return String(r.n); }}], x.rows.slice(0, QT_TOP), {id:null}));
+      if (x.rows.length > QT_TOP) kids.push(el('p', {class:'note'}, 'AND ' + (x.rows.length - QT_TOP) + ' MORE PLACES.'));
+    });
+  }
+  return el('div', {id:'repQuiet'}, kids);
+}
 function vSummary(rows){
   var s = repSum(rows), kids = [el('h2', null, 'ALL REPORTS ADDED UP')];
   if (!s.n) return [el('p', {class:'note', id:'sumNone'}, 'NONE OF THE ' + rows.length + ' LOADED REPORTS HAS THE NEW SECTIONS YET (PLAY CALLS, RATINGS, USAGE, ERRORS, DEVICE).')];
@@ -459,6 +527,7 @@ function vReports(main){
       table([{h:'GAME VERSION', v:function(r){ return r.v; }}, {h:'REPORTS', n:true, v:function(r){ return String(r.n); }}, {h:'WITH ERRORS', n:true, v:function(r){ return String(r.e); }}, {h:'LAST', hm:true, v:function(r){ return when(r.t, false); }}], dg.versions, {id:'repByVersion'}),
       table([{h:'FROM', v:function(r){ return r.f; }}, {h:'REPORTS', n:true, v:function(r){ return String(r.n); }}, {h:'LAST', hm:true, v:function(r){ return when(r.t, false); }}], dg.froms, {id:'repByFrom'}),
       table([{h:'DAY', v:function(r){ return r.d; }}, {h:'REPORTS', n:true, v:function(r){ return String(r.n); }}, {h:'WITH ERRORS', n:true, v:function(r){ return String(r.e); }}], dg.days, {id:'repByDay'})])]);
+  add(main, [vSpeed(rp.rows), vQuiet(rp.rows)]);
   add(main, vSummary(rp.rows));
   add(main, [el('h2', null, 'REPORT LIST'), el('p', {class:'note', id:'repCount'}, rp.rows.length + ' report' + (rp.rows.length === 1 ? '' : 's') + ', newest first. Tap one to read it. NEW = not yet saved on this computer.')]);
   var seenR = repSeen(), isNewR = function(r){ return seenR.indexOf(r.id) < 0; }, nNewR = rp.rows.filter(isNewR).length;
@@ -1127,7 +1196,7 @@ function vHealth(main){
 }
 
 /* ===================== LIBRARY: the standard play library (offense), edited on this page and SAVED AS A FILE =====================
-   This tab changes nothing in the cloud and nothing in the game. It works on a copy of the game's standard library (NFLC in pd.js, 68 plays: 62 pass plays, 4 run plays, 2 play-action plays) in this page;
+   This tab changes nothing in the cloud and nothing in the game. It works on a copy of the game's standard library (NFLC in pd.js) in this page;
    SAVE AS GAME CODE writes the NFLC block for the Build chat to put in pd.js (and raise libv); SAVE DRAFT keeps the work to open again later. */
 var LIB = null, LIB_MAXP = 120, LIB_NAME = 14;
 function libInit(){ if (LIB) return; LIB = {plays:JSON.parse(JSON.stringify(PB.lib)), orig:JSON.stringify(PB.lib), sel:0, hist:[], note:null}; }
@@ -1137,7 +1206,10 @@ function libClean(n){ return String(n || '').toUpperCase().replace(/[^A-Z0-9 &-]
 /* v2.89 file layout: the library is written out as FULL plays, one per line: {name:'SMASH',p:[{x,y,t,d,f} x5]} (key order x, y, t, d, f); no mkPlay in the file.
    v3.20 layout (libv 7): a run play is {name:'DIVE',run:{k:'dive',c:3,h:[1,-2.5]},p:[...]} and a play-action play {name:'PA POST',pa:1,p:[...]}; the run carrier's route is t:'run', d:0. */
 function libEntry(sp){ return '{x:' + sp.x + ',y:' + sp.y + ",t:'" + sp.t + "',d:" + (sp.t === 'block' || sp.t === 'run' ? 0 : sp.d) + ',f:' + (sp.f ? 1 : 0) + '}'; }
-function libExtra(q){ return q.run ? "run:{k:'" + q.run.k + "',c:" + q.run.c + ',h:[' + q.run.h[0] + ',' + q.run.h[1] + ']},' : (q.pa ? 'pa:1,' : ''); }
+function libStr(t){ return "'" + String(t).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\r\n]+/g, ' ') + "'"; }
+/* v5.90 layout: scr, ds, nai, sit, pa, run, qp between the name and the routes, in the phone's order */
+function libExtra(q){ return (q.scr ? 'scr:1,' : '') + (q.ds ? 'ds:' + libStr(q.ds) + ',' : '') + (q.nai ? 'nai:1,' : '') + (q.sit ? 'sit:' + libStr(q.sit) + ',' : '') + (q.pa ? 'pa:1,' : '') +
+  (q.run ? "run:{k:'" + q.run.k + "',c:" + q.run.c + ',h:[' + q.run.h[0] + ',' + q.run.h[1] + ']},' : '') + (q.qp ? "qp:{k:'" + q.qp.k + "',s:" + q.qp.s + '},' : ''); }
 function libCode(plays){ return 'const NFLC=[\n' + plays.map(function(q){ return "{name:'" + q.name + "'," + libExtra(q) + 'p:[' + q.p.map(libEntry).join(',') + ']}'; }).join(',\n') + '];\n'; }
 function libDiff(){
   var o = JSON.parse(LIB.orig), om = {}, cm = {}, added = [], removed = [], changed = [];
@@ -1164,7 +1236,7 @@ function libSummaryText(d){
 }
 function libFile(){
   var d = libDiff();
-  return '/* Pixel Pigskin standard play library, saved from pigskin-admin.html (LIBRARY) on ' + new Date().toISOString().slice(0, 10) + '. ' + LIB.plays.length + ' plays.\n   ' + libSummaryText(d).replace(/\*\//g, '') + '\n   For the Build chat: replace the NFLC block in src\\pd.js with this one (full plays, one per line; run plays carry run:{k,c,h} and play-action plays pa:1, the v3.20 layout) and do not raise libv unless you want old books to get new names (the phone adds library plays to a playbook once, by name). */\n' + libCode(LIB.plays);
+  return '/* Pixel Pigskin standard play library, saved from pigskin-admin.html (LIBRARY) on ' + new Date().toISOString().slice(0, 10) + '. ' + LIB.plays.length + ' plays.\n   ' + libSummaryText(d).replace(/\*\//g, '') + '\n   For the Build chat: replace the NFLC block in src\\pd.js with this one (full plays, one per line; the v5.90 layout: ds, scr, nai, sit, pa, run, qp) and do not raise libv unless you want old books to get new names (the phone adds library plays to a playbook once, by name). */\n' + libCode(LIB.plays);
 }
 function libDraftOpen(text){
   var o; try { o = JSON.parse(text); } catch (e){ return 'That file is not a draft saved from this page.'; }
@@ -1213,7 +1285,7 @@ function vLibrary(main){
     mid.appendChild(el('div', {id:'libDia', class:'libdia'}, PB.diagram(cur, 560, 400, true)));
     side.appendChild(el('div', {class:'libname'}, [el('input', {type:'text', id:'libName', maxlength:LIB_NAME, value:cur.name, 'aria-label':'Play name', onchange:function(e){ var v = libClean(e.target.value); libMutate(function(q){ q.name = v; }); }}), tag(PB.kind(cur), 'bk')]));
     side.appendChild(el('div', {class:'librow libhead'}, [el('span', null, ''), el('span', null, 'ROUTE'), el('span', null, 'YARDS'), el('span', null, 'FLIP')]));
-    if (cur.run || cur.pa) side.appendChild(el('p', {class:'note', id:'libRunNote'}, cur.run ? 'RUN PLAY (' + cur.run.k.toUpperCase() + '): the ball carrier is ' + PB.PL[cur.run.c] + ', the hole is ' + cur.run.h[0] + ' yd past the line. The carrier and the hole cannot be edited here yet; the other receivers can.' : 'PLAY ACTION: the quarterback fakes the handoff first. Edit the routes as usual.'));
+    if (cur.run || cur.pa) side.appendChild(el('p', {class:'note', id:'libRunNote'}, cur.run ? 'RUN PLAY (' + cur.run.k.toUpperCase() + '): the ball carrier is ' + PB.carrier(cur) + ', the hole is ' + cur.run.h[0] + ' yd past the line. The carrier and the hole cannot be edited here yet; the other receivers can.' : 'PLAY ACTION: the quarterback fakes the handoff first. Edit the routes as usual.'));
     cur.p.forEach(function(sp, i){
       var blk = sp.t === 'block' || sp.t === 'run', runc = sp.t === 'run';
       side.appendChild(el('div', {class:'librow', 'data-rcv':i}, [
@@ -1230,7 +1302,7 @@ function vLibrary(main){
   add(main, el('details', {class:'libhelp', id:'libHelp'}, [el('summary', null, 'HOW THIS WORKS'),
     el('p', null, 'The game\'s standard offense library, ' + PB.lib.length + ' plays. Edit a copy here, then SAVE AS GAME CODE and give the file to the Build chat. This changes nothing in the cloud and nothing in the game. Plays already in players\' books do not change by themselves: the phone adds library plays once, by name. The library is also what the computer\'s RANDOM call picks from.'),
     el('p', null, 'The blue line is the line of scrimmage; the offense moves to the right. FLIP turns a route toward the other sideline. Yards are 3 to 30. A yellow arrow is a run play\'s ball carrier. A * in the list marks a play that is new or changed. Names are up to ' + LIB_NAME + ' characters (A to Z, 0 to 9, space, & and -) and must be different.'),
-    el('p', null, 'SAVE DRAFT keeps your work in a file; OPEN DRAFT brings it back. Work in this page is lost when you close it. The starting library is the game\'s NFLC from pd.js v3.33 (68 plays; HQ 0.32).')]));
+    el('p', null, 'SAVE DRAFT keeps your work in a file; OPEN DRAFT brings it back. Work in this page is lost when you close it. The starting library is the game\'s NFLC from pd.js v5.90 (HQ 0.45).')]));
 }
 
 /* ===================== menu, render, start ===================== */

@@ -403,31 +403,11 @@ function buildStd(J, info){
   m.played = m.teams.reduce(function(s, t){ return s + t.rec.w + t.rec.l + t.rec.t; }, 0);
   m.rank = stdRank(J.rs, J.ssn, m.teams.map(function(t){ return t.rec; }));
   m.place = {}; m.rank.order.forEach(function(ti, i){ m.place[ti] = i + 1; });
-  addPlayoffRec(m);                                     /* HQ 0.31: the record shown also counts playoff games; the order above stays the regular season */
   m.stg = m.shape ? stdGroups(m) : null;
   m.po = m.shape ? poShaped(m) : poState(m);
   m.poll = pollOf(m);                                   /* HQ 0.17: the Top 25 of a college (no-tie) league */
   return m;
 }
-
-/* HQ 0.31 (phone v2.91): the record you SEE counts playoff games too. The league's own record (t.rec) stays the regular season and still decides order, seeds and tie-breaks.
-   t.rx = {w,l,t,pf,pa} = t.rec plus every result row at or after the schedule length (conference rounds, national rounds, the consolation); null until such a row exists. Never stored. */
-function addPlayoffRec(m){
-  var nG = m.sched.length, any = false;
-  m.teams.forEach(function(t){ t.rx = null; });
-  m.stdRes.forEach(function(r){
-    if (!isNum(r.wk) || r.wk < nG) return;
-    var h = m.teams[r.h], a = m.teams[r.a]; if (!h || !a || !isNum(r.sc[0]) || !isNum(r.sc[1])) return;
-    [h, a].forEach(function(t){ if (!t.rx){ t.rx = {w:t.rec.w, l:t.rec.l, t:t.rec.t, pf:t.rec.pf, pa:t.rec.pa}; } });
-    h.rx.pf += r.sc[0]; h.rx.pa += r.sc[1]; a.rx.pf += r.sc[1]; a.rx.pa += r.sc[0];
-    if (r.sc[0] > r.sc[1]){ h.rx.w++; a.rx.l++; } else if (r.sc[0] < r.sc[1]){ a.rx.w++; h.rx.l++; } else { h.rx.t++; a.rx.t++; }
-    any = true;
-  });
-  if (any) m.teams.forEach(function(t){ if (!t.rx) t.rx = {w:t.rec.w, l:t.rec.l, t:t.rec.t, pf:t.rec.pf, pa:t.rec.pa}; });
-  m.hasPoRec = any;
-}
-function shownRec(t){ return t.rx || t.rec; }
-function poRecNote(m){ return m.hasPoRec ? el('p', {class:'note', id:'poRecNote'}, 'W-L-T, PF, PA and DIF include the playoff games. The order and the playoff seeds go by the regular season, and CONF is the regular season.') : null; }
 
 /* HQ 0.8: the order of a shaped league, as the league makes it: { overall:[team index], conf:[[index]], div:[[[index]]] }, best first.
    From the engine's own STD.standings when it can run on this record; else worked out here from the same keys (conference record first only with no divisions). */
@@ -546,10 +526,9 @@ function pollPanel(main, m){
     {h:'#', w:'44px', v:function(id, i){ return String(i + 1); }, n:true},
     {h:'TEAM', v:function(id){ var t = teamById(m, id); return [t ? t.name : '?', (t && t.mine) ? tag('MY TEAM', 'me') : null]; }},
     {h:(m.shape.nc > 1 ? 'CONF' : ''), hm:true, v:function(id){ var t = teamById(m, id); return t && m.shape.nc > 1 ? confLabel(m, t.conf) : ''; }},
-    {h:'W-L', w:'84px', v:function(id){ var t = teamById(m, id); return t ? shownRec(t).w + '-' + shownRec(t).l : ''; }, n:true},
+    {h:'W-L', w:'84px', v:function(id){ var t = teamById(m, id); return t ? t.rec.w + '-' + t.rec.l : ''; }, n:true},
     {h:'MOVE', w:'70px', v:function(id, i){ return pollMove(po, id, i); }, n:true}
   ], po.r, {rowClass:function(id){ var t = teamById(m, id); return t && t.mine ? 'me' : ''; }, click:function(id){ var t = teamById(m, id); if (t){ state.selTeam = t.idx; go('team'); } }}));
-  if (m.hasPoRec) main.appendChild(el('p', {class:'note', id:'poPollNote'}, 'W-L includes the playoff games.'));
 }
 function seedOf(P, id){ return P.shaped ? (P.seedNo[id] || 0) : P.seeds.indexOf(id) + 1; }
 /* the seed shown beside a team in one round: its conference seed in a conference round, else its national seed */
@@ -1192,6 +1171,8 @@ function vLeagueStd(main){
   if (P && P.ch != null) pairs.push(['Champion this season', teamLabel(m, P.ch)]);
   if (P && P.ru != null && P.ch != null) pairs.push(['Runner-up this season', teamLabel(m, P.ru)]);
   pairs.push(['Injuries', m.inj ? m.inj + ' (a hurt starter shows OUT n WEEKS on the team page)' : 'OFF']);
+  pairs.push(['Aging', rules.age === false ? 'OFF (nobody ages, changes with age or retires)' : 'ON']);      /* HQ 0.44: lg-std 1.10 L.rules.age === false; no key = ON */
+  pairs.push(['Game engine', (m.eng || (S && S.eng)) === 'new' ? 'STADIUM' : 'PIXEL']);      /* HQ 0.44: phone v5.80: a linked league's opts.eng, a phone save's S.eng; missing = PIXEL */
   pairs.push(['Past seasons on record', String(m.hist.length)]);
   main.appendChild(kv(pairs));
   var tech = [['League id', str(L.id, '-')], ['Random seed (rs)', str(L.rs, '-')], ['Rules version', str(rules.version, '-')], ['League file format (fmt)', str(m.fmt, '-')]];
@@ -1302,9 +1283,9 @@ function vStandingsStd(main){
     {h:'#', v:function(t){ return m.played ? String(m.place[t.idx]) : '-'; }, n:true},
     {h:'TEAM', v:function(t){ return [t.name, t.mine ? tag('MY TEAM', 'me') : null]; }},
     {h:'DIV', hm:true, v:function(t){ return str(m.divNames[t.div], 'Division ' + (t.div + 1)); }},
-    {h:'W-L-T', v:function(t){ return recStr(shownRec(t)); }, n:true}, {h:'PCT', hm:true, v:function(t){ return pctStr(shownRec(t)); }, n:true},
-    {h:'PF', hm:true, v:function(t){ return String(shownRec(t).pf); }, n:true}, {h:'PA', hm:true, v:function(t){ return String(shownRec(t).pa); }, n:true},
-    {h:'DIF', hm:true, v:function(t){ return sgn(shownRec(t).pf - shownRec(t).pa); }, n:true},
+    {h:'W-L-T', v:function(t){ return recStr(t.rec); }, n:true}, {h:'PCT', hm:true, v:function(t){ return pctStr(t.rec); }, n:true},
+    {h:'PF', hm:true, v:function(t){ return String(t.rec.pf); }, n:true}, {h:'PA', hm:true, v:function(t){ return String(t.rec.pa); }, n:true},
+    {h:'DIF', hm:true, v:function(t){ return sgn(t.rec.pf - t.rec.pa); }, n:true},
     {h:'PLAYOFFS', v:playoffText},
     {h:'', v:function(t){ return (m.played && tiedAt[t.idx]) ? el('span', {class:'tag hs', title:'level on win percentage and points difference: the seeded draw decides'}, 'DRAW') : null; }}
   ], order.map(function(i){ return m.teams[i]; }), {rowClass:function(t){ return t.mine ? 'me' : ''; }, click:function(t){ state.selTeam = t.idx; go('team'); }}));
@@ -1324,13 +1305,12 @@ function vStandingsStd(main){
     main.appendChild(table([
       {h:'#', v:function(t, i){ return m.played ? String(i + 1) : '-'; }, n:true},
       {h:'TEAM', v:function(t){ return [t.name, t.mine ? tag('MY TEAM', 'me') : null]; }},
-      {h:'W-L-T', v:function(t){ return recStr(shownRec(t)); }, n:true}, {h:'PCT', hm:true, v:function(t){ return pctStr(shownRec(t)); }, n:true},
-      {h:'PF', hm:true, v:function(t){ return String(shownRec(t).pf); }, n:true}, {h:'PA', hm:true, v:function(t){ return String(shownRec(t).pa); }, n:true},
-      {h:'DIF', hm:true, v:function(t){ return sgn(shownRec(t).pf - shownRec(t).pa); }, n:true},
+      {h:'W-L-T', v:function(t){ return recStr(t.rec); }, n:true}, {h:'PCT', hm:true, v:function(t){ return pctStr(t.rec); }, n:true},
+      {h:'PF', hm:true, v:function(t){ return String(t.rec.pf); }, n:true}, {h:'PA', hm:true, v:function(t){ return String(t.rec.pa); }, n:true},
+      {h:'DIF', hm:true, v:function(t){ return sgn(t.rec.pf - t.rec.pa); }, n:true},
       {h:'LEAGUE #', v:function(t){ return m.played ? String(m.place[t.idx]) : '-'; }, n:true}
     ], g.teams, {rowClass:function(t){ return t.mine ? 'me' : ''; }, click:function(t){ state.selTeam = t.idx; go('team'); }}));
   });
-  var pn = poRecNote(m); if (pn) main.appendChild(pn);
   main.appendChild(el('p', {class:'note'}, 'Order (the league\'s own): win share (a tie counts half), then points difference, then a seeded draw worked out from the league seed' + (isNum(m.L.rs) ? '' : ' (this file has no rs, so equal teams are shown in team order)') + '. DRAW marks a team level with its neighbour on both, so the draw decided. The top ' + nPo + ' make the playoffs: 1 plays 4 and 2 plays 3, then the final at the better seed. Division tables use the same order; divisions do not change who qualifies.'));
   if (m.divAssumed) main.appendChild(el('p', {class:'note'}, 'The file stores only division numbers (0 and 1); EAST and WEST are the game\'s names for them.'));
   main.appendChild(keyEl());
@@ -1528,10 +1508,10 @@ function vStandingsShaped(main){
     var c = [{h:'#', w:'44px', v:function(t, i){ return m.played ? String(rank === 'overall' ? m.place[t.idx] : i + 1) : '-'; }, n:true},
       {h:'TEAM', w:'210px', v:function(t){ return [rkEl(m, t.id), t.name, t.mine ? tag('MY TEAM', 'me') : null]; }}];
     if (rank === 'overall') c.push({h:nc > 1 ? 'CONF' : '', w:'150px', hm:true, v:function(t){ return nc > 1 ? confLabel(m, t.conf) + (S.dv ? ' ' + divLabel(m, t.div) : '') : ''; }});
-    c.push({h:'W-L-T', w:'84px', v:function(t){ return recStr(shownRec(t)); }, n:true}, {h:'PCT', w:'64px', hm:true, v:function(t){ return pctStr(shownRec(t)); }, n:true});
+    c.push({h:'W-L-T', w:'84px', v:function(t){ return recStr(t.rec); }, n:true}, {h:'PCT', w:'64px', hm:true, v:function(t){ return pctStr(t.rec); }, n:true});
     if (withConf) c.push({h:'CONF', w:'70px', hm:true, v:function(t){ var x = cw[t.idx]; return x.w + '-' + x.l + (x.t ? '-' + x.t : ''); }, n:true});
-    c.push({h:'PF', w:'56px', hm:true, v:function(t){ return String(shownRec(t).pf); }, n:true}, {h:'PA', w:'56px', hm:true, v:function(t){ return String(shownRec(t).pa); }, n:true},
-      {h:'DIF', w:'64px', hm:true, v:function(t){ return sgn(shownRec(t).pf - shownRec(t).pa); }, n:true}, {h:'PLAYOFFS', w:'200px', v:function(t){ return seedText(m, t); }});
+    c.push({h:'PF', w:'56px', hm:true, v:function(t){ return String(t.rec.pf); }, n:true}, {h:'PA', w:'56px', hm:true, v:function(t){ return String(t.rec.pa); }, n:true},
+      {h:'DIF', w:'64px', hm:true, v:function(t){ return sgn(t.rec.pf - t.rec.pa); }, n:true}, {h:'PLAYOFFS', w:'200px', v:function(t){ return seedText(m, t); }});
     if (rank === 'overall') c.push({h:'', w:'70px', hm:true, v:function(t){ return (m.played && tiedAt[t.idx]) ? el('span', {class:'tag hs', title:'level on win percentage and points difference: the seeded draw decides'}, 'DRAW') : null; }});
     return c;
   }
@@ -1552,7 +1532,6 @@ function vStandingsShaped(main){
     }
   }
   main.appendChild(el('p', {class:'note'}, 'Order (the league\'s own): win share (a tie counts half), then points difference, then a seeded draw worked out from the league seed' + (isNum(m.L.rs) ? '' : ' (this file has no rs, so equal teams are shown in team order)') + '. ' + (!S.dv && nc > 1 ? 'Inside a conference (no divisions) the conference record comes first (CONF column). ' : '') + 'DRAW marks a team level with its neighbour on both, so the draw decided.'));
-  var pn2 = poRecNote(m); if (pn2) main.appendChild(pn2);
   main.appendChild(el('p', {class:'note'}, formatText(m)));
   main.appendChild(keyEl());
 }

@@ -180,26 +180,14 @@ function lookPieces(u){
     ['PANTS', 'main ' + sw(u.pants.main) + ', stripe ' + sw(u.pants.stripe)], ['SOCKS', 'main ' + sw(u.socks.main) + ', stripe ' + sw(u.socks.stripe)],
     ['GLOVES', sw(u.gloves)], ['SHOES', sw(u.shoes)]];
 }
-/* the same pieces as lookPieces, as [piece, [[part, color], ...]] for the swatch block */
-function lookSwatches(u){
-  return [['HELMET', [['shell', u.helmet.shell], ['stripe', u.helmet.stripe], ['mask', u.helmet.mask], ['logo', u.helmet.logo]]],
-    ['JERSEY', [['main', u.jersey.main], ['trim', u.jersey.trim], ['number', u.jersey.number], ['sleeves', u.jersey.sleeve || u.jersey.main]]],
-    ['PANTS', [['main', u.pants.main], ['stripe', u.pants.stripe]]], ['SOCKS', [['main', u.socks.main], ['stripe', u.socks.stripe]]],
-    ['GLOVES, SHOES', [['gloves', u.gloves], ['shoes', u.shoes]]]];
-}
 /* the UNIFORMS card on the team page: read only, every uniform the team has */
 function lookCard(main, m, t){
   if (!t || !t.col) return;
   var sets = lookSets(t), card = el('div', {class:'panel', id:'lookCard'}, [el('h2', null, 'UNIFORMS')]);
   sets.forEach(function(r){
     var cv = el('canvas', {class:'uni', 'data-uni':r.n, 'aria-label':r.n + ' uniform of ' + t.name});
-    /* HQ 0.31: the sprite on the left, ALL the colors in one small block on its right (swatches, not codes) */
-    card.appendChild(el('div', {class:'pvrow', 'data-uniform':r.n}, [
-      el('div', {class:'unil'}, [el('b', null, r.n + (r.own ? ' (YOURS)' : '')), cv]),
-      el('div', {class:'unip'}, lookSwatches(r.u).map(function(x){
-        return el('div', {class:'unr'}, [el('b', null, x[0]), el('span', {class:'unc'}, x[1].map(function(c){
-          var s = el('span', {class:'unk', title:c[0]}, [el('i', {class:'unb'}), el('small', null, c[0])]); s.firstChild.style.background = c[1]; return s; }))]); })
-        .concat(r.worn.length ? [el('div', {class:'unow'}, 'WORN: ' + r.worn.join(', '))] : []))]));
+    card.appendChild(el('div', {class:'pvrow', 'data-uniform':r.n}, [el('b', null, r.n + (r.own ? ' (YOURS)' : '')), cv,
+      el('div', {class:'note unip'}, lookPieces(r.u).map(function(x){ return el('div', null, [el('b', null, x[0] + ' '), x[1]]); }).concat(r.worn.length ? [el('div', {class:'unow'}, 'WORN: ' + r.worn.join(', '))] : []))]));
     setTimeout(function(){ UF.paint(cv, r.u, 5); }, 0);
   });
   var set = UF.build(t.col.c, t.col.d);
