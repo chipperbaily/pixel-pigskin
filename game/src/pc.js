@@ -232,12 +232,12 @@ function pcsDraw(){const e=$('pcs'),y=e.scrollTop,cp=callPlay(),cur=cp?S.plays.i
  const bar=G&&!G.dfo?`<details class="pcopt"${src==='RND'||fl?' open':''}><summary class="btn xs alt">OPTIONS</summary>${(()=>{try{return ofxSwitch().replace('ofxs dfxs','ofxs dfxs kt-tabs')}catch(x){return''}})()}<div class="row pcr"><button type="button" class="btn alt ${src==='RND'?'on':''}" data-a="rand">RANDOM</button><button type="button" class="btn alt ${fl?'on':''}" data-a="flip" aria-pressed="${fl}">FLIP: ${fl?'ON':'OFF'}</button></div></details>`:'';   /* v4.65 (#148 KIT): RANDOM and FLIP under OPTIONS (open when one is on) */
  const ox=(()=>{try{return ofxSheet(cur)}catch(x){return null}})();   /* v4.17: BASIC concept cards / ADVANCED concept groups (ofx.js) */
  if(ox!==null){e.innerHTML=`<div class="pch"><h3>PLAY CALL</h3><button class="btn alt" data-a="close">CLOSE</button></div>${ofxSug(cur)||sugHtml()}${bar}${ox}${pcStrip()}<div class="row"><button class="btn alt" data-a="close">CLOSE</button><span class="sm">${sc(`DESIGN NEW PLAYS IN THE PLAYBOOK, BETWEEN GAMES`)}</span></div>`;
-  e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));try{pcBigPaint(e,fl)}catch(x){}e.scrollTop=y;nmFit(e);return}
+  e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));try{pcBigPaint(e,fl)}catch(x){quiet('pc:pcsDraw',x)}e.scrollTop=y;nmFit(e);return}
  const cas=styShows('sugFirst'),sg=cas?(()=>{try{const t=sugCached();return t.length?t[0].i:-1}catch(x){return-1}})():-1;if(sg>=0)L=[sg].concat(L.filter(i=>i!==sg));   /* v4.57 (#135): CASUAL: one grid, the suggested play first */
- if(cas){L=pcCas(L);e.innerHTML=`<div class="pch"><h3>PLAY CALL</h3><button class="btn alt" data-a="close">CLOSE</button></div><div class="pgrid pcbig pccas">${L.map(i=>pcBig(i,cur,i===sg)).join('')}</div>`;pcCasFit(e);try{pcBigPaint(e,fl)}catch(x){}e.scrollTop=0;nmFit(e);return}
+ if(cas){L=pcCas(L);e.innerHTML=`<div class="pch"><h3>PLAY CALL</h3><button class="btn alt" data-a="close">CLOSE</button></div><div class="pgrid pcbig pccas">${L.map(i=>pcBig(i,cur,i===sg)).join('')}</div>`;pcCasFit(e);try{pcBigPaint(e,fl)}catch(x){quiet('pc:pcsDraw',x)}e.scrollTop=0;nmFit(e);return}
  e.innerHTML=`<div class="pch"><h3>PLAY CALL</h3><button class="btn alt" data-a="close">CLOSE</button></div>${sugHtml()+bar}${L.length?`<div class="pgrid pcbig">${L.map(i=>pcBig(i,cur,i===sg)).join('')}</div>`:''}
  ${pcStrip()}<div class="row"><button class="btn alt" data-a="close">CLOSE</button><span class="sm">${sc(`DESIGN NEW PLAYS IN THE PLAYBOOK, BETWEEN GAMES`)}</span></div>`;
- e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));try{pcBigPaint(e,fl)}catch(x){}e.scrollTop=y;nmFit(e)}   /* v4.47 (#111): the big cards (ofx.js pcBig) */
+ e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));try{pcBigPaint(e,fl)}catch(x){quiet('pc:pcsDraw',x)}e.scrollTop=y;nmFit(e)}   /* v4.47 (#111): the big cards (ofx.js pcBig) */
 /* v5.83 (#513): CASUAL's plays on one screen: eight cards, picture and name, the suggested play first. L = the sheet, suggestion first; the kinds are mixed (two runs, the rest passes).
    The suggestion still picks from the whole sheet, so nothing is out of the game */
 function pcCas(L){const want={RUN:2,QUICK:2,DEEP:2,MIDDLE:1,SCREEN:1},n={},out=[],ty=i=>{try{const p=S.plays[i];return p.run?'RUN':playType(p)}catch(e){return''}};
@@ -247,11 +247,11 @@ function pcCas(L){const want={RUN:2,QUICK:2,DEEP:2,MIDDLE:1,SCREEN:1},n={},out=[
 /* the cards fill the sheet: 4 x 2 sideways, 2 x 4 upright; the picture is drawn in the shape it has */
 function pcCasFit(e){try{const g=e.querySelector('.pccas'),n=g.children.length,W=innerWidth,H=innerHeight,cols=W>H?4:2,rw=Math.ceil(n/cols);g.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
   const top=g.getBoundingClientRect().top,h=Math.max(64,Math.min(220,Math.floor((H-top-14-(rw-1)*8)/rw)-32)),w=g.children[0].getBoundingClientRect().width-4;g.style.setProperty('--pch',h+'px');
-  g.querySelectorAll('canvas').forEach(c=>{c.width=Math.round(w*2);c.height=Math.round(h*2)})}catch(x){}}
-function openCalls(){try{tutMove('calls')}catch(e){}
+  g.querySelectorAll('canvas').forEach(c=>{c.width=Math.round(w*2);c.height=Math.round(h*2)})}catch(x){quiet('pc:pcCasFit',x)}}
+function openCalls(){try{tutMove('calls')}catch(e){quiet('pc:openCalls',e)}
  if(!G||G.mode!=='presnap'||PC.on)return;   /* v3.80: an open sheet keeps its tab and the play you tapped (a second open, from a stray tap through to PLAYS, used to reset it to SUGGESTED) */
  PC.tab=callTab0();PC.sel=null;PC.sugK=null;
- callPlay();PC.on=true;pcsDraw();show('pcs');try{const e=$('pcs');if(e.querySelector('.pccas')){pcCasFit(e);pcBigPaint(e,!!G.flip);nmFit(e)}}catch(x){}}   /* the cards are sized once the sheet is on the screen */
+ callPlay();PC.on=true;pcsDraw();show('pcs');try{const e=$('pcs');if(e.querySelector('.pccas')){pcCasFit(e);pcBigPaint(e,!!G.flip);nmFit(e)}}catch(x){quiet('pc:openCalls',x)}}   /* the cards are sized once the sheet is on the screen */
 function closeCalls(){PC.on=false;show(null)}
 function applyCall(keep){if(G&&G.mode==='presnap'){setRoutes(keep);alignDef();updCtl()}}
 function cdFlip(){if(!G||G.mode!=='presnap'||G.dfo)return;G.flip=!G.flip;applyCall(1)}
@@ -309,4 +309,4 @@ const pcNm=n=>String(n||'').split(' ').map(w=>`<i class="nw">${hmEsc(w)}</i>`).j
 function pcStrip(){const i=PC.sel,p=i!=null?S.plays[i]:null;if(!p)return'';const mk=(()=>{try{return sugMake(sugFeat(p))}catch(e){return''}})(),d=pcDs(p);
  return`<div class="pcstrip" role="status"><span class="pcst"><b>${hmEsc(p.name)}</b>${mk?' · '+sc(mk):''}${d?' · '+hmEsc(d):''}${typeof roLineHtml==='function'?roLineHtml(p):''}</span><button type="button" class="btn" data-a="callit">CALL IT</button></div>`}
 function nmFit(root){try{root.querySelectorAll('.nw').forEach(w=>{const box=w.parentElement;if(!box)return;let f=1;w.style.fontSize='';
- while(f>0.55&&w.offsetWidth>box.clientWidth+0.5){f-=0.08;w.style.fontSize=f+'em'}})}catch(e){}}
+ while(f>0.55&&w.offsetWidth>box.clientWidth+0.5){f-=0.08;w.style.fontSize=f+'em'}})}catch(e){quiet('pc:nmFit',e)}}

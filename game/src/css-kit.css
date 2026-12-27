@@ -671,7 +671,7 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 /* v5.85: in a STADIUM game the bottom note stands under the scoreboard, clear of PLAY CALL, SNAP and the throw buttons */
 #app.n3on #saveNote{bottom:auto!important;top:calc(var(--bh) + 8px);max-width:min(54%,460px);white-space:normal!important;text-align:center;font:700 14px/1.3 'Atk',sans-serif!important}
 /* v5.85 (#532 3): PIXEL VIEW on a small phone with the offense going left: CHECK steps out of the pull area behind the QB */
-@media (max-width:760px){#app.n3on.n3lf #bChk.r{right:auto;left:calc(var(--pl) + 8px);bottom:calc(var(--pb) + 14px)}}
+@media (max-width:760px){#app.n3on.n3lf #bChk.r{right:auto;left:calc(var(--pl) + 8px);bottom:calc(var(--pb) + 14px)}#app.n3on.n3lf #ckm.r{bottom:calc(var(--pb) + 62px)!important}}   /* v5.90 (#571): its menu opens above it (it lay on top of the button, so a tap could not close it) */
 /* v5.86 (#543): ALL RANKS */
 #app #rkall .rks{max-width:680px;margin:0 auto}#app #rkall .rkas{text-align:center;margin:2px 0 8px}#app .rkal{list-style:none;margin:0;padding:0 0 16px;display:flex;flex-direction:column;gap:6px}
 #app .rka{display:flex;align-items:center;gap:14px;min-height:84px;padding:6px 12px;border:2px solid var(--rk-ln);background:var(--rk-card);box-sizing:border-box}#app .rka>svg{flex:none}

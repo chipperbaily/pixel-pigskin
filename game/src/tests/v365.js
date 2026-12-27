@@ -13,7 +13,7 @@ const PS2P="@font-face{font-family:'Press Start 2P';src:url(/fonts/press-start-2
  ok(!!FONT,'the real pixel font file is here (sizes measured with it)');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  for(const [w,h] of [[844,390],[667,375]]){
-  const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');window.__CGAOFF=1;window.__SVUOFF=1});
+  const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard');window.__CGAOFF=1;window.__SVUOFF=1});
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('http://localhost:'+PORT+'/index.html');await p.waitForFunction(()=>window.__pp);
   await p.addStyleTag({content:PS2P});await p.evaluate(async()=>{await document.fonts.load('10px "Press Start 2P"')});
   const r=await p.evaluate(async()=>{const pp=window.__pp;pp.newFranchise('AUTOC',0);pp.S().dfx='advanced';pp.openExh();document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2);
@@ -28,12 +28,12 @@ const PS2P="@font-face{font-family:'Press Start 2P';src:url(/fonts/press-start-2
   ok(r.font,w+'x'+h+': the pixel font is in use');
   ok(r.hdB<=70,w+'x'+h+': the header ends at '+r.hdB+' px (70 or less)');
   ok(r.rowB<=r.barT-8,w+'x'+h+': the first row of cards ends '+(r.barT-r.rowB)+' px above the CALL IT bar (8 or more)');
-  ok(r.maxH<=150,w+'x'+h+': every card is 150 px or less ('+r.maxH+')');
+  {const q=await p.evaluate(()=>{const b=[...document.querySelectorAll('#dcs button')].filter(x=>/^CALL IT/i.test(x.textContent.trim())&&x.offsetWidth).map(x=>x.getBoundingClientRect())[0];return b?[Math.round(b.top),Math.round(b.bottom)]:null});ok(!!q&&q[0]>=0&&q[1]<=h,w+'x'+h+': CALL IT is on the screen without scrolling '+q)}   /* v5.90 (#516): was "every card is 150 px or less": the cards are big pictures now, with CALL IT on the picked one */
   ok(r.autoLines===1&&r.hint==='nowrap','AUTO: X is one line, the hint is one line');
   ok(r.tag&&r.h4==='none'&&r.keyNote,'group names are tags on the cards; the drive note is in KEY');
   ok(!errs.length,'no page errors '+errs.slice(0,1));await c.close()}
  /* SAVES AND CODES: the team first; an account league signed out */
- {const c=await b.newContext({viewport:{width:390,height:844}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');window.__CGAOFF=1;window.__SVUOFF=1});
+ {const c=await b.newContext({viewport:{width:390,height:844}});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard');window.__CGAOFF=1;window.__SVUOFF=1});
   const p=await c.newPage();await p.goto('http://localhost:'+PORT+'/index.html');await p.waitForFunction(()=>window.__pp&&window.__pp.cgShow);
   const r=await p.evaluate(async()=>{const pp=window.__pp;pp.newFranchise('VALLEY IBEX',0);pp.save&&pp.save();pp.newFranchise('IRON SHARKS',0);pp.save&&pp.save();await new Promise(r=>setTimeout(r,100));
    const K='pixelPigskin.idx',a=JSON.parse(localStorage.getItem(K));const sh=a.find(e=>/SHARKS/i.test(e.team));if(sh){sh.lk='72270';sh.acct=1}localStorage.setItem(K,JSON.stringify(a));

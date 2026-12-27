@@ -6,19 +6,19 @@
    How to change a pack: claude/pixel-pigskin-packs-how-to.md. */
 const PKS={r:{},at:{},ld:{},on:{}};
 /* a file beside the page: fresh = ask the network every time; else the copy in the cache a release keeps, first */
-async function pkGet(U,fresh){let c=null;try{c=await window.caches.open(typeof IS_BETA!=='undefined'&&IS_BETA?'pixel-pigskin-sndb':'pixel-pigskin-snd')}catch(e){}
+async function pkGet(U,fresh){let c=null;try{c=await window.caches.open(typeof IS_BETA!=='undefined'&&IS_BETA?'pixel-pigskin-sndb':'pixel-pigskin-snd')}catch(e){quiet('packs:pkGet',e)}
  if(!fresh&&c){const h=await c.match(U).catch(()=>null);if(h)return h.json()}
  const r=await fetch(U,fresh?{cache:'no-cache'}:{});if(!r.ok)throw new Error(String(r.status));if(!fresh&&c)c.put(U,r.clone()).catch(()=>{});return r.json()}
 const pkNet=()=>typeof fetch==='function'&&typeof location!=='undefined'&&location.protocol!=='file:';
 /* a pack and what takes it: use(data) returns true when it could be used. The last good copy is used at once. window.__PACKS = {name: data}: tests only */
-function pkReg(name,use){PKS.r[name]=use;try{const w=typeof window!=='undefined'&&window.__PACKS,o=w?w[name]:JSON.parse(localStorage.getItem('pixelPigskin.pk.'+name)||'null');if(o)PKS.on[name]=!!use(o)}catch(e){}}
+function pkReg(name,use){PKS.r[name]=use;try{const w=typeof window!=='undefined'&&window.__PACKS,o=w?w[name]:JSON.parse(localStorage.getItem('pixelPigskin.pk.'+name)||'null');if(o)PKS.on[name]=!!use(o)}catch(e){quiet('packs:pkReg',e)}}
 /* read it again; then() runs when it changed. Resolves when done */
 function pkLoad(name,then){if(!PKS.r[name]||typeof window==='undefined'||window.__PACKS||!pkNet()||Date.now()-(PKS.at[name]||0)<6e5)return Promise.resolve(false);
- const p=PKS.ld[name]||(PKS.ld[name]=pkGet('packs/'+name+'/current.json',true).then(o=>{const k='pixelPigskin.pk.'+name,t=JSON.stringify(o),was=localStorage.getItem(k);PKS.at[name]=Date.now();if(t===was&&PKS.on[name])return false;if(!PKS.r[name](o))return false;PKS.on[name]=true;try{localStorage.setItem(k,t)}catch(e){}return true}).catch(()=>false).then(ch=>{delete PKS.ld[name];return ch}));
- return p.then(ch=>{if(ch&&then)try{then()}catch(e){}return ch})}
+ const p=PKS.ld[name]||(PKS.ld[name]=pkGet('packs/'+name+'/current.json',true).then(o=>{const k='pixelPigskin.pk.'+name,t=JSON.stringify(o),was=localStorage.getItem(k);PKS.at[name]=Date.now();if(t===was&&PKS.on[name])return false;if(!PKS.r[name](o))return false;PKS.on[name]=true;try{localStorage.setItem(k,t)}catch(e){/*fine: storage*/}return true}).catch(()=>false).then(ch=>{delete PKS.ld[name];return ch}));
+ return p.then(ch=>{if(ch&&then)try{then()}catch(e){quiet('packs:pkLoad',e)}return ch})}
 /* go() now, or after the first read of this visit (3 s at most) */
 function pkFirst(name,go){if(PKS.at[name]||typeof window!=='undefined'&&window.__PACKS||!pkNet()||navigator.onLine===false){go();return}let d=0;const f=()=>{if(!d){d=1;go()}};pkLoad(name).then(f);setTimeout(f,3000)}
-function pkIdle(){try{Object.keys(PKS.r).forEach((n,i)=>setTimeout(()=>pkLoad(n),3000+i*700))}catch(e){}}
+function pkIdle(){try{Object.keys(PKS.r).forEach((n,i)=>setTimeout(()=>pkLoad(n),3000+i*700))}catch(e){quiet('packs:pkIdle',e)}}
 /* ----- the checks: {ok, ...what to use, bad: [what was left out]} ----- */
 const PK_HEX=/^#[0-9a-f]{6}$/,PK_ID=/^[a-z][a-z0-9-]{1,15}$/;
 /* need: 0 = everyone; 1 to 10 = a rank reached (COPPER 1 ... HALL OF FAME 10); 'S01 7' = that rank or better as your best of season 1; 'DAILY 7' = a 7-day streak */

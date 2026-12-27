@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const fs=require('fs');let fails=0,n=0;co
  const code=fs.readFileSync('/home/claude/pp/index.html','utf8').replace(/\/\*[\s\S]*?\*\//g,'');
  ok(!/function olOT\b|function olRcPack\b|olOT\(|olRcPack\(/.test(code),'0: ol.js\'s own overtime toss and recap packer are gone (olOT, olRcPack)');
  {const P3=fs.readFileSync('/home/claude/pp/p3.js','utf8'),m=P3.slice(P3.indexOf('function oppPossession('),P3.indexOf('function toAskDef(')),a=m.indexOf('timeUp()'),b=m.indexOf('halfDue()'),c=m.indexOf('olHand(');
-  const OJ=fs.readFileSync('/home/claude/pp/ol.js','utf8'),h=OJ.slice(OJ.indexOf('function olHand('),OJ.indexOf('function olPat('));
+  const OJ=fs.readFileSync('/home/claude/pp/ol.js','utf8'),h=OJ.slice(OJ.indexOf('function olHand$('),OJ.indexOf('function olPat('));
   ok(a>0&&b>a&&c>b&&!/timeUp|halfDue/.test(h.replace(/\/\*[\s\S]*?\*\//g,''))&&/newSeries\(/.test(h),'1: oppPossession checks time-up and halftime before the online hand-off; olHand has no copies and uses newSeries')}
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const ctx=await b.newContext({viewport:{width:844,height:390}});await ctx.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');localStorage.setItem('pixelPigskin.style','standard')});

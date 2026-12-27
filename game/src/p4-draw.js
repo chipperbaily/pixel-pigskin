@@ -7,7 +7,7 @@ const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}
 const TX_MIN=11,TX_BIG=12,txFont=(z,big)=>big?z+'px "Press Start 2P",monospace':'700 '+z+'px Atk,sans-serif';
 function txw(s,z){try{cx.save();cx.font=txFont(z,false);const w=cx.measureText(s).width;cx.restore();return w}catch(e){return s.length*z*.62}}
 function txFloor(size){try{const c=cx.canvas;if(c!==cv&&c.height!==cv.height)return size;   /* a card's drawing keeps its own size; the field's own layer is as tall as the canvas */const m=cx.getTransform();return Math.max(size,Math.ceil(10*TX_MIN*(typeof TXZ!=='undefined'?TXZ.k:1)/(cssK()*(Math.hypot(m.a,m.b)||1)))/10)}catch(e){return size}}
-function txt(s,x,y,size,col,al,big){if(big===undefined)big=size>=TX_BIG;const z=txFloor(size);y+=(z-size)*.35;if(window.__TXL)try{const m=cx.getTransform();window.__TXL.push([String(s),z*cssK()*Math.hypot(m.a,m.b),!!big])}catch(e){}cx.font=txFont(z,big);cx.textAlign=al||'left';cx.fillStyle='#000';cx.fillText(s,x+1,y+1);cx.fillStyle=col||'#fff';cx.fillText(s,x,y)}
+function txt(s,x,y,size,col,al,big){if(big===undefined)big=size>=TX_BIG;const z=txFloor(size);y+=(z-size)*.35;if(window.__TXL)try{const m=cx.getTransform();window.__TXL.push([String(s),z*cssK()*Math.hypot(m.a,m.b),!!big])}catch(e){quiet('p4-draw:txt',e)}cx.font=txFont(z,big);cx.textAlign=al||'left';cx.fillStyle='#000';cx.fillText(s,x+1,y+1);cx.fillStyle=col||'#fff';cx.fillText(s,x,y)}
 /* v2.46: readable game text. cssK() = CSS px per drawing row (the canvas is scaled up to the screen; rotated 90 degrees the rows run across); the kick screen is drawn scaled by k, so its units are k times smaller. rsz() is the font size in drawing units that is at least min CSS px tall; rtx() draws such text on a dark half-opaque strip (the pixel font is exactly 1 em wide). */
 function cssK(){try{const r=cv.getBoundingClientRect(),h=ROT?r.width:r.height;return h>0&&cv.height>0?h/cv.height:1}catch(e){return 1}}
 function rsz(base,min,k){return Math.max(base,Math.ceil(min/(cssK()*(k||1))))}
@@ -113,7 +113,7 @@ function flBuild(look,flip,ezL,ezR,notex,o){
   g.putImageData(im,0,0);
   for(let k=0;k<9;k++){const px=(14+k*11.5+flH2(k,3)*5)*PPY,py=FLPH*(.42+.2*flH2(k,7)),rx=(3.2+2.4*flH2(k,11))*PPY,ry=rx*.27;
    g.save();g.translate(px,py);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,'rgba(255,255,255,.075)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(-rx,-rx,2*rx,2*rx);g.restore()}}
- try{ambBake(g,o)}catch(e){}   /* v4.22: snow dusting and the night tint (amb.js), baked like the wet turf */
+ try{ambBake(g,o)}catch(e){quiet('p4-draw:flBuild',e)}   /* v4.22: snow dusting and the night tint (amb.js), baked like the wet turf */
  /* 6: the midfield decoration at about 30% (PANTHER the old art; MONOGRAM and SHIELD from the team colors; STAR stays the per-frame ring and star of drawField) */
  if(typeof o.mid==='string'){const p=RT_PIC[o.mid.slice(1)];if(p){g.imageSmoothingEnabled=true;g.globalAlpha=.3;g.drawImage(p,Math.round(FLPW/2-79),Math.round(FLPH/2-45));g.globalAlpha=1}}   /* v5.75 (#446): a midfield from the cosmetics pack (rt.js) */
  if(o.mid===1){g.imageSmoothingEnabled=false;g.globalAlpha=.3;g.drawImage(flLogo(),Math.round(FLPW/2-79),Math.round(FLPH/2-45),158,90);g.globalAlpha=1}
@@ -144,7 +144,7 @@ function rainDraw(){
   if(y>h+l||x<-l){y=-l-(i*7%13);x=rainR()*(W+60)}
   RAIN.x[i]=x;RAIN.y[i]=y;const X=Math.round(x),Y=Math.round(y0+y);cx.moveTo(X,Y);cx.lineTo(X-Math.round(l*.34),Y+Math.round(l))}
  cx.stroke();cx.restore();RAIN.draws++;RAIN.ms+=performance.now()-t0}
-function wxTint(){if(!GMD||!G)return;let want='';try{want=ambFilter()}catch(e){want=wxRain()?'brightness(.78) saturate(.85)':''}   /* v4.22: rain and night (amb.js) */if(WXG.tint!==want){WXG.tint=want;try{$('cbg').style.filter=want}catch(e){}}}
+function wxTint(){if(!GMD||!G)return;let want='';try{want=ambFilter()}catch(e){want=wxRain()?'brightness(.78) saturate(.85)':''}   /* v4.22: rain and night (amb.js) */if(WXG.tint!==want){WXG.tint=want;try{$('cbg').style.filter=want}catch(e){quiet('p4-draw:wxTint',e)}}}
 function flOpts(){let L=null,n=false;try{L=wxLook();n=nightOn()}catch(e){L=wxRain()?'rain':null}return{mid:flMidGet(),ez:flEzGet(),wet:L==='rain',snow:L==='snow',night:n}}   /* v4.22: rain, snow and night as drawn (amb.js) */
 /* v5.08 (#226, owner: 'endzone color and name should just be the home team on both ends'): the home team. G.home is false when you play away (league games, an online guest),
    so the opponent is home; true or unset (QUICK PLAY, the host) means you. Both end zones take its colours and name in every view (side, BEHIND QB, park, REPLAY, HIGHLIGHTS). */

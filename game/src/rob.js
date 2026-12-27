@@ -31,7 +31,7 @@ function robSnap(p){try{if(!p||p.type!=='pass'||p.dr||robOff())return;
  const D=G.def;if(!D||!ROB_ON.includes(D.id))return;const pl=G.plUsed,o=pl?readOrder(pl):null;if(!o||!o.list.length)return;
  const i=o.list[0].i,r=G.recs[i];if(!r||r.route==='block')return;const bp=(r.path&&r.path[0])||{x:r.x,y:r.y};
  let best=null,bd=ROB_R;for(const z of G.zone){if(z[1].dep>=15)continue;const q=Math.hypot(z[0].x-bp.x,z[0].y-bp.y);if(q<bd){bd=q;best=z[0]}}
- if(!best)return;const tr=roTier(pl.p[i]||{});p.rob={d:best,i,i2:o.list.slice(1,3).map(e=>e.i),t0:Math.max(.3,ROB_BT[tr]-ROB_T)}}catch(e){}}
+ if(!best)return;const tr=roTier(pl.p[i]||{});p.rob={d:best,i,i2:o.list.slice(1,3).map(e=>e.i),t0:Math.max(.3,ROB_BT[tr]-ROB_T)}}catch(e){quiet('rob:robSnap',e)}}
 /* zoneStep (df.js), before the zone rules, while the ball is not yet thrown: true = the robber moved this frame */
 function robStep(d,p,dt){const R=p.rob;if(!R||R.d!==d||p.phase!=='back'||p.t<R.t0)return false;const r=G.recs[R.i],q=G.qb;if(!r||!q)return false;
  const tx=r.x+(r.vx||0)*ROB_LEAD,ty=r.y+(r.vy||0)*ROB_LEAD,ux=tx-q.x,uy=ty-q.y,L=Math.hypot(ux,uy)||1;
@@ -42,6 +42,6 @@ function robNote(e,kind,x){try{const p=G.play;if(!p||p.type!=='pass'||!p.land)re
   if(tg===rr&&(pk||kind==='incomplete')&&(p.wby===R.d||Math.hypot(R.d.x-p.land.x,R.d.y-p.land.y)<3)){e.rb='i';robTip('rob')}
   else if(cm&&R.i2.some(i=>G.recs[i]===tg))e.rb='o'}
  if(G.rot&&tg){const by=20+BD(),sd=Math.sign((tg.y0!=null?tg.y0:tg.y)-by)||0;
-  if(sd===-G.rot&&cm&&yd>=15)e.rt='o';else if(sd===G.rot&&(pk||kind==='incomplete'||(cm&&yd<=2)))e.rt='i'}}catch(e){}}
+  if(sd===-G.rot&&cm&&yd>=15)e.rt='o';else if(sd===G.rot&&(pk||kind==='incomplete'||(cm&&yd<=2)))e.rt='i'}}catch(e){quiet('rob:robNote',e)}}
 /* CASUAL: a one-time tip on ors.js's tip line */
-function robTip(k){try{if(G.dfo||!styShows('firstTips'))return;const key='pixelPigskin.'+k+'tip';if(lsGet(key)==='1')return;lsSet(key,'1');G.tipTxt=k==='rob'?ROB_TIP():ROT_TIP();G.hotMsg=performance.now()}catch(e){}}
+function robTip(k){try{if(G.dfo||!styShows('firstTips'))return;const key='pixelPigskin.'+k+'tip';if(lsGet(key)==='1')return;lsSet(key,'1');G.tipTxt=k==='rob'?ROB_TIP():ROT_TIP();G.hotMsg=performance.now()}catch(e){quiet('rob:robTip',e)}}

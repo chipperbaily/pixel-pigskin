@@ -1,7 +1,7 @@
 /* ----- EXIT GAME (v1.81). The panel opens at a pre-snap only (button in the corner, or Escape when nothing else is open).
    SAVE AND EXIT uses the v1.77 snapshot writer (gsWrite) and records nothing; ABANDON GAME uses gsClear. KEEP PLAYING touches no game data. ----- */
 const XP={on:false,v:'main'};
-function xpQ(g){if(g.dfo)return'POSSESSION '+g.dfo.n+' OF '+g.dfo.N;try{const q=$('ghq'),t=$('ght');if(q&&t&&q.textContent&&t.textContent&&!G.online)return q.textContent+' '+t.textContent}catch(e){}   /* v4.68 (#151): the clock exactly as the banner shows it */const ql=qLbl(g),qn=/^Q[1-4]$/.test(ql)?+ql[1]:0,cq=qn?Math.ceil(Math.max(0,g.clock-(4-qn)*g.qLen)):Math.ceil(g.clock);return ql+' '+Math.floor(cq/60)+':'+String(cq%60).padStart(2,'0')} /* v3.37: the same quarter label and quarter clock as the scoreboard (it used to show the game clock) */
+function xpQ(g){if(g.dfo)return'POSSESSION '+g.dfo.n+' OF '+g.dfo.N;try{const q=$('ghq'),t=$('ght');if(q&&t&&q.textContent&&t.textContent&&!G.online)return q.textContent+' '+t.textContent}catch(e){quiet('ex:xpQ',e)}   /* v4.68 (#151): the clock exactly as the banner shows it */const ql=qLbl(g),qn=/^Q[1-4]$/.test(ql)?+ql[1]:0,cq=qn?Math.ceil(Math.max(0,g.clock-(4-qn)*g.qLen)):Math.ceil(g.clock);return ql+' '+Math.floor(cq/60)+':'+String(cq%60).padStart(2,'0')} /* v3.37: the same quarter label and quarter clock as the scoreboard (it used to show the game clock) */
 function xpPanel(){let e=$('xp');
  if(!e){e=scrOvMake('xp');   /* v4.89 (#205) */
   for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'){x.preventDefault();xpEsc()}}); /* keys typed here never reach the game */
@@ -15,7 +15,7 @@ function xpPanel(){let e=$('xp');
    a fresh one kicks off at once with the same teams, level and setup (and the ENGINE setting). Not online, not in the TRAINING ROOM, the tutorial, RANKED or the DAILY CHALLENGE. */
 const xpCanRestart=()=>{try{return !!(G&&G.exh&&G.opp&&!G.online&&!OL.on&&!G.trn&&!G.tut&&!G.rk&&!G.daily&&!G.dfo&&!(typeof TRN!=='undefined'&&TRN.on))}catch(e){return false}};
 function xpRestart(){if(!xpCanRestart())return;const ex={o:G.opp,home:G.home,first:G.first,psty:G.psty||null,eng:null};   /* the same set-up REMATCH uses (scr.js), with the same team kicking off */
- xpClose();n3Start(()=>{try{pdaPartLeave()}catch(e){}try{recLeave()}catch(e){}try{usgQuit()}catch(e){}gameReset();ex.eng=n3Eng();EXH=ex;startGame()})}   /* the pack loads first: CANCEL there leaves this game as it is */
+ xpClose();n3Start(()=>{try{pdaPartLeave()}catch(e){quiet('ex:xpRestart',e)}try{recLeave()}catch(e){quiet('ex:xpRestart',e)}try{usgQuit()}catch(e){quiet('ex:xpRestart',e)}gameReset();ex.eng=n3Eng();EXH=ex;startGame()})}   /* the pack loads first: CANCEL there leaves this game as it is */
 function xpDraw(msg){const e=xpPanel();if(!G)return;
  const m=msg?`<div class="sm" style="color:#ffd400" id="xpm">${sc(`${hmEsc(msg)}`)}</div>`:'<div id="xpm"></div>';
  e.innerHTML=XP.v==='ask'
@@ -25,16 +25,16 @@ function xpDraw(msg){const e=xpPanel();if(!G)return;
   ${S.sbx||G.online||G.mode!=='presnap'?'':'<button class="btn" data-xp="save">SAVE AND EXIT</button>'}${G.online?'<button class="btn alt" data-xp="olleave">LEAVE GAME</button>':G.exh?(xpCanRestart()?'<button class="btn alt" data-xp="restart">START A NEW GAME</button>':'')+'<button class="btn alt" data-xp="yes">LEAVE</button>':'<button class="btn alt" data-xp="abandon">ABANDON GAME</button>'}<button class="btn${S.sbx||G.online||G.mode!=='presnap'?'':' alt'}" data-xp="keep">KEEP PLAYING</button></div>`}
 function xpOpen(viaPause){if(XP.on||HP.on||PC.on||DS.on||!G||(viaPause!==true&&G.mode!=='presnap')||document.querySelector('#app .screen.on'))return; /* v2.06: LEAVE GAME on the PAUSE sheet (or the turn prompt's EXIT) opens it at any moment; SAVE AND EXIT is offered at a pre-snap only */
  try{XP.v='main';XP.fromPz=viaPause===true&&GPZ.on;XP.on=true;xpDraw();scrOvShow('xp')}catch(x){XP.on=false}}
-function xpClose(){if(!XP.on)return;XP.on=false;XP.v='main';const fp=XP.fromPz;XP.fromPz=false;turnXpEnd();if(fp)pzClose();try{scrOvHide('xp')}catch(x){}}   /* v4.89 (#205) */
+function xpClose(){if(!XP.on)return;XP.on=false;XP.v='main';const fp=XP.fromPz;XP.fromPz=false;turnXpEnd();if(fp)pzClose();try{scrOvHide('xp')}catch(x){quiet('ex:xpClose',x)}}   /* v4.89 (#205) */
 function xpEsc(){if(XP.v==='ask'){XP.v='main';xpDraw()}else xpClose()}
 /* back to where the game was started from: the exhibition entry, or the league / classic hub. G is dropped, so nothing keeps running. */
-function xpLeave(){try{pdaPartLeave()}catch(e){}try{recLeave()}catch(e){}try{usgQuit()}catch(e){}const exh=!!(G&&G.exh),tutFrom=G&&G.tut&&typeof TUT!=='undefined'?(TUT.from||'home'):null;xpClose();gameReset();   /* v4.88 (#199): one reset and one landing (rst.js) */
+function xpLeave(){try{pdaPartLeave()}catch(e){quiet('ex:xpLeave',e)}try{recLeave()}catch(e){quiet('ex:xpLeave',e)}try{usgQuit()}catch(e){quiet('ex:xpLeave',e)}const exh=!!(G&&G.exh),tutFrom=G&&G.tut&&typeof TUT!=='undefined'?(TUT.from||'home'):null;xpClose();gameReset();   /* v4.88 (#199): one reset and one landing (rst.js) */
  if(exh){if(S&&S.sbx)xhLeave();else gameLand('exh')}else gameLand('league')
- if(tutFrom){try{if(TUT.on){TUT.on=false;TUT.soft=false;try{styEnsure()}catch(e){}tutDraw()}}catch(e){}try{tuSet(TUT_KEY);lsSet(QS_KEY,'1')}catch(e){}   /* v5.52 (#373): leaving the first game marks it done, so HOME's PLAY NOW doesn't start the same guided game again; QUICK PLAY opens the set-up from then on */
-  try{if(tutFrom==='help')openHelp();else{ttlShow(true);hmOpen('ex')}}catch(e){try{ttlShow(true)}catch(x){}}}}   /* from HOME: land on the QUICK PLAY set-up set-up */   /* v4.68 (#151): the tutorial goes back where it was started from */
+ if(tutFrom){try{if(TUT.on){TUT.on=false;TUT.soft=false;try{styEnsure()}catch(e){quiet('ex:xpLeave',e)}tutDraw()}}catch(e){quiet('ex:xpLeave',e)}try{tuSet(TUT_KEY);lsSet(QS_KEY,'1')}catch(e){quiet('ex:xpLeave',e)}   /* v5.52 (#373): leaving the first game marks it done, so HOME's PLAY NOW doesn't start the same guided game again; QUICK PLAY opens the set-up from then on */
+  try{if(tutFrom==='help')openHelp();else{ttlShow(true);hmOpen('ex')}}catch(e){try{ttlShow(true)}catch(x){quiet('ex:xpLeave',x)}}}}   /* from HOME: land on the QUICK PLAY set-up set-up */   /* v4.68 (#151): the tutorial goes back where it was started from */
 function xpSave(){if(!G||G.mode!=='presnap'||!S||!S.id)return;
  gsWrite(); /* the same function v1.77 calls at every pre-snap, so the snapshot is exactly current */
- let ok=false;try{const o=gsPeek();ok=!!o&&gsMatch(o)}catch(e){}
+ let ok=false;try{const o=gsPeek();ok=!!o&&gsMatch(o)}catch(e){quiet('ex:xpSave',e)}
  if(!ok){xpDraw('Could not save the game on this device. KEEP PLAYING or try again.');return}
  xpLeave()}
 function xpAbandon(){if(!G||!S)return;gsClear();xpLeave()}

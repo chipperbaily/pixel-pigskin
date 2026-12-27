@@ -10,8 +10,8 @@
 /* ---------- 1. AUTO kicks in CASUAL ---------- */
 const kkAutoNow=()=>{try{return kicksAuto()&&styShows('autoKickNow')&&!!G&&!G.tut&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)}catch(e){return false}};
 {const k0=showKickoffChoice,p0=showPatChoice;
- showKickoffChoice=function(){const r=k0.apply(this,arguments);if(kkAutoNow())queueMicrotask(()=>{try{if(G&&G.mode==='kickoff')INP.call('deep')}catch(e){}});return r};
- showPatChoice=function(){const r=p0.apply(this,arguments);if(kkAutoNow())queueMicrotask(()=>{try{if(G&&G.mode==='patchoice')INP.call('xp')}catch(e){}});return r}}
+ showKickoffChoice=function(){const r=k0.apply(this,arguments);if(kkAutoNow())queueMicrotask(()=>{try{if(G&&G.mode==='kickoff')INP.call('deep')}catch(e){quiet('ssn:showKickoffChoice',e)}});return r};
+ showPatChoice=function(){const r=p0.apply(this,arguments);if(kkAutoNow())queueMicrotask(()=>{try{if(G&&G.mode==='patchoice')INP.call('xp')}catch(e){quiet('ssn:showPatChoice',e)}});return r}}
 
 /* ---------- 6. wind: one number, one wording ("WIND 7 MPH, AT YOUR BACK, BLOWING RIGHT") ---------- */
 const windMph=(c,a)=>Math.round(Math.hypot(c||0,a||0)*1.5);
@@ -62,18 +62,18 @@ function ssStand(){try{if(!S||!S.lg||S.lnk)return'';const L=LG(),me=S.std?S.stm:
 /* a new season never opens against last season's week-1 opponent (a week of the first half swaps in; both halves keep their games) */
 function ssFreshWeek1(prevOpp){try{if(prevOpp==null||prevOpp<0||S.lnk)return;const sch=S.std?S.std.sch:S.lg&&S.lg.sched,me=S.std?S.stm:S.lg&&S.lg.me;if(!Array.isArray(sch)||sch.length<2)return;
   const opp=w=>{for(const[a,b]of sch[w]){if(a===me)return b;if(b===me)return a}return -1};if(opp(0)!==prevOpp)return;
-  const half=S.std&&!S.std.shape?Math.floor(sch.length/2):sch.length;for(let k=1;k<half;k++)if(opp(k)!==prevOpp&&opp(k)>=0){const t=sch[0];sch[0]=sch[k];sch[k]=t;return}}catch(e){}}
-function ssWeek1Opp(){try{const sch=S.std?S.std.sch:S.lg&&S.lg.sched,me=S.std?S.stm:S.lg&&S.lg.me;if(!Array.isArray(sch)||!sch[0])return -1;for(const[a,b]of sch[0]){if(a===me)return b;if(b===me)return a}}catch(e){}return -1}
+  const half=S.std&&!S.std.shape?Math.floor(sch.length/2):sch.length;for(let k=1;k<half;k++)if(opp(k)!==prevOpp&&opp(k)>=0){const t=sch[0];sch[0]=sch[k];sch[k]=t;return}}catch(e){quiet('ssn:ssFreshWeek1',e)}}
+function ssWeek1Opp(){try{const sch=S.std?S.std.sch:S.lg&&S.lg.sched,me=S.std?S.stm:S.lg&&S.lg.me;if(!Array.isArray(sch)||!sch[0])return -1;for(const[a,b]of sch[0]){if(a===me)return b;if(b===me)return a}}catch(e){quiet('ssn:ssWeek1Opp',e)}return -1}
 /* v4.76 (#170): the season-end title shrinks until it fits beside HOME (never breaks inside a word) */
 function ssFitTitle(){try{const h=document.querySelector('#season>h1');if(!h)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize)||28,g=0;
   const tw=()=>{const rg=document.createRange();rg.selectNodeContents(h);return rg.getBoundingClientRect().width};const room=()=>h.getBoundingClientRect().width;   /* v4.80 (#183): compare drawn width with drawn width; on iPad the menus are zoomed 1.15x, so the range (zoomed) against clientWidth (not) always looked too wide and the title shrank to 10 px */
-  while((tw()>room()+1||h.scrollWidth>h.clientWidth+1)&&f>10&&g++<40){f-=1;h.style.setProperty('font-size',f+'px','important')}}catch(e){}}
-{const e0=showSeasonEnd;showSeasonEnd=function(){const r=e0.apply(this,arguments);try{ssFitTitle();requestAnimationFrame(ssFitTitle)}catch(e){}return r}}
+  while((tw()>room()+1||h.scrollWidth>h.clientWidth+1)&&f>10&&g++<40){f-=1;h.style.setProperty('font-size',f+'px','important')}}catch(e){quiet('ssn:ssFitTitle',e)}}
+{const e0=showSeasonEnd;showSeasonEnd=function(){const r=e0.apply(this,arguments);try{ssFitTitle();requestAnimationFrame(ssFitTitle)}catch(e){quiet('ssn:showSeasonEnd',e)}return r}}
 {const n0=newSeason;newSeason=function(){let card=null,w1=-1;
   try{if(S&&S.lg&&!S.lnk){const L=LG(),me=S.std?S.stm:L.me,r=L.rec[me]||{},f=ssPoFinish(L);
-    card={from:S.season|0,rec:(r.w|0)+'-'+(r.l|0)+(r.t?'-'+r.t:''),fin:S.over==='champ'?'won the title':S.over==='missed'?'missed the playoffs':f?f.txt:'out in the playoffs'};w1=ssWeek1Opp()}}catch(e){}
+    card={from:S.season|0,rec:(r.w|0)+'-'+(r.l|0)+(r.t?'-'+r.t:''),fin:S.over==='champ'?'won the title':S.over==='missed'?'missed the playoffs':f?f.txt:'out in the playoffs'};w1=ssWeek1Opp()}}catch(e){quiet('ssn:newSeason',e)}
   const r=n0.apply(this,arguments);
-  try{if(card&&S&&S.season===card.from+1){ssFreshWeek1(w1);card.s=S.season;S.ssc=card;save();if(document.getElementById('hub')&&document.getElementById('hub').classList.contains('on'))renderHub()}}catch(e){}
+  try{if(card&&S&&S.season===card.from+1){ssFreshWeek1(w1);card.s=S.season;S.ssc=card;save();if(document.getElementById('hub')&&document.getElementById('hub').classList.contains('on'))renderHub()}}catch(e){quiet('ssn:newSeason',e)}
   return r}}
 function ssCard(){try{const c=S&&S.ssc;if(!c||c.s!==S.season||(S.week|0)>0||S.phase!=='reg'||c.done)return'';const o=hbNext(),lv=lvNext();
   return`<div class="card ssc" role="region" aria-label="Season ${c.s}"><div class="ssct">SEASON ${c.s}</div>
@@ -81,18 +81,18 @@ function ssCard(){try{const c=S&&S.ssc;if(!c||c.s!==S.season||(S.week|0)>0||S.ph
   <p>${hmEsc((styShows('levelLine')?'Level: '+lv+' · ':'')+(S.credits|0)+' credits to spend'+(upAuto()?' (spent for you)':'')+'.')}</p>
   <button type="button" class="btn xs alt" data-ssc="ok">GOT IT</button></div>`}catch(e){return''}}
 /* the level the next game plays, said once when it changes ("Level: PRO now. The first game played one level easier.") */
-function ssLevel(){try{if(!S||!S.lg||!S.id)return'';const K='pixelPigskin.lvseen';let m={};try{m=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}const v=lvNext(),w0=m[S.id],was=w0&&!/·/.test(w0)&&v.replace(/ · \d+/,'')===w0?v:w0;if(v!==w0){m[S.id]=v;try{localStorage.setItem(K,JSON.stringify(m))}catch(e){}}   /* v4.76: kept on the device, not in the save (a draw of the hub never changes the league) */
+function ssLevel(){try{if(!S||!S.lg||!S.id)return'';const K='pixelPigskin.lvseen';let m={};try{m=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){/*fine: storage*/}const v=lvNext(),w0=m[S.id],was=w0&&!/·/.test(w0)&&v.replace(/ · \d+/,'')===w0?v:w0;if(v!==w0){m[S.id]=v;try{localStorage.setItem(K,JSON.stringify(m))}catch(e){/*fine: storage*/}}   /* v4.76: kept on the device, not in the save (a draw of the hub never changes the league) */
   if(!was||was===v)return'';const plain=v.replace(/ \(first game\)$/,'');return'Level: '+plain+' now.'+(/\(first game\)/.test(was)&&!/\(first game\)/.test(v)?' The first game played easier.':'')}catch(e){return''}}
 {const h0=hbHub;hbHub=function(){let h=h0.apply(this,arguments);try{const st=ssStake(),lv=ssLevel(),cd=ssCard();
   const ln=[st,lv].filter(Boolean).map(t=>`<div class="hbstk">${hmEsc(t)}</div>`).join('');
   if(ln){const i=h.indexOf('class="pst"');const j=i<0?-1:h.indexOf('</div>',i);if(j>0)h=h.slice(0,j+6)+ln+h.slice(j+6)}
-  if(cd){const k=h.indexOf('<div class="hbcols">');if(k>0)h=h.slice(0,k)+cd+h.slice(k)}}catch(e){}return h}}
-document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-ssc]');if(!b)return;try{if(S&&S.ssc){S.ssc.done=1;save()}const c=b.closest('.ssc');if(c)c.remove()}catch(x){}});
+  if(cd){const k=h.indexOf('<div class="hbcols">');if(k>0)h=h.slice(0,k)+cd+h.slice(k)}}catch(e){quiet('ssn:hbHub',e)}return h}}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-ssc]');if(!b)return;try{if(S&&S.ssc){S.ssc.done=1;save()}const c=b.closest('.ssc');if(c)c.remove()}catch(x){quiet('ssn:on click',x)}});
 /* the result screens: one "where you stand" line under the score */
 {const e0=endGameShow;endGameShow=function(d){const r=e0.apply(this,arguments);try{if(d&&!d.exh&&!(G&&G.exh)){const t=ssStand(),p=document.getElementById('post');
-  if(t&&p&&!p.querySelector('.ssst')){const at=p.querySelector('h1'),e=document.createElement('p');e.className='ssst';e.textContent=t;if(at&&at.nextElementSibling)at.nextElementSibling.after(e);else p.appendChild(e)}}}catch(x){}return r}}
+  if(t&&p&&!p.querySelector('.ssst')){const at=p.querySelector('h1'),e=document.createElement('p');e.className='ssst';e.textContent=t;if(at&&at.nextElementSibling)at.nextElementSibling.after(e);else p.appendChild(e)}}}catch(x){quiet('ssn:endGameShow',x)}return r}}
 {const f0=foSimShow;foSimShow=function(){const r=f0.apply(this,arguments);try{const t=ssStand(),u=document.querySelector('#post .fres');if(t&&u&&!u.querySelector('.ssst')){
-  const li=document.createElement('li');li.className='ssst';li.textContent=t;u.appendChild(li);const pl=[...u.children].find(x=>/^PLACE/i.test(x.textContent||'')&&x!==li);if(pl&&/^Place:/.test(t))pl.remove()}}catch(e){}return r}}
+  const li=document.createElement('li');li.className='ssst';li.textContent=t;u.appendChild(li);const pl=[...u.children].find(x=>/^PLACE/i.test(x.textContent||'')&&x!==li);if(pl&&/^Place:/.test(t))pl.remove()}}catch(e){quiet('ssn:foSimShow',e)}return r}}
 
 /* ---------- 4. THEIR DRIVE ---------- */
 const TD={s:null,el:null,bn:null};
@@ -104,22 +104,22 @@ function tdBest(s){try{let b=null;for(const p of s.pl||[]){const m=/^(?:Go for i
 function tdLines(s){const n=s.plays|0,yd=Math.max(0,Math.round(s.yd||0)),k=s.sub||s.kind;
  const res=k==='td'?'Touchdown, +'+s.pts:k==='fg'?'Field goal, +3':k==='fgm'?'Missed field goal':k==='punt'?'They punted':k==='to'?'Your defense took it away':k==='cut'?'Time ran out':(s.pts|0)>0?'+'+s.pts:'';
  return[n+(n===1?' play':' plays')+', '+yd+' yards'+(res?' · '+res:''),tdBest(s)].filter(Boolean)}
-function tdClear(){try{if(TD.el)TD.el.remove()}catch(e){}TD.el=null;TD.bn=null}
-{const s0=showBanner;showBanner=function(t,sub,secs,fn,col,tc){if(t==='TOUCHDOWN!'&&sub==='EXTRA POINT OR TWO?'&&kkAutoNow())sub='';   /* v4.76 (#170): CASUAL kicks the extra point itself, so no question */const s=TD.s;let want=false;try{want=t==='OPPONENT DRIVE'&&tdWant(s)}catch(e){}
+function tdClear(){try{if(TD.el)TD.el.remove()}catch(e){quiet('ssn:tdClear',e)}TD.el=null;TD.bn=null}
+{const s0=showBanner;showBanner=function(t,sub,secs,fn,col,tc){if(t==='TOUCHDOWN!'&&sub==='EXTRA POINT OR TWO?'&&kkAutoNow())sub='';   /* v4.76 (#170): CASUAL kicks the extra point itself, so no question */const s=TD.s;let want=false;try{want=t==='OPPONENT DRIVE'&&tdWant(s)}catch(e){quiet('ssn:showBanner',e)}
   if(want)secs=Math.max(secs,4);const r=s0.call(this,t,sub,secs,fn,col,tc);
   if(want){try{tdClear();const e=document.createElement('div');e.className='tdc';e.setAttribute('role','status');
     e.innerHTML=`<div class="tdct">THEIR DRIVE</div>${tdLines(s).map(x=>`<p>${hmEsc(x)}</p>`).join('')}<div class="tdcs">TAP TO GO ON</div>`;
-    e.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();try{INP.skip()}catch(x){}tdClear()});
-    (document.getElementById('app')||document.body).appendChild(e);TD.el=e;TD.bn=G.bn;G.bn.tdc=1}catch(x){}}
+    e.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();try{INP.skip()}catch(x){quiet('ssn:on pointerdown',x)}tdClear()});
+    (document.getElementById('app')||document.body).appendChild(e);TD.el=e;TD.bn=G.bn;G.bn.tdc=1}catch(x){quiet('ssn:showBanner',x)}}
   TD.s=null;return r}}
-(function tdLoop(){try{if(TD.el&&(!G||G.bn!==TD.bn||G.mode!=='banner'))tdClear()}catch(e){}requestAnimationFrame(tdLoop)})();
+(function tdLoop(){try{if(TD.el&&(!G||G.bn!==TD.bn||G.mode!=='banner'))tdClear()}catch(e){quiet('ssn:tdLoop',e)}requestAnimationFrame(tdLoop)})();
 /* the box score: the other team's column shows the sim's numbers; the rows the sim doesn't track stay empty */
 {const x0=boxHTML;boxHTML=function(fin){let h=x0.apply(this,arguments);try{if(!G||G.online)return h;
   h=h.replace(/(<h4>TEAM STATS<\/h4><table>[\s\S]*?<\/table>)/,m=>m.replace(/<td>-<\/td><\/tr>/g,'<td></td></tr>').replace(/(<tr><td>DRIVES \/ PLAYS<\/td>)<td>-<\/td>/,'$1<td></td>'));
-  h=h.replace("THE OPPONENT'S DRIVES ARE SIMULATED, SO ONLY ITS SCORING, YARDS AND TURNOVERS ARE TRACKED.","THEIR DRIVES ARE SIMULATED: THEIR COLUMN SHOWS YARDS, SCORES, TURNOVERS, DRIVES AND PLAYS.")}catch(e){}return h}}
+  h=h.replace("THE OPPONENT'S DRIVES ARE SIMULATED, SO ONLY ITS SCORING, YARDS AND TURNOVERS ARE TRACKED.","THEIR DRIVES ARE SIMULATED: THEIR COLUMN SHOWS YARDS, SCORES, TURNOVERS, DRIVES AND PLAYS.")}catch(e){quiet('ssn:boxHTML',e)}return h}}
 
-{const h0=tnHalfLine;tnHalfLine=function(){try{if(!styShows('halfTips'))return null}catch(e){}return h0.apply(this,arguments)}}   /* v4.76 (#170): CASUAL halftime has no reading-you tip */
-queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{showKickoffChoice:()=>showKickoffChoice(),showPatChoice:()=>showPatChoice(),gpItems:()=>gpItems(),showBanner:(...a)=>showBanner(...a),boxHTML:f=>boxHTML(f),windTxt:()=>windTxt(),dcSit:()=>dcSit(),styMix,tdClear,lgPoLine:(L,c)=>lgPoLine(L,c),ssWeek1Opp,renderHub:()=>renderHub(),showSeasonEnd:()=>showSeasonEnd(),ssClinch,ssStake,ssStand,ssPoFinish,ssCard,ssLevel,tdLines,tdWant,TD,windWords,windMph,kkAutoNow,ssFreshWeek1})}catch(e){}});
+{const h0=tnHalfLine;tnHalfLine=function(){try{if(!styShows('halfTips'))return null}catch(e){quiet('ssn:tnHalfLine',e)}return h0.apply(this,arguments)}}   /* v4.76 (#170): CASUAL halftime has no reading-you tip */
+queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{showKickoffChoice:()=>showKickoffChoice(),showPatChoice:()=>showPatChoice(),gpItems:()=>gpItems(),showBanner:(...a)=>showBanner(...a),boxHTML:f=>boxHTML(f),windTxt:()=>windTxt(),dcSit:()=>dcSit(),styMix,tdClear,lgPoLine:(L,c)=>lgPoLine(L,c),ssWeek1Opp,renderHub:()=>renderHub(),showSeasonEnd:()=>showSeasonEnd(),ssClinch,ssStake,ssStand,ssPoFinish,ssCard,ssLevel,tdLines,tdWant,TD,windWords,windMph,kkAutoNow,ssFreshWeek1})}catch(e){quiet('ssn:start',e)}});
 /* v4.82 (#187 item 1): CASUAL halftime has no tip (the cn.js "TRY:" line still showed; #170 item 7) */
-{const t0=cnTryLine;cnTryLine=function(){try{if(!styShows('halfTips'))return null}catch(e){}return t0.apply(this,arguments)}}
-{const h0=showHalfShow;showHalfShow=function(d){try{if(!styShows('halfTips')&&d){d=Object.assign({},d,{tryl:null});if(d.tnl)d.tnl=String(d.tnl).replace(/\s*TRY:[^.]*\./g,'').trim()||null}}catch(e){}return h0.call(this,d)};try{engOn("HALF",showHalfShow)}catch(e){}}   /* engOn keeps the function it was given, so the wrapper registers itself; the 2nd-half plan's TRY: too (htPlan) */
+{const t0=cnTryLine;cnTryLine=function(){try{if(!styShows('halfTips'))return null}catch(e){quiet('ssn:cnTryLine',e)}return t0.apply(this,arguments)}}
+{const h0=showHalfShow;showHalfShow=function(d){try{if(!styShows('halfTips')&&d){d=Object.assign({},d,{tryl:null});if(d.tnl)d.tnl=String(d.tnl).replace(/\s*TRY:[^.]*\./g,'').trim()||null}}catch(e){quiet('ssn:showHalfShow',e)}return h0.call(this,d)};try{engOn("HALF",showHalfShow)}catch(e){quiet('ssn:start',e)}}   /* engOn keeps the function it was given, so the wrapper registers itself; the 2nd-half plan's TRY: too (htPlan) */

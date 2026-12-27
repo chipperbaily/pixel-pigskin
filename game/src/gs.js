@@ -4,7 +4,7 @@ const GSK='pixelPigskin.g.',GS_PLAIN=['opp','oc','label','exh','home','qLen','cl
 const gsRound=()=>S.lg?((S.lg.po&&S.lg.po.round)||0):(S.round||0);
 const gsGames=()=>(+S.w||0)+(+S.l||0)+(+S.t||0);
 const gsNum=v=>typeof v==='number'&&isFinite(v);
-function gsClear(id){try{id=id||(S&&S.id);if(id)lsDel(GSK+id)}catch(e){}}
+function gsClear(id){try{id=id||(S&&S.id);if(id)lsDel(GSK+id)}catch(e){/*fine: storage*/}}
 /* v2.46: gsWrite(pend) also writes between plays. pend = what happens next when the game is resumed: {k:'opp',x} the opponent gets the ball at x, {k:'me',x} you get it at x, {k:'pat'} the extra point choice. Written once at the coin toss, right after a score, after a kick result and after the opponent's drive is decided, so quitting never undoes a finished play. A snapshot with no pend is the pre-snap one, as before. */
 function gsWrite(pend){try{
  if(!G||!S||!S.id||(G.mode!=='presnap'&&!pend)||OL.on||G.online)return;
@@ -14,7 +14,7 @@ function gsWrite(pend){try{
  if(G.exh)o.ex={o:G.opp,home:G.home};
  const k=GSK+S.id,txt=JSON.stringify(o);
  if(!lsSet(k,txt)||lsGet(k)!==txt)lsDel(k)
-}catch(e){}}
+}catch(e){quiet('gs:gsWrite',e)}}
 function gsShape(o){const g=o&&o.g;
  return!!g&&typeof g==='object'&&o.gv===1&&['me','op','clock','los','down','fd','qLen'].every(k=>gsNum(g[k]))&&g.down>=1&&g.down<=4&&(g.first==='me'||g.first==='opp')
   &&['st','qs','pl','ost','opp','oc'].every(k=>g[k]&&typeof g[k]==='object')&&typeof g.opp.name==='string'&&Array.isArray(g.qs.me)&&Array.isArray(g.qs.op)}
@@ -45,10 +45,10 @@ function gsResume(){
   FLIP=driveL();show(null);formation();cam.x=camTarget();
   const pd=G.pend;delete G.pend; /* v2.46 */
   if(pd&&pd.k==='opp'&&gsNum(pd.x))oppPossession(pd.x);else if(pd&&pd.k==='me'&&gsNum(pd.x))startMyDrive(pd.x);else if(pd&&pd.k==='pat')showPatChoice();else if(pd&&pd.k==='ko')showKickoffChoice();else setPresnap() /* no banners, no coin toss */
- }catch(e){gsClear();try{renderHub()}catch(x){}}}
+ }catch(e){gsClear();try{renderHub()}catch(x){quiet('gs:gsResume',x)}}}
 /* "ABANDON THE SAVED GAME?" before anything that would start or replace a game */
 function gsAsk(next){
- let o=null;try{o=gsRead()}catch(e){}
+ let o=null;try{o=gsRead()}catch(e){quiet('gs:gsAsk',e)}
  if(!o)return next();
  const e=scrOvMake('gsq');   /* v4.89 (#205) */
  e.innerHTML=`<h1 class="mh">ABANDON THE SAVED GAME?</h1><div class="sm">${sc(`${hmEsc(gsLine(o))}`)}</div><div class="row"><button class="btn" data-gs="no">NO</button><button class="btn alt" data-gs="yes">YES</button></div>`;
@@ -57,7 +57,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  if(a==='resume')n3Resume();   /* v5.80 (#439): the pack first */
  else if(a==='no'){scrOvHide('gsq');gsAsk.next=null}
  else if(a==='yes'){scrOvHide('gsq');const f=gsAsk.next;gsAsk.next=null;gsClear();if(f)f()}
- }catch(x){}});
+ }catch(x){quiet('gs:on click',x)}});
 /* v1.81: does this league have a usable saved game? Reads the slot without making it the current league and removes a stale snapshot, like gsRead does. */
 function gsHas(id){try{
  if(!lsGet(GSK+id))return false;

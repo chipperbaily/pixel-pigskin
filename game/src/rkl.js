@@ -46,11 +46,11 @@ rkHtml=function(msg){const st=rkLoad(),r=st.r,pl=r==null,ix=rkRankIx(r),sv=rkSav
  return`<div class="rks${pl?' rkpl':''}${sv?' rkip':''}">${top}${m}<div class="rkg">${hero}${next}${where}${side}</div></div>`};
 /* forfeit from the RANKED screen asks once more (the in-game leave panel already asks) */
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rk]');if(!b)return;const a=b.dataset.rk;
- if(a==='ff1'){RKD.ffAsk=1;RKD.ffKeep=1;rkOpen()}else if(a==='ff0'){RKD.ffAsk=0;rkOpen()}else if(a==='ff2'){RKD.ffAsk=0;rkForfeit()}}catch(x){}});
+ if(a==='ff1'){RKD.ffAsk=1;RKD.ffKeep=1;rkOpen()}else if(a==='ff0'){RKD.ffAsk=0;rkOpen()}else if(a==='ff2'){RKD.ffAsk=0;rkForfeit()}}catch(x){quiet('rkl:on click',x)}});
 {const o0=rkOpen;rkOpen=function(){if(!RKD.ffKeep)RKD.ffAsk=0;RKD.ffKeep=0;return o0.apply(this,arguments)}}
 /* the history row remembers overtime and a rank-up (the LAST GAMES notes) */
 {const a0=rkApply;rkApply=function(me,op,how){const a=a0.apply(this,arguments);try{const st=rkLoad(),h=st.hist[0];if(h){if(G&&G.ot&&how==='game')h.ot=1;if(a.up)h.up=1}
- st.pk=Math.max(st.pk|0,a.r0|0,a.r1|0);rkSave()}catch(e){}return a}}   /* pk: the peak rating (MY RANKED TEAM unlocks go by it) */
+ st.pk=Math.max(st.pk|0,a.r0|0,a.r1|0);rkSave()}catch(e){quiet('rkl:rkApply',e)}return a}}   /* pk: the peak rating (MY RANKED TEAM unlocks go by it) */
 const rkPeak=()=>{const st=rkLoad();return st.r==null?null:Math.max(st.pk|0,st.r|0)};
 
 /* ---- v5.20 (#271 1): the rank-up on the post screen: the old badge flips into the new one with a flash and a few sparks, about 1.5 s, tap to skip.
@@ -58,8 +58,8 @@ const rkPeak=()=>{const st=rkLoad();return st.r==null?null:Math.max(st.pk|0,st.r
 function rkUpAnim(k0,k1){const w=$('post')&&$('post').querySelector('.rkpost .rkbw');if(!w)return;
  w.innerHTML=`<span class="rkflip"><span class="rkf0">${rkBadgeK(k0,96)}</span><span class="rkf1">${rkBadgeK(k1,96,{big:1,shine:1,ribbon:1})}</span></span><i class="rkflash"></i>${'<i class="rkspk"></i>'.repeat(8)}`;
  w.classList.add('rkanim');const done=()=>{w.classList.remove('rkanim');w.classList.add('rkdone')};const t=setTimeout(done,1500);
- w.addEventListener('click',()=>{clearTimeout(t);done()},{once:true});try{sfx('td')}catch(e){}}
+ w.addEventListener('click',()=>{clearTimeout(t);done()},{once:true});try{sfx('td')}catch(e){quiet('rkl:rkUpAnim',e)}}
 {const p0=endGameShow;endGameShow=function(d){const out=p0.apply(this,arguments);try{if(G&&G.rk&&G.rkDone){const a=G.rkDone,b=$('post')&&$('post').querySelector('.rkpost .rkbdg');
  if(b){const w=document.createElement('span');w.className='rkbw';b.replaceWith(w);
-  if(a.up)rkUpAnim(rkKey(a.r0),rkKey(a.r1));else w.innerHTML=rkBadgeK(rkKey(a.r1),96,{big:1,shine:1,ribbon:1})}}}catch(e){}return out}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKBD,rkHomeBtn,rkBadgeK,rkKey,rkHelm,rkProg,rkPeak,rkUpAnim,rkStakes})}catch(e){}})}catch(e){}
+  if(a.up)rkUpAnim(rkKey(a.r0),rkKey(a.r1));else w.innerHTML=rkBadgeK(rkKey(a.r1),96,{big:1,shine:1,ribbon:1})}}}catch(e){quiet('rkl:endGameShow',e)}return out}}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKBD,rkHomeBtn,rkBadgeK,rkKey,rkHelm,rkProg,rkPeak,rkUpAnim,rkStakes})}catch(e){quiet('rkl:start',e)}})}catch(e){quiet('rkl:start',e)}

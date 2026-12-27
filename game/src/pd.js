@@ -246,7 +246,7 @@ function pbTidyDo(list,old,next,n){
  if(typeof PBK!=='undefined'&&!Array.isArray(PBK.on))PBK.on=old.map(p=>p&&p.name);   /* the order the saved calls were made in (see pbCallFix) */
  list.splice(0,list.length,...next);
  if(n>0&&typeof PBK!=='undefined')PBK.tidyN=(PBK.tidyN|0)+n;
- try{if(S&&S.plays===list)pbCallFix()}catch(e){}
+ try{if(S&&S.plays===list)pbCallFix()}catch(e){quiet('pd:pbTidyDo',e)}
  return n}
 /* a save's S.call is an index into the book; the tidy changes the order. S.callN is the NAME of the called play, written whenever a call is made; a call made before (no callN) is read through the order the book had at the first tidy (PBK.on). A call whose play is gone becomes RANDOM (-1). */
 function pbCallFix(){if(!S||!Array.isArray(S.plays)||!(S.call>=0))return;
@@ -289,7 +289,7 @@ function setRoute(t){if(curPlay().run)return;const s=curPlay().p[DS.sel];if(s.t!
 function dsDepth(n){const s=curPlay().p[DS.sel];if(s.t==='block'||curPlay().run)return;s.d=clamp(s.d+n,3,24);dsEdit()}
 function dsFlip(){const s=curPlay().p[DS.sel];if(s.t==='block'||curPlay().run)return;s.f=s.f?0:1;dsEdit()}
 function dsAct(b){
- try{const a=b.dataset.a;if(a==='new'||a==='copy')usgEdit(o=>usgInc(o.pb,'nw'));else if(b.dataset.t||a==='dm'||a==='dp'||a==='flip')usgEdit(o=>usgInc(o.pb,'ed'))}catch(e){}   /* v3.50 usage */
+ try{const a=b.dataset.a;if(a==='new'||a==='copy')usgEdit(o=>usgInc(o.pb,'nw'));else if(b.dataset.t||a==='dm'||a==='dp'||a==='flip')usgEdit(o=>usgInc(o.pb,'ed'))}catch(e){quiet('pd:dsAct',e)}   /* v3.50 usage */
  const d=b.dataset,pl=S.plays;
  if(d.s!=null){DS.sel=+d.s;dsPanel()}
  else if(d.t)setRoute(d.t);
@@ -315,8 +315,8 @@ function dsDown(e){
  curPlay().p.forEach((s,i)=>{const d=Math.hypot(DX(s.x)-q.x,sy(s.y)-8-q.y);if(d<bd){bd=d;bi=i}});
  if(bi<0)return;
  if(curPlay().run){DS.sel=bi;dsPanel();return}   /* v3.20: a run play's spots do not move */
- const s=curPlay().p[bi];DS.sel=bi;DS.drag={i:bi,ox:q.x-DX(s.x),oy:q.y-sy(s.y),moved:false};try{$('pdhint').classList.add('gone')}catch(x){}   /* v3.80: the hint fades after the first drag (it sat over WR 2 on a phone held sideways) */
- try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ const s=curPlay().p[bi];DS.sel=bi;DS.drag={i:bi,ox:q.x-DX(s.x),oy:q.y-sy(s.y),moved:false};try{$('pdhint').classList.add('gone')}catch(x){quiet('pd:dsDown',x)}   /* v3.80: the hint fades after the first drag (it sat over WR 2 on a phone held sideways) */
+ try{cv.setPointerCapture(e.pointerId)}catch(_){/*fine: pointer gone*/}
  dsPanel()}
 function dsMove(e){
  const d=DS.drag;if(!d)return;const q=pt(e),s=curPlay().p[d.i];

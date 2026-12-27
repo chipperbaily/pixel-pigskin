@@ -20,14 +20,14 @@ const SCR_OV={   /* overlay id -> close it; cover: opaque (the screen under it l
 function scrOvMake(id){let e=document.getElementById(id);if(e)return e;const o=SCR_OV[id]||{};e=document.createElement('div');e.id=id;e.className=o.cls||'screen ovp';if(o.bg)e.style.background=o.bg;if(o.tab)e.tabIndex=-1;
  (document.getElementById('app')||document.body).appendChild(e);return e}
 function scrOvShow(id){const e=scrOvMake(id);e.classList.add('on');e.scrollTop=0;scrSync();return e}
-function scrOvHide(id,clear){const e=document.getElementById(id);if(!e)return;e.classList.remove('on');try{if(e.contains(document.activeElement))document.activeElement.blur()}catch(x){}if(clear)e.innerHTML='';scrSync()}
+function scrOvHide(id,clear){const e=document.getElementById(id);if(!e)return;e.classList.remove('on');try{if(e.contains(document.activeElement))document.activeElement.blur()}catch(x){quiet('scrm:scrOvHide',x)}if(clear)e.innerHTML='';scrSync()}
 const SCR_NAV_CLOSE=['ttl','dcip','hp'];
 function scrOvOn(id){try{const e=document.getElementById(id);return !!e&&(id==='dcip'?CTL.win:e.classList.contains('on'))}catch(e){return false}}
 function scrOpenOv(){return Object.keys(SCR_OV).filter(scrOvOn)}
 function scrSync(){try{const ov=scrOpenOv(),cover=ov.some(k=>SCR_OV[k].cover),any=ov.length>0;
  for(const id of SCR_BASE){const e=document.getElementById(id);if(!e)continue;const on=e.classList.contains('on'),u=on&&cover,i=on&&any&&!cover;
-  if(e.hasAttribute('data-under')!==u)e.toggleAttribute('data-under',u);if(e.inert!==i)e.inert=i}}catch(e){}}
-{const s0=show;show=function(id){for(const k of SCR_NAV_CLOSE){if(scrOvOn(k)){try{SCR_OV[k].close()}catch(e){}}}try{if(typeof shgClose==='function')shgClose()}catch(e){}const r=s0.apply(this,arguments);scrSync();return r}}
+  if(e.hasAttribute('data-under')!==u)e.toggleAttribute('data-under',u);if(e.inert!==i)e.inert=i}}catch(e){quiet('scrm:scrSync',e)}}
+{const s0=show;show=function(id){for(const k of SCR_NAV_CLOSE){if(scrOvOn(k)){try{SCR_OV[k].close()}catch(e){quiet('scrm:show',e)}}}try{if(typeof shgClose==='function')shgClose()}catch(e){quiet('scrm:show',e)}const r=s0.apply(this,arguments);scrSync();return r}}
 {const t0=ttlShow;ttlShow=function(){const r=t0.apply(this,arguments);scrSync();return r}}
 {const t1=ttlHide;ttlHide=function(){const r=t1.apply(this,arguments);scrSync();return r}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{scrSync,scrOpenOv,SCR_BASE,SCR_OV})}catch(e){}})}catch(e){}   /* for tests (scr-journeys) */
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{scrSync,scrOpenOv,SCR_BASE,SCR_OV})}catch(e){quiet('scrm:start',e)}})}catch(e){quiet('scrm:start',e)}   /* for tests (scr-journeys) */

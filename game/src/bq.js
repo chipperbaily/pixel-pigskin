@@ -106,7 +106,7 @@ function bqFigs(){if(!FX)return;const R=FIG.R||1;FX.setTransform(R,0,0,R,0,0);co
   /* sideways: mostly across the field (with hysteresis) -> the side figure, facing the way he goes */
   const ax=Math.abs(e.vx||0),ay=Math.abs(e.vy||0);if(live&&e.fall==null){if(!e.bqS&&ay>2.2&&ay>ax*1.6)e.bqS=1;else if(e.bqS&&(ay<1.2||ax>ay*1.1))e.bqS=0}else e.bqS=0;
   FX.fillStyle='rgba(0,0,0,.28)';FX.beginPath();FX.ellipse(q.x,q.y,w*.38,Math.max(1,w*.12),0,0,7);FX.fill();
-  if(e.bqS&&!down){try{const sc=Math.max(.25,Math.round(h/21*8)/8),fb=figSide(uniOf(side),e.tone||0,'run',(fr%4)/4,(e.vy||0)>=0?1:-1,FIG.R||1,sc);FX.drawImage(fb.c,Math.round((q.x-fb.ax/(FIG.R||1))*(FIG.R||1))/(FIG.R||1),Math.round((q.y-fb.ay/(FIG.R||1))*(FIG.R||1))/(FIG.R||1),fb.c.width/(FIG.R||1),fb.c.height/(FIG.R||1));continue}catch(x){}}
+  if(e.bqS&&!down){try{const sc=Math.max(.25,Math.round(h/21*8)/8),fb=figSide(uniOf(side),e.tone||0,'run',(fr%4)/4,(e.vy||0)>=0?1:-1,FIG.R||1,sc);FX.drawImage(fb.c,Math.round((q.x-fb.ax/(FIG.R||1))*(FIG.R||1))/(FIG.R||1),Math.round((q.y-fb.ay/(FIG.R||1))*(FIG.R||1))/(FIG.R||1),fb.c.width/(FIG.R||1),fb.c.height/(FIG.R||1));continue}catch(x){quiet('bq:bqFigs',x)}}
   const b=bqFig(side,face,face==='b'||isO===0?e.num:'',e.tone,fr,crouch,h);const bw=b.width/(FIG.R||1),bh=b.height/(FIG.R||1);
   if(down){FX.save();FX.translate(q.x,q.y);FX.rotate((e.fdir||1)*1.3);FX.drawImage(b,-bw/2,-bh*.55,bw,bh*.55);FX.restore()}else FX.drawImage(b,Math.round((q.x-bw/2)*(FIG.R||1))/(FIG.R||1),Math.round((q.y-bh)*(FIG.R||1))/(FIG.R||1),bw,bh)}
  /* receiver markers: a small colored tag over each eligible receiver */
@@ -154,11 +154,11 @@ function bqMap(x,y){try{bqSetup();
  let best=null,bd=BQ_HIT;for(const e of[G.qb,...G.recs]){if(!e)continue;const q=bqP(e.x,bqLat(e.y),BQ_FH*.5);if(!q)continue;const d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;best=e}}
  if(best)return{x:sx(best.x),y:sy(best.y)-6};
  const g=bqInv(x,y);if(!g)return{x:-999,y:-999};return{x:sx(g.x),y:sy(clamp(bqY(g.l),-5,45))}}catch(e){return{x,y:y+FT-HR}}}
-try{addEventListener('pointerup',()=>{BQ.a0=null});addEventListener('pointercancel',()=>{BQ.a0=null})}catch(e){}
+try{addEventListener('pointerup',()=>{BQ.a0=null});addEventListener('pointercancel',()=>{BQ.a0=null})}catch(e){quiet('bq:start',e)}
 /* ---- the CAMERA row (EXHIBITION setup, and MENU > SETTINGS during an exhibition) ---- */
 /* v5.17 (#255): bqRow('rk') = the RANKED camera (data-rkq, pixelPigskin.rkcam); during a ranked game it is the only CAMERA row */
 function bqRow(k){const rk=k==='rk',on=bqPrefOf(rk?'rk':'qp'),at=rk?'data-rkq':'data-bq';
  return stRow(rk?'bqw rkqw':'bqw',rk&&!rkInGame()?'RANKED CAMERA':!rk&&n3SetOn()?'PIXEL: CAMERA':'CAMERA',[[0,'SIDE'],[1,'BEHIND QB']].map(([v,t])=>`<button class="btn xs ${(v===1)===on?'sel':'alt'}" ${at}="${v}" aria-pressed="${(v===1)===on}">${t}</button>`).join(''),
   rk?'Ranked games: your own snaps from the side or from behind the offense. A change shows at the next snap.':'Behind QB: your own snaps are shown from behind the offense (QUICK PLAY). Drag down from the QB to throw up the field; swipe left or right to steer a run.')}
-function bqSync(){try{for(const[at,k]of[['bq','qp'],['rkq','rk']])document.querySelectorAll('[data-'+at+']').forEach(b=>{const v=(b.dataset[at]==='1')===bqPrefOf(k);b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-bq]');if(b){bqSet(b.dataset.bq==='1');return}const r=e.target.closest&&e.target.closest('[data-rkq]');if(r)bqSet(r.dataset.rkq==='1','rk')}catch(x){}});
+function bqSync(){try{for(const[at,k]of[['bq','qp'],['rkq','rk']])document.querySelectorAll('[data-'+at+']').forEach(b=>{const v=(b.dataset[at]==='1')===bqPrefOf(k);b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){quiet('bq:bqSync',e)}}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-bq]');if(b){bqSet(b.dataset.bq==='1');return}const r=e.target.closest&&e.target.closest('[data-rkq]');if(r)bqSet(r.dataset.rkq==='1','rk')}catch(x){quiet('bq:on click',x)}});

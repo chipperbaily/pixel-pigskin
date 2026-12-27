@@ -47,9 +47,9 @@ function buildReport(text){
  add('SLOTS',()=>{const ix=rdIdx();return ix.length?ix.map(e=>{const v=lsGet(SLOT+e.id);let pl='';try{if(v){const d=JSON.parse(v);pl=Array.isArray(d.plays)?', PLAYS '+d.plays.length+' ('+JSON.stringify(d.plays).length+')':', NO PLAYS COPY'}}catch(x){pl=', UNREADABLE'}return (e.lk?'LINKED ':'')+String(e.fmt||'').replace(/[^A-Z0-9 ()-]/gi,'')+(e.dp==='full'?' FULL':'')+' S'+(e.season|0)+' W'+(e.w|0)+'-'+(e.l|0)+(e.t?'-'+(e.t|0):'')+': '+(v?v.length:0)+pl}).join('; '):'NONE'});   /* v2.76: which league each slot is (format, season, record) and its characters; v2.78: and the plays copy in it (count, characters) */
 add('SAVES NOT UP TO DATE',()=>{const a=saveAudit(true);return a.old+' OF '+a.n+' SAVES, '+a.extra+' EXTRA COPIES, '+a.orphan+' LEFT-OVER GAME SNAPSHOTS'+(a.bad?', '+a.bad+' UNREADABLE':'')+(SVU.last?'. LAST UPDATE: '+SVU.last:'')});
 add('PLAYBOOK',()=>{const l=pbList(),sl=PBK.slim;return l.length+' PLAYS, '+JSON.stringify(l).length+' CHARACTERS IN THE DEVICE KEY ('+(lsGet(PB_KEY)||'').length+'), NAMES TWICE '+(l.length-new Set(l.map(p=>p.name)).size)+', SAME ROUTES TWICE '+(l.length-new Set(l.map(pbSig)).size)+', LIMIT '+MAXP+(PBK.full?', MERGE STOPPED AT '+PB_HARD+' '+PBK.full+' TIMES':'')+(sl?'; CLEANED THIS SESSION: '+sl.before+' TO '+sl.after+' PLAYS ('+sl.beforeChars+' TO '+sl.afterChars+' CHARACTERS), '+sl.removed+' COPIES REMOVED, '+sl.added+' PLAYS ONLY A SAVE HAD KEPT, '+sl.slots+' SAVES REWRITTEN, '+sl.freed+' CHARACTERS FREED, '+sl.ms+' MS'+(sl.err?', ERROR '+sl.err:''):'')});   /* v2.78 */
-add('ACCOUNT PLAYBOOK',()=>{const lo=pbLost();let sg='NO';try{sg=acEmail()?'YES':'NO'}catch(e){}return'SIGNED IN '+sg+', LAST EDIT '+(PBK.t?new Date(PBK.t).toISOString().slice(0,19)+'Z':'NONE')+', LAST SYNCED '+(PBK.st?new Date(PBK.st).toISOString().slice(0,19)+'Z':'NEVER')+', TIED TO AN ACCOUNT '+(PBK.au?'YES':'NO')+', PHONE ID '+(PBK.by||'NONE')+', LAST RESULT '+(PBK.res||'NONE')+(PBK.ask?', QUESTION WAITING ('+PBK.ask.nL+' ON THE PHONE, '+PBK.ask.nA+' IN THE ACCOUNT)':'')+(lo?', ONE SAVED BOOK OF '+lo.n+' PLAYS ('+lo.why+')':'')});   /* v2.81 */
-add('KEYS',()=>{const a=[];let on=0,oc=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),n=k.length+(localStorage.getItem(k)||'').length;if(/^pixelPigskin\.(s|g)\./.test(k)||/^pixelPigskin\.(playbook|idx|cloud)$/.test(k))a.push([k.replace(/^(pixelPigskin\.[sg]\.)(.{0,4}).*?((\.bak|\.next)?)$/,'$1$2..$3'),n]);else{on+=n;oc++}}}catch(e){}a.sort((x,y)=>y[1]-x[1]);return a.slice(0,12).map(x=>x[0].replace(/^pixelPigskin\./,'')+' '+x[1]).join(', ')+', ALL OTHER KEYS ('+oc+') '+on});   /* v2.78: the keys that hold saves and the book, by size (the ids of leagues cut to 4 characters; no values); device preference keys are only counted together, never named */
-add('OPEN LEAGUE PARTS',()=>{if(!S||S.sbx)return'NONE OPEN';const sz=o=>{const a=[];for(const k of Object.keys(o||{})){try{a.push([k,JSON.stringify(o[k]).length])}catch(e){}}return a.sort((x,y)=>y[1]-x[1]).slice(0,5).map(([k,n])=>k+' '+n).join(', ')};return sz(S)+(S.std?' | INSIDE STD: '+sz(S.std):'')});   /* v2.76: the biggest parts of the open league, in characters (names of fields only), so a slot that is far bigger than it should be shows what fills it */
+add('ACCOUNT PLAYBOOK',()=>{const lo=pbLost();let sg='NO';try{sg=acEmail()?'YES':'NO'}catch(e){quiet('rp:buildReport',e)}return'SIGNED IN '+sg+', LAST EDIT '+(PBK.t?new Date(PBK.t).toISOString().slice(0,19)+'Z':'NONE')+', LAST SYNCED '+(PBK.st?new Date(PBK.st).toISOString().slice(0,19)+'Z':'NEVER')+', TIED TO AN ACCOUNT '+(PBK.au?'YES':'NO')+', PHONE ID '+(PBK.by||'NONE')+', LAST RESULT '+(PBK.res||'NONE')+(PBK.ask?', QUESTION WAITING ('+PBK.ask.nL+' ON THE PHONE, '+PBK.ask.nA+' IN THE ACCOUNT)':'')+(lo?', ONE SAVED BOOK OF '+lo.n+' PLAYS ('+lo.why+')':'')});   /* v2.81 */
+add('KEYS',()=>{const a=[];let on=0,oc=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),n=k.length+(localStorage.getItem(k)||'').length;if(/^pixelPigskin\.(s|g)\./.test(k)||/^pixelPigskin\.(playbook|idx|cloud)$/.test(k))a.push([k.replace(/^(pixelPigskin\.[sg]\.)(.{0,4}).*?((\.bak|\.next)?)$/,'$1$2..$3'),n]);else{on+=n;oc++}}}catch(e){quiet('rp:buildReport',e)}a.sort((x,y)=>y[1]-x[1]);return a.slice(0,12).map(x=>x[0].replace(/^pixelPigskin\./,'')+' '+x[1]).join(', ')+', ALL OTHER KEYS ('+oc+') '+on});   /* v2.78: the keys that hold saves and the book, by size (the ids of leagues cut to 4 characters; no values); device preference keys are only counted together, never named */
+add('OPEN LEAGUE PARTS',()=>{if(!S||S.sbx)return'NONE OPEN';const sz=o=>{const a=[];for(const k of Object.keys(o||{})){try{a.push([k,JSON.stringify(o[k]).length])}catch(e){quiet('rp:sz',e)}}return a.sort((x,y)=>y[1]-x[1]).slice(0,5).map(([k,n])=>k+' '+n).join(', ')};return sz(S)+(S.std?' | INSIDE STD: '+sz(S.std):'')});   /* v2.76: the biggest parts of the open league, in characters (names of fields only), so a slot that is far bigger than it should be shows what fills it */
  add('CLOUD COPY',cgReportLine); /* v1.78: only whether a copy exists and when it was last uploaded; never a code */
  add('STATS UPLOAD',sqReportLine); /* v2.16: counts only (n of m sent), never a key or id */
  add('SCREEN NOW',rpScreen);
@@ -85,22 +85,22 @@ function rpPanel(){let e=$('rp');
    <div class="rpc"><div class="sm">${sc(`THE REPORT`)}</div><textarea id="rpout" readonly rows="22"></textarea></div>
   </div>`}
  return e}
-function rpRebuild(){try{const i=$('rpin'),o=$('rpout');if(!i||!o)return;o.value=buildReport(i.value);const n=$('rpn');if(n)n.textContent=i.value.length+' / 300'}catch(e){}}
-function rpOpen(){try{usgScr('report')}catch(e){}try{const e=rpPanel();try{if($('app').lastElementChild!==e)$('app').appendChild(e)}catch(x){} /* v2.96: always on top of any panel that was opened after it (the in-game SETTINGS panel) */
- rpFb(false);$('rpm').textContent='';rpRebuild();scrOvShow('rp')}catch(x){}}
-function rpClose(){try{scrOvHide('rp')}catch(x){}}
+function rpRebuild(){try{const i=$('rpin'),o=$('rpout');if(!i||!o)return;o.value=buildReport(i.value);const n=$('rpn');if(n)n.textContent=i.value.length+' / 300'}catch(e){quiet('rp:rpRebuild',e)}}
+function rpOpen(){try{usgScr('report')}catch(e){quiet('rp:rpOpen',e)}try{const e=rpPanel();try{if($('app').lastElementChild!==e)$('app').appendChild(e)}catch(x){quiet('rp:rpOpen',x)} /* v2.96: always on top of any panel that was opened after it (the in-game SETTINGS panel) */
+ rpFb(false);$('rpm').textContent='';rpRebuild();scrOvShow('rp')}catch(x){quiet('rp:rpOpen',x)}}
+function rpClose(){try{scrOvHide('rp')}catch(x){quiet('rp:rpClose',x)}}
 const rpSay=t=>{const m=$('rpm');if(m)m.textContent=sc(t)};
 /* v3.60 (leftover buttons): only SEND; COPY / SHARE appear only after sending failed */
-function rpFb(on){try{document.querySelectorAll('#rp .rpfb').forEach(b=>{b.hidden=!on||(b.id==='rpsh'&&!navigator.share)})}catch(e){}}
+function rpFb(on){try{document.querySelectorAll('#rp .rpfb').forEach(b=>{b.hidden=!on||(b.id==='rpsh'&&!navigator.share)})}catch(e){quiet('rp:rpFb',e)}}
 const rpFail=t=>{rpSay(t);rpFb(true)};
 async function rpCopy(){
  try{rpRebuild();const o=$('rpout'),t=o.value,b=document.querySelector('#rp [data-rp=copy]');
   const ok=()=>{rpSay('COPIED');if(b){b.textContent='COPIED';setTimeout(()=>{b.textContent='COPY REPORT'},2000)}};
-  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);ok();return}}catch(e){}
-  o.focus();o.select();try{o.setSelectionRange(0,t.length)}catch(e){}
-  let done=false;try{done=document.execCommand&&document.execCommand('copy')}catch(e){}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);ok();return}}catch(e){quiet('rp:rpCopy',e)}
+  o.focus();o.select();try{o.setSelectionRange(0,t.length)}catch(e){quiet('rp:rpCopy',e)}
+  let done=false;try{done=document.execCommand&&document.execCommand('copy')}catch(e){quiet('rp:rpCopy',e)}
   if(done)ok();else rpSay('Copy was blocked. The report is selected: press and hold, then copy.')
- }catch(e){}}
+ }catch(e){quiet('rp:rpCopy',e)}}
 async function rpShare(){try{rpRebuild();await navigator.share({title:'Pixel Pigskin problem report',text:$('rpout').value});rpSay('SHARED')}catch(e){if(!e||e.name!=='AbortError')rpSay('Sharing failed. Use COPY REPORT.')}}
 /* v2.95: SEND TO ADMIN (was SEND TO ME, which saved the report under users/{uid}/reports/). One tap writes the report text to the top-level collection adminReports/{id} = {txt, t, v, by, from} (create only; the rules are in firestore.rules.admin-reports-candidate,
    which only the admin may read). from = the signed-in Google e-mail (verified), so the admin knows who sent it. The text is the same one COPY REPORT copies (no team, league or player names, no saves, no uid or e-mail inside it). The same words are not sent twice. A phone that is not signed in with Google, offline, or refused by the rules says so and leaves COPY REPORT. */
@@ -116,9 +116,9 @@ async function rpSend(){
   if(!c.google||!c.email){rpFail("Couldn't send: send needs a Google sign-in (SETTINGS, device). Copy it and send it to the owner yourself.");return}
   {const p='adminReports/'+rpDocId();await ttlSet(d=>c.ad.set(p,d),{txt,t:Date.now(),v:chV(),by:pbBy(),from:String(c.email).slice(0,120)},TTL_DAYS.rep)}   /* v4.10: expires in 90 days (da.js) */
   RP.sentIn=inp;repReset();rpSay('Sent to the admin.');b.textContent='SENT';setTimeout(()=>{b.textContent='SEND'},2500)
- }catch(e){let k='';try{k=lnKind(e)}catch(x){}
+ }catch(e){let k='';try{k=lnKind(e)}catch(x){quiet('rp:rpSend',x)}
   rpFail("Couldn't send. Copy it and send it to the owner yourself.")}
  finally{RP.busy=false;if(b)b.disabled=false}}
-document.addEventListener('input',e=>{try{if(e.target&&e.target.id==='rpin'&&RP.sentIn!==undefined&&RP.sentIn!==e.target.value)RP.sentIn=undefined}catch(x){}});
+document.addEventListener('input',e=>{try{if(e.target&&e.target.id==='rpin'&&RP.sentIn!==undefined&&RP.sentIn!==e.target.value)RP.sentIn=undefined}catch(x){quiet('rp:on input',x)}});
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rp]');if(!b)return;const a=b.dataset.rp;
- if(a==='open')rpOpen();else if(a==='close')rpClose();else if(a==='copy')rpCopy();else if(a==='share')rpShare();else if(a==='send')rpSend()}catch(x){}});
+ if(a==='open')rpOpen();else if(a==='close')rpClose();else if(a==='copy')rpCopy();else if(a==='share')rpShare();else if(a==='send')rpSend()}catch(x){quiet('rp:on click',x)}});

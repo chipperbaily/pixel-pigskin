@@ -7,8 +7,8 @@ const CN={min:25,minHalf:12,gap:2,cap:220};
 /* the main defense feature of a scheme (the first that applies): a blitz, prevent, two-high, man, else zone */
 function cnFeat(d){try{if(!d)return null;const{R,M}=defRMZ(d);return tnDefTypes(d.fam||DC_FAM[d.id],d.hi|0,R,M)[0]}catch(e){return null}}
 /* memAdd (df.js, my offense snap) and dfoTn (dfo.js, my defense call) start an entry; endPlay (p3.js) finishes it */
-function cnSnapO(type,sits,pn){try{if(!G||OL.on)return;G.cnP={s:'o',t:type,sits,los:G.los,pn:pn||''}}catch(e){}}
-function cnSnapD(feat,their,sits){try{if(!G)return;G.cnP={s:'d',t:feat,f:their,sits,los:G.los}}catch(e){}}
+function cnSnapO(type,sits,pn){try{if(!G||OL.on)return;G.cnP={s:'o',t:type,sits,los:G.los,pn:pn||''}}catch(e){quiet('cn:cnSnapO',e)}}
+function cnSnapD(feat,their,sits){try{if(!G)return;G.cnP={s:'d',t:feat,f:their,sits,los:G.los}}catch(e){quiet('cn:cnSnapD',e)}}
 function cnEnd(kind,x){try{const p=G&&G.cnP;if(!p)return;G.cnP=null;
  if(p.s==='o'){const d=G.def;p.f=cnFeat(d);if(d)p.d=d.card||d.id;if(G.tnPP&&G.tnPP===p.pn)p.pr=1;
   if(G.chk==='L'&&G.chLB&&G.play){p.ch='L';const yd=kind==='td'?100-p.los:(+x||p.los)-p.los,pa=!!G.play.fz,pk=kind==='int'||kind==='pick6';   /* v4.03: LBs crowded the line on this snap */
@@ -19,7 +19,7 @@ function cnEnd(kind,x){try{const p=G&&G.cnP;if(!p)return;G.cnP=null;
   if(d&&typeof defRMZ==='function'){const r=defRMZ(d);p.sc=[d.fam||DC_FAM[d.id],d.hi|0,r.R,r.M]}}
  const to=kind==='int'||kind==='pick6'||kind==='fumble',td=kind==='td';
  p.y=td?Math.max(0,Math.round(100-p.los)):to||kind==='incomplete'?0:Math.round((+x||p.los)-p.los);p.k=td?'td':to?'to':kind==='sack'?'sack':kind==='incomplete'?'inc':'';
- if(!p.f)return;const L=G.cnL||(G.cnL=[]);if(L.length<CN.cap)L.push(p)}catch(e){}}
+ if(!p.f)return;const L=G.cnL||(G.cnL=[]);if(L.length<CN.cap)L.push(p)}catch(e){quiet('cn:cnEnd',e)}}
 const cnAvg=a=>a.length?a.reduce((s,e)=>s+e.y,0)/a.length:0;
 const cnTd=a=>a.filter(e=>e.k==='td').length,cnTo=a=>a.filter(e=>e.k==='to').length;
 const cnF1=v=>(Math.round(v*10)/10).toFixed(1);
@@ -89,7 +89,7 @@ function cnPlayRead(L){try{const c={};for(const e of L)if(e.pr)c[e.pn]=(c[e.pn]|
  return{k:'read',key:'P:'+P,text:`They sat on your ${P} with ${dn}.`+(alt.length?` ${alt.join(' or ')} ${alt.length>1?'beat':'beats'} ${dn}.`:''),try:alt.length?`${alt.join(' OR ')} ${alt.length>1?'BEAT':'BEATS'} ${dn}`:null}}catch(e){return null}}
 const cnDefName=id=>{try{const d=DEFD.find(x=>x.id===id);return d?String(d.name).toUpperCase():String(id).toUpperCase()}catch(e){return String(id)}};
 /* up to 2 plays in my book (not P) whose PLAY_HURTS has the defense */
-function cnBeats(id,P){const o=[];try{const book=(S&&Array.isArray(S.plays)?S.plays:null)||pbList()||[];for(const p of book){const n=p&&p.name;if(!n||n===P||o.includes(n)||p.qp)continue;   /* v5.05 (#223): the TRY line never names a rollout / bootleg */const h=PLAY_HURTS[n];if(h&&(h.includes(id)||(!dfxAdv()&&h.some(q=>dfBasicId(q)===id))))o.push(n);if(o.length>=2)break}}catch(e){}return o}
+function cnBeats(id,P){const o=[];try{const book=(S&&Array.isArray(S.plays)?S.plays:null)||pbList()||[];for(const p of book){const n=p&&p.name;if(!n||n===P||o.includes(n)||p.qp)continue;   /* v5.05 (#223): the TRY line never names a rollout / bootleg */const h=PLAY_HURTS[n];if(h&&(h.includes(id)||(!dfxAdv()&&h.some(q=>dfBasicId(q)===id))))o.push(n);if(o.length>=2)break}}catch(e){quiet('cn:cnBeats',e)}return o}
 /* the halftime TRY: line, from the best finding with advice so far (or null) */
 function cnTryLine(g){const n=coachNote(g,null,true);if(!n)return null;const x=n.f.find(q=>q.try);return x?'TRY: '+x.try+'.':null}
 /* the AI's coach part, checked: under 300 characters and naming the finding's call type or family; else null (the template note stays) */

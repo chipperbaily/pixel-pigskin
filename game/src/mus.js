@@ -1,3 +1,6 @@
+/* own names hidden (#556): 40 names stay in this file, 15 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
+let musicOn,MU,musFanGain,musSecEnd,MP,musWant,musStop,musFam,musSwap,musTick,musHype,musFan,musRow,musSync,musSet;
+{musSecEnd=musSecEnd$;musWant=musWant$;musStop=musStop$;musSwap=musSwap$;musTick=musTick$;musHype=musHype$;musFan=musFan$;musRow=musRow$;musSync=musSync$;musSet=musSet$;
 /* ---------- v4.20 MENU MUSIC (bulletin #68, prompt claude/pixel-pigskin-prompt-music.md; tunes ported from claude/pixel-pigskin-music-sketch.html). src/mus.js.
    All Web Audio, no music files, original tunes. Sound only: no grn() or Math.random (the reverb noise comes from sndRnd), nothing saved but the MUSIC row.
    STYLES: A BROADCAST (title; 16 bars = the sketch's 8 + an answer that lifts to the end), the MENU LOOP = M1 WARM GROOVE (16) then M2 BRASS GROOVE (16), alternating,
@@ -8,8 +11,8 @@
    SCHEDULER: one bar at a time, MU_AHEAD s ahead (no whole loop of nodes at once). Each section has its own gain (dry + reverb send), so a fade also fades its tail.
    ---------- */
 const MUSIC_VOL=.3,MENU_SOFT=.7,HYPE_VOL=.9,MU_FADE=1,MU_AHEAD=1.2,MU_TICK=200,MU_K='pixelPigskin.music';
-const musicOn=()=>volGet('music')>0;   /* v4.21: the MUSIC slider (snd.js volGet); 0 = off */
-const MU={went:0,pend:null,bus:null,rev:null,nb:null,sec:null,cur:null,P:null,bar:0,t:0,next:'M1',hype:0,hyKey:'',fan:null,last:''};
+musicOn=()=>volGet('music')>0;   /* v4.21: the MUSIC slider (snd.js volGet); 0 = off */
+MU={went:0,pend:null,bus:null,rev:null,nb:null,sec:null,cur:null,P:null,bar:0,t:0,next:'M1',hype:0,hyKey:'',fan:null,last:''};
 const mf=m=>440*Math.pow(2,(m-69)/12);
 const MN=s=>{const t={C:0,D:2,E:4,F:5,G:7,A:9,B:11},m=s.match(/^([A-G])(b|#)?(\d)$/);return 12*(+m[3]+1)+t[m[1]]+(m[2]==='b'?-1:m[2]==='#'?1:0)};
 function musBus(){const a=sndAC();if(!a)return null;const o=sndOut();if(!o)return null;
@@ -19,13 +22,13 @@ function musBus(){const a=sndAC();if(!a)return null;const o=sndOut();if(!o)retur
   const n=a.sampleRate,nb=a.createBuffer(1,n,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=sndRnd()*2-1;MU.nb=nb}
  return MU.bus}
 /* v5.84 (#514): a fanfare is as loud as it was with MUSIC at its old default (18), scaled by EFFECTS */
-const musFanGain=()=>18/VOL_MUSIC0*volGet('fx')/100;
+musFanGain=()=>18/VOL_MUSIC0*volGet('fx')/100;
 /* a section: dry gain + reverb send, faded together */
 function musSec(vol,fadeIn,fan){const a=AC,b0=musBus();if(!b0)return null;const b=fan?MU.fb:b0;const g=a.createGain(),r=a.createGain(),t=a.currentTime;
  g.gain.setValueAtTime(fadeIn?.0001:vol,t);if(fadeIn)g.gain.linearRampToValueAtTime(vol,t+fadeIn);r.gain.value=1;g.connect(b);r.connect(g);if(MU.rev){const rs=a.createGain();rs.gain.value=1;r.disconnect();r.connect(rs);rs.connect(fan?MU.frev:MU.rev);r._rs=rs}
  return{g,r,vol}}
-function musSecEnd(s,fade){if(!s)return;try{const t=AC.currentTime;s.g.gain.cancelScheduledValues(t);s.g.gain.setValueAtTime(s.g.gain.value,t);s.g.gain.linearRampToValueAtTime(.0001,t+fade);
- if(s.r._rs){s.r._rs.gain.setValueAtTime(1,t);s.r._rs.gain.linearRampToValueAtTime(.0001,t+fade)}setTimeout(()=>{try{s.g.disconnect();s.r.disconnect();s.r._rs&&s.r._rs.disconnect()}catch(e){}},(fade+3)*1000)}catch(e){}}
+function musSecEnd$(s,fade){if(!s)return;try{const t=AC.currentTime;s.g.gain.cancelScheduledValues(t);s.g.gain.setValueAtTime(s.g.gain.value,t);s.g.gain.linearRampToValueAtTime(.0001,t+fade);
+ if(s.r._rs){s.r._rs.gain.setValueAtTime(1,t);s.r._rs.gain.linearRampToValueAtTime(.0001,t+fade)}setTimeout(()=>{try{s.g.disconnect();s.r.disconnect();s.r._rs&&s.r._rs.disconnect()}catch(e){/*fine: sound*/}},(fade+3)*1000)}catch(e){quiet('mus:musSecEnd$',e)}}
 /* the instruments (from the sketch), into section S */
 let MS=null;
 function mo(node,rev){node.connect(MS.g);if(rev){const r=AC.createGain();r.gain.value=rev;node.connect(r);r.connect(MS.r)}}
@@ -96,15 +99,15 @@ function bBar(t,b,bt){const i=b%4;B_BS[i].forEach((m,j)=>mbass(t+j*bt/2,m,bt/2*.
  const ch=B_CH[i];if(i===0||i===2){chord(t,ch,bt*.7,.05,.6,3000);chord(t,ch.map(x=>x+12),bt*.7,.025,.6,3500)}chord(t+3.5*bt,ch,bt*.4,.045,.5,3000);
  if(b===3||b===7){MD.s(t+3*bt,.8);MD.s(t+3.25*bt,.9);MD.s(t+3.5*bt,1);MD.s(t+3.75*bt,1.1)}if(b===0)MD.c(t,.8)}
 /* the pieces: bars, bpm, the bar function and the melody events with their voice */
-const MP={
+MP={
  A:{bars:16,bt:60/116,bar:aBar,ev:mev(A_M1,0).concat(mev(A_M2,32)),mel:aMel,vol:1},
  M1:{bars:16,bt:60/96,bar:m1Bar,ev:mev(M1_M,0).map(e=>e.concat(0)).concat(mev(M1_M,32).map(e=>e.concat(1))),mel:(x,m,d,p)=>{if(p){ep(x,m,d,.07)}else{brass(x,m,d,.05,.6,1500);ep(x,m+12,d,.025)}},vol:MENU_SOFT},
  M2:{bars:16,bt:60/102,bar:m2Bar,ev:mev(M2_M,0).map(e=>e.concat(0)).concat(mev(M2_M2,32).map(e=>e.concat(1))),mel:(x,m,d,p)=>{brass(x,m,d,.06,.6,2400);if(p){ep(x,m+12,d,.03);brass(x,m-12,d,.02,.4,1400)}else{brass(x,m-5,d,.035,.5,1800);brass(x,m-12,d,.025,.4,1400)}},vol:MENU_SOFT},
  B:{bars:8,bt:60/100,bar:bBar,ev:[],mel:null,vol:HYPE_VOL}};
-function musBarGo(P,t,b){const bt=P.bt;try{P.bar(t,b,bt);if(P.mel)for(const e of P.ev)if(e[0]>=b*4&&e[0]<b*4+4)P.mel(t+(e[0]-b*4)*bt,e[1],e[2]*bt*.95,e[3])}catch(e){}}
+function musBarGo(P,t,b){const bt=P.bt;try{P.bar(t,b,bt);if(P.mel)for(const e of P.ev)if(e[0]>=b*4&&e[0]<b*4+4)P.mel(t+(e[0]-b*4)*bt,e[1],e[2]*bt*.95,e[3])}catch(e){quiet('mus:musBarGo',e)}}
 /* ---- where it plays ---- */
 const musTtl=()=>{try{const e=document.getElementById('ttl');return !!(e&&e.classList.contains('on'))}catch(e){return false}};
-function musWant(){try{if(muted||!musicOn()||document.hidden)return null;if(musTtl())return MU.went?'A':null;   /* v4.25: HOME is quiet until you first go into the menus */
+function musWant$(){try{if(muted||!musicOn()||document.hidden)return null;if(musTtl())return MU.went?'A':null;   /* v4.25: HOME is quiet until you first go into the menus */
  if(typeof RPL!=='undefined'&&RPL.el&&RPL.el.classList.contains('on'))return null;   /* v4.37 fix: only while the replay is open */if(MU.show)return'B';   /* v4.22: the pregame run-out (amb.js) */
  if(typeof GMD!=='undefined'&&GMD)return null;const s=UI.scr||'';if(!s||s==='post')return null;
  MU.went=1;if(MU.hype)return'B';if(s==='half'&&G&&G.mode!=='over')return null;
@@ -112,13 +115,13 @@ function musWant(){try{if(muted||!musicOn()||document.hidden)return null;if(musT
  return'MENU'}catch(e){return null}}
 /* start a piece in a fresh section (crossfade from the old one) */
 function musStart(name,t0){const a=AC;if(!a||!musBus())return;musSecEnd(MU.sec,.8);const P=MP[name];MU.sec=musSec(MUSIC_VOL*P.vol,.5);MS=MU.sec;MU.cur=name;MU.P=P;MU.bar=0;MU.t=t0||a.currentTime+.08;MU.last=name;if(name==='M1'||name==='M2')MU.next=name==='M1'?'M2':'M1'}
-function musStop(fade){MU.pend=null;if(!MU.sec)return;musSecEnd(MU.sec,fade==null?MU_FADE:fade);MU.sec=null;MU.cur=null;MU.P=null;MU.hype=0}
+function musStop$(fade){MU.pend=null;if(!MU.sec)return;musSecEnd(MU.sec,fade==null?MU_FADE:fade);MU.sec=null;MU.cur=null;MU.P=null;MU.hype=0}
 /* v4.25: HOME (A) <-> the menus (M1/M2) never cut: the piece playing finishes, then the next starts on its downbeat (MU.pend) */
-const musFam=x=>x==='M1'||x==='M2'?'MENU':x;
-function musSwap(name,t0){const a=AC;if(!a||!musBus())return;const old=MU.sec;
- if(old){try{const v=old.vol;old.g.gain.cancelScheduledValues(a.currentTime);old.g.gain.setValueAtTime(v,Math.max(a.currentTime,t0));old.g.gain.linearRampToValueAtTime(.0001,Math.max(a.currentTime,t0)+2.5);setTimeout(()=>{try{old.g.disconnect();old.r.disconnect();old.r._rs&&old.r._rs.disconnect()}catch(e){}},(Math.max(0,t0-a.currentTime)+5)*1000)}catch(e){}}
+musFam=x=>x==='M1'||x==='M2'?'MENU':x;
+function musSwap$(name,t0){const a=AC;if(!a||!musBus())return;const old=MU.sec;
+ if(old){try{const v=old.vol;old.g.gain.cancelScheduledValues(a.currentTime);old.g.gain.setValueAtTime(v,Math.max(a.currentTime,t0));old.g.gain.linearRampToValueAtTime(.0001,Math.max(a.currentTime,t0)+2.5);setTimeout(()=>{try{old.g.disconnect();old.r.disconnect();old.r._rs&&old.r._rs.disconnect()}catch(e){/*fine: sound*/}},(Math.max(0,t0-a.currentTime)+5)*1000)}catch(e){quiet('mus:musSwap$',e)}}
  const P=MP[name];MU.sec=musSec(MUSIC_VOL*P.vol,0);MS=MU.sec;MU.cur=name;MU.P=P;MU.bar=0;MU.t=t0;MU.last=name;MU.pend=null;if(name==='M1'||name==='M2')MU.next=name==='M1'?'M2':'M1'}
-function musTick(){try{if(!AC||AC.state!=='running'){return}const w=musWant();
+function musTick$(){try{if(!AC||AC.state!=='running'){return}const w=musWant();
  if(!w){MU.pend=null;if(MU.cur)musStop();return}
  const cf=musFam(MU.cur);
  if(MU.cur&&(w==='A'||w==='MENU')&&(cf==='A'||cf==='MENU')&&w!==cf){MU.pend=w}   /* wait for the piece to end */
@@ -132,20 +135,21 @@ function musTick(){try{if(!AC||AC.state!=='running'){return}const w=musWant();
    if(MU.pend&&(c==='A'||c==='M1'||c==='M2')){const p=MU.pend;musSwap(p==='A'?'A':(MU.next==='M2'?'M2':'M1'),MU.t);continue}
    if(c==='A'){MU.bar=0}
    else if(c==='M1'||c==='M2'){const nx=c==='M1'?'M2':'M1';MU.P=MP[nx];MU.cur=nx;MU.bar=0;MU.last=nx;MU.next=nx==='M1'?'M2':'M1'}   /* M1, then M2, then M1: same section, no restart */
-   else if(c==='B'){MU.hype=0;const t=MU.t;MU.P=null;MU.cur=null;const w2=musWant();if(w2==='MENU')musStart('M1',t);else musStop(1.5)}}}}catch(e){}}
+   else if(c==='B'){MU.hype=0;const t=MU.t;MU.P=null;MU.cur=null;const w2=musWant();if(w2==='MENU')musStart('M1',t);else musStop(1.5)}}}}catch(e){quiet('mus:musTick$',e)}}
 setInterval(musTick,MU_TICK);
-document.addEventListener('visibilitychange',()=>{try{if(document.hidden)musStop(.2)}catch(e){}});
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden)musStop(.2)}catch(e){quiet('mus:on visibilitychange',e)}});
 /* halftime: B once (scr.js showHalfShow) */
-function musHype(){try{if(!musicOn()||muted)return;MU.hype=1}catch(e){}}
+function musHype$(){try{if(!musicOn()||muted)return;MU.hype=1}catch(e){quiet('mus:musHype$',e)}}
 /* ---- fanfares: 'win' (about 4-5 s), 'champ' (about 8 s). False when SOUND or EFFECTS is off. The touchdown has its own sound: snd.js sndTd (v5.88). ---- */
-function musFan(k){try{if(muted||!volGet('fx'))return false;const a=sndAC();if(!a||!musBus())return false;if(a.state==='suspended'&&a.resume)a.resume();
+function musFan$(k){try{if(muted||!volGet('fx'))return false;const a=sndAC();if(!a||!musBus())return false;if(a.state==='suspended'&&a.resume)a.resume();
  if(MU.fan)musSecEnd(MU.fan,.2);const sec=musSec(MUSIC_VOL*1.2,0,1);MU.fan=sec;const keep=MS;MS=sec;const bt=60/116;let t=a.currentTime+.05;
  {const bars=k==='champ'?[12,13,14,15]:[14,15],ev=MP.A.ev;bars.forEach((b,j)=>{const t0=t+j*4*bt;aBar(t0,b,bt);for(const e of ev)if(e[0]>=b*4&&e[0]<b*4+4)aMel(t0+(e[0]-b*4)*bt,e[1],e[2]*bt*.95)});
   const tE=t+bars.length*4*bt,C=[MN('C5'),MN('E5'),MN('G5'),MN('C6')];chord(tE,C,4*bt,.045,.7,3400);brass(tE,MN('C3'),4*bt,.08,.3,900);MD.c(tE,1);MD.timp(tE,MN('C3'),1.2);
   if(k==='champ'){chord(tE,C.map(x=>x+12),4*bt,.02,.7,3800);for(let i=0;i<12;i++)MD.s(tE+i*bt/4,.3+i*.05,.4);MD.c(tE+4*bt-.02,.8)}}
- MS=keep;MU.last='fan:'+k;try{sndDuck(k==='win'?6.5:10.5)}catch(e){}return true}   /* v4.21: the crowd bed and the loop dip under it */catch(e){return false}}
+ MS=keep;MU.last='fan:'+k;try{sndDuck(k==='win'?6.5:10.5)}catch(e){quiet('mus:musFan$',e)}return true}   /* v4.21: the crowd bed and the loop dip under it */catch(e){return false}}
 /* SETTINGS > MUSIC: a slider since v4.21 (snd.js volRow; 0 = off), hidden while SOUND is OFF */
-function musRow(){return volRow('music','mzw','MUSIC','MENU music and a title theme. Off until you turn it up. The fanfare when you score or win goes with EFFECTS.')}
-function musSync(){crowdSync()}
-function musSet(on){volSet('music',on?(volGet('music')||VOL_ON.music):0);if(on){try{sndWake();musTick()}catch(e){}}}
-document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('[data-snd]')&&muted)musStop(.15)}catch(x){}});
+function musRow$(){return volRow('music','mzw','MUSIC','MENU music and a title theme. Off until you turn it up. The fanfare when you score or win goes with EFFECTS.')}
+function musSync$(){crowdSync()}
+function musSet$(on){volSet('music',on?(volGet('music')||VOL_ON.music):0);if(on){try{sndWake();musTick()}catch(e){quiet('mus:musSet$',e)}}}
+document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('[data-snd]')&&muted)musStop(.15)}catch(x){quiet('mus:on click',x)}});
+}

@@ -1,5 +1,5 @@
 /* v5.11 (#231 2, safety net): no input outlives its play. At every snap the steering and aim left from before (ctrl.dir from a scramble's move finger or a key with no keyup, ctrl.sv / ptr, an aim, a kick aim) are cleared; at every play's end the finger-down flag too. A finger that snaps a play keeps ctrl.down (it is really down); a held arrow key starts again on its next keydown. */
-function ctrlClear(all){try{ctrl.dir=0;ctrl.sv=0;ctrl.ptr=false;ctrl.aim=null;ctrl.kaim=null;if(all)ctrl.down=false}catch(e){}}
+function ctrlClear(all){try{ctrl.dir=0;ctrl.sv=0;ctrl.ptr=false;ctrl.aim=null;ctrl.kaim=null;if(all)ctrl.down=false}catch(e){quiet('ctl:ctrlClear',e)}}
 {const s0=snap;snap=function(){if(G&&G.mode==='presnap')ctrlClear(false);return s0.apply(this,arguments)}}
 {const e0=endPlay;endPlay=function(){const p=G&&G.play,was=p&&p.phase!=='done';const r=e0.apply(this,arguments);if(was)ctrlClear(true);return r}}
 /* ---------- v4.84 (#196): ONE SWITCH FOR THE GAME CONTROLS ----------
@@ -29,21 +29,21 @@ const CTL={want:{},win:false,last:''};
 function ctlWant(id,on){CTL.want[id]=!!on}
 /* v5.85: the TRAINING ROOM's quiz has none of a play's buttons (#523), and a STADIUM pass has no BULLET / SOFT button: a tap is a bullet, a hold a lob (#551) */
 const CTL_QZ=new Set(['bPlay','bChk','bRun','trnk','hstrip','bMot']);
-const ctlNo=id=>{try{return CTL_QZ.has(id)&&QPX.quizOn()||id==='bPlay'&&document.getElementById('app').classList.contains('n3ps')}catch(e){return false}};
+const ctlNo=id=>{try{return CTL_QZ.has(id)&&QPX.quizOn()||id==='bPlay'&&(document.getElementById('app').classList.contains('n3ps')||n3Game()&&document.getElementById('bPlay').dataset.m==='bullet')}catch(e){return false}};   /* v5.90 (#569 3): nor in the moment between the catch and JUKE */
 const ctlWants=id=>CTL.want[id]!==false&&!ctlNo(id);
 const ctlOnOf=id=>{try{const e=document.getElementById(id);return !!e&&e.classList.contains('on')}catch(e){return false}};   /* an overlay's own open state */
 function ctlOverlays(){const o=[];
  try{if(typeof GMD==='undefined'||!GMD)o.push('out')}catch(e){o.push('out')}
- try{if(GPL.on||(typeof PC!=='undefined'&&PC.on)||UI.scr==='dcs'||UI.scr==='pcs'||CTL.win)o.push('sheet')}catch(e){}
- try{if(GPZ.on)o.push(GPZ.v==='set'?'pauseSet':'pause')}catch(e){}
- try{if(HP.on)o.push('help')}catch(e){}
- try{if(RPL.el&&RPL.el.classList.contains('on'))o.push('rpl')}catch(e){}
+ try{if(GPL.on||(typeof PC!=='undefined'&&PC.on)||UI.scr==='dcs'||UI.scr==='pcs'||CTL.win)o.push('sheet')}catch(e){quiet('ctl:ctlOverlays',e)}
+ try{if(GPZ.on)o.push(GPZ.v==='set'?'pauseSet':'pause')}catch(e){quiet('ctl:ctlOverlays',e)}
+ try{if(HP.on)o.push('help')}catch(e){quiet('ctl:ctlOverlays',e)}
+ try{if(RPL.el&&RPL.el.classList.contains('on'))o.push('rpl')}catch(e){quiet('ctl:ctlOverlays',e)}
  if(ctlOnOf('hlov'))o.push('hl');
  return o}
 function ctlState(){const ov=ctlOverlays(),on={};for(const id of CTL_IDS)on[id]=ctlWants(id)&&ov.every(k=>CTL_SET[k].has(id));return{ov,on}}
 const CTL_KEEP=new Set(['bMenu']);   /* MENU keeps its place in the scoreboard while a play runs (hidden, not removed); an overlay still removes it */
 function ctlApply(){try{const{ov,on}=ctlState();for(const id of CTL_IDS){const e=document.getElementById(id);if(!e)continue;
- const v=on[id]?null:(CTL_KEEP.has(id)&&ov.every(k=>CTL_SET[k].has(id))?'k':'1');if(e.getAttribute('data-ctl-off')!==v){if(v)e.setAttribute('data-ctl-off',v);else e.removeAttribute('data-ctl-off')}}}catch(e){}}
+ const v=on[id]?null:(CTL_KEEP.has(id)&&ov.every(k=>CTL_SET[k].has(id))?'k':'1');if(e.getAttribute('data-ctl-off')!==v){if(v)e.setAttribute('data-ctl-off',v);else e.removeAttribute('data-ctl-off')}}}catch(e){quiet('ctl:ctlApply',e)}}
 const ctlOn=id=>{try{return ctlState().on[id]}catch(e){return false}};
 /* the overlays call the switch when they open and close (every frame would also catch it, one frame later) */
 {const w=f=>function(){const r=f.apply(this,arguments);ctlApply();return r};
@@ -53,4 +53,4 @@ const ctlOn=id=>{try{return ctlState().on[id]}catch(e){return false}};
  {const o=dciOpen;dciOpen=function(){const r=o.apply(this,arguments);CTL.win=true;ctlApply();return r}}
  {const s=pdwShell;pdwShell=function(){const r=s.apply(this,arguments);CTL.win=true;ctlApply();return r}}
  {const c=dciClose;dciClose=function(){const r=c.apply(this,arguments);CTL.win=false;ctlApply();return r}}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{ctlState,ctlApply,ctlOn,CTL_TABLE,CTL_IDS})}catch(e){}})}catch(e){}   /* for tests (ctl-journeys) */
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{ctlState,ctlApply,ctlOn,CTL_TABLE,CTL_IDS})}catch(e){quiet('ctl:start',e)}})}catch(e){quiet('ctl:start',e)}   /* for tests (ctl-journeys) */

@@ -29,8 +29,8 @@ cv.addEventListener('pointerdown',e=>{try{if(!mvBack()||MV.id!=null)return;
  else{const q=pt(e);if(Math.hypot(q.x-sx(G.qb.x),q.y-(sy(G.qb.y)-6))<70)return;   /* the QB: aim, as before */
   let best=null,bd=40;for(const rc of G.recs){const d=Math.hypot(sx(rc.x)-q.x,sy(rc.y)-q.y);if(d<bd){bd=d;best=rc}}tap=best||'bullet'}
  Object.assign(MV,{id:e.pointerId,t0:performance.now(),x0:r.x,y0:r.y,x:r.x,y:r.y,stick:false,run:false,tap});
- try{cv.setPointerCapture(e.pointerId)}catch(_){}
- e.stopImmediatePropagation()}catch(_){}},true);
+ try{cv.setPointerCapture(e.pointerId)}catch(_){/*fine: pointer gone*/}
+ e.stopImmediatePropagation()}catch(_){quiet('qsui:on pointerdown',_)}},true);
 cv.addEventListener('pointermove',e=>{if(MV.id==null||e.pointerId!==MV.id)return;const r=mvRaw(e);MV.x=r.x;MV.y=r.y;if(!MV.run)e.stopImmediatePropagation()},true);   /* v5.30 (#305): steering keeps MV.x/y for the stick drawing; p4-loop.js still gets the event */
 addEventListener('pointerup',e=>{try{if(MV.id==null||e.pointerId!==MV.id)return;
  if(MV.run){mvEnd();return}   /* steering: p4-loop.js's own release resets the runner's swipe */
@@ -40,16 +40,16 @@ addEventListener('pointerup',e=>{try{if(MV.id==null||e.pointerId!==MV.id)return;
   if(dt<MV_FLICK&&L>SCR.swipe){const f=mvField(dx,dy);if(f)INP.qbJuke(f.x,f.y)}
   else if(!MV.stick&&L<=SCR.swipe&&MV.tap){if(MV.tap==='bullet'){if(!G.bullet)INP.bullet()}else INP.throw(MV.tap)}}   /* the old taps */
  mvEnd();e.stopImmediatePropagation()}catch(_){mvEnd()}},true);
-addEventListener('pointercancel',e=>{if(MV.id!=null&&e.pointerId===MV.id){try{if(MV.stick)INP.qbMove(0,0,false)}catch(_){}mvEnd()}},true);
+addEventListener('pointercancel',e=>{if(MV.id!=null&&e.pointerId===MV.id){try{if(MV.stick)INP.qbMove(0,0,false)}catch(_){quiet('qsui:on pointercancel',_)}mvEnd()}},true);
 /* keys: arrows / WASD move, Space jukes, while he drops back */
 const MV_K={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
 addEventListener('keydown',e=>{try{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;const k=e.key.toLowerCase();
  if(MV_K[k]){MV.keys.add(k);if(mvBack())e.preventDefault();return}
- if(k===' '&&mvBack()){const v=mvKeyVec(),f=v?mvField(v[0],v[1]):MV.last;if(f)INP.qbJuke(f.x,f.y);e.preventDefault();e.stopImmediatePropagation()}}catch(_){}},true);
-addEventListener('keyup',e=>{try{MV.keys.delete(e.key.toLowerCase())}catch(_){}},true);
+ if(k===' '&&mvBack()){const v=mvKeyVec(),f=v?mvField(v[0],v[1]):MV.last;if(f)INP.qbJuke(f.x,f.y);e.preventDefault();e.stopImmediatePropagation()}}catch(_){quiet('qsui:on keydown',_)}},true);
+addEventListener('keyup',e=>{try{MV.keys.delete(e.key.toLowerCase())}catch(_){quiet('qsui:on keyup',_)}},true);
 addEventListener('blur',()=>{MV.keys.clear()});
 function mvKeyVec(){let x=0,y=0;for(const k of MV.keys){const v=MV_K[k];x+=v[0];y+=v[1]}
- try{const pad=typeof gpPad==='function'&&gpOk()?gpPad():null;if(pad){const ax=gpAx(pad.axes[0]),ay=gpAx(pad.axes[1]);if(ax||ay){x+=ax;y+=ay}}}catch(_){}
+ try{const pad=typeof gpPad==='function'&&gpOk()?gpPad():null;if(pad){const ax=gpAx(pad.axes[0]),ay=gpAx(pad.axes[1]);if(ax||ay){x+=ax;y+=ay}}}catch(_){quiet('qsui:mvKeyVec',_)}
  return x||y?[x,y]:null}
 /* each frame */
 function mvTick(){try{
@@ -59,9 +59,9 @@ function mvTick(){try{
   else if(!mvBack()&&!MV.run)mvEnd();
   else if(!MV.run){const dt=(performance.now()-MV.t0)/1000;if(dt>SCR.hold){MV.stick=true;const dx=MV.x-MV.x0,dy=MV.y-MV.y0;mvSend(dx,dy,Math.min(1,Math.hypot(dx,dy)/SCR.full))}}}
  const v=mvBack()?mvKeyVec():null;
- if(v&&MV.id==null){MV.kOn=true;mvSend(v[0],v[1],1)}else if(MV.kOn){MV.kOn=false;try{INP.qbMove(0,0,!!ctrl.aim)}catch(_){}}
+ if(v&&MV.id==null){MV.kOn=true;mvSend(v[0],v[1],1)}else if(MV.kOn){MV.kOn=false;try{INP.qbMove(0,0,!!ctrl.aim)}catch(_){quiet('qsui:mvTick',_)}}
  if(mvBack()&&G.play.t<.5&&styShows('scrTip')&&MV.tipG!==G&&(matchMedia('(pointer:coarse)').matches)){MV.tipG=G;G.scrTipP=G.play}   /* once a game: p4-play.js drawOverlay shows the line during this drop-back (a TOAST would wait until the play ends) */
-}catch(e){}}
+}catch(e){quiet('qsui:mvTick',e)}}
 /* v5.30 (#305): the stick is drawn while a move finger is held: a thin white ring (radius SCR.full, the full-speed pull) where the finger went
    down and a dot at the finger, clamped to the ring. Drawn on the field canvas in its own pixels after the frame (side view, BEHIND QB and FLIP alike:
    it is screen space, like the finger), gone when the finger lifts. Drawing only. MV_RING: the numbers (CSS px). */
@@ -72,7 +72,7 @@ function mvDraw(){try{if(!mvStickOn())return;const r=cv.getBoundingClientRect(),
  const c=LOWX;c.save();c.setTransform(1,0,0,1,0,0);
  c.globalAlpha=MV_RING.a;c.strokeStyle='#fff';c.lineWidth=Math.max(2,MV_RING.w*k);c.beginPath();c.arc(ax,ay,R,0,Math.PI*2);c.stroke();
  c.globalAlpha=MV_RING.da;c.fillStyle='#fff';c.beginPath();c.arc(ax+dx,ay+dy,MV_RING.dot*k,0,Math.PI*2);c.fill();
- c.restore();MV.drawn={x:ax,y:ay,R,dx:ax+dx,dy:ay+dy,n:(MV.drawn&&MV.drawn.n||0)+1}}catch(e){}}
-try{queueMicrotask(()=>{try{const r0=render;render=function(){const v=r0.apply(this,arguments);mvDraw();return v}}catch(e){}})}catch(e){}
-(function mvLoop(){try{mvTick()}catch(e){}requestAnimationFrame(mvLoop)})();
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{MV,mvField,mvTick,mvDraw,mvStickOn})}catch(e){}})}catch(e){}
+ c.restore();MV.drawn={x:ax,y:ay,R,dx:ax+dx,dy:ay+dy,n:(MV.drawn&&MV.drawn.n||0)+1}}catch(e){quiet('qsui:mvDraw',e)}}
+try{queueMicrotask(()=>{try{const r0=render;render=function(){const v=r0.apply(this,arguments);mvDraw();return v}}catch(e){quiet('qsui:start',e)}})}catch(e){quiet('qsui:start',e)}
+(function mvLoop(){try{mvTick()}catch(e){quiet('qsui:mvLoop',e)}requestAnimationFrame(mvLoop)})();
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{MV,mvField,mvTick,mvDraw,mvStickOn})}catch(e){quiet('qsui:start',e)}})}catch(e){quiet('qsui:start',e)}

@@ -5,7 +5,7 @@
    from pictures only: the scenery (PK.pic at the game scale, PKW for the whole park), the field (a picture of the whole game field with its lines and numbers, and a small turf picture with 1-pixel lines), blended by the zoom. Nothing is saved; leaving the game, a hidden page or any error ends it at once. */
 const PARK_MS=1500,PARK_CUT=200,PARK_OUT=.4,PARK_HOLD=.2,PARK_RM=900; /* total length, the length of a cut-short ending, share of the time zooming out, share held, the still shot with reduced motion (ms) */
 const PS={on:false,g:null,t:0,dur:0,then:null,cut:null,rm:false,prev:'banner',ready:false,runs:0,skips:0,cancels:0,frames:0,ms:0,max:0,bms:0,openG:null,fine:null,cf:null,fkey:'',fms:0,err:null};
-function parkWant(){let on=true;try{on=pvIsOn()&&!presQuickOff('parkview')}catch(e){}   /* v4.31: PRESENTATION QUICK = no park shots, no final pull-out */
+function parkWant(){let on=true;try{on=pvIsOn()&&!presQuickOff('parkview')}catch(e){quiet('p4-play:parkWant',e)}   /* v4.31: PRESENTATION QUICK = no park shots, no final pull-out */
  return !window.__PARKOFF&&on&&!PS.on&&GMD&&!!G&&!G.online&&!OL.on&&!LV.on&&!DS.on&&!TURN.on&&!document.hidden&&!!cvB&&!PBP.on&&G.mode!=='park'}
 function parkRun(then){
  if(!parkWant()){then();return}
@@ -26,7 +26,7 @@ function parkStep(dt){const P=PS;if(!P.on)return;
  P.t+=dt*1000;
  if(P.cut){if(P.t-P.cut.t0>=PARK_CUT)parkEnd(true)}else if(P.t>=P.dur)parkEnd(true)}
 function parkEnd(run){const P=PS;if(!P.on)return;P.on=false;const th=P.then;P.then=null;P.g=null;P.cut=null;PK.key='';if(!run)P.cancels++;
- try{if(G&&G.mode==='park')G.mode=(P.prev==='pbp'?'banner':P.prev)||'banner'}catch(e){}
+ try{if(G&&G.mode==='park')G.mode=(P.prev==='pbp'?'banner':P.prev)||'banner'}catch(e){quiet('p4-play:parkEnd',e)}
  if(run&&th)th()}
 function parkSkip(){const P=PS;if(!P.on||P.t<120||P.cut)return;P.skips++;
  if(P.rm){parkEnd(true);return}
@@ -37,7 +37,7 @@ document.addEventListener('keydown',e=>{if(PS.on&&(e.key==='Escape'||e.key==='En
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&PS.on)parkEnd(true)});
 /* a picture made smaller in halving steps, so thin lines average out instead of dropping out */
 function parkShrink(src,tw,th){let s=src,w=s.width,h=s.height;
- while(w>tw||h>th){const nw=w>tw*2?Math.ceil(w/2):tw,nh=h>th*2?Math.ceil(h/2):th,c=document.createElement('canvas');c.width=nw;c.height=nh;const g=c.getContext('2d');g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality='high'}catch(e){}g.drawImage(s,0,0,w,h,0,0,nw,nh);s=c;w=nw;h=nh}
+ while(w>tw||h>th){const nw=w>tw*2?Math.ceil(w/2):tw,nh=h>th*2?Math.ceil(h/2):th,c=document.createElement('canvas');c.width=nw;c.height=nh;const g=c.getContext('2d');g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality='high'}catch(e){quiet('p4-play:parkShrink',e)}g.drawImage(s,0,0,w,h,0,0,nw,nh);s=c;w=nw;h=nh}
  return s}
 /* the two field pictures of this game and look: PS.fine = the game's own field (turf, lines, numbers, end zone names, posts, no LOS or first-down lines) for all 120 yards at the game scale (1440 x FB rows, the field band is rows FT..FB);
    PS.cf = the whole field at 1.35 px per yard (the turf picture made smaller, plus the mock-up's 1-pixel lines) with a 10 pixel margin. Made again only when the look, the drive direction or a team changes. */
@@ -68,7 +68,7 @@ function parkShot(){
  B.save();if(FLIP){B.translate(bw,0);B.scale(-1,1)} /* the whole-park scenery, at its own scale (1.35 px per yard) */
  B.drawImage(PKW.pic,R(X2(PKW.X0)),R(Z2(PKW.Z0)),R(PKW.PW*ppy/1.35),R(PKW.PH*zsc/1.35));B.restore();
  const sc=ppy/1.35,sz=zsc/1.35;B.drawImage(P.cf,R(rx-10*sc),R(ry-10*sz),R(P.cf.width*sc),R(P.cf.height*sz)); /* the small field, 1 px lines */
- if(fa>.004){B.save();B.globalAlpha=fa;B.imageSmoothingEnabled=ppy<11.99;try{B.imageSmoothingQuality='medium'}catch(e){}
+ if(fa>.004){B.save();B.globalAlpha=fa;B.imageSmoothingEnabled=ppy<11.99;try{B.imageSmoothingQuality='medium'}catch(e){quiet('p4-play:parkShot',e)}
   B.save();B.beginPath();B.rect(0,0,bw,bh);B.rect(R(rx),R(ry),R(rw),R(rh));B.clip('evenodd');if(FLIP){B.translate(bw,0);B.scale(-1,1)} /* the game-scale scenery, with a hole where the field is */
   B.drawImage(PK.pic,R(X2(PK.X0)),R(Z2(-PK.ZO/PKZ)),R(PK.PW*ppy/12),R(PK.PH*zsc/PKZ));B.restore();
   B.drawImage(P.fine,0,FT,1440,FB-FT,R(rx),R(ry),R(rw),R(rh)); /* the game's own field */
@@ -161,7 +161,7 @@ const RCG=FPAL.routeField;
 function drawQpArrow(alpha){try{const qp=G.qp,q=G.qb;if(!qp||!q||G.mode!=='presnap')return;const s=qp.s>0?1:-1,pts=[{x:q.x,y:q.y}];   /* v4.94 (#211): the ROLL / BOOT QB path, dashed white, before the snap (p2.js qpPath / qpSnap) */
  if(qp.k==='boot')pts.push({x:q.x-.5,y:q.y-s*BOOT.step});pts.push({x:G.los-ROLL.depth,y:clamp(q.y+s*(2*OL_SP+ROLL.wide),1,39)});
  cx.save();cx.globalAlpha=alpha;cx.setLineDash([4,4]);cx.beginPath();pts.forEach((p,k)=>k?cx.lineTo(sx(p.x),sy(p.y)-3):cx.moveTo(sx(p.x),sy(p.y)-3));cx.strokeStyle='rgba(8,14,10,.55)';cx.lineWidth=4;cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke();cx.setLineDash([]);
- const e=pts[pts.length-1],f=pts[pts.length-2],a=Math.atan2(sy(e.y)-sy(f.y),sx(e.x)-sx(f.x)),ex=sx(e.x),ey=sy(e.y)-3;cx.fillStyle='#fff';cx.beginPath();cx.moveTo(ex+Math.cos(a)*7,ey+Math.sin(a)*7);cx.lineTo(ex+Math.cos(a+2.4)*6,ey+Math.sin(a+2.4)*6);cx.lineTo(ex+Math.cos(a-2.4)*6,ey+Math.sin(a-2.4)*6);cx.closePath();cx.fill();cx.restore()}catch(e){}}
+ const e=pts[pts.length-1],f=pts[pts.length-2],a=Math.atan2(sy(e.y)-sy(f.y),sx(e.x)-sx(f.x)),ex=sx(e.x),ey=sy(e.y)-3;cx.fillStyle='#fff';cx.beginPath();cx.moveTo(ex+Math.cos(a)*7,ey+Math.sin(a)*7);cx.lineTo(ex+Math.cos(a+2.4)*6,ey+Math.sin(a+2.4)*6);cx.lineTo(ex+Math.cos(a-2.4)*6,ey+Math.sin(a-2.4)*6);cx.closePath();cx.fill();cx.restore()}catch(e){quiet('p4-play:drawQpArrow',e)}}
 function drawRoutes(alpha,live,thin){
  drawQpArrow(alpha);
  G.recs.forEach((r,i)=>{
@@ -233,7 +233,7 @@ function drawRunRead(){if(!gapShow()||G.tut)return;
  const sd=rsdSide(PC.rsd,FLIP),ts=hnStrN('tend',4,8);
  if(sd&&ts>0&&(hnText("THEY'VE SEEN 2 RUNS "+sd+': WATCH FOR A SLANT',sz,'#fff',ts,cs)||hnText('2 RUNS '+sd+': SLANT?',sz,'#fff',ts,cs)))HNB.tend=true}
 function drawSnapHints(){
- drawGaps();try{drawRunRead()}catch(e){}
+ drawGaps();try{drawRunRead()}catch(e){quiet('p4-play:drawSnapHints',e)}
  const pu=1+Math.sin(G.t*6)*.15,ps=hnStr('pre'),d=FLIP?1:-1; /* v1.79: the boxes always pulse; the PASS and RUN words fade with the pre-snap tip and never sit on another player or the ball */
  if(!G.rn&&styShows('oneTarget')){const x=Math.round(sx(G.qb.x)),y=Math.round(sy(G.qb.y))-6,r=15+Math.sin(G.t*4)*2.5;cx.save();cx.strokeStyle='#ffd400';cx.lineWidth=2;cx.globalAlpha=.55+Math.sin(G.t*4)*.25;cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.stroke();cx.globalAlpha=.18;cx.fillStyle='#ffd400';cx.fill();cx.restore();return}   /* v4.93 (#206 C): CASUAL: one target, the QB with a soft pulse; no RB box, no PASS / RUN words (RUN is the button) */
  for(const[e,l,bc,ba]of G.rn?[[(G.rn.c<0?G.qb:G.recs[G.rn.c]),'RUN','#ffd400',1]]:rbBack()?[[G.qb,'PASS','#fff',.85],[G.recs[3],'RUN','#ffd400',1]]:[[G.qb,'PASS','#fff',.85]]){   /* v3.62: no RUN box for a wide RB */   /* v3.20: a RUN play shows only the RUN box, on its carrier */const x=Math.round(sx(e.x)),y=Math.round(sy(e.y));
@@ -259,7 +259,7 @@ function drawScene(){
   for(const a of all)drawP(a[0],a[1],a[2],a[3]);
   if(p&&p.phase==='back'){const q=G.qb,x=sx(q.x),y=sy(q.y)-33;cx.fillStyle='#000';cx.fillRect(x-12,y,24,4);cx.fillStyle=p.k>.7?'#ff4040':'#ffd400';cx.fillRect(x-11,y+1,22*p.k,2)}
   if(lay){drawBall(curBall());cx=FX;figUnits();try{drawAim()}finally{cx=TX;FX.setTransform(1,0,0,1,0,0)}}else{cx=low;drawAim();cx=low}
-  if(G.mode==='live'&&p&&p.opt&&!p.opt.done){try{optDrawMesh()}catch(e){}}
+  if(G.mode==='live'&&p&&p.opt&&!p.opt.done){try{optDrawMesh()}catch(e){quiet('p4-play:drawScene',e)}}
   if(G.mode==='presnap'&&!G.dfo)drawSnapHints()
  }catch(err){cx=low;if(lay)TX.restore();throw err}}
 let OVR=0;
@@ -272,9 +272,9 @@ function drawOverlay(){
  else if(G.mode==='live'&&p&&G.scrTipP===p&&p.phase==='back'){h=['USE YOUR OTHER THUMB TO MOVE THE QB. FLICK TO JUKE.','OTHER THUMB = MOVE QB. FLICK = JUKE.'];hs=1;ys=[yb,FT+22]}   /* v4.95 (#212): CASUAL's one scramble tip, first pass snap of a game on a touch screen (qsui.js) */
  else if(G.mode==='presnap'){ys=[yb,FT+22];if(G.down===4){h=styShows('downBox')?['4th down: tap PLAY CALL to kick, or go for it','4th: PLAY CALL to kick, or go']:['4th down: punt or kick in PLAYS, or go for it','4th down: see PLAYS, or go for it'];hs=hnStr('fourth')}else if(G.rn){h=gapShow()?['Tap a gap to pick the hole, then the run box.','Pick a gap, then run.']:['Tap the run box to run the play.','Tap the run box.'];hs=hnStr('pre')}   /* v3.69 */else if(!rbBack()){h=['Drag the QB back to pass. The numbers are your receivers: tap one to throw to him'+(keyOn()?' (OR PRESS 1-5).':'.'),'Drag QB = pass. Tap a number = throw.'];hs=hnStr('pre')}else if(styShows('runBtn')){h=['Drag the QB back to pass, or tap RUN.','Drag QB = pass. RUN = run.'];hs=hnStr('pre')}else{h=['Drag the QB back to pass. Tap the RB to run.','Drag QB = pass. Tap RB = run.'];hs=hnStr('pre')}if(G.down!==4&&typeof dbxHintOff==='function'&&dbxHintOff())h=null}   /* v4.91 (#206 A): CASUAL: the how-to line until one good play, then only after a mistake */
  /* v2.34: no tip is drawn from the snap until the next pre-snap (the aim and steer tips of v1.79 are gone; the pre-snap tip says how); HNL and the counters in hp.js stay as they were */
- try{if(G.mode==='presnap'&&!G.dfo&&G.tlD&&styShows('firstTips')&&!(typeof gpKick==='function'&&gpKick())){const d=G.tlD;txt('!',sx(d.x),sy(d.y)-16,12,'#ff8a3d','center')}}catch(e){}   /* v4.12: CASUAL only: a ! over the defender showing blitz (tl.js) */
+ try{if(G.mode==='presnap'&&!G.dfo&&G.tlD&&styShows('firstTips')&&!(typeof gpKick==='function'&&gpKick())){const d=G.tlD;txt('!',sx(d.x),sy(d.y)-16,12,'#ff8a3d','center')}}catch(e){quiet('p4-play:drawOverlay',e)}   /* v4.12: CASUAL only: a ! over the defender showing blitz (tl.js) */
  try{if(G.mode==='presnap'&&!G.dfo&&G.chD&&styShows('firstTips')){const K=G.chk==='S'?'pixelPigskin.chtip':G.chk==='L'?'pixelPigskin.chtipl':'pixelPigskin.chtipc';for(const d of G.chLB||[G.chD])txt('!',sx(d.x),sy(d.y)-16,12,'#ffd400','center');
-    if(G.chTp||lsGet(K)!=='1'){if(!G.chTp){INP.chTold();lsSet(K,'1')}h=G.chk==='S'?'Safety cheating up: take a shot deep.':G.chk==='L'?'Linebackers crowding the line: try play-action.':'Corner cheating inside: throw outside or go deep on him.'}}}catch(e){}   /* v4.02: CASUAL only: a ! over the cheater and a one-time tip for each kind */
+    if(G.chTp||lsGet(K)!=='1'){if(!G.chTp){INP.chTold();lsSet(K,'1')}h=G.chk==='S'?'Safety cheating up: take a shot deep.':G.chk==='L'?'Linebackers crowding the line: try play-action.':'Corner cheating inside: throw outside or go deep on him.'}}}catch(e){quiet('p4-play:drawOverlay',e)}   /* v4.02: CASUAL only: a ! over the cheater and a one-time tip for each kind */
  if(typeof roField==='function')roField();
  if(typeof orsDraw==='function')orsDraw();if(typeof motPath==='function')motPath();   /* v4.49: the motion man's dotted path (mot-ui.js) */   /* v4.45: the TIP line (mq.js) */   /* v4.09: the one-time HOT tip */   /* v4.04: CASUAL: the read order over the receivers, fading after a second */
  if(h&&typeof bqOn==='function'&&bqOn()&&Array.isArray(h))h=h.map(t=>String(t).replace('Drag the QB back to pass','Drag down from the QB to throw').replace('Drag QB = pass','Drag down from QB = throw').replace('Tap the RB to run.','Tap the RB, swipe left/right to steer.').replace('Tap RB = run.','Tap RB, swipe to steer.'));   /* v5.00 (#207): BEHIND QB: the tips name this view's directions */
@@ -282,11 +282,11 @@ function drawOverlay(){
  if(h&&!G.lv){const A=GMD?hintArea():{c:W/2,w:W},z=rsz(7,11);let t=h[0];if(txw(t,z)>A.w)t=h[1]; /* v2.46: at least 11 CSS px tall on a dark strip; when the room is narrow the SHORTER words are used, not a smaller size */
   hnText(t,txw(t,z)>A.w?Math.max(6,Math.floor(z*A.w/txw(t,z))):z,'#fff',hs,ys.map(y=>[A.c,y,'center']))}
  /* v2.56: THEY NOTICE HOW YOU PLAY: one line when the lean is strong (df.js memLean). Drawn after the how-to tip (the tip keeps its line, the hint takes the other free one), at full strength; gone at the snap; never online */
- try{if(typeof dbxZone==='function')dbxZone()}catch(e){}   /* v4.91 (#206 A): RED ZONE end-zone pulse (CASUAL) */
+ try{if(typeof dbxZone==='function')dbxZone()}catch(e){quiet('p4-play:drawOverlay',e)}   /* v4.91 (#206 A): RED ZONE end-zone pulse (CASUAL) */
  hsStrip();   /* v4.40 (bulletin #97): THEY'RE EXPECTING and THEIR LAST CALL are DOM lines in their own strip under the scoreboard (hsStrip), no longer drawn on the field */
- try{MQ.bnY=-1}catch(e){}   /* v4.45: where a banner ends (mq.js mqCovered); -1 = it covers the field */
+ try{MQ.bnY=-1}catch(e){quiet('p4-play:drawOverlay',e)}   /* v4.45: where a banner ends (mq.js mqCovered); -1 = it covers the field */
  bnBox();   /* v5.70 (#413): a play's result: the one box for both engines (p4-bnr.js) */
  if(G.mode==='banner'&&G.bn&&G.bn.tc&&!(G.bn.pre>0)){const b=G.bn,z1=rsz(8,11),z0=Math.min(rsz(12,15),Math.floor((W-16)/Math.max(1,b.t.length))),bh=z0+z1+16,y0=FT+4,off=RM()?0:-Math.round((1-Math.min(1,b.a/.15))*(bh+y0)); /* v2.49: a title card is a short band in the top third of the field (never over the line of scrimmage), its second line at least 11 CSS px, and it slides in from the top in about 150 ms (none with reduced motion) */
-  cx.fillStyle='rgba(6,10,20,.82)';cx.fillRect(0,y0+off,W,bh);try{MQ.bnY=y0+off+bh+10}catch(e){}txt(b.t,W/2,y0+off+z0+6,z0,b.col||'#fff','center');if(b.sub)txt(String(b.sub).split('\n')[0],W/2,y0+off+z0+z1+11,z1,'#b8c4dc','center',false)}
+  cx.fillStyle='rgba(6,10,20,.82)';cx.fillRect(0,y0+off,W,bh);try{MQ.bnY=y0+off+bh+10}catch(e){quiet('p4-play:drawOverlay',e)}txt(b.t,W/2,y0+off+z0+6,z0,b.col||'#fff','center');if(b.sub)txt(String(b.sub).split('\n')[0],W/2,y0+off+z0+z1+11,z1,'#b8c4dc','center',false)}
  for(const f of fx){const fy=sy(f.y)-f.life*14+(f.dy||0);if(typeof mqCovered==='function'&&mqCovered(fy))continue;txt(f.t,sx(f.x),fy,8,f.c,'center')}   /* v4.45: CALLOUTs keep their row and are never drawn under a banner (mq.js) */
  if(G.dfo)dfoDraw()}

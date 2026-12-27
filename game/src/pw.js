@@ -15,5 +15,5 @@ if(PWA_ON){
  addEventListener('appinstalled',()=>{pwaEv=null;pwaUI()});
  if('serviceWorker'in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pwa]');if(!b)return;
-  if(b.dataset.pwa==='close'){try{localStorage.setItem(PWA_KEY,'1')}catch(x){}pwaUI()}
-  else if(b.dataset.pwa==='install'&&pwaEv){const ev=pwaEv;pwaEv=null;pwaUI();try{ev.prompt()}catch(x){}}})}
+  if(b.dataset.pwa==='close'){try{localStorage.setItem(PWA_KEY,'1')}catch(x){/*fine: storage*/}pwaUI()}
+  else if(b.dataset.pwa==='install'&&pwaEv){const ev=pwaEv;pwaEv=null;pwaUI();try{ev.prompt()}catch(x){quiet('pw:on click',x)}}})}

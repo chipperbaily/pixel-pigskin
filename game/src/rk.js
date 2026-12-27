@@ -17,7 +17,7 @@ function rkLoad(){if(RKD.st)return RKD.st;let o=null;try{o=JSON.parse(lsGet(RK_K
  if(!o||o.v!==1||!(o.r===null||(typeof o.r==='number'&&isFinite(o.r)))||!Array.isArray(o.hist))o={v:1,r:null,hist:[]};
  if(!(o.g>=0&&Number.isInteger(o.g)))o.g=o.r==null?0:Math.max(1,o.hist.length);   /* v5.16: ranked games played (the account rating compares it); a v5.14 rating counts its history */
  RKD.st=o;return o}
-function rkSave(){try{lsSet(RK_KEY,JSON.stringify(RKD.st))}catch(e){}}
+function rkSave(){try{lsSet(RK_KEY,JSON.stringify(RKD.st))}catch(e){/*fine: storage*/}}
 const rkRankIx=r=>r==null?-1:clamp(Math.floor(r/100)-1,0,9);
 const rkRankName=r=>r==null?'PLACEMENT':RK_RANKS[rkRankIx(r)][0];
 const rkLevel=r=>clamp(r/100,1,10);   /* the bot level as a number (4.37) */
@@ -48,7 +48,7 @@ function rkBadge(r,px){const i=rkRankIx(r),c=i<0?['','#59606e','#30353f']:RK_RAN
  return`<svg class="rkbdg" viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs><path d="${sh}" fill="url(#${id})" stroke="${d}" stroke-width="2.5"/><path d="M32 7 L53 14 L53 20 L11 20 L11 14 Z" fill="#fff" opacity=".22"/>${ring}${laurel}${q}${stars}</svg>`}
 /* ---- a game in progress ---- */
 function rkSaved(){try{const t=lsGet(RKS_KEY);if(!t)return null;const o=JSON.parse(t);return o&&o.v===1&&o.S&&o.rk?o:false}catch(e){return false}}
-function rkDrop(){try{lsDel(RKS_KEY)}catch(e){}try{lsDel(GSK+RK_ID)}catch(e){}}
+function rkDrop(){try{lsDel(RKS_KEY)}catch(e){/*fine: storage*/}try{lsDel(GSK+RK_ID)}catch(e){/*fine: storage*/}}
 function rkCanResume(){const o=rkSaved();if(!o)return false;try{const p0=S;S=o.S;const g=gsPeek(RK_ID);S=p0;return !!g&&g.exh}catch(e){return false}}
 /* ---- start, resume, forfeit, leave ---- */
 function rkGo(){const st=rkLoad();if(rkSaved())return;   /* one ranked game at a time */
@@ -62,7 +62,7 @@ function rkGo(){const st=rkLoad();if(rkSaved())return;   /* one ranked game at a
   /* v5.28 (#299): a real coin toss in RANKED (an exhibition always gave the player the opening kick); the other team receives the 2nd half (secondHalf reads G.first), RESUME keeps G.first (gs.js) */
   if(EXH&&!(EXH.first==='me'||EXH.first==='opp'))EXH.first=window.__RKFIRST==='me'||window.__RKFIRST==='opp'?window.__RKFIRST:Math.random()<.5?'me':'opp'}   /* window.__RKFIRST: tests only */
  const out=g0.apply(this,arguments);
- if(rk&&G&&S&&S.id===RK_ID){G.rk=rk;G.label='RANKED';try{lsSet(RKS_KEY,JSON.stringify({v:1,S,rk}))}catch(e){}}
+ if(rk&&G&&S&&S.id===RK_ID){G.rk=rk;G.label='RANKED';try{lsSet(RKS_KEY,JSON.stringify({v:1,S,rk}))}catch(e){/*fine: storage*/}}
  return out}}
 function rkResume(){const o=rkSaved();if(!o)return;
  const p0=S;S=o.S;let g=null;try{g=gsPeek(RK_ID)}catch(e){g=false}
@@ -70,7 +70,7 @@ function rkResume(){const o=rkSaved();if(!o)return;
  XH.prev=p0;scrOvHide('rk');ttlHide();resetSprites();gsResume();if(G){G.rk=o.rk;G.label='RANKED'}}
 function rkForfeit(){if(!rkSaved())return;rkDrop();const a=rkApply(0,20,'ff');rkOpen('Forfeit: counted as a loss by 20 ('+(a.pl?'placed at '+a.r1:(a.r1-a.r0)+', now '+a.r1)+').')}
 /* back from a ranked game (the post screen, SAVE AND EXIT or FORFEIT on the leave panel): the real league comes back, the RANKED screen opens */
-function rkLand(msg){try{gameReset()}catch(e){}if(S&&S.sbx){S=XH.prev;XH.prev=null}XH.cache={};show('menu');rkOpen(msg)}
+function rkLand(msg){try{gameReset()}catch(e){quiet('rk:rkLand',e)}if(S&&S.sbx){S=XH.prev;XH.prev=null}XH.cache={};show('menu');rkOpen(msg)}
 /* ---- no ties: a tie at the end of regulation or of an overtime goes to another sudden-death overtime ---- */
 {const e0=endGame;endGame=function(){if(G&&G.rk&&!OL.on&&G.me===G.op){rkOT();return}return e0.apply(this,arguments)}}
 function rkOT(){G.ot=true;G.rkOt=(G.rkOt||0)+1;G.clock=60;G.los=25;G.down=1;G.fd=35;G.bd=0;G.rev=null;formation();
@@ -82,7 +82,7 @@ function rkOT(){G.ot=true;G.rkOt=(G.rkOt||0)+1;G.clock=60;G.los=25;G.down=1;G.fd
 /* ---- the end of a ranked game: the rating moves once, then the post screen says how ---- */
 {const p0=endGameShow;endGameShow=function(d){if(!(G&&G.rk&&d&&d.exh))return p0.apply(this,arguments);
  const rk=G.rk;if(!G.rkDone){G.rkDone=rkApply(d.gm,d.go,'game');rkDrop()}const a=G.rkDone,win=d.gm>d.go;
- try{p0.apply(this,arguments)}catch(e){}
+ try{p0.apply(this,arguments)}catch(e){quiet('rk:endGameShow',e)}
  const st=G.st,o=G.opp,rank=rkRankName(a.r1),chg=a.pl?'PLACED AT '+a.r1:(a.r1>=a.r0?'+':'')+(a.r1-a.r0);
  $('post').innerHTML=`<div class="sm">${sc(`RANKED · LEVEL ${(Math.floor(a.lv*10)/10).toFixed(1)} BOT`)}</div><h1 class="${win?'win':'lose'}" style="font-size:2em;${win?'color:var(--c-good);text-shadow:none':''}">${win?'VICTORY!':'DEFEAT'}${G.ot?' (OT)':''}</h1>
  <div style="font-size:1.4em">${hmEsc(S.name)} ${d.gm} - ${d.go} ${hmEsc(o.name)}</div>
@@ -94,10 +94,10 @@ function rkOT(){G.ot=true;G.rkOt=(G.rkOt||0)+1;G.clock=60;G.los=25;G.down=1;G.fd
 /* ---- the leave panel in a ranked game: SAVE AND EXIT (resume later) or FORFEIT (a loss by 20) ---- */
 {const x0=xpDraw;xpDraw=function(msg){x0.apply(this,arguments);try{if(!(G&&G.rk)||XP.v==='ask')return;const e=$('xp'),c=e&&e.querySelector('.xpc');if(!c)return;
  c.querySelectorAll('[data-xp="yes"],[data-xp="save"],[data-xp="abandon"]').forEach(b=>b.remove());const k=c.querySelector('[data-xp="keep"]');
- const h=`<button class="btn" data-rkx="save">SAVE AND EXIT</button><button class="btn alt" data-rkx="ff">FORFEIT (LOSS BY 20)</button>`;if(k){k.classList.add('alt');k.insertAdjacentHTML('beforebegin',h)}else c.insertAdjacentHTML('beforeend',h)}catch(e){}}}
+ const h=`<button class="btn" data-rkx="save">SAVE AND EXIT</button><button class="btn alt" data-rkx="ff">FORFEIT (LOSS BY 20)</button>`;if(k){k.classList.add('alt');k.insertAdjacentHTML('beforebegin',h)}else c.insertAdjacentHTML('beforeend',h)}catch(e){quiet('rk:xpDraw',e)}}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rkx]');if(!b||!G||!G.rk)return;
  if(b.dataset.rkx==='save'){if(G.mode==='presnap')gsWrite();xpClose();rkLand('Saved. RESUME it here when you are ready.')}
- else if(b.dataset.rkx==='ff'){rkDrop();const a=rkApply(0,20,'ff');xpClose();rkLand('Forfeit: counted as a loss by 20 ('+(a.pl?'placed at '+a.r1:(a.r1-a.r0)+', now '+a.r1)+').')}}catch(x){}});
+ else if(b.dataset.rkx==='ff'){rkDrop();const a=rkApply(0,20,'ff');xpClose();rkLand('Forfeit: counted as a loss by 20 ('+(a.pl?'placed at '+a.r1:(a.r1-a.r0)+', now '+a.r1)+').')}}catch(x){quiet('rk:on click',x)}});
 /* ---- the RANKED screen ---- */
 function rkHtml(msg){const st=rkLoad(),r=st.r,pl=r==null,ix=rkRankIx(r),sv=rkSaved(),nx=ix>=0&&ix<9?RK_RANKS[ix+1][0]:'';
  const pct=pl?0:ix>=9?100:Math.round(r%100),lv=pl?2:rkLevel(r),spd=pl?rkSpeed(200):rkSpeed(r);
@@ -124,10 +124,10 @@ function rkHowHtml(){const r=rkLoad().r,me=rkRankIx(r),sg=n=>n===0?'0':(n>0?'+':
  <h3>HOW IT WORKS</h3><ul class="rkhi">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
  <h3>EXAMPLE CHANGES</h3>${tbl}<p class="sm">A rating never goes below 100.</p>
  <div class="row"><button class="btn alt" data-rk="howx">CLOSE</button></div></div>`}
-function rkHowOpen(){const e=scrOvMake('rkh');e.innerHTML=rkHowHtml();scrOvShow('rkh');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}
-function rkOpen(msg){const e=scrOvMake('rk');e.innerHTML=rkHtml(msg);try{ttlHide()}catch(x){}scrOvShow('rk');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){}}
+function rkHowOpen(){const e=scrOvMake('rkh');e.innerHTML=rkHowHtml();scrOvShow('rkh');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('rk:rkHowOpen',x)}}
+function rkOpen(msg){const e=scrOvMake('rk');e.innerHTML=rkHtml(msg);try{ttlHide()}catch(x){quiet('rk:rkOpen',x)}scrOvShow('rk');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('rk:rkOpen',x)}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rk]');if(!b)return;const a=b.dataset.rk;
- if(a==='play')rkuPlay();else if(a==='resume')rkResume();else if(a==='ff')rkForfeit();else if(a==='home'){scrOvHide('rk');show('menu');ttlShow(true)}else if(a==='fd'){scrOvHide('rk');fdOpen()}else if(a==='how')rkHowOpen();else if(a==='howx')scrOvHide('rkh')}catch(x){}});
+ if(a==='play')rkuPlay();else if(a==='resume')rkResume();else if(a==='ff')rkForfeit();else if(a==='home'){scrOvHide('rk');show('menu');ttlShow(true)}else if(a==='fd'){scrOvHide('rk');fdOpen()}else if(a==='how')rkHowOpen();else if(a==='howx')scrOvHide('rkh')}catch(x){quiet('rk:on click',x)}});
 /* the HOME button: badge, rank and rating */
 function rkHomeBtn(){try{const r=rkLoad().r;return`<button type="button" class="btn alt hstl hsrk" data-tt="rk" aria-label="Ranked and friends${fdDot()?', something new from a friend':''}">${rkBadge(r,30)}<span>RANKED</span><small>${r==null?'PLACEMENT':hmEsc(rkRankName(r))+' '+r} · FRIENDS</small>${fdDot()}</button>`}catch(e){return''}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKD,spdOfLevel,spdLevel,spdMulAt,gameSpeed:()=>gameSpeed(),DKnow:()=>DK(),dcIsOnNow:()=>dcIsOn(),endGameNow:()=>endGame(),gsWriteNow:()=>gsWrite(),xpOpenNow:()=>xpOpen(),rkLoad,rkSave,rkApply,rkDelta,rkPlace,rkGo,rkResume,rkForfeit,rkOpen,rkSaved,rkBadge,rkHowOpen,rkHowHtml,rkRankName,rkSpeed,rkLevel,rkK})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKD,spdOfLevel,spdLevel,spdMulAt,gameSpeed:()=>gameSpeed(),DKnow:()=>DK(),dcIsOnNow:()=>dcIsOn(),endGameNow:()=>endGame(),gsWriteNow:()=>gsWrite(),xpOpenNow:()=>xpOpen(),rkLoad,rkSave,rkApply,rkDelta,rkPlace,rkGo,rkResume,rkForfeit,rkOpen,rkSaved,rkBadge,rkHowOpen,rkHowHtml,rkRankName,rkSpeed,rkLevel,rkK})}catch(e){quiet('rk:start',e)}})}catch(e){quiet('rk:start',e)}

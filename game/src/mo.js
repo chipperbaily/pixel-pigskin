@@ -20,7 +20,7 @@ function motWho(){const mid=20+BD(),R=G.recs;
   if(R.some((o,j)=>o!==r&&j!==3&&Math.sign(o.y-mid)===s&&Math.abs(o.y-mid)>Math.abs(r.y-mid)+.5))return i}
  return -1}
 /* the jobs assignDef would hand out right now, without keeping them */
-function motJobs(){const keep=[G.cover,G.zone,G.rush,G.bjs];let o=null;try{assignDef();o={cover:G.cover.slice(),zone:G.zone.slice(),rush:G.rush.slice()}}catch(e){}[G.cover,G.zone,G.rush,G.bjs]=keep;return o}
+function motJobs(){const keep=[G.cover,G.zone,G.rush,G.bjs];let o=null;try{assignDef();o={cover:G.cover.slice(),zone:G.zone.slice(),rush:G.rush.slice()}}catch(e){quiet('mo:motJobs',e)}[G.cover,G.zone,G.rush,G.bjs]=keep;return o}
 const motUnder=(J,d)=>J.zone.some(z=>z[0]===d&&z[1].dep<15);
 function motTap(){if(!motCan())return false;
  const i=motWho(),r=G.recs[i],mid=20+BD(),y0=r.y,dir=Math.sign(mid-y0)||1;
@@ -69,5 +69,5 @@ function motSnap(){const M=G.mot;if(!M)return;try{if(M.swap){const a=G.defs[M.sw
   const ca=G.cover.find(c=>c[0]===a&&c[1]===r);if(ca){const cb=G.cover.find(c=>c[0]===b),zb=G.zone.find(z=>z[0]===b),rb=G.rush.indexOf(b);
    ca[0]=b;if(cb)cb[0]=a;else if(zb)zb[0]=a;else if(rb>=0)G.rush[rb]=a;else G.zone.push([a,{dep:6,y:a.y,w:6}])}}
   if(M.keepZ){const d=G.defs[M.keepZ.k];if(d){G.cover=G.cover.filter(c=>c[0]!==d);const ri=G.rush.indexOf(d);if(ri>=0)G.rush.splice(ri,1);   /* zone bluff: the one who ran with him keeps his zone */
-   const z=G.zone.find(q=>q[0]===d);if(z)z[1]=Object.assign({},M.keepZ.z);else G.zone.push([d,Object.assign({},M.keepZ.z)])}}}catch(e){}
+   const z=G.zone.find(q=>q[0]===d);if(z)z[1]=Object.assign({},M.keepZ.z);else G.zone.push([d,Object.assign({},M.keepZ.z)])}}}catch(e){quiet('mo:motSnap',e)}
  G.motUsed=M;G.mot=null}

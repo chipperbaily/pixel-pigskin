@@ -10,20 +10,20 @@ const lgEngGame=()=>{try{return lgEngOf(S)==='new'&&!OL.on&&!TRN.on&&n3CanOffer(
 /* PLAY GAME: the pack first */
 function lgEngGo(go){if(lgEngOf(S)==='new'&&n3CanOffer())n3Load(()=>go());else go()}
 /* RESUME GAME (a league or QUICK PLAY): the engine it was saved on, its pack first. PLAY PIXEL there, or a screen without STADIUM, goes on as PIXEL from the same spot */
-function n3Resume(){let o=null;try{o=gsRead()}catch(e){}
+function n3Resume(){let o=null;try{o=gsRead()}catch(e){quiet('n3l:n3Resume',e)}
  if(!o||o.g.eng!=='new'||n3PackOk()&&n3CanOffer()){gsResume();return}
  const old=()=>{gsNoEng();gsResume();notice(`This game goes on as ${N3.old}`)};
  if(!n3CanOffer()){old();return}
  n3Load(c=>{if(c)old();else gsResume()})}
-function gsNoEng(){try{const k=GSK+S.id,o=JSON.parse(lsGet(k));delete o.g.eng;lsSet(k,JSON.stringify(o))}catch(e){}}
+function gsNoEng(){try{const k=GSK+S.id,o=JSON.parse(lsGet(k));delete o.g.eng;lsSet(k,JSON.stringify(o))}catch(e){/*fine: storage*/}}
 /* ----- NEW LEAGUE: the ENGINE row. It starts on the ENGINE setting; a copy of a league starts on that league's */
 const hmEng=()=>!n3CanOffer()?'classic':HOME.eng||n3Pick();
 function hmEngRow(){if(!n3CanOffer())return'';const v=hmEng();
  return`${crow('ENGINE',[['classic',N3.old],['new',N3.label]].map(([k,t])=>`<button type="button" class="btn xs ${v===k?'on':'alt'}" data-lge="${k}" aria-pressed="${v===k}">${t}</button>`).join(''))}
  <div class="sm nlh">${v==='new'&&!n3PackOk()&&!lsGet(N3_CURK)?'A one-time download. ':''}You can change it between seasons.</div>`}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lge]');if(!b)return;hmName();HOME.eng=b.dataset.lge;renderHome()}catch(x){}});
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lge]');if(!b)return;hmName();HOME.eng=b.dataset.lge;renderHome()}catch(x){quiet('n3l:on click',x)}});
 /* the league was just made on this phone */
-function lgEngNew(v){try{if(v==='new'&&S&&!S.lnk){S.eng='new';save()}}catch(e){}HOME.eng=null}
+function lgEngNew(v){try{if(v==='new'&&S&&!S.lnk){S.eng='new';save()}}catch(e){quiet('n3l:lgEngNew',e)}HOME.eng=null}
 /* ----- LEAGUE settings: the ENGINE row */
 const lgEngCan=s=>!!(s&&s.phase==='reg'&&(s.week|0)===0&&!s.over&&(!s.lnk||lnIsCommish(s)));
 const LGSW={busy:false};
@@ -42,5 +42,5 @@ async function lgEngSet(v){const s=S;if(!lgEngCan(s)||LGSW.busy||lgEngOf(s)===v)
   if(nm){s.lnk.lastMeta=lnMetaOf(nm);if(S===s)save()}}
  catch(e){msg=String(lnMsg(e)).slice(0,120)}
  LGSW.busy=false;if(S===s&&UI.scr==='gset')openSet();if(msg)notice(msg)}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lgs]');if(b)lgEngSet(b.dataset.lgs)}catch(x){}});
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{lgEngOf,lgEngCan,lgEngSet,lgEngGo,n3Resume,hmEng})}catch(e){}})}catch(e){}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lgs]');if(b)lgEngSet(b.dataset.lgs)}catch(x){quiet('n3l:on click',x)}});
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{lgEngOf,lgEngCan,lgEngSet,lgEngGo,n3Resume,hmEng})}catch(e){quiet('n3l:start',e)}})}catch(e){quiet('n3l:start',e)}

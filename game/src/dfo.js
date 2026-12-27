@@ -18,7 +18,7 @@ function dfoStart(auto){
  const D={n:0,N:DFO_N,brain:null,pbk:null,cp:null,act:null,pref:DFO_MID,sel:null,hold:null,auto:auto!==false,tch:null,T:0,pre:null,sw:0,st:dfoSt0(),r:rt.r,ro:rt.ro,o,home:ex.home,last:null};
  G={opp:Object.assign({},o,{def}),oc:o.col||COLORS[o.ci],label:'DEFENSE ONLY (TEST)',exh:true,dfo:D,home:ex.home,qLen:S.qLen,clock:S.qLen*3,me:0,op:0,los:25,down:1,fd:35,mode:'banner',ot:false,play:null,bn:null,kick:null,t:0,poss:'opp',
   st:{att:0,comp:0,pyd:0,ryd:0,to:0,ints:0,sacks:0,fdn:0,ptd:0,rtd:0,xp:[0,0],fg:[0,0],tp:[0,0]},qs:{me:[0,0,0,0,0],op:[0,0,0,0,0]},pl:{},ost:{dr:0,pl:0,yd:0,td:0,fg:0,to:0,pt:0},half:false,first:'opp',bp:{x:25,y:20,z:0},ro:0,rs:rngSeed()}; /* v3.93: rs = the game's random stream (eng.js grn) */ /* no G.to: no timeouts */
- try{usgStart()}catch(e){}try{pdaStart()}catch(e){}D.pbk=dfoPbk();D.brain=BRAIN.makeBrain({skill:DFO_SK[DIFF()-1],rng:()=>grn()});D.brain.newGame();
+ try{usgStart()}catch(e){quiet('dfo:dfoStart',e)}try{pdaStart()}catch(e){quiet('dfo:dfoStart',e)}D.pbk=dfoPbk();D.brain=BRAIN.makeBrain({skill:DFO_SK[DIFF()-1],rng:()=>grn()});D.brain.newGame();
  if(S.lg){const _t=S.lg.teams[S.lg.me];S.uni=lgUni(_t)||defaultUni(_t.col)}else if(!S.uni)S.uni=defaultUni(myC());G.opp.uni=G.opp.uni||defaultUni(G.oc,true);unisSet();
  FLIP=driveL();show(null);formation();cam.x=camTarget();
  showBanner('DEFENSE ONLY (TEST)',(ex.home===false?'AT ':'VS ')+o.name+'\nYOU DEFEND EVERY SNAP · '+DFO_N+' POSSESSIONS',2,dfoNext,'#ffd400',true)}
@@ -41,10 +41,10 @@ function dfoCalled(sch,sel){
  const D=G.dfo;G.dcLast=sel==='auto'?null:sel;
  G.def=dfVar(DEFD.find(d=>d.id===defId(sch))||G.def);G.look=G.def;   /* v4.05: a BASIC card plays its version */alignDef();D.sel=dfoSelFor(); /* v3.07: the roster follows the scheme, so the defender you steer is found again by role */
  D.act=D.brain.offense(dfoObsPre());
- try{dfoTn(D)}catch(e){}   /* v3.88: the computer's offense reads my defense calls (tn.js), then my call goes in the book */
+ try{dfoTn(D)}catch(e){quiet('dfo:dfoCalled',e)}   /* v3.88: the computer's offense reads my defense calls (tn.js), then my call goes in the book */
  if(D.act.type==='pass'){D.cp=D.act.play?(NFLC.find(q=>q.name===D.act.play)||null):null;G.flip=false;setRoutes();alignDef()}
  else if(D.act.type==='run'&&!D.act.runPlay){D.cp=dfoRunPlay();if(D.cp){G.flip=false;setRoutes();alignDef();if(gapComputer()==='flip'){G.flip=true;setRoutes();alignDef()}}}   /* v3.69: it picks a gap (inside) or flips the play (outside) by reading the box; G.flip is set the way the call sheet does, then the routes and the defense are set again */   /* v3.20: the computer's run is one of the 4 run plays */
- if(G.trn)try{trnDfoCall(D)}catch(e){}   /* v4.13: TRAINING ROOM: the computer runs the chosen play (trn.js) */
+ if(G.trn)try{trnDfoCall(D)}catch(e){quiet('dfo:dfoCalled',e)}   /* v4.13: TRAINING ROOM: the computer runs the chosen play (trn.js) */
  G.mode='presnap';D.T=DFO_PRE;updCtl()}
 /* v3.20: THE COMPUTER'S RUN PLAY (DEFENSE ONLY's offense; the brain's run rate is unchanged, only what the run is). 3rd or 4th and 2 or less, or inside the 3: DIVE 60, TOSS 40. 2nd or 3rd and 7 or more: DRAW 50, TOSS 25, JET SWEEP 25. Otherwise DIVE 35, TOSS 30, JET SWEEP 25, DRAW 10. The bots and the balance harness call snap('run') themselves and keep the plain run. (The drive sim odTry only writes 'Run +N', so it has no play to pick.) */
 function dfoRunPlay(){
@@ -67,7 +67,7 @@ function dfoTn(D){const lv=tnLv(),cx=tnCtx(),sits=tnSits(cx),d=G.def;
   if(rd&&grn()<tnQ(TN_CAP[lv],.25)){const want=tnCounterOff(rd.type),L=want==='MAX'?NFLC.filter(q=>!q.run&&!q.pa&&!q.nai&&q.name!=='HAIL MARY'&&playMax(q)):NFLR.filter(q=>q.name!=='HAIL MARY'&&tnOffType(playType(q))===want);
    if(L.length){const q=L[Math.floor(grn()*L.length)];D.act=Object.assign({},D.act,{play:q.name});D.tnSwap=want}}}
  if(d){const{R,M}=defRMZ(d),ft=tnDefTypes(d.fam||DC_FAM[d.id],d.hi|0,R,M);tnLog(G.tnD||(G.tnD={}),sits,ft);
-  try{const a=D.act||{},q=a.play&&NFLC.find(x=>x.name===a.play);cnSnapD(ft[0],a.type==='run'||q&&q.run?'RUN':q?tnOffType(playType(q)):'SHORT',sits)}catch(e){}}}   /* v3.96: the coach's note log (cn.js) */
+  try{const a=D.act||{},q=a.play&&NFLC.find(x=>x.name===a.play);cnSnapD(ft[0],a.type==='run'||q&&q.run?'RUN':q?tnOffType(playType(q)):'SHORT',sits)}catch(e){quiet('dfo:dfoTn',e)}}}   /* v3.96: the coach's note log (cn.js) */
 function dfoObsPre(){return{mode:'presnap',down:G.down,los:G.los,fd:G.fd,clock:G.clock,qLen:G.qLen,pat:false,score:{me:G.op,op:G.me},playbook:G.dfo.pbk,defenders:G.defs.map(dfoXy),receivers:G.recs.map((r,i)=>({id:i,x:r.x,y:r.y,route:r.route}))}}
 function dfoObsLive(){const p=G.play,D=G.dfo,q=p.runner;
  return{phase:p.phase==='run'?'run':'back',type:p.type,t:p.t,los:G.los,qb:{x:G.qb.x,y:G.qb.y,arm:RO().qb.arm},bullet:false,ballSpeed:airSpd(G.los),defenders:G.defs.map(dfoXy),preSnap:{defenders:D.pre},
@@ -139,7 +139,7 @@ function dfoKick(type){
  else{S0.fgm++;dfoDrive('FIELD GOAL MISSED',fgDist().toFixed(0)+' YARDS · NO GOOD','#4ee08a',false)}}
 /* ---------- the end card ---------- */
 function dfoOver(){
- const D=G.dfo,s=D.st;G.mode='over';updCtl();show(null);try{recGameEnd()}catch(e){}try{pdaEnd()}catch(e){}
+ const D=G.dfo,s=D.st;G.mode='over';updCtl();show(null);try{recGameEnd()}catch(e){quiet('dfo:dfoOver',e)}try{pdaEnd()}catch(e){quiet('dfo:dfoOver',e)}
  const ypp=s.plays?(s.yds/s.plays).toFixed(1):'0.0',o=G.opp;
  $('post').innerHTML=`<div class="sm">${sc(`DEFENSE ONLY (TEST) · DOES NOT COUNT`)}</div><h1 style="font-size:1.6em">${sc(`THEY SCORED ${G.op}`)}</h1>
   <div class="sm">${sc(`${hmEsc(tn(S.name.slice(0,12)))} DEFENSE VS ${hmEsc(tn(o.name.slice(0,12)))} OFFENSE · LEVEL ${DIFF()}`)}</div>
@@ -150,7 +150,7 @@ function dfoOver(){
   <div class="row"><button class="btn" id="bAgain">PLAY AGAIN</button><button class="btn xs alt" id="bPostGo">BACK</button></div>`;
  $('bAgain').onclick=()=>{EXH={o:D.o,home:D.home};dfoStart(D.auto)};
  $('bPostGo').onclick=()=>{if(S&&S.sbx)xhLeave();else renderHub()};
- try{cnPost(G.op<=7)}catch(e){}   /* v3.96: the COACH'S NOTE card (cn.js) */
+ try{cnPost(G.op<=7)}catch(e){quiet('dfo:dfoOver',e)}   /* v3.96: the COACH'S NOTE card (cn.js) */
  recPost();pdaPost();show('post')}
 /* ---------- your finger: tap a defender before the snap to switch the ring; while it is down in the live play he runs toward it ---------- */
 const dfoField=q=>({x:FLIP?cam.x+(W-q.x)/PPY:cam.x+q.x/PPY,y:clamp((q.y-FT)/UNIT,.3,39.7)});
@@ -165,7 +165,7 @@ function dfoPtr(e,k){
   return}
  if(G.mode!=='live')return;
  D.dn=true;D.tch=dfoField(q);
- if(k===0){try{cv.setPointerCapture(e.pointerId)}catch(_){}}}
+ if(k===0){try{cv.setPointerCapture(e.pointerId)}catch(_){/*fine: pointer gone*/}}}
 /* the ring under your defender (and a dot where your finger is), drawn on the top layer */
 function dfoDraw(){
  const D=G&&G.dfo,m=D&&D.sel;if(!m||G.mode==='banner'||G.mode==='dcall'||G.mode==='over')return;

@@ -10,11 +10,11 @@ const SWQ=(()=>{
  const want=()=>res()||G.mode==='presnap'&&(!!BEAT.on||performance.now()-TAP_T<500);
  /* where he is drawn now, and where he will stand: near either one counts */
  const near=q=>{const at=(x,y)=>Math.hypot(sx(x)-q.x,sy(y)-6-q.y)<NEAR;if(at(G.qb.x,G.qb.y))return true;const f=BEAT.on&&BEAT.on.from&&BEAT.on.from[0]&&BEAT.on.from[0][0];if(f)for(let k=0;k<=1;k+=.25)if(at(f.x+(G.qb.x-f.x)*k,f.y+(G.qb.y-f.y)*k))return true;return false};
- addEventListener('pointerdown',e=>{P=null;try{if(e.target!==cv||!idle()||!want())return;const q=pt(e);if(near(q))P={id:e.pointerId,x:q.x,y:q.y,g:G}}catch(x){}},true);
+ addEventListener('pointerdown',e=>{P=null;try{if(e.target!==cv||!idle()||!want())return;const q=pt(e);if(near(q))P={id:e.pointerId,x:q.x,y:q.y,g:G}}catch(x){quiet('swq:on pointerdown',x)}},true);
  addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;try{if(P.g!==G||!idle()){P=null;return}const q=pt(e);if(Math.hypot(q.x-P.x,q.y-P.y)<MIN)return;const p=P;P=null;
   if(res()){const f=G.bn.fn;G.bn=null;f()}
   if(!G||G.mode!=='presnap'||G.rn)return;BEAT.on=null;TAP_T=0;INP.snap('pass');api.n++;
-  if(G.mode==='live'){ctrl.down=true;ctrl.aim={id:e.pointerId,px:p.x,py:p.y,cx:q.x,cy:q.y};try{cv.setPointerCapture(e.pointerId)}catch(x){}}}catch(x){P=null}},true);
+  if(G.mode==='live'){ctrl.down=true;ctrl.aim={id:e.pointerId,px:p.x,py:p.y,cx:q.x,cy:q.y};try{cv.setPointerCapture(e.pointerId)}catch(x){/*fine: pointer gone*/}}}catch(x){P=null}},true);
  for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{P=null},true);
  /* STADIUM */
  let H=null;const css=(p,z)=>{const V=N3.v,r=N3.ov.getBoundingClientRect(),s=V.project(p.x,p.y,z);return s&&!s.hide?{x:r.left+s.x*r.width/N3.ov.width,y:r.top+s.y*r.height/N3.ov.height}:null};
@@ -27,4 +27,4 @@ const SWQ=(()=>{
  addEventListener('pointermove',e=>{const h=H;if(!h||e.pointerId!==h.id)return;h.cx=e.clientX;h.cy=e.clientY;if(Math.hypot(h.cx-h.x,h.cy-h.y)>=MIN)h.mv=true},true);
  addEventListener('pointerup',e=>{if(H&&e.pointerId===H.id){if(H.mv)H.up=true;else H=null}},true);addEventListener('pointercancel',()=>{H=null},true);
  const api={n:0,MIN,hold,feed};return api})();
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{SWQ})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{SWQ})}catch(e){quiet('swq:start',e)}})}catch(e){quiet('swq:start',e)}

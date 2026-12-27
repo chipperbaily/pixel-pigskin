@@ -3,7 +3,7 @@
    Only the picker's own settings are remembered, under pixelPigskin.exh. The exhibition inside a league (EXHIBITION on the hub) is unchanged. ---------- */
 const XH_KEY='pixelPigskin.exh';   /* v3.71: the level names come from df.js lvName (called when drawn) */
 const XH={src:null,me:null,opp:null,site:true,q:90,flip:true,diff:5,dd:0,drafts:{},cache:{},prev:null,ul:{},more:false,on:false,play:'full',dfa:true};   /* v2.53: ul = the uniforms picked on the EXHIBITION screen (in memory only, key 'league:team'); more / on = the settings card and the ONLINE card are open */
-try{const o=JSON.parse(lsGet(XH_KEY)||'null');if(o&&o.v===1){if(typeof o.src==='string')XH.src=o.src;if(o.site===true||o.site===false||o.site===null)XH.site=o.site;if([60,90,150].includes(o.q))XH.q=o.q;XH.flip=o.flip!==false;if(o.diff>=1&&o.diff<=10)XH.diff=Math.round(o.diff);if(o.dd>=-5&&o.dd<=5)XH.dd=Math.round(o.dd)}}catch(e){}
+try{const o=JSON.parse(lsGet(XH_KEY)||'null');if(o&&o.v===1){if(typeof o.src==='string')XH.src=o.src;if(o.site===true||o.site===false||o.site===null)XH.site=o.site;if([60,90,150].includes(o.q))XH.q=o.q;XH.flip=o.flip!==false;if(o.diff>=1&&o.diff<=10)XH.diff=Math.round(o.diff);if(o.dd>=-5&&o.dd<=5)XH.dd=Math.round(o.dd)}}catch(e){quiet('xh:start',e)}
 const xhSave=()=>lsSet(XH_KEY,JSON.stringify({v:1,src:XH.src,site:XH.site,q:XH.q,flip:XH.flip,diff:XH.diff,dd:XH.dd}));
 /* the leagues you can pick from: saved leagues (not the old classic ones) and the two formats */
 const xhSaved=()=>rdVis().filter(e=>/FORMAT|STANDARD|LEAGUE/.test(e.fmt||'')&&!/CLASSIC/.test(e.fmt||''));   /* v3.56: Standard and Full leagues too ("one of yours") */
@@ -12,7 +12,7 @@ function xhLeague(){
  if(XH.src==null)XH.src=sv.length?sv[0].id:'NFL'; /* nothing picked yet: your most recent league, or a new NFL one */
  if(XH.src!=='NFL'&&XH.src!=='COL'&&!sv.some(e=>e.id===XH.src))XH.src='NFL';
  if(LGF[XH.src]){const L=XH.drafts[XH.src]||(XH.drafts[XH.src]=lgMake('QUICK PLAY',XH.src));return{L,id:null,own:null,cf:lgCfg(L)}}
- let d=XH.cache[XH.src];if(d===undefined){d=XH.cache[XH.src]=(()=>{try{const s=loadSlot(XH.src);if(s&&!s.lg&&s.std){try{s.lg=stdView(s)}catch(x){}}return s&&s.lg?s:null}catch(e){return null}})()}
+ let d=XH.cache[XH.src];if(d===undefined){d=XH.cache[XH.src]=(()=>{try{const s=loadSlot(XH.src);if(s&&!s.lg&&s.std){try{s.lg=stdView(s)}catch(x){quiet('xh:xhLeague',x)}}return s&&s.lg?s:null}catch(e){return null}})()}
  if(!d){XH.src='NFL';return xhLeague()}
  return{L:d.lg,id:XH.src,own:d.std?d.stm|0:d.lg.me,cf:lgCfg(d.lg)}}
 function xhTeams(sel){const n=sel.L.teams.length;
@@ -59,19 +59,19 @@ function hmExh(){
 /* build the throwaway league save the game will run on */
 function xhBuild(){
  const sel=xhLeague();xhTeams(sel);let s;
- if(sel.id){const d=loadSlot(sel.id);if(!d||!d.lg)return null;const p0=S;S=d;try{if(!S.lg.ho){lgOrient(S.lg.sched);S.lg.ho=1}lgSync()}catch(e){}finally{S=p0}s=d}
+ if(sel.id){const d=loadSlot(sel.id);if(!d||!d.lg)return null;const p0=S;S=d;try{if(!S.lg.ho){lgOrient(S.lg.sched);S.lg.ho=1}lgSync()}catch(e){quiet('xh:xhBuild',e)}finally{S=p0}s=d}
  else s=lgNew(sel.L,XH.me,true);
  const L=s.lg,t=L.teams[XH.me],keep=sel.id&&XH.me===sel.own;
  L.me=XH.me;s.name=t.name;
  [XH.me,XH.opp].forEach(i=>{const p=XH.ul[XH.src+':'+i],tt=L.teams[i];if(p&&tt){czWd(tt);CZ_C.forEach(([k])=>{tt.wd.sel[k]=Math.max(0,Math.min(p[k],tt.wd[k].length-1))})}}); /* v2.53: the uniforms picked on the EXHIBITION screen go on the throwaway copy */
  if(!keep){s.r={qb:t.off,wr:t.off,rb:t.off,ol:t.off,def:t.def,k:(t.off+t.def)/2};delete s.ro;delete s.uni;s.names=nmRoster()}
  delete s.id;s.sbx=1;s.qLen=XH.q;s.flip=XH.flip;s.diff=XH.diff;s.dd=XH.dd||0;
- try{{const q=S&&S!==s&&S.qbt||lsGet('pixelPigskin.qbt');if(q)s.qbt=q}}catch(e){}   /* v5.52 (#370): NEW's QB TYPE comes along from your team */
+ try{{const q=S&&S!==s&&S.qbt||lsGet('pixelPigskin.qbt');if(q)s.qbt=q}}catch(e){/*fine: storage*/}   /* v5.52 (#370): NEW's QB TYPE comes along from your team */
  return s}
 /* v2.50: first launch QUICK START (v2.51: the title screen's QUICK GAME is the same call, xhQuick). Device key pixelPigskin.qs = 1 once the first quick game was started (never in saves, backups or reports). */
 const QS_KEY='pixelPigskin.qs';
 const xhQsDone=()=>{try{return lsGet(QS_KEY)==='1'}catch(e){return true}};
-function xhQuick(){try{lsSet(QS_KEY,'1')}catch(e){}USG.q=1;   /* v3.50: usage counts it as a quick game */
+function xhQuick(){try{lsSet(QS_KEY,'1')}catch(e){/*fine: storage*/}USG.q=1;   /* v3.50: usage counts it as a quick game */
  n3Start(()=>{XH.me=null;XH.opp=null;xhGo(true)})}
 const XQ_DE=45;   /* v4.69 (#153): the colour gap QUICK PLAY's opponent must have from your jersey */
 function xhGo(full){
@@ -79,12 +79,12 @@ function xhGo(full){
  if(!s)return;
  const L=s.lg;let wl=false;
  if(full){try{const mt=L.teams[XH.me],mj=(lgUni(mt)||defaultUni(mt.col)).jersey.main,cand=L.teams.map((t,i)=>[i,i===XH.me?-1:jClose(mj,(lgUni(t)||defaultUni(t.col,true)).jersey.main)]).filter(x=>x[0]!==XH.me),far=cand.filter(x=>x[1]>=XQ_DE);   /* v4.69 (#153): QUICK PLAY's random opponent looks clearly different (delta E 45+ as worn); else it wears its white look */
-  if(far.length)XH.opp=far[Math.floor(Math.random()*far.length)][0];else{cand.sort((x,y)=>y[1]-x[1]);if(cand.length)XH.opp=cand[0][0];wl=true}}catch(e){}}
+  if(far.length)XH.opp=far[Math.floor(Math.random()*far.length)][0];else{cand.sort((x,y)=>y[1]-x[1]);if(cand.length)XH.opp=cand[0][0];wl=true}}catch(e){quiet('xh:xhGo',e)}}
  const o=L.teams[XH.opp];
  XH.prev=S;S=s;resetSprites();
  EXH={o:{name:o.name,off:o.off,def:o.def,col:o.col,uni:lgUni(o),id:o.id},home:XH.site,psty:persEx()};
  if(!(!full&&XH.play==='def'&&devOn())){EXH.eng=n3Eng();if(!DL.arm&&!SIT_GO)QPX.exh(EXH)}   /* v5.73 (#439) */
- if(wl){try{const w=whiteLook(o,EXH.o.uni||defaultUni(o.col,true),o.col);if(w)EXH.o.uni=w}catch(e){}}
+ if(wl){try{const w=whiteLook(o,EXH.o.uni||defaultUni(o.col,true),o.col);if(w)EXH.o.uni=w}catch(e){quiet('xh:xhGo',e)}}
  if(!full&&XH.play==='def'&&devOn())dfoStart(XH.dfa);else startGame()} /* v2.58: PLAY: DEFENSE ONLY (TEST) */
 /* back to the home screen's EXHIBITION tab with the real league (if any) loaded again */
 function xhLeave(){if(S&&S.sbx){S=XH.prev;XH.prev=null}gameReset();XH.cache={};gameLand('quick')}   /* v4.88 (#199): one reset and one landing (rst.js); HOME when the quick game came from HOME */
@@ -94,7 +94,7 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest&&e.target.closes
  if(v==='ol')XH.on=!XH.on;
  else if(v==='pf'||v==='pd')XH.play=v==='pd'?'def':'full';
  else if(v==='da1'||v==='da0')XH.dfa=v==='da1';
- else if(v==='more'){XH.more=!XH.more;if(XH.more)setTimeout(()=>{try{document.querySelector('.xhrows').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})}catch(x){}},60)}
+ else if(v==='more'){XH.more=!XH.more;if(XH.more)setTimeout(()=>{try{document.querySelector('.xhrows').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})}catch(x){quiet('xh:on click',x)}},60)}
  else if(/^[ab]-?1$/.test(v)){const sel=xhLeague();xhTeams(sel);const n=sel.L.teams.length,k=v[0],st=+v.slice(1),o=k==='a'?'opp':'me',f=k==='a'?'me':'opp';let nv=(XH[f]+st+n)%n;if(nv===XH[o])nv=(nv+st+n)%n;XH[f]=nv}
  else if(v==='reroll'){XH.drafts[XH.src]=null;XH.ul={}}
  else if(v==='rnd')XH.opp=null;
@@ -141,4 +141,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(a==='go'){startSit(XH.sf);return}xhSitTap(a)});
 
 /* v5.83: MORE OPTIONS stays open while its buttons redraw the page */
-document.addEventListener('toggle',e=>{try{if(e.target&&e.target.classList&&e.target.classList.contains('xhmo'))XH.mo=e.target.open}catch(x){}},true);
+document.addEventListener('toggle',e=>{try{if(e.target&&e.target.classList&&e.target.classList.contains('xhmo'))XH.mo=e.target.open}catch(x){quiet('xh:on toggle',x)}},true);

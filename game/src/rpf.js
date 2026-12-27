@@ -22,7 +22,7 @@ function rpfStyle(){try{return localStorage.getItem('pixelPigskin.style')||null}
 function rpfStart(o){o=o||{};RPF.on=true;RPF.p=null;RPF.last=null;RPF.mv=null;
  RPF.g={fmt:'pp-replay',v:RPF_V,app:typeof APP_VERSION!=='undefined'?APP_VERSION:'?',id:(S&&S.id?S.id:'x')+'-'+Date.now().toString(36),src:o.src||'phone',t0:Date.now(),
   level:typeof DIFF==='function'&&S?DIFF():null,style:rpfStyle(),flip:typeof FLIP!=='undefined'?!!FLIP:null,plays:[],ev:[],end:null};return RPF.g}
-function rpfStop(){if(!RPF.g)return null;rpfClose();const g=RPF.g;try{g.end={me:G?G.me:null,op:G?G.op:null,clock:G?rpr(G.clock):null,over:!!(G&&G.mode==='over')}}catch(e){}RPF.on=false;RPF.g=null;RPF.p=null;return g}
+function rpfStop(){if(!RPF.g)return null;rpfClose();const g=RPF.g;try{g.end={me:G?G.me:null,op:G?G.op:null,clock:G?rpr(G.clock):null,over:!!(G&&G.mode==='over')}}catch(e){quiet('rpf:rpfStop',e)}RPF.on=false;RPF.g=null;RPF.p=null;return g}
 function rpfNow(){return RPF.g}
 /* v5.25 (Build, #289 4): h.play names what ran: a RUN tap on a called pass reads 'RUN (from TE SEAM)'; h.called keeps the called play */
 /* the players in a fixed order: QB, the five receivers, the line, the eleven defenders */
@@ -63,15 +63,15 @@ function rpfEv(ev,d){if(!RPF.on||!RPF.g)return;
  let n3=RPF_N3[ev]||null;if(ev==='INCOMPLETE'&&P&&(P.ref.why==='OUT OF BOUNDS'||P.ref.why==='THROWN AWAY'))n3='OUT_OF_BOUNDS';
  const row=[t,ev,o];if(n3&&n3!==ev)row.push(n3);(P?P.play.ev:RPF.g.ev).push(P?row:[rpr(G?G.clock:0),ev,o])}
 function rpfInp(k,args){if(!RPF.on||!RPF.g||!G)return;const p=G.play,P=RPF.p&&p===RPF.p.ref?RPF.p:null;
- if(k==='throw'&&p){const a0=args[0];if(typeof a0==='number'){let ring=null;try{const t=aimPoint(a0,args[1]);ring={x:rpr(t.x),y:rpr(t.y),away:t.away?1:0}}catch(e){}RPF.last={p,spot:1,x:a0,y:args[1],ring}}
+ if(k==='throw'&&p){const a0=args[0];if(typeof a0==='number'){let ring=null;try{const t=aimPoint(a0,args[1]);ring={x:rpr(t.x),y:rpr(t.y),away:t.away?1:0}}catch(e){quiet('rpf:rpfInp',e)}RPF.last={p,spot:1,x:a0,y:args[1],ring}}
   else RPF.last={p,r:G.recs?G.recs.indexOf(a0):-1}}
  if(k==='qbMove'){const key=args.map(rpr).join(',');if(key===RPF.mv)return;RPF.mv=key}
  const a=args.map(v=>typeof v==='number'?rpr(v):typeof v==='string'||typeof v==='boolean'?v:v&&G.recs&&G.recs.indexOf(v)>=0?'R'+G.recs.indexOf(v):null);
  const row=[P?rpr(p.t):null,k,a];if(P)P.play.inp.push(row);else if((k==='snap'||k==='snapTo')&&G.mode==='presnap')RPF.pin=[0,k,a];   /* the snap input: it belongs to the play it starts */
  else RPF.g.ev.push([rpr(G.clock),'INPUT',{k,a,mode:G.mode}])}
 /* the hooks: every engine event, every input and every step pass through here first (off: one flag test each) */
-{const e0=engEmit;engEmit=function(ev,d){if(RPF.on){try{rpfEv(ev,d)}catch(e){}}return e0(ev,d)}}
-{const g0=gameStep;gameStep=function(dt){g0(dt);if(RPF.on){try{rpfTick()}catch(e){}}}}
+{const e0=engEmit;engEmit=function(ev,d){if(RPF.on){try{rpfEv(ev,d)}catch(e){quiet('rpf:engEmit',e)}}return e0(ev,d)}}
+{const g0=gameStep;gameStep=function(dt){g0(dt);if(RPF.on){try{rpfTick()}catch(e){quiet('rpf:gameStep',e)}}}}
 for(const k of ['snap','snapTo','throw','juke','bullet','keep','fake','gap','gapStep','call','kick','timeout','motion','qbMove','qbJuke']){const f=INP[k];if(typeof f!=='function')continue;
- INP[k]=function(...a){if(RPF.on){try{rpfInp(k,a)}catch(e){}}return f.apply(this,a)}}
-try{if(typeof window!=='undefined'&&typeof queueMicrotask==='function')queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RPF,rpfStart,rpfStop,rpfNow})}catch(e){}})}catch(e){}   /* the page (Build: RECORD NEXT GAME) and the tests */
+ INP[k]=function(...a){if(RPF.on){try{rpfInp(k,a)}catch(e){quiet('rpf:k',e)}}return f.apply(this,a)}}
+try{if(typeof window!=='undefined'&&typeof queueMicrotask==='function')queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RPF,rpfStart,rpfStop,rpfNow})}catch(e){quiet('rpf:start',e)}})}catch(e){quiet('rpf:start',e)}   /* the page (Build: RECORD NEXT GAME) and the tests */

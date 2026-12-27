@@ -89,5 +89,5 @@ function txtCheck(o,B){const bad=[],text={},news={},R={ok:false,text,news,bad};i
  for(const v of Object.keys(o.news||{}).slice(0,40)){const L=o.news[v];if(!/^\d{1,2}\.\d{2}$/.test(v)||!Array.isArray(L)||!L.length||L.length>8||!L.every(s=>line(s,400))){bad.push('news '+v);continue}news[v]=L.slice()}
  R.ok=true;return R}
 function txtUse(o){const r=txtCheck(o,TXB);if(!r.ok)return false;TXP.t=r.text;TXP.news=r.news;return true}
-try{if(typeof pkReg==='function')pkReg('text',txtUse)}catch(e){}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{TXB,TXP,tx,txh,txtCheck,txtUse})}catch(e){}})}catch(e){}
+try{if(typeof pkReg==='function')pkReg('text',txtUse)}catch(e){quiet('text:start',e)}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{TXB,TXP,tx,txh,txtCheck,txtUse})}catch(e){quiet('text:start',e)}})}catch(e){quiet('text:start',e)}

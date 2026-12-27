@@ -15,18 +15,18 @@ function update(dt){   /* v3.90 REFACTOR stage 1: the frame's step = what watche
  if(LV.on)lvStep();if(G.mode==='live')USG.live+=dt;   /* watchers of the frame-start state: online watching, the recorder, highlights, usage */
  if(OL.on)lkPreTick(dt); /* t2: the offense's pre-snap stream (4 a second, at once when the formation changes) */
  gameStep(dt);if(!G)return;
- for(const f of fx)f.life-=dt;fx=fx.filter(f=>f.life>0);try{mqTick()}catch(e){}
- try{if(G.mode!==UPM){if(UPM==='banner'||UPM==='pbp'||UPM==='half'||UPM==='toask')TAP_T=performance.now();UPM=G.mode}}catch(e){}   /* v4.53 (#126 1): a banner or screen just ended: hold field taps 0.5 s */
- cam.x+=(camTarget()-cam.x)*Math.min(1,dt*5);try{pcStep(dt)}catch(e){}}   /* v4.15: PLAY CAM (pcam.js) */
+ for(const f of fx)f.life-=dt;fx=fx.filter(f=>f.life>0);try{mqTick()}catch(e){quiet('p4-loop:update',e)}
+ try{if(G.mode!==UPM){if(UPM==='banner'||UPM==='pbp'||UPM==='half'||UPM==='toask')TAP_T=performance.now();UPM=G.mode}}catch(e){quiet('p4-loop:update',e)}   /* v4.53 (#126 1): a banner or screen just ended: hold field taps 0.5 s */
+ cam.x+=(camTarget()-cam.x)*Math.min(1,dt*5);try{pcStep(dt)}catch(e){quiet('p4-loop:update',e)}}   /* v4.15: PLAY CAM (pcam.js) */
 let last=0;
 /* v2.73 PERF: how fast the game really runs on this phone. Frames of a game on the screen are timed (real time between frames, from requestAnimationFrame). If 15% of the last 120 frames took more than 25 ms the figure layer steps down to 3/4 of its resolution (at most 3 times a game session, never below 1.5 device pixels per game unit): fit() rebuilds it, the field and the figures look a little softer, play gets lighter. The numbers are in the REPORT (FRAMES IN GAME, FIGURE DETAIL). */
 const PERF={n:0,sum:0,max:0,s25:0,s50:0,w:0,ws:0,settle:0,t:0};
 function perfTick(ms){
  if(!(ms>0)||ms>250)return;   /* the first frame, a switched tab or a pause: not a speed measurement */
  if(PERF.settle>0){PERF.settle--;return}
- PERF.n++;PERF.sum+=ms;if(ms>PERF.max)PERF.max=ms;if(ms>25)PERF.s25++;if(ms>50)PERF.s50++;PERF.w++;if(ms>25)PERF.ws++;
+ PERF.n++;PERF.sum+=ms;if(ms>PERF.max)PERF.max=ms;if(ms>25)PERF.s25++;if(ms>50)PERF.s50++;PERF.w++;if(ms>25)PERF.ws++;try{pfTick(ms)}catch(e){quiet('p4-loop:perfTick',e)}
  if(PERF.w>=120){const bad=PERF.ws/PERF.w>=.15;PERF.w=0;PERF.ws=0;
-  if(bad&&FIG.down<3&&FIG.R>1.55&&GMD){FIG.cap=Math.max(1.5,FIG.R*.75);if(FIG.cap0)FIG.cap0=Math.min(FIG.cap0,FIG.cap);FIG.down++;PERF.settle=40;try{fit()}catch(e){}}}}
+  if(bad&&FIG.down<3&&FIG.R>1.55&&GMD){FIG.cap=Math.max(1.5,FIG.R*.75);if(FIG.cap0)FIG.cap0=Math.min(FIG.cap0,FIG.cap);FIG.down++;PERF.settle=40;try{fit()}catch(e){quiet('p4-loop:perfTick',e)}}}}
 let FRGM=true;
 let FRERR=0;const FRERR_MAX=30;
 /* v5.40 (#322, the owner: the game drains the phone's battery): ONE SCHEDULER in front of the frame. requestAnimationFrame still wakes on every screen refresh, but
@@ -56,8 +56,8 @@ function frame(ts){requestAnimationFrame(frame);{const d=ts-FPS.lt;FPS.lt=ts;if(
  if(ms>0&&ms!==Infinity){if(ts+FPS.rr*.5<FPS.due){FPS.held++;return}FPS.due=ts-FPS.due>ms?ts+ms:FPS.due+ms}else FPS.due=0;
  const wasFull=FPS.full;FPS.full=ms<=FPS.rr*1.5||ms<=FPS_FULL+.5;FPS.ran++;frameRun(ts,wasFull&&FPS.full)}
 addEventListener('pointerdown',()=>{FPS.touch=performance.now();FPS.due=0},true);addEventListener('keydown',()=>{FPS.touch=performance.now();FPS.due=0},true);
-function frameRun(ts,full){const raw=ts-PERF.t;PERF.t=ts;if(full&&G&&GMD&&!TURN.on&&!document.hidden&&!gpFrozen())perfTick(raw);const dt=Math.min(G&&G.eng==='new'&&G.mode==='live'&&PEN.p?.15:.05,(ts-last)/1000||0);last=ts;const fz=TURN.on||gpFrozen(),hs=sndHsOn();ANIM_DT=fz||hs?0:dt;try{hitShake(dt);if(!fz&&!hs)update(dt);if(!fz&&GMD)try{sndTick(dt)}catch(e){}   /* v4.18: the hit-stop holds the frame; the crowd follows the game (snd.js) */
- try{tutTick()}catch(e){}if(LV.on&&LV.g)lvDraw();else if(GMD||DS.on||!G||FRGM){render();ghUpdate()}FRGM=GMD||DS.on;try{scrSync();ctlApply()}catch(e){}try{dbxTick()}catch(e){}   /* v4.91 (#206 A): the DOWN BOX (dbx.js) */   /* v4.84 (#196): the one switch for the game controls (ctl.js), every frame *//* v2.76: the first frame after leaving the game screen is still drawn (the park shot and sprite clean-up run in render()); then a menu screen is up and the old game is still in memory: it is not drawn under the menus (it cost 1.9 ms a frame at 4x for nothing). fit() sets GMD again when a game screen opens, so the next frame draws it */FRERR=0}catch(e){console.error(e);const l=errLoc(e);errPush(e&&e.message,l[0],l[1],true);if(++FRERR>=FRERR_MAX)crFatal(e&&e.message)}}   /* v5.40: frame() schedules the next one */   /* v4.11: a frame that keeps failing shows the crash screen (pres.js) */
+function frameRun(ts,full){const raw=ts-PERF.t;PERF.t=ts;if(full&&G&&GMD&&!TURN.on&&!document.hidden&&!gpFrozen())perfTick(raw);const dt=Math.min(G&&G.eng==='new'&&G.mode==='live'&&PEN.p?.15:.05,(ts-last)/1000||0);last=ts;const fz=TURN.on||gpFrozen(),hs=sndHsOn();ANIM_DT=fz||hs?0:dt;try{hitShake(dt);if(!fz&&!hs)update(dt);if(!fz&&GMD)try{sndTick(dt)}catch(e){quiet('p4-loop:frameRun',e)}   /* v4.18: the hit-stop holds the frame; the crowd follows the game (snd.js) */
+ try{tutTick()}catch(e){quiet('p4-loop:frameRun',e)}if(LV.on&&LV.g)lvDraw();else if(GMD||DS.on||!G||FRGM){render();ghUpdate()}FRGM=GMD||DS.on;try{scrSync();ctlApply()}catch(e){quiet('p4-loop:frameRun',e)}try{dbxTick()}catch(e){quiet('p4-loop:frameRun',e)}   /* v4.91 (#206 A): the DOWN BOX (dbx.js) */   /* v4.84 (#196): the one switch for the game controls (ctl.js), every frame *//* v2.76: the first frame after leaving the game screen is still drawn (the park shot and sprite clean-up run in render()); then a menu screen is up and the old game is still in memory: it is not drawn under the menus (it cost 1.9 ms a frame at 4x for nothing). fit() sets GMD again when a game screen opens, so the next frame draws it */FRERR=0}catch(e){console.error(e);const l=errLoc(e);errPush(e&&e.message,l[0],l[1],true);if(++FRERR>=FRERR_MAX)crFatal(e&&e.message)}}   /* v5.40: frame() schedules the next one */   /* v4.11: a frame that keeps failing shows the crash screen (pres.js) */
 
 /* ---------- input ---------- */
 /* ---------- rotation (v1.58): on a touch screen held upright the whole game (#wrap) is turned 90 degrees with CSS ----------
@@ -66,7 +66,7 @@ let ROT=0;
 const ROTKEY='pixelPigskin.rot';
 function coarse(){try{return matchMedia('(pointer: coarse)').matches}catch(e){return false}}
 function rotPref(){return sgv('rot','1')==='-1'?-1:1}   /* v4.54: set.js */
-function setRotPref(v){ssv('rot',v===-1?'-1':'1');fit();try{renderHome()}catch(e){}try{upSync()}catch(e){}}
+function setRotPref(v){ssv('rot',v===-1?'-1':'1');fit();try{renderHome()}catch(e){quiet('p4-loop:setRotPref',e)}try{upSync()}catch(e){quiet('p4-loop:setRotPref',e)}}
 /* v2.06: pt() gives the pointer in DRAWING coordinates. The canvas is cv.width x cv.height (it follows the screen); on the game screen the drawing is shifted by FT, and the kick screen is drawn scaled (k) and shifted by 50 (see render()). */
 let GMD=false; /* the game screen is up (not a menu, not the designer): set by fit() */
 function ptc(x,y){if(!GMD)return{x,y};
@@ -88,13 +88,13 @@ cv.addEventListener('pointerdown',e=>{
  if(G&&G.mode==='presnap'&&G.rn){const q0=pt(e),c=(G.rn.c<0?G.qb:G.recs[G.rn.c]);{const g=gapAt(q0.x,q0.y);if(g){INP.gap(g.i);return}}   /* v3.69: a gap tap never snaps */if(Math.hypot(sx(c.x)-q0.x,sy(c.y)-6-q0.y)<40)INP.snap('run');return}   /* v3.20: on a run play only the RUN box on the carrier snaps it */
  if(G&&G.mode==='presnap'){const q0=pt(e),dq=Math.hypot(sx(G.qb.x)-q0.x,sy(G.qb.y)-6-q0.y),rb=G.recs[3],bk=rbBack(),dr=bk&&!styShows('runBtn')?Math.hypot(sx(rb.x)-q0.x,sy(rb.y)-6-q0.y):99;   /* v3.62: a wide RB is a receiver like the others */
   let dm=99,hit=false;for(let i=0;i<G.recs.length;i++){if(i===3&&bk&&!styShows('runBtn'))continue;const d=Math.hypot(sx(G.recs[i].x)-q0.x,sy(G.recs[i].y)-6-q0.y);if(d<dm)dm=d}if(dm<40&&dm<Math.min(dq,dr)){let ri=-1,rd=99;for(let i=0;i<G.recs.length;i++){if(i===3&&bk&&!styShows('runBtn'))continue;const d=Math.hypot(sx(G.recs[i].x)-q0.x,sy(G.recs[i].y)-6-q0.y);if(d<rd){rd=d;ri=i}}INP.snapTo(ri);return} /* v2.46: a tap on a receiver snaps a pass; v3.46: and throws to him as soon as the QB can */
-  if(Math.min(dq,dr)<40){if(dq<=dr){INP.snap('pass');if(G.mode==='live'){ctrl.aim={id:e.pointerId,px:q0.x,py:q0.y,cx:q0.x,cy:q0.y};try{cv.setPointerCapture(e.pointerId)}catch(_){}}}else INP.snap('run')}return}
- if(G&&G.mode==='kickaim'){const q0=pt(e);ctrl.kaim={px:q0.x,py:q0.y,cx:q0.x,cy:q0.y};INP.kickAim();try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+  if(Math.min(dq,dr)<40){if(dq<=dr){INP.snap('pass');if(G.mode==='live'){ctrl.aim={id:e.pointerId,px:q0.x,py:q0.y,cx:q0.x,cy:q0.y};try{cv.setPointerCapture(e.pointerId)}catch(_){/*fine: pointer gone*/}}}else INP.snap('run')}return}
+ if(G&&G.mode==='kickaim'){const q0=pt(e);ctrl.kaim={px:q0.x,py:q0.y,cx:q0.x,cy:q0.y};INP.kickAim();try{cv.setPointerCapture(e.pointerId)}catch(_){/*fine: pointer gone*/}return}
  if(!G||G.mode!=='live')return;const p=G.play,q=pt(e);
  if(p&&p.opt&&!p.opt.done&&Math.hypot(q.x-sx(G.qb.x),q.y-(sy(G.qb.y)-6))<44){INP.keep();return}   /* v3.81 READ OPTION: a tap on the QB during the mesh keeps it */
  if(p.phase==='back'){
-  if(Math.hypot(q.x-sx(G.qb.x),q.y-(sy(G.qb.y)-6))<70){ctrl.aim={id:e.pointerId,px:q.x,py:q.y,cx:q.x,cy:q.y};try{cv.setPointerCapture(e.pointerId)}catch(_){}}}   /* v4.95 (#212): every other finger during a pass drop-back is qsui.js's move finger (its short tap keeps the old BULLET / throw-to-him meaning) */
- else if(p.phase==='run'){ctrl.ptr=true;ctrl.swp=1;ctrl.anchor=q.y;ctrl.sv=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
+  if(Math.hypot(q.x-sx(G.qb.x),q.y-(sy(G.qb.y)-6))<70){ctrl.aim={id:e.pointerId,px:q.x,py:q.y,cx:q.x,cy:q.y};try{cv.setPointerCapture(e.pointerId)}catch(_){/*fine: pointer gone*/}}}   /* v4.95 (#212): every other finger during a pass drop-back is qsui.js's move finger (its short tap keeps the old BULLET / throw-to-him meaning) */
+ else if(p.phase==='run'){ctrl.ptr=true;ctrl.swp=1;ctrl.anchor=q.y;ctrl.sv=0;try{cv.setPointerCapture(e.pointerId)}catch(_){/*fine: pointer gone*/}}});
 cv.addEventListener('pointermove',e=>{if(DS.on){dsMove(e);return}if(G&&G.dfo){dfoPtr(e,1);return}if(ctrl.aim&&ctrl.aim.id!=null&&e.pointerId!==ctrl.aim.id)return;const q=pt(e);
  if(ctrl.kaim){let dx=q.x-ctrl.kaim.px,dy=q.y-ctrl.kaim.py;const F=kickFull();dx=clamp(dx,-F*100/140,F*100/140);dy=clamp(dy,0,F);ctrl.kaim.cx=ctrl.kaim.px+dx;ctrl.kaim.cy=ctrl.kaim.py+dy}
  else if(ctrl.aim){let dx=q.x-ctrl.aim.px,dy=q.y-ctrl.aim.py;const L=Math.hypot(dx,dy);if(L>140){dx*=140/L;dy*=140/L}ctrl.aim.cx=ctrl.aim.px+dx;ctrl.aim.cy=ctrl.aim.py+dy}
@@ -127,7 +127,7 @@ addEventListener('keydown',e=>{
  else if(k==='arrowdown'||k==='s'){ctrl.dir=1;e.preventDefault()}
  else if(k===' '||k==='shift'){INP.juke();e.preventDefault()}
  else if(k==='m'&&typeof motGo==='function'&&motGo()){}   /* v4.49: M = MOTION while its button shows; otherwise it mutes, as before */
- else if(k==='m'){sndSet(muted);try{sndSync();crowdSync();musSync();if(muted)musStop(.15)}catch(e){}}
+ else if(k==='m'){sndSet(muted);try{sndSync();crowdSync();musSync();if(muted)musStop(.15)}catch(e){quiet('p4-loop:on keydown',e)}}
  else if(k==='b')INP.bullet();
  else if(G&&G.mode==='patchoice'){if(k==='1')INP.call('xp');else if(k==='2')INP.call('two')}
  else if(G&&G.mode==='kickoff'){if(k==='1')INP.call('deep');else if(k==='2')INP.call('onside')}

@@ -12,7 +12,7 @@ const STYLES={
  coach:{t:'Every lever',d:['Every lever is yours.','You kick, and pick your team\'s upgrades','Every show','The full playbook, and you call the defense','Scouting and the numbers'],set:{lv:7,pres:'full',hl:1,kicks:'AIM',up:'MANUAL',ctab:'ALL',to:1,dt:1,dc:1,dfx:'basic',dcall:'SUGGESTED',sn:1},keep:true,moreOpen:true,
   note:'Coach: the full playbook and designer, at ALL-PRO. You kick and you call the defense.',line:'The full playbook and designer, motion, read order and scouting. You kick and you call the defense.'}};
 const STY_KEY='pixelPigskin.style',STYK_KEY='pixelPigskin.stykeep',KK_KEY='pixelPigskin.kicks',UA_KEY='pixelPigskin.autoup',CT_KEY='pixelPigskin.calltab';
-const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){/*fine: storage*/}};
 /* the ordinary settings a style touches: [read, write] */
 const STY_IO={
  lv:[()=>clamp(Math.round(XH.diff||5),1,10),v=>{XH.diff=clamp(Math.round(+v||5),1,10);xhSave();if(!hsHasLg())spdLevel(XH.diff)}],   /* v5.84: the quick-play level (GAME SPEED follows it, unless a league is open: that has its own) */
@@ -24,13 +24,13 @@ const STY_IO={
  dt:[()=>dtIsOn()?1:0,v=>dtSet(!!v)],
  dc:[()=>dcIsOn()?1:0,v=>dcSet(!!v)],
  sn:[()=>v24On('sn')?1:0,v=>v24Set('sn',!!v)],
- dfx:[()=>S&&S.dfx==='advanced'?'advanced':'basic',v=>{if(S&&!S.sbx){S.dfx=v==='advanced'?'advanced':'basic';try{save()}catch(e){}}}],
- dcall:[()=>S&&(S.dcall==='RANDOM'||S.dcall==='KEEP')?S.dcall:'SUGGESTED',v=>{if(S&&!S.sbx){S.dcall=v==='RANDOM'||v==='KEEP'?v:'SUGGESTED';try{save()}catch(e){}}}]};
-const kicksAuto=()=>{try{if(n3Game())return n3KickAuto()}catch(e){}return STY_IO.kicks[0]()==='AUTO'},   /* v5.78 (#461): a STADIUM game has its own setting (n3k.js), AUTO by default */
+ dfx:[()=>S&&S.dfx==='advanced'?'advanced':'basic',v=>{if(S&&!S.sbx){S.dfx=v==='advanced'?'advanced':'basic';try{save()}catch(e){quiet('sy:start',e)}}}],
+ dcall:[()=>S&&(S.dcall==='RANDOM'||S.dcall==='KEEP')?S.dcall:'SUGGESTED',v=>{if(S&&!S.sbx){S.dcall=v==='RANDOM'||v==='KEEP'?v:'SUGGESTED';try{save()}catch(e){quiet('sy:start',e)}}}]};
+const kicksAuto=()=>{try{if(n3Game())return n3KickAuto()}catch(e){quiet('sy:kicksAuto',e)}return STY_IO.kicks[0]()==='AUTO'},   /* v5.78 (#461): a STADIUM game has its own setting (n3k.js), AUTO by default */
  upAuto=()=>STY_IO.up[0]()==='AUTO',callTab0=()=>STY_IO.ctab[0]();
 /* an existing player (any save or older setting on this phone) starts in COACH, so nothing disappears; a new player gets CASUAL when the tutorial ends or is skipped, or at the first league */
 function styInit(){if(setRaw('style'))return;let old=false;
- try{old=rdVis().length>0||Object.keys(localStorage).some(k=>/^pixelPigskin\./.test(k)&&!/\.(tut|fg|fgq|hints|qs|nlmo|style|stykeep|kicks|autoup|calltab|playbook|lastv|pres|usg|theme)$/.test(k))   /* v4.57 (#135 fresh-device check): lastv, pres and usg are written at load, so a brand-new phone was taken for an old one and got COACH */}catch(e){}
+ try{old=rdVis().length>0||Object.keys(localStorage).some(k=>/^pixelPigskin\./.test(k)&&!/\.(tut|fg|fgq|hints|qs|nlmo|style|stykeep|kicks|autoup|calltab|playbook|lastv|pres|usg|theme)$/.test(k))   /* v4.57 (#135 fresh-device check): lastv, pres and usg are written at load, so a brand-new phone was taken for an old one and got COACH */}catch(e){quiet('sy:styInit',e)}
  if(old)ssv('style','coach')}
 const styCur=()=>{const v=setRaw('style');return STYLES[v]?v:'casual'};   /* v4.46: set.js (STYLES is the list of styles) */
 /* v4.90 (#201): styHidden / styShow are gone; screens ask styShows(feature) (p1.js STY_TABLE) */
@@ -60,21 +60,21 @@ const CAS_CON={'SLANTS':['Quick throw over the middle','Receivers cut inside fas
  'HAIL MARY':['Throw it up and hope','Everyone runs deep; throw it into the end zone.']};
 const CAS_TYPE={QUICK:'Quick, short throw',MIDDLE:'Medium throw',DEEP:'Deep throw',SIDELINE:'Throw to the sideline',SCREEN:'Throw behind the blockers',RUN:'Hand it off',MAX:'Extra blockers, then a deep throw'};
 function casCon(p){try{if(!p)return null;if(p.name==='QB SNEAK')return CAS_CON['QB SNEAK'];const c=OFF_CONCEPTS.find(c=>c.plays.includes(p.name));if(c&&CAS_CON[c.k])return CAS_CON[c.k];if(c&&c.k==='SITUATIONAL'&&/HAIL/.test(p.name))return CAS_CON['HAIL MARY'];return null}catch(e){return null}}
-function casLine(p){try{if(!p)return'';const c=casCon(p);if(c)return c[0];let t='';try{t=playMax(p)?'MAX':playType(p)}catch(e){}if(p.run)t='RUN';return CAS_TYPE[t]||'Medium throw'}catch(e){return''}}
+function casLine(p){try{if(!p)return'';const c=casCon(p);if(c)return c[0];let t='';try{t=playMax(p)?'MAX':playType(p)}catch(e){quiet('sy:casLine',e)}if(p.run)t='RUN';return CAS_TYPE[t]||'Medium throw'}catch(e){return''}}
 function casInfo(p){const c=casCon(p);return c?c[1]:casLine(p)+'.'}
 /* the CASUAL SUGGESTED reason (first card of CALL A PLAY): the first that applies */
 function casSugWhy(p){try{const tg=typeof togo==='function'?togo():10,h=G.qLen*2,left=G.ot?G.clock:(G.half||G.clock<=h?G.clock:G.clock-h);
  if(G.down>=3&&tg!=='GOAL'&&tg<=2)return'Short and safe for a first down';if(G.los>=90)return'Good near the end zone';if(left<=G.qLen*.5&&G.me<G.op)return'Gains yards fast';if(tg==='GOAL'||tg>=7)return'Good for a big gain';
- try{const sty=G.opp&&G.opp.dsty;if(sty&&/BLITZ|PRESS|PRESSURE|RUSH/i.test(String(sty)))return'Good against a big rush'}catch(e){}return casLine(p)}catch(e){return casLine(p)}}
+ try{const sty=G.opp&&G.opp.dsty;if(sty&&/BLITZ|PRESS|PRESSURE|RUSH/i.test(String(sty)))return'Good against a big rush'}catch(e){quiet('sy:casSugWhy',e)}return casLine(p)}catch(e){return casLine(p)}}
 function styToast(t){try{let e=document.getElementById('stytoast');if(!e){e=document.createElement('div');e.id='stytoast';e.setAttribute('role','status');document.body.appendChild(e)}
- e.textContent=t;e.classList.add('on');clearTimeout(styToast.t);styToast.t=setTimeout(()=>e.classList.remove('on'),3200)}catch(x){}}
+ e.textContent=t;e.classList.add('on');clearTimeout(styToast.t);styToast.t=setTimeout(()=>e.classList.remove('on'),3200)}catch(x){quiet('sy:styToast',x)}}
 function styEnsure(){if(!setRaw('style'))styPick('casual',true)}
 function styPick(name,quiet){if(!STYLES[name])return;const was=setRaw('style'),st=STYLES[name];
  if(was==='coach'&&name!=='coach'){const k={};for(const x in STY_IO)k[x]=STY_IO[x][0]();lsS(STYK_KEY,JSON.stringify(k))}   /* what the player had in COACH */
  let keep={};if(st.keep&&was!==name){   /* v5.84: tapping the style you are on puts back its own values */try{keep=JSON.parse(lsG(STYK_KEY)||'{}')||{}}catch(e){keep={}}}
  for(const x in st.set)STY_IO[x][1](keep[x]!=null?keep[x]:st.set[x]);
  ssv('style',name);if(!quiet)styToast(st.note);   /* v4.57 (#135): a regular-font toast that says what changed */
- try{if(name==='coach')lsS(NLMO_KEY,'1')}catch(e){}}
+ try{if(name==='coach')lsS(NLMO_KEY,'1')}catch(e){quiet('sy:styPick',e)}}
 /* ----- the settings rows (all ordinary settings) ----- */
 const styBtns=(attr,cur,opts)=>opts.map(([v,t])=>`<button class="btn xs ${cur===v?'sel':'alt'}" ${attr}="${v}" aria-pressed="${cur===v}">${t}</button>`).join('');
 /* v5.84 (#514): the rows a style sets that now differ: the page says CUSTOM and names them */
@@ -85,18 +85,18 @@ const styCards=attr=>Object.keys(STYLES).map(k=>{const on=!!setRaw('style')&&sty
 function styRow(){const mx=styMix();return`<div class="stw syw"><h3 class="sth">How you like to play</h3><div class="syg" role="group" aria-label="How you like to play">${styCards('data-sty')}</div>${mx?`<p class="sm symix">${hmEsc(mx)}</p>`:''}<p class="sm spdn syl">${STYLES[styCur()].line}</p></div>`}
 /* LEVEL on SETTINGS > PLAY: quick play's level. With a league open the row says whose level it is; the league's own stays under LEAGUE */
 function lvRow(){const lg=hsHasLg();return`<div class="stw lvw">${crow(lg?'QUICK PLAY LEVEL':'LEVEL',`<button type="button" class="btn xs alt" data-lvs="-1" aria-label="Easier">-</button><b class="lvv">${lvTxt(XH.diff)}</b><button type="button" class="btn xs alt" data-lvs="1" aria-label="Harder">+</button>`)}<div class="sm spdn">1 is the easiest, 10 the hardest, 5 is even. It counts from your next quick game. A league has its own level.</div></div>`}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lvs]');if(!b)return;STY_IO.lv[1](XH.diff+ +b.dataset.lvs);styRedraw()}catch(x){}});
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lvs]');if(!b)return;STY_IO.lv[1](XH.diff+ +b.dataset.lvs);styRedraw()}catch(x){quiet('sy:on click',x)}});
 /* v5.84 (#514): A NEW PLAYER'S FIRST PICK, once, on the way into the first game: the three presets, one tap, then go */
 function styFirst(go){if(setRaw('style')){go();return}const e=scrOvMake('styp');
  e.innerHTML=`<div class="stpw"><h1 class="mh">HOW DO YOU LIKE TO PLAY?</h1><div class="stpg">${Object.keys(STYLES).map(k=>{const s=STYLES[k];return`<button type="button" class="stpc${s.sug?' sug':''}" data-styp="${k}"><b>${k.toUpperCase()}</b><span>${s.d[0]}</span><span class="stpl">${[lvTxt(s.set.lv)].concat(s.d.slice(1)).map(t=>`<em>${t}</em>`).join('')}</span>${s.sug?'<i>SUGGESTED</i>':''}</button>`}).join('')}</div><p class="sm">You can change it any time in SETTINGS.</p></div>`;
- e.onclick=x=>{const b=x.target.closest&&x.target.closest('[data-styp]');if(!b)return;styPick(b.dataset.styp,true);scrOvHide('styp',true);go()};try{ttlHide()}catch(x){}scrOvShow('styp')}
+ e.onclick=x=>{const b=x.target.closest&&x.target.closest('[data-styp]');if(!b)return;styPick(b.dataset.styp,true);scrOvHide('styp',true);go()};try{ttlHide()}catch(x){quiet('sy:styFirst',x)}scrOvShow('styp')}
 const kkRow=()=>stRow('kkw',n3SetOn()?'PIXEL: KICKS':'KICKS',styBtns('data-kk',STY_IO.kicks[0](),[['AIM','AIM'],['AUTO','AUTO']]),'Auto: extra points and field goals kick themselves, a fair kick with the wind. The 4th-down choice stays yours.');
 const uaRow=()=>stRow('uaw','UPGRADES',styBtns('data-ua',STY_IO.up[0](),[['MANUAL','MANUAL'],['AUTO','AUTO']]),'Auto: after each league game the coach spends your CREDITS on the weakest unit. Your play style sets the starting value; change it any time.');
 const ctRow=()=>stRow('ctw','PLAY CALL OPENS ON',styBtns('data-ct',STY_IO.ctab[0](),[['STARTER','STARTER'],['ALL','ALL PLAYS']]),'Starter is a short list of well-rounded plays. All plays is the whole book.');
-function styRedraw(){try{if($('gset').classList.contains('on'))openSet()}catch(e){}try{if(GPZ&&GPZ.on&&typeof pzSetDraw==='function'&&document.getElementById('pzs')&&document.getElementById('pzs').classList.contains('on'))pzSetDraw()}catch(e){}try{shDraw&&shDraw()}catch(e){}}
+function styRedraw(){try{if($('gset').classList.contains('on'))openSet()}catch(e){quiet('sy:styRedraw',e)}try{if(GPZ&&GPZ.on&&typeof pzSetDraw==='function'&&document.getElementById('pzs')&&document.getElementById('pzs').classList.contains('on'))pzSetDraw()}catch(e){quiet('sy:styRedraw',e)}try{shDraw&&shDraw()}catch(e){quiet('sy:styRedraw',e)}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-sty],[data-kk],[data-ua],[data-ct]');if(!b)return;const d=b.dataset;
  if(d.sty)styPick(d.sty);else if(d.kk)STY_IO.kicks[1](d.kk);else if(d.ua)STY_IO.up[1](d.ua);else if(d.ct)STY_IO.ctab[1](d.ct);
- styRedraw()}catch(x){}});
+ styRedraw()}catch(x){quiet('sy:on click',x)}});
 /* ----- STARTER play list: about 12 well-rounded plays from the current book (book order): 2 quick, 3 mid, 2 deep, 1 side, 1 screen, 2 runs, 1 max protect ----- */
 /* v5.02 (#216): the plays on this level's CALL A PLAY sheet, as S.plays indices (CASUAL: the starters, plus HAIL MARY at the end of a half; STANDARD's BASIC: the concept cards' plays);
    null = the whole book (ADVANCED). The SUGGESTED cards, the PLAY CALL default and CHECK's swaps pick only from these (pc.js sugTop3Sheet). */
@@ -134,6 +134,6 @@ function autoUpSpend(){if(!S||S.sbx||S.lnk||!upAuto()||!(S.lg||S.std))return;con
   if(S.std){if(!stdBuy(best.kind,best.p,best.c))break}
   else{S.credits-=best.c;if(best.kind==='up')S.r[best.p]++;else{const a=best.p.split('.'),z=a.pop(),t=a.reduce((x,y)=>x[y],o);t[z]++}}
   did[best.p]=(did[best.p]|0)+1;spent+=best.c;if(S.std)o=hbRo()}
- const ks=Object.keys(did);if(ks.length){S.aup=ks.map(p=>aupNm(p)+' +'+did[p]).join(', ');S.aupC=spent;   /* v4.76 (#170): the credits really spent (a Standard league pays from its own record, so the old before/after difference read 0) */S.aupW=(S.season|0)*100+(S.week|0);try{save()}catch(e){}}}
+ const ks=Object.keys(did);if(ks.length){S.aup=ks.map(p=>aupNm(p)+' +'+did[p]).join(', ');S.aupC=spent;   /* v4.76 (#170): the credits really spent (a Standard league pays from its own record, so the old before/after difference read 0) */S.aupW=(S.season|0)*100+(S.week|0);try{save()}catch(e){quiet('sy:autoUpSpend',e)}}}
 /* the hub line stays until the next game (it was cleared by the first draw before) */
 const styUpNote=()=>{if(!S||!S.aup)return'';if(S.aupW!=null&&S.aupW!==(S.season|0)*100+(S.week|0)){S.aup='';return''}return`<p class="sm aupn">Coach upgraded: ${hmEsc(S.aup)}</p>`};

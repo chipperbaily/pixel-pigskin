@@ -18,11 +18,11 @@ const OD=(()=>{
  const ok=()=>!(typeof OL!=='undefined'&&OL.on);   /* QUICK PLAY only: Build calls arm() from QUICK PLAY's start, never for RANKED or DEFENSE ONLY */
  function best(){try{const o=JSON.parse(lsGet(KEY)||'null');return o&&o.v===1?o.b:null}catch(e){return null}}
  const better=(a,b)=>!b||(a.won!==b.won?a.won:a.won?(a.left!==b.left?a.left>b.left:a.plays<b.plays):a.plays>b.plays);
- function save(r){try{const b=best(),n={won:r.won,left:r.left,plays:r.plays};if(better(n,b))lsSet(KEY,JSON.stringify({v:1,b:n}))}catch(e){}}
+ function save(r){try{const b=best(),n={won:r.won,left:r.left,plays:r.plays};if(better(n,b))lsSet(KEY,JSON.stringify({v:1,b:n}))}catch(e){quiet('od:save',e)}}
  function end(why){const D=G.od;if(!D||D.done)return true;D.done=1;const won=why==='td';
   const r={won,why,left:Math.max(0,Math.ceil(G.clock||0)),plays:D.n};save(r);r.best=best();D.res=r;
-  try{engEmit('ONE_DRIVE',r)}catch(e){}
-  if(typeof api.onEnd==='function'){try{api.onEnd(r)}catch(e){try{endGame()}catch(x){}}}else{try{endGame()}catch(e){}}
+  try{engEmit('ONE_DRIVE',r)}catch(e){quiet('od:end',e)}
+  if(typeof api.onEnd==='function'){try{api.onEnd(r)}catch(e){try{endGame()}catch(x){quiet('od:end',x)}}}else{try{endGame()}catch(e){quiet('od:end',e)}}
   return true}
  /* the start */
  {const s0=startGame;startGame=function(){const a=armed;armed=false;if(a)SIT_GO=sitNorm(SIT,G&&G.qLen||(typeof S!=='undefined'&&S&&S.qLen)||90);const r=s0.apply(this,arguments);

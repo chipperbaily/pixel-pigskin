@@ -151,7 +151,7 @@ function oppAlt(o,u,col,me){
    const c=[0,1];w.jersey.forEach((x,i)=>{if(i>1&&x&&x.a&&x.n==='WHITE')c.push(i)});
    let best=-1,bd=-1;c.forEach(i=>{if(i===worn||i>=w.jersey.length)return;const d=me&&me.jersey?jClose(me.jersey.main,w.jersey[i].main):0;if(d>bd+1e-9){bd=d;best=i}});
    if(best<0)best=worn===0?1:0;
-   return{helmet:g('helmet',best),jersey:g('jersey',best),pants:g('pants',best),socks:g('socks',best),gloves:w.gloves,shoes:w.shoes,outline:u.outline}}}catch(e){}
+   return{helmet:g('helmet',best),jersey:g('jersey',best),pants:g('pants',best),socks:g('socks',best),gloves:w.gloves,shoes:w.shoes,outline:u.outline}}}catch(e){quiet('ps:oppAlt',e)}
  return awayUni(u,col)}
 /* the guard: when the two jerseys are too close (delta E under 25), use the alternate; if both fail keep the farther one. Pure; the user's uniform is never an input to change. */
 function uniFix(me,op,alt,on){
@@ -168,9 +168,19 @@ let RUNU=null;
 function whiteLook(o,u,col){try{const t=S.lg&&o&&o.id!=null?S.lg.teams[o.id]:null,w=t&&t.wd;
   if(w&&w.jersey){const i=w.jersey.findIndex((x,k)=>k>1&&x&&x.a&&x.n==='WHITE');if(i>=0){const g=(k)=>w[k][Math.min(i,w[k].length-1)];return{helmet:g('helmet'),jersey:g('jersey'),pants:g('pants'),socks:g('socks'),gloves:w.gloves,shoes:w.shoes,outline:u.outline}}}
   const c=col&&col.c&&col.d?col:{c:u.jersey.main,d:u.jersey.main},m=czMk('#ffffff',c.c,'WHITE');return{helmet:m.helmet,jersey:m.jersey,pants:m.pants,socks:m.socks,gloves:u.gloves,shoes:u.shoes,outline:u.outline}}catch(e){return null}}
+/* v5.90 (#569 1): two more looks at the pair, on both engines. The guard above asks for 25, enough side by side but not for small men on a phone (two purples, two blues): under 42 in normal vision the
+   opponent takes its second or its WHITE uniform if that one is clearly further away. Then the rest of the body: when BOTH teams wear pale pants (or pale helmets), the opponent wears his jersey color there. */
+const NEAR=42,pale=h=>{const[L,a,b]=lab76(h);return L>74&&Math.hypot(a,b)<46};
+function uniFar(me,fx,c){const j=me.jersey.main,n0=dE76(j,fx.u.jersey.main);if(n0>=NEAR)return fx;let best=null,bn=NEAR;
+ for(const u of c){if(!u)continue;const n=dE76(j,u.jersey.main),d=jClose(j,u.jersey.main);if(n>=bn&&(d>=25||d>=fx.dE)){bn=n;best={u,sw:true,dE:d}}}return best||fx}
+function uniBody(me,u){const j=u.jersey.main;if(pale(j))return u;const o=Object.assign({},u);
+ if(pale(me.pants.main)&&pale(u.pants.main))o.pants=Object.assign({},u.pants,{main:j,stripe:u.pants.main});
+ if(pale(me.helmet.shell)&&pale(u.helmet.shell))o.helmet=Object.assign({},u.helmet,{shell:j,stripe:u.helmet.shell,logo:u.helmet.shell});
+ return o}
 function unisSet(){
- try{const me=S.uni,o0=G.opp.uni||defaultUni(G.oc,true),af=afIsOn()&&!G.online;let fx=uniFix(me,o0,oppAlt(G.opp,o0,G.oc,me),af);   /* v3.58: online the room decides (olGuestAlt), never this phone's setting */
+ try{const me=S.uni,o0=G.opp.uni||defaultUni(G.oc,true),af=afIsOn()&&!G.online;const alt=oppAlt(G.opp,o0,G.oc,me);let fx=uniFix(me,o0,alt,af);   /* v3.58: online the room decides (olGuestAlt), never this phone's setting */
   if(af&&fx.dE<25){const wl=whiteLook(G.opp,o0,G.oc);if(wl){const d=jClose(me.jersey.main,wl.jersey.main);if(d>fx.dE+1e-9)fx={u:wl,sw:true,dE:d}}}
+  if(af){fx=uniFar(me,fx,[o0,alt,whiteLook(G.opp,o0,G.oc)]);fx.u=uniBody(me,fx.u)}
   const ol=outlineRule(me,fx.u,true);
   RUNU={g:G,me:Object.assign({},me,{outline:ol.a}),opp:Object.assign({},fx.u,{outline:ol.b}),sw:fx.sw,dE:fx.dE}}catch(e){RUNU=null}
  resetSprites()}

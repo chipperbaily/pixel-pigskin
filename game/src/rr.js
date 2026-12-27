@@ -80,5 +80,5 @@ function openRoster(){
  $('ros').innerHTML=p?rrCard(t,p):rrList(t);
  show('ros');const v=$('view');if(v)v.scrollTop=0}
 $('ros').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.rp){const k=b.dataset.rp,v=$('view'),st=v?v.scrollTop:0;RR.sel=k;RR.last=k;RR.back=st;openRoster();const c=$('ros').querySelector('[data-rb]');if(c)try{c.focus({preventScroll:true})}catch(x){}}
- else if(b.dataset.rb){RR.sel=null;openRoster();const v=$('view');if(v&&RR.back)v.scrollTop=RR.back;const r=RR.last&&$('ros').querySelector('[data-rp="'+RR.last+'"]');if(r)try{r.focus({preventScroll:true})}catch(x){}}};
+ if(b.dataset.rp){const k=b.dataset.rp,v=$('view'),st=v?v.scrollTop:0;RR.sel=k;RR.last=k;RR.back=st;openRoster();const c=$('ros').querySelector('[data-rb]');if(c)try{c.focus({preventScroll:true})}catch(x){quiet('rr:onclick',x)}}
+ else if(b.dataset.rb){RR.sel=null;openRoster();const v=$('view');if(v&&RR.back)v.scrollTop=RR.back;const r=RR.last&&$('ros').querySelector('[data-rp="'+RR.last+'"]');if(r)try{r.focus({preventScroll:true})}catch(x){quiet('rr:onclick',x)}}};

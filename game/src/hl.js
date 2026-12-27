@@ -17,9 +17,9 @@ function hlVis(play){if(!play||!G||!hlLastOk())return;const t0=performance.now()
   qb:Object.assign({},G.qb),recs:G.recs.map(r=>Object.assign({},r)),defs:G.defs.map(d=>Object.assign({},d)),ol:G.ol.map(o=>Object.assign({},o))},enumerable:false,configurable:true,writable:true});
  HL.ms+=performance.now()-t0}
 const hlKept=play=>!!play&&(HL.top.some(c=>c.rp===play)||(HL.last&&HL.last.rp===play));
-function hlDrop(play){try{if(play&&play.vis&&!hlKept(play))delete play.vis}catch(e){}}
+function hlDrop(play){try{if(play&&play.vis&&!hlKept(play))delete play.vis}catch(e){quiet('hl:hlDrop',e)}}
 /* a recorded play opens (rpf.js rpfOpen, at the SNAP event): copy the players; the play before it lets go of its copy unless it is kept */
-try{queueMicrotask(()=>{try{const o0=rpfOpen;rpfOpen=function(){const prev=RPF.p&&RPF.p.play;const out=o0.apply(this,arguments);try{hlDrop(prev);if(RPF.p&&RPF.p.play!==prev)hlVis(RPF.p.play)}catch(e){}return out}}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{const o0=rpfOpen;rpfOpen=function(){const prev=RPF.p&&RPF.p.play;const out=o0.apply(this,arguments);try{hlDrop(prev);if(RPF.p&&RPF.p.play!==prev)hlVis(RPF.p.play)}catch(e){quiet('hl:rpfOpen',e)}return out}}catch(e){quiet('hl:start',e)}})}catch(e){quiet('hl:start',e)}
 /* the recorded frames in the drawing's layout: [t, phase, ball x, y, z, QB x, y, then x,y of every receiver, defender and lineman] (rpf keeps QB, receivers, line, defenders, in tenths) */
 function hlFrames(c){const P=c.rp,v=P&&P.vis;if(!v)return[];const f=P.f||[];if(c._fr&&c._fr.n===f.length)return c._fr.a;
  const nR=v.recs.length,nO=v.ol.length,nD=v.defs.length,a=[];
@@ -32,7 +32,7 @@ function hlFrames(c){const P=c.rp,v=P&&P.vis;if(!v)return[];const f=P.f||[];if(c
  Object.defineProperty(c,'_fr',{value:{n:f.length,a},enumerable:false,configurable:true,writable:true});return a}
 /* recs order WR1 WR2 WR3 RB TE -> the box-score slots */
 const HL_SLOT=[2,3,4,1,5];
-function hlName(r){try{const i=G.recs.indexOf(r);if(i>=0)return String(glSlotName(HL_SLOT[i])).toUpperCase();if(r===G.qb)return String(glSlotName(0)).toUpperCase()}catch(e){}return''}
+function hlName(r){try{const i=G.recs.indexOf(r);if(i>=0)return String(glSlotName(HL_SLOT[i])).toUpperCase();if(r===G.qb)return String(glSlotName(0)).toUpperCase()}catch(e){quiet('hl:hlName',e)}return''}
 function hlEnd(kind,x){if(n3Game()){HL.last=null;return}   /* v5.70 (#413): NEW keeps its own film (n3.js n3Last); this is a snap CLASSIC played for it */
  const R=typeof RPF!=='undefined'?RPF.p:null;if(!R||!G||R.ref!==G.play||!R.play.vis)return;const t0=performance.now();
  try{const v=R.play.vis,c=Object.assign({},v,{rp:R.play});Object.defineProperty(c,'fr',{get(){return hlFrames(this)},enumerable:false,configurable:true});
@@ -40,10 +40,10 @@ function hlEnd(kind,x){if(n3Game()){HL.last=null;return}   /* v5.70 (#413): NEW 
   const gain=td?Math.round(100-l):(kind==='incomplete'||it)?0:Math.round((+x||l)-l),conv=c.down===4&&!it&&kind!=='incomplete'&&(td||l+gain>=c.fd);
   const who=hlName(p.runner||null),sc=hlScore({kind,gain,down:c.down,fd:c.fd,los:l,pass,who}),s=sc.s;
   const old=HL.last&&HL.last.rp;
-  try{const L=Object.assign({},c,{g:G,s,cap:hlLastCap(c,kind,gain,pass,who)});Object.defineProperty(L,'fr',{get(){return hlFrames(this)},enumerable:false,configurable:true});HL.last=L}catch(e){}   /* v4.14: REPLAY LAST PLAY (rpl.js) */
+  try{const L=Object.assign({},c,{g:G,s,cap:hlLastCap(c,kind,gain,pass,who)});Object.defineProperty(L,'fr',{get(){return hlFrames(this)},enumerable:false,configurable:true});HL.last=L}catch(e){quiet('hl:hlEnd',e)}   /* v4.14: REPLAY LAST PLAY (rpl.js) */
   if(c.top)hlTop(c,sc);
   if(old&&old!==R.play)hlDrop(old)
- }catch(e){}finally{HL.ms+=performance.now()-t0}}
+ }catch(e){quiet('hl:hlEnd',e)}finally{HL.ms+=performance.now()-t0}}
 /* how good a play is for the HIGHLIGHTS, and what it is called there; one rule for both engines (v5.78, #442) */
 function hlScore(o){const k=o.kind,g=o.gain,td=k==='td',it=k==='int'||k==='pick6',fu=k==='fumble',sk=k==='sack',conv=o.down===4&&!it&&k!=='incomplete'&&(td||o.los+g>=o.fd),by=o.pass?'pass to ':'run by ';
  let s=0;if(td)s+=10+g/10;if(it||fu)s+=8;if(g>=25)s+=g/4;if(sk)s+=4;if(conv)s+=5;
@@ -59,8 +59,8 @@ function hlLastCap(c,kind,gain,pass,who){const ord=['1st','2nd','3rd','4th'][Mat
  return c.q+' · '+ord+' & '+tg+' · '+w}
 /* ----- the replay ----- */
 function hlPost(){
- try{rplPost()}catch(e){}try{if(!HL.top.length||HL.g!==G||!hlOn())return;const post=$('post'),rows=post.querySelectorAll('.row'),row=rows[rows.length-1];if(!row||post.querySelector('#bHl'))return;
- const b=document.createElement('button');b.className='btn alt';b.id='bHl';b.dataset.hl='go';b.textContent='HIGHLIGHTS';row.insertBefore(b,row.firstChild)}catch(e){}}
+ try{rplPost()}catch(e){quiet('hl:hlPost',e)}try{if(!HL.top.length||HL.g!==G||!hlOn())return;const post=$('post'),rows=post.querySelectorAll('.row'),row=rows[rows.length-1];if(!row||post.querySelector('#bHl'))return;
+ const b=document.createElement('button');b.className='btn alt';b.id='bHl';b.dataset.hl='go';b.textContent='HIGHLIGHTS';row.insertBefore(b,row.firstChild)}catch(e){quiet('hl:hlPost',e)}}
 function hlGo(){if(!HL.top.length||HL.rp)return;const L=HL.top.slice().sort((a,b)=>a.n-b.n);
  HL.rp={L,i:0,t:0,last:performance.now(),cam:null,nw:!!L[0].nw};if(L[0].nw)n3RplStart(L[0]);
  let e=$('hlov');if(!e){e=document.createElement('div');e.id='hlov';e.className='hlov';(document.getElementById('app')||document.body).appendChild(e)}
@@ -90,12 +90,12 @@ function hlG(){const r=HL.rp,c=r.L[r.i],fr=c.fr,last=fr[fr.length-1],T=last[0]||
  const tgt=clamp((ph==='air'?ball.x+6:ph==='back'?qb.x+16:ball.x+9)-9-camBehind(),-10,110-VW);
  r.cam=r.cam==null?tgt:r.cam+(tgt-r.cam)*.12;return g}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hl]');if(!b)return;const a=b.dataset.hl;
- if(a==='go')hlGo();else if(a==='skip')hlSkip();else if(a==='close')hlClose()}catch(x){}});
+ if(a==='go')hlGo();else if(a==='skip')hlSkip();else if(a==='close')hlClose()}catch(x){quiet('hl:on click',x)}});
 /* leaving the final screen: the highlights go */
-document.addEventListener('click',e=>{try{if(!HL.top.length)return;const b=e.target.closest&&e.target.closest('#post button');if(b&&!b.dataset.hl&&!b.dataset.rpl&&!b.dataset.rt&&!b.dataset.aws&&b.id!=='bRpuSend'&&b.id!=='bRpuSave'&&b.id!=='bBox')setTimeout(()=>{if(!$('post').classList.contains('on'))hlClear()},0)}catch(x){}});
+document.addEventListener('click',e=>{try{if(!HL.top.length)return;const b=e.target.closest&&e.target.closest('#post button');if(b&&!b.dataset.hl&&!b.dataset.rpl&&!b.dataset.rt&&!b.dataset.aws&&b.id!=='bRpuSend'&&b.id!=='bRpuSave'&&b.id!=='bBox')setTimeout(()=>{if(!$('post').classList.contains('on'))hlClear()},0)}catch(x){quiet('hl:on click',x)}});
 /* SETTINGS > DISPLAY */
 function hlRow(){const on=hlOn();return stRow('hlw','HIGHLIGHTS',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-hlo="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Shows your 3 best plays to watch after the game.')}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hlo]');if(!b)return;const on=b.dataset.hlo==='1';ssv('hl',on?1:0);if(!on){const T=HL.top;HL.top=[];T.forEach(c=>hlDrop(c.rp))}
- const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){}});
+ const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){quiet('hl:on click',x)}});
 /* v4.53 (#126 8): during a highlight or replay, the scoreboard reads the clip's own clock, score and down (p4.js ghUpdate); everything else is the live game */
 function hlBoardG(){try{const r=HL.rp;if(!r||!r.L||!G)return G;const c=r.L[r.i];if(!c||c.clock==null)return G;const g=Object.create(G);Object.assign(g,{clock:c.clock,me:c.me,op:c.op,down:c.down,fd:c.fd,los:c.los,half:c.half,ot:c.ot,mode:'presnap',pat:false});return g}catch(e){return G}}

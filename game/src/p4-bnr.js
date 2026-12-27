@@ -7,7 +7,7 @@ function bnHtml(b){const E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'
 let bnApp=null;
 function bnBox(){try{const ap=bnApp||(bnApp=document.getElementById('app')),b=GMD&&G&&G.mode==='banner'&&G.bn,on=!!(b&&!(b.pre>0)&&!b.tdc&&b.t&&(ap.classList.contains('n3on')||!b.tc&&!b.slide));let e=document.getElementById('n3bn');
  if(!e){if(!on)return;e=document.createElement('div');e.id='n3bn';e.setAttribute('role','status');e.hidden=true;ap.appendChild(e)}
- if(on){const k=b.t+'|'+b.sub+'|'+(b.dl||[]).join('|')+'|'+b.col+'|'+(b.n3h?1:0);if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=bnHtml(b)}}if(e.hidden===on)e.hidden=!on}catch(e){}}
+ if(on){const k=b.t+'|'+b.sub+'|'+(b.dl||[]).join('|')+'|'+b.col+'|'+(b.n3h?1:0);if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=bnHtml(b)}}if(e.hidden===on)e.hidden=!on}catch(e){quiet('p4-bnr:bnBox',e)}}
 /* v1.60: the field goal unit as seen from behind the kicker: our line from the back, their rush from the front */
 function kickFig(u,x,yf,s,back){
  const R=(a,b,w,h,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x+(a-4.5)*s),Math.round(yf-(13-b)*s),Math.ceil(w*s),Math.ceil(h*s))};
@@ -63,12 +63,12 @@ function drawKickAim(){
  if(!(TUT.on&&G.tut)){rtx('Pull down from anywhere. Pull farther for more power.',W/2,FB-2,7,11,'#fff','center',kk);rtx('Straight down aims straight; wind pushes the ball.',W/2,FB+14,7,11,'#b8c4dc','center',kk);rtx('Green line = minimum. Let go to kick.',W/2,FB+30,7,11,'#fff','center',kk)}   /* v3.72: power and aim in plain words */}   /* v3.46: one kick instruction during the guided drive */
 const RBL={ok:false,w:0,h:0}; /* v2.73: the blank (no game) picture is already on the canvas */
 /* v3.49 HIGHLIGHTS: during a replay the field is drawn from a copy of G made from the saved frame (hl.js hlG); the live G and the camera are put back after the draw */
-function render(){if(HL.rp&&!HL.rp.nw&&G&&!DS.on&&!PS.on){const g0=G,c0=cam.x,r=HL.rp;try{G=hlG();cam.x=r.cam;render0();if(!r.pz)r.pz={z:1,fx:50,fy:20};const now=performance.now(),dt=r.pzt?Math.min(.1,(now-r.pzt)/1000):0;r.pzt=now;pcEase(r.pz,pcTarget(G),dt);pcApply(r.pz.z,r.pz.fx,r.pz.fy+(r.pz.ly||0))}catch(e){HL.err=String(e&&e.stack||e)}finally{G=g0;cam.x=c0}return}render0();try{pcApply(cam.z,cam.fx,cam.fy+(cam.ly||0))}catch(e){}}   /* v4.15: PLAY CAM zoom on the canvases, replays included (pcam.js) */
+function render(){if(HL.rp&&!HL.rp.nw&&G&&!DS.on&&!PS.on){const g0=G,c0=cam.x,r=HL.rp;try{G=hlG();cam.x=r.cam;render0();if(!r.pz)r.pz={z:1,fx:50,fy:20};const now=performance.now(),dt=r.pzt?Math.min(.1,(now-r.pzt)/1000):0;r.pzt=now;pcEase(r.pz,pcTarget(G),dt);pcApply(r.pz.z,r.pz.fx,r.pz.fy+(r.pz.ly||0))}catch(e){HL.err=String(e&&e.stack||e)}finally{G=g0;cam.x=c0}return}render0();try{pcApply(cam.z,cam.fx,cam.fy+(cam.ly||0))}catch(e){quiet('p4-bnr:render',e)}}   /* v4.15: PLAY CAM zoom on the canvases, replays included (pcam.js) */
 function render0(){
  cx=LOWX;
  if(PS.on){if(!G||G!==PS.g||!GMD||G.mode!=='park')parkEnd(false);else{let ok=true;try{parkShot()}catch(e){ok=false;PS.err=e;console.error(e);parkEnd(true)}if(ok)return}} /* v2.20: the park shot draws itself on #cbg and nothing else; leaving the game or an error ends it */
  const BQV=typeof bqOn==='function'&&bqOn();   /* v4.24: the behind-the-QB camera (bq.js) */
- wxTint();try{ambParkPre()}catch(e){}parkDraw(!!(GMD&&!DS.on&&G&&!(G.mode==='kickaim'&&G.ka)&&!BQV));try{ambParkPost()}catch(e){} /* v4.22: towers and tablet sticks on the park (amb.js). v2.19: the park behind the field (the picture is made lazily at the first game frame) */
+ wxTint();try{ambParkPre()}catch(e){quiet('p4-bnr:render0',e)}parkDraw(!!(GMD&&!DS.on&&G&&!(G.mode==='kickaim'&&G.ka)&&!BQV));try{ambParkPost()}catch(e){quiet('p4-bnr:render0',e)} /* v4.22: towers and tablet sticks on the park (amb.js). v2.19: the park behind the field (the picture is made lazily at the first game frame) */
  if(DS.on){RBL.ok=false;figClear();drawDesigner();return}
  if(n3Frame())return;   /* v5.45 (#353): a NEW game draws its 3D field instead (n3.js); with no game it frees the view */
  if(!G){figClear();if(!(RBL.ok&&RBL.w===cv.width&&RBL.h===cv.height)){cx.fillStyle='#101820';cx.fillRect(0,0,cv.width,cv.height);RBL.ok=true;RBL.w=cv.width;RBL.h=cv.height}return} /* v2.73: with no game the blank is painted once, not 60 times a second: a canvas that changes every frame kept the whole phone producing a full frame on every menu screen (HOME, hub, settings) */
@@ -79,5 +79,5 @@ function render0(){
   try{cx.fillStyle='#101820';cx.fillRect(0,50,W,H-50);drawKickAim()}finally{W=w0;H=h0;cx.restore()}return}
  if(BQV){const lo=LOWX;cx=lo;try{bqRender(lo)}finally{cx=lo;if(FX&&FIG.dirty)TX.restore()}return}
  const lo=LOWX;cx=lo;lo.save();lo.translate(0,-(FT-HR)); /* v2.10: HR extra rows above the band show the heads at the top sideline. v2.06: all the field drawing keeps its field coordinates (FT..FB); the canvas shows just that band */
- try{drawField();try{ambField()}catch(e){}rainDraw();try{snowDraw()}catch(e){}drawScene();drawOverlay()}finally{cx=lo;lo.restore();if(FX&&FIG.dirty)TX.restore()}}
+ try{drawField();try{ambField()}catch(e){quiet('p4-bnr:render0',e)}rainDraw();try{snowDraw()}catch(e){quiet('p4-bnr:render0',e)}drawScene();drawOverlay()}finally{cx=lo;lo.restore();if(FX&&FIG.dirty)TX.restore()}}
 

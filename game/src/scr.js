@@ -1,7 +1,7 @@
 /* ----- v3.90 SCREENS OF THE GAME'S EVENTS (refactor stage 2, claude/pixel-pigskin-refactor-plan.md). The engine decides and emits one event (eng.js engEmit); these listeners show exactly
    what the same functions showed before, in the same order and with the same timing: FINAL = the post screen (endGame), ASK_DEFENSE = THEIR BALL timeouts question (toAskDef),
    PLAY_RESULT = their drive's play-by-play (pbpShow, the whole pbp block moved here), HALF = halftime (showHalf). ----- */
-function endGameShow(d){const{win,tie,gm,go}=d;try{if(win&&!(G&&G.trn))musFan(d.title?'champ':'win')}catch(e){}   /* v4.20: the win / title fanfare (mus.js) */
+function endGameShow(d){const{win,tie,gm,go}=d;try{if(win&&!(G&&G.trn))musFan(d.title?'champ':'win')}catch(e){quiet('scr:endGameShow',e)}   /* v4.20: the win / title fanfare (mus.js) */
    /* v3.90: was the screen half of endGame (p3.js), same order */
  if(d.exh){const st=G.st,o=G.opp;
   $('post').innerHTML=`<div class="sm">${sc(n3Game()?`QUICK PLAY · ${N3.label} · DOES NOT COUNT`:`QUICK PLAY · DOES NOT COUNT`)}</div><h1 class="${win?'win':tie?'':'lose'}" style="font-size:2em;${win?'color:var(--c-good);text-shadow:none':''}">${win?'VICTORY!':tie?'TIE GAME':'DEFEAT'}${G.ot?' (OT)':''}</h1>
@@ -25,7 +25,7 @@ const halfCas=()=>{try{return !styShows('fullHalftime')&&!G.online}catch(e){retu
 const halfCasHead=()=>`<h1 class="mh">HALFTIME</h1><div class="sm">${sc(`${hmEsc(tn(S.name))} ${G.me} - ${G.op} ${hmEsc(tn(G.opp.name))}`)}</div>`;
 function showHalfShow(d){const{tnl,tryl,cont}=d;   /* v3.90: was the screen half of showHalf (p3.js) */
  $('half').innerHTML=(typeof hlsHtml==='function'?hlsHtml():'')+(halfCas()?halfCasHead():boxHTML(false))+(tnl?'<div class="sm tnhl" role="status">'+sc(tnl)+'</div>':'')+(tryl?'<div class="sm tnhl cntry">'+sc(tryl)+'</div>':'')+'<div class="sm">'+sc((G.first==='me'?hmEsc(G.opp.name):'YOU')+' GET THE BALL TO START THE 2ND HALF')+'</div><div class="abar" role="group" aria-label="Halftime actions"><button class="btn" id="bHalf">START 2ND HALF</button></div>';
- show('half');try{musHype()}catch(e){}try{hlsStart()}catch(e){}$('bHalf').onclick=()=>{show('');cont()};}   /* v4.20: B STADIUM STOMP once at halftime */
+ show('half');try{musHype()}catch(e){quiet('scr:showHalfShow',e)}try{hlsStart()}catch(e){quiet('scr:showHalfShow',e)}$('bHalf').onclick=()=>{show('');cont()};}   /* v4.20: B STADIUM STOMP once at halftime */
 function toAskShow(d){const{start,n}=d;   /* v3.90: was the screen half of toAskDef (p3.js) */
  const e=scrOvMake('toask');   /* v4.89 (#205) */
  e.innerHTML=`<div class="xpc"><h1 class="mh">THEIR BALL</h1><p class="tqq">Use your timeouts to stop the clock? (${n} left)</p><div class="row"><button class="btn" data-toq="1">YES</button><button class="btn alt" data-toq="0">NO</button></div></div>`;
@@ -54,7 +54,7 @@ function pbpOpen(d){const{s,done}=d;   /* v3.90: the PLAY_RESULT listener (was p
  e.classList.add('on');
  const l=$('pbL');l.style.flex='1 1 0';l.style.height='';const rh=big?44:28,h=l.clientHeight,k=Math.max(1,Math.min(Math.floor((h+2)/(rh+2)),L.length));l.style.flex='none';l.style.height=(k*(rh+2)-2)+'px'; /* as many whole rows as fit; v3.51: but no more than the drive has (on a tall screen the block stays centered) */
  pbpBall(-1);pbpBar();
- try{$('pbGo').focus({preventScroll:true})}catch(x){}
+ try{$('pbGo').focus({preventScroll:true})}catch(x){quiet('scr:pbpOpen',x)}
  PBP.wd=setInterval(pbpWatch,100);
  const rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
  if(rm)pbpAll(); /* v2.21: reduced motion shows the final state at once and waits for CONTINUE (no timer) */
@@ -79,7 +79,7 @@ function pbpBar(){
  else if(k==='punt'){tag='YOUR D HELD';col='a';line=n+', punt to your '+s.next+', drive time '+t}
  else{tag='TURNOVER';col='a';line=n+', ball to you at your '+s.next+', drive time '+t}
 if(s.tags&&s.tags.length&&k!=='cut')line+='. '+s.tags.slice(0,3).join(', '); /* v2.59 */
- e.innerHTML=`<span class="tg ${col}">${tag}</span><span class="ln">${hmEsc(line)}</span><span class="scl">${hmEsc(abbr(S.name))} ${G.me}, ${hmEsc(abbr(G.opp.name))} ${G.op+s.pts}</span>`}
+ e.innerHTML=`<span class="tg ${col}">${tag}</span><span class="ln">${hmEsc(line)}</span><span class="scl">${hmEsc(abPair(S.name,G.opp.name)[0])} ${G.me}, ${hmEsc(abPair(S.name,G.opp.name)[1])} ${G.op+s.pts}</span>`}
 function pbpLine(){
  if(!PBP.on||PBP.fin)return;const s=PBP.s,L=s.pl,i=PBP.i,l=$('pbL');if(!l)return;
  const old=l.querySelector('.new');if(old)old.classList.remove('new');

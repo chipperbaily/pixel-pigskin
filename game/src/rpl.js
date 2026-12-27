@@ -11,30 +11,32 @@ const rplBqOk=()=>{try{const c=HL.rp&&HL.rp.mode==='last'?HL.rp.L[0]:HL.last;ret
 const rplBqWant=()=>{try{return RPL.bq&&!!HL.rp&&HL.rp.mode==='last'&&!!RPL.el&&RPL.el.classList.contains('on')&&rplBqOk()}catch(e){return false}};
 function rplView(b){RPL.bq=!RPL.bq;HL.rp&&(HL.rp.cam=null);if(b){b.textContent=RPL.bq?'SIDE':'BEHIND QB';b.setAttribute('aria-label',RPL.bq?'Show the replay from the side':'Show the replay from behind the QB')}}
 const rplHas=()=>!!(HL.last&&HL.last.g&&HL.last.g===G&&G&&!(OL&&OL.on)&&!G.online&&(HL.last.nw?n3Game()&&n3RplOk():!n3Game()&&HL.last.fr&&HL.last.fr.length>1));   /* v5.70 (#413): NEW's last play too (nw = its film, n3.js n3Rpl...); one viewer */
+/* v5.90 (#569 2): the chip stands under MENU, top left; from the 15 in with the offense going left that is on the receivers and the defense, so it waits until the ball is elsewhere */
+const rplOnMen=()=>{try{if(G.los<85)return false;if(!n3Game())return !!FLIP;if(N3.cam==='behind'||!N3.v)return false;return N3.v.project(110,20,0).x<N3.v.project(90,20,0).x}catch(e){return false}};
 /* the chip (ghUpdate, every frame) */
 function rplDraw(){try{const b=document.getElementById('bRpl');if(!b)return;const op=!!(RPL.el&&RPL.el.classList.contains('on'));   /* v4.37 (owner): while the replay is open the REPLAY chip is a yellow CLOSE and the other game buttons go away (body.rplon) */
  document.body.classList.toggle('rplon',op);if(b.dataset.t0==null)b.dataset.t0=b.innerHTML;const want=op?'CLOSE':b.dataset.t0;if(b.innerHTML!==want)b.innerHTML=want;b.dataset.rpl=op?'close':'open';b.setAttribute('aria-label',op?'Close the replay':'Replay the last play');
- const on=op||!!(G&&G.mode==='presnap'&&rplHas()&&!HL.rp&&(typeof UI==='undefined'||!UI.scr));ctlWant('bRpl',on);if(on){const m=document.getElementById('bMenu'),r=m&&m.getBoundingClientRect();if(r&&r.width){const L=Math.round(r.left)+'px',T=Math.round(r.bottom+36)+'px',Wd=Math.round(r.width)+'px';if(b.style.left!==L)b.style.left=L;if(b.style.top!==T)b.style.top=T;if(b.style.minWidth!==Wd)b.style.minWidth=Wd}}}catch(e){}}   /* v4.28: REPLAY sits under MENU (owner) */
+ const on=op||!!(G&&G.mode==='presnap'&&rplHas()&&!HL.rp&&(typeof UI==='undefined'||!UI.scr)&&!rplOnMen());ctlWant('bRpl',on);if(on){const m=document.getElementById('bMenu'),r=m&&m.getBoundingClientRect();if(r&&r.width){const L=Math.round(r.left)+'px',T=Math.round(r.bottom+36)+'px',Wd=Math.round(r.width)+'px';if(b.style.left!==L)b.style.left=L;if(b.style.top!==T)b.style.top=T;if(b.style.minWidth!==Wd)b.style.minWidth=Wd}}}catch(e){quiet('rpl:rplDraw',e)}}   /* v4.28: REPLAY sits under MENU (owner) */
 function rplPost(){try{if(!rplHas())return;const post=$('post');if(!post||post.querySelector('#bRplP'))return;const rows=post.querySelectorAll('.row'),row=rows[rows.length-1];if(!row)return;
- const b=document.createElement('button');b.className='btn alt';b.id='bRplP';b.dataset.rpl='open';b.textContent='REPLAY LAST PLAY';row.insertBefore(b,row.firstChild)}catch(e){}}
+ const b=document.createElement('button');b.className='btn alt';b.id='bRplP';b.dataset.rpl='open';b.textContent='REPLAY LAST PLAY';row.insertBefore(b,row.firstChild)}catch(e){quiet('rpl:rplPost',e)}}
 function rplOpen(){if(!rplHas()||HL.rp)return;const c=HL.last;
  RPL.from={scr:UI.scr||null,over:G.mode==='over'};RPL.spd=1;RPL.state='';RPL.file=null;
  HL.rp={mode:'last',L:[c],i:0,t:0,last:performance.now(),cam:null,nw:!!c.nw};if(c.nw)n3RplStart(c);
  let e=$('rplov');if(!e){e=document.createElement('div');e.id='rplov';e.className='rplov';e.setAttribute('role','dialog');e.setAttribute('aria-label','Replay of the last play');(document.getElementById('app')||document.body).appendChild(e)}
  e.innerHTML=`<div class="hlcap rplcap" role="status">${hmEsc(c.cap||'LAST PLAY')}</div><div class="row rplb"><button type="button" class="btn xs alt" data-rpl="again">AGAIN</button><button type="button" class="btn xs alt" data-rpl="slow" aria-pressed="false">SLOW</button>${rplBqOk()?`<button type="button" class="btn xs alt" data-rpl="view" aria-label="${RPL.bq?'Show the replay from the side':'Show the replay from behind the QB'}">${RPL.bq?'SIDE':'BEHIND QB'}</button>`:''}${c.nw?`<button type="button" class="btn xs alt" data-rpl="cam">CAMERA: ${n3RplCamN()}</button>`:''}<button type="button" class="btn xs" data-rpl="save">SAVE OR SEND</button><button type="button" class="btn xs alt" data-rpl="shape" aria-label="The shape of the video">SHAPE: ${rplTall()?'TALL':'WIDE'}</button>${c.nw?'<button type="button" class="btn xs alt" data-rpl="film" aria-label="Send the play as a file, for the developer">PLAY FILE</button>':''}</div>`;
- e.classList.add('on');RPL.el=e;try{rplDraw()}catch(x){}
+ e.classList.add('on');RPL.el=e;try{rplDraw()}catch(x){quiet('rpl:rplOpen',x)}
  if(RPL.from.over)show(null);
  cancelAnimationFrame(RPL.raf);RPL.raf=requestAnimationFrame(rplStep)}
 const rplLen=()=>{const r=HL.rp;if(r&&r.nw)return n3RplLen();const fr=r&&r.L[0].fr;return fr?(fr[fr.length-1][0]||.1):.1};
 function rplStep(now){const r=HL.rp;if(!r||r.mode!=='last')return;const dt=Math.min(.1,Math.max(0,(now-r.last)/1000));r.last=now;
  const T=rplLen(),V=RPL.rec?RPL.v:null;if(V)V.t+=dt;if(!(V&&V.t<V.lead))r.t=Math.min(T+1.2,r.t+dt*(RPL.rec?1:RPL.spd));if(r.nw&&!n3RplFrame(r.t))r.t=0;   /* NEW: drawn here, so a video frame is taken right after it; it waits while the players load */
- if(RPL.rec){if(V.end==null&&V.t>=Math.max(V.min,V.lead+T+V.tail)&&r.t>=T+.9)V.end=V.t+(V.tall&&RPL_EC.im?RPL_EC.sec:0);if(V.end!=null&&V.card==null)V.card=V.end>V.t;rplComp();if(V.end!=null&&V.t>=V.end){const m=RPL.rec;RPL.rec=null;rplTallEnd();try{m.stop()}catch(e){}}}
+ if(RPL.rec){if(V.end==null&&V.t>=Math.max(V.min,V.lead+T+V.tail)&&r.t>=T+.9)V.end=V.t+(V.tall&&RPL_EC.im?RPL_EC.sec:0);if(V.end!=null&&V.card==null)V.card=V.end>V.t;rplComp();if(V.end!=null&&V.t>=V.end){const m=RPL.rec;RPL.rec=null;rplTallEnd();try{m.stop()}catch(e){/*fine: sound*/}}}
  RPL.raf=requestAnimationFrame(rplStep)}
 function rplAgain(){const r=HL.rp;if(!r)return;r.t=0;r.cam=null;r.last=performance.now()}
 function rplSlow(b){RPL.spd=RPL.spd===1?.5:1;if(b){b.setAttribute('aria-pressed',RPL.spd<1?'true':'false');b.classList.toggle('sel',RPL.spd<1);b.classList.toggle('alt',RPL.spd===1)}}
-function rplClose(){cancelAnimationFrame(RPL.raf);rplTallEnd();if(HL.rp&&HL.rp.nw)n3RplEnd();if(RPL.rec){try{VSND.stop()}catch(e){}try{RPL.rec.onstop=null;RPL.rec.stop()}catch(e){}RPL.rec=null}HL.rp=null;
+function rplClose(){cancelAnimationFrame(RPL.raf);rplTallEnd();if(HL.rp&&HL.rp.nw)n3RplEnd();if(RPL.rec){try{VSND.stop()}catch(e){/*fine: sound*/}try{RPL.rec.onstop=null;RPL.rec.stop()}catch(e){/*fine: sound*/}RPL.rec=null}HL.rp=null;
  const e=$('rplov');if(e){e.classList.remove('on');e.innerHTML=''}
- const f=RPL.from;RPL.from=null;if(f&&f.over&&G&&G.mode==='over')show('post');try{rplDraw()}catch(e){}}
+ const f=RPL.from;RPL.from=null;if(f&&f.over&&G&&G.mode==='over')show('post');try{rplDraw()}catch(e){quiet('rpl:rplClose',e)}}
 /* ----- the video ----- */
 const RPL_W=1280;let RPL_C=null;
 /* v5.78 (#479, owner: "do tall video") SHAPE: TALL (the default) = a 1080x1920 clip for Instagram, TikTok and Stories; WIDE = the video as before. Remembered on the phone.
@@ -46,22 +48,22 @@ const RPL_EC={im:null,p:null,sec:1};
 function rplCard(){if(RPL_EC.im||RPL_EC.p||typeof createImageBitmap!=='function'||!/^http/.test(location.protocol))return;RPL_EC.p=fetch('icons/endcard.webp').then(r=>{if(!r.ok)throw new Error('end card '+r.status);return r.blob()}).then(createImageBitmap).then(b=>{RPL_EC.im=b}).catch(()=>{RPL_EC.p=null})}   /* offline: the next video tries again */
 const RPT={w:1080,H:1920,y:300,h:1170,css:540,px:5},RPT_K='pixelPigskin.vidShape';
 const rplTall=()=>{try{return lsGet(RPT_K)!=='WIDE'}catch(e){return true}};
-function rplShape(b){if(RPL.rec)return;try{lsSet(RPT_K,rplTall()?'WIDE':'TALL')}catch(e){}if(b)b.textContent='SHAPE: '+(rplTall()?'TALL':'WIDE');RPL.file=null;const s=rplBtn('SAVE OR SEND');if(s)s.dataset.rpl='save'}
+function rplShape(b){if(RPL.rec)return;try{lsSet(RPT_K,rplTall()?'WIDE':'TALL')}catch(e){quiet('rpl:rplShape',e)}if(b)b.textContent='SHAPE: '+(rplTall()?'TALL':'WIDE');RPL.file=null;const s=rplBtn('SAVE OR SEND');if(s)s.dataset.rpl='save'}
 function rplTallBox(on){for(const id of['n3gl','n3ov']){const e=document.getElementById(id);if(!e)continue;const s=e.style;if(!on){for(const k of['left','top','width','height','transform','transformOrigin'])s[k]='';continue}
   const p=e.parentNode,W=p.offsetWidth,H=p.offsetHeight,h=Math.round(RPT.css*RPT.h/RPT.w),k=Math.min(1,H/h);Object.assign(s,{width:RPT.css+'px',height:h+'px',left:Math.round((W-RPT.css)/2)+'px',top:Math.round((H-h)/2)+'px',transform:'scale('+k.toFixed(3)+')',transformOrigin:'50% 50%'})}}
-function rplTallEnd(){if(!RPL.v||!RPL.v.box)return;RPL.v.box=0;rplTallBox(false);try{n3Size()}catch(e){}}
+function rplTallEnd(){if(!RPL.v||!RPL.v.box)return;RPL.v.box=0;rplTallBox(false);try{n3Size()}catch(e){quiet('rpl:rplTallEnd',e)}}
 /* the caption in two lines: "Q2 · 4th & 8 · TOUCHDOWN" = the result, then the situation; a kick's is "Q1 · 39-yd field goal · GOOD" */
 function rplCap2(cap){const p=String(cap||'LAST PLAY').split(' · ').map(x=>x.trim()).filter(Boolean);if(p.length<2)return[p[0]||'LAST PLAY',''];if(p.length>2&&!/&/.test(p[1]))return[p.slice(1).join(' '),p[0]];return[p[p.length-1],p.slice(0,-1).join(' · ')]}
 function rplCompTall(){const nw=!!(HL.rp&&HL.rp.nw),V=RPL.v,W=V.w,k=W/RPT.w,H=Math.round(RPT.H*k);if(!RPL_C)RPL_C=document.createElement('canvas');if(RPL_C.width!==W||RPL_C.height!==H){RPL_C.width=W;RPL_C.height=H}
  const x=RPL_C.getContext('2d'),base=document.getElementById(nw?'n3gl':'c');if(!base)return;const bw=base.offsetWidth,bh=base.offsetHeight;if(!bw||!bh)return;
  x.setTransform(k,0,0,k,0,0);if(V.card&&RPL_EC.im){x.imageSmoothingEnabled=true;x.drawImage(RPL_EC.im,0,0,RPT.w,RPT.H);return}x.fillStyle='#0e1424';x.fillRect(0,0,RPT.w,RPT.H);x.save();x.beginPath();x.rect(0,RPT.y,RPT.w,RPT.h);x.clip();x.fillStyle='#2f6b2f';x.fillRect(0,RPT.y,RPT.w,RPT.h);
- if(nw){x.imageSmoothingEnabled=true;for(const id of['n3gl','n3ov']){const cv=document.getElementById(id);if(cv&&cv.width>1)try{x.drawImage(cv,0,RPT.y,RPT.w,RPT.h)}catch(e){}}}
+ if(nw){x.imageSmoothingEnabled=true;for(const id of['n3gl','n3ov']){const cv=document.getElementById(id);if(cv&&cv.width>1)try{x.drawImage(cv,0,RPT.y,RPT.w,RPT.h)}catch(e){quiet('rpl:rplCompTall',e)}}}
  else{x.imageSmoothingEnabled=false;const s=RPT.px*base.height/bh,cw=RPT.w/s,ch=RPT.h/s;   /* every pixel of the field is RPT.px video pixels, a whole number, so none is wider than its neighbour. s = page px to video px; cw, ch = the page px that fit in the box */
-  let bx=bw/2,by=bh/2;try{const f=rplBall();if(f!=null){bx=f[0]*bw;by=f[1]*bh}}catch(e){}
+  let bx=bw/2,by=bh/2;try{const f=rplBall();if(f!=null){bx=f[0]*bw;by=f[1]*bh}}catch(e){quiet('rpl:rplCompTall',e)}
   const want=Math.max(0,Math.min(bw-cw,bx-cw/2));V.x=V.x==null?want:V.x+(want-V.x)*.12;const wy=Math.max(0,Math.min(bh-ch,by-ch/2));V.y=V.y==null?wy:V.y+(wy-V.y)*.08;
   x.translate(-Math.round(V.x*s),RPT.y-Math.round(V.y*s));x.scale(s,s);
   for(const id of['cbg','c','cfg','ctp']){const cv=document.getElementById(id);if(!cv||!cv.width||cv.width<2||!cv.offsetWidth)continue;x.save();
-   try{x.drawImage(cv,cv.offsetLeft-base.offsetLeft,cv.offsetTop-base.offsetTop,cv.offsetWidth,cv.offsetHeight)}catch(e){}x.restore()}}
+   try{x.drawImage(cv,cv.offsetLeft-base.offsetLeft,cv.offsetTop-base.offsetTop,cv.offsetWidth,cv.offsetHeight)}catch(e){quiet('rpl:rplCompTall',e)}x.restore()}}
  x.restore();x.fillStyle='#ffd400';x.fillRect(0,RPT.y-6,RPT.w,6);x.fillRect(0,RPT.y+RPT.h,RPT.w,6);
  const t=(s,y,px,font,col,w)=>{x.textAlign='center';x.textBaseline='alphabetic';let z=px;do{x.font=(w||'')+z+'px '+font;z-=2}while(x.measureText(s).width>RPT.w-100&&z>16);x.fillStyle=col;x.fillText(s,RPT.w/2,y)};
  const c=rplCap2(HL.rp&&HL.rp.L[0].cap);t(c[0].toUpperCase(),190,58,"'Press Start 2P', Atk, monospace",'#ffd400');if(c[1])t(c[1].toUpperCase(),262,42,'Atk, sans-serif','#ffffff','700 ');
@@ -76,34 +78,34 @@ function rplComp(){if(RPL.v&&RPL.v.tall)try{return rplCompTall()}catch(e){RPL.ve
  const z=(!nw&&typeof PC_CUR!=='undefined'&&PC_CUR.z>1)?PC_CUR:null;
  for(const id of nw?['n3gl','n3ov']:['cbg','c','cfg','ctp']){const cv=document.getElementById(id);if(!cv||!cv.width||cv.width<2||!cv.offsetWidth)continue;
   x.setTransform(1,0,0,1,0,0);if(z&&id!=='cbg'){x.translate(z.ox*k,z.oy*k);x.scale(z.z,z.z);x.translate(-z.ox*k,-z.oy*k)}
-  try{x.drawImage(cv,(cv.offsetLeft-base.offsetLeft)*k,(cv.offsetTop-base.offsetTop)*k,cv.offsetWidth*k,cv.offsetHeight*k)}catch(e){}}
+  try{x.drawImage(cv,(cv.offsetLeft-base.offsetLeft)*k,(cv.offsetTop-base.offsetTop)*k,cv.offsetWidth*k,cv.offsetHeight*k)}catch(e){quiet('rpl:rplComp',e)}}
  x.setTransform(1,0,0,1,0,0);
  const cap=HL.rp&&HL.rp.L[0].cap||'';const fs=Math.max(14,Math.round(H/22));x.font=`700 ${fs}px Atk, sans-serif`;x.textBaseline='top';
  const tw=x.measureText(cap).width;x.fillStyle='rgba(6,10,20,.82)';x.fillRect((W-tw)/2-12,10,tw+24,fs+14);x.fillStyle='#ffd400';x.fillText(cap,(W-tw)/2,17);
  const mk='PIXEL PIGSKIN',ms=Math.max(11,Math.round(H/34));x.font=`700 ${ms}px 'Press Start 2P', Atk, monospace`;const mw=x.measureText(mk).width;
- x.fillStyle='rgba(6,10,20,.6)';x.fillRect(W-mw-22,H-ms-20,mw+14,ms+12);x.fillStyle='#ffd400';x.fillText(mk,W-mw-15,H-ms-14)}catch(e){}}
-function rplMime(){try{if(typeof MediaRecorder==='undefined')return null;for(const m of['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])if(MediaRecorder.isTypeSupported(m))return m}catch(e){}return null}
+ x.fillStyle='rgba(6,10,20,.6)';x.fillRect(W-mw-22,H-ms-20,mw+14,ms+12);x.fillStyle='#ffd400';x.fillText(mk,W-mw-15,H-ms-14)}catch(e){quiet('rpl:rplComp',e)}}
+function rplMime(){try{if(typeof MediaRecorder==='undefined')return null;for(const m of['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])if(MediaRecorder.isTypeSupported(m))return m}catch(e){quiet('rpl:rplMime',e)}return null}
 const rplName=ext=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return'pigskin-play-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.'+ext};
 function rplBtn(t,dis){try{const b=RPL.el&&RPL.el.querySelector('[data-rpl="save"],[data-rpl="share"]');if(b){b.textContent=t;b.disabled=!!dis}return b}catch(e){return null}}
 function rplSave(){if(RPL.file)return rplShare(true);if(RPL.rec)return;const mime=rplMime();
  if(!mime){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}
  const tall=rplTall(),r0=HL.rp;if(tall)rplCard();rplTallEnd();RPL.v={tall,w:RPT.w,t:0,lead:tall?(r0&&r0.nw?.2:.8):0,tail:tall?1.2:1,min:tall?3.2:0,x:null,y:null,box:0};
- if(tall){r0.t=0;if(r0.nw){RPL.v.box=1;rplTallBox(true);n3RplFrame(0)}const q=performance.now();for(let i=0;i<4;i++)rplComp();try{RPL_C.getContext('2d').getImageData(0,0,1,1)}catch(e){}RPL.v.ms=(performance.now()-q)/4;if(RPL.v.ms>24)RPL.v.w=720}
+ if(tall){r0.t=0;if(r0.nw){RPL.v.box=1;rplTallBox(true);n3RplFrame(0)}const q=performance.now();for(let i=0;i<4;i++)rplComp();try{RPL_C.getContext('2d').getImageData(0,0,1,1)}catch(e){quiet('rpl:rplSave',e)}RPL.v.ms=(performance.now()-q)/4;if(RPL.v.ms>24)RPL.v.w=720}
  rplComp();let st;try{st=RPL_C.captureStream(tall&&RPL.v.ms<11?60:30)}catch(e){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}
  /* #535: the sound track (vsnd.js); without one, or if this phone can't record it, the video is silent, as before */
  let snd=null,am=null;const T0=rplLen(),R=r0&&r0.nw?N3R:null;try{am=VSND.mime(mime);const rl=R&&R.R&&R.R.reel;snd=am&&VSND.start(r0.L[0].cap,T0,RPL.v.lead,Math.max(RPL.v.min,RPL.v.lead+T0+RPL.v.tail)+(tall?RPL_EC.sec:0),R?{ev:rl&&rl.events,t0:R.t0}:{fr:r0.L[0].fr});if(snd)st.addTrack(snd)}catch(e){snd=null}
- const quiet=()=>{try{VSND.stop();if(snd)st.removeTrack(snd)}catch(e){}snd=null},vb=tall?8000000:2500000;
+ const quiet=()=>{try{VSND.stop();if(snd)st.removeTrack(snd)}catch(e){/*fine: sound*/}snd=null},vb=tall?8000000:2500000;
  let m=null;if(snd)try{m=new MediaRecorder(st,{mimeType:am,videoBitsPerSecond:vb,audioBitsPerSecond:128000})}catch(e){quiet()}
  if(!m)try{m=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:vb})}catch(e){try{m=new MediaRecorder(st)}catch(x){rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true);return}}
  const parts=[];m.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
- RPL.snd=!!snd;m.onstop=()=>{try{VSND.stop()}catch(e){}try{st.getTracks().forEach(t=>t.stop())}catch(e){}const type=(m.mimeType||mime).split(';')[0],ext=/mp4/.test(type)?'mp4':'webm';
+ RPL.snd=!!snd;m.onstop=()=>{try{VSND.stop()}catch(e){/*fine: sound*/}try{st.getTracks().forEach(t=>t.stop())}catch(e){/*fine: sound*/}const type=(m.mimeType||mime).split(';')[0],ext=/mp4/.test(type)?'mp4':'webm';
   const blob=new Blob(parts,{type});RPL.file=new File([blob],rplName(ext),{type});RPL.blobN=blob.size;rplShare(false)};
- const r=HL.rp;r.t=0;r.cam=null;r.last=performance.now();RPL.rec=m;rplBtn('MAKING VIDEO…',true);try{m.start(250)}catch(e){RPL.rec=null;try{VSND.stop()}catch(x){}rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true)}}
+ const r=HL.rp;r.t=0;r.cam=null;r.last=performance.now();RPL.rec=m;rplBtn('MAKING VIDEO…',true);try{m.start(250)}catch(e){RPL.rec=null;try{VSND.stop()}catch(x){/*fine: sound*/}rplTallEnd();rplBtn('VIDEO NOT SUPPORTED ON THIS DEVICE',true)}}
 async function rplShare(tap){const f=RPL.file;if(!f)return;
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Pixel Pigskin',text:HL.last&&HL.last.cap||''});RPL.state='shared';rplBtn('SHARED');return}}
  catch(e){if(e&&e.name==='AbortError'){rplBtn('SHARE VIDEO');return}if(!tap&&e&&e.name==='NotAllowedError'){const b=rplBtn('SHARE VIDEO');if(b)b.dataset.rpl='share';return}}
  try{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);RPL.state='saved';rplBtn('SAVED')}catch(e){rplBtn('COULD NOT SAVE')}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rpl]');if(!b)return;e.preventDefault();const a=b.dataset.rpl;
- if(a==='open')rplOpen();else if(a==='again')rplAgain();else if(a==='slow')rplSlow(b);else if(a==='view')rplView(b);else if(a==='cam')b.textContent='CAMERA: '+n3RplCam();else if(a==='film')n3FilmSend(b);else if(a==='shape')rplShape(b);else if(a==='save')rplSave();else if(a==='share')rplShare(true);else if(a==='close')rplClose()}catch(x){}});
+ if(a==='open')rplOpen();else if(a==='again')rplAgain();else if(a==='slow')rplSlow(b);else if(a==='view')rplView(b);else if(a==='cam')b.textContent='CAMERA: '+n3RplCam();else if(a==='film')n3FilmSend(b);else if(a==='shape')rplShape(b);else if(a==='save')rplSave();else if(a==='share')rplShare(true);else if(a==='close')rplClose()}catch(x){quiet('rpl:on click',x)}});
 
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RPL,RPL_EC,RPL_CV:()=>RPL_C,rplCap2,rplTall})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RPL,RPL_EC,RPL_CV:()=>RPL_C,rplCap2,rplTall})}catch(e){quiet('rpl:start',e)}})}catch(e){quiet('rpl:start',e)}

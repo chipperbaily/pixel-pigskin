@@ -8,7 +8,7 @@ const DIR=path.resolve(dirA||[path.join(SRC,'packs'),path.join(SRC,'..','packs')
 const P=new Function(rd('packs.js')+'\nreturn{cosCheck,dlCheck,lgpCheck}')(),X=new Function(rd('text.js').replace(/^try\{.*$/gm,'')+'\nreturn{txtCheck,TXB}')();
 /* the game's own cosmetics, from rt.js */
 const rt=rd('rt.js'),cut=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw new Error('packs-check: '+a+' not found');return s.slice(i,j)};
-const B=new Function(cut(rt,'const RT_TIER=','const RT_PIC=')+'\nreturn RT_BASE')();
+const B=new Function(cut(rt,'const RT_TIER=','\nRT_PIC=')+'\nreturn RT_BASE')();
 for(const n of only?[only]:names){const f=path.join(DIR,n,'current.json');console.log('--- '+n);let t,o;try{t=fs.readFileSync(f,'utf8');o=JSON.parse(t)}catch(e){ok(false,n+'/current.json: '+e.message);continue}
  ok(t.length<=300000,'size '+(t.length/1024).toFixed(1)+' KB (up to 293)');
  const r=(n==='cosmetics'?P.cosCheck(o,B):n==='daily'?P.dlCheck(o):n==='text'?X.txtCheck(o,X.TXB):P.lgpCheck(o));ok(r.ok,'the game can read it');for(const b of r.bad)ok(false,'left out: '+b);if(!r.ok)continue;

@@ -3,7 +3,7 @@
    pixelPigskin.tut = '1' once the tutorial was finished or skipped; pixelPigskin.fg = '1' once the first league game was played; pixelPigskin.fgq = '1' once "Want it harder?" was answered.
    SHOW TIPS AGAIN (hnReset) clears pixelPigskin.tut too. The guided drive is the EXHIBITION quick game with fixed choices (tutGo); its text sits in the field tip's place (the canvas tip is hidden while a step waits). */
 const TUT_KEY='pixelPigskin.tut',FG_KEY='pixelPigskin.fg',FGQ_KEY='pixelPigskin.fgq';
-const tuGet=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return true}},tuSet=k=>{try{localStorage.setItem(k,'1')}catch(e){}};
+const tuGet=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return true}},tuSet=k=>{try{localStorage.setItem(k,'1')}catch(e){/*fine: storage*/}};
 const TUT={on:false,step:0,soft:false,xp:0,done:false,ring:0};
 const TU_STEPS=[
  ['pass',()=>tx('first.pass')],
@@ -18,7 +18,7 @@ const tuKey=()=>TU_STEPS[TUT.step]?TU_STEPS[TUT.step][0]:'';
 /* the guided drive and the first league game play below the level setting (S.diff never changes): one level, or two at 5 and below, never under 1. The soft tutorial defense plays at level 1. */
 const ezDrop=()=>{if(!G||!G.ez)return 0;if(TUT.on&&TUT.soft&&G.tut)return 9;const d=Math.round(S&&S.diff||5);return d<=5?2:1};
 function tutGo(){
- if(OL.on)return;let from='home';try{if((typeof HP!=='undefined'&&HP.on)||(UI&&(UI.scr==='help'||(UI.scr==='menu'&&HOME.tab==='help'))))from='help'}catch(e){}try{ttlHide()}catch(e){}
+ if(OL.on)return;let from='home';try{if((typeof HP!=='undefined'&&HP.on)||(UI&&(UI.scr==='help'||(UI.scr==='menu'&&HOME.tab==='help'))))from='help'}catch(e){quiet('tu:tutGo',e)}try{ttlHide()}catch(e){quiet('tu:tutGo',e)}
  const keep={src:XH.src,me:XH.me,opp:XH.opp,diff:XH.diff,dd:XH.dd,q:XH.q};
  XH.src='NFL';XH.me=0;XH.opp=1;let s=null;try{s=xhBuild()}catch(e){s=null}Object.assign(XH,keep);
  if(!s)return;
@@ -35,19 +35,19 @@ function tutMove(m){if(!TUT.on||!G||!G.tut)return;const k=tuKey();
  else if(k==='run'&&m==='run')TUT.step=3;
  else if(k==='call'&&(m==='calls'||m==='snap'))TUT.step=4;
  tutDraw()}
-function tutSkip(){if(!TUT.on)return;TUT.on=false;TUT.soft=false;tuSet(TUT_KEY);try{styEnsure()}catch(e){}tutDraw()}
-function tutEnd(){TUT.on=false;TUT.soft=false;TUT.done=true;tuSet(TUT_KEY);try{styEnsure()}catch(e){}tutDraw()}
+function tutSkip(){if(!TUT.on)return;TUT.on=false;TUT.soft=false;tuSet(TUT_KEY);try{styEnsure()}catch(e){quiet('tu:tutSkip',e)}tutDraw()}
+function tutEnd(){TUT.on=false;TUT.soft=false;TUT.done=true;tuSet(TUT_KEY);try{styEnsure()}catch(e){quiet('tu:tutEnd',e)}tutDraw()}
 /* v5.78 (#468, owner: "make sure exit tutorial is big obvious button"): EXIT TUTORIAL stands in the top right corner, under the scoreboard, at every step, the opening show included (v5.83, #513: it moved from corner to corner). One tap: the tutorial is done, and the QUICK PLAY set-up opens
    (or HOW TO PLAY, when it was started there), as LEAVE GAME does (ex.js xpLeave). Shown and hidden by ctl.js like the other game buttons */
 function tutXBtn(){try{const on=!!(TUT.on&&G&&G.tut);let b=document.getElementById('tutx');if(!b){if(!on)return;b=document.createElement('button');b.type='button';b.id='tutx';b.className='bt';b.textContent='EXIT TUTORIAL';
   b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();if(TUT.on)xpLeave()});document.getElementById('app').appendChild(b)}
- ctlWant('tutx',on)}catch(e){}}
+ ctlWant('tutx',on)}catch(e){quiet('tu:tutXBtn',e)}}
 /* "if any other kind of game has been played, clear quick game as if tutorial had been finished": any game that is not the tutorial counts, from its kickoff; and once at start-up for a phone that has played before (tutOld) */
-function tutOther(){try{if(!G||G.tut||TUT.on||TUT.og===G)return;TUT.og=G;if(!tutDone())tuSet(TUT_KEY);if(!tuGet(FG_KEY))tuSet(FG_KEY);lsSet(QS_KEY,'1')}catch(e){}}
+function tutOther(){try{if(!G||G.tut||TUT.on||TUT.og===G)return;TUT.og=G;if(!tutDone())tuSet(TUT_KEY);if(!tuGet(FG_KEY))tuSet(FG_KEY);lsSet(QS_KEY,'1')}catch(e){quiet('tu:tutOther',e)}}
 function tutOld(){try{const K='pixelPigskin.tutOld';if(localStorage.getItem(K)==='1')return;localStorage.setItem(K,'1');if(tutDone())return;
   const has=k=>{const v=localStorage.getItem(k);return!!v&&v.length>2},u=usgGet().g||{};
-  if(rdVis().length||has('pixelPigskin.daily')||has('pixelPigskin.ranked')||Object.keys(u).some(m=>m!=='tutorial'&&u[m]&&u[m][0]>0)){tuSet(TUT_KEY);tuSet(FG_KEY);lsSet(QS_KEY,'1')}}catch(e){}}
-try{queueMicrotask(tutOld)}catch(e){}
+  if(rdVis().length||has('pixelPigskin.daily')||has('pixelPigskin.ranked')||Object.keys(u).some(m=>m!=='tutorial'&&u[m]&&u[m][0]>0)){tuSet(TUT_KEY);tuSet(FG_KEY);lsSet(QS_KEY,'1')}}catch(e){quiet('tu:tutOld',e)}}
+try{queueMicrotask(tutOld)}catch(e){quiet('tu:start',e)}
 /* called every frame from the game loop */
 function tutTick(){
  tutOther();tutXBtn();
@@ -79,7 +79,7 @@ function tutDraw(){
   html=`<div class="tuh tuh-${k}" aria-hidden="true"><i></i></div><div class="tuc tus" role="status"><span class="tut-t">${t}</span></div>`}
  else if(TUT.on&&TUT.ring&&performance.now()-TUT.ring<3500&&G&&G.tut){st='ring';html=`<div class="tuc tus" role="status"><span class="tut-t">Green is open, yellow is tight, red is covered.</span></div>`}
  if(el.dataset.s!==st){el.dataset.s=st;el.innerHTML=html;el.classList.toggle('on',!!st)}
- if(st){try{const g=document.getElementById('gh'),b=g&&g.getBoundingClientRect();if(b&&b.height)el.style.setProperty('--tuy',Math.round(b.bottom+4)+'px')}catch(e){}}   /* v3.46: just under the scoreboard */
+ if(st){try{const g=document.getElementById('gh'),b=g&&g.getBoundingClientRect();if(b&&b.height)el.style.setProperty('--tuy',Math.round(b.bottom+4)+'px')}catch(e){quiet('tu:tutDraw',e)}}   /* v3.46: just under the scoreboard */
  if(st&&st!=='ready'&&st!=='ring')tuPlace(el,st)}
 /* the hand goes on the player it is about (canvas pixels to page pixels), the text in the field tip's place near the bottom of the field */
 function tuPlace(el,k){try{
@@ -89,8 +89,8 @@ function tuPlace(el,k){try{
  if(k==='pass')at(G.qb);else if(k==='quick')at(G.recs[0]);else if(k==='run')at(G.recs[3]);
  else if(k==='call'||k==='d4'||k==='pat'){const b=document.getElementById('bPlay');if(b){const q=b.getBoundingClientRect();x=q.left+q.width/2;y=q.top+q.height/2}}
  h.style.left=Math.round(x)+'px';h.style.top=Math.round(y)+'px';
- const back=sx(G.los-4)<sx(G.los)?-1:1;h.style.setProperty('--bk',back*36+'px')}catch(e){}}
-function tutLeague(){try{if(S&&S.sbx)xhLeave()}catch(e){}try{HOME.qk=null;if(!HOME.qk)hmQuickApply(true)}catch(e){}hmOpen('new')}
+ const back=sx(G.los-4)<sx(G.los)?-1:1;h.style.setProperty('--bk',back*36+'px')}catch(e){quiet('tu:tuPlace',e)}}
+function tutLeague(){try{if(S&&S.sbx)xhLeave()}catch(e){quiet('tu:tutLeague',e)}try{HOME.qk=null;if(!HOME.qk)hmQuickApply(true)}catch(e){quiet('tu:tutLeague',e)}hmOpen('new')}
 /* the first league game: easier, then one question on the final screen */
 /* v3.80: the first-game easing is for the first season only: a league simmed past its first season has no "(first game)" any more */
 function fgSsn(){try{return S&&S.std?(+S.std.ssn||1):(+(S&&S.season)||1)}catch(e){return 1}}
@@ -105,6 +105,6 @@ function fgPost(){if(!G||G.exh||G.tut||OL.on||G.online||!S||S.sbx)return'';if(G.
  return''}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-fg]');if(!b)return;tuSet(FGQ_KEY);
  if(S){S.adj=S.adj||{};lvAdjAnswer(S.adj,b.dataset.fg==='keep',S.season|0)}
- if(b.dataset.fg==='up'&&S){S.diff=clamp(Math.round(S.diff||5)+1,1,10);spdLevel(S.diff)}if(b.dataset.fg==='down'&&S){S.diff=clamp(Math.round(S.diff||5)-1,1,10);spdLevel(S.diff)}if(S)save();const q=document.getElementById('fgq');if(q)q.remove()}catch(x){}});
+ if(b.dataset.fg==='up'&&S){S.diff=clamp(Math.round(S.diff||5)+1,1,10);spdLevel(S.diff)}if(b.dataset.fg==='down'&&S){S.diff=clamp(Math.round(S.diff||5)-1,1,10);spdLevel(S.diff)}if(S)save();const q=document.getElementById('fgq');if(q)q.remove()}catch(x){quiet('tu:on click',x)}});
 /* v3.71: "Level: PRO" on the GAME card opens SETTINGS on the league tab, where the level row is */
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lvgo]');if(!b)return;hsSetTab('lg')}catch(x){}});
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lvgo]');if(!b)return;hsSetTab('lg')}catch(x){quiet('tu:on click',x)}});

@@ -58,12 +58,12 @@ function persOpen(k,fn){
    const v=b.dataset.pk;if(v==='x'){persClose();return}
    const i=v==='a'?null:+v,kk=PERS.k;
    if(kk==='ex')PERS.ex=i;else PERS.cl=i==null?null:{key:persKey(),i};
-   persClose();if(PERS.fn)try{PERS.fn()}catch(e2){}})}
+   persClose();if(PERS.fn)try{PERS.fn()}catch(e2){quiet('op:on click',e2)}})}
  PERS.k=k;PERS.fn=fn||null;
  const cur=persCur(k),row=(v,n,t,on)=>`<button type="button" class="btn ${on?'sel':'alt'} hbli" data-pk="${v}" aria-pressed="${on}"><span class="hbln"><b>${n}</b><small>${sc(`${t}`)}</small></span>${on?'<i class="hbbd">PICKED</i>':''}</button>`;
  e.innerHTML=`<div class="xpc"><h1 class="mh">OPPONENT STYLE</h1><div class="sm">${sc(`How the opponent plays this one game. It is not saved on any team.`)}</div>
  <div class="hbtd" style="width:100%;max-width:34em">${row('a','AUTO',"The usual: no special personality.",cur==null)}${PERS_N.map((p,i)=>row(i,p[0],p[1],cur===i)).join('')}</div>
  ${drvPref()?'':`<div class="sm">${sc(`Most of a personality shows with new drives.`)}</div>`}
  <button class="btn" data-pk="x">CLOSE</button></div>`;
- scrOvShow('pers');try{e.focus()}catch(x){}}
+ scrOvShow('pers');try{e.focus()}catch(x){quiet('op:persOpen',x)}}
 function persClose(){scrOvHide('pers')}

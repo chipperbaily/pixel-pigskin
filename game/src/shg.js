@@ -15,11 +15,11 @@ function shgCard(){try{shgClose();const d=document.createElement('div');d.id='sh
  /* v4.07 (bulletin #42): the card is a layer over the whole page. It went into the first '.screen.on', which on an installed iPad could be a hidden screen behind HOME:
     the tap did nothing there and the card showed up later on a league screen. Now it is never inside a screen; CLOSE, Escape, a tap outside or any screen change removes it. */
  const ov=document.createElement('div');ov.id='shgo';ov.className='shgov';ov.appendChild(d);ov.addEventListener('click',e=>{if(e.target===ov)shgClose()});document.body.appendChild(ov);
- try{const x=d.querySelector('[data-shr="x"]');x&&x.focus({preventScroll:true})}catch(e){}}catch(e){}}
+ try{const x=d.querySelector('[data-shr="x"]');x&&x.focus({preventScroll:true})}catch(e){quiet('shg:shgCard',e)}}catch(e){quiet('shg:shgCard',e)}}
 document.addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='Esc')&&document.getElementById('shgo'))shgClose()});
 async function shgCopy(){const s=document.querySelector('#shgc .shgs'),u=document.querySelector('#shgc .shgu');let ok=false;
- try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(SHG_URL);ok=true}}catch(e){}
- if(!ok&&u){try{u.focus();u.select();ok=document.execCommand&&document.execCommand('copy')}catch(e){}}
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(SHG_URL);ok=true}}catch(e){quiet('shg:shgCopy',e)}
+ if(!ok&&u){try{u.focus();u.select();ok=document.execCommand&&document.execCommand('copy')}catch(e){quiet('shg:shgCopy',e)}}
  if(s)s.textContent=ok?'Copied.':'Press and hold the link to copy it.'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-shr]');if(!b)return;const a=b.dataset.shr;
  if(a==='go')shgShare();else if(a==='qr')shgCard();else if(a==='copy')shgCopy();else if(a==='x')shgClose()});

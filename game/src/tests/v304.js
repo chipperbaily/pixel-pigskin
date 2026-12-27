@@ -26,7 +26,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  const R=process.env.RULES||require('path').join(__dirname,'..','..','firestore.rules');   /* v5.31 (#301): the one rules file */
  if(fs.existsSync(R)){const t=fs.readFileSync(R,'utf8');ok(/data\.plays\.size\(\) <= 120/.test(t)&&/d\.pb\.plays\.size\(\) <= 120/.test(t)&&!/plays\.size\(\) <= 80/.test(t),'7: rules candidate: account book and team pb at most 120, no 80 left on plays')}
  else console.log('     (rules candidate not in this workspace: check skipped)');
- const F=fs.readFileSync('/home/claude/t/lk/fake-firestore.mjs','utf8');
+ const F=fs.readFileSync(require('path').join(__dirname,'lk/fake-firestore.mjs'),'utf8');
  ok(/newData\.plays\.length <= 120/.test(F)&&/d\.pb\.plays\.length <= 120/.test(F),'8: the fake Firestore takes 120 plays in the account book and the team pb');
  w.close();
  console.log(fails?('FAILED '+fails+' of '+n):('ALL '+n+' CHECKS PASSED'));process.exit(fails?1:0)})();

@@ -71,7 +71,7 @@ function lfDraw(){
  if(!lfOn())return;
  lfInit();
  const st=S.std.ph;let h;
- try{kpLfAuto(st)}catch(e){}   /* v3.45 KEY PLAYERS: the auto entries (free agency when nobody beats a key player, AUTO CUT) */
+ try{kpLfAuto(st)}catch(e){quiet('lf:lfDraw',e)}   /* v3.45 KEY PLAYERS: the auto entries (free agency when nobody beats a key player, AUTO CUT) */
  try{h=st==='dr'?lfDr():st==='fa'?lfFa():lfCut()}
  catch(e){h=`<h1 class="mh">OFFSEASON</h1><p class="sm">${sc('SOMETHING WENT WRONG DRAWING THIS SCREEN. YOUR LEAGUE IS SAVED. TAP SYNC NOW OR OPEN THE LEAGUE AGAIN.')}</p><div class="row">${lfBtn('sync','SYNC NOW','xs alt')}</div>`;console.error(e)}
  const o=$('ofs'),keep=o.scrollTop,same=LF.keep;o.innerHTML=h;show('ofs');o.scrollTop=same?keep:0;LF.keep=false}
@@ -150,7 +150,7 @@ async function lfStep(act,auto){
   if(r.held&&k.es&&k.es.waiting>1)label+=' '+k.es.waiting+' TEAMS ARE WAITING.';
   (r.ignored||[]).forEach(g=>{label+=' '+nm(g.t)+': the cut list did not fit, so it was not used.'});
   LNA.msg=label;LF.com=label;note=label}
- finally{LNA.busy=false;if(S===s){try{if(lfOn())lfDraw();else if(UI.scr==='ofs')renderHub();else lnRefresh()}catch(e){}if(note)notice(note)}}}
+ finally{LNA.busy=false;if(S===s){try{if(lfOn())lfDraw();else if(UI.scr==='ofs')renderHub();else lnRefresh()}catch(e){quiet('lf:lfStep',e)}if(note)notice(note)}}}
 /* ----- the depth chart (before game 1 only) ----- */
 const lfDepthOK=()=>{
  if(!lfFull()||S.lnk.st)return false;const L=S.std,m=S.lnk.lastMeta||{};

@@ -16,7 +16,7 @@ const bkShapeOK=H=>H===undefined||(!!H&&typeof H==='object'&&Number.isInteger(H.
 /* does the object look like one of our league saves? (teams, a season, a my-team id) */
 function bkShape(d){
  if(!d||typeof d!=='object'||Array.isArray(d))return false;
- try{styFix(d)}catch(e){}   /* v2.37: team style records are normalized or dropped here too */
+ try{styFix(d)}catch(e){quiet('bk:bkShape',e)}   /* v2.37: team style records are normalized or dropped here too */
  if(!(+d.season>=1))return false;
  if(d.std){try{const L=d.std;return!!(L&&typeof L.rs==='number'&&L.rules&&Array.isArray(L.sch)&&bkShapeOK(L.shape)&&L.sch.length===(L.shape?L.shape.games:STD_CFG.games)&&L.sch.every(x=>Array.isArray(x)&&x.length===(L.shape?L.shape.n/2:4))&&Array.isArray(L.teams)&&L.teams.length===(L.shape?L.shape.n:8)&&Number.isInteger(d.stm)&&d.stm>=0&&d.stm<L.teams.length&&(d.stx===undefined||(!!d.stx&&typeof d.stx==='object'&&(d.stx.relief===0||d.stx.relief===1||(d.stx.relief===undefined&&(d.stx.drv===0||d.stx.drv===1)))&&(d.stx.drv===undefined||d.stx.drv===0||d.stx.drv===1)))&&(d.lnk===undefined||lnShape(d))&&typeof d.name==='string'&&(L.dp==='full'?FULL.checkFull(L):STD.checkLeague(L)).length===0&&stdView(d))}catch(e){return false}}   /* v2.23: a Standard league: 8 teams, 23 starters each, valid ratings */
  if(d.lg){const L=d.lg;return!!(L&&Array.isArray(L.teams)&&L.teams.length>=2&&Number.isInteger(L.me)&&L.teams[L.me]&&typeof L.teams[L.me]==='object')}
@@ -62,21 +62,21 @@ function bkCommit(items,pbk){
    let base=String(d.std?d.std.nm:d.lg?d.lg.name:d.name),n=base,k=2;while(taken.has(n))n=base+' ('+(k++)+')';
    taken.add(n);if(d.std)d.std.nm=n;else if(d.lg)d.lg.name=n;else d.name=n;
    d.id=id;
-   try{pbMerge(d.plays);if(pbk)pbMerge(pbk);pbk=null}catch(e){}   /* v2.53: the plays of an imported league join the one playbook (same name and routes = one play; same name, other routes = both) */
+   try{pbMerge(d.plays);if(pbk)pbMerge(pbk);pbk=null}catch(e){quiet('bk:bkCommit',e)}   /* v2.53: the plays of an imported league join the one playbook (same name and routes = one play; same name, other routes = both) */
    if(!writeSlot(d))return{ok:false,msg:"Couldn't save the league (storage may be full). Nothing existing was changed.",ids,names};
    ids.push(id);names.push(n)}
   return{ok:true,ids,names}
  }catch(e){return{ok:false,msg:"Couldn't save the league. Nothing existing was changed.",ids,names}}}
 async function importCode(text){
  const r=await bkUnpack(text);if(!r.ok)return r;
- const c=bkCommit(r.items,r.playbook);if(c.ok){try{if(typeof HOME!=='undefined'&&$('menu').classList.contains('on'))renderHome()}catch(e){}}return c}
-function bkMark(ids){try{const ix=rdIdx(),now=Date.now();let ch=false;ix.forEach(e=>{if(ids==='all'||ids.includes(e.id)){e.exp=now;ch=true}});if(ch)wrIdx(ix)}catch(e){}}
-queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{exportCode,importCode,decodeCode:bkUnpack})}catch(e){}});
+ const c=bkCommit(r.items,r.playbook);if(c.ok){try{if(typeof HOME!=='undefined'&&$('menu').classList.contains('on'))renderHome()}catch(e){quiet('bk:importCode',e)}}return c}
+function bkMark(ids){try{const ix=rdIdx(),now=Date.now();let ch=false;ix.forEach(e=>{if(ids==='all'||ids.includes(e.id)){e.exp=now;ch=true}});if(ch)wrIdx(ix)}catch(e){quiet('bk:bkMark',e)}}
+queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{exportCode,importCode,decodeCode:bkUnpack})}catch(e){quiet('bk:start',e)}});
 
 /* ----- panels (shown over whatever screen is open, so they work from the home page and the hub) ----- */
 function bkPanel(html){let e=$('bk');if(!e){e=scrOvMake('bk');e.addEventListener('input',bkInput)}   /* v4.89 (#205): built, shown and hidden by the screen manager (scrm.js) */
  e.innerHTML=html;scrOvShow('bk');return e}
-function bkClose(){scrOvHide('bk');BK.seq++;BK.code='';BK.items=null;try{if($('menu').classList.contains('on'))renderHome()}catch(x){}}
+function bkClose(){scrOvHide('bk');BK.seq++;BK.code='';BK.items=null;try{if($('menu').classList.contains('on'))renderHome()}catch(x){quiet('bk:bkClose',x)}}
 const bkSet=(id,t)=>{const e=$(id);if(e)e.textContent=sc(t)};
 async function bkOpenExport(id){
  try{
@@ -96,11 +96,11 @@ async function bkOpenExport(id){
 const bkDone=()=>bkMark(BK.id==='all'?'all':[BK.id]);
 async function bkCopy(){
  const c=BK.code,b=document.querySelector('#bk [data-bk=copy]');if(!c)return;
- const fallback=()=>{const t=$('bkbox');if(!t)return;t.style.display='block';t.value=c;t.focus();t.select();try{t.setSelectionRange(0,c.length)}catch(e){}
-  let done=false;try{done=document.execCommand&&document.execCommand('copy')}catch(e){}
+ const fallback=()=>{const t=$('bkbox');if(!t)return;t.style.display='block';t.value=c;t.focus();t.select();try{t.setSelectionRange(0,c.length)}catch(e){quiet('bk:fallback',e)}
+  let done=false;try{done=document.execCommand&&document.execCommand('copy')}catch(e){quiet('bk:fallback',e)}
   if(done){bkDone();bkSet('bkst','COPIED');if(b){b.textContent='COPIED';setTimeout(()=>{b.textContent='COPY CODE'},2000)}}
   else{bkDone();bkSet('bkst','Copy was blocked. The code is selected below: press and hold, then copy.')}};
- try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(c);bkDone();bkSet('bkst','COPIED');if(b){b.textContent='COPIED';setTimeout(()=>{b.textContent='COPY CODE'},2000)};return}}catch(e){}
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(c);bkDone();bkSet('bkst','COPIED');if(b){b.textContent='COPIED';setTimeout(()=>{b.textContent='COPY CODE'},2000)};return}}catch(e){quiet('bk:bkCopy',e)}
  fallback()}
 async function bkShare(){try{await navigator.share({title:'Pixel Pigskin backup',text:BK.code});bkDone();bkSet('bkst','SHARED')}catch(e){if(!e||e.name!=='AbortError')bkSet('bkst','Sharing failed. Use COPY CODE or SAVE FILE.')}}
 function bkFile(){try{
@@ -142,15 +142,15 @@ function bkDoImport(){
 const BK_ASK='pixelPigskin.safeask';
 function bkSafe(id){try{const e=rdIdx().find(x=>x.id===id);if(S&&S.id===id&&S.lnk)return'acct';if(e&&e.lk)return'acct';   /* v3.65: a league with a link code (in the account, or linked with friends) is already online; signed out the account's code list is empty, so the saved code alone says so. No cloud copy is made for it. */if(cgGet(id))return'cloud';return''}catch(x){return''}}
 function bkAsked(id){try{const o=JSON.parse(lsGet(BK_ASK)||'{}')||{};return!!o[id]}catch(e){return false}}
-function bkAskedSet(id){try{const o=JSON.parse(lsGet(BK_ASK)||'{}')||{};o[id]=1;lsSet(BK_ASK,JSON.stringify(o))}catch(e){}}
+function bkAskedSet(id){try{const o=JSON.parse(lsGet(BK_ASK)||'{}')||{};o[id]=1;lsSet(BK_ASK,JSON.stringify(o))}catch(e){/*fine: storage*/}}
 function bkNag(){try{
  const h=$('hub');if(!h||!S||!S.id||S.sbx||S.phase!=='reg'||$('bknag'))return;
  const g=(+S.w||0)+(+S.l||0)+(+S.t||0);if(g<1)return;   /* after the first game, so a brand-new league is not asked twice (START LEAGUE already offered it) */
  if(bkSafe(S.id)||bkAsked(S.id))return;
  const cloud=cgHostOK(),mv=(()=>{try{return acEmail()&&acCanMove(S)}catch(e){return false}})();   /* v3.82: signed in, the offer is MOVE TO MY ACCOUNT */
- h.insertAdjacentHTML('afterbegin',`<div class="row bkask" id="bknag"><span class="bkq">${mv?'This league is only on this device. Move it to your account?':cloud?'This league is only on this device. Keep it safe online?':'This league is only on this device. Save it to a file?'}</span><button class="btn xs" data-bk="${mv||cloud?'safe':'hubfile'}">${mv?'MOVE TO MY ACCOUNT':cloud?'YES':'SAVE TO A FILE'}</button><button class="btn xs alt" data-bk="nodis">NOT NOW</button></div>`)}catch(e){}}
+ h.insertAdjacentHTML('afterbegin',`<div class="row bkask" id="bknag"><span class="bkq">${mv?'This league is only on this device. Move it to your account?':cloud?'This league is only on this device. Keep it safe online?':'This league is only on this device. Save it to a file?'}</span><button class="btn xs" data-bk="${mv||cloud?'safe':'hubfile'}">${mv?'MOVE TO MY ACCOUNT':cloud?'YES':'SAVE TO A FILE'}</button><button class="btn xs alt" data-bk="nodis">NOT NOW</button></div>`)}catch(e){quiet('bk:bkNag',e)}}
 /* one file for one league (or all), no code on screen */
-async function bkSaveFile(id){try{try{if(S&&S.id===id)saveNow()}catch(x){}const code=await exportCode(id),ix=rdIdx(),e=ix.find(x=>x.id===id),nm=id==='all'?'all-leagues':String(e?e.name:'league').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||'league';
+async function bkSaveFile(id){try{try{if(S&&S.id===id)saveNow()}catch(x){quiet('bk:bkSaveFile',x)}const code=await exportCode(id),ix=rdIdx(),e=ix.find(x=>x.id===id),nm=id==='all'?'all-leagues':String(e?e.name:'league').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||'league';
  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([code],{type:'text/plain'}));a.href=u;a.download='pixel-pigskin-'+nm+'.txt';a.style.display='none';document.body.appendChild(a);a.click();
  setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1500);bkMark(id==='all'?'all':[id]);notice('FILE SAVED')}catch(x){notice("COULDN'T SAVE THE FILE")}}
 document.addEventListener('click',e=>{try{
@@ -158,9 +158,9 @@ document.addEventListener('click',e=>{try{
  const a=b.dataset.bk;
  if(a==='export')bkOpenExport(b.dataset.id);else if(a==='all')bkOpenExport('all');else if(a==='import')bkOpenImport();
  else if(a==='close')bkClose();else if(a==='copy')bkCopy();else if(a==='share')bkShare();else if(a==='file')bkFile();else if(a==='doimport')bkDoImport();
- else if(a==='hubexp'){if(S&&S.id){try{saveNow()}catch(x){}bkOpenExport(S.id)}}   /* owner tool (developer switch): the code export */
+ else if(a==='hubexp'){if(S&&S.id){try{saveNow()}catch(x){quiet('bk:on click',x)}bkOpenExport(S.id)}}   /* owner tool (developer switch): the code export */
  else if(a==='hubfile'){if(S&&S.id){bkAskedSet(S.id);const n=$('bknag');if(n)n.remove();bkSaveFile(S.id)}}
  else if(a==='allfile')bkSaveFile('all');
  else if(a==='safe'){if(S&&S.id){bkAskedSet(S.id);const n=$('bknag');if(n)n.remove();if(acEmail()&&acCanMove(S))acMoveAsk();else{CG.from='offer';cgShow('offer',S.id);const y=document.querySelector('#cg [data-cg="create"]');if(y)y.click()}}}
  else if(a==='nodis'){if(S&&S.id)bkAskedSet(S.id);const n=$('bknag');if(n)n.remove()}
- }catch(x){}});
+ }catch(x){quiet('bk:on click',x)}});

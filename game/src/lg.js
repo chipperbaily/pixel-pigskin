@@ -270,7 +270,7 @@ function lgAfterGame(win,tie,cr,mp,op,src){
   else if(S.std&&stdConsGi()===1)S.round=LG().po.round;   /* v2.83: lost the semifinal: the consolation game is next */
   else{S.over='elim';lgSimRestPo()}}
  cr+=awPost(awp,win,tie,mp,op,src);
- try{usgEdit(o=>usgInc(o.lg,src==='sim'?'sim':'pl'))}catch(e){}   /* v3.50 usage */   /* v3.47: milestones, the series, a rivalry win +2 */
+ try{usgEdit(o=>usgInc(o.lg,src==='sim'?'sim':'pl'))}catch(e){quiet('lg:lgAfterGame',e)}   /* v3.50 usage */   /* v3.47: milestones, the series, a rivalry win +2 */
  S.credits+=cr;save();return cr}
 /* v2.22: SIM GAME of my own game: the same seeded stream and the same pair order (first team = the pair's first team) as any other device would use for this game, so the result is the same everywhere. Returns [my score, their score]. */
 function lgSimMy(po){
@@ -300,7 +300,7 @@ function lgPoLine(L,cf){try{const R=L.poRes;if(!R||!R.length)return'';let last=n
  const g=last.g,mine=g[0]===L.me?g[2]:g[3],th=g[0]===L.me?g[3]:g[2],lbl=String((cf.rnd&&cf.rnd[last.r])||'').toLowerCase();
  return`<p class="sm">Playoffs: ${mine>th&&L.champ===L.me?'won the title':(mine>th?'won':mine<th?'lost':'tied')+(lbl?' '+hmEsc(lbl):'')} ${mine}-${th}</p>`}catch(e){return''}}
 function lgSeasonEnd(){
- try{if(S.usgSe!==S.season){S.usgSe=S.season;usgEdit(o=>usgInc(o.lg,'se'))}}catch(e){}   /* v3.50 usage: seasons finished, once each */
+ try{if(S.usgSe!==S.season){S.usgSe=S.season;usgEdit(o=>usgInc(o.lg,'se'))}}catch(e){quiet('lg:lgSeasonEnd',e)}   /* v3.50 usage: seasons finished, once each */
  const L=LG(),cf=lgCfg(L),ch=L.teams[L.champ],r=L.rec[L.me];
  const m={champ:[cf.champ,'You won the title! Season '+S.season+' goes in the books.'],
   elim:['ELIMINATED','Your playoff run ends here. The champion: '+ch.name+'.'],
@@ -308,7 +308,7 @@ function lgSeasonEnd(){
  $('season').innerHTML=`<h1 style="font-size:1.8em">${m[0]}</h1><p>${sc(`${m[1]}`)}</p><p>${sc(`${S.name} ${poRecOn()?hbRecP(L,L.me,r):r.w+'-'+r.l+(r.t?'-'+r.t:'')} · TITLES ${S.champs} · CREDITS ${S.credits}`)}</p>
 ${lgPoLine(L,cf)}${awSeasonHtml()}
  <div class="row">${awOn()?'<button class="btn alt" data-aws="season">SHARE</button>':''}<button class="btn alt" id="bSeaSt">STANDINGS</button>${S.std&&L.poRes&&L.poRes.length?'<button class="btn alt" id="bSeaPo">PLAYOFFS</button>':''}<button class="btn" id="bNext">NEXT SEASON</button></div>`;   /* v3.00: PLAYOFFS opens the standings screen on the playoffs, every result and the champion */
- $('bNext').onclick=newSeason;$('bSeaSt').onclick=()=>lgOpenStand(true);{const h=document.createElement('button');h.className='btn xs alt seh';h.id='bSeaHome';h.textContent='HOME';h.onclick=()=>{try{save()}catch(e){}openHome()};$('season').appendChild(h)}   /* v3.56: a way out without starting the next season */const bp=$('bSeaPo');if(bp)bp.onclick=()=>{lgOpenStand(true);ST.tab='po';lgStand()};rcpSeason();show('season')}   /* v3.89: SEASON RECAP (ai.js) */
+ $('bNext').onclick=newSeason;$('bSeaSt').onclick=()=>lgOpenStand(true);{const h=document.createElement('button');h.className='btn xs alt seh';h.id='bSeaHome';h.textContent='HOME';h.onclick=()=>{try{save()}catch(e){quiet('lg:onclick',e)}openHome()};$('season').appendChild(h)}   /* v3.56: a way out without starting the next season */const bp=$('bSeaPo');if(bp)bp.onclick=()=>{lgOpenStand(true);ST.tab='po';lgStand()};rcpSeason();show('season')}   /* v3.89: SEASON RECAP (ai.js) */
 
 /* ----- the league hub ----- */
 function lgHub(){$('hub').innerHTML=hbHub();show('hub');hbPosPaint();bkNag()} /* v1.91: the layout lives in hb.js */
@@ -318,7 +318,7 @@ const ST={tab:'st',cf:0,key:false};
 /* v2.67: the PLAYOFFS tab as a BRACKET (the TABLE | BRACKET choice is ST.pv, kept on the device). Built from the stored playoff results (S.std.res, week = games + round) and the next round's pairs; byes and winners are marked. Standard and 8-team leagues; an old classic league has no stored games, so it keeps the table. */
 const ST_PV_KEY='pixelPigskin.pv';
 const lgPv=()=>{try{if(ST.pv==null)ST.pv=lsGet(ST_PV_KEY)==='b'?'b':'t'}catch(e){ST.pv='t'}return ST.pv==='b'?'b':'t'};
-const lgPvSet=v=>{ST.pv=v==='b'?'b':'t';try{lsSet(ST_PV_KEY,ST.pv)}catch(e){}};
+const lgPvSet=v=>{ST.pv=v==='b'?'b':'t';try{lsSet(ST_PV_KEY,ST.pv)}catch(e){/*fine: storage*/}};
 /* v3.57: a clean 3-4 letter team code for narrow brackets (unique in the league; no "...") */
 function lgAbbr(T,id){const k=T.__ab||(Object.defineProperty(T,'__ab',{value:new Map(),enumerable:false}),T.__ab);if(k.has(id))return k.get(id);
  const w=n=>String(n||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').split(/\s+/).filter(Boolean),opts=n=>{const x=w(n),a=x[0]||'TM',l=x[x.length-1]||a;return[a.slice(0,3),a.slice(0,2)+l[0],a.slice(0,4),(x.map(y=>y[0]).join('')).slice(0,4),a.slice(0,3)+l[0]]};
@@ -327,7 +327,7 @@ function lgBracket(L,cf){
  try{
   const SL=S&&S.std,P=L.po||L.pv;if(!SL||!SL.res||!P||!SL.sch)return'';
   const T=L.teams,me=L.me,nG=SL.sch.length,SH=SL.shape||null,rc=SH?(LGSTD.confRounds(SH)||0):0,total=SH?stdRoundsOf(SH):2;
-  let nx=null;try{const n=L.po?STD.nextGames(SL):P.nx;if(n&&n.kind==='po')nx=n}catch(e){}   /* v2.69: before the playoffs open, the first-round games come from the current picture (L.pv) */
+  let nx=null;try{const n=L.po?STD.nextGames(SL):P.nx;if(n&&n.kind==='po')nx=n}catch(e){quiet('lg:lgBracket',e)}   /* v2.69: before the playoffs open, the first-round games come from the current picture (L.pv) */
   const p2=n=>{let p=1;while(p<n)p*=2;return p},lg2=n=>{let k=0;while((1<<k)<n)k++;return k};
   const gamesOf=r=>SL.res.filter(x=>x.wk===nG+r).map(x=>({a:x.h,b:x.a,pa:x.sc[0],pb:x.sc[1]}));
   const pendOf=r=>nx&&nx.round===r?(nx.pairs||[]).map(p=>({a:p[0],b:p[1]})):[];
@@ -454,9 +454,9 @@ function lgFit(){try{const r=$('stand');if(!r||!r.offsetParent&&!r.getClientRect
  ts.forEach(t=>{if(!t.querySelector('.cpa'))return;let n=0;for(;n<LG_HIDE.length;n++){if(!cut(t))break;t.classList.add(LG_HIDE[n])}lv=Math.max(lv,n);LG_HIDE.forEach(c=>t.classList.remove(c))});
  ts.forEach(t=>{if(t.querySelector('.cpa'))for(let n=0;n<lv;n++)t.classList.add(LG_HIDE[n]);if(cut(t))t.classList.add('wr')});
  r.querySelectorAll('.stbare>.seg').forEach(g=>{const o=g.querySelector('.sb.on');if(o){const L=o.offsetLeft-g.offsetLeft,R=L+o.offsetWidth;if(R>g.scrollLeft+g.clientWidth)g.scrollLeft=R-g.clientWidth+8;else if(L<g.scrollLeft)g.scrollLeft=Math.max(0,L-8)}});
- r.querySelectorAll('.bdw').forEach(w=>{w.classList.remove('ab');if([...w.querySelectorAll('.bdnm')].some(e=>e.scrollWidth>e.clientWidth+1))w.classList.add('ab')})}catch(e){}}   /* v3.57: a bracket whose names don't fit uses team codes */
-function lgFitSoon(){lgFit();try{requestAnimationFrame(lgFit)}catch(e){}if(!lgFitSoon.ro&&window.ResizeObserver&&$('stand')){lgFitSoon.ro=new ResizeObserver(()=>{if(lgFitSoon.w!==$('stand').clientWidth){lgFitSoon.w=$('stand').clientWidth;lgFit()}});lgFitSoon.ro.observe($('stand'))}}
+ r.querySelectorAll('.bdw').forEach(w=>{w.classList.remove('ab');if([...w.querySelectorAll('.bdnm')].some(e=>e.scrollWidth>e.clientWidth+1))w.classList.add('ab')})}catch(e){quiet('lg:lgFit',e)}}   /* v3.57: a bracket whose names don't fit uses team codes */
+function lgFitSoon(){lgFit();try{requestAnimationFrame(lgFit)}catch(e){quiet('lg:lgFitSoon',e)}if(!lgFitSoon.ro&&window.ResizeObserver&&$('stand')){lgFitSoon.ro=new ResizeObserver(()=>{if(lgFitSoon.w!==$('stand').clientWidth){lgFitSoon.w=$('stand').clientWidth;lgFit()}});lgFitSoon.ro.observe($('stand'))}}
 $('stand').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ln){lnHubClick(b.dataset.ln);return}const k=b.dataset.st;if(!k)return;
  if(k==='back'){if(S.over&&$('season').innerHTML)showSeasonEnd();else renderHub();return}
  if(k==='key')ST.key=!ST.key;else if(k==='pvt'||k==='pvb')lgPvSet(k==='pvb'?'b':'t');else if(/^c\d+$/.test(k))ST.cf=+k.slice(1);else ST.tab=k;
- lgStand();shDraw();const f=$('stand').querySelector('[data-st="'+k+'"]');if(f)try{f.focus({preventScroll:true})}catch(x){}};
+ lgStand();shDraw();const f=$('stand').querySelector('[data-st="'+k+'"]');if(f)try{f.focus({preventScroll:true})}catch(x){quiet('lg:onclick',x)}};

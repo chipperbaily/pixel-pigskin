@@ -24,3 +24,4 @@ let rcpScore=STUB;
 const hmEsc=s=>String(s);   /* text escaping for screens (hm.js): plain here */
 let recPost=STUB;
 let pdaPost=STUB;
+const quiet=()=>{};   /* v5.90 (#528): the counted catches (crumb.js): nothing to count without the page */

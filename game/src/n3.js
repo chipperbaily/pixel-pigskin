@@ -37,13 +37,13 @@ function n3EngRow(){const v=n3Pick();return n3Row('n3ew','ENGINE',styBtns('data-
 const n3QpOn=()=>{try{return n3CanOffer()&&!(XH.play==='def'&&devOn())}catch(e){return false}};
 function n3QpSw(){return n3QpOn()?`<div class="seg xhen" role="group" aria-label="Engine">${[['classic',N3.old],['new',N3.label]].map(([v,t])=>`<button type="button" class="${n3Pick()===v?'on':''}" data-n3e="${v}" aria-pressed="${n3Pick()===v}">${t}</button>`).join('')}</div>`:''}
 function n3QpNote(){try{return n3QpOn()&&n3Pick()==='new'&&!n3PackOk()&&!lsGet(N3_CURK)?`<div class="sm exl xhdl">${N3.label} is a one-time download, at the first kickoff.</div>`:''}catch(e){return''}}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3e]');if(!b)return;setSet('engine',b.dataset.n3e);try{styRedraw()}catch(x){}try{if(typeof GPZ!=='undefined'&&GPZ.on)pzSetDraw()}catch(x){}try{if(b.closest('.xhbar'))renderHome()}catch(x){}}catch(x){}});
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3e]');if(!b)return;setSet('engine',b.dataset.n3e);try{styRedraw()}catch(x){quiet('n3:on click',x)}try{if(typeof GPZ!=='undefined'&&GPZ.on)pzSetDraw()}catch(x){quiet('n3:on click',x)}try{if(b.closest('.xhbar'))renderHome()}catch(x){quiet('n3:on click',x)}}catch(x){quiet('n3:on click',x)}});
 const N3_SOON=[[()=>G.tut,null],[()=>G.rk,'RANKED'],[()=>G.online||OL.on,'ONLINE GAMES'],[()=>G.trn||TRN.on,'the TRAINING ROOM'],[()=>G.daily,'!The DAILY CHALLENGE uses '],[()=>G.dfo,'DEFENSE ONLY']];
 /* a league game that is not on STADIUM: why, once for each reason (v5.80, #439) */
 function n3TellLg(){const lg=lgEngOf(S)==='new',k='pixelPigskin.n3ToldLg',l=(lsGet(k)||'').split(','),w=lg?'scr':'old';if(!lg&&n3Pick()!=='new'||l.includes(w))return;lsSet(k,l.concat(w).filter(Boolean).join());
  notice(lg?`This league is on ${N3.label}, which can't run on this screen; this game uses ${N3.old}`:`This league is on ${N3.old}. You can change it between seasons in the league's settings`)}
 function n3Tell(){try{if(!G||n3Game())return;if(!G.exh&&!G.trn&&!G.tut&&!G.online&&!OL.on&&!G.dfo&&!G.rk){n3TellLg();return}if(n3Pick()!=='new')return;const m=N3_SOON.find(x=>x[0]());if(!m||!m[1])return;const k='pixelPigskin.n3Told',l=(localStorage.getItem(k)||'').split(','),w=m[1].replace(/^!The |^the | uses $/g,'');if(l.includes(w))return;localStorage.setItem(k,l.concat(w).filter(Boolean).join());
-  notice(m[1][0]==='!'?m[1].slice(1)+N3.old:`${N3.label} is coming to ${m[1]}; this game uses ${N3.old}`)}catch(e){}}
+  notice(m[1][0]==='!'?m[1].slice(1)+N3.old:`${N3.label} is coming to ${m[1]}; this game uses ${N3.old}`)}catch(e){quiet('n3:n3Tell',e)}}
 {const g0=startGame;startGame=function(){const r=g0.apply(this,arguments);setTimeout(n3Tell,0);return r}}
 {const d0=dfoStart;dfoStart=function(){const r=d0.apply(this,arguments);setTimeout(n3Tell,0);return r}}
 /* ---------- loading the pack ---------- */
@@ -53,22 +53,22 @@ function n3LdShow(t,p,err){let e=$('n3ld');if(!e){e=document.createElement('div'
  e.innerHTML=err?`<div class="n3lb"><p>${hmEsc(t)}</p><div class="row"><button class="btn" data-n3="classic">PLAY ${N3.old}</button><button class="btn alt" data-n3="close">BACK</button></div></div>`
   :`<div class="n3lb"><p>${hmEsc(t)}</p><div class="n3bar"><i style="width:${Math.round(clamp(p||0,0,1)*100)}%"></i></div><div class="row"><button class="btn alt" data-n3="cancel">CANCEL</button></div></div>`;e.hidden=false}
 function n3LdHide(){const e=$('n3ld');if(e)e.hidden=true}
-function n3Cancel(){const b=N3.busy;N3.busy=null;if(b&&b.ab)try{b.ab.abort()}catch(e){}n3LdHide()}
+function n3Cancel(){const b=N3.busy;N3.busy=null;if(b&&b.ab)try{b.ab.abort()}catch(e){/*fine: nothing to stop*/}n3LdHide()}
 const n3Total=look=>n3Files(look).reduce((a,f)=>a+f[1],0);
 /* one file: from its cache, else the network (kept in the cache); a file:// page gets null (a plain script tag loads it) */
 async function n3Get(name,size,onp,sig){if(!n3Http())return null;const url=N3.dir+name;let c=null;
  try{if(window.caches)c=await window.caches.open(N3.cache)}catch(e){c=null}
- if(c){try{const h=await c.match(url);if(h){const t=await h.text();onp(size);return t}}catch(e){}}
+ if(c){try{const h=await c.match(url);if(h){const t=await h.text();onp(size);return t}}catch(e){quiet('n3:n3Get',e)}}
  const r=await fetch(url,{signal:sig});if(!r.ok)throw new Error(name+': '+r.status);let t;
  if(r.body&&r.body.getReader){const rd=r.body.getReader(),parts=[];let n=0;for(;;){const x=await rd.read();if(x.done)break;parts.push(x.value);n+=x.value.length;onp(Math.min(n,size))}
   const u=new Uint8Array(n);let o=0;for(const p of parts){u.set(p,o);o+=p.length}t=new TextDecoder().decode(u)}else{t=await r.text();onp(size)}
- if(c)try{await c.put(url,new Response(t,{headers:{'Content-Type':'text/javascript'}}))}catch(e){}
+ if(c)try{await c.put(url,new Response(t,{headers:{'Content-Type':'text/javascript'}}))}catch(e){quiet('n3:n3Get',e)}
  return t}
 function n3Run(name,text){return new Promise((ok,no)=>{const s=document.createElement('script');s.dataset.n3=name;
  if(text!=null){s.textContent=text+'\n//# sourceURL='+N3.dir+name;try{document.head.appendChild(s);ok()}catch(e){no(e)}}
  else{s.src=N3.dir+name;s.onload=()=>ok();s.onerror=()=>no(new Error(name+' did not load'));document.head.appendChild(s)}})}
 /* older packs' caches go (one version kept) */
-function n3Tidy(){try{if(window.caches)window.caches.keys().then(ks=>ks.filter(k=>/^pp3d-pack-/.test(k)&&k!==N3.cache).forEach(k=>window.caches.delete(k))).catch(()=>{})}catch(e){}}
+function n3Tidy(){try{if(window.caches)window.caches.keys().then(ks=>ks.filter(k=>/^pp3d-pack-/.test(k)&&k!==N3.cache).forEach(k=>window.caches.delete(k))).catch(()=>{})}catch(e){quiet('n3:n3Tidy',e)}}
 const n3PackOk=(look=n3Look())=>{try{return typeof PPNEW!=='undefined'&&PPNEW&&PPNEW.ver===1&&PPNEW.pack===N3.pack&&typeof PPNEW[look==='spr'?'spriteView':'view']==='function'&&typeof PPNEW.play==='function'}catch(e){return false}};
 /* load the pack, then go(): KICK OFF waits for it. A failure says so in one line and offers CLASSIC */
 /* v5.47 (#361): WHICH PACK lives beside the game, in play3d/current.js (window.PP3D_CURRENT = {pack, files:[[name, bytes]...], dl}), not in this file:
@@ -79,7 +79,7 @@ function n3Use(o){try{if(!o||!(+o.pack>0)||!Array.isArray(o.files)||!o.files.len
  if(!['engine.js','view-data.js','view.js'].every(n=>f.some(x=>x[0]===n)))return false;
  N3.pack=+o.pack|0;N3.files=f;if(o.dl)N3.dl=String(o.dl);N3.dir=N3.base+N3.pack+'/';N3.cache='pp3d-pack-'+N3.pack;return true}catch(e){return false}}
 function n3Current(){return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;
-  if(n3Use(window.PP3D_CURRENT)){try{lsSet(N3_CURK,JSON.stringify({pack:N3.pack,files:N3.files,dl:N3.dl}))}catch(e){}}else{try{n3Use(JSON.parse(lsGet(N3_CURK)||'null'))}catch(e){}}res()};
+  if(n3Use(window.PP3D_CURRENT)){try{lsSet(N3_CURK,JSON.stringify({pack:N3.pack,files:N3.files,dl:N3.dl}))}catch(e){/*fine: storage*/}}else{try{n3Use(JSON.parse(lsGet(N3_CURK)||'null'))}catch(e){quiet('n3:fin',e)}}res()};
  try{window.PP3D_CURRENT=null;const s=document.createElement('script');s.src=N3.base+'current.js?t='+Date.now();s.onload=fin;s.onerror=fin;document.head.appendChild(s);setTimeout(fin,4000)}catch(e){fin()}})}
 function n3Load(go){const look=n3Look();if(n3PackOk(look)){go(false);return}if(N3.busy)return;N3.after=go;
  if(!N3.cur){N3.cur=1;const me0={};N3.busy=me0;n3LdShow(`Loading ${N3.label}…`,0);n3Current().then(()=>{if(N3.busy!==me0){N3.cur=0;return}N3.busy=null;n3Load(go)});return}
@@ -103,7 +103,7 @@ function n3Els(){if(N3.cv&&N3.cv.isConnected)return;const c=$('c'),p=c.parentNod
 /* v5.85 (#532 4): the jerseys as worn, after TEAM COLOR AUTO-FIX, so the two teams never look alike */
 const n3Worn=(side,col)=>{try{const u=uniOf(side),c=u&&u.jersey&&u.jersey.main;return c&&afIsOn()?{c,d:col.d&&jClose(c,col.d)<12?col.c:col.d}:col}catch(e){return col}};
 function n3Teams(){const me=n3Worn('me',myC()||COLORS[0]),oc=n3Worn('opp',G.oc||(G.opp&&G.opp.col)||COLORS[1]),nm=S.lg&&S.lg.teams[S.lg.me]?S.lg.teams[S.lg.me].name:S.name;
- return{off:{nm:String(nm||'HOME').toUpperCase(),lk:{c:me.c,d:me.d}},def:{nm:String(G.opp&&G.opp.name||'THEM').toUpperCase(),lk:{c:oc.c,d:oc.d}}}}
+ return{off:{nm:String(nm||'HOME').toUpperCase(),lk:{c:me.c,d:me.d}},def:Object.assign({nm:String(G.opp&&G.opp.name||'THEM').toUpperCase(),lk:{c:oc.c,d:oc.d}},homeAway()?{home:true}:{})}}   /* v5.90 (#569 5): both end zones wear the home team's name (pack 48 reads home) */
 /* a NEW game started: make the view (its own canvas each game), get the players ready behind the loading box */
 function n3Begin(){n3Drop();N3.g=G;N3.ready=false;n3Els();N3.cam=n3SetCam();N3.flip=n3SetFlip();N3.look=n3Look();
  let v;try{v=N3.look==='spr'?window.PPNEW.spriteView(N3.cv,N3.ov,{teams:n3Teams(),uniforms:{off:uniOf('me'),def:uniOf('opp')},flip:n3VFlip(),cam:N3.cam,opts:pkoOpts()||undefined}):window.PPNEW.view(N3.cv,N3.ov,{teams:n3Teams(),quality:n3Qual(),shadows:n3Qual()==='HIGH',flip:n3VFlip(),cam:N3.cam,opts:pkoOpts()||undefined})}catch(e){n3Broken(e);return}N3.v=v;
@@ -112,33 +112,33 @@ function n3Begin(){n3Drop();N3.g=G;N3.ready=false;n3Els();N3.cam=n3SetCam();N3.f
  n3LdShow('Getting the players ready...',0);const g=G;
  v.prepare(p=>{if(N3.g===g)n3LdShow('Getting the players ready...',p)}).then(()=>{if(N3.g!==g||N3.v!==v)return;N3.ready=true;n3LdHide();n3Card()},e=>{if(N3.g===g)n3Broken(e)})}
 /* no 3D after all (no WebGL, an error): this game goes on as CLASSIC, said in one line */
-function n3Broken(e){N3.after=null;N3.err=String(e&&e.message||e);N3.fails++;try{if(G&&G.eng==='new')G.eng=null}catch(x){}n3Drop();n3LdShow(`The ${N3.label} field could not start (${N3.err}). This game goes on as ${N3.old}.`,0,true)}
+function n3Broken(e){N3.after=null;N3.err=String(e&&e.message||e);N3.fails++;try{if(G&&G.eng==='new')G.eng=null}catch(x){quiet('n3:n3Broken',x)}n3Drop();n3LdShow(`The ${N3.label} field could not start (${N3.err}). This game goes on as ${N3.old}.`,0,true)}
 function n3Drop(){N3.kp=N3.kbn=null;N3.B=null;N3.dr=null;if(N3.sw){clearInterval(N3.sw);N3.sw=0}const v=N3.v;N3.v=null;N3.ready=false;N3.st=null;N3.evs=[];N3.g=null;N3.keys.clear();N3.q=[];N3.ptr=null;N3.aim=null;N3.T=null;N3.tp=null;N3.padP=null;
- if(v)try{v.dispose()}catch(e){}for(const id of['n3gl','n3ov','n3pad','n3snap','n3kh']){const e=$(id);if(e)e.remove()}N3.cv=N3.ov=null;n3Vis(false)}   /* v5.85: and the page lets go of the 3D field: a PIXEL game right after could show a black field */
-function n3Vis(on){try{const ap=document.getElementById('app');if(ap&&ap.classList.contains('n3on')!==!!on)ap.classList.toggle('n3on',!!on);if(ap&&!on)ap.classList.remove('n3sp','n3ps','n3lf');if(ap&&on){ap.classList.toggle('n3bh',N3.cam==='behind');ap.classList.toggle('n3lf',N3.cam==='classic'&&n3VFlip())}}catch(e){}for(const id of['n3gl','n3ov']){const e=$(id);if(e&&e.hidden===on)e.hidden=!on}if(!on)for(const id of['n3snap','n3kh']){const e=$(id);if(e&&!e.hidden)e.hidden=true}}
+ if(v)try{v.dispose()}catch(e){quiet('n3:n3Drop',e)}for(const id of['n3gl','n3ov','n3pad','n3snap','n3kh']){const e=$(id);if(e)e.remove()}N3.cv=N3.ov=null;n3Vis(false)}   /* v5.85: and the page lets go of the 3D field: a PIXEL game right after could show a black field */
+function n3Vis(on){try{const ap=document.getElementById('app');if(ap&&ap.classList.contains('n3on')!==!!on)ap.classList.toggle('n3on',!!on);if(ap&&!on)ap.classList.remove('n3sp','n3ps','n3lf');if(ap&&on){ap.classList.toggle('n3bh',N3.cam==='behind');ap.classList.toggle('n3lf',N3.cam==='classic'&&n3VFlip())}}catch(e){quiet('n3:n3Vis',e)}for(const id of['n3gl','n3ov']){const e=$(id);if(e&&e.hidden===on)e.hidden=!on}if(!on)for(const id of['n3snap','n3kh']){const e=$(id);if(e&&!e.hidden)e.hidden=true}}
 /* v5.54 (#383): CAMERA, FLIP FIELD and QUALITY are registry settings (set.js n3cam / n3flip / n3qual): the in-game MENU, SETTINGS > NEW and the set-up's MORE are the same settings */
 const N3_CAMS=['behind','side','classic'],N3_CAMN={behind:'BEHIND',side:'SIDE',classic:'PIXEL VIEW'};   /* v5.62 (#420): CLASSIC = CLASSIC's own field from above (the pack's view.camera('classic'), L3D 1.42+) */
 const n3SetCam=()=>{try{const v=setGet('n3cam');return N3_CAMS.includes(v)?v:'classic'}catch(e){return'classic'}}   /* v5.83 (#521, owner: "Rather have pixel view for now") */,n3SetFlip=()=>{try{return!!setGet('n3flip')}catch(e){return false}};
-const n3Qual=()=>{let v='';try{v=setGet('n3qual')}catch(e){}return v==='LOW'||v==='HIGH'?v:(n3Touch()?'LOW':'HIGH')};
+const n3Qual=()=>{let v='';try{v=setGet('n3qual')}catch(e){quiet('n3:n3Qual',e)}return v==='LOW'||v==='HIGH'?v:(n3Touch()?'LOW':'HIGH')};
 /* v5.63 (#423, owner 'yes'): CAMERA CLASSIC follows CLASSIC's direction (FLIP: your offense goes the way it does in a CLASSIC game, right to left by default);
    FLIP FIELD still turns it round from there. SIDE and BEHIND: FLIP FIELD alone, as before. */
 const n3VFlip=()=>{try{return N3.cam==='classic'?(!!FLIP)!==(!!N3.flip):N3.cam==='side'?TXZ.left()!==(!!N3.flip):!!N3.flip}catch(e){return !!N3.flip}};
-function n3Cam(to){N3.cam=N3_CAMS.includes(to)?to:N3_CAMS[(N3_CAMS.indexOf(N3.cam)+1)%N3_CAMS.length];   /* a tap in MENU steps BEHIND > SIDE > CLASSIC */try{setSet('n3cam',N3.cam)}catch(e){}try{if(N3.v)N3.v.camera(N3.cam)}catch(e){}try{if(N3.v&&typeof N3.v.flip==='function')N3.v.flip(n3VFlip())}catch(e){}n3Vis(!!(N3.cv&&!N3.cv.hidden))}
+function n3Cam(to){N3.cam=N3_CAMS.includes(to)?to:N3_CAMS[(N3_CAMS.indexOf(N3.cam)+1)%N3_CAMS.length];   /* a tap in MENU steps BEHIND > SIDE > CLASSIC */try{setSet('n3cam',N3.cam)}catch(e){quiet('n3:n3Cam',e)}try{if(N3.v)N3.v.camera(N3.cam)}catch(e){quiet('n3:n3Cam',e)}try{if(N3.v&&typeof N3.v.flip==='function')N3.v.flip(n3VFlip())}catch(e){quiet('n3:n3Cam',e)}n3Vis(!!(N3.cv&&!N3.cv.hidden))}
 /* the first NEW game: one card with the controls */
 function n3Card(){try{if(localStorage.getItem(N3.cardKey))return;localStorage.setItem(N3.cardKey,'1')}catch(e){return}let e=$('n3card');if(e)e.remove();e=document.createElement('div');e.id='n3card';e.setAttribute('role','dialog');e.setAttribute('aria-label',N3.label+' controls');
  e.innerHTML=`<div class="n3lb"><h3>${N3.label}: THE CONTROLS</h3>${(n3Touch()?[txh('st.c1'),txh(n3Pass()==='PULL'?'st.c2pull':'st.c2buttons'),txh('st.c3')]:[txh('st.k1'),txh('st.k2'),txh('st.k3')]).map(t=>`<p>${t}</p>`).join('')}<p class="sm">The rest is in MENU, HOW TO PLAY.</p><div class="row"><button class="btn" data-n3c="ok">GOT IT</button></div></div>`;   /* v5.68 (#413): v5.88 (#555 8): three short lines; the rest is HOW TO PLAY's (hp.js hpNew) */
  e.addEventListener('click',x=>{if(x.target.closest&&x.target.closest('[data-n3c]'))e.remove()});document.body.appendChild(e)}
 /* the finished play stays on screen until the next one is lined up; a kick, their drive or a CLASSIC snap clears it */
 const N3_KICK=new Set(['patchoice','kickoff','kick','kickaim','pbp','dcall','half','over','park']);
-function n3Ev(ev){try{if(!PEN.p)return;if(PEN.p.state!==N3.st){N3.st=PEN.p.state;N3.evs=[]}for(const e of ev)N3.evs.push(e)}catch(e){}}
-function n3Size(){const sz=N3.cv.clientWidth+'x'+N3.cv.clientHeight;if(sz!==N3.sz){N3.sz=sz;try{N3.v.resize()}catch(e){}}const o=N3.ov,w=Math.round(o.clientWidth),h=Math.round(o.clientHeight);if(w>0&&h>0&&(o.width!==w||o.height!==h)){o.width=w;o.height=h}}   /* v5.49 (#364): the tag layer is drawn in its box's own px (it stayed 300x150 and was stretched: the 'huge' tags) */
+function n3Ev(ev){try{if(!PEN.p)return;if(PEN.p.state!==N3.st){N3.st=PEN.p.state;N3.evs=[]}for(const e of ev)N3.evs.push(e)}catch(e){quiet('n3:n3Ev',e)}}
+function n3Size(){const sz=N3.cv.clientWidth+'x'+N3.cv.clientHeight;if(sz!==N3.sz){N3.sz=sz;try{N3.v.resize()}catch(e){quiet('n3:n3Size',e)}}const o=N3.ov,w=Math.round(o.clientWidth),h=Math.round(o.clientHeight);if(w>0&&h>0&&(o.width!==w||o.height!==h)){o.width=w;o.height=h}}   /* v5.49 (#364): the tag layer is drawn in its box's own px (it stayed 300x150 and was stretched: the 'huge' tags) */
 /* called from render0 each frame: true when the 3D field was drawn (the 2D field is skipped) */
 function n3Frame(){try{
  if(!n3Game()||!GMD){if(N3.v||N3.g)n3Drop();return false}
- if(N3.g!==G){if(!n3PackOk()){if(!N3.busy&&!N3.err)n3Load(c=>{if(c)try{G.eng=null}catch(e){}});return false}n3Begin();return false}   /* a NEW game resumed before the pack loaded: load it (its snaps are CLASSIC until then) */
+ if(N3.g!==G){if(!n3PackOk()){if(!N3.busy&&!N3.err)n3Load(c=>{if(c)try{G.eng=null}catch(e){quiet('n3:n3Frame',e)}});return false}n3Begin();return false}   /* a NEW game resumed before the pack loaded: load it (its snaps are CLASSIC until then) */
  if(!N3.v||!N3.ready||!penOn()){n3Vis(false);return false}
  if(N3.look!==n3Look()&&G.mode==='presnap'&&!GPZ.on){   /* v5.64: LOOK changed in MENU > SETTINGS: from this line-up on (its files load first; if they can't, the LOOK goes back) */
-  if(n3PackOk()){n3Begin();return false}if(!N3.busy){const was=N3.look;N3.err='';n3Load(()=>{});const t=setInterval(()=>{if(N3.busy)return;clearInterval(t);if(!n3PackOk()){try{setSet('n3look',was)}catch(e){}n3LdHide();try{notice(N3.label+': the other LOOK could not load. Still '+(was==='spr'?'SPRITES':'3D')+'.')}catch(e){}}},100)}}
+  if(n3PackOk()){n3Begin();return false}if(!N3.busy){const was=N3.look;N3.err='';n3Load(()=>{});const t=setInterval(()=>{if(N3.busy)return;clearInterval(t);if(!n3PackOk()){try{setSet('n3look',was)}catch(e){quiet('n3:n3Frame',e)}n3LdHide();try{notice(N3.label+': the other LOOK could not load. Still '+(was==='spr'?'SPRITES':'3D')+'.')}catch(e){quiet('n3:n3Frame',e)}}},100)}}
  if(n3RplOn()){n3Vis(true);return true}   /* v5.70: REPLAY LAST PLAY draws the field (n3RplFrame, from rpl.js's own frame) */
  const md=G.mode,kf=n3KickShow(md);if(!kf&&(N3_KICK.has(md)||PEN.cl||G.fake||G.kick)){N3.st=null;N3.evs=[];N3.B=null;N3.dr=null;n3Vis(false);return false}
  if(PEN.p&&PEN.p.state!==N3.st){const old=N3.st;N3.st=PEN.p.state;N3.evs=[];
@@ -148,7 +148,7 @@ function n3Frame(){try{
  n3Vis(true);n3Size();const v=N3.v;
  n3Touch5(st,md);   /* v5.56 (#384): touches go to the pack's PPNEW.touch every frame (before the snap too: its snap drag) */
  N3.kmark=null;if(kf){N3.q=[];if(md==='kickaim')n3KickInput(st)}else if(st.phase==='live'&&PEN.p&&PEN.p.state===st&&md==='live')n3Input(st);else{N3.q=[]}
- v.show(st,N3.evs,n3Marks(st));v.draw();n3Bits();return true}catch(e){N3.err=String(e&&e.message||e);try{n3Broken(e)}catch(x){}return false}}
+ v.show(st,N3.evs,n3Marks(st));v.draw();n3Bits();return true}catch(e){N3.err=String(e&&e.message||e);try{n3Broken(e)}catch(x){quiet('n3:n3Frame',x)}return false}}
 function n3Qb(st){const q=st.qb,id=q&&typeof q==='object'?q.id:q;return st.players.find(p=>p.id===id)||st.players.find(p=>p.pos==='QB'&&p.side==='off')}
 /* v5.89 (#561): the play card numbers the men WR1 WR2 WR3 RB TE, the pack's list is WR1 WR2 WR3 TE RB: a number on the field, a key and the quiz all say the card's. n3Num = the number of the
    pack's man i, n3KeyT = the pack's man for key number h (both count from 0; 4 and 5 change places). The X Y B A RB tags stay */
@@ -166,7 +166,7 @@ function n3Input(st){const qbB=st.ball&&st.ball.state==='held',qb=n3Qb(st),run=!
  if(N3.inp)try{const o=N3.inp.poll({phase:'live',settings:N3_SET,now:performance.now()/1000,dt:ANIM_DT||1/60,world:Object.assign({los:st.los},PEN.p.sim.info),run,qbBall:qbB,moves:!!st.moves,air:!!(st.ball&&st.ball.state==='air'),aimDir:(x,y)=>N3.v.aimDir(x,y)});
   pad=!!(N3.inp.mode&&N3.inp.mode()==='pad');
   for(const a of o.actions){if(a.t==='SNAP'||a.t==='HOT')continue;   /* (the snap and the hot routes come before the play: n3PadPre) */
-   if(!pad&&(a.t==='QBMOVE'||a.t==='STEER'))continue;acts.push(a)}}catch(e){}
+   if(!pad&&(a.t==='QBMOVE'||a.t==='STEER'))continue;acts.push(a)}}catch(e){quiet('n3:n3Input',e)}
  const tp=N3.tp;if(tp){for(const a of tp.actions){if((a.t==='QBMOVE'||a.t==='STEER')&&pad&&!tp.stick&&!N3.keys.size)continue;acts.push(a)}}   /* the pack's touch: throws, jukes, and the stick or the arrow keys as QBMOVE / STEER */
  for(const a of acts)INP.pack(a)}
 /* v5.68 (#412): THE CONTROLLER IN NEW IS THE LAB'S, from the line-up on. The pack's input says what a press means (PPNEW.input: SNAP, RUN, CALLSHEET, KICK ...); here each
@@ -180,7 +180,7 @@ function n3PadPre(){if(!N3.inp||n3Live())return;let o=null;const now=n3Pre()&&!g
  for(const u of o.ui){const t=u.t;if(t==='RUN'){if(ckCan())ckDo('run')}else if(t==='CALLSHEET')gpKey('c');else if(t==='KICK'){const b=document.getElementById('bPlay');if(G.down===4&&b)b.click()}
   else if(t==='CONCEPT'){if(ckCan())ckDo('swap')}else if(t==='DEFENSE'){if(ckCan()){G.ckOpen=true;ckDraw()}}else if(t==='VIEW')n3Cam()}}
 /* a hot route: the lined-up play takes it (the same play is snapped) */
-function n3Hot(i){try{if(!n3Pre()||!PEN.p||G.rn)return;const ev=PEN.p.step(0,[{t:'HOT',i}]);if(ev&&ev.length)n3Ev(ev)}catch(e){}}
+function n3Hot(i){try{if(!n3Pre()||!PEN.p||G.rn)return;const ev=PEN.p.step(0,[{t:'HOT',i}]);if(ev&&ev.length)n3Ev(ev)}catch(e){quiet('n3:n3Hot',e)}}
 /* keys in a NEW live play are the pack's, before the game's own handlers (registered here, ahead of qsui.js / p4-loop.js); V turns the camera any time in a NEW game */
 addEventListener('keydown',e=>{try{if(!n3Game()||!N3.v)return;if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;const k=e.key.length===1?e.key.toLowerCase():e.key.toLowerCase();
  if(k==='v'&&!e.repeat&&N3.ready){n3Cam();e.preventDefault();e.stopImmediatePropagation();return}
@@ -192,29 +192,29 @@ addEventListener('keydown',e=>{try{if(!n3Game()||!N3.v)return;if(e.target&&(e.ta
  else if(N3_DIR[k])N3.keys.add(k);
  else if(k==='shift')return;
  else return;
- e.preventDefault();e.stopImmediatePropagation()}catch(x){}},true);
-addEventListener('keyup',e=>{try{const k=e.key.toLowerCase();if(N3_DIR[k]&&N3.keys.has(k)){N3.keys.delete(k);if(n3Live()){e.preventDefault();e.stopImmediatePropagation()}}}catch(x){}},true);
+ e.preventDefault();e.stopImmediatePropagation()}catch(x){quiet('n3:on keydown',x)}},true);
+addEventListener('keyup',e=>{try{const k=e.key.toLowerCase();if(N3_DIR[k]&&N3.keys.has(k)){N3.keys.delete(k);if(n3Live()){e.preventDefault();e.stopImmediatePropagation()}}}catch(x){quiet('n3:on keyup',x)}},true);
 addEventListener('blur',()=>{N3.keys.clear()});
 /* v5.56 (#384): TOUCH AND MOUSE ON THE 3D FIELD ARE THE PACK'S (PPNEW.touch, pack 13+): one set of numbers and rules for the lab, the PC and the phone.
    The game only places its buttons and passes each pointer and pad press on; nothing here decides a throw */
 const n3Ctx=()=>{let kx=0,ky=0;for(const k of N3.keys){const d=N3_DIR[k];if(d){kx+=d[0];ky+=d[1]}}return{state:N3.B&&N3.dr?N3.dr:N3.st,keys:{x:kx,y:ky},pre:n3Pre()||n3KickMine()&&N3.st.phase==='pre',live:n3Live()||n3KickMine()&&N3.st.phase==='live',pass:n3PassSet(),camera:N3.cam,t:performance.now()}};
 const n3PEv=e=>({id:e.pointerId,x:e.clientX+(N3.ptr&&N3.ptr.dx||0),y:e.clientY+(N3.ptr&&N3.ptr.dy||0),t:performance.now(),mouse:e.pointerType==='mouse'});
-function n3Down(e){const T=N3.T;if(n3KickSkip()){e.preventDefault();e.stopPropagation();return}N3.ptr=null;if(!T||(e.pointerType==='mouse'&&e.button!==0))return;let took=false;try{took=T.down(n3PEv(e),n3Ctx())}catch(x){}if(!took)return;e.preventDefault();e.stopPropagation();N3.ptr={id:e.pointerId};try{N3.cv.setPointerCapture(e.pointerId)}catch(x){}}
-addEventListener('pointermove',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id||!N3.T)return;e.stopPropagation();try{N3.T.move(n3PEv(e),n3Ctx())}catch(x){}},true);
-addEventListener('pointerup',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id||!N3.T)return;e.stopPropagation();const v=n3PEv(e);N3.ptr=null;try{N3.T.up(v,n3Ctx())}catch(x){}},true);
-addEventListener('pointercancel',e=>{if(N3.ptr&&e.pointerId===N3.ptr.id){N3.ptr=null;try{N3.T&&N3.T.cancel()}catch(x){}}},true);
+function n3Down(e){const T=N3.T;if(n3KickSkip()){e.preventDefault();e.stopPropagation();return}N3.ptr=null;if(!T||(e.pointerType==='mouse'&&e.button!==0))return;let took=false;try{took=T.down(n3PEv(e),n3Ctx())}catch(x){quiet('n3:n3Down',x)}if(!took)return;e.preventDefault();e.stopPropagation();N3.ptr={id:e.pointerId};try{N3.cv.setPointerCapture(e.pointerId)}catch(x){/*fine: pointer gone*/}}
+addEventListener('pointermove',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id||!N3.T)return;e.stopPropagation();try{N3.T.move(n3PEv(e),n3Ctx())}catch(x){quiet('n3:on pointermove',x)}},true);
+addEventListener('pointerup',e=>{const P=N3.ptr;if(!P||e.pointerId!==P.id||!N3.T)return;e.stopPropagation();const v=n3PEv(e);N3.ptr=null;try{N3.T.up(v,n3Ctx())}catch(x){quiet('n3:on pointerup',x)}},true);
+addEventListener('pointercancel',e=>{if(N3.ptr&&e.pointerId===N3.ptr.id){N3.ptr=null;try{N3.T&&N3.T.cancel()}catch(x){quiet('n3:on pointercancel',x)}}},true);
 /* each frame: the pack's answer (its actions go into n3Input; a snap request snaps the called play; aim and holding marks go to the view) */
 function n3Touch5(st,md){const T=N3.T;if(!T){N3.tp=null;N3.aim=null;return}let o=null;try{o=T.poll(n3Ctx())}catch(e){o=null}N3.tp=o;N3.aim=o&&o.marks&&o.marks.aim?o.marks.aim.to:null;if(o&&o.snap&&n3Pre())n3TouchSnap();SWQ.feed()}
 /* v5.60 (#396, owner: 'the results could stay up until the click'): in NEW the result of a play that continues the drive STAYS UP until the player taps
    (the field or the box; Space / Enter on a keyboard). No timer moves it on; the game clock is charged per play (penew), so waiting runs no clock.
    The tap goes straight to the next play: the men already set = ready to snap at once; still walking in = hurry() (on their spots in about 0.3 s).
    TDs, tries, kicks, turnovers and quarter ends keep their own timed banners. Tests that play many snaps by script set window.__N3HOLDOFF (pbpoff.js). */
-{const s0=showBanner;showBanner=function(t,sub,secs,fn){const r=s0.apply(this,arguments);try{if(fn===continueDrive&&!window.__N3HOLDOFF&&n3Game()&&N3.v&&N3.ready&&G&&G.bn&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)){if(n3Quick())N3.qk=1;else{G.bn.n3h=1;G.bn.left=1e9}}n3BtwStart()}catch(e){}return r}}
+{const s0=showBanner;showBanner=function(t,sub,secs,fn){const r=s0.apply(this,arguments);try{if(fn===continueDrive&&!window.__N3HOLDOFF&&n3Game()&&N3.v&&N3.ready&&G&&G.bn&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)){if(n3Quick())N3.qk=1;else{G.bn.n3h=1;G.bn.left=1e9}}n3BtwStart()}catch(e){quiet('n3:showBanner',e)}return r}}
 /* v5.78 (#462, owner: 'between plays can be essentially instant, like it can be in pixel'): SETTINGS > PLAY > BETWEEN PLAYS. QUICK (the default): the result goes by itself on PIXEL's own timer, a tap sends it off
    sooner, and the men are cut to their spots, so SNAP works at once. WATCH: as v5.60, the result waits for a tap and the men walk back. AUTO kicks are brief in both (n3k.js). */
 const n3Quick=()=>{try{return setGet('n3btw')!=='WATCH'}catch(e){return true}};
 function n3BtwRow(){return n3Row('n3bw','STADIUM: BETWEEN PLAYS',styBtns('data-n3bw',n3Quick()?'QUICK':'WATCH',[['QUICK','QUICK'],['WATCH','WATCH']]),'QUICK: the next play comes up by itself, as fast as in PIXEL, or as soon as you tap. WATCH: the result stays until you tap, and the players walk back.')}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3bw]');if(!b)return;setSet('n3btw',b.dataset.n3bw);try{styRedraw()}catch(x){}try{if(typeof GPZ!=='undefined'&&GPZ.on)pzSetDraw()}catch(x){}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){}}catch(x){}});
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3bw]');if(!b)return;setSet('n3btw',b.dataset.n3bw);try{styRedraw()}catch(x){quiet('n3:on click',x)}try{if(typeof GPZ!=='undefined'&&GPZ.on)pzSetDraw()}catch(x){quiet('n3:on click',x)}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){quiet('n3:on click',x)}}catch(x){quiet('n3:on click',x)}});
 /* v5.61 (#396 + #402): BETWEEN PLAYS IS THE ENGINE'S. At the whistle of a play the drive goes on from, penNextSetup() (Gameplay, penew.js) gives the next snap's setup
    for the SUGGESTED play and PPNEW.between(dead state, setup) moves the men: glide, pile, get-ups, the walk to the line-up (pack 18+). The view only draws B.state.
    In the pre-snap, a different call (PLAY CALL, CHECK, motion, flip) is a SHIFT: PPNEW.between(set state, penSetupFor(), {shift:true}). A tap (or SNAP) = B.hurry(): a cut.
@@ -229,7 +229,7 @@ const n3Walk=()=>{try{return !!N3.B||!!(N3.v&&N3.v.walking())}catch(e){return fa
 /* a tap / SNAP: a cut. In the pre-snap it goes all the way to the CALLED play: if the men were heading for the suggested one, one shift more, cut too */
 function n3Hurry(){const B=N3.B;if(B)try{B.b.hurry();const to=G&&G.mode==='presnap'&&PEN.p?PEN.p.state:null;
   if(to&&B.to!==to&&!n3BtwSame(B.b.state,to)){if(n3BtwShift(B.b.state,to))N3.B.b.hurry();else N3.B=null}}catch(e){N3.B=null}
- try{if(N3.v&&N3.v.walking())N3.v.hurry()}catch(e){}}
+ try{if(N3.v&&N3.v.walking())N3.v.hurry()}catch(e){quiet('n3:n3Hurry',e)}}
 /* each frame: which state the view draws between plays. null = the play's own state (the engine has handed over) */
 function n3BtwState(md){const B=N3.B;if(!B)return null;
  if(md!=='banner'&&md!=='presnap'){N3.B=null;return null}
@@ -242,12 +242,12 @@ function n3BtwState(md){const B=N3.B;if(!B)return null;
  return C.b.state}
 const n3Held=()=>{try{return!!(G&&n3Game()&&N3.cv&&!N3.cv.hidden&&G.mode==='banner'&&G.bn&&!G.bn.tdc&&!(G.bn.pre>0))}catch(e){return false}};
 function n3Next(){try{if(!n3Held())return false;G.bn.left=0;N3.nxh=performance.now()+800;return true}catch(e){return false}}
-addEventListener('pointerdown',e=>{try{if(!n3Held())return;const t=e.target;if(!t||!t.closest||!t.closest('#n3gl,#n3ov,#n3bn,#cv,#cfg,#ctp'))return;e.preventDefault();e.stopPropagation();SWQ.hold(e);n3Next()}catch(x){}},true);
-addEventListener('keydown',e=>{try{if(!n3Held()||e.repeat||!(e.key===' '||e.key==='Enter'))return;const a=document.activeElement;if(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(a.tagName))return;e.preventDefault();e.stopImmediatePropagation();n3Next()}catch(x){}},true);
+addEventListener('pointerdown',e=>{try{if(!n3Held())return;const t=e.target;if(!t||!t.closest||!t.closest('#n3gl,#n3ov,#n3bn,#cv,#cfg,#ctp'))return;e.preventDefault();e.stopPropagation();SWQ.hold(e);n3Next()}catch(x){quiet('n3:on pointerdown',x)}},true);
+addEventListener('keydown',e=>{try{if(!n3Held()||e.repeat||!(e.key===' '||e.key==='Enter'))return;const a=document.activeElement;if(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(a.tagName))return;e.preventDefault();e.stopImmediatePropagation();n3Next()}catch(x){quiet('n3:on keydown',x)}},true);
 /* the next play after that tap: men still walking in are hurried to their spots */
 function n3NextHurry(){try{if(N3.qk&&G&&G.mode!=='banner'){N3.qk=0;if(G.mode==='presnap')N3.nxh=performance.now()+800}if(!N3.nxh)return;if(performance.now()>N3.nxh){N3.nxh=0;return}if(G&&G.mode==='presnap'){if(!PEN.p&&!PEN.rdy)return;if(n3Walk())n3Hurry();N3.nxh=0}}catch(e){N3.nxh=0}}
 /* a snap press while the men walk in: straight to their spots first (the lab's rule) */
-{const s0=snap;snap=function(t){try{if(n3Game()&&N3.v&&N3.ready&&G.mode==='presnap'&&n3Walk()){n3SnapWhenSet(()=>s0.call(this,t));return}}catch(e){}return s0.apply(this,arguments)}}
+{const s0=snap;snap=function(t){try{if(n3Game()&&N3.v&&N3.ready&&G.mode==='presnap'&&n3Walk()){n3SnapWhenSet(()=>s0.call(this,t));return}}catch(e){quiet('n3:snap',e)}return s0.apply(this,arguments)}}
 /* v5.65 (#418): cut to the line-up, then snap as soon as the engine has handed over (a frame or two); every poll cuts again, so a shift that starts meanwhile can't hold the snap */
 function n3SnapWhenSet(go){if(N3.sw)return;const g=G;n3Hurry();let n=0;N3.sw=setInterval(()=>{const off=()=>{clearInterval(N3.sw);N3.sw=0};if(G!==g||!N3.v||G.mode!=='presnap'){off();return}if(n3Walk()&&n++<50){n3Hurry();return}off();N3.B=null;go()},30)}
 
@@ -260,56 +260,56 @@ const n3Pass=()=>{const v=n3PassSet();return v==='AUTO'?(N3.cam==='side'||N3.cam
 const n3Pre=()=>!!(n3Game()&&N3.v&&N3.ready&&G&&G.mode==='presnap'&&G.poss==='me'&&N3.cv&&!N3.cv.hidden&&!n3RplOn()&&!(typeof PC!=='undefined'&&PC.on));
 /* the snap from a touch: the men walk in first (the lab's rule), then the called play */
 function n3TouchSnap(){try{const go=()=>{if(G&&G.mode==='presnap')snap(G.rn?'run':'pass')};
- go()}catch(e){}}   /* snap() itself waits for the men (n3SnapWhenSet) */
+ go()}catch(e){quiet('n3:n3TouchSnap',e)}}   /* snap() itself waits for the men (n3SnapWhenSet) */
 /* the BUTTONS pad: tap = bullet, hold = lob (a held button marks its receiver's tag) */
 const n3PadOn=()=>{try{return n3Touch()&&!!(N3.tp&&N3.tp.padOn)}catch(e){return false}};   /* the pack says when the pad is live */
 addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-n3b]');if(!b)return;e.preventDefault();e.stopPropagation();if(!n3Live()||!N3.T)return;
- const i=+b.dataset.n3b;N3.padP={id:e.pointerId,i};try{N3.T.padDown(i,performance.now())}catch(x){}b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(x){}},true);
+ const i=+b.dataset.n3b;N3.padP={id:e.pointerId,i};try{N3.T.padDown(i,performance.now())}catch(x){quiet('n3:on pointerdown',x)}b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(x){/*fine: pointer gone*/}},true);
 addEventListener('pointerup',e=>{const P=N3.padP;if(!P||e.pointerId!==P.id)return;e.preventDefault();e.stopPropagation();N3.padP=null;
- try{document.querySelectorAll('#n3pad .on').forEach(x=>x.classList.remove('on'))}catch(x){}try{N3.T&&N3.T.padUp(P.i,performance.now(),n3Ctx())}catch(x){}},true);
+ try{document.querySelectorAll('#n3pad .on').forEach(x=>x.classList.remove('on'))}catch(x){quiet('n3:on pointerup',x)}try{N3.T&&N3.T.padUp(P.i,performance.now(),n3Ctx())}catch(x){quiet('n3:on pointerup',x)}},true);
 /* the controls on the field obey the overlays (ctl.js): the pad hides under MENU, SETTINGS, a sheet, a card or the loading box */
-{const a0=ctlApply;ctlApply=function(){try{const card=!!(document.getElementById('n3card')||document.querySelector('#n3ld:not([hidden])'));ctlWant('n3pad',!card&&n3PadOn())}catch(e){}return a0.apply(this,arguments)}}
+{const a0=ctlApply;ctlApply=function(){try{const card=!!(document.getElementById('n3card')||document.querySelector('#n3ld:not([hidden])'));ctlWant('n3pad',!card&&n3PadOn())}catch(e){quiet('n3:ctlApply',e)}return a0.apply(this,arguments)}}
 /* v5.51 (#369): the SNAP button (before the snap, touch), and the result box, each frame */
 /* FLIP FIELD: the pack's view takes flip when it is made, so a flip makes the view again (the models are already loaded: about a second, behind the loading box); saved on this device */
-function n3Flip(to){if(N3.busyFlip||(G&&G.mode==='live'&&N3.v))return;N3.flip=typeof to==='boolean'?to:!N3.flip;try{setSet('n3flip',N3.flip?1:0)}catch(e){}if(!N3.v||!n3Game())return;
- if(typeof N3.v.flip==='function'){try{N3.v.flip(n3VFlip());return}catch(e){}}   /* view L3D 1.38+: v.flip() */
+function n3Flip(to){if(N3.busyFlip||(G&&G.mode==='live'&&N3.v))return;N3.flip=typeof to==='boolean'?to:!N3.flip;try{setSet('n3flip',N3.flip?1:0)}catch(e){quiet('n3:n3Flip',e)}if(!N3.v||!n3Game())return;
+ if(typeof N3.v.flip==='function'){try{N3.v.flip(n3VFlip());return}catch(e){quiet('n3:n3Flip',e)}}   /* view L3D 1.38+: v.flip() */
  N3.busyFlip=1;try{n3Begin()}finally{N3.busyFlip=0}}
 /* SETTINGS > NEW rows (the same settings as the in-game MENU's) */
 /* v5.56 (#381): POCKET (EASY / NORMAL / NFL; NORMAL = by level) for the pack's setup.moment.pocket (pack 12+); penew.js (Gameplay's) reads n3Pocket() */
 const n3Pocket=()=>{try{const v=setGet('n3pocket');return v==='EASY'||v==='NFL'?v:'NORMAL'}catch(e){return'NORMAL'}};
 function n3PocketRow(){const v=n3Pocket();return stRow('n3kw','POCKET',[['EASY','EASY'],['NORMAL','NORMAL'],['NFL','PRO']].map(x=>`<button class="btn xs ${x[0]===v?'sel':'alt'}" data-n3pk="${x[0]}" aria-pressed="${x[0]===v}">${x[1]}</button>`).join(''),'How long your line holds before the rush gets home. NORMAL follows the level (longer at the easy levels). EASY: long at every level. PRO: only as long as the pros get.')}
-document.addEventListener('click',e=>{try{const t=e.target.closest&&e.target.closest('[data-n3pk]');if(!t)return;setSet('n3pocket',t.dataset.n3pk);document.querySelectorAll('[data-n3pk]').forEach(x=>{const on=x.dataset.n3pk===t.dataset.n3pk;x.classList.toggle('sel',on);x.classList.toggle('alt',!on);x.setAttribute('aria-pressed',on?'true':'false')})}catch(x){}});
+document.addEventListener('click',e=>{try{const t=e.target.closest&&e.target.closest('[data-n3pk]');if(!t)return;setSet('n3pocket',t.dataset.n3pk);document.querySelectorAll('[data-n3pk]').forEach(x=>{const on=x.dataset.n3pk===t.dataset.n3pk;x.classList.toggle('sel',on);x.classList.toggle('alt',!on);x.setAttribute('aria-pressed',on?'true':'false')})}catch(x){quiet('n3:on click',x)}});
 function n3CamRow(all){const v=N3.v?N3.cam:n3SetCam();return n3Row('n3cw',all?'STADIUM: CAMERA':'CAMERA',N3_CAMS.map(k=>[k,N3_CAMN[k]]).map(x=>`<button class="btn xs ${x[0]===v?'sel':'alt'}" data-n3cs="${x[0]}" aria-pressed="${x[0]===v}">${x[1]}</button>`).join(''),'BEHIND: from behind the QB. SIDE: from the sideline, like TV. PIXEL VIEW: from above, like a PIXEL game. Also in the game\'s MENU.')}
 function n3FlipRow(){const v=N3.v?!!N3.flip:n3SetFlip();return n3Row('n3fw','STADIUM: FLIP FIELD',[['1','ON'],['0','OFF']].map(x=>`<button class="btn xs ${(x[0]==='1')===v?'sel':'alt'}" data-n3fs="${x[0]}" aria-pressed="${(x[0]==='1')===v}">${x[1]}</button>`).join(''),'With the SIDE or PIXEL VIEW camera: watch from the other side, so your offense goes the other way on the screen. Also in the game\'s MENU.')}
 function n3LookRow(){const v=n3Look(),no3=!N3.wgl;return n3Row('n3kw','STADIUM: LOOK',[['3d','3D'],['spr','SPRITES']].map(x=>`<button class="btn xs ${x[0]===v?'sel':'alt'}" data-n3lk="${x[0]}" aria-pressed="${x[0]===v}"${no3&&x[0]==='3d'?' disabled':''}>${x[1]}</button>`).join(''),no3?'This device has no 3D graphics, so the players are drawn as SPRITES, like in PIXEL.':'3D: 3D players. SPRITES: players drawn like in PIXEL, a smaller download and easier on an older phone. Either one works with every CAMERA.')}
 function n3QualRow(){const v=n3Qual();return n3Row('n3lw','STADIUM: QUALITY',[['LOW','LOW'],['HIGH','HIGH']].map(x=>`<button class="btn xs ${x[0]===v?'sel':'alt'}" data-n3ql="${x[0]}" aria-pressed="${x[0]===v}">${x[1]}</button>`).join(''),'The 3D look\'s detail. LOW is smoother on a phone; HIGH adds shadows. It starts with the next STADIUM game.')}
 document.addEventListener('click',e=>{try{const t=e.target.closest&&e.target.closest('[data-n3cs],[data-n3fs],[data-n3ql],[data-n3lk]');if(!t)return;
- if(t.dataset.n3cs)n3Cam(t.dataset.n3cs);else if(t.dataset.n3fs)n3Flip(t.dataset.n3fs==='1');else if(t.dataset.n3ql){try{setSet('n3qual',t.dataset.n3ql)}catch(x){}}else if(t.dataset.n3lk){try{setSet('n3look',t.dataset.n3lk)}catch(x){}}
- try{styRedraw()}catch(x){}try{if(typeof GPZ!=='undefined'&&GPZ.on)pzSetDraw()}catch(x){}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){}}catch(x){}});
-function n3ThrNext(){const o=['AUTO','PULL','BUTTONS'],v=o[(o.indexOf(n3PassSet())+1)%3];try{setSet('n3pass',v)}catch(e){}}
+ if(t.dataset.n3cs)n3Cam(t.dataset.n3cs);else if(t.dataset.n3fs)n3Flip(t.dataset.n3fs==='1');else if(t.dataset.n3ql){try{setSet('n3qual',t.dataset.n3ql)}catch(x){quiet('n3:on click',x)}}else if(t.dataset.n3lk){try{setSet('n3look',t.dataset.n3lk)}catch(x){quiet('n3:on click',x)}}
+ try{styRedraw()}catch(x){quiet('n3:on click',x)}try{if(typeof GPZ!=='undefined'&&GPZ.on)pzSetDraw()}catch(x){quiet('n3:on click',x)}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){quiet('n3:on click',x)}}catch(x){quiet('n3:on click',x)}});
+function n3ThrNext(){const o=['AUTO','PULL','BUTTONS'],v=o[(o.indexOf(n3PassSet())+1)%3];try{setSet('n3pass',v)}catch(e){quiet('n3:n3ThrNext',e)}}
 /* v5.88 (#555 5, owner 'Yes'): CAMERA, THROWS and FLIP FIELD are in the in-game MENU, not on the field: one tap each, the same settings as SETTINGS. THROWS on a touch screen, FLIP FIELD with SIDE and PIXEL VIEW between plays, as the field's buttons had it */
 function n3MenuRow(){if(!n3Game()||!N3.v)return'';const by=n3PassSet()==='AUTO',b=(k,t,x)=>`<button type="button" class="bt" data-n3m="${k}"${x||''}>${t}</button>`;
  return`<div class="n3mg" role="group" aria-label="STADIUM"><span class="lab">STADIUM</span><div>${b('cam','CAMERA <small>'+(N3_CAMN[N3.cam]||'BEHIND')+'</small>')}${n3Touch()&&!G.coach?b('thr','THROWS <small>'+n3Pass()+(by?' (BY CAMERA)':'')+'</small>'):''}${N3.cam!=='behind'&&G.mode!=='live'?b('flip','FLIP FIELD <small>'+(N3.flip?'ON':'OFF')+'</small>',` aria-pressed="${!!N3.flip}"`):''}</div></div>`}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3m]');if(!b)return;const k=b.dataset.n3m;if(k==='cam')n3Cam();else if(k==='thr')n3ThrNext();else n3Flip();pzDraw();const f=document.querySelector(`#gpz [data-n3m="${k}"]`);if(f)f.focus()}catch(x){}});
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3m]');if(!b)return;const k=b.dataset.n3m;if(k==='cam')n3Cam();else if(k==='thr')n3ThrNext();else n3Flip();pzDraw();const f=document.querySelector(`#gpz [data-n3m="${k}"]`);if(f)f.focus()}catch(x){quiet('n3:on click',x)}});
 /* v5.78 (#469, owner: "make the snap button be all the way in the corner"): SNAP stands in the corner PLAY CALL has in PIXEL (bottom right, or left when the buttons are on the left), and PLAY CALL, RUN and CHECK move
    in beside it (#app.n3sp), as long as SNAP can be there: a finger screen before the snap */
-function n3SnapPlace(on){try{const a=$('app'),l=$('bPlay').classList.contains('l');if(a.classList.contains('n3sp')!==on)a.classList.toggle('n3sp',on);const sn=$('n3snap');if(sn&&sn.classList.contains('l')!==l)sn.classList.toggle('l',l)}catch(e){}}
+function n3SnapPlace(on){try{const a=$('app'),l=$('bPlay').classList.contains('l');if(a.classList.contains('n3sp')!==on)a.classList.toggle('n3sp',on);const sn=$('n3snap');if(sn&&sn.classList.contains('l')!==l)sn.classList.toggle('l',l)}catch(e){quiet('n3:n3SnapPlace',e)}}
 function n3Bits(){try{const t=n3Touch(),sn=$('n3snap');
  if(sn){const on=t&&n3Pre();if(sn.hidden===on)sn.hidden=!on;n3SnapPlace(t&&!!G&&G.mode!=='live'&&G.mode!=='kickaim')}
  n3KickBits();
  {const st=N3.st,ps=n3Live()&&!st.run&&!!st.ball&&st.ball.state!=='carried',a=$('app');if(a.classList.contains('n3ps')!==ps)a.classList.toggle('n3ps',ps)}n3Slow();
- bnBox();n3NextHurry()}catch(e){}}
+ bnBox();n3NextHurry()}catch(e){quiet('n3:n3Bits',e)}}
 /* v5.85 (#551 3, #538 1): the 3D view steps its own quality down (L3D 1.61+, v.perf()); when even that is too slow, the next line-up is drawn with SPRITES, said once. Picking 3D again in SETTINGS lets it try again. Never mid-play or in a replay */
-function n3Slow(){if(N3.slowGo||!N3.v||typeof N3.v.perf!=='function'||N3.look==='spr'||n3RplOn()||!n3Pre())return;const p=N3.v.perf();if(!p||!p.tooSlow)return;N3.slowGo=1;setSet('n3look','spr');
+function n3Slow(){if(N3.slowGo||!N3.v||typeof N3.v.perf!=='function'||N3.look==='spr'||n3RplOn()||!n3Pre())return;const p=N3.v.perf();if(!p||!p.tooSlow)return;N3.slowGo=1;try{pfOf('STADIUM 3D')[5]++}catch(e){quiet('n3:n3Slow',e)}setSet('n3look','spr');
  notice('Switched to SPRITES to keep the game smooth. Change it in SETTINGS.');n3Load(()=>{N3.slowGo=0;if(n3Game())n3Begin()})}
-{const a0=ctlApply;ctlApply=function(){try{const card=!!(document.getElementById('n3card')||document.querySelector('#n3ld:not([hidden])'));ctlWant('n3snap',!card);ctlWant('n3bn',!card)}catch(e){}return a0.apply(this,arguments)}}
+{const a0=ctlApply;ctlApply=function(){try{const card=!!(document.getElementById('n3card')||document.querySelector('#n3ld:not([hidden])'));ctlWant('n3snap',!card);ctlWant('n3bn',!card)}catch(e){quiet('n3:ctlApply',e)}return a0.apply(this,arguments)}}
 /* v5.52 (#370): QB TYPE, NEW only, saved with the team (S.qbt): POCKET (as before) / HYBRID / SCRAMBLER / DUAL. Pack 11+ reads it (teams.me.qbType, penew.js); CLASSIC ignores it */
 const N3_QBT=['POCKET','HYBRID','SCRAMBLER','DUAL'];
 const n3QbType=()=>{try{const v=S&&S.qbt||lsGet('pixelPigskin.qbt');return N3_QBT.includes(v)?v:'POCKET'}catch(e){return'POCKET'}};
 function n3QbRow(){const v=n3QbType(),old=(N3.pack|0)<11;
  return stRow('n3qw','QB TYPE',N3_QBT.map(x=>`<button class="btn xs ${x===v?'sel':'alt'}" data-n3q="${x}" aria-pressed="${x===v}">${x}</button>`).join(''),'STADIUM only. From POCKET (throws best, slow) to DUAL (runs best, throws worst).'+(old?' Needs play pack 11 or later.':''))}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3q]');if(!b)return;lsSet('pixelPigskin.qbt',b.dataset.n3q);if(S){S.qbt=b.dataset.n3q;try{save()}catch(x){}}
- document.querySelectorAll('[data-n3q]').forEach(x=>{const on=x.dataset.n3q===b.dataset.n3q;x.classList.toggle('sel',on);x.classList.toggle('alt',!on);x.setAttribute('aria-pressed',on?'true':'false')})}catch(x){}});
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3q]');if(!b)return;lsSet('pixelPigskin.qbt',b.dataset.n3q);if(S){S.qbt=b.dataset.n3q;try{save()}catch(x){quiet('n3:on click',x)}}
+ document.querySelectorAll('[data-n3q]').forEach(x=>{const on=x.dataset.n3q===b.dataset.n3q;x.classList.toggle('sel',on);x.classList.toggle('alt',!on);x.setAttribute('aria-pressed',on?'true':'false')})}catch(x){quiet('n3:on click',x)}});
 /* ---------- REPLAY LAST PLAY AND HIGHLIGHTS IN A STADIUM GAME (v5.70 #413, v5.78 #442): the same chip, viewer, SLOW, AGAIN and SAVE OR SEND as PIXEL (rpl.js, hl.js). A play is the pack's own film (PEN.film: its set-up
    and every input); the pack's view plays it (v.playFilm, pack 28+) and the viewer's clock says where (R.seek). Read-only: the lined-up play, the clock and the game are not touched. It starts just before the snap.
    A film the pack can't replay closes the viewer and says why. CAMERA turns the camera for the replay only. PLAY FILE sends the film itself to the PC engine chat (it was MENU > SEND LAST PLAY, v5.53).
@@ -320,33 +320,33 @@ const n3RplOk=()=>{try{return!!(HL.last&&HL.last.nw&&HL.last.film&&HL.last.film.
 /* a STADIUM play ended (pe.js pePlayEnd, before the result is counted): keep its film with the caption PIXEL uses, and score it for the HIGHLIGHTS (hl.js hlScore, one rule for both engines). A snap PIXEL plays for STADIUM keeps none */
 function n3Clip(cap){return{nw:1,g:G,film:PEN.film,fd:G.fd,los:G.los,q:qLbl(G),down:G.down,me:G.me,op:G.op,clock:G.clock,half:G.half,ot:G.ot,n:++HL.n,cap}}
 function n3Last(r){const f=PEN.film;HL.last=null;if(!f||!r||G.pat)return;const l=G.los,k=r.kind,no=k==='incomplete'||k==='int'||k==='pick6',pass=r.type==='pass'&&!r.scr,gain=k==='td'?Math.round(100-l):no?0:Math.round((+r.x||l)-l);
- let who='';try{const w=r.who,q=w&&!no?PE_SLOT.indexOf(w.slot):-1;if(q>=0)who=String(glSlotName(q)).toUpperCase()}catch(e){}
+ let who='';try{const w=r.who,q=w&&!no?PE_SLOT.indexOf(w.slot):-1;if(q>=0)who=String(glSlotName(q)).toUpperCase()}catch(e){quiet('n3:n3Last',e)}
  HL.last=n3Clip(hlLastCap({q:qLbl(G),down:G.down,fd:G.fd,los:l},k,gain,pass,who));if(hlOk())hlTop(HL.last,hlScore({kind:k,gain,down:G.down,fd:G.fd,los:l,pass,who}))}
-{const f0=penFilmKeep;penFilmKeep=function(){const r=f0.apply(this,arguments);let k=null;try{const q=PEN.p&&PEN.p.result();k=q&&(q.kind||null)}catch(e){}recFilm(k);return r}}   /* every whistle: the recorder takes the film (rec.js) */
+{const f0=penFilmKeep;penFilmKeep=function(){const r=f0.apply(this,arguments);let k=null;try{const q=PEN.p&&PEN.p.result&&PEN.p.result();k=q&&(q.kind||null)}catch(e){quiet('n3:penFilmKeep',e)}recFilm(k);return r}}   /* every whistle: the recorder takes the film (rec.js) */
 /* v5.85 (#532 5): the COACH'S NOTE reads each play's log entry (cn.js); PIXEL closes it in endPlay, a STADIUM play here */
-{const a0=applyPlay;applyPlay=function(r){try{if(r&&G&&G.cnP&&n3Game())cnEnd(r.kind,r.x)}catch(e){}return a0.apply(this,arguments)}}
+{const a0=applyPlay;applyPlay=function(r){try{if(r&&G&&G.cnP&&n3Game())cnEnd(r.kind,r.x)}catch(e){quiet('n3:applyPlay',e)}return a0.apply(this,arguments)}}
 {const e0=pePlayEnd;pePlayEnd=function(r){try{if(n3Game()&&G.mode==='live')n3Last(r)}catch(e){HL.last=null}return e0.apply(this,arguments)}}
 /* a kick or a return ended: its film, "Q2 · 45-yd field goal · GOOD" */
 const N3_KN={fg:'field goal',xp:'extra point',punt:'punt',puntret:'punt return',ko:'kickoff',koret:'kickoff return'};
 function n3KickLast(){try{const k=PEN.kick;if(!PEN.film||!k||!N3_KN[k.kind])return;HL.last=n3Clip(qLbl(G)+' · '+(k.kind==='fg'?Math.round(+k.dist||0)+'-yd ':'')+N3_KN[k.kind]+' · '+String(k.end||k.why||'').replace(/_/g,' '));
- if(hlOk()&&k.td&&/ret$/.test(k.kind))hlTop(HL.last,{s:18+(+k.retYds||0)/10,what:Math.round(+k.retYds||0)+'-yd '+N3_KN[k.kind].toUpperCase()+' TD'})}catch(e){}}
+ if(hlOk()&&k.td&&/ret$/.test(k.kind))hlTop(HL.last,{s:18+(+k.retYds||0)/10,what:Math.round(+k.retYds||0)+'-yd '+N3_KN[k.kind].toUpperCase()+' TD'})}catch(e){quiet('n3:n3KickLast',e)}}
 {const f=n=>function(){const k0=PEN.kick,r=n.apply(this,arguments);if(PEN.kick!==k0)n3KickLast();return r};penKickEnd=f(penKickEnd);penPuntEnd=f(penPuntEnd);penRetEnd=f(penRetEnd);
  /* a kickoff: only one that was on the field (MANUAL). AUTO settles it unseen, so REPLAY LAST PLAY stays the play before it */
  const o=n=>{const w=f(n);return function(){return(G.ka&&G.ka.pen?w:n).apply(this,arguments)}};penKoEnd=o(penKoEnd);penKoRetEnd=o(penKoRetEnd)}
-function n3RplStart(c){if(N3R.cam==null)N3R.cam=N3.cam;if(N3R.R)try{N3R.R.stop()}catch(e){}N3R.R=N3R.v=null;N3R.c=c;N3R.t0=0;N3R.len=.1}
+function n3RplStart(c){if(N3R.cam==null)N3R.cam=N3.cam;if(N3R.R)try{N3R.R.stop()}catch(e){/*fine: sound*/}N3R.R=N3R.v=null;N3R.c=c;N3R.t0=0;N3R.len=.1}
 const n3RplLen=()=>N3R.len;
 const n3RplCamN=()=>N3_CAMN[N3.cam]||'BEHIND';
-function n3RplCam(){N3.cam=N3_CAMS[(N3_CAMS.indexOf(N3.cam)+1)%N3_CAMS.length];try{N3.v.camera(N3.cam);if(typeof N3.v.flip==='function')N3.v.flip(n3VFlip())}catch(e){}return n3RplCamN()}
-function n3RplEnd(){if(N3R.R)try{N3R.R.stop()}catch(e){}if(N3R.cam&&N3.cam!==N3R.cam){N3.cam=N3R.cam;try{N3.v.camera(N3.cam);if(typeof N3.v.flip==='function')N3.v.flip(n3VFlip())}catch(e){}}N3R.R=N3R.v=N3R.c=N3R.cam=null}
+function n3RplCam(){N3.cam=N3_CAMS[(N3_CAMS.indexOf(N3.cam)+1)%N3_CAMS.length];try{N3.v.camera(N3.cam);if(typeof N3.v.flip==='function')N3.v.flip(n3VFlip())}catch(e){quiet('n3:n3RplCam',e)}return n3RplCamN()}
+function n3RplEnd(){if(N3R.R)try{N3R.R.stop()}catch(e){/*fine: sound*/}if(N3R.cam&&N3.cam!==N3R.cam){N3.cam=N3R.cam;try{N3.v.camera(N3.cam);if(typeof N3.v.flip==='function')N3.v.flip(n3VFlip())}catch(e){quiet('n3:n3RplEnd',e)}}N3R.R=N3R.v=N3R.c=N3R.cam=null}
 const n3RplOn=()=>{try{return!!(HL.rp&&HL.rp.nw&&N3R.c)}catch(e){return false}};
 /* the replay at time t (seconds from its start), drawn; false while the field is not ready (the final screen frees it: it is made again) */
 function n3RplFrame(t){try{const v=N3.v;if(!N3R.c||!v||!N3.ready||N3.g!==G||!GMD)return false;
  if(!N3R.R||N3R.v!==v){if(typeof v.playFilm!=='function')throw new Error('this play pack has no replays');const f=N3R.c.film.txt,R=v.playFilm(typeof f==='string'?JSON.parse(f):f,{speed:1,camera:N3.cam});if(!R.ok)throw new Error(R.reason||'the film does not play');R.pause();N3R.R=R;N3R.v=v;N3R.t0=Math.max(0,(+R.snapT||0)-.6);N3R.len=Math.max(.1,R.dur-N3R.t0);if(typeof v.flip==='function')v.flip(n3VFlip());t=0}
- n3Vis(true);n3Size();N3R.R.seek(Math.min(N3R.R.dur,N3R.t0+t));v.draw();return true}catch(e){N3R.err=String(e&&e.message||e);setTimeout(()=>{hlClose();try{notice('No replay: '+N3R.err)}catch(x){}},0);return false}}
+ n3Vis(true);n3Size();N3R.R.seek(Math.min(N3R.R.dur,N3R.t0+t));v.draw();return true}catch(e){N3R.err=String(e&&e.message||e);setTimeout(()=>{hlClose();try{notice('No replay: '+N3R.err)}catch(x){quiet('n3:n3RplFrame',x)}},0);return false}}
 function n3FilmSend(b){const w=t=>{if(b)b.textContent=t};w('SENDING...');penFilmShare().then(r=>w({shared:'SENT',copied:'COPIED',saved:'SAVED'}[r]||'NOT SENT'),()=>w('NOT SENT'))}
 /* SETTINGS > THROWS (set.js row n3pass) */
 /* v5.64 (#417): these rows keep the choices' names as the buttons write them (stRow's sentence case turned 3D into '3d' and the A button into 'a') */
 function n3Row(cls,label,btns,note){return`<div class="stw ${cls}">${crow(label,btns)}<div class="sm spdn">${note}</div></div>`}
 function n3PassRow(){return n3Row('n3pw','THROWS',styBtns('data-n3p',n3PassSet(),[['AUTO','BY CAMERA'],['PULL','PULL'],['BUTTONS','BUTTONS']]),'How you throw in a STADIUM game on a touch screen. You always throw the ball yourself. BY CAMERA uses PULL with the SIDE and PIXEL VIEW cameras and BUTTONS behind the QB. PULL: drag away from the target. BUTTONS: tap X, Y, B, A or RB for a bullet, hold for a lob.')}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3p]');if(!b)return;setSet('n3pass',b.dataset.n3p);try{styRedraw()}catch(x){}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){}}catch(x){}});
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{N3R,n3RplOk,RPL,n3Cam,n3Flip,n3ThrNext,n3MenuRow,n3TeamsNow:()=>n3Teams(),uniNow:s=>uniOf(s)})}catch(e){}})}catch(e){}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3p]');if(!b)return;setSet('n3pass',b.dataset.n3p);try{styRedraw()}catch(x){quiet('n3:on click',x)}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){quiet('n3:on click',x)}}catch(x){quiet('n3:on click',x)}});
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{N3R,n3RplOk,RPL,n3Cam,n3Flip,n3ThrNext,n3MenuRow,n3TeamsNow:()=>n3Teams(),uniNow:s=>uniOf(s)})}catch(e){quiet('n3:start',e)}})}catch(e){quiet('n3:start',e)}

@@ -36,14 +36,17 @@ const ver=f=>(/APP_VERSION="([^"]+)"/.exec(fs.readFileSync(f,'utf8'))||[])[1],V=
 /* the copy: <work>/pp = src, with the folders the tests look for beside it; the tests' fixed paths and port point into it */
 const W=fs.mkdtempSync(path.join(os.tmpdir(),'dropin-')),PP=W+'/pp',log=path.join(W,'dropin.log'),say=t=>{console.log(t);fs.appendFileSync(log,t+'\n')};
 const up=n=>[path.join(SRC,'..',n),path.join(SRC,n)].find(p=>fs.existsSync(p));
+const port=20000+Math.floor(Math.random()*20000);
+/* one copy of the game in W (files = the drop's own, laid over it; none = the game as it is) */
+function copy(W,PP,port,files){
 fs.cpSync(SRC,PP,{recursive:true,dereference:true,filter:p=>!/(^|[\\/])(node_modules|look-diff|mx|retired|play3d|\.git)$/.test(p)||p===SRC});
 for(const n of['packs','seasons','play3d']){const u=up(n);if(u){const d=path.join(W,n);if(n==='play3d'){const N=(/pack:(\d+)/.exec(fs.readFileSync(u+'/current.js','utf8'))||[])[1];fs.mkdirSync(d);for(const e of['current.js',N])if(fs.existsSync(path.join(u,e)))fs.cpSync(path.join(u,e),path.join(d,e),{recursive:true,dereference:true})}else fs.cpSync(u,d,{recursive:true,dereference:true});
  for(const at of[PP,PP+'/rel']){fs.mkdirSync(at,{recursive:true});fs.rmSync(path.join(at,n),{recursive:true,force:true});fs.symlinkSync(d,path.join(at,n),'junction')}}}
 fs.mkdirSync(W+'/pwa');if(SW)fs.copyFileSync(SW,W+'/pwa/sw.js');
-const port=20000+Math.floor(Math.random()*20000);
 const point=f=>{const t=fs.readFileSync(f,'utf8'),n=t.replace(/\/home\/claude\//g,W+'/').replace(/\/home\/claude(?=['"])/g,W).replace(/\/tmp\/rg/g,W+'/rg').replace(/\b8140\b/g,String(port));if(n!==t)fs.writeFileSync(f,n)};
 for(const f of files){const d=path.join(PP,f);fs.mkdirSync(path.dirname(d),{recursive:true});fs.copyFileSync(path.join(READY,'src',f),d)}
-for(const f of walk(PP+'/tests').filter(f=>/\.(js|sh|py)$/.test(f)))point(path.join(PP,'tests',f));
+for(const f of walk(PP+'/tests').filter(f=>/\.(js|sh|py)$/.test(f)))point(path.join(PP,'tests',f));}
+copy(W,PP,port,files);
 const env=Object.assign({},process.env,{NODE_PATH:[process.env.NODE_PATH,'/tmp/nm/node_modules','/opt/npm-tools/node_modules',path.join(SRC,'node_modules')].filter(Boolean).join(path.delimiter)});
 const run=(c,cwd)=>{const r=cp.spawnSync(c,{cwd,env,shell:true,encoding:'utf8',maxBuffer:1<<28});fs.appendFileSync(log,'\n$ '+c+'\n'+r.stdout+r.stderr);return r};
 const red=t=>{say('RED  '+t+'\nNOTHING WAS CHANGED. The whole log: '+log+'  (the copy: '+W+')');process.exit(1)};
@@ -53,7 +56,12 @@ if(ver(PP+'/p1.js')!==V)red('the version moved');say('ok   built');
 r=run('node -e "require(\'playwright\')"',PP+'/tests');if(r.status)red("playwright is missing here, so the page tests can't run (npm i playwright in /tmp/nm)");
 run('node tests/split-check.js --handoff '+JSON.stringify(note),PP);r=run('node tests/split-check.js',PP);if(r.status)red('split-check: '+r.stdout.split('\n').filter(l=>/FAIL/.test(l)).join(' | '));say('ok   split-check, hand-off recorded');
 const code=files.filter(f=>!f.startsWith('tests/')),mine=files.filter(f=>/^tests\/[^/]+\.js$/.test(f)).map(f=>path.basename(f,'.js'));
-const suites=(a,t)=>{const r=run('sh run.sh '+a,PP+'/tests'),o=r.stdout,T=(/total .*/.exec(o)||['no total'])[0],F=(/FAILED:(.*)/.exec(T)||[])[1];if(r.status||F!=null||!/passed/.test(T))red(t+': '+T);say('ok   '+t+': '+T)};
+/* v5.90 (#571): a red suite is run on the untouched game too. It fails there with the same lines = an old fault, not the drop's: it is named, and the drop goes on. Anything new is RED. */
+let W0='';const lines=t=>new Set(t.split('\n').filter(l=>/FAIL|Error/.test(l)&&!/^\d+ FAILED|^FAILED|FAILURES/.test(l)).map(l=>l.replace(/\/\S*/g,'').replace(/[\d.]+/g,'#').slice(0,160)));
+const oldFault=s=>{if(!W0){W0=fs.mkdtempSync(path.join(os.tmpdir(),'dropin-as-is-'));fs.mkdirSync(W0+'/pp');copy(W0,W0+'/pp',port+1,[]);if(run('sh build.sh',W0+'/pp').status)red('the untouched game does not build')}
+ const log=d=>{try{return fs.readFileSync(d+'/rg/'+s+'.log','utf8')}catch(e){return''}},now=lines(log(W));run('sh run.sh only '+s,W0+'/pp/tests');const o=log(W0),old=lines(o);return now.size>0&&[...now].every(l=>old.has(l))};
+const suites=(a,t)=>{const r=run('sh run.sh '+a,PP+'/tests'),o=r.stdout,T=(/total .*/.exec(o)||['no total'])[0],F=(/FAILED:(.*)/.exec(T)||[])[1];if(F!=null){const L=F.replace(/[(),]/g,' ').split(/\s+/).filter(x=>fs.existsSync(PP+'/tests/'+x+'.js')),nw=L.filter(x=>!oldFault(x));if(!L.length||nw.length)red(t+': '+T+(L.length?'  (new with this drop: '+nw.join(' ')+')':''));say('ok   '+t+': '+T+'\nnote these fail the same way without your drop: '+L.join(' '));return}
+ if(r.status||!/passed/.test(T))red(t+': '+T);say('ok   '+t+': '+T)};
 suites(A.includes('--quick')||!code.length?'smoke':'changed '+code.join(' '),A.includes('--quick')||!code.length?'smoke':'smoke and the changed set');
 /* a drop's own tests: page tests as they are; Node tests get the engine and the pack */
 const N=fs.existsSync(W+'/play3d/current.js')&&(/pack:(\d+)/.exec(fs.readFileSync(W+'/play3d/current.js','utf8'))||[])[1];
@@ -67,5 +75,5 @@ for(const f of files)put(path.join(READY,'src',f),'src/'+f,path.join(SRC,f));
 put(PP+'/index.html','index.html',oldIdx);put(PP+'/engine.js','engine.js',ENG);put(PP+'/tests/split-handoff.json','src/tests/split-handoff.json',SRC+'/tests/split-handoff.json');
 for(const f of fs.readdirSync(PP+'/rel').filter(f=>/\.(html|json)$/.test(f)))put(PP+'/rel/'+f,'src/rel/'+f,SRC+'/rel/'+f);
 {const z=OUT+'/kit.zip';kit(z,OUT+'/new');put(z,'src-kit.zip');C[C.length-1].isNew=false;   /* D: always has one: look up its mtime */fs.rmSync(z)}
-fs.copyFileSync(log,OUT+'/dropin.log');fs.writeFileSync(OUT+'/commit.json',JSON.stringify(C,null,1));fs.rmSync(W,{recursive:true,force:true});
+fs.copyFileSync(log,OUT+'/dropin.log');fs.writeFileSync(OUT+'/commit.json',JSON.stringify(C,null,1));fs.rmSync(W,{recursive:true,force:true});if(W0)fs.rmSync(W0,{recursive:true,force:true});
 console.log(`GREEN  ${C.length} file(s) in ${OUT}/new (list: commit.json), the old ones in ${OUT}/backup.\nNEXT: back up to D:\\Pigskin\\backups\\dropin-${path.basename(READY)}\\, commit the list in ONE call with each file's mtime, then post the DONE row (v${V}, no bump).`);

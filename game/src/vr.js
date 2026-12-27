@@ -5,7 +5,7 @@
    saving (it shows at the next menu screen). x hides it until a newer version (device key pixelPigskin.nvx). After any update, HOME says "Updated to V..." once and opens What's new. */
 const NV_ON=location.hostname==='chipperbaily.github.io'||!!window.__nvOn,NV_GAP=20*60*1000,NV={latest:null,dismissed:null,last:0,busy:false};
 const NV_X='pixelPigskin.nvx',NV_SEEN='pixelPigskin.lastv';
-try{NV.dismissed=localStorage.getItem(NV_X)||null}catch(e){}
+try{NV.dismissed=localStorage.getItem(NV_X)||null}catch(e){/*fine: storage*/}
 const nvRe=/const APP_VERSION\s*=\s*["']([0-9A-Za-z.\-]{1,16})["']/;
 const nvCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d<0?-1:1}return 0};
 async function nvFetch(){
@@ -14,8 +14,8 @@ async function nvFetch(){
  if(res.body&&res.body.getReader&&typeof TextDecoder!=='undefined'){ /* the constant sits near the top, so stop reading once it is found */
   const rd=res.body.getReader(),dec=new TextDecoder();let acc='';
   for(;;){const{done,value}=await rd.read();if(done)break;acc+=dec.decode(value,{stream:true});
-   const m=nvRe.exec(acc);if(m){try{rd.cancel()}catch(e){}return m[1]}
-   if(acc.length>400000){try{rd.cancel()}catch(e){}break}}
+   const m=nvRe.exec(acc);if(m){try{rd.cancel()}catch(e){quiet('vr:nvFetch',e)}return m[1]}
+   if(acc.length>400000){try{rd.cancel()}catch(e){quiet('vr:nvFetch',e)}break}}
   return null}
  const m=nvRe.exec(await res.text());return m?m[1]:null}
 const nvBusyScreen=()=>{try{return!!((typeof GMD!=='undefined'&&GMD)||(G&&(G.mode==='live'||G.mode==='kickaim'))||PC.on||DS.on||(typeof OL!=='undefined'&&OL.on)||UI.scr==='ofs'||UI.scr==='ol'||UI.scr==='pcs'||UI.scr==='dcs'||UI.scr==='pd'||HOME.saving)}catch(e){return false}};
@@ -43,14 +43,15 @@ function nvBar(){
   const d=document.createElement('div');d.id='nvbar';d.setAttribute('role','status');
   d.innerHTML=`<button class="btn xs nvgo" data-nv="go">NEW VERSION V${hmEsc(NV.latest.toUpperCase())} · TAP TO UPDATE</button><button class="btn xs alt nvx" data-nv="x" aria-label="Hide until the next version">×</button>`;
   if(host.id==='menu'){const h=host.querySelector('h1');host.insertBefore(d,h?h.nextSibling:host.firstChild)}else host.insertBefore(d,host.firstChild)
- }catch(e){}}
+ }catch(e){quiet('vr:nvBar',e)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nv]');if(!b)return;
- if(b.dataset.nv==='x'){NV.dismissed=NV.latest;try{localStorage.setItem(NV_X,NV.latest)}catch(x){}nvBar()}
+ if(b.dataset.nv==='x'){NV.dismissed=NV.latest;try{localStorage.setItem(NV_X,NV.latest)}catch(x){/*fine: storage*/}nvBar()}
  else if(b.dataset.nv==='new'){nvWhatsNew()}
  else if(b.dataset.nv==='newx'){const w=$('nvnew');if(w)w.remove()}
- else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){}try{(window.__nvReload||(()=>location.reload()))()}catch(x){}}});
+ else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){quiet('vr:on click',x)}try{(window.__nvReload||(()=>location.reload()))()}catch(x){quiet('vr:on click',x)}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+  ['5.90',['STADIUM: pulling back from the QB always aims your throw, and the target stays on the field near the goal line.','STADIUM with SPRITES: a ring shows who has the ball, the ball points where it flies, and the end zones have the home team\'s name.','STADIUM: the BEHIND camera shows the running back at the goal line.','Two teams never look alike: TEAM COLOR AUTO-FIX now looks at the whole uniform, helmets and pants too.','Near the goal line the REPLAY button no longer covers the players.','Two teams from the same city have different short names at halftime and in the final box score.']],
   ['5.89',['STADIUM: the receivers\' numbers match the play card. 4 is the running back and 5 is the tight end, on the field and on the keyboard, in the play card\'s colors.','STADIUM: you can snap a two-point try again.','STADIUM: the whole end zone shows near the goal line, pulling back to throw draws the arc and the landing spot, and tackled men fall.','STADIUM starts on SPRITES and PIXEL VIEW. Your own choices stay.','STADIUM SIM: the linebackers hold, then drift back, as real ones do.','Reading the coverage: better questions, and the open receiver isn\'t always the same one.','A new crowd roar.','Easier to read: the words on the field are bigger and in a plain font. SETTINGS > DEVICE has TEXT SIZE: LARGE.','Left-handed? SETTINGS > DEVICE > BUTTONS: LEFT moves SNAP and PLAY CALL to the left corner.']],
   ['5.88',['Touchdowns have their own sound.','A video you share has sound now: the crowd, the hits and the touchdown roar. A TALL one ends with a title card.','A new start-up screen and welcome page.','STADIUM: CAMERA, THROWS and FLIP FIELD are in MENU now, so the field is clear. You can swipe for the next play while the result shows.','STADIUM: SIM plays harder on levels 1 to 6, and ARCADE is easier on levels 1 to 4.','A new trick play in STADIUM: HOOK AND LATERAL.','SPRITES: bigger players in SIDE.']],
   ['5.87',['STADIUM plays have their sounds now: the snap, the throw, the catch and the hits.']],
@@ -259,7 +260,7 @@ const NV_NOTES=[
  ['3.77','New runs: POWER (a guard pulls and leads) and QB SNEAK (1 yard to go).'],
  ['3.76','The defensive line can slant: a run into the slant meets a wall, a run away from it finds room.']]/*@end*/];
 let NV_UPD=null;
-function nvSeen(){try{const last=localStorage.getItem(NV_SEEN);localStorage.setItem(NV_SEEN,APP_VERSION);if(last&&nvCmp(APP_VERSION,last)>0)NV_UPD={from:last,to:APP_VERSION,t:Date.now()}}catch(e){}}
+function nvSeen(){try{const last=localStorage.getItem(NV_SEEN);localStorage.setItem(NV_SEEN,APP_VERSION);if(last&&nvCmp(APP_VERSION,last)>0)NV_UPD={from:last,to:APP_VERSION,t:Date.now()}}catch(e){quiet('vr:nvSeen',e)}}
 /* v5.78 (#448): a TEXT PACK's lines for a version stand in for the game's own, or add a version up to this one */
 const nvNotesAll=()=>{const P=TXP.news,L=NV_NOTES.map(n=>P[n[0]]?[n[0],P[n[0]]]:n);for(const v in P)if(!L.some(n=>n[0]===v))L.push([v,P[v]]);return L.sort((a,b)=>nvCmp(b[0],a[0]))};
 function nvNotesSince(v){return nvNotesAll().filter(n=>nvCmp(n[0],v)>0&&nvCmp(n[0],APP_VERSION)<=0&&!/^Behind the scenes/i.test(n[1]))}   /* v3.97: lines that start 'Behind the scenes' stay in the notes, not in What's new */
@@ -270,14 +271,14 @@ function nvUpdNote(){
   const d=document.createElement('div');d.id='nvupd';d.setAttribute('role','status');
   d.innerHTML=`<button class="btn xs alt" data-nv="new">UPDATED TO V${hmEsc(APP_VERSION)} · WHAT'S NEW</button>`;
   const h=m.querySelector('h1');m.insertBefore(d,h?h.nextSibling:m.firstChild);
-  clearTimeout(NV.ut);NV.ut=setTimeout(()=>{const e=$('nvupd');if(e)e.remove()},Math.max(0,12000-(Date.now()-NV_UPD.t)))}catch(e){}}
+  clearTimeout(NV.ut);NV.ut=setTimeout(()=>{const e=$('nvupd');if(e)e.remove()},Math.max(0,12000-(Date.now()-NV_UPD.t)))}catch(e){quiet('vr:nvUpdNote',e)}}
 partIn('notes',d=>NV_NOTES.push(...d));   /* v5.71 (#350): the older notes are their own file in the release copy (parts.js) */
 function nvWhatsNew(re){try{if(re!==1&&partFile('notes')&&nvCmp(NV_NOTES[NV_NOTES.length-1][0],NV_UPD?NV_UPD.from:'0')>0){partGet('notes').then(()=>nvWhatsNew(1));return}const L=nvNotesSince(NV_UPD?NV_UPD.from:'0');const old=$('nvnew');if(old)old.remove();
  const d=document.createElement('div');d.id='nvnew';d.className='card';d.setAttribute('role','dialog');d.setAttribute('aria-label',"What's new");
  d.innerHTML=`<h3>WHAT'S NEW</h3>${L.length?L.map(n=>`<p class="sm"><b>V${hmEsc(n[0])}</b> ${hmEsc(n[1])}</p>`).join(''):'<p class="sm">Small fixes.</p>'}<button class="btn alt" data-nv="newx">CLOSE</button>`;
- const host=nvHost()||$('menu');host.insertBefore(d,host.firstChild);const u=$('nvupd');if(u)u.remove();NV_UPD=null}catch(e){}}
+ const host=nvHost()||$('menu');host.insertBefore(d,host.firstChild);const u=$('nvupd');if(u)u.remove();NV_UPD=null}catch(e){quiet('vr:nvWhatsNew',e)}}
 nvSeen();
 {const mv=$('mver');if(mv)mv.textContent='V'+APP_VERSION}
 if(NV_ON){setTimeout(nvCheck,10000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')nvCheck()});
  setInterval(()=>{if(!nvBusyScreen())nvCheck()},60000)}   /* every 20 minutes while a menu screen is up (nvCheck's own gap); none in a game or an online room */
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{nvWhatsNewT:()=>{NV_UPD=null;nvWhatsNew()}})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{nvWhatsNewT:()=>{NV_UPD=null;nvWhatsNew()}})}catch(e){quiet('vr:start',e)}})}catch(e){quiet('vr:start',e)}

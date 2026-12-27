@@ -21,7 +21,7 @@ function pcTarget(g){if(!g||!pcOn()||(typeof bqOn==='function'&&bqOn())||(typeof
  const c=pcCarrier(g);if(!c)return{z:1};
  const mine=(g.defs||[]).includes(c),opp=mine?[g.qb,...(g.recs||[]),...(g.ol||[])]:(g.defs||[]),dir=(c.vx||0)<-.3?-1:(c.vx||0)>.3?1:(mine?-1:1);
  const near=opp.some(d=>d&&d!==c&&!(d.fall!=null)&&(d.x-c.x)*dir>-1&&(d.x-c.x)*dir<PC_GAP&&Math.abs(d.y-c.y)<6);
- let ly=0;try{ly=typeof cmLead==='function'?cmLead(g,c,dir):0}catch(e){}   /* v4.16: lean toward open space (cm.js) */
+ let ly=0;try{ly=typeof cmLead==='function'?cmLead(g,c,dir):0}catch(e){quiet('pcam:pcTarget',e)}   /* v4.16: lean toward open space (cm.js) */
  return{z:near?PC_RUN:PC_BREAK,x:c.x+dir*1.5,y:c.y,ly}}
 /* ease a state {z, fx, fy} toward the target */
 function pcEase(s,t,dt){const k=Math.min(1,dt*PC_EASE);s.z+=(t.z-s.z)*k;if(Math.abs(s.z-1)<.003&&t.z===1)s.z=1;
@@ -34,9 +34,9 @@ function pcApply(z,fx,fy){try{const els=[cv,cvF,cvT].filter(Boolean);if(!els.len
  const w=cv.offsetWidth,h=cv.offsetHeight;if(!w||!h)return;
  let ox=sx(fx)*w/cv.width,oy=(sy(clamp(fy,0,40))-(FT-HR))*h/cv.height;ox=clamp(ox,0,w);oy=clamp(oy,0,h);
  const zz=Math.round(z*1000)/1000;if(PC_CUR.z===zz&&Math.abs(PC_CUR.ox-ox)<.5&&Math.abs(PC_CUR.oy-oy)<.5)return;
- for(const e of els){e.style.transformOrigin=ox.toFixed(1)+'px '+oy.toFixed(1)+'px';e.style.transform='scale('+zz+')'}PC_CUR={z:zz,ox,oy}}catch(e){}}
+ for(const e of els){e.style.transformOrigin=ox.toFixed(1)+'px '+oy.toFixed(1)+'px';e.style.transform='scale('+zz+')'}PC_CUR={z:zz,ox,oy}}catch(e){quiet('pcam:pcApply',e)}}
 /* SETTINGS > DISPLAY */
 function pcRow(){const on=sgv('playcam',1)!==0;
  return stRow('pcw','PLAY CAM',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-pcam="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'Zooms in and follows the ball carrier during plays.'+(pcRM()?' off while your device asks for reduced motion.':''))}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pcam]');if(!b)return;const on=b.dataset.pcam==='1';ssv('playcam',on?1:0);if(!on){cam.z=1;pcApply(1)}
- const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){}});
+ const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){quiet('pcam:on click',x)}});

@@ -19,7 +19,7 @@ let TTL_OFF=false;
 const ttlExp=d=>new Date(Date.now()+d*864e5);
 async function ttlSet(set,doc,days,kindOf){
  if(!TTL_OFF){try{return await set(Object.assign({},doc,{expires:ttlExp(days)}))}
-  catch(e){let k='';try{k=(kindOf||lnKind)(e)}catch(x){}if(k!=='denied')throw e;TTL_OFF=true}}
+  catch(e){let k='';try{k=(kindOf||lnKind)(e)}catch(x){quiet('da:ttlSet',x)}if(k!=='denied')throw e;TTL_OFF=true}}
  return set(doc)}
 
 const DA={st:0,clr:false,busy:false,msg:'',res:null};
@@ -37,17 +37,17 @@ function daRow(){
 <p class="sm">${sc(clr?'Every league, setting and playbook on this phone is erased too.':'The leagues on this phone stay on this phone.')}</p>
 <div class="row"><button class="btn xs dax" data-da="go">${sc('YES, DELETE MY ACCOUNT')}</button><button class="btn xs alt" data-da="no">NO</button></div></div>`}
  return`<div class="daw"><div class="row"><button class="btn xs alt" data-da="ask">${sc('DELETE MY ACCOUNT')}</button></div>${DA.msg?`<p class="sm" role="status">${sc(hmEsc(DA.msg))}</p>`:''}</div>`}
-function daRefresh(){try{document.querySelectorAll('.daw').forEach(e=>{const t=document.createElement('div');t.innerHTML=daRow()||'<div class="daw"></div>';e.replaceWith(t.firstChild)})}catch(e){}}
+function daRefresh(){try{document.querySelectorAll('.daw').forEach(e=>{const t=document.createElement('div');t.innerHTML=daRow()||'<div class="daw"></div>';e.replaceWith(t.firstChild)})}catch(e){quiet('da:daRefresh',e)}}
 function daClick(a){
  if(DA.busy)return;
- if(a==='ask'){try{if(cgLiveGame()){DA.msg='Finish or leave the game first.';daRefresh();return}}catch(e){}DA.st=1;DA.clr=false;DA.msg='';daRefresh()}
+ if(a==='ask'){try{if(cgLiveGame()){DA.msg='Finish or leave the game first.';daRefresh();return}}catch(e){quiet('da:daClick',e)}DA.st=1;DA.clr=false;DA.msg='';daRefresh()}
  else if(a==='no'){DA.st=0;DA.clr=false;daRefresh()}
  else if(a==='clr'){DA.clr=!DA.clr;daRefresh()}
  else if(a==='go'){DA.st=0;daDelete({clear:DA.clr})}}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-da]');if(b)daClick(b.dataset.da)}catch(x){}});
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-da]');if(b)daClick(b.dataset.da)}catch(x){quiet('da:on click',x)}});
 
 /* one step: never throws; counts what went and what was refused */
-async function daTry(r,fn){try{await fn();r.ok++;return true}catch(e){r.bad++;let k='';try{k=lnKind(e)}catch(x){}if(k==='net')r.net=true;return false}}
+async function daTry(r,fn){try{await fn();r.ok++;return true}catch(e){r.bad++;let k='';try{k=lnKind(e)}catch(x){quiet('da:daTry',x)}if(k==='net')r.net=true;return false}}
 async function daList(ad,p){try{return await ad.list(p)}catch(e){return null}}
 /* a whole league I run alone: children first (the rules read the league document to know I am the commissioner), then the league, then its code */
 async function daWholeLeague(ad,lg,code,r){
@@ -78,13 +78,13 @@ async function daDelete(o){
    if(sl&&sl.every(s=>!s.data||s.data.uid===uid))await daWholeLeague(ad,x.lg,d.id,r);
    else{await daMySlot(ad,x.lg,uid,r);await daTry(r,()=>ad.del(LNC.PATH.code(d.id)))}}   /* friends keep the league; its code stops listing it as mine. Friends already in it are not affected. */
   /* b. the linked leagues on this phone that I only joined */
-  const local=[];try{for(const e of DA_IO.vis()){const s=DA_IO.load(e.id);if(s&&s.lnk&&s.lnk.lg)local.push(s)}}catch(e){}
+  const local=[];try{for(const e of DA_IO.vis()){const s=DA_IO.load(e.id);if(s&&s.lnk&&s.lnk.lg)local.push(s)}}catch(e){quiet('da:daDelete',e)}
   for(const s of local){if(done[s.lnk.lg])continue;done[s.lnk.lg]=1;await daMySlot(ad,s.lnk.lg,uid,r)}
   /* c. league copies with codes made by this account */
   say('DELETING: LEAGUE COPIES...');
   try{const m=DA_IO.cg();for(const id of Object.keys(m)){const code=m[id]&&m[id].c;if(typeof code!=='string')continue;
    let g=null;try{g=await ad.get('leagues/'+code)}catch(e){g=null}
-   if(g&&g.exists&&g.data&&g.data.owner===uid){if(await daTry(r,()=>ad.del('leagues/'+code)))try{DA_IO.drop(id)}catch(e){}}}}catch(e){}
+   if(g&&g.exists&&g.data&&g.data.owner===uid){if(await daTry(r,()=>ad.del('leagues/'+code)))try{DA_IO.drop(id)}catch(e){quiet('da:daDelete',e)}}}}catch(e){quiet('da:daDelete',e)}
   /* d. the account's own documents */
   say('Deleting: PLAYBOOK and reports...');
   await daTry(r,()=>ad.del('users/'+uid+'/playbook/book'));
@@ -96,21 +96,21 @@ async function daDelete(o){
   /* v5.16 (#248): friends: invites, requests, both sides of each friendship, the friend code, the profile */
   say('DELETING: FRIENDS...');try{await fdWipe(ad,uid,r)}catch(e){r.bad++}
   /* the phone: linked leagues become local leagues (or everything goes, with ALSO CLEAR THIS PHONE) */
-  try{lnUnwatch()}catch(e){}
-  let wasOpen=false;if(!o.clear){for(const s of local){try{DA_IO.local(s);DA_IO.write(s)}catch(e){}}try{if(S&&S.lnk){S=null;wasOpen=true}}catch(e){}}
+  try{lnUnwatch()}catch(e){quiet('da:daDelete',e)}
+  let wasOpen=false;if(!o.clear){for(const s of local){try{DA_IO.local(s);DA_IO.write(s)}catch(e){quiet('da:daDelete',e)}}try{if(S&&S.lnk){S=null;wasOpen=true}}catch(e){quiet('da:daDelete',e)}}
   /* f. the sign-in */
   say('SIGNING OUT...');
-  try{if(LNK.test){LNK.test.email=null}else{const s=await cgT(cgLoad());const u=s.auth.currentUser;let gone=false;try{if(u&&u.delete){await cgT(u.delete());gone=true}}catch(e){}if(!gone)await cgT(s.F.signOut(s.auth))}r.signedOut=true}catch(e){}
-  try{acHintSet(null);ACC.list=null;ACC.listAt=0;ACC.hi=0;ACC.msg=''}catch(e){}
+  try{if(LNK.test){LNK.test.email=null}else{const s=await cgT(cgLoad());const u=s.auth.currentUser;let gone=false;try{if(u&&u.delete){await cgT(u.delete());gone=true}}catch(e){quiet('da:daDelete',e)}if(!gone)await cgT(s.F.signOut(s.auth))}r.signedOut=true}catch(e){quiet('da:daDelete',e)}
+  try{acHintSet(null);ACC.list=null;ACC.listAt=0;ACC.hi=0;ACC.msg=''}catch(e){quiet('da:daDelete',e)}
   DA.res=r;
   if(o.clear){daClearPhone();return r}
   DA.msg=r.bad?`Done, but ${r.bad} item${r.bad>1?'S':''} could not be deleted${r.net?' (CONNECTION)':''}. SIGN IN and try again, or e-mail ${DA_CONTACT}.`:'Your account data is deleted and you are signed out. The leagues on this phone stay on this phone.';
-  if(wasOpen)try{openMenu()}catch(e){}
+  if(wasOpen)try{openMenu()}catch(e){quiet('da:daDelete',e)}
   return r}
- finally{DA.busy=false;try{acRefresh()}catch(e){}daRefresh()}}
+ finally{DA.busy=false;try{acRefresh()}catch(e){quiet('da:daDelete',e)}daRefresh()}}
 /* ALSO CLEAR THIS PHONE: every key of this game (in beta, beta's own keys; the shared Firebase keys go with the sign-out), then a fresh start */
 function daClearPhone(){
- try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^pixelPigskin/.test(k))ks.push(k)}ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}catch(e){}
- try{for(const k of Object.keys(PEND))delete PEND[k]}catch(e){}
- try{S=null}catch(e){}
- try{if(!window.__NORELOAD)location.reload()}catch(e){}}
+ try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^pixelPigskin/.test(k))ks.push(k)}ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){/*fine: storage*/}})}catch(e){quiet('da:daClearPhone',e)}
+ try{for(const k of Object.keys(PEND))delete PEND[k]}catch(e){quiet('da:daClearPhone',e)}
+ try{S=null}catch(e){quiet('da:daClearPhone',e)}
+ try{if(!window.__NORELOAD)location.reload()}catch(e){quiet('da:daClearPhone',e)}}

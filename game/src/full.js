@@ -159,9 +159,9 @@ function xoDepth(){
 /* the depth chart is final: nothing more to do, the season starts */
 function xoFinish(order){
  const L=S.std,me=xoMe();
- if(order&&kpOn()){try{FULL.depthWith(L,[{t:me,auto:true}])}catch(e){}}   /* v3.45: the line and the defense best first, then my order for the key positions */
+ if(order&&kpOn()){try{FULL.depthWith(L,[{t:me,auto:true}])}catch(e){quiet('full:xoFinish',e)}}   /* v3.45: the line and the defense best first, then my order for the key positions */
  if(order){try{FULL.depthWith(L,[{t:me,order}])}catch(e){notice('THAT ORDER DID NOT WORK: '+String(e&&e.message||e).replace(/^lg-full:\s*/,'').slice(0,80));return}}
- else{try{FULL.depthWith(L,[{t:me,auto:true}])}catch(e){}}
+ else{try{FULL.depthWith(L,[{t:me,auto:true}])}catch(e){quiet('full:xoFinish',e)}}
  S.xo=null;stdSync(S);save();renderHub()}
 /* ----- taps ----- */
 $('ofs').onclick=e=>{
@@ -206,7 +206,7 @@ function xoUpTap(a){
  if(!xoCanUp(L)){notice('You can upgrade before game 1 or when the season is over');openSet();return}
  const up0=L.rules&&L.rules.up?JSON.parse(JSON.stringify(L.rules.up)):null;   /* v2.94: the league keeps its own upgrade rules (and its AI TRAINING level); one without rules.up stays on the old ones until its next offseason */
  try{FULL.upgradeToFull(L,{rules:FULL_RULES,ctx:STD.newCtx()});if(up0)L.rules.up=up0;else delete L.rules.up}catch(e){notice('COULD NOT UPGRADE: '+String(e&&e.message||e).replace(/^lg-full:\s*/,'').slice(0,80));openSet();return}
- stdSync(S);save();try{saveNow()}catch(e){}openSet();notice('Your league is a full league now. Every team has 40 players.')}
+ stdSync(S);save();try{saveNow()}catch(e){quiet('full:xoUpTap',e)}openSet();notice('Your league is a full league now. Every team has 40 players.')}
 
 /* ----- v3.45 KEY PLAYERS in a solo Full offseason ----- */
 /* round 1: a short board (the 5 prospects who help most) and PICK FOR ME; rounds 2 and 3 go to the computer's pick-for-me (one summary line later) */

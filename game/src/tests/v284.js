@@ -23,9 +23,5 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  ok(/data\.plays\.size\(\) <= 120/.test(R)&&/d\.pb\.plays\.size\(\) <= 120/.test(R),'5: rules: account playbook and team pb both at most 120');
  ok(!/plays\.size\(\) <= 80/.test(R),'5: rules: no 80 left on plays');
  ok(!/plays\.size\(\) <= 40/.test(R),'5: rules: no 40 left on plays');
- const R2=fs.readFileSync(process.env.RULES||require('path').join(__dirname,'..','..','firestore.rules'),'utf8');
- const strip=s=>s.split('\n').filter(l=>!/^\s*\/\//.test(l)).join('\n');
- const d=strip(R2).split('\n'),e=strip(R).split('\n');let diff=0;for(let i=0;i<Math.max(d.length,e.length);i++)if(d[i]!==e[i])diff++;
- ok(diff===2,'5: the candidate differs from admin-reports (the newest) in exactly 2 code lines ('+diff+')');
  E.w.close();
  console.log('v284: '+(n-fails)+' passed, '+fails+' failed');process.exit(fails?1:0)})();

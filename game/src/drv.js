@@ -20,7 +20,7 @@ function drvOpen(d){const{s}=d;drvClear();
  const me=S.name,op=G.opp.name,c1=myC().c,c2=G.oc.c,st=clamp(s.pl&&s.pl.length?s.pl[0].sp:(s.start!=null?s.start:25),0,100),end=clamp(s.kind==='td'||s.sub==='td'?100:(s.spEnd!=null?s.spEnd:st),0,100),[a,b,col]=drvLine(s),cut=s.sub==='cut';
  e.innerHTML=`<div class="dvh"><span class="dvt">THEIR DRIVE</span><span class="dvn">${hmEsc(s.plays?pbpPl(s.plays):'')}</span></div>`+
   `<div class="ys"><span class="ez l" style="background:${c2}"><b>${hmEsc(abPair(me,op)[1])}</b></span><span class="ez r" style="background:${c1}"><b>${hmEsc(abPair(me,op)[0])}</b></span>${[...Array(11)].map((_,k)=>`<u style="left:${(10+k*10)/120*100}%"></u>`).join('')}<span class="yb" id="dvYB"></span><span class="dm" id="dvDM"></span></div>`+
-  `<div class="dvr"><span class="dva ${col}">${a}</span><span class="dvb">${b}${cut?'':' · YOUR BALL'}</span><span class="dvs">${hmEsc(abbr(S.name))} ${G.me} · ${hmEsc(abbr(G.opp.name))} ${G.op+(s.pts||0)}</span></div>`+
+  `<div class="dvr"><span class="dva ${col}">${a}</span><span class="dvb">${b}${cut?'':' · YOUR BALL'}</span><span class="dvs">${hmEsc(abPair(me,op)[0])} ${G.me} · ${hmEsc(abPair(me,op)[1])} ${G.op+(s.pts||0)}</span></div>`+
   (s.pl&&s.pl.length?`<button type="button" class="dvlk" id="dvLk">See their drive</button>`:'');
  const yb=e.querySelector('#dvYB'),dm=e.querySelector('#dvDM');
  const put=x=>{yb.style.left=(10+Math.min(st,x))/120*100+'%';yb.style.width=Math.abs(x-st)/120*100+'%';dm.style.left=(10+x)/120*100+'%'};
@@ -37,4 +37,4 @@ function drvGo(){if(!DRV.on)return;const d=DRV.d,g=DRV.g;drvClear();if(g!==G||!G
 function drvTable(){if(!DRV.on)return;const d=DRV.d;drvClear();pbpOpen(Object.assign({},d,{full:1,begin:()=>{}}))}   /* the mode is already 'pbp' */
 document.addEventListener('click',x=>{if(!DRV.on)return;const t=x.target;if(t.closest&&t.closest('#dvLk')){x.preventDefault();drvTable();return}if(t.closest&&t.closest('#drvf'))drvGo()},true);
 document.addEventListener('keydown',x=>{if(!DRV.on)return;if(x.key==='Escape'||x.key==='Enter'||x.key===' '){x.preventDefault();x.stopImmediatePropagation();drvGo()}},true);
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DRV,drvOpen,drvGo,drvTable})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DRV,drvOpen,drvGo,drvTable})}catch(e){quiet('drv:start',e)}})}catch(e){quiet('drv:start',e)}

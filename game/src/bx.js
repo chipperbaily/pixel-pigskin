@@ -16,11 +16,11 @@ const bxKey=(id,s)=>BX_KEYP+id+'.'+s;
 const bxSea=()=>S&&S.std?S.std.ssn|0:S&&S.season|0;   /* the season number the boxes are filed under */
 const bxOk=r=>Array.isArray(r)&&r.length===8&&typeof r[0]==='number'&&typeof r[1]==='number'&&Array.isArray(r[6])&&r[6].length===2&&Array.isArray(r[7])&&r[7].length===2;
 function bxRead(id,s){try{const a=JSON.parse(lsGet(bxKey(id,s))||'[]');return Array.isArray(a)?a.filter(bxOk):[]}catch(e){return[]}}
-function bxKeys(id){const o=[];try{const p=BX_KEYP+id+'.';for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(p)===0&&/^\d+$/.test(k.slice(p.length)))o.push([k,+k.slice(p.length)])}}catch(e){}return o}
+function bxKeys(id){const o=[];try{const p=BX_KEYP+id+'.';for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(p)===0&&/^\d+$/.test(k.slice(p.length)))o.push([k,+k.slice(p.length)])}}catch(e){quiet('bx:bxKeys',e)}return o}
 function bxPut(id,rec){   /* one record in, the same week out; true when written */
  const l=bxRead(id,rec[0]).filter(x=>!(x[1]===rec[1]&&x[2]===rec[2]&&x[3]===rec[3]));l.push(rec);while(l.length>BX_MAXG)l.shift();
  return lsSet(bxKey(id,rec[0]),JSON.stringify(l))}
-function bxDrop(id){try{bxKeys(id).forEach(x=>lsDel(x[0]))}catch(e){}}
+function bxDrop(id){try{bxKeys(id).forEach(x=>lsDel(x[0]))}catch(e){quiet('bx:bxDrop',e)}}
 /* the player lines of MY side, from the same counters as the stats upload (sqLines in cg.js) */
 function bxPlayers(){
  const out=[];let L;try{L=sqLines()}catch(e){return out}
@@ -44,7 +44,7 @@ function bxBuild(gm,go){
 /* endGame() calls this right after glAdd(); one write of the box key, never throws */
 function bxAdd(gm,go){try{
  if(!S||!G||G.exh||G.bxDone||OL.on)return;G.bxDone=1;
- const r=bxBuild(gm,go);if(r)bxPut(S.id,r)}catch(e){}}
+ const r=bxBuild(gm,go);if(r)bxPut(S.id,r)}catch(e){quiet('bx:bxAdd',e)}}
 /* a linked league: the stored box that matches the result being sent (same week, teams and points), as the JSON string for the sub document, or null */
 function bxFor(id,season,w,a,b,pa,pb){try{
  const r=bxRead(id,season).find(x=>x[1]===w&&x[2]===a&&x[3]===b&&x[4]===pa&&x[5]===pb);
@@ -74,10 +74,10 @@ function bxSeason(id,me){
  return{P,T,list}}
 const bxMe=()=>S&&S.std?S.stm|0:S&&S.lg&&typeof S.lg.me==='number'?S.lg.me:-1;
 function bxPName(id){
- try{if(S&&S.std){const t=S.std.teams[S.stm|0],p=t&&t.ro.find(x=>String(x.id)===String(id));if(p)return p.nm}}catch(e){}
+ try{if(S&&S.std){const t=S.std.teams[S.stm|0],p=t&&t.ro.find(x=>String(x.id)===String(id));if(p)return p.nm}}catch(e){quiet('bx:bxPName',e)}
  const m=/^s([0-6])$/.exec(id);return m?glSlotName(+m[1]):String(id)}
 function bxTName(i,rec){
- try{const tl=S&&S.std?S.std.teams:S&&S.lg?S.lg.teams:null,t=tl&&i>=0?tl[i]:null;if(t)return t.nm||t.name||'?'}catch(e){}
+ try{const tl=S&&S.std?S.std.teams:S&&S.lg?S.lg.teams:null,t=tl&&i>=0?tl[i]:null;if(t)return t.nm||t.name||'?'}catch(e){quiet('bx:bxTName',e)}
  if(i===rec[2]||i===bxMe())return S.name||'YOU';
  const g=glList().find(r=>r&&r[0]===rec[0]&&r[4]===rec[4]&&r[5]===rec[5]);return g?glOppName(g):'OPPONENT'}
 /* ----- the career: at the rollover each of my players' season totals go onto his record (cs), then the old keys go ----- */
@@ -88,14 +88,14 @@ function bxFold(s){try{
  if(t&&Array.isArray(t.ro)){
   const by={};t.ro.forEach(p=>{by[String(p.id)]=p});
   keys.sort((x,y)=>x[1]-y[1]).forEach(([k,ss])=>{
-   let list=[];try{list=JSON.parse(lsGet(k)||'[]')}catch(e){}
+   let list=[];try{list=JSON.parse(lsGet(k)||'[]')}catch(e){/*fine: storage*/}
    const tot={};
    (Array.isArray(list)?list:[]).forEach(r=>{if(bxOk(r)&&r[2]===me)for(const l of r[7][0]){bxAddV(tot[l[0]]||(tot[l[0]]=[]),l.slice(1))}});
    for(const id of Object.keys(tot)){const p=by[id];if(!p)continue;const c=Array.isArray(p.cs)?p.cs.slice(0,16):[];bxAddV(c,tot[id]);while(c.length&&!c[c.length-1])c.pop();if(c.length)p.cs=c;else delete p.cs}})}
- keys.forEach(x=>lsDel(x[0]))}catch(e){}}
+ keys.forEach(x=>lsDel(x[0]))}catch(e){quiet('bx:bxFold',e)}}
 /* a pull rebuilds my roster from the cloud, which has no cs: carry it across by player id */
-function bxCsOf(s){const m={};try{const t=s.std.teams[s.stm|0];t.ro.forEach(p=>{if(Array.isArray(p.cs)&&p.cs.length)m[String(p.id)]=p.cs.slice()})}catch(e){}return m}
-function bxCsPut(s,m){try{if(!m)return;const t=s.std.teams[s.stm|0];t.ro.forEach(p=>{const c=m[String(p.id)];if(c)p.cs=c.slice()})}catch(e){}}
+function bxCsOf(s){const m={};try{const t=s.std.teams[s.stm|0];t.ro.forEach(p=>{if(Array.isArray(p.cs)&&p.cs.length)m[String(p.id)]=p.cs.slice()})}catch(e){quiet('bx:bxCsOf',e)}return m}
+function bxCsPut(s,m){try{if(!m)return;const t=s.std.teams[s.stm|0];t.ro.forEach(p=>{const c=m[String(p.id)];if(c)p.cs=c.slice()})}catch(e){quiet('bx:bxCsPut',e)}}
 /* ----- screens ----- */
 const bxN=v=>v<0?'-':String(v);
 function bxWkName(r){const w=r[1];return glWkName([r[0],w>=100?-(w-100+1):w+1],true)}
@@ -154,4 +154,4 @@ function bxHtml(r){
   +tb('RECEIVING',pl.filter(l=>x(l,10)>0).map(l=>'<tr>'+cell(pn(l))+cell(x(l,10)+' REC')+cell(x(l,11)+' YDS')+cell(x(l,12)?x(l,12)+' TD':'')+'</tr>'))
   +tb('KICKING',pl.filter(l=>x(l,14)>0||x(l,16)>0).map(l=>'<tr>'+cell(pn(l))+cell('FG '+x(l,13)+'/'+x(l,14))+cell('XP '+x(l,15)+'/'+x(l,16))+'</tr>'));
  return'<div class="sm">'+sc(hmEsc(w))+'</div><h1 class="mh bxh">'+hmEsc(abPair(A,B)[0])+' '+r[4]+' - '+r[5]+' '+hmEsc(abPair(A,B)[1])+(bxOT(r)?' (OT)':'')+'</h1><div class="sm">'+sc(hmEsc(A+' VS '+B))+'</div><div class="glg">'+team+'<div class="dv">'+(P||'<div class="sm">'+sc('NO PLAYER LINES')+'</div>')+'</div></div><div class="sm">'+sc("THE OPPONENT'S DRIVES ARE SIMULATED, SO ONLY ITS YARDS, TOUCHDOWNS, FIELD GOALS AND TURNOVERS ARE KEPT. DEFENDERS ARE NOT COUNTED.")+'</div>'}
-queueMicrotask(()=>{try{if(window.__pp)window.__pp.bx={bxBuild,bxAdd,bxRead,bxKey,bxKeys,bxFor,bxPull,bxFold,bxSeason,bxModel,bxList,bxHtml,bxCard,bxCsOf,bxCsPut,bxOk,BXS,bxPut,bxDrop}}catch(e){}});
+queueMicrotask(()=>{try{if(window.__pp)window.__pp.bx={bxBuild,bxAdd,bxRead,bxKey,bxKeys,bxFor,bxPull,bxFold,bxSeason,bxModel,bxList,bxHtml,bxCard,bxCsOf,bxCsPut,bxOk,BXS,bxPut,bxDrop}}catch(e){quiet('bx:start',e)}});

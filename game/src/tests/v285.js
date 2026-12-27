@@ -10,7 +10,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  ok(/OL_KEY='pixelPigskin\.room'/.test(page)&&/OL_URL='https:\/\/chipperbaily\.github\.io\/pixel-pigskin\/'/.test(page),'1: the real storage key and the real game URL are kept');
  ok(/<title>Pixel Pigskin Football<\/title>/.test(page),'1: the page title is the real one');
  ok(/id="olsb"/.test(page)&&/id="lkst"/.test(page)&&/<button id="lkbtn"[^>]*>PICK FOR THEM \(AUTO\)<\/button>/.test(page),'2: head has the status strip (v2.97), the instruction line and the PICK FOR THEM button');
- ok(/function sfx\(n\)\{try\{if\(OL\.on\)lkSfx\(n\)\}catch\(e\)\{\}if\(muted\)return/.test(page),'3: sfx sends the sound over the link first (and still honors SOUND OFF)');
+ ok(/function sfx\(n\)\{try\{if\(OL\.on\)lkSfx\(n\)\}catch\(e\)\{[^}]*\}if\(muted\)return/.test(page),'3: sfx sends the sound over the link first (and still honors SOUND OFF)');
  ok(/function showBanner\(t,sub,secs,fn,col,tc\)/.test(page)&&/if\(bnx\)lkBN\(G\.bn\)/.test(page)&&/tc:!!tc,a:0/.test(page),'3: showBanner keeps the real tc and a fields and adds the link banner');
  ok(/if\(OL\.on&&OL\.wd\)return;/.test(page)&&/G\.sn=1;/.test(page),'3: snap waits while the offense is on the field early; the real G.sn stays');
  ok(/LOCKED/.test(page)&&/kh\('K'\)/.test(page),'3: the snap items say LOCKED and keep the real key hints');

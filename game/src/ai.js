@@ -17,14 +17,14 @@ const aiReady=()=>!!(AI.test||(AI_RECAPTCHA_KEY&&aiHost()));
 /* v3.95: the reCAPTCHA key works only on the game's own site (stable and beta), so the writer is asked only there (a copy elsewhere, or a test page, keeps the template) */
 const aiHost=()=>{try{return location.hostname==='chipperbaily.github.io'}catch(e){return false}};
 function aiDayLeft(){try{const j=JSON.parse(localStorage.getItem(AI_DAYKEY)||'null'),d=aiToday();return j&&j.d===d?Math.max(0,AI_DAY-(j.n|0)):AI_DAY}catch(e){return AI_DAY}}
-function aiDayUse(){try{const d=aiToday(),j=JSON.parse(localStorage.getItem(AI_DAYKEY)||'null'),n=j&&j.d===d?(j.n|0)+1:1;localStorage.setItem(AI_DAYKEY,JSON.stringify({d,n}))}catch(e){}}
+function aiDayUse(){try{const d=aiToday(),j=JSON.parse(localStorage.getItem(AI_DAYKEY)||'null'),n=j&&j.d===d?(j.n|0)+1:1;localStorage.setItem(AI_DAYKEY,JSON.stringify({d,n}))}catch(e){quiet('ai:aiDayUse',e)}}
 const aiToday=()=>{const t=new Date();return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()};
 async function aiModel(){
  if(AI.m)return AI.m;if(AI.p)return AI.p;
  AI.p=(async()=>{const b='https://www.gstatic.com/firebasejs/'+AI_SDK+'/';
   const [A,I,C]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-ai.js'),import(b+'firebase-app-check.js')]);
   const app=A.getApps().find(a=>a.name==='pp-ai')||A.initializeApp(CLOUD_CONFIG,'pp-ai');
-  try{C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(AI_RECAPTCHA_KEY),isTokenAutoRefreshEnabled:true})   /* v3.95: the key is a reCAPTCHA Enterprise (Fraud Defense) site key, so the Enterprise provider (bulletin #21) */}catch(e){}
+  try{C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(AI_RECAPTCHA_KEY),isTokenAutoRefreshEnabled:true})   /* v3.95: the key is a reCAPTCHA Enterprise (Fraud Defense) site key, so the Enterprise provider (bulletin #21) */}catch(e){quiet('ai:aiModel',e)}
   const ai=I.getAI(app,{backend:new I.GoogleAIBackend()});
   AI.m=I.getGenerativeModel(ai,{model:AI_MODEL,systemInstruction:AI_SYS,generationConfig:{maxOutputTokens:250,temperature:.8}});return AI.m})();
  try{return await AI.p}catch(e){AI.p=null;throw e}}
@@ -49,7 +49,7 @@ async function aiAsk(facts){
   const c=aiCheck(t,facts);if(!c){AI.fail++;AI.last='checked out';return null}if(cp&&facts.cnN)c.coach=cnCheck(cp,facts.cnN);return c}
  catch(e){AI.fail++;AI.last=String(e&&e.message||e).slice(0,80);return null}}
 /* ---------- the facts of the game just played (G and S, read only) ---------- */
-function rcpRecOf(id,me){try{const L=S.lg;if(L&&L.rec){const r=L.rec[me?(S.std?S.stm:L.me):id];if(r)return r}if(me&&!S.lg)return{w:S.w|0,l:S.l|0,t:S.t|0}}catch(e){}return null}
+function rcpRecOf(id,me){try{const L=S.lg;if(L&&L.rec){const r=L.rec[me?(S.std?S.stm:L.me):id];if(r)return r}if(me&&!S.lg)return{w:S.w|0,l:S.l|0,t:S.t|0}}catch(e){quiet('ai:rcpRecOf',e)}return null}
 function rcpGameIn(gm,go,title){
  const o=G.opp||{},mr=rcpRecOf(null,true),orr=o.id!=null?rcpRecOf(o.id,false):null;
  const n=S.names||{},po=S.phase==='playoff';
@@ -60,9 +60,9 @@ function rcpNote(kind,o,nm){try{   /* v5.41 (#331): nm = the ball carrier's name
  if(!G||!o)return;const g=o.gain|0;
  if(!(kind==='td'||kind==='int'||kind==='pick6'||kind==='fumble'||g>=20))return;
  if(!Array.isArray(G.bigp))G.bigp=[];if(G.bigp.length>=30)return;
- G.bigp.push({k:kind==='tackle'||kind==='oob'?'gain':kind,g,who:nm?rcpNm(nm):'',q:qNow()})}catch(e){}}
+ G.bigp.push({k:kind==='tackle'||kind==='oob'?'gain':kind,g,who:nm?rcpNm(nm):'',q:qNow()})}catch(e){quiet('ai:rcpNote',e)}}
 /* addSc (p3.js) calls this on every score: [quarter, clock, side, points, my score, their score] */
-function rcpScore(s,n){try{if(!G)return;if(!Array.isArray(G.slog))G.slog=[];if(G.slog.length<80)G.slog.push([qNow(),Math.round(G.clock||0),s,n,G.me|0,G.op|0])}catch(e){}}
+function rcpScore(s,n){try{if(!G)return;if(!Array.isArray(G.slog))G.slog=[];if(G.slog.length<80)G.slog.push([qNow(),Math.round(G.clock||0),s,n,G.me|0,G.op|0])}catch(e){quiet('ai:rcpScore',e)}}
 /* ---------- the card ---------- */
 const RCPW_AI='Written by AI from the stats';   /* v4.80 (#183 item 6): one wording for every recap (game and season) */
 const rcpCard=(id,lab,x)=>`<div class="card rcpc" id="${id}" aria-live="polite"><div class="rcpl">${lab}</div><div class="rcph">${hmEsc(x.head)}</div><p class="rcpb">${hmEsc(x.body)}</p><div class="rcpw">${x.ai?RCPW_AI:(typeof netOff==='function'&&netOff()?'Offline recap':'')}</div></div>`;
@@ -75,19 +75,19 @@ function rcpPost(gm,go,title,bxk){try{
  const at=post.querySelector('h1');const d=document.createElement('div');d.innerHTML=rcpCard('rcpg',f.playoff?(f.title?'TITLE GAME RECAP':'PLAYOFF RECAP'):'GAME RECAP',x);
  if(at&&at.nextElementSibling)at.nextElementSibling.after(d.firstChild);else post.appendChild(d.firstChild);
  if(bxk)rcPut(S.id,bxk,rcpText(x),n?n.text:null);
- const sid=S.id;aiAsk(f).then(a=>{if(!a)return;a.ai=1;rcpPaint('rcpg',a);if(a.coach){CNP.ai=a.coach;cnPaint(a.coach,1)}if(bxk)rcPut(sid,bxk,rcpText(a),a.coach||(n?n.text:null))})}catch(e){}}
+ const sid=S.id;aiAsk(f).then(a=>{if(!a)return;a.ai=1;rcpPaint('rcpg',a);if(a.coach){CNP.ai=a.coach;cnPaint(a.coach,1)}if(bxk)rcPut(sid,bxk,rcpText(a),a.coach||(n?n.text:null))})}catch(e){quiet('ai:rcpPost',e)}}
 /* SEASON END (p1.js showSeasonEnd, lg.js lgSeasonEnd) calls this after drawing #season */
 function rcpSeason(){try{
  let x0;const L=S.lg;
  if(L){const me=S.std?S.stm:L.me,r=L.rec[me]||{},ch=L.teams[L.champ];x0={team:S.name,w:r.w,l:r.l,t:r.t,over:S.over==='champ'?'champ':S.over==='elim'?'lost':'missed',champ:ch&&L.champ!==me?ch.name:'',season:S.season}}
  else x0={team:S.name,w:S.w,l:S.l,t:S.t,over:S.over==='champ'?'champ':S.over==='elim'?'lost':'missed',season:S.season};
  const gl=Array.isArray(S.gl)?S.gl:[];x0.best=rcpBestWin(gl);
- const f=seasonFacts(x0);try{const pf=L&&typeof ssPoFinish==='function'?ssPoFinish(L):null;f.kind='a recap of the WHOLE season (regular season and playoffs), not of one game';if(pf)f.playoffs=pf.txt}catch(e){}   /* v4.73 (#155) */
+ const f=seasonFacts(x0);try{const pf=L&&typeof ssPoFinish==='function'?ssPoFinish(L):null;f.kind='a recap of the WHOLE season (regular season and playoffs), not of one game';if(pf)f.playoffs=pf.txt}catch(e){quiet('ai:rcpSeason',e)}   /* v4.73 (#155) */
  const sea=document.getElementById('season');if(!sea)return;
  const kept=S.rcs&&S.rcs.s===S.season&&S.rcs.x?S.rcs.x:null,x=kept||seasonRecap(f);   /* v4.73 (#155): written once per season and kept (S.rcs), not rewritten each time the screen opens */
  const d=document.createElement('div');d.innerHTML=rcpCard('rcps','SEASON RECAP',x);const p=sea.querySelector('p');if(p)p.after(d.firstChild);else sea.appendChild(d.firstChild);
- if(!kept){S.rcs={s:S.season,x:{head:x.head,body:x.body}};try{save()}catch(e){}}
- if(!kept||!kept.ai)aiAsk(f).then(a=>{if(!a)return;a.ai=1;rcpPaint('rcps',a);try{S.rcs={s:S.season,x:{head:a.head,body:a.body,ai:1}};save()}catch(e){}})}catch(e){}}
+ if(!kept){S.rcs={s:S.season,x:{head:x.head,body:x.body}};try{save()}catch(e){quiet('ai:rcpSeason',e)}}
+ if(!kept||!kept.ai)aiAsk(f).then(a=>{if(!a)return;a.ai=1;rcpPaint('rcps',a);try{S.rcs={s:S.season,x:{head:a.head,body:a.body,ai:1}};save()}catch(e){quiet('ai:rcpSeason',e)}})}catch(e){quiet('ai:rcpSeason',e)}}
 /* the best win of this season, from the game log, when its records say so (a record that doesn't fit is skipped) */
 function rcpBestWin(gl){try{let b=null;for(const r of gl){if(!Array.isArray(r)||r[0]!==(S.season|0)||!(r[4]>r[5]))continue;
   const nm=typeof r[2]==='string'?r[2]:S.lg&&S.lg.teams&&S.lg.teams[r[2]]?S.lg.teams[r[2]].name:'';if(!nm)continue;const m=r[4]-r[5];if(!b||m>b.m)b={m,name:nm,score:r[4]+'-'+r[5]}}
@@ -96,7 +96,7 @@ function rcpBestWin(gl){try{let b=null;for(const r of gl){if(!Array.isArray(r)||
 const rcKey=id=>RC_KEYP+id;
 function rcRead(id){try{const a=JSON.parse(localStorage.getItem(rcKey(id))||'[]');return Array.isArray(a)?a.filter(r=>Array.isArray(r)&&(r.length===7||r.length===8)&&typeof r[6]==='string'):[]}catch(e){return[]}}   /* v3.96: r[7] = the coach's note (kept on this phone only; rcFor sends only r[6]) */
 function rcPut(id,k,t,c){try{if(!id||!k||!t)return;const a=rcRead(id).filter(r=>!(r[0]===k[0]&&r[1]===k[1]&&r[2]===k[2]&&r[3]===k[3]));const r=[k[0],k[1],k[2],k[3],k[4],k[5],String(t).slice(0,RCP_MAX)];if(c)r.push(String(c).slice(0,400));a.push(r);
- while(a.length>RC_MAXN)a.shift();localStorage.setItem(rcKey(id),JSON.stringify(a))}catch(e){}}
+ while(a.length>RC_MAXN)a.shift();localStorage.setItem(rcKey(id),JSON.stringify(a))}catch(e){quiet('ai:rcPut',e)}}
 /* lk.js: the recap of the result being sent (same season, week, teams and points), or null */
 function rcFor(id,season,w,a,b,pa,pb){try{const r=rcRead(id).find(x=>x[0]===season&&x[1]===w&&x[2]===a&&x[3]===b&&x[4]===pa&&x[5]===pb);return r?r[6].slice(0,RCP_MAX):null}catch(e){return null}}
 /* ---------- v3.96 THE COACH'S NOTE card (bulletin #24): under the RECAP card after every hand-played game (exhibitions and DEFENSE ONLY too), from cn.js coachNote.
@@ -105,7 +105,7 @@ function rcFor(id,season,w,a,b,pa,pb){try{const r=rcRead(id).find(x=>x[0]===seas
 const CNP={n:null,ai:null,k:null,id:null};
 const cnSetOn=()=>{try{return v24On('cn')}catch(e){return true}};
 /* v4.53 (#126 23): defense and play names keep their capitals in the coach's note (an AI wording can write "cover 2") */
-function cnCaps(t){try{t=String(t||'');const N=[];try{for(const d of DEFD)N.push(d.name)}catch(e){}try{if(S&&S.plays)for(const p of S.plays)N.push(p.name)}catch(e){}
+function cnCaps(t){try{t=String(t||'');const N=[];try{for(const d of DEFD)N.push(d.name)}catch(e){quiet('ai:cnCaps',e)}try{if(S&&S.plays)for(const p of S.plays)N.push(p.name)}catch(e){quiet('ai:cnCaps',e)}
  N.filter(n=>n&&n.length>3).sort((a,b)=>b.length-a.length).forEach(n=>{const re=new RegExp('(?<![A-Za-z0-9])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z0-9])','gi');t=t.replace(re,n.toUpperCase())});return t}catch(e){return t}}
 function cnPaint(t,ai){const c=document.getElementById('cnc');if(!c)return;c.querySelector('.rcpb').textContent=cnCaps(t);c.querySelector('.rcpw').textContent=ai?'Worded by AI from this game\'s plays':''}
 /* endGameShow (scr.js) calls this right after the RECAP card; win = true / false / null */
@@ -115,4 +115,4 @@ function cnPost(win){try{if(!cnSetOn()||OL.on||!G)return;
  const d=document.createElement('div');d.innerHTML=`<div class="card rcpc cnc" id="cnc" aria-live="polite"><div class="rcpl">COACH'S NOTE</div><p class="rcpb">${hmEsc(cnCaps(n.text))}</p><div class="rcpw"></div></div>`;
  const r=document.getElementById('rcpg'),at=post.querySelector('h1');
  if(r)r.after(d.firstChild);else if(at&&at.nextElementSibling)at.nextElementSibling.after(d.firstChild);else post.appendChild(d.firstChild);
- if(CNP.ai){cnPaint(CNP.ai,1);CNP.ai=null}}catch(e){}}
+ if(CNP.ai){cnPaint(CNP.ai,1);CNP.ai=null}}catch(e){quiet('ai:cnPost',e)}}

@@ -11,7 +11,7 @@ const AW={nw:[],pog:'',rv:null,card:null};   /* nw = milestones reached by the g
 const awOn=()=>!!(S&&S.lg&&!S.lnk&&!S.sbx);
 function awS(){if(!S.aw||S.aw.v!==1){S.aw={v:1,sea:[],ms:[],st:0,lw:null,ser:{},rvS:-1,tl:-1,ll:-1};awSeedSer()}return S.aw}
 /* the series so far: this season's results (the stored ones) when the record starts */
-function awSeedSer(){try{const L=LG(),A=S.aw;(L.res||[]).forEach((r,w)=>{if(!r)return;const o=lgOpp(w,L.me);if(o<0)return;const s=A.ser[o]||(A.ser[o]=[0,0,0]);s[r[0]==='W'?0:r[0]==='L'?1:2]++})}catch(e){}}
+function awSeedSer(){try{const L=LG(),A=S.aw;(L.res||[]).forEach((r,w)=>{if(!r)return;const o=lgOpp(w,L.me);if(o<0)return;const s=A.ser[o]||(A.ser[o]=[0,0,0]);s[r[0]==='W'?0:r[0]==='L'?1:2]++})}catch(e){quiet('aw:awSeedSer',e)}}
 const awSerTxt=id=>{const s=(awS().ser[id]||[0,0,0]);return s[0]+'-'+s[1]+(s[2]?'-'+s[2]:'')};
 /* ----- player of the game: the best line of this game's real box score ----- */
 /* v = the 16 numbers after the id: 0 passAtt 1 passCmp 2 passYds 3 passTD 4 passInt 5 sacked 6 rushAtt 7 rushYds 8 rushTD 9 rec 10 recYds 11 recTD */
@@ -54,10 +54,10 @@ function awPost(pre,win,tie,mp,op,src){AW.nw=[];AW.rv=null;AW.tst=0;AW.wk='';if(
  const s=A.ser[pre.oid]||(A.ser[pre.oid]=[0,0,0]);s[win?0:tie?2:1]++;
  if(pre.rv){if(win)extra=CR_EARN.rival;if(pre.rv.nodiv)A.rvS=pre.s;AW.rv={win,ser:awSerTxt(pre.oid),name:L.teams[pre.oid].name}}
  const rec=L.rec[L.me]||{},regEnd=!pre.po&&(S.phase==='playoff'||S.over==='missed'||S.over==='champ'||S.over==='elim');
- let pyd=0,ptd=0,ry1=0;if(hand){const st=G.st||{};pyd=st.pyd|0;ptd=st.ptd|0;try{for(const l of bxPlayers())ry1=Math.max(ry1,l[8]|0)}catch(e){}}
+ let pyd=0,ptd=0,ry1=0;if(hand){const st=G.st||{};pyd=st.pyd|0;ptd=st.ptd|0;try{for(const l of bxPlayers())ry1=Math.max(ry1,l[8]|0)}catch(e){quiet('aw:awPost',e)}}
  const c={win:!!win,mp,op,oR:awRat(pre.oid),mR:awRat(L.me),str:A.st,po:pre.po,berth:regEnd&&S.phase==='playoff',title:S.over==='champ',tl:A.tl,s:pre.s,unb:regEnd&&!(rec.l|0)&&(rec.w|0)>0,hand,pyd,ptd,ry1};
  for(const m of AW_MS)if(!A.ms.some(x=>x.k===m.k)&&m.f(c)){A.ms.push({k:m.k,s:pre.s,w:pre.lbl0});AW.nw.push(m.t)}
- if(c.title)A.tl=pre.s}catch(e){}
+ if(c.title)A.tl=pre.s}catch(e){quiet('aw:awPost',e)}
  return extra}
 /* ----- rivalry week ----- */
 /* the second meeting this season with a division rival; in a league whose schedule has no second meetings (or no divisions): the team I lost to most recently (often last season, since an 8-team, 7-game season meets each team once), at most once a season */
@@ -78,7 +78,7 @@ function awPostHtml(pog){let h='';
  if(AW.nw.length&&!AW.tst){AW.tst=1;{const t='Milestone: '+AW.nw.filter(Boolean).join(', ');setTimeout(()=>awToast(t),60)}}   /* the toast once per game */
  return h}
 function awToast(t){try{let e=document.getElementById('awt');if(!e){e=document.createElement('div');e.id='awt';e.className='awt';e.setAttribute('role','status');document.body.appendChild(e)}
- e.textContent=t;e.classList.add('on');clearTimeout(awToast.t);awToast.t=setTimeout(()=>{e.classList.remove('on');awToast.t=setTimeout(()=>{try{e.remove()}catch(x){}},400)},4000)}catch(e){}}   /* v3.56: about 4 s, then the element goes (it stays listed under HISTORY) */
+ e.textContent=t;e.classList.add('on');clearTimeout(awToast.t);awToast.t=setTimeout(()=>{e.classList.remove('on');awToast.t=setTimeout(()=>{try{e.remove()}catch(x){quiet('aw:awToast',x)}},400)},4000)}catch(e){quiet('aw:awToast',e)}}   /* v3.56: about 4 s, then the element goes (it stays listed under HISTORY) */
 /* ----- season awards: made once at season end, kept in S.aw.sea ----- */
 function awFinishTxt(){const L=LG();if(S.over==='champ')return'champion';if(S.over==='missed')return'missed the playoffs';
  try{const R=L.poRes||[],tot=S.std&&S.std.shape?stdRoundsOf(S.std.shape):lgCfg(L).rnd.length;let lr=-1;
@@ -101,8 +101,8 @@ function awSeason(){if(!awOn())return null;const A=awS(),L=LG(),s=S.season;let r
   const b=top(W),o=top(pf),d=top(pa,true);
   row.lg={best:nm(b)+' · '+(R(b).w|0)+'-'+(R(b).l|0)+(R(b).t?'-'+R(b).t:''),off:nm(o)+' · '+pf(o)+' pts',def:nm(d)+' · '+pa(d)+' allowed'};
   if(A.lw){let bi=null,bd=0;for(const id of ids){const d0=(R(id).w|0)-(A.lw[id]|0);if(d0>bd){bd=d0;bi=id}}if(bi!=null)row.lg.imp=nm(bi)+' · +'+bd+' wins'}
-  const lw={};ids.forEach(id=>lw[id]=R(id).w|0);A.lw=lw}catch(e){}
- A.sea.push(row);try{save()}catch(e){}return row}
+  const lw={};ids.forEach(id=>lw[id]=R(id).w|0);A.lw=lw}catch(e){quiet('aw:awSeason',e)}
+ A.sea.push(row);try{save()}catch(e){quiet('aw:awSeason',e)}return row}
 function awSeasonHtml(){const row=awSeason();if(!row)return'';const L=LG(),li=(k,v)=>v?`<li><b>${k}:</b> ${hmEsc(v)}</li>`:'';   /* v3.80: "Champion: TEAM", so a label never reads as a heading */
  const mine=row.none?`<li class="awnone">Play games yourself to earn player awards.</li>`:li('Team MVP',row.mvp)+li('Best passer',row.ps)+li('Best runner',row.ru)+li('Best receiver',row.rc);
  const g=row.lg||{};
@@ -127,9 +127,9 @@ function awShareData(kind){const L=LG(),me=L.teams[L.me],r=L.rec[L.me]||{},rec=(
  if(kind==='season'){const row=awSeason()||{};return{a:S.name,ca:col(me),s:S.season,rec:row.rec||rec,res:row.res||'',mvp:row.mvp||''}}
  const g=AW.last||{};return{res:g.res,a:S.name,ca:col(me),b:g.oname,cb:g.ocol,pa:g.mp,pb:g.op,wk:g.wk+' · '+rec,pog:g.pog||''}}
 function awShare(kind){try{const c=awCard(kind,awShareData(kind));AW.card=c;const name='pixel-pigskin-'+(kind==='season'?'season':'game')+'.png';
- c.toBlob(b=>{if(!b)return;let f=null;try{f=new File([b],name,{type:'image/png'})}catch(e){}
+ c.toBlob(b=>{if(!b)return;let f=null;try{f=new File([b],name,{type:'image/png'})}catch(e){quiet('aw:awShare',e)}
   if(f&&navigator.canShare&&navigator.share&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Pixel Pigskin',text:'Pixel Pigskin Football: '+SHG_URL})   /* v3.98: the game link rides along */.catch(()=>{});AW.sent='share';return}
-  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);AW.sent='download'},'image/png')}catch(e){}}
+  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);AW.sent='download'},'image/png')}catch(e){quiet('aw:awShare',e)}}
 /* the facts of the game just finished, for its share card */
-function awNoteGame(o,mp,op,win,tie,pog){try{const wk=AW.wk||'';const L=LG(),ot=L.teams[o.id];AW.last={oname:o.name,ocol:ot&&ot.col&&ot.col.c||'#fff',mp,op,res:win?'WIN':tie?'TIE':'LOSS',wk,pog}}catch(e){}}
+function awNoteGame(o,mp,op,win,tie,pog){try{const wk=AW.wk||'';const L=LG(),ot=L.teams[o.id];AW.last={oname:o.name,ocol:ot&&ot.col&&ot.col.c||'#fff',mp,op,res:win?'WIN':tie?'TIE':'LOSS',wk,pog}}catch(e){quiet('aw:awNoteGame',e)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-aws]');if(!b)return;awShare(b.dataset.aws)});

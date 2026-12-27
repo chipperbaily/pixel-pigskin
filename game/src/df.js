@@ -169,8 +169,8 @@ function defLean(s,b){if(!b)return 1;const{R,M}=defRMZ(s);
 const MEM_N=8,MEM_DEEP=15;
 function memAdd(type){try{if(!G||OL.on)return;const cp=callPlay(),n=cp?cp.name:(G.cpt?G.cpt.name:'');
  const m=G.mem||(G.mem=[]);m.push([type==='pass'?'p':'r',type==='pass'&&playDepth()>=MEM_DEEP?1:0,String(n||'').slice(0,24)]);while(m.length>MEM_N)m.shift();
- try{const pl=cp||G.cpt,k=type==='run'?'run':pl?playType(pl):'SHORT',ty=[tnOffType(k)];if(type!=='run'&&pl&&playMax(pl))ty.push('MAX');tnLog(G.tnO||(G.tnO={}),tnSits(tnCtx()),ty);if(type!=='run'&&pl)tnLogP(G.tnO,tnSits(tnCtx()),pl.name);cnSnapO(ty[0],tnSits(tnCtx()),type!=='run'&&pl?pl.name:'')}catch(e){}   /* v3.96: the coach's note log (cn.js) */   /* v3.88: the tendency book (tn.js) */
- }catch(e){}}
+ try{const pl=cp||G.cpt,k=type==='run'?'run':pl?playType(pl):'SHORT',ty=[tnOffType(k)];if(type!=='run'&&pl&&playMax(pl))ty.push('MAX');tnLog(G.tnO||(G.tnO={}),tnSits(tnCtx()),ty);if(type!=='run'&&pl)tnLogP(G.tnO,tnSits(tnCtx()),pl.name);cnSnapO(ty[0],tnSits(tnCtx()),type!=='run'&&pl?pl.name:'')}catch(e){quiet('df:memAdd',e)}   /* v3.96: the coach's note log (cn.js) */   /* v3.88: the tendency book (tn.js) */
+ }catch(e){quiet('df:memAdd',e)}}
 /* v3.88: the situation of the coming snap, for the tendency book */
 function tnCtx(){const hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.clock;return{down:G.down,togo:Math.max(0,G.fd-G.los),los:G.los,hr,qLen:G.qLen}}
 const tnLv=()=>{try{if(!G||OL.on)return 0;const l=tnLevel(DIFF());return l===1&&rkB()>=RKB.tn2?2:l}catch(e){return 0}};   /* v5.18: the ranked bot's strong read from rkB .4 (rating 700) */
@@ -267,8 +267,8 @@ function pickDef0(){
  if(G){G.lh=null;G.tnPP=null}   /* v4.00: tnPP = the play read fired this snap; v2.56: the lean hint (see pickWeighted) */
  if(G&&G.tut&&TUT.on&&TUT.soft)return DEFD.find(d=>d.id==='c3');   /* v3.46: the guided drive: a 4-man rush and soft zone (COVER 3), no blitz, no disguise, until the first score */
  if(DEFFORCE)return DFA().find(d=>d.id===defId(DEFFORCE))||pickWeighted();
- try{const r=tnPick();if(r)return r}catch(e){}   /* v3.88: the tendency read (tn.js) */
- try{const r=dsPick();if(r)return r}catch(e){}   /* v4.12: the opponent's defensive style (ds.js) */
+ try{const r=tnPick();if(r)return r}catch(e){quiet('df:pickDef0',e)}   /* v3.88: the tendency read (tn.js) */
+ try{const r=dsPick();if(r)return r}catch(e){quiet('df:pickDef0',e)}   /* v4.12: the opponent's defensive style (ds.js) */
  return pickDefBase()}
 /* the pick without the tendency read (v3.88: split out so the read can measure its base share) */
 function pickDefBase(){
@@ -289,7 +289,7 @@ function tnPick(){const lv=tnLv();if(G)G.tnPP=null;if(!lv||!G||!G.recs||G.dfo||G
    for(let j=0;j<3&&!id;j++){const x=dfxAdv()?L[(i0+j)%3]:dfBasicId(L[(i0+j)%3]),s=A.find(d=>d.id===x);   /* v4.05: in BASIC the card that covers it */
    if(s&&dfSpecialOK(s,c))id=x}
    if(id){const test=s=>s.id===id;G.lh="THEY'RE EXPECTING "+pr.play;const lh=G.lh;let k=0;const N=TN.samp;for(let i=0;i<N;i++)if(test(pickDefBase()))k++;G.lh=lh;
-    const q=tnQ(TN_CAP[lv]+RKB.cap*rkB()+(G.htP&&G.htP===pr.play?HT_CAP:0),k/N);if(grn()<q){const d=pickWeighted(false,test);   /* v4.11: the 2nd-half plan (tl.js) */if(d&&d.id===id){G.tnPP=pr.play;return d}}return null}}}catch(e){}
+    const q=tnQ(TN_CAP[lv]+RKB.cap*rkB()+(G.htP&&G.htP===pr.play?HT_CAP:0),k/N);if(grn()<q){const d=pickWeighted(false,test);   /* v4.11: the 2nd-half plan (tl.js) */if(d&&d.id===id){G.tnPP=pr.play;return d}}return null}}}catch(e){quiet('df:tnPick',e)}
  const rd=tnRead(G.tnO,tnSits(tnCtx()),lv===2,TN_OFF);G.tnR=rd;if(!rd)return null;
  const t0=tnCounterDef(rd.type);if(!t0)return null;const test=s=>{const{R,M}=defRMZ(s);return t0(s.fam||DC_FAM[s.id],s.hi|0,R,M)&&dfSpecialOK(s,c)};
  G.lh="THEY'RE EXPECTING "+(TN_HINT[rd.type]||'IT');
@@ -346,7 +346,7 @@ function alignDef(){
  /* v3.07: all 11 come from the scheme's list (the look's list when a look is shown; both have 11, paired in order DL, LB, DB). The 14 originals give the same spots as the old FM table plus the old LB and DB spots. */
  const bd=BD(),X=defCtx(G.recs,l,bd,D),all=G.defs;
  D.p.forEach((s,i)=>{const d=all[i];if(!d)return;const q=s.al(l,G.recs,bd,X);d.x=d.x0=cl(q.x);d.y=d.y0=clamp(q.y,1.5,38.5);d.vx=d.vy=0;if(s.r==='DL'){const by=20+bd;d.y=d.y0=by+(d.y-by)*DL_K}});   /* v4.29: the defensive line squeezes in with the tighter offensive line (p2.js OL_K) */
- try{rotAlign(D,all)}catch(e){}   /* v4.10: the deep defenders rotate to the trips (rob.js) */
+ try{rotAlign(D,all)}catch(e){quiet('df:alignDef',e)}   /* v4.10: the deep defenders rotate to the trips (rob.js) */
  G.chD=null;G.chDy=0;G.chLB=null;if(G.chk&&G.chzD===R0&&D===R0){   /* v4.02: the defender who cheats */
   if(G.chk==='L'){const m=[];D.p.forEach((s,i)=>{const d=all[i];if(s.r!=='LB'||!d||d.x-l<2.5)return;   /* v4.03: the LBs crowd the line */
     for(const dx of[CHEAT_LB,CHEAT_LB-1,CHEAT_LB-2]){const nx=Math.max(l+1.5,d.x-dx);if(all.every(e=>e===d||Math.hypot(e.x-nx,e.y-d.y)>=1.2)){d.x=d.x0=nx;m.push(d);break}}});
@@ -356,8 +356,8 @@ function alignDef(){
    const i=two[Math.min(two.length-1,G.chc|0)];if(i!=null){const d=all[i],s=Math.sign(by-d.y)||1,y0=d.y;   /* he never lands on a teammate: 6 yd, else 4, else no cheat */
    for(const dy of[CHEAT_IN,CHEAT_IN-2]){const ny=clamp(y0+s*dy,1.5,38.5);if(all.every(e=>e===d||Math.hypot(e.x-d.x,e.y-ny)>=1.5)){d.y=d.y0=ny;G.chz=i;G.chDy=ny-y0;G.chD=d;break}}}}}
  if(D.nw)sepDef(all);
- try{tlAlign(D,all,l,bd)}catch(e){}
- try{motReapply()}catch(e){}}   /* v4.48: after a CHECK > SWAP the motion man and the defenders who moved stay on their motion spots (mo.js) */   /* v4.11: the blitz tell / bluff walk-up and the safety clue (tl.js), after the spacing */
+ try{tlAlign(D,all,l,bd)}catch(e){quiet('df:alignDef',e)}
+ try{motReapply()}catch(e){quiet('df:alignDef',e)}}   /* v4.48: after a CHECK > SWAP the motion man and the defenders who moved stay on their motion spots (mo.js) */   /* v4.11: the blitz tell / bluff walk-up and the safety clue (tl.js), after the spacing */
 /* hand out the assignments at the snap of a pass */
 function assignDef(){
  const D=G.def;fitRoster(D);G.cover=[];G.zone=[];G.rush=[];G.bjs=null;
@@ -379,7 +379,7 @@ function assignDef(){
     for(let j=0;j<I.length;j++)if(!u[j]){u[j]=1;a.push(j);pm(a,u);a.pop();u[j]=0}};
    pm([],[]);I.forEach((i,j)=>rr[i]=ds[best[j]])}}
  D.p.forEach((s,i)=>go(rr[i],s.as));
- try{rotAssign()}catch(e){}   /* v4.10: the deep zones rotate to the trips (rob.js) */
+ try{rotAssign()}catch(e){quiet('df:assignDef',e)}   /* v4.10: the deep zones rotate to the trips (rob.js) */
  if(G.chD&&G.chzD===D&&rr===ros){const z=G.zone.find(q=>q[0]===G.chD);   /* v4.02: the cheat carries into his job */
   if(G.chk==='S'){if(z&&z[1].dep>=15){z[1].dep-=CHEAT_DY;z[1].ch=CHEAT_DY}}
   else if(G.chk==='L'){for(const d of G.chLB||[]){const q=G.zone.find(e=>e[0]===d);if(q){const o=q[1].dep,n=Math.max(1.5,o-CHEAT_LB);q[1].ch=(q[1].ch||0)+(o-n);q[1].dep=n}}}   /* v4.03: their zones 4 yd shallower */

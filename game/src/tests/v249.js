@@ -15,7 +15,7 @@ const toBanner=(p)=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<4000;i++)
  await p.evaluate(`(()=>{const pp=window.__pp;${NEWL}})()`);await p.waitForTimeout(300);
  await p.evaluate(()=>{window.__pp.openHelp?window.__pp.openHelp():0});await p.waitForTimeout(200);
  const h1=await p.evaluate(()=>{const m=document.getElementById('menu');return{on:m.classList.contains('on'),h:[...m.querySelectorAll('.hpc h4')].map(x=>x.textContent),stg:!!m.querySelector('.stg'),txt:m.textContent,tx:[...m.querySelectorAll('.hpc p')].map(x=>x.textContent),last:m.querySelector('#mbody')?m.querySelector('#mbody').lastElementChild.textContent.trim():''}});
- ok(h1.on&&JSON.stringify(h1.h)===JSON.stringify(['PASS','RUN','KICK','4TH DOWN','DEFENSE','TAP THE GAP','CHECK','MOTION','CALL YOUR DEFENSE','SNAP','THROW','MOVE AND RUN','CHOICES','CONTROLLER','KICKS']),'HELP tab has the nine cards and NEW\'s six (v5.68, #413): '+h1.h);
+ ok(h1.on&&JSON.stringify(h1.h)===JSON.stringify(['PASS','RUN','KICK','4TH DOWN','DEFENSE','TAP THE GAP','CHECK','MOTION','CALL YOUR DEFENSE','SNAP','THROW','MOVE AND RUN','CHOICES','CONTROLLER','FUN MOVES','KICKS']),'HELP tab has the nine cards and NEW\'s six (v5.68, #413): '+h1.h);
  ok(!h1.stg,'HELP tab (shell) has no settings rows');
  ok(/Settings are in SETTINGS/i.test(h1.txt),'HOW TO PLAY says where the settings are');
  ok(true,'(v2.53: the version line is in SETTINGS > DEVICE; checked in nv)');
@@ -37,7 +37,7 @@ const toBanner=(p)=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<4000;i++)
   CanvasRenderingContext2D.prototype.fillRect=function(x,y,w,h){if(this.fillStyle==='rgba(6, 10, 20, 0.82)')R.push({y,h,w});return fr.apply(this,arguments)};
   pp.G().bn.a=1;pp.render();CanvasRenderingContext2D.prototype.fillText=ft;CanvasRenderingContext2D.prototype.fillRect=fr;
   const k=pp.cssK();const bn=pp.G().bn,sub=F.find(x=>bn.sub&&x.t===String(bn.sub).split('\n')[0]);
-  return{R,bn:{t:bn.t,sub:bn.sub},subPx:sub?parseFloat(sub.f)*k:0,k,hit:F.filter(x=>x.t===bn.t).length}});
+  return{R,bn:{t:bn.t,sub:bn.sub},subPx:sub?parseFloat((/([\d.]+)px/.exec(sub.f)||[0,0])[1])*k:0,k,hit:F.filter(x=>x.t===bn.t).length}});
  const FT=58,FB=316,third=FT+(FB-FT)/3;
  ok(tb.R.length>=1&&tb.R[0].y+tb.R[0].h<=third,'title band sits in the top third of the field ('+JSON.stringify(tb.R[0])+' limit '+third+')');
  ok(tb.R[0]&&tb.R[0].h<=60,'title band is shorter than the old 90 px');
@@ -97,7 +97,7 @@ const toBanner=(p)=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<4000;i++)
  /* 6: title screen */
  p=await page(b,{title:true,init:"localStorage.setItem('pixelPigskin.tut','1')"});   /* v5.25 (#281): a player past the tutorial (a brand-new one gets PLAY NOW since v3.40) */
  const t0=await p.evaluate(()=>{const e=document.getElementById('ttl');return{on:!!e&&e.classList.contains('on'),b:e?[...e.querySelectorAll('.btn:not([data-ac])')].map(x=>x.textContent):[],h:e?e.querySelector('h1').textContent:'',noscroll:e?e.scrollHeight<=e.clientHeight+1:false,fs:e?parseFloat(getComputedStyle(e.querySelector('h1')).fontSize):0}});
- ok(t0.on&&t0.h==='PIXEL PIGSKIN'&&JSON.stringify(t0.b)===JSON.stringify(['QUICK PLAY','RANKEDPLACEMENT','FRIENDS','DAILY','LEAGUES','PLAYBOOK','HOW TO PLAY','']),'title screen on open, no leagues (v4.58: one big QUICK PLAY + the small row; v5.14: RANKED between them; v5.16: FRIENDS beside RANKED; v5.23: DAILY): '+t0.b);
+ ok(t0.on&&t0.h==='PIXEL PIGSKIN'&&JSON.stringify(t0.b)===JSON.stringify(['PLAY NOWPRO · 5 · PIXEL','RANKEDPLACEMENT · FRIENDS','LEAGUESStart a season','DAILY','PLAYBOOK','HOW TO PLAY','']),'title screen on open, no leagues (v4.58: one big QUICK PLAY + the small row; v5.14: RANKED between them; v5.16: FRIENDS beside RANKED; v5.23: DAILY): '+t0.b);
  ok(t0.noscroll&&t0.fs>=20,'title fits without scrolling, large title ('+t0.fs.toFixed(0)+' px)');
  await p.click('#ttl [data-tt=lg]');await p.waitForTimeout(150);
  ok(await p.evaluate(()=>!document.getElementById('ttl').classList.contains('on')&&(window.__pp.HOME.tab==='new'||window.__pp.HOME.tab==='lg')),'LEAGUES goes to the leagues screen (NEW LEAGUE with none yet; v4.58)');
@@ -113,10 +113,12 @@ const toBanner=(p)=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<4000;i++)
  const st=await p.ctx.storageState();await p.ctx.close();
  p=await page(b,{title:true,state:st});
  const t1=await p.evaluate(()=>{const e=document.getElementById('ttl');return{on:e.classList.contains('on'),b:[...e.querySelectorAll('.btn:not([data-ac])')].map(x=>x.textContent),yel:getComputedStyle(e.querySelector('.btn')).backgroundColor}});
- ok(t1.on&&JSON.stringify(t1.b)===JSON.stringify(['CONTINUE','RANKEDPLACEMENT','FRIENDS','DAILY','LEAGUES','PLAYBOOK','HOW TO PLAY','']),'title with a league (v4.58): CONTINUE and the small row ('+t1.b+')');
+ /* v5.90: the level under PLAY NOW is ROOKIE 2 or PRO 5, by how far the first game's guide got (time); not what is checked here */ ok(t1.on&&JSON.stringify(t1.b).replace('PRO · 5','ROOKIE · 2')===JSON.stringify(['PLAY NOWROOKIE · 2 · PIXEL','RANKEDPLACEMENT · FRIENDS','LEAGUESWeek 1 · 0-0','DAILY','PLAYBOOK','HOW TO PLAY','']),'title with a league (v4.58): CONTINUE and the small row ('+t1.b+')');
  ok(t1.yel==='rgb(255, 212, 0)','CONTINUE is the yellow button');
  await p.click('#ttl [data-tt=lg]');await p.waitForTimeout(250);await p.click('#menu [data-play]');await p.waitForTimeout(500);
- ok(await p.evaluate(()=>{const g=window.__pp.G();return!!g&&!document.getElementById('ttl').classList.contains('on')&&(g.mode==='presnap'||g.mode==='banner')}),'CONTINUE resumes the saved game');
+ /* v5.90 (#571): the league's card opens its hub, and the hub's big button goes on with the saved game */
+ const hb=await p.evaluate(()=>{const b=[...document.querySelectorAll('#hub button')].filter(x=>x.offsetWidth&&/RESUME|CONTINUE|PLAY GAME/i.test(x.textContent))[0];if(b)b.click();return b?b.textContent.trim():''});await p.waitForTimeout(900);
+ ok(await p.evaluate(()=>{const g=window.__pp.G();return!!g&&!document.getElementById('ttl').classList.contains('on')&&(g.mode==='presnap'||g.mode==='banner')}),'the league goes on with the saved game ('+hb+')');
  /* not after a game: leave to the menu, no title */
  await p.evaluate(()=>window.__pp.openMenu());await p.waitForTimeout(200);
  ok(await p.evaluate(()=>!document.getElementById('ttl').classList.contains('on')),'the title does not come back after a game');

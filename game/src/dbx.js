@@ -26,20 +26,20 @@ function dbxHtml(){
 function runBtnTick(){try{const b=document.getElementById('bRun');if(!b)return;
  const on=!!G&&styShows('runBtn')&&G.mode==='presnap'&&!G.rn&&!G.dfo&&ctlWants('bPlay')&&!!document.getElementById('bPlay').dataset.m&&rbBack();
  ctlWant('bRun',on);const sd=CBS==='l'?'l':'r';if(!b.classList.contains(sd)){b.classList.remove('l','r');b.classList.add(sd)}}catch(e){ctlWant('bRun',false)}}
-try{document.getElementById('bRun').addEventListener('click',e=>{e.preventDefault();try{if(G&&G.mode==='presnap'&&!G.rn&&rbBack())INP.snap('run')}catch(_){}})}catch(e){}   /* v4.93 (#206 C): one tap snaps the ball and hands it to the RB */
+try{document.getElementById('bRun').addEventListener('click',e=>{e.preventDefault();try{if(G&&G.mode==='presnap'&&!G.rn&&rbBack())INP.snap('run')}catch(_){quiet('dbx:on click',_)}})}catch(e){quiet('dbx:start',e)}   /* v4.93 (#206 C): one tap snaps the ball and hands it to the RB */
 function dbxTick(){runBtnTick();try{
- const on=dbxOn();try{ctlWant('ghdd',!on)}catch(e){}
+ const on=dbxOn();try{ctlWant('ghdd',!on)}catch(e){quiet('dbx:dbxTick',e)}
  let e=DBX.el;if(!on){if(e&&!e.hidden)e.hidden=true;dbxTmw();return}
  if(!e){e=DBX.el=document.createElement('div');e.id='dbox';e.setAttribute('role','status');e.setAttribute('aria-live','polite');(document.getElementById('app')||document.body).appendChild(e)}
  e.hidden=false;const now=performance.now(),c=dbxHtml(),key=c.cls+'|'+c.h;
  if(now<DBX.hold){if(e.dataset.k!==DBX.frozen){e.dataset.k=DBX.frozen;const[f0,f1]=DBX.frozen.split('||');e.className=f0;e.innerHTML=f1}}
  else{if(e.dataset.k!==key){const was=e.dataset.k;e.dataset.k=key;e.className=c.cls+(was&&DBX.hold&&now-DBX.hold<600?' new':'');e.innerHTML=c.h}DBX.lastHtml=c.cls+'||'+c.h}
  if(DBX.x!==null){DBX.x=null;e.style.left=''}   /* v5.58 (#389): in the top bar (no arrow to the line) */
- dbxTmw()}catch(x){}}
+ dbxTmw()}catch(x){quiet('dbx:dbxTick',x)}}
 /* the TWO-MINUTE WARNING: once per half, when the half's late point (2/3 of a quarter, as #105) is passed */
 function dbxTmw(){try{if(!GMD||!G||G.ot||!styShows('downBox'))return;const k=G.half?'tmw2':'tmw1',hl=dbxHalfLeft();if(G[k]||hl<=0||hl>G.qLen*2/3)return;G[k]=1;
  let t=DBX.tmw;if(!t){t=DBX.tmw=document.createElement('div');t.id='dbtmw';(document.getElementById('app')||document.body).appendChild(t)}
- t.textContent='TWO-MINUTE WARNING';t.className='on';setTimeout(()=>{try{t.className=''}catch(e){}},1600)}catch(e){}}
+ t.textContent='TWO-MINUTE WARNING';t.className='on';setTimeout(()=>{try{t.className=''}catch(e){quiet('dbx:dbxTmw',e)}},1600)}catch(e){quiet('dbx:dbxTmw',e)}}
 /* RED ZONE: a soft pulse over the end zone you are driving at (drawn on the field's top layer, under everything else) */
 function dbxZone(){if(!dbxOn()||G.los<80)return;const a=.10+.07*Math.sin(performance.now()/260),x0=sx(100),x1=sx(110);cx.fillStyle='rgba(255,60,60,'+a.toFixed(3)+')';cx.fillRect(Math.min(x0,x1),FT,Math.abs(x1-x0),FB-FT)}
 /* a routine result (endPlay's 1 s banner that continues the drive) becomes one big word that slides into the box */
@@ -54,7 +54,7 @@ function dbxWord(t){t=String(t||'');let m;if(/^FIRST DOWN/.test(t))return['FIRST
   let e=DBX.res;if(!e){e=DBX.res=document.createElement('div');e.id='dres';(document.getElementById('app')||document.body).appendChild(e)}
   const X=dbxScreenX(G.los),Y=dbxScreenY(G.bp&&isFinite(G.bp.y)?G.bp.y:20);e.textContent=w;e.className='on '+k;e.style.transition='none';e.style.left=X+'px';e.style.top=Y+'px';e.style.opacity='1';e.style.transform='translate(-50%,-50%) scale(1)';
   DBX.frozen=was||DBX.frozen;const T0=dbxRM()?600:900,T1=dbxRM()?0:420;DBX.hold=performance.now()+T0+T1;
-  setTimeout(()=>{try{const b=DBX.el;if(!b||b.hidden||T1===0){e.className='';return}const r2=b.getBoundingClientRect();e.style.transition='left .42s ease-in, top .42s ease-in, transform .42s ease-in, opacity .42s ease-in';e.style.left=(r2.left+r2.width/2)+'px';e.style.top=(r2.top+r2.height/2)+'px';e.style.transform='translate(-50%,-50%) scale(.35)';e.style.opacity='.15'}catch(x){}},T0);
-  setTimeout(()=>{try{e.className='';e.style.opacity='0'}catch(x){}},T0+T1+30)}catch(x){}
+  setTimeout(()=>{try{const b=DBX.el;if(!b||b.hidden||T1===0){e.className='';return}const r2=b.getBoundingClientRect();e.style.transition='left .42s ease-in, top .42s ease-in, transform .42s ease-in, opacity .42s ease-in';e.style.left=(r2.left+r2.width/2)+'px';e.style.top=(r2.top+r2.height/2)+'px';e.style.transform='translate(-50%,-50%) scale(.35)';e.style.opacity='.15'}catch(x){quiet('dbx:showBanner',x)}},T0);
+  setTimeout(()=>{try{e.className='';e.style.opacity='0'}catch(x){quiet('dbx:showBanner',x)}},T0+T1+30)}catch(x){quiet('dbx:showBanner',x)}
  return r}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DBX,hlTop,hlScore,dbxOn,dbxHtml,dbxWord,dbxTick,HL,rplOpen,rplClose})}catch(e){}})}catch(e){}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DBX,hlTop,hlScore,dbxOn,dbxHtml,dbxWord,dbxTick,HL,rplOpen,rplClose})}catch(e){quiet('dbx:start',e)}})}catch(e){quiet('dbx:start',e)}

@@ -7,7 +7,7 @@ const hbRo=()=>{if(S.ro)return S.ro;const r=S.r;return{qb:{arm:r.qb,acc:r.qb},wr
 const hbBuy=()=>{const o=hbRo(),ok=(v,u)=>v<10&&S.credits>=upCost(v,u);return RK.filter(k=>ok(S.r[k],upUnit(k))&&(!S.std||stdCanUp('up',k))).length+ROS_DEF().reduce((n,c)=>n+c.st.filter(([p])=>ok(roGet(o,p))&&(!S.std||stdCanUp('ru',p))).length,0)}; /* v2.05: team ratings AND players: how many upgrades the credits can buy */
 /* v2.94: one line on the first hub screen after the offseason that gave an older league the new upgrade rules (S.upw is set before that offseason and cleared here) */
 const pbNoteHub=()=>{const n=PBK.tidyN|0;if(n>0){PBK.tidyN=0;return`<p class="sm" id="pbnote">${sc('PLAYBOOK TIDIED: '+n+' OLD PLAY'+(n===1?'':'S')+' REMOVED')}</p>`}return''};
-const upNoteHub=()=>{if(S.upw&&S.std&&S.std.rules&&S.std.rules.up){S.upw=0;try{save()}catch(e){}return`<p class="sm" id="upnote">Upgrades now cost more, go higher, and other teams improve too.</p>`}return''};
+const upNoteHub=()=>{if(S.upw&&S.std&&S.std.rules&&S.std.rules.up){S.upw=0;try{save()}catch(e){quiet('hb:upNoteHub',e)}return`<p class="sm" id="upnote">Upgrades now cost more, go higher, and other teams improve too.</p>`}return''};
 /* v5.13 (#232) PLAYOFFS IN RECORD (SETTINGS > GAME, this device, default OFF). A team's playoff games come from the results the league already keeps (L.poRes: rounds of [home, away, home score, away score]).
    OFF: the season record, then ' · PLAYOFFS w-l' once the playoffs are on (0-0 before the first game); ON: the two added together. Standings and seeding never change (they read L.rec). */
 const poRecOn=()=>{try{return !!setGet('porec')}catch(e){return false}};
@@ -22,7 +22,7 @@ function hbNext(){
 /* v2.42: a team colour used as TEXT is lifted toward white until it reads on the dark card (4.6:1); a few violet and blue colours were too dark */
 /* v5.10 (#225 B): THE one team-colour contrast function, used by tkS (hbInk) and the TEAM COLORS trim (tm.js). tcFit(c, against, min, to, max): c if it reaches min:1 against 'against'; else c mixed toward 'to' ('dark' = rgb 27, 'light' = white, 'auto' = away from 'against') in steps of .1, at most 'max' of the way; else null.
    tcPick(col, against, min, max, fb): the team's first colour fitted, else its second, else fb (the theme's own). */
-const tcFit=(c,bg,min,to,max)=>{try{if(cRat(c,bg)>=min)return c;const dk=to==='dark'||(to==='auto'&&cRat('#ffffff',bg)<cRat('#1b1b1b',bg)),[r,g,b]=hexRGB(hx6(c));for(let t=.1;t<=(max==null?1:max)+.01;t+=.1){const s='#'+[r,g,b].map(v=>Math.round(dk?v*(1-t)+27*t:v+(255-v)*t).toString(16).padStart(2,'0')).join('');if(cRat(s,bg)>=min)return s}}catch(e){}return null};
+const tcFit=(c,bg,min,to,max)=>{try{if(cRat(c,bg)>=min)return c;const dk=to==='dark'||(to==='auto'&&cRat('#ffffff',bg)<cRat('#1b1b1b',bg)),[r,g,b]=hexRGB(hx6(c));for(let t=.1;t<=(max==null?1:max)+.01;t+=.1){const s='#'+[r,g,b].map(v=>Math.round(dk?v*(1-t)+27*t:v+(255-v)*t).toString(16).padStart(2,'0')).join('');if(cRat(s,bg)>=min)return s}}catch(e){quiet('hb:tcFit',e)}return null};
 const tcPick=(col,bg,min,max,fb)=>{const a=col&&(col.c||col),b=col&&col.d;return(a&&tcFit(a,bg,min,'auto',max))||(b&&tcFit(b,bg,min,'auto',max))||fb};
 const hbInk=(c,LT)=>{const lt=LT===undefined?document.documentElement.classList.contains('lt'):!!LT;return tcFit(c,lt?'#efe9dc':'#1c2a4a',4.6,lt?'dark':'light',1)||(lt?'#1b2236':'#ffffff')};
 /* v5.05 (#222): a team colour used as TEXT carries both inks, the dark theme's (--tkd) and the light theme's (--tkl); CSS .tkc picks one, so a theme change that does not redraw the screen
@@ -40,7 +40,7 @@ function hbPool(k){try{const mine=k==='off'?hbOff():S.r.def,L=S.lg?LG():null;
  const a=(S.sched||[]).concat(S.po||[]).map(o=>o&&o[k]).filter(v=>v!=null);a.push(mine);return a}catch(e){return[]}}
 const hbW=(v,k)=>{try{return rtWord(stdR1(v),hbPool(k).map(x=>stdR1(x)))}catch(e){return''}};
 const hbRtInfo=()=>`<div class="stw hbri"><div class="row"><span class="sm">${styShows('numbers')?'Ratings are out of 10':'Stars compare the teams in this league'}</span><button type="button" class="stI" aria-expanded="false" aria-label="More about offense and defense"><i>i</i></button></div><div class="sm spdn stfull" hidden>Offense comes from your QB, receivers, run game and line. Defense from your defenders. Upgrades and player growth raise them.</div></div>`;
-function hbHub(){try{autoUpSpend()}catch(e){}   /* v3.41: UPGRADES AUTO (a setting) */
+function hbHub(){try{autoUpSpend()}catch(e){quiet('hb:hbHub',e)}   /* v3.41: UPGRADES AUTO (a setting) */
  if(S.lnk&&S.over)return lnWaitHub();   /* v2.33: a linked league whose season is over for my team */
  const L=S.lg?LG():null,cf=L?lgCfg(L):null,po=S.phase==='playoff',o=hbNext(),r=L?L.rec[L.me]:S,mc=myC().c,n=hbBuy();
  const sub=L?`${L.name} - SEASON ${S.season}${S.champs?' - TITLES '+S.champs:''}`:`SEASON ${S.season}${S.champs?' - TITLES '+S.champs:''}`;
@@ -76,7 +76,7 @@ function hbHubCas(L,o,r,mc,sub,label,kind,oRec,rank,todo,dv){
  ${S.lnk?lnPanel():''}</div><div class="hbc2"><div class="card hbw"><h3>TO DO</h3><div class="hbtd">${todo.join('')}</div></div>${dv}</div></div>
  <div class="abar" role="group" aria-label="Game actions">${hbBar(L)}</div>`}
 /* v2.46: the screen's one yellow button and its partner live in a bar that stays at the bottom: RESUME GAME + SIM GAME when a game is saved (SIM GAME then asks to abandon the saved game, as before), else PLAY GAME + SIM GAME */
-function hbBar(L){let saved=false;try{saved=!!gsRead()}catch(e){}
+function hbBar(L){let saved=false;try{saved=!!gsRead()}catch(e){quiet('hb:hbBar',e)}
  return(saved?'<button class="btn" data-gs="resume">RESUME GAME</button>':`<button class="btn" data-act="play">${S.lnk?lnPlayLabel():'PLAY GAME'}</button>`)+(L?'<button class="btn alt" data-act="sim">SIM GAME</button>':'')}
 /* my division, small: rank, color, team, record (the same order as STANDINGS) */
 function hbDiv(L){const t=L.teams[L.me],cf=lgCfg(L),ids=lgOrder(lgDivIds(t.conf,t.div,cf));
@@ -96,18 +96,18 @@ function openCoach(){
  <div class="card hbw"><h3>PLAYERS</h3>${ROS_DEF().map(c=>`<div class="hbu"><div class="hbl"><b>${c.h} · ${hmEsc(c.who||'')}</b></div>${c.st.map(([p,l,d])=>{const v=roGet(o,p),mx=v>=10;return upRw(l,sc(`${d(v)}`),v,`<button class="btn xs alt buy" data-ru="${p}" ${mx||S.credits<upCost(v)?'disabled':''}>${mx?'MAX':S.credits<upCost(v)?'NEED '+upCost(v):'<b class="gn">COST '+upCost(v)+'</b>'}</button>`)}).join('')}</div>`).join('')}</div></div>`;
  show('coach')}
 $('coach').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let sel=null;
- if(d.upm){UPASK=d.upm==='1';if(d.upm==='2'){try{STY_IO.up[1]('MANUAL')}catch(x){}}openCoach();return}   /* MANAGE UPGRADES: confirm, then UPGRADES = MANUAL */
+ if(d.upm){UPASK=d.upm==='1';if(d.upm==='2'){try{STY_IO.up[1]('MANUAL')}catch(x){quiet('hb:onclick',x)}}openCoach();return}   /* MANAGE UPGRADES: confirm, then UPGRADES = MANUAL */
  if(d.up){const k=d.up,c=upCost(S.r[k],upUnit(k));if(S.std){if(S.credits>=c&&S.r[k]<10&&stdBuy('up',k,c))sel='[data-up="'+k+'"]'}   /* v2.23: a Standard league raises the real players (std.js) */
-  else if(S.credits>=c&&S.r[k]<10){try{usgUp(k,c,S.r[k],S.r[k]+1)}catch(e){}S.credits-=c;S.r[k]++;save();sel='[data-up="'+k+'"]'}}
+  else if(S.credits>=c&&S.r[k]<10){try{usgUp(k,c,S.r[k],S.r[k]+1)}catch(e){quiet('hb:onclick',e)}S.credits-=c;S.r[k]++;save();sel='[data-up="'+k+'"]'}}
  else if(d.ru){const p=d.ru.split('.'),k=p.pop(),t=p.reduce((a,x)=>a[x],ensureRo()),c=upCost(t[k]);if(S.std){if(S.credits>=c&&t[k]<10&&stdBuy('ru',d.ru,c))sel='[data-ru="'+d.ru+'"]'}
-  else if(S.credits>=c&&t[k]<10){try{usgUp(d.ru,c,t[k],t[k]+1)}catch(e){}S.credits-=c;t[k]++;save();sel='[data-ru="'+d.ru+'"]'}}
+  else if(S.credits>=c&&t[k]<10){try{usgUp(d.ru,c,t[k],t[k]+1)}catch(e){quiet('hb:onclick',e)}S.credits-=c;t[k]++;save();sel='[data-ru="'+d.ru+'"]'}}
  if(sel===null)return;const v=$('view'),st=v?v.scrollTop:0;openCoach(); /* the buttons are drawn again: keep the scroll place and the focus on the button that was used */
- if(v)v.scrollTop=st;const nb=$('coach').querySelector(sel);if(nb)try{(nb.disabled?$('coach').querySelector('.btn:not([disabled])')||$('sub').querySelector('.on'):nb).focus({preventScroll:true})}catch(x){}};
+ if(v)v.scrollTop=st;const nb=$('coach').querySelector(sel);if(nb)try{(nb.disabled?$('coach').querySelector('.btn:not([disabled])')||$('sub').querySelector('.on'):nb).focus({preventScroll:true})}catch(x){quiet('hb:onclick',x)}};
 /* ----- SETTINGS: the game options that used to sit on the hub, with the device settings under them ----- */
 /* v2.53: openSet (SETTINGS, four tabs) lives in hs.js */
 $('gset').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.hs){const a=d.hs;
-  if(a==='ren'){HS.ren=true;openSet();const n=$('rnn');if(n)try{n.focus();n.select()}catch(x){}}
+  if(a==='ren'){HS.ren=true;openSet();const n=$('rnn');if(n)try{n.focus();n.select()}catch(x){quiet('hb:onclick',x)}}
   else if(a==='cpy'){if(S&&S.id)hmCopyLeague(S.id)}   /* v3.11 */
   else if(a==='rencancel'){HS.ren=false;openSet()}
   else if(a==='rensave'){const n=$('rnn');if(n&&S&&S.id&&hmRename(S.id,n.value)){HS.ren=false;openSet()}}

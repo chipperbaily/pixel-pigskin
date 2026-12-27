@@ -33,7 +33,7 @@ const foSelDef=(t,away)=>{if(t.wd)return Object.assign({},t.wd.sel);const v=!t.u
 const foUni=(t,away,pick)=>pick?foAt(t,pick):(t.wd||t.uni)?rkuU(t,lgUni(t)):defaultUni(t.col,away);
 function foDressT(t,away){const a=away?1:0;if(!t.wd&&!t.uni){czWd(t);const s=t.wd.sel;s.helmet=s.jersey=s.pants=s.socks=a;t.wd.au=a}
  else if(t.wd&&t.wd.au!==undefined&&t.wd.au!==a){const s=t.wd.sel,w=t.wd;for(const k of['helmet','jersey','pants','socks'])s[k]=Math.min(a,(w[k]||[0]).length-1);w.au=a}}   /* v3.37: a wardrobe the game dressed itself (au) follows the schedule: home or away again each week, until the player picks a look (foSetSel clears au) */   /* what the locker room did on its first look at a team */
-function foDress(){try{if(!S||!S.lg||S.sbx)return;const L=S.lg,t=L.teams[L.me],o=lgNextOpp(),ot=L.teams[o.id];foDressT(ot,o.home!==false);foDressT(t,o.home===false)}catch(e){}}
+function foDress(){try{if(!S||!S.lg||S.sbx)return;const L=S.lg,t=L.teams[L.me],o=lgNextOpp(),ot=L.teams[o.id];foDressT(ot,o.home!==false);foDressT(t,o.home===false)}catch(e){quiet('fo:foDress',e)}}
 function foPlay(){foDress();startGame()}
 /* a picture side: T = {kind:'lg'|'xh'|'cl', t, away, name, role, key, u} */
 const foSel=T=>T.kind==='lg'||T.kind==='rk'?(T.t.wd?T.t.wd.sel:foSelDef(T.t,T.away)):(XH.ul[T.key]||foSelDef(T.t,T.away));
@@ -52,25 +52,25 @@ function foHtmlArrows(id,a,b){
  const half=(T,s,k)=>`<div class="fob fx ${s?'r':'l'}"><button type="button" class="fn" data-fot="${id}:${s}" data-fs="1" aria-label="${hmEsc(foAria(T))}"><span class="fst"><b>${hmEsc(T.name)}</b><small>${hmEsc(foSub(T,1))}</small></span></button><button type="button" class="fa fp" data-xh="${k}-1" aria-label="Previous team">&lt;</button><button type="button" class="fa fq" data-xh="${k}1" aria-label="Next team">&gt;</button></div>`;
  return`<div class="fop fres fxr" data-fo="${id}"><canvas aria-hidden="true"></canvas>${half(a,0,'a')}${half(b,1,'b')}</div>`}
 /* v2.71: a team name that has a word too wide for its strip gets a smaller type (14, then 13, 12, 11, 10 px) instead of being cut or broken mid-word */
-function foFitNames(root){try{(root||document).querySelectorAll('.fob b').forEach(b=>{b.style.fontSize='';if(!b.clientWidth)return;for(const px of[13,12,11,10]){if(b.scrollWidth<=b.clientWidth+1)break;b.style.fontSize=px+'px'}})}catch(e){}}
-function foPaintOne(e){const r=FO.reg[e.dataset.fo],c=e.querySelector('canvas');if(!r||!c)return;foFitNames(e);try{foPaint(c,foTU(r.a),foTU(r.b),!e.hasAttribute('data-nb'))}catch(x){}
+function foFitNames(root){try{(root||document).querySelectorAll('.fob b').forEach(b=>{b.style.fontSize='';if(!b.clientWidth)return;for(const px of[13,12,11,10]){if(b.scrollWidth<=b.clientWidth+1)break;b.style.fontSize=px+'px'}})}catch(e){quiet('fo:foFitNames',e)}}
+function foPaintOne(e){const r=FO.reg[e.dataset.fo],c=e.querySelector('canvas');if(!r||!c)return;foFitNames(e);try{foPaint(c,foTU(r.a),foTU(r.b),!e.hasAttribute('data-nb'))}catch(x){quiet('fo:foPaintOne',x)}
  if(window.ResizeObserver&&!FO.seen.has(e)){FO.seen.add(e);if(!FO.ro)FO.ro=new ResizeObserver(es=>es.forEach(en=>{const el=en.target,cv=el.querySelector('canvas');if(cv&&(Math.floor(cv.clientWidth)!==cv._lw||Math.floor(cv.clientHeight)!==cv._lh)&&document.contains(el))foPaintOne(el)}));FO.ro.observe(e)}}
-function foPaintAll(root){try{(root||document).querySelectorAll('.fop[data-fo]').forEach(foPaintOne)}catch(e){}}
+function foPaintAll(root){try{(root||document).querySelectorAll('.fop[data-fo]').forEach(foPaintOne)}catch(e){quiet('fo:foPaintAll',e)}}
 /* the labels under the team names, after a pick */
-function foRefresh(){try{document.querySelectorAll('.fop[data-fo]').forEach(e=>{const r=FO.reg[e.dataset.fo];if(!r)return;e.querySelectorAll('[data-fot] small').forEach(sm=>{const bt=sm.closest('[data-fot]'),s=+bt.dataset.fot.split(':')[1];const T=s?r.b:r.a;sm.textContent=foSub(T,bt&&bt.dataset.fs);if(bt&&bt.dataset.fs)bt.setAttribute('aria-label',foAria(T))})});foPaintAll(document)}catch(e){}}
+function foRefresh(){try{document.querySelectorAll('.fop[data-fo]').forEach(e=>{const r=FO.reg[e.dataset.fo];if(!r)return;e.querySelectorAll('[data-fot] small').forEach(sm=>{const bt=sm.closest('[data-fot]'),s=+bt.dataset.fot.split(':')[1];const T=s?r.b:r.a;sm.textContent=foSub(T,bt&&bt.dataset.fs);if(bt&&bt.dataset.fs)bt.setAttribute('aria-label',foAria(T))})});foPaintAll(document)}catch(e){quiet('fo:foRefresh',e)}}
 /* ----- the HOME picture: the last league's team against another team of that league (the next opponent when that league is open), or two built-in colors ----- */
 const FOH={k:null,u:null};
 function foHomeU(){
  try{const last=hsLastIdx(rdVis());
   if(last){const live=S&&S.id===last.id&&S.lg&&!S.sbx,k=last.id+'|'+(last.upd||0)+'|'+(live?'live':'');if(FOH.k===k&&FOH.u)return FOH.u;
    const d=live?S:parseSave(lsGet(SLOT+last.id)),L=d&&(d.lg||(d.std?stdView(d):null));
-   if(L&&L.teams&&L.teams.length>1){const me=L.me|0,t=L.teams[me];let oi=(me+1)%L.teams.length;if(live){try{oi=lgNextOpp().id}catch(e){}}
-    const u=[foUni(t,false),foUni(L.teams[oi],true)];FOH.k=k;FOH.u=u;return u}}}catch(e){}
+   if(L&&L.teams&&L.teams.length>1){const me=L.me|0,t=L.teams[me];let oi=(me+1)%L.teams.length;if(live){try{oi=lgNextOpp().id}catch(e){quiet('fo:foHomeU',e)}}
+    const u=[foUni(t,false),foUni(L.teams[oi],true)];FOH.k=k;FOH.u=u;return u}}}catch(e){quiet('fo:foHomeU',e)}
  return[defaultUni(COLORS[0]),defaultUni(COLORS[Math.min(3,COLORS.length-1)],true)]}
 function foHomeHtml(){FO.reg.home={a:{kind:'cl',u:()=>foHomeU()[0]},b:{kind:'cl',u:()=>foHomeU()[1]}};return`<div class="fop fotl" data-fo="home" aria-hidden="true"><canvas></canvas></div>`}
 /* ----- NEXT GAME: my team and the next opponent in the picture; in a league each half opens the sheet ----- */
 function foHub(o,L){
- if(L){const t=L.teams[L.me],ot=L.teams[o.id],away=o.home===false;try{foDressT(t,away);foDressT(ot,!away)}catch(e){}   /* v3.37: the picture and the labels follow the schedule (home or away) */
+ if(L){const t=L.teams[L.me],ot=L.teams[o.id],away=o.home===false;try{foDressT(t,away);foDressT(ot,!away)}catch(e){quiet('fo:foHub',e)}   /* v3.37: the picture and the labels follow the schedule (home or away) */
   return foHtml('next',{kind:'lg',t,away,name:t.name,role:'YOU',who:'YOUR TEAM.',sub:L.name+' · '+hbRecP(L,L.me,L.rec[L.me],poMine())},{kind:'lg',t:ot,away:!away,name:o.name,role:hbRecP(L,o.id,L.rec[o.id],poMine()),who:'OPPONENT.',sub:L.name+' · '+hbRecP(L,o.id,L.rec[o.id],poMine())},true)}
  return foHtml('next',{kind:'cl',name:S.name,role:'YOU',u:()=>hbUni('me',o)||defaultUni(myC())},{kind:'cl',name:o.name,role:'OPPONENT',u:()=>hbUni('op',o)||defaultUni(o.cobj,true)},false)}
 /* ----- the sheet ----- */
@@ -80,9 +80,9 @@ function foHost(){let h=$('fosh');if(!h){h=document.createElement('div');h.id='f
 function foOpen(id,s,op){const r=FO.reg[id];if(!r)return;const T=s?r.b:r.a;if(T.kind==='cl')return;
  if(T.kind==='lg')foDressT(T.t,T.away);
  FO.sh={T,id,s,op:op||document.activeElement,parts:FO.sh?FO.sh.parts:false};foShDraw();
- const f=foHost().querySelector('[data-first]');if(f)try{f.focus({preventScroll:true})}catch(e){}}
+ const f=foHost().querySelector('[data-first]');if(f)try{f.focus({preventScroll:true})}catch(e){quiet('fo:foOpen',e)}}
 function foClose(){const sh=FO.sh;FO.sh=null;const h=$('fosh');if(h)h.innerHTML='';foRefresh();
- if(sh&&sh.op&&document.contains(sh.op))try{sh.op.focus({preventScroll:true})}catch(e){}}
+ if(sh&&sh.op&&document.contains(sh.op))try{sh.op.focus({preventScroll:true})}catch(e){quiet('fo:foClose',e)}}
 function foShDraw(){const sh=FO.sh;if(!sh)return;const T=sh.T,t=T.t,wd=foWd(t),sel=foSel(T),uns=czUnis(wd),h=foHost();
  const canEdit=T.kind==='lg'?!(S&&S.lnk)||!!(S.lnk.l2&&T.t.id===(S.stm|0)):T.kind==='rk'||T.kind==='xh'&&!!T.ed;   /* v2.98: a linked league (layout 2) can edit MY team only */
  const on=u=>CZ_C.every(([k])=>sel[k]===Math.min(u.i,wd[k].length-1));
@@ -101,9 +101,9 @@ function foOne(){const c=$('fo1');if(!c||!FO.sh)return;const T=FO.sh.T,u=foTU(T)
  const b=figPv(u,0,'ready',face,R);x.drawImage(b.c,Math.round(W/2*d-b.ax),Math.round(H*.9*d-b.ay))}
 function foSetSel(T,fn){
  if(T.kind==='rk'){const wd=czWd(T.t);fn(wd.sel,wd);rkuSave(rkuL());const w=$('rkuw');if(w)w.innerHTML=rkuWarn(rkuL());return}
- if(T.kind==='lg'){const wd=czWd(T.t);fn(wd.sel,wd);delete wd.au;if(S&&S.lnk&&S.std&&T.t.id===(S.stm|0))try{stdLookBack(S.std,S.lg);lnXMark(S)}catch(e){}   /* v2.54: my uniform pick in a linked league goes into the record and to my team document */
-  if(S&&S.std&&S.lg&&!S.lnk)try{stdLookTeam(S.std,S.lg,T.t.id|0)}catch(e){}   /* v2.75: in a league on this phone the pick goes into the league record (it was only on the read-only view, so it was gone the next time the league loaded) */
-  try{save()}catch(e){}resetSprites()}
+ if(T.kind==='lg'){const wd=czWd(T.t);fn(wd.sel,wd);delete wd.au;if(S&&S.lnk&&S.std&&T.t.id===(S.stm|0))try{stdLookBack(S.std,S.lg);lnXMark(S)}catch(e){quiet('fo:foSetSel',e)}   /* v2.54: my uniform pick in a linked league goes into the record and to my team document */
+  if(S&&S.std&&S.lg&&!S.lnk)try{stdLookTeam(S.std,S.lg,T.t.id|0)}catch(e){quiet('fo:foSetSel',e)}   /* v2.75: in a league on this phone the pick goes into the league record (it was only on the read-only view, so it was gone the next time the league loaded) */
+  try{save()}catch(e){quiet('fo:foSetSel',e)}resetSprites()}
  else{const wd=foWd(T.t),s=Object.assign({},foSel(T));fn(s,wd);XH.ul[T.key]=s}}
 function foShClick(e){const b=e.target.closest('button,.czbg');if(!b||!FO.sh)return;const v=b.dataset.fox;if(b.classList.contains('czbg')&&e.target!==b)return;
  if(v==='x'||v==='bg')return foClose();
@@ -112,14 +112,14 @@ function foShClick(e){const b=e.target.closest('button,.czbg');if(!b||!FO.sh)ret
  else if(v==='edit')foEdit();
  else if(v&&v[0]==='u'){const i=+v.split(':')[1];foSetSel(T,(s,wd)=>{CZ_C.forEach(([k])=>{s[k]=Math.max(0,Math.min(i,wd[k].length-1))})});foShDraw();foRefresh();foShFocus('[data-fox="'+v+'"]')}
  else if(v&&v[0]==='p'){const p=v.split(':'),k=p[1];foSetSel(T,(s,wd)=>{const n=wd[k].length;s[k]=(Math.min(s[k],n-1)+ +p[2]+n)%n});foShDraw();foRefresh();foShFocus('[data-fox="'+v+'"]')}}
-function foShFocus(q){try{const e=$('fosh').querySelector(q);if(e)e.focus({preventScroll:true})}catch(x){}}
+function foShFocus(q){try{const e=$('fosh').querySelector(q);if(e)e.focus({preventScroll:true})}catch(x){quiet('fo:foShFocus',x)}}
 function foShKey(e){if(!FO.sh)return;if(e.key==='Escape'){e.preventDefault();foClose();return}
  if(e.key==='Tab'){const f=[...$('fosh').querySelectorAll('.czsheet '+FO_FOC)].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];
   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}
 /* EDIT COLORS AND UNIFORMS: LOOK on that team in that league, with a button that comes back to this screen */
 function foEdit(){const sh=FO.sh;if(!sh)return;const T=sh.T,id=sh.id;FO.sh=null;const h=$('fosh');if(h)h.innerHTML='';
  if(T.kind==='rk')rkuEdit(T.t.id,'rku');
- else if(T.kind==='lg'){try{save()}catch(e){}UI.hm=false;HOME.cz={src:S.id,team:T.t.id};HOME.tab='cz';HOME.ret='next';HOME.del=null;show('look');renderHome()}
+ else if(T.kind==='lg'){try{save()}catch(e){quiet('fo:foEdit',e)}UI.hm=false;HOME.cz={src:S.id,team:T.t.id};HOME.tab='cz';HOME.ret='next';HOME.del=null;show('look');renderHome()}
  else{const home=!!UI.hm;HOME.cz={src:XH.src,team:T.t.id,cat:'helmet'};HOME.tab='cz';HOME.ret=home?'exhh':'exh';HOME.del=null;show(home?'menu':'look');renderHome()}}
 /* BACK in LOOK (hm.js data-ret) */
 function foBack(){const r=HOME.ret;HOME.ret=null;

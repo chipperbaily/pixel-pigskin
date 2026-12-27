@@ -29,7 +29,7 @@ const OFX_FORMS=['DBL WING','SPLIT','TIGHT','EMPTY','TRIPS','BUNCH','2TE','STACK
 const OFX_K='pixelPigskin.ofxs',OFX_TIP='pixelPigskin.offtip',OFX_LV=['SIMPLE','BASIC','ADVANCED'];
 function ofxLv(){try{if(!styShows('bookLevels'))return'SIMPLE';   /* v4.57 (#135): CASUAL sees only SIMPLE, everywhere */
  if(S&&OFX_LV.includes(S.ofx))return S.ofx;const st=typeof styCur==='function'?styCur():'standard';return st==='casual'?'SIMPLE':st==='coach'?'ADVANCED':'BASIC'}catch(e){return'SIMPLE'}}
-function ofxSet(v){if(!S||!OFX_LV.includes(v))return;S.ofx=v;try{save()}catch(e){}ofxRedraw()}
+function ofxSet(v){if(!S||!OFX_LV.includes(v))return;S.ofx=v;try{save()}catch(e){quiet('ofx:ofxSet',e)}ofxRedraw()}
 const ofxForm=n=>{const s=String(n||'').toUpperCase();for(const f of OFX_FORMS)if(s.startsWith(f+' '))return f==='STACKS'?'STACK':f;return'BASE'};
 function ofxPick(){try{return JSON.parse(lsGet(OFX_K)||'{}')||{}}catch(e){return{}}}
 function ofxPickSet(k,n){const o=ofxPick();o[k]=n;lsSet(OFX_K,JSON.stringify(o))}
@@ -48,8 +48,8 @@ function ofxGroups(inGame){const used=new Set(),out=[];   /* inGame: the call sh
 /* the switch (BOOK > OFFENSE, CALL A PLAY) and the settings row */
 function ofxSwitch(){if(!styShows('bookLevels'))return'';const lv=ofxLv();return`<div class="ofxs dfxs" role="group" aria-label="OFFENSE PLAYBOOK">${OFX_LV.map(v=>`<button type="button" class="btn xs ${lv===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${lv===v}">${v}</button>`).join('')}</div>`}
 function ofxRow(){const lv=ofxLv();return stRow('ofxw','OFFENSE PLAYBOOK',OFX_LV.map(v=>`<button class="btn xs ${lv===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${lv===v}">${v}</button>`).join(''),'Simple: the starter plays. Basic: 16 concept cards, each with a few formations. Advanced: every play, grouped by concept, with the designer.')}
-function ofxRedraw(){try{document.querySelectorAll('[data-ofx]').forEach(b=>{const v=b.dataset.ofx===ofxLv();b.classList.toggle('sel',v);b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){}
- try{if(PC.on)pcsDraw()}catch(e){}try{if(UI.scr==='book')boRe()}catch(e){}}
+function ofxRedraw(){try{document.querySelectorAll('[data-ofx]').forEach(b=>{const v=b.dataset.ofx===ofxLv();b.classList.toggle('sel',v);b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){quiet('ofx:ofxRedraw',e)}
+ try{if(PC.on)pcsDraw()}catch(e){quiet('ofx:ofxRedraw',e)}try{if(UI.scr==='book')boRe()}catch(e){quiet('ofx:ofxRedraw',e)}}
 /* the tip, once, at BASIC or ADVANCED */
 function ofxTipHtml(){try{if(ofxLv()==='SIMPLE'||lsGet(OFX_TIP)==='1')return'';lsSet(OFX_TIP,'1');return`<p class="sm ofxtip">${sc('PLAYS ARE GROUPED BY WHAT THEY DO. TAP i TO SEE WHAT EACH ONE BEATS.')}</p>`}catch(e){return''}}
 /* one card (call sheet: data-p calls it; book: data-bp selects it) */
@@ -69,7 +69,7 @@ function ofxCardHtml(c,cur,mode,sel,sug){const n=ofxCur(c),i=ofxIdx(n),st=ofxStr
    (shrunk to fit, never cut) and one Beats line; about 3 across on a sideways phone. The filter row (FORMATION / CONCEPT / FAVS / MINE) is on the sheet at ADVANCED too. */
 function pcBig(i,cur,sug){const p=S.plays[i];if(!p)return'';
  return`<button class="btn alt pc pcb${cur===i?' on':''}${PC.sel===i?' sel':''}${sug?' pcsug':''}" data-p="${i}" data-g="1" aria-pressed="${PC.sel===i}">${sug?'<em class="pcsgt">SUGGESTED</em>':''}<canvas width="400" height="304" data-gb="${i}" aria-hidden="true"></canvas><b class="bkn1"><i class="nw">${hmEsc(p.name)}</i>${favHas(p.name)?' <i class="star on"></i>':''}${p.qp?' <i class="pcrl">'+(p.qp.k==='boot'?'BOOT':'ROLL')+'</i>':''}</b><span class="bkds">${hmEsc(styShows('plainWords')?(sug?casSugWhy(p):casLine(p)):playLine(p))}</span></button>`}   /* v4.57: CASUAL's plain line (sy.js casLine) */
-function pcBigPaint(root,fl){try{root.querySelectorAll('canvas[data-gb]').forEach(c=>{const p=S.plays[+c.dataset.gb];if(p)thumbBig(c,p,fl)})}catch(e){}}
+function pcBigPaint(root,fl){try{root.querySelectorAll('canvas[data-gb]').forEach(c=>{const p=S.plays[+c.dataset.gb];if(p)thumbBig(c,p,fl)})}catch(e){quiet('ofx:pcBigPaint',e)}}
 function ofxSheet(cur){const lv=ofxLv();if(lv==='SIMPLE')return null;
  if(lv==='BASIC'){const cards=ofxCards(true);return`${ofxTipHtml()}<div class="ofgrid">${cards.map(c=>ofxCardHtml(c,cur,'call',PC.sel)).join('')}</div>`}
  const G2=ofxGroups(true).map(([h,L])=>[h,L.filter(i=>pfMatch(S.plays[i]))]).filter(([h,L])=>L.length);
@@ -83,4 +83,4 @@ function ofxSug(cur){try{if(ofxLv()!=='BASIC'||window.__NOSUG||!G||G.dfo)return 
 document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest)return;
  const x=t.closest('[data-ofx]');if(x){e.preventDefault();e.stopPropagation();ofxSet(x.dataset.ofx);return}
  const s=t.closest('[data-ofs]');if(s){e.preventDefault();e.stopPropagation();const[k,n]=s.dataset.ofs.split('|');ofxPickSet(k,n);ofxRedraw();return}
- const i=t.closest('[data-ofi]');if(i){e.preventDefault();e.stopPropagation();pdwConcept(i.dataset.ofi,i);return}   /* v4.35: the play window (pdw.js) */}catch(x){}},true);
+ const i=t.closest('[data-ofi]');if(i){e.preventDefault();e.stopPropagation();pdwConcept(i.dataset.ofi,i);return}   /* v4.35: the play window (pdw.js) */}catch(x){quiet('ofx:on click',x)}},true);

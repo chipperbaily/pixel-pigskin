@@ -55,5 +55,5 @@ const QZ=(()=>{
   return{right,why:(right?'Right: '+r.name.answer+'. ':'It was '+r.name.answer+' ('+r.def.name+'). ')+w}}
  function pickThrow(r,slot){const t=r.throw;if(!t)return{right:false,why:''};const right=(slot|0)===t.slot,who=SLOT[t.slot]+"'s "+t.route;
   return{right,why:(right?'Right: '+who+'. ':'The open man was '+who+'. ')+'Against '+r.def.name+' he gains about '+Math.round(t.gain)+' yd a throw; the next best about '+Math.round(t.next)+'.'}}
- function streak(n){let b=0;try{b=+lsGet(KEY)||0}catch(e){}if(n!=null&&n>b){b=n|0;try{lsSet(KEY,String(b))}catch(e){}}return b}
+ function streak(n){let b=0;try{b=+lsGet(KEY)||0}catch(e){/*fine: storage*/}if(n!=null&&n>b){b=n|0;try{lsSet(KEY,String(b))}catch(e){quiet('qz:streak',e)}}return b}
  return{round,next,nameIt,pickThrow,streak,labels,fam:id=>fam(dOf(id)),SLOT}})();

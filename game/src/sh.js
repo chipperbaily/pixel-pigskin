@@ -19,7 +19,7 @@ const shSubOn=(on,k)=>on==='league'?lgTabTop(ST.tab)===k:on==='book'?BOK.sub===k
 function shDraw(){
  const nv=$('nav');if(!nv||!UI.sh||UI.bare)return; /* the nav and header exist only for destination screens (and not for standings opened from SEASON END) */
  const hm=!!UI.hm||!S;
- try{const k=UI.scr+'/'+(UI.scr==='menu'?HOME.tab:'');if(UI.shk!==undefined&&UI.shk!==k){const a=$('app');a.classList.add('swp');clearTimeout(UI.shT);UI.shT=setTimeout(()=>a.classList.remove('swp'),170)}UI.shk=k}catch(e){} /* v2.49: a quick 120 ms slide-fade on a screen or tab change (CSS, off under reduced motion) */
+ try{const k=UI.scr+'/'+(UI.scr==='menu'?HOME.tab:'');if(UI.shk!==undefined&&UI.shk!==k){const a=$('app');a.classList.add('swp');clearTimeout(UI.shT);UI.shT=setTimeout(()=>a.classList.remove('swp'),170)}UI.shk=k}catch(e){quiet('sh:shDraw',e)} /* v2.49: a quick 120 ms slide-fade on a screen or tab change (CSS, off under reduced motion) */
  if(UI.scr==='coach'||UI.scr==='ros')SHL.tm=UI.scr;
  const on=SH_ON[UI.scr];
  const items=hm?[]:SH_LG.filter(x=>(x[0]!=='book'||!!styShows('book'))&&(x[0]!=='league'&&x[0]!=='look'||(S&&S.lg))&&(x[0]!=='look'||!S.lnk||S.lnk.l2)); /* a classic game has no standings and nothing to dress; a linked league can dress only my team, and only from layout 2 (v2.98) */
@@ -27,26 +27,26 @@ function shDraw(){
  const t=UI.scr==='menu'?(SH_HT[HOME.tab]||'PIXEL PIGSKIN'):(SH_TT[UI.scr]||''),tp=$('top');
  if(hm){
   tp.className='';tp.style.removeProperty('--tcp');tp.removeAttribute('style');tp.style.setProperty('--acc','#ffd400');
-  try{tmSync();if(TM.col){tp.className='tc';tp.setAttribute('style',hsVars(TM.col))}}catch(e){}   /* v5.10 (#225 B): TEAM COLORS on HOME's header too */
+  try{tmSync();if(TM.col){tp.className='tc';tp.setAttribute('style',hsVars(TM.col))}}catch(e){quiet('sh:shDraw',e)}   /* v5.10 (#225 B): TEAM COLORS on HOME's header too */
   tp.innerHTML=`<div class="ttl"><b>${hmEsc(t)}</b><small>PIXEL PIGSKIN</small></div><button type="button" class="hcb" data-shh="home">HOME</button>`}
  else{
   let col=null,ln='',tn1='';
   try{const L=S.lg?LG():null;col=myC();tn1=S.name;ln=(L?[lgLabel(),hbRecP(L,L.me,L.rec[L.me],poMine())]:['CLASSIC SEASON '+S.season,hbRec(S)]).map(x=>`<span class="nb">${hmEsc(x)}</span>`).join(' · ')   /* v3.57: no league name here, so it fits one line upright */}catch(e){tn1=S.name||''}   /* v2.71: each part stays whole when the line wraps */
   const cr=S.credits==null?'':S.credits;
-  tp.className='tc';tp.setAttribute('style',hsVars(col));try{tmSync()}catch(e){}
+  tp.className='tc';tp.setAttribute('style',hsVars(col));try{tmSync()}catch(e){quiet('sh:shDraw',e)}
   tp.innerHTML=`<div class="ttl"><b>${hmEsc(tn1)}</b><small>${sc(ln)}</small></div><div class="tcr">${cr!==''&&!!styShows('credits')?`<span class="cr" aria-label="${cr} credits">CREDITS ${cr}</span>`:''}<button type="button" class="hcb" data-shh="sw">SWITCH</button><button type="button" class="hcb" data-shh="home">HOME</button></div>`}   /* v2.71 A2: HOME is always the far right button (same spot on every HOME screen); SWITCH sits to its left, or under it at 360 (column-reverse) */
  shNavFit();shHdrFit();
  const sub=hm&&on!=='set'&&on!=='book'?null:shSubs(on);   /* v3.22: the HOME playbook shows OFFENSE and DEFENSE too */
  $('sub').innerHTML=sub?sub.map(([k,l])=>`<button type="button" role="tab" class="${shSubOn(on,k)?'on':''}" aria-selected="${shSubOn(on,k)}" data-shs="${k}">${l}</button>`).join(''):''}
 /* v2.71 B13: every nav tab has its label; when the seven labels do not fit in a phone's bottom bar, only the selected tab keeps its label */
 function shNavFit(){try{const nv=$('nav');if(!nv)return;nv.classList.remove('nl1');if(!nv.getClientRects().length)return;
- if([...nv.querySelectorAll('button')].some(b=>{const s=b.querySelector('.s');return s&&getComputedStyle(s).display!=='none'&&s.scrollWidth>b.clientWidth-2}))nv.classList.add('nl1')}catch(e){}}
+ if([...nv.querySelectorAll('button')].some(b=>{const s=b.querySelector('.s');return s&&getComputedStyle(s).display!=='none'&&s.scrollWidth>b.clientWidth-2}))nv.classList.add('nl1')}catch(e){quiet('sh:shNavFit',e)}}
 /* v2.71 A2: the league header is one row in a phone held upright. When the team name does not fit beside HOME and SWITCH, SWITCH goes under HOME (right-aligned); when it still does not fit, the name takes two lines. */
 function shHdrFit(){try{const tp=$('top');if(!tp||!tp.classList.contains('tc'))return;tp.classList.remove('sw2','nw');if(!tp.getClientRects().length)return;const b=tp.querySelector('.ttl b');if(!b)return;const cut=()=>b.scrollWidth>b.clientWidth+1;
- if(cut())tp.classList.add('sw2');if(cut())tp.classList.add('nw')}catch(e){}}
-window.addEventListener('resize',()=>{try{shNavFit();shHdrFit()}catch(e){}});try{if(window.ResizeObserver){if($('nav'))new ResizeObserver(()=>shNavFit()).observe($('nav'));if($('top'))new ResizeObserver(()=>{if(shHdrFit.w!==$('top').clientWidth){shHdrFit.w=$('top').clientWidth;shHdrFit()}}).observe($('top'))}}catch(e){}
+ if(cut())tp.classList.add('sw2');if(cut())tp.classList.add('nw')}catch(e){quiet('sh:shHdrFit',e)}}
+window.addEventListener('resize',()=>{try{shNavFit();shHdrFit()}catch(e){quiet('sh:on resize',e)}});try{if(window.ResizeObserver){if($('nav'))new ResizeObserver(()=>shNavFit()).observe($('nav'));if($('top'))new ResizeObserver(()=>{if(shHdrFit.w!==$('top').clientWidth){shHdrFit.w=$('top').clientWidth;shHdrFit()}}).observe($('top'))}}catch(e){quiet('sh:start',e)}
 /* after a tab change the page is redrawn, so the focus goes back to the tab that was used (a keyboard user stays where they were) */
-function shFocus(sel){if(!UI.sh||UI.bare)return;const b=document.querySelector(sel+' button.on');if(b)try{b.focus({preventScroll:true})}catch(e){}}
+function shFocus(sel){if(!UI.sh||UI.bare)return;const b=document.querySelector(sel+' button.on');if(b)try{b.focus({preventScroll:true})}catch(e){quiet('sh:shFocus',e)}}
 function shGo(k){const c=UI.scr;UI.hm=false;HS.home=false; /* the league menu: each item opens an existing screen; nothing is rebuilt */
  if(k==='game'){if(c!=='hub')renderHub()}
  else if(k==='league'){if(c!=='stand'){lgOpenStand();shFocus('#sub');return true}} /* v2.03: a new screen with sub-tabs puts the focus on its first sub-tab */
@@ -57,7 +57,7 @@ function shGo(k){const c=UI.scr;UI.hm=false;HS.home=false; /* the league menu: e
  else if(k==='set'){if(c!=='gset'){HS.set='play';openSet();shFocus('#sub');return true}}
  shFocus('#nav')}
 /* v2.71 A4: a tab change (nav tab, sub-tab) opens the new view at the top. A button that redraws the same screen in place keeps the place (v2.70 KEEP THE PLACE below); a tab is not that, so the place is dropped here. The scroller is set again one frame later in case the screen finishes drawing then. */
-function shTop(){try{KP.k=null;const f=()=>document.querySelectorAll('#app .screen,#menu,#mbody,#view').forEach(e=>{if(e.scrollTop)e.scrollTop=0});f();requestAnimationFrame(f)}catch(e){}}
+function shTop(){try{KP.k=null;const f=()=>document.querySelectorAll('#app .screen,#menu,#mbody,#view').forEach(e=>{if(e.scrollTop)e.scrollTop=0});f();requestAnimationFrame(f)}catch(e){quiet('sh:shTop',e)}}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.shn==null)return;if(!shGo(b.dataset.shn))shFocus('#nav');shTop()};
 /* v2.53: HOME (the home screen) and SWITCH (MY LEAGUES) on the header */
 $('top').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.shh)return;if(b.dataset.shh==='home')openHome();else openMenu()};
@@ -84,7 +84,7 @@ function kpPost(){const k=KP.k;KP.k=null;if(!k)return false;
  try{if(k.b.isConnected||k.key!==kpKey())return false;
   const l=kpAll(k.sig);if(!l.length)return false;const nb=l[Math.min(k.idx,l.length-1)],sc=kpScroller(nb);if(!sc)return false;
   const want=k.st;if(sc.scrollTop<want-2)sc.scrollTop=want;
-  requestAnimationFrame(()=>{try{if(sc.isConnected&&sc.scrollTop<want-2&&sc.scrollTop<=1)sc.scrollTop=want}catch(x){}});return true}catch(x){return false}}
+  requestAnimationFrame(()=>{try{if(sc.isConnected&&sc.scrollTop<want-2&&sc.scrollTop<=1)sc.scrollTop=want}catch(x){quiet('sh:kpPost',x)}});return true}catch(x){return false}}
 document.addEventListener('click',kpNote,true);
 window.addEventListener('click',kpPost);
 document.addEventListener('click',()=>{if(KP.k)setTimeout(kpPost,0)},true);
