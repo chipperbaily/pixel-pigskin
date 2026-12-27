@@ -1,4 +1,4 @@
-/* Pixel Pigskin PC engine PLAY PACK 45 (engine v2.05; engine.js; built 2026-12-26 by tools/pack/build_pack.js). One global: PPNEW. Summary data only; no raw tracking data. */
+/* Pixel Pigskin PC engine PLAY PACK 48 (engine v2.07; engine.js; built 2026-12-26 by tools/pack/build_pack.js). One global: PPNEW. Summary data only; no raw tracking data. */
 (function (root) {
 "use strict";
 /* ---- rng.js ---- */
@@ -28,7 +28,7 @@ function gauss(rng) {
    U144 = pixel-pigskin-updates-v144-v153.md, U161/U162/U165/U174/U187 = the update notes of those versions,
    BOT = pixel-pigskin-bot-smart.md, DATA = pixel-pigskin-data-model-draft.md. "mine" = not in the docs, my choice.
    Where an old design doc and a newer update note differ, the NEWER note is used (named below). */
-const PC_VERSION = '2.05';
+const PC_VERSION = '2.07';
 
 const PHONE_Y0 = (53.3 - 40) / 2;   /* shift from the phone's 0..40 field to the 0..53.3 field */
 const CFG = {
@@ -382,7 +382,10 @@ const SIM_OVR = {
       /* v1.99 (#509, owner: "yes") THE DEFENSE LEARNS a pass play you repeat in a game (pack.js ppnLearn, sim.js learnW; all numbers are judgments). The pack remembers the last LAST calls; each earlier call of the same play counts FADE ^ (how many calls ago);
          a sum of FROM or less teaches nothing, FULL everything (s = 0 to 1), times LV[0] + LV[1] x (level - 1), 1 at most. The men you threw to on that play share it. What it does, from T0 s after the snap: a zone defender shifts up to LEAN yd toward that receiver
          (within NEAR yd of his zone: where the ball went on those throws, measured from where he lines up), RATE a second; his man defender reads him sooner (his lag x 1 - TAU) and plays OVER yd less over the top; and everybody breaks on a ball thrown to him BALL s sooner. For those last three every man counts at least ALL of a man you always throw to: they know the whole play. The price: the shift leaves other men more open */
-    PEDAL: { ON: 1, DEEP: 9, SIDE: 9, T: 2.75, HALF: [[0.25, 0.8], [0.75, 1.5], [1.25, 2.3], [1.75, 2.8], [2.5, 2.9]], REST: [[0.25, 0.4], [0.75, 0.85], [1.25, 1.5], [1.75, 2.0], [2.5, 2.35]] },
+    PEDAL: { ON: 1, DEEP: 9, SIDE: 9, T: 2.75, HALF: [[0.25, 0.8], [0.75, 1.5], [1.25, 2.3], [1.75, 2.8], [2.5, 2.9]], REST: [[0.25, 0.4], [0.75, 0.85], [1.25, 1.5], [1.75, 2.0], [2.5, 2.35]],
+      /* v2.06 LB: LINEBACKERS in an underneath zone (sim.js pedLB): they gave ground at 5 yd/s to their spot by 1.5 s and stood there; the NFL's hold, then drift back. [time, yd/s] until T s or the throw (HI2: a two-deep zone; V: the rest),
+         or until a receiver running downfield in his zone is within PAST yd of him or by him. The speeds are judgments, set to the NFL's drops: 0 / 0.2 / 0.6 / 1.2 / 1.9 yd at 0.5 / 1 / 1.5 / 2 / 2.5 s (Big Data Bowl 2021, 2018 season weeks 1-6). ARCADE leaves PEDAL off */
+      LB: { ON: 1, T: 2.75, PAST: 1.5, HI2: [[0.25, 0.2], [0.75, 0.9], [1.25, 2.1], [1.75, 2.0], [2.5, 1.7]], V: [[0.25, 0.2], [0.75, 0.9], [1.25, 1.9], [1.75, 1.8], [2.5, 1.6]] } },
       /* v1.96 (SIM; bulletin #488 B) DEEP MEN BACKPEDAL (sim.js pedV; missing key = as before). A defensive back in a deep zone, lined up DEEP+ yd off the ball, gives ground at [time after the snap, yd/s] (HALF: a Cover 2 safety; REST: every other deep zone)
          until T s, or until a receiver within SIDE yd across the field comes at him: then as fast as COVER.KEEP asks. Before, he ran at about 5 yd/s to his spot and then stood there. ARCADE leaves it off: it made always going deep better there. The speeds are the NFL's own (Big Data Bowl 2023, 2021 season weeks 1-8, 3,925 plain dropbacks) */
     ROLL: { NO_DRILL: 1, ON: 1, T0: 0.25, X: 5.5, Y: 8, DRIFT: 0.35, BOOT_FAKE: 0.6, BOOT_READ: 1.0, BITE_P: 0.5, BITE_T: 0.5 },      /* v1.02 (SIM): called rollouts and bootlegs (sim.js qbStep): the QB heads from T0 s for a spot Y yd outside the ball and X yd behind the line (a bootleg first fakes the handoff the other way for BOOT_FAKE s), then drifts toward the sideline; the throw on the move uses the usual on-the-move rules (his type) */
@@ -1606,6 +1609,7 @@ function createSim(o) {
     const d = dist(QB, p); if (d > maxT) p = { x: QB.x + (p.x - QB.x) / d * maxT, y: QB.y + (p.y - QB.y) / d * maxT };
     return p;
   }
+  Object.defineProperty(state, 'aimSpot', { value: function (x, y, kind) { return clampSpot(+x, +y, kind === 'bullet', false); }, enumerable: false, configurable: true, writable: true });      /* v2.07 (#570): for the touch marks only: the spot a THROW_AT to (x, y) is held to (the field, the try's cap, his range). No draw, no change; not enumerable, so copies and films of the state don't see it */
   function throwIt(a) {
     if (state.phase !== 'live' || state.ball.state !== 'held') return;
     const r = recs[a.target]; if (!r || r === QB) return;
@@ -2192,15 +2196,22 @@ function createSim(o) {
      stood still until the receiver was 3.5 yd off, then had to start from nothing, and a vertical ran past him by 2-4 yd while the ball was in the air.
      A faster receiver than he is (SPEED_K a yd/s of edge) gets more cushion. */
   /* v1.96 (BODY.PEDAL): how fast a deep zone man gives ground now: the backpedal's own speed by the clock, or what the closest receiver coming at him asks (COVER.KEEP) */
-  function pedT(d) { const L = BD.PEDAL[d.pedH ? 'HALF' : 'REST'], t = state.t; if (t <= L[0][0]) return L[0][1] * t / L[0][0]; for (let i = 1; i < L.length; i++) if (t < L[i][0]) return L[i - 1][1] + (L[i][1] - L[i - 1][1]) * (t - L[i - 1][0]) / (L[i][0] - L[i - 1][0]); return L[L.length - 1][1]; }
+  function pedT(d) { return pedAt(BD.PEDAL[d.pedH ? 'HALF' : 'REST']); }
+  function pedAt(L) { const t = state.t; if (t <= L[0][0]) return L[0][1] * t / L[0][0]; for (let i = 1; i < L.length; i++) if (t < L[i][0]) return L[i - 1][1] + (L[i][1] - L[i - 1][1]) * (t - L[i - 1][0]) / (L[i][0] - L[i - 1][0]); return L[L.length - 1][1]; }
   function pedV(d, cv) {
-    const PE = BD && BD.PEDAL && BD.PEDAL.ON ? BD.PEDAL : null; d.ped = undefined;
+    const PE = BD && BD.PEDAL && BD.PEDAL.ON ? BD.PEDAL : null; d.ped = undefined; if (PE && PE.LB && PE.LB.ON && d.pos === 'LB') { pedLB(d, cv, PE.LB); return; }
     if (!PE || !CV || !CV.KEEP || !cv || cv.type !== 'zone' || !cv.deep || d.pos !== 'DB' || state.t > PE.T || d.x0 - LOS < PE.DEEP || state.ball.state !== 'held' || qbm.loose) return;
     if (d.pedH === undefined) { const had = d.pmRole; d.pedH = pmRole(d, cv) === 'half'; d.pmRole = had; }
     if (!PE[d.pedH ? 'HALF' : 'REST']) return;
     let v = pedT(d);
     recs.forEach(function (r) { if (r.rtype === 'BLOCK' || !(r.vx > 2) || Math.abs(r.y - d.y) > PE.SIDE || r.x > d.x + 3) return; const g = d.x - r.x, cush = CV.CUSH + CV.KEEP.SPEED_K * Math.max(0, (r.spd || 0) - d.spdFull); v = Math.max(v, g < cush ? 99 : r.vx * clamp(1 - (g - cush) / CV.KEEP.RUN, 0, 1)); });
     d.ped = v;
+  }
+  function pedLB(d, cv, K) {      /* v2.06 (BODY.PEDAL.LB): the same for a linebacker in an underneath zone; not in man, not the Tampa middle runner */
+    if (!CV || !cv || cv.type !== 'zone' || cv.deep || state.t > K.T || state.ball.state !== 'held' || qbm.loose) return;
+    if (d.pedH === undefined) { const sc = state.live ? LIVE_BY_ID[state.live.scheme] : null; d.pedH = !!sc && sc.hi === 2 && defs.filter(function (q) { return q.cov && q.cov.type === 'zone' && q.cov.deep; }).length <= 3; }
+    if (recs.some(function (r) { return r.rtype !== 'BLOCK' && Math.abs(r.y - cv.zy) < cv.hw + 1 && r.vx > 2 && r.x > d.x - K.PAST; })) return;
+    d.ped = pedAt(K[d.pedH ? 'HI2' : 'V']);
   }
   function deepChase(d, r, ty, spd, dt) {
     const K = CV.KEEP; if (!K || !(r.vx > 2)) return chase(d, deepX(d, r), ty, spd, dt);
@@ -4152,6 +4163,10 @@ function createTouch(o) {
     const f = V.aimDir(dx / L, dy / L), kk = Math.min(L, K.pull) / K.pull; let ax = f.x * K.down * kk; const ay = f.y * K.across * kk; if (ax < -K.back) ax = -K.back;
     const d = Math.hypot(ax, ay); return { x: qb.x + ax, y: qb.y + ay, kind: d <= K.bullet ? 'bullet' : 'lob', yd: Math.round(d) };
   };
+  const shown = function (st, a) {      /* v2.07 (#570): the target is drawn where the throw is held to (the field, his range), not where the finger points */
+    if (!a || typeof st.aimSpot !== 'function') return a; const s = st.aimSpot(a.x, a.y, a.kind || 'lob'); return s && isFinite(s.x) && isFinite(s.y) ? Object.assign({}, a, { x: s.x, y: s.y }) : a;
+  };
+  const tagD = function (cx, cy, i) { try { const L = V.tags && V.tags(), g = L && L.find(function (q) { return q && q.i === i; }); if (g) { const rr = rect(), kk = k(); return Math.hypot(rr.left + g.x / kk - cx, rr.top + g.y / kk - cy); } } catch (x) {} return null; };      /* v2.07: how far a press is from a drawn tag's middle, CSS px */
   const mouseAim = function (st, p, cx, cy) { const dx = cx - p.x, dy = cy - p.y, L = Math.hypot(dx, dy); if (L < K.mouseMin) return null; const qb = qbOf(st); if (!qb) return null; const d = V.aimDir(dx / L, dy / L), yd = Math.max(4, Math.min(55, L * K.mouseYd)); return { x: qb.x + d.x * yd, y: qb.y + d.y * yd }; };
   const kickOf = function (p, x, y) { const dx = p.x - x, dy = p.y - y, L = Math.hypot(dx, dy); if (L < 1) return { power: 0, aim: 0 }; const f = V.aimDir(dx / L, dy / L); return { power: Math.max(0, Math.min(1, f.x * L / K.kick)), aim: Math.max(-1, Math.min(1, f.y * L / K.kickX)) }; };      /* v1.88: a kick's drag, back from the posts */
   const swipe = function (dx, dy) { const L = Math.hypot(dx, dy); if (L < K.swipeMin) return null; let f; try { f = V.aimDir(dx / L, dy / L); } catch (x) { return null; } return f.x > 0.7 ? { t: 'JUKE', move: 'stiff' } : f.x < -0.7 ? { t: 'JUKE', move: 'spin' } : { t: 'JUKE', move: 'juke', dir: f.y > 0 ? 1 : -1 }; };
@@ -4164,7 +4179,9 @@ function createTouch(o) {
       const r = rect(), right = e.x - r.left > r.width * K.left, qb = qbOf(st), qs = qb && scr(qb.x, qb.y, K.qbZ), onQb = !!qs && Math.hypot(qs.x - e.x, qs.y - e.y) < K.qbR;
       P = { id: e.id, x: e.x, y: e.y, t0: e.t, mv: false };
       if (ctx.pre) { P.k = 'snap'; P.pull = passOf(ctx) === 'PULL' && (onQb || right); if (onQb && preT !== null && e.t - preT >= K.snapWait) { P.k = P.pull && !st.run ? 'pullpre' : 'snapped'; snapReq = true; } }      /* v1.97 (#500) */
-      else if (held(st)) { const tg = tagAt(st, e.x, e.y, K.tag); if (tg >= 0) { P.k = 'tag'; P.tg = tg; hold = { target: tg }; } else if (passOf(ctx) === 'PULL' && (onQb || right)) P.k = 'pull'; else P.k = right ? 'tap' : 'stick'; }
+      else if (held(st)) { const tg = tagAt(st, e.x, e.y, K.tag); const pl = passOf(ctx) === 'PULL', qd = onQb ? Math.hypot(qs.x - e.x, qs.y - e.y) : 1e9, td = tg >= 0 && pl && onQb ? tagD(e.x, e.y, tg) : null;
+        if (tg >= 0 && !(td !== null && qd < td)) { P.k = 'tag'; P.tg = tg; P.pl = pl; P.near = onQb; hold = { target: tg }; }      /* v2.07 (#570): a press nearer the QB than the tag beside him is a pull (a quick tap there still throws to the tag's man) */
+        else if (pl && (onQb || right)) { P.k = 'pull'; P.tg = tg; } else P.k = right ? 'tap' : 'stick'; }
       else P.k = right ? 'juke' : 'stick';
       return true;
     },
@@ -4172,11 +4189,12 @@ function createTouch(o) {
       if (!P || e.id !== P.id) return false; const st = ctx.state, dx = e.x - P.x, dy = e.y - P.y, L = Math.hypot(dx, dy);
       if (P.pr) { if (L > K.min) { P.mv = true; if (P.k === 'snap' && ctx.live) P.k = 'stick'; if (P.k === 'stick') { try { tdir = V.aimDir(dx / L, dy / L); } catch (x) {} } } else tdir = null; return true; }
       if (P.kick) { if (L > K.min) P.mv = true; P.a = kickOf(P, e.x, e.y); if (ctx.pre && !P.sn && L >= K.snap && P.a.power > 0) { P.sn = true; snapReq = true; } return true; }
-      if (P.mouse) { if (P.run) { if (L > K.min) { P.mv = true; try { tdir = V.aimDir(dx / L, dy / L); } catch (x) {} } } else aim = st ? mouseAim(st, P, e.x, e.y) : null; return true; }
+      if (P.mouse) { if (P.run) { if (L > K.min) { P.mv = true; try { tdir = V.aimDir(dx / L, dy / L); } catch (x) {} } } else aim = st ? shown(st, mouseAim(st, P, e.x, e.y)) : null; return true; }
       if (L > K.min) P.mv = true;
       if (P.k === 'snap') { if (L >= K.snap) { let f = null; try { f = V.aimDir(dx / L, dy / L); } catch (x) {} if (f && f.x < -0.3) { P.k = P.pull ? 'pullpre' : 'snapped'; snapReq = true; } } return true; }      /* drag back: the snap (with PULL the same drag goes on into the throw) */
       if (P.k === 'stick') { if (L > K.min) { try { tdir = V.aimDir(dx / L, dy / L); } catch (x) {} } else tdir = null; return true; }
-      if (P.k === 'pull' || P.k === 'pullpre') { if (ctx.live && st) { P.k = 'pull'; const a = land(st, P, e.x, e.y); aim = a; } return true; }
+      if (P.k === 'tag' && P.pl && L >= (P.near ? K.min : K.snap)) { P.k = 'pull'; P.tg = -1; hold = null; }      /* v2.07 (#570): a held tag that is dragged is a pull: past 14 px beside the QB, 30 px elsewhere (a tap that slips a little still throws to him) */
+      if (P.k === 'pull' || P.k === 'pullpre') { if (ctx.live && st) { P.k = 'pull'; const a = land(st, P, e.x, e.y); aim = shown(st, a); } return true; }
       if (P.k === 'tag' && hold) hold.lob = e.t - P.t0 >= K.hold;
       return true;
     },
@@ -4191,7 +4209,7 @@ function createTouch(o) {
         const tg = tagAt(st, e.x, e.y, K.mouseTag / k()); if (tg >= 0) q.push({ t: 'THROW', target: tg, kind: 'bullet' }); return true;
       }
       if (p.k === 'tag') { hold = null; if (live) q.push({ t: 'THROW', target: p.tg, kind: dt >= K.hold ? 'lob' : 'bullet' }); return true; }
-      if (p.k === 'pull' || p.k === 'pullpre') { const to = live && st ? land(st, p, e.x, e.y) : null; aim = null; if (to) q.push({ t: 'THROW_AT', x: to.x, y: to.y, kind: to.kind }); return true; }
+      if (p.k === 'pull' || p.k === 'pullpre') { const to = live && st ? land(st, p, e.x, e.y) : null; aim = null; if (to) q.push({ t: 'THROW_AT', x: to.x, y: to.y, kind: to.kind }); else if (p.k === 'pull' && p.tg >= 0 && !p.mv && dt < K.tap && live && st && held(st)) q.push({ t: 'THROW', target: p.tg, kind: 'bullet' }); return true; }
       if (!p.mv && dt < K.tap && live && st) { if (held(st)) { const tg = tagAt(st, e.x, e.y, K.tag); if (tg >= 0) q.push({ t: 'THROW', target: tg, kind: 'bullet' }); } else if (st.moves && st.ball && st.ball.state === 'air') q.push({ t: 'GRAB' }); else if (p.k === 'juke' || p.k === 'stick') q.push({ t: 'JUKE' }); }
       else if (p.mv && live && st && st.moves && dt < K.swipe && (p.k === 'juke' || p.k === 'tap') && st.ball && st.ball.state === 'carried') { const mv = swipe(e.x - p.x, e.y - p.y); if (mv) q.push(mv); }      /* v1.93 (#476, FUN): a quick swipe right of the stick: forward = STIFF ARM, back = SPIN, sideways = a JUKE that way */
       return true;
@@ -5820,7 +5838,7 @@ function ppnBetween(dead, nextSetup, opts) {
   };
   B.t = 0; return B;
 }
-const PPNEW_API_PACK = 45;
+const PPNEW_API_PACK = 48;
 function ppnReplay(film) {      /* pack 11: play a film back exactly: the same setup, then every step as it was. Returns the play, done (its state and result() as they ended) */
   const F = ppnFilmRead(film), p = ppnPlay(F.setup, Object.assign({}, F.opts, { raw: 1 })); if (!p || !p.supported) return p;
   (F.steps || []).forEach(function (s) { for (let i = 0; i < s[0]; i++) p.step(s[1], s[2] ? JSON.parse(JSON.stringify(s[2])) : []); });

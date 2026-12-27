@@ -1,7 +1,7 @@
-/* Pixel Pigskin 3D play pack, view.js, L3D 1.62 (PC 3D chat). PPNEW.view(canvas, overlay, opts): the 3D field for a PC-engine play, with no lab page.
+/* Pixel Pigskin 3D play pack, view.js, L3D 1.66 (PC 3D chat). PPNEW.view(canvas, overlay, opts): the 3D field for a PC-engine play, with no lab page.
    API: see the comment at packdoor3d below. Load view-data.js first (or before prepare()). Credits (PPNEW.view(...).credit): player model "American Football Player" by Hikky (Blend Swap), CC-BY 4.0; motion: CMU Graphics Lab Motion Capture Database, Adobe Mixamo; three.js (MIT). */
 (function () {
-var L3D_PACKED = true, L3D_VERSION = '1.62', L3D_MODELS, L3D_CLIPS_BAKED, L3D_PLAYER, MOCAP3D, THREE, CANNON,
+var L3D_PACKED = true, L3D_VERSION = '1.66', L3D_MODELS, L3D_CLIPS_BAKED, L3D_PLAYER, MOCAP3D, THREE, CANNON,
     L3D_CLIPS, L3D_CLIPS2, L3D_CLIPS3, L3D_FIGURE, L3D_PEOPLE, SND3D, RP3D, FB;      /* 1.39: three.js and cannon stay inside the pack, and the lab page's own 3D names (its Mixamo clips, figure, people, sound, replays, feedback panel) can't reach in, so the pack's view draws the same on the lab's 3D page as in the game */
 /* Three.js r187 (MIT License, Copyright 2010-2025 three.js authors, https://threejs.org) + BufferGeometryUtils, SkeletonUtils, GLTFLoader, FBXLoader (and fflate, MIT), and cannon-es (MIT, physics, window.CANNON; L3D ragdoll falls), bundled with esbuild as ONE classic script that sets window.THREE, so lab3d.html opens by double-click (file://). Do not edit; rebuild from npm. */
 (()=>{var Py=Object.defineProperty;var Vc=(o,e)=>{for(var t in e)Py(o,t,{get:e[t],enumerable:!0})};var qp={};Vc(qp,{ACESFilmicToneMapping:()=>Xu,AddEquation:()=>ks,AddOperation:()=>fp,AdditiveAnimationBlendMode:()=>td,AdditiveBlending:()=>Uu,AgXToneMapping:()=>Yu,AlphaFormat:()=>Qu,AlwaysCompare:()=>rd,AlwaysDepth:()=>Pa,AlwaysStencilFunc:()=>_p,AmbientLight:()=>Er,AnimationAction:()=>Ll,AnimationClip:()=>kn,AnimationLoader:()=>Qh,AnimationMixer:()=>zo,AnimationObjectGroup:()=>cu,AnimationUtils:()=>Jh,ArcCurve:()=>Za,ArrayCamera:()=>Rl,ArrowHelper:()=>Pu,AttachedBindMode:()=>Ph,Audio:()=>Il,AudioAnalyser:()=>lu,AudioContext:()=>Oo,AudioListener:()=>ou,AudioLoader:()=>su,AxesHelper:()=>Lu,BackSide:()=>Mn,BasicDepthPacking:()=>xp,BasicShadowMap:()=>V0,BatchedMesh:()=>Ha,BezierInterpolant:()=>_l,Bone:()=>pi,BooleanKeyframeTrack:()=>Ii,Box2:()=>Nl,Box3:()=>Xt,Box3Helper:()=>Cu,BoxGeometry:()=>Fs,BoxHelper:()=>Ru,BufferAttribute:()=>rt,BufferGeometry:()=>We,BufferGeometryLoader:()=>El,ByteType:()=>Zu,Cache:()=>di,Camera:()=>Tr,CameraHelper:()=>Eu,CanvasTexture:()=>Zh,CapsuleGeometry:()=>Xa,CatmullRomCurve3:()=>ja,CineonToneMapping:()=>Wu,CircleGeometry:()=>qa,ClampToEdgeWrapping:()=>jt,Clock:()=>gu,Color:()=>he,ColorKeyframeTrack:()=>Fo,ColorManagement:()=>Xe,Compatibility:()=>Tv,CompressedArrayTexture:()=>Yh,CompressedCubeTexture:()=>Kh,CompressedTexture:()=>_r,CompressedTextureLoader:()=>eu,ConeGeometry:()=>So,ConstantAlphaFactor:()=>hp,ConstantColorFactor:()=>lp,Controls:()=>Fu,CubeCamera:()=>Rr,CubeDepthTexture:()=>xo,CubeReflectionMapping:()=>Ni,CubeRefractionMapping:()=>Vs,CubeTexture:()=>Ns,CubeTextureLoader:()=>tu,CubicBezierCurve:()=>Mo,CubicBezierCurve3:()=>$a,CubicInterpolant:()=>xl,CullFaceBack:()=>Bu,CullFaceFront:()=>qf,CullFaceFrontBack:()=>k0,CullFaceNone:()=>Xf,Curve:()=>Sn,CurvePath:()=>Qa,CustomBlending:()=>Kf,CustomToneMapping:()=>qu,CylinderGeometry:()=>_o,Cylindrical:()=>xu,Data3DTexture:()=>pr,DataArrayTexture:()=>fr,DataTexture:()=>Tn,DataTextureLoader:()=>nu,DataUtils:()=>Bh,DecrementStencilOp:()=>iv,DecrementWrapStencilOp:()=>rv,DefaultLoadingManager:()=>Lp,DepthFormat:()=>Ti,DepthStencilFormat:()=>Fi,DepthTexture:()=>Ri,DetachedBindMode:()=>pp,DirectionalLight:()=>ss,DirectionalLightHelper:()=>Tu,DiscreteInterpolant:()=>yl,DodecahedronGeometry:()=>Ya,DoubleSide:()=>Kn,DstAlphaFactor:()=>ip,DstColorFactor:()=>rp,DynamicCopyUsage:()=>_v,DynamicDrawUsage:()=>pv,DynamicReadUsage:()=>vv,EdgesGeometry:()=>Ka,EllipseCurve:()=>Sr,EqualCompare:()=>bp,EqualDepth:()=>Na,EqualStencilFunc:()=>cv,EquirectangularReflectionMapping:()=>Gs,EquirectangularRefractionMapping:()=>Ho,Euler:()=>$t,EventDispatcher:()=>On,ExternalTexture:()=>yo,ExtrudeGeometry:()=>il,FileLoader:()=>cn,Float16BufferAttribute:()=>Gh,Float32BufferAttribute:()=>Te,FloatType:()=>vn,Fog:()=>za,FogExp2:()=>Oa,FramebufferTexture:()=>qh,FrontSide:()=>vi,Frustum:()=>Ei,FrustumArray:()=>vo,GLBufferAttribute:()=>pu,GLSL1:()=>Mv,GLSL3:()=>od,GreaterCompare:()=>wp,GreaterDepth:()=>Da,GreaterEqualCompare:()=>sd,GreaterEqualDepth:()=>Fa,GreaterEqualStencilFunc:()=>fv,GreaterStencilFunc:()=>uv,GridHelper:()=>wu,Group:()=>gn,HTMLTexture:()=>jh,HalfFloatType:()=>ni,HemisphereLight:()=>Ml,HemisphereLightHelper:()=>bu,IcosahedronGeometry:()=>sl,ImageBitmapLoader:()=>Uo,ImageLoader:()=>Us,ImageUtils:()=>Ua,IncrementStencilOp:()=>nv,IncrementWrapStencilOp:()=>sv,InstancedBufferAttribute:()=>Rn,InstancedBufferGeometry:()=>Tl,InstancedInterleavedBuffer:()=>fu,InstancedMesh:()=>vr,Int16BufferAttribute:()=>kh,Int32BufferAttribute:()=>Vh,Int8BufferAttribute:()=>Uh,IntType:()=>Dl,InterleavedBuffer:()=>fi,InterleavedBufferAttribute:()=>Qn,Interpolant:()=>mi,InterpolateBezier:()=>Lh,InterpolateDiscrete:()=>Es,InterpolateLinear:()=>Rs,InterpolateSmooth:()=>Aa,InterpolationSamplingMode:()=>Av,InterpolationSamplingType:()=>wv,InvertStencilOp:()=>ov,KeepStencilOp:()=>Ta,KeyframeTrack:()=>Pn,LOD:()=>Ga,LatheGeometry:()=>rl,Layers:()=>mr,LessCompare:()=>Mp,LessDepth:()=>La,LessEqualCompare:()=>id,LessEqualDepth:()=>ur,LessEqualStencilFunc:()=>hv,LessStencilFunc:()=>lv,Light:()=>gi,LightProbe:()=>wl,LightShadow:()=>Ar,Line:()=>Cn,Line3:()=>_u,LineBasicMaterial:()=>Gt,LineCurve:()=>bo,LineCurve3:()=>Ja,LineDashedMaterial:()=>vl,LineLoop:()=>xr,LineSegments:()=>In,LinearFilter:()=>wt,LinearInterpolant:()=>No,LinearMipMapLinearFilter:()=>q0,LinearMipMapNearestFilter:()=>X0,LinearMipmapLinearFilter:()=>Ln,LinearMipmapNearestFilter:()=>Hs,LinearSRGBColorSpace:()=>xn,LinearToneMapping:()=>Gu,LinearTransfer:()=>ho,Loader:()=>Ut,LoaderUtils:()=>Vn,LoadingManager:()=>Do,LoopOnce:()=>mp,LoopPingPong:()=>vp,LoopRepeat:()=>gp,MOUSE:()=>O0,Material:()=>Nt,MaterialBlending:()=>G0,MaterialLoader:()=>Al,MathUtils:()=>Ht,Matrix2:()=>yu,Matrix3:()=>Ke,Matrix4:()=>we,MaxEquation:()=>Jf,Mesh:()=>Pt,MeshBasicMaterial:()=>_n,MeshDepthMaterial:()=>Po,MeshDistanceMaterial:()=>Lo,MeshLambertMaterial:()=>wr,MeshMatcapMaterial:()=>gl,MeshNormalMaterial:()=>ml,MeshPhongMaterial:()=>Ci,MeshPhysicalMaterial:()=>ln,MeshStandardMaterial:()=>ts,MeshToonMaterial:()=>pl,MinEquation:()=>$f,MirroredRepeatWrapping:()=>Ts,MixOperation:()=>dp,MultiplyBlending:()=>zu,MultiplyOperation:()=>Go,NearestFilter:()=>It,NearestMipMapLinearFilter:()=>W0,NearestMipMapNearestFilter:()=>H0,NearestMipmapLinearFilter:()=>rs,NearestMipmapNearestFilter:()=>Wo,NeutralToneMapping:()=>Ku,NeverCompare:()=>Sp,NeverDepth:()=>Ia,NeverStencilFunc:()=>av,NoBlending:()=>zs,NoColorSpace:()=>Bi,NoNormalPacking:()=>$0,NoToneMapping:()=>xi,NormalAnimationBlendMode:()=>vc,NormalBlending:()=>Ir,NormalGAPacking:()=>Q0,NormalRGPacking:()=>J0,NotEqualCompare:()=>Ap,NotEqualDepth:()=>Ba,NotEqualStencilFunc:()=>dv,NumberKeyframeTrack:()=>ti,Object3D:()=>st,ObjectLoader:()=>iu,ObjectSpaceNormalMap:()=>yp,OctahedronGeometry:()=>Ro,OneFactor:()=>ep,OneMinusConstantAlphaFactor:()=>up,OneMinusConstantColorFactor:()=>cp,OneMinusDstAlphaFactor:()=>sp,OneMinusDstColorFactor:()=>op,OneMinusSrcAlphaFactor:()=>Vu,OneMinusSrcColorFactor:()=>np,OrthographicCamera:()=>is,PCFShadowMap:()=>Vo,PCFSoftShadowMap:()=>Yf,PMREMGenerator:()=>Sc,Path:()=>Ds,PerspectiveCamera:()=>Dt,Plane:()=>Jn,PlaneGeometry:()=>br,PlaneHelper:()=>Iu,PointLight:()=>Li,PointLightHelper:()=>Mu,Points:()=>yr,PointsMaterial:()=>Ls,PolarGridHelper:()=>Au,PolyhedronGeometry:()=>es,PositionalAudio:()=>au,PropertyBinding:()=>ut,PropertyMixer:()=>Pl,QuadraticBezierCurve:()=>wo,QuadraticBezierCurve3:()=>Ao,Quaternion:()=>yt,QuaternionKeyframeTrack:()=>zn,QuaternionLinearInterpolant:()=>Sl,R11_EAC_Format:()=>Kl,RED_GREEN_RGTC2_Format:()=>$o,RED_RGTC1_Format:()=>pc,REVISION:()=>Wf,RG11_EAC_Format:()=>jo,RGBADepthPacking:()=>K0,RGBAFormat:()=>En,RGBAIntegerFormat:()=>kl,RGBA_ASTC_10x10_Format:()=>lc,RGBA_ASTC_10x5_Format:()=>rc,RGBA_ASTC_10x6_Format:()=>oc,RGBA_ASTC_10x8_Format:()=>ac,RGBA_ASTC_12x10_Format:()=>cc,RGBA_ASTC_12x12_Format:()=>hc,RGBA_ASTC_4x4_Format:()=>$l,RGBA_ASTC_5x4_Format:()=>Jl,RGBA_ASTC_5x5_Format:()=>Ql,RGBA_ASTC_6x5_Format:()=>ec,RGBA_ASTC_6x6_Format:()=>tc,RGBA_ASTC_8x5_Format:()=>nc,RGBA_ASTC_8x6_Format:()=>ic,RGBA_ASTC_8x8_Format:()=>sc,RGBA_BPTC_Format:()=>uc,RGBA_ETC2_EAC_Format:()=>Yl,RGBA_PVRTC_2BPPV1_Format:()=>Wl,RGBA_PVRTC_4BPPV1_Format:()=>Hl,RGBA_S3TC_DXT1_Format:()=>Yo,RGBA_S3TC_DXT3_Format:()=>Ko,RGBA_S3TC_DXT5_Format:()=>Zo,RGBDepthPacking:()=>Z0,RGBFormat:()=>ed,RGBIntegerFormat:()=>Y0,RGB_BPTC_SIGNED_Format:()=>dc,RGB_BPTC_UNSIGNED_Format:()=>fc,RGB_ETC1_Format:()=>Xl,RGB_ETC2_Format:()=>ql,RGB_PVRTC_2BPPV1_Format:()=>Gl,RGB_PVRTC_4BPPV1_Format:()=>Vl,RGB_S3TC_DXT1_Format:()=>qo,RGDepthPacking:()=>j0,RGFormat:()=>os,RGIntegerFormat:()=>zl,RawShaderMaterial:()=>Io,Ray:()=>$i,Raycaster:()=>mu,RectAreaLight:()=>bl,RedFormat:()=>Ol,RedIntegerFormat:()=>Xo,ReinhardToneMapping:()=>Hu,RenderObjectRefreshType:()=>Ev,RenderTarget:()=>po,RenderTarget3D:()=>hu,RepeatWrapping:()=>qn,ReplaceStencilOp:()=>tv,ReverseSubtractEquation:()=>jf,RingGeometry:()=>ol,SIGNED_R11_EAC_Format:()=>Zl,SIGNED_RED_GREEN_RGTC2_Format:()=>gc,SIGNED_RED_RGTC1_Format:()=>mc,SIGNED_RG11_EAC_Format:()=>jl,SRGBColorSpace:()=>mt,SRGBTransfer:()=>St,Scene:()=>ka,ShaderChunk:()=>nt,ShaderLib:()=>yi,ShaderMaterial:()=>ei,ShadowMaterial:()=>fl,Shape:()=>Bs,ShapeGeometry:()=>al,ShapePath:()=>Nu,ShapeUtils:()=>Un,ShortType:()=>ju,Skeleton:()=>Qi,SkeletonHelper:()=>ko,SkinnedMesh:()=>Ji,Source:()=>Nh,Sphere:()=>Vt,SphereGeometry:()=>Co,Spherical:()=>vu,SphericalHarmonics3:()=>Bo,SplineCurve:()=>To,SpotLight:()=>ns,SpotLightHelper:()=>Su,Sprite:()=>Va,SpriteMaterial:()=>go,SrcAlphaFactor:()=>ku,SrcAlphaSaturateFactor:()=>ap,SrcColorFactor:()=>tp,StaticCopyUsage:()=>yv,StaticDrawUsage:()=>xc,StaticReadUsage:()=>gv,StereoCamera:()=>ru,StreamCopyUsage:()=>Sv,StreamDrawUsage:()=>mv,StreamReadUsage:()=>xv,StringKeyframeTrack:()=>Pi,SubtractEquation:()=>Zf,SubtractiveBlending:()=>Ou,TOUCH:()=>z0,TangentSpaceNormalMap:()=>Di,TetrahedronGeometry:()=>ll,Texture:()=>Et,TextureLoader:()=>Os,TextureSource:()=>Xn,TextureUtils:()=>Du,Timer:()=>Cl,TimestampQuery:()=>bv,TorusGeometry:()=>cl,TorusKnotGeometry:()=>hl,Triangle:()=>ui,TriangleFanDrawMode:()=>Lr,TriangleStripDrawMode:()=>Jo,TrianglesDrawMode:()=>nd,TubeGeometry:()=>ul,UVMapping:()=>Fl,Uint16BufferAttribute:()=>Ps,Uint32BufferAttribute:()=>mo,Uint8BufferAttribute:()=>Oh,Uint8ClampedBufferAttribute:()=>zh,Uniform:()=>uu,UniformsGroup:()=>du,UniformsLib:()=>Re,UniformsUtils:()=>Pp,UnsignedByteType:()=>Nn,UnsignedInt101111Type:()=>Ju,UnsignedInt248Type:()=>Ws,UnsignedInt5999Type:()=>$u,UnsignedIntType:()=>Zn,UnsignedShort4444Type:()=>Bl,UnsignedShort5551Type:()=>Ul,UnsignedShortType:()=>Pr,VSMShadowMap:()=>Cr,Vector2:()=>se,Vector3:()=>L,Vector4:()=>ct,VectorKeyframeTrack:()=>Yn,VideoFrameTexture:()=>Xh,VideoTexture:()=>Wa,WebGL3DRenderTarget:()=>Dh,WebGLArrayRenderTarget:()=>Fh,WebGLCoordinateSystem:()=>Bn,WebGLCubeRenderTarget:()=>ea,WebGLRenderTarget:()=>yn,WebGLRenderer:()=>Xp,WebGLUtils:()=>Sx,WebGPUCoordinateSystem:()=>Cs,WebXRController:()=>gr,WireframeGeometry:()=>dl,WrapAroundEnding:()=>co,ZeroCurvatureEnding:()=>ws,ZeroFactor:()=>Qf,ZeroSlopeEnding:()=>As,ZeroStencilOp:()=>ev,createCanvasElement:()=>Tp,error:()=>ze,getConsoleFunction:()=>Iv,log:()=>fo,setConsoleFunction:()=>Cv,warn:()=>be,warnOnce:()=>Ai});/**
@@ -5008,7 +5008,7 @@ const L3D_CAM_PRESETS = {
   arcade:      { cam: 'behind',  label: 'ARCADE', help: 'Closer, quick to follow, leads the ball.', d: { height: 0.8, distance: 0.8, stiff: 1.5, lead: 1.3, fov: 1.05 } },
   tight:       { cam: 'behind',  label: 'TIGHT BEHIND', help: 'Low and close behind the QB.', d: { height: 0.6, distance: 0.65, fov: 0.92, stiff: 1.2 } },
   high:        { cam: 'behind',  label: 'HIGH BEHIND', help: 'Higher, sees the whole field.', d: { height: 1.5, distance: 1.2, fov: 1.05, stiff: 0.9 } },
-  pixel:       { cam: 'classic', label: 'PIXEL VIEW FOLLOW', help: 'From above, scrolls with the ball like PIXEL.', d: { stiff: 1.2, lead: 1.2 } },
+  pixel:       { cam: 'classic', label: 'PIXEL FOLLOW', help: 'From above, scrolls with the ball like PIXEL.', d: { stiff: 1.2, lead: 1.2 } },
   coach:       { cam: 'behind',  label: 'COACH', help: 'Wide, all 22 men in view.', d: { height: 1.8, distance: 1.4, fov: 1.15, stiff: 0.8, swing: 0.5, snapZoom: 1 } }
 };
 const L3D_CAM_DIALS = { height: 1, distance: 1, fov: 1, stiff: 1, lead: 1, swing: 1, snapZoom: 1.25, easeOut: 1, reduce: false };
@@ -5086,7 +5086,8 @@ function ppLens(state, camS, dt, o) {
   const smoothDamp = ppSmoothDamp, out = { pos: null, look: null, fov: 40, zoom: 1, aim: null };
     const qb = state.players.find(function (p) { return p.side === 'off' && p.pos === 'QB'; }); if (!qb) return null;
     if (view === 'classic') return lensClassic(state, camS, dt, o, out);
-    let tx = qb.x, ty = qb.y;
+    if (camS.un === undefined || state !== lastState) { let dx = qb.x; if (!state.kick) state.players.forEach(function (q) { if (q.side === 'off' && q.x < dx) dx = q.x; }); camS.un = state.kick ? 0 : Math.max(0, qb.x - Math.min(state.los - 5, dx)); }      /* L3D 1.66 (#568): QB under center: the camera stands back as far as for the shotgun, or for the deepest back (he fell off the bottom, and the men on the line sat under the SNAP and PLAY CALL buttons) */
+    let tx = qb.x - (state.phase === 'pre' ? camS.un : 0), ty = qb.y;
     /* 1.37: WHAT to follow comes from the one camera director (director.js), shared with the 2D cameras; HOW (this lens: back, height, look-ahead, the springs) stays here */
     const wound = ev.throwT === null || ev.throwT === undefined || state.t - ev.throwT >= (ev.throwD || 0) * 0.6;      /* 1.3: start the lead as the ball leaves his hand on screen (it left the QB mid-windup, with the ball still in his hand off the edge) */
     const batted = ev.batT !== null && ev.batT !== undefined && ev.throwT !== null && Math.abs(ev.batT - ev.throwT) < 0.1;      /* 1.3: a ball batted at the line goes nowhere: no lead downfield */
@@ -5096,7 +5097,7 @@ function ppLens(state, camS, dt, o) {
     const retOn = L3D_RET.ON && F.mode === 'ret';      /* 1.33: a pick being run back (the carrier is a defender, heading for x = 10) */
     if (retOn) { tx = F.focus.x - L3D_RET.AHEAD - lookAhead(); ty = F.focus.y; }
     else if (F.mode === 'run' || F.mode === 'yac') { tx = F.focus.x - (F.mode === 'run' ? CAM3D.RUN_BACK : CAM3D.YAC_BACK); ty = F.focus.y; }      /* 1.0: a little further back after the catch, so the tacklers coming in are in the picture */
-    else if (F.mode === 'drop') { if (CAM3D.HOLD && F.q0 !== undefined) tx = Math.min(F.q0, qb.x + CAM3D.HOLD_QB); else tx -= CAM3D.DROP_BACK; if (L3D_QBFRAME.ON) tx = Math.max(tx, qb.x - lookAhead()); }      /* 1.14: holds at his snap spot through the drop; 1.36: never looks short of a QB running up the field */
+    else if (F.mode === 'drop') { if (CAM3D.HOLD && F.q0 !== undefined) tx = Math.min(F.q0 - camS.un, qb.x + CAM3D.HOLD_QB); else tx -= CAM3D.DROP_BACK; if (L3D_QBFRAME.ON) tx = Math.max(tx, qb.x - lookAhead()); }      /* 1.14: holds at his snap spot through the drop; 1.36: never looks short of a QB running up the field */
     else if (F.mode === 'pull') { tx += (F.ball.x - qb.x) * CAM3D.BALL_PULL; ty += (F.ball.y - qb.y) * CAM3D.BALL_PULL; }
     else if (F.mode === 'ball') { tx = F.focus.x - CAM3D.YAC_BACK; ty = F.focus.y; }      /* 1.3: an interception or incompletion: stay on the ball (it swung back to the QB) */
     if (state.trick && state.trick.id === 'hbpass' && state.trick.phase === 'pitch') { tx = Math.min(F.q0 !== undefined ? F.q0 : qb.x, qb.x + CAM3D.HOLD_QB); ty = state.ball.y; }      /* 1.61 (#542): the halfback pass: it goes with the toss */
@@ -5179,7 +5180,7 @@ function lensClassic(state, camS, dt, o, out) {      /* the CLASSIC-style camera
   const hp = o.hpx > 40 ? o.hpx : 340, wp = hp * a, s0 = wp / 600, hrm = Math.min(18, Math.max(8, Math.ceil(18 / Math.min(s0, hp / 266)))), hr = Math.max(hrm, Math.min(18, Math.floor(hp / s0 - 258))), sc = Math.min(hp / (258 + hr), s0);
   const Vu = hp / sc, sp = Math.max(0, (Vu - (258 + hr)) / 2), dU = sp + hr + 129 - Vu / 2;      /* rows: the band's centre sits dU rows below the screen's middle */
   vw = (wp / sc) / C.PPY;
-  const behind = Math.max(C.BEHIND, Math.min(vw / 2 - 9, Math.max(C.BEHIND, vw - 35))), left = Math.max(-10, Math.min((state.kick ? 123 : 110) - vw, f - 9 - behind)), cx = left + vw / 2;
+  const behind = Math.max(C.BEHIND, Math.min(vw / 2 - 9, Math.max(C.BEHIND, vw - 35))), left = Math.max(-10, Math.min((state.kick ? 123 : 120.6) - vw, f - 9 - behind)), cx = left + vw / 2;
   const flp = !!o.flip;      /* with FLIP the offense goes right to left: the same window, seen from the other sideline */
   if (camS.cx === undefined || o.fresh && camS.cxSt !== state) { if (camS.cx === undefined) camS.cx = cx; camS.cxSt = state; }
   if (L3D_CAMSOFT.PIXEL_SPRING) {      /* L3D 1.55 (#475): the aim glides and a spring follows it, so the window never starts moving at full speed (the throw's jump of 10 yd in the aim was a jolt) */
@@ -5197,19 +5198,39 @@ function lensClassic(state, camS, dt, o, out) {      /* the CLASSIC-style camera
    ppMarks(ctx, state, opt, info, P, W, H) -> the tags as drawn [{ i, id, x, y, r }] (for touch). P: { scr(x, y, z, W, H) -> { x, y, hide }, byId, height(id) (yd to the top of his helmet), drawnAt(pl) -> { x, y } }.
    info: { qb } (the QB, for PUMP). Needs GLYPH_COL (render.js), INPUT_MAP (input.js) and L3D_RET (lens3d.js). */
 const L3D_ROUTES = { ON: true, HELD: 0.85, AIR: 0.35, Q: 1.5 };      /* 1.38: routes after the snap as CLASSIC draws them: the rest of each route while the QB holds it, faded in the air, gone after the catch */
+/* L3D 1.63 (#555 item 4): the receivers' colours are the play card's (the game's FPAL: 1 green, 2 blue, 3 yellow, 4 pink, 5 purple), and they go by the NUMBER on the tag, so the game decides which man is 4 and
+   which is 5 (marks.glyphs). marks.cols / marks.colsField (five colours each) hand in the game's own set (RETRO). X Y B A RB keep the buttons' colours. ppTagCol(opt, i, line): line = the lighter set for lines on the grass. */
+const L3D_TAGS = { COL: ['#4ee08a', '#4ea3ff', '#ffd400', '#ff7ad9', '#c792ff'], FIELD: ['#4ee08a', '#a8d0ff', '#ffd400', '#ffb8f0', '#dcc4ff'] };
+function ppTagCol(opt, i, line) { const g = opt && opt.glyphs && opt.glyphs[i], n = g >= '1' && g <= '5' ? +g - 1 : -1; if (n < 0) return GLYPH_COL[INPUT_MAP.padGlyphs[i]] || '#cccccc'; return ((line ? opt.colsField || opt.cols || L3D_TAGS.FIELD : opt.cols || L3D_TAGS.COL)[n]) || '#cccccc'; }
+function ppInkOn(c) { const n = parseInt(String(c).slice(1), 16); return 0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255) > 140 ? '#111' : '#fff'; }
+/* L3D 1.65 (#566): the throw's target, one drawing for both LOOKs and every camera, as PIXEL draws it: a dotted arc from the QB and a yellow ring where the ball comes down; and while it flies, the white ring at its spot.
+   Drawn here from marks.aim (from, to, rings); it used to be a thin tube in the 3D view only, so SPRITES showed nothing. */
+function ppAim(ctx, state, opt, info, scr) {
+  const u = opt.cssK || 1, ring = function (x, y, r, col, w, dash) { ctx.beginPath(); for (let i = 0; i <= 30; i++) { const a = i / 30 * Math.PI * 2, q = scr(x + Math.cos(a) * r, y + Math.sin(a) * r, 0.03); if (q.hide) return; if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }
+    ctx.setLineDash(dash || []); ctx.lineWidth = (w + 2) * u; ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.stroke(); ctx.lineWidth = w * u; ctx.strokeStyle = col; ctx.stroke(); ctx.setLineDash([]); };
+  const A = opt.aim, b = state.ball; ctx.save();
+  if (A && A.to && state.phase === 'live' && b.state === 'held' && !state.kick) {
+    const f = A.from || info.qb || b, dd = Math.hypot(A.to.x - f.x, A.to.y - f.y), act = (A.rings || []).find(function (g) { return g.active; }) || {}, peak = Math.min(9, 1 + dd * 0.12) * (act.kind === 'bullet' ? 0.35 : 1), n = Math.max(8, Math.min(24, Math.round(dd * 0.9)));
+    for (let i = 1; i < n; i++) { const k = i / n, q = scr(f.x + (A.to.x - f.x) * k, f.y + (A.to.y - f.y) * k, 1.9 * (1 - k) + 4 * peak * k * (1 - k)); if (q.hide) continue; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(q.x - 2.5 * u, q.y - 2.5 * u, 5 * u, 5 * u); ctx.fillStyle = '#fff'; ctx.fillRect(q.x - 1.5 * u, q.y - 1.5 * u, 3 * u, 3 * u); }
+    const R = A.rings && A.rings.length ? A.rings : [{ x: A.to.x, y: A.to.y, r: 1.6, active: true }]; R.forEach(function (g) { ring(g.x, g.y, g.r, g.active ? '#ffd400' : 'rgba(255,255,255,0.6)', g.active ? 2.5 : 1.5); });
+  } else if (b && b.state === 'air' && opt.land && !state.kick && !(state.trick && state.trick.phase === 'pitch')) ring(opt.land.x, opt.land.y, 1.6 * (1 + 0.1 * Math.sin(state.t * 14)), 'rgba(255,255,255,0.9)', 2);
+  ctx.restore();
+}
+/* L3D 1.66 (#569): whose field it is: both end zones wear the home team's color and name (#226). The game says home: true on its team; without it, the offense (your team in the game). */
+function ppHome(off, def) { return def && def.home && !(off && off.home) ? def : off; }
 function ppMarks(ctx, state, opt, info, P, W, H) {
     /* tags over the receivers' heads: bigger than the 2D ones so they read far away */
-  const tagScr = [], byId = P.byId, scr = function (x, y, z) { return P.scr(x, y, z, W, H); };
+  const tagScr = [], byId = P.byId, scr = function (x, y, z) { return P.scr(x, y, z, W, H); }; ppAim(ctx, state, opt, info, scr);
     if (!state.run && !(L3D_RET.ON && state.ret)) state.targets.forEach(function (id, i) {      /* 1.33: not over the offense while a pick is run back */
       const r = byId[id]; if (!r) return; const top = P.height(id) + 0.55, at = P.drawnAt(r);      /* 1.38: over the man as he's drawn (while they walk in, his new spot was ahead of him) */
       const p0 = scr(at.x, at.y, top); if (p0.hide) return;
       /* L3D 1.47 (#444): a tag past an edge (BEHIND before the snap: the wide X and Y) is held just inside the screen, and its pointer turns toward its man */
       const M = 3, p = { x: Math.max(13 + M, Math.min(W - 13 - M, p0.x)), y: Math.max(13 + M, Math.min(H - 19 - M, p0.y)) }, off = Math.hypot(p.x - p0.x, p.y - p0.y) > 1.5;
       tagScr[i] = { i: i, id: id, x: p.x, y: p.y, r: 13, edge: off };
-      const col = GLYPH_COL[INPUT_MAP.padGlyphs[i]] || '#ccc', held = opt.holding && opt.holding.target === i, g = opt.glyphs[i];
+      const col = ppTagCol(opt, i), held = opt.holding && opt.holding.target === i, g = opt.glyphs[i];
       ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, 7); ctx.fill();
       ctx.lineWidth = held ? 3.5 : 2; ctx.strokeStyle = held ? (opt.holding.lob ? '#fff' : '#000') : '#101828'; ctx.stroke();
-      ctx.fillStyle = (INPUT_MAP.padGlyphs[i] === 'Y') ? '#111' : '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g, p.x, p.y + 0.5);
+      ctx.fillStyle = g >= '1' && g <= '5' ? ppInkOn(col) : INPUT_MAP.padGlyphs[i] === 'Y' ? '#111' : '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g, p.x, p.y + 0.5);
       if (!off) { ctx.beginPath(); ctx.moveTo(p.x - 5, p.y + 12); ctx.lineTo(p.x + 5, p.y + 12); ctx.lineTo(p.x, p.y + 18); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); }
       else { const a = Math.atan2(p0.y + 18 - p.y, p0.x - p.x), ca = Math.cos(a), sa = Math.sin(a);      /* the pointer aims at where his tag would be */
         ctx.beginPath(); ctx.moveTo(p.x + ca * 21, p.y + sa * 21); ctx.lineTo(p.x + ca * 12 - sa * 6, p.y + sa * 12 + ca * 6); ctx.lineTo(p.x + ca * 12 + sa * 6, p.y + sa * 12 - ca * 6); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#101828'; ctx.stroke(); }
@@ -5259,7 +5280,8 @@ function ppMarks(ctx, state, opt, info, P, W, H) {
       ctx.moveTo(a1x - ux * hw + uy * hw, a1y - uy * hw - ux * hw); ctx.lineTo(a1x, a1y); ctx.lineTo(a1x - ux * hw - uy * hw, a1y - uy * hw + ux * hw); ctx.stroke(); });
     const fs = Math.max(12, Math.round(r * 0.22)); ctx.font = 'bold ' + fs + 'px sans-serif'; const tw = ctx.measureText('DRAG BACK').width;
     let lx = a1x + ux * (tw / 2 + fs * 0.6), ly = a1y + uy * fs * 1.1;
-    if (lx - tw / 2 < M || lx + tw / 2 > W - M || ly - fs < M || ly + fs > H - M) { lx = cx + (cx + r + fs * 0.6 + tw < W - M ? 1 : -1) * (r + fs * 0.6 + tw / 2); ly = cy; }   /* no room past the arrow: beside the ring */ ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.strokeText('DRAG BACK', lx, ly); ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillText('DRAG BACK', lx, ly);
+    if (lx - tw / 2 < M || lx + tw / 2 > W - M || ly - fs < M || ly + fs > H - M) { if (Math.abs(ux) > 0.7) { lx = Math.max(M + tw / 2, Math.min(W - M - tw / 2, (a0x + a1x) / 2)); ly = Math.max(a0y, a1y) + hw + fs; if (ly + fs > H - M) ly = Math.min(a0y, a1y) - hw - fs; }      /* 1.63 (#555 item 12): right under a sideways arrow (on a small phone the words sat on the defense, across the ring) */
+      else { lx = cx + (cx + r + fs * 0.6 + tw < W - M ? 1 : -1) * (r + fs * 0.6 + tw / 2); ly = cy; } }   /* no room past the arrow: beside the ring */ ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.strokeText('DRAG BACK', lx, ly); ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillText('DRAG BACK', lx, ly);
     ctx.restore();
   }
   return tagScr;
@@ -5281,7 +5303,7 @@ function ppRoutes(state, opt, byId) {
           u = Math.max(0, Math.min(1, ((r.x - ax) * ex + (r.y - ay) * ey) / L2)), dd = Math.hypot(ax + ex * u - r.x, ay + ey * u - r.y); if (dd < bd) { bd = dd; bi = k; } }
         const q = L3D_ROUTES.Q; pts = [[Math.round(r.x / q) * q, Math.round(r.y / q) * q]].concat(pts.slice(bi + 1));
         if (pts.length < 2) return; }
-      const col = GLYPH_COL[INPUT_MAP.padGlyphs[i]] || '#cccccc', key = id + '|' + col + '|' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(';');
+      const col = ppTagCol(opt, i, true), key = id + '|' + col + '|' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(';');
       out.push({ key: key, pts: pts, col: col, alpha: state.phase === 'pre' ? 0.95 : L3D_ROUTES.ON ? (state.ball.state === 'air' ? L3D_ROUTES.AIR : L3D_ROUTES.HELD) : Math.max(0.22, 0.7 - 0.12 * state.t) });
     });
     /* 1.6 (owner: "on a run play, show the planned route for the runner"): the back's path, dashed like a route: from his spot to the mesh (the handoff), through the hole, and 7 yd on.
@@ -5291,7 +5313,7 @@ function ppRoutes(state, opt, byId) {
       if (rp && rb) { const MIDY = FW / 2, ms = rp.mesh || (CFG.RUN && CFG.RUN.MESH) || [-4.2, -1.2], h = rp.hole || [3, -2], x0 = rb.x0 !== undefined ? rb.x0 : rb.x, y0 = rb.y0 !== undefined ? rb.y0 : rb.y;
         const hx = state.los + h[0], hy = MIDY + h[1], mx = state.los + ms[0], my = MIDY + ms[1], dx = hx - mx, dy = hy - my, dl = Math.hypot(dx, dy) || 1;
         const pts = Array.isArray(state.runPath) && state.runPath.length > 1 ? state.runPath.map(function (q) { return [q.x, q.y]; }) : [[x0, y0], [mx, my], [hx, hy], [hx + 7, hy + (dy / dl) * 2]];      /* lab v0.76: the engine's own path (state.runPath); before that, the same from the play's numbers */
-        const ti = state.targets.indexOf(rb.id), col = ti >= 0 ? (GLYPH_COL[INPUT_MAP.padGlyphs[ti]] || '#ffffff') : '#ffffff', key = 'run|' + col + '|' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(';');
+        const ti = state.targets.indexOf(rb.id), col = ti >= 0 ? ppTagCol(opt, ti, true) : '#ffffff', key = 'run|' + col + '|' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(';');
         out.push({ key: key, pts: pts, col: col, alpha: state.phase === 'pre' ? 0.95 : state.ball.state === 'carried' && state.ball.carrier === rb.id ? 0.18 : 0.55, run: true }); } }      /* bright before the snap, dimmer once live, faint once he has the ball (as the 2D lab) */
   return out;
 }
@@ -5507,7 +5529,7 @@ const V3D = (function () {
     const SX = 34, SY = 38, c = document.createElement('canvas'); c.width = Math.round(FL * SX); c.height = Math.round(FW * SY);
     const g = c.getContext('2d'); g.setTransform(SX, 0, 0, SY, 0, 0);
     for (let x = 0; x < FL; x += 5) { g.fillStyle = (x < 10 || x >= 110) ? '#2f7f3a' : (x / 5) % 2 ? '#3f9b3b' : '#47a843'; g.fillRect(x, 0, 5, FW); }
-    g.fillStyle = off.lk.c; g.fillRect(0, 0, 10, FW); g.fillStyle = def.lk.c; g.fillRect(110, 0, 10, FW);
+    const hm = ppHome(off, def); g.fillStyle = hm.lk.c; g.fillRect(0, 0, 10, FW); g.fillRect(110, 0, 10, FW);      /* L3D 1.66 (#569): both end zones are the home team's (the owner's rule, #226) */
     /* grass noise: a small random tile laid over everything */
     const n = document.createElement('canvas'); n.width = n.height = 128; const ng = n.getContext('2d'), id = ng.createImageData(128, 128);
     for (let i = 0; i < id.data.length; i += 4) { const v = Math.random(); id.data[i] = id.data[i + 1] = id.data[i + 2] = v < 0.5 ? 0 : 255; id.data[i + 3] = Math.floor(Math.abs(v - 0.5) * 60); }
@@ -5533,7 +5555,7 @@ const V3D = (function () {
     const ez = function (x0, rot, team) { g.save(); g.setTransform(SX, 0, 0, SY, 0, 0); g.translate(x0 + 5, FW / 2); g.rotate(rot); g.scale(1 / 40, 1 / 40); g.font = '900 240px Arial Black, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       const nm = team.nm.split(' ').slice(-1)[0], w = g.measureText(nm).width, k = Math.min(1, (FW - 8) * 40 / w); g.scale(k, 1);
       g.lineWidth = 14; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeText(nm, 0, 0); g.fillStyle = team.lk.d === team.lk.c ? '#ffffff' : team.lk.d; g.fillText(nm, 0, 0); g.restore(); };
-    ez(110, Math.PI / 2, def); ez(0, -Math.PI / 2, off);
+    ez(110, Math.PI / 2, hm); ez(0, -Math.PI / 2, hm);
     const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = R.capabilities.getMaxAnisotropy(); tx.generateMipmaps = true; tx.minFilter = T.LinearMipmapLinearFilter;
     if (fieldMat.map) fieldMat.map.dispose(); fieldMat.map = tx; fieldMat.needsUpdate = true;
   }
@@ -5616,7 +5638,6 @@ const V3D = (function () {
     M.landing = new T.Mesh(new T.RingGeometry(0.9, 1, 48), flatMat(0xffffff, 0.95)); M.landing.renderOrder = 3; scene.add(M.landing);
     M.runRing = new T.Mesh(new T.RingGeometry(1.0, 1.2, 40), flatMat(0xffd400, 0.95)); M.runRing.renderOrder = 3; scene.add(M.runRing);
     M.ballRing = new T.Mesh(new T.RingGeometry(0.62, 0.78, 40), flatMat(0xffd400, 0.95)); M.ballRing.renderOrder = 3; M.ballRing.visible = false; scene.add(M.ballRing); M.hotRing = new T.Mesh(new T.RingGeometry(0.86, 1.12, 48), flatMat(0xff6a1a, 0.85)); M.hotRing.renderOrder = 3; M.hotRing.visible = false; scene.add(M.hotRing);      /* L3D 1.56 (#482): the hot streak, a fire-orange ring round the QB */      /* 1.9 (owner: "need some indicator of who has the ball. maybe a circle"): under whoever has the ball, and on the man who had it after the whistle */
-    M.aimRings = [];
     M.routes = {};           /* key -> mesh */
     /* eye cone: a flat sector with a fading texture */
     const cc = document.createElement('canvas'); cc.width = 128; cc.height = 4; const g = cc.getContext('2d'), gr = g.createLinearGradient(0, 0, 128, 0);
@@ -5629,7 +5650,6 @@ const V3D = (function () {
     geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
     const cm = flatMat(0xfff3a0, 1); cm.map = ct; cm.side = T.DoubleSide;
     M.cone = new T.Mesh(geo, cm); M.cone.renderOrder = 1; scene.add(M.cone);
-    M.aimLine = null;
     /* the ball and its ground blob */
     const bg = new T.SphereGeometry(0.095, 16, 10); bg.scale(1.62, 1, 1);      /* 1.6: real size, 11 in long and 6.7 in thick (it was 20 in long, almost twice too big) */
     M.ball = new T.Group(); const bm = new T.Mesh(bg, new T.MeshLambertMaterial({ color: 0x7a3d14 })); bm.castShadow = true; M.ball.add(bm);
@@ -7429,7 +7449,7 @@ const V3D = (function () {
     M.rings.forEach(function (m) { m.visible = false; });
     if (!state.run && state.phase !== 'dead') state.targets.forEach(function (id, i) {
       const r = byId[id]; if (!r) return; const held = opt.holding && opt.holding.target === i;
-      const m = ringMesh(M.rings, i, GLYPH_COL[INPUT_MAP.padGlyphs[i]] || '#cccccc', 0.9); m.position.copy(V(r.x, r.y, 0.035)); m.scale.setScalar(held ? 1.25 : 1.05);
+      const m = ringMesh(M.rings, i, ppTagCol(opt, i, true), 0.9); m.position.copy(V(r.x, r.y, 0.035)); m.scale.setScalar(held ? 1.25 : 1.05);
     });
     const rb = state.run ? state.players.find(function (q) { return q.pos === 'RB' && q.side === 'off'; }) : null;
     M.runRing.visible = !!rb && state.phase !== 'dead'; if (rb) M.runRing.position.copy(V(rb.x, rb.y, 0.035));
@@ -7445,15 +7465,6 @@ const V3D = (function () {
     /* landing ring while the ball is in the air */
     const air = opt.ring && state.ball.state === 'air';
     M.landing.visible = !!air; if (air) { const pulse = 1 + 0.1 * Math.sin(state.t * 14); M.landing.position.copy(V(opt.ring.x, opt.ring.y, 0.04)); M.landing.scale.setScalar(opt.ring.r * pulse); }
-    /* aim: the arc from the QB to the aim point and the target ring(s) */
-    M.aimRings.forEach(function (m) { m.visible = false; });
-    if (M.aimLine) { scene.remove(M.aimLine); M.aimLine.geometry.dispose(); M.aimLine = null; }
-    if (opt.aim && state.phase === 'live' && state.ball.state === 'held') {
-      const A = opt.aim, dd = Math.hypot(A.to.x - A.from.x, A.to.y - A.from.y), peak = Math.min(9, 1 + dd * 0.12), pts = [];
-      for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push(V(A.from.x + (A.to.x - A.from.x) * u, A.from.y + (A.to.y - A.from.y) * u, 1.9 * (1 - u) + 4 * peak * u * (1 - u))); }
-      M.aimLine = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, 0.05, 5, false), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false })); scene.add(M.aimLine);
-      A.rings.forEach(function (g, i) { const m = ringMesh(M.aimRings, i, g.active ? '#ffd400' : '#ffffff', g.active ? 0.95 : 0.5); m.position.copy(V(g.x, g.y, 0.045)); m.scale.setScalar(g.r); });
-    }
     /* eye cone from the QB toward his read */
     const qbB = qb && bodies[qb.id], ql = qbB && qbB.userData.qbLook;
     M.cone.visible = !!(set.cone && qb && ql && ql.x !== null && state.phase !== 'dead' && state.ball.state === 'held' && !state.run);
@@ -7546,6 +7557,7 @@ const V3D = (function () {
         ctx.font = 'bold 12px monospace'; ctx.fillStyle = lab.note && lab.note.bad ? '#ffb4a0' : '#cfe0ff'; if (line) rows.forEach(function (q, i) { ctx.fillText(q, W / 2, y0 + 38 + i * 16); }); ctx.restore(); } } }
     if (ev.pop && !PACK) { const a2 = (realNow() - ev.pop.t0) / 1000; if (a2 > L3D_POP.T) ev.pop = null; else { const al = Math.min(1, a2 / 0.08) * Math.min(1, (L3D_POP.T - a2) / 0.35), sc = 1 + 0.12 * Math.max(0, 1 - a2 / 0.15);
       ctx.save(); ctx.globalAlpha = al; ctx.font = 'bold ' + Math.round(H * 0.075 * sc) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = Math.max(4, H * 0.012); ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(ev.pop.txt, W / 2, H * 0.36); ctx.fillStyle = ev.pop.col; ctx.fillText(ev.pop.txt, W / 2, H * 0.36); ctx.restore(); } }
+    { const LT = evLab() && evLab().lastThrow; opt.land = LT && ev.batT === null ? LT : null; }
     tagScr = ppMarks(ctx, state, opt, info, MK, W, H);      /* 1.42 (#393): the tags, eye, PUMP and aim mark are drawn by marks3d.js, shared with the sprite view; tagScr feeds touch (V3D.tagsScr, tagAt) */
     /* the 3D settings line */
     if (PHONE || PACK) return;      /* 1.16: no key-help line on the phone; 1.34: nor in the play pack */
@@ -7895,7 +7907,7 @@ const V3D = (function () {
         src.enginePost = !!(btw && btwMap) || typeof PP.coast === 'function';      /* with coast the engine glides them (the view calls it, or the host keeps stepping) */
         if (btw && btwMap) applyBetween();      /* the engine moves them (#396) */
         else if (opts.coast !== false && typeof PP.coast === 'function' && src.sim.state.phase === 'dead' && !src.sim.state.__film && cdt > 0) try { PP.coast(src.sim.state, cdt); } catch (e) {}      /* 1.40 (#395, pack 15): after the whistle the men slow down instead of stopping dead; the game stops stepping at done(), so the view coasts the state it draws until the next show(). opts.coast false for a host that keeps stepping (the lab) */
-        const st = src.sim.state, o = { why: false, qbEyes: false, eyes: marks.eyes !== undefined ? marks.eyes : null, showRoutes: marks.showRoutes !== false, glyphs: marks.glyphs || TAGS,
+        const st = src.sim.state, o = { why: false, qbEyes: false, eyes: marks.eyes !== undefined ? marks.eyes : null, showRoutes: marks.showRoutes !== false, glyphs: marks.glyphs || TAGS, cols: marks.cols || null, colsField: marks.colsField || null,
           holding: marks.holding || null, aim: marks.aim || null, ring: marks.ring || null, pullFrom: marks.pullFrom || null, kick: marks.kick || null, cssK: overlay && overlay.clientWidth ? overlay.width / overlay.clientWidth : 1, uniOff: uni.off, uniDef: uni.def, fdX: marks.fdX !== undefined ? marks.fdX : null };
         V3D.draw(octx, null, st, o);
       },
