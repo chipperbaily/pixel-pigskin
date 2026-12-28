@@ -13,11 +13,11 @@ const ROOT='/home/claude/pp',URL='http://localhost:8196/index.html',SP=8197;
  const mk=async(nolink)=>{const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1});await installFake(c,SP);
   await c.addInitScript(nl=>{window.__ppIce=[];if(nl)window.__ppNoLink=true;try{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1')}catch(e){}},!!nolink);
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForFunction(()=>window.__pp);return{c,p,errs}};
- const exTab=p=>p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;if(pp.QPT)pp.QPT.open('fr');pp.renderHome()});
+ const exTab=p=>p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;pp.FRP.code('')});
  const pair=async(nolink,same)=>{const A=await mk(nolink),B=await mk(nolink);await exTab(A.p);await A.p.click('[data-ol=create]');await A.p.waitForFunction(()=>window.__pp.OL.on&&window.__pp.OL.code,null,{timeout:10000});
   const code=await A.p.evaluate(()=>window.__pp.OL.code);
   if(same){const d=S.docs.get('rooms/'+code);d.data.teams.h.c={c:'#2e8b3a',d:'#1a5022'};d.data.teams.h.u=null}
-  await exTab(B.p);await B.p.fill('#olin',code);await B.p.click('[data-ol=join]');await B.p.waitForSelector('[data-ol=joingo]',{timeout:8000});
+  await exTab(B.p);await B.p.evaluate(c=>window.__pp.FRP.code(c),code);await B.p.click('[data-ol=join]');await B.p.waitForSelector('[data-ol=joingo]',{timeout:8000});
   if(same)await B.p.evaluate(()=>{const pp=window.__pp;const o=pp.OL.pv;});
   await B.p.click('[data-ol=joingo]');await B.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:10000});
   if(same){const d=S.docs.get('rooms/'+code);d.data.teams.g.c={c:'#2f8d3c',d:'#1b5124'};d.data.teams.g.u=null;d.v++;}

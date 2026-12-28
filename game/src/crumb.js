@@ -23,5 +23,5 @@ function crumbLines(){const L=[];
  L.push('LAST EVENTS (OLDEST FIRST, [MODE CLOCK DOWN SPOT SCORE]): '+(CRUMB.l.length?'':'NONE'));CRUMB.l.forEach(s=>L.push(' '+crumbClean(s)));
  if(CRUMB.err){L.push('EVENTS BEFORE THE LAST ERROR ('+(crumbClean(CRUMB.errMsg)||'?')+'): '+(CRUMB.err.length?'':'NONE'));CRUMB.err.forEach(s=>L.push(' '+crumbClean(s)))}
  return L}
-function crumbSettings(){const o=[];for(const id of['style','speed','kicks','autoup','timeouts','coach','calltab','defcall','pres','sound','upright','rot','theme']){try{const v=setGet(id);if(v!==undefined)o.push(id+'='+(typeof v==='object'?JSON.stringify(v):v))}catch(e){}}return o.join(', ')||'(NONE)'}
+function crumbSettings(){const o=[];for(const id of['style','speed','kicks','autoup','timeouts','coach','defcall','pres','sound','upright','rot','theme']){try{const v=setGet(id);if(v!==undefined)o.push(id+'='+(typeof v==='object'?JSON.stringify(v):v))}catch(e){}}return o.join(', ')||'(NONE)'}
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{quiet,qt:()=>QT,quietReport,buildReport,CRUMB,crumbLines,crumbSettings})}catch(e){}});

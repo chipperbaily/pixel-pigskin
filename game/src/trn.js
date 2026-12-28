@@ -29,7 +29,7 @@ const trnDefName=id=>{if(id==='RND')return'RANDOM';const d=DEFD.find(x=>x.id===i
 const trnCard=d=>{try{return d?(d.card||(typeof dfBasicId==='function'?dfBasicId(d.id):d.id)):null}catch(e){return d&&d.id}};
 
 /* ----- the setup layer ----- */
-function trnOpen(from){if(OL.on)return;TRN.from=from||TRN.from||'ex';trnClose();
+function trnOpen(from){if(OL.on)return;TRN.from=from||TRN.from||'hp';trnClose();
  const book=trnBook(),defs=trnDefList();if(TRN.def!=='RND'&&!defs.some(d=>d.id===TRN.def))TRN.def=defs[0]?defs[0].id:'c3';
  if(TRN.play!=='SUG'&&!book.some(p=>p.name===TRN.play))TRN.play='SUG';
  const el=document.createElement('div');el.id='trno';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','trnh');
@@ -68,7 +68,7 @@ function trnFormRow(cur){if(!cur)return'';const L=trnVers(cur.name);if(L.length<
 function trnDefPic(){if(TRN.def==='RND')return'';try{const d=DEFD.find(x=>x.id===TRN.def);return d?`<i class="dcpic trndp" aria-hidden="true">${dcSvg(d)}</i>`:''}catch(e){return''}}
 function trnClose(){try{const e=document.getElementById('trno');if(e)e.remove()}catch(e){quiet('trn:trnClose',e)}}
 function trnClick(b){const a=b.dataset.trn,v=b.dataset.v;
- if(a==='open'){trnOpen(b.dataset.from||'ex');return}
+ if(a==='open'){trnOpen(b.dataset.from||'hp');return}
  if(a==='back'){if(TRN.over&&TRN.snap){Object.assign(TRN,TRN.snap);trnSave()}TRN.over=false;TRN.snap=null;TRN.view=null;trnClose();return}   /* v5.46: BACK over the game changes nothing */
  if(a==='dpick'){TRN.view='def';trnOpen(TRN.from);return}
  if(a==='defx'){TRN.view=null;trnOpen(TRN.from);return}
@@ -92,7 +92,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 function trnVaryOff(on){   /* VARY OFF: no disguise (LOOKFORCE in trnArm), no BASIC versions, no cheats, no blitz tells; everything back on leaving */
  if(on&&!TRN.keep){TRN.keep={dv:Object.assign({},DEF_VAR),ck:CHEAT_K,tl:typeof TELL_ON!=='undefined'?TELL_ON:null};for(const k of Object.keys(DEF_VAR))delete DEF_VAR[k];CHEAT_K=0;try{TELL_ON=false}catch(e){quiet('trn:trnVaryOff',e)}}
  else if(!on&&TRN.keep){Object.assign(DEF_VAR,TRN.keep.dv);CHEAT_K=TRN.keep.ck;try{if(TRN.keep.tl!==null)TELL_ON=TRN.keep.tl}catch(e){quiet('trn:trnVaryOff',e)}TRN.keep=null}}
-/* v5.91 (#439 stage C1): YOUR PLAY runs on the ENGINE setting: on STADIUM the pack loads first, as in QUICK PLAY. FLIP SIDES (the pack has no person on defense yet) and the quiz stay on PIXEL */
+/* v5.91 (#439 stage C1): YOUR PLAY runs on the ENGINE setting: on STADIUM the pack loads first, as in SCRIMMAGE. FLIP SIDES (the pack has no person on defense yet) and the quiz stay on PIXEL */
 function trnGo(px){if(OL.on)return;if(TRN.flip||px)trnRun(null);else n3Start(()=>trnRun(n3Eng()))}
 function trnRun(eng){if(OL.on)return;
  trnSave();TRN.prevS=S;TRN.n=0;TRN.last=null;
@@ -155,7 +155,7 @@ function trnLeave(again){trnBarOff();TRN.on=false;const back=TRN.prevS;DEFFORCE=
  try{ctrl.down=false;fx=[]}catch(e){quiet('trn:trnLeave',e)}G=null;EXH=null;S=back;TRN.prevS=null;try{resetSprites()}catch(e){quiet('trn:trnLeave',e)}trnTop();
  try{const k=document.getElementById('trnk');if(k)k.remove()}catch(x){quiet('trn:trnLeave',x)}TRN.over=false;TRN.snap=null;
  if(TRN.from==='bk'){trnToBook();return}   /* v5.46 (#343) */
- if(TRN.from==='hp'){openHelp()}else{HOME.tab='ex';HOME.del=null;renderHome();show(UI.hm||!S?'menu':'xex')}
+ openHelp();   /* v6.05: TRAINING is opened from HOW TO PLAY */
  if(again)trnOpen(TRN.from)}
 /* the game was left another way (MENU > QUIT and the like): the forced defense and VARY OFF go, and the real league comes back */
 function trnCleanup(){if(!TRN.on||(G&&G.trn))return;TRN.on=false;DEFFORCE=null;LOOKFORCE=null;trnVaryOff(false);trnBarOff();
@@ -163,9 +163,9 @@ function trnCleanup(){if(!TRN.on||(G&&G.trn))return;TRN.on=false;DEFFORCE=null;L
 
 /* ---------- v5.46 (#343) RUN THIS PLAY: the PLAYBOOK's way in, the field's three buttons, CHANGE over the game, the way back ---------- */
 /* the yellow RUN THIS PLAY on a play's (or a BASIC concept's) full info screen, from the PLAYBOOK only (pdw.js trnRunOk) */
-const trnRunOk=()=>{try{return !!(PDW.full&&UI.scr==='book'&&!G&&!(typeof OL!=='undefined'&&OL.on))}catch(e){return false}};
+const trnRunOk=()=>{try{return !!(UI.scr==='book'&&!G&&!(typeof OL!=='undefined'&&OL.on))}catch(e){return false}};
 function trnFromBook(o){if(!trnRunOk())return;const name=o&&o.name;
- if(!name||!trnBook().some(p=>p.name===name)){PDW.msg='This play is not in your playbook, so it cannot be run.';try{if(PDW.k)pdwDrawConcept();else pdwDrawPlay()}catch(e){quiet('trn:trnFromBook',e)}return}
+ if(!name||!trnBook().some(p=>p.name===name)){PDW.msg='This play is not in your playbook, so it cannot be run.';try{pdwDraw()}catch(e){quiet('trn:trnFromBook',e)}return}
  let y=0;try{const s=document.querySelector('#book .bkscroll');y=s?s.scrollTop:0}catch(e){quiet('trn:trnFromBook',e)}
  TRN.bk={name,k:o.k||'',y};TRN.from='bk';TRN.play=name;TRN.flip=false;TRN.view=null;TRN.over=false;TRN.snap=null;
  {const L=trnDefList();if(TRN.def!=='RND'&&!L.some(d=>d.id===TRN.def))TRN.def='c3'}   /* the last defense, VARY and spot are kept */
@@ -194,11 +194,8 @@ function trnRestart(){trnBarOff();const back=TRN.prevS;DEFFORCE=null;LOOKFORCE=n
  G=null;EXH=null;S=back;TRN.prevS=null;try{resetSprites()}catch(e){quiet('trn:trnRestart',e)}trnGo()}
 /* the way back: the same play's info screen in the PLAYBOOK (the list under it at the same scroll spot), the real league untouched */
 function trnToBook(){const b=TRN.bk||{};try{openBook()}catch(e){try{renderHub()}catch(x){quiet('trn:trnToBook',x)}return}
- try{const s=document.querySelector('#book .bkscroll');if(s&&b.y)s.scrollTop=b.y}catch(e){quiet('trn:trnToBook',e)}
- try{PDW.full=true;if(b.k)pdwConcept(b.k);else{const i=S.plays.findIndex(p=>p.name===b.name);if(i>=0)pdwPlay(i);else PDW.full=false}}catch(e){quiet('trn:trnToBook',e)}}
+ try{if(b.k)pdwConcept(b.k);else{const i=S.plays.findIndex(p=>p.name===b.name);if(i>=0)pdwPlay(i)}}catch(e){quiet('trn:trnToBook',e)}}
 /* MENU > EXIT TRAINING ROOM goes the same way as BACK TO PLAYBOOK when the training was started from the PLAYBOOK */
 {const l0=xpLeave;xpLeave=function(){if(G&&G.trn&&TRN.from==='bk'){try{xpClose()}catch(e){quiet('trn:xpLeave',e)}trnLeave(false);return}return l0.apply(this,arguments)}}
 /* a play picked on CALL A PLAY sticks for the next snaps (AGAIN re-arms TRN.play); RANDOM keeps the old way; CHECK swaps stay one snap */
-try{document.getElementById('pcs').addEventListener('click',e=>{try{if(!G||!G.trn||G.dfo||!TRN.on)return;const b=e.target.closest&&e.target.closest('button');if(!b)return;
- let i=null;if(b.dataset.p!=null)i=+b.dataset.p;else if(b.dataset.a==='callit')i=PC.sel;
- if(i!=null&&S.plays[i]){TRN.play=S.plays[i].name;TRN.miss=false;trnSave();setTimeout(()=>{try{trnTop()}catch(x){quiet('trn:on click',x)}},0)}}catch(x){quiet('trn:on click',x)}},true)}catch(e){quiet('trn:start',e)}
+{const c0=pcCall;pcCall=function(i){const r=c0.apply(this,arguments);try{if(G&&G.trn&&!G.dfo&&TRN.on&&i>=0&&S.plays[i]){TRN.play=S.plays[i].name;TRN.miss=false;trnSave();setTimeout(()=>{try{trnTop()}catch(x){quiet('trn:pcCall',x)}},0)}}catch(x){quiet('trn:pcCall',x)}return r}}

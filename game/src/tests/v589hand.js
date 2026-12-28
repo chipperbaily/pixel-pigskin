@@ -1,5 +1,5 @@
 /* v5.89 (#536) TEXT SIZE and BUTTONS (SETTINGS > DEVICE), by touch: both rows are there (not on CASUAL's short page); LARGE makes the words about 15% bigger at once and stays after a reload, NORMAL puts
-   every size back; BUTTONS LEFT: PLAY CALL, CHECK (and SNAP in STADIUM) sit in the lower left, the ball is on the buttons' side, no button covers a man, in both engines; RIGHT = as before.
+   every size back; BUTTONS LEFT: PLAY CALL, CHECK (and SNAP in GRIDIRON) sit in the lower left, the ball is on the buttons' side, no button covers a man, in both engines; RIGHT = as before.
    Usage: node v589hand.js [page dir with play3d beside or above]; pictures /tmp/v589h-*.png */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..'));let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};

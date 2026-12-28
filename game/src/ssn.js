@@ -113,13 +113,8 @@ function tdClear(){try{if(TD.el)TD.el.remove()}catch(e){quiet('ssn:tdClear',e)}T
     (document.getElementById('app')||document.body).appendChild(e);TD.el=e;TD.bn=G.bn;G.bn.tdc=1}catch(x){quiet('ssn:showBanner',x)}}
   TD.s=null;return r}}
 (function tdLoop(){try{if(TD.el&&(!G||G.bn!==TD.bn||G.mode!=='banner'))tdClear()}catch(e){quiet('ssn:tdLoop',e)}requestAnimationFrame(tdLoop)})();
-/* the box score: the other team's column shows the sim's numbers; the rows the sim doesn't track stay empty */
-{const x0=boxHTML;boxHTML=function(fin){let h=x0.apply(this,arguments);try{if(!G||G.online)return h;
-  h=h.replace(/(<h4>TEAM STATS<\/h4><table>[\s\S]*?<\/table>)/,m=>m.replace(/<td>-<\/td><\/tr>/g,'<td></td></tr>').replace(/(<tr><td>DRIVES \/ PLAYS<\/td>)<td>-<\/td>/,'$1<td></td>'));
-  h=h.replace("THE OPPONENT'S DRIVES ARE SIMULATED, SO ONLY ITS SCORING, YARDS AND TURNOVERS ARE TRACKED.","THEIR DRIVES ARE SIMULATED: THEIR COLUMN SHOWS YARDS, SCORES, TURNOVERS, DRIVES AND PLAYS.")}catch(e){quiet('ssn:boxHTML',e)}return h}}
-
 {const h0=tnHalfLine;tnHalfLine=function(){try{if(!styShows('halfTips'))return null}catch(e){quiet('ssn:tnHalfLine',e)}return h0.apply(this,arguments)}}   /* v4.76 (#170): CASUAL halftime has no reading-you tip */
-queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{showKickoffChoice:()=>showKickoffChoice(),showPatChoice:()=>showPatChoice(),gpItems:()=>gpItems(),showBanner:(...a)=>showBanner(...a),boxHTML:f=>boxHTML(f),windTxt:()=>windTxt(),dcSit:()=>dcSit(),styMix,tdClear,lgPoLine:(L,c)=>lgPoLine(L,c),ssWeek1Opp,renderHub:()=>renderHub(),showSeasonEnd:()=>showSeasonEnd(),ssClinch,ssStake,ssStand,ssPoFinish,ssCard,ssLevel,tdLines,tdWant,TD,windWords,windMph,kkAutoNow,ssFreshWeek1})}catch(e){quiet('ssn:start',e)}});
+queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{showKickoffChoice:()=>showKickoffChoice(),showPatChoice:()=>showPatChoice(),gpItems:()=>gpItems(),showBanner:(...a)=>showBanner(...a),windTxt:()=>windTxt(),styMix,tdClear,lgPoLine:(L,c)=>lgPoLine(L,c),ssWeek1Opp,renderHub:()=>renderHub(),showSeasonEnd:()=>showSeasonEnd(),ssClinch,ssStake,ssStand,ssPoFinish,ssCard,ssLevel,tdLines,tdWant,TD,windWords,windMph,kkAutoNow,ssFreshWeek1})}catch(e){quiet('ssn:start',e)}});
 /* v4.82 (#187 item 1): CASUAL halftime has no tip (the cn.js "TRY:" line still showed; #170 item 7) */
 {const t0=cnTryLine;cnTryLine=function(){try{if(!styShows('halfTips'))return null}catch(e){quiet('ssn:cnTryLine',e)}return t0.apply(this,arguments)}}
 {const h0=showHalfShow;showHalfShow=function(d){try{if(!styShows('halfTips')&&d){d=Object.assign({},d,{tryl:null});if(d.tnl)d.tnl=String(d.tnl).replace(/\s*TRY:[^.]*\./g,'').trim()||null}}catch(e){quiet('ssn:showHalfShow',e)}return h0.call(this,d)};try{engOn("HALF",showHalfShow)}catch(e){quiet('ssn:start',e)}}   /* engOn keeps the function it was given, so the wrapper registers itself; the 2nd-half plan's TRY: too (htPlan) */

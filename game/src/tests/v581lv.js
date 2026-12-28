@@ -1,9 +1,9 @@
-/* v5.81 (#492, Gameplay) THE LEVEL A STADIUM PLAY IS PLAYED AT, IN A LEAGUE. Node only, about 1 min.
+/* v5.81 (#492, Gameplay) THE LEVEL A GRIDIRON PLAY IS PLAYED AT, IN A LEAGUE. Node only, about 1 min.
    node v581lv.js <built engine.js> <pack engine.js>
    engine.js has tu.js's ezDrop as a stand-in (always 0), so the test puts tu.js's own rule back (one level lower, two at 5 and below, when G.ez).
    1 an exhibition (PLAY NOW / QUICK PLAY) sends S.diff exactly as before, at levels 1, 5 and 10;
    2 the first league game (G.ez, as tu.js fgStart sets it) sends PIXEL's own lower level: 5 -> 3, 8 -> 7, 1 -> 1; the next league game the saved level;
-   3 HELP FOR A WEAK TEAM: on STADIUM their drives still go through upShift (simOpp / lg-drive's tilt), and a weak team (relief) gives up fewer points than a strong one. */
+   3 HELP FOR A WEAK TEAM: on GRIDIRON their drives still go through upShift (simOpp / lg-drive's tilt), and a weak team (relief) gives up fewer points than a strong one. */
 const fs=require('fs'),path=require('path');const[,,PHONE,PACK]=process.argv;const P0=require(path.resolve(PACK));
 let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
 const mem={};globalThis.localStorage={getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]},key:i=>Object.keys(mem)[i]||null,get length(){return Object.keys(mem).length},clear(){}};
@@ -25,8 +25,8 @@ for(const lv of[1,5,10]){const B=boot(11+lv);B.E.newGame({eng:'new'});B.L.setG((
 for(const[lv,want]of[[5,3],[8,7],[1,1]]){const B=boot(101+lv);B.L.nf();B.L.setG((G,S)=>{S.diff=lv});B.L.start('new',true);play(B,2500);
  ok(B.kp.lv.length>0&&B.kp.lv.every(x=>x===want),'2 the first league game at level '+lv+' sends level '+uniq(B.kp.lv)+' (PIXEL plays it at '+want+')');
  play(B);B.kp.lv.length=0;B.L.start('new',false);play(B,2500);ok(B.kp.lv.length>0&&B.kp.lv.every(x=>x===lv),'2 the next league game at level '+lv+' sends the saved level ('+uniq(B.kp.lv)+')')}
-/* 3 help for a weak team: their drives on STADIUM */
+/* 3 help for a weak team: their drives on GRIDIRON */
 {const pts={};for(const tp of[100,-100]){let op=0,us=0,n=0;for(let i=0;i<6;i++){const B=boot(5001+i*7919,tp);B.L.nf();B.L.start('new',false);const r=play(B);if(r==='over'){op+=B.E.G().op;n++}us+=B.g.__us|0}pts[tp]={op:op/Math.max(1,n),us,n}}
- ok(pts[100].us>0&&pts[-100].us>0,'3 on STADIUM their drives go through upShift ('+pts[100].us+' and '+pts[-100].us+' calls)');
+ ok(pts[100].us>0&&pts[-100].us>0,'3 on GRIDIRON their drives go through upShift ('+pts[100].us+' and '+pts[-100].us+' calls)');
  ok(pts[-100].op<pts[100].op,'3 a weak team (relief, -3 levels) gives up fewer points than a strong one (+4.5): '+pts[-100].op.toFixed(1)+' against '+pts[100].op.toFixed(1)+' a game ('+pts[-100].n+' and '+pts[100].n+' games)')}
 console.log(bad?bad+' FAILED':'ALL OK');process.exit(bad?1:0);

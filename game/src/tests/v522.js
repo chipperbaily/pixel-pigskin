@@ -12,7 +12,7 @@ const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/h
    o.name=pp.rtGet().n;o.ribbon=/letter-spacing="1"/.test(q('#rk .rkhero').innerHTML);
    const bar=[...document.querySelectorAll('#rk .rktop .rktb')].map(e=>Math.round(e.getBoundingClientRect().height));o.bar=bar;
    o.hero=Math.round(q('#rk .rkhero .rkbdg').getBoundingClientRect().width);
-   pp.rtOpenEd();await Wt(60);const i=q('#rtnm');i.value="HALL OF FAME KIN";o.nameFits=i.scrollWidth<=i.clientWidth+1;return o});
+   pp.rtOpenEd();await Wt(60);q('#rt [data-mt="p:colors"]').click();q('#rt [data-mt="name"]').click();const i=q('#rtnm');i.value="HALL OF FAME KIN";o.nameFits=i.scrollWidth<=i.clientWidth+1;return o});
   ok(/Lose by 1 0/.test(r.stk)&&/Lose by 20\+ 0/.test(r.stk),W+' #277 1: at 100 a loss costs 0 '+r.stk);
   ok(/FORFEIT/.test(r.row)&&/placed 100/.test(r.row)&&/rkneu/.test(r.rowCls),W+' #277 2: a forfeited placement reads FORFEIT · placed 100 (neutral) '+r.row);
   ok(r.name==="TREAVOR'S BISON",W+' #277 3: the default name fits 16 with a whole word: '+r.name);

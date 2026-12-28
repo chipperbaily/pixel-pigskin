@@ -1,5 +1,5 @@
 /* v5.84 (#542 item 3, Gameplay) THE HALFBACK PASS'S STATS. Node only, about 1 min. node v584hb.js <built engine.js> <pack engine.js (42+)>
-   The setup's opts are put on as pk.js sends them (style arcade, fun, funTrick). A STADIUM game calls the HALFBACK PASS every 3rd snap:
+   The setup's opts are put on as pk.js sends them (style arcade, fun, funTrick). A GRIDIRON game calls the HALFBACK PASS every 3rd snap:
    1 penTricks() lists it and the pack plays it (result passer 'RB');
    2 every pass the back threw is in G.st.hb (att = his plays that were not sacks; comp, yards, TD, INT = what the team's line gained on those plays), keyed as the back in G.pl;
    3 the team's line is unchanged in kind (G.st still holds every pass) and the QB's line, penQbLine() = G.st minus G.st.hb, is never below zero;

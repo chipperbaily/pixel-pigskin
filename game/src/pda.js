@@ -8,8 +8,8 @@
      replay, fmt 'pp-replay'; the rating is R.rate inside z).
      A send that fails is kept in a queue of at most 2 (pixelPigskin.pdq, the oldest dropped) and retried when the hub opens and the phone is online; a sent one is deleted.
      The first time a game is collected on this phone the final screen says what is sent, once (pixelPigskin.pdnote).
-   PART 2 THE AFTER-GAME RATING: every finished hand-played game (league, quick, defense only) asks HOW DID THAT GAME FEEL? TOO EASY / ABOUT RIGHT / TOO HARD, SKIP,
-     DON'T SHOW AGAIN (pixelPigskin.rateask = '0': a RATE THIS GAME chip instead; SETTINGS > GAME: ASK ME TO RATE GAMES brings it back). rate: 1 easy, 2 right, 3 hard, 0 not rated.
+   PART 2 THE AFTER-GAME RATING: every finished hand-played game (league, quick, defense only) asks How was it? TOO EASY / JUST RIGHT / TOO HARD in one row
+     (pixelPigskin.rateask = '0', SETTINGS > ACCOUNT > Rate my games: not asked). rate: 1 easy, 2 right, 3 hard, 0 not rated.
    PART 3 PLAY-CALL STATS (pixelPigskin.pcs, small totals since the last report sent): my calls, the defenses I faced, the suggested-play rate, the ratings. In the SEND REPORT text; reset after a report is sent. ----- */
 const PDA_K={on:'pixelPigskin.pdshare',cfg:'pixelPigskin.pdcfg',n:'pixelPigskin.pdn',q:'pixelPigskin.pdq',note:'pixelPigskin.pdnote',ask:'pixelPigskin.rateask',pcs:'pixelPigskin.pcs'};
 const PDA={want:false,auto:false,g:null,n:0,pending:null,line:'',busy:false,qmax:2,cfgP:null,rated:null};
@@ -56,24 +56,20 @@ function pdaLine(t){PDA.line=t;try{const e=document.getElementById('pdl');if(e)e
 /* ----- PART 2: the rating ----- */
 const rtAsk=()=>sgv('rateask',1)!==0;
 const RT_N=['NOT RATED','TOO EASY','ABOUT RIGHT','TOO HARD'];
-function rtBtns(){return[1,2,3].map(v=>`<button class="btn xs alt" data-rt="${v}">${RT_N[v]}</button>`).join('')}
+const RT_L=['','TOO EASY','JUST RIGHT','TOO HARD'];   /* v6.04: the words on the screen; RT_N stays the report's */
+function rtBtns(){return[1,2,3].map(v=>`<button type="button" class="btn xs alt" data-rt="${v}">${RT_L[v]}</button>`).join('')}
 /* the final screen's extra lines: the one-time notice, the PLAY DATA line, the rating (pop-up or chip) */
 function pdaPost(){try{const post=$('post');if(!post||!G||pdaOnline())return;let h='';
  pcsGame();
- if((PDA.pending||PDA.repDue)&&!lsGet(PDA_K.note)){h+=`<p class="sm pdn">${sc('PLAY DATA (PLAYS, PLAYER POSITIONS AND RESULTS) AND A SHORT BALANCE REPORT ARE SENT TO HELP BALANCE THE GAME. NO AUDIO OR VIDEO. TURN OFF IN SETTINGS.')} ${'More: <a class="pvl" href="privacy.html" target="_blank" rel="noopener">Privacy</a>.'}</p>`;lsSet(PDA_K.note,'1')}
+ if((PDA.pending||PDA.repDue)&&!lsGet(PDA_K.note)){h+=`<p class="sm pdn">${'Plays, player positions, results and a short balance report are sent to help balance the game. No audio or video. SETTINGS turns it off.'} ${'<a class="pvl" href="privacy.html" target="_blank" rel="noopener">Privacy</a>.'}</p>`;lsSet(PDA_K.note,'1')}
  if(PDA.pending)h+=`<p class="sm" id="pdl">${PDA.line||''}</p>`;
  if(PDA.repDue)h+=`<p class="sm" id="pdr">${PDA.rline||''}</p>`;
- h+=rtAsk()?`<div class="rtp" id="rtp" role="dialog" aria-label="Rate this game"><b>HOW DID THAT GAME FEEL?</b><div class="row">${rtBtns()}</div><div class="row"><button class="btn xs alt" data-rt="skip">SKIP</button><button class="btn xs alt" data-rt="never">DON'T SHOW AGAIN</button></div></div>`
-  :`<div class="rtp rtc" id="rtp"><button class="btn xs alt" data-rt="chip">RATE THIS GAME</button></div>`;
+ if(rtAsk())h+=`<div class="rtp" id="rtp" role="group" aria-label="How was it?"><b>How was it?</b>${rtBtns()}</div>`;   /* v6.04 (#614): one row; SETTINGS > ACCOUNT > Rate my games turns it off */
  const d=document.createElement('div');d.className='pdp';d.innerHTML=h;post.appendChild(d)}catch(e){quiet('pda:pdaPost',e)}}
-/* v5.33: was rtSet, a name rt.js (v5.21, MY RANKED TEAM) also uses: its later definition won, so since v5.21 a rating went to the ranked team's save (reset to defaults) and never into play data */
+/* v5.33: was rtSet, a name rt.js (v5.21, MY TEAM) also uses: its later definition won, so since v5.21 a rating went to the ranked team's save (reset to defaults) and never into play data */
 function pdaRateSet(v){PDA.rated=v;try{pcsRate(v)}catch(e){quiet('pda:pdaRateSet',e)}try{if(RPR.last)RPR.last.rate=v}catch(e){quiet('pda:pdaRateSet',e)}if(PDA.pending)PDA.pending.rate=v}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rt]');if(!b)return;const a=b.dataset.rt,box=$('rtp');
- if(a==='chip'){if(box)box.innerHTML=`<b>HOW DID THAT GAME FEEL?</b><div class="row">${rtBtns()}</div>`;return}
- if(a==='never'){ssv('rateask',0);if(box)box.innerHTML=`<button class="btn xs alt" data-rt="chip">RATE THIS GAME</button>`,box.classList.add('rtc');pdaFlushAll();return}
- if(a==='skip'){if(box)box.remove();pdaFlushAll();return}
- const v=+a;if(v>=1&&v<=3){pdaRateSet(v);if(box){box.style.minHeight=box.offsetHeight+'px';box.style.display='flex';box.style.alignItems='center';box.style.justifyContent='center'}   /* v4.53 (#126 7): the box keeps its height, so nothing on the final screen moves under the next tap */
- if(box)box.innerHTML=`<span class="sm">${sc('THANKS: '+RT_N[v])}</span>`;pdaFlushAll()}}catch(x){quiet('pda:on click',x)}});
+ const v=+a;if(v>=1&&v<=3){pdaRateSet(v);if(box)box.innerHTML=`<b role="status">Thanks! ${sc(RT_L[v])}.</b>`;pdaFlushAll()}}catch(x){quiet('pda:on click',x)}});
 /* leaving the final screen sends a waiting recording */
 document.addEventListener('click',e=>{try{if(!PDA.pending&&!PDA.repDue)return;const b=e.target.closest&&e.target.closest('#post button');if(b&&!b.dataset.rt&&!b.dataset.aws&&!b.dataset.hl&&b.id!=='bRpuSend'&&b.id!=='bRpuSave'&&b.id!=='bBox')pdaFlushAll()}catch(x){quiet('pda:on click',x)}},true);
 document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='hidden'){pdaFlushAll();pdaPartSave()}}catch(e){quiet('pda:on visibilitychange',e)}});
@@ -104,7 +100,7 @@ try{setTimeout(()=>{try{if(!G)pdaPartSend()}catch(e){quiet('pda:start',e)}},4000
 function pdaRow(){if(!pdaSigned())return'';const on=pdaOn();
  return stRow('pdaw','HELP IMPROVE THE GAME: SHARE PLAY DATA',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-pda="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'GAME DATA AND A SHORT BALANCE REPORT. SOME GAMES SEND PLAY DATA (PLAYS, PLAYER POSITIONS AND RESULTS) AND NOW AND THEN A SHORT REPORT, TO HELP BALANCE THE GAME. NO AUDIO OR VIDEO.')}
 function rtRow(){const on=rtAsk();
- return stRow('rtw','ASK ME TO RATE GAMES',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-rta="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'AFTER EACH GAME: TOO EASY, ABOUT RIGHT OR TOO HARD?')}
+ return stRow('rtw','ASK ME TO RATE GAMES',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-rta="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'AFTER EACH GAME: TOO EASY, JUST RIGHT OR TOO HARD?')}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pda],[data-rta]');if(!b)return;
  if(b.dataset.pda!=null)ssv('pdshare',b.dataset.pda==='1'?1:0);else ssv('rateask',b.dataset.rta==='1'?1:0);
  const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){quiet('pda:on click',x)}});

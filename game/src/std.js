@@ -259,7 +259,3 @@ function stdCostR(v){return v<4?upOld(4)*(v-4):stdCost(v)}
 function stdPower(s){s=s||S;
  if(stdRelief(s))return stdSpent({r:s.r,ro:s.ro},stdCostR)-stdSpent(stdLeagueAvg(s),stdCostR);
  return Math.max(0,stdSpent({r:s.r,ro:s.ro})-stdSpent(stdLeagueAvg(s)))}
-/* v2.25: one line on the hub: the next opponent's OFF and DEF (the game's own numbers, no edge) and a word against my team. Strength = (OFF + DEF) / 2 for both; WEAKER or STRONGER when it is 0.3 or more apart, otherwise SIMILAR. */
-const STD_NEAR=0.3;
-function stdOppLine(o){const me=(hbOff()+S.r.def)/2,d=(o.off+o.def)/2-me,same=Math.round(o.off)===Math.round(hbOff())&&Math.round(o.def)===Math.round(S.r.def), /* v2.46: when the two teams' bars are equal it says so */ w=same?'':d<=-STD_NEAR?'WEAKER':d>=STD_NEAR?'STRONGER':'SIMILAR';
- return`<div class="sm" style="margin-top:.5em">${sc(`${!w?'ABOUT EVEN':w==='SIMILAR'?'SIMILAR TO YOUR TEAM':w+' THAN YOUR TEAM'}`)}</div>`}

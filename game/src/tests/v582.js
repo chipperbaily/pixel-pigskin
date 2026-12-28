@@ -1,4 +1,4 @@
-/* v5.82 (#476, #512) by touch, STADIUM ARCADE on the folder's pack: QUICK PLAY > MORE's new rows; SHORT quarters (60 s) here and not in a league or ranked; SIMPLE PLAY CALL (big cards, a tap calls it, ALL PLAYS); the TRICK card calls the
+/* v5.82 (#476, #512) by touch, GRIDIRON ARCADE on the folder's pack: QUICK PLAY > MORE's new rows; SHORT quarters (60 s) here and not in a league or ranked; SIMPLE PLAY CALL (big cards, a tap calls it, ALL PLAYS); the TRICK card calls the
    FLEA FLICKER; CHALLENGES: the line and a star; AUTO REPLAY opens and a tap skips it; the pack never gets the game's own rows. Usage: node v582.js [root] */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..')),LOOK=process.argv[3]||'3d';let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
@@ -23,7 +23,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  ok(await pick(btn('fun','1'))&&await pick(btn('simpleCall','1'))&&await pick('[data-xh="q60"]'),'FUN, SIMPLE PLAY CALL and SHORT by touch');await shot('more');
  await ev(()=>{__pp.pkoSet('style','sim')});await sleep(100);const sim=await ev(()=>JSON.stringify(__pp.pkoOpts()));await ev(()=>__pp.pkoSet('style','arcade'));
  const list=await ev(()=>({a:__pp.pkoList().map(o=>o.id),dup:__pp.pkoList().map(o=>o.id).filter((x,i,a)=>a.indexOf(x)!==i)}));ok(['simpleCall','funGoals','funReplay','funParty','funTrick'].every(k=>list.a.includes(k))&&!list.dup.length,'all rows in the list once '+list.a.length+' '+list.dup);
- await tapEl('[data-xh="go"]');ok(await pre()&&await ev(()=>__pp.G().eng==='new'),'a STADIUM game on pack '+await ev(()=>PPNEW.pack));
+ await tapEl('[data-xh="go"]');ok(await pre()&&await ev(()=>__pp.G().eng==='new'),'a GRIDIRON game on pack '+await ev(()=>PPNEW.pack));
  ok(await ev(()=>__pp.G().qLen===60&&__pp.G().clock<=240),'SHORT: 60 s quarters '+await ev(()=>__pp.G().qLen+' '+__pp.G().clock));
  const so=await ev(()=>{const t=__pp.peSetup();return t&&t.opts});ok(so&&so.style==='arcade'&&so.fun===true&&!('simpleCall'in so||'funGoals'in so||'funReplay'in so||'funParty'in so),'the setup has the pack\'s options and none of the game\'s '+JSON.stringify(so).slice(0,160));
  /* the challenge line */

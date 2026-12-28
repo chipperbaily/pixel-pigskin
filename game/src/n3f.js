@@ -1,13 +1,13 @@
 /* ---------- v5.82 (#476, Build's half) ARCADE's EXTRAS THE GAME OWNS ----------
    The pack lists STYLE, SPEED, FUN and its own extras (pk.js). These rows are the game's and stand in the same list, so they are shown, saved and hidden the same way; the pack never gets them (PK_HOST):
-     simpleCall  SIMPLE PLAY CALL (ARCADE, off): PLAY CALL opens big cards, SHORT, DEEP and RUN (and TRICK with FUN), each with the play the game suggests of that kind. ALL PLAYS is the usual sheet.
+     simpleCall  THREE BIG PLAYS (ARCADE, off): PLAY CALL opens big cards, SHORT, DEEP and RUN (and TRICK with FUN), each with the play the game suggests of that kind. ALL PLAYS is the usual sheet.
      funGoals    CHALLENGES (FUN): one small goal at a time in the corner; doing it earns a star. The game's stars show at the end, all of them are counted on the phone. DAILY is not touched.
      funReplay   AUTO REPLAY (FUN): your touchdowns and gains of 30+ yards play once more by themselves; a tap skips.
      funParty    BIG CELEBRATIONS (FUN): a touchdown of yours gets more confetti and a longer cheer.
       THE TRICK CARD (FUN with the pack's TRICK PLAYS on): Gameplay's penTricks() on both sheets; a tap calls it for this snap (penTrickCall, penew.js).
    Only STADIUM with STYLE ARCADE; never RANKED or online (pkoOpts is null there). */
 const PK_HOST=new Set(['simpleCall','funGoals','funReplay','funParty']);
-const FN_ROWS=[{id:'simpleCall',label:'SIMPLE PLAY CALL',help:'PLAY CALL shows three big cards: SHORT, DEEP and RUN.',kind:'switch',def:false,group:'STYLE',scope:'arcade',where:['settings','more']},
+const FN_ROWS=[{id:'simpleCall',label:'THREE BIG PLAYS',help:'PLAY CALL shows three big cards: SHORT, DEEP and RUN.',kind:'switch',def:false,group:'STYLE',scope:'arcade',where:['settings','more']},
  {id:'funGoals',label:'CHALLENGES',help:'Small goals during a game, for stars.',kind:'switch',def:true,group:'FUN',scope:'fun'},
  {id:'funReplay',label:'AUTO REPLAY',help:'Your touchdowns and gains of 30 yards or more play again. Tap to skip.',kind:'switch',def:true,group:'FUN',scope:'fun'},
  {id:'funParty',label:'BIG CELEBRATIONS',help:'More confetti and a longer cheer for your touchdowns.',kind:'switch',def:true,group:'FUN',scope:'fun'}];
@@ -15,24 +15,18 @@ const FN_ROWS=[{id:'simpleCall',label:'SIMPLE PLAY CALL',help:'PLAY CALL shows t
 function fnRows(a){try{if(!Array.isArray(a)||!a.some(o=>o&&o.id==='style'))return a;const out=a.filter(o=>o&&!PK_HOST.has(o.id));for(const r of FN_ROWS){if(r.scope==='fun'&&!out.some(o=>o.id==='fun'))continue;let k=-1;out.forEach((o,i)=>{if(o.group===r.group)k=i});out.splice(k<0?out.length:k+1,0,r)}return out}catch(e){return a}}
 const fnArc=()=>{try{const o=n3Game()&&pkoOpts();return o&&o.style==='arcade'?o:null}catch(e){return null}};
 const fnOn=id=>{const o=fnArc();return!!(o&&o.fun===true&&o[id]===true)};
-/* ----- SIMPLE PLAY CALL ----- */
+/* ----- THREE BIG PLAYS ----- */
 const FN_KINDS=[['SHORT','A quick, safe throw',['QUICK','SCREEN','SIDELINE']],['DEEP','A shot down the field',['DEEP','MIDDLE']],['RUN','Hand it off',['RUN']]];
 function fnPlay(kinds){const sh=sugSheet()||S.plays.map((p,i)=>i);for(const[from,k]of[[sh,kinds.slice(0,1)],[S.plays.map((p,i)=>i),kinds.slice(0,1)],[sh,kinds]]){const L=[...new Set(from)].filter(i=>{const p=S.plays[i];try{return p&&sitOk(p)&&k.includes(playType(p))&&!(k.includes('DEEP')&&/short|safe|quick/i.test(casLine(p)))}catch(e){return false}});if(!L.length)continue;
   if(L.length>=3)try{const t=sugTop3(L.map(i=>S.plays[i]));if(t.length)return L[t[0].i]}catch(e){quiet('n3f:fnPlay',e)}
   return L.find(i=>!PC.rec.slice(0,2).includes(S.plays[i].name))??L[0]}return-1}
 const fnSimple=()=>{const o=fnArc();return!!(o&&o.simpleCall===true&&G&&!G.pat&&!PC.all)};
-/* the TRICK card(s): drawn like any big play card */
+/* the TRICK plays (a tab of their own on the sheet, plc.js) */
 const fnTricks=()=>{try{return fnOn('funTrick')&&typeof penTricks==='function'?penTricks():[]}catch(e){return[]}};
-const fnTrickCard=t=>`<button type="button" class="btn alt pc pcb" data-fnt="${hmEsc(t.id)}" data-g="1"><canvas width="400" height="304" data-fntc="${hmEsc(t.id)}" aria-hidden="true"></canvas><b class="bkn1"><i class="nw">${hmEsc(t.name)}</i></b><span class="bkds">${hmEsc(t.ds||'')}</span></button>`;
 const fnTrkOn=()=>{try{return!!(typeof PEN!=='undefined'&&PEN.trk&&n3Game()&&callPlay()===PEN.trk)}catch(e){return false}};
 {const n0=ccName;ccName=function(){return fnTrkOn()?plTitle(PEN.trk.name):n0.apply(this,arguments)}}   /* the PLAY CALL button names the trick */
-function fnTrickPaint(e,T,fl){e.querySelectorAll('canvas[data-fntc]').forEach(c=>{const t=T.find(x=>x.id===c.dataset.fntc);if(t)try{thumbBig(c,t,fl)}catch(x){quiet('n3f:fnTrickPaint',x)}})}
-{const d0=pcsDraw;pcsDraw=function(){const T=fnTricks();if(!fnSimple()){const r=d0.apply(this,arguments);try{if(T.length){const e=$('pcs'),h=e.querySelector('.pch');if(h){const d=document.createElement('div');d.className='fntr';d.innerHTML=`<h4 class="sugh">TRICK</h4><div class="pgrid pcbig">${T.map(fnTrickCard).join('')}</div>`;const l=e.querySelector('.row:last-child');if(l)l.before(d);else e.append(d);fnTrickPaint(d,T,!!(G&&G.flip));nmFit(d)}}}catch(x){quiet('n3f:pcsDraw',x)}return r}
-  const e=$('pcs'),fl=!!(G&&G.flip),cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1;if(!PC.fn||PC.fnk!==G.sn+'|'+G.down+'|'+G.los){PC.fnk=G.sn+'|'+G.down+'|'+G.los;PC.fn=FN_KINDS.map(k=>fnPlay(k[2]))}
-  e.innerHTML=`<div class="pch"><h3>PLAY CALL</h3><button class="btn alt" data-a="close">CLOSE</button></div><div class="fnc${T.length?' f4':''}">${FN_KINDS.map((k,n)=>PC.fn[n]<0?'':`<div class="fnk"><h4>${k[0]}</h4><small>${k[1]}</small>${pcBig(PC.fn[n],cur)}</div>`).join('')}${T.length?`<div class="fnk"><h4>TRICK</h4><small>Just for fun</small>${fnTrickCard(T[0])}</div>`:''}</div><div class="row"><button type="button" class="btn alt" data-fnall="1">ALL PLAYS</button></div>`;
-  try{pcBigPaint(e,fl)}catch(x){quiet('n3f:pcsDraw',x)}fnTrickPaint(e,T,fl);e.scrollTop=0;nmFit(e)}}
 {const o0=openCalls;openCalls=function(){PC.all=false;return o0.apply(this,arguments)}}
-document.addEventListener('click',e=>{try{if(!PC.on||!e.target.closest)return;const t=e.target.closest('[data-fnt]');if(t){penTrickCall(t.dataset.fnt);closeCalls();try{updCtl()}catch(x){quiet('n3f:on click',x)}return}if(e.target.closest('[data-fnall]')){PC.all=true;pcsDraw()}}catch(x){quiet('n3f:on click',x)}});
+document.addEventListener('click',e=>{try{if(!PC.on||!e.target.closest)return;const t=e.target.closest('[data-fnt]');if(t){penTrickCall(t.dataset.fnt);closeCalls();try{updCtl()}catch(x){quiet('n3f:on click',x)}return}if(e.target.closest('[data-fnall]')){PC.all=true;PLC.paint()}}catch(x){quiet('n3f:on click',x)}});
 /* ----- CHALLENGES ----- */
 const FN_K='pixelPigskin.funStars',FUNG={g:null,i:-1,n:0,bag:[],str:0,dr:0,yd:0,fd:0,flash:0,txt:''};
 /* p = the play that just ended: {pass, gain, td, comp, sack, inc, bad, first, down}; c = the drive so far {n plays, fd first downs} ; true = done */

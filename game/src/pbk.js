@@ -94,7 +94,7 @@ function pbDocOk(d){if(!d||typeof d!=='object'||!Array.isArray(d.plays)||!isFini
 /* screens where the playbook must not change under the player's hands (the designer, call-a-play and the game); a change waits and is tried again */
 const PB_SAFE=['menu','hub','book','look','help','gset','stand','season','xex','exh','ofs','post','ros'];
 const pbBusy=()=>{try{return!PB_SAFE.includes(UI.scr)}catch(e){return false}};
-function pbRedraw(){try{if(UI.scr==='book'&&S){BOK.sel=BOK.sel>=S.plays.length?-1:BOK.sel;boDraw()}}catch(e){quiet('pbk:pbRedraw',e)}try{const t=document.getElementById('ttl');if(t&&t.classList.contains('on'))ttlShow(true)}catch(e){quiet('pbk:pbRedraw',e)}}
+function pbRedraw(){try{if(UI.scr==='book'&&S)boDraw()}catch(e){quiet('pbk:pbRedraw',e)}try{const t=document.getElementById('ttl');if(t&&t.classList.contains('on'))ttlShow(true)}catch(e){quiet('pbk:pbRedraw',e)}}
 function pbSaveLost(plays,why){try{const l=(plays||[]).filter(pbOk);if(!l.length)return;lsSet(PB_LOST,JSON.stringify({v:1,libv:PBK.libv|0,t:PBK.t,at:Date.now(),why:why||'',n:l.length,plays:l}))}catch(e){quiet('pbk:pbSaveLost',e)}}
 function pbLost(){try{const o=JSON.parse(lsGet(PB_LOST)||'null');if(o&&Array.isArray(o.plays)&&o.plays.some(pbOk))return o}catch(e){quiet('pbk:pbLost',e)}return null}
 /* the phone takes the account's book: the SAME array is kept (the open league points at it), the stamps are written, and it is not an edit */

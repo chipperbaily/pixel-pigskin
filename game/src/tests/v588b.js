@@ -1,5 +1,5 @@
-/* v5.88 (#555) THE v5.87 WALK'S BATCH, by touch: 1 the tap that opens the KICKOFF / extra point sheet never presses a button in it (five spots, both banners, both engines); 2 STADIUM asks 'Extra point or two?';
-   3 a swipe from the QB while a result shows snaps on STADIUM (quick and slow; a tap doesn't); 5 CAMERA, THROWS and FLIP FIELD are in MENU, none on the field. Pictures /tmp/v588b-*. Usage: node v588b.js [root] */
+/* v5.88 (#555) THE v5.87 WALK'S BATCH, by touch: 1 the tap that opens the KICKOFF / extra point sheet never presses a button in it (five spots, both banners, both engines); 2 GRIDIRON asks 'Extra point or two?';
+   3 a swipe from the QB while a result shows snaps on GRIDIRON (quick and slow; a tap doesn't); 5 CAMERA, THROWS and FLIP FIELD are in MENU, none on the field. Pictures /tmp/v588b-*. Usage: node v588b.js [root] */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..')),LOOK=process.argv[3]||'3d';let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 const TY={'.html':'text/html','.js':'text/javascript','.json':'application/json'};
@@ -15,7 +15,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await sleep(600);
  const ev=(f,a)=>p.evaluate(f,a),mode=()=>ev(()=>__pp.G().mode),sheet=()=>ev(()=>document.getElementById('gpl').classList.contains('on'));
  await ev(()=>{__pp.newFranchise('OF',0);__pp.openHome()});
- for(const eng of process.env.ONLY?[process.env.ONLY]:['classic','new']){const E=eng==='new'?'STADIUM':'PIXEL';await ev(e=>{__pp.setSet('engine',e);__pp.setSet('n3kick','AUTO');__pp.setSet('kicks','AUTO');__pp.setSet('n3cam','classic');__pp.setSet('n3pass','AUTO');__pp.openHome();document.querySelector('[data-tt="qp"]').click()},eng);await sleep(400);await tapEl('[data-xh="go"]');
+ for(const eng of process.env.ONLY?[process.env.ONLY]:['classic','new']){const E=eng==='new'?'GRIDIRON':'PIXEL';await ev(e=>{__pp.setSet('engine',e);__pp.setSet('n3kick','AUTO');__pp.setSet('kicks','AUTO');__pp.setSet('n3cam','classic');__pp.setSet('n3pass','AUTO');__pp.openHome();document.querySelector('[data-tt="qp"]').click()},eng);await sleep(400);await tapEl('[data-xh="go"]');
   const pre=async()=>{for(let i=0;i<400;i++){if(await ev(e=>{const g=__pp.G();if(g&&!g.half)g.clock=g.qLen*4-9;try{if(g&&g.mode==='pbp'){__pp.pbpSkip();__pp.pbpGo()}if(g&&g.mode==='kickoff')__pp.kickDeep();if(g&&g.mode==='kickaim'){if(g.ka&&g.ka.pen)__pp.n3KickSkip();else __pp.kickFire(0,140)}if(g&&g.mode==='dcall')__pp.dcAutoPick()}catch(x){}return g&&g.mode==='presnap'&&g.poss==='me'&&!g.bn&&(e!=='new'||__pp.N3.ready&&!document.querySelector('#n3ld:not([hidden])'))},eng))return true;await sleep(150)}return false};
   ok(await pre(),E+': a game');await tapEl('[data-n3c="ok"]').catch(()=>{});
   const save=await ev(()=>{const g=__pp.G();return{mode:g.mode,pat:g.pat}});
@@ -28,7 +28,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    /* 5: MENU */
    ok(await ev(()=>!['n3cam','n3thr','n3flip'].some(i=>document.getElementById(i))),E+': no CAMERA, THROWS or FLIP FIELD on the field');await tapEl('#bMenu');await sleep(300);
    const g=()=>ev(()=>({t:[...document.querySelectorAll('[data-n3m]')].map(b=>b.innerText.replace(/\n/g,' ')),h:Math.min(...[...document.querySelectorAll('#gpz button')].map(b=>b.getBoundingClientRect().height)),fit:(()=>{const r=document.querySelector('#gpz .pzp').getBoundingClientRect(),s=document.querySelector('#gpz .pzp');return r.top>=0&&r.bottom<=innerHeight&&s.scrollHeight<=s.clientHeight+1})(),cam:__pp.N3.cam,fl:!!__pp.N3.flip,pa:__pp.setGet('n3pass')}));
-   let a=await g();ok(a.t.length===3&&a.h>=44&&a.fit,E+': MENU has the STADIUM group, 44 px, all on the screen '+JSON.stringify(a));await p.screenshot({path:'/tmp/v588b-menu.png'});
+   let a=await g();ok(a.t.length===3&&a.h>=44&&a.fit,E+': MENU has the GRIDIRON group, 44 px, all on the screen '+JSON.stringify(a));await p.screenshot({path:'/tmp/v588b-menu.png'});
    await tapEl('[data-n3m="flip"]');await sleep(300);let b1=await g();ok(b1.fl!==a.fl,E+': FLIP FIELD turns');await tapEl('[data-n3m="flip"]');await sleep(200);await tapEl('[data-n3m="thr"]');await sleep(200);b1=await g();ok(b1.pa==='PULL',E+': THROWS: '+b1.pa);await ev(()=>__pp.setSet('n3pass','AUTO'));await tapEl('[data-n3m="cam"]');await sleep(200);b1=await g();ok(b1.cam==='behind'&&b1.t.length===2,E+': CAMERA: '+b1.cam+', and no FLIP FIELD there');
    await tapEl('[data-pz="resume"]');await sleep(500);ok(await ev(()=>__pp.N3.cam==='behind'&&document.getElementById('app').classList.contains('n3bh')),E+': the field shows it at once');
    /* 3: the swipe while the result shows */

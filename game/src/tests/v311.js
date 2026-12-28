@@ -20,13 +20,13 @@ const IDX=process.env.PP_INDEX||'/home/claude/pp/index.html';
  ok(q('[data-pl="FULL"]').classList.contains('on')&&q('[data-lk="CUSTOM"]').classList.contains('on'),'3: FULL and CUSTOM are chosen like the source');
  ok(q('[data-act2="inj"][data-iv="LOW"]').classList.contains('on')&&q('[data-act2="ait"][data-iv="HIGH"]').classList.contains('on'),'3: injuries LOW and AI training HIGH copied');
  const nm=q('#lgn').value;ok(nm===(A.lg.name+' 2').slice(0,16),'3: the name is the old name + 2 ('+nm+')');
- const tb=qa('#mbody .tb[data-pick]');ok(tb.length===16,'3: 16 teams ('+tb.length+')');
- ok(tb.every((b,i)=>(b.querySelector('.tbn')||b).textContent.trim().startsWith(names[i])&&b.querySelector('i').style.background!==''),'3: the team names are the old ones in order');
+ const tb=qa('#mbody [data-pick]');ok(tb.length===16,'3: 16 teams ('+tb.length+')');
+ ok(tb.every((b,i)=>b.getAttribute('aria-label')===names[i]),'3: the team names are the old ones in order');
  ok(q('[data-pick="4"]').classList.contains('on'),'3: YOU start as the next team (4)');
  /* expand: 20 teams -> 16 copied + 4 new */
  q('[data-cs="teams:1"]').click();q('[data-cs="teams:1"]').click();
- const tb2=qa('#mbody .tb[data-pick]');ok(tb2.length===20,'4: expanded to 20 ('+tb2.length+')');
- ok(tb2.slice(0,16).every((b,i)=>(b.querySelector('.tbn')||b).textContent.trim().startsWith(names[i]))   /* v3.95: the button also shows the team's strength word */,'4: the first 16 are still the copied teams after the shape change');
+ const tb2=qa('#mbody [data-pick]');ok(tb2.length===20,'4: expanded to 20 ('+tb2.length+')');
+ ok(tb2.slice(0,16).every((b,i)=>b.getAttribute('aria-label')===names[i])   /* v3.95: the button also shows the team's strength word */,'4: the first 16 are still the copied teams after the shape change');
  ok(/COPY OF/i.test(q('#mbody').textContent),'4: still a copy');
  /* start: different team, season 1, source untouched */
  q('[data-pick="7"]').click();q('[data-act2="start"]').click();
@@ -57,10 +57,10 @@ const IDX=process.env.PP_INDEX||'/home/claude/pp/index.html';
  q('[data-act2="cty"]').click();const id=A.id;q('[data-ctl="'+id+'"]')&&q('[data-ctl="'+id+'"]').click();
  ok(!!q('[data-ctw]'),'6: the COPY TEAMS box has COPY WHOLE LEAGUE once a league is picked');
  q('[data-ctw]').click();ok(/COPY OF/i.test(q('#mbody').textContent),'6: it opens the same copy');
- q('[data-act2="cpoff"]').click();ok(!/COPY OF/i.test(q('#mbody').textContent)&&qa('#mbody .tb[data-pick]').length>0,'6: STOP COPYING clears it');
+ q('[data-act2="cpoff"]').click();ok(!/COPY OF/i.test(q('#mbody').textContent)&&qa('#mbody [data-pick]').length>0,'6: STOP COPYING clears it');
  /* classic and 8-team and NFL sources */
  for(const [lab,setup] of [["8",()=>{q("[data-lk=\"8\"]").click()}],["NFL",()=>{q("[data-lk=\"NFL\"]").click()}],["CLASSIC",()=>{const b=q("[data-pl=\"CLS\"]");if(b)b.click()}]]){
   pp.openMenu();pp.hmTab('new');setup();q('[data-act2="start"]').click();const X=pp.S();const nx=X.lg.teams.length;
-  pp.hmCopyLeague(X.id);const t=qa('#mbody .tb[data-pick]');ok(t.length===nx&&/COPY OF/i.test(q('#mbody').textContent),'7: copy of a '+lab+' league has '+nx+' teams ('+t.length+')')}
+  pp.hmCopyLeague(X.id);const t=qa('#mbody [data-pick]');ok(t.length===nx&&/COPY OF/i.test(q('#mbody').textContent),'7: copy of a '+lab+' league has '+nx+' teams ('+t.length+')')}
  ok(errs.length===0,'8: no page errors '+JSON.stringify(errs.slice(0,3)));
  console.log(n-fails+'/'+n);process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e&&e.stack||e);process.exit(1)});

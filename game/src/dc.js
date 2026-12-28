@@ -92,15 +92,22 @@ function cardSvg(O,D,gl){const S=DCS.S,PX=dcPX,PY=dcPY,R=O.r,c=O.c,C=DCC;let s=`
  return`<svg viewBox="0 0 360 330" width="100%" aria-hidden="true" style="display:block;font-family:sans-serif">${s}</svg>`}
 /* one picture per scheme, made once (it never depends on the team colors) */
 const dcCache={};
-function dcCacheClear(){for(const k in dcCache)delete dcCache[k]}   /* v5.07: the theme's field colours (FPAL) are in the cached drawings, so a theme change clears them */
+function dcCacheClear(){for(const C of[dcCache,dcSideC])for(const k in C)delete C[k]}   /* v5.07: the theme's field colours (FPAL) are in the cached drawings, so a theme change clears them */
 function dcSvg(d){if(dcCache[d.id])return dcCache[d.id];const q=dcSpots(d);
  return dcCache[d.id]=cardSvg({c:20,ol:FM.ol,r:FM.rc},q.rows,d.sy?3:null)}
-function dcPaintCards(e){} /* the pictures are inline SVG now; nothing to paint */
-/* v2.03: the legend for the defense pictures, shared by the BOOK gallery and the pick screen's KEY button */
-const dcKeyHtml=()=>sc('<ul><li>DARK SQUARE = LINEMAN, PURPLE CIRCLE = LINEBACKER, BLUE DIAMOND = BACK</li><li>RED ARROW = RUSHER</li><li>TEAL BOX = ZONE, WITH A DOTTED LINE TO THE DEFENDER WHO DROPS INTO IT</li><li>ORANGE LINE = MAN COVERAGE, DASHED = THE AUTOMATIC PICKUP OF THE RB OR TE</li><li>PURPLE DOTS = BANJO (SWITCHES ON RELEASE)</li><li>GREY = THE OFFENSE: SQUARES THE LINE, RINGS THE RECEIVERS, DASHED RING THE QB</li><li>TAP THE I ON A CARD FOR WHAT IT DOES</li></ul>');
+/* v5.98 (#608): the defense as a card shows it: sideways like the play cards, the offense at the left (Art's drawing, ready\\clean-4). From the same spots and jobs as dcSvg */
+const dcSideC={};
+function dcSide(d){if(dcSideC[d.id])return dcSideC[d.id];const X=v=>64+v*8.8,Y=v=>5+v*2.95,R=FM.rc,n=v=>+v.toFixed(1);let s=`<rect x="-400" y="-300" width="1100" height="726" fill="${FPAL.turf}"/>`,z='',m='',p='';for(let i=-4;i<8;i++)s+=`<rect x="${n(X(-5)+i*88)}" y="-300" width="44" height="726" fill="${FPAL.turf2}"/>`;s+=`<path d="M${X(0)}-300V426" stroke="${FPAL.losDiag}" stroke-width="3"/>`;
+ for(const[ro,dx,dy,j]of dcSpots(d).rows){const x=n(X(dx)),y=n(Y(dy)),t=j[0];
+  if(t==='z'){const[dp,c,w]=j.slice(1).split(',').map(Number),a=Math.max(0,c-w),b=Math.min(40,c+w);z+=`<rect x="${n(X(dp-1.7))}" y="${n(Y(a)+1)}" width="30" height="${n((b-a)*2.95-2)}" rx="4" fill="#7ff0d0" fill-opacity=".3" stroke="#7ff0d0" stroke-width="1.5"/>`;m+=`<path d="M${x} ${y}L${n(X(dp-1.7))} ${n(Y(c))}" stroke="#7ff0d0" stroke-width="1.5" stroke-dasharray="2 3"/>`}
+  else if(t==='r')m+=`<path d="M${x} ${y}L${n(X(-3.6))} ${n(62+(y-62)*.25)}" stroke="#ff7a7a" stroke-width="2.2"/>`;
+  else{const r=R[+j.slice(1)];m+=`<path d="M${x} ${y}L${n(X(r[0]))} ${n(Y(r[1]))}" stroke="#ffb066" stroke-width="2.2"${t==='M'?' stroke-dasharray="4 3"':''}/>`}
+  p+=ro==='L'?`<rect x="${n(x-4.5)}" y="${n(y-4.5)}" width="9" height="9" fill="#ff5a5a" stroke="#0b1220"/>`:ro==='B'?`<circle cx="${x}" cy="${y}" r="5.5" fill="#c9a0ff" stroke="#0b1220"/>`:`<path d="M${x} ${n(y-7)}l7 7l-7 7l-7-7Z" fill="#5fb6ff" stroke="#0b1220"/>`}
+ let o='';for(const y of FM.ol)o+=`<rect x="${n(X(-1)-3)}" y="${n(Y(y)-2.2)}" width="6" height="4.4" fill="#f4f4f8"/>`;for(const r of R)o+=`<circle cx="${n(X(r[0]))}" cy="${n(Y(r[1]))}" r="4" fill="#f4f4f8" stroke="#0b1220"/>`;
+ let W=284;for(const r of dcSpots(d).rows)if(r[3][0]==='z')W=Math.max(W,X(+r[3].slice(1).split(',')[0]-1.7)+36);   /* a zone deeper than the picture: the whole picture gets smaller */
+ return dcSideC[d.id]=`<svg viewBox="0 0 ${n(W)} 126" preserveAspectRatio="xMidYMid meet">${s}${z}${m}${o}<path d="M${n(X(-3.6)-7)} 62l9-5v10Z" fill="#ff7a7a"/><rect x="${n(X(-5.4)-4)}" y="60" width="8" height="8" fill="#f4f4f8"/>${p}</svg>`}
 /* ----- the pick screen ----- */
 const DC={on:false,sel:'auto',start:25,sl:0};
-const dcTx=d=>d.nw?hmEsc(d.tx):sc(d.tx||'');   /* the new schemes' texts are already sentence case */
 /* v5.04 (#200): ONE SOURCE for a defense's words. dcBest = the scheme's BEST AGAINST line (d.best: the classics' in df.js, the 4.3 schemes' in DEF43_SRC): the card line
    (one distinct line per call, v3.57) and the info screen's BEST AGAINST. dcGood = the verdict from the scheme's numbers (dcTags): the BOOK tag and the info screen's first line.
    The old card-only table DC_HINT and dcHint are gone. */
@@ -116,35 +123,29 @@ const DC_FLAVOR={c2:'Sometimes they play it as TAMPA 2: the middle linebacker ru
  c1:'Sometimes: COVER 1 RAT, NOSE RAT, a ROBBER, OKIE.',c6:'Sometimes it follows the hash, or comes from a MINT front.',b1:'Sometimes the ends drop into coverage.',c0:'Sometimes two linebackers MUG the A gaps.',gl62:'Sometimes a GAP-8 front.'};
 /* v4.06: the names coaches use (BASIC and ADVANCED cards) */
 const DC_ALSO={c1:'MAN FREE',c0:'ZERO, ALL-OUT',c3:'THREE DEEP',c4:'QUARTERS',c6:'QUARTER-QUARTER-HALF',fz:'ZONE BLITZ, FIRE 3',drop8:'RUSH 3, DIME DROP',c2m:'2-MAN UNDER',bear:'46 BEAR',pv:'DIME PREVENT'};
-/* v3.22: a card shows only the name, the picture and one line (BEST VS); the rest (BEST VS / WEAK VS, what it does, best and weak against) is here. */ /* v3.07: the info panel of a card (name, family, personnel, rush count, then WHAT, BEST AGAINST, WEAK AGAINST). A real button on each card opens it; CLOSE or Escape shuts it. The 14 originals show their one-line text and their BEST VS / WEAK VS tags. */
-const DC_FN={Z:'ZONE',M:'MAN',P:'PRESSURE',B:'BEAR / GOAL LINE',V:'PREVENT'};
-let dciFrom=null;
-function dciClose(){const e=document.getElementById('dcip');if(e)e.remove();try{PDW.full=false}catch(x){quiet('dc:dciClose',x)}document.removeEventListener('keydown',dciKey,true);try{dciFrom&&dciFrom.focus&&dciFrom.focus({preventScroll:true})}catch(x){quiet('dc:dciClose',x)}dciFrom=null}
+/* v5.98: the card's one line where the BEST line is too long for it (Art) */
+const DC_W={c2:'Short throws outside, two deep.',c6:'Cover 4 one side, Cover 2 the other.',mint6:'Trips and deep shots.',lurk:'Crossers and digs in the middle.',creep:'Quick throws against the blitz.',firex:'Short-side throws, inside runs.',mug:'Runs. The QB has to guess who comes.',bfire:'Runs, and trips to the wide side.',gap8:'Runs with one yard to go.',sky:'Two receivers on each side.',c0mug:'Runs and slow-developing throws.',b1drop:'Runs. Forces turnovers.',sixrb:'Runs, and extra blockers.',sbdrop:'Runs and trips. Forces turnovers.',bear2:'Heavy lines and power runs.'};
+const dcCard=d=>DC_W[d.id]||(dcBest(d)?dcBest(d)+'.':dcGood(d)+'.');
+/* THE INFO PAGE of a defense (v5.98, #608): the picture, what it does, what it stops, the arrows through the cards it came from. o = {L: their ids, call(id): from the defense call} */
+let dciFrom=null;const DCI={id:'',L:[],call:null};
+function dciClose(){const e=document.getElementById('dcip');if(e)e.remove();document.removeEventListener('keydown',dciKey,true);const f=dciFrom;dciFrom=null;try{if(f){const g=f.isConnected?f:document.querySelector(f.dataset&&f.dataset.dci?`[data-dci="${f.dataset.dci}"]`:f.dataset&&f.dataset.kin?`[data-kin="${f.dataset.kin}"]`:'#none');if(g)g.focus({preventScroll:true})}}catch(x){quiet('dc:dciClose',x)}}
 function dciKey(e){if(e.key==='Escape'||e.key==='Esc'){e.preventDefault();e.stopPropagation();dciClose()}}
-function dciOpen(id,from){const d=DEFD.find(x=>x.id===defId(id));if(!d)return;const fu=!!(typeof PDW!=='undefined'&&PDW.full)||!!(from&&from.closest&&from.closest('#dcs'));dciClose();   /* v4.80 (#186 item 6): from the defense pick it is the full info screen, like offense (BACK top left, no second close) */try{PDW.full=fu}catch(x){quiet('dc:dciOpen',x)}dciFrom=from||null;
- const t=dcTags(d.id),gd=d.p.some(s=>s.as&&s.as.gd!=null),r=dfRush(d),what=d.nw?d.what:(d.tx||''),best=DC_DESC.has(d.id)?(t[0]==='RUN'?'Runs':'Passes'):dcBest(d),weak=d.nw?d.weak:t[1];   /* v5.04 (#200): BEST AGAINST is the card's own line (dcBest) */
- const row=(a,b)=>`<div class="dcir"><span>${sc(a)}</span><b>${sc(b)}</b></div>`;
- const e=document.createElement('div');e.id='dcip';e.className='dcip pdw'+(fu?' pdwfull':'');e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label',d.name+' info');
- e.innerHTML=`<div class="dcib pdwb">${pdwHead(d.name)}<div class="pdwg"><div class="pdwpic pdwsvg" role="img" aria-label="${hmEsc(d.name)}">${dcSvg(d)}</div><div class="pdwtx"><p class="pdwl">${hmEsc(dcGood(d))}</p><p class="dctg dcitg">${dcChips(d).map(x=>`<i>${x}</i>`).join('')}</p>${row('FAMILY',DC_FN[d.fam]||'')}${row('PERSONNEL',dfPers(d)+': '+d.p.filter(s=>s.r==='DL').length+' LINE, '+d.p.filter(s=>s.r==='LB').length+' LINEBACKERS, '+d.p.filter(s=>s.r==='DB').length+' BACKS')}${row('RUSH',gd?r+' OR '+(r+1):String(r))}${d.nw?row('BEST VS',t[0])+row('WEAK VS',t[1]):''}<div class="dcit"><h3>${sc('WHAT IT DOES')}</h3><p>${d.nw?hmEsc(what):sc(what)}</p>${!dfxAdv()&&DC_FLAVOR[d.id]?`<p class="dcfl">${hmEsc(DC_FLAVOR[d.id])}</p>`:''}${DC_ALSO[d.id]?`<p class="dcak">${sc('ALSO CALLED')}: ${hmEsc(DC_ALSO[d.id])}</p>`:''}<h3>${sc('BEST AGAINST')}</h3><p>${hmEsc(best)}</p><h3>${sc('WEAK AGAINST')}</h3><p>${d.nw?hmEsc(weak):sc(weak)}</p></div></div></div><div class="pdwa"><button type="button" class="btn alt dcic" data-dcic>CLOSE</button></div></div>`;   /* v4.83 (#192 4): the chips and ALSO CALLED show once (they were also repeated under WHAT IT DOES) */   /* v4.35: the same play window as offense (pdw.js): name and X, the picture big, one line, then the details */
- e.addEventListener('click',x=>{if(x.target===e||(x.target.closest&&x.target.closest('[data-dcic]')))dciClose()});
- document.body.appendChild(e);document.addEventListener('keydown',dciKey,true);
- try{e.querySelector('[data-dcic]').focus({preventScroll:true})}catch(x){quiet('dc:dciOpen',x)}}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-dci]');if(b){e.preventDefault();e.stopPropagation();dciOpen(b.dataset.dci,b)}}catch(x){quiet('dc:on click',x)}},true);
+function dciOpen(id,from,o){const d=DEFD.find(x=>x.id===defId(id));if(!d)return;if(o)Object.assign(DCI,{L:o.L||[],call:o.call||null});DCI.id=d.id;
+ const t=dcTags(d.id),V=d.fam==='V',zm='ZM'.includes(d.fam),ch=dcChips(d),dp=['No safety deep','1 safety deep','2 safeties deep'][d.hi|0]||d.hi+' safeties deep',what=d.nw?d.what:d.tx||'',j=DCI.L.indexOf(d.id);
+ const best=d.weak&&!DC_DESC.has(d.id)?dcBest(d):V?'A late lead':t[0]==='RUN'?'Runs':'Passes',weak=d.weak||(V?'Everything early in the game':t[0]==='RUN'?'Passes':'Runs'),dot=x=>hmEsc(String(x).replace(/\.$/,''))+'.';
+ const e=pdwShell(d.name+' info',`<div class="kil"><i class="kcd" aria-hidden="true">${dcSide(d)}</i><div class="kit"><p>${d.nw?hmEsc(what):sc(what)}${!dfxAdv()&&DC_FLAVOR[d.id]?' '+hmEsc(DC_FLAVOR[d.id]):''}</p><p class="kir"><b class="r">Red</b> rushes. <b class="g">Green</b> guards a zone. <b class="o">Orange</b> follows his man.</p></div></div>
+  <div class="kiq"><div class="kih"><i class="ksp"></i><button type="button" class="kx" data-dcic aria-label="Close">${KC.X}</button></div><h2>${hmEsc(d.name)}</h2><p class="kiw">${dp}, ${(ch[1]||'').toLowerCase()}, ${(ch[2]||'').replace('RUSH ','')} rush${DC_ALSO[d.id]?'. Also called '+hmEsc(DC_ALSO[d.id])+'.':''}</p>
+  <p class="kis"><b class="s">Stops:</b> ${dot(best)}<br><b class="o">Watch out:</b> ${dot(weak)}</p><i class="ksp"></i>${j>=0&&DCI.L.length>1?pdwStep('data-dcin','',(j+1)+' of '+DCI.L.length):''}${DCI.call?'<button type="button" class="kgo" data-dcig>CALL IT</button>':''}</div>`);
+ dciFrom=from||null;
+ e.addEventListener('click',x=>{const b=x.target.closest&&x.target.closest('button');if(!b)return;if(b.dataset.dcin){const L=DCI.L,k=L.indexOf(DCI.id);dciOpen(L[(k+ +b.dataset.dcin+L.length)%L.length],from);const f=document.querySelector(`#dcip [data-dcin="${b.dataset.dcin}"]`);if(f)f.focus({preventScroll:true})}else if(b.dataset.dcig!=null){const c=DCI.call;dciFrom=null;dciClose();c(DCI.id)}})}
 /* v2.22-t4: down and distance for the pick screen (dcDD), from this phone's own copy of the game (G, set by olApply / olHand), never from the room doc. v4.80 (#178): the old situation bar (dcBar) and dcSpot had no callers and are gone. */
 function dcDn(){if(G.pat)return'TWO-POINT TRY';return ORD[clamp(G.down||1,1,4)-1]+' & '+(G.fd>=100?'GOAL':Math.max(1,Math.round(G.fd-G.los)))}
-/* v3.08: the BASIC / ADVANCED switch on CALL YOUR DEFENSE and BOOK > DEFENSE. It flips the one setting S.dfx (SETTINGS > DEFENSE PLAYBOOK is the same value). Online it is not a switch: the words ONLINE: BASIC. */
-function dfxSwitch(){if(OL.on)return'<div class="dfxs"><span class="dfxo">Online uses the '+DEF_BASIC.length+' basic calls</span></div>';const adv=!!S&&S.dfx==='advanced';
- return`<div class="dfxs" role="group" aria-label="DEFENSE PLAYBOOK">${[['basic','BASIC'],['advanced','ADVANCED']].map(x=>`<button type="button" class="btn xs ${(x[0]==='advanced')===adv?'sel':'alt'}" data-dfx="${x[0]}" aria-pressed="${(x[0]==='advanced')===adv}">${x[1]}</button>`).join('')}</div>`}
-function dfxApply(){try{const v=dfxAdv()?'advanced':'basic',foc=()=>{const b=document.querySelector('.screen.on .dfxs [data-dfx="'+v+'"]');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('dc:foc',x)}};
- const d=$('dcs');if(d&&d.classList.contains('on')&&DC.on&&G){if(DC.sel!=='auto'&&!DFA().some(x=>x.id===DC.sel))DC.sel='auto';
-  const t=d.scrollTop,ko=!!d.querySelector('.dckey:not([hidden])');dcPaint();d.scrollTop=t;if(ko){const k=d.querySelector('.dckey');if(k){k.hidden=false;const kb=d.querySelector('[data-dckey]');if(kb)kb.setAttribute('aria-expanded','true')}}foc()}
- const b=$('book');if(b&&b.classList.contains('on')&&BOK.sub==='bd'){const y=b.querySelector('.bkscroll'),t=y?y.scrollTop:0;boDraw();const z=b.querySelector('.bkscroll');if(z)z.scrollTop=t;foc()}}catch(e){quiet('dc:dfxApply',e)}}
+function dfxApply(){try{if(DC.on&&UI.scr==='dcs'){if(DC.sel!=='auto'&&!DFA().some(x=>x.id===DC.sel))DC.sel='auto';dcPaint()}if(UI.scr==='book')boDraw()}catch(e){quiet('dc:dfxApply',e)}}   /* S.dfx changed: the cards again */
 /* v3.57: where their drive starts, in the drive log's words (start = yards from THEIR goal line) */
 const dcWhere=st=>{st=Math.round(st);return st>50?'your '+(100-st):st<50?'their '+st:'midfield'};
 /* v3.59: the situation is the biggest thing on the pick screen: down and distance in the large pixel font, then one line "at your 30 · down 7 0-7 · Q1 1:29" (online: and PICK IN n).
    AUTO shows what it will call: the pick is decided when the screen opens (offline the rules call dcAutoCall, as before; online the same weighted draw pickSit() that the pick used to make at CALL IT),
    kept in DC.auto and used by CALL IT and by the 30 s timer, so the defense shown is the defense played. */
-function dcSit(){const d=G.me-G.op,on=OL.on&&!G.dfo,st=on?G.los:DC.start;return`${G.pat&&on?'':'at '+dcWhere(st)+' · '}${d>0?'up':d<0?'down':'tied'} ${G.me}-${G.op} · ${xpQ(G)}`}
 function dcDD(){return OL.on&&!G.dfo?dcDn():'1ST & 10'}
 function dcAutoPick(){try{if(!DC.auto||!DFA().some(x=>x.id===DC.auto))DC.auto=OL.on&&!G.dfo?pickSit().id:dcAutoCall(DC.start)}catch(e){DC.auto=dcAutoCall(DC.start)}return DC.auto}
 /* v5.92 (#578): the screen itself is dcn.js */
@@ -155,7 +156,7 @@ function dcAsk(start,D){
  const own=D?!D.first:S&&S.dcall==='KEEP',last=D&&D.prev?defId(D.prev):G.dcLast&&defId(G.dcLast);
  G.poss='opp';G.mode='dcall';DC.on=true;DC.start=start;DC.D=D||null;DC.n=(DC.n|0)+1;DC.auto=D&&D.sug?defId(D.sug):null;DC.sl=0;DC.sel=own&&last&&DFA().some(d=>d.id===last)?last:'auto';   /* v4.53 (#126 21): the suggestion is where a drive starts, unless DEFAULT CALL is KEEP LAST */
  updCtl();if(DCN.ask()){DC.sel='auto';dcGo();return}   /* online: AUTO for the rest of this drive */
- dcPaint();show('dcs');const e=$('dcs');e.scrollTop=0;
+ show('dcs');dcPaint();const e=$('dcs');e.scrollTop=0;   /* on the screen first: the cards fit their words to the size they have */
  try{const b=DCN.first(e);b&&b.focus({preventScroll:true})}catch(x){quiet('dc:dcAsk',x)}}
 function dcSelect(id){if(!DC.on||id!=='auto'&&!DFA().some(d=>d.id===id))return;DC.sel=id;dcPaint()}
 /* v2.35: AUTO calls by the textbook table, the `rules` policy of the defense brain (def-brain.js, BOTS chat B), ported as it is. It sees only what the player sees on the pick screen:
@@ -182,10 +183,9 @@ function dcGo(rest){
 const dcLine=c=>'YOU CALLED '+dcName(c.sch)+' · THEY '+(c.style==='RUN'?'RAN':'PASSED')+' IT';
 /* v5.93 (#599): MENU on the defense screen (a touch screen has no Escape). On an upright phone the game asks to turn it first; MENU opens when it is turned */
 function dcMenu(){pzOpen();if(GPZ.on)return;const g=G,t=setInterval(()=>{if(GPZ.on||!G||G!==g||!DC.on||UI.scr==='dcs'){clearInterval(t);return}if(!TURN.on){clearInterval(t);pzOpen()}},150)}
-document.addEventListener('click',e=>{try{if(!DC.on)return;if(e.target.closest&&e.target.closest('#dcs [data-dcmn]')){dcMenu();return}const ob=e.target.closest&&e.target.closest('#dcs [data-dcopt]');if(ob){DC.opt=!DC.opt;dcPaint();return}   /* v4.59 (#137): BASIC / ADVANCED / KEY under OPTIONS */
- const kb=e.target.closest&&e.target.closest('#dcs [data-dckey]');if(kb){const k=$('dcs').querySelector('.dckey');k.hidden=!k.hidden;kb.setAttribute('aria-expanded',!k.hidden);return}const sb=e.target.closest&&e.target.closest('#dcs [data-dsl]');if(sb){dcSlSet(+sb.dataset.dsl);return}const b=e.target.closest&&e.target.closest('#dcs [data-dc]');if(!b)return;
- DC.sel=b.dataset.dc==='go'?'auto':b.dataset.dc;dcGo()}catch(x){quiet('dc:on click',x)}});
-(function(){const e=document.getElementById('dcs');if(e)for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'&&!document.getElementById('dcip')){x.preventDefault();pzOpen()}else if(ev==='keydown'&&(x.key==='x'||x.key==='X')&&!x.repeat){const g=e.querySelector('[data-dc=go]');if(g)g.click()}})})(); /* keys typed here never reach the game; v5.92 (#575): Escape opens MENU (it meant AUTO) */
+document.addEventListener('click',e=>{try{if(!DC.on)return;if(e.target.closest&&e.target.closest('#dcs [data-dcmn]')){dcMenu();return}const sb=e.target.closest&&e.target.closest('#dcs [data-dsl]');if(sb){dcSlSet(+sb.dataset.dsl);return}const b=e.target.closest&&e.target.closest('#dcs [data-dc]');if(!b)return;
+ DC.sel=b.dataset.dc;dcGo()}catch(x){quiet('dc:on click',x)}});
+(function(){const e=document.getElementById('dcs');if(e)for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'&&!document.getElementById('dcip')){x.preventDefault();if(!DCN.esc())pzOpen()}else if(ev==='keydown'&&(x.key==='x'||x.key==='X')&&!x.repeat)DCN.auto()})})(); /* keys typed here never reach the game; v5.92 (#575): Escape opens MENU (it meant AUTO) */
 
 /* ----- v3.76 the SLANT chip (DEFENSE ONLY and the online defense phone: the snaps I defend for real; a simulated drive has no snaps, so no chip). NONE is the default and it resets after each snap.
    The arrows point the way the line moves on the screen: up/down on the field as drawn, left/right when the field is turned upright. ----- */

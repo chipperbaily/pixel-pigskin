@@ -10,12 +10,13 @@ const RRT=()=>G&&G.dfo?G.dfo.r:S.r; /* v2.58: the ratings of the team with the b
    The lists: GSTART here (a game starts), RKRES in rk.js (a ranked result), FSYNC in fd.js (the friends sync), ENDSHOW in scr.js (the final screen). Nobody replaces startGame, rkApply, fdSync or endGameShow. */
 function partList(names){const P={},run=(k,c,up)=>{for(const n of up?names.slice().reverse():names){const p=P[n];if(p&&p[k])p[k](c)}};
  return{add(n,p){if(!names.includes(n)||P[n])throw new Error('partList: '+n);P[n]=p},before(c){run('before',c)},after(c){run('after',c,1)},done(c){run('done',c,1)}}}
-const GSTART=partList(['quick',   /* qpx.js   ONE DRIVE and COACH ONLY, from QUICK PLAY's EXH; arms 'drive' */
+const GSTART=partList(['hom',      /* hom.js   after, last of all: whose player stands on HOME */
+ 'quick',   /* qpx.js   ONE DRIVE and COACH ONLY, from SCRIMMAGE's EXH; arms 'drive' */
  'drive',    /* od.js    ONE DRIVE's situation; marks the game */
  'daily',    /* dl.js    the DAILY's ratings, level and rival; marks the game */
  'season',   /* sea.js   the season a ranked game counts for */
  'rival',    /* rkc.js   the ranked rival's name and colours: before 'myteam', which checks the jerseys */
- 'myteam',   /* rt.js    MY RANKED TEAM */
+ 'myteam',   /* rt.js    MY TEAM: RANKED, DAILY and SCRIMMAGE */
  'ranked',   /* rk.js    the ranked ratings, level and coin toss; marks the game */
  'tell',     /* n3.js    after: says once why a game is on PIXEL */
  'fresh',    /* penew.js nothing of the last STADIUM game is left */
@@ -25,8 +26,8 @@ function startGame(){const c={};GSTART.before(c);startGameCore();GSTART.after(c)
 function startGameCore(){
  gsClear(); /* v1.77: a new game replaces any saved one */
  const ex=EXH;EXH=null;const o=ex?ex.o:nextOpp(),home=ex?ex.home:homeOf(o);
- G={opp:o,oc:o.col||COLORS[o.ci],label:typeof RKD!=='undefined'&&RKD.arm?'RANKED':ex?'QUICK PLAY':nextLabel(),exh:!!ex,home,qLen:S.qLen,clock:S.qLen*4,me:0,op:0,los:25,down:1,fd:35,mode:'banner',ot:false,play:null,bn:null,kick:null,t:0,poss:'me',
-  st:{att:0,comp:0,pyd:0,ryd:0,to:0,ints:0,sacks:0,fdn:0,ptd:0,rtd:0,xp:[0,0],fg:[0,0],tp:[0,0]},r2:r2new(),qs:{me:[0,0,0,0,0],op:[0,0,0,0,0]},pl:{},ost:{dr:0,pl:0,yd:0,td:0,fg:0,to:0,pt:0},half:false,first:(ex&&(ex.first==='me'||ex.first==='opp'))?ex.first:ex?'me':Math.random()<.5?'me':'opp',bp:{x:25,y:20,z:0},to:{me:3,op:3},ro:0,rs:rngSeed()}; /* v3.93: rs = the game's random stream (eng.js grn), seeded here */ /* v5.29 (owner): a league's first game is a coin toss too (it always gave you the ball); only an exhibition with no set side (QUICK PLAY) gives you the ball. */ /* v1.48: coin toss, random who gets the ball first. v2.40: ex.first is set by REMATCH (the other team gets the opening kick); to = timeouts left this half, ro = seconds the last play's run-off took (a timeout gives them back) */
+ G={opp:o,oc:o.col||COLORS[o.ci],label:typeof RKD!=='undefined'&&RKD.arm?'RANKED':ex?'SCRIMMAGE':nextLabel(),exh:!!ex,home,qLen:S.qLen,clock:S.qLen*4,me:0,op:0,los:25,down:1,fd:35,mode:'banner',ot:false,play:null,bn:null,kick:null,t:0,poss:'me',
+  st:{att:0,comp:0,pyd:0,ryd:0,to:0,ints:0,sacks:0,fdn:0,ptd:0,rtd:0,xp:[0,0],fg:[0,0],tp:[0,0]},r2:r2new(),qs:{me:[0,0,0,0,0],op:[0,0,0,0,0]},pl:{},ost:{dr:0,pl:0,yd:0,td:0,fg:0,to:0,pt:0},half:false,first:(ex&&(ex.first==='me'||ex.first==='opp'))?ex.first:ex?'me':Math.random()<.5?'me':'opp',bp:{x:25,y:20,z:0},to:{me:3,op:3},ro:0,rs:rngSeed()}; /* v3.93: rs = the game's random stream (eng.js grn), seeded here */ /* v5.29 (owner): a league's first game is a coin toss too (it always gave you the ball); only an exhibition with no set side (SCRIMMAGE) gives you the ball. */ /* v1.48: coin toss, random who gets the ball first. v2.40: ex.first is set by REMATCH (the other team gets the opening kick); to = timeouts left this half, ro = seconds the last play's run-off took (a timeout gives them back) */
  {const ps=persTake(ex);if(ps)G.psty=ps}
  if(ex?ex.eng==='new':typeof lgEngGame==='function'&&lgEngGame())G.eng='new';   /* v5.80 (#439): or the league's engine (n3l.js) */
  try{dsStart()}catch(e){quiet('p2:startGame',e)}   /* v4.12: the opponent's defensive style (league: by team) and, in an exhibition, the scouting line (scout.js) */
@@ -327,8 +328,8 @@ function tackled(r){
   let pt=clamp(.83+(G.opp.def-5)*.045-(r.rating-5)*.03+(near-1)*.1,.3,.99); /* v2.99: base .77 to .83 (about 1 try in 6 missed at level 5 against an average runner, was about 1 in 4) */ /* v1.62: base .66 to .77 (the bot measured 60% of attempts made at .66, about 75% now) */
   if(dd>=.95)pt*=.88;
   if(r.jk>0)pt*=clamp(.7-(RRT().rb-5)*.03,.5,.8); /* v3.01: a juke lowers the tackle chance for .5 s (about 58% instead of 83% at level 5 against an average back); no stun, no untouchable time */
-  TK.a++;if(window.__TKA)window.__TKA(pt,d);if(grn()<pt){TK.s++;if(window.__TKS)window.__TKS();if(G.play)G.play.tk=d;tackleAnim(r,d);return true}   /* v3.93: the Bots' tackle hooks (__TKA, __TKS) are built in, since the roll is grn() now. bot13.js still patches the old text, kept here so its patch point stays found (it then changes only this comment): TK.a++;if(Math.random()<pt){TK.s++; */
-  r2g().mt++;d.cool=1;d.stun=dd>=.95?.7:.45;r.stumble=dd>=.95?0:.4;d.miss=0;d.mdir=Math.sign(r.x-d.x)||1;if(dd<.95)engEmit('BROKEN_TACKLE',{mine:true,x:r.x,y:r.y})}
+  if(G.play&&G.play.fcx===undefined)G.play.fcx=d.x;TK.a++;if(window.__TKA)window.__TKA(pt,d);if(grn()<pt){TK.s++;if(window.__TKS)window.__TKS();if(G.play)G.play.tk=d;tackleAnim(r,d);return true}   /* v3.93: the Bots' tackle hooks (__TKA, __TKS) are built in, since the roll is grn() now. bot13.js still patches the old text, kept here so its patch point stays found (it then changes only this comment): TK.a++;if(Math.random()<pt){TK.s++; */
+  r2g().mt++;if(G.play)G.play.mst=(G.play.mst|0)+1;d.cool=1;d.stun=dd>=.95?.7:.45;r.stumble=dd>=.95?0:.4;d.miss=0;d.mdir=Math.sign(r.x-d.x)||1;if(dd<.95)engEmit('BROKEN_TACKLE',{mine:true,x:r.x,y:r.y})}
  return false}
 /* v1.60: tackle poses. The runner falls away from the tackler, the tackler and anyone within 1.8 yards dive toward him; the poses run on the draw clock (drawP) */
 function tackleAnim(r,d){
@@ -585,6 +586,7 @@ function throwAt(lx,ly){
  const d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y));
  try{tutMove(p.it?'tap':'drag')}catch(e){quiet('p2:throwAt',e)}   /* v3.40: the guided drive watches for a drag throw and a quick throw */
  if(!p.it){let bd=6,bt=null;for(const r of G.recs){const dd=Math.hypot(r.x-ax0,r.y-ay0);if(dd<bd){bd=dd;bt=r}}p.it=bt}   /* v3.44: the intended receiver = the one nearest the aim point within 6 yards (the recorder's rule); none = null */
+ p.wm=!!qmv;p.wr=p.it?p.it.k==='WR'||p.it.k==='TE'||p.it.k==='RB'?Math.min(...G.defs.map(d=>dst(d,p.it))):null:null;   /* #603: for WHY IT HAPPENED (p3.js rcWhy): was he moving, how much room had the receiver at the throw */
  p.phase='air';p.tt=p.t;updCtl();p.land=L;p.sg=sg*AIM_SCAT;   /* v5.18 (#257): the scatter, for the replay (rpf.js) */
  {const q2=r2g();q2.hs+=Math.max(0,p.tt||0);q2.hn++;if(L.x-G.los>=20){q2.da++;p.deep=1}}p.ball={x:q.x,y:q.y,z:0,sx:q.x,sy:q.y,d0:d,t:0,fl:floatF(L.x),dur:Math.max(.3,d/airSpd(L.x))};engEmit('THROW',{x:L.x,y:L.y,deep:L.x-G.los,bullet:!!G.bullet});}
 function updateBall(dt){
@@ -609,7 +611,7 @@ function resolveCatch(){
  const pc=clamp(CATCH_BASE+(G.pat?.08:0)+.076*Math.min(dd,5)+.04*((r.cat!=null?r.cat:R.wr)-5)+.025*(acc-5)-Math.max(0,b.d0-22)*.01-(o.def-5)*.015-Math.max(0,rd-1.5)*.05-Math.max(0,2.2-dd)*(L.x-G.los>=15?.07:.04)-(G.bullet?BUL.pc:0)-(L.x-G.los<QUICK_X?Math.max(0,QUICK_R-dd)*QUICK_PC:0),.1,.98);   /* v3.38: a contested short catch is a little harder */
  const open=dd>=4.5; /* v1.61: a wide open receiver (no defender within 4.5 yards) with the ball in his ring catches it about every time (a bullet still costs .12) */ /* v1.60: a defender within 2.2 yards makes it a contested catch: up to -.09 */
  if(grn()<(open?Math.max(pc,.995-(G.bullet?BUL.pc:0)):pc)){
-  engEmit('CATCH',{x:r.x,y:r.y});G.st.comp++;if(p.deep)r2g().dc++;p.ct={x:r.x,y:r.y};for(const d of G.defs){d.spd=d.spdFull;d.lock=0}G.ol.forEach(o=>o.lock=0);p.ball=null;p.phase='run';p.runner=r;r.jk=0;r.rating=r.sr!=null?r.sr:R.wr;r.inv=(r.x-G.los>=12||r.x-G.los<QUICK_X||G.def&&G.def.fam==='M'?0:.25);   /* v3.38: no free step after a short catch */   /* v3.21: no untouchable moment against man coverage (the defender is on him) */   /* v3.13: no untouchable moment after a catch 12+ yards downfield */
+  engEmit('CATCH',{x:r.x,y:r.y});G.st.comp++;if(p.deep)r2g().dc++;p.wc=dd;p.ct={x:r.x,y:r.y};for(const d of G.defs){d.spd=d.spdFull;d.lock=0}G.ol.forEach(o=>o.lock=0);p.ball=null;p.phase='run';p.runner=r;r.jk=0;r.rating=r.sr!=null?r.sr:R.wr;r.inv=(r.x-G.los>=12||r.x-G.los<QUICK_X||G.def&&G.def.fam==='M'?0:.25);   /* v3.38: no free step after a short catch */   /* v3.21: no untouchable moment against man coverage (the defender is on him) */   /* v3.13: no untouchable moment after a catch 12+ yards downfield */
   for(const d of G.defs)d.wait=0;
   G.recs.forEach(x=>{if(x!==r)x.cont=false});updCtl();return}
  if(dd<1.9&&grn()<(INT_FAIL+(o.def-5)*.03+(5-acc)*.01)*intBehind(nd,L)*(L.x-G.los>=15?INT_DEEP_F:1)){intercept(L.x,L.y);return}   /* v4.41 (Bots #99): a contested deep ball (15+ yd past the line) is picked .6 as often */

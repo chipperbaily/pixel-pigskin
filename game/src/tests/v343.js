@@ -25,5 +25,5 @@ function season(pp){const S=()=>pp.S();let g=0;while(S().phase==='reg'&&S().week
 {const {pp,w}=league(true,5);w.document.body.insertAdjacentHTML('beforeend','');pp.openSet();
  const h=()=>w.document.getElementById('gset').innerHTML;pp.hsSetTab&&0;
  pp.HS.home=false;pp.HS.set='lg';pp.openSet();const body=h();ok(/data-ag="1"/.test(body)&&/data-ag="0"/.test(body),'7: SETTINGS > LEAGUE shows AGING ON / OFF before the first game');
- const sc=pp.stdSimMy();pp.stdFinishWeek(0,sc[0],sc[1],'sim');pp.HS.set='lg';pp.openSet();const b2=h();ok(!/data-ag=/.test(b2)&&/change it between seasons/i.test(b2),'7b: mid-season it is shown, not changeable')}
+ const sc=pp.stdSimMy();pp.stdFinishWeek(0,sc[0],sc[1],'sim');pp.HS.set='lg';pp.openSet();const b2=h();ok(!/data-ag=/.test(b2)&&/change it between seasons/i.test(Object.values(pp.STP.D.vals).map(v=>v.full).join()),'7b: mid-season it is shown, not changeable')}
 console.log(fails?('FAILED '+fails+' of '+n):('ALL '+n+' CHECKS PASSED'));process.exit(fails?1:0)

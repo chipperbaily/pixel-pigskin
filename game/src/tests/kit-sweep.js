@@ -33,14 +33,14 @@ const found=new Set();
     if(light&&/^(DIV|SECTION|DETAILS|ASIDE|UL)$/.test(e.tagName)&&r.width*r.height>20000){const c=rgb(cs.backgroundColor);if((c.length<4||c[3]>.9)&&lum(c)<.06)out.push('DARK | '+nm(e))}
     if(own){if(e.scrollWidth>e.clientWidth+1&&/hidden|clip/.test(cs.overflowX))out.push('CUT | '+nm(e));if(cs.overflowWrap==='anywhere'||cs.wordBreak==='break-all'||cs.overflowWrap==='break-word'){let br=false;for(const tn of e.childNodes){if(tn.nodeType!==3)continue;const t=tn.textContent,re=/\S{2,}/g;let m;while((m=re.exec(t))&&!br){const rg=document.createRange();rg.setStart(tn,m.index);rg.setEnd(tn,m.index+m[0].length);const rs=[...rg.getClientRects()].filter(x=>x.width>0);if(rs.length>1&&Math.abs(rs[0].top-rs[rs.length-1].top)>2)br=true}}if(br)out.push('CUT | breaks inside a word: '+nm(e))}
      const fg=rgb(cs.color),bg=bgOf(e);if(bg&&fg[3]!==0){const L1=lum(fg),L2=lum(bg),cr=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05),fs=parseFloat(cs.fontSize),big=fs>=24||(fs>=18.7&&+cs.fontWeight>=700);if(cr<(big?3:4.5))out.push('CONTRAST | '+cr.toFixed(1)+':1 '+nm(e))}}
-    if(e.tagName==='BUTTON'||(e.classList&&e.classList.contains('btn'))){const c=rgb(cs.backgroundColor);if(c[0]>230&&c[1]>190&&c[2]<80&&(c.length<4||c[3]>.5))yellow++;
+    if(e.tagName==='BUTTON'||(e.classList&&e.classList.contains('btn'))){const c=rgb(cs.backgroundColor);if(c[0]>230&&c[1]>190&&c[2]<80&&(c.length<4||c[3]>.5))yellow+=e.closest('.sgd')?0:1;
      if(r.height<43.5||r.width<43.5)out.push('SMALL | '+Math.round(r.width)+'x'+Math.round(r.height)+' '+nm(e))}}
    if(yellow>1&&!document.documentElement.classList.contains('tm'))out.push('YELLOW | '+yellow+' yellow buttons');   /* v5.10 (#225 B): with TEAM COLORS on, a yellow team's colour is not the theme's one yellow button (v510tm checks the trim's contrast) */return[...new Set(out)]}},retired);
   const step=async(name,fn,arg)=>{try{await p.evaluate(fn,arg)}catch(e){found.add(tag+' | '+name+' | STEP | '+String(e.message||e).slice(0,80));return}await p.waitForTimeout(300);
    const r=await p.evaluate(l=>window.__sweep(l),theme==='light');for(const x of r)found.add(tag+' | '+name+' | '+x)};
   await step('HOME',()=>window.__pp.ttlShow(true));
   await step('HOME signed out',()=>{const pp=window.__pp;window.__lnkT=pp.LNK.test;pp.LNK.test=1;pp.ttlShow(true)});await p.evaluate(()=>{const pp=window.__pp;pp.LNK.test=window.__lnkT;pp.ttlShow(true)});   /* v5.03 (#219): the 'Sign in' link shows only when sign-in can work (acOk); here it is forced so its contrast is checked */
-  for(const k of['lg','pb','help','set'])await step('HOME > '+k.toUpperCase(),k=>{const pp=window.__pp;pp.ttlShow(true);const b=document.querySelector('#ttl [data-tt="'+k+'"]');if(!b)throw new Error('no '+k);b.click()},k);
+  for(const k of['lg','pb','help','set'])await step('HOME > '+k.toUpperCase(),k=>{const pp=window.__pp;if(k==='lg'){pp.hmOpen('lg');return}if(k==='pb')pp.hmOpen('help');else pp.ttlShow(true);const b=document.querySelector(k==='pb'?'[data-htp=book]':'#ttl [data-tt="'+k+'"]');if(!b)throw new Error('no '+k);b.click()},k);
   await step('league hub',()=>{const pp=window.__pp;const d=pp.stdDraft('SWEEP',undefined,false);pp.stdNew(d,1);window.__id=pp.S().id;pp.hmPlay(window.__id)});
   /* v5.05 (#222): dark team colours (rust, purple) as team names on the hub, also after a theme switch that does not redraw the screen */
   await step('league hub, dark team colours',()=>{const pp=window.__pp,S=pp.S(),cs=['#9f4928','#7f29ae','#1b2a6b','#5a1010'];(S.teams||[]).forEach((t,i)=>{if(t&&t.col){window.__tc=window.__tc||[];window.__tc[i]=t.col.c;t.col.c=cs[i%4]}});pp.hmPlay(window.__id)});
@@ -56,7 +56,7 @@ const found=new Set();
   await step('QUICK PLAY game',async()=>{const pp=window.__pp;pp.ttlShow(true);pp.xhQuick();await new Promise(r=>setTimeout(r,400));const G=pp.G();if(G&&G.mode==='kickoff')pp.kickDeep()});
   await p.waitForTimeout(2000);
   await step('CALL A PLAY (BASIC)',async()=>{const pp=window.__pp;for(let i=0;i<40&&pp.G()&&pp.G().mode!=='presnap';i++){if(pp.G().bn)pp.G().bn.left=0;await new Promise(r=>setTimeout(r,120))}localStorage.setItem('pixelPigskin.ofx','BASIC');pp.openCalls()});
-  await step('play info',()=>{const b=document.querySelector('#pcs [data-ofi]');if(!b)throw new Error('no (i)');b.click()});
+  await step('play info',()=>{const b=document.querySelector('#pcs .dci');if(!b)throw new Error('no (i)');b.click()});
   /* v5.10 (#225 B): TEAM COLORS ON with four sample teams (dark pair, light pair, clashing pair, normal), at 844 in every theme */
   if(vp.width===844)for(const[tn,tc]of[['navy/maroon',{c:'#14213d',d:'#5a1010'}],['yellow/white',{c:'#ffe600',d:'#ffffff'}],['red/green',{c:'#d00000',d:'#00a000'}],['normal',{c:'#1f6feb',d:'#f0f0f0'}]]){
    await p.evaluate(tc=>{const pp=window.__pp;try{pp.gameReset&&pp.gameReset()}catch(e){}localStorage.setItem('pixelPigskin.teamcol','{"v":1,"on":1}');pp.TM.over=tc},tc);

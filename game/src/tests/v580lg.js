@@ -1,13 +1,13 @@
-/* v5.80 (#485, Gameplay) STADIUM IN A LEAGUE GAME. Node only, about 2 min.
+/* v5.80 (#485, Gameplay) GRIDIRON IN A LEAGUE GAME. Node only, about 2 min.
    node v580lg.js <built engine.js> <pack engine.js>
-   Plays league games (startGame with no EXH, the league's own schedule) by bots, on PIXEL and on STADIUM (G.eng 'new', as Build sets it):
-   1 a league game on STADIUM runs through the pack, reaches a final and records it (afterGameRecord: the week moves on), with a league FINAL (exh false);
+   Plays league games (startGame with no EXH, the league's own schedule) by bots, on PIXEL and on GRIDIRON (G.eng 'new', as Build sets it):
+   1 a league game on GRIDIRON runs through the pack, reaches a final and records it (afterGameRecord: the week moves on), with a league FINAL (exh false);
    2 the setup carries MY LEAGUE TEAM: setup.teams.roster = S.ro, teams.me = S.r, teams.names = S.names, and the opponent is the league's;
    3 two league games in a row in one session: the second starts clean (no play, kick or drive left over) and runs through the pack;
    4 a tied game goes to overtime and ends (playoff phase: the league's tie rule decides it);
    5 a resumed game before their kickoff plays the kickoff (pack 30+), and one before a snap resumes at the same spot;
    6 PIXEL league games never call the pack;
-   7 STADIUM against PIXEL over the same number of league games: points, yards and sacks side by side (a NOTE, no pass mark). */
+   7 GRIDIRON against PIXEL over the same number of league games: points, yards and sacks side by side (a NOTE, no pass mark). */
 const fs=require('fs'),path=require('path');const[,,PHONE,PACK]=process.argv;const P0=require(path.resolve(PACK));
 let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
 const mem={};globalThis.localStorage={getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]},key:i=>Object.keys(mem)[i]||null,get length(){return Object.keys(mem).length},clear(){for(const k in mem)delete mem[k]}};
@@ -26,7 +26,7 @@ function play(B,until){const{E,M,L}=B;const X=L;let n=0,pm=null;while(E.G().mode
 const box=G=>({pts:G.me,opp:G.op,yd:(G.st.pyd|0)+(G.st.ryd|0),sk:G.st.sacks|0,att:G.st.att|0});
 const tot={new:[],classic:[]};
 /* 1, 2, 3, 6, 7 */
-for(const eng of['new','classic']){const tag=eng==='new'?'STADIUM':'PIXEL';
+for(const eng of['new','classic']){const tag=eng==='new'?'GRIDIRON':'PIXEL';
  for(let k=0;k<4;k++){const B=boot(4001+k*7919+(eng==='new'?0:1));const{L}=B;const S=L.S(),w0=S.week|0,gl0=JSON.stringify(S.log||S.gl||'').length;
   for(let gN=0;gN<3;gN++){const n0=B.kp.n,s0=B.snaps|0;L.start(eng==='new'?'new':null);const G=L.G();
    if(gN>0&&eng==='new')ok(!(L.PEN.p&&L.PEN.p.state&&L.PEN.p.state.phase==='done')&&!G.ka&&!L.PEN.od&&!L.PEN.koDue&&!L.PEN.sbx,tag+' 3 league game '+(gN+1)+' in one session starts clean (no play, kick or drive left over)');
@@ -42,19 +42,19 @@ for(const eng of['new','classic']){const tag=eng==='new'?'STADIUM':'PIXEL';
 /* 4 overtime in a playoff game: the score is made level at each snap in the last 40 s, until a game reaches overtime (a few seeds) */
 {let done=null;for(let t=0;t<6&&!done;t++){const B=boot(777+t*31);const{L}=B;L.setG((G,S)=>{S.phase='playoff';S.po=S.po||[S.sched[0]];S.round=0});L.start('new');let otSeen=false,otPlays=0,n0=0;
  const r=play(B,G=>{if(G.half&&!G.ot&&G.clock<=40&&G.mode==='presnap')G.op=G.me;if(G.ot&&!otSeen){otSeen=true;n0=B.kp.n}return false});if(otSeen){otPlays=B.kp.n-n0;done={r,G:L.G(),otPlays,errs:B.errs.length}}}
- ok(!!done&&done.r==='over','STADIUM 4 a playoff game tied after regulation goes to overtime and ends ('+(done?done.r+', '+done.G.me+'-'+done.G.op+', '+done.otPlays+' pack plays in overtime':'no overtime reached')+')');
- ok(!!done&&done.errs===0,'STADIUM 4 no errors')}
+ ok(!!done&&done.r==='over','GRIDIRON 4 a playoff game tied after regulation goes to overtime and ends ('+(done?done.r+', '+done.G.me+'-'+done.G.op+', '+done.otPlays+' pack plays in overtime':'no overtime reached')+')');
+ ok(!!done&&done.errs===0,'GRIDIRON 4 no errors')}
 /* 5 resume before their kickoff, and before a snap */
 if((+P0.pack||0)>=30){const B=boot(999);const{L}=B;L.start('new');
  let r=play(B,G=>G.mode==='presnap'&&G.poss==='me'&&G.clock<G.qLen*3);r=r==='stop'?'saved at '+L.G().los:r;const G=L.G();const at=G.los,dn=G.down;L.gsw(null);
- ok(L.gsHas()&&r!=='over','STADIUM 5 the game was saved at a snap ('+r+')');
+ ok(L.gsHas()&&r!=='over','GRIDIRON 5 the game was saved at a snap ('+r+')');
  const k0=L.PEN.kick;L.gsr();const G2=L.G();let n=0;while(G2.mode!=='presnap'&&n++<400){B.E.step(.033)}
- ok(L.G().los===at&&L.G().down===dn&&L.G().eng==='new','STADIUM 5 a resumed game before a snap comes back at the same spot on STADIUM ('+L.G().los+' / '+at+')');
+ ok(L.G().los===at&&L.G().down===dn&&L.G().eng==='new','GRIDIRON 5 a resumed game before a snap comes back at the same spot on GRIDIRON ('+L.G().los+' / '+at+')');
  L.setG(G=>{G.mode='banner'});L.gsw({k:'me',x:25});L.gsr();n=0;let kk=null;while(n++<4000){const K=L.PEN.kick;if(K&&K!==k0&&(K.kind==='koret')){kk=K;break}if(L.G().mode==='presnap'&&n>50)break;B.E.bot(B.M.random);B.E.step(.033)}
- ok(!!kk,'STADIUM 5 a resumed game before their kickoff plays the kickoff ('+(kk?kk.end+' to '+Math.round(kk.x):'none')+')');
- const r2=play(B);ok(r2==='over','STADIUM 5 the resumed game reaches a final ('+r2+')')}
+ ok(!!kk,'GRIDIRON 5 a resumed game before their kickoff plays the kickoff ('+(kk?kk.end+' to '+Math.round(kk.x):'none')+')');
+ const r2=play(B);ok(r2==='over','GRIDIRON 5 the resumed game reaches a final ('+r2+')')}
 else console.log('     SKIP 5 (pack before 30 has no kickoffs)');
 /* 7 */
 const av=(a,f)=>(a.reduce((s,x)=>s+f(x),0)/a.length).toFixed(1);
-for(const e of['new','classic'])console.log('     NOTE '+(e==='new'?'STADIUM':'PIXEL  ')+' league games '+tot[e].length+': my points '+av(tot[e],x=>x.pts)+', theirs '+av(tot[e],x=>x.opp)+', my yards '+av(tot[e],x=>x.yd)+', sacks '+av(tot[e],x=>x.sk)+', passes '+av(tot[e],x=>x.att));
+for(const e of['new','classic'])console.log('     NOTE '+(e==='new'?'GRIDIRON':'PIXEL  ')+' league games '+tot[e].length+': my points '+av(tot[e],x=>x.pts)+', theirs '+av(tot[e],x=>x.opp)+', my yards '+av(tot[e],x=>x.yd)+', sacks '+av(tot[e],x=>x.sk)+', passes '+av(tot[e],x=>x.att));
 console.log(bad?bad+' FAILED':'ALL OK');process.exit(bad?1:0);

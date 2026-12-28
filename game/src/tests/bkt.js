@@ -69,7 +69,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  ok(await p.locator('[data-bk=share]').count()===(await E(()=>navigator.share?1:0)),'SHARE shown only when navigator.share exists');
  await p.click('[data-bk=copy]');await p.waitForTimeout(200);
  const clip=await E(()=>navigator.clipboard.readText());ok(/^PPSAVE1:g:/.test(clip),'COPY CODE puts the code on the clipboard');ok(await p.locator('#bk [data-bk=copy]').textContent()==='COPIED','COPIED confirmation shown');
- const exp1=await E(()=>Math.max(...window.__pp.rdIdx().map(e=>e.exp|0)));ok(exp1>0,'export time stored in the index entry');
+ const exp1=await E(()=>Math.max(...window.__pp.rdIdx().map(e=>+e.exp||0)));ok(exp1>0,'export time stored in the index entry');
  // clipboard blocked fallback
  await E(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(new Error('blocked'))},configurable:true})});
  await p.click('[data-bk=copy]');await p.waitForTimeout(250);
@@ -95,10 +95,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  await p.click('[data-bk=close]');
  // ---- I. hub question (v3.61): after the first game, once, only for a league that is not safe online (the old 5-game backup reminder is gone)
  const N=await E(async()=>{const pp=window.__pp;pp.rdIdx().forEach(e=>pp.delSlot(e.id));pp.lgNew(pp.lgMake('NAG','NFL'),1);pp.renderHub();const a0=!!document.getElementById('bknag');
-  pp.lgSimMine();pp.renderHub();const a1=!!document.getElementById('bknag');document.querySelector('#bknag [data-bk=nodis]').click();pp.lgSimMine();pp.renderHub();const a2=!!document.getElementById('bknag');return{a0,a1,a2}});
+  pp.lgSimMine();pp.renderHub();const a1=!!document.getElementById('bknag');document.querySelector('#bknag [data-bk=nodis]').click();pp.lgSimMine();pp.renderHub();const q2=document.getElementById('bknag'),a2=!!q2&&!/Your season is only/.test(q2.textContent)/* the one reminder after two games is fr.js keep() */;return{a0,a1,a2}});
  ok(!N.a0&&N.a1&&!N.a2,'the hub asks once after the first game; NOT NOW ends it '+JSON.stringify(N));
  // existing keys unchanged
  const keys=await E(()=>Object.keys(localStorage).map(k=>k.replace(/L[a-z0-9]+/,'<id>')).filter((v,i,a)=>a.indexOf(v)===i).sort());console.log('keys:',keys.join(' '));
- ok(keys.every(k=>/^pixelPigskin\.(idx|playbook|s\.<id>(\.bak)?|safeask|style|usg|fg|tut|lastv|pres|lvseen)$/.test(k)||k==='pp_dev'),'only the existing storage keys are used (v3.61: + safeask, pp_dev set by this test)');
+ ok(keys.every(k=>/^pixelPigskin\.(idx|playbook|s\.<id>(\.bak)?|safeask|style|usg|fg|tut|lastv|pres|lvseen|keep3|tutOld)$/.test(k)||k==='pp_dev'),'only the existing storage keys are used (v3.61: + safeask, pp_dev set by this test)');
  ok(errs.length===0,'no page errors '+errs.join('|'));
- await b.close();console.log(fails?'FAILED '+fails:'ALL PASS')})();
+ await b.close();console.log(fails?'FAILED '+fails:'ALL PASS');process.exit(fails?1:0)})();

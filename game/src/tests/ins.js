@@ -22,7 +22,7 @@ const INS={t:44,r:34,b:21,l:34}; // a typical landscape-iPhone style set, phone 
   await chk('home');
   // hub (league)
   await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('PH','NFL'),1);pp.renderHub()});await p.waitForTimeout(150);await chk('hub');
-  await p.click('[data-fot="next:0"]');await p.waitForTimeout(250);await chk('team sheet');await p.click('[data-fox=x]');
+  
   await p.evaluate(()=>window.__pp.renderHub());
   // field, then call sheet and designer
   await p.evaluate(()=>{const pp=window.__pp;pp.startGame()});await p.waitForTimeout(400);

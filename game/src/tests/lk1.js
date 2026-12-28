@@ -6,7 +6,7 @@ const H=require('./lk/lkh.js');const{check,summary,sleep}=H;
  let e1=null;try{await f1.pp.lnFind('ZZZZZZ')}catch(e){e1=e}
  check('wrong code gives a plain message',!!e1&&/no league/i.test(e1.message),e1&&e1.message);
  let e2=null;try{await f1.pp.lnFind('AB')}catch(e){e2=e}
- check('malformed code refused',!!e2&&/6 letters/i.test(e2.message),e2&&e2.message);
+ check('malformed code refused',!!e2&&/5 numbers/i.test(e2.message),e2&&e2.message);
  /* join with a lower-case, spaced code */
  const code=cm.code,low=(code.slice(0,3)+' '+code.slice(3)).toLowerCase();
  const info=await f1.pp.lnFind(low);

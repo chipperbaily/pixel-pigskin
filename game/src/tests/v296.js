@@ -105,7 +105,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  /* 15b: the in-game MENU > SETTINGS panel carries SEND REPORT only while an online room is live, and the report opens above it */
  {const d0=pp.stdDraft('PROOF 8');pp.stdNew(d0,4)}pp.startGame();pp.G().online=false;pp.OL.on=false;pp.pzSet();
  ok(!D.querySelector('#pzs [data-rp=open]'),'15b: solo game: the in-game SETTINGS panel has no SEND REPORT button (unchanged)');
- pp.G().online=true;pp.OL.on=true;pp.OL.fin=false;pp.pzSet();{const tb=D.querySelector('#pzs [data-pzt=dev]');if(tb)tb.click()}   /* v3.37: SEND REPORT is on the DEVICE tab */
+ pp.G().online=true;pp.OL.on=true;pp.OL.fin=false;pp.pzSet();{const tb=D.querySelector('#pzs [data-setc=acct]');if(tb)tb.click()}   /* v3.37: SEND REPORT is on the ACCOUNT page */
  const rb=D.querySelector('#pzs [data-rp=open]');
  ok(!!rb&&rb.textContent==='SEND REPORT','15b: online room live: the in-game SETTINGS panel has a SEND REPORT button');
  rb.click();

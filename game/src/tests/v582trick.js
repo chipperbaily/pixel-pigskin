@@ -1,6 +1,6 @@
 /* v5.82 (#476 C 3, Gameplay) THE FLEA FLICKER FROM THE PLAY CALL. Node only, about 1 min. node v582trick.js <built engine.js> <pack engine.js (34+)>
    The setup's opts are put on as pk.js sends them (style arcade, fun, funTrick).
-   1 penTricks() lists the pack's trick plays on STADIUM (the FLEA FLICKER), and none in PIXEL, on a 2-point try or on their ball;
+   1 penTricks() lists the pack's trick plays on GRIDIRON (the FLEA FLICKER), and none in PIXEL, on a 2-point try or on their ball;
    2 penTrickCall('flea') makes callPlay() the trick for this snap: the setup goes out with call.name FLEA FLICKER, call.trick flea, type pass, and the pack plays it
      (state.trick, the pitch back);
    3 the next snap is the normal call again (one snap only);
@@ -27,7 +27,7 @@ function play(B,every,maxN){const{E,X,M,log}=B;let n=0,snaps=0,pm=null,want=fals
  return{over:E.G().mode==='over',snaps,trickSnaps,sawTrick}}
 /* 1 */
 {const B=boot('new',true,11);let n=0;while(n++<3000&&!(B.E.G().mode==='presnap'&&B.E.G().poss==='me'))B.E.step(.033);const t=B.X.tricks();
- ok(t.length>=1&&t[0].name==='FLEA FLICKER'&&t[0].p.length===5,'1 STADIUM, my ball: penTricks() lists '+t.map(x=>x.name).join(', '));
+ ok(t.length>=1&&t[0].name==='FLEA FLICKER'&&t[0].p.length===5,'1 GRIDIRON, my ball: penTricks() lists '+t.map(x=>x.name).join(', '));
  B.X.G().pat=true;ok(B.X.tricks().length===0,'1 none on a 2-point try');B.X.G().pat=false;B.X.G().poss='opp';ok(B.X.tricks().length===0,'1 none on their ball');B.X.G().poss='me';
  /* 2 and 3 */
  ok(B.X.call('flea')&&B.X.cp()&&B.X.cp().name==='FLEA FLICKER','2 penTrickCall: callPlay() is the FLEA FLICKER');
@@ -39,7 +39,7 @@ function play(B,every,maxN){const{E,X,M,log}=B;let n=0,snaps=0,pm=null,want=fals
  ok(!B.X.PEN.trk&&(!B.X.cp()||B.X.cp().name!=='FLEA FLICKER'),'3 the next snap is the normal call ('+(B.X.cp()?B.X.cp().name:'RANDOM')+')')}
 /* 4 */
 {const B=boot('new',true,4444);const r=play(B,4);const t=B.log.su.filter(x=>x.call&&x.call.trick&&x.ok).length,refused=B.log.su.filter(x=>x.call&&x.call.trick&&!x.ok).length+B.log.ck.length;
- ok(r.over&&t>=3&&refused===0&&B.errs.length===0,'4 a STADIUM game calling it every 4th snap (the bot may pick over it): final '+r.over+', '+t+' flea flickers of '+r.snaps+' snaps, refused '+refused+', errors '+B.errs.length+' (calls '+B.calls+'/'+B.callOk+'; refused: '+[...new Set(B.log.ck.map(x=>x.why))].join(' | ')+')')}
+ ok(r.over&&t>=3&&refused===0&&B.errs.length===0,'4 a GRIDIRON game calling it every 4th snap (the bot may pick over it): final '+r.over+', '+t+' flea flickers of '+r.snaps+' snaps, refused '+refused+', errors '+B.errs.length+' (calls '+B.calls+'/'+B.callOk+'; refused: '+[...new Set(B.log.ck.map(x=>x.why))].join(' | ')+')')}
 /* 5 */
 {const B=boot('new',false,77);const r=play(B,3);const ref=B.log.ck.concat(B.log.su.filter(x=>x.call&&x.call.trick&&!x.ok)),tr=ref.concat(B.log.su.filter(x=>x.call&&x.call.trick&&x.ok));
  ok(r.over&&tr.length>0&&ref.length===tr.length&&B.errs.length===0,'5 FUN off: the pack refuses all '+tr.length+' ('+(ref[0]&&ref[0].why||'-')+'), they fall back to PIXEL, final '+r.over+', errors '+B.errs.length)}

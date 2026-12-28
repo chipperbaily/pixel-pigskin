@@ -24,7 +24,7 @@ window.__t={mk:s=>{let x=s>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/
  await p.evaluate(()=>{const pp=window.__pp,T=window.__t;const o=Math.random;Math.random=T.mk(36);
   const d=pp.stdDraft('BIG 36',{teams:36,conferences:2,divisions:3,games:12,playoff:8});pp.stdNew(d,0);Math.random=o;pp.renderHub()});
  const sizes=()=>p.evaluate(()=>{let o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k.replace(/^pixelPigskin\./,'')]=localStorage.getItem(k).length}return o});
- const TAPS=[['game','[data-shn=game]'],['league','[data-shn=league]'],['team','[data-shn=team]'],['book','[data-shn=book]'],['look','[data-shn=look]'],['set','[data-shn=set]'],['game2','[data-shn=game]']];
+ const TAPS=[['game','[data-shn=game]'],['league','[data-shn=league]'],['team','[data-shn=team]'],['set','[data-shn=set]'],['game2','[data-shn=game]']];
  const measure=async label=>{
   const r={label};
   r.sizes=await sizes();

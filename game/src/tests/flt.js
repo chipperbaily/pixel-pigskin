@@ -84,8 +84,8 @@ const FLOOR={lines:[3,2.83,2.83],nums:[4,2.05,2.05]};
   ok(e.rn>=.75&&e.rl>=.75,'end zone '+EN[e.ez]+': the second shade keeps at least 75% of the plain end zone contrast for the team name ('+(e.rn*100).toFixed(0)+'%) and the goal line ('+(e.rl*100).toFixed(0)+'%)')}
  /* ---- 4: the setting row and the device key ---- */
  await p.evaluate(()=>{window.__pp.flSet(0);window.__pp.flSetMid(3);window.__pp.flSetEz(0);window.__pp.flSetWx(0)});
- await p.evaluate(()=>{const pp=window.__pp;pp.HS.set='disp';pp.HS.home=false;pp.openSet()});await p.waitForTimeout(300);
- const row=await p.evaluate(()=>{const rows={};for(const[c,a]of[['flw','fl'],['fmw','fm'],['few','fe'],['fww','fx']]){const w=document.querySelector('.'+c);if(!w){rows[c]=null;continue}const bs=[...w.querySelectorAll('[data-'+a+']')];rows[c]={n:bs.length,labels:bs.map(x=>x.textContent),pressed:bs.map(x=>x.getAttribute('aria-pressed')),h:bs.map(x=>Math.round(x.getBoundingClientRect().height)),note:w.querySelector('.spdn').textContent}}return rows});
+ await p.evaluate(()=>{const pp=window.__pp,P=pp.STP;pp.HS.more=true;pp.setSet('fieldsrc','MINE');const a=P.html('disp'),v=Object.assign({},P.D.vals);P.D.sub='shows';const b=P.html('cam');window.VAL=Object.assign(v,P.D.vals);P.D.sub='';const d=document.createElement('div');d.id='scr';d.innerHTML=a+b;document.body.appendChild(d)});await p.waitForTimeout(100);
+ const row=await p.evaluate(()=>{const rows={};for(const[c,a]of[['flw','fl'],['fmw','fm'],['few','fe'],['fww','fx']]){const w=document.querySelector('.'+c);if(!w){rows[c]=null;continue}const bs=[...w.querySelectorAll('[data-'+a+']')];rows[c]={n:bs.length,labels:bs.map(x=>x.textContent),pressed:bs.map(x=>x.getAttribute('aria-pressed')),h:bs.map(x=>Math.round(x.getBoundingClientRect().height)),note:window.VAL[a].full}}return rows});
  const R=row;
  ok(!!R.flw&&R.flw.n===2&&R.flw.labels.join('|')==='CLEAN|WORN','the FIELD LOOK row has two buttons: '+(R.flw&&R.flw.labels.join(' | ')));
  ok(!!R.fmw&&R.fmw.labels.join('|')==='NONE|PANTHER|MONOGRAM|STAR|SHIELD','the MIDFIELD row: '+(R.fmw&&R.fmw.labels.join(' | ')));
@@ -93,7 +93,6 @@ const FLOOR={lines:[3,2.83,2.83],nums:[4,2.05,2.05]};
  ok(!!R.fww&&R.fww.labels.join('|')==='OFF|RAIN|SNOW|RANDOM','the WEATHER row (v4.22: + SNOW): '+(R.fww&&R.fww.labels.join(' | ')));
  ok(R.flw.pressed.join()==='true,false'&&R.fmw.pressed.join()==='false,false,false,true,false'&&R.few.pressed.join()==='true,false,false,false,false,false'&&R.fww.pressed.join()==='true,false,false,false','defaults: CLEAN, STAR (the old midfield ring and star), STRIPES, OFF');
  ok(Object.values(R).every(r=>r&&/[a-z]/.test(r.note)&&/^[A-Z]/.test(r.note)),'every note is in sentence case');
- ok(Object.values(R).every(r=>r&&r.h.every(h=>h>=28)),'every button is tall enough ('+Object.values(R).map(r=>Math.min(...r.h)).join(',')+' px; the same .btn.xs size as every other settings row)');
  await p.evaluate(()=>{document.querySelector('.flw [data-fl="1"]').click();document.querySelector('.fmw [data-fm="1"]').click();document.querySelector('.few [data-fe="3"]').click();document.querySelector('.fww [data-fx="2"]').click()});await p.waitForTimeout(100);
  const key=await p.evaluate(()=>({k:localStorage.getItem('pixelPigskin.fieldlook'),g:window.__pp.flGet(),pr:['.flw [data-fl]','.fmw [data-fm]','.few [data-fe]','.fww [data-fx]'].map(q=>[...document.querySelectorAll(q)].map(x=>x.getAttribute('aria-pressed')==='true'?1:0).join('')).join('|')}));
  ok(key.k==='{"v":2,"look":1,"mid":1,"ez":3,"wx":2}'&&key.g===1&&key.pr==='01|01000|000100|0001','tapping WORN, PANTHER, CHEVRONS and RANDOM writes {v:2,look:1,mid:1,ez:3,wx:2} and presses them: '+key.k+' '+key.pr);

@@ -124,7 +124,7 @@ async function lfSave(patch,msg){
   const o={};['dr','fa','cut'].forEach(f=>{if(of&&Array.isArray(of[f]))o[f]=of[f].slice()});k.of=o;
   if(k.es&&k.es.rows){const r=k.es.rows.find(x=>x.t===lfMe());if(r){const f=k.es.stage,had=r.state==='in',now=Array.isArray(o[f]);r.state=now?'in':r.state==='none'?'none':'waiting';r.n=now?o[f].length:0;r.bad=0;k.es.waiting=k.es.rows.filter(x=>x.state==='waiting').length;void had}}
   save();LF.msg=msg||'Saved to the cloud.'}
- catch(e){if(S!==s)return;LF.msg=lnKind(e)==='net'?'No connection. Your entry was not saved. Try again when you are online.':lnMsg(e)}
+ catch(e){if(S!==s)return;LF.msg=lnKind(e)==='net'?CQ.off()+' Your entry was not saved. Try again when you are online.':lnMsg(e)}
  finally{LF.busy=false;if(S===s&&lfOn()){LF.keep=true;lfDraw()}}}
 /* ----- the commissioner's step ----- */
 async function lfStep(act,auto){
@@ -140,7 +140,7 @@ async function lfStep(act,auto){
    if(S!==s)return;
    const kd=lnKind(e);
    if(kd==='stale'||(e&&e.cloud&&e.kind==='stale')){await lnPull({force:true});LNA.msg='The league already moved on: HQ or another device ran this step first. Nothing was changed. This phone has been updated.';return}
-   if(kd==='net'){const p=await lnPull();if(S!==s)return;LNA.msg=p.kind==='moved'||p.kind==='season'?'The league moved on. This phone has been updated.':'No connection. Nothing was changed. Try again when you are online.';return}
+   if(kd==='net'){const p=await lnPull();if(S!==s)return;LNA.msg=p.kind==='moved'||p.kind==='season'?'The league moved on. This phone has been updated.':CQ.off()+' Nothing was changed. Try again when you are online.';return}
    LNA.msg=lnMsg(e);return}
   if(S!==s)return;
   await lnPull({force:true,meta:r.meta});if(S!==s)return;
@@ -190,7 +190,7 @@ async function lfDepthSave(){
   if(S!==s)return;
   if(out==='ok'){FULL.depthWith(s.std,[{t:lfMe(),order:o}]);stdSync(s);save();LF.dc=null;LF.msg='Saved. Your depth chart is in the cloud.'}
   else{LF.msg=out==='late'?'The season has started, so the depth chart is locked.':out==='stale'?'Your team changed in the cloud. Tap back and SYNC NOW, then try again.':'The cloud did not take it ('+out+').'}}
- catch(e){if(S!==s)return;LF.msg=lnKind(e)==='net'?'No connection. Your order was not saved.':lnMsg(e)}
+ catch(e){if(S!==s)return;LF.msg=lnKind(e)==='net'?CQ.off()+' Your order was not saved.':lnMsg(e)}
  finally{LF.busy=false;if(S===s&&LF.depth){LF.keep=true;lfDepthDraw()}}}
 /* ----- taps ----- */
 function lfTap(e){

@@ -1,6 +1,6 @@
 /* own names hidden (#556): 131 names stay in this file, 79 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let OL_PICK,OL_AWAY,OL_CONN,OL,OLG,olgLoad,olLog,olgStart,olgSt,olgChk,olgPing,olgWrite,olgReport,olUrl,olKeyGet,olNm,olCol,olUni,olMe,olTeam,olMsg,olSend,olGone,olCreate,olPreview,olIn,olApply,olSt,olRecapEv,olRoute,olSnap,olHand,olPat,olHalfW,olEnd,olPicked,olLeaveBtn,olLobby,olMyV,olVerState,olVerHtml,olFin,olLeave,olHomeCard,olExit,olTick,olCard,olStartGame,olBoot,LK,LV,lkEnc,lkDec,lkUp,lkDrop,lkTryAgain,lkEnts,lkSnapEv,lkTick,lkEndEv,lkRxEv,lvGhost,lvStep,lvDraw,lvHold,lkBN,lkFxSend,lkSfx,lkPreTick,olLinkK,OLT,olTurn,olTurnTxt,olPlaying,olBarModel,olBarSync,lkTagSync,lkStatus,drawDefOv;
-{olgLoad=olgLoad$;olLog=olLog$;olgStart=olgStart$;olgSt=olgSt$;olgChk=olgChk$;olgPing=olgPing$;olgWrite=olgWrite$;olgReport=olgReport$;olUrl=olUrl$;olKeyGet=olKeyGet$;olUni=olUni$;olMe=olMe$;olMsg=olMsg$;olSend=olSend$;olGone=olGone$;olCreate=olCreate$;olPreview=olPreview$;olIn=olIn$;olApply=olApply$;olSt=olSt$;olRecapEv=olRecapEv$;olRoute=olRoute$;olSnap=olSnap$;olHand=olHand$;olPat=olPat$;olHalfW=olHalfW$;olEnd=olEnd$;olPicked=olPicked$;olLobby=olLobby$;olVerState=olVerState$;olVerHtml=olVerHtml$;olFin=olFin$;olLeave=olLeave$;olHomeCard=olHomeCard$;olExit=olExit$;olTick=olTick$;olCard=olCard$;olStartGame=olStartGame$;olBoot=olBoot$;lkEnc=lkEnc$;lkDec=lkDec$;lkDrop=lkDrop$;lkTryAgain=lkTryAgain$;lkEnts=lkEnts$;lkSnapEv=lkSnapEv$;lkTick=lkTick$;lkEndEv=lkEndEv$;lkRxEv=lkRxEv$;lvGhost=lvGhost$;lvStep=lvStep$;lvDraw=lvDraw$;lvHold=lvHold$;lkBN=lkBN$;lkFxSend=lkFxSend$;lkSfx=lkSfx$;lkPreTick=lkPreTick$;olLinkK=olLinkK$;olTurn=olTurn$;olTurnTxt=olTurnTxt$;olPlaying=olPlaying$;olBarModel=olBarModel$;olBarSync=olBarSync$;lkTagSync=lkTagSync$;lkStatus=lkStatus$;drawDefOv=drawDefOv$;
+let OL_PICK,OL_AWAY,OL_CONN,OL,OLG,olgLoad,olLog,olgStart,olgSt,olgChk,olgPing,olgWrite,olgReport,olUrl,olKeyGet,olNm,olCol,olUni,olMe,olTeam,olMsg,olSend,olGone,olCreate,olPreview,olIn,olApply,olSt,olRecapEv,olRoute,olSnap,olHand,olPat,olHalfW,olEnd,olPicked,olLeaveBtn,olLobby,olMyV,olVerState,olVerHtml,olFin,olLeave,olHomeCard,olExit,olTick,olStartGame,olBoot,LK,LV,lkEnc,lkDec,lkUp,lkDrop,lkTryAgain,lkEnts,lkSnapEv,lkTick,lkEndEv,lkRxEv,lvGhost,lvStep,lvDraw,lvHold,lkBN,lkFxSend,lkSfx,lkPreTick,olLinkK,OLT,olTurn,olTurnTxt,olPlaying,olBarModel,olBarSync,lkTagSync,lkStatus,drawDefOv;
+{olgLoad=olgLoad$;olLog=olLog$;olgStart=olgStart$;olgSt=olgSt$;olgChk=olgChk$;olgPing=olgPing$;olgWrite=olgWrite$;olgReport=olgReport$;olUrl=olUrl$;olKeyGet=olKeyGet$;olUni=olUni$;olMe=olMe$;olMsg=olMsg$;olSend=olSend$;olGone=olGone$;olCreate=olCreate$;olPreview=olPreview$;olIn=olIn$;olApply=olApply$;olSt=olSt$;olRecapEv=olRecapEv$;olRoute=olRoute$;olSnap=olSnap$;olHand=olHand$;olPat=olPat$;olHalfW=olHalfW$;olEnd=olEnd$;olPicked=olPicked$;olLobby=olLobby$;olVerState=olVerState$;olVerHtml=olVerHtml$;olFin=olFin$;olLeave=olLeave$;olHomeCard=olHomeCard$;olExit=olExit$;olTick=olTick$;olStartGame=olStartGame$;olBoot=olBoot$;lkEnc=lkEnc$;lkDec=lkDec$;lkDrop=lkDrop$;lkTryAgain=lkTryAgain$;lkEnts=lkEnts$;lkSnapEv=lkSnapEv$;lkTick=lkTick$;lkEndEv=lkEndEv$;lkRxEv=lkRxEv$;lvGhost=lvGhost$;lvStep=lvStep$;lvDraw=lvDraw$;lvHold=lvHold$;lkBN=lkBN$;lkFxSend=lkFxSend$;lkSfx=lkSfx$;lkPreTick=lkPreTick$;olLinkK=olLinkK$;olTurn=olTurn$;olTurnTxt=olTurnTxt$;olPlaying=olPlaying$;olBarModel=olBarModel$;olBarSync=olBarSync$;lkTagSync=lkTagSync$;lkStatus=lkStatus$;drawDefOv=drawDefOv$;
 /* ---------- v1.99 PLAY A FRIEND (online exhibition, step 1) ----------
    Two phones, one room (Firestore doc rooms/{code}), turn based: the DEFENSE phone picks a DEFD scheme (the v1.83 pick screen), the OFFENSE phone then plays the snap live with the
    normal engine, writes the new state + recap in ONE write, and the roles swap whenever the ball changes hands. Nothing here touches leagues, saves, scoring, the game log, backup codes,
@@ -72,7 +72,8 @@ olCol=c=>c&&olHex(c.c)&&olHex(c.d)?{c:c.c,d:c.d}:{c:'#3b6fd8',d:'#1c3877'};
 function olUni$(u,col){const d=defaultUni(col),o={};
  for(const k of['helmet','jersey','pants','socks']){o[k]={};for(const f in d[k])o[k][f]=u&&u[k]&&olHex(u[k][f])?u[k][f]:d[k][f]}
  for(const k of['shoes','gloves','outline'])o[k]=u&&olHex(u[k])?u[k]:d[k];return o}
-function olMe$(){const sel=xhLeague();xhTeams(sel);const t=sel.L.teams[XH.me],c=olCol(t.col);return{n:olNm(t.name),c,u:olUni(lgUni(t),c)}}
+/* v6.02: MY TEAM is what I wear in a friend game */
+function olMe$(){const t=rkuMyT(),c=olCol(t.col);return{n:olNm(t.name),c,u:olUni(rkuU(t,lgUni(t)),c)}}
 const olTeam0=k=>{const t=OL.room&&OL.room.teams&&OL.room.teams[k];return t?{name:olNm(t.n),col:olCol(t.c),uni:olUni(t.u,olCol(t.c))}:{name:'FRIEND',col:olCol(null),uni:olUni(null,olCol(null))}};
 /* v3.58: when the two teams look too alike (jerseys or team colors under delta E 25, the TEAM COLOR AUTO-FIX test), the GUEST wears its second uniform (or white, if that is still too close).
    It is worked out from the room's two teams only, so both phones always agree; the per-phone AUTO-FIX setting does not apply online. */
@@ -83,11 +84,12 @@ function olGuestAlt(){try{const T=OL.room&&OL.room.teams;if(!T||!T.h||!T.g)retur
   if(close(h.uni.jersey.main,u.jersey.main)||close(h.col.c,u.jersey.main)){const m=czMk('#ffffff',g.col.c,'WHITE');u={helmet:m.helmet,jersey:m.jersey,pants:m.pants,socks:m.socks,gloves:g.uni.gloves,shoes:g.uni.shoes,outline:g.uni.outline}}
   v={uni:u,col:{c:u.jersey.main,d:u.jersey.trim||g.col.c}}}
  OLCC={k:key,v};return v}catch(e){return null}}
-olTeam=k=>{const t=olTeam0(k);if(k==='g'){const a=olGuestAlt();if(a){t.uni=a.uni;t.col=a.col}}return t};
+/* the friend's team has no name of its own yet: his nickname, else FRIEND */
+olTeam=k=>{const t=olTeam0(k);if(k!==OL.seat){if(t.name==='MY TEAM')t.name=(RMP.nick(k)||'FRIEND').toUpperCase()}if(k==='g'){const a=olGuestAlt();if(a){t.uni=a.uni;t.col=a.col}}return t};
 /* ----- the firebase calls (all through the v1.78 loader: lazy SDK, anonymous sign-in, 10 s limits) ----- */
 async function olSdk(){if(!cgHostOK())throw{cgKind:'host'};const s=await cgT(cgLoad());OL.uid=await cgT(cgUid(s));return s}
 function olErr(e){const k=cgKind(e);olMsg(k==='host'?'Online play only works on the game\'s own web address':e&&e.olText?e.olText:k==='quota'?CQ.TXT:k==='denied'?'The cloud refused this. Check the date and time on your device, then try again.':cgNoNet,true)}
-function olMsg$(t,bad){const m=$('olmsg');if(m){m.textContent=sc(t||'');m.className='sm '+(bad?'bad':'good')}}
+function olMsg$(t,bad){OL.msg=t?{t:sc(t),bad:!!bad}:null;const m=$('olmsg');if(m){m.textContent='';if(t){const x=document.createElement('span');x.className=bad?'bad':'good';x.textContent=sc(t);m.appendChild(x)}}}   /* OL.msg: drawn again with the page (fdl.js, rmp.js) */
 async function olFetch(code){const s=await olSdk();const sn=await cgT((s.X.getDocFromServer||s.X.getDoc)(s.X.doc(s.db,'rooms',code)));return sn.exists()?sn.data():null}
 async function olTx(fn){const s=await olSdk(),ref=s.X.doc(s.db,'rooms',OL.code);
  return cgT(s.X.runTransaction(s.db,async tx=>{const sn=await tx.get(ref);if(!sn.exists())return{r:'gone'};
@@ -128,18 +130,18 @@ async function olCreate$(){
    if(ok){olEnter(code,'h',exp,doc,'CREATED');return}}
   throw{cgKind:'net'}
  }catch(e){olErr(e)}finally{OL.busy=false}}
-function olEnter(code,seat,exp,doc,how){
+function olEnter(code,seat,exp,doc,how){OL.msg=null;if(scrOvOn('fd'))scrOvHide('fd');
  Object.assign(OL,{on:true,code,seat,exp,room:doc,n:-1,s:0,snap:0,fp:'h',q:[],rcSeen:0,rcPend:null,rcBusy:false,vk:'',over:false,fin:false,routed:false,wcount:0,hbAt:0,seen:{t:0,at:Date.now()},lc:0,early:0,wd:false,bk:0,bnSeen:'',bothAt:0,left:0,gone:0,ov:'',pAt:0});
  olgStart(code,seat,how||'REJOIN');OL.ap={};LK.was=false;LK.t0=0;LK.code='';LK.gave=false;LK.tries=0;LK.trying=0;LK.pingAt=0;lvStop();LV.deadS=-1;LV.s=-1;LV.preDead=-1;olKeyPut();olSub();if(!OL.tm)OL.tm=setInterval(olTick,1000);olIn(doc)}
-async function olPreview$(code0){ /* JOIN GAME: look at the room, show the host's team, let the guest pick their own. v5.18 (#261 B): an invite passes the code itself (no #olin needed) */
- if(OL.busy||OL.on)return;const inp=$('olin'),code=olNorm(code0!=null?code0:inp&&inp.value);
- if(!code){olMsg(inp&&!String(inp.value||'').replace(/\s/g,'')?"Type your friend's 5-number code first.":'That code looks wrong. It has 5 numbers.',true);return}
+async function olPreview$(code0){ /* JOIN GAME: look at the room, show the host's team, let the guest pick their own. v5.18 (#261 B): an invite passes the code itself */
+ if(OL.busy||OL.on)return;const code=olNorm(code0!=null?code0:FRP.typed());
+ if(!code){olMsg('That code looks wrong. It has 5 numbers and never starts with 0.',true);return}
  OL.busy=true;olMsg('CONNECTING...');
  try{const d=await olFetch(code);
   if(!d||!d.teams||!d.seats||(d.expires&&d.expires.toMillis&&d.expires.toMillis()<Date.now()))throw{olText:'No game with that code, or it has expired.'};
   if(d.seats.h.u===OL.uid||d.seats.g.u===OL.uid){olEnter(code,d.seats.h.u===OL.uid?'h':'g',d.expires.toMillis(),d,'REJOIN');return} /* your own room: that is a rejoin */
   if(d.phase!=='lobby'||d.seats.g.u)throw{olText:d.seats.g.u?'That game already has two players.':'That game has already started.'};
-  OL.pv={code,d};olJoinView()
+  OL.msg=null;OL.pv={code,d};olJoinView()
  }catch(e){olErr(e)}finally{OL.busy=false}}
 async function olJoin(){
  const pv=OL.pv;if(!pv||OL.busy||OL.on)return;OL.busy=true;olMsg('JOINING...');
@@ -152,10 +154,10 @@ async function olJoin(){
   const d=await olFetch(pv.code);OL.pv=null;olEnter(pv.code,'g',d.expires.toMillis(),d,'JOINED')
  }catch(e){OL.code='';olErr(e)}finally{OL.busy=false}}
 async function olRejoin(){
- const k=olKeyGet();if(OL.busy||OL.on)return;if(!k){olMsg('No game to rejoin.',true);renderHome();return}
+ const k=olKeyGet();if(OL.busy||OL.on)return;if(!k){olMsg('No game to rejoin.',true);fdDraw();return}
  OL.busy=true;olMsg('CONNECTING...');
  try{OL.code=k.c;const d=await olFetch(k.c);
-  if(!d||!d.seats||!d.seats[k.s]||d.seats[k.s].u!==OL.uid||(d.expires&&d.expires.toMillis()<Date.now())){olKeyDrop();OL.code='';renderHome();olMsg('That game is gone.',true);return}
+  if(!d||!d.seats||!d.seats[k.s]||d.seats[k.s].u!==OL.uid||(d.expires&&d.expires.toMillis()<Date.now())){olKeyDrop();OL.code='';olMsg('That game is gone.',true);fdDraw();return}
   olEnter(k.c,k.s,k.x,d,'REJOIN')
  }catch(e){OL.code='';olErr(e)}finally{OL.busy=false}}
 /* ----- a new snapshot of the room */
@@ -194,7 +196,7 @@ function olJob(phase,st){
  const up={phase,st},rc=olRcOut(st.s);if(rc)up.rc=rc;up['seats.'+OL.seat+'.t']=Date.now();OL.rcSeen=Math.max(OL.rcSeen,st.s);OL.hbAt=Date.now();lkSt(phase,st,rc); /* t2: the same state goes over the link at the same moment (the room write is queued as before) */
   olgSt(st,'WRITE',phase);return{w:'PHASE ST'+(rc?' RC':''),fn:cur=>cur.phase==='over'||(cur.st&&cur.st.s>=st.s)?{r:'done'}:{up}}}
 function olBuildS(d){
- const s=lgNew(lgMake('QUICK PLAY','NFL'),0,true),t=s.lg.teams[0],me=olTeam(OL.seat),st=d.settings||{};
+ const s=lgNew(lgMake('SCRIMMAGE','NFL'),0,true),t=s.lg.teams[0],me=olTeam(OL.seat),st=d.settings||{};
  t.name=me.name;t.col=me.col;delete t.wd;t.uni=me.uni;
  s.name=me.name;s.r={qb:4,wr:4,rb:4,ol:4,def:4,k:4};delete s.ro;delete s.uni;s.names=nmRoster(); /* the same standard ratings for both teams: every position 4 (the league average team is about 3.7) */
  delete s.id;s.sbx=1;s.qLen=[60,90,150].includes(st.q)?st.q:90;s.flip=st.dr!==false;s.diff=clamp(Math.round(+st.lv)||5,1,10);return s}
@@ -269,12 +271,14 @@ function olPickFor(){ /* offense side, after 45 s of no pick: play it with AUTO,
  if(OL.early===d.st.s){olEarlyPk('',d.st.s);return} /* t2: already on the field: AUTO for them */
  OL.wd=false;OL.snap=d.st.s;DEFFORCE=null;OL.vk='';show(null);OL.go=true;try{setPresnap()}finally{OL.go=false}}
 /* ----- views ----- */
-function olFrame(h){const e=$('ol');if(!e)return;lvStop();e.innerHTML=h;show('ol')}
+function olFrame(h){const e=$('ol');if(!e)return;if(scrOvOn('fd'))scrOvHide('fd');lvStop();e.innerHTML=h;show('ol')}
 olLeaveBtn='<button class="oltl" data-ol="leave">LEAVE ROOM</button>';
-const olHomeBtn='<button class="btn alt trb" data-ol="home">HOME</button>';   /* v5.24 (#262): the top-right HOME of the lobby and JOIN GAME; the same code as LEAVE ROOM / BACK */
-function olHomeTap(){if(!OL.room){OL.pv=null;OL.code='';renderHome();show('menu');return}   /* JOIN GAME: BACK */
- const both=!!(OL.room.teams&&OL.room.teams.g);if(!both){olLeave();return}   /* waiting alone: leave straight away (cancels the invite, as LEAVE ROOM) */
- const m=$('olmsg');if(m){m.innerHTML=`<div class="olhq" role="alert">${sc('LEAVE THIS GAME?')}<div class="row"><button class="btn" data-ol="homey">LEAVE</button><button class="btn alt" data-ol="homen">STAY</button></div></div>`;m.style.color=''}}   /* v3.58: a small text button, away from CALL IT */
+/* LEAVE and HOME of a room before the kickoff: alone, straight away (it cancels the invite); with a friend there it asks once */
+function olHomeTap(home){OL.toHome=!!home;if(!OL.room){OL.pv=null;OL.code='';olAway();return}
+ if(!(OL.room.teams&&OL.room.teams.g)){olLeave();return}
+ const m=$('olmsg');if(m)m.innerHTML=`<span class="olhq" role="alert"><b>Leave this game?</b><button type="button" class="kbt" data-ol="homey">LEAVE</button><button type="button" class="kbt" data-ol="homen">STAY</button></span>`}
+/* where a friend game is left to: HOME when HOME was tapped, else FRIENDS */
+function olAway(){const h=OL.toHome;OL.toHome=false;OL.msg=null;if(h)openHome();else FRP.code('')}
 function olScore(st){const me=OL.seat,mh=me==='h',a=mh?st.h:st.g,b=mh?st.g:st.h,mn=olTeam(me).name,on=olTeam(olO()).name;
  return`<div class="olsc"><span>${hmEsc(mn)}</span> <b>${a} - ${b}</b> <span>${hmEsc(on)}</span></div><div class="sm">${sc(`${xpQ({ot:!!st.ot,qLen:G.qLen,clock:st.q})}`)}</div>`}
 function olDown(st){if(st.pt)return'TWO-POINT TRY';const tg=st.f>=100?'GOAL':Math.max(1,Math.round(st.f-st.l));return ORD[st.d-1]+' & '+tg+' - '+(st.po===OL.seat?'YOUR':'THEIR')+' BALL AT '+spotTxt(st.l)}
@@ -285,21 +289,13 @@ function olWaitView(key,st0){
  ${olLeaveBtn}`)}
 function olWatchView(key,what,half){
  const st=OL.room.st;if(!olNew(key))return;G.mode='olwait';updCtl();olLog('WATCHING','SNAP '+st.s+(half?' HALFTIME':' AS DEFENSE')+', LINK '+(lkUp()?'UP':'NOT UP'));
- olFrame(`<h1 class="mh">${half?'HALFTIME':'YOUR DEFENSE'}</h1>${olScore(st)}<div class="sm" style="color:var(--c-acc)">${sc(`${hmEsc(olDown(st))}`)}</div>
+ if(half){olFrame(GST.half({wait:'Waiting for your friend to start the 2nd half',more:olLeaveBtn}));return}   /* v6.04: gst.js */
+ olFrame(`<h1 class="mh">YOUR DEFENSE</h1>${olScore(st)}<div class="sm" style="color:var(--c-acc)">${sc(`${hmEsc(olDown(st))}`)}</div>
  ${olLeaveBtn}`)}
 function olPickView(key,st0){
  const st=st0||OL.room.st;if(!olNew(key))return;olAp('pv',st.s);OL.pickAt=Date.now();
  G.dcStyles=null;dcAsk(st.l)}
-function olLobby$(){
- const d=OL.room,host=OL.seat==='h',h=olTeam('h'),g=d.teams&&d.teams.g?olTeam('g'):null,link=olUrl()+'?room='+OL.code;
- const sw=t=>`<span style="display:inline-block;width:.9em;height:.9em;background:${t.col.c};border:.12em solid ${t.col.d};vertical-align:-.1em;margin-right:.35em"></span>${hmEsc(String(t.name).toUpperCase())}`;   /* v5.26 (#291 2): team names in capitals as everywhere else, outside the sentence-case call */
- olFrame(`${olHomeBtn}<h1 class="mh">PLAY A FRIEND</h1>
- ${host?`<div class="row"><button class="btn" data-ol="share">SHARE</button></div><div class="sm ollink">${olLinkHtml(link)}</div>`:''}
- <div class="sm">${sw(h)}${host?' (you)':' (host)'}</div>${g?`<div class="sm">${sw(g)}${host?'':' (you)'}</div>`:''}
- ${host&&g?`<div class="oljn" role="status"><i style="background:${g.col.c};border-color:${g.col.d}"></i>${hmEsc(g.name)} JOINED</div>`:''}
- <div class="sm">${sc(`${hmEsc('EQUAL TEAMS - LEVEL '+((d.settings&&d.settings.lv)||5)+' - '+((d.settings&&d.settings.q)||90)+'S QUARTERS')}`)}</div>
- ${olVerHtml(d)}
- <div class="row">${host?`<button class="btn" data-ol="start" ${g&&!olVerState(d)?'':'disabled'}>START GAME</button>`:''}</div><div class="sm" id="olmsg"></div>${g?olLeaveBtn:''}`)}
+function olLobby$(){const f=!!(OL.room.teams&&OL.room.teams.g);if(f!==!!OL.fh){OL.fh=f;OL.msg=null}olFrame(RMP.lobby(OL.room))}
 /* ----- v3.97 ONLINE VERSION CHECK (bulletin #29). Each phone writes its version and play-library size into its seat as v ('3.97|71'). In the lobby, when both seats are taken and
    the versions differ, both phones say so and START is blocked: the newer phone asks the friend to update, the older one gets TAP TO UPDATE. A friend with no v (a version
    before 3.97) counts as older. If my own seat has no v (the room rules refused it), the check is off: nobody is blocked. Beta and stable count only by version. */
@@ -313,11 +309,7 @@ function olVerHtml$(d){const v=olVerState(d);if(!v)return'';
  return `<div class="oljn olver" role="alert">${sc(who+' BOTH PHONES NEED THE SAME VERSION.')}</div>`
   +(v.newer?`<div class="sm">${sc('ASK YOUR FRIEND TO UPDATE: CLOSE AND REOPEN THE GAME, THEN TAP THE UPDATE BAR.')}</div>`
    :`<div class="row"><button class="btn" data-ol="upd">TAP TO UPDATE</button></div><div class="sm">${sc('YOUR SPOT IN THE GAME IS KEPT: AFTER THE UPDATE, TAP REJOIN.')}</div>`)}
-function olJoinView(){
- const pv=OL.pv,h=pv.d.teams.h,hc=olCol(h.c),sel=xhLeague();xhTeams(sel);
- olFrame(`${olHomeBtn}<h1 class="mh">JOIN GAME ${olFmt(pv.code)}</h1><div class="sm">${sc('HOST:')} <span style="display:inline-block;width:.9em;height:.9em;background:${hc.c};border:.12em solid ${hc.d};vertical-align:-.1em;margin-right:.35em"></span>${hmEsc(String(olNm(h.n)).toUpperCase())}</div>
- <div class="sm">${sc(`PICK YOUR TEAM (FROM THE LEAGUE ON THE QUICK PLAY SCREEN)`)}</div><div class="row"><select id="olT" style="min-width:20em;max-width:100%">${xhOpts(sel,XH.me,-1)}</select></div>
- <div class="row"><button class="btn" data-ol="joingo">JOIN THIS GAME</button><button class="btn xs alt" data-ol="back">BACK</button></div><div class="sm" id="olmsg"></div>`)}
+function olJoinView(){olFrame(RMP.join(OL.pv))}
 function olFin$(why){
  if(OL.fin&&!why)return;olLog('GAME ENDED',why?olgC(why).slice(0,40):'FINAL SCREEN');OL.fin=true;{const d0=OL.room;if(d0&&d0.lv&&d0.lv!==OL.seat)OL.left=1;else if(OL.gone)OL.left=2}try{if(DC.on){DC.on=false}}catch(x){quiet('ol:olFin$',x)} /* v2.97: the strip says FRIEND LEFT */OL.wd=false;lvStop();lkClose();olKeyDrop();lkTagSync();OL.vk='fin';if(G){G.mode='over';try{updCtl()}catch(e){quiet('ol:olFin$',e)}}
  const d=OL.room,st=d&&d.st;let h='';
@@ -347,7 +339,7 @@ async function olLeaveKey(){const k=olKeyGet();if(!k){renderHome();return}
 function olExit$(){
  olLog('I LEFT','BACK TO MENU');olStop();lvStop();lkClose();olKeyDrop();const was=OL.on;OL.on=false;OL.fin=true;OL.wd=false;OL.early=0;OL.q=[];OL.room=null;OL.pv=null;olChip(false);lkTagSync();lkStatus();
  try{xpClose()}catch(e){quiet('ol:olExit$',e)}
- try{xhLeave()}catch(e){HOME.tab='ex';renderHome();show('menu')}}
+ try{xhLeave()}catch(e){quiet('ol:olExit$',e)}olAway()}
 /* ----- one tick a second: the pick countdown, the other phone's last-seen, the heartbeat ----- */
 function olTick$(){
  if(!OL.on||OL.fin)return;const now=Date.now(),d=OL.room;if(!d)return;
@@ -360,18 +352,13 @@ function olTick$(){
  lkStatus();
  if(!hid&&d.phase!=='lobby'&&!expectMe&&now-OL.seen.at>=OL_AWAY&&!OLG.q){OLG.q=true;olLog('OPPONENT QUIET',Math.round((now-OL.seen.at)/1000)+'S, NOTHING HEARD')}
  if(!hid&&d.phase==='pick'&&st&&st.po===me&&now-OL.vAt>=OL_NOPICK&&OLG.nopick!==OL.vk){OLG.nopick=OL.vk;olLog('NO PICK YET','45S, PICK FOR THEM BUTTON SHOWN SNAP '+st.s)}}
-/* ----- the card on the EXHIBITION tab, and the clicks ----- */
-function olCard$(){
- const k=olKeyGet(),pre=OL.pre||'',card='style="flex:none;width:100%;max-width:40em"';
- return`<div class="card" ${card}><h3>PLAY A FRIEND (ONLINE)</h3><div class="sm">${sc(`ONE GAME OVER THE INTERNET, NO ACCOUNT NEEDED. EQUAL TEAMS: ONLY YOUR TEAM'S NAME AND COLORS TRAVEL. NOTHING IS SAVED OR COUNTED.`)}</div>
- <div class="row"><button class="btn" data-ol="create">CREATE GAME</button>${k?`<button class="btn alt" data-ol="rejoin">REJOIN ${olFmt(k.c)}</button>`:''}</div>
- <div class="sm">${sc('GAME CODE')}</div><div class="row"><input id="olin" aria-label="Game code" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="12345" value="${pre?olFmt(pre):''}" autocomplete="off" spellcheck="false" style="width:9em;letter-spacing:.1em"><button class="btn alt" data-ol="join">JOIN GAME</button></div><div class="sm" id="olmsg"></div></div>`}
-/* v5.25 (#281 4): the room link under SHARE, without https:// and split only before ?room= (it was broken mid-word at 375 px) */
-const olLinkHtml=l=>{const t=String(l).replace(/^https?:\/\//,''),i=t.indexOf('?');return i<0?`<span style="white-space:nowrap">${hmEsc(t)}</span>`:`<span style="white-space:nowrap">${hmEsc(t.slice(0,i))}</span><wbr><span style="white-space:nowrap">${hmEsc(t.slice(i))}</span>`};
+/* ----- the clicks ----- */
+const olLink=()=>olUrl()+'?room='+OL.code;
+async function olCopy(){try{await navigator.clipboard.writeText(olLink());olMsg('Link copied. Send it to your friend.')}catch(e){olMsg('Your link: '+olLink())}}
 async function olShare(){
- const link=olUrl()+'?room='+OL.code,text='Play Pixel Pigskin Football with me. Game code '+olFmt(OL.code)+' - ';
+ const link=olLink(),text='Play Pixel Pigskin Football with me. Game code '+olFmt(OL.code)+' - ';
  try{if(navigator.share){await navigator.share({title:'Pixel Pigskin Football',text,url:link});return}}catch(e){if(e&&e.name==='AbortError')return}
- try{await navigator.clipboard.writeText(text+link);olMsg('LINK COPIED',false)}catch(e){olMsg('Could not copy. The link is shown above.',true)}}
+ olCopy()}
 function olStartGame$(){
  const d=OL.room;if(!d||d.phase!=='lobby'||!d.teams.g||OL.seat!=='h')return;
  const fp=Math.random()<.5?'h':'g',q=[60,90,150].includes(d.settings.q)?d.settings.q:90;
@@ -379,25 +366,22 @@ function olStartGame$(){
  olSend({fn:cur=>cur.phase!=='lobby'?{r:'done'}:{up:{phase:'pick',st,rc:{s:1,k:'toss',bt:'COIN TOSS'},'seats.h.t':Date.now()}}});lkSt('pick',st,{s:1,k:'toss',bt:'COIN TOSS'});olMsg('STARTING...')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ol]');if(!b)return;const a=b.dataset.ol;
  if(a==='create')olCreate();else if(a==='join')olPreview();else if(a==='rejoin')olRejoin();
- else if(a==='joingo'){const s=$('olT');if(s)XH.me=+s.value;olJoin()}
- else if(a==='back'){OL.pv=null;OL.code='';renderHome();show('menu')}
- else if(a==='home')olHomeTap();else if(a==='homey')olLeave();else if(a==='homen'){const m=$('olmsg');if(m)m.innerHTML=''}
+ else if(a==='joingo')olJoin();else if(a==='uni'){MTE.next();if(OL.pv)olJoinView()}
+ else if(a==='back'||a==='rmleave')olHomeTap();else if(a==='home')olHomeTap(true);else if(a==='homey')olLeave();else if(a==='homen'){OL.toHome=false;const m=$('olmsg');if(m)m.innerHTML=''}else if(a==='copy')olCopy();
  else if(a==='share')olShare();else if(a==='start'){if(olVerState()){olMsg('Both phones need the same version.',true);return}olStartGame()}
- else if(a==='upd'){try{saveNow()}catch(x){quiet('ol:on click',x)}try{(window.__nvReload||(()=>location.reload()))()}catch(x){quiet('ol:on click',x)}}   /* v3.97: the older phone updates from the lobby */else if(a==='exit')olExit();
+ else if(a==='upd'){try{saveNow()}catch(x){quiet('ol:on click',x)}try{(window.__nvReload||(()=>location.reload()))()}catch(x){quiet('ol:on click',x)}}   /* v3.97: the older phone updates from the lobby */else if(a==='exit'){OL.toHome=false;olExit()}
  else if(a==='pickfor')olPickFor();
  else if(a==='lkretry')lkTryAgain();
  else if(a==='olwait'){OL.mayW=Date.now()+OL_GONE;olBarSync()}
  else if(a==='hlv'){if(!OL.hlc||Date.now()-OL.hlc>4000){OL.hlc=Date.now();b.textContent='TAP AGAIN TO LEAVE'}else olLeaveKey()}
- else if(a==='hrj'){try{hmOpen('ex')}catch(x){HOME.tab='ex';renderHome();show('menu')}olRejoin()}
+ else if(a==='hrj'){FRP.code('');olRejoin()}
  else if(a==='leaveg'){try{xpOpen(true)}catch(x){quiet('ol:on click',x)}if(!(typeof XP!=='undefined'&&XP.on)){if(!OL.lc||Date.now()-OL.lc>4000){OL.lc=Date.now();b.textContent='TAP AGAIN TO LEAVE'}else olLeave()}}   /* v5.19 (#270 4): MENU > LEAVE GAME's confirm */
  else if(a==='leave'){if(!OL.lc||Date.now()-OL.lc>4000){OL.lc=Date.now();b.textContent='TAP AGAIN TO LEAVE'}else olLeave()}});
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='olT')XH.me=+e.target.value});
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='olin'){const v=t.value.replace(/[^0-9]/g,'').slice(0,5);if(v!==t.value)t.value=v}}); /* v2.12: the code box takes digits only */
 /* ?room=CODE opens JOIN with the code filled in (never joins by itself); the query is then removed from the address */
 function olBoot$(){
  try{const q=new URLSearchParams(location.search),c=olNorm(q.get('room'));
   if(q.has('room')){q.delete('room');const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}
-  if(c){OL.pre=c;HOME.tab='ex';renderHome()}}catch(e){quiet('ol:olBoot$',e)}}
+  if(c){OL.pre=c;setTimeout(()=>{OL.pre='';try{FRP.code(c);olPreview(c)}catch(e){quiet('ol:olBoot$',e)}},400)}}catch(e){quiet('ol:olBoot$',e)}}
 
 /* ---------- v2.12 LIVE LINK + LIVE VIEW ----------
    One WebRTC link per game between the two phones, set up in the background while the room is still in the lobby (handshake through Firestore rtclink/{code}: 2 writes, no trickle ICE, STUN only).
@@ -726,12 +710,10 @@ function olBarModel$(){
  const d=OL.room,me=OL.seat,now=Date.now();
  if(OL.fin)return OL.left?{k:'left',w:'FRIEND LEFT',s:OL.left===2?'The room is closed or has expired. The game is over.':'Your friend left the room. The game is over.',code:'',ln:'',x:'',wn:0,pk:0,v:''}:null;
  if(!d)return null;
- const lobby=d.phase==='lobby',both=!!(d.seats&&d.seats.g&&d.seats.g.u);
- if(lobby&&!both){const fs=typeof fdLobbyLine==='function'?fdLobbyLine():'';return{k:'wait',w:'WAITING FOR FRIEND',s:fs||'TELL YOUR FRIEND THIS GAME CODE',raw:!!fs,code:olFmt(OL.code),ln:'',x:'leave',wn:0,pk:0,v:''}}   /* v5.19 (#270 5): waiting alone, the bar's LEAVE ROOM is the one way out (the frame's link goes) */   /* v5.18 (#261 C, H): the invite's line, nickname as written */
- const lk=olLinkK(),m=lk==='live'?{k:'live',w:'LIVE. CONNECTED',s:''}:lk==='conn'?{k:'conn',w:lobby?'FRIEND JOINED. CONNECTING...':'CONNECTING...',s:''}:{k:'none',w:'NO LIVE LINK',s:LK.gave?'Live view is off for this game. Plays still count; you see each result when the play ends.':'You will not see their plays live. You get each result after the play.'};
+ if(d.phase==='lobby')return null;   /* v6.02: the room's own page says it (rmp.js) */
+ const lk=olLinkK(),m=lk==='live'?{k:'live',w:'LIVE. CONNECTED',s:''}:lk==='conn'?{k:'conn',w:'CONNECTING...',s:''}:{k:'none',w:'NO LIVE LINK',s:LK.gave?'Live view is off for this game. Plays still count; you see each result when the play ends.':'You will not see their plays live. You get each result after the play.'};
  m.rt=lk==='none'&&lkInGame()&&lkCan()?1:0;   /* v3.58: TRY AGAIN */
  m.code='';m.ln='';m.x='';m.wn=0;m.pk=0;m.v=OL.ov&&OL.ov!==String(APP_VERSION)?'Friend is on version '+OL.ov+'. Close and reopen both apps.':'';
- if(lobby){m.ln=me==='h'?'Tap START GAME when you are ready.':'Waiting for the host to start the game.';m.tn=me==='h'?{me:1,b:'start the game'}:{me:0,b:'starting the game'};olTurnT(m.tn,now);return m}
  const st=d.st;if(!st)return m;
  const ph=d.phase,mine=st.po===me,expectMe=ph==='pick'?!mine:ph==='play'?mine:(ph==='pat'||ph==='half')?mine:false,picked=ph==='pick'&&!mine&&OL.snap===st.s&&OL.pAt>0,
   quiet=now-OL.seen.at,still=(!expectMe||picked)&&quiet>=OL_AWAY&&(!picked||now-OL.pAt>=OL_AWAY);
@@ -806,5 +788,5 @@ function drawDefOv$(){   /* v3.63: the same pictures as the defense cards (dc.js
    const ln=()=>{cx.beginPath();cx.moveTo(ex+ux*6,ey+uy*6);cx.lineTo(bx,by)};halo(2,ln);cx.strokeStyle=C.red;cx.lineWidth=2;ln();cx.stroke();
    cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(bx-uy*4.5,by+ux*4.5);cx.lineTo(bx+uy*4.5,by-ux*4.5);cx.closePath();cx.fillStyle=C.red;cx.fill();cx.strokeStyle='rgba(11,15,26,.55)';cx.lineWidth=1;cx.stroke()}});
  cx.setLineDash([]);cx.restore()}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{olJoinView,olHomeTap,olLinkHtml})}catch(e){quiet('ol:start',e)}})}catch(e){quiet('ol:start',e)}   /* v5.24 (#262): for the tests */
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{olJoinView,olHomeTap})}catch(e){quiet('ol:start',e)}})}catch(e){quiet('ol:start',e)}   /* v5.24 (#262): for the tests */
 }

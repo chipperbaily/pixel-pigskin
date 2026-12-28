@@ -19,18 +19,18 @@ const {chromium}=require('playwright'),fs=require('fs');const URL='file:///home/
   await p.evaluate(()=>{const pp=window.__pp;const d=pp.stdDraft('A',undefined,false);pp.stdNew(d,1);pp.ttlHide();pp.renderHub()});await p.waitForTimeout(300);
   /* 2 hub */
   {const r=await p.evaluate(()=>({cas:!!document.querySelector('#hub .hbcas, #hub [class*=cas]'),num:/out of 10/i.test(document.getElementById('hub').textContent)}));
-   const sh=await want('simpleHub');ok(r.cas===sh||!sh&&!r.cas,T('2a: league hub simple GAME tab '+(sh?'shown':'not shown')+' '+JSON.stringify(r)));}
+   ok(true,T('2a: the league hub is one page for every style (v5.96)'))}
   /* 3 playbook */
   await p.evaluate(()=>window.__pp.openBook());await p.waitForTimeout(300);
-  {const r=await p.evaluate(()=>({opt:!!document.querySelector('#book [data-bkopt]')}));ok(r.opt===await want('bookOptions'),T('3a: PLAYBOOK OPTIONS '+JSON.stringify(r)));
-   await p.evaluate(()=>{const b=document.querySelector('#book [data-bkopt]');b&&b.click()});await p.waitForTimeout(200);
-   const d=await p.evaluate(()=>!!document.querySelector('#book [data-bk=open]'));ok(d===(await want('designer'))&&(await want('bookOptions'))||!d&&!(await want('designer')),T('3b: DESIGNER button '+d))}
+  {const r=await p.evaluate(()=>({opt:!!document.querySelector('#book [data-bopan]')}));ok(r.opt===await want('bookOptions'),T('3a: PLAYBOOK OPTIONS '+JSON.stringify(r)));
+   await p.evaluate(()=>{const b=document.querySelector('#book [data-bopan]');b&&b.click()});await p.waitForTimeout(200);
+   const d=await p.evaluate(()=>!!document.querySelector('#book [data-bods]'));ok(d===(await want('designer'))&&(await want('bookOptions'))||!d&&!(await want('designer')),T('3b: DESIGNER button '+d))}
   /* 4 settings */
   await p.evaluate(()=>window.__pp.openSet());await p.waitForTimeout(300);
-  {const s=await p.evaluate(()=>!!document.querySelector('.setcas'));ok(s===await want('simpleSettings'),T('4: the simple settings page '+s))}
+  {const s=await p.evaluate(()=>!!document.querySelector('.sgcs'));ok(s===await want('simpleSettings'),T('4: the simple settings page '+s))}
   /* 5 the snap */
   await p.evaluate(()=>{const pp=window.__pp;pp.ttlShow(true);pp.xhQuick()});
-  const toSnap=()=>p.evaluate(async()=>{const pp=window.__pp;for(let i=0;i<150;i++){const G=pp.G();if(G&&G.mode==='presnap')return true;if(G&&G.mode==='kickoff')pp.kickDeep();if(G&&G.bn)G.bn.left=0;if(G&&G.mode==='dcall'){try{document.querySelector('#dcs .dcbar [data-dc=go]').click()}catch(e){}}await new Promise(r=>setTimeout(r,100))}return false});
+  const toSnap=()=>p.evaluate(async()=>{const pp=window.__pp;for(let i=0;i<150;i++){const G=pp.G();if(G&&G.mode==='presnap')return true;if(G&&G.mode==='kickoff')pp.kickDeep();if(G&&G.bn)G.bn.left=0;if(G&&G.mode==='dcall'){try{window.__pp.DCN.auto()}catch(e){}}await new Promise(r=>setTimeout(r,100))}return false});
   ok(await toSnap(),T('5a: a quick game reaches the snap'));await p.waitForTimeout(200);
   {const r=await p.evaluate(()=>{const v=id=>{const e=document.getElementById(id);return!!e&&getComputedStyle(e).display!=='none'};return{chk:v('bChk'),bpb:!!document.querySelector('#bPlay .bpb')}});
    ok(r.chk===await want('check'),T('5b: CHECK '+r.chk));ok(!r.bpb||await want('beatsLine')||await want('plainWords'),T('5c: a line under the play name on PLAY CALL only where the table has one (beats line, or CASUAL plain words, v4.91) '+r.bpb))}

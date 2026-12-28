@@ -1,4 +1,4 @@
-/* v5.89 (#561) STADIUM's numbers are the play card's (4 = RB, 5 = TE): the tags, the route keys before the snap, the throw keys with and without Shift; the view gets the card's colors.
+/* v5.89 (#561) GRIDIRON's numbers are the play card's (4 = RB, 5 = TE): the tags, the route keys before the snap, the throw keys with and without Shift; the view gets the card's colors.
    On a computer, real key presses. Usage: node v589.js [page dir] */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(process.argv[2]||process.env.N3_ROOT||path.join(__dirname,'..'));let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};

@@ -21,3 +21,70 @@ ttb   # v5.84: the old HOME button grid
 ttsm  # v5.84: its small row
 hsrow # v5.84: its one-line row
 tusty # v5.84: the style picker on the tutorial's last card (it is the first pick now)
+hbh   # v5.96 (#608): the old next game page / league tables
+hbdr   # v5.96 (#608): the old next game page / league tables
+hbcas   # v5.96 (#608): the old next game page / league tables
+hbml   # v5.96 (#608): the old next game page / league tables
+hbnews   # v5.96 (#608): the old next game page / league tables
+hbn   # v5.96 (#608): the old next game page / league tables
+sttool   # v5.96 (#608): the old next game page / league tables
+stbot   # v5.96 (#608): the old next game page / league tables
+stbare   # v5.96 (#608): the old next game page / league tables
+stvw   # v5.96 (#608): the old next game page / league tables
+lgkey   # v5.96 (#608): the old next game page / league tables
+pvs   # v5.96 (#608): the old next game page / league tables
+pbd   # v5.96 (#608): the old next game page / league tables
+gmt   # v5.96 (#608): the old next game page / league tables
+sct   # v5.96 (#608): the old next game page / league tables
+pot   # v5.96 (#608): the old next game page / league tables
+dnx   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+dnc   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+dnh   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+dnl   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+dcopt   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+dckey   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+pcb   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+pcsgt   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+pcopt   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+pch   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+ofc   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+ofcy   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+pff   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+pfl   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+bkc   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+bktop   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+bkfold   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+bkgrid   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+pdwb   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+pdwg   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+pdwa   # v5.98 (#608): the old PLAY CALL, defense call, PLAYBOOK or info page
+nlmo   # v5.98 (#608): the old NEW LEAGUE
+nlg1   # v5.98 (#608): the old NEW LEAGUE
+tbr   # v5.98 (#608): the old NEW LEAGUE
+setw   # v5.99 (#608): the old SETTINGS, MENU and CONTROLS
+stgs   # v5.99 (#608): the old SETTINGS, MENU and CONTROLS
+gmr   # v5.99 (#608): the old SETTINGS, MENU and CONTROLS
+ctrpt   # v5.99 (#608): the old SETTINGS, MENU and CONTROLS
+syg   # v5.99 (#608): the old SETTINGS, MENU and CONTROLS
+ttnow   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+lvpn   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hstl   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hstls   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hsbar   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hsnav   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hsgear   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hsdl   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hslg   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hsrk   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hqr   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hqi   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hql   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hqp   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hqt   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hqm   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+shgb   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hsafl   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hsafs   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hsax   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hsih   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+hsshr   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons

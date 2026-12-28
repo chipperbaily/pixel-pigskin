@@ -10,7 +10,7 @@
    Slots: 0 QB 1 RB 2 WR1 3 WR2 4 WR3 5 TE 6 K (so a renamed player keeps his stats; screens show the CURRENT names).
    Total yards = pass yards + rush yards, plays = attempts + sacks + rush attempts (both worked out when shown). ----- */
 const GL_MAX=60,GL_SLOT=['QB','RB','WR1','WR2','WR3','TE','K'],GL_NOLOG='Stats show up after your first game. Play or sim a game and come back.';
-const GL={on:false,tab:'season',sea:null,confirm:false,msg:'',mt:0,bx:null};   /* v2.86: bx = [week, team a] of the box score that is open */
+const GL={on:false,tab:'season',sea:null,confirm:false,msg:'',mt:0};
 const glList=()=>S&&Array.isArray(S.gl)?S.gl:[];
 function glSlotOf(name,pos){const n=S.names||{};
  const k=/#([0-6])$/.exec(name);if(k)return +k[1]; /* v1.97: a player whose name is shared on the roster is keyed NAME#slot (see plKey in p3.js) */
@@ -67,7 +67,7 @@ function glModel(tab){
  const all=glList();if(!all.length&&tab!=='history')return{empty:true,title:tab.toUpperCase()};
  if(tab==='games'){
   const rows=all.slice().reverse().map(r=>['S'+r[0]+' '+glWkName(r),(r[3]===1?'VS ':r[3]===0?'AT ':'')+glOppName(r),glRes(r),String(r[7]),String(r[15]),String(r[19]),String(r[11])]);
-  return{title:'GAMES',table:{head:['GAME','OPPONENT','RESULT','LVL','PASS','RUSH','TO'],rows},note:'Only games you play are logged. Simulated games and quick play games are not.'}}
+  return{title:'GAMES',table:{head:['GAME','OPPONENT','RESULT','LVL','PASS','RUSH','TO'],rows},note:'Only games you play are logged. Simulated games and scrimmages are not.'}}
  if(tab==='history'){
   /* v3.57: RECORD and RESULT are the team's real season (the league's record now, the season row of S.aw for a finished one); the stat columns stay "games you played" */
   const aw=(S.aw&&Array.isArray(S.aw.sea))?S.aw.sea:[],L=(()=>{try{return LG()||(S.std?stdView(S):null)}catch(e){return null}})(),me=bxMe();
@@ -120,9 +120,6 @@ function glLogText(){
 function glTable(h,rows,cls){return'<div class="gltw"><table class="glt'+(cls||'')+'"><tr>'+h.map(x=>'<th>'+hmEsc(x)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+hmEsc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>'}
 function glRender(){
  const e=$('gl');if(!e)return;
- if(GL.bx){const r=bxRead(S.id,bxSea()).find(x=>x[1]===GL.bx[0]&&x[2]===GL.bx[1]);   /* v2.86: one box score */
-  if(r){e.innerHTML='<div class="glw"><div class="row glr"><button class="btn xs alt glk" data-gl="boxback">BACK</button><h1 class="mh glh">BOX SCORE</h1></div>'+bxHtml(r)+'</div>';e.scrollTop=0;return}
-  GL.bx=null}
  const m=glModel(GL.tab),tabs=[['season','SEASON'],['players','PLAYERS'],['history','HISTORY'],['games','GAMES']];
  let h='<div class="glw"><div class="row glr"><button class="btn xs alt" data-gl="back">BACK</button><h1 class="mh glh">STATS</h1></div><div class="sm">'+sc(hmEsc(S.name))+'</div>'
   +'<div class="row glr glt" role="tablist">'+tabs.map(t=>'<button class="btn xs'+(GL.tab===t[0]?'':' alt')+'" data-gl="tab" data-t="'+t[0]+'" role="tab" aria-selected="'+(GL.tab===t[0])+'">'+t[1]+'</button>').join('')+'</div>';
@@ -157,8 +154,7 @@ function glPanel(){let e=$('gl');
    if(a==='back')glClose();
    else if(a==='tab'){GL.tab=b.dataset.t;GL.confirm=false;glRender();const n=e.querySelector('[data-gl=tab][data-t='+GL.tab+']');if(n)n.focus({preventScroll:true})}
    else if(a==='prev'||a==='next'){const i=ss.indexOf(GL.sea)+(a==='next'?1:-1);if(i>=0&&i<ss.length){GL.sea=ss[i];glRender();const n=e.querySelector('[data-gl='+a+']');if(n&&!n.disabled)n.focus({preventScroll:true})}}
-   else if(a==='box'){GL.bx=[+b.dataset.w,+b.dataset.a];glRender();const n=e.querySelector('[data-gl=boxback]');if(n)n.focus({preventScroll:true})}
-   else if(a==='boxback'){GL.bx=null;glRender();const n=e.querySelector('[data-gl=box]')||e.querySelector('[data-gl=tab][data-t=games]');if(n)n.focus({preventScroll:true})}
+   else if(a==='box'){const w=+b.dataset.w,t=+b.dataset.a,r=bxRead(S.id,bxSea()).find(x=>x[1]===w&&x[2]===t);if(r)GST.open(GST.rec(r))}   /* v6.04: gst.js */
    else if(a==='copy')glCopy(glText(GL.tab),b);
    else if(a==='copylog')glCopy(glLogText(),b);
    else if(a==='clear'){GL.confirm=true;glRender();const n=e.querySelector('[data-gl=no]');if(n)n.focus({preventScroll:true})}
@@ -168,8 +164,8 @@ function glPanel(){let e=$('gl');
 function glTab(x){const e=$('gl');if(!e)return;const f=[...e.querySelectorAll('button:not([disabled]),textarea')].filter(b=>b.offsetParent);if(!f.length)return;const a=document.activeElement,i=f.indexOf(a);
  if(x.shiftKey&&i<=0){x.preventDefault();f[f.length-1].focus()}else if(!x.shiftKey&&(i<0||i===f.length-1)){x.preventDefault();f[0].focus()}}
 function glOpen(){if(GL.on||!S||HP.on||XP.on)return;try{usgScr('stats')}catch(e){quiet('gl:glOpen',e)}
- try{const e=glPanel();GL.on=true;GL.confirm=false;GL.msg='';GL.sea=null;GL.bx=null;glRender();scrOvShow('gl');const n=e.querySelector('[data-gl=tab].btn:not(.alt)')||e.querySelector('[data-gl]');if(n)n.focus({preventScroll:true})}catch(x){GL.on=false}}
+ try{const e=glPanel();GL.on=true;GL.confirm=false;GL.msg='';GL.sea=null;glRender();scrOvShow('gl');const n=e.querySelector('[data-gl=tab].btn:not(.alt)')||e.querySelector('[data-gl]');if(n)n.focus({preventScroll:true})}catch(x){GL.on=false}}
 function glClose(){if(!GL.on)return;GL.on=false;GL.confirm=false;try{scrOvHide('gl');
  const b=document.querySelector('#sub [data-shs=stats]');if(b)b.focus({preventScroll:true})}catch(x){quiet('gl:glClose',x)}}
-function glEsc(){if(GL.bx){GL.bx=null;glRender();return}if(GL.confirm){GL.confirm=false;glRender();return}glClose()}
-function glSetTab(t){GL.tab=t;GL.bx=null}   /* v3.57 test hook */
+function glEsc(){if(GL.confirm){GL.confirm=false;glRender();return}glClose()}
+function glSetTab(t){GL.tab=t}   /* v3.57 test hook */

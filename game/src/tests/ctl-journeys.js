@@ -21,7 +21,7 @@ const IDS=['gh','ghdd','bMenu','bPlay','bChk','ckm','bMot','hstrip','bRpl','bTo'
     let v=cs.display!=='none'&&cs.visibility!=='hidden';for(let q=e.parentElement;v&&q&&q!==document.body;q=q.parentElement){if(getComputedStyle(q).display==='none')v=null}   /* null: inside a hidden screen (not the switch's to decide) */
     r[id]=v;if(v!==null&&v!==st.on[id])bad.push(id+(v?' shows':' hidden')+' but the switch says '+(st.on[id]?'on':'off'))}return{r,bad,ov:st.ov}},IDS);
   const step=async(name,exp)=>{await p.waitForTimeout(120);const s=await vis();ok(s.bad.length===0,T(name+': the page follows the switch '+(s.bad.join('; ')||'')+' ['+s.ov+']'));if(exp){const m=exp(s.r,s.ov);ok(m===true,T(name+': '+(m===true?'as expected':m)))}return s};
-  const toSnap=()=>p.evaluate(async()=>{const pp=window.__pp;for(let i=0;i<200;i++){const G=pp.G();if(G&&G.mode==='presnap')return true;if(G&&G.mode==='kickoff')pp.kickDeep();if(G&&G.bn)G.bn.left=0;if(G&&G.mode==='dcall'){try{document.querySelector('#dcs .dcbar [data-dc=go]').click()}catch(e){}}await new Promise(r=>setTimeout(r,100))}return false});
+  const toSnap=()=>p.evaluate(async()=>{const pp=window.__pp;for(let i=0;i<200;i++){const G=pp.G();if(G&&G.mode==='presnap')return true;if(G&&G.mode==='kickoff')pp.kickDeep();if(G&&G.bn)G.bn.left=0;if(G&&G.mode==='dcall'){try{window.__pp.DCN.auto()}catch(e){}}await new Promise(r=>setTimeout(r,100))}return false});
   const snapExp=(r)=>r.bPlay&&r.gh&&(sty==='casual'?!r.bChk:r.bChk)?true:'PLAY CALL '+r.bPlay+', CHECK '+r.bChk+', scoreboard '+r.gh;
   const quick=async()=>{await p.evaluate(async()=>{const pp=window.__pp;pp.ttlHide&&pp.ttlHide();pp.HOME.tab='ex';pp.renderHome();pp.show('menu');await new Promise(r=>setTimeout(r,300));document.querySelector('[data-xh="go"]').click()});return toSnap()};   /* v5.47 (#359): a quick game from the QUICK PLAY set-up's KICK OFF, the way HOME's QUICK PLAY now goes */
   const leave=async()=>{await p.evaluate(()=>{const pp=window.__pp;pp.pzOpen()});await p.waitForTimeout(150);await p.evaluate(()=>{const l=document.querySelector('#gpz [data-pz=leave]');l&&l.click()});await p.waitForTimeout(150);await p.evaluate(()=>{const y=document.querySelector('[data-xp=yes]');y&&y.click()});await p.waitForTimeout(300)};
@@ -32,7 +32,7 @@ const IDS=['gh','ghdd','bMenu','bPlay','bChk','ckm','bMot','hstrip','bRpl','bTo'
   ok(await quick(),T('1c a quick game reaches the snap'));await step('1d snap after the designer',snapExp);
   /* 2 pause -> resume */
   await p.evaluate(()=>window.__pp.pzOpen());await step('2a MENU open',(r,ov)=>ov.includes('pause')&&!r.bPlay&&!r.bChk&&!r.bTo&&!r.bMenu?true:'under MENU: '+JSON.stringify(r));
-  await p.evaluate(()=>window.__pp.pzSet&&window.__pp.pzSet());await step('2b MENU > SETTINGS',(r,ov)=>ov.includes('pauseSet')&&r.bMenu&&!r.bPlay?true:'settings: '+JSON.stringify(r)+' '+ov);
+  await p.evaluate(()=>window.__pp.pzSet&&window.__pp.pzSet());await step('2b MENU > SETTINGS',(r,ov)=>ov.includes('pauseSet')&&!r.bMenu&&!r.bPlay?true:'settings: '+JSON.stringify(r)+' '+ov);
   await p.evaluate(()=>{const pp=window.__pp;pp.pzClose()});await step('2c resumed',snapExp);
   /* 3 help -> close */
   await p.evaluate(()=>window.__pp.helpOpen());await step('3a HOW TO PLAY',(r,ov)=>ov.includes('help')&&!r.bPlay&&!r.gh?true:'help: '+JSON.stringify(r));

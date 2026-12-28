@@ -1,65 +1,67 @@
-/* v5.20 (#271 2): THE RANKED SCREEN in the stadium look (the canvas: RANKED iPad, phone sideways, phone upright, before placement, game in progress).
-   Top bar: RANKED, FRIENDS, HOME at the top right. The hero (big badge, rank, rating, the bar to the next rank), the next game (helmets, the settings,
-   PLAY RANKED and the stakes from rkDelta), the last games, HOW RANKED WORKS. Not built yet, so no slot: the daily challenge (#264), the career tiles,
-   RANK PROTECTED and the named rival (#263). Layouts by CSS only (css-kit.css .rks): one column upright, three columns sideways, two on an iPad. */
+/* ---------- v6.03 (#614 clean-8, #621 clean-13, #627 96) THE RANKED PAGES ----------
+   By Art's approved pictures. RANKED: you and the rival face to face (rmp.js RMP.face); the box in the middle has the badge, the rating, the way to the next rank and PLAY, which kicks off. Your name strip changes your uniform.
+   The first time: "Find your rank". A game in progress: the score, RESUME, FORFEIT. A rank just won: "You're safe in GOLD". After a game the page is pst.js's; its middle row comes from here (RKP.result), and RANK UP! comes over it
+   the first time a rank is reached in a season. ALL RANKS = rkall.js, MY STATS = rks.js, the days left = sea.js seaLeft. One name: RKP.
+     RKP.html(msg)      RKP.result(a)  the row after a game      RKP.upSoon(a)  RANK UP! when there is one      RKP.rays(c)  the turning rays      RKP.head(title, tabs)  the top line of ALL RANKS and MY STATS ---------- */
 const rkNum=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
-const rkLv=v=>(Math.floor(v*10)/10).toFixed(1),rkLvN=v=>RK_RANKS[clamp(Math.floor(+v||1)-1,0,RK_RANKS.length-1)][0],rkBotT=v=>rkLvN(v)+' bot · '+rkLv(v);   /* v5.83 (#513): the rank this bot belongs to, then its level: "BRONZE bot · 2.0" */
-/* a helmet facing right (flip: facing left); c = {sh: shell, st: stripe, fm: facemask, lg: logo colour} */
-/* THE helmet (v5.68, #413: one drawing for my team, friends, rivals and DAILY; it was drawn twice): h = {shell, stripe, mask, line}, inner = what sits on the shell (a logo, the rank badge) */
-function rkHelmet(h,px,o){o=o||{};return`<svg class="rkhelm${o.cls?' '+o.cls:''}" width="${px}" height="${Math.round(px*.83)}" viewBox="0 0 96 80"${o.flip?' style="transform:scaleX(-1)"':''} ${o.lab?`role="img" aria-label="${hmEsc(o.lab)}"`:'aria-hidden="true"'}><path d="M10 52 C6 24 28 6 52 8 C74 10 88 26 86 46 L70 46 L66 58 L30 60 L22 54 Z" fill="${h.shell}" stroke="#0b0b12" stroke-width="3"/>${h.stripe&&h.stripe!==h.shell?`<path d="M34 10 C44 16 48 34 44 58" fill="none" stroke="${h.stripe}" stroke-width="7"/>`:''}<path d="M70 40 H92 M70 50 H92 M84 36 V56" fill="none" stroke="${h.mask}" stroke-width="5"/>${o.inner||''}</svg>`}
-/* a team that has no logo art (a rival, DAILY's team): a dot in its logo colour */
-function rkHelm(c,px,flip,lab){c=c||{};const sh=c.sh||'#59606e',st=c.st||'#30353f';return rkHelmet({shell:sh,stripe:st,mask:c.fm||'#ffffff'},px,{flip,lab,inner:`<circle cx="60" cy="30" r="7" fill="${c.lg||st}"/>`})}
-/* the bot's helmet in its rank's colours (#263 will give it a name and a team) */
-const rkBotHelm=(r,px)=>{const c=rkCol(r==null?200:r);return rkHelm((typeof rkuRivalHelm==='function'&&rkuRivalHelm(rkRival(r==null?200:r)))||{sh:c[1],st:c[3],fm:'#ffffff',lg:c[2]},px,true,(typeof rkRival==='function'?rkRival(r).n:'Level '+rkLv(r==null?2:rkLevel(r))+' bot')+' helmet')};
-const rkStakes=r=>[['Win by 20+',20,0],['Win by 1',1,0],['Lose by 1',0,1],['Lose by 20+',0,20]].map(([l,a,b])=>[l,Math.max(100,r+rkDelta(r,a,b))-r]);   /* v5.22 (#277 1): a rating never goes below 100, as HOW RANKED WORKS says */
-function rkLastHtml(st,n){const h=st.hist.slice(0,n);if(!h.length)return'';
- return h.map(g=>{const w=!g.ff&&g.me>g.op,note=[g.ot?'OT':'',g.up?'RANK UP':''].filter(Boolean).join(' · ');   /* v5.25 (#289 2): a placement row leaves the level out (always the level 2 bot) so 'placed N' fits; v5.22 (#277 2): FORFEIT in place of the score; a placement shows 'placed N' in a neutral colour */
-  return`<li class="rkgm"><span class="rkwl ${w?'w':'l'}">${w?'W':'L'}</span><b class="rksc">${g.ff?'FORFEIT':g.me+'-'+g.op}</b><span class="rkop">${[g.pl?'':`${rkLvN(g.lv)} · ${rkLv(g.lv)}`,note].filter(Boolean).map(x=>`<i>${x}</i>`).join(' <i>·</i> ')}</span><b class="rkd ${g.pl?'rkneu':g.d>=0?'rkpos':'rkneg'}">${g.pl?'placed '+g.r:rkNum(g.d)}</b></li>`}).join('')}
+const rkLv=v=>(Math.floor(v*10)/10).toFixed(1),rkLvN=v=>RK_RANKS[clamp(Math.floor(+v||1)-1,0,RK_RANKS.length-1)][0],rkBotT=v=>rkLvN(v)+' bot · '+rkLv(v);   /* the title card before a kickoff (sea.js): "BRONZE bot · 2.0" */
+/* THE helmet (v5.68, #413: one drawing for my team, friends, rivals and DAILY): h = {shell, stripe, mask, line}, inner = what sits on the shell (a logo, the rank badge) */
+/* v5.93 (#593): Art's new helmet (teamart.js PPTEAM.helmSide, 130 x 98). wing = the plain wing in this colour, for a team without a logo; inner sits on the shell: a logo's middle is 49 46 with a radius of 14, an emblem stands at 20 49 */
+function rkHelmet(h,px,o){o=o||{};const st=h.stripe||h.shell,no=st===h.shell;let s='';try{s=PPTEAM.helmSide({c:[h.shell,no?h.mask||'#ffffff':st,h.mask||'#ffffff'],helm:{c:h.shell,st:h.st||'solid',stripe:h.band||{id:no?'none':'single',n:1,cs:[st,st,st]},mask:h.mask,logo:o.wing,nologo:!o.wing}},px)}catch(e){quiet('rkl:rkHelmet',e)}
+ return s.replace(/^<svg [^>]*>/,`<svg class="rkhelm${o.cls?' '+o.cls:''}" width="${px}" height="${Math.round(px*.754)}" viewBox="0 0 130 98"${o.flip?' style="transform:scaleX(-1)"':''} ${o.lab?`role="img" aria-label="${hmEsc(o.lab)}"`:'aria-hidden="true"'}>`).replace(/<\/svg>$/,(o.inner||'')+'</svg>')}
+/* a team that has no logo art (a rival, DAILY's team): the wing in its logo colour */
+function rkHelm(c,px,flip,lab){c=c||{};const sh=c.sh||'#59606e',st=c.st||'#30353f';return rkHelmet({shell:sh,stripe:st,mask:c.fm||'#ffffff'},px,{flip,lab,wing:c.lg||st})}
+/* the rival's helmet, on the title card */
+const rkBotHelm=(r,px)=>{const c=rkCol(r==null?200:r),v=rkRival(r==null?200:r);return rkHelm(rkuRivalHelm(v)||{sh:c[1],st:c[3],fm:'#ffffff',lg:c[2]},px,true,v.n+' helmet')};
+const rkStakes=r=>[['Win by 20',20,0],['Win by 1',1,0],['Lose by 1',0,1],['Lose by 20',0,20]].map(([l,a,b])=>[l,Math.max(100,r+rkDelta(r,a,b))-r]);   /* a rating never goes below 100 */
 /* the saved game in progress: score, quarter and clock (what gsPeek can read) */
 function rkProg(){try{const o=rkSaved();if(!o)return null;const p0=S;S=o.S;let g=null;try{g=gsPeek(RK_ID)}finally{S=p0}const G0=g&&g.g;if(!G0)return null;
- const ql=G0.qLen||90,q=G0.ot?'OT':'Q'+clamp(Math.ceil((ql*4-G0.clock)/ql+.0001),1,4),cl=G0.ot?Math.max(0,G0.clock|0):Math.max(0,Math.round(G0.clock-ql*(4-clamp(Math.ceil((ql*4-G0.clock)/ql+.0001),1,4))));
- return{me:G0.me|0,op:G0.op|0,q,clk:Math.floor(cl/60)+':'+String(cl%60).padStart(2,'0'),opn:(G0.opp&&G0.opp.name)||(o.S&&o.S.oppName)||'BOT'}}catch(e){return null}}
-rkHtml=function(msg){const st=rkLoad(),r=st.r,pl=r==null,ix=rkRankIx(r),sv=rkSaved(),k=rkKey(r),col=RKBD.R[k],nx=ix>=0&&ix<9?RK_RANKS[ix+1][0]:'',lo=pl?0:(ix+1)*100;
- const pct=pl?0:ix>=9?100:Math.round(r%100),lv=pl?2:rkLevel(r),spd=pl?rkSpeed(200):rkSpeed(r);
- const top0=n3OnOld(),top=`<div class="rktop"><h1 class="mh">RANKED</h1><span class="rkfill"></span>${typeof rtBtn==='function'?rtBtn():''}<button class="btn alt rktb" data-rk="fd">FRIENDS${fdDot()}</button><button class="btn alt rktb rkhome" data-rk="home">HOME</button></div>${top0}`;
- const m=msg?`<div class="rkmsg" role="status">${hmEsc(msg)}</div>`:'';
- const ink=`style="--rkh:${col[2]};--rkd:${col[3]}"`;
- const hero=pl?`<section class="rkc rkhero" ${ink}>${rkBadgeK(0,110,{big:1})}<div class="rknm">NOT PLACED YET</div><div class="rksub">Your first game decides where you start.</div></section>`
-  :`<section class="rkc rkhero" ${ink}>${rkBadgeK(k,110,{big:1,shine:1,ribbon:1})}<div class="rknm">${hmEsc(col[0])}</div><div class="rkrat"><b>${r}</b><span>RATING</span></div>
-   ${sv?'<div class="rksub">Rating changes when this game ends.</div>':`<div class="rkbarw"><span class="rklo">${lo}</span><div class="rkbar" role="img" aria-label="${ix>=9?'Top rank':pct+' of 100 to '+nx}"><i style="width:${pct}%"></i></div>${ix<9?rkBadgeK(k+1,30):''}</div>
-   <div class="rksub">${ix>=9?'The top rank. Every 100 points makes the bot team stronger.':`<b>${100-pct}</b> to ${hmEsc(nx)}`}</div>`}</section>`;
- const chips=`<div class="rkchips"><span>${rkBotT(lv)}</span><span>Speed ${spd.toFixed(1)}</span><span>90-second quarters</span><span>No ties</span></div>`;
- const me=typeof rtHelm==='function'?`<button type="button" class="rkedit" data-rt="open" aria-label="Edit my ranked team">${rtHelm(64)}<span>EDIT</span></button>`:'';
- const vs=`<div class="rkvs">${me}${me?'<span class="rkvst">VS</span>':''}${rkBotHelm(pl?200:r,64)}<div class="rkvsi"><div class="rklab">${pl?'PLACEMENT GAME':'NEXT GAME'}</div><div class="rkopn">${typeof rkRival==='function'?hmEsc(rkRival(pl?200:r).n):''}</div>${typeof rtLine==='function'?rtLine():''}${chips}</div></div>`;
- let next;
- if(sv){const p=rkProg(),ff=pl?'counts as a loss by 20 (placed at '+rkPlace(0,20)+')':'counts as a loss by 20 ('+rkNum(Math.max(100,r+rkDelta(r,0,20))-r)+')';
-  next=`<section class="rkc rknext rkprog"><div class="rklab"><i class="rklive"></i>GAME IN PROGRESS</div>
-   ${p?`<div class="rkscore"><div><small>${hmEsc(String(p.opn).toUpperCase())}</small><b>${p.op}</b></div><div class="rkclk"><small>${p.q}</small><b>${p.clk}</b></div><div><small>YOU</small><b>${p.me}</b></div></div>`:''}
-   <button class="btn rkgo" data-rk="resume">RESUME</button>
-   <div class="rkffw">${RKD.ffAsk?`<button class="btn xs dax" data-rk="ff2">YES, FORFEIT</button><button class="btn xs alt" data-rk="ff0">KEEP PLAYING</button>`:`<button class="btn xs alt" data-rk="ff1">FORFEIT</button>`}<span>${RKD.ffAsk?'Forfeit '+ff+'?':'Forfeit '+ff+'. Asks once more before it ends the game.'}</span></div></section>`}
- else next=`<section class="rkc rknext">${vs}<div class="rkplay"><button class="btn rkgo" data-rk="play">${pl?'PLACEMENT GAME':'PLAY RANKED'}</button>
-   ${pl?'':`<div class="rkstk">${rkStakes(r).map(s=>`<span>${s[0]} <b class="${s[1]>=0?'rkpos':'rkneg'}">${rkNum(s[1])}</b></span>`).join('')}</div>`}</div></section>`;
- const where=pl?`<section class="rkc rkwhere"><div class="rklab">WHERE YOU COULD START</div><div class="rkw3">${[1,2,3].map(i=>rkBadgeK(i,40,{label:true})).join('')}</div><div class="rksub">Lose big: COPPER. Close game: BRONZE. Win big: SILVER.</div></section>`:'';
- const last=rkLastHtml(st,5);
- const side=`<section class="rkc rklast">${sv?'<div class="rksub">A new ranked game can\'t start until this one is finished or forfeited.</div>':''}<div class="rklab">LAST GAMES</div>
-  ${last?`<ul class="rkgms">${last}</ul>`:'<div class="rksub">Your last games show here after your first game.</div>'}<button type="button" class="rklink" data-rk="how">HOW RANKED WORKS</button></section>`;
- return`<div class="rks${pl?' rkpl':''}${sv?' rkip':''}">${top}${m}<div class="rkg">${hero}${next}${where}${side}</div></div>`};
-/* forfeit from the RANKED screen asks once more (the in-game leave panel already asks) */
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rk]');if(!b)return;const a=b.dataset.rk;
- if(a==='ff1'){RKD.ffAsk=1;RKD.ffKeep=1;rkOpen()}else if(a==='ff0'){RKD.ffAsk=0;rkOpen()}else if(a==='ff2'){RKD.ffAsk=0;rkForfeit()}}catch(x){quiet('rkl:on click',x)}});
-{const o0=rkOpen;rkOpen=function(){if(!RKD.ffKeep)RKD.ffAsk=0;RKD.ffKeep=0;return o0.apply(this,arguments)}}
-/* the history row remembers overtime and a rank-up (the LAST GAMES notes) */
-onRankedResult('history',{after({a,how}){try{const st=rkLoad(),h=st.hist[0];if(h){if(G&&G.ot&&how==='game')h.ot=1;if(a.up)h.up=1}
- st.pk=Math.max(st.pk|0,a.r0|0,a.r1|0);rkSave()}catch(e){quiet('rkl:rkApply',e)}}});   /* pk: the peak rating (MY RANKED TEAM unlocks go by it) */
+ const ql=G0.qLen||90,n=clamp(Math.ceil((ql*4-G0.clock)/ql+.0001),1,4),cl=G0.ot?Math.max(0,G0.clock|0):Math.max(0,Math.round(G0.clock-ql*(4-n)));
+ return{me:G0.me|0,op:G0.op|0,q:G0.ot?'Overtime':'Quarter '+n,clk:Math.floor(cl/60)+':'+String(cl%60).padStart(2,'0')}}catch(e){return null}}
 const rkPeak=()=>{const st=rkLoad();return st.r==null?null:Math.max(st.pk|0,st.r|0)};
-
-/* ---- v5.20 (#271 1): the rank-up on the post screen: the old badge flips into the new one with a flash and a few sparks, about 1.5 s, tap to skip.
-   A rank down swaps quietly. The fanfare only with sound on. ---- */
-function rkUpAnim(k0,k1){const w=$('post')&&$('post').querySelector('.rkpost .rkbw');if(!w)return;
- w.innerHTML=`<span class="rkflip"><span class="rkf0">${rkBadgeK(k0,96)}</span><span class="rkf1">${rkBadgeK(k1,96,{big:1,shine:1,ribbon:1})}</span></span><i class="rkflash"></i>${'<i class="rkspk"></i>'.repeat(8)}`;
- w.classList.add('rkanim');const done=()=>{w.classList.remove('rkanim');w.classList.add('rkdone')};const t=setTimeout(done,1500);
- w.addEventListener('click',()=>{clearTimeout(t);done()},{once:true});try{sfx('td')}catch(e){quiet('rkl:rkUpAnim',e)}}
-onEndShow('badge',{after(){try{if(G&&G.rk&&G.rkDone){const a=G.rkDone,b=$('post')&&$('post').querySelector('.rkpost .rkbdg');
- if(b){const w=document.createElement('span');w.className='rkbw';b.replaceWith(w);
-  if(a.up)rkUpAnim(rkKey(a.r0),rkKey(a.r1));else w.innerHTML=rkBadgeK(rkKey(a.r1),96,{big:1,shine:1,ribbon:1})}}}catch(e){quiet('rkl:endGameShow',e)}}});
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKBD,rkHomeBtn,rkBadgeK,rkKey,rkHelm,rkProg,rkPeak,rkUpAnim,rkStakes})}catch(e){quiet('rkl:start',e)}})}catch(e){quiet('rkl:start',e)}
+/* the peak rating (MY TEAM's rewards go by it) */
+onRankedResult('history',{after({a}){try{const st=rkLoad();st.pk=Math.max(st.pk|0,a.r0|0,a.r1|0);rkSave()}catch(e){quiet('rkl:rkApply',e)}}});
+const RKP=(()=>{
+const nx=ix=>ix>=0&&ix<9?RK_RANKS[ix+1][0]:'',badge=(k,px,o)=>rkBadgeK(k,px,Object.assign({ribbon:false,label:false},o));
+const CAL='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="4" width="22" height="20" fill="#fff"/><rect x="2" y="4" width="22" height="7" fill="#d43a3a"/><path d="M8 1V7M18 1V7" stroke="#c8d0ea" stroke-width="3"/><path d="M6 15h3M12 15h3M18 15h3M6 20h3M12 20h3" stroke="#17191f" stroke-width="3"/></svg>';
+const SHD='<svg width="26" height="30" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1L19 4V11C19 17 15 21 10 23C5 21 1 17 1 11V4Z" fill="#ffd400"/><path d="M6 12L9 15L14 8" fill="none" stroke="#0a4a2c" stroke-width="2.600"/></svg>';
+/* the calendar: how long this season still runs; a tap says how seasons work */
+function cal(){const l=seaLeft();return l?`<button type="button" class="rkcal${l.red?' red':''}" data-rka="how" aria-label="${l.t} in ${l.s}. How it works">${CAL}<b>${l.n}</b><span>${l.u.toUpperCase()} LEFT<small>in ${l.s}</small></span></button>`:''}
+const top=pl=>`<header class="rkh"><h1>RANKED</h1>${cal()}<span></span><button type="button" class="kbt" data-rt="open">MY TEAM</button><button type="button" class="kbt" data-rka="o">RANKS</button>${pl?'':'<button type="button" class="kbt" data-rks="open">STATS</button>'}<button type="button" class="kbt y" data-rk="home">HOME</button></header>`;
+/* the rival in the uniform he will wear against mine (the same call the kickoff makes, rt.js) */
+function foe(r){const v=rkRival(r),t=MTE.look('rk'),lv=Math.floor(rkLevel(r));const m=MTE.rec({id:1,name:v.n,col:rkuRivalTeam(v).col,uni:rkuRivalUni(v,t.k.L[t.k.u].jc),two:true,wv:2},true);m.num=54;return{man:MTE.man(m,'b',300,true),c:v.col.c,name:v.n,l:lvName(lv)+' '+lv}}
+const me=()=>{const t=MTE.look('rk');return{man:MTE.man(t,'b',300),c:t.c,name:t.n,l:hmEsc(t.k.L[t.k.u].n)+' UNIFORM',sw:t.k.L.length>1?'data-rk="uni"':''}};
+const bar=(p,n)=>`<div class="rkbr"><i style="width:${p}%"></i>${n||''}</div>`;
+function mid(msg){const st=rkcInit(rkLoad()),r=st.r,pl=r==null,ix=rkRankIx(r),k=rkKey(r),sv=rkSaved(),note=msg?`<p class="rkmg" role="status">${hmEsc(msg)}</p>`:'';
+ if(sv){const p=rkProg();return`<h2>Your game waits</h2>${p?`<div class="rksc2"><b>${p.me}</b><span>${p.q}<br>${p.clk}</span><b>${p.op}</b></div>`:''}${note||`<p class="rkln">${badge(k,34)} <b>${pl?'Not placed yet':`${RK_RANKS[ix][0]}, ${r}`}</b></p>`}<button type="button" class="stgo" data-rk="resume">RESUME</button><button type="button" class="stb" data-rk="ff1">FORFEIT, a loss by 20</button>`}
+ if(pl)return`<div class="rkq">${badge(0,68)}</div><h2>Find your rank</h2>${note||'<p>One game decides where you start.</p>'}<div class="rk3">${[1,2,3].map(i=>`<span>${badge(i,40)}<b>${RKBD.R[i][0]}</b></span>`).join('')}</div><button type="button" class="stgo" data-rk="play">PLAY</button>`;
+ const s=rkStakes(r),n=100-Math.round(r%100),sh=rkcShield(),L=st.hist.slice(0,5).reverse();
+ return`<div class="rkme">${badge(k,104,{big:1})}<div><h3>${RK_RANKS[ix][0]}</h3><strong>${r}</strong><small>${st.cw|0} win${st.cw===1?'':'s'}, ${st.cl|0} loss${st.cl===1?'':'es'}</small></div></div>
+ ${bar(ix>=9?100:Math.round(r%100))}<p class="rknx"><b>${ix>=9?'The top rank':`${n} point${n===1?'':'s'} to ${nx(ix)}`}</b>${ix<9?badge(k+1,30):''}</p>
+ ${note||(sh!=null?`<div class="rksf">${SHD}<p><b>You're safe in ${RK_RANKS[sh][0]}.</b><br>One loss can't drop you.</p></div>`:L.length?`<p class="rkls"><b>Last games</b>${L.map(g=>!g.ff&&g.me>g.op?'<i class="w">W</i>':'<i>L</i>').join('')}</p>`:'')}
+ <button type="button" class="stgo" data-rk="play">PLAY<small>Win: up to ${rkNum(s[0][1])}. Lose: up to ${s[3][1]?rkNum(s[3][1]):'0'}</small></button>`}
+function rankedPage(msg){const r=rkLoad().r,i=seaIx();if(i>=0)seaHas(i);return RMP.face(me(),foe(r==null?200:r),mid(msg),top(r==null),'rkx')}
+/* ----- after a game: the badge, the new rating, the bar with the new part ----- */
+function resultRow(a){const ix=rkRankIx(a.r1),k=ix+1,d=a.pl?0:a.r1-a.r0,p1=ix>=9?100:a.r1%100,p0=a.pl||a.up?0:ix>=9?100:a.down?100:a.r0%100,l=seaLeft(),lo=Math.min(p0,p1),n=100-a.r1%100;
+ const say=a.pl?'You start at '+RK_RANKS[ix][0]:a.prot?'Still '+RK_RANKS[ix][0]:a.down?'Down to '+RK_RANKS[ix][0]:'';
+ return`${badge(k,76,{big:1})}<div><p><b>${a.r1}</b>${a.pl?'':`<i class="${d>=0?'':'dn'}">${rkNum(d)||'0'}</i>`}<span>${ix<9?`${n} to ${nx(ix)}`:'The top rank'}</span></p>${bar(lo,`<u class="${d<0?'dn':''}" style="left:${lo}%;width:${Math.abs(p1-p0)}%"></u>`)}<small>${say?`<em>${a.prot?SHD:''}${say}</em> `:''}${l?`<b>${l.t}</b> in ${l.s}`:''}</small></div>${ix<9?badge(k+1,38):''}`}
+/* ----- RANK UP! (and YOU START AT, after the first game) ----- */
+const rays=c=>`<div class="rkrw" aria-hidden="true"><div class="rkry" style="background:repeating-conic-gradient(${PPTEAM.mix(c,'#0b0b12',.62)} 0 10deg,${PPTEAM.mix(c,'#0b0b12',.76)} 10deg 20deg)"></div></div>`;
+let UT=0;
+function upSoon(a){clearTimeout(UT);if(!a||!(a.pl||a.first))return;const g=G;UT=setTimeout(()=>{if(G===g&&UI.scr==='post'&&!QBOX.on())up(a)},matchMedia('(prefers-reduced-motion:reduce)').matches?1200:2600)}
+function up(a){const i=rkRankIx(a.r1),c=RKBD.R[i+1],s=seaIx(),G2=a.had?[]:MTE.gifts(i).filter(x=>x[1]!=='em').slice(0,s>=0?3:4),e=scrOvMake('rkup');
+ const em=s>=0?(seaHas(s,()=>{if(scrOvOn('rkup'))up(a)})?seaImg(s,i,''):''):'',list=G2.map(x=>x[0]).concat(s>=0?[RK_RANKS[i][0]+' emblem']:[]);
+ e.innerHTML=`${rays(c[1])}<div class="rkupl"><h1>${a.pl?'YOU START AT':'RANK UP!'}</h1>${badge(i+1,210,{big:1,shine:1})}<h2 style="color:${c[2]}">${c[0]}</h2></div>
+ <div class="rkupr">${list.length?`<section><h2>New for MY TEAM</h2><div>${MTE.show(i,150)}<ul>${list.map(x=>`<li>${hmEsc(x)}</li>`).join('')}</ul>${em}</div><button type="button" class="stb" data-rkup="try">TRY THEM ON</button></section>`:''}<div class="rkupb"><button type="button" class="stgo" data-rkup="again">PLAY AGAIN</button><button type="button" class="stb" data-rkup="rk">RANKED</button></div></div><button type="button" class="kbt y rkuph" data-rkup="home">HOME</button>`;
+ scrOvShow('rkup');try{sfx('td')}catch(x){quiet('rkl:up',x)}const b=e.querySelector('.stgo');if(b)try{b.focus({preventScroll:true})}catch(x){/*fine: focus*/}RKP.upK=i}
+document.addEventListener('click',e=>{try{if(!scrOvOn('rkup'))return;const b=e.target.closest&&e.target.closest('[data-rkup]'),a=b?b.dataset.rkup:'';if(!b&&!(e.target.closest&&e.target.closest('#rkup')))return;scrOvHide('rkup',true);if(!a)return;rkLand();
+ if(a==='again')rkGo();else if(a==='home'){scrOvHide('rk');openHome()}else if(a==='try'){scrOvHide('rk');MTE.open('rk');MTE.rewards(RKP.upK)}}catch(x){quiet('rkl:up click',x)}});
+/* ----- the taps on RANKED ----- */
+const lose=()=>{const r=rkLoad().r;return r==null?`You would start at ${rkPlace(0,20)}.`:`You lose ${-rkStakes(r)[3][1]} points.`};
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('button[data-rk]');if(!b)return;const a=b.dataset.rk;
+ if(a==='uni'){MTE.next();rkOpen();const n=document.querySelector('#rk [data-rk=uni]');if(n)n.focus({preventScroll:true})}
+ else if(a==='ff1')QBOX.ask({t:'Forfeit?',p:'It counts as a loss by 20. '+lose(),b:[['KEEP THE GAME'],['YES, FORFEIT',rkForfeit,'red']]})}catch(x){quiet('rkl:on click',x)}});
+const head=(t,tabs)=>`<header class="rkh"><button type="button" class="kbt rkbk" data-rkbk="1"><i aria-hidden="true"></i>BACK</button><h1>${t}</h1><span></span>${tabs}<button type="button" class="kbt y" data-rkbk="home">HOME</button></header>`;
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rkbk]');if(!b)return;const o=['rkall','rkst'].find(scrOvOn);if(o)scrOvHide(o,true);if(b.dataset.rkbk==='home'){scrOvHide('rk');try{hpClose()}catch(x){/*fine: not open*/}openHome()}else{const q=document.querySelector('#rk.on .stgo');if(q)q.focus({preventScroll:true})}}catch(x){quiet('rkl:back',x)}});
+queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKP,RKBD,rkBadgeK,rkKey,rkHelm,rkProg,rkPeak,rkStakes})}catch(e){quiet('rkl:start',e)}});
+return{html:rankedPage,result:resultRow,upSoon,up,rays,head,upK:0}})();

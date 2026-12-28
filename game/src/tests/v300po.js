@@ -22,33 +22,16 @@ const SH=[['8 TEAMS',{kind:'8'}],['NFL',{kind:'NFL'}],['COLLEGE',{kind:'COLLEGE'
    ok(L.po.ch!=null&&L.po.ru!=null,tag+': I am out and the league has a champion and a runner-up');
    const games=L.res.filter(r=>r.wk>=nG),rounds=[...new Set(games.map(r=>r.wk))].sort((a,b)=>a-b);
    const open=()=>{pp.lgOpenStand(true)};const click=k=>{const b=$('stand').querySelector('[data-st="'+k+'"]');if(!b)return false;b.click();return true};
-   const tbl=()=>{const t=$('stand').textContent;return{rows:$('stand').querySelectorAll('.gmt tr').length,champ:/CHAMPION: /i.test(t),tbd:/TO BE DECIDED/.test(t),txt:t}};
-   const champName=L.teams[L.po.ch].nm;
-   /* PLAYOFFS table */
-   open();ok(click('po'),tag+': PLAYOFFS tab is there');if(pp.lgPvSet)pp.lgPvSet('t');click('pvt');
-   let r=tbl();console.log('     '+tag+' TABLE shows '+r.rows+' result rows of '+games.length+' games, champion line '+r.champ);
-   if(NEW){ok(r.rows===games.length,tag+': PLAYOFFS table lists every playoff game ('+r.rows+' of '+games.length+')');
-    ok(r.champ&&new RegExp('CHAMPION: '+champName.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').test(r.txt),tag+': the champion is named');
-    ok(rounds.length>=2,tag+': more than one round was played ('+rounds.length+')');
-    const hs=[...$('stand').querySelectorAll('.sdt h3')].map(h=>h.textContent);
-    ok(rounds.every(k=>hs.length>=rounds.length),tag+': one heading per round ('+hs.join(' / ')+')')}
-   /* BRACKET */
-   click('pvb');const b=$('stand'),bt=b.textContent;
-   const played=b.querySelectorAll('.bdm:not(.tbd):not(.bye)').length;
-   console.log('     '+tag+' BRACKET: played slots '+played+', TO BE DECIDED '+/TO BE DECIDED/.test(bt));
-   if(NEW){ok(!/TO BE DECIDED/.test(bt),tag+': the bracket has no TO BE DECIDED box left');ok(played>=games.length,tag+': every game is in the bracket ('+played+' slots, '+games.length+' games)')}
-   click('pvt');
-   /* SCORES */
-   click('sc');const sc=click('gm');   /* v4.75 (#157): SCORES is a view inside SCHEDULE */const rs=tbl();
-   console.log('     '+tag+' SCORES shows '+rs.rows+' rows (a week of regular games plus '+games.length+' playoff games would be '+(rs.rows)+')');
-   if(NEW){ok(sc,tag+': SCORES tab is there');
-    const wk=$('stand').querySelectorAll('.sdt').length;
-    ok(rs.rows>=games.length+1&&rs.champ,tag+': SCORES lists the playoff games, the champion line and the last week ('+rs.rows+' rows)');
-    ok(/RESULTS/.test(rs.txt),tag+': the last regular week is still there')}
+   /* v5.96 (#608): PLAYOFFS is the bracket (four teams: the drawing; more: one part at a time); a week's results stand in SCHEDULE */
+   const champName=L.teams[L.po.ch].nm,cfg=pp.lgCfg(S.lg);const all=()=>pp.LGX.brackets(S.lg,cfg)||[];
+   open();ok(click('po'),tag+': PLAYOFFS tab is there');const st=$('stand');
+   ok(st.textContent.includes(champName)&&/won it all!/.test(st.textContent),tag+': the champion is named');ok(rounds.length>=2,tag+': more than one round was played ('+rounds.length+')');
+   const b=all(),two=b.length>1&&b.every(x=>x.c>=0),played=b.reduce((a,x)=>a+x.k.flat().filter(g=>g.s).length,0)+(two&&b.fin?1:0)+(b.third?1:0);ok(b.every(x=>x.k.flat().every(g=>g.w!=null)),tag+': no open game left in the bracket');ok(played>=games.length,tag+': every game is in the bracket ('+played+' slots, '+games.length+' games)');
+   if(st.querySelector('.lgpt')){const n=st.querySelectorAll('.lgpt strong').length;ok(n===4&&/FINAL/.test(st.textContent)&&(games.length<4||/Third place/.test(st.textContent)),tag+': four teams: both semifinals, the final'+(games.length>3?', third place':''))}
+   else{const secs=b.length,seen=new Set();for(let i=0;i<secs;i++){seen.add(secs>1?st.querySelector('.lgcf b').textContent:'one');if(secs>1)click('cf+')}ok(seen.size===secs,tag+': the arrows show every part ('+[...seen].join(' / ')+')')}
+   click('sc');const nw=st.querySelectorAll('.lgs').length;if(st.querySelector('[data-st=all]'))click('all');ok(nw===nG&&[...st.querySelectorAll('.lgg strong')].every(x=>/\d+ - \d+/.test(x.textContent)),tag+': SCHEDULE: the last week with its results');
    /* SEASON END */
-   pp.showSeasonEnd();const bp=$('season').querySelector('#bSeaPo');
-   console.log('     '+tag+' SEASON END has a PLAYOFFS button: '+!!bp);
-   if(NEW){ok(!!bp,tag+': SEASON END has a PLAYOFFS button');if(bp){bp.click();const t=tbl();ok(t.champ&&t.rows===games.length,tag+': it opens PLAYOFFS with every game and the champion ('+t.rows+')')}}
+   pp.showSeasonEnd();const bp=$('season').querySelector('#bSeaPo');ok(!!bp,tag+': SEASON END has a PLAYOFFS button');if(bp){bp.click();ok(/won it all!/.test($('stand').textContent),tag+': it opens PLAYOFFS with the champion')}
    w.close()}
   ok(done,name+': found a seeded league where I make the playoffs and lose')}
  console.log(fails?('FAILED '+fails+' of '+n):('ALL '+n+' CHECKS PASSED'));process.exit(fails?1:0)})();

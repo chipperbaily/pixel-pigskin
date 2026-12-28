@@ -19,7 +19,7 @@ const CTL_TABLE={
  out:['saveNote','bHl'],                               /* not on the game screen (menus, post, halftime, the designer): only the bottom note and the post screen's HIGHLIGHTS */
  sheet:['gh','ghdd','bMenu','saveNote','bHl'],         /* CALL A PLAY (gpl / pcs), CALL YOUR DEFENSE (dcs), the play window (#dcip) */
  pause:['gh','ghdd','bHl'],                            /* the MENU sheet: RESUME is the way back, so MENU goes */
- pauseSet:['gh','ghdd','bMenu','bHl'],                 /* MENU > SETTINGS: MENU reads BACK */
+ pauseSet:['gh','ghdd','bHl'],                         /* MENU > SETTINGS: the page has its own BACK (stp.js) */
  help:['ghdd','bMenu','hstrip','trnt','bHl'],          /* HOW TO PLAY over the game */
  rpl:['gh','ghdd','hstrip','bRpl','trnt'],             /* REPLAY: its chip is the yellow CLOSE */
  hl:['gh','bMenu','saveNote','bHl']                    /* HIGHLIGHTS: no down / possession label either (#187) */
@@ -29,7 +29,7 @@ const CTL={want:{},win:false,last:''};
 function ctlWant(id,on){CTL.want[id]=!!on}
 /* v5.85: the TRAINING ROOM's quiz has none of a play's buttons (#523), and a STADIUM pass has no BULLET / SOFT button: a tap is a bullet, a hold a lob (#551) */
 const CTL_QZ=new Set(['bPlay','bChk','bRun','trnk','hstrip','bMot']);
-const ctlNo=id=>{try{return CTL_QZ.has(id)&&QPX.quizOn()||id==='n3snap'&&QPX.asks()||id==='bPlay'&&(document.getElementById('app').classList.contains('n3ps')||n3Game()&&document.getElementById('bPlay').dataset.m==='bullet')}catch(e){return false}};   /* v5.90 (#569 3): nor in the moment between the catch and JUKE */
+const ctlNo=id=>{try{return CTL_QZ.has(id)&&QPX.quizOn()||id==='n3snap'&&QPX.asks()||id==='bPlay'&&!THR.bul()&&(document.getElementById('app').classList.contains('n3ps')||n3Game()&&document.getElementById('bPlay').dataset.m==='bullet')}catch(e){return false}};   /* v5.90 (#569 3): nor in the moment between the catch and JUKE */
 const ctlWants=id=>CTL.want[id]!==false&&!ctlNo(id);
 const ctlOnOf=id=>{try{const e=document.getElementById(id);return !!e&&e.classList.contains('on')}catch(e){return false}};   /* an overlay's own open state */
 function ctlOverlays(){const o=[];

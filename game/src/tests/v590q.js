@@ -37,7 +37,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  if(!FB)console.log('skip  B: no firebase package here');
  else{await p.goto(U);await p.waitForFunction(()=>window.__pp);await sleep(500);
   const N=()=>p.evaluate(()=>document.body.innerText.includes("cloud is full for today"));
-  await p.evaluate(()=>{const pp=__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;pp.renderHome();document.querySelector('[data-ol=create]').click()});
+  await p.evaluate(()=>{const pp=__pp;pp.openMenu();pp.FRP.code('');document.querySelector('[data-ol=create]').click()});
   let t=Date.now(),m='';while(Date.now()-t<15000&&!/full for today/i.test(m)){await sleep(200);m=await p.evaluate(()=>{const e=document.getElementById('olmsg');return e?e.textContent:''})}
   ok(/full for today/i.test(m),`PLAY A FRIEND, real SDK: "${m}" after ${((Date.now()-t)/1000).toFixed(1)} s`);ok(await N(),'the line is on the screen');
   const h=hits.length;for(let i=0;i<4;i++){await p.evaluate(()=>{const b=document.querySelector('[data-ol=create]');if(b)b.click()});await sleep(700)}ok(hits.length===h,`four more taps: ${hits.length-h} calls reach the cloud`);

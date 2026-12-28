@@ -147,7 +147,7 @@ function rainDraw(){
 function wxTint(){if(!GMD||!G)return;let want='';try{want=ambFilter()}catch(e){want=wxRain()?'brightness(.78) saturate(.85)':''}   /* v4.22: rain and night (amb.js) */if(WXG.tint!==want){WXG.tint=want;try{$('cbg').style.filter=want}catch(e){quiet('p4-draw:wxTint',e)}}}
 function flOpts(){let L=null,n=false;try{L=wxLook();n=nightOn()}catch(e){L=wxRain()?'rain':null}return{mid:flMidGet(),ez:flEzGet(),wet:L==='rain',snow:L==='snow',night:n}}   /* v4.22: rain, snow and night as drawn (amb.js) */
 /* v5.08 (#226, owner: 'endzone color and name should just be the home team on both ends'): the home team. G.home is false when you play away (league games, an online guest),
-   so the opponent is home; true or unset (QUICK PLAY, the host) means you. Both end zones take its colours and name in every view (side, BEHIND QB, park, REPLAY, HIGHLIGHTS). */
+   so the opponent is home; true or unset (SCRIMMAGE, the host) means you. Both end zones take its colours and name in every view (side, BEHIND QB, park, REPLAY, HIGHLIGHTS). */
 function homeAway(){try{return !!(G&&(G.home===false||(G.online&&typeof OL!=='undefined'&&OL.seat==='g')))}catch(e){return false}}   /* an online guest plays at the host's field */
 function homeC(){try{return homeAway()&&G.oc?G.oc:myC()}catch(e){return myC()}}
 function homeN(){try{return homeAway()&&G.opp?G.opp.name:S.name}catch(e){return S.name}}

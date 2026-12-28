@@ -6,7 +6,7 @@
    Three parts: (1) a thin ADAPTER over Firestore, (2) PURE functions that turn a Standard league into cloud documents and back,
    (3) the CLOUD OPERATIONS (create, resume, read) written against the adapter only. */
 
-var LG_CLOUD_VERSION = 'lg-cloud 1.7 (MOVE A PLAYED LEAGUE TO MY ACCOUNT: planPlayed + movePlayed write the league as it stands, its weeks and its history, all or nothing; THE SAVING VERSION: opts.av = ENV.av on every league-document write, and a newer opts.av refuses the write; 1.6 = v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
+var LG_CLOUD_VERSION = 'lg-cloud 1.8 (A NEW 5-DIGIT CODE FOR AN OLD LEAGUE: renewCode, #616; 1.7: MOVE A PLAYED LEAGUE TO MY ACCOUNT: planPlayed + movePlayed write the league as it stands, its weeks and its history, all or nothing; THE SAVING VERSION: opts.av = ENV.av on every league-document write, and a newer opts.av refuses the write; 1.6 = v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var CLOUD_FORMAT = 1;                        /* meta.v of the OLD layout (one document per team, 8 teams) */
 var CLOUD_FORMAT_BIG = 2;                    /* meta.v of the NEW layout (meta.lay === 2): one league document + one document per HUMAN team */
@@ -16,7 +16,7 @@ var CODE_ALPHABET = 'ACDEFGHJKMNPQRTUVWXY23456789';      /* the OLD 6-character 
 var CODE_RULE_OLD = /^[A-HJKMNP-Z2-9]{6}$/;
 var CODE_RULE_NEW = /^[1-9][0-9]{4}$/;
 var CODE_RULE = /^([A-HJKMNP-Z2-9]{6}|[1-9][0-9]{4})$/;
-var CODE_HINT = 'A league code has 5 digits (for example 48213). Leagues made before have 6 letters and digits (for example K7M2QX).';
+var CODE_HINT = 'A league code has 5 numbers (for example 48213).';
 var LG_ALPHABET = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 var NTEAMS = 8;                              /* the OLD layout's team count (and the default of a league without meta.n) */
 var NG_OLD = 14;                             /* regular-season weeks of the 8-team league */
@@ -425,6 +425,30 @@ async function freeCode(ad){
     if (!g.exists) return c;
   }
   throw CloudError('exists', 'No free league code was found after 12 tries. Please try again.');
+}
+/* 1.8: A FREE 5-DIGIT CODE FOR AN OLD LEAGUE (#616). For the commissioner's own phone, when he opens or syncs a linked league whose code still has letters.
+   One transaction, all or nothing: the new code is made, the league document says it (opts.cd, which a member's phone reads at its next sync), the old code goes.
+   Returns { code, meta }, or null when there is nothing to do or the league is not his. On any failure nothing changed and the old code still works. */
+async function renewCode(ad, lg, uid, old){
+  old = normCode(old);
+  if (!CODE_RULE_OLD.test(old)) return null;
+  for (var i = 0; i < 6; i++){
+    var c = await freeCode(ad), out = null, taken = false;
+    await ad.transaction(async function(tx){
+      out = null; taken = false;
+      var g = await tx.get(PATH.meta(lg)), o = await tx.get(PATH.code(old)), n = await tx.get(PATH.code(c)), m = g.exists ? g.data : null;
+      if (!m || m.commish !== uid || isMoving(m)) return;
+      if (!o.exists){ if (m.opts && CODE_RULE_NEW.test(m.opts.cd)) out = { code: m.opts.cd, meta: m }; return; }      /* another phone of his did it already */
+      if (o.data.lg !== lg || o.data.commish !== uid) return;
+      checkNewer(m);
+      if (n.exists){ taken = true; return; }
+      var nm = stampAv(Object.assign({}, m, { opts: Object.assign({}, m.opts, { cd: c }), updatedAt: nextStamp(m.updatedAt) }));
+      tx.set(PATH.code(c), { lg: lg, commish: uid }); tx.set(PATH.meta(lg), nm); tx.del(PATH.code(old));
+      out = { code: c, meta: nm };
+    });
+    if (!taken) return out;
+  }
+  return null;
 }
 /* look at what already exists for this plan: { meta, teams:[bool x8], code, codeTaken } */
 async function inspectCreate(ad, plan){

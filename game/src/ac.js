@@ -15,25 +15,17 @@ const acEmail=()=>{if(LNK.test)return LNK.test.email||null;const h=acHint();retu
 const acSaveOn=()=>HOME.sv!==false;                         /* default ON (only shown when signed in) */
 const acNm=()=>{const h=acHint(),t=LNK.test;return lnName((t&&t.name)||(h&&h.name)||(acEmail()||'').split('@')[0])||'COMMISSIONER'};
 /* ----- the ACCOUNT row (SETTINGS and the HOW TO PLAY tab) ----- */
-function acRow(){try{acWarmSoon()}catch(e){quiet('ac:acRow',e)}   /* v3.54 */
-
- const em=acEmail();let btns='',note;
- if(!acOk())note='Signing in only works on the installed or GitHub version. Your leagues stay on this phone.';
- else if(em){
-  btns=ACC.sure?`<button class="btn xs" data-ac="out2" ${ACC.busy?'disabled':''}>YES, SIGN OUT</button><button class="btn xs alt" data-ac="out0">NO</button>`:`${fdNickBtn('set')}<button class="btn xs alt" data-ac="out" ${ACC.busy?'disabled':''}>SIGN OUT</button>`;
-  note='';}
- else{btns=`<button class="btn xs alt nock acb" data-ac="in" ${ACC.busy?'disabled':''}>SIGN IN WITH GOOGLE</button>`;note=ACC.msg?'':'Not signed in.'}   /* v4.35 (owner): SIGN IN here too, not only on HOME; one line, not two */
- /* v3.55: an e-mail address is never put through sc() (it capitalised "gmail.Com"); the signed-in line is written in sentence case by hand */
- const who=em&&!ACC.busy?acWho(em)+' '+sc('LEAGUES YOU SAVE TO YOUR ACCOUNT SHOW ON EVERY DEVICE YOU SIGN IN ON.'):'';
- return`<div class="stw acw">${btns?crow('ACCOUNT',btns):''}<div class="sm spdn" role="status">${ACC.busy?sc('WORKING...'):(ACC.msg?sc(hmEsc(ACC.msg))+' ':'')+(note?sc(note)+(em?'':' <span class="ac13">You must be 13 or older to sign in.</span>'):'')+who}</div>${em&&acOk()?wlRow():''}</div>`}   /* v5.17 (#254 6): the age line is a small footnote */
+function acRow(g){try{acWarmSoon()}catch(e){quiet('ac:acRow',e)}   /* v3.54 */
+ const em=acEmail(),n=fdMyNick(),dis=ACC.busy||g||GPZ.on?' disabled':'';let b='',t,l;
+ if(!acOk()){t='Not signed in';l='Signing in only works on the installed or GitHub version. Your leagues stay on this phone.'}
+ else if(em){t='Signed in as '+hmEsc(n||em);l=hmEsc(ACC.busy?'Working...':ACC.msg||(ACC.hi&&Date.now()-ACC.hi<20000?'Your account\'s leagues and playbook are back.':(n?em+'. ':'')+'Everything saves by itself, on every phone.'));
+  b=ACC.sure?`<button type="button" class="kbt y" data-ac="out2"${dis}>YES, SIGN OUT</button><button type="button" class="kbt" data-ac="out0">NO</button>`:`${fdNickBtn('set')}<button type="button" class="kbt" data-ac="out"${dis}>SIGN OUT</button>`}
+ else{t='Not signed in';l=hmEsc(ACC.busy?'Working...':ACC.msg||'Sign in from HOME, and your leagues are on every phone you use.')}
+ return`<div class="acw sgac"><span><b>${t}</b><small role="status">${l}</small></span>${ACC.sure?'':`<button type="button" class="kbt y" data-cg="open"${dis}>SAVES AND CODES</button>`}${b}</div>`}
 /* the sign-in line on HOME and the ACCOUNT row in SETTINGS, drawn again (v5.76: also when the nickname comes in or changes, fd.js) */
 function acPaint(){
- try{document.querySelectorAll('.hsa').forEach(e=>{e.innerHTML=hsAcctInner()})}catch(e){quiet('ac:acPaint',e)}   /* v2.67: the line on HOME */
- try{document.querySelectorAll('.acw').forEach(e=>{const t=document.createElement('div');t.innerHTML=acRow();e.replaceWith(t.firstChild)})}catch(e){quiet('ac:acPaint',e)}}
-/* v3.55: "Signed in as <email>." (right after signing in, once: "... Your account's leagues and playbook are back.") */
-/* v5.76 (#454, owner): HOME says the nickname (FRIENDS' one, fd.js fdMyNick), never the email or the Google name; SETTINGS says both, so the player knows which Google account it is */
-function acWho(em,home){const n=fdMyNick();return(home?'Signed in'+(n?' as '+hmEsc(n):'')+'.':'Signed in as '+(n?hmEsc(n)+' ('+hmEsc(em)+')':hmEsc(em))+'.')+(ACC.hi&&Date.now()-ACC.hi<20000?" Your account's leagues and playbook are back.":'')}
-/* v2.75: WHOSE LEAGUES (see rdVis, p1.js). Device list of the accounts that have signed in on this phone: pixelPigskin.owners = [fingerprints, ...] (never in a save, backup or report). The FIRST account ever adopts the leagues already on the phone (they get its stamp); an account the phone has not seen before gets none of them. */
+ try{document.querySelectorAll('.hsa').forEach(e=>{e.innerHTML=HOM.acct()})}catch(e){quiet('ac:acPaint',e)}   /* v2.67: the line on HOME */
+ try{openSetIf()}catch(e){quiet('ac:acPaint',e)}}
 const ACC_SEEN='pixelPigskin.owners';
 function acAdopt(email){
  const who=acKey(email);if(!who)return;
@@ -256,5 +248,5 @@ async function acOpenCloud(lg,code,nm){
  try{
   const c=await lnConn(),sl=await c.ad.list(lnPath.slots(lg)),mine=sl.filter(d=>d.data&&d.data.uid===c.uid).sort((a,b)=>+a.id-+b.id)[0];
   if(mine){const s=await lnEnter(lg,code,+mine.id,mine.data.nm||acNm(),c.uid,c.ad);ACC.busy=false;hmPlay(s.id);return}
-  const info=await lnFind(code);HOME.join={step:'teams',code:code,info:info,pick:null,busy:false,msg:'',nm:acNm()};ACC.busy=false;renderHome()}
+  const info=await lnFind(code);HOME.join={step:'teams',code:code,info:info,pick:null,busy:false,msg:'',nm:acNm(),acct:1};{const J=HOME.join,t=info.teams.find(x=>x.mine)||info.teams.find(x=>!x.slot);J.pick=t?t.i:null}ACC.busy=false;JNL.show()}
  catch(e){ACC.busy=false;notice(lnMsg(e).slice(0,120));acRefresh()}}

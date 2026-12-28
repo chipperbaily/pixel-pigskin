@@ -9,12 +9,12 @@ async function rpuSave(btn){const R=RPU.last;if(!R)return;const txt=JSON.stringi
 async function rpuSend(btn){const R=RPU.last;if(!R||RPU.sending)return;const say=t=>{if(btn){btn.textContent=t;btn.style.whiteSpace='normal'}};
  if(RPU.sent&&RPU.sent.r===R){say(RPU.sent.txt);return}
  RPU.sending=true;
- try{say('SENDING...');let c;try{c=await lnConn()}catch(e){let k='';try{k=lnKind(e)}catch(x){quiet('rpu:rpuSend',x)}say(k==='net'?'No connection. Use SAVE REPLAY.':'Could not send. Use SAVE REPLAY.');return}
+ try{say('SENDING...');let c;try{c=await lnConn()}catch(e){let k='';try{k=lnKind(e)}catch(x){quiet('rpu:rpuSend',x)}say(k==='net'?CQ.off()+' Use SAVE REPLAY.':'Could not send. Use SAVE REPLAY.');return}
   if(!c||!c.google||!c.email){say('SIGN IN WITH GOOGLE to send. SAVE REPLAY still works.');return}
   if(typeof CompressionStream!=='function'){say('This browser cannot compress. Use SAVE REPLAY.');return}
   const txt=JSON.stringify(R),z=await recGz(txt);if(z.length>REC_ZMAX){say('Too big to send. Use SAVE REPLAY.');return}
   const doc=rpuDoc(R,z,c.email,txt.length);
-  try{await ttlSet(x=>c.ad.set('gameRecs/'+recDocId(),x),doc,TTL_DAYS.rec)}catch(e){let k='';try{k=lnKind(e)}catch(x){quiet('rpu:rpuSend',x)}say(k==='denied'?'The cloud refused this. Use SAVE REPLAY.':k==='net'?'No connection. Use SAVE REPLAY.':'Could not send. Use SAVE REPLAY.');return}
+  try{await ttlSet(x=>c.ad.set('gameRecs/'+recDocId(),x),doc,TTL_DAYS.rec)}catch(e){let k='';try{k=lnKind(e)}catch(x){quiet('rpu:rpuSend',x)}say(k==='denied'?'The cloud refused this. Use SAVE REPLAY.':k==='net'?CQ.off()+' Use SAVE REPLAY.':'Could not send. Use SAVE REPLAY.');return}
   RPU.sent={r:R,txt:'GAME SENT ('+Math.max(1,Math.round(z.length/1024))+' KB)'};say(RPU.sent.txt);return{doc}}
  catch(e){say('Could not send. Use SAVE REPLAY.')}finally{RPU.sending=false}}
 /* the gameRecs document: the same eight keys SEND PLAY DATA writes (firestore.rules unchanged) */

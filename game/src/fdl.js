@@ -1,38 +1,59 @@
-/* v5.20 (#271 3): THE FRIENDS SCREEN in the stadium look (the canvas: FRIENDS iPad, phone sideways, phone upright, signed out, no friends yet).
-   Top bar: FRIENDS, RANKED, HOME at the top right. A profile card (badge, nickname, rank and rating, your place, the friend code big with SHARE CODE,
-   the add box, Change nickname), WAITING FOR YOU (invites JOIN / NO, requests ACCEPT / DECLINE, a red dot and a count), the LEADERBOARD
-   (gold / silver / bronze places, badge, nickname, rank and rating in the rank's colour, PLAY / INVITED YOU · JOIN / YOU, Edit list).
-   Not built yet, so no slot: NEWS, streaks (#263) and today's stars (#264). Every data-fd action and field id is the same as before (fd.js runs them). */
-const fdCodeFmt=c=>{c=String(c||'');return c.length===6?c.slice(0,3)+' '+c.slice(3):c};
+/* v6.02 (#608, clean-7 and #627's 91 and 94): THE FRIENDS SCREENS, by Art's approved pictures. Left: your player, nickname, rank and friend code (signed out: the sign-in). Right, one at a time (WL.tab):
+   f FRIENDS (one bar for what waits, the rows)   w WORLD (wl.js wlHtml)   a + ADD (six digits)   c GAME CODE (START A GAME or REJOIN, five digits, JOIN: the one place for friend games).
+   PICK A NICKNAME and NO INTERNET are pages of their own. The number pad is ours, so the phone's keyboard stays away; a real keyboard and a pasted code work too. The actions are fd.js's data-fd, wl.js's data-wl
+   and ol.js's data-ol. The room itself: rmp.js. One name for the others: FRP.
+     FRP.open(tab, msg)  FRIENDS on that tab     FRP.code(c)  GAME CODE with c typed in     FRP.key(k)  a key of the pad     FRP.row(...)  a row (wl.js too)     FRP.typed()  the digits     FRP.pad(attr), FRP.boxes(digits, n)  the pad and the boxes (jnl.js too) */
 const fdOrd=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
-const fdRankLine=(g,r)=>g?`${hmEsc(rkRankName(r))} · ${r}`:'Not placed yet';
-fdRow=function(r,i){const mine=r.mine,k=r.g?rkKey(r.r):0,col=RKBD.R[k];
- const iv=mine?null:fdInvFrom(r.uid);   /* A1: a friend who invited me shows JOIN, never PLAY */
- const act=mine?'<span class="fdyou">YOU</span>':iv&&!FD.edit?`<button class="btn xs" data-fd="join" data-room="${hmEsc(iv.room)}" data-id="${hmEsc(iv.id)}">INVITED YOU · JOIN</button>`:FD.edit?(FD.rm===r.uid?`<button class="btn xs dax" data-fd="rm2" data-u="${hmEsc(r.uid)}">YES, REMOVE</button>`:`<button class="btn xs alt" data-fd="rm" data-u="${hmEsc(r.uid)}">REMOVE</button>`):`<button class="btn xs" data-fd="play" data-u="${hmEsc(r.uid)}">PLAY</button>`;
- const helm=mine&&typeof rtHelm==='function'?rtHelm(34):r.tm&&typeof rtHelmOf==='function'?rtHelmOf(r.tm,34):'';
- return`<li class="fdr${mine?' fdme':''}" style="--rkh:${col[2]};--rkd:${col[3]}"><span class="fdn fdp${i<3?i+1:''}">${i+1}</span>${rkBadgeK(k,40)}${helm}<span class="fdt"><b>${hmEsc(r.nick)}</b><small class="rknm">${fdRankLine(r.g,r.r)}</small></span>${act}</li>`};
-fdHtml=function(){const st=FD.st,msg=FD.msg?`<div class="rkmsg fdmsg" role="status">${hmEsc(FD.msg)}</div>`:'';let body='',cls='';
- const top=`<div class="rktop"><h1 class="mh">FRIENDS</h1><span class="rkfill"></span><button class="btn alt rktb" data-fd="rk">RANKED</button><button class="btn alt rktb rkhome" data-fd="home">HOME</button></div>`;
- if(FD.busy&&!FD.list&&st!=='nick')body=`<section class="rkc fdone"><p class="rksub">Loading...</p></section>`;
- else if(st==='out'){cls=' fdout';body=`<section class="rkc fdpitch"><div class="fdbig">Play your friends. See their ranks.</div><p class="rksub">Friends need a Google sign-in so your rank, code and invites follow you to any phone. Ranked still works without one: your rating stays on this phone.</p>${acOk()?'<div class="row"><button class="btn nock acb" data-ac="in">SIGN IN WITH GOOGLE</button></div><span class="ac13">You must be 13 or older to sign in.</span>':''}</section>
-  <section class="rkc fdwhy"><div class="fdwi">${rkBadgeK(6,44)}<div><b>A leaderboard of your friends</b><small>Ranks and ratings</small></div></div><div class="fdwi">${rkHelm({sh:'#7a1420',st:'#3a0810',lg:'#f2c230'},44)}<div><b>Invite a friend to play</b><small>Live games, phone to phone</small></div></div></section>`}   /* v5.17 (#253 4): written by hand so Google keeps its capital; (#254 6) the age line is a small footnote */
- else if(st==='soon')body=`<section class="rkc fdone"><p class="fdsoon">Friends are coming soon.</p><p class="rksub">Ranked works as always: your rating is kept on this phone.</p></section>`;
- else if(st==='net')body=`<section class="rkc fdone"><p class="rksub">${CQ.shut('r')?CQ.TXT:'Needs internet. Friends come back when you are online.'}</p><div class="row"><button class="btn alt" data-fd="retry">TRY AGAIN</button></div></section>`;
- else if(st==='nick'||FD.nick){const re=st!=='nick';body=`<section class="rkc fdone"><div class="rklab">${re?'CHANGE NICKNAME':'PICK A NICKNAME'}</div><p class="rksub">Your friends see this name, your rank and your rating. Never your e-mail.</p>
-  <div class="row"><input id="fdnk" aria-label="Nickname" maxlength="12" autocomplete="off" spellcheck="false" value="${hmEsc(re&&FD.me?FD.me.nick:'')}" placeholder="NICKNAME"><button class="btn" data-fd="nk">SAVE</button>${re||FD.bk?'<button class="btn alt" data-fd="nk0">CANCEL</button>':''}</div><p class="rksub">3 to 12 letters, numbers and spaces.</p></section>${re||FD.bk?'':WL.tab==='w'?wlHtml():'<section class="rkc fdlb">'+wlTabs()+'<p class="rksub">Pick a nickname to add friends.</p></section>'}`}
- else if(st==='ok'&&FD.me){const me=FD.me,r=me.g?me.r:null,k=rkKey(r),col=RKBD.R[k],ls=FD.list||[],n=ls.length,pos=ls.findIndex(x=>x.mine)+1;
-  const add=FD.look?`<div class="fdlook"><div>Send a friend request to <b>${hmEsc(FD.look.n)}</b>?</div><div class="row"><button class="btn" data-fd="send">SEND REQUEST</button><button class="btn alt" data-fd="look0">CANCEL</button></div></div>`
-   :`<div class="fdadd"><label for="fdin" class="rklab">ADD A FRIEND</label><input id="fdin" aria-label="Friend code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" spellcheck="false" placeholder="6-digit code" value="${hmEsc(String(FD.add||'').replace(/[^0-9]/g,'').slice(0,6))}"><button class="btn alt" data-fd="add">ADD</button></div>`;
-  const prof=`<section class="rkc fdprof"><div class="fdme1" style="--rkh:${col[2]};--rkd:${col[3]}">${rkBadgeK(k,64,{shine:1})}<div class="fdtt"><b>${hmEsc(me.nick)}</b><small class="rknm">${fdRankLine(me.g,r)}</small><small>${n>1&&pos?fdOrd(pos)+' of '+n+' friends':me.g?'':'<button type="button" class="rklink" data-fd="rk">Play your placement game</button>'}</small><button type="button" class="rklink" data-fd="nkc">Change nickname</button></div></div>
-   <div class="fdcodew"><div><div class="rklab">YOUR FRIEND CODE</div><div class="fdcode" aria-label="Your friend code ${hmEsc(me.code)}">${hmEsc(fdCodeFmt(me.code))}</div></div><button class="btn alt" data-fd="share">SHARE CODE</button></div>
-   ${add}</section>`;
-  const iv=fdInvList(),rq=FD.reqs||[],wn=iv.length+rq.length;
-  const wait=wn?`<section class="rkc fdwait"><div class="rklab"><i class="fddot2"></i>WAITING FOR YOU · ${wn}</div><ul class="fdl">${iv.map(v=>`<li class="fdr"><span class="fdt"><b>${hmEsc(v.n)}</b><small>wants to play</small></span><button class="btn xs" data-fd="join" data-room="${hmEsc(v.room)}" data-id="${hmEsc(v.id)}">JOIN</button><button class="btn xs alt" data-fd="nope" data-id="${hmEsc(v.id)}">NO</button></li>`).join('')}
-    ${rq.length?`<li class="fdrqh">REQUESTS</li>`:''}${rq.map(q=>{const nw=FD.rqNew[q.uid]&&Date.now()-FD.rqNew[q.uid]<90000;return`<li class="fdr${nw?' fdnew':''}"><span class="fdt"><b>${hmEsc(q.n)}</b><small>friend request</small></span><button class="btn xs" data-fd="acc" data-u="${hmEsc(q.uid)}">ACCEPT</button><button class="btn xs alt" data-fd="dec" data-u="${hmEsc(q.uid)}">DECLINE</button></li>`}).join('')}</ul></section>`:'';
-  const out=FD.out.length?`<p class="rksub">Waiting for ${FD.out.map(q=>hmEsc(q.n)).join(', ')} to accept.</p>`:'';
-  let lst;
-  if(WL.tab==='w')lst=wlHtml();
-  else if(n<2){cls=' fdempty';lst=`<section class="rkc fdnone">${wlTabs()}<div class="fdw3">${[3,5,7].map(i=>rkBadgeK(i,48)).join('')}</div><div class="fdbig">No friends yet</div><p class="rksub">Send your code to a friend. When they add it, you'll see each other's rank here and can invite each other to play.</p>${out}</section>`}
-  else lst=`<section class="rkc fdlb">${wlTabs()}<ol class="fdl">${ls.map(fdRow).join('')}</ol>${out}<button type="button" class="rklink" data-fd="edit">${FD.edit?'Done':'Edit list'}</button></section>`;
-  body=`<div class="fdcol">${prof}${wait}</div>${lst}`}
- return`<div class="rks fds${cls}">${top}${msg}<div class="rkg">${body}</div></div>`};
+const FRP=(()=>{
+const N={a:6,c:5},D={a:'',c:''};
+const codeFmt=c=>{c=String(c||'');return c.length===6?c.slice(0,3)+' '+c.slice(3):c},rank=(g,r)=>g?hmEsc(rkRankName(r))+' '+r:'Not placed yet';
+const HOMEB='<button type="button" class="kbt y" data-fd="home">HOME</button>';
+/* a row: o = {i place, k badge, n name, r rank words, me, x what stands at the right, cls} */
+const row=o=>`<li class="frr${o.me?' me':''}${o.cls||''}"><i class="p${o.i}">${o.i}</i>${rkBadgeK(o.k,32)}<b>${o.me&&FD.me?`<button type="button" class="frnk" data-fd="nkc" aria-label="${hmEsc(o.n)}: change nickname">${hmEsc(o.n)}</button>`:hmEsc(o.n)}</b><small>${o.r}</small>${o.x||''}</li>`;
+fdRow=function(r,i){const u=hmEsc(r.uid),iv=r.mine?null:fdInvFrom(r.uid),b=(a,t,c,d)=>`<button type="button" class="${c||'frb'}" data-fd="${a}" ${d||`data-u="${u}"`}>${t}</button>`;   /* a friend who invited me shows JOIN, never PLAY */
+ return row({i:i+1,k:r.g?rkKey(r.r):0,n:r.nick,r:rank(r.g,r.r),me:r.mine,x:r.mine?'<em>YOU</em>':FD.edit?(FD.rm===r.uid?b('rm2','YES, REMOVE','frb red'):b('rm','REMOVE')):iv?b('join','INVITED YOU: JOIN','frb y',`data-room="${hmEsc(iv.room)}" data-id="${hmEsc(iv.id)}"`):b('play','PLAY')})};
+/* ----- the left side ----- */
+function left(){const t=MTE.look('rk'),out=FD.st==='out',c=fdCache(),me=FD.me,nick=me?me.nick:fdMyNick()||'',code=me?me.code:c.u===fdMyUid()?c.code:'',st=rkLoad(),g=me?me.g:st.g,r=me?me.r:st.r;let p;
+ if(!acEmail())p=acOk()?'<h2>Keep a friends list</h2><small>See ranks. Invite with one tap.</small><button type="button" class="kbt y" data-ac="in">SIGN IN WITH GOOGLE</button><small class="ac13">You must be 13 or older.</small>':`<h2>${hmEsc(t.n)}</h2>`;
+ else p=`<div class="frid">${rkBadgeK(g?rkKey(r):0,34)}<span><b>${hmEsc(nick||t.n)}</b><small>${rank(g,r)}</small></span></div>${code?`<div class="frcd"><span><small>FRIEND CODE</small><b aria-label="Your friend code ${hmEsc(code)}">${hmEsc(codeFmt(code))}</b></span><button type="button" class="kbt y" data-fd="share">SHARE</button></div>`:''}`;
+ return`<div class="frl" style="background:linear-gradient(${PPTEAM.mix(t.c,'#0b0b18',.45)} 0 50%,var(--kc-f2) 50%)"><button type="button" class="frm" data-fd="mt" aria-label="Change your uniform">${MTE.man(t,'b',300).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</button><div class="frp1">${p}</div></div>`}
+/* ----- the number pad ----- */
+const boxesOf=(v,n)=>[...Array(n)].map((_,i)=>`<i class="${i===v.length?'on':''}">${v[i]||''}</i>`).join(''),boxes=k=>boxesOf(D[k],N[k]);
+const DEL='<svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H26V19H9L2 11Z"/><path d="M13 7L21 15M21 7L13 15"/></svg>';
+const pad=(at='frk')=>`<div class="frk" role="group" aria-label="Numbers">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button type="button" class="k${n}" data-${at}="${n}">${n}</button>`).join('')}<button type="button" class="kd" data-${at}="del" aria-label="Delete the last number">${DEL}</button></div>`;
+const code=(k,go,hint)=>`<div class="frx" id="frx" role="status" aria-label="Numbers so far: ${D[k].split('').join(' ')||'none'}">${boxes(k)}</div>${go}<p id="olmsg" class="frh" data-c="frh" role="status">${hint}</p>`;
+const go=(k,at,t)=>`<button type="button" class="stgo frgo" ${at}${D[k].length<N[k]?' disabled':''}>${t}</button>`;
+const said=()=>OL.msg&&OL.msg.t?`<span class="${OL.msg.bad?'bad':'good'}">${hmEsc(OL.msg.t)}</span>`:FD.msg?`<span>${hmEsc(FD.msg)}</span>`:'';
+function gameCode(){const k=olKeyGet();return`<section class="frc"><div>${k?`<button type="button" class="stgo" data-ol="rejoin">REJOIN<small>Your game ${hmEsc(String(k.c))} is still on</small></button>`:'<button type="button" class="stgo" data-ol="create">START A GAME<small>You get a code to send</small></button>'}
+ <h2>Got a code? Type it here</h2>${code('c',go('c','data-ol="join"','JOIN'),said()||'No account needed. Friend games never count.')}</div>${pad()}</section>`}
+function add(){const l=FD.look&&FD.look.code===D.a?FD.look:null,w=FD.out.length?` Waiting for ${FD.out.map(q=>hmEsc(q.n)).join(', ')} to accept.`:'';
+ return`<section class="frc"><div><h2>Type your friend's code</h2>${code('a',go('a','data-fd="add"','SEND REQUEST'),said()||(l?`This is <b>${hmEsc(l.n)}</b>.`:'Or tap SHARE and send your own code. It works both ways.'+w))}</div>${pad()}</section>`}
+/* a key of the pad: only the boxes, the button and the line change */
+function key(k){const t=WL.tab;if(!N[t]||FD.busy&&t==='a')return;D[t]=k==='del'?D[t].slice(0,-1):(D[t]+String(k).replace(/\D/g,'')).slice(0,N[t]);OL.msg=null;FD.msg='';FD.look=null;const b=$('frx');if(!b)return;b.innerHTML=boxes(t);b.setAttribute('aria-label','Numbers so far: '+(D[t].split('').join(' ')||'none'));
+ const g=document.querySelector('#fd .frgo');if(g)g.disabled=D[t].length<N[t];const m=$('olmsg');if(m&&m.querySelector('.bad,.good'))m.textContent=''}
+/* ----- the list ----- */
+function wait(){const L=fdInvList().map(v=>[v.n,'wants to play','JOIN',`data-fd="join" data-room="${hmEsc(v.room)}" data-id="${hmEsc(v.id)}"`,`data-fd="nope" data-id="${hmEsc(v.id)}"`]).concat((FD.reqs||[]).map(q=>[q.n,'wants to be your friend','ACCEPT',`data-fd="acc" data-u="${hmEsc(q.uid)}"`,`data-fd="dec" data-u="${hmEsc(q.uid)}"`]));if(!L.length)return'';const v=L[0];
+ return`<div class="frw" role="status"><p><b>${hmEsc(v[0])}</b> ${v[1]}${L.length>1?` <small>1 of ${L.length}</small>`:''}</p><button type="button" class="frb y" ${v[3]}>${v[2]}</button><button type="button" class="frb n" ${v[4]}>NO</button></div>`}
+const line=()=>{const s=said();return`<p id="olmsg" class="frh" data-c="frh" role="status">${s}</p>`};
+function friendsL(){const L=FD.list||[];return`${wait()}${line()}<div class="frs"><ol class="frg">${L.map(fdRow).join('')}</ol>${FD.out.length?`<p class="frh">Waiting for ${FD.out.map(q=>hmEsc(q.n)).join(', ')} to accept.</p>`:''}${L.length>1?`<button type="button" class="frlk" data-fd="edit">${FD.edit?'Done':'Edit list'}</button>`:''}</div>`}
+/* ----- the pages ----- */
+const stage=(t,v,name,h,top)=>`<div class="sts">${MTE.stand(t.c)}<div class="stm">${MTE.man(t,v,300).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}${name?`<b id="frnm">${hmEsc(name)}</b>`:''}</div>${top||''}<div class="str">${h}</div><div class="frhm">${HOMEB}</div></div>`;
+function nickPage(){const t=MTE.look('rk'),re=FD.st!=='nick',n=re&&FD.me?FD.me.nick:'';
+ return stage(t,'b',n||t.n,`<section><h2>${re?'A new nickname':'What do we call you?'}</h2><div class="frni"><input id="fdnk" aria-label="Nickname" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${hmEsc(n)}" placeholder="NICKNAME"><button type="button" class="stgo" data-fd="nk">SAVE</button></div><p class="frh${FD.msg?' bad':''}" role="status">${hmEsc(FD.msg||'3 to 12 letters, numbers and spaces')}</p></section>
+ <section><p class="frh">Your friends see this name and your rank.<br><b>They never see your e-mail.</b></p>${re||FD.bk?'<button type="button" class="frlk" data-fd="nk0">Keep it as it is</button>':'<button type="button" class="frlk" data-wl="tab" data-v="c">Just play with a game code</button>'}</section>`)}
+function netPage(){const q=CQ.shut('r');return stage(MTE.look('rk'),'b','',`<section><h2>${q?'Friends are resting':'No internet right now'}</h2><p class="frh">${q?CQ.TXT:"Your friends come back when you're online."}</p><div class="fr2"><button type="button" class="stgo" data-fd="retry">TRY AGAIN</button><button type="button" class="stgo b" data-fd="qp">PLAY SCRIMMAGE</button></div></section>`)}
+fdHtml=function(){const st=FD.st,signed=!!acEmail()&&st!=='out';if(!signed)WL.tab='c';const k=WL.tab,tab=(v,t)=>`<button type="button" class="frt${k===v?' on':''}" data-wl="tab" data-v="${v}" aria-pressed="${k===v}">${t}</button>`;
+ if(signed&&(FD.nick||st==='nick'&&(k==='f'||k==='a')))return nickPage();if(signed&&st==='net'&&k!=='c')return netPage();
+ const body=!signed||k==='c'?gameCode():st==='soon'?'<section class="frn"><h2>Friends are coming soon</h2><p>Your rank is kept on this phone.</p></section>':!FD.list&&st!=='nick'?'<section class="frn"><p>Loading...</p></section>':k==='w'?wlHtml():k==='a'?add():friendsL();
+ return`<div class="frp">${left()}<div class="frq"><header>${signed?tab('f','FRIENDS')+tab('w','WORLD')+'<span></span>'+tab('a','+ ADD')+tab('c','GAME CODE'):'<h1>PLAY A FRIEND</h1><span></span>'}${HOMEB}</header>${body}</div></div>`};
+/* ----- opening ----- */
+const open=(tab,msg)=>fdOpen(msg,tab);
+function codeP(c){D.c=String(c||'').replace(/\D/g,'').slice(0,5);const m=OL.msg;const p=open('c');if(m){OL.msg=m;fdDraw()}return p}
+const live=()=>fdOvOn('fd')&&N[WL.tab]&&$('frx');
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-frk]');if(b)key(b.dataset.frk)}catch(x){quiet('fdl:click',x)}});
+addEventListener('keydown',e=>{try{if(!live()||e.ctrlKey||e.metaKey||e.altKey)return;if(/^[0-9]$/.test(e.key)||e.key==='Backspace'){e.preventDefault();e.stopPropagation();key(e.key==='Backspace'?'del':e.key)}
+ else if(e.key==='Enter'&&!e.repeat&&(!document.activeElement||!document.activeElement.matches('button'))){const g=document.querySelector('#fd .frgo');if(g&&!g.disabled){e.preventDefault();e.stopPropagation();g.click()}}}catch(x){quiet('fdl:keydown',x)}},true);
+addEventListener('paste',e=>{try{if(!live())return;const t=(e.clipboardData||{getData:()=>''}).getData('text'),m=String(t).match(WL.tab==='c'?/(?:^|\D)([1-9]\d{4})(?!\d)/:/(?:^|\D)([1-9]\d{2} ?\d{3})(?!\d)/);if(m){e.preventDefault();D[WL.tab]='';key(m[1])}}catch(x){quiet('fdl:paste',x)}});
+document.addEventListener('input',e=>{try{if(e.target.id==='fdnk'){const b=$('frnm');if(b)b.textContent=e.target.value.toUpperCase().trim()||MTE.look('rk').n;FD.msg='';const m=document.querySelector('#fd .frh.bad');if(m){m.className='frh';m.textContent='3 to 12 letters, numbers and spaces'}}}catch(x){quiet('fdl:input',x)}});
+queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{FRP})}catch(e){quiet('fdl:start',e)}});
+return{pad,boxes:boxesOf,open,code:codeP,key,row,rank,typed:()=>D[WL.tab]||'',set:(k,v)=>{D[k]=v}}})();

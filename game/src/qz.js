@@ -54,9 +54,24 @@ const QZ=(()=>{
   return{step,i:k,of:list.length,def:{id,name:d?d.name:id},name:{choices:ch,answer:ans},
    throw:r?{play:r[1],slot:r[2],route:routeOf(r[1],r[2]),gain:r[3],next:r[4]}:null}}
  const last=[];function next(step,eng){const n=round(step,0,eng).of;let i=0,t=0;do{i=Math.floor(Math.random()*n);t++}while(last.includes(step+':'+i)&&t<20);last.push(step+':'+i);if(last.length>3)last.shift();return round(step,i,eng)}
- function nameIt(r,label){const right=label===r.name.answer,w=WHY[r.name.answer]||'';
+ /* v5.98 (#620, owner: 'on quiz, be able to motion to help identify defense') MOTION before he answers: WR1 (else WR2) jogs up to 7 yd over and back (3 in a game: here he should see it) and he watches who follows. Not WR3, whom the game's own motion sends: in 2-MAN nobody has him
+    man to man, so he would say zone. Steps 1 and 2 never bluff; in step 3 a round bluffs or not by its number, as often as the game does, and always the same way however often he runs it.
+      QZ.motion.can(round)   may he (grey the button when false)      QZ.motion.go(round)   run it, also again; true = started      QZ.motion.busy()   wait with the answers' snap until he is set
+      QZ.motion.say(round)   one line about what it showed, '' when he didn't use it; nameIt() puts it into its why */
+ let mUse=null;const mKey=r=>r.step+':'+r.i+':'+r.def.id+':'+(r.throw?r.throw.play:'');
+ function mWho(){const R=G&&G.recs||[],J=motJobs();let b=-1;for(const i of[0,1]){const r=R[i];if(!r||r.route==='block'||r.route==='run')continue;if(b<0)b=i;const c=J&&J.cover.find(c=>c[1]===r);if(!c||J.rush.includes(c[0])||Math.abs(c[0].y-r.y)<=5)return i}return b}   /* not one whose man lines up far from him: that would look like a bluff */
+ const mPack=()=>typeof penOn!=='function'||!penOn()||typeof PPNEW!=='undefined'&&PPNEW&&PPNEW.motion>=2;
+ function mCan(){try{return !!(G&&G.mode==='presnap'&&(!G.mot||G.mot.done&&G.mot.calm)&&mPack()&&mWho()>=0)}catch(e){return false}}
+ const mBluff=r=>r.step>=3&&rng(r.i*6151+r.def.id.length*97+13)()<motBluffP();
+ function mGo(r){if(!mCan())return false;motUndo();const k=motTap({who:mWho(),dy:7,out:1.3,T:2.6,bluff:mBluff(r)});if(k)mUse={k:mKey(r),M:G.mot};return k}
+ /* what it showed: GRIDIRON's own men when they played it, else PIXEL's */
+ function mSay(r){if(!mUse||mUse.k!==mKey(r))return'';let ran=mUse.M.shown==='man',man=mUse.M.honest==='man';try{const s=penOn()&&PEN.p&&PEN.p.state.motion;if(s){ran=s.tell==='MAN';man=s.truth==='MAN'}}catch(e){quiet('qz:mSay',e)}
+  const D=dOf(r.def.id),f=D&&D.fam;if(ran!==man)return ran?'A defender ran with him, but that was a bluff: he plays a zone.':'Nobody ran with him, but that was a bluff: he has a man on him.';
+  if(ran)return f==='Z'?'A defender ran with him: only he has a man on him, the rest is zone.':'A defender ran with him: man.';return f==='P'?'Nobody ran with him: zone behind the blitz.':'Nobody ran with him: zone.'}
+ const motion={can:mCan,go:mGo,busy:()=>motBusy(),say:mSay};
+ function nameIt(r,label){const right=label===r.name.answer,m=mSay(r),w=(m?m+' ':'')+(WHY[r.name.answer]||'');
   return{right,why:(right?'Right: '+r.name.answer+'. ':'It was '+r.name.answer+' ('+r.def.name+'). ')+w}}
  function pickThrow(r,slot){const t=r.throw;if(!t)return{right:false,why:''};const right=(slot|0)===t.slot,who=SLOT[t.slot]+"'s "+t.route;
   return{right,why:(right?'Right: '+who+'. ':'The open man was '+who+'. ')+'Against '+r.def.name+' he gains about '+Math.round(t.gain)+' yd a throw; the next best about '+Math.round(t.next)+'.'}}
  function streak(n){let b=0;try{b=+lsGet(KEY)||0}catch(e){/*fine: storage*/}if(n!=null&&n>b){b=n|0;try{lsSet(KEY,String(b))}catch(e){quiet('qz:streak',e)}}return b}
- return{round,next,nameIt,pickThrow,streak,labels,fam:id=>fam(dOf(id)),SLOT}})();
+ return{round,next,nameIt,pickThrow,motion,streak,labels,fam:id=>fam(dOf(id)),SLOT}})();

@@ -22,7 +22,7 @@ const OWN_RE=/^[A-HJKMNP-Z2-9]{4}(?:-[A-HJKMNP-Z2-9]{4}){3}$/;
 const CLOUDKEY=/"(cloud|cg|recovery|code|owner|uid)[A-Za-z]*"\s*:|pixelPigskin\.cloud/i; /* a cloud FIELD (league names such as CLOUDY are fine) */
 const WARN='WRITE THIS CODE DOWN. IT OPENS THIS LEAGUE ON ANY PHONE. ANYONE WITH IT CAN OPEN IT.';   /* v4.74 (#156): plain words */
 const GATE='LEAGUE CODES WORK ON THE INSTALLED OR GITHUB VERSION';   /* v3.61: SAVES AND CODES still shows file backups off the game's address */
-const NONET='NO CONNECTION. TRY AGAIN LATER';
+const NONET='THE CLOUD DID NOT ANSWER. TRY AGAIN IN A MINUTE';
 const T0=1900000000000; /* fixed fake clock (ms) */
 const MAXLEN=130000;
 

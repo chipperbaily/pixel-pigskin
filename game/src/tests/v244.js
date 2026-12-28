@@ -148,7 +148,7 @@ const playMine=async ph=>{const done=ph.env.play(.4);await waitFor(()=>{const q=
  check('the SIM mark counts as done: one tap advances, no list of missing games',(await P1.ad.get('lgs/'+lg)).data.wk===wk2+1&&!/NOT PLAYED YET/.test(P1.hub()),[(await P1.ad.get('lgs/'+lg)).data.wk,wk2,P1.hub().slice(-300)]);
  /* (8) offline writes nothing */
  P1.net=false;const offSnap=JSON.stringify(docsOf(world,lg));pp.renderHub();pp.lnAdv('advsim');await idle(P1);P1.net=true;
- check('offline: ADVANCE says there is no connection and nothing is written',/NO CONNECTION/.test(P1.hub())&&JSON.stringify(docsOf(world,lg))===offSnap,P1.hub().slice(-250));
+ check('offline: ADVANCE says there is no connection and nothing is written',/NO CONNECTION|DID NOT ANSWER/.test(P1.hub())&&JSON.stringify(docsOf(world,lg))===offSnap,P1.hub().slice(-250));
  /* (7) playoffs and the offseason; the same documents as HQ's */
  let g=0;while(P1.S().std&&pp.STD.nextGames(P1.S().std).kind==='reg'&&g++<12){pp.lnAdv('advsim');await idle(P1)}
  check('the regular season ends by tapping: the button now says ADVANCE PLAYOFFS',pp.STD.nextGames(P1.S().std).kind==='po'&&/ADVANCE PLAYOFFS/.test(P1.btn('adv')&&P1.btn('adv').textContent.toUpperCase()||''),pp.STD.nextGames(P1.S().std).kind);

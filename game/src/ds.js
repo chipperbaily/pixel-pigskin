@@ -30,7 +30,7 @@ const dsOff=()=>!PERSONALITY||!G||G.dfo||G.tut||G.online||(typeof OL!=='undefine
 /* this game's style key, or null */
 function dsGame(){if(dsOff()||G.dsty==='off')return null;   /* 'off': no style this game (tests) */if(G.dsty&&DS_STY[G.dsty])return G.dsty;const o=G.opp||{};
  G.dsty=o.dsty&&DS_STY[o.dsty]?o.dsty:G.exh?DS_KEYS[dsHash((o.name||'')+':'+(G.rs|0))%DS_KEYS.length]:dsStyleOf(o);return G.dsty}
-/* v5.94 (#588, owner Dec 27: 'make defense more varied ... so not same play over and over') THE STYLE CHANGES DURING THE GAME. G.dsty stays the team's own style (scouting line, league, coach note).
+/* v5.93 (#588, owner Dec 27: 'make defense more varied ... so not same play over and over') THE STYLE CHANGES DURING THE GAME. G.dsty stays the team's own style (scouting line, league, coach note).
    Their first drive on the field is always their own style; every later drive it is their own DS_OWN of the time, else one of the other five. DS_FDS first downs in one drive and they change at once: what they did
    wasn't working. No draws: a hash of the game's seed and the drive (G.dsv, saved with the game), so a resumed game goes on the same. RANKED and the DAILY keep one style a game. DS_VARY=false: the old game. */
 let DS_VARY=true;const DS_OWN=.5,DS_FDS=2;

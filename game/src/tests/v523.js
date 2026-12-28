@@ -9,11 +9,11 @@ const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/h
   const r=await p.evaluate(async()=>{const pp=window.__pp,Wt=ms=>new Promise(r=>setTimeout(r,ms)),o={},q=s=>document.querySelector(s),R=e=>{const b=e.getBoundingClientRect();return{x:b.x,y:b.y,w:b.width,h:b.height,r:b.right,b:b.bottom}};
    pp.openHelp();await Wt(120);const tp=q('#top'),hb=q('#top .hcb[data-shh="home"]');o.hdr=hb?R(hb):null;o.rule=tp?tp.getBoundingClientRect().bottom:0;o.topR=tp?tp.getBoundingClientRect().right:0;
    const OL=pp.OL;OL.seat='h';OL.on=false;OL.code='54321';OL.room={seats:{h:{u:'A',t:1},g:{}},teams:{h:{n:'RIVER KINGS',c:{c:'#1d4ed8',d:'#f2c230'}}},settings:{lv:5,q:90},phase:'lobby'};pp.olLobby();await Wt(60);
-   const lb=q('#ol .trb[data-ol="home"]');o.lobby=lb?R(lb):null;o.lobbyN=document.querySelectorAll('#ol [data-ol="home"]').length;
+   const lb=q('#ol .rmh[data-ol="home"]');o.lobby=lb?R(lb):null;o.lobbyN=document.querySelectorAll('#ol [data-ol="home"]').length;
    let left=0;const ol0=pp.olLeave;try{window.__lv=0}catch(e){}
    OL.room.teams.g={n:'BOB',c:{c:'#112233',d:'#445566'}};pp.olLobby();await Wt(30);pp.olHomeTap();await Wt(30);o.ask=/LEAVE THIS GAME\?/i.test(q('#olmsg').textContent)&&!!q('#olmsg [data-ol="homey"]')&&!!q('#olmsg [data-ol="homen"]');
    q('#olmsg [data-ol="homen"]').click();await Wt(30);o.stay=q('#olmsg').textContent.trim()==='';
-   OL.room=null;OL.pv={code:'54321',d:{teams:{h:{n:'BOB',c:{c:'#1d4ed8',d:'#f2c230'}}}}};pp.olJoinView();await Wt(60);const jb=q('#ol .trb[data-ol="home"]');o.join=jb?R(jb):null;
+   OL.room=null;OL.pv={code:'54321',d:{teams:{h:{n:'BOB',c:{c:'#1d4ed8',d:'#f2c230'}}}}};pp.olJoinView();await Wt(60);const jb=q('#ol .rmh[data-ol="home"]');o.join=jb?R(jb):null;
    jb.click();await Wt(80);o.joinHome=pp.UI?pp.UI.scr:'';o.pvGone=OL.pv===null;
    pp.cgShow('list');await Wt(80);const cb=q('#cg .trb[data-cg="close"]');o.cg=cb?R(cb):null;o.cgN=document.querySelectorAll('#cg [data-cg="close"]').length;
    return o});

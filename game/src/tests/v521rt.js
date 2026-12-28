@@ -10,24 +10,20 @@ const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/h
    const st=(r,pk)=>{localStorage.setItem('pixelPigskin.ranked',JSON.stringify({v:1,r,g:9,pk,hist:[]}));pp.RKD.st=null};
    localStorage.removeItem('pixelPigskin.rkTeam');st(437,512);pp.rkOpen();await Wt(80);
    o.myteam=!!q('#rk [data-rt="open"].rktb')&&!!q('#rk .rkedit [data-rt],#rk .rkedit')&&/You play as/.test(q('#rk').textContent);
-   q('#rk .rkedit').click();await Wt(80);o.ed=!!q('#rt.on')&&/MY RANKED TEAM/.test(q('#rt').textContent);
-   const home=q('#rt [data-rt="home"]').getBoundingClientRect();o.home={right:innerWidth-home.right,top:home.top};
-   /* name */
-   q('#rtnm').value='micah\'s maulers';q('#rt [data-rtt="logo"]').click();await Wt(40);o.name=pp.rtGet().n;
-   /* locks at GOLD peak: Burst (DIAMOND) and Crest (HALL OF FAME) locked, Bolt (GOLD) open */
-   const lk=[...document.querySelectorAll('#rt [data-rtl]')];o.locked=lk.filter(e=>e.classList.contains('rtlkd')).map(e=>+e.dataset.rtl);
-   lk[11].click();await Wt(30);o.lgAfterLocked=pp.rtGet().lg;lk[6].click();await Wt(30);o.lgBolt=pp.rtGet().lg;
-   /* uniform: stripes open at GOLD, gold trim locked */
-   q('#rt [data-rtt="xt"]').click();await Wt(30);q('#rt [data-rtx="st"]').click();await Wt(30);q('#rt [data-rtx="gt"]').click();await Wt(30);o.st=pp.rtGet().st;o.gt=pp.rtGet().gt;
-   /* colours */
-   q('#rt [data-rt="cz"]').click();await Wt(400);   /* v5.66 (#409): LOOK's editor */
-   for(const[k,v]of[['c','#163a8c'],['d','#ffc324']]){q('#mbody [data-csw="'+k+'"]').click();await Wt(200);q('[data-shc="'+v+'"]').click();await Wt(100);q('#czsh [data-shx="1"]').click();await Wt(200)}q('[data-ret]').click();await Wt(300);o.col=[pp.rtGet().c,pp.rtGet().d];
-   /* field: MONOGRAM locked at GOLD; STAR open */
-   q('#rt [data-rtt="fld"]').click();await Wt(30);q('#rt [data-rtm="2"]').click();await Wt(30);o.midLocked=pp.rtGet().mid;q('#rt [data-rtm="0"]').click();await Wt(30);o.mid=pp.rtGet().mid;
+   const mt=async(a,n)=>{for(let i=0;i<(n||1);i++){const e=q('#rt [data-mt="'+a+'"]');if(!e)throw new Error('no '+a);e.click();await Wt(20)}},rowT=id=>q('#rt [data-mt="s:'+id+':1"]').parentElement.querySelector('div').textContent;
+   q('#rk .rkedit').click();await Wt(80);o.ed=!!q('#rt.on .mte');const bk=q('#rt [data-mt="back"]').getBoundingClientRect();o.home={left:bk.left,top:bk.top};
+   /* locks at a PLATINUM peak: Burst (EMERALD), Crown (DIAMOND) and Crest (HALL OF FAME) show a lock and are only tried on; Bolt is open */
+   await mt('s:lg:-1');o.lockTxt=rowT('lg');o.lgAfterLocked=pp.rtGet().lg;o.locked=[];await mt('s:lg:1');for(let i=0;i<12;i++){if(/HALL OF FAME|DIAMOND|EMERALD/.test(rowT('lg')))o.locked.push(i);await mt('s:lg:1')}await mt('s:lg:1',6);o.lgBolt=pp.rtGet().lg;
+   /* the stripe is free now, gold trim is not */
+   for(let i=0;i<12&&!/Single/.test(rowT('sp'));i++)await mt('s:sp:1');o.st=pp.rtGet().st;await mt('p:rewards');for(let i=0;i<12&&!/HALL OF FAME/.test(q('#rt .mtrk').textContent);i++)await mt('r:1');o.gt=!q('#rt [data-mt="wear"],#rt [data-mt^="e:"]')&&/Reach HALL OF FAME/.test(q('#rt').textContent)?false:true;
+   /* name and colours */
+   await mt('p:colors');await mt('name');q('#rtnm').value='micah\'s maulers';await mt('nameok');o.name=pp.rtGet().n;for(const[i,v]of[[0,'#163a8c'],[1,'#ffc324']]){await mt('pal:'+i);await mt('k:'+v);await mt('palx')}o.col=[pp.rtGet().c,pp.rtGet().d];
+   /* field: a locked midfield is only tried on; NONE can be picked */
+   await mt('p:field');const m0=pp.rtGet().mid;for(let i=0;i<9&&!/Monogram/.test(rowT('mid'));i++)await mt('s:mid:1');o.midLocked=/DIAMOND/.test(rowT('mid'))&&pp.rtGet().mid!==2?0:2;for(let i=0;i<9&&!/None/.test(rowT('mid'));i++)await mt('s:mid:1');o.mid=pp.rtGet().mid;
    o.fitRt=document.getElementById('rt').scrollHeight<=document.getElementById('rt').clientHeight+1;
    /* a drop keeps the unlocks (peak) */
    st(250,512);o.peakKeeps=pp.rtKey()===5&&pp.rtUni().helmet.stripe!==pp.rtUni().helmet.shell;st(250,0);o.noPeak=pp.rtKey()===2;st(437,512);
-   q('#rt [data-rt="back"]').click();await Wt(60);o.back=!!q('#rk.on')&&!q('#rt.on')&&/MICAH'S MAULERS/.test(q('#rk').textContent);
+   for(let i=0;i<4&&q('#rt.on');i++)await mt('back');await Wt(60);o.back=!!q('#rk.on')&&!q('#rt.on')&&/MICAH'S MAULERS/.test(q('#rk').textContent);
    /* a ranked game: my side is the team */
    if(first){pp.rkGo();for(let i=0;i<900;i++){const G=pp.G();if(G&&G.mode==='presnap')break;if(G&&G.mode==='kickoff')pp.kickDeep();await Wt(30)}
     const S=pp.S(),L=S.lg,me=L.teams[L.me];o.game={name:S.name,tname:me.name,col:me.col.c,jersey:me.wd&&me.wd.jersey[0].main,stripe:me.wd&&me.wd.helmet[0].stripe!==me.wd.helmet[0].shell,mid:pp.flMidGetNow?pp.flMidGetNow():null};
@@ -39,10 +35,10 @@ const {chromium}=require('playwright');const URL='file://'+(process.argv[2]||'/h
    pp.RTE.fr=1;const m=pp.olMeNow();o.ol={n:m.n,c:m.c&&m.c.c,keys:Object.keys(m.u||{}).sort().join(',')};pp.RTE.fr=0;o.olOff=pp.olMeNow().n!=="MICAH'S MAULERS";
    return o},first);
   ok(r.myteam&&r.ed,W+' RANKED has MY TEAM and the EDIT helmet with "You play as"; the helmet opens MY RANKED TEAM');
-  ok(r.home.right<=(vp.width>1000?60:24)&&r.home.top<=(vp.width>1000?80:40),W+' MY RANKED TEAM: HOME at the top right '+JSON.stringify(r.home));
+  ok(r.home.left<=24&&r.home.top<=(vp.width>1000?80:40),W+' MY TEAM: BACK at the top left '+JSON.stringify(r.home));
   ok(r.name==="MICAH'S MAULERS",W+' the team name is kept in capitals: '+r.name);
-  ok(JSON.stringify(r.locked)==='[9,10,11]'&&r.lgAfterLocked!==11&&r.lgBolt===6,W+' at a GOLD peak: Burst, Crown and Crest locked and cannot be picked; Bolt can '+JSON.stringify([r.locked,r.lgAfterLocked,r.lgBolt]));
-  ok(r.st===true&&r.gt===false,W+' stripes (GOLD) on; gold trim (HALL OF FAME) stays locked');
+  ok(JSON.stringify(r.locked)==='[9,10,11]'&&r.lgAfterLocked!==11&&r.lgBolt===6,W+' at a PLATINUM peak: Burst, Crown and Crest locked and cannot be picked; Bolt can '+JSON.stringify([r.locked,r.lgAfterLocked,r.lgBolt]));
+  ok(r.st===true&&r.gt===false,W+' stripes on; gold trim (HALL OF FAME) stays locked');
   ok(r.col[0]==='#163a8c'&&r.col[1]==='#ffc324'&&r.midLocked!==2&&r.mid===0,W+' colours picked; a locked midfield cannot be picked, an open one can');
   ok(r.peakKeeps&&r.noPeak,W+' unlocks go by the peak: a drop keeps them');
   ok(r.back,W+' BACK returns to RANKED, which shows the team name');

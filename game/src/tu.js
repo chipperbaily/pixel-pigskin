@@ -36,8 +36,8 @@ function tutMove(m){if(!TUT.on||!G||!G.tut)return;const k=tuKey();
  else if(k==='call'&&(m==='calls'||m==='snap'))TUT.step=4;
  tutDraw()}
 function tutSkip(){if(!TUT.on)return;TUT.on=false;TUT.soft=false;tuSet(TUT_KEY);try{styEnsure()}catch(e){quiet('tu:tutSkip',e)}tutDraw()}
-function tutEnd(){TUT.on=false;TUT.soft=false;TUT.done=true;tuSet(TUT_KEY);try{styEnsure()}catch(e){quiet('tu:tutEnd',e)}tutDraw()}
-/* v5.78 (#468, owner: "make sure exit tutorial is big obvious button"): EXIT TUTORIAL stands in the top right corner, under the scoreboard, at every step, the opening show included (v5.83, #513: it moved from corner to corner). One tap: the tutorial is done, and the QUICK PLAY set-up opens
+function tutEnd(){const first=TUE.wants();TUT.on=false;TUT.soft=false;TUT.done=!first;tuSet(TUT_KEY);try{styEnsure()}catch(e){quiet('tu:tutEnd',e)}tutDraw();if(first)TUE.open()}   /* v6.01: the first time YOU GOT IT! and his colors (tue.js) */
+/* v5.78 (#468, owner: "make sure exit tutorial is big obvious button"): EXIT TUTORIAL stands in the top right corner, under the scoreboard, at every step, the opening show included (v5.83, #513: it moved from corner to corner). One tap: the tutorial is done, and the SCRIMMAGE set-up opens
    (or HOW TO PLAY, when it was started there), as LEAVE GAME does (ex.js xpLeave). Shown and hidden by ctl.js like the other game buttons */
 function tutXBtn(){try{const on=!!(TUT.on&&G&&G.tut);let b=document.getElementById('tutx');if(!b){if(!on)return;b=document.createElement('button');b.type='button';b.id='tutx';b.className='bt';b.textContent='EXIT TUTORIAL';
   b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();if(TUT.on)xpLeave()});document.getElementById('app').appendChild(b)}

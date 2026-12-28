@@ -65,8 +65,7 @@ function frameRun(ts,full){const raw=ts-PERF.t;PERF.t=ts;if(full&&G&&GMD&&!TURN.
 let ROT=0;
 const ROTKEY='pixelPigskin.rot';
 function coarse(){try{return matchMedia('(pointer: coarse)').matches}catch(e){return false}}
-function rotPref(){return sgv('rot','1')==='-1'?-1:1}   /* v4.54: set.js */
-function setRotPref(v){ssv('rot',v===-1?'-1':'1');fit();try{renderHome()}catch(e){quiet('p4-loop:setRotPref',e)}try{upSync()}catch(e){quiet('p4-loop:setRotPref',e)}}
+function rotPref(){return 1}
 /* v2.06: pt() gives the pointer in DRAWING coordinates. The canvas is cv.width x cv.height (it follows the screen); on the game screen the drawing is shifted by FT, and the kick screen is drawn scaled (k) and shifted by 50 (see render()). */
 let GMD=false; /* the game screen is up (not a menu, not the designer): set by fit() */
 function ptc(x,y){if(!GMD)return{x,y};
@@ -112,11 +111,11 @@ addEventListener('pointerup',rel);addEventListener('pointercancel',()=>{if(G&&G.
 addEventListener('keydown',e=>{
  KEYUSED=true; /* v2.46 */
  if(DS.on){dsKey(e);return}
- if(DC.on&&UI.scr==='dcs'){if(e.key==='Escape'){e.preventDefault();pzOpen()}return}   /* v5.92 (#575): Escape opens MENU here too (it used to call AUTO) */
+ if(DC.on&&UI.scr==='dcs'){if(e.key==='Escape'){e.preventDefault();if(!DCN.esc())pzOpen()}return}   /* v5.92 (#575): Escape opens MENU here too (it used to call AUTO) */
  if(GL.on){if(e.key==='Escape'){e.preventDefault();glEsc()}return}
  if(HP.on){if(e.key==='Escape'){e.preventDefault();hpClose()}return}
  if(XP.on){if(e.key==='Escape'){e.preventDefault();xpEsc()}return}
- if(PC.on){if(e.key==='Escape')closeCalls();return}
+ if(PC.on){if(e.key==='Escape'&&!PLC.esc())closeCalls();return}
  if(GPZ.on){if(e.key==='Escape'){e.preventDefault();pzEsc()}return}
  if(GPL.on){if(e.key==='Escape'){e.preventDefault();gpClose()}return}
  if(e.key==='Escape'){e.preventDefault();if(PNAV.menu()){PNAV.back();return}pzOpen();return}

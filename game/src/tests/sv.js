@@ -69,7 +69,7 @@ const strip=o=>{const c=JSON.parse(JSON.stringify(o));delete c.sv;delete c.plays
   const before=await p.evaluate(()=>({credits:window.__pp.S().credits,week:window.__pp.S().week,main:localStorage.getItem('pixelPigskin.s.'+window.__pp.S().id)}));
   await p.evaluate(()=>{const orig=Storage.prototype.setItem;window.__setOrig=orig;Storage.prototype.setItem=function(k,v){if(/pixelPigskin\.s\./.test(k))throw new DOMException('quota','QuotaExceededError');return orig.call(this,k,v)}});
   await p.waitForFunction(()=>{const k='pixelPigskin.s.'+window.__pp.S().id,v=localStorage.getItem(k);return v&&JSON.parse(v).credits===window.__pp.S().credits},null,{timeout:15000});await p.waitForTimeout(1100);
-  await p.click('[data-go=up]');await p.click('[data-up=rb]');await p.waitForFunction(()=>{const e=document.getElementById('saveNote');return e&&e.style.opacity==='1'},null,{timeout:15000}).catch(()=>{});
+  await p.click('#nav [data-shn=team]');await p.click('#coach [data-ug=rb]');/* v5.95: UPGRADES shows one at a time */await p.click('[data-up=rb]');await p.waitForFunction(()=>{const e=document.getElementById('saveNote');return e&&e.style.opacity==='1'},null,{timeout:15000}).catch(()=>{});
   const n=await p.evaluate(()=>{const e=document.getElementById('saveNote');const r=e&&e.getBoundingClientRect();return{t:e&&e.textContent,op:e&&e.style.opacity,pe:e&&getComputedStyle(e).pointerEvents,inApp:e&&e.parentNode.id}});
   ok(n.t==="COULDN'T SAVE"&&n.op==='1','(c) "Couldn\'t save" notice shown ('+JSON.stringify(n)+')');
   ok(n.pe==='none','(c) notice does not take clicks');
@@ -99,7 +99,7 @@ const strip=o=>{const c=JSON.parse(JSON.stringify(o));delete c.sv;delete c.plays
   const id=await p.evaluate(()=>window.__pp.S().id);
   // 6 quick upgrades (credits 3 only buys some) -> use direct credits so every click lands
   await p.evaluate(()=>{window.__pp.S().credits=60});
-  await p.click('[data-go=up]');await p.evaluate(()=>{for(let i=0;i<6;i++){const a=document.querySelector('[data-up=rb]');a&&a.click();const b=document.querySelector('[data-up=ol]');b&&b.click()}});   /* v4.80 (#182): one tick, no fixed wait */
+  await p.click('#nav [data-shn=team]');await p.evaluate(()=>{for(let i=0;i<6;i++){const a=document.querySelector('[data-up=rb]');a&&a.click();const b=document.querySelector('[data-up=ol]');b&&b.click()}});   /* v4.80 (#182): one tick, no fixed wait */
   let c1=await p.evaluate(()=>Object.values(window.__cnt).reduce((a,b)=>a+b,0));
   const stored1=await p.evaluate(id=>JSON.parse(localStorage.getItem('pixelPigskin.s.'+id)).credits,id);
   const mem1=await p.evaluate(()=>window.__pp.S().credits);
@@ -109,7 +109,7 @@ const strip=o=>{const c=JSON.parse(JSON.stringify(o));delete c.sv;delete c.plays
   const stored2=await p.evaluate(id=>JSON.parse(localStorage.getItem('pixelPigskin.s.'+id)).credits,id);
   ok(stored2===mem1,'(d) trailing write lands about 1 second later (stored '+stored2+')');
   // now pending edit + hide: two quick clicks, the first writes at once, the second is merged and waits
-  await p.waitForTimeout(1100);await p.click('#nav [data-shn=game]');await p.click('#nav [data-shn=set]');await p.click('#gset [data-setc=lg]');await p.waitForTimeout(1100);await p.evaluate(()=>{document.querySelector('[data-q="60"]').click();document.querySelector('[data-q="150"]').click()});   /* v4.80 (#182): the debounce window is clear, then both edits in one tick */
+  await p.waitForTimeout(1100);await p.click('#nav [data-shn=game]');await p.evaluate(()=>window.__pp.hsSetTab('lg'));await p.waitForTimeout(1100);await p.evaluate(()=>{document.querySelector('[data-q="60"]').click();document.querySelector('[data-q="150"]').click()});   /* v4.80 (#182): the debounce window is clear, then both edits in one tick */
   const q=()=>p.evaluate(id=>JSON.parse(localStorage.getItem('pixelPigskin.s.'+id)).qLen,id);
   const memQ=await p.evaluate(()=>window.__pp.S().qLen),pre=await q();
   await p.evaluate(()=>{Object.defineProperty(document,'visibilityState',{get:()=>'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))});

@@ -19,7 +19,7 @@ const RKBD=(()=>{const R=[['PLACEMENT','#8a9099','#c9ced4','#4a5058',0],['COPPER
 const rkKey=r=>r==null?0:rkRankIx(r)+1;   /* the rating -> 0 (placement) .. 10 (HALL OF FAME) */
 const rkCol=r=>RKBD.R[rkKey(r)];           /* [name, colour, hi, dark, tier] */
 function rkBadgeK(k,px,o){o=o||{};const[name,c,hi,dk,t]=RKBD.R[k],G='#f2c230',sm=px<44,big=!!o.big,id='rb'+(++RKBD.n),sh=RKBD.SH[name]||RKBD.CLASSIC;
- const ribbon=!!(o.ribbon||(o.big&&px>=88))&&!sm,shine=!!o.shine&&!sm&&k>0,w=t>=5?1.25:1,s=[];
+ const ribbon=o.ribbon!==false&&!!(o.ribbon||(o.big&&px>=88))&&!sm,shine=!!o.shine&&!sm&&k>0,w=t>=5?1.25:1,s=[];
  /* behind the shield */
  if(t>=4&&!sm)s.push(`<ellipse cx="50" cy="55" rx="${t>=5?64:56}" ry="${t>=5?64:56}" fill="${t===6?G:hi}" opacity=".22"/>`);
  if(name==='SILVER'||name==='GOLD'||k===10)s.push(`<path d="${k===10?RKBD.rays(24,44,76,.07):name==='GOLD'?RKBD.rays(16,36,68,.11):RKBD.rays(12,38,62,.1)}" fill="${name==='GOLD'||k===10?'#ffe27a':'#f2f5f8'}" opacity="${k===10?.6:name==='GOLD'?.5:.35}"/>`);

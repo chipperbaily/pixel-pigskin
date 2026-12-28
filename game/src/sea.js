@@ -1,5 +1,5 @@
 /* own names hidden (#556): 25 names stay in this file, 18 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let SEA_MS,seaT,seaTab,seaIx,seaRs,seaFull,seaLoad,seaHas,seaIdle,seaCut,seaImg,seaKey,seaPaint,seaHeld,seaTxt,seaR,seaCard,seaNewOk;
+let SEAX,seaLeft,SEA_MS,seaT,seaTab,seaIx,seaRs,seaFull,seaLoad,seaHas,seaIdle,seaCut,seaImg,seaKey,seaPaint,seaHeld,seaTxt,seaR,seaCard,seaNewOk;
 {seaTab=seaTab$;seaLoad=seaLoad$;seaHas=seaHas$;seaIdle=seaIdle$;seaImg=seaImg$;seaPaint=seaPaint$;seaTxt=seaTxt$;seaR=seaR$;seaCard=seaCard$;seaNewOk=seaNewOk$;
 /* ---------- v5.72 (#430): RANKED SEASONS ----------
    A season lasts 3 weeks. Each has its own look, and each rank its own emblem in it. The emblem of your current rank is PAINTED at midfield in ranked games (p4-draw.js flBuild, midfield 5) and in full
@@ -28,6 +28,9 @@ function seaTab$(){const w=typeof window!=='undefined'?window:{};if(w.__SEASONS|
 function seaAt(t){const T=seaTab();if(!T)return-1;const L=T.L;let i=-1;while(i+1<L.length&&t>=L[i+1].t0)i++;return i<L.length-1?i:i+Math.floor((t-L[i].t0)/SEA_MS)}
 seaIx=()=>seaAt(seaT());seaRs=()=>{const T=seaTab();return T?T.rs:1};
 const seaId=i=>'S'+String(i+1).padStart(2,'0'),seaName=i=>{const T=seaTab(),e=T&&T.L[i];return e?e.name:''};seaFull=i=>seaId(i)+(seaName(i)?' · '+seaName(i):'');
+/* THE ONE COUNT of what is left of a season, for every page (v6.03, #621): {n, u: 'days' | 'hours', red: the last 3 days, t: '19 days left', s: 'Season 1', to: its last day on this phone}; null = no season. On the last day it counts hours */
+const seaEnd=i=>{const L=seaTab().L,n=L.length-1;return i<n?L[i+1].t0:L[n].t0+(i-n+1)*SEA_MS};
+seaLeft=i=>{if(i==null)i=seaIx();if(i<0||!seaTab())return null;const e=seaEnd(i),ms=e-seaT();if(ms<=0)return null;const h=ms<864e5,n=Math.max(1,Math.ceil(ms/(h?36e5:864e5))),u=(h?'hour':'day')+(n===1?'':'s');return{n,u,red:ms<=3*864e5,t:n+' '+u+' left',s:'Season '+(i+1),to:new Date(e-1).toLocaleDateString('en-US',{month:'long',day:'numeric'})}};
 /* the art file of a season: its own, or the last one before it that has any */
 function seaFile(i){const T=seaTab();if(!T)return null;for(let k=Math.min(i,T.L.length-1);k>=0;k--)if(T.L[k].art)return T.L[k].art;return null}
 const seaArt=i=>SEAD.art[seaFile(i)]||null;
@@ -62,10 +65,11 @@ function seaPic(i,k){if(!seaHas(i))return SEAD.w[seaFile(i)]?null:false;const ke
   im.onerror=()=>{P[key]=false};im.src=seaSrc(seaSvg(i,k,'0 0 320 180',640,360,true))}catch(e){P[key]=false}
  return P[key]}
 const SEA_W=204,SEA_H=115;   /* field pixels (12 a yard): 272 x 153 CSS px on an 844 x 390 phone, 17 yards wide */
-/* this ranked game's emblem on the grass: [season, rank], or null (no season, before placement, MY RANKED TEAM picked another midfield) */
-function seaMid(){try{if(!G||!G.rk||G.rk.pl)return null;const i=G.rk.sn!=null?G.rk.sn:seaIx();if(i<0||!rtGet().em)return null;return[i,rkRankIx(G.rk.r)]}catch(e){return null}}
+/* this ranked game's emblem on the grass: [season, rank], or null (no season, before placement, MY TEAM picked another midfield) */
+function seaMid(){try{if(G&&!G.rk)return MTE.lgMid();if(!G||!G.rk||G.rk.pl)return null;   /* v5.94: a league team's own emblem */
+ const i=G.rk.sn!=null?G.rk.sn:seaIx(),t=rtGet();if(i<0||!t.em)return null;return MTE.mid(t)||[i,rkRankIx(G.rk.r)]}catch(e){return null}}
 seaKey=()=>{const m=seaMid();return m?m.join('.'):''};
-{const m0=flMidGet;flMidGet=function(){const m=seaMid();if(m){const p=seaPic(m[0],m[1]);if(p)return 5;if(p===null)return 0}return m0.apply(this,arguments)}}
+{const m0=flMidGet;flMidGet=function(){const m=!flMine()&&seaMid();if(m){const p=seaPic(m[0],m[1]);if(p)return 5;if(p===null)return 0}return m0.apply(this,arguments)}}
 function seaPaint$(g){const m=seaMid(),p=m&&seaPic(m[0],m[1]);if(p)g.drawImage(p,Math.round(FLPW/2-SEA_W/2),Math.round(FLPH/2-SEA_H/2))}
 /* ----- the season of the ranked record, the reset ----- */
 seaHeld=()=>{try{return!!(G&&G.rk&&!G.rkDone)||!!rkSaved()}catch(e){return false}};
@@ -77,7 +81,7 @@ function seaRoll(st){const i=seaIx();if(i<0)return;const rs=seaRs(),old=Number.i
 {const l0=rkLoad;rkLoad=function(){const st=l0.apply(this,arguments);if(!SEAD.in){SEAD.in=1;try{seaRoll(st)}catch(e){quiet('sea:rkLoad',e)}SEAD.in=0}return st}}
 /* a finished game: the best rank of the season (a forfeit is not a finished game) */
 onRankedResult('season',{before(c){c.seaIn=SEAD.in;SEAD.in=1},after({a,how}){
-   try{const st=rkLoad(),i=Number.isInteger(st.sn)?st.sn:seaIx();if(i>=0&&how!=='ff'){const b=st.sb=st.sb&&typeof st.sb==='object'?st.sb:{},k=rkRankIx(a.r1);if(!(b[i]>=k))b[i]=k;if(!Number.isInteger(st.sn)){st.sn=i;st.srs=seaRs()}rkSave();seaCloudSoon()}}catch(e){quiet('sea:rkApply',e)}},
+   try{const st=rkLoad(),i=Number.isInteger(st.sn)?st.sn:seaIx();if(i>=0&&how!=='ff'){const b=st.sb=st.sb&&typeof st.sb==='object'?st.sb:{},k=rkRankIx(a.r1);a.first=a.up&&!(b[i]>=k);if(!(b[i]>=k))b[i]=k;if(!Number.isInteger(st.sn)){st.sn=i;st.srs=seaRs()}rkSave();seaCloudSoon()}}catch(e){quiet('sea:rkApply',e)}},
   done(c){if('seaIn' in c)SEAD.in=c.seaIn}});
 onGameStart('season',{before(){const rk=RKD.arm;if(rk){const st=rkLoad();if(seaIx()>=0)rk.sn=Number.isInteger(st.sn)?st.sn:seaIx()}}});   /* the emblem stays the one the game started with, also after RESUME */
 /* ----- the cloud: se on the profile, and other people's ratings ----- */
@@ -91,10 +95,6 @@ function seaR$(p){const i=seaIx();return p&&p.g&&i>0&&seaOf(p)<i?seaCut(p.r):p?p
 function seaCloudSoon(){clearTimeout(SEAD.ct);SEAD.ct=setTimeout(()=>{seaCloud().catch(()=>{SEAD.no=1})},2500)}
 async function seaCloud(){if(SEAD.no||!(typeof acEmail==='function'&&acEmail())||!FD.me)return;const se=seaTxt(rkLoad());if(!se||FD.me.se===se)return;const c=await fdConn();await c.ad.update('profiles/'+c.uid,{se,t:Date.now()});FD.me.se=se}   /* the rules without se refuse it: tried once a session, nothing else is touched */
 onFdSync('season',{after({p}){try{const q=p&&seaRead(p.se);if(q&&q.rs===seaRs()){const st=rkLoad(),b=st.sb=st.sb||{};let ch=false;for(const n in q.sb)if(!(b[n]>=q.sb[n])){b[n]=q.sb[n];ch=true}if(ch)rkSave()}if(p&&seaIx()>=0)seaCloudSoon()}catch(e){quiet('sea:fdSync',e)}}});
-/* ----- RANKED: the season's name under the rank. v5.80 (#495, owner: "use the ranked emblems for the ranked home page, not the season ones"): the big picture is the RANK badge again; the season's emblem is on the title card, at midfield, on the new-season card and in MY RANKED TEAM > FIELD ----- */
-{const h0=rkHtml;rkHtml=function(){let s=h0.apply(this,arguments);try{const st=rkLoad(),i=seaIx();if(i<0||st.r==null)return s;const n=Number.isInteger(st.sn)?st.sn:i;   /* a game left from the old season: its season until it is settled */
-  seaHas(n);   /* its art comes in now, for the title card */
-  s=s.replace(/(<section class="rkc rkhero"[^>]*>[\s\S]*?<div class="rknm">[^<]*<\/div>)/,(m,a)=>a+`<div class="seasn">${hmEsc(seaFull(n))}</div>`)}catch(e){quiet('sea:rkHtml',e)}return s}}
 /* ----- the title card before a ranked kickoff (p2.js): it stands in for the opening strip, the pregame show and the coin toss; it goes on by itself, a tap goes sooner ----- */
 function seaClear(){try{if(SEAD.el)SEAD.el.remove()}catch(e){quiet('sea:seaClear',e)}SEAD.el=null;SEAD.bn=null}
 function seaCard$(wind,go){if(seaIx()<0||!seaHas(G&&G.rk&&G.rk.sn!=null?G.rk.sn:seaIx()))return false;const m=seaMid();if(!m&&!(G&&G.rk&&!G.rk.pl&&seaIx()>=0))return false;
@@ -110,16 +110,16 @@ function seaCard$(wind,go){if(seaIx()<0||!seaHas(G&&G.rk&&G.rk.sn!=null?G.rk.sn:
  return true}
 document.addEventListener('keydown',e=>{if(SEAD.el&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopPropagation();try{INP.skip()}catch(x){quiet('sea:on keydown',x)}}},true);
 /* ----- a new season: one card on RANKED, once ----- */
-function seaNewHtml(st){const n=st.sno,i=st.sn,b=st.sb||{},f=n.f>=0&&b[n.f]!=null?n.f:-1,ch=n.r1!==n.r0;
- return`<div class="rks seanw"><div class="seanb">${f>=0?`<div class="seank">${seaImg(f,b[f])}<p>${hmEsc(seaFull(f))}<br>Your best rank: <b>${hmEsc(RK_RANKS[b[f]][0])}</b>. The emblem is yours to keep.</p></div>`:`<div class="seank">${seaImg(i,rkRankIx(st.r))}</div>`}
-  <div class="seank seanr"><div class="rklab">NEW SEASON</div><h1 class="mh">${hmEsc(seaFull(i))}</h1>
-  <p>${ch?`Your rating moves halfway back to 500: <b>${n.r0}</b> to <b>${n.r1}</b>.`:`Your rating stays at <b>${n.r1}</b>.`} Your peak, unlocks and stats are kept.</p><p class="rksub">A season lasts 3 weeks. Your emblem follows your rank.</p>
-  <button class="btn rkgo" data-sea="ok">CONTINUE</button></div></div></div>`}
+function seaNewHtml(st){const n=st.sno,i=st.sn,b=st.sb||{},f=n.f>=0&&b[n.f]!=null?n.f:-1,ch=n.r1!==n.r0,l=seaLeft(i);
+ return`${RKP.rays('#2f5fa8')}<div class="rkupl"><h1>NEW SEASON</h1>${seaImg(i,rkRankIx(st.r),'')||rkBadgeK(rkKey(st.r),170,{label:false})}<h2>SEASON ${i+1}</h2><b>${hmEsc(seaName(i))}</b></div>
+  <div class="rkupr"><section><b>Your rating</b><p class="seanr">${ch?`<i>${n.r0}</i><u aria-hidden="true">→</u>`:''}<strong>${n.r1}</strong>${rkBadgeK(rkKey(n.r1),52,{label:false})}</p><p>${ch?'Above 500, it moves halfway back to 500. Everybody starts closer together.':'Your rating stays.'}</p></section>
+  <section class="seand">${l?`<strong>${l.n}</strong>`:''}<p>${l?`<b>${l.u} to climb.</b><br>`:''}You keep your best rank, your stats and all you opened.${f>=0?`<br>Your SEASON ${f+1} ${hmEsc(RK_RANKS[b[f]][0])} emblem is yours to keep.`:''}</p></section><button type="button" class="stgo rkgo" data-sea="ok">LET'S GO</button></div>`}
 function seaNew(re){const st=rkLoad();if(!st.sno||st.r==null||seaIx()<0)return;const b0=st.sb||{},need=[st.sn].concat(st.sno.f>=0&&b0[st.sno.f]!=null?[st.sno.f]:[]).filter(n=>!seaHas(n));   /* wait for the pictures, once; without them when they can't load */
  if(re!==1&&need.some(n=>SEAD.w[seaFile(n)])){Promise.all(need.map(n=>SEAD.w[seaFile(n)])).then(()=>{if(scrOvOn('rk'))seaNew(1)});return}
- const e=scrOvMake('sean');e.innerHTML=seaNewHtml(st);scrOvShow('sean');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('sea:seaNew',x)}}
-function seaNewOk$(){const st=rkLoad();delete st.sno;rkSave();scrOvHide('sean',true);const b=document.querySelector('#rk .rkgo');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('sea:seaNewOk$',x)}}
+ const e=scrOvMake('sean');e.innerHTML=seaNewHtml(st);scrOvShow('sean');const b=e.querySelector('.stgo');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('sea:seaNew',x)}}
+function seaNewOk$(){const st=rkLoad();delete st.sno;rkSave();scrOvHide('sean',true);const b=document.querySelector('#rk .stgo');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('sea:seaNewOk$',x)}}
 document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('[data-sea="ok"]'))seaNewOk()}catch(x){quiet('sea:on click',x)}});
 {const o0=rkOpen;rkOpen=function(){const r=o0.apply(this,arguments);try{seaNew();seaLoad(()=>{if(scrOvOn('rk'))rkOpen()})}catch(e){quiet('sea:rkOpen',e)}return r}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{SEAD,seaTab,seaTabOf,seaFile,seaHas,seaLoad,seaSvg,seaSrc,seaImg,seaAt,seaIx,seaCut,seaR,seaTxt,seaRead,seaMid,seaPic,seaClear,flMidGetNow:()=>flMidGet(),rkLoadNow:()=>rkLoad()})}catch(e){quiet('sea:start',e)}})}catch(e){quiet('sea:start',e)}
+SEAX={seaArt,seaText,seaId,seaSrc,seaSvg};   /* for mte.js */
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{SEAD,seaTab,seaTabOf,seaFile,seaHas,seaLoad,seaSvg,seaSrc,seaImg,seaAt,seaIx,seaCut,seaR,seaTxt,seaRead,seaMid,seaPic,seaClear,seaLeft,flMidGetNow:()=>flMidGet(),rkLoadNow:()=>rkLoad()})}catch(e){quiet('sea:start',e)}})}catch(e){quiet('sea:start',e)}
 }

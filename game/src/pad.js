@@ -28,7 +28,7 @@ const pnMark=e=>{PN.sig=pnSig(e)};
 function pnPut(e){if(!e)return false;document.documentElement.classList.add('kb');try{e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'})}catch(x){quiet('pad:pnPut',x)}pnMark(e);return true}
 /* where to start on a screen: the call or the tab that is on, else the yellow button, else the first one */
 function pnFirst(L){L=L||pnAll();if(!L.length)return null;const f=q=>{const o=L.find(o=>o.e.matches(q));return o&&o.e};
- return f('#dcs .dnc.on')||f('#dcs .dnx.sug .dnc')||f('#pcs .pcb.sel')||f('#pcs .pcb.on')||f('#pcs .pcb')||f('[data-pz=resume]')||f('.btn:not(.alt):not(.xs)')||f('.bt.p')||(L.find(o=>!o.e.closest('#top,#nav,#sub'))||L[0]).e}
+ return f('.kpr.on')||f('.kpr')||f('.kgo')||f('.screen.on .kcb.on')||f('#dcs .ring .kcb')||f('.screen.on .kcb')||f('[data-pz=resume]')||f('.btn:not(.alt):not(.xs)')||f('.bt.p')||(L.find(o=>!o.e.closest('#top,#nav,#sub'))||L[0]).e}
 const pnCur=()=>{const a=document.activeElement;return a&&a!==document.body&&a.matches&&a.matches(PN_Q)?a:null};
 function pnMove(d){const L=pnAll(),c=pnCur(),me=c&&L.find(o=>o.e===c);
  if(!me){if(!L.length)return pnRoll(null,d);const old=PN.sig&&L.find(o=>pnSig(o.e)===PN.sig);return pnPut(old?old.e:pnFirst(L))}
@@ -55,20 +55,21 @@ function pnPick(e){e=e||pnCur();if(!e||!pnSees(e)&&!pnScr(e)){const L=pnAll();if
 function pnStep(e,f){try{if(e.matches('input[type=range]')){const v=e.value;f>0?e.stepUp():e.stepDown();if(e.value===v)return}else if(e.matches('select')){const n=e.options.length,i=(e.selectedIndex+f+n)%n;if(i===e.selectedIndex)return;e.selectedIndex=i}
  e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}catch(x){quiet('pad:pnStep',x)}}
 /* Y: what the info button beside it opens */
-function pnInfo(){if(!pnCur())pnPut(pnFirst());const c=pnCur(),pc=c&&c.closest('#pcs [data-p]');if(pc&&!pc.parentElement.querySelector('.dci')){try{pdwPlay(+pc.dataset.p,pc)}catch(e){quiet('pad:pnInfo',e)}return true}
+function pnInfo(){if(!pnCur())pnPut(pnFirst());const c=pnCur();
  for(let q=c&&c.parentElement,n=0;q&&n<4;q=q.parentElement,n++){const l=q.querySelectorAll(PN_SKIP);if(l.length===1){l[0].click();return true}if(l.length>1)return false}return false}
-/* the tab rows on top, the lowest one last (LB / RB); LT / RT take the one above it */
-function pnTabs(){const by=new Map();for(const o of pnAll()){const e=o.e,t=e.matches('[role=tab],[data-setc],[data-pzt],#nav button,#sub button,.hpt button,.rttb button')&&e.parentElement;if(t){if(!by.has(t))by.set(t,[]);by.get(t).push(e)}}
- return[...by.values()].filter(l=>l.length>1).sort((a,b)=>(a[0].closest('#nav')?0:1)-(b[0].closest('#nav')?0:1)||a[0].getBoundingClientRect().top-b[0].getBoundingClientRect().top)}
+/* the tab rows on top, the lowest one last (LB / RB); LT / RT take the one above it. In SETTINGS the pages at the left are LB / RB, CONTROLS' own tabs LT / RT */
+function pnTabs(){const by=new Map();for(const o of pnAll()){const e=o.e,t=e.matches('[role=tab],[data-setc],#nav button,#sub>button,.shtb button,.hpt button,.rttb button')&&e.parentElement;if(t){if(!by.has(t))by.set(t,[]);by.get(t).push(e)}}
+ return[...by.values()].filter(l=>l.length>1).sort((a,b)=>pnTw(a[0])-pnTw(b[0])||a[0].getBoundingClientRect().top-b[0].getBoundingClientRect().top)}
+const pnTw=e=>e.closest('#nav')?0:e.dataset.setc?2:1;
 const pnTabOn=e=>e.getAttribute('aria-selected')==='true'||/^(page|true)$/.test(e.getAttribute('aria-current')||'')||/\b(on|sel)\b/.test(e.className);
 function pnTab(f,up){const T=pnTabs(),l=T[T.length-1-(up&&T.length>1?1:0)];if(!l)return false;const i=l.findIndex(pnTabOn),e=l[((i<0?0:i+f)+l.length)%l.length];pnPut(e);e.click();return true}
 /* one screen back: the sheet's or the panel's own Escape first; a page without one: its CLOSE, BACK or HOME button */
 const PN_BACK=[/^(✕|×|x|close)\b|^(✕|×)/i,/^(‹|←|◀)?\s*(back|cancel|keep playing|not now|done)\b/i,/^(my leagues|home)$/i];
 function pnBackBtn(){const L=pnAll().filter(o=>!o.e.matches('input,select,textarea')),n=e=>(e.getAttribute('aria-label')||e.textContent||'').replace(/\s+/g,' ').trim();
- if(/\brk\b/.test(PN.prev)){const o=L.find(o=>n(o.e)==='RANKED');if(o)return o.e}   /* FRIENDS, MY TEAM and DAILY opened from RANKED */
  for(const re of PN_BACK){const o=L.find(o=>re.test(n(o.e))||re.test((o.e.textContent||'').trim()));if(o)return o.e}return null}
-function pnBack(){const nv=pnAll().filter(o=>o.e.closest('#nav')&&o.e.dataset.shn),e=pnBackBtn();
- if(e&&e.closest('#top')&&nv.length>1&&S&&!UI.hm&&!nv[0].e.hasAttribute('aria-current')){nv[0].e.click();return true}   /* a page of a league: its first page (NEXT GAME), then HOME */
+function pnBack(){if(QBOX.back())return true;
+ const nv=pnAll().filter(o=>o.e.closest('#nav')&&o.e.dataset.shn),e=pnBackBtn();
+ if(e&&e.closest('#top,#sub .shrt,.nxhm')&&nv.length>1&&S&&!UI.hm&&!nv[0].e.hasAttribute('aria-current')){nv[0].e.click();return true}   /* a page of a league: its first page (NEXT GAME), then HOME */
  if(!e)return false;e.click();return true}
 function pnKey(k){const a=document.activeElement;try{(a&&a!==document.body?a:document.body).dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))}catch(e){quiet('pad:pnKey',e)}}
 const pnEsc=()=>pnKey('Escape');
@@ -76,14 +77,14 @@ const pnEsc=()=>pnKey('Escape');
 function pnStart(){try{if(!G)return;if(GPZ.on){if(XP.on||HP.on||scrOvOn('ctrp'))pnEsc();else pzClose();return}if(HP.on||XP.on||CTL.win){pnEsc();return}if(document.getElementById('pcs').classList.contains('on')||DC.on||GMD)pzOpen()}catch(e){quiet('pad:pnStart',e)}}
 /* a press of the controller in a menu */
 function pnPad(b){const D={12:'u',13:'d',14:'l',15:'r'}[b];if(D)return pnDir(D);
- if(b===0)pnPick();else if(b===1)pnEsc();else if(b===2&&DC.on&&UI.scr==='dcs'){const g=document.querySelector('#dcs [data-dc=go]');if(g)g.click()}else if(b===3||b===2)pnInfo();else if(b===4||b===5)pnTab(b===5?1:-1);else if(b===6||b===7)pnTab(b===7?1:-1,true)}
+ if(b===0)pnPick();else if(b===1)pnEsc();else if(b===2&&DC.on&&UI.scr==='dcs')DCN.auto();else if(b===3||b===2)pnInfo();else if(b===4||b===5)pnTab(b===5?1:-1);else if(b===6||b===7)pnTab(b===7?1:-1,true)}
 function pnDir(d){const c=pnCur();if(c&&(d==='l'||d==='r')&&c.matches('input[type=range],select')){pnStep(c,d==='r'?1:-1);return}pnMove(d)}
 /* held down: the D-pad or the left stick goes on by itself */
 function pnHold(d){const t=performance.now();if(!d){PN.dir='';return}if(d!==PN.dir){PN.dir=d;PN.nav=t+380;return true}if(t>PN.nav){PN.nav=t+110;return true}return false}
 /* a screen that was drawn again or opened on top: the ring goes to the same button, or to where that screen starts */
 function pnKeep(){try{const k=[UI.scr].concat(ctlOverlays(),scrOpenOv()).join(' '),nw=k!==PN.scr;if(nw){PN.prev=PN.scr;PN.scr=k}
   if(!document.documentElement.classList.contains('kb')||!pnMenu())return;const c=pnCur();
-  if(nw&&c&&c.closest('#top')){const f=pnFirst();if(f){pnPut(f);return}}   /* a new screen starts at its own buttons, not at HOME in the header */
+  if(nw&&c&&c.closest('#top,#sub .shrt')){const f=pnFirst();if(f){pnPut(f);return}}   /* a new screen starts at its own buttons, not at HOME in the header */
   if(c){const r=c.getBoundingClientRect();if(r.width>3){if(pnSees(c,r)||pnScr(c)&&!pnHid({r,s:pnScr(c)})){PN.sig&&pnMark(c);return}}
    if(!c.isConnected)return}
   const L=pnAll();if(!L.length)return;const o=PN.sig&&L.find(o=>pnSig(o.e)===PN.sig);

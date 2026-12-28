@@ -18,8 +18,8 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  const t0=await p.evaluate(()=>{const pp=window.__pp,G=pp.G();G.half=false;G.clock=G.qLen*4;G.ot=false;G.poss='me';pp.formation();G.mode='presnap';return{to:JSON.stringify(G.to),left:pp.toLeft(),can:pp.toCan(false)}});
  ok(t0.to==='{"me":3,"op":3}'&&t0.left===3,'a new game gives 3 timeouts to each team ('+t0.to+')');
  await p.click('#bMenu');await p.waitForTimeout(150);
- const mn=await p.evaluate(()=>{const b=document.querySelector('[data-pz=to]');const r=b&&b.getBoundingClientRect();return{t:b?b.textContent:null,h:r?r.height:0}});
- ok(mn.t==='TIMEOUT (3)','the MENU sheet has TIMEOUT with the number left ('+mn.t+')');
+ const mn=await p.evaluate(()=>{const b=document.querySelector('[data-pz=to]');const r=b&&b.getBoundingClientRect();return{t:b?b.textContent.trim()+' '+b.querySelectorAll('i.y').length:null,h:r?r.height:0}});
+ ok(mn.t==='TIMEOUT 3','the MENU sheet has TIMEOUT with the number left ('+mn.t+')');
  ok(mn.h>=44,'the MENU TIMEOUT button is at least 44 px tall ('+Math.round(mn.h)+')');
  await p.click('[data-pz=to]');await p.waitForTimeout(100);
  ok(await p.evaluate(()=>window.__pp.G().to.me)===2,'using one leaves 2 ('+await p.evaluate(()=>window.__pp.G().to.me)+') and the sheet closes');
@@ -150,10 +150,10 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  await hit(r4,'reduced motion (setting ON)',false);
  /* the settings rows exist and work */
  await r4.evaluate(()=>{const pp=window.__pp;pp.G().mode='presnap'});await r4.click('#bMenu');await r4.waitForTimeout(150);await r4.click('[data-pz=set]');await r4.waitForTimeout(150);
- const to4=await r4.evaluate(()=>!!document.getElementById('pzs').querySelector('.tow [data-v24=to1]'));await r4.click('[data-pzt=scr]');await r4.waitForTimeout(150);   /* v3.37: TIMEOUTS is on the GAME tab, HIT EFFECTS on DISPLAY */
- const rows=await r4.evaluate(()=>{const g=document.getElementById('pzs');return{to:true,hx:!!g.querySelector('.hxw [data-v24=hx1]'),txt:[...g.querySelectorAll('.tow .sm,.hxw .sm')].map(x=>x.textContent.slice(0,12)).join('|')}});
+ await r4.click('#pzs [data-stp="s:more"]');await r4.waitForTimeout(120);const to4=await r4.evaluate(()=>!!document.getElementById('pzs').querySelector('.tow [data-v24=to1]'));await r4.click('#pzs [data-setc=gfx]');await r4.waitForTimeout(150);   /* v3.37: TIMEOUTS is on PLAY > MORE, HIT EFFECTS on GRAPHICS */
+ const rows=await r4.evaluate(()=>{const g=document.getElementById('pzs');return{to:true,hx:!!g.querySelector('.hxw [data-v24=hx1]'),txt:[...g.querySelectorAll('.hxw .sgn')].map(x=>x.textContent.slice(0,12)).join('|')}});
  ok(to4&&rows.hx,'SETTINGS has the TIMEOUTS and HIT EFFECTS rows ('+rows.txt+')');
- await r4.evaluate(()=>{document.querySelector('#pzs .hxw [data-v24=hx0]').click()});await r4.click('[data-pzt=play]');await r4.waitForTimeout(120);await r4.evaluate(()=>{document.querySelector('#pzs .tow [data-v24=to0]').click()});   /* v3.37: two tabs */
+ await r4.evaluate(()=>{document.querySelector('#pzs .hxw [data-v24=hx0]').click()});await r4.click('#pzs [data-setc=play]');await r4.waitForTimeout(120);await r4.click('#pzs [data-stp="s:more"]');await r4.waitForTimeout(120);await r4.evaluate(()=>{document.querySelector('#pzs .tow [data-v24=to0]').click()});   /* v3.37: two tabs */
  const st=await r4.evaluate(()=>({to:localStorage.getItem('pixelPigskin.timeouts'),hx:localStorage.getItem('pixelPigskin.hitfx'),a:document.querySelector('#pzs .tow [data-v24=to0]').getAttribute('aria-pressed')}));
  ok(st.to==='{"v":1,"on":0}'&&st.hx==='{"v":1,"on":0}'&&st.a==='true','the OFF buttons save per device and show pressed ('+st.to+' '+st.hx+')');
  await o4.ctx.close();

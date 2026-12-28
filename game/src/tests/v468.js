@@ -31,6 +31,6 @@ const {chromium}=require('playwright'),fs=require('fs');let fails=0,n=0;const ok
   const r=await p.evaluate(async()=>{const pp=window.__pp,W=ms=>new Promise(r=>setTimeout(r,ms));const d=pp.stdDraft('RAIL',undefined,false);pp.stdNew(d,1);pp.hmPlay(pp.S().id);await W(300);
    const bs=[...document.querySelectorAll('#nav button')];const lab=bs.map(b=>{const s=b.querySelector('.s');return{t:s&&s.textContent,shown:!!s&&getComputedStyle(s).display!=='none',cut:!!s&&s.getBoundingClientRect().width>b.getBoundingClientRect().width+1,fs:s?parseFloat(getComputedStyle(s).fontSize):0}});
    const ic=k=>{const b=document.querySelector('#nav [data-shn="'+k+'"]');const sv=b&&b.querySelector('svg,i,canvas,span:not(.s):not(.l)');return sv?sv.outerHTML:''};return{lab,team:ic('team'),gear:ic('set')}});
-  ok(r.lab.length>=5&&r.lab.every(x=>x.shown&&!x.cut&&x.fs>=9),'7: 390x844: every rail tab shows its label, none cut, 9 px or larger '+JSON.stringify(r.lab.map(x=>x.t+':'+x.fs)));
+  ok(r.lab.length>=4&&r.lab.every(x=>x.shown&&!x.cut&&x.fs>=9),'7: 390x844: every rail tab shows its label, none cut, 9 px or larger '+JSON.stringify(r.lab.map(x=>x.t+':'+x.fs)));
   ok(r.team&&r.team!==r.gear,'7: TEAM has its own icon (not the SETTINGS gear)');await c.close()}
  await b.close();console.log(fails?fails+' of '+n+' FAILED':'ALL '+n+' OK');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL v468: '+e.message);process.exit(1)});

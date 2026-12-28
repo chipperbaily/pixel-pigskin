@@ -46,18 +46,18 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  /* the setting */
  {const{ctx,p}=await open({viewport:{width:390,height:844}});await p.waitForTimeout(300);let s=await st(p);ok(!s.turn&&!(await p.evaluate(()=>window.__pp.upOn())),'default: setting OFF, a phone held upright shows the menu with no prompt');
   await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('TN3','NFL'),3);pp.startGame()});await p.waitForTimeout(300);s=await st(p);ok(s.turn,'default: starting a game puts the prompt up');
-  await p.evaluate(()=>window.__pp.upSet(1));await p.waitForTimeout(300);s=await st(p);ok(s.turn,'v4.69 (#153): UPRIGHT PLAY is gone: even with the old key on, a game on an upright phone shows only the prompt');   /* v4.69: the setting ON checks retired (owner: drop upright) */
-  await p.evaluate(()=>window.__pp.upSet(0));await p.waitForTimeout(300);await p.reload();await p.waitForTimeout(400);s=await st(p);ok(!s.turn,'setting back OFF: after a reload the menu has no prompt');
+  await p.evaluate(()=>localStorage.setItem('pixelPigskin.upright','{"v":1,"on":1}'));await p.waitForTimeout(300);s=await st(p);ok(s.turn,'v4.69 (#153): UPRIGHT PLAY is gone: even with the old key on, a game on an upright phone shows only the prompt');   /* v4.69: the setting ON checks retired (owner: drop upright) */
+  await p.evaluate(()=>localStorage.removeItem('pixelPigskin.upright'));await p.waitForTimeout(300);await p.reload();await p.waitForTimeout(400);s=await st(p);ok(!s.turn,'setting back OFF: after a reload the menu has no prompt');
   await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('TN4','NFL'),3);pp.startGame()});await p.waitForTimeout(300);s=await st(p);ok(s.turn,'setting back OFF: the prompt returns when a game starts');
   /* UI */
   await p.evaluate(()=>{window.__pp.HS.set='dev';window.__pp.HS.home=true;window.__pp.openSet()});const ui=await p.evaluate(()=>{const r=document.querySelector('#gset .upw');return r?r.innerText.replace(/\s+/g,' '):null});
   ok(!ui,'v4.69 (#153): SETTINGS > DEVICE has no UPRIGHT PLAY row');
-  await p.evaluate(()=>window.__pp.hmOpen('help'));await p.waitForTimeout(150);
+  await p.evaluate(()=>window.__pp.hmOpen('help'));await p.waitForTimeout(150);await p.click('[data-htp=more]');
   ok(await p.evaluate(()=>/HOLD YOUR PHONE SIDEWAYS\. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER\./i.test(document.getElementById('menu').textContent)),'HOW TO PLAY has the new line (v3.40: under MORE DETAILS)');
   ok(await p.evaluate(()=>document.getElementById('mrot').innerHTML==='')||true,'direction buttons hidden while OFF');await ctx.close()}
  /* fullscreen / lock rules */
  for(const[name,ua,on,expect]of[['iPhone, setting OFF',IOS,0,0],['iPhone, setting ON (v4.69: ignored)',IOS,1,0],['Android, setting OFF',AND,0,1],['Android, setting ON',AND,1,1]]){
-  const{ctx,p}=await open({userAgent:ua,viewport:{width:390,height:844}});await p.evaluate(on=>{window.__pp.upSet(on);window.__fs=0;document.documentElement.requestFullscreen=()=>{window.__fs++;return Promise.resolve()}},on);await p.waitForTimeout(200);
+  const{ctx,p}=await open({userAgent:ua,viewport:{width:390,height:844}});await p.evaluate(on=>{localStorage.setItem('pixelPigskin.upright',JSON.stringify({v:1,on:on?1:0}));window.__fs=0;document.documentElement.requestFullscreen=()=>{window.__fs++;return Promise.resolve()}},on);await p.waitForTimeout(200);
   await p.touchscreen.tap(195,420);await p.waitForTimeout(250);const n=await p.evaluate(()=>window.__fs);ok(n===expect,'fullscreen attempt, '+name+': '+(n?'tried':'not tried')+' (expected '+(expect?'tried':'not tried')+')');await ctx.close()}
  /* events */
  {const{ctx,p}=await open();await toPresnap(p);await p.evaluate(()=>{const pp=window.__pp;pp.snap('pass')});

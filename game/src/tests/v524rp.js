@@ -19,7 +19,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');con
    ok(r.doc==='flags,from,kb,mode,snaps,t,v,z','the gameRecs document has the same eight keys as SEND PLAY DATA (rules unchanged): '+r.doc);
    replay=r.json;
    const s=await p.evaluate(async()=>{const b=document.getElementById('bRpuSend');b.click();for(let i=0;i<40&&/SENDING/.test(b.textContent);i++)await new Promise(r=>setTimeout(r,100));return b.textContent});
-   ok(/SIGN IN|Could not|No connection/.test(s),'signed out, SEND THIS GAME says what to do: '+s);
+   ok(/SIGN IN|Could not|No connection|did not answer/.test(s),'signed out, SEND THIS GAME says what to do: '+s);
    await p.evaluate(()=>{const pp=window.__pp;pp.ttlShow(true);pp.xhQuick()});await toPresnap(p);await p.evaluate(()=>window.__pp.xpOpenNow());await p.waitForTimeout(100);
    await p.evaluate(()=>{const b=document.querySelector('[data-xp="yes"],[data-xp="abandon"]');if(b)b.click()});await p.waitForTimeout(300);
    ok(await p.evaluate(()=>!window.__pp.RPF.on&&!window.__pp.RPU.last),'leaving a game drops its recording')}

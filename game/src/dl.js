@@ -1,6 +1,6 @@
 /* own names hidden (#556): 32 names stay in this file, 3 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let DL,dlLoad,dlHomeBtn;
-{dlLoad=dlLoad$;dlHomeBtn=dlHomeBtn$;
+let DL,dlLoad,dlToday;
+{dlLoad=dlLoad$;dlToday=dlToday$;
 /* v5.24 (#264, RANKED v3 JOB B): THE DAILY CHALLENGE. A short situation, the same for everyone each day (made from the date, Eastern time), 0-3 stars.
    One counted try a day (leaving counts as 0 stars), then PRACTICE (not counted). Never touches the rating. Starts mid-game with the v3.74 situation start
    (st.js SIT_GO / sitApply) against the day's rival team (rkc.js RK_RIVALS). The challenge ends at the first of: my score, the ball going to the other team,
@@ -16,7 +16,6 @@ function dlDay(t){if(t==null&&window.__DLDAY)return window.__DLDAY;const d=new D
  catch(e){const u=new Date(d.getTime()-5*36e5);return u.getUTCFullYear()*10000+(u.getUTCMonth()+1)*100+u.getUTCDate()}}
 const dlYmd=n=>[Math.floor(n/10000),Math.floor(n/100)%100,n%100];
 function dlPrev(n){const[y,m,d]=dlYmd(n),u=new Date(Date.UTC(y,m-1,d)-864e5);return u.getUTCFullYear()*10000+(u.getUTCMonth()+1)*100+u.getUTCDate()}
-function dlDate(n){const[y,m,d]=dlYmd(n),u=new Date(Date.UTC(y,m-1,d));return['SUN','MON','TUE','WED','THU','FRI','SAT'][u.getUTCDay()]+' '+['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][m-1]+' '+d}
 function dlRng(seed){let a=(Math.imul(seed|0,2654435761)^0x5bd1e995)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 /* the challenge for a day: same date, same challenge, on every phone. v5.75 (#447): a day the owner picked by hand (packs/daily/current.json, checked by packs.js dlCheck) is made from its entry; what the entry
    leaves out, and every other day, comes from the date (dlGen) */
@@ -42,26 +41,25 @@ function dlGen(day,force,plain){const R=dlRng(day),pick=a=>a[Math.floor(R()*a.le
 /* the phone's record: today's stars (null = not played), the day streak and the best one, the practice best */
 function dlLoad$(){let o=null;try{o=JSON.parse(lsGet(DL_KEY)||'null')}catch(e){o=null}if(!o||o.v!==1)o={v:1,d:0,s:null,st:0,bs:0,pb:null};return o}
 function dlSave(o){try{lsSet(DL_KEY,JSON.stringify(o))}catch(e){/*fine: storage*/}}
-function dlToday(){const o=dlLoad(),t=dlDay();return{o,t,played:o.d===t&&o.s!=null,stars:o.d===t?o.s:null,pb:o.d===t?o.pb:null,streak:o.d===t||o.d===dlPrev(t)?o.st|0:0,best:o.bs|0}}
+function dlToday$(){const o=dlLoad(),t=dlDay();return{o,t,played:o.d===t&&o.s!=null,stars:o.d===t?o.s:null,pb:o.d===t?o.pb:null,streak:o.d===t||o.d===dlPrev(t)?o.st|0:0,best:o.bs|0}}
 /* the situation line: "Q4 0:35 · 13-17 · OWN 25 · 1 TIMEOUT" */
 function dlSitLine(c){const f=c.sit,tos=f.to.me,tl=c.k==='RZ'||c.k==='GAUNT'?'NO CLOCK':'Q'+f.q+' '+sitClk(f.t);
  return[tl,c.k==='RZ'||c.k==='GAUNT'?'':(f.me<f.op?'DOWN '+(f.op-f.me)+' ('+f.me+'-'+f.op+')':f.me>f.op?'UP '+(f.me-f.op)+' ('+f.me+'-'+f.op+')':'TIED '+f.me+'-'+f.op),f.togo==='G'?'1ST AND GOAL AT THE '+(100-f.at):sitSpot(f.at),c.k==='RZ'?c.plays+' PLAYS':tos+' TIMEOUT'+(tos===1?'':'S')].filter(Boolean).join(' · ')}
 const dlStar=(on,px)=>`<svg class="dlst${on?' on':''}" viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true"><path d="M12 2 L14.9 8.6 L22 9.3 L16.6 14 L18.2 21 L12 17.3 L5.8 21 L7.4 14 L2 9.3 L9.1 8.6 Z"/></svg>`;
 const dlStars=(n,px)=>`<span class="dlss" role="img" aria-label="${n|0} of 3 stars">${[1,2,3].map(i=>dlStar(i<=n,px)).join('')}</span>`;
-/* ---- the screen ---- */
-function dlHtml(msg){const c=dlMake(dlDay()),T=dlToday(),v=rkRival(c.rv*100+150);
- const top=`<div class="rktop"><h1 class="mh">DAILY</h1><span class="rkfill"></span><button class="btn alt rktb" data-dly="rk">RANKED</button><button class="btn alt rktb rkhome" data-dly="home">HOME</button></div>${n3OnOld()}`;
- const m=msg?`<div class="rkmsg" role="status">${hmEsc(msg)}</div>`:'';
- const card=`<section class="rkc dlcard"><div class="rklab">${dlDate(c.day)} · TODAY'S CHALLENGE</div><div class="dlnm">${hmEsc(c.name)}</div><div class="dlsit">${hmEsc(dlSitLine(c))}</div>
-  <div class="dlvs">${rkHelm({sh:v.col.c,st:v.col.d,fm:'#ffffff',lg:v.col.d},44,true,c.riv+' helmet')}<div><b>vs ${hmEsc(c.riv)}</b><small>${lvName(c.lv)} defense · ${rkLv(c.lv)}</small></div></div>
-  ${c.tw?`<div class="dltw">TWIST: ${hmEsc(DL_TW[c.tw])}</div>`:''}</section>`;
- const rules=`<section class="rkc dlrules"><div class="rklab">STARS</div><ol class="dlrl"><li>${dlStars(1,16)}<span>${hmEsc(c.goal)}</span></li><li>${dlStars(2,16)}<span>${hmEsc(c.s2)}</span></li><li>${dlStars(3,16)}<span>${hmEsc(c.s3)}</span></li></ol></section>`;
- const res=T.played?`<div class="dlres">${dlStars(T.stars,30)}<div><b>${T.stars} STAR${T.stars===1?'':'S'} TODAY</b><small>${T.pb!=null?'Practice best: '+T.pb+' · ':''}New challenge at midnight Eastern.</small></div></div>`
-  :`<div class="rksub">One counted try a day. Leaving the game counts as 0 stars. After it, PRACTICE as much as you like.</div>`;
- const go=`<section class="rkc dlgo">${res}<button class="btn rkgo" data-dly="${T.played?'practice':'play'}">${T.played?'PRACTICE':'PLAY TODAY\'S CHALLENGE'}</button>
-  <div class="dlstk"><span>DAY STREAK <b>${T.streak}</b></span><span>BEST <b>${T.best}</b></span></div><div class="rksub">Stars never change your rating.</div></section>`;
- return`<div class="rks dls">${top}${m}<div class="rkg">${card}${rules}${go}</div></div>`}
-function dlOpen(msg){pkLoad('daily',()=>{if(scrOvOn('dl')&&!dlLive())dlOpen(msg)});const e=scrOvMake('dl');e.innerHTML=dlHtml(msg);try{ttlHide()}catch(x){quiet('dl:dlOpen',x)}scrOvShow('dl');const b=e.querySelector('.rkgo');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('dl:dlOpen',x)}}
+/* ---- the screen. v6.01 (#608 29), by Art's approved picture: the rival's player in his colors, a scoreboard, the ball on a strip of field, the three star goals in few words, PLAY ---- */
+const DL_SH={'2MIN':['Take the lead','10 seconds left','And no sack'],RZ:['Touchdown','In 2 plays','On the first play'],FGR:['Take the lead','With a touchdown','And no sack'],CB:['Win','No turnover','And win by 4'],KILL:['Keep the ball','A first down','Two first downs'],GAUNT:['Score','A touchdown','And no sack']};
+const dlLong=n=>{const[y,m,d]=dlYmd(n);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'})};
+function dlHtml(msg){const c=dlMake(dlDay()),T=dlToday(),f=c.sit,v=rkRival(c.rv*100+150),nc=c.k==='RZ'||c.k==='GAUNT',r=MTE.rec({id:1,name:c.riv,col:v.col}),mc=rtGet().c,at=clamp(f.at,1,99);r.num=54;
+ const cell=(l,x,y)=>`<div><small>${l}</small><b class="${y?'y':''}">${x}</b></div>`,sh=DL_SH[c.k].slice();if(c.k==='FGR'&&f.op<=f.me)sh[0]='Break the tie';
+ const strip=`<svg class="dlf" viewBox="0 0 476 30" preserveAspectRatio="none" role="img" aria-label="${hmEsc(f.togo==='G'?'First and goal at the '+(100-f.at):'Ball on '+sitSpot(f.at).toLowerCase())}"><rect width="476" height="30" class="g"/><rect width="29" height="30" fill="${mc}"/><rect x="447" width="29" height="30" fill="${v.col.c}"/>${[...Array(9)].map((_,i)=>`<path d="M${29+(i+1)*41.8} 0V30" class="l"/>`).join('')}<path d="M${29+at*4.18+12} 15H445" class="d"/><ellipse cx="${29+at*4.18}" cy="15" rx="12" ry="8.500" class="b"/><path d="M${29+at*4.18-5} 15h10m-7 -2.500v5m2 -5v5m2 -5v5" class="s"/></svg>`;
+ const line=msg||(T.played?(T.stars?`You got ${T.stars} star${T.stars===1?'':'s'}`:'No stars today')+'. New one at midnight.':'One try counts. Then practice all you like.');
+ return`<div class="sts">${MTE.stand(v.col.c)}<div class="stm">${MTE.man(r,'b',300).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}<b>${hmEsc(c.riv)}<small>${lvName(c.lv)} DEFENSE</small></b></div>
+ <div class="str dlv"><header><h1>DAILY</h1><span>${dlLong(c.day)}${n3Pick()==='new'?' · plays on '+N3.old:''}</span><button type="button" class="kbt y" data-dly="home">HOME</button></header>
+ <div class="dlb"><h2>${hmEsc(c.name)}${c.tw?` <em>${hmEsc(c.tw==='rain'?'RAIN':DL_TW[c.tw])}</em>`:''}</h2><div>${cell('YOU',f.me)}${cell(hmEsc(c.riv.split(' ').pop()),f.op)}${nc?cell('NO CLOCK','--',1):cell(['1ST','2ND','3RD','4TH'][f.q-1]+' QUARTER',sitClk(f.t),1)}${c.k==='RZ'?cell('PLAYS',c.plays):cell('TIMEOUTS',f.to.me)}</div></div>
+ ${strip}<ol class="dls3">${sh.map((x,i)=>`<li class="${T.stars>i?'on':''}">${dlStars(i+1,17)}<span>${x}</span></li>`).join('')}</ol>
+ <button type="button" class="stgo" data-dly="${T.played?'practice':'play'}">${T.played?'PRACTICE':'PLAY'}</button><p class="dln" role="status"><span>${hmEsc(line)}</span>${T.streak>1?`<b>${T.streak} DAYS IN A ROW</b>`:''}</p></div></div>`}
+function dlOpen(msg){pkLoad('daily',()=>{if(scrOvOn('dl')&&!dlLive())dlOpen(msg)});const e=scrOvMake('dl');e.innerHTML=dlHtml(msg);try{ttlHide()}catch(x){quiet('dl:dlOpen',x)}scrOvShow('dl');const b=e.querySelector('.stgo');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('dl:dlOpen',x)}}
 pkReg('daily',dlUse);
 /* ---- start: like a ranked game, a sandboxed exhibition that starts mid-game ---- */
 function dlGo(practice){if(G&&G.daily&&!G.daily.done)return;const c=dlMake(dlDay()),T=dlToday();if(!practice&&T.played)practice=true;
@@ -98,7 +96,7 @@ dlStat(D,n,why);
  const msg=(D.pr?'PRACTICE: ':'')+(n?n+' STAR'+(n===1?'':'S'):'NO STARS')+(why==='lost'?' · THE BALL WENT OVER':why==='plays'?' · OUT OF PLAYS':'');
  showBanner(n?'CHALLENGE DONE':'CHALLENGE OVER',msg,1.6,()=>dlLand(n,D.pr),n?'#ffd400':null)}
 function dlLand(n,pr){try{gameReset()}catch(e){quiet('dl:dlLand',e)}try{lsDel(GSK+DL_ID)}catch(e){/*fine: storage*/}if(S&&S.sbx){S=XH.prev;XH.prev=null}XH.cache={};show('menu');
- dlOpen(pr?'Practice: '+n+' star'+(n===1?'':'s')+'. Practice never counts.':n?'You got '+n+' star'+(n===1?'':'s')+' today.':'No stars today. Try PRACTICE, and come back tomorrow.')}
+ dlOpen(pr?'Practice: '+n+' star'+(n===1?'':'s')+'. It never counts.':'')}
 {const a0=afterScore;afterScore=function(){if(dlLive()&&!G.daily.c.full){dlEnd('score');return}return a0.apply(this,arguments)}}
 {const o0=oppPossession;oppPossession=function(){if(dlLive()&&!G.daily.c.full){dlEnd('lost');return}return o0.apply(this,arguments)}}
 {const t0=timeUp;timeUp=function(){if(dlLive()&&!G.daily.c.full){dlEnd('time');return}return t0.apply(this,arguments)}}
@@ -111,9 +109,7 @@ function dlLand(n,pr){try{gameReset()}catch(e){quiet('dl:dlLand',e)}try{lsDel(GS
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-dlx],[data-dly]');if(!b)return;
  if(b.dataset.dlx==='quit'){const pr=G&&G.daily&&G.daily.pr;if(G&&G.daily&&!G.daily.done){G.daily.done=1;dlStat(G.daily,0,'quit')}xpClose();dlLand(0,pr);return}
  const a=b.dataset.dly;if(a==='play')pkFirst('daily',()=>dlGo(false));else if(a==='practice')dlGo(true);else if(a==='home'){scrOvHide('dl');try{renderHome();show('menu');ttlShow(true)}catch(x){quiet('dl:on click',x)}}
- else if(a==='rk'){scrOvHide('dl');rkOpen()}else if(a==='open'){dlOpen()}}catch(x){quiet('dl:on click',x)}});
-/* ---- HOME: a DAILY button beside RANKED and FRIENDS, with a dot until today's is played ---- */
-function dlHomeBtn$(){const T=dlToday();return`<button type="button" class="btn alt hsdl" data-dly="open" aria-label="Daily challenge${T.played?'':', not played today'}">DAILY${T.played?dlStars(T.stars,12):'<i class="fddot" aria-hidden="true"></i>'}</button>`}
+ else if(a==='open'){dlOpen()}}catch(x){quiet('dl:on click',x)}});
 /* ---- the cloud: dy on the profile {d: the day, s: stars, st: day streak, bs: best} ---- */
 /* v5.75 (#447): my phone played the day from the date while a hand-picked one was on (it had no connection), or the other way round: friends had a different challenge, so today's stars are not sent; the streak is */
 function dlCloudOf(){const o=dlLoad();if(!o.d)return null;const odd=o.d===dlDay()&&o.s!=null&&o.hp!=null&&!!o.hp!==!!dlHand(o.d);return{d:odd?dlPrev(o.d):o.d,s:odd||o.s==null?0:Math.max(0,Math.min(3,o.s|0)),st:Math.max(0,Math.min(100000,o.st|0)),bs:Math.max(0,Math.min(100000,o.bs|0))}}
@@ -130,5 +126,5 @@ function fdTodayHtml(ls){const t=dlDay(),fr=(ls||[]).filter(f=>!f.mine);if(!fr.l
 {const n0=fdNews;fdNews=function(ls,now){const out=n0.apply(this,arguments);try{const t=now?dlDay(now):dlDay();now=now||Date.now();for(const f of ls||[]){if(f.mine||!f.dy)continue;const q=f.dy;
   if((q.d|0)===t&&(q.s|0)===3)out.push({t:(f.t||now)-2,k:rkKey(f.g?f.r:null),h:`<b>${hmEsc(f.nick||'')}</b> got 3 stars on today's challenge`})}}catch(e){quiet('dl:fdNews',e)}return out.sort((a,b)=>b.t-a.t).slice(0,5)}}
 {const h0=fdHtml;fdHtml=function(){let s=h0.apply(this,arguments);try{if(FD.st==='ok'&&FD.list&&FD.list.length>1){const th=fdTodayHtml(FD.list);if(th)s=s.replace(/(<\/ol>)/,'$1'+th)}}catch(e){quiet('dl:fdHtml',e)}return s}}
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DL,DL_PK,dlUse,dlGen,dlCheck,dlSitLine,dlDay,dlPrev,dlMake,dlLoad,dlSave,dlToday,dlOpen,dlHtml,dlGo,dlEnd,dlStarsOf,dlCloudOf,fdTodayHtml,dlHomeBtn})}catch(e){quiet('dl:start',e)}})}catch(e){quiet('dl:start',e)}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DL,DL_PK,dlUse,dlGen,dlCheck,dlSitLine,dlDay,dlPrev,dlMake,dlLoad,dlSave,dlToday,dlOpen,dlHtml,dlGo,dlEnd,dlStarsOf,dlCloudOf,fdTodayHtml})}catch(e){quiet('dl:start',e)}})}catch(e){quiet('dl:start',e)}
 }

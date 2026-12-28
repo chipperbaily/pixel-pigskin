@@ -29,6 +29,22 @@ const RC_WD={L:'LEFT',M:'MIDDLE',R:'RIGHT'};
 function rcNearDef(pt){let b=null,bd=99;for(const d of G.defs){const q=Math.hypot(d.x-pt.x,d.y-pt.y);if(q<bd){bd=q;b=d}}return b}
 /* v5.41 (#331): the recap in two halves. rcFacts (CLASSIC, in classicResult) reads the live play into plain facts; rcFrom (in applyPlay) builds G.recap from them
    and the game fields: the same object, keys in the same order. null = no recap, {err:1} = a fault (no recap). */
+/* v5.96 (#603, Gameplay) WHY IT HAPPENED IN PIXEL: G.rcw = {why:[codes, the strongest first], after:{missed}, thr:{open, moving} or null, sack:{pos, blitz, t} or null}, or null. The codes are the pack's own (PPNEW.explain),
+   so xpl.js needs no new word. Only what PIXEL's play really measured: the nearest defender to the receiver at the throw and at the catch, the QB moving at the throw, who got to him, missed tackles, where the first
+   defender reached the runner. Empty = nothing clearly explains it. Never saved, never sent online (ol.js sends its own list of keys). Draws no number. */
+const RCW={step:2,open:3.5,long:3.4,lost:6,lostX:8};
+function rcWhy(kind,x,p,pass){try{
+ const why=[],l=G.los,m=p.mst|0,o={why,after:{missed:m},thr:null,sack:null},g=x-l,bl=d=>!!d&&!G.dl.includes(d),pos=RC_GRP;
+ if(kind==='sack'){const d=p.sk;if(!d){if(p.t>=RCW.long)why.push('HELD_IT_TOO_LONG');return o}const r=(p.rs||[]).find(q=>q.d===d);o.sack={pos:pos(d),blitz:bl(d),t:Math.round(p.t*10)/10};
+  why.push(r&&r.edge?bl(d)?'FREE_BLITZER':'NOBODY_BLOCKED_HIM':p.t>=RCW.long?'HELD_IT_TOO_LONG':bl(d)?'BLITZ_GOT_HIM':'BLOCK_BEATEN');return o}
+ if(pass&&p.tt!=null){const rm=p.wr;o.thr={open:rm==null?null:rm>=RCW.open?'open':rm>=RCW.step?'step':'covered',moving:!!p.wm};
+  if(kind==='incomplete'||kind==='int'||kind==='pick6'){if(p.away)return o;const by=kind==='incomplete'?p.why==='BROKEN UP'?p.wby:null:p.ret?p.ret.car:p.land&&rcNearDef(p.land);
+   if(by&&pos(by)==='S'&&p.land&&p.land.x-l>=12)why.push('SAFETY_HELP');if(p.why==='DROPPED')why.push('DROPPED');if(rm!=null&&rm<RCW.step)why.push('INTO_COVERAGE');if(p.wm)why.push('ON_THE_RUN')}
+  else if(p.ct){if(rm!=null&&rm>=RCW.lost&&p.wc>=RCW.lost&&p.ct.x-l>=RCW.lostX)why.push('LOST_YOUR_MAN');if(m>=2)why.push('BROKE_TACKLES')}
+  return o}
+ if(m>=2&&g>=5)why.push('BROKE_TACKLES');if(!pass&&g>=10&&(p.fcx===undefined||p.fcx-l>=5))why.push('BIG_HOLE');
+ if(!pass&&(kind==='tackle'||kind==='fumble')&&g<0&&bl(p.tk)&&G.rush.includes(p.tk))why.push('BLITZ_GOT_HIM');
+ return o}catch(e){quiet('p3:rcWhy',e);return null}}
 function rcFacts(kind,x){
  try{
   const p=G.play;if(!p||!G.def)return null;
@@ -49,11 +65,12 @@ function rcFacts(kind,x){
   }else{
    if(rn)f.dir=RC_WD[rcSide(rn.y)];
    if(kind==='tackle'||kind==='oob'||kind==='fumble')f.by=RC_GRP(p.tk)}
+  f.w=rcWhy(kind,x,p,pass);
   if(p.opt&&p.opt.done)f.opt=(p.opt.keep?'K':'G')+(p.opt.crash?'C':'H');   /* v3.81 READ OPTION: the read (v5.36: not sent online: ol.js keeps only the room's recap keys, OL_RCK) */
   return f
  }catch(e){return{err:1}}}
 function rcFrom(kind,x,f){
- G.recap=null;RC_SHOW=false;
+ G.recap=null;G.rcw=null;RC_SHOW=false;
  try{
   if(!f||f.err||!G.def)return;
   const l=G.los,pass=!!f.pass,o={};
@@ -79,7 +96,7 @@ function rcFrom(kind,x,f){
    if(f.dir)o.dir=f.dir;
    if((kind==='tackle'||kind==='oob'||kind==='fumble')&&f.by)o.by=f.by}
   if(f.opt)o.opt=f.opt;
-  G.recap=o;RC_SHOW=true
+  G.rcw=f.w||null;G.recap=o;RC_SHOW=true
  }catch(e){G.recap=null;RC_SHOW=false}}
 function rcKick(k,l){
  try{G.recap={kind:k.type==='punt'?'punt':k.type,dist:Math.round(k.type==='punt'?k.land-l:k.dist)};if(k.type!=='punt')G.recap.ok=k.ok?1:0;RC_SHOW=true}catch(e){G.recap=null;RC_SHOW=false}}
@@ -94,19 +111,19 @@ function rcLines(c){
  else{
   if(has(c.def))L.push('PLAY: '+(c.dir||c.kind==='run'?'RUN':c.play||'PASS')+' VS '+c.def+(c.look?' (SHOWED '+c.look+')':''));
   const gn=has(c.gain)?(c.gain>0?yd(c.gain):c.gain===0?'NO GAIN':'LOSS OF '+(-c.gain)):'';
-  if(c.kind==='run'||c.kind==='fumble'&&!c.tgt){const dr=c.dir==='MIDDLE'?'UP THE MIDDLE':c.dir?'TO THE '+c.dir:'';L.push([dr,gn,c.by?(c.kind==='fumble'?'FORCED BY ':'TACKLED BY ')+c.by:c.kind==='td'?'TOUCHDOWN':'',c.kind==='fumble'?'FUMBLED':''].filter(Boolean).join(' · '))}
+  if(c.kind==='run'||c.kind==='fumble'&&!c.tgt){const dr=c.dir==='MIDDLE'?'UP THE MIDDLE':c.dir?'TO THE '+c.dir:'';L.push([dr,gn,c.rsn&&c.kind==='run'?c.rsn:c.by?(c.kind==='fumble'?'FORCED BY ':'TACKLED BY ')+c.by:c.kind==='td'?'TOUCHDOWN':'',c.kind==='fumble'?'FUMBLED':''].filter(Boolean).join(' · '))}
   else if(c.kind==='td'&&!c.tgt){L.push([c.dir==='MIDDLE'?'UP THE MIDDLE':c.dir?'TO THE '+c.dir:'',gn,'TOUCHDOWN'].filter(Boolean).join(' · '))}
   if(!c.tgt&&(c.kind==='run'||c.kind==='td'||c.kind==='fumble')){const s=slRecap(c.why,c.dview||(G&&G.dfo)?'def':'off');if(s){if(L.length>=3)L[2]=s;else L.push(s)}}
    /* v3.79: the slant's result; always shown (it is the play's result, not a tip). With 3 lines already, it takes the third */
-  else if(c.kind==='sack'){L.push(['SACK'+(c.by?' BY '+byWho(c.by):''),has(c.ttt)?c.ttt.toFixed(1)+' SEC TO THROW':'',has(c.gain)?(c.gain<0?'LOSS OF '+(-c.gain):'NO LOSS'):''].filter(Boolean).join(' · '))}
-  else if(c.kind==='int'||c.kind==='pick6'){L.push([c.by?'PICKED OFF BY '+byWho(c.by):'PICKED OFF',c.tgt?'TARGET '+c.tgt+(sd?' ('+sd+')':''):'',c.route].filter(Boolean).join(' · '))}   /* v4.40 (#98 6, 7): the banner already says the return; the defender's job in words */
+  else if(c.kind==='sack'){L.push(['SACK'+(c.by?' BY '+byWho(c.by):''),c.rsn||(has(c.ttt)?c.ttt.toFixed(1)+' SEC TO THROW':''),has(c.gain)?(c.gain<0?'LOSS OF '+(-c.gain):'NO LOSS'):''].filter(Boolean).join(' · '))}
+  else if(c.kind==='int'||c.kind==='pick6'){L.push([c.by?'PICKED OFF BY '+byWho(c.by):'PICKED OFF',c.tgt?'TARGET '+c.tgt+(sd?' ('+sd+')':''):'',c.rsn||c.route].filter(Boolean).join(' · '))}   /* v4.40 (#98 6, 7): the banner already says the return; the defender's job in words */
   else if(c.kind==='incomplete'){
    L.push([tg,c.route,c.why==='BROKEN UP'?'BROKEN UP'+(c.by?' BY '+byWho(c.by):''):c.why].filter(Boolean).join(' · '));
-   if(has(c.ttt))L.push(c.ttt.toFixed(1)+' SEC TO THROW')}
+   if(c.rsn)L.push(c.rsn);else if(has(c.ttt))L.push(c.ttt.toFixed(1)+' SEC TO THROW')}   /* v5.93 (#603): one reason (xpl.js) in the seconds' place */
   else{ /* complete, td pass, fumble after a catch */
    L.push([tg,c.route].filter(Boolean).join(' · '));
    if(has(c.air)&&has(c.yac)){const a=c.air<0?(-c.air)+' BEHIND THE LINE':c.air+' IN THE AIR',y=c.yac<0?', '+(-c.yac)+' LOST AFTER CATCH':' + '+c.yac+' AFTER CATCH';
-    L.push((c.kind==='td'?yd(c.gain)+': ':'')+a+y+(c.by?(c.kind==='fumble'?' · FORCED BY ':' · TACKLED BY ')+c.by:'')+(c.kind==='fumble'?' · FUMBLED':''))}
+    L.push((c.kind==='td'?yd(c.gain)+': ':'')+a+y+(c.rsn&&c.kind!=='fumble'?' · '+c.rsn:c.by?(c.kind==='fumble'?' · FORCED BY ':' · TACKLED BY ')+c.by:'')+(c.kind==='fumble'?' · FUMBLED':''))}
    else if(has(c.gain)){L.push(gn+(c.by?(c.kind==='fumble'?' · FORCED BY ':' · TACKLED BY ')+c.by:'')+(c.kind==='td'?' · TOUCHDOWN':'')+(c.kind==='fumble'?' · FUMBLED':''))}}}
  if(c.opt&&OPT_RC[c.opt]){if(L.length>=3)L[1]=OPT_RC[c.opt];else L.push(OPT_RC[c.opt])}   /* v3.81 READ OPTION: the read, always shown (at most 3 lines) */
  return L.filter(s=>s&&!/UNDEFINED|NAN|NULL/i.test(s)).slice(0,3)}
@@ -326,7 +343,7 @@ function upSpent(){
  if(o){t+=one(o.qb.arm)+one(o.qb.acc);for(let i=0;i<3;i++)t+=one(o.wr[i].spd)+one(o.wr[i].cat)}
  return t}
 /* v2.24: teamPower() = the ONE number the opponent's difficulty shift reads (credits-equivalent). Simple leagues (NFL, college, anything that is not Standard): exactly upSpent(), the same code as before (the AI teams sit at rating 4 = 0 credits, so "above the league" and "credits spent" are the same). Standard league: my team above the AVERAGE of the other 7 teams, in credits, never below 0 (std.js stdPower). Worked out fresh at every drive; nothing is saved. */
-function teamPower(){return S&&S.std?stdPower():upSpent()}
+function teamPower(){if(S&&S.std&&!S.ro)ensureRo();return S&&S.std?stdPower():upSpent()}   /* v6.01: a team without its own players (MY TEAM, another team, RANKED, DAILY) in a copy of a Standard league: the single ratings come first, or their drive stopped */
 /* v2.25: the opponent's shift in levels = the ONE place teamPower() is turned into levels. Zero or above: as in v2.24 (UPSHIFT x teamPower / 100, at most UPCAP). Below zero (only with RELIEF ON in a Standard league, otherwise teamPower is never negative): RELIEF_SLOPE x teamPower / 100, at least RELIEF_CAP. */
 function upShift(){const t=teamPower();return t>=0?Math.min(UPCAP,UPSHIFT*t/100):Math.max(RELIEF_CAP,RELIEF_SLOPE*t/100)}
 /* v1.59: the punt starts from where their drive stalled, so a short field for them means a long way back for you and the reverse (v3.27: a function, the field goal out of range punts too) */
@@ -677,22 +694,6 @@ function endGame(){
 /* ---------- halftime and box score (v1.45) ---------- */
 function secondHalf(){if(G.first==='me')showBanner('2ND HALF KICKOFF',G.opp.name+' RECEIVE THE BALL',2,()=>oppPossession(25),G.oc.c);else showBanner('2ND HALF KICKOFF','YOU RECEIVE THE BALL',1.6,()=>startMyDrive(25),'#ffd400')}
 const halfDue=()=>G&&!G.ot&&!G.half&&G.clock>0&&G.clock<=G.qLen*2;
-function boxHTML(fin){
- const st=G.st,o=G.ost,nq=fin?(G.ot?5:4):2,qh=['Q1','Q2','Q3','Q4','OT'].slice(0,nq);
- const pls=Object.entries(G.pl),att=pls.reduce((a,[,v])=>a+v.att,0);
- const ab=abPair(S.name,G.opp.name);   /* v5.90 (#569 4): the scoreboard's short names (two teams of one city read ORC and ORC) */
- const line=(n,a)=>`<tr><td>${n}</td>${a.slice(0,nq).map(v=>`<td>${v||0}</td>`).join('')}`;
- const score=`<div class="dv dvs" style="width:100%;max-width:34em"><table><tr><td></td>${qh.map(q=>`<td>${q}</td>`).join('')}<td>T</td></tr>
-  <tr class="me">${line(hmEsc(ab[0]),G.qs.me).slice(4)}<td><b>${G.me}</b></td></tr><tr>${line(hmEsc(ab[1]),G.qs.op).slice(4)}<td><b>${G.op}</b></td></tr></table></div>`;
- const ts=[['TOTAL YARDS',st.pyd+st.ryd,o.yd],['FIRST DOWNS',st.fdn,'-'],['PASSING',st.comp+'/'+st.att+' · '+st.pyd,'-'],['RUSHING',att+' · '+st.ryd,'-'],['TOUCHDOWNS',st.ptd+st.rtd,o.td],
-  ['FIELD GOALS',st.fg[0]+'/'+st.fg[1],o.fg],['EXTRA PTS',st.xp[0]+'/'+st.xp[1],'-'],['2-PT TRIES',st.tp[0]+'/'+st.tp[1],'-'],['TURNOVERS',st.to,o.to],['SACKS TAKEN',st.sacks,'-'],['DRIVES / PLAYS','-',o.dr+' / '+o.pl]];
- const team=`<div class="dv"><h4>TEAM STATS</h4><table><tr><td></td><td>${hmEsc(ab[0])}</td><td>${hmEsc(ab[1])}</td></tr>${ts.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>`;
- const R=pls.filter(([,v])=>v.att>0).sort((a,b)=>b[1].ruy-a[1].ruy),C=pls.filter(([,v])=>v.rec>0).sort((a,b)=>b[1].recy-a[1].recy);
- const tb=(h,rows)=>`<h4 style="margin-top:.6em">${h}</h4><table>${rows||'<tr><td>-</td></tr>'}</table>`;
- const play=`<div class="dv">${tb('PASSING',[[S.names.qb||'QB',st.hb&&typeof penQbLine==='function'?penQbLine():{comp:st.comp,att:st.att,yd:st.pyd,td:st.ptd,ints:st.ints}]].concat(st.hb&&st.hb.att?[[plShow(st.hb.key),st.hb]]:[]).map(([n,q])=>`<tr><td>${hmEsc(n)}</td><td>${q.comp}/${q.att}</td><td>${q.yd} YDS</td><td>${q.td} TD</td><td>${q.ints} INT</td></tr>`).join(''))}
-  ${tb('RUSHING',R.map(([n,v])=>`<tr><td>${hmEsc(plShow(n))}</td><td>${v.att} CAR</td><td>${v.ruy} YDS</td><td>${v.rtd?v.rtd+' TD':''}</td></tr>`).join(''))}
-  ${tb('RECEIVING',C.map(([n,v])=>`<tr><td>${hmEsc(plShow(n))}</td><td>${v.rec} REC</td><td>${v.recy} YDS</td><td>${v.td?v.td+' TD':''}</td></tr>`).join(''))}</div>`;
- return`<h1 class="mh">${fin?'FINAL BOX SCORE':'HALFTIME'}</h1><div class="sm">${sc(`${hmEsc(tn(S.name))} ${G.me} - ${G.op} ${hmEsc(tn(G.opp.name))}`)}</div>${score}<div class="dvg">${team}${play}</div><div class="sm">${sc(`${G.online?'ONLY YOUR OWN OFFENSE IS TRACKED IN THIS BOX SCORE.':"THE OPPONENT'S DRIVES ARE SIMULATED, SO ONLY ITS SCORING, YARDS AND TURNOVERS ARE TRACKED."}`)}</div>`}
 function showHalf(cont){
  G.half=true;if(G.to){G.to.me=3;G.to.op=3} /* v2.40: back to 3 each at halftime */
  for(const s of['me','op']){G.qs[s][1]+=G.qs[s][2];G.qs[s][2]=0}

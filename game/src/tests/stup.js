@@ -24,7 +24,7 @@ const OWN_RE=/^[A-HJKMNP-Z2-9]{4}(?:-[A-HJKMNP-Z2-9]{4}){3}$/;
 const CLOUDKEY=/"(cloud|cg|recovery|code|owner|uid)[A-Za-z]*"\s*:|pixelPigskin\.cloud/i; /* a cloud FIELD (league names such as CLOUDY are fine) */
 const WARN='THIS CODE OPENS YOUR LEAGUE ON ANY DEVICE. ANYONE WITH IT CAN OPEN IT. THE GAME OWNER CAN LOOK IT UP. NO EMAIL NEEDED.';
 const GATE='CLOUD SAVE ONLY WORKS ON THE INSTALLED OR GITHUB VERSION';
-const NONET='NO CONNECTION. TRY AGAIN LATER';
+const NONET='THE CLOUD DID NOT ANSWER. TRY AGAIN IN A MINUTE';
 const T0=1900000000000; /* fixed fake clock (ms) */
 const MAXLEN=130000;
 

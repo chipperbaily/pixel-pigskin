@@ -1,4 +1,4 @@
-/* v5.87 (#535 1): STADIUM's play sounds: seven snaps by touch; the game's own sound calls follow the pack's events. Usage: node v587.js [root] */
+/* v5.87 (#535 1): GRIDIRON's play sounds: seven snaps by touch; the game's own sound calls follow the pack's events. Usage: node v587.js [root] */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..'));let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 const TY={'.html':'text/html','.js':'text/javascript','.json':'application/json'};
@@ -15,11 +15,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const swipe=async()=>{const w=await ev(()=>{const g=__pp.G(),c=[...document.querySelectorAll('canvas')].find(c=>c.offsetWidth>400),r=c.getBoundingClientRect(),k=r.width/c.width,X=x=>r.left+__pp.sx(x)*k;return{x:X(g.qb.x),y:206+(g.qb.y-20)*(__pp.sy(21)-__pp.sy(20))*k,b:X(g.qb.x-4)<X(g.qb.x)?-1:1}});await drag(w.x,w.y-4,w.b*80,8)};
  await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await sleep(700);
 
- /* a STADIUM game, BEHIND */
+ /* a GRIDIRON game, BEHIND */
  await ev(()=>{__pp.openHome();__pp.setSet('engine','new')});await go('[data-tt="qp"]');await go('[data-xh="go"]');
  const S=()=>ev(()=>{const g=__pp.G();return g&&{m:g.mode,p:g.poss,bn:!!g.bn,d:g.down,r:g.eng!=="new"||__pp.N3.ready,cam:__pp.N3.cam,L:(g.cnL||[]).length,look:__pp.N3.look,ps:document.getElementById('app').className}});
  const pre=async()=>{for(let i=0;i<500;i++){const g=await S();if(g&&g.m==='presnap'&&g.p==='me'&&g.r&&!g.bn)return true;await ev(()=>{const g=__pp.G();if(!g)return;try{if(g.mode==='kickoff')__pp.kickDeep();else if(g.mode==='pbp'){__pp.pbpSkip();__pp.pbpGo()}else if(g.mode==='dcall')__pp.dcAutoPick();else if(g.mode==='patchoice')__pp.startKickAim('xp');else if(g.mode==='kickaim')__pp.kickFire(0,140);else if(g.mode==='toask')__pp.toAnswer(false,0)}catch(e){}if(g.bn)g.bn.left=0;const h=document.getElementById('bHalf');if(g.mode==='half'&&h)h.click()});await sleep(120)}return false};
- ok(await pre(),'a STADIUM game, my ball '+JSON.stringify(await S()));await shot('stad');await ev(()=>__pp.n3Cam&&__pp.n3Cam('behind'));await sleep(1500);
+ ok(await pre(),'a GRIDIRON game, my ball '+JSON.stringify(await S()));await shot('stad');await ev(()=>__pp.n3Cam&&__pp.n3Cam('behind'));await sleep(1500);
  
  const log={};for(let k=0;k<7;k++){await pre();const n0=await ev(()=>{__pp.N3S.log.length=0;return __pp.N3S.snd});await ev(()=>{window.__ks=window.__ks||{};const N=__pp.N3;clearInterval(window.__kt);window.__kt=setInterval(()=>{for(const e of N.evs||[])window.__ks[e.type||e.t]=JSON.stringify(e).slice(0,90)},50)});
   await go('#n3snap');if(k%3!==2){await sleep(1300);await go('#n3pad .n3p'+['X','A','B'][k%3])}for(let i=0;i<120&&(await S()).m==='live';i++)await sleep(120);const l=await ev(()=>__pp.N3S.log.slice());log[k]=l.join(' ');}

@@ -14,7 +14,7 @@ ok(PPV.sw('50').test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'sw.js pp
   await p.evaluate(()=>{const pp=window.__pp;pp.stdNew(pp.stdDraft('Alpha',{teams:8,conferences:2,divisions:2,games:8,playoff:4}),0);pp.saveNow()});
   await p.reload();await p.waitForTimeout(800);
   await p.evaluate(()=>window.__pp.hmPlay(window.__pp.rdIdx()[0].id));await p.waitForTimeout(500);
-  await p.click('[data-shn=look]');await p.waitForTimeout(600);
+  await p.evaluate(()=>window.__pp.openLook());await p.waitForTimeout(300);await p.evaluate(()=>{document.querySelector('#rt [data-mt="p:teams"]').click();document.querySelector('#rt [data-mt="others"]').click()});/* v5.94: LOOK is MY TEAM; this page is for the other teams */await p.waitForTimeout(600);
   const T=w+'x'+h+': ';
   const c0=await p.evaluate(()=>window.__cb);await p.waitForTimeout(1500);const c1=await p.evaluate(()=>window.__cb);
   ok(c1-c0<=2,T+'LOOK left alone for 1.5 s: '+(c1-c0)+' ResizeObserver callbacks (was about 90)');

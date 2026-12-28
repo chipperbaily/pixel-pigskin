@@ -13,7 +13,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   /* v2.53: the HELP tab and its settings rows are gone from HOME; every old row is checked once in v253.js (SETTINGS tabs). */
   ok(true,name+': (v2.53: HELP tab text checks moved to v253.js)');
   // v2.49: the five cards (PASS, RUN, KICK, 4TH DOWN, DEFENSE) open the HELP page; the in-game panel is opened with helpOpen
-  await p.evaluate(()=>window.__pp.hmOpen('help'));await p.waitForTimeout(150);
+  await p.evaluate(()=>window.__pp.hmOpen('help'));await p.waitForTimeout(150);await p.click('[data-htp=more]');
   ok(await p.evaluate(()=>JSON.stringify([...document.querySelectorAll('#mbody .hpc h4')].map(h=>h.textContent)))===JSON.stringify(['PASS','RUN','KICK','4TH DOWN','DEFENSE','TAP THE GAP','CHECK','MOTION','CALL YOUR DEFENSE',...(name==='desktop'?['KEYBOARD','MOUSE']:['SNAP','THROW','MOVE AND RUN','CHOICES']),'CONTROLLER',...(name==='desktop'?[]:['FUN MOVES']),'KICKS']),name+': HOW TO PLAY shows the nine cards and NEW\'s own (v5.68, #413)');
   const gs0=await p.evaluate(()=>JSON.stringify([window.__pp.G()&&window.__pp.G().mode,window.__pp.rdIdx().length,Object.keys(localStorage).filter(k=>!/\.(sea|ranked)$/.test(k)).sort()]));
   await p.evaluate(()=>window.__pp.helpOpen(true));await p.waitForTimeout(100);
@@ -41,5 +41,5 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  const MPWA_LINE='<div class="row" id="mpwa"></div>',PWA_REFS='mpwa';
  ok(h.includes(MPWA_LINE),'#mpwa slot line unchanged');
  const rm=s=>(s.match(/mpwa|pwa[A-Za-z]*/g)||[]).join(',');ok(rm(h.replace(/base64,[A-Za-z0-9+\/=]+/g,''))===PWA_REFS,'every pwa/mpwa reference in head.html unchanged');
- const hm=fs.readFileSync('/home/claude/pp/hm.js','utf8');ok(/pwaUI\(\);cgFoot\(\);shDraw\(\);foPaintAll\(\$\('mbody'\)\);if\(HOME\.tab==='new'\)tbFit\(\)\}/.test(hm),"renderHome still ends with pwaUI();cgFoot();shDraw()");
+ const hm=fs.readFileSync('/home/claude/pp/hm.js','utf8');ok(/pwaUI\(\);cgFoot\(\);shDraw\(\);foPaintAll\(\$\('mbody'\)\);?\}/.test(hm),"renderHome still ends with pwaUI();cgFoot();shDraw()");
  await b.close();console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)})();

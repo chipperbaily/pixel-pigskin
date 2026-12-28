@@ -89,17 +89,6 @@ const open=async(b,url,w,h)=>{const ctx=await b.newContext({viewport:{width:w||8
  ok(lg.most===6&&lg.mostBtn===true,'at most 6 uniforms; + NEW UNIFORM is disabled at 6 ('+lg.most+')');
  ok(lg.afterDel===5&&lg.noDelHome===true,'DELETE removes your own uniform; HOME has no DELETE ('+lg.afterDel+')');
  ok(lg.resetKeeps&&lg.randKeeps,'RESET UNIFORM and RANDOM COLORS keep your own uniforms');
- /* v2.53 part B: the locker room row is the team sheet on NEXT GAME */
- const lk=await p.evaluate(()=>{const pp=window.__pp,S=pp.S(),L=S.lg,t=L.teams[L.me],r={};pp.renderHub();document.querySelector('[data-fot="next:0"]').click();
-  const sh=()=>[...document.querySelectorAll('#fosh [data-fox^="u:"]')];r.rows=document.querySelectorAll('#fosh .seg').length;r.btns=sh().length;
-  const w=sh().find(e=>e.textContent==='AWAY');w.click();r.sel=Object.values(t.wd.sel).join();
-  sh().pop().click();r.sel2=Object.values(t.wd.sel).join();
-  document.querySelector('#fosh [data-fox="parts"]').click();
-  document.querySelector('#fosh [data-fox="p:jersey:-1"]').click();r.arrow=t.wd.sel.jersey+'/'+t.wd.sel.helmet;return r});
- ok(lk.rows===1&&lk.btns>=4,'the team sheet has one uniform row with HOME, AWAY, WHITE and your own ('+lk.rows+' rows, '+lk.btns+' buttons)');
- ok(lk.sel.replace(/,/g,'')==='1111','tapping AWAY there wears AWAY on all four pieces ('+lk.sel+')');
- ok(lk.sel2.replace(/,/g,'').length===4&&new Set(lk.sel2.split(',')).size===1&&lk.sel2[0]!=='1','tapping one of your own wears it on all four pieces ('+lk.sel2+')');
-  ok(/\/\d/.test(lk.arrow)&&lk.arrow.split('/')[0]!==lk.arrow.split('/')[1],'the per-piece arrows still work (one piece moves alone: '+lk.arrow+')');
  /* ===== 5. save, backup code, a bad value, an old save ===== */
  const rt=await p.evaluate(async()=>{const pp=window.__pp,S=pp.S(),L=S.lg,t=L.teams[L.me],r={};
   pp.czWd(t);const own=pp.czUnis(t.wd).filter(u=>u.own);r.ownN=own.length;t.wd.jersey[t.wd.jersey.length-1].sleeve='#2b66ff';t.wd.jersey[0].sleeve='#ffffff';

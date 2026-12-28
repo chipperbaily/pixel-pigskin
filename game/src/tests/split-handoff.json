@@ -1,8 +1,8 @@
 {
- "note": "Build, Dec 27: penew.js, only the words of three banners (oppBall, myBall; Gameplay's OK on #601)",
- "at": "2026-12-27T22:01:42.042Z",
+ "note": "quiz-motion, #620 and #626",
+ "at": "2026-12-28T07:00:38.491Z",
  "files": {
-  "penew.js": "2b4a07e95be7a5f0ac1837546ae2bcb2c061547238428fd90630d115154e8857",
-  "pe.js": "d94ae5f4ac4564230908ea6dc71a8477ed978a3d99fbca03a602ddbf9d94ec5d"
+  "penew.js": "123aa024aab9c8a79dc0b76bdad389ce4600c815e6f601785e8670120cc5600f",
+  "pe.js": "621a6877020d944564349ee5d19848899f8e216063dfcf49b09b131fb4ab4b1a"
  }
 }

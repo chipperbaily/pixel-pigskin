@@ -1,5 +1,5 @@
-/* v5.94 (#589, Gameplay) READ THE COVERAGE ON STADIUM. Node only, about 4 min. node v594qzs.js <built engine.js> <pack engine.js> [line-ups a play, 120] [seed]
-   1 every round of steps 1-3 on STADIUM: four different choices, the answer among them; PIXEL's rounds (no engine given) are the old ones;
+/* v5.93 (#589, Gameplay) READ THE COVERAGE ON GRIDIRON. Node only, about 4 min. node v594qzs.js <built engine.js> <pack engine.js> [line-ups a play, 120] [seed]
+   1 every round of steps 1-3 on GRIDIRON: four different choices, the answer among them; PIXEL's rounds (no engine given) are the old ones;
    2 THE THROW IS RIGHT ON FRESH SEEDS: the phone lines the play up against that defense (its own looks and disguises), then the same line-up is played once for each receiver through the pack, ARCADE, level 5, thrown at
      1.6 s (an interception = -45, a sack = -7): the round's man is the best one (one or two of the 25 may miss by chance: 120 throws are still noisy);
      COVER 3 SKY and COVER 4 SOLO are often swapped for their plain versions in a game (the quiz turns that off), so those plays get about 45 line-ups: 30 are enough here;
@@ -9,7 +9,7 @@ let T=fs.readFileSync(PHONE,'utf8');T=T.replace(/const QZ=\(\(\)=>\{[\s\S]*?SLOT
 const h=t=>{let a=2166136261;for(const c of t)a=Math.imul(a^c.charCodeAt(0),16777619);return a>>>0},boot=M=>{globalThis.PPNEW=P0;const g={};new Function('Math','console','globalThis',T)(M,{log(){},warn(){},error(){}},g);g.PPENGINE.newGame({eng:'new'});return g};
 const QZ=boot(Math).__x.QZ,rounds=[];
 for(const st of[1,2,3]){const n=QZ.round(st,0,'new').of;let good=0;for(let i=0;i<n;i++){const r=QZ.round(st,i,'new'),c=r.name.choices;rounds.push(r);if(r.throw&&c.length===4&&new Set(c).size===4&&c.includes(r.name.answer)&&r.name.answer===QZ.fam(r.def.id))good++}
- ok(good===n,'1 step '+st+': '+good+' of '+n+' STADIUM rounds have four choices, the right answer and a throw')}
+ ok(good===n,'1 step '+st+': '+good+' of '+n+' GRIDIRON rounds have four choices, the right answer and a throw')}
 ok(QZ.round(3,0).throw.play==='TIGHT RUBS'&&QZ.round(3,0).of===27||QZ.round(3,0).throw.play==='TIGHT RUBS','1 PIXEL\'s rounds are the old ones ('+QZ.round(3,0).of+')');
 const U=new Map();for(const r of rounds)U.set(r.def.id+'|'+r.throw.play,r);let held=0,wr=0;const miss=[];
 for(const[k,r]of U){const[df,pl]=k.split('|');let s=(h(k+'|'+(SEED||'v594'))%2147483646)+1;const M=Object.create(Math);M.random=()=>{s=(s*48271)%2147483647;return(s-1)/2147483646};

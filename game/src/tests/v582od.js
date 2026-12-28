@@ -1,6 +1,6 @@
 /* v5.82 (#525, Gameplay) ONE DRIVE. Node only, about 1 min. node v582od.js <built engine.js with od.js> <pack engine.js>
    1 OD.arm() then a QUICK PLAY start: Q4 1:30, 17-21, my ball at my 25, 1st and 10, 3 timeouts each;
-   2 on PIXEL and on STADIUM, 10 bot games each: every one ends with a result, won exactly when I scored a touchdown, the game is over, plays counted;
+   2 on PIXEL and on GRIDIRON, 10 bot games each: every one ends with a result, won exactly when I scored a touchdown, the game is over, plays counted;
    3 a game without arm() is a full game (no G.od, a whole game's clock);
    4 the phone's best is kept (a win beats a loss; more time left beats less);
    5 OD.again() starts the same drive again. */
@@ -19,7 +19,7 @@ function run(B){const{E,X,M}=B;let n=0,tds=0;B.E.on('TOUCHDOWN',d=>{if(!d||d.tea
 {const B=boot(3);B.X.OD.arm();B.E.newGame({eng:null});const G=B.E.G();let n=0;while(n++<400&&G.mode!=='presnap')B.E.step(.033);
  ok(B.X.OD.on()&&Math.round(G.clock)===90&&G.me===17&&G.op===21&&G.los===25&&G.down===1&&G.fd===35&&G.poss==='me'&&G.half&&G.to.me===3,'1 the start: '+Math.round(G.clock)+' s left, '+G.me+'-'+G.op+', own '+G.los+', '+G.down+' and '+(G.fd-G.los)+', timeouts '+G.to.me)}
 /* 2 */
-for(const eng of[null,'new']){const tag=eng?'STADIUM':'PIXEL';let n=0,won=0,right=0,over=0,plays=0,errs=0,whys={};
+for(const eng of[null,'new']){const tag=eng?'GRIDIRON':'PIXEL';let n=0,won=0,right=0,over=0,plays=0,errs=0,whys={};
  for(let i=0;i<10;i++){const B=boot(101+i*97);B.X.OD.arm();B.E.newGame({eng});const r=run(B);const res=B.X.OD.result();n++;if(r.over)over++;errs+=B.errs.length;
   if(res){plays+=res.plays;whys[res.why]=(whys[res.why]|0)+1;if(res.won)won++;if(res.won===(B.E.G().me-17>=6))right++;if(B.ev.length!==1)right--}}
  ok(over===10&&right===10&&errs===0&&plays>0,'2 '+tag+': 10 of 10 ended ('+over+' over), won exactly on a touchdown ('+right+' of 10), '+won+' won, ends '+JSON.stringify(whys)+', '+(plays/10).toFixed(1)+' plays a drive, errors '+errs)}

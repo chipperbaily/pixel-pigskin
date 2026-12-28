@@ -1,4 +1,4 @@
-/* v5.90 (#569), from Main's walk: 1 the two teams never look alike (jerseys apart in normal vision, never pale pants on both), 2 no REPLAY chip on the players from the 15 in, 3 no BULLET button on STADIUM
+/* v5.90 (#569), from Main's walk: 1 the two teams never look alike (jerseys apart in normal vision, never pale pants on both), 2 no REPLAY chip on the players from the 15 in, 3 no BULLET button on GRIDIRON
    at any moment of a pass, 4 halftime and final use the scoreboard's short names, 5 the pack is told when the opponent is the home team. Usage: node v590.js [page dir with play3d] */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..'));let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++;return !!c};
@@ -6,10 +6,10 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.json':'application/json'}[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
- for(const eng of['classic','new']){const nm=eng==='new'?'STADIUM':'PIXEL';
+ for(const eng of['classic','new']){const nm=eng==='new'?'GRIDIRON':'PIXEL';
   const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});await c.addInitScript(eng=>{window.__TITLE=1;for(const[k,v]of Object.entries({tut:'1',fg:'1',n3Card:'1',style:'standard',engine:eng,n3Cam:'classic',n3look:'spr'}))try{localStorage.setItem('pixelPigskin.'+k,v)}catch(e){}},eng);
   const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));const ev=(f,a)=>p.evaluate(f,a);
-  await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await sleep(600);
+  await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await p.evaluate(()=>window.__pp.setSet("n3pass","BUTTONS"));/* v5.93 (#604): PULL has no SNAP and has a BULLET button: v604.js */await sleep(600);
   await ev(e=>{__pp.setSet('engine',e);__pp.HOME.tab='ex';__pp.renderHome()},eng);await sleep(300);await ev(()=>document.querySelector('[data-xh="go"]').click());
   const mine=async()=>{for(let i=0;i<500;i++){if(await ev(()=>{const G=__pp.G(),N=__pp.N3;if(!G)return false;if(G.mode==='presnap'&&G.poss==='me'&&!G.bn&&(G.eng!=='new'||N.ready&&!N.B&&!(N.v.walking&&N.v.walking())))return true;
     try{if(G.mode==='kickoff')__pp.kickDeep();else if(G.mode==='pbp'){__pp.pbpSkip();const x=document.getElementById('pbGo');if(x)x.click()}else if(G.bn&&__pp.tapBanner)__pp.tapBanner()}catch(e){}return false}))return true;await sleep(100)}return false};
@@ -24,8 +24,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    /* the pale colors the game's own teams wear (seen in QUICK PLAY), each against a home team in pale pants */
    const w=await ev(()=>{const pp=__pp,G=pp.G(),S=pp.S(),u0=JSON.stringify(S.uni),bad=[];for(const d of['#c9ecbe','#b7f4bc','#bdf3f1','#e2cdea','#c4d2e0','#bff1b9','#e1c7cb','#cff8e9','#c2edcf','#e8f8d1','#e6c8a8','#d8c8b0'])for(const[mc,md]of[['#5e18d0','#bff1b9'],['#2c7fd2','#17222e'],['#c14836','#cff8e9']]){S.uni=pp.defaultUni({c:mc,d:md});G.oc={c:'#9a2848',d};G.opp.uni=pp.defaultUni(G.oc,true);G.opp.uni.pants.main=d;G.opp.uni.helmet.shell=d;G.opp.uni.jersey.main='#1c6a3a';pp.unisSet();const q=pp.uniNow('opp');if(q.pants.main===d&&q.jersey.main!==d)bad.push(d)}S.uni=JSON.parse(u0);return[...new Set(bad)]});ok(!w.length,'the teams\' real pale colors all count as pale '+w);
    ok(r.near<=15,`1500 pairs of teams: ${r.near} still look alike (up to 15 is fine: a light teal has no better partner; 73 before) ${r.ex.join(', ')}`);ok(r.pale===0,`pale pants on both teams: ${r.pale} (all-white uniforms aside)`);ok(r.af===0,'the saved uniform is never changed');
-   const h=await ev(()=>{const G=__pp.G(),S=__pp.S(),a=S.name,z=G.opp.name;S.name='ORCHARD STORM';G.opp.name='ORCHARD RANGERS';const t=__pp.boxHTML(false)+__pp.boxHTML(true);S.name=a;G.opp.name=z;return{s:(t.match(/STO</g)||[]).length,r:(t.match(/RAN</g)||[]).length,o:(t.match(/ORC</g)||[]).length}});
-   ok(h.s===4&&h.r===4&&!h.o,`halftime and final: STO ${h.s}, RAN ${h.r}, ORC ${h.o}`)}
+   const h=await ev(()=>{const G=__pp.G(),S=__pp.S(),a=S.name,z=G.opp.name;S.name='ORCHARD STORM';G.opp.name='ORCHARD RANGERS';const t=__pp.GST.html(__pp.GST.now()).replace(/<\/span>/g,'<');S.name=a;G.opp.name=z;return{s:(t.match(/STO</g)||[]).length,r:(t.match(/RAN</g)||[]).length,o:(t.match(/ORC</g)||[]).length}});
+   ok(h.s===1&&h.r===1&&!h.o,`halftime and final: STO ${h.s}, RAN ${h.r}, ORC ${h.o}`)}
   else{const t=await ev(()=>{const G=__pp.G(),h=G.home;G.home=false;const a=__pp.n3TeamsNow();G.home=true;const z=__pp.n3TeamsNow();G.home=h;return[a.def.home===true,z.def.home===undefined]});ok(t[0]&&t[1],'away: the opponent is named as the home team, at home not')}
   /* one play, so there is something to replay */
   const play=async w=>{await ev(()=>{window.__bl=0;window.__fr=0;const f=()=>{const b=document.getElementById('bPlay'),G=__pp.G();if(G&&G.mode==='live'){__fr++;if(/BULLET|SOFT/.test(b.textContent)&&!b.hasAttribute('data-ctl-off')&&b.getBoundingClientRect().width>2&&getComputedStyle(b).visibility!=='hidden')__bl++}window.__raf=requestAnimationFrame(f)};f()});

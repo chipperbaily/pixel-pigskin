@@ -28,7 +28,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome()});await sleep(500);   /* the device: a team */
   await tapEl('[data-tt="qp"]');await sleep(400);const hasNew=await p.evaluate(()=>{__pp.setSet('engine','new');__pp.renderHome();return __pp.n3CanOffer()});await sleep(300);await tapEl('[data-xh="more"]');await sleep(400);
   const more=await p.evaluate(()=>({look:[...document.querySelectorAll('[data-n3lk]')].map(e=>e.textContent+(e.disabled?' off':'')),cam:[...document.querySelectorAll('[data-n3cs]')].map(e=>e.textContent)}));
-  ok(hasNew&&!more.look.length&&more.cam.length===3,T+'QUICK PLAY > NEW > MORE has CAMERA, not LOOK (SETTINGS > STADIUM only, v5.83 #513) ('+more.cam.join(' / ')+')');
+  ok(hasNew&&!more.look.length&&more.cam.length===3,T+'QUICK PLAY > NEW > MORE has CAMERA, not LOOK (SETTINGS > GRIDIRON only, v5.83 #513) ('+more.cam.join(' / ')+')');
   await shot('more');await p.evaluate(()=>__pp.setSet('n3look','spr'));   /* picked by touch in SETTINGS further down */
   await p.evaluate(()=>{if(__pp.XH.more){__pp.XH.more=false;__pp.renderHome()}});await sleep(150);await tapEl('[data-xh="go"]');   /* v5.93 (#592): KICK OFF is on the page before GAME OPTIONS */
   let ready=false;for(let i=0;i<500&&!ready;i++){const g=await G();if(g&&(g.m==='kickoff'||g.m==='kickaim')){if(await at('#bPlay'))await tapEl('#bPlay');await sleep(300);continue}ready=!!(g&&g.m==='presnap'&&g.poss==='me'&&g.r);if(!ready)await sleep(250)}

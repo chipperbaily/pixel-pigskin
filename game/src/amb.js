@@ -1,6 +1,6 @@
 /* own names hidden (#556): 30 names stay in this file, 20 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let AMB,ambGame,nightOn,wxLook,ambBake,ambFilter,ambField,ambParkPre,ambParkPost,SNW,snowDraw,pgsWant,PGS,pgsRun,pgsCam,pgsScene,hlsDots,hlsHtml,hlsStart,ambRows;
-{ambGame=ambGame$;nightOn=nightOn$;wxLook=wxLook$;ambBake=ambBake$;ambFilter=ambFilter$;ambField=ambField$;ambParkPre=ambParkPre$;ambParkPost=ambParkPost$;snowDraw=snowDraw$;pgsWant=pgsWant$;pgsRun=pgsRun$;pgsScene=pgsScene$;hlsDots=hlsDots$;hlsHtml=hlsHtml$;hlsStart=hlsStart$;ambRows=ambRows$;
+let AMB,ambGame,nightOn,wxLook,ambBake,ambFilter,ambField,ambParkPre,ambParkPost,SNW,snowDraw,pgsWant,PGS,pgsRun,pgsCam,pgsScene,ambRows;
+{ambGame=ambGame$;nightOn=nightOn$;wxLook=wxLook$;ambBake=ambBake$;ambFilter=ambFilter$;ambField=ambField$;ambParkPre=ambParkPre$;ambParkPost=ambParkPost$;snowDraw=snowDraw$;pgsWant=pgsWant$;pgsRun=pgsRun$;pgsScene=pgsScene$;ambRows=ambRows$;
 /* ---------- v4.22 AMBIANCE PACK 2 (bulletin #71, prompt claude/pixel-pigskin-prompt-ambiance-pack2.md). src/amb.js. Drawing and sound only: no grn() / Math.random
    (choices come from ambHash of the game's stream at its first frame, like the rain roll), nothing in a save but the two device rows.
    1 NIGHT GAMES (pixelPigskin.night, default ON): playoff / title games, and about 1 game in 3 (ambHash). LIGHT, like dusk under the lights: the turf picture is multiplied
@@ -117,26 +117,10 @@ function pgsScene$(){const t=(performance.now()-PGS.t0)/1000,tr=PGS.run?PGS_RUN:
  /* captions (the same strip and type as the game's other lines) */
  const z=rsz(7,10);if(t<tr&&PGS.cap){const l=PGS.cap;rstrip(l,W/2,FT+18,z,'center');txt(l,W/2,FT+18,z,'#fff','center',false)}
  if(t>=tr){const l=t>=tr+PGS_TOSS?PGS.res:'COIN TOSS';rstrip(l,W/2,FT+18,z,'center');txt(l,W/2,FT+18,z,t>=tr+PGS_TOSS?'#ffd400':'#fff','center')}}
-/* ---- 5 HALFTIME SHOW (scr.js showHalfShow puts it above the box score; the old text and START 2ND HALF stay) ---- */
-const AMB_FONT={A:'0e11111f111111',B:'1e11111e11111e',C:'0e11101010110e',D:'1e11111111111e',E:'1f10101e10101f',F:'1f10101e101010',G:'0e1110171111 0f',H:'1111111f111111',I:'0e04040404040e',J:'07020202021 20c',K:'11121418141211',L:'1010101010101f',M:'111b1515111111',N:'11191513111111',O:'0e11111111110e',P:'1e11111e101010',Q:'0e111111151 20d',R:'1e11111e141211',S:'0f10100e01011e',T:'1f040404040404',U:'1111111111110e',V:'11111111110a04',W:'11111115151b11',X:'11110a040a1111',Y:'11110a04040404',Z:'1f01020408101f',0:'0e11131519110e',1:'040c040404040e',2:'0e11010204081f',3:'1f02040201110e',4:'02060a121f0202',5:'1f101e0101110e',6:'0608101e11110e',7:'1f010204080808',8:'0e11110e11110e',9:'0e11110f01020c'};
-function hlsDots$(txt){const out=[];const L=String(txt||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3)||'GO';[...L].forEach((ch,k)=>{const h=(AMB_FONT[ch]||AMB_FONT.O).replace(/\s/g,'');for(let r=0;r<7;r++){const v=parseInt(h.substr(r*2,2),16);for(let q=0;q<5;q++)if(v&(16>>q))out.push([k*6+q,r])}});return{d:out,n:L.length}}
-function hlsWant(){return pgsWant()}
-/* v4.29: the card no longer repeats HALFTIME and the score (the screen shows both just below it) */
-function hlsHtml$(){try{if(!hlsWant())return'';const st=G.st,o=G.ost,pls=Object.entries(G.pl||{}),top=pls.map(([n,v])=>[n,(v.ruy||0)+(v.recy||0)]).sort((a,b)=>b[1]-a[1])[0];
- const tp=top&&top[1]>0?`${hmEsc(plShow(top[0]))} ${top[1]} YDS`:'-';
- return`<div class="hls" id="hls"><canvas class="hlsc" width="216" height="90" aria-label="The band spells ${hmEsc(abbr(S.name))}"></canvas><div class="hlsk">
-  <table><tr><td>PASSING</td><td>${st.comp}/${st.att} · ${st.pyd} YDS</td></tr><tr><td>RUSHING</td><td>${st.ryd} YDS</td></tr><tr><td>${hmEsc(abPair(S.name,G.opp.name)[1])} OFFENSE</td><td>${o.yd||0} YDS · ${o.td||0} TD</td></tr><tr><td>YOUR TOP PLAYER</td><td>${tp}</td></tr></table></div></div>`}catch(e){return''}}
-function hlsStart$(){try{const cv=document.querySelector('#hls .hlsc');if(!cv)return;const c=cv.getContext('2d'),me=myC(),D=hlsDots(abbr(S.name)),sc=7,w=D.n*6*sc-sc,ox=Math.round((cv.width-w)/2),oy=14,T0=performance.now(),rm=RM();
- const tgt=D.d.map(([q,r])=>[ox+q*sc+3,oy+r*sc+3]),st=tgt.map((p,i)=>[p[0]+((i*37)%40-20),cv.height+6+(i%5)*4]);
- /* v4.29 (bulletin #77): the band members are the real player figure in your uniform (three skin tones), not coloured squares; the grass follows NIGHT */
- let bnd=[],bs=1;try{bnd=[0,1,2].map(t=>figMake(S.uni||defaultUni(me),SK[t][0],'stand',0,1,1));const hh=bnd[0].c.height;bs=hh?11/hh:1}catch(e){bnd=[]}
- const draw=k=>{c.fillStyle=nightOn()?FPAL.turfNight:FPAL.turf2;c.fillRect(0,0,cv.width,cv.height);c.fillStyle='rgba(255,255,255,.35)';for(let x=8;x<cv.width;x+=24)c.fillRect(x,0,1,cv.height);
-  tgt.forEach((p,i)=>{const d=Math.max(0,Math.min(1,k*1.4-i*.008)),e=d*d*(3-2*d),x=st[i][0]+(p[0]-st[i][0])*e,y=st[i][1]+(p[1]-st[i][1])*e+(d>=1?Math.sin(k*9+i)*.6:0);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(Math.round(x)-3,Math.round(y)+4,6,1);const b=bnd[i%3];if(b)c.drawImage(b.c,Math.round(x-b.ax*bs),Math.round(y+4-b.ay*bs),Math.round(b.c.width*bs),Math.round(b.c.height*bs));else{c.fillStyle=i%3?me.c:me.d;c.fillRect(Math.round(x)-2,Math.round(y)-2,4,4)}})};
- if(rm){draw(2);return}const tick=()=>{if(!cv.isConnected)return;const k=(performance.now()-T0)/1400;draw(k);if(k<3)requestAnimationFrame(tick)};requestAnimationFrame(tick)}catch(e){quiet('amb:hlsStart$',e)}}
 /* ---- SETTINGS rows (next to WEATHER, hp.js flRow) ---- */
 function ambRows$(){const n=sgv('night',1)!==0,s=sgv('shows',1)!==0;
  return stRow('ngw','NIGHT GAMES',SNB('ngw','',n,'ngt'),'Playoff and title games are played under the lights, and about 1 game in 3. It only changes the look.')
-  +stRow('shw','PREGAME & HALFTIME SHOW',SNB('shw','',s,'shw'),'A run-out and a coin toss before the game, and the band at halftime. Tap to skip.')}
+  +stRow('shw','PREGAME SHOW',SNB('shw','',s,'shw'),'A run-out and a coin toss before the game. Tap to skip.')}
 function ambSync(){try{const set=(sel,att,on)=>document.querySelectorAll(sel+' [data-'+att+']').forEach(b=>{const v=(b.getAttribute('data-'+att)==='1')===on;b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')});
  set('.ngw','ngt',sgv('night',1)!==0);set('.shw','shw',sgv('shows',1)!==0)}catch(e){quiet('amb:ambSync',e)}}
 document.addEventListener('click',e=>{try{let b=e.target.closest&&e.target.closest('[data-ngt]');if(b){ssv('night',b.dataset.ngt==='1'?1:0);ambSync();try{FLC.ord.forEach(k=>delete FLC.m[k]);FLC.ord.length=0;PK.key=''}catch(x){quiet('amb:on click',x)}return}

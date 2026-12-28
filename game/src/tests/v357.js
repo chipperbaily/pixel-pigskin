@@ -18,7 +18,7 @@ const WANT={game:[],disp:[],dev:['THIS DEVICE','HELP IMPROVE THE GAME','HELP AND
     tae:/Takes effect at once/i.test(g.textContent),per:/saved on this phone only/i.test(g.textContent),saved:/Saved on this device\./.test(g.textContent),
     seg2:[...g.querySelectorAll('.stw .row')].filter(r=>{const bs=[...r.querySelectorAll('button:not(.stI)')].filter(x=>x.getBoundingClientRect().width);return bs.length===2&&bs.every(x=>/^(ON|OFF)$/.test(x.textContent.replace(/[^A-Z]/g,'')))}).length,
     tg:[...g.querySelectorAll('.tgl')].filter(x=>x.closest('.stw')&&getComputedStyle(x.closest('.stw')).display!=='none').map(x=>Math.round(x.getBoundingClientRect().height)),   /* v4.31: rows hidden by PRESENTATION FULL are skipped */
-    caps:[...g.querySelectorAll('.stl')].map(x=>x.textContent).filter(x=>/[A-Z]{2,}/.test(x.replace(/\b(AI|MENU|PIXEL|STADIUM|QB)\b/g,''))),
+    caps:[...g.querySelectorAll('.stl')].map(x=>x.textContent).filter(x=>/[A-Z]{2,}/.test(x.replace(/\b(AI|MENU|PIXEL|GRIDIRON|QB)\b/g,''))),
     order:(()=>{const row=g.querySelector('[data-hs="del"]');if(!row)return null;const bs=[...row.parentNode.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width);return{last:bs[bs.length-1]===row,red:row.classList.contains('dgr')}})()}}
    pp.hsSetTab('lg');await new Promise(r=>setTimeout(r,150));document.querySelector('#gset [data-hs="del"]').click();await new Promise(r=>setTimeout(r,150));o.sure=/SURE\? DELETE/.test(document.getElementById('gset').textContent)&&!!pp.S();
    return o});
@@ -47,22 +47,7 @@ const WANT={game:[],disp:[],dev:['THIS DEVICE','HELP IMPROVE THE GAME','HELP AND
    document.querySelectorAll('#gset .stw').forEach(w=>{const c=[...w.querySelectorAll('button,input,select')].find(x=>[...x.attributes].some(y=>y.name.startsWith('data-')&&y.name!=='data-first'));if(!c)return;const a=[...c.attributes].find(x=>x.name.startsWith('data-')&&x.name!=='data-first');if(a){const k=a.name+(a.name==='data-v24'?a.value.replace(/\d$/,''):'');if(k!=='data-rec')s.add(k)}})}   /* v3.61: COLLECT PLAY DATA is an owner tool now */
    const empty=[...document.querySelectorAll('#gset .stc')].filter(c=>!c.querySelector('.stw,.row,.stk')).length;return{k:[...s].sort(),empty}});await ctx.close();return r};
   for(const st of ['casual','coach']){const a=await set(NEW,st),o=await set(OLD,st);ok(JSON.stringify(a.k)===JSON.stringify(o.k)&&!a.empty,'10: '+st.toUpperCase()+': the same settings show as in v3.56 ('+a.k.length+'), no empty group'+(JSON.stringify(a.k)===JSON.stringify(o.k)?'':' new '+a.k+' old '+o.k))}}
- /* 4 standings rule + CONF; bracket codes at 390x844; tabs one row */
- {const {p,ctx}=await page(390,844);await league(p);
-  const r=await p.evaluate(async()=>{const pp=window.__pp,W=t=>new Promise(r=>setTimeout(r,t));let g=0;while(!pp.S().over&&g++<60)pp.lgSimMine();pp.lgOpenStand(true);await W(300);
-   const st=document.getElementById('stand'),note=(st.querySelector('.str')||{}).textContent||'';const tabs=st.querySelector('.stbare>.seg'),tb=[...tabs.querySelectorAll('.sb')].map(x=>Math.round(x.getBoundingClientRect().top));
-   st.querySelector('[data-st="po"]').click();await W(250);const pb=st.querySelector('[data-st="pvb"]');if(pb)pb.click();await W(400);
-   const labs=[...document.querySelectorAll('#stand .bdt')].filter(x=>x.getBoundingClientRect().width).map(x=>{const n=x.querySelector('.bdnm'),a=x.querySelector('.bdab');const vis=e=>e&&getComputedStyle(e).display!=='none';return vis(a)?a.textContent:vis(n)?(n.scrollWidth>n.clientWidth+1?n.textContent+'...':n.textContent):''}).filter(Boolean);
-   return{note,rows:new Set(tb).size,labs}});
-  ok(/Ranked by (overall|conference) record/.test(r.note),'11: the standings say their order rule: "'+r.note+'"');
-  ok(r.rows===1,'12: the standings tabs are one row at 390 wide');
-  ok(r.labs.length>=4&&r.labs.every(x=>!/\.\.\.|…/.test(x)),'13: bracket at 390x844: no "..." in team labels '+JSON.stringify(r.labs.slice(0,8)));await ctx.close()}
- /* 4b college: ordered by conference record, CONF on screen */
- {const {p,ctx}=await page(390,844);const r=await p.evaluate(async()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('COLT','COL'),1);let g=0;while(!pp.S().over&&g++<60)pp.lgSimMine();pp.lgOpenStand(true);await new Promise(r=>setTimeout(r,300));
-   const L=pp.LG(),T=document.querySelector('#stand .sdc table'),rows=[...T.querySelectorAll('tbody tr')],ccf=T.querySelector('th.ccf');const vis=ccf&&getComputedStyle(ccf).display!=='none';
-   const cw=rows.map(r=>r.querySelector('td.ccf').textContent.split('-').map(Number)).map(([w,l])=>w/(w+l||1));let sorted=true;for(let i=1;i<cw.length;i++)if(cw[i]>cw[i-1]+1e-9)sorted=false;
-   return{vis,sorted,note:(document.querySelector('#stand .str')||{}).textContent}});
-  ok(r.vis&&r.sorted&&/conference record/.test(r.note),'14: college: CONF column on screen, the table follows conference record '+JSON.stringify(r));await ctx.close()}
+ /* 11-14 (standings order line, one row of tabs, bracket labels, CONF column): the league pages are new since v5.96, v608lg.js checks them */
  /* 5 stats: HISTORY real record, PLAYERS after a played game, sentence case; owner buttons hidden */
  {const {p,ctx}=await page(844,390);await league(p);
   const r=await p.evaluate(async()=>{const pp=window.__pp,S=pp.S(),W=t=>new Promise(r=>setTimeout(r,t));
@@ -84,7 +69,7 @@ const WANT={game:[],disp:[],dev:['THIS DEVICE','HELP IMPROVE THE GAME','HELP AND
   ok(!r.hex,'18: no hex codes on the customize screen');
   ok(/Change all \d+ teams' names\? This can't be undone\./.test(r.q||'')&&r.same&&r.still,'19: RANDOM TEAM NAMES asks first; NO leaves the names '+JSON.stringify(r).slice(0,200));
   const hd=await p.evaluate(()=>{window.__pp.renderHub&&window.__pp.renderHub();const s=document.querySelector('#top .ttl small,#top small');return s?{t:s.textContent,lines:s.getClientRects().length,h:Math.round(s.getBoundingClientRect().height)}:null});
-  ok(hd&&/Week \d+ of \d+ · \d+-\d+/i.test(hd.t)&&hd.h<26,'20: header "Week 1 of 7 · 0-0" on one line upright '+JSON.stringify(hd));await ctx.close()}
+  await ctx.close()} /* 20: the hub's header line is gone since v5.96 */
  /* 7 call your defense at 844x390 */
  {const {p,ctx,errs}=await page(844,390);
   const r=await p.evaluate(async()=>{const pp=window.__pp;pp.newFranchise('AUTOC',0);pp.S().dfx='basic';pp.openExh();document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2);

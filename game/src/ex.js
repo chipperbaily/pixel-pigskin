@@ -11,7 +11,7 @@ function xpPanel(){let e=$('xp');
    else if(a==='restart'){XP.v='rst';xpDraw()}else if(a==='rstyes')xpRestart();   /* v5.46 (owner): a quick game can be abandoned for a new one */
    else if(a==='yes')xpAbandon();else if(a==='keep')xpClose();else if(a==='olleave'){xpClose();olLeave()}})}
  return e}
-/* v5.46 (owner, Dec 23: "need way to abandon quick game. so can start a new one"): a QUICK PLAY game's LEAVE panel has START A NEW GAME: this game ends (it never counts) and
+/* v5.46 (owner, Dec 23: "need way to abandon quick game. so can start a new one"): a SCRIMMAGE game's LEAVE panel has START A NEW GAME: this game ends (it never counts) and
    a fresh one kicks off at once with the same teams, level and setup (and the ENGINE setting). Not online, not in the TRAINING ROOM, the tutorial, RANKED or the DAILY CHALLENGE. */
 const xpCanRestart=()=>{try{return !!(G&&G.exh&&G.opp&&!G.online&&!OL.on&&!G.trn&&!G.tut&&!G.rk&&!G.daily&&!G.dfo&&!(typeof TRN!=='undefined'&&TRN.on))}catch(e){return false}};
 function xpRestart(){if(!xpCanRestart())return;const ex={o:G.opp,home:G.home,first:G.first,psty:G.psty||null,eng:null};   /* the same set-up REMATCH uses (scr.js), with the same team kicking off */
@@ -30,8 +30,8 @@ function xpEsc(){if(XP.v==='ask'){XP.v='main';xpDraw()}else{if(GPZ.on)XP.fromPz=
 /* back to where the game was started from: the exhibition entry, or the league / classic hub. G is dropped, so nothing keeps running. */
 function xpLeave(){try{pdaPartLeave()}catch(e){quiet('ex:xpLeave',e)}try{recLeave()}catch(e){quiet('ex:xpLeave',e)}try{usgQuit()}catch(e){quiet('ex:xpLeave',e)}const exh=!!(G&&G.exh),tutFrom=G&&G.tut&&typeof TUT!=='undefined'?(TUT.from||'home'):null;xpClose();gameReset();   /* v4.88 (#199): one reset and one landing (rst.js) */
  if(exh){if(S&&S.sbx)xhLeave();else gameLand('exh')}else gameLand('league')
- if(tutFrom){try{if(TUT.on){TUT.on=false;TUT.soft=false;try{styEnsure()}catch(e){quiet('ex:xpLeave',e)}tutDraw()}}catch(e){quiet('ex:xpLeave',e)}try{tuSet(TUT_KEY);lsSet(QS_KEY,'1')}catch(e){quiet('ex:xpLeave',e)}   /* v5.52 (#373): leaving the first game marks it done, so HOME's PLAY NOW doesn't start the same guided game again; QUICK PLAY opens the set-up from then on */
-  try{if(tutFrom==='help')openHelp();else{ttlShow(true);hmOpen('ex')}}catch(e){try{ttlShow(true)}catch(x){quiet('ex:xpLeave',x)}}}}   /* from HOME: land on the QUICK PLAY set-up set-up */   /* v4.68 (#151): the tutorial goes back where it was started from */
+ if(tutFrom){try{if(TUT.on){TUT.on=false;TUT.soft=false;try{styEnsure()}catch(e){quiet('ex:xpLeave',e)}tutDraw()}}catch(e){quiet('ex:xpLeave',e)}try{tuSet(TUT_KEY);lsSet(QS_KEY,'1')}catch(e){quiet('ex:xpLeave',e)}   /* v5.52 (#373): leaving the first game marks it done, so HOME's PLAY NOW doesn't start the same guided game again; SCRIMMAGE opens the set-up from then on */
+  try{if(tutFrom==='help')openHelp();else{ttlShow(true);hmOpen('ex')}}catch(e){try{ttlShow(true)}catch(x){quiet('ex:xpLeave',x)}}}}   /* from HOME: land on the SCRIMMAGE set-up set-up */   /* v4.68 (#151): the tutorial goes back where it was started from */
 const xpCanSave=()=>G.mode==='presnap'||G.mode==='dcall'&&!!G.dd;   /* v5.92 (#578): between two of their downs the game is saved too (p3.js ddStep) */
 function xpSave(){if(!G||!xpCanSave()||!S||!S.id)return;
  gsWrite(G.mode==='dcall'?{k:'opp',x:G.dd.start}:undefined); /* the same function v1.77 calls at every pre-snap, so the snapshot is exactly current */

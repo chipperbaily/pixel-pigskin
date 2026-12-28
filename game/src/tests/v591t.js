@@ -1,4 +1,4 @@
-/* v5.91 (#439 stage C1): the TRAINING ROOM on STADIUM, by touch: RUN PLAYS plays the pack (SPRITES and 3D), the picked defense every snap, the tips and AGAIN, FORMATION, CHANGE; FLIP SIDES and the quiz stay PIXEL;
+/* v5.91 (#439 stage C1): the TRAINING ROOM on GRIDIRON, by touch: RUN PLAYS plays the pack (SPRITES and 3D), the picked defense every snap, the tips and AGAIN, FORMATION, CHANGE; FLIP SIDES and the quiz stay PIXEL;
    DONE gives everything back; ENGINE: PIXEL is as before. Usage: node v591t.js [page dir with play3d] */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..'));let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++;return !!c};
@@ -6,10 +6,10 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  r.writeHead(200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.json':'application/json'}[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
- for(const[eng,look]of[['new','spr'],['new','3d'],['classic','spr']]){const nm=eng==='new'?'STADIUM '+look:'PIXEL';
+ for(const[eng,look]of[['new','spr'],['new','3d'],['classic','spr']]){const nm=eng==='new'?'GRIDIRON '+look:'PIXEL';
   const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});await c.addInitScript(([e,l])=>{window.__TITLE=1;for(const[k,v]of Object.entries({tut:'1',fg:'1',n3Card:'1',style:'standard',engine:e,n3Look:l,n3Pass:'PULL'}))localStorage.setItem('pixelPigskin.'+k,v)},[eng,look]);
   const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));const ev=(f,a)=>p.evaluate(f,a);
-  await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await sleep(700);
+  await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await p.evaluate(()=>window.__pp.setSet("n3pass","BUTTONS"));/* v5.93 (#604): PULL has no SNAP and has a BULLET button: v604.js */await sleep(700);
   const st=()=>ev(()=>{const G=__pp.G(),T=__pp.TRN,N=__pp.N3;return{g:!!G,m:G&&G.mode,trn:!!(G&&G.trn),eng:G&&G.eng||'',dfo:!!(G&&G.dfo),def:G&&G.def&&G.def.id,play:T.play,fb:__pp.PEN.fb,why:JSON.stringify(__pp.PEN.why),r:N.ready,n:T.n,last:T.last,los:G&&G.los,dn:G&&G.down}});
   const until=async(f,ms=15000)=>{const t=Date.now();while(Date.now()-t<ms){const s=await st();if(f(s))return s;await sleep(80)}return null};
   const tap=async q=>{const h=await p.$(q);if(!h)return false;const b=await h.boundingBox();if(!b)return false;await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await sleep(120);return true};

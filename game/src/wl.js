@@ -1,8 +1,8 @@
 /* own names hidden (#556): 24 names stay in this file, 5 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let WL,fdBad,wlTabs,wlHtml,wlRow;
+let WL,fdBad,wlHtml,wlRow;
 {fdBad=fdBad$;wlHtml=wlHtml$;wlRow=wlRow$;
 /* ---------- v5.77 (#456): THE WORLD LEADERBOARD ----------
-   FRIENDS' leaderboard card has two tabs, FRIENDS and WORLD; WORLD has THIS SEASON (the season's rating, starts again with each ranked season) and ALL TIME (the best rating ever, never resets).
+   The WORLD tab of FRIENDS (fdl.js) has SEASON (the season's rating, starts again with each ranked season) and ALL TIME (the best rating ever, never resets).
    OPT-IN, off by default: "Show me on the world board" on the WORLD tab and in SETTINGS > YOUR ACCOUNT (the profile's wl). Any signed-in player may look. Off = my entries are deleted.
    CLOUD (rules: firestore.rules #456): leaderboard/{season}/e/{uid} and leaderboardAll/{uid} = {n, r, g, t}: nickname, rating, ranked games, time. Written by my own phone after the rating is on the profile
    (wlPush), from WL_MIN ranked games on (this season's for THIS SEASON). s0 on the profile = "season:my ranked games before it", so the rules can check this season's count.
@@ -47,7 +47,7 @@ async function wlSet(on){if(WL.busy)return;WL.busy='set';WL.msg='';wlPaint();
  try{const c=await fdConn();if(!FD.me||FD.me.uid!==c.uid)await fdSync(c);const me=FD.me;if(!me)WL.msg='Pick a nickname first.';
   else if(on&&fdNickWhy(me.nick))WL.msg='Change your nickname first. Everyone sees it here.';
   else{if(!on)await wlClear(c);await c.ad.update('profiles/'+c.uid,{wl:on,t:Date.now()});me.wl=on;fdCacheSet({wl:on});if(on)await wlPush(c)}}
- catch(e){WL.msg=wlDeny(e)?'The world board is coming soon.':'No connection. Try again when you are online.'}
+ catch(e){WL.msg=wlDeny(e)?'The world board is coming soon.':CQ.off()+' Try again in a minute.'}
  WL.busy='';wlPaint()}
 /* ----- reading ----- */
 const wlSub=()=>WL.sub==='s'&&wlKey()?'s':'a';
@@ -61,28 +61,25 @@ async function wlLoad(force){const s=wlSub(),k=wlKey(),D=WL.d[s];if(D&&!force&&D
 /* ----- REPORT NAME ----- */
 async function wlReport(uid){const D=WL.d[wlSub()],x=D&&D.rows.find(q=>q.uid===uid);WL.sure='';if(!x)return;
  try{const c=await fdConn();await c.ad.set('nameReports/'+c.uid+'_'+uid,{from:c.uid,to:uid,n:x.n,t:Date.now()});fdCacheSet({wr:(fdCache().wr||[]).concat(uid).slice(-200)});WL.msg='Reported. Thank you.'}
- catch(e){WL.msg=wlDeny(e)?'You have reported this player before, or the name has changed.':'No connection. The report was not sent.'}wlPaint()}
+ catch(e){WL.msg=wlDeny(e)?'You have reported this player before, or the name has changed.':CQ.off()+' The report was not sent.'}wlPaint()}
 /* ----- what is shown ----- */
-const wlSeg=(lab,k,L,v)=>`<div class="seg wlseg" role="group" aria-label="${lab}">${L.map(([a,t])=>`<button type="button" class="${a===v?'on':''}" data-wl="${k}" data-v="${a}" aria-pressed="${a===v}">${t}</button>`).join('')}</div>`;
-wlTabs=()=>wlSeg('Leaderboard','tab',[['f','FRIENDS'],['w','WORLD']],WL.tab);
-const wlOnOff=()=>wlSeg('Show me on the world board','on',[['1','ON'],['0','OFF']],wlOn()?'1':'0');
 function wlYou(){const s=wlSub(),n=wlGames()[s],D=WL.d[s],me=FD.me;if(!me)return'Pick a nickname to be on it.';if(!wlOn())return"You're not on it.";
  if(n<WL_MIN)return`You show after ${WL_MIN} ranked games${s==='s'?' this season':''}. You have ${n}.`;
  const i=D?D.rows.findIndex(x=>x.uid===me.uid):-1,T=D?D.rows.length:0;return i>=0?`YOU: ${fdOrd(i+1)} of ${T>=WL_TOP?'the top '+WL_TOP:T}`:T>=WL_TOP?`YOU: below the top ${WL_TOP}`:'You show after your next ranked game.'}
-function wlHtml$(){const s=wlSub(),D=WL.d[s],me=FD.me&&FD.me.uid,rep=new Set(fdCache().wr||[]);
- const row=(x,i)=>{const mine=x.uid===me,k=rkKey(x.r),col=RKBD.R[k],n=!mine&&fdBad(x.n)?'PLAYER':x.n;
-  return`<li class="fdr${mine?' fdme':''}" style="--rkh:${col[2]};--rkd:${col[3]}"><span class="fdn fdp${i<3?i+1:''}">${i+1}</span>${rkBadgeK(k,40)}<span class="fdt"><b>${hmEsc(n)}</b><small class="rknm">${fdRankLine(1,x.r)} · ${x.g} games</small></span>${mine?'<span class="fdyou">YOU</span>':rep.has(x.uid)?'<span class="wlrp">Reported</span>':WL.sure===x.uid?`<button class="btn xs dax" data-wl="rep2" data-u="${hmEsc(x.uid)}">REPORT NAME?</button>`:`<button type="button" class="rklink wlr" data-wl="rep" data-u="${hmEsc(x.uid)}" aria-label="Report the name ${hmEsc(n)}">Report</button>`}</li>`};
- const body=WL.err==='soon'?'<p class="fdsoon">The world board is coming soon.</p>':WL.err?'<p class="rksub">'+(CQ.shut('r')?CQ.TXT:'Needs internet.')+'</p><div class="row"><button class="btn alt" data-wl="again">TRY AGAIN</button></div>':!D||D.k!==wlKey()?'<p class="rksub">Loading...</p>'
-  :D.rows.length?`<ul class="fdl">${D.rows.map(row).join('')}</ul>`:`<p class="rksub">Nobody is on it yet. Players show after ${WL_MIN} ranked games${s==='s'?' this season':''}.</p>`;
- return`<section class="rkc fdlb wlc"><div class="wltop">${wlTabs()}${wlKey()?wlSeg('Time','sub',[['s','THIS SEASON'],['a','ALL TIME']],s):''}</div>
-  <div class="wlme"><b>${wlYou()}</b>${FD.me?`<span class="wlsh"><span>Show me on the world board</span>${wlOnOff()}</span>`:''}</div>${WL.msg?`<div class="rkmsg" role="status">${hmEsc(WL.msg)}</div>`:''}${FD.me&&!wlOn()?'<small class="wlnt">When it is on, everyone who is signed in sees your nickname, rank, rating and games. Never your email.</small>':''}${body}</section>`}
+function wlHtml$(){const s=wlSub(),D=WL.d[s],me=FD.me&&FD.me.uid,rep=new Set(fdCache().wr||[]),on=wlOn(),T=(v,t)=>`<button type="button" class="frt${s===v?' on':''}" data-wl="sub" data-v="${v}" aria-pressed="${s===v}">${t}</button>`;
+ const row=(x,i)=>{const mine=x.uid===me,n=!mine&&fdBad(x.n)?'PLAYER':x.n,u=hmEsc(x.uid);
+  return FRP.row({i:i+1,k:rkKey(x.r),n,r:FRP.rank(1,x.r),me:mine,x:mine?'<em>YOU</em>':rep.has(x.uid)?'<small class="wlrp">Reported</small>':WL.sure===x.uid?`<button type="button" class="frb red" data-wl="rep2" data-u="${u}">REPORT NAME?</button>`:`<button type="button" class="frlk" data-wl="rep" data-u="${u}" aria-label="Report the name ${hmEsc(n)}">Report</button>`})};
+ const ready=D&&D.k===wlKey(),i=ready?D.rows.findIndex(x=>x.uid===me):-1;
+ const body=WL.err==='soon'?'<p class="frh">The world board is coming soon.</p>':WL.err?`<p class="frh">${CQ.shut('r')?CQ.TXT:'Needs internet.'} <button type="button" class="frb" data-wl="again">TRY AGAIN</button></p>`:!ready?'<p class="frh">Loading...</p>'
+  :D.rows.length?`<ul class="frg">${D.rows.map(row).join('')}</ul>`:`<p class="frh">Nobody is on it yet. Players show after ${WL_MIN} ranked games${s==='s'?' this season':''}.</p>`;
+ return`<div class="frwt">${FD.me?`<button type="button" class="frsw" role="switch" aria-checked="${on}" data-wl="on" data-v="${on?0:1}"><span>Show me on this board</span><i></i></button>`:'<span>The best players</span>'}${wlKey()?T('s','SEASON')+T('a','ALL TIME'):''}</div>
+ ${WL.msg?`<p class="frh" role="status">${hmEsc(WL.msg)}</p>`:''}${FD.me&&!on?'<p class="frh">On: everyone who is signed in sees your nickname, rank, rating and games. Never your email.</p>':''}<div class="frs">${body}</div>${WL.err||!ready?'':i>=0?`<ul class="frg frme">${row(D.rows[i],i)}</ul>`:on?`<p class="frh">${wlYou()}</p>`:''}`}
 /* SETTINGS > YOUR ACCOUNT: the same switch (once there is a nickname) */
-function wlRow$(){try{if(!fdMyNick())return'';const on=wlOn(),b=(v,t,x)=>`<button type="button" class="btn xs ${x?'sel':'alt'}" data-wl="on" data-v="${v}">${t}</button>`;
- return`<div class="wlset"><span>Show me on the world board</span><span class="tgo" hidden>${b(1,'ON',on)}${b(0,'OFF',!on)}</span><button type="button" class="tgl" role="switch" aria-checked="${on}" aria-label="Show me on the world board"><i></i></button></div><div class="sm spdn" role="status">${WL.msg?hmEsc(WL.msg):'Everyone who is signed in sees your nickname, rank, rating and games. Never your email.'}</div>`}catch(e){return''}}
-function wlPaint(){try{if(fdOvOn('fd')&&!FD.nick&&(FD.st==='ok'||FD.st==='nick')&&WL.tab==='w'){const e=document.querySelector('#fd .wlc .fdl'),c=document.querySelector('#fd .wlc'),y=e?e.scrollTop:0,z=c?c.scrollTop:0;const i=$('fdin');if(i)FD.add=i.value;const q=$('fdnk'),qv=q&&q.value;fdDraw();
-  if(q&&$('fdnk'))$('fdnk').value=qv;const f=document.querySelector('#fd .wlc .fdl'),d=document.querySelector('#fd .wlc');if(f)f.scrollTop=y;if(d)d.scrollTop=z}}catch(e){quiet('wl:wlPaint',e)}try{acPaint()}catch(e){quiet('wl:wlPaint',e)}}
+function wlRow$(){try{if(!fdMyNick())return'';const on=wlOn(),b=(v,t,x)=>`<button type="button" class="btn xs ${x?'sel':'alt'}" data-wl="on" data-v="${v}" aria-pressed="${!!x}">${t}</button>`;
+ return stRow('wlw','ON THE WORLD BOARD',b(1,'ON',on)+b(0,'OFF',!on),WL.msg?hmEsc(WL.msg):'Everyone who is signed in sees your nickname, rank, rating and games. Never your email.')}catch(e){return''}}
+function wlPaint(){try{if(fdOvOn('fd')&&!FD.nick&&WL.tab==='w'){const q=()=>document.querySelector('#fd .frs'),e=q(),y=e?e.scrollTop:0;fdDraw();const f=q();if(f)f.scrollTop=y}}catch(e){quiet('wl:wlPaint',e)}try{acPaint()}catch(e){quiet('wl:wlPaint',e)}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-wl]');if(!b)return;const a=b.dataset.wl,v=b.dataset.v;
- if(a==='tab'){if(v===WL.tab)return;WL.tab=v;WL.msg='';WL.sure='';const i=$('fdin');if(i)FD.add=i.value;fdDraw();if(v==='w')wlLoad();const f=document.querySelector('#fd [data-wl="tab"].on');if(f)f.focus({preventScroll:true})}
+ if(a==='tab'){if(v===WL.tab)return;WL.tab=v;WL.msg='';WL.sure='';FD.msg='';FD.edit=false;OL.msg=null;fdDraw();if(v==='w')wlLoad();const f=document.querySelector('#fd [data-wl="tab"].on');if(f)f.focus({preventScroll:true})}
  else if(a==='sub'){WL.sub=v;WL.msg='';WL.sure='';wlPaint();wlLoad()}
  else if(a==='on'){if((v==='1')!==wlOn())wlSet(v==='1')}
  else if(a==='again')wlLoad(true);

@@ -32,7 +32,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  const row=await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('C','NFL'),1);pp.startGame();const g=pp.G();pp.show('gset');return g.drv});
  await p.evaluate(()=>{window.__pp.hbSettings?window.__pp.hbSettings():0});
  const html=await p.evaluate(()=>{const pp=window.__pp;localStorage.setItem('pp_dev','1');   /* v3.55: OPPONENT DRIVES is a developer row */
-  pp.HS.set='lg';pp.openSet();return document.getElementById('gset').innerHTML});
+  pp.HS.set='lg';pp.openSet();return document.getElementById('gset').innerHTML+' '+Object.values(pp.STP.D.vals).map(v=>v.full).join(' ')});
  ok(/OPPONENT DRIVES/i.test(html)&&/>NEW<\/button>/.test(html)&&/>CLASSIC<\/button>/.test(html)&&!/TEST/.test(html),'SETTINGS has the OPPONENT DRIVES row with NEW and CLASSIC and no (TEST) row ('+/OPPONENT DRIVES/i.test(html)+')');
  ok(/NEW plays the opponent like a real team/i.test(html)&&/CLASSIC is the old way/i.test(html),'the note line is there');
  await p.evaluate(()=>{const b=document.querySelector('#gset [data-dv="0"]');b&&b.click()});
@@ -98,7 +98,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  ok(cl.has&&cl.h>=44&&cl.sc===0,'the classic NEXT GAME card has the PERSONALITY button (44 px) and no line for AUTO');
  await p.click('#hub [data-pers=cl]');await p.waitForTimeout(100);
  await p.click('#pers [data-pk="0"]');await p.waitForTimeout(100);
- const cl2=await p.evaluate(()=>{const l=[...document.querySelectorAll('#hub .scout')].map(x=>x.textContent);return{l,btn:document.querySelector('#hub [data-pers=cl]').textContent}});
+ const cl2=await p.evaluate(()=>{const l=(document.querySelector('[data-nx=scout]').click(),[document.querySelector('.nxsc').innerText]);document.querySelector('[data-nx=x]').click();return{l,btn:document.querySelector('#hub [data-pers=cl]').textContent}});
  ok(cl2.l.length===1&&/runs a lot/i.test(cl2.l[0])&&/ground and pound/i.test(cl2.btn),'the card shows the pick and its line ('+cl2.l[0]+')');
  const cl3=await p.evaluate(()=>{const pp=window.__pp;document.querySelector('#hub [data-act=play]').click();const G=pp.G();return JSON.stringify(G.psty)});
  ok(cl3===cls[0],'the classic game plays the picked class');
@@ -112,8 +112,8 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  ok(!lh.a&&!lh.c,'a league game (Simple or Standard) has no PERSONALITY button');
  /* a league team's own record shows as the scouting line on the league NEXT GAME card */
  const lg2=await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('LS','NFL'),1);const S=pp.S();S.lg.teams.forEach(t=>{t.sty=pp.persRec(3)});pp.renderHub();
-  const a=[...document.querySelectorAll('#hub .scout')].map(x=>x.textContent);pp.v24Set('sn',0);pp.renderHub();const off=document.querySelectorAll('#hub .scout').length;pp.v24Set('sn',1);
-  S.lg.teams.forEach(t=>{delete t.sty});pp.renderHub();const none=document.querySelectorAll('#hub .scout').length;return{a,off,none}});
+  const see=()=>{document.querySelector('[data-nx=scout]').click();const t=document.querySelector('.nxsc').innerText;document.querySelector('[data-nx=x]').click();return t},a=[see()];pp.v24Set('sn',0);pp.renderHub();const off=/Offense:/.test(see())?1:0;pp.v24Set('sn',1);
+  S.lg.teams.forEach(t=>{delete t.sty});pp.renderHub();const none=/Offense:/.test(see())?1:0;return{a,off,none}});
  ok(lg2.a.length===1&&/goes for two/i.test(lg2.a[0])&&lg2.off===0&&lg2.none===0,'a league NEXT GAME card shows the opponent team\'s own scouting line (GAMBLER: '+lg2.a[0]+'); SCOUTING NOTE OFF or no record = no line')
  /* 4. the phrase table */
  const tbl=await p.evaluate(()=>{const pp=window.__pp;const names=pp.PERS_N.map(x=>x[0]);const lines=pp.STY_CLS.map(c=>pp.scoutPhrases(c));
@@ -135,7 +135,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  ok(bl.pB>bl.p0+.05&&bl.pG<=bl.p0+.001,'a BLITZ HAPPY opponent sends extra rushers more often ('+bl.p0.toFixed(3)+' -> '+bl.pB.toFixed(3)+'); GROUND AND POUND leans to zone ('+bl.pG.toFixed(3)+')');
  ok(bl.lean[0]===1.5&&bl.lean[1]===1.5,'the lean is x1.5 at full blitz and x1.5 for zone at blitz -1 (small: x1.1 for GROUND AND POUND)');
  /* 6. the SETTINGS row SCOUTING NOTE */
- const rows=await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('ST',1);pp.HS.set='call';pp.openSet();const g=document.getElementById('gset');return{sn:!!g.querySelector('.snw [data-v24=sn1]'),n:g.querySelectorAll('.stw').length}});
+ const rows=await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('ST',1);pp.HS.set='play';pp.STP.D.sub='more';pp.openSet();const g=document.getElementById('gset');return{sn:!!g.querySelector('.snw [data-v24=sn1]'),n:g.querySelectorAll('.stw').length}});
  ok(rows.sn,'SETTINGS has the SCOUTING NOTE ON / OFF row');
  ok(p.errs.length===0,'no page errors '+p.errs.slice(0,2));
  await ctx.close();await b.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})();

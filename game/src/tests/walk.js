@@ -20,7 +20,7 @@ for(const theme of['dark','light'])for(const vp of[{width:844,height:390},{width
   const r=await p.evaluate(()=>window.__out());const pe=errs.slice(e0);
   ok(!err&&!pe.length&&!r.n&&!r.doc,tag+name+(err?' STEP ERROR '+err:'')+(pe.length?' PAGE ERROR '+pe[0]:'')+(r.n?' OUT OF THE WINDOW ('+r.n+'): '+r.bad.join(' | '):'')+(r.doc?' (the page scrolls sideways)':''))};
  await step('HOME',()=>window.__pp.ttlShow(true));
- for(const k of['lg','pb','help','set'])await step('HOME > '+k.toUpperCase(),k=>{const pp=window.__pp;pp.ttlShow(true);const b=document.querySelector('#ttl [data-tt="'+k+'"]');if(!b)throw new Error('no '+k+' button');b.click()},k);
+ for(const k of['lg','pb','help','set'])await step('HOME > '+k.toUpperCase(),k=>{const pp=window.__pp;if(k==='lg'){pp.hmOpen('lg');return}if(k==='pb')pp.hmOpen('help');else pp.ttlShow(true);const b=document.querySelector(k==='pb'?'[data-htp=book]':'#ttl [data-tt="'+k+'"]');if(!b)throw new Error('no '+k+' button');b.click()},k);
  await step('league hub',()=>{const pp=window.__pp;const d=pp.stdDraft('WALK LEAGUE',undefined,false);pp.stdNew(d,1);window.__id=pp.S().id;pp.hmPlay(window.__id)});
  const gos=await p.evaluate(()=>[...document.querySelectorAll('#hub [data-go]')].filter(x=>x.offsetParent).map(x=>x.dataset.go));
  for(const g of gos)await step('hub > '+g,g=>{const pp=window.__pp;pp.hmPlay(window.__id);const b=[...document.querySelectorAll('#hub [data-go]')].find(x=>x.dataset.go===g);if(!b)throw new Error('no '+g);b.click()},g);

@@ -1,4 +1,4 @@
-/* v5.72 (#437, Gameplay) A HOT ROUTE LASTS TO THE SNAP in NEW (STADIUM). Node only.
+/* v5.72 (#437, Gameplay) A HOT ROUTE LASTS TO THE SNAP in NEW (GRIDIRON). Node only.
    usage: node v572hot.js [engine.js] [pack engine.js]   (defaults: ../../engine.js, ../../play3d/<current>/engine.js)
    A pass play is called (SMASH), WR1 gets a hot route the way n3.js sends it (PEN.p.step(0,[{t:'HOT',i:0}])), then each case runs 4 s of pre-snap and snaps:
    1 nothing: the hot route is run;  2 MOTION: the play is made again (penReady) and the hot route is still run;  3 CHECK FLIP: the same play mirrored, the hot route kept on WR1;

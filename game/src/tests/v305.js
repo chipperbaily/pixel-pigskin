@@ -51,15 +51,14 @@ const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame
   const L=pp.pbList();ok(!err&&L.length===81&&!L.some(p=>p.name==='BOOT'),'7: libv '+lv+' book: no error, library tops up by name, deleted old plays stay deleted ('+L.length+')');E.w.close()}
  /* 8: call sheet and RANDOM */
  {const E=make({pre:w=>book(w,3,JSON.parse(JSON.stringify(OLD)))}),{pp,$,w,errs}=E;presnap(pp);pp.openCalls();
-  const bs=[...$('pcs').querySelectorAll('.pgrid:not(.ofsug) button.pc')];ok(bs.length===80,'8: call sheet: 80 plays (v4.94: + 3 rollouts) (v4.19: HAIL MARY only in the last 0:10 of a half), RANDOM is a button above the grid since v3.18 ('+bs.length+')');
-  ok(bs.every(b=>b.querySelector('canvas')&&b.querySelector('span').textContent.length>0),'8: every button has a thumbnail and a name');
+  {pp.S().ofx='ADVANCED';const F=pp.PLC.items('MORE',true).find(x=>x.g==='FORMATIONS');ok(F.L.length===80,'8: the sheet has 80 plays: all but HAIL MARY (v4.19: only in the last 0:10 of a half) ('+F.L.length+')')}
   const names=['TRIPS SNAG','BUNCH SCREEN','HEAVY SHOT','EMPTY SPACING','DBL WING MESH','2TE RB SCREEN'];
   for(const nm of names){const L=pp.pbList(),i=L.findIndex(p=>p.name===nm);
    if(!pp.G().mode||pp.G().mode!=='presnap')presnap(pp);
-   pp.openCalls();(()=>{const q=()=>$('pcs').querySelector('.pgrid [data-p="'+i+'"]');q().click();const b2=q();if(b2&&pp.PC.on)b2.click()})();const G=pp.G(),pl=L[i];
+   pp.openCalls();pp.pcCall(i);const G=pp.G(),pl=L[i];
    ok(G.recs.every((r,k)=>Math.abs(r.x-(Math.max(-9.5,G.los+pl.p[k].x)))<1e-9&&r.y===pl.p[k].y),'8: calling '+nm+' lines the five up as drawn (tap on button '+(i+2)+' of 80)')}
   /* RANDOM: order setRoutes then alignDef: defenders line up against the random play's alignment */
-  let okR=0,tot=0;for(let k=0;k<30;k++){pp.openCalls();$('pcs').querySelector('[data-a="rand"]').click();const G=pp.G();tot++;
+  let okR=0,tot=0;for(let k=0;k<30;k++){pp.openCalls();pp.pcCall(-1);const G=pp.G();tot++;
    const q=G.cpt;if(q&&q.name!=='HAIL MARY'&&q.p.every((s,j)=>G.recs[j].y===s.y&&Math.abs(G.recs[j].x-Math.max(-9.5,G.los+s.x))<1e-9)&&G.defs.every(d=>isFinite(d.x)&&isFinite(d.y)))okR++}
   ok(okR===tot,'8: RANDOM x30: receivers on the random play\'s alignment, defenders placed ('+okR+'/'+tot+')');
   ok(errs.length===0,'8: no console errors ('+errs.slice(0,2)+')');E.w.close()}
@@ -73,7 +72,7 @@ const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame
    pp.openExh();w.document.querySelector('[data-ex="go"]').click();
    const lvl=pp.G().label;
    const names=['TRIPS FLOOD','BUNCH MESH','BUBBLE SCREEN'],os=pp.snap;
-   pp.snap=function(k){snaps++;if(mode==='THREE'){const nm=names[snaps%3],L=pp.pbList(),i=L.findIndex(p=>p.name===nm);if(pp.G().mode==='presnap'){pp.openCalls();(()=>{const q=()=>$('pcs').querySelector('.pgrid [data-p="'+i+'"]');q().click();const b2=q();if(b2&&pp.PC.on)b2.click()})();calls[nm]=(calls[nm]||0)+1}}
+   pp.snap=function(k){snaps++;if(mode==='THREE'){const nm=names[snaps%3],L=pp.pbList(),i=L.findIndex(p=>p.name===nm);if(pp.G().mode==='presnap'){pp.openCalls();pp.pcCall(i);calls[nm]=(calls[nm]||0)+1}}
     return os.apply(this,arguments)};
    const fin=E.finish(.4);ok(fin&&pp.G().mode==='over','10: '+mode+': the game ran to the end ('+snaps+' snaps, '+Math.round((Date.now()-t0)/1000)+' s)')}
   catch(e){err=e;ok(false,'10: '+mode+': threw '+(e&&e.stack||e).toString().split('\n').slice(0,3).join(' | '))}

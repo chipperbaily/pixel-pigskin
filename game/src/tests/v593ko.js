@@ -1,4 +1,4 @@
-/* v5.93 (#582 item 1, Gameplay) STADIUM kickoffs are kicked from the kicker's own 35. Node only, about 1 min: node v593ko.js [built engine.js] [pack engine.js, 30+]
+/* v5.93 (#582 item 1, Gameplay) GRIDIRON kickoffs are kicked from the kicker's own 35. Node only, about 1 min: node v593ko.js [built engine.js] [pack engine.js, 30+]
    Whole games with KICKS AUTO and MANUAL: every kickoff setup the pack gets has spot.los 35 (mine) or 65 (theirs, in my yards), the opening kick, the 2nd half and after scores alike; the kick goes 45 yards or more;
    drives start near the NFL's 30 for both teams. Red on v5.92. */
 const fs=require('fs'),path=require('path');const H=path.join(__dirname,'..');let PHONE=process.argv[2]||path.join(H,'engine.js'),PACK=process.argv[3];

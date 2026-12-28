@@ -29,12 +29,12 @@ async function mkPage(b,stub,opt){opt=opt||{};
  const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(String(e)));p.on('console',m=>{if(m.type()==='error'&&!/404|favicon|ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED|ERR_FAILED|ERR_NETWORK/.test(m.text()))p.errs.push('console: '+m.text())});
  p.reqs=[];c.on('request',r=>{if(/gstatic\.com\/firebasejs|127\.0\.0\.1:8150/.test(r.url()))p.reqs.push(r.url())});
  await p.goto(opt.url||NEW);await p.waitForTimeout(250);await p.evaluate(BOT);return{c,p}}
-const tab=async p=>{await p.evaluate(()=>{window.__pp.openMenu();window.__pp.HOME.tab='ex';window.__pp.XH.on=true;if(window.__pp.QPT)window.__pp.QPT.open('fr');window.__pp.renderHome()});await p.waitForTimeout(80)};
+const tab=async p=>{await p.evaluate(()=>{window.__pp.openMenu();window.__pp.HOME.tab='ex';window.__pp.FRP.code('')});await p.waitForTimeout(80)};
 async function pair(b,stub,opt){
  const A=await mkPage(b,stub,opt),B=await mkPage(b,stub,opt);
  await tab(A.p);await A.p.click('[data-ol=create]');await A.p.waitForFunction(()=>window.__pp.OL.on&&window.__pp.OL.code,null,{timeout:8000});
  const code=await A.p.evaluate(()=>window.__pp.OL.code);
- await tab(B.p);await B.p.fill('#olin',code);await B.p.click('[data-ol=join]');await B.p.waitForSelector('[data-ol=joingo]',{timeout:8000});
+ await tab(B.p);await B.p.evaluate(c=>window.__pp.FRP.code(c),code);await B.p.click('[data-ol=join]');await B.p.waitForSelector('[data-ol=joingo]',{timeout:8000});
  return{A,B,code}}
 async function start(A,B){
  await A.p.waitForFunction(()=>{const b=document.querySelector('[data-ol=start]');return b&&!b.disabled},null,{timeout:8000});
@@ -79,8 +79,8 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   console.log('--- one full game, bot on whichever phone has the ball, random pick on the other');
   const {A,B,code}=await pair(b,S);
   const lobby=await A.p.evaluate(()=>document.getElementById('ol').innerText);
-  ok(/PLAY A FRIEND/.test(lobby)&&lobby.includes(code)&&/^[1-9][0-9]{4}$/.test(code),'host lobby shows the 5-digit code with no dash ('+code+')');
-  ok(await B.p.evaluate(()=>/HOST:/i.test(document.getElementById('ol').innerText)),'guest sees the host team before joining');
+  ok(/Your game code/i.test(lobby)&&lobby.includes(code)&&/^[1-9][0-9]{4}$/.test(code),'host lobby shows the 5-digit code with no dash ('+code+')');
+  ok(await B.p.evaluate(()=>/wants to play/i.test(document.getElementById('ol').innerText)),'guest sees the host team before joining');
   await B.p.click('[data-ol=joingo]');
   await B.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:8000});
   await start(A,B);
@@ -123,7 +123,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   await tab(p2);
   const rj=await p2.evaluate(()=>{const b=document.querySelector('[data-ol=rejoin]');return b?b.textContent:null});
   ok(rj&&rj.indexOf('REJOIN')===0,'REJOIN is offered on the EXHIBITION tab: '+rj);
-  ok(await p2.evaluate(()=>!document.querySelector('[data-ol=create]')===false),'CREATE GAME and JOIN GAME are still there');
+  ok(await p2.evaluate(()=>!!document.querySelector('[data-ol=join]')),'REJOIN stands where START A GAME was, JOIN is there');
   await p2.click('[data-ol=rejoin]');await p2.waitForFunction(()=>window.__pp.G()&&window.__pp.G().mode==='presnap',null,{timeout:10000});
   const after=await p2.evaluate(()=>{const G=window.__pp.G(),r=window.__pp.OL.room;return{los:G.los,down:G.down,fd:G.fd,me:G.me,op:G.op,clock:G.clock,def:G.def&&G.def.id,pk:r.pk,s:r.st.s,n:r.n}});
   /* v2.11: with no pick (AUTO) the defense is drawn again at random on the rejoined phone, so its id is not compared here (the next check covers the replay); this flaked about 1 run in 8 */
@@ -265,7 +265,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
     await O.p.waitForFunction(()=>window.__pp.OL.fin,null,{timeout:8000});ok(true,'the other phone was told and reached its final screen')}
    ok(!A.p.errs.length&&!B.p.errs.length,'no page errors '+A.p.errs.concat(B.p.errs).slice(0,3).join(' | '));await A.c.close();await B.c.close()}
   /* 4. no link at all: the game is exactly turn based */
-  {const rt1=S.rtw;const P=await (async()=>{const A=await mkPage(b,S,{}),B=await mkPage(b,S,{});for(const X of[A,B])await X.p.evaluate(()=>{window.__ppNoLink=true});await tab(A.p);await A.p.click('[data-ol=create]');await A.p.waitForFunction(()=>window.__pp.OL.on&&window.__pp.OL.code,null,{timeout:8000});const code=await A.p.evaluate(()=>window.__pp.OL.code);await tab(B.p);await B.p.fill('#olin',code);await B.p.click('[data-ol=join]');await B.p.waitForSelector('[data-ol=joingo]',{timeout:8000});await B.p.click('[data-ol=joingo]');await B.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:8000});return{A,B}})();
+  {const rt1=S.rtw;const P=await (async()=>{const A=await mkPage(b,S,{}),B=await mkPage(b,S,{});for(const X of[A,B])await X.p.evaluate(()=>{window.__ppNoLink=true});await tab(A.p);await A.p.click('[data-ol=create]');await A.p.waitForFunction(()=>window.__pp.OL.on&&window.__pp.OL.code,null,{timeout:8000});const code=await A.p.evaluate(()=>window.__pp.OL.code);await tab(B.p);await B.p.evaluate(c=>window.__pp.FRP.code(c),code);await B.p.click('[data-ol=join]');await B.p.waitForSelector('[data-ol=joingo]',{timeout:8000});await B.p.click('[data-ol=joingo]');await B.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:8000});return{A,B}})();
    await start(P.A,P.B);let liveSeen=false;const r=await drive(P.A,P.B,S,{max:260,every:async()=>{for(const X of[P.A,P.B])if(await X.p.evaluate(()=>window.__pp.LV.on))liveSeen=true}});
    ok(!liveSeen&&S.rtw===rt1&&r.bad.length===0,'with no link (blocked): no live view, no handshake write, the game is as in v2.11 ('+r.checks+' boundaries checked)');
    ok(!P.A.p.errs.length&&!P.B.p.errs.length,'no page errors');await P.A.c.close();await P.B.c.close()}
@@ -408,7 +408,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
    const t=await tagOf({p});ok(t.d==='none'&&t.c===''&&!(await p.evaluate(()=>document.getElementById('lkst').classList.contains('on'))),'solo play: no LIVE tag, no link status');await c.close()}
   {const A=await mkPage(b,S,{}),B=await mkPage(b,S,{});for(const X of[A,B])await X.p.evaluate(()=>{window.__ppNoLink=true});
    await tab(A.p);await A.p.click('[data-ol=create]');await A.p.waitForFunction(()=>window.__pp.OL.on&&window.__pp.OL.code,null,{timeout:8000});const code=await A.p.evaluate(()=>window.__pp.OL.code);
-   await tab(B.p);await B.p.fill('#olin',code);await B.p.click('[data-ol=join]');await B.p.waitForSelector('[data-ol=joingo]',{timeout:8000});await B.p.click('[data-ol=joingo]');await B.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:8000});
+   await tab(B.p);await B.p.evaluate(c=>window.__pp.FRP.code(c),code);await B.p.click('[data-ol=join]');await B.p.waitForSelector('[data-ol=joingo]',{timeout:8000});await B.p.click('[data-ol=joingo]');await B.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:8000});
    await start(A,B);let early=false,bad=[];
    const r=await drive(A,B,S,{max:120,every:async()=>{for(const X of[A,B]){if(await X.p.evaluate(()=>window.__pp.OL.wd||window.__pp.LV.on))early=true;const t=await tagOf(X);if(t.d==='none'||t.c!=='none')bad.push(t.c)}}});
    ok(!early&&bad.length===0&&r.bad.length===0,'v2.97: no link ever set up: NO LIVE LINK on both phones, no early field, no live view ('+r.checks+' boundaries checked)');

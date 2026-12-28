@@ -135,7 +135,7 @@ function sugFav(pl){let fav;try{fav=favList()}catch(e){fav=S&&S.fav}if(!Array.is
 function sugNote(p){PC.rec.unshift(p.name);PC.rec.length=Math.min(PC.rec.length,SUG_RECN);PC.cnt[p.name]=(PC.cnt[p.name]||0)+1}
 const sugRecPl=(f,k)=>PC.rec.slice(0,k||SUG_RECN).some(n=>{const q=(S.plays||[]).find(x=>x.name===n)||(typeof NFLC!=='undefined'?NFLC.find(x=>x.name===n):null);return q&&f(q)});
 const sugQpOk=()=>!!S&&(S.diff|0)>=SUG_QP_LV&&!PC.rec.slice(0,SUG_QP_GAP).some(n=>{const q=(S.plays||[]).find(x=>x.name===n);return q&&q.qp});
-/* v5.94 (#588): THE FIRST SUGGESTIONS DIFFER FROM GAME TO GAME. The tie-break had nothing of the game in it, so every game at the 25 opened with the same three. Now the game's own number is in the hash,
+/* v5.93 (#588): THE FIRST SUGGESTIONS DIFFER FROM GAME TO GAME. The tie-break had nothing of the game in it, so every game at the 25 opened with the same three. Now the game's own number is in the hash,
    and for the first SUG_OPEN calls it reaches a little further down the list. The DAILY keeps the same suggestions for everybody. */
 const SUG_OPEN=3,SUG_JIT0=1.1;
 const sugSeed=()=>{try{return !G||G.daily||(S&&S.id==='daily')   ||(typeof OL!=='undefined'&&OL.on)?0:gameSeed()|0}catch(e){quiet('pc:sugSeed',e);return 0}};
@@ -177,8 +177,6 @@ function sugWhy(c,s){const f=c.f,dn=ORDN[Math.min(s.down,4)-1]+' & '+(G.fd>=100?
  else if(s.need>12&&c.fit>=2)tag=dn+': '+c.fit+' ROUTES RUN PAST THE STICKS';
  else tag='BALANCED CALL FOR THIS SPOT';
  return{tag,mk:sugMake(f)}}
-function sugLine(){const s=sugSit(),q=G.ot?'OT':'Q'+qNow(),ql=G.ot?'':G.clock-G.qLen*(4-qNow()),tm=G.ot?'':' '+Math.floor(Math.max(0,ql)/60)+':'+String(Math.floor(Math.max(0,ql)%60)).padStart(2,'0');
- return(G.pat?'TWO-POINT TRY':ORDN[Math.min(s.down,4)-1]+' & '+(G.fd>=100?'GOAL':s.need))+' · '+spotTxt(G.los)+' · '+q+tm+' · '+(s.diff>0?'UP '+s.diff:s.diff<0?'DOWN '+(-s.diff):'TIED')}
 /* ---------- v3.18: THE TYPE and THE FORMATION GROUP of a play, from the play's own spots and routes (never from names), and FAVORITES. Used by the call sheet, BOOK > OFFENSE and the Bots chat. ----------
    playType(play): the first rule that matches wins: SCREEN (2 or more block routes and one of them more than PT_WIDE yards from the QB: the protBl rule) / SIDELINE (2 or more out or comeback routes) / DEEP (2 or more routes with eff of PT_DEEP or more; eff is the v3.10 scorer's own number, sugEff) / QUICK (the average eff of the real routes is PT_QUICK or less) / MIDDLE. playMax(play) = the separate tag MAX: protBl would count 1 or more blockers (a block route within PT_MAXR yards of the QB, and no screen).
    formGroup(play): the sum of the 5 distances between the play's starting spots (WR1, WR2, WR3, RB, TE) and each known alignment; the closest alignment wins if the sum is under PT_FORM yards, else OTHER. The mirror image of an alignment counts too, so FLIP never changes the group. */
@@ -203,7 +201,7 @@ function formGroup(pl){if(pl&&pl.run&&pl.run.k==='wing')return'SINGLE WING';   /
  if(!pl||!Array.isArray(pl.p)||pl.p.length!==5)return'OTHER';let best=1e9,g='OTHER';
  for(const[n,a]of FORMS)for(const m of[0,1]){let s=0;for(let i=0;i<5;i++){const q=pl.p[i];s+=Math.hypot(q.x-a[i][0],q.y-(m?40-a[i][1]:a[i][1]))}if(s<best){best=s;g=n}}
  return best<PT_FORM?g:'OTHER'}
-const FGS=['BASE','TRIPS','SPREAD','HEAVY','BACKS','SINGLE WING','OTHER'],TYS=[['ALL','ALL'],['QUICK','QUICK'],['MIDDLE','MID'],['DEEP','DEEP'],['SIDELINE','SIDE'],['SCREEN','SCREEN'],['RUN','RUN'],['MAX','MAX']];
+const FGS=['BASE','TRIPS','SPREAD','HEAVY','BACKS','SINGLE WING','OTHER'];
 const TYSH={QUICK:'QUICK',MIDDLE:'MID',DEEP:'DEEP',SIDELINE:'SIDE',SCREEN:'SCREEN',RUN:'RUN'};
 const playTag=pl=>TYSH[playType(pl)]+' · '+formGroup(pl)+(playMax(pl)?' + MAX':'')+(pl.pa?' + PA':'');
 /* MINE = a play the player designed or edited: not a library play (a name in NFLC) with all 5 spots exactly as shipped (x, y, route, depth, flip: the same pbSameP test the v3.14 tidy uses to know a play was never edited) */
@@ -214,49 +212,12 @@ const favHas=n=>!!S&&Array.isArray(S.plays)&&favList().includes(n);
 function favToggle(n){const l=favList(),i=l.indexOf(n);if(i>=0)l.splice(i,1);else l.push(n);save()}
 function favRename(o,n){if(!S||!Array.isArray(S.fav)||o===n)return;const i=S.fav.indexOf(o);if(i>=0&&!S.plays.some(p=>p.name===o))S.fav[i]=n}
 function favDrop(n){if(!S||!Array.isArray(S.fav))return;const i=S.fav.indexOf(n);if(i>=0&&!S.plays.some(p=>p.name===n))S.fav.splice(i,1)}
-/* the filters: one state for the call sheet and BOOK, in memory only (gone when the app closes) */
-const PF={ty:'ALL',fg:'ALL',fav:false,mine:false,open:false,cn:'ALL',copen:false};   /* v4.38 (bulletin #93): CONCEPT (cn) unfolds like FORMATION; the old type row lives in its By type part */
-/* v4.40: a concept's plays; SITUATIONAL takes HAIL MARY's too */
-function pfCon(c){const L=OFF_CONCEPTS;if(c.k!=='SITUATIONAL')return c.plays;const h=L.find(x=>x.k==='HAIL MARY');return h?c.plays.concat(h.plays):c.plays}
-function pfMatch(p){if(PF.cn&&PF.cn!=='ALL'){const c=(typeof OFF_CONCEPTS!=='undefined'?OFF_CONCEPTS:[]).find(x=>x.k===PF.cn);if(!c||!pfCon(c).includes(p.name))return false}if(PF.ty==='MAX'){if(!playMax(p))return false}else if(PF.ty!=='ALL'&&playType(p)!==PF.ty)return false;
- if(PF.fg!=='ALL'&&formGroup(p)!==PF.fg)return false;if(PF.fav&&!favHas(p.name))return false;if(PF.mine&&!pbMine(p))return false;return true}
-function pfTap(k){if(k==='fo'){PF.open=!PF.open;if(PF.open)PF.copen=false}else if(k==='cn'){PF.copen=!PF.copen;if(PF.copen)PF.open=false}else if(k.startsWith('cn:')){PF.cn=k.slice(3);PF.ty='ALL';PF.copen=false}else if(k==='fav')PF.fav=!PF.fav;else if(k==='mine')PF.mine=!PF.mine;
- else if(k==='ty:ALL'){PF.ty='ALL';PF.fg='ALL';PF.fav=false;PF.mine=false;PF.open=false;PF.cn='ALL';PF.copen=false}   /* ALL clears every filter, so NO PLAYS - TAP ALL always gets the plays back */
- else if(k.startsWith('ty:')){PF.ty=k.slice(3);PF.cn='ALL';PF.copen=false}else if(k.startsWith('fg:')){PF.fg=k.slice(3);PF.open=false}}
-function pfRows(){const cnt={};for(const p of S.plays){const g=formGroup(p);cnt[g]=(cnt[g]||0)+1}
- const b=(on,a,l,x)=>`<button type="button" class="btn xs nock ${on?'sel':'alt'}" data-pf="${a}" aria-pressed="${on}"${x||''}>${l}</button>`;
- const ty=TYS.find(x=>x[0]===PF.ty),cl=PF.cn!=='ALL'?PF.cn:PF.ty!=='ALL'?(ty?ty[1]:PF.ty):'ALL',cons=(typeof OFF_CONCEPTS!=='undefined'?OFF_CONCEPTS:[]).filter(c=>c.k!=='HAIL MARY'&&pfCon(c).some(n=>S.plays.some(p=>p.name===n)));   /* v4.40: HAIL MARY is part of SITUATIONAL */
- /* v4.38 (bulletin #93): ONE row: FORMATION + CONCEPT + FAVS + MINE; the always-on type row is gone (its types are the By type part of the CONCEPT list) */
- return`<div class="pff">${b(PF.fg!=='ALL','fo',(PF.fg==='ALL'?'FORMATION':PF.fg)+(PF.open?' ▴':' ▾'),' aria-expanded="'+PF.open+'" aria-label="Formation: '+PF.fg+'"')}${b(cl!=='ALL','cn',(cl==='ALL'?'CONCEPT':cl)+(PF.copen?' ▴':' ▾'),' aria-expanded="'+PF.copen+'" aria-label="Concept: '+cl+'"')}${b(PF.fav,'fav','<i class="star'+(PF.fav?' on':'')+'"></i> FAVS')}${b(PF.mine,'mine','MINE')}</div>`+
-  (PF.open?`<div class="pfl" role="group" aria-label="FORMATION">${['ALL',...FGS].map(g=>b(PF.fg===g,'fg:'+g,g+' '+(g==='ALL'?S.plays.length:cnt[g]||0))).join('')}</div>`:'')+
-  (PF.copen?`<div class="pfl pfcn" role="group" aria-label="CONCEPT">${b(cl==='ALL','ty:ALL','ALL')}${cons.map(c=>b(PF.cn===c.k,'cn:'+c.k,c.k)).join('')}</div><div class="pfl pfty" role="group" aria-label="By type"><span class="sm pfh2">By type</span>${TYS.filter(x=>x[0]!=='ALL'&&x[0]!=='SCREEN').map(([k,l])=>b(PF.ty===k,'ty:'+k,l)).join('')}</div>`:'')}
-function sugHtml(){if(window.__NOSUG||!G||G.dfo||!S.plays||S.plays.length<3)return'';const t=sugCached();if(!t.length)return'';const cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1;
- return`<div class="sm sugs">${sc(sugLine())}</div><h4 class="sugh">SUGGESTED</h4><div class="pgrid pcbig ofsug">${t.map(c=>pcBig(c.i,cur,true)).join('')}</div>`}   /* v4.80 (#183 item 3): ADVANCED's SUGGESTED uses the kit PLAY CARD (it was the old small side-by-side card) */
-function pcsDraw(){const e=$('pcs'),y=e.scrollTop,cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1,src=cdSrc(),fl=!!(G&&G.flip);let L=starterIdx();S.plays.forEach((p,i)=>{if(p&&/HAIL MARY/.test(p.name)&&!L.includes(i)&&sitOk(p))L.push(i)});   /* v4.57 (#135): STARTER / ALL PLAYS removed: SIMPLE is the starter list; v4.60: HAIL MARY joins it at the end of a half (sitOk) */   /* v3.41: STARTER / ALL PLAYS tabs; the setting CALL A PLAY OPENS ON picks the first one */
- const bar=G&&!G.dfo?`<details class="pcopt"${src==='RND'||fl?' open':''}><summary class="btn xs alt">OPTIONS</summary>${(()=>{try{return ofxSwitch().replace('ofxs dfxs','ofxs dfxs kt-tabs')}catch(x){return''}})()}<div class="row pcr"><button type="button" class="btn alt ${src==='RND'?'on':''}" data-a="rand">RANDOM</button><button type="button" class="btn alt ${fl?'on':''}" data-a="flip" aria-pressed="${fl}">FLIP: ${fl?'ON':'OFF'}</button></div></details>`:'';   /* v4.65 (#148 KIT): RANDOM and FLIP under OPTIONS (open when one is on) */
- const ox=(()=>{try{return ofxSheet(cur)}catch(x){return null}})();   /* v4.17: BASIC concept cards / ADVANCED concept groups (ofx.js) */
- if(ox!==null){e.innerHTML=`<div class="pch"><h3>PLAY CALL</h3><button class="btn alt" data-a="close">CLOSE</button></div>${ofxSug(cur)||sugHtml()}${bar}${ox}${pcStrip()}<div class="row"><button class="btn alt" data-a="close">CLOSE</button><span class="sm">${sc(`DESIGN NEW PLAYS IN THE PLAYBOOK, BETWEEN GAMES`)}</span></div>`;
-  e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));try{pcBigPaint(e,fl)}catch(x){quiet('pc:pcsDraw',x)}e.scrollTop=y;nmFit(e);return}
- const cas=styShows('sugFirst'),sg=cas?(()=>{try{const t=sugCached();return t.length?t[0].i:-1}catch(x){return-1}})():-1;if(sg>=0)L=[sg].concat(L.filter(i=>i!==sg));   /* v4.57 (#135): CASUAL: one grid, the suggested play first */
- if(cas){L=pcCas(L);e.innerHTML=`<div class="pch"><h3>PLAY CALL</h3><button class="btn alt" data-a="close">CLOSE</button></div><div class="pgrid pcbig pccas">${L.map(i=>pcBig(i,cur,i===sg)).join('')}</div>`;pcCasFit(e);try{pcBigPaint(e,fl)}catch(x){quiet('pc:pcsDraw',x)}e.scrollTop=0;nmFit(e);return}
- e.innerHTML=`<div class="pch"><h3>PLAY CALL</h3><button class="btn alt" data-a="close">CLOSE</button></div>${sugHtml()+bar}${L.length?`<div class="pgrid pcbig">${L.map(i=>pcBig(i,cur,i===sg)).join('')}</div>`:''}
- ${pcStrip()}<div class="row"><button class="btn alt" data-a="close">CLOSE</button><span class="sm">${sc(`DESIGN NEW PLAYS IN THE PLAYBOOK, BETWEEN GAMES`)}</span></div>`;
- e.querySelectorAll('canvas[data-gi],canvas[data-sg]').forEach(c=>thumb(c,S.plays[+(c.dataset.gi!=null?c.dataset.gi:c.dataset.sg)],fl));try{pcBigPaint(e,fl)}catch(x){quiet('pc:pcsDraw',x)}e.scrollTop=y;nmFit(e)}   /* v4.47 (#111): the big cards (ofx.js pcBig) */
-/* v5.83 (#513): CASUAL's plays on one screen: eight cards, picture and name, the suggested play first. L = the sheet, suggestion first; the kinds are mixed (two runs, the rest passes).
-   The suggestion still picks from the whole sheet, so nothing is out of the game */
-function pcCas(L){const want={RUN:2,QUICK:2,DEEP:2,MIDDLE:1,SCREEN:1},n={},out=[],ty=i=>{try{const p=S.plays[i];return p.run?'RUN':playType(p)}catch(e){return''}};
- for(const i of L){const t=ty(i);if(out.length<8&&(!out.length||/HAIL MARY/.test(S.plays[i].name)||(n[t]||0)<(want[t]||0))){out.push(i);n[t]=(n[t]||0)+1}}
- for(const i of L)if(out.length<8&&!out.includes(i))out.push(i);
- return out}
-/* the cards fill the sheet: 4 x 2 sideways, 2 x 4 upright; the picture is drawn in the shape it has */
-function pcCasFit(e){try{const g=e.querySelector('.pccas'),n=g.children.length,W=innerWidth,H=innerHeight,cols=W>H?4:2,rw=Math.ceil(n/cols);g.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
-  const top=g.getBoundingClientRect().top,h=Math.max(64,Math.min(220,Math.floor((H-top-14-(rw-1)*8)/rw)-32)),w=g.children[0].getBoundingClientRect().width-4;g.style.setProperty('--pch',h+'px');
-  g.querySelectorAll('canvas').forEach(c=>{c.width=Math.round(w*2);c.height=Math.round(h*2)})}catch(x){quiet('pc:pcCasFit',x)}}
 function openCalls(){try{tutMove('calls')}catch(e){quiet('pc:openCalls',e)}
- if(!G||G.mode!=='presnap'||PC.on)return;   /* v3.80: an open sheet keeps its tab and the play you tapped (a second open, from a stray tap through to PLAYS, used to reset it to SUGGESTED) */
- PC.tab=callTab0();PC.sel=null;PC.sugK=null;
- callPlay();PC.on=true;pcsDraw();show('pcs');try{const e=$('pcs');if(e.querySelector('.pccas')){pcCasFit(e);pcBigPaint(e,!!G.flip);nmFit(e)}}catch(x){quiet('pc:openCalls',x)}}   /* the cards are sized once the sheet is on the screen */
+ if(!G||G.mode!=='presnap'||PC.on)return;   /* v3.80: a second open, from a stray tap through to PLAYS, changes nothing */
+ PLC.reset();callPlay();PC.on=true;show('pcs');PLC.paint();try{$('pcs').querySelector('.kcb.on,.kcb').focus({preventScroll:true})}catch(x){quiet('pc:openCalls',x)}}   /* the sheet itself is plc.js (v5.98); it is on the screen first, so the pictures know their size */
 function closeCalls(){PC.on=false;show(null)}
+/* a play is called from the sheet or its info page: i = playbook index, -1 = PICK ONE FOR ME; fl = mirrored for this snap */
+function pcCall(i,fl){cdSet(i);if(G)G.flip=!!fl;if(i>=0&&S.plays[i])PLC.count(S.plays[i].name);closeCalls();applyCall()}
 function applyCall(keep){if(G&&G.mode==='presnap'){setRoutes(keep);alignDef();updCtl()}}
 function cdFlip(){if(!G||G.mode!=='presnap'||G.dfo)return;G.flip=!G.flip;applyCall(1)}
 /* ----- v3.69 TAP THE GAP (game logic only: p4.js draws the markers and handles the taps, dfo.js picks for the computer).
@@ -297,20 +258,5 @@ function gapComputer(){
  const ys=G.ol.map(o=>o.y).sort((a,b)=>a-b),lo=ys[0],hi=ys[ys.length-1],own=G.rn.hole.y>=(G.qb?G.qb.y:20)?1:-1;
  const cnt=s=>G.defs.filter(d=>d.x-l<=8&&(s>0?d.y>hi&&d.y-hi<=12:d.y<lo&&lo-d.y<=12)).length;
  if(cnt(-own)<=cnt(own)-2&&Math.random()<.6)return'flip'}   /* FLIP: the same call, mirrored; a random call keeps its play (keep) */
-$('pcs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PC.on)return;
- if(b.dataset.a==='close')closeCalls();
- else if(b.dataset.a==='rand'){cdSet(-1);closeCalls();applyCall()}
- else if(b.dataset.a==='flip'){cdFlip();pcsDraw()}
- else if(b.dataset.a==='tab'){PC.tab=b.dataset.t==='STARTER'?'STARTER':'ALL';pcsDraw()}
- else if(b.dataset.pf!=null){pfTap(b.dataset.pf);pcsDraw()}
- else if(b.dataset.a==='callit'){const i=PC.sel;if(i!=null&&S.plays[i]){cdSet(i);closeCalls();applyCall()}}
-   /* v4.28 (owner): ONE tap calls a play everywhere on the sheet (the v3.72 tap-then-CALL IT strip is gone) */
- else if(b.dataset.p!=null){cdSet(+b.dataset.p);closeCalls();applyCall()}});
-
-/* ----- v3.72 CLARITY: play descriptions and names that never break mid-word ----- */
+/* a play's own line */
 const pcDs=p=>{try{return playDs(p,NFLC,pbMine(p))}catch(e){return''}};
-const pcNm=n=>String(n||'').split(' ').map(w=>`<i class="nw">${hmEsc(w)}</i>`).join(' ');   /* each word stays whole (a hyphen too: TRIPS Y-CROSS); nmFit shrinks a word that is wider than its card */
-function pcStrip(){const i=PC.sel,p=i!=null?S.plays[i]:null;if(!p)return'';const mk=(()=>{try{return sugMake(sugFeat(p))}catch(e){return''}})(),d=pcDs(p);
- return`<div class="pcstrip" role="status"><span class="pcst"><b>${hmEsc(p.name)}</b>${mk?' · '+sc(mk):''}${d?' · '+hmEsc(d):''}${typeof roLineHtml==='function'?roLineHtml(p):''}</span><button type="button" class="btn" data-a="callit">CALL IT</button></div>`}
-function nmFit(root){try{root.querySelectorAll('.nw').forEach(w=>{const box=w.parentElement;if(!box)return;let f=1;w.style.fontSize='';
- while(f>0.55&&w.offsetWidth>box.clientWidth+0.5){f-=0.08;w.style.fontSize=f+'em'}})}catch(e){quiet('pc:nmFit',e)}}

@@ -16,11 +16,11 @@ const {chromium}=require('playwright'),fs=require('fs');let fails=0,n=0;const ok
     const cs=on?getComputedStyle(on):null,bg=cs?cs.backgroundColor:'',m=/rgba?\((\d+), (\d+), (\d+)/.exec(bg)||[0,0,0,0];
     o.groups[name]={n:bs.length,yellow:+m[1]>200&&+m[2]>180&&+m[3]<90,h:bs.map(x=>Math.round(x.getBoundingClientRect().height)),font:cs?cs.fontFamily.split(',')[0]:''}};
    const d=pp.stdDraft('KIT LEAGUE',undefined,false);pp.stdNew(d,1);const id=pp.S().id;
-   pp.hmPlay(id);await W(150);document.querySelector('#hub [data-go="stand"]').click();await W(250);look('#sub','league sections');
+   pp.hmPlay(id);await W(150);document.querySelector('#nav [data-shn=league]').click();await W(250);look('#sub .shtb','league sections');
    pp.openSet();await W(250);look('.screen.on .setr, .setr','settings categories');
    pp.hmPlay(id);await W(150);try{pp.glOpen?pp.glOpen():document.querySelector('[data-go="stats"],[data-shs="stats"]').click()}catch(e){}await W(250);
    const gl=document.querySelector('.glw');o.statsTxt=gl?gl.innerText.replace(/\s+/g,' ').slice(0,160):'no stats screen';look('.glt[role=tablist]','STATS');
-   pp.hmPlay(id);await W(150);document.querySelector('#hub [data-go="ros"]').click();await W(250);const ros=document.querySelector('.screen.on');
+   pp.hmPlay(id);await W(150);pp.openRoster();await W(250);const ros=document.querySelector('.screen.on');
    o.ros={i:!!ros.querySelector('details.kti>summary'),open:!!ros.querySelector('details.kti[open]'),first:(ros.querySelector('.rrw,.card')||{}).className||''};
    /* the tap tick: count kitTick calls */
    let ticks=0;const k0=pp.kitTick;window.__pp.kitTick=()=>{ticks++};

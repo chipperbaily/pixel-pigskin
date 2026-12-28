@@ -1,12 +1,9 @@
-/* ---------- v5.66 (#409): BEFORE A RANKED GAME, AND THE RANKED TEAM IN LOOK'S OWN EDITOR ----------
-   PLAY RANKED opens one page (overlay rku) made of the parts a league game uses: the two-team picture and the uniform sheet (fo.js), YOU and the rival. EDIT COLORS AND UNIFORMS in the
-   sheet opens LOOK (hm.js cz...) on that team: the same PICK A COLOR sheet with ANY COLOR. There is no second colour editor (rt.js lost its COLORS and UNIFORM tabs).
-   HOW: rkuL() is a two-team league record (0 = my ranked team, 1 = the rival) that czTarget returns for HOME.cz.src 'rk'; czSave gives it back to rkuSave.
-   SAVED: my team in pixelPigskin.rkTeam (w = the wardrobe: my own uniforms, the picked colours, what is worn), each rival's in pixelPigskin.rkRivals by rank. The cloud profile's
-   team (tm) carries the wardrobe as one text, w (v5.68), so another phone and friends' lists show it.
-   AUTO-PICK (set.js rkauto, off by default): PLAY RANKED skips the page and wears what was worn last. Looks only: nothing here changes play. */
+/* ---------- v5.66 (#409): THE RANKED TEAM AND THE RIVALS AS TEAM RECORDS ----------
+   rkuL() is a two-team record (0 = my ranked team, 1 = the rival) for the uniform sheet (fo.js) and the game; rkuSave gives a pick back. v6.03 (#614): the page before a ranked kickoff and AUTO-PICK are gone; PLAY on RANKED kicks off.
+   SAVED: my team in pixelPigskin.rkTeam (w = the wardrobe: my own uniforms, the picked colours, what is worn), a rival's picked look in pixelPigskin.rkRivals by rank (from before v6.03; still worn). The cloud profile's
+   team (tm) carries the wardrobe as one text, w (v5.68), so another phone and friends' lists show it. Looks only: nothing here changes play. */
 const RKU_MAX=4000;   /* the longest wardrobe text on the account (firestore.rules fdTeamOK) */
-const RKU={L:null,ix:-1,ret:''},RKU_K='pixelPigskin.rkRivals';
+const RKU={L:null,ix:-1},RKU_K='pixelPigskin.rkRivals';
 /* ----- a wardrobe, small: {own, ed, th, g, s, e, sel}; everything read back is checked ----- */
 function rkuFixW(w){try{if(typeof w==='string')w=w.length<=RKU_MAX?JSON.parse(w):null;if(!w||typeof w!=='object')return null;const o={own:[],ed:[]},hx=v=>typeof v==='string'&&RT_HEX.test(v),pc=(k,x)=>{const q={};if(!x||typeof x!=='object')return null;for(const f of CZ_F[k])if(hx(x[f]))q[f]=x[f];q.n=String(x.n||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,8);q.o=1;return CZ_F[k].every(f=>f==='sleeve'||q[f])?q:null};
   for(const u of(Array.isArray(w.own)?w.own:[]).slice(0,CZ_MAXU)){const s={};if(u&&u.s&&CZ_C.every(([k])=>(s[k]=pc(k,u.s[k]))))o.own.push({s,sel:[]})}
@@ -38,32 +35,9 @@ const rkuRivalUni=(v,mj)=>{const b=rkuRivalTeam(v);if(!rkuRivals()[v.ix])rkuApar
 function rkuRivalHelm(v){try{const o=rkuRivals()[v.ix];if(!o)return null;const h=lgUni(rkuRivalTeam(v)).helmet;return{sh:h.shell,st:h.stripe,fm:h.mask,lg:h.logo}}catch(e){return null}}
 /* ----- the two-team record the editor and the sheet work on ----- */
 function rkuL(fresh){const v=rkuRr();if(fresh||!RKU.L||RKU.ix!==v.ix){const a=rkuMine(rtGet()),b=rkuRivalTeam(v);a._rt=1;b.id=1;if(!rkuRivals()[v.ix])rkuApart(a,b);RKU.ix=v.ix;RKU.L={_rk:1,name:'RANKED',me:0,conf:['RANKED'],div:[''],teams:[a,b]}}return RKU.L}
-function rkuSave(L){try{const a=L.teams[0],b=L.teams[1],t=rtGet(),wa=rkuW(a),s=wa.sel,j=s.jersey;t.c=a.col.c;t.d=a.col.d;t.w=wa;if(j<=2&&CZ_C.every(([k])=>s[k]===j))t.u=j;rtSet(t);
+const rkuB0=()=>JSON.stringify({c:RKU.L.teams[1].col.c,d:RKU.L.teams[1].col.d,w:rkuW(RKU.L.teams[1])});
+/* MY TEAM as a team record, for SCRIMMAGE and a friend game: a uniform picked there is worn everywhere outside leagues */
+function rkuMyT(){if(!RKU.L){rkuL(false);RKU.b0=rkuB0()}return RKU.L.teams[0]}
+function rkuSave(L){try{const a=L.teams[0],b=L.teams[1],t=rtGet(),wa=rkuW(a),s=wa.sel,j=s.jersey;t.c=a.col.c;t.d=a.col.d;t.w=wa;const b0=MTE.own0(t);if(j<=2&&CZ_C.every(([k])=>s[k]===j))t.u=j;if(t.k&&j>=b0&&j-b0<t.k.L.length&&CZ_C.every(([k])=>s[k]===j))t.k.u=j-b0;rtSet(t);
   const o=rkuRivals(),v=rkuRr(),was=o[v.ix],q={c:b.col.c,d:b.col.d,w:rkuW(b)};if(was||JSON.stringify(q)!==RKU.b0){o[v.ix]=q;lsSet(RKU_K,JSON.stringify(o))}}catch(e){quiet('rku:rkuSave',e)}resetSprites()}
-/* ----- the page ----- */
-const rkuAuto=()=>{try{return setGet('rkauto')===1}catch(e){return false}};
-function rkuAutoBtn(){const on=rkuAuto();return`<button type="button" class="rkuck${on?' on':''}" role="checkbox" aria-checked="${on}" data-rku="auto"><i aria-hidden="true">${on?'✓':''}</i><span>AUTO-PICK UNIFORMS (don't ask again)</span></button>`}
-function rkuRow(){const on=rkuAuto();return`<div class="stw rkaw">${crow('RANKED UNIFORMS',[['0','PICK'],['1','AUTO']].map(x=>`<button class="btn xs ${(x[0]==='1')===on?'sel':'alt'}" data-rkas="${x[0]}" aria-pressed="${(x[0]==='1')===on}">${x[1]}</button>`).join(''))}<div class="sm spdn">PICK: PLAY RANKED shows both teams first. AUTO: it kicks off right away in the uniforms worn last.</div></div>`}
-function rkuHtml(){const L=rkuL(),v=rkuRr(),pl=rkLoad().r==null,T=(i,role,who)=>({kind:'rk',t:L.teams[i],away:!!i,name:L.teams[i].name,role,who,sub:'RANKED'});
- return`<div class="rks rkus"><div class="rktop"><button class="btn alt rktb" data-rku="back">BACK</button><h1 class="mh">${pl?'PLACEMENT GAME':'RANKED GAME'}</h1><span class="rkfill"></span><button class="btn alt rktb" data-rku="team">MY TEAM</button></div>
- ${foHtml('rku',T(0,'YOU','YOUR TEAM.'),T(1,'RIVAL','THE RIVAL.'),true)}
- <p class="rksub rkuh">Tap a team to change its uniform or colors.</p><div id="rkuw" role="status">${rkuWarn(L)}</div>${rkuAutoBtn()}
- <div class="rkplay"><button class="btn rkgo" data-rku="go">KICK OFF</button></div></div>`}
-function rkuWarn(L){try{return jClose(rkuU(L.teams[0],lgUni(L.teams[0])).jersey.main,lgUni(L.teams[1]).jersey.main)<XQ_DE?'<p class="czp czwr"><b class="czwi" aria-hidden="true">!</b><span>The jerseys are close. The rival will wear another uniform in the game.</span></p>':''}catch(e){return''}}
-function rkuOpen(fresh){if(rkSaved()){rkOpen();return}rkuL(fresh!==false);RKU.b0=JSON.stringify({c:RKU.L.teams[1].col.c,d:RKU.L.teams[1].col.d,w:rkuW(RKU.L.teams[1])});try{ttlHide()}catch(x){quiet('rku:rkuOpen',x)}try{scrOvHide('rk')}catch(x){quiet('rku:rkuOpen',x)}try{scrOvHide('rt')}catch(x){quiet('rku:rkuOpen',x)}
- const e=scrOvMake('rku');const h=$('fosh');if(h&&e.contains(h))$('view').appendChild(h);e.innerHTML=rkuHtml();scrOvShow('rku');foPaintAll(e);const b=e.querySelector('.rkgo');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('rku:rkuOpen',x)}}
-/* PLAY RANKED: the page, or straight to the kickoff with AUTO-PICK */
-function rkuPlay(){if(rkSaved())return;if(rkuAuto())rkGo();else rkuOpen()}
-/* LOOK's editor on team i; ret = where BACK goes ('rku' this page, 'rt' MY RANKED TEAM) */
-function rkuEdit(i,ret){if(!RKU.L)rkuL(true);if(RKU.b0==null)RKU.b0=JSON.stringify({c:RKU.L.teams[1].col.c,d:RKU.L.teams[1].col.d,w:rkuW(RKU.L.teams[1])});try{ttlHide()}catch(x){quiet('rku:rkuEdit',x)}for(const k of['rk','rku','rt'])try{scrOvHide(k)}catch(x){quiet('rku:rkuEdit',x)}
- HOME.cz={src:'rk',team:i,cat:'helmet',step:'team'};HOME.tab='cz';HOME.ret=ret;HOME.del=null;UI.hm=true;show('menu');renderHome()}
-/* BACK in LOOK (fo.js foBack) */
-function rkuBack(r){HOME.cz={src:'draft',team:0};HOME.tab='lg';renderHome();if(r==='rt')rtOpenEd();else rkuOpen(false)}
-/* LOGO COLOR on MY RANKED TEAM: the same PICK A COLOR sheet, on the worn helmet */
-function rkuLogo(op){rkuL(true);const L=RKU.L;RKU.b0=JSON.stringify({c:L.teams[1].col.c,d:L.teams[1].col.d,w:rkuW(L.teams[1])});HOME.ret='rt';HOME.cz={src:'rk',team:0,cat:'helmet',ut:0,ui:L.teams[0].wd.sel.helmet};$('rt').appendChild(czShHost());czShOpen({t:'color',p:'w:logo'},op)}
-{const c0=czShClose;czShClose=function(){const h=$('czsh'),in_=h&&h.parentNode&&h.parentNode.id==='rt',r=c0.apply(this,arguments);if(in_){$('view').appendChild(h);HOME.ret=null;HOME.cz={src:'draft',team:0};rtDraw()}return r}}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rku],[data-rkas]');if(!b)return;const a=b.dataset.rku;
- if(b.dataset.rkas!=null){setSet('rkauto',b.dataset.rkas==='1'?1:0);const w=b.closest('.rkaw');if(w)w.outerHTML=rkuRow();return}
- if(a==='auto'){setSet('rkauto',rkuAuto()?0:1);const n=document.createElement('div');n.innerHTML=rkuAutoBtn();const x=n.firstChild;b.replaceWith(x);x.focus({preventScroll:true})}
- else if(a==='back'){scrOvHide('rku');rkOpen()}else if(a==='team'){scrOvHide('rku');rtOpenEd()}else if(a==='go'){scrOvHide('rku');rkGo()}}catch(x){quiet('rku:on click',x)}});
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKU,rkuOpen,rkuPlay,rkuEdit,rkuL,rkuSave,rkuFixW,rkuW,rkuTeam,rkuRivals,rkuRivalUni,rkuLogo})}catch(e){quiet('rku:start',e)}})}catch(e){quiet('rku:start',e)}
+try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKU,rkuL,rkuSave,rkuFixW,rkuW,rkuTeam,rkuRivals,rkuRivalUni})}catch(e){quiet('rku:start',e)}})}catch(e){quiet('rku:start',e)}

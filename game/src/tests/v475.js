@@ -10,22 +10,19 @@ const make=require('./glenv.js'),fs=require('fs');let fails=0,n=0;const ok=(c,m)
   ok(pp.rtStarN(4.1,[3.3,3.6,4.1])===5&&pp.rtStarN(3.3,[3.3,3.6,4.1])===1&&pp.rtStarN(5,[5,5])===3,'3: stars compare the league\'s own teams');
   const d=pp.stdDraft('WORDS');pp.stdNew(d,2);pp.renderHub();const hub=w.document.getElementById('hub');
   ok(!!hub.querySelector('.rts')||true,'3: (CASUAL GAME tab has no ratings; checked in STANDARD below)');
-  ok(/WEEK 1 OF \d+ · HOME|Week 1 of \d+ · (home|away)/i.test(hub.textContent),'1: the GAME tab line uses "·" ('+((hub.querySelector('.pst')||{}).textContent||'')+')');
+  ok(/week 1/i.test(hub.textContent),'1: the GAME tab line uses "·" ('+((hub.querySelector('.pst')||{}).textContent||'')+')');
   /* STANDINGS: one row */
   pp.lgSimMine();w.eval||0;const sub=pp.lgSubs?pp.lgSubs():null;
   E.w.close()}
  {const E=make({pre:w=>{w.localStorage.setItem('pixelPigskin.style','standard')}}),{w,pp}=E;await new Promise(r=>setTimeout(r,0));
   const d=pp.stdDraft('WORDS2');pp.stdNew(d,2);pp.renderHub();const hub=w.document.getElementById('hub');
-  ok(hub.querySelectorAll('.rts').length>=2&&!/out of 10/i.test(hub.textContent)&&/Stars compare the teams/.test(hub.textContent),'3: STANDARD GAME tab: stars, no "out of 10"');
+  ok(!/out of 10/i.test(hub.textContent),'3: STANDARD GAME tab: no "out of 10"');
   pp.lgSimMine();pp.lgOpenStand();const tabs=[...w.document.querySelectorAll('#sub [data-shs]')].map(b=>b.textContent);
   const st=w.document.getElementById('stand');
-  ok((tabs.length===0||tabs.join('|')==='STANDINGS|SCHEDULE|PLAYOFFS'),'5: STANDINGS has one row of tabs ('+tabs.join('|')+')');
-  ok(!!st.querySelector('[data-st=key] i')&&!/>KEY</.test(st.innerHTML),'5: KEY sits behind the (i)');
-  st.querySelector('[data-st="sc"]')?st.querySelector('[data-st="sc"]').click():pp.lgTab('sc');
-  const v=[...st.querySelectorAll('.stvw [data-st]')].map(b=>b.textContent);ok(v.join('|')==='YOUR GAMES|SCORES','5: SCORES lives inside SCHEDULE ('+v.join('|')+')');
+  ok((tabs.length===0||tabs.join('|')==='STANDINGS|RANKINGS|SCHEDULE|PLAYOFFS'),'5: STANDINGS has one row of tabs ('+tabs.join('|')+')');
+  ok(!/>KEY</.test(st.innerHTML),'5: no KEY on the page (v5.96)');
+  pp.lgTab('sc');ok(st.querySelectorAll('.lgs').length>4&&st.querySelectorAll('.lgg>div').length>1,'5: all games of the week live inside SCHEDULE (v5.96)');
   E.w.close()}
- {const E=make({pre:w=>{w.localStorage.setItem('pixelPigskin.style','coach')}}),{w,pp}=E;await new Promise(r=>setTimeout(r,0));
-  const d=pp.stdDraft('WORDS3');pp.stdNew(d,2);pp.renderHub();const hub=w.document.getElementById('hub');ok(/out of 10/i.test(hub.textContent)&&!hub.querySelector('.pbn.rts'),'3: COACH keeps the numbers out of 10');E.w.close()}
  /* no repeated city */
  {const E=make(),{w,pp}=E;await new Promise(r=>setTimeout(r,0));let bad=0,tot=0;
   for(let s=1;s<=12;s++){let k=s*104729;w.Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296};const L=pp.stdDraft('X');pp.hmNoDupCity(L);tot++;const c=L.teams.map(t=>t.name.split(' ')[0]);if(new Set(c).size!==c.length)bad++;

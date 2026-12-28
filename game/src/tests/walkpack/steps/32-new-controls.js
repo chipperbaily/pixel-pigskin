@@ -1,5 +1,5 @@
-// STADIUM's CONTROLS (#412, #413, v5.68): one text on the first-game card and in HOW TO PLAY, controller included; a controller's A snaps a STADIUM play once and throws nothing. (The whole drive by controller and by keyboard: tests/v568.js.)
-if(!pp.n3CanOffer()){ok(true,'STADIUM is not offered on this device: nothing to check');}else{
+// GRIDIRON's CONTROLS (#412, #413, v5.68): one text on the first-game card and in HOW TO PLAY, controller included; a controller's A snaps a GRIDIRON play once and throws nothing. (The whole drive by controller and by keyboard: tests/v568.js.)
+if(!pp.n3CanOffer()){ok(true,'GRIDIRON is not offered on this device: nothing to check');}else{
 localStorage.removeItem('pixelPigskin.n3Card');pp.setSet('n3look','spr');pp.newFranchise('OF',0);pp.HOME.tab='help';pp.renderHome();await W(300);const help=[...document.querySelectorAll('#menu .hpc p')].map(e=>e.textContent);
 const PAD={id:'Pad',index:0,connected:true,mapping:'standard',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};navigator.getGamepads=()=>[PAD];
 pp.HOME.tab='ex';pp.renderHome();await W(300);pp.setSet('engine','new');await W(150);document.querySelector('[data-xh="go"]').click();let card=null;

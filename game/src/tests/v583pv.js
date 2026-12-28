@@ -1,4 +1,4 @@
-/* v5.83 (#521) STADIUM's default camera, PIXEL VIEW, by touch on the folder's pack: a drive of pulls from the QB (it snaps, aims, throws), ARCADE by default, and no "undefined" at the landing spot. node v583pv.js [root] */
+/* v5.83 (#521) GRIDIRON's default camera, PIXEL VIEW, by touch on the folder's pack: a drive of pulls from the QB (it snaps, aims, throws), ARCADE by default, and no "undefined" at the landing spot. node v583pv.js [root] */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..')),LOOK=process.argv[3]||'3d';let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 const TY={'.html':'text/html','.js':'text/javascript','.json':'application/json'};

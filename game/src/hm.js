@@ -1,10 +1,10 @@
 /* own names hidden (#556): 84 names stay in this file, 56 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let HOME,hmEsc,hmShape,hmNoDupCity,hmDraft,hmName,openMenu,openLook,openHelp,hmTab,renderHome,tbFit,mrotUI,hmBks,hmInj,hmAiT,hmBootEnd,hmNew,hmTsRow,hmTeamOv,NLMO_KEY,hmQuickApply,CZ_C,CZ_F,CZ_MAXU,czMk,czSet,czJs,czUniK,czUnis,czOwnOf,czWd,czMark,czEditsOf,czApplyEd,czRebuild,czColWarn,czDraw,czWarn,czRedraw,czSetColor,czSleeveSame,czShHost,czShOpen,czShClose,hmCtTeams,hmCtInner,hmCtCopy,hmCpFill,hmMake,hmCopyLeague,hmStart,hmRename,hmPlay,ttlEl,ttlHide;
-{hmNoDupCity=hmNoDupCity$;hmDraft=hmDraft$;hmName=hmName$;openMenu=openMenu$;openLook=openLook$;openHelp=openHelp$;hmTab=hmTab$;renderHome=renderHome$;tbFit=tbFit$;mrotUI=mrotUI$;hmBks=hmBks$;hmBootEnd=hmBootEnd$;hmNew=hmNew$;hmTsRow=hmTsRow$;hmTeamOv=hmTeamOv$;hmQuickApply=hmQuickApply$;czMk=czMk$;czSet=czSet$;czUnis=czUnis$;czOwnOf=czOwnOf$;czWd=czWd$;czEditsOf=czEditsOf$;czApplyEd=czApplyEd$;czRebuild=czRebuild$;czColWarn=czColWarn$;czDraw=czDraw$;czWarn=czWarn$;czRedraw=czRedraw$;czSetColor=czSetColor$;czSleeveSame=czSleeveSame$;czShHost=czShHost$;czShOpen=czShOpen$;czShClose=czShClose$;hmCtTeams=hmCtTeams$;hmCtInner=hmCtInner$;hmCtCopy=hmCtCopy$;hmCpFill=hmCpFill$;hmMake=hmMake$;hmCopyLeague=hmCopyLeague$;hmStart=hmStart$;hmRename=hmRename$;hmPlay=hmPlay$;ttlEl=ttlEl$;ttlHide=ttlHide$;
+let HOME,czSave,hmEsc,hmShape,hmNoDupCity,hmDraft,hmName,openMenu,openLook,openHelp,hmTab,renderHome,mrotUI,hmBks,hmInj,hmAiT,hmBootEnd,hmNew,hmTsRow,hmTeamOv,hmQuickApply,CZ_C,CZ_F,CZ_MAXU,CZ_PAL,czMk,czSet,czJs,czUniK,czUnis,czOwnOf,czWd,czMark,czEditsOf,czApplyEd,czRebuild,czColWarn,czDraw,czWarn,czRedraw,czSetColor,czSleeveSame,czShHost,czShOpen,czShClose,hmCtTeams,hmCtInner,hmCtCopy,hmCpFill,hmMake,hmCopyLeague,hmStart,hmRename,hmPlay,ttlEl,ttlHide;
+{czSave=czSave$;hmNoDupCity=hmNoDupCity$;hmDraft=hmDraft$;hmName=hmName$;openMenu=openMenu$;openLook=openLook$;openHelp=openHelp$;hmTab=hmTab$;renderHome=renderHome$;mrotUI=mrotUI$;hmBks=hmBks$;hmBootEnd=hmBootEnd$;hmNew=hmNew$;hmTsRow=hmTsRow$;hmTeamOv=hmTeamOv$;hmQuickApply=hmQuickApply$;czMk=czMk$;czSet=czSet$;czUnis=czUnis$;czOwnOf=czOwnOf$;czWd=czWd$;czEditsOf=czEditsOf$;czApplyEd=czApplyEd$;czRebuild=czRebuild$;czColWarn=czColWarn$;czDraw=czDraw$;czWarn=czWarn$;czRedraw=czRedraw$;czSetColor=czSetColor$;czSleeveSame=czSleeveSame$;czShHost=czShHost$;czShOpen=czShOpen$;czShClose=czShClose$;hmCtTeams=hmCtTeams$;hmCtInner=hmCtInner$;hmCtCopy=hmCtCopy$;hmCpFill=hmCpFill$;hmMake=hmMake$;hmCopyLeague=hmCopyLeague$;hmStart=hmStart$;hmRename=hmRename$;hmPlay=hmPlay$;ttlEl=ttlEl$;ttlHide=ttlHide$;
 
 /* ---------- home page (v1.40): saved leagues, new league, customize, how to play ---------- */
 HOME={inj:'OFF',tab:'lg',fmt:'STD|NFL',lk:'NFL',pl:'STD',cs:{teams:16,conferences:2,divisions:2,games:12,playoff:8},nm:'',drafts:{},pick:0,cz:{src:'draft',team:0},del:null,ren:null};   /* v2.42: lk = LEAGUE (NFL, COL, 8, CUSTOM), pl = PLAYERS (STD or CLS); fmt is the key of the open draft */
-const hmTabs=[['lg','MY LEAGUES'],['new','NEW LEAGUE'],['ex','QUICK PLAY'],['cz','CUSTOMIZE'],['help','HOW TO PLAY']];
+const hmTabs=[['lg','MY LEAGUES'],['new','NEW LEAGUE'],['ex','SCRIMMAGE'],['cz','CUSTOMIZE'],['help','HOW TO PLAY']];
 hmEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* v2.42 LEAGUE SHAPES: the NEW LEAGUE choices. LEAGUE: NFL (32 teams), COLLEGE (60), 8 TEAMS, CUSTOM (steppers). PLAYERS: STANDARD (every team has real players, std.js) or CLASSIC (the old simple league, NFL or college only). */
 const hmBase=()=>HOME.lk==='NFL'?'NFL':HOME.lk==='COL'?'COLLEGE':HOME.lk==='CUSTOM'?Object.assign({},HOME.cs):undefined;
@@ -39,28 +39,22 @@ function hmPicked(){HOME.pick=0;const L=hmDraft();if(L&&HOME.nm)L.name=HOME.nm;f
 function openMenu$(){if(S&&!S.sbx)save();UI.hm=true;HOME.ret=null;HOME.tab=rdVis().length?'lg':'new';HOME.del=null;renderHome();show('menu')}
 function czFocusKey(){const a=document.activeElement;if(!a||a.tagName==='INPUT'||!$('mbody').contains(a))return null;const q=[...a.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${x.value}"]`).join('');return q?'#mbody '+q:null} /* v2.04: a button that re-draws the LOOK tab keeps focus */
 /* v2.05: LOOK under TEAM and HELP under MORE: the same screens as the home tabs (renderHome draws them into #mbody), shown inside the shell with their own screen ids */
-function openLook$(){if(!S||!S.lg||(S.lnk&&!S.lnk.l2))return;   /* v2.42: a Standard league can be dressed too (what you change goes back into the league record, std.js stdLookBack). v2.98: a linked league of layout 2 can dress MY team (see czTarget, czSave); an older linked league cannot */
- save();UI.hm=false;HOME.cz={src:S.id,team:S.lg.me};HOME.tab='cz';HOME.ret=null;HOME.del=null;show('look');renderHome()}
-function openHelp$(){HOME.tab='help';HOME.ret=null;HOME.del=null;show('help');renderHome()}
+function openLook$(){if(!S||!S.lg||(S.lnk&&!S.lnk.l2))return;save();MTE.open('lg',S.id);return}   /* v5.94 (#593): MY TEAM; the other teams and the league's names: TEAMS > OTHER TEAMS */
+function openHelp$(){HTP.open();UI.hm=true;HOME.tab='help';HOME.ret=null;HOME.del=null;show('help');renderHome()}   /* htp.js */
 function hmTab$(k){HOME.tab=k;HOME.del=null;HOME.join=null;HOME.ret=null;renderHome()} /* v2.01: the five home tabs are drawn by the nav (sh.js) */
 function renderHome$(){
- const f={lg:hmLeagues,new:hmNew,ex:hmExh,cz:hmCustom,help:hmHelp}[HOME.tab],cz=HOME.tab==='cz',m=$('menu'),st=cz?m.scrollTop:0,fk=cz?czFocusKey():null;
+ const f={lg:hmLeagues,new:hmNew,ex:hmExh,cz:hmCustom,help:HTP.html}[HOME.tab],cz=HOME.tab==='cz',m=$('menu'),st=cz?m.scrollTop:0,fk=cz?czFocusKey():null;
  if(!cz)czShClose(true);
  $('mbody').innerHTML=f();
  if(cz){czDraw();m.scrollTop=st;const e=fk&&document.querySelector(fk);if(e)try{e.focus({preventScroll:true})}catch(x){quiet('hm:renderHome$',x)}}
- mrotUI();pwaUI();cgFoot();shDraw();foPaintAll($('mbody'));if(HOME.tab==='new')tbFit()}
-/* v4.54 (#127 12): NEW LEAGUE team names: the regular font, one line, shrunk to fit (never cut) */
-function tbFit$(r){try{const go=()=>(r||document).querySelectorAll('.tg .tb .tbn').forEach(n=>{const t=n.firstChild&&n.firstChild.nodeType===3?n:n;n.style.fontSize='';let f=parseFloat(getComputedStyle(n).fontSize)||14,k=0;while(n.scrollWidth>n.clientWidth+1&&f>8&&k++<12){f-=1;n.style.fontSize=f+'px'}});go();requestAnimationFrame(go)}catch(e){quiet('hm:tbFit$',e)}}
-/* v1.89: the AUTO / FLIP direction only matters while UPRIGHT PLAY is ON */
-function mrotUI$(){const e=$('mrot');if(e){e.innerHTML='';return}   /* v4.54 (#127 14): AUTO / FLIP moved to SETTINGS > DEVICE, under UPRIGHT PLAY */
- if(e)e.innerHTML=coarse()&&upOn()?`<span class="sm">${sc(`UPRIGHT PLAY TURNS:`)}</span><button class="btn xs ${rotPref()===1?'sel':'alt'}" data-rot="1">AUTO</button><button class="btn xs ${rotPref()===-1?'sel':'alt'}" data-rot="-1">FLIP</button><p class="glmsg mrotn">Which way the field turns when you play with the phone upright.</p>`:''}   /* v3.57: says what it is */
+ mrotUI();pwaUI();cgFoot();shDraw();foPaintAll($('mbody'))}
+function mrotUI$(){const e=$('mrot');if(e)e.innerHTML=''}
 
 /* ----- tab 1: saved leagues ----- */
 /* v2.46: BACKUPS AND CODES: a small sheet with the three things that used to be loose buttons */
 function hmBks$(){cgOpen('list')}   /* v3.61: one SAVES AND CODES screen (cg.js), the same from MY LEAGUES and SETTINGS > DEVICE */
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hm]');if(!b)return;if(b.dataset.hm==='bks')hmBks();else if(b.dataset.hm==='tut'){try{localStorage.removeItem('pixelPigskin.tut')}catch(z){/*fine: storage*/}styFirst(tutGo)}}catch(x){quiet('hm:on click',x)}});
 function hmLeagues(){
- if(HOME.join)return lnJoinHtml();   /* v2.33: JOIN LEAGUE (a linked league) */
  const olc=olHomeCard();if(olc)return olc+hmLeagues0();return hmLeagues0()}
 function hmLeagues0(){
  const ix=rdVis();acKick();const ac=acRows(ix);   /* v2.43: the leagues in the account too, each marked ON THIS PHONE / IN YOUR ACCOUNT */
@@ -95,11 +89,10 @@ function hmBootEnd$(){HM_BOOT=false;try{if(HOME.tab==='new'&&HM_BOOT_SKIP)reques
 let HM_BOOT_SKIP=false;
 function hmNew$(){
  if(HM_BOOT){HM_BOOT_SKIP=true;return''}
- if(HOME.qk==null){HOME.qk=rdVis().length===0||!styShows('nlfull');if(HOME.qk)hmQuickApply(true)}   /* v3.40: QUICK LEAGUE is picked for a player with no leagues */   /* v3.46: before the draft is made, so the first QUICK LEAGUE screen shows its 8 teams */
+ if(HOME.qk==null){HOME.qk=rdVis().length===0||!styShows('credits');if(HOME.qk)hmQuickApply(true)}   /* v3.40: QUICK LEAGUE is picked for a player with no leagues */   /* v3.46: before the draft is made, so the first QUICK LEAGUE screen shows its 8 teams */
  const sh=hmShape(),L=sh.ok?hmDraft():null,cf=L?lgCfg(L):null,cls=HOME.pl==='CLS',cs=HOME.cs;
  const lkb=(k,l)=>`<button class="btn xs ${HOME.lk===k?'on':'alt'}" data-lk="${k}" aria-pressed="${HOME.lk===k}"${cls&&(k==='8'||k==='CUSTOM')?' disabled':''}>${l}</button>`;
  const stp=(k,l,v)=>crow(l,`<button class="btn xs alt" data-cs="${k}:-1" aria-label="LESS ${l}">-</button><b style="min-width:3em;color:var(--c-acc)">${v}</b><button class="btn xs alt" data-cs="${k}:1" aria-label="MORE ${l}">+</button>`);
- const qk=!!HOME.qk;
  const sizeH=`${crow('LEAGUE',lkb('NFL','PRO 32')+lkb('COL','COLLEGE 60')+lkb('8','8 TEAMS')+lkb('CUSTOM','CUSTOM'),'g2')}
  `,customH=`${HOME.lk==='CUSTOM'&&!cls?`<div class="card" style="flex:none;width:100%;max-width:34em">${`${crow('TIES',[[1,'ON'],[0,'OFF']].map(([v,t])=>`<button class="btn xs ${(!cs.noTie)===!!v?'on':'alt'}" data-act2="ties" data-iv="${v}" aria-pressed="${(!cs.noTie)===!!v}">${t}</button>`).join(''))}<div class="sm nlh">${sc(cs.noTie?`NO TIES: A TIED GAME GOES ON UNTIL SOMEONE WINS. THE RANKING AND THE PLAYOFF OPTIONS BELOW ARE ON.`:`TURN TIES OFF TO GET THE RANKING, PLAYOFFS BY RANK AND CONFERENCE PLAYOFFS.`)}</div>`}${stp('teams','TEAMS',cs.teams)+stp('conferences','CONFERENCES',cs.conferences)+stp('divisions','DIVISIONS PER CONFERENCE',cs.divisions?cs.divisions:'NONE')+stp('games','GAMES',cs.games)+stp('playoff','PLAYOFF TEAMS',cs.playoff)}${sh.ok?'':`<p class="sm" style="color:var(--c-bad)" role="alert">${sc(hmEsc(sh.msg.toUpperCase()))}</p>`}</div>`:''}`,playersH=`${crow('PLAYERS',`<button class="btn xs ${HOME.pl==='STD'?'on':'alt'}" data-pl="STD" aria-pressed="${HOME.pl==='STD'}">STANDARD</button><button class="btn xs ${HOME.pl==='FULL'?'on':'alt'}" data-pl="FULL" aria-pressed="${HOME.pl==='FULL'}">FULL</button>`)}
  <div class="sm nlh">${sc(HOME.pl==='FULL'?`FULL: 40 PLAYERS A TEAM, A DRAFT AND FREE AGENCY EVERY OFFSEASON. CAN BE LINKED TO FRIENDS.`:`STANDARD: REAL PLAYERS WHO AGE AND GET BETTER. FULL ADDS 40 PLAYERS A TEAM AND A DRAFT.`)}</div>
@@ -109,22 +102,10 @@ function hmNew$(){
  ${cls?'':hmKp()}
  ${hmOptIn()?hmPoOpts():''}
  `;
- const head=`<div class="nlg">${hmCpBanner()}${hmModeSeg()}${crow('LEAGUE NAME',`<input id="lgn" aria-label="League name" maxlength="16" value="${hmEsc(L?L.name:HOME.nm||'PIXEL LEAGUE')}">`,'nm')}
- ${qk?'<p class="sm nlq">8 teams · 7 games · top 4 make the playoffs.</p>':sizeH+customH}${hmEngRow()}`;
- if(!L)return head+`<div class="abar"><button class="btn" disabled>START LEAGUE</button></div></div>`;
- const T=L.teams,t=T[HOME.pick]||T[0];
- const ovs=T.map((_,i)=>hmTeamOv(L,i)).filter(v=>v!=null).map(Number);   /* v3.72: the rating words come from this league's own teams */
- const conf=c=>`<div class="dv">${qk&&cf.nc===1?'':`<h4>${hmEsc(L.conf[c])}</h4>`}`+Array.from({length:cf.dv},(_,d)=>d).map(d=>(cf.dv>1?`<div class="sm" style="margin:.5em 0 .2em">${sc(`${hmEsc(L.div[d])}`)}</div>`:'')+`<div class="tg">`+lgDivIds(c,d,cf).map(id=>`<button class="tb ${id===HOME.pick?'on':''}" data-pick="${id}"><i style="background:${T[id].col.c};border-color:${T[id].col.d}"></i><span class="tbn">${hmEsc(T[id].name)}${(o=>o==null?'':(w=>w?`<small class="tbw">${w.toLowerCase()}</small>`:'')(rtWord(o,ovs)))(hmTeamOv(L,id))}</span>${(o=>o==null?'':styShows('numbers')?`<b class="tbr" aria-label="team rating ${o} out of 10">${o}</b>`:rtStarsHtml(rtStarN(o,ovs),'tbr'))(hmTeamOv(L,id))}</button>`).join('')+'</div>').join('')+'</div>';
- const moreH=qk?'':`<details class="nlmo" id="nlmo"${hmMoOpen()?' open':''}><summary class="btn alt">MORE OPTIONS</summary><div class="nlg nlmi">${playersH}${optsH} ${acSaveRow(cls)}
- ${crow('TEAM PERSONALITIES',[[0,'OFF'],[1,'ON']].map(([v,t])=>`<button class="btn xs ${(HOME.tp!==false)===!!v?'on':'alt'}" data-act2="tp" data-tv="${v}" aria-pressed="${(HOME.tp!==false)===!!v}">${t}</button>`).join(''))}
+ const more=`${hmCpBanner()}${customH}${playersH}${optsH} ${acSaveRow(cls)}${L?`${crow('TEAM PERSONALITIES',[[0,'OFF'],[1,'ON']].map(([v,t])=>`<button class="btn xs ${(HOME.tp!==false)===!!v?'on':'alt'}" data-act2="tp" data-tv="${v}" aria-pressed="${(HOME.tp!==false)===!!v}">${t}</button>`).join(''))}
  <div class="sm nlh">${sc(`SOME TEAMS RUN MORE, SOME PASS MORE. THE SCOUTING NOTE UNDER AN OPPONENT'S NAME GIVES A HINT.`)}</div>
-${hmTsRow(cf,L)}${hmSetNote(cf,L)}<div id="ctpn">${hmCtInner(L)}</div>${HOME.svMsg?`<p class="sm" role="status">${sc(`${hmEsc(HOME.svMsg)}`)}</p>`:''}</div></details>`;
- return head+`
- <div class="sm">${HOME.qk?'Pick your team:':sc(`${cf.info} PICK YOUR TEAM:`)}</div>
- <p class="sm tpk">Higher = a stronger team (easier to win). Pick a weaker team for a challenge. ${styShows('numbers')?'Ratings are out of 10.':'Stars compare the teams in this league.'}</p>
- <div class="dvg">${L.conf.map((_,c)=>conf(c)).join('')}</div>
- <div class="nlg1"><span class="sm tkc" style="${tkS(t.col.c)}">${sc(`YOU: ${hmEsc(tn(t.name))}`)}</span></div>${moreH}
- <div class="abar"><button class="btn" data-act2="start" ${HOME.saving?'disabled':''}>${HOME.saving?'SAVING...':'START LEAGUE'}</button></div>${!styShows('nlfull')&&HOME.qk?`<div class="row nlm"><button type="button" class="lnk nlmore" data-act2="qk" data-iv="0">More league types</button></div>`:''}</div>`}
+${hmTsRow(cf,L)}${hmSetNote(cf,L)}<div id="ctpn">${hmCtInner(L)}</div>`:''}${HOME.svMsg?`<p class="sm" role="status">${sc(`${hmEsc(HOME.svMsg)}`)}</p>`:''}`;
+ return NLG.html({L,msg:sh.msg,size:sizeH,more})}   /* v5.98: the page itself is nlg.js */
 
 /* v3.37: one short line under the team-set buttons that says what each one is (Atk, sentence case; the SIFA part stays while SIFA TEAMS is the chosen set) */
 /* v4.54 (#127 12): the team sets are a choice row with the one in use marked (they looked like actions). NEW RANDOM PLAYERS stays an action under it. */
@@ -142,10 +123,6 @@ function hmSetNote(cf,L){try{const real=!(cf.id==='STD'&&!cf.sid),sifa=(cf.id===
 function hmTeamOv$(L,id){try{if(L._std){const t=L._std.teams[id],st=t.ro.filter(p=>p.sl<(STD_NS[p.ps]||1));return st.length?stdR1(st.reduce((s,p)=>s+stdOv(p),0)/st.length).toFixed(1):null}
  const t=L.teams[id];return t.off!=null&&t.def!=null?stdR1((t.off+t.def)/2).toFixed(1):null}catch(e){return null}}
 /* v3.40 NEW LEAGUE: QUICK LEAGUE (the CUSTOM shape with presets) or FULL SEASON (today's screen, extras under MORE OPTIONS) */
-NLMO_KEY='pixelPigskin.nlmo';
-const hmMoOpen=()=>{try{return localStorage.getItem(NLMO_KEY)==='1'}catch(e){return false}};
-document.addEventListener('toggle',e=>{try{if(e.target&&e.target.id==='nlmo')localStorage.setItem(NLMO_KEY,e.target.open?'1':'0')}catch(x){/*fine: storage*/}},true);
-const hmModeSeg=()=>!styShows('nlfull')&&HOME.qk?'':`<div class="seg nlm" role="group" aria-label="League type">${[[1,'QUICK LEAGUE'],[0,'FULL SEASON']].map(([v,t])=>`<button type="button" class="btn xs ${!!HOME.qk===!!v?'on':'alt'}" data-act2="qk" data-iv="${v}" aria-pressed="${!!HOME.qk===!!v}">${t}</button>`).join('')}</div>`;
 const HM_QK={lk:'CUSTOM',pl:'STD',cs:{teams:8,conferences:1,divisions:2,games:7,playoff:4,noTie:true},inj:'OFF',ait:'LOW',tp:true,rk:false,cpo:false,age:false};
 function hmQuickApply$(on){
  if(on){if(!HOME.fsv)HOME.fsv={lk:HOME.lk,pl:HOME.pl,cs:Object.assign({},HOME.cs),inj:HOME.inj,ait:HOME.ait,tp:HOME.tp,rk:HOME.rk,cpo:HOME.cpo,age:HOME.age};Object.assign(HOME,JSON.parse(JSON.stringify(HM_QK)))}
@@ -154,7 +131,7 @@ function hmQuickApply$(on){
 /* ----- tab 3: customize (draft league or any saved league) ----- */
 function czTarget(){
  const src=HOME.cz.src;
- if(src==='rk'){if(HOME.ret==='rku'||HOME.ret==='rt')return{L:rkuL(),obj:null};HOME.cz={src:'draft',team:0};return{L:hmCzDraft(),obj:null}}   /* v5.66 (#409): my ranked team and the rival (rku.js) */
+ if(src==='rk'){HOME.cz={src:'draft',team:0};return{L:hmCzDraft(),obj:null}}   /* v5.66 (#409): my ranked team and the rival (rku.js) */
  if(src==='draft')return{L:hmCzDraft(),obj:null};
  let obj=S&&S.id===src?S:loadSlot(src);
  if(!obj||!obj.lg||(obj.lnk&&!obj.lnk.l2)){HOME.cz.src='draft';return{L:hmCzDraft(),obj:null}}
@@ -162,7 +139,7 @@ function czTarget(){
  return{L:obj.lg,obj}}
 /* the draft the LOOK screen edits; a custom shape that cannot work falls back to the NFL league */
 function hmCzDraft(){let L=hmDraft();if(!L){HOME.lk='NFL';L=hmDraft()}return L}
-function czSave(o){const T=o?null:czTarget(),obj=o||T.obj;if(!obj){const D=T&&T.L;if(D&&D._rk){rkuSave(D);return}if(D&&D._std)stdLookBack(D._std,D);return}   /* v2.42: names, colors and uniforms of a Standard league go back into its record */   /* v1.66: save the object that was edited (re-reading the slot here threw away edits to a league that is not the active one) */
+function czSave$(o){const T=o?null:czTarget(),obj=o||T.obj;if(!obj){const D=T&&T.L;if(D&&D._rk){rkuSave(D);return}if(D&&D._std)stdLookBack(D._std,D);return}   /* v2.42: names, colors and uniforms of a Standard league go back into its record */   /* v1.66: save the object that was edited (re-reading the slot here threw away edits to a league that is not the active one) */
  const keep=S;S=obj;
  const me=obj.lg.teams[obj.lg.me];
  if(obj.lnk){   /* v2.98: a linked league: only MY team's look goes into the record (the league name and every other team are the commissioner's), and it is marked to go up to my team document (lnPushMine) before the next pull */
@@ -212,6 +189,7 @@ function czRebuild$(t,reset,dropTh){const old=t.wd,keep=old?czOwnOf(old):[],th=d
   worn=old&&!reset?CZ_C.map(([k])=>{const x=old[k][Math.min(old.sel[k],old[k].length-1)];return[k,x&&x.a&&!x.o?x.n:null]}):[];
  t.uni=null;t.wd=null;if(keep.length||ed.length||worn.length||th)czWd(t,keep,th);
  if(t.wd&&old&&!reset){czApplyEd(t.wd,ed);worn.forEach(([k,n])=>{if(!n)return;const i=t.wd[k].findIndex(x=>x&&x.a&&x.n===n);if(i>=0)t.wd.sel[k]=i});t.wd.gloves=old.gloves;t.wd.shoes=old.shoes;if(old.e)t.wd.e=old.e.slice()}
+ if(old&&old.k&&t.wd)t.wd.k=old.k;   /* v5.94: MY TEAM's styles (mte.js) stay with his own uniforms */
  return t.wd}
 /* the uniform being edited in the LOOK screen (a number): the one you tapped, else the worn jersey's */
 const czUi=t=>{const w=czWd(t),n=czN(w),u=HOME.cz&&HOME.cz.ut===t.id&&HOME.cz.ui!=null?HOME.cz.ui:w.sel.jersey;return Math.max(0,Math.min(u,n-1))};
@@ -219,12 +197,12 @@ const czEd=(t,k)=>{const w=czWd(t);return w[k][Math.min(czUi(t),w[k].length-1)]}
 /* ----- v2.04 UI step 4: the LOOK screen. A team button, a preview that stays in view, three steps (TEAM / WARDROBE / LEAGUE), swatches that open ONE color sheet, and a team sheet (with the league choice) in place of the two dropdowns. Stored data and the edit rules are unchanged. ----- */
 const CZ_STEPS=[['team','TEAM'],['ward','WARDROBE'],['lg','LEAGUE']];
 /* the 24 palette colors of the UI Test mock-up; any other color still works through HEX and ANY COLOR */
-const CZ_PAL=['#e23b4a','#ff7a1a','#ffc324','#ffd400','#2fc16f','#18b8a8','#3b7cff','#2b66ff','#a45cf0','#f25cb0','#ffffff','#cfd6e4','#8a93a8','#4a5468','#1d2a44','#101820','#7a1522','#8a3a00','#8a6200','#14633a','#0a5e56','#163a8c','#4e1c8a','#8a1f5c'];
+CZ_PAL=['#e23b4a','#ff7a1a','#ffc324','#ffd400','#2fc16f','#18b8a8','#3b7cff','#2b66ff','#a45cf0','#f25cb0','#ffffff','#cfd6e4','#8a93a8','#4a5468','#1d2a44','#101820','#7a1522','#8a3a00','#8a6200','#14633a','#0a5e56','#163a8c','#4e1c8a','#8a1f5c'];
 let CZSH=null,CZRO=null; /* CZSH = the open sheet: {t:'team'|'league'|'color', p, op, opSel} */
 const czGet=(t,p)=>{const wd=czWd(t);if(p==='c'||p==='d')return t.col[p];if(p==='e')return wd.third||t.col.c;if(p[0]==='g')return wd[p.slice(2)];const cat=HOME.cz.cat||'helmet',v=czEd(t,cat)[p.slice(2)];return v||(p==='w:sleeve'?czEd(t,'jersey').main:v)};
 const czSame=(t,p)=>p==='w:sleeve'&&!czEd(t,'jersey').sleeve;
 const czSwBtn=(t,p,l)=>{const v=czGet(t,p),tx=czSame(t,p)?'SAME AS JERSEY':v.toUpperCase();return`<button class="czsw" data-csw="${p}" aria-haspopup="dialog" aria-label="${l} color ${tx}. Change it"><i style="background:${v}"></i><span>${l}${czSame(t,p)?`<b>${tx}</b>`:devOn()?`<b>${tx}</b>`:''}</span></button>`};   /* v3.57: the hex code only with the developer switch (and in the color picker) */
-const czSub=(L,t)=>L._rk?(t._rt?'YOUR RANKED TEAM':'THE RIVAL'):hmEsc(L.conf[t.conf]||'')+(lgCfg(L).dv>1?' '+hmEsc(L.div[t.div]||''):'');
+const czSub=(L,t)=>L._rk?(t._rt?'MY TEAM':'THE RIVAL'):hmEsc(L.conf[t.conf]||'')+(lgCfg(L).dv>1?' '+hmEsc(L.div[t.div]||''):'');
 function czLgLabel(){if(HOME.cz.src==='draft')return'NEW LEAGUE (NOT STARTED)';const e=rdIdx().find(x=>x.id===HOME.cz.src);return e?e.name:czTarget().L.name}
 /* v2.38: the warning under the colors (never a block) and the preview rows: one row of the four players (QB, WR, OL, RB) for HOME, AWAY, WHITE (if there is one) and each uniform of your own */
 function czColWarn$(t){const r=cRat(t.col.c,t.col.d);if(r>=3)return'';
@@ -252,7 +230,7 @@ function hmCustom(){
  else body=`<div class="czs"><h4>NAMES</h4>${fld('czln','LEAGUE',L.name,16)}${L.conf.map((_,c)=>fld('czcn'+c,'CONFERENCE '+(c+1),L.conf[c],14,`data-cn="${c}"`)).join('')}${(L.div.length>1?L.div:[]).map((_,d)=>fld('czdn'+d,'DIVISION '+(d+1),L.div[d],10,`data-dn="${d}"`)).join('')}</div>
   <div class="czs"><h4>ALL TEAMS</h4><div class="row"><button class="btn xs alt" data-cz="theme">REAL-STYLE TEAMS</button>${lgCfg(L).id==='NFL'?'<button class="btn xs alt" data-cz="sifa">SIFA TEAMS</button>':''}<button class="btn xs alt" data-cz="allnames">RANDOM TEAM NAMES</button><button class="btn xs alt" data-cz="allcols">RANDOM COLORS</button></div>${HOME.cz.sure?(()=>{const n=L.teams.length,q={theme:`Give all ${n} teams real-style names and colors?`,sifa:`Give all ${n} teams SIFA names and colors?`,allnames:`Change all ${n} teams' names?`,allcols:`Change all ${n} teams' colors?`}[HOME.cz.sure];return`<div class="czsure" role="alert"><p class="glmsg">${q} This can't be undone.</p><div class="row"><button class="btn xs" data-cz="${HOME.cz.sure}">YES, CHANGE THEM</button><button class="btn xs alt" data-cz="czno">NO</button></div></div>`})():''}
   <p class="czp">${sc(`${obj?'SAVED AUTOMATICALLY.':'APPLIES WHEN YOU START THE LEAGUE.'}`)}</p></div>`;
- return`<div class="czw"><div class="czbox"><div class="czl">${HOME.ret?`<button class="btn xs alt" data-ret="1">${HOME.ret==='next'?'BACK TO NEXT GAME':HOME.ret==='rku'?'BACK TO RANKED GAME':HOME.ret==='rt'?'BACK TO MY TEAM':'BACK TO QUICK PLAY'}</button>`:''}
+ return`<div class="czw"><div class="czbox"><div class="czl">${HOME.ret?`<button class="btn xs alt" data-ret="1">${HOME.ret==='next'?'BACK TO NEXT GAME':'BACK TO SCRIMMAGE'}</button>`:''}
   <button class="czt" ${lkd?'':'data-czs="team" aria-haspopup="dialog"'}><i class="czdot" style="background:${t.col.c};box-shadow:0 0 0 2px ${t.col.d}"></i><span class="czn"><b id="czpn">${hmEsc(t.name)}</b><small>${sc(`${czSub(L,t)}`)}</small></span>${lkd?'':'<em class="czchg">CHANGE TEAM</em>'}</button>
   <div class="czpv"><canvas id="czp" role="img" aria-label="Uniform preview"></canvas></div><div id="czwarn" role="status">${czWarn(t,ti)}</div></div>
   <div class="czr"><div class="seg czst kt-tabs" role="group" aria-label="Customize step">${steps.map(([k,l])=>`<button class="sb ${step===k?'on':''}" data-czstep="${k}" aria-pressed="${step===k}">${l}</button>`).join('')}</div>${body}</div></div></div>`}
@@ -346,7 +324,8 @@ function czShClick(e){const b=e.target.closest('button,.czbg');if(!b)return;cons
  else if(d.shsame){czSleeveSame();czShDraw()}
  else if(d.shlgopen)czShOpen({t:'league'});
  else if(d.shback)czShOpen({t:'team'});
- else if(d.shteam!=null){HOME.cz.team=+d.shteam;HOME.cz.ui=null;const keep=CZSH;czShClose(true);czAfter(keep)}
+ else if(d.shteam!=null){{const q=czTarget();if(q.obj&&q.L.me===+d.shteam){czShClose(true);MTE.open('lg',q.obj.id);return}}   /* v5.94: my own team is MY TEAM's (mte.js) */
+  HOME.cz.team=+d.shteam;HOME.cz.ui=null;const keep=CZSH;czShClose(true);czAfter(keep)}
  else if(d.shlg!=null){HOME.cz.src=d.shlg;HOME.cz.ui=null;HOME.cz.team=czTarget().obj?czTarget().L.me:HOME.pick;const keep=CZSH;czShClose(true);czAfter(keep)}}
 function czAfter(sh){renderHome();const e=sh&&sh.opSel&&document.querySelector(sh.opSel);if(e)try{e.focus({preventScroll:true})}catch(x){quiet('hm:czAfter',x)}}
 function czShInput(e){const el=e.target;if(!CZSH||CZSH.t!=='color')return;
@@ -357,32 +336,6 @@ function czShKey(e){if(e.key==='Escape'){e.stopPropagation();e.preventDefault();
   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}
 
 /* ----- tab 4: help ----- */
-/* v3.40: a shorter HOW TO PLAY: REPLAY TUTORIAL, then one small pixel picture and one line per control; the long text is under MORE DETAILS (closed) */
-const HQ_PIX=(c)=>`<svg class="hqp" viewBox="0 0 16 12" width="48" height="36" aria-hidden="true" shape-rendering="crispEdges"><rect width="16" height="12" fill="#2f7a3a"/><rect x="8" y="0" width="1" height="12" fill="#cfe9d2" opacity=".6"/>${c}</svg>`;
-const HQ_P='<rect fill="#ffd400" ',HQ_W='<rect fill="#fff" ',HQ_R='<rect fill="#e33" ';
-const HQ_ROWS=[
- ['PASS','Drag the QB back and let go. The ring shows where it lands.',HQ_PIX(HQ_P+'x="5" y="5" width="2" height="2"/>'+HQ_W+'x="2" y="5" width="3" height="1"/>'+HQ_W+'x="11" y="3" width="2" height="2"/><rect fill="none" stroke="#4ee08a" stroke-width=".6" x="10.5" y="2.5" width="3" height="3"/>')],
- ['QUICK THROW','Tap a receiver to throw to him right away.',HQ_PIX(HQ_P+'x="4" y="5" width="2" height="2"/>'+HQ_W+'x="11" y="5" width="2" height="2"/>'+HQ_W+'x="11" y="8" width="1" height="3"/>')],
- ['RUN','Tap the running back, then swipe up or down to steer.',HQ_PIX(HQ_P+'x="4" y="7" width="2" height="2"/>'+HQ_W+'x="7" y="3" width="1" height="3"/>'+HQ_W+'x="7" y="9" width="1" height="2"/>'+HQ_W+'x="6" y="7" width="5" height="1"/>')],
- ['PLAY CALL','Tap PLAY CALL to pick a play, or just snap and the suggested play runs.',HQ_PIX('<rect fill="#2b3a55" x="9" y="7" width="6" height="4"/>'+HQ_P+'x="10" y="8" width="4" height="1"/>'+HQ_W+'x="10" y="10" width="2" height="1"/>')],
- ['KICK','Pull down to kick. Pull sideways to aim, and watch the wind.',HQ_PIX(HQ_P+'x="7" y="2" width="2" height="2"/>'+HQ_W+'x="7.5" y="5" width="1" height="5"/><rect fill="#fff" x="13" y="3" width="1" height="6"/>')],
- ['4TH DOWN','Tap the corner button: punt, field goal or go for it.',HQ_PIX(HQ_R+'x="2" y="2" width="4" height="4"/>'+HQ_W+'x="3" y="3" width="2" height="2"/>'+HQ_P+'x="9" y="6" width="5" height="4"/>')]];
-function hmHelp(){return`<div class="hpt">
-<div class="row hqr"><button class="btn" data-hm="tut">REPLAY TUTORIAL</button><button class="btn alt" data-trn="open" data-from="hp">TRAINING ROOM</button></div><p class="sm hqt">${sc(`Training room: try any play against any defense.`)}</p>
-${n3Pick()==='new'?hpNewHtml():`<div class="hql">${HQ_ROWS.map(r=>`<div class="hqi">${r[2]}<div><h4>${r[0]}</h4><p class="hqt">${r[1]}</p></div></div>`).join('')}</div>`}
-<details class="hqm"><summary class="btn alt">MORE DETAILS</summary>
-${n3Pick()==='new'?`<h4>${N3.old}</h4>`:''}${hpCards('SET')}
-${n3Pick()==='new'?'':hpNewHtml()}
-<h4>ON A PHONE</h4><p>${sc(`HOLD YOUR PHONE SIDEWAYS. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER.`)}</p>
-<h4>STARTING OUT</h4><p>${sc(`NEW LEAGUE: NAME IT, PICK THE FORMAT AND YOUR TEAM, THEN START LEAGUE. YOUR LEAGUES LIVE ON MY LEAGUES.`)}</p>
-<h4>EACH WEEK</h4><p>${sc(`PLAY GAME: PLAY IT YOURSELF. TAP A TEAM ON THE GAME CARD FIRST IF YOU WANT TO PICK ITS UNIFORM. SIM GAME: THE COMPUTER PLAYS IT.<br>PLAYBOOK: DESIGN YOUR OWN PLAYS.<br>LEFT A GAME HALFWAY? TAP RESUME GAME ON YOUR LEAGUE SCREEN.<br>EARN CREDITS AFTER EVERY LEAGUE GAME AND SPEND THEM ON THE TEAM TAB, UPGRADES.`)}</p>
-<h4>QUICK PLAY</h4><p>${sc(`QUICK PLAY LETS YOU PICK A LEAGUE (ONE OF YOURS, OR A NEW PRO OR COLLEGE ONE), YOUR TEAM AND THE OPPONENT. IT IS ONE GAME THAT DOES NOT COUNT AND IS NOT SAVED.`)}</p>
-<h4>LEAGUE FORMATS</h4><p>${sc(`PRO LEAGUE: ${LGF.NFL.help}<br>COLLEGE LEAGUE: ${LGF.COL.help}<br>STANDARD LEAGUE: EVERY TEAM HAS 23 REAL STARTERS WHO GROW, AGE AND RETIRE. FULL LEAGUE: THE SAME WITH 40 PLAYERS A TEAM (STARTERS AND BACKUPS), AND EVERY OFFSEASON HAS A DRAFT, FREE AGENCY AND A ROSTER CHECK. PICK THE PRO SHAPE, COLLEGE, 8 TEAMS OR CUSTOM. PLAY EACH WEEK OR SIM IT. THE BEST TEAMS MAKE THE PLAYOFFS.`)}</p>
-<h4>ADD TO HOME SCREEN</h4><p>${sc(`ON IPHONE: SAFARI, SHARE, ADD TO HOME SCREEN. ON ANDROID OR DESKTOP CHROME: TAP INSTALL BELOW WHEN IT SHOWS. THE GAME UPDATES ITSELF.`)}</p>
-<p>${sc(`PROBLEMS? SETTINGS, DEVICE, SEND REPORT.`)}</p></details></div>
-<div class="row"><button class="btn xs alt" data-hn="reset">${HOME.hnDone?'TIPS WILL SHOW AGAIN':'SHOW TIPS AGAIN'}</button></div>
-`}
-
 /* ----- v2.82 COPY TEAMS (owner, Dec 1, 2026: "option to copy team from another league when make a new league, show the list and multiselect which ones to copy, option to select all"). On NEW LEAGUE: COPY TEAMS opens a list of the saved leagues; pick one, tick the teams (or SELECT ALL), COPY. The copied teams (name, colors, uniforms; NOT players or records) fill the new league's teams in order, from the first team that has not been filled yet; the next copy carries on after them; NEW RANDOM TEAMS starts over. Linked leagues and classic 8-game leagues are not sources (as in CUSTOMIZE). Only the panel is redrawn (the page does not jump). Nothing is saved until START LEAGUE. ----- */
 const hmCtOk=c=>typeof c==='string'&&/^#[0-9a-fA-F]{6}$/.test(c);
 function hmCtTeams$(id){try{const o=S&&S.id===id?S:loadSlot(id);return o&&!o.lnk&&o.lg&&Array.isArray(o.lg.teams)&&o.lg.teams.length?o.lg.teams:null}catch(e){return null}}
@@ -404,7 +357,7 @@ function hmCtCopy$(){const c=HOME.ct;if(!c||!c.src)return;const L=hmDraft(),src=
  if(take.length&&L._std)stdLookBack(L._std,L);
  HOME.ctU={L,n:used+take.length};L._tset='copy';c.sel=[];
  c.msg=take.length?take.length+' TEAM'+(take.length===1?'':'S')+' COPIED.'+(idx.length>take.length?' '+(idx.length-take.length)+' left out: no more room.':''):'No room left in the NEW LEAGUE.';
- hmCtDraw();renderHomeTeams()}
+ hmCtDraw();NLG.wall()}
 /* ----- v3.11 COPY LEAGUE (owner, Dec 10, 2026: "be able to copy a league where you can pick a different team to play, from season 1: copy the teams, start a new league, can expand the teams, change playoff, etc."). COPY LEAGUE (SETTINGS, or the COPY TEAMS box) opens NEW LEAGUE with the saved league's setup: STANDARD or FULL, the shape (NFL, COLLEGE, 8 or its own numbers), the playoff options, injuries and AI training, and the NAME + COLORS + UNIFORMS of its teams in order (never players or records: season 1, new players). HOME.cpy = {id} stays on while the box is open, so every shape change (more teams, other playoff) fills the new draft's teams from the league again; teams beyond the old league's count stay random. YOUR TEAM starts as the next one after the one you played. Nothing in the source league changes. */
 const hmCpTeam=(t,s)=>{const cc=s.col||{};t.name=String(s.name||t.name).slice(0,15);t.col={c:hmCtOk(cc.c)?cc.c:t.col.c,d:hmCtOk(cc.d)?cc.d:t.col.d};t.two=!!s.two;t.wd=s.wd?JSON.parse(JSON.stringify(s.wd)):null;t.uni=!s.wd&&s.uni?JSON.parse(JSON.stringify(s.uni)):null};
 function hmCpFill$(L){const c=HOME.cpy;if(!c||!L||!L.teams)return;const src=hmCtTeams(c.id);if(!src)return;
@@ -441,9 +394,6 @@ const hmCpBanner=()=>{const c=HOME.cpy;if(!c)return'';if(!hmCtTeams(c.id)){HOME.
   (can?crow('PLAYERS',tg(true,'KEEP THE OLD ONES')+tg(false,'NEW ONES'))+`<div class="sm nlh">${sc(pl?'EVERY PLAYER COMES OVER AS HE IS NOW (RATINGS, AGE, POTENTIAL). INJURIES, STATS AND CAREER LINES START OVER.':'THE TEAMS ARE THE OLD ONES. THE PLAYERS ARE NEW AND RANDOM.')}</div>`
    :`<div class="sm nlh">${sc('THE PLAYERS ARE NEW: THEY COPY ONLY FROM A STANDARD OR FULL LEAGUE OF THE SAME KIND (PLAYERS SETTING BELOW), NOT IN THE MIDDLE OF A FULL OFFSEASON.')}</div>`)+
   `<div class="stk"><button class="btn xs alt" data-act2="cpoff">STOP COPYING</button></div></div>`};
-/* the team buttons of the new league (names and colors) change after a copy; the rest of the page stays */
-function renderHomeTeams(){try{requestAnimationFrame(()=>tbFit());const L=hmDraft();if(!L)return;document.querySelectorAll('#mbody .tg .tb[data-pick]').forEach(b=>{const t=L.teams[+b.dataset.pick];if(!t)return;{const n=b.querySelector('.tbn');if(n)n.textContent=t.name;else b.lastChild.nodeValue=t.name}   /* v3.48: the name is in .tbn since v3.46 (the rating follows it) */const i=b.querySelector('i');if(i){i.style.background=t.col.c;i.style.borderColor=t.col.d}});
-  const y=document.querySelector('#mbody .nlg1 .sm');if(y){const t=L.teams[HOME.pick]||L.teams[0];y.textContent=sc('YOU: '+tn(t.name));y.setAttribute('style',tkS(t.col.c))}}catch(x){quiet('hm:renderHomeTeams',x)}}
 /* ----- events ----- */
 function hmStart$(){try{styEnsure()}catch(e){quiet('hm:hmStart$',e)}
  hmName();const L=hmDraft();if(!L)return;const nameEl=$('lgn');L.name=(nameEl?nameEl.value.trim().toUpperCase():L.name)||'PIXEL LEAGUE';
@@ -469,15 +419,14 @@ $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
  else if(d.czs)czShOpen({t:'team'},b)
  else if(d.csw)czShOpen({t:'color',p:d.csw},b)
  else if(d.czstep){HOME.cz.step=d.czstep;renderHome()}
- else if(d.rot)setRotPref(+d.rot)
  else if(d.hp==='open')hpOpen(true)
  else if(d.hn==='reset'){hnReset();HOME.hnDone=true;renderHome();HOME.hnDone=false}
- else if(d.ln)lnMenu(d.ln,b)
+ else if(d.ln==='join')JNL.open()
  else if(d.tab)hmTab(d.tab)
  else if(d.play)hmPlay(d.play);
  else if(d.rn){if(d.rn==='open'){HOME.ren=d.id;HOME.del=null}else if(d.rn==='save'){const n=$('rnn');if(n&&hmRename(d.id,n.value))HOME.ren=null}else HOME.ren=null;renderHome()}
  else if(d.del){if(HOME.del===d.del){if(S&&S.id===d.del)S=null;delSlot(d.del);HOME.del=null}else HOME.del=d.del;renderHome()}
- else if(d.pick!=null){hmName();HOME.pick=+d.pick;renderHome()}
+ else if(d.pick!=null)NLG.pick(+d.pick)
  else if(d.act2==='tp'){hmName();HOME.tp=d.tv!=null?d.tv==='1':HOME.tp===false;renderHome()}   /* v2.37 */
  else if(d.act2==='ties'){hmName();HOME.cs.noTie=d.iv==='0';hmPicked();renderHome()}   /* v2.67: CUSTOM leagues: TIES ON (as before) or OFF, which unlocks the playoff options and the RANKING */
  else if(d.act2==='rk'){hmName();HOME.rk=d.iv==='1';renderHome()}   /* v2.64 */

@@ -27,8 +27,8 @@ const URL0=`http://${HOST}:${PORT}/pixel-pigskin/`;
   ok(await p.evaluate(()=>window.__pp.version)===V0,'window.__pp.version = '+V0);
   ok(await p.evaluate(()=>document.getElementById('mver').textContent)==='V'+V0,'home screen shows V'+V0);
   ok(await p.evaluate(()=>{const e=document.getElementById('mver');return!!e&&/^V\d/.test(e.textContent)&&getComputedStyle(e).display==='none'}),'v2.49: the floating version label is gone (element and text kept; HOW TO PLAY shows the version)');
-  await p.evaluate(()=>{window.__pp.HS.set='dev';window.__pp.openSet()});
-  ok((await p.evaluate(()=>document.getElementById('gset').textContent)).toUpperCase().includes('VERSION V'+V0),'SETTINGS > DEVICE shows VERSION V'+V0);
+  await p.evaluate(()=>{window.__pp.hsSetTab('acct')});
+  ok((await p.evaluate(()=>document.getElementById('gset').textContent)).toUpperCase().includes('VERSION '+V0),'SETTINGS > ACCOUNT shows VERSION V'+V0);
   await p.screenshot({path:'nv_help.png'});await ctx.close()}
 
  // ---- same version: nothing at 10s, nothing after later checks
@@ -72,10 +72,10 @@ const URL0=`http://${HOST}:${PORT}/pixel-pigskin/`;
   await p.clock.fastForward(10500);await waitBar(p);
   await p.evaluate(()=>{window.__nomark=1});
   ok(await p.evaluate(()=>window.__nomark===1),'still the same page 11 s after the notice appeared (no auto reload)');
-  await p.click('#nav [data-shn=set]');await p.click('#gset [data-setc=lg]');await p.click('[data-dl="1"]');await p.waitForTimeout(100);await p.click('[data-dl="1"]');await p.waitForTimeout(100); // 1st change writes at once, the 2nd is merged into a pending write (the clock is frozen, so only the tap can flush it)
+  await p.evaluate(()=>window.__pp.hsSetTab('lg'));await p.click('[data-dl="1"]');await p.waitForTimeout(100);await p.click('[data-dl="1"]');await p.waitForTimeout(100); // 1st change writes at once, the 2nd is merged into a pending write (the clock is frozen, so only the tap can flush it)
   const wrote=await p.evaluate(()=>{const id=window.__pp.S().id;const s=localStorage.getItem('pixelPigskin.s.'+id);return s?JSON.parse(s).diff:null});
   const id=await p.evaluate(()=>window.__pp.S().id);
-  await p.click('#nav [data-shn=game]');
+  await p.evaluate(()=>window.__pp.renderHub());
   await Promise.all([p.waitForNavigation({timeout:8000}),p.click('#nvbar [data-nv=go]')]);await p.waitForTimeout(500);
   ok(await p.evaluate(()=>window.__pp.version)==='1.97','after the tap the page reloaded into V1.97');
   const d1=await p.evaluate(id=>{const s=localStorage.getItem('pixelPigskin.s.'+id);return s?JSON.parse(s).diff:null},id);

@@ -13,11 +13,11 @@ const ROOT='/home/claude/pp',URL='http://localhost:8166/index.html',SP=8167;
  const mk=async(nolink)=>{const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1});await installFake(c,SP);
   await c.addInitScript(nl=>{window.__ppIce=[];if(nl)window.__ppNoLink=true;try{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1')}catch(e){}},!!nolink);
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto(URL);await p.waitForFunction(()=>window.__pp);return{c,p,errs}};
- const exTab=p=>p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;if(pp.QPT)pp.QPT.open('fr');pp.renderHome()});
+ const exTab=p=>p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;pp.FRP.code('')});
  const pair=async(nolink,same)=>{const A=await mk(nolink),B=await mk(nolink);await exTab(A.p);await A.p.click('[data-ol=create]');await A.p.waitForFunction(()=>window.__pp.OL.on&&window.__pp.OL.code,null,{timeout:10000});
   const code=await A.p.evaluate(()=>window.__pp.OL.code);
   if(same){const d=S.docs.get('rooms/'+code);d.data.teams.h.c={c:'#2e8b3a',d:'#1a5022'};d.data.teams.h.u=null}
-  await exTab(B.p);await B.p.fill('#olin',code);await B.p.click('[data-ol=join]');await B.p.waitForSelector('[data-ol=joingo]',{timeout:8000});
+  await exTab(B.p);await B.p.evaluate(c=>window.__pp.FRP.code(c),code);await B.p.click('[data-ol=join]');await B.p.waitForSelector('[data-ol=joingo]',{timeout:8000});
   if(same)await B.p.evaluate(()=>{const pp=window.__pp;const o=pp.OL.pv;});
   await B.p.click('[data-ol=joingo]');await B.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:10000});
   if(same){const d=S.docs.get('rooms/'+code);d.data.teams.g.c={c:'#2f8d3c',d:'#1b5124'};d.data.teams.g.u=null;d.v++;}
@@ -31,7 +31,7 @@ const ROOT='/home/claude/pp',URL='http://localhost:8166/index.html',SP=8167;
 
  /* 1 the link comes back after a reload + REJOIN: guest, then host, then during the defense pick */
  {const P=await pair(false);
-  const lob=await P.A.p.evaluate(()=>(document.querySelector('#ol .oljn')||{}).textContent||'');ok(/JOINED/.test(lob),'1: the host sees who joined: "'+lob+'"');
+  const lob=await P.A.p.evaluate(()=>(document.querySelector('#ol .rmx h3')||{}).textContent||'');ok(/IS HERE/.test(lob),'1: the host sees who joined: "'+lob+'"');
   const t0=await waitUp(P,15000);ok(t0>=0,'2: the first link comes up in the lobby ('+t0+' ms)');
   await start(P);
   for(const [who,label] of [['B','guest'],['A','host']]){const X=P[who];await X.p.reload();await X.p.waitForFunction(()=>window.__pp);await sleep(300);
@@ -42,7 +42,7 @@ const ROOT='/home/claude/pp',URL='http://localhost:8166/index.html',SP=8167;
    const bar=await P.A.p.evaluate(()=>{window.__pp.olBarSync();const m=window.__pp.olBarModel();return m&&m.k});ok(bar==='live','5: the strip says LIVE again ('+bar+')')}
   /* during the defense pick: whoever is defending reloads */
   const def=await P.A.p.evaluate(()=>{const d=window.__pp.OL.room;return d.phase==='pick'&&d.st.po!==window.__pp.OL.seat?'A':'B'});const X=P[def];
-  await X.p.reload();await X.p.waitForFunction(()=>window.__pp);await X.p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;if(pp.QPT)pp.QPT.open('fr');pp.renderHome()});await X.p.click('[data-ol=rejoin]');await X.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:10000});
+  await X.p.reload();await X.p.waitForFunction(()=>window.__pp);await X.p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;pp.FRP.code('')});await X.p.click('[data-ol=rejoin]');await X.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:10000});
   const t=await waitUp(P,20000);ok(t>=0,'6: reload during the defense pick: the link is back within 20 s ('+t+' ms)');
   /* TRY AGAIN: drop the link on one side; the button starts a new try at once */
   await P.B.p.evaluate(()=>{const pp=window.__pp;pp.lkDrop();pp.LK.was=true;pp.LK.nextAt=Date.now()+60000;pp.olBarSync()});await P.A.p.evaluate(()=>{const pp=window.__pp;pp.lkDrop();pp.LK.nextAt=Date.now()+60000;pp.olBarSync()});await sleep(200);
@@ -82,5 +82,5 @@ const ROOT='/home/claude/pp',URL='http://localhost:8166/index.html',SP=8167;
   let r;for(let i=0;i<12;i++){r=await O.p.evaluate(()=>{const pp=window.__pp;pp.olBarSync();const s=document.getElementById('olsb'),q=document.querySelector('#olsb .olsbw').getBoundingClientRect(),gh=document.getElementById('gh').getBoundingClientRect();return{cls:s.className,top:Math.round(q.top),bot:Math.round(q.bottom),l:Math.round(q.left),r:Math.round(q.right),gh:Math.round(gh.bottom),W:innerWidth}});if(!/lnn/.test(r.cls))break;await sleep(500)}
   ok(/mini/.test(r.cls)&&r.bot<=r.gh+2&&(r.r<r.W/2-120||r.l>r.W/2+120),'15: at 844x390 with the link LIVE the strip is a small LIVE pill in the top bar, clear of the center banner (v3.68: the pill; the whose-turn line hangs under it) '+JSON.stringify(r));
   await close(P)}
- {const A=await mk(true);await exTab(A.p);await A.p.click('[data-ol=join]');await sleep(200);const t=await A.p.evaluate(()=>document.getElementById('olmsg').textContent);ok(/Type your friend's 5-number code first/i.test(t),'16: JOIN with an empty box: "'+t+'"');try{await A.c.close()}catch(e){}}
+ {const A=await mk(true);await exTab(A.p);const t=await A.p.evaluate(()=>document.querySelector('#fd [data-ol=join]').disabled);ok(t,'16: JOIN waits for five numbers');try{await A.c.close()}catch(e){}}
  await b.close();srv.close();web.close();console.log(fails?'FAILED '+fails+' of '+n:'ALL '+n+' CHECKS PASSED');process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e&&e.stack||e);process.exit(1)});

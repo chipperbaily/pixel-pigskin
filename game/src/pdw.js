@@ -1,10 +1,7 @@
-/* ----- v4.35 (owner, Dec 13 playtest: "i button doesn't do anything. it should pop up a screen with the graphic and words all on one screen. well designed and easy to read.
-   not just an afterthought. defense should also work the same way"). THE PLAY WINDOW: one dialog for an offensive play (BOOK at every level), an offensive concept (BOOK at BASIC,
-   CALL A PLAY's i at BASIC and ADVANCED) and a defense (dc.js dciOpen). Layout: the name and a close X on top, the diagram big, one short line (what makes it worth calling),
-   then short sections, then the buttons. It uses the old dialog shell (#dcip / .dcip, dciClose, Escape) so one window is ever open.
-   Offense: FAVORITE (star), OPEN DESIGNER (opens THIS play; not for run plays, not where the designer is hidden), RESTORE ORIGINAL (an edited library play),
-   DELETE (a play of your own, tap twice). Concept: the formations as plain buttons (they were the hard-to-read strip under BASIC cards): a tap shows that version and makes it the one the card uses. ----- */
-const PDW={k:'',i:-1,del:false,msg:'',full:false};   /* v4.40: full = opened from the PLAYBOOK: a full screen with BACK, not a window */
+/* ----- THE INFO PAGE of a play (v4.35; v5.98, #608: Art's approved picture). One full page: the picture and what the play does at the left, the choices at the right.
+   From PLAY CALL (call): FLIP (this one call), the star, FORMATION (BASIC, kept per concept) or NEXT PLAY (ADVANCED), CALL IT. From the PLAYBOOK: RUN THIS PLAY, the star, FORMATION / NEXT PLAY and, in ADVANCED,
+   OPEN IN DESIGNER, RESTORE ORIGINAL (an edited library play), DELETE THIS PLAY (a play of your own, tap twice). The dialog shell (#dcip, dciClose, Escape) is the defense info's too, so one is ever open. ----- */
+const PDW={k:'',i:-1,del:false,msg:'',call:false,fl:false,L:[]};
 /* the diagram drawn big: thumb() draws in its own 100 x 76 units, so a scaled context is handed to it */
 /* v4.47 (bulletin #114): a big play picture is FITTED to the play itself, never cropped. thumb() draws in a fixed 100 x 76 frame (yards -9.5..23.8 by 0..40), so a player, route
    end or read badge near a sideline or deep could fall outside it. thumbBox draws the play once off screen with room all round and finds every mark that is not grass or the
@@ -25,64 +22,46 @@ function thumbBig(cv,p,flip){try{const x=cv.getContext('2d'),W=cv.width,H=cv.hei
   const k=Math.min(W/(bx1-bx0),H/(by1-by0),W/100*1.5),ox=(W-k*(bx1-bx0))/2-k*bx0,oy=(H-k*(by1-by0))/2-k*by0;
   x.setTransform(1,0,0,1,0,0);x.fillStyle=FPAL.turf;x.fillRect(0,0,W,H);x.fillStyle=FPAL.turf2;for(let q=-11;q<25;q+=2)x.fillRect(ox+k*(q*15+.5),0,15*k,H);x.fillStyle=FPAL.losDiag;x.fillRect(ox+k*27.5,0,2*k,H);   /* grass, its 5-yard stripes and the line of scrimmage over the whole picture (thumb draws the same inside its frame) */
   x.setTransform(k,0,0,k,ox,oy);thumb({width:100,height:76,getContext:()=>x},p,flip);x.setTransform(1,0,0,1,0,0)}catch(e){quiet('pdw:thumbBig',e)}}
-/* v5.04 (#200): the play window and the concept window read the play's own words (playLine / playBeats, pd.js); the concept's WORKS BEST VS and BUILT TO BEAT text is gone. */
-/* v5.04 (#200): the play's short line is playLine (pd.js); pdwShort is gone */
-const pdwCap=t=>{t=String(t||'');return t?t[0].toUpperCase()+t.slice(1):''};
 const pdwConceptOf=n=>{try{return OFF_CONCEPTS.find(c=>c.plays.includes(n))||null}catch(e){return null}};
-function pdwShell(label,html){const fu=PDW.full;try{dciClose()}catch(e){quiet('pdw:pdwShell',e)}PDW.full=fu;
- const e=document.createElement('div');e.id='dcip';e.className='dcip pdw'+(PDW.full?' pdwfull':'');e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label',label);
- e.innerHTML=`<div class="dcib pdwb">${html}</div>`;
- e.addEventListener('click',x=>{if(x.target===e||(x.target.closest&&x.target.closest('[data-dcic]')))dciClose()});
- document.body.appendChild(e);document.addEventListener('keydown',dciKey,true);try{(e.querySelector('[data-dcic]')||e).focus({preventScroll:true})}catch(x){quiet('pdw:pdwShell',x)}return e}
-const pdwHead=t=>PDW.full?`<div class="pdwh pdwhf"><button type="button" class="btn alt pdwbk" data-dcic aria-label="Back">BACK</button><h2>${hmEsc(t)}</h2></div>`:`<div class="pdwh"><h2>${hmEsc(t)}</h2><button type="button" class="pdwx" data-dcic aria-label="Close">×</button></div>`;   /* v4.40: the full screen's BACK sits top left */
-const pdwSec=(h,t)=>t?`<div class="pdws"><h3>${sc(h)}</h3><p>${hmEsc(t)}</p></div>`:'';
-const pdwFlip=()=>!!(typeof G!=='undefined'&&G&&G.flip&&PC&&PC.on);
-/* an offensive play (by its index in S.plays) */
-function pdwPlay(i,from){const p=S&&S.plays[i];if(!p)return;PDW.k='';PDW.i=i;PDW.del=false;PDW.msg='';
- try{if(typeof BOK!=='undefined')BOK.sel=i}catch(e){quiet('pdw:pdwPlay',e)}pdwDrawPlay(from)}
-function pdwDrawPlay(from){const i=PDW.i,p=S.plays[i];if(!p){try{dciClose()}catch(e){quiet('pdw:pdwDrawPlay',e)}return}
- const c=pdwConceptOf(p.name),ds=pcDs(p),f=favHas(p.name),mine=pbMine(p),lib=NFLC.find(q=>q.name===p.name);
- let ro='';try{const r=readOrder(p);ro=r&&r.line?String(r.line)+(r.blitz?' · '+r.blitz:''):''}catch(e){quiet('pdw:pdwDrawPlay',e)}
- const canDs=!!styShows('designer')&&!(typeof G!=='undefined'&&G&&PC&&PC.on);
- const tag=(()=>{try{return TYSH[playType(p)]+' · '+formGroup(p)+(playMax(p)?' · MAX PROTECT':'')+(p.pa?' · PLAY-ACTION':'')}catch(e){return''}})();
- const html=`${pdwHead(p.name)}<div class="pdwg"><div class="pdwpic"><canvas width="400" height="304" aria-hidden="true"></canvas></div><div class="pdwtx">
-  ${styShows('plainWords')?`<p class="pdwl">${hmEsc(casLine(p))}</p><p class="sm pdwcs">${hmEsc(casInfo(p))}</p>`:`<p class="pdwl">${hmEsc(playLine(p))}</p>
-  <div class="pdwt sm">${hmEsc(tag)}</div>
-  ${pdwSec('WHAT IT DOES',ds)}${pdwSec('READ ORDER',ro)}${c?pdwSec('WHEN TO CALL IT',c.when):''}${pdwSec('WORKS BEST VS',pdwCap(playBeats(p)))}`}   ${''/* v4.57 (#135): CASUAL: the plain line only */}
-  ${PDW.msg?`<div class="sm pdwm" role="status">${hmEsc(PDW.msg)}</div>`:''}</div></div>
-  <div class="pdwa">${pdwRun(p.name,'')}<button type="button" class="btn alt" data-pw="fav" aria-pressed="${f}"><i class="star${f?' on':''}"></i> ${f?'FAVORITE':'ADD TO FAVORITES'}</button>
-  ${canDs?`<button type="button" class="btn alt" data-pw="ds">${p.run?'OPEN IN DESIGNER (VIEW)':'OPEN IN DESIGNER'}</button>`:''}
-  ${lib&&!pbLibSame(p,lib)?'<button type="button" class="btn alt" data-pw="rone">RESTORE ORIGINAL</button>':''}
-  ${mine?`<button type="button" class="btn alt pdwdel${PDW.del?' on':''}" data-pw="del">${PDW.del?'TAP AGAIN TO DELETE':'DELETE THIS PLAY'}</button>`:''}
-  <button type="button" class="btn alt" data-dcic>CLOSE</button></div>`;
- const e=pdwShell(p.name+' info',html);thumbBig(e.querySelector('canvas'),p,pdwFlip());try{dciFrom=from||dciFrom}catch(x){quiet('pdw:pdwDrawPlay',x)}}
-/* an offensive concept (BASIC): its formations as buttons */
-function pdwConcept(k,from){const c=OFF_CONCEPTS.find(x=>x.k===k);if(!c)return;PDW.k=k;PDW.i=-1;PDW.del=false;PDW.msg='';pdwDrawConcept(from)}
-function pdwDrawConcept(from){const c=OFF_CONCEPTS.find(x=>x.k===PDW.k);if(!c)return;const n=ofxCur(c),i=ofxIdx(n),p=i>=0?S.plays[i]:null,st=ofxStrip(c);
- let ro='';try{const r=p&&readOrder(p);ro=r&&r.line?String(r.line):''}catch(e){quiet('pdw:pdwDrawConcept',e)}
- const fm=st.length>1?`<div class="pdws"><h3>${sc('FORMATIONS')}</h3><div class="pdwf" role="group" aria-label="${hmEsc(c.k)} formations">${st.map(x=>`<button type="button" class="btn ${x===n?'sel':'alt'}" data-pwf="${hmEsc(x)}" aria-pressed="${x===n}">${hmEsc(x)}</button>`).join('')}</div><p class="sm">${sc('THE ONE YOU PICK IS THE ONE THE CARD CALLS.')}</p></div>`:'';
- const html=`${pdwHead(c.k)}<div class="pdwg"><div class="pdwpic"><canvas width="400" height="304" aria-hidden="true"></canvas></div><div class="pdwtx">
-  <p class="pdwl">${hmEsc(p?playLine(p):'')}</p>${fm}
-  ${pdwSec('WHAT IT DOES',c.what)}${p&&ro?pdwSec('READ ORDER',ro):''}${pdwSec('WHEN TO CALL IT',c.when)}${p?pdwSec('WORKS BEST VS',pdwCap(playBeats(p))):''}${c.also?pdwSec('ALSO CALLED',c.also):''}</div></div>
-  ${PDW.msg?`<div class="sm pdwm" role="status">${hmEsc(PDW.msg)}</div>`:''}<div class="pdwa">${n?pdwRun(n,c.k):''}<button type="button" class="btn alt" data-dcic>CLOSE</button></div>`;
- const e=pdwShell(c.k+' info',html);if(p)thumbBig(e.querySelector('canvas'),p,pdwFlip());try{dciFrom=from||dciFrom}catch(x){quiet('pdw:pdwDrawConcept',x)}}
-/* v5.46 (#343): RUN THIS PLAY, the screen's one yellow button, first in the row: the PLAYBOOK's full info screen only, no game open, not online (trn.js trnRunOk / trnFromBook) */
-const pdwRun=(n,k)=>{try{return typeof trnRunOk==='function'&&trnRunOk()?`<button type="button" class="btn pdwrun" data-pwrun="${hmEsc(n)}" data-pwk="${hmEsc(k||'')}">RUN THIS PLAY</button>`:''}catch(e){return''}};
+function pdwShell(label,html){try{dciClose()}catch(e){quiet('pdw:pdwShell',e)}
+ const e=document.createElement('div');e.id='dcip';e.className='dcip kin';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label',label);e.innerHTML=html;
+ e.addEventListener('click',x=>{if(x.target.closest&&x.target.closest('[data-dcic]'))dciClose()});
+ document.body.appendChild(e);document.addEventListener('keydown',dciKey,true);try{(e.querySelector('.kgo')||e.querySelector('[data-dcic]')).focus({preventScroll:true})}catch(x){quiet('pdw:pdwShell',x)}return e}
+/* the arrows row: at = the attribute both arrows carry (-1 / 1) */
+const pdwStep=(at,a,b)=>`<div class="kst"><button type="button" ${at}="-1" aria-label="Back one">${KC.L}</button><span>${a?`<small>${a}</small>`:''}${hmEsc(b)}</span><button type="button" ${at}="1" aria-label="Next one">${KC.R}</button></div>`;
+/* i = the play's place in S.plays, k = its concept when the card is a concept's; o = {call: from PLAY CALL, L: the cards the arrows go through [{i, k}]} */
+function pdwOpen(i,k,from,o){o=o||{};if(!S||!S.plays[i])return;Object.assign(PDW,{i,k:k||'',del:false,msg:'',call:!!o.call,L:o.L||[],fl:!!(o.call&&G&&G.flip&&cdIdx()===i)});pdwDraw(from)}
+function pdwPlay(i,from){pdwOpen(i,'',from,{call:PC.on})}
+function pdwConcept(k,from){const c=OFF_CONCEPTS.find(x=>x.k===k),i=c?ofxIdx(ofxCur(c)):-1;if(i>=0)pdwOpen(i,k,from,{call:PC.on})}
+function pdwDraw(from){const p=S.plays[PDW.i];if(!p){try{dciClose()}catch(e){quiet('pdw:pdwDraw',e)}return}
+ const cas=!!styShows('plainWords'),lv=ofxLv(),c=PDW.k?OFF_CONCEPTS.find(x=>x.k===PDW.k):null,st=c?ofxStrip(c):[],f=favHas(p.name),sf=dciFrom,nm=c?(c.sit?p.name:c.k):p.name;
+ let r=null;try{r=roOn()&&!p.run?readOrder(p):null}catch(e){quiet('pdw:pdwDraw',e)}
+ const c2=c||pdwConceptOf(p.name),what=cas?casInfo(p):c2?c2.what:pcDs(p),j=PDW.L.findIndex(x=>x.i===PDW.i&&(x.k||'')===PDW.k),adv=lv==='ADVANCED'&&!!styShows('designer')&&!PDW.call,lib=NFLC.find(q=>q.name===p.name);
+ const step=st.length>1?pdwStep('data-pwf','FORMATION',(()=>{const g=ofxForm(p.name),same=st.filter(x=>ofxForm(x)===g);return ofxFull(g)+(same.length>1?' '+(same.indexOf(p.name)+1):'')})()):!c&&lv==='ADVANCED'&&j>=0&&PDW.L.length>1?pdwStep('data-pwn','NEXT PLAY',(j+1)+' of '+PDW.L.length):'';
+ const sm=adv?`<div class="ksm"><button type="button" data-pw="ds">OPEN IN DESIGNER</button>${lib&&!pbLibSame(p,lib)?'<button type="button" data-pw="rone">RESTORE ORIGINAL</button>':''}${pbMine(p)?`<button type="button" class="${PDW.del?'on':''}" data-pw="del">${PDW.del?'TAP AGAIN TO DELETE':'DELETE THIS PLAY'}</button>`:''}</div>`:'';
+ const go=PDW.call?'<button type="button" class="kgo" data-pw="call">CALL IT</button>':trnRunOk()?`<button type="button" class="kgo" data-pwrun="${hmEsc(p.name)}" data-pwk="${hmEsc(PDW.k)}">RUN THIS PLAY</button>`:'';
+ const e=pdwShell(nm+' info',`<div class="kil"><canvas aria-hidden="true"></canvas><div class="kit"><p>${hmEsc(what)}</p>${r?`<p class="kir"><b class="y">Look at 1 first,</b> then the others in order.${/CK/.test(r.line)?' CK is the safe throw.':''}</p>${r.blitz?'<p class="kir"><b class="o">Orange:</b> throw it there fast if they blitz.</p>':''}`:''}</div></div>
+  <div class="kiq"><div class="kih">${PDW.call&&lv!=='SIMPLE'?`<button type="button" class="kbt${PDW.fl?' on':''}" data-pw="flip" aria-pressed="${PDW.fl}">FLIP</button>`:''}<i class="ksp"></i><button type="button" class="kx" data-pw="fav" aria-pressed="${f}" aria-label="${f?'A favorite. Take the star away':'Make it a favorite'}">${KC.STAR(f)}</button><button type="button" class="kx" data-dcic aria-label="Close">${KC.X}</button></div>
+  <h2>${hmEsc(nm)}</h2>${PLC.line(p)===what?'':`<p class="kiw">${hmEsc(PLC.line(p))}</p>`}${PDW.msg?`<p class="kim" role="status">${hmEsc(PDW.msg)}</p>`:''}<i class="ksp"></i>${sm}${step}${go}</div>`);
+ dciFrom=from||sf;const v=e.querySelector('canvas');v.width=Math.round(v.clientWidth*2);v.height=Math.round(v.clientHeight*2);thumbBig(v,p,PDW.fl)}
 function pdwDelete(i){const pl=S.plays;if(!pl[i]||pl.length<=1)return false;
  if(S.call===i){S.call=-1;delete S.callN}else if(S.call>i)S.call--;
- const gone=pl[i].name;pl.splice(i,1);favDrop(gone);try{if(BOK.sel>=pl.length)BOK.sel=-1}catch(e){quiet('pdw:pdwDelete',e)}save();try{pbCallFix()}catch(e){quiet('pdw:pdwDelete',e)}return true}
-function pdwAfter(){try{if(UI.scr==='book')boRe()}catch(e){quiet('pdw:pdwAfter',e)}try{if(PC.on)pcsDraw()}catch(e){quiet('pdw:pdwAfter',e)}}
-document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest)return;
- const r=t.closest('[data-pwrun]');if(r){e.preventDefault();e.stopPropagation();trnFromBook({name:r.dataset.pwrun,k:r.dataset.pwk||''});return}
- const f=t.closest('[data-pwf]');if(f&&PDW.k){e.preventDefault();e.stopPropagation();ofxPickSet(PDW.k,f.dataset.pwf);pdwDrawConcept();try{ofxRedraw()}catch(x){quiet('pdw:on click',x)}pdwAfter();return}
- const b=t.closest('[data-pw]');if(!b||PDW.i<0)return;e.preventDefault();e.stopPropagation();const a=b.dataset.pw,p=S.plays[PDW.i];if(!p)return;
- if(a==='fav'){favToggle(p.name);pdwDrawPlay();pdwAfter()}
- else if(a==='ds'){const i=PDW.i,fu=PDW.full;dciClose();DS.i=i;DS.bk=UI.scr==='book';DS.info={i,fu};openDesigner()}   /* v4.80 (#186 item 4): DS.info = BACK returns to this info screen */
- else if(a==='rone'){const n=pbLibRestore(S.plays,p.name);if(n)save();PDW.msg=n?'Restored to the original.':'';pdwDrawPlay();pdwAfter()}
- else if(a==='del'){if(!PDW.del){PDW.del=true;pdwDrawPlay();return}dciClose();pdwDelete(PDW.i);PDW.i=-1;pdwAfter()}}catch(x){quiet('pdw:on click',x)}},true);
+ const gone=pl[i].name;pl.splice(i,1);favDrop(gone);save();try{pbCallFix()}catch(e){quiet('pdw:pdwDelete',e)}return true}
+function pdwAfter(){try{if(UI.scr==='book')boDraw()}catch(e){quiet('pdw:pdwAfter',e)}try{if(PC.on)PLC.paint()}catch(e){quiet('pdw:pdwAfter',e)}}
+document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest||!t.closest('#dcip'))return;const b=t.closest('button');if(!b)return;const d=b.dataset,p=S&&S.plays[PDW.i];
+ if(d.pwrun){trnFromBook({name:d.pwrun,k:d.pwk||''});return}if(!p)return;const again=q=>{const f=document.querySelector('#dcip '+q);if(f)f.focus({preventScroll:true})};
+ if(d.pwf){const c=OFF_CONCEPTS.find(x=>x.k===PDW.k),st=ofxStrip(c),n=st[(st.indexOf(p.name)+ +d.pwf+st.length)%st.length];ofxPickSet(PDW.k,n);const j=PDW.L.find(x=>x.k===PDW.k);PDW.i=ofxIdx(n);if(j)j.i=PDW.i;pdwAfter();pdwDraw();again(`[data-pwf="${d.pwf}"]`);return}
+ if(d.pwn){const L=PDW.L,j=L.findIndex(x=>x.i===PDW.i),x=L[(j+ +d.pwn+L.length)%L.length];Object.assign(PDW,{i:x.i,k:x.k||'',del:false,msg:'',fl:false});pdwDraw();again(`[data-pwn="${d.pwn}"]`);return}
+ const a=d.pw;if(!a)return;
+ if(a==='call'){const i=PDW.i,fl=PDW.fl;dciClose();pcCall(i,fl)}
+ else if(a==='flip'){PDW.fl=!PDW.fl;pdwDraw();again('[data-pw=flip]')}
+ else if(a==='fav'){favToggle(p.name);pdwAfter();pdwDraw();again('[data-pw=fav]')}
+ else if(a==='ds'){const o={i:PDW.i,k:PDW.k,L:PDW.L};dciClose();DS.i=o.i;DS.bk=UI.scr==='book';DS.info=o;openDesigner()}   /* v4.80 (#186 item 4): DS.info = BACK returns to this info page */
+ else if(a==='rone'){const n=pbLibRestore(S.plays,p.name);if(n)save();PDW.msg=n?'Restored to the original.':'';pdwAfter();pdwDraw()}
+ else if(a==='del'){if(!PDW.del){PDW.del=true;pdwDraw();again('[data-pw=del]');return}dciClose();pdwDelete(PDW.i);PDW.i=-1;pdwAfter()}}catch(x){quiet('pdw:on click',x)}});
 
 /* v4.80 (#186 item 4): the designer's BACK returns to the play's info screen when it was opened from there (it went to the playbook list) */
-{const c0=closeDesigner;closeDesigner=function(){const inf=DS.info;DS.info=null;const r=c0.apply(this,arguments);try{const pp=document.getElementById('pdp');if(pp)pp.innerHTML=''}catch(e){quiet('pdw:closeDesigner',e)}if(inf&&S&&S.plays[inf.i]){try{PDW.full=inf.fu;pdwPlay(inf.i)}catch(e){quiet('pdw:closeDesigner',e)}}return r}}
+{const c0=closeDesigner;closeDesigner=function(){const inf=DS.info;DS.info=null;const r=c0.apply(this,arguments);try{const pp=document.getElementById('pdp');if(pp)pp.innerHTML=''}catch(e){quiet('pdw:closeDesigner',e)}if(inf&&S&&S.plays[inf.i]){try{pdwOpen(inf.i,inf.k,null,{L:inf.L})}catch(e){quiet('pdw:closeDesigner',e)}}return r}}
 
 /* v4.83 (#190 1): the designer's panel (PREVIEW PLAY / CALL THIS PLAY) is emptied on close, above, so nothing of it is left in the page. (2): after a finished season G is null while the last game's uniforms (RUNU) are still kept; the designer's players then crashed every frame in uniOf (G.lvr). With no game, the designer's players wear the team's own uniform. */
 {const u0=uniOf;uniOf=function(side){if(!G||!G.opp)return S.uni||defaultUni(myC());return u0(side)}}

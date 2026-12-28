@@ -10,7 +10,7 @@
      with "Needs internet" (class netx, aria-disabled) and a tap says so instead of failing quietly.
    4 Things waiting to go online sync by themselves when the connection returns (the old listeners, plus play data); AI recaps say OFFLINE RECAP when they use the
      built-in one. ---------- */
-const NET_SEL=['[data-xh="ol"]','[data-ln="join"]','[data-ln="sync"]','[data-ln="retry"]','[data-hs="acsv"]','[data-bk="safe"]','[data-ac="in"]','[data-ac="fx"]','[data-da="ask"]','[data-da="go"]','[data-shr="go"]','[data-ol="share"]'].join(',');
+const NET_SEL=['[data-ol="create"]','[data-ol="join"]','[data-ln="join"]','[data-ln="sync"]','[data-ln="retry"]','[data-hs="acsv"]','[data-bk="safe"]','[data-ac="in"]','[data-ac="fx"]','[data-da="ask"]','[data-da="go"]','[data-shr="go"]','[data-ol="share"]'].join(',');
 const NET={fail:false,at:0,why:'',calls:0};
 const netAuto=()=>{try{return(!!navigator.webdriver||/jsdom/i.test(navigator.userAgent))&&!window.__NETTEST}catch(e){return false}};   /* under automation a blocked call is not "offline" (like the title screen) */
 const netOff=()=>{try{return navigator.onLine===false||(NET.fail&&!netAuto())}catch(e){return false}};

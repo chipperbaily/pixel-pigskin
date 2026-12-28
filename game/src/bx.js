@@ -136,22 +136,6 @@ function bxList(){
  if(!l.length)return'<div class="sm">'+sc('BOX SCORES START WITH THE NEXT GAME YOU PLAY.')+'</div>';
  return'<div class="dv bxlist"><h4>'+sc('BOX SCORES THIS SEASON - TAP ONE')+'</h4>'+l.map(r=>{const me=r[2]===bxMe()||bxMe()<0,pm=me?r[4]:r[5],po=me?r[5]:r[4],on=bxTName(me?r[3]:r[2],r);
   return'<button class="btn alt glb" data-gl="box" data-w="'+r[1]+'" data-a="'+r[2]+'"><span>'+hmEsc(bxWkName(r).replace('WEEK ','W')+' VS '+on)+'</span><b>'+(pm>po?'W':pm<po?'L':'T')+' '+pm+'-'+po+'</b></button>'}).join('')+'</div>'}
-/* one box score: the score, the team lines side by side, then the player lines */
 /* v3.60: the box record has no overtime field (its shape is shared with the cloud); the game log of the same week has it */
 function bxOT(r){try{const w=r[1]>=100?-(r[1]-100+1):r[1]+1,g=glList().find(x=>x[0]===r[0]&&x[1]===w);return!!(g&&g[6])}catch(e){return false}}
-function bxHtml(r){
- const A=bxTName(r[2],r),B=bxTName(r[3],r),a=r[6][0],b=r[6][1],w=bxWkName(r);
- const row=(l,x,y)=>'<tr><td>'+hmEsc(l)+'</td><td>'+hmEsc(x)+'</td><td>'+hmEsc(y)+'</td></tr>';
- const cmp=(t,i,j)=>t[i]<0?'-':t[j]+'/'+t[i],yd=(t,i)=>t[i]<0?'-':String(t[i]);
- const team='<div class="dv"><h4>'+sc(hmEsc('TEAM STATS'))+'</h4><table class="glt"><tr><th></th><th>'+hmEsc(abPair(A,B)[0])+'</th><th>'+hmEsc(abPair(A,B)[1])+'</th></tr>'
-  +row('TOTAL YARDS',bxN(a[14]),bxN(b[14]))+row('FIRST DOWNS',bxN(a[0]),bxN(b[0]))+row('PASSING',a[1]<0?'-':a[2]+'/'+a[1]+' - '+a[3],'-')+row('RUSHING',a[6]<0?'-':a[6]+' - '+a[7],'-')
-  +row('TOUCHDOWNS',bxN(a[15]),bxN(b[15]))+row('FIELD GOALS',a[12]<0?'-':a[11]+'/'+a[12],bxN(b[11]))+row('EXTRA PTS',bxN(a[13]),'-')+row('TURNOVERS',bxN(a[16]),bxN(b[16]))+row('SACKED',bxN(a[9]),'-')+'</table></div>';
- const pl=r[7][0],pn=l=>hmEsc(bxPName(l[0])),x=(l,i)=>l[i]|0;
- const tb=(h,rows)=>rows.length?'<h4 style="margin-top:.6em">'+sc(h)+'</h4><table class="glt">'+rows.join('')+'</table>':'';
- const cell=c=>'<td>'+c+'</td>';
- const P=tb('PASSING',pl.filter(l=>x(l,1)>0).map(l=>'<tr>'+cell(pn(l))+cell(x(l,2)+'/'+x(l,1))+cell(x(l,3)+' YDS')+cell(x(l,4)+' TD')+cell(x(l,5)+' INT')+'</tr>'))
-  +tb('RUSHING',pl.filter(l=>x(l,7)>0).map(l=>'<tr>'+cell(pn(l))+cell(x(l,7)+' CAR')+cell(x(l,8)+' YDS')+cell(x(l,9)?x(l,9)+' TD':'')+'</tr>'))
-  +tb('RECEIVING',pl.filter(l=>x(l,10)>0).map(l=>'<tr>'+cell(pn(l))+cell(x(l,10)+' REC')+cell(x(l,11)+' YDS')+cell(x(l,12)?x(l,12)+' TD':'')+'</tr>'))
-  +tb('KICKING',pl.filter(l=>x(l,14)>0||x(l,16)>0).map(l=>'<tr>'+cell(pn(l))+cell('FG '+x(l,13)+'/'+x(l,14))+cell('XP '+x(l,15)+'/'+x(l,16))+'</tr>'));
- return'<div class="sm">'+sc(hmEsc(w))+'</div><h1 class="mh bxh">'+hmEsc(abPair(A,B)[0])+' '+r[4]+' - '+r[5]+' '+hmEsc(abPair(A,B)[1])+(bxOT(r)?' (OT)':'')+'</h1><div class="sm">'+sc(hmEsc(A+' VS '+B))+'</div><div class="glg">'+team+'<div class="dv">'+(P||'<div class="sm">'+sc('NO PLAYER LINES')+'</div>')+'</div></div><div class="sm">'+sc("THE OPPONENT'S DRIVES ARE SIMULATED, SO ONLY ITS YARDS, TOUCHDOWNS, FIELD GOALS AND TURNOVERS ARE KEPT. DEFENDERS ARE NOT COUNTED.")+'</div>'}
-queueMicrotask(()=>{try{if(window.__pp)window.__pp.bx={bxBuild,bxAdd,bxRead,bxKey,bxKeys,bxFor,bxPull,bxFold,bxSeason,bxModel,bxList,bxHtml,bxCard,bxCsOf,bxCsPut,bxOk,BXS,bxPut,bxDrop}}catch(e){quiet('bx:start',e)}});
+queueMicrotask(()=>{try{if(window.__pp)window.__pp.bx={bxBuild,bxAdd,bxRead,bxKey,bxKeys,bxFor,bxPull,bxFold,bxSeason,bxModel,bxList,bxCard,bxCsOf,bxCsPut,bxOk,BXS,bxPut,bxDrop}}catch(e){quiet('bx:start',e)}});

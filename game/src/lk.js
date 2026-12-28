@@ -17,7 +17,10 @@ const lnKind=e=>e&&e.cgKind?e.cgKind:LNC.classify(e);
 const lnLater=k=>k==='net'||k==='quota';   /* v5.90 (#545): not sent, still good: it waits and goes up later */
 function lnMsg(e){const k=lnKind(e);
  if(e&&e.cloud&&e.kind!=='other'&&e.kind!=='net'&&e.kind!=='denied'&&e.message)return String(e.message).replace(/^hq: /,'').toUpperCase();
- return k==='denied'?'The cloud refused this. The rules for linked leagues may not be published yet.':k==='quota'?CQ.TXT:k==='net'?'No connection. Try again when you are online.':'The cloud reported a problem. Try again later.'}
+ return k==='denied'?'The cloud refused this. The rules for linked leagues may not be published yet.':k==='quota'?CQ.TXT:k==='net'?navigator.onLine===false?'No connection. Try again when you are online.':'The league did not answer. Close the game, open it again and try once more.'+lnCode(e):'The cloud reported a problem. Try again later.'+lnCode(e)}
+const lnCode=e=>{const c=e&&e.code||(CQ.last&&Date.now()-CQ.last.at<30000?CQ.last.code:'');return c?' ('+String(c).slice(0,30)+')':''};
+/* v5.97 (#615): no answer although the phone is online: one fresh connection, then once more by itself (lnJoin looks at the slot first, so a join that did land isn't lost or doubled) */
+async function lnTwice(f){try{return await f()}catch(e){if(lnKind(e)!=='net'||navigator.onLine===false||!await CQ.restart(true))throw e;return f()}}
 /* the connection: the real SDK through the game's own loader and anonymous sign-in (each step has its 10 s limit), or the adapter a test handed in */
 async function lnConn(){
  if(LNK.test)return{ad:LNK.test.ad,uid:LNK.test.uid,email:LNK.test.email||null,google:!!LNK.test.email};
@@ -78,8 +81,8 @@ async function lnFind(codeRaw){
  /* v2.43: layout 2 (every league made since HQ 0.7, any size): a computer team's name is in the league document (ts), a person's team has its own document */
  const[sl,ts,hl]=await Promise.all([ad.list(lnPath.slots(c.lg)),lay2?Promise.resolve(null):Promise.all(rng.map(i=>ad.get(lnPath.team(c.lg,i)))),lay2?ad.list(LNC.PATH.teams(c.lg)):Promise.resolve(null)]);
  const slots={};sl.forEach(d=>{slots[d.id]=d.data});const hd={};if(hl)hl.forEach(d=>{hd[d.id]=d.data});
- const nmOf=i=>{const k=String(i);if(lay2){const d=slots[k]&&hd[k]?hd[k]:(meta.ts&&meta.ts[k])||hd[k];return d&&d.nm?d.nm:'TEAM '+(i+1)}const g=ts[i];return g.exists?g.data.nm:'TEAM '+(i+1)};
- const teams=rng.map(i=>({i:i,nm:nmOf(i),slot:slots[String(i)]||null,mine:!!(slots[String(i)]&&slots[String(i)].uid===uid)}));
+ const docOf=i=>{const k=String(i);if(lay2){const d=slots[k]&&hd[k]?hd[k]:(meta.ts&&meta.ts[k])||hd[k];return d&&d.nm?d:null}const g=ts[i];return g.exists?g.data:null};
+ const teams=rng.map(i=>[i,docOf(i)]).map(([i,d])=>({i:i,nm:d?d.nm:'TEAM '+(i+1),d,slot:slots[String(i)]||null,mine:!!(slots[String(i)]&&slots[String(i)].uid===uid)}));
  return{code:c.code,lg:c.lg,meta:meta,teams:teams,uid:uid}}
 const lnName=x=>String(x==null?'':x).replace(/\s+/g,' ').trim().toUpperCase().slice(0,40);
 const LN_CLOSED='The commissioner has closed joining for this league. Ask him to open it.';
@@ -94,7 +97,8 @@ async function lnJoin(info,idx,nmRaw){
  if(!cur.exists){
   /* v2.36: the commissioner can close joining (HQ 0.6: opts.closed === true in the main document). Only a NEW slot is refused; a player who already has his slot never gets here. A fresh read, not the one from lnFind, which may be old. */
   const m0=await ad.get(lnPath.meta(info.lg));if(m0.exists&&lnClosed(m0.data))throw LNC.CloudError('closed',LN_CLOSED);
-  try{await LNC.takeSlot(ad,info.lg,idx,uid,nm)}
+  try{if(m0.exists&&LNC.layoutOf(m0.data)!==2)await ad.transaction(async tx=>{const g=await tx.get(sp);if(g.exists&&g.data.uid!==uid)throw LNC.CloudError('exists','taken');if(!g.exists)tx.set(sp,{uid,g:null,nm,since:Date.now()})});   /* v5.97: a plain write can hang without a word, a transaction always answers */
+   else await LNC.takeSlot(ad,info.lg,idx,uid,nm)}
   catch(e){let g2=null;try{g2=await ad.get(sp)}catch(e2){quiet('lk:lnJoin',e2)}
    if(g2&&g2.exists&&g2.data.uid===uid){/* it was written; only the answer was lost */}
    else if(g2&&g2.exists)throw LNC.CloudError('taken','Someone just took this team. The list is refreshed.');
@@ -156,7 +160,7 @@ function lnPull(o){
    if(same&&!o.force){
     const q=lnSubItem(s);   /* my result of this week is in the cloud: look at it once, so a result the commissioner voided is seen */
     if(q&&q.st==='sent'){const sd=await ad.get(lnPath.sub(k.lg,q.s,q.w,k.idx));if(!sd.exists){q.st='void';q.e='The commissioner removed your result. PLAY AGAIN to send a new one.'}}
-    k.lastMeta=lnMetaOf(meta);k.lastSync=Date.now();save();return{kind:'same'}}
+    k.lastMeta=lnMetaOf(meta);k.lastSync=Date.now();save();lnNewCode(s,ad,uid,meta);return{kind:'same'}}
    const seasonMoved=meta.season!==L.ssn,old={season:L.ssn,wk:L.wk,ph:L.ph},res0=L.res.length;
    const cache={weeks:seasonMoved?{}:lnWeeksOf(L),hist:lnHistOf(L)};
    const parts=await LNC.readParts(ad,k.lg,meta,cache),nL=LNC.buildLeague(meta,parts.teamDocs,parts.weeks,parts.hist);
@@ -164,11 +168,17 @@ function lnPull(o){
    bxPull(s,parts.weeks);   /* v2.86: the box scores in the week documents that have my team in them */
    lfEntries(s,meta,nL,parts);
    const fresh=nL.res.slice(seasonMoved?0:res0);
-   k.lastMeta=lnMetaOf(meta);k.lastSync=Date.now();save();
+   k.lastMeta=lnMetaOf(meta);k.lastSync=Date.now();save();lnNewCode(s,ad,uid,meta);
    return{kind:seasonMoved?'season':'moved',weeks:fresh.length}}
   catch(e){return lnFail(s,e)}})();
  LNK.pp={s:s,p:p};p.then(()=>{if(LNK.pp&&LNK.pp.p===p)LNK.pp=null},()=>{if(LNK.pp&&LNK.pp.p===p)LNK.pp=null});
  return p}
+/* v5.98 (#616): league codes are 5 numbers. A code the league document names (opts.cd) goes on every phone at its next sync; the commissioner's own phone gives an old league (6 letters and digits) its new code.
+   A failure is quiet: the old code goes on working, and the next opening tries again */
+async function lnNewCode(s,ad,uid,meta){try{const k=s.lnk,cd=meta.opts&&meta.opts.cd,has=/^[1-9]\d{4}$/.test(cd||'');
+  if(has){if(k.code!==cd){k.code=cd;if(S===s)save()}return}
+  if(!k.code||/^\d+$/.test(k.code)||meta.commish!==uid||k.nw||LNK.rc)return;LNK.rc=1;
+  const r=await LNC.renewCode(ad,k.lg,uid,k.code);if(r&&S===s&&s.lnk===k){k.code=r.code;k.lastMeta=lnMetaOf(r.meta);save();notice('Your league has a new code: '+r.code);lnRefresh()}}catch(e){quiet('lk:lnNewCode',e)}finally{LNK.rc=0}}
 /* a slot that holds another id: take it over when its g is my verified email, or when I am the league's commissioner (the rules allow both). Returns the new slot data, or null. */
 async function lnTakeover(ad,k,uid,email,meta,cur){
  const sp=lnPath.slot(k.lg,k.idx);
@@ -253,7 +263,7 @@ async function lnOnMeta(s,meta){
 /* the screens that show the league are drawn again after a pull (never while a game is on) */
 function lnRefresh(){
  if(!S||!S.lnk)return;
- try{if(UI.scr==='hub'){$('hub').innerHTML=hbHub();hbPosPaint()}
+ try{if(UI.scr==='hub'){NXT.paint()}
   else if(UI.scr==='stand'){lgStand();shDraw()}
   else if(UI.scr==='ofs'){if(lfOn())lfDraw();else if(!LF.depth)renderHub()}
   else if(UI.scr==='gset'){openSet()}
@@ -280,40 +290,6 @@ function lnKeepLocal(){
    the screens
    =================================================================================================================== */
 const lnBtn=(act,txt,cls,extra)=>`<button class="btn ${cls||''}" data-ln="${act}" ${extra||''}>${txt}</button>`;
-/* ----- JOIN LEAGUE on MY LEAGUES ----- */
-function lnJoinHtml(){
- const J=HOME.join;
- if(J.step==='code')return`<h1 class="mh" style="font-size:1.3em">JOIN A LINKED LEAGUE</h1><p>${sc(`ENTER THE 5-DIGIT JOIN CODE YOUR FRIEND GAVE YOU (OLDER LEAGUES: 6 LETTERS AND DIGITS). YOU NEED AN INTERNET CONNECTION TO JOIN.`)}</p>
- <div class="row"><input id="lncode" maxlength="9" placeholder="12345" aria-label="Join code" value="${hmEsc(J.code||'')}" inputmode="${J.kb==='abc'?'text':'numeric'}" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:9em;text-transform:uppercase">${lnBtn('kbd',J.kb==='abc'?'123':'ABC','xs alt','aria-label="'+(J.kb==='abc'?'NUMBER KEYBOARD':'Letter keyboard, for an older 6-character code')+'"')}${lnBtn('find','FIND LEAGUE','',J.busy?'disabled':'')}${lnBtn('cancel','CANCEL','alt')}</div>
- <p class="sm" id="lnmsg" role="status">${sc(`${hmEsc(J.busy?'LOOKING...':J.msg||'')}`)}</p>`;
- const I=J.info,m=I.meta,pk=J.pick,wk=m.ph==='reg'&&m.wk<14?'WEEK '+(m.wk+1)+' OF 14':m.wk>=16?'SEASON OVER':'PLAYOFFS';
- return`<h1 class="mh" style="font-size:1.3em">${hmEsc(m.nm)}</h1><p class="sm">${sc(`JOIN CODE ${hmEsc(I.code)} - SEASON ${m.season} - ${wk}`)}</p>
- <p>${sc(`PICK AN OPEN TEAM:`)}</p><div class="tg">${I.teams.map(t=>{const st=t.mine?'YOURS':t.slot?'CLAIMED BY '+t.slot.nm:'OPEN',off=t.slot&&!t.mine;
-  return`<button class="tb ${pk===t.i?'on':''}" data-ln="pick" data-i="${t.i}" ${off||J.busy?'disabled':''}>${hmEsc(t.nm)}<small style="display:block">${sc(`${hmEsc(st)}`)}</small></button>`}).join('')}</div>
- <div class="row"><span class="sm">${sc(`YOUR NAME`)}</span><input id="lnnm" maxlength="40" value="${hmEsc(J.nm||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:12em"></div>
- <div class="row">${lnBtn('go',pk!=null&&I.teams[pk]&&I.teams[pk].mine?'RESUME THIS TEAM':'JOIN THIS TEAM','',pk==null||J.busy?'disabled':'')}${lnBtn('refresh','REFRESH','alt',J.busy?'disabled':'')}${lnBtn('back','BACK','alt')}</div>
- <p class="sm" id="lnmsg" role="status">${sc(`${hmEsc(J.busy?'WORKING...':J.msg||'')}`)}</p>`}
-function lnJoinRead(){const a=$('lncode'),b=$('lnnm'),J=HOME.join;if(a&&J)J.code=a.value;if(b&&J)J.nm=b.value}
-async function lnMenu(act,b){
- if(act==='join'){if(!lnHostOK()){notice('Linked leagues only work on the installed or GitHub version');return}HOME.join={step:'code',code:'',busy:false,msg:'',nm:LNK.lastNm||''};renderHome();const e=$('lncode');if(e)try{e.focus()}catch(x){quiet('lk:lnMenu',x)};return}
- const J=HOME.join;if(!J||J.busy&&act!=='cancel')return;
- lnJoinRead();
- if(act==='cancel'){HOME.join=null;renderHome();return}
- if(act==='kbd'){lnJoinRead();const J=HOME.join;if(!J)return;J.kb=J.kb==='abc'?'num':'abc';renderHome();const e=$('lncode');if(e)try{e.focus()}catch(x){quiet('lk:lnMenu',x)};return}   /* v2.63: ABC / 123 beside the code field (number keyboard first) */
- if(act==='back'){HOME.join={step:'code',code:J.code||(J.info&&J.info.code)||'',busy:false,msg:'',nm:J.nm};renderHome();return}
- if(act==='pick'){J.pick=+b.dataset.i;J.msg='';renderHome();return}
- if(act==='find'||act==='refresh'){
-  const code=act==='refresh'?J.info.code:J.code;J.busy=true;J.msg='';renderHome();
-  try{const info=await lnFind(code);if(HOME.join!==J)return;J.info=info;J.step='teams';if(J.pick!=null&&(!info.teams[J.pick]||info.teams[J.pick].slot&&!info.teams[J.pick].mine))J.pick=null;J.busy=false}
-  catch(e){if(HOME.join!==J)return;J.busy=false;J.msg=lnMsg(e)}
-  renderHome();return}
- if(act==='go'){
-  if(J.pick==null)return;J.busy=true;J.msg='';renderHome();
-  try{const nm=lnName(J.nm);LNK.lastNm=nm;const s=await lnJoin(J.info,J.pick,nm);if(HOME.join!==J)return;HOME.join=null;hmPlay(s.id);return}
-  catch(e){if(HOME.join!==J)return;J.busy=false;J.msg=lnMsg(e);
-   if(e&&e.kind==='taken'){try{J.info=await lnFind(J.info.code);J.pick=null}catch(x){quiet('lk:lnMenu',x)}}}
-  renderHome()}}
-
 /* ----- the LINKED card on the hub ----- */
 function lnSubItem(s){const c=lnCur(s);return c?(s.lnk.queue||[]).find(q=>q.k==='sub'&&q.s===c.season&&q.w===c.wkNo):null}
 function lnPanel(){
@@ -339,14 +315,10 @@ function lnPanel(){
  return`<div class="card hbw"><h3>LINKED LEAGUE</h3>${h}</div>`}   /* v2.53: the code lives in SETTINGS > LEAGUE */
 /* the hub of a season that is over for my team (or for the whole league) while the commissioner has not moved on */
 function lnWaitHub(){
- const s=S,L=s.std,k=s.lnk,mc=myC().c,n=STD.nextGames(L),ch=L.po&&L.po.ch!=null?L.teams[L.po.ch].nm:null,
+ const s=S,L=s.std,k=s.lnk,n=STD.nextGames(L),ch=L.po&&L.po.ch!=null?L.teams[L.po.ch].nm:null,
   txt=s.over==='champ'?'You won the Pigskin Bowl!':s.over==='missed'?'YOUR TEAM MISSED THE PLAYOFFS':s.over==='bye'?'YOU HAVE A BYE THIS ROUND':'YOUR PLAYOFF RUN IS OVER',
   sub2=s.over==='bye'?'Your team sits this round out. Waiting for the commissioner to play the round.':n.kind==='done'?'The season is over. The champion: '+hmEsc(ch||'')+'. Waiting for the commissioner to '+(L.dp==='full'?'OPEN THE OFFSEASON (the draft, FREE AGENCY and the ROSTER CHECK).':'Start the NEXT SEASON.'):'The playoffs are still on. Watch them in the standings.';
- const row=(go,name,t)=>`<button type="button" class="btn alt hbli" data-go="${go}"><span class="hbln"><b>${name}</b><small>${sc(`${t}`)}</small></span><span class="hbgo" aria-hidden="true">&gt;</span></button>`;
- return`<div class="hbh" style="border-color:${mc}"><div style="text-align:left"><div class="hbt tkc" style="${tkS(mc)}">${hmEsc(s.name)}</div><div class="sm">${sc(`${hmEsc(L.nm)} - SEASON ${s.season}${s.champs?' - TITLES '+s.champs:''}`)}</div></div><div class="hbc"><span class="sm">${sc(`CREDITS`)}</span><b>${s.credits}</b></div></div>
- <div class="hbr">RECORD ${hbRec(s)}</div>
- <div class="card hbn"><h3>${txt}</h3><p class="sm">${sc(`${sub2}`)}</p>${s.last?`<p>${sc(`LAST: ${hmEsc(s.last)}`)}</p>`:''}</div>
- ${lnPanel()}<div class="card hbw"><h3>TO DO</h3><div class="hbtd">${row('up','UPGRADES','CREDITS TO SPEND')}${row('book','PLAYBOOK','DESIGN YOUR PLAYS')}${row('stand','STANDINGS','SCHEDULE AND PLAYOFFS')}</div></div>`}
+ return NXT.wait(txt,sub2,`${s.last?`<div class="card hbw nxnw"><p>${sc(`LAST: ${hmEsc(s.last)}`)}</p></div>`:''}${lnPanel()}`)}
 function lnTag(){return S&&S.lnk?`<div class="row" style="color:var(--c-acc);margin-bottom:.4em;align-items:center"><span class="sm" style="flex:1">${sc(`LINKED LEAGUE - LAST SYNCED ${lnClock(S.lnk.lastSync)}`)}</span>${lnBtn('sync',LNK.busy?'SYNCING...':'SYNC NOW','xs alt',LNK.busy?'disabled':'')}</div>`:''}   /* v2.62: a SYNC NOW button next to the time of the last sync, on the standings page */
 /* clicks on the hub card */
 async function lnHubClick(act){
@@ -432,7 +404,7 @@ async function lnAdv(act){
     if(w&&w.names.length){LNA.sit={names:w.names};LNA.msg='Some games with a person in them have not been played.';return}}
    if(kd==='net'){   /* the answer was lost: look whether it went through */
     const r=await lnPull();if(S!==s)return;
-    LNA.msg=r.kind==='moved'||r.kind==='season'?'The league moved on. This phone has been updated.':'No connection. Nothing was changed. Try again when you are online.';return}
+    LNA.msg=r.kind==='moved'||r.kind==='season'?'The league moved on. This phone has been updated.':CQ.off()+' Nothing was changed. Try again when you are online.';return}
    LNA.msg=lnMsg(e);return}
   if(S!==s)return;
   if(res.kind==='held'||res.kind==='unheld'){k.lastMeta=lnMetaOf(res.meta);save();LNA.sit=null;LNA.msg=res.kind==='held'?'The week is on hold. Friends see it.':'The hold is off.';return}
@@ -461,7 +433,7 @@ async function lnLeave(){
    if(lnPending(s)){try{await lnFlush({retry:true})}catch(e){quiet('lk:lnLeave',e)}}
    if(S!==s||!s.lnk)return;
    try{const sp=lnPath.slot(k.lg,k.idx),sg=await c.ad.get(sp);if(sg.exists&&sg.data.uid===c.uid)await c.ad.del(sp)}
-   catch(e){notice(lnKind(e)==='net'?'No connection. You are still in the league.':'The cloud refused this. You are still in the league.');return}}
+   catch(e){notice(lnKind(e)==='net'?CQ.off()+' You are still in the league.':'The cloud refused this. You are still in the league.');return}}
   lnUnwatch();lnLocalize(s);save();saveNow();LNK.game=null;renderHub();
   notice(k.st?'The league stays on this device as a local league':'You left. The league stays on this device as a local league.')}
  finally{LNK.busy=false;if(S&&S.lnk)lnRefresh()}}

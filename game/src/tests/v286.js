@@ -45,10 +45,10 @@ function teamEqPlayers(r,G){const T=r[6][0],P=r[7][0],slack=T[10]+((G&&G.st&&G.s
  const sh=pp.bx.bxSeason(id,pp.S().stm|0);ok(sh.T.g===3&&sh.T.pf===L0.reduce((t,r)=>t+r[4],0),'the season is added up from the box key ('+sh.T.g+' games)');
  e.querySelector('[data-t=games]').click();await tick();const bt=[...e.querySelectorAll('[data-gl=box]')];
  ok(bt.length===3,'GAMES lists the 3 played games as taps ('+bt.length+')');
- bt[0].click();await tick();txt=e.textContent;
- ok(/BOX SCORE/i.test(txt)&&/TEAM STATS/i.test(txt)&&/TOTAL YARDS/i.test(txt)&&/FIRST DOWNS/i.test(txt),'a tap opens the BOX SCORE with the team lines');
- ok(/PASSING/i.test(txt)&&/RUSHING/i.test(txt),'the box score has the player lines');
- e.querySelector('[data-gl=boxback]').click();await tick();ok(e.querySelectorAll('[data-gl=box]').length===3,'BACK returns to the games');
+ bt[0].click();await tick();const q=$('gst');txt=q.textContent;
+ ok(/GAME STATS/i.test(txt)&&/TOTAL YARDS/i.test(txt)&&/FIRST DOWNS/i.test(txt),'a tap opens GAME STATS with the team lines');
+ q.querySelector('[data-gst=p]').click();txt=q.textContent;ok(/Passing/.test(txt)&&/yards/.test(txt),'GAME STATS has the player lines');
+ q.querySelector('[data-gst=back]').click();await tick();ok(e.querySelectorAll('[data-gl=box]').length===3,'BACK returns to the games');
  pp.glClose();
  /* the player card */
  const t=pp.S().std.teams[pp.S().stm|0],qb=t.ro.find(p=>p.ps==='QB'&&String(p.id)===L0[0][7][0][0][0])||t.ro.find(p=>p.ps==='QB');
@@ -82,7 +82,7 @@ function teamEqPlayers(r,G){const T=r[6][0],P=r[7][0],slack=T[10]+((G&&G.st&&G.s
 {const E=make();const{pp,$,w}=E;await tick();pp.lgNew(pp.lgMake('BXC','NFL'),3);const id=pp.S().id;E.play();const sea=pp.S().season|0;
  const bl=pp.bx.bxRead(id,sea);ok(bl.length===1&&/^s[0-6]$/.test(bl[0][7][0][0][0]),'a league without player ids files its player lines by slot ('+(bl[0]&&bl[0][7][0][0][0])+')',JSON.stringify(bl[0]&&bl[0][7][0]));
  ok(bl[0][4]===pp.G().me&&bl[0][5]===pp.G().op&&teamEqPlayers(bl[0],pp.G()).every(Boolean),'points and sums right in a classic league');
- pp.glOpen();await tick();$('gl').querySelector('[data-t=games]').click();await tick();$('gl').querySelector('[data-gl=box]').click();await tick();ok(/BOX SCORE/.test($('gl').textContent),'the box score opens in a classic league too');pp.glClose();
+ pp.glOpen();await tick();$('gl').querySelector('[data-t=games]').click();await tick();$('gl').querySelector('[data-gl=box]').click();await tick();ok(/GAME STATS[\s\S]*Total yards/.test($('gst').textContent),'the box score opens in a classic league too');pp.glClose();
  const k0=lines(w);pp.lgSimMine();ok(eq(lines(w),k0)&&pp.bx.bxRead(id,sea).length===1,'SIM GAME adds no box');
  pp.delSlot&&pp.delSlot(id);ok(lines(w).length===0||!pp.delSlot,'deleting the league deletes its box keys');
  E.w.close()}

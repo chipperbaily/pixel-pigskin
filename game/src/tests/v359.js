@@ -48,9 +48,9 @@ const ROOT='/home/claude/pp',FILE='file:///home/claude/pp/index.html',URL='http:
   await new Promise(r=>web.listen(8176,r));const {srv,S}=await startStub(SP);
   const mk=async(W,H)=>{const c=await b.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1});await installFake(c,SP);await c.addInitScript(()=>{window.__ppNoLink=true});return page(W,H,URL,c)};
   for(const [W,H,timeout] of [[844,390,false],[667,375,false],[844,390,true]]){
-   const A=await mk(W,H),B=await mk(W,H);for(const X of [A,B])await X.p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;pp.renderHome()});
+   const A=await mk(W,H),B=await mk(W,H);for(const X of [A,B])await X.p.evaluate(()=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='ex';pp.XH.on=true;pp.FRP.code('')});
    await A.p.click('[data-ol=create]');await A.p.waitForFunction(()=>window.__pp.OL.on&&window.__pp.OL.code,null,{timeout:10000});const code=await A.p.evaluate(()=>window.__pp.OL.code);
-   await B.p.fill('#olin',code);await B.p.click('[data-ol=join]');await B.p.waitForSelector('[data-ol=joingo]');await B.p.click('[data-ol=joingo]');await B.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:10000});
+   await B.p.evaluate(c=>window.__pp.FRP.code(c),code);await B.p.click('[data-ol=join]');await B.p.waitForSelector('[data-ol=joingo]');await B.p.click('[data-ol=joingo]');await B.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:10000});
    await A.p.waitForFunction(()=>{const b=document.querySelector('[data-ol=start]');return b&&!b.disabled},null,{timeout:10000});await A.p.click('[data-ol=start]');
    for(const X of [A,B])await X.p.waitForFunction(()=>{const d=window.__pp.OL.room;return d&&d.phase==='pick'},null,{timeout:10000});
    const def=await A.p.evaluate(()=>window.__pp.OL.room.st.po===window.__pp.OL.seat)?B:A;await def.p.waitForFunction(()=>window.__pp.dc().on,null,{timeout:8000}).catch(async e=>{console.log('DBG',await def.p.evaluate(()=>{const pp=window.__pp;return JSON.stringify({vk:pp.OL.vk,mode:pp.G()&&pp.G().mode,scr:pp.UI&&pp.UI.scr,turn:document.body.className,ol:(document.getElementById('ol')||{}).innerText})}));throw e});await sleep(300);

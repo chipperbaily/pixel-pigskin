@@ -36,8 +36,8 @@ const rows=h=>[...h.matchAll(/<button type="button" class="rrw[^"]*" data-rp="([
   pp.shDraw();const sub=$('sub').innerHTML;
   ok(/data-shs="ros"[^>]*>ROSTER/.test(sub)&&/data-shs="coach"/.test(sub)&&/class="on"[^>]*data-shs="ros"/.test(sub.replace(/(data-shs="ros")(\s|>)/,'$1$2'))||/on[^>]*data-shs="ros"/.test(sub),N+': the TEAM tab has UPGRADES, ROSTER, STATS (LOOK) sub-tabs, ROSTER lit');
   pp.renderHub();const hub=$('hub').innerHTML;
-  ok(/data-go="ros"/.test(hub)&&!/hbinj/.test(hub)&&!/rrcard/.test(hub),N+': the hub has a ROSTER row, no injury line and no YOUR PLAYERS in a first season');
-  $('hub').querySelector('[data-go="ros"]').click();
+  ok(!/hbinj/.test(hub)&&!/rrcard/.test(hub),N+': no injury line and no YOUR PLAYERS in a first season');
+  $('nav').querySelector('[data-shn=team]').click();$('sub').querySelector('[data-shs=ros]').click();
   ok(pp.UI.scr==='ros'&&E.errs.length===0,N+': the ROSTER row opens the roster');
   w.close&&0}
 

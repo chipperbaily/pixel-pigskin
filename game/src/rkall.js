@@ -1,15 +1,16 @@
-/* ---------- v5.86 (#543) ALL RANKS: one screen from RANKED (tap the big badge, or ALL RANKS) with every rank, lowest first: its badge, this season's emblem and the rating that reaches it. Your rank is lit, the ones above it dimmed, the best of this
-   season tagged. The season's name, dates and emblems come from the seasons folder (sea.js), so new art needs no game version; with no season on, the badges stand alone. One name: RKA. ---------- */
+/* ---------- v5.86 (#543), v6.03 (#614, #621): ALL RANKS, two tabs. RANKS: ten badges, yours green, the higher ones dimmer; a tap shows its points, what it opens in MY TEAM and this season's emblem below; it opens on the next rank.
+   HOW IT WORKS: five short rules (text.js rank.*, a text pack may change them) and what your next game can bring (rkDelta). What a rank opens comes from MY TEAM's list (mte.js gifts), the days left from sea.js. One name: RKA. ---------- */
 const RKA=(()=>{
- const day=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'});
- const end=i=>{const L=seaTab().L,n=L.length-1;return i<n?L[i+1].t0:L[n].t0+(i-n+1)*SEA_MS};
- function html(){const st=rkLoad(),i=seaIx(),on=i>=0,art=on&&seaHas(i,()=>{if(scrOvOn('rkall'))draw()}),me=st.r==null?-1:rkRankIx(st.r),bs=on&&st.sb&&st.sb[i]!=null?st.sb[i]:-1;
-  let sub='Every 100 points is a new rank.';if(on){const e=end(i),n=Math.max(0,Math.ceil((e-seaT())/864e5));sub=`${seaFull(i)} · ${day(e-(i<seaTab().L.length?e-seaTab().L[i].t0:SEA_MS))} to ${day(e)} · ${n} day${n===1?'':'s'} left`}
-  const row=(r,k)=>`<li class="rka${k===me?' me':me>=0&&k>me?' hi':''}"${k===me?' aria-current="true"':''}>${rkBadgeK(k+1,52)}<div class="rkat"><b>${hmEsc(RKBD.R[k+1][0])}</b><span>${k<9?(k+1)*100+'–'+((k+1)*100+99):'1000+'}${k===me?' · You: '+st.r:''}</span>${k===bs?'<em>BEST</em>':''}</div>${art?seaImg(i,k,'rkae'):''}</li>`;
-  return`<div class="rks"><div class="rktop"><h1 class="mh">ALL RANKS</h1><span class="rkfill"></span><button class="btn alt rktb" data-rka="x">BACK</button></div><p class="rksub rkas">${hmEsc(sub)}</p><ol class="rkal">${RK_RANKS.map(row).join('')}</ol></div>`}
- function draw(){const e=scrOvMake('rkall'),y=e.scrollTop;e.innerHTML=html();e.scrollTop=y;return e}
- function open(){const e=draw();scrOvShow('rkall');const m=e.querySelector('.rka.me');if(m)e.scrollTop=Math.max(0,m.offsetTop-e.clientHeight/2);const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('rkall:open',x)}}
- {const h0=rkHtml;rkHtml=function(){return h0.apply(this,arguments).replace('data-rk="how">HOW RANKED WORKS</button>',m=>m+' <button type="button" class="rklink" data-rka="o">ALL RANKS</button>')}}
- document.addEventListener('click',e=>{try{const t=e.target.closest&&e.target.closest('[data-rka],#rk .rkhero>svg,#rk .rkhero>.rkbdg');if(!t)return;if(t.dataset&&t.dataset.rka==='x')scrOvHide('rkall',true);else open()}catch(x){quiet('rkall:on click',x)}});
+ let tab='r',pick=0;
+ const cell=(k,me)=>`<button type="button" class="${k===me?'me':me>=0&&k>me?'hi':''}${k===pick?' on':''}" data-rka="k:${k}" aria-pressed="${k===pick}">${rkBadgeK(k+1,62,{label:false})}<b>${k===me?'YOU: ':''}${RK_RANKS[k][0]}</b></button>`;
+ function ranks(me){const i=seaIx(),l=seaLeft(),g=MTE.gifts(pick).filter(x=>x[1]!=='em').map(x=>x[0]);
+  return`<div class="rkag">${RK_RANKS.map((r,k)=>cell(k,me)).join('')}</div><section class="rkaf" role="status"><div><h2>${RK_RANKS[pick][0]}</h2><b>${pick<9?`${(pick+1)*100} to ${pick*100+199} points`:'1000 points and up'}</b></div><p>${g.length?`<b>Opens:</b> ${hmEsc(g.join(', '))}`:''}</p>${i>=0?`<span>${l?`${l.s} emblem<br><b>${l.t}</b>`:''}</span>${seaHas(i,()=>{if(scrOvOn('rkall')&&tab==='r')draw()})?seaImg(i,pick,''):''}`:''}</section>`}
+ function how(r){const l=seaLeft(),V={cut:500},L=['up','down','rivals','leave'].map(k=>txh('rank.'+k,V).split('|'));if(l)L.push([`${l.s}: ${l.t}, to ${l.to}`,txh('rank.end',V)]);
+  return`<div class="rkhw2"><section>${L.map(x=>`<div><h3>${x[0]}</h3><p>${x[1]||''}</p></div>`).join('')}</section><section><h2>Your next game</h2>${rkStakes(r==null?200:r).map(s=>`<p class="rkst2"><b>${s[0]}</b><i class="${s[1]>=0?'':'ng'}">${s[1]?rkNum(s[1]):'0'}</i></p>`).join('')}</section></div>`}
+ function html(){const st=rkLoad(),me=st.r==null?-1:rkRankIx(st.r),T=(k,t)=>`<button type="button" class="frt${tab===k?' on':''}" data-rka="t:${k}" aria-pressed="${tab===k}">${t}</button>`;
+  return`<div class="rkpg">${RKP.head('ALL RANKS',T('r','RANKS')+T('h','HOW IT WORKS'))}${tab==='r'?ranks(me):how(st.r)}</div>`}
+ function draw(sel){const e=scrOvMake('rkall');e.innerHTML=html();const f=sel&&e.querySelector(sel);if(f)try{f.focus({preventScroll:true})}catch(x){/*fine: focus*/}return e}
+ function open(t){const r=rkLoad().r;tab=t==='how'?'h':'r';pick=r==null?0:Math.min(9,rkRankIx(r)+1);draw();scrOvShow('rkall');const b=document.querySelector('#rkall .on');if(b)try{b.focus({preventScroll:true})}catch(x){/*fine: focus*/}}
+ document.addEventListener('click',e=>{try{const t=e.target.closest&&e.target.closest('[data-rka],[data-rk="how"]');if(!t)return;const a=t.dataset.rka||'how';if(a[1]!==':'){open(a);return}if(a[0]==='t')tab=a.slice(2);else pick=+a.slice(2);draw(`[data-rka="${a}"]`)}catch(x){quiet('rkall:on click',x)}});
+ queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKA})}catch(e){quiet('rkall:start',e)}});
  return{open,html}})();
-try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKA})}catch(e){quiet('rkall:start',e)}})}catch(e){quiet('rkall:start',e)}

@@ -1,5 +1,5 @@
 /* v5.81 (#504, Gameplay) ONE BANNER FOR EVERY KICKOFF. Node only, about 1 min. node v581ko1.js <built engine.js> <pack engine.js>
-   KICKS AUTO (kickNow). Counts the banners and the game time from the start to the first snap, both ways at the opening kick, STADIUM beside PIXEL:
+   KICKS AUTO (kickNow). Counts the banners and the game time from the start to the first snap, both ways at the opening kick, GRIDIRON beside PIXEL:
    1 I receive: COIN TOSS, then ONE YOUR BALL banner that carries the kickoff line (no second YOUR BALL);
    2 they receive: COIN TOSS, then their OPPONENT DRIVE banner with the kickoff line on top (no kickoff banner of its own);
    3 after my score: no banner between the extra point and OPPONENT DRIVE but PIXEL's own, and OPPONENT DRIVE starts with the kickoff line;
@@ -22,7 +22,7 @@ function opening(eng,first){const SRC2=SRC.replace("EXH={o:o.opp||","EXH={first:
  let n=0,t=0;while(n++<20000){const G=E.G();if((first==='me'&&G.mode==='presnap'&&G.poss==='me')||(first==='opp'&&(g.__bn||[]).some(b=>b.t==='OPPONENT DRIVE')))break;if(G.mode!=='kickaim')E.bot(M.random);E.step(.033);t+=.033}
  return{t,bn:(g.__bn||[]).map(b=>b.t+(b.sub?' / '+b.sub.split('\n')[0]:'')),G:E.G(),raw:g.__bn||[]}}
 for(const first of['me','opp']){const S=opening('new',first),P=opening('classic',first);
- console.log('     '+first+' receive, STADIUM: '+S.bn.join(' | ')+'  ('+S.t.toFixed(2)+' s)');console.log('     '+first+' receive, PIXEL:   '+P.bn.join(' | ')+'  ('+P.t.toFixed(2)+' s)');
+ console.log('     '+first+' receive, GRIDIRON: '+S.bn.join(' | ')+'  ('+S.t.toFixed(2)+' s)');console.log('     '+first+' receive, PIXEL:   '+P.bn.join(' | ')+'  ('+P.t.toFixed(2)+' s)');
  if(first==='me'){const yb=S.raw.filter(b=>b.t==='YOUR BALL'||/^YOUR BALL/.test(b.sub));ok(yb.length===1&&/^KICKOFF/.test(yb[0].t)&&S.raw.length===P.raw.length,'1 I receive: one YOUR BALL banner, with the kickoff line ('+yb.length+' YOUR BALL, '+S.raw.length+' banners against PIXEL '+P.raw.length+')');
   ok(Math.abs(S.t-P.t)<=.3,'4 I receive: start to first snap '+S.t.toFixed(2)+' s against PIXEL '+P.t.toFixed(2)+' s');ok(S.G.los!==25||true,'4 my drive starts at the kickoff\'s spot (own '+S.G.los+')')}
  else{const od=S.raw.find(b=>b.t==='OPPONENT DRIVE');ok(!!od&&/^KICKOFF/.test(od.sub)&&!S.raw.some(b=>/^KICKOFF/.test(b.t)),'2 they receive: no kickoff banner, OPPONENT DRIVE starts with the line ("'+(od?od.sub.split('\n')[0]:'none')+'")');

@@ -40,7 +40,7 @@ function cgReportLine$(){
  const d=new Date(+e.u);return isFinite(d)?'YES, LAST UPLOADED '+d.getFullYear()+'-'+cgP2(d.getMonth()+1)+'-'+cgP2(d.getDate())+' '+cgP2(d.getHours())+':'+cgP2(d.getMinutes()):'YES'}
 
 /* ---- Firebase, loaded lazily. Every cloud call has its own 10 second limit. A failure never throws out of this file. ---- */
-cgT=(p,ms)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej({cgKind:'net'}),ms||CG_TMO);Promise.resolve(p).then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
+cgT=(p,ms)=>new Promise((res,rej)=>{const t=setTimeout(()=>{CQ.note('timeout',ms||CG_TMO);rej({cgKind:'net',code:'timeout'})},ms||CG_TMO);Promise.resolve(p).then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
 function cgLoad$(){
  if(CG.sdk)return Promise.resolve(CG.sdk);
  if(CG.stale){ /* an import() that failed is remembered by the browser until the page reloads; the game is saved, so reload and let the player tap again */
@@ -52,7 +52,8 @@ function cgLoad$(){
    let A,F,X;
    try{[A,F,X]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')])}catch(e){CG.stale=true;throw{cgKind:'net'}}
    X=CQ.wrap(X);   /* v5.90 (#545): counts reads and writes, and knows when the day's allowance is used up (cq.js) */
-   const app=A.initializeApp(CLOUD_CONFIG),auth=F.getAuth(app),db=X.getFirestore(app);
+   const app=A.initializeApp(CLOUD_CONFIG),auth=F.getAuth(app),db=CQ.webkit()&&X.initializeFirestore?X.initializeFirestore(app,{experimentalForceLongPolling:true}):X.getFirestore(app);   /* v5.97 (#615): Safari from 26.4 on (every browser on an iPhone or iPad) holds the end of a streamed answer back for up to 30 s (firebase-js-sdk #9789), and our calls give up after 10: short answers there */
+   CQ.db=db;
    try{X.setLogLevel('silent')}catch(e){quiet('cg:cgLoad$',e)} /* the SDK's own console messages can contain document paths */
    try{ /* local testing only: ?cloudemu=<firestore port>:<auth port>, honoured on localhost and nowhere else */
     const q=location.hostname==='localhost'?new URLSearchParams(location.search).get('cloudemu'):null;
@@ -68,7 +69,7 @@ async function cgUid$(s){
 /* load + anonymous sign-in + one operation; each step has its own 10 s limit */
 async function cgWith$(fn){const s=await cgT(cgLoad());const uid=await cgT(cgUid(s));return cgT(fn(s,uid))}
 function cgKind$(e){return e&&e.cgKind?e.cgKind:CQ.is(e)?'quota':(e&&e.code==='permission-denied'?'denied':'net')}
-const cgMsgFor=k=>k==='quota'?CQ.TXT:k==='newer'?'This league was saved by a newer version (BETA). Open it in BETA. Nothing was uploaded.':k==='denied'?'The cloud refused this. Check the date and time on your device, then try again.':k==='big'?'This league is too big for a cloud copy. Use EXPORT or BACK UP ALL LEAGUES instead.':cgNoNet;
+const cgMsgFor=k=>k==='quota'?CQ.TXT:k==='newer'?'This league was saved by a newer version (BETA). Open it in BETA. Nothing was uploaded.':k==='denied'?'The cloud refused this. Check the date and time on your device, then try again.':k==='big'?'This league is too big for a cloud copy. Use EXPORT or BACK UP ALL LEAGUES instead.':navigator.onLine===false?cgNoNet:'The cloud did not answer. Try again in a minute.';
 
 /* ---- operations ---- */
 async function cgExport(id){

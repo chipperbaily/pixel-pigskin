@@ -1,6 +1,6 @@
-/* v5.80 (#465, #466, Gameplay) STADIUM KICKOFFS AND KICKOFF RETURNS through the pack (pack 30+). Node only, about 40 s.
+/* v5.80 (#465, #466, Gameplay) GRIDIRON KICKOFFS AND KICKOFF RETURNS through the pack (pack 30+). Node only, about 40 s.
    node v580ko.js <built engine.js> <pack engine.js>
-   With KICKS AUTO (kickNow, nothing to watch) and MANUAL (the bots kick and return through INP.kick), 8 STADIUM games each:
+   With KICKS AUTO (kickNow, nothing to watch) and MANUAL (the bots kick and return through INP.kick), 8 GRIDIRON games each:
    1 every game reaches a final; 2 both kinds happen (my kickoff, their kickoff to me);
    3 after my kickoff their drive starts at 100 - x; after theirs my drive starts at x;
    4 every touchdown or field goal (not in overtime, not as time ran out) is followed by a kickoff; so are the opening kick and the 2nd half;

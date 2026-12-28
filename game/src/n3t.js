@@ -34,9 +34,8 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  if(b.dataset.tcx){try{localStorage.removeItem(TCK)}catch(x){/*fine: storage*/}}
  else{const id=b.dataset.tcu,r=tcRead()[id];pkoSet('cam_tryout',false);pkoSet('cam_preset',id);if(r&&N3_CAMS.includes(r.c)&&r.c!==n3SetCam()){if(N3.v)n3Cam(r.c);else setSet('n3cam',r.c)}}
  pkoRedraw()}catch(x){quiet('n3t:on click',x)}});
-/* SETTINGS > CAMERA: TRY-OUT RESULTS, best first */
+/* SETTINGS > CAMERA > CAMERAS YOU TRIED: best first */
 function tcRows(){const o=tcRead(),L=Object.keys(o).filter(k=>o[k]&&typeof o[k]==='object').map(k=>Object.assign({k},o[k])).sort((a,b)=>((b.u|0)-(b.d|0))-((a.u|0)-(a.d|0))||(b.u|0)-(a.u|0)||(a.n|0)-(b.n|0));if(!L.length||pkoFair())return'';
  const cur=(()=>{try{return pkoOpts().cam_preset}catch(e){return''}})();
- return`<div class="stw camr"><h4 class="sth pkg">TRY-OUT RESULTS</h4>${L.map(r=>`<div class="caml"><span><b>${hmEsc(String(r.t||r.k))}</b> <small>👍 ${r.u|0} · 👎 ${r.d|0} · ${r.n|0} drive${(r.n|0)===1?'':'s'}</small></span>${r.k===cur?'<small class="camn">In use</small>':`<button type="button" class="btn xs alt" data-tcu="${hmEsc(r.k)}">USE THIS</button>`}</div>`).join('')}<div class="row"><button type="button" class="btn xs alt" data-tcx="1">CLEAR RESULTS</button></div></div>`}
-{const r0=pkoRows;pkoRows=function(w){const h=r0.apply(this,arguments);return w==='cam'&&h?h+tcRows():h}}
+ return`<div class="camr">${L.map(r=>`<div class="caml"><span><b>${hmEsc(String(r.t||r.k))}</b> <small>👍 ${r.u|0} · 👎 ${r.d|0} · ${r.n|0} drive${(r.n|0)===1?'':'s'}</small></span>${r.k===cur?'<small class="camn">In use</small>':`<button type="button" class="btn xs alt" data-tcu="${hmEsc(r.k)}">USE THIS</button>`}</div>`).join('')}<div class="row"><button type="button" class="btn xs alt" data-tcx="1">CLEAR RESULTS</button></div></div>`}
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{TC,tcOn,tcRead,tcTick})}catch(e){quiet('n3t:start',e)}})}catch(e){quiet('n3t:start',e)}

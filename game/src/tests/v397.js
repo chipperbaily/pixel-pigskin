@@ -17,7 +17,7 @@ OL.seat='g';ok(pp.olVerState(room({v:'3.95|71'},{v:mv})).newer===true,'9: works 
 /* the lobby: START disabled while blocked */
 {OL.seat='h';OL.on=true;OL.code='12345';OL.room=Object.assign(room({v:mv},{v:'3.95|71'}),{teams:{h:{n:'A',c:{c:'#112233',d:'#445566'}},g:{n:'B',c:{c:'#112233',d:'#445566'}}},settings:{lv:5,q:90},phase:'lobby'});
  let err=null;try{pp.olLobby()}catch(e){err=e.message}const b=E.w.document.querySelector('[data-ol="start"]');
- ok(!err&&b&&b.disabled&&/BOTH PHONES NEED THE SAME VERSION/i.test(E.w.document.body.textContent),'10: the lobby shows the line and START is disabled'+(err?' '+err:''));
+ ok(!err&&!b&&/BOTH PHONES NEED THE SAME VERSION/i.test(E.w.document.body.textContent),'10: the room says it and there is no KICK OFF'+(err?' '+err:''));
  OL.room.seats.g.v=mv;pp.olLobby();const b2=E.w.document.querySelector('[data-ol="start"]');ok(b2&&!b2.disabled,'11: same version: START is on');OL.on=false}
 const ol=fs.readFileSync('/home/claude/pp/ol.js','utf8');ok(/OL\.noV=true;delete doc\.seats\.h\.v/.test(ol)&&/if\(OL\.noV\)throw e0;OL\.noV=true/.test(ol),'12: create and join send again without v when the rules refuse it');
 /* bulletin #31: the three fixes */

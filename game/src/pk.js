@@ -28,9 +28,9 @@ function pkoList(){const P=typeof PPNEW!=='undefined'&&PPNEW&&typeof PPNEW.play=
 /* the default: the play style's own, if the pack gives one, else def */
 function pkoDef(e){try{if(e.id==='style'&&e.choices&&e.choices.some(c=>c[0]==='arcade'))return'arcade';   /* v5.83 (#521): STADIUM's own default in every play style */
  const v=e.defBy&&e.defBy[styCur()];if(v==null)return e.def;return e.kind==='switch'?v===true:e.kind==='slider'?pkoNum(e,+v):e.choices.some(c=>c[0]===String(v))?String(v):e.def}catch(x){return e.def}}
-/* v5.84 (#514): the pack's CAMERA groups are drawn on SETTINGS > CAMERA ('cam'), the rest under STADIUM OPTIONS ('settings') */
+/* the pack's CAMERA groups are drawn on SETTINGS > CAMERA, the rest under PLAY (stp.js) */
 const pkoCam=e=>/^CAMERA/i.test(e.group);
-function pkoReset(w){for(const e of pkoList().filter(e=>!w||pkoCam(e)===(w==='cam')))try{localStorage.removeItem(PK_K+e.id)}catch(x){/*fine: storage*/}pkoTell()}
+function pkoReset(f){for(const e of pkoList().filter(f))try{localStorage.removeItem(PK_K+e.id)}catch(x){/*fine: storage*/}pkoTell()}
 function pkoGet(e){let r=null;try{r=localStorage.getItem(PK_K+e.id)}catch(x){/*fine: storage*/}if(r==null)return pkoDef(e);if(e.kind==='switch')return r==='1'?true:r==='0'?false:pkoDef(e);if(e.kind==='slider')return r===''||!isFinite(+r)?pkoDef(e):pkoNum(e,+r);return e.choices.some(c=>c[0]===r)?r:pkoDef(e)}
 /* a change counts from the next snap (the play waiting at the line is made again), and at once in the view */
 function pkoTell(){try{if(G&&G.mode==='presnap')PEN.sig=''}catch(x){quiet('pk:pkoTell',x)}try{if(N3.v&&typeof N3.v.options==='function'){const o=pkoOpts();if(o)N3.v.options(o)}}catch(x){quiet('pk:pkoTell',x)}}
@@ -44,15 +44,16 @@ const pkoFair=()=>{try{return!!(G&&(G.online||G.rk))||!!(typeof OL!=='undefined'
 function pkoOpts(){try{const L=pkoList();if(!L.length||pkoFair())return null;const o={};for(const e of L)o[e.id]=pkoOn(e,L)?pkoGet(e):e.def;return o}catch(e){return null}}
 /* host = what the game can do for an option that needs it: {trick:1} (n3f.js). Not quarter: the length is QUICK PLAY > MORE's own row (v5.83). The game's own rows (PK_HOST) stay out of the setup */
 {const s0=peSetup;peSetup=function(){const r=s0.apply(this,arguments);try{const o=r&&pkoOpts();if(o){for(const k of PK_HOST)delete o[k];r.opts=o}}catch(e){quiet('pk:peSetup',e)}return r}}
-/* the rows, in the shared row look; the group's name stands on its first row */
-function pkoRows(where){try{if(pkoFair())return'';const L=pkoList();let g='',sub='';const R=L.filter(e=>(where==='more'?e.where.includes('more'):e.where.includes('settings')&&pkoCam(e)===(where==='cam'))&&pkoOn(e,L)).map(e=>{const v=pkoGet(e),id=hmEsc(e.id),at=`data-pko="${id}"`,h=e.group&&e.group!==g?`<h4 class="sth pkg">${hmEsc(e.group)}</h4>`:'';g=e.group;
-  const c=e.kind==='switch'?[['0','OFF'],['1','ON']].map(([k,t])=>`<button class="btn xs ${v===(k==='1')?'sel':'alt'}" ${at} data-pkv="${k}" aria-pressed="${v===(k==='1')}">${t}</button>`).join('')
-   :e.kind==='choice'?e.choices.map(([k,t])=>`<button class="btn xs ${v===k?'sel':'alt'}" ${at} data-pkv="${hmEsc(k)}" aria-pressed="${v===k}">${hmEsc(t)}</button>`).join('')
-   :`<span class="pks"><input type="range" ${at} min="${e.min}" max="${e.max}" step="${e.step}" value="${v}" aria-label="${hmEsc(e.label)}"><output>${v}</output></span>`;
-  const k=Object.keys(e.showIf||{}).filter(x=>x!=='style').pop()||'',o=k===sub?'':(sub?'</div>':'')+(k?`<div class="pksub" role="group" aria-label="${hmEsc((L.find(x=>x.id===k)||{}).label||'')}">`:'');sub=k;   /* v5.92 (#576): the rows another row opens (FUN, CAMERA > CUSTOM) stand in an outlined box under it */
-  return o+h+n3Row(e.kind==='choice'&&e.choices.length>5?'pkw pkm':'pkw',hmEsc(e.label),c,hmEsc(e.help))});return R.join('')+(sub?'</div>':'')}catch(e){return''}}
-const pkoRedraw=()=>{try{styRedraw()}catch(x){quiet('pk:pkoRedraw',x)}try{if(typeof GPZ!=='undefined'&&GPZ.on)pzSetDraw()}catch(x){quiet('pk:pkoRedraw',x)}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){quiet('pk:pkoRedraw',x)}};
+/* one option in the shared row look (stp.js makes the tile) */
+function pkoRow(e){const v=pkoGet(e),at=`data-pko="${hmEsc(e.id)}"`;
+ const c=e.kind==='switch'?[['0','OFF'],['1','ON']].map(([k,t])=>`<button class="btn xs ${v===(k==='1')?'sel':'alt'}" ${at} data-pkv="${k}" aria-pressed="${v===(k==='1')}">${t}</button>`).join('')
+  :e.kind==='choice'?e.choices.map(([k,t])=>`<button class="btn xs ${v===k?'sel':'alt'}" ${at} data-pkv="${hmEsc(k)}" aria-pressed="${v===k}">${hmEsc(t)}</button>`).join('')
+  :`<span class="pks"><input type="range" ${at} min="${e.min}" max="${e.max}" step="${e.step}" value="${v}" aria-label="${hmEsc(e.label)}"><output>${v}</output></span>`;
+ return n3Row('pkw',hmEsc(e.label),c,hmEsc(e.help))}
+/* the options of one place: 'settings' (without the camera ones), 'cam', or 'more' (QUICK PLAY > GAME OPTIONS) */
+function pkoRows(where){try{if(pkoFair())return'';const L=pkoList();return L.filter(e=>(where==='more'?e.where.includes('more'):e.where.includes('settings')&&pkoCam(e)===(where==='cam'))&&pkoOn(e,L)).map(pkoRow).join('')}catch(e){return''}}
+const pkoRedraw=()=>{try{styRedraw()}catch(x){quiet('pk:pkoRedraw',x)}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){quiet('pk:pkoRedraw',x)}};
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('button[data-pko]');if(!b)return;pkoSet(b.dataset.pko,b.dataset.pkv);pkoRedraw()}catch(x){quiet('pk:on click',x)}});
-document.addEventListener('input',e=>{try{const b=e.target;if(!b||!b.matches||!b.matches('input[data-pko]'))return;pkoSet(b.dataset.pko,b.value);const o=b.parentNode.querySelector('output');if(o)o.textContent=b.value}catch(x){quiet('pk:on input',x)}});
+document.addEventListener('input',e=>{try{const b=e.target;if(!b||!b.matches||!b.matches('input[data-pko]'))return;pkoSet(b.dataset.pko,b.value);const o=b.parentNode&&b.parentNode.querySelector('output');if(o)o.textContent=b.value}catch(x){quiet('pk:on input',x)}});
 document.addEventListener('change',e=>{try{const b=e.target;if(b&&b.matches&&b.matches('input[data-pko]'))pkoRedraw()}catch(x){quiet('pk:on change',x)}});   /* let go: rows that depend on it (showIf) */
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{pkoCheck,pkoList,pkoGet,pkoSet,pkoOpts,pkoRows,PKO,peSetup:function(t){return peSetup(t)}})}catch(e){quiet('pk:start',e)}})}catch(e){quiet('pk:start',e)}

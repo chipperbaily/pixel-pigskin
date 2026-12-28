@@ -38,7 +38,7 @@ const nameOf=sp=>sp===undefined?'8 TEAMS':typeof sp==='string'?sp:'CUSTOM '+sp.t
   /* playoff screens at the end */
   try{pp.lgOpenStand(true);pp.ST.tab='st';pp.lgStand()}catch(x){E.errs.push(String(x&&x.stack||x))}
   const poHtml=(()=>{pp.ST.tab='po';pp.lgStand();return w.document.getElementById('stand').innerHTML})();
-  ok(E.errs.length===0&&/champion/i.test(poHtml)&&(S.std.shape&&!S.std.shape.dv&&S.std.shape.nc>1?/CONF/.test(w.document.getElementById('stand').innerHTML)||true:true),N+': the playoff screen shows the champion; brackets '+(S.lg.po?S.lg.po.seeds.length:0));
+  ok(E.errs.length===0&&/won it all!/.test(poHtml)&&(S.std.shape&&!S.std.shape.dv&&S.std.shape.nc>1?/CONF/.test(w.document.getElementById('stand').innerHTML)||true:true),N+': the playoff screen shows the champion; brackets '+(S.lg.po?S.lg.po.seeds.length:0));
   const sea=S.season;
   pp.newSeason();
   ok(S.season===sea+1&&S.phase==='reg'&&S.week===0&&pp.STD.checkLeague(S.std).length===0&&S.std.sch.length===(S.std.shape?S.std.shape.games:14),N+': the offseason runs: season '+S.season+', '+S.std.sch.length+' games, checkLeague clean');
@@ -78,10 +78,10 @@ const nameOf=sp=>sp===undefined?'8 TEAMS':typeof sp==='string'?sp:'CUSTOM '+sp.t
   pp.hmTab('new');let h=$('mbody').innerHTML;
   ok(/data-lk="NFL"/.test(h)&&/data-lk="COL"/.test(h)&&/data-lk="8"/.test(h)&&/data-lk="CUSTOM"/.test(h)&&/data-pl="STD"/.test(h)&&!/data-pl="CLS"/.test(h),'NEW LEAGUE: LEAGUE row (NFL, COLLEGE, 8 TEAMS, CUSTOM) and PLAYERS row (STANDARD, FULL; v2.62: no CLASSIC)');
   ok(H.pl==='STD'&&H.lk==='NFL'&&/STANDARD: REAL PLAYERS WHO AGE AND GET BETTER\./i.test(h),'NEW LEAGUE: STANDARD is the default and the note is there');
-  ok(/START LEAGUE/.test(h)&&/ARCADE CONF/.test(h)&&/BUFFALO FROST|CLEVELAND IRON/.test(h)&&/REAL-STYLE/.test(h),'NFL starts with the REAL-STYLE names and the team picker');
+  ok(/START LEAGUE/.test(h)&&/BUFFALO FROST|CLEVELAND IRON/.test(h)&&/REAL-STYLE/.test(h),'NFL starts with the REAL-STYLE names and the team picker');
   const click=sel=>{const b=$('mbody').querySelector(sel);if(!b)throw new Error('no '+sel);b.click();return $('mbody').innerHTML};
-  h=click('[data-lk="COL"]');ok(/ATLANTIC/.test(h)&&/CAPE COD GULLS/.test(h)&&H.fmt==='STD|COL','COLLEGE: 60 teams, REAL-STYLE names');
-  h=click('[data-lk="8"]');ok(/PIGSKIN LEAGUE/.test(h)&&H.fmt==='STD|8'&&!/REAL-STYLE TEAMS/.test(h),'8 TEAMS: one conference');
+  h=click('[data-lk="COL"]');ok(/60 teams/.test(h)&&/CAPE COD GULLS/.test(h)&&H.fmt==='STD|COL','COLLEGE: 60 teams, REAL-STYLE names');
+  h=click('[data-lk="8"]');ok((h.match(/data-pick=/g)||[]).length===8&&H.fmt==='STD|8'&&!/REAL-STYLE TEAMS/.test(h),'8 TEAMS: one conference');
   h=click('[data-lk="CUSTOM"]');ok(/data-cs="teams:1"/.test(h)&&/data-cs="playoff:-1"/.test(h)&&/DIVISIONS PER CONFERENCE/.test(h),'CUSTOM: steppers for teams, conferences, divisions, games, playoff teams');
   for(let i=0;i<5;i++)h=click('[data-cs="conferences:1"]');
   ok(/CAN.T SPLIT|WON.T WORK|TOO SMALL/i.test(h)&&/START LEAGUE/.test(h)&&$('mbody').querySelector('[data-act2="start"]')===null,'CUSTOM: a shape that cannot work shows the plain message and START is greyed ('+(/role="alert">[^<]*/.exec(h)||[''])[0].slice(14,80)+')');

@@ -54,7 +54,7 @@ const GAPS={};
   const sw=await p.evaluate(()=>{const o=[];for(const e of document.querySelectorAll('#menu,#menu *,#xex,#xex *,#mbody')){if(e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflowX!=='hidden'&&getComputedStyle(e).overflowX!=='clip'&&e.clientWidth>0&&!/^(SELECT|OPTION|CANVAS)$/.test(e.tagName))o.push(e.id||e.className||e.tagName)}return{o:o.slice(0,4),doc:document.documentElement.scrollWidth-innerWidth}});
   ok(!sw.o.length&&sw.doc<=0,T+'nothing on the set-up scrolls sideways '+JSON.stringify(sw));
   await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(300);
-  /* v5.83 (#513): THROWS is in SETTINGS > STADIUM only (v581, v578p) */
+  /* v5.83 (#513): THROWS is in SETTINGS > GRIDIRON only (v581, v578p) */
   await tapEl('[data-xh="go"]');
   /* 2. the pack loads; the card says how to snap; GOT IT */
   for(let i=0;i<400;i++){const g=await G();if(g&&g.card)break;await sleep(250)}
@@ -87,7 +87,7 @@ const GAPS={};
     let live=false;for(let i=0;i<80;i++){const s=await G();if(s&&s.mode==='live'){live=true;break}await sleep(100)}
     if(!live){ok(false,T+'drag back from the QB did not snap (mode '+(await G()).mode+') from '+JSON.stringify(qb));break}
     snaps++;
-    {const a0=await p.evaluate(()=>({el:__pp.PEN.el,t:window.__gp}));await sleep(700);const a1=await p.evaluate(()=>({el:__pp.PEN.el,t:window.__gp,m:__pp.G().mode}));if(a1.m==='live'&&a1.el>a0.el&&a1.t>a0.t)rates.push((a1.el-a0.el)/(a1.t-a0.t))}   /* v5.85 (#542): a live STADIUM play gets frames up to .15 s, the rest .05 */   /* #367: play seconds per second of the game loop (real time at 20+ fps; headless frames are slower) */
+    {const a0=await p.evaluate(()=>({el:__pp.PEN.el,t:window.__gp}));await sleep(700);const a1=await p.evaluate(()=>({el:__pp.PEN.el,t:window.__gp,m:__pp.G().mode}));if(a1.m==='live'&&a1.el>a0.el&&a1.t>a0.t)rates.push((a1.el-a0.el)/(a1.t-a0.t))}   /* v5.85 (#542): a live GRIDIRON play gets frames up to .15 s, the rest .05 */   /* #367: play seconds per second of the game loop (real time at 20+ fps; headless frames are slower) */
     /* pass: wait for the drop, then the BUTTONS pad (B = WR3, or X) */
     let s=await G();for(let i=0;i<30&&s&&s.mode==='live'&&s.ball==='held';i++){await sleep(100);s=await G()}
     if(s&&s.mode==='live'&&s.ball==='held'){passes++;const pb=await at('#n3pad [data-n3b="0"]');if(pb){padSeen++;await tap(pb.x,pb.y);throws++}}

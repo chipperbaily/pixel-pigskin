@@ -21,7 +21,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  ok(await p.evaluate(()=>{const s=__pp.peSetup('pass');return!('opts'in s)&&__pp.pkoRows('settings')===''}),'pack '+await p.evaluate(()=>PPNEW.pack)+' declares none: no rows, no opts in the setup');
  const inj=()=>p.evaluate(O=>{PPNEW.options=()=>O;__pp.PKO.src=null;return __pp.pkoList().map(x=>x.id)},OPT);const ids=await inj();ok(ids.join()==='style,spd,fun,streak,html','a pack that declares options: the good ones only ('+ids+')');
  await tapEl('#bMenu');await sleep(300);await tapEl('[data-pz="set"]');await sleep(400);await tapEl('[data-pzt="new"]');await sleep(400);const rows=()=>p.evaluate(()=>[...document.querySelectorAll('#pzs .pkw')].filter(e=>e.getClientRects().length).map(e=>(e.querySelector('.stl')||e).textContent.trim()));
- let r=await rows();ok(r.length===2&&/style/i.test(r[0])&&r[1]==='<b>h</b>'||/<b>/i.test(r[1]),'SETTINGS > STADIUM shows them, the ARCADE ones hidden on SIM: '+r.join(' | '));
+ let r=await rows();ok(r.length===2&&/style/i.test(r[0])&&r[1]==='<b>h</b>'||/<b>/i.test(r[1]),'SETTINGS > GRIDIRON shows them, the ARCADE ones hidden on SIM: '+r.join(' | '));
  const scr=sel=>p.evaluate(s=>{const e=document.querySelector(s);if(e)e.scrollIntoView({block:'center'})},sel),pick=async s=>{await scr(s);await sleep(200);const k=await tapEl(s);await sleep(350);return k};
  ok(await pick('#pzs button[data-pko="style"][data-pkv="arcade"]'),'tap ARCADE');r=await rows();ok(r.length===4,'the ARCADE rows appear: '+r.join(' | '));
  await scr('#pzs .pkw[data-sk="pko"] , #pzs input[data-pko="spd"]');await p.screenshot({path:'/tmp/v578p-set.png'});

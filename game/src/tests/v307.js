@@ -74,16 +74,10 @@ async function game(index,seed,o){o=o||{};
   ok(pp.G().mode==='over'&&errs.length===0,'6: DEFENSE ONLY on ADVANCED runs to the end, no errors ('+Object.keys(seen).length+' schemes seen: '+Object.keys(seen).join(',')+') '+errs.slice(0,2));try{w.close()}catch(e){}}
  /* 7: the screen: setting row, the cards, the info button and panel */
  {const E=start(IDX,7),{pp,w,errs}=E,doc=w.document,S=pp.S();
-  pp.pzSet();{const _c=doc.querySelector('#pzs [data-pzt=call]');if(_c)_c.click()}const row=doc.querySelector('[data-dfx]');ok(!!row&&doc.querySelectorAll('[data-dfx]').length===2,'7: SETTINGS has the DEFENSE PLAYBOOK row with BASIC and ADVANCED');
-  doc.querySelector('[data-dfx="advanced"]').click();ok(S.dfx==='advanced','7: ADVANCED sets S.dfx');doc.querySelector('[data-dfx="basic"]').click();ok(S.dfx==='basic','7: BASIC sets it back');
-  const cards=()=>doc.querySelectorAll('#dcs .dcx').length;
-  pp.setDefcall(true);pp.dcAsk(false);ok(cards()===(pp.DEF_BASIC?pp.DEF_BASIC.length:14),'7: CALL YOUR DEFENSE shows the BASIC cards ('+cards()+')');
-  ok(doc.querySelectorAll('#dcs .dcx .dnp svg').length===(pp.DEF_BASIC?pp.DEF_BASIC.length:14)&&doc.querySelectorAll('#dcs .dcx button.dci').length===(pp.DEF_BASIC?pp.DEF_BASIC.length:14),'7: each card has a picture and its own info button');
-  S.dfx='advanced';pp.dcAsk(false);ok(cards()===41,'7: 41 cards in ADVANCED ('+cards()+')');
-  const b=doc.querySelector('#dcs button.dci[data-dci="banjo"]');ok(!!b,'7: the banjo card has an info button');
-  if(b){b.click();const p=doc.getElementById('dcip');ok(!!p&&/best against/i.test(p.textContent)&&/weak against/i.test(p.textContent)&&/what it does/i.test(p.textContent),'7: the info panel opens with WHAT, BEST AGAINST, WEAK AGAINST');
-   doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));ok(!doc.getElementById('dcip'),'7: Escape closes the panel');
-   ok(doc.getElementById('dcs')&&pp.G().mode==='dcall','7: the call screen is still open after Escape (the card was not chosen)')}
-  const o=doc.querySelector('#dcs button.dci[data-dci="cover3"],#dcs button.dci');if(o){o.click();const t=doc.getElementById('dcip');ok(!!t&&!!t.querySelector('[data-dcic]'),'7: an original card opens a panel with a CLOSE button');t&&t.querySelector('[data-dcic]').click();ok(!doc.getElementById('dcip'),'7: CLOSE closes it')}
+  const all=()=>['0','1','2','3'].reduce((a,k)=>{doc.querySelector('#dcs [data-dct="'+k+'"]').click();let n=0;for(let i=0;i<9;i++){n+=doc.querySelectorAll('#dcs .kc').length;const g=doc.querySelector('#dcs [data-kpg]');if(!g||/^(\d)\/\1/.test(g.textContent))break;g.click()}return a+n},0),NB=pp.DEF_BASIC.length;
+  pp.setDefcall(true);pp.dcAsk(false);ok(doc.querySelectorAll('#dcs .kc').length===15&&doc.querySelectorAll('#dcs .kc .kcd svg').length===15&&doc.querySelectorAll('#dcs .kc button.dci').length===15,'7: CALL YOUR DEFENSE on a wide screen: 15 cards, each with a picture and its own info button');ok(all()===NB,'7: BASIC: all '+NB+' under the four kinds');
+  S.dfx='advanced';pp.dcAsk(false);ok(all()===41,'7: 41 cards in ADVANCED ('+all()+')');pp.dciOpen('banjo');const p=doc.getElementById('dcip');ok(!!p&&/stops:/i.test(p.textContent)&&/watch out:/i.test(p.textContent),'7: the info page says what it stops and what to watch out for');
+  doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));ok(!doc.getElementById('dcip')&&pp.G().mode==='dcall','7: Escape closes the page, the call stays open');
+  doc.querySelector('#dcs button.dci').click();ok(!!doc.querySelector('#dcip [data-dcig]'),'7: from the call the page has CALL IT');doc.querySelector('#dcip [data-dcic]').click();ok(!doc.getElementById('dcip'),'7: the X closes it');
   ok(errs.length===0,'7: no page errors ('+errs.slice(0,2)+')');try{w.close()}catch(e){}}
  console.log(fails?('FAILED '+fails+' of '+n):('all '+n+' ok'));process.exit(fails?1:0)})();

@@ -25,10 +25,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  /* 2 QUICK PLAY: the ENGINE switch is the setting; the row lines up with the picture */
  {const m=await R('.exmore'),k=await R('[data-xh="go"]'),s=await R('.xhen');ok(m&&k&&s&&(H>W||k.w<W*.6)&&Math.abs(m.h-k.h)<4&&apart(m,k)&&apart(s,k)&&k.r<=W,T+'MORE, the ENGINE switch and KICK OFF in one row ('+Math.round(k&&k.w)+' px KICK OFF)')}
  const nameIn=()=>p.evaluate(()=>{const a=[...document.querySelectorAll('.fxr small')].map(e=>e.getBoundingClientRect().bottom),t=document.querySelector('.xhbar').getBoundingClientRect().top;return Math.round(t-Math.max(...a))});await p.evaluate(()=>{const m=document.getElementById('menu');if(m)m.scrollTop=0});{const n=await nameIn();ok(n>=0,T+'both lines of the team names are above the button row ('+n+' px)')}
- await tapEl('.xhen [data-n3e="new"]');await sleep(300);ok(await p.evaluate(()=>__pp.setGet('engine'))==='new'&&await p.evaluate(()=>/downloads about/.test(document.body.innerText)),T+'STADIUM picked there is the setting, and the download line shows');{const n=await nameIn();ok(n>=0,T+'and with that line too ('+n+' px)')}
+ await tapEl('.xhen [data-n3e="new"]');await sleep(300);ok(await p.evaluate(()=>__pp.setGet('engine'))==='new'&&await p.evaluate(()=>/downloads about/.test(document.body.innerText)),T+'GRIDIRON picked there is the setting, and the download line shows');{const n=await nameIn();ok(n>=0,T+'and with that line too ('+n+' px)')}
  if(H>W)return c.close();
  /* 3 SNAP in the corner, PLAY CALL beside it, the bar inside the corners */
- await tapEl('[data-xh="go"]');ok(await presnap(true),T+'a STADIUM game');await sleep(800);
+ await tapEl('[data-xh="go"]');ok(await presnap(true),T+'a GRIDIRON game');await sleep(800);
  {const s=await R('#n3snap'),q=await R('#bPlay'),c=await R('#bChk'),d=(await R('#dbox'))||await R('#ghdd'),m=await R('#bMenu'),up=H>W;const o=await p.evaluate(()=>{const a=document.getElementById('app').getBoundingClientRect();return{l:a.left,t:a.top,r:a.right,b:a.bottom}});
   if(!up){ok(s&&W-s.r>=16&&W-s.r<=30&&H-s.b<=12,T+'SNAP is in the corner ('+(s&&Math.round(W-s.r))+' px from the side, '+(s&&Math.round(H-s.b))+' from the bottom)');ok(q&&q.r<=s.l&&s.l-q.r<=16,T+'PLAY CALL just left of it');ok(m&&m.l>=16&&d&&W-d.r>=16,T+'MENU and the down box keep off the rounded corners ('+(m&&Math.round(m.l))+', '+(d&&Math.round(W-d.r))+' px)')}
   ok(s&&apart(s,q)&&apart(s,c)&&apart(s,await R('#bRun')),T+'SNAP covers no other button');await p.screenshot({path:`/tmp/v578l-snap-${W}.png`});

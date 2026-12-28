@@ -80,23 +80,7 @@ function dcSet(v){if(!dcLoaded)dcLoad();dcOn=v?1:0;
  ssv('defcall',dcOn);
  dcSync()}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-dcs]');if(b)dcSet(b.dataset.dcs==='1')}catch(x){quiet('hp:on click',x)}});
-/* ----- UPRIGHT PLAY (ROTATED SCREEN), v1.89. A per-device preference in localStorage 'pixelPigskin.upright' = {v:1,on:0|1}. Default OFF.
-   OFF: a touch phone held upright shows TURN YOUR PHONE SIDEWAYS and the game waits (p4.js, TURN). ON: the old CSS rotation (v1.58) plays the game sideways while the phone is upright.
-   Missing, unreadable or unknown = OFF. If storage is blocked or full the choice stays in memory for the session. Never part of a league save, backup code, export, cloud copy or report log. ----- */
-const UP_KEY='pixelPigskin.upright';
-let upCur=0,upLoaded=false;
-function upLoad(){upLoaded=true;upCur=sgv('upright',upCur)}
 function upOn(){return false}   /* v4.69 (#153, owner: "drop upright button"): UPRIGHT PLAY is gone; an upright phone only gets TURN YOUR PHONE SIDEWAYS. The old key is ignored (a game saved upright resumes sideways). */
-function upRow(){const on=upOn();
- /* v4.54 (#127 14): AUTO / FLIP lives here only, under UPRIGHT PLAY (it was loose on HOW TO PLAY and NEW LEAGUE) */
- const rp=typeof rotPref==='function'?rotPref():1,turn=(typeof coarse!=='function'||coarse())?stRow('rotw'+(on?'':' rothide'),'UPRIGHT PLAY TURNS',[[1,'AUTO'],[-1,'FLIP']].map(([v,t])=>`<button class="btn xs ${rp===v?'sel':'alt'}" data-rotp="${v}" aria-pressed="${rp===v}">${t}</button>`).join(''),'Which way the field turns when you play with the phone upright.'):'';
- return stRow('upw','UPRIGHT PLAY (ROTATED SCREEN)',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-up="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),"Plays sideways while the phone is upright. The phone's own buttons stay upright.")+turn}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rotp]');if(b){setRotPref(+b.dataset.rotp);document.querySelectorAll('[data-rotp]').forEach(x=>{const v=+x.dataset.rotp===rotPref();x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v)})}}catch(x){quiet('hp:on click',x)}});
-function upSync(){try{const on=upOn();document.querySelectorAll('.rotw').forEach(w=>w.classList.toggle('rothide',!on));document.querySelectorAll('.upw [data-up]').forEach(b=>{const v=b.dataset.up==='1'===on;b.classList.toggle('alt',!v);b.classList.toggle('sel',!!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){quiet('hp:upSync',e)}}
-function upSet(v){if(!upLoaded)upLoad();upCur=v?1:0;
- ssv('upright',upCur);
- upSync();try{fit();mrotUI()}catch(e){quiet('hp:upSet',e)}}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-up]');if(b&&(b.dataset.up==='1'||b.dataset.up==='0'))upSet(b.dataset.up==='1') /* v2.46: the UPGRADES buttons carry data-up too (rb, ol, def) and must not touch this setting */}catch(x){quiet('hp:on click',x)}});
 /* ----- PLAY DETAIL, v1.98. A per-device preference in localStorage 'pixelPigskin.detail' = {v:1,on:0|1}. Default ON (the extra PLAY RECAP lines under a result banner).
    Missing, unreadable or unknown = ON. If storage is blocked or full the choice stays in memory for the session. Never part of a league save, backup code, export, cloud copy, report log or the
    mid-game snapshot. It only changes what is drawn: G is not touched (G.recap is built either way). ----- */
@@ -126,6 +110,8 @@ const flIn=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
 function flLoad(){flLoaded=true;const o=sgv('field',null);if(o){flCur=o.look;flMid=o.mid;flEz=o.ez;flWx=o.wx;if(o.v1)flWrite()}}   /* v4.46: set.js (enc field); a v1 look keeps its exact look and is written back as v2 */
 function flWrite(){ssv('field',{look:flCur,mid:flMid,ez:flEz,wx:flWx})}
 function flGet(){if(!flLoaded)flLoad();return flCur}
+/* v5.99 (#608): THE FIELD (set.js fieldsrc): MY PICK = the player's midfield and end zones on every field; else the home team's MY TEAM (mte.js, rt.js) */
+const flMine=()=>{try{return setGet('fieldsrc')==='MINE'}catch(e){return false}};
 function flMidGet(){if(!flLoaded)flLoad();return flMid}
 function flEzGet(){if(!flLoaded)flLoad();return flEz}
 function flWxGet(){if(!flLoaded)flLoad();return flWx}
@@ -255,7 +241,7 @@ function confetti(){if(RM())return;const e=$('cf');if(!e||!G)return;const cols=[
  for(let i=0;i<40;i++){CFX=(CFX*1103515245+12345)&0x7fffffff;const r=CFX/0x7fffffff;CFX=(CFX*1103515245+12345)&0x7fffffff;const r2=CFX/0x7fffffff,d=document.createElement('i');d.style.left=Math.round(W0*(.1+.8*r))+'px';d.style.background=cols[i%cols.length];e.appendChild(d);
   try{d.animate([{transform:'translate('+Math.round((r2-.5)*60)+'px,'+Math.round(H0*.12)+'px)',opacity:1},{transform:'translate('+Math.round((r2-.5)*180)+'px,'+Math.round(H0*(.55+.4*r))+'px) rotate('+Math.round(r*540)+'deg)',opacity:0}],{duration:900+Math.round(r2*300),easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'})}catch(x){quiet('hp:confetti',x)}}
  setTimeout(()=>{try{e.textContent=''}catch(x){quiet('hp:confetti',x)}},1300)}
-const stSync=()=>{spdSync();dcSync();dfxSync();dtSync();upSync();zlSync();afSync();flSync();pvSync();v24Sync();sndSync();bzSync();sqSync();thSync()};
+const stSync=()=>{spdSync();dcSync();dfxSync();dtSync();zlSync();afSync();flSync();pvSync();v24Sync();sndSync();bzSync();sqSync();thSync()};
 /* ----- the ? overlay ----- */
 const HP={on:false};
 /* v2.49 HOW TO PLAY CARDS: ONE function builds the cards for the HELP tab (hm.js hmHelp) and the in-game MENU > HOW TO PLAY panel (below), so the two never differ. where = 'MENU' (in a game), 'MORE' (the shell) or '' (the home screen, where the settings follow right below). Text only; the controls are the v2.46 ones. */
@@ -267,8 +253,8 @@ function hpCards(where){const K=s=>keyOn()?s:'';   /* v3.37: key hints only on a
  return`<div class="hpcs">${C.map(c=>`<div class="hpc"><i class="hpi" aria-hidden="true">${c[0]}</i><h4>${c[1]}</h4><p>${sc(c[2])}</p></div>`).join('')}</div><p class="hpn">${tail}</p>${keyOn()?'<p class="hpn hpk">P pass snap · R run · 1-5 quick throw · B bullet · C play call · K punt · F field goal · up/down or W/S steer · space or shift juke · M mute</p>':''}`}
 /* v5.68 (#413): NEW's controls, written once: this list is in HOW TO PLAY and on the card before the first NEW game (n3.js). Each row: letter, title, words (HTML). */
 function hpNew(){const g=(()=>{try{return PPNEW.glyphs.slice()}catch(e){return['X','Y','B','A','RB']}})(),L=g.slice(0,-1).join(', ')+' or '+g[g.length-1],t=n3Touch();
- return(t?[['S','Snap',txh('st.snap')],
-   ['T','Throw',txh(n3Pass()==='PULL'?'st.pull':'st.buttons',{buttons:L})+' '+txh('st.tag')],
+ return(t?[['S','Snap',txh(THR.words('hsnap'))],
+   ['T','Throw',txh(n3Pass()==='PULL'?'st.pull':THR.words('hbtn'),{buttons:L})+' '+txh('st.tag')],
    ['M','Move and run',txh('st.move')],
    ['C','Choices',txh('st.choices')]]
   :[['K','Keyboard',txh('st.keys')],
@@ -280,7 +266,7 @@ const HP_TAIL=()=>`<h4>ON A PHONE</h4><p>${sc(tx('how.phone'))}</p>
 <h4>LINKED LEAGUE</h4><p>${sc(tx('how.linked1'))}</p>
 <p>${sc(tx('how.linked2'))}</p>
 <p>${sc(tx('how.linked3'))}</p>`;
-const HP_TEXT=()=>`<div class="hph"><h1 class="mh">HOW TO PLAY</h1><button class="btn" data-hp="close">CLOSE</button></div><div class="hpt">${n3Game()?hpNewHtml()+`<h4>${N3.old}</h4>`+hpCards('MENU'):hpCards('MENU')+hpNewHtml()}${HP_TAIL()}${G?CTRP.btn('btn alt'):''}</div>`;
+const HP_TEXT=()=>`<div class="hph"><h1 class="mh">HOW TO PLAY</h1>${CTRP.btn('btn alt')}<button class="btn" data-hp="close">CLOSE</button></div><div class="hpt">${n3Game()?hpNewHtml()+`<h4>${N3.old}</h4>`+hpCards('MENU'):hpCards('MENU')+hpNewHtml()}${HP_TAIL()}</div>`;
 function hpPanel(){let e=$('hp');
  if(!e){e=scrOvMake('hp');   /* v4.89 (#205) */
   for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'){x.preventDefault();hpClose()}}); /* keys typed here never reach the game */

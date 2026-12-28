@@ -9,7 +9,7 @@ const lgEngNm=v=>v==='new'?N3.label:N3.old;
 const lgEngGame=()=>{try{return lgEngOf(S)==='new'&&!OL.on&&!TRN.on&&n3CanOffer()&&n3PackOk()}catch(e){return false}};
 /* PLAY GAME: the pack first */
 function lgEngGo(go){if(lgEngOf(S)==='new'&&n3CanOffer())n3Load(()=>go());else go()}
-/* RESUME GAME (a league or QUICK PLAY): the engine it was saved on, its pack first. PLAY PIXEL there, or a screen without STADIUM, goes on as PIXEL from the same spot */
+/* RESUME GAME (a league or SCRIMMAGE): the engine it was saved on, its pack first. PLAY PIXEL there, or a screen without STADIUM, goes on as PIXEL from the same spot */
 function n3Resume(){let o=null;try{o=gsRead()}catch(e){quiet('n3l:n3Resume',e)}
  if(!o||o.g.eng!=='new'||n3PackOk()&&n3CanOffer()){gsResume();return}
  const old=()=>{gsNoEng();gsResume();notice(`This game goes on as ${N3.old}`)};

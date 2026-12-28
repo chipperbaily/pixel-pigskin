@@ -1,4 +1,4 @@
-/* v4.71 (#147) XBOX-STYLE CONTROLLER IN QUICK PLAY (exhibition games only). Screen side. Polls navigator.getGamepads() once a frame while an exhibition
+/* v4.71 (#147) XBOX-STYLE CONTROLLER IN SCRIMMAGE (exhibition games only). Screen side. Polls navigator.getGamepads() once a frame while an exhibition
    game is up (not DEFENSE ONLY, online or the tutorial) and turns button DOWN edges into the same keys the keyboard uses (or the same INP call), so a press
    behaves exactly like the matching key. Standard mapping: A0 B1 X2 Y3 LB4 RB5 LT6 RT7 View8 Menu9 LS10 D-pad 12-15, left stick axes 0/1. */
 const GP_DZ=.25,GP_RAMP=1.0,GP_AIMX=60,GP_NAV_REP=.28;   /* stick dead zone; seconds of holding A for a full-power kick; sideways kick aim at full stick; menu repeat */

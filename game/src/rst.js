@@ -8,6 +8,7 @@
    Called by: xpLeave (LEAVE GAME), xhLeave (a quick game ends or is left), the post screen's BACK, NEXT SEASON (newSeason). */
 function gameReset(){try{if(typeof n3Drop==='function')n3Drop()}catch(e){quiet('rst:gameReset',e)}   /* v5.45 (#353): a NEW game's 3D view is freed with the game */
  try{Object.assign(ctrl,{down:false,aim:null,kaim:null,ptr:false,dir:0,sv:0})}catch(e){quiet('rst:gameReset',e)}
+ try{mqClear()}catch(e){quiet('rst:gameReset',e)}   /* v6.03: a note of the game (SCOUTING) stood over the menus */
  fx=[];EXH=null;G=null;RUNU=null;
  try{dciClose()}catch(e){quiet('rst:gameReset',e)}try{if(typeof CTL!=='undefined')CTL.win=false}catch(e){quiet('rst:gameReset',e)}
  try{resetSprites()}catch(e){quiet('rst:gameReset',e)}}

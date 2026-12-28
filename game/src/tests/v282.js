@@ -57,10 +57,10 @@ const reports=(world,uid)=>[...world.store.docs.keys()].filter(k=>/^adminReports
  /* offline */
  A.pp.LN.test={ad:{...A.ad,set:()=>Promise.reject({cgKind:'net'})},uid:A.uid,email:GOOGLE_A.email};
  m=await send(A,'offline try');
- check('2: offline says NO CONNECTION',/NO CONNECTION/i.test(m),m);
+ check('2: offline says NO CONNECTION',/NO CONNECTION|DID NOT ANSWER/i.test(m),m);
  /* a phone with no cloud at all (not the game\'s own address) */
  const B=await device(world,'B',null);B.pp.rpOpen();m=await send(B,'no cloud');
- check('2: a phone with no connection writes nothing and says why',reports(world,A.uid).length===2&&/NO CONNECTION|COULD NOT SEND/i.test(m),m);
+ check('2: a phone with no connection writes nothing and says why',reports(world,A.uid).length===2&&/NO CONNECTION|DID NOT ANSWER|COULD NOT SEND/i.test(m),m);
  /* the fake rules themselves: another account, update and read are refused */
  {const sdkB=world.F.makeSdk(world.store,{google:{uid:'uidBobBBBBBBBBBBBBBB2',email:'bob@example.com',displayName:'Bob'}});sdkB.setGoogleUser({uid:'uidBobBBBBBBBBBBBBBB2',email:'bob@example.com',displayName:'Bob'});await sdkB.F.signInWithPopup();
   const adB=A.pp.LNC.makeSdkAdapter(sdkB.X,sdkB.X.getFirestore(sdkB.A.initializeApp({},'Bob')));let denied=0;

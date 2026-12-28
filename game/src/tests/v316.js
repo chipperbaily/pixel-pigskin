@@ -8,7 +8,7 @@ const src=fs.readFileSync(IDX,'utf8');
 const seedRand=w=>{let k=918273;w.Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296}};
 const presnap=pp=>{let g=0;while(pp.G()&&pp.G().mode!=='presnap'&&g++<6000)pp.update(.2);return pp.G()&&pp.G().mode==='presnap'};
 const boot=idx=>{const E=make({index:idx}),{pp,w,errs}=E;seedRand(w);pp.newFranchise('AUTOC',0);pp.openExh();w.document.querySelector('[data-ex="go"]').click();return E};
-const tap=(E,nm)=>{const pp=E.pp,doc=E.w.document,S=pp.S();pp.G().mode='presnap';pp.openCalls();const i=S.plays.findIndex(p=>p.name===nm);[...doc.querySelectorAll('#pcs .pgrid button.pc')].find(x=>x.dataset.p===''+i).click()};
+const tap=(E,nm)=>{const pp=E.pp,doc=E.w.document,S=pp.S();pp.G().mode='presnap';pp.openCalls();const i=S.plays.findIndex(p=>p.name===nm);pp.pcCall(i)};
 const sig=pp=>{const G=pp.G();const f=x=>Math.round(x*100);return [G.mode,G.los,G.down,G.fd,G.score&&G.score.join(),...G.recs.map(r=>f(r.x)+','+f(r.y)),...G.defs.map(d=>f(d.x)+','+f(d.y))].join('|')};
 (async()=>{
  ok(PPV.ver('3.16').test(src)&&PPV.sw('86').test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.16, sw.js pp-v86');

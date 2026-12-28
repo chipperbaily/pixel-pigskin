@@ -1,5 +1,5 @@
 /* ----- SEND REPORT (v1.76, named REPORT A PROBLEM until v2.81). Builds a plain-text report on the device; it goes anywhere only when the player taps SEND TO ADMIN (v2.95; v2.82 to v2.94 saved it in the player's own account) or copies or shares it. No team, league or player names, no saves. ----- */
-const RP_SCR={menu:'HOME',look:'LOOK',help:'HELP',hub:'HUB',coach:'UPGRADES',gset:'SETTINGS',post:'POST-GAME',season:'SEASON END',stand:'STANDINGS',lock:'LOCKER ROOM',half:'HALFTIME',exh:'QUICK PLAY',pd:'PLAY DESIGNER',pcs:'CALL SHEET'};
+const RP_SCR={menu:'HOME',look:'LOOK',help:'HELP',hub:'HUB',coach:'UPGRADES',gset:'SETTINGS',post:'POST-GAME',season:'SEASON END',stand:'STANDINGS',lock:'LOCKER ROOM',half:'HALFTIME',exh:'SCRIMMAGE',pd:'PLAY DESIGNER',pcs:'CALL SHEET'};
 function rpUA(){const u=navigator.userAgent||'';let b='UNKNOWN BROWSER',o='UNKNOWN OS',m;
  if(m=/(?:Edg|EdgA|EdgiOS)\/(\d+)/.exec(u))b='EDGE '+m[1];
  else if(m=/OPR\/(\d+)/.exec(u))b='OPERA '+m[1];
@@ -43,6 +43,7 @@ function buildReport(text){
  add('ROTATION',()=>'ROT '+ROT+', SETTING '+(rotPref()===-1?'FLIP':'AUTO')+', UPRIGHT PLAY '+(upOn()?'ON':'OFF')+', TURN PROMPT '+(TURN.on?'SHOWING':'NO'));
  add('SAFE-AREA INSETS (T R B L)',()=>{const i=insets();return[i.t,i.r,i.b,i.l].map(v=>Math.round(v)).join(' ')});
  add('NETWORK',()=>navigator.onLine===false?'OFFLINE':'ONLINE');
+ add('LAST CLOUD ERROR',()=>{const l=CQ.last;return(l?l.code+', '+l.op+(l.on?' '+l.on:'')+', '+l.ms+' MS'+(l.cache?', FROM THE CACHE':'')+', '+Math.round((Date.now()-l.at)/1000)+' S AGO':'NONE')+'. SHORT ANSWERS (SAFARI) '+(CQ.webkit()?'ON':'OFF')});   /* v5.97 (#615) */
  add('STORAGE',()=>{const s=saveInfo(),b=Object.keys(s.bytesPerSlot).map(k=>s.bytesPerSlot[k]);return s.slotCount+' SLOT'+(s.slotCount===1?'':'S')+', BYTES PER SLOT '+(b.length?b.join(', '):'NONE')+', CACHED COPIES '+s.copies+' ('+s.copyChars+' CHARACTERS), OTHER DATA '+s.otherChars+' CHARACTERS, TOTAL USED '+s.totalChars+' CHARACTERS IN '+s.keys+' KEYS (ABOUT 5000000 ALLOWED), PERSISTED '+(s.persisted===true?'YES':s.persisted===false?'NO':'UNKNOWN')+', SAVE VERSION '+s.version});
  add('SLOTS',()=>{const ix=rdIdx();return ix.length?ix.map(e=>{const v=lsGet(SLOT+e.id);let pl='';try{if(v){const d=JSON.parse(v);pl=Array.isArray(d.plays)?', PLAYS '+d.plays.length+' ('+JSON.stringify(d.plays).length+')':', NO PLAYS COPY'}}catch(x){pl=', UNREADABLE'}return (e.lk?'LINKED ':'')+String(e.fmt||'').replace(/[^A-Z0-9 ()-]/gi,'')+(e.dp==='full'?' FULL':'')+' S'+(e.season|0)+' W'+(e.w|0)+'-'+(e.l|0)+(e.t?'-'+(e.t|0):'')+': '+(v?v.length:0)+pl}).join('; '):'NONE'});   /* v2.76: which league each slot is (format, season, record) and its characters; v2.78: and the plays copy in it (count, characters) */
 add('SAVES NOT UP TO DATE',()=>{const a=saveAudit(true);return a.old+' OF '+a.n+' SAVES, '+a.extra+' EXTRA COPIES, '+a.orphan+' LEFT-OVER GAME SNAPSHOTS'+(a.bad?', '+a.bad+' UNREADABLE':'')+(SVU.last?'. LAST UPDATE: '+SVU.last:'')});
