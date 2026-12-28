@@ -13,7 +13,7 @@ const TRN_K='pixelPigskin.trn';
 const TRN={on:false,from:'ex',play:'SUG',def:'c3',vary:true,spot:'25',flip:false,n:0,cur:null,prevS:null,keep:null,last:null};
 try{const o=JSON.parse(lsGet(TRN_K)||'null');if(o&&o.v===1){['play','def','spot'].forEach(k=>{if(typeof o[k]==='string')TRN[k]=o[k]});TRN.vary=o.vary!==false;TRN.flip=o.flip===true}}catch(e){quiet('trn:start',e)}
 const trnSave=()=>lsSet(TRN_K,JSON.stringify({v:1,play:TRN.play,def:TRN.def,vary:TRN.vary,spot:TRN.spot,flip:TRN.flip}));
-const TRN_SPOT={'25':{at:25,t:'OWN 25'},'50':{at:50,t:'MIDFIELD'},'RZ':{at:85,t:'RED ZONE'},'GL':{at:97,t:'GOAL LINE'}};
+const TRN_SPOT={'25':{at:25,t:'OWN 25',l:'YOUR OWN 25'},'50':{at:50,t:'MIDFIELD',l:'MIDFIELD'},'RZ':{at:85,t:'RED ZONE',l:'THEIR 15'},'GL':{at:97,t:'GOAL LINE',l:'THE GOAL LINE'}};
 /* the main soft spot of each BASIC call (cards that have their own notes keep them; this is the one line the tips always have) */
 const TRN_SOFT={c2:'Cover 2: the seam between the safeties, and the sideline behind the corners.',fz:'Fire zone: 5 rush with 3 deep and 3 under. Quick slants and the hot route beat it.',
  c4:'Cover 4: four deep, so the flats and the short middle are open.',c6:'Cover 6: half Cover 2, half Cover 4. Attack the Cover 2 side deep, the Cover 4 side short.',
@@ -32,56 +32,31 @@ const trnCard=d=>{try{return d?(d.card||(typeof dfBasicId==='function'?dfBasicId
 function trnOpen(from){if(OL.on)return;TRN.from=from||TRN.from||'hp';trnClose();
  const book=trnBook(),defs=trnDefList();if(TRN.def!=='RND'&&!defs.some(d=>d.id===TRN.def))TRN.def=defs[0]?defs[0].id:'c3';
  if(TRN.play!=='SUG'&&!book.some(p=>p.name===TRN.play))TRN.play='SUG';
- const el=document.createElement('div');el.id='trno';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','trnh');
- const bt=(k,v,cur,t)=>`<button type="button" class="btn xs ${cur?'sel':'alt'}" data-trn="${k}" data-v="${v}" aria-pressed="${!!cur}">${t}</button>`;
- const q=(h,body,note)=>`<section class="trnq"><h3>${h}</h3>${body}${note?`<p class="trnn">${note}</p>`:''}</section>`;   /* v4.28 (owner): one box per question, a readable font */
- if(TRN.view==='pick'){   /* v4.28: YOUR PLAY is picked from the playbook (the play diagrams), one tap */
-  el.innerHTML=`<div class="trnw"><div class="trnhd trntop"><div class="ttl"><h2 id="trnh">PICK YOUR PLAY</h2><small>PIXEL PIGSKIN</small></div><button type="button" class="hcb" data-trn="pickx">BACK</button></div>
-<div class="trng"><button type="button" class="btn alt pc trnpc ${TRN.play==='SUG'?'on':''}" data-trn="pl" data-v="SUG"><span class="trnsg">SUGGESTED</span><span class="trnpn">The play the game suggests each snap</span></button>${book.map(p=>`<button type="button" class="btn alt pc trnpc ${TRN.play===p.name?'on':''}" data-trn="pl" data-v="${hmEsc(p.name)}"><canvas width="100" height="76" data-trnc="${hmEsc(p.name)}" aria-hidden="true"></canvas><span class="trnpn">${hmEsc(p.name)}</span></button>`).join('')}</div></div>`;
-  document.body.appendChild(el);
-  el.querySelectorAll('canvas[data-trnc]').forEach(cv=>{const p=book.find(x=>x.name===cv.dataset.trnc);if(p)try{thumb(cv,p)}catch(e){quiet('trn:trnOpen',e)}});
-  return}
- if(TRN.view==='def'){   /* v5.46 (#343): the defense is picked from a grid of its cards (the dcSvg picture and its name), RANDOM first, one tap */
-  el.innerHTML=`<div class="trnw"><div class="trnhd trntop"><div class="ttl"><h2 id="trnh">${TRN.flip?'YOUR FIRST DEFENSE':'PICK THEIR DEFENSE'}</h2><small>PIXEL PIGSKIN</small></div><button type="button" class="hcb" data-trn="defx">BACK</button></div>
-<div class="trng"><button type="button" class="btn alt pc trnpc trndc ${TRN.def==='RND'?'on':''}" data-trn="df" data-v="RND" aria-pressed="${TRN.def==='RND'}"><span class="trnsg">RANDOM</span><span class="trnpn">A different defense each snap</span></button>${defs.map(d=>{let pic='';try{pic=dcSvg(d)}catch(e){quiet('trn:trnOpen',e)}return`<button type="button" class="btn alt pc trnpc trndc ${TRN.def===d.id?'on':''}" data-trn="df" data-v="${hmEsc(d.id)}" aria-pressed="${TRN.def===d.id}"><i class="dcpic" aria-hidden="true">${pic}</i><span class="trnpn">${hmEsc(d.name)}</span></button>`}).join('')}</div></div>`;
-  document.body.appendChild(el);try{(el.querySelector('.trndc.on')||el.querySelector('.trndc')).focus({preventScroll:false})}catch(e){quiet('trn:trnOpen',e)}
-  return}
- const cur=TRN.play==='SUG'?null:book.find(p=>p.name===TRN.play);
- el.innerHTML=`<div class="trnw"><div class="trnhd trntop"><div class="ttl"><h2 id="trnh">TRAINING ROOM</h2><small>PIXEL PIGSKIN</small></div><button type="button" class="hcb" data-trn="back">BACK</button></div>
-<p class="trnn">Run any play against any defense. No clock, no score, nothing saved.</p>
-${TRN.over?'':QPX.quizRow()}${q(TRN.flip?'Their play (the computer runs it)':'Your play',`<div class="trnpk">${cur?'<canvas width="100" height="76" class="trnth" aria-hidden="true"></canvas>':''}<b>${cur?hmEsc(cur.name):'SUGGESTED'}</b><button type="button" class="btn alt" data-trn="pick">PICK FROM PLAYBOOK</button></div>${trnFormRow(cur)}`)}
-${q(TRN.flip?'Your defense (you call it each snap; this is the first pick)':'Their defense',`<div class="trnpk">${trnDefPic()}<b>${hmEsc(trnDefName(TRN.def))}</b><button type="button" class="btn alt" data-trn="dpick">PICK A DEFENSE</button></div>`)}
-${q('Vary the defense?',`<div class="row trnr">${bt('vary',1,TRN.vary,'ON')}${bt('vary',0,!TRN.vary,'OFF')}</div>`,TRN.vary?'On: the defense shows different versions of its call.':'Off: the same look every time.')}
-${q('Where on the field?',`<div class="row trnr">${Object.entries(TRN_SPOT).map(([k,s])=>bt('spot',k,TRN.spot===k,s.t)).join('')}</div>`)}
-${q('Flip sides?',`<div class="row trnr">${bt('flip',0,!TRN.flip,'OFF')}${bt('flip',1,TRN.flip,'ON')}</div>`,TRN.flip?'On: you play defense, the computer runs the play above.':'Off: you run the play, the computer plays the defense.')}
-<div class="abar"><button type="button" class="btn" data-trn="go">RUN PLAYS</button></div></div>`;
- document.body.appendChild(el);
- try{const cv=el.querySelector('canvas.trnth');if(cv&&cur)thumb(cv,cur)}catch(e){quiet('trn:trnOpen',e)}
- try{el.querySelector('[data-trn="go"]').focus()}catch(e){quiet('trn:trnOpen',e)}}
+ const el=document.createElement('div');el.id='trno';el.className='screen ovp on';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Training room');$('app').appendChild(el);
+ if(TRN.view){hsEnsureS();BOK.pick=TRN.view==='def'?'bd':'bo';el.innerHTML='<div id="trnp" class="rkpg"></div>';BOK.sub=BOK.pick;BOK.pg=0;BOK.grp=[];pbUse();el.firstChild.addEventListener('click',boTap);boDraw();return}   /* v6.13: the PLAYBOOK itself, to pick from (bo.js) */
+ el.innerHTML=DSG.train();DSG.paintT(el);
+ try{el.querySelector('[data-trn="go"]').focus({preventScroll:true})}catch(e){quiet('trn:trnOpen',e)}}
+/* the PLAYBOOK answers: a play's name, a defense's id, 'any', or nothing (BACK) */
+function trnPicked(v){const def=BOK.pick==='bd';BOK.pick=null;BOK.grp=[];TRN.view=null;if(v){if(def)TRN.def=v==='any'?'RND':v;else TRN.play=v==='any'?'SUG':v;trnSave()}trnOpen(TRN.from)}
 /* v5.46 (#343): the versions of a play's concept (pdwConceptOf): SIMPLE and BASIC the concept's strip, ADVANCED all its plays; only plays in the book; the play itself always in */
 function trnVers(name){if(!name||name==='SUG')return[];const bk=trnBook().map(p=>p.name);if(!bk.includes(name))return[];
  let c=null;try{c=pdwConceptOf(name)}catch(e){quiet('trn:trnVers',e)}let lv='SIMPLE';try{lv=ofxLv()}catch(e){quiet('trn:trnVers',e)}
  const L=(c?(lv==='ADVANCED'?c.plays:(c.strip||c.plays)):[]).filter(n=>bk.includes(n));if(!L.includes(name))L.unshift(name);return L}
 const trnVerLab=(n,L)=>{try{const f=ofxForm(n);return L.filter(x=>ofxForm(x)===f).length>1?n:ofxFull(f)}catch(e){return n}};   /* two versions with the same formation: the play's name */
-function trnFormRow(cur){if(!cur)return'';const L=trnVers(cur.name);if(L.length<2)return'';
- return`<div class="trnfm"><span class="trnfl">Formation</span><div class="row trnr" role="group" aria-label="Formation">${L.map(n=>`<button type="button" class="btn xs ${n===cur.name?'sel':'alt'}" data-trn="fv" data-v="${hmEsc(n)}" aria-pressed="${n===cur.name}">${hmEsc(trnVerLab(n,L))}</button>`).join('')}</div></div>`}
-function trnDefPic(){if(TRN.def==='RND')return'';try{const d=DEFD.find(x=>x.id===TRN.def);return d?`<i class="dcpic trndp" aria-hidden="true">${dcSvg(d)}</i>`:''}catch(e){return''}}
 function trnClose(){try{const e=document.getElementById('trno');if(e)e.remove()}catch(e){quiet('trn:trnClose',e)}}
+/* the page again, the focus on the same button */
+function trnRedo(b){trnSave();const q=`[data-trn="${b.dataset.trn}"][data-v="${b.dataset.v}"]`;trnOpen(TRN.from);const n=document.querySelector('#trno '+q);if(n)n.focus({preventScroll:true})}
 function trnClick(b){const a=b.dataset.trn,v=b.dataset.v;
  if(a==='open'){trnOpen(b.dataset.from||'hp');return}
  if(a==='back'){if(TRN.over&&TRN.snap){Object.assign(TRN,TRN.snap);trnSave()}TRN.over=false;TRN.snap=null;TRN.view=null;trnClose();return}   /* v5.46: BACK over the game changes nothing */
  if(a==='dpick'){TRN.view='def';trnOpen(TRN.from);return}
- if(a==='defx'){TRN.view=null;trnOpen(TRN.from);return}
- if(a==='df'){TRN.def=v;TRN.view=null;trnSave();trnOpen(TRN.from);return}
- if(a==='fv'){TRN.play=v;trnSave();trnOpen(TRN.from);return}
  if(a==='fmx'){trnFormNext();return}
  if(a==='chg'){trnChange();return}
  if(a==='pick'){TRN.view='pick';trnOpen(TRN.from);return}
- if(a==='pickx'){TRN.view=null;trnOpen(TRN.from);return}
- if(a==='pl'){TRN.play=v;TRN.view=null;trnSave();trnOpen(TRN.from);return}
- if(a==='vary'){TRN.vary=v==='1';trnSave();trnOpen(TRN.from);return}
- if(a==='spot'){TRN.spot=v;trnSave();trnOpen(TRN.from);return}
- if(a==='flip'){TRN.flip=v==='1';trnSave();trnOpen(TRN.from);return}
+ if(a==='home'){trnClose();openHome();return}
+ if(a==='pls'||a==='dfs'||a==='spots'){const L=a==='pls'?['SUG',...trnBook().map(p=>p.name)]:a==='dfs'?['RND',...trnDefList().map(d=>d.id)]:['25','50','RZ','GL'],k=a==='pls'?'play':a==='dfs'?'def':'spot',i=Math.max(0,L.indexOf(TRN[k]));TRN[k]=L[(i+ +v+L.length)%L.length];trnRedo(b);return}   /* the arrows */
+ if(a==='vary'){TRN.vary=v==='1';trnRedo(b);return}
+ if(a==='flip'){TRN.flip=v==='1';trnRedo(b);return}
  if(a==='go'){if(TRN.over&&G&&G.trn){trnApply();return}trnClose();trnGo();return}
  if(a==='again'){trnAgain();return}
  if(a==='done'){trnLeave(false);return}

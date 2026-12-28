@@ -19,7 +19,7 @@ const txt=d=>{const b=d.getElementById('mbody');return b?b.textContent.replace(/
   check('1: the league is made in the account and opened (screen '+pp.UI.scr+')',!!r&&pp.UI.scr==='hub'&&!pp.HOME.saving);
   check('1: this phone has its own copy and the league is in the list as a colored card',pp.rdIdx().length===1&&!!pp.loadSlot(pp.rdIdx()[0].id));
   pp.openMenu();pp.HOME.tab='lg';pp.renderHome();const h=A.doc.getElementById('mbody').innerHTML;
-  check('1: MY LEAGUES shows the new league as a team-color card (class hsc, no plain account row)',/class="hsc"/.test(h)&&!/data-ac="open"/.test(h));
+  check('1: MY LEAGUES shows the new league as a team-color card (class mlgp, no plain account row)',/class="mlgp"/.test(h)&&!/data-ac="open"/.test(h));
  }
  /* 1b. SAVE TO MY ACCOUNT, no room on the phone: the old build stayed on the form with SAVING... */
  {const world=await H.newWorld();world.store.rules='hq09';const A=await device(world,'A'),pp=A.pp,ls=A.env.w.localStorage;
@@ -31,10 +31,10 @@ const txt=d=>{const b=d.getElementById('mbody');return b?b.textContent.replace(/
  /* 2. delete */
  {const world=await H.newWorld();world.store.rules='hq09';const A=await device(world,'A'),pp=A.pp,P=pp.LNC.PATH;
   const L=pp.stdDraft('MINE','NFL');pp.styGive(L._std.teams);pp.HOME.pick=2;const s=await pp.hmStartCloud(L);const code=pp.S().lnk.code,lg=pp.S().lnk.lg;
-  pp.openSet();pp.hsSetTab('lg');
+  pp.openSet();pp.hsSetTab('lg');A.doc.querySelector('#gset [data-stp="s:lg"]').click();await new Promise(r=>setTimeout(r,20));
   const b=()=>A.doc.querySelector('#gset [data-hs=del]');
-  check('2: the delete confirmation says it also leaves the account',(b().click(),/ALSO REMOVED FROM YOUR ACCOUNT/i.test(A.doc.getElementById('gset').textContent)));
-  b().click();await new Promise(r=>setTimeout(r,400));
+  check('2: the delete confirmation says it also leaves the account',(b().click(),/Its code stops working/.test(A.doc.getElementById('qbox').textContent)));
+  A.doc.querySelector('#qbox [data-qbx="1"]').click();await new Promise(r=>setTimeout(r,400));
   check('2: DELETE LEAGUE: gone from this phone',pp.rdIdx().length===0);
   const cg=await A.ad.get(P.code(code));
   check('2: DELETE LEAGUE: the code document in the account is gone',!cg.exists);
@@ -47,12 +47,12 @@ const txt=d=>{const b=d.getElementById('mbody');return b?b.textContent.replace(/
   const L=pp.stdDraft('ORPHAN','NFL');pp.styGive(L._std.teams);pp.HOME.pick=2;await pp.hmStartCloud(L);const code=pp.S().lnk.code,id=pp.S().id;
   pp.delSlot(id);pp.S=pp.S;   /* this phone forgets it, the account still has it */
   pp.ACC.list=null;pp.ACC.listAt=0;await pp.acLoadList(true);pp.openMenu();pp.HOME.tab='lg';pp.renderHome();
-  const rm=()=>A.doc.querySelector('#mbody [data-ac=rm]');
+  const rm=()=>A.doc.querySelector('#mbody [data-mlg^="rm:"]');
   check('2b: a league only in the account has OPEN and REMOVE',!!rm()&&!!A.doc.querySelector('#mbody [data-ac=open]'));
-  rm().click();check('2b: the first tap asks SURE? REMOVE',/SURE\? REMOVE/i.test(rm().textContent));
-  rm().click();await new Promise(r=>setTimeout(r,500));
+  rm().click();check('2b: it asks first',/Remove/.test(A.doc.getElementById('qbox').textContent));
+  A.doc.querySelector('#qbox [data-qbx="1"]').click();await new Promise(r=>setTimeout(r,500));
   const cg=await A.ad.get(P.code(code));check('2b: REMOVE deletes the code document',!cg.exists);
-  check('2b: and the row is gone',!A.doc.querySelector('#mbody [data-ac=rm]'));
+  check('2b: and the row is gone',!A.doc.querySelector('#mbody [data-mlg^="rm:"]'));
  }
  /* 3. uniforms */
  {const env=H.make({index:INDEX}),pp=env.pp;
@@ -81,7 +81,7 @@ const txt=d=>{const b=d.getElementById('mbody');return b?b.textContent.replace(/
   check('4: the FIRST account on the phone adopts the leagues that are there ('+pp.rdVis().length+')',pp.rdVis().length===2);
   T.email='henry@example.com';pp.acAdopt(T.email);
   check('4: a NEW account does not get them ('+pp.rdVis().length+' shown, '+pp.rdIdx().length+' still on the phone)',pp.rdVis().length===0&&pp.rdIdx().length===2);
-  pp.openMenu();pp.HOME.tab='lg';pp.renderHome();const t0=txt(A.doc);check('4: its MY LEAGUES says there are none yet',/No saved leagues yet/i.test(t0)&&!/ONE|TWO/.test(t0.replace(/No saved leagues yet/i,'')));
+  pp.openMenu();pp.HOME.tab='lg';pp.renderHome();const t0=txt(A.doc);check('4: its MY LEAGUES says there are none yet',/No leagues yet/i.test(t0)&&!/ONE|TWO/.test(t0));
   const L=pp.stdDraft('HENRYS','NFL');pp.styGive(L._std.teams);pp.stdNew(L,3);pp.saveNow();
   check('4: a league made by the new account shows for it and only it ('+pp.rdVis().map(e=>e.name).join()+')',pp.rdVis().length===1&&pp.rdVis()[0].name==='HENRYS');
   T.email='first@example.com';check('4: back on the first account: its two leagues, not Henry\'s ('+pp.rdVis().map(e=>e.name).join()+')',pp.rdVis().length===2&&!pp.rdVis().some(e=>e.name==='HENRYS'));

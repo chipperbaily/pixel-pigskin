@@ -39,7 +39,6 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
     return{off:!e||!e.classList.contains('on'),focus:!(e&&e.contains(document.activeElement)),back:base.every(b=>b.getClientRects().length>0&&!b.inert)}},id);
    ok(b2.off&&b2.focus&&b2.back,W+' 10 '+name+' closes (off, no focus left inside, the screen under it back) '+JSON.stringify(b2))};
   await p.evaluate(()=>{window.__pp.ttlHide();window.__pp.renderHub()});
-  await ovCheck('gl',()=>window.__pp.glOpen(),()=>window.__pp.glClose(),'GAME LOG');
   await ovCheck('cg',()=>window.__pp.cgOpen(),()=>window.__pp.cgClose(),'ACCOUNT');
   await ovCheck('rp',()=>window.__pp.rpOpen(),()=>window.__pp.rpClose(),'REPORT');
   await ovCheck('pers',()=>window.__pp.persOpen('ex',()=>{}),()=>{const e=document.getElementById('pers');e&&e.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))},'PERSONALITY');

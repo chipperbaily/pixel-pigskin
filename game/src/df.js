@@ -202,14 +202,14 @@ function pickWeighted(mine,only){const b=defBlitz(),L=tnLv()?null:memLean(),c=G&
 /* v3.88: the share of the pick weights a test gets (the counter family's base share, without the read) */
 function pwShare(test){const b=defBlitz(),c=G&&G.recs&&!G.dfo?dfCtx(false):null,A=dfAI(),W=s=>(s.w||1)*defLean(s,b)*(c?Math.exp(SIT_K*clamp(defSit(s,c),-3,4)):1);let t=0,k=0;for(const s of A){const w=W(s);t+=w;if(test(s))k+=w}return t?k/t:0}
 /* ---------- difficulty (v1.51): 1-10, 5 is the normal game. It only changes the defense ---------- */
-const DIFF0=()=>clamp(Math.round(S.diff||5),1,10),DIFF=()=>clamp(DIFF0()-ezDrop(),1,10),DK=()=>DIFF()-5+(G&&G.rk&&G.rk.frac?G.rk.frac:0);   /* v5.14 (#245): a ranked game at rating 437 plays level 4 moved .37 toward level 5 */   /* v3.40: DIFF is the level the game plays (the PLAY NOW game and the first league game play lower, tu.js ezDrop); DIFF0 is the saved setting */
+const DIFF0=()=>clamp(Math.round(S.diff||5),1,10),DIFF=()=>clamp(DIFF0()-ezDrop(),1,10),rkOf=()=>G?G.rk||G.ko||null:null,DK=()=>DIFF()-5+(rkOf()&&rkOf().frac||0);   /* #622: rkOf = a RANKED game's or a KNOCKOUT game's rating record (ko.js); a round easier than level 1 has a frac under 0 */   /* v5.14 (#245): a ranked game at rating 437 plays level 4 moved .37 toward level 5 */   /* v3.40: DIFF is the level the game plays (the PLAY NOW game and the first league game play lower, tu.js ezDrop); DIFF0 is the saved setting */
 /* v5.18 RANKED v3 JOB C (#265, owner: 'smarter bot at higher ranks'): from PLATINUM (rating 500) the ranked bot coaches smarter, ramping to full at 1000 (rkB() 0 -> 1):
    - the tendency read: the strong read (2 of the last 3 count) from rkB >= RKB.tn2; it reads faster (fade, fewer snaps needed) and calls the counter more (TN_CAP + RKB.cap);
    - the smart scheme picker takes its best call more often (+RKB.smart), the situation rules weigh more (SIT_K + RKB.sit), and it disguises more (+RKB.disg);
    - in exchange its OFFENSE's drives get less of the level's scoring boost (simOpp and the drive tilt use DKO() = DK() - RKB.trade x rkB()), so each 100 of rating
      stays about the same step for the bots (claude/pixel-pigskin-ranked-curve-265.md). Only ranked games (G.rk); every other game is unchanged. */
 const RKB={on:true,lo:500,hi:1000,tn2:.4,cap:.10,fade:.10,minW:1,smart:.15,sit:.3,disg:.08,trade:.25};
-const rkB=()=>RKB.on&&G&&G.rk&&G.rk.r!=null?clamp((G.rk.r-RKB.lo)/(RKB.hi-RKB.lo),0,1):0;
+const rkB=()=>RKB.on&&rkOf()&&rkOf().r!=null?clamp((rkOf().r-RKB.lo)/(RKB.hi-RKB.lo),0,1):0;
 const DKO=()=>DK()-RKB.trade*rkB();
 /* v2.66 DEFENSE dial: DD() = S.dd, -5..+5, 0 = today; + makes the defenders better (harder), - worse. It moves ONLY the five defender terms and the smart scheme picker (not simOpp, the drive tilt or EVEN). 0 in DEFENSE ONLY. */
 const DD=()=>G&&G.dfo?0:clamp(Math.round(S&&S.dd||0),-5,5);

@@ -1,6 +1,6 @@
 /* own names hidden (#556): 35 names stay in this file, 31 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let HS,devOn,hsInk,tmIsOn,tmTeam,tmSync,TM,hsVars,HS_C,hsInfo,hsLastIdx,hsBig,ttlShow,openHome,hmOpen,ttlGo,xexOpen,hsHasLg,AIT,aiLevel,aiRow,lgNameOf,stgKey,stgLabel,STG_SHORT,hsLgBody,svuCard,openSetIf,openSet,hsSetTab;
-{devOn=devOn$;tmTeam=tmTeam$;tmSync=tmSync$;hsInfo=hsInfo$;hsBig=hsBig$;ttlShow=ttlShow$;openHome=openHome$;hmOpen=hmOpen$;ttlGo=ttlGo$;xexOpen=xexOpen$;openSetIf=openSetIf$;openSet=openSet$;hsSetTab=hsSetTab$;
+let HS,devOn,hsInk,tmIsOn,tmTeam,tmSync,TM,hsVars,HS_C,hsInfo,hsMore,hsKind,lvLab,hsLastIdx,ttlShow,openHome,hmOpen,ttlGo,xexOpen,hsHasLg,AIT,aiLevel,aiRow,lgNameOf,stgKey,stgLabel,STG_SHORT,hsLgBody,svuCard,openSetIf,openSet,hsSetTab,hsEnsureS;
+{devOn=devOn$;tmTeam=tmTeam$;tmSync=tmSync$;hsInfo=hsInfo$;hsMore=hsMore$;hsKind=hsKind$;ttlShow=ttlShow$;openHome=openHome$;hmOpen=hmOpen$;ttlGo=ttlGo$;xexOpen=xexOpen$;openSetIf=openSetIf$;openSet=openSet$;hsSetTab=hsSetTab$;hsEnsureS=hsEnsureS$;
 /* ---------- v2.53 THE MENUS. HOME is the old title screen (#ttl) made permanent; what is on it is hom.js. A tap closes it (show() hides it) and opens the screen; every home screen has a HOME button in its header (sh.js, data-shh). UI.hm = "the screen was opened from HOME" (no league menu, a plain header); inside a league the header is the team-color card and the league menu has seven items.
    This file holds: the team-color helpers, the league cards (MY LEAGUES and CONTINUE), SETTINGS with its four tabs (GAME, DISPLAY, DEVICE, LEAGUE), the openers for HOME and the home destinations. Nothing here writes a save except the LEAGUE tab (rename / delete) which uses the old calls. ---------- */
 HS={set:'game',ren:false,del:false,home:false};
@@ -48,16 +48,13 @@ function hsInfo$(e){
  const r={team:e.team,league:e.name,wk,of,rec,tag:e.lk?'LINKED':/CLASSIC/.test(e.fmt||'')?'SIMPLE':e.dp==='full'?'FULL':hsKind(d),col,id:e.id};
  if(!(S&&S.id===e.id))HS_C[k]=r;return r}
 /* v4.74 (#156): a Standard league's tag is its own type (8 TEAMS, 32 TEAMS, COLLEGE), not STANDARD (that word is a play style) */
-function hsKind(d){try{const L=d&&d.std;if(!L)return'LEAGUE';const sh=L.shape;if(!sh)return(L.teams?L.teams.length:8)+' TEAMS';if(sh.k==='COLLEGE')return'COLLEGE';return(L.teams?L.teams.length:0)+' TEAMS'}catch(e){return'LEAGUE'}}
-const hsSub=i=>sc(hmEsc(i.league))+' · <span class="nwr">'+sc(i.wk+' · '+i.rec).replace(/ /g,'\u00a0')+'</span>';   /* v3.80: and no break inside the record either ("0-0" broke at the hyphen in the light theme at 390 px) */   /* v3.37: the week and the record stay together (no break inside "week 1 · 0-0") */
+function hsKind$(d){try{const L=d&&d.std;if(!L)return'LEAGUE';const sh=L.shape;if(!sh)return(L.teams?L.teams.length:8)+' TEAMS';if(sh.k==='COLLEGE')return'COLLEGE';return(L.teams?L.teams.length:0)+' TEAMS'}catch(e){return'LEAGUE'}}
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{hsKind,SET_REG,musFan:k=>musFan(k),hsInfo:e=>hsInfo(e)})}catch(e){quiet('hs:start',e)}});
 hsLastIdx=ix=>(ix||rdVis()).slice().sort((p,q)=>(q.upd||0)-(p.upd||0))[0]||null;
 /* a team-color league card; the tag is only for MY LEAGUES */
-function hsCard(e,attr,tag){const i=hsInfo(e);
- return`<button type="button" class="hsc" ${attr}="${e.id}" style="${hsVars(i.col)}"><span class="hst">${hmEsc(i.team)}</span><span class="hsl">${hsSub(i)}</span>${tag?(acIsMine(e)?`<span class="hsg">IN YOUR ACCOUNT · ${acMark(e)}</span>`:`<span class="hsg">${i.tag}</span><span class="hsm">${acMark(e)}</span>`):''}</button>`}   /* the marker is the v2.43 one: ON THIS PHONE, or ON THIS PHONE - IN YOUR ACCOUNT for a linked league in the account */
 /* v3.37 MY LEAGUES: a big team-color card per league: team, league, format and where it is saved, the record and the place in the division, the next game. Only what the save already stores. */
 const hsOrd=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10<4?n%10:0]);
-function hsMore(e){
+function hsMore$(e){
  try{
   let d=S&&S.id===e.id?S:null;if(!d){try{d=parseSave(lsGet(SLOT+e.id))}catch(x){d=null}}
   if(!d)return{place:'',next:''};
@@ -82,8 +79,6 @@ function hsMore(e){
    if(!next&&opp>=0&&L.teams[opp])next='Week '+(((d.week|0)||0)+1)+' · '+(home===false?'at ':'vs ')+L.teams[opp].name}
   return{place,next}
  }catch(x){return{place:'',next:''}}}
-function hsBig$(e,attr){const i=hsInfo(e),m=hsMore(e);
- return`<button type="button" class="hsc hsb" ${attr}="${e.id}" style="${hsVars(i.col)}"><span class="hst">${hmEsc(i.team)}</span><span class="hsl">${sc(hmEsc(i.league))}</span><span class="hsr">${hmEsc(i.rec)}${m.place?' · '+hmEsc(m.place):''}</span>${m.next?`<span class="hsn">${hmEsc(m.next)}</span>`:''}<span class="hsm">${acIsMine(e)?'IN YOUR ACCOUNT':i.tag} · ${acMark(e)}</span></button>`}
 /* ----- HOME (the screen itself is hom.js) ----- */
 function ttlShow$(force){try{if(OL.pre)return;try{tmSync()}catch(e){quiet('hs:ttlShow$',e)}if(!force&&(navigator.webdriver||/jsdom/i.test(navigator.userAgent))&&!window.__TITLE)return;
   const e=ttlEl();e.innerHTML=HOM.page();
@@ -106,7 +101,7 @@ function ttlGo$(a){try{
  if(a==='rk'){rkOpen();return}   /* v5.16 (#248) */   /* v5.14 (#245) */   /* v4.58 (#136): HOME's SCRIMMAGE goes straight to kickoff (random opponent, today's settings) */
  hmOpen(a)}catch(x){try{openMenu()}catch(y){quiet('hs:ttlGo$',y)}}}
 /* the PLAYBOOK on HOME needs a league object to hang the designer on when no league is open: a throwaway one (never saved), like the exhibition's */
-function hsEnsureS(){if(S)return;try{S=lgNew(lgMake('PLAYBOOK','NFL'),0,true);S.sbx=1}catch(e){quiet('hs:hsEnsureS',e)}}
+function hsEnsureS$(){if(S)return;try{S=lgNew(lgMake('PLAYBOOK','NFL'),0,true);S.sbx=1}catch(e){quiet('hs:hsEnsureS',e)}}
 /* EXHIBITION: from a league it is set to that league, from HOME to the league last played (or a built-in set with no league) */
 function xexOpen$(){
  try{const sv=xhSaved();if(!UI.hm&&S&&S.id&&sv.some(e=>e.id===S.id)){if(XH.src!==S.id){XH.src=S.id;XH.me=null;XH.opp=null}}
@@ -125,7 +120,7 @@ aiRow=s=>{const lv=aiLevel(s);if(!lv)return'';const hint=`<div class="sm spdn">$
 const ageRow=s=>{if(!s||!s.std||!s.std.rules)return'';const on=s.std.rules.age!==false,can=!s.lnk&&s.phase==='reg'&&(s.week|0)===0&&!s.over;
  return`<div class="stw agw"><div class="row"><span class="sm">${sc(`AGING`)}</span>${can?[[1,'ON'],[0,'OFF']].map(([v,t])=>`<button class="btn xs ${on===!!v?'sel':'alt'}" data-ag="${v}" aria-pressed="${on===!!v}">${t}</button>`).join(''):`<span class="sm">${on?'ON':'OFF'}</span>`}</div><div class="sm spdn">${on?'Players grow, peak, decline and retire.':'Players keep their age and ratings every season and nobody retires.'}${can?'':s.lnk?' Set when the league was made.':' You can change it between seasons.'}</div></div>`};
 hsLgBody=()=>{
- const s=S;let h=`<div class="card hbw"><h3>THIS LEAGUE</h3>
+ const s=S;let h=`<div>
  <div class="stw"><div class="row"><span class="sm">${sc(`DRIVE`)}</span><button class="btn xs ${s.flip!==false?'alt':'sel'}" data-dir="0">RIGHT &gt;</button><button class="btn xs ${s.flip!==false?'sel':'alt'}" data-dir="1">&lt; LEFT</button></div><div class="sm spdn">${sc(`WHICH WAY YOUR OFFENSE DRIVES ON SCREEN.`)}</div></div>
  <div class="stw"><div class="row"><span class="sm">${sc(`LEVEL`)}</span><button class="btn xs alt" data-dl="-1">-</button><span class="sm lvnm">${lvTxt(s.diff)}</span><button class="btn xs alt" data-dl="1">+</button></div><div class="sm spdn lvwhat">${hmEsc(LV_WHAT+' '+lvLab(dName())+': '+(LV_LINE[dName()]||''))}</div></div>
  ${devOn()?`<div class="stw"><div class="row"><span class="sm">${sc(`DEFENSE`)}</span><button class="btn xs alt" data-dd="-1">-</button><span class="sm">${sc(DD()>0?'+'+DD():DD()===0?'0 NORMAL':String(DD()))}</span><button class="btn xs alt" data-dd="1">+</button></div><div class="sm spdn">${sc(`HOW GOOD YOUR DEFENDERS ARE, -5 TO +5. + MAKES THEM FASTER, QUICKER TO REACT AND BETTER AT THE PASS RUSH. - MAKES THEM WORSE. 0 IS THE NORMAL GAME. IT DOES NOT CHANGE HOW MUCH THE OTHER TEAM SCORES.`)}</div></div>`:''}   ${''/* v3.55: DEFENSE and OPPONENT DRIVES are tuning rows: developer switch only */}
@@ -136,17 +131,12 @@ hsLgBody=()=>{
  ${kpRow(s)}
  ${devOn()?`<div class="stw"><div class="row"><span class="sm">${sc(`OPPONENT DRIVES`)}</span><button class="btn xs ${drvPref()?'sel':'alt'}" data-dv="1" aria-pressed="${drvPref()}">NEW</button><button class="btn xs ${drvPref()?'alt':'sel'}" data-dv="0" aria-pressed="${!drvPref()}">CLASSIC</button></div><div class="sm spdn">${sc(`NEW PLAYS THE OPPONENT LIKE A REAL TEAM: A PASSING TEAM THROWS, A RUNNING TEAM RUNS. CLASSIC IS THE OLD WAY. STARTS WITH YOUR NEXT GAME.`)}</div></div>`:''}
  <div class="stw"><div class="row"><span class="sm">${sc(`QUARTER`)}</span>${[60,90,150].map(q=>`<button class="btn xs ${s.qLen===q?'sel':'alt'}" data-q="${q}">${q} s</button>`).join('')}</div><div class="sm spdn">${sc(`HOW LONG EACH QUARTER RUNS.`)}</div></div></div>`;
- if(s.lnk)h+=`<div class="card hbw"><h3>LINKED LEAGUE</h3><p class="sm">${sc(`JOIN CODE ${hmEsc(s.lnk.code)}`)}</p><p class="sm">${sc(`LAST SYNCED ${lnClock(s.lnk.lastSync)}`)}</p><div class="row">${lnBtn('sync','SYNC NOW','xs alt',LNK.busy?'disabled':'')}${LNK.sure==='leave'?lnBtn('leave2','SURE? LEAVE','xs alt')+lnBtn('leave0','NO','xs alt'):lnBtn('leave','LEAVE LEAGUE','xs alt')}</div></div>`;
- if(s.std&&s.std.dp==='std'&&!s.lnk)h+=xoUpCard();   /* v2.60: UPGRADE TO FULL */
- const rn=HS.ren&&!s.lnk;
- h+=`<div class="card hbw"><h3>THIS LEAGUE'S SAVE</h3>${rn?`<div class="row"><span class="sm">${sc(`NEW NAME`)}</span><input id="rnn" maxlength="16" value="${hmEsc(lgNameOf(s))}" style="width:13em" aria-label="League name"><button class="btn xs" data-hs="rensave">SAVE</button><button class="btn xs alt" data-hs="rencancel">CANCEL</button></div>`
-  :`<div class="row">${s.lnk?'':'<button class="btn alt" data-hs="ren">RENAME</button>'}${s.lnk||!(s.lg&&s.lg.teams)?'':'<button class="btn alt" data-hs="cpy">COPY LEAGUE</button>'}<button class="btn alt" data-bk="hubfile">SAVE TO A FILE</button>${devOn()?'<button class="btn alt" data-bk="hubexp">BACK UP (CODE OR FILE)</button>':''}<button class="btn alt" data-hs="del">${HS.del?'SURE? DELETE LEAGUE':'DELETE LEAGUE'}</button>${HS.del?'<button class="btn alt" data-hs="delno">NO</button>':''}${acCanMove(s)&&!HS.acSure?`<button class="btn alt" data-hs="acsv" ${ACC.mv?'disabled':''}>MOVE TO MY ACCOUNT</button>`:''}</div>${acCanMove(s)&&HS.acSure?`<div class="card acmv" role="group" aria-label="Move to my account"><div class="sm">${hmEsc(acMoveLine(s))}</div><div class="row"><button class="btn" data-hs="acsv" ${ACC.mv?'disabled':''}>MOVE</button><button class="btn alt" data-hs="acno">NOT NOW</button></div></div>`:''}${HS.acMsg?`<div class="sm spdn" role="status">${sc(hmEsc(HS.acMsg))}</div>`:''}${!s.lnk&&s.std&&acEmail()&&acMoveWhy(s)?`<div class="sm spdn">${hmEsc(acMoveWhy(s))}</div>`:''}<div class="sm spdn">${sc(`A FILE BACKUP HOLDS THIS LEAGUE. DELETING IT CANNOT BE UNDONE.${s.lnk&&s.lnk.code&&lnIsCommish(s)?' IT IS ALSO REMOVED FROM YOUR ACCOUNT, AND ITS JOIN CODE STOPS WORKING.':''}`)}</div>`}</div>`;
  return h}
 lgNameOf=s=>{try{const L=s.lg||(s.std?stdView(s):null);return L?L.name:s.name}catch(e){return s.name}};
 /* v3.57 SETTINGS MADE FRIENDLY: presentation only. The rows are built as before (every key, value and handler unchanged); stgPretty then groups them into cards,
    gives each row one short line (the full text behind (i)), turns OFF/ON rows into switches (the original buttons stay, hidden, and the switch clicks them),
    puts labels in sentence case, drops "Takes effect at once." and the per-tab "saved on this phone" note (one "Saved on this device." line at the bottom). */
-const lvLab=t=>String(t||'').toLowerCase().replace(/(^|[\s-])[a-z]/g,c=>c.toUpperCase());   /* v4.54: ALL-PRO -> All-Pro */
+lvLab=t=>String(t||'').toLowerCase().replace(/(^|[\s-])[a-z]/g,c=>c.toUpperCase());   /* v4.54: ALL-PRO -> All-Pro */
 STG_SHORT={n3e:'PIXEL: the game as you know it. GRIDIRON: true field size and real timing.',lvs:'1 is the easiest, 10 the hardest.',n3bw:'QUICK: straight to the next play. WATCH: it waits for a tap.',n3kk:v=>v==='AUTO'?'Kicks and returns play by themselves.':'You kick, and run the returns.',
  n3cs:'Also in the game\'s MENU.',n3fs:'Watch from the other sideline.',n3p:'How you throw on a touch screen.',n3pk:'How long your line holds. NORMAL follows the level.',n3lk:'3D players, or SPRITES as in PIXEL.',n3ql:'LOW is smoother. HIGH adds shadows.',pres:v=>v==='quick'?'Skips the shows.':v==='custom'?'You pick each show below.':'Every show and replay moment.',
  sty:v=>({casual:'Just play: kicks and upgrades are automatic.',standard:'Adds your own plays, timeouts, CHECK and scouting.',coach:'Everything: every playbook, MOTION and the numbers.'})[v],
@@ -177,7 +167,7 @@ function openSet$(){
  HS.set=STP.key(HS.set||'play');if(!STP.tabs().some(x=>x[0]===HS.set))HS.set='play';
  $('gset').innerHTML=STP.html(HS.set,false);
  show('gset')}
-function hsSetTab$(k){k=STP.key(k);if(!STP.tabs().some(x=>x[0]===k))return;STP.pg();HS.set=k;HS.more=true;   /* v4.57: asking for a page opens the full settings */HS.ren=false;HS.del=false;HS.upg=false;openSet()}
+function hsSetTab$(k){k=STP.key(k);if(!STP.tabs().some(x=>x[0]===k))return;STP.pg();HS.set=k;if(k!=='lg')HS.more=true;   /* v4.57: asking for a page opens the full settings */HS.ren=false;HS.acMsg='';openSet()}
 /* v3.84: PRIVACY is in SETTINGS > DEVICE > HELP (not on HOME). It opens in the same window (its big BACK TO THE GAME button at the top comes back); the league is saved first. */
 document.addEventListener('click',e=>{try{const a=e.target.closest&&e.target.closest('[data-pv]');if(a){try{saveNow()}catch(x){quiet('hs:on click',x)}}}catch(x){quiet('hs:on click',x)}},true);
 

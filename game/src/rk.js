@@ -70,14 +70,15 @@ function rkResume(){const o=rkSaved();if(!o)return;
 function rkForfeit(){if(!rkSaved())return;rkDrop();const a=rkApply(0,20,'ff');rkOpen('Forfeit: a loss by 20, '+(a.pl?'placed at '+a.r1:rkNum(a.r1-a.r0)+' points')+'.')}
 /* back from a ranked game (the post screen, SAVE AND EXIT or FORFEIT on the leave panel): the real league comes back, the RANKED screen opens */
 function rkLand(msg){try{gameReset()}catch(e){quiet('rk:rkLand',e)}if(S&&S.sbx){S=XH.prev;XH.prev=null}XH.cache={};show('menu');rkOpen(msg)}
+/* ---- RANKED and KNOCKOUT (rkOf, df.js) ---- */
 /* ---- no ties: a tie at the end of regulation or of an overtime goes to another sudden-death overtime ---- */
-{const e0=endGame;endGame=function(){if(G&&G.rk&&!OL.on&&G.me===G.op){rkOT();return}return e0.apply(this,arguments)}}
+{const e0=endGame;endGame=function(){if(rkOf()&&!OL.on&&G.me===G.op){rkOT();return}return e0.apply(this,arguments)}}
 function rkOT(){G.ot=true;G.rkOt=(G.rkOt||0)+1;G.clock=60;G.los=25;G.down=1;G.fd=35;G.bd=0;G.rev=null;formation();
  showBanner(G.rkOt>1?'OVERTIME '+G.rkOt:'OVERTIME','SUDDEN DEATH: THE FIRST SCORE WINS. YOU GET THE BALL AT YOUR 25.\n1:00 ON THE CLOCK. STILL TIED: ANOTHER OVERTIME.',4,setPresnap,'#ffd400')}
-{const t0=timeUp;timeUp=function(){if(G&&G.rk&&G.me===G.op){rkOT();return}return t0.apply(this,arguments)}}
+{const t0=timeUp;timeUp=function(){if(rkOf()&&G.me===G.op){rkOT();return}return t0.apply(this,arguments)}}
 /* ---- offense only, the rating's speed ---- */
-{const d0=dcIsOn;dcIsOn=function(){if(G&&G.rk)return false;return d0.apply(this,arguments)}}
-{const s0=gameSpeed;gameSpeed=function(){if(G&&G.rk)return spdMulAt(G.rk.spd);return s0.apply(this,arguments)}}
+{const d0=dcIsOn;dcIsOn=function(){if(rkOf())return false;return d0.apply(this,arguments)}}
+{const s0=gameSpeed;gameSpeed=function(){if(rkOf())return spdMulAt(rkOf().spd);return s0.apply(this,arguments)}}
 /* ---- the end of a ranked game: the rating moves once, then the post screen says how ---- */
 onEndShow('ranked',{before(c){const d=c.d;if(!(G&&G.rk&&d&&d.exh))return;c.rk=1;if(!G.rkDone){G.rkDone=rkApply(d.gm,d.go,'game');rkDrop()}},
  after(c){if(!c.rk)return;const a=G.rkDone;
@@ -85,13 +86,11 @@ onEndShow('ranked',{before(c){const d=c.d;if(!(G&&G.rk&&d&&d.exh))return;c.rk=1;
  <div class="row"><button class="btn alt" id="bBox">GAME STATS</button><button class="btn" id="bRkBack">RANKED</button></div>`;
  $('bBox').onclick=()=>GST.open(GST.now());
  $('bRkBack').onclick=()=>rkLand();show('post');RKP.upSoon(a)}});
-/* ---- the leave panel in a ranked game: SAVE AND EXIT (resume later) or FORFEIT (a loss by 20) ---- */
-{const x0=xpDraw;xpDraw=function(msg){x0.apply(this,arguments);try{if(!(G&&G.rk)||XP.v==='ask')return;const e=$('xp'),c=e&&e.querySelector('.xpc');if(!c)return;
- c.querySelectorAll('[data-xp="yes"],[data-xp="save"],[data-xp="abandon"]').forEach(b=>b.remove());const k=c.querySelector('[data-xp="keep"]');
- const h=`<button class="btn" data-rkx="save">SAVE AND EXIT</button><button class="btn alt" data-rkx="ff">FORFEIT (LOSS BY 20)</button>`;if(k){k.classList.add('alt');k.insertAdjacentHTML('beforebegin',h)}else c.insertAdjacentHTML('beforeend',h)}catch(e){quiet('rk:xpDraw',e)}}}
+/* ---- the leave box in a ranked game (ex.js): SAVE AND LEAVE (resume later) or forfeit (a loss by 20), which asks once more ---- */
+XPK.push(()=>G&&G.rk?{b:['SAVE AND LEAVE','data-rkx="save"'],link:['Forfeit, a loss by 20','data-rkx="ff"']}:null);
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rkx]');if(!b||!G||!G.rk)return;
  if(b.dataset.rkx==='save'){if(G.mode==='presnap')gsWrite();xpClose();rkLand('Saved. RESUME it when you are ready.')}
- else if(b.dataset.rkx==='ff'){rkDrop();const a=rkApply(0,20,'ff');xpClose();rkLand('Forfeit: a loss by 20, '+(a.pl?'placed at '+a.r1:rkNum(a.r1-a.r0)+' points')+'.')}}catch(x){quiet('rk:on click',x)}});
+ else if(b.dataset.rkx==='ff')RKP.askFf(()=>{rkDrop();const a=rkApply(0,20,'ff');xpClose();rkLand('Forfeit: a loss by 20, '+(a.pl?'placed at '+a.r1:rkNum(a.r1-a.r0)+' points')+'.')})}catch(x){quiet('rk:on click',x)}});
 /* ---- the RANKED screen: rkl.js ---- */
 function rkOpen(msg){const e=scrOvMake('rk');e.innerHTML=RKP.html(msg);try{ttlHide()}catch(x){quiet('rk:rkOpen',x)}scrOvShow('rk');const b=e.querySelector('.stgo');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('rk:rkOpen',x)}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rk]');if(!b)return;const a=b.dataset.rk;

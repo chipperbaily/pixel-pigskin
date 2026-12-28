@@ -30,7 +30,7 @@ const found=new Set();
     const cs=getComputedStyle(e);
     for(const k of ret)if(e.classList&&e.classList.contains(k))out.push('RETIRED | .'+k+' '+nm(e));
     const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length>1);
-    if(light&&/^(DIV|SECTION|DETAILS|ASIDE|UL)$/.test(e.tagName)&&r.width*r.height>20000){const c=rgb(cs.backgroundColor);if((c.length<4||c[3]>.9)&&lum(c)<.06)out.push('DARK | '+nm(e))}
+    if(light&&!e.closest('.sov')&&/^(DIV|SECTION|DETAILS|ASIDE|UL)$/.test(e.tagName)&&r.width*r.height>20000){const c=rgb(cs.backgroundColor);if((c.length<4||c[3]>.9)&&lum(c)<.06)out.push('DARK | '+nm(e))}
     if(own){if(e.scrollWidth>e.clientWidth+1&&/hidden|clip/.test(cs.overflowX))out.push('CUT | '+nm(e));if(cs.overflowWrap==='anywhere'||cs.wordBreak==='break-all'||cs.overflowWrap==='break-word'){let br=false;for(const tn of e.childNodes){if(tn.nodeType!==3)continue;const t=tn.textContent,re=/\S{2,}/g;let m;while((m=re.exec(t))&&!br){const rg=document.createRange();rg.setStart(tn,m.index);rg.setEnd(tn,m.index+m[0].length);const rs=[...rg.getClientRects()].filter(x=>x.width>0);if(rs.length>1&&Math.abs(rs[0].top-rs[rs.length-1].top)>2)br=true}}if(br)out.push('CUT | breaks inside a word: '+nm(e))}
      const fg=rgb(cs.color),bg=bgOf(e);if(bg&&fg[3]!==0){const L1=lum(fg),L2=lum(bg),cr=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05),fs=parseFloat(cs.fontSize),big=fs>=24||(fs>=18.7&&+cs.fontWeight>=700);if(cr<(big?3:4.5))out.push('CONTRAST | '+cr.toFixed(1)+':1 '+nm(e))}}
     if(e.tagName==='BUTTON'||(e.classList&&e.classList.contains('btn'))){const c=rgb(cs.backgroundColor);if(c[0]>230&&c[1]>190&&c[2]<80&&(c.length<4||c[3]>.5))yellow+=e.closest('.sgd')?0:1;

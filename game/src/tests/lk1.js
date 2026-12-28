@@ -55,7 +55,7 @@ const H=require('./lk/lkh.js');const{check,summary,sleep}=H;
  await cm.adv('sim');await f1.pp.lnPull();check('season 2 week 1 applied, identical',f1.json()===await cm.buildJson()&&f1.S().week===1);
  /* hub renders */
  f1.pp.HS.set='lg';f1.pp.HS.home=false;f1.pp.openSet();const hub=f1.env.$('gset').innerHTML;   /* v2.53: the code, SYNC NOW and LEAVE LEAGUE are in SETTINGS > LEAGUE */
- check('SETTINGS > LEAGUE shows LINKED LEAGUE with the code',(h=>h.includes('linked league')&&h.includes(code.toLowerCase())&&h.includes('sync now')&&h.includes('leave league'))(hub.toLowerCase()));
+ f1.pp.MLG.toFriends();check('LEAGUE > FRIENDS shows the code, SEND TO A FRIEND, UPDATE and Leave this league',(h=>h.includes(code)&&/SEND TO A FRIEND/.test(h)&&/Leave this league/.test(h))(f1.env.$('stand').textContent));f1.pp.renderHub();
  /* save and reload */
  f1.pp.saveNow();const id=f1.S().id,re=f1.pp.loadSlot(id);
  check('saved and reloaded with the link, adapter attached',re&&re.lnk&&re.lnk.code===code&&re.lg&&JSON.stringify(re.std)===f1.json());

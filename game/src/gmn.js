@@ -7,7 +7,7 @@
 const GMN=(()=>{
 const quiz=()=>{try{return !!QPX.quizOn()}catch(e){return false}};
 function why(){const P=' on '+N3.old+'.';if(!G)return'';
- if(G.tut)return'The first game is played'+P;if(G.rk)return'RANKED is played'+P;if(G.daily)return'The DAILY CHALLENGE is played'+P;if(G.online||OL.on)return'Online games are played'+P;if(G.dfo)return'DEFENSE ONLY is played'+P;
+ if(G.tut)return'The first game is played'+P;if(G.rk)return'RANKED is played'+P;if(G.ko)return'KNOCKOUT stays on the one it began with.';if(G.daily)return'The DAILY CHALLENGE is played'+P;if(G.online||OL.on)return'Online games are played'+P;if(G.dfo)return'DEFENSE ONLY is played'+P;
  if(quiz())return'You can change the engine after the quiz.';if(G.coach)return'COACH ONLY needs '+N3.label+'.';if(S&&S.lnk)return'The league\'s setting decides the engine.';return''}
 const cur=()=>G.ew||(n3Game()?'new':'classic');
 const canRpl=()=>{try{return rplHas()&&!HL.rp&&!/^(live|kick|kickaim)$/.test(G.mode)}catch(e){return false}};
@@ -15,7 +15,7 @@ const ic=p=>`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke=
 /* one choice with arrows; off = the grey words */
 const pick=(id,n,L,v,off)=>{const i=Math.max(0,L.findIndex(x=>x[0]===v)),to=d=>`${id}:${L[(i+d+L.length)%L.length][0]}`,a=d=>`<button type="button" class="sga" data-gmn="${to(d)}" data-gmd="${d}" aria-label="${n}: ${d<0?'back':'next'}">${STP.AR(d)}</button>`;
  return`<div class="sgt${off?' off':''}" role="group" aria-label="${n}"><span class="sgn">${n}</span><div class="sgc">${off?`<i class="sgx">${off}</i>`:`${a(-1)}<b class="sgv" role="status">${L[i][1]}</b>${a(1)}`}</div></div>`};
-function html(){const w=why(),st=cur()==='new',to=!!(G.to&&!G.dfo&&!G.trn&&toIsOn()),n=to?G.to.me|0:0,cam=N3.v&&n3Game()?N3.cam:n3SetCam(),no=n3CanOffer()?'GRIDIRON ONLY':'';
+function html(){const w=why(),st=cur()==='new',to=!!(G.to&&!G.dfo&&!G.trn&&toIsOn()),n=to?G.to.me|0:0,cam=n3CamNow(),no=n3CanOffer()?'GRIDIRON ONLY':'';
  const b=(k,t,off,i,x)=>`<button type="button" class="gmk" data-pz="${k}"${off?' disabled':''}${x||''}>${i}<b>${t}</b></button>`,f=(k,t,x)=>`<button type="button" class="kbt" data-pz="${k}"${x||''}>${t}</button>`;
  return`<div class="shp pzp gmn" role="dialog" aria-label="Paused"><div class="pzh"><h1>PAUSED</h1>${OL.on||G.online||G.dfo?'':`<span class="pzlv">${hmEsc(lvNow())}</span>`}${pzScore()}</div>${DCN.note()}
  <div class="gm1"><button type="button" class="kgo" data-pz="resume">RESUME</button>${b('to','TIMEOUT',!to||!toCan(true),`<span class="gmt" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<n?'y':''}"></i>`).join('')}</span>`,` aria-label="Timeout, ${n} left"`)}${b('rpl','REPLAY',!canRpl(),RP,' aria-label="Replay the last play"')}${b('xpl','WHY?',!XPL.last(),WH,' aria-label="Why the last play ended like that"')}</div>

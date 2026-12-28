@@ -67,7 +67,7 @@ function pnTab(f,up){const T=pnTabs(),l=T[T.length-1-(up&&T.length>1?1:0)];if(!l
 const PN_BACK=[/^(✕|×|x|close)\b|^(✕|×)/i,/^(‹|←|◀)?\s*(back|cancel|keep playing|not now|done)\b/i,/^(my leagues|home)$/i];
 function pnBackBtn(){const L=pnAll().filter(o=>!o.e.matches('input,select,textarea')),n=e=>(e.getAttribute('aria-label')||e.textContent||'').replace(/\s+/g,' ').trim();
  for(const re of PN_BACK){const o=L.find(o=>re.test(n(o.e))||re.test((o.e.textContent||'').trim()));if(o)return o.e}return null}
-function pnBack(){if(QBOX.back())return true;
+function pnBack(){if(QBOX.back())return true;if(UI.scr==='ros'&&!scrOpenOv().length&&TMS.back())return true;
  const nv=pnAll().filter(o=>o.e.closest('#nav')&&o.e.dataset.shn),e=pnBackBtn();
  if(e&&e.closest('#top,#sub .shrt,.nxhm')&&nv.length>1&&S&&!UI.hm&&!nv[0].e.hasAttribute('aria-current')){nv[0].e.click();return true}   /* a page of a league: its first page (NEXT GAME), then HOME */
  if(!e)return false;e.click();return true}

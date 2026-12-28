@@ -2,8 +2,11 @@
    A DOM box (#n3bn) in the upper middle: the title, the sub line(s), PLAY DETAIL's lines (v1.98) and, when NEW holds the result, TAP FOR THE NEXT PLAY. It takes no taps itself. G.bn and its timer are
    unchanged. Not here: CASUAL's result that slides into the DOWN BOX (dbx.js; on NEW's 3D field, which covers that slide, it is shown here), the THEIR DRIVE and season cards (tdc) and, on the 2D field,
    the short title strip (tc, p4-play.js). ctl.js hides it under sheets, MENU and overlays. */
+/* v6.09 (#630 2): a title in a team's color only where it reads on the dark box (4.5 to 1); else that team's second color, else white. MY TEAM's dark red was 1.7 to 1 */
+const BNBG='#0b1917';
+function bnInk(col){const h=/^#[0-9a-f]{6}$/i;if(!col)return'#fff';if(!h.test(col)||cRat(col,BNBG)>=4.5)return col;try{const t=[S?myC():null,G&&G.oc].find(t=>t&&t.c===col);if(t&&h.test(t.d||'')&&cRat(t.d,BNBG)>=4.5)return t.d}catch(e){quiet('p4-bnr:bnInk',e)}return'#fff'}
 function bnHtml(b){const E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const ls=b.sub?String(b.sub).split('\n'):[];
- return `<b style="color:${E(b.col||'#fff')}">${E(b.t)}</b>`+ls.map((l,i)=>`<i class="${i?'n3bk':''}">${E(l)}</i>`).join('')+(b.dl||[]).map((l,i)=>`<i class="n3bd${i?'':' n3bk'}">${E(l)}</i>`).join('')+(b.n3h?'<i class="n3nx">TAP FOR THE NEXT PLAY</i>':'')}
+ return `<b style="color:${E(bnInk(b.col))}">${E(b.t)}</b>`+ls.map((l,i)=>`<i class="${i?'n3bk':''}">${E(l)}</i>`).join('')+(b.dl||[]).map((l,i)=>`<i class="n3bd${i?'':' n3bk'}">${E(l)}</i>`).join('')+(b.n3h?'<i class="n3nx">TAP FOR THE NEXT PLAY</i>':'')}
 let bnApp=null;
 /* v5.93 (#597): the two choices, painted on PIXEL's canvas (drawOverlay), stand in the box over STADIUM's field; the same words */
 const chText=()=>G.mode==='kickoff'?['KICKOFF','Kick deep = their ball at the 25   -   onside = one chance at your 46',chooseHint('DEEP','ONSIDE')]:G.mode==='patchoice'&&!GPL.on?['Extra point or two?','Kick = +1'+(kicksAuto()?'':' (you aim the kick)')+'   -   go for 2 = one play from the 2',chooseHint('KICK','GO FOR 2')]:null;
@@ -71,7 +74,7 @@ function render0(){
  if(PS.on){if(!G||G!==PS.g||!GMD||G.mode!=='park')parkEnd(false);else{let ok=true;try{parkShot()}catch(e){ok=false;PS.err=e;console.error(e);parkEnd(true)}if(ok)return}} /* v2.20: the park shot draws itself on #cbg and nothing else; leaving the game or an error ends it */
  const BQV=typeof bqOn==='function'&&bqOn();   /* v4.24: the behind-the-QB camera (bq.js) */
  wxTint();try{ambParkPre()}catch(e){quiet('p4-bnr:render0',e)}parkDraw(!!(GMD&&!DS.on&&G&&!(G.mode==='kickaim'&&G.ka)&&!BQV));try{ambParkPost()}catch(e){quiet('p4-bnr:render0',e)} /* v4.22: towers and tablet sticks on the park (amb.js). v2.19: the park behind the field (the picture is made lazily at the first game frame) */
- if(DS.on){RBL.ok=false;figClear();drawDesigner();return}
+ if(DS.on){RBL.ok=false;figClear();DSG.tick();return}
  if(n3Frame())return;   /* v5.45 (#353): a NEW game draws its 3D field instead (n3.js); with no game it frees the view */
  if(!G){figClear();if(!(RBL.ok&&RBL.w===cv.width&&RBL.h===cv.height)){cx.fillStyle='#101820';cx.fillRect(0,0,cv.width,cv.height);RBL.ok=true;RBL.w=cv.width;RBL.h=cv.height}return} /* v2.73: with no game the blank is painted once, not 60 times a second: a canvas that changes every frame kept the whole phone producing a full frame on every menu screen (HOME, hub, settings) */
  RBL.ok=false;

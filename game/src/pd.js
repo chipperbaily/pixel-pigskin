@@ -259,11 +259,9 @@ function pbCallFix(){if(!S||!Array.isArray(S.plays)||!(S.call>=0))return;
 function openDesigner(){
  if(S.lg){const _t=S.lg.teams[S.lg.me];S.uni=lgUni(_t)||defaultUni(_t.col)}else if(!S.uni)S.uni=defaultUni(myC());
  pbUse();   /* v2.53: the one playbook (pbk.js) */
- fixPlays();DS.i=clamp(DS.i,0,S.plays.length-1);DS.sel=0;DS.copied=0;DS.delAsk=0;DS.drag=null;DS.prev=null;DS.ts=0;
- const e=DS.ents={qb:mk('QB',-5,20),ol:FM.ol.map(y=>mk('OL',-1,y))   /* v4.29: the tighter line */,recs:['WR','WR','WR','RB','TE'].map(k=>mk(k,0,0))};
- dress(e.qb,'me',0);e.ol.forEach((o,i)=>dress(o,'me',i));e.recs.forEach((r,i)=>dress(r,'me',i));
- resetSprites();DS.on=true;show('pd');dsPanel()}
-function closeDesigner(){const bk=DS.bk;DS.bk=false;DS.on=false;DS.drag=null;DS.prev=null;if(bk&&S)openBook();else renderHub()} /* v2.03: opened from BOOK (DS.bk) -> BACK returns to BOOK; v2.05: the hub PLAYBOOK row opens BOOK, so the hub is only the fallback */
+ fixPlays();DS.i=clamp(DS.i,0,S.plays.length-1);DS.sel=0;DS.prev=null;DS.ts=0;DSG._d.pg=-1;DSG._d.box=false;
+ DS.on=true;show('pd');dsPanel()}
+function closeDesigner(){const bk=DS.bk;DS.bk=false;DS.on=false;DS.prev=null;if(bk&&S)openBook();else renderHub()} /* v2.03: opened from BOOK (DS.bk) -> BACK returns to BOOK; v2.05: the hub PLAYBOOK row opens BOOK, so the hub is only the fallback */
 
 function legal(i,x,y){
  {const pl=curPlay();if(pl&&pl.run&&pl.run.k==='wing')return Math.hypot(x+6,y-21)>=1.2&&Math.hypot(x+6,y-19)>=1.2}   /* v4.08: SINGLE WING's spots (the blocking back and wingback tight to the line, the fullback by the deep tailback) are its own: a per-play exception, as v3.77 did for SNEAK and POWER */
@@ -271,19 +269,8 @@ function legal(i,x,y){
  {const pl=curPlay(),rn=pl&&pl.run,qx=rn&&rn.k==='sneak'?-1.2:-5;if(Math.hypot(x-qx,y-20)<(rn&&i===rn.c?1.4:1.8))return false}   /* the QB (v3.77: under center on a QB SNEAK; a run play's carrier may line up 1.5 yards behind him, the pistol of POWER) */
  return curPlay().p.every((s,j)=>j===i||Math.hypot(s.x-x,s.y-y)>=1.5)}
 
-/* ----- panel (DOM) ----- */
-function dsPanel(){
- const P=S.plays,pl=curPlay(),sp=pl.p[DS.sel],blk=sp.t==='block',rn=!!pl.run;   /* v3.20: a RUN play can be called, previewed, copied and deleted, but not edited yet */
- $('pdp').innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">DESIGNER</h3><button class="btn xs alt" data-a="back">BACK</button></div>
- <input id="pdName" maxlength="14" value="${pl.name}">
- ${pbMine(pl)?`<input id="pdDs" maxlength="40" aria-label="Play note (optional)" placeholder="Note: what it beats" value="${hmEsc(pl.ud||'')}" autocomplete="off" spellcheck="false">`:`<div class="sm pdds">${hmEsc(pcDs(pl))}</div>`}
- <div class="row">${pl.p.map((s,i)=>`<button class="btn xs ${i===DS.sel?'on':'alt'}" data-s="${i}" style="border-bottom:.3em solid ${RC[i]}">${PL[i]}</button>`).join('')}</div>
- <div class="sm">${PL[DS.sel]} RUNS: ${RTD[sp.t].l}</div>
- ${rn?'<div class="sm" role="status">RUN PLAYS CAN\'T BE EDITED YET</div>':`<div class="grid">${RT.map(r=>`<button class="btn xs ${r.t===sp.t?'on':'alt'}" data-t="${r.t}">${r.n} ${r.l}</button>`).join('')}</div>
- <div class="row pdd"><span class="sm">DEPTH</span><button class="btn xs alt" data-a="dm" ${blk?'disabled':''} aria-label="Less depth">-</button><b class="sm" style="color:var(--c-text)">${blk?'-':sp.d}</b><button class="btn xs alt" data-a="dp" ${blk?'disabled':''} aria-label="More depth">+</button></div><div class="row pdr"><button class="btn xs alt" data-a="flip" ${blk?'disabled':''}>FLIP</button></div>`}
- <div class="row pdr"><button class="btn xs alt" data-a="copy" ${P.length>=MAXP?'disabled':''}>MAKE A COPY</button>${pbMine(pl)&&P.length>1?`<button class="btn xs alt" data-a="del">${DS.delAsk?'TAP AGAIN TO DELETE':'DELETE'}</button>`:''}</div>${DS.copied?'<div class="sm" role="status">This is your copy. Edit it here.</div>':''}
- <button class="btn xs pdw" data-a="prev">${DS.prev?'STOP PREVIEW':'PREVIEW PLAY'}</button>
- <button class="btn xs alt pdw" data-a="use" ${S.call===DS.i?'disabled':''}>${S.call===DS.i?'THIS IS YOUR CALL':'CALL THIS PLAY'}</button>`}
+/* ----- the page is dsg.js (DSG.page) ----- */
+const dsPanel=()=>DSG.page();
 function dsEdit(){save();DS.prev=null;dsPanel()}
 function setRoute(t){if(curPlay().run)return;const s=curPlay().p[DS.sel];if(s.t!==t){s.t=t;s.d=RTD[t].d}dsEdit()}
 function dsDepth(n){const s=curPlay().p[DS.sel];if(s.t==='block'||curPlay().run)return;s.d=clamp(s.d+n,3,24);dsEdit()}
@@ -298,31 +285,15 @@ function dsAct(b){
  else if(d.a==='dp')dsDepth(1);
  else if(d.a==='flip')dsFlip();
  else if(d.a==='new'&&pl.length<MAXP){pl.push(mkPlay('PLAY '+(pl.length+1),['go','go','go','flat','curl']));DS.i=pl.length-1;DS.sel=0;dsEdit()}
- else if(d.a==='copy'&&pl.length<MAXP){const src=curPlay(),c=JSON.parse(JSON.stringify(src)),nm=new Set(pl.map(p=>p&&p.name));let k=2,t;do{t=(src.name.slice(0,12)+' '+k).slice(0,14);k++}while(nm.has(t)&&k<100);c.name=t;delete c.ud;pl.push(c);DS.i=pl.length-1;DS.sel=0;DS.copied=1;DS.delAsk=0;dsEdit()}   /* v4.35: a free name (COPY & EDIT's rule), and the designer stays on the copy */
+ else if(d.a==='copy'&&pl.length<MAXP){const src=curPlay(),c=JSON.parse(JSON.stringify(src)),nm=new Set(pl.map(p=>p&&p.name));let k=2,t;do{t=(src.name.slice(0,12)+' '+k).slice(0,14);k++}while(nm.has(t)&&k<100);c.name=t;delete c.ud;pl.push(c);DS.i=pl.length-1;DS.sel=0;dsEdit()}   /* v4.35: a free name (COPY & EDIT's rule), and the designer stays on the copy */
  else if(d.a==='use'){S.call=DS.i;S.callN=(S.plays[DS.i]||{}).name;PC.nxt=S.callN||null;save();dsPanel()}   /* v3.18: the next snap starts with this play (a one-time pick) */
- else if(d.a==='del'&&pl.length>1){if(!DS.delAsk){DS.delAsk=1;dsPanel();return}DS.delAsk=0;DS.copied=0;if(S.call===DS.i){S.call=-1;delete S.callN}else if(S.call>DS.i)S.call--;{const gone=pl[DS.i].name;pl.splice(DS.i,1);favDrop(gone)}DS.i=Math.min(DS.i,pl.length-1);DS.sel=0;dsEdit()}
  else if(d.a==='prev'){DS.prev=DS.prev?null:{t:-.4};dsPanel()}}
-$('pd').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&DS.on)dsAct(b)});
+function dsDel(){const pl=S.plays;if(pl.length<2)return;if(S.call===DS.i){S.call=-1;delete S.callN}else if(S.call>DS.i)S.call--;const gone=pl[DS.i].name;pl.splice(DS.i,1);favDrop(gone);DS.i=Math.min(DS.i,pl.length-1);DS.sel=0;dsEdit()}
+$('pd').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&DS.on&&!b.disabled&&(b.dataset.a||b.dataset.t))dsAct(b)});
 $('pd').addEventListener('input',e=>{if(DS.on&&e.target.id==='pdDs'){const v=e.target.value.replace(/[<>]/g,'').slice(0,40);if(v!==e.target.value)e.target.value=v;const p=curPlay();if(v.trim())p.ud=v;else delete p.ud;save();return}   /* v3.72: the optional note of a play of my own (40 characters) */
  if(!DS.on||e.target.id!=='pdName')return;
  const v=e.target.value.toUpperCase().replace(/[^A-Z0-9 \-]/g,'');if(v!==e.target.value)e.target.value=v;
  {const o=curPlay().name;curPlay().name=v||'UNNAMED';favRename(o,curPlay().name)}save()});
-$('pd').addEventListener('change',e=>{if(DS.on&&e.target.id==='pdSel'){DS.i=+e.target.value;DS.sel=0;DS.prev=null;dsPanel()}});
-
-/* ----- input (called from the canvas handlers) ----- */
-function dsDown(e){
- const q=pt(e);DS.prev=null;let bi=-1,bd=22;
- curPlay().p.forEach((s,i)=>{const d=Math.hypot(DX(s.x)-q.x,sy(s.y)-8-q.y);if(d<bd){bd=d;bi=i}});
- if(bi<0)return;
- if(curPlay().run){DS.sel=bi;dsPanel();return}   /* v3.20: a run play's spots do not move */
- const s=curPlay().p[bi];DS.sel=bi;DS.drag={i:bi,ox:q.x-DX(s.x),oy:q.y-sy(s.y),moved:false};try{$('pdhint').classList.add('gone')}catch(x){quiet('pd:dsDown',x)}   /* v3.80: the hint fades after the first drag (it sat over WR 2 on a phone held sideways) */
- try{cv.setPointerCapture(e.pointerId)}catch(_){/*fine: pointer gone*/}
- dsPanel()}
-function dsMove(e){
- const d=DS.drag;if(!d)return;const q=pt(e),s=curPlay().p[d.i];
- const nx=clamp(Math.round(((q.x-d.ox)/DSC-10)*2)/2,-9,-1),ny=clamp(Math.round(((q.y-d.oy-FT)/UNIT)*2)/2,2,38);
- if((nx!==s.x||ny!==s.y)&&legal(d.i,nx,ny)){s.x=nx;s.y=ny;d.moved=true}}
-function dsUp(){if(DS.drag){if(DS.drag.moved)save();DS.drag=null}}
 function dsKey(e){
  const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='SELECT')return;
  const k=e.key.toLowerCase();
@@ -345,49 +316,3 @@ function dsPos(s,dist){
  const e=P[P.length-1];
  if(r.cont&&P.length>1){const x=e.x+vx*left,y=clamp(e.y+vy*left,1.5,38.5);return{x:Math.min(x,25.5),y,m:x<25.5?1:0,vx}}
  return{x:e.x,y:e.y,m:0,vx:1}}
-function dsRoute(s,i,alpha,w){
- const r=routePath(s,s.x,s.y,curPlay().run),ax=DX(s.x),ay=sy(s.y)-5;
- cx.strokeStyle=cx.fillStyle=s.t==='run'?FPAL.run:RC[i];   /* v3.20: the run arrow is yellow, the RUN box color */
- cx.globalAlpha=alpha;cx.lineWidth=w;cx.lineJoin='round';
- if(!r.pts.length){cx.fillRect(ax+9,ay-7,3,14);cx.fillRect(ax+9,ay-1,6,2);cx.globalAlpha=1;return}
- cx.beginPath();cx.moveTo(ax,ay);let lx=ax,ly=ay,px=ax,py=ay;
- for(const p of r.pts){px=lx;py=ly;lx=DX(p.x);ly=sy(p.y)-5;cx.lineTo(lx,ly)}
- cx.stroke();
- const a=Math.atan2(ly-py,lx-px);
- if(r.cont){cx.beginPath();cx.moveTo(lx+Math.cos(a)*6,ly+Math.sin(a)*6);cx.lineTo(lx+Math.cos(a+2.5)*6,ly+Math.sin(a+2.5)*6);cx.lineTo(lx+Math.cos(a-2.5)*6,ly+Math.sin(a-2.5)*6);cx.fill()}
- else{cx.beginPath();cx.moveTo(lx+Math.cos(a+1.571)*5,ly+Math.sin(a+1.571)*5);cx.lineTo(lx+Math.cos(a-1.571)*5,ly+Math.sin(a-1.571)*5);cx.stroke()}
- cx.globalAlpha=1}
-/* v2.39: a designer player is the new SIDE figure (he is drawn in profile on a side-on field, so the front view does not fit), sharp on the figure layer, at the old pixel player's size (DS_SC of a game unit; the game itself draws it at 115%). The old pixel sprite stays as the fallback when there is no figure layer. fr: 0 stand, 1 and 2 the two run poses. */
-const DS_SC=1.06;
-function dsEnt(e,x,y,fr,face){
- if(FX&&cvF.style&&FIG.R&&cvF.width===Math.round(640*FIG.R)){
-  const R=FIG.R,b=figSide(uniOf(e.side),e.tone,fr?'run':'stand',fr?(fr===1?.125:.625):0,face,R,DS_SC);
-  FX.setTransform(1,0,0,1,0,0);FX.fillStyle='rgba(0,0,0,.3)';FX.beginPath();FX.ellipse(x*R,(y+FGSH[2])*R,FGSH[0]*DS_SC*R,FGSH[1]*DS_SC*R,0,0,7);FX.fill();
-  FX.drawImage(b.c,Math.round(x*R-b.ax),Math.round(y*R-b.ay));FIG.dirty=true;return}
- cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(x-5,y-1,11,3);cx.drawImage(getSprite(e,fr,face),x-7,y-19)}
-function drawDesigner(){
- const now=performance.now(),dt=Math.min(.05,(now-(DS.ts||now))/1000);DS.ts=now;
- const pl=curPlay(),E=DS.ents;
- cx.fillStyle='#15202f';cx.fillRect(0,0,W,H);
- for(let yd=-10;yd<26;yd+=5){cx.fillStyle=((yd+10)/5)%2?FPAL.turf:FPAL.turf2;cx.fillRect(DX(yd),FT,Math.min(5*DSC+1,DX(26)-DX(yd)),FB-FT)}
- for(let yd=5;yd<=25;yd+=5){cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(DX(yd),FT,1,FB-FT);txt(''+yd,DX(yd)+2,FT+9,5,'rgba(255,255,255,.55)')}
- cx.fillStyle='rgba(255,255,255,.25)';for(let x=-10;x<26;x++){cx.fillRect(DX(x),sy(14),1,2);cx.fillRect(DX(x),sy(26),1,2)}
- cx.fillStyle=FPAL.losDiag;cx.fillRect(DX(0)-1,FT,2,FB-FT);txt('LOS',DX(0)+3,FB-5,5,FPAL.losLab);
- cx.fillStyle='#fff';cx.fillRect(0,FT-1,DX(26),2);cx.fillRect(0,FB-1,DX(26),2);
- txt('PLAY DESIGNER',8,22,10,'#ffd400','left',true);txt(pl.name,8,42,8,'#fff');
-    /* v3.56: the two instruction lines are DOM text now (#pdhint, Atk 13 px), not 5-unit canvas text */
- const pv=DS.prev;
- if(pv){pv.t+=dt;if(pv.t>3.6)pv.t=-.7}
- const items=[];
- items.push({y:20,e:E.qb,x:DX(-5),py:sy(20),fr:0,face:1});
- E.ol.forEach((o,i)=>items.push({y:o.y,e:o,x:DX(-1),py:sy(o.y),fr:0,face:1}));
- pl.p.forEach((s,i)=>{
-  if(pv){const q=dsPos(s,Math.max(0,pv.t)*PSPD);items.push({y:q.y,e:E.recs[i],x:DX(q.x),py:sy(q.y),fr:pv.t>0&&q.m?1+Math.floor(pv.t*9+i)%2:0,face:q.vx<-.2?-1:1,i})}
-  else items.push({y:s.y,e:E.recs[i],x:DX(s.x),py:sy(s.y),fr:0,face:1,i})});
- for(let i=0;i<pl.p.length;i++)if(i!==DS.sel)dsRoute(pl.p[i],i,pv?.35:.75,2);   /* v4.04: the TE's route too (it showed only when he was picked) */
- dsRoute(pl.p[DS.sel],DS.sel,pv?.5:1,3);
- items.sort((a,b)=>a.y-b.y);
- for(const it of items){dsEnt(it.e,Math.round(it.x),Math.round(it.py),it.fr,it.face);
-  if(it.i!=null&&!pv){txt(''+(it.i+1),Math.round(it.x),Math.round(it.py)-24,7,RC[it.i],'center');
-   if(it.i===DS.sel){cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.strokeRect(Math.round(it.x)-9,Math.round(it.py)-22,19,25)}}}
- if(!pv&&typeof roDesigner==='function')roDesigner(pl,DX)}   /* v4.04: the read order as the routes are drawn */

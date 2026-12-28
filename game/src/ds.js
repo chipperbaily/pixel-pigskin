@@ -34,7 +34,7 @@ function dsGame(){if(dsOff()||G.dsty==='off')return null;   /* 'off': no style t
    Their first drive on the field is always their own style; every later drive it is their own DS_OWN of the time, else one of the other five. DS_FDS first downs in one drive and they change at once: what they did
    wasn't working. No draws: a hash of the game's seed and the drive (G.dsv, saved with the game), so a resumed game goes on the same. RANKED and the DAILY keep one style a game. DS_VARY=false: the old game. */
 let DS_VARY=true;const DS_OWN=.5,DS_FDS=2;
-const dsHold=()=>!DS_VARY||!!G.rk||!!G.daily||(!!S&&S.id==='daily');
+const dsHold=()=>!DS_VARY||!!rkOf()||!!G.daily||(!!S&&S.id==='daily');
 function dsNow(){const k=dsGame();if(!k||dsHold())return k;const dr=(G.ost&&G.ost.dr)|0,fd=(G.st&&G.st.fdn)|0;let v=G.dsv;
  const pick=(t,not)=>{const h=dsHash(v.g+':'+t+':'+k);if(k!==not&&h%1000<DS_OWN*1000)return k;const L=DS_KEYS.filter(x=>x!==k&&x!==not);return L[(h>>>12)%L.length]};
  if(!v||!DS_STY[v.k]||v.o!==k)v=G.dsv={g:gameSeed(),o:k,d:dr,k,f:fd,n:0};

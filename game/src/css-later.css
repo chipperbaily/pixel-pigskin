@@ -1,18 +1,18 @@
 /* ===== v2.53 THE MENUS (hs.js, sh.js): the team-color header card, the home screen, the league cards, the seven-item menu, the settings tabs ===== */
 /* league card: PRIMARY background, SECONDARY stripe on the edge and bottom line, text white or dark by contrast (--tcp --tcs --tci are set inline) */
-.hsc{--tcp:#3b7cff;--tcs:#163a8c;--tci:#fff}
-.hsc{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1);width:100%;min-height:calc(var(--tp) + var(--s4));box-sizing:border-box;padding:var(--s3) var(--s4) var(--s3) calc(var(--s4) + 14px);text-align:left;font:inherit;cursor:pointer;color:var(--tci)!important;background:var(--tcp)!important;border:0;border-bottom:4px solid var(--tcs);border-radius:0;box-shadow:inset 8px 0 0 var(--tcs),inset 12px 0 0 var(--tcp),inset 16px 0 0 var(--tcs)}
-.hsc .hst{font-size:var(--t2);line-height:1.35;overflow-wrap:normal;word-break:normal;max-width:100%}
-.hsc .hsl{font-family:var(--rf,system-ui,sans-serif);font-size:var(--t1);line-height:1.4;overflow-wrap:normal;word-break:normal}
-.hsc .hsm{font-size:var(--t0);opacity:.9}
-.hsb{min-height:calc(var(--tp)*2);gap:var(--s2);padding-top:var(--s4);padding-bottom:var(--s4)}.hsb .hst{font-size:var(--t3,var(--t2))}.hsb .hsr{font-family:var(--rf);font-size:var(--t1);font-weight:700}.hsb .hsn{font-family:var(--rf);font-size:var(--t1)}.hsb .hsm{font-family:var(--rf)}
-.hsb.hsx{min-height:calc(var(--tp) + var(--s4));--tcp:#1c2438;--tcs:#2b3a55;--tci:#8f9bb8;opacity:.6;align-items:center;justify-content:center}.hsb.hsx .hst{font-size:var(--t1)}
-.hsbl{padding-bottom:var(--s3)}@media (min-width:800px){.hsl2.hsbl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:60em}}   /* v3.43b: two big cards a row on a wide screen */
+
+
+
+
+
+
+
+.hsbl{padding-bottom:var(--s3)}   /* v3.43b: two big cards a row on a wide screen */
 .devm{font-weight:400;color:#111;background:#ffd400;padding:0 .3em;margin-left:.3em;font-size:.8em}
-#app .hsc .hst{overflow-wrap:normal;word-break:normal}   /* v3.37: a name wraps only at spaces */
-.hsc .hsg{font-size:var(--t0);padding:2px var(--s2);border:2px solid currentColor;margin-top:var(--s1)}
-.hsc:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.hsl2{display:flex;flex-direction:column;gap:var(--s3);width:100%;max-width:46em}
+   /* v3.37: a name wraps only at spaces */
+
+
+
 
 /* the header card inside a league: team name, then league - week - record; the screen's name, CREDITS, HOME and SWITCH */
 #app:not(.gm) #top.tc{--tcp:#3b7cff;--tcs:#163a8c;--tci:#fff;flex-wrap:wrap;row-gap:var(--s1);color:var(--tci)!important;background:var(--tcp)!important;border-left:0;border-bottom:4px solid var(--tcs);padding-left:calc(var(--s3) + 18px);box-shadow:inset 8px 0 0 var(--tcs),inset 12px 0 0 var(--tcp),inset 16px 0 0 var(--tcs)}
@@ -102,8 +102,8 @@ html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-v
 .crow.g2>.cc{flex:1 1 calc(2*var(--tp) + var(--s2));display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
 .crow.g2>.cc>.btn{width:100%;min-width:0;margin:0}
 .crow.nm>.cc{flex:1 1 11em}.crow.nm input{width:100%;box-sizing:border-box}
-#xp .stw .crow,#pzs .stw .crow{justify-content:flex-start}
-#xp .stw .spdn,#pzs .stw .spdn{text-align:left}
+#pzs .stw .crow{justify-content:flex-start}
+#pzs .stw .spdn{text-align:left}
 .stw .crow>.cc>.spdc{flex:1 1 15em}
 
 .nlg .nlh,.acs>.sm{text-align:left}
@@ -112,11 +112,11 @@ html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-v
 /* v4.11 #46: the one-time INSTALL card on HOME */
 
 /* v4.13 #51 TRAINING ROOM */
-#trno{position:fixed;inset:0;z-index:2000;background:var(--c-trn,#0b1424);color:var(--c-trnink);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 12px 20px}
-#trno .trnw{width:100%;max-width:560px;display:flex;flex-direction:column;gap:5px;text-align:left}#trno p{margin:0}
-#trno .trnhd{display:flex;justify-content:space-between;align-items:center}#trno h2{margin:0;color:var(--c-trnh,#ffd400);font-size:18px}
-#trno select{width:100%;min-height:44px;font-size:16px}#trno .trnr{justify-content:flex-start;flex-wrap:wrap;gap:6px}#trno .trnn{margin:0;opacity:.85}
-#trno .abar{position:static;margin-top:8px;background:var(--c-trnab,var(--c-panel));border-top:var(--c-trnabb,2px solid var(--c-line))}
+
+
+
+
+
 #trnt{position:absolute;top:calc(var(--pt,0px) + 40px);left:50%;transform:translateX(-50%);z-index:6;background:rgba(10,16,30,.8);color:#fff;font:700 12px 'Atk',sans-serif;padding:3px 10px;border-radius:4px;white-space:nowrap;pointer-events:auto}
 #trnt .trni{background:none;border:0;color:#ffd400;font:inherit;text-decoration:underline;cursor:pointer;padding:0;min-height:0}
 #trnb{position:absolute;left:50%;bottom:calc(var(--pb,0px) + 12px);transform:translateX(-50%);z-index:8;width:min(560px,94%);background:rgba(10,16,30,.94);border:2px solid #ffd400;border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
@@ -124,8 +124,8 @@ html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-v
 
    /* v4.47 (#111): on a sideways phone the install card is one short line, so HOME still fits */
 /* v4.10 #45: DELETE MY ACCOUNT and the 13+ line */
-.daw{margin-top:var(--s2);text-align:left}.dask{border:2px solid #c0392b;border-radius:8px;padding:var(--s2)}.dask .row{justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:8px 0}.dask p{margin:6px 0;line-height:1.45}
-.btn.dax{background:#c0392b;color:#fff;border-color:#8e2a20}.ac13{display:block;margin-top:4px;opacity:.85}
+.daw{margin-top:var(--s2);text-align:left}
+.ac13{display:block;margin-top:4px;opacity:.85}
 
 /* B1 the chosen option of a choice row: white fill, dark text and a small check mark (8 x 8 pixels) before its word. An action button is never white. */
 :is(.btn[aria-pressed="true"],.btn.sel,.btn.xs.on,.stw .btn.xs:not(.alt):not([data-dl]):not([data-a]),.czs .btn.xs:not(.alt),.xpc .row .btn.xs:not(.alt),.sb.on[aria-pressed="true"]):not(.nock)::before{content:"";display:inline-block;flex:none;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM1 4h1v1H1zM2 5h1v1H2zM3 4h1v1H3zM3 6h1v1H3z' fill='black'/></svg>") center/12px 12px no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM1 4h1v1H1zM2 5h1v1H2zM3 4h1v1H3zM3 6h1v1H3z' fill='black'/></svg>") center/12px 12px no-repeat}
@@ -135,11 +135,11 @@ html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-v
 .abar>.btn{flex:1 1 calc(var(--tp)*3);max-width:178px}
 .abar>.btn:only-child{max-width:360px}
 .abar>.stk2{width:min(100%,360px)}
-.stk2.mlb>.btn:last-child:nth-child(odd){grid-column:1 / -1}
+
 /* B15 MY LEAGUES with nothing in it: a small face-off picture and two plain lines */
-.mlz{display:flex;flex-direction:column;align-items:center;gap:var(--s3);margin:var(--s5) 0;width:100%}
-.mlz .fotl.fosm{width:min(100%,16em);height:clamp(56px,14vh,96px);border-width:3px}
-.mlt{margin:0;text-align:center;font-family:var(--rf,system-ui,sans-serif);font-size:max(13px,var(--t1));line-height:1.5;color:var(--c-mut)}
+
+
+
 /* B8 the NEW LEAGUE team picker has one border level: the conference is a heading with a thin divider, division names are small labels, each team button keeps its own border */
 .dvg>.dv{background:none;border:0;padding:0;overflow:visible}
 .dvg>.dv>h4{padding:0 0 var(--s2);margin:0 0 var(--s2);border-bottom:1px solid var(--c-line)}
@@ -167,9 +167,8 @@ html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-v
 #nav .s{font-family:var(--rf,system-ui,sans-serif);font-size:13px;line-height:1.2;letter-spacing:0}
 @media (max-width:799px) and (orientation:portrait){#nav .s{display:block}}
 @media (orientation:landscape) and (max-height:520px){#nav .s{display:block}}
-.glb{display:flex;justify-content:space-between;align-items:center;gap:.6em;width:100%;min-height:44px;margin:.25em 0;text-align:left}.glb b{font-weight:normal;white-space:nowrap}
-.glk{min-height:44px;min-width:44px}.bxlist{width:100%;box-sizing:border-box}.bxh{margin:.1em 0}.bxl{display:grid;grid-template-columns:1fr;gap:var(--s1);padding:var(--s2) 0;border-top:1px solid var(--c-line)}.bxl b{font-weight:normal;font-size:var(--t1)}
-#gl .glr .btn{min-height:44px}
+
+.glk{min-height:44px;min-width:44px}.bxh{margin:.1em 0}.bxl{display:grid;grid-template-columns:1fr;gap:var(--s1);padding:var(--s2) 0;border-top:1px solid var(--c-line)}.bxl b{font-weight:normal;font-size:var(--t1)}
 
 /* v3.07: defense cards: inline SVG pictures, the info button, the info panel */
 
@@ -230,8 +229,7 @@ html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-v
 .pct{justify-content:center;margin:.4em 0}.pct .btn{min-height:44px;flex:1 1 8em}
 
 /* ===== v3.45 KEY PLAYERS ===== */
-details.kpf>summary{list-style:none;cursor:pointer;min-height:44px}details.kpf>summary::-webkit-details-marker{display:none}
-details.kpf>summary .kpg{margin-left:auto;padding:0 .4em;transition:transform .15s}details.kpf[open]>summary .kpg{transform:rotate(90deg)}
+
 details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-family:'Atk',sans-serif}
 .tb .tbn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 
@@ -242,7 +240,7 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 /* v3.89 RECAP cards (ai.js): newspaper-style, left aligned, readable size */
 #app .rcpc{max-width:34em;margin:.5em auto;padding:.6em .8em;text-align:left;border-left:4px solid #ffd400}#app .rcpl{font-size:max(11px,var(--t0,11px));letter-spacing:.08em;color:var(--c-lab,#9fb3c8)}#app .rcph{font-size:max(15px,1.05em);font-weight:bold;margin:.2em 0;color:var(--c-rcph,#ffd400)}#app .rcpb{font-family:'Atk',sans-serif;font-size:max(15px,var(--t1));line-height:1.4;margin:.2em 0;text-transform:none}#app .rcpw{font-size:11px;color:var(--c-lab,#9fb3c8);min-height:0}
 #app .awrv{font-family:'Atk',sans-serif;font-size:max(14px,var(--t1));background:#5a1020;color:#fff;border:2px solid #ffd400;padding:.35em .6em;margin-bottom:.5em;text-align:center}#app .awrv b{font-family:'Press Start 2P',monospace;font-size:max(10px,.8em);color:#ffd400}
-#app .awb{text-align:left;max-width:34em;margin:.6em auto}#app .awb h4{margin:.6em 0 .2em}#app .awl{list-style:none;padding:0;margin:0;font-family:'Atk',sans-serif;font-size:max(14px,var(--t1));line-height:1.5}#app .awl b{font-weight:700}
+
 .awt{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-150%);background:#0e1628;color:#4ee08a;border:2px solid #4ee08a;font-family:'Atk',sans-serif;font-size:15px;padding:10px 16px;z-index:1100;transition:transform .25s;pointer-events:none;max-width:92vw}.awt.on{transform:translate(-50%,0)}
 /* v3.48 play data, rating */
 #app .pdp{margin-top:.4em}#app .pdn{font-family:'Atk',sans-serif;font-size:max(13px,var(--t1));opacity:.85;max-width:34em;margin:.3em auto}
@@ -289,18 +287,18 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 @media (min-width:700px) and (min-height:700px){#app.gm{background:#14261a}}
 /* v3.55 wide but not tall (e.g. iPad 1180 x 820): HOME labels on one line */
 /* v3.56 PLAY DESIGNER on a phone: every control 44 px or more (the 16:9 box makes em units tiny, so these are px); the panel scrolls, the field stays */
-#pdp{width:max(30%,236px)}
-#pdp .btn,#pdp .btn.xs{min-height:44px;min-width:44px;font-size:10px;padding:4px 6px;line-height:1.2}
-#pdp h3{font-size:12px}#pdp select,#pdp input{min-height:44px;font-size:14px;font-family:'Atk',sans-serif}
-#pdp .grid{gap:6px}#pdp .row{gap:6px;flex-wrap:wrap}#pdp .sm{font-size:13px;font-family:'Atk',sans-serif;color:var(--c-pdpsm,var(--c-sm))}
-#pdp .row>.btn[data-s]{flex:1 1 0;min-width:44px;padding:4px 2px}
-#pdp .pdd .btn{width:44px}#pdp .pdr .btn{flex:1 1 0}#pdp .pdw{width:100%}
-#pdhint{position:absolute;left:8px;bottom:6px;max-width:calc(100% - max(30%,236px) - 16px);margin:0;font-family:'Atk',sans-serif;font-size:13px;line-height:1.35;color:#b8c4dc;background:rgba(8,12,24,.7);padding:4px 8px;pointer-events:none;text-align:left}
-#app:not(.ds) #pdhint{display:none}
+
+
+
+
+
+
+
+
 span.nwr{white-space:nowrap}
-#pdhint{transition:opacity .4s}#pdhint.gone{opacity:0}
-#pdp .grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}   /* v3.80: "3 COMEBACK" fits whole at 10 px: two columns in a narrow panel */
-#season .seh{position:absolute;top:calc(var(--pt,0px) + 10px);right:calc(var(--pr,0px) + 10px);min-height:44px;min-width:64px}   /* v3.56 */
+
+   /* v3.80: "3 COMEBACK" fits whole at 10 px: two columns in a narrow panel */
+   /* v3.56 */
 /* v3.57 SETTINGS MADE FRIENDLY */
    /* v3.85: ACCOUNT, HELP and THIS LEAGUE'S SAVE sit outside .stgs, where the menu screen rule (max-width:100%) made them the whole width of an iPad: every SETTINGS card is now 40em, like GAME and DISPLAY */
 
@@ -311,7 +309,6 @@ span.nwr{white-space:nowrap}
    /* v3.57 */
    /* v3.57: one scrollable row of tabs */
    /* v3.57: TABLE / BRACKET as a small switch */
-.glmsg{font-family:Atk,sans-serif;font-size:14px;line-height:1.45;color:var(--c-mut);text-align:left;margin:.6em 0}   
 
 /* v3.57 *//* v3.57 CALL YOUR DEFENSE: compact head, distinct hints, SUGGESTED */
 
@@ -323,7 +320,7 @@ span.nwr{white-space:nowrap}
 /* v3.58 ONLINE */
 .olhc{width:100%;max-width:40em;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;margin:0 auto 10px;background:#0e1a12;border:2px solid #4ee08a}
 .olhct{font-family:Atk,sans-serif;font-size:15px;color:#fff}.olhcb{display:flex;gap:8px}.olhc .btn{min-height:44px}
-#ol .olsc{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .5em;font-size:min(1.4em,5.2vw);text-align:center;max-width:100%}#ol .olsc b{white-space:nowrap}#ol .olsc span{white-space:nowrap}
+
 .oljn{display:flex;align-items:center;gap:8px;font:700 15px Atk,sans-serif;color:#4ee08a}.oljn i{display:inline-block;width:14px;height:14px;border:2px solid}
 .oltl{background:none;border:0;color:var(--c-mut);font:13px Atk,sans-serif;text-decoration:underline;min-height:44px;padding:0 12px;cursor:pointer}
 
@@ -342,18 +339,17 @@ span.nwr{white-space:nowrap}
 #bPlay.nm .bpt{font-size:calc(17px*var(--kb))}
 #bPlay.nm .bpn{font:700 13px/1.1 Atk,sans-serif;text-transform:none;max-height:2.25em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:center;max-width:100%}
 #bPlay.nm .bpb{font:400 11px/1.1 Atk,sans-serif;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;opacity:.9}#bPlay.nm .bpb[hidden]{display:none}   /* v4.39: the beats line on the CALL button */
-.cgnote{font-family:Atk,sans-serif;font-size:14px;line-height:1.4;color:var(--c-mut);max-width:34em;margin:.4em auto;text-align:center}.cgnote.cgq{font-size:16px;color:var(--c-text)}
-.cgst{font-family:Atk,sans-serif;font-size:13px;margin-top:2px}.cgst.ok{color:var(--c-cgok)}.cgst.wait{color:var(--c-cgwait)}.cgst.bad{color:var(--c-cgbad)}
+
+
 /* v3.60 iPhone: a text box under 16 px makes iOS zoom the page in on a tap. Every input, textarea and select is 16 px (typed text in Atk); the viewport meta is unchanged (no maximum-scale) */
 input,textarea,select,#app input,#app textarea,#app select,.ovp input,.ovp textarea,.ovp select{font-size:16px!important}
 input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{font-family:'Atk',sans-serif!important;letter-spacing:0}
-#toask{background:rgba(4,7,16,.92)}#toask .tqq{font:16px/1.4 Atk,sans-serif;color:#fff;text-align:center;max-width:24em}
+#toask{background:rgba(4,7,16,.92)}
 /* v3.61 SAVES AND CODES */
-#cg .cgsec{width:100%;max-width:34em;margin:.6em auto 0;text-align:left}#cg .cgsec .sth{font-size:10px;letter-spacing:.08em;color:var(--c-lab)!important;margin:0 0 .3em}
-#cg .cgfb summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:700 12px 'Atk',sans-serif;color:var(--c-lab)}
+
+
 #cg #cgin{flex:1 1 12em;min-height:44px}
 .bkask{flex-wrap:wrap;align-items:center;gap:8px}.bkask .bkq{font:15px Atk,sans-serif;color:var(--c-text)}
-#rp #rpout{height:min(38vh,18em)!important}   /* v3.60 16 px text: keep the report box inside the screen */
 [hidden]{display:none!important}   
 
 /* v3.61: hidden means hidden, whatever the class says *//* v3.65: CALL YOUR DEFENSE on a sideways phone (height 430 or less): one header row (down & distance and the situation on the left, BASIC / ADVANCED / KEY on the right; the drive note moves into KEY),
@@ -384,8 +380,8 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 .jlh{margin:.4em 0 0;text-align:center}
 .up .rtw{font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(11px,.95em);opacity:.9;text-transform:none}
 .hbri{margin:.4em 0 0}.hbri .row{justify-content:center;gap:.2em}.hbri .stfull{text-align:center}
-.pdds{font-family:'Atk',sans-serif;letter-spacing:0}
-#pdDs{width:100%;box-sizing:border-box}
+
+
 /* v3.73 privacy link */
 .pvl{color:var(--c-pvl);text-decoration:underline;font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(13px,.9em);text-transform:none;min-height:24px;display:inline-flex;align-items:center;padding:0 .4em}
 /* v3.74 START FROM A SITUATION (developer) */
@@ -433,19 +429,19 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 .netx{opacity:.45;filter:grayscale(1)}.netx::after{content:" · NEEDS INTERNET";font-size:.8em}   /* v4.23: offline tag and online-only buttons (net.js) */
 .vmu{min-width:5.2em;margin-left:.4em}
    /* v4.53 (#126 19): on the MENU sheet itself RESUME is the way back, so MENU goes; in its SETTINGS it reads BACK, plain (not a second yellow button) */body.pzon #bMenu::before{display:none}
-#trno,#trno .btn,#trno select{font-family:'Atk',sans-serif}
-#trno .trnq{background:#13203a;border:2px solid var(--c-trnqln,#24365c);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
-#trno .trnq h3{margin:0;font:600 16px/1.3 'Atk',sans-serif;color:var(--c-trnqh,#fff);text-transform:none;letter-spacing:0}
-#trno .trnn{font:14px/1.4 'Atk',sans-serif;color:var(--c-trnm,#c9d3e8);margin:0}
-#trno .trnw{gap:10px}
-#trno .trnpk{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#trno .trnpk b{font:600 16px/1.3 'Atk',sans-serif;color:var(--c-trnac,#ffd400);flex:1 1 8em}
-#trno .trnth{width:100px;height:76px}
-#trno .trng{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-#trno .trnpc{display:flex;flex-direction:column;align-items:center;gap:4px;height:128px;padding:6px;overflow:hidden}
-#trno .trnpc canvas{width:100%;height:auto;aspect-ratio:100/76}
-#trno .trnpn{font:13px/1.25 'Atk',sans-serif;text-align:center;white-space:normal;color:var(--c-trnpn)}
-#trno .trnsg{font:600 16px/1.3 'Atk',sans-serif;color:var(--c-trnac,#ffd400);margin-top:18px}
+
+
+
+
+
+
+
+
+
+
+
+
+
 body:not(.prsc) .stw[data-sk="pcam"],body:not(.prsc) .stw[data-sk="pv"],body:not(.prsc) .stw[data-sk="shw"],body:not(.prsc) .stw[data-sk="ngt"],body:not(.prsc) .stw[data-sk="fx"]{display:none}
 /* v4.35 the play window (pdw.js) and the one playbook card (bo.js) */
 
@@ -492,18 +488,18 @@ body.rplon #bRpl{z-index:950!important;background:#ffd400!important;color:#111!i
 
    /* v4.54 (#127 14): UPRIGHT PLAY TURNS shows only while UPRIGHT PLAY is ON */
 /* v4.54 (#127 13): TRAINING ROOM gets the standard screen header, the light theme and 44 px controls */
-#trno{padding-top:0}
-#trno .trntop{position:sticky;top:0;z-index:2;margin:0 -12px 2px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px 10px;border-bottom:2px solid var(--c-trnln,#2c3e66);border-left:8px solid #ffd400;background:#0b1424;align-items:center;gap:10px}
-#trno .trntop .ttl{min-width:0;flex:1}
-#trno .trntop h2{font:20px/1.3 'Press Start 2P',monospace;color:var(--c-trnh,#ffd400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#trno .trntop small{display:block;font:700 13px/1.3 'Atk',sans-serif;color:var(--c-trnm,#c9d3e8);margin-top:2px}
-#trno .trntop .hcb{flex:none;min-width:50px;min-height:50px;padding:0 16px;font:700 13px 'Atk',sans-serif;color:var(--c-trnhc,#ffd400);background:var(--c-trnhb,rgba(0,0,0,.25));border:2px solid var(--c-trnhl,#ffd400);border-radius:0;cursor:pointer}
-#trno .btn,#trno .btn.xs,#trno select{min-height:44px}
-#trno .trnr .btn{min-width:44px}
+
+
+
+
+
+
+
+
 /* #198 stage 2: the TRAINING ROOM in the light theme sets colour names only (the dark values are the fallbacks in the #trno rules above) */
-html.lt #trno{--c-trn:var(--L-bg);--c-trnink:var(--L-ink);--c-trnln:var(--L-line);--c-trnh:var(--L-ink);--c-trnm:var(--L-mut);--c-trnhb:var(--L-hi);--c-trnhc:var(--L-ink);--c-trnhl:var(--L-line);--c-card:var(--L-card);--c-trnqln:var(--L-line);--c-trnqh:var(--L-ink);--c-trnac:var(--L-acc);--c-trnpn:var(--L-ink);--c-trnab:transparent;--c-trnabb:0 none currentcolor;--c-inp:var(--L-card);--c-text:var(--L-ink);--c-line:var(--L-line);--c-selbw:2px;--c-btnsh:var(--L-ink);--c-altsh:var(--L-line);--c-alt:var(--L-card);--c-altt:var(--L-ink);--sel:var(--L-sel);--selt:var(--L-selt);--c-selsh:var(--L-ink);--c-tile:var(--L-card);--c-pcsh:0 .25em 0 var(--L-line);--c-pcon:var(--L-hi);--c-pconsh:0 0 0 2px var(--L-ink);--c-pconln:var(--L-line)}
-html.lt #trno .btn{outline:2px solid var(--L-ink);outline-offset:-2px}   /* #218: the light theme's button edge (dark has none), as in css-light.css */
-html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:var(--L-line)}
+
+   /* #218: the light theme's button edge (dark has none), as in css-light.css */
+
 
 /* v4.54 (#127 11): CALL YOUR DEFENSE cards look like the playbook cards: a big picture, the name, one short line. The chips live on the (i) screen.
    2 across on a phone upright, 3 sideways, 3-4 on an iPad. */
@@ -533,7 +529,7 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
    Secondary buttons and tabs, lists and tables, and small text are the regular bold font. */
 #app .btn.alt:not(.pc):not(.tb),#app .btn.xs,#app .btn.bks,#app .stk .btn,#app .abar .btn.alt,:is(#gpl,#gpz) .bt:not(.p),#ckm .btn{font-family:'Atk',sans-serif!important;font-weight:700!important;letter-spacing:0!important;text-shadow:none;font-size:max(14px,.9em)}
 #app #nav .s,#app #sub button{font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0}
-#app :is(.dv,.glt,.sdt,.hbd) :is(td,th,span,b,small){font-family:'Atk',sans-serif!important;letter-spacing:0}
+#app :is(.dv,.sdt,.hbd) :is(td,th,span,b,small){font-family:'Atk',sans-serif!important;letter-spacing:0}
 #pbp .pr .dn,#pbp .tg{font-family:'Atk',sans-serif!important;font-weight:700!important;font-size:13px!important}
 #app .rcph,#app :is(#half,#post) h4{font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0}
 
@@ -546,12 +542,12 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 #n3ld,#n3card{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:var(--c-n3dim)}
 #n3ld .n3lb,#n3card .n3lb{max-width:34em;background:var(--c-card,#13213f);border:2px solid var(--c-line,#2c3e66);border-radius:8px;padding:1em 1.2em;font:14px/1.45 Atk,sans-serif;color:var(--c-text,#fff)}
 #n3card h3{margin:0 0 .5em;font:14px 'Press Start 2P',monospace;color:var(--c-acc,#ffd400)}
-.n3bar{height:12px;border-radius:6px;background:var(--c-n3track);overflow:hidden;margin:.6em 0}.n3bar i{display:block;height:100%;background:var(--c-acc,#ffd400)}
+
 /* v5.46 (#343): the TRAINING ROOM's row on the field (FORMATION ›, CHANGE, BACK TO PLAYBOOK / DONE): under MENU on the left, clear of the players, PLAY CALL, CHECK and the tips bar; 44 px */
 #trnk{position:absolute;left:calc(var(--pl,0px) + 8px);top:calc(var(--pt,0px) + 52px);z-index:7;display:flex;flex-direction:column;align-items:stretch;gap:6px;width:max-content;max-width:min(200px,30vw)}
 #trnk .btn{min-height:44px;min-width:44px;margin:0;padding:4px 12px;font:700 13px/1.2 'Atk',sans-serif;white-space:normal;text-align:left;letter-spacing:0}
-#trno .trnfm{display:flex;flex-direction:column;gap:4px}#trno .trnfl{font:600 14px/1.3 'Atk',sans-serif;color:var(--c-trnm,#c9d3e8)}
-#trno .trndc{height:auto;min-height:128px}#trno .trndc .dcpic{width:100%;max-width:120px;margin:0 auto}#trno .trndp{width:72px;flex:none}
+
+
 
 /* v5.48 (#360): on a touch phone the 3D field's CAMERA button is a full 44 px tap */
 /* v5.49 (#364): the BUTTONS throws (touch, NEW): the pad's diamond at the bottom right, Y top, X left, B right, A bottom, RB above */
@@ -616,7 +612,7 @@ html.lt #trno .btn.alt,html.lt #trno .btn[aria-pressed="false"]{outline-color:va
 .pzh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}#gpz .pzp .pzh .lab{font-size:18px;color:var(--c-pzh);text-align:left}.pzh .pzlv{font-size:13px;color:var(--lab);text-align:right}
 .pzs1{display:grid;grid-template-columns:1fr auto;gap:1px 10px;font-size:14px;color:var(--c-pzt);padding-bottom:4px}.pzs1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pzs1 span:nth-child(1){grid-area:1/1}.pzs1 span:nth-child(2){grid-area:2/1}.pzs1 .pzck{grid-area:1/2/3/3;align-self:center;font-weight:700}
 
-#app #xp.ovp .xpc{max-width:340px!important;align-items:stretch;text-align:center;border:2px solid var(--c-line);border-radius:8px;padding:16px}#xp .xpc .btn{min-width:0;width:100%;margin:0}#xp .xpc .row{flex-wrap:nowrap}#xp .xpc .row .btn{min-width:0;flex:1 1 0}
+
 /* v5.78 (#473, owner: "lines seem too wide, buttons too far from question; the DEVICE tab is already narrower"): every SETTINGS tab is one column as wide as DEVICE's */
 
 /* v5.78 (#477): rows the play pack declares */
@@ -642,10 +638,10 @@ body.fnrp #rplov .rplb{display:none!important}body.fnrp #rplov .rplcap::after{co
 #app .btn{font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0}
 #app .abar .btn:not(.alt),#app .pagn .btn:not(.alt){font-family:'Atk',sans-serif!important;font-weight:800;font-size:18px}
 .pagn #bAgain{min-width:min(100%,16em);min-height:56px;font-size:22px!important}
-.mlc{align-self:center;margin-top:8px;min-height:44px}
+
 
 .xhlv{min-width:7em;text-align:center;font:700 15px/1.2 'Atk',sans-serif}
-.pzlv{white-space:nowrap;font-size:12px!important}.abar>.stk2.mlb{width:min(100%,500px)}
+.pzlv{white-space:nowrap;font-size:12px!important}
 .xhlv{font-size:15px!important}
 @media (orientation:portrait) and (max-width:600px){.pagn #bAgain{flex:1 1 100%}}
 /* v5.88 (#555 5): MENU's STADIUM group: one row */

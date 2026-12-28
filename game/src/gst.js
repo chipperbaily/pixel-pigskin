@@ -1,8 +1,8 @@
 /* ---------- v6.04 (#614, clean-9) HALFTIME and GAME STATS, by Art's approved pictures ----------
-   HALFTIME: the two players in this game's uniforms, the score with the points by quarter, one tip or none, who gets the ball, START 2ND HALF and STATS. Online the phone that waits sees the same page with a line where the button is.
+   HALFTIME: the two players in this game's uniforms, the score with the points by quarter, one tip or none, who gets the ball, START 2ND HALF and STATS. Online the phone that waits has frg.js.
    GAME STATS: the one page for halftime, after a game and the season's games (STATS > GAMES). TEAMS: four bars with what is counted for both teams, four tiles with what is counted for you only. YOUR PLAYERS: a row each.
    Nothing is made up: a number that was not kept is left out. One name: GST.
-     GST.open(m)  the page     GST.now()  the game in G     GST.rec(r)  a kept box record (bx.js)     GST.half({tnl, tryl, wait})  the halftime page ---------- */
+     GST.open(m)  the page     GST.now()  the game in G     GST.rec(r)  a kept box record (bx.js)     GST.half({tnl, tryl})  the halftime page ---------- */
 const GST=(()=>{
 let M=null,tab='t';
 const n=x=>Math.round(+x)||0,up=s=>hmEsc(String(s||'').toUpperCase()),pl=(v,w)=>v+' '+w+(v===1?'':w==='catch'?'es':'s'),yds=v=>pl(v,'yard'),fit=s=>s.replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ');
@@ -46,7 +46,7 @@ document.addEventListener('keydown',e=>{try{if(e.key==='Escape'&&scrOvOn('gst'))
 function halfDress(k,name,col,u){const own=k&&u&&k.k.L.findIndex(q=>q.jc===u.jersey.main&&q.hc===u.helmet.shell);if(k&&own>=0){k.k=Object.assign({},k.k,{u:own});return k}
  if(!u)return k||MTE.mine();const t=MTE.rec({id:0,name,col,uni:u,two:true,wv:2},true);if(k&&k.lg>=0)t.lg=k.lg;return t}
 function halfTeams(){const o=G.opp,L=S.lg&&S.lg.teams&&!G.exh?S.lg:null,oc={c:G.oc.c,d:G.oc.d||'#ffffff'};let a=null,b=null;
- try{a=G.rk||S.mt||G.online?MTE.look('rk'):L&&L.teams[L.me]?MTE.rec(L.teams[L.me],true):MTE.mine()}catch(e){quiet('gst:mine',e)}
+ try{a=rkOf()||S.mt||G.online?MTE.look('rk'):L&&L.teams[L.me]?MTE.rec(L.teams[L.me],true):MTE.mine()}catch(e){quiet('gst:mine',e)}
  try{const x=L&&o.id!=null?L.teams.find(t=>t.id===o.id):null;b=x?MTE.rec(x,true):null}catch(e){quiet('gst:foe',e)}
  a=halfDress(a,S.name,myC(),uniOf('me'));b=halfDress(b,o.name,oc,uniOf('opp'));b.num=54;return[a,b]}
 /* the one tip: the TRY line first; else what the other side saw or plans */
@@ -55,6 +55,6 @@ function tip(tnl,tryl){if(tryl)return[cut(tryl.replace(/^\s*TRY:\s*/i,'').replac
 function half(d){const[a,b]=halfTeams(),q=s=>`1st: ${n(G.qs[s][0])}, 2nd: ${n(G.qs[s][1])}`,x=tip(d.tnl,d.tryl),ball=G.first==='me'?`<b>${up(G.opp.name)}</b> get the ball`:'You get the ball',t=(nm,s,k,w)=>`<div${w?' class="w"':''}><b>${up(nm)}</b><strong>${s}</strong><small>${q(k)}</small></div>`;
  return`<div class="hft">${MTE.stand(a.c)}<div class="hfr">${MTE.stand(b.c)}</div><div class="hfm" aria-hidden="true">${fit(MTE.man(a,'b',300))}</div><div class="hfm r" aria-hidden="true">${fit(MTE.man(b,'b',300,true))}</div>
  <div class="hfx"><h1>HALFTIME</h1><section class="hfs">${t(S.name,G.me,'me',G.me>=G.op)}${t(G.opp.name,G.op,'op',G.op>=G.me)}</section><section class="hft1" role="status">${x?`<h2>${x[0]}</h2>${x[1]?`<p>${x[1]}</p>`:''}`:''}<p>${ball}</p></section>
- <div class="hfb">${d.wait?`<p>${d.wait}</p>`:'<button type="button" class="stgo" id="bHalf">START 2ND HALF</button>'}<button type="button" class="stb" data-gst="now">STATS</button></div>${d.more||''}</div></div>`}
+ <div class="hfb"><button type="button" class="stgo" id="bHalf">START 2ND HALF</button><button type="button" class="stb" data-gst="now">STATS</button></div></div></div>`}
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{GST})}catch(e){quiet('gst:start',e)}});
-return{open:gstOpen,now,rec:gstRec,half,html:m=>{M=m;return gstHtml()}}})();
+return{open:gstOpen,now,rows,rec:gstRec,half,html:m=>{M=m;return gstHtml()}}})();

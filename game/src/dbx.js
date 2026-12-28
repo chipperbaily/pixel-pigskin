@@ -17,7 +17,7 @@ const dbxHalfLeft=()=>G.ot||G.half?G.clock:Math.max(0,G.clock-G.qLen*2);   /* se
 const dbxCovered=()=>{try{const g=document.getElementById('gset');return!!(g&&g.classList.contains('on'))||scrOpenOv().some(k=>k!=='dcip')}catch(e){return false}};   /* v5.17 (#253 1): under SETTINGS and every overlay, as under REPLAY */
 function dbxOn(){try{return!!(GMD&&G&&styShows('downBox')&&!dbxCovered()&&!(typeof HL!=='undefined'&&HL.rp)&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&G.poss==='me'&&!G.pat&&!/^(kickoff|kickaim|kick|patchoice|pbp|over|half)$/.test(G.mode))}catch(e){return false}}
 function dbxScreenX(x){const cv=document.getElementById('c');if(!cv)return -1;const r=cv.getBoundingClientRect();return r.left+sx(x)*r.width/cv.width}
-function dbxScreenY(y){const cv=document.getElementById('c');if(!cv)return -1;const r=cv.getBoundingClientRect();return r.top+sy(y)*r.height/cv.height}
+function dbxScreenY(y){const cv=document.getElementById('c');if(!cv)return -1;const r=cv.getBoundingClientRect();return r.top+(sy(y)-FT+HR)*r.height/cv.height}   /* v6.09: from the field's top edge, as ptc does */
 function dbxHtml(){
  const ql=qLbl(G),qn=/^Q[1-4]$/.test(ql)?+ql[1]:0,cq=qn?Math.max(0,G.clock-(4-qn)*G.qLen):G.clock,hl=dbxHalfLeft(),low=hl>0&&hl<=G.qLen/3;
  const d=Math.min(G.down,4),gtg=G.fd>=100,rz=G.los>=80;let cls='dbx'+(d===3?' d3':d===4?' d4':'')+(rz?' rz':'')+(low?' low':'');

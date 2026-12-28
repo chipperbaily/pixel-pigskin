@@ -22,7 +22,7 @@ function recFilm(kind){try{const f=PEN.film;if(!recOn()||!n3Game()||!f||!f.txt||
 function recFilms(r){try{if(!r||!REC_F.length)return r;r.eng='STADIUM';r.pack=N3.pack;r.films=REC_F.map(t=>JSON.parse(t))}catch(e){quiet('rec:recFilms',e)}return r}
 const recKB=n=>n>=1000*1024?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
 const recQ=()=>{try{const l=qLbl(G);return l==='OT'?5:+String(l).slice(1)||0}catch(e){return 0}};
-const recMode=r=>{try{if(r&&G){r.mode=recOnline()?'online':G.dfo?'dfo':G.rk?'ranked':G.exh?'quick':'league';r.rating=G.rk&&G.rk.r!=null?G.rk.r:null}}catch(e){quiet('rec:recMode',e)}return r};
+const recMode=r=>{try{if(r&&G){r.mode=recOnline()?'online':G.dfo?'dfo':G.rk?'ranked':G.exh?'quick':'league';r.rating=rkOf()&&rkOf().r!=null?Math.round(rkOf().r):null}}catch(e){quiet('rec:recMode',e)}return r};
 const recOn=()=>!!(RPR.g&&RPR.g===G&&typeof RPF!=='undefined'&&RPF.on&&RPF.g);
 /* a game starts: record it (not online) */
 onGameStart('film',{after(){try{RPR.last=null;REC_F=[];try{RPU.last=null}catch(e){quiet('rec:startGame',e)}RPR.q=0;RPR.g=null;

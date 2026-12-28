@@ -75,6 +75,7 @@ async function fdNickOpen(from){const go=()=>{FD.bk=from;FD.nick=true;FD.msg=''}
  const v=$('fdnk');if(v)try{v.focus({preventScroll:true})}catch(x){quiet('fd:fdNickOpen',x)}}
 function fdNickBack(){const b=FD.bk;FD.bk='';FD.nick=false;if(!b)return false;scrOvHide('fd');try{acPaint()}catch(e){quiet('fd:fdNickBack',e)}return true}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-fdn]');if(b)fdNickOpen(b.dataset.fdn)}catch(x){quiet('fd:on click',x)}});
+queueMicrotask(()=>{FRP.nick=()=>{if(!fdOvOn('fd'))fdOpen();FD.nick=true;FD.msg='';fdDraw()};FRP.remove=u=>fdRun(()=>fdRemove(u));});   /* for prf.js */
 /* ---- the list, the requests ---- */
 async function fdLoad(c){c=c||await fdConn();const uid=c.uid;
  const p=await fdSync(c);if(!p){FD.st='nick';return}
@@ -95,7 +96,7 @@ async function fdSend(){const c=await fdConn(),l=FD.look;if(!l||!FD.me)return;
 async function fdAccept(f){const c=await fdConn(),now=Date.now(),ops=[{op:'set',path:'friends/'+c.uid+'/list/'+f,data:{t:now}},{op:'set',path:'friends/'+f+'/list/'+c.uid,data:{t:now}},{op:'delete',path:'friendReqs/'+f+'_'+c.uid}];
  await c.ad.batch(ops);try{if(FD.out.some(q=>q.uid===f))await c.ad.del('friendReqs/'+c.uid+'_'+f)}catch(e){quiet('fd:fdAccept',e)}FD.msg='';await fdLoad(c)}
 async function fdDecline(f){const c=await fdConn();await c.ad.del('friendReqs/'+f+'_'+c.uid);await fdLoad(c)}
-async function fdRemove(f){const c=await fdConn();await c.ad.batch([{op:'delete',path:'friends/'+c.uid+'/list/'+f},{op:'delete',path:'friends/'+f+'/list/'+c.uid}]);FD.rm='';await fdLoad(c)}
+async function fdRemove(f){const c=await fdConn();await c.ad.batch([{op:'delete',path:'friends/'+c.uid+'/list/'+f},{op:'delete',path:'friends/'+f+'/list/'+c.uid}]);await fdLoad(c)}
 /* ---- invites ---- */
 /* ---- invites. v5.18 (#261): FD.sent = the invite I sent {id,to,n,room,t,x,no}; a crossed pair ends in ONE room (the older invite wins);
    stale invites are checked against their room and dropped; NO writes no:true, which the host sees; a live listener on invites and requests ---- */
@@ -138,9 +139,8 @@ function fdPaint(){try{const t=$('ttl');if(t&&t.classList.contains('on'))ttlShow
  try{const v=fdInvList().find(v=>!FD.seen[v.id]);if(v&&fdOvOn('fd')&&!FD.nick&&FD.st==='ok'){if(WL.tab!=='f'){FD.msg=v.n+' wants to play. See FRIENDS.'}FD.seen[v.id]=1;fdDraw()}else if(v&&!fdBusyGame()&&!fdOvOn('fdi'))fdPopup(v)   /* on FRIENDS its bar says it, no popup over it */}catch(e){quiet('fd:fdPaint',e)}}
 fdOvOn=id=>{const e=$(id);return!!(e&&e.classList.contains('on'))};
 function fdPopup(v){const e=scrOvMake('fdi');FD.seen[v.id]=1;
- e.innerHTML=`<div class="fdpop" role="dialog" aria-label="Invite to play"><div class="fdpt">${hmEsc(v.n)} WANTS TO PLAY</div><div class="sm">${sc('AN ONLINE GAME, NOTHING SAVED OR COUNTED.')}</div>
- <div class="row"><button class="btn" data-fd="join" data-room="${hmEsc(v.room)}" data-id="${hmEsc(v.id)}">JOIN</button><button class="btn alt" data-fd="later">NOT NOW</button></div></div>`;
- scrOvShow('fdi');const b=e.querySelector('.btn');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('fd:fdPopup',x)}}
+ e.innerHTML=QBOX.html({cls:'qbi',side:`<div class="qbm" aria-hidden="true">${RMP.guest()}</div>`,t:v.n+' wants to play!',p:"Just for fun. It doesn't count.",b:[['JOIN',`data-fd="join" data-room="${hmEsc(v.room)}" data-id="${hmEsc(v.id)}"`],['NOT NOW','data-fd="later"']]});
+ scrOvShow('fdi');const b=e.querySelector('.y');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('fd:fdPopup',x)}}
 function fdDropInv(id){FD.invs=(FD.invs||[]).filter(v=>v.id!==id);fdCacheSet({iv:fdInvList().filter(v=>v.id!==id)});FD.seen[id]=1}
 /* B, G3: JOIN checks the room first (stays put with a message if it is gone), leaves my own waiting room, then opens JOIN GAME with the code itself */
 async function fdJoin$(room,id){const v=fdInvList().find(x=>x.id===id)||{};try{scrOvHide('fdi')}catch(e){quiet('fd:fdJoin$',e)}
@@ -159,7 +159,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 function fdReqToast(){try{const c=fdCache(),seen=new Set(c.rs||[]);let ch=false;for(const q of FD.rq){if(seen.has(q.uid))continue;seen.add(q.uid);ch=true;FD.rqNew[q.uid]=Date.now();
   if(!fdOvOn('fd')&&!fdBusyGame())fdToast(q.n+' sent you a friend request','VIEW',()=>fdOpen())}if(ch)fdCacheSet({rs:[...seen].slice(-100)})}catch(e){quiet('fd:fdReqToast',e)}}
 /* E1, E4: FRIENDS open: refresh quietly, redraw only when something changed (a typed code is kept) */
-async function fdFriendsLive(){if(!fdOvOn('fd')||FD.busy||FD.st!=='ok'||FD.nick||FD.edit)return;const sig=()=>JSON.stringify([FD.list,FD.reqs,FD.out,fdInvList().map(v=>v.id)]);const s0=sig();
+async function fdFriendsLive(){if(!fdOvOn('fd')||FD.busy||FD.st!=='ok'||FD.nick)return;const sig=()=>JSON.stringify([FD.list,FD.reqs,FD.out,fdInvList().map(v=>v.id)]);const s0=sig();
  try{FD.busy=true;await fdLoad()}catch(e){quiet('fd:fdFriendsLive',e)}finally{FD.busy=false}
  if(sig()!==s0&&fdOvOn('fd')){fdDraw()}}
 /* the live listener (the real cloud only): invites and requests to me; any change runs the poll at once.
@@ -177,7 +177,7 @@ function fdDraw$(){const e=scrOvMake('fd');e.innerHTML=fdHtml();return e}
 function fdShow(){try{ttlHide()}catch(x){quiet('fd:fdShow',x)}fdDraw();scrOvShow('fd')}   /* draw what FD holds, no cloud (the look pictures) */
 /* no friends and nothing waiting: + ADD is the page to see */
 function fdEmpty(){if(FD.st==='ok'&&(FD.list||[]).length<2&&!FD.reqs.length&&!fdInvList().length)WL.tab='a'}
-async function fdOpen$(msg,tab){WL.tab=tab||'f';OL.msg=null;try{seaLoad()}catch(x){quiet('fd:fdOpen$',x)}FD.msg=msg||'';FD.edit=false;FD.rm='';FD.nick=false;FD.bk='';FD.look=null;try{ttlHide()}catch(x){quiet('fd:fdOpen$',x)}try{scrOvHide('rk')}catch(x){quiet('fd:fdOpen$',x)}
+async function fdOpen$(msg,tab){WL.tab=tab||'f';OL.msg=null;try{seaLoad()}catch(x){quiet('fd:fdOpen$',x)}FD.msg=msg||'';FD.nick=false;FD.bk='';FD.look=null;try{ttlHide()}catch(x){quiet('fd:fdOpen$',x)}try{scrOvHide('rk')}catch(x){quiet('fd:fdOpen$',x)}
  const e=fdDraw();scrOvShow('fd');const b=e.querySelector('.stgo:not([disabled]),.frt.on');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('fd:fdOpen$',x)}
  await fdRun(async()=>{await fdLoad();if(FD.pre&&FD.st==='ok'){const k=FD.pre;FD.pre='';WL.tab='a';FRP.set('a',k.replace(/\D/g,'').slice(0,6));await fdAddLook(k)}else if(!tab)fdEmpty()})}
 /* every cloud step goes through here: busy, the error line, a redraw */
@@ -196,9 +196,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  else if(a==='nkc'){FD.nick=true;FD.msg='';fdDraw()}else if(a==='nk0'){if(!fdNickBack()){FD.nick=false;fdDraw()}}
  else if(a==='add')fdRun(async()=>{await fdAddLook(FRP.typed());if(FD.look)await fdSend()});
  else if(a==='acc')fdRun(()=>fdAccept(u));else if(a==='dec')fdRun(()=>fdDecline(u));
- else if(a==='edit'){FD.edit=!FD.edit;FD.rm='';fdDraw()}
- else if(a==='rm'){FD.rm=u;fdDraw()}else if(a==='rm2')fdRun(()=>fdRemove(u));
- else if(a==='play')fdInvite(u);
+ else if(a==='play'){PRF.shut();fdInvite(u)}
  else if(a==='share')fdShare();
  else if(a==='join')fdJoin(b.dataset.room,b.dataset.id);
  else if(a==='later'){scrOvHide('fdi');fdPaint()}

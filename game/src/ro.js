@@ -53,9 +53,3 @@ function roField(){try{if(!G||G.dfo||G.mode!=='presnap'||!roOn()||!styShows('fir
  const r=readOrder(G.flip?flipPlay(p):p);if(!r)return;cx.save();cx.globalAlpha=Math.max(0,Math.min(1,a));
  const mk=(i,t,bg)=>{const c=G.recs[i];if(!c)return;const X=sx(c.x),Y=sy(c.y)-20;cx.fillStyle=bg;cx.beginPath();cx.arc(X,Y,7,0,6.283);cx.fill();txt(t,X,Y+3,7,'#fff','center')};
  for(const e of r.list)mk(e.i,String(e.n),e.i===r.hot?'#ff8a3d':'#1b2a44');if(r.ck!=null)mk(r.ck,'CK',r.ck===r.hot?'#ff8a3d':'#2e9e4f');cx.restore()}catch(e){quiet('ro:roField',e)}}
-/* the playbook designer: the same numbers at the route ends as the routes are drawn (pd.js drawDesigner) */
-function roDesigner(pl,DX){try{if(!roOn())return;const r=readOrder(pl);if(!r)return;
- const tip=i=>{const s=pl.p[i],q=routePath(s,s.x,s.y,pl.run);const e=q.pts.length?q.pts[q.pts.length-1]:{x:s.x,y:s.y};return[DX(e.x),sy(e.y)-5]};
- let R=DX(26);try{const pn=document.getElementById('pdp'),cr=cv.getBoundingClientRect();if(pn&&cr.width){const pl0=pn.getBoundingClientRect().left;if(pl0>cr.left)R=Math.min(R,(pl0-cr.left)*cv.width/cr.width)}}catch(e){quiet('ro:roDesigner',e)}   /* the side panel covers the canvas's right part */
- const mk=(i,t,bg)=>{let[X,Y]=tip(i);X=clamp(X+9,10,R-10)-9;Y=clamp(Y-9,FT+10,FB-10)+9;cx.fillStyle=bg;cx.beginPath();cx.arc(X+9,Y-9,7,0,6.283);cx.fill();txt(t,X+9,Y-6,7,'#fff','center')};
- for(const e of r.list)mk(e.i,String(e.n),e.i===r.hot?'#ff8a3d':'#1b2a44');if(r.ck!=null)mk(r.ck,'CK',r.ck===r.hot?'#ff8a3d':'#2e9e4f')}catch(e){quiet('ro:roDesigner',e)}}

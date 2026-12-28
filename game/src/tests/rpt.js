@@ -16,12 +16,12 @@ const NAMES={lg:'ZZYZX LEAGUE',team:'QWERTYU',pl:['XYLOPHONE','ZEPHYRINE','QUIXO
   ok(await p.evaluate(()=>document.getElementById('rp').classList.contains('on')),name+' REPORT A PROBLEM opens from the home screen');
   await p.screenshot({path:`rp_${name}.png`});
   // everything inside the app and the buttons reachable
-  const geo=await p.evaluate(()=>{const a=document.getElementById('app').getBoundingClientRect(),bad=[];document.querySelectorAll('#rp button,#rp textarea').forEach(e=>{const q=e.getBoundingClientRect();if(q.width===0||getComputedStyle(e).display==='none')return;if(q.left<a.left-1||q.right>a.right+1||q.top<a.top-1||q.bottom>a.bottom+1)bad.push((e.id||e.textContent)+[q.left,q.top,q.right,q.bottom].map(Math.round))});return bad});
+  const geo=await p.evaluate(()=>{const a=document.getElementById('app').getBoundingClientRect(),bad=[];document.querySelectorAll('#rp button,#rp #rpin').forEach(e=>{const q=e.getBoundingClientRect();if(q.width===0||getComputedStyle(e).display==='none')return;if(q.left<a.left-1||q.right>a.right+1||q.top<a.top-1||q.bottom>a.bottom+1)bad.push((e.id||e.textContent)+[q.left,q.top,q.right,q.bottom].map(Math.round))});return bad});
   ok(geo.length===0,name+' panel buttons and boxes inside the game box '+JSON.stringify(geo));
   await p.fill('#rpin','The kicker froze on the 3rd play');
   let r=await rep();ok(r.includes('WHAT HAPPENED: The kicker froze on the 3rd play'),name+' typed text appears in the report');
-  ok((await p.evaluate(()=>document.getElementById('rpn').textContent))===('The kicker froze on the 3rd play'.length+' / 300'),name+' character counter');
-  await p.fill('#rpin','z'.repeat(450));ok((await p.evaluate(()=>document.getElementById('rpin').value.length))===300,name+' input is capped at 300 characters');
+  ok((await p.evaluate(()=>document.getElementById('rpn').textContent))==='',name+' no counter for a few words (v6.10)');
+  await p.fill('#rpin','z'.repeat(450));ok((await p.evaluate(()=>document.getElementById('rpin').value.length))===300,name+' input is capped at 300 characters');ok((await p.evaluate(()=>document.getElementById('rpn').textContent))==='300 / 300',name+' the counter near the limit');
   await p.fill('#rpin','');
   const items=['WHAT HAPPENED:','VERSION: V'+PPV.cur(),'SPEED: 3 OF 10','TIME: ','HOST: ','INSTALLED APP: ','SERVICE WORKER: ','PLATFORM: ','BROWSER / OS: ','SCREEN: ','WINDOW: ','PIXEL RATIO: ','POINTER: ','ORIENTATION: ','ROTATION: ROT '+rot,'SAFE-AREA INSETS (T R B L): ','NETWORK: ONLINE','STORAGE: ','SCREEN NOW: SETTINGS','GAME MODE: ','LEAGUE: ','ERRORS: NONE'];
   r=await rep();const miss=items.filter(i=>!r.includes(i));ok(miss.length===0,name+' report has every item (missing: '+miss+')');
@@ -29,14 +29,14 @@ const NAMES={lg:'ZZYZX LEAGUE',team:'QWERTYU',pl:['XYLOPHONE','ZEPHYRINE','QUIXO
   ok(/STORAGE: \d+ SLOTS?, BYTES PER SLOT .*, PERSISTED (YES|NO|UNKNOWN), SAVE VERSION 2/.test(r),name+' storage line');
   ok(/BROWSER \/ OS: CHROME \d+ \/ /.test(r),name+' shortened user agent: '+(r.match(/BROWSER \/ OS: .*/)||[''])[0]);
   ok(new RegExp('WINDOW: '+vp.width+'x'+vp.height).test(r),name+' window size');
-  await p.click('#rp [data-rp=close]');
+  await p.click('#rp [data-rp=back]');
   ok(!(await p.evaluate(()=>document.getElementById('rp').classList.contains('on'))),name+' closes');
   ok(await snap()===s0,name+' game state and saves unchanged by open/close');
   // --- HOW TO PLAY button
   await p.evaluate(()=>{window.__pp.HS.set='dev';window.__pp.openSet()});
   ok(await p.evaluate(()=>!!document.querySelector('#gset [data-rp=open]')),name+' button in HOW TO PLAY');
   await p.click('#gset [data-rp=open]');await p.waitForTimeout(100);
-  ok(await p.evaluate(()=>document.getElementById('rp').classList.contains('on')),name+' opens from HOW TO PLAY');await p.click('#rp [data-rp=close]');
+  ok(await p.evaluate(()=>document.getElementById('rp').classList.contains('on')),name+' opens from HOW TO PLAY');await p.click('#rp [data-rp=back]');
   ok(perrs.length===0,name+' no page errors '+perrs.slice(0,2));await c.close()}
 
  // ---- league with unusual names: nothing personal in the report

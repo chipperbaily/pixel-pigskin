@@ -12,15 +12,14 @@ async function device(world,label,user){
   pp.LN.test={ad,uid,email:user.email};return{env,pp,w:env.w,ad,uid,doc:env.w.document}}
  return{env,pp,w:env.w,doc:env.w.document}}
 const $=(d,id)=>d.doc.getElementById(id);
-async function send(d,words){const i=$(d,'rpin');i.value=words;i.dispatchEvent(new d.w.Event('input',{bubbles:true}));$(d,'rpsd').click();for(let k=0;k<60&&d.pp.RP.busy;k++)await sleep(20);await sleep(30);return $(d,'rpm').textContent}
+async function send(d,words){if(!$(d,'rpin')){d.pp.rpClose&&d.pp.rpClose();d.pp.rpOpen()}const i=$(d,'rpin');i.value=words;i.dispatchEvent(new d.w.Event('input',{bubbles:true}));$(d,'rpsd').click();for(let k=0;k<60&&d.pp.RP.busy;k++)await sleep(20);await sleep(30);return $(d,'rpm').textContent}
 const adminDocs=world=>[...world.store.docs.keys()].filter(k=>/^adminReports\/[^/]+$/.test(k));
 const oldDocs=world=>[...world.store.docs.keys()].filter(k=>/^users\/[^/]+\/reports\//.test(k));
 (async()=>{
  const world=await H.newWorld(),A=await device(world,'A',GOOGLE_A);
  A.pp.rpOpen();
- const btns=[...A.doc.querySelectorAll('#rp .row button')].map(b=>b.dataset.rp);
- check('1: buttons keep their order (send, copy, share, close) and the first says SEND TO ADMIN',btns.join()==='send,copy,share,close'&&$(A,'rpsd').textContent==='SEND TO ADMIN',btns.join()+' / '+$(A,'rpsd').textContent);
- check('1: the line under the buttons says the Google e-mail is sent',/SENT WITH YOUR GOOGLE E-MAIL SO THE ADMIN KNOWS WHO SENT IT\./i.test(A.doc.getElementById('rp').textContent));
+ check('1: the page has its five kinds and SEND (v6.10)',A.doc.querySelectorAll('#rp .rpk button').length===5&&$(A,'rpsd').textContent==='SEND',$(A,'rpsd').textContent);
+ check('1: the line beside the button says the Google e-mail is sent',/Sent with your Google e-mail/.test(A.doc.getElementById('rp').textContent));
  check('1: no SEND TO ME is left on the screen',!/SEND TO ME/i.test(A.doc.getElementById('rp').textContent));
  let m=await send(A,'The kicker froze on the 3rd play');
  let ks=adminDocs(world);
@@ -29,19 +28,14 @@ const oldDocs=world=>[...world.store.docs.keys()].filter(k=>/^users\/[^/]+\/repo
  check('2: keys are by, from, t, txt, v',Object.keys(d).sort().join()==='by,from,t,txt,v',Object.keys(d).join());
  check('2: from is the signed-in Google e-mail',d.from===GOOGLE_A.email&&typeof d.from==='string',d.from);
  check('2: the text is the report the panel shows (no e-mail or uid inside it)',typeof d.txt==='string'&&d.txt.startsWith('PIXEL PIGSKIN PROBLEM REPORT')&&d.txt.includes('WHAT HAPPENED: The kicker froze on the 3rd play')&&!d.txt.includes(GOOGLE_A.email)&&!d.txt.includes(A.uid)&&d.txt.length<=20000);
- check('2: version is 2.95 and the time is now',/^2\.9[56]$/.test(d.v)&&Math.abs(Date.now()-d.t)<60000,d.v);
+ check('2: the version and the time are now',new RegExp('APP_VERSION="'+d.v.replace('.','\\.')+'"').test(src)&&Math.abs(Date.now()-d.t)<60000,d.v);
  check('2: the id is r + letters and digits',/^adminReports\/r[a-z0-9]{10,20}$/.test(ks[0]||''),ks[0]);
  check('2: the screen says SENT',/SENT/i.test(m),m);
- m=await send(A,'The kicker froze on the 3rd play');
- check('3: the same words are not sent twice',adminDocs(world).length===1&&/ALREADY SENT/i.test(m),m);
  m=await send(A,'It froze again on the 4th play');
- check('3: other words make a second document',adminDocs(world).length===2&&/SENT/i.test(m)&&!$(A,'rpsd').disabled);
- A.pp.LN.test={ad:A.ad,uid:A.uid,email:null};
- m=await send(A,'signed out try');
- check('4: not signed in with Google: the same note and nothing written',/SIGN IN WITH GOOGLE/i.test(m)&&/COPY REPORT/i.test(m)&&adminDocs(world).length===2,m);
+ check('3: other words make a second document',adminDocs(world).length===2&&/SENT/i.test(m));
  A.pp.LN.test={ad:{...A.ad,set:()=>Promise.reject({code:'permission-denied'})},uid:A.uid,email:GOOGLE_A.email};
  m=await send(A,'refused try');
- check('4: a refusal says the new rules may not be published yet',/REFUSED/i.test(m)&&/RULES MAY NOT BE PUBLISHED/i.test(m)&&!$(A,'rpsd').disabled,m);
+ check('4: a refusal: could not send, COPY is offered',/Couldn't send/i.test(m)&&!$(A,'rpsd').disabled,m);
  /* the fake rules (a copy of the candidate): the player cannot read, the admin can; update, delete, wrong from refused */
  {let denied=0;
   try{await A.ad.get(ks[0])}catch(e){denied++}

@@ -130,12 +130,6 @@ function bxModel(){
  const rc=by(9,1);if(rc.length)sec.push({h:'RECEIVING',head:['PLAYER','REC','YDS','TD'],rows:rc.sort((x,y)=>(se.P[y].v[10]|0)-(se.P[x].v[10]|0)).map(id=>[nm(id),V(id,9),V(id,10),V(id,11)])});
  const kk=ids.filter(id=>(se.P[id].v[13]|0)+(se.P[id].v[15]|0)>0);if(kk.length)sec.push({h:'KICKING',head:['PLAYER','FG','XP'],rows:kk.map(id=>[nm(id),V(id,12)+'/'+V(id,13),V(id,14)+'/'+V(id,15)])});
  return{title:'PLAYERS',sec,note:'Added up from the box scores of the games you played this season. The game does not count defenders.'}}
-/* the list under the GAMES tab: this season's played games, newest first, each a tap to its box score */
-function bxList(){
- const se=bxSeason(S.id,null),l=se.list.slice().sort((x,y)=>y[1]-x[1]);
- if(!l.length)return'<div class="sm">'+sc('BOX SCORES START WITH THE NEXT GAME YOU PLAY.')+'</div>';
- return'<div class="dv bxlist"><h4>'+sc('BOX SCORES THIS SEASON - TAP ONE')+'</h4>'+l.map(r=>{const me=r[2]===bxMe()||bxMe()<0,pm=me?r[4]:r[5],po=me?r[5]:r[4],on=bxTName(me?r[3]:r[2],r);
-  return'<button class="btn alt glb" data-gl="box" data-w="'+r[1]+'" data-a="'+r[2]+'"><span>'+hmEsc(bxWkName(r).replace('WEEK ','W')+' VS '+on)+'</span><b>'+(pm>po?'W':pm<po?'L':'T')+' '+pm+'-'+po+'</b></button>'}).join('')+'</div>'}
 /* v3.60: the box record has no overtime field (its shape is shared with the cloud); the game log of the same week has it */
 function bxOT(r){try{const w=r[1]>=100?-(r[1]-100+1):r[1]+1,g=glList().find(x=>x[0]===r[0]&&x[1]===w);return!!(g&&g[6])}catch(e){return false}}
-queueMicrotask(()=>{try{if(window.__pp)window.__pp.bx={bxBuild,bxAdd,bxRead,bxKey,bxKeys,bxFor,bxPull,bxFold,bxSeason,bxModel,bxList,bxCard,bxCsOf,bxCsPut,bxOk,BXS,bxPut,bxDrop}}catch(e){quiet('bx:start',e)}});
+queueMicrotask(()=>{try{if(window.__pp)window.__pp.bx={bxBuild,bxAdd,bxRead,bxKey,bxKeys,bxFor,bxPull,bxFold,bxSeason,bxModel,bxCard,bxCsOf,bxCsPut,bxOk,BXS,bxPut,bxDrop}}catch(e){quiet('bx:start',e)}});

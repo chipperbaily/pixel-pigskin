@@ -116,28 +116,7 @@ function glLogText(){
    +' | '+(r[23]>=0?glSlotName(r[23])+' ('+GL_SLOT[r[23]]+') '+r[24]+' CAR '+r[25]+' YDS '+r[26]+' TD':'NO RUSHER')
    +' | '+(r[27]>=0?glSlotName(r[27])+' ('+GL_SLOT[r[27]]+') '+r[28]+' REC '+r[29]+' YDS '+r[30]+' TD':'NO RECEIVER'))}
  return o.join('\n')}
-/* ---------- the screen (an overlay like REPORT A PROBLEM and HOW TO PLAY; it reads S and never writes G, the snapshot or a save) ---------- */
-function glTable(h,rows,cls){return'<div class="gltw"><table class="glt'+(cls||'')+'"><tr>'+h.map(x=>'<th>'+hmEsc(x)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+hmEsc(c)+'</td>').join('')+'</tr>').join('')+'</table></div>'}
-function glRender(){
- const e=$('gl');if(!e)return;
- const m=glModel(GL.tab),tabs=[['season','SEASON'],['players','PLAYERS'],['history','HISTORY'],['games','GAMES']];
- let h='<div class="glw"><div class="row glr"><button class="btn xs alt" data-gl="back">BACK</button><h1 class="mh glh">STATS</h1></div><div class="sm">'+sc(hmEsc(S.name))+'</div>'
-  +'<div class="row glr glt" role="tablist">'+tabs.map(t=>'<button class="btn xs'+(GL.tab===t[0]?'':' alt')+'" data-gl="tab" data-t="'+t[0]+'" role="tab" aria-selected="'+(GL.tab===t[0])+'">'+t[1]+'</button>').join('')+'</div>';
- if(m.empty)h+='<p class="glmsg kt-empty">'+hmEsc(GL_NOLOG)+'</p>';
- if(m.msg)h+='<p class="glmsg kt-empty">'+hmEsc(m.msg)+'</p>';   /* v3.57: empty messages in sentence case */
- else if(!m.empty){   /* v4.65 (#148): an empty league shows only the empty state (it showed "Season null") */
-  if(GL.tab==='season'){const ss=glSeasons(),i=ss.indexOf(GL.sea);
-   h+='<div class="row glr"><button class="btn xs alt" data-gl="prev" aria-label="EARLIER SEASON"'+(i<=0?' disabled':'')+'>&lt;</button><span class="sm glsea">'+sc('SEASON '+GL.sea)+'</span><button class="btn xs alt" data-gl="next" aria-label="LATER SEASON"'+(i>=ss.length-1?' disabled':'')+'>&gt;</button></div>'}
-  if(m.sec)h+='<div class="glg">'+m.sec.map(s=>'<div class="dv"><h4>'+s.h+'</h4>'+glTable(s.head,s.rows,s.h==='LEADERS'?' gll':'')+'</div>').join('')+'</div>';
-  if(m.table)h+='<div class="dv glwide">'+glTable(m.table.head,m.table.rows,' glwt')+'</div>';
-  if(m.note)h+='<div class="sm">'+sc(m.note)+'</div>'}
- if(GL.tab==='history')h+=awHistHtml();   /* v3.47: season awards and milestones */
- if(GL.tab==='games')h+=bxList();   /* v2.86: this season's played games, each a tap to its box score */
- h+='<div class="row glr">'+(devOn()?'<button class="btn xs" data-gl="copy">COPY STATS</button>':'')   /* v3.61: an owner tool */
-  +(GL.tab==='games'&&devOn()?'<button class="btn xs alt" data-gl="copylog">COPY LOG</button><button class="btn xs alt" data-gl="clear">CLEAR GAME LOG</button>':'')+'</div>';
- if(GL.confirm)h+='<div class="dv glcf" role="alert"><div>This deletes the game log for this league. The league itself is not changed.</div><div class="row glr"><button class="btn xs" data-gl="yes">YES</button><button class="btn xs alt" data-gl="no">NO</button></div></div>';
- h+='<div class="sm" id="glm" aria-live="polite">'+sc(hmEsc(GL.msg))+'</div><textarea id="glbox" readonly rows="8" style="display:none" aria-label="STATS TEXT"></textarea></div>';
- const keep=e.scrollTop;e.innerHTML=h;e.scrollTop=keep}
+/* ---------- the pages: tms.js (v6.08). Copying (an owner tool) ---------- */
 function glSay(t){GL.msg=t;const m=$('glm');if(m)m.textContent=sc(t);clearTimeout(GL.mt);if(t)GL.mt=setTimeout(()=>{GL.msg='';const m=$('glm');if(m)m.textContent=''},2500)}
 async function glCopy(text,btn){
  try{
@@ -147,25 +126,4 @@ async function glCopy(text,btn){
   let done=false;try{done=document.execCommand&&document.execCommand('copy')}catch(e){quiet('gl:glCopy',e)}
   if(done){o.style.display='none';ok()}else glSay('Copy was blocked. The text is selected below: press and hold, then copy.')
  }catch(e){quiet('gl:glCopy',e)}}
-function glPanel(){let e=$('gl');
- if(!e){e=scrOvMake('gl');   /* v4.89 (#205) */
-  for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'){x.preventDefault();glEsc()}else if(ev==='keydown'&&x.key==='Tab')glTab(x)}); /* keys typed here never reach the game; Tab stays inside the panel */
-  e.addEventListener('click',x=>{const b=x.target.closest&&x.target.closest('[data-gl]');if(!b||b.disabled)return;const a=b.dataset.gl,ss=glSeasons();
-   if(a==='back')glClose();
-   else if(a==='tab'){GL.tab=b.dataset.t;GL.confirm=false;glRender();const n=e.querySelector('[data-gl=tab][data-t='+GL.tab+']');if(n)n.focus({preventScroll:true})}
-   else if(a==='prev'||a==='next'){const i=ss.indexOf(GL.sea)+(a==='next'?1:-1);if(i>=0&&i<ss.length){GL.sea=ss[i];glRender();const n=e.querySelector('[data-gl='+a+']');if(n&&!n.disabled)n.focus({preventScroll:true})}}
-   else if(a==='box'){const w=+b.dataset.w,t=+b.dataset.a,r=bxRead(S.id,bxSea()).find(x=>x[1]===w&&x[2]===t);if(r)GST.open(GST.rec(r))}   /* v6.04: gst.js */
-   else if(a==='copy')glCopy(glText(GL.tab),b);
-   else if(a==='copylog')glCopy(glLogText(),b);
-   else if(a==='clear'){GL.confirm=true;glRender();const n=e.querySelector('[data-gl=no]');if(n)n.focus({preventScroll:true})}
-   else if(a==='no'){GL.confirm=false;glRender();const n=e.querySelector('[data-gl=clear]');if(n)n.focus({preventScroll:true})}
-   else if(a==='yes'){GL.confirm=false;S.gl=[];GL.sea=null;save();try{saveNow()}catch(x2){quiet('gl:on click',x2)}glRender();glSay('GAME LOG CLEARED')}})}
- return e}
-function glTab(x){const e=$('gl');if(!e)return;const f=[...e.querySelectorAll('button:not([disabled]),textarea')].filter(b=>b.offsetParent);if(!f.length)return;const a=document.activeElement,i=f.indexOf(a);
- if(x.shiftKey&&i<=0){x.preventDefault();f[f.length-1].focus()}else if(!x.shiftKey&&(i<0||i===f.length-1)){x.preventDefault();f[0].focus()}}
-function glOpen(){if(GL.on||!S||HP.on||XP.on)return;try{usgScr('stats')}catch(e){quiet('gl:glOpen',e)}
- try{const e=glPanel();GL.on=true;GL.confirm=false;GL.msg='';GL.sea=null;glRender();scrOvShow('gl');const n=e.querySelector('[data-gl=tab].btn:not(.alt)')||e.querySelector('[data-gl]');if(n)n.focus({preventScroll:true})}catch(x){GL.on=false}}
-function glClose(){if(!GL.on)return;GL.on=false;GL.confirm=false;try{scrOvHide('gl');
- const b=document.querySelector('#sub [data-shs=stats]');if(b)b.focus({preventScroll:true})}catch(x){quiet('gl:glClose',x)}}
-function glEsc(){if(GL.confirm){GL.confirm=false;glRender();return}glClose()}
-function glSetTab(t){GL.tab=t}   /* v3.57 test hook */
+const glOpen=()=>TMS.stats();

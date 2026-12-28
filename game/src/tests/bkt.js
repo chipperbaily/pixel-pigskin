@@ -65,7 +65,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  const nEx=await p.locator('[data-bk=export]').count();ok(nEx===0&&(await p.locator('[data-play]').count())===(await E(()=>window.__pp.rdIdx().length)),'v2.53: MY LEAGUES has a card per league and no EXPORT button ('+nEx+')');
  await p.click('[data-hm=bks]');ok(await p.locator('#cg [data-bk=import]').count()===1&&await p.locator('#cg [data-bk=allfile]').count()===1,'OPEN A BACKUP FILE and SAVE ALL TO A FILE present (v3.61: in SAVES AND CODES)');await p.click('#cg [data-cg=close]');
  await E(()=>localStorage.setItem('pp_dev','1'));   /* v3.61: the code export and the paste box are owner tools now */
- await E(()=>{const pp=window.__pp;pp.hmPlay(pp.rdIdx()[0].id);pp.HS.set='lg';pp.HS.home=false;pp.openSet()});await p.locator('#gset [data-bk=hubexp]').click();await p.waitForSelector('#bkst:has-text("CODE READY")');await p.screenshot({path:'bk_export.png'});
+ await E(()=>{const pp=window.__pp;pp.hmPlay(pp.rdIdx()[0].id);pp.HS.set='lg';pp.HS.home=false;pp.openSet();document.querySelector('#gset [data-stp="s:lg"]').click()});await p.waitForTimeout(80);await p.locator('#gset [data-bk=hubexp]').click();await p.waitForSelector('#bkst:has-text("CODE READY")');await p.screenshot({path:'bk_export.png'});
  ok(await p.locator('[data-bk=share]').count()===(await E(()=>navigator.share?1:0)),'SHARE shown only when navigator.share exists');
  await p.click('[data-bk=copy]');await p.waitForTimeout(200);
  const clip=await E(()=>navigator.clipboard.readText());ok(/^PPSAVE1:g:/.test(clip),'COPY CODE puts the code on the clipboard');ok(await p.locator('#bk [data-bk=copy]').textContent()==='COPIED','COPIED confirmation shown');

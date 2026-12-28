@@ -19,7 +19,7 @@ function rkLine(){try{if(rkCanResume()){const o=saved(RK_ID);if(o)return'Resume,
 function lgLine(){try{const ix=rdVis(),i=id(),e=ix.find(x=>x.id===i)||hsLastIdx(ix);if(!e)return'Play a season';const o=gsHas(e.id)&&saved(e.id);if(o&&!o.exh)return'Resume, '+gsQ(o.g);const f=hsInfo(e);return hmEsc(sc(f.wk)+(f.of&&/^WEEK/.test(f.wk)?' of '+f.of:''))}catch(e){quiet('hom:league',e);return'Play a season'}}
 const DOT='<i class="homd" aria-hidden="true"></i>';
 function frLine(){try{if(!acEmail())return'Play a friend';const i=fdInvList().length,q=FD.dot||fdCache().rq|0,n=i+q;return n?DOT+(i&&q?n+' waiting':i?i+' invite'+(i>1?'s':''):q+' request'+(q>1?'s':'')):'Play a friend'}catch(e){return'Play a friend'}}
-const dlLine=()=>{try{return dlToday().played?'Done today':DOT+'New today'}catch(e){return'New today'}};
+const dlLine=()=>{try{const a=!dlToday().played,k=KOP.dot();return a||k?DOT+(a?'New today':'KNOCKOUT'):'Done today'}catch(e){return'New today'}};
 /* one league (and none waiting in the account): its next game; else MY LEAGUES */
 function leagues(){const ix=rdVis();if(ix.length===1&&!acRows(ix).rows){UI.hm=false;hmPlay(ix[0].id)}else hmOpen('lg')}
 /* ----- the news line, the most important one ----- */

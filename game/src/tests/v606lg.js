@@ -12,7 +12,7 @@ const LOOK=([tab,land])=>{const o=[],e=document.querySelector('#stand'),W=innerW
   await E(async f=>{const pp=__pp,h=pp.HOME;h.pl='STD';h.lk=f;h.fmt=f==='8'?'NFL':f;h.nm='PX'+f;pp.openMenu();pp.hmTab('new');pp.hmStart();await new Promise(r=>setTimeout(r,700))},f);
   const look=async(n,tab)=>{await sleep(180);if(SH)await p.screenshot({path:`${SH}/${w}-${f}-${n}.png`});const o=await E(LOOK,[tab,w>h]);ok(!o.length,T+n+' '+o.slice(0,5).join(', '))};
   const go=async(k,n)=>{await tap(`#sub [data-shs=${k}]`);await look(n+'-'+k,k)};
-  await E(()=>__pp.renderHub());const nav=await E(()=>[...document.querySelectorAll('#nav button')].map(b=>b.dataset.shn).join());ok(nav==='hub,league,team,design'||nav==='game,league,team,design',T+'the menu '+nav);
+  await E(()=>__pp.renderHub());const nav=await E(()=>[...document.querySelectorAll('#nav button')].map(b=>b.dataset.shn).join());ok(nav==='hub,league,team,design'||nav==='game,league,team,design,setup',T+'the menu '+nav);
   await tap('#nav [data-shn=league]');for(const k of['st','t25','sc','po'])await go(k,'start');
   await E(()=>{for(let i=0;i<4;i++)__pp.lgSimMine()});await E(()=>{const t=document.querySelectorAll('.mq,#mq');t.forEach(x=>x.remove())});await E(()=>__pp.renderHub());await tap('#nav [data-shn=league]');for(const k of['st','t25','sc','po'])await go(k,'week5');
   /* standings */

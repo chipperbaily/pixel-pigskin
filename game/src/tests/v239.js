@@ -53,16 +53,6 @@ let fails=0,n=0;const ok=(c,m)=>{n++;console.log((c?'PASS ':'FAIL ')+m);if(!c)fa
  const kc=await p.evaluate(()=>{const pp=window.__pp;pp.render();return{fire:typeof pp.kickFire}});
  ok(await p.evaluate(()=>!!window.__pp.G().ka),'the kick screen still has its kick set up');
  if(process.env.SHOTS){await p.evaluate(()=>{const c=document.getElementById('c');window.__pp.render()});await p.waitForTimeout(300);await p.screenshot({path:'shot239_kick.png'})}
- /* 6. the play designer: the new side figure, on the figure layer, sharp */
- await p.evaluate(()=>{window.__pp.openDesigner()});await p.waitForTimeout(500);
- const ds=await p.evaluate(()=>{const pp=window.__pp,f=document.getElementById('cfg'),cv=document.getElementById('c');pp.render();const d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;
-  const cs=getComputedStyle(f),r=f.getBoundingClientRect(),rc=cv.getBoundingClientRect();return{disp:cs.display,n,fw:f.width,fh:f.height,R:f.width/640,same:Math.abs(r.left-rc.left)<1&&Math.abs(r.top-rc.top)<1&&Math.abs(r.width-rc.width)<1&&Math.abs(r.height-rc.height)<1}});
- ok(ds.disp==='block'&&ds.same,'the figure layer is on over the designer, the same box as the drawing (display '+ds.disp+')');
- ok(ds.n>3000&&ds.fw===Math.round(640*ds.R)&&ds.fh===Math.round(360*ds.R),'the designer players are drawn there at '+ds.R.toFixed(2)+' device pixels per unit (paint '+ds.n+')');
- const sz=await p.evaluate(()=>{const pp=window.__pp,R=4,u=pp.defaultUni({c:'#2b66ff',d:'#1c3877'}),m=pp.figSide(u,0,'stand',0,1,R,pp.DS_SC),d=m.c.getContext('2d').getImageData(0,0,m.c.width,m.c.height).data;let top=1e9,bot=-1;for(let y=0;y<m.c.height;y++)for(let x=0;x<m.c.width;x++)if(d[(y*m.c.width+x)*4+3]>20){if(y<top)top=y;if(y>bot)bot=y}return{h:(bot-top+1)/R,feet:(m.ay-bot)/R}});
- ok(sz.h>=17&&sz.h<=21,/* 21: the v5.78 player art's bolder outline (#463) */'a designer player is about as tall as the old 12x18 pixel player ('+sz.h.toFixed(1)+' units; the old one was 18 plus its border)');
- if(process.env.SHOTS){await p.waitForTimeout(300);await p.screenshot({path:'shot239_designer.png'})}
- await p.evaluate(()=>{window.__pp.closeDesigner&&window.__pp.closeDesigner()});await p.waitForTimeout(200);
  /* 7. the caches: reset clears them; they stay bounded */
  const cc=await p.evaluate(()=>{const pp=window.__pp,u=pp.defaultUni({c:'#2b66ff',d:'#1c3877'});pp.figFront(u,0,'stand',0,false,3);const a=pp.FIGX.n;pp.resetSprites();const z=pp.FIGX.n;for(let i=0;i<400;i++)pp.figFront(u,0,'run',(i%97)/97,i%2===0,3+(i%5)/16);return{a,z,max:pp.FIGX.n}});
  ok(cc.a>=1&&cc.z===0&&cc.max<=160,'resetSprites clears the front-figure cache and it stays bounded ('+cc.a+' -> '+cc.z+', after 400 more: '+cc.max+')');

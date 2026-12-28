@@ -28,7 +28,6 @@ function ssPoFinish(L){try{const R=L.poRes;if(!R||!R.length)return null;const me
   if(last.cons){const[a,b]=sc(last),pre=mine.filter(x=>!x.cons).pop(),ps=pre?sc(pre):null;
    return{txt:'lost in the '+(pre?rn(pre.r):'semifinal')+(ps?' '+ps[0]+'-'+ps[1]:'')+'; '+(a>b?'won':a<b?'lost':'tied')+' the 3rd-place game',score:a+'-'+b,cons:1}}
   const[a,b]=sc(last);return{txt:(a>b?'won':a<b?'lost in':'tied')+' the '+rn(last.r),score:a+'-'+b}}catch(e){return null}}
-lgPoLine=function(L,cf){const f=ssPoFinish(L);if(!f)return'';return`<p class="sm">${hmEsc('Playoffs: '+f.txt+(f.cons?' '+f.score:' '+f.score))}</p>`};
 
 /* ---------- 3. season stakes ---------- */
 /* an 8-team Standard league (no shape): every way the last one or two weeks can go (my games and the others', +7 / -7), ranked with the league's own rank() */
@@ -64,30 +63,15 @@ function ssFreshWeek1(prevOpp){try{if(prevOpp==null||prevOpp<0||S.lnk)return;con
   const opp=w=>{for(const[a,b]of sch[w]){if(a===me)return b;if(b===me)return a}return -1};if(opp(0)!==prevOpp)return;
   const half=S.std&&!S.std.shape?Math.floor(sch.length/2):sch.length;for(let k=1;k<half;k++)if(opp(k)!==prevOpp&&opp(k)>=0){const t=sch[0];sch[0]=sch[k];sch[k]=t;return}}catch(e){quiet('ssn:ssFreshWeek1',e)}}
 function ssWeek1Opp(){try{const sch=S.std?S.std.sch:S.lg&&S.lg.sched,me=S.std?S.stm:S.lg&&S.lg.me;if(!Array.isArray(sch)||!sch[0])return -1;for(const[a,b]of sch[0]){if(a===me)return b;if(b===me)return a}}catch(e){quiet('ssn:ssWeek1Opp',e)}return -1}
-/* v4.76 (#170): the season-end title shrinks until it fits beside HOME (never breaks inside a word) */
-function ssFitTitle(){try{const h=document.querySelector('#season>h1');if(!h)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize)||28,g=0;
-  const tw=()=>{const rg=document.createRange();rg.selectNodeContents(h);return rg.getBoundingClientRect().width};const room=()=>h.getBoundingClientRect().width;   /* v4.80 (#183): compare drawn width with drawn width; on iPad the menus are zoomed 1.15x, so the range (zoomed) against clientWidth (not) always looked too wide and the title shrank to 10 px */
-  while((tw()>room()+1||h.scrollWidth>h.clientWidth+1)&&f>10&&g++<40){f-=1;h.style.setProperty('font-size',f+'px','important')}}catch(e){quiet('ssn:ssFitTitle',e)}}
-{const e0=showSeasonEnd;showSeasonEnd=function(){const r=e0.apply(this,arguments);try{ssFitTitle();requestAnimationFrame(ssFitTitle)}catch(e){quiet('ssn:showSeasonEnd',e)}return r}}
-{const n0=newSeason;newSeason=function(){let card=null,w1=-1;
-  try{if(S&&S.lg&&!S.lnk){const L=LG(),me=S.std?S.stm:L.me,r=L.rec[me]||{},f=ssPoFinish(L);
-    card={from:S.season|0,rec:(r.w|0)+'-'+(r.l|0)+(r.t?'-'+r.t:''),fin:S.over==='champ'?'won the title':S.over==='missed'?'missed the playoffs':f?f.txt:'out in the playoffs'};w1=ssWeek1Opp()}}catch(e){quiet('ssn:newSeason',e)}
-  const r=n0.apply(this,arguments);
-  try{if(card&&S&&S.season===card.from+1){ssFreshWeek1(w1);card.s=S.season;S.ssc=card;save();if(document.getElementById('hub')&&document.getElementById('hub').classList.contains('on'))renderHub()}}catch(e){quiet('ssn:newSeason',e)}
+{const n0=newSeason;newSeason=function(){const from=S?S.season|0:0;let w1=-1;try{if(S&&S.lg&&!S.lnk)w1=ssWeek1Opp()}catch(e){quiet('ssn:newSeason',e)}
+  const r=n0.apply(this,arguments);try{if(w1>=0&&S&&S.season===from+1){ssFreshWeek1(w1);if(S.ssc)delete S.ssc;save();if(document.getElementById('hub')&&document.getElementById('hub').classList.contains('on'))renderHub()}}catch(e){quiet('ssn:newSeason',e)}
   return r}}
-function ssCard(){try{const c=S&&S.ssc;if(!c||c.s!==S.season||(S.week|0)>0||S.phase!=='reg'||c.done)return'';const o=hbNext(),lv=lvNext();
-  return`<div class="card ssc" role="region" aria-label="Season ${c.s}"><div class="ssct">SEASON ${c.s}</div>
-  <p>${hmEsc('Last season: '+c.rec+' · '+c.fin+'.')}</p><p>${hmEsc('First game: '+(o&&o.name?o.name:'')+' · '+siteTxt(o&&o.home).toLowerCase()+'.')}</p>
-  <p>${hmEsc((styShows('levelLine')?'Level: '+lv+' · ':'')+(S.credits|0)+' credits to spend'+(upAuto()?' (spent for you)':'')+'.')}</p>
-  <button type="button" class="btn xs alt" data-ssc="ok">GOT IT</button></div>`}catch(e){return''}}
 /* the level the next game plays, said once when it changes ("Level: PRO now. The first game played one level easier.") */
 function ssLevel(){try{if(!S||!S.lg||!S.id)return'';const K='pixelPigskin.lvseen';let m={};try{m=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){/*fine: storage*/}const v=lvNext(),w0=m[S.id],was=w0&&!/·/.test(w0)&&v.replace(/ · \d+/,'')===w0?v:w0;if(v!==w0){m[S.id]=v;try{localStorage.setItem(K,JSON.stringify(m))}catch(e){/*fine: storage*/}}   /* v4.76: kept on the device, not in the save (a draw of the hub never changes the league) */
   if(!was||was===v)return'';const plain=v.replace(/ \(first game\)$/,'');return'Level: '+plain+' now.'+(/\(first game\)/.test(was)&&!/\(first game\)/.test(v)?' The first game played easier.':'')}catch(e){return''}}
-{const h0=hbHub;hbHub=function(){let h=h0.apply(this,arguments);try{const st=ssStake(),lv=ssLevel(),cd=ssCard();
+{const h0=hbHub;hbHub=function(){let h=h0.apply(this,arguments);try{const st=ssStake(),lv=ssLevel();
   const ln=[st,lv].filter(Boolean).map(t=>`<div class="hbstk">${hmEsc(t)}</div>`).join('');
-  if(ln){const i=h.indexOf('class="pst"');const j=i<0?-1:h.indexOf('</div>',i);if(j>0)h=h.slice(0,j+6)+ln+h.slice(j+6)}
-  if(cd){const k=h.indexOf('<div class="hbcols">');if(k>0)h=h.slice(0,k)+cd+h.slice(k)}}catch(e){quiet('ssn:hbHub',e)}return h}}
-document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-ssc]');if(!b)return;try{if(S&&S.ssc){S.ssc.done=1;save()}const c=b.closest('.ssc');if(c)c.remove()}catch(x){quiet('ssn:on click',x)}});
+  if(ln){const i=h.indexOf('class="pst"');const j=i<0?-1:h.indexOf('</div>',i);if(j>0)h=h.slice(0,j+6)+ln+h.slice(j+6)}}catch(e){quiet('ssn:hbHub',e)}return h}}
 /* the result screens: one "where you stand" line under the score */
 onEndShow('stand',{after({d}){try{if(d&&!d.exh&&!(G&&G.exh)){const t=ssStand(),p=document.getElementById('post');
   if(t&&p&&!p.querySelector('.ssst')){const at=p.querySelector('h1'),e=document.createElement('p');e.className='ssst';e.textContent=t;if(at&&at.nextElementSibling)at.nextElementSibling.after(e);else p.appendChild(e)}}}catch(x){quiet('ssn:endGameShow',x)}}});
@@ -114,7 +98,7 @@ function tdClear(){try{if(TD.el)TD.el.remove()}catch(e){quiet('ssn:tdClear',e)}T
   TD.s=null;return r}}
 (function tdLoop(){try{if(TD.el&&(!G||G.bn!==TD.bn||G.mode!=='banner'))tdClear()}catch(e){quiet('ssn:tdLoop',e)}requestAnimationFrame(tdLoop)})();
 {const h0=tnHalfLine;tnHalfLine=function(){try{if(!styShows('halfTips'))return null}catch(e){quiet('ssn:tnHalfLine',e)}return h0.apply(this,arguments)}}   /* v4.76 (#170): CASUAL halftime has no reading-you tip */
-queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{showKickoffChoice:()=>showKickoffChoice(),showPatChoice:()=>showPatChoice(),gpItems:()=>gpItems(),showBanner:(...a)=>showBanner(...a),windTxt:()=>windTxt(),styMix,tdClear,lgPoLine:(L,c)=>lgPoLine(L,c),ssWeek1Opp,renderHub:()=>renderHub(),showSeasonEnd:()=>showSeasonEnd(),ssClinch,ssStake,ssStand,ssPoFinish,ssCard,ssLevel,tdLines,tdWant,TD,windWords,windMph,kkAutoNow,ssFreshWeek1})}catch(e){quiet('ssn:start',e)}});
+queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{showKickoffChoice:()=>showKickoffChoice(),showPatChoice:()=>showPatChoice(),gpItems:()=>gpItems(),showBanner:(...a)=>showBanner(...a),windTxt:()=>windTxt(),styMix,tdClear,ssWeek1Opp,renderHub:()=>renderHub(),showSeasonEnd:()=>showSeasonEnd(),ssClinch,ssStake,ssStand,ssPoFinish,ssLevel,tdLines,tdWant,TD,windWords,windMph,kkAutoNow,ssFreshWeek1})}catch(e){quiet('ssn:start',e)}});
 /* v4.82 (#187 item 1): CASUAL halftime has no tip (the cn.js "TRY:" line still showed; #170 item 7) */
 {const t0=cnTryLine;cnTryLine=function(){try{if(!styShows('halfTips'))return null}catch(e){quiet('ssn:cnTryLine',e)}return t0.apply(this,arguments)}}
 {const h0=showHalfShow;showHalfShow=function(d){try{if(!styShows('halfTips')&&d){d=Object.assign({},d,{tryl:null});if(d.tnl)d.tnl=String(d.tnl).replace(/\s*TRY:[^.]*\./g,'').trim()||null}}catch(e){quiet('ssn:showHalfShow',e)}return h0.call(this,d)};try{engOn("HALF",showHalfShow)}catch(e){quiet('ssn:start',e)}}   /* engOn keeps the function it was given, so the wrapper registers itself; the 2nd-half plan's TRY: too (htPlan) */

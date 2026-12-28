@@ -1,4 +1,4 @@
-/* PIXEL PIGSKIN ENGINE 6.06 (engine.js, written by build.sh / engb.js; refactor stage 5). The game engine with no page.
+/* PIXEL PIGSKIN ENGINE 6.18 (engine.js, written by build.sh / engb.js; refactor stage 5). The game engine with no page.
    Files: p1.js text.js st.js sl.js tn.js cn.js pbk.js bh-head.js brain.js bh-tail.js lg-drive.js hp.js dc.js gs.js op.js p2.js p3.js sprites.js ps.js pd.js pc.js ro.js ors.js df.js rob.js tl.js ds.js dm.js mo.js kn.js qs.js dfo.js eng.js pe.js penew.js rpf.js. PPENGINE: newGame, step, INP, G, S, on, bot, selfTest. */
 (function(root){'use strict';
 /* ----- headless stubs: the page the play code reaches for, as harmless no-ops (every element is a no-op object that absorbs any call) ----- */
@@ -31,7 +31,7 @@ const quiet=()=>{};   /* v5.90 (#528): the counted catches (crumb.js): nothing t
 const DCN={ask:()=>false,paint:()=>{},first:()=>null,picked:()=>{}};   /* v5.92 (#578): the CALL YOUR DEFENSE screen (dcn.js) */
 /* ===== p1.js ===== */
 const IS_BETA=(typeof window!=='undefined'&&window.IS_BETA===true),LSB=(typeof window!=='undefined'&&window.LSB)||{pfx:'pixelPigskin.',stableKeys:()=>[],betaKeys:()=>[],copy:()=>0};   /* v3.75: set by the first script in head.html; a page without it (test harnesses) is stable */
-const APP_VERSION="6.06"; /* v6.05: #614 clean-10, SCRIMMAGE (qpt.js) */ /* v6.04: #614 clean-9, HALFTIME and GAME STATS (gst.js), JOIN A FRIEND'S LEAGUE (jnl.js) */ /* v6.03: #614 and #621, the RANKED pages (rkl.js, rkall.js, rks.js), one box for a question (qbox.js) */ /* v6.02: #608 clean-7, FRIENDS (fdl.js) and the friend game's room (rmp.js) */ /* v6.01: #608 clean-7, MY TEAM outside leagues, the end of the tutorial (tue.js), DAILY */ /* v6.00: #613, HOME (hom.js), SCRIMMAGE (was QUICK PLAY), HOW TO PLAY (htp.js), the share card (shg.js) */ /* v5.99: #608 group 4, SETTINGS (stp.js) and the game's MENU (gmn.js) */ /* v5.96: #608 group 2, the league pages (nxt.js, lgx.js); #603 PIXEL says why too. */ /* v5.95: #608 cleaner screens, group 1 (hom.js, pst.js, upg.js); #612 STADIUM is called GRIDIRON on screen (code names stay); #611 the defense moves before the snap (penew.js, pack 59). */ /* v5.94: #593 MY TEAM for league teams (mte.js TEAMS, wd.k). */ /* v5.93: #593 MY TEAM and the new helmet (mte.js, teamart.js), #607 beta names its own play pack, #604 CONTROLS explains each way to throw and picks it, PULL as in PIXEL and BULLET OR LOB (pack 56+, thr.js), #603 EXPLAIN (xpl.js), #588 DEFENSE GAMBLES (pack 55+); v5.92: #575 the controller and the keyboard in every menu (pad.js); v5.91: #439 stage C1 the TRAINING ROOM on STADIUM; v5.90: #569 the new walk's batch (teams that look alike, REPLAY near the goal line, no late BULLET, short names); v5.89: #561 STADIUM's numbers match the play card, #557 hidden-check; v5.88: #539 one look: start-up screen, welcome page with a clip, the end card of TALL videos; #535 2 sound in shared videos (vsnd.js); #535 4 the touchdown sound; #544 credits.html; #555 the v5.87 walk's batch; v5.87: #535 1 STADIUM plays have the game's sounds (n3s.js); v5.86: #515 two cards for friends (fr.js), #543 ALL RANKS (rkall.js), #544 PRO where the screen said NFL; v5.85: #540 ONE DRIVE, the coverage quiz, COACH ONLY and the halfback pass, #551 the throw buttons in one row, #532 STADIUM gaps; v5.84: #514 STREAMLINE part 2: HOME, SETTINGS by topic, three presets, menu music off until asked for; v5.83: #521 STADIUM has its own defaults (PIXEL VIEW, ARCADE), #513 streamline part 1; v5.82: #476 ARCADE extras the game owns (n3f.js): simple play call, short quarters, challenges, auto replay, big celebrations; v5.81: #499 the v5.79 walk's batch, #498 tips in a readable line in both engines, #497 TRY CAMERAS (n3t.js); v5.80: #439 STADIUM in leagues (n3l.js, Gameplay's penew.js #485); #487 pack settings with a dot and up to 10 choices; v5.79: #479 replays move smoothly; v5.78: #460 STADIUM kicks, punts and punt returns on the 3D field (n3k.js, Gameplay's penew.js, pack 29); #461 AUTO by default; #462 BETWEEN PLAYS: QUICK, STADIUM as fast as PIXEL; #463 new player art (sprites.js look 2, the Sprites chat's); #442 HIGHLIGHTS, the recorder and play data for STADIUM games, on the pack's films; #448 the long texts in text.js and the TEXT PACK. v5.77: #456 the WORLD leaderboard (wl.js), opt-in: THIS SEASON and ALL TIME. v5.76: #454 HOME shows the nickname, not the email; CHANGE NICKNAME in SETTINGS > ACCOUNT. v5.75: #446 #447 #449 content packs: cosmetics, daily challenges and league presets can change from packs/ (packs.js); new NFL-size leagues have the ARCADE CONF. v5.74: #445 (Gameplay) STADIUM: the computer answers SPREAD MILLS and MAX LEVELS too (tn.js). v5.73: #438 the engines are called STADIUM (was NEW) and PIXEL (was CLASSIC); #439 one ENGINE setting instead of the SCRIMMAGE button; #443 (Gameplay) a hot route lasts to the snap; #440 menu pages reach the bottom of a sideways phone. v5.72: #430 seasons live in the seasons/ folder (sea.js reads it); S01 starts Dec 25 2026. v5.71: #350 a smaller first download: the season emblems and the older notes are their own files in the release copy (parts.js, rel.js). v5.70: #413 one result box (p4-bnr.js bnBox) and one REPLAY LAST PLAY for CLASSIC and NEW. v5.69: #430 ranked seasons (sea.js, sea-art.js): emblems, the title card, the reset; off until SEA_START has a date. v5.68: #412 NEW with a controller as in the lab; #413 one helmet drawing, one text for NEW's controls; #434 the ranked wardrobe on the account; #433. v5.67: #411 RANKED STATS (career, per game, last 10). v5.66: #409 the page before a RANKED game; my ranked team and the rival in LOOK's own editor; #405 walk steps and pictures. v5.65: #418 + #402 + #396 the men walk to the next line-up (PPNEW.between on); #428 the CPU answers repeated plays in NEW. v5.64: #420 step 3 NEW LOOK: 3D / SPRITES. v5.63: #423 NEW CAMERA CLASSIC follows CLASSIC's direction. v5.62: #420 NEW CAMERA: CLASSIC. v5.61: #410 one timeout a stoppage; #396 the NEW between-plays wiring is in n3.js but waits for Gameplay's penNextSetup (#418). v5.60: #396 NEW result box stays up until a tap, the tap goes to the next play. v5.59: #393 step 1 the player art moves to sprites.js (PPSPR), one home for CLASSIC and the coming SPRITES look. v5.58: #389 CLASSIC DOWN BOX in the top bar (owner B). v5.57: #394 POCKET reaches the pack (Gameplay's penew line), pack 14. v5.56: #384 NEW touch is the pack's (PPNEW.touch, pack 13), no line-up timer, v.flip; #381 POCKET row. v5.55: #386 NEW on a notched phone: SNAP beside RUN, one slim top row, the field inside the safe area. v5.54: #378 NEW result box in CASUAL, routes after the snap; #379 FLIP FIELD. v5.53: #374 SEND LAST PLAY (NEW, MENU); #338 pass recaps in engine.js. v5.52: #370 NEW: QB TYPE (S.qbt, pack 11+); #373 leaving the first game ends the loop. v5.51: #369 NEW on touch: SNAP button, THROWS chip, result box. v5.50: #367 NEW at real speed; #366 NEW lines up in CLASSIC's rhythm. v5.49: #364 NEW playable by touch (drag-back snap, PULL / BUTTONS throws, tag layer at its size, set-up bar). v5.48: #360 NEW on phones (touch). v5.47: #361 the play pack is named in play3d/current.js (moving the pack up needs no new version); v545 short by default. v5.46: #343 RUN THIS PLAY (the PLAYBOOK into the TRAINING ROOM), and START A NEW GAME in a quick game's LEAVE panel. v5.45: #353 PC EXHIBITION job D: NEW on the screen (nv.js, the play3d/3 pack). v5.44: #351 engine NEW plumbing (Gameplay job C: penew.js), players see no change. v5.43: #337 smaller download: release copy without comments (rel.js), sounds in their own file. v5.42: #336 card descriptions wrap before clipping. v5.41: #334 play connection step 1 (Gameplay #331): pe.js, classicResult + applyPlay, players see no change. v5.40: #322 battery: frame cap, calm 30, paused draws once, BATTERY SAVER. v5.39: #317 hashes 45 ft from each sideline (Gameplay), #315 online-gate test. v5.38: #300 stage 3 online games recorded (developer switch). v5.37: #310 old test suites fixed or retired (tests only). v5.36: #300 stage 2 online on the engine state (engState/engLoad), #314 collected-game reader */ /* v5.33: #304 one game recorder; v5.31-5.32 were tooling only (rules file, shared files) */ /* v5.30: #305 scramble stick ring */ /* v5.29: league first game is a coin toss */ /* v5.28: #299 ranked coin toss, #297 walk steps */ /* v5.27: #292 walk steps, v514rk */ /* v5.26: #291 signed-in walk + lobby names */ /* v5.25: #286 close ranked wins, #281 walk-pack fixes, #284 replay tools */ /* v5.24: #278 v5.23 walk nits */ /* v5.22: v5.21 walk misses (#277) */ /* v5.21: MY RANKED TEAM (#271 4) */ /* v5.20: ranked look (#271): smooth badges, RANKED and FRIENDS screens */ /* v5.19: v5.18 walk misses (#270) */ /* v5.18: friends and online fix pack (#261) */ /* v5.17: ranked camera + HOW RANKED WORKS (#255), 6-digit friend codes (#254), walk fixes (#253) */ /* v5.16: RANKED v2 FRIENDS (#248) */ /* v5.15: RANKED camera choice */ /* v5.14: RANKED v1 and the level speed curve (#245) */ /* v5.13: PLAYOFFS IN RECORD (#232) */ /* v5.12: throw-away past the sideline, one aim rule (#229), scramble steering (#231 qs.js) */ /* v5.11: no input outlives its play (#231 safety net); HUT call off (#230) */ /* v5.10: TEAM COLORS trim (#225 B) */ /* v5.09: pursuit angles, role speeds, a burner DB; suggestion variety, runs, L8 rollouts, favorites (Gameplay #228) */ /* v5.08: BEHIND QB long throws on a short screen (#227), both end zones show the home team (#226) */ /* v5.07: RETRO theme (#225 stage A) */ /* v5.06: defense pick, the tapped card shows its own CALL IT (owner) */ /* v5.05: #223 no rollouts suggested, #221 Works best vs (Gameplay); #222 team names readable in both themes */ /* v5.04: #200 one source for each play's text (Gameplay) */ /* v5.03: colour names, stage 2 (#198, #218): light theme = names only; one field palette FPAL */ /* v5.02: suggestions from the style's own sheet (#216, #217), five fixes (#215) */ /* v5.01: colour names, stage 1 (#198) */ /* v4.82: designer and defense pick (#186) */ /* v4.70: ambiance pack 3 (#146) */ /* v4.69: first impression (#153) */ /* v4.68: cohesion leftovers (#151) */ /* v4.67: RB check-release (#165) */ /* v4.66: kit part 2, play cards (#148) */ /* v4.65: one kit of parts (#148) */ /* v4.64: faster start (#144) */ /* v4.63: play cards (#163; the RB check-release waits for Gameplay) */ /* v4.62: release gate + crash breadcrumbs (#142) */ /* v4.61: shake-out fixes (#160) */ /* v4.60: test cleanup + tests map (#138) */ /* v4.59: game-rules checks + goal-line spot fix (#150) */ /* v4.58: simple game JOB B + JOB C (#136, #137) */ /* v4.57: simple game JOB A, what CASUAL sees (#135) */ /* v4.56: KNEEL gates (#134) */ /* v4.55: KNEEL, there-and-back motion (#130) */ /* v4.54: deep-walk restyle (#127) */ /* v4.53: deep-walk fixes (#126) */ /* v4.52: MOTION hidden under sheets (#125) */ /* v4.51: MOTION 3 yd (#124) */ /* v4.50: p4.js and head.html split into smaller files (build joins them) */ /* v4.49: pre-snap MOTION (#121) */ /* v4.48: SMASH / FLOOD route reads (#120) */ /* v4.47: fitted play pictures, call sheet cards, light-walk fixes, chasers (#111 #114 #110 #116) */ /* v4.46: settings registry (#109) */ /* v4.45: moments queue (#103 stage 2) */ /* v4.44: coverage checks (#107) */ /* v4.43: engine events (#103 stage 1) */ /* v4.42: late-in-a-half rules scale with the quarter (#105) */ /* v4.41: run blocks on RUN from a pass play, fewer deep picks, coach's note wording */ /* v4.40: bigger play pictures, full info screens, settings fixes, last-call strip, music toggle */ /* v4.39: CHECK plays, beats line, SCRIMMAGE */ /* v4.38: settings rail, playbook top bar */ /* v4.37: owner playtest fixes + sideline routes */ /* v4.36: tight-line fix (Gameplay #88 #89) */ /* v4.35: playbook screens and the play window (owner playtest) */ /* v4.34: play data from unfinished games (#85) */ /* v4.33: Gameplay text (op/df/sl) */ /* v4.32: one voice for the text (sentence case) */ /* v4.24: BEHIND-THE-QB CAMERA (bq.js) */ /* was 4.23: */ /* v4.23: OFFLINE / ONLINE STATES (net.js) */ /* was 4.22: */ /* v4.22: AMBIANCE PACK 2 (amb.js) */ /* was 4.21: */ /* v4.21: SOUND SETTINGS (snd.js volumes, silent switch, duck) */ /* was 4.20: */ /* v4.20: MENU MUSIC (mus.js) */ /* was 4.19: */ /* v4.19: double moves + new plays (dm.js, Gameplay #66) */ /* was 4.18: */ /* v4.18: AMBIANCE PACK 1 (snd.js) */ /* was 4.17: */ /* v4.17: OFFENSE PLAYBOOK BY CONCEPT (ofx.js) */ /* was 4.16: */ /* v4.16: CAMERA MOMENTS (cm.js) */ /* was 4.15: */ /* v4.15: PLAY CAM (pcam.js) */ /* was 4.14: */ /* v4.14: REPLAY LAST PLAY + SAVE OR SEND (rpl.js) */ /* was 4.13: */ /* v4.13: TRAINING ROOM (trn.js) */ /* was 4.12: */ /* v4.12: Gameplay hand-off (rob.js, tl.js, ds.js: robber + trips rotation, blitz tells + 2nd-half plan, defensive personalities) + the scouting line (scout.js) */ /* was 4.11: */ /* v4.11: presentation (pres.js): start-up screen, crash screen, install card, welcome.html; CHECK hide fix */ /* was 4.10: */ /* v4.10: privacy and data (da.js): DELETE MY ACCOUNT, 13+, expires for TTL */ /* was 4.09: */ /* v4.09: smarter offense (ors.js): sit in the hole, OPTION routes, automatic HOT, CHECK */ /* was 4.08: */ /* v4.08: SINGLE WING (pd.js, pc.js, p2.js) */ /* was 4.07: */ /* v4.07: PLAYBOOK in every style (CASUAL basic view), SHOW QR CODE as a page layer */ /* was 4.06: */ /* v4.06: BASIC variants (COVER 1 rats, robber, okie; COVER 6; C1 BLITZ; C0; GOAL LINE), coach names (df.js, dc.js) */ /* was 4.05: */ /* v4.05: BASIC 15 defenses (df.js, dc.js) */ /* was 4.04: */ /* v4.04: read order on the play cards (ro.js) */ /* was 4.03: */ /* v4.03: LB CROWD, a third cheat (df.js) */ /* was 4.02: */ /* v4.02: defenders who cheat (df.js) */ /* was 4.01: */ /* v4.01: QB SNEAK no longer freezes the snap screen (p4.js) */ /* was 4.00: */ /* v4.00: play-level counters (tn.js), undercut picks (p2.js) */ /* was 3.99: */ /* v3.99: measured counters in TN_COUNTER (tn.js) */ /* was 3.98: */ /* v3.98: SHARE THE GAME (shg.js) */ /* was 3.97: */ /* v3.97: online version check in the lobby (ol.js) */ /* was 3.96: */ /* v3.96: COACH'S NOTE after each game (cn.js), counters in one table (tn.js TN_COUNTER) */ /* was 3.95: */ /* v3.95: AI recaps on (App Check reCAPTCHA Enterprise key) */ /* was 3.94: */ /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
+const APP_VERSION="6.18"; /* v6.18: #633 the emblem on GRIDIRON's midfield (n3m.js), #628 sprites.js version 6, lighter players */ /* v6.17: #622 KNOCKOUT (ko.js, ring.js, kop.js), #619 item 5, a saved RANKED game stays after an update */ /* v6.16: #625 the TROPHY ROOM (tro.js), #594 PROFILES (prf.js) */ /* v6.15: #627, a friend game's pages (frg.js), one box for every question */ /* v6.11: #621 clean-14, a FULL league's offseason (xop.js) */ /* v6.10: #617, SEND REPORT (rp.js) */ /* v6.09: #630, the walk of beta v6.06 */ /* v6.05: #614 clean-10, SCRIMMAGE (qpt.js) */ /* v6.04: #614 clean-9, HALFTIME and GAME STATS (gst.js), JOIN A FRIEND'S LEAGUE (jnl.js) */ /* v6.03: #614 and #621, the RANKED pages (rkl.js, rkall.js, rks.js), one box for a question (qbox.js) */ /* v6.02: #608 clean-7, FRIENDS (fdl.js) and the friend game's room (rmp.js) */ /* v6.01: #608 clean-7, MY TEAM outside leagues, the end of the tutorial (tue.js), DAILY */ /* v6.00: #613, HOME (hom.js), SCRIMMAGE (was QUICK PLAY), HOW TO PLAY (htp.js), the share card (shg.js) */ /* v5.99: #608 group 4, SETTINGS (stp.js) and the game's MENU (gmn.js) */ /* v5.96: #608 group 2, the league pages (nxt.js, lgx.js); #603 PIXEL says why too. */ /* v5.95: #608 cleaner screens, group 1 (hom.js, pst.js, upg.js); #612 STADIUM is called GRIDIRON on screen (code names stay); #611 the defense moves before the snap (penew.js, pack 59). */ /* v5.94: #593 MY TEAM for league teams (mte.js TEAMS, wd.k). */ /* v5.93: #593 MY TEAM and the new helmet (mte.js, teamart.js), #607 beta names its own play pack, #604 CONTROLS explains each way to throw and picks it, PULL as in PIXEL and BULLET OR LOB (pack 56+, thr.js), #603 EXPLAIN (xpl.js), #588 DEFENSE GAMBLES (pack 55+); v5.92: #575 the controller and the keyboard in every menu (pad.js); v5.91: #439 stage C1 the TRAINING ROOM on STADIUM; v5.90: #569 the new walk's batch (teams that look alike, REPLAY near the goal line, no late BULLET, short names); v5.89: #561 STADIUM's numbers match the play card, #557 hidden-check; v5.88: #539 one look: start-up screen, welcome page with a clip, the end card of TALL videos; #535 2 sound in shared videos (vsnd.js); #535 4 the touchdown sound; #544 credits.html; #555 the v5.87 walk's batch; v5.87: #535 1 STADIUM plays have the game's sounds (n3s.js); v5.86: #515 two cards for friends (fr.js), #543 ALL RANKS (rkall.js), #544 PRO where the screen said NFL; v5.85: #540 ONE DRIVE, the coverage quiz, COACH ONLY and the halfback pass, #551 the throw buttons in one row, #532 STADIUM gaps; v5.84: #514 STREAMLINE part 2: HOME, SETTINGS by topic, three presets, menu music off until asked for; v5.83: #521 STADIUM has its own defaults (PIXEL VIEW, ARCADE), #513 streamline part 1; v5.82: #476 ARCADE extras the game owns (n3f.js): simple play call, short quarters, challenges, auto replay, big celebrations; v5.81: #499 the v5.79 walk's batch, #498 tips in a readable line in both engines, #497 TRY CAMERAS (n3t.js); v5.80: #439 STADIUM in leagues (n3l.js, Gameplay's penew.js #485); #487 pack settings with a dot and up to 10 choices; v5.79: #479 replays move smoothly; v5.78: #460 STADIUM kicks, punts and punt returns on the 3D field (n3k.js, Gameplay's penew.js, pack 29); #461 AUTO by default; #462 BETWEEN PLAYS: QUICK, STADIUM as fast as PIXEL; #463 new player art (sprites.js look 2, the Sprites chat's); #442 HIGHLIGHTS, the recorder and play data for STADIUM games, on the pack's films; #448 the long texts in text.js and the TEXT PACK. v5.77: #456 the WORLD leaderboard (wl.js), opt-in: THIS SEASON and ALL TIME. v5.76: #454 HOME shows the nickname, not the email; CHANGE NICKNAME in SETTINGS > ACCOUNT. v5.75: #446 #447 #449 content packs: cosmetics, daily challenges and league presets can change from packs/ (packs.js); new NFL-size leagues have the ARCADE CONF. v5.74: #445 (Gameplay) STADIUM: the computer answers SPREAD MILLS and MAX LEVELS too (tn.js). v5.73: #438 the engines are called STADIUM (was NEW) and PIXEL (was CLASSIC); #439 one ENGINE setting instead of the SCRIMMAGE button; #443 (Gameplay) a hot route lasts to the snap; #440 menu pages reach the bottom of a sideways phone. v5.72: #430 seasons live in the seasons/ folder (sea.js reads it); S01 starts Dec 25 2026. v5.71: #350 a smaller first download: the season emblems and the older notes are their own files in the release copy (parts.js, rel.js). v5.70: #413 one result box (p4-bnr.js bnBox) and one REPLAY LAST PLAY for CLASSIC and NEW. v5.69: #430 ranked seasons (sea.js, sea-art.js): emblems, the title card, the reset; off until SEA_START has a date. v5.68: #412 NEW with a controller as in the lab; #413 one helmet drawing, one text for NEW's controls; #434 the ranked wardrobe on the account; #433. v5.67: #411 RANKED STATS (career, per game, last 10). v5.66: #409 the page before a RANKED game; my ranked team and the rival in LOOK's own editor; #405 walk steps and pictures. v5.65: #418 + #402 + #396 the men walk to the next line-up (PPNEW.between on); #428 the CPU answers repeated plays in NEW. v5.64: #420 step 3 NEW LOOK: 3D / SPRITES. v5.63: #423 NEW CAMERA CLASSIC follows CLASSIC's direction. v5.62: #420 NEW CAMERA: CLASSIC. v5.61: #410 one timeout a stoppage; #396 the NEW between-plays wiring is in n3.js but waits for Gameplay's penNextSetup (#418). v5.60: #396 NEW result box stays up until a tap, the tap goes to the next play. v5.59: #393 step 1 the player art moves to sprites.js (PPSPR), one home for CLASSIC and the coming SPRITES look. v5.58: #389 CLASSIC DOWN BOX in the top bar (owner B). v5.57: #394 POCKET reaches the pack (Gameplay's penew line), pack 14. v5.56: #384 NEW touch is the pack's (PPNEW.touch, pack 13), no line-up timer, v.flip; #381 POCKET row. v5.55: #386 NEW on a notched phone: SNAP beside RUN, one slim top row, the field inside the safe area. v5.54: #378 NEW result box in CASUAL, routes after the snap; #379 FLIP FIELD. v5.53: #374 SEND LAST PLAY (NEW, MENU); #338 pass recaps in engine.js. v5.52: #370 NEW: QB TYPE (S.qbt, pack 11+); #373 leaving the first game ends the loop. v5.51: #369 NEW on touch: SNAP button, THROWS chip, result box. v5.50: #367 NEW at real speed; #366 NEW lines up in CLASSIC's rhythm. v5.49: #364 NEW playable by touch (drag-back snap, PULL / BUTTONS throws, tag layer at its size, set-up bar). v5.48: #360 NEW on phones (touch). v5.47: #361 the play pack is named in play3d/current.js (moving the pack up needs no new version); v545 short by default. v5.46: #343 RUN THIS PLAY (the PLAYBOOK into the TRAINING ROOM), and START A NEW GAME in a quick game's LEAVE panel. v5.45: #353 PC EXHIBITION job D: NEW on the screen (nv.js, the play3d/3 pack). v5.44: #351 engine NEW plumbing (Gameplay job C: penew.js), players see no change. v5.43: #337 smaller download: release copy without comments (rel.js), sounds in their own file. v5.42: #336 card descriptions wrap before clipping. v5.41: #334 play connection step 1 (Gameplay #331): pe.js, classicResult + applyPlay, players see no change. v5.40: #322 battery: frame cap, calm 30, paused draws once, BATTERY SAVER. v5.39: #317 hashes 45 ft from each sideline (Gameplay), #315 online-gate test. v5.38: #300 stage 3 online games recorded (developer switch). v5.37: #310 old test suites fixed or retired (tests only). v5.36: #300 stage 2 online on the engine state (engState/engLoad), #314 collected-game reader */ /* v5.33: #304 one game recorder; v5.31-5.32 were tooling only (rules file, shared files) */ /* v5.30: #305 scramble stick ring */ /* v5.29: league first game is a coin toss */ /* v5.28: #299 ranked coin toss, #297 walk steps */ /* v5.27: #292 walk steps, v514rk */ /* v5.26: #291 signed-in walk + lobby names */ /* v5.25: #286 close ranked wins, #281 walk-pack fixes, #284 replay tools */ /* v5.24: #278 v5.23 walk nits */ /* v5.22: v5.21 walk misses (#277) */ /* v5.21: MY RANKED TEAM (#271 4) */ /* v5.20: ranked look (#271): smooth badges, RANKED and FRIENDS screens */ /* v5.19: v5.18 walk misses (#270) */ /* v5.18: friends and online fix pack (#261) */ /* v5.17: ranked camera + HOW RANKED WORKS (#255), 6-digit friend codes (#254), walk fixes (#253) */ /* v5.16: RANKED v2 FRIENDS (#248) */ /* v5.15: RANKED camera choice */ /* v5.14: RANKED v1 and the level speed curve (#245) */ /* v5.13: PLAYOFFS IN RECORD (#232) */ /* v5.12: throw-away past the sideline, one aim rule (#229), scramble steering (#231 qs.js) */ /* v5.11: no input outlives its play (#231 safety net); HUT call off (#230) */ /* v5.10: TEAM COLORS trim (#225 B) */ /* v5.09: pursuit angles, role speeds, a burner DB; suggestion variety, runs, L8 rollouts, favorites (Gameplay #228) */ /* v5.08: BEHIND QB long throws on a short screen (#227), both end zones show the home team (#226) */ /* v5.07: RETRO theme (#225 stage A) */ /* v5.06: defense pick, the tapped card shows its own CALL IT (owner) */ /* v5.05: #223 no rollouts suggested, #221 Works best vs (Gameplay); #222 team names readable in both themes */ /* v5.04: #200 one source for each play's text (Gameplay) */ /* v5.03: colour names, stage 2 (#198, #218): light theme = names only; one field palette FPAL */ /* v5.02: suggestions from the style's own sheet (#216, #217), five fixes (#215) */ /* v5.01: colour names, stage 1 (#198) */ /* v4.82: designer and defense pick (#186) */ /* v4.70: ambiance pack 3 (#146) */ /* v4.69: first impression (#153) */ /* v4.68: cohesion leftovers (#151) */ /* v4.67: RB check-release (#165) */ /* v4.66: kit part 2, play cards (#148) */ /* v4.65: one kit of parts (#148) */ /* v4.64: faster start (#144) */ /* v4.63: play cards (#163; the RB check-release waits for Gameplay) */ /* v4.62: release gate + crash breadcrumbs (#142) */ /* v4.61: shake-out fixes (#160) */ /* v4.60: test cleanup + tests map (#138) */ /* v4.59: game-rules checks + goal-line spot fix (#150) */ /* v4.58: simple game JOB B + JOB C (#136, #137) */ /* v4.57: simple game JOB A, what CASUAL sees (#135) */ /* v4.56: KNEEL gates (#134) */ /* v4.55: KNEEL, there-and-back motion (#130) */ /* v4.54: deep-walk restyle (#127) */ /* v4.53: deep-walk fixes (#126) */ /* v4.52: MOTION hidden under sheets (#125) */ /* v4.51: MOTION 3 yd (#124) */ /* v4.50: p4.js and head.html split into smaller files (build joins them) */ /* v4.49: pre-snap MOTION (#121) */ /* v4.48: SMASH / FLOOD route reads (#120) */ /* v4.47: fitted play pictures, call sheet cards, light-walk fixes, chasers (#111 #114 #110 #116) */ /* v4.46: settings registry (#109) */ /* v4.45: moments queue (#103 stage 2) */ /* v4.44: coverage checks (#107) */ /* v4.43: engine events (#103 stage 1) */ /* v4.42: late-in-a-half rules scale with the quarter (#105) */ /* v4.41: run blocks on RUN from a pass play, fewer deep picks, coach's note wording */ /* v4.40: bigger play pictures, full info screens, settings fixes, last-call strip, music toggle */ /* v4.39: CHECK plays, beats line, SCRIMMAGE */ /* v4.38: settings rail, playbook top bar */ /* v4.37: owner playtest fixes + sideline routes */ /* v4.36: tight-line fix (Gameplay #88 #89) */ /* v4.35: playbook screens and the play window (owner playtest) */ /* v4.34: play data from unfinished games (#85) */ /* v4.33: Gameplay text (op/df/sl) */ /* v4.32: one voice for the text (sentence case) */ /* v4.24: BEHIND-THE-QB CAMERA (bq.js) */ /* was 4.23: */ /* v4.23: OFFLINE / ONLINE STATES (net.js) */ /* was 4.22: */ /* v4.22: AMBIANCE PACK 2 (amb.js) */ /* was 4.21: */ /* v4.21: SOUND SETTINGS (snd.js volumes, silent switch, duck) */ /* was 4.20: */ /* v4.20: MENU MUSIC (mus.js) */ /* was 4.19: */ /* v4.19: double moves + new plays (dm.js, Gameplay #66) */ /* was 4.18: */ /* v4.18: AMBIANCE PACK 1 (snd.js) */ /* was 4.17: */ /* v4.17: OFFENSE PLAYBOOK BY CONCEPT (ofx.js) */ /* was 4.16: */ /* v4.16: CAMERA MOMENTS (cm.js) */ /* was 4.15: */ /* v4.15: PLAY CAM (pcam.js) */ /* was 4.14: */ /* v4.14: REPLAY LAST PLAY + SAVE OR SEND (rpl.js) */ /* was 4.13: */ /* v4.13: TRAINING ROOM (trn.js) */ /* was 4.12: */ /* v4.12: Gameplay hand-off (rob.js, tl.js, ds.js: robber + trips rotation, blitz tells + 2nd-half plan, defensive personalities) + the scouting line (scout.js) */ /* was 4.11: */ /* v4.11: presentation (pres.js): start-up screen, crash screen, install card, welcome.html; CHECK hide fix */ /* was 4.10: */ /* v4.10: privacy and data (da.js): DELETE MY ACCOUNT, 13+, expires for TTL */ /* was 4.09: */ /* v4.09: smarter offense (ors.js): sit in the hole, OPTION routes, automatic HOT, CHECK */ /* was 4.08: */ /* v4.08: SINGLE WING (pd.js, pc.js, p2.js) */ /* was 4.07: */ /* v4.07: PLAYBOOK in every style (CASUAL basic view), SHOW QR CODE as a page layer */ /* was 4.06: */ /* v4.06: BASIC variants (COVER 1 rats, robber, okie; COVER 6; C1 BLITZ; C0; GOAL LINE), coach names (df.js, dc.js) */ /* was 4.05: */ /* v4.05: BASIC 15 defenses (df.js, dc.js) */ /* was 4.04: */ /* v4.04: read order on the play cards (ro.js) */ /* was 4.03: */ /* v4.03: LB CROWD, a third cheat (df.js) */ /* was 4.02: */ /* v4.02: defenders who cheat (df.js) */ /* was 4.01: */ /* v4.01: QB SNEAK no longer freezes the snap screen (p4.js) */ /* was 4.00: */ /* v4.00: play-level counters (tn.js), undercut picks (p2.js) */ /* was 3.99: */ /* v3.99: measured counters in TN_COUNTER (tn.js) */ /* was 3.98: */ /* v3.98: SHARE THE GAME (shg.js) */ /* was 3.97: */ /* v3.97: online version check in the lobby (ol.js) */ /* was 3.96: */ /* v3.96: COACH'S NOTE after each game (cn.js), counters in one table (tn.js TN_COUNTER) */ /* was 3.95: */ /* v3.95: AI recaps on (App Check reCAPTCHA Enterprise key) */ /* was 3.94: */ /* v3.94: refactor stage 5, build.sh also writes engine.js (engb.js) */ /* was 3.93: */ /* v3.93: refactor stage 4, one seeded random stream for play code (eng.js rnd, G.rs) */ /* was 3.92: */ /* v3.92: refactor stage 3, input object INP and the timeout logic in eng.js */ /* was 3.91: */ /* v3.91: refactor stage 2, events FINAL, HALF, ASK_DEFENSE, PLAY_RESULT (scr.js) */ /* was 3.90: */ /* v3.90: refactor stage 1, the game step in eng.js */ /* was 3.89: */ /* v3.89: game, playoff and season recaps (rcp.js, ai.js) */ /* was 3.88: */ /* v3.88: the computer reads your tendencies (tn.js); v3.87: playoffs by rank = the top N of the final ranking (lg-std 1.11), the texts; v3.86: READ OPTION balance (a crashing end comes 1.6x, Bots check #7); v3.85: SETTINGS cards the same width on every tab (iPad); v3.84: PRIVACY moves to SETTINGS > DEVICE > HELP; the privacy page has a big BACK TO THE GAME button at the top; v3.83: the new-version bar on every menu screen, checked every 20 minutes; "Updated to" and What's new; v3.82: move a played league to my account, the saving version (lg-cloud 1.7); v3.81: READ OPTION (libv 10); v3.80: fixes from the v3.79 beta check (offseason upright, draft and cut texts, the online reminder, first-game label, filter tabs, light theme, COLOR HELP, designer); v3.79: run-reading tips and the slant recap line; v3.78: shorter privacy page; v3.77: POWER and QB SNEAK (libv 9); v3.76: defensive line slants; v3.75: beta channel (beta/ folder, own saves and cache); v3.74: start from a situation (developer); v3.73: privacy page; v3.72: clarity pass (rating words, credits, setting names, play descriptions); v3.71: difficulty you can see; v3.70: balance 12 (outside runs); v3.69: run blocking + tap the gap; v3.68: online whose-turn line; v3.67: brighter zone boxes online; v3.66: team color crash fix, test cleanup; v3.65: fixes from the live v3.64 check; v3.64: balance changes 11; v3.63: online defense pictures; v3.62: no handoff to a wide RB; v3.61: leftover buttons (saves and codes, automatic save updates) */ /* v3.60: late-game clock, overtime, automatic cloud copy, iPhone text zoom */ /* v3.59: defense pick (down & distance, AUTO preview), CALL PLAY label */ /* v3.58: online fixes (link back, friend left, colors, rejoin card) */ /* v3.57: settings made friendly, league screens, coach defense, MENU */ /* v3.56: polish pass 3 */ /* v3.55: account polish, iPad field margins */ /* v3.54: one-tap sign-in */ /* v3.53: tablets: top band, comfortable margins */ /* v3.52: HOME always fits and scrolls */ /* v3.51: sign-in never fails silently, iPad layout */ /* v3.50: automatic balance report, usage, errors, device */ /* v3.49: GAME HIGHLIGHTS */ /* v3.48: PLAY DATA (auto-sent), after-game rating, play-call stats */ /* v3.47: AWARDS, MILESTONES, SHARE CARD, RIVALRY WEEK */ /* v3.46: POLISH PASS 2 */ /* v3.45: KEY PLAYERS (10 players to manage, the rest handled by the game);  v3.44: the receiver you threw to catches it; test cleanup (rank numbers not yellow, MY LEAGUES two cards a row when wide);  v3.43: AGING ON / OFF (lg-std 1.10, lg-full 1.8);  v3.42: BALANCE 10 (disguised defenses keep their side);  v3.41: PLAY STYLES (casual / standard / coach) and casual helpers;  v3.40: FIRST FIVE MINUTES (PLAY NOW, guided first drive, easier first game, QUICK LEAGUE, short HOW TO PLAY);  v3.39: LEAGUE TIES + AGING (lg-std 1.9 overtime in sim games, gentler aging rules);  v3.38: BALANCE 9 (short catches);  v3.37: POLISH PASS 1 (fonts, small bugs, settings tabs in the game, MY LEAGUES, developer switch);  v3.36: SEND RECORDING (rec.js, gameRecs/{id});  v3.35: zone defenders with nobody to cover sink under a receiver running past (df.js zoneStep);  v3.34: FLAG A PLAY button while recording (rec.js);  v3.33: GAME RECORDER (SETTINGS > GAME > RECORD NEXT GAME; SAVE RECORDING);  v3.32: fewer wide-open receivers (man drives on short routes, deep zones take the most dangerous receiver); v3.31: onside surprise 18%; v3.30: FIRE X and MUG really blitz (5 rush); v3.29: onside kick choice after a score; v3.28: KICKING BATCH 2 part 1: the RUSH meter (runs while the finger is down), the SAFE/BLOCK call on every kick, blocked kicks, the FAKE field goal (p3.js, p4.js, p2.js, gs.js) */ /* v3.27: KICKING BATCH 1: kMake (one make chance, replaces fgPct), FIELD GOAL only in range with its %, the game wind G.wind (cross + along the field), PUNT SHORT past midfield, opponent field goals and extra points follow kMake / the kicker (p3.js, p4.js, p2.js, gs.js) */ /* v3.26: NOSE RAT (rat1) and COVER 1 RAT (c1rat) cut from ADVANCED: 43 -> 41 (blocks deleted from df43.txt / DEF43_SRC; a saved id reads as COVER 1 via defId in df.js) */ /* v3.25: the dropping lineman in the 4 fake blitzes (creep, bfire, fzdrop, sbdrop) moves at .55 speed in zone (df.js zoneStep) */ /* v3.24: JET SWEEP hole [1,-14] -> [5,-6] (pd.js; libv 8 updates an unedited one in saved books) */ /* v3.23: the DRAW fix: the RB runs from the handoff, the linemen who are still locked up stay locked DRAW_HOLD s (p2.js drawRelease), the defenders react DRAW_REACT .45 (was .25) */ /* v3.22: the small call tag + CALL PLAY button replace the big call card; BOOK: COPY & EDIT, RESTORE, RESTORE DEFAULT; HOME playbook has DEFENSE; no designer on DEFENSE; defense cards one line (info popup has the rest) */ /* v3.21: no untouchable moment after a catch against man coverage (p2.js resolveCatch) */ /* v3.20: RUN PLAYS AND PLAY ACTION: library plays 63-68 (DIVE, TOSS, DRAW, JET SWEEP, PA POST, PA SEAMS), libv 7; p2.js, pc.js, pd.js */ /* v3.19: BALANCE CHANGES part 2: the deep-ball chase rule (p2.js MAN_BLIND) */ /* v3.18: CALL A PLAY v2: every snap starts with the top suggestion (SETTINGS > DEFAULT CALL: SUGGESTED / RANDOM / KEEP LAST), a call card with CHANGE and RANDOM before the snap, the called routes drawn thin on the field, RANDOM and FLIP on the call sheet, play types / formation groups / favorites / MINE filters on the sheet and BOOK > OFFENSE (pc.js, bo.js) */ /* v3.17 follows: */ /* v3.17: the hole of a freed defender is centered on the ball (G.qb.y) at 6 yards; two freed defenders take 3 yards to each side (df.js blockFree) */ /* v3.16 follows: */ /* v3.16: a man defender on a protecting blocker (back or TE on a block route that protT counts) is released at 0.5 s and drops to a short middle hole (df.js blockFree) */ /* v3.15 follows: */ /* v3.15: 3 MAX PROTECT plays (library 60-62, libv 6); protT counts a blocker within 9.5 yd, screens count none */ /* v3.14 follows: */ /* v3.14: THE TIDY: old library plays the player never edited leave the book (pd.js pbTidy, libv 5); the book is the 59 plus his own */ /* v3.13 follows: */  /* v3.13: BALANCE part 1: protection counts rushers against blockers (df.js protT), man coverage can be beaten deep, catch changes, situational defense calling without peeking (df.js defSit) */ /* v3.12 follows: */ /* v3.12: COPY LEAGUE also copies the players (hm.js hmCpPlayers), KEEP THE OLD ONES / NEW ONES */ /* v3.11: COPY LEAGUE (SETTINGS and the COPY TEAMS box): a new league from season 1 with the saved league's setup and teams, another team to play (hm.js) */ /* v3.10: SUGGESTED PLAYS: the top 3 plays of the player's own book for the down, distance, spot, clock and score, with a reason, at the top of CALL A PLAY (pc.js) */
 /* v5.03 (#198 item 5): FPAL, ONE COLOUR LIST FOR THE FIELD AND THE PLAY DRAWINGS. The game field, the BEHIND QB field, the play cards, the play window, the designer and the defense cards read these;
    a later theme (Retro, Team Colors) changes them here. route = the five receivers' colours (cards, designer); routeField = the same five, lightened where they read under 3:1 on the turf (the game field). */
 const FPAL={turf:'#2e7d32',turf2:'#2a7030',turfNight:'#1c4a24',los:'#4df0ff',fd:'#ffd400',losDiag:'#4aa3ff',losLab:'#9cc8ff',run:'#ffd400',hot:'#ff8a3d',
@@ -213,7 +213,7 @@ function saveAudit(force){const now=Date.now();if(!force&&SVU.cache&&now-SVU.ct<
   if(!d||typeof d!=='object'||Array.isArray(d)){r.bad++;continue}
   const pl=('plays' in d)||('libv' in d);if(pl||(+d.sv||0)<SAVE_VERSION){r.old++;if(pl)r.chars+=JSON.stringify(d.plays||'').length}
   for(const x of ['.bak','.next']){if(e.id!==open||x==='.next'){const v=lsGet(SLOT+e.id+x);if(v!==null){r.extra++;r.chars+=v.length}}}}
- try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(GSK)===0&&!ix.some(e=>GSK+e.id===k))r.orphan++}}catch(x){quiet('p1:saveAudit',x)}
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(GSK)===0&&!ix.some(e=>GSK+e.id===k)&&k!==GSK+'ranked'&&k!==GSK+'knockout')r.orphan++}}catch(x){quiet('p1:saveAudit',x)}
  SVU.cache=r;SVU.ct=now;return r}
 async function saveUpdate(){if(SVU.busy)return null;SVU.busy=true;const res={done:0,bad:0,freed:0,extra:0,orphan:0};
  try{const open=S&&!S.sbx?S.id:null;try{pbList()}catch(x){quiet('p1:saveUpdate',x)}
@@ -230,7 +230,7 @@ async function saveUpdate(){if(SVU.busy)return null;SVU.busy=true;const res={don
     if(lsSet(key,j)){if(lsGet(key)===j){res.freed+=Math.max(0,raw.length-j.length);res.done++}else{lsSet(key,raw);res.bad++}}else res.bad++}
    for(const x of ['.bak','.next']){const v=lsGet(key+x);if(v!==null){res.freed+=v.length;res.extra++;lsDel(key+x)}}}
   if(open){const v=lsGet(SLOT+open+'.next');if(v!==null){res.freed+=v.length;lsDel(SLOT+open+'.next')}}
-  try{const have=new Set(rdIdx().map(e=>GSK+e.id)),del=[];for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(n&&n.indexOf(GSK)===0&&!have.has(n))del.push(n)}del.forEach(n=>{res.freed+=(lsGet(n)||'').length;res.orphan++;lsDel(n)})}catch(x){quiet('p1:saveUpdate',x)}
+  try{const have=new Set(rdIdx().map(e=>GSK+e.id).concat(GSK+'ranked',GSK+'knockout')),del=[];for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(n&&n.indexOf(GSK)===0&&!have.has(n))del.push(n)}del.forEach(n=>{res.freed+=(lsGet(n)||'').length;res.orphan++;lsDel(n)})}catch(x){quiet('p1:saveUpdate',x)}
   SVU.last='UPDATED '+res.done+' SAVE'+(res.done===1?'':'S')+(res.bad?', '+res.bad+' LEFT AS THEY WERE':'')+', ABOUT '+Math.round(res.freed/1000)+' KB FREED';
  }catch(e){SVU.last='STOPPED: '+String(e&&e.message||e).slice(0,40)}
  SVU.busy=false;SVU.msg='';SVU.cache=null;SVU.res=res;try{openSetIf()}catch(x){quiet('p1:saveUpdate',x)}return res}
@@ -292,8 +292,8 @@ const upCost=(r,unit)=>{const R=upNew();return R?STD.upPrice(R,r,unit):upOld(r)}
 const upUnit=k=>k==='ol'||k==='def';
 const pips=(v,n)=>'<span class="pips">'+Array.from({length:n||10},(_,i)=>'<s class="'+(i<Math.round(v)?'f':'')+'"></s>').join('')+'</span>';
 /* v2.00 UI step 1: show() is the one place that knows which screen is up. A screen in UIM is a MENU screen: #app fills the window inside the safe areas, menus work upright and there is no turn-sideways prompt.
-   Anything else (show(null) = live play, kicking, banners; 'pd' = the play designer) is a CANVAS screen: the 16:9 game box, as before. fit() (p4.js) reads UI.scr. Dynamic panels (hp, gl, cg, rp, bk, xp, gsq) do not change it: opened from a menu they are in a menu, opened in a game they are in the game. */
-const UIM=new Set(['menu','look','help','xex','hub','post','season','stand','book','half','exh','pcs','dcs','coach','ros','gset','ol','ofs']);   /* v3.80: the Full offseason (ofs) is a menu screen: upright on a phone, no field behind it */
+   Anything else (show(null) = live play, kicking, banners; ('pd', the play designer, is a page since v6.13)) is a CANVAS screen: the 16:9 game box, as before. fit() (p4.js) reads UI.scr. Dynamic panels (hp, gl, cg, rp, bk, xp, gsq) do not change it: opened from a menu they are in a menu, opened in a game they are in the game. */
+const UIM=new Set(['pd','menu','look','help','xex','hub','post','season','stand','book','half','exh','pcs','dcs','coach','ros','gset','ol','ofs']);   /* v3.80: the Full offseason (ofs) is a menu screen: upright on a phone, no field behind it */
 /* v2.01 UI step 2: SHD = the DESTINATION screens, the ones that live inside #shell and get the nav and header (sh.js). Flow screens (post season half lock), pcs, dcs, ol, pd and every overlay never do. UI.sh = the shell is up; UI.bare = it is up without nav and header (standings opened from SEASON END, UI.stS, which keeps its own BACK). */
 const SHD=new Set(['menu','look','help','xex','hub','stand','book','exh','coach','ros','gset']);
 const SHM={look:'menu',help:'menu',xex:'menu'}; /* v2.05: LOOK and HELP opened from TEAM and MORE are the home screen's #menu element, drawn inside the shell with their own screen ids (so the nav lights TEAM or MORE) */
@@ -348,7 +348,7 @@ function exhMake(){const x=EXS,L=S.lg;
  return mkOpp(x.name,x.lvl)}
 $('exh').onchange=e=>{const el=e.target;if(el.id==='exT')EXS.team=+el.value;else if(el.id==='exN')EXS.name=el.value};
 $('exh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.ex;if(!v)return;
- if(v==='pers'){persOpen('ex',openExh);return}
+ if(v==='pers'){persStep('ex');openExh();return}
  else if(v==='go')gsAsk(()=>{n3Start(()=>{EXH={o:exhMake(),home:EXS.site,psty:persEx(),eng:n3Eng()};startGame()})})
  else{if(v==='rnd'){EXS.team=null;EXS.name=S.lg?null:pick(OPPN)}
   else if(v[0]==='l'&&v[1]==='v')EXS.lvl=clamp(EXS.lvl+ +v.slice(2),1,10);
@@ -364,7 +364,7 @@ const ROS_DEF=()=>{const n=S.names;return[
  {h:'KICKER',who:n.k,st:[['k.acc','ACCURACY',v=>'SMALLER MISS SPREAD'],['k.rng','RANGE',v=>'KICKS UP TO '+(40+3.5*v).toFixed(0)+' YDS']]}]};
 const roGet=(o,p)=>p.split('.').reduce((a,k)=>a[k],o);
 $('hub').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.pers==='cl'){persOpen('cl',renderHub);return}
+ if(b.dataset.pers==='cl'){persStep('cl');renderHub();return}
  if(b.dataset.act==='play')gsAsk(()=>lgEngGo(()=>S.lnk?lnPlayGo():S.lg?foPlay():startGame()));   /* v2.33: a linked league plays through lk.js */
  else if(b.dataset.act==='sim')gsAsk(()=>S.lnk?lnSimGo():lgSimMine());
  else if(b.dataset.ln)lnHubClick(b.dataset.ln);
@@ -381,11 +381,7 @@ function afterGameRecord(win,tie,cr){
  else S.over='elim';
  S.credits+=cr;return cr}
 function newSeason(){try{gameReset()}catch(e){quiet('p1:newSeason',e)}if(S.lg)return lgNewSeason();   /* v4.88 (#199): the last game's state goes before a new season */bxFold(S);S.season++;S.week=0;S.w=S.l=S.t=0;S.phase='reg';S.round=0;S.over=null;S.sched=genSched(S.season);S.credits+=CR_EARN.season;S.last='';save();renderHub()}
-function showSeasonEnd(){
- if(S.lg)return lgSeasonEnd();
- const m={champ:['CHAMPIONS!','You won the title! Season '+S.season+' goes in the books.'],elim:['ELIMINATED','Your playoff run ends here. Upgrade and go again.'],missed:['MISSED PLAYOFFS','You needed 5 wins to make the playoffs. Spend your CREDITS wisely.']}[S.over];
- $('season').innerHTML=`<h1 style="font-size:1.8em">${m[0]}</h1><p>${sc(`${m[1]}`)}</p><p>${sc(`RECORD ${S.w}-${S.l}${S.t?'-'+S.t:''} · TITLES ${S.champs} · CREDITS ${S.credits}`)}</p><button class="btn" id="bNext">NEXT SEASON</button>`;
- $('bNext').onclick=newSeason;rcpSeason();show('season')}   /* v3.89: SEASON RECAP (ai.js) */
+function showSeasonEnd(){if(S.lg)return lgSeasonEnd();SOV.show()}   /* v6.07: the page is sov.js */
 
 /* ===== text.js ===== */
 /* ---------- v5.78 (#448): THE GAME'S LONG TEXTS, AND THE TEXT PACK ----------
@@ -406,7 +402,7 @@ const TXB={
  "how.motion":"Before the snap, MOTION{key: (OR PRESS M)} sends your slot a few yards across. If a defender follows him, it is probably man; if the defense shifts, zone. Then CHECK > SWAP to the play that beats it.",
  "how.calldef":"With CALL YOUR DEFENSE on (SETTINGS), you pick the scheme before each of their drives. AUTO is the computer's suggestion; the i on a card says what it stops and what beats it.",
  "how.phone":"HOLD YOUR PHONE SIDEWAYS. IF THE GAME ASKS YOU TO TURN IT AND NOTHING HAPPENS, TURN OFF THE ROTATION LOCK IN CONTROL CENTER.",
- "how.linked1":"A LINKED LEAGUE IS A LEAGUE YOUR COMMISSIONER RUNS FOR SEVERAL FRIENDS. MY LEAGUES, JOIN A FRIEND'S LEAGUE: TYPE THE 5-DIGIT CODE (OLDER LEAGUES: 6 LETTERS AND DIGITS), PICK AN OPEN TEAM.",
+ "how.linked1":"A LINKED LEAGUE IS A LEAGUE YOUR COMMISSIONER RUNS FOR SEVERAL FRIENDS. MY LEAGUES, JOIN A FRIEND'S LEAGUE: TYPE THE 5-DIGIT CODE, PICK AN OPEN TEAM.",
  "how.linked2":"PLAY YOUR GAME AS USUAL. WHEN IT ENDS THE RESULT IS SENT TO THE COMMISSIONER. NO CONNECTION: IT WAITS ON YOUR DEVICE AND IS SENT LATER. THE LEAGUE MOVES ON WHEN THE COMMISSIONER MOVES IT, AND HIS RESULT IS THE REAL ONE.",
  "how.linked3":"UPGRADES YOU BUY GO TO YOUR TEAM IN THE CLOUD. LEAVE LEAGUE FREES YOUR TEAM AND KEEPS THE LEAGUE ON THIS DEVICE AS A LOCAL LEAGUE.",
  "how.start":"**NEW LEAGUE:** pick a size and your team, then START LEAGUE. Your leagues are on MY LEAGUES.",
@@ -425,6 +421,7 @@ const TXB={
  "less.quick.new":"Tap a receiver's tag to throw to him right away.",
  "less.quick.pad":"Press his button right after the snap, before the rush gets there.",
  "less.run":"Tap the running back, then swipe up or down to steer.",
+ "less.run.btn":"Tap RUN, then swipe up or down to steer.",
  "less.run.new":"Drag on the left to steer. Tap the right side to juke.",
  "less.run.pad":"X runs it. Steer with the left stick, RT jukes.",
  "less.run.npad":"X makes it a run. Steer with the left stick, A jukes.",
@@ -477,6 +474,7 @@ const TXB={
  "first.pass":"Drag the QB back and let go.",
  "first.quick":"Or tap a receiver to throw right away.",
  "first.run":"Tap the running back, then swipe up or down to steer.",
+ "first.run.btn":"Tap RUN, then swipe up or down to steer.",
  "first.call":"Tap PLAY CALL to pick a play, or just snap and the suggested play runs.",
  "first.xp":"Pull down to kick. Pull sideways to aim.",
  /* ONE-TIME TIPS */
@@ -597,7 +595,7 @@ function tnSits(s){const o=[],d=s.down|0,t=s.togo;
 /* the offense type of a play: kind = 'run' or playType's word (QUICK, MIDDLE, DEEP, SIDELINE, SCREEN, RUN) */
 const tnOffType=(kind)=>kind==='run'||kind==='RUN'?'RUN':kind==='DEEP'?'LONG':kind==='MIDDLE'?'MIDDLE':kind==='SCREEN'?'SCREEN':'SHORT';
 /* log one snap: book (G.tnO or G.tnD), sits, the types it counts as (an offense snap is one type, a defense call several features) */
-const tnFade=()=>{try{return TN.fade-(G&&G.rk?RKB.fade*rkB():0)}catch(e){return TN.fade}},tnMinW=()=>{try{return TN.minW-(G&&G.rk?RKB.minW*rkB():0)}catch(e){return TN.minW}};   /* v5.18 (#265): the ranked bot reads faster */
+const tnFade=()=>{try{return TN.fade-RKB.fade*rkB()}catch(e){return TN.fade}},tnMinW=()=>{try{return TN.minW-RKB.minW*rkB()}catch(e){return TN.minW}};   /* v5.18 (#265): the ranked bot reads faster */
 function tnLog(book,sits,types){const fd=tnFade();for(const k of sits){const e=book[k]||(book[k]={w:{},last:[],n:0,tw:0});for(const t in e.w)e.w[t]*=fd;e.tw=(e.tw||0)*fd+1;for(const t of types)e.w[t]=(e.w[t]||0)+1;e.n++;e.last.push(types[0]);if(e.last.length>3)e.last.shift()}}
 /* the read in one situation: {type, share, w} or null. strong = the top two levels (2 of the last 3 also counts) */
 function tnReadSit(e,strong,types){if(!e)return null;const W=e.tw||types.reduce((a,t)=>a+(e.w[t]||0),0);let best=null;   /* W = the snaps' total weight (a defense call has several features) */
@@ -2124,17 +2122,13 @@ function gsResume(){
   const pd=G.pend;delete G.pend; /* v2.46 */
   if(pd&&pd.k==='opp'&&gsNum(pd.x))oppPossession(pd.x);else if(pd&&pd.k==='me'&&gsNum(pd.x))startMyDrive(pd.x);else if(pd&&pd.k==='pat')showPatChoice();else if(pd&&pd.k==='ko')showKickoffChoice();else setPresnap() /* no banners, no coin toss */
  }catch(e){gsClear();try{renderHub()}catch(x){quiet('gs:gsResume',x)}}}
-/* "ABANDON THE SAVED GAME?" before anything that would start or replace a game */
+/* the question before anything that would start or replace a game */
 function gsAsk(next){
  let o=null;try{o=gsRead()}catch(e){quiet('gs:gsAsk',e)}
  if(!o)return next();
- const e=scrOvMake('gsq');   /* v4.89 (#205) */
- e.innerHTML=`<h1 class="mh">ABANDON THE SAVED GAME?</h1><div class="sm">${sc(`${hmEsc(gsLine(o))}`)}</div><div class="row"><button class="btn" data-gs="no">NO</button><button class="btn alt" data-gs="yes">YES</button></div>`;
- gsAsk.next=next;scrOvShow('gsq')}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-gs]');if(!b)return;const a=b.dataset.gs,q=$('gsq');
+ QBOX.ask({t:'You have a saved game',p:gsLine(o).replace(/^GAME IN PROGRESS: /,'').replace(/ · /g,', ')+'. A new game deletes it.',b:[['KEEP IT'],['DELETE IT, GO ON',()=>{gsClear();next()},'red']]})}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-gs]');if(!b)return;const a=b.dataset.gs;
  if(a==='resume')n3Resume();   /* v5.80 (#439): the pack first */
- else if(a==='no'){scrOvHide('gsq');gsAsk.next=null}
- else if(a==='yes'){scrOvHide('gsq');const f=gsAsk.next;gsAsk.next=null;gsClear();if(f)f()}
  }catch(x){quiet('gs:on click',x)}});
 /* v1.81: does this league have a usable saved game? Reads the slot without making it the current league and removes a stale snapshot, like gsRead does. */
 function gsHas(id){try{
@@ -2165,7 +2159,7 @@ const PERS_N=[
  ['PASS HEAVY','Passes more than most teams.'],
  ['BALANCED','Runs and passes about evenly.'],
  ['RUN HEAVY','Runs more than most teams.']];
-const PERS={ex:null,cl:null,fn:null}; /* ex = class index picked on an exhibition setup; cl = {key,i} picked on the classic NEXT GAME card; both forgotten when the game starts */
+const PERS={ex:null,cl:null}; /* ex = class index picked on an exhibition setup; cl = {key,i} picked on the classic NEXT GAME card; both forgotten when the game starts */
 const persKey=()=>S?(S.id||'')+'|'+S.season+'|'+S.week:'';
 const persRec=i=>i==null||!STY_CLS[i]?null:styNorm(STY_CLS[i]);
 /* the pick that belongs to this setup: 'ex' (an exhibition setup) or 'cl' (the classic NEXT GAME card) */
@@ -2202,24 +2196,8 @@ function scoutPhrases(rec){const r=rec?styNorm(rec):null;if(!r)return[];
  return o.length?o:['Balanced offense']}
 const scoutTxt=rec=>{try{const a=SCOUT_ON()?scoutPhrases(rec):[];return a.map((p,i)=>i?p[0].toLowerCase()+p.slice(1):p).join(', ')}catch(e){return''}};   /* v4.33: sentence case (one voice) */
 const scoutHtml=rec=>{const t=scoutTxt(rec);return t?`<div class="sm scout">${sc(`${t}`)}</div>`:''};
-/* ----- the sheet ----- */
-function persOpen(k,fn){
- let e=$('pers');if(!e){e=scrOvMake('pers');   /* v4.89 (#205) */
-  e.addEventListener('keydown',x=>{x.stopPropagation();if(x.key==='Escape'){x.preventDefault();persClose()}});
-  e.addEventListener('click',x=>{const b=x.target.closest&&x.target.closest('[data-pk]');
-   if(!b){if(x.target===e)persClose();return}
-   const v=b.dataset.pk;if(v==='x'){persClose();return}
-   const i=v==='a'?null:+v,kk=PERS.k;
-   if(kk==='ex')PERS.ex=i;else PERS.cl=i==null?null:{key:persKey(),i};
-   persClose();if(PERS.fn)try{PERS.fn()}catch(e2){quiet('op:on click',e2)}})}
- PERS.k=k;PERS.fn=fn||null;
- const cur=persCur(k),row=(v,n,t,on)=>`<button type="button" class="btn ${on?'sel':'alt'} hbli" data-pk="${v}" aria-pressed="${on}"><span class="hbln"><b>${n}</b><small>${sc(`${t}`)}</small></span>${on?'<i class="hbbd">PICKED</i>':''}</button>`;
- e.innerHTML=`<div class="xpc"><h1 class="mh">OPPONENT STYLE</h1><div class="sm">${sc(`How the opponent plays this one game. It is not saved on any team.`)}</div>
- <div class="hbtd" style="width:100%;max-width:34em">${row('a','AUTO',"The usual: no special personality.",cur==null)}${PERS_N.map((p,i)=>row(i,p[0],p[1],cur===i)).join('')}</div>
- ${drvPref()?'':`<div class="sm">${sc(`Most of a personality shows with new drives.`)}</div>`}
- <button class="btn" data-pk="x">CLOSE</button></div>`;
- scrOvShow('pers');try{e.focus()}catch(x){quiet('op:persOpen',x)}}
-function persClose(){scrOvHide('pers')}
+/* a tap on the button goes to the next style, after the last one back to AUTO (v6.15: the list went) */
+function persStep(k){const i=persCur(k),n=i==null?0:i+1<PERS_N.length?i+1:null;if(k==='ex')PERS.ex=n;else PERS.cl=n==null?null:{key:persKey(),i:n}}
 
 /* ===== p2.js ===== */
 
@@ -2241,6 +2219,7 @@ const GSTART=partList(['hom',      /* hom.js   after, last of all: whose player 
  'season',   /* sea.js   the season a ranked game counts for */
  'rival',    /* rkc.js   the ranked rival's name and colours: before 'myteam', which checks the jerseys */
  'myteam',   /* rt.js    MY TEAM: RANKED, DAILY and SCRIMMAGE */
+ 'knockout', /* kop.js   KNOCKOUT's rival, level, length and coin toss; marks the game */
  'ranked',   /* rk.js    the ranked ratings, level and coin toss; marks the game */
  'tell',     /* n3.js    after: says once why a game is on PIXEL */
  'fresh',    /* penew.js nothing of the last STADIUM game is left */
@@ -2397,7 +2376,7 @@ function optStep(p,dt){const o=p.opt,e=o.end,rb=o.rb;
 /* the tap during the mesh: a run with p.opt that is not done; true when it took */
 function optTap(){const p=G&&G.play;if(!p||!p.opt||p.opt.done||G.dfo)return false;p.opt.tap=true;return true}
 /* v5.25 PASS POCKET CAP: above rating 1000 a ranked opponent's defense rating goes up .5 per 100 (rk.js rkBoost). It still makes the defenders faster, surer tacklers and better at picks, but in the pass rush (protection time and the line's hold) it counts only up to PROT_RK_CAP over 5 (rating 1100), so the pocket stays about as long as at rating 1100. Other games (league ratings) are unchanged. */
-const PROT_RK_CAP=.5;const protDef=o=>G&&G.rk?Math.min(o.def,5+PROT_RK_CAP):o.def;
+const PROT_RK_CAP=.5;const protDef=o=>rkOf()?Math.min(o.def,5+PROT_RK_CAP):o.def;
 function blockStep(p,dt){
  const R=RRT(),o=G.opp,hy=p.hy!=null?p.hy:20;
  for(const k of p.blk){if(k.st===-1){pwLead(p,k,dt);if(k.st===-1)continue}const{b,d}=k;
@@ -3549,12 +3528,17 @@ function showHalf(cont){
  if(OL.on&&!OL.quiet)olHalfW()}
 
 /* ===== sprites.js ===== */
-/* Pixel Pigskin: sprites.js (PPSPR), the player art, look 2: CLEAN (board #450, owner's pick, Dec 25 2026).
+/* Pixel Pigskin: sprites.js (PPSPR), the player art, look 2: CLEAN (board #450, owner's pick, Dec 25 2026), with the styles of MY TEAM (Dec 28 2026).
    A dark ink line round the whole man, light from above, a helmet logo in LOGO COLOR, sleeve and side numbers, a full cage, a true 3-point stance, and real back figures.
    In here: skin tones, the skeleton and poses, the uniform palette, the figure makers (side, front and back), the pose leans (tackled fall, dive, missed-tackle lunge, locked lineman), the pick jump, the ground shadow and the ball.
    Standalone: it reads no game globals, so the game builds it in (build.sh, before ps.js) and the play pack's SPRITES view and the lab load this
    same file (D:\Pigskin\src\sprites.js); nobody keeps a copy. It sets PPSPR (and window.PPSPR). The game's caches and side/uniform choices stay
    in ps.js (figBmp, figPv, figFront, figSide) and drawP (p4-play.js) works out the pose clocks from the play, then draws through PPSPR.player.
+   LIGHTER (version 6, board #632, the owner's pick): no black outline; see bitmap().
+   LOGOS (version 5): helmet.art = 'M' 'star' 'ball' 'dia' 'plus' 'peak' 'bolt' 'spark' 'shield' 'burst' 'crown' 'crest' (rt.js's ids), helmet.letter = the letter for 'M', helmet.bare = 1 for no stripe.
+   No art, or a name it doesn't know = the wing. Letters are strokes, no font. A man facing left keeps his letter the right way round.
+   STYLES (since version 4, board #593): helmet.look, jersey.look and pants.look = 'matte' | 'metal' | 'chrome' | 'camo' | 'pixel' | 'carbon' | 'fade' | 'pin' | 'tiger' | 'ice' | 'hex' (the names of teamart.js).
+   No look, or a name it doesn't know = plain cloth, pixel for pixel as version 2. The second colour is the piece's own: helmet.stripe, jersey.trim, pants.stripe. The sleeves follow the jersey when they have its colour.
    CALLS: make(u,skin,pose,ph,face,R,sc,mk) -> {c,ax,ay}  (u = a uniform, skin = SK[tone][0], pose stand|ready|p3|run, ph 0..1 run phase in 8ths,
           face 1 right / -1 left, R device px per game unit, sc scale (default SCALE), mk 1 = the COLOR HELP helmet ring);
           frontMake(u,skin,pose,ph,back,ppu); lean(kind,t,dir,fs) -> {ang,ox} for 'fall' | 'dive' | 'miss' | 'lock' (t = seconds; for 'lock' the wobble phase);
@@ -3562,7 +3546,7 @@ function showHalf(cont){
           canvas, o = {b: a make() bitmap, ang, ox, jump, alpha, src (a tinted copy of b.c)}); ball(ctx,x,y,z) with ctx in game units. */
 var PPSPR=(function(){
 'use strict';
-const T={L1:3.7,L2:3.5,TO:4.5,UA:2.7,FA:2.5,neck:2.45,stride:0.88,rlean:0.28,leg:1.65,arm:1.3,body:1.0,pads:1.0,head:0.9,hand:1.35,belt:0.8,pstripe:0.6,hstripe:0.75,mask:0.5,logo:1,num:0.55,tv:0.85,eye:1,gloss:0.35,seam:0.2,seamK:0.5,shade:0.34,hi:0.2,line:0.42,ink:'#0d1220'};
+const T={L1:3.7,L2:3.5,TO:4.5,UA:2.7,FA:2.5,neck:2.45,stride:0.88,rlean:0.28,leg:1.65,arm:1.3,body:1.0,pads:1.0,head:0.9,hand:1.35,belt:0.8,pstripe:0.6,hstripe:0.75,mask:0.5,logo:1,num:0.55,tv:0.85,eye:1,gloss:0.35,seam:0.2,seamK:0.25,shade:0.17,hi:0.2,line:0.42,ink:'#0d1220'};
 const SK=[['#f1c9a0','#d9a97c'],['#c68c5f','#a96f45'],['#8a5a3b','#6e4429']];
 const hx6=h=>typeof h==='string'&&/^#[0-9a-fA-F]{6}$/.test(h)?h:'#808080',fgHx=(v,d)=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v:d;
 const FG_OL={w:.45,col:c=>shK(c,.5)};
@@ -3572,8 +3556,9 @@ const lum=h=>{const n=parseInt(hx6(h).slice(1),16);return(.3*((n>>16)&255)+.59*(
 const mix=(a,b,t)=>{const p=h=>{const n=parseInt(hx6(h).slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]},A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 /* light and dark steps that also work on white and on black cloth */
 const dk=(h,t)=>mix(h,lum(h)>.8?'#5b6b86':'#070a16',t);
+const LOOKS=['matte','metal','chrome','camo','pixel','carbon','fade','pin','tiger','ice','hex'];
 function fgPal(u,tone){const h=u.helmet,j=u.jersey,H=hx6(h.shell),J=hx6(j.main),SL=fgHx(j.sleeve,J),P=hx6(u.pants.main),S=hx6(u.socks.main),t=hx6(j.trim),G=hx6(u.gloves||j.trim),B=hx6(u.shoes),Q=hx6(u.pants.stripe),C=hx6(u.socks.stripe),HS=hx6(h.stripe);
- return{H,hk:shK(H,.78),hl:shK(H,1.16),hs:HS,m:hx6(h.mask),lg:fgHx(h.logo,HS),J,jl:shK(J,1.18),jk:shK(J,.78),t,tk:shK(t,.78),n:fgHx(j.number,t),sl:SL,slk:shK(SL,.76),P,pk:shK(P,.74),q:Q,qk:shK(Q,.78),S,sk:shK(S,.78),c:C,ck:shK(C,.78),g:G,gk:shK(G,.78),b:B,bk:shK(B,.78),skin:tone,skd:shK(tone,.8),e:'#1a1a1a'}}
+ return Object.assign({H,hk:shK(H,.78),hl:shK(H,1.16),hs:HS,m:hx6(h.mask),lg:fgHx(h.logo,HS),J,jl:shK(J,1.18),jk:shK(J,.78),t,tk:shK(t,.78),n:fgHx(j.number,t),sl:SL,slk:shK(SL,.76),P,pk:shK(P,.74),q:Q,qk:shK(Q,.78),S,sk:shK(S,.78),c:C,ck:shK(C,.78),g:G,gk:shK(G,.78),b:B,bk:shK(B,.78),skin:tone,skd:shK(tone,.8),e:'#1a1a1a'},LOOKS.includes(h.look)&&{lh:h.look},Object.prototype.hasOwnProperty.call(ART,h.art)&&{art:h.art,ltr:GLY[String(h.letter||'M').toUpperCase()[0]]?String(h.letter||'M').toUpperCase()[0]:'M'},h.bare&&{ns:1},LOOKS.includes(j.look)&&{lj:j.look},LOOKS.includes(u.pants.look)&&{lp:u.pants.look})}
 const L1=T.L1,L2=T.L2,TO=T.TO,UA=T.UA,FA=T.FA;
 const POSES={
  stand:{lean:.08,hd:.04,tilt:0,legs:[[.20,.12],[-.16,.06]],arms:[[.12,.42],[-.16,.12]]},
@@ -3604,7 +3589,40 @@ function limb(c,a,b,wa,wb,col,sm){limbP(c,a,b,wa,wb);fill(c,col,sm)}
 function band(c,a,b,t0,t1,w,col){const p=F(a,b,t0),q=F(a,b,t1);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.lineWidth=w;c.lineCap='butt';c.strokeStyle=col;c.stroke()}
 /* light from above and in front, shade below and behind, painted only on what is already there */
 function light(c,p,q,k){const g=c.createLinearGradient(p[0],p[1],q[0],q[1]);if(!g)return;g.addColorStop(0,'rgba(255,255,255,'+T.hi*k+')');g.addColorStop(.42,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(8,12,34,0)');g.addColorStop(1,'rgba(8,12,34,'+T.shade*k+')');c.fillStyle=g;c.fill()}
-function leg(c,l,hip,pl,far){const k=l.k,an=l.an,f=far?.30:0,D=x=>far?dk(x,f):x,W=T.leg,below=F(k,an,.18);
+/* ---- styles: the pattern of a piece, in its own frame: a = up along the piece (0 to L), b = across it (-W to W). The caller has clipped to the piece and turned the canvas.
+   A man is 25 to 60 screen pixels tall, so every pattern is a few big shapes: they must read as a style, not as noise. D = the far side's darker colours ---- */
+const CAMO=[[.2,-1.5,1.5,.9,.3],[1.5,1.3,1.35,.85,-.4],[2.9,-1.1,1.5,.8,.2],[4.1,1.0,1.4,.8,-.2],[5.3,-1.2,1.2,.8,.4]],CAMO2=[[1.0,-.2,.8,.5,.5],[2.3,.8,.9,.5,-.3],[3.6,-.4,.85,.5,.2],[.2,1.5,.8,.5,0],[4.9,.2,.8,.45,-.4],[2.0,-1.9,.8,.5,.3]];
+const PIX='1021002120110201210021012001120210012',SHARD=[[0,-3,1.9,-2.2,1.2,.1,1],[0,.2,1.4,1.0,.2,2.7,-1],[1.5,.3,3.3,1.2,1.7,3,1],[1.9,-2.7,3.8,-1.5,2.4,.2,-1],[3.1,.4,5.2,.2,4.1,2.6,-1],[3.7,-2.9,5.8,-1.6,4.3,.2,1]];
+function tex(c,st,col,alt,L,W,D,helm){D=D||(x=>x);const rc=(a,b,h,w,k)=>{c.fillStyle=D(k);c.fillRect(a,b,h,w)},ell=(q,k)=>{c.fillStyle=D(k);q.forEach(e=>{if(e[0]-1<L){c.beginPath();c.ellipse(e[0],e[1],e[3],e[2],e[4],0,7);c.fill()}})};
+ const gr=(x0,y0,x1,y1,S)=>{const g=c.createLinearGradient(x0,y0,x1,y1);if(!g)return;S.forEach(q=>g.addColorStop(q[0],D(q[1])));c.fillStyle=g;c.fillRect(-1.5,-W-1,L+3,W*2+2)},dark=lum(col)<.13;
+ if(BOLD){const dk2=lum(col)<.13,A=dk2?mix(col,'#ffffff',.42):dk(col,.72),B=mix(col,'#ffffff',dk2?.62:.6);
+  if(st==='camo'){ell([[.1,-1.5,1.7,1.25,.3],[2.4,1.1,1.75,1.2,-.3],[4.9,-1.0,1.7,1.15,.2]],A);ell([[1.6,-1.4,1.0,.7,.3],[4.1,1.6,1.0,.7,-.2]],B);return}
+  if(st==='pixel'){const g=1.5;let i=0;for(let a=-.3;a<L+.4;a+=g)for(let b=-W-.1;b<W+.2;b+=g){const v='A.BA.A.AB.A.'[i++%12];if(v!=='.')rc(a,b,g+.04,g+.04,v==='A'?A:B)}return}
+  if(st==='hex'){const h=1.02,v=h*.866;let i=0;c.fillStyle=D(lum(col)>.7?dk(col,.42):mix(col,'#ffffff',.5));for(let a=.1;a<L+1;a+=h*1.75,i++)for(let b=-W+(i%2)*v*1.15;b<W+v;b+=v*2.3){c.beginPath();for(let k=0;k<6;k++){const t=k*PI/3;c[k?'lineTo':'moveTo'](a+h*Math.cos(t),b+h*Math.sin(t))}c.closePath();c.fill()}return}
+  if(st==='ice'){[[[-.4,-3],[2.7,-3],[.9,1.2]],[[1.6,3],[4.6,3],[3.4,-1.4]],[[4.2,-3],[6.4,-3],[5.4,.8]]].forEach(q=>{poly(c,q);c.fillStyle=D(lum(col)>.7?mix(col,'#58b4e6',.7):mix(col,'#eaf8ff',.86));c.fill()});return}
+  if(st==='tiger'){c.fillStyle=D(lum(col)<.22?alt:dk(col,.9));for(let a=-.1,i=0;a<L+.9;a+=1.62,i++){const s=i%2?1:-1;c.beginPath();c.moveTo(a-.62,s*(W+.6));c.lineTo(a+.1,-s*W*1.05);c.lineTo(a+.82,s*(W+.6));c.closePath();c.fill()}return}
+  if(st==='metal'){gr(L,W,0,-W,[[0,dk(col,.18)],[.3,col],[.42,mix(col,'#ffffff',.85)],[.55,mix(col,'#ffffff',.85)],[.68,col],[1,dk(col,.5)]]);return}
+  if(st==='pin'){c.fillStyle=D(alt);for(let b=-W+.75;b<W;b+=1.55)c.fillRect(-1.5,b,L+3,.5);return}
+  if(st==='carbon'){rc(-1.5,-W-1,L+3,W*2+2,dk2?mix(col,'#ffffff',.08):dk(col,.62));const g=1.05;let j=0;for(let a=-.6;a<L+.6;a+=g,j++)for(let b=-W-.4+(j%2)*g;b<W+.4;b+=g*2)rc(a,b,g,g,dk2?mix(col,'#ffffff',.34):dk(col,.28));return}}
+ if(st==='chrome'){gr(L,0,0,0,[[0,mix(col,'#ffffff',.72)],[.2,mix(col,'#ffffff',.3)],[.43,mix(col,'#ffffff',.88)],[.5,dk(col,.66)],[.74,dk(col,.1)],[1,mix(col,'#ffffff',.5)]])}
+ else if(st==='metal'){gr(L,W,0,-W,[[0,mix(col,'#ffffff',.2)],[.3,mix(col,'#ffffff',.62)],[.46,col],[.66,mix(col,'#ffffff',.26)],[1,dk(col,.42)]])}
+ else if(st==='camo'){ell(CAMO,dark?mix(col,'#ffffff',.34):dk(col,.62));ell(CAMO2,dark?mix(col,'#ffffff',.17):mix(col,'#ffffff',.32))}
+ else if(st==='pixel'){const g=.82;let i=0;for(let a=-.4;a<L+.4;a+=g)for(let b=-W-.2;b<W+.2;b+=g){const v=PIX[(i*7+(i>>3))%PIX.length];i++;if(v==='1')rc(a,b,g+.04,g+.04,dark?mix(col,'#ffffff',.26):dk(col,.66));else if(v==='2')rc(a,b,g+.04,g+.04,mix(col,'#ffffff',dark?.12:.3))}}
+ else if(st==='carbon'){rc(-1.5,-W-1,L+3,W*2+2,dark?mix(col,'#ffffff',.1):dk(col,.3));const g=.62;let j=0;for(let a=-.6;a<L+.6;a+=g,j++)for(let b=-W-.4+(j%2)*g;b<W+.4;b+=g*2)rc(a,b,g,g,dark?mix(col,'#ffffff',.3):dk(col,.68))}
+ else if(st==='fade'){if(helm)gr(0,W,0,-W,[[.2,col],[.85,alt]]);else gr(L,0,0,0,[[.22,col],[.95,alt]])}
+ else if(st==='pin'){c.fillStyle=D(alt);for(let b=-W+.35;b<W;b+=1.12)c.fillRect(-1.5,b,L+3,.27)}
+ else if(st==='tiger'){c.fillStyle=D(lum(col)<.22?alt:dk(col,.88));let i=0;for(let a=.1;a<L+.6;a+=.92,i++){const s=i%2?1:-1,w=W*(i%3?1.25:1.0);c.beginPath();c.moveTo(a-.05,s*(W+.5));c.quadraticCurveTo(a+.1,s*W*.4,a-.55,s*(W-w));c.quadraticCurveTo(a+.55,s*W*.35,a+.55,s*(W+.5));c.closePath();c.fill()}}
+ else if(st==='ice'){SHARD.forEach(q=>{poly(c,[[q[0],q[1]],[q[2],q[3]],[q[4],q[5]]]);c.fillStyle=D(q[6]>0?mix(col,'#eaf8ff',.62):dk(col,.26));c.fill()});c.lineWidth=.26;c.strokeStyle=D('#eaf8ff');c.beginPath();[[0,-2.6,2.6,.2],[2.6,.2,1.4,2.8],[2.6,.2,5.6,-1.4]].forEach(q=>{c.moveTo(q[0],q[1]);c.lineTo(q[2],q[3])});c.stroke()}
+ else if(st==='hex'){const h=.78,v=h*.866;c.lineWidth=.24;c.strokeStyle=D(lum(col)<.5?mix(col,'#ffffff',.5):dk(col,.5));c.beginPath();let i=0;for(let a=0;a<L+1;a+=h*1.5,i++)for(let b=-W-v+(i%2)*v;b<W+v;b+=v*2){for(let k=0;k<6;k++){const t=k*PI/3;c[k?'lineTo':'moveTo'](a+h*Math.cos(t),b+h*Math.sin(t))}c.closePath()}c.stroke()}}
+let BOLD=false;const FULL=2.4;   /* from this many screen pixels a game unit the man wears the full pattern (a PC, a man zoomed in); below it the bold one (phones and iPads: 1.1 to 2.3) */
+const small=k=>{BOLD=k/((typeof devicePixelRatio==='number'&&devicePixelRatio)||1)<FULL};
+const PLN=st=>st&&st!=='matte';
+/* paint a style on the piece whose outline is path(); o = the frame's zero, u = its up direction */
+function wear(c,st,path,o,u,col,alt,L,W,D,helm){if(!PLN(st))return;c.save();path();c.clip();c.transform(u[0],u[1],-u[1],u[0],o[0],o[1]);tex(c,st,col,alt,L,W,D,helm);c.restore()}
+const wearLimb=(c,st,a,b,wa,wb,col,alt,D)=>{if(!PLN(st))return;const l=Math.hypot(a.x-b.x,a.y-b.y)||1;wear(c,st,()=>limbP(c,a,b,wa,wb),[b.x,b.y],[(a.x-b.x)/l,(a.y-b.y)/l],col,alt,l+wa/2,wa/2,D)};
+const plate=pl=>Math.abs(lum(pl.J)-lum(pl.n))>.2?pl.J:dk(pl.n,.8);   /* behind a number on a patterned jersey */
+const LK=st=>st==='matte'?.45:st==='chrome'||st==='metal'?.55:1;
+function leg(c,l,hip,pl,far){const k=l.k,an=l.an,f=far?.15:0,D=x=>far?dk(x,f):x,W=T.leg,below=F(k,an,.18);
  limbP(c,F(k,an,.1),an,W*1.42,W*1.0);fill(c,D(pl.S),1);
  band(c,k,an,.5,.62,W*1.24,D(pl.c));
  const t=l.t,d=[Math.cos(t),Math.sin(t)],n=[-d[1],d[0]],P=(a,b)=>[an.x+d[0]*a+n[0]*b,an.y+d[1]*a+n[1]*b];
@@ -3612,26 +3630,39 @@ function leg(c,l,hip,pl,far){const k=l.k,an=l.an,f=far?.30:0,D=x=>far?dk(x,f):x,
  poly(c,[P(-1,.5),P(1.75,.5),P(1.6,.76),P(-.95,.76)]);c.fillStyle=lum(pl.b)>.5?dk(pl.b,.5):'#8f96a3';c.fill();
  /* the pants: thigh into knee */
  limbP(c,hip,k,W*1.98,W*1.42);if(T.seam)seam(c,D(pl.P));limbP(c,k,below,W*1.42,W*1.34);if(T.seam)seam(c,D(pl.P));
- limbP(c,k,below,W*1.42,W*1.34);fill(c,D(pl.P));limbP(c,hip,k,W*1.98,W*1.42);fill(c,D(pl.P));if(!far)light(c,[hip.x+1,hip.y-1],[k.x-1,k.y+1.2],.8);
+ limbP(c,k,below,W*1.42,W*1.34);fill(c,D(pl.P));limbP(c,hip,k,W*1.98,W*1.42);fill(c,D(pl.P));wearLimb(c,pl.lp,hip,k,W*1.98,W*1.42,pl.P,pl.q,D);if(!far){limbP(c,hip,k,W*1.98,W*1.42);light(c,[hip.x+1,hip.y-1],[k.x-1,k.y+1.2],.8*LK(pl.lp))}
  if(!far){c.beginPath();c.moveTo(hip.x,hip.y);c.lineTo(k.x,k.y);c.lineTo(below.x,below.y);c.lineWidth=T.pstripe;c.lineCap='butt';c.lineJoin='round';c.strokeStyle=pl.q;c.stroke()}}
-function arm(c,s,a,pl,far){const D=x=>far?dk(x,.30):x,W=T.arm;
+function arm(c,s,a,pl,far){const D=x=>far?dk(x,.15):x,W=T.arm;
  limb(c,a.e,a.w,W*1.22,W*.95,D(pl.skin),1);
  const h=F(a.e,a.w,1.12);limb(c,F(a.e,a.w,.93),h,T.hand,T.hand*1.05,D(pl.g),1);
- limb(c,s,F(s,a.e,.86),W*(far?1.7:1.95),W*1.4,D(pl.sl),1);if(!far)light(c,[s.x+.4,s.y-1.3],[a.e.x-.6,a.e.y+.8],1);
+ {const q=F(s,a.e,.86),w=W*(far?1.7:1.95),st=pl.sl===pl.J?pl.lj:'';limb(c,s,q,w,W*1.4,D(pl.sl),1);wearLimb(c,st,s,q,w,W*1.4,pl.J,pl.t,D);if(!far){limbP(c,s,q,w,W*1.4);light(c,[s.x+.4,s.y-1.3],[a.e.x-.6,a.e.y+.8],LK(st))}}
  band(c,s,a.e,.74,1.02,W*1.4,D(pl.t));
- if(!far&&T.tv){const m=F(s,a.e,.22),r=Math.atan2(a.e.y-s.y,a.e.x-s.x)-PI/2;c.save();c.translate(m.x,m.y);c.rotate(r);c.fillStyle=pl.n;c.fillRect(-.62*T.tv,-.8*T.tv,.44*T.tv,1.5*T.tv);c.fillRect(.18*T.tv,-.8*T.tv,.44*T.tv,1.5*T.tv);c.restore()}}
+ if(!far&&T.tv){const m=F(s,a.e,.22),r=Math.atan2(a.e.y-s.y,a.e.x-s.x)-PI/2;c.save();c.translate(m.x,m.y);c.rotate(r);if(PLN(pl.lj)&&pl.sl===pl.J){c.fillStyle=plate(pl);c.fillRect(-.9*T.tv,-1.05*T.tv,1.8*T.tv,2*T.tv)}c.fillStyle=pl.n;c.fillRect(-.62*T.tv,-.8*T.tv,.44*T.tv,1.5*T.tv);c.fillRect(.18*T.tv,-.8*T.tv,.44*T.tv,1.5*T.tv);c.restore()}}
 function dome(c){c.beginPath();c.moveTo(2.55,-.62);c.bezierCurveTo(2.3,-2.3,.9,-3.0,-.5,-2.95);c.bezierCurveTo(-2.2,-2.85,-3.15,-1.6,-3.1,-.05);c.bezierCurveTo(-3.08,.9,-2.8,1.6,-2.35,2.15);c.bezierCurveTo(-1.5,2.35,-.6,2.3,.15,2.62);c.bezierCurveTo(.75,2.7,1.0,2.2,.95,1.6);c.bezierCurveTo(.9,1.0,.75,.5,1.05,-.05);c.bezierCurveTo(1.45,-.5,2.0,-.62,2.55,-.62);c.closePath()}
+/* ---- the helmet's logo (version 5): helmet.art = one of MY TEAM's logos, on a circle of radius 10. No art, or a name it doesn't know = the wing ---- */
+const ART={star:[[0,-10],[3.2,-3.5],[10,-3.2],[4.8,1.4],[6.4,8.8],[0,4.8],[-6.4,8.8],[-4.8,1.4],[-10,-3.2],[-3.2,-3.5]],dia:[[0,-10],[8,0],[0,10],[-8,0]],plus:[[-3.2,-9.5],[3.2,-9.5],[3.2,-3.2],[9.5,-3.2],[9.5,3.2],[3.2,3.2],[3.2,9.5],[-3.2,9.5],[-3.2,3.2],[-9.5,3.2],[-9.5,-3.2],[-3.2,-3.2]],
+ peak:[[-10,8],[-3.4,-4.5],[-.6,-.8],[3,-9],[10,8]],bolt:[[4,-10.5],[-7.5,2],[-1.2,2],[-4,10.5],[7.5,-3],[1.4,-3]],spark:[[0,-11],[3,-3],[11,0],[3,3],[0,11],[-3,3],[-11,0],[-3,-3]],
+ shield:[[-8,-8.2],[0,-10],[8,-8.2],[8,0],[5.6,6],[0,10],[-5.6,6],[-8,0]],burst:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(i=>{const r=i%2?5.6:10.5,a=i*Math.PI/8-Math.PI/2;return[Math.cos(a)*r,Math.sin(a)*r]}),crown:[[-8.6,8],[-10,-6.5],[-4.8,-.8],[0,-9.5],[4.8,-.8],[10,-6.5],[8.6,8]],ball:1,crest:1,M:1};
+/* block letters and numbers as strokes on x -5..5, y -7..7, so no font is needed and nothing waits for one */
+const GLY={A:'-5,7 -5,-3 -2,-7 2,-7 5,-3 5,7|-5,2 5,2',B:'-5,-7 2.5,-7 4.6,-5 4.6,-2 2.5,0 5,2 5,5 3,7 -5,7 -5,-7|-5,0 2.5,0',C:'5,-4 3,-7 -3,-7 -5,-4 -5,4 -3,7 3,7 5,4',D:'-5,-7 1.5,-7 5,-3.5 5,3.5 1.5,7 -5,7 -5,-7',E:'5,-7 -5,-7 -5,7 5,7|-5,0 3,0',F:'5,-7 -5,-7 -5,8.6|-5,0 3,0',G:'5,-4 3,-7 -3,-7 -5,-4 -5,4 -3,7 5,7 5,1 .5,1',H:'-5,-8.6 -5,8.6|5,-8.6 5,8.6|-5,0 5,0',I:'-4,-7 4,-7|0,-7 0,7|-4,7 4,7',J:'5,-8.6 5,4 3,7 -3,7 -5,4 -5,2',K:'-5,-8.6 -5,8.6|5.4,-8.2 -4,.8|-1,-1 5.6,8.2',L:'-5,-8.6 -5,7 5.6,7',M:'-6,8.6 -6,-6.5 0,2.5 6,-6.5 6,8.6',N:'-5,8.6 -5,-6.5 5,6.5 5,-8.6',O:'-3,-7 3,-7 5,-4 5,4 3,7 -3,7 -5,4 -5,-4 -3,-7',P:'-5,8.6 -5,-7 3,-7 5,-5 5,-.5 3,1.5 -5,1.5',Q:'-3,-7 3,-7 5,-4 5,4 3,7 -3,7 -5,4 -5,-4 -3,-7|1,2.6 6,8.4',R:'-5,8.6 -5,-7 3,-7 5,-5 5,-1 3,1 -5,1|.5,1 5.4,8.4',S:'5,-4.5 3,-7 -3,-7 -5,-5 -5,-2 -3,0 3,0 5,2 5,5 3,7 -3,7 -5,4.5',T:'-6.4,-7 6.4,-7|0,-7 0,8.6',U:'-5,-8.6 -5,4 -3,7 3,7 5,4 5,-8.6',V:'-5.6,-8.4 0,6.4 5.6,-8.4',W:'-6.6,-8.4 -3.6,6.4 0,-3 3.6,6.4 6.6,-8.4',X:'-5.6,-8.2 5.6,8.2|5.6,-8.2 -5.6,8.2',Y:'-5.6,-8.2 0,0 5.6,-8.2|0,0 0,8.6',Z:'-5.6,-7 4.6,-7 -4.6,7 5.6,7',0:'-3,-7 3,-7 5,-4 5,4 3,7 -3,7 -5,4 -5,-4 -3,-7',1:'-3.6,-4 0,-6.6 0,7|-4,7 4,7',2:'-5,-4 -3,-7 3,-7 5,-5 5,-2 -5,7 5.6,7',3:'-5,-7 5,-7 .5,-1 3.5,-.5 5,2 5,5 3,7 -3,7 -5,5',4:'3,8.6 3,-7 -5.6,3 6.4,3',5:'5,-7 -4.6,-7 -4.6,-1 3,-1 5,1 5,5 3,7 -5,7',6:'4.6,-5.5 3,-7 -3,-7 -5,-4 -5,5 -3,7 3,7 5,5 5,1.5 3,-.5 -5,-.5',7:'-5.6,-7 5,-7 -1.5,8.6',8:'-3,0 -4.6,-2 -4.6,-5 -3,-7 3,-7 4.6,-5 4.6,-2 3,0 -3,0 -5,2 -5,5 -3,7 3,7 5,5 5,2 3,0',9:'-4.6,5.5 -3,7 3,7 5,4 5,-5 3,-7 -3,-7 -5,-5 -5,-1.5 -3,.5 5,.5'};
+function badge(c,pl,big){const k=pl.art,g=(big?1.72:1.9)/10,ink=dk(pl.H,lum(pl.H)<.12?.85:.6);c.save();c.translate(-.72,-.02);c.scale(g*(pl.fx<0&&k==='M'?-1:1),g);c.rotate(k==='M'?0:.04);c.lineJoin='miter';c.lineCap='butt';
+ const edge=big?2.6:2;
+ if(k==='M'){const q=()=>{c.beginPath();GLY[pl.ltr].split('|').forEach(t=>t.split(' ').forEach((p,i)=>{const[x,y]=p.split(',');i?c.lineTo(+x*1.06,+y*1.02):c.moveTo(+x*1.06,+y*1.02)}))};c.miterLimit=3;q();c.lineWidth=4+edge;c.strokeStyle=ink;c.stroke();q();c.lineWidth=big?3.9:4.3;c.strokeStyle=pl.lg;c.stroke()}
+ else if(k==='ball'){c.rotate(-.42);c.scale(.88,.88);const e=()=>{c.beginPath();c.moveTo(-11,0);c.quadraticCurveTo(0,-13.5,11,0);c.quadraticCurveTo(0,13.5,-11,0);c.closePath()};e();c.lineWidth=edge;c.strokeStyle=ink;c.stroke();e();c.fillStyle=pl.lg;c.fill();c.save();e();c.clip();c.fillStyle=ink;c.fillRect(-7.4,-9,big?1.7:2.1,18);c.fillRect(big?5.7:5.3,-9,big?1.7:2.1,18);c.restore();if(big){c.fillStyle=ink;c.fillRect(-3,-2.6,6,1.3);[-2,0,2].forEach(x=>c.fillRect(x-.5,-3.8,1,3.6))}}
+ else if(k==='crest'){c.beginPath();c.arc(0,0,10,0,7);c.lineWidth=edge;c.strokeStyle='#5c4203';c.stroke();c.fillStyle='#ffd24a';c.fill();poly(c,big?[[0,-7],[6.2,-2],[4,6],[-4,6],[-6.2,-2]]:[[0,-6.4],[6,0],[0,6.4],[-6,0]]);c.fillStyle='#d92626';c.fill()}
+ else{poly(c,ART[k]);c.lineWidth=edge;c.strokeStyle=ink;c.stroke();poly(c,ART[k]);c.fillStyle=pl.lg;c.fill()}
+ c.restore()}
 function head(c,S,pl){c.save();c.translate(S.head.x,S.head.y);c.rotate(S.tilt);c.scale(T.head,T.head);
  c.beginPath();c.ellipse(1.15,.95,1.35,1.6,0,0,7);fill(c,dk(pl.skin,.12),1);
  c.beginPath();c.ellipse(1.4,.05,1.2,.62,.1,0,7);c.fillStyle='rgba(10,8,14,.55)';c.fill();
  if(T.eye){c.beginPath();c.ellipse(1.75,.42,.26,.34,0,0,7);c.fillStyle='#14141a';c.fill()}
- dome(c);fill(c,pl.H,1);c.save();dome(c);c.clip();
- dome(c);light(c,[1,-3],[-1.2,2.6],1.15);
- if(T.gloss){c.beginPath();c.ellipse(.75,-1.95,.95,.42,.38,0,7);c.fillStyle='rgba(255,255,255,'+T.gloss+')';c.fill()}
- c.beginPath();c.moveTo(2.6,-1.05);c.bezierCurveTo(2.1,-2.5,.9,-2.75,-.5,-2.75);c.bezierCurveTo(-2.1,-2.65,-2.95,-1.5,-2.95,0);c.lineWidth=T.hstripe;c.strokeStyle=pl.hs;c.stroke();
+ dome(c);fill(c,pl.H,1);wear(c,pl.lh,()=>dome(c),[-.3,2.5],[0,-1],pl.H,pl.hs,5.5,3,null,1);c.save();dome(c);c.clip();
+ dome(c);light(c,[1,-3],[-1.2,2.6],1.15*LK(pl.lh));
+ if(T.gloss&&pl.lh!=='matte'){c.beginPath();c.ellipse(.75,-1.95,.95,.42,.38,0,7);c.fillStyle='rgba(255,255,255,'+T.gloss+')';c.fill()}
+ c.beginPath();c.moveTo(2.6,-1.05);c.bezierCurveTo(2.1,-2.5,.9,-2.75,-.5,-2.75);c.bezierCurveTo(-2.1,-2.65,-2.95,-1.5,-2.95,0);c.lineWidth=T.hstripe;c.strokeStyle=pl.hs;if(!pl.ns)c.stroke();
  c.restore();
  /* the logo: a swept wing in LOGO COLOR */
- const g=T.logo;c.save();c.translate(-.85,-.1);c.scale(g,g);poly(c,[[-1.35,.75],[-.5,-.15],[-1.1,-.3],[.2,-.95],[1.35,-1.0],[.95,-.45],[.55,.15],[-.1,.55]]);c.fillStyle=pl.lg;c.fill();c.restore();
+ if(pl.art)badge(c,pl,!BOLD);else{const g=T.logo;c.save();c.translate(-.85,-.1);c.scale(g,g);poly(c,[[-1.35,.75],[-.5,-.15],[-1.1,-.3],[.2,-.95],[1.35,-1.0],[.95,-.45],[.55,.15],[-.1,.55]]);c.fillStyle=pl.lg;c.fill();c.restore();}
  /* the cage */
  const m=()=>{c.beginPath();c.moveTo(1.9,-.45);c.bezierCurveTo(2.9,.1,3.15,.9,2.85,2.25);c.lineTo(.8,2.1);c.moveTo(.85,1.12);c.lineTo(3.0,1.18)};c.lineCap='round';c.lineJoin='round';
  m();c.lineWidth=T.mask+.42;c.strokeStyle=dk(pl.m,.72);c.stroke();m();c.lineWidth=T.mask;c.strokeStyle=pl.m;c.stroke();
@@ -3640,14 +3671,14 @@ function fgDraw(c,S,pl){c.save();c.translate(S.tx,S.ty);
  const hip=S.hip,sh=S.sh,u=[(sh.x-hip.x)/TO,(sh.y-hip.y)/TO],f=[-u[1],u[0]],Q=(a,b)=>[hip.x+u[0]*a+f[0]*b,hip.y+u[1]*a+f[1]*b],pt=q=>({x:q[0],y:q[1]}),W=T.body;
  const s0=pt(Q(TO-.75,.1)),s1=pt(Q(TO-.8,-.1)),dx=s0.x-sh.x,dy=s0.y-sh.y,ar=S.arms.map(a=>({e:{x:a.e.x+dx*.6,y:a.e.y+dy*.6},w:a.w}));
  arm(c,s1,ar[1],pl,true);leg(c,S.legs[1],hip,pl,true);
- smooth(c,[Q(1.1,1.6*W),Q(1.1,-1.6*W),Q(-.4,-2.05*W),Q(-1.5,-1.35*W),Q(-1.5,1.2*W),Q(-.5,1.75*W)]);fill(c,pl.P,1);
+ smooth(c,[Q(1.1,1.6*W),Q(1.1,-1.6*W),Q(-.4,-2.05*W),Q(-1.5,-1.35*W),Q(-1.5,1.2*W),Q(-.5,1.75*W)]);fill(c,pl.P,1);wear(c,pl.lp,()=>smooth(c,[Q(1.1,1.6*W),Q(1.1,-1.6*W),Q(-.4,-2.05*W),Q(-1.5,-1.35*W),Q(-1.5,1.2*W),Q(-.5,1.75*W)]),Q(-1.6,0),u,pl.P,pl.q,2.8,2.1);
  leg(c,S.legs[0],hip,pl,false);
  limb(c,pt(Q(TO-.5,.2)),S.head,1.7,1.7,dk(pl.skin,.3),1);
  const body=()=>smooth(c,[Q(-.2,1.75*W),Q(1.3,1.6*W),Q(2.7,2.0*W),Q(TO-.8,2.35*W),Q(TO+.1,1.7*W),Q(TO+.4,.2),Q(TO+.1,-1.6*W),Q(TO-.9,-2.35*W),Q(2.3,-1.95*W),Q(1.0,-1.6*W),Q(-.2,-1.85*W)]);
- body();fill(c,pl.J,1);c.save();body();c.clip();body();light(c,Q(TO+.4,1.6),Q(-.2,-1.6),1.1);
+ body();fill(c,pl.J,1);wear(c,pl.lj,body,Q(-.2,0),u,pl.J,pl.t,TO+.6,2.4);c.save();body();c.clip();body();light(c,Q(TO+.4,1.6),Q(-.2,-1.6),1.1*LK(pl.lj));
  c.beginPath();let a=Q(-.02,-3),b=Q(-.02,3);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineWidth=T.belt;c.lineCap='butt';c.strokeStyle=pl.t;c.stroke();c.restore();
  /* the side number, on the ribs */
- const nb=(v)=>{poly(c,[Q(.95,v),Q(2.75,v),Q(2.75,v+T.num),Q(.95,v+T.num)]);c.fillStyle=pl.n;c.fill()};nb(.35);nb(.35+T.num*1.65);
+ if(PLN(pl.lj)){c.save();body();c.clip();poly(c,[Q(.6,0),Q(3.1,0),Q(3.1,.7+T.num*2.65),Q(.6,.7+T.num*2.65)]);c.fillStyle=plate(pl);c.fill();c.restore()}const nb=(v)=>{poly(c,[Q(.95,v),Q(2.75,v),Q(2.75,v+T.num),Q(.95,v+T.num)]);c.fillStyle=pl.n;c.fill()};nb(.35);nb(.35+T.num*1.65);
  head(c,S,pl);arm(c,s0,ar[0],pl,false);c.restore()}
 /* ---- front and back ---- */
 function fgFrontSolve(kind,ph){const P=(x,y)=>({x,y});let G;
@@ -3662,26 +3693,26 @@ function fgFrontDraw(c,G,pl,ol,back){if(back){backDraw(c,backSolve(G.kind,G.ph),
  ord.forEach(i=>{const an=G.ank[i],k=G.knee[i],h=G.hip[i],s=i?1:-1,below=F(k,an,.18);
   limb(c,F(k,an,.1),an,W*1.36,W*1.02,pl.S,1);band(c,k,an,.46,.58,W*1.2,pl.c);
   smooth(c,[[an.x-1.0,an.y-.4],[an.x+1.0,an.y-.4],[an.x+1.25,an.y+.4],[an.x+1.0,an.y+.76],[an.x-1.0,an.y+.76],[an.x-1.25,an.y+.4]]);fill(c,pl.b,1);
-  limbP(c,k,below,W*1.42,W*1.34);seam(c,pl.P);limb(c,h,k,W*1.72,W*1.42,pl.P,1);light(c,[h.x,h.y-1],[k.x,k.y+1.4],.8);limb(c,k,below,W*1.42,W*1.34,pl.P);
+  limbP(c,k,below,W*1.42,W*1.34);seam(c,pl.P);limb(c,h,k,W*1.72,W*1.42,pl.P,1);wearLimb(c,pl.lp,h,k,W*1.72,W*1.42,pl.P,pl.q);limbP(c,h,k,W*1.72,W*1.42);light(c,[h.x,h.y-1],[k.x,k.y+1.4],.8*LK(pl.lp));limb(c,k,below,W*1.42,W*1.34,pl.P);wearLimb(c,pl.lp,k,below,W*1.42,W*1.34,pl.P,pl.q);
   c.beginPath();c.moveTo(h.x+s*W*.68,h.y+.4);c.lineTo(k.x+s*W*.56,k.y);c.lineTo(below.x+s*W*.52,below.y);c.lineWidth=T.pstripe*.8;c.lineCap='butt';c.strokeStyle=pl.q;c.stroke()});
  const ww=G.wW/2,hw=G.shW/2*T.pads,wy=G.wY,sy=G.shY,my=(wy+sy)/2;
- smooth(c,[[-ww-.1,wy-.3],[ww+.1,wy-.3],[G.hip[1].x+1.5,G.hip[1].y+.7],[0,G.hip[0].y+1.3],[G.hip[0].x-1.5,G.hip[0].y+.7]]);fill(c,pl.P,1);
- const armF=i=>{const s=i?1:-1,sp={x:s*(hw-1.0),y:sy+.75},e=G.elb[i],w=G.hand[i],A=T.arm;limb(c,e,w,A*1.2,A*.95,pl.skin,1);limb(c,F(e,w,.95),F(e,w,1.12),T.hand,T.hand,pl.g,1);limb(c,sp,F(sp,e,.86),A*1.95,A*1.4,pl.sl,1);light(c,[sp.x,sp.y-1.4],[e.x,e.y+.8],1);band(c,sp,e,.74,1.02,A*1.4,pl.t)};
+ const seatF=()=>smooth(c,[[-ww-.1,wy-.3],[ww+.1,wy-.3],[G.hip[1].x+1.5,G.hip[1].y+.7],[0,G.hip[0].y+1.3],[G.hip[0].x-1.5,G.hip[0].y+.7]]);seatF();fill(c,pl.P,1);wear(c,pl.lp,seatF,[0,G.hip[0].y+1.3],[0,-1],pl.P,pl.q,2.2,2.6);
+ const armF=i=>{const s=i?1:-1,sp={x:s*(hw-1.0),y:sy+.75},e=G.elb[i],w=G.hand[i],A=T.arm;limb(c,e,w,A*1.2,A*.95,pl.skin,1);limb(c,F(e,w,.95),F(e,w,1.12),T.hand,T.hand,pl.g,1);const st=pl.sl===pl.J?pl.lj:'',q=F(sp,e,.86);limb(c,sp,q,A*1.95,A*1.4,pl.sl,1);wearLimb(c,st,sp,q,A*1.95,A*1.4,pl.J,pl.t);limbP(c,sp,q,A*1.95,A*1.4);light(c,[sp.x,sp.y-1.4],[e.x,e.y+.8],LK(st));band(c,sp,e,.74,1.02,A*1.4,pl.t)};
  const body=()=>smooth(c,[[-ww-.1,wy+.45],[ww+.1,wy+.45],[ww+.3,my+.3],[hw-.5,sy+1.3],[hw-.35,sy+.2],[1.6,sy-.55],[-1.6,sy-.55],[-hw+.35,sy+.2],[-hw+.5,sy+1.3],[-ww-.3,my+.3]]);
  armF(0);armF(1);
  if(G.neck)limb(c,{x:0,y:sy+.2},{x:0,y:G.head.y+1.4},1.9,1.8,dk(pl.skin,.3),1);
- body();fill(c,pl.J,1);c.save();body();c.clip();body();light(c,[0,sy-.6],[0,wy+.6],1.1);c.beginPath();c.moveTo(-4,wy+.12);c.lineTo(4,wy+.12);c.lineWidth=T.belt;c.strokeStyle=pl.t;c.stroke();c.restore();
+ body();fill(c,pl.J,1);wear(c,pl.lj,body,[0,wy+.5],[0,-1],pl.J,pl.t,wy-sy+1.1,hw);c.save();body();c.clip();body();light(c,[0,sy-.6],[0,wy+.6],1.1*LK(pl.lj));c.beginPath();c.moveTo(-4,wy+.12);c.lineTo(4,wy+.12);c.lineWidth=T.belt;c.strokeStyle=pl.t;c.stroke();c.restore();
  if(G.neck){if(back)poly(c,[[-1.2,sy-.45],[1.2,sy-.45],[1.0,sy+.1],[-1.0,sy+.1]]);else poly(c,[[-1.15,sy-.45],[1.15,sy-.45],[0,sy+.75]]);c.fillStyle=pl.t;c.fill()}
- const top=sy+(G.kind==='p3'?1.35:G.kind==='ready'?.95:1.05),bot=wy-.35,hh=Math.min(2.3,bot-top);if(hh>.5){const bw=T.num*1.35;c.fillStyle=pl.n;c.fillRect(-bw*1.35,top,bw,hh);c.fillRect(bw*.35,top,bw,hh)}
+ const top=sy+(G.kind==='p3'?1.35:G.kind==='ready'?.95:1.05),bot=wy-.35,hh=Math.min(2.3,bot-top);if(hh>.5){const bw=T.num*1.35;if(PLN(pl.lj)){c.fillStyle=plate(pl);c.fillRect(-bw*1.35-.35,top-.3,bw*2.7+.7,hh+.6)}c.fillStyle=pl.n;c.fillRect(-bw*1.35,top,bw,hh);c.fillRect(bw*.35,top,bw,hh)}
  frontHead(c,G,pl,false);
  if(G.kind==='p3'||G.kind==='ready'||G.kind==='run')[0,1].forEach(i=>{const w=G.hand[i],e=G.elb[i];if(Math.abs(w.x)<3.2){limb(c,e,w,T.arm*1.2,T.arm*.95,pl.skin,1);limb(c,F(e,w,.95),F(e,w,1.12),T.hand,T.hand,pl.g,1);band(c,{x:(i?1:-1)*(hw-1),y:sy+.75},e,.74,1.02,T.arm*1.4,pl.t)}});
  c.restore()}
 function frontHead(c,G,pl,back){
  c.save();c.translate(G.head.x,G.head.y);const k=T.head*.93;c.scale(k,k);
  const D=()=>{c.beginPath();c.moveTo(-2.65,.2);c.bezierCurveTo(-2.75,-1.9,-1.5,-2.95,0,-2.95);c.bezierCurveTo(1.5,-2.95,2.75,-1.9,2.65,.2);c.bezierCurveTo(2.6,1.3,2.2,2.3,1.5,2.5);c.lineTo(-1.5,2.5);c.bezierCurveTo(-2.2,2.3,-2.6,1.3,-2.65,.2);c.closePath()};
- D();fill(c,pl.H,1);D();light(c,[0,-3],[0,2.6],1.15);
- if(T.gloss){c.beginPath();c.ellipse(-1.15,-1.75,.75,.42,-.6,0,7);c.fillStyle='rgba(255,255,255,'+T.gloss+')';c.fill()}
- c.fillStyle=pl.hs;poly(c,[[-.42,-2.92],[.42,-2.92],[.34,back?2.4:-.75],[-.34,back?2.4:-.75]]);c.fill();
+ D();fill(c,pl.H,1);wear(c,pl.lh,D,[0,2.5],[0,-1],pl.H,pl.hs,5.5,2.7,null,0);D();light(c,[0,-3],[0,2.6],1.15*LK(pl.lh));
+ if(T.gloss&&pl.lh!=='matte'){c.beginPath();c.ellipse(-1.15,-1.75,.75,.42,-.6,0,7);c.fillStyle='rgba(255,255,255,'+T.gloss+')';c.fill()}
+ c.fillStyle=pl.hs;if(!pl.ns){poly(c,[[-.42,-2.92],[.42,-2.92],[.34,back?2.4:-.75],[-.34,back?2.4:-.75]]);c.fill()}
  c.fillStyle=pl.lg;[-1,1].forEach(s=>{poly(c,back?[[s*2.6,.3],[s*1.3,-.5],[s*2.5,-.9]]:[[s*2.6,.35],[s*1.75,-.2],[s*2.45,-1.0]]);c.fill()});
  if(!back){c.beginPath();c.moveTo(-1.75,-.55);c.quadraticCurveTo(0,-.95,1.75,-.55);c.bezierCurveTo(1.85,1.0,1.3,2.35,0,2.4);c.bezierCurveTo(-1.3,2.35,-1.85,1.0,-1.75,-.55);c.closePath();fill(c,dk(pl.skin,.12));
   c.beginPath();c.moveTo(-1.75,-.55);c.quadraticCurveTo(0,-.95,1.75,-.55);c.lineTo(1.7,.05);c.lineTo(-1.7,.05);c.closePath();c.fillStyle='rgba(10,8,14,.5)';c.fill();
@@ -3700,7 +3731,7 @@ function backDraw(c,G,pl){c.save();const W=T.leg,A=T.arm,ww=G.wW/2,hw=G.shW/2*T.
  [0,1].forEach(i=>{const e=G.elb[i],w=G.hand[i];limb(c,e,w,A*1.2,A*.95,dk(pl.skin,.12),1);limb(c,F(e,w,.95),F(e,w,1.12),T.hand,T.hand,dk(pl.g,.1),1)});
  if(low)frontHead(c,G,pl,true);
  const leg=i=>{const an=G.ank[i],k=G.knee[i],h=G.hip[i],s=i?1:-1,up=G.lift?G.lift[i]:0,below=F(k,an,.16);
-  limbP(c,h,k,W*1.8,W*1.42);fill(c,pl.P,1);light(c,[h.x,h.y-1],[k.x,k.y+1.4],.8);
+  limbP(c,h,k,W*1.8,W*1.42);fill(c,pl.P,1);wearLimb(c,pl.lp,h,k,W*1.8,W*1.42,pl.P,pl.q);limbP(c,h,k,W*1.8,W*1.42);light(c,[h.x,h.y-1],[k.x,k.y+1.4],.8*LK(pl.lp));
   limb(c,F(k,an,.1),an,W*1.46,W*.98,pl.S,1);if(up<.5)band(c,k,an,.5,.62,W*1.24,pl.c);
   limb(c,k,below,W*1.42,W*1.38,pl.P);
   c.beginPath();c.moveTo(h.x+s*W*.72,h.y+.4);c.lineTo(k.x+s*W*.58,k.y);c.lineTo(below.x+s*W*.54,below.y);c.lineWidth=T.pstripe*.8;c.lineCap='butt';c.strokeStyle=pl.q;c.stroke();
@@ -3709,30 +3740,37 @@ function backDraw(c,G,pl){c.save();const W=T.leg,A=T.arm,ww=G.wW/2,hw=G.shW/2*T.
   else{smooth(c,[[an.x-.85,an.y-.75],[an.x+.85,an.y-.75],[an.x+1.0,an.y+.3],[an.x+.85,an.y+.76],[an.x-.85,an.y+.76],[an.x-1.0,an.y+.3]]);fill(c,pl.b,1);c.fillStyle=sole;c.fillRect(an.x-.72,an.y+.5,1.44,.24)}};
  (G.lift&&G.lift[0]>G.lift[1]?[1,0]:[0,1]).forEach(leg);
  const q=G.seat,hy=G.hip[0].y,sw=ww+.15+.35*(q-1);
- smooth(c,[[-ww,wy-.35],[ww,wy-.35],[sw+.35,hy+.1],[sw-.1,hy+1.35*q],[.75,hy+1.45*q],[0,hy+1.0*q],[-.75,hy+1.45*q],[-sw+.1,hy+1.35*q],[-sw-.35,hy+.1]]);fill(c,pl.P,1);light(c,[0,wy-.4],[0,hy+1.7*q],.9);
+ const seatB=()=>smooth(c,[[-ww,wy-.35],[ww,wy-.35],[sw+.35,hy+.1],[sw-.1,hy+1.35*q],[.75,hy+1.45*q],[0,hy+1.0*q],[-.75,hy+1.45*q],[-sw+.1,hy+1.35*q],[-sw-.35,hy+.1]]);seatB();fill(c,pl.P,1);wear(c,pl.lp,seatB,[0,hy+1.5*q],[0,-1],pl.P,pl.q,hy+1.5*q-wy+.5,sw+.4);seatB();light(c,[0,wy-.4],[0,hy+1.7*q],.9*LK(pl.lp));
  c.beginPath();c.moveTo(0,wy+.5);c.lineTo(0,hy+.95*q);c.lineWidth=.28;c.lineCap='round';c.strokeStyle=dk(pl.P,.38);c.stroke();
  if(!low&&G.neck)limb(c,{x:0,y:sy+.2},{x:0,y:G.head.y+1.4},1.9,1.8,dk(pl.skin,.3),1);
  const body=()=>smooth(c,[[-ww-.1,wy+.45],[ww+.1,wy+.45],[ww+.35,my+.3],[hw-.45,sy+1.3],[hw-.3,sy+.2],[1.7,sy-.6],[-1.7,sy-.6],[-hw+.3,sy+.2],[-hw+.45,sy+1.3],[-ww-.35,my+.3]]);
- body();fill(c,pl.J,1);c.save();body();c.clip();body();light(c,[0,sy-.6],[0,wy+.6],1.1);c.beginPath();c.moveTo(-4,wy+.12);c.lineTo(4,wy+.12);c.lineWidth=T.belt;c.strokeStyle=pl.t;c.stroke();c.restore();
+ body();fill(c,pl.J,1);wear(c,pl.lj,body,[0,wy+.5],[0,-1],pl.J,pl.t,wy-sy+1.1,hw);c.save();body();c.clip();body();light(c,[0,sy-.6],[0,wy+.6],1.1*LK(pl.lj));c.beginPath();c.moveTo(-4,wy+.12);c.lineTo(4,wy+.12);c.lineWidth=T.belt;c.strokeStyle=pl.t;c.stroke();c.restore();
  /* sleeves: an arm reaching under him (the 3-point hand) keeps only its shoulder cap in sight */
- [0,1].forEach(i=>{const s=SP(i),e=Math.abs(G.elb[i].x)<3?{x:s.x*1.12,y:s.y+1.7}:G.elb[i],in_=e!==G.elb[i];limb(c,s,F(s,e,.86),A*1.95,A*(in_?1.6:1.4),pl.sl,1);light(c,[s.x,s.y-1.4],[e.x,e.y+.8],1);if(!in_)band(c,s,e,.74,1.02,A*1.4,pl.t)});
+ [0,1].forEach(i=>{const s=SP(i),e=Math.abs(G.elb[i].x)<3?{x:s.x*1.12,y:s.y+1.7}:G.elb[i],in_=e!==G.elb[i];const st=pl.sl===pl.J?pl.lj:'',q=F(s,e,.86),w=A*(in_?1.6:1.4);limb(c,s,q,A*1.95,w,pl.sl,1);wearLimb(c,st,s,q,A*1.95,w,pl.J,pl.t);limbP(c,s,q,A*1.95,w);light(c,[s.x,s.y-1.4],[e.x,e.y+.8],LK(st));if(!in_)band(c,s,e,.74,1.02,A*1.4,pl.t)});
  poly(c,[[-1.2,sy-.45],[1.2,sy-.45],[1.0,sy+.1],[-1.0,sy+.1]]);c.fillStyle=pl.t;c.fill();
- const top=sy+(low?.45:.75),hh=Math.min(2.5,wy-.35-top);if(hh>.5){const bw=T.num*1.5;c.fillStyle=pl.n;c.fillRect(-bw*1.35,top,bw,hh);c.fillRect(bw*.35,top,bw,hh)}
+ const top=sy+(low?.45:.75),hh=Math.min(2.5,wy-.35-top);if(hh>.5){const bw=T.num*1.5;if(PLN(pl.lj)){c.fillStyle=plate(pl);c.fillRect(-bw*1.35-.35,top-.3,bw*2.7+.7,hh+.6)}c.fillStyle=pl.n;c.fillRect(-bw*1.35,top,bw,hh);c.fillRect(bw*.35,top,bw,hh)}
  if(!low)frontHead(c,G,pl,true);
  c.restore()}
 /* ---- one bitmap: the figure, a dark ink line round the whole man, and the COLOR HELP ring ---- */
 const CV=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+/* LIGHTER (version 6, board #632): no black outline. Dark cloth is lifted (white is left alone), the shade is half as deep. A DARK uniform gets a light edge from above, a LIGHT one a thin soft ink line instead, with a smooth step between (MIXT) */
+const lift=h=>{const n=parseInt(hx6(h).slice(1),16),l=lum(h),g=1+.39*Math.max(0,1-l*1.25),a=8.8*Math.max(0,1-l*1.5);return'#'+[n>>16&255,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*g+a))).toString(16).padStart(2,'0')).join('')};
+const LIFT=['H','hs','lg','J','t','sl','P','q','S','c','g','b'];
+let MIXT=0;
+function dressUp(u,skin){const p=fgPal(u,skin),l=.45*lum(p.J)+.3*lum(p.P)+.25*lum(p.H),t=Math.max(0,Math.min(1,(l-.5)/.14));MIXT=t*t*(3-2*t);for(const q of LIFT)p[q]=lift(p[q]);return p}
+function rim(x,s,w,h,k,fx,a){const d=Math.max(.8,k*.34),t=CV(w,h),q=t.getContext('2d');q.drawImage(s,0,0);q.globalCompositeOperation='destination-out';q.drawImage(s,-fx*d*.45,d);q.globalCompositeOperation='source-in';q.fillStyle='#ffffff';q.fillRect(0,0,w,h);x.setTransform(1,0,0,1,0,0);x.globalAlpha=a;x.drawImage(t,0,0);x.globalAlpha=1}
 function bitmap(w,h,k,fx,ax,ay,paint){
  const out=CV(w,h),o=out.getContext('2d');if(!o)return out;
  const s=CV(w,h),x=s.getContext('2d');x.setTransform(fx*k,0,0,k,ax,ay);paint(x);
- halo(o,s,w,h,Math.max(.75,k*T.line),T.ink);o.drawImage(s,0,0);return out}
+ if(MIXT>.01){o.globalAlpha=.55*MIXT;halo(o,s,w,h,Math.max(.5,k*.2),T.ink);o.globalAlpha=1}
+ if(MIXT<.99)rim(x,s,w,h,k,fx,.6*(1-MIXT));o.drawImage(s,0,0);return out}
 function halo(o,s,w,h,r,col){const t=CV(w,h),x=t.getContext('2d');x.drawImage(s,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,w,h);for(let i=0;i<12;i++)o.drawImage(t,Math.cos(i*PI/6)*r,Math.sin(i*PI/6)*r)}
 function ringAt(c,S){c.save();c.translate(S.tx+S.head.x,S.ty+S.head.y);c.rotate(S.tilt);c.scale(T.head,T.head);c.beginPath();c.ellipse(-.1,-.1,3.75,3.55,0,0,7);c.lineWidth=.8;c.strokeStyle='#ffffff';c.stroke();c.restore()}
-function figMake(u,skin,pose,ph,face,R,sc,mk){const k=R*(sc||SCALE),w=Math.ceil(FG_W*k),h=Math.ceil(FG_H*k),ax=face<0?w-FG_AX*k:FG_AX*k,ay=FG_AY*k,pl=fgPal(u,skin),S=fgSolve(pose,ph);
+function figMake(u,skin,pose,ph,face,R,sc,mk){const k=R*(sc||SCALE),w=Math.ceil(FG_W*k),h=Math.ceil(FG_H*k),ax=face<0?w-FG_AX*k:FG_AX*k,ay=FG_AY*k,pl=dressUp(u,skin),S=fgSolve(pose,ph);small(k);pl.fx=face;
  const c=bitmap(w,h,k,face<0?-1:1,ax,ay,x=>fgDraw(x,S,pl));
  if(mk){const x=c.getContext('2d');x.setTransform(face<0?-k:k,0,0,k,ax,ay);ringAt(x,S)}
  return{c,ax,ay}}
-function figFMake(u,skin,pose,ph,back,ppu){const w=Math.ceil(FRB.W*ppu),h=Math.ceil(FRB.H*ppu),pl=fgPal(u,skin),ax=FRB.AX*ppu,ay=FRB.AY*ppu;return{c:bitmap(w,h,ppu,1,ax,ay,x=>{x.translate(0,-Math.max(.35,1.15/ppu));if(ppu<3){const f=1-.06*(3-ppu);x.scale(f,f)}fgFrontDraw(x,fgFrontSolve(pose,ph),pl,null,back)}),ax,ay}}
+function figFMake(u,skin,pose,ph,back,ppu){const w=Math.ceil(FRB.W*ppu),h=Math.ceil(FRB.H*ppu),pl=dressUp(u,skin),ax=FRB.AX*ppu,ay=FRB.AY*ppu;small(ppu);return{c:bitmap(w,h,ppu,1,ax,ay,x=>{x.translate(0,-Math.max(.35,1.15/ppu));if(ppu<3){const f=1-.06*(3-ppu);x.scale(f,f)}fgFrontDraw(x,fgFrontSolve(pose,ph),pl,null,back)}),ax,ay}}
 /* v5.59: the pose leans drawP used (fs = -1 when the field is flipped, dir = the way he goes over); identical numbers */
 function lean(kind,t,dir,fs){let ang=0,ox=0;
  if(kind==='fall'){const u=Math.min(1,t/.35),k=u*u*(3-2*u);ang=fs*dir*k*1.52;ox=fs*dir*k*3}
@@ -3758,7 +3796,7 @@ function ball(ctx,x,y,z){
  ctx.strokeStyle='#5a2d10';ctx.lineWidth=.5;ctx.stroke();
  ctx.strokeStyle='#fff';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(x-1.2,yy-.1);ctx.lineTo(x+1.2,yy-.1);ctx.stroke()}
 
-return{version:2,SCALE,SK,hx6,shK,FG_W,FG_H,FG_AX,FG_AY,FG_OL,FGSH,FRB,poses:POSES,solve:fgSolve,pal:fgPal,draw:fgDraw,make:figMake,frontSolve:fgFrontSolve,frontDraw:fgFrontDraw,frontMake:figFMake,lean,jump,player,ball}
+return{version:6,LOOKS,ARTS:Object.keys(ART),FULL,SCALE,SK,hx6,shK,FG_W,FG_H,FG_AX,FG_AY,FG_OL,FGSH,FRB,poses:POSES,solve:fgSolve,pal:fgPal,draw:fgDraw,make:figMake,frontSolve:fgFrontSolve,frontDraw:fgFrontDraw,frontMake:figFMake,lean,jump,player,ball}
 })();
 if(typeof window!=='undefined')window.PPSPR=PPSPR;
 
@@ -3916,7 +3954,7 @@ function oppAlt(o,u,col,me){
    const c=[0,1];w.jersey.forEach((x,i)=>{if(i>1&&x&&x.a&&x.n==='WHITE')c.push(i)});
    let best=-1,bd=-1;c.forEach(i=>{if(i===worn||i>=w.jersey.length)return;const d=me&&me.jersey?jClose(me.jersey.main,w.jersey[i].main):0;if(d>bd+1e-9){bd=d;best=i}});
    if(best<0)best=worn===0?1:0;
-   return{helmet:g('helmet',best),jersey:g('jersey',best),pants:g('pants',best),socks:g('socks',best),gloves:w.gloves,shoes:w.shoes,outline:u.outline}}}catch(e){quiet('ps:oppAlt',e)}
+   return MTE.deck(t,{helmet:g('helmet',best),jersey:g('jersey',best),pants:g('pants',best),socks:g('socks',best),gloves:w.gloves,shoes:w.shoes,outline:u.outline},k=>Math.min(best,w[k].length-1))}}catch(e){quiet('ps:oppAlt',e)}
  return awayUni(u,col)}
 /* the guard: when the two jerseys are too close (delta E under 25), use the alternate; if both fail keep the farther one. Pure; the user's uniform is never an input to change. */
 function uniFix(me,op,alt,on){
@@ -3931,7 +3969,7 @@ function afIsOn(){if(!afLoaded)afLoad();return afCur===1}
 let RUNU=null;
 /* v2.46: when the pair is STILL under delta E 25 after the second uniform, the opponent wears its WHITE look if that is further from your jersey (yours never changes). A style named WHITE in its wardrobe is used as it is; otherwise white with its color as the trim, made in memory like the second uniform. */
 function whiteLook(o,u,col){try{const t=S.lg&&o&&o.id!=null?S.lg.teams[o.id]:null,w=t&&t.wd;
-  if(w&&w.jersey){const i=w.jersey.findIndex((x,k)=>k>1&&x&&x.a&&x.n==='WHITE');if(i>=0){const g=(k)=>w[k][Math.min(i,w[k].length-1)];return{helmet:g('helmet'),jersey:g('jersey'),pants:g('pants'),socks:g('socks'),gloves:w.gloves,shoes:w.shoes,outline:u.outline}}}
+  if(w&&w.jersey){const i=w.jersey.findIndex((x,k)=>k>1&&x&&x.a&&x.n==='WHITE');if(i>=0){const g=(k)=>w[k][Math.min(i,w[k].length-1)];return MTE.deck(t,{helmet:g('helmet'),jersey:g('jersey'),pants:g('pants'),socks:g('socks'),gloves:w.gloves,shoes:w.shoes,outline:u.outline},k=>Math.min(i,w[k].length-1))}}
   const c=col&&col.c&&col.d?col:{c:u.jersey.main,d:u.jersey.main},m=czMk('#ffffff',c.c,'WHITE');return{helmet:m.helmet,jersey:m.jersey,pants:m.pants,socks:m.socks,gloves:u.gloves,shoes:u.shoes,outline:u.outline}}catch(e){return null}}
 /* v5.90 (#569 1): two more looks at the pair, on both engines. The guard above asks for 25, enough side by side but not for small men on a phone (two purples, two blues): under 42 in normal vision the
    opponent takes its second or its WHITE uniform if that one is clearly further away. Then the rest of the body: when BOTH teams wear pale pants (or pale helmets), the opponent wears his jersey color there. */
@@ -4215,11 +4253,9 @@ function pbCallFix(){if(!S||!Array.isArray(S.plays)||!(S.call>=0))return;
 function openDesigner(){
  if(S.lg){const _t=S.lg.teams[S.lg.me];S.uni=lgUni(_t)||defaultUni(_t.col)}else if(!S.uni)S.uni=defaultUni(myC());
  pbUse();   /* v2.53: the one playbook (pbk.js) */
- fixPlays();DS.i=clamp(DS.i,0,S.plays.length-1);DS.sel=0;DS.copied=0;DS.delAsk=0;DS.drag=null;DS.prev=null;DS.ts=0;
- const e=DS.ents={qb:mk('QB',-5,20),ol:FM.ol.map(y=>mk('OL',-1,y))   /* v4.29: the tighter line */,recs:['WR','WR','WR','RB','TE'].map(k=>mk(k,0,0))};
- dress(e.qb,'me',0);e.ol.forEach((o,i)=>dress(o,'me',i));e.recs.forEach((r,i)=>dress(r,'me',i));
- resetSprites();DS.on=true;show('pd');dsPanel()}
-function closeDesigner(){const bk=DS.bk;DS.bk=false;DS.on=false;DS.drag=null;DS.prev=null;if(bk&&S)openBook();else renderHub()} /* v2.03: opened from BOOK (DS.bk) -> BACK returns to BOOK; v2.05: the hub PLAYBOOK row opens BOOK, so the hub is only the fallback */
+ fixPlays();DS.i=clamp(DS.i,0,S.plays.length-1);DS.sel=0;DS.prev=null;DS.ts=0;DSG._d.pg=-1;DSG._d.box=false;
+ DS.on=true;show('pd');dsPanel()}
+function closeDesigner(){const bk=DS.bk;DS.bk=false;DS.on=false;DS.prev=null;if(bk&&S)openBook();else renderHub()} /* v2.03: opened from BOOK (DS.bk) -> BACK returns to BOOK; v2.05: the hub PLAYBOOK row opens BOOK, so the hub is only the fallback */
 
 function legal(i,x,y){
  {const pl=curPlay();if(pl&&pl.run&&pl.run.k==='wing')return Math.hypot(x+6,y-21)>=1.2&&Math.hypot(x+6,y-19)>=1.2}   /* v4.08: SINGLE WING's spots (the blocking back and wingback tight to the line, the fullback by the deep tailback) are its own: a per-play exception, as v3.77 did for SNEAK and POWER */
@@ -4227,19 +4263,8 @@ function legal(i,x,y){
  {const pl=curPlay(),rn=pl&&pl.run,qx=rn&&rn.k==='sneak'?-1.2:-5;if(Math.hypot(x-qx,y-20)<(rn&&i===rn.c?1.4:1.8))return false}   /* the QB (v3.77: under center on a QB SNEAK; a run play's carrier may line up 1.5 yards behind him, the pistol of POWER) */
  return curPlay().p.every((s,j)=>j===i||Math.hypot(s.x-x,s.y-y)>=1.5)}
 
-/* ----- panel (DOM) ----- */
-function dsPanel(){
- const P=S.plays,pl=curPlay(),sp=pl.p[DS.sel],blk=sp.t==='block',rn=!!pl.run;   /* v3.20: a RUN play can be called, previewed, copied and deleted, but not edited yet */
- $('pdp').innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">DESIGNER</h3><button class="btn xs alt" data-a="back">BACK</button></div>
- <input id="pdName" maxlength="14" value="${pl.name}">
- ${pbMine(pl)?`<input id="pdDs" maxlength="40" aria-label="Play note (optional)" placeholder="Note: what it beats" value="${hmEsc(pl.ud||'')}" autocomplete="off" spellcheck="false">`:`<div class="sm pdds">${hmEsc(pcDs(pl))}</div>`}
- <div class="row">${pl.p.map((s,i)=>`<button class="btn xs ${i===DS.sel?'on':'alt'}" data-s="${i}" style="border-bottom:.3em solid ${RC[i]}">${PL[i]}</button>`).join('')}</div>
- <div class="sm">${PL[DS.sel]} RUNS: ${RTD[sp.t].l}</div>
- ${rn?'<div class="sm" role="status">RUN PLAYS CAN\'T BE EDITED YET</div>':`<div class="grid">${RT.map(r=>`<button class="btn xs ${r.t===sp.t?'on':'alt'}" data-t="${r.t}">${r.n} ${r.l}</button>`).join('')}</div>
- <div class="row pdd"><span class="sm">DEPTH</span><button class="btn xs alt" data-a="dm" ${blk?'disabled':''} aria-label="Less depth">-</button><b class="sm" style="color:var(--c-text)">${blk?'-':sp.d}</b><button class="btn xs alt" data-a="dp" ${blk?'disabled':''} aria-label="More depth">+</button></div><div class="row pdr"><button class="btn xs alt" data-a="flip" ${blk?'disabled':''}>FLIP</button></div>`}
- <div class="row pdr"><button class="btn xs alt" data-a="copy" ${P.length>=MAXP?'disabled':''}>MAKE A COPY</button>${pbMine(pl)&&P.length>1?`<button class="btn xs alt" data-a="del">${DS.delAsk?'TAP AGAIN TO DELETE':'DELETE'}</button>`:''}</div>${DS.copied?'<div class="sm" role="status">This is your copy. Edit it here.</div>':''}
- <button class="btn xs pdw" data-a="prev">${DS.prev?'STOP PREVIEW':'PREVIEW PLAY'}</button>
- <button class="btn xs alt pdw" data-a="use" ${S.call===DS.i?'disabled':''}>${S.call===DS.i?'THIS IS YOUR CALL':'CALL THIS PLAY'}</button>`}
+/* ----- the page is dsg.js (DSG.page) ----- */
+const dsPanel=()=>DSG.page();
 function dsEdit(){save();DS.prev=null;dsPanel()}
 function setRoute(t){if(curPlay().run)return;const s=curPlay().p[DS.sel];if(s.t!==t){s.t=t;s.d=RTD[t].d}dsEdit()}
 function dsDepth(n){const s=curPlay().p[DS.sel];if(s.t==='block'||curPlay().run)return;s.d=clamp(s.d+n,3,24);dsEdit()}
@@ -4254,31 +4279,15 @@ function dsAct(b){
  else if(d.a==='dp')dsDepth(1);
  else if(d.a==='flip')dsFlip();
  else if(d.a==='new'&&pl.length<MAXP){pl.push(mkPlay('PLAY '+(pl.length+1),['go','go','go','flat','curl']));DS.i=pl.length-1;DS.sel=0;dsEdit()}
- else if(d.a==='copy'&&pl.length<MAXP){const src=curPlay(),c=JSON.parse(JSON.stringify(src)),nm=new Set(pl.map(p=>p&&p.name));let k=2,t;do{t=(src.name.slice(0,12)+' '+k).slice(0,14);k++}while(nm.has(t)&&k<100);c.name=t;delete c.ud;pl.push(c);DS.i=pl.length-1;DS.sel=0;DS.copied=1;DS.delAsk=0;dsEdit()}   /* v4.35: a free name (COPY & EDIT's rule), and the designer stays on the copy */
+ else if(d.a==='copy'&&pl.length<MAXP){const src=curPlay(),c=JSON.parse(JSON.stringify(src)),nm=new Set(pl.map(p=>p&&p.name));let k=2,t;do{t=(src.name.slice(0,12)+' '+k).slice(0,14);k++}while(nm.has(t)&&k<100);c.name=t;delete c.ud;pl.push(c);DS.i=pl.length-1;DS.sel=0;dsEdit()}   /* v4.35: a free name (COPY & EDIT's rule), and the designer stays on the copy */
  else if(d.a==='use'){S.call=DS.i;S.callN=(S.plays[DS.i]||{}).name;PC.nxt=S.callN||null;save();dsPanel()}   /* v3.18: the next snap starts with this play (a one-time pick) */
- else if(d.a==='del'&&pl.length>1){if(!DS.delAsk){DS.delAsk=1;dsPanel();return}DS.delAsk=0;DS.copied=0;if(S.call===DS.i){S.call=-1;delete S.callN}else if(S.call>DS.i)S.call--;{const gone=pl[DS.i].name;pl.splice(DS.i,1);favDrop(gone)}DS.i=Math.min(DS.i,pl.length-1);DS.sel=0;dsEdit()}
  else if(d.a==='prev'){DS.prev=DS.prev?null:{t:-.4};dsPanel()}}
-$('pd').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&DS.on)dsAct(b)});
+function dsDel(){const pl=S.plays;if(pl.length<2)return;if(S.call===DS.i){S.call=-1;delete S.callN}else if(S.call>DS.i)S.call--;const gone=pl[DS.i].name;pl.splice(DS.i,1);favDrop(gone);DS.i=Math.min(DS.i,pl.length-1);DS.sel=0;dsEdit()}
+$('pd').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&DS.on&&!b.disabled&&(b.dataset.a||b.dataset.t))dsAct(b)});
 $('pd').addEventListener('input',e=>{if(DS.on&&e.target.id==='pdDs'){const v=e.target.value.replace(/[<>]/g,'').slice(0,40);if(v!==e.target.value)e.target.value=v;const p=curPlay();if(v.trim())p.ud=v;else delete p.ud;save();return}   /* v3.72: the optional note of a play of my own (40 characters) */
  if(!DS.on||e.target.id!=='pdName')return;
  const v=e.target.value.toUpperCase().replace(/[^A-Z0-9 \-]/g,'');if(v!==e.target.value)e.target.value=v;
  {const o=curPlay().name;curPlay().name=v||'UNNAMED';favRename(o,curPlay().name)}save()});
-$('pd').addEventListener('change',e=>{if(DS.on&&e.target.id==='pdSel'){DS.i=+e.target.value;DS.sel=0;DS.prev=null;dsPanel()}});
-
-/* ----- input (called from the canvas handlers) ----- */
-function dsDown(e){
- const q=pt(e);DS.prev=null;let bi=-1,bd=22;
- curPlay().p.forEach((s,i)=>{const d=Math.hypot(DX(s.x)-q.x,sy(s.y)-8-q.y);if(d<bd){bd=d;bi=i}});
- if(bi<0)return;
- if(curPlay().run){DS.sel=bi;dsPanel();return}   /* v3.20: a run play's spots do not move */
- const s=curPlay().p[bi];DS.sel=bi;DS.drag={i:bi,ox:q.x-DX(s.x),oy:q.y-sy(s.y),moved:false};try{$('pdhint').classList.add('gone')}catch(x){quiet('pd:dsDown',x)}   /* v3.80: the hint fades after the first drag (it sat over WR 2 on a phone held sideways) */
- try{cv.setPointerCapture(e.pointerId)}catch(_){/*fine: pointer gone*/}
- dsPanel()}
-function dsMove(e){
- const d=DS.drag;if(!d)return;const q=pt(e),s=curPlay().p[d.i];
- const nx=clamp(Math.round(((q.x-d.ox)/DSC-10)*2)/2,-9,-1),ny=clamp(Math.round(((q.y-d.oy-FT)/UNIT)*2)/2,2,38);
- if((nx!==s.x||ny!==s.y)&&legal(d.i,nx,ny)){s.x=nx;s.y=ny;d.moved=true}}
-function dsUp(){if(DS.drag){if(DS.drag.moved)save();DS.drag=null}}
 function dsKey(e){
  const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='SELECT')return;
  const k=e.key.toLowerCase();
@@ -4301,52 +4310,6 @@ function dsPos(s,dist){
  const e=P[P.length-1];
  if(r.cont&&P.length>1){const x=e.x+vx*left,y=clamp(e.y+vy*left,1.5,38.5);return{x:Math.min(x,25.5),y,m:x<25.5?1:0,vx}}
  return{x:e.x,y:e.y,m:0,vx:1}}
-function dsRoute(s,i,alpha,w){
- const r=routePath(s,s.x,s.y,curPlay().run),ax=DX(s.x),ay=sy(s.y)-5;
- cx.strokeStyle=cx.fillStyle=s.t==='run'?FPAL.run:RC[i];   /* v3.20: the run arrow is yellow, the RUN box color */
- cx.globalAlpha=alpha;cx.lineWidth=w;cx.lineJoin='round';
- if(!r.pts.length){cx.fillRect(ax+9,ay-7,3,14);cx.fillRect(ax+9,ay-1,6,2);cx.globalAlpha=1;return}
- cx.beginPath();cx.moveTo(ax,ay);let lx=ax,ly=ay,px=ax,py=ay;
- for(const p of r.pts){px=lx;py=ly;lx=DX(p.x);ly=sy(p.y)-5;cx.lineTo(lx,ly)}
- cx.stroke();
- const a=Math.atan2(ly-py,lx-px);
- if(r.cont){cx.beginPath();cx.moveTo(lx+Math.cos(a)*6,ly+Math.sin(a)*6);cx.lineTo(lx+Math.cos(a+2.5)*6,ly+Math.sin(a+2.5)*6);cx.lineTo(lx+Math.cos(a-2.5)*6,ly+Math.sin(a-2.5)*6);cx.fill()}
- else{cx.beginPath();cx.moveTo(lx+Math.cos(a+1.571)*5,ly+Math.sin(a+1.571)*5);cx.lineTo(lx+Math.cos(a-1.571)*5,ly+Math.sin(a-1.571)*5);cx.stroke()}
- cx.globalAlpha=1}
-/* v2.39: a designer player is the new SIDE figure (he is drawn in profile on a side-on field, so the front view does not fit), sharp on the figure layer, at the old pixel player's size (DS_SC of a game unit; the game itself draws it at 115%). The old pixel sprite stays as the fallback when there is no figure layer. fr: 0 stand, 1 and 2 the two run poses. */
-const DS_SC=1.06;
-function dsEnt(e,x,y,fr,face){
- if(FX&&cvF.style&&FIG.R&&cvF.width===Math.round(640*FIG.R)){
-  const R=FIG.R,b=figSide(uniOf(e.side),e.tone,fr?'run':'stand',fr?(fr===1?.125:.625):0,face,R,DS_SC);
-  FX.setTransform(1,0,0,1,0,0);FX.fillStyle='rgba(0,0,0,.3)';FX.beginPath();FX.ellipse(x*R,(y+FGSH[2])*R,FGSH[0]*DS_SC*R,FGSH[1]*DS_SC*R,0,0,7);FX.fill();
-  FX.drawImage(b.c,Math.round(x*R-b.ax),Math.round(y*R-b.ay));FIG.dirty=true;return}
- cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(x-5,y-1,11,3);cx.drawImage(getSprite(e,fr,face),x-7,y-19)}
-function drawDesigner(){
- const now=performance.now(),dt=Math.min(.05,(now-(DS.ts||now))/1000);DS.ts=now;
- const pl=curPlay(),E=DS.ents;
- cx.fillStyle='#15202f';cx.fillRect(0,0,W,H);
- for(let yd=-10;yd<26;yd+=5){cx.fillStyle=((yd+10)/5)%2?FPAL.turf:FPAL.turf2;cx.fillRect(DX(yd),FT,Math.min(5*DSC+1,DX(26)-DX(yd)),FB-FT)}
- for(let yd=5;yd<=25;yd+=5){cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(DX(yd),FT,1,FB-FT);txt(''+yd,DX(yd)+2,FT+9,5,'rgba(255,255,255,.55)')}
- cx.fillStyle='rgba(255,255,255,.25)';for(let x=-10;x<26;x++){cx.fillRect(DX(x),sy(14),1,2);cx.fillRect(DX(x),sy(26),1,2)}
- cx.fillStyle=FPAL.losDiag;cx.fillRect(DX(0)-1,FT,2,FB-FT);txt('LOS',DX(0)+3,FB-5,5,FPAL.losLab);
- cx.fillStyle='#fff';cx.fillRect(0,FT-1,DX(26),2);cx.fillRect(0,FB-1,DX(26),2);
- txt('PLAY DESIGNER',8,22,10,'#ffd400','left',true);txt(pl.name,8,42,8,'#fff');
-    /* v3.56: the two instruction lines are DOM text now (#pdhint, Atk 13 px), not 5-unit canvas text */
- const pv=DS.prev;
- if(pv){pv.t+=dt;if(pv.t>3.6)pv.t=-.7}
- const items=[];
- items.push({y:20,e:E.qb,x:DX(-5),py:sy(20),fr:0,face:1});
- E.ol.forEach((o,i)=>items.push({y:o.y,e:o,x:DX(-1),py:sy(o.y),fr:0,face:1}));
- pl.p.forEach((s,i)=>{
-  if(pv){const q=dsPos(s,Math.max(0,pv.t)*PSPD);items.push({y:q.y,e:E.recs[i],x:DX(q.x),py:sy(q.y),fr:pv.t>0&&q.m?1+Math.floor(pv.t*9+i)%2:0,face:q.vx<-.2?-1:1,i})}
-  else items.push({y:s.y,e:E.recs[i],x:DX(s.x),py:sy(s.y),fr:0,face:1,i})});
- for(let i=0;i<pl.p.length;i++)if(i!==DS.sel)dsRoute(pl.p[i],i,pv?.35:.75,2);   /* v4.04: the TE's route too (it showed only when he was picked) */
- dsRoute(pl.p[DS.sel],DS.sel,pv?.5:1,3);
- items.sort((a,b)=>a.y-b.y);
- for(const it of items){dsEnt(it.e,Math.round(it.x),Math.round(it.py),it.fr,it.face);
-  if(it.i!=null&&!pv){txt(''+(it.i+1),Math.round(it.x),Math.round(it.py)-24,7,RC[it.i],'center');
-   if(it.i===DS.sel){cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.strokeRect(Math.round(it.x)-9,Math.round(it.py)-22,19,25)}}}
- if(!pv&&typeof roDesigner==='function')roDesigner(pl,DX)}   /* v4.04: the read order as the routes are drawn */
 
 /* ===== pc.js ===== */
 
@@ -4668,12 +4631,6 @@ function roField(){try{if(!G||G.dfo||G.mode!=='presnap'||!roOn()||!styShows('fir
  const r=readOrder(G.flip?flipPlay(p):p);if(!r)return;cx.save();cx.globalAlpha=Math.max(0,Math.min(1,a));
  const mk=(i,t,bg)=>{const c=G.recs[i];if(!c)return;const X=sx(c.x),Y=sy(c.y)-20;cx.fillStyle=bg;cx.beginPath();cx.arc(X,Y,7,0,6.283);cx.fill();txt(t,X,Y+3,7,'#fff','center')};
  for(const e of r.list)mk(e.i,String(e.n),e.i===r.hot?'#ff8a3d':'#1b2a44');if(r.ck!=null)mk(r.ck,'CK',r.ck===r.hot?'#ff8a3d':'#2e9e4f');cx.restore()}catch(e){quiet('ro:roField',e)}}
-/* the playbook designer: the same numbers at the route ends as the routes are drawn (pd.js drawDesigner) */
-function roDesigner(pl,DX){try{if(!roOn())return;const r=readOrder(pl);if(!r)return;
- const tip=i=>{const s=pl.p[i],q=routePath(s,s.x,s.y,pl.run);const e=q.pts.length?q.pts[q.pts.length-1]:{x:s.x,y:s.y};return[DX(e.x),sy(e.y)-5]};
- let R=DX(26);try{const pn=document.getElementById('pdp'),cr=cv.getBoundingClientRect();if(pn&&cr.width){const pl0=pn.getBoundingClientRect().left;if(pl0>cr.left)R=Math.min(R,(pl0-cr.left)*cv.width/cr.width)}}catch(e){quiet('ro:roDesigner',e)}   /* the side panel covers the canvas's right part */
- const mk=(i,t,bg)=>{let[X,Y]=tip(i);X=clamp(X+9,10,R-10)-9;Y=clamp(Y-9,FT+10,FB-10)+9;cx.fillStyle=bg;cx.beginPath();cx.arc(X+9,Y-9,7,0,6.283);cx.fill();txt(t,X+9,Y-6,7,'#fff','center')};
- for(const e of r.list)mk(e.i,String(e.n),e.i===r.hot?'#ff8a3d':'#1b2a44');if(r.ck!=null)mk(r.ck,'CK',r.ck===r.hot?'#ff8a3d':'#2e9e4f')}catch(e){quiet('ro:roDesigner',e)}}
 
 /* ===== ors.js ===== */
 /* ----- v4.09 SMARTER OFFENSE, FIRST FOUR (owner, Dec 12; bulletin #44; claude/pixel-pigskin-prompt-offense-reads.md, claude/pixel-pigskin-offense-smarts-plan.md).
@@ -4990,14 +4947,14 @@ function pickWeighted(mine,only){const b=defBlitz(),L=tnLv()?null:memLean(),c=G&
 /* v3.88: the share of the pick weights a test gets (the counter family's base share, without the read) */
 function pwShare(test){const b=defBlitz(),c=G&&G.recs&&!G.dfo?dfCtx(false):null,A=dfAI(),W=s=>(s.w||1)*defLean(s,b)*(c?Math.exp(SIT_K*clamp(defSit(s,c),-3,4)):1);let t=0,k=0;for(const s of A){const w=W(s);t+=w;if(test(s))k+=w}return t?k/t:0}
 /* ---------- difficulty (v1.51): 1-10, 5 is the normal game. It only changes the defense ---------- */
-const DIFF0=()=>clamp(Math.round(S.diff||5),1,10),DIFF=()=>clamp(DIFF0()-ezDrop(),1,10),DK=()=>DIFF()-5+(G&&G.rk&&G.rk.frac?G.rk.frac:0);   /* v5.14 (#245): a ranked game at rating 437 plays level 4 moved .37 toward level 5 */   /* v3.40: DIFF is the level the game plays (the PLAY NOW game and the first league game play lower, tu.js ezDrop); DIFF0 is the saved setting */
+const DIFF0=()=>clamp(Math.round(S.diff||5),1,10),DIFF=()=>clamp(DIFF0()-ezDrop(),1,10),rkOf=()=>G?G.rk||G.ko||null:null,DK=()=>DIFF()-5+(rkOf()&&rkOf().frac||0);   /* #622: rkOf = a RANKED game's or a KNOCKOUT game's rating record (ko.js); a round easier than level 1 has a frac under 0 */   /* v5.14 (#245): a ranked game at rating 437 plays level 4 moved .37 toward level 5 */   /* v3.40: DIFF is the level the game plays (the PLAY NOW game and the first league game play lower, tu.js ezDrop); DIFF0 is the saved setting */
 /* v5.18 RANKED v3 JOB C (#265, owner: 'smarter bot at higher ranks'): from PLATINUM (rating 500) the ranked bot coaches smarter, ramping to full at 1000 (rkB() 0 -> 1):
    - the tendency read: the strong read (2 of the last 3 count) from rkB >= RKB.tn2; it reads faster (fade, fewer snaps needed) and calls the counter more (TN_CAP + RKB.cap);
    - the smart scheme picker takes its best call more often (+RKB.smart), the situation rules weigh more (SIT_K + RKB.sit), and it disguises more (+RKB.disg);
    - in exchange its OFFENSE's drives get less of the level's scoring boost (simOpp and the drive tilt use DKO() = DK() - RKB.trade x rkB()), so each 100 of rating
      stays about the same step for the bots (claude/pixel-pigskin-ranked-curve-265.md). Only ranked games (G.rk); every other game is unchanged. */
 const RKB={on:true,lo:500,hi:1000,tn2:.4,cap:.10,fade:.10,minW:1,smart:.15,sit:.3,disg:.08,trade:.25};
-const rkB=()=>RKB.on&&G&&G.rk&&G.rk.r!=null?clamp((G.rk.r-RKB.lo)/(RKB.hi-RKB.lo),0,1):0;
+const rkB=()=>RKB.on&&rkOf()&&rkOf().r!=null?clamp((rkOf().r-RKB.lo)/(RKB.hi-RKB.lo),0,1):0;
 const DKO=()=>DK()-RKB.trade*rkB();
 /* v2.66 DEFENSE dial: DD() = S.dd, -5..+5, 0 = today; + makes the defenders better (harder), - worse. It moves ONLY the five defender terms and the smart scheme picker (not simOpp, the drive tilt or EVEN). 0 in DEFENSE ONLY. */
 const DD=()=>G&&G.dfo?0:clamp(Math.round(S&&S.dd||0),-5,5);
@@ -5400,7 +5357,7 @@ function dsGame(){if(dsOff()||G.dsty==='off')return null;   /* 'off': no style t
    Their first drive on the field is always their own style; every later drive it is their own DS_OWN of the time, else one of the other five. DS_FDS first downs in one drive and they change at once: what they did
    wasn't working. No draws: a hash of the game's seed and the drive (G.dsv, saved with the game), so a resumed game goes on the same. RANKED and the DAILY keep one style a game. DS_VARY=false: the old game. */
 let DS_VARY=true;const DS_OWN=.5,DS_FDS=2;
-const dsHold=()=>!DS_VARY||!!G.rk||!!G.daily||(!!S&&S.id==='daily');
+const dsHold=()=>!DS_VARY||!!rkOf()||!!G.daily||(!!S&&S.id==='daily');
 function dsNow(){const k=dsGame();if(!k||dsHold())return k;const dr=(G.ost&&G.ost.dr)|0,fd=(G.st&&G.st.fdn)|0;let v=G.dsv;
  const pick=(t,not)=>{const h=dsHash(v.g+':'+t+':'+k);if(k!==not&&h%1000<DS_OWN*1000)return k;const L=DS_KEYS.filter(x=>x!==k&&x!==not);return L[(h>>>12)%L.length]};
  if(!v||!DS_STY[v.k]||v.o!==k)v=G.dsv={g:gameSeed(),o:k,d:dr,k,f:fd,n:0};
@@ -5888,7 +5845,7 @@ const peLevel=()=>{try{return DIFF()}catch(e){return(S&&S.diff)|0}};
    10 = the most; it reads the setting n3gamble (set.js, 1 to 10), 3 while that row isn't there. It is in EVERY setup (the next line-up and the shift too), so the men walk to where they play.
    No field at all (null) = the pack's plays as before: PIXEL, RANKED and online (penOn is false), the DAILY, and the quiz (its answers were measured without it). Older packs don't read it. */
 const PE_GAMBLE=3;
-function peGamble(){if(!penOn()||G.daily||S&&S.id==='daily'||typeof QPX!=='undefined'&&QPX.quizOn())return null;
+function peGamble(){if(!penOn()||G.daily||S&&S.id==='daily'||typeof QPX!=='undefined'&&QPX.quizOn())return null;if(G.ko)return PE_GAMBLE;   /* #622: KNOCKOUT is the same game for everybody */
  const n=Math.round(Number(typeof setGet==='function'?setGet('n3gamble'):PE_GAMBLE));return n>=1?Math.min(10,n):PE_GAMBLE}
 /* v5.95 (#588, Gameplay; the owner's "players moving before the snap to disguise too") WHO MOVES BEFORE THE SNAP, setup.def.move (a pack that knows it; older ones don't read it).
    MEASURED on pack 58: a man out of place at the snap costs the defense nearly nothing (he runs back), and a disguise is worth under .5 yd a throw. So moving isn't a trade of yards; it is
@@ -5926,7 +5883,7 @@ function peSetup(type){
    spots:{qb:sp(G.qb),ol:(G.ol||[]).map(sp),recs:(G.recs||[]).map((r,i)=>Object.assign(sp(r),{slot:PE_SLOT[plSlot(r)],route:r.route||null}))}},
   def:{id:G.def?G.def.id:null,name:G.def?G.def.name:null,look:G.look?G.look.id:null,slant:G.slant0|0,...(gm?{gamble:gm}:{}),...(mv?{move:mv}:{})},
   spot:{los:l,down:G.down,togo:G.fd-l,fd:G.fd,pat:!!G.pat,hash:HASH_Y?clamp((+G.bd||0)/HASH_Y,-1,1):0},
-  moment:{clock:G.clock,toQ:G.ot?G.clock:G.clock-q*(Math.ceil(G.clock/q-1e-9)-1),me:G.me,op:G.op,home:G.home,level:G&&G.ez?peLevel():(S&&S.diff)|0,ot:!!G.ot,half:!!G.half,seed:h>>>0}}}
+  moment:{clock:G.clock,toQ:G.ot?G.clock:G.clock-q*(Math.ceil(G.clock/q-1e-9)-1),me:G.me,op:G.op,home:G.home,level:G&&G.ez?peLevel():G&&G.ko?clamp(G.ko.lv+(G.ko.frac||0),1,10):(S&&S.diff)|0,ot:!!G.ot,half:!!G.half,seed:h>>>0}}}
 /* CLASSIC: what gameStep's live branch and the INP actions called before */
 peAdd({id:'classic',
  step:dt=>{if(G.dfo){const d2=dt*gameSpeed();dfoBefore(d2);updateLive(d2);if(G&&G.dfo)dfoAfter(d2)}else{updateLive(dt*gameSpeed());if(OL.on)lkTick(dt)}},
@@ -5973,7 +5930,7 @@ function penHotKey(){const cp=typeof callPlay==='function'?callPlay():null;retur
 function penHotKeep(p){if(!p||p.__hk)return p;const s0=p.step;p.__hk=1;
  p.step=function(dt,acts){try{if(acts&&!PEN.hre&&p.state&&p.state.phase==='pre')for(const a of acts)if(a&&a.t==='HOT'){if(!PEN.hots||PEN.hk!==penHotKey()){PEN.hots=[];PEN.hk=penHotKey()}PEN.hots.push(Object.assign({},a))}}catch(e){quiet('penew:step',e)}return s0.apply(p,arguments)};return p}
 function penHotRe(p){try{if(!p||!PEN.hots||!PEN.hots.length)return;if(PEN.hk!==penHotKey()||G.rn){PEN.hots=null;return}PEN.hre=1;const ev=p.step(0,PEN.hots.map(a=>Object.assign({},a)));if(ev&&ev.length&&typeof n3Ev==='function')n3Ev(ev)}catch(e){quiet('penew:penHotRe',e)}finally{PEN.hre=0}}
-function penPlay(su){const P=penPack();if(!P||!su){return{no:P?'no setup':'the play pack is not loaded'}}try{if(su.teams&&su.teams.me&&typeof n3QbType==='function')su.teams.me.qbType=n3QbType();if(su.moment&&typeof n3Pocket==='function')su.moment.pocket=n3Pocket();const c=P.check(su);if(!c.supported)return{no:c.reason};const p=P.play(su,{clockK:PEN.clockK});return p&&p.supported?{p:penHotKeep(p)}:{no:p&&p.reason||'?'}}catch(e){return{no:'pack error: '+e.message}}}
+function penPlay(su){const P=penPack();if(!P||!su){return{no:P?'no setup':'the play pack is not loaded'}}try{if(su.teams&&su.teams.me&&typeof n3QbType==='function')su.teams.me.qbType=n3QbType();if(su.moment&&typeof n3Pocket==='function')su.moment.pocket=G&&G.ko?'NORMAL':n3Pocket();const c=P.check(su);if(!c.supported)return{no:c.reason};const p=P.play(su,{clockK:PEN.clockK});return p&&p.supported?{p:penHotKeep(p)}:{no:p&&p.reason||'?'}}catch(e){return{no:'pack error: '+e.message}}}
 const penFall=why=>{PEN.cl=true;PEN.fb++;PEN.why[why]=(PEN.why[why]|0)+1};
 /* phone receiver order WR1 WR2 WR3 RB TE -> the pack's WR1 WR2 WR3 TE RB; phone y -> lab y (the pack's ppnY inverse) */
 const penRi=i=>i===3?4:i===4?3:i;

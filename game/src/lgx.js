@@ -109,16 +109,16 @@ function lines(r){const o=r.querySelector('.lgbo'),g=o&&o.querySelector('.lgbl')
 /* the game for third place */
 function extra(L,sd){const q=(L.poRes||[]).find(x=>x.r===1),g=q&&q.games[1];return g?`<p class="lgno">Third place: ${hmEsc(short(L,g[0]))} ${g[2]} - ${g[3]} ${hmEsc(short(L,g[1]))}</p>`:''}
 /* ----- the page ----- */
-const tabs=()=>[['st','STANDINGS'],['t25',(n=>n?'TOP '+n:'RANKINGS')((()=>{try{return poll(LG())}catch(e){return 0}})())],['sc','SCHEDULE'],['po','PLAYOFFS']];
+const tabs=()=>[['st','STANDINGS'],['t25',(n=>n?'TOP '+n:'RANKINGS')((()=>{try{return poll(LG())}catch(e){return 0}})())],['sc','SCHEDULE'],['po','PLAYOFFS'],...(S&&S.lnk&&S.std?[['fr','FRIENDS']]:[])];
 /* at the right of the tabs: 'lg' the league's name (a small league), {n, two} the conference on the screen with its arrows, null nothing */
 function bar(){try{const L=LG(),cf=lgCfg(L),n=confs(L,cf).length;if(n<2)return'lg';if(ST.tab==='st'){const v=confs(L,cf)[at(L,n)];return{n:v.n,two:n===2}}if(ST.tab==='po'){const B=(L.po||L.pv)&&(L.po||L.pv.wk||S.week>0)&&brackets(L,cf);if(B&&B.length>1){const b=B[whichB(L,B)];return{n:b.n,two:B.length===2}}}}catch(e){quiet('lgx:bar',e)}return null}
 const barHtml=(b,at)=>b&&b!=='lg'?`<span class="lgcf" role="group" aria-label="Conference">${b.two?'':`<button type="button" ${at}="cf-" aria-label="Conference before">${tri(-1)}</button>`}${at==='data-st'?`<b>${hmEsc(b.n)}</b>`:`<button type="button" class="nm shlg" data-shh="lgm" aria-haspopup="true" aria-label="${hmEsc(b.n)}: this league">${hmEsc(b.n).replace(/ CONF$/,'<span class="ctry"> CONF</span>')}</button>`}<button type="button" ${at}="cf+" aria-label="Next conference">${tri(1)}</button></span>`:'';
 const tri=d=>`<svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="${d<0?'M12 0V20L0 10Z':'M0 0V20L12 10Z'}" fill="currentColor"/></svg>`;
 function turn(k){const d=k==='cf+'?1:-1,L=LG();if(ST.tab==='po'){const B=brackets(L,lgCfg(L));if(B&&!(B.length>1&&B.every(b=>b.c>=0))){whichB(L,B);D.pp+=d;lgxDraw();return}}at(L,99);D.cf+=d;const n=confs(L,lgCfg(L)).length;D.cf=((D.cf%n)+n)%n;lgxDraw()}
 function lgxDraw(){const L=LG(),cf=lgCfg(L);if(!tabs().some(t=>t[0]===ST.tab))ST.tab='st';
- const b=ST.tab==='st'?standings(L,cf):ST.tab==='t25'?rankings(L):ST.tab==='sc'?schedule(L,cf):playoffs(L,cf);
+ const b=ST.tab==='st'?standings(L,cf):ST.tab==='t25'?rankings(L):ST.tab==='sc'?schedule(L,cf):ST.tab==='fr'?MLG.friends():playoffs(L,cf);
  const bare=UI.stS?`<div class="lgbar"><button type="button" class="lgb" data-st="back">BACK</button>${tabs().map(([k,l])=>`<button type="button" class="sht${ST.tab===k?' on':''}" aria-pressed="${ST.tab===k}" data-st="${k}">${l}</button>`).join('')}${barHtml(bar(),'data-st')}</div>`:'';
- const e=$('stand'),nt=D.last!==ST.tab;D.last=ST.tab;e.innerHTML=`${bare}<div class="lgx t-${ST.tab}">${b}${lnTag()}</div>`;if(nt)e.scrollTop=0;after()}
+ const e=$('stand'),nt=D.last!==ST.tab;D.last=ST.tab;e.innerHTML=`${bare}<div class="lgx t-${ST.tab}">${b}</div>`;if(nt)e.scrollTop=0;after()}
 /* the road opens at this week, a long ranking at his team; a name that doesn't fit gets smaller letters */
 function after(){try{const r=$('stand');if(!r.getClientRects().length){requestAnimationFrame(()=>{if($('stand').getClientRects().length)after()});return}const q=ST.tab+D.wk;if(ST.tab==='sc'){const e=r.querySelector('.lgrd'),n=e&&e.querySelector('.on');if(n)e.scrollLeft=n.offsetLeft-(e.clientWidth-n.offsetWidth)/2}
  if(ST.tab==='t25'&&D.to!=='t25'){const m=r.querySelector('.lgk.me');if(m&&r.scrollHeight>r.clientHeight+4)r.scrollTop=Math.max(0,m.offsetTop-r.clientHeight/2)}D.to=ST.tab;

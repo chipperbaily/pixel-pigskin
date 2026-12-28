@@ -1,5 +1,4 @@
 /* ---------- v2.45 ROSTER (Standard leagues, every shape) and the injury lines. A screen of its own, TEAM > ROSTER: each starter of MY team with position, name, age, rating (one decimal), a scout's 1 to 5 star grade of his potential (never the exact number), XP this season and the change since last season; a tap opens his card with his career by season. Nothing here changes a league: it only reads S.std (and S.pv, S.yp, S.gl). Names are never put through sc() (it would lower-case them). ---------- */
-const RR={sel:null};
 const RR_LB={arm:'ARM',acc:'ACCURACY',run:'RUNNING',spd:'SPEED',cat:'CATCHING',blk:'BLOCKING',def:'DEFENSE',rng:'RANGE'};
 const RR_FULL={QB:'QUARTERBACK',RB:'RUNNING BACK',WR:'WIDE RECEIVER',TE:'TIGHT END',OL:'OFFENSIVE LINE',DL:'DEFENSIVE LINE',LB:'LINEBACKER',DB:'DEFENSIVE BACK',K:'KICKER'};
 const rrMine=()=>S&&S.std&&S.std.teams?S.std.teams[S.stm|0]:null;
@@ -38,19 +37,6 @@ function rrHand(p,season){
  const a=i=>rs.reduce((t,r)=>t+r[i],0);
  return p.ps==='RB'?'By hand, led the rushing in '+g(rs.length)+': '+a(24)+' carries, '+a(25)+' yds, '+a(26)+' TD'
   :'By hand, top receiver in '+g(rs.length)+': '+a(28)+' catches, '+a(29)+' yds, '+a(30)+' TD'}
-function rrList(t){
- const L=S.std,hurt=rrSorted(t).filter(p=>stdOut(p)),xp=rrXp();let last='';
- const full=L.dp==='full',isSt=p=>p.sl<(STD_NS[p.ps]||1);
- const rowOf=(p,sep)=>{const fi=rrFill(t,p),bk=full&&!isSt(p),pl=bk&&stdFitTeam(t).ro.find(x=>x.id===p.id&&x.fi);
-  return`<button type="button" class="rrw${sep}${stdOut(p)?' hurt':''}" data-rp="${hmEsc(p.id)}"><span class="rrp">${p.ps}</span><span class="rrm"><b class="rrn">${hmEsc(p.nm)}</b><small>${sc(`AGE ${p.ag|0}${bk||!xp?'':' - XP '+xp}`)}</small><span class="rrx">${rrStars(stdStars(p.pt))}${rrOutB(p)}${fi?`<i class="rrfi">${sc('FILLED IN BY '+hmEsc(fi))}</i>`:''}${pl?`<i class="rrfi">${sc('PLAYING FOR '+hmEsc(pl.fi))}</i>`:''}</span></span><span class="rro"><b>${stdR1(stdOv(p)).toFixed(1)}</b>${rrChg(p)}</span></button>`};
- const list=a=>{let lp='';return a.map(p=>{const sep=p.ps!==lp?' rrsp':'';lp=p.ps;return rowOf(p,sep)}).join('')};
- const rows=full?'':list(rrSorted(t));
- if(kpOn()){const k=kpOf(t),srt=rrSorted(t),key=srt.filter(p=>k.has(p.id)),rest=srt.filter(p=>!k.has(p.id)),ol=rest.filter(p=>p.ps==='OL'&&isSt(p)),df=rest.filter(p=>['DL','LB','DB'].includes(p.ps)&&isSt(p)),bk=rest.filter(p=>!isSt(p)),f1=x=>stdR1(kpAvg(x)).toFixed(1);
-  return`<details class="kti"><summary aria-label="About the roster"></summary><div class="kti-b">Your 10 key players. The big number is his rating, the arrow the change since last season, the stars how good he can get. Tap a player to see his career. The line, the rest of the defense${full?' and the backups':''} are below.</div></details>${hurt.length?`<div class="card hbw rrhurt"><h3>HURT</h3>${hurt.map(p=>`<div class="rry"><b class="rryh">${p.ps}</b><span class="rryl"><b>${hmEsc(p.nm)}</b> - ${sc('OUT '+rrWeeks(stdOut(p))+(rrFill(t,p)?' - '+rrFill(t,p)+' PLAYS FOR HIM':''))}</span></div>`).join('')}</div>`:''}<div class="card hbw rrcard"><h3>KEY PLAYERS</h3></div><div class="card hbw rrlist">${list(key)}</div>${kpFold('O-LINE',f1(ol),list(ol))}${kpFold('DEFENSE',f1(df),list(df))}${full&&bk.length?kpFold('BACKUPS',`(${bk.length})`,list(bk)):''}`}   /* v3.45 KEY PLAYERS: the same rows, the rest folded */
- const inj=L.inj?`Injuries are ${L.inj.toLowerCase()}. A hurt starter misses 1 to 4 games and ${L.dp==='full'?'his backup plays for him.':'a weaker stand-in plays for him.'}`:'';
- return`<details class="kti"><summary aria-label="About the roster"></summary><div class="kti-b">The big number is his rating. The arrow is the change since last season. The stars are a scout's grade of how good he can get. XP is this season's. Tap a player to see his career.${inj?'<br>'+inj:''}</div></details>
- ${hurt.length?`<div class="card hbw rrhurt"><h3>HURT</h3>${hurt.map(p=>`<div class="rry"><b class="rryh">${p.ps}</b><span class="rryl"><b>${hmEsc(p.nm)}</b> - ${sc('OUT '+rrWeeks(stdOut(p))+(rrFill(t,p)?' - '+rrFill(t,p)+' PLAYS FOR HIM':''))}</span></div>`).join('')}</div>`:''}
- ${full?`<div class="card hbw rrcard"><h3>STARTERS</h3><div class="sm">${sc('CREDITS AND XP GO TO STARTERS ONLY. IF YOU MOVE AN UPGRADED STARTER DOWN THE DEPTH CHART (IN THE OFFSEASON), THE CREDITS YOU SPENT ON HIM HELP NOBODY.')}</div></div><div class="card hbw rrlist">${list(rrSorted(t).filter(isSt))}</div><div class="card hbw rrcard"><h3>BACKUPS</h3><div class="sm">${sc('A BACKUP PLAYS WHEN THE STARTER AT HIS POSITION IS HURT. YOUR TEAM KEEPS '+t.ro.length+' PLAYERS.')}</div></div><div class="card hbw rrlist">${list(rrSorted(t).filter(p=>!isSt(p)))}</div>`:`<div class="card hbw rrlist">${rows}</div>`}`}
 function rrCard(t,p){
  const L=S.std,me=S.stm|0,ov=stdR1(stdOv(p)).toFixed(1),hurt=stdOut(p);
  const rates=Object.keys(p.rt).map(k=>`<div class="up"><b>${RR_LB[k]||k.toUpperCase()}</b>${pips(p.rt[k])}<span class="sm" style="width:3em;text-align:right">${stdR1(p.rt[k])}/10</span></div>`).join('');
@@ -74,11 +60,4 @@ function rrCard(t,p){
  <div class="rrrt">${rates}</div></div>
  ${bxCard(p)}
  <div class="card hbw rrcd"><h3>CAREER</h3><div class="rrcr rrch"><b>${sc('SEASON')}</b><span>${sc('GAMES')}</span><span>${sc('TEAM')}</span></div>${body}${nostat}</div>`}
-function openRoster(){
- const t=rrMine();if(!t){return}
- const p=RR.sel&&t.ro.find(x=>x.id===RR.sel);if(!p)RR.sel=null;
- $('ros').innerHTML=p?rrCard(t,p):rrList(t);
- show('ros');const v=$('view');if(v)v.scrollTop=0}
-$('ros').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.rp){const k=b.dataset.rp,v=$('view'),st=v?v.scrollTop:0;RR.sel=k;RR.last=k;RR.back=st;openRoster();const c=$('ros').querySelector('[data-rb]');if(c)try{c.focus({preventScroll:true})}catch(x){quiet('rr:onclick',x)}}
- else if(b.dataset.rb){RR.sel=null;openRoster();const v=$('view');if(v&&RR.back)v.scrollTop=RR.back;const r=RR.last&&$('ros').querySelector('[data-rp="'+RR.last+'"]');if(r)try{r.focus({preventScroll:true})}catch(x){quiet('rr:onclick',x)}}};
+const openRoster=()=>TMS.roster();   /* v6.08: the page is tms.js */

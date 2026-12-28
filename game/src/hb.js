@@ -62,13 +62,11 @@ $('gset').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   else if(a==='cpy'){if(S&&S.id)hmCopyLeague(S.id)}   /* v3.11 */
   else if(a==='rencancel'){HS.ren=false;openSet()}
   else if(a==='rensave'){const n=$('rnn');if(n&&S&&S.id&&hmRename(S.id,n.value)){HS.ren=false;openSet()}}
-  else if(a==='acsv'){if(HS.acSure){HS.acSure=false;acMoveToAccount()}else{HS.acSure=true;openSet()}}   /* v3.82 MOVE TO MY ACCOUNT: the first tap asks (MOVE / NOT NOW), MOVE moves */
-  else if(a==='acno'){HS.acSure=false;openSet()}
-  else if(a==='del'){if(HS.del&&S&&S.id){const id=S.id,cc=S.lnk&&S.lnk.code&&lnIsCommish(S)?S.lnk.code:null;S=null;delSlot(id);HS.del=false;openMenu();if(cc)acDropCloud(cc)}else{HS.del=true;openSet()}}   /* v2.75: deleting a league that is mine in the account also takes it out of the account list (it came back in MY LEAGUES as IN YOUR ACCOUNT before) */
-  else if(a==='delno'){HS.del=false;openSet()}
+  else if(a==='acsv')acMoveAsk();
+  else if(a==='del'){const s=S,cc=s&&s.lnk&&s.lnk.code&&lnIsCommish(s)?s.lnk.code:null;if(!s||!s.id)return;QBOX.ask({t:'Delete '+lgNameOf(s)+'?',p:cc?'It is gone for good. Its code stops working too.':"It is gone for good. This can't be undone.",b:[['KEEP IT',()=>{}],['DELETE IT',()=>{S=null;delSlot(s.id);openMenu();if(cc)acDropCloud(cc)},'red']],safe:0})}   /* v2.75: deleting a league that is mine in the account also takes it out of the account list */
   else if(a==='help')openHelp();
   else if(a==='svup'){saveUpdate()}
-  else if(a==='upg'||a==='upgyes'||a==='upgno')xoUpTap(a);   /* v2.60: UPGRADE TO FULL */
+  else if(a==='upg')QBOX.ask({t:'Make it a full league?',p:"Every team gets 40 players, with a draft and free agents after each season. It can't be undone.",b:[['MAKE IT FULL',xoUpTap],['NOT NOW',()=>{}]],safe:1});
   return}
  else if(d.ln){lnHubClick(d.ln)}
  else if(d.dl){S.diff=clamp(DIFF0()+ +d.dl,1,10);spdLevel(S.diff);save();lnXMark(S);openSet()}

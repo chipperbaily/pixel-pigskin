@@ -4,7 +4,7 @@
 const H=require('./lk/lkh.js');const{check,summary,sleep}=H;
 const SEEDS=+(process.argv[2]||process.env.SEEDS||10);
 const rngOf=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const T=fr=>fr.env.w.document.getElementById('hub').textContent;
+const T=fr=>{const d=fr.env.w.document,h=d.getElementById('hub').textContent;if(!fr.pp.S()||!fr.pp.S().lnk)return h;fr.pp.MLG.toFriends();const s=d.getElementById('stand').textContent;fr.pp.renderHub();return h+' '+s};   /* v6.12: the league's news is LEAGUE > FRIENDS */
 /* one game through the real screens: PLAY GAME (pull first, then the game starts), KICK OFF, a result put on the scoreboard, the end of the game */
 async function play(fr,mp,op,o){
  o=o||{};const pp=fr.pp,w=fr.env.w;
@@ -43,7 +43,7 @@ async function scenarios(){
  check('S: result queued and SENT',!!q&&q.st==='sent'&&q.pa===24&&q.pb===17,JSON.stringify(q));
  let sd=await subDoc(cm,L0.ssn,0,a);
  check('S: sub document has exactly {a,b,pa,pb,uid,t,gi}',sd.exists&&JSON.stringify(Object.keys(sd.data).sort())==='["a","b","gi","pa","pb","t","uid"]'&&sd.data.a===a&&sd.data.b===b&&sd.data.pa===24&&sd.data.pb===17&&sd.data.uid===f1.uid&&sd.data.gi===0,JSON.stringify(sd.data));
- f1.pp.renderHub();check('S: hub says YOUR RESULT 24-17 IS SENT and PLAY AGAIN',/YOUR RESULT 24-17 IS SENT/i.test(T(f1))&&/PLAY AGAIN/i.test(T(f1)),T(f1).slice(0,400));
+ f1.pp.renderHub();check('S: hub says YOUR RESULT 24-17 IS SENT and PLAY AGAIN',/Won 24-17/.test(T(f1))&&/PLAY AGAIN/i.test(T(f1)),T(f1).slice(0,400));
  check('S: the league record is untouched by my own game (no result in the league yet)',S1().std.res.length===0&&S1().week===0);
  /* ---- corrected resend (same key, update), credits not given twice ---- */
  r=await play(f1,28,17);await f1.pp.lnFlush();
@@ -70,7 +70,7 @@ async function scenarios(){
  await cm.simMark(1,gi3,true);
  await f3.pp.lnPull({force:true});
  f3.pp.renderHub();
- check('S: SIM mark: SIMMED BY COMMISSIONER, NO NEED TO PLAY shows',/SIMMED BY COMMISSIONER, NO NEED TO PLAY/i.test(T(f3)),T(f3).slice(0,500));
+ check('S: SIM mark: SIMMED BY COMMISSIONER, NO NEED TO PLAY shows',/The computer plays this game/.test(T(f3)),T(f3).slice(0,500));
  check('S: SIM mark: label PLAY FOR FUN',/PLAY FOR FUN/i.test(T(f3)));
  const cr3=S3().credits;r=await play(f3,40,3);
  await f3.pp.lnFlush();
@@ -100,7 +100,7 @@ async function scenarios(){
  f2.net=false;await play(f2,13,20);
  let q2=S2().lnk.queue.find(x=>x.k==='sub');
  check('S: offline: the result waits (WAITING TO SEND), nothing lost',!!q2&&q2.st==='wait'&&!(await subDoc(cm,L1.ssn,1,b)).exists,JSON.stringify(q2));
- f2.pp.renderHub();check('S: offline: hub says WAITING TO SEND',/WAITING TO SEND/i.test(T(f2)));
+ f2.pp.renderHub();check('S: offline: FRIENDS says being sent',/being sent/i.test(T(f2)));
  await f2.pp.lnFlush();
  check('S: offline flush stays in the queue',S2().lnk.queue.find(x=>x.k==='sub').st==='wait');
  f2.pp.saveNow();
@@ -116,9 +116,9 @@ async function scenarios(){
  await play(f3,21,20);await f3.pp.lnFlush();
  let q3=S3().lnk.queue.find(x=>x.k==='sub');
  check('S: refused write: FAILED, kept in the queue with the reason',!!q3&&q3.st==='fail'&&q3.e.length>5,JSON.stringify(q3));
- f3.pp.renderHub();check('S: FAILED shows with a retry button',/FAILED TO SEND/i.test(T(f3))&&!!f3.env.w.document.querySelector('#hub [data-ln="retry"]'));
+ f3.pp.renderHub();check('S: FAILED shows with a retry button',T(f3).includes('TRY AGAIN')&&/Your result was not sent/.test(T(f3)));
  await f3.pp.lnFlush();check('S: an automatic send does not hammer a refused result',S3().lnk.queue.find(x=>x.k==='sub').st==='fail');
- refuse=false;f3.env.w.document.querySelector('#hub [data-ln="retry"]').click();
+ refuse=false;f3.pp.MLG.toFriends();f3.env.w.document.querySelector('#stand [data-ln="retry"]').click();
  for(let i=0;i<40&&S3().lnk.queue.find(x=>x.k==='sub'&&x.st!=='sent');i++)await sleep(25);
  check('S: retry after the cause is gone: SENT',S3().lnk.queue.find(x=>x.k==='sub').st==='sent'&&(await subDoc(cm,L1.ssn,1,c)).exists);
  f3.ad.set=okSet;
@@ -160,7 +160,7 @@ async function scenarios(){
  const qo=U.lnk.queue.find(x=>x.k==='up');
  await f1.pp.lnFlush();
  check('S: offline upgrade: waits in the queue, chunk not written',!!qo&&U.lnk.queue.some(x=>x.k==='up')&&(await cm.ad.get(cm.C.PATH.team(cm.lg,a))).data.up.every(e=>e.id!==qo.lines[0].id||e.k!==qo.lines[0].k||e.to!==qo.lines[0].to));
- f1.pp.renderHub();check('S: hub says UPGRADE WAITING TO SEND',/UPGRADE.? WAITING TO SEND/i.test(T(f1)));
+ f1.pp.renderHub();check('S: hub says UPGRADE WAITING TO SEND',/upgrade.{0,8} waiting to be sent/i.test(T(f1)));
  /* the commissioner changes the same player's rating in the cloud (HQ may edit chunks) */
  const cur=(await cm.ad.get(cm.C.PATH.team(cm.lg,a))).data,ro=cur.ro.map(p=>p.id===qo.lines[0].id?Object.assign({},p,{rt:Object.assign({},p.rt,{[qo.lines[0].k]:qo.lines[0].from-0.5})}):p);
  await cm.ad.set(cm.C.PATH.team(cm.lg,a),Object.assign({},cur,{ro:ro}));

@@ -1,6 +1,7 @@
 /* own names hidden (#556): 32 names stay in this file, 3 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let DL,dlLoad,dlToday;
-{dlLoad=dlLoad$;dlToday=dlToday$;
+let DL,dlLoad,dlToday,dlRun,dlOpen,dlHtml,dlDay;
+{dlDay=dlDay$;dlRun=d=>d===dlDay()||d===dlPrev(dlDay());   /* a day streak with this last day still runs */
+dlOpen=dlOpen$;dlHtml=dlHtml$;dlLoad=dlLoad$;dlToday=dlToday$;
 /* v5.24 (#264, RANKED v3 JOB B): THE DAILY CHALLENGE. A short situation, the same for everyone each day (made from the date, Eastern time), 0-3 stars.
    One counted try a day (leaving counts as 0 stars), then PRACTICE (not counted). Never touches the rating. Starts mid-game with the v3.74 situation start
    (st.js SIT_GO / sitApply) against the day's rival team (rkc.js RK_RIVALS). The challenge ends at the first of: my score, the ball going to the other team,
@@ -11,7 +12,7 @@ const DL_T={'2MIN':'TWO-MINUTE DRILL',RZ:'RED ZONE',FGR:'FIELD GOAL RANGE',CB:'L
 const DL_TW={rain:'RAIN: a wet ball',noto:'NO TIMEOUTS',nosug:'NO SUGGESTED PLAYS'};
 DL={arm:null};
 /* the day: yyyymmdd in Eastern time (the same day for everyone) */
-function dlDay(t){if(t==null&&window.__DLDAY)return window.__DLDAY;const d=new Date(t==null?Date.now():t);   /* __DLDAY: the tests pick the day */
+function dlDay$(t){if(t==null&&window.__DLDAY)return window.__DLDAY;const d=new Date(t==null?Date.now():t);   /* __DLDAY: the tests pick the day */
  try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d),g=k=>+p.find(x=>x.type===k).value;return g('year')*10000+g('month')*100+g('day')}
  catch(e){const u=new Date(d.getTime()-5*36e5);return u.getUTCFullYear()*10000+(u.getUTCMonth()+1)*100+u.getUTCDate()}}
 const dlYmd=n=>[Math.floor(n/10000),Math.floor(n/100)%100,n%100];
@@ -49,17 +50,17 @@ const dlStar=(on,px)=>`<svg class="dlst${on?' on':''}" viewBox="0 0 24 24" width
 const dlStars=(n,px)=>`<span class="dlss" role="img" aria-label="${n|0} of 3 stars">${[1,2,3].map(i=>dlStar(i<=n,px)).join('')}</span>`;
 /* ---- the screen. v6.01 (#608 29), by Art's approved picture: the rival's player in his colors, a scoreboard, the ball on a strip of field, the three star goals in few words, PLAY ---- */
 const DL_SH={'2MIN':['Take the lead','10 seconds left','And no sack'],RZ:['Touchdown','In 2 plays','On the first play'],FGR:['Take the lead','With a touchdown','And no sack'],CB:['Win','No turnover','And win by 4'],KILL:['Keep the ball','A first down','Two first downs'],GAUNT:['Score','A touchdown','And no sack']};
-const dlLong=n=>{const[y,m,d]=dlYmd(n);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'})};
-function dlHtml(msg){const c=dlMake(dlDay()),T=dlToday(),f=c.sit,v=rkRival(c.rv*100+150),nc=c.k==='RZ'||c.k==='GAUNT',r=MTE.rec({id:1,name:c.riv,col:v.col}),mc=rtGet().c,at=clamp(f.at,1,99);r.num=54;
+let DLT='c';   /* the tab: c the CHALLENGE, k KNOCKOUT (kop.js) */
+function dlHtml$(msg){if(DLT==='k')return KOP.html(msg);const c=dlMake(dlDay()),T=dlToday(),f=c.sit,v=rkRival(c.rv*100+150),nc=c.k==='RZ'||c.k==='GAUNT',r=MTE.rec({id:1,name:c.riv,col:v.col}),mc=rtGet().c,at=clamp(f.at,1,99);r.num=54;
  const cell=(l,x,y)=>`<div><small>${l}</small><b class="${y?'y':''}">${x}</b></div>`,sh=DL_SH[c.k].slice();if(c.k==='FGR'&&f.op<=f.me)sh[0]='Break the tie';
  const strip=`<svg class="dlf" viewBox="0 0 476 30" preserveAspectRatio="none" role="img" aria-label="${hmEsc(f.togo==='G'?'First and goal at the '+(100-f.at):'Ball on '+sitSpot(f.at).toLowerCase())}"><rect width="476" height="30" class="g"/><rect width="29" height="30" fill="${mc}"/><rect x="447" width="29" height="30" fill="${v.col.c}"/>${[...Array(9)].map((_,i)=>`<path d="M${29+(i+1)*41.8} 0V30" class="l"/>`).join('')}<path d="M${29+at*4.18+12} 15H445" class="d"/><ellipse cx="${29+at*4.18}" cy="15" rx="12" ry="8.500" class="b"/><path d="M${29+at*4.18-5} 15h10m-7 -2.500v5m2 -5v5m2 -5v5" class="s"/></svg>`;
- const line=msg||(T.played?(T.stars?`You got ${T.stars} star${T.stars===1?'':'s'}`:'No stars today')+'. New one at midnight.':'One try counts. Then practice all you like.');
+ const line=msg||(T.played?(T.stars?`You got ${T.stars} star${T.stars===1?'':'s'}`:'No stars today')+'. New one at midnight.':'One try counts. Then practice all you like.')+(n3Pick()==='new'?' Plays on '+N3.old+'.':'');
  return`<div class="sts">${MTE.stand(v.col.c)}<div class="stm">${MTE.man(r,'b',300).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}<b>${hmEsc(c.riv)}<small>${lvName(c.lv)} DEFENSE</small></b></div>
- <div class="str dlv"><header><h1>DAILY</h1><span>${dlLong(c.day)}${n3Pick()==='new'?' · plays on '+N3.old:''}</span><button type="button" class="kbt y" data-dly="home">HOME</button></header>
+ <div class="str dlv"><header><h1>DAILY</h1>${KOP.tabs('c')}<span></span><button type="button" class="kbt y" data-dly="home">HOME</button></header>
  <div class="dlb"><h2>${hmEsc(c.name)}${c.tw?` <em>${hmEsc(c.tw==='rain'?'RAIN':DL_TW[c.tw])}</em>`:''}</h2><div>${cell('YOU',f.me)}${cell(hmEsc(c.riv.split(' ').pop()),f.op)}${nc?cell('NO CLOCK','--',1):cell(['1ST','2ND','3RD','4TH'][f.q-1]+' QUARTER',sitClk(f.t),1)}${c.k==='RZ'?cell('PLAYS',c.plays):cell('TIMEOUTS',f.to.me)}</div></div>
  ${strip}<ol class="dls3">${sh.map((x,i)=>`<li class="${T.stars>i?'on':''}">${dlStars(i+1,17)}<span>${x}</span></li>`).join('')}</ol>
  <button type="button" class="stgo" data-dly="${T.played?'practice':'play'}">${T.played?'PRACTICE':'PLAY'}</button><p class="dln" role="status"><span>${hmEsc(line)}</span>${T.streak>1?`<b>${T.streak} DAYS IN A ROW</b>`:''}</p></div></div>`}
-function dlOpen(msg){pkLoad('daily',()=>{if(scrOvOn('dl')&&!dlLive())dlOpen(msg)});const e=scrOvMake('dl');e.innerHTML=dlHtml(msg);try{ttlHide()}catch(x){quiet('dl:dlOpen',x)}scrOvShow('dl');const b=e.querySelector('.stgo');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('dl:dlOpen',x)}}
+function dlOpen$(msg,tab){DLT=tab||'c';pkLoad('daily',()=>{if(scrOvOn('dl')&&!dlLive()&&DLT==='c')dlOpen(msg)});const e=scrOvMake('dl');e.innerHTML=dlHtml(msg);try{ttlHide()}catch(x){quiet('dl:dlOpen',x)}scrOvShow('dl');const b=e.querySelector('.stgo');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('dl:dlOpen',x)}}
 pkReg('daily',dlUse);
 /* ---- start: like a ranked game, a sandboxed exhibition that starts mid-game ---- */
 function dlGo(practice){if(G&&G.daily&&!G.daily.done)return;const c=dlMake(dlDay()),T=dlToday();if(!practice&&T.played)practice=true;
@@ -103,9 +104,7 @@ function dlLand(n,pr){try{gameReset()}catch(e){quiet('dl:dlLand',e)}try{lsDel(GS
 {const c0=continueDrive;continueDrive=function(){if(dlLive()){G.daily.n++;if(G.daily.c.plays&&G.daily.n>=G.daily.c.plays){dlEnd('plays');return}}return c0.apply(this,arguments)}}
 {const e0=endGame;endGame=function(){if(dlLive()){dlEnd(G.daily.c.full?'final':'time');return}return e0.apply(this,arguments)}}
 /* leaving mid-challenge: the counted try stays at 0 stars; the leave panel's buttons go back to DAILY */
-{const x0=xpDraw;xpDraw=function(msg){x0.apply(this,arguments);try{if(!dlLive()||XP.v==='ask')return;const e=$('xp'),c=e&&e.querySelector('.xpc');if(!c)return;
- c.querySelectorAll('[data-xp="yes"],[data-xp="save"],[data-xp="abandon"]').forEach(b=>b.remove());const k=c.querySelector('[data-xp="keep"]');
- const h=`<button class="btn alt" data-dlx="quit">${G.daily.pr?'LEAVE PRACTICE':'LEAVE (0 STARS TODAY)'}</button>`;if(k)k.insertAdjacentHTML('beforebegin',h);else c.insertAdjacentHTML('beforeend',h)}catch(e){quiet('dl:xpDraw',e)}}}
+XPK.push(()=>!dlLive()?null:G.daily.pr?{b:['LEAVE PRACTICE','data-dlx="quit"']}:{b:['LEAVE','data-dlx="quit"'],p:' Leaving now gives 0 stars today.'});
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-dlx],[data-dly]');if(!b)return;
  if(b.dataset.dlx==='quit'){const pr=G&&G.daily&&G.daily.pr;if(G&&G.daily&&!G.daily.done){G.daily.done=1;dlStat(G.daily,0,'quit')}xpClose();dlLand(0,pr);return}
  const a=b.dataset.dly;if(a==='play')pkFirst('daily',()=>dlGo(false));else if(a==='practice')dlGo(true);else if(a==='home'){scrOvHide('dl');try{renderHome();show('menu');ttlShow(true)}catch(x){quiet('dl:on click',x)}}

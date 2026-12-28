@@ -12,7 +12,7 @@ const PERS_N=[
  ['PASS HEAVY','Passes more than most teams.'],
  ['BALANCED','Runs and passes about evenly.'],
  ['RUN HEAVY','Runs more than most teams.']];
-const PERS={ex:null,cl:null,fn:null}; /* ex = class index picked on an exhibition setup; cl = {key,i} picked on the classic NEXT GAME card; both forgotten when the game starts */
+const PERS={ex:null,cl:null}; /* ex = class index picked on an exhibition setup; cl = {key,i} picked on the classic NEXT GAME card; both forgotten when the game starts */
 const persKey=()=>S?(S.id||'')+'|'+S.season+'|'+S.week:'';
 const persRec=i=>i==null||!STY_CLS[i]?null:styNorm(STY_CLS[i]);
 /* the pick that belongs to this setup: 'ex' (an exhibition setup) or 'cl' (the classic NEXT GAME card) */
@@ -49,21 +49,5 @@ function scoutPhrases(rec){const r=rec?styNorm(rec):null;if(!r)return[];
  return o.length?o:['Balanced offense']}
 const scoutTxt=rec=>{try{const a=SCOUT_ON()?scoutPhrases(rec):[];return a.map((p,i)=>i?p[0].toLowerCase()+p.slice(1):p).join(', ')}catch(e){return''}};   /* v4.33: sentence case (one voice) */
 const scoutHtml=rec=>{const t=scoutTxt(rec);return t?`<div class="sm scout">${sc(`${t}`)}</div>`:''};
-/* ----- the sheet ----- */
-function persOpen(k,fn){
- let e=$('pers');if(!e){e=scrOvMake('pers');   /* v4.89 (#205) */
-  e.addEventListener('keydown',x=>{x.stopPropagation();if(x.key==='Escape'){x.preventDefault();persClose()}});
-  e.addEventListener('click',x=>{const b=x.target.closest&&x.target.closest('[data-pk]');
-   if(!b){if(x.target===e)persClose();return}
-   const v=b.dataset.pk;if(v==='x'){persClose();return}
-   const i=v==='a'?null:+v,kk=PERS.k;
-   if(kk==='ex')PERS.ex=i;else PERS.cl=i==null?null:{key:persKey(),i};
-   persClose();if(PERS.fn)try{PERS.fn()}catch(e2){quiet('op:on click',e2)}})}
- PERS.k=k;PERS.fn=fn||null;
- const cur=persCur(k),row=(v,n,t,on)=>`<button type="button" class="btn ${on?'sel':'alt'} hbli" data-pk="${v}" aria-pressed="${on}"><span class="hbln"><b>${n}</b><small>${sc(`${t}`)}</small></span>${on?'<i class="hbbd">PICKED</i>':''}</button>`;
- e.innerHTML=`<div class="xpc"><h1 class="mh">OPPONENT STYLE</h1><div class="sm">${sc(`How the opponent plays this one game. It is not saved on any team.`)}</div>
- <div class="hbtd" style="width:100%;max-width:34em">${row('a','AUTO',"The usual: no special personality.",cur==null)}${PERS_N.map((p,i)=>row(i,p[0],p[1],cur===i)).join('')}</div>
- ${drvPref()?'':`<div class="sm">${sc(`Most of a personality shows with new drives.`)}</div>`}
- <button class="btn" data-pk="x">CLOSE</button></div>`;
- scrOvShow('pers');try{e.focus()}catch(x){quiet('op:persOpen',x)}}
-function persClose(){scrOvHide('pers')}
+/* a tap on the button goes to the next style, after the last one back to AUTO (v6.15: the list went) */
+function persStep(k){const i=persCur(k),n=i==null?0:i+1<PERS_N.length?i+1:null;if(k==='ex')PERS.ex=n;else PERS.cl=n==null?null:{key:persKey(),i:n}}

@@ -39,7 +39,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  /* 7: the blend and the speed at 437; 1000+ */
  const bl=await p.evaluate(async()=>{const pp=window.__pp,st=pp.rkLoad();st.r=437;pp.rkSave();pp.rkGo();await new Promise(r=>setTimeout(r,300));const G=pp.G(),o={lv:G.rk.lv,frac:Math.round(G.rk.frac*100)/100,diff:pp.S().diff,dk:Math.round(pp.DKnow()*100)/100,sp:pp.gameSpeed()};
   /* leave it: FORFEIT from the leave panel */
-  G.mode='presnap';pp.xpOpenNow();await new Promise(r=>setTimeout(r,100));const f=document.querySelector('[data-rkx="ff"]');o.ffBtn=!!f;if(f)f.click();await new Promise(r=>setTimeout(r,200));o.after=pp.rkLoad().r;o.hist=pp.rkLoad().hist[0];return o});
+  G.mode='presnap';pp.xpOpenNow();await new Promise(r=>setTimeout(r,100));const f=document.querySelector('[data-rkx="ff"]');o.ffBtn=!!f;if(f)f.click();await new Promise(r=>setTimeout(r,200));{const y=document.querySelector('#qbox [data-qbx="1"]');if(y)y.click()}await new Promise(r=>setTimeout(r,200));o.after=pp.rkLoad().r;o.hist=pp.rkLoad().hist[0];return o});
  ok(bl.lv===4&&bl.frac===.37&&bl.diff===4&&bl.dk===-0.63,'rating 437 plays level 4 moved .37 toward 5 (DK '+bl.dk+')');
  ok(Math.abs(bl.sp-window_spd(4.348))<1e-3,'speed 4.35 at 437 (3 + .4 x 3.37) ('+bl.sp+')');
  ok(bl.ffBtn&&bl.after===437-24&&bl.hist&&bl.hist.ff===1,'FORFEIT on the leave panel is a loss by 20 (437 -> '+bl.after+')');

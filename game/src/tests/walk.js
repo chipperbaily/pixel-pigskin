@@ -27,6 +27,11 @@ for(const theme of['dark','light'])for(const vp of[{width:844,height:390},{width
  await step('MY LEAGUES',()=>window.__pp.openMenu());
  await step('settings',()=>{const pp=window.__pp;pp.hmPlay(window.__id);pp.openSet()});
  await step('how to play',()=>window.__pp.openHelp());
+ await step('SEND REPORT',()=>window.__pp.rpOpen());
+ await step('KNOCKOUT under DAILY, its teams and rings',async()=>{const pp=window.__pp;pp.rpClose&&pp.rpClose();const r=pp.rkLoad();if(r.r==null)r.r=300;pp.openHome();document.querySelector('[data-dly="open"]').click();document.querySelector('[data-ko="tab:k"]').click();for(const q of['[data-ko="all"]','[data-ko="back"]','[data-ko="rings"]','[data-tro="back"]']){const b=document.querySelector(q);if(!b)throw new Error('no '+q);b.click()}});
+ await step('TROPHY ROOM, every case',async()=>{const pp=window.__pp;pp.TRO.open();for(const k of['sea','ri','lg','rec']){document.querySelector('[data-tro="go:'+k+'"]').click();document.querySelector('[data-tro="back"]').click()}document.querySelector('[data-tro="back"]').click()});
+ await step('MY PROFILE and its backgrounds',async()=>{const pp=window.__pp;pp.PRF.open();document.querySelector('[data-prf="bg"]').click();document.querySelector('[data-prf="b:rays"]').click();document.querySelector('[data-prf="b:field"]').click();pp.PRF.shut()});
+ await step('the offseason, retirements to the draft',async()=>{const pp=window.__pp;pp.rpClose&&pp.rpClose();const h=pp.HOME;h.pl='FULL';h.lk='NFL';h.fmt='NFL';h.nm='WALK FULL';pp.openMenu();pp.hmTab('new');pp.hmStart();await new Promise(r=>setTimeout(r,300));for(let i=0;i<30&&!pp.S().over;i++)pp.lgSimMine();pp.xoStart();const b=document.querySelector('#ofs [data-xq="next"]');if(!b)throw new Error('no GO TO THE DRAFT');b.click();if(!/THE DRAFT/.test(document.getElementById('ofs').textContent))throw new Error('no draft');pp.hmPlay(window.__id)});
  await step('training room',()=>window.__pp.trnOpen());
  await step('play designer',()=>{const pp=window.__pp;pp.hmPlay(window.__id);pp.openDesigner()});
  await step('QUICK PLAY game',async()=>{const pp=window.__pp;pp.ttlShow(true);pp.xhQuick();await new Promise(r=>setTimeout(r,400));const G=pp.G();if(G&&G.mode==='kickoff')pp.kickDeep()});

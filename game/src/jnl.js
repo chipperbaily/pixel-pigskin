@@ -30,7 +30,7 @@ async function find(quietly){const J=HOME.join;if(!J||J.busy)return;const was=J.
  catch(e){if(HOME.join!==J||quietly)return;J.busy=false;J.msg=lnMsg(e);joinShow('.frgo')}}
 const name=()=>{const b=document.getElementById('lnnm');if(b&&HOME.join)HOME.join.nm=b.value};
 async function joinGo(){const J=HOME.join;if(!J||J.busy||J.pick==null)return;name();if(!lnName(J.nm)){J.msg='Type your name first.';joinShow('#lnnm');return}J.busy=true;J.msg='';joinShow();
- try{const nm=lnName(J.nm);LNK.lastNm=nm;const s=await lnTwice(()=>lnJoin(J.info,J.pick,nm));if(HOME.join!==J)return;HOME.join=null;joinShow();hmPlay(s.id)}
+ try{const nm=lnName(J.nm);LNK.lastNm=nm;const s=await lnTwice(()=>lnJoin(J.info,J.pick,nm));if(HOME.join!==J)return;const p=J.info.teams[J.pick],cm=J.info.meta.commish,R=J.info.teams.filter(t=>t.slot&&t.i!==p.i).map(t=>({i:t.i,pn:t.slot.nm,com:t.slot.uid===cm}));HOME.join=null;joinShow();hmPlay(s.id);if(!p.mine)MLG.welcome(S,R)}
  catch(e){if(HOME.join!==J)return;J.busy=false;J.msg=lnMsg(e);if(e&&e.kind==='taken'){try{J.info=await lnFind(J.info.code);J.pick=null;J.pick=first(J.info,null)}catch(x){quiet('jnl:go',x)}}if(HOME.join===J)joinShow('.jng .on')}}
 function joinAct(a){const J=HOME.join;if(!J)return;if(a==='home'){HOME.join=null;joinShow();openHome();return}if(a==='back'){if(J.step==='teams'&&!J.acct){name();J.step='code';J.busy=false;J.msg='';joinShow('.frgo')}else{HOME.join=null;joinShow()}return}
  if(a==='find')return find();if(a==='go')return joinGo();if(a[0]==='p'&&!J.busy){name();J.pick=+a.slice(2);J.msg='';joinShow(`[data-jn="${a}"]`)}}

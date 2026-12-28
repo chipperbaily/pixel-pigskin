@@ -42,15 +42,29 @@ function nvBar(){
   const host=nvHost();if(!host)return;
   const d=document.createElement('div');d.id='nvbar';d.setAttribute('role','status');
   d.innerHTML=`<button class="btn xs nvgo" data-nv="go">NEW VERSION V${hmEsc(NV.latest.toUpperCase())} · TAP TO UPDATE</button><button class="btn xs alt nvx" data-nv="x" aria-label="Hide until the next version">×</button>`;
-  if(host.id==='menu'){const h=host.querySelector('h1');host.insertBefore(d,h?h.nextSibling:host.firstChild)}else host.insertBefore(d,host.firstChild)
+  if(host.id==='menu'){const h=host.querySelector(':scope>h1');host.insertBefore(d,h?h.nextSibling:host.firstChild)}else host.insertBefore(d,host.firstChild)
  }catch(e){quiet('vr:nvBar',e)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nv]');if(!b)return;
  if(b.dataset.nv==='x'){NV.dismissed=NV.latest;try{localStorage.setItem(NV_X,NV.latest)}catch(x){/*fine: storage*/}nvBar()}
  else if(b.dataset.nv==='new'){nvWhatsNew()}
- else if(b.dataset.nv==='newx'){const w=$('nvnew');if(w)w.remove()}
+ else if(b.dataset.nv==='newx')scrOvHide('nvpg');else if(b.dataset.nv==='home'){scrOvHide('nvpg');openHome()}
+ else if(b.dataset.nv==='old'||b.dataset.nv==='newer'){NVP.i+=b.dataset.nv==='old'?1:-1;NVP.open=-1;nvPage(`[data-nv=${b.dataset.nv}]`)}
+ else if(/^o\d/.test(b.dataset.nv)){const i=+b.dataset.nv.slice(1);NVP.open=NVP.open===i?-1:i;nvPage(`[data-nv=${b.dataset.nv}]`)}
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){quiet('vr:on click',x)}try{(window.__nvReload||(()=>location.reload()))()}catch(x){quiet('vr:on click',x)}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+['6.18',[['Emblems on GRIDIRON','A league team that wears a season emblem at midfield now shows it there, too.'],['Lighter players','The small players lost their black outline and are easier to see.']]],
+ ['6.17',[['KNOCKOUT','A new tournament every day: 32 teams, five games, one loss ends it. Win it for a ring. Find it under DAILY.'],['Runs without throw buttons','In GRIDIRON the throw buttons stay away on a run.'],['A saved ranked game stays','It could get lost when the game updated.']]],
+ ['6.16',[['The trophy room','Your season emblems, league titles and records on one page. Open it from RANKED.'],['Profiles','Tap a name in FRIENDS. Pick a background for your own.']]],
+ ['6.15',[['A friend game shows more','While you wait: the score, the ball and what your friend is doing. A new page at the end, too.'],['Plain questions','Leaving a game, an invite and the timeouts all ask in the same simple box.'],['How do you like to play?','Three pictures, one tap.']]],
+ ['6.14',[['Your styles on the field','CAMO, CHROME and all the others now show on the small players too.'],['Your logo on every helmet','The one you picked in MY TEAM.']]],
+ ['6.13',[['A new play designer','Tap a man, tap a route. WATCH IT runs the play on the same field.'],['The training room is one page','Your play and their defense together, on one field.'],['What\'s new','This page. Find it in SETTINGS, ACCOUNT, whenever you like.']]],
+ ['6.12',[['Your leagues as posters','Your player in each team\'s uniform. The gear opens a league\'s settings.'],['SETUP in the league menu','Everything one league can change, on one page.'],['FRIENDS in a league','Who has played this week, the code, and START WEEK.'],['SAVES says where each league is','Online, in your account, or only on this phone.']]],
+ ['6.11',[['A new offseason in full leagues','Your man at the left, one step a page.'],['WHO STARTS','Tap a man on the field to change him, before game 1.'],['DO IT ALL FOR ME','The whole offseason in one tap.']]],
+ ['6.10',[['SEND REPORT is new','Say what it is about, write a few words, send.']]],
+ ['6.09',[['Easier to read','TOUCHDOWN! stands out in every team color.'],['HOW TO PLAY shows your own throw','Also before your first GRIDIRON game.'],['No more double nicknames','In a new league every team has its own.']]],
+ ['6.08',['TEAM > ROSTER shows your whole team on one field. Tap a player for his page; LIST shows everybody in one list.','TEAM > STATS: the season in twelve numbers, your players, every game and the history of your team.']],
+['6.07',['The end of a season has its own page: SEASON OVER or CHAMPIONS!, how it ended, your MVP and NEXT SEASON.','ALL AWARDS shows your team\'s best players, the league\'s best teams and your MVP.']],
 ['6.06',['The league menu is GAME, LEAGUE, TEAM and DESIGN. DESIGN opens your league team\'s uniforms and field; the playbook is in HOW TO PLAY.','Big leagues: standings one conference at a time, TOP 25 on one screen, the whole season as one road on SCHEDULE, and playoffs as a bracket with lines.']],
 ['6.05',['SCRIMMAGE is one page: you and the rival, the level, the graphics and KICK OFF. The arrows change teams, a tap on your name changes your uniform.','OPTIONS there has the rest on nine tiles: ONE DRIVE, quarters, COACH ONLY, where you play and how the rival plays.']],
 ['6.04',['Halftime is one page: the score, one tip and START 2ND HALF. STATS is one tap away.','GAME STATS is new, at halftime, after a game and for every game of the season.','Joining a friend\'s league: big number keys for the code, then all teams with their helmets.']],
@@ -286,13 +300,18 @@ function nvUpdNote(){
   if(!nvNotesSince(NV_UPD.from).length)return;   /* v3.97: nothing a player would notice: no What's new */
   const d=document.createElement('div');d.id='nvupd';d.setAttribute('role','status');
   d.innerHTML=`<button class="btn xs alt" data-nv="new">UPDATED TO V${hmEsc(APP_VERSION)} · WHAT'S NEW</button>`;
-  const h=m.querySelector('h1');m.insertBefore(d,h?h.nextSibling:m.firstChild);
+  const h=m.querySelector(':scope>h1');m.insertBefore(d,h?h.nextSibling:m.firstChild);
   clearTimeout(NV.ut);NV.ut=setTimeout(()=>{const e=$('nvupd');if(e)e.remove()},Math.max(0,12000-(Date.now()-NV_UPD.t)))}catch(e){quiet('vr:nvUpdNote',e)}}
 partIn('notes',d=>NV_NOTES.push(...d));   /* v5.71 (#350): the older notes are their own file in the release copy (parts.js) */
-function nvWhatsNew(re){try{if(re!==1&&partFile('notes')&&nvCmp(NV_NOTES[NV_NOTES.length-1][0],NV_UPD?NV_UPD.from:'0')>0){partGet('notes').then(()=>nvWhatsNew(1));return}const L=nvNotesSince(NV_UPD?NV_UPD.from:'0');const old=$('nvnew');if(old)old.remove();
- const d=document.createElement('div');d.id='nvnew';d.className='card';d.setAttribute('role','dialog');d.setAttribute('aria-label',"What's new");
- d.innerHTML=`<h3>WHAT'S NEW</h3>${L.length?L.map(n=>`<p class="sm"><b>V${hmEsc(n[0])}</b></p>${[].concat(n[1]).map(x=>`<p class="sm">${hmEsc(x)}</p>`).join('')}`).join(''):'<p class="sm">Small fixes.</p>'}<button class="btn alt" data-nv="newx">CLOSE</button>`;
- const host=nvHost()||$('menu');host.insertBefore(d,host.firstChild);const u=$('nvupd');if(u)u.remove();NV_UPD=null}catch(e){quiet('vr:nvWhatsNew',e)}}
+/* v6.13 (#624, clean-16 no. 73): its own page, one version at a time, the newest first; his player cheers. FROM NOW ON a version's notes are [version, [[title, one short line], ...]], the most important first; an old note is a plain sentence: two lines, a tap shows the rest */
+const NVP={i:0,open:-1};
+const nvList=()=>nvNotesAll().filter(n=>nvCmp(n[0],APP_VERSION)<=0&&!/^Behind the scenes/i.test(n[1]));
+function nvWhatsNew(){try{NVP.i=0;NVP.open=-1;NV_UPD=null;const u=$('nvupd');if(u)u.remove();nvPage();if(partFile('notes'))partGet('notes').then(()=>{if(scrOvOn('nvpg'))nvPage()},()=>{})}catch(e){quiet('vr:nvWhatsNew',e)}}
+function nvPage(sel){const L=nvList(),n=L[NVP.i=Math.max(0,Math.min(L.length-1,NVP.i))]||[APP_VERSION,['Small fixes.']],e=scrOvMake('nvpg'),t=MTE.mine(),A=d=>STP.AR(d);
+ e.innerHTML=`<div class="nvp"><div class="nvl">${MTE.stand(t.c)}<div aria-hidden="true">${MTE.man(t,'w',300).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</div><h1>WHAT'S<br>NEW</h1></div><div class="nvr"><header><div class="nvv"><button type="button" data-nv="old" aria-label="An older version"${NVP.i>=L.length-1?' disabled':''}>${A(-1)}</button><b role="status">VERSION ${hmEsc(n[0])}</b><button type="button" data-nv="newer" aria-label="A newer version"${NVP.i?'':' disabled'}>${A(1)}</button></div><span></span><button type="button" class="kbt" data-nv="newx">BACK</button><button type="button" class="kbt y" data-nv="home">HOME</button></header>
+ <div class="nvs" tabindex="-1">${[].concat(n[1]).map((x,i)=>Array.isArray(x)?`<div><b>${hmEsc(x[0])}</b>${x[1]?`<small>${hmEsc(x[1])}</small>`:''}</div>`:`<button type="button" class="o${NVP.open===i?' open':''}" data-nv="o${i}" aria-expanded="${NVP.open===i}"><b>${hmEsc(x)}</b></button>`).join('')}</div></div></div>`;
+ if(!scrOvOn('nvpg'))scrOvShow('nvpg');const b=e.querySelector(sel&&!e.querySelector(sel+':disabled')?sel:'[data-nv=newx]');if(b)try{b.focus({preventScroll:true})}catch(x){/*fine: focus*/}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&scrOvOn('nvpg')){e.preventDefault();e.stopImmediatePropagation();scrOvHide('nvpg')}},true);
 nvSeen();
 {const mv=$('mver');if(mv)mv.textContent='V'+APP_VERSION}
 if(NV_ON){setTimeout(nvCheck,10000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')nvCheck()});

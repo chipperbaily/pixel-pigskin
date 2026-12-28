@@ -10,7 +10,7 @@ const page=fs.readFileSync('/home/claude/pp/index.html','utf8');
  ok(/sg:1\.8/.test(page)&&/sg1?=G\.bullet\?sg0\*BUL\.sg\+BUL\.sg0:sg0/.test(page),'a bullet pass scatters wider (v4.94: sg1, + the rollout miss)');
  ok(/G\.clock=Math\.max\(0,c0-5\)/.test(page),'an in-bounds play runs 5 s');
  ok(/PRE_DEF\*dTrk\(\)|MAN_UND:1\.15\)\*dTrk\(\)/.test(page),'dTrk is used by the defenders closing on the ball');   /* v4.85 (#203): no PRE_DEF once the ball is in the air */
- ok(/lnBtn\('sync'/.test(page.slice(page.indexOf('function lnTag'),page.indexOf('function lnTag')+900)),'the standings tag has a SYNC NOW button');
+ ok(/again=async[^;]*;[\s\S]{0,120}lnFlush\(\{retry:true\}\)/.test(page),'UPDATE on LEAGUE > FRIENDS sends what was not sent, then looks again');
  ok(/o\.q=s\.qLen/.test(page)&&/o\.lv=Math\.round\(s\.diff\)/.test(page)&&/x\.stx\.q===60/.test(page),'quarter length, level and drive direction travel in the options (stx)');
  {const env=make({pre:w=>{try{w.localStorage.setItem('pp_dev','1')}catch(e){}}});const {w,pp}=env;
   pp.stdNew(pp.stdDraft('V262',undefined,false),2);pp.startGame();

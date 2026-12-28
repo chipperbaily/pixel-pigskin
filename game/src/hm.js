@@ -20,6 +20,10 @@ function hmNoDupCity$(L){try{if(!L||!L.teams)return L;const city=n=>String(n).sp
  for(const t of L.teams){const c=city(t.name);if(!seen.has(c)){seen.add(c);continue}const m=String(t.name).split(' ').slice(1).join(' ');
   const nc=LG_CITY.find(x=>!seen.has(x)&&!L.teams.some(u=>u!==t&&city(u.name)===x)&&(x+' '+m).length<=15&&!all.has(x+' '+m));
   if(nc){all.delete(t.name);t.name=nc+' '+m;all.add(t.name);seen.add(nc)}}
+ /* v6.09 (#630 4): nor a nickname (the league pages show nicknames only): a repeat takes the next unused one that fits. More teams than nicknames: the rest keep theirs */
+ const nick=n=>String(n).split(' ').pop(),was=new Set(),used=new Set(L.teams.map(t=>nick(t.name)));let h=0;for(const t of L.teams)for(const c of String(t.name))h=(h*31+c.charCodeAt(0))%9973;
+ for(const t of L.teams){const w=String(t.name).split(' '),k=w.pop();if(!was.has(k)){was.add(k);continue}if(!w.length)continue;
+  const N=LG_MASC.map((_,i)=>LG_MASC[(i+h)%LG_MASC.length]).find(x=>!used.has(x)&&(w.join(' ')+' '+x).length<=15);if(N){t.name=w.join(' ')+' '+N;used.add(N);was.add(N)}}
  if(L._std)stdLookBack(L._std,L)}catch(e){quiet('hm:hmNoDupCity$',e)}return L}
 function hmMake0(name){
  if(HOME.pl==='CLS')return hmNoDupCity(lgMake(name,HOME.lk==='COL'?'COL':'NFL'));
@@ -43,7 +47,7 @@ function openLook$(){if(!S||!S.lg||(S.lnk&&!S.lnk.l2))return;save();MTE.open('lg
 function openHelp$(){HTP.open();UI.hm=true;HOME.tab='help';HOME.ret=null;HOME.del=null;show('help');renderHome()}   /* htp.js */
 function hmTab$(k){HOME.tab=k;HOME.del=null;HOME.join=null;HOME.ret=null;renderHome()} /* v2.01: the five home tabs are drawn by the nav (sh.js) */
 function renderHome$(){
- const f={lg:hmLeagues,new:hmNew,ex:hmExh,cz:hmCustom,help:HTP.html}[HOME.tab],cz=HOME.tab==='cz',m=$('menu'),st=cz?m.scrollTop:0,fk=cz?czFocusKey():null;
+ const f={lg:MLG.html,new:hmNew,ex:hmExh,cz:hmCustom,help:HTP.html}[HOME.tab],cz=HOME.tab==='cz',m=$('menu'),st=cz?m.scrollTop:0,fk=cz?czFocusKey():null;
  if(!cz)czShClose(true);
  $('mbody').innerHTML=f();
  if(cz){czDraw();m.scrollTop=st;const e=fk&&document.querySelector(fk);if(e)try{e.focus({preventScroll:true})}catch(x){quiet('hm:renderHome$',x)}}
@@ -54,14 +58,7 @@ function mrotUI$(){const e=$('mrot');if(e)e.innerHTML=''}
 /* v2.46: BACKUPS AND CODES: a small sheet with the three things that used to be loose buttons */
 function hmBks$(){cgOpen('list')}   /* v3.61: one SAVES AND CODES screen (cg.js), the same from MY LEAGUES and SETTINGS > DEVICE */
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hm]');if(!b)return;if(b.dataset.hm==='bks')hmBks();else if(b.dataset.hm==='tut'){try{localStorage.removeItem('pixelPigskin.tut')}catch(z){/*fine: storage*/}styFirst(tutGo)}}catch(x){quiet('hm:on click',x)}});
-function hmLeagues(){
- const olc=olHomeCard();if(olc)return olc+hmLeagues0();return hmLeagues0()}
-function hmLeagues0(){
- const ix=rdVis();acKick();const ac=acRows(ix);   /* v2.43: the leagues in the account too, each marked ON THIS PHONE / IN YOUR ACCOUNT */
- /* v2.53: MY LEAGUES only picks. Each league is a team-color card (team, league, week, record, STANDARD / SIMPLE / LINKED); a tap opens it. Rename, back up and delete are in SETTINGS > LEAGUE of the open league. */
- const btns=`<div class="abar"><div class="stk2 mlb"><button class="btn${ix.length||ac.rows?' alt':''}" data-tab="new">NEW LEAGUE</button><button class="btn alt" data-ln="join">JOIN A FRIEND'S LEAGUE</button></div><button class="btn xs alt mlc" data-hm="bks">SAVES AND CODES</button></div>`;   /* v2.71 B5: one width, the pair equal, centered as a block */
- if(!ix.length&&!ac.rows)return`<div class="mlz">${foHomeHtml().replace('fop fotl','fop fotl fosm')}<p class="mlt">No leagues yet. Start one, or play a season with friends in theirs.</p></div>${ac.line}`+btns;   /* v3.60 */   /* v2.71 B15 */
- return'<div class="lgcols"><div class="lgmain"><div class="lst hsl2 hsbl">'+ix.map(e=>hsBig(e,'data-play')).join('')+(ix.length===1&&!ac.rows?'<button type="button" class="hsc hsb hsx" data-tab="new"><span class="hst">START ANOTHER LEAGUE</span></button>':'')+ac.rows+'</div>'+ac.line+'</div></div>'+btns}   /* v3.37: big cards; with one league a faint START ANOTHER LEAGUE card opens NEW LEAGUE */
+/* MY LEAGUES: mlg.js (v6.12) */
 
 /* ----- tab 2: new league wizard ----- */
 /* v2.45: INJURIES OFF / LOW / NORMAL for a new Standard league (default OFF). A league saved to your account keeps it too. */
@@ -165,7 +162,7 @@ const czThirdDef=t=>{const hw=czIsW(t.col.c)||czIsW(t.col.d),C=['#101820','#ffc3
 const czN=w=>Math.max(1,...CZ_C.map(([k])=>w[k].length));
 czJs=o=>JSON.parse(JSON.stringify(o));
 /* the four styles of uniform i (a shorter list gives its last style, as the worn uniform does) */
-czUniK=(t,i)=>{const w=czWd(t),g=k=>w[k][Math.min(i,w[k].length-1)];return{helmet:g('helmet'),jersey:g('jersey'),pants:g('pants'),socks:g('socks'),gloves:w.gloves,shoes:w.shoes,outline:'#0b0b12'}};
+czUniK=(t,i)=>{const w=czWd(t),at=k=>Math.min(i,w[k].length-1),g=k=>w[k][at(k)];return MTE.deck(t,{helmet:g('helmet'),jersey:g('jersey'),pants:g('pants'),socks:g('socks'),gloves:w.gloves,shoes:w.shoes,outline:'#0b0b12'},at)};
 function czUnis$(w){const out=[],N=czN(w);for(let i=0;i<N;i++){let n='',own=false,built=false;for(const k of['jersey','helmet','pants','socks']){const x=w[k][i];if(!x)continue;if(!n&&x.n)n=x.n;if(x.o)own=true;if(x.a)built=true}out.push({i,n:n||String(i+1),own,built})}return out}
 /* your own uniforms of a wardrobe (copies), with which pieces were worn; used to carry them over a color change */
 function czOwnOf$(w){const out=[];czUnis(w).forEach(u=>{if(!u.own)return;const s={};CZ_C.forEach(([k])=>{s[k]=czJs(w[k][Math.min(u.i,w[k].length-1)])});out.push({s,sel:CZ_C.map(([k])=>k).filter(k=>w.sel[k]===u.i)})});return out}
@@ -460,7 +457,7 @@ $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
  else if(d.cz==='czno'){HOME.cz.sure=0;renderHome()}
  else if(d.cz&&/^(theme|sifa|allnames|allcols)$/.test(d.cz)&&HOME.cz.sure!==d.cz){HOME.cz.sure=d.cz;renderHome();const y=document.querySelector('#mbody .czsure [data-cz]');if(y)try{y.focus({preventScroll:true})}catch(x){quiet('hm:onclick',x)}}   /* v3.57: a league-wide change asks first */
  else if(d.cz){HOME.cz.sure=0;const{L,obj}=czTarget(),t=L.teams[HOME.cz.team];
-  if(d.cz==='rname'){const used=new Set(L.teams.map(x=>x.name)),uc=new Set(L.teams.filter(x=>x!==t).map(x=>String(x.name).split(' ')[0]));let n,g=0;do{n=pick(LG_CITY)+' '+pick(LG_MASC)}while((n.length>15||used.has(n)||uc.has(n.split(' ')[0]))&&g++<500);t.name=n}
+  if(d.cz==='rname'){const used=new Set(L.teams.map(x=>x.name)),uc=new Set(L.teams.filter(x=>x!==t).map(x=>String(x.name).split(' ')[0])),un=new Set(L.teams.filter(x=>x!==t).map(x=>String(x.name).split(' ').pop()));let n,g=0;do{n=pick(LG_CITY)+' '+pick(LG_MASC)}while((n.length>15||used.has(n)||uc.has(n.split(' ')[0])||g<300&&un.has(n.split(' ').pop()))&&g++<500);t.name=n}
   else if(d.cz==='rcol'){t.col=lgCol(rnd(0,360));czRebuild(t,true,true)}
   else if(d.cz==='addth'){czWd(t).third=czThirdDef(t);czRebuild(t);czWd(t);HOME.cz.addth=1}   /* v3.02 */
   else if(d.cz==='rmth'){delete czWd(t).third;czRebuild(t);czWd(t)}

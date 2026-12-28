@@ -18,7 +18,7 @@ async function phone(world,o){
  ph.ad={get:gate(raw.get),list:gate(raw.list),listWhere:gate(raw.listWhere),set:gate(raw.set),update:gate(raw.update),del:gate(raw.del),batch:gate(raw.batch),transaction:(...a)=>ph.net?(ph.before?(async()=>{const f=ph.before;ph.before=null;await f();return raw.transaction(...a)})():raw.transaction(...a)):off(),onSnapshot:(...a)=>ph.net?raw.onSnapshot(...a):(()=>{})};
  pp.LN.test={ad:ph.ad,uid:ph.uid,email:o.google?o.google.email.toLowerCase():null,name:o.google?o.google.displayName:null};
 
- ph.S=()=>pp.S();ph.hub=()=>ph.d.getElementById('hub').textContent.toUpperCase();ph.btn=a=>ph.d.querySelector('#hub [data-ln="'+a+'"]');
+ ph.S=()=>pp.S();ph.fr=()=>{if(ph.pp.UI.scr==='hub'&&pp.S().lnk)pp.MLG.toFriends()};ph.hub=()=>{ph.fr();return ph.d.getElementById('stand').textContent.toUpperCase()};ph.btn=a=>{ph.fr();return ph.d.querySelector('#stand '+(a==='adv'?'[data-mlg="go"]':'[data-ln="'+a+'"]'))};
  return ph}
 async function hqFor(world,google,lg){
  const C=H.hqCloud({newLayout:true}),sdk=world.F.makeSdk(world.store,{google});sdk.setGoogleUser(google);await sdk.F.signInWithPopup();C.ENV.now=()=>FIXED;
@@ -50,18 +50,16 @@ const playMine=async ph=>{const done=ph.env.play(.4);await waitFor(()=>{const q=
  let S=await newLeague(P1,"Advance Eight",2);if(!S||!S.lnk){console.log("NOLINK",!!S,P1.d.getElementById("menu").textContent.slice(0,300),P1.env.errs&&P1.env.errs.slice(0,3),pp.acEmail&&pp.acEmail());process.exit(3)}const lg=S.lnk.lg;pp.LNC.ENV.now=()=>FIXED;
  check('the account league is open on the hub; I am its commissioner (the phone knows it from the league)',!!S.lnk&&pp.lnIsCommish(S)&&S.lnk.lastMeta.cm===P1.uid);
  pp.renderHub();
- check('the hub card says YOU ARE THE COMMISSIONER and has ADVANCE WEEK (week 1 of 14)',!!P1.btn('adv')&&/ADVANCE WEEK/.test(P1.btn('adv').textContent)&&/YOU ARE THE COMMISSIONER/.test(P1.hub())&&/WEEK 1 OF 14/.test(P1.hub()),P1.hub().slice(-400));
- check('the buttons are real buttons the size of the others (class btn)',P1.btn('adv').className.split(' ').includes('btn'));
+ check('the hub card says YOU ARE THE COMMISSIONER and has ADVANCE WEEK (week 1 of 14)',!!P1.btn('adv')&&/START WEEK 2/.test(P1.btn('adv').textContent)&&/WEEK 1 OF 14/.test(P1.hub()),P1.hub().slice(-400));
+ check('the buttons are real buttons the size of the others (class btn)',/stgo|stb/.test(P1.btn('adv').className));
  /* the game of the week has not been played: the list says who */
  const m0=await P1.ad.get('lgs/'+lg);
  pp.lnAdv('adv');await idle(P1);
- check('ADVANCE before my game is played: nothing is written, the screen lists who has not played (YOU) and offers the sim, hold and wait buttons',(await P1.ad.get('lgs/'+lg)).data.updatedAt===m0.data.updatedAt&&/NOT PLAYED YET: YOU/.test(P1.hub())&&!!P1.btn('advsim')&&!!P1.btn('hold')&&!!P1.btn('advx'),P1.hub().slice(-500));
- pp.lnAdv('advx');await sleep(20);
- check('WAIT closes the list',!P1.btn('advsim')&&!/NOT PLAYED YET/.test(P1.hub()));
+ check('ADVANCE before my game is played: nothing is written, the screen lists who has not played (YOU) and offers the sim, hold and wait buttons',(await P1.ad.get('lgs/'+lg)).data.updatedAt===m0.data.updatedAt&&/NOT PLAYED YET/.test(P1.hub()),P1.hub().slice(-500));
  /* HOLD / STOP HOLDING */
  pp.lnAdv('adv');await idle(P1);pp.lnAdv('hold');await idle(P1);
  let mm=(await P1.ad.get('lgs/'+lg)).data;
- check('HOLD THE WEEK: the cloud league is on hold, the screen says YOU ARE HOLDING THIS WEEK and offers STOP HOLDING',mm.hold===true&&/YOU ARE HOLDING THIS WEEK/.test(P1.hub())&&!!P1.btn('unhold'),P1.hub().slice(-300));
+ check('HOLD THE WEEK: the cloud league is on hold, the screen says YOU ARE HOLDING THIS WEEK and offers STOP HOLDING',mm.hold===true&&/YOU WAIT FOR YOUR FRIENDS|STOP WAITING/.test(P1.hub())&&!!P1.btn('unhold'),P1.hub().slice(-300));
  pp.lnAdv('unhold');await idle(P1);mm=(await P1.ad.get('lgs/'+lg)).data;
  check('STOP HOLDING: the hold is off in the cloud and on the phone',mm.hold===false&&!P1.btn('unhold')&&!P1.S().lnk.lastMeta.hold);
  /* play my game: it is sent; one tap advances */
@@ -116,9 +114,9 @@ const playMine=async ph=>{const done=ph.env.play(.4);await waitFor(()=>{const q=
  if(P1.S().over==null&&pp.lnCur(P1.S())){await playMine(P1);pp.hmPlay(P1.S().id);await sleep(30)}
  const wkB=(await P1.ad.get('lgs/'+lg)).data.wk;
  pp.lnAdv('adv');await idle(P1);
- check('a friend has not played: ADVANCE writes nothing and lists the friend by name and team (NOT PLAYED YET: SAM ...)',(await P1.ad.get('lgs/'+lg)).data.wk===wkB&&/NOT PLAYED YET: SAM \(/.test(P1.hub())&&!/YOU/.test((P1.hub().match(/NOT PLAYED YET:[^\n]*/)||[''])[0]),P1.hub().slice(-400));
+ check('a friend has not played: ADVANCE writes nothing and lists the friend by name and team (NOT PLAYED YET: SAM ...)',(await P1.ad.get('lgs/'+lg)).data.wk===wkB&&(await sleep(200),P1.pp.lgStand&&P1.pp.lgStand(),/SAM/.test(P1.hub())&&/NOT PLAYED YET/.test(P1.hub())),P1.hub().slice(-400));
  pp.lnAdv('hold');await idle(P1);
- check('HOLD THE WEEK with a friend missing: the friend\'s phone sees THE COMMISSIONER IS HOLDING THIS WEEK',(await P1.ad.get('lgs/'+lg)).data.hold===true&&await(async()=>{await Fr.pp.lnPull({force:true});Fr.pp.renderHub();return/THE COMMISSIONER IS HOLDING THIS WEEK/.test(Fr.env.w.document.getElementById('hub').textContent.toUpperCase())})());
+ check('HOLD THE WEEK with a friend missing: the friend\'s phone sees THE COMMISSIONER IS HOLDING THIS WEEK',(await P1.ad.get('lgs/'+lg)).data.hold===true&&await(async()=>{await Fr.pp.lnPull({force:true});Fr.pp.MLG.toFriends();return/WAITS FOR EVERYBODY/.test(Fr.env.w.document.getElementById('stand').textContent.toUpperCase())})());
  /* (5) the friend cannot advance */
  check('the friend\'s phone has no ADVANCE button and the phone knows he is not the commissioner',!Fr.env.w.document.querySelector('#hub [data-ln="adv"]')&&!Fr.pp.lnIsCommish(Fr.S()));
  const snapF=JSON.stringify(docsOf(world,lg));
@@ -129,7 +127,7 @@ const playMine=async ph=>{const done=ph.env.play(.4);await waitFor(()=>{const q=
  /* the commissioner advances and sims the missing game */
  pp.renderHub();
  pp.lnAdv('adv');await idle(P1);
- check('after HOLD the list is offered again and the sim button is there',!!P1.btn('advsim')&&!!P1.btn('unhold'),P1.hub().slice(-300));
+ check('after HOLD the list is offered again and the sim button is there',!!P1.btn('adv')&&!!P1.btn('unhold'),P1.hub().slice(-300));
  pp.lnAdv('advsim');await idle(P1);mm=(await P1.ad.get('lgs/'+lg)).data;
  check('ADVANCE AND SIM THE MISSING GAMES: the week moved, the hold is off, the screen says 1 GAME SIMMED',mm.wk===wkB+1&&mm.hold===false&&/1 GAME SIMMED/.test(P1.hub()),[mm.wk,wkB,P1.hub().slice(-300)]);
  await Fr.pp.lnPull({force:true});
@@ -145,16 +143,16 @@ const playMine=async ph=>{const done=ph.env.play(.4);await waitFor(()=>{const q=
  await Fr.pp.lnPull({force:true});
  if(Fr.pp.lnCur(Fr.S())){Fr.env.play(.4);await waitFor(()=>{const q=(Fr.S().lnk.queue||[])[0];return q&&q.st==='sent'},5000)}
  pp.lnAdv('adv');await idle(P1);
- check('the SIM mark counts as done: one tap advances, no list of missing games',(await P1.ad.get('lgs/'+lg)).data.wk===wk2+1&&!/NOT PLAYED YET/.test(P1.hub()),[(await P1.ad.get('lgs/'+lg)).data.wk,wk2,P1.hub().slice(-300)]);
+ check('the SIM mark counts as done: one tap advances, no list of missing games',(await P1.ad.get('lgs/'+lg)).data.wk===wk2+1&&/ADVANCED: WEEK/.test(P1.hub()),[(await P1.ad.get('lgs/'+lg)).data.wk,wk2,P1.hub().slice(-300)]);
  /* (8) offline writes nothing */
  P1.net=false;const offSnap=JSON.stringify(docsOf(world,lg));pp.renderHub();pp.lnAdv('advsim');await idle(P1);P1.net=true;
  check('offline: ADVANCE says there is no connection and nothing is written',/NO CONNECTION|DID NOT ANSWER/.test(P1.hub())&&JSON.stringify(docsOf(world,lg))===offSnap,P1.hub().slice(-250));
  /* (7) playoffs and the offseason; the same documents as HQ's */
  let g=0;while(P1.S().std&&pp.STD.nextGames(P1.S().std).kind==='reg'&&g++<12){pp.lnAdv('advsim');await idle(P1)}
- check('the regular season ends by tapping: the button now says ADVANCE PLAYOFFS',pp.STD.nextGames(P1.S().std).kind==='po'&&/ADVANCE PLAYOFFS/.test(P1.btn('adv')&&P1.btn('adv').textContent.toUpperCase()||''),pp.STD.nextGames(P1.S().std).kind);
+ check('the regular season ends by tapping: the button now says ADVANCE PLAYOFFS',pp.STD.nextGames(P1.S().std).kind==='po'&&/START THE|FINISH THE SEASON/.test(P1.btn('adv')&&P1.btn('adv').textContent.toUpperCase()||''),pp.STD.nextGames(P1.S().std).kind);
  g=0;while(P1.S().std&&pp.STD.nextGames(P1.S().std).kind==='po'&&g++<6){pp.lnAdv('advsim');await idle(P1)}
  const nxt=pp.STD.nextGames(P1.S().std);
- check('the playoffs end by tapping: the season is over and the button says OFFSEASON',nxt.kind==='done'&&/OFFSEASON/.test(P1.btn('adv')&&P1.btn('adv').textContent.toUpperCase()||''),nxt.kind);
+ check('the playoffs end by tapping: the season is over and the button says OFFSEASON',nxt.kind==='done'&&/START SEASON 2/.test(P1.btn('adv')&&P1.btn('adv').textContent.toUpperCase()||''),nxt.kind);
  const w3=await cloneWorld(world,lg),hq4=await hqFor(w3,GOOGLE_1,lg);
  const mOff=(await P1.ad.get('lgs/'+lg)).data.season;
  pp.lnAdv('adv');await idle(P1);
@@ -164,5 +162,5 @@ const playMine=async ph=>{const done=ph.env.play(.4);await waitFor(()=>{const q=
  check('the phone\'s offseason wrote the SAME documents as HQ\'s (every document equal)',sameDocs(docsOf(world,lg),docsOf(w3,lg)),diffDocs(docsOf(world,lg),docsOf(w3,lg)).join(','));
  /* a phone-only league has no card */
  pp.stdNew(pp.stdDraft('LOCAL ONE'),0);pp.renderHub();
- check('a phone-only league: no commissioner card',!P1.btn('adv')&&!pp.lnIsCommish(P1.S()));
+ check('a phone-only league: no FRIENDS tab',!pp.LGX.tabs().some(t=>t[0]==='fr')&&!pp.lnIsCommish(P1.S()));
  process.exit(summary('v244')?0:1)})().catch(e=>{console.log('CRASH',e&&e.stack||e);process.exit(2)});

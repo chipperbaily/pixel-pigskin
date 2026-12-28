@@ -13,7 +13,7 @@
    Pass aim is a slingshot: drag DOWN to throw UP the field, right to throw left (the same yards of reach as aimLanding). Run steering is left / right. ---------- */
 const BQ_QBK=7,BQ_BACK=11.5,BQ_HGT=9,BQ_PITCH=22,BQ_WIDE=15,BQ_LOSY=.60,BQ_FARY=.12,BQ_FAR=33,BQ_FLOOR=.6,BQ_SZ=4,BQ_K='pixelPigskin.bqcam',BQ_FH=2.05,BQ_HIT=40;
 const BQ={x:0,lat:0,F:1,cy0:0,cw:0,ch:0,c:1,s:0,t:0,init:false,a0:null,r0:null,fig:{},nfig:0,draws:0,g:null};
-const rkInGame=()=>{try{return!!(G&&G.rk&&GMD&&G.mode&&G.mode!=='over')}catch(e){return false}};   /* v5.17 (#255): a ranked game is running */
+const rkInGame=()=>{try{return!!(rkOf()&&GMD&&G.mode&&G.mode!=='over')}catch(e){return false}};   /* v5.17 (#255): a ranked game is running */
 const bqPrefOf=k=>sgv(k==='rk'?'rkcam':'bqcam','side')==='behind';   /* v5.17 (#255): ranked has its own camera (default SIDE) */
 const bqPref=()=>bqPrefOf(G&&G.rk?'rk':'qp');   /* v4.46: set.js */
 function bqSet(v,k){ssv(k==='rk'?'rkcam':'bqcam',v?'behind':'side');bqSync()}
@@ -62,7 +62,7 @@ function bqField(c){const H0=BQ.ch,W0=BQ.cw,x0=BQ.x+.6;
  /* the apron, then the turf bands near to far are drawn far to near so the near ones win */
  const ap=[bqP(Math.max(x0,-16),-34,0),bqP(Math.max(x0,-16),34,0),bqP(124,34,0),bqP(124,-34,0)];if(ap.every(Boolean))bqQuad(c,ap[0],ap[1],ap[2],ap[3],'#3d6b3a');
  const mine=myC(),theirs=G.oc;
- for(let k=25;k>=-2;k--){let xa=k*5,xb=xa+5;if(xb<=x0)continue;xa=Math.max(xa,x0);const ez=xa<0||xa>=100,col=xa<0||(xa>=100&&xa<110)?homeC().d:xa>=110?'#3d6b3a':(k&1?FPAL.turf:FPAL.turf2);
+ for(let k=25;k>=-2;k--){let xa=k*5,xb=xa+5;if(xb<=x0)continue;xa=Math.max(xa,x0);const ez=xa<0||xa>=100,col=xa<0||(xa>=100&&xa<110)?ezC().d:xa>=110?'#3d6b3a':(k&1?FPAL.turf:FPAL.turf2);
   bqQuad(c,bqP(xa,-BQ_HW,0),bqP(xa,BQ_HW,0),bqP(xb,BQ_HW,0),bqP(xb,-BQ_HW,0),col)}
  /* lines: yard lines every 5 (goal lines brighter), the sidelines, hashes every yard */
  c.fillStyle='rgba(255,255,255,.85)';

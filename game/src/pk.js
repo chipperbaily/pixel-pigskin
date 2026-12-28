@@ -39,7 +39,7 @@ function pkoSet(id,v){const e=pkoList().find(x=>x.id===id);if(!e)return;try{loca
 function pkoOn(e,L,dep){if((dep|0)>6)return false;const val=id=>{const o=L.find(x=>x.id===id);return o?(pkoOn(o,L,(dep|0)+1)?pkoGet(o):o.def):undefined},is=(id,v)=>{const g=val(id);return g!==undefined&&String(g)===String(v)};
  if(e.scope!=='stadium'&&e.id!=='style'&&!is('style','arcade'))return false;if(e.scope==='fun'&&e.id!=='fun'&&!is('fun',true))return false;
  if(e.showIf)for(const k in e.showIf)if(!is(k,e.showIf[k]))return false;return true}
-const pkoFair=()=>{try{return!!(G&&(G.online||G.rk))||!!(typeof OL!=='undefined'&&OL.on)||rkInGame()}catch(e){return true}};
+const pkoFair=()=>{try{return!!(G&&(G.online||rkOf()))||!!(typeof OL!=='undefined'&&OL.on)||rkInGame()}catch(e){return true}};
 /* what the pack gets; null = nothing (no options, RANKED, online) */
 function pkoOpts(){try{const L=pkoList();if(!L.length||pkoFair())return null;const o={};for(const e of L)o[e.id]=pkoOn(e,L)?pkoGet(e):e.def;return o}catch(e){return null}}
 /* host = what the game can do for an option that needs it: {trick:1} (n3f.js). Not quarter: the length is QUICK PLAY > MORE's own row (v5.83). The game's own rows (PK_HOST) stay out of the setup */

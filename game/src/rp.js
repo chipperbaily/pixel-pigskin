@@ -17,11 +17,12 @@ function rpScreen(){for(const k in RP_SCR){const e=$(k);if(e&&e.classList.contai
 /* v1.96: a recovery code typed into the free text (16 characters of the code alphabet, in groups of 4 with dashes, spaces or nothing between) becomes [CODE]; done before the 300 character cut */
 function rpScrub(s){return s.replace(/(^|[^A-Za-z0-9])[A-HJKMNP-Z2-9]{4}(?:[\s-]*[A-HJKMNP-Z2-9]{4}){3}(?![A-Za-z0-9])/gi,'$1[CODE]')}
 const RP_REPMAX=19500;
-function buildReport(text){
+function buildReport(text,kind){
  const L=[],add=(k,f)=>{let v;try{v=f()}catch(e){v='(UNAVAILABLE)'}L.push(k+': '+v)},yn=x=>x?'YES':'NO',p2=n=>String(n).padStart(2,'0');
  const t=rpScrub(String(text==null?'':text).replace(/\s+/g,' ').trim()).slice(0,300);
  L.push('PIXEL PIGSKIN PROBLEM REPORT');
  L.push('WHAT HAPPENED: '+(t||'(NOTHING WRITTEN)'));
+ if(kind)L.push('ABOUT: '+kind);   /* v6.10 (#617): which of the five he picked; only in a report he writes himself */
  add('VERSION',()=>'V'+APP_VERSION);
  add('SAVES UPDATED',()=>{try{const o=JSON.parse(lsGet('pixelPigskin.svlog')||'null');return o?o.done+' UPDATED, '+o.bad+' COULD NOT BE READ (V'+o.v+')':'NOT RUN YET'}catch(e){return'NOT RUN YET'}});   /* v3.61 */
  add('SPEED',()=>spdName());
@@ -68,58 +69,72 @@ add('OPEN LEAGUE PARTS',()=>{if(!S||S.sbx)return'NONE OPEN';const sz=o=>{const a
    L.push('ONLINE LOG: '+(ln.length<ob.lines.length?'(OLDEST '+(ob.lines.length-ln.length)+' LEFT OUT)':''));ln.forEach(x=>L.push(x))}
  }catch(e){L.push('ONLINE ROOM: (UNAVAILABLE)')}
  return L.join('\n')}
-/* ----- panel (an overlay like the backup panels; it does not touch the game) ----- */
-const RP={msg:''};
-function rpPanel(){let e=$('rp');
- if(!e){e=scrOvMake('rp');   /* v4.89 (#205) */
-  e.addEventListener('input',()=>rpRebuild());
-  for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>x.stopPropagation()); /* typing must never reach the game's key controls */
-  e.innerHTML=`<h1 class="mh">SEND REPORT</h1>
-  <div class="rpg">
-   <div class="rpc"><div class="sm">${sc(`WHAT HAPPENED?`)}</div>
-    <textarea id="rpin" maxlength="300" rows="5" placeholder="TYPE HERE" autocomplete="off" autocapitalize="sentences"></textarea>
-    <div class="sm" id="rpn">${sc(`0 / 300`)}</div>
-    <div class="row"><button class="btn" data-rp="send" id="rpsd">SEND</button><button class="btn alt rpfb" data-rp="copy" hidden>COPY REPORT</button><button class="btn alt rpfb" data-rp="share" id="rpsh" hidden>SHARE</button><button class="btn alt" data-rp="close">CLOSE</button></div>
-    <div class="sm" id="rpm"></div>
-    <div class="sm">${sc(`SENT WITH YOUR GOOGLE E-MAIL SO THE ADMIN KNOWS WHO SENT IT.`)}</div>
-    <div class="sm">${sc(`SEND NEEDS A GOOGLE SIGN-IN. NOTHING GOES ANYWHERE ELSE.`)}</div></div>
-   <div class="rpc"><div class="sm">${sc(`THE REPORT`)}</div><textarea id="rpout" readonly rows="22"></textarea></div>
-  </div>`}
- return e}
-function rpRebuild(){try{const i=$('rpin'),o=$('rpout');if(!i||!o)return;o.value=buildReport(i.value);const n=$('rpn');if(n)n.textContent=i.value.length+' / 300'}catch(e){quiet('rp:rpRebuild',e)}}
-function rpOpen(){try{usgScr('report')}catch(e){quiet('rp:rpOpen',e)}try{const e=rpPanel();try{if($('app').lastElementChild!==e)$('app').appendChild(e)}catch(x){quiet('rp:rpOpen',x)} /* v2.96: always on top of any panel that was opened after it (the in-game SETTINGS panel) */
- rpFb(false);$('rpm').textContent='';rpRebuild();scrOvShow('rp')}catch(x){quiet('rp:rpOpen',x)}}
+/* ----- v6.10 (#617, clean-11 no. 43) THE PAGE, by Art's approved pictures: five kinds, each with its own question, one box of 300 letters, SEND; SEE IT ALL = the whole technical text, to read and to COPY; the thank-you page.
+   RP = {pg 'form' | 'all' | 'sent', k the kind, busy, sentIn}. #rpout holds the text that is sent (off the screen; SEE IT ALL draws its lines). ----- */
+const RP={pg:'form',k:'',txt:''};
+const RP_K=[['froze','It froze','What were you doing when it froze?','<path d="M17 5v24M6.600 11l20.800 12M27.400 11L6.600 23"/>'],
+ ['play','A play was off','What happened, and what should have happened?','<path d="M7 20l8 8M15 20l-8 8M9 15C10 8 17 7 23 9M20 4l5 5-6 4"/><circle cx="26" cy="24" r="4.500"/>'],
+ ['look','It looks wrong','What looks wrong, and on which page?','<path d="M3 17C9 8 25 8 31 17C25 26 9 26 3 17Z"/><circle cx="17" cy="17" r="4"/>'],
+ ['net',"Can't connect",'What were you trying to open or join?','<path d="M5 15C12 8 22 8 29 15M10 21C14 17 20 17 24 21M28 5L7 29"/><circle cx="17" cy="26" r="1.500"/>'],
+ ['idea','I have an idea','What would make the game better?','<path d="M12 23C6 18 8 6 17 6S28 18 22 23ZM13 28H21"/>']];
+const rpKind=()=>RP_K.find(k=>k[0]===RP.k)||RP_K[2],rpGm=()=>{try{return!!GMD}catch(e){return false}};
+const rpIn=()=>{try{return!!acEmail()||!acOk()}catch(e){return true}};   /* signed in, or a copy of the game where nobody can: then SEND says why */
+const rpHead=()=>`<header class="rkh"><button type="button" class="kbt rkbk" data-rp="back"><i aria-hidden="true"></i>BACK</button><h1>SEND REPORT</h1><span></span>${rpGm()?'':'<button type="button" class="kbt y" data-rp="home">HOME</button>'}</header>`;
+const rpFbs=on=>`<button type="button" class="stb rpfb" data-rp="copy"${on?'':' hidden'}>COPY</button><button type="button" class="stb rpfb" data-rp="share" id="rpsh"${on&&navigator.share?'':' hidden'}>SHARE</button>`;
+function rpForm(){const k=rpKind();return rpHead()+`<div class="rpk" role="group" aria-label="What is it about?">${RP_K.map(x=>`<button type="button" class="${x===k?'on':''}" data-rp="k:${x[0]}" aria-pressed="${x===k}"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x[3]}</svg><b>${x[1]}</b></button>`).join('')}</div>
+ <label class="rpq"><b id="rpqq">${k[2]}</b><textarea id="rpin" maxlength="300" placeholder="A few words are enough" autocomplete="off" autocapitalize="sentences">${hmEsc(RP.txt)}</textarea><small id="rpn"></small></label>
+ <footer class="rpf"><p><span id="rpm" role="status"></span><span id="rps">Sent with your Google e-mail, the game's version, your device and your last plays.</span> <button type="button" class="rpl" data-rp="all">See it all</button></p>${rpFbs(false)}<button type="button" class="stgo" data-rp="send" id="rpsd">${rpIn()?'SEND':'SIGN IN AND SEND'}</button></footer>`}
+/* a line 'KEY: value' of the report as a row; the rest as it is */
+function rpAll(){return rpHead()+`<div class="rpa" tabindex="0" role="region" aria-label="Everything in the report">${$('rpout').value.split('\n').map(l=>{const m=/^([A-Z0-9][A-Z0-9 ,/()-]{1,40}): (.*)$/.exec(l);return m?`<div><span>${sc(hmEsc(m[1]))}</span><b>${hmEsc(m[2])}</b></div>`:`<div><b class="w">${hmEsc(l)}</b></div>`}).join('')}</div>
+ <footer class="rpf"><p><span id="rpm" role="status"></span></p><button type="button" class="stb" data-rp="copy">COPY</button><button type="button" class="stgo w" data-rp="form">BACK TO MY REPORT</button></footer>`}
+const rpSent=()=>rpHead()+`<div class="rpt"><h2>THANK YOU!</h2><p id="rpm" role="status">Your report was sent.</p><button type="button" class="stgo" data-rp="close">BACK TO THE GAME</button></div>`;
+function rpDraw(sel){const e=scrOvMake('rp');if(!$('rpout'))e.innerHTML='<div class="rkpg rppg"></div><textarea id="rpout" readonly tabindex="-1" aria-hidden="true"></textarea>';
+ if(RP.pg==='all')rpRebuild();const g=e.querySelector('.rppg');g.className='rkpg rppg '+RP.pg;g.innerHTML=(RP.pg==='all'?rpAll:RP.pg==='sent'?rpSent:rpForm)();e.scrollTop=0;if(RP.pg==='form')rpRebuild();rpKb();const f=sel&&e.querySelector(sel);if(f)try{f.focus({preventScroll:true})}catch(x){/*fine: focus*/}}
+function rpRebuild(){try{const i=$('rpin'),o=$('rpout');if(!o)return;if(i)RP.txt=i.value;o.value=buildReport(RP.txt,rpKind()[1].toUpperCase());const n=$('rpn'),q=RP.txt.length;if(n)n.textContent=q>=240?q+' / 300':'';try{sessionStorage.setItem('pixelPigskin.rpd',JSON.stringify([RP.k,RP.txt]))}catch(e){/*fine: storage*/}}catch(e){quiet('rp:rpRebuild',e)}}
+/* the phone's keyboard: the question, the box and SEND stay above it (h = the height that is left; tests pass it) */
+function rpKb(h){try{const e=$('rp'),g=e&&e.querySelector('.rppg');if(!g)return;const v=window.visualViewport,H=h||(v?v.height:innerHeight),on=RP.pg==='form'&&document.activeElement===$('rpin')&&H<innerHeight*.8&&H<420;g.classList.toggle('kb',on);g.style.height=on?Math.round(H)+'px':'';if(on)e.scrollTop=0}catch(x){quiet('rp:rpKb',x)}}
+try{if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if($('rp')&&scrOvOn('rp'))rpKb()})}catch(e){quiet('rp:start',e)}
+document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='rpin')rpKb()});
+function rpOpen(){try{usgScr('report')}catch(e){quiet('rp:rpOpen',e)}try{const was=$('rp'),e=scrOvMake('rp');
+ if(!was){e.addEventListener('input',()=>rpRebuild());for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{if(ev==='keydown'&&x.key==='Escape'){x.preventDefault();rpBack()}x.stopPropagation()})}   /* typing must never reach the game's key controls */
+ try{if($('app').lastElementChild!==e)$('app').appendChild(e)}catch(x){quiet('rp:rpOpen',x)} /* v2.96: always on top of any panel that was opened after it (the in-game SETTINGS panel) */
+ if(RP.pg==='sent'){RP.txt='';RP.sentIn=undefined}RP.pg='form';
+ if(!RP.k){RP.k=G?'play':'look';try{const d=JSON.parse(sessionStorage.getItem('pixelPigskin.rpd')||'null');if(d&&d[1]&&RP_K.some(k=>k[0]===d[0])){RP.k=d[0];RP.txt=String(d[1]).slice(0,300)}}catch(x){/*fine: storage*/}}   /* the words are still there after a sign-in that reloads the page */
+ rpDraw();scrOvShow('rp');acWarmSoon()}catch(x){quiet('rp:rpOpen',x)}}
 function rpClose(){try{scrOvHide('rp')}catch(x){quiet('rp:rpClose',x)}}
-const rpSay=t=>{const m=$('rpm');if(m)m.textContent=sc(t)};
-/* v3.60 (leftover buttons): only SEND; COPY / SHARE appear only after sending failed */
+function rpBack(){if(RP.pg==='all'){RP.pg='form';rpDraw('[data-rp=all]')}else rpClose()}
+const rpSay=t=>{const m=$('rpm');if(!m)return;m.textContent=t?sc(t):'';const s=$('rps');if(s)s.hidden=!!t};
+/* v3.60 (leftover buttons): COPY / SHARE on the form appear only after sending failed */
 function rpFb(on){try{document.querySelectorAll('#rp .rpfb').forEach(b=>{b.hidden=!on||(b.id==='rpsh'&&!navigator.share)})}catch(e){quiet('rp:rpFb',e)}}
 const rpFail=t=>{rpSay(t);rpFb(true)};
 async function rpCopy(){
- try{rpRebuild();const o=$('rpout'),t=o.value,b=document.querySelector('#rp [data-rp=copy]');
-  const ok=()=>{rpSay('COPIED');if(b){b.textContent='COPIED';setTimeout(()=>{b.textContent='COPY REPORT'},2000)}};
+ try{rpRebuild();const o=$('rpout'),t=o.value,b=document.querySelector('#rp [data-rp=copy]:not([hidden])');
+  const ok=()=>{rpSay('COPIED');if(b){b.textContent='COPIED';setTimeout(()=>{b.textContent='COPY'},2000)}};
   try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);ok();return}}catch(e){quiet('rp:rpCopy',e)}
   o.focus();o.select();try{o.setSelectionRange(0,t.length)}catch(e){quiet('rp:rpCopy',e)}
   let done=false;try{done=document.execCommand&&document.execCommand('copy')}catch(e){quiet('rp:rpCopy',e)}
-  if(done)ok();else rpSay('Copy was blocked. The report is selected: press and hold, then copy.')
+  if(done)ok();else rpSay('Copy was blocked. SEE IT ALL shows the report: press and hold to select it.')
  }catch(e){quiet('rp:rpCopy',e)}}
-async function rpShare(){try{rpRebuild();await navigator.share({title:'Pixel Pigskin problem report',text:$('rpout').value});rpSay('SHARED')}catch(e){if(!e||e.name!=='AbortError')rpSay('Sharing failed. Use COPY REPORT.')}}
+async function rpShare(){try{rpRebuild();await navigator.share({title:'Pixel Pigskin problem report',text:$('rpout').value});rpSay('SHARED')}catch(e){if(!e||e.name!=='AbortError')rpSay('Sharing failed. Use COPY.')}}
 /* v2.95: SEND TO ADMIN (was SEND TO ME, which saved the report under users/{uid}/reports/). One tap writes the report text to the top-level collection adminReports/{id} = {txt, t, v, by, from} (create only; the rules are in firestore.rules.admin-reports-candidate,
    which only the admin may read). from = the signed-in Google e-mail (verified), so the admin knows who sent it. The text is the same one COPY REPORT copies (no team, league or player names, no saves, no uid or e-mail inside it). The same words are not sent twice. A phone that is not signed in with Google, offline, or refused by the rules says so and leaves COPY REPORT. */
 const RP_MAXTXT=20000;
 function rpDocId(){let r='';for(let i=0;i<5;i++)r+=Math.floor(Math.random()*36).toString(36);return'r'+Date.now().toString(36)+r}
 async function rpSend(){
- const b=$('rpsd');if(!b||RP.busy)return;
- try{rpRebuild();const inp=$('rpin').value,txt=$('rpout').value.slice(0,RP_MAXTXT);
+ const b=$('rpsd');if(!b||RP.busy)return;const lab=b.textContent;
+ try{rpRebuild();const inp=RP.k+'|'+RP.txt,txt=$('rpout').value.slice(0,RP_MAXTXT);
   if(RP.sentIn!==undefined&&RP.sentIn===inp){rpSay('This report was already sent. Change the words to send another.');return}
   if(navigator.onLine===false){rpFail("Couldn't send (no connection). Copy it and send it to the owner yourself.");return}
+  if(!RP.txt.trim()&&RP.k!=='froze'){rpSay('Type a few words first.');$('rpin').focus();return}
+  if(!rpIn()){const q=acSignIn(b);if(!q)return;RP.busy=true;b.disabled=true;rpSay('SIGNING IN...');await q;RP.busy=false;b.disabled=false;b.textContent=rpIn()?'SEND':lab;if(!acEmail()){rpSay(ACC.msg||'Not signed in, so nothing was sent.');rpFb(true);return}}   /* the sign-in window opens in the tap itself */
   RP.busy=true;b.disabled=true;rpSay('SENDING...');
   const c=await lnConn();
-  if(!c.google||!c.email){rpFail("Couldn't send: send needs a Google sign-in (SETTINGS, device). Copy it and send it to the owner yourself.");return}
+  if(!c.google||!c.email){rpFail("Couldn't send: it needs a Google sign-in. Copy it and send it to the owner yourself.");return}
   {const p='adminReports/'+rpDocId();await ttlSet(d=>c.ad.set(p,d),{txt,t:Date.now(),v:chV(),by:pbBy(),from:String(c.email).slice(0,120)},TTL_DAYS.rep)}   /* v4.10: expires in 90 days (da.js) */
-  RP.sentIn=inp;repReset();rpSay('Sent to the admin.');b.textContent='SENT';setTimeout(()=>{b.textContent='SEND'},2500)
+  RP.sentIn=inp;repReset();try{sessionStorage.removeItem('pixelPigskin.rpd')}catch(e){/*fine: storage*/}if(scrOvOn('rp')){RP.pg='sent';rpDraw('.stgo')}
  }catch(e){let k='';try{k=lnKind(e)}catch(x){quiet('rp:rpSend',x)}
   rpFail("Couldn't send. Copy it and send it to the owner yourself.")}
  finally{RP.busy=false;if(b)b.disabled=false}}
-document.addEventListener('input',e=>{try{if(e.target&&e.target.id==='rpin'&&RP.sentIn!==undefined&&RP.sentIn!==e.target.value)RP.sentIn=undefined}catch(x){quiet('rp:on input',x)}});
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rp]');if(!b)return;const a=b.dataset.rp;
- if(a==='open')rpOpen();else if(a==='close')rpClose();else if(a==='copy')rpCopy();else if(a==='share')rpShare();else if(a==='send')rpSend()}catch(x){quiet('rp:on click',x)}});
+ if(a==='open')rpOpen();else if(a==='close')rpClose();else if(a==='back')rpBack();else if(a==='home'){rpClose();openHome()}else if(a==='all'||a==='form'){RP.pg=a;rpDraw(a==='all'?'.rpa':'#rpsd')}else if(a.startsWith('k:')){RP.k=a.slice(2);rpDraw(`[data-rp="${a}"]`)}
+ else if(a==='copy')rpCopy();else if(a==='share')rpShare();else if(a==='send')rpSend()}catch(x){quiet('rp:on click',x)}});

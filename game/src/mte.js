@@ -11,9 +11,9 @@ const MTE=(()=>{
 const{rtKeyOf,rtLgIx,rtLogo,RT_XT,RT_LOGOS,RT_MID,rtMidX,RT_EZ,rtPick,RT_NOWN,rtTierName,RT_IDS,rtKey,rtNameFix,rtNameWhy,rtRandName}=RTX,{seaArt,seaText,seaId,seaSrc,seaSvg}=SEAX;
 const SV='#cfd3dc',BK='#17191f',WH='#f4f4f8',GOLD='#f2c230',MAXU=6,D={src:'rk',sl:{},pg:'helmet',zoom:false,tr:null,trt:null,rg:0,gi:0,ret:'rk',pal:-1,ask:false,hint:true,name:false,msg:''};
 const ORD=['solid','matte','pin','fade','metal','camo','hex','pixel','ice','tiger','carbon','chrome'],STR=['none','single','wide','double','edges','triple','five','split','taper','arrow','blocks','half'];
-const NEED={styles:{pin:1,fade:2,metal:3,camo:4,hex:5,pixel:6,ice:7,tiger:8,carbon:9,chrome:10},stripes:{edges:2,triple:3,five:4,split:5,taper:6,arrow:8,blocks:9,half:10}};
+const NEED={styles:{pin:1,fade:2,metal:3,camo:4,hex:5,pixel:6,ice:7,tiger:8,carbon:9,chrome:10},stripes:{edges:2,triple:3,five:4,split:5,taper:6,arrow:8,blocks:9,half:10},bg:{dia:7}};
 const SETS=[['Maroon and gold','#7a1522','#ffc324',WH],['Navy and orange','#14356b','#ff8a2a',WH],['Green and gold','#1f6b3a','#f2c230',WH],['Purple and silver','#4a2380','#c9ced8',WH],['Black and red','#17191f','#d42a2a',WH],['Teal and black','#0f7f86','#17191f',WH],['Blue and white','#1d4ed8','#f4f4f8','#d42a2a'],['Sky and navy','#6b9bd0','#0b1437',WH]];
-const need=o=>{try{for(const k of['styles','stripes'])for(const id in(o&&o[k])||{}){const v=o[k][id];if(id in NEED[k]&&Number.isInteger(v)&&v>=0&&v<=10)NEED[k][id]=v}}catch(e){quiet('mte:need',e)}};
+const need=o=>{try{for(const k of['styles','stripes','bg'])for(const id in(o&&o[k])||{}){const v=o[k][id];if(id in NEED[k]&&Number.isInteger(v)&&v>=0&&v<=10)NEED[k][id]=v}}catch(e){quiet('mte:need',e)}};
 const nice=s=>s[0]+s.slice(1).toLowerCase(),styN=id=>nice((PPTEAM.STYLES.find(s=>s[0]===id)||['','Solid'])[1]),strN=id=>nice((PPTEAM.STRIPES.find(s=>s[0]===id)||['','None'])[1]);
 /* ----- colors ----- */
 const v3=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),lumi=h=>{const q=v3(h);return q[0]*.3+q[1]*.59+q[2]*.11},gapL=(a,b)=>Math.abs(lumi(a)-lumi(b)),far=(a,b)=>v3(a).reduce((t,x,i)=>t+Math.abs(x-v3(b)[i]),0);
@@ -31,7 +31,7 @@ function fixU(u,i){if(!u||typeof u!=='object')return null;const h=(k,d)=>RT_HEX.
  o.hc=u.hc;o.hs=ORD.includes(u.hs)?u.hs:'solid';o.sp=STR.includes(u.sp)?u.sp:'none';o.sn=clamp(u.sn|0,1,3);o.sc=[0,1,2].map(j=>Array.isArray(u.sc)&&RT_HEX.test(u.sc[j])?u.sc[j]:BK);o.hm=h('hm',SV);o.hl=h('hl',WH);o.he=EM(u.he);
  if(RT_HEX.test(u.jl))o.jl=u.jl;o.jc=u.jc;o.js=ORD.includes(u.js)?u.js:'solid';o.jt=h('jt',WH);o.jn=h('jn',WH);o.je=EM(u.je);o.pc=u.pc;o.ps=ORD.includes(u.ps)?u.ps:'solid';o.pt=h('pt',u.jc);o.kc=h('kc',u.jc);o.kt=h('kt',WH);o.gc=h('gc',WH);o.zc=h('zc',BK);return o}
 const PKID=/^[a-z][a-z0-9_-]{0,15}$/,fixF=f=>{const n=(v,a,b,d)=>Number.isInteger(v)?clamp(v,a,b):d,o={lg:n(f.lg,-1,RT_NOWN.lg-1,-1)};if(f.on)Object.assign(o,{on:1,ez:n(f.ez,0,5,0),mid:n(f.mid,0,4,3),fl:n(f.fl,0,1,0),em:f.em===true});if(f.x&&typeof f.x==='object'){const x={};for(const k of['lg','mid'])if(typeof f.x[k]==='string'&&PKID.test(f.x[k]))x[k]=f.x[k];if(Object.keys(x).length)o.x=x}return o};
-function fix(o){try{let k=o.k;if(!k&&typeof o.w==='string')k=JSON.parse(o.w).k;if(!k||!Array.isArray(k.L))return null;const L=k.L.slice(0,MAXU).map(fixU).filter(Boolean);if(!L.length)return null;const r={u:clamp(k.u|0,0,L.length-1),e:RT_HEX.test(k.e)?k.e:WH,L},m=EM(k.me);if(m)r.me=m;if(k.f&&typeof k.f==='object')r.f=fixF(k.f);return r}catch(e){return null}}
+function fix(o){try{let k=o.k;if(!k&&typeof o.w==='string')k=JSON.parse(o.w).k;if(!k||!Array.isArray(k.L))return null;const L=k.L.slice(0,MAXU).map(fixU).filter(Boolean);if(!L.length)return null;const r={u:clamp(k.u|0,0,L.length-1),e:RT_HEX.test(k.e)?k.e:WH,L},m=EM(k.me);if(m)r.me=m;if(['team','rays','dia'].includes(k.b))r.b=k.b;if(k.f&&typeof k.f==='object')r.f=fixF(k.f);return r}catch(e){return null}}
 /* one uniform of a wardrobe as one of ours; he, je = the emblem on the helmet, the sleeve (0 = none) */
 const conU=(q,n,he,je)=>{const h=q.helmet,no=h.stripe===h.shell;return{...(q.jersey.sleeve?{jl:q.jersey.sleeve}:{}),n:nmFix(n,'HOME'),hc:h.shell,hs:'solid',sp:no?'none':'single',sn:1,sc:[no?h.logo:h.stripe,BK,BK],hm:h.mask,hl:h.logo,he,jc:q.jersey.main,js:'solid',jt:q.jersey.trim,jn:q.jersey.number,je,pc:q.pants.main,ps:'solid',pt:q.pants.stripe,kc:q.socks.main,kt:q.socks.stripe,gc:q.gloves,zc:q.shoes}};
 /* today's team as it looks now: every uniform of its wardrobe, the worn one first when it is a mix; stripe, gold and the rank badge as they show today */
@@ -51,6 +51,13 @@ const team=()=>{const t=D.src==='rk'?rtGet():lgGet()||(D.src='rk',rtGet());if(!t
 /* ----- a league team, in the ranked team's shape (_x = the league's own team record, _o = the save it is in) ----- */
 const lgObj=id=>{if(S&&S.id===id)return S;if(!(id in D.sl))try{D.sl[id]=loadSlot(id)||null}catch(e){D.sl[id]=null;quiet('mte:lgObj',e)}return D.sl[id]},lgOkay=o=>!!(o&&o.lg&&o.lg.teams&&o.lg.teams[o.lg.me]&&!(o.lnk&&!o.lnk.l2));
 const lgCopy=x=>{const t={id:x.id,name:x.name,col:x.col,two:x.two,wv:x.wv,uni:x.uni?czJs(x.uni):null,wd:x.wd?czJs(x.wd):null};czWd(t);return t};
+/* v6.14 (#628) THE SMALL PLAYERS' STYLES AND LOGOS (sprites.js version 5): the uniform a game plays with gets helmet.look, jersey.look, pants.look (a style that isn't SOLID), helmet.art (the logo's id; the letter in helmet.letter) and helmet.bare (no stripe), read from the saved uniform in k.L.
+   deck(t, u, at): t the team, u the wardrobe pieces, at(piece) the row of each piece. Copies only: nothing is saved. A team without MY TEAM's uniforms comes back as it is */
+const dkM=new WeakMap();
+function deckT(t){const w=t&&t.wd;if(t&&t._rt){const r=rtGet();return r&&r.k?{k:r.k,T:r,b:own0(r)}:null}const s=w&&w.k;if(!s||!t.col)return null;const h=t.col.c+t.col.d+t.name,o=dkM.get(s);if(o&&o.h===h)return o.v;const T=lgTeam({lg:{me:0,teams:[t]}}),v=T.k?{k:T.k,T,b:own0(T)}:null;dkM.set(s,{h,v});return v}
+function deck(t,u,at){try{const q=u&&deckT(t);if(!q)return u;const L=c=>q.k.L[at(c)-q.b],o=Object.assign({},u),lk=(p,s)=>s&&s!=='solid'?Object.assign({},p,{look:s}):p;let x=L('helmet');
+ if(x){const h=o.helmet=Object.assign({},u.helmet),i=rtLgIx(q.T),id=i>=0&&i<RT_NOWN.lg?RT_LOGOS[i][0]:'';if(x.hs!=='solid')h.look=x.hs;if(x.sp==='none'){h.bare=1;if(h.look)h.stripe=x.sc[0]}if(id){h.art=id;if(id==='M')h.letter=String(q.T.n||'M').toUpperCase().replace(/[^A-Z0-9]/g,'')[0]||'M'}}
+ if(x=L('jersey'))o.jersey=lk(u.jersey,x.js);if(x=L('pants'))o.pants=lk(u.pants,x.ps);return o}catch(e){quiet('mte:deck',e);return u}}
 function lgTeam(o){const x=o.lg.teams[o.lg.me],k=x.wd&&x.wd.k?fix({k:x.wd.k}):null,f=k&&k.f||{lg:-1},t={n:String(x.name||'MY TEAM'),c:hex6(x.col.c),d:hex6(x.col.d),lg:f.lg,ez:f.on?f.ez:flEz0(),mid:f.on?f.mid:flMid0(),fl:f.on?f.fl:flGet0(),em:!!(f.on&&f.em),_on:!!f.on,_x:x,_o:o,set:1};if(f.x)t.x=Object.assign({},f.x);
  if(k){const j=own0(t),s=x.wd.sel;for(let i=0;i<k.L.length;i++)if(CZ_C.every(([c])=>s[c]===j+i))k.u=i;t.k=k}return t}
 const lgGet=()=>{const o=lgObj(D.src);return lgOkay(o)?lgTeam(o):null};
@@ -195,4 +202,4 @@ const dress=(a,b)=>{D.src='rk';const t=team();recolor(t,[a,b,lumi(b)>200?lumi(a)
 const next=()=>{const t=look('rk');t.k.u=(t.k.u+1)%t.k.L.length;mtPut(t)};
 /* RANK UP! (rkl.js): your player in what rank k opens; its page in REWARDS */
 const showR=(k,px)=>{const t=look('rk'),U=Object.assign({},t.k.L[t.k.u]);let q=t;for(const g of gifts(k)){const c=g[1]==='lg'?null:giveU(g,t);if(c)Object.assign(U,c);if(g[1]==='lg')q=lgT(t,g[2])}return PPTEAM.player(kit(U,q),'b',px)},rewards=k=>{go('rewards');D.rg=k;mtDraw()};
-return{open:openIt,dress,next,show:showR,rewards,look,lookOf,mine,rec,hat,man:manOf,stand:back,draw:mtDraw,fix,from,helm,mid,need,toW,own0,lgMid,lgField,lgTeam,back:backIt,_d:D,gifts,needs:()=>NEED}})();
+return{deck,open:openIt,dress,next,show:showR,rewards,look,lookOf,mine,rec,hat,man:manOf,stand:back,draw:mtDraw,fix,from,helm,mid,need,toW,own0,lgMid,lgField,lgTeam,back:backIt,_d:D,gifts,needs:()=>NEED}})();

@@ -27,7 +27,7 @@ const CAL='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><r
 const SHD='<svg width="26" height="30" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1L19 4V11C19 17 15 21 10 23C5 21 1 17 1 11V4Z" fill="#ffd400"/><path d="M6 12L9 15L14 8" fill="none" stroke="#0a4a2c" stroke-width="2.600"/></svg>';
 /* the calendar: how long this season still runs; a tap says how seasons work */
 function cal(){const l=seaLeft();return l?`<button type="button" class="rkcal${l.red?' red':''}" data-rka="how" aria-label="${l.t} in ${l.s}. How it works">${CAL}<b>${l.n}</b><span>${l.u.toUpperCase()} LEFT<small>in ${l.s}</small></span></button>`:''}
-const top=pl=>`<header class="rkh"><h1>RANKED</h1>${cal()}<span></span><button type="button" class="kbt" data-rt="open">MY TEAM</button><button type="button" class="kbt" data-rka="o">RANKS</button>${pl?'':'<button type="button" class="kbt" data-rks="open">STATS</button>'}<button type="button" class="kbt y" data-rk="home">HOME</button></header>`;
+const top=pl=>`<header class="rkh"><h1>RANKED</h1>${cal()}<span></span><button type="button" class="kbt rktr" data-tro="open">${SOV.cup}TROPHIES</button><button type="button" class="kbt" data-rt="open">MY TEAM</button><button type="button" class="kbt" data-rka="o">RANKS</button>${pl?'':'<button type="button" class="kbt" data-rks="open">STATS</button>'}<button type="button" class="kbt y" data-rk="home">HOME</button></header>`;
 /* the rival in the uniform he will wear against mine (the same call the kickoff makes, rt.js) */
 function foe(r){const v=rkRival(r),t=MTE.look('rk'),lv=Math.floor(rkLevel(r));const m=MTE.rec({id:1,name:v.n,col:rkuRivalTeam(v).col,uni:rkuRivalUni(v,t.k.L[t.k.u].jc),two:true,wv:2},true);m.num=54;return{man:MTE.man(m,'b',300,true),c:v.col.c,name:v.n,l:lvName(lv)+' '+lv}}
 const me=()=>{const t=MTE.look('rk');return{man:MTE.man(t,'b',300),c:t.c,name:t.n,l:hmEsc(t.k.L[t.k.u].n)+' UNIFORM',sw:t.k.L.length>1?'data-rk="uni"':''}};
@@ -58,10 +58,11 @@ document.addEventListener('click',e=>{try{if(!scrOvOn('rkup'))return;const b=e.t
  if(a==='again')rkGo();else if(a==='home'){scrOvHide('rk');openHome()}else if(a==='try'){scrOvHide('rk');MTE.open('rk');MTE.rewards(RKP.upK)}}catch(x){quiet('rkl:up click',x)}});
 /* ----- the taps on RANKED ----- */
 const lose=()=>{const r=rkLoad().r;return r==null?`You would start at ${rkPlace(0,20)}.`:`You lose ${-rkStakes(r)[3][1]} points.`};
+const askFf=f=>QBOX.ask({t:'Forfeit?',p:'It counts as a loss by 20. '+lose(),b:[['KEEP THE GAME'],['YES, FORFEIT',f,'red']]});
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('button[data-rk]');if(!b)return;const a=b.dataset.rk;
  if(a==='uni'){MTE.next();rkOpen();const n=document.querySelector('#rk [data-rk=uni]');if(n)n.focus({preventScroll:true})}
- else if(a==='ff1')QBOX.ask({t:'Forfeit?',p:'It counts as a loss by 20. '+lose(),b:[['KEEP THE GAME'],['YES, FORFEIT',rkForfeit,'red']]})}catch(x){quiet('rkl:on click',x)}});
+ else if(a==='ff1')askFf(rkForfeit)}catch(x){quiet('rkl:on click',x)}});
 const head=(t,tabs)=>`<header class="rkh"><button type="button" class="kbt rkbk" data-rkbk="1"><i aria-hidden="true"></i>BACK</button><h1>${t}</h1><span></span>${tabs}<button type="button" class="kbt y" data-rkbk="home">HOME</button></header>`;
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rkbk]');if(!b)return;const o=['rkall','rkst'].find(scrOvOn);if(o)scrOvHide(o,true);if(b.dataset.rkbk==='home'){scrOvHide('rk');try{hpClose()}catch(x){/*fine: not open*/}openHome()}else{const q=document.querySelector('#rk.on .stgo');if(q)q.focus({preventScroll:true})}}catch(x){quiet('rkl:back',x)}});
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKP,RKBD,rkBadgeK,rkKey,rkHelm,rkProg,rkPeak,rkStakes})}catch(e){quiet('rkl:start',e)}});
-return{html:rankedPage,result:resultRow,upSoon,up,rays,head,upK:0}})();
+return{askFf,html:rankedPage,result:resultRow,upSoon,up,rays,head,upK:0}})();

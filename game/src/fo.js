@@ -28,7 +28,7 @@ function foPaint(c,ua,ub,ball){try{
  return true}catch(e){return false}}
 /* ----- uniforms ----- */
 const foWd=t=>t.wd&&!(t.two&&t.wv!==2)?t.wd:czWd(Object.assign({},t));   /* a team's wardrobe, made on a copy when the team has none yet (the team itself is not touched) */
-const foAt=(t,sel)=>{const w=foWd(t),g=k=>w[k][Math.min(sel[k],w[k].length-1)];return{helmet:g('helmet'),jersey:g('jersey'),pants:g('pants'),socks:g('socks'),gloves:w.gloves,shoes:w.shoes,outline:'#0b0b12'}};
+const foAt=(t,sel)=>{const w=foWd(t),at=k=>Math.min(sel[k],w[k].length-1),g=k=>w[k][at(k)];return MTE.deck(t,{helmet:g('helmet'),jersey:g('jersey'),pants:g('pants'),socks:g('socks'),gloves:w.gloves,shoes:w.shoes,outline:'#0b0b12'},at)};
 const foSelDef=(t,away)=>{if(t.wd)return Object.assign({},t.wd.sel);const v=!t.uni&&away?1:0;return{helmet:v,jersey:v,pants:v,socks:v}};
 const foUni=(t,away,pick)=>pick?foAt(t,pick):(t.wd||t.uni)?rkuU(t,lgUni(t)):defaultUni(t.col,away);
 function foDressT(t,away){const a=away?1:0;if(!t.wd&&!t.uni){czWd(t);const s=t.wd.sel;s.helmet=s.jersey=s.pants=s.socks=a;t.wd.au=a}

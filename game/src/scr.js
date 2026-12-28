@@ -3,6 +3,7 @@
    PLAY_RESULT = their drive's play-by-play (pbpShow, the whole pbp block moved here), HALF = halftime (showHalf). ----- */
 /* what other files do with the final screen: the ONE list, see partList in p2.js. c = {d}; c.rk = a ranked game: its own screen comes after, so a fault in this one is only counted */
 const ENDSHOW=partList(['page',   /* pst.js   after, last of all: the page's new top */
+ 'knockout', /* kop.js   before: the result counts; after: KNOCKOUT's own page */
  'ranked',   /* rk.js    before: the result counts; after: RANKED's own screen */
  'stand']);  /* ssn.js   after, first of all: where you stand in the league */
 const onEndShow=(name,part)=>ENDSHOW.add(name,part);
@@ -30,8 +31,8 @@ function endGameShowCore(d){const{win,tie,gm,go}=d;try{if(win&&!(G&&G.trn))musFa
 function showHalfShow(d){$('half').innerHTML=GST.half(d);show('half');try{musHype()}catch(e){quiet('scr:showHalfShow',e)}const b=$('bHalf');b.onclick=()=>{show('');d.cont()};try{b.focus({preventScroll:true})}catch(e){/*fine: focus*/}}   /* v4.20: B STADIUM STOMP once at halftime */
 function toAskShow(d){const{start,n}=d;   /* v3.90: was the screen half of toAskDef (p3.js) */
  const e=scrOvMake('toask');   /* v4.89 (#205) */
- e.innerHTML=`<div class="xpc"><h1 class="mh">THEIR BALL</h1><p class="tqq">Use your timeouts to stop the clock? (${n} left)</p><div class="row"><button class="btn" data-toq="1">YES</button><button class="btn alt" data-toq="0">NO</button></div></div>`;
- scrOvShow('toask');e.onclick=x=>{const b=x.target.closest&&x.target.closest('[data-toq]');if(!b)return;scrOvHide('toask',true);toAnswer(b.dataset.toq==='1',start)}}
+ e.innerHTML=QBOX.html({t:'Their ball. Stop the clock?',x:`<p class="qbt">${'<i></i>'.repeat(n)}You have ${n} timeout${n===1?'':'s'}</p>`,b:[[n===1?'YES, USE IT':'YES, USE THEM','data-toq="1"'],[n===1?'NO, SAVE IT':'NO, SAVE THEM','data-toq="0"']]});
+ scrOvShow('toask');try{e.querySelector('.y').focus({preventScroll:true})}catch(x){/*fine: focus*/}e.onclick=x=>{const b=x.target.closest&&x.target.closest('[data-toq]');if(!b)return;scrOvHide('toask',true);toAnswer(b.dataset.toq==='1',start)}}
 /* ---------- v2.15 PLAY-BY-PLAY: the opponent's drive as a quick list (a DOM overlay over the game screen; the numbers are simOpp's, it only shows them) ----------
    Shown only with PLAY DETAIL ON (hp.js), never online (olHand does not come here), never with window.__PBPOFF. PBP_MS = the whole screen in ms.
    Timing: n lines, one every step = clamp(PBP_MS*.75/n, 90, 300) ms, then the result stays until the player goes on. SKIP or a tap jumps to the end;

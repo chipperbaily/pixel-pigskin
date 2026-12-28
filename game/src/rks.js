@@ -31,16 +31,15 @@ onFdSync('stats',{after({p}){try{if(p){const s=rkLoad(),q=rksRead(p.rs);
   else if(s.cs)rksCloudSoon()}}catch(e){quiet('rks:fdSync',e)}}});
 /* ----- what is shown ----- */
 const rksPct=(a,b)=>b>0?glF(a/b*100,1)+'%':'—',rksPer=(a,b,d)=>b>0?glF(a/b,d==null?1:d):'—';
-/* MY STATS (v6.03, #614): four big numbers, then PASSING, RUNNING, DEFENSE and RECORDS; ALL GAMES or PER GAME. The record is RANKED's own (st.cw, st.cl) */
+/* MY STATS (v6.03, #614): four big numbers, then PASSING, RUNNING and DEFENSE (the records are in the TROPHY ROOM, tro.js); ALL GAMES or PER GAME. The record is RANKED's own (st.cw, st.cl) */
 let rksTab='p',rksPg=0;
 function rksHtml(){const s=rkcInit(rkLoad()),c=rksGet(),n=c.g-c.ff,N=v=>v.toLocaleString('en-US'),ws=s.ws|0,tot=(s.cw|0)+(s.cl|0),x=k=>rksPg?rksPer(c[k],n):N(c[k]),b=s.bw,T=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`,
  P={p:[[rksPct(c.cp,c.at),'Completions'],[x('py'),'Yards'],[x('pt'),'Touchdowns'],[x('in'),'Interceptions'],[rksPer(c.py,c.at),'Yards a throw'],[x('sk'),'Sacks taken']],
   r:[[x('ra'),'Runs'],[x('ry'),'Yards'],[x('rt'),'Touchdowns'],[rksPer(c.ry,c.ra),'Yards a run']],
-  d:[[x('pa'),'Points allowed'],[x('oy'),'Yards allowed'],[x('tk'),'Takeaways']],
-  b:[[c.bp,'Most points'],[c.lp,'Longest pass'],[c.lr,'Longest run'],[b?b.me+'-'+b.op:'—','Best win'],['W'+(s.bs|0),'Best streak'],[N(c.pf),'Points in all']]},
+  d:[[x('pa'),'Points allowed'],[x('oy'),'Yards allowed'],[x('tk'),'Takeaways']]},
  tabs=[[0,'ALL GAMES'],[1,'PER GAME']].map(([v,t])=>`<button type="button" class="frt${rksPg===v?' on':''}" data-rks="g:${v}" aria-pressed="${rksPg===v}">${t}</button>`).join('');
  return`<div class="rkpg">${RKP.head('MY STATS',tabs)}<div class="rks4">${T((s.cw|0)+'-'+(s.cl|0),'Record')}${T(ws>0?'W'+ws:ws<0?'L'+-ws:'—','Streak')}${T(rkPeak()==null?'—':rkPeak(),'Best rating')}${T(rksPer(c.pf,n),'Points a game')}</div>
- ${n>0?`<div class="rksb2"><nav>${[['p','PASSING'],['r','RUNNING'],['d','DEFENSE'],['b','RECORDS']].map(([k,t])=>`<button type="button" class="frt${rksTab===k?' on':''}" data-rks="t:${k}" aria-pressed="${rksTab===k}">${t}</button>`).join('')}</nav><div class="rks6${P[rksTab].length===4?' two':''}">${P[rksTab].map(q=>T(q[0],q[1])).join('')}</div></div>${c.g<tot?`<p class="rksn">Counted since v${hmEsc(c.v)}. The record has every game.</p>`:''}`:'<p class="rkse">Finish a ranked game and its numbers show here.</p>'}</div>`}
+ ${n>0?`<div class="rksb2"><nav>${[['p','PASSING'],['r','RUNNING'],['d','DEFENSE']].map(([k,t])=>`<button type="button" class="frt${rksTab===k?' on':''}" data-rks="t:${k}" aria-pressed="${rksTab===k}">${t}</button>`).join('')}</nav><div class="rks6${P[rksTab].length===4?' two':''}">${P[rksTab].map(q=>T(q[0],q[1])).join('')}</div></div>${c.g<tot?`<p class="rksn">Counted since v${hmEsc(c.v)}. The record has every game.</p>`:''}`:'<p class="rkse">Finish a ranked game and its numbers show here.</p>'}</div>`}
 function rksOpen(sel){const e=scrOvMake('rkst');e.innerHTML=rksHtml();scrOvShow('rkst');const b=e.querySelector(sel||'.rksb2 .on,.rkbk');if(b)try{b.focus({preventScroll:true})}catch(x){/*fine: focus*/}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rks]');if(!b)return;const a=b.dataset.rks;if(a[0]==='t')rksTab=a[2];else if(a[0]==='g')rksPg=+a[2];else{rksTab='p';rksPg=0}rksOpen(a==='open'?'':`[data-rks="${a}"]`)}catch(x){quiet('rks:click',x)}});
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKS,rksGet,rksAdd,rksHtml,rksOpen,rksCloudOf,rksRead,rksCloud})}catch(e){quiet('rks:start',e)}})}catch(e){quiet('rks:start',e)}

@@ -21,7 +21,7 @@ function acRow(g){try{acWarmSoon()}catch(e){quiet('ac:acRow',e)}   /* v3.54 */
  else if(em){t='Signed in as '+hmEsc(n||em);l=hmEsc(ACC.busy?'Working...':ACC.msg||(ACC.hi&&Date.now()-ACC.hi<20000?'Your account\'s leagues and playbook are back.':(n?em+'. ':'')+'Everything saves by itself, on every phone.'));
   b=ACC.sure?`<button type="button" class="kbt y" data-ac="out2"${dis}>YES, SIGN OUT</button><button type="button" class="kbt" data-ac="out0">NO</button>`:`${fdNickBtn('set')}<button type="button" class="kbt" data-ac="out"${dis}>SIGN OUT</button>`}
  else{t='Not signed in';l=hmEsc(ACC.busy?'Working...':ACC.msg||'Sign in from HOME, and your leagues are on every phone you use.')}
- return`<div class="acw sgac"><span><b>${t}</b><small role="status">${l}</small></span>${ACC.sure?'':`<button type="button" class="kbt y" data-cg="open"${dis}>SAVES AND CODES</button>`}${b}</div>`}
+ return`<div class="acw sgac"><span><b>${t}</b><small role="status">${l}</small></span>${ACC.sure?'':`<button type="button" class="kbt y" data-cg="open"${dis}>SAVES</button>`}${b}</div>`}
 /* the sign-in line on HOME and the ACCOUNT row in SETTINGS, drawn again (v5.76: also when the nickname comes in or changes, fd.js) */
 function acPaint(){
  try{document.querySelectorAll('.hsa').forEach(e=>{e.innerHTML=HOM.acct()})}catch(e){quiet('ac:acPaint',e)}   /* v2.67: the line on HOME */
@@ -164,7 +164,7 @@ try{LNC.ENV.av=chV()}catch(e){quiet('ac:start',e)}   /* the saving version: ever
 const acMoveBase=s=>!!(s&&s.std&&!s.lnk&&acEmail()&&acOk());
 function acMoveWhy(s){if(!acMoveBase(s))return'';try{if(cgLiveGame())return'Finish or leave the game first.'}catch(e){quiet('ac:acMoveWhy',e)}try{return LNC.moveBlock(s.std)||''}catch(e){return'This league cannot be read.'}}
 const acCanMove=s=>acMoveBase(s)&&!acMoveWhy(s);
-function acMoveAsk(){if(!acCanMove(S))return;HS.acSure=true;try{HS.home=false;HS.set='lg'}catch(e){quiet('ac:acMoveAsk',e)}openSet()}
+function acMoveAsk(){if(!acCanMove(S)||ACC.mv)return;QBOX.ask({t:'Move it to your account?',p:acMoveLine(S),b:[['MOVE IT',()=>{UI.hm=false;HS.home=false;HS.set='lg';acMoveToAccount()}],['NOT NOW',()=>{}]],safe:1})}
 function acMoveLine(s){try{const L=s.lg||stdView(s),r=(s.w|0)+'-'+(s.l|0)+((s.t|0)?'-'+(s.t|0):'');
  return'Move '+String(L.name||s.name||'this league').toUpperCase()+' to your account? It will sync to your other devices. Season '+((s.std.ssn|0)||1)+', '+(s.phase==='reg'||s.phase==null?'week '+((s.week|0)+1):'playoffs')+', '+r+'.'}catch(e){return'Move this league to your account? It will sync to your other devices.'}}
 async function acMoveToAccount(){if(!acCanMove(S)||ACC.mv)return;ACC.mv=1;HS.acMsg='Moving to your account...';try{openSet()}catch(e){quiet('ac:acMoveToAccount',e)}
@@ -239,8 +239,6 @@ async function acDropCloud(code){
   notice('Removed from your account. Code '+code+' no longer works.');acLoadList(true);return true}
  catch(e){ACC.busy=false;try{if(UI.scr==='menu'&&HOME.tab==='lg')renderHome()}catch(x){quiet('ac:acDropCloud',x)}
   notice(('Could not remove it from your account ('+String(lnMsg(e)).slice(0,70)+'). It still shows in MY LEAGUES.').slice(0,160));return false}}
-/* the mark under a league on the phone */
-const acMark=e=>'ON THIS PHONE';   /* v3.55: an account league says IN YOUR ACCOUNT in its tag (hsCard), so the mark is just where the copy is */
 const acIsMine=e=>!!(e&&e.lk&&(acCodes()[e.lk]||e.acct));   /* v3.55: a league in MY account (made or saved there by me), not one joined with friends */
 /* one tap on an account league that is not on this phone: if I already have a team in it I am in; otherwise the usual team list (the join screen) opens */
 async function acOpenCloud(lg,code,nm){

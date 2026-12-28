@@ -120,6 +120,6 @@ function seaNew(re){const st=rkLoad();if(!st.sno||st.r==null||seaIx()<0)return;c
 function seaNewOk$(){const st=rkLoad();delete st.sno;rkSave();scrOvHide('sean',true);const b=document.querySelector('#rk .stgo');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('sea:seaNewOk$',x)}}
 document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('[data-sea="ok"]'))seaNewOk()}catch(x){quiet('sea:on click',x)}});
 {const o0=rkOpen;rkOpen=function(){const r=o0.apply(this,arguments);try{seaNew();seaLoad(()=>{if(scrOvOn('rk'))rkOpen()})}catch(e){quiet('sea:rkOpen',e)}return r}}
-SEAX={seaArt,seaText,seaId,seaSrc,seaSvg};   /* for mte.js */
+SEAX={seaOwn:t=>{const q=seaRead(t);return q&&q.rs===seaRs()?q.sb:{}},seaArt,seaText,seaId,seaSrc,seaSvg,seaMid};   /* for mte.js, n3m.js */
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{SEAD,seaTab,seaTabOf,seaFile,seaHas,seaLoad,seaSvg,seaSrc,seaImg,seaAt,seaIx,seaCut,seaR,seaTxt,seaRead,seaMid,seaPic,seaClear,seaLeft,flMidGetNow:()=>flMidGet(),rkLoadNow:()=>rkLoad()})}catch(e){quiet('sea:start',e)}})}catch(e){quiet('sea:start',e)}
 }

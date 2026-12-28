@@ -1,13 +1,13 @@
 /* ---------- v6.02 (#608, clean-7) THE FRIEND GAME'S ROOM ----------
    Two players face off, one box in the middle. Waiting: the code, COPY LINK, SEND WITH AN APP, the friend is a shadow. He is there: KICK OFF (the host), or a line that the host kicks off (the guest).
    JOINING: the same page with JOIN; your name strip changes your uniform there (HOME, AWAY, your own), because both uniforms are fixed once you are in the room (firestore.rules). ol.js draws it, one name: RMP.
-     RMP.lobby(d)  the room      RMP.join(pv)  before JOIN      RMP.nick(seat)  the friend's nickname when it is known, else ''      RMP.face(...)  two players and a box, for RANKED too ---------- */
+     RMP.lobby(d)  the room      RMP.join(pv)  before JOIN      RMP.nick(seat)  the friend's nickname when it is known, else ''      RMP.man(team, mine, flip)  a player      RMP.guest()  a plain friend      RMP.face(...)  two players and a box, for RANKED too ---------- */
 const RMP=(()=>{
 const up=s=>hmEsc(String(s||'').toUpperCase()),SW='<svg width="16" height="14" viewBox="0 0 16 14" fill="currentColor" aria-hidden="true"><path d="M0 4H10V1L15 5.200H0ZM16 10H6V13L1 8.800H16Z"/></svg>';
 function nick(seat,d,room){try{d=d||OL.room;const u=d&&d.seats&&d.seats[seat]&&d.seats[seat].u,r=u&&(FD.list||[]).find(x=>x.uid===u);if(r)return r.nick;const s=FD.sent;if(OL.on&&s&&s.room===OL.code&&seat==='g'&&u)return s.n;return FD.jn&&FD.jn.room===(room||OL.code)&&seat==='h'?FD.jn.n:''}catch(e){return''}}
 /* a team of the room; mine with all its parts when it is the one I wear now */
-function roomMan(t,mine,flip){let k=null;try{if(mine){const m=MTE.look('rk'),u=m.k.L[m.k.u];if(m.n.toUpperCase()===t.name.toUpperCase()&&u.jc===t.uni.jersey.main&&u.hc===t.uni.helmet.shell)k=m}
-  if(!k)k=MTE.rec({id:0,name:t.name,col:t.col,uni:t.uni,two:true,wv:2},true);if(!mine)k.num=54}catch(e){quiet('rmp:man',e);k=MTE.look('rk')}return MTE.man(k,'b',300,flip)}
+function roomMan(t,mine,flip,pose){let k=null;try{if(mine){const m=MTE.look('rk'),u=m.k.L[m.k.u];if(m.n.toUpperCase()===t.name.toUpperCase()&&u.jc===t.uni.jersey.main&&u.hc===t.uni.helmet.shell)k=m}
+  if(!k)k=MTE.rec({id:0,name:t.name,col:t.col,uni:t.uni,two:true,wv:2},true);if(!mine)k.num=54}catch(e){quiet('rmp:man',e);k=MTE.look('rk')}return MTE.man(k,pose||'b',300,flip)}
 const strip=(t,l,sw)=>sw?`<button type="button" class="on" ${sw} aria-label="Change your uniform"><b>${up(t)}</b><small>${l} ${SW}</small></button>`:`<div><b>${up(t)}</b><small>${l}</small></div>`;
 /* a name with an arrow on each side (SCRIMMAGE) */
 const foot=x=>x.ar?`<section class="rms">${x.ar[0]}${strip(x.name,x.l,x.sw)}${x.ar[1]}</section>`:strip(x.name,x.l,x.sw);
@@ -28,4 +28,4 @@ function lobby(d){const host=OL.seat==='h',o=host?'g':'h',h=olTeam(OL.seat),ther
 function join(pv){const t=pv.d.teams.h,c=olCol(t.c),n=nick('h',pv.d,pv.code),nm=olNm(t.n),f={name:nm==='MY TEAM'?n||'FRIEND':nm,col:c,uni:olUni(t.u,c)},m=olMe(),me={name:m.n,col:m.c,uni:m.u};
  return page({man:roomMan(me,true),c:me.col.c,name:me.name,l:worn(),sw:MTE.look('rk').k.L.length>1?'data-ol="uni"':''},pal(f,nm!=='MY TEAM',c.c,n),`<h2>VS</h2><h3><b>${n?up(n):'Your friend'}</b> wants to play</h3><button type="button" class="stgo" data-ol="joingo">JOIN</button>${even(pv.d.settings)}${msg()}`,'back')}
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RMP})}catch(e){quiet('rmp:start',e)}});
-return{lobby,join,nick,face}})();
+return{lobby,join,nick,face,man:roomMan,guest:()=>roomMan({name:'FRIEND',col:{c:'#0f7f86',d:'#ffffff'},uni:null},false,false,'w').replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}})();

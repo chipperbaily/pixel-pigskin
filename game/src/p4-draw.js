@@ -150,9 +150,12 @@ function flOpts(){let L=null,n=false;try{L=wxLook();n=nightOn()}catch(e){L=wxRai
    so the opponent is home; true or unset (SCRIMMAGE, the host) means you. Both end zones take its colours and name in every view (side, BEHIND QB, park, REPLAY, HIGHLIGHTS). */
 function homeAway(){try{return !!(G&&(G.home===false||(G.online&&typeof OL!=='undefined'&&OL.seat==='g')))}catch(e){return false}}   /* an online guest plays at the host's field */
 function homeC(){try{return homeAway()&&G.oc?G.oc:myC()}catch(e){return myC()}}
+/* v6.09 (#630): the end zone's color d and its name's color c. A team made in MY TEAM has its MAIN color there, as on MY TEAM > FIELD and in GRIDIRON; the others keep the dark shade of their color */
+function ezC(){const a=homeC();try{const t=!homeAway()?S.lg.teams[S.lg.me]:S.lg&&!S.sbx&&S.lg.teams[G.opp.id]||G.opp;if(!(t&&(t._rt||S.mt&&!homeAway()||t.wd&&t.wd.k))||t.col.c!==a.c)return a;
+ return{d:a.c,c:cRat(a.c,a.d)>=3?a.d:cRat(a.c,'#ffffff')>=cRat(a.c,'#101018')?'#ffffff':'#101018'}}catch(e){return a}}
 function homeN(){try{return homeAway()&&G.opp?G.opp.name:S.name}catch(e){return S.name}}
 function flPic(look,flip,notex,oo){ /* the cached picture for a look and the field choices (also used by the tests; notex = a one-off build without the grass specks, for the contrast checks, never cached; oo = optional {mid,ez,wet} instead of the settings) */
- const lc=homeC(),rc=lc,ezL=lc.d,ezR=rc.d,o=Object.assign(flOpts(),oo||{});   /* v5.08 (#226): both end zones are the home team's */
+ const lc=ezC(),rc=lc,ezL=lc.d,ezR=rc.d,o=Object.assign(flOpts(),oo||{});   /* v5.08 (#226): both end zones are the home team's */
  o.nL=lc.c;o.nR=rc.c;const mc=myC();o.c1=mc.c;o.c2=mc.d;o.nm=S.name;
  const key=look+'|'+(flip?1:0)+'|'+ezL+'|'+ezR+'|'+o.mid+'|'+o.ez+'|'+(o.wet?1:0)+(o.snow?'s':'')+(o.night?'n':'')+'|'+((o.ez!==0&&o.ez!==1)||o.mid===2||o.mid===4?lc.c+'|'+rc.c:'')+(o.mid===2||o.mid===4?'|'+mc.c+'|'+mc.d+'|'+(S.name||''):'')+(o.mid===5?'|'+seaKey():'');
  if(notex){const b0=FLC.builds,w0=FLC.wearCalls,ms0=FLC.ms,p=flBuild(look,flip,ezL,ezR,true,o);FLC.builds=b0;FLC.wearCalls=w0;FLC.ms=ms0;return p}
@@ -178,7 +181,7 @@ function flTurfOld(){
  const cp=Math.floor(cam.x*PPY);
  for(let yd=-10;yd<110;yd+=5){const a0=sx(yd),b0=sx(yd+5),a=Math.min(a0,b0),b=Math.max(a0,b0);if(b<0||a>W)continue;
   const ez=yd<0||yd>=100;
-  cx.fillStyle=yd<0||yd>=100?homeC().d:(((yd+10)/5)%2?FPAL.turf:FPAL.turf2);cx.fillRect(a,FT,b-a+1,FB-FT);
+  cx.fillStyle=yd<0||yd>=100?ezC().d:(((yd+10)/5)%2?FPAL.turf:FPAL.turf2);cx.fillRect(a,FT,b-a+1,FB-FT);
   if(ez){cx.save();cx.beginPath();cx.rect(a,FT,b-a+1,FB-FT);cx.clip();cx.strokeStyle='rgba(255,255,255,.09)';cx.lineWidth=5;cx.beginPath();for(let k=-FB;k<b-a+FB;k+=14){cx.moveTo(a+k,FT);cx.lineTo(a+k+(FB-FT),FB)}cx.stroke();cx.restore()}}
  if(!grassPat)grassPat=grassTile();
  if(grassPat){const m=((cp%64)+64)%64;cx.save();cx.translate(FLIP?m-64:-m,FT);cx.fillStyle=grassPat;cx.fillRect(0,0,W+128,FB-FT);cx.restore()}

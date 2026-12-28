@@ -103,15 +103,6 @@ function awSeason(){if(!awOn())return null;const A=awS(),L=LG(),s=S.season;let r
   if(A.lw){let bi=null,bd=0;for(const id of ids){const d0=(R(id).w|0)-(A.lw[id]|0);if(d0>bd){bd=d0;bi=id}}if(bi!=null)row.lg.imp=nm(bi)+' · +'+bd+' wins'}
   const lw={};ids.forEach(id=>lw[id]=R(id).w|0);A.lw=lw}catch(e){quiet('aw:awSeason',e)}
  A.sea.push(row);try{save()}catch(e){quiet('aw:awSeason',e)}return row}
-function awSeasonHtml(){const row=awSeason();if(!row)return'';const L=LG(),li=(k,v)=>v?`<li><b>${k}:</b> ${hmEsc(v)}</li>`:'';   /* v3.80: "Champion: TEAM", so a label never reads as a heading */
- const mine=row.none?`<li class="awnone">Play games yourself to earn player awards.</li>`:li('Team MVP',row.mvp)+li('Best passer',row.ps)+li('Best runner',row.ru)+li('Best receiver',row.rc);
- const g=row.lg||{};
- return`<div class="card awb"><h3>AWARDS</h3><h4>${hmEsc(S.name)}</h4><ul class="awl">${mine}</ul><h4>LEAGUE</h4><ul class="awl">${li('Champion',L.champ!=null?L.teams[L.champ].name:'')}${li('Best record',g.best)}${li('Best offense',g.off)}${li('Best defense',g.def)}${li('Most improved',g.imp)}</ul></div>`}
-/* TEAM > STATS > HISTORY: one row per season, then the milestones, newest first */
-function awHistHtml(){if(!S||!S.aw||S.aw.v!==1)return'';const A=S.aw;let h='';
- if(A.sea.length)h+='<div class="dv awh"><h4>SEASONS</h4><ul class="awl">'+A.sea.slice().reverse().map(r=>`<li>Season ${r.s} · ${hmEsc(r.rec)} · ${hmEsc(r.res)}${r.mvp?' · MVP '+hmEsc(r.mvp):''}</li>`).join('')+'</ul></div>';
- if(A.ms.length)h+='<div class="dv awh"><h4>MILESTONES</h4><ul class="awl">'+A.ms.slice().reverse().map(m=>`<li>${hmEsc(awMsT(m.k))} · Season ${m.s}, ${hmEsc(m.w)}</li>`).join('')+'</ul></div>';
- return h}
 /* ----- the SHARE card: a 1080 x 1080 picture made on the phone each time, never stored ----- */
 function awCard(kind,d){const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d'),F=(n)=>n+"px 'Press Start 2P',monospace";
  x.fillStyle='#0b1220';x.fillRect(0,0,1080,1080);x.fillStyle='#132038';for(let i=0;i<1080;i+=120)x.fillRect(0,i,1080,4);

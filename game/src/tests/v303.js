@@ -25,7 +25,7 @@ const NEW=!process.env.PP_INDEX;
   if(NEW){ok(!thr,tag+': tapping the card does not throw');
    ok($('season').classList.contains('on'),tag+': the open screen is SEASON END');
    ok(!$('hub').classList.contains('on'),tag+': the hub is not the open screen');
-   ok(/ELIMINATED|MISSED|CHAMPION/i.test($('season').textContent),tag+': it says how the season ended');
+   ok(/SEASON OVER|CHAMPION/i.test($('season').textContent),tag+': it says how the season ended');
    const b=$('season').querySelector('#bNext');ok(!!b,tag+': it has the next-season button');
    if(b){b.click();ok(pp.S().phase==='reg'&&!pp.S().over,tag+': the button starts the next season');
     let t2=null;try{pp.hmPlay(id)}catch(x){t2=x}ok(!t2&&$('hub').classList.contains('on'),tag+': and then the league opens on the hub')}}

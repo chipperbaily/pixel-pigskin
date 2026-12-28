@@ -31,7 +31,7 @@ const SH=[['8 TEAMS',{kind:'8'}],['NFL',{kind:'NFL'}],['COLLEGE',{kind:'COLLEGE'
    else{const secs=b.length,seen=new Set();for(let i=0;i<secs;i++){seen.add(secs>1?st.querySelector('.lgcf b').textContent:'one');if(secs>1)click('cf+')}ok(seen.size===secs,tag+': the arrows show every part ('+[...seen].join(' / ')+')')}
    click('sc');const nw=st.querySelectorAll('.lgs').length;if(st.querySelector('[data-st=all]'))click('all');ok(nw===nG&&[...st.querySelectorAll('.lgg strong')].every(x=>/\d+ - \d+/.test(x.textContent)),tag+': SCHEDULE: the last week with its results');
    /* SEASON END */
-   pp.showSeasonEnd();const bp=$('season').querySelector('#bSeaPo');ok(!!bp,tag+': SEASON END has a PLAYOFFS button');if(bp){bp.click();ok(/won it all!/.test($('stand').textContent),tag+': it opens PLAYOFFS with the champion')}
+   pp.showSeasonEnd();const bp=$('season').querySelector('#bSeaSt');ok(!!bp,tag+': SEASON END has a STANDINGS button');if(bp){bp.click();click('po');ok(/won it all!/.test($('stand').textContent),tag+': it opens PLAYOFFS with the champion')}
    w.close()}
   ok(done,name+': found a seeded league where I make the playoffs and lose')}
  console.log(fails?('FAILED '+fails+' of '+n):('ALL '+n+' CHECKS PASSED'));process.exit(fails?1:0)})();

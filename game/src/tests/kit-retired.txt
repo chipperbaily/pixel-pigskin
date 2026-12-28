@@ -88,3 +88,63 @@ hsafs   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
 hsax   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
 hsih   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
 hsshr   # v6.00 (#613): the old HOME, HOW TO PLAY and share buttons
+awb   # v6.07: the AWARDS card of the season's end (sov.js)
+awnone # v6.07
+ssc   # v6.07: the SEASON 2 card on the game page
+ssct  # v6.07
+seh   # v6.07: HOME on the season's end
+bdw   # v6.06: the old bracket (lgx.js LGX.brackets)
+bdm   # v6.06
+lgbk  # v6.06
+lgpg  # v6.06
+rpc   # v6.10: the old SEND REPORT columns (rp.js)
+rpg   # v6.10
+xost   # v6.11: the old offseason pages (xop.js)
+xotag   # v6.11: the old offseason pages (xop.js)
+xoflt   # v6.11: the old offseason pages (xop.js)
+xomore   # v6.11: the old offseason pages (xop.js)
+xogrp   # v6.11: the old offseason pages (xop.js)
+xolast   # v6.11: the old offseason pages (xop.js)
+xoord   # v6.11: the old offseason pages (xop.js)
+xodr   # v6.11: the old offseason pages (xop.js)
+xodrp   # v6.11: the old offseason pages (xop.js)
+xomvb   # v6.11: the old offseason pages (xop.js)
+xomv   # v6.11: the old offseason pages (xop.js)
+xodis   # v6.11: the old offseason pages (xop.js)
+xoiB   # v6.11: the old offseason pages (xop.js)
+xoiT   # v6.11: the old offseason pages (xop.js)
+# v6.12 (#623) and v6.13 (#624): MY LEAGUES, SAVES and SETUP's old cards, the old TRAINING ROOM set-up and the designer's panel
+hsc
+hsb
+hsx
+hsl2
+lgcols
+lgmain
+mlz
+mlb
+mlc
+mlt
+cgsec
+cgnote
+cgl
+cgst
+sglg
+acmv
+trnw
+trnhd
+trnq
+trnpk
+trng
+trnpc
+trndc
+trnfm
+pdds
+olsc
+olhq
+tqq
+dask
+dax
+n3bar
+fdpop
+xps
+stpl

@@ -60,18 +60,13 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
   return{drv:G.drv,found,to:G.to.op,err:window.__toerr||null,derr:window.__drverr||null}});
  ok(dr===1&&od.drv===1&&od.found>0&&od.to<3&&!od.err&&!od.derr,'NEW drives and the v2.40 opponent timeouts work together (timeouts left '+od.to+')');
  /* 3. the nine picks: the exhibition setup, the sheet, the game */
- const ex=async(i)=>{await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('EX',1);pp.openExh()});
-  const btn=await p.evaluate(()=>{const e=document.querySelector('#exh [data-ex=pers]');const r=e&&e.getBoundingClientRect();return{t:e?e.textContent:null,h:r?r.height:0}});
-  await p.click('#exh [data-ex=pers]');await p.waitForTimeout(100);
-  const sh=await p.evaluate(()=>{const e=document.getElementById('pers');return{on:e.classList.contains('on'),rows:e.querySelectorAll('[data-pk]').length,txt:e.textContent,hs:[...e.querySelectorAll('[data-pk]')].map(x=>x.getBoundingClientRect().height)}});
-  if(i!=null)await p.click('#pers [data-pk="'+i+'"]');else await p.click('#pers [data-pk="a"]');await p.waitForTimeout(100);
-  return{btn,sh}};
+ /* v6.15 (#627): the list is gone, a tap on the button goes to the next style, after the last one AUTO again */
+ const ex=async(i)=>{await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('EX',1);pp.PERS.ex=null;pp.openExh()});const L=[];
+  const say=()=>p.evaluate(()=>{const e=document.querySelector('#exh [data-ex=pers]'),r=e&&e.getBoundingClientRect();return{t:e?e.textContent:'',h:r?r.height:0}});let b=await say();const h=b.h;L.push(b.t);
+  for(let k=0;k<(i==null?9:i+1);k++){await p.click('#exh [data-ex=pers]');await p.waitForTimeout(60);b=await say();L.push(b.t)}return{h,L}};
  const r0=await ex(null);
- ok(r0.btn.h>=44,'the PERSONALITY button is at least 44 px tall ('+Math.round(r0.btn.h)+')');
- ok(r0.sh.on&&r0.sh.rows===10&&r0.sh.hs.slice(0,9).every(h=>h>=44),'the sheet shows AUTO and the eight classes, each row 44 px or more ('+r0.sh.rows+' buttons incl. CLOSE)');
- ok(/GROUND AND POUND/i.test(r0.sh.txt)&&/AIR RAID/i.test(r0.sh.txt)&&/WEST COAST/i.test(r0.sh.txt)&&/GAMBLER/i.test(r0.sh.txt)&&/BLITZ HAPPY/i.test(r0.sh.txt)&&/PASS HEAVY/i.test(r0.sh.txt)&&/BALANCED/i.test(r0.sh.txt)&&/RUN HEAVY/i.test(r0.sh.txt),'the eight class names are on the sheet');
- ok(/runs on about 65% of plays/i.test(r0.sh.txt)&&/throws on about 72% of plays/i.test(r0.sh.txt),'each class has its "in words" sentence');
- ok(/most of a personality shows with new drives/i.test(r0.sh.txt)===false,'with NEW drives the sheet has no CLASSIC line');
+ ok(r0.h>=44,'the PERSONALITY button is at least 44 px tall ('+Math.round(r0.h)+')');
+ ok(r0.L.length===10&&r0.L[0]===r0.L[9]&&/AUTO/i.test(r0.L[0])&&new Set(r0.L).size===9&&['GROUND AND POUND','AIR RAID','WEST COAST','GAMBLER','BLITZ HAPPY','PASS HEAVY','BALANCED','RUN HEAVY'].every(n=>r0.L.some(t=>t.toUpperCase().includes(n))),'a tap goes through the eight styles and back to AUTO: '+r0.L.join(' > '));
  const picks=[];
  for(let i=0;i<8;i++){await ex(i);
   const g=await p.evaluate(()=>{const pp=window.__pp;const line=[...document.querySelectorAll('#exh .scout')].map(x=>x.textContent).join('|');const rec=JSON.stringify(pp.persRec(pp.PERS.ex));
@@ -97,16 +92,10 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  const cl=await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('HUB',2);pp.renderHub();const b=document.querySelector('#hub [data-pers=cl]');return{has:!!b,h:b?b.getBoundingClientRect().height:0,sc:document.querySelectorAll('#hub .scout').length}});
  ok(cl.has&&cl.h>=44&&cl.sc===0,'the classic NEXT GAME card has the PERSONALITY button (44 px) and no line for AUTO');
  await p.click('#hub [data-pers=cl]');await p.waitForTimeout(100);
- await p.click('#pers [data-pk="0"]');await p.waitForTimeout(100);
  const cl2=await p.evaluate(()=>{const l=(document.querySelector('[data-nx=scout]').click(),[document.querySelector('.nxsc').innerText]);document.querySelector('[data-nx=x]').click();return{l,btn:document.querySelector('#hub [data-pers=cl]').textContent}});
  ok(cl2.l.length===1&&/runs a lot/i.test(cl2.l[0])&&/ground and pound/i.test(cl2.btn),'the card shows the pick and its line ('+cl2.l[0]+')');
  const cl3=await p.evaluate(()=>{const pp=window.__pp;document.querySelector('#hub [data-act=play]').click();const G=pp.G();return JSON.stringify(G.psty)});
  ok(cl3===cls[0],'the classic game plays the picked class');
- /* the CLASSIC line on the sheet, and not in a league */
- const cx=await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('CX',2);pp.S().stx={drv:0};pp.renderHub();return 1});
- await p.click('#hub [data-pers=cl]');await p.waitForTimeout(100);
- ok(/most of a personality shows with new drives/i.test(await p.evaluate(()=>document.getElementById('pers').textContent)),'with CLASSIC drives the sheet adds "Most of a personality shows with NEW drives."');
- await p.click('#pers [data-pk="x"]');
  const lh=await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('LG','NFL'),1);pp.renderHub();const a=!!document.querySelector('#hub [data-pers]');
   const d=pp.stdDraft('PROOF 8');pp.stdNew(d,2);pp.renderHub();const c=!!document.querySelector('#hub [data-pers]');return{a,c}});
  ok(!lh.a&&!lh.c,'a league game (Simple or Standard) has no PERSONALITY button');

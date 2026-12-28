@@ -1,5 +1,5 @@
 /* ----- EXIT GAME (v1.81). The panel opens at a pre-snap only (button in the corner, or Escape when nothing else is open).
-   SAVE AND EXIT uses the v1.77 snapshot writer (gsWrite) and records nothing; ABANDON GAME uses gsClear. KEEP PLAYING touches no game data. ----- */
+   SAVE AND LEAVE uses the v1.77 snapshot writer (gsWrite) and records nothing; Give up this game uses gsClear. KEEP PLAYING touches no game data. ----- */
 const XP={on:false,v:'main'};
 function xpQ(g){if(g.dfo)return'POSSESSION '+g.dfo.n+' OF '+g.dfo.N;try{const q=$('ghq'),t=$('ght');if(q&&t&&q.textContent&&t.textContent&&!G.online)return q.textContent+' '+t.textContent}catch(e){quiet('ex:xpQ',e)}   /* v4.68 (#151): the clock exactly as the banner shows it */const ql=qLbl(g),qn=/^Q[1-4]$/.test(ql)?+ql[1]:0,cq=qn?Math.ceil(Math.max(0,g.clock-(4-qn)*g.qLen)):Math.ceil(g.clock);return ql+' '+Math.floor(cq/60)+':'+String(cq%60).padStart(2,'0')} /* v3.37: the same quarter label and quarter clock as the scoreboard (it used to show the game clock) */
 function xpPanel(){let e=$('xp');
@@ -13,20 +13,24 @@ function xpPanel(){let e=$('xp');
  return e}
 /* v5.46 (owner, Dec 23: "need way to abandon quick game. so can start a new one"): a SCRIMMAGE game's LEAVE panel has START A NEW GAME: this game ends (it never counts) and
    a fresh one kicks off at once with the same teams, level and setup (and the ENGINE setting). Not online, not in the TRAINING ROOM, the tutorial, RANKED or the DAILY CHALLENGE. */
-const xpCanRestart=()=>{try{return !!(G&&G.exh&&G.opp&&!G.online&&!OL.on&&!G.trn&&!G.tut&&!G.rk&&!G.daily&&!G.dfo&&!(typeof TRN!=='undefined'&&TRN.on))}catch(e){return false}};
+const xpCanRestart=()=>{try{return !!(G&&G.exh&&G.opp&&!G.online&&!OL.on&&!G.trn&&!G.tut&&!rkOf()&&!G.daily&&!G.dfo&&!(typeof TRN!=='undefined'&&TRN.on))}catch(e){return false}};
 function xpRestart(){if(!xpCanRestart())return;const ex={o:G.opp,home:G.home,first:G.first,psty:G.psty||null,eng:null};   /* the same set-up REMATCH uses (scr.js), with the same team kicking off */
  xpClose();n3Start(()=>{try{pdaPartLeave()}catch(e){quiet('ex:xpRestart',e)}try{recLeave()}catch(e){quiet('ex:xpRestart',e)}try{usgQuit()}catch(e){quiet('ex:xpRestart',e)}gameReset();ex.eng=n3Eng();EXH=ex;startGame()})}   /* the pack loads first: CANCEL there leaves this game as it is */
-function xpDraw(msg){const e=xpPanel();if(!G)return;
- const m=msg?`<div class="sm" style="color:#ffd400" id="xpm">${sc(`${hmEsc(msg)}`)}</div>`:'<div id="xpm"></div>';
- e.innerHTML=XP.v==='ask'
-  ?`<div class="xpc"><h1 class="mh">ABANDON GAME?</h1><div class="sm" style="line-height:1.7">${sc(`THIS GAME WILL NOT COUNT.${S.sbx?'':' THE SAVED GAME WILL BE DELETED.'}`)}</div><div class="row"><button class="btn" data-xp="no">NO</button><button class="btn alt" data-xp="yes">YES</button></div></div>`
-  :XP.v==='rst'?`<div class="xpc"><h1 class="mh">START A NEW GAME?</h1><div class="sm" style="line-height:1.7">${sc(`THIS GAME ENDS AND DOES NOT COUNT. A NEW ONE KICKS OFF WITH THE SAME TEAMS.`)}</div><div class="row"><button class="btn" data-xp="no">NO</button><button class="btn alt" data-xp="rstyes">YES, NEW GAME</button></div></div>`
-  :`<div class="xpc"><h1 class="mh">LEAVE THIS GAME?</h1><div class="sm">${sc(`${G.home===false?'AT':'VS'} ${hmEsc(tn(G.opp.name))}`)}</div><div class="xps"><div><span>${hmEsc(S.name)}</span> <b>${G.me}</b></div><div><span>${hmEsc(G.opp.name)}</span> <b>${G.op}</b></div></div><div class="sm">${sc(`${xpQ(G)}`)}</div>${m}
-  ${S.sbx||G.online||!xpCanSave()?'':'<button class="btn" data-xp="save">SAVE AND EXIT</button>'}${G.online?'<button class="btn alt" data-xp="olleave">LEAVE GAME</button>':G.exh?(xpCanRestart()?'<button class="btn alt" data-xp="restart">START A NEW GAME</button>':'')+'<button class="btn alt" data-xp="yes">LEAVE</button>':'<button class="btn alt" data-xp="abandon">ABANDON GAME</button>'}<button class="btn${S.sbx||G.online||!xpCanSave()?'':' alt'}" data-xp="keep">KEEP PLAYING</button></div>`}
+/* v6.15 (#627, 97): one box (qbox.js), KEEP PLAYING first. XPK = what a kind of game changes: rk.js and dl.js put a function there that gives {p, b, link} or nothing */
+const XPK=[];
+function xpDraw(msg){const e=xpPanel();if(!G)return;const q=/^(\S+)\s*(.*)$/.exec(xpQ(G))||['','',''],when=/^Q\d$/.test(q[1])?'Quarter '+q[1][1]+', '+q[2]:q[1]==='OT'?'Overtime, '+q[2]:xpQ(G);
+ let k=null;for(const f of XPK){try{k=k||f()}catch(x){quiet('ex:xpDraw',x)}}
+ const can=xpCanSave(),no=S.sbx||can?'':' The game can\'t be saved right now.';
+ k=k||(G.online?{b:['LEAVE GAME','data-xp="olleave"']}:G.exh?{b:['LEAVE','data-xp="yes"'],link:xpCanRestart()?['Start a new game','data-xp="restart"']:null}:S.sbx?{b:['LEAVE','data-xp="yes"']}:can?{b:['SAVE AND LEAVE','data-xp="save"'],link:['Give up this game','data-xp="abandon"']}:{b:['LEAVE','data-xp="abandon"'],p:no});
+ e.innerHTML=XP.v==='ask'?QBOX.html({t:'Give up this game?',p:'It will not count.'+(S.sbx?'':' The saved game is deleted too.'),b:[['NO, GO BACK','data-xp="no"'],['YES, GIVE UP','data-xp="yes"','red']]})
+  :XP.v==='rst'?QBOX.html({t:'Start a new game?',p:'This game ends and does not count. A new one kicks off with the same teams.',b:[['NO, GO BACK','data-xp="no"'],['YES, NEW GAME','data-xp="rstyes"','red']]})
+  :QBOX.html({t:'Leave the game?',p:`${S.name} ${G.me}, ${G.opp.name} ${G.op}. ${when}.${k.p||''}`,x:msg?`<p id="xpm" class="bad" role="alert">${hmEsc(msg)}</p>`:'',b:[['KEEP PLAYING','data-xp="keep"'],k.b],link:k.link});
+ xpFocus()}
+function xpFocus(){const y=document.querySelector('#xp.on .y');if(y)try{y.focus({preventScroll:true})}catch(x){/*fine: focus*/}}
 function xpOpen(viaPause){if(XP.on||HP.on||PC.on||DS.on||!G||(viaPause!==true&&G.mode!=='presnap')||document.querySelector('#app .screen.on'))return; /* v2.06: LEAVE GAME on the PAUSE sheet (or the turn prompt's EXIT) opens it at any moment; SAVE AND EXIT is offered at a pre-snap only */
- try{XP.v='main';XP.fromPz=viaPause===true&&GPZ.on;XP.on=true;xpDraw();scrOvShow('xp')}catch(x){XP.on=false}}
+ try{XP.v='main';XP.fromPz=viaPause===true&&GPZ.on;XP.on=true;xpDraw();scrOvShow('xp');xpFocus()}catch(x){XP.on=false}}
 function xpClose(){if(!XP.on)return;XP.on=false;XP.v='main';const fp=XP.fromPz;XP.fromPz=false;turnXpEnd();if(fp)pzClose();try{scrOvHide('xp')}catch(x){quiet('ex:xpClose',x)}}   /* v4.89 (#205) */
-function xpEsc(){if(XP.v==='ask'){XP.v='main';xpDraw()}else{if(GPZ.on)XP.fromPz=false;xpClose()}}   /* v5.92 (#575): Escape and B go one screen back, to the menu; KEEP PLAYING goes back to the game */
+function xpEsc(){if(XP.v!=='main'){XP.v='main';xpDraw()}else{if(GPZ.on)XP.fromPz=false;xpClose()}}   /* v5.92 (#575): Escape and B go one screen back, to the menu; KEEP PLAYING goes back to the game */
 /* back to where the game was started from: the exhibition entry, or the league / classic hub. G is dropped, so nothing keeps running. */
 function xpLeave(){try{pdaPartLeave()}catch(e){quiet('ex:xpLeave',e)}try{recLeave()}catch(e){quiet('ex:xpLeave',e)}try{usgQuit()}catch(e){quiet('ex:xpLeave',e)}const exh=!!(G&&G.exh),tutFrom=G&&G.tut&&typeof TUT!=='undefined'?(TUT.from||'home'):null;xpClose();gameReset();   /* v4.88 (#199): one reset and one landing (rst.js) */
  if(exh){if(S&&S.sbx)xhLeave();else gameLand('exh')}else gameLand('league')

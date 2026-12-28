@@ -37,12 +37,12 @@ input:where(:not([type=color]):not([type=range])){background:var(--c-inp);color:
 /* v2.62: the NEW LEAGUE screen: rows start at the left with one label column, the explanations are one small line */
 .nlg{width:100%;max-width:34em;margin:0 auto;display:flex;flex-direction:column;gap:.7em}.nlg .row{justify-content:flex-start;gap:.7em}.nlg .row>.sm:first-child{min-width:7.2em;text-align:left}.nlg>.sm{text-align:left}.nlg .nlh{opacity:.75;margin:-.2em 0 .2em 0;line-height:1.3}
 #pd{background:transparent;pointer-events:none;flex-direction:row;justify-content:flex-end;align-items:stretch;padding:0;gap:0;overflow:visible}
-#pdp{pointer-events:auto;width:30%;height:100%;background:var(--c-pdp);color:var(--c-pdpt,currentColor);border-left:.2em solid var(--c-pdpln,var(--c-line));padding:.6em;display:flex;flex-direction:column;gap:.5em;overflow:auto;text-align:left}
-#pdp .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.35em}
-#pdp .btn.xs{padding:.45em .3em;font-size:.65em}
-#pdp .row{gap:.35em;justify-content:flex-start}
-#pdp select{font:inherit;font-size:.7em;padding:.45em;background:var(--c-row);color:#fff;border:.15em solid var(--c-line);width:100%}
-#pdp input{width:100%;font-size:.75em}
+
+
+
+
+
+
 
 .btn.pc{box-shadow:var(--c-pcsh,none);border:.2em solid var(--c-line);padding:.3em;display:flex;flex-direction:column;align-items:center;gap:.4em;font-size:.6em;background:var(--c-tile);min-width:0}
 .btn.pc.on{border-color:var(--c-pconln);outline:none;background:var(--c-pcon,var(--c-tile));box-shadow:var(--c-pconsh,none);color:var(--c-altt)}   /* v5.02: the called play's card keeps the card's text colour (the pressed-button rule gave it dark text on the dark card; seen now that the called play is one of the suggestions, #216) */
@@ -87,29 +87,15 @@ html{background:var(--c-body)}
 #nvupd{display:flex;justify-content:center;width:100%;flex:none}#nvupd .btn{font-size:max(10px,.6em);min-height:44px}
 #nvnew{width:100%;max-width:34em;text-align:left;flex:none}#nvnew p{margin:.3em 0}
 /* v1.76 report panel */
-.rpg{display:grid;grid-template-columns:1fr 1fr;gap:.8em;width:100%;max-width:62em;text-align:left;align-items:start}
-.rpc{display:flex;flex-direction:column;gap:.5em;min-width:0}
-#rp textarea{width:100%;font:inherit;font-size:.95em;line-height:1.5;background:var(--c-row);color:#fff;border:.15em solid var(--c-line);padding:.5em;resize:none;user-select:text;-webkit-user-select:text}
-#rp #rpout{font-size:.62em;line-height:1.55;color:#cfe0ff}
-#rp .row{justify-content:flex-start}
 
 /* v1.84 game log and stats panel */
 #gl{align-items:center}
-.glw{width:100%;max-width:62em;display:flex;flex-direction:column;gap:.6em;align-items:center;text-align:left}
-.glr{width:100%;justify-content:center}
-.glh{margin:0;flex:1;text-align:center}
-.glg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:.7em;width:100%}
-.glwide{width:100%;box-sizing:border-box}
-.xps{font-size:1.1em;line-height:1.5;display:flex;flex-direction:column;gap:.2em;text-align:center}.xps div{display:flex;justify-content:center;align-items:baseline;gap:.6em}.xps span{overflow-wrap:normal;word-break:normal}.xps b{color:#ffd400}
-.glt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}.glt .btn.xs{min-width:0;padding-left:.15em;padding-right:.15em;font-size:max(10px,.72em)}@media (max-width:399px){.glt{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* v3.37: all four STATS tabs on one row, or a tidy 2 x 2 */
 
-.gltw{width:100%;overflow-x:auto}
-.glt{width:100%;border-collapse:collapse;font-size:.9em}
-.glt th{font-weight:normal;color:var(--c-y);text-align:right;padding:.25em .3em;white-space:nowrap}.glt th:first-child{text-align:left}
-.glt td{padding:.25em .3em;text-align:right;color:#b8c4dc}.glt td:first-child{text-align:left;color:#fff}
-.glt.glwt td:nth-child(2){text-align:left}.glt.glwt th:nth-child(2){text-align:left}
-.glt.gll td:nth-child(2),.glt.gll td:nth-child(3){white-space:nowrap}
-.glcf{width:100%;box-sizing:border-box;color:var(--c-y);text-align:center;font-size:.8em;display:flex;flex-direction:column;gap:.5em;align-items:center}
+.glh{margin:0;flex:1;text-align:center}
+
+
+   /* v3.37: all four STATS tabs on one row, or a tidy 2 x 2 */
+
 #gl textarea{width:100%;font:inherit;font-size:.7em;line-height:1.5;background:var(--c-inp);color:var(--c-text);border:.15em solid var(--c-line);padding:.5em;resize:none;user-select:text;-webkit-user-select:text;box-sizing:border-box}
 /* v1.78 cloud save panel */
 #cg .lst{max-width:46em}
@@ -127,7 +113,7 @@ html{background:var(--c-body)}
 
 #hp .hph{position:sticky;top:calc(-1*var(--s4));max-width:none!important;z-index:3;flex:none;align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin:calc(-1*var(--s4)) calc(-1*var(--s4)) var(--s3)!important;padding:var(--s3) var(--s4);background:var(--c-page);border-bottom:2px solid var(--c-line)} /* v2.46: CLOSE sits in the header, not over the text */
 #hp .hph .mh{margin:0}
-.stw{width:100%}.stg{width:100%}.stg .stt{text-align:left;color:var(--c-y);margin:.2em 0 0}#xp .stg .stt{text-align:center}
+.stw{width:100%}.stg{width:100%}.stg .stt{text-align:left;color:var(--c-y);margin:.2em 0 0}
 .stw .row{justify-content:flex-start;gap:.4em}
 /* v2.62: a line between the settings; DIFFICULTY IN THIS GAME rows */
 .stg .stw,#gset .hbw .stw{border-bottom:1px solid var(--c-line);padding:.5em 0}.stg .stw:last-child,#gset .hbw .stw:last-child{border-bottom:0}.dfc .dfr{display:flex;justify-content:space-between;gap:.6em;border-top:1px solid var(--c-line);padding:.4em 0;font-size:.8em}.dfc .dfr b{color:var(--c-y);text-align:right}.dfc .spdn{text-align:left;margin:0 0 .2em}
@@ -141,22 +127,22 @@ html{background:var(--c-body)}
 .spdr::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:22px;height:34px;margin-top:-10px;background:var(--c-y);border:3px solid var(--c-trkln);border-radius:0}
 .spdr::-moz-range-thumb{box-sizing:border-box;width:22px;height:34px;background:var(--c-y);border:3px solid var(--c-trkln);border-radius:0}
 .spdr:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-#xp .stw .spdc,#pzs .stw .spdc{flex:1 1 100%}
+#pzs .stw .spdc{flex:1 1 100%}
 @media (max-width:600px){.stw .spdc{display:grid;grid-template-columns:auto 1fr auto;column-gap:.5em;align-items:center}.stw .spdc .spdr{grid-row:2;grid-column:1/-1;width:100%}.stw .spdc .spde:nth-of-type(2){justify-self:end}}
 /* v2.67 playoff BRACKET */
 
 /* v2.69: the PLAYOFFS bracket as a diagram: round columns, games as boxes, lines from each game to the one it feeds (the winner's line is yellow). Slots are equal-height flex cells, so every game sits exactly between the two games that feed it. */
 
 .stw .spdn{text-align:left;line-height:1.6;font-size:.7em;margin:.2em 0 .4em}
-#xp .stw .row{justify-content:center}
-#xp .stw .spdn{text-align:center}
-#xp .xpc .stw .row .btn{min-width:0}
+
+
+
 
 #olchip{display:none;position:absolute;top:.4em;right:.5em;z-index:60;font-size:max(var(--t0),.6em);background:#a33;color:#fff;padding:.25em .6em;border-radius:.4em;pointer-events:none}
-#xp{justify-content:flex-start}
-#xp .xpc{background:var(--c-xpc);border:.2em solid var(--c-line);padding:1em 1.4em;display:flex;flex-direction:column;gap:.7em;align-items:center;max-width:26em;width:100%;box-sizing:border-box;margin:auto 0;flex:none}
-#xp .xpc .btn{min-width:14em}
-#xp .xpc .row .btn{min-width:6em}
+
+
+
+
 #cg .bad{color:var(--c-y)}#cg .good{color:var(--c-gd,#7dff9a)}
 #turn{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#070a12;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6vmin;gap:5vmin;touch-action:none}
 #turn.on{display:flex}
@@ -206,12 +192,9 @@ html{background:var(--c-body)}
 .rryh{flex:none;min-width:5.5em;font-weight:normal;color:var(--c-y);font-size:var(--t1)}.rryl{flex:1;min-width:0;line-height:1.5}.rryl b{font-weight:normal;color:#fff}
 .rrcard{border-color:var(--c-y)}
 /* ===== v2.60 FULL league: the offseason screens (full.js) reuse the roster rows; a chosen row, a row that cannot be chosen, the depth chart arrows ===== */
-#ofs .card.hbw,#ofs .rrbk{max-width:60em;text-align:left;width:100%}#ofs .xost{text-align:center}.rrfi{font-style:normal;font-size:var(--t0);color:var(--c-y)}
-.rrw.sel{border-color:var(--c-y);background:#3a3410}.rrw.xodis{opacity:.45;cursor:default}.xotag{background:var(--c-line)}
-.xoflt{flex-wrap:wrap;justify-content:flex-start;gap:var(--s2);margin:var(--s2) 0}.xoflt .btn{min-height:var(--tp)}.xomore{width:100%;min-height:var(--tp);margin-top:var(--s3)}.xogrp{margin:var(--s3) 0 var(--s1);color:var(--c-y)}.xolast{line-height:1.7}.xoord summary{cursor:pointer;min-height:var(--tp);display:flex;align-items:center}
-.xodr{display:flex;align-items:stretch;gap:var(--s2);margin:var(--s1) 0}.xodrp{flex:1;cursor:default}.xomvb{flex:none;display:flex;flex-direction:column;gap:var(--s1)}.xomv{min-width:var(--tp);min-height:calc(var(--tp)/2 + 2px);padding:0}
-#ofs .btn{min-height:var(--tp)}
-#app .rrw.sel{background:rgba(255,212,0,.18);box-shadow:inset 4px 0 0 var(--c-y)}#app .rrw.xodis{opacity:.45}
+.rrfi{font-style:normal;font-size:var(--t0);color:var(--c-y)}
+.rrw.sel{border-color:var(--c-y);background:#3a3410}
+#app .rrw.sel{background:rgba(255,212,0,.18);box-shadow:inset 4px 0 0 var(--c-y)}
 .hbinj{color:var(--c-bd,#ff8a80);margin-top:var(--s2)}
 .rrbk{width:100%;max-width:60em;text-align:left}.rrbk .btn{min-height:var(--tp)}
 .rrcd{text-align:left}.rrcd h3 .rrn{display:inline;white-space:normal}
@@ -238,7 +221,7 @@ html{background:var(--c-body)}
 :is(#app.mn,.ovp) .sm{font-size:var(--t1)!important}
 :is(#app.mn,.ovp) .cp input{width:var(--tp);height:var(--tp)}
 :is(#app.mn .screen,.ovp)>*{max-width:100%}
-:is(#app.mn,.ovp) .rpg,:is(#app.mn,.ovp) .dvg{grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr))}
+:is(#app.mn,.ovp) .dvg{grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr))}
 :is(#app.mn,.ovp) .up b{width:auto!important;min-width:6.5em;flex:none}
 
 :is(#app.mn,.ovp) .up{flex-wrap:wrap}
@@ -246,7 +229,7 @@ html{background:var(--c-body)}
 :is(#app.mn,.ovp) select,:is(#app.mn,.ovp) input,:is(#app.mn,.ovp) textarea{font-size:var(--t1)}
 :is(#app.mn,.ovp) .row{gap:var(--s2)}
 :is(#app.mn,.ovp) .dv{overflow-x:auto;min-width:0}
-#xp .xpc>.stg{order:1} /* v2.00: the SETTINGS group sits below the three EXIT-panel buttons, so SAVE AND EXIT, ABANDON GAME and KEEP PLAYING are on screen without scrolling at every size (exit, dcs2) */
+ /* v2.00: the SETTINGS group sits below the three EXIT-panel buttons, so SAVE AND EXIT, ABANDON GAME and KEEP PLAYING are on screen without scrolling at every size (exit, dcs2) */
 :is(#app.mn,.ovp) button:focus-visible,:is(#app.mn,.ovp) select:focus-visible,:is(#app.mn,.ovp) input:focus-visible,:is(#app.mn,.ovp) textarea:focus-visible,:is(#app.mn,.ovp) [tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* ===== v2.01 UI step 2: the nav shell. #shell (nav + header + sub-tabs + #view) wraps the DESTINATION screens (menu hub stand roster exh coach gset, see SHD in p1.js) and exists only while one of them is up (#app.sh, set by fit()).
    Nav: bottom bar on a phone upright, 76 px left rail on a phone sideways (under 520 px high), 228 px sidebar with full names on an iPad-sized window. The screens sit inside #view, so the nav never covers them and never scrolls. sh.js draws the nav, header and sub-tabs. ===== */

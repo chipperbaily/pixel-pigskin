@@ -1,7 +1,7 @@
 /* v2.33 Milestone 3: LEAVE LEAGUE, the edge cases, backups of a linked save, two copies of one friend. Same setup as lk3 (HQ's cloud layer as the commissioner, HQ's fake Firestore with the candidate rules, jsdom friends). */
 const H=require('./lk/lkh.js');const{check,summary,sleep}=H;
-const T=fr=>fr.env.w.document.getElementById('hub').textContent;
-const click=(fr,sel)=>{const e=fr.env.w.document.querySelector(sel);if(!e)throw new Error('no '+sel);e.click()};
+const T=fr=>{const d=fr.env.w.document,h=d.getElementById('hub').textContent;if(!fr.pp.S()||!fr.pp.S().lnk)return h;fr.pp.MLG.toFriends();const s=d.getElementById('stand').textContent;fr.pp.renderHub();return h+' '+s};   /* v6.12: the league's news is LEAGUE > FRIENDS */
+const click=(fr,sel)=>{if(/^#hub \[data-ln/.test(sel)){fr.pp.MLG.toFriends();sel=sel.replace('#hub','#stand')}const e=fr.env.w.document.querySelector(sel);if(!e)throw new Error('no '+sel);e.click()};
 async function play(fr,mp,op){const pp=fr.pp;await pp.lnPlayGo();if(!pp.G())return false;const G=pp.G();   /* v2.56: no locker room, PLAY GAME starts the game */G.me=mp;G.op=op;pp.endGame();await sleep(5);return true}
 const subDoc=async(cm,s,w,idx)=>cm.ad.get(cm.C.PATH.sub(cm.lg,s,w,idx));
 const slotDoc=async(cm,idx)=>cm.ad.get(cm.C.PATH.slot(cm.lg,idx));
@@ -13,24 +13,24 @@ const slotDoc=async(cm,idx)=>cm.ad.get(cm.C.PATH.slot(cm.lg,idx));
  const S1=()=>f1.S(),S2=()=>f2.S();
  /* ======== LEAVE LEAGUE ======== */
  f1.pp.hmPlay(S1().id);await sleep(100);f1.pp.renderHub();
- check('L: the hub has LEAVE LEAGUE',!!f1.env.w.document.querySelector('#hub [data-ln="leave"]'));
- click(f1,'#hub [data-ln="leave"]');
- check('L: it asks first and says what is lost',/LEAVING FREES YOUR TEAM/i.test(T(f1))&&!!f1.env.w.document.querySelector('#hub [data-ln="leave2"]'));
- click(f1,'#hub [data-ln="leave0"]');
+ check('L: the hub has LEAVE LEAGUE',/Leave this league/.test(T(f1)));
+ f1.pp.MLG.toFriends();click(f1,'#stand [data-mlg="leave"]');
+ check('L: it asks first and says what is lost',/Your team is free/.test(f1.env.w.document.getElementById('qbox').textContent));
+ click(f1,'#qbox [data-qbx="0"]');
  check('L: NO keeps the league',!!S1().lnk&&(await slotDoc(cm,2)).exists&&!/LEAVING FREES/i.test(T(f1)));
  /* a result and an upgrade are waiting when the friend leaves: they are tried once first */
  await play(f1,24,10);
  const U=S1();U.credits+=10;f1.pp.stdBuy('up','rb',f1.pp.upCost(U.r.rb));
  f1.pp.renderHub();f1.net=false;                                   /* offline: leaving is refused, nothing changes */
- click(f1,'#hub [data-ln="leave"]');click(f1,'#hub [data-ln="leave2"]');await sleep(80);
+ f1.pp.MLG.toFriends();click(f1,'#stand [data-mlg="leave"]');click(f1,'#qbox [data-qbx="1"]');await sleep(80);
  check('L: offline: leaving is refused, still in the league, slot still there',!!S1().lnk&&(await slotDoc(cm,2)).exists,JSON.stringify(S1().lnk&&S1().lnk.st));
  f1.net=true;
  const okDel=f1.ad.del;f1.ad.del=()=>Promise.reject(Object.assign(new Error('Missing or insufficient permissions.'),{code:'permission-denied'}));
- click(f1,'#hub [data-ln="leave"]');click(f1,'#hub [data-ln="leave2"]');await sleep(120);
+ f1.pp.MLG.toFriends();click(f1,'#stand [data-mlg="leave"]');click(f1,'#qbox [data-qbx="1"]');await sleep(120);
  check('L: refused by the cloud: still in the league',!!S1().lnk&&(await slotDoc(cm,2)).exists);
  f1.ad.del=okDel;
  const idBefore=S1().id,jBefore=f1.json();
- click(f1,'#hub [data-ln="leave"]');click(f1,'#hub [data-ln="leave2"]');
+ f1.pp.MLG.toFriends();click(f1,'#stand [data-mlg="leave"]');click(f1,'#qbox [data-qbx="1"]');
  for(let i=0;i<60&&S1().lnk;i++)await sleep(30);
  check('L: left: no link any more, the slot is deleted (team OPEN)',!S1().lnk&&!(await slotDoc(cm,2)).exists);
  check('L: what was waiting was sent before the slot was deleted (result and upgrade are in the cloud)',(await subDoc(cm,L0.ssn,0,2)).exists&&((await cm.ad.get(cm.C.PATH.team(cm.lg,2))).data.up||[]).length===1);
@@ -93,7 +93,7 @@ const slotDoc=async(cm,idx)=>cm.ad.get(cm.C.PATH.slot(cm.lg,idx));
  const g2=await H.friend(world,'e5');
  const un2=await g2.pp.bkUnpack(code);const imp2=g2.pp.bkCommit(un2.items);
  g2.pp.hmPlay(imp2.ids[0]);await sleep(250);
- check('B: another device: THIS TEAM IS CLAIMED BY ANOTHER DEVICE and its queue is not sent',g2.S().lnk.st==='claimed'&&/CLAIMED BY ANOTHER DEVICE/i.test(T(g2)));
+ check('B: another device: THIS TEAM IS CLAIMED BY ANOTHER DEVICE and its queue is not sent',g2.S().lnk.st==='claimed'&&/Another phone plays your team/.test(T(g2)));
  const r2=await g2.pp.lnFlush({retry:true});
  check('B: ...a send from it is blocked',r2.kind==='blocked'||r2.kind==='claimed');
  /* ======== a team that left, comes back: the team of a league whose slot was given to another person ======== */

@@ -44,9 +44,8 @@ const INS={t:44,r:34,b:21,l:34}; // a typical landscape-iPhone style set, phone 
   await p.screenshot({path:`ins_${name}_designer.png`});
   // asymmetric insets: the box must sit exactly centred in the phone-space safe rectangle (proves the side mapping)
   {const A=rot?{t:120,r:30,b:60,l:90}:{t:30,r:60,b:20,l:90};await p.evaluate(i=>window.__pp.setInsets(i),A);await p.waitForTimeout(100);
-   const r=await p.evaluate(()=>{const a=document.getElementById('app').getBoundingClientRect();return{l:a.left,t:a.top,r:a.right,b:a.bottom,W:innerWidth,H:innerHeight}});
-   const cx=(r.l+r.r)/2,cy=(r.t+r.b)/2,sx=(A.l+4+r.W-A.r-4)/2,sy=(A.t+4+r.H-A.b-4)/2;
-   ok(Math.abs(cx-sx)<2.5&&Math.abs(cy-sy)<2.5   /* v3.66 test fix: within 2 px (the v3.59 64 px MENU button shifts the box by up to 2 px) */&&r.l>=A.l+3.5&&r.r<=r.W-A.r-3.5&&r.t>=A.t+3.5&&r.b<=r.H-A.b-3.5,name+' asymmetric insets '+JSON.stringify(A)+': box centred in the safe rect ('+cx.toFixed(0)+','+cy.toFixed(0)+' vs '+sx.toFixed(0)+','+sy.toFixed(0)+')')}
+   /* v6.13: the designer is a page over the whole window: with these insets its own things must stay inside them */
+   const I0=Object.assign({},I);Object.assign(I,A);await chk('designer, asymmetric insets '+JSON.stringify(A));Object.assign(I,I0)}
   await p.evaluate(()=>window.__pp.setInsets(null));await p.waitForTimeout(80);
   ok(await p.evaluate(()=>{const i=window.__pp.insets();return i.t===0&&i.r===0&&i.b===0&&i.l===0}),name+' setInsets(null) clears override');
   ok(errs.length===0,name+' no page errors '+errs.slice(0,2));await c.close()}

@@ -17,7 +17,7 @@ function scout(o,L,k){
  return`<div class="nxsc" role="dialog" aria-label="Scouting ${hmEsc(o.name)}"><div class="nxsh"><h3>SCOUTING</h3><button type="button" data-nx="x" aria-label="Close">&times;</button></div>${bar('OFFENSE',hbOff(),o.off)}${bar('DEFENSE',S.r.def,o.def)}
  ${ln('They',q?q.line.replace(/^They /,''):'')}${ln('Offense',off)}${ln('Beat them',beat)}${ln('Last time',last(o,L))}${!q&&!off?`<p>${hbMatchLine(o)}</p>`:''}</div>`}
 /* what stands under the page: only what there is */
-function news(o,L){const a=[awRvBanner(),gsLine2(),S.last&&!/^SEASON \d+ · NO AGING/.test(S.last)?`<p>${sc('LAST: '+hmEsc(S.last))}</p>`:'',S.std?(t=>t?`<p class="hbinj">${sc(t)}</p>`:'')(rrInjLine()):'',upNoteHub(),styUpNote(),pbNoteHub()].filter(Boolean),b=[S.lnk?lnPanel():'',S.std?rrDraftDay()+rrYours():''].filter(Boolean);
+function news(o,L){const a=[awRvBanner(),gsLine2(),S.last&&!/^SEASON \d+ · NO AGING/.test(S.last)?`<p>${sc('LAST: '+hmEsc(S.last))}</p>`:'',S.std?(t=>t?`<p class="hbinj">${sc(t)}</p>`:'')(rrInjLine()):'',upNoteHub(),styUpNote(),pbNoteHub()].filter(Boolean),b=[S.lnk?lnLine():'',S.std?rrDraftDay()+rrYours():''].filter(Boolean);
  return{n:(a.length?1:0)+b.length,h:(a.length?`<div class="card hbw nxnw">${a.join('')}</div>`:'')+b.join('')+`<div class="row nxlv"><button type="button" class="btn xs alt lvgo" data-lvgo="1">Level: ${hmEsc(lvNext())}</button>${persHubOK()?persBtn('cl'):''}</div>`}}
 const home='<button type="button" class="nxhm" data-nx="home">HOME</button>';
 function nxtHtml(){

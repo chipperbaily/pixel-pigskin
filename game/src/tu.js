@@ -8,7 +8,7 @@ const TUT={on:false,step:0,soft:false,xp:0,done:false,ring:0};
 const TU_STEPS=[
  ['pass',()=>tx('first.pass')],
  ['quick',()=>tx('first.quick')],
- ['run',()=>tx('first.run')],
+ ['run',()=>tx(styShows('runBtn')?'first.run.btn':'first.run')],
  ['call',()=>tx('first.call')],
  ['score',()=>''],
  ['xp',()=>tx('first.xp')]];
@@ -55,17 +55,21 @@ function tutTick(){
  if(!TUT.on&&!TUT.done){if(el&&el.dataset.s)tutDraw();return}
  if(!G||!G.tut){if(TUT.on||TUT.done){TUT.on=false;TUT.done=false;tutDraw()}return}
  if(TUT.on){
+  tuPass();
   const xp=(G.mode==='kickaim'&&G.ka&&G.ka.type==='xp')||(G.mode==='kick'&&G.kick&&G.kick.type==='xp')||G.pat;
   if((G.mode==='patchoice'||xp)&&TUT.step<5){TUT.step=5;TUT.soft=false;TUT.ring=0}
   if(TUT.step===5){if(xp)TUT.xp=1;else if(TUT.xp&&G.mode!=='patchoice'){tutEnd();return}}
  }
  tutDraw()}
+/* v6.09 (#630 3): while he learns to throw, the suggested play is a pass (it could be DIVE or TOSS, where a tap on a receiver does nothing). And in the RUN lesson one with the back behind the QB, so that RUN is there. A play he picked himself stays. */
+function tuPass(){try{if(G.mode!=='presnap'||G.poss!=='me'||!/^(pass|quick|run)$/.test(tuKey())||PC.on||cdSrc()!=='SUG')return;const p=callPlay(),rn=tuKey()==='run',bad=()=>rn&&!rbBack();if(!p||!p.run&&!bad())return;
+ const ok=q=>q&&!q.run&&!q.pa&&!q.qp&&sitOk(q),L=sugTop3Sheet().filter(c=>ok(c.p)).map(c=>c.i);S.plays.forEach((q,i)=>{if(ok(q))L.push(i)});for(const i of L){cdSet(i);applyCall();if(!bad())break}}catch(e){quiet('tu:tuPass',e)}}
 /* v3.46: the step on screen now: the taught steps, plus two helper steps that teach nothing new (4th down, the extra-point choice) */
 const tuCur=()=>{if(!TUT.on||!G||!G.tut)return null;const k=tuKey();
- if(G.mode==='patchoice'&&!PC.on&&!GPZ.on&&!(GPL.on))return{k:'pat',t:'Tap PLAYS, then KICK.'};
+ if(G.mode==='patchoice'&&!PC.on&&!GPZ.on&&!(GPL.on))return{k:'pat',t:'Tap PLAY CALL, then KICK.'};
  if(k==='xp')return G.mode==='kickaim'&&G.ka&&G.ka.type==='xp'?{k,t:TU_STEPS[TUT.step][1]()}:null;
  if(G.mode!=='presnap'||G.poss!=='me'||G.dfo||PC.on||GPZ.on)return null;
- if(G.down===4)return(GPL.on)?null:{k:'d4',t:'4th down: tap PLAYS. The yellow button is the suggested choice.'};
+ if(G.down===4)return(GPL.on)?null:{k:'d4',t:'4th down: tap PLAY CALL. The yellow button is the suggested choice.'};
  return k!=='score'?{k,t:TU_STEPS[TUT.step][1]()}:null};
 const tuWait=()=>!!tuCur();
 function tutDraw(){
@@ -85,9 +89,9 @@ function tutDraw(){
 function tuPlace(el,k){try{
  const h=el.querySelector('.tuh');if(!h||!G)return;const r=cv.getBoundingClientRect(),fx=r.width/cv.width,fy=r.height/cv.height;
  let x=r.left+r.width/2,y=r.top+r.height/2;
- const at=e=>{x=r.left+sx(e.x)*fx;y=r.top+(sy(e.y)-6)*fy};
- if(k==='pass')at(G.qb);else if(k==='quick')at(G.recs[0]);else if(k==='run')at(G.recs[3]);
- else if(k==='call'||k==='d4'||k==='pat'){const b=document.getElementById('bPlay');if(b){const q=b.getBoundingClientRect();x=q.left+q.width/2;y=q.top+q.height/2}}
+ const at=e=>{x=r.left+sx(e.x)*fx;y=r.top+(sy(e.y)-FT+HR-6)*fy};   /* v6.09: the canvas starts at the field's top edge (ptc, p4-loop.js); the hand stood 57 px under the man on a phone */
+ if(k==='pass')at(G.qb);else if(k==='quick')at(G.recs[0]);else if(k==='run'&&!styShows('runBtn'))at(G.recs[3]);
+ if(k==='call'||k==='run'&&styShows('runBtn')||k==='d4'||k==='pat'){const b=document.getElementById(k==='run'?'bRun':'bPlay');if(b){const q=b.getBoundingClientRect();x=q.left+q.width/2;y=q.top+q.height/2}}
  h.style.left=Math.round(x)+'px';h.style.top=Math.round(y)+'px';
  const back=sx(G.los-4)<sx(G.los)?-1:1;h.style.setProperty('--bk',back*36+'px')}catch(e){quiet('tu:tuPlace',e)}}
 function tutLeague(){try{if(S&&S.sbx)xhLeave()}catch(e){quiet('tu:tutLeague',e)}try{HOME.qk=null;if(!HOME.qk)hmQuickApply(true)}catch(e){quiet('tu:tutLeague',e)}hmOpen('new')}

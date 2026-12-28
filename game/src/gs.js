@@ -47,17 +47,13 @@ function gsResume(){
   const pd=G.pend;delete G.pend; /* v2.46 */
   if(pd&&pd.k==='opp'&&gsNum(pd.x))oppPossession(pd.x);else if(pd&&pd.k==='me'&&gsNum(pd.x))startMyDrive(pd.x);else if(pd&&pd.k==='pat')showPatChoice();else if(pd&&pd.k==='ko')showKickoffChoice();else setPresnap() /* no banners, no coin toss */
  }catch(e){gsClear();try{renderHub()}catch(x){quiet('gs:gsResume',x)}}}
-/* "ABANDON THE SAVED GAME?" before anything that would start or replace a game */
+/* the question before anything that would start or replace a game */
 function gsAsk(next){
  let o=null;try{o=gsRead()}catch(e){quiet('gs:gsAsk',e)}
  if(!o)return next();
- const e=scrOvMake('gsq');   /* v4.89 (#205) */
- e.innerHTML=`<h1 class="mh">ABANDON THE SAVED GAME?</h1><div class="sm">${sc(`${hmEsc(gsLine(o))}`)}</div><div class="row"><button class="btn" data-gs="no">NO</button><button class="btn alt" data-gs="yes">YES</button></div>`;
- gsAsk.next=next;scrOvShow('gsq')}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-gs]');if(!b)return;const a=b.dataset.gs,q=$('gsq');
+ QBOX.ask({t:'You have a saved game',p:gsLine(o).replace(/^GAME IN PROGRESS: /,'').replace(/ · /g,', ')+'. A new game deletes it.',b:[['KEEP IT'],['DELETE IT, GO ON',()=>{gsClear();next()},'red']]})}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-gs]');if(!b)return;const a=b.dataset.gs;
  if(a==='resume')n3Resume();   /* v5.80 (#439): the pack first */
- else if(a==='no'){scrOvHide('gsq');gsAsk.next=null}
- else if(a==='yes'){scrOvHide('gsq');const f=gsAsk.next;gsAsk.next=null;gsClear();if(f)f()}
  }catch(x){quiet('gs:on click',x)}});
 /* v1.81: does this league have a usable saved game? Reads the slot without making it the current league and removes a stale snapshot, like gsRead does. */
 function gsHas(id){try{

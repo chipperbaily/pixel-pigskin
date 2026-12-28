@@ -17,6 +17,7 @@ const GSTART=partList(['hom',      /* hom.js   after, last of all: whose player 
  'season',   /* sea.js   the season a ranked game counts for */
  'rival',    /* rkc.js   the ranked rival's name and colours: before 'myteam', which checks the jerseys */
  'myteam',   /* rt.js    MY TEAM: RANKED, DAILY and SCRIMMAGE */
+ 'knockout', /* kop.js   KNOCKOUT's rival, level, length and coin toss; marks the game */
  'ranked',   /* rk.js    the ranked ratings, level and coin toss; marks the game */
  'tell',     /* n3.js    after: says once why a game is on PIXEL */
  'fresh',    /* penew.js nothing of the last STADIUM game is left */
@@ -173,7 +174,7 @@ function optStep(p,dt){const o=p.opt,e=o.end,rb=o.rb;
 /* the tap during the mesh: a run with p.opt that is not done; true when it took */
 function optTap(){const p=G&&G.play;if(!p||!p.opt||p.opt.done||G.dfo)return false;p.opt.tap=true;return true}
 /* v5.25 PASS POCKET CAP: above rating 1000 a ranked opponent's defense rating goes up .5 per 100 (rk.js rkBoost). It still makes the defenders faster, surer tacklers and better at picks, but in the pass rush (protection time and the line's hold) it counts only up to PROT_RK_CAP over 5 (rating 1100), so the pocket stays about as long as at rating 1100. Other games (league ratings) are unchanged. */
-const PROT_RK_CAP=.5;const protDef=o=>G&&G.rk?Math.min(o.def,5+PROT_RK_CAP):o.def;
+const PROT_RK_CAP=.5;const protDef=o=>rkOf()?Math.min(o.def,5+PROT_RK_CAP):o.def;
 function blockStep(p,dt){
  const R=RRT(),o=G.opp,hy=p.hy!=null?p.hy:20;
  for(const k of p.blk){if(k.st===-1){pwLead(p,k,dt);if(k.st===-1)continue}const{b,d}=k;

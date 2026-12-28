@@ -85,7 +85,7 @@ function rcpSeason(){try{
  const f=seasonFacts(x0);try{const pf=L&&typeof ssPoFinish==='function'?ssPoFinish(L):null;f.kind='a recap of the WHOLE season (regular season and playoffs), not of one game';if(pf)f.playoffs=pf.txt}catch(e){quiet('ai:rcpSeason',e)}   /* v4.73 (#155) */
  const sea=document.getElementById('season');if(!sea)return;
  const kept=S.rcs&&S.rcs.s===S.season&&S.rcs.x?S.rcs.x:null,x=kept||seasonRecap(f);   /* v4.73 (#155): written once per season and kept (S.rcs), not rewritten each time the screen opens */
- const d=document.createElement('div');d.innerHTML=rcpCard('rcps','SEASON RECAP',x);const p=sea.querySelector('p');if(p)p.after(d.firstChild);else sea.appendChild(d.firstChild);
+ const d=document.createElement('div');d.innerHTML=rcpCard('rcps','SEASON RECAP',x);const p=sea.querySelector('.sovn')||sea;p.appendChild(d.firstChild);{const m=document.createElement('button');m.type='button';m.className='sova';m.dataset.sov='more';m.textContent='MORE';m.setAttribute('aria-expanded','false');document.getElementById('rcps').appendChild(m)}   /* v6.07: one line on the page, MORE opens it (sov.js) */
  if(!kept){S.rcs={s:S.season,x:{head:x.head,body:x.body}};try{save()}catch(e){quiet('ai:rcpSeason',e)}}
  if(!kept||!kept.ai)aiAsk(f).then(a=>{if(!a)return;a.ai=1;rcpPaint('rcps',a);try{S.rcs={s:S.season,x:{head:a.head,body:a.body,ai:1}};save()}catch(e){quiet('ai:rcpSeason',e)}})}catch(e){quiet('ai:rcpSeason',e)}}
 /* the best win of this season, from the game log, when its records say so (a record that doesn't fit is skipped) */

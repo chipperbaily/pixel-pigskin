@@ -13,7 +13,7 @@ const IDX=process.env.PP_INDEX||'/home/claude/pp/index.html';
  const A=pp.S();ok(A&&A.std&&A.std.dp==='full'&&A.lg.me===3&&A.std.shape.n===16,'1: source: FULL custom 16, me 3 ('+(A&&A.std&&A.std.shape.po)+' playoff)');
  const names=A.lg.teams.map(t=>t.name),cols=A.lg.teams.map(t=>t.col.c);
  /* SETTINGS has the button */
- pp.openSet();pp.hsSetTab('lg');ok(!!q('#gset [data-hs="cpy"]'),'2: SETTINGS > LEAGUE has COPY LEAGUE');
+ pp.openSet();pp.hsSetTab('lg');q('#gset [data-stp="s:lg"]').click();await new Promise(r=>setTimeout(r,20));ok(!!q('#gset [data-hs="cpy"]'),'2: SETUP has COPY THIS LEAGUE');
  q('#gset [data-hs="cpy"]').click();
  ok(q('#menu').classList.contains('on')||doc.querySelector('#menu').offsetParent!==undefined,'2: the menu opens');
  ok(/COPY OF/i.test(q('#mbody').textContent),'2: NEW LEAGUE shows the COPY OF box');

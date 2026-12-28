@@ -86,7 +86,7 @@ onGameStart('myteam',{before(){try{if((RKD.arm||DL.arm||S&&S.mt)&&S&&S.sbx&&S.lg
  }});
 {const m0=flMidGet,z0=flEzGet,inRk=()=>{try{return!!(G&&G.rk&&rtOn()&&!flMine())}catch(e){return false}};
  flMidGet=function(){if(!inRk())return m0();const t=rtGet(),x=rtMidX(t);if(x&&rtOpen(x[1])&&rtMidPic(x,t.c,t.d))return'x'+x[2]+t.c+t.d;return rtOpen(RT_MID[t.mid][1])?t.mid:3};flEzGet=function(){if(!inRk())return z0();const t=rtGet();return rtOpen(RT_EZ[t.ez][1])?t.ez:0}}
-RTX={rtMidPic,rtKeyOf,rtLgIx,rtLogo,RT_XT,RT_LOGOS,RT_MID,rtMidX,RT_EZ,rtPick,RT_NOWN,rtTierName,RT_IDS,rtKey,rtNameFix,rtNameWhy,rtRandName};   /* for mte.js, MY TEAM's screen; cosUse puts a pack's `looks` here, mte.js reads them when it starts and puts its need() here */
+RTX={rtFix,rtMidPic,rtKeyOf,rtLgIx,rtLogo,RT_XT,RT_LOGOS,RT_MID,rtMidX,RT_EZ,rtPick,RT_NOWN,rtTierName,RT_IDS,rtKey,rtNameFix,rtNameWhy,rtRandName};   /* for mte.js, MY TEAM's screen; cosUse puts a pack's `looks` here, mte.js reads them when it starts and puts its need() here */
 pkReg('cosmetics',cosUse);
 /* ---- the cloud profile carries the team (tm) and the peak (pk), so it follows the account and friends can draw it ---- */
 const RTE={now:0};   /* the account doesn't take the newer fields yet */

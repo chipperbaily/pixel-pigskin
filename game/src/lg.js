@@ -13,7 +13,7 @@ const lgCfg=L=>L&&L.fmt==='STD'?(L.cfg||STD_CFG):LGE.cfg(L),LGC=()=>lgCfg(S.lg),
 const lgGrp=(L,t)=>lgCfg(L).dv>1?L.div[t.div]:L.conf[t.conf];     /* "division" name shown for a team */
 const LG=()=>S.lg;
 /* a team's uniform = the selected helmet, jersey, pants and socks from its wardrobe (t.wd), or an old single uniform */
-const lgUni=t=>{const w=t.wd;if(!w)return t.uni||null;const g=k=>w[k][Math.min(w.sel[k],w[k].length-1)];return{helmet:g('helmet'),jersey:g('jersey'),pants:g('pants'),socks:g('socks'),gloves:w.gloves,shoes:w.shoes,outline:'#0b0b12'}};
+const lgUni=t=>{const w=t.wd;if(!w)return t.uni||null;const at=k=>Math.min(w.sel[k],w[k].length-1),g=k=>w[k][at(k)];return MTE.deck(t,{helmet:g('helmet'),jersey:g('jersey'),pants:g('pants'),socks:g('socks'),gloves:w.gloves,shoes:w.shoes,outline:'#0b0b12'},at)};
 const lgGauss=()=>LGE.gauss(Math.random);     /* about N(0,1); v2.22: for league CREATION and the yearly rating drift (Math.random); the league SIM uses seeded streams from LGE */
 function lgHex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return'#'+[f(0),f(8),f(4)].map(v=>v.toString(16).padStart(2,'0')).join('')}
 /* v2.52: RANDOM team colors are far apart: PRIMARY and SECONDARY at least 3:1 (cRat) AND delta E 25 or more in normal, deuteranopia and protanopia vision (jClose, ps.js). The first try is the old pair (same hue, lightness 52 and 26), so a hue that already passes gives the same colors as before. When it fails, up to 60 more pairs are tried from a small generator seeded by a hash of the hue ALONE (never Math.random or a league stream, so a seeded league draws exactly the same numbers as before and the same hue always gives the same colors); if none passes the primary gets white or near-black. Colors a person types or picks never come here. */
@@ -92,7 +92,7 @@ const LG_REAL={
    'BOISE SPUDS','BOULDER PEAKS','CASPER WINDS','LARAMIE BISON','BOZEMAN ELK','PROVO SUMMITS','ASPEN GOATS','FT COLLINS FOX','MISSOULA GRIZZ','SANTA FE ADOBE',
    'PUGET ORCAS','TACOMA TIDES','SPOKANE FALLS','BEND CASCADES','MONTEREY OTTERS','FRESNO RAISINS','IRVINE ORANGES','MALIBU SURF','HILO VOLCANOS','EUREKA REDWOODS',
    'BAYOU BULLFROGS','MOBILE MARINERS','SAVANNAH MOSS','CHARLESTON RICE','MEMPHIS BLUES','TUPELO KINGS','BILOXI SHRIMP','MACON PEACHES','JACKSON JAYS','NAPLES HERONS',
-   'TULSA TWISTERS','WICHITA WHEAT','FARGO FROST','SIOUX FALLS FOX','TOPEKA TORNADOS','DODGE BULLS','AMARILLO WINDS','BISMARCK BISON','LINCOLN HUSKS','ENID ENERGY']}};
+   'TULSA TWISTERS','WICHITA WHEAT','FARGO FROST','SIOUX FALLS SUN','TOPEKA TORNADOS','DODGE BULLS','AMARILLO DUST','BISMARCK BUCKS','LINCOLN HUSKS','ENID ENERGY']}};
 /* v1.67: the user's own league, in the division order of their screenshot (EAST, WEST, NORTH, SOUTH); spellings kept as shown */
 LG_REAL.SIFA={fmt:'NFL',league:'SIFA',conf:['SIFA E','SIFA W'],div:['EAST','WEST','NORTH','SOUTH'],names:[
  'PAC PANTHERS','GREENVILLE','WILDCATS','JDA','GEORGIA FORCE','TRIBE','GSIC','AUGUSTA EAGLE','PARROT','CARY','ASHEVILLE','FATH','COSTAL','BAKER','BRANDENTON','REAL LIFE',
@@ -295,20 +295,8 @@ function lgNewSeason(){
  for(const t of L.teams){const m=3.7+.25*(S.season-1);t.off=clamp(Math.round((t.off*.8+m*.2+lgGauss()*.5)*10)/10,2,9.4);t.def=clamp(Math.round((t.def*.8+m*.2+lgGauss()*.5)*10)/10,2,9.4)}
  L.ho=1;L.res=[];L.rec=lgBlank(L);L.sched=lgSchedule(L);L.scores=null;L.po=null;L.seed={};L.champ=null;
  S.week=0;S.w=S.l=S.t=0;S.phase='reg';S.round=0;S.over=null;S.credits+=CR_EARN.season;S.last='';save();renderHub()}
-/* v3.37: the playoffs are not part of the season record; the last playoff game of mine is told on its own line ("Playoffs: lost wild card 9-14") */
-function lgPoLine(L,cf){try{const R=L.poRes;if(!R||!R.length)return'';let last=null;for(const q of R)for(const g of q.games)if(g[0]===L.me||g[1]===L.me)last={r:q.r,g};if(!last)return'';
- const g=last.g,mine=g[0]===L.me?g[2]:g[3],th=g[0]===L.me?g[3]:g[2],lbl=String((cf.rnd&&cf.rnd[last.r])||'').toLowerCase();
- return`<p class="sm">Playoffs: ${mine>th&&L.champ===L.me?'won the title':(mine>th?'won':mine<th?'lost':'tied')+(lbl?' '+hmEsc(lbl):'')} ${mine}-${th}</p>`}catch(e){return''}}
-function lgSeasonEnd(){
- try{if(S.usgSe!==S.season){S.usgSe=S.season;usgEdit(o=>usgInc(o.lg,'se'))}}catch(e){quiet('lg:lgSeasonEnd',e)}   /* v3.50 usage: seasons finished, once each */
- const L=LG(),cf=lgCfg(L),ch=L.teams[L.champ],r=L.rec[L.me];
- const m={champ:[cf.champ,'You won the title! Season '+S.season+' goes in the books.'],
-  elim:['ELIMINATED','Your playoff run ends here. The champion: '+ch.name+'.'],
-  missed:['MISSED THE PLAYOFFS',cf.miss+' THE CHAMPION: '+ch.name+'.']}[S.over];
- $('season').innerHTML=`<h1 style="font-size:1.8em">${m[0]}</h1><p>${sc(`${m[1]}`)}</p><p>${sc(`${S.name} ${poRecOn()?hbRecP(L,L.me,r):r.w+'-'+r.l+(r.t?'-'+r.t:'')} · TITLES ${S.champs} · CREDITS ${S.credits}`)}</p>
-${lgPoLine(L,cf)}${awSeasonHtml()}
- <div class="row">${awOn()?'<button class="btn alt" data-aws="season">SHARE</button>':''}<button class="btn alt" id="bSeaSt">STANDINGS</button>${S.std&&L.poRes&&L.poRes.length?'<button class="btn alt" id="bSeaPo">PLAYOFFS</button>':''}<button class="btn" id="bNext">NEXT SEASON</button></div>`;   /* v3.00: PLAYOFFS opens the standings screen on the playoffs, every result and the champion */
- $('bNext').onclick=newSeason;$('bSeaSt').onclick=()=>lgOpenStand(true);{const h=document.createElement('button');h.className='btn xs alt seh';h.id='bSeaHome';h.textContent='HOME';h.onclick=()=>{try{save()}catch(e){quiet('lg:onclick',e)}openHome()};$('season').appendChild(h)}   /* v3.56: a way out without starting the next season */const bp=$('bSeaPo');if(bp)bp.onclick=()=>{lgOpenStand(true);ST.tab='po';lgStand()};rcpSeason();show('season')}   /* v3.89: SEASON RECAP (ai.js) */
+function lgSeasonEnd(){try{if(S.usgSe!==S.season){S.usgSe=S.season;usgEdit(o=>usgInc(o.lg,'se'))}}catch(e){quiet('lg:lgSeasonEnd',e)}   /* v3.50 usage: seasons finished, once each */
+ SOV.show()}   /* v6.07: the page is sov.js */
 
 /* ----- the league hub ----- */
 function lgHub(){$('hub').innerHTML=hbHub();show('hub');bkNag()} /* v1.91: the layout lives in hb.js */

@@ -20,7 +20,7 @@ const ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; /* the 31-character alphabet from
 const CODE_RE=/(?:[A-HJKMNP-Z2-9]{4}-){3}[A-HJKMNP-Z2-9]{4}/i;
 const OWN_RE=/^[A-HJKMNP-Z2-9]{4}(?:-[A-HJKMNP-Z2-9]{4}){3}$/;
 const CLOUDKEY=/"(cloud|cg|recovery|code|owner|uid)[A-Za-z]*"\s*:|pixelPigskin\.cloud/i; /* a cloud FIELD (league names such as CLOUDY are fine) */
-const WARN='WRITE THIS CODE DOWN. IT OPENS THIS LEAGUE ON ANY PHONE. ANYONE WITH IT CAN OPEN IT.';   /* v4.74 (#156): plain words */
+const WARN='THIS CODE OPENS THE LEAGUE ON ANY PHONE. KEEP IT FOR YOURSELF.';   /* v4.74 (#156): plain words */
 const GATE='LEAGUE CODES WORK ON THE INSTALLED OR GITHUB VERSION';   /* v3.61: SAVES AND CODES still shows file backups off the game's address */
 const NONET='THE CLOUD DID NOT ANSWER. TRY AGAIN IN A MINUTE';
 const T0=1900000000000; /* fixed fake clock (ms) */
@@ -144,7 +144,7 @@ const idB=A.league('OTHER LEAGUE');
 const idA=A.league('CLOUDY LEAGUE',S=>{S.season=2;S.w=3;S.l=1;S.week=4});
 A.open();
 await until(()=>A.$('#cg.on'),'cloud panel opens');
-ok(/CLOUDY LEAGUE/.test(A.txt('#cg'))&&/OTHER LEAGUE/.test(A.txt('#cg')),'1 panel lists both leagues');
+ok(A.w.document.querySelectorAll('#cg .svl .svr').length===2,'1 panel lists both leagues');
 ok(A.w.document.querySelectorAll('#cg [data-cg=create]').length===2&&!A.$('#cg [data-cg=up]')&&!A.$('#cg [data-cg=show]'),'1 no copy yet: two CREATE CLOUD COPY buttons, no UPLOAD / SHOW');
 ok(A.log.imp.length===0&&A.log.fetch.filter(f=>/gstatic/.test(f.u)).length===0,'1 opening the panel loads nothing');
 A.tap('#cg [data-cg=create][data-id="'+idA+'"]');
@@ -164,7 +164,7 @@ ok(A.log.logLevel==='silent'&&A.log.cfg&&A.log.cfg.projectId==='pixel-pigskin','
 A.tap('#cg [data-cg=list]');
 await until(()=>/SHOW CODE/.test(A.txt('#cg')),'back to the list');
 ok(!A.w.document.body.textContent.includes(code),'1 the code is not left anywhere on the page once the code screen is left (shown once)');
-ok(/UP TO DATE ONLINE/.test(A.txt('#cg'))&&!A.$('#cg [data-cg=up]')&&!/UPLOAD NOW/.test(A.txt('#cg'))&&A.$('#cg [data-cg=show][data-id="'+idA+'"]')&&A.$('#cg [data-cg=create][data-id="'+idB+'"]')&&!A.$('#cg [data-cg=create][data-id="'+idA+'"]'),'1 list now (v3.60): "Cloud copy up to date" and SHOW MY CODE for the copied league, no UPLOAD NOW; the other still CREATE');
+ok(/ONLINE, SAVED/i.test(A.txt('#cg'))&&!A.$('#cg [data-cg=up]')&&!/UPLOAD NOW/.test(A.txt('#cg'))&&A.$('#cg [data-cg=show][data-id="'+idA+'"]')&&A.$('#cg [data-cg=create][data-id="'+idB+'"]')&&!A.$('#cg [data-cg=create][data-id="'+idA+'"]'),'1 list now (v3.60): "Cloud copy up to date" and SHOW MY CODE for the copied league, no UPLOAD NOW; the other still CREATE');
 A.tap('#cg [data-cg=show][data-id="'+idA+'"]');
 await until(()=>A.txt('#cgcode'),'show my code');
 ok(A.txt('#cgcode')===code&&A.txt('#cg').includes(WARN),'1 SHOW MY CODE shows the same code (and the warning) again');
@@ -204,10 +204,10 @@ A.tap('#cg [data-cg=close]');
 /* ================= 3. RESTORE FROM CODE ================= */
 const restoreOnce=async(val,{cancel}={})=>{
  A.home('lg');A.tap('#mbody [data-hm=bks]');   /* v3.61: SAVES AND CODES has the code box itself */
- await until(()=>A.$('#cgin'),'restore screen');
+ if(!A.$('#cgin'))await until(()=>A.$('#cg [data-cg=restore]'),'SAVES')&&A.tap('#cg [data-cg=restore]');await until(()=>A.$('#cgin'),'restore screen');
  A.$('#cgin').value=val;A.tap('#cg [data-cg=find]');
  await until(()=>A.$('#cg [data-cg=doit]')||/NO LEAGUE|LOOK LIKE|DAMAGED|NEWER|NO CONNECTION|REFUSED/.test(A.msg()),'find result');
- if(cancel&&A.$('#cg [data-cg=doit]')){const c=A.txt('#cg');A.tap('#cg .row [data-cg=close],#cg .row [data-cg=restore],#cg .row [data-cg=list]');await sleep(2);A.$('#cg.on')&&A.tap('#cg [data-cg=close]');return c}
+ if(cancel&&A.$('#cg [data-cg=doit]')){const c=A.txt('#cg');A.tap('#cg .tmx');await sleep(2);A.$('#cg.on')&&A.tap('#cg [data-cg=close]');return c}
  return A.txt('#cg')};
 let conf;
 {const before0=A.ls();
@@ -218,7 +218,7 @@ let conf;
 {const S=x=>A.pp.sc(x);ok(S('LAST UPLOADED MAR 17, 2030, 3:46 PM')==='Last uploaded Mar 17, 2030, 3:46 pm'&&S('MAY 5, 2030')==='May 5, 2030'&&S('THE CODE MAY EXPIRE.')==='The code may expire.'&&S('SAT, NOV 21 - SUN, NOV 22')==='Sat, Nov 21 - Sun, Nov 22'&&S('MONDAY, DECEMBER 1')==='Monday, December 1'&&S('17 SEPT 2030')==='17 Sept 2030','3 sc(): month and day names keep their capitals: '+[S('LAST UPLOADED MAR 17, 2030, 3:46 PM'),S('THE CODE MAY EXPIRE.')].join(' | '))}
 {const keysBefore=A.idx().length,origA=A.slot(idA),origB=A.slot(idB),mapBefore=A.ls().includes('pixelPigskin.cloud')&&JSON.stringify(A.map());
  conf=await restoreOnce(code);
- ok(/CLOUDY LEAGUE/.test(conf)&&/SEASON 2/.test(conf)&&/WEEK 5/.test(conf)&&/5-2/.test(conf)&&/LAST UPLOADED/.test(conf),'3 confirm screen shows name, season, week, record and last upload: '+conf.replace(/\s+/g,' ').slice(0,120));
+ ok(/CLOUDY LEAGUE/.test(conf)&&/SEASON 2/.test(conf)&&/WEEK 5/.test(conf)&&/5-2/.test(conf)&&/SAVED/.test(conf),'3 confirm screen shows name, season, week, record and last upload: '+conf.replace(/\s+/g,' ').slice(0,120));
  A.tap('#cg [data-cg=doit]');
  await until(()=>A.idx().length===keysBefore+1,'new slot saved');
  const ix=A.idx(),nw=ix.find(e=>e.name==='CLOUDY LEAGUE (2)');
@@ -315,7 +315,7 @@ A.tap('#cg [data-cg=close]');
 
 /* restore failures */
 const mkRestore=()=>{openRestore();};
-mkRestore();await until(()=>A.$('#cgin'),'restore screen');
+mkRestore();if(!A.$('#cgin'))await until(()=>A.$('#cg [data-cg=restore]'),'SAVES')&&A.tap('#cg [data-cg=restore]');await until(()=>A.$('#cgin'),'restore screen');
 const find=()=>A.tap('#cg [data-cg=find]');
 const R=(name,o)=>failCase(name,Object.assign({tap:find,restoreVal:code},o));
 const b64=s=>Buffer.from(s).toString('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -345,7 +345,7 @@ await R('restore, 10 s timeout (sign-in hangs)',{prep:()=>{A.auth.currentUser=nu
  A.db.set('EEEE-FFFF-GGGG-HHHJ',{data:newer,flag:'active',updatedAt:1,owner:'x',schema:1});
  await R('restore, copy from a newer game version',{restoreVal:'EEEE-FFFF-GGGG-HHHJ',expect:/SAVED BY A NEWER VERSION \(BETA\)\. OPEN IT IN BETA/})}
 {const n0=A.idx().length;A.ctl.mode='ok';A.$('#cgin').value=code;A.tap('#cg [data-cg=find]');await until(()=>A.$('#cg [data-cg=doit]'),'a good code still works after all the failures');
- ok(A.idx().length===n0,'4 ... and nothing was imported until RESTORE AS NEW LEAGUE is tapped');A.tap('#cg .row [data-cg=close],#cg .row [data-cg=restore],#cg .row [data-cg=list]');await sleep(2);A.$('#cg.on')&&A.tap('#cg [data-cg=close]')}
+ ok(A.idx().length===n0,'4 ... and nothing was imported until RESTORE AS NEW LEAGUE is tapped');A.tap('#cg .tmx');await sleep(2);A.$('#cg.on')&&A.tap('#cg [data-cg=close]')}
 
 /* ================= 7a. side effects (before the privacy sweep, which needs a few more flows) ================= */
 {A.home('lg');
@@ -435,7 +435,7 @@ await R('restore, 10 s timeout (sign-in hangs)',{prep:()=>{A.auth.currentUser=nu
   const p=G.txt('#cg');
   const panelHadCreate=G.$('#cg [data-cg=create]');
   const gated=p.includes(GATE)&&!G.$('#cg [data-cg=create]')&&!G.$('#cg [data-cg=restore]')&&!G.$('#cg [data-cg=up]')&&!G.$('#cg [data-cg=find]');
-  const lgRestore=(()=>{G.tap('#cg [data-cg=close]');G.home('lg');G.tap('#mbody [data-hm=bks]');return !!G.$('#cg #cgin')})();
+  const lgRestore=(()=>{G.tap('#cg [data-cg=close]');G.home('lg');G.tap('#mbody [data-hm=bks]');return !!G.$('#cg [data-cg=restore]')})();
   const repLine=(G.pp.buildReport('x').match(/CLOUD COPY: .*/)||[''])[0];
   if(allowed){const c=[!p.includes(GATE),!!panelHadCreate,lgRestore,!/NOT AVAILABLE/.test(repLine)];ok(c.every(Boolean),'6 '+new URL(u).hostname+' (allowed): the cloud panel works, RESTORE FROM CODE is shown'+(c.every(Boolean)?'':' '+JSON.stringify(c)+' '+norm(p).slice(0,80)))}
   else ok(gated&&!lgRestore&&/NOT AVAILABLE ON THIS ADDRESS/.test(repLine)&&G.log.fetch.length===f0&&G.log.imp.length===i0,'6 '+(new URL(u).hostname||u)+' (not allowed): panel says "'+GATE+'"; no buttons, no RESTORE FROM CODE, no request');
@@ -452,8 +452,8 @@ await R('restore, 10 s timeout (sign-in hangs)',{prep:()=>{A.auth.currentUser=nu
  const id=L.league('LAZY LEAGUE');await L.pp.updateCheck();
  L.home('lg');L.home('help');L.open();
  ok(cloudish()===0,'6 league created, update check run, menu tabs and the CLOUD SAVE panel opened: still no cloud request');
- await until(()=>L.$('#cgin'),'restore view');L.$('#cgin').value='K0QM-4TXP';L.tap('#cg [data-cg=find]');
- ok(cloudish()===0,'6 the restore screen and a malformed code: still nothing loaded');
+ if(!L.$('#cgin'))await until(()=>L.$('#cg [data-cg=restore]'),'SAVES')&&L.tap('#cg [data-cg=restore]');await until(()=>L.$('#cgin'),'restore view');L.$('#cgin').value='K0QM-4TXP';L.tap('#cg [data-cg=find]');
+ ok(cloudish()===0,'6 the restore screen and a malformed code: still nothing loaded');L.tap('#cg .tmx');
  L.tap('#cg [data-cg=create][data-id="'+id+'"]');
  await until(()=>L.txt('#cgcode'),'first cloud tap');
  const fi=L.log.fetch.findIndex(f=>/gstatic/.test(f.u));
@@ -494,7 +494,7 @@ await R('restore, 10 s timeout (sign-in hangs)',{prep:()=>{A.auth.currentUser=nu
 /* ================= 8. v4.74 (#156): YOUR OWN CODE ON THE SAME PHONE ================= */
 {A.w.__CGDUPOK=false;A.ctl.mode='ok';A.home('lg');const idM=A.league('MINE LEAGUE');A.ctl.now=T0+40000000;A.open();
  A.tap('#cg [data-cg=create][data-id="'+idM+'"]');await until(()=>A.txt('#cgcode'),'create (8)');const codeM=A.txt('#cgcode');A.tap('#cg [data-cg=list]');await sleep(2);A.tap('#cg [data-cg=close]');
- const n0=A.idx().length;A.home('lg');A.tap('#mbody [data-hm=bks]');await until(()=>A.$('#cgin'),'restore screen (8)');
+ const n0=A.idx().length;A.home('lg');A.tap('#mbody [data-hm=bks]');if(!A.$('#cgin'))await until(()=>A.$('#cg [data-cg=restore]'),'SAVES')&&A.tap('#cg [data-cg=restore]');await until(()=>A.$('#cgin'),'restore screen (8)');
  A.$('#cgin').value=codeM;A.tap('#cg [data-cg=find]');await until(()=>A.$('#cg [data-cg=openmine]')||A.$('#cg [data-cg=doit]'),'same-phone answer');
  const t=A.txt('#cg');ok(/ALREADY ON THIS PHONE/.test(t)&&/YOU ALREADY HAVE THIS LEAGUE ON THIS PHONE/.test(t)&&!!A.$('#cg [data-cg=openmine]')&&!A.$('#cg [data-cg=doit]'),'8 your own code on the same phone: ALREADY ON THIS PHONE with OPEN, no RESTORE AS NEW LEAGUE');
  ok(A.idx().length===n0,'8 ... and no second copy was made');

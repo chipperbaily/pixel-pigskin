@@ -77,7 +77,7 @@ function pt(e){const r=cv.getBoundingClientRect(),CW=cv.width,CH=cv.height;
  if(ROT===-1)return ptc((r.top+r.height-e.clientY)/r.height*CW,(e.clientX-r.left)/r.width*CH);
  return ptc((e.clientX-r.left)*CW/r.width,(e.clientY-r.top)*CH/r.height)}
 cv.addEventListener('pointerdown',e=>{
- if(DS.on){dsDown(e);return}
+ if(DS.on)return;
  if(G&&G.dfo&&(G.mode==='presnap'||G.mode==='live')){dfoPtr(e,0);return} /* v2.58: DEFENSE ONLY (TEST): a tap picks the defender, a finger steers him */
  if(G&&G.tdP&&G.mode==='banner'&&G.bn&&G.bn.pre>0){INP.skipPush();return}   /* v4.16: a tap skips the touchdown push-in (cm.js) */
  if(G&&G.mode==='banner'&&G.bn&&G.bn.dl&&!(G.bn.pre>0)){INP.skip();return}
@@ -94,7 +94,7 @@ cv.addEventListener('pointerdown',e=>{
  if(p.phase==='back'){
   if(Math.hypot(q.x-sx(G.qb.x),q.y-(sy(G.qb.y)-6))<70){ctrl.aim={id:e.pointerId,px:q.x,py:q.y,cx:q.x,cy:q.y};try{cv.setPointerCapture(e.pointerId)}catch(_){/*fine: pointer gone*/}}}   /* v4.95 (#212): every other finger during a pass drop-back is qsui.js's move finger (its short tap keeps the old BULLET / throw-to-him meaning) */
  else if(p.phase==='run'){ctrl.ptr=true;ctrl.swp=1;ctrl.anchor=q.y;ctrl.sv=0;try{cv.setPointerCapture(e.pointerId)}catch(_){/*fine: pointer gone*/}}});
-cv.addEventListener('pointermove',e=>{if(DS.on){dsMove(e);return}if(G&&G.dfo){dfoPtr(e,1);return}if(ctrl.aim&&ctrl.aim.id!=null&&e.pointerId!==ctrl.aim.id)return;const q=pt(e);
+cv.addEventListener('pointermove',e=>{if(DS.on)return;if(G&&G.dfo){dfoPtr(e,1);return}if(ctrl.aim&&ctrl.aim.id!=null&&e.pointerId!==ctrl.aim.id)return;const q=pt(e);
  if(ctrl.kaim){let dx=q.x-ctrl.kaim.px,dy=q.y-ctrl.kaim.py;const F=kickFull();dx=clamp(dx,-F*100/140,F*100/140);dy=clamp(dy,0,F);ctrl.kaim.cx=ctrl.kaim.px+dx;ctrl.kaim.cy=ctrl.kaim.py+dy}
  else if(ctrl.aim){let dx=q.x-ctrl.aim.px,dy=q.y-ctrl.aim.py;const L=Math.hypot(dx,dy),M=pullMax();if(L>M){dx*=M/L;dy*=M/L}ctrl.aim.cx=ctrl.aim.px+dx;ctrl.aim.cy=ctrl.aim.py+dy}
  else if(ctrl.down&&G&&G.mode==='live'&&G.play&&G.play.phase==='run'){
@@ -103,7 +103,7 @@ cv.addEventListener('pointermove',e=>{if(DS.on){dsMove(e);return}if(G&&G.dfo){df
   const off=q.y-ctrl.anchor,M=8;
   if(off>M)ctrl.anchor=q.y-M;else if(off<-M)ctrl.anchor=q.y+M;
   const o2=q.y-ctrl.anchor;ctrl.sv=Math.abs(o2)<1?0:clamp(o2/3,-1,1)}});
-const rel=e=>{if(DS.on){dsUp();return}if(G&&G.dfo){dfoPtr(e,2);return}if(e&&ctrl.aim&&ctrl.aim.id!=null&&e.pointerId!==ctrl.aim.id)return;ctrl.ptr=false;ctrl.swp=0;ctrl.down=false;ctrl.sv=0;
+const rel=e=>{if(DS.on)return;if(G&&G.dfo){dfoPtr(e,2);return}if(e&&ctrl.aim&&ctrl.aim.id!=null&&e.pointerId!==ctrl.aim.id)return;ctrl.ptr=false;ctrl.swp=0;ctrl.down=false;ctrl.sv=0;
  if(ctrl.kaim&&G&&G.mode==='kickaim'){const k=ctrl.kaim,n=KN(),dx=(k.cx-k.px)*n,dy=(k.cy-k.py)*n;if(dy>=12)INP.kick(dx,dy);else ctrl.kaim=null}
 const a=ctrl.aim;ctrl.aim=null;
  if(a&&G&&G.mode==='live'){const dx=a.cx-a.px,dy=a.cy-a.py;if(Math.hypot(dx,dy)>=cancelR()){const l=aimLanding(dx,dy);INP.throw(l.x,l.y)}else if(G.fake)INP.fake()}}; /* v3.28: a tap on the holder in a fake field goal runs with him */
@@ -112,7 +112,6 @@ addEventListener('keydown',e=>{
  KEYUSED=true; /* v2.46 */
  if(DS.on){dsKey(e);return}
  if(DC.on&&UI.scr==='dcs'){if(e.key==='Escape'){e.preventDefault();if(!DCN.esc())pzOpen()}return}   /* v5.92 (#575): Escape opens MENU here too (it used to call AUTO) */
- if(GL.on){if(e.key==='Escape'){e.preventDefault();glEsc()}return}
  if(HP.on){if(e.key==='Escape'){e.preventDefault();hpClose()}return}
  if(XP.on){if(e.key==='Escape'){e.preventDefault();xpEsc()}return}
  if(PC.on){if(e.key==='Escape'&&!PLC.esc())closeCalls();return}

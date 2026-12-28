@@ -26,24 +26,18 @@ const DA={st:0,clr:false,busy:false,msg:'',res:null};
 /* the phone side, one object so the tests can stand in for it */
 const DA_IO={vis:()=>rdVis(),load:id=>loadSlot(id),local:s=>lnLocalize(s),write:s=>writeSlot(s),cg:()=>cgRead().m,drop:id=>cgDrop(id)};
 const DA_CONTACT='treavormorton@gmail.com';
+/* v6.15 (#627, 99): what goes and what stays, in one box; the phone too when the switch is on */
+function daAsk(){const c=DA.clr,li=a=>a.map(t=>`<li>${t}</li>`).join('');
+ QBOX.ask({cls:'qbd',t:'Delete your account?',p:"This can't be undone. You'll be signed out.",x:`<section><div><b class="bad">Gone for good</b><ul>${li(['Your online playbook, friends and ranked rating','Leagues you run alone, and copies with a code','Reports and play data you sent','Your team in leagues with friends'].concat(c?['Every league, setting and playbook on this phone']:[]))}</ul></div><div><b class="ok">Stays</b><ul>${li(["Your friends' leagues, for them",c?'Nothing on this phone':'Everything on this phone'])}</ul></div></section><button type="button" class="qbs" role="switch" aria-checked="${c}" data-da="clr"><span>Clear this phone too: leagues, settings, playbook</span><em>${c?'ON':'OFF'}</em></button>`,b:[['NO, KEEP IT',()=>{DA.clr=false}],['YES, DELETE',()=>daDelete({clear:DA.clr}),'red']]})}
 function daRow(){
  if(!acEmail()||!acOk())return'';
  if(DA.busy)return`<div class="daw"><p class="sm" role="status">${sc(DA.msg||'DELETING...')}</p></div>`;
- if(DA.st===1){
-  const clr=DA.clr;
-  return`<div class="daw dask" role="group" aria-label="Delete my account">
-<p class="sm"><b>${sc('DELETE MY ACCOUNT?')}</b> ${sc('This deletes what your account keeps online: your account playbook, your friends list and ranked rating online, the leagues you run on your own, the league copies with codes made here, and the reports and play data you sent. In a league with friends only your team is removed; the league stays for them. Then you are signed out. This cannot be undone.')}</p>
-<div class="row"><button class="btn xs ${clr?'on':'alt'}" data-da="clr" aria-pressed="${clr}">${sc('ALSO CLEAR THIS PHONE')}: ${clr?'ON':'OFF'}</button></div>
-<p class="sm">${sc(clr?'Every league, setting and playbook on this phone is erased too.':'The leagues on this phone stay on this phone.')}</p>
-<div class="row"><button class="btn xs dax" data-da="go">${sc('YES, DELETE MY ACCOUNT')}</button><button class="btn xs alt" data-da="no">NO</button></div></div>`}
  return`<div class="daw"><div class="row"><button class="btn xs alt" data-da="ask">${sc('DELETE MY ACCOUNT')}</button></div>${DA.msg?`<p class="sm" role="status">${sc(hmEsc(DA.msg))}</p>`:''}</div>`}
 function daRefresh(){try{document.querySelectorAll('.daw').forEach(e=>{const t=document.createElement('div');t.innerHTML=daRow()||'<div class="daw"></div>';e.replaceWith(t.firstChild)})}catch(e){quiet('da:daRefresh',e)}}
 function daClick(a){
  if(DA.busy)return;
- if(a==='ask'){try{if(cgLiveGame()){DA.msg='Finish or leave the game first.';daRefresh();return}}catch(e){quiet('da:daClick',e)}DA.st=1;DA.clr=false;DA.msg='';daRefresh()}
- else if(a==='no'){DA.st=0;DA.clr=false;daRefresh()}
- else if(a==='clr'){DA.clr=!DA.clr;daRefresh()}
- else if(a==='go'){DA.st=0;daDelete({clear:DA.clr})}}
+ if(a==='ask'){try{if(cgLiveGame()){DA.msg='Finish or leave the game first.';daRefresh();return}}catch(e){quiet('da:daClick',e)}DA.clr=false;DA.msg='';daRefresh();daAsk()}
+ else if(a==='clr'){DA.clr=!DA.clr;daAsk();const b=document.querySelector('#qbox [data-da=clr]');if(b)b.focus()}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-da]');if(b)daClick(b.dataset.da)}catch(x){quiet('da:on click',x)}});
 
 /* one step: never throws; counts what went and what was refused */

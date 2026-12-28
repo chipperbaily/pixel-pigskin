@@ -16,7 +16,6 @@ const kpBtns=(attr,all)=>[['key','KEY PLAYERS'],['all','EVERYONE']].map(([v,t])=
 const hmKp=()=>crow('MANAGE',kpBtns('data-act2="kp" data-iv',HOME.kp==='all'))+`<div class="sm nlh">${kpNoteT(HOME.kp==='all')}</div>`;
 const kpRow=s=>!s||!s.std?'':`<div class="stw kpw"><div class="row"><span class="sm">${sc('MANAGE')}</span>${kpBtns('data-kp',s.kp==='all')}</div><div class="sm spdn">${kpNoteT(s.kp==='all')}</div></div>`;
 /* ----- the roster screen: key players first, the rest folded (the same rows as before, inside <details>) ----- */
-function kpFold(label,n,inner){return`<details class="card hbw rrlist kpf"><summary class="rrw kps"><span class="rrp">${label}</span><span class="rrm"><b class="rrn">${n}</b></span><span class="kpg" aria-hidden="true">&#9656;</span></summary>${inner}</details>`}
 const kpAvg=a=>a.length?(a.reduce((s,p)=>s+stdOv(p),0)/a.length):0;
 /* ----- the offseason recap (YOUR PLAYERS on the hub): key changes, depth news, then "+ N other changes" ----- */
 function kpRecap(y,row,nm){

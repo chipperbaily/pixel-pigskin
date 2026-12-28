@@ -3,11 +3,12 @@
 const fs=require('fs'),vm=require('vm');
 const src=fs.readFileSync(process.env.PD||'/home/claude/pp/pd.js','utf8');
 const ctx={Math,console,JSON,Array,Object,Number,String};vm.createContext(ctx);
-vm.runInContext('const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));var S={plays:[]};'+src.split('/* ----- panel (DOM)')[0].replace(/function openDesigner[\s\S]*?function closeDesigner[^\n]*\n/,'')+'\nthis.__x={NFLC,RTD,routePath,legal,DS,S:()=>S,MAXP:()=>MAXP,mkSpec,BASE,seedPlays};',ctx);
+vm.runInContext('const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));var S={plays:[]};'+src.split('/* ----- the page is dsg.js')[0].replace(/function openDesigner[\s\S]*?function closeDesigner[^\n]*\n/,'')+'\nthis.__x={NFLC,RTD,routePath,legal,DS,S:()=>S,MAXP:()=>MAXP,mkSpec,BASE,seedPlays};',ctx);
 const X=ctx.__x;
 /* rules read from the designer text */
-const drag=src.match(/clamp\(Math\.round\(\(\(q\.x-d\.ox\)\/DSC-10\)\*2\)\/2,(-?\d+),(-?\d+)\),ny=clamp\(Math\.round\(\(\(q\.y-d\.oy-FT\)\/UNIT\)\*2\)\/2,(-?\d+),(-?\d+)\)/);
-const nameRe=src.match(/replace\(\/(\[\^A-Z0-9 \\-\])\/g/),maxl=src.match(/id="pdName" maxlength="(\d+)"/);
+const dsg=fs.readFileSync((process.env.PD||'/home/claude/pp/pd.js').replace(/pd\.js$/,'dsg.js'),'utf8');
+const drag=dsg.match(/\*2\)\/2,(-?\d+),(-?\d+)\),ny=clamp\([\s\S]*?\*2\)\/2,(-?\d+),(-?\d+)\)/);
+const nameRe=(src+dsg).match(/replace\(\/(\[\^A-Z0-9 \\-\])\/g/),maxl=dsg.match(/id="pdName" maxlength="(\d+)"/);
 const XMIN=+drag[1],XMAX=+drag[2],YMIN=+drag[3],YMAX=+drag[4],NMAX=+maxl[1];
 let bad=[],names=new Set();
 if(!(XMIN===-9&&XMAX===-1&&YMIN===2&&YMAX===38&&NMAX===14&&nameRe))bad.push('designer rules differ from the brief: '+[XMIN,XMAX,YMIN,YMAX,NMAX]);

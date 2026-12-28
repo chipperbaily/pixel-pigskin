@@ -68,7 +68,7 @@ function wlYou(){const s=wlSub(),n=wlGames()[s],D=WL.d[s],me=FD.me;if(!me)return
  const i=D?D.rows.findIndex(x=>x.uid===me.uid):-1,T=D?D.rows.length:0;return i>=0?`YOU: ${fdOrd(i+1)} of ${T>=WL_TOP?'the top '+WL_TOP:T}`:T>=WL_TOP?`YOU: below the top ${WL_TOP}`:'You show after your next ranked game.'}
 function wlHtml$(){const s=wlSub(),D=WL.d[s],me=FD.me&&FD.me.uid,rep=new Set(fdCache().wr||[]),on=wlOn(),T=(v,t)=>`<button type="button" class="frt${s===v?' on':''}" data-wl="sub" data-v="${v}" aria-pressed="${s===v}">${t}</button>`;
  const row=(x,i)=>{const mine=x.uid===me,n=!mine&&fdBad(x.n)?'PLAYER':x.n,u=hmEsc(x.uid);
-  return FRP.row({i:i+1,k:rkKey(x.r),n,r:FRP.rank(1,x.r),me:mine,x:mine?'<em>YOU</em>':rep.has(x.uid)?'<small class="wlrp">Reported</small>':WL.sure===x.uid?`<button type="button" class="frb red" data-wl="rep2" data-u="${u}">REPORT NAME?</button>`:`<button type="button" class="frlk" data-wl="rep" data-u="${u}" aria-label="Report the name ${hmEsc(n)}">Report</button>`})};
+  return FRP.row({i:i+1,k:rkKey(x.r),n,r:FRP.rank(1,x.r),me:mine,u:(FD.list||[]).some(f=>f.uid===x.uid)?x.uid:'',x:mine?'<em>YOU</em>':rep.has(x.uid)?'<small class="wlrp">Reported</small>':WL.sure===x.uid?`<button type="button" class="frb red" data-wl="rep2" data-u="${u}">REPORT NAME?</button>`:`<button type="button" class="frlk" data-wl="rep" data-u="${u}" aria-label="Report the name ${hmEsc(n)}">Report</button>`})};
  const ready=D&&D.k===wlKey(),i=ready?D.rows.findIndex(x=>x.uid===me):-1;
  const body=WL.err==='soon'?'<p class="frh">The world board is coming soon.</p>':WL.err?`<p class="frh">${CQ.shut('r')?CQ.TXT:'Needs internet.'} <button type="button" class="frb" data-wl="again">TRY AGAIN</button></p>`:!ready?'<p class="frh">Loading...</p>'
   :D.rows.length?`<ul class="frg">${D.rows.map(row).join('')}</ul>`:`<p class="frh">Nobody is on it yet. Players show after ${WL_MIN} ranked games${s==='s'?' this season':''}.</p>`;
@@ -79,7 +79,7 @@ function wlRow$(){try{if(!fdMyNick())return'';const on=wlOn(),b=(v,t,x)=>`<butto
  return stRow('wlw','ON THE WORLD BOARD',b(1,'ON',on)+b(0,'OFF',!on),WL.msg?hmEsc(WL.msg):'Everyone who is signed in sees your nickname, rank, rating and games. Never your email.')}catch(e){return''}}
 function wlPaint(){try{if(fdOvOn('fd')&&!FD.nick&&WL.tab==='w'){const q=()=>document.querySelector('#fd .frs'),e=q(),y=e?e.scrollTop:0;fdDraw();const f=q();if(f)f.scrollTop=y}}catch(e){quiet('wl:wlPaint',e)}try{acPaint()}catch(e){quiet('wl:wlPaint',e)}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-wl]');if(!b)return;const a=b.dataset.wl,v=b.dataset.v;
- if(a==='tab'){if(v===WL.tab)return;WL.tab=v;WL.msg='';WL.sure='';FD.msg='';FD.edit=false;OL.msg=null;fdDraw();if(v==='w')wlLoad();const f=document.querySelector('#fd [data-wl="tab"].on');if(f)f.focus({preventScroll:true})}
+ if(a==='tab'){if(v===WL.tab)return;WL.tab=v;WL.msg='';WL.sure='';FD.msg='';OL.msg=null;fdDraw();if(v==='w')wlLoad();const f=document.querySelector('#fd [data-wl="tab"].on');if(f)f.focus({preventScroll:true})}
  else if(a==='sub'){WL.sub=v;WL.msg='';WL.sure='';wlPaint();wlLoad()}
  else if(a==='on'){if((v==='1')!==wlOn())wlSet(v==='1')}
  else if(a==='again')wlLoad(true);

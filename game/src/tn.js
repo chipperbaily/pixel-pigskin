@@ -15,7 +15,7 @@ function tnSits(s){const o=[],d=s.down|0,t=s.togo;
 /* the offense type of a play: kind = 'run' or playType's word (QUICK, MIDDLE, DEEP, SIDELINE, SCREEN, RUN) */
 const tnOffType=(kind)=>kind==='run'||kind==='RUN'?'RUN':kind==='DEEP'?'LONG':kind==='MIDDLE'?'MIDDLE':kind==='SCREEN'?'SCREEN':'SHORT';
 /* log one snap: book (G.tnO or G.tnD), sits, the types it counts as (an offense snap is one type, a defense call several features) */
-const tnFade=()=>{try{return TN.fade-(G&&G.rk?RKB.fade*rkB():0)}catch(e){return TN.fade}},tnMinW=()=>{try{return TN.minW-(G&&G.rk?RKB.minW*rkB():0)}catch(e){return TN.minW}};   /* v5.18 (#265): the ranked bot reads faster */
+const tnFade=()=>{try{return TN.fade-RKB.fade*rkB()}catch(e){return TN.fade}},tnMinW=()=>{try{return TN.minW-RKB.minW*rkB()}catch(e){return TN.minW}};   /* v5.18 (#265): the ranked bot reads faster */
 function tnLog(book,sits,types){const fd=tnFade();for(const k of sits){const e=book[k]||(book[k]={w:{},last:[],n:0,tw:0});for(const t in e.w)e.w[t]*=fd;e.tw=(e.tw||0)*fd+1;for(const t of types)e.w[t]=(e.w[t]||0)+1;e.n++;e.last.push(types[0]);if(e.last.length>3)e.last.shift()}}
 /* the read in one situation: {type, share, w} or null. strong = the top two levels (2 of the last 3 also counts) */
 function tnReadSit(e,strong,types){if(!e)return null;const W=e.tw||types.reduce((a,t)=>a+(e.w[t]||0),0);let best=null;   /* W = the snaps' total weight (a defense call has several features) */
