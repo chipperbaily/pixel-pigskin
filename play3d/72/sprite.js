@@ -1,6 +1,6 @@
-/* Pixel Pigskin play pack, sprite.js, L3D 1.73 (PC 3D chat): PPNEW.spriteView(canvas, overlay, opts), the SPRITES look (same calls as PPNEW.view). Uses PPSPR (the game's sprites.js) when loaded. */
+/* Pixel Pigskin play pack, sprite.js, L3D 1.84 (PC 3D chat): PPNEW.spriteView(canvas, overlay, opts), the SPRITES look (same calls as PPNEW.view). Uses PPSPR (the game's sprites.js) when loaded. */
 (function () {
-var L3D_VERSION = '1.73';
+var L3D_VERSION = '1.84';
 /* config.js - every constant. Each block names the project doc it came from.
    RULES = pixel-pigskin-rules-constants.md (read from index.html v2.18; NEWEST, wins over every other doc).
    Docs: DESIGN = pixel-pigskin-design.md, DEFENSE = pixel-pigskin-defense.md, PLAYBOOK = pixel-pigskin-playbook.md,
@@ -822,16 +822,54 @@ function ppCamFromOpts(o) {
 /* L3D 1.61 (#535): a tiny shake of the picture on a big hit, a sack or a pick, shared by both LOOKs: PX points at most (on a 390-point-tall screen), gone in T s. Nothing with REDUCE MOTION
    (the game's row or the phone's own setting). A hit counts as big when the two men close at HIT yd/s or more, not from behind. m = the view's own memory; returns { x, y } in CSS points. */
 const L3D_SHAKE = { ON: true, T: 0.16, HIT: 9, PX: { SACK: 4, INTERCEPTION: 3, CONTACT: 3.5 } };
-function ppShake(m, state, events, dt, hpx) {
-  const E = events || [], none = { x: 0, y: 0 }; if (!L3D_SHAKE.ON || !state) return none;
-  if (m.st !== state || E.length < m.n) { m.st = state; m.n = E.length; m.u = 9; return none; }      /* a new play or a cut: nothing old shakes */
-  for (; m.n < E.length; m.n++) { const e = E[m.n]; if (!e || !(L3D_SHAKE.PX[e.type] > 0)) continue;
-    if (e.type === 'CONTACT') { const a = state.players.find(function (p) { return p.id === e.defender; }), b = state.players.find(function (p) { return p.id === e.runner; });
-      if (!a || !b || e.angle === 'behind' || Math.hypot((a.vx || 0) - (b.vx || 0), (a.vy || 0) - (b.vy || 0)) < L3D_SHAKE.HIT) continue; }
-    m.u = 0; m.a = L3D_SHAKE.PX[e.type]; m.kind = e.type; m.count = (m.count || 0) + 1; }
-  if (!(m.u < L3D_SHAKE.T)) return none;
-  let still = ppCamNow.d.reduce; if (!still) try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {} if (still) return none;
-  const u = m.u / L3D_SHAKE.T, k = m.a * (hpx > 0 ? hpx / 390 : 1) * (1 - u) * (1 - u); m.u += dt; return { x: k * Math.sin(u * 15.7 + 0.8), y: k * Math.cos(u * 15.7) };
+/* L3D 1.77 (#649): THE PICTURE A LITTLE HIGHER. In BEHIND the throw buttons at the lower right covered the receiver on the far right before the snap. marks.clear = how many CSS px at the bottom of the field's picture those buttons take
+   (0 or none: nothing happens): before the snap the whole picture slides up until the men on the line of scrimmage stand above them, the same for every formation and no smaller; after the snap it glides back in about a second.
+   It is a shift of the finished picture, as the shake is, so marks, taps and v.project follow. yLos = where the line is without it, in CSS px. Returns the shift as a share of the height */
+const L3D_LIFT = { MAX: 0.17, GAP: 5, IN: 0.16, OUT: 0.32 };
+function ppLift(m, state, view, clear, hpx, yLos, dt) {
+  const want = view === 'behind' && clear > 0 && state.phase === 'pre' && !state.kick && !state.__film && isFinite(yLos) ? Math.max(0, Math.min(L3D_LIFT.MAX, (yLos + L3D_LIFT.GAP - (hpx - clear)) / hpx)) : 0;
+  if (m.k === undefined) { m.k = 0; m.v = 0; } if (want === 0 && m.k < 0.0004) { m.k = 0; m.v = 0; return 0; }
+  const T = want > m.k ? L3D_LIFT.IN : L3D_LIFT.OUT, w = 2 / T, n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n; for (let i = 0; i < n; i++) { const a = w * w * (want - m.k) - 2 * w * m.v; m.v += a * h; m.k += m.v * h; } return Math.max(0, m.k);
+}
+/* L3D 1.79 (#659): HIT EFFECTS, as PIXEL has them (p4.js hitGo, cm.js), one set of rules for both looks. On every tackle (CONTACT), sack and pick: the picture shakes, PX[0] for an arm tackle up to PX[1] for a sack or
+   two men closing fast (SPD: yd/s, from and to; a hit from behind counts half), and the man who is hit flashes white (m.flash = { id, f }, f 1 to 0). One hit a man in AGAIN seconds: the second tackler only adds shake when he hits
+   harder, and a new flash when he hits much harder (MORE). o.off: the switch Hit effects is off; o.still: flash only (BATTERY SAVER, or the view has stepped down). Drawing only: it reads the play and changes nothing in it. */
+const L3D_HIT = { PX: [1.2, 4.5], SPD: [5, 13], PICK: 0.6, T: [0.14, 0.24], FLASH: 0.05, FADE: 0.08, AGAIN: 0.5, MORE: 0.4 };
+function ppShake(m, state, events, dt, hpx, o) {
+  const E = events || [], none = { x: 0, y: 0 }, H = L3D_HIT; o = o || {}; if (!L3D_SHAKE.ON || !state) return none;
+  if (m.st !== state && state.phase === 'between' && m.n > 0 && E.length > m.n && E[m.n - 1] === m.last) m.st = state;      /* the play's last step (a sack comes with the whistle): the game may hand over the walk-up in the same frame, with the play's events still unread (found by PC engine, #662) */
+  if (m.st !== state || E.length < m.n) { m.st = state; m.n = E.length; m.last = E[E.length - 1]; m.u = 9; m.fl = null; m.flash = null; return none; }      /* a new play or a cut: nothing old shakes */
+  const man = function (id) { return id ? state.players.find(function (p) { return p.id === id; }) : null; };
+  if (m.fl) m.fl.t += dt; m.u += dt;
+  if (m.last && E[m.n - 1] !== m.last) { const i = E.lastIndexOf(m.last); m.n = i < 0 ? E.length : i + 1; } m.last = E[E.length - 1];      /* a replay hands over the last 60 events only: go by the event, not by the count */
+  for (; m.n < E.length; m.n++) { const e = E[m.n]; if (!e || !(L3D_SHAKE.PX[e.type] > 0)) continue; let k = 1, id = null;
+    if (e.type === 'CONTACT') { const a = man(e.defender), b = man(e.runner); if (!b) continue; id = b.id;
+      k = a ? Math.max(0, Math.min(1, (Math.hypot((a.vx || 0) - (b.vx || 0), (a.vy || 0) - (b.vy || 0)) - H.SPD[0]) / (H.SPD[1] - H.SPD[0]))) : 0; if (e.angle === 'behind') k *= 0.5; }
+    else if (e.type === 'SACK') id = e.qb || null; else k = H.PICK;
+    if (id && !(m.fl && m.fl.id === id && m.fl.t < H.AGAIN && !(k >= m.fl.k + H.MORE && m.fl.t > H.FLASH + H.FADE))) m.fl = { id: id, t: 0, k: k };
+    if (id && k >= L3D_STOP.K) m.stop = (m.stop || 0) + 1;      /* 1.81: a sack or a hard hit: ppStop */
+    if (m.u < m.T && m.k >= k) continue;      /* a harder hit is still shaking */
+    m.u = 0; m.k = k; m.T = H.T[0] + (H.T[1] - H.T[0]) * k; m.a = H.PX[0] + (H.PX[1] - H.PX[0]) * k; m.kind = e.type; m.count = (m.count || 0) + 1; }
+  let still = o.off || ppCamNow.d.reduce; if (!still) try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {} if (still) { m.flash = null; m.quiet = true; return none; } m.quiet = false;
+  const f = m.fl ? Math.max(0, Math.min(1, 1 - (m.fl.t - H.FLASH) / H.FADE)) : 0; m.flash = f > 0 ? { id: m.fl.id, f: f } : null;
+  if (o.still || !(m.u < m.T)) return none;
+  const u = m.u / m.T, k = m.a * (hpx > 0 ? hpx / 390 : 1) * (1 - u); return { x: k * Math.cos(u * 15.7 * m.T / 0.16), y: 0.35 * k * Math.sin(u * 15.7 * m.T / 0.16) };
+}
+/* L3D 1.81 (#663): THE SHORT FREEZE on a sack or a hard hit, as PIXEL has it (snd.js HIT-STOP: 80 ms from a hit size of .7), for both looks. The picture only: the play goes on underneath. The frame with the hit is
+   drawn, then nothing for HOLD s; after it the men are drawn a little in the past and catch up over CATCH s, so nobody jumps. put() sets the older spots on the state just for the drawing and back() puts the true ones
+   back at once, so the engine, the clock and the film never see them. One freeze in AGAIN s. */
+const L3D_STOP = { HOLD: 0.08, CATCH: 0.26, K: 0.7, AGAIN: 0.6 };
+function ppStop() {
+  const S = L3D_STOP, R = []; let end = -9, was = 0, keep = null;
+  return { n: 0,
+    rec: function (st, now) { const P = {}; st.players.forEach(function (p) { P[p.id] = [p.x, p.y]; }); const b = st.ball; R.push({ t: now, p: P, b: b && isFinite(b.x) && isFinite(b.y) ? [b.x, b.y] : null, bs: b && b.state }); while (R.length > 40 || R.length && now - R[0].t > 0.6) R.shift(); },
+    hit: function (n, now, ok) { if (n === was) return; was = n; if (!ok || now - end < S.AGAIN) return; end = now + S.HOLD; this.n++; },
+    held: function (now) { return now < end - 0.002; },
+    put: function (st, now) { const L = S.HOLD * (1 - (now - end) / S.CATCH); if (now < end || !(L > 0.002) || R.length < 3) return; const t = now - L; let i = R.length - 1; while (i > 0 && R[i - 1].t > t) i--; if (i < 1) return;
+      const A = R[i - 1], B = R[i], k = Math.max(0, Math.min(1, (t - A.t) / Math.max(1e-4, B.t - A.t))); keep = { st: st, p: [], b: null };
+      st.players.forEach(function (p) { const a = A.p[p.id], b = B.p[p.id]; if (!a || !b || Math.abs(b[0] - p.x) + Math.abs(b[1] - p.y) > 2.5) return; keep.p.push([p, p.x, p.y]); p.x = a[0] + (b[0] - a[0]) * k; p.y = a[1] + (b[1] - a[1]) * k; });
+      const q = st.ball; if (q && A.b && B.b && A.bs === q.state && B.bs === q.state && Math.abs(B.b[0] - q.x) + Math.abs(B.b[1] - q.y) < 4) { keep.b = [q.x, q.y]; q.x = A.b[0] + (B.b[0] - A.b[0]) * k; q.y = A.b[1] + (B.b[1] - A.b[1]) * k; } },
+    back: function () { if (!keep) return; keep.p.forEach(function (q) { q[0].x = q[1]; q[0].y = q[2]; }); if (keep.b) { keep.st.ball.x = keep.b[0]; keep.st.ball.y = keep.b[1]; } keep = null; } };
 }
 function ppSmoothDamp(cur, tgt, vel, st, dt) {      /* 1.4: critically damped spring (no overshoot): st = about how long it takes to arrive */
   st = Math.max(0.05, st); const w = 2 / st, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), ch = cur - tgt, tmp = (vel + w * ch) * dt;
@@ -886,7 +924,8 @@ function ppLens(state, camS, dt, o) {
     if (qbHold) { const d = Math.hypot(CAM_TV.SIDE + FW / 2, CAM_TV.HEIGHT), hw = d * Math.tan(camera.fov * Math.PI / 360) * (camera.aspect || 1.78) / Math.max(0.3, camera.zoom || 1), lim = hw * L3D_QBFRAME.KEEP;
       tvx = Math.max(qb.x - lim, Math.min(qb.x + lim, tvx)); }      /* 1.36: the side camera moves along the field with a QB who drops deep or scrambles, instead of staying parked by the line */
     { const kx = ppTheirKick(state); if (kx !== null) camS.tkx = tvx = kx - 25; else if (ppTheirAir(state) && camS.tkx) tvx = Math.min(tvx, camS.tkx); else if (state.phase === 'pre') camS.tkx = 0; }      /* L3D 1.68 (#582) */
-    tvx = Math.max(qbHold ? Math.min(18, qb.x) : 18, Math.min(FL - 18, tvx));      /* 1.36: a QB dropping into his own end zone is followed there */
+    const sn3 = ppTheirKick(state) !== null || ppTheirAir(state) ? 60 : state.los + CAM_TV.AHEAD + 2;      /* L3D 1.83 (#683, owner, Dec 29: "keep the snap at the same place on the screen, even when close to the end of the field"): near a goal line it may stand as far out as the snap needs, there and no farther during the play, so nothing jumps at the snap */
+    tvx = Math.max(Math.min(18, sn3, qbHold ? qb.x : 18), Math.min(Math.max(FL - 18, sn3), tvx));      /* 1.36: a QB dropping into his own end zone is followed there */
     if (camS.tx === undefined || state !== lastState) { camS.tx = tvx; camS.tvv = 0; } { const rt = smoothDamp(camS.tx, tvx, camS.tvv || 0, CAM3D.SPRING / CAM_TV.FOLLOW, dt); camS.tx = rt[0]; camS.tvv = rt[1]; }
     if (qbHold) { const d = Math.hypot(CAM_TV.SIDE + FW / 2, CAM_TV.HEIGHT), hw = d * Math.tan(camera.fov * Math.PI / 360) * (camera.aspect || 1.78) / Math.max(0.3, camera.zoom || 1), lim = hw * L3D_QBFRAME.EDGE, off = qb.x - camS.tx;
       if (Math.abs(off) > lim) { camS.tx += off - Math.sign(off) * lim; camS.tvv = qb.vx || 0; } }      /* 1.36: and the spring can't fall so far behind that he leaves the picture */
@@ -919,6 +958,16 @@ function ppLens(state, camS, dt, o) {
 }
 /* ppAimDir(scr, qx, qy, sx, sy): a screen direction (sx, sy) turned into a field direction by the camera at the QB, same length (1.18, from view3d's camHook; shared by both LOOKs).
    scr(x, y, z) -> { x, y } screen pixels. */
+/* L3D 1.84: where the stick's direction is read: at the man with the ball, else the QB. It was always the QB: once a runner had left him behind the camera, up became down and left became right */
+function ppAimAt(scr, state) {
+  const b = state.ball || {}, P = state.players, car = b.state === 'carried' || b.state === 'picked' ? P.find(function (p) { return p.id === b.carrier; }) : null, qb = P.find(function (p) { return p.pos === 'QB' && p.side === 'off'; });
+  const L = [car, qb, isFinite(b.x) && isFinite(b.y) ? b : null, { x: state.los, y: CFG.FIELD_W / 2 }]; for (let i = 0; i < L.length; i++) if (L[i] && !scr(L[i].x, L[i].y, 0).hide) return { x: L[i].x, y: L[i].y };
+  return { x: state.los, y: CFG.FIELD_W / 2 };
+}
+/* L3D 1.84: a STICK's direction: up = the way the camera looks, right = its right, wherever the man stands in the picture (read at the man himself, "up" drifted to the sideline he was near).
+   fx, fy: where the camera looks, along the field and across it; within 20 degrees of straight it counts as straight (the camera steps aside a little on runs) */
+function ppStickDir(fx, fy, sx, sy) { const q = Math.PI / 2; let a = Math.atan2(fy, fx); const n = Math.round(a / q) * q; if (Math.abs(a - n) < 0.35) a = n; const c = Math.round(Math.cos(a) * 1e6) / 1e6, s = Math.round(Math.sin(a) * 1e6) / 1e6; return { x: -sy * c - sx * s, y: -sy * s + sx * c }; }
+function ppRunning(state) { return !!(state && state.phase === 'live' && state.ball && (state.ball.state === 'carried' || state.ball.state === 'picked')); }
 function ppAimDir(scr, x0, y0, sx, sy) {
   const o = scr(x0, y0, 0), a = scr(x0 + 1, y0, 0), b = scr(x0, y0 + 1, 0);
   const ax = a.x - o.x, ay = a.y - o.y, bx = b.x - o.x, by = b.y - o.y, la = Math.hypot(ax, ay) || 1, lb = Math.hypot(bx, by) || 1, ux = ax / la, uy = ay / la, vx = bx / lb, vy = by / lb, det = ux * vy - vx * uy;
@@ -946,7 +995,7 @@ function lensClassic(state, camS, dt, o, out) {      /* the CLASSIC-style camera
   { const wt = o.wide && state.phase === 'pre' ? C.WIDE || 1.35 : 1; if (camS.wz === undefined) camS.wz = wt; camS.wz += (wt - camS.wz) * Math.min(1, 6 * dt); if (Math.abs(camS.wz - wt) < 0.002) camS.wz = wt; }      /* L3D 1.67 (#577): RT before the snap: the window opens to WIDE times */
   const Vu0 = hp / sc, sp = Math.max(0, (Vu0 - (258 + hr)) / 2), Vu = Vu0 * camS.wz, dU = (sp + hr + 129 - Vu0 / 2) * camS.wz;      /* rows: the band's centre sits dU rows below the screen's middle */
   vw = (wp / sc) / C.PPY * camS.wz;
-  const behind = Math.max(C.BEHIND, Math.min(vw / 2 - 9, Math.max(C.BEHIND, vw - 35))), left = Math.max(-10, Math.min((state.kick ? 123 : 120.6) - vw, ppTheirKick(state) !== null ? ppTheirKick(state) + 3 - vw : ppTheirAir(state) ? Math.max(f - 9 - behind, state.ball.x + 7 - vw) : f - 9 - behind)), cx = left + vw / 2;
+  const behind = Math.max(C.BEHIND, Math.min(vw / 2 - 9, Math.max(C.BEHIND, vw - 35))), sn3 = ppTheirKick(state) !== null || ppTheirAir(state) ? 30 : state.los + C.PRE - 9 - behind /* L3D 1.83 (#683): where the window starts at the snap at midfield; near a goal line it stands there too, past the end of the field, and never farther */, left = Math.max(Math.min(-10, sn3), Math.min(Math.max((state.kick ? 123 : 120.6) - vw, ppTheirKick(state) !== null || ppTheirAir(state) ? -99 : sn3), ppTheirKick(state) !== null ? ppTheirKick(state) + 3 - vw : ppTheirAir(state) ? Math.max(f - 9 - behind, state.ball.x + 7 - vw) : f - 9 - behind)), cx = left + vw / 2;
   const flp = !!o.flip;      /* with FLIP the offense goes right to left: the same window, seen from the other sideline */
   if (camS.cx === undefined || o.fresh && camS.cxSt !== state) { if (camS.cx === undefined) camS.cx = cx; camS.cxSt = state; }
   if (L3D_CAMSOFT.PIXEL_SPRING) {      /* L3D 1.55 (#475): the aim glides and a spring follows it, so the window never starts moving at full speed (the throw's jump of 10 yd in the aim was a jolt) */
@@ -982,6 +1031,13 @@ function ppAim(ctx, state, opt, info, scr) {
   } else if (b && b.state === 'air' && opt.land && !state.kick && !(state.trick && state.trick.phase === 'pitch')) ring(opt.land.x, opt.land.y, 1.6 * (1 + 0.1 * Math.sin(state.t * 14)), 'rgba(255,255,255,0.9)', 2);
   ctx.restore();
 }
+/* L3D 1.82 (#685): the word at the aiming ring (BULLET): white on a dark box above the ring, as PIXEL has it; inside the screen at the edges, below the ring when there is no room above */
+function ppAimLabel(ctx, opt, scr, W, H) {
+  const A = opt.aim, k0 = ppPage(ctx, opt).k, k = k0 * ppBig(H, k0), g = (A.rings || []).find(function (q) { return q.active; }) || { x: A.to.x, y: A.to.y, r: 1.6 }, c = scr(g.x, g.y, 0); if (c.hide) return; let y0 = c.y, y1 = c.y;
+  for (let i = 0; i < 12; i++) { const a = i / 6 * Math.PI, q = scr(g.x + Math.cos(a) * g.r, g.y + Math.sin(a) * g.r, 0); if (!q.hide) { y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); } }
+  ctx.save(); ctx.font = 'bold ' + 14 * k + 'px sans-serif'; const w = ctx.measureText(A.label).width + 14 * k, h = 21 * k, x = Math.max(4 * k, Math.min(W - w - 4 * k, c.x - w / 2)); let y = y0 - h - 6 * k; if (y < 4 * k) y = y1 + 6 * k; y = Math.max(4 * k, Math.min(H - h - 4 * k, y));
+  ctx.fillStyle = 'rgba(8,12,24,0.86)'; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(A.label, x + w / 2, y + h / 2 + 0.5 * k); ctx.restore();
+}
 /* L3D 1.66 (#569): whose field it is: both end zones wear the home team's color and name (#226). The game says home: true on its team; without it, the offense (your team in the game). */
 function ppHome(off, def) { return def && def.home && !(off && off.home) ? def : off; }
 /* L3D 1.71 (#605): page px (what PPNEW.touch gives: pullFrom, drag) to this overlay's own px: the overlay starts under the scoreboard, 39 px down the page */
@@ -989,6 +1045,8 @@ const PP_TAGSWAS = { m: {} };      /* #610: the tags of the last play shown, for
 function ppPage(ctx, opt) { const c = ctx.canvas, r = c && c.getBoundingClientRect ? c.getBoundingClientRect() : null; return r && r.width > 0 ? { x: r.left, y: r.top, k: c.width / r.width } : { x: 0, y: 0, k: opt.cssK || 1 }; }
 /* L3D 1.71 (#604): PULL looks as PIXEL's does; the game says marks.pull: true (small numbers in a dark box; the big round tags stay with BUTTONS, the controller and the keys), marks.boxes: true (a faint box round each receiver:
    nearest defender over 3 yd green, 1.8 to 3 yellow, under 1.8 red), marks.rush: 0 to 1 (the RUSH BAR over the QB), marks.drag: { dx, dy } (page px from the press to the finger: the PULL LINE). Without them nothing changes. */
+/* L3D 1.84 (owner, Dec 29: "receiver letter labels on the big screen are too small"): on a tall picture (a computer, a TV, a tablet) the tags and the words grow: 1 up to 450 page px high (every phone held sideways), 1.75 at 950, never over 3 */
+function ppBig(H, k) { return Math.max(1, Math.min(3, 1 + (H / (k || 1) - 450) * 0.0015)); }
 const PP_PX = { NUM: 11, BOXA: 0.6, OPEN: 3, TIGHT: 1.8, BAR: [30, 5], RED: 0.7, COL: ['#4ee08a', '#ffd400', '#ff6b6b'] };
 function ppBody(scr, P, pl) { const at = P.drawnAt(pl), a = scr(at.x, at.y, 0), b = scr(at.x, at.y, P.body ? P.body(pl.id) : P.height(pl.id)); if (a.hide || b.hide) return null; const h = Math.max(8, a.y - b.y), w = h * 0.72, cx = (a.x + b.x) / 2; return { x: cx - w / 2, y: b.y - h * 0.04, w: w, h: h * 1.08 }; }
 function ppPixel(ctx, state, opt, info, P, scr, k) {
@@ -1002,25 +1060,25 @@ function ppPixel(ctx, state, opt, info, P, scr, k) {
 function ppMarks(ctx, state, opt, info, P, W, H) {
     /* tags over the receivers' heads: bigger than the 2D ones so they read far away */
   const tagScr = [], byId = P.byId, scr = function (x, y, z) { return P.scr(x, y, z, W, H); }; ppAim(ctx, state, opt, info, scr);
-    const pgk = ppPage(ctx, opt).k; ppPixel(ctx, state, opt, info, P, scr, pgk);
+    const pgk0 = ppPage(ctx, opt).k, z = ppBig(H, pgk0), pgk = pgk0 * z; ppPixel(ctx, state, opt, info, P, scr, pgk0);
     if (!state.run && !(L3D_RET.ON && state.ret)) state.targets.forEach(function (id, i) {      /* 1.33: not over the offense while a pick is run back */
       const r = byId[id]; if (!r) return; const top = P.height(id) + 0.55, at = P.drawnAt(r);      /* 1.38: over the man as he's drawn (while they walk in, his new spot was ahead of him) */
-      const p0 = scr(at.x, at.y, top); if (p0.hide) return;
+      const p0 = scr(at.x, at.y, top); if (p0.hide) return; if (!opt.pull) p0.y -= 18 * (z - 1);      /* 1.84: a bigger tag's pointer still ends over his head */
       /* L3D 1.47 (#444): a tag past an edge (BEHIND before the snap: the wide X and Y) is held just inside the screen, and its pointer turns toward its man */
-      const M = 3, p = { x: Math.max(13 + M, Math.min(W - 13 - M, p0.x)), y: Math.max(13 + M, Math.min(H - 19 - M, p0.y)) }, off = Math.hypot(p.x - p0.x, p.y - p0.y) > 1.5;
+      const M = 3, p = { x: Math.max(13 * z + M, Math.min(W - 13 * z - M, p0.x)), y: Math.max(13 * z + M, Math.min(H - 19 * z - M, p0.y)) }, off = Math.hypot(p.x - p0.x, p.y - p0.y) > 1.5;
       if (opt.pull) {      /* L3D 1.71: PIXEL's small number over his head; beside him when it would sit on the QB (the back in PIXEL VIEW) */
         const fz = PP_PX.NUM * pgk, bw = fz * 0.62 * String(opt.glyphs[i]).length + 6 * pgk, bh = fz + 3 * pgk, hold = opt.holding && opt.holding.target === i; const me = ppBody(scr, P, r); let nx = p.x, ny = off || !me ? p.y : me.y - bh / 2 - pgk;
         const Q = info.qb && id !== info.qb.id ? ppBody(scr, P, info.qb) : null;
         if (Q && me && !off && nx + bw / 2 > Q.x && nx - bw / 2 < Q.x + Q.w && ny + bh / 2 > Q.y && ny - bh / 2 < Q.y + Q.h) { const sd = me.x + me.w / 2 >= Q.x + Q.w / 2 ? 1 : -1; nx = sd > 0 ? Math.max(me.x + me.w, Q.x + Q.w) + bw / 2 + pgk : Math.min(me.x, Q.x) - bw / 2 - pgk; ny = me.y + me.h * 0.5; }
         nx = Math.max(bw / 2 + 2, Math.min(W - bw / 2 - 2, nx)); ny = Math.max(bh / 2 + 2, Math.min(H - bh / 2 - 2, ny));
-        tagScr[i] = { i: i, id: id, x: nx, y: ny, r: 13, edge: off };
+        tagScr[i] = { i: i, id: id, x: nx, y: ny, r: 13 * z, edge: off };
         ctx.save(); ctx.fillStyle = 'rgba(6,10,20,0.78)'; ctx.fillRect(nx - bw / 2, ny - bh / 2, bw, bh); if (hold) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 * pgk; ctx.strokeRect(nx - bw / 2, ny - bh / 2, bw, bh); }
         ctx.fillStyle = ppTagCol(opt, i); ctx.font = 'bold ' + fz + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(opt.glyphs[i], nx, ny + 0.5 * pgk);
         if (hold && (opt.holding.lob || opt.holding.bullet)) { ctx.fillStyle = opt.holding.bullet ? '#ffd400' : '#fff'; ctx.font = 'bold ' + 12 * pgk + 'px sans-serif'; ctx.fillText(opt.holding.bullet ? 'BULLET' : 'LOB', nx, ny - bh / 2 - 8 * pgk); }
         ctx.restore(); return; }
-      tagScr[i] = { i: i, id: id, x: p.x, y: p.y, r: 13, edge: off };
+      tagScr[i] = { i: i, id: id, x: p.x, y: p.y, r: 13 * z, edge: off };
       const col = ppTagCol(opt, i), held = opt.holding && opt.holding.target === i, g = opt.glyphs[i];
-      ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, 7); ctx.fill();
+      ctx.save(); if (z > 1) { ctx.translate(p.x, p.y); ctx.scale(z, z); ctx.translate(-p.x, -p.y); } ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, 7); ctx.fill();
       ctx.lineWidth = held ? 3.5 : 2; ctx.strokeStyle = held ? (opt.holding.lob ? '#fff' : '#000') : '#101828'; ctx.stroke();
       ctx.fillStyle = g >= '1' && g <= '5' ? ppInkOn(col) : INPUT_MAP.padGlyphs[i] === 'Y' ? '#111' : '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g, p.x, p.y + 0.5);
       if (!off) { ctx.beginPath(); ctx.moveTo(p.x - 5, p.y + 12); ctx.lineTo(p.x + 5, p.y + 12); ctx.lineTo(p.x, p.y + 18); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); }
@@ -1033,10 +1091,10 @@ function ppMarks(ctx, state, opt, info, P, W, H) {
     /* the eye over the receiver the QB is reading */
     if (opt.eyes !== null && opt.eyes !== undefined && state.targets[opt.eyes] && byId[state.targets[opt.eyes]]) {
       const er = byId[state.targets[opt.eyes]], p = scr(er.x, er.y, P.height(er.id) + 1.45);
-      if (!p.hide) { ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(p.x, p.y - 12, 9, 5, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#1b5fd6'; ctx.beginPath(); ctx.arc(p.x, p.y - 12, 2.8, 0, 7); ctx.fill(); ctx.restore(); }
+      if (!p.hide) { ctx.save(); if (z > 1) { ctx.translate(p.x, p.y - 22 * (z - 1)); ctx.scale(z, z); ctx.translate(-p.x, -p.y); } ctx.fillStyle = '#fff'; ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(p.x, p.y - 12, 9, 5, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#1b5fd6'; ctx.beginPath(); ctx.arc(p.x, p.y - 12, 2.8, 0, 7); ctx.fill(); ctx.restore(); }
     }
-    if (state.qb && state.t < state.qb.pump && info.qb) { const p = scr(info.qb.x, info.qb.y, 2.9); ctx.save(); ctx.fillStyle = '#ffd400'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PUMP', p.x, p.y); ctx.restore(); }
-    if (opt.aim && opt.aim.label && state.phase === 'live' && state.ball.state === 'held') { const t = scr(opt.aim.to.x, opt.aim.to.y, 0); ctx.save(); ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; const left = t.x + 14 + 190 > W; ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle'; ctx.fillText(opt.aim.label, left ? t.x - 14 : t.x + 14, t.y - 14); ctx.restore(); }
+    if (state.qb && state.t < state.qb.pump && info.qb) { const p = scr(info.qb.x, info.qb.y, 2.9); ctx.save(); ctx.fillStyle = '#ffd400'; ctx.font = 'bold ' + 14 * z + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PUMP', p.x, p.y); ctx.restore(); }
+    if (opt.aim && opt.aim.label && state.phase === 'live' && state.ball.state === 'held') { ppAimLabel(ctx, opt, scr, W, H); }
   /* L3D 1.44 (#419): with PULL, before the snap, the QB is marked where a press grabs him: PPNEW.touch's marks.pullFrom (pack 22: sx, sy the press centre and r its
      radius in CSS px, feet his feet on screen, back a screen direction toward his own goal). A ring of exactly that size round the press centre (so the ring IS
      where a press counts), a soft pulse, and a short DRAG BACK arrow from his feet away from the line; white at 85% with a dark edge so it reads on both turf stripes.
@@ -1082,11 +1140,53 @@ function ppPull(ctx, state, opt, W, H, qy) {      /* the circled man; also calle
     ctx.restore();
   }
 }
+/* L3D 1.80: THE LITTLE WORDS during a play, over the man, as PIXEL has them (fx-listen.js pop), one set of rules for both looks. They are read from the engine's own events; nothing in the play changes.
+   One word at a time: a word stays LIFE s; the next one waits until it has been up MIN s (and is dropped after WAIT s); the three big ones (rank 5: a sack, a pick, a fumble) come at once and nothing smaller follows them.
+   opt.words: false = none; { skip: ['SACK!', ...] } = without those. Drawn on the overlay, so the shake and the camera don't blur them. */
+const L3D_SAY = { LIFE: 1.05, MIN: 0.5, WAIT: 0.7, RISE: 16, PX: 17, BIGPX: 21, HIT: 12, GAIN: 20, JUKE: 3.5, OFF: [],      /* words to leave out for everybody: none (the owner, Dec 28, 9:41 PM: 'turn on all 4', as PIXEL has them) */
+  W: { 'JUKE!': [2, '#ffd400'], 'BROKEN!': [2, '#4ee08a'], 'BIG HIT!': [3, '#ff9a2e'], 'TRIPPED!': [3, '#ff6b6b'], 'BATTED!': [3, '#ff6b6b'], 'INCOMPLETE': [2, '#ff6b6b'], 'THROWN AWAY': [2, '#ffffff'], 'BIG GAIN!': [4, '#ffd400'], 'STUFFED!': [4, '#ff6b6b'], 'SACK!': [5, '#ff6b6b'], 'INTERCEPTED!': [5, '#ff6b6b'], 'FUMBLE!': [5, '#ff6b6b'] } };
+function ppSay(m, e, state) {      /* one engine event -> [word, x, y] or null */
+  const man = function (id) { return id !== undefined && id !== null ? state.players.find(function (p) { return p.id === id; }) || null : null; }, S = L3D_SAY;
+  const car = man(state.ball && state.ball.carrier) || man(state.contact && state.contact.runner), at = function (t, p) { return p ? [t, p.x, p.y, p.id] : null; };
+  switch (e.type) {
+    case 'JUKE': { let n = man(e.at); if (car && typeof e.at === 'number') { let bd = 1e9; state.players.forEach(function (p) { const q = Math.hypot(p.x - car.x, p.y - car.y); if (p.side !== car.side && q < bd) { bd = q; n = p; } }); }      /* a replay's events carry their time in 'at': the nearest man instead, as the engine picks him */ if (!car || !n || Math.hypot(n.x - car.x, n.y - car.y) > S.JUKE) return null; m.jk = m.t; return at('JUKE!', car); }
+    case 'QBJUKE': return e.beat ? at('JUKE!', man(e.qb)) : null;
+    case 'MISSED_TACKLE': return state.phase !== 'live' || m.jk !== undefined && m.t - m.jk < 0.9 ? null : at('BROKEN!', car);
+    case 'CONTACT': { const a = man(e.defender), b = man(e.runner); if (!a || !b || e.angle === 'behind' || Math.hypot((a.vx || 0) - (b.vx || 0), (a.vy || 0) - (b.vy || 0)) < S.HIT) return null; return at('BIG HIT!', b); }
+    case 'TRIPPED': return at('TRIPPED!', man(e.runner));
+    case 'FUMBLE': case 'FUMBLE_KEPT': return at('FUMBLE!', man(e.runner));
+    case 'SACK': return at('SACK!', man(e.qb));
+    case 'INTERCEPTION': return at('INTERCEPTED!', man(e.defender));
+    case 'BATTED': return at('BATTED!', man(e.by) || man(e.defender) || state.players.find(function (p) { return p.side === 'off' && p.pos === 'QB'; }));
+    case 'INCOMPLETE': { if (e.why === 'BATTED') return null; const b = state.ball || {}, t = man(e.target), w = e.why === 'THROWN_AWAY' ? 'THROWN AWAY' : 'INCOMPLETE'; return isFinite(b.x) && isFinite(b.y) ? [w, b.x, b.y, null] : at(w, t); }
+    case 'WHISTLE': { const y = +e.yds; if (state.kick || !isFinite(y) || e.outcome !== 'RUSH' && e.outcome !== 'COMPLETE' || state.los + y >= 109.95) return null;      /* a touchdown has its banner */
+      return y >= S.GAIN ? at('BIG GAIN!', car) : y < 0 && e.outcome === 'RUSH' && state.run && car && car.pos !== 'QB' ? at('STUFFED!', car) : null; }
+  } return null;
+}
+function ppWords(ctx, m, state, events, opt, scr, height, H) {
+  const E = events || [], S = L3D_SAY, now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000, dt = m.now ? Math.max(0, Math.min(0.1, now - m.now)) : 0; m.now = now; m.t = (m.t || 0) + dt;
+  let src = state; if (m.st && m.st !== state && state.phase === 'between' && m.n > 0 && E.length > m.n && E[m.n - 1] === m.last) { src = m.st; m.st = state; }      /* the play's last step (a sack, the whistle): the game may hand over the walk-up in the same frame (#662); the men and the ball are looked up in the play itself */
+  if (opt.words === false) { m.cur = m.next = null; m.st = state; m.last = E[E.length - 1]; m.n = E.length; return; }
+  if (m.st !== state || E.length < m.n) { if (!m.st || state.phase === 'pre' || state.__film) m.cur = m.next = null; m.st = state; m.n = E.length; m.last = E[E.length - 1]; m.jk = undefined; }      /* a new play: nothing old; on the walk back the last word may finish */
+  else if (m.last && E[m.n - 1] !== m.last) { const i = E.lastIndexOf(m.last); m.n = i < 0 ? E.length : i + 1; }      /* a replay hands over the last 60 events only */
+  for (; m.n < E.length; m.n++) { const e = E[m.n], w = e && ppSay(m, e, src); if (!w || opt.words !== 'all' && (opt.words && opt.words.skip || S.OFF).indexOf(w[0]) >= 0) continue;
+    const r = S.W[w[0]][0], o = { w: w[0], x: w[1], y: w[2], id: w[3], r: r, t: m.t }; m.count = (m.count || 0) + 1; m.log = (m.log || []).concat(w[0]).slice(-12);
+    if (!m.cur || r === 5 && m.cur.r < 5) { m.cur = o; m.next = null; } else if (m.cur.r < 5 && m.cur.w !== o.w && (!m.next || r >= m.next.r)) m.next = o; }
+  m.last = E[E.length - 1];
+  if (m.cur && m.next && m.t - m.cur.t >= S.MIN) { m.cur = m.t - m.next.t < S.WAIT ? Object.assign(m.next, { t: m.t }) : m.cur; m.next = null; }
+  if (m.cur && m.t - m.cur.t >= S.LIFE) m.cur = null; const c = m.cur; if (!c) return;
+  const a = m.t - c.t, pg = ppPage(ctx, opt), k = pg.k * ppBig(H, pg.k), p = scr(c.x, c.y, c.id !== null ? height : 0.3); if (p.hide) return; const still = opt.still || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const fs = (c.r >= 3 ? S.BIGPX : S.PX) * k * (still ? 1 : 1 + 0.25 * Math.max(0, 1 - a / 0.12)); ctx.save(); ctx.globalAlpha = Math.min(1, (S.LIFE - a) / 0.25); ctx.font = '900 ' + fs.toFixed(1) + 'px "Arial Black", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  const tw = ctx.measureText(c.w).width / 2 + 6 * k, x = Math.max(tw, Math.min(ctx.canvas.width - tw, p.x)), y = Math.max(fs, Math.min(H - fs, p.y - 14 * k - (still ? 0 : S.RISE * k * Math.min(1, a / S.LIFE))));
+  ctx.lineWidth = 4.5 * k; ctx.strokeStyle = 'rgba(8,12,24,.88)'; ctx.strokeText(c.w, x, y); ctx.fillStyle = S.W[c.w][1]; ctx.fillText(c.w, x, y); ctx.restore();
+}
 function ppWord(ctx, t, cx, cy, r, fs, W, H, k, up) { ctx.font = 'bold ' + fs + 'px sans-serif'; const tw = ctx.measureText(t).width; let y = cy + r + fs * 0.9; if (up || y + fs * 0.6 > H) y = cy - r - fs * 0.9; const x = Math.max(tw / 2 + 4, Math.min(W - tw / 2 - 4, cx));
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3 * k; ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.strokeText(t, x, y); ctx.fillStyle = '#ffd400'; ctx.fillText(t, x, y); }
 
 /* ppRoutes(state, opt, byId) -> [{ key, pts: [[x, y], ...], col, alpha, run }]: each receiver's route (dashed before the snap; after it only what he still has to run, faded in the air,
    gone after the catch) and the back's planned run path, in field yards. The 3D view lays them on the grass as meshes; the sprite view strokes them. (L3D 1.42, from view3d 1.6 / 1.38) */
+/* L3D 1.83 (#683): a route's line ends 4 yards past the end line, at the foot of the stands */
+function ppInField(pts) { const a = -4, b = 124, R = [pts[0]]; for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i], m = q[0] > b ? b : q[0] < a ? a : null; if (m === null) { R.push(q); continue; } if (q[0] !== p[0] && p[0] >= a && p[0] <= b) { const k = (m - p[0]) / (q[0] - p[0]); R.push([m, p[1] + (q[1] - p[1]) * k]); } break; } return R; }
 function ppRoutes(state, opt, byId) {
   const FW = CFG.FIELD_W;
   const out = [];
@@ -1101,6 +1201,7 @@ function ppRoutes(state, opt, byId) {
           u = Math.max(0, Math.min(1, ((r.x - ax) * ex + (r.y - ay) * ey) / L2)), dd = Math.hypot(ax + ex * u - r.x, ay + ey * u - r.y); if (dd < bd) { bd = dd; bi = k; } }
         const q = L3D_ROUTES.Q; pts = [[Math.round(r.x / q) * q, Math.round(r.y / q) * q]].concat(pts.slice(bi + 1));
         if (pts.length < 2) return; }
+      pts = ppInField(pts); if (pts.length < 2) return;
       const col = ppTagCol(opt, i, true), key = id + '|' + col + '|' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(';');
       out.push({ key: key, pts: pts, col: col, alpha: state.phase === 'pre' ? 0.95 : L3D_ROUTES.ON ? (state.ball.state === 'air' ? L3D_ROUTES.AIR : L3D_ROUTES.HELD) : Math.max(0.22, 0.7 - 0.12 * state.t) });
     });
@@ -1110,7 +1211,7 @@ function ppRoutes(state, opt, byId) {
       const rp = CFG.RUNPLAYS[state.playId] || CFG.RUNPLAYS.inside, rb = state.players.filter(function (p) { return p.side === 'off' && p.pos === 'RB'; })[0];
       if (rp && rb) { const MIDY = FW / 2, ms = rp.mesh || (CFG.RUN && CFG.RUN.MESH) || [-4.2, -1.2], h = rp.hole || [3, -2], x0 = rb.x0 !== undefined ? rb.x0 : rb.x, y0 = rb.y0 !== undefined ? rb.y0 : rb.y;
         const hx = state.los + h[0], hy = MIDY + h[1], mx = state.los + ms[0], my = MIDY + ms[1], dx = hx - mx, dy = hy - my, dl = Math.hypot(dx, dy) || 1;
-        const pts = Array.isArray(state.runPath) && state.runPath.length > 1 ? state.runPath.map(function (q) { return [q.x, q.y]; }) : [[x0, y0], [mx, my], [hx, hy], [hx + 7, hy + (dy / dl) * 2]];      /* lab v0.76: the engine's own path (state.runPath); before that, the same from the play's numbers */
+        const pt0 = Array.isArray(state.runPath) && state.runPath.length > 1 ? state.runPath.map(function (q) { return [q.x, q.y]; }) : [[x0, y0], [mx, my], [hx, hy], [hx + 7, hy + (dy / dl) * 2]], pts = ppInField(pt0);      /* lab v0.76: the engine's own path (state.runPath); before that, the same from the play's numbers */
         const col = '#ffd400', key = 'run|' + col + '|' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(';');
         out.push({ key: key, pts: pts, col: col, alpha: state.phase === 'pre' ? 0.95 : state.ball.state === 'carried' && state.ball.carrier === rb.id ? 0.18 : 0.55, run: true }); } }      /* bright before the snap, dimmer once live, faint once he has the ball (as the 2D lab) */
   return out;
@@ -1175,6 +1276,69 @@ function ppFilmPlayer(PP, src, hooks, o) {
   return ctl;
 }
 
+/* fieldart.js - L3D 1.76 (#640): the field's drawings, one copy for both looks (view3d.js and spriteview.js). No three.js in here. */
+/* L3D 1.75 (#631): Art's field for GRIDIRON 3D (D:\\PigskinGame\\ready\\field-3d, approved by the owner Dec 28): block letters drawn as lines (phones have no Arial Black), the six end zones of MY TEAM > FIELD, twelve logos. In yards */
+const FART = (function () {
+const GLY={A:'-5,7 -5,-3 -2,-7 2,-7 5,-3 5,7|-5,2 5,2',B:'-5,-7 2.5,-7 4.6,-5 4.6,-2 2.5,0 5,2 5,5 3,7 -5,7 -5,-7|-5,0 2.5,0',C:'5,-4 3,-7 -3,-7 -5,-4 -5,4 -3,7 3,7 5,4',D:'-5,-7 1.5,-7 5,-3.5 5,3.5 1.5,7 -5,7 -5,-7',E:'5,-7 -5,-7 -5,7 5,7|-5,0 3,0',F:'5,-7 -5,-7 -5,8.6|-5,0 3,0',G:'5,-4 3,-7 -3,-7 -5,-4 -5,4 -3,7 5,7 5,1 .5,1',H:'-5,-8.6 -5,8.6|5,-8.6 5,8.6|-5,0 5,0',I:'-4,-7 4,-7|0,-7 0,7|-4,7 4,7',J:'5,-8.6 5,4 3,7 -3,7 -5,4 -5,2',K:'-5,-8.6 -5,8.6|5.4,-8.2 -4,.8|-1,-1 5.6,8.2',L:'-5,-8.6 -5,7 5.6,7',M:'-6,8.6 -6,-6.5 0,2.5 6,-6.5 6,8.6',N:'-5,8.6 -5,-6.5 5,6.5 5,-8.6',O:'-3,-7 3,-7 5,-4 5,4 3,7 -3,7 -5,4 -5,-4 -3,-7',P:'-5,8.6 -5,-7 3,-7 5,-5 5,-.5 3,1.5 -5,1.5',Q:'-3,-7 3,-7 5,-4 5,4 3,7 -3,7 -5,4 -5,-4 -3,-7|1,2.6 6,8.4',R:'-5,8.6 -5,-7 3,-7 5,-5 5,-1 3,1 -5,1|.5,1 5.4,8.4',S:'5,-4.5 3,-7 -3,-7 -5,-5 -5,-2 -3,0 3,0 5,2 5,5 3,7 -3,7 -5,4.5',T:'-6.4,-7 6.4,-7|0,-7 0,8.6',U:'-5,-8.6 -5,4 -3,7 3,7 5,4 5,-8.6',V:'-5.6,-8.4 0,6.4 5.6,-8.4',W:'-6.6,-8.4 -3.6,6.4 0,-3 3.6,6.4 6.6,-8.4',X:'-5.6,-8.2 5.6,8.2|5.6,-8.2 -5.6,8.2',Y:'-5.6,-8.2 0,0 5.6,-8.2|0,0 0,8.6',Z:'-5.6,-7 4.6,-7 -4.6,7 5.6,7',0:'-3,-7 3,-7 5,-4 5,4 3,7 -3,7 -5,4 -5,-4 -3,-7',1:'-3.6,-4 0,-6.6 0,7|-4,7 4,7',2:'-5,-4 -3,-7 3,-7 5,-5 5,-2 -5,7 5.6,7',3:'-5,-7 5,-7 .5,-1 3.5,-.5 5,2 5,5 3,7 -3,7 -5,5',4:'3,8.6 3,-7 -5.6,3 6.4,3',5:'5,-7 -4.6,-7 -4.6,-1 3,-1 5,1 5,5 3,7 -5,7',6:'4.6,-5.5 3,-7 -3,-7 -5,-4 -5,5 -3,7 3,7 5,5 5,1.5 3,-.5 -5,-.5',7:'-5.6,-7 5,-7 -1.5,8.6',8:'-3,0 -4.6,-2 -4.6,-5 -3,-7 3,-7 4.6,-5 4.6,-2 3,0 -3,0 -5,2 -5,5 -3,7 3,7 5,5 5,2 3,0',9:'-4.6,5.5 -3,7 3,7 5,4 5,-5 3,-7 -3,-7 -5,-5 -5,-1.5 -3,.5 5,.5'};
+const stroke=(g,str,h,layers,sp,ad)=>{ad=ad||0; /* block letters h high, centered at 0,0; layers=[[width,color]] in units of the 10x14 box */
+ const cs=[...str],W=c=>c===' '?7:'MW'.includes(c)?17:c==='I'||c==='1'?12:15,tw0=0,tw=cs.reduce((a,c)=>a+W(c)+ad,0),k=h/18;g.save();g.scale(k*(sp||1),k);g.lineJoin='miter';g.miterLimit=3;g.lineCap='butt';
+ for(const[lw,col]of layers){let x=-tw/2;g.lineWidth=lw;g.strokeStyle=col;for(const c of cs){const w=W(c)+ad;if(GLY[c]){g.beginPath();GLY[c].split('|').forEach(t=>t.split(' ').forEach((p,i)=>{const[a,b]=p.split(',').map(Number);i?g.lineTo(x+w/2+a,b):g.moveTo(x+w/2+a,b)}));g.stroke()}x+=w}}g.restore();return tw*k*(sp||1)};
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const ART={star:[[0,-10],[3.2,-3.5],[10,-3.2],[4.8,1.4],[6.4,8.8],[0,4.8],[-6.4,8.8],[-4.8,1.4],[-10,-3.2],[-3.2,-3.5]],dia:[[0,-10],[8,0],[0,10],[-8,0]],plus:[[-3.2,-9.5],[3.2,-9.5],[3.2,-3.2],[9.5,-3.2],[9.5,3.2],[3.2,3.2],[3.2,9.5],[-3.2,9.5],[-3.2,3.2],[-9.5,3.2],[-9.5,-3.2],[-3.2,-3.2]],
+ peak:[[-10,8],[-3.4,-4.5],[-.6,-.8],[3,-9],[10,8]],bolt:[[4,-10.5],[-7.5,2],[-1.2,2],[-4,10.5],[7.5,-3],[1.4,-3]],spark:[[0,-11],[3,-3],[11,0],[3,3],[0,11],[-3,3],[-11,0],[-3,-3]],
+ shield:[[-8,-8.2],[0,-10],[8,-8.2],[8,0],[5.6,6],[0,10],[-5.6,6],[-8,0]],burst:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(i=>{const r=i%2?5.6:10.5,a=i*Math.PI/8-Math.PI/2;return[Math.cos(a)*r,Math.sin(a)*r]}),crown:[[-8.6,8],[-10,-6.5],[-4.8,-.8],[0,-9.5],[4.8,-.8],[10,-6.5],[8.6,8]]};
+const pts=(n,r,o)=>Array.from({length:n},(_,i)=>[Math.cos(i*2*Math.PI/n+o)*r,Math.sin(i*2*Math.PI/n+o)*r]);
+const blob=(q,art,ch,h,w,col)=>{ /* the shape made wider by (w-4.4)/2, so letters and shapes use the same numbers */
+ if(art==='M'||!art){const r=(w-4.4)/2*h/18,n=r>.01?64:1;for(let i=0;i<n;i++){q.save();q.translate(Math.cos(i*Math.PI/32)*r,Math.sin(i*Math.PI/32)*r);stroke(q,ch,h*.9,[[4.4,col]]);q.restore()}return}const k=h/20;q.save();q.scale(k,k);q.lineJoin='miter';q.miterLimit=4;q.lineWidth=Math.max(.01,w-4.4);q.strokeStyle=q.fillStyle=col;q.beginPath();
+ if(art==='ball'){q.rotate(-.42);q.moveTo(-12,0);q.quadraticCurveTo(0,-14.5,12,0);q.quadraticCurveTo(0,14.5,-12,0)}else(art==='crest'?pts(40,10,0):ART[art]).forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));
+ q.closePath();q.fill();if(w>4.4)q.stroke();q.restore()};
+const inner=(q,art,h,col)=>{const k=h/20;q.save();q.scale(k,k);q.strokeStyle=col;q.lineWidth=1.3;if(art==='ball'){q.rotate(-.42);q.beginPath();q.moveTo(-5,0);q.lineTo(5,0);[-3,0,3].forEach(x=>{q.moveTo(x,-2);q.lineTo(x,2)});q.stroke()}if(art==='crest'){q.beginPath();pts(5,6,-Math.PI/2).forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.closePath();q.stroke()}q.restore()};
+const ez=(g,k,c,d,name,let_)=>{ /* one end zone in its own frame: u 0..10 from the back line to the goal line, v 0..53.33 across, text reads from the field */
+  if(k===6){g.save();g.beginPath();g.rect(0,0,53.333,10);g.clip();g.strokeStyle='rgba(255,255,255,.42)';g.lineWidth=.3;g.beginPath();for(let i=-10;i<54;i+=2.5){g.moveTo(i,10);g.lineTo(i+10,0)}g.stroke();g.restore();return}/* 1.81 (#661): NONE: the field's own grass, white lines at 45 degrees every 2.5 yards; no color, no name */
+  const FW=53.333;/* 1.75: darker and calmer than the drawing, after a look at men in the home colors standing on it: they are lit (L3D_POP), so they stand out from a dim floor */const c1=c,d1=d;{const n=parseInt(c1.slice(1),16),L=(.3*(n>>16)+.59*(n>>8&255)+.11*(n&255))/255;c=L<.17?mix(c1,'#a3adbd',.5):mix(c1,'#10151c',.42)}/* a black or navy team: a lighter floor instead */d=mix(d1,c,.52);const s=mix(c,'#000000',.14);g.save();g.beginPath();g.rect(0,0,FW,10);g.clip();g.fillStyle=c;g.fillRect(0,0,FW,10);g.fillStyle=s;
+  if(k===0)for(let i=-6;i<60;i+=3){g.beginPath();g.moveTo(i,10);g.lineTo(i+1.5,10);g.lineTo(i+11.5,0);g.lineTo(i+10,0);g.fill()}
+  if(k===2)for(let i=-12;i<64;i+=7){g.beginPath();g.moveTo(i,10);g.lineTo(i+3.5,10);g.lineTo(i+8.5,0);g.lineTo(i+5,0);g.fill()}
+  if(k===3)for(let i=-6;i<60;i+=6){g.beginPath();g.moveTo(i,10);g.lineTo(i+3,5);g.lineTo(i+6,10);g.lineTo(i+6,7);g.lineTo(i+3,2);g.lineTo(i,7);g.fill();g.beginPath();g.moveTo(i,4);g.lineTo(i+3,-1);g.lineTo(i+6,4);g.lineTo(i+6,1);g.lineTo(i+3,-4);g.lineTo(i,1);g.fill()}
+  if(k===4)for(let i=0;i<22;i++)for(let j=0;j<4;j++)if((i+j)%2)g.fillRect(i*2.5,j*2.5,2.5,2.5);
+  if(k===5)for(let i=0;i<14;i++)for(let j=0;j<3;j++){const x=i*4+(j%2?2:0),y=j*5;g.beginPath();g.moveTo(x,y-2.4);g.lineTo(x+1.9,y);g.lineTo(x,y+2.4);g.lineTo(x-1.9,y);g.fill()}
+  g.strokeStyle=d;g.lineWidth=.42;g.strokeRect(.95,.95,FW-1.9,8.1);
+  const L=[[6.6,mix(c,'#000000',.55)],[4.2,d]],n=name.length;const sc=Math.min(1.2,35/(n*17.5*6.4/18));g.translate(FW/2,5);g.globalAlpha=.9;stroke(g,name,5.4,L,sc,2.5);
+  [-1,1].forEach(q=>{g.save();g.translate(q*(FW/2-4.6),0);mark(g,let_,5,d,mix('#ffffff',c,.45));g.restore()});g.restore()};
+let markId='M';const mark=(g,ch,h,d,wh='#fff')=>{if(markId==='M'){stroke(g,ch,h,[[6.8,wh],[4.2,d]]);return}const H=h*.95;blob(g,markId,ch,H,6.8,wh);blob(g,markId,ch,H,4.2,d);inner(g,markId,H,wh)};
+/* the logo at midfield: a thin white line, a border in the team's color, grass a little lighter inside, so men stand on grass (the owner: figures must be seen) */
+const mid=(art,ch,c0)=>{const c=mix(c0,'#ffffff',.24),K=40,W=20*K,H=13,mk=()=>{const v=document.createElement('canvas');v.width=v.height=W;return v},out=mk(),g=out.getContext('2d'),lay=(L,a)=>{const v=mk(),q=v.getContext('2d');q.setTransform(K,0,0,K,W/2,W/2);for(const[w,col,cut]of L){q.globalCompositeOperation=cut?'destination-out':'source-over';blob(q,art,ch,H,w,cut?'#000':col)}if(L.some(l=>l[2])){q.globalCompositeOperation='source-over';inner(q,art,H,'#fff')}g.globalAlpha=a;g.drawImage(v,0,0)};
+lay([[9.6,'#fff'],[8.6,c],[5.6,0,1]],.85);lay([[5.6,'#fff']],.16);return out};
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.3*(n>>16)+.59*(n>>8&255)+.11*(n&255))/255};
+return{stroke,mix,pale:h=>lum(h)>.62,grassy:h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return g>r*1.25&&g>b*1.25&&g>50},ez,mid,mark,is:a=>a==='M'||a==='ball'||a==='crest'||!!ART[a],use:a=>{markId=a},name:t=>[...t].filter(c=>c===' '||GLY[c]).join('').trim()||'HOME'};
+})();
+/* PPEND: the stand behind an end zone (board #683). One drawing for both engines, seen from above: s = yards outward from the end line (0 to LEN), y = yards across the field, from -M to FW+M.
+   paint(px, py, o) -> a canvas, LEN*px wide and (FW+2M)*py high, the end line at its left edge. px, py = pixels a yard; o = {c, d: the home team's two colours, full: how full the seats are (.8), park: 1 = PIXEL's sand}
+   PART = where the grass strip, the wall and the seats begin and end in s; rise(s) -> [x, z] stands it up for cameras that look from the side: the wall is upright, the seats climb. Quiet on purpose: everything is dark and close in tone. Standalone, no page globals. */
+var PPEND=(function(){'use strict';
+const FW=160/3,M=8,LEN=40,PART={grass:[0,4.6],wall:[4.6,5.8],seats:[5.8,40]};
+const v3=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>{a=v3(a);b=v3(b);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')},lum=h=>{const q=v3(h);return(q[0]*.3+q[1]*.59+q[2]*.11)/255};
+function paint(px,py,o){o=o||{};const wide=px/py>1.6,ROW=wide?.75:1.45;   /* PIXEL's yard is 12 pixels one way and under 5 the other: a man is a small square there too */
+ const cv=document.createElement('canvas');cv.width=Math.round(LEN*px);cv.height=Math.round((FW+2*M)*py);const c=cv.getContext('2d');let sd=7;const R=()=>(sd=sd*16807%2147483647)/2147483647;
+ const Y=y=>(y+M)*py,q=(s,y,ws,wy,col)=>{const a=Math.round(s*px),b=Math.round(Y(y));c.fillStyle=col;c.fillRect(a,b,Math.max(1,Math.round((s+ws)*px)-a),Math.max(1,Math.round(Y(y+wy))-b))};
+ const T=lum(o.c||'#7a1522')>.62?mix(o.c,'#0b1020',.55):mix(o.c||'#7a1522','#0b1020',.32),T2=mix(o.d||'#ffc324','#0b1020',.3),all=FW+2*M;
+ /* the strip behind the end line: the field's sand or a darker grass, and the white border */
+ q(0,-M,4.6,all,o.park?'#8f8764':'#2a6632');for(let i=0;i<260;i++)q(R()*4.4,-M+R()*all,.18,.35,o.park?'#847c5a':'#26602e');q(0,0,.34,FW,'#eef2f0');q(4.05,-M,.55,all,'rgba(0,0,0,.28)');
+ /* the wall: pads in the team's colour with a light top edge */
+ q(4.6,-M,1.2,all,T);for(let y=-M;y<FW+M;y+=4.2)q(4.6,y,1.2,.22,mix(T,'#000000',.45));q(4.6,-M,.18,all,mix(T,'#000000',.35));q(5.55,-M,.25,all,mix(T,'#ffffff',.45));
+ /* the seats: rows across the field, stairs between the blocks, one walkway */
+ const S0='#222d42',S1='#2c3951',ST='#3b475d',CR=['#6f7d96','#4d5d7c','#8b8f9c','#5b6a52','#7a6656'].map(h=>mix(h,S0,.25)),HM=mix(T,'#ffffff',.14),H2=mix(T2,S0,.25),HR=['#3a2c24','#241d1b','#6e5236','#8a6d49','#4c3527',o.c||'#7a1522'].map(h=>mix(h,S0,.2));   /* heads from above: hair and caps */
+ q(5.8,-M,LEN-5.8,all,S0);const W0=20.8,W1=22.6,stairs=[];for(let y=FW/2-5.5;y>-M-12;y-=11)stairs.unshift(y);for(let y=FW/2+5.5;y<FW+M+12;y+=11)stairs.push(y);
+ for(let s=6.2;s<LEN;s+=ROW){if(s+ROW>W0&&s<W1)continue;q(s,-M,wide?.17:.42,all,S1);
+  for(let y=-M+.3+(R()*.5);y<FW+M;y+=1.02){if(stairs.some(t=>y>t-1.15&&y<t+.7))continue;const r=R(),k=R(),j=(R()-.5)*.3,z=R(),b=(R()-.5)*(wide?.12:.3);if(r>(o.full||.86))continue;const col=k<.46?HM:k<.6?H2:CR[Math.floor(R()*5)],hd=HR[Math.floor(z*6)];
+   if(wide){const X=Math.round((s+.3+b)*px),V=Math.round(Y(y+j));c.fillStyle=col;c.fillRect(X,V-1,4,5);c.fillRect(X+1,V-2,3,7);c.fillStyle=hd;c.fillRect(X+2,V,3,3)}
+   else{const X=(s+.72+b)*px,V=Y(y+j+.4);c.fillStyle=col;c.beginPath();c.ellipse(X,V,.36*px,.5*py,0,0,7);c.fill();c.fillStyle=hd;c.beginPath();c.arc(X+.14*px,V,.25*px,0,7);c.fill()}}}
+ for(const t of stairs){q(5.8,t-.55,LEN-5.8,1.1,ST);for(let s=6.2;s<LEN;s+=ROW/2)q(s,t-.55,.16,1.1,'#2f3a4e')}
+ q(W0,-M,W1-W0,all,ST);q(W0,-M,.2,all,'#59667f');q(W1-.2,-M,.2,all,'#262f41');
+ /* it gets darker towards the back */
+ const g=c.createLinearGradient(5.8*px,0,cv.width,0);g.addColorStop(0,'rgba(8,12,24,.10)');g.addColorStop(1,'rgba(8,12,24,.62)');c.fillStyle=g;c.fillRect(5.8*px,0,cv.width,cv.height);return cv}
+const rise=s=>s<=4.6?[s,0]:s<=5.8?[4.6+(s-4.6)*.05,(s-4.6)*1.25]:[4.66+(s-5.8)*.86,1.5+(s-5.8)*.5];
+return{FW,M,LEN,PART,paint,rise}})();
+if(typeof module!=='undefined')module.exports=PPEND;
 /* spriteview.js - L3D 1.42 (#393): LOOK: SPRITES. PPNEW.spriteView(canvas, overlay, opts): the same calls as PPNEW.view (prepare, show, draw, camera, flip, flipped,
    resize, pause, hurry, walking, project, aimDir, tags, tagAt, cam, dispose, memory), drawn on a plain 2D canvas: no WebGL, no three.js, no 3D models.
    The camera is the 3D look's own lens (lens3d.js, ppLens), so SIDE and BEHIND watch from the same places in both LOOKs; the tags, eye, aim and routes are
@@ -1185,7 +1349,7 @@ function ppFilmPlayer(PP, src, hooks, o) {
   const G = typeof window !== 'undefined' ? window : globalThis, PP = G.PPNEW = G.PPNEW || {};
   const SPR = { H: 2.0, LOS: '#4df0ff', FD: '#ffd400',      /* L3D 1.60 (#501): PIXEL's line colours */
     GRASS: '#2f8a3a', GRASS2: '#2b8035', LINE: 'rgba(255,255,255,0.9)', NUM: 'rgba(255,255,255,0.85)', NEAR: 0.6, RMAX: 10,
-    MAN: { behind: 1.4, side: 1.45, classic: 1.25 } };      /* 1.67 (#577): about as tall as the 3D men in every camera */      /* L3D 1.61 (#533): the men (and the ball in their hands) drawn this much bigger than life in each camera; from the side they were about 18 px tall on a phone */      /* a man is about 2 yd tall; line colours as the 3D look's */
+    MAN: { behind: 1.4, side: 1.45, classic: 1 } };      /* L3D 1.84 (#696, owner, Dec 29: 'switch back to the smaller sprites'): PIXEL VIEW 1.25 to 1, exactly PIXEL's size */      /* 1.67 (#577): about as tall as the 3D men in every camera */      /* L3D 1.61 (#533): the men (and the ball in their hands) drawn this much bigger than life in each camera; from the side they were about 18 px tall on a phone */      /* a man is about 2 yd tall; line colours as the 3D look's */
   if (!PP.viewOptions) PP.viewOptions = function () { return ppCamOptions(); };      /* L3D 1.55 (#477): the view's rows for the game's SETTINGS list; PPNEW.options() can add them to its own */
   PP.spriteView = function (canvas, overlay, opts) {
     opts = opts || {}; const teams = opts.teams || { off: TEAM_A, def: TEAM_B };
@@ -1218,7 +1382,7 @@ function ppFilmPlayer(PP, src, hooks, o) {
     }
     /* SIM yards (y as the sim's) go into the 3D look's world (V: y -> -y) before projecting */
     function cam3(x, y, z) { const c = camNow, dx = x - c.p[0], dy = -y - c.p[1], dz = (z || 0) - c.p[2]; return [dx * c.r[0] + dy * c.r[1] + dz * c.r[2], dx * c.u[0] + dy * c.u[1] + dz * c.u[2], dx * c.f[0] + dy * c.f[1] + dz * c.f[2]]; }
-    const shk = { x: 0, y: 0 }, shkM = {};      /* L3D 1.61 (#535): the hit's shake, as a share of the picture */
+    const shk = { x: 0, y: 0 }, shkM = {}, liftM = {};      /* L3D 1.61 (#535): the hit's shake, as a share of the picture */
     function toScr(q, w, h) { const c = camNow; return { x: ((q[0] / (q[2] * c.t * c.a) + 1) / 2 + shk.x) * w, y: ((1 - q[1] / (q[2] * c.t)) / 2 + shk.y) * h }; }
     function scr(x, y, z, w, h) { if (!camNow) return { x: 0, y: 0, hide: true }; const q = cam3(x, y, z); if (q[2] < SPR.NEAR) return { x: 0, y: 0, hide: true }; const p = toScr(q, w || W(), h || H()); p.hide = false; return p; }
     function OW() { return overlay && overlay !== canvas ? overlay.width : W(); } function OH() { return overlay && overlay !== canvas ? overlay.height : H(); }
@@ -1232,31 +1396,83 @@ function ppFilmPlayer(PP, src, hooks, o) {
     }
     function fillPoly(pts, col) { const P = clipPoly(pts); if (P.length < 3) return; ctx.beginPath(); ctx.moveTo(P[0].x, P[0].y); for (let i = 1; i < P.length; i++) ctx.lineTo(P[i].x, P[i].y); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); }
     function line(x1, y1, x2, y2, col, w, dash) { const P = clipPoly([[x1, y1, 0], [x2, y2, 0]]); if (P.length < 2) return; ctx.beginPath(); ctx.moveTo(P[0].x, P[0].y); ctx.lineTo(P[1].x, P[1].y); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); }
+    /* L3D 1.77 (#644): many lines of one colour and width in ONE path (the hash marks were 320 strokes a frame); a line wholly outside the picture is left out */
+    function lines(L, col, w) {
+      const cw = W(), ch = H(); ctx.beginPath(); let n = 0;
+      for (let i = 0; i < L.length; i++) { const q = L[i], a = cam3(q[0], q[1], 0), b = cam3(q[2], q[3], 0); let p, r; if (a[2] < SPR.NEAR && b[2] < SPR.NEAR) continue;
+        if (a[2] < SPR.NEAR || b[2] < SPR.NEAR) { const P = clipPoly([[q[0], q[1], 0], [q[2], q[3], 0]]); if (P.length < 2) continue; p = P[0]; r = P[1]; } else { p = toScr(a, cw, ch); r = toScr(b, cw, ch); }
+        if (Math.max(p.x, r.x) < -9 || Math.min(p.x, r.x) > cw + 9 || Math.max(p.y, r.y) < -9 || Math.min(p.y, r.y) > ch + 9) continue; ctx.moveTo(p.x, p.y); ctx.lineTo(r.x, r.y); n++; }
+      if (n) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash([]); ctx.stroke(); }
+    }
+    const HASH = (function () { const L = []; for (let x = 11; x < 110; x++) if (x % 5) [FW / 2 - 3.08, FW / 2 + 3.08, 1, FW - 1].forEach(function (y) { L.push([x, y - 0.35, x, y + 0.35]); }); return L; })(), TENS = [], FIVES = []; for (let x = 10; x <= 110; x += 5) (x % 10 ? FIVES : TENS).push([x, 0, x, FW]);
     /* ---- the field ---- */
-    /* L3D 1.49 (#431): a picture the game hands in (a season emblem), painted on the grass at midfield, CLASSIC's size (17 x 23.8 yd: 204 x 115 of its field pixels).
-       Drawn as a grid of small flat pieces so it lies on the turf in every camera; men, ball, routes and marks go on top. FLIP turns it round (it never mirrors). */
-    const MF = { img: null, w: 17, h: 23.77, N: 8 };
-    function drawMid() {
-      const im = MF.img; if (!im || !(im.width > 0) || !camNow) return; const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, N = MF.N, fl = S.flip ? -1 : 1;
-      const F = function (u, v) { return scr(60 + fl * (u - 0.5) * MF.w, FW / 2 + fl * (v - 0.5) * MF.h, 0); };      /* u across the image (along the field), v down it (toward the near sideline) */
-      const sw = iw / N, sh = ih / N; ctx.save();
-      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = F(i / N, j / N), b = F((i + 1) / N, j / N), c = F(i / N, (j + 1) / N); if (a.hide || b.hide || c.hide) continue;
-        ctx.setTransform((b.x - a.x) / sw, (b.y - a.y) / sw, (c.x - a.x) / sh, (c.y - a.y) / sh, a.x, a.y); ctx.drawImage(im, i * sw, j * sh, Math.min(sw * 1.04, iw - i * sw), Math.min(sh * 1.04, ih - j * sh), 0, 0, Math.min(sw * 1.04, iw - i * sw), Math.min(sh * 1.04, ih - j * sh)); }
+    /* L3D 1.76 (#640): Art's end zones and the home team's logo at midfield, the drawings of the 3D look (fieldart.js). The game hands in opts.field, always the home team's:
+       { logo, letter, ez: 0 to 5, mid }, as for the 3D view. Each is painted once, flat, at PXY pixels a yard, and laid on the grass as a grid of small pieces.
+       The logo is painted together with the grass under it, so the pieces can overlap without a seam showing. */
+    const HM = ppHome(teams.off, teams.def), HF = opts.field || HM.field || {}, HN = FART.name(String(HM.nm || '').toUpperCase().trim().split(/\s+/).slice(-1)[0]), HL = FART.name(String(HF.letter || HM.nm || HN).toUpperCase())[0], HI = FART.is(HF.logo) ? HF.logo : 'M', HC = HM.lk.c, HD = HM.lk.d === HC ? '#ffffff' : HM.lk.d;
+    const PXY = 24, MXY = 36, LW = 20, ART = { ez: null, mid: null, key: '' };
+    function halves(im) { const L = [im]; while (L.length < 4) { const p = L[L.length - 1], c = document.createElement('canvas'); c.width = p.width >> 1; c.height = p.height >> 1; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(p, 0, 0, c.width, c.height); L.push(c); } return L; }      /* the picture and three smaller copies: the far ones neither flicker nor cost much */
+    function lay(L, F, N0, M0) {      /* the picture over the patch of grass F(u, v), u across it and v down it, both 0 to 1; at most N0 x M0 pieces, fewer when it is far off or flat */
+      const w = ctx.canvas.width, h = ctx.canvas.height, hyp = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }, p00 = F(0, 0), p10 = F(1, 0), p01 = F(0, 1), p11 = F(1, 1), pm = F(0.5, 0), pn = F(0.5, 1), pl = F(0, 0.5), pr = F(1, 0.5); let N = N0, M = M0, im = L[0]; if (p00.hide && p10.hide && p01.hide && p11.hide) return;
+      if (![p00, p10, p01, p11, pm, pn, pl, pr].some(function (q) { return q.hide; })) {
+        const X = [p00.x, p10.x, p01.x, p11.x], Y = [p00.y, p10.y, p01.y, p11.y]; if (Math.max.apply(0, X) < 0 || Math.min.apply(0, X) > w || Math.max.apply(0, Y) < 0 || Math.min.apply(0, Y) > h) return;
+        const off = function (a, b, m) { return Math.hypot((a.x + b.x) / 2 - m.x, (a.y + b.y) / 2 - m.y); }, tw = Math.hypot(p00.x + p11.x - p10.x - p01.x, p00.y + p11.y - p10.y - p01.y);      /* how far it bends along u, along v, and twists, in pixels */
+        N = Math.max(1, Math.ceil(Math.sqrt(Math.max(off(p00, p10, pm), off(p01, p11, pn)) / 0.4))); M = Math.max(1, Math.ceil(Math.sqrt(Math.max(off(p00, p01, pl), off(p10, p11, pr)) / 0.4)));
+        while (N * M < tw / 0.9 && (N < N0 || M < M0)) { if (N < N0 && (N / N0 <= M / M0 || M >= M0)) N++; else M++; } N = Math.min(N, N0); M = Math.min(M, M0);
+        const across = Math.max(hyp(p00, p10), hyp(p01, p11)); for (let i = 1; i < L.length && L[i].width >= across * 0.8; i++) im = L[i]; }
+      const sw = im.width / N, sh = im.height / M, P = []; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) P.push(F(i / N, j / M));
+      ctx.save(); ctx.imageSmoothingEnabled = true;
+      for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const q = j * (N + 1) + i, a = P[q], b = P[q + 1], c = P[q + N + 1], d = P[q + N + 2]; if (a.hide || b.hide || c.hide || d.hide) continue;
+        if (Math.max(a.x, b.x, c.x, d.x) < 0 || Math.min(a.x, b.x, c.x, d.x) > w || Math.max(a.y, b.y, c.y, d.y) < 0 || Math.min(a.y, b.y, c.y, d.y) > h) continue;
+        const ww = Math.min(sw * 1.06, im.width - i * sw), hh = Math.min(sh * 1.06, im.height - j * sh);
+        ctx.setTransform((b.x - a.x) / sw, (b.y - a.y) / sw, (c.x - a.x) / sh, (c.y - a.y) / sh, a.x, a.y); ctx.drawImage(im, i * sw, j * sh, ww, hh, 0, 0, ww, hh); }
       ctx.restore();
     }
-    /* L3D 1.66 (#569): the home team's name painted in both end zones, as the 3D look has it: the last word of the name, read from the field of play, never mirrored */
-    const EZ = { c: null, key: '' };
-    function drawEz() {
-      if (!camNow) return; const tm = ppHome(teams.off, teams.def), nm = String(tm.nm || '').trim().split(/\s+/).slice(-1)[0]; if (!nm) return;
-      let ps = false; try { ps = !!(document.fonts && document.fonts.check('40px "Press Start 2P"') && Array.from(document.fonts).some(function (f) { return /Press Start/.test(f.family) && f.status === 'loaded'; })); } catch (e) {}
-      const key = nm + '|' + tm.lk.c + '|' + tm.lk.d + '|' + ps;
-      if (EZ.key !== key) { const fs = 80, fn = ps ? fs + 'px "Press Start 2P"' : '900 ' + fs + 'px Arial Black, Arial, sans-serif', c = document.createElement('canvas'); let g = c.getContext('2d'); g.font = fn; const w = Math.ceil(g.measureText(nm).width) + 16;
-        c.width = w; c.height = fs + 16; g = c.getContext('2d'); g.font = fn; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.45)'; g.strokeText(nm, w / 2, c.height / 2 + (ps ? 4 : 0)); g.fillStyle = tm.lk.d === tm.lk.c ? '#ffffff' : tm.lk.d; g.fillText(nm, w / 2, c.height / 2 + (ps ? 4 : 0)); EZ.c = c; EZ.key = key; }
-      const im = EZ.c, h = 6.4, wd = Math.min(FW - 9, h * im.width / im.height), N = 24, M = 5, sw = im.width / N, sh = im.height / M; ctx.save(); ctx.globalAlpha = 0.9; ctx.imageSmoothingEnabled = true;
-      [[115, 1], [5, -1]].forEach(function (E) { const F = function (u, v) { return scr(E[0] + E[1] * (0.5 - v) * h, FW / 2 + E[1] * (u - 0.5) * wd, 0); };
-        for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = F(i / N, j / M), b = F((i + 1) / N, j / M), c = F(i / N, (j + 1) / M); if (a.hide || b.hide || c.hide) continue;
-          ctx.setTransform((b.x - a.x) / sw, (b.y - a.y) / sw, (c.x - a.x) / sh, (c.y - a.y) / sh, a.x, a.y); ctx.drawImage(im, i * sw, j * sh, sw, sh, 0, 0, sw * 1.06, sh * 1.06); } });
-      ctx.restore();
+    function onGrass(x, y) { return scr(x, y, 0); }
+    function drawEz(at) {      /* at(x, y): where that yard lies on the screen */
+      if (!camNow || HF.ez === 6) return;
+      if (!ART.ez) { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.round(FW * PXY); c.height = 10 * PXY; g.setTransform(PXY, 0, 0, PXY, 0, 0); FART.use(HI); FART.ez(g, HF.ez >= 0 && HF.ez < 7 ? HF.ez | 0 : 1, HC, HD, HN, HL); ART.ez = halves(c); }
+      [[120, -1], [0, 1]].forEach(function (E) { lay(ART.ez, function (u, v) { return at(E[0] + E[1] * v * 10, E[1] < 0 ? u * FW : (1 - u) * FW); }, 40, 6); });
+    }
+    /* L3D 1.83 (#683): Art's stands behind both end zones (endstand.js, PPEND): painted once in the home team's colors, laid flat in PIXEL VIEW, stood up (grass, wall, seats) in SIDE and BEHIND.
+       Not drawn: the one the camera itself stands in (BEHIND, near its own goal line) */
+    const ES = { PX: 14, DARK: '#10182a' };
+    function drawEnds(flat) {
+      if (!camNow || typeof PPEND === 'undefined') return;
+      const wide = flat || S.camView === 'behind', X = wide ? 32 : 0, M = PPEND.M + X, T = FW + 2 * M, K = wide ? 'W' : 'N';      /* from behind and from above it goes on 32 yards to both sides: the seats and the wall mirrored, the grass its own edge again */
+      if (!ES[K]) { const px = ES.PX, im = ES.im || (ES.im = PPEND.paint(px, px, { c: HC, d: HD })), h0 = im.height, e = Math.round(X * px), m8 = Math.round(PPEND.M * px);
+        ES[K] = ['grass', 'wall', 'seats'].map(function (n) { const a = PPEND.PART[n], c = document.createElement('canvas'), g = c.getContext('2d'); c.width = h0 + 2 * e; c.height = Math.round((a[1] - a[0]) * px);
+          const put = function (m, x) { g.setTransform(0, 1, m, 0, x, 0); g.drawImage(im, -a[0] * px, 0); };      /* the picture's y runs along u, its s down v; m = -1: mirrored */
+          if (e) { if (n === 'grass') { for (let i = 0; i < 4; i++) { put(1, i * m8); } g.setTransform(1, 0, 0, 1, 0, 0); g.save(); g.beginPath(); g.rect(e + h0 - m8, 0, 9999, c.height); g.clip(); for (let i = 4; i > 0; i--) { put(-1, e + h0 + i * m8); } g.restore(); } else { put(-1, e); put(-1, e + 2 * h0); } }
+          put(1, e); return { a: a, L: halves(c) }; }); }
+      /* drawn into a canvas of its own with fewer pixels (a quiet background), and again only when the camera has moved: then it's one picture a frame */
+      const w = W(), h = H(), k = Math.min(1, Math.max(0.5, 844 / w)), cw = Math.ceil(w * k), ch = Math.ceil(h * k), cn = camNow, key = [cw, ch, K, flat, cn.t, cn.a, shk.x, shk.y].concat(cn.p, cn.f).map(function (q) { return typeof q === 'number' ? q.toFixed(4) : q; }).join();
+      if (ES.key !== key) { ES.key = key; const c = ES.c || (ES.c = document.createElement('canvas')), live = ctx, B = [1e9, 1e9, -1e9, -1e9]; if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+        const P = function (E, s, y) { if (flat) return scr(E[0] + E[1] * s, y, 0, cw, ch); const q = PPEND.rise(s); return scr(E[0] + E[1] * q[0], y, q[1], cw, ch); };
+        const see = [[FL, 1], [0, -1]].filter(function (E) { if (!flat && (cn.p[0] - E[0]) * E[1] > 4) return false; const Q = []; [0, 5.8, 40].concat(flat ? 100 : []).forEach(function (s) { [-M, FW / 2, FW + M].forEach(function (y) { Q.push(P(E, s, y)); }); }); const V = Q.filter(function (q) { return !q.hide; }); if (!V.length) return false;
+          const hid = V.length < Q.length, x = V.map(function (q) { return q.x; }), y = V.map(function (q) { return q.y; }), b = hid ? [0, 0, cw, ch] : [Math.min.apply(0, x), Math.min.apply(0, y), Math.max.apply(0, x), Math.max.apply(0, y)]; if (b[0] > cw || b[1] > ch || b[2] < 0 || b[3] < 0) return false;
+          B[0] = Math.min(B[0], b[0]); B[1] = Math.min(B[1], b[1]); B[2] = Math.max(B[2], b[2]); B[3] = Math.max(B[3], b[3]); return true; });
+        ES.b = null; if (see.length) { const x0 = Math.max(0, Math.floor(B[0]) - 2), y0 = Math.max(0, Math.floor(B[1]) - 2), x1 = Math.min(cw, Math.ceil(B[2]) + 2), y1 = Math.min(ch, Math.ceil(B[3]) + 2); ES.b = [x0, y0, x1 - x0, y1 - y0]; ctx = c.getContext('2d');
+          try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cw, ch); see.forEach(function (E) {
+            if (flat) { const s = PPEND.LEN - 0.2, q = [P(E, s, -M), P(E, s + 60, -M), P(E, s + 60, FW + M), P(E, s, FW + M)]; ctx.beginPath(); q.forEach(function (o, i) { if (i) ctx.lineTo(o.x, o.y); else ctx.moveTo(o.x, o.y); }); ctx.closePath(); ctx.fillStyle = ES.DARK; ctx.fill(); }
+            ES[K].forEach(function (p) { lay(p.L, function (u, v) { return P(E, p.a[0] + (p.a[1] - p.a[0]) * v, -M + u * T); }, 24, 14); }); }); } finally { ctx = live; } } }
+      if (ES.b) { const b = ES.b; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(ES.c, b[0], b[1], b[2], b[3], b[0] * w / cw, b[1] * h / ch, b[2] * w / cw, b[3] * h / ch); ctx.restore(); }
+    }
+    /* L3D 1.81 (#661): END ZONES NONE: the field's own grass and white lines at 45 degrees every 2.5 yards (NONE: how white, how wide in yards); no colour, no name. poly(points in yards, colour) */
+    const NONE = { ON: HF.ez === 6, A: 0.42, W: 0.3 };
+    function plainEz(poly, grass) { if (!NONE.ON) return; const h = NONE.W * 0.7071; [[0, 1], [FL, -1]].forEach(function (E) { const x = function (u) { return E[0] + E[1] * u; }, cl = function (v) { return Math.max(0, Math.min(FW, v)); }; poly([[x(0), 0], [x(10), 0], [x(10), FW], [x(0), FW]], grass);
+      for (let v = -10; v < FW; v += 2.5) { const u0 = Math.max(0, -v), u1 = Math.min(10, FW - v); if (u1 - u0 > 0.05) poly([[x(u0), cl(v + u0 - h)], [x(u1), cl(v + u1 - h)], [x(u1), cl(v + u1 + h)], [x(u0), cl(v + u0 + h)]], 'rgba(255,255,255,' + NONE.A + ')'); } }); }
+    /* What lies at midfield: the game's picture (a season emblem, #431, midfield()), else the home team's logo. Painted once with its two greens under it, cut to its own size; FLIP turns it round, it never mirrors. */
+    const MF = { img: null, w: 17, h: 23.77 };
+    function drawLogo(g1, g2, at) {      /* g1, g2: the two greens it lies on */
+      if (!camNow || !MF.img && (HF.mid === 'none' || HF.mid === 'emblem')) return; const fl = S.flip ? -1 : 1, src = MF.img, key = g1 + g2 + fl; if (src && !((src.naturalWidth || src.width) > 0)) return;      /* still loading */
+      if (ART.key !== key || ART.src !== src || src && (ART.w !== MF.w || ART.h !== MF.h)) { let p = src, w = MF.w, h = MF.h, pw = MF.w, ph = MF.h;
+        if (!src) { FART.use(HI); p = FART.mid(HF.mid === 'monogram' ? 'M' : HF.mid === 'star' || HF.mid === 'shield' ? HF.mid : HI, HL, FART.grassy(HC) ? HD : HC); const z = p.width, D = p.getContext('2d').getImageData(0, 0, z, z).data; let hx = 0, hy = 0; for (let y = 0; y < z; y += 4) for (let x = 0; x < z; x += 4) if (D[(y * z + x) * 4 + 3] > 8) { hx = Math.max(hx, Math.abs(x - z / 2)); hy = Math.max(hy, Math.abs(y - z / 2)); }
+          pw = ph = LW; w = Math.min(LW, 2 * (hx + 8) * LW / z); h = Math.min(LW, 2 * (hy + 8) * LW / z); }
+        const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.round(w * MXY); c.height = Math.round(h * MXY); g.translate(c.width / 2, c.height / 2);
+        for (let i = -4; i < 4; i++) { g.fillStyle = (fl > 0 ? i + 4 : 3 - i) % 2 ? g2 : g1; g.fillRect(i * 5 * MXY, -c.height, 5 * MXY + 1, 2 * c.height); }
+        g.imageSmoothingQuality = 'high'; g.drawImage(p, -pw * MXY / 2, -ph * MXY / 2, pw * MXY, ph * MXY); ART.mid = halves(c); ART.w = w; ART.h = h; ART.src = src; ART.key = key; }
+      lay(ART.mid, function (u, v) { return at(60 + fl * (u - 0.5) * ART.w, FW / 2 + fl * (v - 0.5) * ART.h); }, 16, 12);
     }
     /* L3D 1.50 (#441): goalposts at both ends (the engine's: 1 yd past the end line, crossbar 3.33 yd up, uprights 6.17 yd apart and 10 yd tall), as the 3D look has them */
     const postO = { a: 1, b: 1 };      /* L3D 1.56 (#475 step 4): as the 3D look's L3D_POSTFADE: a post between the camera and the ball, near the camera, fades */
@@ -1277,51 +1493,68 @@ function ppFilmPlayer(PP, src, hooks, o) {
       for (let i = 0; i < 300; i++) { g.fillStyle = r() < 0.5 ? 'rgba(0,0,0,.11)' : 'rgba(255,255,255,.07)'; g.fillRect(r() * 63 | 0, r() * 63 | 0, r() < 0.3 ? 2 : 1, 1); }
       for (let i = 0; i < 46; i++) { g.fillStyle = r() < 0.6 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.08)'; g.fillRect(r() * 63 | 0, r() * 62 | 0, 1, 2); }
       grassC = c; return c; }
+    /* L3D 1.77 (#644): all that is painted on the grass is painted ONCE, into a canvas of its own as long as the field, and slid along with the camera; only the two live lines and the posts are drawn every frame.
+       It is painted again when the size, FLIP, the emblem or the number font changes, and only once the camera has held its size for three frames (while it zooms, the field is painted live as before) */
+    const FC = { c: null, k: null, A: 0, D: 0, ox: 0, oy: 0, img: null, w: 0, font: false, n: 0, lA: 0, lD: 0, MAX: 12e6, builds: 0 };
+    function fontIn() { if (!FC.font && (FC.n++ % 30) === 0) try { FC.font = !document.fonts || document.fonts.check('16px "Press Start 2P"') && Array.from(document.fonts).some(function (f) { return /Press Start/.test(f.family) && f.status === 'loaded'; }); } catch (e) { FC.font = true; } return FC.font; }
+    function slideField(A, B, Cc, D, P0, R, top) {
+      const len = 128 * PXF.PPY, band = 2.6 * R / FW, same = Math.abs(A - FC.lA) * len < 0.4 && Math.abs(D - FC.lD) * R < 0.4; FC.held = same ? (FC.held || 0) + 1 : 0; if (!same) { FC.lA = A; FC.lD = D; }
+      if (Math.abs(B) * len > 0.6 || !(D > 0)) return false; const wd = Math.ceil(Math.abs(A) * len) + 2, hg = Math.ceil(D * (R + 2 * band)) + 2; if (wd * hg > FC.MAX || wd > 16000) return false;
+      const key = [S.flip, fontIn(), wd, hg, top, MF.w, MF.h, MF.img ? (MF.img.naturalWidth || MF.img.width || 0) : -1].join(), fits = FC.c && FC.k === key && FC.img === MF.img && Math.abs(A - FC.A) * len < 0.4 && Math.abs(D - FC.D) * R < 0.4;
+      if (!fits) { if (FC.held < 3) return false; const c = FC.c || document.createElement('canvas'), live = ctx; if (c.width !== wd || c.height !== hg) { c.width = wd; c.height = hg; }
+        FC.ox = A > 0 ? X0 * A * -1 + 1 : wd - 1 - X0 * A; FC.oy = band * D + 1; ctx = c.getContext('2d'); try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, wd, hg); paintField(A, 0, 0, D, { x: FC.ox, y: FC.oy }, R, top); } finally { ctx = live; }
+        FC.c = c; FC.k = key; FC.img = MF.img; FC.A = A; FC.D = D; FC.builds++; }
+      const s = Cc / D, n = Math.min(60, Math.max(1, Math.ceil(Math.abs(s) * hg))), y0 = Math.round(P0.y - FC.oy), sw = W(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;      /* it leans by a few pixels from top to bottom: straight strips on whole pixels, each at most half a pixel off, are much quicker than a slanted picture */
+      for (let i = 0; i < n; i++) { const a = Math.floor(hg * i / n), b = Math.floor(hg * (i + 1) / n), dx = Math.round(P0.x - FC.ox + s * ((a + b) / 2 - FC.oy)), x0 = Math.max(0, -dx), x1 = Math.min(wd, sw - dx); if (x1 > x0 && b > a) ctx.drawImage(FC.c, x0, a, x1 - x0, b - a, x0 + dx, y0 + a, x1 - x0, b - a); }
+      ctx.restore(); return true;
+    }
+    const X0 = -14 * PXF.PPY;
     function drawFieldPixel() {
       const w = W(), h = H(); ctx.fillStyle = '#16202e'; ctx.fillRect(0, 0, w, h);
       const top = scr(60, FW, 0).y < scr(60, 0, 0).y ? FW : 0, dy = top === FW ? -1 : 1;      /* PIXEL's row 0 is the far sideline */
       const P0 = scr(10, top, 0), PX = scr(10 + 1 / PXF.PPY, top, 0), PY = scr(10, top + dy * FW / PXF.ROWS, 0); if (P0.hide || PX.hide || PY.hide) return false;
-      const A = PX.x - P0.x, B = PX.y - P0.y, Cc = PY.x - P0.x, D = PY.y - P0.y, k = Math.hypot(A, B), R = PXF.ROWS;      /* screen px per PIXEL px */
+      const A = PX.x - P0.x, B = PX.y - P0.y, Cc = PY.x - P0.x, D = PY.y - P0.y, R = PXF.ROWS;      /* screen px per PIXEL px */
+      if (!slideField(A, B, Cc, D, P0, R, top)) paintField(A, B, Cc, D, P0, R, top);
+      if (state && state.phase !== 'between') { const X = function (yd) { return yd * PXF.PPY; }; ctx.save(); ctx.setTransform(A, B, Cc, D, P0.x, P0.y); ctx.fillStyle = SPR.LOS; ctx.fillRect(X(state.los - 10) - 1, 0, 2, R); const fd = marks.fdX !== undefined && marks.fdX !== null ? marks.fdX : null; if (fd !== null && fd < 109.5) { ctx.fillStyle = SPR.FD; ctx.fillRect(X(fd - 10) - 1, 0, 2, R); } ctx.restore(); }
+      drawEnds(true); drawPosts(); return true;
+    }
+    function paintField(A, B, Cc, D, P0, R, top) {
+      const k = Math.hypot(A, B);
       const X = function (yd) { return yd * PXF.PPY; };      /* PIXEL x for a PIXEL yard (0 = left goal line) */
       ctx.save(); ctx.setTransform(A, B, Cc, D, P0.x, P0.y); ctx.imageSmoothingEnabled = false;
       const band = 2.6 * R / FW; ctx.fillStyle = PXF.band; ctx.fillRect(X(-14), -band, X(128), R + 2 * band); ctx.fillStyle = PXF.bandEdge; ctx.fillRect(X(-14), -band, X(128), 2); ctx.fillRect(X(-14), R + band - 2, X(128), 2);      /* the tan band beyond the sidelines */
-      for (let yd = -10; yd < 110; yd += 5) { const ez = yd < 0 || yd >= 100; ctx.fillStyle = ez ? shadeHex(ppHome(teams.off, teams.def).lk.c, 0.55) : (((yd + 10) / 5) % 2 ? PXF.turf : PXF.turf2); ctx.fillRect(X(yd), 0, X(5) + 1, R);
-        if (ez) { ctx.save(); ctx.beginPath(); ctx.rect(X(yd), 0, X(5) + 1, R); ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,.09)'; ctx.lineWidth = 5; ctx.beginPath(); for (let q = -R; q < X(5) + R; q += 14) { ctx.moveTo(X(yd) + q, 0); ctx.lineTo(X(yd) + q + R, R); } ctx.stroke(); ctx.restore(); } }
-      const pat = ctx.createPattern(grassCanvas(), 'repeat'); if (pat) { ctx.fillStyle = pat; ctx.fillRect(X(0), 0, X(100), R); }
+      for (let yd = 0; yd < 100; yd += 5) { ctx.fillStyle = ((yd + 10) / 5) % 2 ? PXF.turf : PXF.turf2; ctx.fillRect(X(yd), 0, X(5) + 1, R); }
+      const at = function (x, y) { const q = X(x - 10), r = (top === FW ? FW - y : y) * R / FW; return { x: P0.x + A * q + Cc * r, y: P0.y + B * q + D * r }; }; drawEz(at); plainEz(function (Q, col) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = col; ctx.beginPath(); Q.forEach(function (q, i) { const s = at(q[0], q[1]); if (i) ctx.lineTo(s.x, s.y); else ctx.moveTo(s.x, s.y); }); ctx.closePath(); ctx.fill(); ctx.restore(); }, PXF.turf2); drawLogo(PXF.turf2, PXF.turf, at);      /* 1.76: under the grain, the lines and the numbers */
+      const pat = ctx.createPattern(grassCanvas(), 'repeat'); if (pat) { ctx.fillStyle = pat; ctx.fillRect(X(NONE.ON ? -10 : 0), 0, X(NONE.ON ? 120 : 100), R); }
       for (let yd = 0; yd <= 100; yd += 5) { ctx.fillStyle = 'rgba(255,255,255,' + (yd % 10 === 0 ? PXF.l10 : PXF.l5) + ')'; ctx.fillRect(X(yd) - 1, 0, 2, R); }
       const hr = [R / 2 - 3.08 * R / FW, R / 2 + 3.08 * R / FW];      /* the engine's hashes (NFL), drawn PIXEL's way */
       for (let yd = 1; yd < 100; yd++) { ctx.fillStyle = 'rgba(255,255,255,.78)'; hr.forEach(function (y) { ctx.fillRect(X(yd) - 1, Math.round(y) - 4, 2, 8); }); const L = yd % 5 === 0 ? 9 : 5; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(X(yd) - 1, 0, 2, L); ctx.fillRect(X(yd) - 1, R - L, 2, L); }
       ctx.fillStyle = '#fff'; ctx.fillRect(X(0) - 2, 0, 4, R); ctx.fillRect(X(100) - 2, 0, 4, R); ctx.fillRect(X(-10), 0, X(120), 3); ctx.fillRect(X(-10), R - 3, X(120), 3);
       [0, 100].forEach(function (yd) { [0, R].forEach(function (y) { ctx.fillStyle = '#ff7a1a'; ctx.fillRect(X(yd) - 3, y - 3, 6, 6); ctx.fillStyle = '#ffd0a0'; ctx.fillRect(X(yd) - 3, y - 3, 6, 2); }); });      /* pylons */
-      if (state && state.phase !== 'between') { ctx.fillStyle = SPR.LOS; ctx.fillRect(X(state.los - 10) - 1, 0, 2, R); const fd = marks.fdX !== undefined && marks.fdX !== null ? marks.fdX : null; if (fd !== null && fd < 109.5) { ctx.fillStyle = SPR.FD; ctx.fillRect(X(fd - 10) - 1, 0, 2, R); } }
       ctx.restore();
       /* the numbers, upright on screen (PIXEL keeps them readable with FLIP too): two digits either side of the line, an arrow toward the nearer goal line, the far row upside down */
       const fs = Math.max(6, Math.round(16 * k)); ctx.save(); ctx.font = fs + 'px "Press Start 2P", monospace'; ctx.textBaseline = 'alphabetic';
-      for (let yd = 10; yd <= 90; yd += 10) { const n = yd <= 50 ? yd : 100 - yd, t = String(n), gs = yd === 50 ? 0 : (scr(10 + (yd < 50 ? 0 : 100), FW / 2, 0).x > scr(10 + yd, FW / 2, 0).x ? 1 : -1);
+      for (let yd = 10; yd <= 90; yd += 10) { const n = yd <= 50 ? yd : 100 - yd, t = String(n), gs = yd === 50 ? 0 : ((yd < 50) === (A > 0) ? -1 : 1);
         [[36.5, false], [3.5, true]].forEach(function (rw) { const rowY = rw[0] / 40 * R, sp = { x: P0.x + A * X(yd) + Cc * rowY, y: P0.y + B * X(yd) + D * rowY }, dl = rw[1] ? -gs : gs;
           ctx.save(); ctx.translate(Math.round(sp.x), Math.round(sp.y)); if (rw[1]) ctx.rotate(Math.PI); ctx.fillStyle = 'rgba(255,255,255,' + PXF.num + ')';
           ctx.textAlign = 'right'; ctx.fillText(t[0], -3 * k, 0); ctx.textAlign = 'left'; ctx.fillText(t[1], 3 * k, 0); const e = 3 * k + ctx.measureText(t[1]).width + 4 * k;
           const ar = function (ex, d2) { ctx.beginPath(); ctx.moveTo(ex, -13 * k); ctx.lineTo(ex, -3 * k); ctx.lineTo(ex + 8 * k * d2, -8 * k); ctx.closePath(); ctx.fill(); };
           if (dl >= 0) ar(e, 1); if (dl <= 0) ar(-e, -1); ctx.restore(); }); }
       ctx.restore();
-      drawEz(); drawMid(); drawPosts(); return true;
     }
     function drawField() {
       if (S.camView === 'classic' && drawFieldPixel()) return;
       const w = W(), h = H(); ctx.fillStyle = '#16202e'; ctx.fillRect(0, 0, w, h);
       fillPoly([[-6, -6], [FL + 6, -6], [FL + 6, FW + 6], [-6, FW + 6]], '#245f2c');      /* the surround */
       for (let x = 10; x < 110; x += 10) fillPoly([[x, 0], [x + 5, 0], [x + 5, FW], [x, FW]], SPR.GRASS); for (let x = 15; x < 110; x += 10) fillPoly([[x, 0], [x + 5, 0], [x + 5, FW], [x, FW]], SPR.GRASS2);
-      fillPoly([[0, 0], [10, 0], [10, FW], [0, FW]], shadeHex(ppHome(teams.off, teams.def).lk.c, 0.55)); fillPoly([[110, 0], [120, 0], [120, FW], [110, FW]], shadeHex(ppHome(teams.off, teams.def).lk.c, 0.55));
+      if (NONE.ON) plainEz(fillPoly, SPR.GRASS2); else { const c = shadeHex(HC, 0.55); fillPoly([[0, 0], [10, 0], [10, FW], [0, FW]], c); fillPoly([[110, 0], [120, 0], [120, FW], [110, FW]], c); }      /* under the drawing: what shows at the picture's near edge */
+      drawEnds(false); drawEz(onGrass); drawLogo(SPR.GRASS, SPR.GRASS2, onGrass);      /* 1.76: under the lines */
       const px = Math.max(1, Math.min(4, h / 220));
-      for (let x = 10; x <= 110; x += 5) line(x, 0, x, FW, SPR.LINE, x % 10 === 0 ? px * 1.2 : px * 0.8);
-      line(0, 0, FL, 0, SPR.LINE, px * 1.6); line(0, FW, FL, FW, SPR.LINE, px * 1.6); line(0, 0, 0, FW, SPR.LINE, px); line(FL, 0, FL, FW, SPR.LINE, px);
-      const hy = [FW / 2 - 3.08, FW / 2 + 3.08, 1, FW - 1];
-      for (let x = 11; x < 110; x++) { if (x % 5 === 0) continue; hy.forEach(function (y) { line(x, y - 0.35, x, y + 0.35, SPR.LINE, px * 0.6); }); }
-      drawEz(); drawMid();
+      lines(TENS, SPR.LINE, px * 1.2); lines(FIVES, SPR.LINE, px * 0.8); lines([[0, 0, FL, 0], [0, FW, FL, FW]], SPR.LINE, px * 1.6); lines([[0, 0, 0, FW], [FL, 0, FL, FW]], SPR.LINE, px); lines(HASH, SPR.LINE, px * 0.6);
       drawPosts();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       /* L3D 1.67 (#577): the numbers lie on the grass as in the 3D look: each row reads from its own sideline, an arrow toward the nearer goal */
-      for (let x = 20; x <= 100; x += 10) { const n = x <= 60 ? x - 10 : 110 - x, gd = x < 60 ? -1 : 1; [[FW - 8, 1], [8, -1]].forEach(function (rw) { const y = rw[0], sg = rw[1], p = scr(x, y, 0), a = scr(x + 0.5, y, 0), b = scr(x, y + 0.5, 0); if (p.hide || a.hide || b.hide) return;
+      for (let x = 20; x <= 100; x += 10) { const n = x <= 60 ? x - 10 : 110 - x, gd = x < 60 ? -1 : 1; [[FW - 8, 1], [8, -1]].forEach(function (rw) { const y = rw[0], sg = rw[1], p = scr(x, y, 0), a = scr(x + 0.5, y, 0), b = scr(x, y + 0.5, 0); if (p.hide || a.hide || b.hide || cam3(x, y, 0)[2] < 6) return;      /* 1.83: a number right under the camera (never in the picture) was stretched into two white beams across it */
           ctx.save(); ctx.setTransform((a.x - p.x) * 2 * sg / 40, (a.y - p.y) * 2 * sg / 40, (b.x - p.x) * 2 * sg / 40, (b.y - p.y) * 2 * sg / 40, p.x, p.y); ctx.fillStyle = SPR.NUM; ctx.font = 'bold 96px Arial, sans-serif'; ctx.fillText(String(n), 0, 0);
           if (n !== 50) { const d2 = gd * sg; ctx.beginPath(); ctx.moveTo(d2 * 112, 0); ctx.lineTo(d2 * 84, -15); ctx.lineTo(d2 * 84, 15); ctx.closePath(); ctx.fill(); } ctx.restore(); }); }
       if (state) { line(state.los, 0, state.los, FW, SPR.LOS, px * 1.6); const fd = marks.fdX !== undefined && marks.fdX !== null ? marks.fdX : null; if (fd !== null && fd < 109.5) line(fd, 0, fd, FW, SPR.FD, px * 1.6); }
@@ -1351,20 +1584,59 @@ function ppFilmPlayer(PP, src, hooks, o) {
     }
     /* CLASSIC's own figures (PPSPR, the game's sprites.js, v5.59): a bitmap per uniform, pose, run frame, facing and size (sizes in steps of about 12%, kept), drawn with its shadow.
        CLASSIC's game unit is 1/12 yd (PPY 12), so R (device px per game unit) = pixels a yard / 12. */
-    const BMP = {}, BMPN = { n: 0 };
+    /* L3D 1.77 (#644): a new picture of a man takes about as long as drawing all 22, and in BEHIND his size changes all through the play. At most BUD.live new ones a frame while the ball is in play (none missing: the nearest size
+       is scaled to fit); before the snap the ones he is likely to need are made ahead, for BUD.ms a frame. The oldest go when there are more than BUD.max. */
+    const BMP = {}, BMPN = { n: 0, f: 0, left: 0, made: 0, late: 0 }, BUD = { live: 2, calm: 6, ms: 3, max: 1000, STEP: 1.12 }, AHEAD = { q: [], st: null, seen: {} };
+    function sizeOf(i) { return Math.pow(BUD.STEP, i); }
+    function shot(kind, side, pose, ph, face, tone, i) { return kind + side + '|' + pose + '|' + ph + '|' + face + '|' + tone + '|' + i; }
+    function makeShot(key, kind, side, pose, ph, face, tone, i) {
+      const P = G.PPSPR, Rq = sizeOf(i), skin = P.SK[tone % P.SK.length][0]; if (!UNI[side]) UNI[side] = sprUni(side === 'off' ? uni.off : uni.def);
+      if (BMPN.n >= BUD.max) { const K = Object.keys(BMP).sort(function (a, b) { return BMP[a].f - BMP[b].f; }).slice(0, BUD.max >> 2); K.forEach(function (k) { delete BMP[k]; BMPN.n--; }); }
+      const b = kind === 'S' ? P.make(UNI[side], skin, pose, ph, face, Rq) : P.frontMake(UNI[side], skin, pose, ph, kind === 'B', Rq * (P.SCALE || 1.15)); BMPN.n++; BMPN.made++; b.f = BMPN.f; b.i = i; return BMP[key] = b;
+    }
+    function getShot(kind, side, pose, ph, face, tone, i) {
+      const key = shot(kind, side, pose, ph, face, tone, i); let b = BMP[key]; if (!b && (state.phase === 'live' || opts.saver === true && state.phase !== 'pre')) b = BMP[shot(kind, side, pose, ph, face, tone, i + 1)] || BMP[shot(kind, side, pose, ph, face, tone, i - 1)];      /* the next size up or down, 12% away, does as well while everybody runs */
+      if (!b && BMPN.left > 0) { BMPN.left--; b = makeShot(key, kind, side, pose, ph, face, tone, i); }
+      if (!b) { for (let d = 1; d < 5 && !b; d++) b = BMP[shot(kind, side, pose, ph, face, tone, i + d)] || BMP[shot(kind, side, pose, ph, face, tone, i - d)];
+        for (let d = 1; d < 5 && !b && pose === 'run'; d++) b = BMP[shot(kind, side, pose, ((ph * 8 + d) % 8) / 8, face, tone, i)] || BMP[shot(kind, side, pose, ((ph * 8 + 8 - d) % 8) / 8, face, tone, i)];      /* or a neighbouring step of his run */
+        if (!b) b = makeShot(key, kind, side, pose, ph, face, tone, i); else BMPN.late++; }
+      b.f = BMPN.f; return b;
+    }
+    /* L3D 1.79 (#659): the man who is hit flashes white: his own picture once more on top of him, filled white, thinner as it fades (his number and colours still show through) */
+    const WHT = { c: null, MAX: 0.82 };
+    function whiteMan(c, x, y, i, b, L, jump, f) {
+      const P = G.PPSPR, R = sizeOf(i), q = Math.pow(BUD.STEP, i - b.i), k = R * (P.SCALE || 1.15), pv = L.ang ? 5 * k : 0, co = Math.cos(L.ang), sn = Math.sin(L.ang), w = b.c.width, h = b.c.height;
+      if (!WHT.c) WHT.c = document.createElement('canvas'); const o = WHT.c, g = o.getContext('2d'); o.width = w; o.height = h; g.drawImage(b.c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+      c.save(); c.globalAlpha = WHT.MAX * f; c.setTransform(co * q, sn * q, -sn * q, co * q, x + L.ox * R, y - pv - (L.ang ? 0 : Math.round(jump || 0) * R)); if (b.i === i && !L.ang) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(o, Math.round(x + L.ox * R - b.ax), Math.round(y - b.ay - Math.round(jump || 0) * R)); } else c.drawImage(o, -b.ax, -(b.ay - pv / q)); c.restore();      /* on whole pixels where PPSPR.player draws there */
+    }
+    function putMan(c, x, y, i, b, L, jump, f) { putMan0(c, x, y, i, b, L, jump); if (f > 0) whiteMan(c, x, y, i, b, L, jump, f); }
+    function putMan0(c, x, y, i, b, L, jump) {      /* PPSPR.player, for a picture made at another size: scaled to the size he should have */
+      const P = G.PPSPR, R = sizeOf(i), q = Math.pow(BUD.STEP, i - b.i); if (b.i === i) { P.player(c, x / R, y / R, R, { b: b, ang: L.ang, ox: L.ox, jump: jump }); return; }
+      const F = P.FGSH || [5.75, 1.3, 0.2], k = R * (P.SCALE || 1.15), pv = L.ang ? 5 * k : 0, co = Math.cos(L.ang), sn = Math.sin(L.ang); c.setTransform(1, 0, 0, 1, 0, 0);
+      c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x + L.ox * 0.6 * R, y + F[2] * R, F[0] * (1 + 0.7 * Math.abs(L.ang)) * R, F[1] * R, 0, 0, 7); c.fill();
+      c.setTransform(co * q, sn * q, -sn * q, co * q, x + L.ox * R, y - pv - (L.ang ? 0 : Math.round(jump || 0) * R)); c.drawImage(b.c, -b.ax, -(b.ay - pv / q)); c.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    function stepOf(s) { return Math.round(Math.log(Math.max(0.05, Math.min(SPR.RMAX, s / 12))) / Math.log(BUD.STEP)); }
+    function ahead() {      /* the pictures the next play is likely to need, a few a frame while it is calm: each man running, from the back, the front and the sides, at his size now and the sizes next to it */
+      const P = G.PPSPR; if (!P || !P.make || !P.frontMake || !camNow || !state) return; if (state.phase !== 'pre' || state.__film) return;
+      if (AHEAD.st !== state) { AHEAD.st = state; AHEAD.q = []; AHEAD.w = 12; } if (AHEAD.w > 0) { AHEAD.w--; return; }      /* the camera has settled */
+      if (AHEAD.w === 0) { AHEAD.w = -1; const seen = {}, bh = S.camView === 'behind', add = function (r, kind, side, face, tone, i) { for (let h = 0; h < 8; h++) { const k = shot(kind, side, 'run', h / 8, face, tone, i); if (!seen[k]) { seen[k] = 1; if (!BMP[k] && !BMP[shot(kind, side, 'run', h / 8, face, tone, i + 1)] && !BMP[shot(kind, side, 'run', h / 8, face, tone, i - 1)]) AHEAD.q.push([r, k, kind, side, 'run', h / 8, face, tone, i]); } } };
+        state.players.forEach(function (p) { const s = yardPx(p.x, p.y, 0) * manK(); if (s < 0.5) return; const i = stepOf(s), tone = toneOf(p), off = p.side === 'off';
+          [0, -2, 2].forEach(function (d, r) { if (!bh && r) return; if (bh) add(r, off ? 'B' : 'F', p.side, 1, tone, i + d); add(r + (bh ? 1.5 : 0), 'S', p.side, 1, tone, i + d); add(r + (bh ? 1.5 : 0), 'S', p.side, -1, tone, i + d); }); });
+        AHEAD.q.sort(function (a, b) { return a[0] - b[0]; }); if (AHEAD.q.length > 400) AHEAD.q.length = 400; }
+      const t0 = performance.now(); while (AHEAD.q.length && performance.now() - t0 < BUD.ms) { const q = AHEAD.q.shift(); if (!BMP[q[1]]) makeShot(q[1], q[2], q[3], q[4], q[5], q[6], q[7], q[8]); }
+    }
+    function toneOf(p) { return p.skin !== undefined ? p.skin | 0 : String(p.id).charCodeAt(String(p.id).length - 1) % 3; }
     function sprUni(u) { return { helmet: { shell: u.helmet, stripe: u.trim, mask: '#d8d8d8', logo: u.trim }, jersey: { main: u.jersey, trim: u.trim, number: u.trim, sleeve: u.jersey }, pants: { main: u.pants, stripe: u.trim }, socks: { main: u.jersey, stripe: u.trim }, gloves: u.trim, shoes: '#1b1b1b' }; }
     const UNI = { off: opts.uniforms && opts.uniforms.off || null, def: opts.uniforms && opts.uniforms.def || null };      /* opts.uniforms: the game's own CLASSIC uniforms (the shape in claude/pixel-pigskin-updates-v559.md), so the men wear exactly what CLASSIC draws; else built from the team colours */
     function sprFigure(c, x, y, s, o) {
-      const P = G.PPSPR, R = s / 12, Rq = Math.pow(1.12, Math.round(Math.log(Math.max(0.05, Math.min(SPR.RMAX, R))) / Math.log(1.12))), pose = o.pose === 'run' ? 'run' : o.pose === 'stance' ? (o.pos === 'OL' || o.pos === 'DL' ? 'p3' : 'ready') : o.pose === 'hold' || o.pose === 'kstance' ? 'p3' : o.pose === 'ready' ? 'ready' : 'stand';
-      const ph = pose === 'run' || o.pose === 'lock' ? (Math.floor(((o.t * (o.pose === 'lock' ? 1.4 : 1.6)) % 1) * 8) / 8) : 0, key = o.side + '|' + pose + '|' + ph + '|' + o.face + '|' + Rq.toFixed(3) + '|' + o.tone;
+      const P = G.PPSPR, i = stepOf(s), pose = o.pose === 'run' ? 'run' : o.pose === 'stance' ? (o.pos === 'OL' || o.pos === 'DL' ? 'p3' : 'ready') : o.pose === 'hold' || o.pose === 'kstance' ? 'p3' : o.pose === 'ready' ? 'ready' : 'stand';
+      const ph = pose === 'run' || o.pose === 'lock' ? (Math.floor(((o.t * (o.pose === 'lock' ? 1.4 : 1.6)) % 1) * 8) / 8) : 0;
       /* L3D 1.52 (#464): in BEHIND a man going away from the camera is drawn from the back, one coming at it from the front (the new art's frontMake); falls and lunges stay side-on */
-      const fv = (o.view === 'back' || o.view === 'front') && P.frontMake && o.pose !== 'down' && !(o.fall && o.fall.k > 0.3) && o.miss === undefined ? o.view : null, fpose = o.pose === 'lock' ? 'ready' : pose;
-      if (fv) { const fk = o.side + '|F' + fv + '|' + fpose + '|' + ph + '|' + Rq.toFixed(3) + '|' + o.tone; let fb = BMP[fk];
-        if (!fb) { if (BMPN.n > 900) { for (const k in BMP) delete BMP[k]; BMPN.n = 0; } if (!UNI[o.side]) UNI[o.side] = sprUni(o.side === 'off' ? uni.off : uni.def); fb = BMP[fk] = P.frontMake(UNI[o.side], P.SK[o.tone % P.SK.length][0], fpose, ph, fv === 'back', Rq * (P.SCALE || 1.15)); BMPN.n++; }
-        P.player(c, x / Rq, y / Rq, Rq, { b: fb, ang: 0, ox: 0, jump: o.jump || 0 }); return; }
-      let b = BMP[key]; if (!b) { if (BMPN.n > 900) { for (const k in BMP) delete BMP[k]; BMPN.n = 0; } if (!UNI[o.side]) UNI[o.side] = sprUni(o.side === 'off' ? uni.off : uni.def); b = BMP[key] = P.make(UNI[o.side], P.SK[o.tone % P.SK.length][0], pose, ph, o.face, Rq); BMPN.n++; }
+      const fv = (o.view === 'back' || o.view === 'front') && P.frontMake && o.pose !== 'down' && !(o.fall && o.fall.k > 0.3) && o.miss === undefined ? o.view : null;
+      if (fv) { putMan(c, x, y, i, getShot(fv === 'back' ? 'B' : 'F', o.side, o.pose === 'lock' ? 'ready' : pose, ph, 1, o.tone, i), { ang: 0, ox: 0 }, o.jump || 0, o.flash); return; }
       const L = o.fall && !(o.miss !== undefined && o.pose !== 'down' && Math.abs(P.lean('miss', o.miss, o.face, 1).ang) > Math.abs(fallLean(o.fall).ang)) ? fallLean(o.fall) : o.pose === 'lock' ? P.lean('lock', o.t * 11, o.face, 1) : o.miss !== undefined ? P.lean('miss', o.miss, o.face, 1) : { ang: 0, ox: 0 };
-      P.player(c, x / Rq, y / Rq, Rq, { b: b, ang: L.ang, ox: L.ox, jump: o.jump || 0 });      /* CLASSIC's leans (fall, locked lineman, missed-tackle lunge) and the pick jump */      /* drawn at the bitmap's own size step */
+      putMan(c, x, y, i, getShot('S', o.side, pose, ph, o.face, o.tone, i), L, o.jump || 0, o.flash);      /* CLASSIC's leans (fall, locked lineman, missed-tackle lunge) and the pick jump */
     }
     function figure(c, x, y, s, o) {      /* one man, feet at (x, y), s px a yard */
       if (G.PPSPR && G.PPSPR.player && G.PPSPR.make) return sprFigure(c, x, y, s, o);
@@ -1421,8 +1693,8 @@ function ppFilmPlayer(PP, src, hooks, o) {
           view = dot > (was === 'back' ? 0.6 : 0.72) ? 'back' : dot < -(was === 'front' ? 0.6 : 0.72) ? 'front' : 'side'; VIEWM[p.id] = view; }      /* 44 / 53 degrees: a little stickiness so a man turning doesn't flicker */
         const ps = poseOf(p), F = fallStep(p, ps, a.x, face, dt);
         const off = F && F.kind === 'dive' && !(state.grab && state.grab.id === p.id) ? Math.max(0, Math.min(1, (F.k - FALL.HIT) / 0.45)) * Math.max(0, s - (F.sep || 0)) : 0;      /* the tackler lands across the runner's legs, not exactly on him */
-        L.push({ d: q[2] - (off > 0 ? 1.5 : 0), x: a.x - (F ? F.dir : 0) * 1.0 * off, y: a.y + 0.3 * off, s: s, o: { fall: F, face: face, pose: ps === 'down' && F && F.k < 0.7 ? 'run' : ps, t: F && ps === 'down' ? 0.08 : ps === 'run' && MV[p.id] ? MV[p.id].ph / 1.6 : now / 1000 + (p.id ? String(p.id).length : 0), jersey: u.jersey, trim: u.trim, helmet: u.helmet, pants: u.pants, skin: u.skin, num: p.num, pos: p.pos, side: p.side, id: p.id, view: view, miss: ev.miss[p.id] !== undefined && state.t - ev.miss[p.id] < 0.5 ? state.t - ev.miss[p.id] : undefined,
-          jump: ev.pickT !== null && state.ball && state.ball.carrier === p.id && state.t - ev.pickT < 0.55 && G.PPSPR && G.PPSPR.jump ? G.PPSPR.jump(state.t - ev.pickT) : (state.grab && state.grab.id === p.id && state.grab.move === 'leap' && G.PPSPR && G.PPSPR.jump && state.t >= state.grab.at - 0.3 && state.t < state.grab.at + 0.25 ? G.PPSPR.jump(state.t - (state.grab.at - 0.3)) : 0),      /* L3D 1.56 (#483): the leap uses CLASSIC's jump */ tone: p.skin !== undefined ? p.skin | 0 : (String(p.id).charCodeAt(String(p.id).length - 1) % 3) } });
+        L.push({ d: q[2] - (off > 0 ? 1.5 : 0), x: a.x - (F ? F.dir : 0) * 1.0 * off, y: a.y + 0.3 * off, s: s, o: { fall: F, face: face, pose: ps === 'down' && F && F.k < 0.7 ? 'run' : ps, t: F && ps === 'down' ? 0.08 : ps === 'run' && MV[p.id] ? MV[p.id].ph / 1.6 : now / 1000 + (p.id ? String(p.id).length : 0), jersey: u.jersey, trim: u.trim, helmet: u.helmet, pants: u.pants, skin: u.skin, num: p.num, pos: p.pos, side: p.side, id: p.id, view: view, flash: shkM.flash && shkM.flash.id === p.id ? shkM.flash.f : 0, miss: ev.miss[p.id] !== undefined && state.t - ev.miss[p.id] < 0.5 ? state.t - ev.miss[p.id] : undefined,
+          jump: ev.pickT !== null && state.ball && state.ball.carrier === p.id && state.t - ev.pickT < 0.55 && G.PPSPR && G.PPSPR.jump ? G.PPSPR.jump(state.t - ev.pickT) : (state.grab && state.grab.id === p.id && state.grab.move === 'leap' && G.PPSPR && G.PPSPR.jump && state.t >= state.grab.at - 0.3 && state.t < state.grab.at + 0.25 ? G.PPSPR.jump(state.t - (state.grab.at - 0.3)) : 0),      /* L3D 1.56 (#483): the leap uses CLASSIC's jump */ tone: toneOf(p) } });
       });
       L.sort(function (a, b) { return b.d - a.d; }); L.forEach(function (m) { figure(ctx, m.x, m.y, m.s, m.o); });
     }
@@ -1474,7 +1746,20 @@ function ppFilmPlayer(PP, src, hooks, o) {
       if (G.PPSPR && G.PPSPR.ball) { const g = scr(x, y, 0), K1 = manK(), inHand = !!mine && !fly; ballK += ((inHand ? K1 : 1) - ballK) * 0.15; if (inHand && ballK > K1 * 0.98 || K1 === 1) ballK = K1; const R = Math.max(0.05, yardPx(x, y, 0) / 12) * K1; if (g.hide) return; const F = inHand ? FALLS[cid] : null; if (F) { const an = fallLean(F).ang; g.x += Math.sin(an) * z * 12 * R; z = Math.max(0.12, z * Math.cos(an)); }      /* 1.65: the ball goes down in his arms */ if (!inHand && !spot && state.phase !== 'pre' && b.state !== 'snap') { flyBall(x, y, z * ballK / K1, R * ballK / K1, b.state === 'air' || !!fly); return; } AX.px = null; if (HD && (HD.phase === 'reach' && state.t > snT || HD.phase === 'give' && HD.kind !== 'toss' && HD.k < 0.7) && byId[HD.qb]) { const q = byId[HD.qb]; handArms(q, g.x, g.y - (3 + z * 5) * R, R, q.skin !== undefined ? q.skin | 0 : String(q.id).charCodeAt(String(q.id).length - 1) % 3); } ctx.save(); ctx.setTransform(R, 0, 0, R, 0, 0); G.PPSPR.ball(ctx, g.x / R, g.y / R, z * ballK / K1); ctx.restore(); return; }      /* CLASSIC's ball: given its spot on the grass in game units and its height; it draws its own shadow */
       ctx.fillStyle = '#7a4a22'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, Math.max(2, s * 0.25), Math.max(1.5, s * 0.15), 0, 0, 7); ctx.fill(); ctx.stroke();
     }
+    /* L3D 1.77 (#644): A SLOW PHONE, as in the 3D view (packdoor3d.js): the field and the men are drawn with fewer pixels, one step at the next play (2 a point, then 1.5, then 1); tags, rings and the throw marks lie on the overlay and stay
+       sharp. v.perf() answers with the same names. The check is the time between frames over the first live seconds: this look has no way to ask the graphics chip when it is done */
+    const SLOW = { N: 120, MS: 40, SHARE: 0.3, MAX: 1000, DOWN: 29.5, HALF: 0.5, CHECK: 90, GOOD: 19, MID: 31 }, SP = { step: 0, n: 0, s: 0, m: 0, last: 0, due: false, bad: false, share: null, g: [], res: null, ms: null };
+    if (/^(good|middle|slow)$/.test(opts.perf || '')) { SP.res = opts.perf; SP.step = opts.perf === 'middle' ? 1 : opts.perf === 'slow' ? 2 : 0; }
+    function perfFrame(now) { const ms = SP.last ? now - SP.last : 0; SP.last = state.phase === 'live' && !state.__film && !(typeof document !== 'undefined' && document.hidden) ? now : 0; if (!(ms > 0) || ms > SLOW.MAX) return;
+      if (!SP.res) { SP.g.push(ms); if (SP.g.length >= SLOW.CHECK) { const q = SP.g.sort(function (a, b) { return a - b; }); SP.ms = +q[q.length >> 1].toFixed(1); SP.res = SP.ms <= SLOW.GOOD ? 'good' : SP.ms <= SLOW.MID ? 'middle' : 'slow'; SP.g = []; if (SP.ms > SLOW.MID && SP.ms < 36 && opts.saver !== false) SP.res = opts.saver ? 'good' : 'middle'; } }      /* an even 33 is BATTERY SAVER's 30 a second, or may be: never called slow */
+      if (SP.due || SP.step > 1) return; SP.n++; if (ms > SLOW.MS) SP.s++; if (ms > SLOW.DOWN) SP.m++; if (SP.n < SLOW.N) return; SP.share = SP.s / SP.n; if (SP.share >= SLOW.SHARE || opts.saver === false && SP.m / SP.n >= SLOW.HALF) SP.due = true; SP.n = SP.s = SP.m = 0; }
+    const SAYM = {}, STOP = ppStop();
     const api = {
+      words: function (o) { opts.words = o; return o; }, said: function () { return { count: SAYM.count || 0, log: SAYM.log || [] }; },      /* L3D 1.80: the little words: true, false or { skip: ['SACK!'] }, also in the middle of a game */
+      hitStop: function (on) { opts.hitStop = !!on; return !!on; }, stops: function () { return STOP.n; },      /* L3D 1.81 (#663): the short freeze on a sack or a hard hit */
+      hitFx: function (on) { opts.hitFx = !!on; return !!on; },      /* L3D 1.79 (#659): the switch Hit effects, also in the middle of a game */
+      saver: function (on) { opts.saver = !!on; return !!on; },      /* L3D 1.78 (#651): BATTERY SAVER, also in the middle of a game: fewer pixels, and the men's next size does between plays too */
+      perf: function () { return { step: SP.step, steps: 2, tooSlow: false, slowShare: SP.share, check: SP.res, ms: SP.ms, checking: !SP.res }; }, stats: function () { return { shots: BMPN.n, made: BMPN.made, late: BMPN.late, ahead: AHEAD.q.length, fields: FC.builds }; },
       credit: '', version: typeof L3D_VERSION !== 'undefined' ? L3D_VERSION : '?', canvas: canvas, look: 'SPRITES',
       prepare: function (onProgress) { if (onProgress) try { onProgress(1); } catch (e) {} return Promise.resolve(); },      /* nothing to load */
       show: function (st, evs, m) {
@@ -1484,21 +1769,24 @@ function ppFilmPlayer(PP, src, hooks, o) {
       },
       draw: function () {
         if (gone || paused || !state) return;
-        { const r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = Math.min(2, (G.devicePixelRatio || 1)); let w2 = r && r.width ? Math.round(r.width * (opts.ratio || k)) : canvas.width; let h2 = r && r.height ? Math.round(r.height * (opts.ratio || k)) : canvas.height;
+        { const r = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null, k = Math.min([opts.saver === true ? 1.5 : 2, 1.5, 1][SP.step], (G.devicePixelRatio || 1)); let w2 = r && r.width ? Math.round(r.width * (opts.ratio || k)) : canvas.width; let h2 = r && r.height ? Math.round(r.height * (opts.ratio || k)) : canvas.height;
           if (overlay && overlay !== canvas && !(r && r.width)) { w2 = overlay.width || w2; h2 = overlay.height || h2; }      /* L3D 1.46 (#432): the field canvas draws at the device's own pixels (up to 2 a point), not the overlay's;
                                                                                                                    marks, project() and touch stay in the overlay's pixels (scrO). Only with no layout size does it borrow the overlay's */
           if (canvas.width !== w2 || canvas.height !== h2) { canvas.width = w2; canvas.height = h2; } }
-        const now = performance.now(), dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 1 / 60; lastT = now;
+        const now = performance.now(), dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 1 / 60; lastT = now; perfFrame(now); STOP.rec(state, now / 1000); if (STOP.held(now / 1000)) return; BMPN.f++; BMPN.left = state.phase === 'live' ? BUD.live : BUD.calm;
         if (!btwOn && typeof PP.coast === 'function' && state.phase === 'dead' && !state.__film && opts.coast !== false) try { PP.coast(state, dt); } catch (e) {}      /* the men glide to a stop (pack 15), as in the 3D look */
-        const fresh = state !== mem.st; mem.st = state; lens(fresh ? 0 : dt, fresh); if (!camNow) return; { const ch = canvas.clientHeight || H(), cw = canvas.clientWidth || W(), q = ppShake(shkM, state, events, dt, ch); shk.x = q.x / cw; shk.y = q.y / ch; }      /* L3D 1.55 (#475): the springs start over only on a new play (it said 'fresh' on every frame, so the sprite camera jumped straight to each new aim: the throw, the lead, the catch) */
+        const fresh = state !== mem.st; mem.st = state; if (fresh && SP.due && (state.phase === 'pre' || state.phase === 'between')) { SP.due = false; SP.step++; } lens(fresh ? 0 : dt, fresh); if (!camNow) return; { const ch = canvas.clientHeight || H(), cw = canvas.clientWidth || W(), q = ppShake(shkM, state, events, dt, ch, { off: opts.hitFx === false, still: opts.saver === true || SP.step > 0 }); shk.x = shk.y = 0; const yl = marks.clear > 0 && state.phase === 'pre' ? scr(state.los, FW / 2, 0).y / H() * ch : NaN; shk.x = q.x / cw; shk.y = q.y / ch - ppLift(liftM, state, S.camView, marks.clear || 0, ch, yl, dt); }      /* L3D 1.55 (#475): the springs start over only on a new play (it said 'fresh' on every frame, so the sprite camera jumped straight to each new aim: the throw, the lead, the catch) */
+        const stN = shkM.stop || 0; try { STOP.put(state, now / 1000);
         const byId = {}; state.players.forEach(function (p) { byId[p.id] = p; });
         mem.animMs = (mem.animMs === undefined ? now : mem.animMs) + dt * 1000 * (state.slow > 0 && state.slow < 1 ? state.slow : 1);      /* L3D 1.56 (#482): the run cycle slows with slow motion */
-        drawField(); drawRoutes(byId); drawCarrier(byId); drawMen(mem.animMs, dt * (state.slow > 0 && state.slow < 1 ? state.slow : 1)); drawBall(byId);
+        drawField(); drawRoutes(byId); drawCarrier(byId); drawMen(mem.animMs, dt * (state.slow > 0 && state.slow < 1 ? state.slow : 1)); drawBall(byId); ahead();
         if (octx !== ctx) octx.clearRect(0, 0, overlay.width, overlay.height);
         const qb = state.players.find(function (p) { return p.side === 'off' && p.pos === 'QB'; });
         const o = { cols: marks.cols || null, colsField: marks.colsField || null, eyes: marks.eyes !== undefined ? marks.eyes : null, glyphs: marks.glyphs || ['X', 'Y', 'B', 'A', 'RB'], holding: marks.holding || null, aim: marks.aim || null, pullFrom: marks.pullFrom || null, pull: !!marks.pull, boxes: !!marks.boxes, rush: typeof marks.rush === 'number' ? marks.rush : null, drag: marks.drag || null, land: ev.batT === null ? ev.lastThrow : null, kick: marks.kick || null, cssK: overlay && overlay.clientWidth ? overlay.width / overlay.clientWidth : 1 };
         if (state.phase === 'between') o.btw = state, ppPull(octx, state, o, overlay ? overlay.width : W(), overlay ? overlay.height : H());      /* L3D 1.71 (#604): the circled man while they walk up */
         tagScr = state.phase === 'between' || !state.targets ? [] : ppMarks(octx, state, o, { qb: qb }, { scr: scrO, byId: byId, height: function () { return SPR.H * manK(); }, body: function () { return SPR.H * manK() * 0.78; }, drawnAt: function (r) { return r; } }, overlay ? overlay.width : W(), overlay ? overlay.height : H());
+        ppWords(octx, SAYM, state, events, { words: opts.words, cssK: o.cssK }, function (x, y, z) { return scrO(x, y, z); }, SPR.H * manK() + 0.15, overlay ? overlay.height : H());      /* L3D 1.80: the little words */
+        } finally { STOP.back(); } STOP.hit(stN, now / 1000, opts.hitStop !== false && !shkM.quiet && !(opts.saver === true || SP.step > 0));      /* L3D 1.81 (#663) */
       },
       midfield: function (o) { if (!o) { MF.img = null; return; } const src = o.img || o; MF.w = o.w || 17; MF.h = o.h || MF.w * 23.77 / 17;
         if (typeof Blob !== 'undefined' && src instanceof Blob) { const im = new Image(); im.onload = function () { MF.img = im; }; im.src = URL.createObjectURL(src); }
@@ -1506,7 +1794,8 @@ function ppFilmPlayer(PP, src, hooks, o) {
       camera: function (v) { S.camView = v === 'side' || v === 'classic' ? v : 'behind'; mem = {}; }, flip: function (on) { S.flip = !!on; mem = {}; }, flipped: function () { return S.flip; },
       resize: function () {}, pause: function (on) { paused = !!on; }, hurry: function () {}, walking: function () { return false; },      /* the engine owns the line-up (#396): nothing to hurry or wait for here */
       project: function (x, y, z) { const p = scrO(x, y, z || 0), a = scrO(x + 1, y, z || 0), b = scrO(x, y + 1, z || 0); p.s = Math.max(Math.hypot(a.x - p.x, a.y - p.y), Math.hypot(b.x - p.x, b.y - p.y)); return p; },
-      aimDir: function (sx, sy) { const qb = state && state.players.find(function (p) { return p.pos === 'QB' && p.side === 'off'; }); return ppAimDir(scrO, qb ? qb.x : (state ? state.los : 50), qb ? qb.y : FW / 2, sx, sy) || { x: sx, y: sy }; },
+      stickDir: function (sx, sy) { return camNow ? ppStickDir(camNow.f[0], -camNow.f[1], sx, sy) : { x: -sy, y: sx }; },      /* 1.84: for a controller's stick and the arrow keys */
+      aimDir: function (sx, sy) { if (ppRunning(state)) return api.stickDir(sx, sy); const at = state ? ppAimAt(scrO, state) : { x: 50, y: FW / 2 }; return ppAimDir(scrO, at.x, at.y, sx, sy) || { x: sx, y: sy }; },
       tags: function () { return tagScr; },
       tagAt: function (sx, sy, slop) { let best = -1, bd = 1e9; const s2 = slop === undefined ? 14 : slop; tagScr.forEach(function (t) { if (!t) return; const d = Math.hypot(t.x - sx, t.y - sy); if (d <= t.r + s2 && d < bd) { bd = d; best = t.i; } }); return best; },
       cam: function () { return { project: api.project, aimDir: api.aimDir, get W() { return overlay ? overlay.width : W(); } }; },

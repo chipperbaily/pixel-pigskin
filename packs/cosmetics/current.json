@@ -7,10 +7,10 @@
   {"id":"dia","name":"Diamond","need":0},
   {"id":"plus","name":"Plus","need":0},
   {"id":"peak","name":"Peak","need":0},
-  {"id":"bolt","name":"Bolt","need":4},
-  {"id":"spark","name":"Spark","need":4},
+  {"id":"bolt","name":"Bolt","need":0},
+  {"id":"spark","name":"Spark","need":0},
   {"id":"shield","name":"Shield","need":4},
-  {"id":"burst","name":"Burst","need":7},
+  {"id":"burst","name":"Burst","need":6},
   {"id":"crown","name":"Crown","need":7},
   {"id":"crest","name":"Crest","need":10}
  ],
@@ -25,9 +25,10 @@
   {"id":"stripes","name":"STRIPES","need":0},
   {"id":"solid","name":"SOLID","need":0},
   {"id":"slashes","name":"SLASHES","need":7},
-  {"id":"chevrons","name":"CHEVRONS","need":7},
+  {"id":"chevrons","name":"CHEVRONS","need":5},
   {"id":"checker","name":"CHECKER","need":7},
-  {"id":"diamonds","name":"DIAMONDS","need":7}
+  {"id":"diamonds","name":"DIAMONDS","need":7},
+  {"id":"none","name":"NONE","need":0}
  ],
  "badge": [
   {"id":"helmet","name":"HELMET","need":0},
@@ -35,6 +36,10 @@
   {"id":"both","name":"BOTH","need":4},
   {"id":"off","name":"OFF","need":0}
  ],
+ "looks": {
+  "styles": {"pin":1,"fade":2,"metal":3,"camo":4,"hex":5,"pixel":6,"ice":7,"tiger":8,"carbon":9,"chrome":10},
+  "stripes": {"edges":2,"triple":3,"five":4,"split":5,"taper":6,"arrow":8,"blocks":9,"half":10}
+ },
  "extras": {"st":4,"gt":10,"fm":10},
  "tiers": [
   [0,"START","Name, colors, uniform, 6 logos, helmet badge"],
