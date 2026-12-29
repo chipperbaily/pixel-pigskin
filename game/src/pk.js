@@ -27,7 +27,7 @@ function pkoList(){const P=typeof PPNEW!=='undefined'&&PPNEW&&typeof PPNEW.play=
  try{if(P){a=typeof P.options==='function'?fnRows(P.options({trick:1})):[];try{lsSet(PK_LK,JSON.stringify(pkoCheck(a)))}catch(e){quiet('pk:pkoList',e)}}else a=fnRows(JSON.parse(lsGet(PK_LK)||'null')||PK_DEF)}catch(e){a=[]}
  PKO.list=pkoCheck(a);const e=PKO.list.find(x=>x.id==='cam_preset');if(e)e.all=e.choices.map(c=>c[0]),e.choices=e.choices.filter(c=>PK_CAMN[c[0]]).map(c=>[c[0],PK_CAMN[c[0]]]);return PKO.list}
 /* the default: the play style's own, if the pack gives one, else def */
-function pkoDef(e){try{if(e.id==='style'&&e.choices&&e.choices.some(c=>c[0]==='arcade'))return'arcade';   /* v5.83 (#521): STADIUM's own default in every play style */
+function pkoDef(e){try{if(e.id==='style'&&e.choices&&e.choices.some(c=>c[0]==='arcade'))return e.choices.some(c=>c[0]==='sim')?'sim':e.def;   /* v6.39 (#708, owner): GRIDIRON is SIM in every play style, also where a pack's own list says ARCADE for CASUAL. Who picked ARCADE himself keeps it (it is saved). Until v6.38 it was ARCADE (v5.83, #521) */
  const v=e.defBy&&e.defBy[styCur()];if(v==null)return e.def;return e.kind==='switch'?v===true:e.kind==='slider'?pkoNum(e,+v):e.choices.some(c=>c[0]===String(v))?String(v):e.def}catch(x){return e.def}}
 /* the pack's CAMERA groups are drawn on SETTINGS > CAMERA, the rest under PLAY (stp.js) */
 const pkoCam=e=>/^CAMERA/i.test(e.group);

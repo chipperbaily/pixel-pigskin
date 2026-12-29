@@ -86,7 +86,7 @@ const PG={
  play(){const n=new_(),c=casual(),rk=rkInGame();
   if(D.sub==='more')return['MORE OPTIONS',(n?R('n3pocket')+R('n3gamble',{num:1}):'')+R('defcall')+R('timeouts')+R('detail')+R('readorder')+R('coach')+(n?R('n3qb')+R('pk:fun',{pick:pkoGet2('fun')?`<button type="button" class="sgg" data-stp="s:fun">PICK</button>`:''})+rest(e=>!isFun(e)&&!pkoCam(e)):''),{back:''}];
   if(D.sub==='fun')return['FUN EXTRAS',rest(isFun),{back:'more'}];if(D.sub==='cmp')return cmpP();
-  const T=(rk?[R('bqcam'),R('speed')]:n?[R('n3cam'),R('n3look'),R('pk:speed',{num:1,no:'ARCADE ONLY'}),c?'':R('pk:style')]:[R('bqcam'),R('speed'),c?R('coach'):'']).filter(Boolean);
+  const T=(rk?[R('bqcam'),R('speed')]:n?[R('n3cam'),R('n3look'),c&&pkoGet2('style')!=='arcade'?'':R('pk:speed',{num:1,no:'ARCADE ONLY'}),c?'':R('pk:style')]:[R('bqcam'),R('speed'),c?R('coach'):'']).filter(Boolean);
   return['HOW YOU LIKE TO PLAY',(rk?'':`<div class="sg3" data-tid="style">${styC()}</div>`+diff())+`<div class="sg4 r4" style="--n:${T.length}">${T.join('')}</div>`,{right:rk||c&&!n?'':sb('data-stp="s:more"','MORE'+AR(1)).replace('class="kbt"','class="kbt mbx"')}]},
  ctl(g){const t=ctlTab();if(D.sub==='all')return CTRP.all(g?'':out(g));
   const T=[['touch','TOUCH'],['pad','CONTROLLER'],['key','KEYBOARD']].map(([k,n])=>`<button type="button" role="tab" class="${k===t?'on':''}" aria-selected="${k===t}" data-stp="c:${k}">${n}</button>`).join(''),o={tabs:`<nav class="ktabs" role="tablist" aria-label="Controls for">${T}</nav>`},n=new_();

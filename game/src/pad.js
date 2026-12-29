@@ -9,7 +9,7 @@ const PN={sig:null,nav:0,dir:'',scr:'',prev:''};
 const PN_Q='button,[role=button],a[href],input:not([type=hidden]),select,textarea,summary,[data-p]';
 const PN_SKIP='.dci,.stI';   /* the ⓘ buttons: Y opens them (Tab still reaches them) */
 /* true while a menu, a sheet or a panel has the screen (false on the field) */
-function pnMenu(){try{return !DS.on&&(ctlOverlays().length>0||scrOvOn('ctrp')||scrOvOn('padw')||!!document.getElementById('n3card'))}catch(e){return false}}
+function pnMenu(){try{return !DS.on&&(ctlOverlays().length>0||scrOvOn('ctrp')||scrOvOn('padw')||!!document.getElementById('n3card')||!!document.querySelector('#tut .tur'))}catch(e){return false}}
 function pnScr(e){for(e=e.parentElement;e&&e!==document.body;e=e.parentElement){const y=e.scrollHeight>e.clientHeight+2,x=e.scrollWidth>e.clientWidth+2;if(x||y){const o=getComputedStyle(e);if(y&&/auto|scroll/.test(o.overflowY)||x&&/auto|scroll/.test(o.overflowX))return e}}return null}
 const pnHit=(e,x,y)=>{const h=document.elementFromPoint(x,y);return !!h&&(e===h||e.contains(h)||!!h.closest('label')&&h.closest('label').contains(e))};
 function pnSees(e,r){r=r||e.getBoundingClientRect();if(r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight)return false;
@@ -28,7 +28,7 @@ const pnMark=e=>{PN.sig=pnSig(e)};
 function pnPut(e){if(!e)return false;document.documentElement.classList.add('kb');try{e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'})}catch(x){quiet('pad:pnPut',x)}pnMark(e);return true}
 /* where to start on a screen: the call or the tab that is on, else the yellow button, else the first one */
 function pnFirst(L){L=L||pnAll();if(!L.length)return null;const f=q=>{const o=L.find(o=>o.e.matches(q));return o&&o.e};
- return f('.kpr.on')||f('.kpr')||f('.kgo')||f('.screen.on .kcb.on')||f('#dcs .ring .kcb')||f('.screen.on .kcb')||f('[data-pz=resume]')||f('.btn:not(.alt):not(.xs)')||f('.bt.p')||(L.find(o=>!o.e.closest('#top,#nav,#sub'))||L[0]).e}
+ return f('.kpr.on')||f('.kpr')||f('.kgo')||f('.stpc.sug')||f('.stgo')||f('.screen.on .kcb.on')||f('#dcs .ring .kcb')||f('.screen.on .kcb')||f('[data-pz=resume]')||f('.btn:not(.alt):not(.xs)')||f('.bt.p')||(L.find(o=>!o.e.closest('#top,#nav,#sub'))||L[0]).e}
 const pnCur=()=>{const a=document.activeElement;return a&&a!==document.body&&a.matches&&a.matches(PN_Q)?a:null};
 function pnMove(d){const L=pnAll(),c=pnCur(),me=c&&L.find(o=>o.e===c);
  if(!me){if(!L.length)return pnRoll(null,d);const old=PN.sig&&L.find(o=>pnSig(o.e)===PN.sig);return pnPut(old?old.e:pnFirst(L))}
@@ -76,7 +76,8 @@ const pnEsc=()=>pnKey('Escape');
 /* START: MENU opens everywhere in a game (the field, PLAY CALL, CALL YOUR DEFENSE, their drive), and closes again; in the menus it does nothing */
 function pnStart(){try{if(!G)return;if(GPZ.on){if(XP.on||HP.on||scrOvOn('ctrp'))pnEsc();else pzClose();return}if(HP.on||XP.on||CTL.win){pnEsc();return}if(document.getElementById('pcs').classList.contains('on')||DC.on||GMD)pzOpen()}catch(e){quiet('pad:pnStart',e)}}
 /* a press of the controller in a menu */
-function pnPad(b){const D={12:'u',13:'d',14:'l',15:'r'}[b];if(D)return pnDir(D);
+function pnPad(b){document.documentElement.classList.add('kb');   /* v6.39 (#697): a first press of A turned no ring on, so the next page had none */
+ const D={12:'u',13:'d',14:'l',15:'r'}[b];if(D)return pnDir(D);
  if(b===0)pnPick();else if(b===1)pnEsc();else if(b===2&&DC.on&&UI.scr==='dcs')DCN.auto();else if(b===3||b===2)pnInfo();else if(b===4||b===5)pnTab(b===5?1:-1);else if(b===6||b===7)pnTab(b===7?1:-1,true)}
 function pnDir(d){const c=pnCur();if(c&&(d==='l'||d==='r')&&c.matches('input[type=range],select')){pnStep(c,d==='r'?1:-1);return}pnMove(d)}
 /* held down: the D-pad or the left stick goes on by itself */

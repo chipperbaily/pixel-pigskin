@@ -166,6 +166,9 @@ function pzOver(){const d=GPZ.dc;GPZ.dc=null;try{if(d&&DC.on&&d.g===G&&G){show('
 function pzWait(fn){if(gpFrozen())setTimeout(()=>pzWait(fn),150);else fn()}
 function pzSetClose(){scrOvHide('pzs');GPZ.v='main'}   /* v4.89 (#205) */
 function pzClose(){if(!GPZ.on)return;pzSetClose();GPZ.on=false;const e=$('gpz');e.classList.remove('on');e.innerHTML='';pzHdr();pzOver()}
+/* v6.37 (#691): a game with a friend goes on under MENU. When my turn to call a defense comes, the question waits under MENU (its line there says that the clock runs) and RESUME shows it; any other screen closes MENU. Both used to lie on top of it, and MENU came back afterwards */
+{const a0=dcAsk;dcAsk=function(){const r=a0.apply(this,arguments);try{if(GPZ.on&&DC.on&&UI.scr==='dcs'){GPZ.dc={y:0,g:G,f:null};show(null);if(GPZ.v==='main'){pzDraw();$('gpz').querySelector('[data-pz=resume]').focus()}}}catch(x){quiet('p4:dcAsk',x)}return r}}
+{const s0=show;show=function(id){try{if(id&&id!=='dcs'&&GPZ.on&&(OL.on||G&&G.online)){GPZ.dc=null;pzClose()}}catch(x){quiet('p4:show',x)}return s0.apply(this,arguments)}}
 function pzEsc(){if(GPZ.v==='set')pzSetClose();else pzClose()}
 /* MENU > SETTINGS: the same pages as HOME > SETTINGS (stp.js) */
 function pzSetDraw(){const e=$('pzs');if(!e)return;const g=e.querySelector('.sggr'),y=g?g.scrollTop:0;e.innerHTML=STP.html(GPZ.st||'play',true);const n=e.querySelector('.sggr');if(n)n.scrollTop=y}

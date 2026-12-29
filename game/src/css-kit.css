@@ -195,7 +195,7 @@ html.tm #app.gm .gh{box-shadow:inset 0 calc(-3px*var(--k)) 0 var(--tm-sb,transpa
 #app #fdtoast .fdtx{background:none;border:0;color:var(--c-text);font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
 #app #bMenu.mdot{position:relative}
 #app #bMenu.mdot::after{content:'';position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--c-bad);box-shadow:0 0 0 2px var(--c-card);pointer-events:none}
-#app #gpz .pzfd{color:var(--c-acc);font-weight:700;margin:4px 0 8px}
+#app #gpz .pzfd{color:var(--c-y0);font-weight:700}
 
 #app #dcs > #olsb.fl{position:sticky;top:0;z-index:6}   /* v5.18 (#261 D): online, the strip (and its LEAVE ROOM) stays in view on the defense pick */
 /* v5.19 (#270 2): HOW RANKED WORKS in the readable body font; only the big title keeps the pixel font */
@@ -916,3 +916,19 @@ html{--sl:min(env(safe-area-inset-left,0px),22px);--sr:min(env(safe-area-inset-r
 @media (orientation:landscape) and (max-height:400px) and (min-width:761px){.sggr{grid-auto-rows:82px;gap:5px}.sg3,.sg4{gap:5px}#app .sgk{height:82px}.sgm{gap:6px}.sgt{padding-top:6px;padding-bottom:7px}}
 /* v6.33 (#684): a helmet with two colors fits a small phone sideways */
 @media (orientation:landscape) and (max-height:380px){#app #rt .mtsd{gap:3px;padding-top:5px;padding-bottom:5px}}
+/* v6.37 (#691): online, the status label stood over MENU's score; MENU has its own line about the clock */
+body.pzon :is(#lkst,#olsb){visibility:hidden!important}
+/* v6.38 (#695): DESIGN upright: the team's name may take two lines, the hint starts under them */
+@media (orientation:portrait) and (max-width:700px){#app #rt .mtlg{top:calc(max(10px,var(--nt)) + 52px);width:max-content;min-width:112px;max-width:134px;box-sizing:border-box;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#app #rt .mtart:has(.mtlg) .mthn{top:calc(max(10px,var(--nt)) + 104px)}}
+/* COMPARE sideways: nine rows share the height there is, above the home line too */
+@media (orientation:landscape) and (max-height:520px){.sggr:has(.cmp){flex:1 1 auto;max-height:269px;grid-template-rows:minmax(0,1fr);grid-auto-rows:auto}.cmp{height:100%;grid-template-rows:repeat(9,minmax(19px,1fr))}.cmp span{display:flex;align-items:center;line-height:18px}.cmp>div{grid-template-columns:1.16fr .96fr 1.1fr 1.32fr}}
+/* v6.38 (#692): the line over the defense cards had no layout of its own: with the SLANT buttons (PRACTICE on defense, PLAY A FRIEND) everything stood under each other, the countdown lay on the buttons and the cards were squeezed until the tags covered the names */
+#dcs .kps{flex:none;display:flex;align-items:center;gap:12px}#app #dcs .kps>span:first-child{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px!important;line-height:18px!important}#app #dcs .kps>.kq{flex:none;font-size:14px!important;white-space:nowrap}
+#app #dcs .dcsl .btn.xs{font-size:14px!important;min-height:44px;margin:0}#app #dcs .kps .dncd{box-sizing:border-box;height:44px;display:flex;align-items:center;padding:0 12px;margin:0;font-size:19px!important;line-height:1!important}#app #dcs .w .dncd{font-size:24px!important}
+@media (max-width:760px){#dcs .dcsl .sm{display:none}#dcs .kps{gap:8px}}
+/* v6.41: a phone upright: the last play stands on two lines instead of being cut */
+@media (orientation:portrait) and (max-width:760px){#app #dcs .kps>span:first-child{white-space:normal;max-height:54px}}
+#app #dcs .kps b{font-size:14px!important}
+@media (orientation:landscape) and (max-height:370px){#app #dcs .kcn>.two{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* v6.39 (#697): the install line on a wide screen */
+@media (min-width:1000px) and (min-height:600px){#app #ttl .homw{font-size:21px!important}#app #ttl .homw :is(.homl,a){font-size:21px!important;font-weight:800}}

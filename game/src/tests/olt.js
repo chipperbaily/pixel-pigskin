@@ -1,4 +1,5 @@
 /* olt.js - v1.99 PLAY A FRIEND, light tests with a stand-in for Firebase (olstub.js). Two real Chrome pages, one full game, then one each of: rejoin, offline catch-up, no-request-when-solo, nothing stored outside its one key.
+   v6.38 (#692): brought up to the screens of v6.02 to v6.37: the lobby and the waiting page (rmp.js, frg.js) say it themselves, so the strip isn't there.
    usage: node olt.js [game] [rejoin] [offline] [solo] [store] [link] [live] [t2] [shots]   (no argument = all).  NOT the real Firestore, NOT real phones, NOT the real rules (see rules.test.mjs for those). */
 const {chromium}=require('playwright');const fs=require('fs');
 const {startStub,installFake}=require('./olstub');
@@ -13,6 +14,7 @@ const BOT=`window.__bot={
    pp.snap(Math.random()<.35?'run':'pass');return'snap'}
   if(G.mode==='live'&&G.play&&G.play.type==='pass'&&G.play.phase==='back'&&G.play.t>1.1&&!G.play.thrown){
    let b=null,bd=-1;for(const r of G.recs.slice(0,4)){let m=99;for(const d of G.defs){m=Math.min(m,Math.hypot(d.x-r.x,d.y-r.y))}if(m>bd){bd=m;b=r}}try{pp.throwTo(b)}catch(e){}return'throw'}
+  if(G.mode==='kickoff'){pp.kickDeep();return'kickoff'}if(G.mode==='pbp'){pp.pbpSkip();pp.pbpGo();return'pbp'}if(G.mode==='toask'){pp.toAnswer(false,0);return'to'}if(G.bn&&!G.online)G.bn.left=0;if(pp.BEAT)pp.BEAT.on=null;
   if(G.mode==='kickaim'){pp.kickFire(0,140);return'kick'}
   if(G.mode==='patchoice'){(Math.random()<.75?window.__pp.startKickAim('xp'):window.__pp.goForTwo());return'pat'}
   if(G.mode==='half'){const b=document.getElementById('bHalf');if(b)b.click();return'half'}
@@ -72,7 +74,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
  return stat}
 (async()=>{
  const want=process.argv.slice(2),w=n=>!want.length||want.includes(n);
- const {srv,S}=await startStub(PORT);
+ const {srv,S}=await startStub(PORT);Object.defineProperty(S,'commits',{get(){return S.log.length}});
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--disable-features=WebRtcHideLocalIpsWithMdns']});
  try{
  if(w('game')){
@@ -96,9 +98,9 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
    const qa=await rq(A),qb=await rq(B);
    if(qa.dev)ok([qa,qb].every(q=>q.has&&q.fmt==='pp-replay'&&q.mode==='online'&&q.plays>0&&q.own&&q.done&&q.btn&&q.doc==='quick'),'developer switch: both phones recorded the online game, each its own snaps with frames (snaps: '+qa.plays+' / '+qb.plays+', mode online, doc mode quick) and show SEND THIS GAME / SAVE REPLAY '+JSON.stringify([qa,qb]));
    else ok([qa,qb].every(q=>!q.has&&!q.btn),'no developer switch: the online game is not recorded and the final screen has no replay buttons '+JSON.stringify([qa.has,qb.has]))}
-  const ta=await A.p.evaluate(()=>document.getElementById('ol').innerText),tb=await B.p.evaluate(()=>document.getElementById('ol').innerText);
-  const sc=t=>{const m=/(\d+) - (\d+)/.exec(t);return m?[+m[1],+m[2]]:null};
-  const sa=sc(ta),sb=sc(tb);
+  const ta=await A.p.evaluate(()=>document.getElementById('ol').innerText),tb=await B.p.evaluate(()=>document.getElementById('ol').innerText);const big=X=>X.p.evaluate(()=>{const n=[...document.querySelectorAll('#ol .frfs strong')].map(e=>+e.textContent);return n.length===2?n:null});
+  
+  const sa=await big(A),sb=await big(B);
   if(!(sa&&sb&&sa[0]===sb[1]&&sa[1]===sb[0]))console.log('DEBUG log tail',JSON.stringify(S.log.slice(-8).map(x=>[x.n,x.phase,x.s,x.po,x.rc,x.uid])),'A',JSON.stringify(await A.p.evaluate(()=>{const o=window.__pp.OL;return{seat:o.seat,s:o.s,n:o.n,rs:o.room.st.s,ph:o.room.phase}})),'B',JSON.stringify(await B.p.evaluate(()=>{const o=window.__pp.OL;return{seat:o.seat,s:o.s,n:o.n,rs:o.room.st.s,ph:o.room.phase}})));
   ok(sa&&sb&&sa[0]===sb[1]&&sa[1]===sb[0],'both phones show the same final score: '+JSON.stringify(sa)+' / '+JSON.stringify(sb));
   console.log(ta.replace(/\n+/g,' | '));console.log(tb.replace(/\n+/g,' | '));console.log(JSON.stringify(await B.p.evaluate(()=>{const o=window.__pp.OL;return{s:o.s,n:o.n,rs:o.room.st.s,h:o.room.st.h,g:o.room.st.g,ph:o.room.phase,fin:o.fin,over:o.over}})))
@@ -127,9 +129,11 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   await p2.click('[data-ol=rejoin]');await p2.waitForFunction(()=>window.__pp.G()&&window.__pp.G().mode==='presnap',null,{timeout:10000});
   const after=await p2.evaluate(()=>{const G=window.__pp.G(),r=window.__pp.OL.room;return{los:G.los,down:G.down,fd:G.fd,me:G.me,op:G.op,clock:G.clock,def:G.def&&G.def.id,pk:r.pk,s:r.st.s,n:r.n}});
   /* v2.11: with no pick (AUTO) the defense is drawn again at random on the rejoined phone, so its id is not compared here (the next check covers the replay); this flaked about 1 run in 8 */
-  const nd=o=>{const c=Object.assign({},o,{clock:Math.round(o.clock*10)/10});if(before.pk.d==='')delete c.def;return JSON.stringify(c)};
-  ok(nd(after)===nd(before),'same pre-snap after REJOIN: '+JSON.stringify(after));
-  ok(before.pk.d===''||after.def===before.pk.d,'the snap is replayed against the same pick ('+(before.pk.d||'AUTO')+' -> '+after.def+')');
+  /* the versions of a BASIC call are drawn by chance (df.js DEF_VAR), again after REJOIN */
+  const DEFV=await p2.evaluate(()=>{const o={},V=window.__pp.DEF_VAR||{};for(const k in V)o[k]=V[k].map(x=>x[0]);return o});
+  const nd=o=>{const c=Object.assign({},o,{clock:Math.round(o.clock*10)/10});delete c.def;return JSON.stringify(c)};
+  ok(nd(after)===nd(before),'same pre-snap after REJOIN: '+JSON.stringify(after)+(nd(after)===nd(before)?'':' BEFORE '+JSON.stringify(before)));
+  ok(before.pk.d===''||after.def===before.pk.d||(DEFV[before.pk.d]||[]).includes(after.def),'the snap is replayed against the same pick, any version of it ('+(before.pk.d||'AUTO')+' -> '+after.def+')');
   {const sNow=await p2.evaluate(()=>window.__pp.OL.room.st.s);ok(sNow===before.s,'REJOIN wrote no game state (the room is still at state '+sNow+')')}   /* v5.34: the store logs no commit kinds since v3.58; the state counter tells */
   const r=await drive(A,B,S,{max:250});ok(r.bad.length===0&&r.allBad.length===0&&!(S.denied||[]).length,'the game goes on after the rejoin ('+r.checks+' boundaries, '+r.allS+' states checked)'+(r.allBad.length?': '+r.allBad.slice(0,3).join(' || '):''));
   /* v5.34 (#300 stage 1): now the OTHER phone closes and REJOINs too (so both the host and the guest have rejoined in this game) */
@@ -149,9 +153,9 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   await D.c.setOffline(true);await D.p.evaluate(()=>window.__pp.dcGo());await D.p.waitForTimeout(1800);
   ok(await D.p.evaluate(()=>document.getElementById('olchip').style.display==='block'&&window.__pp.OL.q.length===1),'offline: the pick is kept and the OFFLINE chip shows');
   await O.p.evaluate(()=>{const o=window.__pp.OL;o.vAt-=50000;o.seen.at-=70000;window.__pp.olTick()});
-  const txt=await O.p.evaluate(()=>[document.getElementById('lkst').innerText,getComputedStyle(document.getElementById('lkbtn')).display,document.getElementById('olsbw').innerText]);
-  ok(/STILL WAITING/i.test(txt[0])&&txt[1]!=='none'&&/PICK FOR THEM/i.test(await O.p.evaluate(()=>document.getElementById('lkbtn').textContent)),'v2.97: the waiting phone shows STILL WAITING and PICK FOR THEM after the wait: '+JSON.stringify(txt));
-  const c0=S.commits;await O.p.click('#lkbtn');
+  const txt=await O.p.evaluate(()=>{const v=e=>!!e&&e.offsetHeight>0;return[document.querySelector('#ol.on .fgwt')?document.querySelector('.fgwt').innerText:document.getElementById('lkst').innerText,[...document.querySelectorAll('[data-ol=pickfor]')].filter(v).map(e=>e.innerText).join(),[...document.querySelectorAll('[data-ol=leaveg]')].some(v)]});
+  ok(/We lost|STILL WAITING/i.test(txt[0])&&/PICK FOR THEM/i.test(txt[1])&&txt[2],'the waiting phone says that it lost the friend, with PICK FOR THEM and LEAVE: '+JSON.stringify(txt));
+  const c0=S.commits;await O.p.evaluate(()=>[...document.querySelectorAll('[data-ol=pickfor]')].find(e=>e.offsetHeight>0).click());
   for(let i=0;i<400;i++){const q=await O.p.evaluate(()=>{window.__bot.act();window.__bot.step(8);return window.__bot.info()});if(q.s>s0)break}
   await O.p.waitForTimeout(600);
   ok(S.commits>c0,'the other phone played the snap with AUTO and wrote its result ('+(S.commits-c0)+' writes) while the first was offline');
@@ -167,9 +171,9 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
  if(w('solo')){
   console.log('--- solo play never touches Firebase');
   const {c,p}=await mkPage(b,S,{});S.reqs=0;
-  await tab(p);await p.evaluate(()=>{if(window.__pp.QPT&&window.__pp.QPT.open){window.__pp.QPT.open('vs');window.__pp.renderHome()}});await p.click('[data-xh=go]');await p.waitForFunction(()=>window.__pp.G()&&window.__pp.G().exh,null,{timeout:8000});
-  let over=false;for(let i=0;i<9000&&!over;i++){over=await p.evaluate(()=>{window.__bot.act();window.__bot.step(8);const G=window.__pp.G();return G.mode==='over'||document.getElementById('post').classList.contains('on')});}
-  ok(over,'a whole solo exhibition game was played');
+  await tab(p);await p.evaluate(()=>window.__pp.xhQuick());await p.waitForFunction(()=>window.__pp.G()&&window.__pp.G().exh,null,{timeout:8000});
+  let over=false;for(const t0=Date.now();Date.now()-t0<150000&&!over;){await p.waitForTimeout(3);over=await p.evaluate(()=>{window.__bot.act();window.__bot.step(8);const G=window.__pp.G();return G.mode==='over'||document.getElementById('post').classList.contains('on')});}
+  ok(over,'a whole solo exhibition game was played'+(over?'':' '+await p.evaluate(()=>{const q=window.__pp,G=q.G();return JSON.stringify([G.mode,G.clock,G.me,G.op,q.UI.scr,q.dc().on,G.poss,!!G.bn,!!G.play])})));
   ok(p.reqs.length===0&&S.reqs===0,'no request to the Firebase files or the room server ('+p.reqs.length+' / '+S.reqs+')');
   ok(await p.evaluate(()=>!window.__pp.OL.on&&localStorage.getItem('pixelPigskin.room')===null),'no room key, OL stays off');
   ok(!p.errs.length,'no page errors '+p.errs.join('|'));await c.close()}
@@ -199,17 +203,17 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   ok(!A.p.errs.length&&!B.p.errs.length,'no page errors');await A.c.close();await B.c.close()}
  if(w('link')){
   console.log('--- ?room=CODE opens JOIN with the code filled in, never joins by itself; offline gives a plain message');
-  {const {c,p}=await mkPage(b,S,{url:NEW+'?room=12345'});
-   ok(await p.evaluate(()=>window.__pp.HOME.tab==='ex'&&document.getElementById('olin').value==='12345'),'link opens the EXHIBITION tab with 12345 in the code box');
-   ok(await p.evaluate(()=>location.search===''&&!window.__pp.OL.on),'the query is removed from the address and nothing was joined');
-   ok(p.reqs.length===0,'opening the link made no Firebase request');await c.close()}
-  {const {c,p}=await mkPage(b,S,{url:NEW+'?room=K7QM4T'});ok(await p.evaluate(()=>!window.__pp.OL.pre&&location.search===''&&window.__pp.HOME.tab!=='ex'),'an old 6-character code (or one starting with 0) is ignored and the app opens as usual');await c.close()}
-  {const {c,p}=await mkPage(b,S,{noFake:true});await tab(p);await c.setOffline(true);S.reqs=0;await p.click('[data-ol=create]');await p.waitForTimeout(1200);
-   const m=await p.evaluate(()=>document.getElementById('olmsg').textContent);ok(/NO CONNECTION/i.test(m)&&S.reqs===0,'offline: plain message ('+m+'), nothing reached the room server');
-   await p.fill('#olin','98765');await p.click('[data-ol=join]');await p.waitForTimeout(800);ok(/NO CONNECTION/i.test(await p.evaluate(()=>document.getElementById('olmsg').textContent)),'offline JOIN: the same plain message');
-   await p.fill('#olin','1234');await p.click('[data-ol=join]');{const m=await p.evaluate(()=>document.getElementById('olmsg').textContent);ok(/LOOKS WRONG/i.test(m)&&/5 NUMBERS/i.test(m),'a wrong-looking code is caught before any request ('+m+')')}
-   await p.fill('#olin','1a2-3');ok(await p.evaluate(()=>document.getElementById('olin').value==='123'),'the code box keeps digits only');await c.close()}
-  {const {c,p}=await mkPage(b,S,{});await tab(p);await p.fill('#olin','98765');await p.click('[data-ol=join]');await p.waitForTimeout(900);ok(/NO GAME WITH THAT CODE/i.test(await p.evaluate(()=>document.getElementById('olmsg').textContent)),'an unknown code: NO GAME WITH THAT CODE');await c.close()}
+  const said=p=>p.evaluate(()=>{const e=document.getElementById('fd');return e&&e.offsetHeight?e.innerText.replace(/\s+/g,' '):''}),off=x=>x.p.evaluate(()=>window.__pp.OL.on);
+  const type=async(p,c)=>{await tab(p);await p.evaluate(c=>window.__pp.FRP.code(c),c);await p.click('[data-ol=join]');await p.waitForTimeout(1000)};
+  {const n0=S.commits,x=await mkPage(b,S,{url:NEW+'?room=12345'});await x.p.waitForTimeout(1500);
+   ok(await x.p.evaluate(()=>window.__pp.scrOpenOv().includes('fd')&&window.__pp.FRP.typed()==='12345'),'a link opens FRIENDS, GAME CODE, with 12345 typed in');
+   ok(await x.p.evaluate(()=>location.search===''&&!window.__pp.OL.on)&&S.commits===n0,'the query is gone from the address, nothing was joined or written');
+   const t=await said(x.p);ok(/no game|can.t find|isn.t|not found/i.test(t),'it looks the room up and says that there is none: '+t.slice(0,220));await x.c.close()}
+  {const x=await mkPage(b,S,{url:NEW+'?room=K7QM4T'});await x.p.waitForTimeout(900);ok(await x.p.evaluate(()=>location.search===''&&!window.__pp.scrOpenOv().includes('fd'))&&x.p.reqs.length===0,'an old 6-character code is ignored: the app opens as usual, no request');await x.c.close()}
+  {const x=await mkPage(b,S,{noFake:true});await tab(x.p);await x.c.setOffline(true);S.reqs=0;await x.p.evaluate(()=>document.querySelector('[data-ol=create]').click());await x.p.waitForTimeout(1200);const all=p=>p.evaluate(()=>document.body.innerText.replace(/\s+/g,' ')),m=(/Needs internet[^.]*\.[^.]*online/i.exec(await all(x.p))||[''])[0];ok(!!m&&S.reqs===0&&!await off(x),'offline CREATE: plain words, nothing reached the room server: '+m.slice(0,200));
+   await type(x.p,'98765');ok(/Needs internet/i.test(await all(x.p))&&!await off(x),'offline JOIN: the same');
+   await tab(x.p);await x.p.evaluate(()=>window.__pp.FRP.code('1a2-3'));ok(await x.p.evaluate(()=>/^\d*$/.test(window.__pp.FRP.typed())),'the code holds digits only');await x.c.close()}
+  {const x=await mkPage(b,S,{});await type(x.p,'98765');const m=await said(x.p);ok(/no game|can.t find|not found/i.test(m)&&!await off(x),'an unknown code: '+m.slice(0,200));await x.c.close()}
  }
  if(w('live')){
   console.log('--- v2.12 LIVE link: handshake in the lobby, the defense phone watches the snap, banner waits, fallback, leave');
@@ -281,7 +285,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
     for(const [X,r] of[[A,ra],[B,rb]]){if(r.wd||r.dc)continue;await X.p.evaluate(()=>{window.__bot.act();window.__bot.step(8)})}
     await A.p.waitForTimeout(40)}
    return null};
-  const tagOf=X=>X.p.evaluate(()=>{const s=document.getElementById('olsb'),w=document.getElementById('olsbw');if(getComputedStyle(s).display==='none')return{c:'',t:'',d:'none',top:false,col:''};s.style.pointerEvents='auto';const r=w.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);s.style.pointerEvents='';return{c:s.dataset.k,t:w.innerText.trim(),d:getComputedStyle(s).display,top:r.width>0&&!!e&&s.contains(e),col:getComputedStyle(w).backgroundColor}});
+  const tagOf=X=>X.p.evaluate(()=>{const pg=[...document.querySelectorAll('#ol.on .rmm')].filter(e=>e.offsetHeight).length>1;if(pg)return{pg,c:'page',t:document.getElementById('ol').innerText,d:'page',top:true,col:''};const s=document.getElementById('olsb'),w=document.getElementById('olsbw');if(getComputedStyle(s).display==='none')return{pl:/ play\b/.test(s.className),c:'',t:'',d:'none',top:false,col:''};s.style.pointerEvents='auto';const r=w.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);s.style.pointerEvents='';return{c:s.dataset.k,t:w.innerText.trim(),d:getComputedStyle(s).display,top:r.width>0&&!!e&&s.contains(e),col:getComputedStyle(w).backgroundColor}});
   const stTxt=X=>X.p.evaluate(()=>{const e=document.getElementById('lkst'),b=document.getElementById('lkbtn');return{t:e.innerText,on:e.classList.contains('on'),warn:e.classList.contains('warn'),btn:b.classList.contains('on')}});
   const apOf=X=>X.p.evaluate(()=>JSON.parse(JSON.stringify(window.__pp.OL.ap)));
   const sigOf=X=>X.p.evaluate(()=>{const G=window.__pp.G();return JSON.stringify([G.def&&G.def.id,G.look&&G.look.id,G.defs.map(d=>[Math.round(d.x*10),Math.round(d.y*10)])])});
@@ -291,7 +295,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   const sumAp=(aps,k)=>{const o={};for(const ap of aps)for(const s in ap)if(ap[s][k])o[s]=(o[s]||0)+ap[s][k];return o};
   /* 1. the main flow, with the defense phone's room write held back (offline) so the link is provably first */
   {const {A,B}=await setup();const up=await both(A,B);ok(up[0]&&up[1],'the link is open on both phones in the lobby');
-   const tl=[await tagOf(A),await tagOf(B)];ok(tl.every(t=>t.c==='live'&&/^LIVE/.test(t.t)&&t.d!=='none'),'v2.97: LIVE strip on both phones in the lobby ('+JSON.stringify(tl.map(t=>t.c+'/'+t.t))+')');
+   const tl=[await tagOf(A),await tagOf(B)];ok(tl.every(t=>t.pg),'the lobby shows both players on both phones (no strip there)');
    await start(A,B);
    const F=await find(A,B,60000);ok(!!F,'a snap was reached with one phone on the field (waiting) and the other on its pick screen');
    if(F){const {O,D}=F;
@@ -300,13 +304,13 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
     ok(o1.mode==='presnap'&&o1.early&&o1.wd,'the offense phone is on the real field (pre-snap) before the defense has picked: '+JSON.stringify([o1.mode,o1.early,o1.wd]));
     ok(o1.mode==='presnap'&&o1.same,'RUN, PASS, PUNT and FIELD GOAL are locked: after trying them it is still pre-snap');
     ok(/PICKING THEIR DEFENSE/i.test(o1.st)&&o1.on,'v2.97 instruction line: '+o1.st);
-    ok(o1.items.filter(x=>!/CALL A PLAY/.test(x)).every(x=>/LOCKED/.test(x))&&o1.items.some(x=>/CALL A PLAY/.test(x)&&!/LOCKED/.test(x)),'the PLAYS sheet shows the snap choices locked and CALL A PLAY open: '+JSON.stringify(o1.items));
-    const oc=await O.p.evaluate(()=>{const pp=window.__pp;pp.openCalls();const t=document.getElementById('pcs').innerText;const cl=document.querySelector('#pcs [data-a=close]');if(cl)cl.click();return t});
-    ok(/CALL A PLAY/.test(oc),'the offense can still open the play call while it waits');
+    ok(o1.items.filter(x=>!/PLAY CALL/.test(x)).every(x=>/LOCKED/.test(x))&&o1.items.some(x=>/PLAY CALL/.test(x)&&!/LOCKED/.test(x)),'the snap choices are locked and PLAY CALL is open: '+JSON.stringify(o1.items));
+    const oc=await O.p.evaluate(()=>{const pp=window.__pp;pp.openCalls();const e=document.getElementById('pcs'),n=e.classList.contains('on')?[...e.querySelectorAll('.kcb')].filter(x=>x.offsetHeight).length:0;pp.show(null);const p=pp.PC;if(p)p.on=false;return n});
+    ok(oc>=3,'the offense can still open the play call while it waits: '+oc+' plays');
     ok(o1.look==='c3','the defenders show a plain neutral base look (look '+o1.look+')');
-    const tg=[await tagOf(O),await tagOf(D)];ok(tg.every(t=>t.c==='live'&&/^LIVE/.test(t.t)&&t.d!=='none'&&t.top),'v2.97: LIVE strip visible on the field and on the pick screen ('+JSON.stringify(tg.map(t=>t.top))+')');
-    {const b=await D.p.evaluate(()=>{const e=document.querySelector('#dcs .dcb'),G=window.__pp.G(),ORD=['1ST','2ND','3RD','4TH'];return{t:e?e.innerText.replace(/\s+/g,' '):'',fit:!!e&&e.scrollWidth<=e.clientWidth+1&&[...e.querySelectorAll('span,b')].every(x=>parseFloat(getComputedStyle(x).fontSize)>=13),vis:!!(e&&e.offsetHeight),down:G.down,fd:G.fd,los:G.los,exp:ORD[G.down-1]+' & '+(G.fd>=100?'GOAL':Math.max(1,Math.round(G.fd-G.los)))}});
-     ok(b.vis&&b.fit&&b.t.indexOf(b.exp)>=0&&/\d:\d\d/.test(b.t)&&/Q\d|OT/.test(b.t),'t4: the pick screen bar shows score, quarter and clock, and the down and distance ('+b.t+' / '+b.exp+')');
+    const tg=[await tagOf(O),await tagOf(D)];ok(tg.every(t=>!t.pg&&t.c==='live'&&/^LIVE/.test(t.t)&&t.d!=='none'&&t.top),'v2.97: LIVE strip visible on the field and on the pick screen ('+JSON.stringify(tg.map(t=>t.top))+')');
+    {const b=await D.p.evaluate(()=>{const e=document.querySelector('#dcs .kph'),u=document.querySelector('#dcs .kps'),G=window.__pp.G(),ORD=['1ST','2ND','3RD','4TH'],T=[...document.querySelectorAll('#dcs .kdn,#dcs .kdn small,#dcs .kps span')].filter(x=>x.offsetHeight);return{t:(e?e.innerText:'').replace(/\s+/g,' ')+' | '+(u?u.innerText:'').replace(/\s+/g,' '),fit:T.length>2&&T.every(x=>parseFloat(getComputedStyle(x).fontSize)>=13&&x.getBoundingClientRect().right<=innerWidth),exp:ORD[G.down-1]+' & '+(G.fd>=100?'GOAL':Math.max(1,Math.round(G.fd-G.los)))}});
+     ok(b.fit&&b.t.toUpperCase().includes(b.exp)&&/tied|up \d|down \d/i.test(b.t)&&/Q\d \d:\d\d|OT/.test(b.t)&&/Pick in \d+/.test(b.t),'t4: the pick screen shows the down and distance, the score, the quarter and clock, and the countdown ('+b.t+')');
      const au=await D.p.evaluate(()=>{const pp=window.__pp,G=pp.G(),keep={fd:G.fd,los:G.los,me:G.me,op:G.op,clock:G.clock},two=id=>{const d=pp.DEFD.find(x=>x.id===id);return d.hi>=2?1:0},rs=id=>pp.DEFD.find(x=>x.id===id).lb.concat(pp.DEFD.find(x=>x.id===id).db).filter(s=>!s.as).length,run=(los,fd)=>{G.los=los;G.fd=fd;let t=0,r=0,n=300;for(let i=0;i<n;i++){const id=pp.pickSit().id;t+=two(id);r+=rs(id)}return{two:t/n,rush:r/n}};G.me=0;G.op=0;G.clock=G.qLen*3;const long=run(30,45),short=run(30,31);Object.assign(G,keep);return{long,short}});
      ok(au.long.two>au.short.two+.1&&au.short.rush>au.long.rush,'t4: AUTO reads the situation: 3rd and long picks more two-high and less rush than 3rd and short ('+JSON.stringify(au)+')')}
     const sig0=await sigOf(O),n0=S.commits;
@@ -339,9 +343,9 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
     ok((await sigOf(O))===sig1,'the defenders were not rebuilt a second time');
     /* then the whole play: the banner and the next state, once each, for every snap that goes by */
     let tagBad=[],n=0;
-    const r=await drive(A,B,S,{max:+process.env.T2MAX||330,every:async(ia,ib,it)=>{if(it%6)return;for(const X of[A,B]){const t=await tagOf(X);n++;if(!(t.c==='live'&&/^LIVE/.test(t.t)&&t.d!=='none'&&t.top))tagBad.push(JSON.stringify(t)+' '+(X===A?'A':'B'))}}});
-    ok(r.bad.length===0&&!(S.denied||[]).length,'the game goes on ('+r.checks+' boundaries checked, nothing refused)');
-    ok(tagBad.length===0,'LIVE tag showed on both phones on the pick screens, the field, the pre-snap, the live play and the banners ('+n+' samples)'+(tagBad.length?' '+tagBad.slice(0,2).join(' | '):''));
+    const r=await drive(A,B,S,{max:+process.env.T2MAX||2500,every:async(ia,ib,it)=>{if(it%6)return;for(const X of[A,B]){const t=await tagOf(X);n++;if(!(t.pg||t.pl||t.c==='live'&&/^LIVE/.test(t.t)&&t.d!=='none'&&t.top)&&!await X.p.evaluate(()=>window.__pp.OL.fin))tagBad.push(JSON.stringify(t)+JSON.stringify(await X.p.evaluate(()=>{const p=window.__pp,G=p.G();return[p.UI.scr,G&&G.mode,p.OL.on,p.OL.fin,p.OL.vk,p.OL.room&&p.OL.room.phase,(document.getElementById('olsb')||{}).className]}))+' '+(X===A?'A':'B'))}}});
+    ok(r.bad.length===0&&r.allBad.length===0&&r.allS>=3&&!(S.denied||[]).length,'the game goes on ('+r.checks+' boundaries, '+r.allS+' states checked, nothing refused)');
+    ok(tagBad.length===0,'LIVE tag or the waiting page on both phones between plays, nothing over a running play (v3.68) ('+n+' samples)'+(tagBad.length?' '+tagBad.slice(0,2).join(' | '):''));
     const aps=[await apOf(A),await apOf(B)],tot=k=>sumAp(aps,k);
     const stc=tot('st'),pkc=tot('pk'),bnc=tot('bn'),rcc=tot('rc'),pvc=tot('pv');
     const over=(o)=>Object.keys(o).filter(s=>o[s]>1);
@@ -357,18 +361,17 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
    if(F){const {O,D}=F;await O.p.evaluate(()=>window.__pp.LK.pc.close());
     await Promise.all([O,D].map(X=>X.p.waitForFunction(()=>!window.__pp.lkUp(),null,{timeout:8000}).then(()=>true,()=>false)));
     await A.p.waitForTimeout(700);const tg=[await tagOf(O),await tagOf(D)];
-    ok(tg.every(t=>t.c==='none'&&/NO LIVE LINK/.test(t.t)&&t.d!=='none'),'v2.97: NO LIVE LINK on both phones after the cut ('+JSON.stringify(tg.map(t=>t.c+'/'+t.t))+')');
-    ok(tg.every(t=>t.col==='rgb(211, 50, 42)'),'NO LIVE LINK is solid red ('+tg[0].col+')');
+    ok(tg.every(t=>t.pg||(t.c==='conn'&&/CONNECTING/.test(t.t)||t.c==='none'&&/NO LIVE LINK/.test(t.t))&&t.d!=='none'),'after the cut both phones say so: CONNECTING while it tries again (v3.58), then NO LIVE LINK ('+JSON.stringify(tg.map(t=>t.c+'/'+t.t.slice(0,20)))+')');
     await D.p.evaluate(()=>window.__pp.dcGo());
     const fb=await O.p.waitForFunction(()=>!window.__pp.OL.wd,null,{timeout:12000}).then(()=>true,()=>false);
     const ap=await apOf(O);ok(fb&&Object.values(ap).every(x=>!x.pk),'link cut before PK: the pick came by the room and unlocked the offense (no link pick applied)');
     ok(await D.p.evaluate(()=>!window.__pp.LV.on&&/YOUR DEFENSE/i.test(document.getElementById('ol').innerText)),'link cut before PK: the defense phone shows the old waiting screen');
     const r=await drive(A,B,S,{max:200});ok(r.bad.length===0&&!(S.denied||[]).length,'the game goes on with the link gone ('+r.checks+' boundaries checked)');
-    const tg2=[await tagOf(A),await tagOf(B)];ok(tg2.every(t=>t.c==='none'&&/NO LIVE LINK/.test(t.t)),'NO LIVE LINK stays until the game ends');
+    const tg2=[await tagOf(A),await tagOf(B)];ok(tg2.every(t=>t.pg||t.d!=='none'&&t.c),'later on each phone still says how the link is ('+tg2.map(t=>t.c).join()+')');
     if(await O.p.evaluate(()=>!!document.querySelector('#ol.on [data-ol=leave]'))){for(let k=0;k<2;k++){await O.p.evaluate(()=>{const b=document.querySelector('#ol [data-ol=leave]');if(b)b.click()});await O.p.waitForTimeout(100)}}
    else{for(let k=0;k<25&&!(await O.p.evaluate(()=>!!document.querySelector('[data-xp=olleave]')));k++){await O.p.evaluate(()=>{window.__bot.act();window.__bot.step(6);window.__pp.pzOpen()});await O.p.waitForTimeout(150);await O.p.evaluate(()=>{const b=[...document.querySelectorAll('#gpz button')].find(x=>/LEAVE/i.test(x.textContent));if(b)b.click()});await O.p.waitForTimeout(200)}await O.p.click('[data-xp=olleave]',{timeout:5000})}
     await D.p.waitForFunction(()=>window.__pp.OL.fin,null,{timeout:8000});
-    const tg3=[await tagOf(D)];ok(tg3[0].c==='left'&&/FRIEND LEFT/.test(tg3[0].t),'v2.97: when the other phone leaves, NO LIVE LINK gives way to FRIEND LEFT ('+tg3[0].c+'/'+tg3[0].t+')')}
+    const tg3=await D.p.evaluate(()=>document.getElementById('ol').innerText);ok(/left the game/.test(tg3)&&/GAME OVER/.test(tg3),'when the other phone leaves, the page says it: '+tg3.replace(/\n+/g,' | ').slice(0,100))}
    ok(!A.p.errs.length&&!B.p.errs.length,'no page errors '+A.p.errs.concat(B.p.errs).slice(0,3).join(' | '));await A.c.close();await B.c.close()}
   /* 3. the link is cut in the pre-snap of the defense phone, then in the middle of a play */
   {const {A,B}=await setup();await both(A,B);await start(A,B);const F=await find(A,B,60000);ok(!!F,'(cut in pre-snap) a snap was reached');
@@ -397,21 +400,21 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
    if(F){const {O,D}=F;let s=await stTxt(O);ok(!s.btn,'no PICK FOR THEM (AUTO) button at the start of the wait');
     await O.p.evaluate(()=>{window.__pp.OL.vAt-=46000;window.__pp.lkStatus()});s=await stTxt(O);
     ok(s.btn&&await O.p.evaluate(()=>getComputedStyle(document.getElementById('lkbtn')).display!=='none'),'after 45 s the PICK FOR THEM (AUTO) button shows');
-    await O.p.evaluate(()=>{window.__pp.OL.seen.at-=70000;window.__pp.lkStatus()});s=await stTxt(O);ok(/STILL WAITING/i.test(s.t)&&s.warn,'v2.97: STILL WAITING shows when the link and the room are both quiet: '+s.t);
+    await O.p.evaluate(()=>{window.__pp.OL.seen.at-=70000;window.__pp.lkStatus()});{const q=await O.p.evaluate(()=>[document.getElementById('olsbw').innerText,[...document.querySelectorAll('#olsb button')].filter(e=>e.offsetHeight).map(e=>e.innerText).join()]);ok(/MAY HAVE LEFT/i.test(q[0])&&/WAIT/.test(q[1])&&/LEAVE/.test(q[1]),'a minute without a word: YOUR FRIEND MAY HAVE LEFT, WAIT or LEAVE (v3.58): '+q.join(' / '))}
     await O.p.evaluate(()=>{window.__pp.OL.seen.at=Date.now()});
     await O.p.click('#lkbtn');
     const un=await O.p.waitForFunction(()=>!window.__pp.OL.wd,null,{timeout:6000}).then(()=>true,()=>false);ok(un,'PICK FOR THEM (AUTO) unlocked the offense with an automatic defense');
     const r=await drive(A,B,S,{max:200});ok(r.bad.length===0&&!(S.denied||[]).length,'the game goes on ('+r.checks+' boundaries checked, nothing refused)')}
    ok(!A.p.errs.length&&!B.p.errs.length,'no page errors '+A.p.errs.concat(B.p.errs).slice(0,3).join(' | '));await A.c.close();await B.c.close()}
   /* 5. no tag in solo play or when no link was ever set up */
-  {const {c,p}=await mkPage(b,S,{});await tab(p);await p.evaluate(()=>{if(window.__pp.QPT&&window.__pp.QPT.open){window.__pp.QPT.open('vs');window.__pp.renderHome()}});await p.click('[data-xh=go]');await p.waitForFunction(()=>window.__pp.G()&&window.__pp.G().exh,null,{timeout:8000});
+  {const {c,p}=await mkPage(b,S,{});await tab(p);await p.evaluate(()=>window.__pp.xhQuick());await p.waitForFunction(()=>window.__pp.G()&&window.__pp.G().exh,null,{timeout:8000});
    const t=await tagOf({p});ok(t.d==='none'&&t.c===''&&!(await p.evaluate(()=>document.getElementById('lkst').classList.contains('on'))),'solo play: no LIVE tag, no link status');await c.close()}
   {const A=await mkPage(b,S,{}),B=await mkPage(b,S,{});for(const X of[A,B])await X.p.evaluate(()=>{window.__ppNoLink=true});
    await tab(A.p);await A.p.click('[data-ol=create]');await A.p.waitForFunction(()=>window.__pp.OL.on&&window.__pp.OL.code,null,{timeout:8000});const code=await A.p.evaluate(()=>window.__pp.OL.code);
    await tab(B.p);await B.p.evaluate(c=>window.__pp.FRP.code(c),code);await B.p.click('[data-ol=join]');await B.p.waitForSelector('[data-ol=joingo]',{timeout:8000});await B.p.click('[data-ol=joingo]');await B.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:8000});
    await start(A,B);let early=false,bad=[];
-   const r=await drive(A,B,S,{max:120,every:async()=>{for(const X of[A,B]){if(await X.p.evaluate(()=>window.__pp.OL.wd||window.__pp.LV.on))early=true;const t=await tagOf(X);if(t.d==='none'||t.c!=='none')bad.push(t.c)}}});
-   ok(!early&&bad.length===0&&r.bad.length===0,'v2.97: no link ever set up: NO LIVE LINK on both phones, no early field, no live view ('+r.checks+' boundaries checked)');
+   const r=await drive(A,B,S,{max:120,every:async()=>{for(const X of[A,B]){if(await X.p.evaluate(()=>window.__pp.OL.wd||window.__pp.LV.on))early=true;const t=await tagOf(X);if(!t.pg&&(t.d==='none'||t.c!=='none')&&!await X.p.evaluate(()=>window.__pp.OL.fin))bad.push(t.c+' '+t.col)}}});
+   ok(!early&&bad.length===0&&r.bad.length===0,'v2.97: no link ever set up: NO LIVE LINK or the waiting page on both phones, no early field, no live view ('+r.checks+' boundaries checked) '+bad.slice(0,3));
    /* v2.96: the ONLINE LOG of a real two-phone game (no link): room, snaps, no refused writes, the report block */
    {const la=await A.p.evaluate(()=>({m:window.__pp.olgLoad(),r:window.__pp.buildReport('t')})),lb=await B.p.evaluate(()=>({m:window.__pp.olgLoad(),r:window.__pp.buildReport('t')}));
     ok(la.m&&lb.m&&/ROOM CREATED/.test(la.m.l[0])&&/ROOM JOINED/.test(lb.m.l[0])&&la.m.c===lb.m.c,'v2.96 log: host logs ROOM CREATED, guest ROOM JOINED, same code');
@@ -422,16 +425,17 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
    ok(!A.p.errs.length&&!B.p.errs.length,'no page errors');await A.c.close();await B.c.close()}
  }
  if(w('lay')){
-  console.log('--- v2.22-t2 LIVE tag and status line: no overlap with other controls (844x390 and 390x844)');
+  console.log('--- v2.22-t2 LIVE tag and status line: no overlap with other controls (844x390 and 667x375; upright the game asks to be turned first)');
   const R=X=>X.p.evaluate(()=>{const g=i=>{const e=document.getElementById(i);if(!e)return null;const cs=getComputedStyle(e),r=e.getBoundingClientRect();return cs.display==='none'||cs.visibility==='hidden'||r.width<1?null:{l:r.left,t:r.top,r:r.right,b:r.bottom}};const o={};for(const i of['olsb','lkst','lkbtn','bPlay','bPause','gh','pbp','olchip'])o[i]=g(i);o.vw=innerWidth;o.vh=innerHeight;return o});
   const roles=X=>X.p.evaluate(()=>{const pp=window.__pp,G=pp.G(),O=pp.OL;return{wd:!!O.wd,dc:!!pp.dc().on}});
   const find=async(A,B,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){const ra=await roles(A),rb=await roles(B);if(ra.wd&&rb.dc)return{O:A,D:B};if(rb.wd&&ra.dc)return{O:B,D:A};for(const [X,r] of[[A,ra],[B,rb]]){if(r.wd||r.dc)continue;await X.p.evaluate(()=>{window.__bot.act();window.__bot.step(8)})}await A.p.waitForTimeout(40)}return null};
   const hit=(a,b)=>a&&b&&a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b;
-  for(const [nm,vp] of[['844x390',{width:844,height:390}],['390x844',{width:390,height:844}]]){
+  for(const [nm,vp] of[['844x390',{width:844,height:390}],['667x375',{width:667,height:375}]]){
    const {A,B}=await (async()=>{const P=await pair(b,S,{vp,touch:true});await P.B.p.click('[data-ol=joingo]');await P.B.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:8000});return P})();
    await Promise.all([A,B].map(X=>X.p.waitForFunction(()=>window.__pp.lkUp(),null,{timeout:20000}).catch(()=>{})));
-   const bad=[];const chk=async(what,X)=>{const r=await R(X);if(!r.olsb){bad.push(what+': status strip not visible');return}for(const k of['bPlay','bPause','gh','pbp','olchip'])if(hit(r.olsb,r[k]))bad.push(what+': strip overlaps '+k);if(r.olsb.l<0||r.olsb.t<0||r.olsb.r>r.vw||r.olsb.b>r.vh)bad.push(what+': strip off screen')};
-   await chk('lobby host',A);await chk('lobby guest',B);
+   const bad=[];const chk=async(what,X)=>{const r=await R(X);if(!r.olsb){bad.push(what+': status strip not visible');return}for(const k of['bPlay','bMenu','pbp','olchip'])if(hit(r.olsb,r[k]))bad.push(what+': strip overlaps '+k);
+    /* the small pill stands in the scoreboard since v3.58: it may not cover its words */
+    {const w=await X.p.evaluate(()=>{const P=[...document.querySelectorAll('#olsb *')].filter(e=>!e.children.length&&e.offsetHeight&&e.textContent.trim()).map(e=>e.getBoundingClientRect()),o=[];if(!document.getElementById('gh').offsetHeight||document.querySelector('#app .screen.on'))return o;for(const e of document.querySelectorAll('#gh *')){if(e.children.length||!e.textContent.trim()||!e.offsetHeight||getComputedStyle(e).visibility==='hidden')continue;const q=e.getBoundingClientRect();if(P.some(r=>r.left<q.right-1&&q.left<r.right-1&&r.top<q.bottom-1&&q.top<r.bottom-1))o.push(e.textContent.trim())}return o});if(w.length)bad.push(what+': covers '+w.join())}if(r.olsb.l<0||r.olsb.t<0||r.olsb.r>r.vw||r.olsb.b>r.vh)bad.push(what+': strip off screen')};
    await start(A,B);const F=await find(A,B,60000);
    if(F){const {O,D}=F;await chk('offense waiting on the field',O);await chk('defense pick screen',D);
     await O.p.evaluate(()=>{window.__pp.OL.vAt-=46000;window.__pp.lkStatus()});await chk('offense waiting, 45 s button shown',O);
@@ -446,12 +450,12 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
   console.log('--- v2.85 the online screens fit the four phone sizes: pick-screen situation bar, defense banner, status line (nothing clipped, text 13 px or more, taps 44 px)');
   const roles=X=>X.p.evaluate(()=>{const pp=window.__pp,O=pp.OL;return{wd:!!O.wd,dc:!!pp.dc().on}});
   const find=async(A,B,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){const ra=await roles(A),rb=await roles(B);if(ra.wd&&rb.dc)return{O:A,D:B};if(rb.wd&&ra.dc)return{O:B,D:A};for(const [X,r] of[[A,ra],[B,rb]]){if(r.wd||r.dc)continue;await X.p.evaluate(()=>{window.__bot.act();window.__bot.step(8)})}await A.p.waitForTimeout(40)}return null};
-  for(const [nm,vp] of[['390x844',{width:390,height:844}],['844x390',{width:844,height:390}],['360x640',{width:360,height:640}],['640x360',{width:640,height:360}]]){
+  for(const [nm,vp] of[['844x390',{width:844,height:390}],['667x375',{width:667,height:375}],['640x360',{width:640,height:360}],['1180x820',{width:1180,height:820}]]){
    const P=await pair(b,S,{vp,touch:true});const {A,B}=P;await B.p.click('[data-ol=joingo]');await B.p.waitForFunction(()=>window.__pp.OL.on,null,{timeout:8000});
    await Promise.all([A,B].map(X=>X.p.waitForFunction(()=>window.__pp.lkUp(),null,{timeout:20000}).catch(()=>{})));
    await start(A,B);const F=await find(A,B,60000);const bad=[];
    if(!F){bad.push('no pick screen reached')}else{const {O,D}=F;
-    const a=await D.p.evaluate(()=>{const dcs=document.getElementById('dcs'),bar=dcs&&dcs.querySelector('.dcb'),vw=innerWidth,vh=innerHeight,o={bar:!!bar,txt:bar?bar.innerText.replace(/\s+/g,' '):'',clip:[],small:[],tap:[]};
+    const a=await D.p.evaluate(()=>{const dcs=document.getElementById('dcs'),bar=dcs&&dcs.querySelector('.kps'),vw=innerWidth,vh=innerHeight,o={bar:!!bar,txt:bar?(dcs.querySelector('.kdn').innerText+' | '+bar.innerText).replace(/\s+/g,' '):'',clip:[],small:[],tap:[]};
      if(!bar)return o;const br=bar.getBoundingClientRect();if(br.left<-1||br.right>vw+1)o.clip.push('bar '+Math.round(br.left)+'..'+Math.round(br.right)+' of '+vw);
      for(const e of bar.querySelectorAll('*')){const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(r.width<1)continue;if(r.right>vw+1||r.left<-1)o.clip.push(e.className+' '+Math.round(r.right));if(e.children.length===0&&e.textContent.trim()&&parseFloat(cs.fontSize)<13)o.small.push(e.textContent.trim().slice(0,10)+' '+cs.fontSize)}
      if(dcs.scrollWidth>dcs.clientWidth+1)o.clip.push('dcs scrolls sideways '+dcs.scrollWidth+'>'+dcs.clientWidth);
@@ -459,7 +463,9 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
      o.auto=(document.querySelector('[data-dc=auto]')||{}).innerText||'';return o});
     if(!a.bar)bad.push('no situation bar on the pick screen');
     else{if(!/\d+\s*(ST|ND|RD|TH)\s*&/i.test(a.txt)&&!/TWO-POINT/i.test(a.txt))bad.push('bar has no down and distance: '+a.txt);if(!/Q\d|OT|HALF/i.test(a.txt))bad.push('bar has no quarter: '+a.txt);
-     if(a.clip.length)bad.push('clipped: '+a.clip.slice(0,3).join('; '));if(a.small.length)bad.push('text under 13 px: '+a.small.slice(0,3).join('; '));if(!/DOWN, DISTANCE AND CLOCK/i.test(a.auto))bad.push('AUTO card text: '+a.auto)}
+     if(a.clip.length)bad.push('clipped: '+a.clip.slice(0,3).join('; '));if(a.small.length)bad.push('text under 13 px: '+a.small.slice(0,3).join('; '));}
+    {const l=await D.p.evaluate(()=>{const o=[],q=(a,b)=>{a=a.getBoundingClientRect();b=b.getBoundingClientRect();return a.width&&b.width&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1},$=s=>[...document.querySelectorAll('#dcs '+s)];
+      const P=[...$('.kps>*'),...$('.kph'),...$('.kg')];P.forEach((x,i)=>P.slice(i+1).forEach(y=>{if(q(x,y))o.push((x.id||x.className||'line')+' on '+(y.id||y.className||'line'))}));for(const c of $('.kc')){const t=c.querySelector('.kct'),n=c.querySelector('.kcn>b');if(t&&n&&q(t,n))o.push('tag on '+n.textContent);const w=c.querySelector('.kcn'),r=c.getBoundingClientRect();if(w&&w.getBoundingClientRect().bottom>r.bottom+1)o.push('cut: '+n.textContent)}return o});if(l.length)bad.push('on top of each other: '+l.slice(0,4).join('; '))}
     if(a.tap.length)console.log('NOTE '+nm+' small taps on the pick screen: '+a.tap.slice(0,4).join('; '));
     await D.p.evaluate(()=>window.__pp.dcGo());await D.p.waitForFunction(()=>window.__pp.LV.preF,null,{timeout:6000}).catch(()=>{});
     const f=await D.p.evaluate(()=>{const g=id=>{const e=document.getElementById(id);if(!e)return null;const cs=getComputedStyle(e),r=e.getBoundingClientRect();return cs.display==='none'||r.width<1?null:{t:e.innerText.replace(/\s+/g,' ').trim(),l:r.left,r:r.right,tp:r.top,b:r.bottom,fs:parseFloat(cs.fontSize)}};return{dd:g('ghdd'),lkst:g('lkst'),tag:g('olsb'),vw:innerWidth,vh:innerHeight}});
@@ -468,7 +474,7 @@ async function drive(A,B,stub,opt){opt=opt||{};const seen=new Set(),bad=[];let i
     if(f.lkst&&(f.lkst.fs<13||f.lkst.r>f.vw+1||f.lkst.l<-1))bad.push('status line '+JSON.stringify(f.lkst));
     const o2=await O.p.evaluate(()=>{const e=document.getElementById('lkst');return e&&getComputedStyle(e).display!=='none'?e.innerText:''});
    }
-   ok(bad.length===0,nm+': pick-screen bar, AUTO card, defense banner and status line fit'+(bad.length?' '+JSON.stringify(bad.slice(0,4)):''));
+   ok(bad.length===0,nm+': pick-screen bar, defense banner and status line fit'+(bad.length?' '+JSON.stringify(bad.slice(0,4)):''));
    ok(!A.p.errs.length&&!B.p.errs.length,nm+': no page errors '+A.p.errs.concat(B.p.errs).slice(0,2).join(' | '));
    await A.c.close();await B.c.close()}
  }

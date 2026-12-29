@@ -29,15 +29,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  const sv=await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('SV',2);pp.saveNow();const id=pp.S().id,x=pp.loadSlot(id);const a=x.stx&&x.stx.drv;
   pp.lgNew(pp.lgMake('B','NFL'),1);pp.saveNow();const y=pp.loadSlot(pp.S().id);return[a,y.stx&&y.stx.drv]});
  ok(sv[0]===1&&sv[1]===1,'the NEW mark survives a save and a load ('+sv+')');
- const row=await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('C','NFL'),1);pp.startGame();const g=pp.G();pp.show('gset');return g.drv});
- await p.evaluate(()=>{window.__pp.hbSettings?window.__pp.hbSettings():0});
- const html=await p.evaluate(()=>{const pp=window.__pp;localStorage.setItem('pp_dev','1');   /* v3.55: OPPONENT DRIVES is a developer row */
-  pp.HS.set='lg';pp.openSet();return document.getElementById('gset').innerHTML+' '+Object.values(pp.STP.D.vals).map(v=>v.full).join(' ')});
- ok(/OPPONENT DRIVES/i.test(html)&&/>NEW<\/button>/.test(html)&&/>CLASSIC<\/button>/.test(html)&&!/TEST/.test(html),'SETTINGS has the OPPONENT DRIVES row with NEW and CLASSIC and no (TEST) row ('+/OPPONENT DRIVES/i.test(html)+')');
- ok(/NEW plays the opponent like a real team/i.test(html)&&/CLASSIC is the old way/i.test(html),'the note line is there');
- await p.evaluate(()=>{const b=document.querySelector('#gset [data-dv="0"]');b&&b.click()});
- const fl=await p.evaluate(()=>{const pp=window.__pp;return{pref:pp.drvPref(),game:pp.G().drv,on:pp.G().drv}});
- ok(fl.pref===false&&fl.game===1,'CLASSIC on the row changes the save, not the game already in progress ('+JSON.stringify(fl)+')');
+ /* v6.37 (#691): the OPPONENT DRIVES row left SETTINGS; the mark in the save and in a game stays */
  /* old snapshot resumes in the mode it started in */
  const sn=await p.evaluate(()=>{const pp=window.__pp,o={};pp.lgNew(pp.lgMake('D','NFL'),1);pp.startGame();return 1});
  await toPre(p);
@@ -81,8 +73,8 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  ok(await p.evaluate(()=>window.__pp.PERS.ex)===null,'the pick is forgotten when the game starts');
  /* scouting line text on the setup: shows for a pick, hidden by the setting */
  await ex(1);
- const sl=await p.evaluate(()=>{const pp=window.__pp;pp.openExh();const a=[...document.querySelectorAll('#exh .scout')].map(x=>x.textContent);pp.v24Set('sn',0);pp.openExh();const b=document.querySelectorAll('#exh .scout').length;pp.v24Set('sn',1);return{a,b}});
- ok(sl.a.length===1&&/passes a lot/i.test(sl.a[0])&&sl.b===0,'the exhibition setup shows the line for a pick (AIR RAID: '+sl.a[0]+') and SCOUTING NOTE OFF hides it');
+ const sl=await p.evaluate(()=>{const pp=window.__pp;pp.openExh();const a=[...document.querySelectorAll('#exh .scout')].map(x=>x.textContent);pp.v24Set('cn',0);pp.openExh();const b=document.querySelectorAll('#exh .scout').length;pp.v24Set('cn',1);return{a,b}});
+ ok(sl.a.length===1&&/passes a lot/i.test(sl.a[0])&&sl.b===0,'the exhibition setup shows the line for a pick (AIR RAID: '+sl.a[0]+') and COACH NOTES OFF hides it');
  /* REMATCH passes the pick on */
  const rm=await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('RM',1);pp.openExh();pp.PERS.ex=3;document.querySelector('#exh [data-ex=go]').click();const G=pp.G(),w=JSON.stringify(G.psty),f=G.first;G.me=7;G.op=0;pp.endGame();return{w,f,ag:document.getElementById('bAgain').textContent}});
  await p.click('#bAgain');await p.waitForTimeout(200);
@@ -101,9 +93,9 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  ok(!lh.a&&!lh.c,'a league game (Simple or Standard) has no PERSONALITY button');
  /* a league team's own record shows as the scouting line on the league NEXT GAME card */
  const lg2=await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('LS','NFL'),1);const S=pp.S();S.lg.teams.forEach(t=>{t.sty=pp.persRec(3)});pp.renderHub();
-  const see=()=>{document.querySelector('[data-nx=scout]').click();const t=document.querySelector('.nxsc').innerText;document.querySelector('[data-nx=x]').click();return t},a=[see()];pp.v24Set('sn',0);pp.renderHub();const off=/Offense:/.test(see())?1:0;pp.v24Set('sn',1);
+  const see=()=>{document.querySelector('[data-nx=scout]').click();const t=document.querySelector('.nxsc').innerText;document.querySelector('[data-nx=x]').click();return t},a=[see()];pp.v24Set('cn',0);pp.renderHub();const off=/Offense:/.test(see())?1:0;pp.v24Set('cn',1);
   S.lg.teams.forEach(t=>{delete t.sty});pp.renderHub();const none=/Offense:/.test(see())?1:0;return{a,off,none}});
- ok(lg2.a.length===1&&/goes for two/i.test(lg2.a[0])&&lg2.off===0&&lg2.none===0,'a league NEXT GAME card shows the opponent team\'s own scouting line (GAMBLER: '+lg2.a[0]+'); SCOUTING NOTE OFF or no record = no line')
+ ok(lg2.a.length===1&&/goes for two/i.test(lg2.a[0])&&lg2.off===0&&lg2.none===0,'a league NEXT GAME card shows the opponent team\'s own scouting line (GAMBLER: '+lg2.a[0]+'); COACH NOTES OFF or no record = no line')
  /* 4. the phrase table */
  const tbl=await p.evaluate(()=>{const pp=window.__pp;const names=pp.PERS_N.map(x=>x[0]);const lines=pp.STY_CLS.map(c=>pp.scoutPhrases(c));
   return{names,lines,def:pp.scoutPhrases(null),none:pp.scoutPhrases({v:1,pass:0,tend:'hash',depth:0,aggr:.5,two:0,tempo:1,hurry:0,blitz:0})}});
@@ -124,7 +116,7 @@ const MB='window.__mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
  ok(bl.pB>bl.p0+.05&&bl.pG<=bl.p0+.001,'a BLITZ HAPPY opponent sends extra rushers more often ('+bl.p0.toFixed(3)+' -> '+bl.pB.toFixed(3)+'); GROUND AND POUND leans to zone ('+bl.pG.toFixed(3)+')');
  ok(bl.lean[0]===1.5&&bl.lean[1]===1.5,'the lean is x1.5 at full blitz and x1.5 for zone at blitz -1 (small: x1.1 for GROUND AND POUND)');
  /* 6. the SETTINGS row SCOUTING NOTE */
- const rows=await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('ST',1);pp.HS.set='play';pp.STP.D.sub='more';pp.openSet();const g=document.getElementById('gset');return{sn:!!g.querySelector('.snw [data-v24=sn1]'),n:g.querySelectorAll('.stw').length}});
+ const rows=await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('ST',1);pp.HS.set='play';pp.STP.D.sub='more';pp.openSet();const g=document.getElementById('gset');return{sn:!!g.querySelector('.cnw [data-v24=cn1]'),n:g.querySelectorAll('.stw').length}});
  ok(rows.sn,'SETTINGS has the SCOUTING NOTE ON / OFF row');
  ok(p.errs.length===0,'no page errors '+p.errs.slice(0,2));
  await ctx.close();await b.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})();

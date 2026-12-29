@@ -15,7 +15,8 @@ function mvRaw(e){const r=cv.getBoundingClientRect();   /* client px, turned lik
  if(ROT===1)return{x:e.clientY-r.top,y:r.left+r.width-e.clientX};
  if(ROT===-1)return{x:r.top+r.height-e.clientY,y:e.clientX-r.left};
  return{x:e.clientX-r.left,y:e.clientY-r.top}}
-function mvBack(){try{return !!G&&G.mode==='live'&&!G.dfo&&!!G.play&&G.play.type==='pass'&&G.play.phase==='back'}catch(e){return false}}
+/* v6.38 (#699): PIXEL only. On GRIDIRON the pack moves the QB itself (stick, keys, thumb); this one's order came after the pack's own and won: he ran the wrong way */
+function mvBack(){try{return !!G&&!(n3Game()&&N3.v)&&G.mode==='live'&&!G.dfo&&!!G.play&&G.play.type==='pass'&&G.play.phase==='back'}catch(e){return false}}
 function mvField(dx,dy){try{const q=G.qb;let a,b,c,d;   /* the camera's 2x2 (field -> screen) at the QB, inverted */
   if(typeof bqOn==='function'&&bqOn()){const h=.5,p0=bqP(q.x,bqLat(q.y),h),px=bqP(q.x+1,bqLat(q.y),h),py=bqP(q.x,bqLat(q.y+1),h);if(!p0||!px||!py)return null;a=px.x-p0.x;c=px.y-p0.y;b=py.x-p0.x;d=py.y-p0.y}
   else{a=sx(q.x+1)-sx(q.x);c=0;b=0;d=sy(q.y+1)-sy(q.y)}

@@ -14,6 +14,11 @@ const TU_STEPS=[
  ['xp',()=>tx('first.xp')]];
 const tutDone=()=>tuGet(TUT_KEY);
 const tutPlayNow=()=>{try{return !tutDone()&&rdVis().length===0&&!OL.on}catch(e){return false}};
+/* v6.39 (#697): what he plays with now: a controller, the keys, a mouse or a finger. The hints say his buttons, and change when he picks up another */
+const tuDev=()=>{try{if(GP.last&&gpPad())return'pad';if(TUT.key)return'key';return TUT.mouse||!TUT.ptr&&!matchMedia('(pointer:coarse)').matches?'mouse':'touch'}catch(e){return'touch'}};
+addEventListener('pointerdown',e=>{TUT.ptr=1;TUT.key=0;TUT.mouse=e.pointerType==='mouse'},true);addEventListener('keydown',e=>{if(e.isTrusted)TUT.key=1},true);
+const tuTx=k=>{const d=tuDev(),id={pass:'pass',quick:'quick',run:'run',call:'call',xp:'xp',pat:'pat',d4:'d4'}[k];if(d==='pad'||d==='key'){const w=tx('tut.'+d+'.'+(id==='quick'?'pass':id));if(w)return w}
+ const w=k==='pat'?'Tap PLAY CALL, then KICK.':k==='d4'?'4th down: tap PLAY CALL. The yellow button is the suggested choice.':TU_STEPS.find(s=>s[0]===k)[1]();return d==='mouse'?w.replace(/\bTap\b/g,'Click').replace(/\btap\b/g,'click').replace(/, then swipe up or down to steer/,', then drag up or down to steer'):w};
 const tuKey=()=>TU_STEPS[TUT.step]?TU_STEPS[TUT.step][0]:'';
 /* the guided drive and the first league game play below the level setting (S.diff never changes): one level, or two at 5 and below, never under 1. The soft tutorial defense plays at level 1. */
 const ezDrop=()=>{if(!G||!G.ez)return 0;if(TUT.on&&TUT.soft&&G.tut)return 9;const d=Math.round(S&&S.diff||5);return d<=5?2:1};
@@ -31,7 +36,7 @@ function tutGo(){
 /* moves the game reports (snap, throwAt, throwTo, openCalls) */
 function tutMove(m){if(!TUT.on||!G||!G.tut)return;const k=tuKey();
  if(k==='pass'&&m==='drag'){TUT.ring=performance.now();TUT.step=1}
- else if(k==='quick'&&m==='tap'){TUT.step=2;TUT.ring=0}
+ else if((k==='quick'||k==='pass'&&/pad|key/.test(tuDev()))&&m==='tap'){TUT.step=2;TUT.ring=0}   /* a button or a key throws both ways at once: one lesson */
  else if(k==='run'&&m==='run')TUT.step=3;
  else if(k==='call'&&(m==='calls'||m==='snap'))TUT.step=4;
  tutDraw()}
@@ -66,11 +71,11 @@ function tuPass(){try{if(G.mode!=='presnap'||G.poss!=='me'||!/^(pass|quick|run)$
  const ok=q=>q&&!q.run&&!q.pa&&!q.qp&&sitOk(q),L=sugTop3Sheet().filter(c=>ok(c.p)).map(c=>c.i);S.plays.forEach((q,i)=>{if(ok(q))L.push(i)});for(const i of L){cdSet(i);applyCall();if(!bad())break}}catch(e){quiet('tu:tuPass',e)}}
 /* v3.46: the step on screen now: the taught steps, plus two helper steps that teach nothing new (4th down, the extra-point choice) */
 const tuCur=()=>{if(!TUT.on||!G||!G.tut)return null;const k=tuKey();
- if(G.mode==='patchoice'&&!PC.on&&!GPZ.on&&!(GPL.on))return{k:'pat',t:'Tap PLAY CALL, then KICK.'};
- if(k==='xp')return G.mode==='kickaim'&&G.ka&&G.ka.type==='xp'?{k,t:TU_STEPS[TUT.step][1]()}:null;
+ if(G.mode==='patchoice'&&!PC.on&&!GPZ.on&&!(GPL.on))return{k:'pat',t:tuTx('pat')};
+ if(k==='xp')return G.mode==='kickaim'&&G.ka&&G.ka.type==='xp'?{k,t:tuTx(k)}:null;
  if(G.mode!=='presnap'||G.poss!=='me'||G.dfo||PC.on||GPZ.on)return null;
- if(G.down===4)return(GPL.on)?null:{k:'d4',t:'4th down: tap PLAY CALL. The yellow button is the suggested choice.'};
- return k!=='score'?{k,t:TU_STEPS[TUT.step][1]()}:null};
+ if(G.down===4)return(GPL.on)?null:{k:'d4',t:tuTx('d4')};
+ return k!=='score'?{k,t:tuTx(k)}:null};
 const tuWait=()=>!!tuCur();
 function tutDraw(){
  let el=document.getElementById('tut');
@@ -80,9 +85,9 @@ function tutDraw(){
  let st='',html='';
  if(TUT.done&&G&&G.tut){st='ready';html=`<div class="tuc tur" role="dialog" aria-label="Tutorial done"><b>You're ready.</b><div class="row"><button class="btn alt" data-tu="fin">FINISH THIS GAME</button><button class="btn" data-tu="lg">START A LEAGUE</button></div></div>`}
  else if(tuWait()){const c=tuCur(),k=c.k,t=c.t;st=k;
-  html=`<div class="tuh tuh-${k}" aria-hidden="true"><i></i></div><div class="tuc tus" role="status"><span class="tut-t">${t}</span></div>`}
+  html=`<div class="tuh tuh-${k}" aria-hidden="true"${/pad|key/.test(tuDev())?' style="visibility:hidden"':''}><i></i></div><div class="tuc tus" role="status"><span class="tut-t">${t}</span></div>`}
  else if(TUT.on&&TUT.ring&&performance.now()-TUT.ring<3500&&G&&G.tut){st='ring';html=`<div class="tuc tus" role="status"><span class="tut-t">Green is open, yellow is tight, red is covered.</span></div>`}
- if(el.dataset.s!==st){el.dataset.s=st;el.innerHTML=html;el.classList.toggle('on',!!st)}
+ const dv=st?tuDev():'';if(el.dataset.s!==st||el.dataset.d!==dv){el.dataset.s=st;el.dataset.d=dv;el.innerHTML=html;el.classList.toggle('on',!!st)}
  if(st){try{const g=document.getElementById('gh'),b=g&&g.getBoundingClientRect();if(b&&b.height)el.style.setProperty('--tuy',Math.round(b.bottom+4)+'px')}catch(e){quiet('tu:tutDraw',e)}}   /* v3.46: just under the scoreboard */
  if(st&&st!=='ready'&&st!=='ring')tuPlace(el,st)}
 /* the hand goes on the player it is about (canvas pixels to page pixels), the text in the field tip's place near the bottom of the field */

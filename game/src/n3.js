@@ -22,6 +22,8 @@ function n3CanOffer(){try{if(N3.wgl===null){const c=document.createElement('canv
 const n3Touch=()=>{try{return matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0&&!matchMedia('(pointer: fine)').matches}catch(e){return false}};
 /* v5.64 (#420 step 3, #393): LOOK = what the men are drawn as: 3D (the pack's view.js + view-data.js) or SPRITES (its sprite.js with CLASSIC's own figures and uniforms: a small
    download, no 3D graphics needed). Any LOOK with any CAMERA; same engine, same plays. One registry setting (set.js n3look). A device without WebGL gets SPRITES. */
+/* v6.38 (#699): which way a stick or the arrow keys point on the field: up = the way the camera looks (view 1.84); an older view has only aimDir. Pulls keep aimDir, in the view */
+const n3Stick=(x,y)=>(N3.v.stickDir||N3.v.aimDir).call(N3.v,x,y);
 const n3Look=()=>{try{n3CanOffer();if(!N3.wgl)return'spr';return setGet('n3look')==='3d'?'3d':'spr'}catch(e){return'spr'}};
 const n3Need=(f,look)=>f==='engine.js'||(look==='spr'?f==='sprite.js':f==='view.js'||f==='view-data.js');
 const n3Files=look=>N3.files.filter(f=>n3Need(f[0],look));
@@ -176,7 +178,7 @@ const n3Live=()=>!!(n3Game()&&N3.v&&N3.ready&&G.mode==='live'&&PEN.p&&!PEN.cl&&N
 const N3_DIR={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
 function n3Input(st){N3.pm=null;const qbB=st.ball&&st.ball.state==='held',qb=n3Qb(st),run=!!st.run||(!qbB&&st.ball&&st.ball.state==='carried');
  const acts=N3.q;N3.q=[];let pad=false;
- if(N3.inp)try{const o=N3.inp.poll({phase:'live',settings:N3_SET,now:performance.now()/1000,dt:ANIM_DT||1/60,world:Object.assign({los:st.los},PEN.p.sim.info),run,qbBall:qbB,moves:!!st.moves,air:!!(st.ball&&st.ball.state==='air'),aimDir:(x,y)=>N3.v.aimDir(x,y)});
+ if(N3.inp)try{const o=N3.inp.poll({phase:'live',settings:N3_SET,now:performance.now()/1000,dt:ANIM_DT||1/60,world:Object.assign({los:st.los},PEN.p.sim.info),run,qbBall:qbB,moves:!!st.moves,air:!!(st.ball&&st.ball.state==='air'),aimDir:n3Stick});
   pad=!!(N3.inp.mode&&N3.inp.mode()==='pad');if(pad)N3.pm=o.marks||null;
   for(const a of o.actions){if(a.t==='SNAP'||a.t==='HOT')continue;   /* (the snap and the hot routes come before the play: n3PadPre) */
    if(!pad&&(a.t==='QBMOVE'||a.t==='STEER'))continue;acts.push(a)}}catch(e){quiet('n3:n3Input',e)}
@@ -187,7 +189,7 @@ function n3Input(st){N3.pm=null;const qbB=st.ball&&st.ball.state==='held',qb=n3Q
    closes a sheet isn't read again as a new one. */
 const n3PadMine=()=>{try{return !!(n3Game()&&N3.v&&N3.ready&&N3.inp&&(n3Live()||n3Pre()&&!gpLayer()))}catch(e){return false}};
 function n3PadPre(){if(!N3.inp||n3Live())return;let o=null;const now=n3Pre()&&!gpLayer(),pre=now&&N3.padWas;N3.padWas=now;   /* the frame a sheet, MENU or a result closes, its press is still down: not a new one */
- try{o=N3.inp.poll({phase:pre?'pre':'off',sheet:!pre,settings:N3_SET,now:performance.now()/1000,dt:ANIM_DT||1/60,aimDir:(x,y)=>N3.v.aimDir(x,y)})}catch(e){return}
+ try{o=N3.inp.poll({phase:pre?'pre':'off',sheet:!pre,settings:N3_SET,now:performance.now()/1000,dt:ANIM_DT||1/60,aimDir:n3Stick})}catch(e){return}
  if(!pre||!o||N3.inp.mode()!=='pad')return;
  for(const a of o.actions)if(a.t==='SNAP')n3TouchSnap();else if(a.t==='HOT')n3Hot(a.i);
  for(const u of o.ui){const t=u.t;if(t==='RUN'){if(ckCan())ckDo('run')}else if(t==='CALLSHEET')gpKey('c');else if(t==='KICK')OSC.check()   /* v6.22 (#648): Y opens CHECK when there is nothing to kick */

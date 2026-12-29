@@ -66,7 +66,7 @@ function casSugWhy(p){try{const tg=typeof togo==='function'?togo():10,h=G.qLen*2
  if(G.down>=3&&tg!=='GOAL'&&tg<=2)return'Short and safe for a first down';if(G.los>=90)return'Good near the end zone';if(left<=G.qLen*.5&&G.me<G.op)return'Gains yards fast';if(tg==='GOAL'||tg>=7)return'Good for a big gain';
  try{const sty=G.opp&&G.opp.dsty;if(sty&&/BLITZ|PRESS|PRESSURE|RUSH/i.test(String(sty)))return'Good against a big rush'}catch(e){quiet('sy:casSugWhy',e)}return casLine(p)}catch(e){return casLine(p)}}
 function styEnsure(){if(!setRaw('style'))styPick('casual',true)}
-/* v6.20 (#642): GRIDIRON's game style, game speed, time to throw and defense gambles stay with the play style they were changed in: pixelPigskin.styown = {style: {setting: value}}. No value = the usual one (ARCADE, 5, NORMAL, 3). They are GRIDIRON's: a new mode on PIXEL leaves them alone (v6.26) */
+/* v6.20 (#642): GRIDIRON's game style, game speed, time to throw and defense gambles stay with the play style they were changed in: pixelPigskin.styown = {style: {setting: value}}. No value = the usual one (SIM, 5, NORMAL, 3). They are GRIDIRON's: a new mode on PIXEL leaves them alone (v6.26) */
 const STO_KEY='pixelPigskin.styown',STO=['pixelPigskin.pk.style','pixelPigskin.pk.speed','n3pocket','n3gamble'],stoRow=k=>SET_BY[k],stoGet=k=>stoRow(k)?setRaw(k):lsG(k);
 const stoPut=(k,v)=>{const e=stoRow(k);if(e){setSet(k,v==null?e.def:v);return}if(v==null)lsDel(k);else lsS(k,v)};
 function styOwn(was,name){try{let o={};try{o=JSON.parse(lsG(STO_KEY)||'{}')||{}}catch(e){o={}}if(was===name)delete o[name];   /* tapping the style you are on: its usual values again */

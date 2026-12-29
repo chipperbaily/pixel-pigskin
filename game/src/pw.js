@@ -3,6 +3,8 @@ const PWA_ON=location.hostname==='chipperbaily.github.io',PWA_KEY='pixelPigskin.
 let pwaEv=null;
 const pwaStandalone=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){return false}};
 const pwaIOS=()=>{try{return/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}catch(e){return false}};
+/* v6.39 (#697): a computer (no phone or tablet): other words, no home screen */
+const pwaPC=()=>{try{return!pwaIOS()&&!/Android|Mobile/i.test(navigator.userAgent)&&matchMedia('(pointer:fine)').matches}catch(e){return false}};
 const pwaDismissed=()=>{try{return localStorage.getItem(PWA_KEY)==='1'}catch(e){return false}};
 function pwaUI(){
  const el=$('mpwa');if(!el)return;

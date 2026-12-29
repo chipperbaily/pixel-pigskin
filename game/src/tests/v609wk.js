@@ -24,7 +24,7 @@ const E=(p,f)=>p.evaluate(f=>window.__ev(f),String(f));const SH=process.env.SHOT
    else{const q=await at('qb');await p.tap(...q)}
    await sleep(500)}
   ok(['pass','quick','run','call'].every(k=>seen.includes(k)),'the lessons ran by finger: '+seen.join(' '));ok(await E(p,()=>window.__sug>0)&&!bad,'the game suggested a run and the throwing lessons still had a pass');ok(thr>=1,'a tap on the receiver threw');ok(!off,'the hand is on the man it is about: '+off+' of '+hn+' times it was not');
-  const w=await E(p,()=>[String(tuCur)].join().match(/Tap PLAY CALL|tap PLAY CALL/g).length);ok(w===2,'the tutorial names PLAY CALL');await p.context().close()}
+  const w=await E(p,()=>[String(tuTx)].join().match(/Tap PLAY CALL|tap PLAY CALL/g).length);ok(w===2,'the tutorial names PLAY CALL');await p.context().close()}
  /* 2, 4, 5 */
  {const p=await open({tut:'1',engine:'classic'});
   const c=await E(p,()=>{const o=[],lm=h=>rLum(h);S=xhBuild()||S;EXH=null;return o});

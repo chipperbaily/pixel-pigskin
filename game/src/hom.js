@@ -24,8 +24,8 @@ const dlLine=()=>{try{const a=!dlToday().played,k=KOP.dot();return a||k?DOT+(a?'
 function leagues(){const ix=rdVis();if(ix.length===1&&!acRows(ix).rows){UI.hm=false;hmPlay(ix[0].id)}else hmOpen('lg')}
 /* ----- the news line, the most important one ----- */
 const HINST_K='pixelPigskin.insthint';
-function hint(){try{if(!instOn())return'';let n=+(lsGet(HINST_K)||0);if(!sessionStorage.getItem('pp.ih')){if(n>=3)return'';n++;lsSet(HINST_K,String(n));sessionStorage.setItem('pp.ih','1')}
- return`<div class="homw" role="note"><span>Add it to your home screen: full screen, works offline. ${pwaEv?'<button type="button" class="homl" data-inst="go"><u>Install</u></button>':'<a href="welcome.html#install" target="_blank" rel="noopener" data-inst="how">How to install</a>'}</span><button type="button" class="hsihx" data-inst="no" aria-label="Hide this hint">×</button></div>`}catch(e){return''}}
+function hint(){try{if(!instOn())return'';let n=+(lsGet(HINST_K)||0);const pc=pwaPC();if(!pc&&!sessionStorage.getItem('pp.ih')){if(n>=3)return'';n++;lsSet(HINST_K,String(n));sessionStorage.setItem('pp.ih','1')}
+ return`<div class="homw" role="note"><span>${pc?'Install it on this computer':'Add it to your home screen'}: full screen, works offline. ${pwaEv?'<button type="button" class="homl" data-inst="go"><u>Install</u></button>':'<a href="welcome.html#install" target="_blank" rel="noopener" data-inst="how">How to install</a>'}</span><button type="button" class="hsihx" data-inst="no" aria-label="Hide this hint">×</button></div>`}catch(e){return''}}
 function homNews(){const a=olHomeCard()||pbAskHtml();if(a)return`<div class="homw">${a}</div>`;
  if(ACC.fail&&!acEmail()&&acOk())return`<div class="homw" role="alert"><span class="hsaf">Sign-in didn't finish. Try Safari or Chrome.</span><button type="button" class="hsihx" data-ac="fx" aria-label="Close this message">×</button></div>`;
  if(acEmail()&&ACC.hi&&Date.now()-ACC.hi<20000)return'<div class="homw" role="status"><span>Your account\'s leagues and playbook are back.</span></div>';

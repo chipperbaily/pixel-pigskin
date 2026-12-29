@@ -1,9 +1,9 @@
 /* v4.71 (#147) XBOX-STYLE CONTROLLER IN SCRIMMAGE (exhibition games only). Screen side. Polls navigator.getGamepads() once a frame while an exhibition
-   game is up (not DEFENSE ONLY, online or the tutorial) and turns button DOWN edges into the same keys the keyboard uses (or the same INP call), so a press
+   game is up (not DEFENSE ONLY or online) and turns button DOWN edges into the same keys the keyboard uses (or the same INP call), so a press
    behaves exactly like the matching key. Standard mapping: A0 B1 X2 Y3 LB4 RB5 LT6 RT7 View8 Menu9 LS10 D-pad 12-15, left stick axes 0/1. */
 const GP_DZ=.25,GP_RAMP=1.0,GP_AIMX=60,GP_NAV_REP=.28;   /* stick dead zone; seconds of holding A for a full-power kick; sideways kick aim at full stick; menu repeat */
 const GP={prev:[],ready:false,last:false,axY:0,aHold:0,nav:0,idx:0};
-const gpOk=()=>{try{return !!(G&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)&&!G.tut)}catch(e){return false}};
+const gpOk=()=>{try{return !!(G&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on))}catch(e){return false}};   /* v6.39 (#697): the tutorial too */
 function gpKey(k,up){try{dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k,bubbles:true}))}catch(e){quiet('gp:gpKey',e)}}
 /* the open sheet or screen whose buttons the D-pad walks (null = the field) */
 function gpLayer(){try{const n=document.getElementById('n3card');if(n)return n;   /* v5.92: the first STADIUM game's card: no press goes past it */{const c=document.getElementById('ckm');if(c&&c.offsetWidth&&G&&G.ckOpen)return c}   /* v5.68 (#412): the open CHECK row */

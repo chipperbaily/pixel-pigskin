@@ -15,7 +15,7 @@ const n3KickMine=()=>n3Kick()&&!N3.kauto&&!GPZ.on;
 /* the input of a kick or a return, each frame (n3Frame) */
 function n3KickInput(st){const o=N3.tp,A=[];if(!n3KickMine())return;
  if(o){if(o.snap)A.push({t:'SNAP'});for(const a of o.actions)if(a.t!=='STEER'||o.stick||N3.keys.size)A.push(a)}
- try{if(!N3.KI)N3.KI=window.PPNEW.kickInput();const K=N3.kk||{},k=N3.KI.poll({state:st,pre:st.phase==='pre',live:st.phase==='live',pad:gpOk()?PADS.calm(gpPad()):null,keys:K,dt:ANIM_DT||1/60,aimDir:(x,y)=>N3.v.aimDir(x,y)});
+ try{if(!N3.KI)N3.KI=window.PPNEW.kickInput();const K=N3.kk||{},k=N3.KI.poll({state:st,pre:st.phase==='pre',live:st.phase==='live',pad:gpOk()?PADS.calm(gpPad()):null,keys:K,dt:ANIM_DT||1/60,aimDir:n3Stick});
   const used=!!(gpOk()&&gpPad())||K.left||K.right||K.up||K.down||K.fire;if(k.snap)A.push({t:'SNAP'});for(const a of k.actions)if(a.t!=='STEER'||used&&!(o&&o.stick))A.push(a);N3.kmark=k.marks&&k.marks.kick&&(used||N3.kused)?k.marks.kick:null;if(used)N3.kused=1}catch(e){quiet('n3k:n3KickInput',e)}
  if(o&&o.marks&&o.marks.kick){N3.kmark=o.marks.kick;N3.kused=0}
  for(const a of A)PEN.acts.push(a)}

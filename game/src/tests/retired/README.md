@@ -52,3 +52,4 @@ sit   v5.37 (#310): v4.33 situation presets: the developer form under KICK OFF m
 v438home  v6.31 (#680): HOME's small row of v4.38; HOME was redrawn (v600home).
 v458-home  v6.31 (#680): the parts of v458 on the old HOME, QUICK PLAY, GAME tab and CALL YOUR DEFENSE (v600home, v608lg, v656gs, v592def); the rest of v458 stays.
 v562  v6.31 (#680): the CAMERA chip and FLIP FIELD on the field are gone (walk step 25, v660st).
+v515cam  v6.37 (#691): RANKED's own camera (rkcam) and the HOW RANKED WORKS page it looked for are gone; the ranks and how it works are v603rk's.

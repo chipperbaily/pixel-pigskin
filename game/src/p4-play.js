@@ -136,8 +136,8 @@ function drawP(e,col,dark,opt){
   const R=FIG.R,oy=FT-HR,run=fr>0,pose=run?'run':e.fall!=null?'stand':(e.dive!=null||e.miss!=null)?'ready':figStance(e),b=figBmp(e,pose,run?(fr-1)/8:0,face);
   let src=null;if(e.hit>0){src=hitTint(b);if(ANIM_DT>0)e.hit--} /* v2.40: the white flash */
   PPSPR.player(FX,X/PXM,(Y-oy)/PXM,R*PXM,{b,ang,ox,jump:jump/PXM,alpha:e.stun>0?.55:null,src})}   /* v5.59 (#393): shadow + figure drawn by sprites.js */
- if(opt&&opt.ring&&!down){cx.strokeStyle=opt.ring;cx.lineWidth=1.5;cx.strokeRect(x-12,y-31,25,34)} /* v2.18: the ring and the number sit on the top layer, a little larger for the 115% figures */
- if(opt&&opt.n&&!down){const z=rsz(7,10);rstrip(''+opt.n,x,y-33,z,'center');txt(''+opt.n,x,y-33,z,opt.nc||'#fff','center',false)}}
+ if(opt&&opt.ring&&!down){cx.strokeStyle=opt.ring;cx.lineWidth=1.5;cx.strokeRect(x-10,y-26,21,29)} /* v2.18: the ring and the number sit on the top layer, a little larger for the 115% figures */
+ if(opt&&opt.n&&!down){const z=rsz(7,10);rstrip(''+opt.n,x,y-28,z,'center');txt(''+opt.n,x,y-28,z,opt.nc||'#fff','center',false)}}
 /* v2.18: the ball is drawn smooth on the figure layer (over the players), in game units */
 function drawBall(b){
  const x=sx(b.x),y=sy(b.y);
@@ -259,7 +259,7 @@ function drawScene(){
  if(lay)cx=TX;
  try{
   for(const a of all)drawP(a[0],a[1],a[2],a[3]);
-  if(p&&p.phase==='back'){const q=G.qb,x=sx(q.x),y=sy(q.y)-38;cx.fillStyle='#000';cx.fillRect(x-12,y,24,4);cx.fillStyle=p.k>.7?'#ff4040':'#ffd400';cx.fillRect(x-11,y+1,22*p.k,2)}
+  if(p&&p.phase==='back'){const q=G.qb,x=sx(q.x),y=sy(q.y)-33;cx.fillStyle='#000';cx.fillRect(x-12,y,24,4);cx.fillStyle=p.k>.7?'#ff4040':'#ffd400';cx.fillRect(x-11,y+1,22*p.k,2)}
   if(lay){drawBall(curBall());cx=FX;figUnits();try{drawAim()}finally{cx=TX;FX.setTransform(1,0,0,1,0,0)}}else{cx=low;drawAim();cx=low}
   if(G.mode==='live'&&p&&p.opt&&!p.opt.done){try{optDrawMesh()}catch(e){quiet('p4-play:drawScene',e)}}
   if(G.mode==='presnap'&&!G.dfo)drawSnapHints()

@@ -25,7 +25,7 @@ function where(){const D=DC.D,on=online(),d=G.me-G.op,dd=D?(ORD[clamp(D.down||1,
 function under(){const D=DC.D,on=online(),dr=D&&D.drv,np=n=>n+' play'+(n===1?'':'s');
  const l=G.trn?'PRACTICE':G.dfo?`Possession ${G.dfo.n} of ${G.dfo.N}`:D?(D.last?`Last play: <b>${hmEsc(D.last.txt)}</b>${D.last.call?' against your '+hmEsc(dcName(D.last.call)):''}`:'Their drive starts here'):on?olLast():'You call it once; their whole drive plays out';
  const q=dr&&(dr.p||dr.r)?`This drive: ${np((dr.p|0)+(dr.r|0))}, ${Math.round(dr.yd||0)} yards`:on&&T.o&&T.o.n?`This drive: ${np(T.o.n)}, ${Math.round(G.los-T.o.l0)} yards`:'',cl=D&&D.clock!=null?when(D.clock):xpQ(G);
- return`<span>${l}${OL.on&&q?'<br>'+q:''}</span>${dcSlChip()}${OL.on?'<strong id="olcd" class="dncd">Pick in '+OL_PICK+'</strong>':`<span class="kq">${q?q+' · ':''}${cl}</span>`}`}
+ return`<span>${l}${OL.on?'<br>'+(q?q+' · ':'')+cl:''}</span>${dcSlChip()}${OL.on?'<strong id="olcd" class="dncd">Pick in '+OL_PICK+'</strong>':`<span class="kq">${q?q+' · ':''}${cl}</span>`}`}
 /* online: what the last play was (the result line both phones show) */
 function olLast(){try{const d=OL.room,rc=d&&d.rc;if(T.o&&T.o.n&&rc&&d.st&&rc.s===d.st.s&&rc.k!=='toss'&&rc.bt)return`Last play: <b>${hmEsc(String(rc.bt).slice(0,40))}</b>${T.o.call?' against your '+hmEsc(dcName(T.o.call)):''}`}catch(e){quiet('dcn:olLast',e)}return'No pick in time calls AUTO'}
 /* online: a new question. The same drive goes on until I have the ball */
