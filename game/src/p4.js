@@ -212,13 +212,14 @@ function fit(){
  const mn=UIM.has(UI.scr); /* v2.00: a menu screen is showing (UI.scr is set by show() in p1.js) */
  ROT=!mn&&up&&upOn()?rotPref():0;turnSet(!mn&&up&&!upOn());
  GMD=!mn&&!DS.on;if(!GMD)HR=0;a.classList.toggle('gm',GMD);a.classList.toggle('ds',!!DS.on&&!mn);a.classList.toggle('mn',mn);a.classList.toggle('sh',mn&&UI.sh);a.classList.toggle('bare',mn&&UI.sh&&UI.bare);a.classList.toggle('hm0',mn&&UI.sh&&!!UI.hm); /* v2.01: sh = the nav shell is up (destination screens), bare = without nav and header */
- const I=tabPad(insets()),phone=coarse()&&Math.min(W0,H0)<600,mg=v=>Math.max(8,v+4);
- if(phone&&mn&&W0>H0)I.t=Math.max(TOPM,I.t);
+ const I=Object.assign({},tabPad(insets())),phone=coarse()&&Math.min(W0,H0)<600,mg=v=>Math.max(8,v+4);
+ /* v6.32 (#681): sideways the menu pages count their own side margins (css-kit.css --sl --sr, at most 22 px); only the league's rail gets some here, --pn */
+ const side=phone&&mn&&W0>H0,pn=side?Math.min(22,I.l):I.l;if(side){I.t=Math.max(TOPM,I.t);I.l=I.r=0}
  if(mn){ /* menus: the whole window inside the safe areas, never rotated, never 16:9; their text comes from the CSS tokens, not from the 16:9 box */
   for(const k of['position','width','height','left','top','transform','transformOrigin'])wr.style[k]='';
   /* v2.01: with the nav shell up the safe areas go to the nav, header and view (--pt --pr --pb --pl, so the nav bar paints under the home bar and the rail under the notch); without it #wrap carries them as before */
   wr.style.padding=UI.sh?'0':I.t+'px '+I.r+'px '+I.b+'px '+I.l+'px';
-  a.style.setProperty('--pt',I.t+'px');a.style.setProperty('--pr',I.r+'px');a.style.setProperty('--pb',I.b+'px');a.style.setProperty('--pl',I.l+'px');
+  a.style.setProperty('--pt',I.t+'px');a.style.setProperty('--pr',I.r+'px');a.style.setProperty('--pb',I.b+'px');a.style.setProperty('--pl',I.l+'px');a.style.setProperty('--pn',pn+'px');
   a.style.width='100%';a.style.height='100%';a.style.fontSize='';return}
  const GW=ROT?H0:W0,GH=ROT?W0:H0; /* the game's own width and height (swapped when rotated) */
  if(ROT){

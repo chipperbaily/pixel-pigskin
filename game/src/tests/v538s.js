@@ -1,4 +1,5 @@
 /* v5.90 (#538 2): how smoothly the game runs goes into the automatic report, by engine and phone: one SPEED line that parses, kept over a restart, cleared once sent; the phone's model from the browser; report under its limit.
+   v6.29 (#666): THROWS is BUTTONS here, so the A on the screen snaps (with PULL, PIXEL VIEW's default, there is no A).
    Usage: node v538s.js [page dir with play3d] */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..'));let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++;return !!c};
@@ -7,7 +8,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const UA={pix:'Mozilla/5.0 (Linux; Android 14; Pixel 7a Build/AP1A) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36',k:'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/143.0.0.0 Mobile Safari/537.36',ff:'Mozilla/5.0 (Android 14; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0',ip:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605 Version/18.0 Mobile Safari/604.1',pc:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0'};
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
- const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,userAgent:UA.pix});await c.addInitScript(()=>{window.__TITLE=1;for(const[k,v]of Object.entries({tut:'1',fg:'1',n3Card:'1',style:'standard',engine:'classic',n3look:'spr'}))try{if(localStorage.getItem('pixelPigskin.'+k)==null)localStorage.setItem('pixelPigskin.'+k,v)}catch(e){}});
+ const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,userAgent:UA.pix});await c.addInitScript(()=>{window.__TITLE=1;for(const[k,v]of Object.entries({tut:'1',fg:'1',n3Card:'1',style:'standard',engine:'classic',n3look:'spr',n3Pass:'BUTTONS'}))try{if(localStorage.getItem('pixelPigskin.'+k)==null)localStorage.setItem('pixelPigskin.'+k,v)}catch(e){}});
  const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));const ev=(f,a)=>p.evaluate(f,a),url='http://localhost:'+srv.address().port+'/';
  await p.goto(url);await p.waitForFunction(()=>window.__pp);await sleep(600);
  const spd=()=>ev(()=>{const l=__pp.buildReport('X').split('\n').filter(x=>x.startsWith('SPEED {'));return{n:l.length,o:l[0]?JSON.parse(l[0].slice(6)):null}});

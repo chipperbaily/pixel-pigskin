@@ -1,11 +1,11 @@
 /* v6.27 (#670): THE PHONE UPRIGHT, every page I can open without a sign-in, with an iPhone's notch (Chrome's own safe area, 59 at the top, 34 at the bottom), without one (Safari) and on a small phone.
    On every page: no button and no words under the notch, no two buttons on each other, no words of the page under a button, nothing outside at the sides, and no empty band under the notch (it was counted twice).
-   usage: node v670up.js [index.html]; SHOT=dir for pictures; SZ=0,1,2 for some sizes; ONLY=words of a page's name */
+   usage: node v670up.js [index.html]; SHOT=dir for pictures; SZ=0,1,2 for some sizes (3 and 4 are sideways with a notch, v681sd.js); ONLY=words of a page's name */
 const{chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http'),IDX0=path.resolve(process.argv[2]||process.env.PP_INDEX||path.join(__dirname,'..','index.html')),SH=process.env.SHOT;
 const m='if(window.__pp)Object.assign(window.__pp,{HTP})',HTML=fs.readFileSync(IDX0,'utf8').replace(m,m+';window.__ev=f=>eval("("+f+")()")'),root=path.dirname(IDX0);
 const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u==='/'||u==='/index.html'){r.setHeader('content-type','text/html');return r.end(HTML)}const f=path.join(root,u);if(u.includes('..')||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.statusCode=404;return r.end()}r.setHeader('content-type',u.endsWith('.js')?'text/javascript':'application/json');r.end(fs.readFileSync(f))});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),E=(p,f)=>p.evaluate(f=>window.__ev(f),f.toString());let n=0,bad=0;const ok=(c,t)=>{n++;if(!c)bad++;console.log((c?'ok   ':'FAIL ')+t)};
-const SZ=[[393,852,59,34],[390,664,0,0],[375,667,0,0]],pick=(process.env.SZ||'0,1,2').split(',').map(Number);
+const SZ=[[393,852,59,34],[390,664,0,0],[375,667,0,0],[852,393,0,21,59],[844,390,0,21,47]],pick=(process.env.SZ||'0,1,2').split(',').map(Number);
 const look=top=>{const W=innerWidth,H=innerHeight,o=[],B=[],T=[];const nm=e=>(e.textContent||e.getAttribute('aria-label')||e.className||e.tagName).toString().trim().replace(/\s+/g,' ').slice(0,26);
  const seen=(e,r)=>{for(const[fx,fy]of[[.5,.5],[.15,.5],[.85,.5],[.5,.2],[.5,.8]]){const x=r.left+r.width*fx,y=r.top+r.height*fy;if(x<0||y<0||x>=W||y>=H)continue;const t=document.elementFromPoint(x,y);if(t&&(e.contains(t)||t.contains(e)))return true}return false};
  /* a part that scrolls shows only what is inside it */
@@ -20,11 +20,17 @@ const look=top=>{const W=innerWidth,H=innerHeight,o=[],B=[],T=[];const nm=e=>(e.
  const pg=e=>e.closest('.screen');
  const hit=(a,b,k)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>k&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>k;
  for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const[a,x]=B[i],[b,y]=B[j];if(!a.contains(b)&&!b.contains(a)&&pg(a)===pg(b)&&!(a.closest('.mtp')&&b.closest('.mtp'))&&!a.closest('.mtp.zm')&&!b.closest('.mtp.zm')&&hit(x,y,3))o.push('TWO BUTTONS '+nm(a)+' / '+nm(b))}
- for(const[e,r,t]of T)for(const[b,y]of B)if(!b.contains(e)&&!e.contains(b)&&pg(e)===pg(b)&&!(e.closest('p')&&e.closest('p').contains(b))&&seen(e,r)&&hit(r,y,4)){const x=(Math.max(r.left,y.left)+Math.min(r.right,y.right))/2,v=(Math.max(r.top,y.top)+Math.min(r.bottom,y.bottom))/2,h=document.elementFromPoint(x,v);if(h&&(h===e||b.contains(h)))o.push('WORDS '+t+' / button '+nm(b))}
+ for(const[e,r,t]of T)for(const[b,y]of B)if(!b.closest('.upg,.ugm')&&!b.contains(e)&&!e.contains(b)&&pg(e)===pg(b)&&!(e.closest('p')&&e.closest('p').contains(b))&&seen(e,r)&&hit(r,y,4)){const x=(Math.max(r.left,y.left)+Math.min(r.right,y.right))/2,v=(Math.max(r.top,y.top)+Math.min(r.bottom,y.bottom))/2,h=document.elementFromPoint(x,v);if(h&&(h===e||b.contains(h)))o.push('WORDS '+t+' / button '+nm(b))}
  for(const[e,r]of B)if(e.getBoundingClientRect().right>W+1&&r.right>=W-1&&!e.closest('.ktabs,.scrx'))o.push('OUTSIDE '+nm(e));
  
  if(top)for(const e of document.querySelectorAll('#app *')){if(!e.getClientRects().length||e.closest('svg'))continue;const r=e.getBoundingClientRect(),c=getComputedStyle(e);if(r.top>top*.6&&r.top<H&&r.width>60&&parseFloat(c.paddingTop)>=top&&parseFloat(c.paddingTop)<top+24&&!top1(e))o.push('COUNTED TWICE '+(e.id||e.className))}
  return[...new Set(o)]};
+/* v6.32 (#681) SIDEWAYS with a notch: nothing about staying clear of it, but no words cut on a button, and SETTINGS and GAME SETTINGS use nearly the whole width */
+const wide=set=>{const W=innerWidth,H=innerHeight,o=[];let l=W,r=0;for(const e of document.querySelectorAll('#app button,#app .btn,#app b,#app h1,#app small')){if(!e.getClientRects().length||e.closest('svg'))continue;const c=getComputedStyle(e),q=e.getBoundingClientRect();if(c.visibility==='hidden'||q.width<4||q.bottom<0||q.top>H||q.right<0||q.left>W)continue;const t=document.elementFromPoint(Math.min(W-1,Math.max(0,q.left+q.width/2)),Math.min(H-1,Math.max(0,q.top+q.height/2)));if(!t||!(e.contains(t)||t.contains(e)))continue;
+  if(!e.closest('#nav')){l=Math.min(l,q.left);r=Math.max(r,q.right)}
+  if(e.textContent.trim()&&c.textOverflow!=='ellipsis'&&(e.tagName==='BUTTON'||/hidden|clip/.test(c.overflowX))){const x=[],tw=document.createTreeWalker(e,4);for(let n;n=tw.nextNode();)if(n.textContent.trim()&&!n.parentElement.closest('svg')){const g=document.createRange();g.selectNodeContents(n);x.push(...[...g.getClientRects()].filter(z=>z.width>1))}const a=Math.min(...x.map(z=>z.left)),b=Math.max(...x.map(z=>z.right));if(a<q.left-8||b>q.right+8)o.push('CUT '+e.textContent.trim().replace(/\s+/g,' ').slice(0,24)+' '+Math.round(b-a)+' in '+Math.round(q.width))}}
+ if(set)for(const e of document.querySelectorAll('.sggr'))if(e.offsetParent&&e.scrollHeight>e.clientHeight+1)o.push('LAST ROW HIDDEN by '+(e.scrollHeight-e.clientHeight))
+ if(set&&W-r>34)o.push('ROOM LEFT at the right: '+Math.round(W-r));if(set&&l>34&&!document.querySelector('#nav').offsetParent)o.push('ROOM LEFT at the left: '+Math.round(l));return[...new Set(o)]};
 const go=(f)=>f;
 const LS={tut:'1',fg:'1',qs:'1',style:'standard',engine:'classic',n3Card:'1'};
 const tapT=t=>`()=>{const b=[...document.querySelectorAll('button,.btn,[role=button]')].filter(e=>e.getClientRects().length&&${t});if(!b.length)throw new Error('no button');b[b.length-1].click()}`;
@@ -41,15 +47,15 @@ const STEPS=[['HOME',()=>0],
 const LG=[['LEAGUE',()=>0]];
 const NAV=k=>sel(`#nav [data-go="${k}"],#hub [data-go="${k}"]`);
 (async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}),errs=[],RE=process.env.ONLY?new RegExp(process.env.ONLY,'i'):/./;
- for(const i of pick){const[w,h,t,bt]=SZ[i],at=w+'x'+h+(t?' notch':'');
+ for(const i of pick){const[w,h,t,bt]=SZ[i],at=w+'x'+h+(t||SZ[i][4]?' notch':'');
   const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true});await c.addInitScript(ls=>{window.__TITLE=1;window.__QKOFF=true;window.__PBPOFF=true;window.__N3HOLDOFF=true;if(!localStorage.getItem('t670')&&!localStorage.setItem('t670','1'))for(const[k,v]of Object.entries(ls))localStorage.setItem('pixelPigskin.'+k,v)},LS);
-  const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));const cdp=await c.newCDPSession(p);if(t)await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:t,topMax:t,bottom:bt,bottomMax:bt}});
+  const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));const cdp=await c.newCDPSession(p);const sd=SZ[i][4]||0;if(t||sd)await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:t,topMax:t,bottom:bt,bottomMax:bt,left:sd,leftMax:sd,right:sd,rightMax:sd}});
   const load=async()=>{await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForFunction(()=>window.__pp);await sleep(350)};await load();
   const one=async(name,...f)=>{if(!RE.test(name)||/undefined/.test(name))return;let e0='';for(const g of f){let s=g.toString(),opt=false;if(s.startsWith('opt')){opt=true;s=s.slice(3)}try{await p.evaluate(s=>window.__ev(s),s)}catch(e){if(opt)return;e0=String(e.message).split('\n')[0].slice(0,120);break}await sleep(220)}
-   if(e0){ok(false,`${at} ${name}: ${e0}`);return}await sleep(120);const o=await p.evaluate(look,t);ok(!o.length,`${at} ${name}${o.length?': '+o.slice(0,7).join(' | '):''}`);if(SH)await p.screenshot({path:`${SH}/${i}-${name.replace(/\W+/g,'_')}.png`})};
+   if(e0){ok(false,`${at} ${name}: ${e0}`);return}await sleep(120);const o=await p.evaluate(look,t);if(sd)o.push(...await p.evaluate(wide,/^SETTINGS|game settings/i.test(name)));ok(!o.length,`${at} ${name}${o.length?': '+o.slice(0,7).join(' | '):''}`);if(SH)await p.screenshot({path:`${SH}/${i}-${name.replace(/\W+/g,'_')}.png`})};
   for(const[name,...f]of STEPS){if(!RE.test(name))continue;await load();await one(name,...f)}
   /* a league: its tabs, SETUP, DESIGN, the page after a game, the season's end */
-  await load();await E(p,()=>{stdNew(stdDraft('SWEEP',undefined,false),1);save();window.__id=S.id;hmPlay(S.id)});await sleep(300);await one('LEAGUE',()=>hmPlay(S.id));
+  await load();await E(p,()=>{stdNew(stdDraft('SWEEP',undefined,false),1);save();window.__id=S.id;hmPlay(S.id)});await sleep(300);await one('LEAGUE',()=>hmPlay(S.id));await one('LEAGUE game settings',()=>hmPlay(S.id),tx('GAME SETTINGS'));   /* v6.30 (#674): the notch was counted twice */await E(p,()=>{const b=document.querySelector('.gsp [data-gsp=done]');if(b)b.click()});
   const nav=await p.evaluate(()=>[...document.querySelectorAll('#nav button')].filter(e=>e.offsetParent).map(e=>e.textContent.trim()));if(process.env.V)console.log('nav '+nav);
   for(const t of nav){await one('LEAGUE '+t,()=>{(scrOpenOv().forEach(k=>{try{scrOvHide(k)}catch(e){}}));hmPlay(S.id)},`()=>{const b=[...document.querySelectorAll('#nav button')].find(e=>e.textContent.trim()===${JSON.stringify(t)});b.click()}`);if(!RE.test('LEAGUE '+t+' tab'))continue;
    const tabs=await p.evaluate(()=>[...document.querySelectorAll('.screen.on .ktabs button,.screen.on .lgtabs button,.screen.on .sgh .kbt,.screen.on .rkh .frt')].filter(e=>e.offsetParent&&!/HOME|BACK/.test(e.textContent)).map(e=>e.textContent.trim()));

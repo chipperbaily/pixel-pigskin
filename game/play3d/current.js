@@ -1,4 +1,4 @@
 /* Pixel Pigskin: WHICH PLAY PACK the game's NEW engine uses (v5.47, #361). The game (src/n3.js) reads this at the first NEW kickoff.
    To move the pack up: copy D:\PigskinPC\pack\<n>\ (engine.js, view-data.js, view.js) to D:\Pigskin\play3d\<n>\, set pack and the three
    byte sizes below, then run: node D:\Pigskin\src\tests\packcheck.js   (and for the browser check: node v545.js ..\rel). No game version change. */
-window.PP3D_CURRENT={pack:67,files:[['engine.js',835644],['view-data.js',3364871],['view.js',1625731],['sprite.js',290165]],dl:'1.9 MB'};
+window.PP3D_CURRENT={pack:69,files:[['engine.js',839180],['view-data.js',3364871],['view.js',1636606],['sprite.js',300842]],dl:'1.9 MB'};

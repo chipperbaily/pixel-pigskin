@@ -48,3 +48,7 @@ v334  v5.33 (#304): FLAG A PLAY in the old REC format; FEEDBACK now marks the pl
 v334b v5.33 (#304): the FEEDBACK button with the old recorder; v533 covers it on the replay.
 v333  v5.33 (#304): SEND RECORDING (the old REC format); PLAY DATA and SEND THIS GAME send the replay (v533, walkpack online.py round trip).
 sit   v5.37 (#310): v4.33 situation presets: the developer form under KICK OFF moved (SETTINGS > DEVELOPER) and the late-half timeout question was rescaled with the quarter in v4.42 (same reason as v360); situations are covered by scens.
+
+v438home  v6.31 (#680): HOME's small row of v4.38; HOME was redrawn (v600home).
+v458-home  v6.31 (#680): the parts of v458 on the old HOME, QUICK PLAY, GAME tab and CALL YOUR DEFENSE (v600home, v608lg, v656gs, v592def); the rest of v458 stays.
+v562  v6.31 (#680): the CAMERA chip and FLIP FIELD on the field are gone (walk step 25, v660st).

@@ -17,7 +17,7 @@ for(const f of FILES){const p=path.join(DIR,f);if(!fs.existsSync(p))continue;let
 console.log('theme-check: '+total+' html.lt selectors outside the variable blocks in '+rules+' rules ('+Object.entries(per).filter(e=>e[1]).map(e=>e[0]+' '+e[1]).join(', ')+'); baseline '+BASE);
 /* v5.03 (#198 3): no new hard-coded colours in the screen CSS. A colour literal (#hex, rgb(), rgba(), hsl()) that is not a colour name's own value (a --name: declaration) and not a fallback inside var() is counted;
    the count may only go down. A new colour gets a name in css-light.css (:root dark, html.lt light) and the screen rule reads var(--name). */
-const COLOUR_BASE=+(process.env.COLOUR_BASE||366);let lit=0;const litPer={};
+const COLOUR_BASE=+(process.env.COLOUR_BASE||341);let lit=0;const litPer={};
 for(const f of FILES){const p=path.join(DIR,f);if(!fs.existsSync(p))continue;let t=fs.readFileSync(p,'utf8').replace(/\/\*[\s\S]*?\*\//g,'');if(/\.html$/.test(f))t=(t.match(/<style[^>]*>[\s\S]*?<\/style>/g)||[]).join('\n');
  t=t.replace(/--[\w-]+\s*:[^;}]*/g,'');for(let k=0;k<4;k++)t=t.replace(/var\(--[\w-]+\s*,([^()]|\([^()]*\))*\)/g,'');
  const n=(t.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/g)||[]).length;litPer[f]=n;lit+=n}

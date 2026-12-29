@@ -21,16 +21,16 @@ const FONT="@font-face{font-family:'Press Start 2P';font-weight:400;src:url(file
  const r1=await p.evaluate(()=>({cap:__pp.FIG.cap,R:__pp.FIG.R,down:__pp.FIG.down}));
  check('the figure layer cap starts at 3',r1.cap===3,r1);check('the figure layer is at most 3 device pixels per game unit (was 4.05 at this size)',r1.R<=3.001&&r1.R>=1,r1);
  /* (2) the step down */
- const r2=await p.evaluate(()=>{const pp=__pp,out={},rs=()=>{pp.PERF.w=0;pp.PERF.ws=0;pp.PERF.settle=0};rs();
-  for(let i=0;i<600;i++)pp.perfTick(16.7);out.fast={down:pp.FIG.down,R:pp.FIG.R};
-  for(let i=0;i<200;i++)pp.perfTick(400);out.paused={down:pp.FIG.down,R:pp.FIG.R};   /* 400 ms frames are not measurements */
-  rs();const R0=pp.FIG.R;for(let i=0;i<121;i++)pp.perfTick(i%5===0?40:16.7);out.few={down:pp.FIG.down,R:pp.FIG.R};   /* 20% over 25 ms: slow */
-  const R1=pp.FIG.R;for(let i=0;i<30;i++)pp.perfTick(40);   /* settling frames after a step are skipped */out.settled={down:pp.FIG.down};
-  out.R0=R0;out.R1=R1;
-  for(let k=0;k<6;k++){for(let i=0;i<200;i++)pp.perfTick(40)}out.end={down:pp.FIG.down,R:pp.FIG.R,cap:pp.FIG.cap};return out});
+ /* v6.29 (#666): the smaller size waits for the next frame outside a live play (FIG.due, ps.js figTick), so the test lets frames run before it reads R */
+ const tick=l=>p.evaluate(l=>{const pp=__pp;if(l.rs){pp.PERF.w=0;pp.PERF.ws=0;pp.PERF.settle=0}for(let i=0;i<l.n;i++)pp.perfTick(l.every?(i%l.every===0?40:16.7):l.ms);return{down:pp.FIG.down,R:pp.FIG.R,cap:pp.FIG.cap}},l),shown=async d=>{await p.waitForFunction(()=>!__pp.FIG.due,null,{timeout:5000}).catch(()=>{});return{down:d.down,...await p.evaluate(()=>({R:__pp.FIG.R,cap:__pp.FIG.cap}))}};
+ const r2={};r2.fast=await shown(await tick({rs:1,n:600,ms:16.7}));r2.paused=await shown(await tick({rs:1,n:200,ms:400}));   /* 400 ms frames are not measurements */
+ r2.R0=r2.paused.R;r2.few=await shown(await tick({rs:1,n:121,every:5}));   /* 20% over 25 ms: slow */
+ r2.settled=await tick({n:30,ms:40});   /* settling frames after a step are skipped */
+ for(let k=0;k<6;k++)r2.end=await shown(await tick({n:200,ms:40}));
  check('fast frames do not change anything',r2.fast.down===0&&Math.abs(r2.fast.R-r1.R)<.001,r2.fast);
  check('frames over 250 ms (tab switch, pause) are not counted',r2.paused.down===0,r2.paused);
  check('20% slow frames step the layer down once, to about 3/4 of the resolution',r2.few.down===1&&r2.few.R<r2.R0*.8&&r2.few.R>r2.R0*.7,r2);
+ check('settling frames after a step are skipped',r2.settled.down===1,r2.settled);
  check('it steps down at most 3 times and never below 1.5',r2.end.down<=3&&r2.end.R>=1.499,r2.end);
  /* (4) report */
  const rep=await p.evaluate(()=>__pp.buildReport());

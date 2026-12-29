@@ -45,6 +45,8 @@ function n3Tell(){try{if(!G||n3Game())return;if(!G.exh&&!G.trn&&!G.tut&&!G.onlin
 onGameStart('tell',{after(){setTimeout(n3Tell,0)}});
 {const d0=dfoStart;dfoStart=function(){const r=d0.apply(this,arguments);setTimeout(n3Tell,0);return r}}
 /* ---------- loading the pack ---------- */
+/* v6.32 (#681): the result box says INCOMPLETE already, so the pack's little word over the ball doesn't */
+const N3_WORDS={skip:['INCOMPLETE']};
 const n3Http=()=>/^https?:$/.test(location.protocol);
 function n3LdShow(t,p,err){let e=$('n3ld');if(!e){e=document.createElement('div');e.id='n3ld';($('app')||document.body).appendChild(e);
   e.addEventListener('click',x=>{const b=x.target.closest&&x.target.closest('[data-n3]');if(!b)return;const a=b.dataset.n3;if(a==='cancel')n3Cancel();else if(a==='classic'){n3LdHide();const f=N3.after;N3.after=null;if(f)f(true)}else if(a==='close')n3LdHide()})}
@@ -88,8 +90,8 @@ function n3Load(go){const look=n3Look();if(n3PackOk(look)){go(false);return}if(N
   for(const[f,sz]of n3Files(look)){if(N3.busy!==me)return;if(f==='engine.js'&&typeof PPNEW!=='undefined'&&PPNEW&&PPNEW.ver===1&&PPNEW.pack===N3.pack){done[f]=sz;continue}
    const t=await n3Get(f,sz,n=>{done[f]=n;prog()},ab&&ab.signal);if(N3.busy!==me)return;await n3Run(f,t);done[f]=sz;prog()}
   if(!n3PackOk(look))throw new Error('the play pack did not start');N3.ok=true;n3Tidy()})()
-  .then(()=>{if(N3.busy!==me)return;N3.busy=null;n3LdHide();if(N3.ok)go(false)},e=>{if(N3.busy!==me)return;N3.busy=null;N3.err=String(e&&e.message||e);
-   n3LdShow((navigator.onLine===false?'No connection: ':'')+`${N3.label} could not load (${N3.err}). You can play ${N3.old}.`,0,true)})}
+  .then(()=>{if(N3.busy!==me)return;N3.busy=null;n3LdHide();if(N3.ok)go(false)},e=>{if(N3.busy!==me)return;N3.busy=null;N3.err=String(e&&e.message||e);quiet('n3:load',e);
+   n3LdShow((navigator.onLine===false?'No connection: ':'')+`${N3.label} could not load. You can play ${N3.old}.`,0,true)})}
 /* ---------- the 3D view in the field's place ---------- */
 function n3Els(){if(N3.cv&&N3.cv.isConnected)return;const c=$('c'),p=c.parentNode;
  const a=document.createElement('canvas');a.id='n3gl';a.className='n3c';const o=document.createElement('canvas');o.id='n3ov';o.className='n3c n3ov';o.setAttribute('aria-hidden','true');
@@ -101,13 +103,13 @@ function n3Teams(){const me=n3Worn('me',myC()||COLORS[0]),oc=n3Worn('opp',G.oc||
  return{off:{nm:String(nm||'HOME').toUpperCase(),lk:{c:me.c,d:me.d}},def:Object.assign({nm:String(G.opp&&G.opp.name||'THEM').toUpperCase(),lk:{c:oc.c,d:oc.d}},homeAway()?{home:true}:{})}}   /* v5.90 (#569 5): both end zones wear the home team's name (pack 48 reads home) */
 /* a NEW game started: make the view (its own canvas each game), get the players ready behind the loading box */
 function n3Begin(){n3Drop();N3.g=G;N3.ready=false;n3Els();N3.cam=n3SetCam();N3.look=n3Look();
- const fld=N3M.fld();let v;try{v=N3.look==='spr'?window.PPNEW.spriteView(N3.cv,N3.ov,{teams:n3Teams(),uniforms:{off:uniOf('me'),def:uniOf('opp')},field:fld,flip:n3VFlip(),cam:N3.cam,opts:pkoOpts()||undefined,...SLO.opts()}):window.PPNEW.view(N3.cv,N3.ov,{teams:n3Teams(),uniforms:{off:uniOf('me'),def:uniOf('opp')},field:fld,quality:n3Qual(),shadows:n3Qual()==='HIGH',flip:n3VFlip(),cam:N3.cam,opts:pkoOpts()||undefined,...SLO.opts()})}catch(e){n3Broken(e);return}N3.v=v;
+ const fld=N3M.fld();let v;try{v=N3.look==='spr'?window.PPNEW.spriteView(N3.cv,N3.ov,{teams:n3Teams(),uniforms:{off:uniOf('me'),def:uniOf('opp')},field:fld,flip:n3VFlip(),cam:N3.cam,opts:pkoOpts()||undefined,words:N3_WORDS,...SLO.opts()}):window.PPNEW.view(N3.cv,N3.ov,{teams:n3Teams(),uniforms:{off:uniOf('me'),def:uniOf('opp')},field:fld,quality:n3Qual(),shadows:n3Qual()==='HIGH',flip:n3VFlip(),cam:N3.cam,opts:pkoOpts()||undefined,words:N3_WORDS,...SLO.opts()})}catch(e){n3Broken(e);return}N3.v=v;
  if(!N3.inp)try{N3.inp=window.PPNEW.input()}catch(e){N3.inp=null}
  N3.T=null;try{if(window.PPNEW.touch)N3.T=window.PPNEW.touch({view:v,canvas:N3.ov})}catch(e){N3.T=null}   /* v5.56 (#384): the pack's touch controls (pack 13+) */
  n3LdShow('The players are coming out.',0);const g=G;
  v.prepare(p=>{if(N3.g===g)n3LdShow('The players are coming out.',p)}).then(()=>{if(N3.g!==g||N3.v!==v)return;N3.ready=true;N3M.mid(v);n3LdHide();n3Card()},e=>{if(N3.g===g)n3Broken(e)})}
 /* no 3D after all (no WebGL, an error): this game goes on as CLASSIC, said in one line */
-function n3Broken(e){N3.after=null;N3.err=String(e&&e.message||e);N3.fails++;try{if(G&&G.eng==='new')G.eng=null}catch(x){quiet('n3:n3Broken',x)}n3Drop();n3LdShow(`The ${N3.label} field could not start (${N3.err}). This game goes on as ${N3.old}.`,0,true)}
+function n3Broken(e){N3.after=null;N3.err=String(e&&e.message||e);N3.fails++;try{if(G&&G.eng==='new')G.eng=null}catch(x){quiet('n3:n3Broken',x)}n3Drop();n3LdShow(`The ${N3.label} field could not start. This game goes on as ${N3.old}.`,0,true)}
 function n3Drop(){N3.kp=N3.kbn=null;N3.B=null;N3.dr=null;if(N3.sw){clearInterval(N3.sw);N3.sw=0}const v=N3.v;N3.v=null;N3.ready=false;N3.st=null;N3.evs=[];N3.g=null;N3.keys.clear();N3.q=[];n3Ps.clear();N3.aim=null;N3.T=null;N3.tp=null;N3.padP=null;
  if(v)try{v.dispose()}catch(e){quiet('n3:n3Drop',e)}for(const id of['n3gl','n3ov','n3pad','n3stk','n3kh']){const e=$(id);if(e)e.remove()}N3.cv=N3.ov=null;n3Vis(false)}   /* v5.85: and the page lets go of the 3D field: a PIXEL game right after could show a black field */
 function n3Vis(on){try{const ap=document.getElementById('app');if(ap&&ap.classList.contains('n3on')!==!!on)ap.classList.toggle('n3on',!!on);if(ap&&!on)ap.classList.remove('n3ps','n3lf');if(ap&&on){ap.classList.toggle('n3bh',N3.cam==='behind');ap.classList.toggle('n3lf',N3.cam==='classic'&&n3VFlip())}}catch(e){quiet('n3:n3Vis',e)}for(const id of['n3gl','n3ov']){const e=$(id);if(e&&e.hidden===on)e.hidden=!on}if(!on){const e=$('n3kh');if(e&&!e.hidden)e.hidden=true}}

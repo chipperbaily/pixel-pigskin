@@ -1,0 +1,3 @@
+// MY TEAM's TWO COLORS AND STRIPES (#684, v6.33): FADE has FROM and TO, the socks have STRIPES, the sleeves are a part of their own. (By touch, friend games, sizes, SHARE: tests/v684tc.js.)
+const q=s=>document.querySelector('#rt [data-mt="'+s+'"]'),tx=()=>document.querySelector('#rt .mtsd').innerText.toUpperCase();pp.rtOpenEd();await W(150);const v=()=>q('s:hs:1').parentElement.querySelector('b').textContent;
+for(let i=0;i<14&&v()!=='Fade';i++)q('s:hs:1').click();ok(v()==='Fade'&&/FROM/.test(tx())&&/\bTO\b/.test(tx()),'helmet, FADE: FROM and TO');q('z:socks').click();ok(!!q('s:ks:1'),'socks: STRIPES');q('z:sleeves').click();ok(!!q('s:as:1')&&/STRIPE COLOR/.test(tx()),'sleeves: STRIPES and STRIPE COLOR');

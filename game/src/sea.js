@@ -95,7 +95,7 @@ function seaR$(p){const i=seaIx();return p&&p.g&&i>0&&seaOf(p)<i?seaCut(p.r):p?p
 function seaCloudSoon(){clearTimeout(SEAD.ct);SEAD.ct=setTimeout(()=>{seaCloud().catch(()=>{SEAD.no=1})},2500)}
 async function seaCloud(){if(SEAD.no||!(typeof acEmail==='function'&&acEmail())||!FD.me)return;const se=seaTxt(rkLoad());if(!se||FD.me.se===se)return;const c=await fdConn();await c.ad.update('profiles/'+c.uid,{se,t:Date.now()});FD.me.se=se}   /* the rules without se refuse it: tried once a session, nothing else is touched */
 onFdSync('season',{after({p}){try{const q=p&&seaRead(p.se);if(q&&q.rs===seaRs()){const st=rkLoad(),b=st.sb=st.sb||{};let ch=false;for(const n in q.sb)if(!(b[n]>=q.sb[n])){b[n]=q.sb[n];ch=true}if(ch)rkSave()}if(p&&seaIx()>=0)seaCloudSoon()}catch(e){quiet('sea:fdSync',e)}}});
-/* ----- the title card before a ranked kickoff (p2.js): it stands in for the opening strip, the pregame show and the coin toss; it goes on by itself, a tap goes sooner ----- */
+/* ----- the title card before a ranked kickoff (p2.js): it stands in for the opening strip, the pregame show and the coin toss; it goes on by itself, a tap goes sooner. It steps aside while MENU or the leave box is open: it lay on top of them and the game stood still for good (v6.34, #688) ----- */
 function seaClear(){try{if(SEAD.el)SEAD.el.remove()}catch(e){quiet('sea:seaClear',e)}SEAD.el=null;SEAD.bn=null}
 function seaCard$(wind,go){if(seaIx()<0||!seaHas(G&&G.rk&&G.rk.sn!=null?G.rk.sn:seaIx()))return false;const m=seaMid();if(!m&&!(G&&G.rk&&!G.rk.pl&&seaIx()>=0))return false;
  const i=G.rk.sn!=null?G.rk.sn:seaIx(),r=G.rk.r,k=rkRankIx(r),col=RKBD.R[k+1],mine=G.first==='me',kick='<small>Receives the opening kick</small>';
@@ -106,7 +106,7 @@ function seaCard$(wind,go){if(seaIx()<0||!seaHas(G&&G.rk&&G.rk.sn!=null?G.rk.sn:
    <div class="seacr">${rkBotHelm(r,58)}<div><b>${hmEsc(G.opp.name)}</b><span>${rkBotT(rkLevel(r))}</span>${mine?'':kick}</div></div>${wind?`<div class="seacw">${hmEsc(wind)}</div>`:''}<div class="seacg">Tap to start</div></div>`;
   e.addEventListener('pointerdown',v=>{v.preventDefault();v.stopPropagation();try{INP.skip()}catch(x){quiet('sea:on pointerdown',x)}});
   const a=$('app'),W0=a.clientWidth,H0=a.clientHeight;e.className=W0<H0?'seau':'';e.style.setProperty('--seh',H0+'px');a.appendChild(e);SEAD.el=e;SEAD.bn=G.bn;
-  const lp=()=>{if(SEAD.el!==e)return;if(!G||G.bn!==SEAD.bn||G.mode!=='banner'){seaClear();return}requestAnimationFrame(lp)};requestAnimationFrame(lp)}catch(x){quiet('sea:seaCard$',x)}
+  const lp=()=>{if(SEAD.el!==e)return;if(!G||G.bn!==SEAD.bn||G.mode!=='banner'){seaClear();return}e.hidden=!!(GPZ.on||XP.on);requestAnimationFrame(lp)};requestAnimationFrame(lp)}catch(x){quiet('sea:seaCard$',x)}
  return true}
 document.addEventListener('keydown',e=>{if(SEAD.el&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopPropagation();try{INP.skip()}catch(x){quiet('sea:on keydown',x)}}},true);
 /* ----- a new season: one card on RANKED, once ----- */

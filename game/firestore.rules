@@ -202,7 +202,7 @@ service cloud.firestore {
     function teamOK(t) {
       let h = '^#[0-9a-fA-F]{6}$';
       return t is map && t.keys().hasOnly(['n', 'c', 'u', 'k']) && t.keys().hasAll(['n', 'c', 'u'])
-          && (!('k' in t) || (t.k is string && t.k.matches('^([a-z]{0,8},){3}[01],[A-Za-z]{0,8},[A-Z0-9]?$')))   // v6.19 (#636): the styles and the helmet logo in one short text: helmet, jersey, pants, no stripe, logo, letter (mte.js lkOut); optional, older phones don't send it
+          && (!('k' in t) || (t.k is string && t.k.matches('^([a-z]{0,8},){3}[01],[A-Za-z]{0,8},[A-Z0-9]?((,([0-9a-f]{6})?){3}(,[a-z]{0,5}){2},([0-9a-f]{6})?)?$')))   // v6.19 (#636): the styles and the helmet logo in one short text: helmet, jersey, pants, no stripe, logo, letter (mte.js lkOut); optional, older phones don't send it. v6.33 (#684): and, optional, six more: three second colors, the stripes of socks and sleeves, the sleeve stripe's color
           && t.n is string && t.n.size() > 0 && t.n.size() <= 24
           && t.c is map && t.c.keys().hasOnly(['c', 'd']) && t.c.keys().hasAll(['c', 'd'])
           && t.c.c is string && t.c.c.matches(h) && t.c.d is string && t.c.d.matches(h)

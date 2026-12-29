@@ -73,7 +73,10 @@ function olUni$(u,col){const d=defaultUni(col),o={};
  for(const k of['helmet','jersey','pants','socks']){o[k]={};for(const f in d[k])o[k][f]=u&&u[k]&&olHex(u[k][f])?u[k][f]:d[k][f]}
  for(const k of['shoes','gloves','outline'])o[k]=u&&olHex(u[k])?u[k]:d[k];return o}
 /* v6.02: MY TEAM is what I wear in a friend game. v6.19 (#636): k = its styles and helmet logo (mte.js lkOut), left out when there is nothing special or when the rules don't take it yet (OL.noK) */
-function olMe$(){const t=rkuMyT(),c=olCol(t.col);const w=rkuU(t,lgUni(t)),k=OL.noK?'':MTE.lkOut(w),o={n:olNm(t.name),c,u:olUni(w,c)};if(k)o.k=k;return o}
+/* v6.33 (#684): the room refused what I wear: first without the second colors and stripes, then without any style. false = nothing left to leave out */
+function olLess(me){if(!me.k)return false;const s=me.k.split(',');if(s.length>6){OL.noK=1;me.k=s.slice(0,6).join(',');if(me.k===',,,0,,')delete me.k;olLog('LOOKS','ROOM REFUSED THE SECOND COLORS, SENT WITHOUT')}else{OL.noK=2;delete me.k;olLog('LOOKS','ROOM REFUSED THE STYLES, SENT WITHOUT')}return true}
+OL.less=olLess;   /* for the test */
+function olMe$(){const t=rkuMyT(),c=olCol(t.col);const w=rkuU(t,lgUni(t)),k=OL.noK>1?'':MTE.lkOut(w,OL.noK),o={n:olNm(t.name),c,u:olUni(w,c)};if(k)o.k=k;return o}
 /* a team of the room with everything it wears */
 olWear=t=>{const c=olCol(t.c);return MTE.lkIn(olUni(t.u,c),t.k)};
 const olTeam0=k=>{const t=OL.room&&OL.room.teams&&OL.room.teams[k];return t?{name:olNm(t.n),col:olCol(t.c),uni:olWear(t)}:{name:'FRIEND',col:olCol(null),uni:olUni(null,olCol(null))}};
@@ -129,7 +132,7 @@ async function olCreate$(){
    const doc={schema:1,created:now,expires:s.X.Timestamp.fromMillis(exp),settings:{lv:XH.diff,dr:driveL(),q:XH.q},teams:{h:me},seats:{h:{u:OL.uid,t:now},g:{u:'',t:0}},n:0,phase:'lobby'};
    if(!OL.noV)doc.seats.h.v=olMyV();   /* v3.97: my version in the room (rules without seats.*.v refuse it: then sent without, and nobody is blocked) */
    const put=()=>cgT(s.X.runTransaction(s.db,async tx=>{const sn=await tx.get(ref);if(sn.exists())return false;tx.set(ref,doc);return true}));
-   let ok;try{try{ok=await put()}catch(e0){if(!me.k||cgKind(e0)!=='denied')throw e0;OL.noK=true;delete me.k;olLog('LOOKS','ROOM REFUSED THE STYLES, SENT WITHOUT');ok=await put()}}   /* v6.19: rules without teams.*.k */
+   let ok;try{for(;;)try{ok=await put();break}catch(e0){if(cgKind(e0)!=='denied'||!olLess(me))throw e0}}   /* v6.19: rules without teams.*.k */
    catch(e0){if(!doc.seats.h.v)throw e0;OL.noV=true;delete doc.seats.h.v;olLog('VERSION','ROOM REFUSED THE VERSION FIELD, SENT WITHOUT');ok=await put()}
    if(ok){olEnter(code,'h',exp,doc,'CREATED');return}}
   throw{cgKind:'net'}
@@ -152,7 +155,7 @@ async function olJoin(){
  try{const me=olMe();OL.code=pv.code;const now=Date.now();
   const seat=()=>{const g={u:OL.uid,t:now};if(!OL.noV)g.v=olMyV();return g};   /* v3.97: my version in the room */
   const put=()=>olTx(cur=>{if(cur.phase!=='lobby'||cur.seats.g.u)return{r:'taken'};return{up:{'teams.g':me,'seats.g':seat()}}});
-  let r;try{try{r=await put()}catch(e0){if(!me.k||cgKind(e0)!=='denied')throw e0;OL.noK=true;delete me.k;olLog('LOOKS','ROOM REFUSED THE STYLES, SENT WITHOUT');r=await put()}}
+  let r;try{for(;;)try{r=await put();break}catch(e0){if(cgKind(e0)!=='denied'||!olLess(me))throw e0}}
   catch(e0){if(OL.noV)throw e0;OL.noV=true;olLog('VERSION','ROOM REFUSED THE VERSION FIELD, SENT WITHOUT');r=await put()}
   if(r.r==='gone')throw{olText:'No game with that code, or it has expired.'};
   if(r.r!=='ok')throw{olText:'That game already has two players.'};

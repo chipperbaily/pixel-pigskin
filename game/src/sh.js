@@ -9,7 +9,7 @@ const SH_LG=[['game','GAME','NEXT GAME','ball'],['league','LEAGUE','LEAGUE','tro
 const SH_ON={hub:'game',stand:'league',coach:'team',ros:'team',look:'team',xex:'exh',exh:'exh',gset:'set'};
 const SH_TT={hub:'NEXT GAME',stand:'LEAGUE',book:'PLAYBOOK',coach:'UPGRADES',ros:'ROSTER',look:'LOOK',gset:'SETTINGS',exh:'SCRIMMAGE',xex:'SCRIMMAGE',help:'TRAINING ROOM'};
 const SH_HT={lg:'MY LEAGUES',new:'NEW LEAGUE',ex:'SCRIMMAGE',cz:'CUSTOMIZE',help:'TRAINING ROOM'};   /* the title of a screen opened from HOME that is drawn in #menu */
-const shTeamSubs=()=>[['coach','UPGRADES'],['ros','ROSTER'],['stats','STATS']];
+const shTeamSubs=()=>[['coach','UPGRADES'+(n=>n?`<i class="shn">${n>9?'9+':n}</i>`:'')(shBuy())],['ros','ROSTER'],['stats','STATS']];
 const shDress=()=>!!(S&&S.lg&&(!S.lnk||S.lnk.l2));   /* DESIGN = the league team's MY TEAM screen; a linked league can dress only my team, and only from layout 2 (v2.98) */
 /* v2.03: LEAGUE has sub-tabs of its own (lgSubs in lg.js) whose lit tab is the screen's own state (ST.tab, BK.sub); v2.53: SETTINGS has its four tabs */
 const shSubs=on=>on==='league'?lgSubs():on==='team'?shTeamSubs():null;   /* v4.38 (bulletin #93): BOOK has its own OFFENSE / DEFENSE top bar and SETTINGS its own category rail, so neither has sub-tabs here */
@@ -31,7 +31,7 @@ function shDraw(){
  shNavFit();
  const sub=hm&&on!=='set'?null:shSubs(on);
  const tb=sub?sub.map(([k,l])=>`<button type="button" role="tab" class="${shSubOn(on,k)?'on':''}" aria-selected="${shSubOn(on,k)}" data-shs="${k}">${l}</button>`).join(''):'';
- $('sub').innerHTML=hm?tb:on==='game'||on==='book'?'':`${tb?`<div class="shtb" role="tablist">${tb}</div>`:`<b class="shtt">${on==='set'?'<button type="button" class="hcb" data-shh="lg">BACK</button>':''}${hmEsc(t)}</b>`}${on==='team'?TMS.head():''}<div class="shrt">${on==='league'&&S.lg&&LGX.bar()!=='lg'?LGX.bar()||'':on==='league'&&S.lg?`<button type="button" class="hcb shlg" data-shh="lgm" aria-expanded="${!!SHM_O}" aria-haspopup="true"><span>${hmEsc(LG().name)}</span><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 1l6 7 6-7" fill="none" stroke="var(--c-y0)" stroke-width="3"/></svg></button>`:''}<button type="button" class="hcb" data-shh="home">HOME</button></div>${SHM_O&&on==='league'?shLgMenu():''}`}
+ $('sub').innerHTML=hm?tb:on==='game'||on==='book'?'':`${tb?`<div class="shtb" role="tablist">${tb}</div>`:`<b class="shtt">${on==='set'?'<button type="button" class="hcb" data-shh="lg">BACK</button>':''}${hmEsc(t)}</b>`}${on==='team'?TMS.head():''}<div class="shrt">${on==='league'&&S.lg&&LGX.bar()!=='lg'?LGX.bar()||'':on==='league'&&S.lg?`<button type="button" class="hcb shlg" data-shh="lgm" aria-expanded="${!!SHM_O}" aria-haspopup="true"><span>${hmEsc(LG().name)}</span><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 1l6 7 6-7" fill="none" stroke="var(--c-ttn)" stroke-width="3"/></svg></button>`:''}<button type="button" class="hcb" data-shh="home">HOME</button></div>${SHM_O&&on==='league'?shLgMenu():''}`}
 /* how many upgrades he can buy now; none while the coach spends (AUTO) */
 let SHM_O=false;
 function shBuy(){try{return!S||upAuto()&&!S.lnk||S.over&&S.lnk?0:hbBuy()}catch(e){quiet('sh:shBuy',e);return 0}}

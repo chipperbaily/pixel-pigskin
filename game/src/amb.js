@@ -99,8 +99,8 @@ function pgsRun$(next,info){if(PGS.on||!G)return next&&next();info=info||{};cons
 pgsCam=()=>PGS.on?PGS.cx-VW/2:null;
 /* one figure, as drawP does it (figure layer, device pixels), but its own stride clock: run = jogging */
 function pgsFig(e,run,ph,f){const X=sx(e.x),Y=sy(e.y);if(X<-40||X>W+40)return;const R=FIG.R,oy=FT-HR,face=FLIP?-f:f;
- let b;if(e.side==='ref'){const k=R+'|'+face+'|'+(run?Math.floor(ph*8):'s');b=PGS.rb[k]||(PGS.rb[k]=figMake(PGS_REF,SK[1][0],run?'run':'stand',run?ph:0,face,R))}else b=figBmp(e,run?'run':'stand',run?ph:0,face);
- FX.setTransform(1,0,0,1,0,0);FX.fillStyle='rgba(0,0,0,.3)';FX.beginPath();FX.ellipse(X*R,(Y-oy+FGSH[2])*R,FGSH[0]*R,FGSH[1]*R,0,0,7);FX.fill();
+ let b;if(e.side==='ref'){const k=R+'|'+face+'|'+(run?Math.floor(ph*8):'s');b=PGS.rb[k]||(PGS.rb[k]=figMake(PGS_REF,SK[1][0],run?'run':'stand',run?ph:0,face,R*PXM))}else b=figBmp(e,run?'run':'stand',run?ph:0,face);
+ FX.setTransform(1,0,0,1,0,0);FX.fillStyle='rgba(0,0,0,.3)';FX.beginPath();FX.ellipse(X*R,(Y-oy+FGSH[2]*PXM)*R,FGSH[0]*R*PXM,FGSH[1]*R*PXM,0,0,7);FX.fill();
  FX.drawImage(b.c,Math.round(X*R-b.ax),Math.round((Y-oy)*R-b.ay))}
 /* drawScene (p4.js) calls this in place of the game's players while the show runs; cx is the top layer (TX) */
 function pgsScene$(){const t=(performance.now()-PGS.t0)/1000,tr=PGS.run?PGS_RUN:0,all=[...PGS.op,...PGS.me,PGS.ref].sort((a,b)=>a.y-b.y);

@@ -87,7 +87,7 @@ function hlG(){const r=HL.rp,c=r.L[r.i],fr=c.fr,last=fr[fr.length-1],T=last[0]||
  const play={type:'pass',phase:ph==='done'?'run':ph,t:f[0],ball:ph==='air'?ball:null,runner:null,k:0};
  if(ph!=='air'&&ph!=='back'){let b=qb,bd=1e9;for(const a of [qb,...recs,...defs]){const d=Math.hypot(a.x-ball.x,a.y-ball.y);if(d<bd){bd=d;b=a}}play.runner=b}
  const g=Object.assign({},HL.g,{qb,recs,defs,ol,play,mode:'live',los:c.los,fd:c.fd,down:c.down,me:c.me,op:c.op,lv:null,lvPre:null,dfOv:null,rn:null,bn:null,ka:null,hotMsg:0,tipTxt:null});
- const tgt=clamp((ph==='air'?ball.x+6:ph==='back'?qb.x+16:ball.x+9)-9-camBehind(),-10,110-VW);
+ const tgt=clamp((ph==='air'?ball.x+6:ph==='back'?qb.x+16:ball.x+9)-9-camBehind(),Math.min(-10,c.los-camBehind()),Math.max(110-VW,c.los-camBehind()));
  r.cam=r.cam==null?tgt:r.cam+(tgt-r.cam)*.12;return g}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hl]');if(!b)return;const a=b.dataset.hl;
  if(a==='go')hlGo();else if(a==='skip')hlSkip();else if(a==='close')hlClose()}catch(x){quiet('hl:on click',x)}});

@@ -30,7 +30,7 @@ function land(msg){try{gameReset()}catch(e){quiet('kop:land',e)}if(S&&S.sbx){S=X
 XPK.push(()=>G&&G.ko?{b:['SAVE AND LEAVE','data-kox="save"'],link:LVE.free(G)?[LVE.LINK,'data-kox="free"']:['Give up, a loss','data-kox="ff"'],p:' It waits for you until midnight Eastern.'}:null);
 /* ----- the end of a game ----- */
 onEndShow('knockout',{before(c){const d=c.d;if(!(G&&G.ko&&d&&d.exh))return;c.ko=1;if(!G.koDone){const n=KO.view();G.koDone=KO.finish(d.gm,d.go)||{win:d.gm>d.go,rd:G.ko.rd,end:'',ring:null};G.koView=KO.view()||n;drop();TRC.soon()}},
- after(c){if(!c.ko)return;const e=G.koDone;$('post').innerHTML=e.ring?champ(e):koOver(e);const b=$('post').querySelector('.stgo');show('post');if(b)try{b.focus({preventScroll:true})}catch(x){/*fine: focus*/}if(e.ring)try{sfx('td')}catch(x){quiet('kop:sfx',x)}}});
+ after(c){if(!c.ko)return;const e=G.koDone;$('post').innerHTML=e.ring?champ(e):koOver(e);const b=$('post').querySelector('.stgo');show('post');if(b)try{b.focus({preventScroll:true})}catch(x){/*fine: focus*/}if(e.ring&&G.koView)setTimeout(()=>{if(G&&G.koDone===e)champPic(e)},1800);if(e.ring)try{sfx('td')}catch(x){quiet('kop:sfx',x)}}});
 const HOMEB='<button type="button" class="kbt y" data-ko="home">HOME</button>',bits=n=>[...Array(n)].map((_,i)=>`<u style="left:${(i*37)%96}%;top:${(i*53)%88}%;--r:${i*47}deg;background:${i%3?'var(--c-y0)':'var(--c-ttlbtn)'}"></u>`).join(''),man=v=>`<div aria-hidden="true">${MTE.man(MTE.look('rk'),v,300).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</div>`;
 function koOver(e){const w=e.win,n=e.rd+(w?1:0),t=w?e.end==='late'?['Midnight has passed','A new tournament waits for you.']:[LEFT(n)===2?"You're in the final":`You're in the last ${LEFT(n)}`,`${NOW[LEFT(n)]?NOW[LEFT(n)][0].toUpperCase()+NOW[LEFT(n)].slice(1):'The next round'} is next. It waits for you until midnight Eastern.`]:[e.rd?`You were one of the last ${LEFT(e.rd)}`:'You lost the first game',`${n?(n===1?'One win':['','','Two','Three','Four'][n]+' wins')+' today. ':''}A new tournament starts at midnight Eastern.`];
  return`<div class="mlw frf kopo${w?' win':' loss'}"><div class="mlwl">${MTE.stand(w?MTE.look('rk').c:'#26355e')}${man(w?'w':'l')}${w?bits(14):''}</div><div class="mlwr"><header><h1>${w?'YOU WIN!':"YOU'RE OUT"}</h1>${HOMEB}</header>
@@ -39,7 +39,24 @@ function koOver(e){const w=e.win,n=e.rd+(w?1:0),t=w?e.end==='late'?['Midnight ha
 function champ(e){const v=G.koView,r=e.ring,L=v?v.rounds.map(row=>row.find(m=>m.a===v.me||m.b===v.me)).filter(m=>m&&m.s):[];
  return`<div class="mlw frf kopc win"><div class="mlwl">${RKP.rays(RKBD.R[r.k+1][1])}${man('w')}<div class="kopr" aria-hidden="true">${PPRINGS.ring(r.k,r.n,260)}</div>${bits(18)}</div><div class="mlwr"><header><h1>CHAMPION!</h1>${HOMEB}</header>
  <div class="frfb"><b>${r.n===1?'Your first '+RK_RANKS[r.k][0]+' ring':RK_RANKS[r.k][0]+' ring, title '+r.n}</b><ul class="kopl">${L.map(m=>{const a=m.a===v.me,o=v.teams[a?m.b:m.a];return`<li>${helm(o,30)}<span>${last(o.n)}</span><em>W ${m.s[a?0:1]}-${m.s[a?1:0]}</em></li>`}).join('')}</ul></div>
- <footer><button type="button" class="stgo" data-ko="rings">MY RINGS</button><button type="button" class="stb" data-ko="stats">GAME STATS</button></footer></div></div>`}
+ <footer><button type="button" class="stgo" data-ko="rings">MY RINGS</button><button type="button" class="stb" data-ko="${v?'share">SHARE':'stats">GAME STATS'}</button></footer></div></div>`}
+/* ----- SHARE from the champion page: a 1080 x 1080 picture made on the phone each time, never stored (its frame and link as aw.js awCard) ----- */
+/* any picture of the menus as an image h high: the svg alone, with its own size written in (some phones draw nothing without it) */
+const svgIm=(s,h)=>new Promise((ok,no)=>{s=/<svg[\s\S]*<\/svg>/.exec(s)[0];const v=/viewBox="([^"]+)"/.exec(s)[1].split(/[ ,]+/).map(Number),w=Math.round(h*v[2]/v[3]),i=new Image(),t=/^<svg[^>]*>/.exec(s)[0];i.onload=()=>ok([i,w]);i.onerror=no;
+ i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.join(' ')}" width="${w}" height="${h}">`+s.slice(t.length))});
+async function koCard(e,v){const r=e.ring,rank=RK_RANKS[r.k][0],col=RKBD.R[r.k+1][1],L=v.rounds.map(q=>q.find(m=>m.a===v.me||m.b===v.me)).filter(m=>m&&m.s),c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d'),PS="'Press Start 2P',monospace",AK="'Atk',sans-serif";
+ try{await Promise.all([document.fonts.load('60px '+PS),document.fonts.load('700 40px '+AK)])}catch(q){/*fine: fonts*/}
+ const t=(s,X,y,n,fc,fam,al,max)=>{const w=fam===PS?'':'700 ';x.textAlign=al||'center';x.font=w+n+'px '+fam;while(x.measureText(s).width>max&&n>16){n-=2;x.font=w+n+'px '+fam}x.lineJoin='round';x.lineWidth=n*.22;x.strokeStyle='#0b0b12';x.strokeText(s,X,y);x.fillStyle=fc;x.fillText(s,X,y)};
+ const A=PPTEAM.mix(col,'#0b0b12',.62),B=PPTEAM.mix(col,'#0b0b12',.76);x.fillStyle=B;x.fillRect(0,0,1080,1080);x.fillStyle=A;for(let i=0;i<36;i+=2){const a=i*Math.PI/18;x.beginPath();x.moveTo(540,470);x.lineTo(540+1100*Math.cos(a),470+1100*Math.sin(a));x.lineTo(540+1100*Math.cos(a+Math.PI/18),470+1100*Math.sin(a+Math.PI/18));x.fill()}
+ let n=11;const R=()=>(n=n*16807%2147483647)/2147483647;for(let i=0;i<46;i++){const X=R()*1000+40,Y=R()*690+60;if(X>490&&Y>630||Y<165){R();continue}x.save();x.translate(X,Y);x.rotate(R()*3);x.fillStyle=['#ffd400','#ffffff',col][i%3];x.fillRect(-11,-8,22,16);x.restore()}
+ const im=async(s,X,y,h)=>{const[q,w]=await svgIm(s,h);x.drawImage(q,X-w/2,y,w,h)};
+ const T=MTE.look('rk');await im(MTE.man(T,'w',400),300,196,588);await im(PPRINGS.ring(r.k,r.n,460),760,200,430);
+ t('CHAMPION!',540,140,88,'#ffd400',PS,'center',960);t(up(T.n).replace(/&amp;/g,'&'),760,700,46,'#ffffff',AK,'center',500);t(rank+' RING'+(r.n>1?', TITLE '+r.n:''),760,752,38,'#ffd400',AK,'center',500);
+ x.fillStyle='#070a14';x.fillRect(48,794,984,166);const W=984/L.length;let i=0;for(const m of L){const a=m.a===v.me,o=v.teams[a?m.b:m.a],X=48+W*(i+++.5);await im(helm(o,104),X,804,74);t(last(o.n).replace(/&amp;/g,'&'),X,912,25,'#ffffff',AK,'center',W-16);t('W '+m.s[a?0:1]+'-'+m.s[a?1:0],X,946,27,'#5ce08f',AK,'center',W-16)}
+ t('PIXEL PIGSKIN KNOCKOUT',540,1002,26,'#ffffff',AK,'center',960);t('chipperbaily.github.io/pixel-pigskin',540,1036,24,'#c9d4ea',AK,'center',960);
+ x.strokeStyle='#ffd400';x.lineWidth=12;x.strokeRect(24,24,1032,1032);return c}
+/* made ahead, a moment after the page opens: by then the season emblem on his helmet is there, and the tap still counts as his when the share sheet opens */
+function champPic(e){return e.pic||(e.pic=koCard(e,G.koView).catch(x=>{e.pic=null;quiet('kop:card',x);return null}))}
 /* ----- the tab ----- */
 const tabs=k=>[['c','CHALLENGE',!dlToday().played],['k','KNOCKOUT',dot()]].map(([v,t,n])=>`<button type="button" class="frt${k===v?' on':''}" data-ko="tab:${v}" aria-pressed="${k===v}">${n&&k!==v?'<i class="homd" aria-hidden="true"></i>':''}${t}</button>`).join('');
 function dot(){try{return/^(new|next|resume)$/.test(KO.status())}catch(e){return false}}
@@ -64,7 +81,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
   else QBOX.ask({t:'Give up this game?',p:"It counts as a loss, and you're out until tomorrow.",b:[['KEEP PLAYING'],['YES, GIVE UP',()=>{drop();KO.forfeit();TRC.soon();xpClose();land('')},'red']]});return}
  const[a,v]=b.dataset.ko.split(':');
  if(a==='go')koGo();else if(a==='tab'){D.v='';dlOpen('',v)}else if(a==='all'){const w=KO.view()||(KO.peek(rtGet().n)||{}).view;D.v='all';D.q=w?w.me>>3:0;koRedraw('.rkbk')}else if(a==='q'){D.q=(D.q+ +v+4)%4;koRedraw(`[data-ko="${b.dataset.ko}"]`)}else if(a==='back'){D.v='';koRedraw('[data-ko=all]')}
- else if(a==='rings')TRO.rings(()=>{if(G&&G.ko)land('');else koRedraw('[data-ko=rings]')});else if(a==='stats')GST.open(GST.now());else if(a==='land')land('');else if(a==='who'){land('');const w=KO.view();if(w){D.v='all';D.q=w.me>>3;koRedraw('.rkbk')}}
+ else if(a==='rings')TRO.rings(()=>{if(G&&G.ko)land('');else koRedraw('[data-ko=rings]')});else if(a==='share'){const e=G&&G.koDone;if(e&&e.ring)champPic(e).then(c=>{if(c)awSend(c,'pixel-pigskin-knockout.png')})}else if(a==='stats')GST.open(GST.now());else if(a==='land')land('');else if(a==='who'){land('');const w=KO.view();if(w){D.v='all';D.q=w.me>>3;koRedraw('.rkbk')}}
  else if(a==='home'){land('');scrOvHide('dl');openHome()}}catch(x){quiet('kop:click',x)}});
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{KO,KOP,PPRINGS})}catch(e){quiet('kop:start',e)}});
 return{html:koHtml,tabs,go:koGo,dot,land,_d:D}})();

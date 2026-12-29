@@ -96,6 +96,7 @@ function getSprite(e,frame,face){
    Each (side, skin tone, pose, run frame, facing) is drawn ONCE into a bitmap at the current scale and reused; resetSprites() and a resize/zoom (FIG.R changes) remake them. Nothing rebuilds the skeleton per frame.
    Size is one constant: SPR_SCALE = 1.15 (115% of the old 12x18 sprite; the owner chose it, v2.18). The old 12x18 pixel sprites (getSprite, spriteGrid) stay for the play designer and the menu previews.
    Outline = SOFT: each part gets a darker shade of its OWN color (shK(col,.5), multiplicative: this is NOT the lightening shade() above). Poses: 'stand', 'ready' (2-point), 'p3' (3-point), 'run' with 8 frames. */
+const PXM=1.2;   /* PIXEL's men: this much bigger than PPSPR.SCALE, as big as GRIDIRON's small players */
 const SPR_SCALE=PPSPR.SCALE,{FG_W,FG_H,FG_AX,FG_AY,shK,FG_OL,FGSH,FRB}=PPSPR,fgSolve=PPSPR.solve,fgPal=PPSPR.pal,fgDraw=PPSPR.draw,figMake=PPSPR.make,fgFrontSolve=PPSPR.frontSolve,fgFrontDraw=PPSPR.frontDraw,figFMake=PPSPR.frontMake;   /* v5.59 (#393): the figure art lives in sprites.js (PPSPR), the one home the SPRITES view shares; these names stay for the game */
 const FIG={R:1,dirty:false,n:0,bmp:{},cap:3,down:0}; /* v2.73: cap = the most device pixels per game unit the figure layer may use (3: on a 3x phone screen the full 4 made a 2.8 million pixel layer redrawn every frame, a big part of the lag); down = how many times the game stepped it down because play was slow (see perfTick in p4.js) */
 /* v6.23 (#647): NO NEW PICTURES IN THE MIDDLE OF A PLAY. figAhead() makes the usual ones (both teams, their skin tones, standing, ready, the stance, the run's eight steps, both ways) before the snap, a few ms a frame.
@@ -106,7 +107,7 @@ function figNear(e,pose,ph,face){if(pose==='run')for(const d of[1,7,2,6,3,5,4]){
 function figBmp(e,pose,ph,face){
  const key=figKey(e,pose,ph,face);let b=FIG.bmp[key];if(b)return b;
  if(FIG.live&&FIG.left<=0&&(b=figNear(e,pose,ph,face)))return b;
- FIG.left--;FIG.n++;return FIG.bmp[key]=figMake(uniOf(e.side),SK[e.tone%3][0],pose,ph,face,FIG.R,undefined,e.side==='me'&&cbHelp()?1:0)}
+ FIG.left--;FIG.n++;return FIG.bmp[key]=figMake(uniOf(e.side),SK[e.tone%3][0],pose,ph,face,FIG.R*PXM,undefined,e.side==='me'&&cbHelp()?1:0)}
 /* every frame; the smaller pictures of a slow phone (perfTick) wait for the whistle: in a play all of them would be made at once */
 function figTick(){FIG.live=!!G&&G.mode==='live';FIG.left=FIG_NEW;if(FIG.due&&!FIG.live){FIG.due=0;try{fit()}catch(e){quiet('ps:figTick',e)}}}
 function figAhead(){if(!FX||!G||!(G.mode==='presnap'||G.mode==='banner')||n3Game())return;const t=performance.now(),men=[...(G.ol||[]),G.qb,...(G.recs||[]),...(G.defs||[])].filter(Boolean),seen={},L=[];for(const e of men){const k=e.side+e.tone%3;if(!seen[k]){seen[k]=1;L.push(e)}}

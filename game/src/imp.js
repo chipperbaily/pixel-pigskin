@@ -18,6 +18,6 @@ function impShow(w,x,y,k){let e=IMP.el;if(!e){e=IMP.el=document.createElement('d
 function impTick(){const e=IMP.el;if(!e||!e.classList.contains('on'))return;
  const big=G&&G.mode==='banner'&&G.bn&&!G.bn.slide;if(big||performance.now()>IMP.t||!G||!GMD)e.className=''}
 {const c0=camTarget;camTarget=function(){const f=c0();try{const p=G&&G.play,b=p&&p.ball;if(styShows('impact')&&!G.dfo&&!LV.on&&p&&p.phase==='air'&&p.deep&&b&&b.dur>0){
-  const u=Math.max(.15,Math.min(1,b.t/b.dur)),tx=b.sx+(b.x-b.sx)/u,lean=clamp((tx-b.x)*.5,0,10)*(1-u*u);return clamp(f+lean,-10,110-VW)}}catch(e){quiet('imp:camTarget',e)}return f}}
+  const u=Math.max(.15,Math.min(1,b.t/b.dur)),tx=b.sx+(b.x-b.sx)/u,lean=clamp((tx-b.x)*.5,0,10)*(1-u*u);return EST.lim(f+lean)}}catch(e){quiet('imp:camTarget',e)}return f}}
 (function impLoop(){try{impTick()}catch(e){quiet('imp:impLoop',e)}requestAnimationFrame(impLoop)})();
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{IMP,impShow})}catch(e){quiet('imp:start',e)}})}catch(e){quiet('imp:start',e)}

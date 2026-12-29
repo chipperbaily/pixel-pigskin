@@ -180,7 +180,7 @@ html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-v
 .dci i{font-style:normal;font-family:'Press Start 2P',monospace;font-size:12px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:#fff;color:#10142a;border:2px solid #10142a;border-radius:50%;line-height:1}
 .dci:focus-visible{outline:3px solid #4ea3ff;outline-offset:-3px}
 
-.dcip{position:fixed;inset:0;z-index:9000;background:rgba(6,9,20,.72);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.dcip{position:fixed;inset:0;z-index:9000;background:rgba(6,9,20,.72);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,var(--sr)) max(12px,var(--sb)) max(12px,var(--sl))}
 
 @media (min-width:900px) and (min-height:700px){.dci{width:52px;height:52px;min-width:52px}}
 /* v3.08: BASIC / ADVANCED switch on the defense screens */
@@ -563,7 +563,7 @@ body.rplon #bRpl{z-index:950!important;background:#ffd400!important;color:#111!i
    the 3D field from under the bar to the bottom, and the field, its tags and every button inside the notch and side safe areas */
 #app.gm #dbox{top:calc(var(--pt,0px) + 2px);height:calc(var(--bh) - var(--pt,0px) - 4px);left:auto!important;right:calc(var(--pr,0px) + 8px);padding:0 8px;gap:8px;font-size:12px;box-shadow:none}
 #app.gm #dbox::after{display:none}#app.gm #dbox .dbd{font-size:15px}#app.gm #dbox .dbc{display:none}#app.gm #dbox .dbl{font-size:11px}   /* v5.58 (#389): every game, CLASSIC too */
-#app.n3on .n3c{top:var(--bh);height:calc(100% - var(--bh));left:max(var(--fm,0px),var(--pl0,0px));width:calc(100% - max(var(--fm,0px),var(--pl0,0px)) - max(var(--fm,0px),var(--pr0,0px)))}
+#app.n3on .n3c{top:var(--bh);height:calc(100% - var(--bh));left:var(--fm,0px);width:calc(100% - 2*var(--fm,0px))}
 #app.n3on #n3bn{top:calc(var(--bh) + 22%)}
 #app.n3on #c,#app.n3on #cbg,#app.n3on #cfg,#app.n3on #ctp{visibility:hidden}   /* the 2D field doesn't show beside the 3D one (under the notch) */
 #app.n3id #c,#app.n3id #cbg,#app.n3id #cfg,#app.n3id #ctp{visibility:visible;opacity:0}#app.n3id #n3gl,#app.n3id #n3ov{pointer-events:none}   /* v5.93 (#597): STADIUM's empty field over an unseen #c, which keeps its taps */

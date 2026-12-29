@@ -98,8 +98,8 @@ function drawField(){
    cx.fillStyle='rgba(255,255,255,.32)';cx.beginPath();for(let i=0;i<10;i++){const r=i%2?7:17,t=-Math.PI/2+i*Math.PI/5;cx.lineTo(Math.cos(t)*r,Math.sin(t)*r)}cx.closePath();cx.fill();cx.restore()}}
  /* team names in the end zones, bigger */
  for(const[x,n,c]of flEzGet()===6?[]:[[-5,homeN(),ezC().c],[105,homeN(),ezC().c]]){   /* v5.08 (#226): both end zones carry the home team's name */cx.save();cx.translate(sx(x),sy(20));cx.rotate(-Math.PI/2);txt(n,0,6,Math.max(8,Math.min(14,Math.floor((FB-FT-24)/Math.max(1,String(n).length)))),c,'center',true);cx.restore()}   /* v4.40 (#98 4): a long team name shrinks to fit its end zone */
- /* goal posts and pylons */
- flPosts();
+ /* goal posts and pylons, in front of the stands (est.js) */
+ EST.field();flPosts();
  for(const px of[0,100])for(const py of[FT,FB]){const a=Math.round(sx(px));cx.fillStyle='#ff7a1a';cx.fillRect(a-3,py-3,6,6);cx.fillStyle='#ffd0a0';cx.fillRect(a-3,py-3,6,2)}
  if(G.mode!=='over'&&!(typeof PGS!=='undefined'&&PGS.on)){cx.fillStyle=FPAL.los;cx.fillRect(sx(G.los)-1,FT,2,FB-FT);if(G.fd<100){cx.fillStyle=FPAL.fd;cx.fillRect(sx(G.fd)-1,FT,2,FB-FT)}}}
 /* v2.18: which still pose a player takes when he is not running: linemen in the 3-point stance and everyone else but the kicker in the 2-point ready stance before the snap; ready while a play is live; standing the rest of the time */
@@ -135,9 +135,9 @@ function drawP(e,col,dark,opt){
  if(FX){ /* v2.18: the figure: a pre-drawn bitmap at the screen's own resolution (see ps.js), put on the figure layer at a device-pixel position */
   const R=FIG.R,oy=FT-HR,run=fr>0,pose=run?'run':e.fall!=null?'stand':(e.dive!=null||e.miss!=null)?'ready':figStance(e),b=figBmp(e,pose,run?(fr-1)/8:0,face);
   let src=null;if(e.hit>0){src=hitTint(b);if(ANIM_DT>0)e.hit--} /* v2.40: the white flash */
-  PPSPR.player(FX,X,Y-oy,R,{b,ang,ox,jump,alpha:e.stun>0?.55:null,src})}   /* v5.59 (#393): shadow + figure drawn by sprites.js */
- if(opt&&opt.ring&&!down){cx.strokeStyle=opt.ring;cx.lineWidth=1.5;cx.strokeRect(x-10,y-26,21,29)} /* v2.18: the ring and the number sit on the top layer, a little larger for the 115% figures */
- if(opt&&opt.n&&!down){const z=rsz(7,10);rstrip(''+opt.n,x,y-28,z,'center');txt(''+opt.n,x,y-28,z,opt.nc||'#fff','center',false)}}
+  PPSPR.player(FX,X/PXM,(Y-oy)/PXM,R*PXM,{b,ang,ox,jump:jump/PXM,alpha:e.stun>0?.55:null,src})}   /* v5.59 (#393): shadow + figure drawn by sprites.js */
+ if(opt&&opt.ring&&!down){cx.strokeStyle=opt.ring;cx.lineWidth=1.5;cx.strokeRect(x-12,y-31,25,34)} /* v2.18: the ring and the number sit on the top layer, a little larger for the 115% figures */
+ if(opt&&opt.n&&!down){const z=rsz(7,10);rstrip(''+opt.n,x,y-33,z,'center');txt(''+opt.n,x,y-33,z,opt.nc||'#fff','center',false)}}
 /* v2.18: the ball is drawn smooth on the figure layer (over the players), in game units */
 function drawBall(b){
  const x=sx(b.x),y=sy(b.y);
@@ -253,13 +253,13 @@ function drawScene(){
  for(const d of G.defs)all.push([d,oc.c,oc.d,p&&p.ret&&p.ret.car===d&&p.phase==='ret'?{ring:'#ff6b6b'}:undefined]);
  all.sort((a,b)=>(a[0].y+(a[0].fall!=null?.6:0))-(b[0].y+(b[0].fall!=null?.6:0))); /* v1.60: the tackled player is drawn on top of his tacklers */
  if(G.lvPre&&G.dfOv)drawDefOv(); /* t3: the defense phone's own call, pre-snap */
- if(G.dfo){}else if(G.mode==='presnap'){if(cdSrc()!=='RND')drawRoutes(.85,false,true)}else if(p&&p.phase==='back')drawRoutes(.85,true);else if(p&&p.phase==='air')drawRoutes(.35,true);   /* v4.28: .5/.6/.25 -> .85/.85/.35 (owner: a little brighter) */ /* v2.58: a defense does not see the offense's routes */
+ if(G.dfo){}else if(G.mode==='presnap'){if(cdSrc()!=='RND')EST.clip(()=>drawRoutes(.85,false,true))}else if(p&&p.phase==='back')EST.clip(()=>drawRoutes(.85,true));else if(p&&p.phase==='air')EST.clip(()=>drawRoutes(.35,true));   /* v4.28: .5/.6/.25 -> .85/.85/.35 (owner: a little brighter) */ /* v2.58: a defense does not see the offense's routes */
  /* v2.18: three layers. The field and the routes are on #c (low resolution, as before); the players, the ball and the aim marks go on the figure layer #cfg (screen resolution); rings, numbers, bars, hints and every banner go on the top layer #ctp, so a banner still dims the players. cx points at the top layer from here until render() puts it back. */
  const low=cx,lay=figBegin();
  if(lay)cx=TX;
  try{
   for(const a of all)drawP(a[0],a[1],a[2],a[3]);
-  if(p&&p.phase==='back'){const q=G.qb,x=sx(q.x),y=sy(q.y)-33;cx.fillStyle='#000';cx.fillRect(x-12,y,24,4);cx.fillStyle=p.k>.7?'#ff4040':'#ffd400';cx.fillRect(x-11,y+1,22*p.k,2)}
+  if(p&&p.phase==='back'){const q=G.qb,x=sx(q.x),y=sy(q.y)-38;cx.fillStyle='#000';cx.fillRect(x-12,y,24,4);cx.fillStyle=p.k>.7?'#ff4040':'#ffd400';cx.fillRect(x-11,y+1,22*p.k,2)}
   if(lay){drawBall(curBall());cx=FX;figUnits();try{drawAim()}finally{cx=TX;FX.setTransform(1,0,0,1,0,0)}}else{cx=low;drawAim();cx=low}
   if(G.mode==='live'&&p&&p.opt&&!p.opt.done){try{optDrawMesh()}catch(e){quiet('p4-play:drawScene',e)}}
   if(G.mode==='presnap'&&!G.dfo)drawSnapHints()
@@ -271,7 +271,7 @@ function drawOverlay(){
  if(G.mode==='patchoice'&&!GPL.on){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('Extra point or two?',W/2,150,16,'#ffd400','center');txt('Kick = +1'+(kicksAuto()?'':' (you aim the kick)')+'   -   go for 2 = one play from the 2',W/2,180,7,'#b8c4dc','center');txt(chooseHint('KICK','GO FOR 2'),W/2,200,10,'#ffd400','center')}   /* v4.73 (#155): '(you aim the kick)' only with KICKS AIM */   /* v4.40 (#98 5): not while the PLAYS sheet asks the same question */
  const p=G.play;let h='',hs=0;const yb=GMD?FB-6-GI.b:FB-6;let ys=GMD?[yb,FT+22]:[FB+16,FB-6,FT+22]; /* v1.79: every field tip fades with use (see hp.js) and picks a line that is clear of the QB, the receivers and the ball */
  if(G.dfo){if(G.mode==='presnap'){h=['Tap a defender to steer him. Hold a finger down to run him.','TAP A DEFENDER TO STEER HIM'];hs=1;ys=[yb,FT+22]}}
- else if(G.mode==='live'&&p&&G.scrTipP===p&&p.phase==='back'){h=['USE YOUR OTHER THUMB TO MOVE THE QB. FLICK TO JUKE.','OTHER THUMB = MOVE QB. FLICK = JUKE.'];hs=1;ys=[yb,FT+22]}   /* v4.95 (#212): CASUAL's one scramble tip, first pass snap of a game on a touch screen (qsui.js) */
+ else if(G.mode==='live'&&p&&G.scrTipP===p&&p.phase==='back'){h=['OTHER THUMB: TAP = BULLET, HOLD = MOVE','OTHER THUMB: TAP = BULLET'];hs=1;ys=[yb,FT+22]}   /* v4.95 (#212): CASUAL's one scramble tip, first pass snap of a game on a touch screen (qsui.js) */
  else if(G.mode==='presnap'){ys=[yb,FT+22];if(G.down===4){h=styShows('downBox')?['4th down: tap PLAY CALL to kick, or go for it','4th: PLAY CALL to kick, or go']:['4th down: tap PLAY CALL to kick, or go for it','4th: PLAY CALL to kick, or go'];hs=hnStr('fourth')}else if(G.rn){h=gapShow()?['Tap a gap to pick the hole, then the run box.','Pick a gap, then run.']:['Tap the run box to run the play.','Tap the run box.'];hs=hnStr('pre')}   /* v3.69 */else if(!rbBack()){h=['Drag the QB back to pass. The numbers are your receivers: tap one to throw to him'+(keyOn()?' (OR PRESS 1-5).':'.'),'Drag QB = pass. Tap a number = throw.'];hs=hnStr('pre')}else if(styShows('runBtn')){h=['Drag the QB back to pass, or tap RUN.','Drag QB = pass. RUN = run.'];hs=hnStr('pre')}else{h=['Drag the QB back to pass. Tap the RB to run.','Drag QB = pass. Tap RB = run.'];hs=hnStr('pre')}if(G.down!==4&&typeof dbxHintOff==='function'&&dbxHintOff())h=null}   /* v4.91 (#206 A): CASUAL: the how-to line until one good play, then only after a mistake */
  /* v2.34: no tip is drawn from the snap until the next pre-snap (the aim and steer tips of v1.79 are gone; the pre-snap tip says how); HNL and the counters in hp.js stay as they were */
  try{if(G.mode==='presnap'&&!G.dfo&&G.tlD&&styShows('firstTips')&&!(typeof gpKick==='function'&&gpKick())){const d=G.tlD;txt('!',sx(d.x),sy(d.y)-16,12,'#ff8a3d','center')}}catch(e){quiet('p4-play:drawOverlay',e)}   /* v4.12: CASUAL only: a ! over the defender showing blitz (tl.js) */

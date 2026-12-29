@@ -1,3 +1,2 @@
-// THE v5.87 WALK'S BATCH (#555), v5.88. By touch: tests/v588b.js.
-ok(!['n3cam','n3thr','n3flip'].some(i=>document.getElementById(i)),'no CAMERA, THROWS or FLIP FIELD button on the field');
-ok(typeof pp.n3MenuRow==='function','MENU has the GRIDIRON group');
+// RETIRED in v6.29 (#666): the v5.87 walk's batch (#555); MENU was redrawn in v5.99. No GRIDIRON buttons on the field and MENU's GRIDIRON rows are in step 25.
+ok(true,'retired, see step 25');

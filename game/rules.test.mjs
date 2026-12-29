@@ -613,6 +613,9 @@ test('rooms looks (v6.19, #636): a team may carry k, its styles and logo in one 
   let i = 61000; const code = () => String(++i);
   for (const k of ['camo,tiger,chrome,1,bolt,', ',,,0,M,W', ',,,0,,', 'carbon,,,0,shield,', 'pixel,pixel,pixel,1,crest,7']) await assertSucceeds(setDoc(doc(alice(), 'rooms', code()), roomDoc('alice', S(L('HOME', k)))));
   for (const k of ['', 'camo', 'camo,tiger,chrome,2,bolt,', 'camo,tiger,chrome,1,bolt,WW', 'camo,tiger,chrome,1,<b>,', 'camouflage,,,0,,', ',,,0,,,', 7, true, { a: 1 }, ['x'], null]) await assertFails(setDoc(doc(alice(), 'rooms', code()), roomDoc('alice', S(L('HOME', k)))));
+  // v6.33 (#684): six more, together or not at all: three second colors, the stripes of socks and sleeves, the sleeve stripe's color
+  for (const k of ['fade,tiger,camo,0,bolt,,17191f,ffffff,ff8a2a,wide,two,17191f', ',,,0,M,W,,,,half,,', ',,,0,,,,,,,none,', 'fade,,,1,,,17191f,,,,,']) await assertSucceeds(setDoc(doc(alice(), 'rooms', code()), roomDoc('alice', S(L('HOME', k)))));
+  for (const k of ['fade,,,0,,,17191f', 'fade,,,0,,,#17191f,,,,,', 'fade,,,0,,,17191F,,,,,', 'fade,,,0,,,17191f,,,wide2,,', 'fade,,,0,,,17191f,,,,,,', 'fade,,,0,,,17191f0,,,,,', 'fade,,,0,,,17191f,,,striped,,']) await assertFails(setDoc(doc(alice(), 'rooms', code()), roomDoc('alice', S(L('HOME', k)))));
   await assertFails(setDoc(doc(alice(), 'rooms', code()), roomDoc('alice', S({ ...idn('HOME'), look: 'camo' }))));                                   // still no other new key
   const h = idn('HOME'); await assertFails(setDoc(doc(alice(), 'rooms', code()), roomDoc('alice', S({ ...h, u: { ...h.u, helmet: { ...h.u.helmet, look: 'camo' } } }))));   // the uniform itself stays as it was
   // new host, new guest

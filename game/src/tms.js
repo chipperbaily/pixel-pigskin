@@ -50,7 +50,7 @@ function gamesHtml(){const kept=bxSeason(S.id,null).list,L=glList().slice().reve
 function historyHtml(){const A=S.aw&&S.aw.v===1?S.aw:{sea:[],ms:[]},L=(()=>{try{return LG()}catch(e){return null}})(),done=A.sea.find(x=>x.s===S.season),cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);let h='';
  if(!done){const r=L&&L.rec&&L.rec[L.me]||S,bw=rcpBestWin(glList());h+=row('Season '+S.season,(r.w|0)+'-'+(r.l|0)+(r.t?'-'+r.t:''),S.over?'Season over':'Playing now',bw?`Best: ${bw.score} over the ${up(String(bw.name).split(' ').pop())}`:'')}
  h+=A.sea.slice().reverse().map(r=>row('Season '+r.s,hmEsc(r.rec),r.res==='champion'?'CHAMPIONS':r.res==='missed the playoffs'?'No playoffs':hmEsc(cap(r.res)),r.mvp?'MVP '+hmEsc(r.mvp):'')).join('');
- h+=A.ms.slice().reverse().map(m=>row('Milestone',hmEsc(cap(awMsT(m.k))),'Season '+m.s,hmEsc(sc(String(m.w))))).join('');return rows(h)}
+ h+=A.ms.slice().reverse().map(m=>row('Milestone',hmEsc(cap(awMsT(m.k))),'Season '+m.s,hmEsc(sc(String(m.w)))).replace('<div>','<div class="ms">')).join('');return rows(h)}
 const TABS=[['season','SEASON',seasonHtml],['players','PLAYERS',playersHtml],['games','GAMES',gamesHtml],['history','HISTORY',historyHtml]];
 const statsHtml=()=>`<div class="tmss"><nav role="tablist" aria-label="Stats">${TABS.map(t=>`<button type="button" role="tab" class="${t[0]===D.tab?'on':''}" aria-selected="${t[0]===D.tab}" data-tm="t" data-t="${t[0]}">${t[1]}</button>`).join('')}</nav><div class="tmsb t-${D.tab}">${TABS.find(t=>t[0]===D.tab)[2]()}</div></div>`;
 /* ----- the page ----- */

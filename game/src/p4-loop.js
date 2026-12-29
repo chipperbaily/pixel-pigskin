@@ -6,7 +6,7 @@ function camTarget(){
  if(LV.on&&LV.f!=null)f=LV.f; /* v2.12: the live view follows the streamed ball */
  else if(G.mode==='kick')f=G.bp.x+6;
  else if(p){if(p.runner&&p.phase!=='back')f=p.runner.x+9;else if(p.phase==='air'&&p.ball)f=p.ball.x+6;else if(p.phase==='back'||p.phase==='jet')f=G.qb.x+16;else if(p.phase==='ret'&&p.ret)f=p.ret.car.x-5;else if(p.phase==='done')f=G.bp.x+(p.ret?-5:8)}
- return clamp(f-9-camBehind(),-10,110-VW)}
+ return EST.lim(f-9-camBehind())}   /* v6.35 (#683) */
 /* v2.07: yards of field kept BEHIND the line of scrimmage (the offense's side): the old VW/2-9, but at least 15, and no more than leaves 35 ahead (the two only fit exactly at 50 yards wide) */
 function camBehind(){return clamp(VW/2-9,15,Math.max(15,VW-35))}
 let UPM='';

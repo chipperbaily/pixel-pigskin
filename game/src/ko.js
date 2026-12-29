@@ -1,23 +1,25 @@
 /* ---------- v5.98 (#622, Gameplay) KNOCKOUT, STAGE 1: THE RULES of the daily 32-team tournament. No screen, no words for the player here (Build), no rings drawn (Art). Plan: claude/pixel-pigskin-knockout-plan.md
    One tournament a day (the Eastern date, dl.js dlDay). Five games; a loss ends it until the next day. Your rating is fixed at the start and NEVER changes from it: this file only reads rkLoad().r.
-   THE FIELD comes from the date and your rating by seed (no Math.random), so it is the same after a reload. OFF = how far above or below a 500 rating the team you meet in each round plays (off() = at yours), Q = seconds a quarter.
+   THE FIELD comes from the date and your rating by seed (no Math.random), so it is the same after a reload. W = how far below your rating the team you meet in each round plays (off() = at yours), Q = seconds a quarter.
    Measured: claude/pixel-pigskin-knockout-numbers.md.
    ONE TRY: begin() writes "a game is running" before the kickoff. Whatever closes the app, the next status() is 'resume': the same round, never a new tournament. If the saved game itself is gone, again() gives
    that round once more; a second time it is a loss. The latest day seen is kept, so a clock set back opens nothing. A game begun before midnight may be finished; after it the rest of that day's bracket is closed ('late'),
    but a FINAL won after midnight counts.
    KO.status()  'place' no rating yet | 'new' | 'next' the next round is ready | 'resume' a game is running | 'out' | 'won' | 'late'
    KO.begin(my team's name, 'new' on GRIDIRON: the engine stays the one the tournament began with)  -> game() and marks it running (from 'new' and 'next' only, else null)
-   KO.game()    {day, eng 'new' or null, rd 0..4, name, q, opp:{n, col, off, def}, ko} : ko goes on G.ko (df.js, ds.js, tn.js, p2.js, pe.js, penew.js read it); S.diff = ko.lv, both teams flat 5 but opp's off / def
+   KO.game()    {day, eng 'new' or null, rd 0..4, name, q, opp:{n, col, off, def}, ko} : ko goes on G.ko (df.js, ds.js, tn.js, p2.js, pe.js, penew.js read it); S.diff = ko.lv, both teams flat 5 but opp's off / def (weaker in LOW's rounds)
    KO.finish(me, op) -> {win, rd, end, ring:{k, n, step} or null}; null when no game is running or it is a tie (play overtime). KO.forfeit() = a loss. KO.again() see above. KO.undo() the running game was left early (lve.js): 'next' again
    KO.take(rows) the account's ten [titles, tries, best], the higher number of each stays (trc.js, v6.19)
    KO.peek(my team's name) -> {view, game} before the first game, nothing is written
    KO.view()    the bracket, only as far as you have played: {day, r, k, rounds:[[{a, b, s:[a, b] or null, w}]], teams, me}; a, b, w = team numbers, null = not known yet
    KO.rings()   ten of {n titles, step 0..4, tries, best 0..5 games won in one tournament}; KO.step(n): 1, 3, 5, 10 titles -> 1, 2, 3, 4 */
 const KO=(()=>{
- const KEY='pixelPigskin.ko',NAMES=['ROUND OF 32','ROUND OF 16','QUARTERFINAL','SEMIFINAL','FINAL'],STEPS=[1,3,5,10],OFF=[-210,-170,-130,-70,45],Q=[60,60,60,90,90];
- /* a rating step is worth more to a new player than to a good one (bots: 13 / 8.5 / 5 points of win chance per 100 at 200 / 500 / 800), so the same help is a smaller step low and a bigger one high */
+ const KEY='pixelPigskin.ko',NAMES=['ROUND OF 32','ROUND OF 16','QUARTERFINAL','SEMIFINAL','FINAL'],STEPS=[1,3,5,10],Q=[60,60,60,90,90];
+ /* W: how far from your rating each round's team plays, at a rating of 200 / 500 / 800 (a straight line between, flat outside). EASIER since Dec 29 (owner: "make it easier"): an even player should win about 80 / 75 / 70 / 62 / 50 of 100, 1 title in 8 (it was 1 in 12 to 15).
+    LOW: on GRIDIRON a new player gains little from a lower rating (the pack's levels stop at 1), so there the team itself is weaker too, by this much of its 5; gone at 500 */
+ const W={px:[[-290,-370,-560],[-230,-290,-450],[-180,-235,-360],[-75,-105,-160],[0,0,0]],gi:[[-300,-560,-530],[-250,-390,-440],[-250,-280,-350],[-110,-105,-170],[0,0,0]]},LOW=[1.5,1,.5,0,0];
  const lin=(r,a,b,c)=>r<=200?a:r<500?a+(b-a)*(r-200)/300:r<800?b+(c-b)*(r-500)/300:c;
- const off=(k,r,eng)=>Math.round(OFF[k]*(eng==='new'&&k<4?lin(r,1.3,1.1,1.6):lin(r,.65,1,1.6)));   /* GRIDIRON's own steps for the first four rounds; the middle one was 1.5, measured in SIM: in ARCADE, where everybody starts, that made 1 title in 10 (#664) */
+ const off=(k,r,eng)=>Math.round(lin(r,...W[eng==='new'?'gi':'px'][k])),low=(k,r,eng)=>eng==='new'?lin(r,LOW[k],0,0):0;
  let M=null;const num=v=>Number.isInteger(v)&&v>=0,ten=a=>Array.isArray(a)&&a.length===10&&a.every(num);
  const okT=t=>!!t&&num(t.d)&&isFinite(t.r)&&t.r!==null&&Array.isArray(t.g)&&t.g.length<=5&&t.g.every(g=>Array.isArray(g)&&isFinite(g[0])&&isFinite(g[1])&&g[0]!==g[1]);
  function load(){if(M)return M;let o=null;try{o=JSON.parse(lsGet(KEY)||'null')}catch(e){o=null}
@@ -46,7 +48,7 @@ const KO=(()=>{
  function status(){const t=cur();if(!t)return rkLoad().r==null?'place':'new';return t.on?'resume':t.end||'next'}
  const team=c=>({n:c.n,col:lgCol(c.hue)});
  function game(){const t=cur();if(!t||t.end)return null;const k=t.g.length,F=fld(t),o=F.T[F.top[k]],R=t.r+off(k,t.r,t.eng),L=Math.min(10,R/100),lv=Math.max(1,Math.floor(L)),up=R>1000?.5*(R-1000)/100:0;
-  return{day:t.d,rd:k,eng:t.eng||null,name:NAMES[k],q:Q[k],opp:Object.assign(team(o),{off:5+up,def:5+up}),ko:{r:R,lv,frac:R<1000?L-lv:0,boost:up,spd:clamp(3+.4*(t.r/100-1),3,5),rd:k}}}
+  return{day:t.d,rd:k,eng:t.eng||null,name:NAMES[k],q:Q[k],opp:Object.assign(team(o),{off:5+up-low(k,t.r,t.eng),def:5+up-low(k,t.r,t.eng)}),ko:{r:R,lv,frac:R<1000?L-lv:0,boost:up,spd:clamp(3+.4*(t.r/100-1),3,5),rd:k}}}
  function begin(name,eng){const o=load(),s=status();if(s==='new'){const r=rkLoad().r;o.t={d:today(),r,n:String(name||'').slice(0,24),g:[],on:0,re:0,end:'',eng:eng==='new'?'new':''};o.tries[rkOfR(r)]++}else if(s!=='next')return null;o.t.on=1;o.t.re=0;save();return game()}
  function finish(me,op){const o=load(),t=o.t;if(!t||!t.on||!isFinite(me)||!isFinite(op)||me===op)return null;const d=today(),k=t.g.length,win=me>op,x=rkOfR(t.r);let ring=null;t.g.push([me,op]);t.on=0;
   if(!win)t.end='out';else if(k===4){t.end='won';o.ring[x]++;ring={k:x,n:o.ring[x],step:step(o.ring[x])}}else if(d!==t.d)t.end='late';
@@ -61,4 +63,4 @@ const KO=(()=>{
  function undo(){const t=load().t;if(!t||!t.on)return false;t.on=0;save();return true}
  /* what begin(name) would start now, nothing written (the page before game 1): {view, game} or null */
  function peek(name){if(status()!=='new')return null;const o=load(),was=o.t;o.t={d:today(),r:rkLoad().r,n:String(name||'').slice(0,24),g:[],on:0,re:0,end:'',eng:''};try{return{view:view(),game:game()}}finally{o.t=was}}
- return{status,begin,undo,peek,take,game,finish,forfeit,again,view,rings,step,NAMES,off,Q,reset:()=>{M=null;fc=null}}})();
+ return{status,begin,undo,peek,take,game,finish,forfeit,again,view,rings,step,NAMES,off,low,Q,reset:()=>{M=null;fc=null}}})();

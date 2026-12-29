@@ -32,7 +32,7 @@ function awRat(id){try{const r=lgRt(id);return(+r.off+ +r.def)/2}catch(e){return
 /* ----- milestones: one table; test(c) gets the game's facts ----- */
 const AW_MS=[
  {k:'win1',t:'first win',f:c=>c.win},
- {k:'upset',t:'first win against a team rated higher',f:c=>c.win&&c.oR>c.mR+.05},
+ {k:'upset',t:'first win against a better team',f:c=>c.win&&c.oR>c.mR+.05},
  {k:'shut',t:'first shutout',f:c=>c.op===0&&c.mp>0},
  {k:'p40',t:'40 points in a game',f:c=>c.mp>=40},
  {k:'str4',t:'4-game winning streak',f:c=>c.str>=4},
@@ -75,7 +75,7 @@ function awPostHtml(pog){let h='';
  if(pog)h+=`<p class="awpog">${hmEsc(pog)}</p>`;
  if(AW.rv)h+=`<p class="awrvl">${AW.rv.win?'Rivalry win +2 credits · ':'Rivalry week · '}Series ${AW.rv.ser}</p>`;
  for(const t of AW.nw)h+=`<p class="awms">Milestone: ${hmEsc(t)}</p>`;
- if(AW.nw.length&&!AW.tst){AW.tst=1;{const t='Milestone: '+AW.nw.filter(Boolean).join(', ');setTimeout(()=>awToast(t),60)}}   /* the toast once per game */
+ if(AW.nw.length&&!AW.tst){AW.tst=1;{const t='Milestone: '+AW.nw.filter(Boolean).join(', ');setTimeout(()=>{if(!document.querySelector('#post .psms'))awToast(t)},60)}}   /* the toast once per game */
  return h}
 function awToast(t){try{let e=document.getElementById('awt');if(!e){e=document.createElement('div');e.id='awt';e.className='awt';e.setAttribute('role','status');document.body.appendChild(e)}
  e.textContent=t;e.classList.add('on');clearTimeout(awToast.t);awToast.t=setTimeout(()=>{e.classList.remove('on');awToast.t=setTimeout(()=>{try{e.remove()}catch(x){quiet('aw:awToast',x)}},400)},4000)}catch(e){quiet('aw:awToast',e)}}   /* v3.56: about 4 s, then the element goes (it stays listed under HISTORY) */
@@ -117,7 +117,9 @@ function awCard(kind,d){const c=document.createElement('canvas');c.width=c.heigh
 function awShareData(kind){const L=LG(),me=L.teams[L.me],r=L.rec[L.me]||{},rec=(r.w|0)+'-'+(r.l|0)+(r.t?'-'+r.t:''),col=t=>t&&t.col&&t.col.c||'#fff';
  if(kind==='season'){const row=awSeason()||{};return{a:S.name,ca:col(me),s:S.season,rec:row.rec||rec,res:row.res||'',mvp:row.mvp||''}}
  const g=AW.last||{};return{res:g.res,a:S.name,ca:col(me),b:g.oname,cb:g.ocol,pa:g.mp,pb:g.op,wk:g.wk+' · '+rec,pog:g.pog||''}}
-function awShare(kind){try{const c=awCard(kind,awShareData(kind));AW.card=c;const name='pixel-pigskin-'+(kind==='season'?'season':'game')+'.png';
+function awShare(kind){try{const c=awCard(kind,awShareData(kind));AW.card=c;awSend(c,'pixel-pigskin-'+(kind==='season'?'season':'game')+'.png')}catch(e){quiet('aw:awShare',e)}}
+/* a picture goes out: the phone's share sheet with the game's link, else a download (also KNOCKOUT's champion, kop.js) */
+function awSend(c,name){try{
  c.toBlob(b=>{if(!b)return;let f=null;try{f=new File([b],name,{type:'image/png'})}catch(e){quiet('aw:awShare',e)}
   if(f&&navigator.canShare&&navigator.share&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Pixel Pigskin',text:'Pixel Pigskin Football: '+SHG_URL})   /* v3.98: the game link rides along */.catch(()=>{});AW.sent='share';return}
   const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);AW.sent='download'},'image/png')}catch(e){quiet('aw:awShare',e)}}
