@@ -27,7 +27,8 @@
   {"id":"slashes","name":"SLASHES","need":7},
   {"id":"chevrons","name":"CHEVRONS","need":5},
   {"id":"checker","name":"CHECKER","need":7},
-  {"id":"diamonds","name":"DIAMONDS","need":7}
+  {"id":"diamonds","name":"DIAMONDS","need":7},
+  {"id":"none","name":"NONE","need":0}
  ],
  "badge": [
   {"id":"helmet","name":"HELMET","need":0},
