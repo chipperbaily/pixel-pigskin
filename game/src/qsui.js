@@ -38,7 +38,7 @@ addEventListener('pointerup',e=>{try{if(MV.id==null||e.pointerId!==MV.id)return;
  if(MV.stick)INP.qbMove(0,0,!!ctrl.aim);
  if(mvBack()){
   if(dt<MV_FLICK&&L>SCR.swipe){const f=mvField(dx,dy);if(f)INP.qbJuke(f.x,f.y)}
-  else if(!MV.stick&&L<=SCR.swipe&&MV.tap){if(MV.tap==='bullet'){if(!G.bullet)INP.bullet()}else INP.throw(MV.tap)}}   /* the old taps */
+  else if(!MV.stick&&L<=SCR.swipe&&MV.tap){if(MV.tap==='bullet')INP.bullet();else INP.throw(MV.tap)}}   /* the old taps; v6.29 (#677): a second tap turns BULLET off again, as the button and GRIDIRON do */
  mvEnd();e.stopImmediatePropagation()}catch(_){mvEnd()}},true);
 addEventListener('pointercancel',e=>{if(MV.id!=null&&e.pointerId===MV.id){try{if(MV.stick)INP.qbMove(0,0,false)}catch(_){quiet('qsui:on pointercancel',_)}mvEnd()}},true);
 /* keys: arrows / WASD move, Space jukes, while he drops back */

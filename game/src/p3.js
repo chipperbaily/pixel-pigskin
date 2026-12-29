@@ -380,7 +380,6 @@ function simOpp(start,call){
 /* v2.41: OPPONENT DRIVES NEW / CLASSIC. The mark lives on the save (S.stx.drv: 1 = NEW, 0 or missing = CLASSIC), set to 1 when a league, season or install starts from v2.41; a game remembers the mode it STARTED in (G.drv, rides in the snapshot) and keeps it until it ends. window.__DRV still overrides. */
 const drvPref=()=>!!(S&&S.stx&&S.stx.drv===1);
 function drvOn(){const v=window.__DRV;if(v===1||v===true)return true;if(v===0||v===false)return false;if(G&&(G.drv===0||G.drv===1))return G.drv===1;return drvPref()}
-function drvSet(on){S.stx=Object.assign({},S.stx,{drv:on?1:0});try{save()}catch(e){quiet('p3:drvSet',e)}lnXMark(S);return S.stx.drv}
 const drvSeedNew=()=>Math.floor(grn()*4294967296)>>>0;
 /* the stream of ONE opponent drive: the game seed mixed with the drive number (G.ost.dr), so the same game position always gives the same drive */
 function drvMix(seed,n){let h=((seed>>>0)^Math.imul((n|0)+1,0x9E3779B1))>>>0;h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;h=Math.imul(h,0xc2b2ae35)>>>0;h^=h>>>16;return h>>>0}

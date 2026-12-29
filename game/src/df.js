@@ -211,8 +211,6 @@ const DIFF0=()=>clamp(Math.round(S.diff||5),1,10),DIFF=()=>clamp(DIFF0()-ezDrop(
 const RKB={on:true,lo:500,hi:1000,tn2:.4,cap:.10,fade:.10,minW:1,smart:.15,sit:.3,disg:.08,trade:.25};
 const rkB=()=>RKB.on&&rkOf()&&rkOf().r!=null?clamp((rkOf().r-RKB.lo)/(RKB.hi-RKB.lo),0,1):0;
 const DKO=()=>DK()-RKB.trade*rkB();
-/* v2.66 DEFENSE dial: DD() = S.dd, -5..+5, 0 = today; + makes the defenders better (harder), - worse. It moves ONLY the five defender terms and the smart scheme picker (not simOpp, the drive tilt or EVEN). 0 in DEFENSE ONLY. */
-const DD=()=>G&&G.dfo?0:clamp(Math.round(S&&S.dd||0),-5,5);
 /* v2.65 LEVEL 5 = EVEN: EVEN = opponent-scoring offset; + makes the game easier, - harder; about 1.3 points of margin per unit; level 5 equal teams is set from the BOTS chat's level-even report (claude/pixel-pigskin-bots-level-even.md). It is used in TWO places only (simOpp and the drive context tilt in p3.js; the DIFFICULTY card shows the shifted number) and moves ONLY the opponent's scoring, not DK() itself or the five defense terms. Change it here. */
 const EVEN=-1;
 /* v3.71 DIFFICULTY YOU CAN SEE: five names over the ten levels (the numbers and the game logic are unchanged). LV_WHAT says only what the level really changes (dTrk, dSpd, dReact, dSack, dDisg, the smarter calls, the opponent's drives). */
@@ -230,12 +228,12 @@ function lvAdjAsk(a,margin,season,style,diff){
  const two=a.h.length===2,dn=margin<=-21||two&&a.h.every(x=>x<=-14),up=margin>=21||two&&a.h.every(x=>x>=14);
  const q=dn&&diff>1?'down':up&&diff<10?'up':'';if(q){a.n=0;a.asked=1;a.h=[]}return q}
 function lvAdjAnswer(a,keep,season){if(keep){a.kk=(a.kk|0)+1;if(a.kk>=2)a.ss=season}else a.kk=0}
-const dTrk=()=>G&&G.dfo?1:1+.03*(DK()+DD());      /* how fast defenders close on the ball in the air (v2.62: now used: the defenders who run to the landing spot, p2.js) */
-const dSpd=()=>G&&G.dfo?1:1+.035*(DK()+DD());     /* top speed of every defender */
-const dReact=()=>G&&G.dfo?1:1-.06*(DK()+DD());    /* defenders' reaction delay multiplier */
-const SK_CAP=2;   /* v4.85 (Bots #202, owner: L9-10 rush too fast): the level's pass-rush speed-up stops at L7 (DK()+DD() capped at 2) */
-const dSack=()=>G&&G.dfo?1:1-.05*Math.min(DK()+DD(),SK_CAP);     /* sack clock multiplier: lower = quicker pass rush */
-const dDisg=()=>clamp((DISGUISE+.08*(DK()+DD())+RKB.disg*rkB())*(typeof dsDis==='function'?dsDis():1),.1,.92);   /* v4.12: x the style's disguise (ds.js) */  /* how often the defense shows a disguised look */
+const dTrk=()=>G&&G.dfo?1:1+.03*DK();      /* how fast defenders close on the ball in the air (v2.62: now used: the defenders who run to the landing spot, p2.js) */
+const dSpd=()=>G&&G.dfo?1:1+.035*DK();     /* top speed of every defender */
+const dReact=()=>G&&G.dfo?1:1-.06*DK();    /* defenders' reaction delay multiplier */
+const SK_CAP=2;   /* v4.85 (Bots #202, owner: L9-10 rush too fast): the level's pass-rush speed-up stops at L7 (DK() capped at 2) */
+const dSack=()=>G&&G.dfo?1:1-.05*Math.min(DK(),SK_CAP);     /* sack clock multiplier: lower = quicker pass rush */
+const dDisg=()=>clamp((DISGUISE+.08*DK()+RKB.disg*rkB())*(typeof dsDis==='function'?dsDis():1),.1,.92);   /* v4.12: x the style's disguise (ds.js) */  /* how often the defense shows a disguised look */
 /* smarter play calls: a defense score from the down, the distance, the field position and how deep your called play goes */
 /* how deep the called play's routes go. Only memAdd reads it (it files the snap AFTER the call as long or short); pickDef and the pickers never do (v3.13). */
 function playDepth(){let m=0;for(const r of G.recs){if(!r.path)continue;let x=r.x0;for(const p of r.path)x=Math.max(x,p.x);m=Math.max(m,x-G.los)}return m}
@@ -272,7 +270,7 @@ function pickDef0(){
  return pickDefBase()}
 /* the pick without the tendency read (v3.88: split out so the read can measure its base share) */
 function pickDefBase(){
- const k=DK()+DD();if(k===0||!G.recs)return pickWeighted();
+ const k=DK();if(k===0||!G.recs)return pickWeighted();
  const c=dfCtx(false);
  const cand=dfCand(c);
  if(k>0){if(grn()<Math.min(.75+RKB.smart*rkB(),k*.15+RKB.smart*rkB()))return cand[grn()<.7?0:1].d}
@@ -357,6 +355,7 @@ function alignDef(){
    for(const dy of[CHEAT_IN,CHEAT_IN-2]){const ny=clamp(y0+s*dy,1.5,38.5);if(all.every(e=>e===d||Math.hypot(e.x-d.x,e.y-ny)>=1.5)){d.y=d.y0=ny;G.chz=i;G.chDy=ny-y0;G.chD=d;break}}}}}
  if(D.nw)sepDef(all);
  try{tlAlign(D,all,l,bd)}catch(e){quiet('df:alignDef',e)}
+ try{clAlign(D,all,l,bd)}catch(e){quiet('df:alignDef',e)}   /* #673: PIXEL's corners tight or off (rob.js) */
  try{motReapply()}catch(e){quiet('df:alignDef',e)}}   /* v4.48: after a CHECK > SWAP the motion man and the defenders who moved stay on their motion spots (mo.js) */   /* v4.11: the blitz tell / bluff walk-up and the safety clue (tl.js), after the spacing */
 /* hand out the assignments at the snap of a pass */
 function assignDef(){
@@ -422,7 +421,8 @@ function zoneStep(d,z,p,dt){
  if(G.def&&FAKE_BLITZ.includes(G.def.id)&&G.dl&&G.dl.includes(d))dt*=DROP_DL;
  const l=G.los;
  if(p.phase==='air'&&p.dtrks&&p.dtrks.includes(d)){steer(d,p.land.x,p.land.y,G.wrS*1.15*PRE_DEF,45,dt);mv(d,dt);return}
- if(p.phase==='air'&&dst(d,p.land)<6){steer(d,p.land.x,p.land.y,d.spd*.8,26,dt);mv(d,dt);return}
+ if(p.phase==='air'&&dst(d,p.land)<6){steer(d,p.land.x,p.land.y,d.spd*clAir(),26,dt);mv(d,dt);return}
+ if(d.cl==='T'&&clStep(d,z,p,dt))return;   /* #673: a tight corner takes the short route first (rob.js) */
  if(p.rob&&robStep(d,p,dt))return;   /* v4.10: the robber jumps read #1's lane (rob.js) */
  const deep=z.dep+(z.ch||0)>=15,xa=deep?l+z.dep-9:l+1,xb=l+z.dep+(deep?14:4);
  let tgt=null,bd=99;
@@ -443,7 +443,7 @@ function zoneStep(d,z,p,dt){
   let oth=null;for(const r of G.recs)if(r!==tgt&&Math.abs(r.y-z.y)<z.w&&r.x>=xa&&r.x>=l+10&&(!oth||r.x>oth.x))oth=r;
   const ay=tgt.y; /* v3.32: he plays the one receiver instead of splitting two */
   /* v3.01: while the receiver comes at him (vx>3) he is never pulled forward */ steer(d,Math.max(tgt.x+2.5,(tgt.vx>3?d.x:Math.min(d.x,tgt.x+4)))+Math.max(0,tgt.vx||0)*.15,ay,Math.max(d.spd*.9,(tgt.spd||0)*PRE_DEF),24,dt)}
- else if(tgt)steer(d,tgt.vx>3&&d.x>tgt.x+.5?Math.max(tgt.x+.5,d.x):tgt.x+.5,tgt.y,d.spd*.65,24,dt); /* v3.01: a receiver running past a shallow zone defender no longer pulls him forward */
+ else if(tgt)steer(d,tgt.vx>3&&d.x>tgt.x+.5?Math.max(tgt.x+.5,d.x):tgt.x+.5,tgt.y,d.spd*clUnd(),24,dt); /* v3.01: a receiver running past a shallow zone defender no longer pulls him forward */
  else if(deep)steer(d,Math.min(l+z.dep,d.x0+p.t*8,108),z.y,d.spd*.9,22,dt); /* v2.99: a deep zone drops at 8 yd/s and .9 speed (was 6 and .7) */
  else{ /* v3.35: with nobody to cover, he sinks under the nearest receiver running past him in his lane (up to 6 yards deeper than his zone, 40% toward that receiver, .75 speed) instead of standing on his spot */
   let v=null;for(const r of G.recs)if(r.route!=='block'&&Math.abs(r.y-z.y)<z.w+3&&r.x>l+z.dep&&(!v||r.x<v.x))v=r;
@@ -462,7 +462,6 @@ function dfCard(){
    row('LEVEL',dName()+' ('+DIFF0()+')','5 is the normal game. It changes the defense and how much the other team scores.')+
    (devOn()?   /* v3.37: the detail rows are for the developer switch */
    row('DEFENDER SPEED',pc(dSpd()-1))+row('DEFENDER REACTION',dReact()===1?'NORMAL':pc(1/dReact()-1)+' QUICKER')+row('PASS RUSH',pc(1/dSack()-1)+' QUICKER')+row('CLOSING ON THE BALL',pc(dTrk()-1))+row('DISGUISED LOOKS',Math.round(dDisg()*100)+'% OF PLAYS')+
-   row('DEFENSE DIAL',(DD()>0?'+':'')+DD()+(DD()?'':' (NORMAL)'),'Set in SETTINGS. + makes the defenders better, - worse. It does not change how much the other team scores.')+
    row('OPPONENT SCORING',lv(k-EVEN),'Their drives score more as the level goes up.'):'')+
    (ex?row('UPGRADES','NOT USED','A scrimmage ignores upgrades.'):row('UPGRADES',lv(Math.max(0,sh)),'Upgrades make opponents play harder.'+(t>0?' Your upgrades count as '+Math.round(t)+' credits.':'')))+
    (!ex&&sh<0?row('HELP FOR A WEAK TEAM',lv(sh),'Your team is weaker than the league, so the opponent plays a little easier.'):'')+

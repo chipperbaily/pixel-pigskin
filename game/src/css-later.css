@@ -78,7 +78,6 @@ html:not(.kb) #app:not(.gm) :is(button,select,input,textarea,[tabindex]):focus-v
 .stk2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);width:min(100%,360px);margin-left:auto;margin-right:auto;box-sizing:border-box}
 .stk2>.btn,.stk2>button{width:100%;min-width:0;min-height:var(--tp);margin:0;text-align:center}
 .stk2>.btn:only-child{grid-column:1 / -1}
-.exl{width:100%;max-width:40em;text-align:left;align-self:center;box-sizing:border-box}
 /* A2 the league header is ONE row in a phone held upright: team and league line at the left, HOME at the top right, SWITCH beside it (under it, right-aligned, when there is no room). The CREDITS chip and the screen name leave the header there (CREDITS stay on UPGRADES and the TO DO row). */
 #top .hcb{min-height:var(--tp)}
 @media (orientation:portrait) and (max-width:799px){
@@ -385,9 +384,7 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 /* v3.73 privacy link */
 .pvl{color:var(--c-pvl);text-decoration:underline;font-family:'Atk',sans-serif;letter-spacing:0;font-size:max(13px,.9em);text-transform:none;min-height:24px;display:inline-flex;align-items:center;padding:0 .4em}
 /* v3.74 START FROM A SITUATION (developer) */
-.xsit{width:100%;max-width:40em;box-sizing:border-box;margin:.6em auto}
-.xsit>summary{list-style:none;cursor:pointer;min-height:44px}
-.xsit>summary::-webkit-details-marker{display:none}
+.xsit{width:100%;box-sizing:border-box}
 .xsit .xsr,.xsit .xsp{display:flex;flex-wrap:wrap;align-items:center;gap:.35em .5em;margin:.45em 0}
 .xsit .btn.xs{min-height:44px;min-width:44px}
 .xsit .xsv{min-width:3.2em;text-align:center;display:inline-block}
@@ -442,7 +439,6 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 
 
 
-body:not(.prsc) .stw[data-sk="pcam"],body:not(.prsc) .stw[data-sk="pv"],body:not(.prsc) .stw[data-sk="shw"],body:not(.prsc) .stw[data-sk="ngt"],body:not(.prsc) .stw[data-sk="fx"]{display:none}
 /* v4.35 the play window (pdw.js) and the one playbook card (bo.js) */
 
    /* v4.47 (#111): the regular font, bold */
@@ -516,8 +512,6 @@ body.rplon #bRpl{z-index:950!important;background:#ffd400!important;color:#111!i
 #app #mbody .tsrow .cc{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #app #mbody .nlg .btn:not(.abar .btn){font-family:'Atk',sans-serif!important;letter-spacing:0;font-size:15px;font-weight:600;text-shadow:none}
 /* v4.57 (#135): the play-style toast: regular font, bottom centre, over nothing important */
-#stytoast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,20px);max-width:min(92vw,520px);z-index:3000;background:var(--c-stt,#1b2a4f);color:var(--c-sttt,#fff);font:600 15px/1.35 'Atk',sans-serif;padding:10px 14px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
-#stytoast.on{opacity:1;transform:translate(-50%,0)}
 
 #coach .upauto .upac{font:15px/1.4 'Atk',sans-serif;margin:.3em 0}
 #coach .upauto .upml{background:none;border:0;padding:8px 0;min-height:44px;font:600 14px 'Atk',sans-serif;text-decoration:underline;color:inherit;cursor:pointer}
@@ -710,7 +704,7 @@ body.pzon #qpqz,body:has(:is(#xp,#hp).on) #qpqz{visibility:hidden}
 
 /* ---------- v5.93 (#592): SCRIMMAGE on one screen (qpt.js) ---------- */
 
-.qpeng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.qpeng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #app .qpe{display:flex;flex-direction:column;padding:0;margin:0;min-width:0;border:2px solid var(--c-line);background:var(--c-card,var(--c-tabs));color:var(--c-text);cursor:pointer;overflow:hidden}#app .qpe img{display:block;width:100%;height:auto;aspect-ratio:300/107;object-fit:cover}#app .qpe span{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:30px;font:800 14px/1.1 'Atk',sans-serif;padding:2px 4px}
 #app .qpe.on{border:3px solid var(--c-y)}#app .qpe.on span{background:var(--pkd,var(--sel));color:var(--pkdt,var(--selt))}#app .qpe.on span::before{content:'\2713';margin-right:6px}#app .qpe:disabled{opacity:.45}
 
@@ -721,3 +715,5 @@ body.pzon #qpqz,body:has(:is(#xp,#hp).on) #qpqz{visibility:hidden}
 /* v5.93 (#589): the quiz after a play: WATCH AGAIN, TRY IT MYSELF, NEXT */
 #qpqz.end .qpp{left:50%;right:auto;transform:translateX(-50%);width:min(580px,94vw);top:calc(var(--bh,42px) + 14px);bottom:auto;max-height:calc(100% - var(--bh,42px) - 20px);box-sizing:border-box;padding:12px 14px;gap:8px;background:var(--c-n3tipb);border:2px solid var(--c-line);font-size:16px}#qpqz.end .qpp>:is(b,p,.qpt){background:none;padding:0}#qpqz.end .qpp>b{font-size:20px}#qpqz .qpe3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}#qpqz.end .qpx{margin:0!important}#qpqz .qpe3 .btn{width:100%;margin:0}#qpqz .qpmy{color:var(--c-text);font-weight:700}body.rplon #qpqz{visibility:hidden}
 #qpqz.try .qpp{right:auto;left:max(6px,env(safe-area-inset-left));top:auto;width:120px}   /* v5.93 (#589): SNAP is off while it asks (ctl.js); in TRY IT MYSELF, DONE leaves SNAP's corner */
+/* v6.27 (#666): a small phone: PLAY CALL leaves the men of a BUNCH free */
+@media (orientation:landscape) and (max-width:700px){#bPlay.cp{width:calc(116px*var(--kb))}#app #bPlay[data-m=bullet]{width:calc(94px*var(--kb));font-size:calc(16px*var(--kb))}#bPlay.nm .bpt{font-size:calc(15.5px*var(--kb))}#bPlay.nm .bpb{font-size:10.5px}}

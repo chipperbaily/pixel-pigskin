@@ -47,10 +47,7 @@ function cards(L,cur,call){return L.map((x,k)=>{if(x.t)return KC.card({at:`data-
 const spot=()=>{const l=Math.round(G.los),d=G.me-G.op;return(l<=50?'Own '+l:'Their '+(100-l))+', '+(d>0?'up '+d:d<0?'down '+(-d):'tied')};
 const LV=()=>[['SIMPLE','A few good plays',starterIdx().length],['BASIC','One card for each kind of play',ofxCards(true).filter(c=>!c.sit).length],['ADVANCED','Every play, in groups',S.plays.length]];
 const levels=(foot)=>KC.panel('PLAYBOOK',LV().map(([k,w,n])=>[`data-plv="${k}"`,k,w,n,ofxLv()===k]),foot);
-/* THREE BIG PLAYS (n3f.js, a choice of GRIDIRON's ARCADE style): one of each kind on the sheet, ALL PLAYS opens the rest */
-function three(){const T=tricks(),k=G.sn+'|'+G.down+'|'+G.los;if(!PC.fn||PC.fnk!==k){PC.fnk=k;PC.fn=FN_KINDS.map(x=>fnPlay(x[2]))}return FN_KINDS.map((x,n)=>PC.fn[n]<0?null:{...one(PC.fn[n]),tag:x[0],w:x[1]}).concat(T.length?[{...T[0],tag:'TRICK'}]:[]).filter(Boolean)}
-function plPaint(){const e=$('pcs');if(!e||!G||!S)return;const cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1,big=fnSimple(),lv=ofxLv(),xb=`<button type="button" class="kx" data-a="close" aria-label="Close">${KC.X}</button>`,dn=`<div class="kdn">${G.pat?'2 POINTS':dcDn()}<small>${spot()}</small></div>`;
- if(big){e.innerHTML=KC.page(`${dn}<i class="ksp"></i>${KC.btn('data-fnall="1"','ALL PLAYS')}${xb}`,'',cards(three(),cur,1),'k3');done(e);return}
+function plPaint(){const e=$('pcs');if(!e||!G||!S)return;const cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1,lv=ofxLv(),xb=`<button type="button" class="kx" data-a="close" aria-label="Close">${KC.X}</button>`,dn=`<div class="kdn">${G.pat?'2 POINTS':dcDn()}<small>${spot()}</small></div>`;
  const TB=[['TOP','TOP PICKS'],['SHORT','SHORT'],['DEEP','DEEP'],['RUNS','RUNS']].concat(tricks().length?[['TRICK','TRICK']]:[],lv==='ADVANCED'?[['MORE','MORE']]:[]);if(!TB.some(t=>t[0]===D.tab)){D.tab='TOP';D.grp=[]}
  const L=items(D.tab,true,D.grp),n=Math.max(1,Math.ceil(L.length/KC.PER));D.pg=(D.pg%n+n)%n;const g=D.grp.length?grpOf(D.tab,true,D.grp):null,C=cards(L.slice(D.pg*KC.PER,(D.pg+1)*KC.PER),cur,1);
  const head=g?gHead(g,D.pg,n)+xb:`${dn}${KC.tabs(TB,D.tab,'data-pct','Kinds of plays')}${KC.pager(D.pg,n)}<i class="ksp"></i>${styShows('bookLevels')?KC.btn('data-pbk aria-haspopup="dialog"','PLAYBOOK',lv):''}${xb}`;
@@ -58,11 +55,11 @@ function plPaint(){const e=$('pcs');if(!e||!G||!S)return;const cp=callPlay(),cur
 const gHead=(g,pg,n)=>`<button type="button" class="kbk" data-kbk>${KC.L} BACK</button><div class="kdn kgt">${hmEsc(g.n)}<small>${hmEsc(g.w)}</small></div><i class="ksp"></i>${n>1?`<div class="kpp"><button type="button" data-kpg="-1" aria-label="Page before">${KC.L}</button><span>${pg+1} of ${n}</span><button type="button" data-kpg="1" aria-label="Next page">${KC.R}</button></div>`:''}`;
 function done(e){try{const T=tricks();e.querySelectorAll('canvas[data-fntc]').forEach(c=>{const t=T.find(x=>x.t.id===c.dataset.fntc);c._p=t&&t.t})}catch(x){quiet('plc:done',x)}KC.after(e)}
 function plFoc(q){const f=$('pcs').querySelector(q);if(f)f.focus({preventScroll:true})}
-function plEsc(){if(D.pan){D.pan=false;plPaint();plFoc('[data-pbk]');return true}if(D.grp.length&&!fnSimple()){D.grp.pop();D.pg=0;plPaint();plFoc('.kcb');return true}return false}
+function plEsc(){if(D.pan){D.pan=false;plPaint();plFoc('[data-pbk]');return true}if(D.grp.length){D.grp.pop();D.pg=0;plPaint();plFoc('.kcb');return true}return false}
 $('pcs').addEventListener('click',e=>{const b=e.target.closest('button');if(!PC.on)return;if(!b){if(e.target.classList.contains('kpn'))plEsc();return}const d=b.dataset;
  if(d.a==='close')closeCalls();else if(d.a==='rand')pcCall(-1);
  else if(d.p!=null)pcCall(+d.p);
- else if(d.kin!=null){const L=items(D.tab,true,D.grp).filter(x=>x.i>=0&&x.g==null);pdwOpen(+d.kin,d.k||'',b,{call:1,L:fnSimple()?[]:L})}
+ else if(d.kin!=null){const L=items(D.tab,true,D.grp).filter(x=>x.i>=0&&x.g==null);pdwOpen(+d.kin,d.k||'',b,{call:1,L})}
  else if(d.pct){D.tab=d.pct;D.grp=[];D.pg=0;plPaint();plFoc(`[data-pct="${D.tab}"]`)}
  else if(d.grp!=null){D.grp.push(d.grp);D.pg=0;plPaint();plFoc('.kcb')}
  else if(d.kbk!=null)plEsc();else if(d.kpg){D.pg+=+d.kpg;plPaint();plFoc(`[data-kpg="${d.kpg}"]`)}

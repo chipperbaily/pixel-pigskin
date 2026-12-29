@@ -272,7 +272,7 @@ export function makeSdk(store, opts = {}) {
   };
   const authCtx = () => { const u = authState.current; return u ? { uid: u.uid, provider: u.isAnonymous ? 'anonymous' : 'google.com', email: u.email, emailVerified: u.emailVerified !== false && !u.isAnonymous } : null; };
   const X = {
-    getFirestore(app) { return { app }; },
+    getFirestore(app) { return { app }; }, initializeFirestore(app, o) { store.fsOpts = o; return { app }; },
     setLogLevel() {}, connectFirestoreEmulator() {},
     doc(db, path) { return { path, id: path.split('/').pop() }; },
     collection(db, path) { return { path, collection: true }; },

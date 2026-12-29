@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin ADMIN v0.45</title>
+<title>Pixel Pigskin ADMIN v0.48</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -119,6 +119,10 @@ details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 
 /* HQ 0.9: uniforms */
 #lookCard canvas.uni{display:block;background:#2a7030;width:100%;max-width:340px;height:auto}
+#kitGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:8px 0}
+#kitGrid .kit{border:2px solid transparent;padding:8px;background:#2f6d3a33;text-align:center}#kitGrid .kit.on{border-color:#ffd400}
+#kitGrid .kitp{display:block;margin:0 auto 6px;width:100%;max-width:200px;height:auto}#kitGrid .unip{text-align:left}
+#lookCard .kdot{display:inline-block;width:14px;height:14px;border:1px solid #8fa0bb;margin-right:4px;vertical-align:-2px}
 #lookCard .pvrow{margin:8px 0}#lookCard .pvrow b{display:block;margin-bottom:4px}
 .btn.swb{display:inline-flex;align-items:center;gap:8px;min-height:48px;text-align:left}
 .btn.swb.on{outline:3px solid var(--yel)}
@@ -364,9 +368,10 @@ body.libonly .libscr{height:calc(100vh - 80px)}
    ===================================================================== */
 var CLOUD_CONFIG = {apiKey:"AIzaSyAp3vPyxdsRs7LRcc_iPQRQVNDXJ9W6GUI",authDomain:"pixel-pigskin.firebaseapp.com",projectId:"pixel-pigskin",storageBucket:"pixel-pigskin.firebasestorage.app",messagingSenderId:"1094292197633",appId:"1:1094292197633:web:bb836df9bd720f33140b00"};
 var SDK_BASE = 'https://www.gstatic.com/firebasejs/';
+function openDb(X, app){ var u = navigator.userAgent || ''; return /AppleWebKit/.test(u) && !/Chrome|Chromium|Edg\/|OPR|Android/.test(u) ? X.initializeFirestore(app, {experimentalForceLongPolling:true}) : X.getFirestore(app); }
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var APP_NAME = 'hq-admin';
-var ADMIN_VERSION = '0.45';
+var ADMIN_VERSION = '0.48';
 var FREE = {reads:50000, writes:20000, deletes:20000, gib:1};       /* the Spark (free) plan, as assumed: the Firebase console Usage page has the real numbers */
 var HV_DAYS = 7, REP_LIMIT = 50, BAL_CAP = 10000, PAGE = 500, QUIET_DAYS = 14, WEEK_BX_MAX = 39000, DOC_MAX = 1048576;
 var LINKS = {
@@ -686,7 +691,7 @@ function loadSdk(){
     var base = SDK_BASE + CLOUD_SDK_VERSION + '/';
     var mods = await Promise.all([sdkImport(base + 'firebase-app.js'), sdkImport(base + 'firebase-auth.js'), sdkImport(base + 'firebase-firestore.js')]);
     var A = mods[0], F = mods[1], X = mods[2];
-    var app = A.initializeApp(CLOUD_CONFIG, APP_NAME), auth = F.getAuth(app), db = X.getFirestore(app);
+    var app = A.initializeApp(CLOUD_CONFIG, APP_NAME), auth = F.getAuth(app), db = openDb(X, app);
     try { X.setLogLevel('silent'); } catch (e){}
     try {   /* local testing only: ?cloudemu=<firestore port>:<auth port>, honoured on localhost and nowhere else */
       var q = location.hostname === 'localhost' ? new URLSearchParams(location.search).get('cloudemu') : null;
@@ -1027,7 +1032,7 @@ function quietRows(rows){
 }
 function pct0(a, b){ return b > 0 ? Math.round(a * 100 / b) + '%' : '-'; }
 function speedTable(list, id){
-  return table([{h:'PHONE', v:function(r){ return r.ph; }}, {h:'SCREEN', hm:true, v:function(r){ return r.scr; }}, {h:'DRAWN BY', v:function(r){ return r.eng; }}, {h:'VERSION', v:function(r){ return r.v; }},
+  return table([{h:'PHONE', v:function(r){ return r.ph; }}, {h:'SCREEN', hm:true, v:function(r){ return r.scr; }}, {h:'DRAWN BY', v:function(r){ return r.eng.replace(/STADIUM/g, 'GRIDIRON'); }}, {h:'VERSION', v:function(r){ return r.v; }},
     {h:'FPS', n:true, v:function(r){ return el('span', null, [String(Math.round(r.fps)), r.few ? ' ' : null, r.few ? tag('LITTLE PLAY') : (r.fps < 40 ? ' ' : null), !r.few && r.fps < 40 ? tag('SLOW', 'rd') : null]); }},
     {h:'SLOW FRAMES', n:true, v:function(r){ return pct0(r.a[2], r.a[0]); }}, {h:'VERY SLOW', n:true, hm:true, v:function(r){ return pct0(r.a[3], r.a[0]); }},
     {h:'EASED', n:true, hm:true, v:function(r){ return String(r.a[4]); }}, {h:'TO SPRITES', n:true, hm:true, v:function(r){ return String(r.a[5]); }},

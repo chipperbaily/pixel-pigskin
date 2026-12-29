@@ -90,40 +90,4 @@ function glModel(tab){
    ru?['RUSHER '+glSlotName(ru[0]),ru[1].y+' RUSH YDS',ru[1].a+' CAR '+ru[1].td+' TD']:['RUSHER','-',''],
    rc?['RECEIVER '+glSlotName(rc[0])+' ('+GL_SLOT[rc[0]]+')',rc[1].y+' REC YDS',rc[1].c+' REC '+rc[1].td+' TD']:['RECEIVER','-','']]}];
  return{title:'SEASON '+GL.sea,sea:GL.sea,sec,note:'All numbers are from games you played.'}}
-function glHead(){const f=S.lg?lgCfg(S.lg).tag+' - '+S.lg.teams.length+' TEAMS':'CLASSIC FRANCHISE - 8 GAME SEASON';return'PIXEL PIGSKIN V'+APP_VERSION+' - '+f+' - STATS'}
-const glRow=a=>a.filter(x=>x!=='').join(' | ');
-function glText(tab){
- const m=glModel(tab),o=[glHead(),S.name+' - '+m.title];
- if(m.empty){o.push(GL_NOLOG);return o.join('\n')}
- if(m.table){o.push(glRow(m.table.head));m.table.rows.forEach(r=>o.push(glRow(r)))}
- if(m.sec)m.sec.forEach(s=>{o.push('');o.push(glRow([s.h,...s.head.slice(1)]));s.rows.forEach(r=>o.push(glRow(r)))});
- if(m.note){o.push('');o.push(m.note)}
- return o.join('\n')}
-function glLogText(){
- const all=glList(),o=[glHead(),S.name];
- if(!all.length){o.push(GL_NOLOG);return o.join('\n')}
- o.push('GAMES LOGGED '+all.length+' (LATEST '+GL_MAX+')');
- o.push('SEASONS');
- for(const s of glSeasons()){const t=glAgg(all.filter(r=>r[0]===s));
-  o.push('SEASON '+s+': '+glRec(t)+' PF '+t.pf+' PA '+t.pa+' PASS '+t.comp+'/'+t.att+' '+t.pyd+' YDS '+t.ptd+' TD '+t.ints+' INT RUSH '+t.ratt+' '+t.ryd+' YDS '+t.rtd+' TD TURNOVERS '+t.to+' SACKS '+t.sk)}
- o.push('GAMES (NEWEST FIRST)');
- for(const r of all.slice().reverse()){
-  o.push('S'+r[0]+' '+glWkName(r,true)+' | '+(r[3]===1?'VS ':r[3]===0?'AT ':'')+glOppName(r)+' | '+glRes(r)+' | LEVEL '+r[7]+' SPEED '+r[8]+' DEFENSE '+r[9]
-   +' | PASS YD '+r[15]+' RUSH YD '+r[19]+' TURNOVERS '+r[11]
-   +' | TOTAL YD '+(r[15]+r[19])+' FIRST DOWNS '+r[10]+' SACKS '+r[12]+' PLAYS '+(r[14]+r[12]+r[18])
-   +' | PASSING '+r[13]+'/'+r[14]+' '+r[15]+' YDS '+r[16]+' TD '+r[17]+' INT | RUSHING '+r[18]+' CAR '+r[19]+' YDS '+r[20]+' TD | FG '+r[21]+'/'+r[22]
-   +' | '+glSlotName(0)+' (QB) '+r[13]+'/'+r[14]+' '+r[15]+' YDS '+r[16]+' TD '+r[17]+' INT'
-   +' | '+(r[23]>=0?glSlotName(r[23])+' ('+GL_SLOT[r[23]]+') '+r[24]+' CAR '+r[25]+' YDS '+r[26]+' TD':'NO RUSHER')
-   +' | '+(r[27]>=0?glSlotName(r[27])+' ('+GL_SLOT[r[27]]+') '+r[28]+' REC '+r[29]+' YDS '+r[30]+' TD':'NO RECEIVER'))}
- return o.join('\n')}
-/* ---------- the pages: tms.js (v6.08). Copying (an owner tool) ---------- */
-function glSay(t){GL.msg=t;const m=$('glm');if(m)m.textContent=sc(t);clearTimeout(GL.mt);if(t)GL.mt=setTimeout(()=>{GL.msg='';const m=$('glm');if(m)m.textContent=''},2500)}
-async function glCopy(text,btn){
- try{
-  const label=btn?btn.textContent:'',ok=()=>{glSay('COPIED');if(btn){btn.textContent='COPIED';setTimeout(()=>{try{if(btn.textContent==='COPIED')btn.textContent=label}catch(x){quiet('gl:ok',x)}},2000)}};
-  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);ok();return}}catch(e){quiet('gl:glCopy',e)}
-  const o=$('glbox');if(!o)return;o.style.display='block';o.value=text;o.focus();o.select();try{o.setSelectionRange(0,text.length)}catch(e){quiet('gl:glCopy',e)}
-  let done=false;try{done=document.execCommand&&document.execCommand('copy')}catch(e){quiet('gl:glCopy',e)}
-  if(done){o.style.display='none';ok()}else glSay('Copy was blocked. The text is selected below: press and hold, then copy.')
- }catch(e){quiet('gl:glCopy',e)}}
 const glOpen=()=>TMS.stats();

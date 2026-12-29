@@ -121,7 +121,7 @@ function loadSdk(){
     var base = SDK_BASE + CLOUD_SDK_VERSION + '/';
     var mods = await Promise.all([sdkImport(base + 'firebase-app.js'), sdkImport(base + 'firebase-auth.js'), sdkImport(base + 'firebase-firestore.js')]);
     var A = mods[0], F = mods[1], X = mods[2];
-    var app = A.initializeApp(CLOUD_CONFIG, APP_NAME), auth = F.getAuth(app), db = X.getFirestore(app);
+    var app = A.initializeApp(CLOUD_CONFIG, APP_NAME), auth = F.getAuth(app), db = openDb(X, app);
     try { X.setLogLevel('silent'); } catch (e){}
     try {   /* local testing only: ?cloudemu=<firestore port>:<auth port>, honoured on localhost and nowhere else */
       var q = location.hostname === 'localhost' ? new URLSearchParams(location.search).get('cloudemu') : null;
@@ -462,7 +462,7 @@ function quietRows(rows){
 }
 function pct0(a, b){ return b > 0 ? Math.round(a * 100 / b) + '%' : '-'; }
 function speedTable(list, id){
-  return table([{h:'PHONE', v:function(r){ return r.ph; }}, {h:'SCREEN', hm:true, v:function(r){ return r.scr; }}, {h:'DRAWN BY', v:function(r){ return r.eng; }}, {h:'VERSION', v:function(r){ return r.v; }},
+  return table([{h:'PHONE', v:function(r){ return r.ph; }}, {h:'SCREEN', hm:true, v:function(r){ return r.scr; }}, {h:'DRAWN BY', v:function(r){ return r.eng.replace(/STADIUM/g, 'GRIDIRON'); }}, {h:'VERSION', v:function(r){ return r.v; }},
     {h:'FPS', n:true, v:function(r){ return el('span', null, [String(Math.round(r.fps)), r.few ? ' ' : null, r.few ? tag('LITTLE PLAY') : (r.fps < 40 ? ' ' : null), !r.few && r.fps < 40 ? tag('SLOW', 'rd') : null]); }},
     {h:'SLOW FRAMES', n:true, v:function(r){ return pct0(r.a[2], r.a[0]); }}, {h:'VERY SLOW', n:true, hm:true, v:function(r){ return pct0(r.a[3], r.a[0]); }},
     {h:'EASED', n:true, hm:true, v:function(r){ return String(r.a[4]); }}, {h:'TO SPRITES', n:true, hm:true, v:function(r){ return String(r.a[5]); }},

@@ -5,7 +5,7 @@
    IN A TEXT: {name} = a value the game puts in (a pack may use only the ones the game's own text has); {key:words} = shown only with a keyboard; **words** = bold. No HTML: a pack's text is always shown as plain text. ---------- */
 const TXB={
  /* HOW TO PLAY */
- "how.bullet":"; the BULLET button{key: (OR B)} throws harder.",
+ "how.bullet":". For a bullet, fast and flat: pull, tap BULLET or your other thumb{key:, OR PRESS B}, let go.",
  "how.pass":"Drag the QB back and let go. Pull away from where you want the ball to go. The ring shows where it lands: green = open, yellow = tight, red = covered. To cancel, let go near where you started. To scramble, hold another finger anywhere else: the QB runs toward it; flick it to juke{key: (OR ARROW KEYS TO MOVE, SPACE TO JUKE)}. The numbers are your receivers: tap one to throw to him{key: (OR PRESS 1-5 ON A KEYBOARD)}{bullet}",
  "how.run":"Tap the RB, then swipe up or down to steer and keep your finger down. Tap the JUKE button{key: (OR SPACE)} to dodge. Tap the corner button{key: (OR PRESS C)} for PLAY CALL; your call stays until you change it. Defenses can slant their line now: if they keep beating you to one side, run the other way. Two new RUN PLAYS: power (a guard pulls and leads through the hole) and QB sneak (the surest yard in football, but a stacked line can stop it). New players get a box count before RUN PLAYS and a heads-up when the defense might slant; after every run you see if their line slanted into it or away. In all plays: single wing, a direct snap to a deep tailback who follows two lead backs and a pulling guard off tackle.",
  "how.kick":"Pull down from anywhere: pull farther for more power. Straight down aims straight; pull sideways to aim (pulling left aims right). The wind arrow shows how the wind pushes the ball. After a touchdown: kick for 1 point or go for 2.",
@@ -63,7 +63,7 @@ const TXB={
  "st.k3":"**Run:** arrows steer, Space jukes.",
  "st.snap":"Tap SNAP, or touch the QB: the same finger then aims the throw. SNAP works while the men are still walking up.",
  "st.snappull":"Touch the circled player: the QB on a pass, the runner on a run. On a pass the same finger then aims the throw. It works while the men are still walking up. A tap on a receiver snaps and throws to him.",
- "st.pull":"**PULL:** press on the QB or the right side and drag away from where the ball should go; let go to throw (short is a bullet, far is a lob).",
+ "st.pull":"**PULL:** press on the QB or the right side and drag away from where the ball should go; let go to throw. Tap with your other thumb for a bullet.",
  "st.buttons":"**BUTTONS:** tap {buttons} for a bullet, hold it for a lob; the tags show the same letters.",
  "st.btnpick":"**BUTTONS:** tap {buttons}: a short throw is a bullet, a deep one a lob; the tags show the same letters.",
  "st.btnslide":"**BUTTONS:** tap {buttons} for a bullet, slide up off the button for a lob; the tags show the same letters.",
@@ -82,7 +82,7 @@ const TXB={
  "rank.up":"Win and go up|A big win gives more points.",
  "rank.down":"Lose and go down|The first loss after a rank up can't drop you a rank.",
  "rank.rivals":"The rivals get better as you climb|Both teams are even. Only the rival's skill changes.",
- "rank.leave":"Leaving counts as a loss|By 20 points, after the first minute or once somebody scores. A tie goes to overtime.",
+ "rank.leave":"Leaving counts as a loss|By 20 points. It doesn't count before your first snap, or in the first minute at 0-0. A tie goes to overtime.",
  "rank.end":"Then ratings above 500 move halfway back to 500. You keep all you opened.",
  /* THE GUIDED FIRST DRIVE */
  "first.pass":"Drag the QB back and let go.",

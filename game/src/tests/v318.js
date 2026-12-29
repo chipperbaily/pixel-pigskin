@@ -63,7 +63,7 @@ const nm=(pp)=>{const p=pp.callPlay();return p?p.name:null};
  /* 4: the setting: RANDOM, KEEP LAST, a small book, the default */
  {const E=boot(IDX),{pp,w,errs}=E,doc=w.document,S=pp.S();presnap(pp);
   ok(pp.cdMode()==='SUGGESTED','4: a save with no S.dcall is SUGGESTED');
-  S.dcall='RANDOM';snapPass(E);presnap(pp);let G=pp.G();
+  S.dcall='KEEP';S.call=-1;snapPass(E);presnap(pp);let G=pp.G();
   ok(G.cs==='RND'&&S.call===-1&&!!G.cpt,'4: DEFAULT CALL RANDOM: the snap starts random ('+(G.cpt&&G.cpt.name)+')');
   pp.ccUpdate();ok(/RANDOM$/.test(doc.querySelector('#cc .ccl').textContent),'4: the card says RANDOM');
   pp.openCalls();const k=S.plays.findIndex(p=>p.name==='MESH');clickSheet(E,k);ok(G.cs==='PICK'&&nm(pp)==='MESH','4: with RANDOM a pick still works for this snap');snapPass(E);presnap(pp);G=pp.G();ok(G.cs==='RND','4: and the next snap is random again');
@@ -138,7 +138,7 @@ const nm=(pp)=>{const p=pp.callPlay();return p?p.name:null};
   errs.length&&console.log(errs.slice(0,3));ok(errs.length===0,'7: no errors');E.w.close()}
  /* 8: seeded proof: DEFAULT CALL RANDOM, FLIP off: a seeded game ends exactly as v3.17 did */
  if(fs.existsSync(PREV)){
-  const run=idx=>{const E=boot(idx),{pp,w}=E,S=pp.S();seedRand(w);if(idx!==PREV)S.dcall='RANDOM';pp.startGame();let g=0;const out=[];
+  const run=idx=>{const E=boot(idx),{pp,w}=E,S=pp.S();seedRand(w);if(idx!==PREV){S.dcall='KEEP';S.call=-1}pp.startGame();let g=0;const out=[];
    while(pp.G().mode!=='over'&&g++<200000){const G=pp.G();
     if(G.mode==='half'){w.document.getElementById('bHalf').click();continue}
     if(G.mode==='kickoff'){pp.kickDeep()}else if(G.mode==='patchoice'){(w.Math.random()<.5?pp.goForTwo():pp.startKickAim('xp'))}

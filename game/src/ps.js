@@ -174,9 +174,6 @@ function uniFix(me,op,alt,on){
  const m1=jClose(me.jersey.main,alt.jersey.main);
  return m1>=25||m1>m0?{u:alt,sw:true,dE:m1}:{u:op,sw:false,dE:m0}}
 /* TEAM COLOR AUTO-FIX, a per-device preference: localStorage 'pixelPigskin.autofix' = {v:1,on:0|1}; default ON; missing or unreadable = ON; blocked storage keeps it in memory; never saved anywhere else */
-const AF_KEY='pixelPigskin.autofix';let afCur=1,afLoaded=false;
-function afLoad(){afLoaded=true;afCur=sgv('autofix',afCur)}   /* v4.46: set.js */
-function afIsOn(){if(!afLoaded)afLoad();return afCur===1}
 let RUNU=null;
 /* v2.46: when the pair is STILL under delta E 25 after the second uniform, the opponent wears its WHITE look if that is further from your jersey (yours never changes). A style named WHITE in its wardrobe is used as it is; otherwise white with its color as the trim, made in memory like the second uniform. */
 function whiteLook(o,u,col){try{const t=S.lg&&o&&o.id!=null?S.lg.teams[o.id]:null,w=t&&t.wd;
@@ -191,10 +188,12 @@ function uniBody(me,u){const j=u.jersey.main;if(pale(j))return u;const o=Object.
  if(pale(me.pants.main)&&pale(u.pants.main))o.pants=Object.assign({},u.pants,{main:j,stripe:u.pants.main});
  if(pale(me.helmet.shell)&&pale(u.helmet.shell))o.helmet=Object.assign({},u.helmet,{shell:j,stripe:u.helmet.shell,logo:u.helmet.shell});
  return o}
+/* what the opponent wears against me: his own look, or the second or WHITE one when the two are too close. v6.26 (#656): the pages before a game ask too, so they show what he wears; a uniform the player picked for him (pk) is worn as it is */
+function uniOpp(me,o0,opp,oc,on){const alt=oppAlt(opp,o0,oc,me);let fx=uniFix(me,o0,alt,on);   /* v3.58: online the room decides (olGuestAlt) */
+ if(!on)return fx;const w=whiteLook(opp,o0,oc);if(fx.dE<25&&w){const d=jClose(me.jersey.main,w.jersey.main);if(d>fx.dE+1e-9)fx={u:w,sw:true,dE:d}}
+ fx=uniFar(me,fx,[o0,alt,w]);fx.u=uniBody(me,fx.u);return fx}
 function unisSet(){
- try{const me=S.uni,o0=G.opp.uni||defaultUni(G.oc,true),af=afIsOn()&&!G.online;const alt=oppAlt(G.opp,o0,G.oc,me);let fx=uniFix(me,o0,alt,af);   /* v3.58: online the room decides (olGuestAlt), never this phone's setting */
-  if(af&&fx.dE<25){const wl=whiteLook(G.opp,o0,G.oc);if(wl){const d=jClose(me.jersey.main,wl.jersey.main);if(d>fx.dE+1e-9)fx={u:wl,sw:true,dE:d}}}
-  if(af){fx=uniFar(me,fx,[o0,alt,whiteLook(G.opp,o0,G.oc)]);fx.u=uniBody(me,fx.u)}
+ try{const me=S.uni,o0=G.opp.uni||defaultUni(G.oc,true),fx=uniOpp(me,o0,G.opp,G.oc,!G.online&&!G.opp.pk);
   const ol=outlineRule(me,fx.u,true);
   RUNU={g:G,me:Object.assign({},me,{outline:ol.a}),opp:Object.assign({},fx.u,{outline:ol.b}),sw:fx.sw,dE:fx.dE}}catch(e){RUNU=null}
  resetSprites()}

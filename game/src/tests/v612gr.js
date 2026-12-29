@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),fs=require('fs');const X='/home/claude/pp
   ok(await p.evaluate(()=>__pp.n3Pick()==='new'&&__pp.N3.label==='GRIDIRON'),T+'an old phone that picked STADIUM is on GRIDIRON');
   for(const t of['play','ctl','gfx','cam','disp','snd','acct']){await p.evaluate(t=>{__pp.openSet();__pp.hsSetTab(t)},t);await sleep(180);const x=await see('SETTINGS '+t);if(t==='gfx')ok(/GRIDIRON/i.test(x),T+'SETTINGS says GRIDIRON')}
   await p.evaluate(()=>{__pp.setSet('style','standard');__pp.openHome&&__pp.openHome()});
-  for(const t of['help','ex','new']){await p.evaluate(t=>__pp.hmOpen(t),t);await sleep(300);const x=await see('HOME '+t);if(t==='ex')ok(/GRIDIRON 3D/i.test(x),T+'QUICK PLAY has GRIDIRON 3D')}
+  for(const t of['help','ex','new']){await p.evaluate(t=>__pp.hmOpen(t),t);await sleep(300);const x=await see('HOME '+t);if(t==='ex')ok(/GRIDIRON/i.test(x)&&!/3D/.test(x),T+'SCRIMMAGE has PIXEL and GRIDIRON')}
   ok(await p.evaluate(()=>localStorage.getItem('pixelPigskin.engine'))==='new',T+'the saved value stays "new"');
   await c.close()}
  ok(!errs.length,'no page errors '+errs.slice(0,2).join(' | '));await b.close();console.log(bad?'FAILURES '+bad:'ALL OK');process.exit(bad?1:0)})();

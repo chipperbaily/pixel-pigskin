@@ -27,9 +27,9 @@ function knob(x,y){const v=x+','+y;if(S.kn===v)return;S.kn=v;const e=$('n3stk');
 /* before the snap: a tap does what the controller's button does */
 function oscTap(i){const ph=phase();if(ph==='rt'){S.rt=false;if(i!==4)n3Hot(i);return}if(ph!=='pre')return;const w=words(ph)[i];if(!w)return;
  if(i===3){S.t=performance.now();n3TouchSnap()}else if(i===0){if(ckCan())ckDo('run');else INP.snap('run')}   /* 4th down has no change of play at the line: RUN goes for it at once, as the kick sheet's GO FOR IT: RUN */
- else if(i===2){G.ckOpen=false;openCalls()}else if(i===1)check();else S.rt=true}
+ else if(i===2){G.ckOpen=false;openCalls()}else if(i===1)check();else{S.rt=true;if(G.ckOpen){G.ckOpen=false;ckDraw()}}}   /* v6.27 (#668): CHECK's sheet and CHANGE A ROUTE close each other */
 /* Y: the kicks on 4th down (and late in a half), CHECK on the others; the real controller's Y too (n3.js n3PadPre) */
-function check(){if(gpKick())gpTap();else if(styShows('check')&&ckCan()){G.ckOpen=!G.ckOpen;ckDraw()}}
+function check(){if(gpKick())gpTap();else if(styShows('check')&&ckCan()){S.rt=false;G.ckOpen=!G.ckOpen;ckDraw()}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-n3b]');if(!b)return;e.preventDefault();e.stopPropagation();try{const l=S.live;S.live=false;if(!l)oscTap(+b.dataset.n3b)}catch(x){quiet('osc:click',x)}},true);
 /* in the play: a press throws (tap or hold is the pack's), jukes or grabs. The press that snapped never throws: a throw starts with a new press, and A waits out the second tap of a double tap */
 addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-n3b]');if(!b){oscField(e);return}e.preventDefault();e.stopPropagation();const i=+b.dataset.n3b,ph=phase();S.live=!!ph&&ph!=='pre'&&ph!=='rt';if(!S.live||!n3Live())return;

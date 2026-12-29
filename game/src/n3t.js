@@ -1,7 +1,7 @@
 /* ---------- v5.81 (#497, owner: "Continue all 3") TRY CAMERAS ----------
-   A switch the pack lists (cam_tryout, SETTINGS > CAMERA). While it is on, each drive of mine uses the next camera style the pack offers for the camera in use
+   A switch the pack lists (cam_tryout, SETTINGS > DEVELOPER, v6.26). While it is on, each drive of mine uses the next camera style the pack offers for the camera in use
    (v.cameraTryList, today's first), its name stands in the corner for a few seconds, and when the drive ends a small strip asks: thumbs up, thumbs down or SKIP. It never holds up play
-   and goes by itself after 6 s. The votes stay on this phone (pixelPigskin.camVotes) and are listed under SETTINGS > CAMERA: best first, USE THIS sets CAMERA STYLE.
+   and goes by itself after 6 s. The votes stay on this phone (pixelPigskin.camVotes) and are listed under SETTINGS > DEVELOPER: best first, USE THIS sets CAMERA STYLE.
    Off, or a RANKED / online game (they send no pack options): the saved CAMERA STYLE. The styles themselves are the pack's. */
 const TCK='pixelPigskin.camVotes',TC={g:null,v:null,id:null,cam:null,on:false,ask:null,at:0,lab:0,nx:{}};
 const tcOn=()=>{try{const o=n3Game()&&!HL.rp&&N3.cam!=='classic'&&pkoOpts();return!!(o&&o.cam_tryout===true&&N3.v&&N3.ready&&typeof N3.v.cameraTryList==='function'&&typeof N3.v.camTune==='function')}catch(e){return false}};
@@ -32,9 +32,9 @@ addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-tcv],[data-tcu],[data-tcx]');if(!b)return;
  if(b.dataset.tcv){if(b.dataset.tcv!=='s'&&TC.ask)tcAdd(TC.ask,b.dataset.tcv);TC.ask=null;ctlWant('n3tv',false);return}
  if(b.dataset.tcx){try{localStorage.removeItem(TCK)}catch(x){/*fine: storage*/}}
- else{const id=b.dataset.tcu,r=tcRead()[id];pkoSet('cam_tryout',false);pkoSet('cam_preset',id);if(r&&N3_CAMS.includes(r.c)&&r.c!==n3SetCam()){if(N3.v)n3Cam(r.c);else setSet('n3cam',r.c)}}
+ else{const id=b.dataset.tcu,r=tcRead()[id];pkoSet('cam_tryout',false);setSet('camx',id==='broadcast'?'TV':id==='custom'?'OWN':'OFF');if(PK_CAMN[id])pkoSet('cam_preset',id);else pkoTell();if(r&&N3_CAMS.includes(r.c)&&r.c!==n3SetCam()){if(N3.v)n3Cam(r.c);else setSet('n3cam',r.c)}}
  pkoRedraw()}catch(x){quiet('n3t:on click',x)}});
-/* SETTINGS > CAMERA > CAMERAS YOU TRIED: best first */
+/* SETTINGS > DEVELOPER > CAMERAS YOU TRIED: best first */
 function tcRows(){const o=tcRead(),L=Object.keys(o).filter(k=>o[k]&&typeof o[k]==='object').map(k=>Object.assign({k},o[k])).sort((a,b)=>((b.u|0)-(b.d|0))-((a.u|0)-(a.d|0))||(b.u|0)-(a.u|0)||(a.n|0)-(b.n|0));if(!L.length||pkoFair())return'';
  const cur=(()=>{try{return pkoOpts().cam_preset}catch(e){return''}})();
  return`<div class="camr">${L.map(r=>`<div class="caml"><span><b>${hmEsc(String(r.t||r.k))}</b> <small>👍 ${r.u|0} · 👎 ${r.d|0} · ${r.n|0} drive${(r.n|0)===1?'':'s'}</small></span>${r.k===cur?'<small class="camn">In use</small>':`<button type="button" class="btn xs alt" data-tcu="${hmEsc(r.k)}">USE THIS</button>`}</div>`).join('')}<div class="row"><button type="button" class="btn xs alt" data-tcx="1">CLEAR RESULTS</button></div></div>`}

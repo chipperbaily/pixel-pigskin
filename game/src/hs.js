@@ -1,5 +1,5 @@
 /* own names hidden (#556): 35 names stay in this file, 31 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let HS,devOn,hsInk,tmIsOn,tmTeam,tmSync,TM,hsVars,HS_C,hsInfo,hsMore,hsKind,lvLab,hsLastIdx,ttlShow,openHome,hmOpen,ttlGo,xexOpen,hsHasLg,AIT,aiLevel,aiRow,lgNameOf,stgKey,stgLabel,STG_SHORT,hsLgBody,svuCard,openSetIf,openSet,hsSetTab,hsEnsureS;
+let HS,devOn,hsInk,tmIsOn,tmTeam,tmSync,TM,hsVars,HS_C,hsInfo,hsMore,hsKind,lvLab,hsLastIdx,ttlShow,openHome,hmOpen,ttlGo,xexOpen,hsHasLg,AIT,aiLevel,aiRow,lgNameOf,stgKey,stgLabel,STG_SHORT,hsLgBody,svuNow,openSetIf,openSet,hsSetTab,hsEnsureS;
 {devOn=devOn$;tmTeam=tmTeam$;tmSync=tmSync$;hsInfo=hsInfo$;hsMore=hsMore$;hsKind=hsKind$;ttlShow=ttlShow$;openHome=openHome$;hmOpen=hmOpen$;ttlGo=ttlGo$;xexOpen=xexOpen$;openSetIf=openSetIf$;openSet=openSet$;hsSetTab=hsSetTab$;hsEnsureS=hsEnsureS$;
 /* ---------- v2.53 THE MENUS. HOME is the old title screen (#ttl) made permanent; what is on it is hom.js. A tap closes it (show() hides it) and opens the screen; every home screen has a HOME button in its header (sh.js, data-shh). UI.hm = "the screen was opened from HOME" (no league menu, a plain header); inside a league the header is the team-color card and the league menu has seven items.
    This file holds: the team-color helpers, the league cards (MY LEAGUES and CONTINUE), SETTINGS with its four tabs (GAME, DISPLAY, DEVICE, LEAGUE), the openers for HOME and the home destinations. Nothing here writes a save except the LEAGUE tab (rename / delete) which uses the old calls. ---------- */
@@ -86,7 +86,7 @@ function ttlShow$(force){try{if(OL.pre)return;try{tmSync()}catch(e){quiet('hs:tt
   const b=e.querySelector('.homr button');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('hs:ttlShow$',x)}}catch(x){quiet('hs:ttlShow$',x)}}
 function openHome$(){try{if(S&&!S.sbx)save()}catch(e){quiet('hs:openHome$',e)}UI.hm=true;HOME.tab=rdVis().length?'lg':'new';HOME.del=null;HOME.join=null;HOME.ret=null;renderHome();show('menu');ttlShow(true)}
 /* the home destinations: each one hides HOME (show() does), marks the screen as a home screen (UI.hm) and opens the same screen the league menu uses */
-function hmOpen$(k){ttlHide();UI.hm=true;HOME.del=null;HOME.join=null;HOME.ret=null;
+function hmOpen$(k){if(k==='ex'||k==='lg')styFresh();ttlHide();UI.hm=true;HOME.del=null;HOME.join=null;HOME.ret=null;
  if(k==='lg'||k==='new'){HOME.tab=k;renderHome();show('menu')}
  else if(k==='ex')xexOpen();
  else if(k==='pb'){hsEnsureS();BOK.sub='bo';openBook()}
@@ -110,7 +110,6 @@ function xexOpen$(){
 /* ----- SETTINGS: GAME, DISPLAY, DEVICE and (inside a league) LEAGUE ----- */
 hsHasLg=()=>!HS.home&&!!(S&&!S.sbx);
 /* v5.99 (#608): the pages, the tiles and the words are stp.js (STP) */
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hsmore]');if(!b)return;HS.more=b.dataset.hsmore==='1';HS.set='play';if(GPZ.on)GPZ.st='play';STP.pg();STP.sync()}catch(x){quiet('hs:on click',x)}});
 /* v2.94 AI TRAINING: how fast the other teams improve = rules.up.aiPct (LOW 0.5, NORMAL 0.8, HIGH 1.0). A local league can change it; a linked or account league shows it (its rules live in the cloud copy). */
 AIT=[['LOW',0.5],['NORMAL',0.8],['HIGH',1]];
 aiLevel=s=>{const u=s&&s.std&&s.std.rules&&s.std.rules.up;if(!u)return null;return(AIT.reduce((b,x)=>Math.abs(x[1]-u.aiPct)<Math.abs(b[1]-u.aiPct)?x:b,AIT[1]))[0]};
@@ -121,16 +120,11 @@ const ageRow=s=>{if(!s||!s.std||!s.std.rules)return'';const on=s.std.rules.age!=
  return`<div class="stw agw"><div class="row"><span class="sm">${sc(`AGING`)}</span>${can?[[1,'ON'],[0,'OFF']].map(([v,t])=>`<button class="btn xs ${on===!!v?'sel':'alt'}" data-ag="${v}" aria-pressed="${on===!!v}">${t}</button>`).join(''):`<span class="sm">${on?'ON':'OFF'}</span>`}</div><div class="sm spdn">${on?'Players grow, peak, decline and retire.':'Players keep their age and ratings every season and nobody retires.'}${can?'':s.lnk?' Set when the league was made.':' You can change it between seasons.'}</div></div>`};
 hsLgBody=()=>{
  const s=S;let h=`<div>
- <div class="stw"><div class="row"><span class="sm">${sc(`DRIVE`)}</span><button class="btn xs ${s.flip!==false?'alt':'sel'}" data-dir="0">RIGHT &gt;</button><button class="btn xs ${s.flip!==false?'sel':'alt'}" data-dir="1">&lt; LEFT</button></div><div class="sm spdn">${sc(`WHICH WAY YOUR OFFENSE DRIVES ON SCREEN.`)}</div></div>
- <div class="stw"><div class="row"><span class="sm">${sc(`LEVEL`)}</span><button class="btn xs alt" data-dl="-1">-</button><span class="sm lvnm">${lvTxt(s.diff)}</span><button class="btn xs alt" data-dl="1">+</button></div><div class="sm spdn lvwhat">${hmEsc(LV_WHAT+' '+lvLab(dName())+': '+(LV_LINE[dName()]||''))}</div></div>
- ${devOn()?`<div class="stw"><div class="row"><span class="sm">${sc(`DEFENSE`)}</span><button class="btn xs alt" data-dd="-1">-</button><span class="sm">${sc(DD()>0?'+'+DD():DD()===0?'0 NORMAL':String(DD()))}</span><button class="btn xs alt" data-dd="1">+</button></div><div class="sm spdn">${sc(`HOW GOOD YOUR DEFENDERS ARE, -5 TO +5. + MAKES THEM FASTER, QUICKER TO REACT AND BETTER AT THE PASS RUSH. - MAKES THEM WORSE. 0 IS THE NORMAL GAME. IT DOES NOT CHANGE HOW MUCH THE OTHER TEAM SCORES.`)}</div></div>`:''}   ${''/* v3.55: DEFENSE and OPPONENT DRIVES are tuning rows: developer switch only */}
  ${s.std?`<div class="stw"><div class="row"><span class="sm">${sc(`HELP FOR A WEAK TEAM`)}</span><button class="btn xs ${stdRelief()?'sel':'alt'}" data-rl="1">ON</button><button class="btn xs ${stdRelief()?'alt':'sel'}" data-rl="0">OFF</button></div><div class="sm spdn">${sc(`IF YOUR TEAM IS WEAKER THAN THE LEAGUE AVERAGE, OPPONENTS PLAY A LITTLE SOFTER. TAKES EFFECT NEXT DRIVE.`)}</div></div>`:''}
  ${aiRow(s)}
  ${ageRow(s)}
- ${lgEngRow(s)}
  ${kpRow(s)}
- ${devOn()?`<div class="stw"><div class="row"><span class="sm">${sc(`OPPONENT DRIVES`)}</span><button class="btn xs ${drvPref()?'sel':'alt'}" data-dv="1" aria-pressed="${drvPref()}">NEW</button><button class="btn xs ${drvPref()?'alt':'sel'}" data-dv="0" aria-pressed="${!drvPref()}">CLASSIC</button></div><div class="sm spdn">${sc(`NEW PLAYS THE OPPONENT LIKE A REAL TEAM: A PASSING TEAM THROWS, A RUNNING TEAM RUNS. CLASSIC IS THE OLD WAY. STARTS WITH YOUR NEXT GAME.`)}</div></div>`:''}
- <div class="stw"><div class="row"><span class="sm">${sc(`QUARTER`)}</span>${[60,90,150].map(q=>`<button class="btn xs ${s.qLen===q?'sel':'alt'}" data-q="${q}">${q} s</button>`).join('')}</div><div class="sm spdn">${sc(`HOW LONG EACH QUARTER RUNS.`)}</div></div></div>`;
+ </div>`;
  return h}
 lgNameOf=s=>{try{const L=s.lg||(s.std?stdView(s):null);return L?L.name:s.name}catch(e){return s.name}};
 /* v3.57 SETTINGS MADE FRIENDLY: presentation only. The rows are built as before (every key, value and handler unchanged); stgPretty then groups them into cards,
@@ -138,36 +132,31 @@ lgNameOf=s=>{try{const L=s.lg||(s.std?stdView(s):null);return L?L.name:s.name}ca
    puts labels in sentence case, drops "Takes effect at once." and the per-tab "saved on this phone" note (one "Saved on this device." line at the bottom). */
 lvLab=t=>String(t||'').toLowerCase().replace(/(^|[\s-])[a-z]/g,c=>c.toUpperCase());   /* v4.54: ALL-PRO -> All-Pro */
 STG_SHORT={n3e:'PIXEL: the game as you know it. GRIDIRON: true field size and real timing.',lvs:'1 is the easiest, 10 the hardest.',n3bw:'QUICK: straight to the next play. WATCH: it waits for a tap.',n3kk:v=>v==='AUTO'?'Kicks and returns play by themselves.':'You kick, and run the returns.',
- n3cs:'Also in the game\'s MENU.',n3fs:'Watch from the other sideline.',n3p:'How you throw on a touch screen.',n3pk:'How long your line holds. NORMAL follows the level.',n3lk:'3D players, or SPRITES as in PIXEL.',n3ql:'LOW is smoother. HIGH adds shadows.',pres:v=>v==='quick'?'Skips the shows.':v==='custom'?'You pick each show below.':'Every show and replay moment.',
+ n3cs:'Also in the game\'s MENU.',n3p:'How you throw on a touch screen.',n3pk:'How long your line holds. NORMAL follows the level.',n3lk:'3D players, or SPRITES as in PIXEL.',n3ql:'LOW is smoother. HIGH adds shadows.',pres:'The shows before a game, at halftime and after a touchdown.',
  sty:v=>({casual:'Just play: kicks and upgrades are automatic.',standard:'Adds your own plays, timeouts, CHECK and scouting.',coach:'Everything: every playbook, MOTION and the numbers.'})[v],
  spd:'Slower also makes quarters take longer.',kk:v=>v==='AUTO'?'Extra points and field goals kick themselves.':'You aim every kick.',ua:v=>v==='AUTO'?'The coach spends your credits after each game.':'You spend your credits on upgrades.',
- ct:'Starter is a short list. All plays is the whole book.',dcs:'You pick a defense when they get the ball.',dfx:'Advanced: more choices, not stronger.',ofx:'Simple: starter plays. Advanced: every play.'   /* v4.53 (#127 17): the offense playbook row gets its (i) like every other row */,dcall:'Suggested = the top play for the down.',
+ ct:'Starter is a short list. All plays is the whole book.',dcs:'You pick a defense when they get the ball.',dfx:'Advanced: more choices, not stronger.',ofx:'Simple: starter plays. Advanced: every play.'   /* v4.53 (#127 17): the offense playbook row gets its (i) like every other row */,
  to:'3 timeouts a half, called from the MENU.',dt:'The banner names the play and the tackler.',rec:'Records one game of play data, then turns off.',rta:'After each game: too easy, right or too hard?',
- sn:'A line on how the opponent likes to play.',hlo:'Keeps your 3 best plays to watch after the game.',sq:"Sends game stats to the game's maker. No saves.",
- fl:'Clean turf, or worn grass down the middle.',fm:'What is painted faintly at midfield.',fe:'The pattern in the end zones.',fx:'Rain only changes the look.',pv:'A short zoomed-out look at the park.',
- hx:'A tackled player flashes and the field shakes.',af:'Fixes a jersey clash, from the next kickoff.',cb:'Red-green help: a white ring on your helmets.',th:'Menus only. Phone follows your phone.',snd:'Off mutes every sound in the game.',bz:'A little buzz on big plays.',fbk:'A button that marks a play while play data is collected.',rdp:'Library plays back as shipped. Yours stay.',bq:'Scrimmage: your snaps seen from behind the QB.',rkq:'Ranked games: side or behind the QB.',
- up:'Plays sideways while the phone is upright.',zl:'Stops pinch zoom on the game.',dir:'Which way you drive on screen.',dd:'Your defenders, -5 to +5. 0 is normal.',
- rl:'Weaker than average? Opponents go softer.',ai:'How fast the other teams improve.',ar:'A short write-up after each game. Needs the internet.',cn:'After each game: what beat you and what to try.',ro:'1, 2, 3, HOT and CK on the play cards.',ag:v=>v==='0'?'Ages and ratings stay. Nobody retires.':'Players grow, peak, decline and retire.',
- kp:v=>v==='all'?'You manage the whole roster.':'You manage 10; the game does the rest.',dv:'New: opponents play to their style. Next game on.',q:'Length of each quarter.',dl:v=>'How hard the games are. '+lvLab(typeof dName==='function'?dName():'')+(typeof LV_LINE!=='undefined'&&LV_LINE[dName()]?': '+LV_LINE[dName()]:'')};   /* v4.54 (#127 15): LEVEL, QUARTER and DRIVE get the (i) like the other categories */
+  hlo:'Keeps your 3 best plays to watch after the game.',imp:'Sends scores and stats, and some plays when you are signed in. No audio or video.',
+ fl:'Clean turf, or worn grass down the middle.',fx:'Rain only changes the look.',pv:'A short zoomed-out look at the park.',
+ hx:'A tackled player flashes and the field shakes.',cb:'Red-green help: a white ring on your helmets.',th:'Menus only. Phone follows your phone.',snd:'Off mutes every sound in the game.',bz:'A little buzz on big plays.',fbk:'A button that marks a play while play data is collected.',bq:'Your snaps from the side, or from behind the QB.',drv:'Which way your offense goes on the screen.',
+ up:'Plays sideways while the phone is upright.',
+ rl:'Weaker than average? Opponents go softer.',ai:'How fast the other teams improve.',cn:'What beat you and what to try. Online, AI also writes a story of the game.',ro:'1, 2, 3, HOT and CK on the play cards.',ag:v=>v==='0'?'Ages and ratings stay. Nobody retires.':'Players grow, peak, decline and retire.',
+ kp:v=>v==='all'?'You manage the whole roster.':'You manage 10; the game does the rest.',q:'Length of each quarter.',dl:v=>'How hard the games are. '+lvLab(typeof dName==='function'?dName():'')+(typeof LV_LINE!=='undefined'&&LV_LINE[dName()]?': '+LV_LINE[dName()]:'')};   /* v4.54 (#127 15): LEVEL, QUARTER and DRIVE get the (i) like the other categories */
 stgKey=w=>{if(w.classList.contains('acw'))return'ac';if(w.classList.contains('lgew'))return'lgs';for(const c of w.querySelectorAll('button,input,select'))for(const a of c.attributes)if(a.name.startsWith('data-')){const k=a.name.slice(5);return k==='v24'?String(a.value).replace(/\d$/,''):k}return''};
 stgLabel=t=>{t=String(t||'').trim();const w=t.split(' ').map(x=>/^(AI|QB|RB|WR|TE|MENU|DL|LB|DB|XP|PIXEL:?|GRIDIRON:?)$/.test(x)?x:x.toLowerCase()).join(' ');return w.charAt(0).toUpperCase()+w.slice(1)};
 document.addEventListener('click',e=>{try{const i=e.target.closest&&e.target.closest('.stI');if(i){const w=i.closest('.stw'),f=w&&w.querySelector('.stfull');if(f){f.hidden=!f.hidden;i.setAttribute('aria-expanded',String(!f.hidden))}return}}catch(x){quiet('hs:on click',x)}});
-/* v2.79: UPDATE SAVES card (SETTINGS > DEVICE) */
-svuCard=()=>{let a;try{a=saveAudit()}catch(e){return''}
- const kb=Math.round(a.chars/1000),n=a.old+a.extra+a.orphan;
- let t;if(SVU.busy)t=SVU.msg||'UPDATING';
- else if(SVU.last&&!n)t=SVU.last;
- else if(!n&&!a.bad)t='ALL '+a.n+' SAVE'+(a.n===1?' IS':'S ARE')+' UP TO DATE.';
- else t=(a.old?a.old+' of '+a.n+' saves':'Extra copies')+' can be brought up to date'+(kb>0?' (about '+kb+' kb freed)':'')+'. Same leagues, same teams, same records. Nothing about how a league plays changes.'+(a.bad?' '+a.bad+' save'+(a.bad===1?' cannot':'s cannot')+' be read and are left alone.':'');
- return`<div class="card hbw"><h3>SAVE MAINTENANCE</h3><p class="sm">${sc(t)}</p><div class="stk"><button class="btn alt" data-hs="svup"${SVU.busy||(!n)?' disabled':''}>UPDATE SAVES</button></div></div>`}
+/* v2.79: UPDATE SAVES (SETTINGS > DEVELOPER, v6.26): [can it do something, the line] */
+svuNow=()=>{let a;try{a=saveAudit()}catch(e){return[false,'']}const n=a.old+a.extra+a.orphan;
+ return[!!n&&!SVU.busy,SVU.busy?sc(SVU.msg||'UPDATING'):!n?(SVU.last?sc(SVU.last):'Every save is in the newest form.')+(a.bad?` ${a.bad} can't be read and ${a.bad===1?'is':'are'} left alone.`:''):`${a.old?a.old+' of '+a.n+' saves':'Extra copies'} can be brought up to date. Nothing about how a league plays changes.`]};
 function openSetIf$(){if($('gset').classList.contains('on')&&/^(acct|dvp)$/.test(HS.set))STP.sync()}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('#gset [data-setc]');if(b)hsSetTab(b.dataset.setc)}catch(x){quiet('hs:on click',x)}});
 function openSet$(){
- try{if(!setRaw('style')&&!setRaw('kicks')&&!rdIdx().length)styEnsure()}catch(e){quiet('hs:openSet$',e)}   /* v5.81 (#499): a fresh phone: CASUAL's own values are set before the page shows them */
+ styFresh()   /* v5.81 (#499): a fresh phone: CASUAL's own values are set before the page shows them */
  HS.set=STP.key(HS.set||'play');if(!STP.tabs().some(x=>x[0]===HS.set))HS.set='play';
  $('gset').innerHTML=STP.html(HS.set,false);
  show('gset')}
-function hsSetTab$(k){k=STP.key(k);if(!STP.tabs().some(x=>x[0]===k))return;STP.pg();HS.set=k;if(k!=='lg')HS.more=true;   /* v4.57: asking for a page opens the full settings */HS.ren=false;HS.acMsg='';openSet()}
+function hsSetTab$(k){k=STP.key(k);if(!STP.tabs().some(x=>x[0]===k))return;STP.pg();HS.set=k;HS.ren=false;HS.acMsg='';openSet()}
 /* v3.84: PRIVACY is in SETTINGS > DEVICE > HELP (not on HOME). It opens in the same window (its big BACK TO THE GAME button at the top comes back); the league is saved first. */
 document.addEventListener('click',e=>{try{const a=e.target.closest&&e.target.closest('[data-pv]');if(a){try{saveNow()}catch(x){quiet('hs:on click',x)}}}catch(x){quiet('hs:on click',x)}},true);
 

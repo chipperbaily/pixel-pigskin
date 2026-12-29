@@ -86,6 +86,7 @@ function flMonoCv(nm,c,d,shield){c=flCap(c);d=flCap(d); /* the MONOGRAM / SHIELD
  g.textAlign='center';g.textBaseline='middle';g.font=(t.length>1?44:62)+'px "Press Start 2P",monospace';g.lineJoin='round';g.lineWidth=9;g.strokeStyle=dk(c);g.strokeText(t,79,47);g.fillStyle=c;g.fillText(t,79,47);return cv}
 function flBuild(look,flip,ezL,ezR,notex,o){
  o=o||{mid:flMidGet(),ez:flEzGet(),wet:false};
+ const none=o.ez===6;if(none)ezL=ezR=FPAL.turf;   /* v6.25 (#661): END ZONES None: the field's own grass with white painted lines */
  const t0=performance.now(),K=FLK[look],c=document.createElement('canvas');c.width=FLPW;c.height=FLPH;const g=c.getContext('2d');if(!g)return null;
  /* 1: mow stripes every 5 yards and the two end zones in the teams' own colors */
  for(let k=0;k<24;k++){const x0=flip?FLPW-(k+1)*5*PPY:k*5*PPY;g.fillStyle=k<2?ezL:k>=22?ezR:(k&1?FPAL.turf:FPAL.turf2);g.fillRect(x0,0,5*PPY,FLPH)}
@@ -95,6 +96,7 @@ function flBuild(look,flip,ezL,ezR,notex,o){
   const tgt=(nm,bg)=>o.ez===0?255:(flLum(bg)>.35?0:255),tL=tgt(nL,bL),tR=tgt(nR,bR); /* a pale end zone gets a darker second shade, a dark one a lighter one, so the pattern always shows */
   for(let r=0;r<FLPH;r++)for(let q=0;q<2*ezW;q++){const left=q<ezW,cc=left?q:FLPW-ezW+(q-ezW),u=left?cc:FLPW-1-cc;if(!flEzOn(o.ez,u,r,cc))continue;const T=left?tL:tR,i=(r*FLPW+cc)*4;d[i]+=(T-d[i])*sh;d[i+1]+=(T-d[i+1])*sh;d[i+2]+=(T-d[i+2])*sh}}
  g.putImageData(im,0,0);
+ if(none)for(const x0 of[0,FLPW-ezW]){g.save();g.beginPath();g.rect(x0,0,ezW,FLPH);g.clip();g.strokeStyle='rgba(255,255,255,.42)';g.lineWidth=3;g.beginPath();for(let k=-FLPH;k<ezW+FLPH;k+=2.5*PPY){g.moveTo(x0+k,0);g.lineTo(x0+k+FLPH,FLPH)}g.stroke();g.restore()}
  /* 3: the grass texture (the same tile the game always used, fixed to the field) */
  const tile=notex?null:flGrassCv();if(tile){g.fillStyle=g.createPattern(tile,'repeat');g.fillRect(0,0,FLPW,FLPH)}
  /* 4: wear, blended into the turf per 2x2 block (WORN looks only; lighter in the end zones) */
@@ -181,7 +183,7 @@ function flTurfOld(){
  const cp=Math.floor(cam.x*PPY);
  for(let yd=-10;yd<110;yd+=5){const a0=sx(yd),b0=sx(yd+5),a=Math.min(a0,b0),b=Math.max(a0,b0);if(b<0||a>W)continue;
   const ez=yd<0||yd>=100;
-  cx.fillStyle=yd<0||yd>=100?ezC().d:(((yd+10)/5)%2?FPAL.turf:FPAL.turf2);cx.fillRect(a,FT,b-a+1,FB-FT);
+  cx.fillStyle=ez&&flEzGet()!==6?ezC().d:(((yd+10)/5)%2?FPAL.turf:FPAL.turf2);cx.fillRect(a,FT,b-a+1,FB-FT);
   if(ez){cx.save();cx.beginPath();cx.rect(a,FT,b-a+1,FB-FT);cx.clip();cx.strokeStyle='rgba(255,255,255,.09)';cx.lineWidth=5;cx.beginPath();for(let k=-FB;k<b-a+FB;k+=14){cx.moveTo(a+k,FT);cx.lineTo(a+k+(FB-FT),FB)}cx.stroke();cx.restore()}}
  if(!grassPat)grassPat=grassTile();
  if(grassPat){const m=((cp%64)+64)%64;cx.save();cx.translate(FLIP?m-64:-m,FT);cx.fillStyle=grassPat;cx.fillRect(0,0,W+128,FB-FT);cx.restore()}

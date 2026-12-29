@@ -9,7 +9,7 @@ const out = process.argv.filter((a) => !a.startsWith('--'))[2] || path.resolve(h
 const league = process.env.PIGSKIN_LEAGUE || path.resolve(here, '..', '..', 'PigskinLeague');
 const rd = (p) => fs.readFileSync(path.resolve(here, p), 'utf8');
 const line = (file, re) => { const m = rd(file).split('\n').find((l) => re.test(l)); if (!m) throw new Error('no line ' + re + ' in ' + file); return m; };
-const config = [line('part-ui.js', /^var CLOUD_CONFIG = /), line('part-ui.js', /^var SDK_BASE = /), line(path.join(league, 'cloud', 'lg-cloud.js'), /^var CLOUD_SDK_VERSION = /)].join('\n');
+const config = [line('part-ui.js', /^var CLOUD_CONFIG = /), line('part-ui.js', /^var SDK_BASE = /), line('part-ui.js', /^function openDb\(/), line(path.join(league, 'cloud', 'lg-cloud.js'), /^var CLOUD_SDK_VERSION = /)].join('\n');
 const pkgVer = JSON.parse(rd(path.join('..', 'package.json'))).version;
 if (!/^\d+\.\d+(\.\d+)?$/.test(pkgVer || '')) throw new Error('package.json needs a "version"');
 const ver = pkgVer.split('.').slice(0, 2).join('.');

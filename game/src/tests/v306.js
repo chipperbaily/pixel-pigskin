@@ -16,7 +16,7 @@ function lineup(G,bd,nm,errs){const all=[...G.ol,G.qb,...G.dl,...G.lb,...G.db,..
  for(const r of G.recs){if(r.route!=='block'&&!(r.path&&r.path.length))errs.push(nm+' a '+r.route+' route has no points');if(r.path&&!r.path.every(p=>fin(p.x)&&fin(p.y)&&p.y>=2-1e-9&&p.y<=38+1e-9))errs.push(nm+' route points not finite or outside 2..38')}}
 async function game(index,seed,hash,mode){ /* mode: RANDOM | THREE (called trips, bunch, screen) */
  const E=make({index}),{pp,$,w,errs}=E;const rn=mkr(seed);
- w.Math.random=rn;if(pp.setHash)pp.setHash(hash);pp.newFranchise('AUTOC',0);pp.S().dcall=mode==='THREE'?'KEEP':'RANDOM';pp.openExh();w.document.querySelector('[data-ex="go"]').click();
+ w.Math.random=rn;if(pp.setHash)pp.setHash(hash);pp.newFranchise('AUTOC',0);pp.S().dcall='KEEP';if(mode!=='THREE')pp.S().call=-1;pp.openExh();w.document.querySelector('[data-ex="go"]').click();
  const log=[];let guard=0,snaps=0,bds={},bad=[];const names=['TRIPS FLOOD','BUNCH MESH','BUBBLE SCREEN'];
  while(pp.G().mode!=='over'&&guard++<200000){const G=pp.G();
   if(G.mode==='half'){$('bHalf').click();continue}if(G.mode==='toask'){const q=$('toask');const nb=q&&q.querySelector('[data-toq="0"]');if(nb){nb.click();continue}}   /* v3.66 test fix: the v3.60 defense-timeout question is answered NO */

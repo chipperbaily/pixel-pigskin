@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin HQ v0.45</title>
+<title>Pixel Pigskin HQ v0.48</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -119,6 +119,10 @@ details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 
 /* HQ 0.9: uniforms */
 #lookCard canvas.uni{display:block;background:#2a7030;width:100%;max-width:340px;height:auto}
+#kitGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:8px 0}
+#kitGrid .kit{border:2px solid transparent;padding:8px;background:#2f6d3a33;text-align:center}#kitGrid .kit.on{border-color:#ffd400}
+#kitGrid .kitp{display:block;margin:0 auto 6px;width:100%;max-width:200px;height:auto}#kitGrid .unip{text-align:left}
+#lookCard .kdot{display:inline-block;width:14px;height:14px;border:1px solid #8fa0bb;margin-right:4px;vertical-align:-2px}
 #lookCard .pvrow{margin:8px 0}#lookCard .pvrow b{display:block;margin-bottom:4px}
 .btn.swb{display:inline-flex;align-items:center;gap:8px;min-height:48px;text-align:left}
 .btn.swb.on{outline:3px solid var(--yel)}
@@ -1632,6 +1636,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGSTD;
 //    Cuts stay { t, ids }. A team with a wish list never holds the stage. Nothing else changes (every other call gives the same bytes as 1.3).
 //  * 1.8: AGING OFF (L.rules.age === false, lg-std 1.10 setAging): the offseason skips age +1, the yearly change and retirement (roster and pool); the free-agent pool
 //    still fades by full.fa.poolFade; the draft, free agency and the cuts run as always (the cut stage keeps every roster at its limit).
+//  * 1.9: a pick the computer makes (an AI team, pick-for-me, an empty or used-up wish list) takes no kicker while the team has its kicker; a pick a person made is never changed.
+//    A better kicker can still be signed in free agency.
 //  * Seed kinds used here: 1010 DRAFTCLASS, 1011 FAWALK, 1012 BENCH, 1013 AIPICK, 1014 DRAFTORDER, 1015 POOLFADE
 //    (plus lg-std's 1003 GROWTH, 1004 RETIRE, 1005 EDGE, 1002 SCHED). 1020 to 1031 are reserved and NOT used.
 //  * A function that throws has changed nothing. Errors are plain Errors whose message starts "lg-full:".
@@ -1641,7 +1647,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGSTD;
 //               FULL.STD.playSeason(L); FULL.offseasonFull(L);
 // =============================================================================
 const LGFULL = (function () {
-  const VERSION = 'lg-full 1.8 (aging on / off)';
+  const VERSION = 'lg-full 1.9 (no spare kicker in the draft)';
   const KIND = { DRAFTCLASS: 1010, FAWALK: 1011, BENCH: 1012, AIPICK: 1013, DRAFTORDER: 1014, POOLFADE: 1015 };
   const RESERVED = { CONTRACT: 1020, RESIGN: 1021, TRADEAI: 1030, TRADEPICK: 1031 };       // not used in this round
   // the stage list, as names (a later round inserts 'resign' after 'retire' and a trade window anywhere)
@@ -1903,7 +1909,10 @@ const LGFULL = (function () {
               for (const id of w) { if (taken.has(id)) continue; const c = dr.cls.find((p) => p.id === id); if (c) { cand = c; src = 'wish'; break; } }
             } else if (opts.hold) { pending = [{ t: ti, n, round }]; break; } else src = 'auto';
           }
-          if (!cand) cand = bestBy(dr.cls, (p) => gain(L, ti, p), () => STD.stream(L.rs, dr.s, KIND.AIPICK, n));
+          if (!cand) {      // 1.9: no spare kicker (only kickers left: as before)
+            const useful = count(L.teams[ti], 'K') >= minOf(L.rules).K ? dr.cls.filter((p) => p.ps !== 'K') : dr.cls;
+            cand = bestBy(useful.length ? useful : dr.cls, (p) => gain(L, ti, p), () => STD.stream(L.rs, dr.s, KIND.AIPICK, n));
+          }
           dr.cls.splice(dr.cls.indexOf(cand), 1); addPlayer(L.teams[ti], cand); dr.pk.push([ti, cand.id]);
           out.push({ n, round, t: ti, src, ...sum(cand) });
         }
@@ -2180,7 +2189,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGFULL;
    page makes no network request of any kind. It opens PPSAVE1 backup codes and
    Standard league files as before (read only), and linked leagues from the cloud.
    ===================================================================== */
-var HQ_VERSION = '0.45';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
+var HQ_VERSION = '0.48';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
 
 /* ---------- small helpers (build page parts without innerHTML, so a
    strange name inside a save can never run as code) ---------- */
@@ -3345,7 +3354,7 @@ function vLeagueStd(main){
   if (P && P.ru != null && P.ch != null) pairs.push(['Runner-up this season', teamLabel(m, P.ru)]);
   pairs.push(['Injuries', m.inj ? m.inj + ' (a hurt starter shows OUT n WEEKS on the team page)' : 'OFF']);
   pairs.push(['Aging', rules.age === false ? 'OFF (nobody ages, changes with age or retires)' : 'ON']);      /* HQ 0.44: lg-std 1.10 L.rules.age === false; no key = ON */
-  pairs.push(['Game engine', (m.eng || (S && S.eng)) === 'new' ? 'STADIUM' : 'PIXEL']);      /* HQ 0.44: phone v5.80: a linked league's opts.eng, a phone save's S.eng; missing = PIXEL */
+  pairs.push(['Game engine', (m.eng || (S && S.eng)) === 'new' ? 'GRIDIRON' : 'PIXEL']);      /* HQ 0.44: phone v5.80: a linked league's opts.eng, a phone save's S.eng; missing = PIXEL */
   pairs.push(['Past seasons on record', String(m.hist.length)]);
   main.appendChild(kv(pairs));
   var tech = [['League id', str(L.id, '-')], ['Random seed (rs)', str(L.rs, '-')], ['Rules version', str(rules.version, '-')], ['League file format (fmt)', str(m.fmt, '-')]];
@@ -3740,7 +3749,7 @@ var FULL = LGFULL.make(LGSTD, LGE);
    Three parts: (1) a thin ADAPTER over Firestore, (2) PURE functions that turn a Standard league into cloud documents and back,
    (3) the CLOUD OPERATIONS (create, resume, read) written against the adapter only. */
 
-var LG_CLOUD_VERSION = 'lg-cloud 1.7 (MOVE A PLAYED LEAGUE TO MY ACCOUNT: planPlayed + movePlayed write the league as it stands, its weeks and its history, all or nothing; THE SAVING VERSION: opts.av = ENV.av on every league-document write, and a newer opts.av refuses the write; 1.6 = v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
+var LG_CLOUD_VERSION = 'lg-cloud 1.8 (A NEW 5-DIGIT CODE FOR AN OLD LEAGUE: renewCode, #616; 1.7: MOVE A PLAYED LEAGUE TO MY ACCOUNT: planPlayed + movePlayed write the league as it stands, its weeks and its history, all or nothing; THE SAVING VERSION: opts.av = ENV.av on every league-document write, and a newer opts.av refuses the write; 1.6 = v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var CLOUD_FORMAT = 1;                        /* meta.v of the OLD layout (one document per team, 8 teams) */
 var CLOUD_FORMAT_BIG = 2;                    /* meta.v of the NEW layout (meta.lay === 2): one league document + one document per HUMAN team */
@@ -3750,7 +3759,7 @@ var CODE_ALPHABET = 'ACDEFGHJKMNPQRTUVWXY23456789';      /* the OLD 6-character 
 var CODE_RULE_OLD = /^[A-HJKMNP-Z2-9]{6}$/;
 var CODE_RULE_NEW = /^[1-9][0-9]{4}$/;
 var CODE_RULE = /^([A-HJKMNP-Z2-9]{6}|[1-9][0-9]{4})$/;
-var CODE_HINT = 'A league code has 5 digits (for example 48213). Leagues made before have 6 letters and digits (for example K7M2QX).';
+var CODE_HINT = 'A league code has 5 numbers (for example 48213).';
 var LG_ALPHABET = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 var NTEAMS = 8;                              /* the OLD layout's team count (and the default of a league without meta.n) */
 var NG_OLD = 14;                             /* regular-season weeks of the 8-team league */
@@ -4159,6 +4168,30 @@ async function freeCode(ad){
     if (!g.exists) return c;
   }
   throw CloudError('exists', 'No free league code was found after 12 tries. Please try again.');
+}
+/* 1.8: A FREE 5-DIGIT CODE FOR AN OLD LEAGUE (#616). For the commissioner's own phone, when he opens or syncs a linked league whose code still has letters.
+   One transaction, all or nothing: the new code is made, the league document says it (opts.cd, which a member's phone reads at its next sync), the old code goes.
+   Returns { code, meta }, or null when there is nothing to do or the league is not his. On any failure nothing changed and the old code still works. */
+async function renewCode(ad, lg, uid, old){
+  old = normCode(old);
+  if (!CODE_RULE_OLD.test(old)) return null;
+  for (var i = 0; i < 6; i++){
+    var c = await freeCode(ad), out = null, taken = false;
+    await ad.transaction(async function(tx){
+      out = null; taken = false;
+      var g = await tx.get(PATH.meta(lg)), o = await tx.get(PATH.code(old)), n = await tx.get(PATH.code(c)), m = g.exists ? g.data : null;
+      if (!m || m.commish !== uid || isMoving(m)) return;
+      if (!o.exists){ if (m.opts && CODE_RULE_NEW.test(m.opts.cd)) out = { code: m.opts.cd, meta: m }; return; }      /* another phone of his did it already */
+      if (o.data.lg !== lg || o.data.commish !== uid) return;
+      checkNewer(m);
+      if (n.exists){ taken = true; return; }
+      var nm = stampAv(Object.assign({}, m, { opts: Object.assign({}, m.opts, { cd: c }), updatedAt: nextStamp(m.updatedAt) }));
+      tx.set(PATH.code(c), { lg: lg, commish: uid }); tx.set(PATH.meta(lg), nm); tx.del(PATH.code(old));
+      out = { code: c, meta: nm };
+    });
+    if (!taken) return out;
+  }
+  return null;
 }
 /* look at what already exists for this plan: { meta, teams:[bool x8], code, codeTaken } */
 async function inspectCreate(ad, plan){
@@ -4972,13 +5005,15 @@ var APP_NAME = 'hq';             /* the NAMED app: the game's own anonymous sign
 var LIST_KEY = 'pphq.leagues.v1';
 var FB = {sdk:null, loading:null, ad:null, authWatch:false};
 
+/* HQ 0.46 (board #615): Safari 26.4 and every browser on an iPhone or iPad can hold a streamed answer back for up to 30 seconds (firebase-js-sdk issue 9789), which looks like NO CONNECTION. There the answers come whole (long polling); Chrome, Android and Firefox stay as they were. */
+function openDb(X, app){ var u = navigator.userAgent || ''; return /AppleWebKit/.test(u) && !/Chrome|Chromium|Edg\/|OPR|Android/.test(u) ? X.initializeFirestore(app, {experimentalForceLongPolling:true}) : X.getFirestore(app); }
 function sdkImport(url){ return (typeof window.__hqImport === 'function') ? window.__hqImport(url) : import(url); }
 /* one named Firebase app = one sign-in ('hq': LEAGUES and PLAYBOOK) */
 async function buildSdk(name){
   var base = SDK_BASE + CLOUD_SDK_VERSION + '/';
   var mods = await Promise.all([sdkImport(base + 'firebase-app.js'), sdkImport(base + 'firebase-auth.js'), sdkImport(base + 'firebase-firestore.js')]);
   var A = mods[0], F = mods[1], X = mods[2];
-  var app = A.initializeApp(CLOUD_CONFIG, name), auth = F.getAuth(app), db = X.getFirestore(app);
+  var app = A.initializeApp(CLOUD_CONFIG, name), auth = F.getAuth(app), db = openDb(X, app);
   try { X.setLogLevel('silent'); } catch (e){}
   try {   /* local testing only: ?cloudemu=<firestore port>:<auth port>, honoured on localhost and nowhere else */
     var q = location.hostname === 'localhost' ? new URLSearchParams(location.search).get('cloudemu') : null;
@@ -5231,13 +5266,11 @@ function render(){
 }
 
 /* ---------- start screen: panels C and D ---------- */
-/* HQ 0.16: the number keyboard first (a new code is 5 digits); the small ABC / 123 button switches to the letter keyboard for an old 6-character code */
+/* HQ 0.46 (board #616): numbers only. No ABC button and no word about letters; an old 6-character code that is typed or pasted still opens its league. */
+var CODE_ASK = 'A league code is 5 digits, for example 48213.';
 function codeBox(){
   return [el('input', {type:'text', id:'codeInput', class:'code-in', maxlength:'9', autocomplete:'off', spellcheck:'false', 'aria-label':'League code (5 digits)', placeholder:'LEAGUE CODE',
-    inputmode:state.codeText ? 'text' : 'numeric', value:state.codeInput || '', oninput:function(e){ state.codeInput = e.target.value; }}),
-    el('button', {type:'button', class:'btn alt', id:'btnCodeKb', title:state.codeText ? 'Number keyboard' : 'Letter keyboard (older leagues have a code with letters)', onclick:function(){
-      var i = document.getElementById('codeInput'); if (i) state.codeInput = i.value; state.codeText = !state.codeText; render();
-      var j = document.getElementById('codeInput'); if (j) try { j.focus(); } catch (e){} }}, state.codeText ? '123' : 'ABC')];
+    inputmode:'numeric', value:state.codeInput || '', oninput:function(e){ state.codeInput = e.target.value; }})];
 }
 /* HQ 0.20: the leagues home. One card per league: tap a card, the league opens on its standings. No roles, codes, slots or tools. */
 function leaguesHome(main){
@@ -5268,7 +5301,7 @@ function leaguesHome(main){
   main.appendChild(el('details', {class:'more', id:'watchBox'}, [el('summary', null, 'OPEN A FRIEND\'S LEAGUE WITH ITS CODE'),
     el('div', {class:'row'}, codeBox().concat([el('button', {type:'button', class:'btn', id:'btnWatch', disabled:busy, onclick:function(){
       var code = normCode(state.codeInput);
-      if (!CODE_RULE.test(code)){ setMsg('err', CODE_HINT); render(); return; }
+      if (!CODE_RULE.test(code)){ setMsg('err', CODE_ASK); render(); return; }
       runBusy('Opening the league...', async function(){ if (state.auth.kind === 'none') await signInAnon(); await openByCode(code); }); }}, 'OPEN')]))]));
 }
 
@@ -5431,6 +5464,228 @@ function vFull(main){
   if (pool.length) main.appendChild(table(fullCols(), pool));
   else main.appendChild(el('p', {class:'note'}, 'The pool is empty. Players a team cuts in the roster check, and the retired leave it, go through here.'));
   main.appendChild(el('p', {class:'note'}, 'Every player is on a team of 40: the starters first, then the backups. A backup plays when a starter is hurt (see the TEAM page). No money, no trades.'));
+}
+
+/* PPTEAM: menu art for MY TEAM. The standing player, the helmets, STYLES and STRIPES, as SVG text. Standalone, no page needed. */
+var PPTEAM=(function(){'use strict';
+const INK='#0b0b12';let uid=0;
+const rg=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>{a=rg(a);b=rg(b);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const lum=h=>{const[r,g,b]=rg(h);return(.3*r+.59*g+.11*b)/255},dk=(h,t)=>mix(h,lum(h)>.8?'#4a566e':'#06060c',t),lt=(h,t)=>mix(h,'#ffffff',t);
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647,f1=v=>+v.toFixed(1);
+const grad=(id,x1,y1,x2,y2,st)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${st.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a!=null?` stop-opacity="${a}"`:''}/>`).join('')}</linearGradient>`;
+/* the 12 styles: id, name */
+const STYLES=[['solid','SOLID'],['matte','MATTE'],['metal','METALLIC'],['chrome','CHROME'],['camo','CAMO'],['pixel','PIXEL CAMO'],['carbon','CARBON'],['fade','FADE'],['pin','PINSTRIPE'],['tiger','TIGER'],['ice','ICE'],['hex','HONEYCOMB']];
+function blob(R,cx,cy,r){const n=8,p=[];for(let i=0;i<n;i++){const a=i/n*6.283,q=r*(.55+R()*.75);p.push([cx+Math.cos(a)*q*1.35,cy+Math.sin(a)*q])}
+ const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],s=m(p[n-1],p[0]);return`M${f1(s[0])} ${f1(s[1])}`+p.map((q,i)=>{const e=m(q,p[(i+1)%n]);return`Q${f1(q[0])} ${f1(q[1])} ${f1(e[0])} ${f1(e[1])}`}).join('')+'Z'}
+/* the paint of one piece inside its box; dir 'h' = a helmet (fade runs front to back) */
+function ptPaint(st,c,d,B,seed,k,dir){const[x,y,w,h]=B,id='p'+(++uid),R=rnd(seed*7919+13);let defs='',base=c,o='';
+ if(st==='chrome'){const m=y+h*.55,a=h*.07;defs=grad(id,0,y,0,m,[[0,lt(c,.72)],[.45,lt(c,.3)],[1,lt(c,.82)]])+grad(id+'b',0,m-a,0,y+h,[[0,dk(c,.6)],[.45,dk(c,.12)],[1,lt(c,.42)]]);base=`url(#${id})`;const D=`M${x-2} ${f1(m+a)} C${f1(x+w*.22)} ${f1(m-a*1.6)} ${f1(x+w*.42)} ${f1(m-a*1.2)} ${f1(x+w*.58)} ${f1(m+a*.4)} S${f1(x+w*.86)} ${f1(m+a*1.4)} ${x+w+2} ${f1(m-a)}`;
+  o=`<path d="${D} V${y+h+2} H${x-2} Z" fill="url(#${id}b)"/><path d="${D}" stroke="#fff" stroke-width="${1.6*k}" fill="none" opacity=".9"/><path d="M${f1(x+w*.12)} ${f1(y+h*.93)} Q${f1(x+w*.45)} ${f1(y+h*.8)} ${f1(x+w*.8)} ${f1(y+h*.9)}" stroke="#fff" stroke-width="${2.4*k}" fill="none" opacity=".45" stroke-linecap="round"/><path d="M${f1(x+w*.62)} ${y} L${f1(x+w*.74)} ${y} L${f1(x+w*.58)} ${f1(m)} L${f1(x+w*.5)} ${f1(m)} Z" fill="#fff" opacity=".28"/>`}
+ else if(st==='metal'){defs=grad(id,x,y,x+w*.5,y+h,[[0,lt(c,.18)],[.28,lt(c,.52)],[.46,c],[.7,lt(c,.22)],[1,dk(c,.38)]]);base=`url(#${id})`;let s='';const n=w*h/(26*k*k);for(let i=0;i<n;i++)s+=`<circle cx="${f1(x+R()*w)}" cy="${f1(y+R()*h)}" r="${f1(.35*k+R()*.4*k)}"/>`;o=`<g fill="#fff" opacity=".55">${s}</g>`}
+ else if(st==='camo'){for(const[q,n,r]of[[dk(c,.42),.0052,8.5],[lt(c,.3),.0040,6.5],[dk(c,.78),.0030,5.5]]){let s='';const m=Math.ceil(w*h*n/(k*k));for(let i=0;i<m;i++)s+=blob(R,x+R()*w,y+R()*h,r*k);o+=`<path d="${s}" fill="${q}"/>`}}
+ else if(st==='pixel'){const g=4.4*k,W=Math.ceil(w/g)+1,H=Math.ceil(h/g)+1,n=[];for(let i=0;i<(W+3)*(H+3);i++)n.push(R());const at=(i,j)=>{let v=0;for(let a=0;a<3;a++)for(let b=0;b<2;b++)v+=n[(j+b)*(W+3)+i+a];return v/6};
+  const P={};for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=at(i,j),q=v<.38?dk(c,.75):v<.48?dk(c,.38):v>.61?lt(c,.36):null;if(q)P[q]=(P[q]||'')+`M${f1(x+i*g)} ${f1(y+j*g)}h${f1(g+.15)}v${f1(g+.15)}h-${f1(g+.15)}z`}for(const q in P)o+=`<path d="${P[q]}" fill="${q}"/>`}
+ else if(st==='carbon'){const s=5.2*k,a=dk(c,.55),b=dk(c,.12);base=dk(c,.36);defs=`<pattern id="${id}" width="${s}" height="${s}" patternUnits="userSpaceOnUse"><rect width="${s/2}" height="${s/2}" fill="${a}"/><rect x="${s/2}" y="${s/2}" width="${s/2}" height="${s/2}" fill="${a}"/><rect x="${s/2}" width="${s/2}" height="${s/4}" fill="${b}"/><rect y="${s/2}" width="${s/2}" height="${s/4}" fill="${b}"/></pattern>`;o=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`}
+ else if(st==='fade'){defs=dir==='h'?grad(id,x+w,0,x,0,[[.12,c],[.85,d]]):grad(id,0,y,0,y+h,[[.22,c],[.98,d]]);base=`url(#${id})`}
+ else if(st==='pin'){let s='';for(let i=x+3*k;i<x+w;i+=7.5*k)s+=`M${f1(i)} ${y}V${y+h}`;o=`<path d="${s}" stroke="${d}" stroke-width="${1.3*k}"/>`}
+ else if(st==='tiger'){let s='';const step=9.5*k;let i=0;for(let q=y+2*k;q<y+h+step;q+=step,i++)for(const L of[1,0]){const l=w*(.30+R()*.22),t=(2.3+R()*1.5)*k,y0=q+(L?0:step/2),x0=L?x-1:x+w+1,e=L?1:-1;s+=`M${f1(x0)} ${f1(y0-t)}Q${f1(x0+e*l*.55)} ${f1(y0-t*.2)} ${f1(x0+e*l)} ${f1(y0+t*2.1)}Q${f1(x0+e*l*.45)} ${f1(y0+t*1.7)} ${f1(x0)} ${f1(y0+t)}Z`}o=`<path d="${s}" fill="${lum(c)<.22?d:dk(c,.86)}"/>`}
+ else if(st==='ice'){const g=17*k,W=Math.ceil(w/g)+1,H=Math.ceil(h/g)+1,p=[];for(let j=0;j<=H;j++)for(let i=0;i<=W;i++)p.push([x+(i-.3+(R()-.5)*.8)*g,y+(j-.3+(R()-.5)*.8)*g]);const q=(i,j)=>p[j*(W+1)+i];let cr='';
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++)for(const T of[[q(i,j),q(i+1,j),q(i,j+1)],[q(i+1,j),q(i+1,j+1),q(i,j+1)]]){const v=R(),D='M'+T.map(z=>f1(z[0])+' '+f1(z[1])).join('L')+'Z';o+=`<path d="${D}" fill="${v<.5?lt(c,.15+v*1.1):dk(c,(v-.5)*.7)}"/>`;if(R()<.75)cr+=`M${f1(T[0][0])} ${f1(T[0][1])}L${f1(T[2][0])} ${f1(T[2][1])}`}o+=`<path d="${cr}" stroke="#eaf8ff" stroke-width="${1.1*k}" opacity=".8" fill="none"/>`}
+ else if(st==='hex'){const r=5*k,a=r*1.732;defs=`<pattern id="${id}" width="${f1(a)}" height="${f1(3*r)}" patternUnits="userSpaceOnUse"><path d="M0 ${r*.5}L${a/2} 0L${a} ${r*.5}V${r*1.5}L${a/2} ${r*2}L0 ${r*1.5}ZM${a/2} ${r*2}V${r*3}" fill="none" stroke="${lum(c)<.5?lt(c,.38):dk(c,.42)}" stroke-width="${1.1*k}"/></pattern>`;o=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`}
+ return{defs,base,o}}
+/* one piece: paint, light, ink line */
+function piece(D,c,d,st,B,seed,o){o=o||{};const p=ptPaint(st||'solid',c,d,B,seed,o.k||1,o.dir),cl='c'+(++uid),sh='s'+uid,[x,y,w,h]=B,m=st==='matte'?.55:1;
+ return`<defs>${p.defs}<clipPath id="${cl}"><path d="${D}"/></clipPath>${grad(sh,x+w*.35,y,x+w*.6,y+h,[[0,'#fff',(st==='matte'?.05:.2)],[.4,'#fff',0],[.55,'#05060f',0],[1,'#05060f',.34*m]])}</defs><path d="${D}" fill="${o.ink===0?'none':INK}" stroke="${INK}" stroke-width="${o.ink===0?0:(o.ink||4)*2}" stroke-linejoin="round"/><g clip-path="url(#${cl})"><path d="${D}" fill="${p.base}"/>${p.o}${o.in||''}<path d="${D}" fill="url(#${sh})"/>${o.top||''}</g>`}
+/* STRIPES: bands across the crown: [from, to, which color], 0 = the middle, in units where a single stripe is 7 wide. n = how many colors */
+const STRIPES=[['none','NONE',()=>[]],['single','SINGLE',n=>[[0,3.5,0]].concat(n>1?[[3.5,5,1]]:[],n>2?[[5,6.5,2]]:[])],
+ ['wide','WIDE',n=>n<2?[[0,7,0]]:n<3?[[0,3.5,1],[3.5,7,0]]:[[0,2.3,2],[2.3,4.6,1],[4.6,7,0]]],
+ ['double','DOUBLE',n=>n<2?[[2,5.2,0]]:n<3?[[2,5.2,0],[0,2,1]]:[[2,5.2,0],[0,2,1],[5.2,6.8,2]]],
+ ['triple','TRIPLE',n=>[[0,1.7,n>1?1:0],[3.6,6.8,0]].concat(n>2?[[8.4,10,2]]:[])],
+ ['edges','THIN EDGES',n=>[[0,4.2,0],[6,7.4,n>1?1:0]].concat(n>2?[[7.4,8.8,2]]:[])],
+ ['five','FIVE LINES',n=>[[0,1.1,n>2?2:0],[2.8,4.6,n>1?1:0],[6.3,8.1,0]]],
+ ['taper','TAPERED',n=>[[0,6.5,0]].concat(n>1?[[0,3.6,1]]:[],n>2?[[0,1.4,2]]:[])],
+ ['arrow','ARROW',n=>[[0,5.5,0]].concat(n>1?[[0,3.1,1]]:[],n>2?[[0,1.2,2]]:[])],
+ ['split','TWO-TONE',n=>n<2?[[0,3.5,0]]:n<3?[[-3.8,0,0],[0,3.8,1]]:[[-6.5,-2.2,0],[-2.2,2.2,1],[2.2,6.5,2]]],
+ ['blocks','BLOCKS',n=>[[0,4,0]].concat(n>1?[[5.6,7.2,1]]:[],n>2?[[7.2,8.6,2]]:[])],
+ ['half','HALF SHELL',n=>[[0,15,0]].concat(n>1?[[15,17.2,1]]:[],n>2?[[17.2,19.4,2]]:[])]];
+const sGet=s=>STRIPES.find(q=>q[0]===((s&&s.id)||'none')),sDash=(id,k)=>id==='blocks'?` stroke-dasharray="${8*k} ${5*k}"`:'';
+/* side of the helmet: the band's distance from the crown line. The far half can't be seen */
+const SHELL='M13 54 C10 24 34 6 62 6 C90 6 107 25 107 46 C107 51 104 53 99 53 L88 54 C83 56 82 61 83 68 L86 80 C87 86 83 90 77 90 L50 89 C40 88 36 84 30 80 C20 76 14 68 13 54 Z';
+function sideStripe(s,cs){const[id,,F]=sGet(s),b=F(s&&s.n||1);let o='';
+ const arc=q=>{const a=1-q/48,X=v=>f1(60+(v-60)*a),Y=v=>f1(56+(v-56)*a);return`M${X(13)} ${Y(56)} C${X(10)} ${Y(24)} ${X(34)} ${Y(6)} ${X(62)} ${Y(6)} C${X(90)} ${Y(6)} ${X(107)} ${Y(25)} ${X(107)} ${Y(48)}`};
+ if(id==='half'){const e=q=>`M6 ${46+q} C24 ${37+q} 52 ${29+q} 74 ${31+q} C88 ${32+q} 98 ${37+q} 110 ${43+q}`;for(let q=b.length-1;q>0;q--)o+=`<path d="${e(q*3.4)} V0 H6 Z" fill="${cs[b[q][2]]}"/>`;return o+`<path d="${e(0)} V0 H6 Z" fill="${cs[0]}"/>`}
+ for(const[a,z,c]of b){if(z<=0)continue;const A=Math.max(0,a);let lo=A,hi=z;if(id==='split'&&a<0)lo=0;const w=(hi-lo)*1.5,m=2.6+(lo+hi)/2*1.5;
+  if(id==='taper'||id==='arrow'){const e=2.6+hi*1.5,q=1-e/48,X=v=>f1(60+(v-60)*q),Y=v=>f1(56+(v-56)*q);o+=id==='taper'?`<path d="M8 56 C5 20 32 1 62 1 C92 1 110 22 111 48 L105 44 C100 24 86 ${f1(5+hi*.9)} 62 ${f1(6+hi*1.4)} C38 ${f1(7+hi*1.5)} ${X(16)} ${Y(30)} ${X(13)} ${Y(56)} Z" fill="${cs[c]}"/>`:`<path d="M8 56 C5 20 32 1 62 1 C80 1 92 7 100 18 L90 ${f1(13+hi*.7)} C82 ${f1(9+hi*1.2)} 74 ${f1(6+hi*1.5)} 62 ${f1(6+hi*1.5)} C36 ${f1(6+hi*1.5)} ${X(13)} ${Y(28)} ${X(13)} ${Y(56)} Z" fill="${cs[c]}"/>`;continue}
+  o+=`<path d="${arc(m)}" fill="none" stroke="${cs[c]}" stroke-width="${f1(w+.2)}"${a?'':sDash(id,1.4)}/>`}return o}
+function logoSide(L,c,P,A){return A?A:L===0?'':P?`<path d="${P}" transform="translate(49 46) scale(1.45)" fill="${c}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`:`<path d="M-13 7 L-4.5 -1.5 L-10.5 -3 L2 -9.5 L13.5 -10 L9.5 -4.5 L5.5 1.5 L-1 5.5 Z" transform="translate(49 47) scale(1.35)" fill="${c}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`}
+/* team t = {c:[c1,c2,c3], helm:{c,st,stripe:{id,n,cs},mask,logo (its color),path (a logo path drawn round 0,0, about 10 each way; none = the wing)}, jer:{c,st,trim,num}, pan:{c,st,stripe}, sock:{c,stripe}, glove, shoe, skin, cuff, badge and patch (season emblems from crest(), helmet and sleeve), nohead (a jersey or pants picture), flip (the picture will be mirrored to face left: keeps the number readable)} */
+function helmSide(t,o){o=o||{};const h=t.helm,cs=(h.stripe&&h.stripe.cs)||[t.c[1],t.c[2],t.c[0]],sk=t.skin||'#f1c9a0',I=o.ink||3.5,M='<path d="M95 53 L118 56 C124 66 121 82 111 89 L85 84"/><path d="M84 71 L121 73"/><path d="M107 55 C112 66 110 79 103 88"/>';
+ const gl=h.st==='matte'?'':`<ellipse cx="40" cy="27" rx="13" ry="6" fill="#fff" opacity="${h.st==='chrome'?.75:.3}" transform="rotate(-34 40 27)"/>`;
+ return`<g><path d="M80 52 C92 50 99 53 101 58 L102 74 C102 84 96 90 86 90 L74 86 Z" fill="${sk}" stroke="${INK}" stroke-width="${I}"/><path d="M80 52 L101 55 L101 62 L82 62 Z" fill="${INK}" opacity=".5"/><ellipse cx="93" cy="66" rx="2.1" ry="3" fill="${INK}"/>`+
+ piece(SHELL,h.c,t.c[1]===h.c?t.c[0]:t.c[1],h.st,[8,4,102,88],5,{ink:I,k:1.15,dir:'h',in:sideStripe(h.stripe,cs),top:gl})+
+ `<circle cx="67" cy="68" r="5" fill="${INK}"/>${(t.badge?`<g transform="translate(8 -3)">`:'')+logoSide(h.nologo?0:1,h.logo||t.c[1],h.path,h.art)+(t.badge?'</g>':'')}<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${INK}" stroke-width="${5+I*1.4}">${M}</g><g stroke="${h.mask||'#c9ced8'}" stroke-width="5">${M}</g></g></g>`}
+const FS='M9 50 C8 20 28 5 50 5 C72 5 92 20 91 50 C91 66 87 78 78 85 C73 88 70 86 70 81 L71 62 C71 55 66 52 50 52 C34 52 29 55 29 62 L30 81 C30 86 27 88 22 85 C13 78 9 66 9 50 Z';
+function frontStripe(s,cs){const[id,,F]=sGet(s),b=F(s&&s.n||1);let o='';const U=1.35,bar=(a,z,c)=>`<path d="M${f1(50+a*U*.72)} 3 L${f1(50+z*U*.72)} 3 Q${f1(50+z*U*1.02)} 26 ${f1(50+z*U)} 54 L${f1(50+a*U)} 54 Q${f1(50+a*U*1.02)} 26 ${f1(50+a*U*.72)} 3 Z" fill="${cs[c]}"/>`;
+ if(id==='blocks'){for(const[a,z,c]of b){if(!a){for(let y=5;y<52;y+=12)o+=`<rect x="${f1(50-z*U)}" y="${y}" width="${f1(z*2*U)}" height="7.6" fill="${cs[c]}"/>`}else o+=bar(a,z,c)+bar(-z,-a,c)}return o}
+ if(id==='taper'||id==='arrow'){for(const[,z,c]of b)o+=id==='taper'?`<path d="M${f1(50-z*U*1.25)} 3 L${f1(50+z*U*1.25)} 3 L${f1(50+z*.3)} 54 L${f1(50-z*.3)} 54 Z" fill="${cs[c]}"/>`:`<path d="M${f1(50-z*U*.8)} 3 L${f1(50+z*U*.8)} 3 L${f1(50+z*U)} ${f1(24+z)} L50 ${f1(33+z*2.6)} L${f1(50-z*U)} ${f1(24+z)} Z" fill="${cs[c]}"/>`;return o}
+ for(const[a,z,c]of b){if(id==='split')o+=bar(a,z,c);else if(!a)o+=bar(-z,z,c);else o+=bar(a,z,c)+bar(-z,-a,c)}return o}
+function helmFront(t,o){o=o||{};const h=t.helm,cs=(h.stripe&&h.stripe.cs)||[t.c[1],t.c[2],t.c[0]],sk=t.skin||'#f1c9a0',I=o.ink||3.5,M='<path d="M29 61 Q50 55 71 61"/><path d="M27 73 Q50 82 73 73"/><path d="M29 61 L27 73 Q28 90 50 95 Q72 90 73 73 L71 61"/><path d="M42 59 L42 92 M58 59 L58 92"/>';
+ const lg=h.nologo?'':`<path d="M10 44 L20 36 L17 47 L22 52 L11 57 Z M90 44 L80 36 L83 47 L78 52 L89 57 Z" fill="${h.logo||t.c[1]}" stroke="${INK}" stroke-width="1.2"/>`;
+ return`<g><path d="M28 54 C34 48 66 48 72 54 L72 78 C70 90 60 94 50 94 C40 94 30 90 28 78 Z" fill="${sk}" stroke="${INK}" stroke-width="${I}"/><path d="M28 50 H72 V62 Q50 56 28 62 Z" fill="${INK}" opacity=".5"/><ellipse cx="42" cy="67" rx="2.3" ry="3" fill="${INK}"/><ellipse cx="58" cy="67" rx="2.3" ry="3" fill="${INK}"/>`+
+ piece(FS,h.c,t.c[1]===h.c?t.c[0]:t.c[1],h.st,[6,3,88,88],9,{ink:I,k:1.15,in:frontStripe(h.stripe,cs)+lg,top:h.st==='matte'?'':`<ellipse cx="28" cy="23" rx="10" ry="5" fill="#fff" opacity="${h.st==='chrome'?.75:.3}" transform="rotate(-40 28 23)"/>`})+
+ `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${INK}" stroke-width="${4+I*1.2}">${M}</g><g stroke="${h.mask||'#c9ced8'}" stroke-width="4">${M}</g></g></g>`}
+/* block numbers, 3 x 5 */
+const DG={0:'111101101101111',1:'110010010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001001001001',8:'111101111101111',9:'111101111001111'};
+function num(n,cx,y,s,c,ol){const g=String(n).split(''),W=g.length*3*s+(g.length-1)*s;let d='';g.forEach((q,i)=>DG[q].split('').forEach((b,j)=>{if(b==='1')d+=`M${f1(cx-W/2+i*4*s+(j%3)*s)} ${f1(y+(j/3|0)*s)}h${s}v${s}h-${s}z`}));return`<path d="${d}" fill="${ol}" stroke="${ol}" stroke-width="${s*.75}" stroke-linejoin="round"/><path d="${d}" fill="${c}" stroke="${c}" stroke-width=".3"/>`}
+const mir=(s,cx)=>`<g transform="matrix(-1 0 0 1 ${cx*2} 0)">${s}</g>`;
+function football(x,y,r,s){return`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-22 0 Q-10 -15 0 -14 Q10 -15 22 0 Q10 15 0 14 Q-10 15 -22 0 Z" fill="#a5501f" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-16 6 Q0 11 16 6 Q9 12.4 0 12 Q-9 12.4 -16 6Z" fill="#7c3812"/><path d="M-13 -10 Q-10 0 -13 10 M13 -10 Q10 0 13 10" stroke="#fff" stroke-width="3" fill="none"/><path d="M-6 3 H6 M-4 0 V6 M0 0 V6 M4 0 V6" stroke="#fff" stroke-width="1.8"/></g>`}
+/* a gloved hand: the wrist at (x,y), fingers toward +y before it is turned; the thumb is on +x */
+function hand(x,y,rot,k,c,cuff,I){const F='M-8 -3 L8 -3 C10.5 2 10.5 7 10 12 L9.6 18.5 C9.4 23 5 23 4.8 19.5 C4.8 25.5 .1 25.5 -.1 21 C-.2 26 -4.9 26 -5 20.5 C-5.2 24 -9.8 23.6 -10 18.5 L-10.8 9 C-11 4 -9.4 0 -8 -3 Z',T='M6.5 -1 C12.5 .5 16 6 15.6 12.6 C15.3 16.8 10.8 16.6 10.6 12.8 C10.4 10 9.6 8.6 7.4 7.6 Z',q=`stroke="${INK}" stroke-linejoin="round"`;
+ return`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot}) scale(${k})"><path d="${F}" fill="${c}" ${q} stroke-width="${I*2}"/><path d="${T}" fill="${c}" ${q} stroke-width="${I*2}"/><path d="${F}" fill="${c}"/><path d="${T}" fill="${lt(c,.12)}" ${q} stroke-width="1.4"/><path d="M4.8 20 V11.5 M-.1 21.5 V11 M-5 20.8 V11.5" stroke="${INK}" stroke-width="1.7" stroke-linecap="round" fill="none"/><path d="M-5 5.5 Q0 3.4 4.6 5.5" stroke="${lt(c,.4)}" stroke-width="2" stroke-linecap="round" fill="none"/><rect x="-9.6" y="-8.5" width="19.2" height="7" rx="2.6" fill="${cuff}" ${q} stroke-width="${I}"/></g>`}
+/* THE PLAYER, 200 x 300, feet at y 288. v: 'a' front, 'b' head turned to show the helmet's side, 'c' taller, holding the ball at his side, 'w' cheering, 'l' head down */
+function ptPlayer(t,v){const j=t.jer,p=t.pan,s=t.sock,sk=t.skin||'#f1c9a0',I=2.2,tall=v==='c',d2=c=>c===t.c[1]?t.c[0]:t.c[1],gl=t.glove||'#f4f4f8',sh=t.shoe||'#1b1d26';
+ const Y=tall?{sh:84,wa:158,kn:222,an:266}:{sh:92,wa:166,kn:226,an:266};
+ const wd=tall?.92:1,X=q=>f1(100+(q-100)*wd),y=(a,k)=>f1(Y[a]+k);
+ const shoe=`<path d="M${X(66)} ${y('an',-2)} L${X(92)} ${y('an',-2)} L${X(94)} ${y('an',14)} C${X(94)} ${y('an',22)} ${X(54)} ${y('an',22)} ${X(53)} ${y('an',15)} C${X(53)} ${y('an',7)} ${X(63)} ${y('an',6)} ${X(66)} ${y('an',-2)} Z" fill="${sh}" stroke="${INK}" stroke-width="${I*2}" stroke-linejoin="round"/><path d="M${X(54)} ${y('an',16)} C${X(60)} ${y('an',19)} ${X(88)} ${y('an',19)} ${X(94)} ${y('an',15)}" stroke="#8f96a3" stroke-width="2.4" fill="none"/>`;
+ const sock=`M${X(65)} ${y('kn',-2)} L${X(94)} ${y('kn',0)} L${X(91)} ${y('an',3)} L${X(68)} ${y('an',3)} Z`,sb=[X(60),Y.kn-4,40,Y.an-Y.kn+10].map(Number);
+ const sockS=q=>piece(sock,s.c,d2(s.c),'solid',sb,3,{ink:I,in:`<path d="M${X(55)} ${y('kn',13)} H${X(100)} M${X(55)} ${y('kn',20)} H${X(100)}" stroke="${s.stripe}" stroke-width="3.6"/>`});
+ const pants=`M${X(65)} ${y('wa',-2)} L${X(135)} ${y('wa',-2)} C${X(141)} ${y('wa',20)} ${X(142)} ${y('kn',-22)} ${X(138)} ${y('kn',6)} L${X(106)} ${y('kn',8)} C${X(106)} ${y('kn',-14)} ${X(104)} ${y('wa',38)} ${X(100)} ${y('wa',29)} C${X(96)} ${y('wa',38)} ${X(94)} ${y('kn',-14)} ${X(94)} ${y('kn',8)} L${X(62)} ${y('kn',6)} C${X(58)} ${y('kn',-22)} ${X(59)} ${y('wa',20)} ${X(65)} ${y('wa',-2)} Z`;
+ const side=(m)=>`<path d="M${X(m?133:67)} ${y('wa',-4)} C${X(m?138:62)} ${y('wa',22)} ${X(m?139:61)} ${y('kn',-20)} ${X(m?135:65)} ${y('kn',10)}" stroke="${p.stripe}" stroke-width="6.5" fill="none"/>`;
+ const P=piece(pants,p.c,d2(p.c),p.st,[X(56),Y.wa-4,88*wd,Y.kn-Y.wa+14].map(Number),11,{ink:I,in:side(0)+side(1),top:`<path d="M${X(100)} ${y('wa',4)} V${y('wa',30)}" stroke="${INK}" stroke-width="1.8" opacity=".55"/><path d="M${X(68)} ${y('kn',-9)} Q${X(79)} ${y('kn',-15)} ${X(90)} ${y('kn',-8)} M${X(132)} ${y('kn',-9)} Q${X(121)} ${y('kn',-15)} ${X(110)} ${y('kn',-8)}" stroke="${INK}" stroke-width="2" fill="none" opacity=".35"/>`});
+ const torso=`M${X(70)} ${y('sh',-4)} C${X(84)} ${y('sh',-9)} ${X(116)} ${y('sh',-9)} ${X(130)} ${y('sh',-4)} L${X(141)} ${y('sh',24)} C${X(139)} ${y('sh',46)} ${X(135)} ${y('wa',-14)} ${X(135)} ${y('wa',3)} L${X(65)} ${y('wa',3)} C${X(65)} ${y('wa',-14)} ${X(61)} ${y('sh',46)} ${X(59)} ${y('sh',24)} Z`;
+ const T=piece(torso,j.c,d2(j.c),j.st,[X(56),Y.sh-10,88*wd,Y.wa-Y.sh+14].map(Number),21,{ink:I,top:`<path d="M${X(84)} ${y('sh',-8)} L${X(100)} ${y('sh',9)} L${X(116)} ${y('sh',-8)}" stroke="${j.trim}" stroke-width="5" fill="none"/>`})+(t.flip?mir(num(t.num||12,100,Y.sh+19,tall?6.2:6.8,j.num,j.numol||INK),100):num(t.num||12,100,Y.sh+19,tall?6.2:6.8,j.num,j.numol||INK))+`<path d="M${X(65)} ${y('wa',1)} H${X(135)}" stroke="${INK}" stroke-width="9"/><path d="M${X(66)} ${y('wa',1)} H${X(134)}" stroke="${j.trim}" stroke-width="5"/><rect x="95" y="${y('wa',-3)}" width="10" height="8" rx="1.5" fill="#d5dae6" stroke="${INK}" stroke-width="1.5"/>`;
+ const armUp=seed=>{const sl='M73 88 C60 82 47 80 36 68 L18 86 C30 103 46 114 63 122 C69 110 73 100 73 88 Z',fo=(w,c)=>`<path d="M27 82 L23 74 L30 44" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" fill="none"/>`;
+  return[fo(19+I*2,INK)+fo(18,sk),hand(31,42,186,1,gl,t.cuff||j.trim,I),piece(sl,j.c,d2(j.c),j.st,[12,62,64,64],seed,{ink:I,in:`<path d="M42 62 L20 92" stroke="${j.trim}" stroke-width="6"/>`})]};
+ const arm=(pose,seed)=>{if(pose==='up')return armUp(seed);const q=pose==='hip'?{e:[21,Y.sh+58],h:[57,Y.wa+9]}:pose==='ball'?{e:[28,Y.sh+52],h:[29,Y.sh+82]}:{e:[31,Y.sh+52],h:[34,Y.sh+90]},e=[X(q.e[0]),q.e[1]],h=[X(q.h[0]),q.h[1]];
+  const sl=`M${X(72)} ${y('sh',-4)} C${X(52)} ${y('sh',-5)} ${X(38)} ${y('sh',4)} ${X(34)} ${y('sh',22)} L${f1(+e[0]-7)} ${f1(e[1]-14)} L${f1(+e[0]+19)} ${f1(e[1]-3)} L${X(63)} ${y('sh',30)} C${X(68)} ${y('sh',18)} ${X(72)} ${y('sh',8)} ${X(72)} ${y('sh',-4)} Z`;
+  const fore=`<path d="M${+e[0]+4} ${e[1]-6} L${e[0]} ${e[1]+2} L${h[0]} ${h[1]}" stroke="${INK}" stroke-width="${19+I*2}" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M${+e[0]+4} ${e[1]-6} L${e[0]} ${e[1]+2} L${h[0]} ${h[1]}" stroke="${sk}" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" fill="none"/>`;
+  const A=pose==='hip'?[-58,.92,3,-1]:pose==='ball'?[2,1,0,-5]:[4,1,0,-9],g=hand(+h[0]+A[2],h[1]+A[3],A[0],A[1],gl,t.cuff||j.trim,I);
+  const S=piece(sl,j.c,d2(j.c),j.st,[X(12),Y.sh-6,64,64].map(Number),seed,{ink:I,in:`<path d="M${f1(+e[0]-10)} ${f1(e[1]-23)} L${f1(+e[0]+24)} ${f1(e[1]-9)}" stroke="${j.trim}" stroke-width="6"/>`});
+  /* the ball is in front of the whole arm; only the fingers go over it */
+  return pose==='ball'?[fore,S,football(+h[0]-1,h[1]+23,-24,1.22)+g]:[fore,g,S]};
+ const L=arm(v==='w'?'up':v==='a'?'':v==='b'||v==='l'?'hip':'ball',31),R=arm(v==='w'?'up':v==='a'||v==='b'?'':'hip',41),neck=`<path d="M${X(86)} ${y('sh',-16)} H${X(114)} V${y('sh',-2)} L100 ${y('sh',8)} L${X(86)} ${y('sh',-2)} Z" fill="${dk(sk,.28)}" stroke="${INK}" stroke-width="${I*2}"/>`;
+ const HD=t.nohead?'':v==='a'?`<g transform="translate(54 1) scale(.92)">${helmFront(t,{ink:3})}</g>`:`<g transform="${v==='l'?'rotate(17 96 84) translate(47 7) scale(.93)':v==='w'?'rotate(-7 98 84) translate(48 2) scale(.93)':`translate(${tall?55:48} ${tall?4:2}) scale(${tall?.78:.93})`}">${helmSide(t,{ink:tall?3.2:2.8})}</g>`;
+ return`<ellipse cx="100" cy="${y('an',17)}" rx="62" ry="8" fill="#000" opacity=".28"/>`+shoe+mir(shoe,100)+sockS()+mir(sockS(),100)+P+neck+(v==='a'?L[0]+L[1]+mir(R[0]+R[1],100):'')+T+(v==='a'?L[2]+mir(R[2],100):L[0]+L[1]+L[2]+mir(R[0]+R[1]+R[2],100))+HD+(t.badge&&!t.nohead?decal(t.badge,76,58,19,22):'')+(t.patch?decal(t.patch,152,112,25,29):'')}
+/* t.badge (helmet) and t.patch (sleeve) = {g: the emblem's own svg shapes, vb: [x,y,w,h] to show} */
+function decal(d,x,y,h,m){let w=h*d.vb[2]/d.vb[3];if(w>m){h=f1(h*m/w);w=m}return`<svg x="${f1(x-w/2)}" y="${f1(y-h/2)}" width="${f1(w)}" height="${h}" viewBox="${d.vb.join(' ')}">${d.g}</svg>`}
+const svg=(b,w,h,px,lab)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${px}" role="img" aria-label="${lab||''}">${b}</svg>`;
+/* a season emblem as a small sticker: inner = the emblem's svg shapes on its 320x180 tile (no midfield line), rank 0..9 = COPPER..HALL OF FAME.
+   It takes off the sunburst and the rainbow, which are too fine at this size. The crop boxes fit S01; check them on a new season. */
+const CROP=[[112,34,96,96],[72,30,176,104],[110,22,100,116],[110,22,100,116],[106,10,108,130],[96,16,128,132],[94,20,132,148],[62,16,196,124],[92,8,136,134],[84,4,152,146]];
+const crest=(inner,rank)=>({vb:CROP[rank],g:inner.replace(/<path d="M160 90 L[^>]*opacity[^>]*>/g,'').replace(/<path d="M[0-9.]+ [0-9.]+ A[^>]*stroke-width="5".>/g,'')});
+return{STYLES,STRIPES,crest,player:(t,v,px)=>svg(ptPlayer(t,v||'b'),200,300,px,'player'),helmSide:(t,px)=>svg(`<g transform="translate(0 1)">${helmSide(t)}${t.badge?decal(t.badge,30,60,20.4,23.7):""}</g>`,130,98,px,'helmet, side'),helmFront:(t,px)=>svg(helmFront(t),100,100,px,'helmet, front'),mix,dk,lt}})();
+if(typeof module!=='undefined')module.exports=PPTEAM;
+
+/* ---------- HQ 0.46 (board #593): MY TEAM on HQ, look only. The phone (v5.95, its mte.js) keeps a league team's new uniforms in ONE map of the wardrobe, wd.k:
+   {u: the one worn, e: the third color, me: [season, rank] emblem at midfield, L: [uniform...], f: {lg logo (-1 = the wing), on: the field was picked, ez, mid, fl, em}}.
+   One uniform: n name; helmet hc hs sp sn sc hm hl he; jersey jc js jt jn je; pants pc ps pt; socks kc kt; gloves gc; shoes zc. Every value comes from a friend's phone, so each is checked here.
+   The art is src/teamart.js, a byte copy of the game's file (PPTEAM). A picture is always an <img> with an SVG in it: it runs no code. ---------- */
+var KIT = (function(){
+  var HEX = /^#[0-9a-f]{6}$/i, MAXU = 6, INK = '#17191f', WHITE = '#f4f4f8';
+  var LOGOS = [['M', 'LETTER'], ['star', 'STAR'], ['ball', 'BALL'], ['dia', 'DIAMOND'], ['plus', 'PLUS'], ['peak', 'PEAK'], ['bolt', 'BOLT'], ['spark', 'SPARK'], ['shield', 'SHIELD'], ['burst', 'BURST'], ['crown', 'CROWN'], ['crest', 'CREST']];
+  var MID = ['NONE', 'PANTHER', 'MONOGRAM', 'STAR', 'SHIELD'], EZ = ['STRIPES', 'SOLID', 'SLASHES', 'CHEVRONS', 'CHECKER', 'DIAMONDS'];
+  var RANKS = ['COPPER', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'ALL-PRO', 'LEGEND', 'HALL OF FAME'];
+  var P = {star:'M0 -10 L2.9 -3.1 L9.5 -3.1 L4.3 1.2 L5.9 8.1 L0 4.2 L-5.9 8.1 L-4.3 1.2 L-9.5 -3.1 L-2.9 -3.1 Z', dia:'M0 -10 L8 0 L0 10 L-8 0 Z', plus:'M-3 -10 H3 V-3 H10 V3 H3 V10 H-3 V3 H-10 V-3 H-3 Z', peak:'M-10 8 L0 -9 L10 8 Z',
+    bolt:'M2 -10 L-7 2 H-1 L-3 10 L7 -3 H1 Z', spark:'M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z', shield:'M0 -10 L8 -7 V0 C8 5 4 8 0 10 C-4 8 -8 5 -8 0 V-7 Z',
+    burst:'M0 -10 L2 -4 L7 -7 L4 -2 L10 0 L4 2 L7 7 L2 4 L0 10 L-2 4 L-7 7 L-4 2 L-10 0 L-4 -2 L-7 -7 L-2 -4 Z', crown:'M-9 6 L-10 -6 L-5 -1 L0 -9 L5 -1 L10 -6 L9 6 Z'};
+  function isMap(o){ return !!o && typeof o === 'object' && !Array.isArray(o); }
+  function hx(v, d){ return typeof v === 'string' && HEX.test(v) ? v.toLowerCase() : d; }
+  function nameOf(list, id){ for (var i = 0; i < list.length; i++) if (list[i][0] === id) return list[i][1]; return null; }
+  function pick(list, id, d){ return typeof id === 'string' && nameOf(list, id) ? id : d; }
+  function whole(v, a, b, d){ return Number.isInteger(v) && v >= a && v <= b ? v : d; }
+  function em(x){ return Array.isArray(x) && Number.isInteger(x[0]) && x[0] >= 0 && x[0] < 50 && Number.isInteger(x[1]) && x[1] >= 0 && x[1] < 10 ? [x[0], x[1]] : null; }
+  function one(u, i){
+    if (!isMap(u) || !hx(u.hc) || !hx(u.jc) || !hx(u.pc)) return null;
+    var sc = Array.isArray(u.sc) ? u.sc : [];
+    return {n:(typeof u.n === 'string' ? u.n : '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8) || 'ALT ' + (i + 1),
+      hc:hx(u.hc), hs:pick(PPTEAM.STYLES, u.hs, 'solid'), sp:pick(PPTEAM.STRIPES, u.sp, 'none'), sn:whole(u.sn, 1, 3, 1), sc:[0, 1, 2].map(function(j){ return hx(sc[j], INK); }), hm:hx(u.hm, '#cfd3dc'), hl:hx(u.hl, WHITE), he:em(u.he),
+      jc:hx(u.jc), js:pick(PPTEAM.STYLES, u.js, 'solid'), jt:hx(u.jt, WHITE), jn:hx(u.jn, WHITE), je:em(u.je),
+      pc:hx(u.pc), ps:pick(PPTEAM.STYLES, u.ps, 'solid'), pt:hx(u.pt, hx(u.jc)), kc:hx(u.kc, hx(u.jc)), kt:hx(u.kt, WHITE), gc:hx(u.gc, WHITE), zc:hx(u.zc, INK)};
+  }
+  /* the checked look of a wardrobe, or null (no new look, or a broken one: the plain uniforms are shown as before) */
+  function read(wd){
+    var k = isMap(wd) ? wd.k : null; if (!isMap(k) || !Array.isArray(k.L)) return null;
+    var L = [], at = {};
+    k.L.slice(0, MAXU).forEach(function(u, i){ var x = one(u, i); if (x){ at[i] = L.length; L.push(x); } });
+    if (!L.length) return null;
+    /* which one is worn: the wardrobe's own choice wins (his own uniforms stand after the built ones, in the same order); it can also be a plain one, picked on the page before a game */
+    var u = whole(k.u, 0, MAXU - 1, 0), sel = wd.sel, j = Array.isArray(wd.jersey) ? wd.jersey : [], own = -1;
+    for (var i = 0; i < j.length && own < 0; i++) if (j[i] && j[i].o) own = i;
+    if (isMap(sel) && own >= 0){ var s = ['helmet', 'jersey', 'pants', 'socks'].map(function(c){ return sel[c] | 0; }); u = s.every(function(v){ return v === s[0]; }) ? s[0] - own : -1; }
+    var f = isMap(k.f) ? k.f : {}, o = {u:u in at ? at[u] : -1, e:hx(k.e, WHITE), me:em(k.me), L:L, lg:whole(f.lg, -1, LOGOS.length - 1, -1), field:null};
+    if (f.on) o.field = {ez:isMap(f.x) && f.x.ez === 'none' ? 'NONE' : EZ[whole(f.ez, 0, 5, 0)],   /* HQ 0.48 (#661): NONE is saved as ez 0 with x.ez 'none' */
+       mid:f.em === true && o.me ? null : MID[whole(f.mid, 0, 4, 3)]};
+    return o;
+  }
+  function gap(a, b){ var l = function(h){ var n = parseInt(h.slice(1), 16); return ((n >> 16) & 255) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11; }; return Math.abs(l(a) - l(b)); }
+  function logo(i, x, y, r, c, letter){
+    var k = LOGOS[i][0], tr = 'transform="translate(' + x + ' ' + y + ') scale(' + r / 10 + ')"', g;
+    if (k === 'M') g = '<text ' + tr + ' x="0" y="5" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="15" fill="' + c + '">' + (String(letter || '').toUpperCase().replace(/[^A-Z0-9]/g, '')[0] || 'M') + '</text>';
+    else if (k === 'ball') g = '<g ' + tr + '><ellipse rx="10" ry="6.5" fill="' + c + '" transform="rotate(-25)"/><path d="M-4 2 L4 -2 M-2 -1.5 L-1 1.5 M1 -2.5 L2 .5" stroke="#000" stroke-opacity=".45" stroke-width="1.4" fill="none"/></g>';
+    else if (k === 'crest') g = '<g ' + tr + '><circle r="10" fill="#f2c230" stroke="#7d5a05" stroke-width="1.5"/><polygon points="0,-7 6,-2 4,6 -4,6 -6,-2" fill="#e33333" stroke="#6e0f0f"/></g>';
+    else g = '<path ' + tr + ' d="' + P[k] + '" fill="' + c + '"/>';
+    return '<g stroke="#0b0b12" stroke-width="1.1" stroke-linejoin="round">' + g + '</g>';
+  }
+  /* ----- the ranked seasons' emblems: files beside the page (seasons/, the game's own); without them the words are enough ----- */
+  var SEA = {tab:null, art:{}, wait:null};
+  function get(f){ return fetch('seasons/' + f).then(function(r){ if (!r.ok) throw new Error('no file'); return r.json(); }); }
+  function load(list){          /* list = emblems; resolves when what can be had is here; never rejects */
+    if (typeof fetch !== 'function' || !/^https?:$/.test(location.protocol)) return Promise.resolve(false);
+    SEA.wait = SEA.wait || get('current.json').then(function(o){ if (Array.isArray(o.seasons)) SEA.tab = o.seasons.slice(0, 50); }).catch(function(){ SEA.wait = null; });
+    return Promise.resolve(SEA.wait).then(function(){ return Promise.all(list.map(function(m){ var f = fileOf(m[0]); if (!f || SEA.art[f]) return null;
+      return get(f).then(function(o){ if (Array.isArray(o.ranks) && o.ranks.length === 10 && isMap(o.letters)) SEA.art[f] = o; }).catch(function(){}); })); }).then(function(){ return true; });
+  }
+  function fileOf(i){ if (!SEA.tab) return null; for (var k = Math.min(i, SEA.tab.length - 1); k >= 0; k--){ var f = SEA.tab[k] && SEA.tab[k].art; if (typeof f === 'string' && /^s\d\d(-[a-z0-9]{1,8})?\.json$/.test(f)) return f; } return null; }
+  function emName(m){ var e = SEA.tab && SEA.tab[m[0]], nm = e && typeof e.name === 'string' ? ' ' + e.name.slice(0, 24) : ''; return RANKS[m[1]] + ', SEASON ' + (m[0] + 1) + nm; }
+  /* the letters of an emblem are shapes in the art file (the game's sea.js seaText) */
+  function letters(s, G){
+    return s.replace(/<text([^>]*)>([^<]*)<\/text>/g, function(all, a, t){
+      function at(k, d){ var q = a.match(new RegExp(' ' + k + '="([^"]*)"')); return q ? q[1] : d; }
+      var T = G[at('f') ? 'R' : 'U'], z = +at('font-size') / 100, ls = +at('letter-spacing', 0), sw = +at('stroke-width', 0), w = 0, i, c, o = '';
+      for (i = 0; i < t.length; i++) w += T[t[i]][0] * z + ls;
+      var x = +at('x') - w / 2, y = +at('y');
+      for (i = 0; i < t.length; i++){ c = T[t[i]]; if (c[1]) o += '<path transform="translate(' + x.toFixed(2) + ' ' + y + ') scale(' + z + ')" d="' + c[1] + '"/>'; x += c[0] * z + ls; }
+      return '<g' + a.replace(/ (x|y|f|font-size|letter-spacing|stroke-width)="[^"]*"/g, '') + (sw ? ' stroke-width="' + (sw / z).toFixed(1) + '"' : '') + '>' + o + '</g>';
+    });
+  }
+  function crest(m){
+    var A = m && SEA.art[fileOf(m[0])]; if (!A) return null;
+    try { var p = 'e' + m[0] + 'r' + m[1] + '_';
+      return PPTEAM.crest(letters(A.ranks[m[1]], A.letters).replace(/ id="([^"]+)"/g, ' id="' + p + '$1"').replace(/url\(#([^)]+)\)/g, 'url(#' + p + '$1)').replace(/href="#([^"]+)"/g, 'href="#' + p + '$1"'), m[1]);
+    } catch (e){ return null; }
+  }
+  /* what the art file wants to know about one uniform of a team t with the look k */
+  function team(u, k, t){
+    var b = crest(u.he), art = k.lg < 0 ? '' : logo(k.lg, 49, 46, b ? 14 : 16, u.sp === 'half' && gap(u.hl, u.sc[0]) < 40 ? k.e : u.hl, t.name);
+    return {c:[UF.full(t.col.c), UF.full(t.col.d), k.e], num:12, badge:b, patch:crest(u.je), skin:'#f1c9a0', helm:{c:u.hc, st:u.hs, stripe:{id:u.sp, n:u.sn, cs:u.sc}, mask:u.hm, logo:u.hl, art:art},
+      jer:{c:u.jc, st:u.js, trim:u.jt, num:u.jn}, pan:{c:u.pc, st:u.ps, stripe:u.pt}, sock:{c:u.kc, stripe:u.kt}, glove:u.gc, cuff:u.jt, shoe:u.zc};
+  }
+  function src(u, k, t){ try { return 'data:image/svg+xml,' + encodeURIComponent(PPTEAM.player(team(u, k, t), 'b', 200).replace(' width="200"', ' width="400" height="600"')); } catch (e){ return ''; } }
+  function emblems(k){ var o = k.me && k.field && !k.field.mid ? [k.me] : []; k.L.forEach(function(u){ if (u.he) o.push(u.he); if (u.je) o.push(u.je); }); return o; }
+  return {read:read, src:src, load:load, emblems:emblems, emName:emName, LOGOS:LOGOS, style:function(id){ return nameOf(PPTEAM.STYLES, id); }, stripe:function(id){ return nameOf(PPTEAM.STRIPES, id); }};
+})();
+
+/* the uniforms a person made on his phone's MY TEAM screen: big players, the worn one marked */
+function kitBlock(t, k){
+  var names = [];
+  function emWord(m){ var s = el('span', null, KIT.emName(m)); names.push([s, m]); return s; }
+  function dot(c, w){ return el('span', {class:'kdot', style:'background:' + c, title:w + ' ' + c}); }
+  function line(h, kids){ return el('div', null, [el('b', null, h + ' ')].concat(kids)); }
+  function sty(id){ return id === 'solid' ? '' : ' ' + KIT.style(id); }
+  var imgs = [], grid = el('div', {class:'kitg', id:'kitGrid'}, k.L.map(function(u, i){
+    var im = el('img', {class:'kitp', src:KIT.src(u, k, t), width:'200', height:'300', alt:u.n + ' uniform of ' + t.name}); imgs.push([im, u]);
+    return el('div', {class:'kit' + (i === k.u ? ' on' : ''), 'data-kit':u.n}, [im, el('b', {class:'kitn'}, u.n + (i === k.u ? ' (WORN)' : '')), el('div', {class:'note unip'}, [
+      line('HELMET', [dot(u.hc, 'shell'), dot(u.hm, 'facemask'), sty(u.hs), u.sp === 'none' ? '' : ' ' + KIT.stripe(u.sp) + (u.sp === 'half' || u.sp === 'split' ? '' : ' STRIPE')]),
+      u.he ? line('ON THE HELMET', [emWord(u.he)]) : null,
+      line('JERSEY', [dot(u.jc, 'main'), dot(u.jt, 'trim'), dot(u.jn, 'number'), sty(u.js)]), u.je ? line('ON THE SLEEVE', [emWord(u.je)]) : null,
+      line('PANTS', [dot(u.pc, 'main'), dot(u.pt, 'stripe'), sty(u.ps)]), line('SOCKS', [dot(u.kc, 'main'), dot(u.kt, 'stripe')]),
+      line('GLOVES, SHOES', [dot(u.gc, 'gloves'), dot(u.zc, 'shoes')])])]);
+  }));
+  var f = k.field, out = [grid, el('div', {class:'note', id:'kitTeam'}, [line('TEAM COLORS', [dot(UF.full(t.col.c), 'main'), dot(UF.full(t.col.d), 'second'), dot(k.e, 'third')]), line('LOGO', [k.lg < 0 ? 'WING' : KIT.LOGOS[k.lg][1]]),
+    f ? line('HOME FIELD', ['END ZONES ' + f.ez + ', MIDFIELD ', f.mid ? f.mid : emWord(k.me)]) : null])];
+  var need = KIT.emblems(k);
+  if (need.length) KIT.load(need).then(function(ok){ if (!ok) return; imgs.forEach(function(x){ if (x[1].he || x[1].je) x[0].setAttribute('src', KIT.src(x[1], k, t)); }); names.forEach(function(x){ x[0].textContent = KIT.emName(x[1]); }); });
+  return out;
 }
 
 /* ---------- HQ 0.9 UNIFORMS, HQ 0.13 look-only. The phone's way: PRIMARY and SECONDARY build HOME, AWAY and (when neither color is white) WHITE; a team may also carry a
@@ -5618,15 +5873,19 @@ function lookPieces(u){
 /* the UNIFORMS card on the team page: read only, every uniform the team has */
 function lookCard(main, m, t){
   if (!t || !t.col) return;
-  var sets = lookSets(t), card = el('div', {class:'panel', id:'lookCard'}, [el('h2', null, 'UNIFORMS')]);
+  var sets = lookSets(t), card = el('div', {class:'panel', id:'lookCard'}, [el('h2', null, 'UNIFORMS')]), k = KIT.read(t.wd), box = card;
+  if (k){                                    /* HQ 0.46: the new look first, the plain uniforms folded below it */
+    kitBlock(t, k).forEach(function(x){ card.appendChild(x); });
+    box = el('details', {class:'more', id:'lookPlain'}, [el('summary', null, 'THE PLAIN COLORS PLAYERS WEAR IN GAMES')]); card.appendChild(box);
+  }
   sets.forEach(function(r){
     var cv = el('canvas', {class:'uni', 'data-uni':r.n, 'aria-label':r.n + ' uniform of ' + t.name});
-    card.appendChild(el('div', {class:'pvrow', 'data-uniform':r.n}, [el('b', null, r.n + (r.own ? ' (YOURS)' : '')), cv,
+    box.appendChild(el('div', {class:'pvrow', 'data-uniform':r.n}, [el('b', null, r.n + (r.own ? ' (YOURS)' : '')), cv,
       el('div', {class:'note unip'}, lookPieces(r.u).map(function(x){ return el('div', null, [el('b', null, x[0] + ' '), x[1]]); }).concat(r.worn.length ? [el('div', {class:'unow'}, 'WORN: ' + r.worn.join(', '))] : []))]));
     setTimeout(function(){ UF.paint(cv, r.u, 5); }, 0);
   });
   var set = UF.build(t.col.c, t.col.d);
-  card.appendChild(el('p', {class:'note', id:'lookNote'}, sets[0] && sets[0].from === 'wardrobe'
+  box.appendChild(el('p', {class:'note', id:'lookNote'}, sets[0] && sets[0].from === 'wardrobe'
     ? 'This team has its own wardrobe, piece by piece, as the phone saved it.' + (sets.some(function(r){ return r.own; }) ? ' YOURS marks an uniform made by hand on the phone.' : '')
     : 'HOME is the primary color with secondary stripes; AWAY is the reverse' + (set.white ? '; neither color is white, so a third WHITE uniform is added, with the primary color as its trim.' : '.')));
   card.appendChild(el('p', {class:'note', id:'lookRO'}, 'HQ only shows the uniforms. Change the colors, the wardrobe and your own uniforms in the game on your phone.'));

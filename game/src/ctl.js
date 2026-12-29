@@ -27,7 +27,7 @@ const CTL_TABLE={
 const CTL_SET={};for(const k in CTL_TABLE)CTL_SET[k]=new Set(CTL_TABLE[k]);
 const CTL={want:{},win:false,last:''};
 function ctlWant(id,on){CTL.want[id]=!!on}
-/* v5.85: the quiz has none of a play's buttons (#523), and a STADIUM pass has no BULLET / SOFT button: a tap is a bullet, a hold a lob (#551) */
+/* v5.85: the quiz has none of a play's buttons (#523), and a GRIDIRON pass has BULLET with a pull only: with buttons a tap is a bullet, a hold a lob (#551) */
 const CTL_QZ=new Set(['bPlay','bChk','bRun','prcb','hstrip','bMot']);
 const CTL_OSC=new Set(['bPlay','bRun','bChk']);   /* v6.22 (#648): the buttons on the screen have their jobs (osc.js) */
 const ctlNo=id=>{try{return CTL_QZ.has(id)&&QPX.quizOn()||CTL_OSC.has(id)&&OSC.has()||id==='bPlay'&&!THR.bul()&&(document.getElementById('app').classList.contains('n3ps')||n3Game()&&document.getElementById('bPlay').dataset.m==='bullet')}catch(e){return false}};   /* v5.90 (#569 3): nor in the moment between the catch and JUKE */

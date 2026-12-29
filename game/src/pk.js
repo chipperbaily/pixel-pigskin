@@ -7,6 +7,7 @@
    Skipped: a kind this file doesn't know, a bad entry, an id listed twice, an id in PK_HIDE (the game's right to hide one). No pack yet or an older pack: no rows, and setup.opts is not there.
    RANKED and online games never send options: the pack's own defaults play. The list of the last pack is kept (pixelPigskin.pkList), so the rows are there before the first kickoff of a session. ---------- */
 const PK_K='pixelPigskin.pk.',PK_LK='pixelPigskin.pkList',PK_HIDE=new Set(),PK_MAX=40,PKO={src:null,list:[]};
+const PK_CAMN={today:'NORMAL',tight:'CLOSE',high:'HIGH',coach:'WIDE',arcade:'ARCADE'};   /* v6.26 (#660): CAMERA STYLE, the five a player can pick; a style that isn't here any more plays as NORMAL */
 /* v5.80 (#487): a refused row says why in the console, once, so the pack's chat can see it. Ids may have a dot; a choice may have up to 10 */
 const PK_NO=new Set();function pkoNo(o,why){try{const t='pack setting refused: '+String(o&&o.id)+' ('+why+')';if(PK_NO.has(t))return;PK_NO.add(t);console.warn(t)}catch(e){quiet('pk:pkoNo',e)}}
 function pkoCheck(a){const out=[],seen=new Set();if(!Array.isArray(a))return out;
@@ -24,14 +25,16 @@ function pkoNum(e,v){v=isFinite(v)?v:e.def==null?e.min:e.def;return Math.max(e.m
 /* the list: the loaded pack's, or (before the first kickoff) the one kept from the last pack this phone played */
 function pkoList(){const P=typeof PPNEW!=='undefined'&&PPNEW&&typeof PPNEW.play==='function'?PPNEW:null,src=P||'kept';if(PKO.src===src)return PKO.list;PKO.src=src;let a=null;
  try{if(P){a=typeof P.options==='function'?fnRows(P.options({trick:1})):[];try{lsSet(PK_LK,JSON.stringify(pkoCheck(a)))}catch(e){quiet('pk:pkoList',e)}}else a=fnRows(JSON.parse(lsGet(PK_LK)||'null')||PK_DEF)}catch(e){a=[]}
- return PKO.list=pkoCheck(a)}
+ PKO.list=pkoCheck(a);const e=PKO.list.find(x=>x.id==='cam_preset');if(e)e.all=e.choices.map(c=>c[0]),e.choices=e.choices.filter(c=>PK_CAMN[c[0]]).map(c=>[c[0],PK_CAMN[c[0]]]);return PKO.list}
 /* the default: the play style's own, if the pack gives one, else def */
 function pkoDef(e){try{if(e.id==='style'&&e.choices&&e.choices.some(c=>c[0]==='arcade'))return'arcade';   /* v5.83 (#521): STADIUM's own default in every play style */
  const v=e.defBy&&e.defBy[styCur()];if(v==null)return e.def;return e.kind==='switch'?v===true:e.kind==='slider'?pkoNum(e,+v):e.choices.some(c=>c[0]===String(v))?String(v):e.def}catch(x){return e.def}}
 /* the pack's CAMERA groups are drawn on SETTINGS > CAMERA, the rest under PLAY (stp.js) */
 const pkoCam=e=>/^CAMERA/i.test(e.group);
 function pkoReset(f){for(const e of pkoList().filter(f))try{localStorage.removeItem(PK_K+e.id)}catch(x){/*fine: storage*/}pkoTell()}
-function pkoGet(e){const w=SET_OV['pk.'+e.id];if(w!=null)return w;let r=null;try{r=localStorage.getItem(PK_K+e.id)}catch(x){/*fine: storage*/}if(r==null)return pkoDef(e);if(e.kind==='switch')return r==='1'?true:r==='0'?false:pkoDef(e);if(e.kind==='slider')return r===''||!isFinite(+r)?pkoDef(e):pkoNum(e,+r);return e.choices.some(c=>c[0]===r)?r:pkoDef(e)}
+function pkoGet(e){const w=SET_OV['pk.'+e.id];if(w!=null)return w;
+ if(e.id==='cam_tryout'&&!devOn())return false;if(e.id==='cam_preset'&&devOn()){const x={TV:'broadcast',OWN:'custom'}[setGet('camx')];if(x&&e.all.includes(x))return x}   /* v6.26 (#655): test tools, DEVELOPER only */
+ let r=null;try{r=localStorage.getItem(PK_K+e.id)}catch(x){/*fine: storage*/}if(r==null)return pkoDef(e);if(e.kind==='switch')return r==='1'?true:r==='0'?false:pkoDef(e);if(e.kind==='slider')return r===''||!isFinite(+r)?pkoDef(e):pkoNum(e,+r);return e.choices.some(c=>c[0]===r)?r:pkoDef(e)}
 /* a change counts from the next snap (the play waiting at the line is made again), and at once in the view */
 function pkoTell(){try{if(G&&G.mode==='presnap')PEN.sig=''}catch(x){quiet('pk:pkoTell',x)}try{if(N3.v&&typeof N3.v.options==='function'){const o=pkoOpts();if(o)N3.v.options(o)}}catch(x){quiet('pk:pkoTell',x)}}
 function pkoSet(id,v){const e=pkoList().find(x=>x.id===id);if(!e)return;delete SET_OV['pk.'+id];try{localStorage.setItem(PK_K+id,e.kind==='switch'?(v===true||v==='1'?'1':'0'):e.kind==='slider'?String(pkoNum(e,+v)):String(v))}catch(x){quiet('pk:pkoSet',x)}
@@ -39,9 +42,10 @@ function pkoSet(id,v){const e=pkoList().find(x=>x.id===id);if(!e)return;delete S
 function pkoOn(e,L,dep){if((dep|0)>6)return false;const val=id=>{const o=L.find(x=>x.id===id);return o?(pkoOn(o,L,(dep|0)+1)?pkoGet(o):o.def):undefined},is=(id,v)=>{const g=val(id);return g!==undefined&&String(g)===String(v)};
  if(e.scope!=='stadium'&&e.id!=='style'&&!is('style','arcade'))return false;if(e.scope==='fun'&&e.id!=='fun'&&!is('fun',true))return false;
  if(e.showIf)for(const k in e.showIf)if(!is(k,e.showIf[k]))return false;return true}
-const pkoFair=()=>{try{return!!(G&&(G.online||rkOf()))||!!(typeof OL!=='undefined'&&OL.on)||rkInGame()}catch(e){return true}};
-/* what the pack gets; null = nothing (no options, RANKED, online) */
-function pkoOpts(){try{const L=pkoList();if(!L.length||pkoFair())return null;const o={};for(const e of L)o[e.id]=pkoOn(e,L)?pkoGet(e):e.def;return o}catch(e){return null}}
+const pkoFair=()=>{try{return!!(G&&(G.online||rkOf()||G.daily))||!!(typeof OL!=='undefined'&&OL.on)||rkInGame()}catch(e){return true}};
+/* what the pack gets; null = nothing (no options, RANKED, online). v6.29 (#675): KNOCKOUT and DAILY are the same game for everybody: ARCADE, the rest as the pack has it; only the camera is the player's own.
+   (Nothing at all, as KNOCKOUT had it until then, is the pack's SIM) */
+function pkoOpts(){try{const L=pkoList();if(!L.length)return null;const o={};if(G&&(G.ko||G.daily)){for(const e of L)o[e.id]=e.id==='style'?'arcade':pkoCam(e)&&pkoOn(e,L)?pkoGet(e):e.def;return o}if(pkoFair())return null;for(const e of L)o[e.id]=pkoOn(e,L)?pkoGet(e):e.def;return o}catch(e){return null}}
 /* host = what the game can do for an option that needs it: {trick:1} (n3f.js). Not quarter: the length is QUICK PLAY > MORE's own row (v5.83). The game's own rows (PK_HOST) stay out of the setup */
 {const s0=peSetup;peSetup=function(){const r=s0.apply(this,arguments);try{const o=r&&pkoOpts();if(o){for(const k of PK_HOST)delete o[k];r.opts=o}}catch(e){quiet('pk:peSetup',e)}return r}}
 /* one option in the shared row look (stp.js makes the tile) */

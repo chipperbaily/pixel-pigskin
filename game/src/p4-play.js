@@ -97,7 +97,7 @@ function drawField(){
  if(flMidGet()===3){const mx=Math.round(sx(50)),my=Math.round(sy(20));if(mx>-60&&mx<W+60){cx.save();cx.translate(mx,my);cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=3;cx.beginPath();cx.arc(0,0,34,0,6.283);cx.stroke();
    cx.fillStyle='rgba(255,255,255,.32)';cx.beginPath();for(let i=0;i<10;i++){const r=i%2?7:17,t=-Math.PI/2+i*Math.PI/5;cx.lineTo(Math.cos(t)*r,Math.sin(t)*r)}cx.closePath();cx.fill();cx.restore()}}
  /* team names in the end zones, bigger */
- for(const[x,n,c]of[[-5,homeN(),ezC().c],[105,homeN(),ezC().c]]){   /* v5.08 (#226): both end zones carry the home team's name */cx.save();cx.translate(sx(x),sy(20));cx.rotate(-Math.PI/2);txt(n,0,6,Math.max(8,Math.min(14,Math.floor((FB-FT-24)/Math.max(1,String(n).length)))),c,'center',true);cx.restore()}   /* v4.40 (#98 4): a long team name shrinks to fit its end zone */
+ for(const[x,n,c]of flEzGet()===6?[]:[[-5,homeN(),ezC().c],[105,homeN(),ezC().c]]){   /* v5.08 (#226): both end zones carry the home team's name */cx.save();cx.translate(sx(x),sy(20));cx.rotate(-Math.PI/2);txt(n,0,6,Math.max(8,Math.min(14,Math.floor((FB-FT-24)/Math.max(1,String(n).length)))),c,'center',true);cx.restore()}   /* v4.40 (#98 4): a long team name shrinks to fit its end zone */
  /* goal posts and pylons */
  flPosts();
  for(const px of[0,100])for(const py of[FT,FB]){const a=Math.round(sx(px));cx.fillStyle='#ff7a1a';cx.fillRect(a-3,py-3,6,6);cx.fillStyle='#ffd0a0';cx.fillRect(a-3,py-3,6,2)}
@@ -212,7 +212,7 @@ function drawAim(){
  const L=aimLanding(dx,dy),d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y)),lx=sx(L.x),rv=catchR()*UNIT,ly=L.away?(L.y<20?FT+rv:FB-rv):sy(L.y); const fl=floatF(L.x);   /* v5.11 (#229 3): a throw-away's ring is pinned just inside its sideline, so it stays on screen (3 yd out is under the scoreboard or off the bottom) */
  cx.fillStyle='#fff';for(let i=1;i<=22;i++){const u=i/22,x=qx+(lx-qx)*u,y=qy+(ly-qy)*u-Math.sin(Math.PI*u)*(.1*d+1)*5*(1+.9*fl);cx.fillRect(Math.round(x)-1,Math.round(y)-1,3,3)}
  /* v5.11 (#229 3): past the sideline (L.away) the ring is grey and dashed with THROW AWAY; in the strip where a catch is ruled out (L.oob) it is grey */
- cx.strokeStyle=L.away||L.oob?'#a8a8a8':'#ffd400';cx.lineWidth=2;if(L.away)cx.setLineDash([4,3]);cx.beginPath();cx.ellipse(lx,ly,catchR()*PPY,catchR()*UNIT,0,0,6.283);cx.stroke();cx.setLineDash([]);
+ cx.strokeStyle=L.away||L.oob?'#a8a8a8':'#ffd400';cx.lineWidth=2;if(L.away)cx.setLineDash([4,3]);cx.beginPath();cx.ellipse(lx,ly,catchR()*PPY,catchR()*UNIT,0,0,6.283);cx.stroke();cx.setLineDash([]);if(!L.away)BLT.tag(rtx,lx,ly-rv-4,W);
  if(L.away){rtx('THROW AWAY',lx,ly+(L.y<20?rv+12:-(rv+26)),6,11,'#fff','center');return}   /* above a bottom ring, clear of the bottom-right buttons */
  let best=null,bd=8;G.recs.forEach((r,i)=>{const k=dst(r,L);if(k<bd){bd=k;best=i}});
  if(best!==null){const r=G.recs[best],g=predictRec(r,d/airSpd(L.x));cx.strokeStyle=RCG[best];cx.lineWidth=2;cx.beginPath();cx.arc(sx(g.x),sy(g.y)-3,5,0,6.283);cx.stroke()}}

@@ -183,15 +183,19 @@ function lookPieces(u){
 /* the UNIFORMS card on the team page: read only, every uniform the team has */
 function lookCard(main, m, t){
   if (!t || !t.col) return;
-  var sets = lookSets(t), card = el('div', {class:'panel', id:'lookCard'}, [el('h2', null, 'UNIFORMS')]);
+  var sets = lookSets(t), card = el('div', {class:'panel', id:'lookCard'}, [el('h2', null, 'UNIFORMS')]), k = KIT.read(t.wd), box = card;
+  if (k){                                    /* HQ 0.46: the new look first, the plain uniforms folded below it */
+    kitBlock(t, k).forEach(function(x){ card.appendChild(x); });
+    box = el('details', {class:'more', id:'lookPlain'}, [el('summary', null, 'THE PLAIN COLORS PLAYERS WEAR IN GAMES')]); card.appendChild(box);
+  }
   sets.forEach(function(r){
     var cv = el('canvas', {class:'uni', 'data-uni':r.n, 'aria-label':r.n + ' uniform of ' + t.name});
-    card.appendChild(el('div', {class:'pvrow', 'data-uniform':r.n}, [el('b', null, r.n + (r.own ? ' (YOURS)' : '')), cv,
+    box.appendChild(el('div', {class:'pvrow', 'data-uniform':r.n}, [el('b', null, r.n + (r.own ? ' (YOURS)' : '')), cv,
       el('div', {class:'note unip'}, lookPieces(r.u).map(function(x){ return el('div', null, [el('b', null, x[0] + ' '), x[1]]); }).concat(r.worn.length ? [el('div', {class:'unow'}, 'WORN: ' + r.worn.join(', '))] : []))]));
     setTimeout(function(){ UF.paint(cv, r.u, 5); }, 0);
   });
   var set = UF.build(t.col.c, t.col.d);
-  card.appendChild(el('p', {class:'note', id:'lookNote'}, sets[0] && sets[0].from === 'wardrobe'
+  box.appendChild(el('p', {class:'note', id:'lookNote'}, sets[0] && sets[0].from === 'wardrobe'
     ? 'This team has its own wardrobe, piece by piece, as the phone saved it.' + (sets.some(function(r){ return r.own; }) ? ' YOURS marks an uniform made by hand on the phone.' : '')
     : 'HOME is the primary color with secondary stripes; AWAY is the reverse' + (set.white ? '; neither color is white, so a third WHITE uniform is added, with the primary color as its trim.' : '.')));
   card.appendChild(el('p', {class:'note', id:'lookRO'}, 'HQ only shows the uniforms. Change the colors, the wardrobe and your own uniforms in the game on your phone.'));

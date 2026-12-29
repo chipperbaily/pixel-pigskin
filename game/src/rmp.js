@@ -8,7 +8,7 @@ function nick(seat,d,room){try{d=d||OL.room;const u=d&&d.seats&&d.seats[seat]&&d
 /* a team of the room; mine with all its parts when it is the one I wear now */
 function roomMan(t,mine,flip,pose){let k=null;try{if(mine){const m=MTE.look('rk'),u=m.k.L[m.k.u];if(m.n.toUpperCase()===t.name.toUpperCase()&&u.jc===t.uni.jersey.main&&u.hc===t.uni.helmet.shell)k=m}
   if(!k)k=MTE.rec({id:0,name:t.name,col:t.col,uni:t.uni,two:true,wv:2},true);if(t.uni)MTE.lkMan(k,t.uni);if(!mine)k.num=54}catch(e){quiet('rmp:man',e);k=MTE.look('rk')}return MTE.man(k,pose||'b',300,flip)}
-const strip=(t,l,sw)=>sw?`<button type="button" class="on" ${sw} aria-label="Change your uniform"><b>${up(t)}</b><small>${l} ${SW}</small></button>`:`<div><b>${up(t)}</b><small>${l}</small></div>`;
+const strip=(t,l,sw)=>sw?`<button type="button" class="on" ${sw} aria-label="Change ${/ouni/.test(sw)?'their':'your'} uniform"><b>${up(t)}</b><small>${l} ${SW}</small></button>`:`<div><b>${up(t)}</b><small>${l}</small></div>`;
 /* a name with an arrow on each side (SCRIMMAGE) */
 const foot=x=>x.ar?`<section class="rms">${x.ar[0]}${strip(x.name,x.l,x.sw)}${x.ar[1]}</section>`:strip(x.name,x.l,x.sw);
 /* THE FACE-OFF (also RANKED, rkl.js, and SCRIMMAGE, qpt.js): a = the left one, b = the right one (null = nobody yet): {man the player drawn, c the color behind him, name, l the small line, sw the attribute that changes his uniform, ar two arrow buttons}; box = the middle, top = the line on top, cls */

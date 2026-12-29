@@ -265,7 +265,7 @@ function czWarn$(t,ti){
  try{const u=lgUni(t)||defaultUni(t.col),j=u.jersey.main;let m='';
   if(Math.min(cRat(j,FPAL.turf),cRat(j,FPAL.turf2))<3&&dE76(j,FPAL.turf)<40)m='Jersey looks like the turf. The outline will help.';
   if(!m&&S&&S.lg&&HOME.cz.src===S.id&&S.lg.me===ti){const o=lgNextOpp(),ou=o.uni||defaultUni(o.col);
-   if(jClose(j,ou.jersey.main)<25)m=`Jersey looks like your next opponent's. ${afIsOn()?'They will wear their second uniform.':'Turn on team color auto-fix in SETTINGS.'}`}
+   if(jClose(j,ou.jersey.main)<25)m=`Jersey looks like your next opponent's. They will wear their second uniform.`}
   return m?`<p class="czp czwr"><b class="czwi" aria-hidden="true">!</b><span>${sc(m)}</span></p>`:''}catch(e){return''}}
 function czWarnSync(){const e=$('czwarn');if(!e)return;try{const{L}=czTarget(),ti=clamp(HOME.cz.team,0,L.teams.length-1);e.innerHTML=czWarn(L.teams[ti],ti)}catch(x){quiet('hm:czWarnSync',x)}}
 function czRedraw$(){resetSprites();czDraw();czWarnSync();czRowsSync()}

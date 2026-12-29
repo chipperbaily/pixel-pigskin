@@ -20,6 +20,8 @@
 //    Cuts stay { t, ids }. A team with a wish list never holds the stage. Nothing else changes (every other call gives the same bytes as 1.3).
 //  * 1.8: AGING OFF (L.rules.age === false, lg-std 1.10 setAging): the offseason skips age +1, the yearly change and retirement (roster and pool); the free-agent pool
 //    still fades by full.fa.poolFade; the draft, free agency and the cuts run as always (the cut stage keeps every roster at its limit).
+//  * 1.9: a pick the computer makes (an AI team, pick-for-me, an empty or used-up wish list) takes no kicker while the team has its kicker; a pick a person made is never changed.
+//    A better kicker can still be signed in free agency.
 //  * Seed kinds used here: 1010 DRAFTCLASS, 1011 FAWALK, 1012 BENCH, 1013 AIPICK, 1014 DRAFTORDER, 1015 POOLFADE
 //    (plus lg-std's 1003 GROWTH, 1004 RETIRE, 1005 EDGE, 1002 SCHED). 1020 to 1031 are reserved and NOT used.
 //  * A function that throws has changed nothing. Errors are plain Errors whose message starts "lg-full:".
@@ -29,7 +31,7 @@
 //               FULL.STD.playSeason(L); FULL.offseasonFull(L);
 // =============================================================================
 const LGFULL = (function () {
-  const VERSION = 'lg-full 1.8 (aging on / off)';
+  const VERSION = 'lg-full 1.9 (no spare kicker in the draft)';
   const KIND = { DRAFTCLASS: 1010, FAWALK: 1011, BENCH: 1012, AIPICK: 1013, DRAFTORDER: 1014, POOLFADE: 1015 };
   const RESERVED = { CONTRACT: 1020, RESIGN: 1021, TRADEAI: 1030, TRADEPICK: 1031 };       // not used in this round
   // the stage list, as names (a later round inserts 'resign' after 'retire' and a trade window anywhere)
@@ -291,7 +293,10 @@ const LGFULL = (function () {
               for (const id of w) { if (taken.has(id)) continue; const c = dr.cls.find((p) => p.id === id); if (c) { cand = c; src = 'wish'; break; } }
             } else if (opts.hold) { pending = [{ t: ti, n, round }]; break; } else src = 'auto';
           }
-          if (!cand) cand = bestBy(dr.cls, (p) => gain(L, ti, p), () => STD.stream(L.rs, dr.s, KIND.AIPICK, n));
+          if (!cand) {      // 1.9: no spare kicker (only kickers left: as before)
+            const useful = count(L.teams[ti], 'K') >= minOf(L.rules).K ? dr.cls.filter((p) => p.ps !== 'K') : dr.cls;
+            cand = bestBy(useful.length ? useful : dr.cls, (p) => gain(L, ti, p), () => STD.stream(L.rs, dr.s, KIND.AIPICK, n));
+          }
           dr.cls.splice(dr.cls.indexOf(cand), 1); addPlayer(L.teams[ti], cand); dr.pk.push([ti, cand.id]);
           out.push({ n, round, t: ti, src, ...sum(cand) });
         }

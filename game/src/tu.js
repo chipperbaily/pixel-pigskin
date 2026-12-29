@@ -19,10 +19,10 @@ const tuKey=()=>TU_STEPS[TUT.step]?TU_STEPS[TUT.step][0]:'';
 const ezDrop=()=>{if(!G||!G.ez)return 0;if(TUT.on&&TUT.soft&&G.tut)return 9;const d=Math.round(S&&S.diff||5);return d<=5?2:1};
 function tutGo(){
  if(OL.on)return;let from='home';try{if((typeof HP!=='undefined'&&HP.on)||(UI&&(UI.scr==='help'||(UI.scr==='menu'&&HOME.tab==='help'))))from='help'}catch(e){quiet('tu:tutGo',e)}try{ttlHide()}catch(e){quiet('tu:tutGo',e)}
- const keep={src:XH.src,me:XH.me,opp:XH.opp,diff:XH.diff,dd:XH.dd,q:XH.q};
+ const keep={src:XH.src,me:XH.me,opp:XH.opp,diff:XH.diff,q:XH.q};
  XH.src='NFL';XH.me=0;XH.opp=1;let s=null;try{s=xhBuild()}catch(e){s=null}Object.assign(XH,keep);
  if(!s)return;
- s.r={qb:7,wr:7,rb:7,ol:7,def:7,k:7};s.qLen=90;s.dd=0;s.dcall=0;
+ s.r={qb:7,wr:7,rb:7,ol:7,def:7,k:7};s.qLen=90;
  const o=s.lg.teams[1];
  XH.prev=S;S=s;resetSprites();
  EXH={o:{name:o.name,off:3,def:3,col:o.col,uni:lgUni(o),id:o.id},home:true,first:'me',psty:null};
@@ -111,4 +111,4 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  if(S){S.adj=S.adj||{};lvAdjAnswer(S.adj,b.dataset.fg==='keep',S.season|0)}
  if(b.dataset.fg==='up'&&S){S.diff=clamp(Math.round(S.diff||5)+1,1,10);spdLevel(S.diff)}if(b.dataset.fg==='down'&&S){S.diff=clamp(Math.round(S.diff||5)-1,1,10);spdLevel(S.diff)}if(S)save();const q=document.getElementById('fgq');if(q)q.remove()}catch(x){quiet('tu:on click',x)}});
 /* v3.71: "Level: PRO" on the GAME card opens SETTINGS on the league tab, where the level row is */
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lvgo]');if(!b)return;hsSetTab('lg')}catch(x){quiet('tu:on click',x)}});
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lvgo]');if(!b)return;GSP.open('lg')}catch(x){quiet('tu:on click',x)}});

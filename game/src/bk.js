@@ -78,35 +78,6 @@ function bkPanel(html){let e=$('bk');if(!e){e=scrOvMake('bk');e.addEventListener
  e.innerHTML=html;scrOvShow('bk');return e}
 function bkClose(){scrOvHide('bk');BK.seq++;BK.code='';BK.items=null;try{if($('menu').classList.contains('on'))renderHome()}catch(x){quiet('bk:bkClose',x)}}
 const bkSet=(id,t)=>{const e=$(id);if(e)e.textContent=sc(t)};
-async function bkOpenExport(id){
- try{
-  const all=id==='all',ix=rdIdx(),e=all?null:ix.find(x=>x.id===id),seq=++BK.seq;
-  BK.mode='export';BK.id=id;BK.code='';
-  bkPanel(`<h1 class="mh">${all?'BACK UP ALL LEAGUES':'EXPORT LEAGUE'}</h1><div class="sm">${sc(`${all?ix.length+' LEAGUE'+(ix.length===1?'':'S')+' IN ONE CODE':hmEsc(e?e.name:'')}`)}</div>
-  <div class="sm" id="bkst">${sc(`BUILDING CODE...`)}</div>
-  <div class="row"><button class="btn" data-bk="copy" disabled>COPY CODE</button>${navigator.share?'<button class="btn alt" data-bk="share" disabled>SHARE</button>':''}<button class="btn alt" data-bk="file" disabled>SAVE FILE</button></div>
-  <div class="sm">${sc(`KEEP THE CODE SOMEWHERE SAFE (NOTES, EMAIL OR A FILE). TO RESTORE IT, USE IMPORT ON THE HOME PAGE.`)}</div>
-  <textarea id="bkbox" readonly style="display:none;width:100%;max-width:44em;height:7em;font:inherit;font-size:.55em;background:#16213a;color:#fff;border:.15em solid #3a4d78"></textarea>
-  <div class="row"><button class="btn alt" data-bk="close">CLOSE</button></div>`);
-  const code=await exportCode(id);if(seq!==BK.seq)return;
-  BK.code=code;
-  bkSet('bkst','CODE READY - '+code.length+' CHARACTERS ('+(code.charAt(8)==='g'?'COMPRESSED':'NOT COMPRESSED')+')');
-  document.querySelectorAll('#bk [data-bk=copy],#bk [data-bk=share],#bk [data-bk=file]').forEach(b=>b.disabled=false)
- }catch(x){bkSet('bkst',"Couldn't build the code. "+(x&&x.message?x.message:''))}}
-const bkDone=()=>bkMark(BK.id==='all'?'all':[BK.id]);
-async function bkCopy(){
- const c=BK.code,b=document.querySelector('#bk [data-bk=copy]');if(!c)return;
- const fallback=()=>{const t=$('bkbox');if(!t)return;t.style.display='block';t.value=c;t.focus();t.select();try{t.setSelectionRange(0,c.length)}catch(e){quiet('bk:fallback',e)}
-  let done=false;try{done=document.execCommand&&document.execCommand('copy')}catch(e){quiet('bk:fallback',e)}
-  if(done){bkDone();bkSet('bkst','COPIED');if(b){b.textContent='COPIED';setTimeout(()=>{b.textContent='COPY CODE'},2000)}}
-  else{bkDone();bkSet('bkst','Copy was blocked. The code is selected below: press and hold, then copy.')}};
- try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(c);bkDone();bkSet('bkst','COPIED');if(b){b.textContent='COPIED';setTimeout(()=>{b.textContent='COPY CODE'},2000)};return}}catch(e){quiet('bk:bkCopy',e)}
- fallback()}
-async function bkShare(){try{await navigator.share({title:'Pixel Pigskin backup',text:BK.code});bkDone();bkSet('bkst','SHARED')}catch(e){if(!e||e.name!=='AbortError')bkSet('bkst','Sharing failed. Use COPY CODE or SAVE FILE.')}}
-function bkFile(){try{
- const ix=rdIdx(),e=ix.find(x=>x.id===BK.id),nm=BK.id==='all'?'all-leagues':String(e?e.name:'league').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||'league';
- const a=document.createElement('a'),u=URL.createObjectURL(new Blob([BK.code],{type:'text/plain'}));a.href=u;a.download='pixel-pigskin-'+nm+'.txt';a.style.display='none';document.body.appendChild(a);a.click();
- setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1500);bkDone();bkSet('bkst','FILE SAVED')}catch(x){bkSet('bkst',"Couldn't save the file. Use COPY CODE.")}}
 function bkOpenImport(){
  BK.mode='import';BK.items=null;BK.seq++;
  bkPanel(`<h1 class="mh">OPEN A BACKUP FILE</h1><div class="sm">${sc(devOn()?`CHOOSE A SAVED FILE, OR PASTE AN OLD BACKUP CODE BELOW (DEVELOPER)`:`CHOOSE A BACKUP FILE YOU SAVED`)}</div>
@@ -156,9 +127,8 @@ async function bkSaveFile(id){try{try{if(S&&S.id===id)saveNow()}catch(x){quiet('
 document.addEventListener('click',e=>{try{
  const b=e.target.closest&&e.target.closest('[data-bk]');if(!b||b.disabled)return;
  const a=b.dataset.bk;
- if(a==='export')bkOpenExport(b.dataset.id);else if(a==='all')bkOpenExport('all');else if(a==='import')bkOpenImport();
- else if(a==='close')bkClose();else if(a==='copy')bkCopy();else if(a==='share')bkShare();else if(a==='file')bkFile();else if(a==='doimport')bkDoImport();
- else if(a==='hubexp'){if(S&&S.id){try{saveNow()}catch(x){quiet('bk:on click',x)}bkOpenExport(S.id)}}   /* owner tool (developer switch): the code export */
+ if(a==='import')bkOpenImport();
+ else if(a==='close')bkClose();else if(a==='doimport')bkDoImport();
  else if(a==='hubfile'){if(S&&S.id){bkAskedSet(S.id);const n=$('bknag');if(n)n.remove();bkSaveFile(S.id)}}
  else if(a==='allfile')bkSaveFile('all');
  else if(a==='safe'){if(S&&S.id){bkAskedSet(S.id);const n=$('bknag');if(n)n.remove();if(acEmail()&&acCanMove(S))acMoveAsk();else{CG.from='offer';cgShow('offer',S.id);const y=document.querySelector('#cg [data-cg="create"]');if(y)y.click()}}}

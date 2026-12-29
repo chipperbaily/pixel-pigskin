@@ -36,7 +36,7 @@ function hbHub(){try{autoUpSpend()}catch(e){quiet('hb:hbHub',e)}   /* v3.41: UPG
 function hbMatchLine(o){try{const me=(hbOff()+S.r.def)/2,op=(o.off+o.def)/2,d=me-op;return d>=.6?"You're favored":d<=-1.2?'Big underdog. Good luck!':d<=-.6?"They're favored":'About even'}catch(e){return'About even'}}
 /* v2.46: the screen's one yellow button and its partner live in a bar that stays at the bottom: RESUME GAME + SIM GAME when a game is saved (SIM GAME then asks to abandon the saved game, as before), else PLAY GAME + SIM GAME */
 function hbBar(L){let saved=false;try{saved=!!gsRead()}catch(e){quiet('hb:hbBar',e)}
- return(saved?'<button class="btn" data-gs="resume">RESUME GAME</button>':`<button class="btn" data-act="play">${S.lnk?lnPlayLabel():'PLAY GAME'}</button>`)+(L?'<button class="btn alt" data-act="sim">SKIP GAME</button>':'')}
+ return(saved?'<button class="btn" data-gs="resume">RESUME GAME</button>':`<button class="btn" data-act="play">${S.lnk?lnPlayLabel():'PLAY GAME'}</button>`)+(saved?'':GSP.btn('lg','btn alt'))+(L?'<button class="btn alt" data-act="sim">SKIP GAME</button>':'')}
 /* ----- UPGRADES (v2.05): team ratings and players on ONE screen, one credits line. Was COACH ROOM plus ROSTER. ----- */
 /* v4.57 (#135): UPGRADES on AUTO = one card (what the coach spent) and a small MANAGE UPGRADES link; the full store shows on MANUAL or after the link */
 function upAutoCard(){const sp=S.aup?`Your coach spent ${S.aupC|0} credits on: ${S.aup}.`:`Saving ${S.credits|0} credits for the next upgrade.`;   /* casual-words.md */
@@ -69,11 +69,6 @@ $('gset').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   else if(a==='upg')QBOX.ask({t:'Make it a full league?',p:"Every team gets 40 players, with a draft and free agents after each season. It can't be undone.",b:[['MAKE IT FULL',xoUpTap],['NOT NOW',()=>{}]],safe:1});
   return}
  else if(d.ln){lnHubClick(d.ln)}
- else if(d.dl){S.diff=clamp(DIFF0()+ +d.dl,1,10);spdLevel(S.diff);save();lnXMark(S);openSet()}
- else if(d.dd){S.dd=clamp(DD()+ +d.dd,-5,5);save();lnXMark(S);openSet()}  /* v2.66: the DEFENSE dial */
- else if(d.dir!=null){S.flip=d.dir==='1';save();lnXMark(S);openSet()}
- else if(d.q){S.qLen=+d.q;save();lnXMark(S);openSet()}
  else if(d.rl!=null&&S.std){stdSetRelief(d.rl==='1');openSet()}
  else if(d.ag!=null&&S.std&&!S.lnk&&S.phase==='reg'&&(S.week|0)===0){STD.setAging(S.std,d.ag==='1');save();openSet()}   /* v3.43 AGING: between seasons only */
- else if(d.ai&&S.std&&!S.lnk&&S.std.rules&&S.std.rules.up){const x=AIT.find(a=>a[0]===d.ai);if(x){S.std.rules.up.aiPct=x[1];save();openSet()}}   /* v2.94 AI TRAINING: the next offseason reads it */
- else if(d.dv!=null){drvSet(d.dv==='1');openSet()}};
+ else if(d.ai&&S.std&&!S.lnk&&S.std.rules&&S.std.rules.up){const x=AIT.find(a=>a[0]===d.ai);if(x){S.std.rules.up.aiPct=x[1];save();openSet()}}   /* v2.94 AI TRAINING: the next offseason reads it */};

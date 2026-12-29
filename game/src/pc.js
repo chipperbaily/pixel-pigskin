@@ -2,12 +2,12 @@
 /* ---------- play calling ----------
    Before each snap you can open the call sheet (the CHANGE button on the call card, the PLAYS button or C) and pick a play from the
    playbook, or RANDOM. S.call is the playbook index of the called play (-1 or missing = random).
-   v3.18 CALL A PLAY v2: each snap starts with the call set to SUGGESTION 1 (S.dcall SUGGESTED, the default), or RANDOM, or KEEP LAST (the old behavior: the last pick stays).
+   v3.18 CALL A PLAY v2: each snap starts with the call set to SUGGESTION 1 (S.dcall SUGGESTED, the default), or KEEP LAST (the old behavior: the last pick stays).
    G.cs = where this snap's call comes from: 'SUG' | 'PICK' | 'RND' (per snap, in G, never saved); G.ci = the picked index; G.flip = the play is mirrored for this snap; G.sg = the top 3 suggestions, scored once per pre-snap.
    S.call always holds the index of the play that will be used (the default is written at the pre-snap, a tap writes it at once), so every old reader of S.call sees the right play. setRoutes() lines the receivers up and gives them their routes. */
 const PC={on:false,g:null,rec:[],cnt:{},nxt:null},DEFA=[[-1,5],[-1,35],[-1.2,28],[-5,15.5],[-1,11]];
-const cdMode=()=>S&&S.dcall==='RANDOM'?'RANDOM':S&&S.dcall==='KEEP'?'KEEP':'SUGGESTED';
-/* the new call logic is on for: my offense (not DEFENSE ONLY), the setting SUGGESTED or RANDOM, and a book of 3 plays or more; otherwise everything is as before v3.18 (S.call sticks) */
+const cdMode=()=>S&&S.dcall==='KEEP'?'KEEP':'SUGGESTED';   /* v6.27 (#671): RANDOM is gone, no screen sets it */
+/* the new call logic is on for: my offense (not DEFENSE ONLY), the setting SUGGESTED, and a book of 3 plays or more; otherwise everything is as before v3.18 (S.call sticks) */
 const cdOn=()=>!!G&&!G.dfo&&G.cs!==undefined&&cdMode()!=='KEEP'&&!!S&&Array.isArray(S.plays)&&S.plays.length>=3;
 function sugCached(){if(!G)return[];if(!G.sg)G.sg=sugTop3Sheet();return G.sg}
 /* v5.02 (#216, Build): the suggestion comes from the plays on the player's own CALL A PLAY sheet (sy.js sugSheet); the engine alone has no sheet and uses the whole book. i stays the S.plays index. */
@@ -22,7 +22,7 @@ function callInit(){
  if(!G||G.dfo||!S)return;pbUse();fixPlays();
  G.flip=false;G.sg=null;const m=cdMode();
  if(m==='KEEP'||S.plays.length<3){G.cs=S.call>=0&&S.call<S.plays.length?'PICK':'RND';G.ci=S.call>=0?S.call:-1;G.s0=S.call;PC.nxt=null;return}
- G.cs=m==='RANDOM'?'RND':'SUG';G.ci=-1;
+ G.cs='SUG';G.ci=-1;
  if(PC.nxt){const j=S.plays.findIndex(p=>p.name===PC.nxt);PC.nxt=null;if(j>=0){G.cs='PICK';G.ci=j}}   /* CALL THIS PLAY in the designer: the next snap starts with it */
  cdSync()}
 function callPlay(){

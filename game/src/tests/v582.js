@@ -22,7 +22,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await pick('.xhmo>summary');ok(await pick(btn('style','arcade')),'MORE OPTIONS: STYLE ARCADE by touch');ok(await has('simpleCall'),'MORE: SIMPLE PLAY CALL is there');ok(!await has('quarter'),'MORE: no second QUARTER LENGTH row from the pack (v5.83)');
  ok(await pick(btn('fun','1'))&&await pick(btn('simpleCall','1'))&&await pick('[data-xh="q60"]'),'FUN, SIMPLE PLAY CALL and SHORT by touch');await shot('more');
  await ev(()=>{__pp.pkoSet('style','sim')});await sleep(100);const sim=await ev(()=>JSON.stringify(__pp.pkoOpts()));await ev(()=>__pp.pkoSet('style','arcade'));
- const list=await ev(()=>({a:__pp.pkoList().map(o=>o.id),dup:__pp.pkoList().map(o=>o.id).filter((x,i,a)=>a.indexOf(x)!==i)}));ok(['simpleCall','funGoals','funReplay','funParty','funTrick'].every(k=>list.a.includes(k))&&!list.dup.length,'all rows in the list once '+list.a.length+' '+list.dup);
+ const list=await ev(()=>({a:__pp.pkoList().map(o=>o.id),dup:__pp.pkoList().map(o=>o.id).filter((x,i,a)=>a.indexOf(x)!==i)}));ok(['funGoals','funReplay','funParty','funTrick'].every(k=>list.a.includes(k))&&!list.dup.length,'all rows in the list once '+list.a.length+' '+list.dup);
  await tapEl('[data-xh="go"]');ok(await pre()&&await ev(()=>__pp.G().eng==='new'),'a GRIDIRON game on pack '+await ev(()=>PPNEW.pack));
  ok(await ev(()=>__pp.G().qLen===60&&__pp.G().clock<=240),'SHORT: 60 s quarters '+await ev(()=>__pp.G().qLen+' '+__pp.G().clock));
  const so=await ev(()=>{const t=__pp.peSetup();return t&&t.opts});ok(so&&so.style==='arcade'&&so.fun===true&&!('simpleCall'in so||'funGoals'in so||'funReplay'in so||'funParty'in so),'the setup has the pack\'s options and none of the game\'s '+JSON.stringify(so).slice(0,160));

@@ -29,19 +29,20 @@ const SHD='<svg width="26" height="30" viewBox="0 0 20 24" aria-hidden="true"><p
 function cal(){const l=seaLeft();return l?`<button type="button" class="rkcal${l.red?' red':''}" data-rka="how" aria-label="${l.t} in ${l.s}. How it works">${CAL}<b>${l.n}</b><span>${l.u.toUpperCase()} LEFT<small>in ${l.s}</small></span></button>`:''}
 const top=pl=>`<header class="rkh"><h1>RANKED</h1>${cal()}<span></span><button type="button" class="kbt rktr" data-tro="open">${SOV.cup}TROPHIES</button><button type="button" class="kbt" data-rt="open">MY TEAM</button><button type="button" class="kbt" data-rka="o">RANKS</button>${pl?'':'<button type="button" class="kbt" data-rks="open">STATS</button>'}<button type="button" class="kbt y" data-rk="home">HOME</button></header>`;
 /* the rival in the uniform he will wear against mine (the same call the kickoff makes, rt.js) */
-function foe(r){const v=rkRival(r),t=MTE.look('rk'),lv=Math.floor(rkLevel(r));const m=MTE.rec({id:1,name:v.n,col:rkuRivalTeam(v).col,uni:rkuRivalUni(v,t.k.L[t.k.u].jc),two:true,wv:2},true);m.num=54;return{man:MTE.man(m,'b',300,true),c:v.col.c,name:v.n,l:lvName(lv)+' '+lv}}
+const rkFoe=r=>{const v=rkRival(r),t=MTE.look('rk'),b=rkuRivalTeam(v);return{v,b,f:GSP.foe('rk','rk:'+v.ix,b,RTX.rtUni(rtGet()),rkuRivalUni(v,t.k.L[t.k.u].jc),{me:0,teams:[b,b]})}};
+function foe(r){const{v,b,f}=rkFoe(r),lv=Math.floor(rkLevel(r)),m=GSP.figure(b,f.u);m.num=54;return{man:MTE.man(m,'b',300,true),c:v.col.c,name:v.n,l:f.n?hmEsc(f.n)+' UNIFORM':lvName(lv)+' '+lv,sw:'data-rk="ouni"'}}
 const me=()=>{const t=MTE.look('rk');return{man:MTE.man(t,'b',300),c:t.c,name:t.n,l:hmEsc(t.k.L[t.k.u].n)+' UNIFORM',sw:t.k.L.length>1?'data-rk="uni"':''}};
-/* the saved game is still inside the first minute at 0-0 (lve.js) */
+/* the saved game doesn't count yet (lve.js) */
 const early=()=>{const o=rkSaved();if(!o)return false;const p0=S;try{S=o.S;const g=gsPeek(RK_ID);return!!g&&LVE.free(g.g)}catch(e){return false}finally{S=p0}};
 const bar=(p,n)=>`<div class="rkbr"><i style="width:${p}%"></i>${n||''}</div>`;
 function mid(msg){const st=rkcInit(rkLoad()),r=st.r,pl=r==null,ix=rkRankIx(r),k=rkKey(r),sv=rkSaved(),note=msg?`<p class="rkmg" role="status">${hmEsc(msg)}</p>`:'';
  if(sv){const p=rkProg();return`<h2>Your game waits</h2>${p?`<div class="rksc2"><b>${p.me}</b><span>${p.q}<br>${p.clk}</span><b>${p.op}</b></div>`:''}${note||`<p class="rkln">${badge(k,34)} <b>${pl?'Not placed yet':`${RK_RANKS[ix][0]}, ${r}`}</b></p>`}<button type="button" class="stgo" data-rk="resume">RESUME</button>${early()?`<button type="button" class="stb" data-rk="free">${LVE.LINK}</button>`:'<button type="button" class="stb" data-rk="ff1">FORFEIT, a loss by 20</button>'}`}
- if(pl)return`<div class="rkq">${badge(0,68)}</div><h2>Find your rank</h2>${note||'<p>One game decides where you start.</p>'}<div class="rk3">${[1,2,3].map(i=>`<span>${badge(i,40)}<b>${RKBD.R[i][0]}</b></span>`).join('')}</div><button type="button" class="stgo" data-rk="play">PLAY</button>`;
+ if(pl)return`<div class="rkq">${badge(0,68)}</div><h2>Find your rank</h2>${note||'<p>One game decides where you start.</p>'}<div class="rk3">${[1,2,3].map(i=>`<span>${badge(i,40)}<b>${RKBD.R[i][0]}</b></span>`).join('')}</div><div class="rkgo"><button type="button" class="stgo" data-rk="play">PLAY</button>${GSP.btn('rk','gsrk')}</div>`;
  const s=rkStakes(r),n=100-Math.round(r%100),sh=rkcShield(),L=st.hist.slice(0,5).reverse();
  return`<div class="rkme">${badge(k,104,{big:1})}<div><h3>${RK_RANKS[ix][0]}</h3><strong>${r}</strong><small>${st.cw|0} win${st.cw===1?'':'s'}, ${st.cl|0} loss${st.cl===1?'':'es'}</small></div></div>
  ${bar(ix>=9?100:Math.round(r%100))}<p class="rknx"><b>${ix>=9?'The top rank':`${n} point${n===1?'':'s'} to ${nx(ix)}`}</b>${ix<9?badge(k+1,30):''}</p>
  ${note||(sh!=null?`<div class="rksf">${SHD}<p><b>You're safe in ${RK_RANKS[sh][0]}.</b><br>One loss can't drop you.</p></div>`:L.length?`<p class="rkls"><b>Last games</b>${L.map(g=>!g.ff&&g.me>g.op?'<i class="w">W</i>':'<i>L</i>').join('')}</p>`:'')}
- <button type="button" class="stgo" data-rk="play">PLAY<small>Win: up to ${rkNum(s[0][1])}. Lose: up to ${s[3][1]?rkNum(s[3][1]):'0'}</small></button>`}
+ <div class="rkgo"><button type="button" class="stgo" data-rk="play">PLAY<small>Up to ${rkNum(s[0][1])} or ${s[3][1]?rkNum(s[3][1]):'0'}</small></button>${GSP.btn('rk','gsrk')}</div>`}
 function rankedPage(msg){const r=rkLoad().r,i=seaIx();if(i>=0)seaHas(i);return RMP.face(me(),foe(r==null?200:r),mid(msg),top(r==null),'rkx')}
 /* ----- after a game: the badge, the new rating, the bar with the new part ----- */
 function resultRow(a){const ix=rkRankIx(a.r1),k=ix+1,d=a.pl?0:a.r1-a.r0,p1=ix>=9?100:a.r1%100,p0=a.pl||a.up?0:ix>=9?100:a.down?100:a.r0%100,l=seaLeft(),lo=Math.min(p0,p1),n=100-a.r1%100;
@@ -67,4 +68,4 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 const head=(t,tabs)=>`<header class="rkh"><button type="button" class="kbt rkbk" data-rkbk="1"><i aria-hidden="true"></i>BACK</button><h1>${t}</h1><span></span>${tabs}<button type="button" class="kbt y" data-rkbk="home">HOME</button></header>`;
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rkbk]');if(!b)return;const o=['rkall','rkst'].find(scrOvOn);if(o)scrOvHide(o,true);if(b.dataset.rkbk==='home'){scrOvHide('rk');try{hpClose()}catch(x){/*fine: not open*/}openHome()}else{const q=document.querySelector('#rk.on .stgo');if(q)q.focus({preventScroll:true})}}catch(x){quiet('rkl:back',x)}});
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKP,RKBD,rkBadgeK,rkKey,rkHelm,rkProg,rkPeak,rkStakes})}catch(e){quiet('rkl:start',e)}});
-return{askFf,html:rankedPage,result:resultRow,upSoon,up,rays,head,upK:0}})();
+return{foe:rkFoe,askFf,html:rankedPage,result:resultRow,upSoon,up,rays,head,upK:0}})();

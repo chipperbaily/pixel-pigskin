@@ -84,7 +84,7 @@ const yellow=p=>p.evaluate(()=>{let n=0;document.querySelectorAll('button,.btn')
   const l1=await p.evaluate(()=>{window.__pp.ghUpdate();return document.getElementById('bPlay').textContent});
   await p.evaluate(()=>{const G=window.__pp.G();G.bullet=true;window.__pp.ghUpdate()});
   const l2=await p.evaluate(()=>document.getElementById('bPlay').textContent);
-  ok(l1==='BULLET'&&l2==='SOFT','the corner button says BULLET, then SOFT (never BULLET OFF): '+l1+' / '+l2);
+  ok(l1==='BULLET'&&l2==='BULLET','the corner button says BULLET, off and on (v6.29 #677): '+l1+' / '+l2);
   await p.context().close()}
  /* 5: first game and exhibitions: you receive; KICKOFF until the first snap */
  {const p=await page(b,844,390);

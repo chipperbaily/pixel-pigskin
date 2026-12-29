@@ -21,7 +21,7 @@ function dfoStart(auto){
  try{usgStart()}catch(e){quiet('dfo:dfoStart',e)}try{pdaStart()}catch(e){quiet('dfo:dfoStart',e)}D.pbk=dfoPbk();D.brain=BRAIN.makeBrain({skill:DFO_SK[DIFF()-1],rng:()=>grn()});D.brain.newGame();
  if(S.lg){const _t=S.lg.teams[S.lg.me];S.uni=lgUni(_t)||defaultUni(_t.col)}else if(!S.uni)S.uni=defaultUni(myC());G.opp.uni=G.opp.uni||defaultUni(G.oc,true);unisSet();
  FLIP=driveL();show(null);formation();cam.x=camTarget();
- if(TRN.on)showBanner('PRACTICE','YOU PLAY DEFENSE',1,dfoNext,'#ffd400',true);   /* v6.21: PRACTICE has no possessions */
+ if(typeof TRN!=='undefined'&&TRN.on)showBanner('PRACTICE','YOU PLAY DEFENSE',1,dfoNext,'#ffd400',true);   /* v6.21: PRACTICE has no possessions */
  else showBanner('DEFENSE ONLY (TEST)',(ex.home===false?'AT ':'VS ')+o.name+'\nYOU DEFEND EVERY SNAP · '+DFO_N+' POSSESSIONS',2,dfoNext,'#ffd400',true)}
 function dfoNext(){
  const D=G.dfo;if(G.trn){trnDfoSpot();return dfoUp()}   /* v4.13: TRAINING ROOM (trn.js) */

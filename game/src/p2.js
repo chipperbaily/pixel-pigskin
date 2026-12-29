@@ -17,6 +17,7 @@ const GSTART=partList(['hom',      /* hom.js   after, last of all: whose player 
  'season',   /* sea.js   the season a ranked game counts for */
  'rival',    /* rkc.js   the ranked rival's name and colours: before 'myteam', which checks the jerseys */
  'myteam',   /* rt.js    MY TEAM: RANKED, DAILY and SCRIMMAGE */
+ 'foe',      /* gsp.js   the uniform picked for the opponent, for this game */
  'knockout', /* kop.js   KNOCKOUT's rival, level, length and coin toss; marks the game */
  'ranked',   /* rk.js    the ranked ratings, level and coin toss; marks the game */
  'tell',     /* n3.js    after: says once why a game is on PIXEL */
@@ -66,7 +67,7 @@ function formation(){try{ckReset()}catch(e){quiet('p2:formation',e)}G.mot=null;G
  G.lb=[11,20,26].map(y=>mk('LB',cl(l+4.5),y+bd));
  G.db=[mk('DB',cl(l+6),6+bd),mk('DB',cl(l+6),34+bd),mk('DB',cl(l+6),30+bd),mk('DB',cl(l+14),20+bd)];
  {const a=G.dfo?'op':'me',b=G.dfo?'me':'op';G.ol.forEach((e,i)=>dress(e,a,i));dress(G.qb,a,0);G.recs.forEach((e,i)=>dress(e,a,i));[G.dl,G.lb,G.db].forEach(x=>x.forEach((e,i)=>dress(e,b,i)))} /* v2.58: DEFENSE ONLY swaps the uniforms */
- G.defs=[...G.dl,...G.lb,...G.db];G.play=null;G.bp={x:l,y:20+bd,z:0};G.def=pickDef();if(G.eng)G.def=penDef(G.def);G.look=pickLook(G.def);try{chPick()}catch(e){quiet('p2:formation',e)}try{tlPick()}catch(e){quiet('p2:formation',e)}alignDef()}   /* v4.11: tlPick = the blitz tell or bluff (tl.js) */
+ G.defs=[...G.dl,...G.lb,...G.db];G.play=null;G.bp={x:l,y:20+bd,z:0};G.def=pickDef();if(G.eng)G.def=penDef(G.def);G.look=pickLook(G.def);try{chPick()}catch(e){quiet('p2:formation',e)}try{tlPick()}catch(e){quiet('p2:formation',e)}try{clPick()}catch(e){quiet('p2:formation',e)}alignDef()}   /* v4.11: tlPick = the blitz tell or bluff (tl.js) */
 const fgDist=()=>117-G.los;
 /* v3.27: fgPct is gone; kMake (p3.js) is the one make function */
 function setPresnap(){if(halfDue())return showHalf(secondHalf);if(OL.on&&!OL.go)return olSnap();if(G.pnx&&G.pnx.los===G.los&&G.pnx.down===G.down&&G.pnx.fd===G.fd)G.pnx=null;else{if(G.pnx)G.pnx=null;callInit();formation()}G.mode='presnap';   /* v5.60 (#400): a NEW game may have done callInit + formation already, at the whistle (penNextSetup): the same work, the same draws, only sooner */G.poss='me';updCtl();gsWrite();if(G.trn)try{trnArm()}catch(e){quiet('p2:setPresnap',e)}}   /* v4.13: TRAINING ROOM forces the defense and the play (trn.js) */
@@ -510,7 +511,7 @@ function updateLive(dt){
     /* v3.32: a man defender 2+ yards deeper than a receiver who is under 7 yards out and not running vertical drives downhill on him at full speed (a corner breaking on a hitch, a linebacker coming up on the back in the flat) */
     if(r.x-l<7&&r.vx<3&&d.x>r.x+2){steer(d,r.x+.6,r.y+(d.chIn||0),Math.max(sp,(d.spdFull||d.spd)*PRE_DEF),40,dt);mv(d,dt);continue}
     const bail=r.vx>3&&d.x>r.x+1.1;
-    if(bail){steer(d,Math.max(r.x+1.1,d.x+r.vx*.5),r.y+(d.chIn||0),sp*.8,36,dt);mv(d,dt);continue}
+    if(bail){steer(d,Math.max(r.x+1.1,d.x+r.vx*.5),r.y+(d.chIn||0),sp*clBail(d,r),36,dt);mv(d,dt);continue}   /* #673: clBail, .8 on GRIDIRON and for a corner who plays off */
     if(p.t<1.2&&Math.hypot(d.x-(r.x+1.1),d.y-r.y)>4)sp=Math.max(sp,(d.spdFull||d.spd)*PRE_DEF); /* v3.13: only in the first 1.2 s (the disguised start); the full-speed catch-up ran all play, so a receiver who got 4 yards on his man was always caught again. v2.93: a man defender more than 4 yards from his aim point (a disguised look starts him where the fake safety stands) runs at his full speed x PRE_DEF until he is within 4, then back to his receiver's speed */
     steer(d,r.x+1.1,r.y+(d.chIn||0),sp,36,dt);mv(d,dt)}} /* v1.74: man coverage matches the covered receiver's speed */ /* v1.62: a linebacker covering the TE is a little slower than a corner on a wideout */
   for(const[d,z]of G.zone){if(p.fz&&p.t<p.fzT&&p.fz.has(d))paStep(d,dt);else zoneStep(d,z,p,dt)}
@@ -589,7 +590,7 @@ function throwAt(lx,ly){
  if(!p.it){let bd=6,bt=null;for(const r of G.recs){const dd=Math.hypot(r.x-ax0,r.y-ay0);if(dd<bd){bd=dd;bt=r}}p.it=bt}   /* v3.44: the intended receiver = the one nearest the aim point within 6 yards (the recorder's rule); none = null */
  p.wm=!!qmv;p.wr=p.it?p.it.k==='WR'||p.it.k==='TE'||p.it.k==='RB'?Math.min(...G.defs.map(d=>dst(d,p.it))):null:null;   /* #603: for WHY IT HAPPENED (p3.js rcWhy): was he moving, how much room had the receiver at the throw */
  p.phase='air';p.tt=p.t;updCtl();p.land=L;p.sg=sg*AIM_SCAT;   /* v5.18 (#257): the scatter, for the replay (rpf.js) */
- {const q2=r2g();q2.hs+=Math.max(0,p.tt||0);q2.hn++;if(L.x-G.los>=20){q2.da++;p.deep=1}}p.ball={x:q.x,y:q.y,z:0,sx:q.x,sy:q.y,d0:d,t:0,fl:floatF(L.x),dur:Math.max(.3,d/airSpd(L.x))};engEmit('THROW',{x:L.x,y:L.y,deep:L.x-G.los,bullet:!!G.bullet});}
+ {const q2=r2g();q2.hs+=Math.max(0,p.tt||0);q2.hn++;if(L.x-G.los>=20){q2.da++;p.deep=1}}p.ball={x:q.x,y:q.y,z:0,sx:q.x,sy:q.y,d0:d,t:0,fl:floatF(L.x),dur:Math.max(.3,d/airSpd(L.x))};engEmit('THROW',{x:L.x,y:L.y,deep:L.x-G.los,bullet:!!G.bullet});clThrow(L)}
 function updateBall(dt){
  const p=G.play,b=p.ball,L=p.land;b.t+=dt;const u=clamp(b.t/b.dur,0,1);
  b.x=b.sx+(L.x-b.sx)*u;b.y=b.sy+(L.y-b.sy)*u;b.z=Math.sin(Math.PI*u)*(.1*b.d0+1)*(1+.9*(b.fl||0));
@@ -609,11 +610,11 @@ function resolveCatch(){
  if(oob||r.y<=.8||r.y>=39.2||r.x>=CATCH_END){inc('OUT OF BOUNDS');return}   /* v5.18 (owner: 'send the catch fix'): past the end line too (a catch at x 110-112 used to score) */
  let dd=99,nd=null;for(const d of G.defs){const x=dst(d,r);if(x<dd){dd=x;nd=d}}
  if(dd2<rd-.5&&dd2<1.7&&grn()<(.32+(o.def-5)*.03+(5-acc)*.01)*intBehind(n2,L)){intercept(L.x,L.y);return}
- const pc=clamp(CATCH_BASE+(G.pat?.08:0)+.076*Math.min(dd,5)+.04*((r.cat!=null?r.cat:R.wr)-5)+.025*(acc-5)-Math.max(0,b.d0-22)*.01-(o.def-5)*.015-Math.max(0,rd-1.5)*.05-Math.max(0,2.2-dd)*(L.x-G.los>=15?.07:.04)-(G.bullet?BUL.pc:0)-(L.x-G.los<QUICK_X?Math.max(0,QUICK_R-dd)*QUICK_PC:0),.1,.98);   /* v3.38: a contested short catch is a little harder */
+ const pc=clamp(CATCH_BASE+(G.pat?.08:0)+.076*Math.min(dd,5)+.04*((r.cat!=null?r.cat:R.wr)-5)+.025*(acc-5)-Math.max(0,b.d0-22)*.01-(o.def-5)*.015-Math.max(0,rd-1.5)*.05-Math.max(0,2.2-dd)*(L.x-G.los>=15?.07:.04)-(G.bullet?BUL.pc:0)-(L.x-G.los<clQx()?Math.max(0,QUICK_R-dd)*clQpc(nd):0),.1,.98);   /* v3.38: a contested short catch is a little harder */
  const open=dd>=4.5; /* v1.61: a wide open receiver (no defender within 4.5 yards) with the ball in his ring catches it about every time (a bullet still costs .12) */ /* v1.60: a defender within 2.2 yards makes it a contested catch: up to -.09 */
  if(grn()<(open?Math.max(pc,.995-(G.bullet?BUL.pc:0)):pc)){
   engEmit('CATCH',{x:r.x,y:r.y});G.st.comp++;if(p.deep)r2g().dc++;p.wc=dd;p.ct={x:r.x,y:r.y};for(const d of G.defs){d.spd=d.spdFull;d.lock=0}G.ol.forEach(o=>o.lock=0);p.ball=null;p.phase='run';p.runner=r;r.jk=0;r.rating=r.sr!=null?r.sr:R.wr;r.inv=(r.x-G.los>=12||r.x-G.los<QUICK_X||G.def&&G.def.fam==='M'?0:.25);   /* v3.38: no free step after a short catch */   /* v3.21: no untouchable moment against man coverage (the defender is on him) */   /* v3.13: no untouchable moment after a catch 12+ yards downfield */
   for(const d of G.defs)d.wait=0;
   G.recs.forEach(x=>{if(x!==r)x.cont=false});updCtl();return}
- if(dd<1.9&&grn()<(INT_FAIL+(o.def-5)*.03+(5-acc)*.01)*intBehind(nd,L)*(L.x-G.los>=15?INT_DEEP_F:1)){intercept(L.x,L.y);return}   /* v4.41 (Bots #99): a contested deep ball (15+ yd past the line) is picked .6 as often */
+ if(dd<1.9&&grn()<(INT_FAIL+(o.def-5)*.03+(5-acc)*.01)*intBehind(nd,L)*(L.x-G.los>=15?INT_DEEP_F:1)*clPk(L,dd,nd,pc)){intercept(L.x,L.y);return}   /* v4.41 (Bots #99): a contested deep ball (15+ yd past the line) is picked .6 as often */
  if(dd<2.2)inc('BROKEN UP',nd);else inc('DROPPED')}

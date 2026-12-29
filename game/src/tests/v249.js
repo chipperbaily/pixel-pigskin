@@ -97,7 +97,7 @@ const toBanner=(p)=>p.evaluate(()=>{const pp=window.__pp;for(let i=0;i<4000;i++)
  /* 6: title screen */
  p=await page(b,{title:true,init:"localStorage.setItem('pixelPigskin.tut','1')"});   /* v5.25 (#281): a player past the tutorial (a brand-new one gets PLAY NOW since v3.40) */
  const t0=await p.evaluate(()=>{const e=document.getElementById('ttl');return{on:!!e&&e.classList.contains('on'),b:e?[...e.querySelectorAll('.homr button')].map(x=>x.textContent):[],h:e?e.querySelector('h1').textContent:'',noscroll:e?e.scrollHeight<=e.clientHeight+1:false,fs:e?parseFloat(getComputedStyle(e.querySelector('h1')).fontSize):0}});
- ok(t0.on&&t0.h==='PIXEL PIGSKIN'&&JSON.stringify(t0.b)===JSON.stringify(['RANKEDClimb the ranks','LEAGUESPlay a season','SCRIMMAGEJust for fun','FRIENDSPlay a friend','DAILYNew today','HOW TO PLAY','']),'title screen on open, no leagues (v4.58: one big QUICK PLAY + the small row; v5.14: RANKED between them; v5.16: FRIENDS beside RANKED; v5.23: DAILY): '+t0.b);
+ ok(t0.on&&t0.h==='PIXEL PIGSKIN'&&JSON.stringify(t0.b)===JSON.stringify(['RANKEDClimb the ranks','LEAGUESPlay a season','SCRIMMAGEJust for fun','FRIENDSPlay a friend','DAILYNew today','TRAINING ROOMHow to play, practice, playbook','']),'title screen on open, no leagues (v4.58: one big QUICK PLAY + the small row; v5.14: RANKED between them; v5.16: FRIENDS beside RANKED; v5.23: DAILY): '+t0.b);
  ok(t0.noscroll&&t0.fs>=20,'title fits without scrolling, large title ('+t0.fs.toFixed(0)+' px)');
  await p.click('#ttl [data-tt=lg]');await p.waitForTimeout(150);
  ok(await p.evaluate(()=>!document.getElementById('ttl').classList.contains('on')&&(window.__pp.HOME.tab==='new'||window.__pp.HOME.tab==='lg')),'LEAGUES goes to the leagues screen (NEW LEAGUE with none yet; v4.58)');

@@ -27,8 +27,8 @@ const toPre=E=>{const{pp,$}=E;pp.startGame();let g=0;while(pp.G().mode!=='presna
  AI.test=()=>new Promise(res=>setTimeout(()=>res('TIGERS WIN 24-21\nThe Tigers beat the Bears 24-21 in a close one tonight.'),9000));const t0=Date.now();a=await pp.aiAsk(f0);ok(a===null&&Date.now()-t0<8800,'10: a writer slower than 8 s is dropped ('+(Date.now()-t0)+' ms)');
  AI.test=async()=>{calls++;return'TIGERS 24-21\nThe Tigers beat the Bears 24-21 tonight in front of the home crowd.'};
  w.localStorage.setItem('pixelPigskin.aiday',JSON.stringify({d:(d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate())(new w.Date()),n:20}));calls=0;a=await pp.aiAsk(f0);ok(a===null&&calls===0&&pp.aiDayLeft()===0,'11: after 20 a day the writer is not asked');
- w.localStorage.removeItem('pixelPigskin.aiday');w.localStorage.setItem('pixelPigskin.airecap',JSON.stringify({v:1,on:0}));
- {const E2=make({pre:x=>x.localStorage.setItem('pixelPigskin.airecap',JSON.stringify({v:1,on:0}))});E2.pp.AI.test=async()=>{calls++;return'X\nY'};calls=0;const a2=await E2.pp.aiAsk(f0);ok(a2===null&&calls===0,'12: the setting OFF: nothing is sent')}
+ w.localStorage.removeItem('pixelPigskin.aiday');w.localStorage.setItem('pixelPigskin.coach',JSON.stringify({v:1,on:0}));
+ {const E2=make({pre:x=>x.localStorage.setItem('pixelPigskin.coach',JSON.stringify({v:1,on:0}))});E2.pp.AI.test=async()=>{calls++;return'X\nY'};calls=0;const a2=await E2.pp.aiAsk(f0);ok(a2===null&&calls===0,'12: the setting OFF: nothing is sent')}
  /* the card on the post screen, a real game end */
  {const E3=make({});const P=E3.pp;P.lgNew(P.lgMake('V389','NFL'),1);toPre(E3);const G=P.G();G.me=24;G.op=21;G.qs.me=[7,7,3,7,0];G.qs.op=[7,7,7,0,0];G.slog=[[1,800,'me',7,7,0],[1,500,'op',7,7,7]];G.mode='play';
   let resolve;P.AI.test=()=>new Promise(res=>resolve=res);let err=null;try{P.endGame()}catch(e){err=e.stack}
@@ -42,7 +42,7 @@ const toPre=E=>{const{pp,$}=E;pp.startGame();let g=0;while(pp.G().mode!=='presna
   const sc=E3.w.document.getElementById('rcps');ok(!e4&&sc&&/SEASON RECAP/.test(sc.textContent)&&sc.querySelector('.rcpb').textContent.length>20,'18: SEASON END shows the SEASON RECAP card'+(e4?' '+e4.slice(0,200):''))}
  /* the setting row */
  {const E5=make({});const P=E5.pp;P.lgNew(P.lgMake('V389S','NFL'),1);let h='';try{h=E5.w.document.body.innerHTML;P.openSettings&&P.openSettings('game')}catch(e){}
-  const all=src;ok(/label:'AI RECAPS'/.test(all)&&/v24Row\('ar'\)/.test(all),'19: SETTINGS > GAME has the AI-WRITTEN RECAPS row (default ON)')}
+  const all=src;ok(!/label:'AI RECAPS'/.test(all)&&/v24On\('cn'\)/.test(all),'19: COACH\'S NOTES is the switch of the AI recap (v6.26)')}
  /* the linked league send: rc rides along, and a rules refusal sends it again without */
  {const lk=fs.readFileSync('/home/claude/pp/lk.js','utf8');ok(/doc\.rc=rj/.test(lk)&&/delete doc\.rc/.test(lk),'20: lk.js puts rc in the sub document and sends again without it when the rules refuse it')}
  console.log(fails?fails+' of '+n+' FAILED':'all '+n+' passed');process.exit(fails?1:0)})();

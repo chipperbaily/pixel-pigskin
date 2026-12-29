@@ -45,3 +45,45 @@ function robNote(e,kind,x){try{const p=G.play;if(!p||p.type!=='pass'||!p.land)re
   if(sd===-G.rot&&cm&&yd>=15)e.rt='o';else if(sd===G.rot&&(pk||kind==='incomplete'||(cm&&yd<=2)))e.rt='i'}}catch(e){quiet('rob:robNote',e)}}
 /* CASUAL: a one-time tip on ors.js's tip line */
 function robTip(k){try{if(G.dfo||!styShows('firstTips'))return;const key='pixelPigskin.'+k+'tip';if(lsGet(key)==='1')return;lsSet(key,'1');G.tipTxt=k==='rob'?ROB_TIP():ROT_TIP();G.hotMsg=performance.now()}catch(e){quiet('rob:robTip',e)}}
+/* ----- #673 (owner, Dec 28: 'seems like playing too far off and letting all short stuff through') PIXEL'S CORNERS: TIGHT OR OFF, EVERY PLAY.
+   Logic only, PIXEL only: on GRIDIRON the pack does this itself, so every function here gives today's game there (clOff).
+   1. clPick (p2.js formation): each outside corner gets his own look for the down: 'T' tight (about 2 yd), 'O' off (about 9.5 yd) or none (the call's own 5 to 8). More tight on 3rd and short, against a player who keeps
+      throwing short and from a MAN PRESS team; more off on 3rd and long, for a late lead and against deep throws. Levels 1 to 3 stand tight less often. It draws nothing: a hash of the game's random state.
+   2. clAlign (df.js alignDef): he stands there before the snap, so the player can read it.
+   3. clStep (df.js zoneStep): a tight corner in a zone runs with his receiver first, for CL_CARRY yd, from underneath: the short route is his, over the top he can be beaten. Then his zone's own rules go on.
+   4. The men underneath close faster (clUnd before the throw, clAir near the landing spot), more at higher levels and when they sit on short throws (clSit: CL_SITN of the last 6 throws were short, G.sht).
+   CL_ON=false: the game before. ----- */
+let CL_ON=true,CL_T=.42,CL_O=.22,CL_TX=2,CL_OX=9.5,CL_CARRY=11,CL_NX=[7,.35,4.5],CL_SITN=4,CL_CU=[4,.25],CL_BK=.5,CL_QX=10,CL_Q=[.02,.011,.03,.015],CL_UND=[.65,.03],CL_AIR=[.80,.02],CL_SIT=[.06,.05];
+const clGame=()=>!!G&&CL_ON&&!penOn()&&!G.dfo&&!G.tut&&!G.online&&!(typeof OL!=='undefined'&&OL.on);
+const clLv=()=>clamp(5+DK(),1,11);
+const clSit=()=>clGame()&&Array.isArray(G.sht)&&G.sht.filter(x=>x===1).length>=CL_SITN;
+const clUnd=()=>clGame()?Math.min(1,CL_UND[0]+CL_UND[1]*(clLv()-1)+(clSit()?CL_SIT[0]:0)):.65;
+const clAir=()=>clGame()?Math.min(1.05,CL_AIR[0]+CL_AIR[1]*(clLv()-1)+(clSit()?CL_SIT[1]:0)):.8;
+/* how fast a man defender backs off from a receiver running at him: he lets him come to CL_CU yd (closer at higher levels), so a hitch, a slant or an out is met; a corner who plays off keeps his cushion */
+const clBail=(d,r)=>clGame()&&d.cl!=='O'&&G.def&&G.def.fam!=='V'&&d.x-r.x>Math.max(1.6,CL_CU[0]-CL_CU[1]*(clLv()-1))?.8-(.8-CL_BK)*clamp((clLv()-1)/4,0,1):.8;
+/* a short catch with a man on him (p2.js QUICK_PC, v3.38): harder at higher levels, harder still against the corner who stood tight; nobody within 4 yd = as before */
+const clQx=()=>clGame()?CL_QX:QUICK_X,clQpc=d=>clGame()?Math.max(QUICK_PC,CL_Q[0]+CL_Q[1]*(clLv()-1)+(d&&d.cl==='T'?CL_Q[2]:0)+(clSit()?CL_Q[3]:0)):QUICK_PC;
+/* the catches this takes away are balls knocked down, not more picks: the pick chance after a missed short catch goes down as the miss goes up (pc = the catch chance now) */
+const clPk=(L,dd,nd,pc)=>{if(!clGame()||L.x-G.los>=CL_QX||dd>=QUICK_R)return 1;const o=L.x-G.los<QUICK_X?QUICK_PC:0,a=1-Math.min(.98,pc+(QUICK_R-dd)*(clQpc(nd)-o));return clamp(a/Math.max(.02,1-pc),.2,1)};
+/* every throw: 1 = short (under 9 yd past the line), 2 = 16+ yd, 0 = between; the last 6 */
+function clThrow(L){try{if(!clGame()||G.poss!=='me')return;const a=G.sht||(G.sht=[]),d=L.x-G.los;a.push(d<9?1:d>=16?2:0);while(a.length>6)a.shift()}catch(e){quiet('rob:clThrow',e)}}
+function clPick(){if(!G)return;G.cl=null;if(!clGame()||CHEAT_K===0||!G.recs||G.pat||G.los>=88)return;const f=G.def&&(G.def.fam||DC_FAM[G.def.id]);if(!f||f==='B'||f==='V')return;
+ const tg=Math.max(0,G.fd-G.los),c=dfCtx(false),dp=(G.sht||[]).filter(x=>x===2).length,sty=typeof dsNow==='function'?dsNow():null;let t=CL_T,o=CL_O;
+ if(G.down>=3&&tg<=3){t+=.28;o-=.16}else if(G.down>=3&&tg>=8){t-=.14;o+=.2}
+ if(clSit())t+=.2;else if(dp>=3){t-=.1;o+=.18}
+ if(sty==='man')t+=.12;else if(sty==='bend')o+=.12;
+ if(c.late>0){t-=.15;o+=.25}
+ t=clamp(t*clamp(.4+.2*(clLv()-1),.4,1),.04,.75);o=clamp(o,.04,.6);if(t+o>.95)o=.95-t;
+ const roll=k=>{const u=(dsHash((G.rs|0)+':cl:'+k)>>>4)%10000/10000;return u<t?'T':u<t+o?'O':null};
+ G.cl=[roll('a'),roll('b'),roll('s')]}
+/* no draws: the same every time the men line up for this down. Looks by receiver: the outside one on each side (G.cl[0], [1]), then the slot (G.cl[2]); no look = CL_NX yd at most, closer at higher levels */
+function clAlign(D,all,l,bd){for(const d of all){d.cl=null;d.clr=null}const C=G.cl;if(!C)return;const by=20+bd,used=new Set(),W=[];
+ [-1,1].forEach((s,k)=>{let r=null;G.recs.forEach((q,i)=>{if(i<3&&l-q.x<4&&s*(q.y-by)>=7&&(!r||s*(q.y-r.y)>0))r=q});if(r)W.push([r,C[k]])});
+ G.recs.forEach((q,i)=>{if(i<3&&l-q.x<4&&!W.some(w=>w[0]===q))W.push([q,C[2]])});
+ for(const[r,w]of W){let d=null,b=2.6;D.p.forEach((q,i)=>{const e=all[i];if(!e||used.has(e)||q.r!=='DB'||e===G.chD||e===G.tlD||e.x-l<3.2||e.x-l>11)return;const m=Math.abs(e.y-r.y);if(m<b){b=m;d=e}});if(!d)continue;used.add(d);
+  const x=Math.min(109,l+(w==='T'?CL_TX:w==='O'?CL_OX:Math.min(d.x-l,Math.max(CL_NX[2],CL_NX[0]-CL_NX[1]*(clLv()-1)))));if(w==='O'&&d.x>=x||!all.every(e=>e===d||Math.hypot(e.x-x,e.y-d.y)>=1.5))continue;
+  d.x=d.x0=x;d.cl=w||null;d.clr=r}}
+function clStep(d,z,p,dt){const r=d.clr,l=G.los;if(!r||r.route==='block'||p.phase!=='back'||d.clx===p)return false;
+ if(r.x>l+CL_CARRY||Math.abs(r.y-z.y)>z.w+5){d.clx=p;return false}
+ if(p.t<d.delay)return true;
+ steer(d,r.x+(r.vx>3?-.3:.5),r.y,(r.spd||d.spd)*PRE_DEF,36,dt);mv(d,dt);return true}

@@ -21,7 +21,7 @@ const NIGHT_K='pixelPigskin.night',SHOWS_K='pixelPigskin.shows',NIGHT_MUL=[.66,.
  SNOW_MAX=.28,SNOW_N=38,STICK_EASE=.13,PGS_RUN=3.5,PGS_TOSS=2.5,STICK_C='#ff8a1f',STICK_D='#5a2a00';
 const ambAuto=()=>{try{return !!navigator.webdriver||/jsdom/i.test(navigator.userAgent)}catch(e){return false}};   /* like the title screen (hs.js ttlShow) */
 const nightPref=()=>{try{if(ambAuto()&&!window.__NIGHT)return false;return sgv('night',1)!==0}catch(e){return true}};
-const showsPref=()=>{try{if(ambAuto()&&!window.__SHOWS)return false;if(presQuickOff('shows'))return false;   /* v4.31: PRESENTATION QUICK (v4.46: its quick flag in set.js) */return sgv('shows',1)!==0}catch(e){return true}};
+const showsPref=()=>{try{if(ambAuto()&&!window.__SHOWS)return false;return!presQuick()}catch(e){return true}};
 function ambHash(seed,salt){let h=Math.imul((seed|0)^salt,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return h>>>0}
 AMB={g:null,night:false,po:false,late:false,seed:0,los:null,fd:null,t:0,sk:'',pd:-1,pg:null,hs:null};
 const AMB_PO=/PLAYOFF|SEMIFINAL|CHAMPIONSHIP|FINAL|BOWL|WILD CARD|QUARTERFINAL|TITLE|ROUND/i;
@@ -118,11 +118,9 @@ function pgsScene$(){const t=(performance.now()-PGS.t0)/1000,tr=PGS.run?PGS_RUN:
  const z=rsz(7,10);if(t<tr&&PGS.cap){const l=PGS.cap;rstrip(l,W/2,FT+18,z,'center');txt(l,W/2,FT+18,z,'#fff','center',false)}
  if(t>=tr){const l=t>=tr+PGS_TOSS?PGS.res:'COIN TOSS';rstrip(l,W/2,FT+18,z,'center');txt(l,W/2,FT+18,z,t>=tr+PGS_TOSS?'#ffd400':'#fff','center')}}
 /* ---- SETTINGS rows (next to WEATHER, hp.js flRow) ---- */
-function ambRows$(){const n=sgv('night',1)!==0,s=sgv('shows',1)!==0;
- return stRow('ngw','NIGHT GAMES',SNB('ngw','',n,'ngt'),'Playoff and title games are played under the lights, and about 1 game in 3. It only changes the look.')
-  +stRow('shw','PREGAME SHOW',SNB('shw','',s,'shw'),'A run-out and a coin toss before the game. Tap to skip.')}
+function ambRows$(){const n=sgv('night',1)!==0;
+ return stRow('ngw','NIGHT GAMES',SNB('ngw','',n,'ngt'),'Playoff and title games are played under the lights, and about 1 game in 3. It only changes the look.')}
 function ambSync(){try{const set=(sel,att,on)=>document.querySelectorAll(sel+' [data-'+att+']').forEach(b=>{const v=(b.getAttribute('data-'+att)==='1')===on;b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')});
- set('.ngw','ngt',sgv('night',1)!==0);set('.shw','shw',sgv('shows',1)!==0)}catch(e){quiet('amb:ambSync',e)}}
-document.addEventListener('click',e=>{try{let b=e.target.closest&&e.target.closest('[data-ngt]');if(b){ssv('night',b.dataset.ngt==='1'?1:0);ambSync();try{FLC.ord.forEach(k=>delete FLC.m[k]);FLC.ord.length=0;PK.key=''}catch(x){quiet('amb:on click',x)}return}
- b=e.target.closest&&e.target.closest('[data-shw]');if(b){ssv('shows',b.dataset.shw==='1'?1:0);ambSync()}}catch(x){quiet('amb:on click',x)}});
+ set('.ngw','ngt',sgv('night',1)!==0)}catch(e){quiet('amb:ambSync',e)}}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-ngt]');if(b){ssv('night',b.dataset.ngt==='1'?1:0);ambSync();try{FLC.ord.forEach(k=>delete FLC.m[k]);FLC.ord.length=0;PK.key=''}catch(x){quiet('amb:on click',x)}}}catch(x){quiet('amb:on click',x)}});
 }

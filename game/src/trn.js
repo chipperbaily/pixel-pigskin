@@ -51,7 +51,7 @@ function trnRun(eng){if(OL.on)return;
  trnSave();TRN.prevS=S;TRN.last=null;
  let s;try{const L=lgMake('TRAINING','NFL');s=lgNew(L,0,true)}catch(e){return}
  const L=s.lg,t=L.teams[1];L.me=0;s.name=L.teams[0].name;s.r={qb:5,wr:5,rb:5,ol:5,def:5,k:5};delete s.ro;delete s.uni;s.names=nmRoster();
- s.sbx=1;s.qLen=90;s.flip=true;s.diff=trnLevel();s.dd=0;s.dfx=(TRN.prevS&&TRN.prevS.dfx)||'basic';
+ s.sbx=1;s.qLen=90;s.diff=trnLevel();s.dfx=(TRN.prevS&&TRN.prevS.dfx)||'basic';
  if(TRN.def!=='RND'&&!DEF_BASIC_IDS.includes(TRN.def))s.dfx='advanced';
  S=s;resetSprites();TRN.on=true;PRC.own(true);trnVaryOff(!TRN.vary);trnForce();   /* the defense is picked when the play lines up, so it is forced before */
  EXH={o:{name:t.name,off:5,def:5,col:t.col,uni:lgUni(t),id:1},home:true,first:'me',eng};
@@ -98,7 +98,7 @@ function trnBar(tips){PRC.end(tips)}
 function trnAgain(keep){if(!G||!G.trn)return;PRC.stop();G.play=null;G.kick=null;G.pat=false;G.rev=null;
  if(G.dfo){G.poss='opp';trnForce(keep);trnDfoSpot();dfoUp();return}
  const sp=TRN_SPOT[TRN.spot]||TRN_SPOT['25'];G.los=sp.at;G.down=1;G.fd=TRN.spot==='GL'?100:Math.min(100,sp.at+10);G.bd=0;G.clock=G.qLen*4;G.half=false;G.me=0;G.op=0;G.poss='me';
- trnForce(keep);setPresnap()}
+ trnForce(keep);setPresnap();if(keep){N3.cut=performance.now()+4000;N3.cutn=0}}
 function trnLeave(){PRC.own(false);TRN.on=false;const back=TRN.prevS;DEFFORCE=null;LOOKFORCE=null;trnVaryOff(false);trnClose();
  try{ctrl.down=false;fx=[]}catch(e){quiet('trn:trnLeave',e)}G=null;EXH=null;S=back;TRN.prevS=null;try{resetSprites()}catch(e){quiet('trn:trnLeave',e)}trnTop();
  if(TRN.from==='bk'){trnToBook();return}   /* v5.46 (#343) */
@@ -125,7 +125,8 @@ function trnRestart(){PRC.stop();const back=TRN.prevS;DEFFORCE=null;LOOKFORCE=nu
 /* the way back: the same play's info screen in the PLAYBOOK (the list under it at the same scroll spot), the real league untouched */
 function trnToBook(){const b=TRN.bk||{};try{openBook()}catch(e){try{renderHub()}catch(x){quiet('trn:trnToBook',x)}return}
  try{if(b.k)pdwConcept(b.k);else{const i=S.plays.findIndex(p=>p.name===b.name);if(i>=0)pdwPlay(i)}}catch(e){quiet('trn:trnToBook',e)}}
-/* MENU > LEAVE goes the same way as PLAYBOOK on the field when it was started from there */
-{const l0=xpLeave;xpLeave=function(){if(G&&G.trn&&TRN.from==='bk'){try{xpClose()}catch(e){quiet('trn:xpLeave',e)}trnLeave();return}return l0.apply(this,arguments)}}
+/* MENU > LEAVE goes back where the practice was started, as DONE does */
+{const l0=xpLeave;xpLeave=function(){if(G&&G.trn){   /* v6.27 (#668): also from the TRAINING ROOM, where DONE goes */
+  try{xpClose()}catch(e){quiet('trn:xpLeave',e)}trnLeave();return}return l0.apply(this,arguments)}}
 /* a play picked on CALL A PLAY sticks for the next snaps (the next rep re-arms TRN.play); RANDOM keeps the old way; CHECK swaps stay one snap */
 {const c0=pcCall;pcCall=function(i){const r=c0.apply(this,arguments);try{if(G&&G.trn&&!G.dfo&&TRN.on&&i>=0&&S.plays[i]){if(TRN.play!==S.plays[i].name)PRC.zero();TRN.play=S.plays[i].name;TRN.miss=false;trnSave();setTimeout(()=>{try{trnTop()}catch(x){quiet('trn:pcCall',x)}},0)}}catch(x){quiet('trn:pcCall',x)}return r}}

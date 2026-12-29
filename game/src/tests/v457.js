@@ -13,7 +13,7 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
  /* 1 CASUAL game screen and CALL A PLAY */
  {const {c,p,errs}=await page({width:844,height:390},'casual');const o=await game(p);
   ok(!o.mot&&!o.chk&&!o.strip&&!o.beats&&!o.ro,'1a CASUAL: no MOTION, CHECK, last-call strip, Beats line or read badges (v5.37 #310: the plain-words line of v4.91 is allowed) '+JSON.stringify(o));
-  ok(!o.bullet,'1b CASUAL: no BULLET / SOFT while aiming');
+  ok(o.bullet,'1b CASUAL: BULLET while aiming, as in every style (v6.29 #677)');
   ok(!o.tabs&&!o.lv&&!o.shown&&o.sug,'2a CASUAL CALL A PLAY: one grid, the suggested play first, no tabs, no SHOWN');
   ok(o.line&&!/cover|tampa|\bman\b|zone|blitz|\bHOT\b|\bCK\b|bullet/i.test(o.line),'2b CASUAL plain line: "'+o.line+'"');
   ok(!errs.length,'1 no page errors '+errs.join(' | '));await c.close()}

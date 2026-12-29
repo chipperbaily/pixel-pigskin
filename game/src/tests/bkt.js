@@ -65,19 +65,10 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  const nEx=await p.locator('[data-bk=export]').count();ok(nEx===0&&(await p.locator('[data-play]').count())===(await E(()=>window.__pp.rdIdx().length)),'v2.53: MY LEAGUES has a card per league and no EXPORT button ('+nEx+')');
  await p.click('[data-hm=bks]');ok(await p.locator('#cg [data-bk=import]').count()===1&&await p.locator('#cg [data-bk=allfile]').count()===1,'OPEN A BACKUP FILE and SAVE ALL TO A FILE present (v3.61: in SAVES AND CODES)');await p.click('#cg [data-cg=close]');
  await E(()=>localStorage.setItem('pp_dev','1'));   /* v3.61: the code export and the paste box are owner tools now */
- await E(()=>{const pp=window.__pp;pp.hmPlay(pp.rdIdx()[0].id);pp.HS.set='lg';pp.HS.home=false;pp.openSet();document.querySelector('#gset [data-stp="s:lg"]').click()});await p.waitForTimeout(80);await p.locator('#gset [data-bk=hubexp]').click();await p.waitForSelector('#bkst:has-text("CODE READY")');await p.screenshot({path:'bk_export.png'});
- ok(await p.locator('[data-bk=share]').count()===(await E(()=>navigator.share?1:0)),'SHARE shown only when navigator.share exists');
- await p.click('[data-bk=copy]');await p.waitForTimeout(200);
- const clip=await E(()=>navigator.clipboard.readText());ok(/^PPSAVE1:g:/.test(clip),'COPY CODE puts the code on the clipboard');ok(await p.locator('#bk [data-bk=copy]').textContent()==='COPIED','COPIED confirmation shown');
+ await E(()=>{const pp=window.__pp;pp.hmPlay(pp.rdIdx()[0].id);pp.HS.set='lg';pp.HS.home=false;pp.openSet();document.querySelector('#gset [data-stp="s:lg"]').click()});await p.waitForTimeout(80);
+ const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('#gset [data-bk=hubfile]').click()]);   /* v6.26 (#655): the code panel is gone, SAVE TO A FILE stays */
+ const fn=dl.suggestedFilename();const txt=require('fs').readFileSync(await dl.path(),'utf8'),clip=txt;ok(/^pixel-pigskin-.+\.txt$/.test(fn)&&txt.startsWith('PPSAVE1:'),'SAVE TO A FILE downloads '+fn);
  const exp1=await E(()=>Math.max(...window.__pp.rdIdx().map(e=>+e.exp||0)));ok(exp1>0,'export time stored in the index entry');
- // clipboard blocked fallback
- await E(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(new Error('blocked'))},configurable:true})});
- await p.click('[data-bk=copy]');await p.waitForTimeout(250);
- const fb=await E(()=>{const t=document.getElementById('bkbox');return{vis:t.style.display,sel:t.selectionEnd-t.selectionStart,len:t.value.length,ro:t.readOnly}});
- ok(fb.vis==='block'&&fb.ro&&fb.sel===fb.len&&fb.len>100,'clipboard blocked: code shown selected in a read-only box');
- const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-bk=file]')]);
- const fn=dl.suggestedFilename();const txt=require('fs').readFileSync(await dl.path(),'utf8');ok(/^pixel-pigskin-.+\.txt$/.test(fn)&&txt.startsWith('PPSAVE1:'),'SAVE FILE downloads '+fn);
- await p.click('[data-bk=close]');
  // import via paste + preview
  await E(()=>{window.__pp.rdIdx().forEach(e=>window.__pp.delSlot(e.id));window.__pp.renderHome()});
  await E(async()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('UIRT','NFL'),4);window.__code=await pp.exportCode(pp.S().id);pp.delSlot(pp.S().id);pp.renderHome()});
@@ -99,6 +90,6 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  ok(!N.a0&&N.a1&&!N.a2,'the hub asks once after the first game; NOT NOW ends it '+JSON.stringify(N));
  // existing keys unchanged
  const keys=await E(()=>Object.keys(localStorage).map(k=>k.replace(/L[a-z0-9]+/,'<id>')).filter((v,i,a)=>a.indexOf(v)===i).sort());console.log('keys:',keys.join(' '));
- ok(keys.every(k=>/^pixelPigskin\.(idx|playbook|s\.<id>(\.bak)?|safeask|style|usg|fg|tut|lastv|pres|lvseen|keep3|tutOld)$/.test(k)||k==='pp_dev'),'only the existing storage keys are used (v3.61: + safeask, pp_dev set by this test)');
+ ok(keys.every(k=>/^pixelPigskin\.(idx|playbook|s\.<id>(\.bak)?|safeask|style|usg|fg|tut|lastv|pres|lvseen|keep3|tutOld|engown|v626|coach|pdshare|statsq|drive)$/.test(k)||k==='pp_dev'),'only the existing storage keys are used (v3.61: + safeask, pp_dev set by this test)');
  ok(errs.length===0,'no page errors '+errs.join('|'));
  await b.close();console.log(fails?'FAILED '+fails:'ALL PASS');process.exit(fails?1:0)})();

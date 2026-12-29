@@ -21,9 +21,9 @@ const pePlain=v=>v==null?null:JSON.parse(JSON.stringify(v));
 const peLevel=()=>{try{return DIFF()}catch(e){return(S&&S.diff)|0}};
 /* v5.95 (#588, Gameplay) DEFENSE GAMBLES (pack 55+, setup.def.gamble): how far STADIUM's corners go on a play: up tight or well off, and clearly inside or outside. 1 = as before,
    10 = the most; it reads the setting n3gamble (set.js, 1 to 10), 3 while that row isn't there. It is in EVERY setup (the next line-up and the shift too), so the men walk to where they play.
-   No field at all (null) = the pack's plays as before: PIXEL, RANKED and online (penOn is false), the DAILY, and the quiz (its answers were measured without it). Older packs don't read it. */
+   No field at all (null) = the pack's plays as before: PIXEL, RANKED and online (penOn is false), and the quiz (its answers were measured without it). Older packs don't read it. */
 const PE_GAMBLE=3;
-function peGamble(){if(!penOn()||G.daily||S&&S.id==='daily'||typeof QPX!=='undefined'&&QPX.quizOn())return null;if(G.ko)return PE_GAMBLE;   /* #622: KNOCKOUT is the same game for everybody */
+function peGamble(){if(!penOn()||typeof QPX!=='undefined'&&QPX.quizOn())return null;if(G.ko||G.daily||S&&S.id==='daily')return PE_GAMBLE;   /* #622, #675: KNOCKOUT and DAILY are the same game for everybody */
  const n=Math.round(Number(typeof setGet==='function'?setGet('n3gamble'):PE_GAMBLE));return n>=1?Math.min(10,n):PE_GAMBLE}
 /* v5.95 (#588, Gameplay; the owner's "players moving before the snap to disguise too") WHO MOVES BEFORE THE SNAP, setup.def.move (a pack that knows it; older ones don't read it).
    MEASURED on pack 58: a man out of place at the snap costs the defense nearly nothing (he runs back), and a disguise is worth under .5 yd a throw. So moving isn't a trade of yards; it is
@@ -61,7 +61,7 @@ function peSetup(type){
    spots:{qb:sp(G.qb),ol:(G.ol||[]).map(sp),recs:(G.recs||[]).map((r,i)=>Object.assign(sp(r),{slot:PE_SLOT[plSlot(r)],route:r.route||null}))}},
   def:{id:G.def?G.def.id:null,name:G.def?G.def.name:null,look:G.look?G.look.id:null,slant:G.slant0|0,...(gm?{gamble:gm}:{}),...(mv?{move:mv}:{})},
   spot:{los:l,down:G.down,togo:G.fd-l,fd:G.fd,pat:!!G.pat,hash:HASH_Y?clamp((+G.bd||0)/HASH_Y,-1,1):0},
-  moment:{clock:G.clock,toQ:G.ot?G.clock:G.clock-q*(Math.ceil(G.clock/q-1e-9)-1),me:G.me,op:G.op,home:G.home,level:G&&G.ez?peLevel():G&&G.ko?clamp(G.ko.lv+(G.ko.frac||0),1,10):(S&&S.diff)|0,ot:!!G.ot,half:!!G.half,seed:h>>>0}}}
+  moment:{clock:G.clock,toQ:G.ot?G.clock:G.clock-q*(Math.ceil(G.clock/q-1e-9)-1),me:G.me,op:G.op,home:G.home,level:G&&G.ez?peLevel():G&&G.ko?clamp(G.ko.lv+(G.ko.frac||0),1,10):G&&G.daily?G.daily.c.lv:(S&&S.diff)|0,ot:!!G.ot,half:!!G.half,seed:h>>>0}}}
 /* CLASSIC: what gameStep's live branch and the INP actions called before */
 peAdd({id:'classic',
  step:dt=>{if(G.dfo){const d2=dt*gameSpeed();dfoBefore(d2);updateLive(d2);if(G&&G.dfo)dfoAfter(d2)}else{updateLive(dt*gameSpeed());if(OL.on)lkTick(dt)}},

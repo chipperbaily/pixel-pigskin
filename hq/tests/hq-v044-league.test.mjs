@@ -23,7 +23,7 @@ const lines = async (p) => { await p.click('[data-view="league"]'); return p.tex
   check('a plain league: Aging ON, Game engine PIXEL', /Aging\s*ON/.test(t) && /Game engine\s*PIXEL/.test(t));
   check('looking wrote nothing', JSON.stringify([...w.store.docs]) === before); check('no page error', !p.errors.length, p.errors.join('|').slice(0, 200)); }
 { const { p } = await league((m) => { ruled((r) => { r.age = false; })(m); m.opts = Object.assign({}, m.opts, { eng: 'new', av: '5.81' }); }, 3); const t = await lines(p);
-  check('aging off and STADIUM show', /Aging\s*OFF/.test(t) && /Game engine\s*STADIUM/.test(t)); check('no page error (off, STADIUM)', !p.errors.length, p.errors.join('|').slice(0, 200)); }
+  check('aging off and GRIDIRON shows', /Aging\s*OFF/.test(t) && /Game engine\s*GRIDIRON/.test(t)); check('no page error (off, GRIDIRON)', !p.errors.length, p.errors.join('|').slice(0, 200)); }
 { const { p } = await league(ruled((r) => { delete r.aging; }), 3); const t = await lines(p);
   check('a league saved with the older rules still opens', !!p.state().m && /Aging\s*ON/.test(t) && !p.errors.length, p.errors.join('|').slice(0, 200)); }
 { const { p } = await league(null, 40, { teams: 24, conferences: 4, divisions: 0, games: 10, playoff: 8, noTie: true, confPlayoffs: 4 }); const m = p.state().m;

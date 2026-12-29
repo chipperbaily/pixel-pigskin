@@ -2,9 +2,9 @@
    The game runs on a throwaway copy of the league (S.sbx=1): nothing is saved, no record, no credits, no game log, no saved-game snapshot, and your real leagues are not touched.
    Only the picker's own settings are remembered, under pixelPigskin.exh. The exhibition inside a league (EXHIBITION on the hub) is unchanged. ---------- */
 const XH_KEY='pixelPigskin.exh';   /* v3.71: the level names come from df.js lvName (called when drawn) */
-const XH={src:null,me:null,opp:null,site:true,q:90,flip:true,diff:5,dd:0,drafts:{},cache:{},prev:null,ul:{},more:false,on:false,play:'full',dfa:true};   /* v2.53: ul = the uniforms picked on the EXHIBITION screen (in memory only, key 'league:team'); more / on = the settings card and the ONLINE card are open */
-try{const o=JSON.parse(lsGet(XH_KEY)||'null');if(o&&o.v===1){if(typeof o.src==='string')XH.src=o.src;if(Number.isInteger(o.me)&&o.me>=0)XH.me=o.me;if(o.site===true||o.site===false||o.site===null)XH.site=o.site;if([60,90,150].includes(o.q))XH.q=o.q;XH.flip=o.flip!==false;if(o.diff>=1&&o.diff<=10)XH.diff=Math.round(o.diff);if(o.dd>=-5&&o.dd<=5)XH.dd=Math.round(o.dd)}}catch(e){quiet('xh:start',e)}
-const xhSave=()=>lsSet(XH_KEY,JSON.stringify({v:1,src:XH.src,me:xhMy()?undefined:XH.me,site:XH.site,q:XH.q,flip:XH.flip,diff:XH.diff,dd:XH.dd}));
+const XH={src:null,me:null,opp:null,site:true,q:90,diff:5,dd:0,drafts:{},cache:{},prev:null,ul:{},more:false,on:false};   /* v2.53: ul = the uniforms picked on the EXHIBITION screen (in memory only, key 'league:team'); more / on = the settings card and the ONLINE card are open */
+try{const o=JSON.parse(lsGet(XH_KEY)||'null');if(o&&o.v===1){if(typeof o.src==='string')XH.src=o.src;if(Number.isInteger(o.me)&&o.me>=0)XH.me=o.me;if(o.site===true||o.site===false||o.site===null)XH.site=o.site;if([60,90,150].includes(o.q))XH.q=o.q;if(o.diff>=1&&o.diff<=10)XH.diff=Math.round(o.diff);if(o.dd>=-5&&o.dd<=5)XH.dd=Math.round(o.dd)}}catch(e){quiet('xh:start',e)}
+const xhSave=()=>lsSet(XH_KEY,JSON.stringify({v:1,src:XH.src,me:xhMy()?undefined:XH.me,site:XH.site,q:XH.q,diff:XH.diff,dd:XH.dd}));
 /* v6.01 (#608, clean-7; owner: yes): MY TEAM is what you wear outside leagues: XH.me 'my' (also when nothing was picked), else a team of the set. Its strength in a SCRIMMAGE is the average of the set */
 const xhMy=()=>!Number.isInteger(XH.me),xhMe=T=>xhMy()?rkuMyT():T[XH.me];
 /* the leagues you can pick from: saved leagues (not the old classic ones) and the two formats */
@@ -36,9 +36,9 @@ function xhTeams(sel){const n=sel.L.teams.length;
 /* v6.05: the page and its OPTIONS are qpt.js */
 function hmExh(){
  const sel=xhLeague(),x=XH;xhTeams(sel);
- const dev=!devOn()?'':`<div class="row" style="width:100%;max-width:40em;justify-content:flex-start" role="group" aria-label="Play"><span class="sm">${sc(`PLAY:`)}</span><button class="btn xs ${x.play==='def'?'alt':'sel'}" data-xh="pf" aria-pressed="${x.play!=='def'}">FULL GAME</button><button class="btn xs ${x.play==='def'?'sel':'alt'}" data-xh="pd" aria-pressed="${x.play==='def'}">DEFENSE ONLY (TEST)</button></div>
- ${x.play==='def'?`<div class="sm exl">${sc(`You defend every snap. Test mode: no league, no stats.`)}</div><div class="row" style="width:100%;max-width:40em;justify-content:flex-start" role="group" aria-label="Auto switch"><span class="sm">${sc(`AUTO SWITCH:`)}</span><button class="btn xs ${x.dfa?'sel':'alt'}" data-xh="da1" aria-pressed="${x.dfa}">ON</button><button class="btn xs ${x.dfa?'alt':'sel'}" data-xh="da0" aria-pressed="${!x.dfa}">OFF</button><span class="sm">${sc(`AFTER THE THROW THE RING JUMPS TO THE NEAREST DEFENDER`)}</span></div>`:''}${xhSitHtml(x)}`;
- return QPT.html({L:sel.L,sel,dev})}
+ return QPT.html({L:sel.L,sel})}
+/* THEIR DEFENSE (OPTIONS): up to 5 more or less on the rival's own number, SCRIMMAGE only (v6.26, #655: it was the DEFENSE dial) */
+const xhDef=o=>xhPlain()?o.def:clamp(o.def+(XH.dd||0),1,10);
 /* build the throwaway league save the game will run on */
 function xhBuild(){
  const sel=xhLeague();xhTeams(sel);let s;
@@ -48,7 +48,7 @@ function xhBuild(){
  L.me=me;s.name=my?rkuMyT().name:t.name;if(my)s.mt=1;else delete s.mt;
  [my?-1:me,XH.opp].forEach(i=>{const p=XH.ul[XH.src+':'+i],tt=L.teams[i];if(p&&tt){czWd(tt);CZ_C.forEach(([k])=>{tt.wd.sel[k]=Math.max(0,Math.min(p[k],tt.wd[k].length-1))})}}); /* v2.53: the uniforms picked on the EXHIBITION screen go on the throwaway copy */
  if(!keep){const av=k=>L.teams.reduce((a,x)=>a+x[k],0)/L.teams.length,of=my?av('off'):t.off,df=my?av('def'):t.def;s.r={qb:of,wr:of,rb:of,ol:of,def:df,k:(of+df)/2};delete s.ro;delete s.uni;s.names=nmRoster()}
- delete s.id;s.sbx=1;s.qLen=XH.q;s.flip=XH.flip;s.diff=XH.diff;s.dd=XH.dd||0;
+ delete s.id;s.sbx=1;s.qLen=XH.q;s.diff=XH.diff;
  try{{const q=S&&S!==s&&S.qbt||lsGet('pixelPigskin.qbt');if(q)s.qbt=q}}catch(e){/*fine: storage*/}   /* v5.52 (#370): NEW's QB TYPE comes along from your team */
  return s}
 /* v2.50: first launch QUICK START (v2.51: the title screen's QUICK GAME is the same call, xhQuick). Device key pixelPigskin.qs = 1 once the first quick game was started (never in saves, backups or reports). */
@@ -63,10 +63,10 @@ function xhGo(full){
  if(!s)return;
  const L=s.lg,o=L.teams[XH.opp];
  XH.prev=S;S=s;resetSprites();
- EXH={o:{name:o.name,off:o.off,def:o.def,col:o.col,uni:lgUni(o),id:o.id},home:XH.site,psty:persEx()};
- if(!(!full&&XH.play==='def'&&devOn())){EXH.eng=n3Eng();if(!DL.arm&&!SIT_GO)QPX.exh(EXH)}   /* v5.73 (#439) */
+ EXH={o:{name:o.name,off:o.off,def:xhDef(o),col:o.col,uni:lgUni(o),id:o.id},home:XH.site,psty:persEx()};
+ EXH.eng=n3Eng();if(!DL.arm&&!SIT_GO)QPX.exh(EXH);   /* v5.73 (#439) */
  if(wl){try{const w=whiteLook(o,EXH.o.uni||defaultUni(o.col,true),o.col);if(w)EXH.o.uni=w}catch(e){quiet('xh:xhGo',e)}}
- if(!full&&XH.play==='def'&&devOn())dfoStart(XH.dfa);else startGame()} /* v2.58: PLAY: DEFENSE ONLY (TEST) */
+ startGame()}
 /* back to the home screen's EXHIBITION tab with the real league (if any) loaded again */
 function xhLeave(){if(S&&S.sbx){S=XH.prev;XH.prev=null}gameReset();XH.cache={};gameLand('quick')}   /* v4.88 (#199): one reset and one landing (rst.js); HOME when the quick game came from HOME */
 /* an arrow by a name: a = your team (MY TEAM stands before the first and after the last), b = the rival; never the same team twice */
@@ -75,24 +75,20 @@ function xhStep(v){const sel=xhLeague();xhTeams(sel);const n=sel.L.teams.length,
 function xhDrawAgain(v){renderHome();const b=document.querySelector(`#qproot [data-xh="${v}"]`);if(b)try{b.focus({preventScroll:true})}catch(x){/*fine: focus*/}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-xh]');if(!b)return;const v=b.dataset.xh;
  {const a=QPT.act(v);if(a==='done')return;if(a){xhDrawAgain(v);return}}
- if(v==='go'){if(XH.play==='def'&&devOn())xhGo();else n3Start(()=>xhGo());return}   /* v5.73 (#439): the ENGINE setting; STADIUM loads its pack first (n3.js) */
- if(v==='pf'||v==='pd')XH.play=v==='pd'?'def':'full';
- else if(v==='da1'||v==='da0')XH.dfa=v==='da1';
- else if(v==='more'){XH.more=!XH.more;renderHome();const f=document.querySelector(XH.more?'#qproot .qoc button':'#qproot [data-xh=more]');if(f)try{f.focus({preventScroll:true})}catch(x){/*fine: focus*/}return}
- else if(/^[ab]-?1$/.test(v))xhStep(v);
+ if(v==='go'){n3Start(()=>{GSP.go('xh',XH.src+':'+XH.opp);xhGo()});return}   /* v5.73 (#439): the ENGINE setting; STADIUM loads its pack first (n3.js) */
+ if(/^[ab]-?1$/.test(v))xhStep(v);
  else if(v==='reroll'){XH.drafts[XH.src]=null;XH.ul={}}
  else if(v==='rnd')XH.opp=null;
- else if(v==='d0'||v==='d1'){XH.flip=v==='d1';xhSave()}
  else if(v[0]==='q'){XH.q=+v.slice(1);xhSave()}
  else if(v[0]==='s'&&v.length>1){XH.site=v==='strue'?true:v==='sfalse'?false:null;xhSave()}
  else if(v==='dd-1'||v==='dd1'){XH.dd=clamp((XH.dd||0)+ +v.slice(2),-5,5);xhSave()}
  else if(v[0]==='d'&&v[1]==='l'){XH.diff=clamp(XH.diff+ +v.slice(2),1,10);spdLevel(XH.diff);xhSave()}
  if(v==='reroll'){XH.me='my';XH.opp=null}
  xhDrawAgain(v)}catch(x){quiet('xh:on click',x)}});
-/* ----- v3.74 START FROM A SITUATION (developer switch only): the form under KICK OFF. The logic is in st.js. ----- */
+/* ----- v3.74 START FROM A SITUATION (SETTINGS > DEVELOPER, v6.26), with SCRIMMAGE's teams, level and quarters. The logic is in st.js. ----- */
 function xhSitHtml(x){const f=XH.sf=sitNorm(XH.sf||SIT_PRESETS[0][2],x.q),B=(a,t,on,lbl)=>`<button type="button" class="btn xs ${on?'sel':'alt'}" data-xs="${a}"${lbl?` aria-label="${lbl}"`:''}${on!=null?` aria-pressed="${!!on}"`:''}>${t}</button>`,
  pm=(k,v,l)=>`<span class="xsr"><span class="sm">${l}</span>${B(k+'-','-',null,l+' less')}<b class="xsv" data-xv="${k}">${v}</b>${B(k+'+','+',null,l+' more')}</span>`;
- return`<details class="card xsit" id="xsit"${XH.sopen?' open':''}><summary class="btn alt">START FROM A SITUATION</summary>
+ return`<div class="xsit">
  <div class="xsp" role="group" aria-label="Presets">${SIT_PRESETS.map(p=>B('p:'+p[0],p[1])).join('')}</div>
  <div class="xsr" role="group" aria-label="Quarter"><span class="sm">QUARTER</span>${[1,2,3,4,5].map(q=>B('q:'+q,q===5?'OT':String(q),f.q===q&&!f.ot)).join('')}</div>
  ${pm('t',sitClk(f.t),'TIME LEFT')}
@@ -103,7 +99,7 @@ function xhSitHtml(x){const f=XH.sf=sitNorm(XH.sf||SIT_PRESETS[0][2],x.q),B=(a,t
  ${f.ball==='me'?`<div class="xsr">${pm('dn',f.down,'DOWN')}${pm('tg',f.togo==='G'?'GOAL':f.togo,'TO GO')}</div>`:'<div class="sm">Their drive starts there (the computer plays it).</div>'}
  <div class="xsr">${pm('tm',f.to.me,'MY TIMEOUTS')}${pm('tt',f.to.op,'THEIR TIMEOUTS')}</div>
  ${f.ot?'<div class="sm">Tied with no time left: the game goes straight to overtime.</div>':''}
- <div class="row"><button type="button" class="btn" data-xs="go">START</button></div></details>`}
+ <div class="row"><button type="button" class="btn" data-xs="go">START</button></div></div>`}
 function xhSitTap(a){const ql=XH.q;let f=Object.assign({},sitNorm(XH.sf,ql));f.to=Object.assign({},f.to);
  if(a.startsWith('p:')){const p=SIT_PRESETS.find(p=>p[0]===a.slice(2));if(p)f=JSON.parse(JSON.stringify(p[2]))}
  else if(a.startsWith('q:')){f.q=+a.slice(2);f.ot=false;if(f.q===5)f.t=60}
@@ -113,9 +109,9 @@ function xhSitTap(a){const ql=XH.q;let f=Object.assign({},sitNorm(XH.sf,ql));f.t
   if(k==='t')f.t+=5*d;else if(k==='me')f.me+=d;else if(k==='op')f.op+=d;else if(k==='at')f.at+=d;else if(k==='dn')f.down+=d;
   else if(k==='tg')f.togo=f.togo==='G'?(d<0?Math.min(20,100-f.at):'G'):(d>0&&f.togo>=Math.min(20,100-f.at)?'G':f.togo+d);
   else if(k==='tm')f.to.me+=d;else if(k==='tt')f.to.op+=d;if(k!=='me'&&k!=='op'&&k!=='t')f.ot=false}
- XH.sf=sitNorm(f,ql);XH.sopen=true;renderHome()}
+ XH.sf=sitNorm(f,ql)}
 /* START (and __pp.startSit for tests): the same start as KICK OFF, then the situation's fields */
-function startSit(o){if(!devOn())return false;const f=sitNorm(o,XH.q);XH.play='full';SIT_GO=f;xhGo(true);if(SIT_GO){SIT_GO=null;return false}return true}
+function startSit(o){if(!devOn())return false;const f=sitNorm(o,XH.q);SIT_GO=f;xhGo(true);if(SIT_GO){SIT_GO=null;return false}return true}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xs]');if(!b||!devOn())return;const a=b.dataset.xs;
  if(a==='go'){startSit(XH.sf);return}xhSitTap(a)});
 

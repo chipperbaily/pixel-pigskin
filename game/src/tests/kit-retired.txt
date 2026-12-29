@@ -158,3 +158,23 @@ tr3
 trni
 n3sn
 n3sp
+prsc   # v6.26 (#660, #655): SETTINGS' old rows and pages
+sgcs   # v6.26 (#660, #655): SETTINGS' old rows and pages
+sgh2   # v6.26 (#660, #655): SETTINGS' old rows and pages
+afw   # v6.26 (#660, #655): SETTINGS' old rows and pages
+zlw   # v6.26 (#660, #655): SETTINGS' old rows and pages
+fmw   # v6.26 (#660, #655): SETTINGS' old rows and pages
+few   # v6.26 (#660, #655): SETTINGS' old rows and pages
+rkqw   # v6.26 (#660, #655): SETTINGS' old rows and pages
+sqw   # v6.26 (#660, #655): SETTINGS' old rows and pages
+aiw   # v6.26 (#660, #655): SETTINGS' old rows and pages
+cdw   # v6.26 (#660, #655): SETTINGS' old rows and pages
+n3fw   # v6.26 (#660, #655): SETTINGS' old rows and pages
+fsw   # v6.26 (#660, #655): SETTINGS' old rows and pages
+qog   # v6.26 (#656): SCRIMMAGE's OPTIONS page and the MENU's old boxes
+qot   # v6.26 (#656): SCRIMMAGE's OPTIONS page and the MENU's old boxes
+qoc   # v6.26 (#656): SCRIMMAGE's OPTIONS page and the MENU's old boxes
+qof   # v6.26 (#656): SCRIMMAGE's OPTIONS page and the MENU's old boxes
+qpo   # v6.26 (#656): SCRIMMAGE's OPTIONS page and the MENU's old boxes
+gm2   # v6.26 (#656): SCRIMMAGE's OPTIONS page and the MENU's old boxes
+lgew   # v6.26 (#656): SCRIMMAGE's OPTIONS page and the MENU's old boxes

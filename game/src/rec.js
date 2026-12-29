@@ -2,7 +2,7 @@
    fmt 'pp-replay'), and everything that keeps a game reads that one recording:
    - PLAY DATA collection (pda.js) sends it: one gameRecs doc, the same 8 keys as before (z = the gzipped replay; the admin page knows it by its fmt);
    - SEND THIS GAME / SAVE REPLAY (rpu.js, developer switch only) send or save it;
-   - the FEEDBACK button (SETTINGS > DEVICE > FEEDBACK BUTTON) marks the last play in it: play.flag {why, at} and R.flags (play indexes).
+   - the FEEDBACK button (SETTINGS > DEVELOPER > FEEDBACK BUTTON) marks the last play in it: play.flag {why, at} and R.flags (play indexes).
    The old recorder (v3.33 REC format: RECORD NEXT GAME, SAVE / SEND PLAY DATA, its hooks in the engine) is gone. The admin page still reads old REC documents.
    Reads the game only: rpf.js draws no random numbers and writes nothing to G, S or ctrl. ---------- */
 const REC={tt:0};   /* the toast timer (FEEDBACK) */
@@ -47,8 +47,8 @@ function recPost(){}
 {const s0=snap;snap=function(){const out=s0.apply(this,arguments);try{if(recOn()){const q=recQ();if(q!==RPR.q){const was=RPR.q;RPR.q=q;if(was&&typeof pdaPartQ==='function')pdaPartQ()}}}catch(e){quiet('rec:snap',e)}return out}}
 /* ---------- FEEDBACK (v3.34 FLAG A PLAY, v4.28 FEEDBACK): while play data is being collected (or with the developer switch), a FEEDBACK button marks the play that just ended ---------- */
 const REC_WHY=[['open','TOO OPEN'],['sack','UNFAIR SACK'],['dumb','DEFENSE DID SOMETHING DUMB'],['mine','MY PLAYER DID SOMETHING WRONG'],['bug','LOOKED LIKE A BUG'],['other','OTHER']];
-/* v4.37 (owner: "make feedback button be an option under device. default: off"): SETTINGS > DEVICE > FEEDBACK BUTTON (pixelPigskin.fbk, default OFF) */
-const fbOn=()=>sgv('fbk',0)===1;   /* v4.46: set.js */
+/* v4.37 (owner: "make feedback button be an option under device. default: off"): SETTINGS > DEVELOPER > FEEDBACK BUTTON (pixelPigskin.fbk, default OFF) */
+const fbOn=()=>devOn()&&sgv('fbk',0)===1;   /* v4.46: set.js; v6.26 (#655): a test tool */
 function fbRow(){const on=fbOn();return stRow('fbw','FEEDBACK BUTTON',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-fbk="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'On: a FEEDBACK button, lower left, marks the last play while play data is being collected.')}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-fbk]');if(!b)return;ssv('fbk',b.dataset.fbk==='1'?1:0);document.querySelectorAll('.fbw [data-fbk]').forEach(x=>{const v=(x.dataset.fbk==='1')===fbOn();x.classList.toggle('alt',!v);x.classList.toggle('sel',v);x.setAttribute('aria-pressed',v?'true':'false')});try{const t=b.closest('.fbw').querySelector('.tgl');if(t)t.setAttribute('aria-checked',String(fbOn()))}catch(x){quiet('rec:on click',x)}try{recFlagUi()}catch(x){quiet('rec:on click',x)}}catch(x){quiet('rec:on click',x)}});
 const recLastPlay=()=>{try{if(!recOn())return null;const P=rpfNow().plays;return P.length?P[P.length-1]:null}catch(e){return null}};

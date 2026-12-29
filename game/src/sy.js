@@ -5,28 +5,26 @@
    pixelPigskin.kicks ('AIM' | 'AUTO'), pixelPigskin.autoup ('MANUAL' | 'AUTO'). Never in a save, backup, cloud copy or report. */
 const STYLES={
  /* v5.84 (#514): each style is a full preset: the level (lv, quick play and the next new league), the shows (pres) and the replays (hl) too. t = the small line on its button, d = its lines on the first pick */
- casual:{t:'Quick and fun',d:['Quick, light, gun-slinging fun.','Automatic kicks, upgrades and timeouts','SCRIMMAGE: no shows in between','A simple play call','Replays of your best plays'],set:{lv:2,pres:'quick',hl:1,kicks:'AUTO',up:'AUTO',to:0,dt:0,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},   /* v4.90 (#201): what CASUAL hides is in STY_TABLE (p1.js) */   /* v4.07: PLAYBOOK shows in every style (CASUAL gets the basic view, bo.js); only the TO DO PLAYBOOK row stays hidden ('pbtodo') */
-  note:'Casual: just play, at ROOKIE. The game calls your defense and handles kicks, upgrades and timeouts.',line:'Just play. The game calls your defense and handles kicks, upgrades and timeouts.'},
- standard:{sug:1,t:'Real football',d:['Real football, still fast.','Automatic kicks','Pregame and touchdown shows','3 suggested plays, plus the whole book','Replays of your best plays'],set:{lv:5,pres:'full',hl:1,kicks:'AUTO',up:'MANUAL',to:1,dt:0,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},
-  note:'Standard: your own plays from the BASIC book, at PRO, plus CHECK, timeouts and scouting. Kicks are automatic.',line:'You call your own plays from the BASIC book, plus CHECK, timeouts and scouting.'},
- coach:{t:'Every lever',d:['Every lever is yours.','You kick, and pick your team\'s upgrades','Every show','The full playbook; call the defense too if you like (SETTINGS)','Scouting and the numbers'],set:{lv:7,pres:'full',hl:1,kicks:'AIM',up:'MANUAL',to:1,dt:1,dc:0,dfx:'basic',dcall:'SUGGESTED',sn:1},keep:true,moreOpen:true,
-  note:'Coach: the full playbook and designer, at ALL-PRO. You kick; the defense is on AUTO until you turn CALL YOUR DEFENSE on.',line:'The full playbook and designer, motion, read order and scouting. You kick, and you can call the defense too.'}};
+ casual:{t:'Quick and fun',d:['Quick, light, gun-slinging fun.','Automatic kicks, upgrades and timeouts','SCRIMMAGE: no shows in between','A simple play call','Replays of your best plays'],set:{lv:2,pres:'quick',hl:1,kicks:'AUTO',up:'AUTO',to:0,dt:0,dc:0,dfx:'basic'},   /* v4.90 (#201): what CASUAL hides is in STY_TABLE (p1.js) */   /* v4.07: PLAYBOOK shows in every style (CASUAL gets the basic view, bo.js); only the TO DO PLAYBOOK row stays hidden ('pbtodo') */
+  line:'Just play. The game calls your defense and handles kicks, upgrades and timeouts.'},
+ standard:{sug:1,t:'Real football',d:['Real football, still fast.','Automatic kicks','Pregame and touchdown shows','3 suggested plays, plus the whole book','Replays of your best plays'],set:{lv:5,pres:'full',hl:1,kicks:'AUTO',up:'MANUAL',to:1,dt:0,dc:0,dfx:'basic'},
+  line:'You call your own plays from the BASIC book, plus CHECK, timeouts and scouting.'},
+ coach:{t:'Every lever',d:['Every lever is yours.','You kick, and pick your team\'s upgrades','Every show','The full playbook; call the defense too if you like (SETTINGS)','Scouting and the numbers'],set:{lv:7,pres:'full',hl:1,kicks:'AIM',up:'MANUAL',to:1,dt:1,dc:0,dfx:'basic'},keep:true,moreOpen:true,
+  line:'Every play, MOTION and the throw order. You can call the defense too.'}};
 /* v6.20 (#642): the words follow the real Kicks setting: GRIDIRON has its own, AUTO unless changed */
-const styKick=t=>{try{if(n3SetOn()?n3KickAuto():STY_IO.kicks[0]()==='AUTO')return t.replace(' You kick, and you can call the defense too.',' You can call the defense too.').replace(' You kick; the defense',' The defense').replace('You kick, upgrade and use','You upgrade and use')}catch(e){quiet('sy:styKick',e)}return t};
+const styKick=t=>{try{if(n3SetOn()?n3KickAuto():STY_IO.kicks[0]()==='AUTO')return t.replace('You kick, upgrade and use','You upgrade and use')}catch(e){quiet('sy:styKick',e)}return t};
 const STY_KEY='pixelPigskin.style',STYK_KEY='pixelPigskin.stykeep',KK_KEY='pixelPigskin.kicks',UA_KEY='pixelPigskin.autoup';
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){/*fine: storage*/}};
 /* the ordinary settings a style touches: [read, write] */
 const STY_IO={
- lv:[()=>clamp(Math.round(XH.diff||5),1,10),v=>{XH.diff=clamp(Math.round(+v||5),1,10);xhSave();if(!hsHasLg())spdLevel(XH.diff)}],   /* v5.84: the quick-play level (GAME SPEED follows it, unless a league is open: that has its own) */
- pres:[()=>presMode(),v=>{ssv('pres',v);presBody()}],hl:[()=>sgv('hl',1)?1:0,v=>{ssv('hl',v?1:0)}],
+ lv:[()=>clamp(Math.round(XH.diff||5),1,10),v=>{XH.diff=clamp(Math.round(+v||5),1,10);xhSave();if(!hsHasLg()&&EGO.eng()!=='new')spdLevel(XH.diff)}],   /* v5.84: the quick-play level (GAME SPEED follows it, unless a league is open: that has its own) */
+ pres:[()=>presMode(),v=>{ssv('pres',v)}],hl:[()=>sgv('hl',1)?1:0,v=>{ssv('hl',v?1:0)}],
  kicks:[()=>sgv('kicks','AIM')==='AUTO'?'AUTO':'AIM',v=>{ssv('kicks',v==='AUTO'?'AUTO':'AIM')}],   /* v4.46: set.js */
  up:[()=>sgv('autoup','MANUAL')==='AUTO'?'AUTO':'MANUAL',v=>{ssv('autoup',v==='AUTO'?'AUTO':'MANUAL')}],
  to:[()=>v24On('to')?1:0,v=>v24Set('to',!!v)],
  dt:[()=>dtIsOn()?1:0,v=>dtSet(!!v)],
  dc:[()=>dcIsOn()?1:0,v=>dcSet(!!v)],
- sn:[()=>v24On('sn')?1:0,v=>v24Set('sn',!!v)],
- dfx:[()=>S&&S.dfx==='advanced'?'advanced':'basic',v=>{if(S&&!S.sbx){S.dfx=v==='advanced'?'advanced':'basic';try{save()}catch(e){quiet('sy:start',e)}}}],
- dcall:[()=>S&&(S.dcall==='RANDOM'||S.dcall==='KEEP')?S.dcall:'SUGGESTED',v=>{if(S&&!S.sbx){S.dcall=v==='RANDOM'||v==='KEEP'?v:'SUGGESTED';try{save()}catch(e){quiet('sy:start',e)}}}]};
+ dfx:[()=>S&&S.dfx==='advanced'?'advanced':'basic',v=>{if(S&&!S.sbx){S.dfx=v==='advanced'?'advanced':'basic';try{save()}catch(e){quiet('sy:start',e)}}}]};
 const kicksAuto=()=>{try{if(n3Game())return n3KickAuto()}catch(e){quiet('sy:kicksAuto',e)}return STY_IO.kicks[0]()==='AUTO'},   /* v5.78 (#461): a STADIUM game has its own setting (n3k.js), AUTO by default */
  upAuto=()=>STY_IO.up[0]()==='AUTO';
 /* an existing player (any save or older setting on this phone) starts in COACH, so nothing disappears; a new player gets CASUAL when the tutorial ends or is skipped, or at the first league */
@@ -67,34 +65,34 @@ function casInfo(p){const c=casCon(p);return c?c[1]:casLine(p)+'.'}
 function casSugWhy(p){try{const tg=typeof togo==='function'?togo():10,h=G.qLen*2,left=G.ot?G.clock:(G.half||G.clock<=h?G.clock:G.clock-h);
  if(G.down>=3&&tg!=='GOAL'&&tg<=2)return'Short and safe for a first down';if(G.los>=90)return'Good near the end zone';if(left<=G.qLen*.5&&G.me<G.op)return'Gains yards fast';if(tg==='GOAL'||tg>=7)return'Good for a big gain';
  try{const sty=G.opp&&G.opp.dsty;if(sty&&/BLITZ|PRESS|PRESSURE|RUSH/i.test(String(sty)))return'Good against a big rush'}catch(e){quiet('sy:casSugWhy',e)}return casLine(p)}catch(e){return casLine(p)}}
-function styToast(t){try{let e=document.getElementById('stytoast');if(!e){e=document.createElement('div');e.id='stytoast';e.setAttribute('role','status');document.body.appendChild(e)}
- e.textContent=t;e.classList.add('on');clearTimeout(styToast.t);styToast.t=setTimeout(()=>e.classList.remove('on'),3200)}catch(x){quiet('sy:styToast',x)}}
 function styEnsure(){if(!setRaw('style'))styPick('casual',true)}
-/* v6.20 (#642): GRIDIRON's game style, game speed, time to throw and defense gambles stay with the play style they were changed in: pixelPigskin.styown = {style: {setting: value}}. No value = the usual one (ARCADE, 5, NORMAL, 3) */
+/* v6.20 (#642): GRIDIRON's game style, game speed, time to throw and defense gambles stay with the play style they were changed in: pixelPigskin.styown = {style: {setting: value}}. No value = the usual one (ARCADE, 5, NORMAL, 3). They are GRIDIRON's: a new mode on PIXEL leaves them alone (v6.26) */
 const STO_KEY='pixelPigskin.styown',STO=['pixelPigskin.pk.style','pixelPigskin.pk.speed','n3pocket','n3gamble'],stoRow=k=>SET_BY[k],stoGet=k=>stoRow(k)?setRaw(k):lsG(k);
 const stoPut=(k,v)=>{const e=stoRow(k);if(e){setSet(k,v==null?e.def:v);return}if(v==null)lsDel(k);else lsS(k,v)};
 function styOwn(was,name){try{let o={};try{o=JSON.parse(lsG(STO_KEY)||'{}')||{}}catch(e){o={}}if(was===name)delete o[name];   /* tapping the style you are on: its usual values again */
  else if(STYLES[was]){o[was]={};for(const k of STO){const v=stoGet(k);if(v!=null)o[was][k]=v}}
  lsS(STO_KEY,JSON.stringify(o));const q=o[name]||{};for(const k of STO)stoPut(k,q[k]==null?null:q[k]);pkoTell()}catch(e){quiet('sy:styOwn',e)}}
-function styPick(name,quiet){if(!STYLES[name])return;const was=setRaw('style'),st=STYLES[name];if(was)styOwn(was,name);
+function styPick(name){if(!STYLES[name])return;const was=setRaw('style'),st=STYLES[name];if(was&&EGO.eng()==='new')styOwn(was,name);
  if(was==='coach'&&name!=='coach'){const k={};for(const x in STY_IO)k[x]=STY_IO[x][0]();lsS(STYK_KEY,JSON.stringify(k))}   /* what the player had in COACH */
  let keep={};if(st.keep&&was!==name){   /* v5.84: tapping the style you are on puts back its own values */try{keep=JSON.parse(lsG(STYK_KEY)||'{}')||{}}catch(e){keep={}}delete keep.dc}   /* v5.92 (#579): no style ever turns CALL YOUR DEFENSE on, also not COACH's own kept settings */
  for(const x in st.set)STY_IO[x][1](keep[x]!=null?keep[x]:st.set[x]);
- ssv('style',name);if(!quiet)styToast(styKick(st.note));   /* v4.57 (#135): a regular-font toast that says what changed */
+ ssv('style',name);   /* v6.26: SETTINGS' bottom line says what the mode is; no note over the page */
 }
 /* ----- the settings rows (all ordinary settings) ----- */
 const styBtns=(attr,cur,opts)=>opts.map(([v,t])=>`<button class="btn xs ${cur===v?'sel':'alt'}" ${attr}="${v}" aria-pressed="${cur===v}">${t}</button>`).join('');
 /* v5.84 (#514): the rows a style sets that now differ: the page says CUSTOM and names them */
-const STY_N={lv:'level',kicks:'kicks',up:'upgrades',pres:'presentation',hl:'highlights',to:'timeouts',dt:'play detail',dc:'defense calls',sn:'scouting'};
+const STY_N={lv:'level',kicks:'kicks',up:'upgrades',pres:'cutscenes',hl:'highlights',to:'timeouts',dt:'play detail',dc:'defense calls'};
 function styMix(){try{if(!setRaw('style'))return'';const st=STYLES[styCur()].set,ch=Object.keys(STY_N).filter(k=>STY_IO[k][0]()!==st[k]).map(k=>STY_N[k]);
  return ch.length?`CUSTOM: ${styCur().toUpperCase()} with your own ${ch.length>1?ch.slice(0,-1).join(', ')+' and '+ch[ch.length-1]:ch[0]}`:''}catch(e){return''}}
 /* v5.84 (#514): A NEW PLAYER'S FIRST PICK, once, on the way into the first game: the three presets, one tap, then go */
+/* a fresh phone where he picked no mode: CASUAL's own values, before a page shows them or a game uses them (v5.81, #499; v6.28 #676: SCRIMMAGE, leagues, RANKED and DAILY too) */
+function styFresh(){try{if(!setRaw('style')&&!setRaw('kicks')&&!rdIdx().length)styEnsure()}catch(e){quiet('sy:styFresh',e)}}
 function styFirst(go){if(setRaw('style')){go();return}const e=scrOvMake('styp');
  /* v6.15 (#627, 90): three pictures; the same values as before */
  const mine=MTE.look('rk'),man=(c,num)=>{const t=MTE.rec({id:0,name:'PLAYER',col:c},true);t.num=num;return t},P={casual:[man({c:'#2f8fe0',d:'#ffffff'},2),'w','#125f80','Quick and easy','The game kicks, upgrades and stops the clock'],standard:[mine,'b',mine.c,'Real football','You call the plays, the game kicks'],coach:[man({c:'#4a2380',d:'#ffc324'},2),'b','#2d3358','You run everything','You kick, upgrade and use the whole playbook']};
  e.innerHTML=`<div class="stpw"><h1>How do you like to play?</h1><div class="stpg">${Object.keys(STYLES).map(k=>{const s=STYLES[k],p=P[k];return`<button type="button" class="stpc${s.sug?' sug':''}" data-styp="${k}"><span class="stpm" style="background:${p[2]}" aria-hidden="true">${MTE.man(p[0],p[1],300).replace('<svg ','<svg preserveAspectRatio="xMidYMin meet" ')}${s.sug?'<i>SUGGESTED</i>':''}</span><b>${k.toUpperCase()}<small>Level ${s.set.lv} of 10</small></b><em>${p[3]}</em><span>${styKick(p[4])}</span></button>`}).join('')}</div><p>You can change it any time in SETTINGS</p></div>`;
  e.onclick=x=>{const b=x.target.closest&&x.target.closest('[data-styp]');if(!b)return;styPick(b.dataset.styp,true);scrOvHide('styp',true);go()};try{ttlHide()}catch(x){quiet('sy:styFirst',x)}scrOvShow('styp')}
-const kkRow=()=>stRow('kkw',n3SetOn()?'PIXEL: KICKS':'KICKS',styBtns('data-kk',STY_IO.kicks[0](),[['AIM','AIM'],['AUTO','AUTO']]),'Auto: extra points and field goals kick themselves, a fair kick with the wind. The 4th-down choice stays yours.');
+const kkRow=()=>stRow('kkw',n3SetOn()?'PIXEL: KICKS':'KICKS',styBtns('data-kk',STY_IO.kicks[0](),[['AUTO','AUTO'],['AIM','AIM']]),'Auto: extra points and field goals kick themselves, a fair kick with the wind. The 4th-down choice stays yours.');
 const uaRow=()=>stRow('uaw','UPGRADES',styBtns('data-ua',STY_IO.up[0](),[['MANUAL','MANUAL'],['AUTO','AUTO']]),'Auto: after each league game the coach spends your CREDITS on the weakest unit. Your play style sets the starting value; change it any time.');
 function styRedraw(){try{STP.sync()}catch(e){quiet('sy:styRedraw',e)}try{shDraw&&shDraw()}catch(e){quiet('sy:styRedraw',e)}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-sty],[data-kk],[data-ua]');if(!b)return;const d=b.dataset;

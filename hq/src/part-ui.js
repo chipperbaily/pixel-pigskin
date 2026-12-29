@@ -8,13 +8,15 @@ var APP_NAME = 'hq';             /* the NAMED app: the game's own anonymous sign
 var LIST_KEY = 'pphq.leagues.v1';
 var FB = {sdk:null, loading:null, ad:null, authWatch:false};
 
+/* HQ 0.46 (board #615): Safari 26.4 and every browser on an iPhone or iPad can hold a streamed answer back for up to 30 seconds (firebase-js-sdk issue 9789), which looks like NO CONNECTION. There the answers come whole (long polling); Chrome, Android and Firefox stay as they were. */
+function openDb(X, app){ var u = navigator.userAgent || ''; return /AppleWebKit/.test(u) && !/Chrome|Chromium|Edg\/|OPR|Android/.test(u) ? X.initializeFirestore(app, {experimentalForceLongPolling:true}) : X.getFirestore(app); }
 function sdkImport(url){ return (typeof window.__hqImport === 'function') ? window.__hqImport(url) : import(url); }
 /* one named Firebase app = one sign-in ('hq': LEAGUES and PLAYBOOK) */
 async function buildSdk(name){
   var base = SDK_BASE + CLOUD_SDK_VERSION + '/';
   var mods = await Promise.all([sdkImport(base + 'firebase-app.js'), sdkImport(base + 'firebase-auth.js'), sdkImport(base + 'firebase-firestore.js')]);
   var A = mods[0], F = mods[1], X = mods[2];
-  var app = A.initializeApp(CLOUD_CONFIG, name), auth = F.getAuth(app), db = X.getFirestore(app);
+  var app = A.initializeApp(CLOUD_CONFIG, name), auth = F.getAuth(app), db = openDb(X, app);
   try { X.setLogLevel('silent'); } catch (e){}
   try {   /* local testing only: ?cloudemu=<firestore port>:<auth port>, honoured on localhost and nowhere else */
     var q = location.hostname === 'localhost' ? new URLSearchParams(location.search).get('cloudemu') : null;
@@ -267,13 +269,11 @@ function render(){
 }
 
 /* ---------- start screen: panels C and D ---------- */
-/* HQ 0.16: the number keyboard first (a new code is 5 digits); the small ABC / 123 button switches to the letter keyboard for an old 6-character code */
+/* HQ 0.46 (board #616): numbers only. No ABC button and no word about letters; an old 6-character code that is typed or pasted still opens its league. */
+var CODE_ASK = 'A league code is 5 digits, for example 48213.';
 function codeBox(){
   return [el('input', {type:'text', id:'codeInput', class:'code-in', maxlength:'9', autocomplete:'off', spellcheck:'false', 'aria-label':'League code (5 digits)', placeholder:'LEAGUE CODE',
-    inputmode:state.codeText ? 'text' : 'numeric', value:state.codeInput || '', oninput:function(e){ state.codeInput = e.target.value; }}),
-    el('button', {type:'button', class:'btn alt', id:'btnCodeKb', title:state.codeText ? 'Number keyboard' : 'Letter keyboard (older leagues have a code with letters)', onclick:function(){
-      var i = document.getElementById('codeInput'); if (i) state.codeInput = i.value; state.codeText = !state.codeText; render();
-      var j = document.getElementById('codeInput'); if (j) try { j.focus(); } catch (e){} }}, state.codeText ? '123' : 'ABC')];
+    inputmode:'numeric', value:state.codeInput || '', oninput:function(e){ state.codeInput = e.target.value; }})];
 }
 /* HQ 0.20: the leagues home. One card per league: tap a card, the league opens on its standings. No roles, codes, slots or tools. */
 function leaguesHome(main){
@@ -304,7 +304,7 @@ function leaguesHome(main){
   main.appendChild(el('details', {class:'more', id:'watchBox'}, [el('summary', null, 'OPEN A FRIEND\'S LEAGUE WITH ITS CODE'),
     el('div', {class:'row'}, codeBox().concat([el('button', {type:'button', class:'btn', id:'btnWatch', disabled:busy, onclick:function(){
       var code = normCode(state.codeInput);
-      if (!CODE_RULE.test(code)){ setMsg('err', CODE_HINT); render(); return; }
+      if (!CODE_RULE.test(code)){ setMsg('err', CODE_ASK); render(); return; }
       runBusy('Opening the league...', async function(){ if (state.auth.kind === 'none') await signInAnon(); await openByCode(code); }); }}, 'OPEN')]))]));
 }
 

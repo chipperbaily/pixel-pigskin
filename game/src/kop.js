@@ -13,10 +13,10 @@ function until(){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/
 const saved=()=>{try{const o=JSON.parse(lsGet(SK)||'null');return o&&o.v===1&&o.S?o:null}catch(e){return null}},drop=()=>{try{lsDel(SK);lsDel(GSK+ID)}catch(e){/*fine: storage*/}};
 function koSnap(){const o=saved();if(!o)return null;const p0=S;try{S=o.S;const g=gsPeek(ID);return g&&g.exh?g:null}catch(e){return null}finally{S=p0}}
 /* ----- a game ----- */
-function koStart(g){if(!g){land('');return}const lv=g.ko.lv,sv={q:XH.q,diff:XH.diff,dd:XH.dd,site:XH.site,play:XH.play,me:XH.me,opp:XH.opp};XH.q=g.q;XH.diff=lv;XH.dd=0;XH.site=true;XH.play='full';XH.me=null;XH.opp=null;D.arm=g;
+function koStart(g){if(!g){land('');return}const lv=g.ko.lv,sv={q:XH.q,diff:XH.diff,site:XH.site,me:XH.me,opp:XH.opp};XH.q=g.q;XH.diff=lv;XH.site=true;XH.me=null;XH.opp=null;D.arm=g;
  try{scrOvHide('dl');ttlHide();xhGo(true)}finally{D.arm=null;Object.assign(XH,sv)}}
 onGameStart('knockout',{before(c){const g=c.ko=D.arm;if(!(g&&S&&S.sbx&&EXH&&EXH.o))return;
-  S.r={qb:5,wr:5,rb:5,ol:5,def:5,k:5};delete S.ro;S.id=ID;S.diff=g.ko.lv;S.dd=0;S.qLen=g.q;S.mt=1;EXH.o.name=g.opp.n;EXH.o.col=g.opp.col;EXH.o.uni=null;EXH.o.off=g.opp.off;EXH.o.def=g.opp.def;EXH.psty=null;EXH.eng=g.eng&&n3PackOk()?'new':null;
+  S.r={qb:5,wr:5,rb:5,ol:5,def:5,k:5};delete S.ro;S.id=ID;S.diff=g.ko.lv;S.qLen=g.q;S.mt=1;EXH.o.name=g.opp.n;EXH.o.col=g.opp.col;EXH.o.uni=null;EXH.o.off=g.opp.off;EXH.o.def=g.opp.def;EXH.psty=null;EXH.eng=g.eng&&n3PackOk()?'new':null;
   EXH.first=LVE.start('ko',g.day+'|'+g.rd,()=>window.__RKFIRST==='me'||window.__RKFIRST==='opp'?window.__RKFIRST:Math.random()<.5?'me':'opp')},
  after(c){const g=c.ko;LVE.started();if(g&&G&&S&&S.id===ID){G.ko=g.ko;G.label='KNOCKOUT';try{lsSet(SK,JSON.stringify({v:1,S}))}catch(e){/*fine: storage*/}}}});
 function resume(){const g=koSnap(),k=KO.game(),o=saved();

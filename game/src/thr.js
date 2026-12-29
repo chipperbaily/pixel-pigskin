@@ -8,7 +8,7 @@ const THR=(()=>{
 const PK0=0/*pack*/;   /* build.sh writes play3d/current.js's number here: before the pack is loaded, that is the one this phone will get */
 const pk=()=>{if(typeof PPNEW!=='undefined'&&PPNEW&&PPNEW.pack)return PPNEW.pack|0;try{const o=JSON.parse(lsGet(N3_CURK)||'null');return Math.max(PK0,o&&o.pack|0)}catch(e){return PK0}},has=n=>pk()>=n;
 const pull=()=>n3Touch()&&n3Pass()==='PULL';
-const starts=()=>{try{return has(56)&&pull()}catch(e){return false}},okBul=()=>{try{return has(56)&&pull()&&styShows('bullet')}catch(e){return false}};
+const starts=()=>{try{return has(56)&&pull()}catch(e){return false}},okBul=()=>{try{return has(56)&&pull()}catch(e){return false}};
 /* BULLET stands in the corner while he can throw */
 const bul=()=>{try{return okBul()&&n3Live()&&!N3.st.run&&!!N3.st.ball&&N3.st.ball.state==='held'}catch(e){return false}};
 const WAYS=[['PICK','THE GAME PICKS','pick'],['HOLD','HOLD FOR A LOB','hold'],['SLIDE','SLIDE FOR A LOB','slide'],['HBUL','HOLD FOR A BULLET','holdbullet']];

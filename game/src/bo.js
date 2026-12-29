@@ -33,9 +33,3 @@ const boTap=e=>{const b=e.target.closest('button');if(!b){if(e.target.classList.
  else if(d.kin!=null)pdwOpen(+d.kin,d.k||'',b,{L:PLC.items(BOK.tab.bo,false,BOK.grp).filter(x=>x.i>=0&&x.g==null)});
  else if(d.dci)dciOpen(d.dci,b,{L:DCN.sorted().filter(x=>DCN.famOf(x.id)===+BOK.tab.bd).map(x=>x.id)})};
 $('book').addEventListener('click',boTap);
-/* v4.35 (owner: "no need for RESTORE DEFAULT in advanced screen. put that in settings"): SETTINGS > GAME row, tap twice. Library plays go back as shipped; plays of your own stay. */
-const BORS={ask:false,msg:''};
-function rdRow(){if(!S||!styShows('designer'))return'';return stRow('rdw','DEFAULT PLAYBOOK',`<button type="button" class="btn xs alt${BORS.ask?' on':''}" data-rdp="1">${BORS.ask?'TAP AGAIN: RESTORE':'RESTORE'}</button>`,BORS.msg||'Puts every library play back the way it shipped. Plays of your own stay.')}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rdp]');if(!b||!S)return;
- if(!BORS.ask){BORS.ask=true;BORS.msg=''}else{BORS.ask=false;const n=pbLibRestore(S.plays);if(n){save();try{pbCallFix()}catch(x){quiet('bo:on click',x)}}BORS.msg=n?n+' play'+(n===1?'':'s')+' restored.':'Already the default.'}
- const w=document.querySelector('.rdw');if(w){const t=document.createElement('div');t.innerHTML=rdRow();if(t.firstElementChild)w.replaceWith(t.firstElementChild)}}catch(x){quiet('bo:on click',x)}});

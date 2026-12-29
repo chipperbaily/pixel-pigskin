@@ -24,14 +24,12 @@ function hmEngRow(){if(!n3CanOffer())return'';const v=hmEng();
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lge]');if(!b)return;hmName();HOME.eng=b.dataset.lge;renderHome()}catch(x){quiet('n3l:on click',x)}});
 /* the league was just made on this phone */
 function lgEngNew(v){try{if(v==='new'&&S&&!S.lnk){S.eng='new';save()}}catch(e){quiet('n3l:lgEngNew',e)}HOME.eng=null}
-/* ----- LEAGUE settings: the ENGINE row */
+/* ----- the league's engine: a league's GAME SETTINGS (gsp.js) */
 const lgEngCan=s=>!!(s&&s.phase==='reg'&&(s.week|0)===0&&!s.over&&(!s.lnk||lnIsCommish(s)));
 const LGSW={busy:false};
-function lgEngRow(s){const v=lgEngOf(s);if(!s||!n3CanOffer()&&v!=='new')return'';const can=lgEngCan(s);
- return`<div class="stw lgew"><div class="row"><span class="sm">ENGINE</span>${can?[['classic',N3.old],['new',N3.label]].map(([k,t])=>`<button class="btn xs ${v===k?'sel':'alt'}" data-lgs="${k}" aria-pressed="${v===k}" ${LGSW.busy?'disabled':''}>${t}</button>`).join(''):`<span class="sm">${lgEngNm(v)}</span>`}</div><div class="sm spdn">${s.lnk&&!lnIsCommish(s)?'What this league is played on. The commissioner picks it.':can?'What your league games are played on. You can change it until the first game of the season.':'What your league games are played on. You can change it between seasons.'}</div></div>`}
 async function lgEngSet(v){const s=S;if(!lgEngCan(s)||LGSW.busy||lgEngOf(s)===v)return;
- if(!s.lnk){if(v==='new')s.eng='new';else delete s.eng;save();openSet();return}
- LGSW.busy=true;openSet();let msg='';
+ if(!s.lnk){if(v==='new')s.eng='new';else delete s.eng;save();EGO.sync();GSP.draw();return}
+ LGSW.busy=true;GSP.draw();let msg='';
  try{const c=await lnConn();let nm=null;
   await lnTx(c,async tx=>{const mg=await tx.get(lnPath.meta(s.lnk.lg));if(!mg.exists)throw LNC.CloudError('missing','This league is no longer in the cloud.');const m=mg.data;
    if(m.commish!==c.uid)throw LNC.CloudError('denied','Only the commissioner can do this.');
@@ -41,6 +39,5 @@ async function lgEngSet(v){const s=S;if(!lgEngCan(s)||LGSW.busy||lgEngOf(s)===v)
    nm=Object.assign({},m,{opts:o,updatedAt:Math.max(LNC.ENV.now(),(m.updatedAt||0)+1)});tx.set(lnPath.meta(s.lnk.lg),nm)});
   if(nm){s.lnk.lastMeta=lnMetaOf(nm);if(S===s)save()}}
  catch(e){msg=String(lnMsg(e)).slice(0,120)}
- LGSW.busy=false;if(S===s&&UI.scr==='gset')openSet();if(msg)notice(msg)}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-lgs]');if(b)lgEngSet(b.dataset.lgs)}catch(x){quiet('n3l:on click',x)}});
+ LGSW.busy=false;if(S===s){EGO.sync();GSP.draw()}if(msg)notice(msg)}
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{lgEngOf,lgEngCan,lgEngSet,lgEngGo,n3Resume,hmEng})}catch(e){quiet('n3l:start',e)}})}catch(e){quiet('n3l:start',e)}

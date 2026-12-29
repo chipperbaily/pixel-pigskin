@@ -52,11 +52,11 @@ function rkCanResume(){const o=rkSaved();if(!o)return false;try{const p0=S;S=o.S
 /* ---- start, resume, forfeit, leave ---- */
 function rkGo(){const st=rkLoad();if(rkSaved())return;   /* one ranked game at a time */
  const r=st.r==null?200:st.r,lv=Math.floor(rkLevel(r)),rk={r,lv,frac:r<1000?rkLevel(r)-lv:0,boost:rkBoost(r),spd:rkSpeed(r),pl:st.r==null?1:0};
- const sv={q:XH.q,diff:XH.diff,dd:XH.dd,site:XH.site,play:XH.play,me:XH.me,opp:XH.opp};
- XH.q=90;XH.diff=lv;XH.dd=0;XH.site=true;XH.play='full';XH.me=null;XH.opp=null;RKD.arm=rk;
+ const sv={q:XH.q,diff:XH.diff,site:XH.site,me:XH.me,opp:XH.opp};
+ XH.q=90;XH.diff=lv;XH.site=true;XH.me=null;XH.opp=null;RKD.arm=rk;
  try{scrOvHide('rk');ttlHide();xhGo(true)}finally{RKD.arm=null;Object.assign(XH,sv)}}
 onGameStart('ranked',{before(c){const rk=c.rk=RKD.arm;
- if(rk&&S&&S.sbx){S.r={qb:5,wr:5,rb:5,ol:5,def:5,k:5};delete S.ro;S.id=RK_ID;S.diff=rk.lv;S.dd=0;S.qLen=90;
+ if(rk&&S&&S.sbx){S.r={qb:5,wr:5,rb:5,ol:5,def:5,k:5};delete S.ro;S.id=RK_ID;S.diff=rk.lv;S.qLen=90;
   if(EXH&&EXH.o){EXH.o.off=5+rk.boost;EXH.o.def=5+rk.boost}
   /* v5.28 (#299): a real coin toss in RANKED (an exhibition always gave the player the opening kick); the other team receives the 2nd half (secondHalf reads G.first), RESUME keeps G.first (gs.js) */
   if(EXH&&!(EXH.first==='me'||EXH.first==='opp'))EXH.first=LVE.start('rk',rk.pl?0:rk.r,()=>window.__RKFIRST==='me'||window.__RKFIRST==='opp'?window.__RKFIRST:Math.random()<.5?'me':'opp')}   /* window.__RKFIRST: tests only */
@@ -93,7 +93,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  else if(b.dataset.rkx==='free'){if(!LVE.free(G))return;rkDrop();xpClose();rkLand(LVE.SAY)}
  else if(b.dataset.rkx==='ff')RKP.askFf(()=>{rkDrop();const a=rkApply(0,20,'ff');xpClose();rkLand('Forfeit: a loss by 20, '+(a.pl?'placed at '+a.r1:rkNum(a.r1-a.r0)+' points')+'.')})}catch(x){quiet('rk:on click',x)}});
 /* ---- the RANKED screen: rkl.js ---- */
-function rkOpen(msg){const e=scrOvMake('rk');e.innerHTML=RKP.html(msg);try{ttlHide()}catch(x){quiet('rk:rkOpen',x)}scrOvShow('rk');const b=e.querySelector('.stgo');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('rk:rkOpen',x)}}
+function rkOpen(msg){styFresh();if(GSP.at('rk')){GSP.close();return}const e=scrOvMake('rk');e.innerHTML=RKP.html(msg);try{ttlHide()}catch(x){quiet('rk:rkOpen',x)}scrOvShow('rk');const b=e.querySelector('.stgo');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('rk:rkOpen',x)}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rk]');if(!b)return;const a=b.dataset.rk;
- if(a==='play')rkGo();else if(a==='resume')rkResume();else if(a==='home'){scrOvHide('rk');openHome()}}catch(x){quiet('rk:on click',x)}});
+ if(a==='play')rkGo();else if(a==='resume')rkResume();else if(a==='ouni'){const r=rkLoad().r,q=RKP.foe(r==null?200:r);GSP.nextFoe('rk','rk:'+q.v.ix,q.b,q.f.u);rkOpen();const n=document.querySelector('#rk [data-rk=ouni]');if(n)n.focus({preventScroll:true})}else if(a==='home'){scrOvHide('rk');openHome()}}catch(x){quiet('rk:on click',x)}});
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RKD,spdOfLevel,spdLevel,spdMulAt,gameSpeed:()=>gameSpeed(),DKnow:()=>DK(),dcIsOnNow:()=>dcIsOn(),endGameNow:()=>endGame(),gsWriteNow:()=>gsWrite(),xpOpenNow:()=>xpOpen(),rkLoad,rkSave,rkApply,rkDelta,rkPlace,rkGo,rkResume,rkForfeit,rkOpen,rkSaved,rkBadge,rkRankName,rkSpeed,rkLevel,rkK})}catch(e){quiet('rk:start',e)}})}catch(e){quiet('rk:start',e)}

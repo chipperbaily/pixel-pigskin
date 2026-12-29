@@ -19,8 +19,7 @@ const E=(p,f)=>p.evaluate(f=>window.__ev(f),f.toString());
   ok(await E(p,()=>{const c=window.__MI,d=c.getContext('2d').getImageData(0,0,640,360).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>20)n++;return n>9000&&n<200000}),'the picture is not empty');ok(await E(p,()=>N3.look==='3d')===(look==='3d'),'the look is '+look);await shot('ranked');
   if(look==='spr'){
    const again=async f=>{await E(p,f);await E(p,()=>{window.__M=undefined;n3Begin()});await ready();return got()};
-   g=await again(()=>{setSet('fieldsrc','MINE');flMid=4;flEz=5});ok(g.f.mid==='shield'&&g.f.ez===5&&g.m===null,'MY PICK wins: shield, diamonds, no emblem '+JSON.stringify(g));
-   g=await again(()=>{setSet('fieldsrc','TEAM');const t=rtGet();t.em=false;t.mid=0;t.ez=1;t.lg=0;rtSet(t)});ok(g.f.mid==='none'&&g.m===null,'MY TEAM picked NONE: none '+JSON.stringify(g));
+    g=await again(()=>{const t=rtGet();t.em=false;t.mid=0;t.ez=1;t.lg=0;rtSet(t)});ok(g.f.mid==='none'&&g.m===null,'MY TEAM picked NONE: none '+JSON.stringify(g));
    g=await again(()=>{const t=rtGet();t.em=true;rtSet(t);G.rk.pl=1});ok(g.f.mid==='logo'&&g.m===null,'before a rank: the logo '+JSON.stringify(g));
    g=await again(()=>{delete G.rk.pl;G.rk.r=1020});ok(g.f.mid==='emblem'&&g.em[1]!==undefined&&Array.isArray(g.m),'another rank: its own emblem '+JSON.stringify(g.em));
    await E(p,()=>{localStorage.removeItem('pixelPigskin.rkS')});await p.reload();await p.waitForFunction(()=>window.__pp&&window.__pp.rkLoadNow);await sleep(900);

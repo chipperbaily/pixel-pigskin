@@ -12,7 +12,7 @@ const AI_SYS='You write short recaps for a retro pixel football video game. Use 
  +'"me" is the player\'s team; only the player\'s own players have names. Write a headline in capital letters (at most 60 characters) on the first line, then 2 to 4 sentences '
  +'(at most 500 characters) in a lively sports-page voice. No markdown, no emoji, no hashtags. '
  +'If the JSON has a "coach" list, add one last line that starts with COACH: and gives that advice to the player in 1 or 2 short, friendly sentences in a coach\'s voice, using only those facts (under 250 characters).';   /* v3.96: the coach's note rides in the same call */
-const aiOn=()=>{try{return v24On('ar')}catch(e){return true}};
+const aiOn=()=>{try{return v24On('cn')}catch(e){return true}};
 const aiReady=()=>!!(AI.test||(AI_RECAPTCHA_KEY&&aiHost()));
 /* v3.95: the reCAPTCHA key works only on the game's own site (stable and beta), so the writer is asked only there (a copy elsewhere, or a test page, keeps the template) */
 const aiHost=()=>{try{return location.hostname==='chipperbaily.github.io'}catch(e){return false}};

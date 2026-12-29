@@ -24,7 +24,7 @@ async function page(b,o){o=o||{};const ctx=await b.newContext({viewport:{width:8
  /* 2: v2.53: the title screen is HOME (six destinations, QUICK GAME is gone, the pulse is on EXHIBITION and a tap opens it); v253.js covers it. Here: only that QUICK GAME no longer exists. */
  q=await page(b,{title:true,init:"localStorage.setItem('pixelPigskin.tut','1')"});   /* v5.25 (#281): past the tutorial (a brand-new player gets PLAY NOW) */
  r=await q.evaluate(()=>{const t=document.getElementById('ttl');return{on:t.classList.contains('on'),b:[...t.querySelectorAll('.homr button')].map(x=>x.textContent),quick:!!t.querySelector('[data-tt=quick]')}});
- ok(r.on&&!r.quick&&r.b.join()==='RANKEDClimb the ranks,LEAGUESPlay a season,SCRIMMAGEJust for fun,FRIENDSPlay a friend,DAILYNew today,HOW TO PLAY,','2 HOME has no QUICK GAME (v4.58: one QUICK PLAY + the small row; '+JSON.stringify(r)+')');
+ ok(r.on&&!r.quick&&r.b.join()==='RANKEDClimb the ranks,LEAGUESPlay a season,SCRIMMAGEJust for fun,FRIENDSPlay a friend,DAILYNew today,TRAINING ROOMHow to play, practice, playbook,','2 HOME has no QUICK GAME (v4.58: one QUICK PLAY + the small row; '+JSON.stringify(r)+')');
  await q.close();
  await b.close();
  console.log(`\n${n-fails}/${n} v251 checks ok`);process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e);process.exit(1)});

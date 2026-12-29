@@ -46,7 +46,7 @@ function gamesHtml(){const kept=bxSeason(S.id,null).list,L=glList().slice().reve
  const bt=r=>`<button type="button" class="stb" data-tm="box" data-w="${r[1]}" data-a="${r[2]}">STATS</button>`,cl=(a,b)=>a>b?'w':a<b?'l':'',wl=(a,b)=>(a>b?'W ':a<b?'L ':'T ')+a+'-'+b,used=new Set();
  let h=L.map(r=>{const w=r[1]>0?r[1]-1:99-r[1],b=r[0]===S.season?kept.find(x=>x[1]===w):null;if(b)used.add(b);const wk=glWkName(r,true);return row((r[0]===S.season?'':'Season '+r[0]+' ')+wk.charAt(0)+wk.slice(1).toLowerCase(),(r[3]===0?'at ':'')+up(glOppName(r)),wl(r[4],r[5]),r[6]?'Overtime':'',b?bt(b):'<i></i>',cl(r[4],r[5]))}).join('');
  h=kept.filter(b=>!used.has(b)).sort((x,y)=>y[1]-x[1]).map(r=>{const me=r[2]===bxMe()||bxMe()<0,a=me?r[4]:r[5],b=me?r[5]:r[4];return row(sc(bxWkName(r)),up(bxTName(me?r[3]:r[2],r)),wl(a,b),'',bt(r),cl(a,b))}).join('')+h;
- return rows(h)+(devOn()?`<div class="tmb"><button type="button" class="stb" data-tm="copy">COPY STATS</button><button type="button" class="stb" data-tm="log">COPY LOG</button><button type="button" class="stb" data-tm="clear">CLEAR GAME LOG</button><textarea id="glbox" readonly style="display:none" aria-label="Stats text"></textarea><span id="glm" role="status"></span></div>`:'')}
+ return rows(h)}
 function historyHtml(){const A=S.aw&&S.aw.v===1?S.aw:{sea:[],ms:[]},L=(()=>{try{return LG()}catch(e){return null}})(),done=A.sea.find(x=>x.s===S.season),cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);let h='';
  if(!done){const r=L&&L.rec&&L.rec[L.me]||S,bw=rcpBestWin(glList());h+=row('Season '+S.season,(r.w|0)+'-'+(r.l|0)+(r.t?'-'+r.t:''),S.over?'Season over':'Playing now',bw?`Best: ${bw.score} over the ${up(String(bw.name).split(' ').pop())}`:'')}
  h+=A.sea.slice().reverse().map(r=>row('Season '+r.s,hmEsc(r.rec),r.res==='champion'?'CHAMPIONS':r.res==='missed the playoffs'?'No playoffs':hmEsc(cap(r.res)),r.mvp?'MVP '+hmEsc(r.mvp):'')).join('');
@@ -65,9 +65,7 @@ $('ros').onclick=e=>{const b=e.target.closest('[data-tm],[data-rb]');if(!b)retur
  else if(k==='m'){D.man=b.dataset.id;tmsDraw('.tmx')}else if(k==='car'){D.car=D.man;D.man=null;tmsDraw('[data-rb]');const v=$('view');if(v)v.scrollTop=0;E().scrollTop=0}
  else if(k==='bk'){D.bk=!D.bk;tmsDraw('[data-tm=bk]')}else if(k==='list'||k==='field'){lsSet(KEY,k);tmsDraw(k==='list'?'[data-tm=field]':'[data-tm=list]')}
  else if(k==='t'){D.tab=b.dataset.t;tmsDraw(`[data-t=${D.tab}]`)}else if(k==='s-'||k==='s+'){const s=glSeasons(),V=s.length>1?s.concat('all'):s,i=V.indexOf(D.sea)+(k==='s+'?1:-1);if(V[i]!=null)D.sea=V[i];tmsDraw(`[data-tm="${k}"]`)}
- else if(k==='box'){const r=bxRead(S.id,bxSea()).find(x=>x[1]===+b.dataset.w&&x[2]===+b.dataset.a);if(r)GST.open(GST.rec(r))}
- else if(k==='copy')glCopy(['season','players','games','history'].map(glText).join('\n\n'),b);else if(k==='log')glCopy(glLogText(),b);
- else if(k==='clear')QBOX.ask({t:'Clear the game log?',p:'Your stats of this league are deleted. The league itself does not change.',b:[['KEEP IT',()=>{}],['CLEAR',()=>{S.gl=[];D.sea=null;save();tmsDraw()},'red']],safe:0})}catch(x){quiet('tms:click',x)}};
+ else if(k==='box'){const r=bxRead(S.id,bxSea()).find(x=>x[1]===+b.dataset.w&&x[2]===+b.dataset.a);if(r)GST.open(GST.rec(r))}}catch(x){quiet('tms:click',x)}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.scr==='ros'&&(D.man||D.car)&&!scrOpenOv().length&&tmsBack()){e.preventDefault();e.stopImmediatePropagation()}},true);
 let tw=0;addEventListener('resize',()=>{if(UI.scr!=='ros')return;const w=innerHeight>innerWidth;if(w!==tw){tw=w;if(D.pg==='ros'&&!D.car&&!list())tmsDraw();else fitNames()}});tw=innerHeight>innerWidth;
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{TMS})}catch(e){quiet('tms:start',e)}});

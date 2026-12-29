@@ -13,19 +13,19 @@ const RT_TIER=[[0,'START','Name, colors, uniform, 6 logos, helmet badge'],[4,'GO
 /* the 12 helmet logos, drawn as paths around (0,0), radius about 10; need = the rank key that unlocks it */
 const RT_LOGOS=[['M','Letter',0],['star','Star',0],['ball','Ball',0],['dia','Diamond',0],['plus','Plus',0],['peak','Peak',0],
  ['bolt','Bolt',0],['spark','Spark',0],['shield','Shield',4],['burst','Burst',6],['crown','Crown',7],['crest','Crest',10]];
-const RT_MID=[['NONE',0],['PANTHER',7],['MONOGRAM',7],['STAR',0],['SHIELD',7]],RT_EZ=[['STRIPES',0],['SOLID',0],['SLASHES',7],['CHEVRONS',5],['CHECKER',7],['DIAMONDS',7]];
+const RT_MID=[['NONE',0],['PANTHER',7],['MONOGRAM',7],['STAR',0],['SHIELD',7]],RT_EZ=[['STRIPES',0],['SOLID',0],['SLASHES',7],['CHEVRONS',5],['CHECKER',7],['DIAMONDS',7],['NONE',0]];
 const RT_BD=[['HELMET',0],['SLEEVE',4],['BOTH',4],['OFF',0]];
 const RT_XT={st:4,gt:10,fm:10};   /* helmet stripe, gold trim, gold facemask */
 /* v5.75 (#446) THE COSMETICS PACK (packs/cosmetics/current.json, checked by packs.js cosCheck) sits on top of these lists: it can rename an item, change what earns it, and add logos (a path) and midfields
    (a picture). The items above keep their place in the list for good: that number is what is saved and what the account rules allow. A NEW item is saved by its id (t.x = {lg, mid}; on the account inside the
    wardrobe text tm.w), and the old number stays beside it: a phone without the item shows that one. */
-const RT_IDS={logos:RT_LOGOS.map(l=>l[0]),mid:['none','panther','monogram','star','shield'],ez:['stripes','solid','slashes','chevrons','checker','diamonds'],badge:['helmet','sleeve','both','off']},RT_NOWN={lg:RT_LOGOS.length,mid:RT_MID.length};
+const RT_IDS={logos:RT_LOGOS.map(l=>l[0]),mid:['none','panther','monogram','star','shield'],ez:['stripes','solid','slashes','chevrons','checker','diamonds','none'],badge:['helmet','sleeve','both','off']},RT_NOWN={lg:RT_LOGOS.length,mid:RT_MID.length,ez:6};   /* ez 6 = NONE (v6.25, #661): the number stays 0 and x.ez says 'none', so the cloud rule (0 to 5) holds and an older version shows STRIPES */
 const RT_BASE={logos:RT_LOGOS.map(l=>l.slice()),mid:RT_MID.map((m,i)=>[RT_IDS.mid[i],...m]),ez:RT_EZ.map((m,i)=>[RT_IDS.ez[i],...m]),badge:RT_BD.map((m,i)=>[RT_IDS.badge[i],...m]),extras:Object.assign({},RT_XT),tiers:RT_TIER.map(t=>t.slice())};
 RT_PIC={};
 function cosUse(o){const c=cosCheck(o,RT_BASE);if(!c.ok)return false;RTX.looks=o.looks;if(RTX.need)RTX.need(o.looks);const put=(A,L)=>{A.length=0;A.push(...L)};put(RT_LOGOS,c.logos);put(RT_MID,c.mid.map(m=>[m[1],m[2],m[0],m[3]]));put(RT_EZ,c.ez.map(m=>[m[1],m[2]]));put(RT_BD,c.badge.map(m=>[m[1],m[2]]));put(RT_TIER,c.tiers);Object.assign(RT_XT,c.extras);for(const k in RT_PIC)delete RT_PIC[k];return true}
 /* a team's logo in the list, and its midfield from the pack (null: one of the game's own, t.mid) */
-const rtLgIx=t=>{const i=t.x&&t.x.lg?RT_LOGOS.findIndex(l=>l[0]===t.x.lg):-1;return i>=RT_NOWN.lg?i:t.lg},rtMidX=t=>t.x&&t.x.mid&&RT_MID.slice(RT_NOWN.mid).find(m=>m[2]===t.x.mid)||null;
-const rtFixX=o=>{let x=o.x;try{if(!x&&typeof o.w==='string')x=JSON.parse(o.w).x}catch(e){quiet('rt:rtFixX',e)}if(!x||typeof x!=='object')return null;const r={};for(const k of['lg','mid'])if(typeof x[k]==='string'&&PK_ID.test(x[k]))r[k]=x[k];return Object.keys(r).length?r:null};
+const rtLgIx=t=>{const i=t.x&&t.x.lg?RT_LOGOS.findIndex(l=>l[0]===t.x.lg):-1;return i>=RT_NOWN.lg?i:t.lg},rtEzIx=t=>t.x&&t.x.ez==='none'?6:t.ez,rtMidX=t=>t.x&&t.x.mid&&RT_MID.slice(RT_NOWN.mid).find(m=>m[2]===t.x.mid)||null;
+const rtFixX=o=>{let x=o.x;try{if(!x&&typeof o.w==='string')x=JSON.parse(o.w).x}catch(e){quiet('rt:rtFixX',e)}if(!x||typeof x!=='object')return null;const r={};for(const k of['lg','mid','ez'])if(typeof x[k]==='string'&&PK_ID.test(x[k]))r[k]=x[k];return Object.keys(r).length?r:null};
 /* a pack midfield in the team's colours ({c} and {d} in the picture), painted at midfield's size; null while it loads or when it can't be drawn */
 function rtMidPic(m,c,d){const k=m[2]+c+d;if(k in RT_PIC)return RT_PIC[k];RT_PIC[k]=null;try{const im=new Image();im.onload=()=>{try{const v=document.createElement('canvas');v.width=158;v.height=90;v.getContext('2d').drawImage(im,0,0,158,90);RT_PIC[k]=v}catch(e){quiet('rt:onload',e)}};
   im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 316 180" width="316" height="180">'+m[3].replace(/\{c\}/g,c).replace(/\{d\}/g,d)+'</svg>')}catch(e){quiet('rt:rtMidPic',e)}return null}
@@ -48,7 +48,7 @@ const rtKey=()=>{const p=rkPeak();return p==null?0:rkKey(p)};
 function rtOpen$(need){if(typeof need==='number')return rtKey()>=need;const[a,b]=String(need).split(' ');try{if(a==='DAILY')return(dlLoad().bs|0)>=+b;const s=(rkLoad().sb||{})[+a.slice(1)-1];return s!=null&&s+1>=+b}catch(e){return false}}   /* v5.75 (#446): a rank, 'S01 7' (the best rank of a season) or 'DAILY 7' (a day streak) */
 const rtRankN=k=>(RK_RANKS[k-1]||[''])[0];
 /* the uniform: LOOK's wardrobe for the team (rku.js), what is worn, then the ranked unlocks on top: helmet stripe, gold trim and the gold facemask */
-function rtUni(t){t=t||rtGet();let u;try{u=czJs(lgUni(rkuMine(t)))}catch(e){u=defaultUni({c:t.c,d:t.d})}return rtDress(u,t)}
+function rtUni(t){t=t||rtGet();let u;try{const m=rkuMine(t);m._rt=1;u=czJs(lgUni(m))}catch(e){u=defaultUni({c:t.c,d:t.d})}return rtDress(u,t)}
 function rtDress$(u,t){const k=rtKeyOf(t),G='#f2c230';if(!t.k&&!(t.st&&k>=RT_XT.st))u.helmet.stripe=u.helmet.shell;
  if(t.gt&&k>=RT_XT.gt){u.jersey.trim=G;u.pants.stripe=G;u.socks.stripe=G;if(t.st)u.helmet.stripe=G}if(t.fm&&k>=RT_XT.fm)u.helmet.mask=G;
  u.gloves=u.gloves||'#f4f4f8';u.shoes=u.shoes||'#16161c';u.outline=u.outline||'#0b0b12';return u}
@@ -84,22 +84,23 @@ onGameStart('myteam',{before(){try{if((RKD.arm||DL.arm||S&&S.mt)&&S&&S.sbx&&S.lg
   if(DL.arm&&EXH&&EXH.o){const o=EXH.o;o.uni=rkuGuard(rkuTeam(o.name,o.col.c,o.col.d,null,1),u.jersey.main)}
   if(RKD.arm)try{const o=EXH&&EXH.o;if(o)o.uni=rkuRivalUni(rkRival(RKD.arm.pl?200:RKD.arm.r),u.jersey.main);if(o&&o.uni)o.col=Object.assign({},rkuRivalTeam(rkRival(RKD.arm.pl?200:RKD.arm.r)).col)}catch(e){quiet('rt:startGame',e)}}}catch(e){quiet('rt:startGame',e)}
  }});
-{const m0=flMidGet,z0=flEzGet,inRk=()=>{try{return!!(G&&G.rk&&rtOn()&&!flMine())}catch(e){return false}};
- flMidGet=function(){if(!inRk())return m0();const t=rtGet(),x=rtMidX(t);if(x&&rtOpen(x[1])&&rtMidPic(x,t.c,t.d))return'x'+x[2]+t.c+t.d;return rtOpen(RT_MID[t.mid][1])?t.mid:3};flEzGet=function(){if(!inRk())return z0();const t=rtGet();return rtOpen(RT_EZ[t.ez][1])?t.ez:0}}
-RTX={rtFix,rtMidPic,rtKeyOf,rtLgIx,rtLogo,RT_XT,RT_LOGOS,RT_MID,rtMidX,RT_EZ,rtPick,RT_NOWN,rtTierName,RT_IDS,rtKey,rtNameFix,rtNameWhy,rtRandName};   /* for mte.js, MY TEAM's screen; cosUse puts a pack's `looks` here, mte.js reads them when it starts and puts its need() here */
+{const m0=flMidGet,z0=flEzGet,inRk=()=>{try{return!!(G&&G.rk&&rtOn())}catch(e){return false}};
+ flMidGet=function(){if(!inRk())return m0();const t=rtGet(),x=rtMidX(t);if(x&&rtOpen(x[1])&&rtMidPic(x,t.c,t.d))return'x'+x[2]+t.c+t.d;return rtOpen(RT_MID[t.mid][1])?t.mid:3};flEzGet=function(){if(!inRk())return z0();const t=rtGet(),e=rtEzIx(t);return rtOpen(RT_EZ[e][1])?e:0}}
+RTX={rtFix,rtUni,rtMidPic,rtKeyOf,rtLgIx,rtLogo,RT_XT,RT_LOGOS,RT_MID,rtMidX,RT_EZ,rtEzIx,rtPick,RT_NOWN,rtTierName,RT_IDS,rtKey,rtNameFix,rtNameWhy,rtRandName};   /* for mte.js, MY TEAM's screen; cosUse puts a pack's `looks` here, mte.js reads them when it starts and puts its need() here */
 pkReg('cosmetics',cosUse);
 /* ---- the cloud profile carries the team (tm) and the peak (pk), so it follows the account and friends can draw it ---- */
 const RTE={now:0};   /* the account doesn't take the newer fields yet */
-let RT_CT=0;function rtCloudSoon(){clearTimeout(RT_CT);RT_CT=setTimeout(()=>{rtCloud().catch(()=>{})},1500)}
+let RT_CT=0;MYC.up=()=>{if(rtOn())rtCloudSoon()};function rtCloudSoon(){clearTimeout(RT_CT);RT_CT=setTimeout(()=>{rtCloud().catch(()=>{})},1500)}
 /* the wardrobe text with the pack items' ids in it (an old phone skips them) */
-function rtWx(w,t){if(!t.x&&!t.k)return w;try{const o=w?JSON.parse(w):{own:[],ed:[],sel:Object.fromEntries(CZ_C.map(([k])=>[k,t.u]))};if(t.x)o.x=t.x;if(t.k){o.k=t.k;const b=MTE.own0(t),i=o.sel?o.sel.jersey-b:-1;o.own=o.own.filter((x,j)=>j===i);if(o.own.length)for(const[k]of CZ_C)o.sel[k]=b}   /* v5.93: k has every uniform; an older version reads the worn one */
- const s=JSON.stringify(o);return s.length<=RKU_MAX?s:w}catch(e){return w}}
+function rtWx(w,t){const my=MYC.out();if(!t.x&&!t.k&&!my)return w;try{const o=w?JSON.parse(w):{own:[],ed:[],sel:Object.fromEntries(CZ_C.map(([k])=>[k,t.u]))};if(t.x)o.x=t.x;if(t.k){o.k=t.k;const b=MTE.own0(t),i=o.sel?o.sel.jersey-b:-1;o.own=o.own.filter((x,j)=>j===i);if(o.own.length)for(const[k]of CZ_C)o.sel[k]=b}   /* v5.93: k has every uniform; an older version reads the worn one */
+ let s=JSON.stringify(o);if(my){o.my=my;const m=JSON.stringify(o);if(m.length<=RKU_MAX)s=m}   /* v6.29 (#674): his own colors and color sets ride along */
+ return s.length<=RKU_MAX?s:w}catch(e){return w}}
 function rtCloudOf(){if(!rtOn())return null;const t=rtGet(),o={n:t.n,c:t.c,d:t.d,u:t.u,lg:t.lg,st:t.st,gt:t.gt,fm:t.fm,fl:t.fl,mid:t.mid,ez:t.ez,bd:t.bd},w=RTE.now?null:rtWx(rkuTxt(t.w),t);if(w)o.w=w;if(!RTE.now&&t.em===false)o.em=false;return o}   /* v5.68 (#434): w = the wardrobe (pieces, my own uniforms, the logo colour) */
 async function rtCloud(){if(!acEmail()||!FD.me)return;const c=await fdConn(),pk=rkPeak();let tm=rtCloudOf();if(!tm)return;
  try{await c.ad.update('profiles/'+c.uid,{tm,pk:pk==null?0:pk,t:Date.now()})}catch(e){if(!tm.w&&!('em' in tm))throw e;RTE.now=1;tm=rtCloudOf();await c.ad.update('profiles/'+c.uid,{tm,pk:pk==null?0:pk,t:Date.now()})}   /* the rules without tm.w (not published yet) refuse it: the team goes up without it, as before */
  FD.me.tm=tm;FD.me.pk=pk}
 /* every profile write keeps tm and pk (fdSync / fdCreate / fdRename write the whole profile) */
-onFdSync('myteam',{after({p}){try{if(p&&!rtOn()&&p.tm&&typeof p.tm==='object'){rtSet(p.tm)}
+onFdSync('myteam',{after({p}){try{if(p)MYC.fromAc(p.tm);if(p&&!rtOn()&&p.tm&&typeof p.tm==='object'){rtSet(p.tm)}
   else if(p&&rtOn()&&JSON.stringify(p.tm||null)!==JSON.stringify(rtCloudOf())){rtCloudSoon()}}catch(e){quiet('rt:fdSync',e)}}});   /* a new phone takes the team from the account */
 /* the post screen after the placement game: a one-time "Make it yours" */
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{lgThemed,LG_REAL,LG_BASE,lgpUse,lgpCheck,RT_MID,RT_EZ,RT_BD,RT_BASE,RT_XT,cosUse,cosCheck,rtLgIx,rtMidX,rtOpen,rtTierName,PKS,pkLoad,rtCloud,rtHelmOf,rtGet,rtSet,rtFix,rtUni,rtOn,rtKey,rtOpenEd,rtHelmSvg,rtCloudOf,rtNameWhy,rtLogo,RT_LOGOS,olMeNow:()=>olMe()})}catch(e){quiet('rt:start',e)}})}catch(e){quiet('rt:start',e)}

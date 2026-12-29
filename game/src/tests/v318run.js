@@ -142,7 +142,7 @@ function runIt(E,nm,flip,bd,hook){const G=call(E,nm,flip,bd),pp=E.pp,rn=G.rn&&JS
  /* ---- 9: RANDOM never draws a run play */
  {const E=boot(IDX,99),{pp,w}=E;const names=new Set();for(let i=0;i<400;i++){const G=pre(E,0);pp.cdSet(-1);G.flip=false;pp.applyCall();if(G.cpt)names.add(G.cpt.name);if(G.rn)names.add('RN')}
   ok(names.size>20&&![...names].some(x=>RUNS.includes(x)||PAS.includes(x)||x==='RN'),'9: RANDOM x400 (KEEP): '+names.size+' different plays, no run play, no play action');
-  pp.S().dcall='RANDOM';const nm2=new Set();for(let i=0;i<200;i++){const G=pre(E,0);if(G.cpt)nm2.add(G.cpt.name);if(G.rn)nm2.add('RN')}
+  pp.S().dcall='KEEP';pp.S().call=-1;const nm2=new Set();for(let i=0;i<200;i++){const G=pre(E,0);if(G.cpt)nm2.add(G.cpt.name);if(G.rn)nm2.add('RN')}
   ok(nm2.size>15&&![...nm2].some(x=>RUNS.includes(x)||PAS.includes(x)||x==='RN'),'9: the default call RANDOM x200: no run play ('+nm2.size+' plays)');
   E.w.close()}
  /* ---- 10: suggestions */

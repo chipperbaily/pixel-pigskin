@@ -54,7 +54,7 @@ async function pdaRetry(){try{if(!G&&typeof pdaPartSend==='function')pdaPartSend
  return n}catch(e){return 0}finally{PDA.busy=false}}
 function pdaLine(t){PDA.line=t;try{const e=document.getElementById('pdl');if(e)e.textContent=t}catch(e){quiet('pda:pdaLine',e)}}
 /* ----- PART 2: the rating ----- */
-const rtAsk=()=>sgv('rateask',1)!==0;
+const rtAsk=()=>devOn()&&sgv('rateask',0)===1;   /* v6.26 (#655): a test tool, OFF to start */
 const RT_N=['NOT RATED','TOO EASY','ABOUT RIGHT','TOO HARD'];
 const RT_L=['','TOO EASY','JUST RIGHT','TOO HARD'];   /* v6.04: the words on the screen; RT_N stays the report's */
 function rtBtns(){return[1,2,3].map(v=>`<button type="button" class="btn xs alt" data-rt="${v}">${RT_L[v]}</button>`).join('')}
@@ -64,7 +64,7 @@ function pdaPost(){try{const post=$('post');if(!post||!G||pdaOnline())return;let
  if((PDA.pending||PDA.repDue)&&!lsGet(PDA_K.note)){h+=`<p class="sm pdn">${'Plays, player positions, results and a short balance report are sent to help balance the game. No audio or video. SETTINGS turns it off.'} ${'<a class="pvl" href="privacy.html" target="_blank" rel="noopener">Privacy</a>.'}</p>`;lsSet(PDA_K.note,'1')}
  if(PDA.pending)h+=`<p class="sm" id="pdl">${PDA.line||''}</p>`;
  if(PDA.repDue)h+=`<p class="sm" id="pdr">${PDA.rline||''}</p>`;
- if(rtAsk())h+=`<div class="rtp" id="rtp" role="group" aria-label="How was it?"><b>How was it?</b>${rtBtns()}</div>`;   /* v6.04 (#614): one row; SETTINGS > ACCOUNT > Rate my games turns it off */
+ if(rtAsk())h+=`<div class="rtp" id="rtp" role="group" aria-label="How was it?"><b>How was it?</b>${rtBtns()}</div>`;   /* v6.04 (#614): one row; SETTINGS > DEVELOPER > Rate my games */
  const d=document.createElement('div');d.className='pdp';d.innerHTML=h;post.appendChild(d)}catch(e){quiet('pda:pdaPost',e)}}
 /* v5.33: was rtSet, a name rt.js (v5.21, MY TEAM) also uses: its later definition won, so since v5.21 a rating went to the ranked team's save (reset to defaults) and never into play data */
 function pdaRateSet(v){PDA.rated=v;try{pcsRate(v)}catch(e){quiet('pda:pdaRateSet',e)}try{if(RPR.last)RPR.last.rate=v}catch(e){quiet('pda:pdaRateSet',e)}if(PDA.pending)PDA.pending.rate=v}
@@ -97,12 +97,11 @@ function pdaPartQ(){try{if(PDA.part)pdaPartSave()}catch(e){quiet('pda:pdaPartQ',
 /* the app opens with a partial game kept from a closed app: send it (no game is being played) */
 try{setTimeout(()=>{try{if(!G)pdaPartSend()}catch(e){quiet('pda:start',e)}},4000)}catch(e){quiet('pda:start',e)}
 /* SETTINGS rows */
-function pdaRow(){if(!pdaSigned())return'';const on=pdaOn();
- return stRow('pdaw','HELP IMPROVE THE GAME: SHARE PLAY DATA',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-pda="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'GAME DATA AND A SHORT BALANCE REPORT. SOME GAMES SEND PLAY DATA (PLAYS, PLAYER POSITIONS AND RESULTS) AND NOW AND THEN A SHORT REPORT, TO HELP BALANCE THE GAME. NO AUDIO OR VIDEO.')}
+const pdaRow=()=>stRow('pdaw','HELP IMPROVE THE GAME',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===pdaOn()?'sel':'alt'}" data-imp="${x[0]}" aria-pressed="${(x[0]===1)===pdaOn()}">${x[1]}</button>`).join(''),'Sends your games\' scores and stats. When you are signed in, some games also send plays and a short report. No audio or video.');
 function rtRow(){const on=rtAsk();
  return stRow('rtw','ASK ME TO RATE GAMES',[[0,'OFF'],[1,'ON']].map(x=>`<button class="btn xs ${(x[0]===1)===on?'sel':'alt'}" data-rta="${x[0]}" aria-pressed="${(x[0]===1)===on}">${x[1]}</button>`).join(''),'AFTER EACH GAME: TOO EASY, JUST RIGHT OR TOO HARD?')}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-pda],[data-rta]');if(!b)return;
- if(b.dataset.pda!=null)ssv('pdshare',b.dataset.pda==='1'?1:0);else ssv('rateask',b.dataset.rta==='1'?1:0);
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-rta]');if(!b)return;
+ ssv('rateask',b.dataset.rta==='1'?1:0);
  const w=b.closest('.stw');if(w)w.querySelectorAll('button').forEach(x=>{const v=x===b;x.classList.toggle('sel',v);x.classList.toggle('alt',!v);x.setAttribute('aria-pressed',v?'true':'false')})}catch(x){quiet('pda:on click',x)}});
 /* ----- PART 3: play-call stats ----- */
 function pcsGet(){try{const o=JSON.parse(lsGet(PDA_K.pcs)||'null');if(o&&o.v===1)return o}catch(e){/*fine: storage*/}return{v:1,c:{},d:{},sn:0,sg:0,r:[0,0,0,0],rg:[]}}

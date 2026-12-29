@@ -126,7 +126,7 @@ async function olCreate$(){
  try{const me=olMe(),s=await olSdk(),now=Date.now(),exp=now+OL_TTL;
   for(let i=0;i<5;i++){
    const code=olMake(),ref=s.X.doc(s.db,'rooms',code);
-   const doc={schema:1,created:now,expires:s.X.Timestamp.fromMillis(exp),settings:{lv:XH.diff,dr:!!XH.flip,q:XH.q},teams:{h:me},seats:{h:{u:OL.uid,t:now},g:{u:'',t:0}},n:0,phase:'lobby'};
+   const doc={schema:1,created:now,expires:s.X.Timestamp.fromMillis(exp),settings:{lv:XH.diff,dr:driveL(),q:XH.q},teams:{h:me},seats:{h:{u:OL.uid,t:now},g:{u:'',t:0}},n:0,phase:'lobby'};
    if(!OL.noV)doc.seats.h.v=olMyV();   /* v3.97: my version in the room (rules without seats.*.v refuse it: then sent without, and nobody is blocked) */
    const put=()=>cgT(s.X.runTransaction(s.db,async tx=>{const sn=await tx.get(ref);if(sn.exists())return false;tx.set(ref,doc);return true}));
    let ok;try{try{ok=await put()}catch(e0){if(!me.k||cgKind(e0)!=='denied')throw e0;OL.noK=true;delete me.k;olLog('LOOKS','ROOM REFUSED THE STYLES, SENT WITHOUT');ok=await put()}}   /* v6.19: rules without teams.*.k */
@@ -204,7 +204,7 @@ function olBuildS(d){
  const s=lgNew(lgMake('SCRIMMAGE','NFL'),0,true),t=s.lg.teams[0],me=olTeam(OL.seat),st=d.settings||{};
  t.name=me.name;t.col=me.col;delete t.wd;t.uni=me.uni;
  s.name=me.name;s.r={qb:4,wr:4,rb:4,ol:4,def:4,k:4};delete s.ro;delete s.uni;s.names=nmRoster(); /* the same standard ratings for both teams: every position 4 (the league average team is about 3.7) */
- delete s.id;s.sbx=1;s.qLen=[60,90,150].includes(st.q)?st.q:90;s.flip=st.dr!==false;s.diff=clamp(Math.round(+st.lv)||5,1,10);return s}
+ delete s.id;s.sbx=1;s.qLen=[60,90,150].includes(st.q)?st.q:90;s.diff=clamp(Math.round(+st.lv)||5,1,10);return s}
 function olStart(d){ /* build the throwaway league and the game, with no banner chain: the room decides who has the ball */
  const me=OL.seat,ot=olO(),o=olTeam(ot),s=olBuildS(d);
  if(!XH.prev)XH.prev=S;S=s;resetSprites();

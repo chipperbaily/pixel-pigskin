@@ -1172,7 +1172,7 @@ function vLeagueStd(main){
   if (P && P.ru != null && P.ch != null) pairs.push(['Runner-up this season', teamLabel(m, P.ru)]);
   pairs.push(['Injuries', m.inj ? m.inj + ' (a hurt starter shows OUT n WEEKS on the team page)' : 'OFF']);
   pairs.push(['Aging', rules.age === false ? 'OFF (nobody ages, changes with age or retires)' : 'ON']);      /* HQ 0.44: lg-std 1.10 L.rules.age === false; no key = ON */
-  pairs.push(['Game engine', (m.eng || (S && S.eng)) === 'new' ? 'STADIUM' : 'PIXEL']);      /* HQ 0.44: phone v5.80: a linked league's opts.eng, a phone save's S.eng; missing = PIXEL */
+  pairs.push(['Game engine', (m.eng || (S && S.eng)) === 'new' ? 'GRIDIRON' : 'PIXEL']);      /* HQ 0.44: phone v5.80: a linked league's opts.eng, a phone save's S.eng; missing = PIXEL */
   pairs.push(['Past seasons on record', String(m.hist.length)]);
   main.appendChild(kv(pairs));
   var tech = [['League id', str(L.id, '-')], ['Random seed (rs)', str(L.rs, '-')], ['Rules version', str(rules.version, '-')], ['League file format (fmt)', str(m.fmt, '-')]];

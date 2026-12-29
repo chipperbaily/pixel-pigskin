@@ -2,7 +2,7 @@
    A personality is a team record `sty` (lg.js STY_CLS: the eight classes). A league sets it for its own teams (a hash of the team id). Where no league sets it (an exhibition, the classic season) the player may pick one for ONE game:
    the pick rides on the game as G.psty (a normalized record, never a team's own record, not stored for AUTO), is in the mid-game snapshot (gs.js) and is passed on by REMATCH. Nothing is written onto a league team.
    The pick button shows on the exhibition setups (the hub's EXHIBITION and the home EXHIBITION tab) and on the NEXT GAME card of the classic season only; never in a league, linked or online game, never during a game.
-   SCOUTING LINE (SETTINGS > SCOUTING NOTE, default ON): at most two phrases, read from the opponent's record, shown on the NEXT GAME card and the exhibition setups; plain read-only text. */
+   SCOUTING LINE (SETTINGS > COACH'S NOTES, default ON): at most two phrases, read from the opponent's record, shown on the NEXT GAME card and the exhibition setups; plain read-only text. */
 const PERS_N=[
  ['GROUND AND POUND','Runs on about 65% of plays, short passes, rarely gambles, bleeds the clock, plays safe coverage.'],
  ['AIR RAID','Throws on about 72% of plays, deep and fast, hurries when behind.'],
@@ -29,7 +29,7 @@ const persEx=()=>{const r=persRec(PERS.ex);PERS.ex=null;return r}; /* for the ex
 /* the button, one row */
 const persBtn=(k,at)=>`<button class="btn alt" style="min-height:52px" ${at||'data-pers="'+k+'"'} title="Pick the opponent's style">${sc(`OPPONENT STYLE: ${persName(persCur(k))}`)}</button>`;
 /* ----- the scouting line ----- */
-const SCOUT_ON=()=>v24On('sn');
+const SCOUT_ON=()=>v24On('cn');   /* v6.26 (#660): COACH'S NOTES */
 /* thresholds (the record's own fields; default = nothing). Order = which two win when more are true. */
 const SCOUT_T=[
  ['Passes a lot',r=>r.pass>=.05||(typeof r.tend==='number'&&r.tend>=.7)],

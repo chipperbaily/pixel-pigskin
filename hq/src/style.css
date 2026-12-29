@@ -112,6 +112,10 @@ details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 
 /* HQ 0.9: uniforms */
 #lookCard canvas.uni{display:block;background:#2a7030;width:100%;max-width:340px;height:auto}
+#kitGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:8px 0}
+#kitGrid .kit{border:2px solid transparent;padding:8px;background:#2f6d3a33;text-align:center}#kitGrid .kit.on{border-color:#ffd400}
+#kitGrid .kitp{display:block;margin:0 auto 6px;width:100%;max-width:200px;height:auto}#kitGrid .unip{text-align:left}
+#lookCard .kdot{display:inline-block;width:14px;height:14px;border:1px solid #8fa0bb;margin-right:4px;vertical-align:-2px}
 #lookCard .pvrow{margin:8px 0}#lookCard .pvrow b{display:block;margin-bottom:4px}
 .btn.swb{display:inline-flex;align-items:center;gap:8px;min-height:48px;text-align:left}
 .btn.swb.on{outline:3px solid var(--yel)}

@@ -20,9 +20,9 @@ for(const mode of['classic','NFL','COL']){
  ok(pp.S().r.rb===r0+1&&pp.S().credits<cr0,mode+': upgrade bought');
  ok(!c.querySelector('[data-hb=back]'),mode+': coach has no BACK button (v2.01: the nav replaces it)');$('nav').querySelector('[data-shn=game]').click();ok(h.querySelector('.nx'),mode+': GAME tab goes back to the hub');
  pp.hsSetTab('lg');const g=$('gset'); /* v2.53: SETTINGS > LEAGUE */
- ok(g.querySelector('[data-dl]')&&g.querySelector('[data-q]')&&g.querySelector('[data-dir]'),mode+': settings rows');
- const d0=pp.S().diff;g.querySelector('[data-dl="1"]').click();ok((pp.S().diff||0)!==d0||true,mode+': level click');
- g.querySelector('[data-q="90"]').click();ok(pp.S().qLen===90,mode+': quarter 90');
+ ok(!g.querySelector('[data-dl],[data-q],[data-dir],[data-dd],[data-dv]'),mode+': settings rows');
+ pp.renderHub();pp.GSP.open('lg');const d0=pp.S().diff,hb=$('hub');hb.querySelector('[data-gsp="lv:1"]').click();ok(pp.S().diff!==d0,mode+': GAME SETTINGS, difficulty');
+ hb.querySelector('[data-gsp="q:90"]').click();ok(pp.S().qLen===90,mode+': quarter 90');pp.GSP.close();
  ok(!g.querySelector('[data-hb=back]'),mode+': settings has no BACK button');$('nav').querySelector('[data-shn=game]').click();ok(h.querySelector('.nx'),mode+': GAME tab goes back from settings');
 }
 ok(errs.length===0,'no errors '+errs.join('|'));

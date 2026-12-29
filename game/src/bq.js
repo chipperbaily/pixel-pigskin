@@ -14,9 +14,8 @@
 const BQ_QBK=7,BQ_BACK=11.5,BQ_HGT=9,BQ_PITCH=22,BQ_WIDE=15,BQ_LOSY=.60,BQ_FARY=.12,BQ_FAR=33,BQ_FLOOR=.6,BQ_SZ=4,BQ_K='pixelPigskin.bqcam',BQ_FH=2.05,BQ_HIT=40;
 const BQ={x:0,lat:0,F:1,cy0:0,cw:0,ch:0,c:1,s:0,t:0,init:false,a0:null,r0:null,fig:{},nfig:0,draws:0,g:null};
 const rkInGame=()=>{try{return!!(rkOf()&&GMD&&G.mode&&G.mode!=='over')}catch(e){return false}};   /* v5.17 (#255): a ranked game is running */
-const bqPrefOf=k=>sgv(k==='rk'?'rkcam':'bqcam','side')==='behind';   /* v5.17 (#255): ranked has its own camera (default SIDE) */
-const bqPref=()=>bqPrefOf(G&&G.rk?'rk':'qp');   /* v4.46: set.js */
-function bqSet(v,k){ssv(k==='rk'?'rkcam':'bqcam',v?'behind':'side');bqSync()}
+const bqPref=()=>sgv('bqcam','side')==='behind';   /* v6.26 (#660): one camera, RANKED too */
+function bqSet(v){ssv('bqcam',v?'behind':'side');bqSync()}
 const bqLat=y=>(y-20)*FLFW/40,bqY=l=>l*40/FLFW+20;
 /* v4.28: also in the TRAINING ROOM (owner: the BEHIND QB button did nothing there); FLIP SIDES is DEFENSE ONLY, still side view */
 function bqOn(){try{if(!G)return false;if(typeof rplBqWant==='function'&&rplBqWant())return true;   /* v4.99 (#206 F): REPLAY's BEHIND QB switch draws the saved play with this camera */
@@ -61,9 +60,10 @@ function bqField(c){const H0=BQ.ch,W0=BQ.cw,x0=BQ.x+.6;
   const cols=['#e8505b','#ffd400','#4ea3ff','#f4f4f8','#4ee08a'];for(let i=0;i<160;i++){const L=-58+(i*7.3)%116,h=1+((i*37)%90)/10,q=bqP(xs,L,h);if(q){c.fillStyle=cols[i%5];c.fillRect(Math.round(q.x),Math.round(q.y),Math.max(1,q.k*.5),Math.max(1,q.k*.5))}}}}
  /* the apron, then the turf bands near to far are drawn far to near so the near ones win */
  const ap=[bqP(Math.max(x0,-16),-34,0),bqP(Math.max(x0,-16),34,0),bqP(124,34,0),bqP(124,-34,0)];if(ap.every(Boolean))bqQuad(c,ap[0],ap[1],ap[2],ap[3],'#3d6b3a');
- const mine=myC(),theirs=G.oc;
- for(let k=25;k>=-2;k--){let xa=k*5,xb=xa+5;if(xb<=x0)continue;xa=Math.max(xa,x0);const ez=xa<0||xa>=100,col=xa<0||(xa>=100&&xa<110)?ezC().d:xa>=110?'#3d6b3a':(k&1?FPAL.turf:FPAL.turf2);
+ const mine=myC(),theirs=G.oc,none=flEzGet()===6;
+ for(let k=25;k>=-2;k--){let xa=k*5,xb=xa+5;if(xb<=x0)continue;xa=Math.max(xa,x0);const ez=xa<0||xa>=100,col=(xa<0||(xa>=100&&xa<110))&&!none?ezC().d:xa>=110?'#3d6b3a':(k&1?FPAL.turf:FPAL.turf2);
   bqQuad(c,bqP(xa,-BQ_HW,0),bqP(xa,BQ_HW,0),bqP(xb,BQ_HW,0),bqP(xb,-BQ_HW,0),col)}
+ if(none){c.strokeStyle='rgba(255,255,255,.42)';for(const z of[-10,100])for(let q=-BQ_HW-10;q<BQ_HW;q+=2.5){const u=Math.max(0,-BQ_HW-q,x0-z),v=Math.min(10,BQ_HW-q);if(v<=u)continue;const a=bqP(z+u,q+u,0),b=bqP(z+v,q+v,0);if(!a||!b)continue;c.lineWidth=Math.max(1,b.k*.3);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}}   /* v6.25 (#661) */
  /* lines: yard lines every 5 (goal lines brighter), the sidelines, hashes every yard */
  c.fillStyle='rgba(255,255,255,.85)';
  for(let yd=0;yd<=100;yd+=5){if(yd<x0)continue;const a=bqP(yd,-BQ_HW,0),b=bqP(yd,BQ_HW,0);if(!a||!b)continue;const w=Math.max(1,Math.round(a.k*(yd%50===0?.22:.13)));c.fillRect(Math.round(a.x),Math.round(a.y-w/2),Math.round(b.x-a.x),w)}
@@ -134,7 +134,7 @@ function bqAim(){const p=G.play;if(!p)return;const ring=(L,col,pu)=>{const c0=bq
  for(let i=1;i<=24;i++){const u=i/24,x=q.x+(L.x-q.x)*u,y=q.y+(L.y-q.y)*u,h=1.9*(1-u)+Math.sin(Math.PI*u)*(.1*d+1)*1.1,s=bqP(x,bqLat(y),h);if(s)FX.fillRect(s.x-1.2,s.y-1.2,2.4,2.4)}
  if(L.away){const c0=bqP(L.x,bqLat(L.y),0);if(c0){const r=catchR()*c0.k,cxp=Math.max(r+4,Math.min(BQ.cw-r-4,c0.x));FX.setLineDash([4,3]);FX.strokeStyle='#a8a8a8';FX.lineWidth=2;FX.beginPath();FX.ellipse(cxp,c0.y,r,r*.35,0,0,7);FX.stroke();FX.setLineDash([]);   /* pinned on screen */
    FX.font='bold 11px system-ui,sans-serif';const tw=FX.measureText('THROW AWAY').width,tx=Math.max(tw/2+4,Math.min(BQ.cw-tw/2-4,cxp)),ty=c0.y-r*.35-8;FX.textAlign='center';FX.lineWidth=3;FX.strokeStyle='#000';FX.strokeText('THROW AWAY',tx,ty);FX.fillStyle='#fff';FX.fillText('THROW AWAY',tx,ty)}return}   /* v5.11 (#229 3): past the sideline, grey dashed with THROW AWAY */
- ring(L,L.oob?'#a8a8a8':'#ffd400');let best=null,bd=8;G.recs.forEach((r,i)=>{const k=dst(r,L);if(k<bd){bd=k;best=i}});
+ ring(L,L.oob?'#a8a8a8':'#ffd400');{const c0=bqP(L.x,bqLat(L.y),0);if(c0)BLT.tag((t,x,y)=>{FX.font='bold 12px system-ui,sans-serif';FX.textAlign='center';FX.lineWidth=3;FX.strokeStyle='#000';FX.strokeText(t,x,y);FX.fillStyle='#fff';FX.fillText(t,x,y)},c0.x,c0.y-catchR()*c0.k*.35-6,BQ.cw)}let best=null,bd=8;G.recs.forEach((r,i)=>{const k=dst(r,L);if(k<bd){bd=k;best=i}});
  if(best!==null){const r=G.recs[best],g=predictRec(r,d/airSpd(L.x)),s=bqP(g.x,bqLat(g.y),.4);if(s){FX.strokeStyle=RCG[best];FX.lineWidth=2;FX.beginPath();FX.arc(s.x,s.y,Math.max(5,s.k*.7),0,7);FX.stroke()}}}
 /* ---- one frame (p4.js render0 calls it instead of the side field when bqOn) ---- */
 function bqRender(lo){bqSetup();bqCam();BQ.draws++;const c=lo;c.save();c.setTransform(1,0,0,1,0,0);
@@ -156,9 +156,7 @@ function bqMap(x,y){try{bqSetup();
  const g=bqInv(x,y);if(!g)return{x:-999,y:-999};return{x:sx(g.x),y:sy(clamp(bqY(g.l),-5,45))}}catch(e){return{x,y:y+FT-HR}}}
 try{addEventListener('pointerup',()=>{BQ.a0=null});addEventListener('pointercancel',()=>{BQ.a0=null})}catch(e){quiet('bq:start',e)}
 /* ---- the CAMERA row (EXHIBITION setup, and MENU > SETTINGS during an exhibition) ---- */
-/* v5.17 (#255): bqRow('rk') = the RANKED camera (data-rkq, pixelPigskin.rkcam); during a ranked game it is the only CAMERA row */
-function bqRow(k){const rk=k==='rk',on=bqPrefOf(rk?'rk':'qp'),at=rk?'data-rkq':'data-bq';
- return stRow(rk?'bqw rkqw':'bqw',rk&&!rkInGame()?'RANKED CAMERA':!rk&&n3SetOn()?'PIXEL: CAMERA':'CAMERA',[[0,'SIDE'],[1,'BEHIND QB']].map(([v,t])=>`<button class="btn xs ${(v===1)===on?'sel':'alt'}" ${at}="${v}" aria-pressed="${(v===1)===on}">${t}</button>`).join(''),
-  rk?'Ranked games: your own snaps from the side or from behind the offense. A change shows at the next snap.':'Behind QB: your own snaps are shown from behind the offense (SCRIMMAGE). Drag down from the QB to throw up the field; swipe left or right to steer a run.')}
-function bqSync(){try{for(const[at,k]of[['bq','qp'],['rkq','rk']])document.querySelectorAll('[data-'+at+']').forEach(b=>{const v=(b.dataset[at]==='1')===bqPrefOf(k);b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){quiet('bq:bqSync',e)}}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-bq]');if(b){bqSet(b.dataset.bq==='1');return}const r=e.target.closest&&e.target.closest('[data-rkq]');if(r)bqSet(r.dataset.rkq==='1','rk')}catch(x){quiet('bq:on click',x)}});
+function bqRow(){const on=bqPref();
+ return stRow('bqw','CAMERA',[[0,'SIDE'],[1,'BEHIND QB']].map(([v,t])=>`<button class="btn xs ${(v===1)===on?'sel':'alt'}" data-bq="${v}" aria-pressed="${(v===1)===on}">${t}</button>`).join(''),'Your snaps seen from the side or from behind the QB. From the next snap.')}
+function bqSync(){try{document.querySelectorAll('[data-bq]').forEach(b=>{const v=(b.dataset.bq==='1')===bqPref();b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){quiet('bq:bqSync',e)}}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-bq]');if(b)bqSet(b.dataset.bq==='1')}catch(x){quiet('bq:on click',x)}});

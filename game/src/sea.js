@@ -69,7 +69,7 @@ const SEA_W=204,SEA_H=115;   /* field pixels (12 a yard): 272 x 153 CSS px on an
 function seaMid(){try{if(G&&!G.rk)return MTE.lgMid();if(!G||!G.rk||G.rk.pl)return null;   /* v5.94: a league team's own emblem */
  const i=G.rk.sn!=null?G.rk.sn:seaIx(),t=rtGet();if(i<0||!t.em)return null;return MTE.mid(t)||[i,rkRankIx(G.rk.r)]}catch(e){return null}}
 seaKey=()=>{const m=seaMid();return m?m.join('.'):''};
-{const m0=flMidGet;flMidGet=function(){const m=!flMine()&&seaMid();if(m){const p=seaPic(m[0],m[1]);if(p)return 5;if(p===null)return 0}return m0.apply(this,arguments)}}
+{const m0=flMidGet;flMidGet=function(){const m=seaMid();if(m){const p=seaPic(m[0],m[1]);if(p)return 5;if(p===null)return 0}return m0.apply(this,arguments)}}
 function seaPaint$(g){const m=seaMid(),p=m&&seaPic(m[0],m[1]);if(p)g.drawImage(p,Math.round(FLPW/2-SEA_W/2),Math.round(FLPH/2-SEA_H/2))}
 /* ----- the season of the ranked record, the reset ----- */
 seaHeld=()=>{try{return!!(G&&G.rk&&!G.rkDone)||!!rkSaved()}catch(e){return false}};

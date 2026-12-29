@@ -25,7 +25,7 @@ const p = await open([
   { txt: 'PIXEL PIGSKIN REPORT\nWHAT HAPPENED: an old one' }]);
 const rows = (sel) => p.$$(sel + ' tbody tr').map((r) => [...r.cells].map((c) => c.textContent));
 const sp = rows('#spdTable');
-check('the two STADIUM 3D reports of one phone add up, turned or not: 2000 frames in 100 s = 20 a second, first in the list', sp[0][0] === 'Pixel 7a' && sp[0][1] === '412x915 @2.63' && sp[0][2] === 'STADIUM 3D' && /^20\b/.test(sp[0][4]) && /SLOW/.test(sp[0][4]) && sp[0][5] === '80%' && sp[0][6] === '25%' && sp[0][7] === '2' && sp[0][8] === '1' && sp[0][10] === '2', JSON.stringify(sp[0]));
+check('the two STADIUM 3D reports of one phone add up, turned or not: 2000 frames in 100 s = 20 a second, first in the list', sp[0][0] === 'Pixel 7a' && sp[0][1] === '412x915 @2.63' && sp[0][2] === 'GRIDIRON 3D' && /^20\b/.test(sp[0][4]) && /SLOW/.test(sp[0][4]) && sp[0][5] === '80%' && sp[0][6] === '25%' && sp[0][7] === '2' && sp[0][8] === '1' && sp[0][10] === '2', JSON.stringify(sp[0]));
 check('worst first', sp.slice(0, 3).map((r) => parseInt(r[4], 10)).every((x, i, a) => !i || a[i - 1] <= x), JSON.stringify(sp.map((r) => r[4])));
 check('too little play goes last and says so', sp[sp.length - 1][0] === 'Tiny' && /LITTLE PLAY/.test(sp[sp.length - 1][4]));
 check('the version is the report\'s own', sp.some((r) => r[0] === 'iPhone' && r[3] === '5.91'));

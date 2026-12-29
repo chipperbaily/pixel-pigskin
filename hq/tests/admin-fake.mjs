@@ -23,7 +23,7 @@ export function makeWorld(owner) {
     const clone = (x) => JSON.parse(JSON.stringify(x));
     const signed = () => !!cur && !cur.isAnonymous;
     const X = {
-      getFirestore(app) { return { app }; }, setLogLevel() {}, connectFirestoreEmulator() {},
+      getFirestore(app) { return { app }; }, initializeFirestore(app, o) { globalThis.__fsOpts = o; return { app }; }, setLogLevel() {}, connectFirestoreEmulator() {},
       doc(db, ...segs) { const path = segs.join('/'); return { path, id: path.split('/').pop() }; },
       collection(db, path) { return { path, collection: true }; },
       where(field, op, value) { return { __where: true, field, op, value }; },

@@ -2,7 +2,7 @@
 process.env.TZ = 'America/New_York';
 import { check, summary, loadCloud, openPage, newWorld, GOOGLE_A, html } from './lib.mjs';
 const C = loadCloud({}, { newLayout: true }), P = C.PATH;
-check('HQ embeds the current lg-std 1.11, lg-full 1.8 and lg-cloud 1.7 (no playbook code: v2.88 removed PLAYS_MAX, encPlaybook, decPlaybook)', /VERSION = 'lg-std 1\.11 /.test(html) && /VERSION = 'lg-full 1\.8 /.test(html) && /VERSION = 'lg-cloud 1\.7 /.test(html) && !/PLAYS_MAX|encPlaybook|decPlaybook/.test(html));
+check('HQ embeds the current lg-std 1.11, lg-full 1.9 and lg-cloud 1.8 (no playbook code: v2.88 removed PLAYS_MAX, encPlaybook, decPlaybook)', /VERSION = 'lg-std 1\.11 /.test(html) && /VERSION = 'lg-full 1\.9 /.test(html) && /VERSION = 'lg-cloud 1\.8 /.test(html) && !/PLAYS_MAX|encPlaybook|decPlaybook/.test(html));
 const w = newWorld(); w.store.rules = 'college';
 const b = w.browser({ google: GOOGLE_A }); await b.F.signInWithPopup();
 const ad = C.makeSdkAdapter(b.X, b.X.getFirestore(b.A.initializeApp({}, 'hq')));

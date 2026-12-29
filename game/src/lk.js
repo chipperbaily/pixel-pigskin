@@ -467,7 +467,7 @@ function lnBuy(kind,key,cost){
 /* ---------- v2.54 (lg-cloud 1.1): the extras of MY team go into MY team document: nm, lk, lo (the wardrobe with sleeves and my own uniforms), pb (the playbook, at most 80 plays) and stx (relief, drives). Never ro, cr or up (lnPushUps, above) and never yp or pv (the commissioner's offseason writes those). k.l2 = the league is layout 2 (older leagues are left alone); k.xd = something changed that is not in the cloud yet. A refusal by the rules (not published yet) is silent: nothing is shown, nothing is retried until the next change. ---------- */
 function lnXMark(s){if(s&&s.lnk&&s.lnk.l2){s.lnk.xd=1;lnXSoon()}}
 function lnXSoon(){if(LNK.test||LNK.xt)return;LNK.xt=setTimeout(()=>{LNK.xt=null;if(S&&S.lnk&&S.lnk.xd&&!S.lnk.st)lnFlush({force:true})},4000)}
-const lnStxOf=s=>{const o={},x=s.stx||{};if(x.relief===0||x.relief===1)o.relief=x.relief;if(x.drv===0||x.drv===1)o.drv=x.drv;if(s.qLen===60||s.qLen===90||s.qLen===150)o.q=s.qLen;if(typeof s.diff==='number'&&s.diff>=1&&s.diff<=10)o.lv=Math.round(s.diff);if(typeof s.flip==='boolean')o.fl=s.flip?1:0;return o};   /* v2.62: the quarter length, the level and the drive direction travel too (5 keys; the rules allow 6) */
+const lnStxOf=s=>{const o={},x=s.stx||{};if(x.relief===0||x.relief===1)o.relief=x.relief;if(x.drv===0||x.drv===1)o.drv=x.drv;if(s.qLen===60||s.qLen===90||s.qLen===150)o.q=s.qLen;if(typeof s.diff==='number'&&s.diff>=1&&s.diff<=10)o.lv=Math.round(s.diff);return o};   /* v2.62: the quarter length and the level travel too (the rules allow 6 keys); v6.26 (#660): not the drive direction, each phone has its own */
 async function lnPushMine(s,c){
  const k=s.lnk,pt=lnPath.team(k.lg,k.idx),t=s.std.teams[s.stm|0],lo=LNC.lookOf(t).lo,stx=lnStxOf(s);let out='ok';
  await lnTx(c,async tx=>{
@@ -487,7 +487,7 @@ async function lnPushMine(s,c){
 /* what my team document holds goes onto this phone: the options (when nothing of mine waits to be sent) (v2.81: no playbook any more, see below). No pb or stx in the document yet: it is mine to send. */
 function lnXApply(s,ch){
  if(!s||!s.lnk||!ch)return;const k=s.lnk,x=LNC.humanExtras(ch);
- if(!k.xd){if(x.stx){const r=x.stx.relief===0||x.stx.relief===1?x.stx.relief:null,d=x.stx.drv===0||x.stx.drv===1?x.stx.drv:null;s.stx=Object.assign({},s.stx);if(r!=null)s.stx.relief=r;if(d!=null)s.stx.drv=d;if(x.stx.q===60||x.stx.q===90||x.stx.q===150)s.qLen=x.stx.q;if(typeof x.stx.lv==='number'&&x.stx.lv>=1&&x.stx.lv<=10)s.diff=Math.round(x.stx.lv);if(x.stx.fl===0||x.stx.fl===1)s.flip=x.stx.fl===1}}
+ if(!k.xd){if(x.stx){const r=x.stx.relief===0||x.stx.relief===1?x.stx.relief:null,d=x.stx.drv===0||x.stx.drv===1?x.stx.drv:null;s.stx=Object.assign({},s.stx);if(r!=null)s.stx.relief=r;if(d!=null)s.stx.drv=d;if(x.stx.q===60||x.stx.q===90||x.stx.q===150)s.qLen=x.stx.q;if(typeof x.stx.lv==='number'&&x.stx.lv>=1&&x.stx.lv<=10)s.diff=Math.round(x.stx.lv);}}
  /* v2.81: a pulled pb (mine or a friend's) is NOT merged into the phone any more: the playbook goes with the account (pbk.js pbSync), a friend's plays come only by league file or backup code */
  if(!ch.stx||(ch.pb&&!k.pbd))k.xd=1}   /* v2.87: no pb is expected any more; a pb still in my document is dropped by one push */
 /* write my queued upgrades into MY team chunk: ro, cr and up only, in one transaction that re-reads the chunk (so a chunk is never overwritten with a stale copy) and refuses during a season change */

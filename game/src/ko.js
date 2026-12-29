@@ -17,7 +17,7 @@ const KO=(()=>{
  const KEY='pixelPigskin.ko',NAMES=['ROUND OF 32','ROUND OF 16','QUARTERFINAL','SEMIFINAL','FINAL'],STEPS=[1,3,5,10],OFF=[-210,-170,-130,-70,45],Q=[60,60,60,90,90];
  /* a rating step is worth more to a new player than to a good one (bots: 13 / 8.5 / 5 points of win chance per 100 at 200 / 500 / 800), so the same help is a smaller step low and a bigger one high */
  const lin=(r,a,b,c)=>r<=200?a:r<500?a+(b-a)*(r-200)/300:r<800?b+(c-b)*(r-500)/300:c;
- const off=(k,r,eng)=>Math.round(OFF[k]*(eng==='new'&&k<4?lin(r,1.3,1.5,1.6):lin(r,.65,1,1.6)));   /* on GRIDIRON 100 points are worth less to a new player, so the first four rounds go further down */
+ const off=(k,r,eng)=>Math.round(OFF[k]*(eng==='new'&&k<4?lin(r,1.3,1.1,1.6):lin(r,.65,1,1.6)));   /* GRIDIRON's own steps for the first four rounds; the middle one was 1.5, measured in SIM: in ARCADE, where everybody starts, that made 1 title in 10 (#664) */
  let M=null;const num=v=>Number.isInteger(v)&&v>=0,ten=a=>Array.isArray(a)&&a.length===10&&a.every(num);
  const okT=t=>!!t&&num(t.d)&&isFinite(t.r)&&t.r!==null&&Array.isArray(t.g)&&t.g.length<=5&&t.g.every(g=>Array.isArray(g)&&isFinite(g[0])&&isFinite(g[1])&&g[0]!==g[1]);
  function load(){if(M)return M;let o=null;try{o=JSON.parse(lsGet(KEY)||'null')}catch(e){o=null}

@@ -39,7 +39,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;console.log((c?'PASS ':'FAIL ')+m);if(!c)fa
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(d[i+3]<200)continue;if(d[i]<40&&d[i+1]>200&&d[i+2]>80&&d[i+2]<130)s++;if(d[i]>220&&d[i+1]<40&&d[i+2]>170&&d[i+2]<230){h++;hx.push(x)}}
   const cxm=hx.length?hx.reduce((a,v)=>a+v,0)/hx.length:-1;return{s,h,off:Math.abs(cxm-m.ax)/14}});
  ok(slv.s>40,'the sleeve color is on the arms ('+slv.s+' px)');
- ok(slv.h>10&&slv.off<.4,'the helmet has its center stripe, in the middle ('+slv.h+' px, '+slv.off.toFixed(2)+' units off center)');
+ /* v6.27 (#666): the center stripe is a choice in MY TEAM now (STRIPE: None is the start), so it isn't asked for here */
  /* 5. the kick screen: both lines on the figure layer, size and place as before; the dots are on the top layer */
  const kick=await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('PH','NFL'),1);pp.startGame();for(let i=0;i<400&&pp.G().mode!=='presnap';i++)pp.update(.5);const G=pp.G();G.down=4;G.los=70;pp.formation();for(let i=0;i<60;i++)pp.update(.1);pp.startKickAim('fg');pp.render();
   const f=document.getElementById('cfg'),cv=document.getElementById('c'),kk=cv.height/310,R=f.width/cv.width,d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;

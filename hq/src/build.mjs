@@ -21,7 +21,7 @@ const rules = JSON.stringify(rulesFull);
 const main = [part('part-v02.js').replace('@@HQ_VERSION@@', hqVer).replace('/*@@MENU_AND_RENDER@@*/\n', '').replace('/*@@START@@*/\n', ''),
   '/* ---------- the league tool\'s own files, loaded above as LGE / LGSTD ---------- */\n' +
   'var STD_RULES = JSON.parse(document.getElementById(\'std-rules\').textContent);\nvar STD = LGSTD.make(LGE);\nvar FULL = LGFULL.make(LGSTD, LGE);\n',
-  lgcloud, part('part-ui.js'), part('part-full.js'), part('part-look.js'), part('part-browse.js'), part('part-stats.js'), part('part-playbook.js'), part('part-defense.js'), part('part-init.js')].join('\n');
+  lgcloud, part('part-ui.js'), part('part-full.js'), part('teamart.js'), part('part-kit.js'), part('part-look.js'), part('part-browse.js'), part('part-stats.js'), part('part-playbook.js'), part('part-defense.js'), part('part-init.js')].join('\n');
 let html = part('shell.html').replace('<title>Pixel Pigskin HQ</title>', '<title>Pixel Pigskin HQ v' + hqVer + '</title>');
 const fill = (k, v) => { if (!html.includes('@@' + k + '@@')) throw new Error('no placeholder ' + k); html = html.split('@@' + k + '@@').join('\u0000' + k + '\u0000'); fills[k] = v; };
 const fills = {};
