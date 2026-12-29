@@ -13,7 +13,7 @@
    FOR BUILD:  QZ.round(step, i, eng)   round i of a step (wraps), or QZ.next(step, eng) for a fresh one (no repeat of the last 3); eng 'new' = STADIUM's throws, else PIXEL's:
                  {step, def: {id, name}, name: {choices: [labels], answer: label}, throw: null | {play, slot (0 WR1, 1 WR2, 2 WR3, 3 RB, 4 TE), route, gain, next}}
                Line up: start the TRAINING ROOM's play with def.id forced (pickDef) and throw.play called; draw before the snap as the game does.
-               QZ.nameIt(round, label) -> {right, why};   QZ.pickThrow(round, slot) -> {right, why}; then run the play (throw to the slot tapped) to show it.
+               QZ.nameIt(round, label) -> {right, as (the name to show), why};   QZ.pickThrow(round, slot) -> {right, why}; then run the play (throw to the slot tapped) to show it.
                QZ.streak(n) keeps the phone's best streak and returns it; QZ.streak() reads it. */
 const QZ=(()=>{
  const KEY='pixelPigskin.quiz';
@@ -69,8 +69,11 @@ const QZ=(()=>{
   const D=dOf(r.def.id),f=D&&D.fam;if(ran!==man)return ran?'A defender ran with him, but that was a bluff: he plays a zone.':'Nobody ran with him, but that was a bluff: he has a man on him.';
   if(ran)return f==='Z'?'A defender ran with him: only he has a man on him, the rest is zone.':'A defender ran with him: man.';return f==='P'?'Nobody ran with him: zone behind the blitz.':'Nobody ran with him: zone.'}
  const motion={can:mCan,go:mGo,busy:()=>motBusy(),say:mSay};
- function nameIt(r,label){const right=label===r.name.answer,m=mSay(r),w=(m?m+' ':'')+(WHY[r.name.answer]||'');
-  return{right,why:(right?'Right: '+r.name.answer+'. ':'It was '+r.name.answer+' ('+r.def.name+'). ')+w}}
+ /* v6.21 (owner, Dec 28: 'yes'): a blitz with man coverage behind it (0 BLITZ, COVER 1 BLITZ) is MAN too, so both answers are right; a zone blitz is not. as = what he got right, for the screen */
+ const manToo=id=>{const d=dOf(id);return fam(d)==='BLITZ'&&(d.p||d.db||[]).filter(x=>x.as&&(x.as.m!=null||x.as.mn)).length>=3};
+ function nameIt(r,label){const alt=label==='MAN'&&manToo(r.def.id),right=alt||label===r.name.answer,m=mSay(r),as=alt?'MAN, and a BLITZ':r.name.answer,
+   w=(m?m+' ':'')+(alt?(dOf(r.def.id).hi?'Every receiver has a man on him, one safety sits deep, and the rest blitz.':'Every receiver has a man on him, and everybody else blitzes.')+' Throw quick to the man who breaks away.':WHY[r.name.answer]||'');
+  return{right,as,why:(right?'Right: '+as+'. ':'It was '+r.name.answer+' ('+r.def.name+'). ')+w}}
  function pickThrow(r,slot){const t=r.throw;if(!t)return{right:false,why:''};const right=(slot|0)===t.slot,who=SLOT[t.slot]+"'s "+t.route;
   return{right,why:(right?'Right: '+who+'. ':'The open man was '+who+'. ')+'Against '+r.def.name+' he gains about '+Math.round(t.gain)+' yd a throw; the next best about '+Math.round(t.next)+'.'}}
  function streak(n){let b=0;try{b=+lsGet(KEY)||0}catch(e){/*fine: storage*/}if(n!=null&&n>b){b=n|0;try{lsSet(KEY,String(b))}catch(e){quiet('qz:streak',e)}}return b}

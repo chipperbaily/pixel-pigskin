@@ -1,7 +1,7 @@
 /* ----- EXIT GAME (v1.81). The panel opens at a pre-snap only (button in the corner, or Escape when nothing else is open).
    SAVE AND LEAVE uses the v1.77 snapshot writer (gsWrite) and records nothing; Give up this game uses gsClear. KEEP PLAYING touches no game data. ----- */
 const XP={on:false,v:'main'};
-function xpQ(g){if(g.dfo)return'POSSESSION '+g.dfo.n+' OF '+g.dfo.N;try{const q=$('ghq'),t=$('ght');if(q&&t&&q.textContent&&t.textContent&&!G.online)return q.textContent+' '+t.textContent}catch(e){quiet('ex:xpQ',e)}   /* v4.68 (#151): the clock exactly as the banner shows it */const ql=qLbl(g),qn=/^Q[1-4]$/.test(ql)?+ql[1]:0,cq=qn?Math.ceil(Math.max(0,g.clock-(4-qn)*g.qLen)):Math.ceil(g.clock);return ql+' '+Math.floor(cq/60)+':'+String(cq%60).padStart(2,'0')} /* v3.37: the same quarter label and quarter clock as the scoreboard (it used to show the game clock) */
+function xpQ(g){if(g.trn&&g.dfo)return'';if(g.dfo)return'POSSESSION '+g.dfo.n+' OF '+g.dfo.N;try{const q=$('ghq'),t=$('ght');if(q&&t&&q.textContent&&t.textContent&&!G.online)return q.textContent+' '+t.textContent}catch(e){quiet('ex:xpQ',e)}   /* v4.68 (#151): the clock exactly as the banner shows it */const ql=qLbl(g),qn=/^Q[1-4]$/.test(ql)?+ql[1]:0,cq=qn?Math.ceil(Math.max(0,g.clock-(4-qn)*g.qLen)):Math.ceil(g.clock);return ql+' '+Math.floor(cq/60)+':'+String(cq%60).padStart(2,'0')} /* v3.37: the same quarter label and quarter clock as the scoreboard (it used to show the game clock) */
 function xpPanel(){let e=$('xp');
  if(!e){e=scrOvMake('xp');   /* v4.89 (#205) */
   for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Escape'){x.preventDefault();xpEsc()}}); /* keys typed here never reach the game */

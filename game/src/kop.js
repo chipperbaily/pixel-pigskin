@@ -17,8 +17,8 @@ function koStart(g){if(!g){land('');return}const lv=g.ko.lv,sv={q:XH.q,diff:XH.d
  try{scrOvHide('dl');ttlHide();xhGo(true)}finally{D.arm=null;Object.assign(XH,sv)}}
 onGameStart('knockout',{before(c){const g=c.ko=D.arm;if(!(g&&S&&S.sbx&&EXH&&EXH.o))return;
   S.r={qb:5,wr:5,rb:5,ol:5,def:5,k:5};delete S.ro;S.id=ID;S.diff=g.ko.lv;S.dd=0;S.qLen=g.q;S.mt=1;EXH.o.name=g.opp.n;EXH.o.col=g.opp.col;EXH.o.uni=null;EXH.o.off=g.opp.off;EXH.o.def=g.opp.def;EXH.psty=null;EXH.eng=g.eng&&n3PackOk()?'new':null;
-  EXH.first=window.__RKFIRST==='me'||window.__RKFIRST==='opp'?window.__RKFIRST:Math.random()<.5?'me':'opp'},
- after(c){const g=c.ko;if(g&&G&&S&&S.id===ID){G.ko=g.ko;G.label='KNOCKOUT';try{lsSet(SK,JSON.stringify({v:1,S}))}catch(e){/*fine: storage*/}}}});
+  EXH.first=LVE.start('ko',g.day+'|'+g.rd,()=>window.__RKFIRST==='me'||window.__RKFIRST==='opp'?window.__RKFIRST:Math.random()<.5?'me':'opp')},
+ after(c){const g=c.ko;LVE.started();if(g&&G&&S&&S.id===ID){G.ko=g.ko;G.label='KNOCKOUT';try{lsSet(SK,JSON.stringify({v:1,S}))}catch(e){/*fine: storage*/}}}});
 function resume(){const g=koSnap(),k=KO.game(),o=saved();
  if(!g||!k){drop();const a=KO.again();if(!a){land('That game was lost twice, so it counts as a loss.');return}n3Start(()=>koStart(a),a.eng);return}
  const on=()=>{XH.prev=S;S=o.S;scrOvHide('dl');ttlHide();resetSprites();gsResume();if(G){G.ko=k.ko;G.label='KNOCKOUT'}};
@@ -27,12 +27,12 @@ function koGo(){const s=KO.status();if(s==='place'){scrOvHide('dl');rkOpen();ret
  const k=s==='next'?KO.game():null,own=k?k.eng||'classic':null;n3Start(()=>koStart(KO.begin(rtGet().n,n3PackOk()&&(own||n3Pick())==='new'?'new':'')),own)}
 /* back from a game: the real league comes back, DAILY opens on this tab */
 function land(msg){try{gameReset()}catch(e){quiet('kop:land',e)}if(S&&S.sbx){S=XH.prev;XH.prev=null}XH.cache={};D.v='';show('menu');dlOpen(msg||'','k')}
-XPK.push(()=>G&&G.ko?{b:['SAVE AND LEAVE','data-kox="save"'],link:['Give up, a loss','data-kox="ff"'],p:' It waits for you until midnight Eastern.'}:null);
+XPK.push(()=>G&&G.ko?{b:['SAVE AND LEAVE','data-kox="save"'],link:LVE.free(G)?[LVE.LINK,'data-kox="free"']:['Give up, a loss','data-kox="ff"'],p:' It waits for you until midnight Eastern.'}:null);
 /* ----- the end of a game ----- */
-onEndShow('knockout',{before(c){const d=c.d;if(!(G&&G.ko&&d&&d.exh))return;c.ko=1;if(!G.koDone){const n=KO.view();G.koDone=KO.finish(d.gm,d.go)||{win:d.gm>d.go,rd:G.ko.rd,end:'',ring:null};G.koView=KO.view()||n;drop()}},
+onEndShow('knockout',{before(c){const d=c.d;if(!(G&&G.ko&&d&&d.exh))return;c.ko=1;if(!G.koDone){const n=KO.view();G.koDone=KO.finish(d.gm,d.go)||{win:d.gm>d.go,rd:G.ko.rd,end:'',ring:null};G.koView=KO.view()||n;drop();TRC.soon()}},
  after(c){if(!c.ko)return;const e=G.koDone;$('post').innerHTML=e.ring?champ(e):koOver(e);const b=$('post').querySelector('.stgo');show('post');if(b)try{b.focus({preventScroll:true})}catch(x){/*fine: focus*/}if(e.ring)try{sfx('td')}catch(x){quiet('kop:sfx',x)}}});
 const HOMEB='<button type="button" class="kbt y" data-ko="home">HOME</button>',bits=n=>[...Array(n)].map((_,i)=>`<u style="left:${(i*37)%96}%;top:${(i*53)%88}%;--r:${i*47}deg;background:${i%3?'var(--c-y0)':'var(--c-ttlbtn)'}"></u>`).join(''),man=v=>`<div aria-hidden="true">${MTE.man(MTE.look('rk'),v,300).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</div>`;
-function koOver(e){const w=e.win,n=e.rd+(w?1:0),t=w?e.end==='late'?['Midnight has passed','A new tournament waits for you.']:[`You're in the last ${LEFT(n)}`,`${NOW[LEFT(n)]?NOW[LEFT(n)][0].toUpperCase()+NOW[LEFT(n)].slice(1):'The next round'} is next. It waits for you until midnight Eastern.`]:[`You were one of the last ${LEFT(e.rd)}`,`${n?(n===1?'One win':['','','Two','Three','Four'][n]+' wins')+' today. ':''}A new tournament starts at midnight Eastern.`];
+function koOver(e){const w=e.win,n=e.rd+(w?1:0),t=w?e.end==='late'?['Midnight has passed','A new tournament waits for you.']:[LEFT(n)===2?"You're in the final":`You're in the last ${LEFT(n)}`,`${NOW[LEFT(n)]?NOW[LEFT(n)][0].toUpperCase()+NOW[LEFT(n)].slice(1):'The next round'} is next. It waits for you until midnight Eastern.`]:[e.rd?`You were one of the last ${LEFT(e.rd)}`:'You lost the first game',`${n?(n===1?'One win':['','','Two','Three','Four'][n]+' wins')+' today. ':''}A new tournament starts at midnight Eastern.`];
  return`<div class="mlw frf kopo${w?' win':' loss'}"><div class="mlwl">${MTE.stand(w?MTE.look('rk').c:'#26355e')}${man(w?'w':'l')}${w?bits(14):''}</div><div class="mlwr"><header><h1>${w?'YOU WIN!':"YOU'RE OUT"}</h1>${HOMEB}</header>
  <div class="frfs"><p class="${w?'':'o'}"><small>${up(S.name)}</small><strong>${G.me}</strong></p><p class="${w?'o':''}"><small>${up(G.opp.name)}</small><strong>${G.op}</strong></p></div><div class="frfb"><b>${t[0]}</b><small>${t[1]}</small></div>
  <footer><button type="button" class="stgo" data-ko="${w?'land':'who'}">${w?e.end==='late'?'KNOCKOUT':'NEXT ROUND':'SEE WHO WINS'}</button><button type="button" class="stb" data-ko="stats">GAME STATS</button></footer></div></div>`}
@@ -60,7 +60,8 @@ function allPage(v){const q=D.q,mq=v.me>>3,cell=(t,s,w,h)=>{const T=t==null?null
 function koRedraw(sel){const e=$('dl');if(!e||!scrOvOn('dl'))return;e.innerHTML=dlHtml('');const f=e.querySelector(sel||'.stgo');if(f)try{f.focus({preventScroll:true})}catch(x){/*fine: focus*/}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-ko],[data-kox]');if(!b)return;
  if(b.dataset.kox){if(!G||!G.ko)return;if(b.dataset.kox==='save'){if(G.mode==='presnap')gsWrite();xpClose();land('Saved. RESUME it before midnight Eastern.')}
-  else QBOX.ask({t:'Give up this game?',p:"It counts as a loss, and you're out until tomorrow.",b:[['KEEP PLAYING'],['YES, GIVE UP',()=>{drop();KO.forfeit();xpClose();land('')},'red']]});return}
+  else if(b.dataset.kox==='free'){if(LVE.free(G)){drop();KO.undo();xpClose();land(LVE.SAY)}}
+  else QBOX.ask({t:'Give up this game?',p:"It counts as a loss, and you're out until tomorrow.",b:[['KEEP PLAYING'],['YES, GIVE UP',()=>{drop();KO.forfeit();TRC.soon();xpClose();land('')},'red']]});return}
  const[a,v]=b.dataset.ko.split(':');
  if(a==='go')koGo();else if(a==='tab'){D.v='';dlOpen('',v)}else if(a==='all'){const w=KO.view()||(KO.peek(rtGet().n)||{}).view;D.v='all';D.q=w?w.me>>3:0;koRedraw('.rkbk')}else if(a==='q'){D.q=(D.q+ +v+4)%4;koRedraw(`[data-ko="${b.dataset.ko}"]`)}else if(a==='back'){D.v='';koRedraw('[data-ko=all]')}
  else if(a==='rings')TRO.rings(()=>{if(G&&G.ko)land('');else koRedraw('[data-ko=rings]')});else if(a==='stats')GST.open(GST.now());else if(a==='land')land('');else if(a==='who'){land('');const w=KO.view();if(w){D.v='all';D.q=w.me>>3;koRedraw('.rkbk')}}

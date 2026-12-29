@@ -42,7 +42,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   {const d1=globalThis.__d1;ok(!!d1&&d0&&d1.left===!d0.left,T+'FLIP FIELD turns CLASSIC round from there')}
   let plays=0,pull=0,tagT=0,held=0,next=0;
   for(let n=0;n<4;n++){let g=await G();for(let i=0;i<80&&!(g.m==='presnap'&&g.poss==='me');i++){await sleep(150);g=await G()}if(g.m!=='presnap'||g.poss!=='me')break;
-   await sleep(500);if(!(await tapEl('#n3snap')))break;let live=false;for(let i=0;i<40;i++){g=await G();if(g.m==='live'){live=true;break}await sleep(100)}if(!live)break;
+   await sleep(500);if(!(await tapEl('#n3pad .n3pA')))break;let live=false;for(let i=0;i<40;i++){g=await G();if(g.m==='live'){live=true;break}await sleep(100)}if(!live)break;
    await sleep(900);g=await G();
    if(g.m==='live'&&g.ball==='held'){
     if(n%2===0){const q=await scr('QB',1.2);if(q){await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:q.x,y:q.y}]});await sleep(30);for(let i=1;i<=6;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:q.x-i*12,y:Math.min(h-3,q.y+i*10)}]});await sleep(20)}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await sleep(400);const a=await G();if(a.m!=='live'||a.ball!=='held')pull++}}

@@ -50,7 +50,7 @@ const TXB={
  "less.fourth":"Tap the corner button: punt, field goal or go for it.",
  "less.fourth.npad":"Y: punt, field goal or go for it.",
  /* STADIUM: THE CONTROLS (HOW TO PLAY and the first STADIUM game) */
- "st.c1":"**Snap:** touch the QB, or tap SNAP.",
+ "st.c1":"**Snap:** tap A. X makes it a run, B opens the plays.",
  "st.c1pull":"**Snap:** touch the circled player.",
  "st.c2pull":"**Throw:** pull back from the QB, then let go.",
  "st.c2buttons":"**Throw:** tap a receiver's button. Hold it for a lob.",
@@ -73,7 +73,7 @@ const TXB={
  "st.choices":"CAMERA and THROWS are in the game's MENU, and in SETTINGS. BY CAMERA uses PULL with the SIDE and PIXEL VIEW cameras and BUTTONS behind the QB, or lock PULL or BUTTONS.",
  "st.keys":"Space snaps. 1 to 5 throw to that receiver (Shift for a lob); before the snap they change his route. Arrows or WASD move the QB, then steer the runner. Space or J jukes. V turns the camera.",
  "st.mouse":"Click a receiver's tag to throw to him, or drag to aim a lob where you let go.",
- "st.pad":"A snaps. X makes it a run, B opens the plays, Y kicks on 4th down. D-pad left or right swaps the play, up or down opens CHECK. Hold RB and press a receiver's button (LB for the back) to change his route. Then {buttons} throw to that receiver: tap for a bullet, hold to lock on, hold RT as you let go for a lob, double-tap for a pump fake. The left stick moves and steers, A jukes on a run. A goes on after a result. START is the menu.",
+ "st.pad":"A snaps. X makes it a run, B opens the plays, Y kicks on 4th down and opens CHECK on the others. D-pad left or right swaps the play, up or down opens CHECK. Hold RB and press a receiver's button (LB for the back) to change his route. Then {buttons} throw to that receiver: tap for a bullet, hold to lock on, hold RT as you let go for a lob, double-tap for a pump fake. The left stick moves and steers, A jukes on a run. A goes on after a result. START is the menu.",
  "st.fun":"With ARCADE and FUN on, swipe on a run: forward is a stiff arm, back is a spin. Tap while your pass is in the air and the receiver goes for it.",
  "st.kickauto":"Kicks, punts and returns play by themselves in a second or so; tap to skip to the result. To play them yourself, set Kicks to AIM in SETTINGS > CONTROLS.",
  "st.kicktouch":"Drag back and let go to kick. On their punt: tap to start, tap for a fair catch, then drag to run and tap to juke.",
@@ -82,7 +82,7 @@ const TXB={
  "rank.up":"Win and go up|A big win gives more points.",
  "rank.down":"Lose and go down|The first loss after a rank up can't drop you a rank.",
  "rank.rivals":"The rivals get better as you climb|Both teams are even. Only the rival's skill changes.",
- "rank.leave":"Leaving counts as a loss|By 20 points. A tie goes to overtime.",
+ "rank.leave":"Leaving counts as a loss|By 20 points, after the first minute or once somebody scores. A tie goes to overtime.",
  "rank.end":"Then ratings above 500 move halfway back to 500. You keep all you opened.",
  /* THE GUIDED FIRST DRIVE */
  "first.pass":"Drag the QB back and let go.",

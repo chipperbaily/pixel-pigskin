@@ -1,0 +1,3 @@
+// NO NEW PICTURES IN A PLAY (#647, v6.23): PIXEL makes the usual pictures of the men before the snap, so a play makes none. (Slowed 4x, ten plays: tests/v647sp.js. The slow-phone question, #634: tests/v634sl.js.)
+pp.setSet('engine','classic');pp.xhQuick();for(let i=0;i<300;i++){const G=pp.G();if(G&&G.mode==='kickoff')pp.kickDeep();if(G&&G.bn)G.bn.left=0;if(G&&G.mode==='presnap'&&G.poss!=='opp')break;await W(50)}
+for(let i=0;i<150&&Object.keys(pp.FIG.bmp).length<100;i++)await W(60);const n0=pp.FIG.n;ok(Object.keys(pp.FIG.bmp).length>=100,'pictures ready before the snap: '+Object.keys(pp.FIG.bmp).length);await W(600);const n1=pp.FIG.n;pp.INP.snap('pass');await W(1500);ok(pp.FIG.n-n1<=4,'new ones in 1.5 s of the play: '+(pp.FIG.n-n1));

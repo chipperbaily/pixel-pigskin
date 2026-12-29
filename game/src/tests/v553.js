@@ -20,7 +20,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  /* to my first snap (kicks by the game's own taps) */
  let snapped=false;for(let i=0;i<600&&!snapped;i++){const g=await G();if(!g){await sleep(250);continue}if(g.card){await tapEl('[data-n3c="ok"]');continue}
   if(g.mode==='kickoff'||g.mode==='kickaim'){if(await at('#bPlay'))await tapEl('#bPlay');await sleep(300);continue}
-  if(g.mode==='presnap'&&g.poss==='me'&&g.ready&&!g.bn){const s=await at('#n3snap');if(s){await tap(s.x,s.y);snapped=true}}await sleep(250)}
+  if(g.mode==='presnap'&&g.poss==='me'&&g.ready&&!g.bn){const s=await at('#n3pad .n3pA');if(s){await tap(s.x,s.y);snapped=true}}await sleep(250)}
  ok(snapped,'one snap by the SNAP button');
  for(let i=0;i<200;i++){const g=await G();if(g&&g.mode!=='live'&&!g.bn)break;await sleep(100)}
  /* the next line-up, then REPLAY */
@@ -38,7 +38,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  if(ft==='COPIED')ok(await p.evaluate(async()=>await navigator.clipboard.readText()===__pp.PEN.film.txt),'the file is the pack\'s own film');
  await p.evaluate(()=>{window.__dl=null;const o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)window.__dl=this.download;else o.call(this)};navigator.canShare=undefined});await tapEl('[data-rpl="save"]');let dl=null;for(let i=0;i<300;i++){dl=await p.evaluate(()=>window.__dl&&{n:window.__dl,k:__pp.RPL.blobN});if(dl)break;await sleep(100)}ok(!!dl&&/^pigskin-play-.*\.(mp4|webm)$/.test(dl.n)&&dl.k>20000,'SAVE OR SEND makes a video: '+JSON.stringify(dl));
  await tapEl('#bRpl');await sleep(500);const S1=await p.evaluate(()=>{const g=__pp.G();return{clk:g.clock,down:g.down,los:g.los,cam:__pp.N3.cam,mode:g.mode,same:__pp.PEN.p===window.__P0,on:!!document.querySelector('#rplov.on')}});ok(!S1.on&&S1.mode==='presnap'&&S1.same&&S1.clk===S0.clk&&S1.down===S0.down&&S1.los===S0.los&&S1.cam===S0.cam,'CLOSE: the same line-up, clock and camera');
- const sn=await at('#n3snap');ok(!!sn,'SNAP is back');if(sn){await tap(sn.x,sn.y);for(let i=0;i<40;i++){if((await G()).mode==='live')break;await sleep(50)}ok((await G()).mode==='live','and the next play snaps')}
+ const sn=await at('#n3pad .n3pA');ok(!!sn,'SNAP is back');if(sn){await tap(sn.x,sn.y);for(let i=0;i<40;i++){if((await G()).mode==='live')break;await sleep(50)}ok((await G()).mode==='live','and the next play snaps')}
  for(let i=0;i<200;i++){const g=await G();if(g.mode!=='live')break;await sleep(100)}
  await p.evaluate(()=>{const g=__pp.G();g.me=7;g.op=3;__pp.endGameNow()});await sleep(1200);ok(await tapEl('#bRplP'),'the final screen has REPLAY LAST PLAY');for(let i=0;i<150;i++){r=await R();if(r.t>.5)break;await sleep(200)}ok(r.on&&r.t>.5,'and it plays there too');await p.screenshot({path:'/tmp/v553-d.png'});await tapEl('#bRpl');await sleep(400);ok(await p.evaluate(()=>!document.querySelector('#rplov.on')&&!!document.querySelector('#post.on')),'CLOSE goes back to the final screen');
  /* CLASSIC: no SEND LAST PLAY in MENU */

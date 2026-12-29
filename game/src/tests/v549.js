@@ -60,7 +60,7 @@ const GAPS={};
   for(let i=0;i<400;i++){const g=await G();if(g&&g.card)break;await sleep(250)}
   const card=await p.evaluate(()=>(document.getElementById('n3card')||{}).textContent||'');
   ok(/touch the QB/i.test(card)&&/Throw:/.test(card),T+'the card says how to snap and throw: '+card.slice(0,90));
-  ok(!(await at('#n3snap')),T+'SNAP is hidden while the card is up');
+  ok(!(await at('#n3pad .n3pA')),T+'SNAP is hidden while the card is up');
   await tapEl('[data-n3c="ok"]');await sleep(300);
   /* 3. one whole drive with the fingers: snaps (drag back), throws (the BUTTONS pad), steering (the left side), kicks by the game's own taps */
   let snaps=0,throws=0,steers=0,started=false,ended='',tagR=null,padSeen=0,camOver=0,t0=Date.now(),tW=0;const gaps=[],rates=[];let passes=0;
@@ -76,7 +76,7 @@ const GAPS={};
     if(tW){if(g.bn){await sleep(50);continue}gaps.push(await p.evaluate(()=>window.__gt)-tW);tW=0}   /* #366: whistle to ready (no banner; v5.65: a snap works while the men still walk, v565b) */
     /* the receiver tags are small (lab size) */
     if(tagR===null)tagR=await p.evaluate(()=>{const o=__pp.N3.ov;return o.clientWidth?o.width/o.clientWidth:0});
-    const cam=await at('#n3snap');const hud=await p.evaluate(()=>['bMenu','bPlay','gh'].map(id=>{const e=document.getElementById(id);if(!e)return null;const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}));
+    const cam=await at('#n3pad .n3pA');const hud=await p.evaluate(()=>['bMenu','bPlay','gh'].map(id=>{const e=document.getElementById(id);if(!e)return null;const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}));
     if(cam&&hud.some(r=>r&&cam.x>r[0]&&cam.x<r[0]+r[2]&&cam.y>r[1]&&cam.y<r[1]+r[3]))camOver++;
     /* SNAP: drag back from the QB */
     const qb=await p.evaluate(()=>{const N=__pp.N3,st=N.dr||N.st,q=st&&st.players.find(x=>x.pos==='QB'&&x.side==='off');if(!q)return null;const r=N.cv.getBoundingClientRect(),k=N.ov.width/(r.width||1),s=N.v.project(q.x,q.y,1.2);
@@ -105,7 +105,7 @@ const GAPS={};
   ok(tagR>0.9&&tagR<1.1,T+'the tag layer is drawn at its own size, so the tags are the lab\'s size (layer px / css px '+(tagR&&tagR.toFixed(2))+')');
   ok(camOver===0,T+'the CAMERA button never sat over MENU, PLAY CALL or the scoreboard');
   /* 4. MENU hides the CAMERA button */
-  const mn=await at('#bMenu');if(mn){await tap(mn.x,mn.y);await sleep(400);ok(!(await at('#n3snap'))&&!(await at('#n3pad [data-n3b]')),T+'MENU open: no SNAP and no pad');const rs=await at('[data-pz="resume"]');if(rs)await tap(rs.x,rs.y)}
+  const mn=await at('#bMenu');if(mn){await tap(mn.x,mn.y);await sleep(400);ok(!(await at('#n3pad .n3pA'))&&!(await at('#n3pad [data-n3b]')),T+'MENU open: no SNAP and no pad');const rs=await at('[data-pz="resume"]');if(rs)await tap(rs.x,rs.y)}
   await p.screenshot({path:'/tmp/v549-'+w+'.png'});await c.close()
   if(w===sizes[0][0]){   /* 5. SIDE camera: AUTO = PULL; the first snap and its throw by one press-drag-release from the QB */
    const c2=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:2});await c2.addInitScript(()=>{localStorage.setItem('pixelPigskin.n3Cam','side');localStorage.setItem('pixelPigskin.n3Card','1')});await c2.addInitScript(INIT);

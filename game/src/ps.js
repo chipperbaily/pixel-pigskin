@@ -98,9 +98,23 @@ function getSprite(e,frame,face){
    Outline = SOFT: each part gets a darker shade of its OWN color (shK(col,.5), multiplicative: this is NOT the lightening shade() above). Poses: 'stand', 'ready' (2-point), 'p3' (3-point), 'run' with 8 frames. */
 const SPR_SCALE=PPSPR.SCALE,{FG_W,FG_H,FG_AX,FG_AY,shK,FG_OL,FGSH,FRB}=PPSPR,fgSolve=PPSPR.solve,fgPal=PPSPR.pal,fgDraw=PPSPR.draw,figMake=PPSPR.make,fgFrontSolve=PPSPR.frontSolve,fgFrontDraw=PPSPR.frontDraw,figFMake=PPSPR.frontMake;   /* v5.59 (#393): the figure art lives in sprites.js (PPSPR), the one home the SPRITES view shares; these names stay for the game */
 const FIG={R:1,dirty:false,n:0,bmp:{},cap:3,down:0}; /* v2.73: cap = the most device pixels per game unit the figure layer may use (3: on a 3x phone screen the full 4 made a 2.8 million pixel layer redrawn every frame, a big part of the lag); down = how many times the game stepped it down because play was slow (see perfTick in p4.js) */
+/* v6.23 (#647): NO NEW PICTURES IN THE MIDDLE OF A PLAY. figAhead() makes the usual ones (both teams, their skin tones, standing, ready, the stance, the run's eight steps, both ways) before the snap, a few ms a frame.
+   In a play figBmp makes at most FIG_NEW a frame (figTick, p4-loop.js); until his own is ready a man shows the nearest one that is: the step before or after, else ready or standing */
+const FIG_NEW=2,FIG_MS=3;
+const figKey=(e,pose,ph,face)=>e.side+(e.tone%3)+'|'+pose+'|'+ph+'|'+face+'|'+FIG.R+(e.side==='me'&&cbHelp()?'|m':'');
+function figNear(e,pose,ph,face){if(pose==='run')for(const d of[1,7,2,6,3,5,4]){const b=FIG.bmp[figKey(e,'run',(ph*8+d)%8/8,face)];if(b)return b}for(const f of[face,-face])for(const q of['ready','stand','p3']){const b=FIG.bmp[figKey(e,q,0,f)];if(b)return b}return null}
 function figBmp(e,pose,ph,face){
- const mk=e.side==='me'&&cbHelp()?1:0,key=e.side+(e.tone%3)+'|'+pose+'|'+ph+'|'+face+'|'+FIG.R+(mk?'|m':'');let b=FIG.bmp[key];if(b)return b;
- FIG.n++;return FIG.bmp[key]=figMake(uniOf(e.side),SK[e.tone%3][0],pose,ph,face,FIG.R,undefined,mk)}
+ const key=figKey(e,pose,ph,face);let b=FIG.bmp[key];if(b)return b;
+ if(FIG.live&&FIG.left<=0&&(b=figNear(e,pose,ph,face)))return b;
+ FIG.left--;FIG.n++;return FIG.bmp[key]=figMake(uniOf(e.side),SK[e.tone%3][0],pose,ph,face,FIG.R,undefined,e.side==='me'&&cbHelp()?1:0)}
+/* every frame; the smaller pictures of a slow phone (perfTick) wait for the whistle: in a play all of them would be made at once */
+function figTick(){FIG.live=!!G&&G.mode==='live';FIG.left=FIG_NEW;if(FIG.due&&!FIG.live){FIG.due=0;try{fit()}catch(e){quiet('ps:figTick',e)}}}
+function figAhead(){if(!FX||!G||!(G.mode==='presnap'||G.mode==='banner')||n3Game())return;const t=performance.now(),men=[...(G.ol||[]),G.qb,...(G.recs||[]),...(G.defs||[])].filter(Boolean),seen={},L=[];for(const e of men){const k=e.side+e.tone%3;if(!seen[k]){seen[k]=1;L.push(e)}}
+ if(!L.length||FIG.ready===FIG.bmp&&FIG.rk===Object.keys(seen).join()+FIG.R+cbHelp())return;
+ const want=(e,pose,ph,face)=>{if(FIG.bmp[figKey(e,pose,ph,face)])return false;figBmp(e,pose,ph,face);return performance.now()-t>FIG_MS};
+ for(const face of[1,-1])for(let k=0;k<8;k++)for(const e of L)if(want(e,'run',k/8,(e.side==='me')!==FLIP?face:-face))return;
+ for(const e of L)for(const face of[1,-1])for(const q of['ready','stand','p3'])if(want(e,q,0,face))return;
+ FIG.ready=FIG.bmp;FIG.rk=Object.keys(seen).join()+FIG.R+cbHelp()}
 function cbHelp(){try{return v24On('cb')}catch(e){return false}}
 /* v2.30: the preview bitmaps. Cached by the drawn colours (the whole palette fgPal makes, so a change in any drawn swatch is a new key) + skin + pose + face + R; cleared by resetSprites and bounded, so redraws never grow it. */
 const FIGPV={m:{},n:0};

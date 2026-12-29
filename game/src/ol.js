@@ -1,12 +1,12 @@
 /* own names hidden (#556): 131 names stay in this file, 79 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let olO,OL_PICK,OL_AWAY,OL_CONN,OL,OLG,olgLoad,olLog,olgStart,olgSt,olgChk,olgPing,olgWrite,olgReport,olUrl,olKeyGet,olNm,olCol,olUni,olMe,olTeam,olMsg,olSend,olGone,olCreate,olPreview,olIn,olApply,olSt,olRecapEv,olRoute,olSnap,olHand,olPat,olHalfW,olEnd,olPicked,olLobby,olMyV,olVerState,olVerHtml,olFin,olLeave,olHomeCard,olExit,olTick,olStartGame,olBoot,LK,LV,lkEnc,lkDec,lkUp,lkDrop,lkTryAgain,lkEnts,lkSnapEv,lkTick,lkEndEv,lkRxEv,lvGhost,lvStep,lvDraw,lvHold,lkBN,lkFxSend,lkSfx,lkPreTick,olLinkK,OLT,olTurn,olTurnTxt,olPlaying,olBarModel,olBarSync,lkTagSync,lkStatus,drawDefOv;
+let olO,OL_PICK,OL_AWAY,OL_CONN,OL,OLG,olgLoad,olLog,olgStart,olgSt,olgChk,olgPing,olgWrite,olgReport,olUrl,olKeyGet,olNm,olCol,olUni,olWear,olMe,olTeam,olMsg,olSend,olGone,olCreate,olPreview,olIn,olApply,olSt,olRecapEv,olRoute,olSnap,olHand,olPat,olHalfW,olEnd,olPicked,olLobby,olMyV,olVerState,olVerHtml,olFin,olLeave,olHomeCard,olExit,olTick,olStartGame,olBoot,LK,LV,lkEnc,lkDec,lkUp,lkDrop,lkTryAgain,lkEnts,lkSnapEv,lkTick,lkEndEv,lkRxEv,lvGhost,lvStep,lvDraw,lvHold,lkBN,lkFxSend,lkSfx,lkPreTick,olLinkK,OLT,olTurn,olTurnTxt,olPlaying,olBarModel,olBarSync,lkTagSync,lkStatus,drawDefOv;
 {olO=olO$;olgLoad=olgLoad$;olLog=olLog$;olgStart=olgStart$;olgSt=olgSt$;olgChk=olgChk$;olgPing=olgPing$;olgWrite=olgWrite$;olgReport=olgReport$;olUrl=olUrl$;olKeyGet=olKeyGet$;olUni=olUni$;olMe=olMe$;olMsg=olMsg$;olSend=olSend$;olGone=olGone$;olCreate=olCreate$;olPreview=olPreview$;olIn=olIn$;olApply=olApply$;olSt=olSt$;olRecapEv=olRecapEv$;olRoute=olRoute$;olSnap=olSnap$;olHand=olHand$;olPat=olPat$;olHalfW=olHalfW$;olEnd=olEnd$;olPicked=olPicked$;olLobby=olLobby$;olVerState=olVerState$;olVerHtml=olVerHtml$;olFin=olFin$;olLeave=olLeave$;olHomeCard=olHomeCard$;olExit=olExit$;olTick=olTick$;olStartGame=olStartGame$;olBoot=olBoot$;lkEnc=lkEnc$;lkDec=lkDec$;lkDrop=lkDrop$;lkTryAgain=lkTryAgain$;lkEnts=lkEnts$;lkSnapEv=lkSnapEv$;lkTick=lkTick$;lkEndEv=lkEndEv$;lkRxEv=lkRxEv$;lvGhost=lvGhost$;lvStep=lvStep$;lvDraw=lvDraw$;lvHold=lvHold$;lkBN=lkBN$;lkFxSend=lkFxSend$;lkSfx=lkSfx$;lkPreTick=lkPreTick$;olLinkK=olLinkK$;olTurn=olTurn$;olTurnTxt=olTurnTxt$;olPlaying=olPlaying$;olBarModel=olBarModel$;olBarSync=olBarSync$;lkTagSync=lkTagSync$;lkStatus=lkStatus$;drawDefOv=drawDefOv$;
 /* ---------- v1.99 PLAY A FRIEND (online exhibition, step 1) ----------
    Two phones, one room (Firestore doc rooms/{code}), turn based: the DEFENSE phone picks a DEFD scheme (the v1.83 pick screen), the OFFENSE phone then plays the snap live with the
    normal engine, writes the new state + recap in ONE write, and the roles swap whenever the ball changes hands. Nothing here touches leagues, saves, scoring, the game log, backup codes,
    cloud save or the mid-game snapshot: the game runs on a throwaway league (S.sbx) exactly like the v1.92 exhibition. The firebase SDK is only loaded when a button on the
    PLAY A FRIEND card is tapped. Every hook in the rest of the game is guarded by OL.on, so solo play is unchanged.
-   Codes are 5 digits since v2.12. Room doc (about 1.3 KB): schema, created, expires, settings{lv,dr,q}, teams{h,g}{n,c,u}, seats{h,g}{u,t}, n (+1 on every state write), phase (lobby|pick|pat|play|half|over),
+   Codes are 5 digits since v2.12. Room doc (about 1.3 KB): schema, created, expires, settings{lv,dr,q}, teams{h,g}{n,c,u,k}, seats{h,g}{u,t}, n (+1 on every state write), phase (lobby|pick|pat|play|half|over),
    st (game state, s = write counter), pk{s,d} (defense pick), rc (latest recap), lv (who left).
    phase meaning: pick = the defense (st.po is the OFFENSE) must pick; play = the pick is in, the offense is playing the snap; pat = offense chooses XP or two; half = halftime shown by st.po. ---------- */
 const OL_GONE=60000;   /* v3.58: one minute of nothing heard: YOUR FRIEND MAY HAVE LEFT (WAIT / LEAVE) */
@@ -72,9 +72,11 @@ olCol=c=>c&&olHex(c.c)&&olHex(c.d)?{c:c.c,d:c.d}:{c:'#3b6fd8',d:'#1c3877'};
 function olUni$(u,col){const d=defaultUni(col),o={};
  for(const k of['helmet','jersey','pants','socks']){o[k]={};for(const f in d[k])o[k][f]=u&&u[k]&&olHex(u[k][f])?u[k][f]:d[k][f]}
  for(const k of['shoes','gloves','outline'])o[k]=u&&olHex(u[k])?u[k]:d[k];return o}
-/* v6.02: MY TEAM is what I wear in a friend game */
-function olMe$(){const t=rkuMyT(),c=olCol(t.col);return{n:olNm(t.name),c,u:olUni(rkuU(t,lgUni(t)),c)}}
-const olTeam0=k=>{const t=OL.room&&OL.room.teams&&OL.room.teams[k];return t?{name:olNm(t.n),col:olCol(t.c),uni:olUni(t.u,olCol(t.c))}:{name:'FRIEND',col:olCol(null),uni:olUni(null,olCol(null))}};
+/* v6.02: MY TEAM is what I wear in a friend game. v6.19 (#636): k = its styles and helmet logo (mte.js lkOut), left out when there is nothing special or when the rules don't take it yet (OL.noK) */
+function olMe$(){const t=rkuMyT(),c=olCol(t.col);const w=rkuU(t,lgUni(t)),k=OL.noK?'':MTE.lkOut(w),o={n:olNm(t.name),c,u:olUni(w,c)};if(k)o.k=k;return o}
+/* a team of the room with everything it wears */
+olWear=t=>{const c=olCol(t.c);return MTE.lkIn(olUni(t.u,c),t.k)};
+const olTeam0=k=>{const t=OL.room&&OL.room.teams&&OL.room.teams[k];return t?{name:olNm(t.n),col:olCol(t.c),uni:olWear(t)}:{name:'FRIEND',col:olCol(null),uni:olUni(null,olCol(null))}};
 /* v3.58: when the two teams look too alike (jerseys or team colors under delta E 25, the TEAM COLOR AUTO-FIX test), the GUEST wears its second uniform (or white, if that is still too close).
    It is worked out from the room's two teams only, so both phones always agree; the per-phone AUTO-FIX setting does not apply online. */
 let OLCC={k:'',v:null};
@@ -82,6 +84,7 @@ function olGuestAlt(){try{const T=OL.room&&OL.room.teams;if(!T||!T.h||!T.g)retur
  const h=olTeam0('h'),g=olTeam0('g'),close=(a,b)=>jClose(a,b)<25;let v=null;
  if(close(h.uni.jersey.main,g.uni.jersey.main)||close(h.col.c,g.col.c)){let u=awayUni(g.uni,g.col);
   if(close(h.uni.jersey.main,u.jersey.main)||close(h.col.c,u.jersey.main)){const m=czMk('#ffffff',g.col.c,'WHITE');u={helmet:m.helmet,jersey:m.jersey,pants:m.pants,socks:m.socks,gloves:g.uni.gloves,shoes:g.uni.shoes,outline:g.uni.outline}}
+  if(g.uni.helmet.art)u.helmet=Object.assign({},u.helmet,{art:g.uni.helmet.art,letter:g.uni.helmet.letter});   /* v6.19: the second uniform is plain cloth, but the logo stays */
   v={uni:u,col:{c:u.jersey.main,d:u.jersey.trim||g.col.c}}}
  OLCC={k:key,v};return v}catch(e){return null}}
 /* the friend's team has no name of its own yet: his nickname, else FRIEND */
@@ -125,8 +128,9 @@ async function olCreate$(){
    const code=olMake(),ref=s.X.doc(s.db,'rooms',code);
    const doc={schema:1,created:now,expires:s.X.Timestamp.fromMillis(exp),settings:{lv:XH.diff,dr:!!XH.flip,q:XH.q},teams:{h:me},seats:{h:{u:OL.uid,t:now},g:{u:'',t:0}},n:0,phase:'lobby'};
    if(!OL.noV)doc.seats.h.v=olMyV();   /* v3.97: my version in the room (rules without seats.*.v refuse it: then sent without, and nobody is blocked) */
-   let ok;try{ok=await cgT(s.X.runTransaction(s.db,async tx=>{const sn=await tx.get(ref);if(sn.exists())return false;tx.set(ref,doc);return true}))}
-   catch(e0){if(!doc.seats.h.v)throw e0;OL.noV=true;delete doc.seats.h.v;olLog('VERSION','ROOM REFUSED THE VERSION FIELD, SENT WITHOUT');ok=await cgT(s.X.runTransaction(s.db,async tx=>{const sn=await tx.get(ref);if(sn.exists())return false;tx.set(ref,doc);return true}))}
+   const put=()=>cgT(s.X.runTransaction(s.db,async tx=>{const sn=await tx.get(ref);if(sn.exists())return false;tx.set(ref,doc);return true}));
+   let ok;try{try{ok=await put()}catch(e0){if(!me.k||cgKind(e0)!=='denied')throw e0;OL.noK=true;delete me.k;olLog('LOOKS','ROOM REFUSED THE STYLES, SENT WITHOUT');ok=await put()}}   /* v6.19: rules without teams.*.k */
+   catch(e0){if(!doc.seats.h.v)throw e0;OL.noV=true;delete doc.seats.h.v;olLog('VERSION','ROOM REFUSED THE VERSION FIELD, SENT WITHOUT');ok=await put()}
    if(ok){olEnter(code,'h',exp,doc,'CREATED');return}}
   throw{cgKind:'net'}
  }catch(e){olErr(e)}finally{OL.busy=false}}
@@ -147,8 +151,9 @@ async function olJoin(){
  const pv=OL.pv;if(!pv||OL.busy||OL.on)return;OL.busy=true;olMsg('JOINING...');
  try{const me=olMe();OL.code=pv.code;const now=Date.now();
   const seat=()=>{const g={u:OL.uid,t:now};if(!OL.noV)g.v=olMyV();return g};   /* v3.97: my version in the room */
-  let r;try{r=await olTx(cur=>{if(cur.phase!=='lobby'||cur.seats.g.u)return{r:'taken'};return{up:{'teams.g':me,'seats.g':seat()}}})}
-  catch(e0){if(OL.noV)throw e0;OL.noV=true;olLog('VERSION','ROOM REFUSED THE VERSION FIELD, SENT WITHOUT');r=await olTx(cur=>{if(cur.phase!=='lobby'||cur.seats.g.u)return{r:'taken'};return{up:{'teams.g':me,'seats.g':seat()}}})}
+  const put=()=>olTx(cur=>{if(cur.phase!=='lobby'||cur.seats.g.u)return{r:'taken'};return{up:{'teams.g':me,'seats.g':seat()}}});
+  let r;try{try{r=await put()}catch(e0){if(!me.k||cgKind(e0)!=='denied')throw e0;OL.noK=true;delete me.k;olLog('LOOKS','ROOM REFUSED THE STYLES, SENT WITHOUT');r=await put()}}
+  catch(e0){if(OL.noV)throw e0;OL.noV=true;olLog('VERSION','ROOM REFUSED THE VERSION FIELD, SENT WITHOUT');r=await put()}
   if(r.r==='gone')throw{olText:'No game with that code, or it has expired.'};
   if(r.r!=='ok')throw{olText:'That game already has two players.'};
   const d=await olFetch(pv.code);OL.pv=null;olEnter(pv.code,'g',d.expires.toMillis(),d,'JOINED')

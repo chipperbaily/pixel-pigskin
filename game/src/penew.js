@@ -167,6 +167,7 @@ function penKoSu(t){const su=peSetup('pass');su.kick=t==='ko'?{type:'ko',wind:{c
 /* settle (AUTO: kickNow) or open the kick screen (MANUAL); false = PIXEL's */
 function penKoGo(t,next){let su=null;try{su=penKoSu(t)}catch(e){PEN.fb=(PEN.fb|0)+1;PEN.why['ko setup: '+e.message]=1;return false}
  const P=penPack(),auto=kicksAuto()&&typeof P.kickNow==='function';
+ if(auto&&typeof P.kickJob==='function'&&!window.__ENGINE){G.ka={type:t,pen:0,next};PEN.kj={job:P.kickJob(su),t,su,g:G};G.mode='banner';return true}   /* pack 63+ (#646): the kick is worked out in slices, penKoTick, so no frame waits for it */
  if(auto){let k=null;try{k=P.kickNow(su)}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:su,t:0};return false}
   if(!k||k.supported===false||!k.result){PEN.fb=(PEN.fb|0)+1;const w=k&&k.reason||'?';PEN.why[w]=(PEN.why[w]|0)+1;return false}
   try{PEN.p={film:k.film};penFilmKeep()}catch(e){quiet('penew:penKoGo',e)}PEN.p=null;G.ka={type:t,pen:0,next};
@@ -175,6 +176,12 @@ function penKoGo(t,next){let su=null;try{su=penKoSu(t)}catch(e){PEN.fb=(PEN.fb|0
  if(!p){PEN.fb=(PEN.fb|0)+1;PEN.why[no]=(PEN.why[no]|0)+1;return false}
  G.ka={type:t,dist:0,wind:0,al:0,kd:'SAFE',rt:0,maxR:1,pen:1,next};G.mode='kickaim';ctrl.kaim=null;PEN.p=p;PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.c0=G.clock;PEN.sig='';PEN.hots=null;
  updCtl();return true}
+/* one slice a frame (eng.js gameStep); at its end the same way on as kickNow above; refused or broken = PIXEL's */
+function penKoTick(){const j=PEN.kj;if(!j||j.g!==G||G.mode!=='banner'||G.bn){PEN.kj=null;return}
+ let k=null;try{if(!j.job.go(8))return;k=j.job.out}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:j.su,t:0}}PEN.kj=null;
+ if(!k||k.supported===false||!k.result){PEN.fb=(PEN.fb|0)+1;const w=k&&k.reason||'?';PEN.why[w]=(PEN.why[w]|0)+1;penKickPixel();return}
+ try{PEN.p={film:k.film};penFilmKeep()}catch(e){quiet('penew:penKoTick',e)}PEN.p=null;
+ if(j.t==='ko')penKoEnd(k.result);else penKoRetEnd(k.result)}
 /* MY kickoff: oppPossession(25) when a kickoff is due */
 {const o0=oppPossession;PEN.ko0=o0;oppPossession=function(start){
  const open=G&&!G.pko&&!G.half&&G.clock===G.qLen*4&&G.ost&&G.ost.dr===0&&G.me===0&&G.op===0;

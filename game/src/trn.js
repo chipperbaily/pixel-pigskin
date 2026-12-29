@@ -1,18 +1,16 @@
-/* ---------- v4.13 TRAINING ROOM (bulletin #51, prompt claude/pixel-pigskin-prompt-training-room.md). src/trn.js
-   Run single plays against a defense you pick: no clock, no score, no kicks, no drives, nothing saved, never online. Reached from EXHIBITION and HOW TO PLAY (one layer, #trno).
-   SETUP: YOUR PLAY (your playbook, or SUGGESTED), THEIR DEFENSE (the BASIC 15 or RANDOM; COACH style also the advanced ones), VARY ON/OFF, SPOT, FLIP SIDES. Kept in pixelPigskin.trn.
-   RUN: a throwaway league copy (S.sbx), team 0 vs team 1 at 5.0, your level. The start-from-a-situation code (st.js) puts the ball on the spot; FLIP SIDES runs DEFENSE ONLY (dfo.js) with
-   the computer offense forced to YOUR PLAY. Every snap the defense is forced (DEFFORCE); VARY OFF also forces the look (no disguise), turns off the BASIC versions, cheats and blitz tells,
-   so the alignment is the same each snap. After each play (p3.js endPlay hook) a bar: the tips, AGAIN / CHANGE / DONE; the ball goes back to the spot, 1st and 10.
-   Hooks in other files (one line each): p3.js endPlay, p2.js setPresnap and the SITUATION banner, dfo.js dfoNext and dfoCalled.
-   v5.46 (#343, RUN THIS PLAY): from a play's PLAYBOOK info screen (pdw.js) straight to the line (TRN.from 'bk', TRN.bk = the play / concept and the list's scroll spot);
-   three buttons on the field before the snap and after a play (#trnk: FORMATION ›, CHANGE, BACK TO PLAYBOOK / DONE; hidden while the play is live, by ctl.js);
-   CHANGE opens the setup layer over the game (TRN.over; BACK puts every choice back); the setup has a Formation row and a defense picture grid;
-   a play picked with PLAY CALL sticks (TRN.play); BACK TO PLAYBOOK and MENU > EXIT TRAINING ROOM return to the same info screen. ---------- */
+/* ---------- v4.13 PRACTICE (called TRAINING ROOM until v6.21, #638: that is the page it is opened from now, htp.js). src/trn.js
+   Run single plays against a defense you pick: no clock, no score, no kicks, no drives, nothing counts, never online. v6.21 (#639): the door goes straight to the field; everything is changed there, on the row (prc.js PRC).
+   THE CHOICES, kept in pixelPigskin.trn: play (a name or SUG), def (an id or RND), vary, spot, flip (you play defense), tune (PRACTICE's own values, prc.js).
+   RUN: a throwaway league copy (S.sbx), team 0 vs team 1 at 5.0. The start-from-a-situation code (st.js) puts the ball on the spot; FLIP runs DEFENSE ONLY (dfo.js) with the computer offense forced to the play.
+   Every snap the defense is forced (DEFFORCE); VARY OFF also forces the look (no disguise), turns off the BASIC versions, cheats and blitz tells, so the alignment is the same each snap.
+   After each play (p3.js endPlay, pe.js pePlayEnd -> trnEnd) PRC shows the result and lines up the next rep; the ball goes back to the spot, 1st and 10.
+   Hooks in other files: p3.js endPlay, p2.js setPresnap and the SITUATION banner, dfo.js dfoNext and dfoCalled. The quiz (qpx.js) runs on the same reps with its own buttons.
+   RUN THIS PLAY (v5.46, #343): from a play's PLAYBOOK info screen (pdw.js) straight to the line (TRN.from 'bk', TRN.bk = the play / concept and the list's scroll spot); PLAYBOOK on the field and MENU > LEAVE return to it.
+   #trno = the PLAYBOOK itself over the field, to pick a play or a defense from (trnPick, bo.js). ---------- */
 const TRN_K='pixelPigskin.trn';
-const TRN={on:false,from:'ex',play:'SUG',def:'c3',vary:true,spot:'25',flip:false,n:0,cur:null,prevS:null,keep:null,last:null};
-try{const o=JSON.parse(lsGet(TRN_K)||'null');if(o&&o.v===1){['play','def','spot'].forEach(k=>{if(typeof o[k]==='string')TRN[k]=o[k]});TRN.vary=o.vary!==false;TRN.flip=o.flip===true}}catch(e){quiet('trn:start',e)}
-const trnSave=()=>lsSet(TRN_K,JSON.stringify({v:1,play:TRN.play,def:TRN.def,vary:TRN.vary,spot:TRN.spot,flip:TRN.flip}));
+const TRN={on:false,from:'ex',play:'SUG',def:'c3',vary:true,spot:'25',flip:false,tune:{},cur:null,prevS:null,keep:null,last:null};
+try{const o=JSON.parse(lsGet(TRN_K)||'null');if(o&&o.v===1){['play','def','spot'].forEach(k=>{if(typeof o[k]==='string')TRN[k]=o[k]});TRN.vary=o.vary!==false;TRN.flip=o.flip===true;if(o.tune&&typeof o.tune==='object')TRN.tune=o.tune}}catch(e){quiet('trn:start',e)}
+const trnSave=()=>lsSet(TRN_K,JSON.stringify({v:1,play:TRN.play,def:TRN.def,vary:TRN.vary,spot:TRN.spot,flip:TRN.flip,tune:TRN.tune}));
 const TRN_SPOT={'25':{at:25,t:'OWN 25',l:'YOUR OWN 25'},'50':{at:50,t:'MIDFIELD',l:'MIDFIELD'},'RZ':{at:85,t:'RED ZONE',l:'THEIR 15'},'GL':{at:97,t:'GOAL LINE',l:'THE GOAL LINE'}};
 /* the main soft spot of each BASIC call (cards that have their own notes keep them; this is the one line the tips always have) */
 const TRN_SOFT={c2:'Cover 2: the seam between the safeties, and the sideline behind the corners.',fz:'Fire zone: 5 rush with 3 deep and 3 under. Quick slants and the hot route beat it.',
@@ -28,40 +26,19 @@ const trnDefList=()=>{const adv=styShows('allDefenses');const b=DEF_BASIC_IDS.ma
 const trnDefName=id=>{if(id==='RND')return'RANDOM';const d=DEFD.find(x=>x.id===id);return d?d.name:String(id).toUpperCase()};
 const trnCard=d=>{try{return d?(d.card||(typeof dfBasicId==='function'?dfBasicId(d.id):d.id)):null}catch(e){return d&&d.id}};
 
-/* ----- the setup layer ----- */
-function trnOpen(from){if(OL.on)return;TRN.from=from||TRN.from||'hp';trnClose();
- const book=trnBook(),defs=trnDefList();if(TRN.def!=='RND'&&!defs.some(d=>d.id===TRN.def))TRN.def=defs[0]?defs[0].id:'c3';
- if(TRN.play!=='SUG'&&!book.some(p=>p.name===TRN.play))TRN.play='SUG';
- const el=document.createElement('div');el.id='trno';el.className='screen ovp on';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Training room');$('app').appendChild(el);
- if(TRN.view){hsEnsureS();BOK.pick=TRN.view==='def'?'bd':'bo';el.innerHTML='<div id="trnp" class="rkpg"></div>';BOK.sub=BOK.pick;BOK.pg=0;BOK.grp=[];pbUse();el.firstChild.addEventListener('click',boTap);boDraw();return}   /* v6.13: the PLAYBOOK itself, to pick from (bo.js) */
- el.innerHTML=DSG.train();DSG.paintT(el);
- try{el.querySelector('[data-trn="go"]').focus({preventScroll:true})}catch(e){quiet('trn:trnOpen',e)}}
+/* ----- the door, and the PLAYBOOK to pick from ----- */
+function trnOpen(from){if(OL.on)return;TRN.from=from||'hp';trnClose();const defs=trnDefList();if(TRN.def!=='RND'&&!defs.some(d=>d.id===TRN.def))TRN.def='c3';if(TRN.play!=='SUG'&&!trnBook().some(p=>p.name===TRN.play))TRN.play='SUG';trnGo()}
+function trnPick(def){trnClose();const el=document.createElement('div');el.id='trno';el.className='screen ovp on';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',def?'Pick a defense':'Pick a play');$('app').appendChild(el);
+ BOK.pick=BOK.sub=def?'bd':'bo';BOK.pg=0;BOK.grp=[];pbUse();el.innerHTML='<div id="trnp" class="rkpg"></div>';el.firstChild.addEventListener('click',boTap);boDraw()}
 /* the PLAYBOOK answers: a play's name, a defense's id, 'any', or nothing (BACK) */
-function trnPicked(v){const def=BOK.pick==='bd';BOK.pick=null;BOK.grp=[];TRN.view=null;if(v){if(def)TRN.def=v==='any'?'RND':v;else TRN.play=v==='any'?'SUG':v;trnSave()}trnOpen(TRN.from)}
+function trnPicked(v){const def=BOK.pick==='bd';BOK.pick=null;BOK.grp=[];trnClose();if(!v){PRC.draw();return}PRC.change(()=>{if(def)TRN.def=v==='any'?'RND':v;else TRN.play=v==='any'?'SUG':v})}
 /* v5.46 (#343): the versions of a play's concept (pdwConceptOf): SIMPLE and BASIC the concept's strip, ADVANCED all its plays; only plays in the book; the play itself always in */
 function trnVers(name){if(!name||name==='SUG')return[];const bk=trnBook().map(p=>p.name);if(!bk.includes(name))return[];
  let c=null;try{c=pdwConceptOf(name)}catch(e){quiet('trn:trnVers',e)}let lv='SIMPLE';try{lv=ofxLv()}catch(e){quiet('trn:trnVers',e)}
  const L=(c?(lv==='ADVANCED'?c.plays:(c.strip||c.plays)):[]).filter(n=>bk.includes(n));if(!L.includes(name))L.unshift(name);return L}
 const trnVerLab=(n,L)=>{try{const f=ofxForm(n);return L.filter(x=>ofxForm(x)===f).length>1?n:ofxFull(f)}catch(e){return n}};   /* two versions with the same formation: the play's name */
 function trnClose(){try{const e=document.getElementById('trno');if(e)e.remove()}catch(e){quiet('trn:trnClose',e)}}
-/* the page again, the focus on the same button */
-function trnRedo(b){trnSave();const q=`[data-trn="${b.dataset.trn}"][data-v="${b.dataset.v}"]`;trnOpen(TRN.from);const n=document.querySelector('#trno '+q);if(n)n.focus({preventScroll:true})}
-function trnClick(b){const a=b.dataset.trn,v=b.dataset.v;
- if(a==='open'){trnOpen(b.dataset.from||'hp');return}
- if(a==='back'){if(TRN.over&&TRN.snap){Object.assign(TRN,TRN.snap);trnSave()}TRN.over=false;TRN.snap=null;TRN.view=null;trnClose();return}   /* v5.46: BACK over the game changes nothing */
- if(a==='dpick'){TRN.view='def';trnOpen(TRN.from);return}
- if(a==='fmx'){trnFormNext();return}
- if(a==='chg'){trnChange();return}
- if(a==='pick'){TRN.view='pick';trnOpen(TRN.from);return}
- if(a==='home'){trnClose();openHome();return}
- if(a==='pls'||a==='dfs'||a==='spots'){const L=a==='pls'?['SUG',...trnBook().map(p=>p.name)]:a==='dfs'?['RND',...trnDefList().map(d=>d.id)]:['25','50','RZ','GL'],k=a==='pls'?'play':a==='dfs'?'def':'spot',i=Math.max(0,L.indexOf(TRN[k]));TRN[k]=L[(i+ +v+L.length)%L.length];trnRedo(b);return}   /* the arrows */
- if(a==='vary'){TRN.vary=v==='1';trnRedo(b);return}
- if(a==='flip'){TRN.flip=v==='1';trnRedo(b);return}
- if(a==='go'){if(TRN.over&&G&&G.trn){trnApply();return}trnClose();trnGo();return}
- if(a==='again'){trnAgain();return}
- if(a==='done'){trnLeave(false);return}
- if(a==='info'){try{dciOpen(TRN.cur)}catch(e){quiet('trn:trnClick',e)}return}}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-trn]');if(b){e.preventDefault();trnClick(b)}}catch(x){quiet('trn:on click',x)}});
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-trn]');if(!b)return;e.preventDefault();if(b.dataset.trn==='open')trnOpen(b.dataset.from||'hp');else if(b.dataset.trn==='done')trnLeave()}catch(x){quiet('trn:on click',x)}});
 
 /* ----- running ----- */
 function trnVaryOff(on){   /* VARY OFF: no disguise (LOOKFORCE in trnArm), no BASIC versions, no cheats, no blitz tells; everything back on leaving */
@@ -69,13 +46,14 @@ function trnVaryOff(on){   /* VARY OFF: no disguise (LOOKFORCE in trnArm), no BA
  else if(!on&&TRN.keep){Object.assign(DEF_VAR,TRN.keep.dv);CHEAT_K=TRN.keep.ck;try{if(TRN.keep.tl!==null)TELL_ON=TRN.keep.tl}catch(e){quiet('trn:trnVaryOff',e)}TRN.keep=null}}
 /* v5.91 (#439 stage C1): YOUR PLAY runs on the ENGINE setting: on STADIUM the pack loads first, as in SCRIMMAGE. FLIP SIDES (the pack has no person on defense yet) and the quiz stay on PIXEL */
 function trnGo(px){if(OL.on)return;if(TRN.flip||px)trnRun(null);else n3Start(()=>trnRun(n3Eng()))}
+const trnLevel=()=>{const q=TRN.on?TRN.prevS:S;return q&&q.diff||XH.diff||5};   /* his own level, the one PRACTICE starts from */
 function trnRun(eng){if(OL.on)return;
- trnSave();TRN.prevS=S;TRN.n=0;TRN.last=null;
+ trnSave();TRN.prevS=S;TRN.last=null;
  let s;try{const L=lgMake('TRAINING','NFL');s=lgNew(L,0,true)}catch(e){return}
  const L=s.lg,t=L.teams[1];L.me=0;s.name=L.teams[0].name;s.r={qb:5,wr:5,rb:5,ol:5,def:5,k:5};delete s.ro;delete s.uni;s.names=nmRoster();
- s.sbx=1;s.qLen=90;s.flip=true;s.diff=(TRN.prevS&&TRN.prevS.diff)||XH.diff||5;s.dd=0;s.dfx=(TRN.prevS&&TRN.prevS.dfx)||'basic';
+ s.sbx=1;s.qLen=90;s.flip=true;s.diff=trnLevel();s.dd=0;s.dfx=(TRN.prevS&&TRN.prevS.dfx)||'basic';
  if(TRN.def!=='RND'&&!DEF_BASIC_IDS.includes(TRN.def))s.dfx='advanced';
- S=s;resetSprites();TRN.on=true;trnVaryOff(!TRN.vary);trnForce();   /* the defense is picked when the play lines up, so it is forced before */
+ S=s;resetSprites();TRN.on=true;PRC.own(true);trnVaryOff(!TRN.vary);trnForce();   /* the defense is picked when the play lines up, so it is forced before */
  EXH={o:{name:t.name,off:5,def:5,col:t.col,uni:lgUni(t),id:1},home:true,first:'me',eng};
  const sp=TRN_SPOT[TRN.spot]||TRN_SPOT['25'];
  if(TRN.flip){dfoStart(false);if(G)G.trn=1;return}
@@ -85,12 +63,10 @@ const trnSub=()=>(TRN_SPOT[TRN.spot]||TRN_SPOT['25']).t+' · 1ST & '+(TRN.spot==
 /* every snap: the defense call (and with VARY OFF its look), the play, the top line */
 function trnForce(keep){if(keep&&TRN.cur&&TRN.def==='RND'){DEFFORCE=TRN.cur;LOOKFORCE=TRN.vary?null:TRN.cur;return}const L=trnDefList();let id=TRN.def;if(id==='RND'){const d=L[Math.floor(Math.random()*L.length)];id=d?d.id:'c3'}TRN.cur=id;DEFFORCE=id;LOOKFORCE=TRN.vary?null:id}
 function trnArm(){if(!G||!G.trn)return;
- TRN.miss=false;if(!G.dfo&&TRN.play!=='SUG'){const i=S.plays.findIndex(p=>p.name===TRN.play);if(i>=0){try{cdSet(i);applyCall()}catch(e){quiet('trn:trnArm',e)}}else TRN.miss=true}   /* v5.46: a play that is not in the book is said, not quietly swapped */
+ TRN.miss=false;PRC.arm();if(!G.dfo&&TRN.play!=='SUG'){const i=S.plays.findIndex(p=>p.name===TRN.play);if(i>=0){try{cdSet(i);applyCall()}catch(e){quiet('trn:trnArm',e)}}else TRN.miss=true}   /* v5.46: a play that is not in the book is said, not quietly swapped */
  trnTop()}
-function trnTop(){try{let e=document.getElementById('trnt');if(!G||!G.trn){if(e)e.remove();return}
- if(!e){e=document.createElement('div');e.id='trnt';(document.getElementById('app')||document.body).appendChild(e)}
- const pl=G.dfo?(TRN.play==='SUG'?'THEIR CALL':TRN.play):(TRN.play==='SUG'?'SUGGESTED':TRN.miss?TRN.play+' (NOT IN YOUR PLAYBOOK)':TRN.play);
- e.innerHTML=`TRAINING · ${hmEsc(pl)} vs ${G.dfo?'YOUR CALL':TRN.def==='RND'?'RANDOM':`<button type="button" class="trni" data-trn="info">${hmEsc(trnDefName(TRN.cur))}</button>`}`}catch(x){quiet('trn:trnTop',x)}trnKeys()}
+/* the line on top is the quiz's only (qpx.js writes it); everything else is on the row */
+function trnTop(){try{let e=document.getElementById('trnt');if(!G||!G.trn||!QPX.quizOn()){if(e)e.remove()}else if(!e){e=document.createElement('div');e.id='trnt';(document.getElementById('app')||document.body).appendChild(e)}}catch(x){quiet('trn:trnTop',x)}PRC.draw()}
 /* FLIP SIDES: the spot before each snap (dfo.js dfoNext), and the computer offense forced to the chosen play (dfo.js dfoCalled) */
 function trnDfoSpot(){TRN.cur=TRN.def==='RND'?null:TRN.def;if(TRN.def!=='RND'&&!G.dcLast)G.dcLast=TRN.def;   /* the setup's defense is the first pick on the CALL YOUR DEFENSE cards */
  const sp=TRN_SPOT[TRN.spot]||TRN_SPOT['25'];G.los=sp.at;G.down=1;G.fd=TRN.spot==='GL'?100:Math.min(100,sp.at+10);G.bd=0;G.clock=G.qLen*3;G.me=0;G.op=0;trnTop()}
@@ -101,76 +77,55 @@ function trnDfoCall(D){if(TRN.play==='SUG')return;const p=trnBook().find(q=>q.na
 function trnEnd(kind,x){const p=G.play;if(!p)return;
  const l=G.los;p.phase='done';for(const d of G.defs)d.lock=0;for(const o of G.ol)o.lock=0;
  const g=kind==='td'?Math.round(100-l):(kind==='incomplete'||kind==='int'||kind==='pick6')?0:Math.round((+x||l)-l);
- TRN.n++;TRN.last={kind,g,def:G.def&&G.def.id,look:G.look&&G.look.id};
- G.mode='trnw';try{updCtl()}catch(e){quiet('trn:trnEnd',e)}trnKeys();
+ TRN.last={kind,g,def:G.def&&G.def.id,look:G.look&&G.look.id};
+ G.mode='trnw';try{updCtl()}catch(e){quiet('trn:trnEnd',e)}
  const tips=trnTips(kind,g,p);trnBar(tips)}
 function trnTips(kind,g,p){const d=G.def,lk=G.look,flip=!!G.dfo,out=[];
  const res=kind==='td'?'TOUCHDOWN':kind==='int'||kind==='pick6'?(flip?'YOU PICKED IT OFF':'INTERCEPTED'):kind==='sack'?(flip?'YOU GOT THE SACK':'SACKED'):kind==='incomplete'?'INCOMPLETE':kind==='fumble'?'FUMBLE':g>0?(flip?'THEY GAINED '+g:'GAIN OF '+g):g<0?'LOSS OF '+(-g):'NO GAIN';
  const dn=d?d.name:'THE DEFENSE';
  out.push(res+(TRN.def==='RND'&&!flip?'. THEY PLAYED '+dn+'.':'.'));
- if(lk&&d&&lk.id!==d.id)out.push(flip?`YOUR ${dn} SHOWED ${lk.name}.`:`THEY SHOWED ${lk.name}, PLAYED ${dn}.`);
+ if(lk&&d&&lk.id!==d.id)out.push(flip?`Your ${dn} showed ${lk.name}.`:`They showed ${lk.name}, played ${dn}.`);
  let why='';if(!n3Game()){
  try{if(p.rob&&p.rob.on)why=flip?'Your robber jumped their first read.':'The robber jumped your first read. Look to #2.'}catch(e){quiet('trn:trnTips',e)}
  if(!why&&p.hotI!=null)why=flip?'They beat your blitz with the hot route.':'More rushers than blockers: the hot route was the answer.';
- if(!why){const n=(G.rush||[]).length;if(n>=6)why=(flip?'YOU SENT ':'BLITZ: ')+n+' RUSHERS.'}
+ if(!why){const n=(G.rush||[]).length;if(n>=6)why=(flip?'You sent ':'A blitz: ')+n+' rushers.'}
  if(!why&&G.tl){why=G.tl.k==='B'?(flip?'Your walk-up was a bluff.':'The walk-up was a bluff.'):(flip?'Your walk-up was a real blitz.':'The walk-up was a real blitz.')}
- if(!why&&G.chk)why=G.chk==='S'?'A SAFETY CHEATED UP.':G.chk==='L'?'The linebackers crowded the line.':'A CORNER CHEATED INSIDE.';}   /* v5.91: these read PIXEL's own men; STADIUM's defense moves them itself */
+ if(!why&&G.chk)why=G.chk==='S'?'A safety cheated up.':G.chk==='L'?'The linebackers crowded the line.':'A corner cheated inside.';}   /* v5.91: these read PIXEL's own men; STADIUM's defense moves them itself */
  if(why)out.push(why);
- const soft=TRN_SOFT[trnCard(d)];if(soft)out.push(flip?'YOUR SOFT SPOT: '+soft:soft);
+ const soft=TRN_SOFT[trnCard(d)];if(soft)out.push(flip?'Your soft spot: '+soft:soft);
  return out.slice(0,3)}
-function trnBar(tips){try{let e=document.getElementById('trnb');if(e)e.remove();e=document.createElement('div');e.id='trnb';e.setAttribute('role','status');
- e.innerHTML=`<div class="trnbt">${tips.map(t=>`<p>${hmEsc(t)}</p>`).join('')}</div><div class="row"><button type="button" class="btn" data-trn="again">AGAIN</button></div>`;
- (document.getElementById('app')||document.body).appendChild(e);try{e.querySelector('[data-trn="again"]').focus()}catch(x){quiet('trn:trnBar',x)}}catch(x){quiet('trn:trnBar',x)}}
-function trnBarOff(){try{const e=document.getElementById('trnb');if(e)e.remove()}catch(x){quiet('trn:trnBarOff',x)}}
-function trnAgain(keep){if(!G||!G.trn)return;trnBarOff();G.play=null;G.kick=null;G.pat=false;G.rev=null;
+function trnBar(tips){PRC.end(tips)}
+function trnAgain(keep){if(!G||!G.trn)return;PRC.stop();G.play=null;G.kick=null;G.pat=false;G.rev=null;
  if(G.dfo){G.poss='opp';trnForce(keep);trnDfoSpot();dfoUp();return}
  const sp=TRN_SPOT[TRN.spot]||TRN_SPOT['25'];G.los=sp.at;G.down=1;G.fd=TRN.spot==='GL'?100:Math.min(100,sp.at+10);G.bd=0;G.clock=G.qLen*4;G.half=false;G.me=0;G.op=0;G.poss='me';
  trnForce(keep);setPresnap()}
-function trnLeave(again){trnBarOff();TRN.on=false;const back=TRN.prevS;DEFFORCE=null;LOOKFORCE=null;trnVaryOff(false);
+function trnLeave(){PRC.own(false);TRN.on=false;const back=TRN.prevS;DEFFORCE=null;LOOKFORCE=null;trnVaryOff(false);trnClose();
  try{ctrl.down=false;fx=[]}catch(e){quiet('trn:trnLeave',e)}G=null;EXH=null;S=back;TRN.prevS=null;try{resetSprites()}catch(e){quiet('trn:trnLeave',e)}trnTop();
- try{const k=document.getElementById('trnk');if(k)k.remove()}catch(x){quiet('trn:trnLeave',x)}TRN.over=false;TRN.snap=null;
  if(TRN.from==='bk'){trnToBook();return}   /* v5.46 (#343) */
- openHelp();   /* v6.05: TRAINING is opened from HOW TO PLAY */
- if(again)trnOpen(TRN.from)}
+ openHelp()}   /* the TRAINING ROOM */
 /* the game was left another way (MENU > QUIT and the like): the forced defense and VARY OFF go, and the real league comes back */
-function trnCleanup(){if(!TRN.on||(G&&G.trn))return;TRN.on=false;DEFFORCE=null;LOOKFORCE=null;trnVaryOff(false);trnBarOff();
- try{['trnt','trnk'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()})}catch(x){quiet('trn:trnCleanup',x)}if(TRN.prevS!==null&&(!S||S.sbx)){S=TRN.prevS}TRN.prevS=null}
+function trnCleanup(){if(!TRN.on||(G&&G.trn))return;PRC.own(false);TRN.on=false;DEFFORCE=null;LOOKFORCE=null;trnVaryOff(false);trnClose();trnTop();if(TRN.prevS!==null&&(!S||S.sbx)){S=TRN.prevS}TRN.prevS=null}
 
-/* ---------- v5.46 (#343) RUN THIS PLAY: the PLAYBOOK's way in, the field's three buttons, CHANGE over the game, the way back ---------- */
+/* ---------- v5.46 (#343) RUN THIS PLAY: the PLAYBOOK's way in, the way back ---------- */
 /* the yellow RUN THIS PLAY on a play's (or a BASIC concept's) full info screen, from the PLAYBOOK only (pdw.js trnRunOk) */
 const trnRunOk=()=>{try{return !!(UI.scr==='book'&&!G&&!(typeof OL!=='undefined'&&OL.on))}catch(e){return false}};
 function trnFromBook(o){if(!trnRunOk())return;const name=o&&o.name;
  if(!name||!trnBook().some(p=>p.name===name)){PDW.msg='This play is not in your playbook, so it cannot be run.';try{pdwDraw()}catch(e){quiet('trn:trnFromBook',e)}return}
  let y=0;try{const s=document.querySelector('#book .bkscroll');y=s?s.scrollTop:0}catch(e){quiet('trn:trnFromBook',e)}
- TRN.bk={name,k:o.k||'',y};TRN.from='bk';TRN.play=name;TRN.flip=false;TRN.view=null;TRN.over=false;TRN.snap=null;
+ TRN.bk={name,k:o.k||'',y};TRN.from='bk';TRN.play=name;TRN.flip=false;
  {const L=trnDefList();if(TRN.def!=='RND'&&!L.some(d=>d.id===TRN.def))TRN.def='c3'}   /* the last defense, VARY and spot are kept */
  try{dciClose()}catch(e){quiet('trn:trnFromBook',e)}trnClose();trnGo()}
-/* the row on the field: before the first snap and after each play, never while the play is live (ctl.js hides it under sheets and MENU) */
-function trnKeys(){try{let e=document.getElementById('trnk');if(!G||!G.trn){if(e)e.remove();return}
- if(!e){e=document.createElement('div');e.id='trnk';e.setAttribute('role','group');e.setAttribute('aria-label','Training room');(document.getElementById('app')||document.body).appendChild(e)}
- const L=G.dfo?[]:trnVers(TRN.play),i=L.indexOf(TRN.play),nx=L.length>1?L[(i+1)%L.length]:null;
- const h=`${nx?`<button type="button" class="btn alt" data-trn="fmx" aria-label="Formation ${hmEsc(trnVerLab(TRN.play,L))}. Next: ${hmEsc(nx)}">FORMATION: ${hmEsc(trnVerLab(TRN.play,L))} ›</button>`:''}<button type="button" class="btn alt" data-trn="chg">CHANGE</button><button type="button" class="btn alt" data-trn="done">${TRN.from==='bk'?'BACK TO PLAYBOOK':'DONE'}</button>`;
- if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}catch(x){quiet('trn:trnKeys',x)}}
-const trnKeysWant=()=>{try{return !!(G&&G.trn&&(G.mode==='presnap'||G.mode==='trnw'||(G.dfo&&G.mode!=='live')))}catch(e){return false}};
-{const a0=ctlApply;ctlApply=function(){try{ctlWant('trnk',trnKeysWant())}catch(e){quiet('trn:ctlApply',e)}return a0.apply(this,arguments)}}
-/* FORMATION ›: the next version of the same concept, at the spot, the same defense; before the snap it changes right there */
-function trnFormNext(){if(!G||!G.trn||G.dfo)return;const L=trnVers(TRN.play);if(L.length<2)return;
- TRN.play=L[(L.indexOf(TRN.play)+1)%L.length];trnSave();   /* the training play only: the BASIC card's formation (ofxPickSet) is left alone */
- if(G.mode==='presnap'){trnArm();try{ctlApply()}catch(e){quiet('trn:trnFormNext',e)}return}
- trnAgain(true)}
-/* CHANGE: the setup layer over the game; BACK puts the choices back, RUN PLAYS lines up with them */
-function trnChange(){if(!G||!G.trn)return;TRN.snap={play:TRN.play,def:TRN.def,vary:TRN.vary,spot:TRN.spot,flip:TRN.flip};TRN.over=true;TRN.view=null;trnOpen(TRN.from)}
-function trnApply(){const sn=TRN.snap||{};TRN.over=false;TRN.snap=null;TRN.view=null;trnClose();trnSave();
- const adv=TRN.def!=='RND'&&!DEF_BASIC_IDS.includes(TRN.def)&&!(S&&S.dfx==='advanced');
- if(sn.flip!==TRN.flip||adv){if(TRN.flip)trnRestart();else n3Start(trnRestart);return}   /* FLIP SIDES, or a defense of the ADVANCED set: a new training game underneath */
- if(sn.vary!==TRN.vary){trnVaryOff(false);trnVaryOff(!TRN.vary)}
+/* line up with the choices as they are now. was = the ones before: YOU PLAY, or a defense of the ADVANCED set, needs a new game underneath */
+function trnLine(was){trnSave();const adv=TRN.def!=='RND'&&!DEF_BASIC_IDS.includes(TRN.def)&&!(S&&S.dfx==='advanced');
+ if(was.flip!==TRN.flip||adv){if(TRN.flip)trnRestart();else n3Start(trnRestart);return}
+ if(was.vary!==TRN.vary){trnVaryOff(false);trnVaryOff(!TRN.vary)}
  trnAgain(false)}
-function trnRestart(){trnBarOff();const back=TRN.prevS;DEFFORCE=null;LOOKFORCE=null;trnVaryOff(false);try{ctrl.down=false;fx=[]}catch(e){quiet('trn:trnRestart',e)}
+function trnRestart(){PRC.stop();const back=TRN.prevS;DEFFORCE=null;LOOKFORCE=null;trnVaryOff(false);try{ctrl.down=false;fx=[]}catch(e){quiet('trn:trnRestart',e)}
  G=null;EXH=null;S=back;TRN.prevS=null;try{resetSprites()}catch(e){quiet('trn:trnRestart',e)}trnGo()}
 /* the way back: the same play's info screen in the PLAYBOOK (the list under it at the same scroll spot), the real league untouched */
 function trnToBook(){const b=TRN.bk||{};try{openBook()}catch(e){try{renderHub()}catch(x){quiet('trn:trnToBook',x)}return}
  try{if(b.k)pdwConcept(b.k);else{const i=S.plays.findIndex(p=>p.name===b.name);if(i>=0)pdwPlay(i)}}catch(e){quiet('trn:trnToBook',e)}}
-/* MENU > EXIT TRAINING ROOM goes the same way as BACK TO PLAYBOOK when the training was started from the PLAYBOOK */
-{const l0=xpLeave;xpLeave=function(){if(G&&G.trn&&TRN.from==='bk'){try{xpClose()}catch(e){quiet('trn:xpLeave',e)}trnLeave(false);return}return l0.apply(this,arguments)}}
-/* a play picked on CALL A PLAY sticks for the next snaps (AGAIN re-arms TRN.play); RANDOM keeps the old way; CHECK swaps stay one snap */
-{const c0=pcCall;pcCall=function(i){const r=c0.apply(this,arguments);try{if(G&&G.trn&&!G.dfo&&TRN.on&&i>=0&&S.plays[i]){TRN.play=S.plays[i].name;TRN.miss=false;trnSave();setTimeout(()=>{try{trnTop()}catch(x){quiet('trn:pcCall',x)}},0)}}catch(x){quiet('trn:pcCall',x)}return r}}
+/* MENU > LEAVE goes the same way as PLAYBOOK on the field when it was started from there */
+{const l0=xpLeave;xpLeave=function(){if(G&&G.trn&&TRN.from==='bk'){try{xpClose()}catch(e){quiet('trn:xpLeave',e)}trnLeave();return}return l0.apply(this,arguments)}}
+/* a play picked on CALL A PLAY sticks for the next snaps (the next rep re-arms TRN.play); RANDOM keeps the old way; CHECK swaps stay one snap */
+{const c0=pcCall;pcCall=function(i){const r=c0.apply(this,arguments);try{if(G&&G.trn&&!G.dfo&&TRN.on&&i>=0&&S.plays[i]){if(TRN.play!==S.plays[i].name)PRC.zero();TRN.play=S.plays[i].name;TRN.miss=false;trnSave();setTimeout(()=>{try{trnTop()}catch(x){quiet('trn:pcCall',x)}},0)}}catch(x){quiet('trn:pcCall',x)}return r}}

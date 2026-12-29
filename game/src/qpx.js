@@ -2,7 +2,7 @@
    ONE DRIVE (od.js) and QB: ME / COACH ONLY (penew.js, the pack's own QB) are two rows on SCRIMMAGE > MORE; nothing on HOME, nothing in RANKED, leagues or online (#537).
      QPX.P, QPX.save()  the two choices (SCRIMMAGE > OPTIONS, qpt.js)      QPX.best()  the best ONE DRIVE in words
      QPX.exh(EXH)      what a quick game carries: EXH.od, EXH.coach (xh.js xhGo, scr.js PLAY AGAIN)
-   The QUIZ (qz.js) is one choice on the TRAINING ROOM's set-up (trn.js): QPX.quizGo(), QPX.quizOn(), QPX.quizEnd(kind, gain). ---------- */
+   The QUIZ (qz.js) is a door of the TRAINING ROOM (htp.js); it runs on PRACTICE's reps (trn.js): QPX.quizGo(), QPX.quizOn(), QPX.quizEnd(kind, gain). ---------- */
 const QPX=(()=>{
  const KEY='pixelPigskin.qpx';let P={od:0,co:0};
  try{const o=JSON.parse(lsGet(KEY)||'null');if(o&&o.v===1)P={od:o.od?1:0,co:o.co?1:0}}catch(e){/*fine: storage*/}
@@ -27,10 +27,10 @@ const QPX=(()=>{
   $('qpAgain').onclick=()=>n3Start(()=>{x.eng=n3Eng();if(x.eng!=='new')x.coach=0;EXH=x;startGame()});$('qpHome').onclick=()=>{XH.fromHome=1;xhLeave()};show('post')}
  OD.onEnd=odEnd;
  /* ---- READ THE COVERAGE ---- */
- let Q=null;   /* {step, run, best, r: the round, ph: name | throw | play | done, say, keep: the TRAINING ROOM's own choices} */
+ let Q=null;   /* {step, run, best, r: the round, ph: name | throw | play | done, say, keep: PRACTICE's own choices} */
  const NUM=['1','2','3','4','5'];
- function quizGo(){if(TRN.over)return;const k=Q?Q.keep:{play:TRN.play,def:TRN.def,vary:TRN.vary,spot:TRN.spot,flip:TRN.flip};
-  /* v5.93 (#589): on the ENGINE setting, as the TRAINING ROOM: STADIUM loads its pack first; its questions are its own (qz.js THS), measured on ARCADE at level 5 with VARY OFF */
+ function quizGo(){TRN.from='hp';const k=Q?Q.keep:{play:TRN.play,def:TRN.def,vary:TRN.vary,spot:TRN.spot,flip:TRN.flip};
+  /* v5.93 (#589): on the ENGINE setting, as PRACTICE: STADIUM loads its pack first; its questions are its own (qz.js THS), measured on ARCADE at level 5 with VARY OFF */
   const go=e=>{Q={step:1,run:0,r:null,ph:'',say:'',keep:k,eng:e==='new'?'new':null};deal();trnClose();trnRun(Q.eng);if(!G){quizOff();return}S.dfx='advanced';if(Q.eng)S.diff=5;lineUp()};
   if(n3Pick()==='new'&&n3CanOffer())n3Start(()=>go(n3Eng()));else go(null)}
  {const s0=peSetup;peSetup=function(){const r=s0.apply(this,arguments);if(r&&Q&&Q.eng){r.style='arcade';r.learn=null;r.opts=Object.assign({},r.opts,{style:'arcade'})}return r}}
@@ -42,12 +42,12 @@ const QPX=(()=>{
   e.classList.toggle('lk',Q.ph!=='try');e.classList.toggle('end',Q.ph==='done');e.classList.toggle('try',Q.ph==='try');   /* v5.93: also while the picked throw runs: a tap then threw to somebody else */const r=Q.r,b=(a,v,t,y)=>`<button type="button" class="btn ${y?'':'alt'}" data-qpz="${a}" data-v="${hmEsc(v)}">${t}</button>`;
   const top=`<div class="qpt">STREAK ${Q.run} · STEP ${Q.step}</div>`;let h='';
   if(Q.ph==='name')h=`<div class="qpmr"><b>What is it?</b><button type="button" class="btn alt" data-qpz="mo"${QZ.motion.can(r)?'':' disabled'}>MOTION</button></div>${r.name.choices.map(c=>b('nm',c,c)).join('')}`;
-  else if(Q.ph==='throw')h=`<b>${Q.ok?'Right':'No'}: ${hmEsc(r.name.answer)}.<br>Who will be open?</b><div class="qpn">${NUM.map((n,i)=>b('th',i,n)).join('')}</div>`;
+  else if(Q.ph==='throw')h=`<b>${Q.ok?'Right':'No'}: ${hmEsc(Q.as||r.name.answer)}.<br>Who will be open?</b><div class="qpn">${NUM.map((n,i)=>b('th',i,n)).join('')}</div>`;
   else if(Q.ph==='done')h=`<b>${hmEsc(Q.r.def.name)}</b><p>${hmEsc(Q.say)}</p>${Q.mine?`<p class="qpmy">You: ${hmEsc(Q.mine)}</p>`:''}<div class="qpe3">${rplHas()?b('wa','','WATCH AGAIN'):''}${Q.r.throw?b('ty','','TRY IT MYSELF'):''}${b('nx','','NEXT',1)}</div>`;
   else if(Q.ph==='try')h='';
   e.innerHTML=`<div class="qpp">${h?top+h:''}<button type="button" class="btn alt qpx" data-qpz="off">DONE</button></div>`;try{trnTop()}catch(x){quiet('qpx:draw',x)}}
  function pick(a,v){if(!Q||!G)return;
-  if(a==='nm'&&Q.ph==='name'){const w=QZ.nameIt(Q.r,v);right(w.right);Q.ok=w.right;Q.say=w.why;Q.ph=Q.r.throw?'throw':'done';draw()}
+  if(a==='nm'&&Q.ph==='name'){const w=QZ.nameIt(Q.r,v);right(w.right);Q.ok=w.right;Q.as=w.as;Q.say=w.why;Q.ph=Q.r.throw?'throw':'done';draw()}
   else if(a==='th'&&Q.ph==='throw'){const w=QZ.pickThrow(Q.r,+v);if(!w.right){Q.run=0}else if(Q.ok)right(true);Q.say=num(w.why);Q.rt=w.right;Q.ph='play';Q.to=+v;draw();qzSnap()}
   else if(a==='mo')motion();
   else if(a==='nx'&&Q.ph==='done'){deal();lineUp()}
@@ -73,6 +73,6 @@ const QPX=(()=>{
  {const t0=trnTop;trnTop=function(){const r=t0.apply(this,arguments);if(Q){const e=$('trnt');if(e)e.textContent=Q.ph==='name'?QZ.motion.can(Q.r)&&!lsGet(MK)?'Send a man in motion and watch who follows.':'READ THE COVERAGE':'It is '+Q.r.def.name}return r}}   /* never the answer before the pick */
  document.addEventListener('click',e=>{try{const t=e.target.closest&&e.target.closest('[data-qpx],[data-qpz]');if(!t)return;
   if(t.dataset.qpx){P[t.dataset.qpx]=+t.dataset.v;save();renderHome();const b=document.querySelector(`#qproot [data-qpx="${t.dataset.qpx}"][data-v="${t.dataset.v}"]`);if(b)try{b.focus({preventScroll:true})}catch(x){/*fine: focus*/}return}
-  const a=t.dataset.qpz;if(a==='go')quizGo();else if(a==='off')trnLeave(false);else pick(a,t.dataset.v)}catch(x){quiet('qpx:on click',x)}});
+  const a=t.dataset.qpz;if(a==='go')quizGo();else if(a==='off')trnLeave();else pick(a,t.dataset.v)}catch(x){quiet('qpx:on click',x)}});
  return{best,save,exh,quizOn:()=>Q,asks:()=>!!Q&&Q.ph!=='try',P}})();
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{OD,QZ,QPX})}catch(e){quiet('qpx:start',e)}})}catch(e){quiet('qpx:start',e)}

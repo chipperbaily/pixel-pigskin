@@ -23,7 +23,7 @@ function where(){const D=DC.D,on=online(),d=G.me-G.op,dd=D?(ORD[clamp(D.down||1,
  return`<div class="kdn${on&&!G.pat&&G.down>=4?' hot':''}">${hmEsc(dd)}<small>${G.pat&&on?'':(st<=50?'Their '+st:'Your '+(100-st))+', '}${d>0?'up '+d:d<0?'down '+(-d):'tied'}</small></div>`}
 /* the line under it: the last play and your call, this drive and the clock (online the 30 seconds) */
 function under(){const D=DC.D,on=online(),dr=D&&D.drv,np=n=>n+' play'+(n===1?'':'s');
- const l=G.dfo?`Possession ${G.dfo.n} of ${G.dfo.N}`:D?(D.last?`Last play: <b>${hmEsc(D.last.txt)}</b>${D.last.call?' against your '+hmEsc(dcName(D.last.call)):''}`:'Their drive starts here'):on?olLast():'You call it once; their whole drive plays out';
+ const l=G.trn?'PRACTICE':G.dfo?`Possession ${G.dfo.n} of ${G.dfo.N}`:D?(D.last?`Last play: <b>${hmEsc(D.last.txt)}</b>${D.last.call?' against your '+hmEsc(dcName(D.last.call)):''}`:'Their drive starts here'):on?olLast():'You call it once; their whole drive plays out';
  const q=dr&&(dr.p||dr.r)?`This drive: ${np((dr.p|0)+(dr.r|0))}, ${Math.round(dr.yd||0)} yards`:on&&T.o&&T.o.n?`This drive: ${np(T.o.n)}, ${Math.round(G.los-T.o.l0)} yards`:'',cl=D&&D.clock!=null?when(D.clock):xpQ(G);
  return`<span>${l}${OL.on&&q?'<br>'+q:''}</span>${dcSlChip()}${OL.on?'<strong id="olcd" class="dncd">Pick in '+OL_PICK+'</strong>':`<span class="kq">${q?q+' · ':''}${cl}</span>`}`}
 /* online: what the last play was (the result line both phones show) */

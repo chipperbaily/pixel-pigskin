@@ -41,7 +41,6 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
   await p.evaluate(()=>{window.__pp.ttlHide();window.__pp.renderHub()});
   await ovCheck('cg',()=>window.__pp.cgOpen(),()=>window.__pp.cgClose(),'ACCOUNT');
   await ovCheck('rp',()=>window.__pp.rpOpen(),()=>window.__pp.rpClose(),'REPORT');
-  await ovCheck('pers',()=>window.__pp.persOpen('ex',()=>{}),()=>{const e=document.getElementById('pers');e&&e.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))},'PERSONALITY');
   await ovCheck('bk',()=>window.__pp.bkOpenImport(),()=>{const b=document.querySelector('#bk [data-bk=close],#bk [data-bk=back],#bk .hcb');if(b)b.click();else{const e=document.getElementById('bk');e&&e.classList.remove('on')}},'BACKUPS');
   /* the in-game panels: a league game at its first snap */
   await p.evaluate(()=>{const pp=window.__pp;pp.renderHub();pp.startGame()});
@@ -49,7 +48,7 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
   await ovCheck('hp',()=>window.__pp.helpOpen(),()=>window.__pp.helpClose(),'HOW TO PLAY (in the game)');
   await ovCheck('xp',()=>window.__pp.xpOpen(),()=>{const b=document.querySelector('#xp [data-xp=keep],#xp [data-xp=no]');if(b)b.click()},'LEAVE GAME');
   await ovCheck('pzs',()=>{const pp=window.__pp;pp.pzOpen();pp.pzSet()},()=>{const pp=window.__pp;pp.pzEsc();pp.pzClose()},'MENU > SETTINGS');
-  await ovCheck('gsq',()=>{const pp=window.__pp;pp.gsWrite();pp.gameReset();pp.renderHub();pp.gsAsk(()=>{})},()=>{const b=document.querySelector('#gsq [data-gs=no]');b&&b.click()},'SAVED-GAME QUESTION');
+  await ovCheck('qbox',()=>{const pp=window.__pp;pp.gsWrite();pp.gameReset();pp.renderHub();pp.gsAsk(()=>{})},()=>{const b=document.querySelector('#qbox [data-qbx="0"]');b&&b.click()},'SAVED-GAME QUESTION');
   await c.close()}
  ok(errs.length===0,'no page errors '+errs.slice(0,3).join(' | '));
  await b.close();console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL crash '+e.stack);process.exit(1)});

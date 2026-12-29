@@ -44,8 +44,8 @@ const {chromium}=require('playwright'),fs=require('fs');const URL='file:///home/
   {const s=await p.evaluate(()=>{const e=document.getElementById('hstrip');return!!e&&getComputedStyle(e).display!=='none'});ok(!s||await want('lastCallStrip'),T('6b: the last-call strip only where the table has it '+s))}
   /* 7 halftime */
   await p.evaluate(()=>{const pp=window.__pp;pp.engEmit('HALF',{tnl:'Plan line. TRY: play-action.',tryl:'TRY: play-action when the linebackers crowd.',cont:()=>{}})});await p.waitForTimeout(300);
-  {const h=await p.evaluate(()=>document.getElementById('half').textContent);const full=/TEAM STATS/.test(h),tip=/TRY:/i.test(h);
-   ok(full===await want('fullHalftime'),T('7a: the full halftime box score '+full));ok(tip===await want('halfTips'),T('7b: the TRY tips at halftime '+tip))}
+  {const h=await p.evaluate(()=>document.getElementById('half').textContent);const tip=/linebackers crowd/i.test(h);
+   ok(tip===await want('halfTips'),T('7b: the TRY tips at halftime '+tip))}
   await c.close()}
  ok(errs.length===0,'no page errors '+errs.slice(0,3).join(' | '));
  await b.close();console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL crash '+e.stack);process.exit(1)});

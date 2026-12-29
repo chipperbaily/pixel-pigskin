@@ -12,6 +12,7 @@ function gameStep(dt){
  else if(G.mode==='kick')updateKick(dt);
  else if(G.mode==='kickaim'&&G.ka&&ctrl.kaim)G.ka.rt=(G.ka.rt||0)+dt; /* v3.28: the RUSH meter runs while the finger is down */
  else if(G.mode==='park')parkStep(dt);
+ else if(G.mode==='banner'&&PEN.kj)penKoTick();   /* pack 63 (#646) */
  else if(G.mode==='banner'&&G.bn){if(G.bn.pre>0)G.bn.pre-=dt;else{G.bn.a+=dt;G.bn.left-=dt;if(G.bn.left<=0){const f=G.bn.fn;G.bn=null;f&&f()}}}}
 /* v3.90 stage 2: the engine's events. The engine decides, then hands the screen one event; the screen code (scr.js) listens. One listener per event; emit is synchronous
    (so the timing is the same as when the engine drew the screen itself) and returns the listener's answer. No listener (a bot, Node): nothing is shown. */

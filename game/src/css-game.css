@@ -66,12 +66,11 @@
 #app #olsb .olsbb button.on{display:block}
 #app #olsb #lkbtn{font:700 12px 'Atk',sans-serif}
 #app #olsb #olsbl.big{min-height:max(52px,var(--tp,44px));min-width:180px;font-size:16px}
-#bPlay.l{left:calc(var(--pl) + 8px)}
-#bChk{position:absolute;bottom:calc(var(--pb) + 14px + 54px*var(--kb));width:calc(110px*var(--kb));height:calc(40px*var(--kb));min-height:0;padding:0;font-size:calc(15px*var(--kb));font-family:'Atk',sans-serif;font-weight:700;z-index:6}#bChk.l{left:calc(var(--pl) + 8px)}#bChk.r{right:calc(var(--pr) + 8px)}
-#ckm{position:absolute;bottom:calc(var(--pb) + 20px + 94px*var(--kb));display:flex;flex-direction:column;gap:6px;z-index:7}#ckm.l{left:calc(var(--pl) + 8px)}#ckm.r{right:calc(var(--pr) + 8px)}#ckm .btn{min-width:calc(110px*var(--kb));min-height:44px;font-size:15px}#ckm .ckp{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;max-width:calc(150px*var(--kb))}#ckm .ckn{font:700 12px/1.1 'Atk',sans-serif;text-transform:none;letter-spacing:0;white-space:normal}   /* v4.39: SWAP TO <play> (the old BACK slot) */#bPlay.r{right:calc(var(--pr) + 8px)}
+#bChk{position:absolute;bottom:calc(var(--pb) + 14px + 54px*var(--kb));width:calc(110px*var(--kb));height:calc(40px*var(--kb));min-height:0;padding:0;font-size:calc(15px*var(--kb));font-family:'Atk',sans-serif;font-weight:700;z-index:6}#bChk{right:calc(var(--pr) + 8px)}
+#ckm{position:absolute;bottom:calc(var(--pb) + 20px + 94px*var(--kb));display:flex;flex-direction:column;gap:6px;z-index:7}#ckm{right:calc(var(--pr) + 8px)}#ckm .btn{min-width:calc(110px*var(--kb));min-height:44px;font-size:15px}#ckm .ckp{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;max-width:calc(150px*var(--kb))}#ckm .ckn{font:700 12px/1.1 'Atk',sans-serif;text-transform:none;letter-spacing:0;white-space:normal}   /* v4.39: SWAP TO <play> (the old BACK slot) */#bPlay{right:calc(var(--pr) + 8px)}
 /* v4.49 (#121): MOTION, right above CHECK, the same size and side */
 #bMot{position:absolute;bottom:calc(var(--pb) + 14px + 100px*var(--kb));width:calc(110px*var(--kb));height:calc(40px*var(--kb));min-height:0;padding:0;font-size:calc(15px*var(--kb));font-family:'Atk',sans-serif;font-weight:700;z-index:6}
-#bMot.l{left:calc(var(--pl) + 8px)}#bMot.r{right:calc(var(--pr) + 8px)}
+#bMot{right:calc(var(--pr) + 8px)}
 /* v4.84 (#196): the game controls are shown and hidden by one switch (ctl.js, rule in css-kit.css); the per-overlay hide rules that were here are gone */
 .shb{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:calc(var(--pt) + 8px) calc(var(--pr) + 8px) calc(var(--pb) + 8px) calc(var(--pl) + 8px)}
 .shb.on{display:flex}

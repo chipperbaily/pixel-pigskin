@@ -8,7 +8,8 @@
    KO.status()  'place' no rating yet | 'new' | 'next' the next round is ready | 'resume' a game is running | 'out' | 'won' | 'late'
    KO.begin(my team's name, 'new' on GRIDIRON: the engine stays the one the tournament began with)  -> game() and marks it running (from 'new' and 'next' only, else null)
    KO.game()    {day, eng 'new' or null, rd 0..4, name, q, opp:{n, col, off, def}, ko} : ko goes on G.ko (df.js, ds.js, tn.js, p2.js, pe.js, penew.js read it); S.diff = ko.lv, both teams flat 5 but opp's off / def
-   KO.finish(me, op) -> {win, rd, end, ring:{k, n, step} or null}; null when no game is running or it is a tie (play overtime). KO.forfeit() = a loss. KO.again() see above
+   KO.finish(me, op) -> {win, rd, end, ring:{k, n, step} or null}; null when no game is running or it is a tie (play overtime). KO.forfeit() = a loss. KO.again() see above. KO.undo() the running game was left early (lve.js): 'next' again
+   KO.take(rows) the account's ten [titles, tries, best], the higher number of each stays (trc.js, v6.19)
    KO.peek(my team's name) -> {view, game} before the first game, nothing is written
    KO.view()    the bracket, only as far as you have played: {day, r, k, rounds:[[{a, b, s:[a, b] or null, w}]], teams, me}; a, b, w = team numbers, null = not known yet
    KO.rings()   ten of {n titles, step 0..4, tries, best 0..5 games won in one tournament}; KO.step(n): 1, 3, 5, 10 titles -> 1, 2, 3, 4 */
@@ -55,6 +56,9 @@ const KO=(()=>{
  function view(){const t=cur();if(!t)return null;const F=fld(t),n=t.g.length,A=all(F,t.g);
   return{day:t.d,r:t.r,k:rkOfR(t.r),me:F.mine,done:n,teams:F.T.map((c,i)=>i===F.mine?{n:t.n,me:1}:team(c)),rounds:A.map((row,k)=>row.map(m=>k<n||t.end==='out'||t.end==='won'?m:k===n?{a:m.a,b:m.b,s:null,w:null}:{a:null,b:null,s:null,w:null}))}}
  const rings=()=>{const o=load();return o.ring.map((n,i)=>({n,step:step(n),tries:o.tries[i],best:o.best[i]}))};
+ function take(q){const o=load();let ch=false;q.forEach((x,i)=>['ring','tries','best'].forEach((k,j)=>{if(num(x[j])&&x[j]>o[k][i]){o[k][i]=x[j];ch=true}}));if(ch)save();return ch}
+ /* v6.24 (#658, Build): a game left in its first minute at 0-0 was not begun: the same round waits, and none of its two starts is used */
+ function undo(){const t=load().t;if(!t||!t.on)return false;t.on=0;save();return true}
  /* what begin(name) would start now, nothing written (the page before game 1): {view, game} or null */
  function peek(name){if(status()!=='new')return null;const o=load(),was=o.t;o.t={d:today(),r:rkLoad().r,n:String(name||'').slice(0,24),g:[],on:0,re:0,end:'',eng:''};try{return{view:view(),game:game()}}finally{o.t=was}}
- return{status,begin,peek,game,finish,forfeit,again,view,rings,step,NAMES,off,Q,reset:()=>{M=null;fc=null}}})();
+ return{status,begin,undo,peek,take,game,finish,forfeit,again,view,rings,step,NAMES,off,Q,reset:()=>{M=null;fc=null}}})();

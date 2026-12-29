@@ -64,15 +64,15 @@ function dlOpen$(msg,tab){DLT=tab||'c';pkLoad('daily',()=>{if(scrOvOn('dl')&&!dl
 pkReg('daily',dlUse);
 /* ---- start: like a ranked game, a sandboxed exhibition that starts mid-game ---- */
 function dlGo(practice){if(G&&G.daily&&!G.daily.done)return;const c=dlMake(dlDay()),T=dlToday();if(!practice&&T.played)practice=true;
- if(!practice){const o=T.o,t=T.t;o.st=o.d===dlPrev(t)||o.d===t?(o.d===t?o.st|0:(o.st|0)+1):1;o.bs=Math.max(o.bs|0,o.st);o.d=t;o.s=0;o.pb=null;o.hp=c.hp|0;dlSave(o);dlCloudSoon()}   /* the counted try is recorded now: leaving counts as 0 */
+ let was=null;if(!practice){const o=T.o,t=T.t;was=JSON.stringify(o);o.st=o.d===dlPrev(t)||o.d===t?(o.d===t?o.st|0:(o.st|0)+1):1;o.bs=Math.max(o.bs|0,o.st);o.d=t;o.s=0;o.pb=null;o.hp=c.hp|0;dlSave(o)}   /* the counted try is recorded now: leaving counts as 0; the account hears of it at the first snap, until then leaving gives the try back (#658) */
  const sv={q:XH.q,diff:XH.diff,dd:XH.dd,site:XH.site,play:XH.play,me:XH.me,opp:XH.opp};
- XH.q=90;XH.diff=Math.floor(c.lv);XH.dd=0;XH.site=true;XH.play='full';XH.me=null;XH.opp=null;DL.arm={c,pr:practice?1:0};SIT_GO=sitNorm(c.sit,90);
+ XH.q=90;XH.diff=Math.floor(c.lv);XH.dd=0;XH.site=true;XH.play='full';XH.me=null;XH.opp=null;DL.arm={c,pr:practice?1:0,was};SIT_GO=sitNorm(c.sit,90);
  try{scrOvHide('dl');ttlHide();xhGo(true)}finally{DL.arm=null;SIT_GO=null;Object.assign(XH,sv)}}
 onGameStart('daily',{before(c){const a=c.daily=DL.arm;
  if(a&&S&&S.sbx){S.r={qb:5,wr:5,rb:5,ol:5,def:5,k:5};delete S.ro;S.id=DL_ID;S.diff=Math.floor(a.c.lv);S.dd=0;S.qLen=90;
   if(EXH&&EXH.o){const v=rkRival(a.c.rv*100+150);EXH.o.name=a.c.riv;EXH.o.col=v.col;EXH.o.uni=null;const b=Math.max(0,a.c.lv-Math.floor(a.c.lv));EXH.o.off=5+b;EXH.o.def=5+b}}
  },after(c){const a=c.daily;
- if(a&&G&&S&&S.id===DL_ID){G.daily={c:a.c,pr:a.pr,n:0,me0:G.me,op0:G.op,done:0};G.label='DAILY'}
+ if(a&&G&&S&&S.id===DL_ID){G.daily={c:a.c,pr:a.pr,was:a.was,n:0,me0:G.me,op0:G.op,done:0};G.label='DAILY'}
  }});
 /* the banner at the start says what it is */
 {const b0=showBanner;showBanner=function(t){if(DL.arm&&t==='SITUATION'){const c=DL.arm.c;arguments[0]='DAILY: '+c.name;arguments[1]=c.goal.toUpperCase()+(c.tw?'\nTWIST: '+DL_TW[c.tw].toUpperCase():'')}return b0.apply(this,arguments)}}
@@ -104,8 +104,13 @@ function dlLand(n,pr){try{gameReset()}catch(e){quiet('dl:dlLand',e)}try{lsDel(GS
 {const c0=continueDrive;continueDrive=function(){if(dlLive()){G.daily.n++;if(G.daily.c.plays&&G.daily.n>=G.daily.c.plays){dlEnd('plays');return}}return c0.apply(this,arguments)}}
 {const e0=endGame;endGame=function(){if(dlLive()){dlEnd(G.daily.c.full?'final':'time');return}return e0.apply(this,arguments)}}
 /* leaving mid-challenge: the counted try stays at 0 stars; the leave panel's buttons go back to DAILY */
-XPK.push(()=>!dlLive()?null:G.daily.pr?{b:['LEAVE PRACTICE','data-dlx="quit"']}:{b:['LEAVE','data-dlx="quit"'],p:' Leaving now gives 0 stars today.'});
+XPK.push(()=>!dlLive()?null:G.daily.pr?{b:['LEAVE PRACTICE','data-dlx="quit"']}:dlFree()?{b:[LVE.LINK,'data-dlx="free"'],p:' Your try today stays.'}:{b:['LEAVE','data-dlx="quit"'],p:' Leaving now gives 0 stars today.'});
+/* v6.24 (#658): until the first snap (or kick) the try isn't used */
+const dlFree=()=>dlLive()&&!G.daily.pr&&!!G.daily.was&&!G.daily.sn&&(G.mode==='presnap'||G.mode==='banner');
+function dlUsed(){if(G&&G.daily&&!G.daily.sn){G.daily.sn=1;if(!G.daily.pr)dlCloudSoon()}}
+{const u0=update;update=function(){const r=u0.apply(this,arguments);if(G&&G.daily&&!G.daily.sn&&/^(live|kick|kickaim)$/.test(G.mode))dlUsed();return r}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-dlx],[data-dly]');if(!b)return;
+ if(b.dataset.dlx==='free'){if(!dlFree())return;const w=JSON.parse(G.daily.was);G.daily.done=1;xpClose();dlLand(0,0);dlSave(w);dlOpen(LVE.SAY);return}
  if(b.dataset.dlx==='quit'){const pr=G&&G.daily&&G.daily.pr;if(G&&G.daily&&!G.daily.done){G.daily.done=1;dlStat(G.daily,0,'quit')}xpClose();dlLand(0,pr);return}
  const a=b.dataset.dly;if(a==='play')pkFirst('daily',()=>dlGo(false));else if(a==='practice')dlGo(true);else if(a==='home'){scrOvHide('dl');try{renderHome();show('menu');ttlShow(true)}catch(x){quiet('dl:on click',x)}}
  else if(a==='open'){dlOpen()}}catch(x){quiet('dl:on click',x)}});

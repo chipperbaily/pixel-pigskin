@@ -18,6 +18,11 @@ function xoHint(t,p){
  if(bk&&xoV(p)>xoV(bk)+1e-9)return'GOOD BACKUP';
  return'NOT NEEDED'}
 const xoGain=(t,p)=>{try{return FULL.gain(S.std,S.stm|0,p)}catch(e){return 0}};
+/* v6.20 (#641): the order of the draft page and of PICK FOR ME: who would start, then who would be a good backup, each by what he brings; then the others by what they can become, where the team has room. A kicker only when one is missing */
+const xoTier=(t,p)=>{const h=xoHint(t,p);return h==='FILLS A HOLE'?0:p.ps==='K'?9:h==='WOULD START'?1:h==='GOOD BACKUP'?2:3};
+const xoDraftOrder=(t,a)=>{const n=ps=>t.ro.filter(q=>q.ps===ps).length-(FULL.minOf(S.std.rules)[ps]||1);return a.map(p=>({p,k:xoTier(t,p),g:xoGain(t,p),r:n(p.ps)})).sort((x,y)=>x.k-y.k||(x.k===3?stdStars(y.p.pt)-stdStars(x.p.pt)||x.r-y.r:y.g-x.g)||stdOv(y.p)-stdOv(x.p)||(x.p.id<y.p.id?-1:1)).map(z=>z.p)};
+/* what a man on the bench is worth keeping for: his rating and half of what he can still become; the spots that count more stay out of it. A kicker too many is worth nothing */
+const xoKeep=p=>{const o=stdOv(p);return o+.5*Math.max(0,p.pt-o)};
 /* ----- the offseason opens (NEXT SEASON on the season-end screen of a Full league) ----- */
 function xoStart(){
  const L=S.std,me=xoMe();
@@ -68,7 +73,7 @@ function xoHoles(t){const m=FULL.minOf(S.std.rules);let h=0;for(const ps in m)h+
 function xoSurplus(t){const m=FULL.minOf(S.std.rules);let n=-FULL.rosterSize(S.std.rules);for(const ps in m)n+=Math.max(t.ro.filter(p=>p.ps===ps).length,m[ps]);return n}
 /* AUTO CUT = the computer teams' rule: the lowest value above the position's minimum, one at a time */
 function xoAutoCut(t){const L=S.std,m=FULL.minOf(L.rules),left={},out=[];for(const ps in m)left[ps]=t.ro.filter(p=>p.ps===ps).length;
- for(let k=xoSurplus(t);k>0;k--){const c=t.ro.filter(p=>left[p.ps]>m[p.ps]&&!out.includes(p)).sort((a,b)=>xoV(a)-xoV(b)||(a.id<b.id?-1:1))[0];if(!c)break;out.push(c);left[c.ps]--}
+ for(let k=xoSurplus(t);k>0;k--){const K=p=>p.ps==='K'?0:p.sl<(STD_NS[p.ps]||1)?2:1,c=t.ro.filter(p=>left[p.ps]>m[p.ps]&&!out.includes(p)).sort((a,b)=>K(a)-K(b)||xoKeep(a)-xoKeep(b)||(a.id<b.id?-1:1))[0];if(!c)break;out.push(c);left[c.ps]--}
  return out.map(p=>p.id)}
 function xoCutOK(t,p,sel){const m=FULL.minOf(S.std.rules)[p.ps],c=t.ro.filter(q=>q.ps===p.ps).length,s=sel.filter(id=>t.ro.find(q=>q.id===id&&q.ps===p.ps)).length;return sel.includes(p.id)||c-s>m}
 /* the depth chart: my own order for each position (the first ones start). Kept in S.xo.dc until the season starts. */

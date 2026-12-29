@@ -198,10 +198,11 @@ service cloud.firestore {
       return s is map && s.keys().hasOnly(['lv', 'dr', 'q']) && s.keys().hasAll(['lv', 'dr', 'q'])
           && s.lv is int && s.lv >= 1 && s.lv <= 10 && s.dr is bool && s.q in [60, 90, 150];
     }
-    // identity of one team: name, two colors, one uniform (every color is '#rrggbb'). Nothing else travels.
+    // identity of one team: name, two colors, one uniform (every color is '#rrggbb'), and from v6.19 its styles and logo (k). Nothing else travels.
     function teamOK(t) {
       let h = '^#[0-9a-fA-F]{6}$';
-      return t is map && t.keys().hasOnly(['n', 'c', 'u']) && t.keys().hasAll(['n', 'c', 'u'])
+      return t is map && t.keys().hasOnly(['n', 'c', 'u', 'k']) && t.keys().hasAll(['n', 'c', 'u'])
+          && (!('k' in t) || (t.k is string && t.k.matches('^([a-z]{0,8},){3}[01],[A-Za-z]{0,8},[A-Z0-9]?$')))   // v6.19 (#636): the styles and the helmet logo in one short text: helmet, jersey, pants, no stripe, logo, letter (mte.js lkOut); optional, older phones don't send it
           && t.n is string && t.n.size() > 0 && t.n.size() <= 24
           && t.c is map && t.c.keys().hasOnly(['c', 'd']) && t.c.keys().hasAll(['c', 'd'])
           && t.c.c is string && t.c.c.matches(h) && t.c.d is string && t.c.d.matches(h)
@@ -901,11 +902,13 @@ service cloud.firestore {
           && (!('st' in m) || fdSmall(m.st, 100000)) && (!('bs' in m) || fdSmall(m.bs, 100000));
     }
     function fdProfOK(d) {
-      return d.keys().hasOnly(['nick', 'r', 'g', 'code', 't', 'tm', 'pk', 'cr', 'dy', 'rs', 'se', 'wl', 's0']) && d.keys().hasAll(['nick', 'r', 'g', 'code', 't'])
+      return d.keys().hasOnly(['nick', 'r', 'g', 'code', 't', 'tm', 'pk', 'cr', 'dy', 'rs', 'se', 'wl', 's0', 'rg', 'ti']) && d.keys().hasAll(['nick', 'r', 'g', 'code', 't'])
           && (!('tm' in d) || fdTeamOK(d.tm)) && (!('pk' in d) || (d.pk is int && d.pk >= 0 && d.pk <= 5000))
           && (!('cr' in d) || fdCrOK(d.cr)) && (!('dy' in d) || fdDyOK(d.dy)) && (!('rs' in d) || (d.rs is string && d.rs.matches('^[0-9]{1,6}(,-?[0-9]{1,8}){20}$')))   // v5.67 (#411): ranked career stats, 21 whole numbers in one line (rks.js); one check, a map of 21 went over the 1000-check limit
           && (!('se' in d) || (d.se is string && d.se.matches('^[0-9]{1,3};([0-9]{1,3}:[0-9],?){0,60}$')))   // v5.69 (#430): ranked seasons: the season, then the best rank of each (sea.js)
           && (!('wl' in d) || d.wl is bool) && (!('s0' in d) || (d.s0 is string && d.s0.matches('^[0-9]{1,3}:[0-9]{1,6}$')))   // v5.77 (#456): "show me on the world board", and "season:my ranked games before it"
+          && (!('rg' in d) || (d.rg is string && d.rg.matches('^[0-9]{1,5}:[0-9]{1,5}:[0-5](,[0-9]{1,5}:[0-9]{1,5}:[0-5]){9}$')))   // v6.19 (#636): KNOCKOUT rings, ten ranks: titles, tries, best round (trc.js)
+          && (!('ti' in d) || (d.ti is string && d.ti.size() <= 4000))   // v6.19 (#636): league titles, one text (trc.js)
           && fdNick(d.nick) && fdCode(d.code) && d.r is int && d.g is int && fdNow(d.t)
           && ((d.g == 0 && d.r == 0) || (d.g >= 1 && d.g <= 100000 && d.r >= 100 && d.r <= 5000));
     }

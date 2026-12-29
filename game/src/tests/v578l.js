@@ -29,7 +29,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  if(H>W)return c.close();
  /* 3 SNAP in the corner, PLAY CALL beside it, the bar inside the corners */
  await tapEl('[data-xh="go"]');ok(await presnap(true),T+'a GRIDIRON game');await sleep(800);
- {const s=await R('#n3snap'),q=await R('#bPlay'),c=await R('#bChk'),d=(await R('#dbox'))||await R('#ghdd'),m=await R('#bMenu'),up=H>W;const o=await p.evaluate(()=>{const a=document.getElementById('app').getBoundingClientRect();return{l:a.left,t:a.top,r:a.right,b:a.bottom}});
+ {const s=await R('#n3pad .n3pA'),q=await R('#bPlay'),c=await R('#bChk'),d=(await R('#dbox'))||await R('#ghdd'),m=await R('#bMenu'),up=H>W;const o=await p.evaluate(()=>{const a=document.getElementById('app').getBoundingClientRect();return{l:a.left,t:a.top,r:a.right,b:a.bottom}});
   if(!up){ok(s&&W-s.r>=16&&W-s.r<=30&&H-s.b<=12,T+'SNAP is in the corner ('+(s&&Math.round(W-s.r))+' px from the side, '+(s&&Math.round(H-s.b))+' from the bottom)');ok(q&&q.r<=s.l&&s.l-q.r<=16,T+'PLAY CALL just left of it');ok(m&&m.l>=16&&d&&W-d.r>=16,T+'MENU and the down box keep off the rounded corners ('+(m&&Math.round(m.l))+', '+(d&&Math.round(W-d.r))+' px)')}
   ok(s&&apart(s,q)&&apart(s,c)&&apart(s,await R('#bRun')),T+'SNAP covers no other button');await p.screenshot({path:`/tmp/v578l-snap-${W}.png`});
   await p.evaluate(()=>{__pp.G();document.getElementById('bPlay').classList.contains('l')});

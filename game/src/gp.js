@@ -29,7 +29,8 @@ function gpPress(b,pad){const g=G,L=gpLayer();GP.last=true;try{USG.ctl='gamepad'
  if(g.mode==='patchoice'){if(b===0)gpKey('1');else if(b===1)gpKey('2');return}
  if(g.mode==='kickaim'){if(typeof n3Kick==='function'&&n3Kick()){if(b===0)n3KickSkip();return}if(b===0){GP.aHold=performance.now();try{INP.kickAim()}catch(e){quiet('gp:gpPress',e)}}return}
  if(g.bn&&g.mode!=='live'&&g.mode!=='presnap'){if(b===0)gpKey('Enter');return}   /* a banner or recap: A skips */
- if(g.mode==='presnap'){if(b===0)gpKey(g.rn?'r':'p');else if(b===2)gpKey('r');else if(b===14)gpKey('ArrowLeft');else if(b===15)gpKey('ArrowRight');
+ if(g.mode==='trnw'){if(b===0)PRC.skip();return}
+ if(g.mode==='presnap'){if(PRC.ready()&&b>=12){PRC.step(b<14?'def':'play',b===12||b===14?-1:1);return}if(b===0)gpKey(g.rn?'r':'p');else if(b===2)gpKey('r');else if(b===14)gpKey('ArrowLeft');else if(b===15)gpKey('ArrowRight');
   else if(b===8)gpKey('c');else if(b===3)gpKey('a');else if(b===5){try{if(typeof motGo==='function')motGo()}catch(e){quiet('gp:gpPress',e)}}return}
  if(g.mode==='live'){const p=g.play;
   if(p&&p.phase==='back'){const i=[0,1,2,3,5].indexOf(b);if(i>=0&&i<g.recs.length){if(g.fake&&b===0){try{INP.fake()}catch(e){quiet('gp:gpPress',e)}return}gpKey(String(i+1));return}}
@@ -46,7 +47,7 @@ function gpFrame(){try{const mn=PNAV.menu();if(!mn&&!gpOk()){GP.prev=[];return}c
   const y=gpAx(pad.axes[1]),d=y<0?-1:y>0?1:0,L=gpLayer();
   if(L){const t=performance.now()/1000;if(d&&t>GP.nav){GP.nav=t+GP_NAV_REP;gpFocus(L,d)}if(!d)GP.nav=0}
   else if(typeof n3PadMine==='function'&&n3PadMine()){GP.axY=0;return}
-  else if(d!==GP.axY){if(d)gpKey(d<0?'ArrowUp':'ArrowDown');else gpKey('ArrowUp',true)}
+  else if(d!==GP.axY&&!PRC.ready()){if(d)gpKey(d<0?'ArrowUp':'ArrowDown');else gpKey('ArrowUp',true)}
   GP.axY=L?0:d}catch(e){quiet('gp:gpFrame',e)}}
 function gpLoop(){try{gpFrame();if(typeof n3PadPre==='function'&&n3Game()&&N3.v)n3PadPre()}catch(e){quiet('gp:gpLoop',e)}requestAnimationFrame(gpLoop)}
 requestAnimationFrame(gpLoop);   /* v5.89 (#557): not while the page is still loading, so the files after this one can hide their own names */

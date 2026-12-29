@@ -7,7 +7,7 @@ const up=s=>hmEsc(String(s||'').toUpperCase()),SW='<svg width="16" height="14" v
 function nick(seat,d,room){try{d=d||OL.room;const u=d&&d.seats&&d.seats[seat]&&d.seats[seat].u,r=u&&(FD.list||[]).find(x=>x.uid===u);if(r)return r.nick;const s=FD.sent;if(OL.on&&s&&s.room===OL.code&&seat==='g'&&u)return s.n;return FD.jn&&FD.jn.room===(room||OL.code)&&seat==='h'?FD.jn.n:''}catch(e){return''}}
 /* a team of the room; mine with all its parts when it is the one I wear now */
 function roomMan(t,mine,flip,pose){let k=null;try{if(mine){const m=MTE.look('rk'),u=m.k.L[m.k.u];if(m.n.toUpperCase()===t.name.toUpperCase()&&u.jc===t.uni.jersey.main&&u.hc===t.uni.helmet.shell)k=m}
-  if(!k)k=MTE.rec({id:0,name:t.name,col:t.col,uni:t.uni,two:true,wv:2},true);if(!mine)k.num=54}catch(e){quiet('rmp:man',e);k=MTE.look('rk')}return MTE.man(k,pose||'b',300,flip)}
+  if(!k)k=MTE.rec({id:0,name:t.name,col:t.col,uni:t.uni,two:true,wv:2},true);if(t.uni)MTE.lkMan(k,t.uni);if(!mine)k.num=54}catch(e){quiet('rmp:man',e);k=MTE.look('rk')}return MTE.man(k,pose||'b',300,flip)}
 const strip=(t,l,sw)=>sw?`<button type="button" class="on" ${sw} aria-label="Change your uniform"><b>${up(t)}</b><small>${l} ${SW}</small></button>`:`<div><b>${up(t)}</b><small>${l}</small></div>`;
 /* a name with an arrow on each side (SCRIMMAGE) */
 const foot=x=>x.ar?`<section class="rms">${x.ar[0]}${strip(x.name,x.l,x.sw)}${x.ar[1]}</section>`:strip(x.name,x.l,x.sw);
@@ -25,7 +25,7 @@ function lobby(d){const host=OL.seat==='h',o=host?'g':'h',h=olTeam(OL.seat),ther
  else if(ver)box=`<h2>VS</h2>${ver}${msg()}`;
  else box=`<h2>VS</h2>${host?`<h3 class="ok">${n?up(n)+' IS':'YOUR FRIEND IS'} HERE</h3><button type="button" class="stgo" data-ol="start">KICK OFF</button>`:`<h3>You're in!</h3><p>Waiting for ${n?`<b>${up(n)}</b>`:'your friend'} to kick off</p>`}${even(d.settings)}${msg()}`;
  const co=k=>olCol(d.teams[k].c).c;return page({man:roomMan(h,true),shade:f?'':roomMan(h,true,true),c:co(OL.seat),name:h.name,l:worn()},f&&pal(f,olNm(d.teams[o].n)!=='MY TEAM',co(o),n),box,'rmleave')}
-function join(pv){const t=pv.d.teams.h,c=olCol(t.c),n=nick('h',pv.d,pv.code),nm=olNm(t.n),f={name:nm==='MY TEAM'?n||'FRIEND':nm,col:c,uni:olUni(t.u,c)},m=olMe(),me={name:m.n,col:m.c,uni:m.u};
+function join(pv){const t=pv.d.teams.h,c=olCol(t.c),n=nick('h',pv.d,pv.code),nm=olNm(t.n),f={name:nm==='MY TEAM'?n||'FRIEND':nm,col:c,uni:olWear(t)},m=olMe(),me={name:m.n,col:m.c,uni:olWear(m)};
  return page({man:roomMan(me,true),c:me.col.c,name:me.name,l:worn(),sw:MTE.look('rk').k.L.length>1?'data-ol="uni"':''},pal(f,nm!=='MY TEAM',c.c,n),`<h2>VS</h2><h3><b>${n?up(n):'Your friend'}</b> wants to play</h3><button type="button" class="stgo" data-ol="joingo">JOIN</button>${even(pv.d.settings)}${msg()}`,'back')}
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{RMP})}catch(e){quiet('rmp:start',e)}});
 return{lobby,join,nick,face,man:roomMan,guest:()=>roomMan({name:'FRIEND',col:{c:'#0f7f86',d:'#ffffff'},uni:null},false,false,'w').replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}})();

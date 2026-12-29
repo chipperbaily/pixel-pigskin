@@ -31,10 +31,10 @@ function pkoDef(e){try{if(e.id==='style'&&e.choices&&e.choices.some(c=>c[0]==='a
 /* the pack's CAMERA groups are drawn on SETTINGS > CAMERA, the rest under PLAY (stp.js) */
 const pkoCam=e=>/^CAMERA/i.test(e.group);
 function pkoReset(f){for(const e of pkoList().filter(f))try{localStorage.removeItem(PK_K+e.id)}catch(x){/*fine: storage*/}pkoTell()}
-function pkoGet(e){let r=null;try{r=localStorage.getItem(PK_K+e.id)}catch(x){/*fine: storage*/}if(r==null)return pkoDef(e);if(e.kind==='switch')return r==='1'?true:r==='0'?false:pkoDef(e);if(e.kind==='slider')return r===''||!isFinite(+r)?pkoDef(e):pkoNum(e,+r);return e.choices.some(c=>c[0]===r)?r:pkoDef(e)}
+function pkoGet(e){const w=SET_OV['pk.'+e.id];if(w!=null)return w;let r=null;try{r=localStorage.getItem(PK_K+e.id)}catch(x){/*fine: storage*/}if(r==null)return pkoDef(e);if(e.kind==='switch')return r==='1'?true:r==='0'?false:pkoDef(e);if(e.kind==='slider')return r===''||!isFinite(+r)?pkoDef(e):pkoNum(e,+r);return e.choices.some(c=>c[0]===r)?r:pkoDef(e)}
 /* a change counts from the next snap (the play waiting at the line is made again), and at once in the view */
 function pkoTell(){try{if(G&&G.mode==='presnap')PEN.sig=''}catch(x){quiet('pk:pkoTell',x)}try{if(N3.v&&typeof N3.v.options==='function'){const o=pkoOpts();if(o)N3.v.options(o)}}catch(x){quiet('pk:pkoTell',x)}}
-function pkoSet(id,v){const e=pkoList().find(x=>x.id===id);if(!e)return;try{localStorage.setItem(PK_K+id,e.kind==='switch'?(v===true||v==='1'?'1':'0'):e.kind==='slider'?String(pkoNum(e,+v)):String(v))}catch(x){quiet('pk:pkoSet',x)}
+function pkoSet(id,v){const e=pkoList().find(x=>x.id===id);if(!e)return;delete SET_OV['pk.'+id];try{localStorage.setItem(PK_K+id,e.kind==='switch'?(v===true||v==='1'?'1':'0'):e.kind==='slider'?String(pkoNum(e,+v)):String(v))}catch(x){quiet('pk:pkoSet',x)}
  pkoTell()}
 function pkoOn(e,L,dep){if((dep|0)>6)return false;const val=id=>{const o=L.find(x=>x.id===id);return o?(pkoOn(o,L,(dep|0)+1)?pkoGet(o):o.def):undefined},is=(id,v)=>{const g=val(id);return g!==undefined&&String(g)===String(v)};
  if(e.scope!=='stadium'&&e.id!=='style'&&!is('style','arcade'))return false;if(e.scope==='fun'&&e.id!=='fun'&&!is('fun',true))return false;

@@ -38,7 +38,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const chips=[];let chip=0,plays=0,thr=0,tagT=0,held=0,next=0;const cams={};
   for(let n=0;n<(gl?5:2);n++){let g=await G();for(let i=0;i<300&&!(g.m==='presnap'&&g.poss==='me');i++){await theirs();await sleep(200);g=await G()}if(g.m!=='presnap'||g.poss!=='me')break;
    const k=['classic','behind','side'][n%3];if(await camTo(k))cams[k]=1;await sleep(700);const ch=await p.evaluate(()=>'THROWS: '+(/data-gmn="thr:([A-Z]+)" aria-pressed="true"/.exec(__pp.GMN.html())||[])[1]);if(ch===(k==='behind'?'THROWS: BUTTONS':'THROWS: PULL'))chip++;chips.push(ch);if(n<3)await shot(k);
-   if(!(await tapEl('#n3snap')))break;let live=false;for(let i=0;i<60;i++){g=await G();if(g.m==='live'){live=true;break}await sleep(100)}if(!live)break;
+   if(!(await tapEl('#n3pad .n3pA')))break;let live=false;for(let i=0;i<60;i++){g=await G();if(g.m==='live'){live=true;break}await sleep(100)}if(!live)break;
    await sleep(850);g=await G();if(n===0)await shot('live');
    if(g.m==='live'&&g.ball==='held'){
     if(n%2===1){const id=await p.evaluate(()=>{const st=__pp.N3.st;return st&&st.targets&&st.targets[0]});const q=id&&await scr(id,2.2);if(q){await tap(q.x,q.y);await sleep(400);const a=await G();if(a.m!=='live'||a.ball!=='held')tagT++}}
@@ -62,7 +62,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
      for(let i=0;i<4&&(await p.evaluate(()=>__pp.pzOn()));i++){const q=await at('[data-pz="resume"]')||await at('#bMenu')||await at('[data-pz="back"]');if(q)await tap(q.x,q.y);await sleep(400)}
      let r=null;for(let i=0;i<240;i++){r=await p.evaluate(()=>({look:__pp.N3.look,r:__pp.N3.ready,m:__pp.G()&&__pp.G().mode,on:__pp.pzOn()}));if(r.look===k&&r.r)break;await sleep(250)}
      await sleep(600);ok(t&&r.look===k&&r.r&&r.m==='presnap',T+'MENU > SETTINGS > LOOK: '+nm+' changes the look at this line-up ('+JSON.stringify(r)+')');await shot('swap-'+k)}
-    if(await tapEl('#n3snap')){let live=false;for(let i=0;i<60;i++){if((await G()).m==='live'){live=true;break}await sleep(100)}ok(live,T+'and the next snap plays')}}
+    if(await tapEl('#n3pad .n3pA')){let live=false;for(let i=0;i<60;i++){if((await G()).m==='live'){live=true;break}await sleep(100)}ok(live,T+'and the next snap plays')}}
    else ok(true,T+'(no line-up left in this game to change the LOOK on: '+g.m+')')}
   await c.close()}
  ok(errs.length===0,'no page errors '+errs.slice(0,3).join(' | '));

@@ -109,10 +109,12 @@ const SET_REG=[
 const SET_BY={};SET_REG.forEach(e=>{SET_BY[e.id]=e});
 /* the raw stored text (or null): only for a caller that must know whether a value was ever set (sy.js styInit, hp.js presMode's first-run choice) */
 function setRaw(id){const e=SET_BY[id];if(!e||!e.key)return null;try{const r=localStorage.getItem(e.key);if(r==null&&id in SET_MEM)return SET_MEM[id];return r}catch(x){return id in SET_MEM?SET_MEM[id]:null}}
-function setGet(id){const e=SET_BY[id];if(!e)return undefined;const c=SET_ENC[e.enc];if(!c)return e.def;
+function setGet(id){const e=SET_BY[id];if(!e)return undefined;if(id in SET_OV)return SET_OV[id];const c=SET_ENC[e.enc];if(!c)return e.def;
  let r=null;try{r=localStorage.getItem(e.key);if(r==null&&id in SET_MEM)r=SET_MEM[id]}catch(x){r=id in SET_MEM?SET_MEM[id]:null}
  return c.get(r,e)}
-function setSet(id,v){const e=SET_BY[id];if(!e)return false;const c=SET_ENC[e.enc];if(!c||!c.put)return false;const s=c.put(v,e);let ok=true;
+/* an own value for now (v null: gone), told like a change */
+function setOwn(id,v){if(v==null)delete SET_OV[id];else SET_OV[id]=v;for(const f of SET_ON){try{f({id,v:setGet(id)})}catch(x){quiet('set:setOwn',x)}}}
+function setSet(id,v){const e=SET_BY[id];if(!e)return false;delete SET_OV[id];const c=SET_ENC[e.enc];if(!c||!c.put)return false;const s=c.put(v,e);let ok=true;
  try{localStorage.setItem(e.key,s);delete SET_MEM[id]}catch(x){SET_MEM[id]=s;ok=false}
  for(const f of SET_ON){try{f({id,v:setGet(id)})}catch(x){quiet('set:setSet',x)}}
  return ok}

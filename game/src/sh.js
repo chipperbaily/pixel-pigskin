@@ -7,8 +7,8 @@ const shIc=n=>`<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidd
    In a league there is no header: #sub holds the page's tabs, the league's name (a tap: another league, this league's settings) and HOME; the NEXT GAME page has its own HOME. */
 const SH_LG=[['game','GAME','NEXT GAME','ball'],['league','LEAGUE','LEAGUE','trophy'],['team','TEAM','TEAM','team'],['design','DESIGN','DESIGN','shirt'],['setup','SETUP','SETUP','gear']];
 const SH_ON={hub:'game',stand:'league',coach:'team',ros:'team',look:'team',xex:'exh',exh:'exh',gset:'set'};
-const SH_TT={hub:'NEXT GAME',stand:'LEAGUE',book:'PLAYBOOK',coach:'UPGRADES',ros:'ROSTER',look:'LOOK',gset:'SETTINGS',exh:'SCRIMMAGE',xex:'SCRIMMAGE',help:'HOW TO PLAY'};
-const SH_HT={lg:'MY LEAGUES',new:'NEW LEAGUE',ex:'SCRIMMAGE',cz:'CUSTOMIZE',help:'HOW TO PLAY'};   /* the title of a screen opened from HOME that is drawn in #menu */
+const SH_TT={hub:'NEXT GAME',stand:'LEAGUE',book:'PLAYBOOK',coach:'UPGRADES',ros:'ROSTER',look:'LOOK',gset:'SETTINGS',exh:'SCRIMMAGE',xex:'SCRIMMAGE',help:'TRAINING ROOM'};
+const SH_HT={lg:'MY LEAGUES',new:'NEW LEAGUE',ex:'SCRIMMAGE',cz:'CUSTOMIZE',help:'TRAINING ROOM'};   /* the title of a screen opened from HOME that is drawn in #menu */
 const shTeamSubs=()=>[['coach','UPGRADES'],['ros','ROSTER'],['stats','STATS']];
 const shDress=()=>!!(S&&S.lg&&(!S.lnk||S.lnk.l2));   /* DESIGN = the league team's MY TEAM screen; a linked league can dress only my team, and only from layout 2 (v2.98) */
 /* v2.03: LEAGUE has sub-tabs of its own (lgSubs in lg.js) whose lit tab is the screen's own state (ST.tab, BK.sub); v2.53: SETTINGS has its four tabs */

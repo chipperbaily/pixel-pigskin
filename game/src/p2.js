@@ -39,7 +39,7 @@ function startGameCore(){
  FLIP=driveL(); /* v1.54: drive left is the default */show(null);formation();cam.x=camTarget();
  PS.openG=G.first==='opp'?G:null; /* v2.20: the park shot before the opening kickoff (p4.js); a game that starts on defense does not get a second one at its first opponent drive */
  if(SIT_GO){const f=SIT_GO;SIT_GO=null;sitApply(G,f);formation();cam.x=camTarget();PS.openG=null;const sp=sitStartSpot(f);   /* v3.74 START FROM A SITUATION (developer, exhibition only) */
-  showBanner(typeof TRN!=='undefined'&&TRN.on?'TRAINING ROOM':'SITUATION',typeof TRN!=='undefined'&&TRN.on?trnSub():(f.ot?'TIED AT THE END OF THE 4TH':(f.q===5?'OT':'Q'+f.q)+' '+sitClk(f.t)+' · '+f.me+'-'+f.op),.9,()=>{if(sp.k==='ot'){G.clock=0;timeUp()}else if(sp.k==='me')setPresnap();else oppPossession(sp.start)},null,true);return}
+  showBanner(typeof TRN!=='undefined'&&TRN.on?'PRACTICE':'SITUATION',typeof TRN!=='undefined'&&TRN.on?trnSub():(f.ot?'TIED AT THE END OF THE 4TH':(f.q===5?'OT':'Q'+f.q)+' '+sitClk(f.t)+' · '+f.me+'-'+f.op),.9,()=>{if(sp.k==='ot'){G.clock=0;timeUp()}else if(sp.k==='me')setPresnap();else oppPossession(sp.start)},null,true);return}
  parkRun(()=>{const wind=Math.abs(G.wind.a)>=2&&!OL.on?'WIND: '+(G.wind.a>0?'AT YOUR BACK':'IN YOUR FACE')+' THIS QUARTER':'';
   const toss=()=>G.first==='me'?showBanner('COIN TOSS','YOU RECEIVE THE OPENING KICK',1.4,()=>showBanner('YOUR BALL','OWN 25',.9,setPresnap,null,true),'#ffd400'):showBanner('COIN TOSS',o.name+' RECEIVE THE OPENING KICK',1.8,()=>oppPossession(25),G.oc.c);
   if(typeof RKD!=='undefined'&&RKD.arm&&!G.rk)G.rk=RKD.arm;
@@ -76,7 +76,7 @@ function updCtl(){ /* v2.06: the old button row is gone; what is left is the wor
  const pre=G.mode==='presnap';
  if(!pre&&!GPZ.on){hpClose();xpClose()}
  if(!(pre||G.mode==='patchoice'||G.mode==='kickoff'))gpClose();
- if(pre){CBS=FLIP?'r':'l';try{if(GMD&&!cbClear(CBS)&&cbClear(CBS==='r'?'l':'r'))CBS=CBS==='r'?'l':'r'}catch(e){quiet('p2:updCtl',e)}}   /* v3.59: never over a player's starting spot: the other bottom corner when this one is taken */try{if(OL.on)olBarSync()}catch(e){quiet('p2:updCtl',e)}} /* the corner button goes behind the ball: the offense drives left (FLIP) = lower right; chosen here, at the pre-snap, so it never moves during a play */
+ try{if(OL.on)olBarSync()}catch(e){quiet('p2:updCtl',e)}}
 let BN_PRE=0; /* v1.60: seconds to wait before a banner is shown, so a tackle or sack can be seen first */
 function showBanner(t,sub,secs,fn,col,tc){G.mode='banner';
  let dl=null,bnx=false;if(RC_SHOW){RC_SHOW=false;if(G.recap&&engEmit('RECAP',{rc:G.recap,t,sub,col})===true)bnx=true;   /* v5.36: online (ol.js olRecapEv) packs it for the room */

@@ -30,6 +30,8 @@ ok(held===tot,'2 fresh seeds: the round\'s receiver is the best one in '+held+' 
 {const c=[1,2,3].map(st=>{const h=[0,0,0,0,0];let n=0;for(const r of rounds)if(r.step===st&&r.throw){h[r.throw.slot]++;n++}return{st,h,n}});ok(c.every(x=>x.n>=5&&Math.max(...x.h)<=x.n/2),'2b right man by step (WR1 WR2 WR3 RB TE): '+c.map(x=>x.st+': '+x.h.join(' ')).join(', '));
  const P=g0.__q.S(),k=P.plays;P.plays=k.filter(p=>p.name!=='TIGHT RUBS');const n=QZ.round(3,0).of;let seen=0;for(let i=0;i<n;i++){const r=QZ.round(3,i);if(r.throw&&r.throw.play==='TIGHT RUBS')seen++}P.plays=k;ok(seen===0&&n>=17,'2b a play not in the book is never asked')}
 /* 3 */
+{const B=rounds.filter(x=>x.name.answer==='BLITZ'),two=['c0','b1'],g=B.filter(r=>{const m=QZ.nameIt(r,'MAN'),b=QZ.nameIt(r,'BLITZ'),want=two.includes(r.def.id);return b.right&&b.as==='BLITZ'&&m.right===want&&(want?m.as==='MAN, and a BLITZ'&&/^Right: MAN, and a BLITZ\. Every receiver has a man on him/.test(m.why):/^It was BLITZ/.test(m.why))&&!QZ.nameIt(r,'2-MAN').right});
+ const N=rounds.filter(x=>x.name.answer!=='BLITZ'&&x.name.answer!=='MAN');ok(B.length&&g.length===B.length&&N.every(r=>!QZ.nameIt(r,'MAN').right),'3 MAN is right too against 0 BLITZ and COVER 1 BLITZ, not against a zone blitz or a zone ('+B.map(r=>r.def.id).join(' ')+')')}
 {const r=rounds.find(x=>x.throw);const a=QZ.nameIt(r,r.name.answer),w=QZ.nameIt(r,r.name.choices.find(c=>c!==r.name.answer)),p=QZ.pickThrow(r,r.throw.slot),q=QZ.pickThrow(r,(r.throw.slot+1)%5);
  ok(a.right&&!w.right&&p.right&&!q.right&&[a,w,p,q].every(x=>x.why.length>20),'3 right and wrong both answered, with a why: "'+w.why+'" / "'+q.why+'"')}
 /* 4 */

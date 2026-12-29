@@ -4,7 +4,7 @@ let HOME,czSave,hmEsc,hmShape,hmNoDupCity,hmDraft,hmName,openMenu,openLook,openH
 
 /* ---------- home page (v1.40): saved leagues, new league, customize, how to play ---------- */
 HOME={inj:'OFF',tab:'lg',fmt:'STD|NFL',lk:'NFL',pl:'STD',cs:{teams:16,conferences:2,divisions:2,games:12,playoff:8},nm:'',drafts:{},pick:0,cz:{src:'draft',team:0},del:null,ren:null};   /* v2.42: lk = LEAGUE (NFL, COL, 8, CUSTOM), pl = PLAYERS (STD or CLS); fmt is the key of the open draft */
-const hmTabs=[['lg','MY LEAGUES'],['new','NEW LEAGUE'],['ex','SCRIMMAGE'],['cz','CUSTOMIZE'],['help','HOW TO PLAY']];
+const hmTabs=[['lg','MY LEAGUES'],['new','NEW LEAGUE'],['ex','SCRIMMAGE'],['cz','CUSTOMIZE'],['help','TRAINING ROOM']];
 hmEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* v2.42 LEAGUE SHAPES: the NEW LEAGUE choices. LEAGUE: NFL (32 teams), COLLEGE (60), 8 TEAMS, CUSTOM (steppers). PLAYERS: STANDARD (every team has real players, std.js) or CLASSIC (the old simple league, NFL or college only). */
 const hmBase=()=>HOME.lk==='NFL'?'NFL':HOME.lk==='COL'?'COLLEGE':HOME.lk==='CUSTOM'?Object.assign({},HOME.cs):undefined;

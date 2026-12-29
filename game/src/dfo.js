@@ -21,7 +21,8 @@ function dfoStart(auto){
  try{usgStart()}catch(e){quiet('dfo:dfoStart',e)}try{pdaStart()}catch(e){quiet('dfo:dfoStart',e)}D.pbk=dfoPbk();D.brain=BRAIN.makeBrain({skill:DFO_SK[DIFF()-1],rng:()=>grn()});D.brain.newGame();
  if(S.lg){const _t=S.lg.teams[S.lg.me];S.uni=lgUni(_t)||defaultUni(_t.col)}else if(!S.uni)S.uni=defaultUni(myC());G.opp.uni=G.opp.uni||defaultUni(G.oc,true);unisSet();
  FLIP=driveL();show(null);formation();cam.x=camTarget();
- showBanner('DEFENSE ONLY (TEST)',(ex.home===false?'AT ':'VS ')+o.name+'\nYOU DEFEND EVERY SNAP · '+DFO_N+' POSSESSIONS',2,dfoNext,'#ffd400',true)}
+ if(TRN.on)showBanner('PRACTICE','YOU PLAY DEFENSE',1,dfoNext,'#ffd400',true);   /* v6.21: PRACTICE has no possessions */
+ else showBanner('DEFENSE ONLY (TEST)',(ex.home===false?'AT ':'VS ')+o.name+'\nYOU DEFEND EVERY SNAP · '+DFO_N+' POSSESSIONS',2,dfoNext,'#ffd400',true)}
 function dfoNext(){
  const D=G.dfo;if(G.trn){trnDfoSpot();return dfoUp()}   /* v4.13: TRAINING ROOM (trn.js) */
  if(D.n>=D.N){dfoOver();return}
@@ -35,7 +36,7 @@ function dfoUp(){
 function dfoSelFor(){const D=G.dfo,k=D.prefK||{k:'LB',i:1},a=G[k.k.toLowerCase()]||G.lb;return a[Math.min(k.i,a.length-1)]||G.lb[1]||G.defs[0]}
 const dfoSpot=x=>x<=50?'THEIR '+Math.round(x):'YOUR '+Math.round(100-x);
 const dfoDD=()=>ORD[Math.min(G.down,4)-1]+' & '+togo();
-const dfoLine=()=>dfoDD()+' AT '+dfoSpot(G.los)+' · POSSESSION '+G.dfo.n+' OF '+G.dfo.N;
+const dfoLine=()=>dfoDD()+' AT '+dfoSpot(G.los)+(G.trn?'':' · POSSESSION '+G.dfo.n+' OF '+G.dfo.N);
 /* called by dcGo (dc.js) with the scheme id: the defense is set, the brain looks at it and calls, then the pre-snap seconds run (tap a defender to steer him) */
 function dfoCalled(sch,sel){
  const D=G.dfo;G.dcLast=sel==='auto'?null:sel;

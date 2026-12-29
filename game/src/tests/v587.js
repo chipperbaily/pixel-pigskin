@@ -22,6 +22,6 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  ok(await pre(),'a GRIDIRON game, my ball '+JSON.stringify(await S()));await shot('stad');await ev(()=>__pp.n3Cam&&__pp.n3Cam('behind'));await sleep(1500);
  
  const log={};for(let k=0;k<7;k++){await pre();const n0=await ev(()=>{__pp.N3S.log.length=0;return __pp.N3S.snd});await ev(()=>{window.__ks=window.__ks||{};const N=__pp.N3;clearInterval(window.__kt);window.__kt=setInterval(()=>{for(const e of N.evs||[])window.__ks[e.type||e.t]=JSON.stringify(e).slice(0,90)},50)});
-  await go('#n3snap');if(k%3!==2){await sleep(1300);await go('#n3pad .n3p'+['X','A','B'][k%3])}for(let i=0;i<120&&(await S()).m==='live';i++)await sleep(120);const l=await ev(()=>__pp.N3S.log.slice());log[k]=l.join(' ');}
+  await go('#n3pad .n3pA');if(k%3!==2){await sleep(1300);await go('#n3pad .n3p'+['X','A','B'][k%3])}for(let i=0;i<120&&(await S()).m==='live';i++)await sleep(120);const l=await ev(()=>__pp.N3S.log.slice());log[k]=l.join(' ');}
  console.log('     '+JSON.stringify(log)+'\n     '+JSON.stringify(await ev(()=>window.__ks)).slice(0,1500));const L=Object.values(log);ok(L.every(x=>/^snap/.test(x)),'every play starts with the snap sound');ok(L.some(x=>/throw/.test(x))&&L.some(x=>/tackle/.test(x)),'throws and hits are heard');ok(L.filter(x=>/throw catch/.test(x)).length>0,'a catch is heard');
  ok(!errs.length,'no page errors '+errs.slice(0,3).join(' | '));await b.close();srv.close();console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)})().catch(e=>{console.log('FAIL '+e.stack);process.exit(1)});

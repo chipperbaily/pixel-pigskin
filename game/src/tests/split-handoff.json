@@ -1,8 +1,8 @@
 {
- "note": "knockout, #622 stage 1",
- "at": "2026-12-28T17:43:08.992Z",
+ "note": "kick-slices, #646",
+ "at": "2026-12-28T22:03:50.985Z",
  "files": {
-  "penew.js": "61037b3befdd1bcaa2de8e58077e4fab7c3c32c3bacdd03e2871a7ad8bf71650",
+  "penew.js": "99de1e2ab615e33fac085147f0d753fefd54bd8a89de9e2624b1fff114fb2893",
   "pe.js": "9789141aa0bf0bd26499ee30740a7def51f6aca293397ebf1ff7570262add643"
  }
 }

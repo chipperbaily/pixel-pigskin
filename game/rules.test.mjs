@@ -608,6 +608,25 @@ test('rooms st (v5.36): the state may carry b, the ball\'s hash (-6..6); without
   await assertFails(updateDoc(doc(alice(), 'rooms', '51234'), { n: 4, phase: 'pick', st: st({ s: 3, x: 1 }), 'seats.h': { u: 'alice', t: 5 } }));     // still no other new key
   await assertSucceeds(updateDoc(doc(bob(), 'rooms', '51234'), { n: 4, phase: 'pick', st: st({ s: 3, po: 'g', b: 6 }), 'seats.g': { u: 'bob', t: 6 } }));
 });
+test('rooms looks (v6.19, #636): a team may carry k, its styles and logo in one short text; without k as before; anything else refused', async () => {
+  const L = (n, k) => ({ ...idn(n), k }), S = o => ({ teams: { h: o } });
+  let i = 61000; const code = () => String(++i);
+  for (const k of ['camo,tiger,chrome,1,bolt,', ',,,0,M,W', ',,,0,,', 'carbon,,,0,shield,', 'pixel,pixel,pixel,1,crest,7']) await assertSucceeds(setDoc(doc(alice(), 'rooms', code()), roomDoc('alice', S(L('HOME', k)))));
+  for (const k of ['', 'camo', 'camo,tiger,chrome,2,bolt,', 'camo,tiger,chrome,1,bolt,WW', 'camo,tiger,chrome,1,<b>,', 'camouflage,,,0,,', ',,,0,,,', 7, true, { a: 1 }, ['x'], null]) await assertFails(setDoc(doc(alice(), 'rooms', code()), roomDoc('alice', S(L('HOME', k)))));
+  await assertFails(setDoc(doc(alice(), 'rooms', code()), roomDoc('alice', S({ ...idn('HOME'), look: 'camo' }))));                                   // still no other new key
+  const h = idn('HOME'); await assertFails(setDoc(doc(alice(), 'rooms', code()), roomDoc('alice', S({ ...h, u: { ...h.u, helmet: { ...h.u.helmet, look: 'camo' } } }))));   // the uniform itself stays as it was
+  // new host, new guest
+  const seat = (u, t) => ({ u, t, v: '6.19|71' });
+  await assertSucceeds(setDoc(doc(alice(), 'rooms', '61500'), roomDoc('alice', { ...S(L('HOME', 'camo,tiger,chrome,1,bolt,')), seats: { h: seat('alice', 1), g: { u: '', t: 0 } } })));
+  await assertFails(updateDoc(doc(bob(), 'rooms', '61500'), { n: 1, 'teams.g': L('AWAY', 'x;y'), 'seats.g': seat('bob', 2) }));
+  await assertSucceeds(updateDoc(doc(bob(), 'rooms', '61500'), { n: 1, 'teams.g': L('AWAY', ',,,0,M,A'), 'seats.g': seat('bob', 2) }));
+  await assertFails(updateDoc(doc(bob(), 'rooms', '61500'), { n: 2, 'teams.g': L('AWAY', 'ice,,,0,,'), 'seats.g': seat('bob', 3) }));                 // fixed once you are in
+  const st = { s: 1, po: 'h', h: 0, g: 0, qh: [0, 0, 0, 0, 0], qg: [0, 0, 0, 0, 0], q: 360, l: 25, d: 1, f: 35, hf: 0, ot: 0, pt: 0, fp: 'h', b: -2 };
+  await assertSucceeds(updateDoc(doc(alice(), 'rooms', '61500'), { n: 2, phase: 'pick', st, 'seats.h': seat('alice', 4) }));                           // the game itself goes on as before
+  // new host, old guest
+  await assertSucceeds(setDoc(doc(alice(), 'rooms', '61501'), roomDoc('alice', S(L('HOME', 'camo,,,0,,')))));
+  await assertSucceeds(updateDoc(doc(bob(), 'rooms', '61501'), { n: 1, 'teams.g': idn('AWAY'), 'seats.g': { u: 'bob', t: 2 } }));
+});
 test('rtclink (unchanged): host creates, one guest answers once, host cannot answer, bad code refused', async () => {
   const link = (o = {}) => ({ schema: 1, created: Date.now(), host: 'alice', offer: 'sdp-offer', guest: null, answer: null, ...o });
   await assertSucceeds(setDoc(doc(alice(), 'rtclink', '48213'), link()));
@@ -1945,6 +1964,29 @@ test('fd-17 (v5.69): ranked seasons: se is one short text, tm.em a bool; a new s
   await assertFails(updateDoc(doc(as(A), P), { r: 600, g: 41, t: now() }));   // a game still moves it at most 40
   await assertSucceeds(updateDoc(doc(as(A), P), { r: 720, g: 41, t: now() }));
   await assertFails(updateDoc(doc(as(B), P), { r: 600, t: now() }));
+});
+
+test('fd-18 (v6.19, #636): KNOCKOUT rings (rg) and league titles (ti) on the profile: one short text each; a friend reads them, nobody else; everything at once stays under the limit', async () => {
+  const P = 'profiles/' + A, ten = x => Array(10).fill(x).join(','), rg = ten('99999:99999:5'), ti = 'x'.repeat(4000);
+  await assertSucceeds(setDoc(doc(as(A), P), prof({ code: '123456', r: 900, g: 40 })));
+  for (const x of [ten('0:0:0'), rg, '3:7:5,' + Array(9).fill('0:0:0').join(',')]) await assertSucceeds(updateDoc(doc(as(A), P), { rg: x, t: now() }));
+  for (const x of ['', '0:0:0', Array(9).fill('0:0:0').join(','), Array(11).fill('0:0:0').join(','), ten('1:1:6'), ten('-1:1:1'), ten('100000:1:1'), ten('1:1'), ten('<:1:1'), 7, { a: 1 }, [1]]) await assertFails(updateDoc(doc(as(A), P), { rg: x, t: now() }));
+  for (const x of ['', '[["a","PIXEL LEAGUE","IRONMEN",[2,3]]]', ti]) await assertSucceeds(updateDoc(doc(as(A), P), { ti: x, t: now() }));
+  for (const x of ['x'.repeat(4001), 7, { a: 1 }, ['x']]) await assertFails(updateDoc(doc(as(A), P), { ti: x, t: now() }));
+  await assertFails(updateDoc(doc(as(A), P), { rings: rg, t: now() }));
+  // everything a profile can hold, in one write, on an update and on a new profile (Firestore stops a rule at 1000 checks)
+  const all = { tm: { n: "MICAH'S MAULERS", c: '#7a1522', d: '#ffc324', u: 0, lg: 1, st: true, gt: false, fm: false, fl: 0, mid: 3, ez: 0, bd: 0, w: 'x'.repeat(4000), em: false }, pk: 950, rs: '412,3,251,161,8123,6904,5210,7801,66120,611,188,402,2210,-14,130,70211,377,62,91,78,5067',
+    se: '61;' + Array.from({ length: 60 }, (_, i) => (i + 2) + ':9').join(','), cr: { w: 14, l: 8, ws: 3, bs: 6, bm: 24, ru: 3, rut: Date.now() - 3600000, pkt: Date.now() - 600000 }, dy: { d: 20261225, s: 3, st: 4, bs: 9 }, wl: true, s0: '61:12', rg, ti };
+  await assertSucceeds(updateDoc(doc(as(A), P), { ...all, t: now() }));
+  await assertSucceeds(updateDoc(doc(as(A), P), { r: 930, g: 41, t: now() }));                       // the next ranked game, with all of it there
+  await assertFails(updateDoc(doc(as(A), P), { r: 1200, g: 42, rg, t: now() }));                     // the rating still moves only by the game rule
+  await assertSucceeds(deleteDoc(doc(as(A), P)));
+  await assertSucceeds(setDoc(doc(as(A), P), prof({ code: '123456', r: 900, g: 40, ...all })));
+  await assertFails(getDoc(doc(as(B), P)));                                                           // not a friend yet
+  await friends(B, A);
+  const got = await assertSucceeds(getDoc(doc(as(B), P)));
+  if (got.data().rg !== rg || got.data().ti !== ti) throw new Error('the friend reads the rings and titles');
+  await assertFails(updateDoc(doc(as(B), P), { rg: ten('9:9:5'), t: now() }));                      // only the owner writes them
 });
 
 test('wl-1 (v5.77): the world board: only an opted-in player, with what his profile says, from 10 games; every other write is refused', async () => {

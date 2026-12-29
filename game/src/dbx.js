@@ -25,7 +25,7 @@ function dbxHtml(){
  return{cls,h:`<b class="dbd">${ORD[d-1]} &amp; ${gtg?'GOAL':togo()}</b><span class="dbs">${spotTxt(G.los)}</span><span class="dbc">${ql} ${dbxMS(cq)}</span>${rz?'<i class="dbz">RED ZONE</i>':''}${ln?`<span class="dbl">${ln}</span>`:''}`}}
 function runBtnTick(){try{const b=document.getElementById('bRun');if(!b)return;
  const on=!!G&&styShows('runBtn')&&G.mode==='presnap'&&!G.rn&&!G.dfo&&ctlWants('bPlay')&&!!document.getElementById('bPlay').dataset.m&&rbBack();
- ctlWant('bRun',on);const sd=CBS==='l'?'l':'r';if(!b.classList.contains(sd)){b.classList.remove('l','r');b.classList.add(sd)}}catch(e){ctlWant('bRun',false)}}
+ ctlWant('bRun',on)}catch(e){ctlWant('bRun',false)}}
 try{document.getElementById('bRun').addEventListener('click',e=>{e.preventDefault();try{if(G&&G.mode==='presnap'&&!G.rn&&rbBack())INP.snap('run')}catch(_){quiet('dbx:on click',_)}})}catch(e){quiet('dbx:start',e)}   /* v4.93 (#206 C): one tap snaps the ball and hands it to the RB */
 function dbxTick(){runBtnTick();try{
  const on=dbxOn();try{ctlWant('ghdd',!on)}catch(e){quiet('dbx:dbxTick',e)}

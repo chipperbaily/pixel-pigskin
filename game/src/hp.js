@@ -49,7 +49,7 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 function dfxSync(){try{const adv=!!S&&S.dfx==='advanced';document.querySelectorAll('.dfxw [data-dfx],.dfxs [data-dfx]').forEach(b=>{const v=(b.dataset.dfx==='advanced')===adv;b.classList.toggle('alt',!v);b.classList.toggle('sel',v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){quiet('hp:dfxSync',e)}}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-dfx]');if(b&&S){S.dfx=b.dataset.dfx==='advanced'?'advanced':'basic';save();dfxSync();dfxApply()}}catch(x){quiet('hp:on click',x)}});
 function spdMulAt(n){n=clamp(+n||SPD_DEF,1,SPD_N);const i=Math.floor(n),f=n-i;return i>=SPD_N?SPD_MUL[SPD_N-1]:SPD_MUL[i-1]+(SPD_MUL[i]-SPD_MUL[i-1])*f}   /* v5.14 (#245): a speed with a decimal sits between its two steps */
-function gameSpeed(){if(!spdLoaded)spdLoad();return spdMulAt(spdN)||SPD_MUL[SPD_DEF-1]}
+function gameSpeed(){if(!spdLoaded)spdLoad();return spdMulAt(SET_OV.speed!=null?SET_OV.speed:spdN)||SPD_MUL[SPD_DEF-1]}
 /* v5.14 (#245, owner): the game speed follows the LEVEL: 3.0 at level 1, +0.4 a level, 5.0 at level 6 and up. Choosing a level sets it (the slider still changes it afterwards) */
 const spdOfLevel=l=>Math.round(clamp(3+.4*((+l||1)-1),3,5)*10)/10;
 function spdLevel(l){try{spdSet(spdOfLevel(l))}catch(e){quiet('hp:spdLevel',e)}}

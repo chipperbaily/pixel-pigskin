@@ -13,7 +13,7 @@ const OL={on:false,quiet:true,room:null},LV={on:false},PS={on:false},HL={rp:null
 const czShClose=()=>{},lnShown=()=>{},shDraw=()=>{},ezDrop=()=>0,camTarget=()=>0,parkRun=then=>then();   /* menus' closers; no tutorial easing; no camera; the park view's shot just goes on */
 let xpClose=STUB;
 let gpClose=STUB;
-let CBS='l',GMD=false;   /* the corner button's side and the game screen flag: assigned by the play code */
+let GMD=false;   /* the game screen flag: assigned by the play code */
 let REC_CP=null;
 let hitGo=STUB;
 let rcpNote=STUB;

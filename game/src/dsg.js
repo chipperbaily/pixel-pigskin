@@ -1,8 +1,7 @@
-/* ---------- v6.13 (#624, clean-16) THE FIELD PICTURE, the PLAY DESIGNER and the TRAINING ROOM's page ----------
+/* ---------- v6.13 (#624, clean-16) THE FIELD PICTURE and the PLAY DESIGNER ----------
    By Art's approved pictures (ready\clean-16, 70 and 71). One field, seen from the side, as big as its box: routes in the designer's five colors (pd.js routePath), a defense's zones, man lines and rushers (dc.js dcSpots' own rules).
    The rules of the designer (legal, the routes, the depths, the copies, the keys) are pd.js's; the training itself is trn.js.
-     DSG.field(box, o)  draws into box: o = {p a play, d a defense, x0, x1, nums, sel, lab, t the time of WATCH IT}      DSG.page()  the designer into #pd      DSG.tick()  WATCH IT moves on (every frame)
-     DSG.train()  the TRAINING ROOM's html      DSG.paintT(root)  its field ---------- */
+     DSG.field(box, o)  draws into box: o = {p a play, d a defense, x0, x1, nums, sel, lab, t the time of WATCH IT}      DSG.page()  the designer into #pd      DSG.tick()  WATCH IT moves on (every frame) ---------- */
 const DSG=(()=>{
 const D={pg:-1,sel:-1,i:-1,box:false,drag:null,raf:0},n1=v=>+v.toFixed(1),INK='#0b1220',ORD=['flat','slant','hitch','curl','out','in','corner','post','go'],MORE=['comeback','opt','block','sluggo','stgo','outup'],ROLE=['WIDE RECEIVER','WIDE RECEIVER','WIDE RECEIVER','RUNNING BACK','TIGHT END'];
 const nameOf=r=>r.t==='outup'?'OUT AND UP':r.l,qbx=p=>p&&p.run&&p.run.k==='sneak'?-1.2:-5;
@@ -52,14 +51,6 @@ for(const t of['pointerup','pointercancel'])$('pd').addEventListener(t,()=>{if(D
 $('pd').addEventListener('click',e=>{try{const b=e.target.closest('[data-dg]');if(!b||!DS.on)return;const k=b.dataset.dg;if(b.classList.contains('svv')&&e.target!==b)return;
  if(k==='name'){D.box=true;dgPage();const i=$('pdName');i.focus();i.select()}else if(k==='x'){D.box=false;dgPage()}else if(k==='pg'){D.pg=D.pg?0:1;dgPage()}else if(k==='home'){D.box=false;closeDesigner();openHome()}
  else if(k==='del')QBOX.ask({t:'Delete '+curPlay().name+'?',p:"It leaves your playbook for good. This can't be undone.",b:[['KEEP IT',()=>{}],['DELETE IT',()=>{D.box=false;dsDel()},'red']],safe:0})}catch(x){quiet('dsg:click',x)}});
-addEventListener('resize',()=>{if(DS.on)requestAnimationFrame(()=>{if(DS.on)paint()});const t=document.getElementById('trno');if(t)requestAnimationFrame(()=>paintT(t))});
-/* ----- THE TRAINING ROOM ----- */
-const defOf=()=>TRN.def==='RND'?null:DEFD.find(d=>d.id===TRN.def)||null,playOf=()=>TRN.play==='SUG'?null:trnBook().find(p=>p.name===TRN.play)||null;
-function train(){const f=TRN.flip,tri=(k,d,l)=>`<button type="button" class="sga" data-trn="${k}" data-v="${d}" aria-label="${l}">${STP.AR(d)}</button>`;
- const pick=(k,t,n,o)=>`<div class="tr1">${tri(k,-1,t+': the one before')}<button type="button" class="tr1n" data-trn="${o}" aria-label="${t}: ${hmEsc(n)}. Pick one"><small>${t}</small><b>${hmEsc(n)}</b></button>${tri(k,1,t+': the next one')}</div>`,two=(n,k,a,b,on)=>`<div class="tr3"><span>${n}</span><div>${[a,b].map(([v,t])=>`<button type="button" class="sg2${v===on?' sel':''}" data-trn="${k}" data-v="${v}" aria-pressed="${v===on}">${t}</button>`).join('')}</div></div>`;
- return`<div class="rkpg trp"><header class="rkh"><button type="button" class="kbt rkbk" data-trn="back"><i aria-hidden="true"></i>BACK</button><h1>TRAINING ROOM</h1><small>Nothing counts here</small><span></span>${TRN.over?'':'<button type="button" class="kbt" data-qpz="go">QUIZ</button><button type="button" class="kbt y" data-trn="home">HOME</button>'}</header>
- <div class="trbd"><section><div class="tr2">${pick('pls',f?'Their play':'Your play',TRN.play==='SUG'?'PICKED FOR YOU':TRN.play,'pick')}${pick('dfs',f?'Your defense':'Their defense',TRN.def==='RND'?'ANY DEFENSE':trnDefName(TRN.def),'dpick')}</div><div class="dsgf">${playOf()&&defOf()?'':`<p>${!playOf()&&!defOf()?'A new play and a new defense on every snap':!playOf()?'The game picks a play for every snap':'A new defense on every snap'}</p>`}</div></section>
- <aside><div class="tr3"><span>The ball is on</span><div>${tri('spots',-1,'The ball: the place before')}<b>${TRN_SPOT[TRN.spot].l}</b>${tri('spots',1,'The ball: the next place')}</div></div>${two('You play','flip',['0','OFFENSE'],['1','DEFENSE'],f?'1':'0')}${two('The defense','vary',['1','CHANGES'],['0','THE SAME'],TRN.vary?'1':'0')}<button type="button" class="stgo" data-trn="go">RUN PLAYS</button></aside></div></div>`}
-const paintT=r=>field(r.querySelector('.dsgf'),{p:playOf(),d:defOf(),x0:-7,x1:26});
+addEventListener('resize',()=>{if(DS.on)requestAnimationFrame(()=>{if(DS.on)paint()})});
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DSG})}catch(e){quiet('dsg:start',e)}});
-return{field,page:dgPage,tick:dgTick,train,paintT,_d:D}})();
+return{field,page:dgPage,tick:dgTick,_d:D}})();

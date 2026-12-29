@@ -39,6 +39,7 @@ const FSYNC=partList(['daily',   /* dl.js   the DAILY's result */
  'board',    /* wl.js   the WORLD board */
  'season',   /* sea.js   the seasons' best ranks */
  'stats',    /* rks.js   the career numbers */
+ 'trophies', /* trc.js   KNOCKOUT rings, league titles */
  'career',   /* rkc.js   wins, streak, best win */
  'myteam']); /* rt.js    MY TEAM: first of all */
 function onFdSync$(name,part){FSYNC.add(name,part)}
@@ -47,7 +48,8 @@ async function fdSyncCore(c){c=c||await fdConn();let p=await fdProfile(c);if(!p)
  const nr=seaHeld()?p.r:seaR(p);   /* v5.69 (#430): the account's rating in today's season */
  if(nr!==p.r&&p.g>=ph.g){const up=Object.assign({},p,{r:nr,t:Date.now()});try{await c.ad.update('profiles/'+c.uid,{r:nr,t:up.t})}catch(e){if(!(e&&e.code==='permission-denied'))throw e;await c.ad.del('profiles/'+c.uid);await c.ad.set('profiles/'+c.uid,up)}p=up;if(seaIx()>=0)st.sn=seaIx()}
  if(p.g>ph.g||(p.g===ph.g&&p.r!==ph.r)){st.r=p.g?p.r:null;st.g=p.g;rkSave()}
- else if(ph.g>p.g){const up={nick:p.nick,code:p.code,r:ph.r,g:ph.g,t:Date.now()};if('wl' in p)up.wl=p.wl;if(p.s0)up.s0=p.s0;   /* v5.77: the world board's switch stays (wl.js) */
+ else if(ph.g>p.g){const up={nick:p.nick,code:p.code,r:ph.r,g:ph.g,t:Date.now()};if('wl' in p)up.wl=p.wl;if(p.s0)up.s0=p.s0;for(const k of['se','rg','ti'])if(k in p)up[k]=p[k];   /* v6.19 (#636): what another phone put there: season emblems, rings, titles */
+    /* v5.77: the world board's switch stays (wl.js) */
  
   const one=ph.g===p.g+1&&(p.g===0?ph.r>=100&&ph.r<=300:Math.abs(ph.r-p.r)<=40&&ph.r>=100);
   if(one)await c.ad.set('profiles/'+c.uid,up);else{await c.ad.del('profiles/'+c.uid);await c.ad.set('profiles/'+c.uid,up)}p=up}

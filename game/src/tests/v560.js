@@ -25,7 +25,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   ok(ready,T+'a NEW game reaches my first snap');if(!ready){await c.close();continue}
   let plays=0,held=0,stayed=0,hint=0,oneTap=0,set=0,snapOn=0,clockKept=0,other=0,shot=false;
   for(let n=0;n<10;n++){let g=await G();for(let i=0;i<60&&g&&!(g.m==='presnap'&&g.poss==='me');i++){await sleep(150);g=await G()}if(!g||g.m!=='presnap'||g.poss!=='me')break;
-   await sleep(400);if(!(await tapEl('#n3snap')))break;let live=false;for(let i=0;i<40;i++){g=await G();if(g.m==='live'){live=true;break}await sleep(100)}if(!live)break;
+   await sleep(400);if(!(await tapEl('#n3pad .n3pA')))break;let live=false;for(let i=0;i<40;i++){g=await G();if(g.m==='live'){live=true;break}await sleep(100)}if(!live)break;
    await sleep(900);g=await G();if(g.m==='live'&&g.ball==='held'){const pb=await at('#n3pad [data-n3b="'+(n%3)+'"]');if(pb)await tap(pb.x,pb.y)}
    for(let i=0;i<200;i++){g=await G();if(g.m!=='live')break;await sleep(60)}
    for(let i=0;i<40;i++){g=await G();if(g.m==='banner'&&g.box)break;await sleep(60)}plays++;
@@ -35,7 +35,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    const W=await p.evaluate(()=>[innerWidth,innerHeight]);await tap(W[0]*.5,W[1]*.62);
    let out=false;for(let i=0;i<10;i++){const g3=await G();if(g3.m!=='banner'){out=true;break}await sleep(50)}if(out)oneTap++;
    let ok1=false;const t0=Date.now();while(Date.now()-t0<1000){const g4=await G();if(g4.m==='presnap'&&!g4.walk){ok1=true;break}if(g4.m!=='presnap'&&g4.m!=='banner')break;await sleep(50)}if(ok1)set++;
-   if(ok1&&await at('#n3snap'))snapOn++}
+   if(ok1&&await at('#n3pad .n3pA'))snapOn++}
   ok(plays>=4&&held>=3,T+'a drive by touch: '+plays+' plays, '+held+' results held for a tap ('+other+' timed: TD / turnover / kick)');
   ok(stayed===held,T+'each held result still up 3 s later ('+stayed+' of '+held+')');
   ok(hint===held,T+'the box says TAP FOR THE NEXT PLAY ('+hint+' of '+held+')');

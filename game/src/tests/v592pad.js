@@ -32,7 +32,7 @@ const W=+(process.env.W||1440),H=+(process.env.H||810),SH=process.env.SHOT;
  await p.evaluate(()=>window.__pp.openHome());await p.waitForTimeout(400);ok((await sig()).includes('ttl'),'HOME is up');
  await btn(13);ok(!await ring(),'HOME: a press of the D-pad picks a button with a ring ['+await cur()+']');await reach('HOME');
  for(const key of[0,1]){const k=key?' (keyboard)':'';
-  await screen('SCRIMMAGE'+k,'^SCRIMMAGE',{key});await screen('LEAGUES'+k,'^LEAGUES',{key});await screen('HOW TO PLAY'+k,'^HOW TO PLAY',{key});
+  await screen('SCRIMMAGE'+k,'^SCRIMMAGE',{key});await screen('LEAGUES'+k,'^LEAGUES',{key});await screen('TRAINING ROOM'+k,'^TRAINING ROOM',{key});
   await screen('RANKED'+k,'^RANKED',{key});await screen('DAILY'+k,'DAILY',{key});
   await screen('SETTINGS'+k,'^Settings',{key,in:key?null:async()=>{const t0=await p.evaluate(()=>(document.querySelector('[data-setc][aria-current=page]')||{}).textContent);await btn(5);const t1=await p.evaluate(()=>(document.querySelector('[data-setc][aria-current=page]')||{}).textContent);await btn(4);const t2=await p.evaluate(()=>(document.querySelector('[data-setc][aria-current=page]')||{}).textContent);ok(t0!==t1&&t0===t2,`SETTINGS: RB and LB change the tab (${t0} > ${t1} > ${t2})`);
     for(let i=0;i<6;i++){await btn(5);const t=await p.evaluate(()=>(document.querySelector('[data-setc][aria-current=page]')||{}).textContent);await reach('SETTINGS > '+t)}
