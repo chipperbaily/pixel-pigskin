@@ -246,7 +246,7 @@ function snap(type){
  const p=G.play={type:asPass?'pass':type,t:0,phase:'back',thrown:false,tgt:null,ball:null,runner:null,T:0};G.ro=0;G.rev=null;G.recap=null;RC_SHOW=false;OL.rcPend=null;G.bullet=false;
  if(asPass){
   G.recs.forEach((r,i)=>{r.spd=(i===3?8+R.rb*.3:i===4?teB*.93:wrB(i))+grnd(-.35,.35)});
-  for(const d of G.defs)d.spd=d.spdFull/DEF_BOOST*(DSPD_ROLE[d.k]||1)*COV_K;   /* #716: his OWN speed (rating, level, roll, position); COV_K: before the throw he reads and turns */ /* v1.90: slightly slower than the offense (PRE_DEF) until the catch; v1.74: on a pass play every defender runs at exactly the receivers' speed until the catch (no skill roll, difficulty or two-point slowdown; a man defender uses his own receiver's speed below) */
+  for(const d of G.defs)d.spd=d.spdFull/DEF_BOOST*(DSPD_ROLE[d.k]||1)*COV_K;   /* #716: his OWN speed (rating, level, roll, position); COV_K: before the throw he reads and turns */ /* v1.90: slightly slower than the offense until the catch; v1.74: on a pass play every defender runs at exactly the receivers' speed until the catch (no skill roll, difficulty or two-point slowdown; a man defender uses his own receiver's speed below) */
   p.T=clamp(3+(R.ol-protDef(o))*.35+grnd(-.5,.5),2,6.5);   /* v5.25 (owner: 'make sure the pocket doesn't get too tight at higher levels'): protDef caps the ranked HALL OF FAME boost's part in the pass rush */
   const rb0=G.recs[3],rr0=rb0.route;if(dr)rb0.route='block';   /* v3.20: on a DRAW the RB counts as a blocker in protT during the fake */
   G.fake?fakeAssign():assignDef();try{motSnap()}catch(e){quiet('p2:snap',e)}
@@ -366,7 +366,7 @@ function juke(){
    The QB's spot is live (G.qb.x / y every frame, G.qb.mv while he is still moving), so a later free-scramble job can drive the same object. He never crosses the line.
    Throwing on the move: QMISS.run yards of extra scatter while he is moving, QMISS.cross when the throw goes back across his body (to the other side of him); none once he is set.
    The rush (rushInit): rushers on the far side win QRUSH.far s later; an edge rusher on the roll side (outside the tackle) QRUSH.edge s sooner. Free rushers already chase the QB's real spot (rushStep). */
-const ROLL={depth:7,wide:8,t:1.6},BOOT={fake:.5,step:1,t:1.6},QMISS={run:.5,cross:1.2},QRUSH={far:.6,edge:-.4,edgeOut:.5,edgeFree:.45,edgeSp:.05,lead:.6};   /* edge: an edge rusher (outside the tackle by edgeOut) on the roll side is not blocked: he holds the edge, then comes at the QB at his win time + edge, but no later than edgeFree + up to edgeSp s (GAME CHECK Dec 15: free by 0.45-0.50 s; at 0.45 he sacks a rollout about 10% vs edge pressure, at 0.48 about 2%); lead: free rushers aim this far ahead of a moving QB */
+const ROLL={depth:7,wide:8,t:1.6},BOOT={fake:.5,step:1,t:1.6},QMISS={run:.5,cross:1.2},QRUSH={far:.6,edge:-.4,edgeOut:.5,lead:.6};   /* edge: an edge rusher (outside the tackle by edgeOut) on the roll side is blocked like the others, but beats his man .4 s sooner (#795: he was left alone and free after .45 s, a number from when a free man braked at a moving QB; since #716 he always got there); lead: free rushers aim this far ahead of a moving QB */
 function qpSnap(p){p.qp=null;p.sc=null;try{QS.mx=QS.my=0;QS.aim=false}catch(e){quiet('p2:qpSnap',e)}   /* v4.94: a new snap forgets the last scramble input (qs.js) */
  const qp=G.qp,q=G.qb;if(!qp||!q)return;const l=G.los,by=20+BD(),s=qp.s>0?1:-1,boot=qp.k==='boot',t0=boot?BOOT.fake:0;
  const fx=q.x0-.5,fy=boot?clamp(q.y0-s*BOOT.step,3,37):q.y0;
@@ -395,12 +395,11 @@ function rushInit(p){
   r.d.lock=0;r.d.rsi=i;r.d.free=false;
   return Object.assign(r,{tb:r.ta+w,w,off:(grn()-.5)*.3,ph:grn()*6.3})});
  for(const d of un){d.lock=0;d.free=true;p.rs.push({d,b:null,ta:0,tb:0,w:0,off:0,ph:0})}
- if(p.qp){const Q=p.qp;for(const r of p.rs){const sd=Math.sign(r.d.y0-Q.by)||0;if(sd===-Q.s)r.tb+=QRUSH.far;else if(sd===Q.s&&Math.abs(r.d.y0-Q.by)>2*OL_SP+QRUSH.edgeOut){r.edge=1;r.tb=Math.max(.15,Math.min(QRUSH.edgeFree+grn()*QRUSH.edgeSp,r.tb+QRUSH.edge))}}}}   /* v4.93 (#208): the roll changes the rush clock: far side later, a roll-side edge rusher sooner */
+ if(p.qp){const Q=p.qp;for(const r of p.rs){const sd=Math.sign(r.d.y0-Q.by)||0;if(sd===-Q.s)r.tb+=QRUSH.far;else if(sd===Q.s&&Math.abs(r.d.y0-Q.by)>2*OL_SP+QRUSH.edgeOut){r.tb=Math.max(.3,r.tb+QRUSH.edge)}}}}   /* v4.93 (#208): the roll changes the rush clock: far side later, a roll-side edge rusher sooner */
 /* one frame of the rush; returns true when a free rusher has reached the QB */
 function rushStep(p,q,dt){
  let hit=false,k=0;const t=p.t;
  for(const r of p.rs){const d=r.d,b=r.b;
-  if(r.edge&&!d.free&&t<r.tb){steer(d,d.x0-.6,d.y0,2.5,20,dt);mv(d,dt);continue}   /* v4.93 (#208): the roll-side edge rusher is not blocked (the line slides away): he sets the edge, then comes free at tb */
   if(!d.free&&t>=r.tb){d.free=true;d.lock=0;b.miss=0;b.mdir=Math.sign(q.y-b.y+.01)||1;b.lock=0}
   if(d.free){ /* he beat his man: straight at the QB */
    if(d.qsh>0){d.qsh-=dt;d.vx*=.9;d.vy*=.9;mv(d,dt);continue}   /* v4.94 (#209): a QB juke made him miss */
@@ -525,13 +524,14 @@ function updateLive(dt){
     /* v3.32: a man defender 2+ yards deeper than a receiver who is under 7 yards out and not running vertical drives downhill on him at full speed (a corner breaking on a hitch, a linebacker coming up on the back in the flat) */
     if(r.x-l<7&&r.vx<3&&d.x>r.x+2){steer(d,r.x+.6,r.y+li,sp,40,dt);mv(d,dt);continue}
     const bail=d.cl!=='T'&&r.vx>3&&d.x>r.x+1.1;   /* #716: a tight corner plays him from underneath, so he can be beaten deep */
-    if(bail){steer(d,Math.min(DF_IN,Math.max(r.x+1.1,Math.min(dfDeep(2),Math.max(d.x,r.x+cuOf(d)+r.vx/6)))),r.y+li,sp,36,dt);mv(d,dt);continue}   /* #716: he holds his ground until the receiver is a cushion away (cuOf), then runs with him; r.vx/6 only makes up for steer's lag */
-    if(p.t<1.2&&Math.hypot(d.x-(r.x+1.1),d.y-r.y)>4)sp=Math.max(sp,(d.spdFull||d.spd)*PRE_DEF); /* v3.13: only in the first 1.2 s (the disguised start); the full-speed catch-up ran all play, so a receiver who got 4 yards on his man was always caught again. v2.93: a man defender more than 4 yards from his aim point (a disguised look starts him where the fake safety stands) runs at his full speed x PRE_DEF until he is within 4, then back to his receiver's speed */
+    if(bail){steer(d,Math.min(DF_IN,Math.max(r.x+1.1,Math.min(dfDeep(2),Math.max(d.x,r.x+(d.cl==='O'?cuL(r.x-l):cuOf(d))+r.vx/6)))),r.y+li,sp,36,dt);mv(d,dt);continue}   /* #716: he holds his ground until the receiver is a cushion away (cuOf), then runs with him; r.vx/6 only makes up for steer's lag */
+    /* #776: the catch-up at full speed in the first 1.2 s (v2.93, v3.13) is gone: he runs at his own speed, wherever he starts */
     steer(d,Math.min(DF_IN,r.x+(d.cl==='T'?(r.vx>3?-.3:.5):1.1)),r.y+li,sp,36,dt);mv(d,dt)}} /* v1.74: man coverage matches the covered receiver's speed */ /* v1.62: a linebacker covering the TE is a little slower than a corner on a wideout */
   const ctn=p.phase==='back'&&containMan(p,q);
   for(const[d,z]of G.zone){if(d===ctn){const s=Math.sign(q.y-20-BD())||1;steer(d,Math.max(l+1,q.x+1),clamp(q.y+s*3,1,39),d.spd,36,dt);mv(d,dt)}else if(p.fz&&p.t<p.fzT&&p.fz.has(d))paStep(d,dt);else zoneStep(d,z,p,dt)}
   if(!p.rs&&p.phase==='back'&&p.k>=1){sackAnim(q);endPlay('sack',q.x-grnd(0,1.2));return}
-  if(p.phase==='air')updateBall(dt);
+  if(p.phase==='air'){   /* #782: who is at the spot first: when the first defender gets within 1 yd of it, and when the man he threw to does */
+   if(p.dw==null&&G.defs.some(d=>dst(d,p.land)<1))p.dw=p.t;if(p.rw==null&&dst(p.it||{x:-99,y:0},p.land)<1)p.rw=p.t;updateBall(dt)}
   if(p.dr&&p.dr.hand)runnerStep(dt,p.dr.rb)   /* v3.23: the DRAW's RB runs from the handoff, he does not wait for DRAW_REACT */
  }else if(p.phase==='run'){
   if(p.opt&&!p.opt.done)optStep(p,dt);   /* v3.81 READ OPTION: the mesh */
@@ -543,7 +543,7 @@ function updateLive(dt){
   if(r.x>=100){endPlay('td',r.x);return}
   if(r.y<=.4||r.y>=39.6||r.x<=EL_BACK){endPlay('oob',r.x);return}   /* #711: out of the back of his own end zone too (p3.js makes it a safety) */
   if(p.type==='run'&&p.t<pz)return;
-  if(tackled(r)){engEmit('TACKLE',{x:r.x});if(grn()<.012){endPlay('fumble',r.x)}else endPlay('tackle',r.x)}
+  if(tackled(r)){engEmit('TACKLE',{x:r.x});if(grn()<.012&&FUM_ON){endPlay('fumble',r.x)}else endPlay('tackle',r.x)}
  }
 }
 const SEE_MAN=.25,   /* #726 */
@@ -553,7 +553,11 @@ BUL={spd:1.8,rng:.7,rad:.88,pc:.06,sg:1.8,sg0:.35}, /* v1.47 bullet pass: much f
 catchR=()=>clamp(1.02+.12*RO().qb.acc,.9,2.5)*(G&&G.bullet?BUL.rad:1); /* v1.46: the catch ring grows with the QB's accuracy (1.5 yards at 4) */
 const maxThrow=()=>(28+3*RO().qb.arm)*(G&&G.bullet?BUL.rng:1); /* v1.46: how far the QB can throw (40 yards at arm 4) */
 function limitThrow(x,y){const q=G.qb,m=maxThrow(),d=Math.hypot(x-q.x,y-q.y);return d>m?{x:q.x+(x-q.x)*m/d,y:q.y+(y-q.y)*m/d}:{x,y}} /* the landing ring and the catch radius in yards (v1.36, was 3.6); base of the catch chance (was .56) */
-const SW_ON=.12,SW_OFF=.14,RUN_BOOST=1.2,DEF_BOOST=1.19,RUSH_SPEED=.78,PRE_DEF=.95,COV_K=.9155; /* v1.90: RUSH_SPEED .72 to .78 (the sack timer is 8% longer); PRE_DEF: on a pass play the defense runs at 95% of the offense's speed until the ball is caught, then at full defender speed */  /* v1.59/1.60: sack timer longer (RUSH_SPEED .65 to .73, then .69 as the middle); v1.65: .72, a little slower again */ /* v1.57: defenders a tad slower (boost 1.25 to 1.19, tracking and pre-catch speed 3% lower) */ /* defenders are faster than the offense: about 10% over the boosted ball carrier at equal ratings */ /* the ball carrier moves at full speed even though the game runs at 0.75x */
+/* #782b: the man corner who stands off lets his cushion shrink on the way down: CUSH_O to 8 yd past the line, 4 yd from 13 yd on, so he is near enough when a COMEBACK or an IN breaks */
+const cuL=x=>CUSH_O-(CUSH_O-4)*clamp((x-8)/5,0,1);
+const WAIT_T=.25,WAIT_MAX=.2;   /* #782: a defender who stands at the spot longer than WAIT_T s before the receiver gets there has the better place: the catch is harder by .6 a second, at most WAIT_MAX */
+const FUM_ON=0;   /* #775 (owner, Dec 29: no more fumbles, in every mode): 0 = the tackle simply counts (the dice are still drawn, so every other play stays the same); 1 = fumbles as before. The computer's drives have the same switch: P.fumOn in lg-drive.js */
+const SW_ON=.12,SW_OFF=.14,RUN_BOOST=1.2,DEF_BOOST=1.19,RUSH_SPEED=.78,COV_K=.9155; /* v1.90: RUSH_SPEED .72 to .78 (the sack timer is 8% longer) */  /* v1.59/1.60: sack timer longer (RUSH_SPEED .65 to .73, then .69 as the middle); v1.65: .72, a little slower again */ /* v1.57: defenders a tad slower (boost 1.25 to 1.19, tracking and pre-catch speed 3% lower) */ /* defenders are faster than the offense: about 10% over the boosted ball carrier at equal ratings */ /* the ball carrier moves at full speed even though the game runs at 0.75x */
 function runnerStep(dt,r){
  if(r.stumble>0)r.stumble-=dt;if(r.inv>0)r.inv-=dt;if(r.jk>0)r.jk-=dt;if(r.jcd>0)r.jcd-=dt;
  let dvy=0;
@@ -624,7 +628,7 @@ function resolveCatch(){
  if(oob||r.y<=.8||r.y>=39.2||r.x>=CATCH_END){inc('OUT OF BOUNDS');return}   /* v5.18 (owner: 'send the catch fix'): past the end line too (a catch at x 110-112 used to score) */
  let dd=99,nd=null;for(const d of G.defs){const x=dst(d,r);if(x<dd){dd=x;nd=d}}
  if(dd2<rd-.5&&dd2<1.7&&grn()<(.32+(o.def-5)*.03+(5-acc)*.01)*intBehind(n2,L)){intercept(L.x,L.y);return}
- const pc=clamp(CATCH_BASE+(G.pat?.08:0)+.076*Math.min(dd,5)+.04*((r.cat!=null?r.cat:R.wr)-5)+.025*(acc-5)-Math.max(0,b.d0-22)*.01-(o.def-5)*.015-Math.max(0,rd-1.5)*.05-Math.max(0,2.2-dd)*.1-(G.bullet?BUL.pc:0)-(L.x-G.los<clQx()?Math.max(0,QUICK_R-dd)*clQpc(nd):0),.1,.98);   /* v3.38: a contested short catch is a little harder */
+ const pc=clamp(CATCH_BASE+(G.pat?.08:0)+.076*Math.min(dd,5)+.04*((r.cat!=null?r.cat:R.wr)-5)+.025*(acc-5)-Math.max(0,b.d0-22)*.01-(o.def-5)*.015-Math.max(0,rd-1.5)*.05-Math.max(0,2.2-dd)*.1-(p.dw==null||dd>2.2?0:Math.min(WAIT_MAX,Math.max(0,(p.rw==null?p.t:p.rw)-p.dw-WAIT_T)*.6))-(G.bullet?BUL.pc:0)-(L.x-G.los<clQx()?Math.max(0,QUICK_R-dd)*clQpc(nd):0),.1,.98);   /* v3.38: a contested short catch is a little harder */
  const open=dd>=4.5; /* v1.61: a wide open receiver (no defender within 4.5 yards) with the ball in his ring catches it about every time (a bullet still costs .12) */ /* v1.60: a defender within 2.2 yards makes it a contested catch: up to -.09 */
  if(grn()<(open?Math.max(pc,.995-(G.bullet?BUL.pc:0)):pc)){
   engEmit('CATCH',{x:r.x,y:r.y});G.st.comp++;if(p.deep)r2g().dc++;p.wc=dd;p.ct={x:r.x,y:r.y};for(const d of G.defs){d.spd=d.spdFull;d.lock=0}G.ol.forEach(o=>o.lock=0);p.ball=null;p.phase='run';p.runner=r;r.jk=0;r.rating=r.sr!=null?r.sr:R.wr;r.inv=(r.x-G.los>=12||r.x-G.los<QUICK_X||G.def&&G.def.fam==='M'?0:.25);   /* v3.38: no free step after a short catch */   /* v3.21: no untouchable moment against man coverage (the defender is on him) */   /* v3.13: no untouchable moment after a catch 12+ yards downfield */

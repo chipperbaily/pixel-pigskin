@@ -36,7 +36,7 @@ const RCW={step:2,open:3.5,long:3.4,lost:6,lostX:8};
 function rcWhy(kind,x,p,pass){try{
  const why=[],l=G.los,m=p.mst|0,o={why,after:{missed:m},thr:null,sack:null},g=x-l,bl=d=>!!d&&!G.dl.includes(d),pos=RC_GRP;
  if(kind==='sack'){const d=p.sk;if(!d){if(p.t>=RCW.long)why.push('HELD_IT_TOO_LONG');return o}const r=(p.rs||[]).find(q=>q.d===d);o.sack={pos:pos(d),blitz:bl(d),t:Math.round(p.t*10)/10};
-  why.push(r&&(r.edge||!r.b)?bl(d)?'FREE_BLITZER':'NOBODY_BLOCKED_HIM':p.t>=RCW.long?'HELD_IT_TOO_LONG':bl(d)?'BLITZ_GOT_HIM':'BLOCK_BEATEN');return o}
+  why.push(r&&!r.b?bl(d)?'FREE_BLITZER':'NOBODY_BLOCKED_HIM':p.t>=RCW.long?'HELD_IT_TOO_LONG':bl(d)?'BLITZ_GOT_HIM':'BLOCK_BEATEN');return o}
  if(pass&&p.tt!=null){const rm=p.wr;o.thr={open:rm==null?null:rm>=RCW.open?'open':rm>=RCW.step?'step':'covered',moving:!!p.wm};
   if(kind==='incomplete'||kind==='int'||kind==='pick6'){if(p.away)return o;const by=kind==='incomplete'?p.why==='BROKEN UP'?p.wby:null:p.ret?p.ret.car:p.land&&rcNearDef(p.land);
    if(by&&pos(by)==='S'&&p.land&&p.land.x-l>=12)why.push('SAFETY_HELP');if(p.why==='DROPPED')why.push('DROPPED');if(rm!=null&&rm<RCW.step)why.push('INTO_COVERAGE');if(p.wm)why.push('ON_THE_RUN')}
@@ -268,7 +268,7 @@ function odTry(o){
  if(kind==='to'){
   const dn4=down>=4,r=grn();
   if(dn4)push(grn()<.5?'pass':'run','down',0,{u:.6});
-  else if(r<.6)push('pass','int',0,{u:.4});else push(grn()<.5?'run':'pass','fum',0,{u:.5});
+  else if(r<.6||!FUM_ON)push('pass','int',0,{u:.4});else push(grn()<.5?'run':'pass','fum',0,{u:.5});
   return{pl,spot,kind,sub,scr:sc}}
  if(sub==='punt'){push('punt','punt',0,{u:.3});return{pl,spot,kind,sub,scr:sc}}
  push('fg','fg',0,{u:.3,dist:Math.max(18,Math.round(117-spot))});return{pl,spot,kind,sub,scr:sc}}
@@ -362,6 +362,7 @@ function simOpp(start,call){
  /* v1.95: the clock. A scoring drive needs time: with less than TMIN seconds left in the half (or the game) the odds of a touchdown or field goal fall off fast (6 s left is about 1.2% of normal; 0 s is zero). Overtime has its own clock and is not limited. Applied after the clamps above on purpose so the .08 floor cannot bring the odds back. */
  {const left=G.ot?1e9:G.half||G.clock<=G.qLen*2?G.clock:G.clock-G.qLen*2,TMIN=Math.max(18,G.qLen*.176);
   if(left<TMIN){const f=Math.pow(Math.max(0,left)/TMIN,4);pTD*=f;pFG*=f}}
+ if(!FUM_ON)pTO*=.6;   /* #775: 4 in 10 of these turnovers were fumbles; the drive goes on and ends in a punt */
  const r=grn(),time=G.qLen*grnd(.22,.45)*(late&&lead?1.3:late&&trail?.8:1),plays=gri(3,9);let out;
  if(r<pTD){const pts=grn()<oppXp()?7:6;out={pts,next:25,kind:'td',sub:'td',yd:Math.round(100-start),text:plays+' PLAYS, '+Math.round(100-start)+' YDS · TOUCHDOWN! (+'+pts+')'}}
  else if(r<pTD+pFG){ /* v3.27: where the drive stalls (spot), the distance from there, and kMake with their kicker and their along wind (x.95: they aim a little worse than perfect); past their range the drive punts instead */

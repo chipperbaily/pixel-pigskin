@@ -90,6 +90,6 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
  ok(!N.a0&&N.a1&&!N.a2,'the hub asks once after the first game; NOT NOW ends it '+JSON.stringify(N));
  // existing keys unchanged
  const keys=await E(()=>Object.keys(localStorage).map(k=>k.replace(/L[a-z0-9]+/,'<id>')).filter((v,i,a)=>a.indexOf(v)===i).sort());console.log('keys:',keys.join(' '));
- ok(keys.every(k=>/^pixelPigskin\.(idx|playbook|s\.<id>(\.bak)?|safeask|style|usg|fg|tut|lastv|pres|lvseen|keep3|tutOld|engown|v626|coach|pdshare|statsq|drive)$/.test(k)||k==='pp_dev'),'only the existing storage keys are used (v3.61: + safeask, pp_dev set by this test)');
+ ok(keys.every(k=>/^pixelPigskin\.(idx|playbook|s\.<id>(\.bak)?|safeask|style|usg|fg|tut|lastv|pres|lvseen|keep3|tutOld|engown|v626|coach|pdshare|statsq|drive|pullNew)$/.test(k)||k==='pp_dev'),'only the existing storage keys are used (v3.61: + safeask, pp_dev set by this test)');
  ok(errs.length===0,'no page errors '+errs.join('|'));
  await b.close();console.log(fails?'FAILED '+fails:'ALL PASS');process.exit(fails?1:0)})();

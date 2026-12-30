@@ -124,7 +124,7 @@ function bxModel(){
  const V=(id,i)=>String(se.P[id].v[i]|0);
  const sec=[
   {h:'TEAM',head:['','TOTAL','PER GAME'],rows:[['GAMES',String(g),''],['RECORD',T.w+'-'+T.l+(T.t?'-'+T.t:''),''],['POINTS FOR',String(T.pf),pg(T.pf)],['POINTS AGAINST',String(T.pa),pg(T.pa)],['TOTAL YARDS',String(f[14]),pg(f[14])],['FIRST DOWNS',String(f[0]),pg(f[0])],
-   ['PASSING',f[2]+'/'+f[1]+' - '+f[3]+' YDS',''],['PASS TD / INT',f[4]+' / '+f[5],''],['RUSHING',f[6]+' CAR - '+f[7]+' YDS',''],['RUSH TD',String(f[8]),''],['SACKED',String(f[9]),pg(f[9])],['FUMBLES LOST',String(f[10]),''],['FIELD GOALS',f[11]+'/'+f[12],''],['YARDS ALLOWED',String(T.al.yd),pg(T.al.yd)],['TURNOVERS',String(f[16]),pg(f[16])]]}];
+   ['PASSING',f[2]+'/'+f[1]+' - '+f[3]+' YDS',''],['PASS TD / INT',f[4]+' / '+f[5],''],['RUSHING',f[6]+' CAR - '+f[7]+' YDS',''],['RUSH TD',String(f[8]),''],['SACKED',String(f[9]),pg(f[9])],...(f[10]>0?[['FUMBLES LOST',String(f[10]),'']]:[]),['FIELD GOALS',f[11]+'/'+f[12],''],['YARDS ALLOWED',String(T.al.yd),pg(T.al.yd)],['TURNOVERS',String(f[16]),pg(f[16])]]}];
  const pa=by(0,1);if(pa.length)sec.push({h:'PASSING',head:['PLAYER','C/A','YDS','TD','INT'],rows:pa.map(id=>[nm(id),V(id,1)+'/'+V(id,0),V(id,2),V(id,3),V(id,4)])});
  const ru=by(6,1);if(ru.length)sec.push({h:'RUSHING',head:['PLAYER','CAR','YDS','TD'],rows:ru.sort((x,y)=>(se.P[y].v[7]|0)-(se.P[x].v[7]|0)).map(id=>[nm(id),V(id,6),V(id,7),V(id,8)])});
  const rc=by(9,1);if(rc.length)sec.push({h:'RECEIVING',head:['PLAYER','REC','YDS','TD'],rows:rc.sort((x,y)=>(se.P[y].v[10]|0)-(se.P[x].v[10]|0)).map(id=>[nm(id),V(id,9),V(id,10),V(id,11)])});

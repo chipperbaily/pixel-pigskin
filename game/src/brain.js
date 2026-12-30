@@ -46,7 +46,7 @@ const PRESETS={
  mid:{RUNS:'steer',RUNSHARE:.08,YARDW:.06,Z_YARDW:.06,M_YARDW:.06,OPEN:1.2,MAXWAIT:3.0,MINWAIT:1.0,PICKTOP:4,NORP:1,AIMERR:3.3,PAT:'chart',GO4:'short',OOBPAD:.5,STEERCAP:.7,RUNPLAY:'outside'},   /* 1.3: STEERCAP .7 (the brake flag is not needed), outside run when obs.runs is sent */
  /* real (v1.3): between mid and lab, fitted on 200 lab games a cell for the four realism targets (sacks .5-1.5, interceptions 1.0-1.5, completion 55-65 %, yd/att 9-12). EDGEPEN keeps throws off the sidelines. See claude/pixel-pigskin-bots-run-choice-report.md. */
  real:{RUNS:'steer',RUNSHARE:.08,YARDW:.06,Z_YARDW:.06,M_YARDW:.06,OPEN:7,PRESS:1.0,MAXWAIT:3.0,MINWAIT:1.0,PICKTOP:4,NORP:1,AIMERR:3.4,PAT:'chart',GO4:'short',OOBPAD:.5,STEERCAP:.7,RUNPLAY:'outside',EDGEPEN:2,EDGEW:5}};
-const DEFAULTS={OPEN:2.2,MINWAIT:.55,PRESS:3.0,MAXWAIT:2.6,DEAD:.8,AIMERR:.4,TICK:.05,PREDH:.5,ARMPEN:.5,YARDW:.06,OBPEN:3,TAX:4,TREAD:.45,TMAN:.8,READWAIT:1,ROTYW:.08,RUSHK:1.3,RUSHCL:.8,ZDROP:1,MANDROP:2,
+const DEFAULTS={FEEL:0,OPEN:2.2,MINWAIT:.55,PRESS:3.0,MAXWAIT:2.6,DEAD:.8,AIMERR:.4,TICK:.05,PREDH:.5,ARMPEN:.5,YARDW:.06,OBPEN:3,TAX:4,TREAD:.45,TMAN:.8,READWAIT:1,ROTYW:.08,RUSHK:1.3,RUSHCL:.8,ZDROP:1,MANDROP:2,
  ROTMV:1.2,DEEPD:8,MLDIST:3,MLN:2,BLITZN:5,B_MINWAIT:.45,B_PRESS:1.5,B_OPEN:1.5,B_SHORT:.15,B_NEAR:.03,M_YARDW:0,Z_YARDW:.16,PICKTOP:8,SHORTYD:3,LONGYD:8,RZ:10,TWOFR:.3,
  LONG3:7,SHORT3:3,RUNSHORT:1.6,RUN3SHORT:1.8,SHARE_K:.5,NOADJ:0,NORP:0,RANDCALL:0,DEEPCALL:0,ST_LOOK:.7,ST_RANGE:14,ST_CLOSE:9,ST_JUKE:2.0,ST_JCD:.8,ST_EDGE:5,ST_GAIN:1,RUNSHARE:.35,OOBPAD:0,HOLE_GAIN:1,STEERCAP:1,HOLE_AHEAD:.5,HOLE_NEAR:3.5,HOLE_LAT:2.5,HOLE_K:2,EDGEPEN:0,EDGEW:3};
 const CALLW0={base:{quick:.5,med:1,deep:.5},short:{quick:3,med:0,deep:-2},long:{quick:-1.5,med:1.5,deep:1.5},rz:{gl:1.2,deep:-3,quick:.5},twomin:{side:4},hi2:{deep:-.8,med:.5},hi1:{deep:.8},manlook:{quick:.4,med:.3}};
@@ -198,9 +198,9 @@ function makeBrain(opts){
   if(P.pending){if(t>=P.pending.at)return fire(o);return null}
   if(t<P.next)return null;P.next=t+C.TICK;
   const blitz=!!P.blitz,minwait=blitz?C.B_MINWAIT:(STEP2&&C.READWAIT&&!C.NOADJ?Math.max(C.MINWAIT,C.TMAN):C.MINWAIT),open=blitz?C.B_OPEN:C.OPEN,press=C.PRESS*(blitz?C.B_PRESS:1);
-  if(t<minwait)return null;
-  const ctx={rtMean:(RTLO+RTHI)/2,blitz,yardw:(P.man?C.M_YARDW:P.zone?C.Z_YARDW:C.YARDW)+(P.rot?C.ROTYW:0)};
   const q=o.qb;let dq=99;for(const d of o.defenders){const s=dist(d,q);if(s<dq)dq=s}
+  if(t<minwait&&!(t>=C.TMAN&&dq<=C.FEEL))return null;   /* #783: a rusher within FEEL yd: he doesn't wait any longer (0 = off, as before) */
+  const ctx={rtMean:(RTLO+RTHI)/2,blitz,yardw:(P.man?C.M_YARDW:P.zone?C.Z_YARDW:C.YARDW)+(P.rot?C.ROTYW:0)};
   if(o.qp&&!o.qp.set&&dq>press)return null;   /* v4.93 (#208): on a ROLL / BOOT he waits until he is set, unless the rush is on him */
   let best=null;for(const r of o.receivers){if(!qpOk(o,r))continue;const sr=scoreRec(o,r,ctx);if(!best||sr.s>best.s)best=sr}
   if(!best)return null;

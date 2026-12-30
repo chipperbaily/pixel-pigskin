@@ -25,13 +25,14 @@ let n=0,bad=0;const ok=(c,m)=>{n++;if(!c)bad++;console.log((c?'ok   ':'FAIL ')+m
   ok(true,T+'PRACTICE lines up');await sleep(500);
   const keep=async ms=>{if(look==='3d'&&await until(()=>[...document.querySelectorAll('button')].some(e=>/^KEEP 3D/.test(e.textContent.trim())&&e.getBoundingClientRect().width),ms))await say('^KEEP 3D')};await keep(9000);   /* a slow computer asks once */
   const can=await E(()=>!!(N3.v&&typeof N3.v.options==='function'));await tap('[data-prc="tune"]');
+  if(eng==='new'&&cam==='classic'&&can){/* v6.54 (#766): PIXEL VIEW has NORMAL, HIGH and WIDE */ok(!!await tile(),T+'CAMERA STYLE is there in PIXEL VIEW');ok(!(await fits()).length,T+'the tiles fit '+(await fits()).join());await shot('pv');await c.close();continue}
   if(eng!=='new'||cam==='classic'||!can){ok(await tile()===null,T+'no CAMERA STYLE here'+(eng==='new'&&!can?' (this pack takes no style at once)':''));ok(!(await fits()).length,T+'the tiles fit '+(await fits()).join());await shot('none');await c.close();continue}
   const base=await pic();ok(await tile()==='NORMAL',T+'the tile says '+await tile()+', picture '+base);const F=await fits();ok(!F.length,T+'the tiles fit '+F.join());await shot('normal');
   const seen=[['NORMAL',base]];for(let k=0;k<4;k++){await tap('[data-prc="t:pk.cam_preset"][data-v="1"]');const w=await tile(),q=await pic();seen.push([w,q]);ok(far(q,base)>4,T+w+' changes the picture at once, by '+far(q,base)+' px');await shot(w)}
   ok(['NORMAL','ARCADE','CLOSE','HIGH','WIDE'].every(w=>seen.some(s=>s[0]===w)),T+'five styles: '+seen.map(s=>s[0]).join());
   await tap('[data-prc="t:pk.cam_preset"][data-v="1"]');ok(await tile()==='NORMAL'&&far(await pic(),base)<=3,T+'round to NORMAL, the picture as before');
   if(full){for(let k=0;k<5&&await tile()!=='HIGH';k++)await tap('[data-prc="t:pk.cam_preset"][data-v="1"]');const hi=await pic();
-   await tap('[data-prc="t:n3cam"][data-v="1"]');for(let k=0;k<3&&await E(()=>n3SetCam()!=='classic');k++)await tap('[data-prc="t:n3cam"][data-v="1"]');ok(await tile()===null,T+'CAMERA on PIXEL VIEW: the tile goes');
+   await tap('[data-prc="t:n3cam"][data-v="1"]');for(let k=0;k<3&&await E(()=>n3SetCam()!=='classic');k++)await tap('[data-prc="t:n3cam"][data-v="1"]');ok(!!await tile(),T+'CAMERA on PIXEL VIEW: the tile stays (v6.54)');
    for(let k=0;k<3&&await p.evaluate(()=>window.__ev('()=>n3SetCam()'))!==cam;k++)await tap('[data-prc="t:n3cam"][data-v="1"]');ok(await tile()==='HIGH',T+'back on '+cam+': '+await tile());
    await tap('[data-prc="tune"]');await line();await sleep(600);ok(far(await pic(),base)>4,T+'it stays after CLOSE, '+far(await pic(),base)+' px (HIGH was '+far(hi,base)+')');
    /* a rep by finger: SNAP, then nothing; it ends and the next one lines up */

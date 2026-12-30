@@ -83,6 +83,8 @@ const P={
  fpYsCap:10, /* round 3: the start effect on the yard scale above the 25 stops growing after this many yards (a 75 = no cap, as 1.1). FITTED */
  fpYsLo:0, fpYsHi:0.00294, /* the start spot's effect on the yard scale, per yard below / above the 25 (the game's start-spot rule: a good start is worth more than a bad one costs) */
  /* --- turnovers: a pass attempt is intercepted with int0, a run / completion / sack is fumbled away with fum0; both are scaled by exp(-toE * edge) and the call's TO factor --- */
+ fgLastQ:.075, lastQ:.28, /* #781 (Check, Dec 29), in quarters. fgLastQ: no time for another play: a field goal on ANY down at the end of a half, or tied / behind by up to 3 at the end of the game. lastQ: behind and it will not see the ball again (three kneels and a punt take as long): on 4th down it never punts, whatever the distance, and never kicks when a field goal is not enough. 0 = off */
+ fumOn:0,   /* #775 (owner, Dec 29: 'no more fumbles'): 0 = a lost fumble's dice are still drawn, but the play simply counts; 1 = fumbles as before. FUM_ON (p2.js) is the same switch for the plays on the field */
  fum0:0.00781, toE:0.13182, intDepth:[0,2],
  toR0:0, toR1:0.14825, toR2:0.54062, toR3:0.70807, toRN:8, /* the turnover RAMP. Round 2 had a straight line from toR0 (first snap) to the full chance at toRN plays. Round 3: a bent line through the share of the full chance at 0, 1, 2 and 3 plays so far (toR0, toR1, toR2, toR3), then a straight line up to the full chance at toRN plays (toRN 3 or less = full at 3). The game's own drives have almost no turnover on the first two snaps and then turn the ball over more and more often as they run. FITTED */    /* round 2: a turnover ramp. The first snap of a drive is a small fraction (toR0) of the full turnover chance, rising in a straight line to the full chance after toRN plays (the game's own drives have no turnover on the first snap and few on the second). FITTED */
  fgDistE:1.96412,           /* round 2: the longest field goal grows by this many yards per unit of effective edge, so good offenses kick from farther (the game's FG share rises with level). FITTED */
@@ -272,6 +274,10 @@ function simDrive(ctx,rng){
   const tg_=[];if(kneels)tg_.push('KNEEL');if(nDrill)tg_.push('TWO-MINUTE DRILL');if(fgWhy)tg_.push(fgWhy);if(wentFor)tg_.push('GO FOR IT');if(nMilk)tg_.push('MILKING THE CLOCK');
   if(tg_.length){out.tag=tg_[0];out.tags=tg_}if(kneels)out.kneels=kneels;
   return out}
+ function kickFG(dist){const dt=secs(P.tKick);t+=dt;const made=rng()<clamp(P.fgP0-P.fgSlope*Math.max(0,dist-P.fgD0),P.fgMin,.99);
+     rec(down,tg,spot,'fg','fg',0,dt,0,0);
+     if(made){pts=3;next=P.kickSpot;return finish('fg')}
+     next=clamp(100-Math.min(spot,85)+P.fgmAdd,P.fgmNextMin,P.fgmNextMax);return finish('fgm')}
  for(;;){
   if(np>=P.maxPlays){ /* the 26-play cap: the drive ends as a punt from here (never seen in 100,000 drives) */
    const dt=secs(P.tKick);t+=dt;const land=spot+puntLen();next=land>=100?P.tbNext:clamp(100-land+Math.floor(rng()*(P.puntRet+1)),5,P.puntNextMax);rec(down,tg,spot,'punt','punt',0,dt,0,0);return finish('punt')}
@@ -279,6 +285,9 @@ function simDrive(ctx,rng){
   const gRem=ot?Infinity:clockGame-t,hRem=ot?Infinity:left-t;
   const dr=!ot&&trail&&(hRem<=P.drHalfQ*qLen||(diff<=-P.drBig&&gRem<=P.drGameQ*qLen)),mk=!ot&&lead&&gRem<=P.milkQ*qLen;
   const toGo=Math.min(10,100-spot);
+  const eog=!ot&&gRem-hRem<.01,lastCh=eog&&trail&&gRem<=P.lastQ*qLen;
+  if(down<4&&!ot&&hRem<=P.fgLastQ*qLen&&(!eog||(diff<=0&&diff>=-3))&&100-spot+17<=fgMax){   /* #781: the last play is the kick */
+   if(eog)fgWhy=diff===-3?'FIELD GOAL TO TIE':'FIELD GOAL TO TAKE THE LEAD';return kickFG(100-spot+17)}
   if(down===4){
    const rem=100-spot,dist=rem+17,canFG=dist<=fgMax,desp=trail&&late&&(left-t)<=P.desperate;
    const shiftA=P.goTgAggr*(sty.aggr-.5)*2; /* round 5 (1.4): the aggr rule is graded. At aggr .5 (shiftA 0) it is the fitted rule, tg <= goTg, with no random draw; otherwise a 4th down one yard past the whole-yard limit is gone for with chance floor(goTg) + 1 + shiftA - tg (0..1), so aggr .3 and .35 differ and .6 is a little bolder than .5 */
@@ -288,16 +297,13 @@ function simDrive(ctx,rng){
    if(!ot&&!desp){
     if(trail&&gRem<=P.goLateQ*qLen){ /* trailing late: a field goal that ties or takes the lead, otherwise go for it */
      if(canFG&&diff>=-3&&(diff>-3||gRem<=P.tieFgQ*qLen)){if(goFor)goFor=false;fgWhy=diff===-3?'FIELD GOAL TO TIE':'FIELD GOAL TO TAKE THE LEAD'}
+     else if(lastCh&&!(canFG&&(diff>=-3||diff<-8)))goFor=true;
      else if(!goFor&&tg<=clamp(P.goLateTg+P.goLateAggr*(sty.aggr-.5)*2,2,14))goFor=true}
     else if(canFG&&(hRem<=P.eohQ*qLen||(lead&&gRem<=P.milkQ*qLen)))goFor=false; /* take the points at the end of a half, or when leading late */
     else if(goFor&&canFG&&tg>1&&dist<=P.earlyKickDist&&gRem>P.lateQ*qLen&&sty.aggr<P.earlyKickAggr)goFor=false; /* take the points early in a game: a short field goal is nearly sure */}
    if(goFor)wentFor++;
    if(!goFor&&!desp){
-    if(canFG){ /* field goal */
-     const dt=secs(P.tKick);t+=dt;const made=rng()<clamp(P.fgP0-P.fgSlope*Math.max(0,dist-P.fgD0),P.fgMin,.99);
-     rec(4,tg,spot,'fg','fg',0,dt,0,0);
-     if(made){pts=3;next=P.kickSpot;return finish('fg')}
-     next=clamp(100-Math.min(spot,85)+P.fgmAdd,P.fgmNextMin,P.fgmNextMax);return finish('fgm')}
+    if(canFG)return kickFG(dist); /* field goal */
     const dt=secs(P.tKick);t+=dt;const land=spot+puntLen();
     next=land>=100?P.tbNext:clamp(100-land+Math.floor(rng()*(P.puntRet+1)),5,P.puntNextMax);rec(4,tg,spot,'punt','punt',0,dt,0,0);return finish('punt')}
   }
@@ -321,12 +327,12 @@ function simDrive(ctx,rng){
   const isPass=rng()<pp,dn=down,tg0=tg,sp0=spot;let y=0,res,ty=isPass?'pass':'run',dt,turn=0;
   if(isPass){
    const r=rng(),sk1=E?clamp(sk+E.sack,.01,.3):sk,pi1=E?pint_*E.int:pint_,ic1=E?clamp(ic+E.inc,.05,.7):ic;
-   if(r<sk1){y=-(3+Math.floor(rng()*7));res='sack';dt=secs(P.tSack,tm);if(rng()<pfum_){turn=2}}
+   if(r<sk1){y=-(3+Math.floor(rng()*7));res='sack';dt=secs(P.tSack,tm);if(rng()<pfum_&&P.fumOn){turn=2}}
    else if(r<sk1+pi1){res='int';dt=secs(P.tInt,tm);turn=1;y=P.intDepth[0]+Math.floor(rng()*(P.intDepth[1]-P.intDepth[0]+1))}
    else if(r<sk1+pi1+ic1){res='inc';dt=secs(P.tInc,tm)}
-   else{y=Math.max(1,Math.round(pickMix(E?dnMix(mixX,E.deep):mixX,rng)*ys*P.passYs*dYX));res='comp';dt=secs(P.tComp,tm);if(y<100-spot&&rng()<pfum_)turn=2}
+   else{y=Math.max(1,Math.round(pickMix(E?dnMix(mixX,E.deep):mixX,rng)*ys*P.passYs*dYX));res='comp';dt=secs(P.tComp,tm);if(y<100-spot&&rng()<pfum_&&P.fumOn)turn=2}
   }else{
-   y=pickMix(P.runMix,rng);if(y>0)y=Math.round(y*ys*P.runYs*(E?E.run:1));if(E&&E.stuff&&rng()<E.stuff)y=Math.min(y,Math.floor(rng()*3)-1);res='run';dt=secs(P.tRun,tm);if(rng()<pfum_)turn=2}
+   y=pickMix(P.runMix,rng);if(y>0)y=Math.round(y*ys*P.runYs*(E?E.run:1));if(E&&E.stuff&&rng()<E.stuff)y=Math.min(y,Math.floor(rng()*3)-1);res='run';dt=secs(P.tRun,tm);if(rng()<pfum_&&P.fumOn)turn=2}
   if(!turn&&res!=='sack'&&y<tg&&(tg<=P.cvTg||(P.cvF>0&&np===2&&down===3))){let cv=(down===3?P.cv3:down===4?P.cv4:0)*cvM;if(P.cvF>0&&np===2&&down===3)cv=1-(1-cv)*(1-P.cvF);if(cv>0&&rng()<cv){y=tg;if(res==='inc')res='comp'}}
   if(P.stallS>0&&!turn&&np===5&&down===3&&y>=tg&&y<100-spot&&rng()<P.stallS){y=Math.max(0,tg-1)}
   if(dr&&!turn&&res==='comp'&&rng()<P.drSide*lam)dt=secs(P.drSideT); /* a sideline catch stops the clock */

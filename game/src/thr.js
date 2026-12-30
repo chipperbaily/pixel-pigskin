@@ -15,8 +15,8 @@ const WAYS=[['PICK','THE GAME PICKS','pick'],['HOLD','HOLD FOR A LOB','hold'],['
 const way=()=>{if(!has(56))return'HOLD';let v='HBUL';try{v=setGet('n3way')}catch(e){quiet('thr:way',e)}return WAYS.some(w=>w[0]===v)?v:'HBUL'}   /* v6.33 (#686, the owner: 'yes for hold=bullet'): what everyone starts with, so a tap is a normal throw, as with PULL */,
  wayN=()=>WAYS.find(w=>w[0]===way());
 function ctx(){if(!has(56))return{};return{starts:starts(),called:G&&G.mode==='presnap'&&PEN.p?PEN.p.state:null,walk:n3Pre()&&n3Walk(),bulletOk:okBul(),...(has(57)&&pull()?{qbJuke:true}:{}),padWay:wayN()[2]}}
-/* #609: PULL's look on the field (view L3D 1.71+; an older one ignores it): small numbers, the boxes while he holds the ball or it is in the air (PIXEL shows them at every level and style), the rush bar over the QB, the line of the pull */
-function marks(m,st){if(!has(56)||!pull()||N3.pm)return;m.pull=true;const b=st.ball&&st.ball.state;if(st.phase==='live'&&!st.run&&(b==='held'||b==='air'))m.boxes=true;const tp=N3.tp;if(tp&&b==='held'){if(tp.rush)m.rush=tp.rush;if(tp.marks&&tp.marks.drag)m.drag=tp.marks.drag}}
+/* #609: PULL's look on the field (view L3D 1.71+; an older one ignores it): since v6.52 (#786, the owner) the round labels of BUTTONS, no boxes and no small numbers; the rush bar over the QB, the line of the pull */
+function marks(m,st){if(!has(56)||!pull()||N3.pm)return;const b=st.ball&&st.ball.state,tp=N3.tp;if(tp&&b==='held'){if(tp.rush)m.rush=tp.rush;if(tp.marks&&tp.marks.drag)m.drag=tp.marks.drag}}
 /* a tap on the BULLET button; the pack puts it back when the play ends */
 function press(){try{if(bul()&&N3.T&&N3.T.bullet){N3.T.bullet();return true}}catch(e){quiet('thr:press',e)}return false}
 const isBul=()=>!!(N3.tp&&N3.tp.bullet);

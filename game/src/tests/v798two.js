@@ -1,0 +1,18 @@
+/* #798, #799 (Gameplay, Dec 30) COVER 2 MAN HAS FIVE MEN ON FIVE RECEIVERS, and NO TWO DEFENDERS ON ONE SPOT. Node only, about 20 s.  node v798two.js [engine.js]
+   1 in COVER 2 MAN each of the five receivers has his man, on every pass play, both directions; 2 WR3 is seldom alone at 2 s; 3 every play against every call, levels 1 and 10, middle and hash, own 25 and their 6: nobody within .95 yd of another (linemen apart from each other not counted), all inside the field, nobody past the line. */
+const fs=require('fs'),path=require('path'),F=process.argv[2]||path.join(__dirname,'..','engine.js');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
+const src=fs.readFileSync(F,'utf8'),T=src.replace('root.PPENGINE={',()=>'root.__ev=c=>eval(c);root.PPENGINE={');
+let s=4321;const M=Object.create(Math);for(const k of Object.getOwnPropertyNames(Math))M[k]=Math[k];M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};const g={};new Function('Math','console','globalThis',T)(M,{log(){},warn(){},error(){}},g);
+const P=g.PPENGINE,E=v=>g.__ev(v);P.newGame({});P.S().dfx='advanced';E('G.eng=null;G.tut=null;G.pat=null;G.home=null;PERSONALITY=false;DB_ON=false;S.ro=S.ro||ensureRo()');
+const IX=n=>E(`S.plays.findIndex(p=>p.name==='${n}')`),med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
+const L=E("S.plays.map((p,i)=>[p,i]).filter(([p])=>!p.run&&!p.qp&&!p.pa&&!p.trick&&!/HAIL|SCREEN/.test(p.name)).map(x=>x[1])");
+const go=(o,tick,max=3)=>{E(`DEFFORCE='${o.def}';S.diff=${o.lv||5};SET_OV.speed=4.6;G.play=null;G.bn=null;G.mode='presnap';G.poss='me';G.pat=null;G.half=true;G.clock=G.qLen*1.6;G.me=G.op=0;G.sht=[];G.mot=null;G.bd=${o.bd||0};G.flip=${o.fl?'true':'false'};G.rs=${(o.k*7919+17)|0};G.los=${o.los||40};G.down=1;G.fd=${(o.los||40)+10};S.call=${o.call};formation();ctrl.ptr=false;ctrl.sv=0;ctrl.dir=0`);
+ P.INP.snap(o.run?'run':'pass');const G=P.G(),p=G.play;let n=0;while(G.mode==='live'&&G.play===p&&p.t<max&&n++<1500){if(tick&&tick(G,p)===false)break;P.step(1/60)}return p};
+const near=(G,r)=>Math.min(...G.defs.map(d=>Math.hypot(d.x-r.x,d.y-r.y))),LL=L.length;
+
+{let n=0,b=0,w=0,o=0;for(let k=0;k<LL*2;k++){let c=null;go({k,def:'c2m',call:L[k%LL],fl:k>=LL},(G,p)=>{if(!c){c=1;const M=new Set((G.cover||[]).map(q=>q[1]));for(const r of G.recs)if(r.route!=='block'){n++;if(!M.has(r))b++}}if(p.phase!=='back')return false;if(p.t>=2){const r=G.recs[2];if(r.route!=='block'){w++;if(near(G,r)>=5)o++}return false}})}
+ ok(n>400&&b<n*.02,`1 COVER 2 MAN: a receiver without a man ${b} of ${n}`);ok(w>80&&o<w*.08,`2 WR3 with 5+ yd of room at 2 s ${o} of ${w}`)}
+{const A=E("S.plays.map((p,i)=>i).filter(i=>!S.plays[i].trick)"),D=E("DEFD.map(d=>d.id)");let n=0,b=0,out=0;const w={};for(const lv of[1,10])for(const[los,bd]of[[25,0],[45,6],[94,-6]])for(const c of A)for(const def of D){E(`DEFFORCE='${def}';S.diff=${lv};G.play=null;G.bn=null;G.mode='presnap';G.poss='me';G.pat=null;G.half=true;G.clock=G.qLen*1.6;G.sht=[];G.mot=null;G.bd=${bd};G.flip=${c%2?'true':'false'};G.rs=${c*7919+los};G.los=${los};G.down=1;G.fd=${los+10};S.call=${c};formation()`);
+  const G=P.G();if(!G.defs.length)continue;n++;let x=0;G.defs.forEach((p,i)=>{if(p.y<0||p.y>40||p.x<los+.2)out++;for(let j=i+1;j<G.defs.length;j++){const q=G.defs[j];if(G.dl.includes(p)&&G.dl.includes(q))continue;if(Math.hypot(p.x-q.x,p.y-q.y)<.95)x=1}});if(x){b++;const nm=E(`S.plays[${c}].name`)+' '+def;w[nm]=(w[nm]||0)+1}}
+ ok(n>3000&&!b,`3 two on one spot in ${b} of ${n} line-ups ${Object.keys(w).slice(0,5).join(', ')}`);ok(!out,`3 outside the field or past the line ${out}`)}
+console.log(bad?bad+' FAILED':'ALL OK');process.exit(bad?1:0);

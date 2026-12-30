@@ -7,7 +7,7 @@
    Skipped: a kind this file doesn't know, a bad entry, an id listed twice, an id in PK_HIDE (the game's right to hide one). No pack yet or an older pack: no rows, and setup.opts is not there.
    RANKED and online games never send options: the pack's own defaults play. The list of the last pack is kept (pixelPigskin.pkList), so the rows are there before the first kickoff of a session. ---------- */
 const PK_K='pixelPigskin.pk.',PK_LK='pixelPigskin.pkList',PK_HIDE=new Set(),PK_MAX=40,PKO={src:null,list:[]};
-const PK_CAMN={today:'NORMAL',tight:'CLOSE',high:'HIGH',coach:'WIDE',arcade:'ARCADE'};   /* v6.26 (#660): CAMERA STYLE, the five a player can pick; a style that isn't here any more plays as NORMAL */
+const PK_CAMN={today:'NORMAL',tight:'CLOSE',low:'LOW CLOSE',lowwide:'LOW WIDE',high:'HIGH',coach:'WIDE',arcade:'ARCADE'};   /* v6.26 (#660): CAMERA STYLE, the five a player can pick; a style that isn't here any more plays as NORMAL */
 /* v5.80 (#487): a refused row says why in the console, once, so the pack's chat can see it. Ids may have a dot; a choice may have up to 10 */
 const PK_NO=new Set();function pkoNo(o,why){try{const t='pack setting refused: '+String(o&&o.id)+' ('+why+')';if(PK_NO.has(t))return;PK_NO.add(t);console.warn(t)}catch(e){quiet('pk:pkoNo',e)}}
 function pkoCheck(a){const out=[],seen=new Set();if(!Array.isArray(a))return out;
@@ -49,7 +49,9 @@ function pkoOpts(){try{const L=pkoList();if(!L.length)return null;const o={};if(
 /* host = what the game can do for an option that needs it: {trick:1} (n3f.js). Not quarter: the length is QUICK PLAY > MORE's own row (v5.83). The game's own rows (PK_HOST) stay out of the setup */
 {const s0=peSetup;peSetup=function(){const r=s0.apply(this,arguments);try{const o=r&&pkoOpts();if(o){for(const k of PK_HOST)delete o[k];r.opts=o}}catch(e){quiet('pk:peSetup',e)}return r}}
 /* one option in the shared row look (stp.js makes the tile) */
-function pkoRow(e){const v=pkoGet(e),at=`data-pko="${hmEsc(e.id)}"`;
+/* v6.54 (#766): in PIXEL VIEW only NORMAL, HIGH and WIDE change the picture (pack 73+); the others would do nothing there, so they aren't offered and play as NORMAL */
+const pkCamL=e=>e.id==='cam_preset'&&n3CamNow()==='classic'?e.choices.filter(c=>/^(today|high|coach)$/.test(c[0])):e.choices,pkCamV=(e,L)=>{const v=pkoGet(e);return e.id!=='cam_preset'||!L.length||L.some(c=>c[0]===v)?v:L[0][0]};
+function pkoRow(e){const E=e;if(e.kind==='choice')e=Object.assign({},e,{choices:pkCamL(E)});const v=e.kind==='choice'?pkCamV(E,e.choices):pkoGet(e),at=`data-pko="${hmEsc(e.id)}"`;
  const c=e.kind==='switch'?[['0','OFF'],['1','ON']].map(([k,t])=>`<button class="btn xs ${v===(k==='1')?'sel':'alt'}" ${at} data-pkv="${k}" aria-pressed="${v===(k==='1')}">${t}</button>`).join('')
   :e.kind==='choice'?e.choices.map(([k,t])=>`<button class="btn xs ${v===k?'sel':'alt'}" ${at} data-pkv="${hmEsc(k)}" aria-pressed="${v===k}">${hmEsc(t)}</button>`).join('')
   :`<span class="pks"><input type="range" ${at} min="${e.min}" max="${e.max}" step="${e.step}" value="${v}" aria-label="${hmEsc(e.label)}"><output>${v}</output></span>`;

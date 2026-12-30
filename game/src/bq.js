@@ -132,11 +132,13 @@ function bqFigs(){if(!FX)return;const R=FIG.R||1;FX.setTransform(R,0,0,R,0,0);co
 function bqAim(){const p=G.play;if(!p)return;const ring=(L,col,pu)=>{const c0=bqP(L.x,bqLat(L.y),0);if(!c0)return;const r=catchR()*c0.k*(pu||1);FX.strokeStyle=col;FX.lineWidth=2;FX.beginPath();FX.ellipse(c0.x,c0.y,r,r*.35,0,0,7);FX.stroke()};
  if(p.phase==='air'&&p.land){ring(p.land,'rgba(255,255,255,.85)',1+Math.sin(G.t*14)*.12);return}
  const a=ctrl.aim;if(!a||p.phase!=='back')return;const dx=a.cx-a.px,dy=a.cy-a.py;if(Math.hypot(dx,dy)<cancelR()){const q=bqP(G.qb.x,bqLat(G.qb.y),1);if(q){FX.strokeStyle='#fff';FX.lineWidth=1.5;FX.beginPath();FX.arc(q.x,q.y,16,0,7);FX.stroke()}return}
- const L=aimLanding(dx,dy),q=G.qb,d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y));FX.fillStyle='#fff';
+ const{L,r:man}=PAM.aim(a,dx,dy),q=G.qb,d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y));FX.fillStyle='#fff';
  for(let i=1;i<=24;i++){const u=i/24,x=q.x+(L.x-q.x)*u,y=q.y+(L.y-q.y)*u,h=1.9*(1-u)+Math.sin(Math.PI*u)*(.1*d+1)*1.1,s=bqP(x,bqLat(y),h);if(s)FX.fillRect(s.x-1.2,s.y-1.2,2.4,2.4)}
  if(L.away){const c0=bqP(L.x,bqLat(L.y),0);if(c0){const r=catchR()*c0.k,cxp=Math.max(r+4,Math.min(BQ.cw-r-4,c0.x));FX.setLineDash([4,3]);FX.strokeStyle='#a8a8a8';FX.lineWidth=2;FX.beginPath();FX.ellipse(cxp,c0.y,r,r*.35,0,0,7);FX.stroke();FX.setLineDash([]);   /* pinned on screen */
    FX.font='bold 11px system-ui,sans-serif';const tw=FX.measureText('THROW AWAY').width,tx=Math.max(tw/2+4,Math.min(BQ.cw-tw/2-4,cxp)),ty=c0.y-r*.35-8;FX.textAlign='center';FX.lineWidth=3;FX.strokeStyle='#000';FX.strokeText('THROW AWAY',tx,ty);FX.fillStyle='#fff';FX.fillText('THROW AWAY',tx,ty)}return}   /* v5.11 (#229 3): past the sideline, grey dashed with THROW AWAY */
- ring(L,L.oob?'#a8a8a8':'#ffd400');{const c0=bqP(L.x,bqLat(L.y),0);if(c0)BLT.tag((t,x,y)=>{FX.font='bold 12px system-ui,sans-serif';FX.textAlign='center';FX.lineWidth=3;FX.strokeStyle='#000';FX.strokeText(t,x,y);FX.fillStyle='#fff';FX.fillText(t,x,y)},c0.x,c0.y-catchR()*c0.k*.35-6,BQ.cw)}let best=null,bd=8;G.recs.forEach((r,i)=>{const k=dst(r,L);if(k<bd){bd=k;best=i}});
+ ring(L,L.oob?'#a8a8a8':'#ffd400');{const c0=bqP(L.x,bqLat(L.y),0);if(c0)BLT.tag((t,x,y)=>{FX.font='bold 12px system-ui,sans-serif';FX.textAlign='center';FX.lineWidth=3;FX.strokeStyle='#000';FX.strokeText(t,x,y);FX.fillStyle='#fff';FX.fillText(t,x,y)},c0.x,c0.y-catchR()*c0.k*.35-6,BQ.cw)}
+ if(man){const s=bqP(man.x,bqLat(man.y),1);if(s)PAM.ring(FX,s.x,s.y,Math.max(12,s.k*.95),Math.max(18,s.k*1.45));return}   /* v6.52 (#785) */
+ let best=null,bd=8;G.recs.forEach((r,i)=>{const k=dst(r,L);if(k<bd){bd=k;best=i}});
  if(best!==null){const r=G.recs[best],g=predictRec(r,d/airSpd(L.x)),s=bqP(g.x,bqLat(g.y),.4);if(s){FX.strokeStyle=RCG[best];FX.lineWidth=2;FX.beginPath();FX.arc(s.x,s.y,Math.max(5,s.k*.7),0,7);FX.stroke()}}}
 /* ---- one frame (p4.js render0 calls it instead of the side field when bqOn) ---- */
 function bqRender(lo){bqSetup();bqCam();BQ.draws++;const c=lo;c.save();c.setTransform(1,0,0,1,0,0);

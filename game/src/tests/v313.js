@@ -23,9 +23,9 @@ const src=fs.readFileSync(IDX,'utf8');
  g.recs[4].route='block';g.recs[4].y=g.qb.y-3;ok(Math.abs(pp.protT()-1.2)<1e-9,'1: back and tight end both block: 1.2 ('+pp.protT()+')');
  g.recs[3].y=g.qb.y+12;g.recs[4].y=g.qb.y-10;ok(Math.abs(pp.protT()-1)<1e-9,'1: blockers out wide (10+ yards; v3.15: the limit is 9.5) do not count ('+pp.protT()+')');
  g.recs.forEach(r=>{r.route='block';r.y=g.qb.y;delete r.yb});rush(1);ok(pp.protT()<=pp.PROT.max+1e-9&&Math.abs(pp.protT()-1.4)<1e-9,'1: capped at 1.4 ('+pp.protT()+')');
- ok(/p\.T\*=protT\(\)\*RUSH_SPEED/.test(src)&&/const RUSHT=\[/.test(src),'1: the snap uses protT, RUSHT is still there');
+ ok(/p\.T\*=protT\(\)\*RUSH_SPEED/.test(src)&&!/const RUSHT/.test(src),'1: the snap uses protT, RUSHT is gone (#755)');
  /* 2 man coverage */
- ok(/if\(p\.t<1\.2&&Math\.hypot\(d\.x-\(r\.x\+1\.1\),d\.y-r\.y\)>4\)sp=Math\.max\(sp,\(d\.spdFull\|\|d\.spd\)\*PRE_DEF\)/.test(src),'2: the man catch-up only in the first 1.2 s');
+ ok(!/PRE_DEF\)/.test(src),'2: no catch-up at full speed any more (#776): a man defender runs at his own speed');
  /* 3 catching */
  ok((/r\.inv=\(r\.x-G\.los>=12\|\|\(G\.def&&G\.def\.fam==='M'\)\?0:\.25\)/.test(src)||/r\.inv=\(r\.x-G\.los>=12\|\|r\.x-G\.los<QUICK_X\|\|G\.def&&G\.def\.fam==='M'\?0:\.25\)/.test(src))&&/CATCH_BASE=\.74,/.test(src)&&/BUL=\{spd:1\.8,rng:\.7,rad:\.88,pc:\.06,/.test(src)&&/Math\.max\(0,2\.2-dd\)\*\.1-/.test(src),'3: catch edits present (inv, base .74, bullet .06, a man right there .1 (#749); v3.21 added the man-coverage rule to inv; v3.38 the short-catch rule)');
  /* 4 defense calling */

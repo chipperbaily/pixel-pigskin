@@ -78,7 +78,7 @@ function trnEnd(kind,x){const p=G.play;if(!p)return;
  const l=G.los;p.phase='done';for(const d of G.defs)d.lock=0;for(const o of G.ol)o.lock=0;
  const g=kind==='td'?Math.round(100-l):(kind==='incomplete'||kind==='int'||kind==='pick6')?0:Math.round((+x||l)-l);
  TRN.last={kind,g,def:G.def&&G.def.id,look:G.look&&G.look.id};
- G.mode='trnw';try{updCtl()}catch(e){quiet('trn:trnEnd',e)}
+ try{if(typeof XPL!=='undefined')XPL.trn(kind,g)}catch(e){quiet('trn:trnEnd',e)}G.mode='trnw';try{updCtl()}catch(e){quiet('trn:trnEnd',e)}
  const tips=trnTips(kind,g,p);trnBar(tips)}
 function trnTips(kind,g,p){const d=G.def,lk=G.look,flip=!!G.dfo,out=[];
  const res=kind==='td'?'TOUCHDOWN':kind==='int'||kind==='pick6'?(flip?'YOU PICKED IT OFF':'INTERCEPTED'):kind==='sack'?(flip?'YOU GOT THE SACK':'SACKED'):kind==='incomplete'?'INCOMPLETE':kind==='fumble'?'FUMBLE':g>0?(flip?'THEY GAINED '+g:'GAIN OF '+g):g<0?'LOSS OF '+(-g):'NO GAIN';

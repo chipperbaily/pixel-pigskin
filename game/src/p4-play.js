@@ -199,9 +199,10 @@ function optDrawMesh(){const p=G.play;if(!p||!p.opt||p.opt.done||G.dfo)return;co
  if(hnText('TAP QB TO KEEP',sz,'#ffd400',st,cs,q)||hnText('KEEP?',sz,'#ffd400',st,cs,q))HNB.opt=true}   /* every other player, the read end too, stays clear of the tip */
 /* v5.93 (#585) PULL SENSITIVITY 1 to 10 (SETTINGS > PLAY, touch): 5 = as always, 1 = half as far for the same pull, 10 = 1.6 times. A weaker pull may be longer, so the longest throw stays the same; the cancel zone doesn't change. The pack uses the same factor (n3Ctx sens) */
 const pullSens=()=>{try{const v=+setGet('pullsens');return v>=1&&v<=10?v:5}catch(e){return 5}},pullF=()=>{const n=pullSens();return n<=5?.5+.125*(n-1):1+.12*(n-5)},pullMax=()=>140/pullF();
-function aimLanding(dx,dy){
+function aimSpot(dx,dy){
  const f=pullF();dx*=f;dy*=f;const q=G.qb,px=sx(q.x)-dx*3.4,py=sy(q.y)-dy*1.5;
- return aimPoint(FLIP?cam.x+(W-px)/PPY:px/PPY+cam.x,(py-FT)/UNIT)}   /* v5.11 (#229): the throw's own aim rule (p2.js aimPoint); .away = past the sideline, a throw-away */
+ return{x:FLIP?cam.x+(W-px)/PPY:px/PPY+cam.x,y:(py-FT)/UNIT}}
+function aimLanding(dx,dy){const s=aimSpot(dx,dy);return aimPoint(s.x,s.y)}   /* v5.11 (#229): the throw's own aim rule (p2.js aimPoint); .away = past the sideline, a throw-away */
 /* v2.46: letting go within about 30 CSS px of where the finger went down throws nothing (it was 14 drawing units) */
 function cancelR(){return 30/cssK()}
 function drawAim(){
@@ -211,11 +212,12 @@ function drawAim(){
  const dx=a.cx-a.px,dy=a.cy-a.py,q=G.qb,qx=sx(q.x),qy=sy(q.y)-6;
  if(Math.hypot(dx,dy)<cancelR()){cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.beginPath();cx.arc(qx,qy,Math.max(9,16/cssK()),0,6.283);cx.stroke();rtx('LET GO HERE TO CANCEL',qx,qy-Math.max(9,16/cssK())-5,6,11,'#fff','center');return} /* v2.46: no arc and no ring inside the cancel zone */
  cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=2;cx.beginPath();cx.moveTo(qx,qy);cx.lineTo(qx+dx,qy+dy);cx.stroke();
- const L=aimLanding(dx,dy),d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y)),lx=sx(L.x),rv=catchR()*UNIT,ly=L.away?(L.y<20?FT+rv:FB-rv):sy(L.y); const fl=floatF(L.x);   /* v5.11 (#229 3): a throw-away's ring is pinned just inside its sideline, so it stays on screen (3 yd out is under the scoreboard or off the bottom) */
+ const{L,r:man}=PAM.aim(a,dx,dy),d=Math.max(1,Math.hypot(L.x-q.x,L.y-q.y)),lx=sx(L.x),rv=catchR()*UNIT,ly=L.away?(L.y<20?FT+rv:FB-rv):sy(L.y); const fl=floatF(L.x);   /* v5.11 (#229 3): a throw-away's ring is pinned just inside its sideline, so it stays on screen (3 yd out is under the scoreboard or off the bottom) */
  cx.fillStyle='#fff';for(let i=1;i<=22;i++){const u=i/22,x=qx+(lx-qx)*u,y=qy+(ly-qy)*u-Math.sin(Math.PI*u)*(.1*d+1)*5*(1+.9*fl);cx.fillRect(Math.round(x)-1,Math.round(y)-1,3,3)}
  /* v5.11 (#229 3): past the sideline (L.away) the ring is grey and dashed with THROW AWAY; in the strip where a catch is ruled out (L.oob) it is grey */
  cx.strokeStyle=L.away||L.oob?'#a8a8a8':'#ffd400';cx.lineWidth=2;if(L.away)cx.setLineDash([4,3]);cx.beginPath();cx.ellipse(lx,ly,catchR()*PPY,catchR()*UNIT,0,0,6.283);cx.stroke();cx.setLineDash([]);if(!L.away)BLT.tag(rtx,lx,ly-rv-4,W);
  if(L.away){rtx('THROW AWAY',lx,ly+(L.y<20?rv+12:-(rv+26)),6,11,'#fff','center');return}   /* above a bottom ring, clear of the bottom-right buttons */
+ if(man){PAM.ring(cx,sx(man.x),sy(man.y)-12,15,20);return}   /* v6.52 (#785): the man who gets it */
  let best=null,bd=8;G.recs.forEach((r,i)=>{const k=dst(r,L);if(k<bd){bd=k;best=i}});
  if(best!==null){const r=G.recs[best],g=predictRec(r,d/airSpd(L.x));cx.strokeStyle=RCG[best];cx.lineWidth=2;cx.beginPath();cx.arc(sx(g.x),sy(g.y)-3,5,0,6.283);cx.stroke()}}
 /* v2.34: QB box white (as before), RB box yellow #ffd400 drawn solid (3.58:1 on the lighter turf stripe, 3.01:1 would be the margin at .85), each with its word in its own color */

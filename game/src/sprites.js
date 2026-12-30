@@ -9,6 +9,7 @@
    No art, or a name it doesn't know = the wing. Letters are strokes, no font. A man facing left keeps his letter the right way round.
    STYLES (since version 4, board #593): helmet.look, jersey.look and pants.look = 'matte' | 'metal' | 'chrome' | 'camo' | 'pixel' | 'carbon' | 'fade' | 'pin' | 'tiger' | 'ice' | 'hex' (the names of teamart.js).
    No look, or a name it doesn't know = plain cloth, pixel for pixel as version 2. The second colour is the piece's own: helmet.stripe, jersey.trim, pants.stripe. The sleeves follow the jersey when they have its colour.
+   TWO STRIPE COLORS ON THE HELMET (version 8, Dec 30 2026): helmet.stripe2 = the second stripe color, down the middle of a wider stripe; helmet.edge = 1: the other way round, stripe in the middle and stripe2 outside. None given = as before, pixel for pixel.
    TWO COLORS AND STRIPES (version 7, Dec 29 2026): helmet.second, jersey.second, pants.second = the second colour of fade, pin, tiger, camo, pixel, carbon, ice, hex (none = as before); socks.lines, jersey.lines = 'none' | 'one' | 'two' | 'three' | 'wide' | 'half' (none given = the one band of before); jersey.band = the colour of the sleeve stripes (else the trim).
    A greenish uniform gets a pale line all round (grass(), EDGE). The helmet logo is T.badge as big as in version 6.
    CALLS: make(u,skin,pose,ph,face,R,sc,mk) -> {c,ax,ay}  (u = a uniform, skin = SK[tone][0], pose stand|ready|p3|run, ph 0..1 run phase in 8ths,
@@ -20,7 +21,7 @@ var PPSPR=(function(){
 'use strict';
 const T={badge:.74,L1:3.7,L2:3.5,TO:4.5,UA:2.7,FA:2.5,neck:2.45,stride:0.88,rlean:0.28,leg:1.65,arm:1.3,body:1.0,pads:1.0,head:0.9,hand:1.35,belt:0.8,pstripe:0.6,hstripe:0.75,mask:0.5,logo:1,num:0.55,tv:0.85,eye:1,gloss:0.35,seam:0.2,seamK:0.25,shade:0.17,hi:0.2,line:0.42,ink:'#0d1220'};
 const SK=[['#f1c9a0','#d9a97c'],['#c68c5f','#a96f45'],['#8a5a3b','#6e4429']];
-const hx6=h=>typeof h==='string'&&/^#[0-9a-fA-F]{6}$/.test(h)?h:'#808080',fgHx=(v,d)=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v:d;
+const hx7=h=>typeof h==='string'&&/^#[0-9a-fA-F]{6}$/.test(h);const hx6=h=>typeof h==='string'&&/^#[0-9a-fA-F]{6}$/.test(h)?h:'#808080',fgHx=(v,d)=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v:d;
 const FG_OL={w:.45,col:c=>shK(c,.5)};
 const SCALE=1.15,FG_W=22,FG_H=24,FG_AX=11,FG_AY=22,FRB={W:14,H:20,AX:7,AY:19},FGSH=[5.75,1.3,.2],PI=Math.PI;
 const shK=(h,k)=>{const n=parseInt(hx6(h).slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return'#'+[(n>>16)&255,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')};
@@ -30,7 +31,7 @@ const mix=(a,b,t)=>{const p=h=>{const n=parseInt(hx6(h).slice(1),16);return[(n>>
 const dk=(h,t)=>mix(h,lum(h)>.8?'#5b6b86':'#070a16',t);
 const LOOKS=['matte','metal','chrome','camo','pixel','carbon','fade','pin','tiger','ice','hex'];
 function fgPal(u,tone){const h=u.helmet,j=u.jersey,H=hx6(h.shell),J=hx6(j.main),SL=fgHx(j.sleeve,J),P=hx6(u.pants.main),S=hx6(u.socks.main),t=hx6(j.trim),G=hx6(u.gloves||j.trim),B=hx6(u.shoes),Q=hx6(u.pants.stripe),C=hx6(u.socks.stripe),HS=hx6(h.stripe);
- return Object.assign({H,hk:shK(H,.78),hl:shK(H,1.16),hs:HS,m:hx6(h.mask),lg:fgHx(h.logo,HS),J,jl:shK(J,1.18),jk:shK(J,.78),t,tb:fgHx(j.band,t),tk:shK(t,.78),n:fgHx(j.number,t),sl:SL,slk:shK(SL,.76),P,pk:shK(P,.74),q:Q,qk:shK(Q,.78),S,sk:shK(S,.78),c:C,ck:shK(C,.78),g:G,gk:shK(G,.78),b:B,bk:shK(B,.78),skin:tone,skd:shK(tone,.8),e:'#1a1a1a'},LOOKS.includes(h.look)&&{lh:h.look,h2:fgHx(h.second,'')},Object.prototype.hasOwnProperty.call(ART,h.art)&&{art:h.art,ltr:GLY[String(h.letter||'M').toUpperCase()[0]]?String(h.letter||'M').toUpperCase()[0]:'M'},h.bare&&{ns:1},LOOKS.includes(j.look)&&{lj:j.look,j2:fgHx(j.second,'')},LOOKS.includes(u.pants.look)&&{lp:u.pants.look,p2:fgHx(u.pants.second,'')},{ss:STR[u.socks.lines]?u.socks.lines:'',as:STR[j.lines]?j.lines:''})}
+ return Object.assign({H,hk:shK(H,.78),hl:shK(H,1.16),hs:HS,m:hx6(h.mask),lg:fgHx(h.logo,HS),J,jl:shK(J,1.18),jk:shK(J,.78),t,tb:fgHx(j.band,t),tk:shK(t,.78),n:fgHx(j.number,t),sl:SL,slk:shK(SL,.76),P,pk:shK(P,.74),q:Q,qk:shK(Q,.78),S,sk:shK(S,.78),c:C,ck:shK(C,.78),g:G,gk:shK(G,.78),b:B,bk:shK(B,.78),skin:tone,skd:shK(tone,.8),e:'#1a1a1a'},hx7(h.stripe2)&&{h3:h.stripe2,he:h.edge?1:0},LOOKS.includes(h.look)&&{lh:h.look,h2:fgHx(h.second,'')},Object.prototype.hasOwnProperty.call(ART,h.art)&&{art:h.art,ltr:GLY[String(h.letter||'M').toUpperCase()[0]]?String(h.letter||'M').toUpperCase()[0]:'M'},h.bare&&{ns:1},LOOKS.includes(j.look)&&{lj:j.look,j2:fgHx(j.second,'')},LOOKS.includes(u.pants.look)&&{lp:u.pants.look,p2:fgHx(u.pants.second,'')},{ss:STR[u.socks.lines]?u.socks.lines:'',as:STR[j.lines]?j.lines:''})}
 const L1=T.L1,L2=T.L2,TO=T.TO,UA=T.UA,FA=T.FA;
 const POSES={
  stand:{lean:.08,hd:.04,tilt:0,legs:[[.20,.12],[-.16,.06]],arms:[[.12,.42],[-.16,.12]]},
@@ -134,7 +135,7 @@ function head(c,S,pl){c.save();c.translate(S.head.x,S.head.y);c.rotate(S.tilt);c
  dome(c);fill(c,pl.H,1);wear(c,pl.lh,()=>dome(c),[-.3,2.5],[0,-1],pl.H,pl.hs,5.5,3,null,1,pl.h2);c.save();dome(c);c.clip();
  dome(c);light(c,[1,-3],[-1.2,2.6],1.15*LK(pl.lh));
  if(T.gloss&&pl.lh!=='matte'){c.beginPath();c.ellipse(.75,-1.95,.95,.42,.38,0,7);c.fillStyle='rgba(255,255,255,'+T.gloss+')';c.fill()}
- c.beginPath();c.moveTo(2.6,-1.05);c.bezierCurveTo(2.1,-2.5,.9,-2.75,-.5,-2.75);c.bezierCurveTo(-2.1,-2.65,-2.95,-1.5,-2.95,0);c.lineWidth=T.hstripe;c.strokeStyle=pl.hs;if(!pl.ns)c.stroke();
+ c.beginPath();c.moveTo(2.6,-1.05);c.bezierCurveTo(2.1,-2.5,.9,-2.75,-.5,-2.75);c.bezierCurveTo(-2.1,-2.65,-2.95,-1.5,-2.95,0);c.lineWidth=pl.h3?1.95:T.hstripe;c.strokeStyle=pl.he?pl.h3:pl.hs;if(!pl.ns)c.stroke();if(pl.h3&&!pl.ns){c.lineWidth=.85;c.strokeStyle=pl.he?pl.hs:pl.h3;c.stroke()}
  c.restore();
  /* the logo: a swept wing in LOGO COLOR */
  if(pl.art)badge(c,pl,!BOLD);else{const g=T.logo;c.save();c.translate(-.85,-.1);c.scale(g,g);poly(c,[[-1.35,.75],[-.5,-.15],[-1.1,-.3],[.2,-.95],[1.35,-1.0],[.95,-.45],[.55,.15],[-.1,.55]]);c.fillStyle=pl.lg;c.fill();c.restore();}
@@ -187,7 +188,7 @@ function frontHead(c,G,pl,back){
  const D=()=>{c.beginPath();c.moveTo(-2.65,.2);c.bezierCurveTo(-2.75,-1.9,-1.5,-2.95,0,-2.95);c.bezierCurveTo(1.5,-2.95,2.75,-1.9,2.65,.2);c.bezierCurveTo(2.6,1.3,2.2,2.3,1.5,2.5);c.lineTo(-1.5,2.5);c.bezierCurveTo(-2.2,2.3,-2.6,1.3,-2.65,.2);c.closePath()};
  D();fill(c,pl.H,1);wear(c,pl.lh,D,[0,2.5],[0,-1],pl.H,pl.hs,5.5,2.7,null,0,pl.h2);D();light(c,[0,-3],[0,2.6],1.15*LK(pl.lh));
  if(T.gloss&&pl.lh!=='matte'){c.beginPath();c.ellipse(-1.15,-1.75,.75,.42,-.6,0,7);c.fillStyle='rgba(255,255,255,'+T.gloss+')';c.fill()}
- c.fillStyle=pl.hs;if(!pl.ns){poly(c,[[-.42,-2.92],[.42,-2.92],[.34,back?2.4:-.75],[-.34,back?2.4:-.75]]);c.fill()}
+ if(!pl.ns){const w=pl.h3?.95:.42,crown=w=>{poly(c,[[-w,-2.92],[w,-2.92],[w*(.34/.42),back?2.4:-.75],[-w*(.34/.42),back?2.4:-.75]]);c.fill()};c.fillStyle=pl.he?pl.h3:pl.hs;crown(w);if(pl.h3){c.fillStyle=pl.he?pl.hs:pl.h3;crown(.34)}}
  c.fillStyle=pl.lg;[-1,1].forEach(s=>{poly(c,back?[[s*2.6,.3],[s*1.3,-.5],[s*2.5,-.9]]:[[s*2.6,.35],[s*1.75,-.2],[s*2.45,-1.0]]);c.fill()});
  if(!back){c.beginPath();c.moveTo(-1.75,-.55);c.quadraticCurveTo(0,-.95,1.75,-.55);c.bezierCurveTo(1.85,1.0,1.3,2.35,0,2.4);c.bezierCurveTo(-1.3,2.35,-1.85,1.0,-1.75,-.55);c.closePath();fill(c,dk(pl.skin,.12));
   c.beginPath();c.moveTo(-1.75,-.55);c.quadraticCurveTo(0,-.95,1.75,-.55);c.lineTo(1.7,.05);c.lineTo(-1.7,.05);c.closePath();c.fillStyle='rgba(10,8,14,.5)';c.fill();
@@ -230,7 +231,7 @@ function backDraw(c,G,pl){c.save();const W=T.leg,A=T.arm,ww=G.wW/2,hw=G.shW/2*T.
 const CV=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 /* LIGHTER (version 6, board #632): no black outline. Dark cloth is lifted (white is left alone), the shade is half as deep. A DARK uniform gets a light edge from above, a LIGHT one a thin soft ink line instead, with a smooth step between (MIXT) */
 const lift=h=>{const n=parseInt(hx6(h).slice(1),16),l=lum(h),g=1+.39*Math.max(0,1-l*1.25),a=8.8*Math.max(0,1-l*1.5);return'#'+[n>>16&255,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*g+a))).toString(16).padStart(2,'0')).join('')};
-const LIFT=['H','hs','lg','J','t','tb','sl','P','q','S','c','g','b','h2','j2','p2'];
+const LIFT=['H','hs','lg','J','t','tb','sl','P','q','S','c','g','b','h2','j2','p2','h3'];
 let MIXT=0,GRN=0;
 /* GREEN: how much a uniform looks like the grass (0..1), by hue and by how strong the color is: from yellow-green to teal. Such a man gets a pale line all round */
 const EDGE={col:'#fffbe0',a:1,w:.3};

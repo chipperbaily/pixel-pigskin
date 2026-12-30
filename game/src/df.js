@@ -30,7 +30,7 @@ const DEFD=[   /* v5.04 (#200): each classic carries best: its BEST AGAINST line
   lb:[{al:AT(4.5,12),as:{z:[7,12,5.5]}},{al:AT(4.5,20),as:{z:[12,20,5]}},{al:AT(4.5,28),as:{z:[7,28,5.5]}}],
   db:[{al:ACROSS(0,5),as:{z:[5,6,6]}},{al:ACROSS(1,5),as:{z:[5,34,6]}},{al:AT(12,11),as:{z:[19,10,10]}},{al:AT(12,29),as:{z:[19,30,10]}}]},
  {id:'c2m',name:'COVER 2 MAN',tx:'The best man cover on passes, but runs get through.',best:'Man underneath, two deep helpers',hi:2,dbw:1,lbw:.5,
-  lb:[{al:AT(4.5,13),as:{z:[8,13,6]}},{al:AT(4.5,20),as:{z:[11,20,6]}},{al:AT(4.5,27),as:{z:[8,27,6]}}],
+  lb:[{al:AT(4.5,13),as:{m:4}},{al:AT(4.5,20),as:{m:3}},{al:AT(4.5,27),as:{m:2}}],
   db:[{al:ACROSS(0,7),as:{m:0}},{al:ACROSS(1,7),as:{m:1}},{al:AT(12,11),as:{z:[19,10,10]}},{al:AT(12,29),as:{z:[19,30,10]}}]},
  {id:'c6',name:'COVER 6',tx:'Strong on passes: fewer TD, more FG. Soft on runs, but safer than COVER 4.',best:'Cover 4 on one side, Cover 2 on the other',hi:2,dbw:.8,lbw:.4,
   lb:[{al:AT(4.5,10),as:{z:[8,10,7]}},{al:AT(4.5,20),as:{z:[8,20,7]}},{al:AT(4.5,29),as:{z:[8,29,6]}}],
@@ -141,7 +141,6 @@ function sepDef(a){
    p.y=clamp(p.y-sg*g,1.5,38.5);q.y=clamp(q.y+sg*g,1.5,38.5)}
   if(!mv)break}
  for(const d of a){d.x0=d.x;d.y0=d.y}}
-const RUSHT=[1,1,1,1.15,1,.9,.8,.7];   /* sack-clock multiplier by number of rushers */
 /* v3.13 PROTECTION counts rushers against blockers (the owner's rock-paper-scissors goal, claude/pixel-pigskin-counter-chart.md). blockers = the 5 linemen plus any receiver on a block route within 7 yards of the QB (screen blockers out wide do not count); spare = blockers - rushers. A 4-man rush against 5 linemen (spare 1) is 1.0, as before. Equal, or more rushers than blockers: .85 (#732: the one too many is not blocked at all, p2.js rushInit). Each extra blocker adds .1, up to 1.4. RUSHT stays for anything that reads it. */
 const PROT={even:.85,step:.1,max:1.4};
 /* v3.16: the receivers protT counts as blockers (a block route within 9.5 yards of the QB; none at all on a screen). protT and blockFree use the same list. */
@@ -345,6 +344,10 @@ function chPick(){if(!G)return;G.chk=null;G.chz=null;G.chzD=null;G.chD=null;G.ch
    DF_IN = the farthest x while covering somebody. */
 const DF_IN=108.4,DF_DEEP=[[5,103,104],[10,102,103.5],[20,106,106]];
 const dfDeep=k=>{const g=100-G.los;for(const q of DF_DEEP)if(g<=q[0])return q[k];return k===1?109:108};
+/* #799: last of all, no two men on one spot: over a stack both men in man line up across from receivers who stand right behind each other. Any two (not both linemen) closer than STK_MIN go a yard and a half apart, side by side (deeper would look like a corner who stands off). */
+const STK_MIN=1;
+function stkSep(a){const dl=G.dl||[];for(let it=0;it<20;it++){let mv=false;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j],pl=dl.includes(p),ql=dl.includes(q);if(pl&&ql)continue;const dx=q.x-p.x,dy=q.y-p.y;if(Math.hypot(dx,dy)>=STK_MIN)continue;mv=true;
+  const g=Math.sqrt(Math.max(0,2.25-dx*dx))-Math.abs(dy)+.01,s=Math.abs(dy)<1e-6?1:Math.sign(dy);p.y=clamp(p.y-(pl?0:ql?s*g:s*g/2),1.5,38.5);q.y=clamp(q.y+(ql?0:pl?s*g:s*g/2),1.5,38.5);p.y0=p.y;q.y0=q.y}if(!mv)break}}
 function alignDef(){
  const l=G.los,R0=G.def,D=G.look||R0,cx=dfDeep(1),cl=x=>Math.min(x,cx);
  fitRoster(R0);
@@ -365,7 +368,8 @@ function alignDef(){
  if(D.nw||cx<109)sepDef(all);   /* #698: with the deep men closer, no two on one spot, in the first 14 schemes too */
  try{tlAlign(D,all,l,bd)}catch(e){quiet('df:alignDef',e)}
  try{clAlign(D,all,l,bd)}catch(e){quiet('df:alignDef',e)}try{dbAlign(D,all,l)}catch(e){quiet('df:alignDef',e)}   /* #673: PIXEL's corners tight or off (rob.js) */
- try{motReapply()}catch(e){quiet('df:alignDef',e)}}   /* v4.48: after a CHECK > SWAP the motion man and the defenders who moved stay on their motion spots (mo.js) */   /* v4.11: the blitz tell / bluff walk-up and the safety clue (tl.js), after the spacing */
+ try{motReapply()}catch(e){quiet('df:alignDef',e)}
+ stkSep(all)}   /* v4.48: after a CHECK > SWAP the motion man and the defenders who moved stay on their motion spots (mo.js) */   /* v4.11: the blitz tell / bluff walk-up and the safety clue (tl.js), after the spacing */
 /* hand out the assignments at the snap of a pass */
 function assignDef(){
  const D=G.def;fitRoster(D);G.cover=[];G.zone=[];G.rush=[];G.bjs=null;

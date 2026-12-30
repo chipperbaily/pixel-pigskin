@@ -165,9 +165,12 @@ function n3Qb(st){const q=st.qb,id=q&&typeof q==='object'?q.id:q;return st.playe
 /* v5.89 (#561): the play card numbers the men WR1 WR2 WR3 RB TE, the pack's list is WR1 WR2 WR3 TE RB: a number on the field, a key and the quiz all say the card's. n3Num = the number of the
    pack's man i, n3KeyT = the pack's man for key number h (both count from 0; 4 and 5 change places). The X Y B A RB tags stay */
 const N3_NUM=['1','2','3','5','4'],n3KeyT=h=>h===3?4:h===4?3:h;
-const n3Glyphs=()=>{const g=n3Touch()&&N3.tp&&N3.tp.glyphs?N3.tp.glyphs:N3.inp&&N3.inp.glyphs?N3.inp.glyphs():N3_NUM;return g[0]==='1'?N3_NUM:g};
+const n3Glyphs=()=>{const g=n3Touch()&&N3.tp&&N3.tp.glyphs?N3.tp.glyphs:N3.inp&&N3.inp.glyphs?N3.inp.glyphs():N3_NUM;return g[0]==='1'?n3Touch()?N3_GLY:N3_NUM:g};
+/* v6.52 (#788): the down and distance Art paints on the grass before a snap ('3rd & 7'), and which way he drives; not on kicks, two-point tries or in PRACTICE. A view older than L3D 1.91 ignores it */
+function n3DD(st){if(st.phase!=='pre'||st===N3.ks||!G||G.mode!=='presnap'||G.poss!=='me'||G.pat||G.trn||!(G.down>0))return null;return{t:(ORD[Math.min(G.down,4)-1]+' & '+togo(G)).toLowerCase().replace('goal','Goal'),left:driveL()}}
 function n3Marks(st){const m={fdX:G&&G.fd!=null&&!G.pat?G.fd+10:null,showRoutes:st!==N3.ks&&st.phase==='pre'||st.phase==='live'&&!!st.ball&&(st.ball.state==='held'||st.ball.state==='air'),   /* v5.54 (#378): as CLASSIC and the lab: each receiver's route stays while the QB holds the ball, fades in the air (the view fades it), gone after the catch */
  glyphs:n3Glyphs(),cols:FPAL.route,colsField:FPAL.routeField};   /* the card's colours (RETRO's too); a view older than L3D 1.63 ignores them */
+ {const d=n3DD(st);if(d)m.dd=d}
  if(st.phase!=='live')N3.pm=null;if(N3.pm){m.holding=N3.pm.holding;m.aim=N3.pm.aim}   /* v5.93 (#596): a controller's BULLET / LOB tag and HYBRID's aim spot (pack 52+) */
  const tm=N3.tp&&N3.tp.marks;if(tm&&tm.holding)m.holding=tm.holding;if(tm&&tm.aim)m.aim=tm.aim.label==null?Object.assign({},tm.aim,{label:THR.isBul()?'BULLET':''}):tm.aim;   /* v5.83: a pull's aim has no words; without this the pack's view wrote "undefined" at the landing spot */
  if(tm&&tm.pullFrom&&!QPX.asks())m.pullFrom=tm.pullFrom;if(N3.kmark)m.kick=N3.kmark;
@@ -215,7 +218,7 @@ addEventListener('blur',()=>{N3.keys.clear()});
    The game only places its buttons and passes each pointer and pad press on; nothing here decides a throw */
 /* v5.93 (#585): every finger on the field is its own pointer (pack 51+: multi), so one thumb rolls while the other throws. An older pack keeps one: a new press takes the old one's place, as before */
 const n3Ps=new Map(),n3Multi=()=>(N3.pack|0)>=51,n3PsAdd=o=>{if(!n3Multi())n3Ps.clear();n3Ps.set(o.id,o)};
-const n3Ctx=()=>{let kx=0,ky=0;for(const k of N3.keys){const d=N3_DIR[k];if(d){kx+=d[0];ky+=d[1]}}return{state:N3.B&&N3.dr?N3.dr:N3.st,keys:{x:kx,y:ky},pre:n3Pre()||n3KickMine()&&N3.st.phase==='pre',live:n3Live()||n3KickMine()&&N3.st.phase==='live',pass:n3PassSet(),camera:N3.cam,multi:n3Multi(),sens:pullSens(),t:performance.now(),...THR.ctx()}};
+const n3Ctx=()=>{let kx=0,ky=0;for(const k of N3.keys){const d=N3_DIR[k];if(d){kx+=d[0];ky+=d[1]}}return{state:N3.B&&N3.dr?N3.dr:N3.st,keys:{x:kx,y:ky},pre:n3Pre()||n3KickMine()&&N3.st.phase==='pre',live:n3Live()||n3KickMine()&&N3.st.phase==='live',pass:n3PassSet(),camera:N3.cam,multi:n3Multi(),sens:pullSens(),pullAt:PAM.at()==='REC'?'RECEIVER':'SPOT',t:performance.now(),...THR.ctx()}};
 const n3PEv=e=>({id:e.pointerId,x:e.clientX+((n3Ps.get(e.pointerId)||0).dx||0),y:e.clientY+((n3Ps.get(e.pointerId)||0).dy||0),t:performance.now(),mouse:e.pointerType==='mouse'});
 function n3Down(e){const T=N3.T;if(!n3Multi())n3Ps.clear();else n3Ps.delete(e.pointerId);if(!T||(e.pointerType==='mouse'&&e.button!==0))return;let took=false;try{took=T.down(n3PEv(e),n3Ctx())}catch(x){quiet('n3:n3Down',x)}if(!took)return;e.preventDefault();e.stopPropagation();n3PsAdd({id:e.pointerId});try{N3.cv.setPointerCapture(e.pointerId)}catch(x){/*fine: pointer gone*/}}
 addEventListener('pointermove',e=>{if(!n3Ps.has(e.pointerId)||!N3.T)return;e.stopPropagation();try{N3.T.move(n3PEv(e),n3Ctx())}catch(x){quiet('n3:on pointermove',x)}},true);

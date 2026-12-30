@@ -18,4 +18,4 @@ function dmStep(d,r,p,dt){if(!DM_ON||!r||!DM_T.has(r.route))return false;const S
  if(!S.has(d)){if(r.pi<2||!r.path||r.path.length<2)return false;let b=null;
   if(Math.hypot(d.x-r.x,d.y-r.y)<BITE_R&&(p.dmR=(p.dmR|0)+1)&&grn()<dmChance(d,r)){   /* p.dmR = rolls this snap */const o=r.path[0],a=r.path[1],ux=a.x-o.x,uy=a.y-o.y,L=Math.hypot(ux,uy)||1;b={u:p.t+BITE_T,x:a.x+ux/L*3,y:clamp(a.y+uy/L*3,.5,39.5)};(p.bites||(p.bites=[])).push(d)}
   S.set(d,b)}
- const b=S.get(d);if(!b||p.t>=b.u)return false;steer(d,b.x,b.y,(d.spdFull||d.spd)*PRE_DEF,60,dt);mv(d,dt);return true}
+ const b=S.get(d);if(!b||p.t>=b.u)return false;steer(d,b.x,b.y,d.spd,60,dt);mv(d,dt);return true}

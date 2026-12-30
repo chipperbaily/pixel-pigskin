@@ -53,6 +53,9 @@ async function penFilmShare(){const f=PEN.film;if(!f||typeof navigator==='undefi
  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(f.txt);return'copied'}}catch(e){/*fine: no clipboard here, so it is saved as a file next*/}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.txt],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();return'saved'}catch(e){quiet('penew:penFilmShare',e)}return'none'}
 function penLy(y){const d=y-20,a=Math.abs(d),s=Math.sign(d),m=PEN_W/2,q=a<=5?a*PEN_HL/5:PEN_HL+(a-5)*(m-PEN_HL)/15;return m+s*Math.min(m,q)}
+/* #775 (owner, Dec 29: no more fumbles): a pack that still has them: the ball stays in his arms and the tackle counts. Before the view sees the step: the event turns into a plain hit, the end into a run or a catch */
+function penNoFum(p,ev){if(FUM_ON||!ev)return;for(const e of ev)if(e&&(e.type==='FUMBLE'||e.type==='FUMBLE_KEPT')){const s=p.state,b=s&&s.ball,r=s&&s.players&&s.players.find(q=>q.id===e.runner);e.type='CONTACT';
+ if(s&&s.outcome==='FUMBLE'){s.outcome=s.run||(r&&r.pos==='QB')?'RUSH':'COMPLETE';if(b&&r){b.state='carried';b.carrier=r.id}}}}
 peAdd({id:'new',
  ready:su=>{const r=penPlay(su);PEN.p=r.p||null;PEN.rdy=r.no||null;penHotRe(PEN.p)},
  start:su=>{PEN.cl=false;PEN.acts=[];PEN.el=0;PEN.c0=G.clock;PEN.h0=!!G.hold;PEN.dir=0;PEN.kind='lob';
@@ -62,11 +65,11 @@ peAdd({id:'new',
  step:dt=>{if(PEN.cl||!PEN.p){PE.list.classic.step(dt);return}
   const d=dt,a=PEN.acts;PEN.acts=[];   /* v5.50 (#367, Build): NEW steps at real time; GAME SPEED (0.5-1.0, CLASSIC's tuning) made the PC engine, already at NFL speed, play at about 60%: slow motion */
   if((ctrl.dir|0)!==PEN.dir){PEN.dir=ctrl.dir|0;a.push({t:'STEER',x:PEN.dir?.6:0,y:PEN.dir*.8})}
-  try{const ev=PEN.p.step(d,a);if(ev&&ev.length&&typeof n3Ev==='function')n3Ev(ev)}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:PEN.p.setup||null,t:PEN.el};penFilmKeep();PEN.p=null;penFall('pack error');return}   /* the pack broke mid-play: CLASSIC plays this snap from the snap (its play was set up and is still at t 0); the clock keeps what it showed */
+  try{const ev=PEN.p.step(d,a);penNoFum(PEN.p,ev);if(ev&&ev.length&&typeof n3Ev==='function')n3Ev(ev)}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:PEN.p.setup||null,t:PEN.el};penFilmKeep();PEN.p=null;penFall('pack error');return}   /* the pack broke mid-play: CLASSIC plays this snap from the snap (its play was set up and is still at t 0); the clock keeps what it showed */
   PEN.el+=d;
   if(!G.pat){const q=G.qLen,fl=G.ot?0:q*(Math.ceil(PEN.c0/q-1e-9)-1);G.clock=Math.max(fl>0?fl:0,PEN.c0-Math.floor(PEN.el*PEN.clockK*100)/100)}
   if(!PEN.p.done())return;
-  penFilmKeep();let r=null;try{r=PEN.p.result()}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:PEN.p.setup||null,t:PEN.el}}PEN.p=null;if(!r){penFall('pack error');return}G.clock=PEN.c0;G.hold=PEN.h0;if(G.play)G.play.phase='done';pePlayEnd(r)},
+  penFilmKeep();let r=null;try{r=PEN.p.result();if(r&&r.kind==='fumble'&&!FUM_ON)r.kind='tackle'}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:PEN.p.setup||null,t:PEN.el}}PEN.p=null;if(!r){penFall('pack error');return}G.clock=PEN.c0;G.hold=PEN.h0;if(G.play)G.play.phase='done';pePlayEnd(r)},
  act:{throw:(a,b)=>{if(PEN.cl)return PE.list.classic.act.throw(a,b);if(typeof a==='number')PEN.acts.push({t:'THROW_AT',x:a+10,y:penLy(b),kind:PEN.kind});else{const i=G.recs.indexOf(a);if(i>=0)PEN.acts.push({t:'THROW',target:penRi(i),kind:PEN.kind})}return true},
   juke:()=>{if(PEN.cl)return PE.list.classic.act.juke();PEN.acts.push({t:'JUKE'});return true},
   bullet:()=>{if(PEN.cl)return PE.list.classic.act.bullet();PEN.kind=PEN.kind==='bullet'?'lob':'bullet';G.bullet=PEN.kind==='bullet';return true},

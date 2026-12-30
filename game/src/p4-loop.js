@@ -106,7 +106,8 @@ cv.addEventListener('pointermove',e=>{if(DS.on)return;if(G&&G.dfo){dfoPtr(e,1);r
 const rel=e=>{if(DS.on)return;if(G&&G.dfo){dfoPtr(e,2);return}if(e&&ctrl.aim&&ctrl.aim.id!=null&&e.pointerId!==ctrl.aim.id)return;ctrl.ptr=false;ctrl.swp=0;ctrl.down=false;ctrl.sv=0;
  if(ctrl.kaim&&G&&G.mode==='kickaim'){const k=ctrl.kaim,n=KN(),dx=(k.cx-k.px)*n,dy=(k.cy-k.py)*n;if(dy>=12)INP.kick(dx,dy);else ctrl.kaim=null}
 const a=ctrl.aim;ctrl.aim=null;
- if(a&&G&&G.mode==='live'){const dx=a.cx-a.px,dy=a.cy-a.py;if(Math.hypot(dx,dy)>=cancelR()){const l=aimLanding(dx,dy);INP.throw(l.x,l.y)}else if(G.fake)INP.fake()}}; /* v3.28: a tap on the holder in a fake field goal runs with him */
+ if(a&&G&&G.mode==='live'){const dx=a.cx-a.px,dy=a.cy-a.py;if(Math.hypot(dx,dy)>=cancelR()){const t=PAM.aim(a,dx,dy);if(t.r)INP.throw(t.r);else INP.throw(t.L.x,t.L.y)}   /* v6.52 (#785): RECEIVER = his button */
+ else if(G.fake)INP.fake()}}; /* v3.28: a tap on the holder in a fake field goal runs with him */
 addEventListener('pointerup',rel);addEventListener('pointercancel',()=>{if(G&&G.dfo)dfoPtr(null,2);ctrl.ptr=false;ctrl.swp=0;ctrl.down=false;ctrl.sv=0;ctrl.aim=null;ctrl.kaim=null});
 addEventListener('keydown',e=>{
  KEYUSED=true; /* v2.46 */

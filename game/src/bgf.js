@@ -29,7 +29,7 @@ function bgDots(){try{if(!GMD||!(sx(-13)>-4&&sx(-13)<W+4||sx(113)>-4&&sx(113)<W+
 function bgStrip(){const st=big()?1:0,k=col()[0]+st;if(kS!==k){kS=k;cS=PPBIG.strip(PPY,K,col()[0],{depth:st?[2,3.2]:[1.7,2.2]})}return cS}
 /* the stand along a sideline: Art's end stand turned, and its mirror image beside it, so it can repeat; from the wall on */
 const Q=7,GR=20;
-function side(){const c=col(),k=c.join();if(kD!==k){kD=k;const im=PPEND.paint(Q,Q,{c:c[0],d:c[1]}),cut=Math.round(4.1*Q);cD=mk(im.height*2,im.width-cut);const g=cD.getContext('2d');g.setTransform(0,1,1,0,0,-cut);g.drawImage(im,0,0);g.setTransform(0,1,-1,0,im.height*2,-cut);g.drawImage(im,0,0)}return cD}
+function side(){const c=EST.cols(),k=c.join();if(kD!==k){kD=k;const im=PPEND.paint(Q,Q,{c:c[0],d:c[1]}),cut=Math.round(4.1*Q);cD=mk(im.height*2,im.width-cut);const g=cD.getContext('2d');g.setTransform(0,1,1,0,0,-cut);g.drawImage(im,0,0);g.setTransform(0,1,-1,0,im.height*2,-cut);g.drawImage(im,0,0)}return cD}
 /* the strips above and below the field are the park's canvas; y = the row of the far sideline */
 function around(g,y){const w=g.canvas.width,h=g.canvas.height,lo=y+FB-FT;
  if(big()){const c=side(),n=c.width;g.fillStyle='#10182a';g.fillRect(0,0,w,y);g.fillRect(0,lo,w,h-lo);g.fillStyle='#2a6632';g.fillRect(0,y-GR-4,w,GR+4);g.fillRect(0,lo,w,GR+4);

@@ -39,4 +39,6 @@ function xplClose(){scrOvHide('xpl',true);ctlApply();const f=document.querySelec
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-xpl]');if(!b||b.disabled)return;const a=b.dataset.xpl;xplClose();if(a==='resume')pzClose();else if(a==='rpl')GMN.replay()}catch(x){quiet('xpl:click',x)}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&scrOvOn('xpl')){e.preventDefault();e.stopImmediatePropagation();xplClose()}},true);
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{XPL})}catch(e){quiet('xpl:start',e)}});
-return{last,open:xplOpen,close:xplClose}})();
+/* v6.54 (#800, the owner: 'seems like Why is always greyed out'): a PRACTICE rep on GRIDIRON has no recap, so its facts come straight from the pack */
+const trnWhy=(kind,g)=>{try{L=null;const st=n3Game()&&N3.st;if(G.dfo||!st||!THR.has(55)||typeof PPNEW==='undefined'||!PPNEW.explain)return;const F=PPNEW.explain(N3.evs,st);if(!F)return;const r={kind,gain:g,def:G.def&&G.def.name,look:G.look&&G.def&&G.look.id!==G.def.id?G.look.name:null};L={g:G,rows:xplRows(r,F,F.call.name||'',null),F}}catch(e){L=null;quiet('xpl:trn',e)}};
+return{last,open:xplOpen,close:xplClose,trn:trnWhy}})();

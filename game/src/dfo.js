@@ -5,7 +5,11 @@
    STAGE 2: one defender is yours (a ring). While your finger is down he runs toward it at his own speed; let go and he goes back to his job in the scheme. A tackle, a sack and the catch contests use the game's own rules.
    Never saved, never resumed, never sent as stats: it only runs in an EXHIBITION on a throwaway league copy (S.sbx), G.dfo marks it. Normal games never touch any of this (every hook is guarded by G.dfo). ---------- */
 const DFO_N=8,DFO_PRE=1.6,DFO_MID=5;                                                  /* 8 possessions; seconds between your call and the snap; G.defs index of the middle linebacker */
-const DFO_SK=['casual','casual','default','default','strong','strong','strong','bomber','bomber','bomber']; /* the brain's preset by LEVEL: 1-2 casual, 3-4 default, 5-7 strong (waits, dodges, takes sacks), 8-10 bomber (deep throws). The `tester` preset is left out: against this defense it never waits and threw 4.9 interceptions a game */
+const DFO_SK=['casual','casual','default','default','strong','strong','strong','strong','strong','strong']; /* the brain's preset by LEVEL: 1-2 casual, 3-4 default, 5-10 strong (waits, dodges; DFO_Q below). The `tester` preset is left out: against this defense it never waits and threw 4.9 interceptions a game */
+/* #783 (Check, Dec 29 and 30): from level 5 on one kind of quarterback, `strong`: he waits for his man (MINWAIT, s), gets rid of the ball when a rusher is within FEEL yd, and misses the spot by less (AIMERR, yd) the higher the level.
+   Before: 5 to 7 waited 1.4 s for a pocket that no longer lasts so long (sacked on 3 passes in 10), and 8 to 10 (`bomber`) threw deep early and were easier to stop than 5 */
+const DFO_Q=[[1.2,1.5,1],[1.2,1.5,.7],[1.2,1.5,.4],[1.25,1.7,.3],[1.3,2,.2],[1.4,2.2,.1]];
+const dfoBrain=()=>{const q=DFO_Q[DIFF()-5];return BRAIN.makeBrain({skill:DFO_SK[DIFF()-1],rng:()=>grn(),params:q?{MINWAIT:q[0],FEEL:q[1],AIMERR:q[2]}:{}})};
 const dfoSt0=()=>({poss:0,pts:0,stops:0,sacks:0,ints:0,fum:0,plays:0,yds:0,tds:0,fgs:0,fgm:0,punts:0,downs:0,defTD:0,tkl:0,first:0});
 const dfoXy=d=>({x:d.x,y:d.y,vx:d.vx,vy:d.vy,k:d.k});
 /* the brain's playbook: every concept except HAIL MARY, as bot10 builds it (the route end points as the game draws them) */
@@ -18,7 +22,7 @@ function dfoStart(auto){
  const D={n:0,N:DFO_N,brain:null,pbk:null,cp:null,act:null,pref:DFO_MID,sel:null,hold:null,auto:auto!==false,tch:null,T:0,pre:null,sw:0,st:dfoSt0(),r:rt.r,ro:rt.ro,o,home:ex.home,last:null};
  G={opp:Object.assign({},o,{def}),oc:o.col||COLORS[o.ci],label:'DEFENSE ONLY (TEST)',exh:true,dfo:D,home:ex.home,qLen:S.qLen,clock:S.qLen*3,me:0,op:0,los:25,down:1,fd:35,mode:'banner',ot:false,play:null,bn:null,kick:null,t:0,poss:'opp',
   st:{att:0,comp:0,pyd:0,ryd:0,to:0,ints:0,sacks:0,fdn:0,ptd:0,rtd:0,xp:[0,0],fg:[0,0],tp:[0,0]},qs:{me:[0,0,0,0,0],op:[0,0,0,0,0]},pl:{},ost:{dr:0,pl:0,yd:0,td:0,fg:0,to:0,pt:0},half:false,first:'opp',bp:{x:25,y:20,z:0},ro:0,rs:rngSeed()}; /* v3.93: rs = the game's random stream (eng.js grn) */ /* no G.to: no timeouts */
- try{usgStart()}catch(e){quiet('dfo:dfoStart',e)}try{pdaStart()}catch(e){quiet('dfo:dfoStart',e)}D.pbk=dfoPbk();D.brain=BRAIN.makeBrain({skill:DFO_SK[DIFF()-1],rng:()=>grn()});D.brain.newGame();
+ try{usgStart()}catch(e){quiet('dfo:dfoStart',e)}try{pdaStart()}catch(e){quiet('dfo:dfoStart',e)}D.pbk=dfoPbk();D.brain=dfoBrain();D.brain.newGame();
  if(S.lg){const _t=S.lg.teams[S.lg.me];S.uni=lgUni(_t)||defaultUni(_t.col)}else if(!S.uni)S.uni=defaultUni(myC());G.opp.uni=G.opp.uni||defaultUni(G.oc,true);unisSet();
  FLIP=driveL();show(null);formation();cam.x=camTarget();
  if(typeof TRN!=='undefined'&&TRN.on)showBanner('PRACTICE','YOU PLAY DEFENSE',1,dfoNext,'#ffd400',true);   /* v6.21: PRACTICE has no possessions */
@@ -145,7 +149,7 @@ function dfoOver(){
  $('post').innerHTML=`<div class="sm">${sc(`DEFENSE ONLY (TEST) · DOES NOT COUNT`)}</div><h1 style="font-size:1.6em">${sc(`THEY SCORED ${G.op}`)}</h1>
   <div class="sm">${sc(`${hmEsc(tn(S.name.slice(0,12)))} DEFENSE VS ${hmEsc(tn(o.name.slice(0,12)))} OFFENSE · LEVEL ${DIFF()}`)}</div>
   <p>${sc(`POINTS ALLOWED ${G.op} · STOPS ${s.stops} OF ${s.poss}`)}</p>
-  <p>${sc(`SACKS ${s.sacks} · INTERCEPTIONS ${s.ints} · FUMBLES ${s.fum} · TACKLES BY YOUR DEFENDER ${s.tkl}`)}</p>
+  <p>${sc(`SACKS ${s.sacks} · INTERCEPTIONS ${s.ints}${s.fum?' · FUMBLES '+s.fum:''} · TACKLES BY YOUR DEFENDER ${s.tkl}`)}</p>
   <p>${sc(`YARDS ALLOWED A PLAY ${ypp} (${s.yds} YDS ON ${s.plays} PLAYS)`)}</p>
   ${G.me?`<p style="color:#4ee08a">${sc(`YOUR DEFENSE SCORED ${G.me}`)}</p>`:''}
   <div class="row"><button class="btn" id="bAgain">PLAY AGAIN</button><button class="btn xs alt" id="bPostGo">BACK</button></div>`;
