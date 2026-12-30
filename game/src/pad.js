@@ -8,8 +8,8 @@ const PNAV=(()=>{
 const PN={sig:null,nav:0,dir:'',scr:'',prev:''};
 const PN_Q='button,[role=button],a[href],input:not([type=hidden]),select,textarea,summary,[data-p]';
 const PN_SKIP='.dci,.stI';   /* the ⓘ buttons: Y opens them (Tab still reaches them) */
-/* true while a menu, a sheet or a panel has the screen (false on the field) */
-function pnMenu(){try{return !DS.on&&(ctlOverlays().length>0||scrOvOn('ctrp')||scrOvOn('padw')||!!document.getElementById('n3card')||!!document.querySelector('#tut .tur'))}catch(e){return false}}
+/* true while a menu, a sheet or a panel has the screen (false on the field); #trno = PRACTICE's PICK A PLAY and PICK A DEFENSE (v6.56, #808: Escape there is BACK) */
+function pnMenu(){try{return !DS.on&&(ctlOverlays().length>0||scrOvOn('ctrp')||scrOvOn('padw')||!!document.getElementById('n3card')||!!document.getElementById('trno')||!!document.querySelector('#tut .tur'))}catch(e){return false}}
 function pnScr(e){for(e=e.parentElement;e&&e!==document.body;e=e.parentElement){const y=e.scrollHeight>e.clientHeight+2,x=e.scrollWidth>e.clientWidth+2;if(x||y){const o=getComputedStyle(e);if(y&&/auto|scroll/.test(o.overflowY)||x&&/auto|scroll/.test(o.overflowX))return e}}return null}
 const pnHit=(e,x,y)=>{const h=document.elementFromPoint(x,y);return !!h&&(e===h||e.contains(h)||!!h.closest('label')&&h.closest('label').contains(e))};
 function pnSees(e,r){r=r||e.getBoundingClientRect();if(r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight)return false;

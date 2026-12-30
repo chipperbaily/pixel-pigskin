@@ -12,7 +12,7 @@ function hintArea(){const m=12;let L=m+GI.l,R=W-m-GI.r;const c=cbRect();if(c)R=M
  /* v3.34: the FLAG button sits under the banner at the left */
  return{c:(L+R)/2,w:R-L}}
 /* the small line under the called play's name: Trick play, what it beats, or CASUAL's plain words */
-function ccSub(){return fnTrkOn()?'Trick play':styShows('beatsLine')?ccBeats():styShows('plainWords')?(()=>{try{return casLine(ccPlay())}catch(e){return''}})():''}
+function ccSub(){return fnTrkOn()?(PEN.trk.run?'GRIDIRON run':'Trick play'):styShows('beatsLine')?ccBeats():styShows('plainWords')?(()=>{try{return casLine(ccPlay())}catch(e){return''}})():''}
 function cbRect(){const cd=$('cc'),card=!!cd&&ctlWants('cc'),bp=$('bPlay');if(!GMD||!ctlWants('bPlay'))return null;const g=GEO,w=((card?CC_W:bp.classList.contains('cp')?CP_W:128))*g.kb/g.s,h=(54+(ctlWants('bRun')?62:0)+(card?4+CC_H:0))*g.kb/g.s,m=8/g.s,yb=FT+258+(g.sp-g.Im.b)/g.s-m;
  return{x0:W-(g.Im.r/g.s+m)-w,x1:W-(g.Im.r/g.s+m),y0:yb-h,y1:yb}}
 const GHC={};

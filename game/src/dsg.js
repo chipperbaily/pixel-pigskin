@@ -53,5 +53,7 @@ $('pd').addEventListener('click',e=>{try{const b=e.target.closest('[data-dg]');i
  else if(k==='rst')QBOX.ask({t:"Restore the game's plays?",p:'Every play that came with the game goes back to the way it was. Your own plays stay.',b:[['NOT NOW',()=>{}],['RESTORE',()=>{const n=pbLibRestore(S.plays);if(n){save();try{pbCallFix()}catch(x){quiet('dsg:restore',x)}}dgPage();notice(n?n+' play'+(n===1?'':'s')+' restored.':'They are all as they came.')}]],safe:0})
  else if(k==='del')QBOX.ask({t:'Delete '+curPlay().name+'?',p:"It leaves your playbook for good. This can't be undone.",b:[['KEEP IT',()=>{}],['DELETE IT',()=>{D.box=false;dsDel()},'red']],safe:0})}catch(x){quiet('dsg:click',x)}});
 addEventListener('resize',()=>{if(DS.on)requestAnimationFrame(()=>{if(DS.on)paint()})});
+/* v6.56 (#808): Escape closes the name card, also from its text box; it did nothing there */
+addEventListener('keydown',e=>{if(e.key!=='Escape'||!DS.on||!D.box)return;e.preventDefault();e.stopImmediatePropagation();D.box=false;dgPage()},true);
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DSG})}catch(e){quiet('dsg:start',e)}});
 return{field,page:dgPage,tick:dgTick,_d:D}})();

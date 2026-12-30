@@ -248,11 +248,17 @@ function penTellTip(){try{if(!penOn()||!G||G.poss!=='me'||G.pat)return;const T=G
    call.trick). Any other pick (cdSet), the next line-up (callInit) or a new game clears it. If the pack still refuses it, the snap falls back to PIXEL like any refused
    play, and PIXEL runs its routes as a plain pass. */
 PEN.trk=null;
+/* #806, #803 (owner, Dec 30: 'yes, follow your recs') RUNS ONLY GRIDIRON CAN BLOCK: COUNTER, TRAP (PPNEW.gap, pack 74+), SPLIT ZONE (PPNEW.split, pack 75+). They go the same way as a trick: called for ONE snap, not in the playbook,
+   never saved in S.plays, so PIXEL, the quiz, the computer and old books never see them. PLAY CALL shows them at the end of RUNS. need = the pack's own flag; run.k = what PIXEL runs if the pack breaks (POWER, DIVE); h = where the pack's hole is. */
+const PEN_RUNS=[{id:'counter',need:'gap',name:'COUNTER',ds:'Two linemen lead him: not vs 46 BEAR.',run:{k:'power',c:3,h:[1,-4.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-6.5,y:20,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+ {id:'trap',need:'gap',name:'TRAP',ds:'Let a lineman in, then hit him sideways.',run:{k:'dive',c:3,h:[1,-1.3]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+ {id:'szone',need:'split',name:'SPLIT ZONE',ds:'Tight end kicks out the far end: cut it back.',run:{k:'dive',c:3,h:[1,1.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]}];
+function penRuns(){try{if(!penOn()||!G||G.poss!=='me'||G.pat||G.online||G.dfo||(typeof OL!=='undefined'&&OL.on))return[];const P=penPack();return P?PEN_RUNS.filter(t=>P[t.need]):[]}catch(e){return[]}}
 function penTricks(){try{if(!penOn()||!G||G.poss!=='me'||G.pat||G.rk||G.online||G.dfo||(typeof OL!=='undefined'&&OL.on))return[];const P=penPack(),L=P&&typeof P.list==='function'?P.list():null;
  return((L&&L.tricks)||[]).filter(t=>t&&t.id&&Array.isArray(t.p)&&t.p.length===5).map(t=>({id:t.id,name:t.name,ds:t.ds||'',p:t.p.map(q=>Object.assign({},q)),trick:t.id}))}catch(e){return[]}}
-function penTrickCall(id){const t=penTricks().find(x=>x.id===id||x.name===id);if(!t)return false;PEN.trk=t;try{G.flip=false;if(G.mode==='presnap')formation()}catch(e){quiet('penew:penTrickCall',e)}return true}
-{const c0=callPlay;callPlay=function(){if(PEN.trk&&penOn()&&G&&G.poss==='me'&&!G.pat){if(G.rn)G.rn=null;return PEN.trk}return c0.apply(this,arguments)}}   /* a trick is a pass: no run hole left from the play before */
-{const q0=peSetup;peSetup=function(type){if(PEN.trk&&penOn()&&G&&G.poss==='me'&&!G.pat){G.rn=null;type='pass'}return q0.apply(this,[type].concat([].slice.call(arguments,1)))}}   /* the snap's type comes from the play before it: a trick is always a pass */
+function penTrickCall(id){const t=penTricks().concat(penRuns()).find(x=>x.id===id||x.name===id);if(!t)return false;PEN.trk=t;try{G.flip=false;if(G.mode==='presnap')formation()}catch(e){quiet('penew:penTrickCall',e)}return true}
+{const c0=callPlay;callPlay=function(){if(PEN.trk&&penOn()&&G&&G.poss==='me'&&!G.pat){if(G.rn&&!PEN.trk.run)G.rn=null;return PEN.trk}return c0.apply(this,arguments)}}   /* a trick is a pass: no run hole left from the play before */
+{const q0=peSetup;peSetup=function(type){if(PEN.trk&&penOn()&&G&&G.poss==='me'&&!G.pat){if(PEN.trk.run)type='run';else{G.rn=null;type='pass'}}return q0.apply(this,[type].concat([].slice.call(arguments,1)))}}   /* the snap's type comes from the play before it: a trick is always a pass */
 {const i0=callInit;callInit=function(){PEN.trk=null;return i0.apply(this,arguments)}}
 {const s0=cdSet;cdSet=function(){PEN.trk=null;return s0.apply(this,arguments)}}
 {const f0=penFresh;penFresh=function(){PEN.trk=null;return f0.apply(this,arguments)}}

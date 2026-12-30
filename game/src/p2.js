@@ -366,7 +366,8 @@ function juke(){
    The QB's spot is live (G.qb.x / y every frame, G.qb.mv while he is still moving), so a later free-scramble job can drive the same object. He never crosses the line.
    Throwing on the move: QMISS.run yards of extra scatter while he is moving, QMISS.cross when the throw goes back across his body (to the other side of him); none once he is set.
    The rush (rushInit): rushers on the far side win QRUSH.far s later; an edge rusher on the roll side (outside the tackle) QRUSH.edge s sooner. Free rushers already chase the QB's real spot (rushStep). */
-const ROLL={depth:7,wide:8,t:1.6},BOOT={fake:.5,step:1,t:1.6},QMISS={run:.5,cross:1.2},QRUSH={far:.6,edge:-.4,edgeOut:.5,lead:.6};   /* edge: an edge rusher (outside the tackle by edgeOut) on the roll side is blocked like the others, but beats his man .4 s sooner (#795: he was left alone and free after .45 s, a number from when a free man braked at a moving QB; since #716 he always got there); lead: free rushers aim this far ahead of a moving QB */
+const ROLL={depth:7,wide:8,t:1.6},BOOT={fake:.5,step:1,t:1.6,sold:.15},QMISS={run:.5,cross:1.2},QRUSH={far:.6,edge:-.4,edgeOut:.5,lead:.6};   /* edge: an edge rusher (outside the tackle by edgeOut) on the roll side is blocked like the others, but beats his man .4 s sooner (#795: he was left alone and free after .45 s, a number from when a free man braked at a moving QB; since #716 he always got there); lead: free rushers aim this far ahead of a moving QB */
+/* #813: BOOTLEG's fake fools the men up front on the boot side, and it is worth what you have run before in this game (G.nrun, as PA_RUNS): no run yet = the end still beats his man half of QRUSH.edge sooner; 1 or 2 = no sooner than in the pocket; PA_RUNS or more = all of them BOOT.sold s later. */
 function qpSnap(p){p.qp=null;p.sc=null;try{QS.mx=QS.my=0;QS.aim=false}catch(e){quiet('p2:qpSnap',e)}   /* v4.94: a new snap forgets the last scramble input (qs.js) */
  const qp=G.qp,q=G.qb;if(!qp||!q)return;const l=G.los,by=20+BD(),s=qp.s>0?1:-1,boot=qp.k==='boot',t0=boot?BOOT.fake:0;
  const fx=q.x0-.5,fy=boot?clamp(q.y0-s*BOOT.step,3,37):q.y0;
@@ -395,7 +396,7 @@ function rushInit(p){
   r.d.lock=0;r.d.rsi=i;r.d.free=false;
   return Object.assign(r,{tb:r.ta+w,w,off:(grn()-.5)*.3,ph:grn()*6.3})});
  for(const d of un){d.lock=0;d.free=true;p.rs.push({d,b:null,ta:0,tb:0,w:0,off:0,ph:0})}
- if(p.qp){const Q=p.qp;for(const r of p.rs){const sd=Math.sign(r.d.y0-Q.by)||0;if(sd===-Q.s)r.tb+=QRUSH.far;else if(sd===Q.s&&Math.abs(r.d.y0-Q.by)>2*OL_SP+QRUSH.edgeOut){r.tb=Math.max(.3,r.tb+QRUSH.edge)}}}}   /* v4.93 (#208): the roll changes the rush clock: far side later, a roll-side edge rusher sooner */
+ if(p.qp){const Q=p.qp;for(const r of p.rs){const sd=Math.sign(r.d.y0-Q.by)||0;if(sd===-Q.s)r.tb+=QRUSH.far;else if(sd===Q.s){const e=Math.abs(r.d.y0-Q.by)>2*OL_SP+QRUSH.edgeOut,n=G.nrun|0;if(Q.k==='boot'){if(n>=PA_RUNS){if(r.b)r.tb+=BOOT.sold}else if(e&&!n)r.tb=Math.max(.3,r.tb+QRUSH.edge/2)}else if(e)r.tb=Math.max(.3,r.tb+QRUSH.edge)}}}}   /* v4.93 (#208): the roll changes the rush clock: far side later, a roll-side edge rusher sooner */
 /* one frame of the rush; returns true when a free rusher has reached the QB */
 function rushStep(p,q,dt){
  let hit=false,k=0;const t=p.t;

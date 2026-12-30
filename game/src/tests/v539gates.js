@@ -34,7 +34,7 @@ const L=[
  ['p3.js','if(OL.on&&OL.wd)return; /* t2: early on the field',1,'SYNC','a kick waits for the defense\'s pick'],
  ['p3.js','if(OL.on)return olEnd()',1,'SYNC','an online game ends on both phones'],
  ['p3.js','(OL.on?null:bxBuild(',1,'UI','no box record kept for an online game'],
- ['p3.js',"${G.online?'ONLY YOUR OWN",1,'UI','the halftime stats line online'],
+ ['p3.js','on=!!G.to&&toIsOn()&&!G.online;let k=0',1,'RULE','no timeouts in a called drive online'],
  ['p3.js','return G.online||OL.on?null:tnHalfLine',2,'RULE','no tendency line at halftime online'],
  ['p3.js','return OL.on||!cnSetOn()?null',1,'UI','no coach\'s TRY line online'],
  ['p3.js','if(OL.on&&!OL.quiet)olH',1,'SYNC','halftime writes the state'],
@@ -47,6 +47,7 @@ const L=[
  ['penew.js','const dist=type===',2,'SETUP','the wind of a kick: online draws its own (v5.78, #460)'],
  ['penew.js',"s.sub==='punt'&&penPuntOk()",1,'RULE','no pack punt returns online (v5.78, #460)'],
  ['penew.js','const penKoOk=()=>',1,'RULE','no pack kickoffs online (v5.78, #474)'],
+ ['penew.js','function penRuns()',2,'RULE','COUNTER, TRAP and SPLIT ZONE never online (#806)'],
  ['penew.js','function penTricks()',2,'RULE','no trick plays online or in RANKED (v5.82, #512)'],
  ['eng.js','const toLeft=()=>G&&G.to&&!G.ot&&!G.online&&!OL.on',2,'RULE','no timeouts online'],
 ];

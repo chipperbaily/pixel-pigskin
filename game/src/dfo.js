@@ -6,10 +6,10 @@
    Never saved, never resumed, never sent as stats: it only runs in an EXHIBITION on a throwaway league copy (S.sbx), G.dfo marks it. Normal games never touch any of this (every hook is guarded by G.dfo). ---------- */
 const DFO_N=8,DFO_PRE=1.6,DFO_MID=5;                                                  /* 8 possessions; seconds between your call and the snap; G.defs index of the middle linebacker */
 const DFO_SK=['casual','casual','default','default','strong','strong','strong','strong','strong','strong']; /* the brain's preset by LEVEL: 1-2 casual, 3-4 default, 5-10 strong (waits, dodges; DFO_Q below). The `tester` preset is left out: against this defense it never waits and threw 4.9 interceptions a game */
-/* #783 (Check, Dec 29 and 30): from level 5 on one kind of quarterback, `strong`: he waits for his man (MINWAIT, s), gets rid of the ball when a rusher is within FEEL yd, and misses the spot by less (AIMERR, yd) the higher the level.
-   Before: 5 to 7 waited 1.4 s for a pocket that no longer lasts so long (sacked on 3 passes in 10), and 8 to 10 (`bomber`) threw deep early and were easier to stop than 5 */
-const DFO_Q=[[1.2,1.5,1],[1.2,1.5,.7],[1.2,1.5,.4],[1.25,1.7,.3],[1.3,2,.2],[1.4,2.2,.1]];
-const dfoBrain=()=>{const q=DFO_Q[DIFF()-5];return BRAIN.makeBrain({skill:DFO_SK[DIFF()-1],rng:()=>grn(),params:q?{MINWAIT:q[0],FEEL:q[1],AIMERR:q[2]}:{}})};
+/* #783, #804 (Check, Dec 29 and 30), by level: [he waits for his man, s; he lets go when a rusher is within, yd; he misses the spot by up to, yd]. So he is sacked on 4 to 8 passes in 100, and scores more the higher the level.
+   Before: 5 to 7 waited for a pocket that no longer lasts so long; 8 to 10 (`bomber`) threw deep early and were easier to stop than 5; 1 to 4 threw so soon that nobody ever got to him. 1 and 2 (`casual`) also take longer to let go, so they wait less; 10 lets go a little quicker (RT) */
+const DFO_Q=[[1,1.4,2.4],[1,1.4,1.6],[1.3,1.4,1.7],[1.3,1.4,1.2],[1.3,1.4,1.4],[1.3,1.4,1.1],[1.3,1.4,.9],[1.3,1.45,.4],[1.35,1.5,.2],[1.4,1.4,.1]];
+const dfoBrain=()=>{const l=DIFF()-1,q=DFO_Q[l],o={MINWAIT:q[0],FEEL:q[1],AIMERR:q[2]};if(l===9)o.RT='0.09,0.22';return BRAIN.makeBrain({skill:DFO_SK[l],rng:()=>grn(),params:o})};
 const dfoSt0=()=>({poss:0,pts:0,stops:0,sacks:0,ints:0,fum:0,plays:0,yds:0,tds:0,fgs:0,fgm:0,punts:0,downs:0,defTD:0,tkl:0,first:0});
 const dfoXy=d=>({x:d.x,y:d.y,vx:d.vx,vy:d.vy,k:d.k});
 /* the brain's playbook: every concept except HAIL MARY, as bot10 builds it (the route end points as the game draws them) */

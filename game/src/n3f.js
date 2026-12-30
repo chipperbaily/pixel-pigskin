@@ -14,7 +14,7 @@ function fnRows(a){try{if(!Array.isArray(a)||!a.some(o=>o&&o.id==='style'))retur
 const fnArc=()=>{try{const o=n3Game()&&pkoOpts();return o&&o.style==='arcade'?o:null}catch(e){return null}};
 const fnOn=id=>{const o=fnArc();return!!(o&&o.fun===true&&o[id]===true)};
 /* the TRICK plays (a tab of their own on the sheet, plc.js) */
-const fnTricks=()=>{try{return fnOn('funTrick')&&typeof penTricks==='function'?penTricks():[]}catch(e){return[]}};
+const fnTricks=()=>{try{return(fnOn('funTrick')||trnArc()||trnTkOk())&&typeof penTricks==='function'?penTricks():[]}catch(e){return[]}};
 const fnTrkOn=()=>{try{return!!(typeof PEN!=='undefined'&&PEN.trk&&n3Game()&&callPlay()===PEN.trk)}catch(e){return false}};
 {const n0=ccName;ccName=function(){return fnTrkOn()?plTitle(PEN.trk.name):n0.apply(this,arguments)}}   /* the PLAY CALL button names the trick */
 document.addEventListener('click',e=>{try{if(!PC.on||!e.target.closest)return;const t=e.target.closest('[data-fnt]');if(t){penTrickCall(t.dataset.fnt);closeCalls();try{updCtl()}catch(x){quiet('n3f:on click',x)}}}catch(x){quiet('n3f:on click',x)}});

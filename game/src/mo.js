@@ -44,6 +44,9 @@ function motTap(o){if(!motCan(o))return false;
  else if(hon==='man'){follow(man[0]);shown='man'}   /* nobody to pass him to: the honest look */
  else if(!bl||!near(null,true)||o&&Math.abs(near(null,true).y-y0)>8){for(const z of J.zone){const d=z[0];if(z[1].dep>=15||G.dl.includes(d))continue;if(Math.abs(d.y-ty)<8)bump(d)}shown='zone'}
  else{const d=near(null,true);follow(d);const z=d&&J.zone.find(q=>q[0]===d);if(z)keepZ={k:di(d),z:Object.assign({},z[1])};shown='man'}
+ /* #799: the ones who stay moved (no followers) stop short of a teammate: nobody ends within a yard and a half of another */
+ {const end=k=>{const m=mv.find(q=>q[0]===k&&!q[3]);return m?{x:m[1],y:m[2]}:G.defs[k]};
+  for(const m of mv)if(!m[3]){const d=G.defs[m[0]],hit=()=>G.defs.some((q,k)=>{if(k===m[0])return false;const e=end(k);return Math.hypot(e.x-m[1],e.y-m[2])<1.5});let g=0;while(hit()&&Math.abs(m[2]-d.y)>.01&&g++<40)m[2]=Math.abs(m[2]-d.y)<=.25?d.y:m[2]-Math.sign(m[2]-d.y)*.25}}
  G.motN=(G.motN|0)+1;G.mot={rs0,n:G.motN,calm:!!o,out:o&&o.out||MOT_OUT,T:o&&o.T||MOT_T,i,y0,ty,x:r.x,t:0,done:false,honest:hon,bluff:shown!==hon,shown,swap,keepZ,mv:mv.map(([k,x1,y1,fo])=>({k,x0:G.defs[k].x,y0:G.defs[k].y,x1,y1,f:!!fo}))};
  engEmit('MOTION',{i,y0,ty});if(!o)engEmit('TIP',{k:'motion',text:MOT_TIP()});
  return true}

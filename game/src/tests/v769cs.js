@@ -28,10 +28,10 @@ let n=0,bad=0;const ok=(c,m)=>{n++;if(!c)bad++;console.log((c?'ok   ':'FAIL ')+m
   if(eng==='new'&&cam==='classic'&&can){/* v6.54 (#766): PIXEL VIEW has NORMAL, HIGH and WIDE */ok(!!await tile(),T+'CAMERA STYLE is there in PIXEL VIEW');ok(!(await fits()).length,T+'the tiles fit '+(await fits()).join());await shot('pv');await c.close();continue}
   if(eng!=='new'||cam==='classic'||!can){ok(await tile()===null,T+'no CAMERA STYLE here'+(eng==='new'&&!can?' (this pack takes no style at once)':''));ok(!(await fits()).length,T+'the tiles fit '+(await fits()).join());await shot('none');await c.close();continue}
   const base=await pic();ok(await tile()==='NORMAL',T+'the tile says '+await tile()+', picture '+base);const F=await fits();ok(!F.length,T+'the tiles fit '+F.join());await shot('normal');
-  const seen=[['NORMAL',base]];for(let k=0;k<4;k++){await tap('[data-prc="t:pk.cam_preset"][data-v="1"]');const w=await tile(),q=await pic();seen.push([w,q]);ok(far(q,base)>4,T+w+' changes the picture at once, by '+far(q,base)+' px');await shot(w)}
-  ok(['NORMAL','ARCADE','CLOSE','HIGH','WIDE'].every(w=>seen.some(s=>s[0]===w)),T+'five styles: '+seen.map(s=>s[0]).join());
+  const N=await E(()=>pkCamL(pkoList().find(x=>x.id==='cam_preset')).length);const seen=[['NORMAL',base]];for(let k=0;k<N-1;k++){await tap('[data-prc="t:pk.cam_preset"][data-v="1"]');const w=await tile(),q=await pic();seen.push([w,q]);ok(far(q,base)>4,T+w+' changes the picture at once, by '+far(q,base)+' px');await shot(w)}
+  ok(['NORMAL','ARCADE','CLOSE','HIGH','WIDE'].every(w=>seen.some(s=>s[0]===w)),T+N+' styles: '+seen.map(s=>s[0]).join());
   await tap('[data-prc="t:pk.cam_preset"][data-v="1"]');ok(await tile()==='NORMAL'&&far(await pic(),base)<=3,T+'round to NORMAL, the picture as before');
-  if(full){for(let k=0;k<5&&await tile()!=='HIGH';k++)await tap('[data-prc="t:pk.cam_preset"][data-v="1"]');const hi=await pic();
+  if(full){for(let k=0;k<N&&await tile()!=='HIGH';k++)await tap('[data-prc="t:pk.cam_preset"][data-v="1"]');const hi=await pic();
    await tap('[data-prc="t:n3cam"][data-v="1"]');for(let k=0;k<3&&await E(()=>n3SetCam()!=='classic');k++)await tap('[data-prc="t:n3cam"][data-v="1"]');ok(!!await tile(),T+'CAMERA on PIXEL VIEW: the tile stays (v6.54)');
    for(let k=0;k<3&&await p.evaluate(()=>window.__ev('()=>n3SetCam()'))!==cam;k++)await tap('[data-prc="t:n3cam"][data-v="1"]');ok(await tile()==='HIGH',T+'back on '+cam+': '+await tile());
    await tap('[data-prc="tune"]');await line();await sleep(600);ok(far(await pic(),base)>4,T+'it stays after CLOSE, '+far(await pic(),base)+' px (HIGH was '+far(hi,base)+')');
@@ -41,7 +41,7 @@ let n=0,bad=0;const ok=(c,m)=>{n++;if(!c)bad++;console.log((c?'ok   ':'FAIL ')+m
    ok(await until(()=>G.mode==='live',6000),T+'a rep starts');await shot('live');ok(await until(()=>G.mode!=='live',60000)&&await line(),T+'it ends and the next one lines up');await sleep(500);ok(await E(()=>pkoOpts().cam_preset)==='high',T+'still HIGH in the next rep');
    ok(await saved()===null,T+'the saved setting is not touched');
    await tap('[data-prc="tune"]');await tap('[data-prc="norm"]');ok(await tile()==='NORMAL'&&await E(()=>!('pk.cam_preset'in SET_OV)),T+'MY NORMAL SETTINGS clears it');
-   for(let k=0;k<5&&await tile()!=='HIGH';k++)await tap('[data-prc="t:pk.cam_preset"][data-v="1"]');await tap('[data-prc="tune"]');await line();
+   for(let k=0;k<N&&await tile()!=='HIGH';k++)await tap('[data-prc="t:pk.cam_preset"][data-v="1"]');await tap('[data-prc="tune"]');await line();
    /* out, and a SCRIMMAGE right after */
    await tap('#prcb [data-trn="done"]');await sleep(700);ok(await E(()=>!G&&!Object.keys(SET_OV).length),T+'DONE: nothing of PRACTICE is left');await shot('done');
    await say('^HOME$');await say('^SCRIMMAGE');await shot('scrim');await say('^(PLAY|KICK OFF|START|PLAY NOW)');

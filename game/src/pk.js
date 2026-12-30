@@ -7,7 +7,7 @@
    Skipped: a kind this file doesn't know, a bad entry, an id listed twice, an id in PK_HIDE (the game's right to hide one). No pack yet or an older pack: no rows, and setup.opts is not there.
    RANKED and online games never send options: the pack's own defaults play. The list of the last pack is kept (pixelPigskin.pkList), so the rows are there before the first kickoff of a session. ---------- */
 const PK_K='pixelPigskin.pk.',PK_LK='pixelPigskin.pkList',PK_HIDE=new Set(),PK_MAX=40,PKO={src:null,list:[]};
-const PK_CAMN={today:'NORMAL',tight:'CLOSE',low:'LOW CLOSE',lowwide:'LOW WIDE',high:'HIGH',coach:'WIDE',arcade:'ARCADE'};   /* v6.26 (#660): CAMERA STYLE, the five a player can pick; a style that isn't here any more plays as NORMAL */
+const PK_CAMN={today:'NORMAL',tight:'CLOSE',low:'LOW CLOSE',lowwide:'LOW WIDE',fish:'FISHEYE',high:'HIGH',coach:'WIDE',arcade:'ARCADE'};   /* v6.26 (#660): CAMERA STYLE, the five a player can pick; a style that isn't here any more plays as NORMAL */
 /* v5.80 (#487): a refused row says why in the console, once, so the pack's chat can see it. Ids may have a dot; a choice may have up to 10 */
 const PK_NO=new Set();function pkoNo(o,why){try{const t='pack setting refused: '+String(o&&o.id)+' ('+why+')';if(PK_NO.has(t))return;PK_NO.add(t);console.warn(t)}catch(e){quiet('pk:pkoNo',e)}}
 function pkoCheck(a){const out=[],seen=new Set();if(!Array.isArray(a))return out;
@@ -63,3 +63,5 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 document.addEventListener('input',e=>{try{const b=e.target;if(!b||!b.matches||!b.matches('input[data-pko]'))return;pkoSet(b.dataset.pko,b.value);const o=b.parentNode&&b.parentNode.querySelector('output');if(o)o.textContent=b.value}catch(x){quiet('pk:on input',x)}});
 document.addEventListener('change',e=>{try{const b=e.target;if(b&&b.matches&&b.matches('input[data-pko]'))pkoRedraw()}catch(x){quiet('pk:on change',x)}});   /* let go: rows that depend on it (showIf) */
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{pkoCheck,pkoList,pkoGet,pkoSet,pkoOpts,pkoRows,PKO,peSetup:function(t){return peSetup(t)}})}catch(e){quiet('pk:start',e)}})}catch(e){quiet('pk:start',e)}
+/* v6.56 (#808): SINGLE WING runs on a pack that says it has it (PPNEW.wing, pack 74+); an older pack leaves it to PIXEL (penew.js PEN_NO) */
+{const k0=penCallOk;penCallOk=function(pl){try{if(pl&&pl.run&&pl.run.k==='wing'&&penOn()&&penPack().wing)return true}catch(e){quiet('pk:penCallOk',e)}return k0.apply(this,arguments)}}

@@ -68,7 +68,7 @@ Object.assign(CAS_CON,{'RED ZONE':['Made for the last ten yards','Plays for when
  'BACK ANGLE':['The runner cuts up the middle','The running back starts outside, then cuts up the middle.'],
  'DOUBLE CROSS':['Two men cross in the end zone','Two men cross at different depths; throw to the one who comes free.']});
 const CAS_TYPE={QUICK:'Quick, short throw',MIDDLE:'Medium throw',DEEP:'Deep throw',SIDELINE:'Throw to the sideline',SCREEN:'Throw behind the blockers',RUN:'Hand it off',MAX:'Extra blockers, then a deep throw'};
-function casCon(p){try{if(!p)return null;if(p.name==='QB SNEAK'||isRz(p))return CAS_CON[p.name];const c=OFF_CONCEPTS.find(c=>c.plays.includes(p.name));if(c&&CAS_CON[c.k])return CAS_CON[c.k];if(c&&c.k==='SITUATIONAL'&&/HAIL/.test(p.name))return CAS_CON['HAIL MARY'];return null}catch(e){return null}}
+function casCon(p){try{if(!p)return null;if(p.name==='SINGLE WING')return['Snap it to the runner','The ball goes straight to the runner. He follows his blockers around the end.'];if(p.name==='QB SNEAK'||isRz(p))return CAS_CON[p.name];const c=OFF_CONCEPTS.find(c=>c.plays.includes(p.name));if(c&&CAS_CON[c.k])return CAS_CON[c.k];if(c&&c.k==='SITUATIONAL'&&/HAIL/.test(p.name))return CAS_CON['HAIL MARY'];return null}catch(e){return null}}
 function casLine(p){try{if(!p)return'';const c=casCon(p);if(c)return c[0];let t='';try{t=playMax(p)?'MAX':playType(p)}catch(e){quiet('sy:casLine',e)}if(p.run)t='RUN';return CAS_TYPE[t]||'Medium throw'}catch(e){return''}}
 function casInfo(p){const c=casCon(p);return c?c[1]:casLine(p)+'.'}
 /* the CASUAL SUGGESTED reason (first card of CALL A PLAY): the first that applies */

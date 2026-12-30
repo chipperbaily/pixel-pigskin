@@ -8,9 +8,26 @@
    RUN THIS PLAY (v5.46, #343): from a play's PLAYBOOK info screen (pdw.js) straight to the line (TRN.from 'bk', TRN.bk = the play / concept and the list's scroll spot); PLAYBOOK on the field and MENU > LEAVE return to it.
    #trno = the PLAYBOOK itself over the field, to pick a play or a defense from (trnPick, bo.js). ---------- */
 const TRN_K='pixelPigskin.trn';
-const TRN={on:false,from:'ex',play:'SUG',def:'c3',vary:true,spot:'25',flip:false,tune:{},cur:null,prevS:null,keep:null,last:null};
-try{const o=JSON.parse(lsGet(TRN_K)||'null');if(o&&o.v===1){['play','def','spot'].forEach(k=>{if(typeof o[k]==='string')TRN[k]=o[k]});TRN.vary=o.vary!==false;TRN.flip=o.flip===true;if(o.tune&&typeof o.tune==='object')TRN.tune=o.tune}}catch(e){quiet('trn:start',e)}
-const trnSave=()=>lsSet(TRN_K,JSON.stringify({v:1,play:TRN.play,def:TRN.def,vary:TRN.vary,spot:TRN.spot,flip:TRN.flip,tune:TRN.tune}));
+const TRN={on:false,from:'ex',play:'SUG',def:'c3',vary:true,spot:'25',flip:false,tune:{},x:{},cur:null,re:null,prevS:null,keep:null,last:null};
+try{const o=JSON.parse(lsGet(TRN_K)||'null');if(o&&o.v===1){['play','def','spot'].forEach(k=>{if(typeof o[k]==='string')TRN[k]=o[k]});TRN.vary=o.vary!==false;TRN.flip=o.flip===true;if(o.tune&&typeof o.tune==='object')TRN.tune=o.tune;if(o.x&&typeof o.x==='object')TRN.x=o.x}}catch(e){quiet('trn:start',e)}
+const trnSave=()=>lsSet(TRN_K,JSON.stringify({v:1,play:TRN.play,def:TRN.def,vary:TRN.vary,spot:TRN.spot,flip:TRN.flip,tune:TRN.tune,x:TRN.x}));
+/* v6.56 (#808, the owner's asks while he played) GRIDIRON's own extras in TUNE, TRN.x: mot = a man in motion by himself before a pass, map = MAP VIEW (pmap.js), style = SIM or ARCADE for PRACTICE only (nothing picked: his own setting) */
+const TRN_X={mot:'SOME',map:true};
+const trnX=k=>{if(TRN.x[k]!=null)return TRN.x[k];if(k==='style'){const e=pkoList().find(x=>x.id==='style');return e?pkoGet(e):'sim'}return TRN_X[k]};
+const trnArc=()=>{try{return TRN.on&&trnX('style')==='arcade'}catch(e){return false}};
+/* ARCADE in PRACTICE always has its trick plays. SET_OV, as TUNE's other values: his own settings stay as they are */
+function trnStyPut(yes){try{const a=yes&&trnX('style')==='arcade';for(const[k,v]of[['pk.style',yes&&TRN.x.style||null],['pk.fun',a||null],['pk.funTrick',a||null]])setOwn(k,v)}catch(e){quiet('trn:trnStyPut',e)}}
+/* v6.57 (#814): from the pack that says PPNEW.trickAny on, PRACTICE has the trick plays in SIM too (setup.trickOk) */
+const trnTkOk=()=>{try{return typeof PPNEW!=='undefined'&&!!PPNEW.trickAny&&TRN.on&&n3Game()}catch(e){return false}},TRN_TK=/^(FLEA FLICKER|HALFBACK PASS|HOOK AND LATERAL|COUNTER|TRAP|SPLIT ZONE)$/;
+function trnXSet(k,v){TRN.x[k]=v;if(k==='style'){trnStyPut(true);if(v!=='arcade'&&!trnTkOk()&&!trnBook().some(p=>p.name===TRN.play))TRN.play='SUG'}}
+/* v6.58: and the runs only GRIDIRON can block (penew.js penRuns) */
+const trnTricks=()=>{try{return G&&!G.dfo?(trnArc()||trnTkOk()?penTricks():[]).concat(TRN.on?penRuns():[]):[]}catch(e){return[]}},trnTrick=n=>trnTricks().find(t=>t.name===n);
+/* MOTION: half a second after the men are set the slot man jogs over and back (mo.js), so it shows man or zone. Once a rep (G.trnN) */
+let trnM=null;
+function trnMot(){try{if(!TRN.on||!G||!G.trn||G.dfo||QPX.quizOn()||!n3Game()||G.mode!=='presnap'||!N3.st||N3.st.phase!=='pre'||trnX('mot')==='OFF')return;
+ if(!trnM||trnM.g!==G||trnM.n!==G.trnN){trnM={g:G,n:G.trnN,t:performance.now()+500,d:false,go:trnX('mot')==='ALL'||Math.random()<.5};return}
+ if(!trnM.d&&performance.now()>trnM.t&&!scrOpenOv().length&&!PC.on&&!GPZ.on&&!document.getElementById('trno')){trnM.d=true;if(trnM.go&&motCan())motTap()}}catch(e){quiet('trn:trnMot',e)}}
+setInterval(trnMot,120);
 const TRN_SPOT={'25':{at:25,t:'OWN 25',l:'YOUR OWN 25'},'50':{at:50,t:'MIDFIELD',l:'MIDFIELD'},'RZ':{at:85,t:'RED ZONE',l:'THEIR 15'},'GL':{at:97,t:'GOAL LINE',l:'THE GOAL LINE'}};
 /* the main soft spot of each BASIC call (cards that have their own notes keep them; this is the one line the tips always have) */
 const TRN_SOFT={c2:'Cover 2: the seam between the safeties, and the sideline behind the corners.',fz:'Fire zone: 5 rush with 3 deep and 3 under. Quick slants and the hot route beat it.',
@@ -27,7 +44,7 @@ const trnDefName=id=>{if(id==='RND')return'RANDOM';const d=DEFD.find(x=>x.id===i
 const trnCard=d=>{try{return d?(d.card||(typeof dfBasicId==='function'?dfBasicId(d.id):d.id)):null}catch(e){return d&&d.id}};
 
 /* ----- the door, and the PLAYBOOK to pick from ----- */
-function trnOpen(from){if(OL.on)return;TRN.from=from||'hp';trnClose();const defs=trnDefList();if(TRN.def!=='RND'&&!defs.some(d=>d.id===TRN.def))TRN.def='c3';if(TRN.play!=='SUG'&&!trnBook().some(p=>p.name===TRN.play))TRN.play='SUG';trnGo()}
+function trnOpen(from){if(OL.on)return;TRN.from=from||'hp';trnClose();const defs=trnDefList();if(TRN.def!=='RND'&&!defs.some(d=>d.id===TRN.def))TRN.def='c3';if(TRN.play!=='SUG'&&!trnBook().some(p=>p.name===TRN.play)&&!TRN_TK.test(TRN.play))TRN.play='SUG';trnGo()}
 function trnPick(def){trnClose();const el=document.createElement('div');el.id='trno';el.className='screen ovp on';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',def?'Pick a defense':'Pick a play');$('app').appendChild(el);
  BOK.pick=BOK.sub=def?'bd':'bo';BOK.pg=0;BOK.grp=[];pbUse();el.innerHTML='<div id="trnp" class="rkpg"></div>';el.firstChild.addEventListener('click',boTap);boDraw()}
 /* the PLAYBOOK answers: a play's name, a defense's id, 'any', or nothing (BACK) */
@@ -63,7 +80,7 @@ const trnSub=()=>(TRN_SPOT[TRN.spot]||TRN_SPOT['25']).t+' · 1ST & '+(TRN.spot==
 /* every snap: the defense call (and with VARY OFF its look), the play, the top line */
 function trnForce(keep){if(keep&&TRN.cur&&TRN.def==='RND'){DEFFORCE=TRN.cur;LOOKFORCE=TRN.vary?null:TRN.cur;return}const L=trnDefList();let id=TRN.def;if(id==='RND'){const d=L[Math.floor(Math.random()*L.length)];id=d?d.id:'c3'}TRN.cur=id;DEFFORCE=id;LOOKFORCE=TRN.vary?null:id}
 function trnArm(){if(!G||!G.trn)return;
- TRN.miss=false;PRC.arm();if(!G.dfo&&TRN.play!=='SUG'){const i=S.plays.findIndex(p=>p.name===TRN.play);if(i>=0){try{cdSet(i);applyCall()}catch(e){quiet('trn:trnArm',e)}}else TRN.miss=true}   /* v5.46: a play that is not in the book is said, not quietly swapped */
+ TRN.miss=false;PRC.arm();const tp=TRN.play==='SUG'&&PRC.re()||TRN.play;if(!G.dfo&&tp!=='SUG'){const i=S.plays.findIndex(p=>p.name===tp);if(i>=0){try{cdSet(i);applyCall()}catch(e){quiet('trn:trnArm',e)}}else if(trnTrick(tp))penTrickCall(tp);else TRN.miss=TRN.play!=='SUG'}   /* v5.46: a play that is not in the book is said, not quietly swapped */
  trnTop()}
 /* the line on top is the quiz's only (qpx.js writes it); everything else is on the row */
 function trnTop(){try{let e=document.getElementById('trnt');if(!G||!G.trn||!QPX.quizOn()){if(e)e.remove()}else if(!e){e=document.createElement('div');e.id='trnt';(document.getElementById('app')||document.body).appendChild(e)}}catch(x){quiet('trn:trnTop',x)}PRC.draw()}
@@ -78,7 +95,7 @@ function trnEnd(kind,x){const p=G.play;if(!p)return;
  const l=G.los;p.phase='done';for(const d of G.defs)d.lock=0;for(const o of G.ol)o.lock=0;
  const g=kind==='td'?Math.round(100-l):(kind==='incomplete'||kind==='int'||kind==='pick6')?0:Math.round((+x||l)-l);
  TRN.last={kind,g,def:G.def&&G.def.id,look:G.look&&G.look.id};
- try{if(typeof XPL!=='undefined')XPL.trn(kind,g)}catch(e){quiet('trn:trnEnd',e)}G.mode='trnw';try{updCtl()}catch(e){quiet('trn:trnEnd',e)}
+ try{if(typeof XPL!=='undefined')XPL.trn(kind,g,x)}catch(e){quiet('trn:trnEnd',e)}G.mode='trnw';try{updCtl()}catch(e){quiet('trn:trnEnd',e)}
  const tips=trnTips(kind,g,p);trnBar(tips)}
 function trnTips(kind,g,p){const d=G.def,lk=G.look,flip=!!G.dfo,out=[];
  const res=kind==='td'?'TOUCHDOWN':kind==='int'||kind==='pick6'?(flip?'YOU PICKED IT OFF':'INTERCEPTED'):kind==='sack'?(flip?'YOU GOT THE SACK':'SACKED'):kind==='incomplete'?'INCOMPLETE':kind==='fumble'?'FUMBLE':g>0?(flip?'THEY GAINED '+g:'GAIN OF '+g):g<0?'LOSS OF '+(-g):'NO GAIN';
@@ -95,7 +112,7 @@ function trnTips(kind,g,p){const d=G.def,lk=G.look,flip=!!G.dfo,out=[];
  const soft=TRN_SOFT[trnCard(d)];if(soft)out.push(flip?'Your soft spot: '+soft:soft);
  return out.slice(0,3)}
 function trnBar(tips){PRC.end(tips)}
-function trnAgain(keep){if(!G||!G.trn)return;PRC.stop();G.play=null;G.kick=null;G.pat=false;G.rev=null;
+function trnAgain(keep){if(!G||!G.trn)return;G.trnN=(G.trnN|0)+1;PRC.stop();G.play=null;G.kick=null;G.pat=false;G.rev=null;
  if(G.dfo){G.poss='opp';trnForce(keep);trnDfoSpot();dfoUp();return}
  const sp=TRN_SPOT[TRN.spot]||TRN_SPOT['25'];G.los=sp.at;G.down=1;G.fd=TRN.spot==='GL'?100:Math.min(100,sp.at+10);G.bd=0;G.clock=G.qLen*4;G.half=false;G.me=0;G.op=0;G.poss='me';
  trnForce(keep);setPresnap();if(keep){N3.cut=performance.now()+4000;N3.cutn=0}}
@@ -130,6 +147,10 @@ function trnToBook(){const b=TRN.bk||{};try{openBook()}catch(e){try{renderHub()}
   try{xpClose()}catch(e){quiet('trn:xpLeave',e)}trnLeave();return}return l0.apply(this,arguments)}}
 /* v6.46 (#757, owner: 'don't have interception returns during practice'): a pick ends the rep where he caught it. PIXEL: no return (p2.js intercept); GRIDIRON: the setup says noRet, the pack knows it from sim-2.21 on. The QUIZ too; games keep theirs */
 {const i0=intercept;intercept=function(x){if(G&&G.trn){endPlay('int',x);return}return i0.apply(this,arguments)};
- const s0=peSetup;peSetup=function(){const r=s0.apply(this,arguments);if(r&&TRN.on)r.noRet=true;return r}}
+ const s0=peSetup;peSetup=function(){const r=s0.apply(this,arguments);if(r&&TRN.on){r.noRet=true;if(trnTkOk())r.trickOk=true}return r}}
 /* a play picked on CALL A PLAY sticks for the next snaps (the next rep re-arms TRN.play); RANDOM keeps the old way; CHECK swaps stay one snap */
 {const c0=pcCall;pcCall=function(i){const r=c0.apply(this,arguments);try{if(G&&G.trn&&!G.dfo&&TRN.on&&i>=0&&S.plays[i]){if(TRN.play!==S.plays[i].name)PRC.zero();TRN.play=S.plays[i].name;TRN.miss=false;trnSave();setTimeout(()=>{try{trnTop()}catch(x){quiet('trn:pcCall',x)}},0)}}catch(x){quiet('trn:pcCall',x)}return r}}
+/* v6.56 (#808): a trick play called on PLAY CALL sticks too */
+{const t0=penTrickCall;penTrickCall=function(id){const r=t0.apply(this,arguments);try{if(r&&TRN.on&&G&&G.trn&&PEN.trk&&!PRC.re()&&TRN.play!==PEN.trk.name){PRC.zero();TRN.play=PEN.trk.name;TRN.miss=false;trnSave();setTimeout(trnTop,0)}}catch(x){quiet('trn:penTrickCall',x)}return r}}
+/* v6.57 (#814): REDO: the very same call and the same look (TRN.re, set by prc.js), also when a BASIC card has several versions */
+{const d0=pickDef,l0=pickLook;pickDef=function(){return TRN.on&&TRN.re&&G&&G.trn&&!G.dfo?TRN.re.d:d0.apply(this,arguments)};pickLook=function(){return TRN.on&&TRN.re&&G&&G.trn&&!G.dfo?TRN.re.l:l0.apply(this,arguments)}}
