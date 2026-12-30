@@ -16,7 +16,7 @@ function rates(def,diff,seeds,adv){let n=0,t=0,b=0,cl=0,up=[],bad=0;for(const sd
  game(E,sd,false,def,E2=>{const G=E2.G();if(adv)E2.S().dfx='advanced';E2.hooks.setDef(def);if(G.mode==='presnap'&&G.def&&G.defs&&G.bp!==last&&G.down<4){last=G.bp;n++;const tl=G.tl;if(tl){if(tl.k==='T')t++;else b++;if(tl.clue)cl++;
    if(G.tlD){up.push(G.tlD.x-G.los);for(const e of G.defs)if(e!==G.tlD&&Math.hypot(e.x-G.tlD.x,e.y-G.tlD.y)<1.1)bad++}}}},diff)}
  return{n,t,b,cl,up,bad}}
-const S=[1,2,3];
+const S=[1,2,3,4,5,6,7,8];   /* 8 games: 3 gave about 20 bluffs, too few for a 25% share */
 const c0L1=rates('c0',1,S),c0L10=rates('c0',10,S),c3L10=rates('c3',10,S),c3L1=rates('c3',1,S),cr=rates('creep',5,S,1);
 const pc=(a,b)=>b?Math.round(100*a/b):0;
 ok(c0L1.n>30&&Math.abs(pc(c0L1.t,c0L1.n)-85)<=12,'0 BLITZ at L1: a tell on '+pc(c0L1.t,c0L1.n)+'% of '+c0L1.n+' snaps (85%)');

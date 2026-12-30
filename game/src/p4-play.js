@@ -167,6 +167,7 @@ function drawRoutes(alpha,live,thin){
  G.recs.forEach((r,i)=>{
   const pts=[{x:r.x,y:r.y}];for(let k=live?r.pi:0;k<r.path.length;k++)pts.push(r.path[k]);
   if(r.cont){const a=pts[pts.length-1],b=pts.length>1?pts[pts.length-2]:{x:a.x-1,y:a.y};const ux=a.x-b.x,uy=a.y-b.y,L=Math.hypot(ux,uy)||1;pts.push({x:a.x+ux/L*5,y:clamp(a.y+uy/L*5,1,39)})}
+  if(rtEnd()!=null)for(const q of pts)if(q.x>RT_IN&&q!==pts[0])q.x=RT_IN;   /* #706: a read on the field (ors.js) draws no farther than he runs */
   if(pts.length<2)return;
   const col=r.route==='run'?FPAL.run:r.hot?FPAL.hot:RCG[i];   /* v4.09: a HOT receiver's line is orange */   /* v3.20: the run arrow is the RUN box yellow */
   cx.save();cx.globalAlpha=alpha;const lw=thin?2.5:3;cx.setLineDash([6,3]);cx.beginPath();

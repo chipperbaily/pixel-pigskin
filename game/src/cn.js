@@ -69,6 +69,10 @@ function coachNote(g,win,half){try{
   if(to)out.work={k:'work',key:'ROT',text:tx('note.rot.good'),try:null};else if(ro)out.work={k:'work',key:'ROB',text:tx('note.rob.good'),try:null};
   if(ri)out.hurt={k:'hurt',key:'ROB',text:tx('note.rob.bad'),try:'LOOK TO #2 WHEN A ROBBER SITS ON YOUR FIRST READ'};
   else if(ti)out.hurt={k:'hurt',key:'ROT',text:tx('note.rot.bad'),try:'THROW BACKSIDE WHEN THEY ROTATE TO YOUR TRIPS'}}
+ /* #694: two men on the favorite receiver (rob.js dbNote) */
+ if(side==='o'){const o=L.find(e=>e.db==='o'),i=L.find(e=>e.db==='i');
+  if(o)out.work={k:'work',key:'DBL',text:'They put two men on '+o.dw+' and you found somebody else.',try:null};
+  if(i)out.hurt={k:'hurt',key:'DBL',text:'They put two men on '+i.dw+' because you throw to him a lot. Somebody else is open then.',try:'LOOK AWAY FROM '+i.dw+' WHEN TWO MEN COVER HIM'}}
  /* v4.11: blitz tells (tl.js) */
  if(side==='o'){const o=L.find(e=>e.tl==='o'),i=L.find(e=>e.tl==='i'),b=L.find(e=>e.tl==='b');
   if(o)out.work={k:'work',key:'TELL',text:tx('note.tell.good'),try:null};
@@ -93,6 +97,6 @@ function cnBeats(id,P){const o=[];try{const book=(S&&Array.isArray(S.plays)?S.pl
 /* the halftime TRY: line, from the best finding with advice so far (or null) */
 function cnTryLine(g){const n=coachNote(g,null,true);if(!n)return null;const x=n.f.find(q=>q.try);return x?'TRY: '+x.try+'.':null}
 /* the AI's coach part, checked: under 300 characters and naming the finding's call type or family; else null (the template note stays) */
-const CN_KEYW={DS:/blitz|zone|\bman\b|box|disguis|style|scout|defen/i,TELL:/blitz|bluff|check/i,ROB:/robber|first read|#2/i,ROT:/rotat|trips|backside/i,CHS:/safet/i,CHC:/corner/i,CHL:/linebacker|crowd|play-action/i,SHORT:/short|quick/i,MIDDLE:/middle/i,LONG:/deep/i,SCREEN:/screen/i,RUN:/run/i,MAX:/protect/i,BLITZ:/blitz|pressure/i,TWO:/two|deep|safet/i,MAN:/\bman\b/i,ZONE:/zone/i,PREVENT:/prevent/i};
+const CN_KEYW={DS:/blitz|zone|\bman\b|box|disguis|style|scout|defen/i,TELL:/blitz|bluff|check/i,ROB:/robber|first read|#2/i,DBL:/two men|double|somebody else|someone else/i,ROT:/rotat|trips|backside/i,CHS:/safet/i,CHC:/corner/i,CHL:/linebacker|crowd|play-action/i,SHORT:/short|quick/i,MIDDLE:/middle/i,LONG:/deep/i,SCREEN:/screen/i,RUN:/run/i,MAX:/protect/i,BLITZ:/blitz|pressure/i,TWO:/two|deep|safet/i,MAN:/\bman\b/i,ZONE:/zone/i,PREVENT:/prevent/i};
 function cnCheck(t,n){if(typeof t!=='string')return null;t=t.replace(/[*#_`]/g,'').trim();if(t.length<20||t.length>=300||!n)return null;
  return n.f.some(x=>x.key&&x.key.slice(0,2)==='P:'?t.toUpperCase().includes(x.key.slice(2)):CN_KEYW[x.key]&&CN_KEYW[x.key].test(t))?t:null}

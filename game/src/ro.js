@@ -37,7 +37,7 @@ function readOrder(pl){try{
  return{list,ck:ck?ck.i:null,hot:hot?hot.i:null,line,blitz:hot?'Blitz: throw the '+lab(hot)+' now':''}}catch(e){return null}}
 /* the numbers on a play card's canvas: x = its 2d context, X / Y its coordinate maps (pc.js thumb) */
 function roThumb(x,play,X,Y){try{if(!roOn())return;const r=readOrder(play);if(!r)return;
- const tip=i=>{const s=play.p[i],q=routePath(s,s.x,s.y,play.run);const e=q.pts.length?q.pts[q.pts.length-1]:{x:s.x,y:s.y};return[X(e.x),Y(e.y)]};
+ const tip=i=>{const s=play.p[i],q=routePath(s,s.x,s.y,play.run,rtCard());const e=q.pts.length?q.pts[q.pts.length-1]:{x:s.x,y:s.y};return[X(e.x),Y(e.y)]};
  x.save();x.font='bold 8px sans-serif';x.textAlign='center';x.textBaseline='middle';
  const done=[];const dot=(i,t,bg)=>{let[px,py]=tip(i);px=clamp(px+5,5,x.canvas.width-5);py=clamp(py-5,5,x.canvas.height-5);for(let k=0;k<4&&done.some(q=>Math.hypot(q[0]-px,q[1]-py)<11);k++)py=py+11>x.canvas.height-5?py-22:py+11;done.push([px,py]);   /* two route ends close together: the second one steps aside */
  x.fillStyle=bg;x.beginPath();x.arc(px,py,t.length>1?6.5:5,0,6.283);x.fill();x.fillStyle=bg==='#ffd400'?'#101820':'#fff';x.fillText(t,px,py+.5)};

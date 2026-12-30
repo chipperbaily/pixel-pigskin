@@ -254,7 +254,6 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
    /* v4.78 (#172): the PLAY CARD only; the small card (.ofk .oft .ofw .ofn) is gone */
 
 .ofxs{display:inline-flex}
-#bRpl.rplc{position:fixed;margin:0;z-index:4;height:auto;min-height:40px;padding:4px 10px;font-size:13px;white-space:nowrap;background:#2b3a55;color:#fff;border:0;box-shadow:0 3px 0 #141c2c}
 .hlov{position:fixed;inset:0;pointer-events:none;z-index:900;display:none}.hlov.on{display:block}
 .hlov .hlcap{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + var(--bn,52px) + 10px);transform:translateX(-50%);background:rgba(6,10,20,.85);color:#ffd400;border:2px solid #ffd400;font-family:'Atk',sans-serif;font-size:16px;padding:6px 14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 .hlov .hlb{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);pointer-events:auto;gap:8px}.hlov .hlb .btn{min-height:44px}
@@ -446,7 +445,6 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
    /* v4.47 (#111): the buttons share the row, one width */
 
 /* v4.37 (owner: "buttons are not disappearing when they should... it makes it look like things are frozen") */
-body.rplon #bRpl{z-index:950!important;background:#ffd400!important;color:#111!important;box-shadow:0 3px 0 #8a7400!important;font-weight:bold}
 /* v4.38 (bulletin #93): SETTINGS category rail on the left, and a plain look: no Press Start anywhere in SETTINGS, flat segmented controls, 44 px targets */
 
 /* v4.38: PLAYBOOK top bar (OFFENSE / DEFENSE fold open their levels) and the CONCEPT list */

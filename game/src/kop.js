@@ -19,6 +19,10 @@ onGameStart('knockout',{before(c){const g=c.ko=D.arm;if(!(g&&S&&S.sbx&&EXH&&EXH.
   S.r={qb:5,wr:5,rb:5,ol:5,def:5,k:5};delete S.ro;S.id=ID;S.diff=g.ko.lv;S.qLen=g.q;S.mt=1;EXH.o.name=g.opp.n;EXH.o.col=g.opp.col;EXH.o.uni=null;EXH.o.off=g.opp.off;EXH.o.def=g.opp.def;EXH.psty=null;EXH.eng=g.eng&&n3PackOk()?'new':null;
   EXH.first=LVE.start('ko',g.day+'|'+g.rd,()=>window.__RKFIRST==='me'||window.__RKFIRST==='opp'?window.__RKFIRST:Math.random()<.5?'me':'opp')},
  after(c){const g=c.ko;LVE.started();if(g&&G&&S&&S.id===ID){G.ko=g.ko;G.label='KNOCKOUT';try{lsSet(SK,JSON.stringify({v:1,S}))}catch(e){/*fine: storage*/}}}});
+/* v6.43 (#746): the first card of a game says the round, not SCRIMMAGE */
+const round=t=>{const n=D.arm&&D.arm.name||G&&G.ko&&KO.game()&&KO.game().name;return n?String(t).replace(/^(SCRIMMAGE|KNOCKOUT) · /,n+' · '):t};
+{const b0=showBanner;showBanner=function(t){if(t&&(D.arm||G&&G.ko))arguments[0]=round(t);return b0.apply(this,arguments)}}
+{const p0=pgsRun;pgsRun=function(n,i){if(i&&i.cap&&(D.arm||G&&G.ko))i.cap=round(i.cap);return p0.apply(this,arguments)}}
 function resume(){const g=koSnap(),k=KO.game(),o=saved();
  if(!g||!k){drop();const a=KO.again();if(!a){land('That game was lost twice, so it counts as a loss.');return}n3Start(()=>koStart(a),a.eng);return}
  const on=()=>{XH.prev=S;S=o.S;scrOvHide('dl');ttlHide();resetSprites();gsResume();if(G){G.ko=k.ko;G.label='KNOCKOUT'}};

@@ -148,10 +148,11 @@ function classicResult(kind,x){
  let who=null;if(rn){who={nm:rn.nm,pos:rn.k,slot:PE_SLOT[plSlot(rn)],key:plKey(rn)}}
  return{kind,x,across:clamp((bp.y-20)/20,-1,1),type:p.type,run:p.type==='run',secs:p.t,clockDone:true,
   who,passer:'QB',ret:p.ret?{x0:p.ret.x0}:null,ctx:p.ct?p.ct.x:null,
-  qx:G.qb.x,qy:G.qb.y,ry:rn?rn.y:20+BD(),bp,td:c?{x:c.x,y:c.y}:null,rc:rcFacts(kind,x)}}
+  qx:G.qb.x,qy:G.qb.y,ry:rn?rn.y:20+BD(),bp,td:c?{x:c.x,y:c.y}:null,dep:p.land?Math.round(p.land.x-G.los):null,dbl:p.dbl&&p.dbl.on?p.dbl.who:null,rc:rcFacts(kind,x)}}   /* #694: dep, dbl: how far he threw, who had two men on him */
 /* the bookkeeping, from the result and G's game fields only: never G.play / defs / rush / recs / ol / qb. clockDone false: the seconds come off here */
 function applyPlay(r){
  const kind=r.kind,x=r.x,w=r.who;
+ dbLog(r);   /* #694: who he throws to (rob.js) */
  if(!r.clockDone)peClock(r.secs);
  BN_PRE=(kind==='tackle'||kind==='sack'||kind==='fumble'||(kind==='int'&&r.ret))?.8:kind==='pick6'?.5:0;
  if(kind==='td'||kind==='pick6'){try{BN_PRE=Math.max(BN_PRE,cmTdHold(r.td))}catch(e){quiet('p3:applyPlay',e)}}   /* v4.16: the touchdown push-in holds the banner (cm.js; page only, drawing only) */

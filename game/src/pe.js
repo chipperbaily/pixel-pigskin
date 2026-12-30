@@ -54,12 +54,12 @@ function peSetup(type){
  const them={name:o.name,id:o.id,off:o.off,def:o.def,ci:o.ci};if(o.ro)them.ro=pePlain(o.ro);
  const mt=G.mot||G.motUsed,rs=mt&&typeof mt.rs0==='number'?mt.rs0:typeof G.rs==='number'?G.rs:0;   /* v5.98 (#620): a tap on MOTION draws a number; the line-up keeps its own, so nobody shifts because of it */
  let h=Math.imul(rs^0x2545f491,0x9e3779b1);h^=h>>>15;
- const gm=peGamble(),mv=peMoves(gm,type,peLevel());
+ const gm=peGamble(),mv=peMoves(gm,type,peLevel()),db=dbSend(type);
  return{v:1,engine:peNow().id,type,
   teams:{me:pePlain(RRT()),them,roster:pePlain(RO()),names:pePlain(S&&S.names)},
   call:{name:cp?cp.name:null,trick:cp&&cp.trick||null,run:type==='run',kind:PE_CALL?(cp.run&&cp.run.k)||null:rn?rn.k||null:null,pa:PE_CALL?!!cp.pa:!!(G.play&&G.play.pa),draw:PE_CALL?!!(cp.run&&cp.run.k==='draw'):!!(G.play&&G.play.dr),flip:!!G.flip,motion:G.mot?(G.mot.i===4?3:G.mot.i===3?4:G.mot.i):null,...(G.mot?{mo:peMot()}:{}),check:G.ckRun?'run':G.ckHot?'hot':G.ckFlip?'flip':null,swap:(G.ckSw|0)>=0,hot:peHot(),   /* v5.43: G.ckAlt is SWAP's list cache and G.ckOpen is never set, so neither is a check; a SWAP is simply the new call */
    spots:{qb:sp(G.qb),ol:(G.ol||[]).map(sp),recs:(G.recs||[]).map((r,i)=>Object.assign(sp(r),{slot:PE_SLOT[plSlot(r)],route:r.route||null}))}},
-  def:{id:G.def?G.def.id:null,name:G.def?G.def.name:null,look:G.look?G.look.id:null,slant:G.slant0|0,...(gm?{gamble:gm}:{}),...(mv?{move:mv}:{})},
+  def:{id:G.def?G.def.id:null,name:G.def?G.def.name:null,look:G.look?G.look.id:null,slant:G.slant0|0,...(gm?{gamble:gm}:{}),...(mv?{move:mv}:{}),...(db?{dbl:db}:{})},   /* #694: dbl = two men on the favorite receiver (rob.js dbPick) */
   spot:{los:l,down:G.down,togo:G.fd-l,fd:G.fd,pat:!!G.pat,hash:HASH_Y?clamp((+G.bd||0)/HASH_Y,-1,1):0},
   moment:{clock:G.clock,toQ:G.ot?G.clock:G.clock-q*(Math.ceil(G.clock/q-1e-9)-1),me:G.me,op:G.op,home:G.home,level:G&&G.ez?peLevel():G&&G.ko?clamp(G.ko.lv+(G.ko.frac||0),1,10):G&&G.daily?G.daily.c.lv:(S&&S.diff)|0,ot:!!G.ot,half:!!G.half,seed:h>>>0}}}
 /* CLASSIC: what gameStep's live branch and the INP actions called before */

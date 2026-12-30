@@ -67,7 +67,7 @@ function formation(){try{ckReset()}catch(e){quiet('p2:formation',e)}G.mot=null;G
  G.lb=[11,20,26].map(y=>mk('LB',cl(l+4.5),y+bd));
  G.db=[mk('DB',cl(l+6),6+bd),mk('DB',cl(l+6),34+bd),mk('DB',cl(l+6),30+bd),mk('DB',cl(l+14),20+bd)];
  {const a=G.dfo?'op':'me',b=G.dfo?'me':'op';G.ol.forEach((e,i)=>dress(e,a,i));dress(G.qb,a,0);G.recs.forEach((e,i)=>dress(e,a,i));[G.dl,G.lb,G.db].forEach(x=>x.forEach((e,i)=>dress(e,b,i)))} /* v2.58: DEFENSE ONLY swaps the uniforms */
- G.defs=[...G.dl,...G.lb,...G.db];G.play=null;G.bp={x:l,y:20+bd,z:0};G.def=pickDef();if(G.eng)G.def=penDef(G.def);G.look=pickLook(G.def);try{chPick()}catch(e){quiet('p2:formation',e)}try{tlPick()}catch(e){quiet('p2:formation',e)}try{clPick()}catch(e){quiet('p2:formation',e)}alignDef()}   /* v4.11: tlPick = the blitz tell or bluff (tl.js) */
+ G.defs=[...G.dl,...G.lb,...G.db];G.play=null;G.bp={x:l,y:20+bd,z:0};G.def=pickDef();if(G.eng)G.def=penDef(G.def);G.look=pickLook(G.def);try{chPick()}catch(e){quiet('p2:formation',e)}try{tlPick()}catch(e){quiet('p2:formation',e)}try{clPick()}catch(e){quiet('p2:formation',e)}try{dbPick()}catch(e){quiet('p2:formation',e)}alignDef()}   /* v4.11: tlPick = the blitz tell or bluff (tl.js) */
 const fgDist=()=>117-G.los;
 /* v3.27: fgPct is gone; kMake (p3.js) is the one make function */
 function setPresnap(){if(halfDue())return showHalf(secondHalf);if(OL.on&&!OL.go)return olSnap();if(G.pnx&&G.pnx.los===G.los&&G.pnx.down===G.down&&G.pnx.fd===G.fd)G.pnx=null;else{if(G.pnx)G.pnx=null;callInit();formation()}G.mode='presnap';   /* v5.60 (#400): a NEW game may have done callInit + formation already, at the whistle (penNextSetup): the same work, the same draws, only sooner */G.poss='me';updCtl();gsWrite();if(G.trn)try{trnArm()}catch(e){quiet('p2:setPresnap',e)}}   /* v4.13: TRAINING ROOM forces the defense and the play (trn.js) */
@@ -240,14 +240,14 @@ function snap(type){
  const p=G.play={type:asPass?'pass':type,t:0,phase:'back',thrown:false,tgt:null,ball:null,runner:null,T:0};G.ro=0;G.rev=null;G.recap=null;RC_SHOW=false;OL.rcPend=null;G.bullet=false;
  if(asPass){
   G.recs.forEach((r,i)=>{r.spd=(i===3?8+R.rb*.3:i===4?teB*.93:wrB(i))+grnd(-.35,.35)});
-  for(const d of G.defs)d.spd=wrS*PRE_DEF; /* v1.90: slightly slower than the offense (PRE_DEF) until the catch; v1.74: on a pass play every defender runs at exactly the receivers' speed until the catch (no skill roll, difficulty or two-point slowdown; a man defender uses his own receiver's speed below) */
+  for(const d of G.defs)d.spd=d.spdFull/DEF_BOOST*(DSPD_ROLE[d.k]||1)*COV_K;   /* #716: his OWN speed (rating, level, roll, position); COV_K: before the throw he reads and turns */ /* v1.90: slightly slower than the offense (PRE_DEF) until the catch; v1.74: on a pass play every defender runs at exactly the receivers' speed until the catch (no skill roll, difficulty or two-point slowdown; a man defender uses his own receiver's speed below) */
   p.T=clamp(3+(R.ol-protDef(o))*.35+grnd(-.5,.5),2,6.5);   /* v5.25 (owner: 'make sure the pocket doesn't get too tight at higher levels'): protDef caps the ranked HALL OF FAME boost's part in the pass rush */
   const rb0=G.recs[3],rr0=rb0.route;if(dr)rb0.route='block';   /* v3.20: on a DRAW the RB counts as a blocker in protT during the fake */
   G.fake?fakeAssign():assignDef();try{motSnap()}catch(e){quiet('p2:snap',e)}
   if(CREL_ON&&!dr&&!G.fake&&G.poss==='me'&&!(REC_CP&&REC_CP.scr)){const rb=G.recs[3];if(rb&&rb.route!=='block'&&rb.route!=='screen'&&G.rush.some(d=>!(G.dl||[]).includes(d))){rb.route='block';rb.crel=1}}   /* v4.62 (Bots #162): automatic RB check-release: he stays in to block when any LB / DB rushes, else runs his route; before protBl so protT counts him; no draw. v4.80 (Bots #180): never on a screen play (play.scr, pd.js): the screen's target runs his route */
   p.pbl=protBl();p.T*=protT()*RUSH_SPEED*dSack()*(G.home===true?1.05:G.home===false?.93:1);if(dr)rb0.route=rr0;
   if(G.slant){p.T+=SLANT.pass;G.dl.forEach(d=>{d.slm=1;d.sly=clamp(d.y+G.slant*SLANT.dy,.5,39.5)})}   /* v3.76: a slant is a run guess: the line has to recover against a pass */ /* v1.56: the crowd: a little more time at home, less on the road */
-  qpSnap(p);rushInit(p);try{orsSnap(p)}catch(e){quiet('p2:snap',e)}try{robSnap(p)}catch(e){quiet('p2:snap',e)}try{dmSnap(p)}catch(e){quiet('p2:snap',e)}   /* v4.10: the robber (rob.js) */   /* v4.09: automatic HOT vs the blitz (ors.js) */ /* v1.87: every rusher is paired with a lineman; the first one to win his block gets to the QB about p.T seconds in, on average */
+  qpSnap(p);rushInit(p);try{orsSnap(p)}catch(e){quiet('p2:snap',e)}try{robSnap(p)}catch(e){quiet('p2:snap',e)}try{dbSnap(p)}catch(e){quiet('p2:snap',e)}try{dmSnap(p)}catch(e){quiet('p2:snap',e)}   /* v4.10: the robber (rob.js) */   /* v4.09: automatic HOT vs the blitz (ors.js) */ /* v1.87: every rusher is paired with a lineman; the first one to win his block gets to the QB about p.T seconds in, on average */
   if(!dr)G.st.att++;   /* v3.20: a DRAW is not a pass attempt */
   if(dr){p.dr={rb:rb0,hand:0};p.rn=rn;rn.stage='hole';p.ci=3}
   if(pa){p.pa=1;const m=(G.nrun|0)>=PA_RUNS?PA_MORE:(G.nrun|0)===0?PA_LESS:1;p.fzT=PA_FREEZE*m;
@@ -282,12 +282,13 @@ function steer(e,tx,ty,max,acc,dt){
  const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy)||1e-6,sp=Math.min(max,d*6),a=acc*dt;
  e.vx+=clamp(dx/d*sp-e.vx,-a,a);e.vy+=clamp(dy/d*sp-e.vy,-a,a)}
 const mv=(e,dt)=>{e.x+=e.vx*dt;e.y=clamp(e.y+e.vy*dt,.2,39.8)};
-const RT_END=109.5,CREL_ON=true;   /* CREL_ON: the automatic RB check-release at the pass snap (v4.62) */   /* the end line is 110 */
+const EL_BACK=-9.6,RT_END=109.5,CREL_ON=true;   /* CREL_ON: the automatic RB check-release at the pass snap (v4.62) */   /* the end line is 110 */
 function routeStep(r,dt){
  if(typeof orsStep==='function')orsStep(r,dt);   /* v4.09: sit in the hole, option reads (ors.js) */
  const pt=r.path[r.pi];
- if(pt){const tx=Math.min(pt.x,RT_END),dx=tx-r.x,dy=pt.y-r.y,d=Math.hypot(dx,dy);   /* v4.58 (shake-out #154): a route stops at the end line (RT_END), so near the goal line nobody runs out the back of the end zone */
-  if(d<.6){r.pi++;if(!r.path[r.pi]&&r.cont&&tx<RT_END){const a=r.path[r.pi-1],b=r.path[r.pi-2]||{x:r.x0,y:r.y0};let ux=a.x-b.x,uy=a.y-b.y;const L=Math.hypot(ux,uy)||1;r.path.push({x:a.x+ux/L*60,y:clamp(a.y+uy/L*60,1,39)})}}
+ if(pt){const tx=Math.min(pt.x,RT_IN),dx=tx-r.x,dy=pt.y-r.y,d=Math.hypot(dx,dy);   /* v4.58 (shake-out #154): a route stops 2 yd inside the end line (RT_IN, #706; it was on it), so near the goal line nobody runs out the back of the end zone */
+  if(d<.6){r.pi++;if(!r.path[r.pi]&&r.dn==null)r.dn=Math.max(...r.path.map(a=>a.x));   /* #721: his own route is done, and how deep it went; what is added below or in ors.js is not his route any more */
+   if(!r.path[r.pi]&&r.cont&&tx<RT_IN){const a=r.path[r.pi-1],b=r.path[r.pi-2]||{x:r.x0,y:r.y0};let ux=a.x-b.x,uy=a.y-b.y;const L=Math.hypot(ux,uy)||1;r.path.push({x:a.x+ux/L*60,y:clamp(a.y+uy/L*60,1,39)})}}
   else{const a=40*dt;r.vx+=clamp(dx/d*r.spd-r.vx,-a,a);r.vy+=clamp(dy/d*r.spd-r.vy,-a,a)}}
  else{r.vx*=.85;r.vy*=.85}
  mv(r,dt)}
@@ -393,7 +394,7 @@ function rushStep(p,q,dt){
   if(!d.free&&t>=r.tb){d.free=true;d.lock=0;b.miss=0;b.mdir=Math.sign(q.y-b.y+.01)||1;b.lock=0}
   if(d.free){ /* he beat his man: straight at the QB */
    if(d.qsh>0){d.qsh-=dt;d.vx*=.9;d.vy*=.9;mv(d,dt);continue}   /* v4.94 (#209): a QB juke made him miss */
-   {const sp=Math.max(d.spd,G.wrS||8)*1.1,tau=q.mv?Math.min(QRUSH.lead,dst(d,q)/sp):0;steer(d,q.x+.9+(q.vx||0)*tau,q.y+(r.off||0)*.4+(q.vy||0)*tau,sp,45,dt)}mv(d,dt);   /* v4.93 (#208): against a rolling QB he takes an angle (aims where the QB will be, up to QRUSH.lead s ahead) */k=1;if(dst(d,q)<1&&p.phase==='back'){hit=true;p.sk=d}continue}
+   {const sp=Math.max(d.spd,G.wrS||8)*1.1,tau=q.mv?Math.min(QRUSH.lead,dst(d,q)/sp):0;if(q.mv){const ax=q.x+(q.vx||0)*tau,ay=q.y+(q.vy||0)*tau,[ux,uy]=unit(ax-d.x,ay-d.y);steer(d,ax+ux*2,ay+uy*2,sp,45,dt)}else steer(d,q.x+.9,q.y+(r.off||0)*.4,sp,45,dt)}mv(d,dt);   /* #716: he runs THROUGH a QB on the move; aimed at the spot he braked and never got there */   /* v4.93 (#208): against a rolling QB he takes an angle (aims where the QB will be, up to QRUSH.lead s ahead) */k=1;if(dst(d,q)<1&&p.phase==='back'){hit=true;p.sk=d}continue}
   if(t<r.ta){ /* closing on the lineman */
    const u=clamp(t/r.ta,0,1),e=u*u*(3-2*u),ex=b.bx+RSH.lead,ey=b.by+r.off;d.x=d.x0+(ex-d.x0)*e;d.y=d.y0+(ey-d.y0)*e;d.vx=-4*(1-u);d.vy=0;continue}
   const prog=clamp((t-r.ta)/Math.max(.1,r.tb-r.ta),0,1),pg=prog*prog; /* share of the block already lost: the longer it lasts the closer he is */
@@ -506,14 +507,14 @@ function updateLive(dt){
    else if(p.phase==='air'&&p.dtrks&&p.dtrks.includes(d)&&!(p.land.x-l>=12&&p.t-p.tt<MAN_BLIND)){steer(d,p.land.x,p.land.y,G.wrS*(r.x>d.x+.5?MAN_UND:1.15)*dTrk(),45,dt);mv(d,dt)}
    else if(p.phase==='air'&&dst(d,p.land)<5&&!(p.land.x-l>=12&&p.t-p.tt<MAN_BLIND)){steer(d,p.land.x,p.land.y,d.spd*.85,30,dt);mv(d,dt)}
    else if(dmStep(d,r,p,dt)){}   /* v4.18: a man defender bites on a double move (dm.js) */
-   else{let sp=(r.spd||d.spd)*PRE_DEF*(r===G.recs[4]&&G.lb.includes(d)?.9:1);
+   else{let sp=d.spd;const li=d.chIn&&r.vy*Math.sign(d.chIn)>2?0:d.chIn||0;   /* #716: a corner who stands inside jumps the man who breaks in to him */
     /* v3.01: BAIL. While the receiver runs downfield (vx>3) and the DB is deeper than his aim point, he does not come forward: he runs with him (tx = the deeper of the aim point and his own spot plus half a second of the receiver's speed) at .8 of his man speed; the cushion closes by itself. A receiver who stops (vx<=3) is driven on as before. */
     /* v3.32: a man defender 2+ yards deeper than a receiver who is under 7 yards out and not running vertical drives downhill on him at full speed (a corner breaking on a hitch, a linebacker coming up on the back in the flat) */
-    if(r.x-l<7&&r.vx<3&&d.x>r.x+2){steer(d,r.x+.6,r.y+(d.chIn||0),Math.max(sp,(d.spdFull||d.spd)*PRE_DEF),40,dt);mv(d,dt);continue}
-    const bail=r.vx>3&&d.x>r.x+1.1;
-    if(bail){steer(d,Math.max(r.x+1.1,d.x+r.vx*.5),r.y+(d.chIn||0),sp*clBail(d,r),36,dt);mv(d,dt);continue}   /* #673: clBail, .8 on GRIDIRON and for a corner who plays off */
+    if(r.x-l<7&&r.vx<3&&d.x>r.x+2){steer(d,r.x+.6,r.y+li,sp,40,dt);mv(d,dt);continue}
+    const bail=d.cl!=='T'&&r.vx>3&&d.x>r.x+1.1;   /* #716: a tight corner plays him from underneath, so he can be beaten deep */
+    if(bail){steer(d,Math.min(DF_IN,Math.max(r.x+1.1,Math.min(dfDeep(2),Math.max(d.x,r.x+cuOf(d)+r.vx/6)))),r.y+li,sp,36,dt);mv(d,dt);continue}   /* #716: he holds his ground until the receiver is a cushion away (cuOf), then runs with him; r.vx/6 only makes up for steer's lag */
     if(p.t<1.2&&Math.hypot(d.x-(r.x+1.1),d.y-r.y)>4)sp=Math.max(sp,(d.spdFull||d.spd)*PRE_DEF); /* v3.13: only in the first 1.2 s (the disguised start); the full-speed catch-up ran all play, so a receiver who got 4 yards on his man was always caught again. v2.93: a man defender more than 4 yards from his aim point (a disguised look starts him where the fake safety stands) runs at his full speed x PRE_DEF until he is within 4, then back to his receiver's speed */
-    steer(d,r.x+1.1,r.y+(d.chIn||0),sp,36,dt);mv(d,dt)}} /* v1.74: man coverage matches the covered receiver's speed */ /* v1.62: a linebacker covering the TE is a little slower than a corner on a wideout */
+    steer(d,Math.min(DF_IN,r.x+(d.cl==='T'?(r.vx>3?-.3:.5):1.1)),r.y+li,sp,36,dt);mv(d,dt)}} /* v1.74: man coverage matches the covered receiver's speed */ /* v1.62: a linebacker covering the TE is a little slower than a corner on a wideout */
   for(const[d,z]of G.zone){if(p.fz&&p.t<p.fzT&&p.fz.has(d))paStep(d,dt);else zoneStep(d,z,p,dt)}
   if(!p.rs&&p.phase==='back'&&p.k>=1){sackAnim(q);endPlay('sack',q.x-grnd(0,1.2));return}
   if(p.phase==='air')updateBall(dt);
@@ -526,7 +527,7 @@ function updateLive(dt){
   if(p.blk&&p.type==='run')blockStep(p,dt);
   if(!(p.dr&&p.dr.hand&&p.t<p.dr.hand+p.dr.rt))for(const d of G.defs)if(!(G.dfo&&G.dfo.hold===d)&&!d.blkd)pursue(d,r,dt); /* v2.58: the defender you steer is not moved by the game */
   if(r.x>=100){endPlay('td',r.x);return}
-  if(r.y<=.4||r.y>=39.6){endPlay('oob',r.x);return}
+  if(r.y<=.4||r.y>=39.6||r.x<=EL_BACK){endPlay('oob',r.x);return}   /* #711: out of the back of his own end zone too (p3.js makes it a safety) */
   if(p.type==='run'&&p.t<pz)return;
   if(tackled(r)){engEmit('TACKLE',{x:r.x});if(grn()<.012){endPlay('fumble',r.x)}else endPlay('tackle',r.x)}
  }
@@ -539,7 +540,7 @@ BUL={spd:1.8,rng:.7,rad:.88,pc:.06,sg:1.8,sg0:.35}, /* v1.47 bullet pass: much f
 catchR=()=>clamp(1.02+.12*RO().qb.acc,.9,2.5)*(G&&G.bullet?BUL.rad:1); /* v1.46: the catch ring grows with the QB's accuracy (1.5 yards at 4) */
 const maxThrow=()=>(28+3*RO().qb.arm)*(G&&G.bullet?BUL.rng:1); /* v1.46: how far the QB can throw (40 yards at arm 4) */
 function limitThrow(x,y){const q=G.qb,m=maxThrow(),d=Math.hypot(x-q.x,y-q.y);return d>m?{x:q.x+(x-q.x)*m/d,y:q.y+(y-q.y)*m/d}:{x,y}} /* the landing ring and the catch radius in yards (v1.36, was 3.6); base of the catch chance (was .56) */
-const SW_ON=.12,SW_OFF=.14,RUN_BOOST=1.2,DEF_BOOST=1.19,RUSH_SPEED=.78,DEF_TRACK=.97,PRE_DEF=.95; /* v1.90: RUSH_SPEED .72 to .78 (the sack timer is 8% longer); PRE_DEF: on a pass play the defense runs at 95% of the offense's speed until the ball is caught, then at full defender speed */  /* v1.59/1.60: sack timer longer (RUSH_SPEED .65 to .73, then .69 as the middle); v1.65: .72, a little slower again */ /* v1.57: defenders a tad slower (boost 1.25 to 1.19, tracking and pre-catch speed 3% lower) */ /* defenders are faster than the offense: about 10% over the boosted ball carrier at equal ratings */ /* the ball carrier moves at full speed even though the game runs at 0.75x */
+const SW_ON=.12,SW_OFF=.14,RUN_BOOST=1.2,DEF_BOOST=1.19,RUSH_SPEED=.78,PRE_DEF=.95,COV_K=.9155; /* v1.90: RUSH_SPEED .72 to .78 (the sack timer is 8% longer); PRE_DEF: on a pass play the defense runs at 95% of the offense's speed until the ball is caught, then at full defender speed */  /* v1.59/1.60: sack timer longer (RUSH_SPEED .65 to .73, then .69 as the middle); v1.65: .72, a little slower again */ /* v1.57: defenders a tad slower (boost 1.25 to 1.19, tracking and pre-catch speed 3% lower) */ /* defenders are faster than the offense: about 10% over the boosted ball carrier at equal ratings */ /* the ball carrier moves at full speed even though the game runs at 0.75x */
 function runnerStep(dt,r){
  if(r.stumble>0)r.stumble-=dt;if(r.inv>0)r.inv-=dt;if(r.jk>0)r.jk-=dt;if(r.jcd>0)r.jcd-=dt;
  let dvy=0;
@@ -557,9 +558,9 @@ function predictRec(r,t){
  for(let g=0;g<20&&left>0;g++){
   const pt=r.path[i];
   if(!pt){if(r.cont){const a=r.path[r.path.length-1],b=r.path[r.path.length-2]||{x:r.x0,y:r.y0};const ux=a.x-b.x,uy=a.y-b.y,L=Math.hypot(ux,uy)||1;x+=ux/L*left;y+=uy/L*left}break}
-  const d=Math.hypot(pt.x-x,pt.y-y);
-  if(d<=left){x=pt.x;y=pt.y;left-=d;i++}else{x+=(pt.x-x)/d*left;y+=(pt.y-y)/d*left;left=0}}
- return{x,y:clamp(y,.5,39.5)}}
+  const tx=Math.min(pt.x,RT_IN),d=Math.hypot(tx-x,pt.y-y);   /* #712: where he will really be: routeStep stops him at RT_IN */
+  if(d<=left){x=tx;y=pt.y;left-=d;i++}else{x+=(tx-x)/d*left;y+=(pt.y-y)/d*left;left=0}}
+ return{x:x>RT_IN?RT_IN:x,y:clamp(y,.5,39.5)}}
 const ballK=()=>1+(gameSpeed()-.61)*.6; /* v1.90: the faster the game speed step, the faster the ball flies (v2.30: slider 1 = .93, 3 = 1.0, 10 = 1.23) */
 const THROW_K=.95; /* v1.95: every thrown ball is about 5% slower (normal and bullet, all game speeds) */
 const PASS_K=1.1; /* v2.72: a regular (non-bullet) throw flies 10% faster (owner playtest: too slow); the bullet is unchanged */

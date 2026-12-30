@@ -27,7 +27,7 @@ function gpPress(b,pad){const g=G,L=gpLayer();GP.last=true;try{USG.ctl='gamepad'
  if(g.mode==='pbp'){if(b===0)PNAV.key('Enter');return}   /* v5.92 (#575): their drive: A goes on */
  if(g.mode==='kickoff'){if(b===0)gpKey('1');else if(b===1)gpKey('2');return}
  if(g.mode==='patchoice'){if(b===0)gpKey('1');else if(b===1)gpKey('2');return}
- if(g.mode==='kickaim'){if(typeof n3Kick==='function'&&n3Kick()){if(b===0)n3KickSkip();return}if(b===0){GP.aHold=performance.now();try{INP.kickAim()}catch(e){quiet('gp:gpPress',e)}}return}
+ if(g.mode==='kickaim'){if(typeof n3Kick==='function'&&n3Kick())return;if(b===0){GP.aHold=performance.now();try{INP.kickAim()}catch(e){quiet('gp:gpPress',e)}}return}
  if(g.bn&&g.mode!=='live'&&g.mode!=='presnap'){if(b===0)gpKey('Enter');return}   /* a banner or recap: A skips */
  if(g.mode==='trnw'){if(b===0)PRC.skip();return}
  if(g.mode==='presnap'){if(PRC.ready()&&b>=12){PRC.step(b<14?'def':'play',b===12||b===14?-1:1);return}if(b===0)gpKey(g.rn?'r':'p');else if(b===2)gpKey('r');else if(b===14)gpKey('ArrowLeft');else if(b===15)gpKey('ArrowRight');

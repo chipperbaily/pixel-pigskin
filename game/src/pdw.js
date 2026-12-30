@@ -8,7 +8,7 @@ const PDW={k:'',i:-1,del:false,msg:'',call:false,fl:false,L:[]};
    line of scrimmage; the picture is then scaled to hold that box plus a small margin (contain: never more than 1.5x the old scale, never cropped), centered, on grass. */
 const TB_PAD=60;
 const TB_C=new WeakMap();   /* a play's box, per play object and flip (the sheet redraws often) */
-function thumbBox(p,flip){const m=TB_C.get(p),k=flip?'f':'n';if(m&&m[k])return m[k];const b=thumbBox0(p,flip);try{const o=m||{};o[k]=b;TB_C.set(p,o)}catch(e){quiet('pdw:thumbBox',e)}return b}
+function thumbBox(p,flip){const m=TB_C.get(p),k=(flip?'f':'n')+(rtCard()==null||rtCard()>40?'':rtCard());if(m&&m[k])return m[k];const b=thumbBox0(p,flip);try{const o=m||{};o[k]=b;TB_C.set(p,o)}catch(e){quiet('pdw:thumbBox',e)}return b}
 function thumbBox0(p,flip){try{const W0=100+TB_PAD*2,H0=76+TB_PAD*2,c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d',{willReadFrequently:true});
   x.setTransform(1,0,0,1,TB_PAD,TB_PAD);thumb({width:100,height:76,getContext:()=>x},p,flip);x.setTransform(1,0,0,1,0,0);
   const d=x.getImageData(0,0,W0,H0).data;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;

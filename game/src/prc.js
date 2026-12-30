@@ -7,7 +7,7 @@
      PRC.draw()  the row as it should be now      PRC.arm()  a rep lines up      PRC.end(tips)  a rep is over      PRC.stop()  no wait, no words      PRC.change(f)  f changes TRN's choices: the count starts again, line up
      PRC.step('play' | 'def', -1 | 1)      PRC.skip()  the next rep now      PRC.ready()  the D-pad and the arrows are PRACTICE's      PRC.own(on)  TUNE's values on, off      PRC.zero()  the count from zero ---------- */
 const PRC=(()=>{
-const R={n:0,c:0,a:0,y:0,t:0,res:'',tips:[],why:false,tune:false,was:null,eat:0,last:null},WAIT=1000,W=(n,s)=>n+' '+s+(n===1?'':'s');
+const R={n:0,c:0,a:0,y:0,t:0,res:'',tips:[],why:false,tune:false,was:null,eat:0,last:null,lp:null},WAIT=1000,W=(n,s)=>n+' '+s+(n===1?'':'s');
 const on=()=>!!(TRN.on&&G&&G.trn&&!QPX.quizOn()),over=()=>{try{return!!(document.getElementById('trno')||GPZ.on||HP.on||PC.on||GPL.on||scrOpenOv().length)}catch(e){return false}};
 const zero=()=>{R.n=R.c=R.a=R.y=0},stop=()=>{clearTimeout(R.t);R.t=0;R.why=false};
 /* ----- TUNE ----- */
@@ -17,7 +17,7 @@ const spk=()=>{try{const A=pkoList(),e=A.find(x=>x.id==='speed');return e&&pkoOn
 function prTiles(){const g=n3Game(),o=[['flip','You play',[false,true],TRN.flip,TRN.flip?'DEFENSE':'OFFENSE'],['vary','The defense',[true,false],TRN.vary,TRN.vary?'CHANGES':'THE SAME'],['lv','Level',seq(1,10),S.diff,lvName(S.diff)+' '+S.diff]],s=(id,n,L)=>{const v=setGet(id);o.push([id,n,L,v,NAMES[v]||String(v)])};
  if(!g)s('speed','Game speed',seq(1,10));else{const e=spk();if(e)o.push(['pk.speed','Game speed',seq(e.min,e.max),pkoGet(e),String(pkoGet(e))]);s('n3pocket','Time to throw',['EASY','NORMAL','NFL']);if(n3GamOk())s('n3gamble','Defense gambles',seq(1,10));s('n3cam','Camera',['classic','side','behind']);s('n3pass','Passing',['AUTO','PULL','BUTTONS'])}return o}
 const put=(k,v)=>{if(k==='lv'){if(S&&S.sbx)S.diff=v==null?trnLevel():v}else{setOwn(k,v);if(k==='n3cam'&&N3.v&&n3Game())n3CamTo(n3SetCam())}};
-function prOwn(yes){if(yes&&QPX.quizOn())return;if(yes)for(const k in TRN.tune)put(k,TRN.tune[k]);else{for(const k of Object.keys(SET_OV))setOwn(k,null);stop();zero();R.tune=false}}
+function prOwn(yes){if(yes&&QPX.quizOn())return;if(yes)for(const k in TRN.tune)put(k,TRN.tune[k]);else{for(const k of Object.keys(SET_OV))setOwn(k,null);stop();zero();R.tune=false;R.lp=null}}
 function prTurn(k,d){const q=prTiles().find(x=>x[0]===k);if(!q)return;const L=q[2],i=L.indexOf(typeof q[3]==='number'?Math.round(q[3]):q[3]),n=typeof L[0]==='number'?Math.max(0,Math.min(L.length-1,i+d)):(i+d+L.length)%L.length,v=L[n];
  if(k==='flip'||k==='vary')TRN[k]=v;else{TRN.tune[k]=v;put(k,v)}trnSave();prDraw()}
 function prTune(){if(!R.tune){clearTimeout(R.t);R.t=0;R.why=false;R.was={flip:TRN.flip,vary:TRN.vary};R.tune=true;prDraw();return}R.tune=false;if(R.was.flip!==TRN.flip)zero();trnLine(R.was)}
@@ -29,10 +29,15 @@ const count=()=>`<b>${W(R.n,'rep')}</b>${R.a?`<span>${R.c} of ${R.a}</span>`:''}
 const REDO='<svg width="20" height="20" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="4.4" aria-hidden="true"><path d="M10 8A12 12 0 1 1 5 17M4 3V11H12"/></svg>REDO';
 /* the count stands on the defense's side of the field, where it covers no receiver's number */
 const right=()=>{try{return!(n3Game()&&N3.cam==='behind')&&!driveL()}catch(e){return false}};
-function prHtml(){const m=G.mode,V=trnVers(TRN.play);if(m==='live')return`<button type="button" class="prr" data-prc="redo">${REDO}</button><div class="prk">${count()}</div>`;
+/* v6.44 (#750, the owner's ask): LAST PLAY, how the last rep ended, under the count; it stays through the next line-up and the next play, until the next rep ends. The play's name stands in it once he has picked another one */
+const lastP=()=>{const p=R.lp;return p&&p.df===!!G.dfo?`<div class="prlp"><b>LAST PLAY</b><span>${hmEsc(p.t+(p.sel!==TRN.play&&p.nm?' · '+plTitle(p.nm):''))}</span></div>`:''};
+function lastT(l,type,qb,nm){const k=l.kind,g=l.g,y=Math.abs(g)===1?'yard':'yards',a=g>0?'+'+g:String(g).replace('-','−'),t=type==='pass'&&!qb?g+'-yard catch'+(nm?', '+nm:''):a+' '+y+', run';
+ return k==='incomplete'?'INCOMPLETE':k==='int'||k==='pick6'?'PICKED OFF':k==='fumble'?'FUMBLE':k==='sack'?'SACKED, '+a+' '+y:k==='td'?'TOUCHDOWN, '+t:t}
+const lastN=(r,p)=>{try{if(G.dfo)return'';if(r){const q=r.who?PE_SLOT.indexOf(r.who.slot):-1;return q>0?String(glSlotName(q)).toUpperCase():''}return hlName(p.runner||null)}catch(e){return''}};
+function prHtml(){const m=G.mode,V=trnVers(TRN.play);if(m==='live')return lastP()+`<button type="button" class="prr" data-prc="redo">${REDO}</button><div class="prk">${count()}</div>`;
  return`<div class="prw">${cell('play',G.dfo?'Their play':'Your play',TRN.play==='SUG'?'PICKED FOR YOU':TRN.play,'prp')}${G.dfo?'':one('form','Formation',V.length?trnVerLab(TRN.play,V):'ANY',V.length<2)}${cell('def',G.dfo?'Your defense':'Their defense',TRN.def==='RND'?'ANY DEFENSE':trnDefName(TRN.def),'prd')}${one('spot','Ball on',{25:'OWN 25',50:'MIDFIELD',RZ:'THEIR 15',GL:'GOAL LINE'}[TRN.spot]||'OWN 25')}<button type="button" class="prc prt${R.tune?' on':''}" data-prc="tune" aria-expanded="${R.tune}">TUNE</button></div>`
  +(m==='trnw'?`<div class="pres" role="status"><b class="prg">${R.res}</b><div class="prk">${count()}</div>${R.t?'<i class="prl"></i>':''}<button type="button" class="prq" data-prc="why" aria-label="What happened?" aria-expanded="${R.why}">?</button></div>${R.why?`<div class="prwhy">${R.tips.map(t=>`<p>${hmEsc(t)}</p>`).join('')||'<p>Nothing more to say about this one.</p>'}<button type="button" class="kbt y" data-prc="next">NEXT REP</button></div>`:''}`
- :`${TRN.miss?`<div class="prk prk0"><span>${hmEsc(TRN.play)} is not in your playbook</span></div>`:R.n?`<div class="prk prk0">${count()}</div>`:''}<button type="button" class="prx" data-trn="done">${TRN.from==='bk'?'PLAYBOOK':'DONE'}</button>`)+(R.tune?prTuneHtml():'')}
+ :lastP()+`${TRN.miss?`<div class="prk prk0"><span>${hmEsc(TRN.play)} is not in your playbook</span></div>`:R.n?`<div class="prk prk0">${count()}</div>`:''}<button type="button" class="prx" data-trn="done">${TRN.from==='bk'?'PLAYBOOK':'DONE'}</button>`)+(R.tune?prTuneHtml():'')}
 function prDraw(){try{let e=document.getElementById('prcb');const B=document.body.classList,o=on();B.toggle('prcon',o);B.toggle('prclive',o&&G.mode==='live');if(!o){if(e)e.remove();return}
  const app=document.getElementById('app');if(!e){e=document.createElement('div');e.id='prcb';e.setAttribute('role','group');e.setAttribute('aria-label','Practice');app.appendChild(e)}
  const m=document.getElementById('bMenu'),r=m&&m.getBoundingClientRect();if(r&&r.width){const a=app.getBoundingClientRect();e.style.setProperty('--prl',Math.round(r.left-a.left)+'px');e.style.setProperty('--prm',Math.round(r.width+8)+'px');e.style.top=Math.max(0,Math.round(r.top-a.top-8))+'px'}
@@ -41,6 +46,7 @@ function prDraw(){try{let e=document.getElementById('prcb');const B=document.bod
 /* a pass: thrown and caught, dropped or picked; a sack, a run and a QB who keeps it are reps only */
 const SAY=(k,g)=>k==='td'?'TOUCHDOWN':k==='int'||k==='pick6'?'PICKED OFF':k==='sack'?'SACKED, '+g:k==='incomplete'?'INCOMPLETE':k==='fumble'?'FUMBLE':g>0?'+'+W(g,'YARD').toUpperCase():g<0?W(g,'YARD').toUpperCase():'NO GAIN';
 function prEnd(tips){const l=TRN.last,r=R.last,p=G.play||{},type=r?r.type:p.type,who=r?r.who&&r.who.pos:p.runner&&p.runner.k,miss=l.kind==='incomplete'||l.kind==='int'||l.kind==='pick6';R.last=null;R.tips=tips.slice(1);if(TRN.def==='RND'&&!G.dfo&&G.def)R.tips.unshift(`They played ${G.def.name}.`);
+ {const qb=who==='QB'||!r&&p.runner===G.qb||!!(r&&r.who&&r.who.slot==='QB');R.lp={t:lastT(l,type,qb,lastN(r,p)),sel:TRN.play,nm:TRN.play==='SUG'?(p.name||(curPlay()||{}).name||''):TRN.play,df:!!G.dfo}}
  R.res=SAY(l.kind,l.g);R.n++;R.y+=l.g;if(type==='pass'&&l.kind!=='sack'&&(miss||who&&who!=='QB')){R.a++;if(!miss)R.c++}
  clearTimeout(R.t);R.t=setTimeout(prNext,WAIT);prDraw()}
 function prNext(){R.t=0;if(!on()||G.mode!=='trnw'||R.why||R.tune)return;if(over()||document.hidden){R.t=setTimeout(prNext,300);return}trnAgain()}
@@ -61,4 +67,4 @@ document.addEventListener('keydown',e=>{try{if(!on()||e.repeat||e.ctrlKey||e.met
 {const e0=pePlayEnd;pePlayEnd=function(r){R.last=on()?r:null;return e0.apply(this,arguments)}}
 addEventListener('resize',()=>requestAnimationFrame(prDraw));
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{PRC})}catch(e){quiet('prc:start',e)}});
-return{draw:prDraw,arm(){R.why=false},end:prEnd,stop,change:prChange,step:prStep,skip:prSkip,ready,own:prOwn,zero,_r:R}})();
+return{draw:prDraw,arm(){R.why=false},end:prEnd,stop,change:prChange,step:prStep,skip:prSkip,ready,own:prOwn,zero,say:lastT,_r:R}})();

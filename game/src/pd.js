@@ -18,7 +18,31 @@ const DS={on:false,i:0,sel:0,drag:null,prev:null,ts:0,ents:null};
 const curPlay=()=>S.plays[DS.i];
 
 /* route tree -> points. Break direction: "outside" is toward the nearest sideline, FLIP reverses it */
-function routePath(sp,x,y,rn){
+/* #706 (owner, Dec 29: 'the receivers are just running out of bounds'): a route is drawn and run inside the field. E = the farthest x a route may use (RT_IN, 2 yd inside the back line; undefined = no end line, the
+   design board and the book). A route that would pass E keeps its shape on the yards there are: a post or corner breaks sooner (RTF.brk of the room), every other stem is pressed together past half the room, so men at different
+   depths stay at different depths; a deep route from outside becomes a FADE to the back corner, from inside it stops and turns. One that fits is untouched (a stem: one that breaks in the front half of the room). */
+const RT_IN=108,RTF={brk:.42,min:3.5,side:8,fade:4.5,half:.5,deep:.8},RTF_ST=new Set(['hitch','curl','comeback','out','in','opt']);
+function rtFit(sp,x,y,E){const D=sp.d,rm=E-x-1,h=Math.max(1.6,rm*RTF.half),k=rm*RTF.deep-h,f=d=>d<=h?d:h+k*(1-Math.exp(-(d-h)/k)),o=(y<20?-1:1)*(sp.f?-1:1),pts=[];let cont=false,px=x,py=y;
+ const add=(dx,dy)=>{px+=dx;py=clamp(py+dy,2,38);pts.push({x:px,y:py})},b=Math.min(D,Math.max(RTF.min,rm*RTF.brk)),
+  up=()=>{const s=y<20?-1:1;if(Math.abs(y-20)>=RTF.side){const w=E-.4-px;add(w*.4,0);add(w*.6,s*RTF.fade)}else{const w=E-1.6-px;add(w,0);add(-1.6,0)}};
+ switch(sp.t){
+  case'go':up();break;
+  case'sluggo':add(Math.min(2,rm*.2),0);add(Math.min(2.5,rm*.2),-o*1.6);up();break;
+  case'stgo':add(Math.min(5,rm*.4),0);add(-.7,0);up();break;
+  case'outup':add(Math.min(5,rm*.4),0);add(.5,o*3);up();break;
+  case'post':case'corner':{add(b,0);const w=E-.4-px,c=sp.t==='corner';add(w,c?o*Math.max(5,w*9/8):-o*Math.max(4,w*.7));if(!c)add(0,-o*3);break}
+  case'hitch':add(f(D),0);add(-1.5,0);break;
+  case'curl':add(f(D),0);add(-Math.min(3.5,f(D)*.4),-o*1.5);break;
+  case'comeback':add(f(D),0);add(-Math.min(4.5,f(D)*.45),o*3);break;
+  case'out':add(f(D),0);add(0,o*8);cont=py>2&&py<38;break;
+  case'in':add(f(D),0);add(0,-o*12);cont=true;break;
+  case'opt':add(f(D),0);if(typeof OPT_ON!=='undefined'&&!OPT_ON)add(-1.5,0);break;
+  case'slant':{add(2,0);const w=Math.min(D*.8,E-.4-px);add(w,-o*D*.5);add(0,-o*3);break}
+  default:return null}
+ return{pts,cont}}
+function routePath(sp,x,y,rn,E){
+ if(E!=null){const q=routePath(sp,x,y,rn),n=q.pts.length,a=n&&q.pts[n-1],b=n>1?q.pts[n-2]:{x,y};   /* 5 more yards for a man who keeps going (the arrow) */
+  if(n&&(RTF_ST.has(sp.t)&&sp.d>(E-x-1)*RTF.half||Math.max(...q.pts.map(p=>p.x),q.cont&&a.x-b.x>.5?a.x+5*(a.x-b.x)/(Math.hypot(a.x-b.x,a.y-b.y)||1):a.x)>E))return rtFit(sp,x,y,E)||q;return q}
  const D=sp.d,o=(y<20?-1:1)*(sp.f?-1:1),pts=[];let cont=true,px=x,py=y;
  const add=(dx,dy)=>{px+=dx;py=clamp(py+dy,2,38);pts.push({x:px,y:py})};
  switch(sp.t){
@@ -39,8 +63,9 @@ function routePath(sp,x,y,rn){
   case'run':if(rn&&rn.h){const hx=x-sp.x+rn.h[0],hy=clamp(20+rn.h[1],2,38);pts.push({x:hx,y:hy},{x:hx+RUN_UP,y:hy})}else cont=false;break;   /* v3.20: a RUN carrier: the hole (los + h[0], the ball's y + h[1]) and then RUN_UP yards upfield; thumbnails pass the play's run field (rn), the game overrides the points with the real hole (pc.js setRoutes) */
   default:cont=false}
  return{pts,cont}}
-/* a saved play as the game would use it for receiver i with the line of scrimmage at los */
-function playToRoute(play,i,los){const s=play.p[i],r=routePath(s,los+s.x,s.y,play.run);return{x:los+s.x,y:s.y,path:r.pts,cont:r.cont,route:s.t}}
+/* a saved play as the game would use it for receiver i with the line of scrimmage at los (GRIDIRON's pack makes its own routes from the names) */
+const rtEnd=()=>typeof penOn==='function'&&penOn()?undefined:RT_IN;
+function playToRoute(play,i,los){const s=play.p[i],r=routePath(s,los+s.x,s.y,play.run,rtEnd());return{x:los+s.x,y:s.y,path:r.pts,cont:r.cont,route:s.t}}
 
 /* v3.06: HASH STARTS. hashDy(play,bd) = how far each of the five receivers moves in y when the ball is bd yards off the middle: the whole set shifts by bd, then the short side is squeezed: nobody closer than 2.5 yards to a sideline (y 2.5 to 37.5) and nobody closer than 1.5 yards to another receiver (the designer's own spacing, legal()), pushed apart in the play's own left to right order. playToRouteDy builds the route from the play's OWN y (so out, flat, slant and the rest keep the side they were drawn with) and moves the whole route by dy. bd 0 never comes here (setRoutes uses playToRoute). */
 function hashDy(play,bd){
@@ -51,7 +76,7 @@ function hashDy(play,bd){
    if(gap>0){moved=true;let a1=ys[i]-gap/2,b1=ys[j]+gap/2;if(a1<lo){b1+=lo-a1;a1=lo}if(b1>hi){a1-=b1-hi;b1=hi}ys[i]=clamp(a1,lo,hi);ys[j]=clamp(b1,lo,hi)}}
   if(!moved)break}
  return ys.map((y,i)=>Math.round(y*1000)/1000-y0[i])}
-function playToRouteDy(play,i,los,dy){const s=play.p[i],r=routePath(s,los+s.x,s.y,play.run);return{x:los+s.x,y:s.y+dy,path:r.pts.map(p=>({x:p.x,y:clamp(p.y+dy,2,38)})),cont:r.cont,route:s.t}}
+function playToRouteDy(play,i,los,dy){const s=play.p[i],r=routePath(s,los+s.x,s.y,play.run,rtEnd());return{x:los+s.x,y:s.y+dy,path:r.pts.map(p=>({x:p.x,y:clamp(p.y+dy,2,38)})),cont:r.cont,route:s.t}}
 
 const mkSpec=(t,x,y)=>({x,y,t,d:RTD[t].d,f:0});
 const BASE=[[-1,5],[-1,35],[-1,28],[-5,15.5],[-1,11]];

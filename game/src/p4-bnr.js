@@ -5,12 +5,13 @@
 /* v6.09 (#630 2): a title in a team's color only where it reads on the dark box (4.5 to 1); else that team's second color, else white. MY TEAM's dark red was 1.7 to 1 */
 const BNBG='#0b1917';
 function bnInk(col){const h=/^#[0-9a-f]{6}$/i;if(!col)return'#fff';if(!h.test(col)||cRat(col,BNBG)>=4.5)return col;try{const t=[S?myC():null,G&&G.oc].find(t=>t&&t.c===col);if(t&&h.test(t.d||'')&&cRat(t.d,BNBG)>=4.5)return t.d}catch(e){quiet('p4-bnr:bnInk',e)}return'#fff'}
-function bnHtml(b){const E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const ls=b.sub?String(b.sub).split('\n'):[];
+function bnHtml(b){const E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let ls=b.sub?String(b.sub).split('\n'):[];
+ if(b.wf&&ls.length){const[d,...m]=ls[0].split(' · ');b={...b,t:d};ls=(m.length?[m.join(' · ')]:[]).concat(ls.slice(1))}   /* v6.42 (#734): INCOMPLETE stands on the field; a box with more to say starts with the down */
  return `<b style="color:${E(bnInk(b.col))}">${E(b.t)}</b>`+ls.map((l,i)=>`<i class="${i?'n3bk':''}">${E(l)}</i>`).join('')+(b.dl||[]).map((l,i)=>`<i class="n3bd${i?'':' n3bk'}">${E(l)}</i>`).join('')+(b.n3h?'<i class="n3nx">TAP FOR THE NEXT PLAY</i>':'')}
 let bnApp=null;
 /* v5.93 (#597): the two choices, painted on PIXEL's canvas (drawOverlay), stand in the box over STADIUM's field; the same words */
 const chText=()=>G.mode==='kickoff'?['KICKOFF','Kick deep = their ball at the 25   -   onside = one chance at your 46',chooseHint('DEEP','ONSIDE')]:G.mode==='patchoice'&&!GPL.on?['Extra point or two?','Kick = +1'+(kicksAuto()?'':' (you aim the kick)')+'   -   go for 2 = one play from the 2',chooseHint('KICK','GO FOR 2')]:null;
-function bnBox(){try{const ap=bnApp||(bnApp=document.getElementById('app')),ch=GMD&&G&&ap.classList.contains('n3id')&&chText(),b=ch?{t:ch[0],sub:ch[1]+'\n'+ch[2],col:'#ffd400'}:GMD&&G&&G.mode==='banner'&&G.bn,on=!!(b&&!(b.pre>0)&&!b.tdc&&b.t&&(ap.classList.contains('n3on')||!b.tc&&!b.slide));let e=document.getElementById('n3bn');
+function bnBox(){try{const ap=bnApp||(bnApp=document.getElementById('app')),ch=GMD&&G&&ap.classList.contains('n3id')&&chText(),b=ch?{t:ch[0],sub:ch[1]+'\n'+ch[2],col:'#ffd400'}:GMD&&G&&G.mode==='banner'&&G.bn,on=!!(b&&!(b.pre>0)&&!b.tdc&&b.t&&!(b.wf&&!b.n3h&&!b.dl)&&(ap.classList.contains('n3on')||!b.tc&&!b.slide));let e=document.getElementById('n3bn');
  if(!e){if(!on)return;e=document.createElement('div');e.id='n3bn';e.setAttribute('role','status');e.hidden=true;ap.appendChild(e)}
  if(on){const k=b.t+'|'+b.sub+'|'+(b.dl||[]).join('|')+'|'+b.col+'|'+(b.n3h?1:0);if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=bnHtml(b)}}if(e.hidden===on)e.hidden=!on}catch(e){quiet('p4-bnr:bnBox',e)}}
 /* v1.60: the field goal unit as seen from behind the kicker: our line from the back, their rush from the front */

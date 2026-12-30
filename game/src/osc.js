@@ -2,37 +2,48 @@
    GRIDIRON on a touch screen with THROWS = BUTTONS, every camera: one cluster at the lower right (X Y B A RB) with the real controller's jobs, and a left stick that only shows the drag that exists. HIS FIRM RULE: the buttons
    don't move from the line-up to the whistle; only their words change. The old SNAP button is gone, and PLAY CALL, RUN, CHECK and JUKE give way to it here (ctl.js ctlNo asks OSC.has); PULL and PIXEL keep theirs.
    What a throw is stays the pack's (PPNEW.touch padDown / padMove / padUp).
+   v6.42 (#739, owner: 'make pc have the keypad display if using contorller'): the same cluster on a computer while he plays with a controller, whatever THROWS says. The controller brings it at the line-up;
+   the mouse or a key brings the big boxes back, but only between plays. No stick there; holding RB is ROUTE.
      OSC.els()   its two parts, for n3.js n3Els      OSC.draw()   every frame (n3Bits)      OSC.has()   the cluster has the play's buttons now      OSC.clear()   px from the field's bottom edge to the cluster's top (#649)
    ph: 'pre' before the snap, 'rt' ROUTE is on, 'thr' he can throw (or the ball is in the air), 'grab' in the air with FUN moves, 'run' my man runs, '' nothing */
 const OSC=(()=>{
-const WHO=['WR1','WR2','WR3','TE','RB'],S={rt:false,key:'',ph:'',t:0,p:null,cl:0,ct:0,play:''};
-const on=()=>{try{return n3Touch()&&!!G&&n3Game()&&!!N3.v&&N3.ready&&n3Pass()==='BUTTONS'&&G.poss==='me'&&!G.dfo&&!QPX.asks()&&!n3RplOn()}catch(e){return false}};
+const WHO=['WR1','WR2','WR3','TE','RB'],S={rt:false,key:'',ph:'',t:0,p:null,cl:0,ct:0,play:'',use:null,pc:false,rb:0,g:null};
+/* a computer: which one he used last (use) and whether the cluster stands there (pc). A play that runs changes nothing; a line-up only brings the cluster, it never takes it away */
+const BTN=[2,3,1,0,5],press=(q,i)=>!!(q&&q.buttons[i]&&(q.buttons[i].pressed||q.buttons[i].value>.5));
+function pcHand(){if(n3Touch()||!G){S.pc=false;return null}const q=gpOk()?gpPad():null;if(!q)S.use=S.use===null?null:false;else if(S.use===null||q.buttons.some((b,i)=>press(q,i))&&(n3LineUp(),true)||[...q.axes].slice(0,2).some(v=>Math.abs(v||0)>.5))S.use=true;
+ const want=!!S.use,m=G.mode;if(want!==S.pc&&(S.g!==G||m!=='live'&&(want||m!=='presnap')))S.pc=want;S.g=G;
+ S.rb=S.pc&&press(q,5)?S.rb||performance.now():0;return q}
+addEventListener('keydown',e=>{if(e.isTrusted!==false&&!/^(Shift|Control|Alt|Meta)$/.test(e.key))S.use=false},true);
+const pcOn=()=>!n3Touch()&&S.pc,held=()=>S.rb>0&&performance.now()-S.rb>180;   /* a short RB turns the camera */
+const on=()=>{try{return(pcOn()||n3Touch()&&n3Pass()==='BUTTONS')&&!!G&&n3Game()&&!!N3.v&&N3.ready&&G.poss==='me'&&!G.dfo&&!QPX.asks()&&!n3RplOn()}catch(e){return false}};
 const mine=(st,b)=>{const id=st.ret?st.ret.carrier:b.carrier,p=st.players.find(q=>q.id===id);return!st.ret&&(!p||p.side==='off')};
-function phase(){if(!on())return'';if(n3Pre())return S.rt&&!G.rn?'rt':'pre';if(G.mode!=='live'||!PEN.p||PEN.cl||G.coach)return'';const st=PEN.p.state,b=st&&st.ball;if(!b||st.phase==='dead')return'';
+function phase(){if(!on())return'';if(n3Pre())return(S.rt||held())&&!G.rn?'rt':'pre';if(G.mode!=='live'||!PEN.p||PEN.cl||G.coach)return'';const st=PEN.p.state,b=st&&st.ball;if(!b||st.phase==='dead')return'';
  if(st.run)return mine(st,b)?'run':'';return b.state==='held'?'thr':b.state==='air'?st.moves?'grab':'thr':b.state==='carried'&&mine(st,b)?'run':''}
 /* the word under each letter: [X, Y, B, A, RB]; null = the button is hidden, '' = the letter only */
-function words(ph){if(ph==='pre'){if(QPX.quizOn())return['','','','SNAP',''];const run=(ckCan()||gpKick()&&!OL.on)&&(G.ckRun||!G.rn&&!!rbBack());return[run?'RUN':'',gpKick()?'KICK':styShows('check')&&ckCan()?'CHECK':'','PLAY\nCALL','SNAP',G.rn?'':'ROUTE']}
+function words(ph){if(ph==='pre'&&pcOn()&&G.ckOpen)return['','','CLOSE','PICK',''];   /* CHECK is open: the controller walks its sheet (gp.js) */
+ if(ph==='pre'){if(QPX.quizOn())return['','','','SNAP',''];const run=(ckCan()||gpKick()&&!OL.on)&&(G.ckRun||!G.rn&&!!rbBack());return[run?'RUN':'',gpKick()?'KICK':styShows('check')&&ckCan()?'CHECK':'','PLAY\nCALL','SNAP',G.rn?'':pcOn()?'HOLD:\nROUTE':'ROUTE']}
  if(ph==='run')return N3.st&&N3.st.moves?['STIFF\nARM',null,'SPIN','JUKE',null]:[null,null,null,'JUKE',null];return ph==='grab'?[null,null,null,'GRAB',null]:['','','','','']}
 const say=(ph,i,w)=>w?w.replace('\n',' ').toLowerCase().replace(/^./,c=>c.toUpperCase()):ph==='rt'?'Change the route of '+WHO[i]:ph==='thr'?'Throw to '+WHO[i]:N3_GLY[i];
 function els(){const pd=document.createElement('div');pd.id='n3pad';pd.setAttribute('role','group');pd.setAttribute('aria-label','Controller buttons');pd.innerHTML=N3_GLY.map((g,i)=>`<button type="button" class="n3pb n3p${g}" data-n3b="${i}"><b>${g}</b><small></small></button>`).join('');
  const s=document.createElement('div');s.id='n3stk';s.innerHTML='<span class="oss" aria-hidden="true"><i></i><i></i><i></i><i></i><b>MOVE</b></span><div class="osn"><b></b><small></small></div>';S.key='';S.ph='';return[pd,s]}
-function oscDraw(){const pd=$('n3pad'),sk=$('n3stk');if(!pd||!sk)return;const ph=phase();S.ph=ph;if(ph!=='pre'&&ph!=='rt')S.rt=false;if(!ph){S.p=null;return}
- const w=words(ph),nm=ph==='rt'?['CHANGE A ROUTE','Tap his letter']:ph==='pre'&&!QPX.quizOn()?[ccName(),ccSub()]:['',''];if(ph==='pre'&&S.play!==nm[0]){S.play=nm[0];S.rt=false}
- const k=ph+w.join('|')+nm.join('|')+!!G.ckOpen;if(k!==S.key){S.key=k;pd.className=ph;sk.className=ph+(G.ckOpen&&ph==='pre'?' ck':'');
+function oscDraw(){const q=pcHand(),pd=$('n3pad'),sk=$('n3stk');if(!pd||!sk)return;const ph=phase();S.ph=ph;if(ph!=='pre'&&ph!=='rt')S.rt=false;if(!ph){S.p=null;return}
+ const w=words(ph),nm=ph==='rt'?['CHANGE A ROUTE',pcOn()?'Press his letter':'Tap his letter']:ph==='pre'&&!QPX.quizOn()?[ccName(),ccSub()]:['',''];if(ph==='pre'&&S.play!==nm[0]){S.play=nm[0];S.rt=false}
+ const k=ph+w.join('|')+nm.join('|')+!!G.ckOpen+pcOn();if(k!==S.key){S.key=k;pd.className=ph+(pcOn()?' pc':'');sk.className=ph+(G.ckOpen&&ph==='pre'?' ck':'')+(pcOn()?' pc':'');
   pd.querySelectorAll('.n3pb').forEach((b,i)=>{const t=w[i];b.hidden=t===null;b.classList.toggle('w',!!t);b.classList.toggle('w2',!!t&&t.includes('\n'));b.lastChild.textContent=t||'';b.setAttribute('aria-label',say(ph,i,t));if(i===4)b.setAttribute('aria-pressed',ph==='rt'?'true':'false')});
   const n=sk.lastChild;n.hidden=!nm[0];n.firstChild.textContent=nm[0];n.lastChild.textContent=nm[1];n.lastChild.hidden=!nm[1]}
+ if(pcOn())pd.querySelectorAll('.n3pb').forEach((b,i)=>{const v=press(q,BTN[i]);if(b._pc!==v){b._pc=v;b.classList.toggle('on',v)}});   /* the button he presses lights up */
  if(!S.p||ph==='pre'||ph==='rt')knob(0,0);
  const t=performance.now();if(t-S.ct>400&&N3.cv){S.ct=t;const c=N3.cv.getBoundingClientRect(),r=pd.querySelector('.n3pRB'),q=pd.querySelector('.n3pY'),top=Math.min(...[r,q].filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect().top));if(isFinite(top)&&top>0)S.cl=Math.round(c.bottom-top)}}
 function knob(x,y){const v=x+','+y;if(S.kn===v)return;S.kn=v;const e=$('n3stk');if(e){e.style.setProperty('--kx',x+'px');e.style.setProperty('--ky',y+'px')}}
 /* before the snap: a tap does what the controller's button does */
-function oscTap(i){const ph=phase();if(ph==='rt'){S.rt=false;if(i!==4)n3Hot(i);return}if(ph!=='pre')return;const w=words(ph)[i];if(!w)return;
+function oscTap(i){const ph=phase();if(ph==='rt'){S.rt=false;if(i!==4)n3Hot(i);return}if(ph!=='pre')return;const w=words(ph)[i];if(!w)return;if(pcOn()&&G.ckOpen){if(i===2){G.ckOpen=false;ckDraw()}return}
  if(i===3){S.t=performance.now();n3TouchSnap()}else if(i===0){if(ckCan())ckDo('run');else INP.snap('run')}   /* 4th down has no change of play at the line: RUN goes for it at once, as the kick sheet's GO FOR IT: RUN */
  else if(i===2){G.ckOpen=false;openCalls()}else if(i===1)check();else{S.rt=true;if(G.ckOpen){G.ckOpen=false;ckDraw()}}}   /* v6.27 (#668): CHECK's sheet and CHANGE A ROUTE close each other */
 /* Y: the kicks on 4th down (and late in a half), CHECK on the others; the real controller's Y too (n3.js n3PadPre) */
 function check(){if(gpKick())gpTap();else if(styShows('check')&&ckCan()){S.rt=false;G.ckOpen=!G.ckOpen;ckDraw()}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-n3b]');if(!b)return;e.preventDefault();e.stopPropagation();try{const l=S.live;S.live=false;if(!l)oscTap(+b.dataset.n3b)}catch(x){quiet('osc:click',x)}},true);
 /* in the play: a press throws (tap or hold is the pack's), jukes or grabs. The press that snapped never throws: a throw starts with a new press, and A waits out the second tap of a double tap */
-addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-n3b]');if(!b){oscField(e);return}e.preventDefault();e.stopPropagation();const i=+b.dataset.n3b,ph=phase();S.live=!!ph&&ph!=='pre'&&ph!=='rt';if(!S.live||!n3Live())return;
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')S.use=false;const b=e.target.closest&&e.target.closest('[data-n3b]');if(!b){oscField(e);return}e.preventDefault();e.stopPropagation();const i=+b.dataset.n3b,ph=phase();S.live=!!ph&&ph!=='pre'&&ph!=='rt';if(!S.live||!n3Live())return;
  if(ph==='run'||ph==='grab'){const a=ph==='grab'?i===3&&{t:'GRAB'}:i===3?{t:'JUKE'}:i===0?{t:'JUKE',move:'stiff'}:i===2?{t:'JUKE',move:'spin'}:null;if(a)N3.q.push(a);flash(b);return}
  if(!N3.T||i===3&&performance.now()-S.t<350)return;N3.padP={id:e.pointerId,i};try{N3.T.padDown(i,performance.now(),{x:e.clientX,y:e.clientY})}catch(x){quiet('osc:down',x)}b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(x){/*fine: pointer gone*/}},true);
 const flash=b=>{b.classList.add('on');setTimeout(()=>b.classList.remove('on'),140)};

@@ -75,7 +75,7 @@ const TXB={
  "st.mouse":"Click a receiver's tag to throw to him, or drag to aim a lob where you let go.",
  "st.pad":"A snaps. X makes it a run, B opens the plays, Y kicks on 4th down and opens CHECK on the others. D-pad left or right swaps the play, up or down opens CHECK. Hold RB and press a receiver's button (LB for the back) to change his route. Then {buttons} throw to that receiver: tap for a bullet, hold to lock on, hold RT as you let go for a lob, double-tap for a pump fake. The left stick moves and steers, A jukes on a run. A goes on after a result. START is the menu.",
  "st.fun":"With ARCADE and FUN on, swipe on a run: forward is a stiff arm, back is a spin. Tap while your pass is in the air and the receiver goes for it.",
- "st.kickauto":"Kicks, punts and returns play by themselves in a second or so; tap to skip to the result. To play them yourself, set Kicks to AIM in SETTINGS > CONTROLS.",
+ "st.kickauto":"No kicks to watch: you see the result at once. To kick and run the returns yourself, set Kicks to AIM in SETTINGS > CONTROLS.",
  "st.kicktouch":"Drag back and let go to kick. On their punt: tap to start, tap for a fair catch, then drag to run and tap to juke.",
  "st.kickkeys":"Space snaps, the arrows set power and aim, Space kicks. On their punt: Space to start, Space for a fair catch, the arrows run, Space jukes.",
  /* HOW RANKED WORKS */

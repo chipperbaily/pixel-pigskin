@@ -26,7 +26,8 @@ const run=(o,s,f)=>{const p=o.G.play,t0=p?p.t:0;for(let i=0;i<2000&&o.G.play===p
  ok(done&&done.yd<0,'out of bounds behind the line ends the play there ('+(done?done.kind+' '+done.yd.toFixed(1):'none')+')')}
 {/* 6 the scramble drill */
  const o=snap(9,'drop8','FOUR VERTS');run(o,.2);const p=o.G.play,paths0=o.G.recs.map(r=>JSON.stringify(r.path));o.E.INP.qbMove(-.1,1,false);run(o,1.5);
- const kinds=o.G.recs.map(r=>r.dk||'-');ok(p.sc&&p.sc.drill,'scrambling for 0.4 s starts the drill ('+kinds.join(',')+')');ok(o.G.recs.some((r,i)=>r.drill&&JSON.stringify(r.path)!==paths0[i])||o.G.recs.every(r=>r.dk==='deep'),'drill receivers get new paths (the route lines redraw from r.path)')}
+ const kinds=o.G.recs.map(r=>r.dk||'-');ok(p.sc&&p.sc.drill,'scrambling for 0.4 s starts the drill ('+kinds.join(',')+')');ok(!o.G.recs.some(r=>r.drill&&r.dn==null),'#721: who has not finished his route keeps it ('+o.G.recs.filter(r=>r.dn==null&&r.route!=='block').length+' of them)');
+ ok(o.G.recs.some((r,i)=>r.drill&&JSON.stringify(r.path)!==paths0[i]),'who has finished works with the QB and gets a new path (the route lines redraw from r.path)')}
 {/* 7 a rollout play, then a scramble off it */
  const o=snap(10,'c3','SPRINT OUT');run(o,.5);o.E.INP.qbMove(0,-1,false);run(o,.4);ok(o.G.play.sc&&o.G.play.qp.t1<=o.G.play.t,'a scramble takes over a rollout path')}
 console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0);

@@ -1,5 +1,5 @@
 /* v5.95 (#588, Gameplay) WHO MOVES BEFORE THE SNAP (setup.def.move, pe.js peMoves). Node only, about 20 s. node v595mv.js [built engine.js] [pack engine.js]
-   1 nobody moves without DEFENSE GAMBLES (1, PIXEL, the DAILY), on a run, a try, inside their 12, in prevent; 2 at 3 about a third of the pass plays, at 10 about twice as many; 3 the truth more often than a bluff
+   1 nobody moves without DEFENSE GAMBLES (1, PIXEL), on a run, a try, inside their 12, in prevent; 2 at 3 about a third of the pass plays, at 10 about twice as many; 3 the truth more often than a bluff
    at every level, bluffs grow with the level; 4 the next line-up, the line-up and a new call on the same down move the same men the same way; 5 it draws no game number; 6 the pack has every man named, at most two;
    7 the times and yards are in their bounds. */
 const fs=require('fs'),path=require('path');const PHONE=process.argv[2]||path.join(__dirname,'..','engine.js'),D=[path.join(__dirname,'../play3d'),path.join(__dirname,'../../play3d')].find(d=>fs.existsSync(d+'/current.js'));
@@ -13,7 +13,7 @@ const play=(gm,lv,N,eng)=>{const o=[];let sd=1,g=boot(sd,gm,eng),E=g.PPENGINE,pm
   pm=G.mode;E.bot(g.M.random);E.step(.033)}return o};
 const mv=a=>a.filter(t=>t.a.move),pc=(a,b)=>Math.round(100*a/Math.max(1,b)),A3=play(3,5,700),A10=play(10,5,500),open=a=>a.filter(t=>!t.pat&&t.los<88&&t.fam!=='V');
 ok(!mv(play(1,5,120)).length&&!mv(play(7,5,120,null)).length,'1 GAMBLES 1 and PIXEL: nobody moves');ok(!A3.concat(A10).some(t=>t.r.move),'1 a run: nobody moves');ok(!A3.concat(A10).some(t=>t.a.move&&(t.pat||t.los>=88||t.fam==='V')),'1 a try, inside their 12, prevent: nobody');
-{const g=boot(9,7);let k=0;while(!(g.PPENGINE.G().mode==='presnap'&&g.PPENGINE.G().poss==='me')&&k++<9999){g.PPENGINE.bot(g.M.random);g.PPENGINE.step(.033)}g.__ev('G.daily={c:{}}');let n=0;for(let d=0;d<60;d++)n+=g.__ev(`G.ost.dr=${d};peSetup('pass').def.move?1:0`);ok(!n,'1 the DAILY: nobody')}
+{const g=boot(9,7);let k=0;while(!(g.PPENGINE.G().mode==='presnap'&&g.PPENGINE.G().poss==='me')&&k++<9999){g.PPENGINE.bot(g.M.random);g.PPENGINE.step(.033)}g.__ev('G.daily={c:{}}');let n=0;for(let d=0;d<60;d++)n+=g.__ev(`G.ost.dr=${d};peSetup('pass').def.move?1:0`);ok(n>0,'1 the DAILY: as at GAMBLES 3, for everybody (v6.29, #675): '+n+' of 60')}
 const s3=pc(mv(A3).length,open(A3).length),s10=pc(mv(A10).length,open(A10).length);ok(s3>=27&&s3<=43&&s10>=58&&s10<=82,'2 somebody moves on '+s3+'% of the pass line-ups at 3, '+s10+'% at 10');
 const bl=a=>pc(mv(a).filter(t=>t.a.move.list[0].bluff).length,mv(a).length),b1=bl(play(10,1,400)),b5=bl(A10),b9=bl(play(10,10,500));ok(b1<b9&&b9<50&&b1<=35,'3 bluffs: '+b1+'% of the moves at level 1, '+b5+'% at 5, '+b9+'% at 10');
 const J=JSON.stringify,al=A3.concat(A10),nx=al.filter(t=>t.nx);ok(nx.length>100&&nx.every(t=>J(t.nx.move)===J(t.a.move)),'4 the next line-up has the same moves ('+nx.length+')');ok(al.every(t=>J(t.hot.move)===J(t.a.move)),'4 a new call on the same down keeps them');

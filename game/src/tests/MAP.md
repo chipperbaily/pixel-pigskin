@@ -5,6 +5,7 @@ Live suites only: run.sh FULL plus tests/active.txt (add a new suite there). Reg
 
 ac.js: v244 v254 v267 v275 v298 v352 v354 v382 v435
 ai.js: v395 v412 v453
+akk.js: 
 amb.js: 
 aw.js: v347 v454
 beat.js: dbx-check drv-check qsui-check rplbq-check v229aim v229dir v231steer v257rpf v511 v512ring v514rk v518ol v524rp v525 v533 v535 v536 v540 v545 v545ctl v548 v549

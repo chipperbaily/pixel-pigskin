@@ -32,7 +32,7 @@ function qsStep(p,q,dt){const sc=p.sc,R=RRT(),by=20+BD();
  else{const v=Math.hypot(q.vx,q.vy),nv=Math.max(0,v-top*dt/SCR.stop);if(v>0){q.vx*=nv/v;q.vy*=nv/v}}   /* let go: he slows to a stop in about SCR.stop s and sets */
  q.x+=q.vx*dt;q.y+=q.vy*dt;
  const sp=Math.hypot(q.vx,q.vy);q.mv=sp>1;
- if(q.y<=.4||q.y>=39.6){endPlay('oob',q.x);return}   /* out of bounds behind the line: the play ends there, not a sack */
+ if(q.y<=.4||q.y>=39.6||q.x<=EL_BACK){endPlay('oob',q.x);return}   /* #711: the end line behind him ends it too: a safety */   /* out of bounds behind the line: the play ends there, not a sack */
  if(q.x>G.los+.2){qsRunner(p,q);return}
  /* the rush: moving away from one side gives that side's rushers a rollout's time (once) */
  const off=q.y-sc.y0;if(!sc.rb&&Math.abs(off)>2){sc.rb=true;sc.side=Math.sign(off);for(const r of(p.rs||[]))if(!r.d.free&&Math.sign(r.d.y0-by)===-sc.side)r.tb+=QRUSH.far}
@@ -40,11 +40,12 @@ function qsStep(p,q,dt){const sc=p.sc,R=RRT(),by=20+BD();
  const away=Math.hypot(q.x-sc.x0,q.y-sc.y0)>SCR.scrD||Math.abs(q.y-by)>2*OL_SP;
  if(away&&sp>1)sc.out+=dt;else if(!sc.drill)sc.out=0;
  if(sp<.5)sc.still+=dt;else sc.still=0;
- if(SCR_DRILL&&!sc.drill&&sc.out>=SCR.scrT){sc.drill=true;sc.side=Math.sign(q.y-by)||sc.side||1;qsDrill(p,q,true)}
- else if(sc.drill&&sc.still<SCR.set)qsDrill(p,q,false)}
-function qsDrill(p,q,first){const l=G.los,s=Math.sign(q.vy)||(q.y>=20+BD()?1:-1);
+ if(SCR_DRILL&&!sc.drill&&sc.out>=SCR.scrT){sc.drill=true;sc.side=Math.sign(q.y-by)||sc.side||1;qsDrill(p,q)}
+ else if(sc.drill&&sc.still<SCR.set)qsDrill(p,q)}
+function qsDrill(p,q){const l=G.los,s=Math.sign(q.vy)||(q.y>=20+BD()?1:-1);
  G.recs.forEach((r,i)=>{if(r.route==='block'||r.caught)return;
-  if(first){const ex=Math.max(...r.path.map(a=>a.x),r.x)-l;r.dk=ex>=SCR.deep?'deep':Math.sign(r.y-q.y)===s||Math.abs(r.y-q.y)<3?'near':'far';r.drill=1;r.cont=r.dk==='deep';
+  if(!r.drill){if(r.dn==null)return;   /* #721: he runs his route to its end first (r.dn, routeStep); only then he works with the QB */
+   const ex=Math.max(r.dn,r.x)-l;r.dk=ex>=SCR.deep?'deep':Math.sign(r.y-q.y)===s||Math.abs(r.y-q.y)<3?'near':'far';r.drill=1;r.cont=r.dk==='deep';
    if(r.dk==='deep'){if(r.pi>=r.path.length)r.path=[{x:Math.min(r.x+40,109),y:r.y}],r.pi=0}
    else if(r.dk==='far'){r.path=[{x:Math.max(r.x,l+SCR.cross),y:clamp(q.y+s*SCR.cross,2,38)}];r.pi=0}}
   if(r.dk==='near'){r.path=[{x:l+SCR.sx,y:clamp(q.y+s*SCR.lead,1.5,38.5)}];r.pi=0}})}   /* the short ones on his side work with him, every frame */

@@ -195,7 +195,7 @@ function memLean(){
   return w};
  return{mult,hint}}
 /* the schemes the computer may pick right now: the active set, and the goal-line fronts only on 3rd or 4th and 2 or less, or inside their 5 */
-const dfSy=()=>!!G&&(G.down>=3&&Math.max(0,G.fd-G.los)<=2||G.los>=95),dfAI=()=>{const sy=dfSy();return DFA().filter(d=>!d.sy||sy)};
+const dfSy=()=>!!G&&(G.down>=3&&Math.max(0,G.fd-G.los)<=2||G.los>=95),dfAI=()=>{const sy=dfSy(),rz=!!G&&!G.dfo&&G.los>=80;return DFA().filter(d=>(!d.sy||sy)&&!(rz&&(d.fam||DC_FAM[d.id])==='V'))};   /* #698, #716: PREVENT guards the field behind it; inside the 20 there is none, whoever picks (level 5 picks by weights and still called it) */
 /* v3.13: every pick, at every level, also leans by the SITUATION (defSit: down and distance, the clock and score, what you have called lately): weight x e^(SIT_K x score), the score held to -3..4, so a good call for the spot is a few times likelier and a bad one rarer; nothing is forced. */
 const SIT_K=.5;
 function pickWeighted(mine,only){const b=defBlitz(),L=tnLv()?null:memLean(),c=G&&G.recs&&!G.dfo?dfCtx(!!mine):null;if(G&&L)G.lh=L.hint;let t=0;const A=only?dfAI().filter(only):dfAI(),W=s=>(mine&&c&&!dfSpecialOK(s,c)?0:1)*(G&&G.htA==='deep'&&(s.hi|0)>=2?HT_DEEP:1)*(s.w||1)*defLean(s,b)*(L?L.mult(s):1)*(c?Math.exp((SIT_K+RKB.sit*rkB())*clamp(defSit(s,c),-3,4)):1);if(!A.length)return pickWeighted(mine);for(const s of A)t+=W(s);let r=grn()*t;for(const s of A){r-=W(s);if(r<=0)return s}return A[0]}
@@ -242,10 +242,12 @@ function dfCtx(mine){const hr=G.ot?G.clock:G.clock>G.qLen*2?G.clock-G.qLen*2:G.c
  let lg=0,sh=0;if(!tnLv())for(const x of m){if(x[0]==='p'){if(x[1])lg++;else sh++}}   /* v3.88: from level 3 the tendency book reads instead (one reader, not two) */   /* my last 8 snaps: a long throw (15+ yards) or a short one (a pass that went less than 15: quick game, middle, screens) */
  return{togo:Math.max(0,G.fd-G.los),los:G.los,down:G.down,hr,ld,late:hr<=G.qLen*2/3&&ld?(ld>0?1:-1):0,lg,sh}}
 /* v3.13 SITUATION: one line per rule, first-guess weights (the owner tweaks after playing). R = rushers beyond four (a 3-man rush is -1), M = man cover, two = two-high. Nothing is forced; the sum is a score the pickers add to. */
+const GL_Z=[.1,.3];
 function defSit(d,c){
- const{R,M}=defRMZ(d),two=d.hi>=2?1:0,fam=d.fam||DC_FAM[d.id],dr8=R<0?1:0,pr=Math.max(0,R);let s=0;
+ const{R,M,Z}=defRMZ(d),two=d.hi>=2?1:0,fam=d.fam||DC_FAM[d.id],dr8=R<0?1:0,pr=Math.max(0,R);let s=0;
  if(c.down>=3&&c.togo>=7)s+=.6*two+.6*dr8+.5*pr;   /* 3rd or 4th and 7+: drop-8, two-high and pressure all up (the defense mixes) */
  if((c.down>=3&&c.togo<=2)||c.los>=95)s+=.8*(d.sy?1:0)+.4*M;   /* short yardage or inside the 5: the goal-line fronts and man */
+ if(c.los>=90)s-=(c.los>=95?GL_Z[1]:GL_Z[0])*Z;   /* #698: few soft zones near the goal (NFL man cover: 88% inside the 5, 50% from the 6 to the 10, 25% in the open field) */
  if((c.ld>=1&&c.ld<=8&&c.hr<=G.qLen/3)||(c.ld>=9&&c.hr<=G.qLen*2/3))s+=2.6*(fam==='V'?1:0)+1.2*dr8-1.5*pr;   /* a lead late: prevent and drop-8 strongly up, pressure strongly down */
  else if(c.ld<0&&c.hr<=G.qLen*2/3)s+=.6*pr; /* v4.42 (#101): late in a half = the last 2/3 of a quarter (was 120 s) */   /* trailing late: pressure up */
  if(c.lg>=5)s+=.5*two+.5*dr8;else if(c.sh>=5)s+=.4*M+.4*pr;   /* 5 of my last 8 were long: two-high and drop-8; 5 of 8 short or screens: man and pressure */
@@ -259,6 +261,7 @@ function defScore(d,c){
  if(c.late>0)s+=.5*two-.4*R;else if(c.late<0)s+=.4*R-.3*two; /* t4: late in a half, the defense that leads sits back, the one that trails brings pressure */
  return s+defSit(d,c)}
 /* v3.07: the smart pickers see the active set; the goal-line fronts (gap8, gl62) are candidates only on 3rd or 4th and 2 or less, or inside the 5 */
+/* #698: PREVENT guards the field behind it; inside the 20 there is none (an easy defense's bad call was PREVENT on 1 play in 4 inside the 5) */
 function dfCand(c){return dfAI().map(d=>({d,s:defScore(d,c)+grn()*.3})).sort((a,b)=>b.s-a.s)}
 function pickDef(){return dfVar(pickDef0())}   /* v4.05: the card, then the version it plays */
 function pickDef0(){
@@ -338,8 +341,13 @@ function chPick(){if(!G)return;G.chk=null;G.chz=null;G.chzD=null;G.chD=null;G.ch
  if(grn()>=pr)return;const ix=f==='Z'?chDeep(D):[],cb=(D.p||[]).filter(s=>s.r==='DB').length>=2;const lb=(D.p||[]).some(s=>s.r==='LB'),rk=grn(),SP=typeof dsSplit==='function'?dsSplit():CHEAT_SPLIT;let k=rk<SP[0]?'S':rk<SP[1]?'C':'L';   /* v4.03: three kinds */
  if(k==='L'&&!lb)k='C';if(k==='S'&&!ix.length)k='C';if(k==='C'&&!cb)k=ix.length?'S':lb?'L':null;if(!k)return;
  G.chk=k;G.chzD=D;if(k==='S')G.chz=ix[Math.min(ix.length-1,Math.floor(grn()*ix.length))];else G.chc=grn()<.5?0:1}
+/* #698 (owner, Dec 29: 'press at goal line etc?'): HOW DEEP A DEFENDER GOES. One rule for the line-up, the zones and the man cover: the field ends at 110, and near the goal nobody needs the back of the end zone.
+   DF_DEEP = [yards to go, farthest x at the line-up, farthest x of a man with nobody to cover]; NFL, deepest back past the line: inside the 5 5.7 at the snap and 7.0 at the throw, from the 6 to the 10 8.7 and 10.7.
+   DF_IN = the farthest x while covering somebody. */
+const DF_IN=108.4,DF_DEEP=[[5,103,104],[10,102,103.5],[20,106,106]];
+const dfDeep=k=>{const g=100-G.los;for(const q of DF_DEEP)if(g<=q[0])return q[k];return k===1?109:108};
 function alignDef(){
- const l=G.los,R0=G.def,D=G.look||R0,cl=x=>Math.min(x,109);
+ const l=G.los,R0=G.def,D=G.look||R0,cx=dfDeep(1),cl=x=>Math.min(x,cx);
  fitRoster(R0);
  /* v3.07: all 11 come from the scheme's list (the look's list when a look is shown; both have 11, paired in order DL, LB, DB). The 14 originals give the same spots as the old FM table plus the old LB and DB spots. */
  const bd=BD(),X=defCtx(G.recs,l,bd,D),all=G.defs;
@@ -353,9 +361,9 @@ function alignDef(){
   else{const by=20+bd,w=[];D.p.forEach((s,i)=>{if(s.r==='DB'&&all[i]&&Math.abs(all[i].y-by)>=8)w.push(i)});w.sort((a,b)=>Math.abs(all[b].y-by)-Math.abs(all[a].y-by));const two=w.slice(0,2).sort((a,b)=>all[a].y-all[b].y);
    const i=two[Math.min(two.length-1,G.chc|0)];if(i!=null){const d=all[i],s=Math.sign(by-d.y)||1,y0=d.y;   /* he never lands on a teammate: 6 yd, else 4, else no cheat */
    for(const dy of[CHEAT_IN,CHEAT_IN-2]){const ny=clamp(y0+s*dy,1.5,38.5);if(all.every(e=>e===d||Math.hypot(e.x-d.x,e.y-ny)>=1.5)){d.y=d.y0=ny;G.chz=i;G.chDy=ny-y0;G.chD=d;break}}}}}
- if(D.nw)sepDef(all);
+ if(D.nw||cx<109)sepDef(all);   /* #698: with the deep men closer, no two on one spot, in the first 14 schemes too */
  try{tlAlign(D,all,l,bd)}catch(e){quiet('df:alignDef',e)}
- try{clAlign(D,all,l,bd)}catch(e){quiet('df:alignDef',e)}   /* #673: PIXEL's corners tight or off (rob.js) */
+ try{clAlign(D,all,l,bd)}catch(e){quiet('df:alignDef',e)}try{dbAlign(D,all,l)}catch(e){quiet('df:alignDef',e)}   /* #673: PIXEL's corners tight or off (rob.js) */
  try{motReapply()}catch(e){quiet('df:alignDef',e)}}   /* v4.48: after a CHECK > SWAP the motion man and the defenders who moved stay on their motion spots (mo.js) */   /* v4.11: the blitz tell / bluff walk-up and the safety clue (tl.js), after the spacing */
 /* hand out the assignments at the snap of a pass */
 function assignDef(){
@@ -421,8 +429,9 @@ function zoneStep(d,z,p,dt){
  if(G.def&&FAKE_BLITZ.includes(G.def.id)&&G.dl&&G.dl.includes(d))dt*=DROP_DL;
  const l=G.los;
  if(p.phase==='air'&&p.dtrks&&p.dtrks.includes(d)){steer(d,p.land.x,p.land.y,G.wrS*1.15*PRE_DEF,45,dt);mv(d,dt);return}
- if(p.phase==='air'&&dst(d,p.land)<6){steer(d,p.land.x,p.land.y,d.spd*clAir(),26,dt);mv(d,dt);return}
- if(d.cl==='T'&&clStep(d,z,p,dt))return;   /* #673: a tight corner takes the short route first (rob.js) */
+ if(p.phase==='air'&&dst(d,p.land)<6){steer(d,p.land.x,p.land.y,d.spd,26,dt);mv(d,dt);return}
+ if(p.dbl&&p.dbl.d===d&&dbStep(d,p,dt))return;   /* #694: the second man on the favorite receiver (rob.js) */
+ if(d.cl&&clStep(d,z,p,dt))return;   /* #673: a tight corner takes the short route first (rob.js) */
  if(p.rob&&robStep(d,p,dt))return;   /* v4.10: the robber jumps read #1's lane (rob.js) */
  const deep=z.dep+(z.ch||0)>=15,xa=deep?l+z.dep-9:l+1,xb=l+z.dep+(deep?14:4);
  let tgt=null,bd=99;
@@ -442,12 +451,12 @@ function zoneStep(d,z,p,dt){
  if(tgt&&deep){ /* v2.99: a second receiver in the same box at least 10 yards out: aim between the two, 60% toward the deeper one; and run at least as fast as a man DB on that receiver */
   let oth=null;for(const r of G.recs)if(r!==tgt&&Math.abs(r.y-z.y)<z.w&&r.x>=xa&&r.x>=l+10&&(!oth||r.x>oth.x))oth=r;
   const ay=tgt.y; /* v3.32: he plays the one receiver instead of splitting two */
-  /* v3.01: while the receiver comes at him (vx>3) he is never pulled forward */ steer(d,Math.max(tgt.x+2.5,(tgt.vx>3?d.x:Math.min(d.x,tgt.x+4)))+Math.max(0,tgt.vx||0)*.15,ay,Math.max(d.spd*.9,(tgt.spd||0)*PRE_DEF),24,dt)}
- else if(tgt)steer(d,tgt.vx>3&&d.x>tgt.x+.5?Math.max(tgt.x+.5,d.x):tgt.x+.5,tgt.y,d.spd*clUnd(),24,dt); /* v3.01: a receiver running past a shallow zone defender no longer pulls him forward */
- else if(deep)steer(d,Math.min(l+z.dep,d.x0+p.t*8,108),z.y,d.spd*.9,22,dt); /* v2.99: a deep zone drops at 8 yd/s and .9 speed (was 6 and .7) */
+  /* v3.01: while the receiver comes at him (vx>3) he is never pulled forward */ steer(d,Math.min(DF_IN,Math.max(tgt.x+(z.ch?-1:1),Math.min(dfDeep(2),Math.max(tgt.vx>3?d.x:Math.min(d.x,tgt.x+4),tgt.x+(z.ch?-1:CUSH)+Math.max(0,tgt.vx||0)/6)))),ay,d.spd,24,dt)   /* #716: he holds his ground until his receiver is CUSH yd away (he ran back from the snap); a safety who came up (z.ch) is passed before he turns */}
+ else if(tgt)steer(d,tgt.vx>3&&d.x>tgt.x+.5?Math.max(tgt.x+.5,d.x):tgt.x+.5,tgt.y,d.spd,24,dt); /* v3.01: a receiver running past a shallow zone defender no longer pulls him forward */
+ else if(deep)steer(d,Math.min(l+z.dep,d.x0+p.t*8,dfDeep(2)),z.y,d.spd*.9,22,dt); /* v2.99: a deep zone drops at 8 yd/s and .9 speed (was 6 and .7) */
  else{ /* v3.35: with nobody to cover, he sinks under the nearest receiver running past him in his lane (up to 6 yards deeper than his zone, 40% toward that receiver, .75 speed) instead of standing on his spot */
   let v=null;for(const r of G.recs)if(r.route!=='block'&&Math.abs(r.y-z.y)<z.w+3&&r.x>l+z.dep&&(!v||r.x<v.x))v=r;
-  if(v&&p.t>.6)steer(d,Math.min(v.x-1,l+z.dep+6,108),z.y*.6+v.y*.4,d.spd*.75,22,dt);else steer(d,Math.min(l+z.dep,d.x0+p.t*6,108),z.y,d.spd*.7,22,dt)}
+  if(v&&p.t>.6)steer(d,Math.min(v.x-1,l+z.dep+6,dfDeep(2)),z.y*.6+v.y*.4,d.spd*.75,22,dt);else steer(d,Math.min(l+z.dep,d.x0+p.t*6,dfDeep(2)),z.y,d.spd*.7,22,dt)}
  mv(d,dt)}
 /* v2.99: true when another pass defender (zone or man) is within 5 yards of receiver r; a shallow zone defender only trails a deep route up to l+dep+11 when nobody else is on him */
 function zoneOther(d,r){for(const a of G.zone)if(a[0]!==d&&dst(a[0],r)<5)return true;for(const a of G.cover)if(a[0]!==d&&dst(a[0],r)<5)return true;return false}

@@ -44,7 +44,7 @@ const SEED=`let k=11;Math.random=()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;re
   /* auto kicks: extra point and field goal */
   const ak=await p.evaluate(()=>{const pp=window.__pp,G=pp.G();G.mode='patchoice';pp.startKickAim('xp');const a=G.mode;for(let i=0;i<200&&pp.G().mode==='kick';i++)pp.update(.05);
    for(let i=0;i<3000&&!(pp.G().mode==='presnap'&&pp.G().poss==='me');i++)pp.update(.1);const g=pp.G();g.down=4;g.los=75;g.fd=81;pp.setPresnap();g.down=4;g.fd=81;const it=pp.gpItems().map(x=>x[0]);const f=pp.gpItems().find(x=>/^FIELD GOAL/.test(x[0]));f[1]();return{xp:a,fg:g.mode,it}});
-  ok(ak.xp==='kick'&&ak.fg==='kick','8: with KICKS AUTO the extra point and the field goal kick themselves ('+ak.xp+', '+ak.fg+')');
+  ok(ak.xp==='banner'&&ak.fg==='banner','8: with KICKS AUTO the extra point and the field goal show only their result ('+ak.xp+', '+ak.fg+')');
   ok(ak.it.some(x=>/^FIELD GOAL.*SUGGESTED/.test(x)),'8b: their 25, 4th & 6: FIELD GOAL is marked SUGGESTED');
   /* 50 auto extra points */
   const xp=await p.evaluate(()=>{const pp=window.__pp,G=pp.G();const m0=G.st.xp[0],t0=G.st.xp[1];for(let i=0;i<50;i++){G.mode='patchoice';pp.startKickAim('xp')}G.mode='presnap';return[G.st.xp[0]-m0,G.st.xp[1]-t0]});

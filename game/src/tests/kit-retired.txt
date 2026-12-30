@@ -178,3 +178,4 @@ qof   # v6.26 (#656): SCRIMMAGE's OPTIONS page and the MENU's old boxes
 qpo   # v6.26 (#656): SCRIMMAGE's OPTIONS page and the MENU's old boxes
 gm2   # v6.26 (#656): SCRIMMAGE's OPTIONS page and the MENU's old boxes
 lgew   # v6.26 (#656): SCRIMMAGE's OPTIONS page and the MENU's old boxes
+rplc   # v6.43 (#748): the replay's CLOSE chip

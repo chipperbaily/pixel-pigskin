@@ -50,7 +50,7 @@ function setRoutes(keep){
  const l=G.los;if(G.flip&&pl)pl=flipPlay(pl);   /* v3.18: FLIP mirrors y before anything else (hashDy, playToRoute, r.yb) reads it */
  const bd=BD(),dy=pl&&bd?hashDy(pl,bd):null;   /* v3.06: hash start: the set moves with the ball (pd.js hashDy); bd 0 is exactly the old path */
  G.recs.forEach((r,i)=>{
-  r.hot=0;r.sitHot=0;r.sit=null;r.optBr=null;r.optT=0;r.chkd=0;r.chkBr=null;r.cky0=null;r.sfd=0;r.sfBr=null;   /* v4.09 (ors.js) */
+  r.hot=0;r.sitHot=0;r.sit=null;r.dn=null;r.optBr=null;r.optT=0;r.chkd=0;r.chkBr=null;r.cky0=null;r.sfd=0;r.sfBr=null;   /* v4.09 (ors.js) */
   if(pl){const q=dy?playToRouteDy(pl,i,l,dy[i]):playToRoute(pl,i,l);r.x=r.x0=clamp(q.x,-9.5,108);r.y=r.y0=q.y;r.yb=pl.p[i].y;r.path=q.path;r.cont=q.cont;r.pi=0;r.route=q.route;r.rd=pl.p[i].d}
   else{r.x=r.x0=Math.max(-9.5,l+DEFA[i][0]);r.y=r.y0=DEFA[i][1];delete r.yb;mkRoute(r,i)}});
  /* v3.20: a RUN play: G.rn = {name, k, c, hole} (the hole in game yards: los + dx, the ball's y + dy, already mirrored by FLIP); the carrier's route points ARE the hole and RUN_UP yards upfield, so the arrow on the field is where he goes */
@@ -59,6 +59,8 @@ function setRoutes(keep){
   if(pl.run.c>=0){const r=G.recs[pl.run.c];r.path=[{x:hole.x,y:hole.y},{x:hole.x+RUN_UP,y:hole.y}];r.cont=true;r.pi=0;r.route='run'}}   /* v3.77: c = -1 = the QB carries (QB SNEAK): no receiver route */
  if(G.qb){G.qb.x=G.qb.x0=l+(G.rn&&G.rn.k==='sneak'?-1.2:G.rn&&G.rn.k==='wing'?-6:FM.qb[0]);if(G.rn&&G.rn.k==='wing'){const by=20+bd;G.qb.y=G.qb.y0=clamp(by+(G.rn.hole.y<by?1:-1),2,38);G.qbW=1}else if(G.qbW){G.qb.y=G.qb.y0=20+bd;G.qbW=0}}}   /* v4.08: SINGLE WING's tailback: 5 yd behind the line's backs, 1 yd to the weak side */   /* v3.77: on QB SNEAK the QB lines up under center (line - 1.2) before the snap; every other play, the shotgun spot */
 
+/* #706: near the goal the call sheet's cards show the routes as they will be run from this spot */
+const rtCard=()=>{const e=G&&G.mode==='presnap'&&G.poss!=='op'&&PC.on?rtEnd():undefined;return e==null?e:e-G.los};
 function thumb(c,play,flip){
  if(flip&&play)play=flipPlay(play);
  const x=c.getContext('2d'),w=c.width,h=c.height,X=v=>(v+9.5)*3,Y=v=>v*h/40;
@@ -73,7 +75,7 @@ function thumb(c,play,flip){
  if(play.run&&play.run.k==='power'){const hy=clamp(20+play.run.h[1],2,38),gy=Math.abs(17-hy)>Math.abs(23-hy)?17:23;x.strokeStyle=x.fillStyle='#f4f4f8';x.lineWidth=1;x.setLineDash([2,2]);x.beginPath();x.moveTo(X(-1),Y(gy));x.lineTo(X(-2.4),Y(gy));x.lineTo(X(-2.4),Y(hy));x.lineTo(X(.8),Y(hy));x.stroke();x.setLineDash([])}   /* v3.77: POWER's pulling guard, thin and dashed */
  if(play.run&&play.run.k==='read'){const sg=Math.sign(play.run.h[1])||1,ky=clamp(20-sg*9,2,38);x.strokeStyle=x.fillStyle=FPAL.run;x.lineWidth=1.4;x.setLineDash([3,3]);x.beginPath();x.moveTo(X(-5),Y(20));x.lineTo(X(-1.5),Y(ky));x.lineTo(X(3),Y(ky));x.stroke();x.setLineDash([]);x.beginPath();x.moveTo(X(3)+4,Y(ky));x.lineTo(X(3)-2,Y(ky)-3.5);x.lineTo(X(3)-2,Y(ky)+3.5);x.fill()}   /* v3.81 READ OPTION: the QB's keep, dashed, around the far end */
  play.p.forEach((s,i)=>{
-  const r=routePath(s,s.x,s.y,play.run);x.strokeStyle=x.fillStyle=s.t==='run'?FPAL.run:RC[i];x.lineWidth=1.6;   /* v3.20: the run arrow is yellow (#ffd400) */
+  const r=routePath(s,s.x,s.y,play.run,rtCard());x.strokeStyle=x.fillStyle=s.t==='run'?FPAL.run:RC[i];x.lineWidth=1.6;   /* v3.20: the run arrow is yellow (#ffd400) */
   x.fillRect(X(s.x)-2.5,Y(s.y)-2.5,6,6);
   if(!r.pts.length){x.fillRect(X(s.x)+4,Y(s.y)-4,2,8);return}
   x.beginPath();x.moveTo(X(s.x),Y(s.y));let px=X(s.x),py=Y(s.y),lx=px,ly=py;

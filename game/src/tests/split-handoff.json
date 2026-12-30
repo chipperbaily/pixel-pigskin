@@ -1,8 +1,8 @@
 {
- "note": "Build #675 (v6.29): DAILY on GRIDIRON",
- "at": "2026-12-29T13:19:17.299Z",
+ "note": "ready/coverage-speed, #722",
+ "at": "2026-12-29T23:12:15.888Z",
  "files": {
   "penew.js": "0d29b509b2e92ad8e87ffb26c2dd2cb187cd014dc6f8878ba95d319763d88bc6",
-  "pe.js": "d3dbcc30582f457edcdddb830d26df2cf7a445738ddf17901f5ea6495b8186b1"
+  "pe.js": "f4bb808c9ef325dab9eda6f7569f60a99702dec61faffe51ecd7d33d7165d364"
  }
 }

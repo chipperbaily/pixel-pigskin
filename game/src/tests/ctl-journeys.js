@@ -6,7 +6,7 @@
    Journeys: designer open/close -> game -> snap; MENU -> resume; HOW TO PLAY -> close; a play -> REPLAY -> close; defense call -> pick;
    leave -> new game; game over -> HIGHLIGHTS (when the game has one) -> next game; season end -> HOME -> HOME QUICK GAME. usage: node ctl-journeys.js */
 const {chromium}=require('playwright'),fs=require('fs');const URL='file:///home/claude/pp/index.html';let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
-const IDS=['gh','ghdd','bMenu','bPlay','bChk','ckm','bMot','hstrip','bRpl','bTo','bFlag','cc','trnt','saveNote','bHl'];
+const IDS=['gh','ghdd','bMenu','bPlay','bChk','ckm','bMot','hstrip','bTo','bFlag','cc','trnt','saveNote','bHl'];
 /* (static) no other hide rule on the controls */
 {const css=['css-menus.css','css-game.css','css-light.css','css-later.css','css-kit.css'].map(f=>fs.readFileSync('/home/claude/pp/'+f,'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g,'');
  const bad=[];for(const r of css.split('}')){const i=r.indexOf('{');if(i<0)continue;const sel=r.slice(0,i),body=r.slice(i+1);if(!/display:\s*none|visibility:\s*hidden/.test(body))continue;
@@ -41,7 +41,7 @@ const IDS=['gh','ghdd','bMenu','bPlay','bChk','ckm','bMot','hstrip','bRpl','bTo'
   await p.evaluate(()=>{const pp=window.__pp;const L=pp.gpItems(),it=L.find(x=>/^RUN/.test(x[0]))||L.find(x=>/^PASS/.test(x[0]));it&&it[1]()});
   ok(await toSnap(),T('4a a play runs and the next snap comes'));await step('4b snap after a play',snapExp);
   const hasR=await p.evaluate(()=>{const pp=window.__pp;return !!pp.rplHas()});
-  if(hasR){await p.evaluate(()=>window.__pp.rplOpen());await step('4c REPLAY open',(r,ov)=>ov.includes('rpl')&&r.bRpl&&!r.bPlay&&!r.bMenu?true:'replay: '+JSON.stringify(r));
+  if(hasR){await p.evaluate(()=>window.__pp.rplOpen());await step('4c REPLAY open',(r,ov)=>ov.includes('rpl')&&!r.bPlay&&!r.bMenu?true:'replay: '+JSON.stringify(r));
    await p.evaluate(()=>window.__pp.rplClose());await step('4d REPLAY closed',snapExp)}else ok(true,T('4c no replay kept for that play (skipped)'));
   /* 6 the play window over the game */
   await p.evaluate(()=>window.__pp.dciOpen('c2'));await step('6a play window open',(r,ov)=>ov.includes('sheet')&&!r.bPlay?true:'window: '+JSON.stringify(r));

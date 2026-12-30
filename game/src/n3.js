@@ -47,8 +47,8 @@ function n3Tell(){try{if(!G||n3Game())return;if(!G.exh&&!G.trn&&!G.tut&&!G.onlin
 onGameStart('tell',{after(){setTimeout(n3Tell,0)}});
 {const d0=dfoStart;dfoStart=function(){const r=d0.apply(this,arguments);setTimeout(n3Tell,0);return r}}
 /* ---------- loading the pack ---------- */
-/* v6.32 (#681): the result box says INCOMPLETE already, so the pack's little word over the ball doesn't */
-const N3_WORDS={skip:['INCOMPLETE']};
+/* v6.42 (#734, owner: 'show incomplete quick word when incomplete'): the pack says INCOMPLETE on the field where the ball comes down, so the result box doesn't say it again (b.wf, p4-bnr.js; #681: once) */
+const n3SaidInc=()=>{try{const e=N3.evs.filter(e=>e.type==='INCOMPLETE').pop();return!!e&&e.why!=='BATTED'}catch(e){return false}};
 const n3Http=()=>/^https?:$/.test(location.protocol);
 function n3LdShow(t,p,err){let e=$('n3ld');if(!e){e=document.createElement('div');e.id='n3ld';($('app')||document.body).appendChild(e);
   e.addEventListener('click',x=>{const b=x.target.closest&&x.target.closest('[data-n3]');if(!b)return;const a=b.dataset.n3;if(a==='cancel')n3Cancel();else if(a==='classic'){n3LdHide();const f=N3.after;N3.after=null;if(f)f(true)}else if(a==='close')n3LdHide()})}
@@ -105,7 +105,7 @@ function n3Teams(){const me=n3Worn('me',myC()||COLORS[0]),oc=n3Worn('opp',G.oc||
  return{off:{nm:String(nm||'HOME').toUpperCase(),lk:{c:me.c,d:me.d}},def:Object.assign({nm:String(G.opp&&G.opp.name||'THEM').toUpperCase(),lk:{c:oc.c,d:oc.d}},homeAway()?{home:true}:{})}}   /* v5.90 (#569 5): both end zones wear the home team's name (pack 48 reads home) */
 /* a NEW game started: make the view (its own canvas each game), get the players ready behind the loading box */
 function n3Begin(){n3Drop();N3.g=G;N3.ready=false;n3Els();N3.cam=n3SetCam();N3.look=n3Look();
- const fld=N3M.fld();let v;try{v=N3.look==='spr'?window.PPNEW.spriteView(N3.cv,N3.ov,{teams:n3Teams(),uniforms:{off:uniOf('me'),def:uniOf('opp')},field:fld,flip:n3VFlip(),cam:N3.cam,opts:pkoOpts()||undefined,words:N3_WORDS,...SLO.opts()}):window.PPNEW.view(N3.cv,N3.ov,{teams:n3Teams(),uniforms:{off:uniOf('me'),def:uniOf('opp')},field:fld,quality:n3Qual(),shadows:n3Qual()==='HIGH',flip:n3VFlip(),cam:N3.cam,opts:pkoOpts()||undefined,words:N3_WORDS,...SLO.opts()})}catch(e){n3Broken(e);return}N3.v=v;
+ const fld=N3M.fld();let v;try{v=N3.look==='spr'?window.PPNEW.spriteView(N3.cv,N3.ov,{teams:n3Teams(),uniforms:{off:uniOf('me'),def:uniOf('opp')},field:fld,flip:n3VFlip(),cam:N3.cam,opts:pkoOpts()||undefined,...SLO.opts()}):window.PPNEW.view(N3.cv,N3.ov,{teams:n3Teams(),uniforms:{off:uniOf('me'),def:uniOf('opp')},field:fld,quality:n3Qual(),shadows:n3Qual()==='HIGH',flip:n3VFlip(),cam:N3.cam,opts:pkoOpts()||undefined,...SLO.opts()})}catch(e){n3Broken(e);return}N3.v=v;
  if(!N3.inp)try{N3.inp=window.PPNEW.input()}catch(e){N3.inp=null}
  N3.T=null;try{if(window.PPNEW.touch)N3.T=window.PPNEW.touch({view:v,canvas:N3.ov})}catch(e){N3.T=null}   /* v5.56 (#384): the pack's touch controls (pack 13+) */
  n3LdShow('The players are coming out.',0);const g=G;
@@ -217,7 +217,7 @@ addEventListener('blur',()=>{N3.keys.clear()});
 const n3Ps=new Map(),n3Multi=()=>(N3.pack|0)>=51,n3PsAdd=o=>{if(!n3Multi())n3Ps.clear();n3Ps.set(o.id,o)};
 const n3Ctx=()=>{let kx=0,ky=0;for(const k of N3.keys){const d=N3_DIR[k];if(d){kx+=d[0];ky+=d[1]}}return{state:N3.B&&N3.dr?N3.dr:N3.st,keys:{x:kx,y:ky},pre:n3Pre()||n3KickMine()&&N3.st.phase==='pre',live:n3Live()||n3KickMine()&&N3.st.phase==='live',pass:n3PassSet(),camera:N3.cam,multi:n3Multi(),sens:pullSens(),t:performance.now(),...THR.ctx()}};
 const n3PEv=e=>({id:e.pointerId,x:e.clientX+((n3Ps.get(e.pointerId)||0).dx||0),y:e.clientY+((n3Ps.get(e.pointerId)||0).dy||0),t:performance.now(),mouse:e.pointerType==='mouse'});
-function n3Down(e){const T=N3.T;if(n3KickSkip()){e.preventDefault();e.stopPropagation();return}if(!n3Multi())n3Ps.clear();else n3Ps.delete(e.pointerId);if(!T||(e.pointerType==='mouse'&&e.button!==0))return;let took=false;try{took=T.down(n3PEv(e),n3Ctx())}catch(x){quiet('n3:n3Down',x)}if(!took)return;e.preventDefault();e.stopPropagation();n3PsAdd({id:e.pointerId});try{N3.cv.setPointerCapture(e.pointerId)}catch(x){/*fine: pointer gone*/}}
+function n3Down(e){const T=N3.T;if(!n3Multi())n3Ps.clear();else n3Ps.delete(e.pointerId);if(!T||(e.pointerType==='mouse'&&e.button!==0))return;let took=false;try{took=T.down(n3PEv(e),n3Ctx())}catch(x){quiet('n3:n3Down',x)}if(!took)return;e.preventDefault();e.stopPropagation();n3PsAdd({id:e.pointerId});try{N3.cv.setPointerCapture(e.pointerId)}catch(x){/*fine: pointer gone*/}}
 addEventListener('pointermove',e=>{if(!n3Ps.has(e.pointerId)||!N3.T)return;e.stopPropagation();try{N3.T.move(n3PEv(e),n3Ctx())}catch(x){quiet('n3:on pointermove',x)}},true);
 addEventListener('pointerup',e=>{if(!n3Ps.has(e.pointerId)||!N3.T)return;e.stopPropagation();const v=n3PEv(e);n3Ps.delete(e.pointerId);try{N3.T.up(v,n3Ctx())}catch(x){quiet('n3:on pointerup',x)}},true);
 addEventListener('pointercancel',e=>{if(n3Ps.has(e.pointerId)){n3Ps.delete(e.pointerId);try{if(N3.T)n3Multi()?N3.T.cancel(e.pointerId):N3.T.cancel()}catch(x){quiet('n3:on pointercancel',x)}}},true);
@@ -227,9 +227,9 @@ function n3Touch5(st,md){const T=N3.T;if(!T){N3.tp=null;N3.aim=null;return}let o
    (the field or the box; Space / Enter on a keyboard). No timer moves it on; the game clock is charged per play (penew), so waiting runs no clock.
    The tap goes straight to the next play: the men already set = ready to snap at once; still walking in = hurry() (on their spots in about 0.3 s).
    TDs, tries, kicks, turnovers and quarter ends keep their own timed banners. Tests that play many snaps by script set window.__N3HOLDOFF (pbpoff.js). */
-{const s0=showBanner;showBanner=function(t,sub,secs,fn){const r=s0.apply(this,arguments);try{if(fn===continueDrive&&!window.__N3HOLDOFF&&n3Game()&&N3.v&&N3.ready&&G&&G.bn&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)){if(n3Quick())N3.qk=1;else{G.bn.n3h=1;G.bn.left=1e9}}n3BtwStart()}catch(e){quiet('n3:showBanner',e)}return r}}
+{const s0=showBanner;showBanner=function(t,sub,secs,fn){const r=s0.apply(this,arguments);try{if(t==='INCOMPLETE'&&n3Game()&&N3.v&&N3.ready&&G.bn&&n3SaidInc())G.bn.wf=1;if(fn===continueDrive&&!window.__N3HOLDOFF&&n3Game()&&N3.v&&N3.ready&&G&&G.bn&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on)){if(n3Quick())N3.qk=1;else{G.bn.n3h=1;G.bn.left=1e9}}n3BtwStart()}catch(e){quiet('n3:showBanner',e)}return r}}
 /* v5.78 (#462, owner: 'between plays can be essentially instant, like it can be in pixel'): SETTINGS > PLAY > BETWEEN PLAYS. QUICK (the default): the result goes by itself on PIXEL's own timer, a tap sends it off
-   sooner, and the men are cut to their spots, so SNAP works at once. WATCH: as v5.60, the result waits for a tap and the men walk back. AUTO kicks are brief in both (n3k.js). */
+   sooner, and the men are cut to their spots, so SNAP works at once. WATCH: as v5.60, the result waits for a tap and the men walk back. */
 const n3Quick=()=>{try{return setGet('n3btw')!=='WATCH'}catch(e){return true}};
 function n3BtwRow(){return n3Row('n3bw','GRIDIRON: BETWEEN PLAYS',styBtns('data-n3bw',n3Quick()?'QUICK':'WATCH',[['QUICK','QUICK'],['WATCH','WATCH']]),'QUICK: the next play comes up by itself, as fast as in PIXEL, or as soon as you tap. WATCH: the result stays until you tap, and the players walk back.')}
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-n3bw]');if(!b)return;setSet('n3btw',b.dataset.n3bw);try{styRedraw()}catch(x){quiet('n3:on click',x)}try{if(UI.scr==='menu'||UI.scr==='xex')renderHome()}catch(x){quiet('n3:on click',x)}}catch(x){quiet('n3:on click',x)}});
@@ -241,7 +241,7 @@ const n3BtwOk=()=>{try{return !!(N3.v&&N3.ready&&typeof PPNEW!=='undefined'&&PPN
 function n3BtwStart(){N3.B=null;try{if(N3.kp||!n3BtwOk()||!N3.st||typeof penNextSetup!=='function')return;const su=penNextSetup();if(!su)return;const b=PPNEW.between(N3.st,su);N3.B=b?{b,su,to:null,shift:false}:null}catch(e){N3.B=null;N3.berr=String(e&&e.message||e)}}
 /* is everyone already on the new call's spots (paired by id)? then there is nothing to walk: the view just goes on with the called play */
 function n3BtwSame(a,b){try{const m={};for(const p of a.players)m[p.id]=p;for(const q of b.players){const p=m[q.id];if(!p||Math.hypot(p.x-q.x,p.y-q.y)>.5)return false}return true}catch(e){return false}}
-function n3BtwShift(from,to){try{if(!n3BtwOk()||typeof penSetupFor!=='function')return false;const su=penSetupFor();if(!su)return false;const b=PPNEW.between(from,su,{shift:true});if(!b)return false;N3.B={b,su,to,shift:true};N3.nsh=(N3.nsh|0)+1;return true}catch(e){N3.B=null;N3.berr=String(e&&e.message||e);return false}}
+function n3BtwShift(from,to){try{if(!n3BtwOk()||typeof penSetupFor!=='function')return false;const su=penSetupFor();if(!su)return false;const b=PPNEW.between(from,su,{shift:true});if(!b)return false;if(!motBusy())b.hurry();N3.B={b,su,to,shift:true};N3.nsh=(N3.nsh|0)+1;return true}catch(e){N3.B=null;N3.berr=String(e&&e.message||e);return false}}
 /* v5.65 (#418): busy = the engine still has the men (walking, or set but the called play not handed over yet): a snap waits for that */
 const n3Walk=()=>{try{return !!N3.B||!!(N3.v&&N3.v.walking())}catch(e){return false}};
 /* a tap / SNAP: a cut. In the pre-snap it goes all the way to the CALLED play: if the men were heading for the suggested one, one shift more, cut too */
@@ -266,6 +266,9 @@ addEventListener('keydown',e=>{try{if(!n3Held()||e.repeat||!(e.key===' '||e.key=
 /* v6.27 (#668): PRACTICE's new spot, play or defense: nobody walks there, everybody is there, and so is the camera (camera() makes it forget the old spot; trn.js trnAgain) */
 function n3CutTo(){if(!N3.cut)return;try{if(performance.now()>N3.cut||!G||G.mode!=='presnap'){if(performance.now()>N3.cut)N3.cut=0;return}if(!PEN.p&&!PEN.rdy)return;if(n3Walk())n3Hurry();else if(!N3.B&&++N3.cutn>4)N3.cut=0;if(N3.cutn===1){N3.v.camera(N3.cam==='side'?'classic':'side');N3.v.camera(N3.cam)}}catch(e){N3.cut=0}}
 function n3NextHurry(){n3CutTo();try{if(N3.qk&&G&&G.mode!=='banner'){N3.qk=0;if(G.mode==='presnap')N3.nxh=performance.now()+800}if(!N3.nxh)return;if(performance.now()>N3.nxh){N3.nxh=0;return}if(G&&G.mode==='presnap'){if(!PEN.p&&!PEN.rdy)return;if(n3Walk())n3Hurry();N3.nxh=0}}catch(e){N3.nxh=0}}
+/* v6.43 (#742, owner: 'player need to instanly line up when presnap button clicked. not drifting back'): any press at the line-up, and every new call (n3BtwShift), puts the men on their spots at once; only a man in motion walks */
+const n3LineUp=()=>{try{if(n3Pre()&&n3Walk()&&!motBusy())n3Hurry()}catch(e){quiet('n3:n3LineUp',e)}};
+for(const k of['pointerdown','keydown'])addEventListener(k,n3LineUp,true);
 /* a snap press while the men walk in: straight to their spots first (the lab's rule) */
 {const s0=snap;snap=function(t){try{if(n3Game()&&N3.v&&N3.ready&&G.mode==='presnap'&&n3Walk()){n3SnapWhenSet(()=>s0.call(this,t));return}}catch(e){quiet('n3:snap',e)}return s0.apply(this,arguments)}}
 /* v5.65 (#418): cut to the line-up, then snap as soon as the engine has handed over (a frame or two); every poll cuts again, so a shift that starts meanwhile can't hold the snap */
@@ -315,7 +318,7 @@ const n3FilmOk=()=>{try{return!!(window.PPNEW&&window.PPNEW.reel&&N3.pack>=28)}c
 const n3RplOk=()=>{try{return!!(HL.last&&HL.last.nw&&HL.last.film&&HL.last.film.txt&&n3FilmOk())}catch(e){return false}};
 /* a STADIUM play ended (pe.js pePlayEnd, before the result is counted): keep its film with the caption PIXEL uses, and score it for the HIGHLIGHTS (hl.js hlScore, one rule for both engines). A snap PIXEL plays for STADIUM keeps none */
 function n3Clip(cap){return{nw:1,g:G,film:PEN.film,fd:G.fd,los:G.los,q:qLbl(G),down:G.down,me:G.me,op:G.op,clock:G.clock,half:G.half,ot:G.ot,n:++HL.n,cap}}
-function n3Last(r){const f=PEN.film;HL.last=null;if(!f||!r||G.pat)return;const l=G.los,k=r.kind,no=k==='incomplete'||k==='int'||k==='pick6',pass=r.type==='pass'&&!r.scr,gain=k==='td'?Math.round(100-l):no?0:Math.round((+r.x||l)-l);
+function n3Last(r){const f=PEN.film;HL.last=null;if(!f||!r||G.pat)return;const l=G.los,k=r.kind,no=k==='incomplete'||k==='int'||k==='pick6',pass=r.type==='pass'&&!r.scr&&!(r.who&&r.who.slot==='QB'),gain=k==='td'?Math.round(100-l):no?0:Math.round((+r.x||l)-l);
  let who='';try{const w=r.who,q=w&&!no?PE_SLOT.indexOf(w.slot):-1;if(q>=0)who=String(glSlotName(q)).toUpperCase()}catch(e){quiet('n3:n3Last',e)}
  HL.last=n3Clip(hlLastCap({q:qLbl(G),down:G.down,fd:G.fd,los:l},k,gain,pass,who));if(hlOk())hlTop(HL.last,hlScore({kind:k,gain,down:G.down,fd:G.fd,los:l,pass,who}))}
 {const f0=penFilmKeep;penFilmKeep=function(){const r=f0.apply(this,arguments);let k=null;try{const q=PEN.p&&PEN.p.result&&PEN.p.result();k=q&&(q.kind||null)}catch(e){quiet('n3:penFilmKeep',e)}recFilm(k);return r}}   /* every whistle: the recorder takes the film (rec.js) */
