@@ -57,8 +57,18 @@ const CAS_CON={'SLANTS':['Quick throw over the middle','Receivers cut inside fas
  'DRAW':['Looks like a pass, then a run','Looks like a pass, then hands off; great against a big rush.'],
  'QB SNEAK':['QB pushes ahead','The QB dives forward for a yard; for short yardage.'],
  'HAIL MARY':['Throw it up and hope','Everyone runs deep; throw it into the end zone.']};
+/* #706: the red zone plays, each by its own name */
+Object.assign(CAS_CON,{'RED ZONE':['Made for the last ten yards','Plays for when there is little room left.'],
+ 'BACK LINE':['Tight end along the back line','The tight end runs along the back of the end zone; another man crosses in front of him.'],
+ 'STACK SPLIT':['Two pairs, one in, one out','Two men start behind each other and split; one of them comes free.'],
+ 'BACK SHOULDER':['Run deep, stop, turn around','They run at the end zone, stop and turn to the sideline.'],
+ 'TE POP':['Fake the run, throw over it','Fake a handoff; the tight end slips behind the men who bite.'],
+ 'SWITCH':['Two men trade places','The outside man cuts in, the inside man cuts out; defenders get in each other\'s way.'],
+ 'RUB SLANT':['Cut inside behind a teammate','One man clears the way, the other cuts inside behind him.'],
+ 'BACK ANGLE':['The runner cuts up the middle','The running back starts outside, then cuts up the middle.'],
+ 'DOUBLE CROSS':['Two men cross in the end zone','Two men cross at different depths; throw to the one who comes free.']});
 const CAS_TYPE={QUICK:'Quick, short throw',MIDDLE:'Medium throw',DEEP:'Deep throw',SIDELINE:'Throw to the sideline',SCREEN:'Throw behind the blockers',RUN:'Hand it off',MAX:'Extra blockers, then a deep throw'};
-function casCon(p){try{if(!p)return null;if(p.name==='QB SNEAK')return CAS_CON['QB SNEAK'];const c=OFF_CONCEPTS.find(c=>c.plays.includes(p.name));if(c&&CAS_CON[c.k])return CAS_CON[c.k];if(c&&c.k==='SITUATIONAL'&&/HAIL/.test(p.name))return CAS_CON['HAIL MARY'];return null}catch(e){return null}}
+function casCon(p){try{if(!p)return null;if(p.name==='QB SNEAK'||isRz(p))return CAS_CON[p.name];const c=OFF_CONCEPTS.find(c=>c.plays.includes(p.name));if(c&&CAS_CON[c.k])return CAS_CON[c.k];if(c&&c.k==='SITUATIONAL'&&/HAIL/.test(p.name))return CAS_CON['HAIL MARY'];return null}catch(e){return null}}
 function casLine(p){try{if(!p)return'';const c=casCon(p);if(c)return c[0];let t='';try{t=playMax(p)?'MAX':playType(p)}catch(e){quiet('sy:casLine',e)}if(p.run)t='RUN';return CAS_TYPE[t]||'Medium throw'}catch(e){return''}}
 function casInfo(p){const c=casCon(p);return c?c[1]:casLine(p)+'.'}
 /* the CASUAL SUGGESTED reason (first card of CALL A PLAY): the first that applies */
@@ -101,13 +111,15 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
 /* ----- STARTER play list: about 12 well-rounded plays from the current book (book order): 2 quick, 3 mid, 2 deep, 1 side, 1 screen, 2 runs, 1 max protect ----- */
 /* v5.02 (#216): the plays on this level's CALL A PLAY sheet, as S.plays indices (CASUAL: the starters, plus HAIL MARY at the end of a half; STANDARD's BASIC: the concept cards' plays);
    null = the whole book (ADVANCED). The SUGGESTED cards, the PLAY CALL default and CHECK's swaps pick only from these (pc.js sugTop3Sheet). */
+/* #706: inside the 10 every level's sheet has the red zone plays first */
+const rzSheet=L=>rzNow()?[...S.plays.map((p,i)=>i).filter(i=>isRz(S.plays[i])),...L.filter(i=>!isRz(S.plays[i])&&sitOk(S.plays[i]))]:L.filter(i=>!isRz(S.plays[i]));
 function sugSheet(){try{if(!S||!S.plays||typeof ofxLv!=='function')return null;const lv=ofxLv();
- if(lv==='SIMPLE'){const L=starterIdx();S.plays.forEach((p,i)=>{if(p&&/HAIL MARY/.test(p.name)&&!L.includes(i)&&sitOk(p))L.push(i)});return L}
- if(lv==='BASIC'){const L=[];ofxCards(true).forEach(c=>{const i=ofxIdx(ofxCur(c));if(i>=0&&!L.includes(i))L.push(i)});return L}
+ if(lv==='SIMPLE'){const L=starterIdx();S.plays.forEach((p,i)=>{if(p&&/HAIL MARY/.test(p.name)&&!L.includes(i)&&sitOk(p))L.push(i)});return rzSheet(L)}
+ if(lv==='BASIC'){const L=[];ofxCards(true).forEach(c=>{const i=ofxIdx(ofxCur(c));if(i>=0&&!L.includes(i))L.push(i)});return rzSheet(L)}
  return null}catch(e){return null}}
 function starterIdx(){const want={QUICK:2,MIDDLE:3,DEEP:2,SIDELINE:1,SCREEN:1,RUN:2,MAX:1},got={},out=[];
  if(!S||!S.plays)return out;
- S.plays.forEach((p,i)=>{if(p&&p.run&&p.run.k==='wing')return;   /* v4.08: SINGLE WING is in ALL PLAYS, never a starter */let t;try{t=playMax(p)?'MAX':playType(p)}catch(e){return}if((got[t]|0)<(want[t]|0)){got[t]=(got[t]|0)+1;out.push(i)}});
+ S.plays.forEach((p,i)=>{if(p&&(p.run&&p.run.k==='wing'||isRz(p)))return;   /* v4.08: SINGLE WING is in ALL PLAYS, never a starter */let t;try{t=playMax(p)?'MAX':playType(p)}catch(e){return}if((got[t]|0)<(want[t]|0)){got[t]=(got[t]|0)+1;out.push(i)}});
  return out}
 /* ----- AUTO KICKS: a fair average pull: straight at the posts (the wind is not aimed for) with enough power to get there ----- */
 function autoKick(){const a=G&&G.ka;if(!a||G.mode!=='kickaim')return;const pw=clamp(a.dist/a.maxR*1.15+.05,.1,1);kickFire(0,pw*140)}

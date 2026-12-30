@@ -86,7 +86,7 @@ const cust=(nm,d)=>({name:nm,p:[0,1,2,3,4].map(k=>({x:-1,y:5+k*6,t:'go',d:d||9,f
  {const plays=[...cl(pp.NFLC),...cl(OLX),cust('MINE')];const e=mk(plays,4);const doc=e.w.document,S=e.pp.S(),G=e.pp.G(),L=e.pp.pbList();
   ok(S.plays===L&&L.length===(LN+1),'f: the league\'s plays are the playbook array (60)');
   G.mode='presnap';S.ofx='ADVANCED';e.pp.openCalls();const F=e.pp.PLC.items('MORE',true).find(x=>x.g==='FORMATIONS').L,mine=e.pp.PLC.items('MORE',true).find(x=>x.g==='YOUR PLAYS').L;
-  ok(F.length===LN&&!F.some(i=>i>=L.length),'f: the sheet holds '+F.length+' plays = the book less HAIL MARY (v4.19: last 0:10 only) ('+L.length+')');ok(mine.includes(LN),'f: his own play stands under YOUR PLAYS');
+  ok(F.length===LN-8&&!F.some(i=>i>=L.length),'f: the sheet holds '+F.length+' plays = the book less HAIL MARY (v4.19: last 0:10 only) and the 8 red zone plays (#706: inside the 10 only) ('+L.length+')');ok(mine.includes(LN),'f: his own play stands under YOUR PLAYS');
   e.pp.pcCall(9);ok(S.call===9&&S.callN===L[9].name,'f: calling a play saves its index and its name ('+S.callN+')');
   e.w.close()}
  console.log((n-fails)+'/'+n+(fails?' FAILED':''));process.exit(fails?1:0)})();

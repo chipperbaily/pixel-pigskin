@@ -128,5 +128,8 @@ function trnToBook(){const b=TRN.bk||{};try{openBook()}catch(e){try{renderHub()}
 /* MENU > LEAVE goes back where the practice was started, as DONE does */
 {const l0=xpLeave;xpLeave=function(){if(G&&G.trn){   /* v6.27 (#668): also from the TRAINING ROOM, where DONE goes */
   try{xpClose()}catch(e){quiet('trn:xpLeave',e)}trnLeave();return}return l0.apply(this,arguments)}}
+/* v6.46 (#757, owner: 'don't have interception returns during practice'): a pick ends the rep where he caught it. PIXEL: no return (p2.js intercept); GRIDIRON: the setup says noRet, the pack knows it from sim-2.21 on. The QUIZ too; games keep theirs */
+{const i0=intercept;intercept=function(x){if(G&&G.trn){endPlay('int',x);return}return i0.apply(this,arguments)};
+ const s0=peSetup;peSetup=function(){const r=s0.apply(this,arguments);if(r&&TRN.on)r.noRet=true;return r}}
 /* a play picked on CALL A PLAY sticks for the next snaps (the next rep re-arms TRN.play); RANDOM keeps the old way; CHECK swaps stay one snap */
 {const c0=pcCall;pcCall=function(i){const r=c0.apply(this,arguments);try{if(G&&G.trn&&!G.dfo&&TRN.on&&i>=0&&S.plays[i]){if(TRN.play!==S.plays[i].name)PRC.zero();TRN.play=S.plays[i].name;TRN.miss=false;trnSave();setTimeout(()=>{try{trnTop()}catch(x){quiet('trn:pcCall',x)}},0)}}catch(x){quiet('trn:pcCall',x)}return r}}

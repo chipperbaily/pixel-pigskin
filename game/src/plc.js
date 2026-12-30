@@ -5,7 +5,7 @@
 const PLC=(()=>{
 const D={tab:'TOP',grp:[],pg:0,pan:false},DEEPK=new Set(['FLOOD','LEVELS','Y-CROSS','FOUR VERTS','SHOT','PLAY-ACTION','HAIL MARY']),CNT='pixelPigskin.pcn';
 /* a concept group's line in ADVANCED */
-const GL={SLANTS:'Quick breaks inside.',STICK:'Sit in a zone, break from man.',SMASH:'A short route under a corner route.',FLOOD:'Three men, one side, three depths.','CURL-FLAT':'A flat route under the curls.',MESH:'Two crossers rub past each other.',LEVELS:'Two depths across the middle.','Y-CROSS':'A deep crosser behind short routes.','FOUR VERTS':'Everyone goes deep.',SHOT:'Deep posts and corners for a big play.',SCREEN:'Throw it behind the rush.','PLAY-ACTION':'Fake the run, throw behind them.','INSIDE RUN':'Hit it between the tackles.','OUTSIDE RUN':'Get to the edge.'};
+const GL={'RED ZONE':'Drawn for the last ten yards.',SLANTS:'Quick breaks inside.',STICK:'Sit in a zone, break from man.',SMASH:'A short route under a corner route.',FLOOD:'Three men, one side, three depths.','CURL-FLAT':'A flat route under the curls.',MESH:'Two crossers rub past each other.',LEVELS:'Two depths across the middle.','Y-CROSS':'A deep crosser behind short routes.','FOUR VERTS':'Everyone goes deep.',SHOT:'Deep posts and corners for a big play.',SCREEN:'Throw it behind the rush.','PLAY-ACTION':'Fake the run, throw behind them.','INSIDE RUN':'Hit it between the tackles.','OUTSIDE RUN':'Get to the edge.'};
 const line=p=>{try{return styShows('plainWords')?casLine(p):playLine(p)}catch(e){return''}};
 const conTab=c=>c.tag==='RUN'?'RUNS':DEEPK.has(c.k)?'DEEP':'SHORT',conOf=n=>OFF_CONCEPTS.find(c=>c.plays.includes(n));
 const playTab=p=>{if(p.run)return'RUNS';const c=conOf(p.name);return c?conTab(c):playType(p)==='DEEP'?'DEEP':'SHORT'};
@@ -34,7 +34,7 @@ function items(tab,inGame,grp){const lv=ofxLv();
  if(grp&&grp.length){let L=items(tab,inGame),x=null;for(const k of grp){x=L.find(q=>q.g===k);if(!x)return[];L=x.f?forms(x.L):x.L.map(one)}return L}
  if(tab==='TOP')return top();if(tab==='TRICK')return tricks();
  if(lv==='ADVANCED')return tab==='MORE'?more(inGame):plGroups(tab,inGame);
- if(lv==='BASIC')return ofxCards(inGame).filter(c=>conTab(c)===tab).map(con);
+ if(lv==='BASIC')return ofxCards(inGame).filter(c=>conTab(c)===tab).flatMap(c=>inGame&&c.sit==='rz'?c.plays.map(ofxIdx).filter(i=>i>=0).map(one):[con(c)]);   /* #706: inside the 10 each red zone play has its card */
  return(inGame?sugSheet():starterIdx()).filter(i=>playTab(S.plays[i])===tab).map(one)}
 const tricks=()=>{try{return fnTricks().map(t=>({t,n:t.name,w:t.ds||''}))}catch(e){return[]}};
 /* the group that is open: its name and its line */

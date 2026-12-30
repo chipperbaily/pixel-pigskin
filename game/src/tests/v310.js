@@ -6,7 +6,7 @@ const IDX=process.env.PP_INDEX||'/home/claude/pp/index.html',V=process.argv.incl
 (async()=>{
  ok(PPV.ver('3.10').test(fs.readFileSync(IDX,'utf8'))&&PPV.sw('80').test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.10, sw.js pp-v80');
  const E=make({index:IDX}),{pp,w,errs}=E;pp.newFranchise('AUTOC',0);pp.openExh();w.document.querySelector('[data-ex="go"]').click();const G=pp.G(),S=pp.S();
- ok(S.plays.length===81,'0: the book is the 78 library plays ('+S.plays.length+')');
+ ok(S.plays.length===89,'0: the book is the 78 library plays ('+S.plays.length+')');
  const Q=900; /* the sample clocks are in a 15 minute quarter, so the situations use qLen 900 (the game's own quarter is S.qLen) */
  function sit(o){G.qLen=Q;G.ot=false;G.half=false;G.pat=!!o.pat;G.dfo=null;G.los=o.los;G.down=o.down;G.fd=o.goal?100:o.los+o.need;G.me=o.me||0;G.op=o.op||0;
   G.clock=o.h2?(o.left):(Q*2+o.left);if(o.q4)G.clock=o.left;try{pp.PCrec&&0}catch(e){}return pp.sugTop3()}

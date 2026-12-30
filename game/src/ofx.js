@@ -7,6 +7,7 @@
    INFO (i, pdw.js): the card's play line, WHAT IT DOES, READ ORDER, WHEN TO CALL IT, WORKS BEST VS (the card's play's own playBeats, v5.04 #200), ALSO CALLED.
    OFF_CONCEPTS is the one table (Bots tune it there). ---------- */
 const OFF_CONCEPTS=[
+ {k:'RED ZONE',tag:'QUICK',sit:'rz',plays:['BACK LINE','STACK SPLIT','BACK SHOULDER','TE POP','SWITCH','RUB SLANT','BACK ANGLE','DOUBLE CROSS'],strip:['STACK SPLIT','RUB SLANT','BACK LINE','TE POP'],also:'',what:'Plays drawn for the short field: men at different depths, rubs, quick turns.',when:'inside the 10'},   /* #706: on the call sheet only inside the 10 (rzNow, pc.js) */
  {k:'SLANTS',tag:'QUICK',plays:['SPLIT SLANTS','TIGHT L QUICKS','EMPTY TOSSER','TIGHT RUBS'],strip:['SPLIT SLANTS','TIGHT RUBS','EMPTY TOSSER'],also:'QUICK GAME',what:'Quick inside breaks; the ball is out fast.',when:'vs blitz, 3rd and short, red zone'},
  {k:'STICK',tag:'QUICK',plays:['STICK NOD','TRIPS STICK','EMPTY SPACING'],strip:['STICK NOD','EMPTY SPACING','TRIPS STICK'],also:'SPACING',what:'The slot plants at 5 and reads: sit in zone, break away from man.',when:'3rd and medium, vs soft cushions'},
  {k:'SMASH',tag:'MIDDLE',plays:['SMASH','SPREAD SPOT','TRIPS SNAG','ROLL SMASH'],strip:['SMASH','SPREAD SPOT','TRIPS SNAG'],also:'HI-LO CORNER',what:'A short hitch under a corner route; the corner defender has to pick one.',when:'vs two deep safeties'},
@@ -40,7 +41,7 @@ const ofxStrip=c=>c.strip.filter(n=>ofxIdx(n)>=0);
 function ofxCur(c){const st=ofxStrip(c);if(!st.length){const any=c.plays.find(n=>ofxIdx(n)>=0);return any||null}const p=ofxPick()[c.k];return st.includes(p)?p:st[0]}
 const ofxShort=()=>{try{if(!G)return false;const tg=G.fd>=100?100-G.los:G.fd-G.los;return(G.down>=3&&tg<=2)||100-G.los<=3}catch(e){return false}};
 /* the BASIC cards: concepts with a play in the book; SITUATIONAL only in short yardage (or with no game: the book shows it) */
-const ofxCards=inGame=>OFF_CONCEPTS.filter(c=>ofxCur(c)&&(!c.sit||!inGame||(c.sit==='end'?sitEndNow():ofxShort())));
+const ofxCards=inGame=>OFF_CONCEPTS.filter(c=>ofxCur(c)&&(!inGame||(c.sit?c.sit==='end'?sitEndNow():c.sit==='rz'?rzNow():ofxShort():sitOk(S.plays[ofxIdx(ofxCur(c))]))));
 /* ADVANCED: the book in concept order, then OTHER (library plays not in the table) and MY PLAYS (designed or edited copies) */
 function ofxGroups(inGame){const used=new Set(),out=[];   /* inGame: the call sheet hides HAIL MARY outside the last 0:10 */
  for(const c of OFF_CONCEPTS){const L=c.plays.map(ofxIdx).filter(i=>i>=0);L.forEach(i=>used.add(i));if(inGame){const L2=L.filter(i=>sitOk(S.plays[i]));L.length=0;L.push(...L2)}L.forEach(i=>used.add(i));if(L.length)out.push([c.k,L])}

@@ -84,9 +84,9 @@ function ttlShow$(force){try{if(OL.pre)return;try{tmSync()}catch(e){quiet('hs:tt
   const e=ttlEl();e.innerHTML=HOM.page();
   e.classList.add('on');try{acWarmSoon()}catch(x){quiet('hs:ttlShow$',x)}try{nvBar()}catch(x){quiet('hs:ttlShow$',x)}   /* v3.54: get sign-in ready after HOME is drawn */
   const b=e.querySelector('.homr button');if(b)try{b.focus({preventScroll:true})}catch(x){quiet('hs:ttlShow$',x)}}catch(x){quiet('hs:ttlShow$',x)}}
-function openHome$(){try{if(S&&!S.sbx)save()}catch(e){quiet('hs:openHome$',e)}UI.hm=true;HOME.tab=rdVis().length?'lg':'new';HOME.del=null;HOME.join=null;HOME.ret=null;renderHome();show('menu');ttlShow(true)}
+function openHome$(){HTP.left();try{if(S&&!S.sbx)save()}catch(e){quiet('hs:openHome$',e)}UI.hm=true;HOME.tab=rdVis().length?'lg':'new';HOME.del=null;HOME.join=null;HOME.ret=null;renderHome();show('menu');ttlShow(true)}
 /* the home destinations: each one hides HOME (show() does), marks the screen as a home screen (UI.hm) and opens the same screen the league menu uses */
-function hmOpen$(k){if(k==='ex'||k==='lg')styFresh();ttlHide();UI.hm=true;HOME.del=null;HOME.join=null;HOME.ret=null;
+function hmOpen$(k){HTP.left();if(k==='ex'||k==='lg')styFresh();ttlHide();UI.hm=true;HOME.del=null;HOME.join=null;HOME.ret=null;
  if(k==='lg'||k==='new'){HOME.tab=k;renderHome();show('menu')}
  else if(k==='ex')xexOpen();
  else if(k==='pb'){hsEnsureS();BOK.sub='bo';openBook()}

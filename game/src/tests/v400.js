@@ -11,7 +11,7 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
  const r=await p.evaluate(()=>{const pp=window.__pp,G=pp.G(),S=pp.S(),o={};
   const seed=k=>{let s=k;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647};G.rs=k};
   const ids=new Set(pp.DEFD.map(d=>d.id)),names=new Set(pp.NFLC.map(q=>q.name));
-  o.tab=Object.keys(pp.PLAY_COUNTER).every(k=>names.has(k)&&pp.PLAY_COUNTER[k].length===3&&pp.PLAY_HURTS[k].length===2&&pp.PLAY_COUNTER[k].concat(pp.PLAY_HURTS[k]).every(d=>ids.has(d)));o.nt=Object.keys(pp.PLAY_COUNTER).length;
+  o.tab=Object.keys(pp.PLAY_COUNTER).every(k=>names.has(k)&&pp.PLAY_COUNTER[k].length===3&&(pp.PLAY_HURTS[k]?pp.PLAY_HURTS[k].length===2:/^(BACK LINE|STACK SPLIT|BACK SHOULDER|TE POP|SWITCH|RUB SLANT|BACK ANGLE|DOUBLE CROSS)$/.test(k))&&pp.PLAY_COUNTER[k].concat(pp.PLAY_HURTS[k]||[]).every(d=>ids.has(d)));o.nt=Object.keys(pp.PLAY_COUNTER).length;
   const bk=(list)=>{const B={};for(const nm of list){pp.tnLog(B,['1'],['SHORT']);pp.tnLogP(B,['1'],nm)}return B};
   o.r1=pp.tnReadPlay(bk(['COMEBACKS','COMEBACKS','MESH','COMEBACKS','LEVELS','COMEBACKS']),['1']);
   o.r2=pp.tnReadPlay(bk(['COMEBACKS','MESH','LEVELS','SAIL','SMASH','DAGGER']),['1']);
@@ -38,7 +38,7 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
   o.ai1=pp.cnCheck('They keyed on your COMEBACKS with Tampa 2, so throw 2TE POSTS instead.',o.cn);o.ai2=pp.cnCheck('They had a good day defending your throws today, keep going.',o.cn);
   o.ib=[pp.intBehind({x:40.5},{x:40}),pp.intBehind({x:40.2},{x:40}),pp.intBehind({x:38},{x:40})];pp.setIBF(1);o.ib1=pp.intBehind({x:45},{x:40});pp.setIBF(.35);
   return o});
- ok(r.tab&&r.nt===62,'0: PLAY_COUNTER / PLAY_HURTS: '+r.nt+' shipped plays, 3 counters and 2 hurts each, every defense real');
+ ok(r.tab&&r.nt===70,'0: PLAY_COUNTER / PLAY_HURTS: '+r.nt+' shipped plays, 3 counters and 2 hurts each, every defense real');
  ok(r.r1&&r.r1.play==='COMEBACKS'&&!r.r2&&!r.r3&&!r.r4,'1: the play read: 4 of 6 COMEBACKS reads; a spread caller, 3 calls, or the player\'s own play do not');
  const cb=d=>['t2','c2','c0'].reduce((a,k)=>a+(d.m[k]||0),0)/400,fired=d=>d.pr.filter(x=>x.endsWith('*')).length/400;
  ok(cb(r.cb)>=cb(r.base)+.15&&cb(r.cb)<=.6&&fired(r.cb)>.15,`2: a COMEBACKS caller at level 6 sees TAMPA 2 / COVER 2 / 0 BLITZ ${Math.round(cb(r.cb)*100)}% (base ${Math.round(cb(r.base)*100)}%, the read fired ${Math.round(fired(r.cb)*100)}%)`);

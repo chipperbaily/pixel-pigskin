@@ -17,7 +17,7 @@ const src=fs.readFileSync(IDX,'utf8');
  const near=Math.abs;
  rush(4);ok(Math.abs(pp.protT()-1)<1e-9,'1: 4 rushers, 5 linemen: 1.0 ('+pp.protT()+')');
  rush(5);ok(Math.abs(pp.protT()-.85)<1e-9,'1: 5 rushers: .85 ('+pp.protT()+')');
- rush(6);ok(Math.abs(pp.protT()-.75)<1e-9,'1: 6 rushers: .75');rush(7);ok(Math.abs(pp.protT()-.75)<1e-9,'1: 7 rushers: .75');
+ rush(6);ok(Math.abs(pp.protT()-.85)<1e-9,'1: 6 rushers: .85, the sixth is not blocked (#732)');rush(7);ok(Math.abs(pp.protT()-.85)<1e-9,'1: 7 rushers: .85');
  rush(3);ok(Math.abs(pp.protT()-1.1)<1e-9,'1: 3 rushers: 1.1');
  rush(4);g.recs[3].route='block';g.recs[3].y=g.qb.y+2;ok(Math.abs(pp.protT()-1.1)<1e-9,'1: 4 rushers, one back blocking beside the QB: 1.1 ('+pp.protT()+')');
  g.recs[4].route='block';g.recs[4].y=g.qb.y-3;ok(Math.abs(pp.protT()-1.2)<1e-9,'1: back and tight end both block: 1.2 ('+pp.protT()+')');
@@ -27,7 +27,7 @@ const src=fs.readFileSync(IDX,'utf8');
  /* 2 man coverage */
  ok(/if\(p\.t<1\.2&&Math\.hypot\(d\.x-\(r\.x\+1\.1\),d\.y-r\.y\)>4\)sp=Math\.max\(sp,\(d\.spdFull\|\|d\.spd\)\*PRE_DEF\)/.test(src),'2: the man catch-up only in the first 1.2 s');
  /* 3 catching */
- ok((/r\.inv=\(r\.x-G\.los>=12\|\|\(G\.def&&G\.def\.fam==='M'\)\?0:\.25\)/.test(src)||/r\.inv=\(r\.x-G\.los>=12\|\|r\.x-G\.los<QUICK_X\|\|G\.def&&G\.def\.fam==='M'\?0:\.25\)/.test(src))&&/CATCH_BASE=\.74,/.test(src)&&/BUL=\{spd:1\.8,rng:\.7,rad:\.88,pc:\.06,/.test(src)&&/\(L\.x-G\.los>=15\?\.07:\.04\)/.test(src),'3: catch edits present (inv, base .74, bullet .06, deep cover .07; v3.21 added the man-coverage rule to inv; v3.38 the short-catch rule)');
+ ok((/r\.inv=\(r\.x-G\.los>=12\|\|\(G\.def&&G\.def\.fam==='M'\)\?0:\.25\)/.test(src)||/r\.inv=\(r\.x-G\.los>=12\|\|r\.x-G\.los<QUICK_X\|\|G\.def&&G\.def\.fam==='M'\?0:\.25\)/.test(src))&&/CATCH_BASE=\.74,/.test(src)&&/BUL=\{spd:1\.8,rng:\.7,rad:\.88,pc:\.06,/.test(src)&&/Math\.max\(0,2\.2-dd\)\*\.1-/.test(src),'3: catch edits present (inv, base .74, bullet .06, a man right there .1 (#749); v3.21 added the man-coverage rule to inv; v3.38 the short-catch rule)');
  /* 4 defense calling */
  const body=['pickDef','pickWeighted','pickSit','defSit','dfCtx'].map(f=>pp[f].toString());
  ok(body.every(b=>!/playDepth/.test(b))&&!/depth:/.test(body[0]),'4: pickDef, pickWeighted, pickSit, defSit and dfCtx never mention playDepth');

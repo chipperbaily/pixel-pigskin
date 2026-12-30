@@ -142,8 +142,8 @@ function sepDef(a){
   if(!mv)break}
  for(const d of a){d.x0=d.x;d.y0=d.y}}
 const RUSHT=[1,1,1,1.15,1,.9,.8,.7];   /* sack-clock multiplier by number of rushers */
-/* v3.13 PROTECTION counts rushers against blockers (the owner's rock-paper-scissors goal, claude/pixel-pigskin-counter-chart.md). blockers = the 5 linemen plus any receiver on a block route within 7 yards of the QB (screen blockers out wide do not count); spare = blockers - rushers. A 4-man rush against 5 linemen (spare 1) is 1.0, as before. More rushers than blockers: a free rusher (.75). Equal: .85. Each extra blocker adds .1, up to 1.4. RUSHT stays for anything that reads it. */
-const PROT={free:.75,even:.85,step:.1,max:1.4};
+/* v3.13 PROTECTION counts rushers against blockers (the owner's rock-paper-scissors goal, claude/pixel-pigskin-counter-chart.md). blockers = the 5 linemen plus any receiver on a block route within 7 yards of the QB (screen blockers out wide do not count); spare = blockers - rushers. A 4-man rush against 5 linemen (spare 1) is 1.0, as before. Equal, or more rushers than blockers: .85 (#732: the one too many is not blocked at all, p2.js rushInit). Each extra blocker adds .1, up to 1.4. RUSHT stays for anything that reads it. */
+const PROT={even:.85,step:.1,max:1.4};
 /* v3.16: the receivers protT counts as blockers (a block route within 9.5 yards of the QB; none at all on a screen). protT and blockFree use the same list. */
 function protBl(){const by=G.qb?G.qb.y:20,bl=G.recs.filter(r=>r.route==='block'),off=r=>r.yb!=null?r.yb-20:r.y-by;   /* off = how far from the QB as the play is drawn (r.yb, set in setRoutes): a hash start squeezes the short side, and a wide screen blocker pushed to the sideline would look closer than 12 yards */
  return bl.some(r=>Math.abs(off(r))>12)?[]:bl.filter(r=>Math.abs(off(r))<=9.5)}
@@ -154,7 +154,7 @@ function blockFree(p){if(p.bf||p.t<BLK_READ)return;p.bf=1;p.fr=[];
  /* v3.17: the hole is centered on the ball's y at the snap (G.qb.y: it follows the hash starts) and is not moved toward the blocker. One freed defender takes the center; two take 3 yards to each side of the ball at the same depth (the one lower on the field takes the lower side, so they do not cross). */
  fr.sort((a,b)=>a.y-b.y);const cy=G.qb?G.qb.y:20,off=fr.length===2?[-BLK_SIDE,BLK_SIDE]:fr.map((_,k)=>(k-(fr.length-1)/2)*2*BLK_SIDE);
  fr.forEach((d,k)=>{G.zone.push([d,{dep:BLK_DEP,y:clamp(cy+off[k],2,38),w:BLK_W}]);p.fr.push(d)})}
-function protT(){const by=G.qb?G.qb.y:20,rush=G.rush.length,blk=5+protBl().length,sp=blk-rush;   /* v3.15: a blocker counts within 9.5 yards (was 7: the inline TE sits 8.5-9 away); any blocker wider than 12 yards = a screen, no blockers count */return sp<0?PROT.free:sp===0?PROT.even:Math.min(PROT.max,1+PROT.step*(sp-1))}
+function protT(){const by=G.qb?G.qb.y:20,rush=G.rush.length,blk=5+protBl().length,sp=blk-rush;   /* v3.15: a blocker counts within 9.5 yards (was 7: the inline TE sits 8.5-9 away); any blocker wider than 12 yards = a screen, no blockers count */return sp<=0?PROT.even:Math.min(PROT.max,1+PROT.step*(sp-1))}
 let DEFFORCE=null,LOOKFORCE=null;
 /* v2.41: THEIR BLITZ. The defending team's record (styOpp, p4/lg.js) has blitz -1..+1. With blitz 0 (every team without a personality) defLean is exactly 1, the sums and the one random draw are what they were, so seeded games play as before.
    blitz > 0: a scheme that sends an extra rusher (a linebacker or back with as:null) gets weight x(1 + .5 x blitz) (a full blitz team: 1.5x). blitz < 0: a pure zone scheme (no rusher, no man cover) gets x(1 + .5 x |blitz|) (GROUND AND POUND, -.2: 1.1x). */
@@ -213,7 +213,7 @@ const rkB=()=>RKB.on&&rkOf()&&rkOf().r!=null?clamp((rkOf().r-RKB.lo)/(RKB.hi-RKB
 const DKO=()=>DK()-RKB.trade*rkB();
 /* v2.65 LEVEL 5 = EVEN: EVEN = opponent-scoring offset; + makes the game easier, - harder; about 1.3 points of margin per unit; level 5 equal teams is set from the BOTS chat's level-even report (claude/pixel-pigskin-bots-level-even.md). It is used in TWO places only (simOpp and the drive context tilt in p3.js; the DIFFICULTY card shows the shifted number) and moves ONLY the opponent's scoring, not DK() itself or the five defense terms. Change it here. */
 const EVEN=-1;
-/* v3.71 DIFFICULTY YOU CAN SEE: five names over the ten levels (the numbers and the game logic are unchanged). LV_WHAT says only what the level really changes (dTrk, dSpd, dReact, dSack, dDisg, the smarter calls, the opponent's drives). */
+/* v3.71 DIFFICULTY YOU CAN SEE: five names over the ten levels (the numbers and the game logic are unchanged). LV_WHAT says only what the level really changes (dSpd, dReact, dSack, dDisg, the smarter calls, the opponent's drives). */
 const DNAMES=['ROOKIE','ROOKIE','AMATEUR','AMATEUR','PRO','PRO','ALL-PRO','ALL-PRO','LEGEND','LEGEND'],lvName=n=>DNAMES[clamp(Math.round(+n||5),1,10)-1],dName=()=>lvName(DIFF0()),lvTxt=(n,d)=>lvName(n)+' · '+(d?(+n).toFixed(1):clamp(Math.round(+n||5),1,10));   /* v5.83 (#513): one form everywhere, the name then the number: "PRO · 5" */
 const LV_WHAT="Higher levels: defenders are faster, react quicker, rush the passer harder, disguise more and call smarter defenses, and the other team's drives score more. Your own players don't change.";
 const LV_LINE={ROOKIE:'Lots of open receivers. Good for learning.',AMATEUR:'Forgiving. Mistakes are usually not punished.',PRO:'The normal game.','ALL-PRO':'Tight coverage and more pressure.',LEGEND:'Every mistake is punished.'};
@@ -228,7 +228,6 @@ function lvAdjAsk(a,margin,season,style,diff){
  const two=a.h.length===2,dn=margin<=-21||two&&a.h.every(x=>x<=-14),up=margin>=21||two&&a.h.every(x=>x>=14);
  const q=dn&&diff>1?'down':up&&diff<10?'up':'';if(q){a.n=0;a.asked=1;a.h=[]}return q}
 function lvAdjAnswer(a,keep,season){if(keep){a.kk=(a.kk|0)+1;if(a.kk>=2)a.ss=season}else a.kk=0}
-const dTrk=()=>G&&G.dfo?1:1+.03*DK();      /* how fast defenders close on the ball in the air (v2.62: now used: the defenders who run to the landing spot, p2.js) */
 const dSpd=()=>G&&G.dfo?1:1+.035*DK();     /* top speed of every defender */
 const dReact=()=>G&&G.dfo?1:1-.06*DK();    /* defenders' reaction delay multiplier */
 const SK_CAP=2;   /* v4.85 (Bots #202, owner: L9-10 rush too fast): the level's pass-rush speed-up stops at L7 (DK() capped at 2) */
@@ -351,7 +350,9 @@ function alignDef(){
  fitRoster(R0);
  /* v3.07: all 11 come from the scheme's list (the look's list when a look is shown; both have 11, paired in order DL, LB, DB). The 14 originals give the same spots as the old FM table plus the old LB and DB spots. */
  const bd=BD(),X=defCtx(G.recs,l,bd,D),all=G.defs;
- D.p.forEach((s,i)=>{const d=all[i];if(!d)return;const q=s.al(l,G.recs,bd,X);d.x=d.x0=cl(q.x);d.y=d.y0=clamp(q.y,1.5,38.5);d.vx=d.vy=0;if(s.r==='DL'){const by=20+bd;d.y=d.y0=by+(d.y-by)*DL_K}});   /* v4.29: the defensive line squeezes in with the tighter offensive line (p2.js OL_K) */
+ D.p.forEach((s,i)=>{const d=all[i];if(!d)return;const q=s.al(l,G.recs,bd,X);d.x=d.x0=cl(q.x);d.y=d.y0=clamp(q.y,1.5,38.5);d.vx=d.vy=0;if(s.r==='DL'){const by=20+bd;d.y=d.y0=by+(d.y-by)*DL_K}
+  /* #753: the sign: the linebackers near the goal line */
+  const gl=s.r==='LB'&&s.as&&(s.as.z?s.as.z[0]<15:s.as.zr)?zGoal(D):0;if(gl&&(gl<0||gl<=8))d.x=d.x0=l+(gl<0?Math.min(d.x-l,Math.max(1.5,-gl)):Math.max(3.5,gl))});   /* v4.29: the defensive line squeezes in with the tighter offensive line (p2.js OL_K) */
  try{rotAlign(D,all)}catch(e){quiet('df:alignDef',e)}   /* v4.10: the deep defenders rotate to the trips (rob.js) */
  G.chD=null;G.chDy=0;G.chLB=null;if(G.chk&&G.chzD===R0&&D===R0){   /* v4.02: the defender who cheats */
   if(G.chk==='L'){const m=[];D.p.forEach((s,i)=>{const d=all[i];if(s.r!=='LB'||!d||d.x-l<2.5)return;   /* v4.03: the LBs crowd the line */
@@ -398,14 +399,16 @@ function assignDef(){
   if(best){G.zone.splice(G.zone.indexOf(best),1);G.cover.push([best[0],rb])}}
  /* v1.62: the tight end gets a defender too. Measured before: he was the open man twice as often as a wide receiver (49% vs about 24% more than 4.5 yards from anyone, 70 to 84% against the blitzing schemes) because no scheme covers him man to man. The nearest linebacker who is in a zone drops it and covers him; if every linebacker is rushing or on the RB, the nearest blitzer comes off the rush (as long as 5 or more still rush) */
  const te=G.recs[4];
- if(!G.cover.some(c=>c[1]===te)){let best=null,bd=99;
+ /* #738: not when he runs deep into a deep man's zone; then the linebacker keeps his own */
+ const teD=(te.path||[]).slice().sort((a,b)=>b.x-a.x)[0],teO=teD&&teD.x>=G.los+12&&G.zone.some(a=>a[1].dep>=15&&Math.abs(teD.y-a[1].y)<a[1].w);
+ if(!teO&&!G.cover.some(c=>c[1]===te)){let best=null,bd=99;
   for(const z of G.zone){if(!G.lb.includes(z[0]))continue;const q=Math.abs(z[0].y-te.y);if(q<bd){bd=q;best=z}}
   if(best){G.zone.splice(G.zone.indexOf(best),1);G.cover.push([best[0],te])}
   else{let bl=null,b2=99;for(const lb of G.lb)if(G.rush.includes(lb)){const q=Math.abs(lb.y-te.y);if(q<b2){b2=q;bl=lb}}
    if(bl&&G.rush.length>=5&&!KEEP5.includes(D&&D.id)){G.rush.splice(G.rush.indexOf(bl),1);G.cover.push([bl,te])}}}
- /* v3.64 (BALANCE CHANGES 11, change 1): man defenders swap receivers when that saves 3+ yards in all (sideways counts double; banjo pair left alone; up to 7 men, every order tried); then a man defender 12+ yards across from his man trades jobs with a non-DL rusher within 6 yards of that man */
+ /* v3.64 (BALANCE CHANGES 11, change 1): man defenders swap receivers when that saves 3+ yards in all (sideways counts double; banjo pair left alone; up to 7 men, every order tried); then a man defender 12+ yards across from his man (8+ from the RB, #738: his flat goes away from him, COVER 1 BLITZ) trades jobs with a non-DL rusher within 6 yards of that man (8 for the RB) */
  {const bjs=G.bjs?G.bjs.d:[];const M=G.cover.filter(c=>!bjs.includes(c[0]));const cost=(d,r)=>Math.abs(d.y-r.y)+.5*Math.abs(d.x-r.x);if(M.length>=2&&M.length<=7){const ds=M.map(c=>c[0]),rs=M.map(c=>c[1]);let base=0;M.forEach(c=>base+=cost(c[0],c[1]));let best=null,bc=base-3;const pm=(a,u)=>{if(a.length===rs.length){let t=0;for(let j=0;j<a.length;j++)t+=cost(ds[j],rs[a[j]]);if(t<bc){bc=t;best=a.slice()}return}for(let j=0;j<rs.length;j++)if(!u[j]){u[j]=1;a.push(j);pm(a,u);a.pop();u[j]=0}};pm([],[]);if(best)M.forEach((c,j)=>{c[1]=rs[best[j]]})}
-   for(const c of G.cover){if(bjs.includes(c[0]))continue;const r=c[1];if(Math.abs(c[0].y-r.y)<12)continue;let sw=null,sd=6;for(const q of G.rush){if(G.dl.includes(q))continue;const dy=Math.abs(q.y-r.y);if(dy<sd){sd=dy;sw=q}}if(sw){G.rush.splice(G.rush.indexOf(sw),1,c[0]);c[0]=sw}}}
+   for(const c of G.cover){if(bjs.includes(c[0]))continue;const r=c[1];if(Math.abs(c[0].y-r.y)<(r===rb?8:12))continue;let sw=null,sd=r===rb?8:6;for(const q of G.rush){if(G.dl.includes(q))continue;const dy=Math.abs(q.y-r.y);if(dy<sd){sd=dy;sw=q}}if(sw){G.rush.splice(G.rush.indexOf(sw),1,c[0]);c[0]=sw}}}
  /* v3.09 (BALANCE CHECK): the 29 new schemes only. A receiver nobody is on (no man defender, and his route never enters a zone by zoneStep's own test: a flat behind the line never does) gets the nearest underneath zone defender man to man, as v1.46 and v1.62 do for the RB and the TE. BASIC never comes here. */
  if(D.nw){const l=G.los,pts=r=>{const o=[{x:r.x,y:r.y}];let a=o[0];for(const q of (r.path||[])){const n=Math.max(1,Math.ceil(Math.hypot(q.x-a.x,q.y-a.y)));for(let k=1;k<=n;k++)o.push({x:a.x+(q.x-a.x)*k/n,y:a.y+(q.y-a.y)*k/n});a=q}return o};
   const on=r=>G.cover.some(c=>c[1]===r)||G.zone.some(zz=>{const z=zz[1],dp=z.dep>=15,xa=dp?l+z.dep-9:l+1,xb=dp?1e9:l+z.dep+4;return pts(r).some(p=>Math.abs(p.y-z.y)<z.w&&p.x>=xa&&p.x<=xb)});
@@ -425,15 +428,19 @@ function banjoStep(p){
 /* zone defenders: cover a receiver who enters the zone, else drop to the spot */
 /* v3.25 (balance-changes-5): in the four fake blitzes the dropping lineman is slow (DROP_DL of normal speed in every zone move, including breaking on the ball) so a short throw is not always covered. Other schemes unchanged. */
 const FAKE_BLITZ=['creep','bfire','fzdrop','sbdrop'],DROP_DL=.55;
+/* #726: the men underneath guard the line that counts when it is 5 to 13 yd away: the goal line on any down, the sticks on 3rd and 4th; what is caught 4 yd or more short of it they leave and tackle */
+/* #753 (owner, Dec 29: whether they guard the goal line or play in front of it comes from the call, so you have to read it). 13 yd or less from the goal line: TWO deep safeties (d.hi 2) = the men underneath stand ON the line (+ its distance); one or none = they come up and play IN FRONT of it, 3 yd short, so the end zone behind them is open (a minus). alignDef lines the linebackers up the same way, by the look he is shown. */
+const zGoal=D=>{const g=100-G.los;return g>13?0:((D&&D.hi)|0)>=2?g:-Math.max(1.5,g-3)};
+const zHold=()=>{const t=G.fd-G.los,z=zGoal(G.def);return z||(G.down>=3&&t>=5&&t<=13?t:0)};
 function zoneStep(d,z,p,dt){
  if(G.def&&FAKE_BLITZ.includes(G.def.id)&&G.dl&&G.dl.includes(d))dt*=DROP_DL;
  const l=G.los;
- if(p.phase==='air'&&p.dtrks&&p.dtrks.includes(d)){steer(d,p.land.x,p.land.y,G.wrS*1.15*PRE_DEF,45,dt);mv(d,dt);return}
- if(p.phase==='air'&&dst(d,p.land)<6){steer(d,p.land.x,p.land.y,d.spd,26,dt);mv(d,dt);return}
+ if(p.phase==='air'&&(p.dtrks&&p.dtrks.includes(d)||dst(d,p.land)<6)){steer(d,p.land.x,p.land.y,d.spd/COV_K,45,dt);mv(d,dt);return}   /* #726: a zone man looks at the QB: he sees the ball at once and runs at his own full speed */
  if(p.dbl&&p.dbl.d===d&&dbStep(d,p,dt))return;   /* #694: the second man on the favorite receiver (rob.js) */
  if(d.cl&&clStep(d,z,p,dt))return;   /* #673: a tight corner takes the short route first (rob.js) */
  if(p.rob&&robStep(d,p,dt))return;   /* v4.10: the robber jumps read #1's lane (rob.js) */
- const deep=z.dep+(z.ch||0)>=15,xa=deep?l+z.dep-9:l+1,xb=l+z.dep+(deep?14:4);
+ const deep=z.dep+(z.ch||0)>=15,h0=deep?0:zHold(),hl=Math.max(0,h0),hd=h0<0?Math.min(z.dep,-h0):h0&&100-l<=13?h0:Math.max(z.dep,h0);if(hd!==z.dep)z={...z,dep:hd};   /* #726 */
+ const xa=deep?l+z.dep-9:hl?l+hl-4:l+1,xb=l+z.dep+(deep?14:4);
  let tgt=null,bd=99;
  /* v1.62: a deep zone defender picks the deepest receiver in his area (not just the nearest), stays 2.5 yards over the top of him and closes at 90% speed (was 55%); shallow zones close at 65% */
  /* v2.68: a deep zone defender takes the DEEPEST receiver in his zone, however far away (the 9-yard distance gate and the nearness weighting are gone: two receivers on one side no longer pulled him up to the short one); a shorter route only gets him when nobody is deeper. Shallow zones are unchanged */
@@ -446,7 +453,7 @@ function zoneStep(d,z,p,dt){
    {let bs=-99;for(const r of G.recs){if(r.route==='block'||!(Math.abs(r.y-z.y)<z.w+(r.x>=l+10?3:0)&&r.x>=xa))continue;let o=99;for(const e of G.defs)if(e!==d)o=Math.min(o,dst(e,r));const sc=(r.x-l)+1.5*Math.min(o,8);if(sc>bs){bs=sc;tgt=r}}}
    if(lk&&lk.x>=xa&&Math.abs(lk.y-z.y)<z.w+4&&(!tgt||tgt.x<=lk.x))tgt=lk;
    d.zl=tgt?{p,r:tgt}:null}
-  else for(const r of G.recs)if(Math.abs(r.y-z.y)<z.w&&r.x>=xa&&(r.x<=xb||(r.x<=l+z.dep+11&&!zoneOther(d,r)))){const q=dst(d,r);if(q<6&&q<bd){bd=q;tgt=r}}}
+  else for(const r of G.recs){const dy=Math.abs(r.y-z.y);if(r.route==='block'||r.x<xa||r.vx>3&&zPass(d,r)||!(dy<z.w||dy<z.w+3&&!zoneOther(d,r))||!(r.x<=xb||r.x<=l+z.dep+11&&!zoneOther(d,r)&&!zPass(d,r)))continue;const q=dst(d,r);if(q<bd){bd=q;tgt=r}}}
  /* v2.93: he holds his cushion (up to 4 yards) and never comes back toward the receiver: 2.5 yards over the top at least, plus a little for a receiver still running away */
  if(tgt&&deep){ /* v2.99: a second receiver in the same box at least 10 yards out: aim between the two, 60% toward the deeper one; and run at least as fast as a man DB on that receiver */
   let oth=null;for(const r of G.recs)if(r!==tgt&&Math.abs(r.y-z.y)<z.w&&r.x>=xa&&r.x>=l+10&&(!oth||r.x>oth.x))oth=r;
@@ -460,6 +467,8 @@ function zoneStep(d,z,p,dt){
  mv(d,dt)}
 /* v2.99: true when another pass defender (zone or man) is within 5 yards of receiver r; a shallow zone defender only trails a deep route up to l+dep+11 when nobody else is on him */
 function zoneOther(d,r){for(const a of G.zone)if(a[0]!==d&&dst(a[0],r)<5)return true;for(const a of G.cover)if(a[0]!==d&&dst(a[0],r)<5)return true;return false}
+/* #738: a deep zone man has him: a short zone lets him go once he runs deep and takes the short man in or beside his zone */
+const zPass=(d,r)=>G.zone.some(a=>a[0]!==d&&a[1].dep>=15&&Math.abs(r.y-a[1].y)<a[1].w+2&&a[0].x>r.x-1);
 
 /* v2.62: DIFFICULTY IN THIS GAME: every factor the level and the upgrades apply right now (SETTINGS in a game, and the leave-game panel) */
 function dfCard(){
@@ -470,7 +479,7 @@ function dfCard(){
   return`<div class="stg dfc"><div class="sm stt">${sc('DIFFICULTY IN THIS GAME')}</div>`+
    row('LEVEL',dName()+' ('+DIFF0()+')','5 is the normal game. It changes the defense and how much the other team scores.')+
    (devOn()?   /* v3.37: the detail rows are for the developer switch */
-   row('DEFENDER SPEED',pc(dSpd()-1))+row('DEFENDER REACTION',dReact()===1?'NORMAL':pc(1/dReact()-1)+' QUICKER')+row('PASS RUSH',pc(1/dSack()-1)+' QUICKER')+row('CLOSING ON THE BALL',pc(dTrk()-1))+row('DISGUISED LOOKS',Math.round(dDisg()*100)+'% OF PLAYS')+
+   row('DEFENDER SPEED',pc(dSpd()-1))+row('DEFENDER REACTION',dReact()===1?'NORMAL':pc(1/dReact()-1)+' QUICKER')+row('PASS RUSH',pc(1/dSack()-1)+' QUICKER')+row('DISGUISED LOOKS',Math.round(dDisg()*100)+'% OF PLAYS')+
    row('OPPONENT SCORING',lv(k-EVEN),'Their drives score more as the level goes up.'):'')+
    (ex?row('UPGRADES','NOT USED','A scrimmage ignores upgrades.'):row('UPGRADES',lv(Math.max(0,sh)),'Upgrades make opponents play harder.'+(t>0?' Your upgrades count as '+Math.round(t)+' credits.':'')))+
    (!ex&&sh<0?row('HELP FOR A WEAK TEAM',lv(sh),'Your team is weaker than the league, so the opponent plays a little easier.'):'')+

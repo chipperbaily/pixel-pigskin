@@ -85,10 +85,11 @@ function clAlign(D,all,l,bd){for(const d of all){d.cl=null;d.clr=null}const C=G.
  for(const[r,w]of W){let d=null,b=2.6;D.p.forEach((q,i)=>{const e=all[i];if(!e||used.has(e)||q.r!=='DB'||e===G.chD||e===G.tlD||e.x-l<3.2||e.x-l>11)return;const m=Math.abs(e.y-r.y);if(m<b){b=m;d=e}});if(!d)continue;used.add(d);
   const x=Math.min(dfDeep(1),l+(w==='T'?CL_TX:w==='O'?CL_OX:Math.min(d.x-l,clRoom(l))));if(w==='O'&&d.x>=x||!all.every(e=>e===d||Math.hypot(e.x-x,e.y-d.y)>=1.5))continue;
   d.x=d.x0=x;d.cl=w||null;d.clr=r}}
-function clStep(d,z,p,dt){const r=d.clr,l=G.los;if(!r||r.route==='block'||p.phase!=='back'||d.clx===p)return false;
+function clStep(d,z,p,dt){const r=d.clr,l=G.los;if(!r||r.route==='block'||p.phase!=='back'&&p.phase!=='air'||d.clx===p)return false;
  if(r.x>l+CL_CARRY||Math.abs(r.y-z.y)>z.w+5){d.clx=p;return false}
+ if(z.dep<15&&r.vx>3&&r.x>l+4&&zPass(d,r)){d.clx=p;return false}   /* #738: a deep man has him: he stays with his short zone */
  if(p.t<d.delay)return true;
- if(d.cl==='O')steer(d,Math.min(DF_IN,Math.max(d.x,r.x+CUSH_O+Math.max(0,r.vx)/6)),r.y,d.spd,36,dt);else steer(d,r.x+(r.vx>3?-.3:.5),r.y,d.spd,36,dt);mv(d,dt);return true}
+ if(d.cl==='O')steer(d,Math.min(DF_IN,z.dep<15?Math.max(d.x0,l+z.dep):DF_IN,Math.max(d.x,r.x+CUSH_O+Math.max(0,r.vx)/6)),r.y,d.spd,36,dt);else steer(d,r.x+(r.vx>3?-.3:.5),r.y,d.spd,36,dt);mv(d,dt);return true}
 /* ----- #694 (#588; owner, Dec 29: 'proceed with 588. can you add it to pixel also?') TWO MEN ON THE FAVORITE RECEIVER. Logic only.
    WHO AND WHEN, both engines: dbLog (p3.js applyPlay) keeps the last DB_N throws (receiver, yards downfield; G.tgl, saved with the game). dbPick (p2.js formation) rolls once a down: the more one of WR1 to TE gets, the more often they double him
       (DB_P), more at higher levels, on 3rd and long and with a late lead, never on a BLITZ or PREVENT call; G.dbt={who, i, how}: 'under' = hit short, a second man underneath; 'over' = hit deep, a safety over the top.

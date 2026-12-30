@@ -110,11 +110,16 @@ if((S.libv||0)<14){for(const o of OLD14){const q=NFLC.find(x=>x.name===o.name);i
 if((S.libv||0)<15){for(const p of S.plays)if(p&&SCR_PLAYS.includes(p.name))p.scr=1;S.libv=15;ch=1}
 /* v4.93 (#208): libv 16 = the rollout plays SPRINT OUT, ROLL SMASH, BOOTLEG join the book when there is room */
 if((S.libv||0)<16){for(const nm of['SPRINT OUT','ROLL SMASH','BOOTLEG']){const q=NFLC.find(x=>x.name===nm);if(q&&!S.plays.some(p=>p.name===nm)&&S.plays.length<MAXP)S.plays.push(JSON.parse(JSON.stringify(q)))}S.libv=16;ch=1}
+/* #706: libv 17 = the eight red zone plays, each one the book lacks BY NAME at the end while there is room (MAXP); nothing removed or changed */
+if((S.libv||0)<17){for(const nm of RZ_SET){const q=NFLC.find(x=>x.name===nm);if(q&&!S.plays.some(p=>p.name===nm)&&S.plays.length<MAXP)S.plays.push(JSON.parse(JSON.stringify(q)))}S.libv=17;ch=1}
+/* #751: libv 18 = JET SWEEP goes around the end (the man starts beside the QB, the hole is at the line, 9 yd out). One in the book that is still exactly the play v3.24 to v6.44 shipped (OLDJET2) becomes the new one, in place; an edited one stays */
+if((S.libv||0)<18){const q=NFLC.find(x=>x.name==='JET SWEEP');if(q)for(let i=0;i<S.plays.length;i++){const p=S.plays[i];if(p&&p.name==='JET SWEEP'&&pbLibSame(p,OLDJET2))S.plays[i]=JSON.parse(JSON.stringify(q))}S.libv=18;ch=1}
  pbCallFix();
  if(ch)save()}
 /* what the RANDOM call picks from: real NFL pass concepts, drawn with the route tree. Order is
    WR 1 (wide left), WR 2 (wide right), WR 3 (right slot), RB, TE (left, next to the tackle). */
 /* v2.88: the library is stored as FULL plays, the same layout as a player's own play: {name, p:[ {x,y,t,d,f} x5 ]} for WR 1, WR 2, WR 3, RB, TE (this order). x = yards from the line (-1 to -9, negative = behind it), y = 0..40 across, t = route type, d = depth, f = 1 flips the break, a block is t:'block', d:0, f:0. mkPlay stays for the starter plays and the designer's NEW PLAY. */
+const RZ_SET=new Set(['BACK LINE','STACK SPLIT','BACK SHOULDER','TE POP','SWITCH','RUB SLANT','BACK ANGLE','DOUBLE CROSS']);   /* #706 */
 const SCR_PLAYS=['BUBBLE SCREEN','BUNCH SCREEN','2TE RB SCREEN','SPLIT SCREEN','WIDE SWING'];   /* v4.80 (#180): the screens: scr:1 below and libv 15 */
 const NFLC=[
 {name:'CORNER POST',ds:'Corner + post deep: beats Cover 3.',p:[{x:-1,y:5,t:'corner',d:14,f:0},{x:-1,y:35,t:'post',d:14,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'in',d:8,f:0}]},
@@ -184,7 +189,7 @@ const NFLC=[
 {name:'DIVE',ds:'Inside run: short yardage.',run:{k:'dive',c:3,h:[1,-2.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'TOSS',ds:'Outside run: gets to the edge.',run:{k:'toss',c:3,h:[0,-11]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'DRAW',ds:'Delayed run: beats a hard pass rush.',run:{k:'draw',c:3,h:[1,0]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'curl',d:12,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'curl',d:10,f:0}]},
-{name:'JET SWEEP',ds:'Fast sweep to the edge: vs prevent.',run:{k:'jet',c:2,h:[5,-6]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'run',d:0,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'JET SWEEP',ds:'Fast sweep to the edge: vs prevent.',run:{k:'jet',c:2,h:[1,-9]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-3.5,y:24,t:'run',d:0,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'PA POST',ds:'Fake run, then deep: vs run defenses.',pa:1,p:[{x:-1,y:5,t:'post',d:18,f:0},{x:-1,y:35,t:'curl',d:14,f:0},{x:-1,y:28,t:'in',d:12,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'in',d:6,f:0}]},
 {name:'PA SEAMS',ds:'Fake run, seams deep: vs run defenses.',pa:1,p:[{x:-1,y:5,t:'out',d:12,f:0},{x:-1,y:35,t:'out',d:12,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'go',d:20,f:0}]},
 {name:'POWER',ds:'Guard pulls and leads: vs bear fronts.',run:{k:'power',c:3,h:[1,-4.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-6.5,y:20,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
@@ -203,8 +208,19 @@ const NFLC=[
 {name:'HAIL MARY',ds:'Everyone deep: the last play of a half.',nai:1,sit:'end',p:[{x:-1,y:5,t:'go',d:24,f:0},{x:-1,y:35,t:'go',d:24,f:0},{x:-1,y:28,t:'go',d:24,f:0},{x:-5,y:15.5,t:'go',d:22,f:0},{x:-1,y:11,t:'go',d:24,f:0}]},
 {name:'SPRINT OUT',ds:'QB sprints out, flat-out-corner: beats the blitz.',qp:{k:'roll',s:1},p:[{x:-1,y:5,t:'in',d:12,f:0},{x:-1,y:35,t:'corner',d:14,f:0},{x:-1,y:28,t:'out',d:10,f:0},{x:-5,y:15.5,t:'flat',d:8,f:1},{x:-1,y:11,t:'go',d:18,f:0}]},   /* v4.93 (#208): rollouts; qp = the QB's path (p2.js ROLL / BOOT) */
 {name:'ROLL SMASH',ds:'Roll out, hitch under a corner: beats the blitz and drop 8.',qp:{k:'roll',s:1},p:[{x:-1,y:5,t:'go',d:20,f:0},{x:-1,y:35,t:'hitch',d:6,f:0},{x:-1,y:28,t:'corner',d:12,f:0},{x:-5,y:15.5,t:'flat',d:8,f:1},{x:-1,y:11,t:'in',d:6,f:0}]},
-{name:'BOOTLEG',ds:'Fake the run, QB boots the other way.',pa:1,qp:{k:'boot',s:1},p:[{x:-1,y:5,t:'in',d:15,f:0},{x:-1,y:35,t:'comeback',d:14,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'in',d:3,f:0}]}];
-const OLDJET={name:'JET SWEEP',run:{k:'jet',c:2,h:[1,-14]},p:NFLC.find(q=>q.name==='JET SWEEP').p};   /* v3.24: the JET SWEEP v3.20 to v3.23 shipped (only the hole differs from the library now) */
+{name:'BOOTLEG',ds:'Fake the run, QB boots the other way.',pa:1,qp:{k:'boot',s:1},p:[{x:-1,y:5,t:'in',d:15,f:0},{x:-1,y:35,t:'comeback',d:14,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'in',d:3,f:0}]},
+/* #706 (owner, Dec 29: 'consider if we need just whole new plays for the red zone') THE RED ZONE SET, libv 17: drawn for the short field, offered inside the 10 only and first there (RZ_SET, pc.js); nai:1 = the computer does not call them.
+   Measured on both engines: claude/pixel-pigskin-red-zone-set.md */
+{name:'BACK LINE',ds:'TE along the back line, a man in front: vs zone.',nai:1,p:[{x:-1,y:4,t:'hitch',d:4,f:0},{x:-1,y:36,t:'corner',d:4,f:0},{x:-1,y:28,t:'in',d:4,f:0},{x:-5,y:24.5,t:'flat',d:8,f:0},{x:-1,y:11,t:'in',d:11,f:0}]},
+{name:'STACK SPLIT',ds:'Two pairs split in and out: beats man.',nai:1,p:[{x:-1,y:6,t:'slant',d:9,f:0},{x:-1,y:34,t:'slant',d:9,f:0},{x:-3,y:34,t:'corner',d:4,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-3,y:6,t:'corner',d:4,f:0}]},
+{name:'BACK SHOULDER',ds:'Go deep, stop, turn to the sideline: beats man.',nai:1,p:[{x:-1,y:4,t:'comeback',d:12,f:0},{x:-1,y:36,t:'comeback',d:12,f:0},{x:-1,y:28,t:'in',d:5,f:0},{x:-5,y:15.5,t:'flat',d:8,f:0},{x:-1,y:11,t:'in',d:10,f:0}]},
+{name:'TE POP',ds:'Fake run, TE pops up behind them: vs run defenses.',nai:1,pa:1,p:[{x:-1,y:4,t:'corner',d:4,f:0},{x:-1,y:36,t:'slant',d:9,f:0},{x:-2,y:29,t:'flat',d:8,f:0},{x:-7,y:20.5,t:'block',d:0,f:0},{x:-1,y:11.5,t:'post',d:3,f:0}]},
+{name:'SWITCH',ds:'Outside man in, inside man out: beats man.',nai:1,p:[{x:-1,y:4,t:'slant',d:9,f:0},{x:-1,y:36,t:'slant',d:9,f:0},{x:-2,y:32.5,t:'corner',d:4,f:0},{x:-5,y:15.5,t:'flat',d:8,f:0},{x:-1,y:11,t:'in',d:9,f:0}]},
+{name:'RUB SLANT',ds:'Slant behind a teammate: beats man.',nai:1,p:[{x:-1,y:4,t:'corner',d:4,f:0},{x:-1,y:36,t:'slant',d:9,f:0},{x:-2,y:33,t:'flat',d:8,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'post',d:3,f:0}]},
+{name:'BACK ANGLE',ds:'RB out, then up the middle: beats a slow linebacker.',nai:1,p:[{x:-1,y:5,t:'corner',d:4,f:0},{x:-1,y:35,t:'corner',d:4,f:0},{x:-1,y:28,t:'out',d:7,f:0},{x:-5,y:15.5,t:'slant',d:14,f:0},{x:-1,y:11,t:'out',d:7,f:0}]},
+{name:'DOUBLE CROSS',ds:'Two men cross at two depths: beats man.',nai:1,p:[{x:-1,y:4,t:'corner',d:4,f:0},{x:-1,y:36,t:'corner',d:4,f:0},{x:-1,y:28,t:'in',d:5,f:0},{x:-5,y:24.5,t:'flat',d:8,f:0},{x:-1,y:11,t:'in',d:8,f:0}]}];
+const OLDJET={name:'JET SWEEP',run:{k:'jet',c:2,h:[1,-14]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'run',d:0,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},   /* v3.24: the JET SWEEP v3.20 to v3.23 shipped */
+ OLDJET2={name:'JET SWEEP',run:{k:'jet',c:2,h:[5,-6]},p:OLDJET.p};   /* #751: the one v3.24 to v6.44 shipped */
 /* v4.09: the three plays as shipped before their OPTION routes (for libv 12) */
 /* v5.04 (#200): ONE SOURCE for an offensive play's words: its own line (pcDs = the library ds, or the note on a play of your own). playLine = the card line
    ("Corner + post deep: beats Cover 3." -> "Beats Cover 3."), playBeats = what it beats ("Cover 3"). The play cards, BOOK, the play and concept windows and PLAY CALL's

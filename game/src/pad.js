@@ -70,7 +70,7 @@ function pnBackBtn(){const L=pnAll().filter(o=>!o.e.matches('input,select,textar
 function pnBack(){if(QBOX.back())return true;if(UI.scr==='ros'&&!scrOpenOv().length&&TMS.back())return true;
  const nv=pnAll().filter(o=>o.e.closest('#nav')&&o.e.dataset.shn),e=pnBackBtn();
  if(e&&e.closest('#top,#sub .shrt,.nxhm')&&nv.length>1&&S&&!UI.hm&&!nv[0].e.hasAttribute('aria-current')){nv[0].e.click();return true}   /* a page of a league: its first page (NEXT GAME), then HOME */
- if(!e)return false;e.click();return true}
+ if(!e)return false;if(e.dataset.shh==='home'&&HTP.back())return true;e.click();return true}
 function pnKey(k){const a=document.activeElement;try{(a&&a!==document.body?a:document.body).dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))}catch(e){quiet('pad:pnKey',e)}}
 const pnEsc=()=>pnKey('Escape');
 /* START: MENU opens everywhere in a game (the field, PLAY CALL, CALL YOUR DEFENSE, their drive), and closes again; in the menus it does nothing */

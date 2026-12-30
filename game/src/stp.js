@@ -94,7 +94,7 @@ const PG={
   if(t==='pad'){if(!PADS.has())return['CONTROLS','<div class="sgno sgw"><b>No controller yet</b><span>Switch it on, then press any button on it. Its settings show up here.</span></div>'+kck()+btw(),o];
    return['CONTROLS',R('n3throw')+R('n3dead')+(n?`<div class="sgp2">${kck()}${btw()}</div>`:kck())+go({id:'pa',n:'What each one does'},'data-stp="s:all"','ALL BUTTONS')+go({id:'pb',n:'A button feels wrong?'},'data-pads="buttons"','CHANGE BUTTONS')+(PADS.many()?go({id:'pc',n:'Two controllers?'},'data-pads="which"','USE ANOTHER ONE'):''),o]}
   return['CONTROLS',CTRP.keys(D.key)+kck()+btw(),o]},
- cam(){const n=new_();return['CAMERA',(n?R('pk:cam_preset'):'')+R('drive')+(n?'':R('playcam'))+R('hl')+R('pres')]},
+ cam(){const n=new_();return['CAMERA',(n?R('pk:cam_preset',{off:R('pk:cam_preset')&&n3CamNow()==='classic'?'NOT IN PIXEL VIEW':''}):'')+R('drive')+(n?'':R('playcam'))+R('hl')+R('pres')]},
  disp(){const n=new_();return['DISPLAY',R('theme')+R('teamcol')+R('textsize')+(n?'':F('ngt')+F('fx',{arr:1})+F('fl'))+R('cbhelp')+R('battery')+R('hitfx')+(n?R('pk:cam_reduce')+R('n3qual'):'')]},
  snd(){const m=muted?'SOUND IS OFF':'';return['SOUND',R('sound')+R('vol.fx',{off:m})+R('vol.crowd',{off:m})+R('vol.music',{off:m})+(silCan()?R('silent',{off:m}):'')]},
  acct(g){if(D.sub==='del')return['DELETE MY ACCOUNT',`<div class="sgw sgdl">${daRow()}</div>`,{back:''}];const on=!g||OL.on;

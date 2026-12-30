@@ -18,7 +18,7 @@ const KEY='pixelPigskin.playbook',cl=x=>JSON.parse(JSON.stringify(x));
 const presnap=pp=>{if(!pp.S())pp.newFranchise('AUTOC',0);if(!pp.G())pp.startGame();let g=0;while(pp.G().mode!=='presnap'&&g++<6000)pp.update(.2);return pp.G().mode==='presnap'};
 (async()=>{
  /* 1: the library play and a no-input seeded JET SWEEP */
- {const E=make({index:IDX}),q=E.pp.NFLC.find(x=>x.name==='JET SWEEP');ok(JSON.stringify(q.run)==='{"k":"jet","c":2,"h":[5,-6]}','1: the library JET SWEEP is run:{k:jet,c:2,h:[5,-6]}');E.w.close()}
+ {const E=make({index:IDX}),q=E.pp.NFLC.find(x=>x.name==='JET SWEEP');ok(JSON.stringify(q.run)==='{"k":"jet","c":2,"h":[1,-9]}','1: the library JET SWEEP is run:{k:jet,c:2,h:[1,-9]} (#751; [5,-6] from v3.24 to v6.44)');E.w.close()}
  {const R=[];for(let s=0;s<6;s++)R.push(snapOne(IDX,'c3','JET SWEEP',6000+s*29));const a=R.reduce((t,r)=>t+r.gain,0)/R.length;
   console.log('JET SWEEP vs COVER 3',R.map(r=>r.gain).join(','),'avg',a.toFixed(1));
   ok(a>0&&R.filter(r=>r.gain>0).length>=4&&R.every(r=>r.errs===0),'1: a seeded no-input JET SWEEP against COVER 3 gains ('+a.toFixed(1)+' a snap; v3.23: about -1)')}

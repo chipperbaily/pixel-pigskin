@@ -1,8 +1,8 @@
 {
- "note": "ready/coverage-speed, #722",
- "at": "2026-12-29T23:12:15.888Z",
+ "note": "ready/goal-read, #753 #749",
+ "at": "2026-12-30T01:59:57.100466+00:00",
  "files": {
   "penew.js": "0d29b509b2e92ad8e87ffb26c2dd2cb187cd014dc6f8878ba95d319763d88bc6",
-  "pe.js": "f4bb808c9ef325dab9eda6f7569f60a99702dec61faffe51ecd7d33d7165d364"
+  "pe.js": "1b5c96d8c439b1ce93aefa27d1cfdbbb5c950dae31cb731d8f719b764d4242c0"
  }
 }

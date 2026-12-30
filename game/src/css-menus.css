@@ -4,7 +4,9 @@
 @media (max-height:359px){:root{--tp:36px}} /* windows under 360 px high (568x320 phones sideways): taps 36 px, so the EXIT panel's three buttons still fit without scrolling (dcs2). The four target sizes are all taller. */
 @media (min-width:800px) and (min-height:700px){:root{--t0:12px;--t1:14px;--t2:16px;--t3:24px;--t4:34px;--tp:52px;--mb:20px}}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background-color:var(--c-body);color:#fff;font-family:'Press Start 2P',monospace;overflow:hidden;touch-action:manipulation;user-select:none}
+html,body{height:100%;background-color:var(--c-body);color:#fff;font-family:'Press Start 2P',monospace;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* v6.48 (#768): Safari knows only the -webkit- word, so on an iPad a held button was selected like text. What he types in and copies from stays selectable */
+input,textarea,[contenteditable]{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
 #wrap{height:100%;display:flex;align-items:center;justify-content:center}
 #app{position:relative;background:var(--c-app);color:var(--c-text);overflow:hidden;box-shadow:var(--c-appsh)}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated}#c{touch-action:none}

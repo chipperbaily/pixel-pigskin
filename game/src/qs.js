@@ -35,7 +35,7 @@ function qsStep(p,q,dt){const sc=p.sc,R=RRT(),by=20+BD();
  if(q.y<=.4||q.y>=39.6||q.x<=EL_BACK){endPlay('oob',q.x);return}   /* #711: the end line behind him ends it too: a safety */   /* out of bounds behind the line: the play ends there, not a sack */
  if(q.x>G.los+.2){qsRunner(p,q);return}
  /* the rush: moving away from one side gives that side's rushers a rollout's time (once) */
- const off=q.y-sc.y0;if(!sc.rb&&Math.abs(off)>2){sc.rb=true;sc.side=Math.sign(off);for(const r of(p.rs||[]))if(!r.d.free&&Math.sign(r.d.y0-by)===-sc.side)r.tb+=QRUSH.far}
+ const off=q.y-sc.y0;if(!sc.rb&&Math.abs(off)>2){sc.rb=true;sc.side=Math.sign(off);for(const r of(p.rs||[]))if(!r.d.free&&Math.sign(r.d.y0-by)===-sc.side){const tb=r.tb+QRUSH.far;if(p.t>r.ta){const g=Math.min(.99,(p.t-r.ta)/Math.max(.1,r.tb-r.ta));r.ta=(p.t-g*tb)/(1-g)}r.tb=tb}}   /* #738: he goes on from where he is; with only a later tb he jumped a yard back to the line */
  /* scrambling? (for the drill) */
  const away=Math.hypot(q.x-sc.x0,q.y-sc.y0)>SCR.scrD||Math.abs(q.y-by)>2*OL_SP;
  if(away&&sp>1)sc.out+=dt;else if(!sc.drill)sc.out=0;

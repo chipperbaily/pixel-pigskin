@@ -1,9 +1,9 @@
 /* ---------- v6.00 (#608 25, #613; #638, v6.21) THE TRAINING ROOM ----------
    By Art's approved picture (ready\clean-6): TUTORIAL, PRACTICE, QUIZ, PLAYBOOK and CONTROLS at the left; at the right HOW TO PLAY, six lessons, one at a time, with a picture, arrows, a swipe. The words are text.js (less.*): what
    is true for the way you play (GRIDIRON with PULL or BUTTONS, a controller). MORE DETAILS is the long text, a page under it. In a game MENU > HOW TO PLAY is hp.js. One name: HTP.
-     HTP.html()  the screen, for hm.js renderHome     HTP.lesson(i)  [title, words, picture] ---------- */
+     HTP.back()  Escape on a page opened from here     HTP.html()  the screen, for hm.js renderHome     HTP.lesson(i)  [title, words, picture] ---------- */
 const HTP=(()=>{
-const D={i:0,more:false,x:null};
+const D={i:0,more:false,x:null,sub:''};   /* sub (v6.45): the door whose page is open; Escape and B come back here from it */
 const n3=()=>n3Pick()==='new',pad=()=>PADS.has(),btn=()=>n3()&&(pad()||n3Pass()==='BUTTONS');
 /* ----- the pictures ----- */
 const me=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="13" class="m"/><text x="${x}" y="${y+5}" class="n">${n}</text>`,op=(x,y)=>`<path d="M${x-11} ${y-11}l22 22m0-22l-22 22" class="o"/>`,ln=(d,c)=>`<path d="${d}" class="${c}"/>`,tap=(x,y)=>`<circle cx="${x}" cy="${y}" r="24" class="t"/><circle cx="${x}" cy="${y}" r="32" class="t2"/>`,
@@ -32,9 +32,13 @@ function details(){const T=(h,k)=>`<h4>${h}</h4><p>${txh(k)}</p>`;return`${n3()?
 <h4>ON A PHONE</h4><p>${sc(tx('how.phone'))}</p>${T('STARTING OUT','how.start')}${T('EACH WEEK','how.week')}${T('SCRIMMAGE','how.scrim')}
 <h4>LEAGUE FORMATS</h4><p>${sc(`PRO LEAGUE: ${LGF.NFL.help}<br>COLLEGE LEAGUE: ${LGF.COL.help}`)}<br>${txh('how.formats')}</p>${T('ADD TO HOME SCREEN','how.install')}<p>${txh('how.problem')}</p>`}
 function htpGo(d){D.i=(D.i+d+L.length)%L.length;const e=document.querySelector('.htr');if(!e)return;const f=document.activeElement&&e.contains(document.activeElement);e.innerHTML=right();if(f){const b=e.querySelector(`[data-htp="${d}"]`);if(b)b.focus({preventScroll:true})}}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-htp],.htp [data-shh]');if(!b)return;const a=b.dataset.htp;if(!a)openHome();else if(a==='1'||a==='-1')htpGo(+a);else if(a==='book')hmOpen('pb');else{D.more=a==='more';renderHome();const m=$('menu');if(m)m.scrollTop=0;const f=document.querySelector(D.more?'.hth .kbk':'.htl');if(f)f.focus({preventScroll:true})}}catch(x){quiet('htp:click',x)}});
+/* CONTROLS is opened by ctrp.js: noted before that, while this page is still there */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.htd [data-ctrp]'))D.sub='ctl'},true);
+/* v6.45 (owner, Dec 29): one step back from PLAYBOOK or CONTROLS is this page, not HOME; the ring is on the door he came through. pad.js pnBack asks */
+function htpBack(){const k=D.sub;if(!k||G||!UI.hm||!/^(book|gset)$/.test(UI.scr))return false;openHelp();const b=document.querySelector(k==='book'?'.htd [data-htp=book]':'.htd [data-ctrp]');if(b)b.focus({preventScroll:true});return true}
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-htp],.htp [data-shh]');if(!b)return;const a=b.dataset.htp;if(!a)openHome();else if(a==='1'||a==='-1')htpGo(+a);else if(a==='book'){hmOpen('pb');D.sub='book'}else{D.more=a==='more';renderHome();const m=$('menu');if(m)m.scrollTop=0;const f=document.querySelector(D.more?'.hth .kbk':'.htl');if(f)f.focus({preventScroll:true})}}catch(x){quiet('htp:click',x)}});
 /* a swipe over the lesson */
 document.addEventListener('pointerdown',e=>{D.x=e.target.closest&&e.target.closest('.htr')?[e.clientX,e.clientY]:null});
 document.addEventListener('pointerup',e=>{try{const p=D.x;D.x=null;if(!p||e.target.closest('[data-htp]'))return;const dx=e.clientX-p[0],dy=e.clientY-p[1];if(Math.abs(dx)>40&&Math.abs(dx)>1.5*Math.abs(dy))htpGo(dx<0?1:-1)}catch(x){quiet('htp:swipe',x)}});
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{HTP})}catch(e){quiet('htp:start',e)}});
-return{html:htpHtml,lesson,open(){D.more=false}}})();
+return{html:htpHtml,lesson,open(){D.more=false;D.sub=''},back:htpBack,left(){D.sub=''}}})();

@@ -29,12 +29,13 @@ function els(){const pd=document.createElement('div');pd.id='n3pad';pd.setAttrib
 function oscDraw(){const q=pcHand(),pd=$('n3pad'),sk=$('n3stk');if(!pd||!sk)return;const ph=phase();S.ph=ph;if(ph!=='pre'&&ph!=='rt')S.rt=false;if(!ph){S.p=null;return}
  const w=words(ph),nm=ph==='rt'?['CHANGE A ROUTE',pcOn()?'Press his letter':'Tap his letter']:ph==='pre'&&!QPX.quizOn()?[ccName(),ccSub()]:['',''];if(ph==='pre'&&S.play!==nm[0]){S.play=nm[0];S.rt=false}
  const k=ph+w.join('|')+nm.join('|')+!!G.ckOpen+pcOn();if(k!==S.key){S.key=k;pd.className=ph+(pcOn()?' pc':'');sk.className=ph+(G.ckOpen&&ph==='pre'?' ck':'')+(pcOn()?' pc':'');
-  pd.querySelectorAll('.n3pb').forEach((b,i)=>{const t=w[i];b.hidden=t===null;b.classList.toggle('w',!!t);b.classList.toggle('w2',!!t&&t.includes('\n'));b.lastChild.textContent=t||'';b.setAttribute('aria-label',say(ph,i,t));if(i===4)b.setAttribute('aria-pressed',ph==='rt'?'true':'false')});
+  pd.querySelectorAll('.n3pb').forEach((b,i)=>{const t=w[i];b.hidden=t===null;b.classList.toggle('w',!!t);{const na=t===''&&ph==='pre'&&!QPX.quizOn();b.classList.toggle('na',na);b.setAttribute('aria-disabled',String(na))}   /* v6.48 (#768): a letter with no job at this line-up is faint */b.classList.toggle('w2',!!t&&t.includes('\n'));b.lastChild.textContent=t||'';b.setAttribute('aria-label',say(ph,i,t));if(i===4)b.setAttribute('aria-pressed',ph==='rt'?'true':'false')});
   const n=sk.lastChild;n.hidden=!nm[0];n.firstChild.textContent=nm[0];n.lastChild.textContent=nm[1];n.lastChild.hidden=!nm[1]}
  if(pcOn())pd.querySelectorAll('.n3pb').forEach((b,i)=>{const v=press(q,BTN[i]);if(b._pc!==v){b._pc=v;b.classList.toggle('on',v)}});   /* the button he presses lights up */
  if(!S.p||ph==='pre'||ph==='rt')knob(0,0);
  const t=performance.now();if(t-S.ct>400&&N3.cv){S.ct=t;const c=N3.cv.getBoundingClientRect(),r=pd.querySelector('.n3pRB'),q=pd.querySelector('.n3pY'),top=Math.min(...[r,q].filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect().top));if(isFinite(top)&&top>0)S.cl=Math.round(c.bottom-top)}}
 function knob(x,y){const v=x+','+y;if(S.kn===v)return;S.kn=v;const e=$('n3stk');if(e){e.style.setProperty('--kx',x+'px');e.style.setProperty('--ky',y+'px')}}
+styPad=on;
 /* before the snap: a tap does what the controller's button does */
 function oscTap(i){const ph=phase();if(ph==='rt'){S.rt=false;if(i!==4)n3Hot(i);return}if(ph!=='pre')return;const w=words(ph)[i];if(!w)return;if(pcOn()&&G.ckOpen){if(i===2){G.ckOpen=false;ckDraw()}return}
  if(i===3){S.t=performance.now();n3TouchSnap()}else if(i===0){if(ckCan())ckDo('run');else INP.snap('run')}   /* 4th down has no change of play at the line: RUN goes for it at once, as the kick sheet's GO FOR IT: RUN */

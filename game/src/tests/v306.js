@@ -38,7 +38,7 @@ async function game(index,seed,hash,mode){ /* mode: RANDOM | THREE (called trips
  ok(/let HASHSTART=true;/.test(page),'0: HASHSTART is on by default');
  /* 1: all the plays at bd -H, 0 and +H (v5.39 #317: H = HASH_Y, read from the game: -hashBd(0 yd) ... the hash nearest the sideline) */
  {const E=make({index:IDX}),{pp,w}=E;pp.newFranchise('AUTOC',0);pp.openExh();w.document.querySelector('[data-ex="go"]').click();
-  const S=pp.S(),L=pp.pbList(),H=-pp.hashBd(0);ok(L.length===81,'1: the book has the 78 plays (v4.19: + the six of #66; v4.08: + SINGLE WING) (68 since v3.20, + 2 in v3.77, + READ OPTION in v3.81) ('+L.length+')');
+  const S=pp.S(),L=pp.pbList(),H=-pp.hashBd(0);ok(L.length===89,'1: the book has the 78 plays (v4.19: + the six of #66; v4.08: + SINGLE WING) (68 since v3.20, + 2 in v3.77, + READ OPTION in v3.81) ('+L.length+')');
   const errs=[],at0={};
   for(const hash of[false,true])for(const bd of[0,-H,H,-3,3,-.5]){
    if(!hash&&bd!==0)continue;pp.setHash(hash);

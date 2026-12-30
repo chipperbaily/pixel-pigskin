@@ -21,7 +21,7 @@ function playOut(g,G,opt){opt=opt||{};const E=g.PPENGINE,L0=G.los;let res=null,p
  const f=X.flipPlay(ps[0]);ok(f.qp.s===-ps[0].qp.s,'FLIP mirrors the roll side');
  ok(X.ROLL.depth===7&&X.ROLL.wide===8&&X.ROLL.t===1.6&&X.QMISS.run===.5&&X.QMISS.cross===1.2&&X.QRUSH.far===.6&&X.QRUSH.edge===-.4,'constants ROLL '+JSON.stringify(X.ROLL)+' BOOT '+JSON.stringify(X.BOOT)+' QMISS '+JSON.stringify(X.QMISS)+' QRUSH '+JSON.stringify(X.QRUSH));
  ok((X.qpPath(ps[2])||[]).length===3&&(X.qpPath(ps[0])||[]).length===2,'qpPath gives the pre-snap QB arrow points');
- const S=X.S();S.plays=S.plays.filter(p=>!RO.includes(p.name));S.libv=15;X.fixPlays();ok(S.libv===16&&RO.every(n=>S.plays.some(p=>p.name===n)||S.plays.length>=40),'libv 16 adds the 3 plays to a book with room')}
+ const S=X.S();S.plays=S.plays.filter(p=>!RO.includes(p.name));S.libv=15;X.fixPlays();ok(S.libv>=16&&RO.every(n=>S.plays.some(p=>p.name===n)||S.plays.length>=40),'libv 16 adds the 3 plays to a book with room')}
 for(const[pl,flip]of[['SPRINT OUT',0],['SPRINT OUT',1],['ROLL SMASH',0],['BOOTLEG',0],['BOOTLEG',1]]){
  const g=load(11),E=g.PPENGINE;E.newGame({});const G=snap(g,'c3',pl,flip);if(!G){ok(false,pl+': no snap');continue}
  const Q=G.play.qp,y0=G.qb.y,L0=G.los;const o=playOut(g,G,{hold:1});const end=o.path.filter(a=>a.t>=Q.t1)[0];

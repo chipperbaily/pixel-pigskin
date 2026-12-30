@@ -46,7 +46,7 @@ function cdSet(i){const ok=i>=0&&S.plays[i];S.call=ok?i:-1;if(ok)S.callN=S.plays
 function callSnap(type){if(!G||G.dfo||!cdOn())return;const p=callPlay();if(p&&(type==='pass'||p.run)){sugSit();sugNote(p)}}
 const callName=()=>{const p=callPlay();return p?p.name:'RANDOM'+(G&&G.cpt?': '+G.cpt.name:'')};
 function setRoutes(keep){
- const cp=G&&G.ckRun?(NFLC.find(q=>q.name==='DIVE')||callPlay()):callPlay();let pl=cp||(keep&&G.cpt?G.cpt:(G.cpt=pick(NFLR.filter(q=>q.name!=='HAIL MARY'))));if(cp)G.cpt=null;   /* v4.09: a CHECK to RUN plays DIVE this down */
+ const cp=G&&G.ckRun?(NFLC.find(q=>q.name==='DIVE')||callPlay()):callPlay();let pl=cp||(keep&&G.cpt?G.cpt:(G.cpt=pick(rzNow()?NFLC.filter(q=>isRz(q)||NFLR.includes(q)&&sitOk(q)):NFLR.filter(q=>q.name!=='HAIL MARY'))));if(cp)G.cpt=null;   /* v4.09: a CHECK to RUN plays DIVE this down */
  const l=G.los;if(G.flip&&pl)pl=flipPlay(pl);   /* v3.18: FLIP mirrors y before anything else (hashDy, playToRoute, r.yb) reads it */
  const bd=BD(),dy=pl&&bd?hashDy(pl,bd):null;   /* v3.06: hash start: the set moves with the ball (pd.js hashDy); bd 0 is exactly the old path */
  G.recs.forEach((r,i)=>{
@@ -113,6 +113,7 @@ function sugScore(pl,s,jit){const f=sugFeat(pl);let sc=0;const{lo,hi,need}=sugWi
  if(s.trail){sc+=.9*Math.min(f.side,3);if(f.side<2)sc-=.8;if(f.screen)sc-=1.5;sc-=.3*f.mid;if(s.diff<=-9)sc+=.6*f.deep}
  if(s.lead){sc+=.6*f.mid+.5*(f.screen?1:0);sc-=.8*f.deep;sc-=.4*f.side}
  if(s.down===3&&need>=9&&!s.late)sc+=.3*f.deep;
+ if(isRz(pl)&&rzNow()){sc=RZ_SUG+(RZ_JIT-1)*jit;if(room>=7&&RZ_FAR[penOn()?'nw':'px'].includes(pl.name))sc-=2}   /* #706: drawn for this space, so first; they score about alike, so the order is mixed instead of judged by the first-down rules above */
  s.recent.forEach((n,i)=>{if(pl.name===n)sc-=SUG_REC[i]||0});sc-=Math.min(SUG_GAMEX,SUG_GAMEP*(PC.cnt[pl.name]||0));sc+=sugFav(pl);   /* v5.08: favorites and their variations (sugFav); a longer memory and a per-game count, so the default doesn't keep landing on the same few plays */
  return{sc:sc+jit,f,fit}}
 const sugSim=(a,b)=>a.p.filter((r,i)=>b.p[i]&&r.t===b.p[i].t&&Math.abs((r.d||0)-(b.p[i].d||0))<=2).length;
@@ -144,9 +145,14 @@ const sugSeed=()=>{try{return !G||G.daily||(S&&S.id==='daily')   ||(typeof OL!==
 function sugJit(i){let h=(Math.round(G.los*4)*73856093)^((G.down||1)*19349663)^(Math.floor(G.clock)*83492791)^(S.plays.length*2654435761)^((i+1)*40503)^sugSeed();h=Math.imul(h^(h>>>15),2246822519);h=Math.imul(h^(h>>>13),3266489917);h^=h>>>16;return((h>>>0)%1000)/1000*(PC.rec.length<SUG_OPEN&&sugSeed()?SUG_JIT0:SUG_JIT)}
 /* v4.19 (#69): HAIL MARY (sit:'end') is only offered in the last 0:10 of a half */
 const sitEndNow=()=>{try{if(!G)return false;const h=G.qLen*2,line=G.ot?0:(G.half||G.clock<=h?0:h);return G.clock-line<=10}catch(e){return false}};
-const sitOk=p=>!p||p.sit!=='end'||sitEndNow();
+/* #706 INSIDE THE 10: the red zone plays (RZ_SET, pd.js) are offered there only; a library play with two or more routes that need more field than there is (rzDeep) is not offered there. A play of his own is always his to call.
+   By name and routes, nothing is saved. rzNow counts a two-point try too. */
+const RZ_ROOM=10,RZ_SUG=9,RZ_JIT=4,RZ_FAR={px:['BACK ANGLE','SWITCH'],nw:['RUB SLANT','TE POP']};   /* RZ_FAR: from 7 yd and more these score least on that engine (150 tries a play and spot, #706) */
+const rzNow=()=>!!G&&!G.dfo&&G.poss!=='op'&&100-G.los<=RZ_ROOM,isRz=p=>!!p&&!p.run&&RZ_SET.has(p.name);
+const rzDeep=p=>!!p&&!p.run&&!isRz(p)&&NFLC.some(q=>q.name===p.name)&&!pbMine(p)&&sugFeat(p).R.filter(r=>r.end>RZ_ROOM+8).length>=2;
+const sitOk=p=>!p||(p.sit==='end'?sitEndNow():isRz(p)?rzNow():!(rzNow()&&rzDeep(p)));
 function sugTop3(book){book=book||S.plays;if(!G||!S||!book||book.length<3)return[];const s=sugSit();
- const qpOk=sugQpOk(),all=book.map((p,i)=>p.run||(p.pa&&!p.qp)||(p.qp&&!qpOk)/* v5.05 (#223): below level SUG_QP_LV a QB-path play (SPRINT OUT, ROLL SMASH, BOOTLEG) is never suggested; v5.08: from level 8 it ranks with the passes, at most one in SUG_QP_GAP calls */||!sitOk(p)?null:({p,i,...sugScore(p,s,sugJit(i))})).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i),out=[];   /* v3.20: the pass ranking never sees a run play or a play-action play (they come in below, by their own rules) */   /* v5.05 (#223): nor a play with a QB path (SPRINT OUT, ROLL SMASH, BOOTLEG): never suggested, so never the PLAY CALL default or a CHECK swap; still on the sheet (SUG_QP is gone) */
+ const qpOk=sugQpOk(),all=book.map((p,i)=>p.run||(p.pa&&!p.qp&&!isRz(p))||(p.qp&&!qpOk)/* v5.05 (#223): below level SUG_QP_LV a QB-path play (SPRINT OUT, ROLL SMASH, BOOTLEG) is never suggested; v5.08: from level 8 it ranks with the passes, at most one in SUG_QP_GAP calls */||!sitOk(p)?null:({p,i,...sugScore(p,s,sugJit(i))})).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i),out=[];   /* v3.20: the pass ranking never sees a run play or a play-action play (they come in below, by their own rules) */   /* v5.05 (#223): nor a play with a QB path (SPRINT OUT, ROLL SMASH, BOOTLEG): never suggested, so never the PLAY CALL default or a CHECK swap; still on the sheet (SUG_QP is gone) */
  for(const c of all){if(out.every(o=>sugSim(o.p,c.p)<3))out.push(c);if(out.length===3)break}
  out.forEach(c=>{const w=sugWhy(c,s);c.tag=w.tag;c.mk=w.mk});return sugExtra(book,s,out)}
 /* v3.20: THE RUNS AND PLAY ACTION IN THE SUGGESTIONS. Passing stays first: at most ONE run play, never in slot 1 (except DIVE at 1 yard or less to go). 2 or less to go, or goal to go inside the 5: DIVE or TOSS (they alternate with my run count G.nrun, so it is no tell). 2nd or 3rd and 7 or more: DRAW in slot 3. A play-action pass takes slot 2 on 1st and 10 or 2nd and 3 or less when I have run SUG_PA_RUNS times or more this game. Found by the play's run.k and pa field, never by name; a book without them just gets the passes. No random numbers. */
@@ -162,7 +168,7 @@ function sugExtra(book,s,out){
   if(pool.length){const h=sugJit(-7)/SUG_JIT;run=pool[((G.nrun|0)+Math.floor(h*97))%pool.length];slot=PC.rec.length>=SUG_RUN_GAP&&h<SUG_RUN_P?0:2;tag=s.down===1?'MIX IN THE RUN':'RUN TO SET UP 3RD AND SHORT'}}
  if(run){run.tag=tag;run.mk=RUN_MK[run.p.run.k]||'';if(slot===0)list.unshift(run);else if(list.length>=3)list[2]=run;else list.push(run)}
  if((G.nrun|0)>=SUG_PA_RUNS&&((s.down===1&&s.need>=10)||(s.down===2&&s.need<=3))&&list.length>=2&&!(list[1]&&list[1].p.run)){
-  const pa=book.map((p,i)=>p.pa&&!p.qp?({p,i,...sugScore(p,s,sugJit(i))}):null).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i)[0];
+  const pa=book.map((p,i)=>p.pa&&!p.qp&&sitOk(p)?({p,i,...sugScore(p,s,sugJit(i))}):null).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i)[0];
   if(pa&&!list.some(c=>c.i===pa.i)){pa.tag='PLAY ACTION AFTER THE RUNS';pa.mk='FAKE + '+sugMake(pa.f);list[1]=pa}}
  return list.slice(0,3)}
 const sugPl=(n,t)=>n>1?(t==='hitch'?'HITCHES':t==='go'?'GOES':t.toUpperCase()+'S'):t.toUpperCase();
@@ -200,6 +206,7 @@ const FORMS=[['BASE',[[-1,5],[-1,35],[-1,28],[-6.5,20],[-1,11]]],['BASE',[[-1,5]
  ['HEAVY',[[-1,4],[-1,36],[-2,30.5],[-8,20.5],[-1,11.5]]],['HEAVY',[[-1,4],[-1,37],[-1,28.5],[-5,15.5],[-1,11.5]]],   /* heavy (deep back), two TE */
  ['BACKS',[[-1,4],[-1,37],[-5,24.5],[-5,15.5],[-1,28.5]]],['BACKS',[[-1,4],[-1,37],[-5,24.5],[-5,15.5],[-1,11.5]]],['BACKS',[[-1,4],[-1,37],[-2,31],[-7,20.5],[-1,28.5]]],['BACKS',[[-1,4],[-2,11.5],[-2,31],[-7,20.5],[-1,28.5]]],['BACKS',[[-1,4],[-1,37],[-4,30],[-4,10],[-1,28.5]]]];   /* split backs TE R and L, wing back right, double wing, wide backs */
 function formGroup(pl){if(pl&&pl.run&&pl.run.k==='wing')return'SINGLE WING';   /* v4.08 */
+ if(pl&&pl.run&&pl.run.k==='jet')return'BASE';   /* #751: the jet man is drawn where he is at the snap, the formation is BASE */
  if(!pl||!Array.isArray(pl.p)||pl.p.length!==5)return'OTHER';let best=1e9,g='OTHER';
  for(const[n,a]of FORMS)for(const m of[0,1]){let s=0;for(let i=0;i<5;i++){const q=pl.p[i];s+=Math.hypot(q.x-a[i][0],q.y-(m?40-a[i][1]:a[i][1]))}if(s<best){best=s;g=n}}
  return best<PT_FORM?g:'OTHER'}
