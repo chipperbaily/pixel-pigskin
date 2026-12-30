@@ -1,7 +1,7 @@
 /* ---------- v6.21 (#639) PRACTICE ON THE FIELD ----------
    By Art's approved pictures (ready\practice, 01 to 13). The row stands where the scoreboard is: the play, its formation, the defense, the spot, TUNE. A change lines up at once. After a play one line says what happened
    and how it goes, and after a second the next rep lines up by itself; a tap anywhere skips the wait, ? tells more and stops it. REDO stops a play and lines up again, uncounted. trn.js runs the reps, the PLAYBOOK picks (trnPick).
-   TUNE: PRACTICE's own values, TRN.tune = {lv, speed, 'pk.speed', n3pocket, n3gamble, n3cam, n3pass}. While PRACTICE runs they answer in place of the saved settings (p1.js SET_OV, set.js setOwn); the level is the throwaway league's own.
+   TUNE: PRACTICE's own values, TRN.tune = {lv, speed, 'pk.speed', n3pocket, n3gamble, n3cam, 'pk.cam_preset', n3pass}. While PRACTICE runs they answer in place of the saved settings (p1.js SET_OV, set.js setOwn); the level is the throwaway league's own.
    Nothing of it reaches a normal game. They count from the next rep: closing TUNE lines up again.
    One name: PRC.
      PRC.draw()  the row as it should be now      PRC.arm()  a rep lines up      PRC.end(tips)  a rep is over      PRC.stop()  no wait, no words      PRC.change(f)  f changes TRN's choices: the count starts again, line up
@@ -13,11 +13,13 @@ const zero=()=>{R.n=R.c=R.a=R.y=0},stop=()=>{clearTimeout(R.t);R.t=0;R.why=false
 /* ----- TUNE ----- */
 const NAMES={EASY:'EASY',NORMAL:'NORMAL',NFL:'PRO',AUTO:'BY CAMERA',PULL:'PULL',BUTTONS:'BUTTONS',classic:'PIXEL VIEW',side:'SIDE',behind:'BEHIND'},seq=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const spk=()=>{try{const A=pkoList(),e=A.find(x=>x.id==='speed');return e&&pkoOn(e,A)?e:null}catch(e){return null}};
+/* v6.50 (#769, the owner's ask): CAMERA STYLE. Only when the pack's view takes a style at once (N3.v.options, after pack 72), and not in PIXEL VIEW, where the styles do nothing (#766) */
+const cst=()=>{try{if(!N3.v||typeof N3.v.options!=='function'||n3SetCam()==='classic')return null;const A=pkoList(),e=A.find(x=>x.id==='cam_preset');return e&&pkoOn(e,A)?e:null}catch(e){return null}};
 /* id -> [name, the values, the one now, its word] ; what the graphics or the style he plays doesn't have is left out */
 function prTiles(){const g=n3Game(),o=[['flip','You play',[false,true],TRN.flip,TRN.flip?'DEFENSE':'OFFENSE'],['vary','The defense',[true,false],TRN.vary,TRN.vary?'CHANGES':'THE SAME'],['lv','Level',seq(1,10),S.diff,lvName(S.diff)+' '+S.diff]],s=(id,n,L)=>{const v=setGet(id);o.push([id,n,L,v,NAMES[v]||String(v)])};
- if(!g)s('speed','Game speed',seq(1,10));else{const e=spk();if(e)o.push(['pk.speed','Game speed',seq(e.min,e.max),pkoGet(e),String(pkoGet(e))]);s('n3pocket','Time to throw',['EASY','NORMAL','NFL']);if(n3GamOk())s('n3gamble','Defense gambles',seq(1,10));s('n3cam','Camera',['classic','side','behind']);s('n3pass','Passing',['AUTO','PULL','BUTTONS'])}return o}
-const put=(k,v)=>{if(k==='lv'){if(S&&S.sbx)S.diff=v==null?trnLevel():v}else{setOwn(k,v);if(k==='n3cam'&&N3.v&&n3Game())n3CamTo(n3SetCam())}};
-function prOwn(yes){if(yes&&QPX.quizOn())return;if(yes)for(const k in TRN.tune)put(k,TRN.tune[k]);else{for(const k of Object.keys(SET_OV))setOwn(k,null);stop();zero();R.tune=false;R.lp=null}}
+ if(!g)s('speed','Game speed',seq(1,10));else{const e=spk();if(e)o.push(['pk.speed','Game speed',seq(e.min,e.max),pkoGet(e),String(pkoGet(e))]);s('n3pocket','Time to throw',['EASY','NORMAL','NFL']);if(n3GamOk())s('n3gamble','Defense gambles',seq(1,10));s('n3cam','Camera',['classic','side','behind']);const c=cst();if(c){const v=pkoGet(c),w=c.choices.find(x=>x[0]===v);o.push(['pk.cam_preset','Camera style',c.choices.map(x=>x[0]),v,w?w[1]:'NORMAL'])}s('n3pass','Passing',['AUTO','PULL','BUTTONS'])}return o}
+const put=(k,v)=>{if(k==='lv'){if(S&&S.sbx)S.diff=v==null?trnLevel():v}else{setOwn(k,v);if(k==='n3cam'&&N3.v&&n3Game())n3CamTo(n3SetCam());if(k==='pk.cam_preset')pkoTell()}};
+function prOwn(yes){if(yes&&QPX.quizOn())return;if(yes)for(const k in TRN.tune)put(k,TRN.tune[k]);else{const cs='pk.cam_preset'in SET_OV;for(const k of Object.keys(SET_OV))setOwn(k,null);if(cs)pkoTell();stop();zero();R.tune=false;R.lp=null}}
 function prTurn(k,d){const q=prTiles().find(x=>x[0]===k);if(!q)return;const L=q[2],i=L.indexOf(typeof q[3]==='number'?Math.round(q[3]):q[3]),n=typeof L[0]==='number'?Math.max(0,Math.min(L.length-1,i+d)):(i+d+L.length)%L.length,v=L[n];
  if(k==='flip'||k==='vary')TRN[k]=v;else{TRN.tune[k]=v;put(k,v)}trnSave();prDraw()}
 function prTune(){if(!R.tune){clearTimeout(R.t);R.t=0;R.why=false;R.was={flip:TRN.flip,vary:TRN.vary};R.tune=true;prDraw();return}R.tune=false;if(R.was.flip!==TRN.flip)zero();trnLine(R.was)}
@@ -29,7 +31,7 @@ const count=()=>`<b>${W(R.n,'rep')}</b>${R.a?`<span>${R.c} of ${R.a}</span>`:''}
 const REDO='<svg width="20" height="20" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="4.4" aria-hidden="true"><path d="M10 8A12 12 0 1 1 5 17M4 3V11H12"/></svg>REDO';
 /* the count stands on the defense's side of the field, where it covers no receiver's number */
 const right=()=>{try{return!(n3Game()&&N3.cam==='behind')&&!driveL()}catch(e){return false}};
-/* v6.44 (#750, the owner's ask): LAST PLAY, how the last rep ended, under the count; it stays through the next line-up and the next play, until the next rep ends. The play's name stands in it once he has picked another one */
+/* v6.44 (#750, the owner's ask; v6.50: on defense there is no curPlay(), asking for it stopped the rep's end on PIXEL): LAST PLAY, how the last rep ended, under the count; it stays through the next line-up and the next play, until the next rep ends. The play's name stands in it once he has picked another one */
 const lastP=()=>{const p=R.lp;return p&&p.df===!!G.dfo?`<div class="prlp"><b>LAST PLAY</b><span>${hmEsc(p.t+(p.sel!==TRN.play&&p.nm?' · '+plTitle(p.nm):''))}</span></div>`:''};
 function lastT(l,type,qb,nm){const k=l.kind,g=l.g,y=Math.abs(g)===1?'yard':'yards',a=g>0?'+'+g:String(g).replace('-','−'),t=type==='pass'&&!qb?g+'-yard catch'+(nm?', '+nm:''):a+' '+y+', run';
  return k==='incomplete'?'INCOMPLETE':k==='int'||k==='pick6'?'PICKED OFF':k==='fumble'?'FUMBLE':k==='sack'?'SACKED, '+a+' '+y:k==='td'?'TOUCHDOWN, '+t:t}
@@ -46,7 +48,7 @@ function prDraw(){try{let e=document.getElementById('prcb');const B=document.bod
 /* a pass: thrown and caught, dropped or picked; a sack, a run and a QB who keeps it are reps only */
 const SAY=(k,g)=>k==='td'?'TOUCHDOWN':k==='int'||k==='pick6'?'PICKED OFF':k==='sack'?'SACKED, '+g:k==='incomplete'?'INCOMPLETE':k==='fumble'?'FUMBLE':g>0?'+'+W(g,'YARD').toUpperCase():g<0?W(g,'YARD').toUpperCase():'NO GAIN';
 function prEnd(tips){const l=TRN.last,r=R.last,p=G.play||{},type=r?r.type:p.type,who=r?r.who&&r.who.pos:p.runner&&p.runner.k,miss=l.kind==='incomplete'||l.kind==='int'||l.kind==='pick6';R.last=null;R.tips=tips.slice(1);if(TRN.def==='RND'&&!G.dfo&&G.def)R.tips.unshift(`They played ${G.def.name}.`);
- {const qb=who==='QB'||!r&&p.runner===G.qb||!!(r&&r.who&&r.who.slot==='QB');R.lp={t:lastT(l,type,qb,lastN(r,p)),sel:TRN.play,nm:TRN.play==='SUG'?(p.name||(curPlay()||{}).name||''):TRN.play,df:!!G.dfo}}
+ {const qb=who==='QB'||!r&&p.runner===G.qb||!!(r&&r.who&&r.who.slot==='QB');R.lp={t:lastT(l,type,qb,lastN(r,p)),sel:TRN.play,nm:TRN.play==='SUG'?(p.name||(G.dfo?'':(curPlay()||{}).name)||''):TRN.play,df:!!G.dfo}}
  R.res=SAY(l.kind,l.g);R.n++;R.y+=l.g;if(type==='pass'&&l.kind!=='sack'&&(miss||who&&who!=='QB')){R.a++;if(!miss)R.c++}
  clearTimeout(R.t);R.t=setTimeout(prNext,WAIT);prDraw()}
 function prNext(){R.t=0;if(!on()||G.mode!=='trnw'||R.why||R.tune)return;if(over()||document.hidden){R.t=setTimeout(prNext,300);return}trnAgain()}

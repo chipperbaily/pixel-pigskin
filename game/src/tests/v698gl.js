@@ -9,7 +9,7 @@ const boot=seed=>{let s=seed;const M=Object.create(Math);for(const k of Object.g
 const g=boot(698),E=v=>g.__ev(v),C=g.PPENGINE;E('G.eng=null;G.tut=null;G.pat=null;S.diff=5');
 /* 1 */
 {const r=E(`(()=>{let far=0,ch=0,flat=0,ord=0,n=0,pen=0;const end=(q,c)=>{const P=[...q.path],a=P[P.length-1],b=P.length>1?P[P.length-2]:{x:q.x,y:q.y};if(c&&P.length){const h=Math.hypot(a.x-b.x,a.y-b.y)||1;P.push({x:a.x+(a.x-b.x)/h*5,y:a.y})}return Math.max(q.x,...P.map(p=>p.x))};
- for(const p of NFLC){if(p.run)continue;for(let los=5;los<100;los++){for(let i=0;i<5;i++){const s=p.p[i],q=playToRoute(p,i,los),o=routePath(s,los+s.x,s.y,p.run),oq={x:los+s.x,y:s.y,path:o.pts,cont:o.cont};n++;
+ for(const p of NFLC){if(p.run)continue;for(let los=5;los<100;los++){for(let i=0;i<5;i++){const s=p.p[i],q=playToRoute(p,i,los),o=routePath(s,los+s.x,s.y,typeof rtRn==='function'?rtRn(p):p.run),oq={x:los+s.x,y:s.y,path:o.pts,cont:o.cont};n++;
   if(end(q,q.cont)>RT_IN+.01)far++;if(end(oq,o.cont)<=RT_IN&&!(RTF_ST.has(s.t)&&s.d>(RT_IN-los-s.x-1)*.5)&&JSON.stringify(q.path)!==JSON.stringify(o.pts))ch++;
   if((s.t==='post'||s.t==='corner')&&!(q.path.length>1&&Math.abs(q.path[1].y-q.path[0].y)>=Math.min(1.9,Math.abs(o.pts[1].y-o.pts[0].y))&&q.path[0].x-q.x>=3))flat++;
   for(let j=0;j<i;j++){const u=p.p[j],K=['out','in','curl','hitch','comeback'];if(K.includes(s.t)&&K.includes(u.t)&&s.x===u.x&&s.d>u.d&&!(q.path[0].x>playToRoute(p,j,los).path[0].x))ord++}}}}

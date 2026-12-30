@@ -189,3 +189,9 @@ v304
 v284
 v576
 v577
+v668pr
+v750lp
+v757ni
+v769cs
+v778bg
+v779tr v763drop

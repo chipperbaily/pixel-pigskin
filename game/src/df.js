@@ -460,7 +460,9 @@ function zoneStep(d,z,p,dt){
   const ay=tgt.y; /* v3.32: he plays the one receiver instead of splitting two */
   /* v3.01: while the receiver comes at him (vx>3) he is never pulled forward */ steer(d,Math.min(DF_IN,Math.max(tgt.x+(z.ch?-1:1),Math.min(dfDeep(2),Math.max(tgt.vx>3?d.x:Math.min(d.x,tgt.x+4),tgt.x+(z.ch?-1:CUSH)+Math.max(0,tgt.vx||0)/6)))),ay,d.spd,24,dt)   /* #716: he holds his ground until his receiver is CUSH yd away (he ran back from the snap); a safety who came up (z.ch) is passed before he turns */}
  else if(tgt)steer(d,tgt.vx>3&&d.x>tgt.x+.5?Math.max(tgt.x+.5,d.x):tgt.x+.5,tgt.y,d.spd,24,dt); /* v3.01: a receiver running past a shallow zone defender no longer pulls him forward */
- else if(deep)steer(d,Math.min(l+z.dep,d.x0+p.t*8,dfDeep(2)),z.y,d.spd*.9,22,dt); /* v2.99: a deep zone drops at 8 yd/s and .9 speed (was 6 and .7) */
+ else if(deep){   /* #763 (owner: 'they drop a lot deeper than line to gain'): he drops over the deepest receiver near his zone, 7 yd while that one still runs, 5 once he stops, never past his own depth; before, to a fixed spot 18 yd deep whatever they did */
+  let o=null;for(const r of G.recs)if(r.route!=='block'&&Math.abs(r.y-z.y)<z.w+4&&(!o||r.x>o.x))o=r;
+  const w=Math.max(d.x0,Math.min(l+z.dep,o?o.x+(o.vx>3?7:5):l+10));steer(d,Math.min(w,d.x0+p.t*8,dfDeep(2)),z.y,d.spd*(w<d.x?.5:.9),22,dt)} /* v2.99: a deep zone drops at 8 yd/s and .9 speed (was 6 and .7) */
  else{ /* v3.35: with nobody to cover, he sinks under the nearest receiver running past him in his lane (up to 6 yards deeper than his zone, 40% toward that receiver, .75 speed) instead of standing on his spot */
   let v=null;for(const r of G.recs)if(r.route!=='block'&&Math.abs(r.y-z.y)<z.w+3&&r.x>l+z.dep&&(!v||r.x<v.x))v=r;
   if(v&&p.t>.6)steer(d,Math.min(v.x-1,l+z.dep+6,dfDeep(2)),z.y*.6+v.y*.4,d.spd*.75,22,dt);else steer(d,Math.min(l+z.dep,d.x0+p.t*6,dfDeep(2)),z.y,d.spd*.7,22,dt)}

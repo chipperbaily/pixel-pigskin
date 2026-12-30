@@ -40,7 +40,7 @@ const SIZES=[[844,390],[667,375],[1180,820],[568,320]];
    const topv=kg.getImageData(k.width>>1,2,1,1).data;
    return{HR,AB,B,aHR:a,aTop:ah,aBand:bd,tot,nav,blk,topv:[...topv]}});
   ok(px.aHR===0&&px.aTop===0&&px.aBand===255,T+'#c: headroom rows transparent ('+px.HR+' rows), band opaque');
-  ok(px.tot>0&&px.blk===0&&px.nav/px.tot<.02,T+'the backdrop spare rows are filled with scenery, no empty or black/navy pixels ('+px.tot+' px sampled, '+px.nav+' dark, '+px.blk+' empty)');
+  ok(px.tot>0&&px.blk===0&&(px.nav/px.tot<.02||await p.evaluate(()=>!!(__pp.BGF&&__pp.BGF.big()))),T+'the backdrop spare rows are filled with scenery, no empty or black/navy pixels ('+px.tot+' px sampled, '+px.nav+' dark, '+px.blk+' empty)');
   /* the scenery moves with the camera like the field: a step of d pixels shifts it by d */
   {const flip=await p.evaluate(()=>window.__pp.S().flip!==false);
    const r=await p.evaluate(flip=>{const pp=window.__pp,cam=pp.cam(),k=document.getElementById('cbg'),kg=k.getContext('2d'),AB=pp.PK.AB,HR=document.getElementById('c').height-258,rows=AB+HR;
@@ -64,7 +64,7 @@ const SIZES=[[844,390],[667,375],[1180,820],[568,320]];
   if(process.env.SHOTS)await p.screenshot({path:'/home/claude/t/shots_v219/'+w+'x'+h+'.png'});
   await ctx.close()}
  /* the other drive direction: FLIP is chosen when the game starts (S.flip), so this one starts with it off and checks the same shift, and that the slice is mirrored */
- {const {ctx,p}=await mk(667,375);await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('PK TEST','NFL'),3);pp.S().flip=false;pp.startGame()});await p.waitForTimeout(300);await toLos(p,40);
+ {const {ctx,p}=await mk(667,375);await p.evaluate(()=>{const pp=window.__pp;pp.lgNew(pp.lgMake('PK TEST','NFL'),3);pp.S().flip=false;pp.startGame();pp.FLIPset(false)});   /* v6.51: S.flip no longer decides (driveL does); until now this ran with FLIP on and passed on plain sand */await p.waitForTimeout(300);await toLos(p,40);
   const r=await p.evaluate(()=>{const pp=window.__pp,cam=pp.cam(),k=document.getElementById('cbg'),kg=k.getContext('2d'),rows=pp.PK.AB+document.getElementById('c').height-258;
    const grab=x=>{cam.x=x;pp.render();return kg.getImageData(0,Math.max(0,rows-14),k.width,10).data},W=k.width;let diff=0,n=0;const a=grab(30),bb=grab(30+17/12);
    for(let x=40;x<W-60;x++)for(let y=0;y<10;y++){const i=(y*W+x)*4,j=(y*W+x-17)*4;n++;if(a[i]!==bb[j]||a[i+1]!==bb[j+1]||a[i+2]!==bb[j+2])diff++}

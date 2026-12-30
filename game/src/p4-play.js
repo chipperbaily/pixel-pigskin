@@ -42,7 +42,7 @@ function parkShrink(src,tw,th){let s=src,w=s.width,h=s.height;
 /* the two field pictures of this game and look: PS.fine = the game's own field (turf, lines, numbers, end zone names, posts, no LOS or first-down lines) for all 120 yards at the game scale (1440 x FB rows, the field band is rows FT..FB);
    PS.cf = the whole field at 1.35 px per yard (the turf picture made smaller, plus the mock-up's 1-pixel lines) with a 10 pixel margin. Made again only when the look, the drive direction or a team changes. */
 function parkField(){
- const look=flGet(),key=look+'|'+flMidGet()+(typeof seaKey==='function'?seaKey():'')+'|'+flEzGet()+'|'+(wxRain()?1:0)+'|'+(FLIP?1:0)+'|'+S.name+'|'+G.opp.name+'|'+(G.lv?1:0)+'|'+myC().c+'|'+myC().d+'|'+G.oc.c+'|'+G.oc.d+'|'+homeN();
+ const look=flGet(),key=look+'|'+flMidGet()+(typeof seaKey==='function'?seaKey():'')+'|'+flEzGet()+'|'+(wxRain()?1:0)+'|'+(FLIP?1:0)+'|'+S.name+'|'+G.opp.name+'|'+(G.lv?1:0)+'|'+myC().c+'|'+myC().d+'|'+G.oc.c+'|'+G.oc.d+'|'+homeN()+'|'+BGF.key();
  if(PS.fkey===key&&PS.fine&&PS.cf)return;
  const t0=performance.now(),c0=document.createElement('canvas');c0.width=1440;c0.height=FB;const g=c0.getContext('2d');g.imageSmoothingEnabled=false;
  const sv={cx,W,VW,x:cam.x,m:G.mode};cx=g;W=1440;VW=1440/PPY;cam.x=-10;G.mode='over';
@@ -86,7 +86,8 @@ function drawField(){
  /* big painted numbers, top row upside down, arrows toward the nearer goal line */
  for(let yd=10;yd<=90;yd+=10){const a0=sx(yd);if(a0<-60||a0>W+60)continue;
   const n=yd<=50?yd:100-yd,toGoal=yd===50?0:(sx(yd<50?0:100)>a0?1:-1);
-  fieldNum(n,a0,sy(36.5),false,toGoal);fieldNum(n,a0,sy(3.5),true,toGoal)}
+  fieldNum(n,a0,sy(33.6),false,toGoal);fieldNum(n,a0,sy(6.4),true,toGoal)}   /* v6.51 (#778, the owner): in the middle between the hash marks and the sideline (was 36.5 and 3.5) */
+ BGF.marks();
  /* hash marks: wide and tall, every yard on both rows; sideline ticks; 5-yard ticks a little longer */
  for(let x=Math.floor(cam.x);x<cam.x+VW+1;x++){if(x<0||x>100)continue;const X=Math.round(sx(x));
   cx.fillStyle='rgba(255,255,255,.78)';cx.fillRect(X-1,Math.round(sy(20-HASH_Y))-4,2,8);cx.fillRect(X-1,Math.round(sy(20+HASH_Y))-4,2,8);   /* v5.39: the hashes at 20 -/+ HASH_Y (p2.js), 45 ft from each sideline */
@@ -99,7 +100,7 @@ function drawField(){
  /* team names in the end zones, bigger */
  for(const[x,n,c]of flEzGet()===6?[]:[[-5,homeN(),ezC().c],[105,homeN(),ezC().c]]){   /* v5.08 (#226): both end zones carry the home team's name */cx.save();cx.translate(sx(x),sy(20));cx.rotate(-Math.PI/2);txt(n,0,6,Math.max(8,Math.min(14,Math.floor((FB-FT-24)/Math.max(1,String(n).length)))),c,'center',true);cx.restore()}   /* v4.40 (#98 4): a long team name shrinks to fit its end zone */
  /* goal posts and pylons, in front of the stands (est.js) */
- EST.field();flPosts();
+ EST.field();BGF.dots();flPosts();
  for(const px of[0,100])for(const py of[FT,FB]){const a=Math.round(sx(px));cx.fillStyle='#ff7a1a';cx.fillRect(a-3,py-3,6,6);cx.fillStyle='#ffd0a0';cx.fillRect(a-3,py-3,6,2)}
  if(G.mode!=='over'&&!(typeof PGS!=='undefined'&&PGS.on)){cx.fillStyle=FPAL.los;cx.fillRect(sx(G.los)-1,FT,2,FB-FT);if(G.fd<100){cx.fillStyle=FPAL.fd;cx.fillRect(sx(G.fd)-1,FT,2,FB-FT)}}}
 /* v2.18: which still pose a player takes when he is not running: linemen in the 3-point stance and everyone else but the kicker in the 2-point ready stance before the snap; ready while a play is live; standing the rest of the time */
@@ -142,7 +143,7 @@ function drawP(e,col,dark,opt){
 function drawBall(b){
  const x=sx(b.x),y=sy(b.y);
  if(!FX)return;
- figUnits();PPSPR.ball(FX,x,y,b.z||0);   /* v5.59 (#393): sprites.js */
+ figUnits();TRL.draw(FX,q=>({x:sx(q.x),y:sy(q.y)-3-q.z*5,w:2.4}));PPSPR.ball(FX,x,y,b.z||0);   /* v5.59 (#393): sprites.js */
  FX.setTransform(1,0,0,1,0,0)}
 function curBall(){
  const p=G.play;

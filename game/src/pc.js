@@ -75,7 +75,7 @@ function thumb(c,play,flip){
  if(play.run&&play.run.k==='power'){const hy=clamp(20+play.run.h[1],2,38),gy=Math.abs(17-hy)>Math.abs(23-hy)?17:23;x.strokeStyle=x.fillStyle='#f4f4f8';x.lineWidth=1;x.setLineDash([2,2]);x.beginPath();x.moveTo(X(-1),Y(gy));x.lineTo(X(-2.4),Y(gy));x.lineTo(X(-2.4),Y(hy));x.lineTo(X(.8),Y(hy));x.stroke();x.setLineDash([])}   /* v3.77: POWER's pulling guard, thin and dashed */
  if(play.run&&play.run.k==='read'){const sg=Math.sign(play.run.h[1])||1,ky=clamp(20-sg*9,2,38);x.strokeStyle=x.fillStyle=FPAL.run;x.lineWidth=1.4;x.setLineDash([3,3]);x.beginPath();x.moveTo(X(-5),Y(20));x.lineTo(X(-1.5),Y(ky));x.lineTo(X(3),Y(ky));x.stroke();x.setLineDash([]);x.beginPath();x.moveTo(X(3)+4,Y(ky));x.lineTo(X(3)-2,Y(ky)-3.5);x.lineTo(X(3)-2,Y(ky)+3.5);x.fill()}   /* v3.81 READ OPTION: the QB's keep, dashed, around the far end */
  play.p.forEach((s,i)=>{
-  const r=routePath(s,s.x,s.y,play.run,rtCard());x.strokeStyle=x.fillStyle=s.t==='run'?FPAL.run:RC[i];x.lineWidth=1.6;   /* v3.20: the run arrow is yellow (#ffd400) */
+  const r=routePath(s,s.x,s.y,rtRn(play),rtCard());x.strokeStyle=x.fillStyle=s.t==='run'?FPAL.run:RC[i];x.lineWidth=1.6;   /* v3.20: the run arrow is yellow (#ffd400) */
   x.fillRect(X(s.x)-2.5,Y(s.y)-2.5,6,6);
   if(!r.pts.length){x.fillRect(X(s.x)+4,Y(s.y)-4,2,8);return}
   x.beginPath();x.moveTo(X(s.x),Y(s.y));let px=X(s.x),py=Y(s.y),lx=px,ly=py;

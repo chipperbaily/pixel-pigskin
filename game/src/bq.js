@@ -64,6 +64,7 @@ function bqField(c){const H0=BQ.ch,W0=BQ.cw,x0=BQ.x+.6;
  for(let k=25;k>=-2;k--){let xa=k*5,xb=xa+5;if(xb<=x0)continue;xa=Math.max(xa,x0);const ez=xa<0||xa>=100,col=(xa<0||(xa>=100&&xa<110))&&!none?ezC().d:xa>=110?'#3d6b3a':(k&1?FPAL.turf:FPAL.turf2);
   bqQuad(c,bqP(xa,-BQ_HW,0),bqP(xa,BQ_HW,0),bqP(xb,BQ_HW,0),bqP(xb,-BQ_HW,0),col)}
  if(none){c.strokeStyle='rgba(255,255,255,.42)';for(const z of[-10,100])for(let q=-BQ_HW-10;q<BQ_HW;q+=2.5){const u=Math.max(0,-BQ_HW-q,x0-z),v=Math.min(10,BQ_HW-q);if(v<=u)continue;const a=bqP(z+u,q+u,0),b=bqP(z+v,q+v,0);if(!a||!b)continue;c.lineWidth=Math.max(1,b.k*.3);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}}   /* v6.25 (#661) */
+ BGF.bq(c,bqP);   /* v6.51 (#778) */
  /* lines: yard lines every 5 (goal lines brighter), the sidelines, hashes every yard */
  c.fillStyle='rgba(255,255,255,.85)';
  for(let yd=0;yd<=100;yd+=5){if(yd<x0)continue;const a=bqP(yd,-BQ_HW,0),b=bqP(yd,BQ_HW,0);if(!a||!b)continue;const w=Math.max(1,Math.round(a.k*(yd%50===0?.22:.13)));c.fillRect(Math.round(a.x),Math.round(a.y-w/2),Math.round(b.x-a.x),w)}
@@ -123,6 +124,7 @@ function bqFigs(){if(!FX)return;const R=FIG.R||1;FX.setTransform(R,0,0,R,0,0);co
    FX.font='bold 11px monospace';FX.textAlign='center';const w=FX.measureText(t).width+8;FX.fillStyle='rgba(6,10,20,.75)';FX.fillRect(q.x-w/2,q.y-16,w,14);FX.fillStyle=col;FX.fillText(t,q.x,q.y-9)};BQ.tg=[];
   if(G.rn){const c=G.rn.c<0?G.qb:G.recs[G.rn.c];tag(c,'RUN','#ffd400')}else if(styShows('oneTarget')){}   /* v4.93 (#206 C): CASUAL: no PASS / RUN words */else{tag(G.qb,'PASS','#fff');if(typeof rbBack==='function'&&rbBack())tag(G.recs[3],'RUN','#ffd400')}}
  /* the ball at its height, with its shadow */
+ TRL.draw(FX,b=>{const q=bqP(b.x,bqLat(b.y),.9+b.z*1.4);return q&&{x:q.x,y:q.y,w:Math.max(1.5,Math.max(q.k,kL*BQ_FLOOR)*.22)*1.1}});   /* v6.51 (#779) */
  const bl=curBall();if(bl){const l=bqLat(bl.y),g=bqP(bl.x,l,0),zy=.9+(bl.z||0)*1.4,q=bqP(bl.x,l,zy);if(g&&q){const r=Math.max(1.5,Math.max(q.k,kL*BQ_FLOOR)*.22);FX.fillStyle='rgba(0,0,0,.35)';FX.beginPath();FX.ellipse(g.x,g.y,r*1.1,r*.4,0,0,7);FX.fill();
   FX.fillStyle='#8a4b1f';FX.beginPath();FX.ellipse(q.x,q.y,r,r*.7,-.3,0,7);FX.fill();FX.strokeStyle='#fff';FX.lineWidth=Math.max(.5,r*.15);FX.beginPath();FX.moveTo(q.x-r*.35,q.y);FX.lineTo(q.x+r*.35,q.y);FX.stroke()}}
  bqAim();FX.setTransform(1,0,0,1,0,0)}

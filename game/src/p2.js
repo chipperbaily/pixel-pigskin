@@ -177,11 +177,15 @@ function optStep(p,dt){const o=p.opt,e=o.end,rb=o.rb;
 function optTap(){const p=G&&G.play;if(!p||!p.opt||p.opt.done||G.dfo)return false;p.opt.tap=true;return true}
 /* v5.25 PASS POCKET CAP: above rating 1000 a ranked opponent's defense rating goes up .5 per 100 (rk.js rkBoost). It still makes the defenders faster, surer tacklers and better at picks, but in the pass rush (protection time and the line's hold) it counts only up to PROT_RK_CAP over 5 (rating 1100), so the pocket stays about as long as at rating 1100. Other games (league ratings) are unchanged. */
 const PROT_RK_CAP=.5;const protDef=o=>rkOf()?Math.min(o.def,5+PROT_RK_CAP):o.def;
+/* #763: a man told to block on a SCREEN goes to his man at the snap and blocks him once the ball is caught (a pass blocker close to the QB has a rusher, rushInit) */
+function scrBlocks(p){for(const r of G.recs)r.sbd=null;if(!(REC_CP&&REC_CP.scr))return;const has=new Set((p.rs||[]).map(k=>k.b)),tk=new Set(G.rush);p.blk=[];p.hy=-9;p.sb=1;
+ const q=[];for(const b of G.recs)if(b.route==='block'&&!has.has(b))for(const d of G.defs)if(!tk.has(d))q.push([Math.hypot(b.x-d.x,b.y-d.y),b,d]);q.sort((a,b)=>a[0]-b[0]);
+ for(const[,b,d]of q)if(!b.sbd&&!tk.has(d)){tk.add(d);b.sbd=d;p.blk.push({b,d,st:0,t:0,hold:0,py:0,px:0})}}
 function blockStep(p,dt){
  const R=RRT(),o=G.opp,hy=p.hy!=null?p.hy:20;
  for(const k of p.blk){if(k.st===-1){pwLead(p,k,dt);if(k.st===-1)continue}const{b,d}=k;
   if(k.st===0){const dd=Math.hypot(b.x-d.x,b.y-d.y);
-   if(dd<=BLK_ENGAGE+RBK.eng){k.st=1;const inH=Math.abs(d.y-hy)<RBK.inR;k.inH=inH;k.hold=clamp((RBK.hold+(R.ol-o.def)*RBK.olk+grnd(-RBK.sp,RBK.sp))*(inH?RBK.inh:1)*(p.rout?RBK.outH:1)*(p.rn&&p.rn.k==='wing'?WING_HOLD:1)*(G.dl.includes(d)?(d.slm||1):RBK.lbH)*(p.rn&&p.rn.k==='power'&&!k.lead?PW.sh:p.opt?OPT.oh:1),.3,2.6);k.lb=!G.dl.includes(d);k.side=d.y>=hy?1:-1;b.vx=b.vy=0;d.vx=d.vy=0;d.blkd=1;d.lock=1;d.ldir=-1;b.lock=1;b.ldir=1}
+   if(dd<=BLK_ENGAGE+RBK.eng){k.st=1;const inH=Math.abs(d.y-hy)<RBK.inR;k.inH=inH;k.hold=clamp((RBK.hold+(R.ol-o.def)*RBK.olk+grnd(-RBK.sp,RBK.sp))*(inH?RBK.inh:1)*(p.rout?RBK.outH:1)*(p.rn&&p.rn.k==='wing'?WING_HOLD:p.sb?.4:1)*(G.dl.includes(d)?(d.slm||1):RBK.lbH)*(p.rn&&p.rn.k==='power'&&!k.lead?PW.sh:p.opt?OPT.oh:1),.3,2.6);k.lb=!G.dl.includes(d);k.side=d.y>=hy?1:-1;b.vx=b.vy=0;d.vx=d.vy=0;d.blkd=1;d.lock=1;d.ldir=-1;b.lock=1;b.ldir=1}
    else{steer(b,d.x-.6,d.y,G.ol.includes(b)?RBK.cl:Math.max(b.spd||8,6),40,dt);mv(b,dt)}}
   else if(k.st===1){k.t+=dt;
    const pk=(p.rout?RBK.outP:1)*(k.lb?RBK.lbP:1)*(p.rn&&(p.rn.k==='sneak'||p.opt)?0:1),dy=Math.min(RBK.pushY*pk*dt,RBK.capY*pk-k.py),dx=p.rn&&p.rn.k==='sneak'?Math.min(PW.sx*dt,PW.scap-k.px):Math.min(RBK.pushX*dt,RBK.capX-k.px);
@@ -249,7 +253,7 @@ function snap(type){
   if(CREL_ON&&!dr&&!G.fake&&G.poss==='me'&&!(REC_CP&&REC_CP.scr)){const rb=G.recs[3];if(rb&&!rb.hot&&rb.route!=='block'&&rb.route!=='screen'&&Math.abs(rb.y-G.qb.y)<=7&&G.rush.length>5+protBl().length){rb.route='block';rb.crel=1;rb.path=[];rb.pi=0;rb.cont=false}}   /* #738: he stays in only when there is a rusher for him (more of them than the other blockers), and then he has no route; else he runs it and his man stays with him; a back the player made HOT or who lines up wide (EMPTY) always goes. v4.62 (Bots #162): automatic RB check-release: before, he stayed when any LB / DB rushed; before protBl so protT counts him; no draw. v4.80 (Bots #180): never on a screen play (play.scr, pd.js): the screen's target runs his route */
   p.pbl=protBl();p.T*=protT()*RUSH_SPEED*dSack()*(G.home===true?1.05:G.home===false?.93:1);if(dr)rb0.route=rr0;
   if(G.slant){p.T+=SLANT.pass;G.dl.forEach(d=>{d.slm=1;d.sly=clamp(d.y+G.slant*SLANT.dy,.5,39.5)})}   /* v3.76: a slant is a run guess: the line has to recover against a pass */ /* v1.56: the crowd: a little more time at home, less on the road */
-  qpSnap(p);rushInit(p);try{orsSnap(p)}catch(e){quiet('p2:snap',e)}try{robSnap(p)}catch(e){quiet('p2:snap',e)}try{dbSnap(p)}catch(e){quiet('p2:snap',e)}try{dmSnap(p)}catch(e){quiet('p2:snap',e)}   /* v4.10: the robber (rob.js) */   /* v4.09: automatic HOT vs the blitz (ors.js) */ /* v1.87: every rusher is paired with a lineman; the first one to win his block gets to the QB about p.T seconds in, on average */
+  qpSnap(p);rushInit(p);scrBlocks(p);try{orsSnap(p)}catch(e){quiet('p2:snap',e)}try{robSnap(p)}catch(e){quiet('p2:snap',e)}try{dbSnap(p)}catch(e){quiet('p2:snap',e)}try{dmSnap(p)}catch(e){quiet('p2:snap',e)}   /* v4.10: the robber (rob.js) */   /* v4.09: automatic HOT vs the blitz (ors.js) */ /* v1.87: every rusher is paired with a lineman; the first one to win his block gets to the QB about p.T seconds in, on average */
   if(!dr)G.st.att++;   /* v3.20: a DRAW is not a pass attempt */
   if(dr){p.dr={rb:rb0,hand:0};p.rn=rn;rn.stage='hole';p.ci=3}
   if(pa){p.pa=1;const m=(G.nrun|0)>=PA_RUNS?PA_MORE:(G.nrun|0)===0?PA_LESS:1;p.fzT=PA_FREEZE*m;
@@ -500,8 +504,8 @@ function updateLive(dt){
   for(const r of G.recs){
    if(r===p.runner&&p.phase==='run')continue;
    if(p.dr&&r===p.dr.rb){r.vx=r.vy=0;continue}   /* v3.20: the DRAW's RB stays in until the handoff */
-   if(p.pa&&r===G.recs[3]&&r.route==='block'&&p.t<PA_T){r.x=r.x0+PA_STEP*Math.min(1,p.t/PA_T);r.vx=r.vy=0;continue}   /* PLAY ACTION: the RB steps up for the fake, then blocks where he is */
-   if(p.phase==='air'&&p.trks&&p.trks.includes(r)){steer(r,p.land.x,p.land.y,r.spd*1.15,45,dt);mv(r,dt)}else routeStep(r,dt)}}
+   if(p.pa&&r===G.recs[3]&&r.route==='block'&&p.t<PA_T){r.x=r.x0+PA_STEP*Math.min(1,p.t/PA_T);r.bx=r.x;r.vx=r.vy=0;continue}   /* #772: his spot as a blocker goes with him; he jumped back to where he lined up when his rusher came */   /* PLAY ACTION: the RB steps up for the fake, then blocks where he is */
+   if(p.phase==='air'&&p.trks&&p.trks.includes(r)){steer(r,p.land.x,p.land.y,r.spd*1.15,45,dt);mv(r,dt)}else if(r.sbd){if(p.phase!=='run'){steer(r,Math.max(r.x0,r.sbd.x-1.2),r.sbd.y,r.spd*.5,30,dt);mv(r,dt)}}else routeStep(r,dt)}}
  else{if(p.blk)blockStep(p,dt);for(const r of G.recs)if(r!==G.recs[p.ci!=null?p.ci:3]&&!r.blk)routeStep(r,dt)}
  if(p.phase==='back'||p.phase==='air'||(p.dr&&p.dr.hand&&p.t<p.dr.hand+p.dr.rt)){   /* v3.20: a DRAW's rushers and coverage play the pass for DRAW_REACT more after the handoff */
   const q=G.qb;if(p.sc){if(p.phase==='back'){qsStep(p,q,dt);if(G.play!==p||p.phase!=='back')return}else{q.vx*=.85;q.vy*=.85;q.x+=q.vx*dt;q.y=clamp(q.y+q.vy*dt,.5,39.5)}}   /* v4.94 (#209): the scrambling QB (qs.js) */
@@ -534,7 +538,7 @@ function updateLive(dt){
   const r=p.runner,pz=p.pz!=null?p.pz:.3;   /* v3.20: pz = the handoff wait (.3 s; none on a TOSS, a JET SWEEP or a DRAW) */
   if(p.type==='run'&&p.t<pz){if(!(p.rn&&p.rn.k==='wing'))G.qb.x=l-4.5}   /* v4.08: SINGLE WING's tailback waits for the snap where he stands */
   else runnerStep(dt,r);
-  if(p.blk&&p.type==='run')blockStep(p,dt);
+  if(p.blk&&(p.type==='run'||p.sb))blockStep(p,dt);
   if(!(p.dr&&p.dr.hand&&p.t<p.dr.hand+p.dr.rt))for(const d of G.defs)if(!(G.dfo&&G.dfo.hold===d)&&!d.blkd)pursue(d,r,dt); /* v2.58: the defender you steer is not moved by the game */
   if(r.x>=100){endPlay('td',r.x);return}
   if(r.y<=.4||r.y>=39.6||r.x<=EL_BACK){endPlay('oob',r.x);return}   /* #711: out of the back of his own end zone too (p3.js makes it a safety) */

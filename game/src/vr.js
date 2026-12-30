@@ -53,6 +53,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){quiet('vr:on click',x)}try{(window.__nvReload||(()=>location.reload()))()}catch(x){quiet('vr:on click',x)}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+['6.51',[['PIXEL: big games look big','RANKED, KNOCKOUT and league games have their own logos on the 25s and a stadium around the field.'],['PIXEL: the field','NFL yard numbers, a coaches box, a dotted line around it and an X for the kickoff. A pass leaves a trail in the air.'],['PIXEL: coverage and screens','Flats stay flat, safeties play closer to your deepest receiver, and on a screen your wide men block for the catch.']]],
+['6.50',[['PRACTICE on defense','After a play the next one lines up by itself again.']]],
 ['6.49',[['PIXEL: near the goal line','Look at the safeties. Two deep: run it. One deep: throw behind the linebackers.'],['PIXEL: wide runs','The JET SWEEP goes around the end, and a toss takes a moment to get going.'],['PIXEL: rolling out','Somebody comes up and keeps outside of your QB. The throw behind him is open.']]],
 ['6.48',[['GRIDIRON: the Y button','CHECK is on Y in CASUAL too. A button with no job right now is faint.'],['iPad','Holding a button no longer selects it like text.'],['Camera style','It is gray in PIXEL VIEW, where it changes nothing.']]],
 ['6.47',[['GRIDIRON: automatic kicks','The players stay on the field while the result shows.']]],

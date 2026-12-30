@@ -1,5 +1,5 @@
 /* v6.46 (#757): PRACTICE has no interception returns. PIXEL: a pick ends the rep at once where he caught it and the next rep lines up; in SCRIMMAGE he still runs it back. GRIDIRON: the setup says noRet in PRACTICE and not in SCRIMMAGE, and a rep plays with it (a pack that doesn't know it takes no notice).
-   usage: node v757ni.js [root] */
+   usage: node v757ni.js [root]   covers 'prc.js' */
 const{chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+m)};
 (async()=>{const srv=http.createServer((q,a)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=path.join(ROOT,u==='/'?'index.html':u);if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){a.writeHead(404);return a.end()}let t=fs.readFileSync(f);if(u==='/')t=t.toString().replace('if(window.__pp)Object.assign(window.__pp,{HTP})','if(window.__pp)Object.assign(window.__pp,{HTP});window.__ev=f=>eval("("+f+")()")');a.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':'text/html'});a.end(t)}).listen(0);
