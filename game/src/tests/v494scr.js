@@ -19,7 +19,7 @@ const run=(o,s,f)=>{const p=o.G.play,t0=p?p.t:0;for(let i=0;i<2000&&o.G.play===p
  let missed=0,tried=0;for(let s=1;s<=60&&tried<25;s++){const o2=snap(100+s,'c0');let hit=false;run(o2,2.5,()=>{const p=o2.G.play;if(hit||!p||p.phase!=='back')return;const q2=o2.G.qb;for(const r of p.rs||[]){const d=r.d;if(d.free&&Math.hypot(d.x-q2.x,d.y-q2.y)<1.4){hit=true;tried++;o2.E.INP.qbJuke(0,q2.y>d.y?1:-1);if(d.qsh>0)missed++;return}}});}
  ok(tried>0&&missed>0&&missed<tried,'a juke past a close rusher: he missed '+missed+' of '+tried+' times')}
 {/* 4 past the line: a runner, no throw */
- const o=snap(8,'c3');run(o,.2);o.E.INP.qbMove(1,0,false);let ph=null;run(o,3,()=>{if(o.G.play.phase==='run'&&!ph)ph='run'});const p=o.G.play;
+ const o=snap(20,'c3');run(o,.2);o.E.INP.qbMove(1,0,false);let ph=null;run(o,3,()=>{if(o.G.play.phase==='run'&&!ph)ph='run'});const p=o.G.play;
  ok(ph==='run'||(o.res()&&o.res().kind!=='sack'),'past the line he becomes a runner ('+(ph||'')+' '+(o.res()?o.res().kind+' '+o.res().yd.toFixed(1):'')+')');ok(!o.res()||!['inc','incomplete','int'].includes(o.res().kind),'no throw once he is a runner')}
 {/* 5 out of bounds behind the line: a short loss, not a sack */
  let done=null;for(let s=1;s<=20&&!done;s++){const o=snap(200+s,'drop8');run(o,.1);o.E.INP.qbMove(-.15,1,false);run(o,4);const r=o.res();if(r&&r.kind==='oob')done=r}

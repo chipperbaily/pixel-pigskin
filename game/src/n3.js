@@ -309,7 +309,7 @@ function n3Bits(){try{OSC.draw();
  n3KickBits();
  {const st=N3.st,ps=n3Live()&&!st.run&&!!st.ball&&st.ball.state!=='carried',a=$('app');if(a.classList.contains('n3ps')!==ps)a.classList.toggle('n3ps',ps)}SLO.tick();
  bnBox();n3NextHurry()}catch(e){quiet('n3:n3Bits',e)}}
-{const a0=ctlApply;ctlApply=function(){try{const card=!!(document.getElementById('n3card')||document.querySelector('#n3ld:not([hidden])'));ctlWant('n3bn',!card)}catch(e){quiet('n3:ctlApply',e)}return a0.apply(this,arguments)}}
+{const a0=ctlApply;ctlApply=function(){try{const card=!!(document.getElementById('n3card')||document.querySelector('#n3ld:not([hidden])'));ctlWant('n3bn',!card);ctlWant('n3ln',!card)}catch(e){quiet('n3:ctlApply',e)}return a0.apply(this,arguments)}}
 /* v5.52 (#370): QB TYPE, NEW only, saved with the team (S.qbt): POCKET (as before) / HYBRID / SCRAMBLER / DUAL. Pack 11+ reads it (teams.me.qbType, penew.js); CLASSIC ignores it */
 const N3_QBT=['POCKET','HYBRID','SCRAMBLER','DUAL'],N3_QBN={HYBRID:'BALANCED',DUAL:'RUNNER'};   /* v5.99: the words changed, the saved values stay */
 const n3QbType=()=>{try{const v=S&&S.qbt||lsGet('pixelPigskin.qbt');return N3_QBT.includes(v)?v:'POCKET'}catch(e){return'POCKET'}};
@@ -344,7 +344,8 @@ function n3RplStart(c){if(N3R.cam==null)N3R.cam=N3.cam;if(N3R.R)try{N3R.R.stop()
 const n3RplLen=()=>N3R.len;
 /* v6.58 (#811, 8): the angles the pack's 3D view has for a replay, [{id, label}]; none with the small players or an older pack */
 const n3RplViews=()=>{try{const v=N3.v;return n3RplOn()&&N3R.R&&N3R.R.view&&v&&typeof v.filmViews==='function'?v.filmViews()||[]:[]}catch(e){return[]}};
-function n3RplView(id){N3R.fv=id==='game'?null:id;try{N3R.R.view(id)}catch(e){quiet('n3:n3RplView',e)}rplViews()}
+function n3RplView(id){N3R.fv=id==='game'?null:id;try{if(HL.rp&&HL.rp.t>=n3RplLen())rplAgain()}catch(e){quiet('n3:n3RplView',e)}   /* v6.59 (#838, 5): picked after the play is over: it runs again */
+ try{N3R.R.view(id)}catch(e){quiet('n3:n3RplView',e)}rplViews()}
 const n3RplCamN=()=>N3_CAMN[N3.cam]||'BEHIND';
 function n3RplCam(){if(N3R.fv)n3RplView('game');N3.cam=N3_CAMS[(N3_CAMS.indexOf(N3.cam)+1)%N3_CAMS.length];try{N3.v.camera(N3.cam);if(typeof N3.v.flip==='function')N3.v.flip(n3VFlip())}catch(e){quiet('n3:n3RplCam',e)}return n3RplCamN()}
 function n3RplEnd(){if(N3R.R)try{N3R.R.stop()}catch(e){/*fine: sound*/}if(N3R.cam&&N3.cam!==N3R.cam){N3.cam=N3R.cam;try{N3.v.camera(N3.cam);if(typeof N3.v.flip==='function')N3.v.flip(n3VFlip())}catch(e){quiet('n3:n3RplEnd',e)}}N3R.R=N3R.v=N3R.c=N3R.cam=null}

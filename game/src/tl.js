@@ -49,7 +49,7 @@ function htPlan(){try{G.htP=null;G.htA=null;G.htFact=null;if(!HT_ON||!G||G.dfo||
  let P=null;for(const k in by){const q=by[k];if(q.n>=HT_MIN&&q.y>=HT_YD&&(!P||q.y>by[P].y))P=k}
  const top=Object.keys(ar).sort((a,b)=>ar[b]-ar[a])[0],deep=top==='deep'&&ar.deep>=HT_DYD;
  if(!P&&!deep)return null;const parts=[];let tr=null,fact=[];
- if(P){G.htP=P;const id0=tnPC()[P][0],id=dfxAdv()?id0:dfBasicId(id0),dn=cnDefName(id),alt=cnBeats(id,P);
+ if(P){G.htP=P;const id=defId(tnPC()[P][0]),dn=cnDefName(id),alt=cnBeats(id,P);
   parts.push(`THEY'LL SIT ON YOUR ${P} (${by[P].y} YD IN THE 1ST HALF) WITH ${dn}`);if(alt.length)tr=alt.join(' OR ');fact.push(`sitting on ${P} with ${dn}`)}
  if(deep){G.htA='deep';parts.push(P?'AND GIVE MORE SAFETY HELP DEEP':'MORE SAFETY HELP DEEP');if(!tr)tr='UNDERNEATH THROWS';fact.push('more safety help deep')}
  G.htFact='The defense adjusted at halftime: '+fact.join(' and ')+'.';

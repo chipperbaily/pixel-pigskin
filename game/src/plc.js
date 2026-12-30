@@ -9,7 +9,7 @@ const GL={'RED ZONE':'Drawn for the last ten yards.',SLANTS:'Quick breaks inside
 const line=p=>{try{return styShows('plainWords')?casLine(p):playLine(p)}catch(e){return''}};
 const conTab=c=>c.tag==='RUN'?'RUNS':DEEPK.has(c.k)?'DEEP':'SHORT',conOf=n=>OFF_CONCEPTS.find(c=>c.plays.includes(n));
 const playTab=p=>{if(p.run)return'RUNS';const c=conOf(p.name);return c?conTab(c):playType(p)==='DEEP'?'DEEP':'SHORT'};
-const ok=(i,g)=>{const p=S.plays[i];return!!p&&(!g||sitOk(p)&&penCallOk(p))},conN=c=>c.k==='SITUATIONAL'?'QB SNEAK':c.k;
+const ok=(i,g)=>{const p=S.plays[i];return!!p&&!pxOut(p)&&(!g||sitOk(p)&&penCallOk(p))},conN=c=>c.k==='SITUATIONAL'?'QB SNEAK':c.k;
 const con=c=>({i:ofxIdx(ofxCur(c)),k:c.k,n:conN(c)}),one=i=>({i,n:S.plays[i].name});
 const nPl=n=>n+(n===1?' PLAY':' PLAYS');
 /* the plays he calls most, on this phone: {name: times} */
@@ -19,12 +19,12 @@ function top(){const lv=ofxLv(),bas=lv==='BASIC',out=[],has=i=>out.some(x=>x.i==
  const cards=bas?ofxCards(true):null,asCard=i=>{const c=cards&&cards.find(c=>ofxIdx(ofxCur(c))===i);return c?con(c):one(i)};
  try{if(!window.__NOSUG)sugCached().slice(0,3).forEach((c,k)=>{const x=asCard(c.i);if(!k&&styShows('plainWords'))x.w=casSugWhy(S.plays[c.i]);add(x,'TRY IT')})}catch(e){quiet('plc:top',e)}
  if(sitEndNow()){const i=S.plays.findIndex(p=>p&&/HAIL MARY/.test(p.name));if(i>=0)add(one(i),'')}
- let n=0;const mine=i=>{if(n<3&&i>=0&&ok(i,true)&&!has(i)){add(asCard(i),'YOURS');n++}};favList().forEach(f=>mine(ofxIdx(f)));const C=cnt();Object.keys(C).filter(k=>C[k]>1).sort((a,b)=>C[b]-C[a]).forEach(k=>mine(ofxIdx(k)));
+ let n=0;const mine=i=>{if(n<3&&i>=0&&ok(i,true)&&!has(i)){add(asCard(i),'YOURS');n++}};favNow().forEach(f=>mine(ofxIdx(f)));const C=cnt();Object.keys(C).filter(k=>C[k]>1).sort((a,b)=>C[b]-C[a]).forEach(k=>mine(pxIdx(ofxIdx(k))));
  /* nothing of his yet: the sheet itself, one of each kind in turn */
  const T=['SHORT','DEEP','RUNS'].map(t=>lv==='ADVANCED'?ofxCards(true).filter(c=>conTab(c)===t).map(con):items(t,true));for(let k=0;out.length<KC.PER&&k<16;k++)for(const l of T)if(l[k])add(l[k],'');
  return out}
 function plGroups(tab,g){return OFF_CONCEPTS.filter(c=>conTab(c)===tab).map(c=>({c,L:c.plays.map(ofxIdx).filter(i=>i>=0&&ok(i,g))})).filter(x=>x.L.length).map(({c,L})=>L.length===1?{...one(L[0]),n:c.sit?S.plays[L[0]].name:c.k}:{g:c.k,L,n:c.k,w:GL[c.k]||c.what,i:L[0]})}
-function more(g){const all=S.plays.map((p,i)=>i).filter(i=>ok(i,g)),G2=ofxGroups(g),get=k=>(G2.find(x=>x[0]===k)||[0,[]])[1],fav=favList().map(ofxIdx).filter(i=>i>=0&&ok(i,g)),mine=get('MY PLAYS'),oth=get('OTHER');
+function more(g){const all=S.plays.map((p,i)=>i).filter(i=>ok(i,g)),G2=ofxGroups(g),get=k=>(G2.find(x=>x[0]===k)||[0,[]])[1],fav=favNow().map(ofxIdx).filter(i=>i>=0&&ok(i,g)),mine=get('MY PLAYS'),oth=get('OTHER');
  return[{g:'FAVORITES',L:fav,w:'The ones you gave a star.',no:"Tap the star on a play's info page. Then it stands here."},{g:'YOUR PLAYS',L:mine,w:'Drawn by you in the designer.',no:'Draw a play in the PLAYBOOK, between games. Then it stands here.'},{g:'OTHER PLAYS',L:oth,w:'The rest of the book.',no:'Every play has its place under SHORT, DEEP and RUNS.'},
   {g:'FORMATIONS',L:all,w:'All '+all.length+', by how they line up.',f:1}].map(x=>({...x,n:x.g,i:x.L.length?x.L[0]:-1}))}
 const FW={BASE:'Two wide, a slot, a tight end, a back.',TRIPS:'Three men to one side.',SPREAD:'Four or five spread out.',HEAVY:'Big men up front.',BACKS:'Two men in the backfield.','SINGLE WING':'The old way: a deep tailback.',OTHER:'Everything else.'};
@@ -47,7 +47,7 @@ function cards(L,cur,call){return L.map((x,k)=>{if(x.t)return KC.card({at:`data-
   const p=S.plays[x.i],w=x.w||line(p),inf=`data-kin="${x.i}"${x.k?` data-k="${hmEsc(x.k)}"`:''}`;
   return KC.card({at:call?`data-p="${x.i}"`:inf,n:x.n,w,pic:KC.play(x.i),tag:x.tag||'',tc:x.tag==='TRY IT'?'y':'',on:call&&cur===x.i,info:call?inf:'',aria:(call?'Call ':'')+x.n+'. '+w+(x.tag?', '+x.tag.toLowerCase():'')})}).join('')}
 const spot=()=>{const l=Math.round(G.los),d=G.me-G.op;return(l<=50?'Own '+l:'Their '+(100-l))+', '+(d>0?'up '+d:d<0?'down '+(-d):'tied')};
-const LV=()=>[['SIMPLE','A few good plays',starterIdx().length],['BASIC','One card for each kind of play',ofxCards(true).filter(c=>!c.sit).length],['ADVANCED','Every play, in groups',S.plays.length]];
+const LV=()=>[['SIMPLE','A few good plays',starterIdx().length],['BASIC','One card for each kind of play',ofxCards(true).filter(c=>!c.sit).length],['ADVANCED','Every play, in groups',S.plays.filter((p,i)=>ok(i)).length]];
 const levels=(foot)=>KC.panel('PLAYBOOK',LV().map(([k,w,n])=>[`data-plv="${k}"`,k,w,n,ofxLv()===k]),foot);
 function plPaint(){const e=$('pcs');if(!e||!G||!S)return;const cp=callPlay(),cur=cp?S.plays.indexOf(cp):-1,lv=ofxLv(),xb=`<button type="button" class="kx" data-a="close" aria-label="Close">${KC.X}</button>`,dn=`<div class="kdn">${G.pat?'2 POINTS':dcDn()}<small>${spot()}</small></div>`;
  const TB=[['TOP','TOP PICKS'],['SHORT','SHORT'],['DEEP','DEEP'],['RUNS','RUNS']].concat(tricks().length?[['TRICK','TRICK']]:[],lv==='ADVANCED'?[['MORE','MORE']]:[]);if(!TB.some(t=>t[0]===D.tab)){D.tab='TOP';D.grp=[]}

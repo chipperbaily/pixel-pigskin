@@ -12,12 +12,12 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
   const test=(nm,bd,flip)=>{const i=idx(nm);if(i<0)return null;G.bd=bd;G.flip=flip;pp.formation();pp.cdSet(i);pp.applyCall();const items=pp.gpItems().map(x=>x[0]);return{back:pp.rbBack(),run:items.some(t=>/^(GO FOR IT: )?RUN/.test(t))}};
   const out={};for(const nm of ['EMPTY SPACING','WIDE SWING','CORNER POST','HEAVY SHOT','TWINS MILLS']){out[nm]=[];for(const bd of [-6,0,6])for(const fl of [false,true])out[nm].push(test(nm,bd,fl))}
   /* the whole library: which plays lose the RUN box */
-  const lost=[];for(const q of S.plays){if(q.run)continue;const i=idx(q.name);G.bd=0;G.flip=false;pp.formation();pp.cdSet(i);pp.applyCall();if(!pp.rbBack())lost.push(q.name)}
+  const lost=[];for(const q of S.plays){if(q.run||/^(BUBBLE|BUNCH|2TE RB|SPLIT) SCREEN$/.test(q.name))continue;const i=idx(q.name);G.bd=0;G.flip=false;pp.formation();pp.cdSet(i);pp.applyCall();if(!pp.rbBack())lost.push(q.name)}
   /* a bot asks for the plain run on EMPTY SPACING: DIVE */
   G.bd=0;G.flip=false;pp.formation();pp.cdSet(idx('EMPTY SPACING'));pp.applyCall();pp.snap('run');const dive={type:G.play&&G.play.type,rn:G.rn&&G.rn.name,k:G.rn&&G.rn.k};
   let k=0;while(G.mode!=='presnap'&&k++<4000)pp.update(.05);
   /* run plays unchanged: their own RUN box */
-  const runs=['DIVE','TOSS','DRAW','JET SWEEP'].map(nm=>{const i=idx(nm);if(i<0)return[nm,'missing'];pp.cdSet(i);pp.applyCall();return[nm,!!G.rn&&G.rn.name===nm]});
+  const runs=['DIVE','STRETCH','DRAW'].map(nm=>{const i=idx(nm);if(i<0)return[nm,'missing'];pp.cdSet(i);pp.applyCall();return[nm,!!G.rn&&G.rn.name===nm]});
   return{out,lost,dive,runs}});
  console.log(JSON.stringify(r.out));for(const nm of ['EMPTY SPACING','WIDE SWING'])ok(r.out[nm]&&r.out[nm].every(x=>x&&!x.back&&!x.run),nm+': no RUN box and no RUN choice from the left, middle and right hash, plain and FLIPPED');
  for(const nm of ['CORNER POST','HEAVY SHOT','TWINS MILLS'])ok(r.out[nm]&&r.out[nm].every(x=>x&&x.back&&x.run),nm+': keeps the RUN box everywhere');

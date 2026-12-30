@@ -278,7 +278,7 @@ details.kpo>summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
  #top{padding-right:calc(var(--s4) + var(--pr))}
  #app.mn #mbody{max-width:900px;margin-left:auto;margin-right:auto}
  #app.gm .gh{background:#080d1c}
- #app.sh:not(.bare)::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--pt);background:var(--c-band);z-index:95;pointer-events:none}   /* league and menu screens: one navy band over the rail and the team-colored header */
+ #app.sh:not(.bare):not(.hm0)::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--pt);background:var(--c-band);z-index:95;pointer-events:none}   /* league and menu screens: one navy band over the rail and the team-colored header */
 }
 /* v3.55 TABLETS: the field canvases sit inside the side margins (--fm, set by fit(); 0 on phones) */
 #app.gm #c,#app.gm #cfg,#app.gm #ctp,#app.gm #cbg{left:var(--fm,0px);width:calc(100% - 2 * var(--fm,0px))}

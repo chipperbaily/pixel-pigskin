@@ -1,4 +1,4 @@
-const PPV=require('./ver.js');
+const PPV=require('./ver.js');process.env.PX_ALL='1';   /* #833: the whole library, also the plays that are not on PIXEL for now (glenv.js) */
 /* v3.14 check (Dec 10, 2026): the playbook tidy. usage: node v314.js */
 const make=require('./glenv.js');const fs=require('fs');
 let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};

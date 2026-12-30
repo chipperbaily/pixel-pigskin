@@ -1,6 +1,6 @@
 /* Gameplay #180 (Bots): the RB check-release never runs on the 5 screen plays (play.scr, pd.js; libv 15 puts scr:1 on books' copies, edited or not). usage: node v480scr.js [engine.js] */
 const fs=require('fs');const NEW=process.argv[2]||'/home/claude/pp/engine.js';let fails=0;const ok=(c,m)=>{if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
-const T=fs.readFileSync(NEW,'utf8').replace('root.PPENGINE={','root.__y={fixPlays,G:()=>G,S:()=>S,NFLC,SCR_PLAYS};root.PPENGINE={');
+const T=fs.readFileSync(NEW,'utf8').replace(/const PX_OUT=new Map\(Object\.entries\(\{[^}]*\}\)\)/,'const PX_OUT=new Map()').replace('root.PPENGINE={','root.__y={fixPlays,G:()=>G,S:()=>S,NFLC,SCR_PLAYS};root.PPENGINE={');
 function load(seed){const M=Object.create(Math);let s=seed||3;M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};const g={};new Function('Math','console','globalThis',T)(M,{log(){},warn(){},error(){}},g);return g}
 function snapVs(def,play,seed,edit){const g=load(seed||5),E=g.PPENGINE,H=E.hooks;E.newGame({});const G=E.G(),S=E.S();if(edit)edit(S);H.setDef(def);let k=0;while(!(G.mode==='presnap'&&G.poss==='me')&&k++<20000){E.bot(()=>.5);E.step(.033)}
  S.call=S.plays.findIndex(p=>p.name===play);H.applyCall();const r0=G.recs[3].route;E.INP.snap('pass');return{G,r0,rb:G.recs[3]}}

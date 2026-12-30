@@ -1,7 +1,7 @@
 /* JSDOM environment + simple hand-play bot for the v1.84 game log tests (old-bot decisions: throw at 1.2 s to the most open receiver, random run share). */
 const {JSDOM}=require('jsdom');const fs=require('fs');
 module.exports=function make(opts){opts=opts||{};
- const raw=fs.readFileSync(opts.index||process.env.PP_INDEX||'/home/claude/pp/index.html','utf8');
+ let raw=fs.readFileSync(opts.index||process.env.PP_INDEX||'/home/claude/pp/index.html','utf8');if(process.env.PX_ALL)raw=raw.replace(/const PX_OUT=new Map\(Object\.entries\(\{[^}]*\}\)\)/,'const PX_OUT=new Map()');
  const dom=new JSDOM(raw.replace(/<link[^>]*>/g,'').replace(/<script>\/\* font:[\s\S]*?<\/script>/,''),{runScripts:'outside-only',pretendToBeVisual:true,url:opts.url||'https://x.test/',beforeParse(w){w.__PBPOFF=true;w.__DRV=0;w.__PARKOFF=true;try{if(!opts.fresh){w.localStorage.setItem('pixelPigskin.style','coach');w.localStorage.setItem('pixelPigskin.tut','1');w.localStorage.setItem('pixelPigskin.fg','1')}}catch(e){}try{w.localStorage.setItem('pixelPigskin.timeouts','{"v":1,"on":0}')}catch(e){}/* v2.40: the opponent's late-drive timeouts are ON by default and change a trailing team's clock cost; these older suites compare exact drive times, so they start with TIMEOUTS OFF (v240.js covers ON) */if(opts.pre)opts.pre(w)}});
  const w=dom.window;const ctxStub=new Proxy({},{get:(t,k)=>k==='measureText'?(()=>({width:0})):(k in t?t[k]:(()=>{})),set:(t,k,v)=>{t[k]=v;return true}});
  w.HTMLCanvasElement.prototype.getContext=()=>ctxStub;const errs=[];w.console.error=e=>errs.push(String(e));

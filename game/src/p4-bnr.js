@@ -11,7 +11,7 @@ function bnHtml(b){const E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'
 let bnApp=null;
 /* v5.93 (#597): the two choices, painted on PIXEL's canvas (drawOverlay), stand in the box over STADIUM's field; the same words */
 const chText=()=>G.mode==='kickoff'?['KICKOFF','Kick deep = their ball at the 25   -   onside = one chance at your 46',chooseHint('DEEP','ONSIDE')]:G.mode==='patchoice'&&!GPL.on?['Extra point or two?','Kick = +1'+(kicksAuto()?'':' (you aim the kick)')+'   -   go for 2 = one play from the 2',chooseHint('KICK','GO FOR 2')]:null;
-function bnBox(){try{const ap=bnApp||(bnApp=document.getElementById('app')),ch=GMD&&G&&ap.classList.contains('n3id')&&chText(),b=ch?{t:ch[0],sub:ch[1]+'\n'+ch[2],col:'#ffd400'}:GMD&&G&&G.mode==='banner'&&G.bn,on=!!(b&&!(b.pre>0)&&!b.tdc&&b.t&&!(b.wf&&!b.n3h&&!b.dl)&&(ap.classList.contains('n3on')||!b.tc&&!b.slide));let e=document.getElementById('n3bn');
+function bnBox(){try{const ap=bnApp||(bnApp=document.getElementById('app')),ch=GMD&&G&&ap.classList.contains('n3id')&&chText(),b=ch?{t:ch[0],sub:ch[1]+'\n'+ch[2],col:'#ffd400'}:GMD&&G&&G.mode==='banner'&&G.bn,on=!!(b&&!(b.pre>0)&&!b.tdc&&!b.ln&&b.t&&!(b.wf&&!b.n3h&&!b.dl)&&(ap.classList.contains('n3on')||!b.tc&&!b.slide));let e=document.getElementById('n3bn');
  if(!e){if(!on)return;e=document.createElement('div');e.id='n3bn';e.setAttribute('role','status');e.hidden=true;ap.appendChild(e)}
  if(on){const k=b.t+'|'+b.sub+'|'+(b.dl||[]).join('|')+'|'+b.col+'|'+(b.n3h?1:0);if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=bnHtml(b)}}if(e.hidden===on)e.hidden=!on}catch(e){quiet('p4-bnr:bnBox',e)}}
 /* v1.60: the field goal unit as seen from behind the kicker: our line from the back, their rush from the front */

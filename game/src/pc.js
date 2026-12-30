@@ -15,30 +15,31 @@ function sugTop3Sheet(){const L=typeof sugSheet==='function'?sugSheet():null;if(
 const sugIdx=()=>{if(window.__NOSUG)return-1;const t=sugCached();return t.length?t[0].i:-1};
 /* FLIP: the play mirrored left to right (y -> 40 - y for every receiver); d and f stay, so routePath breaks to the mirrored side (the break side comes from y < 20) */
 const flipPlay=pl=>pl?Object.assign({},pl,{p:pl.p.map(s=>Object.assign({},s,{y:40-s.y}))},pl.run?{run:Object.assign({},pl.run,{h:[pl.run.h[0],-pl.run.h[1]]})}:null,pl.qp?{qp:Object.assign({},pl.qp,{s:-pl.qp.s})}:null):pl;   /* v4.93 (#208): a ROLL / BOOT side mirrors too */   /* v3.20: a run play's hole mirrors too (dy) */
+/* #833: a play that is not on PIXEL can't be the call there, wherever it was set: pxIdx (pd.js) gives its twin, or -1 */
 function cdSync(){const i=G.cs==='SUG'?sugIdx():G.cs==='PICK'?G.ci:-1;
  if(i>=0&&S.plays[i]){S.call=i;S.callN=S.plays[i].name}else{S.call=-1;delete S.callN}G.s0=S.call}
 /* called at every pre-snap (p2.js setPresnap), before formation() */
 function callInit(){
  if(!G||G.dfo||!S)return;pbUse();fixPlays();
  G.flip=false;G.sg=null;const m=cdMode();
- if(m==='KEEP'||S.plays.length<3){G.cs=S.call>=0&&S.call<S.plays.length?'PICK':'RND';G.ci=S.call>=0?S.call:-1;G.s0=S.call;PC.nxt=null;return}
+ if(m==='KEEP'||S.plays.length<3){const c=pxIdx(S.call);G.cs=c>=0?'PICK':'RND';G.ci=c;G.s0=S.call;PC.nxt=null;return}
  G.cs='SUG';G.ci=-1;
- if(PC.nxt){const j=S.plays.findIndex(p=>p.name===PC.nxt);PC.nxt=null;if(j>=0){G.cs='PICK';G.ci=j}}   /* CALL THIS PLAY in the designer: the next snap starts with it */
+ if(PC.nxt){const j=pxIdx(S.plays.findIndex(p=>p.name===PC.nxt));PC.nxt=null;if(j>=0){G.cs='PICK';G.ci=j}}   /* CALL THIS PLAY in the designer: the next snap starts with it */
  cdSync()}
 function callPlay(){
  if(DVF)return DVF;   /* v3.62 */
  if(G&&G.dfo)return G.dfo.cp||null; /* v2.58: DEFENSE ONLY: the brain's call (null = a random concept) */
  pbUse();   /* v2.53: the one playbook (pbk.js) */
  if(cdOn()&&S.call!==G.s0){   /* an outside write to S.call (an old reader and writer, a test, a bot) is this snap's pick; its name goes into S.callN before fixPlays can read the old one */
-  G.s0=S.call;G.cs=S.call>=0&&S.call<S.plays.length?'PICK':'RND';G.ci=G.cs==='PICK'?S.call:-1;if(G.cs==='PICK')S.callN=S.plays[S.call].name;else delete S.callN}
+  G.s0=S.call;G.ci=pxIdx(S.call);G.cs=G.ci>=0?'PICK':'RND';if(G.cs==='PICK')S.callN=S.plays[S.call].name;else delete S.callN}
  fixPlays();
- if(cdOn()){const i=G.cs==='SUG'?sugIdx():G.ci;return i>=0&&i<S.plays.length?S.plays[i]:null}
- return S.call>=0&&S.call<S.plays.length?S.plays[S.call]:null}
+ if(cdOn()){const i=pxIdx(G.cs==='SUG'?sugIdx():G.ci);return i>=0?S.plays[i]:null}
+ const i=pxIdx(S.call);return i>=0?S.plays[i]:null}
 /* where the call comes from right now: 'SUG' | 'PICK' | 'RND' (a suggestion with nothing to suggest, or a random call, is 'RND') */
-const cdIdx=()=>{if(!S||!Array.isArray(S.plays))return-1;if(!cdOn())return S.call>=0&&S.plays[S.call]?S.call:-1;const i=G.cs==='SUG'?sugIdx():G.ci;return S.plays[i]?i:-1};   /* the index of the play in use, without the outside-write check of callPlay (the draw loop reads it every frame) */
+const cdIdx=()=>{if(!S||!Array.isArray(S.plays))return-1;return pxIdx(!cdOn()?S.call:G.cs==='SUG'?sugIdx():G.ci)};   /* the index of the play in use, without the outside-write check of callPlay (the draw loop reads it every frame) */
 function cdSrc(){if(!G||G.dfo||G.cs===undefined)return null;return cdIdx()<0?'RND':cdOn()&&G.cs==='SUG'?'SUG':'PICK'}
 /* the call is made: i = playbook index, -1 = RANDOM */
-function cdSet(i){const ok=i>=0&&S.plays[i];S.call=ok?i:-1;if(ok)S.callN=S.plays[i].name;else delete S.callN;
+function cdSet(i){i=pxIdx(i);const ok=i>=0;S.call=ok?i:-1;if(ok)S.callN=S.plays[i].name;else delete S.callN;
  if(G&&G.cs!==undefined){G.s0=S.call;G.cs=ok?'PICK':'RND';G.ci=S.call}
  if(!cdOn()&&ok){sugSit();sugNote(S.plays[i])}   /* the old way: the recent list takes a pick at the tap; with v3.18 it takes the play that was snapped (callSnap) */
  save()}
@@ -46,12 +47,12 @@ function cdSet(i){const ok=i>=0&&S.plays[i];S.call=ok?i:-1;if(ok)S.callN=S.plays
 function callSnap(type){if(!G||G.dfo||!cdOn())return;const p=callPlay();if(p&&(type==='pass'||p.run)){sugSit();sugNote(p)}}
 const callName=()=>{const p=callPlay();return p?p.name:'RANDOM'+(G&&G.cpt?': '+G.cpt.name:'')};
 function setRoutes(keep){
- const cp=G&&G.ckRun?(NFLC.find(q=>q.name==='DIVE')||callPlay()):callPlay();let pl=cp||(keep&&G.cpt?G.cpt:(G.cpt=pick(rzNow()?NFLC.filter(q=>isRz(q)||NFLR.includes(q)&&sitOk(q)):NFLR.filter(q=>q.name!=='HAIL MARY'))));if(cp)G.cpt=null;   /* v4.09: a CHECK to RUN plays DIVE this down */
+ const cp=G&&G.ckRun?(NFLC.find(q=>q.name==='DIVE')||callPlay()):callPlay();let pl=cp||(keep&&G.cpt?G.cpt:(G.cpt=pick(rzNow()?NFLC.filter(q=>isRz(q)||NFLR.includes(q)&&sitOk(q)):NFLR.filter(q=>q.name!=='HAIL MARY'&&!pxOut(q)))));if(cp)G.cpt=null;   /* v4.09: a CHECK to RUN plays DIVE this down */
  const l=G.los;if(G.flip&&pl)pl=flipPlay(pl);   /* v3.18: FLIP mirrors y before anything else (hashDy, playToRoute, r.yb) reads it */
  const bd=BD(),dy=pl&&bd?hashDy(pl,bd):null;   /* v3.06: hash start: the set moves with the ball (pd.js hashDy); bd 0 is exactly the old path */
  G.recs.forEach((r,i)=>{
   r.hot=0;r.sitHot=0;r.sit=null;r.dn=null;r.optBr=null;r.optT=0;r.chkd=0;r.chkBr=null;r.cky0=null;r.sfd=0;r.sfBr=null;   /* v4.09 (ors.js) */
-  if(pl){const q=dy?playToRouteDy(pl,i,l,dy[i]):playToRoute(pl,i,l);r.x=r.x0=clamp(q.x,-9.5,108);r.y=r.y0=q.y;r.yb=pl.p[i].y;r.path=q.path;r.cont=q.cont;r.pi=0;r.route=q.route;r.rd=pl.p[i].d}
+  if(pl){const q=dy?playToRouteDy(pl,i,l,dy[i],bd):playToRoute(pl,i,l);r.x=r.x0=clamp(q.x,-9.5,108);r.y=r.y0=q.y;r.yb=pl.p[i].y;r.path=q.path;r.cont=q.cont;r.pi=0;r.route=q.route;r.rd=pl.p[i].d}
   else{r.x=r.x0=Math.max(-9.5,l+DEFA[i][0]);r.y=r.y0=DEFA[i][1];delete r.yb;mkRoute(r,i)}});
  /* v3.20: a RUN play: G.rn = {name, k, c, hole} (the hole in game yards: los + dx, the ball's y + dy, already mirrored by FLIP); the carrier's route points ARE the hole and RUN_UP yards upfield, so the arrow on the field is where he goes */
  G.rn=null;G.plUsed=pl;G.qp=pl&&pl.qp&&!pl.run?{k:pl.qp.k,s:pl.qp.s}:null;   /* v4.93 (#208): the QB path of a ROLL / BOOT play (p2.js qpSnap) */   /* v4.09: the play as run (flipped): HOT comes from its read order */
@@ -130,7 +131,7 @@ const SUG_RECN=8,SUG_REC=[1.3,1.1,.9,.7,.55,.4,.3,.2],SUG_GAMEP=.15,SUG_GAMEX=1.
    boost instead (SUG_FAV_VAR x): plays that run at least two of its routes from the same spots (sugSim), a different look at the same idea. */
 const SUG_FAV=.9,SUG_FAV_VAR=.75;
 const sugFavGap=()=>{const L=S&&S.diff|0;return L>=8?5:L>=5?3:1};
-function sugFav(pl){let fav;try{fav=favList()}catch(e){fav=S&&S.fav}if(!Array.isArray(fav)||!fav.length)return 0;
+function sugFav(pl){let fav;try{fav=favNow()}catch(e){fav=S&&S.fav}if(!Array.isArray(fav)||!fav.length)return 0;
  const rec=PC.rec.slice(0,sugFavGap());
  if(fav.includes(pl.name))return rec.includes(pl.name)?0:SUG_FAV;
  for(const n of rec){if(!fav.includes(n))continue;const f=(S.plays||[]).find(q=>q.name===n);if(f&&f.p&&pl.p&&sugSim(f,pl)>=2)return SUG_FAV*SUG_FAV_VAR}
@@ -150,7 +151,7 @@ const sitEndNow=()=>{try{if(!G)return false;const h=G.qLen*2,line=G.ot?0:(G.half
 const RZ_ROOM=10,RZ_SUG=9,RZ_JIT=4,RZ_FAR={px:['BACK ANGLE','SWITCH'],nw:['RUB SLANT','TE POP']};   /* RZ_FAR: from 7 yd and more these score least on that engine (150 tries a play and spot, #706) */
 const rzNow=()=>!!G&&!G.dfo&&G.poss!=='op'&&100-G.los<=RZ_ROOM,isRz=p=>!!p&&!p.run&&RZ_SET.has(p.name);
 const rzDeep=p=>!!p&&!p.run&&!isRz(p)&&NFLC.some(q=>q.name===p.name)&&!pbMine(p)&&sugFeat(p).R.filter(r=>r.end>RZ_ROOM+8).length>=2;
-const sitOk=p=>!p||(p.sit==='end'?sitEndNow():isRz(p)?rzNow():!(rzNow()&&rzDeep(p)));
+const sitOk=p=>!p||!pxOut(p)&&(p.sit==='end'?sitEndNow():isRz(p)?rzNow():!(rzNow()&&rzDeep(p)));
 function sugTop3(book){book=book||S.plays;if(!G||!S||!book||book.length<3)return[];const s=sugSit();
  const qpOk=sugQpOk(),all=book.map((p,i)=>p.run||(p.pa&&!p.qp&&!isRz(p))||(p.qp&&!qpOk)/* v5.05 (#223): below level SUG_QP_LV a QB-path play (SPRINT OUT, ROLL SMASH, BOOTLEG) is never suggested; v5.08: from level 8 it ranks with the passes, at most one in SUG_QP_GAP calls */||!sitOk(p)?null:({p,i,...sugScore(p,s,sugJit(i))})).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i),out=[];   /* v3.20: the pass ranking never sees a run play or a play-action play (they come in below, by their own rules) */   /* v5.05 (#223): nor a play with a QB path (SPRINT OUT, ROLL SMASH, BOOTLEG): never suggested, so never the PLAY CALL default or a CHECK swap; still on the sheet (SUG_QP is gone) */
  for(const c of all){if(out.every(o=>sugSim(o.p,c.p)<3))out.push(c);if(out.length===3)break}
@@ -217,8 +218,10 @@ const playTag=pl=>TYSH[playType(pl)]+' · '+formGroup(pl)+(playMax(pl)?' + MAX':
 const pbMine=p=>!NFLC.some(q=>q.name===p.name&&pbSameP(q,p));
 /* FAVORITES: S.fav = play NAMES, one array that is also PBK.fav (pbk.js), written into the playbook key with the book. Rename moves the name, delete removes it. */
 const favList=()=>{pbUse();return S.fav||(S.fav=PBK.fav||(PBK.fav=[]))};
-const favHas=n=>!!S&&Array.isArray(S.plays)&&favList().includes(n);
-function favToggle(n){const l=favList(),i=l.indexOf(n);if(i>=0)l.splice(i,1);else l.push(n);save()}
+/* #839: on PIXEL the star of a play that is out there stands on its twin; the list itself is not changed until he taps the star */
+const favNow=()=>[...new Set(favList().map(pxTwin).filter(Boolean))];
+const favHas=n=>!!S&&Array.isArray(S.plays)&&favNow().includes(n);
+function favToggle(n){const l=favList();if(favHas(n)){for(let i=l.length-1;i>=0;i--)if(l[i]===n||pxTwin(l[i])===n)l.splice(i,1)}else if(!l.includes(n))l.push(n);save()}
 function favRename(o,n){if(!S||!Array.isArray(S.fav)||o===n)return;const i=S.fav.indexOf(o);if(i>=0&&!S.plays.some(p=>p.name===o))S.fav[i]=n}
 function favDrop(n){if(!S||!Array.isArray(S.fav))return;const i=S.fav.indexOf(n);if(i>=0&&!S.plays.some(p=>p.name===n))S.fav.splice(i,1)}
 function openCalls(){try{tutMove('calls')}catch(e){quiet('pc:openCalls',e)}
@@ -226,7 +229,7 @@ function openCalls(){try{tutMove('calls')}catch(e){quiet('pc:openCalls',e)}
  PLC.reset();callPlay();PC.on=true;show('pcs');PLC.paint();try{$('pcs').querySelector('.kcb.on,.kcb').focus({preventScroll:true})}catch(x){quiet('pc:openCalls',x)}}   /* the sheet itself is plc.js (v5.98); it is on the screen first, so the pictures know their size */
 function closeCalls(){PC.on=false;show(null)}
 /* a play is called from the sheet or its info page: i = playbook index, -1 = PICK ONE FOR ME; fl = mirrored for this snap */
-function pcCall(i,fl){cdSet(i);if(G)G.flip=!!fl;if(i>=0&&S.plays[i])PLC.count(S.plays[i].name);closeCalls();applyCall()}
+function pcCall(i,fl){i=pxIdx(i);cdSet(i);if(G)G.flip=!!fl;if(i>=0&&S.plays[i])PLC.count(S.plays[i].name);closeCalls();applyCall()}
 function applyCall(keep){if(G&&G.mode==='presnap'){setRoutes(keep);alignDef();updCtl()}}
 function cdFlip(){if(!G||G.mode!=='presnap'||G.dfo)return;G.flip=!G.flip;applyCall(1)}
 /* ----- v3.69 TAP THE GAP (game logic only: p4.js draws the markers and handles the taps, dfo.js picks for the computer).

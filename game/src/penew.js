@@ -8,7 +8,7 @@ const penPack=()=>typeof PPNEW!=='undefined'&&PPNEW&&PPNEW.ver===1?PPNEW:null;
 const penOn=()=>!!(G&&G.eng==='new'&&!G.rk&&!G.dfo&&!G.online&&!OL.on);
 let PEN_DEFS=null;const penDefs=()=>{const P=penPack();if(!P)return null;if(!PEN_DEFS)try{PEN_DEFS=new Set(P.list().defs)}catch(e){PEN_DEFS=new Set()}return PEN_DEFS};
 const PEN_NO=new Set(['read','wing']);
-function penCallOk(pl){if(!penOn())return true;const k=pl&&pl.run&&pl.run.k;return !(k&&PEN_NO.has(k))}
+function penCallOk(pl){if(!penOn())return!pxOut(pl);const k=pl&&pl.run&&pl.run.k;return !(k&&PEN_NO.has(k))}
 /* an unknown defense plays as its card (DEF_BMAP) */
 function penDef(d){try{const L=penDefs();if(!penOn()||!d||!L||L.has(d.id))return d;const c=DEF_BMAP[d.id];const o=c&&L.has(c)?(DFA().find(x=>x.id===c)||DEFD.find(x=>x.id===c)):null;if(o){PEN.nd++;return o}}catch(e){quiet('penew:penDef',e)}return d}
 function penSig(){const cp=typeof callPlay==='function'?callPlay():null;return[G.los,G.down,G.fd,G.bd,G.pat?1:0,cp?cp.name:'',G.flip?1:0,G.mot?G.mot.i+':'+(G.mot.done?1:0):'',G.ckRun?1:0,G.ckHot?1:0,G.ckSw,G.def&&G.def.id,G.look&&G.look.id,G.rn&&G.rn.hole?Math.round(G.rn.hole.y*2):''].join('|')}

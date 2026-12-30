@@ -1,4 +1,4 @@
-const PPV=require('./ver.js');
+const PPV=require('./ver.js');process.env.PX_ALL='1';   /* #833: the whole library, also the plays that are not on PIXEL for now (glenv.js) */
 /* v4.94 (#211): 81 with SPRINT OUT, ROLL SMASH, BOOTLEG. v4.18: the library is 78 (+ the double moves, INSIDE ZONE, STRETCH, HAIL MARY; HAIL MARY and OUT AND UP are library plays again) */
 /* v3.05 check (Dec 9, 2026): the 59-play list is the standard playbook.
    usage: node v305.js   (light: no season sweeps) */

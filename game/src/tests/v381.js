@@ -6,7 +6,8 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  const src=fs.readFileSync('/home/claude/pp/index.html','utf8');ok(PPV.ver('3.81').test(src)&&PPV.sw('151').test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.81, sw.js pp-v151');
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const page=async(W,H,extra)=>{const c=await b.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true});await c.addInitScript(`localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1');`+(extra||''));
-  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);
+  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.evaluate(()=>__pp.pxAll&&__pp.pxAll());   /* #833: this test is about the plays themselves, also those that are not on PIXEL for now */
+ 
   await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('AUTOC',0);pp.openExh();document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2)});return{p,c,errs}};
  const{p,c,errs}=await page(844,390);
  const r=await p.evaluate(()=>{const pp=window.__pp,G=pp.G(),S=pp.S(),idx=nm=>S.plays.findIndex(q=>q.name===nm),out={},O=pp.OPT();

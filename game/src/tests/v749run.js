@@ -18,5 +18,5 @@ for(const bd of[0,-6,6])for(const fl of[0,1]){const X=[];let hole=0;for(let k=0;
  ok(z.n>60&&z.c/z.n>.75&&z.u/z.n>.65,`3 the QB rolls 7 yd: a zone man comes up on ${z.c} of ${z.n}, somebody outside of him near the line on ${z.u}; 0 BLITZ ${m.c} of ${m.n}: the man whose back stayed in to block`)}
 {const r=JSON.parse(E(`(()=>{const old={name:'JET SWEEP',ds:'x',run:{k:'jet',c:2,h:[5,-6]},p:JSON.parse(JSON.stringify(OLDJET.p))},ed=JSON.parse(JSON.stringify(old));ed.p[1].d=15;const keep=S.plays,v=S.libv,o=[];for(const j of[old,ed]){S.plays=keep.map(p=>p.name==='JET SWEEP'?JSON.parse(JSON.stringify(j)):p);S.libv=17;fixPlays();const q=S.plays.find(p=>p.name==='JET SWEEP');o.push([S.libv,q.run.h.join(),q.p[2].y,q.p[1].d])}S.plays=keep;S.libv=v;return JSON.stringify(o)})()`));
  ok(r[0][0]>=18&&r[0][1]==='1,-9'&&r[0][2]===24,'4 a book with the old JET SWEEP gets the new one ('+r[0].join(' ')+')');ok(r[1][1]==='5,-6'&&r[1][3]===15,'4 one he changed himself stays ('+r[1].join(' ')+')')}
-ok(/Math\.max\(0,2\.2-dd\)\*\.1-/.test(src),'5 one number for a man right there, short and deep');
+ok(/\(CT\.free-c0\)\*Math\.min\(1,dd\/CT\.r\)/.test(src),'5 one number for a man right there, short and deep');
 console.log(bad?bad+' FAILED':'ALL OK');process.exit(bad?1:0);

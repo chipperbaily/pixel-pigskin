@@ -37,14 +37,14 @@ const TRN_SOFT={c2:'Cover 2: the seam between the safeties, and the sideline beh
  '2mrat':'2-Man rat: a rat sits in the middle. Work the outside.',b1:'Blitz with Cover 1: 6 rush, man behind. Hot routes, screens and slants.',
  c0:'0 blitz: no deep help. One quick throw, or a deep shot, beats it.',bear:'Bear front: the box is loaded. Throw outside or use play-action.',
  gl62:'Goal line 6-2: everyone in the box. Play-action and fades.',pv:'Prevent: soft underneath. Run it and throw short.'};
-const trnBook=()=>{try{return(pbList()||[]).filter(p=>p&&p.name)}catch(e){return[]}};
+const trnBook=()=>{try{return(pbList()||[]).filter(p=>p&&p.name&&!pxOut(p))}catch(e){return[]}};
 const trnDefList=()=>{const adv=styShows('allDefenses');const b=DEF_BASIC_IDS.map(id=>DEFD.find(d=>d.id===id)).filter(Boolean);
- return adv?b.concat(DEFD.filter(d=>!DEF_BASIC_IDS.includes(d.id)&&!d.dfoOnly)):b};
+ return adv?b.concat(dfAll().filter(d=>!DEF_BASIC_IDS.includes(d.id)&&!d.dfoOnly)):b};
 const trnDefName=id=>{if(id==='RND')return'RANDOM';const d=DEFD.find(x=>x.id===id);return d?d.name:String(id).toUpperCase()};
 const trnCard=d=>{try{return d?(d.card||(typeof dfBasicId==='function'?dfBasicId(d.id):d.id)):null}catch(e){return d&&d.id}};
 
 /* ----- the door, and the PLAYBOOK to pick from ----- */
-function trnOpen(from){if(OL.on)return;TRN.from=from||'hp';trnClose();const defs=trnDefList();if(TRN.def!=='RND'&&!defs.some(d=>d.id===TRN.def))TRN.def='c3';if(TRN.play!=='SUG'&&!trnBook().some(p=>p.name===TRN.play)&&!TRN_TK.test(TRN.play))TRN.play='SUG';trnGo()}
+function trnOpen(from){if(OL.on)return;TRN.from=from||'hp';trnClose();TRN.def=TRN.def==='RND'?'RND':pxDef(TRN.def);const defs=trnDefList();if(TRN.def!=='RND'&&!defs.some(d=>d.id===TRN.def))TRN.def='c3';TRN.play=pxTwin(TRN.play)||TRN.play;if(TRN.play!=='SUG'&&!trnBook().some(p=>p.name===TRN.play)&&!TRN_TK.test(TRN.play))TRN.play='SUG';trnGo()}
 function trnPick(def){trnClose();const el=document.createElement('div');el.id='trno';el.className='screen ovp on';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',def?'Pick a defense':'Pick a play');$('app').appendChild(el);
  BOK.pick=BOK.sub=def?'bd':'bo';BOK.pg=0;BOK.grp=[];pbUse();el.innerHTML='<div id="trnp" class="rkpg"></div>';el.firstChild.addEventListener('click',boTap);boDraw()}
 /* the PLAYBOOK answers: a play's name, a defense's id, 'any', or nothing (BACK) */
@@ -80,7 +80,7 @@ const trnSub=()=>(TRN_SPOT[TRN.spot]||TRN_SPOT['25']).t+' · 1ST & '+(TRN.spot==
 /* every snap: the defense call (and with VARY OFF its look), the play, the top line */
 function trnForce(keep){if(keep&&TRN.cur&&TRN.def==='RND'){DEFFORCE=TRN.cur;LOOKFORCE=TRN.vary?null:TRN.cur;return}const L=trnDefList();let id=TRN.def;if(id==='RND'){const d=L[Math.floor(Math.random()*L.length)];id=d?d.id:'c3'}TRN.cur=id;DEFFORCE=id;LOOKFORCE=TRN.vary?null:id}
 function trnArm(){if(!G||!G.trn)return;
- TRN.miss=false;PRC.arm();const tp=TRN.play==='SUG'&&PRC.re()||TRN.play;if(!G.dfo&&tp!=='SUG'){const i=S.plays.findIndex(p=>p.name===tp);if(i>=0){try{cdSet(i);applyCall()}catch(e){quiet('trn:trnArm',e)}}else if(trnTrick(tp))penTrickCall(tp);else TRN.miss=TRN.play!=='SUG'}   /* v5.46: a play that is not in the book is said, not quietly swapped */
+ TRN.miss=false;PRC.arm();const tp0=TRN.play==='SUG'&&PRC.re()||TRN.play,tp=pxTwin(tp0)||tp0;if(!G.dfo&&tp!=='SUG'){const i=S.plays.findIndex(p=>p.name===tp&&!pxOut(p));if(i>=0){try{cdSet(i);applyCall()}catch(e){quiet('trn:trnArm',e)}}else if(trnTrick(tp))penTrickCall(tp);else TRN.miss=TRN.play!=='SUG'}   /* v5.46: a play that is not in the book is said, not quietly swapped */
  trnTop()}
 /* the line on top is the quiz's only (qpx.js writes it); everything else is on the row */
 function trnTop(){try{let e=document.getElementById('trnt');if(!G||!G.trn||!QPX.quizOn()){if(e)e.remove()}else if(!e){e=document.createElement('div');e.id='trnt';(document.getElementById('app')||document.body).appendChild(e)}}catch(x){quiet('trn:trnTop',x)}PRC.draw()}

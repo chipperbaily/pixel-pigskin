@@ -1,4 +1,4 @@
-const PPV=require('./ver.js');
+const PPV=require('./ver.js');process.env.PX_ALL='1';   /* #833: the whole library, also the plays that are not on PIXEL for now (glenv.js) */
 /* v3.06 check (Dec 9, 2026): HASH STARTS. usage: node v306.js (light: 3 short games, no sweeps). Needs the v3.05 build at /mnt/user-data/outputs/v305/index.html for the HASHSTART-off comparison (skipped when absent). */
 const make=require('./glenv.js');const fs=require('fs');
 let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else console.log('ok   '+m)};

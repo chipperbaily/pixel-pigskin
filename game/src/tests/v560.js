@@ -17,7 +17,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const tap=async(x,y)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await sleep(40);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
   const at=sel=>p.evaluate(sel=>{for(const e of document.querySelectorAll(sel)){const r=e.getBoundingClientRect();if(r.width<2||r.height<2||e.closest('[hidden],[data-ctl-off]'))continue;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')continue;const x=r.left+r.width/2,y=r.top+r.height/2,t=document.elementFromPoint(x,y);if(t&&!(t===e||e.contains(t)))continue;return{x,y}}return null},sel);
   const tapEl=async sel=>{for(let i=0;i<30;i++){const q=await at(sel);if(q){await tap(q.x,q.y);return true}await sleep(250)}return false};
-  const G=()=>p.evaluate(()=>{const g=__pp.G();if(!g)return null;const v=__pp.N3.v,bn=document.getElementById('n3bn');return{m:g.mode,poss:g.poss,r:__pp.N3.ready,held:!!(g.bn&&g.bn.n3h),bt:g.bn&&g.bn.t,clock:g.clock,walk:!!(v&&v.walking&&v.walking()),box:!!(bn&&!bn.hidden),boxTx:bn?bn.textContent:'',ball:__pp.PEN.p&&__pp.PEN.p.state&&__pp.PEN.p.state.ball&&__pp.PEN.p.state.ball.state}});
+  const G=()=>p.evaluate(()=>{const g=__pp.G();if(!g)return null;const v=__pp.N3.v,bn=['n3ln','n3bn'].map(i=>document.getElementById(i)).find(e=>e&&!e.hidden)||null;return{m:g.mode,poss:g.poss,r:__pp.N3.ready,held:!!(g.bn&&g.bn.n3h),bt:g.bn&&g.bn.t,clock:g.clock,walk:!!(v&&v.walking&&v.walking()),box:!!(bn&&!bn.hidden),boxTx:bn?bn.textContent:'',ball:__pp.PEN.p&&__pp.PEN.p.state&&__pp.PEN.p.state.ball&&__pp.PEN.p.state.ball.state}});
   await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__pp);await sleep(800);
   await p.evaluate(()=>{__pp.newFranchise('OF',0);__pp.openHome();__pp.setSet('n3pass','BUTTONS')});await sleep(500);
   await tapEl('[data-tt="qp"]');await sleep(400);await p.evaluate(()=>{__pp.setSet('engine','new');if(__pp.HOME)__pp.renderHome()});await sleep(200);await tapEl('[data-xh="go"]');
@@ -30,7 +30,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    for(let i=0;i<200;i++){g=await G();if(g.m!=='live')break;await sleep(60)}
    for(let i=0;i<40;i++){g=await G();if(g.m==='banner'&&g.box)break;await sleep(60)}plays++;
    if(!g.held){other++;continue}   /* a TD, turnover or kick: timed as before */
-   held++;const c0=g.clock;await sleep(3000);const g2=await G();if(g2.m==='banner'&&g2.held&&g2.box)stayed++;if(/TAP FOR THE NEXT PLAY/.test(g2.boxTx))hint++;if(g2.clock===c0)clockKept++;
+   held++;const c0=g.clock;await sleep(3000);const g2=await G();if(g2.m==='banner'&&g2.held&&g2.box)stayed++;if(/TAP( FOR THE NEXT PLAY)?/.test(g2.boxTx))hint++;if(g2.clock===c0)clockKept++;
    if(!shot){await p.screenshot({path:'/tmp/v560-'+sty+'-held.png'});shot=true}
    const W=await p.evaluate(()=>[innerWidth,innerHeight]);await tap(W[0]*.5,W[1]*.62);
    let out=false;for(let i=0;i<10;i++){const g3=await G();if(g3.m!=='banner'){out=true;break}await sleep(50)}if(out)oneTap++;

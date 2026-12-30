@@ -68,7 +68,7 @@ Object.assign(CAS_CON,{'RED ZONE':['Made for the last ten yards','Plays for when
  'BACK ANGLE':['The runner cuts up the middle','The running back starts outside, then cuts up the middle.'],
  'DOUBLE CROSS':['Two men cross in the end zone','Two men cross at different depths; throw to the one who comes free.']});
 const CAS_TYPE={QUICK:'Quick, short throw',MIDDLE:'Medium throw',DEEP:'Deep throw',SIDELINE:'Throw to the sideline',SCREEN:'Throw behind the blockers',RUN:'Hand it off',MAX:'Extra blockers, then a deep throw'};
-function casCon(p){try{if(!p)return null;if(p.name==='SINGLE WING')return['Snap it to the runner','The ball goes straight to the runner. He follows his blockers around the end.'];if(p.name==='QB SNEAK'||isRz(p))return CAS_CON[p.name];const c=OFF_CONCEPTS.find(c=>c.plays.includes(p.name));if(c&&CAS_CON[c.k])return CAS_CON[c.k];if(c&&c.k==='SITUATIONAL'&&/HAIL/.test(p.name))return CAS_CON['HAIL MARY'];return null}catch(e){return null}}
+function casCon(p){try{if(!p)return null;if(p.name==='SINGLE WING')return['Snap it to the runner','The ball goes straight to the runner. He follows his blockers around the end.'];if(p.name==='TE SEAM')return['Tight end, deep up the middle','The tight end runs deep up the middle; the outside men turn to the sideline.'];if(p.name==='QB SNEAK'||isRz(p))return CAS_CON[p.name];const c=OFF_CONCEPTS.find(c=>c.plays.includes(p.name));if(c&&CAS_CON[c.k])return CAS_CON[c.k];if(c&&c.k==='SITUATIONAL'&&/HAIL/.test(p.name))return CAS_CON['HAIL MARY'];return null}catch(e){return null}}
 function casLine(p){try{if(!p)return'';const c=casCon(p);if(c)return c[0];let t='';try{t=playMax(p)?'MAX':playType(p)}catch(e){quiet('sy:casLine',e)}if(p.run)t='RUN';return CAS_TYPE[t]||'Medium throw'}catch(e){return''}}
 function casInfo(p){const c=casCon(p);return c?c[1]:casLine(p)+'.'}
 /* the CASUAL SUGGESTED reason (first card of CALL A PLAY): the first that applies */
@@ -119,7 +119,7 @@ function sugSheet(){try{if(!S||!S.plays||typeof ofxLv!=='function')return null;c
  return null}catch(e){return null}}
 function starterIdx(){const want={QUICK:2,MIDDLE:3,DEEP:2,SIDELINE:1,SCREEN:1,RUN:2,MAX:1},got={},out=[];
  if(!S||!S.plays)return out;
- S.plays.forEach((p,i)=>{if(p&&(p.run&&p.run.k==='wing'||isRz(p)))return;   /* v4.08: SINGLE WING is in ALL PLAYS, never a starter */let t;try{t=playMax(p)?'MAX':playType(p)}catch(e){return}if((got[t]|0)<(want[t]|0)){got[t]=(got[t]|0)+1;out.push(i)}});
+ S.plays.forEach((p,i)=>{if(p&&(p.run&&p.run.k==='wing'||isRz(p)||pxOut(p)))return;   /* v4.08: SINGLE WING is in ALL PLAYS, never a starter */let t;try{t=playMax(p)?'MAX':playType(p)}catch(e){return}if((got[t]|0)<(want[t]|0)){got[t]=(got[t]|0)+1;out.push(i)}});
  return out}
 /* ----- AUTO KICKS: a fair average pull: straight at the posts (the wind is not aimed for) with enough power to get there ----- */
 function autoKick(){const a=G&&G.ka;if(!a||G.mode!=='kickaim')return;const pw=clamp(a.dist/a.maxR*1.15+.05,.1,1);kickFire(0,pw*140)}

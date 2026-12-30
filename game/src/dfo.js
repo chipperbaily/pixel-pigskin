@@ -8,12 +8,13 @@ const DFO_N=8,DFO_PRE=1.6,DFO_MID=5;                                            
 const DFO_SK=['casual','casual','default','default','strong','strong','strong','strong','strong','strong']; /* the brain's preset by LEVEL: 1-2 casual, 3-4 default, 5-10 strong (waits, dodges; DFO_Q below). The `tester` preset is left out: against this defense it never waits and threw 4.9 interceptions a game */
 /* #783, #804 (Check, Dec 29 and 30), by level: [he waits for his man, s; he lets go when a rusher is within, yd; he misses the spot by up to, yd]. So he is sacked on 4 to 8 passes in 100, and scores more the higher the level.
    Before: 5 to 7 waited for a pocket that no longer lasts so long; 8 to 10 (`bomber`) threw deep early and were easier to stop than 5; 1 to 4 threw so soon that nobody ever got to him. 1 and 2 (`casual`) also take longer to let go, so they wait less; 10 lets go a little quicker (RT) */
-const DFO_Q=[[1,1.4,2.4],[1,1.4,1.6],[1.3,1.4,1.7],[1.3,1.4,1.2],[1.3,1.4,1.4],[1.3,1.4,1.1],[1.3,1.4,.9],[1.3,1.45,.4],[1.35,1.5,.2],[1.4,1.4,.1]];
+/* #834, Dec 30: measured once more on the new coverage, blitz, catch and pick: points a drive at levels 1 to 10 about 1.1 1.3 1.5 1.7 2.0 2.1 2.3 2.5 2.6 2.8 since #846 (the NFL about 2), sacked on 4 to 7 in 100, picked 15 to 7%. A LIST: measure it again when the play changes */
+const DFO_Q=[[1,1.4,2.4],[1,1.4,1.6],[1.3,1.4,2.1],[1.3,1.4,1.9],[1.3,1.4,1.3],[1.3,1.4,1.1],[1.3,1.4,.8],[1.3,1.45,.4],[1.35,1.45,.2],[1.6,1.42,0]];
 const dfoBrain=()=>{const l=DIFF()-1,q=DFO_Q[l],o={MINWAIT:q[0],FEEL:q[1],AIMERR:q[2]};if(l===9)o.RT='0.09,0.22';return BRAIN.makeBrain({skill:DFO_SK[l],rng:()=>grn(),params:o})};
 const dfoSt0=()=>({poss:0,pts:0,stops:0,sacks:0,ints:0,fum:0,plays:0,yds:0,tds:0,fgs:0,fgm:0,punts:0,downs:0,defTD:0,tkl:0,first:0});
 const dfoXy=d=>({x:d.x,y:d.y,vx:d.vx,vy:d.vy,k:d.k});
 /* the brain's playbook: every concept except HAIL MARY, as bot10 builds it (the route end points as the game draws them) */
-function dfoPbk(){return NFLR.filter(q=>q.name!=='HAIL MARY').map(q=>({name:q.name,routes:q.p.filter(s=>s.t!=='block').map(s=>{let end;try{const r=routePath(s,s.x,s.y);end=r.pts&&r.pts.length?r.pts[r.pts.length-1]:{x:s.x+(s.d||0),y:s.y}}catch(e){end={x:(s.d||0),y:s.y}}return{t:s.t,d:s.d,y:s.y,end}})}))}
+function dfoPbk(){return NFLR.filter(q=>q.name!=='HAIL MARY'&&!pxOut(q)).map(q=>({name:q.name,routes:q.p.filter(s=>s.t!=='block').map(s=>{let end;try{const r=routePath(s,s.x,s.y);end=r.pts&&r.pts.length?r.pts[r.pts.length-1]:{x:s.x+(s.d||0),y:s.y}}catch(e){end={x:(s.d||0),y:s.y}}return{t:s.t,d:s.d,y:s.y,end}})}))}
 /* the offense's ratings are the opponent's single OFF number, the defense is yours: RO() and RR() (p1.js, p2.js) read these while G.dfo is set */
 function dfoRatings(off,def){return{r:{qb:off,wr:off,rb:off,ol:off,def,k:off},ro:{qb:{arm:off,acc:off},wr:[0,1,2].map(()=>({spd:off,cat:off})),te:{spd:off,cat:off},k:{acc:off,rng:off}}}}
 function dfoStart(auto){
@@ -53,9 +54,9 @@ function dfoCalled(sch,sel){
  G.mode='presnap';D.T=DFO_PRE;updCtl()}
 /* v3.20: THE COMPUTER'S RUN PLAY (DEFENSE ONLY's offense; the brain's run rate is unchanged, only what the run is). 3rd or 4th and 2 or less, or inside the 3: DIVE 60, TOSS 40. 2nd or 3rd and 7 or more: DRAW 50, TOSS 25, JET SWEEP 25. Otherwise DIVE 35, TOSS 30, JET SWEEP 25, DRAW 10. The bots and the balance harness call snap('run') themselves and keep the plain run. (The drive sim odTry only writes 'Run +N', so it has no play to pick.) */
 function dfoRunPlay(){
- const tg=Math.max(1,G.fd>=100?100-G.los:G.fd-G.los),W=(G.down>=3&&tg<=1)||100-G.los<=1?[['sneak',45],['dive',30],['toss',25]]:(G.down>=3&&tg<=2)||100-G.los<=3?[['dive',30],['power',30],['toss',40]]:(G.down===2||G.down===3)&&tg>=7?[['draw',50],['toss',25],['jet',25]]:[['dive',17.5],['power',17.5],['toss',20],['read',10],['jet',25],['draw',10]];   /* v3.81: TOSS gives 10 points to READ OPTION on normal downs */   /* v3.77: QB SNEAK at 1 yard (3rd/4th, or the goal line); POWER takes half of DIVE's share elsewhere */
+ const tg=Math.max(1,G.fd>=100?100-G.los:G.fd-G.los),W=((G.down>=3&&tg<=1)||100-G.los<=1?[['sneak',45],['dive',30],['toss',25]]:(G.down>=3&&tg<=2)||100-G.los<=3?[['dive',30],['power',30],['toss',40]]:(G.down===2||G.down===3)&&tg>=7?[['draw',50],['toss',25],['jet',25]]:[['dive',17.5],['power',17.5],['toss',20],['read',10],['jet',25],['draw',10]]).filter(w=>!PX_OUTK.has(w[0]));   /* v3.81: TOSS gives 10 points to READ OPTION on normal downs */   /* v3.77: QB SNEAK at 1 yard (3rd/4th, or the goal line); POWER takes half of DIVE's share elsewhere */
  let x=grn()*W.reduce((a,w)=>a+w[1],0),k=W[0][0];for(const[n,w]of W){if(x<w){k=n;break}x-=w}
- return NFLC.find(q=>q.run&&q.run.k===k)||null}
+ return NFLC.find(q=>q.run&&q.run.k===k&&!pxOut(q))||null}
 function dfoPreTick(dt){
  const D=G.dfo;D.T-=dt;if(D.T>0)return;
  const a=D.act;
@@ -69,7 +70,7 @@ function dfoPreTick(dt){
    chance tnQ, for a play that beats it: LONG against man, SHORT against zone, two-high or prevent, a max-protect pass against a heavy blitz. Same level strengths and cap as the defense. */
 function dfoTn(D){const lv=tnLv(),cx=tnCtx(),sits=tnSits(cx),d=G.def;
  if(lv&&D.act&&D.act.type==='pass'){const rd=tnRead(G.tnD,sits,lv===2,TN_DEF);G.tnR=rd;
-  if(rd&&grn()<tnQ(TN_CAP[lv],.25)){const want=tnCounterOff(rd.type),L=want==='MAX'?NFLC.filter(q=>!q.run&&!q.pa&&!q.nai&&q.name!=='HAIL MARY'&&playMax(q)):NFLR.filter(q=>q.name!=='HAIL MARY'&&tnOffType(playType(q))===want);
+  if(rd&&grn()<tnQ(TN_CAP[lv],.25)){const want=tnCounterOff(rd.type),L=want==='MAX'?NFLC.filter(q=>!q.run&&!q.pa&&!q.nai&&q.name!=='HAIL MARY'&&!pxOut(q)&&playMax(q)):NFLR.filter(q=>q.name!=='HAIL MARY'&&!pxOut(q)&&tnOffType(playType(q))===want);
    if(L.length){const q=L[Math.floor(grn()*L.length)];D.act=Object.assign({},D.act,{play:q.name});D.tnSwap=want}}}
  if(d){const{R,M}=defRMZ(d),ft=tnDefTypes(d.fam||DC_FAM[d.id],d.hi|0,R,M);tnLog(G.tnD||(G.tnD={}),sits,ft);
   try{const a=D.act||{},q=a.play&&NFLC.find(x=>x.name===a.play);cnSnapD(ft[0],a.type==='run'||q&&q.run?'RUN':q?tnOffType(playType(q)):'SHORT',sits)}catch(e){quiet('dfo:dfoTn',e)}}}   /* v3.96: the coach's note log (cn.js) */

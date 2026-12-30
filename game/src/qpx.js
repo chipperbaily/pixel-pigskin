@@ -29,6 +29,8 @@ const QPX=(()=>{
  /* ---- READ THE COVERAGE ---- */
  let Q=null;   /* {step, run, best, r: the round, ph: name | throw | play | done, say, keep: PRACTICE's own choices} */
  const NUM=['1','2','3','4','5'];
+ /* v6.59 (#838, 2): on GRIDIRON the men carry X, Y, A, B, RB on a touch screen or with a controller: so do the answers and the words */
+ const mk=i=>{try{return Q&&Q.eng?String(n3Glyphs()[n3KeyT(i)]||NUM[i]):NUM[i]}catch(e){return NUM[i]}};
  function quizGo(){TRN.from='hp';const k=Q?Q.keep:{play:TRN.play,def:TRN.def,vary:TRN.vary,spot:TRN.spot,flip:TRN.flip};
   /* v5.93 (#589): on the ENGINE setting, as PRACTICE: STADIUM loads its pack first; its questions are its own (qz.js THS), measured on ARCADE at level 5 with VARY OFF */
   const go=e=>{Q={step:1,run:0,r:null,ph:'',say:'',keep:k,eng:e==='new'?'new':null};deal();trnClose();trnRun(Q.eng);if(!G){quizOff();return}S.dfx='advanced';if(Q.eng)S.diff=5;lineUp()};
@@ -39,10 +41,10 @@ const QPX=(()=>{
  function quizOff(){if(!Q)return;Object.assign(TRN,Q.keep);trnSave();Q=null;try{$('app').classList.remove('qpqz');const e=$('qpqz');if(e)e.remove()}catch(e){quiet('qpx:quizOff',e)}}
  function right(ok){if(ok){Q.run++;QZ.streak(Q.run)}else Q.run=0;Q.step=Q.run>=8?3:Q.run>=3?2:ok?Q.step:Math.max(1,Q.step-1)}
  function draw(){let e=$('qpqz');if(!Q||!G||!G.trn){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='qpqz';e.setAttribute('role','dialog');e.setAttribute('aria-label','Read the coverage');$('app').appendChild(e)}
-  e.classList.toggle('lk',Q.ph!=='try');e.classList.toggle('end',Q.ph==='done');e.classList.toggle('try',Q.ph==='try');   /* v5.93: also while the picked throw runs: a tap then threw to somebody else */const r=Q.r,b=(a,v,t,y)=>`<button type="button" class="btn ${y?'':'alt'}" data-qpz="${a}" data-v="${hmEsc(v)}">${t}</button>`;
+  e.classList.toggle('lk',Q.ph!=='try');e.classList.toggle('end',Q.ph==='done');e.classList.toggle('try',Q.ph==='try');e.classList.toggle('row5',Q.ph==='throw'&&!!Q.eng&&N3.cam==='behind');   /* v5.93: also while the picked throw runs: a tap then threw to somebody else */const r=Q.r,b=(a,v,t,y)=>`<button type="button" class="btn ${y?'':'alt'}" data-qpz="${a}" data-v="${hmEsc(v)}">${t}</button>`;
   const top=`<div class="qpt">STREAK ${Q.run} · STEP ${Q.step}</div>`;let h='';
   if(Q.ph==='name')h=`<div class="qpmr"><b>What is it?</b><button type="button" class="btn alt" data-qpz="mo"${QZ.motion.can(r)?'':' disabled'}>MOTION</button></div>${r.name.choices.map(c=>b('nm',c,c)).join('')}`;
-  else if(Q.ph==='throw')h=`<b>${Q.ok?'Right':'No'}: ${hmEsc(Q.as||r.name.answer)}.<br>Who will be open?</b><div class="qpn">${NUM.map((n,i)=>b('th',i,n)).join('')}</div>`;
+  else if(Q.ph==='throw')h=`<b>${Q.ok?'Right':'No'}: ${hmEsc(Q.as||r.name.answer)}. <br>Who will be open?</b><div class="qpn">${NUM.map((n,i)=>b('th',i,mk(i))).join('')}</div>`;
   else if(Q.ph==='done')h=`<b>${hmEsc(Q.r.def.name)}</b><p>${hmEsc(Q.say)}</p>${Q.mine?`<p class="qpmy">You: ${hmEsc(Q.mine)}</p>`:''}<div class="qpe3">${rplHas()?b('wa','','WATCH AGAIN'):''}${Q.r.throw?b('ty','','TRY IT MYSELF'):''}${b('nx','','NEXT',1)}</div>`;
   else if(Q.ph==='try')h='';
   e.innerHTML=`<div class="qpp">${h?top+h:''}<button type="button" class="btn alt qpx" data-qpz="off">DONE</button></div>`;try{trnTop()}catch(x){quiet('qpx:draw',x)}}
@@ -65,7 +67,7 @@ const QPX=(()=>{
  {const g0=gameStep;gameStep=function(dt){const r=g0.apply(this,arguments);try{if(Q&&Q.eng&&Q.ph==='play'&&!Q.thr&&G&&G.mode==='live'&&PEN.p&&PEN.p.state.t>=1.6){Q.thr=1;PEN.acts.push({t:'THROW',target:n3KeyT(Q.to)})}   /* STADIUM: the engine's own clock */
   if(Q&&!Q.eng&&Q.ph==='play'&&G&&G.mode==='live'&&G.play&&G.play.phase==='back'&&!Q.thr){Q.t=(Q.t||0)+(+dt||0);if(Q.t>=1.6){Q.thr=1;throwTo(G.recs[Q.to])}}}catch(e){quiet('qpx:gameStep',e)}return r}}
  /* v5.88 (#555 11): the words use the numbers on the buttons, and a right pick that still went wrong says so kindly */
- const num=t=>t.replace(/\b(WR1|WR2|WR3|RB|TE)'s/g,m=>'number '+(QZ.SLOT.indexOf(m.slice(0,-2))+1)+"'s");
+ const num=t=>t.replace(/\b(WR1|WR2|WR3|RB|TE)'s/g,m=>{const t=mk(QZ.SLOT.indexOf(m.slice(0,-2)));return(/^\d$/.test(t)?'number ':'')+t+"'s"});
  const told=t=>Q.rt&&/intercept/i.test(t)?'Good read, bad luck: this one was picked off. ':Q.rt&&/incomplete|sack/i.test(t)?'Good read, it just didn\'t connect this time. ':t;
  function quizEnd(tips){if(!Q)return false;Q.t=0;Q.thr=0;if(Q.ph==='try'){const t=tips&&tips[0]||'';Q.mine=t.charAt(0)+t.slice(1).toLowerCase();Q.ph='done';draw();return true}Q.say=told(tips&&tips[0]?tips[0].charAt(0)+tips[0].slice(1).toLowerCase()+' ':'')+Q.say;Q.ph='done';draw();return true}
  {const b0=trnBar;trnBar=function(tips){if(quizEnd(tips))return;return b0.apply(this,arguments)}}

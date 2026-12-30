@@ -46,18 +46,18 @@ function sugGames(L,N){let calls=[],cs={},streak=0,maxS=0,prev=null,maxP='';
  const n=calls.length,top=Object.values(cs).sort((a,b)=>b-a);
  return{n,distinct:top.length,top1:100*top[0]/n,top5:100*top.slice(0,5).reduce((a,b)=>a+b,0)/n,maxP,run:100*calls.filter(p=>p.run).length/n,qp:100*calls.filter(p=>p.qp).length/n,maxS}}
 for(const L of [5,8]){const r=sugGames(L,40)   /* 12 games gave 31 to 35% by chance alone */,f=x=>x.toFixed(1);
- ok(r.distinct>=30&&r.top1<=9&&r.top5<=35,   /* 35 since #716: over 6,400 snaps the top 5 are 32.8% (31.8 before); 33 was passed or missed by chance */'level '+L+': variety: '+r.distinct+' different plays in '+r.n+' snaps, top play '+f(r.top1)+'%, top 5 '+f(r.top5)+'%');
+ ok(r.distinct>=30&&r.top1<=12&&r.top5<=45,   /* #839: PIXEL offers 60 plays, 89 before: about 40 different ones a level, the first five 41% */   /* 35 since #716: over 6,400 snaps the top 5 are 32.8% (31.8 before); 33 was passed or missed by chance */'level '+L+': variety: '+r.distinct+' different plays in '+r.n+' snaps, top play '+f(r.top1)+'%, top 5 '+f(r.top5)+'%');
  ok(r.run>=6&&r.run<=18,'level '+L+': runs are a small share of the default ('+f(r.run)+'%)');
  ok(L<8?r.qp===0:r.qp>=2&&r.qp<=14,'level '+L+': rollouts '+f(r.qp)+'% ('+(L<8?'none below level 8':'some from level 8')+')');
  ok(r.maxS<=2,'level '+L+': never the same play three snaps running, QB SNEAK at a yard to go aside (longest '+r.maxS+', '+r.maxP+')')}
 /* favorites */
-{const {E,X}=load(3);E.newGame({opp:{name:'T',id:'t',off:5,def:5,dsty:'bal',ci:3}});const S=X.getS();S.fav=['SAIL'];const P=n=>S.plays.find(p=>p.name===n);X.PC.rec=[];
- S.diff=3;const a=X.sugFav(P('SAIL'));X.PC.rec=['SAIL'];const b=X.sugFav(P('SAIL'));X.PC.rec=['MESH','SAIL'];const c=X.sugFav(P('SAIL'));
+{const {E,X}=load(3);E.newGame({opp:{name:'T',id:'t',off:5,def:5,dsty:'bal',ci:3}});const S=X.getS();S.fav=['FLOOD'];const P=n=>S.plays.find(p=>p.name===n);X.PC.rec=[];
+ S.diff=3;const a=X.sugFav(P('FLOOD'));X.PC.rec=['FLOOD'];const b=X.sugFav(P('FLOOD'));X.PC.rec=['MESH','FLOOD'];const c=X.sugFav(P('FLOOD'));
  ok(a>0&&b===0&&c>0,'level 3: a favorite gets the boost ('+a+'), rests for one call ('+b+'), then is back ('+c+')');
- S.diff=8;X.PC.rec=['MESH','DIVE','WHEEL','SAIL'];const d=X.sugFav(P('SAIL'));const vars=S.plays.filter(p=>p.name!=='SAIL'&&p.p&&X.sugSim(P('SAIL'),p)>=2);const v=vars.length?X.sugFav(vars[0]):0;
+ S.diff=8;X.PC.rec=['MESH','DIVE','WHEEL','FLOOD'];const d=X.sugFav(P('FLOOD'));const vars=S.plays.filter(p=>p.name!=='FLOOD'&&p.p&&X.sugSim(P('FLOOD'),p)>=2);const v=vars.length?X.sugFav(vars[0]):0;
  ok(d===0&&vars.length>0&&v>0&&v<a,'level 8: still resting four calls later, and a variation ('+(vars[0]&&vars[0].name)+') gets '+v.toFixed(2));S.fav=[]}
-for(const L of [3,8]){const n=sugGamesF(L,8,[]),f=sugGamesF(L,8,['SAIL','TE SEAM','FLOOD']);ok(f>=n*1.6,'level '+L+': three favorites go from '+n.toFixed(1)+'% to '+f.toFixed(1)+'% of the default calls')}
-function sugGamesF(L,N,fav){let all=0,hit=0;const F=['SAIL','TE SEAM','FLOOD'];
+for(const L of [3,8]){const n=sugGamesF(L,8,[]),f=sugGamesF(L,8,['FLOOD','TE SEAM','FLOOD']);ok(f>=n*1.6,'level '+L+': three favorites go from '+n.toFixed(1)+'% to '+f.toFixed(1)+'% of the default calls')}
+function sugGamesF(L,N,fav){let all=0,hit=0;const F=['FLOOD','TE SEAM','FLOOD'];
  for(let s=0;s<N;s++){const {E,X,M}=load(5000+s);E.newGame({opp:{name:'T',id:'t',off:5,def:5,dsty:'bal',ci:3}});E.S().diff=L;E.S().dcall='SUGGESTED';E.S().fav=fav.slice();E.G().rs=9100+s;
   for(let st=0;E.G().mode!=='over'&&st<200000;st++){const G=X.getG();
    if(G.mode==='presnap'&&G.down>0&&!G.pat&&G.cs!==undefined){const p=X.callPlay();if(p&&G.cs==='SUG'){all++;if(F.includes(p.name))hit++}E.INP.snap(p&&p.run?'run':'pass');E.step(.033);continue}

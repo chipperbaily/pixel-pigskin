@@ -36,18 +36,19 @@ function ofxPick(){try{return JSON.parse(lsGet(OFX_K)||'{}')||{}}catch(e){return
 function ofxPickSet(k,n){const o=ofxPick();o[k]=n;lsSet(OFX_K,JSON.stringify(o))}
 const OFX_FULL={'DBL WING':'DOUBLE WING'},ofxFull=f=>OFX_FULL[f]||String(f);
 const ofxIdx=n=>S&&S.plays?S.plays.findIndex(p=>p&&p.name===n):-1;
+const ofxHas=n=>{const i=ofxIdx(n);return i>=0&&!pxOut(S.plays[i])};   /* #833: in his book, and on this engine */
 /* the strip plays the player still has, and the card's current play */
-const ofxStrip=c=>c.strip.filter(n=>ofxIdx(n)>=0);
-function ofxCur(c){const st=ofxStrip(c);if(!st.length){const any=c.plays.find(n=>ofxIdx(n)>=0);return any||null}const p=ofxPick()[c.k];return st.includes(p)?p:st[0]}
+const ofxStrip=c=>[...new Set(c.strip.map(pxTwin).filter(n=>c.plays.includes(n)&&ofxHas(n)))];   /* #839: the twin stands in, if it is a play of this card */
+function ofxCur(c){const st=ofxStrip(c);if(!st.length){const any=c.plays.find(ofxHas);return any||null}const p=pxTwin(ofxPick()[c.k]);return st.includes(p)?p:st[0]}
 const ofxShort=()=>{try{if(!G)return false;const tg=G.fd>=100?100-G.los:G.fd-G.los;return(G.down>=3&&tg<=2)||100-G.los<=3}catch(e){return false}};
 /* the BASIC cards: concepts with a play in the book; SITUATIONAL only in short yardage (or with no game: the book shows it) */
 const ofxCards=inGame=>OFF_CONCEPTS.filter(c=>ofxCur(c)&&(!inGame||(c.sit?c.sit==='end'?sitEndNow():c.sit==='rz'?rzNow():ofxShort():sitOk(S.plays[ofxIdx(ofxCur(c))]))));
 /* ADVANCED: the book in concept order, then OTHER (library plays not in the table) and MY PLAYS (designed or edited copies) */
 function ofxGroups(inGame){const used=new Set(),out=[];   /* inGame: the call sheet hides HAIL MARY outside the last 0:10 */
- for(const c of OFF_CONCEPTS){const L=c.plays.map(ofxIdx).filter(i=>i>=0);L.forEach(i=>used.add(i));if(inGame){const L2=L.filter(i=>sitOk(S.plays[i]));L.length=0;L.push(...L2)}L.forEach(i=>used.add(i));if(L.length)out.push([c.k,L])}
- const lib=new Set(NFLC.map(p=>p.name)),oth=[],mine=[];S.plays.forEach((p,i)=>{if(used.has(i)||!p)return;(lib.has(p.name)&&!(typeof pbMine==='function'&&pbMine(p))?oth:mine).push(i)});
+ for(const c of OFF_CONCEPTS){const L=c.plays.filter(ofxHas).map(ofxIdx);L.forEach(i=>used.add(i));if(inGame){const L2=L.filter(i=>sitOk(S.plays[i]));L.length=0;L.push(...L2)}L.forEach(i=>used.add(i));if(L.length)out.push([c.k,L])}
+ const lib=new Set(NFLC.map(p=>p.name)),oth=[],mine=[];S.plays.forEach((p,i)=>{if(used.has(i)||!p||pxOut(p))return;(lib.has(p.name)&&!(typeof pbMine==='function'&&pbMine(p))?oth:mine).push(i)});
  if(oth.length)out.push(['OTHER',oth]);if(mine.length)out.push(['MY PLAYS',mine]);return out}
-function ofxRow(){const lv=ofxLv();return stRow('ofxw','OFFENSE PLAYBOOK',OFX_LV.map(v=>`<button class="btn xs ${lv===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${lv===v}">${v}</button>`).join(''),'Simple: the starter plays. Basic: 16 concept cards, each with a few formations. Advanced: every play, grouped by concept, with the designer.')}
+function ofxRow(){const lv=ofxLv();return stRow('ofxw','OFFENSE PLAYBOOK',OFX_LV.map(v=>`<button class="btn xs ${lv===v?'sel':'alt'}" data-ofx="${v}" aria-pressed="${lv===v}">${v}</button>`).join(''),'Simple: the starter plays. Basic: one card for each kind of play, most with a few formations. Advanced: every play, grouped by concept, with the designer.')}
 function ofxRedraw(){try{document.querySelectorAll('[data-ofx]').forEach(b=>{const v=b.dataset.ofx===ofxLv();b.classList.toggle('sel',v);b.classList.toggle('alt',!v);b.setAttribute('aria-pressed',v?'true':'false')})}catch(e){quiet('ofx:ofxRedraw',e)}
  try{if(PC.on)PLC.paint()}catch(e){quiet('ofx:ofxRedraw',e)}try{if(UI.scr==='book')boDraw()}catch(e){quiet('ofx:ofxRedraw',e)}}
 document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest)return;

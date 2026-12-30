@@ -6,7 +6,8 @@ const {chromium}=require('playwright');let fails=0,n=0;const ok=(c,m)=>{n++;if(!
 (async()=>{
  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});await c.addInitScript(()=>{localStorage.setItem('pixelPigskin.tut','1');localStorage.setItem('pixelPigskin.fg','1')});
- const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);
+ const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.goto('file:///home/claude/pp/index.html');await p.waitForFunction(()=>window.__pp);await p.evaluate(()=>__pp.pxAll&&__pp.pxAll());   /* #833: this test is about the plays themselves, also those that are not on PIXEL for now */
+ 
  await p.evaluate(()=>{const pp=window.__pp;pp.newFranchise('WING',0);pp.openExh();document.querySelector('[data-ex="go"]').click();let g=0;while(pp.G().mode!=='presnap'&&g++<3000)pp.update(.2)});
  const HY=+((/const HASH_Y=([\d.]+)/.exec(require('fs').readFileSync('/home/claude/pp/index.html','utf8'))||[0,6])[1]);   /* v5.41: the hash limit (HASH_Y, 5 since v5.39; was 6) */
  const r=await p.evaluate((HY)=>{const pp=window.__pp,G=pp.G(),S=pp.S(),o={};const lib=pp.NFLC;o.last=lib[lib.length-1].name;o.names=lib.map(q=>q.name);o.libv=S.libv;o.inBook=S.plays.filter(q=>q.name==='SINGLE WING').length;

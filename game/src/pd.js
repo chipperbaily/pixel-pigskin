@@ -47,7 +47,7 @@ function routePath(sp,x,y,rn,E){
  const D=sp.d,o=(y<20?-1:1)*(sp.f?-1:1),pts=[];let cont=true,px=x,py=y;
  const add=(dx,dy)=>{px+=dx;py=clamp(py+dy,2,38);pts.push({x:px,y:py})};
  switch(sp.t){
-  case'go':add(D,0);break;
+  case'go':if(sp.b!=null&&!pxNew()){add(4,0);add(8,o*sp.b);add(Math.max(2,D-12),0)}else add(D,0);break;   /* #855: b = he bends b yd to his sideline (minus: to the middle) between 4 and 12 yd, then up; on PIXEL only, GRIDIRON's pack runs its own */
   case'sluggo':add(2,0);add(2.5,-o*1.6);add(D,o*1.6);break;   /* v4.18: double moves (dm.js): a slant fake, then up */
   case'stgo':add(5,0);add(-.7,0);add(D,0);break;   /* stutter-go: a hitch fake (he chops back), then up */
   case'outup':add(5,0);add(.5,o*3);add(D,0);break;   /* out-and-up: an out fake, then up */
@@ -79,7 +79,11 @@ function hashDy(play,bd){
    if(gap>0){moved=true;let a1=ys[i]-gap/2,b1=ys[j]+gap/2;if(a1<lo){b1+=lo-a1;a1=lo}if(b1>hi){a1-=b1-hi;b1=hi}ys[i]=clamp(a1,lo,hi);ys[j]=clamp(b1,lo,hi)}}
   if(!moved)break}
  return ys.map((y,i)=>Math.round(y*1000)/1000-y0[i])}
-function playToRouteDy(play,i,los,dy){const s=play.p[i],r=routePath(s,los+s.x,s.y,rtRn(play),rtEnd());return{x:los+s.x,y:s.y+dy,path:r.pts.map(p=>({x:p.x,y:clamp(p.y+dy,2,38)})),cont:r.cont,route:s.t}}
+function playToRouteDy(play,i,los,dy,bd){const s=play.p[i],r=routePath(s,los+s.x,s.y,rtRn(play),rtEnd());
+ /* #855: men who fan out (b) keep the drawn yards between their lanes; near the sideline all of them give the same way */
+ if(s.b!=null&&bd&&r.pts.length===3&&s.t==='go'&&!pxNew()){const o=s.y<20?-1:1,L=play.p.filter(q=>q.b!=null).map(q=>q.y+o*q.b),sh=o>0?Math.min(bd,37-Math.max(...L)):Math.max(bd,3-Math.min(...L)),y=s.y+o*s.b+sh;
+  return{x:los+s.x,y:s.y+dy,path:r.pts.map((p,k)=>({x:p.x,y:k?y:s.y+dy})),cont:r.cont,route:s.t}}
+ return{x:los+s.x,y:s.y+dy,path:r.pts.map(p=>({x:p.x,y:clamp(p.y+dy,2,38)})),cont:r.cont,route:s.t}}
 
 const mkSpec=(t,x,y)=>({x,y,t,d:RTD[t].d,f:0});
 const BASE=[[-1,5],[-1,35],[-1,28],[-5,15.5],[-1,11]];
@@ -117,6 +121,8 @@ if((S.libv||0)<16){for(const nm of['SPRINT OUT','ROLL SMASH','BOOTLEG']){const q
 if((S.libv||0)<17){for(const nm of RZ_SET){const q=NFLC.find(x=>x.name===nm);if(q&&!S.plays.some(p=>p.name===nm)&&S.plays.length<MAXP)S.plays.push(JSON.parse(JSON.stringify(q)))}S.libv=17;ch=1}
 /* #751: libv 18 = JET SWEEP goes around the end (the man starts beside the QB, the hole is at the line, 9 yd out). One in the book that is still exactly the play v3.24 to v6.44 shipped (OLDJET2) becomes the new one, in place; an edited one stays */
 if((S.libv||0)<18){const q=NFLC.find(x=>x.name==='JET SWEEP');if(q)for(let i=0;i<S.plays.length;i++){const p=S.plays[i];if(p&&p.name==='JET SWEEP'&&pbLibSame(p,OLDJET2))S.plays[i]=JSON.parse(JSON.stringify(q))}S.libv=18;ch=1}
+/* #855 (the owner, Dec 30): libv 19 = TIGHT VERTS fans out: the outer man bends 4 yd to the sideline, the inner one 4 yd to the middle. One in the book that he never changed becomes the new one; an edited one stays */
+if((S.libv||0)<19){const q=NFLC.find(x=>x.name==='TIGHT VERTS');if(q)for(let i=0;i<S.plays.length;i++){const p=S.plays[i];if(p&&p.name==='TIGHT VERTS'&&pbLibSame(p,q))S.plays[i]=JSON.parse(JSON.stringify(q))}S.libv=19;ch=1}
  pbCallFix();
  if(ch)save()}
 /* what the RANDOM call picks from: real NFL pass concepts, drawn with the route tree. Order is
@@ -164,7 +170,7 @@ const NFLC=[
 {name:'2TE POSTS',ds:'Four deep: beats Cover 0 and Cover 3.',p:[{x:-1,y:4,t:'post',d:16,f:0},{x:-1,y:37,t:'post',d:16,f:0},{x:-1,y:28.5,t:'go',d:20,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11.5,t:'go',d:20,f:0}]},
 {name:'2TE RB SCREEN',scr:1,ds:'RB screen: beats a blitz.',p:[{x:-1,y:4,t:'block',d:0,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-1,y:28.5,t:'block',d:0,f:0},{x:-5,y:15.5,t:'flat',d:3,f:0},{x:-1,y:11.5,t:'block',d:0,f:0}]},
 {name:'TIGHT CROSSERS',ds:'Crossers from a tight set: vs man.',p:[{x:-1,y:4,t:'go',d:22,f:0},{x:-1,y:32.5,t:'corner',d:14,f:0},{x:-2,y:30.5,t:'in',d:5,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-1,y:28.5,t:'in',d:12,f:0}]},
-{name:'TIGHT VERTS',ds:'Verticals from tight: deep vs Cover 3.',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:32.5,t:'go',d:24,f:0},{x:-2,y:30.5,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:28.5,t:'go',d:20,f:0}]},
+{name:'TIGHT VERTS',ds:'Verticals from tight: deep vs Cover 3.',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:32.5,t:'go',d:24,f:0,b:4},{x:-2,y:30.5,t:'go',d:22,f:0,b:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:28.5,t:'go',d:20,f:0,b:-4}]},
 {name:'TIGHT RUBS',ds:'Quick rubs: beats man and the blitz.',p:[{x:-1,y:4,t:'curl',d:10,f:0},{x:-1,y:32.5,t:'hitch',d:5,f:0},{x:-2,y:30.5,t:'slant',d:6,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:28.5,t:'flat',d:4,f:0}]},
 {name:'BUNCH L HILO',ds:'High-low in the middle: vs zone.',p:[{x:-1,y:9.5,t:'out',d:6,f:0},{x:-1,y:37,t:'post',d:14,f:0},{x:-3,y:7.5,t:'in',d:5,f:0},{x:-5,y:24.5,t:'flat',d:5,f:0},{x:-2.5,y:11.5,t:'in',d:12,f:0}]},
 {name:'BUNCH L SHOT',ds:'Deep shots from a bunch: vs Cover 3.',p:[{x:-1,y:9.5,t:'go',d:24,f:0},{x:-1,y:37,t:'in',d:10,f:0},{x:-3,y:7.5,t:'corner',d:16,f:0},{x:-5,y:24.5,t:'flat',d:5,f:0},{x:-2.5,y:11.5,t:'post',d:14,f:0}]},
@@ -207,7 +213,7 @@ const NFLC=[
 {name:'STUTTER GO',ds:'Hitch fake, then deep: beats man and squatting corners.',nai:1,p:[{x:-1,y:5,t:'stgo',d:22,f:0},{x:-1,y:35,t:'stgo',d:22,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
 {name:'OUT AND UP',ds:'Out fake, then deep: beats corners who jump the out.',nai:1,p:[{x:-1,y:5,t:'outup',d:22,f:0},{x:-1,y:35,t:'outup',d:22,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
 {name:'INSIDE ZONE',ds:'Inside run: hit the other inside gap.',nai:1,run:{k:'dive',c:3,h:[1,1.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
-{name:'STRETCH',ds:'Outside run: gets outside a step sooner than TOSS.',nai:1,run:{k:'toss',c:3,h:[0,-7]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'STRETCH',ds:'Outside run: quick to the edge.',nai:1,run:{k:'toss',c:3,h:[0,-7]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'HAIL MARY',ds:'Everyone deep: the last play of a half.',nai:1,sit:'end',p:[{x:-1,y:5,t:'go',d:24,f:0},{x:-1,y:35,t:'go',d:24,f:0},{x:-1,y:28,t:'go',d:24,f:0},{x:-5,y:15.5,t:'go',d:22,f:0},{x:-1,y:11,t:'go',d:24,f:0}]},
 {name:'SPRINT OUT',ds:'QB sprints out, flat-out-corner: beats the blitz.',qp:{k:'roll',s:1},p:[{x:-1,y:5,t:'in',d:12,f:0},{x:-1,y:35,t:'corner',d:14,f:0},{x:-1,y:28,t:'out',d:10,f:0},{x:-5,y:15.5,t:'flat',d:8,f:1},{x:-1,y:11,t:'go',d:18,f:0}]},   /* v4.93 (#208): rollouts; qp = the QB's path (p2.js ROLL / BOOT) */
 {name:'ROLL SMASH',ds:'Roll out, hitch under a corner: beats the blitz and drop 8.',qp:{k:'roll',s:1},p:[{x:-1,y:5,t:'go',d:20,f:0},{x:-1,y:35,t:'hitch',d:6,f:0},{x:-1,y:28,t:'corner',d:12,f:0},{x:-5,y:15.5,t:'flat',d:8,f:1},{x:-1,y:11,t:'in',d:6,f:0}]},
@@ -236,6 +242,25 @@ const OLDOPT={'TRIPS STICK':{name:'TRIPS STICK',ds:'Quick stick throws: beats th
  'EMPTY SPACING':{name:'EMPTY SPACING',ds:'Five quick throws: beats the blitz.',p:[{x:-1,y:4,t:'hitch',d:6,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-2,y:33,t:'curl',d:10,f:0},{x:-2,y:29.5,t:'hitch',d:5,f:0},{x:-2,y:8.5,t:'curl',d:10,f:0}]},
  'STICK NOD':{name:'STICK NOD',ds:'Two go routes, quick sticks: vs blitz.',p:[{x:-1,y:3.5,t:'go',d:22,f:0},{x:-1,y:37,t:'go',d:22,f:0},{x:-2,y:32.5,t:'hitch',d:5,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-2,y:8.5,t:'hitch',d:5,f:0}]}};
 const DM_LIB=['SLUGGO','STUTTER GO','OUT AND UP','INSIDE ZONE','STRETCH','HAIL MARY'];
+/* v6.59 (#833, #839, the owner) NOT ON PIXEL FOR NOW: play -> the one that stands in for it there ('' = none). A play comes back by deleting its line here; one more goes by adding one. GRIDIRON keeps them all.
+   The plays stay in the library, in every playbook and save, and an online snap of an older version still runs; on PIXEL nobody is offered one, suggested one or calls one. A play he changed himself is his and stays.
+   Asked through pxOut(play or name) only: sitOk (pc.js) and penCallOk (penew.js) say no for it in a game, ofxHas (ofx.js) for the lists. A star, a call or a card that names one shows its twin (pxTwin, pxIdx), the save is not changed.
+   The defenses' list is PX_DEF in df.js. */
+const PX_OUT=new Map(Object.entries({
+ 'SINGLE WING':'','READ OPTION':'','POWER':'DIVE','INSIDE ZONE':'DIVE','TOSS':'STRETCH','JET SWEEP':'STRETCH',
+ 'BUBBLE SCREEN':'WIDE SWING','BUNCH SCREEN':'WIDE SWING','2TE RB SCREEN':'WIDE SWING','SPLIT SCREEN':'WIDE SWING',
+ 'STUTTER GO':'SLUGGO','TIGHT L OVER':'TIGHT CROSSERS','DEEP CROSS':'DOUBLE POST','DAGGER':'FOUR VERTS','TRIPS SNAG':'TRIPS STICK','BUNCH CORNER':'TRIPS FLOOD','STACK SHOT':'STICK NOD',
+ 'BUNCH L SHOT':'TIGHT VERTS','TRIPS Y-CROSS':'TRIPS WHEEL','MESH':'2TE MESH','CURL COMEBACK':'COMEBACKS','SAIL':'FLOOD','HEAVY SHOT':'MAX SHOT','STACKS MESH':'DBL WING MESH','TIGHT RUBS':'TIGHT L QUICKS',
+ 'STACK SWITCH':'','TWINS SWITCH':'','WHEEL':'','BUNCH MESH':''}));
+/* a kind of run all of whose library plays are out (the read, the wing, the pulling guard, the jet man) is out with every copy a player made of it */
+const PX_OUTK=new Set(NFLC.filter(p=>p.run&&NFLC.every(q=>!q.run||q.run.k!==p.run.k||PX_OUT.has(q.name))).map(p=>p.run.k));
+const pxAll=()=>{PX_OUT.clear();PX_OUTK.clear()};   /* for the tests of the plays themselves */
+/* does he play GRIDIRON: in a game what that game runs on (RANKED, online and DEFENSE ONLY are PIXEL), else the ENGINE he has set */
+const pxNew=()=>{try{return G&&G.mode!=='over'?penOn():typeof n3Pick==='function'&&n3Pick()==='new'}catch(e){return false}};
+const pxOut=p=>!!p&&(typeof p==='string'?PX_OUT.has(p):PX_OUT.has(p.name)&&!pbMine(p)||!!p.run&&PX_OUTK.has(p.run.k))&&!pxNew();
+/* a name out of his book -> itself, its twin, or '' ; a book index -> the same, or -1 */
+const pxIdx=i=>{const L=S&&S.plays,p=L&&L[i];if(!p)return-1;if(!pxOut(p))return i;const t=PX_OUT.get(p.name),j=t?L.findIndex(q=>q&&q.name===t):-1;return j>=0&&!pxOut(L[j])?j:-1};
+const pxTwin=n=>{const i=S&&S.plays?S.plays.findIndex(p=>p&&p.name===n):-1;if(i<0)return n;const j=pxIdx(i);return j<0?'':S.plays[j].name};
 const NFLR=NFLC.filter(q=>!q.run&&(!q.pa||q.qp)&&!q.nai);   /* v4.93 (#208): the 3 rollout plays (BOOTLEG too) are in the computer's book, one draw each */   /* v4.18: not the plays marked nai (new, not tuned for the computer yet) */   /* v3.20: the 62 pass plays, in library order: what RANDOM draws from and what DEFENSE ONLY's opponent calls (a seeded game with no run or play-action call plays as before) */
 /* v3.14 THE TIDY (owner, Dec 10, 2026: "shouldn't that just be the 59"). OLDLIB = the 20 library plays that left the library in v3.05, word for word as v3.04 shipped them; OLDSEED = the old starter plays (v3.04 seedPlays) FOUR GOS, DEEP SHOTS and the starter versions of QUICK SLANTS and CURL FLAT. A play is "never edited" when its NAME is one of those and all five of its receivers match a shipped version of that name exactly (x, y, route type, depth and flip). pbTidy(list) takes those out of the book, in place, and puts the book in order: the 59 in library order (the player's own version if he edited one; a missing library play is added by name), then every other play (his own designs, edited old plays, anything odd) in the order it had. It is idempotent: a second run changes nothing. Never touches a route. Returns how many it removed. Runs from fixPlays (libv 5), and after a book arrives from the account, a RESTORE MINE, and a merge from an imported league. */
 /* v4.62: libv 14 (Bots #161) = SMASH, SPREAD SPOT, TRIPS SNAG (card words) and EMPTY SPACING (outside hitch-and-go): a book's play that is still exactly the v4.61 library play (OLD14) becomes the new one; an edited one stays */

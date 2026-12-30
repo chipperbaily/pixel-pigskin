@@ -12,7 +12,7 @@ function olMove(txt){const E=load(txt),H=E.hooks;E.newGame({});const G=E.G(),S=E
 const T=fs.readFileSync(NEW,'utf8');
 const a=olMove(T);ok(a.n>=3&&a.avg>.5&&a.blk>0,'RUN on a pass play: the line moves '+a.avg.toFixed(2)+' yd in 0.7 s on average ('+a.n+' snaps, '+a.blk+' blocks set)');
 if(fs.existsSync(OLD)){const b=olMove(fs.readFileSync(OLD,'utf8'));console.log('     (v4.40: '+b.avg.toFixed(2)+' yd, '+b.blk+' blocks)')}
-ok(/INT_DEEP_F=\.6/.test(T)&&T.includes('*intBehind(nd,L)*(L.x-G.los>=15?INT_DEEP_F:1)'),'INT_DEEP_F .6 multiplies the contested-catch pick chance when the ball lands 15+ yd past the line');
+ok(/INT_ON=\.20/.test(T)&&!/INT_DEEP_F/.test(T)&&T.includes('(INT_ON+(o.def-5)*.03+(5-acc)*.01)*intBehind(nd,L))'),'#834: one pick chance after a miss, deep or short');
 {const f=(lx,los)=>(lx-los>=15?.6:1);ok(f(60,40)/f(50,40)===.6,'a 20-yd ball is picked .6x as often as a 10-yd ball (same defender, same throw)')}
 {const E=load(T);E.newGame({});E.G().rs=8;let n=0;while(E.G().mode!=='over'&&n++<40000){E.bot(()=>.4);E.step(.033)}ok(E.G().mode==='over','a seeded game runs to a final ('+E.G().me+'-'+E.G().op+')')}
 console.log(fails?fails+' FAILED':'ALL OK');process.exit(fails?1:0)

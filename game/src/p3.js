@@ -443,10 +443,13 @@ function oppPossession(start){
 /* v3.60 MY TIMEOUTS ON DEFENSE (light). In the last 2 minutes of the 4th quarter or overtime, trailing or tied, with timeouts left, one question before the opponent's drive is simulated.
    YES: the drive simulator (lg-drive, not changed) plays the drive as if there were n x 35 s more on the clock and none of my timeouts (they are being used), then that time comes off the drive's cost:
    the clock is stopped after the plays that would have run it. NO: as before. */
+const toHelps=(behind,left)=>left>=20+40*Math.max(0,Math.ceil(behind/8)-1);
 function toAskDef(start){try{
  if(G.toAsked===G.sn+':'+start||!G.to||!toIsOn()||OL.on||G.online||G.dfo||G.exh&&false)return false;
  const h=G.qLen*2,line=G.ot?0:(G.half||G.clock<=h?0:h),tl=G.clock-line,late=G.ot||(line===0&&tl<=G.qLen*2/3);   /* v4.42 (#101): the last 2/3 of a quarter (was 120 s) */
  if(!late||!(G.to.me>0)||G.me>G.op)return false;
+ /* #838: only when a stop still helps: they need about 20 s for three plays, and each score more he is behind (8 points at best) about 40 s. Not at 0-61 with 0:23, not with 0:01 left */
+ if(!toHelps(G.op-G.me,tl))return false;
  G.toAsked=G.sn+':'+start;G.mode='toask';updCtl();
  engEmit('ASK_DEFENSE',{start,n:G.to.me});   /* v3.90 stage 2: the question is the ASK_DEFENSE listener (scr.js); the answer comes back through toAnswer */
  return true}catch(x){return false}}

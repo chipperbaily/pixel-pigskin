@@ -86,7 +86,7 @@ for(const d of dfParse(DEF43_SRC)){DEFD.push(d);DC_FAM[d.id]=d.fam;if(DC_T[d.num
 /* v3.26 (owner, Dec 10): NOSE RAT (rat1) and COVER 1 RAT (c1rat) are cut from ADVANCED (their blocks are deleted from DEF43_SRC / df43.txt). A saved value that still names one (a last call, a league or replay row, a forced scheme) is read as COVER 1. */
 /* v3.30: FIRE X and MUG keep their fifth rusher: the v1.62 pickup no longer pulls a blitzer off the rush for the tight end (he is the hot read) */
 const KEEP5=['firex','mug'];
-const DEF_RETIRED={rat1:'c1',c1rat:'c1'},defId0=id=>(id&&DEF_RETIRED[id])||id,defId=id=>{id=defId0(id);try{return dfxAdv()?id:dfBasicId(id)}catch(e){return id}};   /* v4.05: in BASIC an old or ADVANCED id reads as its BASIC card */
+const DEF_RETIRED={rat1:'c1',c1rat:'c1'},defId0=id=>(id&&DEF_RETIRED[id])||id,defId=id=>{id=defId0(id);try{return dfxAdv()?pxDef(id):dfBasicId(id)}catch(e){return id}};   /* v4.05: in BASIC an old or ADVANCED id reads as its BASIC card */
 const DC_LIKE={},DC_NUMS={};for(const d of DEFD)if(d.nw){DC_LIKE[d.id]=d.like;DC_NUMS[d.id]=d.nums}   /* v4.83: DC_NUMS = the classic id whose THEIR DRIVE numbers it uses (league drives) */
 /* v4.05 BASIC 15 (bulletin #41; claude/pixel-pigskin-prompt-basic-15.md, claude/pixel-pigskin-defense-menu-review.md): BASIC is 15 real choices, in this order.
    COVER 2 plays as TAMPA 2 and FIRE ZONE as SAFETY BLITZ half the time (DEF_VAR, dfVar, seeded); 6 SHOW, TAMPA 2 and SAFETY BLITZ leave the BASIC list (ADVANCED unchanged).
@@ -109,7 +109,11 @@ function dfVar(d){try{const L=d&&!dfxAdv()&&DEF_VAR[d.id];if(!L)return d;let t=0
  if(id===d.id)return d;const b=dfScheme(id);if(!b)return d;const v=Object.create(b);v.name=d.name+' ('+(DEF_VNAME[id]||b.name)+')';v.card=d.id;return v}catch(e){return d}}
 /* the active set: BASIC (DEF_BASIC, 15 since v4.05; the 14 originals before) or ADVANCED (all 41). Online games always use BASIC. */
 const dfxAdv=()=>{try{return!!S&&S.dfx==='advanced'&&!OL.on}catch(e){return false}};
-const DFA=()=>dfxAdv()?DEFD:DEF_BASIC;
+/* v6.59 (#839, the owner) DEFENSES NOT ON PIXEL FOR NOW: id -> the one an old call, note or save that names it gets there. Only their own ADVANCED cards go: a BASIC card still plays its versions (DEF_VAR). GRIDIRON keeps them all. A defense comes back by deleting it here. */
+const PX_DEF=new Map(Object.entries({tite:'c3',c4solo:'c4',c2d8:'c2',banjo:'c1',sky:'c3',t2mint:'t2',b1drop:'b1',mug:'b1',c0mug:'c0',mint6:'c6',okie1:'c1',c6hash:'c6',sbdrop:'sb',fzdrop:'fz',firex:'fz',sixrb:'six',bear2:'bear',pvspy:'pv',gap8:'gl62'}));
+const DEFD_PX=DEFD.filter(d=>!PX_DEF.has(d.id)),pxDef=id=>PX_DEF.has(id)&&!pxNew()?PX_DEF.get(id):id;
+const dfAll=()=>pxNew()?DEFD:DEFD_PX;   /* every defense there is on this engine */
+const DFA=()=>dfxAdv()?dfAll():DEF_BASIC;
 const dfPers=d=>{const n={DL:0,LB:0,DB:0};for(const s of d.p)n[s.r]++;return n.DL+'-'+n.LB+'-'+n.DB};
 const dfRush=d=>d.p.filter(s=>!s.as).length;
 /* who is who: the receivers named by where they stand (S#1 the strong side's outside receiver, S#2 the next one in, W#1, W#2 the same on the weak side, RB a back 4 or more yards behind the line), the strong side (more receivers, the TE counts; a tie goes to the field side; ball in the middle and a tie = the right), and dir = +1 or -1, the way "+dy" points (the strong side, or the field side for a "mirror by field" scheme). R = the five receivers {x,y} (x absolute or from the line with l = 0), bd = the hash shift. */
@@ -142,7 +146,7 @@ function sepDef(a){
   if(!mv)break}
  for(const d of a){d.x0=d.x;d.y0=d.y}}
 /* v3.13 PROTECTION counts rushers against blockers (the owner's rock-paper-scissors goal, claude/pixel-pigskin-counter-chart.md). blockers = the 5 linemen plus any receiver on a block route within 7 yards of the QB (screen blockers out wide do not count); spare = blockers - rushers. A 4-man rush against 5 linemen (spare 1) is 1.0, as before. Equal, or more rushers than blockers: .85 (#732: the one too many is not blocked at all, p2.js rushInit). Each extra blocker adds .1, up to 1.4. RUSHT stays for anything that reads it. */
-const PROT={even:.85,step:.1,max:1.4};
+const PROT={step:.1,max:1.4};
 /* v3.16: the receivers protT counts as blockers (a block route within 9.5 yards of the QB; none at all on a screen). protT and blockFree use the same list. */
 function protBl(){const by=G.qb?G.qb.y:20,bl=G.recs.filter(r=>r.route==='block'),off=r=>r.yb!=null?r.yb-20:r.y-by;   /* off = how far from the QB as the play is drawn (r.yb, set in setRoutes): a hash start squeezes the short side, and a wide screen blocker pushed to the sideline would look closer than 12 yards */
  return bl.some(r=>Math.abs(off(r))>12)?[]:bl.filter(r=>Math.abs(off(r))<=9.5)}
@@ -153,7 +157,7 @@ function blockFree(p){if(p.bf||p.t<BLK_READ)return;p.bf=1;p.fr=[];
  /* v3.17: the hole is centered on the ball's y at the snap (G.qb.y: it follows the hash starts) and is not moved toward the blocker. One freed defender takes the center; two take 3 yards to each side of the ball at the same depth (the one lower on the field takes the lower side, so they do not cross). */
  fr.sort((a,b)=>a.y-b.y);const cy=G.qb?G.qb.y:20,off=fr.length===2?[-BLK_SIDE,BLK_SIDE]:fr.map((_,k)=>(k-(fr.length-1)/2)*2*BLK_SIDE);
  fr.forEach((d,k)=>{G.zone.push([d,{dep:BLK_DEP,y:clamp(cy+off[k],2,38),w:BLK_W}]);p.fr.push(d)})}
-function protT(){const by=G.qb?G.qb.y:20,rush=G.rush.length,blk=5+protBl().length,sp=blk-rush;   /* v3.15: a blocker counts within 9.5 yards (was 7: the inline TE sits 8.5-9 away); any blocker wider than 12 yards = a screen, no blockers count */return sp<=0?PROT.even:Math.min(PROT.max,1+PROT.step*(sp-1))}
+function protT(){const by=G.qb?G.qb.y:20,rush=G.rush.length,blk=5+protBl().length,sp=blk-rush;   /* v3.15: a blocker counts within 9.5 yards (was 7: the inline TE sits 8.5-9 away); any blocker wider than 12 yards = a screen, no blockers count */return Math.min(PROT.max,1+PROT.step*(Math.max(sp,0)-1))}   /* #834: one rule; even or too few blockers: .9 (was .85 by hand) */
 let DEFFORCE=null,LOOKFORCE=null;
 /* v2.41: THEIR BLITZ. The defending team's record (styOpp, p4/lg.js) has blitz -1..+1. With blitz 0 (every team without a personality) defLean is exactly 1, the sums and the one random draw are what they were, so seeded games play as before.
    blitz > 0: a scheme that sends an extra rusher (a linebacker or back with as:null) gets weight x(1 + .5 x blitz) (a full blitz team: 1.5x). blitz < 0: a pure zone scheme (no rusher, no man cover) gets x(1 + .5 x |blitz|) (GROUND AND POUND, -.2: 1.1x). */
@@ -227,8 +231,10 @@ function lvAdjAsk(a,margin,season,style,diff){
  const two=a.h.length===2,dn=margin<=-21||two&&a.h.every(x=>x<=-14),up=margin>=21||two&&a.h.every(x=>x>=14);
  const q=dn&&diff>1?'down':up&&diff<10?'up':'';if(q){a.n=0;a.asked=1;a.h=[]}return q}
 function lvAdjAnswer(a,keep,season){if(keep){a.kk=(a.kk|0)+1;if(a.kk>=2)a.ss=season}else a.kk=0}
-const dSpd=()=>G&&G.dfo?1:1+.035*DK();     /* top speed of every defender */
-const dReact=()=>G&&G.dfo?1:1-.06*DK();    /* defenders' reaction delay multiplier */
+/* v6.61 (#846): the levels, set again on the right rules (#823, #824, #834, #836). LVD = [level 5, a level more]: top speed, reaction delay; the sack clock stays as it was. Fitted so that a good and a simple passer win about as often as on live v6.41 at levels 1 to 10; a level moves less than before because the rules now do more */
+const LVD={sp:[.93,.015],re:[1.35,.07]};
+const dSpd=()=>G&&G.dfo?1:LVD.sp[0]+LVD.sp[1]*DK();     /* top speed of every defender */
+const dReact=()=>G&&G.dfo?1:LVD.re[0]-LVD.re[1]*DK();    /* defenders' reaction delay multiplier */
 const SK_CAP=2;   /* v4.85 (Bots #202, owner: L9-10 rush too fast): the level's pass-rush speed-up stops at L7 (DK() capped at 2) */
 const dSack=()=>G&&G.dfo?1:1-.05*Math.min(DK(),SK_CAP);     /* sack clock multiplier: lower = quicker pass rush */
 const dDisg=()=>clamp((DISGUISE+.08*DK()+RKB.disg*rkB())*(typeof dsDis==='function'?dsDis():1),.1,.92);   /* v4.12: x the style's disguise (ds.js) */  /* how often the defense shows a disguised look */
@@ -285,7 +291,7 @@ function tnPick(){const lv=tnLv();if(G)G.tnPP=null;if(!lv||!G||!G.recs||G.dfo||G
  const c=dfCtx(false);if(dfSy()||c.late>0)return null;
  try{const pr=tnReadPlay(G.tnO,tnSits(tnCtx()));G.tnRP=pr;   /* v4.00: a favorite PLAY first; its counter if it's available and legal here, else the next one, else the type read */
   if(pr){const L=tnPC()[pr.play],A=dfAI(),i0=tnPlayDefIx(grn());let id=null;
-   for(let j=0;j<3&&!id;j++){const x=dfxAdv()?L[(i0+j)%3]:dfBasicId(L[(i0+j)%3]),s=A.find(d=>d.id===x);   /* v4.05: in BASIC the card that covers it */
+   for(let j=0;j<3&&!id;j++){const x=defId(L[(i0+j)%3]),s=A.find(d=>d.id===x);   /* v4.05: in BASIC the card that covers it */
    if(s&&dfSpecialOK(s,c))id=x}
    if(id){const test=s=>s.id===id;G.lh="THEY'RE EXPECTING "+pr.play;const lh=G.lh;let k=0;const N=TN.samp;for(let i=0;i<N;i++)if(test(pickDefBase()))k++;G.lh=lh;
     const q=tnQ(TN_CAP[lv]+RKB.cap*rkB()+(G.htP&&G.htP===pr.play?HT_CAP:0),k/N);if(grn()<q){const d=pickWeighted(false,test);   /* v4.11: the 2nd-half plan (tl.js) */if(d&&d.id===id){G.tnPP=pr.play;return d}}return null}}}catch(e){quiet('df:tnPick',e)}
@@ -466,10 +472,10 @@ function zoneStep(d,z,p,dt){
  else if(tgt)steer(d,tgt.vx>3&&d.x>tgt.x+.5?Math.max(tgt.x+.5,d.x):tgt.x+.5,tgt.y,d.spd,24,dt); /* v3.01: a receiver running past a shallow zone defender no longer pulls him forward */
  else if(deep){   /* #763 (owner: 'they drop a lot deeper than line to gain'): he drops over the deepest receiver near his zone, 7 yd while that one still runs, 5 once he stops, never past his own depth; before, to a fixed spot 18 yd deep whatever they did */
   let o=null;for(const r of G.recs)if(r.route!=='block'&&Math.abs(r.y-z.y)<z.w+4&&(!o||r.x>o.x))o=r;
-  const w=Math.max(d.x0,Math.min(l+z.dep,o?o.x+(o.vx>3?7:5):l+10));steer(d,Math.min(w,d.x0+p.t*8,dfDeep(2)),z.y,d.spd*(w<d.x?.5:.9),22,dt)} /* v2.99: a deep zone drops at 8 yd/s and .9 speed (was 6 and .7) */
+  const w=Math.max(d.x0,Math.min(l+z.dep,o?o.x+(o.vx>3?7:5):l+10));steer(d,Math.min(w,d.x0+p.t*8,dfDeep(2)),z.y,d.spd*(w<d.x?.5:1),22,dt)} /* v2.99: a deep zone drops at 8 yd/s and .9 speed (was 6 and .7) */
  else{ /* v3.35: with nobody to cover, he sinks under the nearest receiver running past him in his lane (up to 6 yards deeper than his zone, 40% toward that receiver, .75 speed) instead of standing on his spot */
   let v=null;for(const r of G.recs)if(r.route!=='block'&&Math.abs(r.y-z.y)<z.w+3&&r.x>l+z.dep&&(!v||r.x<v.x))v=r;
-  if(v&&p.t>.6)steer(d,Math.min(v.x-1,l+z.dep+6,dfDeep(2)),z.y*.6+v.y*.4,d.spd*.75,22,dt);else steer(d,Math.min(l+z.dep,d.x0+p.t*6,dfDeep(2)),z.y,d.spd*.7,22,dt)}
+  if(v&&p.t>.6)steer(d,Math.min(v.x-1,l+z.dep+6,dfDeep(2)),z.y*.6+v.y*.4,d.spd,22,dt);else steer(d,Math.min(l+z.dep,d.x0+p.t*6,dfDeep(2)),z.y,d.spd,22,dt)}
  mv(d,dt)}
 /* v2.99: true when another pass defender (zone or man) is within 5 yards of receiver r; a shallow zone defender only trails a deep route up to l+dep+11 when nobody else is on him */
 function zoneOther(d,r){for(const a of G.zone)if(a[0]!==d&&dst(a[0],r)<5)return true;for(const a of G.cover)if(a[0]!==d&&dst(a[0],r)<5)return true;return false}
@@ -485,7 +491,7 @@ function dfCard(){
   return`<div class="stg dfc"><div class="sm stt">${sc('DIFFICULTY IN THIS GAME')}</div>`+
    row('LEVEL',dName()+' ('+DIFF0()+')','5 is the normal game. It changes the defense and how much the other team scores.')+
    (devOn()?   /* v3.37: the detail rows are for the developer switch */
-   row('DEFENDER SPEED',pc(dSpd()-1))+row('DEFENDER REACTION',dReact()===1?'NORMAL':pc(1/dReact()-1)+' QUICKER')+row('PASS RUSH',pc(1/dSack()-1)+' QUICKER')+row('DISGUISED LOOKS',Math.round(dDisg()*100)+'% OF PLAYS')+
+   row('DEFENDER SPEED',pc(dSpd()/LVD.sp[0]-1))+row('DEFENDER REACTION',dReact()===LVD.re[0]?'NORMAL':pc(LVD.re[0]/dReact()-1)+' QUICKER')+row('PASS RUSH',pc(1/dSack()-1)+' QUICKER')+row('DISGUISED LOOKS',Math.round(dDisg()*100)+'% OF PLAYS')+
    row('OPPONENT SCORING',lv(k-EVEN),'Their drives score more as the level goes up.'):'')+
    (ex?row('UPGRADES','NOT USED','A scrimmage ignores upgrades.'):row('UPGRADES',lv(Math.max(0,sh)),'Upgrades make opponents play harder.'+(t>0?' Your upgrades count as '+Math.round(t)+' credits.':'')))+
    (!ex&&sh<0?row('HELP FOR A WEAK TEAM',lv(sh),'Your team is weaker than the league, so the opponent plays a little easier.'):'')+

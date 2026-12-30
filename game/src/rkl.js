@@ -47,7 +47,7 @@ function rankedPage(msg){const r=rkLoad().r,i=seaIx();if(i>=0)seaHas(i);return R
 /* ----- after a game: the badge, the new rating, the bar with the new part ----- */
 function resultRow(a){const ix=rkRankIx(a.r1),k=ix+1,d=a.pl?0:a.r1-a.r0,p1=ix>=9?100:a.r1%100,p0=a.pl||a.up?0:ix>=9?100:a.down?100:a.r0%100,l=seaLeft(),lo=Math.min(p0,p1),n=100-a.r1%100;
  const say=a.pl?'You start at '+RK_RANKS[ix][0]:a.prot?'Still '+RK_RANKS[ix][0]:a.down?'Down to '+RK_RANKS[ix][0]:'';
- return`${badge(k,76,{big:1})}<div><p><b>${a.r1}</b>${a.pl?'':`<i class="${d>=0?'':'dn'}">${rkNum(d)||'0'}</i>`}<span>${ix<9?`${n} to ${nx(ix)}`:'The top rank'}</span></p>${bar(lo,`<u class="${d<0?'dn':''}" style="left:${lo}%;width:${Math.abs(p1-p0)}%"></u>`)}<small>${say?`<em>${a.prot?SHD:''}${say}</em> `:''}${l?`<b>${l.t}</b> in ${l.s}`:''}</small></div>${ix<9?badge(k+1,38):''}`}
+ return`${badge(k,76,{big:1})}<div><p><b>${a.r1}</b>${a.pl?'':`<i class="${d>=0?'':'dn'}">${rkNum(d)||'0'}</i>`}<span>${ix<9?`${n} to ${nx(ix)}`:'The top rank'}</span></p>${bar(lo,`<u class="${d<0?'dn':''}" style="left:${lo}%;width:${Math.abs(p1-p0)}%"></u>`)}<small>${say?`<em>${a.prot?SHD:''}${say}</em> `:''}${l?`<span><b>${l.t}</b> in ${l.s}</span>`:''}</small></div>${ix<9?badge(k+1,38):''}`}
 /* ----- RANK UP! (and YOU START AT, after the first game) ----- */
 const rays=c=>`<div class="rkrw" aria-hidden="true"><div class="rkry" style="background:repeating-conic-gradient(${PPTEAM.mix(c,'#0b0b12',.62)} 0 10deg,${PPTEAM.mix(c,'#0b0b12',.76)} 10deg 20deg)"></div></div>`;
 let UT=0;

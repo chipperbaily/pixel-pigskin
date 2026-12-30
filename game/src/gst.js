@@ -50,7 +50,7 @@ function halfTeams(){const o=G.opp,L=S.lg&&S.lg.teams&&!G.exh?S.lg:null,oc={c:G.
  try{const x=L&&o.id!=null?L.teams.find(t=>t.id===o.id):null;b=x?MTE.rec(x,true):null}catch(e){quiet('gst:foe',e)}
  a=halfDress(a,S.name,myC(),uniOf('me'));b=halfDress(b,o.name,oc,uniOf('opp'));b.num=54;return[a,b]}
 /* the one tip: the TRY line first; else what the other side saw or plans */
-const cut=s=>{s=sc(hmEsc(String(s).trim()));return s.charAt(0).toUpperCase()+s.slice(1)};
+const cut=s=>{s=sc(hmEsc(String(s).trim())).replace(/\b(wr\d|te|rb)\b/g,m=>m.toUpperCase());return s.charAt(0).toUpperCase()+s.slice(1)};
 function tip(tnl,tryl){if(tryl)return[cut(tryl.replace(/^\s*TRY:\s*/i,'').replace(/^TRY\s+/i,'Use ')),''];if(!tnl)return null;const m=/^([^:.]{3,30}):\s*(.+)$/.exec(tnl);if(!m)return[cut(tnl),''];return[/HALF/i.test(m[1])?'They have a new plan':cut(m[1]),cut(m[2])]}
 function half(d){const[a,b]=halfTeams(),q=s=>`1st: ${n(G.qs[s][0])}, 2nd: ${n(G.qs[s][1])}`,x=tip(d.tnl,d.tryl),ball=G.first==='me'?`<b>${up(G.opp.name)}</b> get the ball`:'You get the ball',t=(nm,s,k,w)=>`<div${w?' class="w"':''}><b>${up(nm)}</b><strong>${s}</strong><small>${q(k)}</small></div>`;
  return`<div class="hft">${MTE.stand(a.c)}<div class="hfr">${MTE.stand(b.c)}</div><div class="hfm" aria-hidden="true">${fit(MTE.man(a,'b',300))}</div><div class="hfm r" aria-hidden="true">${fit(MTE.man(b,'b',300,true))}</div>

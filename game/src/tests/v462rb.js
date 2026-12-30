@@ -3,7 +3,7 @@
    (2) the cards: SMASH / SPREAD SPOT / TRIPS SNAG words, EMPTY SPACING's outside hitches are stgo; (3) libv 14: a book with the v4.61 library copies gets the new ones, an edited copy stays;
    (4) a seeded game runs to a final, inv.js rules hold on 6 games. */
 const fs=require('fs'),path=require('path');const NEW=process.argv[2]||'/home/claude/pp/engine.js';let fails=0;const ok=(c,m)=>{if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
-const T=fs.readFileSync(NEW,'utf8').replace('root.PPENGINE={','root.__y={fixPlays,G:()=>G,S:()=>S,OLD14,NFLC};root.PPENGINE={');
+const T=fs.readFileSync(NEW,'utf8').replace(/const PX_OUT=new Map\(Object\.entries\(\{[^}]*\}\)\)/,'const PX_OUT=new Map()').replace('root.PPENGINE={','root.__y={fixPlays,G:()=>G,S:()=>S,OLD14,NFLC};root.PPENGINE={');
 function load(seed){const M=Object.create(Math);let s=seed||3;M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};const g={};new Function('Math','console','globalThis',T)(M,{log(){},warn(){},error(){}},g);return g}
 function snapVs(def,play,kind,seed){const g=load(seed||5),E=g.PPENGINE,H=E.hooks;E.newGame({});const G=E.G(),S=E.S();H.setDef(def);let k=0;while(!(G.mode==='presnap'&&G.poss==='me')&&k++<20000){E.bot(()=>.5);E.step(.033)}
  S.call=S.plays.findIndex(p=>p.name===play);H.applyCall();const r0=G.recs[3].route;E.INP.snap(kind||'pass');return{G,r0,rb:G.recs[3]}}

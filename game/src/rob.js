@@ -53,16 +53,12 @@ function robTip(k){try{if(G.dfo||!styShows('firstTips'))return;const key='pixelP
    3. clStep (df.js zoneStep): a tight corner in a zone runs with his receiver first, for CL_CARRY yd, from underneath: the short route is his, over the top he can be beaten. Then his zone's own rules go on.
    4. #716: every defender runs at his own speed (p2.js snap); how a corner stands says how far he keeps after the snap: tight 0, else CUSH, off CUSH_O (cuOf), in man and in a zone. clSit: CL_SITN of the last 6 throws were short (G.sht).
    CL_ON=false: the game before. ----- */
-let CL_ON=true,CL_T=.42,CL_O=.22,CL_TX=2,CL_OX=9.5,CL_CARRY=11,CL_NX=[7,.35,4.5],CL_SITN=4,CL_QX=10,CL_Q=[.02,.011,.03,.015];
+let CL_ON=true,CL_T=.42,CL_O=.22,CL_TX=2,CL_OX=9.5,CL_CARRY=11,CL_NX=[7,.35,4.5],CL_SITN=4;
 const clGame=()=>!!G&&CL_ON&&!penOn()&&!G.dfo&&!G.tut&&!G.online&&!(typeof OL!=='undefined'&&OL.on);
 const clLv=()=>clamp(5+DK(),1,11);
 const clSit=()=>clGame()&&Array.isArray(G.sht)&&G.sht.filter(x=>x===1).length>=CL_SITN;
 /* #716: how far a man defender (and an off corner in a zone) keeps from a receiver who runs at him: CUSH yd, CUSH_O for a corner who stands off and in PREVENT. A tight corner keeps none (p2.js). */
 const CUSH=3,CUSH_O=7,cuOf=d=>d.cl==='O'||G.def&&G.def.fam==='V'?CUSH_O:CUSH;
-/* a short catch with a man on him (p2.js QUICK_PC, v3.38): harder at higher levels, harder still against the corner who stood tight; nobody within 4 yd = as before */
-const clQx=()=>clGame()?CL_QX:QUICK_X,clQpc=d=>clGame()?Math.max(QUICK_PC,CL_Q[0]+CL_Q[1]*(clLv()-1)+(d&&d.cl==='T'?CL_Q[2]:0)+(clSit()?CL_Q[3]:0)):QUICK_PC;
-/* the catches this takes away are balls knocked down, not more picks: the pick chance after a missed short catch goes down as the miss goes up (pc = the catch chance now) */
-const clPk=(L,dd,nd,pc)=>{if(!clGame()||L.x-G.los>=CL_QX||dd>=QUICK_R)return 1;const o=L.x-G.los<QUICK_X?QUICK_PC:0,a=1-Math.min(.98,pc+(QUICK_R-dd)*(clQpc(nd)-o));return clamp(a/Math.max(.02,1-pc),.2,1)};
 /* every throw: 1 = short (under 9 yd past the line), 2 = 16+ yd, 0 = between; the last 6 */
 function clThrow(L){try{if(!clGame()||G.poss!=='me')return;const a=G.sht||(G.sht=[]),d=L.x-G.los;a.push(d<9?1:d>=16?2:0);while(a.length>6)a.shift()}catch(e){quiet('rob:clThrow',e)}}
 function clPick(){if(!G)return;G.cl=null;if(!clGame()||CHEAT_K===0||!G.recs||G.pat)return;const g=100-G.los,f=G.def&&(G.def.fam||DC_FAM[G.def.id]);if(!f||f==='B'&&g>10||f==='V')return;

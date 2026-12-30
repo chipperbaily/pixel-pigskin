@@ -237,7 +237,7 @@ function drawRunRead(){if(!gapShow()||G.tut)return;
  const cs=[[x,y0-24,'center'],[x,y0+30,'center'],[x,y0+50,'center'],[x,y0-44,'center']];
  if(bs>0&&(hnText('BOX '+b.n+' \u00b7 LEFT '+b.l+' | RIGHT '+b.r,sz,'#ffd400',bs,cs)||hnText('BOX '+b.n+' \u00b7 '+b.l+'|'+b.r,sz,'#ffd400',bs,cs)))HNB.box=true;
  const sd=rsdSide(PC.rsd,FLIP),ts=hnStrN('tend',4,8);
- if(sd&&ts>0&&(hnText("THEY'VE SEEN 2 RUNS "+sd+': WATCH FOR A SLANT',sz,'#fff',ts,cs)||hnText('2 RUNS '+sd+': SLANT?',sz,'#fff',ts,cs)))HNB.tend=true}
+ if(OL.on&&sd&&ts>0&&(hnText("THEY'VE SEEN 2 RUNS "+sd+': WATCH FOR A SLANT',sz,'#fff',ts,cs)||hnText('2 RUNS '+sd+': SLANT?',sz,'#fff',ts,cs)))HNB.tend=true}
 function drawSnapHints(){
  drawGaps();try{drawRunRead()}catch(e){quiet('p4-play:drawSnapHints',e)}
  const pu=1+Math.sin(G.t*6)*.15,ps=hnStr('pre'),d=FLIP?1:-1; /* v1.79: the boxes always pulse; the PASS and RUN words fade with the pre-snap tip and never sit on another player or the ball */

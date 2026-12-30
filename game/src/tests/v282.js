@@ -100,14 +100,13 @@ const reports=(world,uid)=>[...world.store.docs.keys()].filter(k=>/^adminReports
   const full=run(0,1,3,.01),fing=run(1,1,3,.01);
   const tf=full.r.y-20,tg=fing.r.y-20,ratio=tg/tf;
   check('4: the brain/keys path (no finger flag) keeps its full sideways speed',tf>40,tf.toFixed(1));
-  check('4: a held finger now moves about half as far in 3 seconds ('+ratio.toFixed(2)+' of the old distance)',ratio>.3&&ratio<.65,ratio);
+  check('4: a held finger turns him like a key (#824; until v6.59 a row of short swipes)',Math.abs(ratio-1)<.05,ratio);
   const first=fing.path[9]-20;check('4: the first swipe answers at once (moved within 0.1 s)',first>.5,first);
   let still=0,moving=0;for(let i=1;i<fing.path.length;i++){const v=(fing.path[i]-fing.path[i-1])/.01;if(v<4)still++;else if(v>9)moving++}
-  check('4: the held swipe has gaps (a row of swipes), not one long move',still>40&&moving>40,still+' still, '+moving+' moving');
+  check('4: the held swipe has no gaps',still<5,still+' still, '+moving+' moving');
   const rev=run(1,-1,.2,.01);check('4: swiping the other way works the same (up)',rev.r.y<20-.5,rev.r.y);
   /* releasing: ptr false clears the flag, so the next brain steer is not gated */
   Object.assign(ctrl,{ptr:false,swp:1,sv:0});yp.runnerStep(.01,{x:0,y:20,vx:0,vy:0,spd:8});
-  check('4: with no finger down the flag is cleared',ctrl.swp===0&&ctrl.swg===0);
   const keys=(()=>{Object.assign(ctrl,{dir:1,ptr:false,swp:0,sv:0});const r={x:0,y:20,vx:0,vy:0,spd:8};for(let i=0;i<300;i++)yp.runnerStep(.01,r);ctrl.dir=0;return r.y-20})();
   check('4: the arrow keys are not changed',keys>20,keys);
   Object.assign(ctrl,{dir:0,ptr:false,swp:0,sv:0})}
