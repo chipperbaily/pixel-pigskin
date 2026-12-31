@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin HQ v0.48</title>
+<title>Pixel Pigskin HQ v0.51</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -378,7 +378,7 @@ const LGF={
   rnd:['WILD CARD','DIVISIONAL','CONF FINAL','PIGSKIN BOWL'],champ:'PIGSKIN BOWL CHAMPIONS!',
   info:'2 CONFERENCES - 8 DIVISIONS - 17 GAMES - 14 TEAM PLAYOFF.',
   poTxt:'7 TEAMS PER CONFERENCE: 4 DIVISION WINNERS AND 3 WILD CARDS. SEED 1 GETS A BYE.',miss:'ONLY 7 TEAMS PER CONFERENCE GET IN.',
-  help:'17 GAMES - PLAY EACH WEEK OR SIM IT. 4 DIVISION WINNERS + 3 WILD CARDS PER CONFERENCE MAKE THE PLAYOFFS, SEED 1 GETS A BYE. WIN THE PIGSKIN BOWL.'},
+  help:'17 GAMES - PLAY EACH WEEK OR SKIP IT. 4 DIVISION WINNERS + 3 WILD CARDS PER CONFERENCE MAKE THE PLAYOFFS, SEED 1 GETS A BYE. WIN THE PIGSKIN BOWL.'},
  COL:{id:'COL',tag:'COLLEGE FORMAT',btn:'COLLEGE: 60 TEAMS',nc:6,dv:1,per:10,games:12,byes:4,homeRds:1,noTie:true,spread:1.3,
   conf:['ATLANTIC','LAKES','MOUNTAIN','PACIFIC','SOUTHERN','PLAINS'],div:[''],
   rnd:['FIRST ROUND','QUARTERFINAL','SEMIFINAL','NATIONAL TITLE'],champ:'NATIONAL CHAMPIONS!',
@@ -466,7 +466,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=LGE;   /* Node, th
 </script>
 <!-- lg-std.js, byte copy of D:\PigskinLeague\lg-std.js -->
 <script id="src-lg-std">// =============================================================================
-// lg-std.js  -  the rules of the STANDARD league, in one file.   (1.11: PLAYOFFS BY RANK = the top N of the final ranking, no automatic spots for conference champions; 1.10: AGING ON / OFF, L.rules.age false = no aging, setAging(L, on); 1.9: overtime, gentler aging; 1.5: TEAM COLORS far apart; 1.4: INJURIES, a setting OFF / LOW / NORMAL, default OFF = byte for byte as before; 1.3: any league shape)
+// lg-std.js  -  the rules of the STANDARD league, in one file.   (1.12: A GOOD ORDER OF THE WEEKS, rules.sched: no long home or away runs, no opponent two weeks running; 1.11: PLAYOFFS BY RANK = the top N of the final ranking, no automatic spots for conference champions; 1.10: AGING ON / OFF, L.rules.age false = no aging, setAging(L, on); 1.9: overtime, gentler aging; 1.5: TEAM COLORS far apart; 1.4: INJURIES, a setting OFF / LOW / NORMAL, default OFF = byte for byte as before; 1.3: any league shape)
 //
 // What is in here: the league maker (with its 10 hidden burn-in seasons), a
 // team's strength worked out from its starters (the game's lgRt formula) plus
@@ -490,7 +490,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=LGE;   /* Node, th
 //               STD.playSeason(L); STD.offseason(L, STD.newCtx());
 // =============================================================================
 const LGSTD = (function () {
-  const VERSION = 'lg-std 1.11 (playoffs by rank: top N of the final ranking, no automatic spots)';
+  const VERSION = 'lg-std 1.12 (a good order of the weeks)';
 
   // ------------------------------------------------------------ small helpers
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -870,6 +870,9 @@ const LGSTD = (function () {
       const s = stageOf[r], rIn = r - (s === 0 ? 0 : s === 1 ? plan.D : plan.D + plan.C), dm = S.per > 1 ? Math.floor(rIn / Math.max(1, S.per - 1)) : 0;
       const cost = (a, b) => { const c = cat(a, b), m = meet[a * n + b], allowed = s === 0 && c === 0 ? dm : 0;
         return (c === s ? 0 : c > s ? 3 * (c - s) : 8) + 50 * Math.max(0, m - allowed); };
+      // SPEED LOOP: what each pair would cost is worked out once a round (meet does not change inside a round); same draws, same schedule
+      const search = !(s === 0 && divCircle) && !(s === 1 && confCircle), CM = search ? new Int32Array(n * n) : null;
+      if (CM) for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) CM[a * n + b] = CM[b * n + a] = cost(a, b);
       let best = null, bestCost = Infinity;
       if (s === 0 && divCircle) { best = circleRound(divCircle, rIn); bestCost = 0; }
       else if (s === 1 && confCircle) { best = circleRound(confCircle, rIn); bestCost = 0; }
@@ -878,16 +881,17 @@ const LGSTD = (function () {
         for (const t of order) {
           if (used[t]) continue;
           let bc = Infinity, cand = [];
-          for (let u = 0; u < n; u++) { if (u === t || used[u]) continue; const c = cost(t, u); if (c < bc) { bc = c; cand = [u]; } else if (c === bc) cand.push(u); }
+          for (let u = 0; u < n; u++) { if (u === t || used[u]) continue; const c = CM[t * n + u]; if (c < bc) { bc = c; cand = [u]; } else if (c === bc) cand.push(u); }
           const u = cand[Math.floor(rng() * cand.length)]; used[t] = used[u] = 1; pairs.push([t, u]);
         }
-        const K = 60 * n;
+        const K = 60 * n; let sum = 0; for (const p of pairs) sum += CM[p[0] * n + p[1]];
         for (let it = 0; it < K; it++) {
+          if (sum === 0) { for (; it < K; it++) { rng(); rng(); } break; }   // nothing left to better: only the draws of the rest, so the stream stays where it was
           const i = Math.floor(rng() * pairs.length), j = Math.floor(rng() * pairs.length); if (i === j) continue;
-          const [a, b] = pairs[i], [c, d] = pairs[j], cur = cost(a, b) + cost(c, d), x1 = cost(a, c) + cost(b, d), x2 = cost(a, d) + cost(b, c);
-          if (x1 < cur && x1 <= x2) { pairs[i] = [a, c]; pairs[j] = [b, d]; } else if (x2 < cur) { pairs[i] = [a, d]; pairs[j] = [b, c]; }
+          const P = pairs[i], Q = pairs[j], a = P[0], b = P[1], c = Q[0], d = Q[1], cur = CM[a * n + b] + CM[c * n + d], x1 = CM[a * n + c] + CM[b * n + d], x2 = CM[a * n + d] + CM[b * n + c];
+          if (x1 < cur && x1 <= x2) { pairs[i] = [a, c]; pairs[j] = [b, d]; sum += x1 - cur; } else if (x2 < cur) { pairs[i] = [a, d]; pairs[j] = [b, c]; sum += x2 - cur; }
         }
-        const tot = pairs.reduce((s2, [a, b]) => s2 + cost(a, b), 0);
+        const tot = sum;
         if (tot < bestCost) { bestCost = tot; best = pairs; }
         if (tot === 0) break;
       }
@@ -935,8 +939,94 @@ const LGSTD = (function () {
     for (const w of weeks) w.sort((p, q) => Math.min(p[0], p[1]) - Math.min(q[0], q[1]));
     return rng.shuffle(weeks);
   }
-  // the schedule of a league record (or of a shape): the 8-team round robin when there is no shape
-  const scheduleFor = (shape, rng) => (shape ? shapeSchedule(shape, rng) : makeSchedule(rng));
+  // 1.12 A GOOD ORDER OF THE WEEKS (rules.sched = 2). The makers above decide who plays whom; this decides WHEN and WHERE, whole numbers and the given
+  // stream only, so every device gets the same schedule. Before, 7 of the 8 teams of the 8-team league had 7 home games in a row and 7 away games in a row,
+  // and an NFL league had about 4 pairs a season that met in two weeks running.
+  //  * a pair never meets again within 3 weeks when the games allow it (4 teams or a very small league: as far apart as possible)
+  //  * a pair that meets twice has one game at each park; every team gets floor or ceil of half its games at home
+  //  * no more than 3 home or 3 away games in a row (2 or fewer where possible)
+  // A league keeps the old order until its next offseason (rules.sched is set there); a league in the cloud has it from its first season or never.
+  const RUN = [0, 0, 0, 2, 30, 80, 200];      // the cost of a run of home (or away) games by its length
+  function runCost(line) { let c = 0, r = 0, p = -1; for (const x of line) { if (x === p) r++; else { if (r) c += RUN[Math.min(r, 6)]; r = 1; p = x; } } return c + RUN[Math.min(r, 6)]; }
+  function gapCost(d) { return d === 1 ? 60 : d === 2 ? 20 : d === 3 ? 6 : 0; }
+  // the whole cost of a schedule (0 = perfect), for the checks and for whoever moves a week (n = teams)
+  function schedCost(weeks, n) {
+    let c = 0; const at = new Map(), line = Array.from({ length: n }, () => []);
+    weeks.forEach((w, k) => w.forEach(([h, a]) => { line[h].push(1); line[a].push(0); const q = Math.min(h, a) * n + Math.max(h, a); if (at.has(q)) c += gapCost(k - at.get(q)); at.set(q, k); }));
+    for (const l of line) c += runCost(l);
+    return c;
+  }
+  // who plays whom, for groups with an odd number of teams (a division or a conference of 3, 5 ...): rivals met 0 or 3 times there. Swaps two games of one week at a time.
+  function evenMeet(S, weeks, rng) {
+    const n = S.n, pc = perConf(S), g = S.games, plan = shapePlan(S), T = S.dv ? Math.max(1, Math.round(plan.D / (S.per - 1))) : 0, meet = new Uint8Array(n * n);
+    const cat = (a, b) => (Math.floor(a / pc) !== Math.floor(b / pc) ? 2 : S.dv && Math.floor((a % pc) / S.per) === Math.floor((b % pc) / S.per) ? 0 : 1);
+    const f = (a, b, m) => (cat(a, b) === 0 ? 10 * (m - T) * (m - T) : 4 * m * (m - 1) + (cat(a, b) === 1 && m === 0 ? 1 : 0));
+    const add = (a, b, d) => { meet[a * n + b] += d; meet[b * n + a] += d; }, step = (a, b, d) => { const m = meet[a * n + b]; const x = f(a, b, m + d) - f(a, b, m); add(a, b, d); return x; };
+    for (const w of weeks) for (const [a, b] of w) add(a, b, 1);
+    for (let it = 0; it < 400 * n * g / 10; it++) {
+      const w = weeks[Math.floor(rng() * g)], i = Math.floor(rng() * w.length), j = Math.floor(rng() * w.length), flip = rng() < 0.5; if (i === j) continue;
+      const [a, b] = w[i], [c, d] = w[j], x = flip ? d : c, y = flip ? c : d;
+      const dl = step(a, b, -1) + step(c, d, -1) + step(a, x, 1) + step(b, y, 1);
+      if (dl <= 0) { w[i] = [a, x]; w[j] = [b, y]; } else { step(a, x, -1); step(b, y, -1); step(a, b, 1); step(c, d, 1); }
+    }
+  }
+  function orderWeeks(shape, weeks, rng) {
+    const g = weeks.length, n = shape ? shape.n : 8;
+    weeks = weeks.map((w) => w.map((p) => p.slice()));
+    if (shape && n > 2 && ((shape.dv && shape.per % 2) || (!shape.dv && shape.nc > 1 && perConf(shape) % 2))) evenMeet(shape, weeks, rng);
+    // 1. the order of the weeks: rematches far apart
+    const pairs = new Map(); weeks.forEach((w, k) => w.forEach(([h, a]) => { const q = Math.min(h, a) * n + Math.max(h, a); if (!pairs.has(q)) pairs.set(q, []); pairs.get(q).push(k); }));
+    const same = Array.from({ length: g }, () => new Int32Array(g));       // same[i][j]: how many pairs meet in both week i and week j
+    for (const v of pairs.values()) for (const i of v) for (const j of v) if (i !== j) same[i][j]++;
+    let ord = rng.shuffle([...Array(g).keys()]);
+    const near = (o) => { let c = 0; for (let d = 1; d <= 3; d++) for (let i = 0; i + d < g; i++) c += same[o[i]][o[i + d]] * gapCost(d); return c; };
+    let best = ord.slice(), bc = near(ord);
+    for (let t = 0; t < 12 && bc > 0; t++) {
+      let c = near(ord);
+      for (let it = 0; it < 60 * g && c > 0; it++) {
+        const i = Math.floor(rng() * g), j = Math.floor(rng() * g); if (i === j) continue;
+        const o = ord.slice(); if (it % 2) [o[i], o[j]] = [o[j], o[i]]; else o.splice(j, 0, o.splice(i, 1)[0]);
+        const x = near(o); if (x <= c) { ord = o; c = x; }
+      }
+      if (c < bc) { bc = c; best = ord.slice(); }
+      ord = rng.shuffle(ord);
+    }
+    weeks = best.map((k) => weeks[k]);
+    // 2. home and away: H[t][w] = 1 at home. A move turns one game round, or both games of a pair that meets twice
+    const H = Array.from({ length: n }, () => new Uint8Array(g)), games = [], twin = new Map(), home = new Int32Array(n), lo = Math.floor(g / 2), hi = Math.ceil(g / 2);
+    weeks.forEach((w, k) => w.forEach(([h, a]) => { const q = Math.min(h, a) * n + Math.max(h, a), id = games.length, e = { k, h, a, tw: -1 };
+      if (twin.has(q)) { const o = twin.get(q); e.tw = o; games[o].tw = id; twin.delete(q); if (games[o].h === h) { e.h = a; e.a = h; } } else twin.set(q, id);      // the second game is at the other park
+      games.push(e); H[e.h][k] = 1; home[e.h]++; }));
+    const of = Array.from({ length: n }, () => []); for (const e of games) { of[e.h].push(e); of[e.a].push(e); }
+    const cost = (t) => { const d = home[t] < lo ? lo - home[t] : home[t] > hi ? home[t] - hi : 0; return runCost(H[t]) + 300 * d * d; }, cur = new Int32Array(n);
+    let tot = 0; for (let t = 0; t < n; t++) tot += (cur[t] = cost(t));
+    const turn = (e) => { H[e.h][e.k] = 0; H[e.a][e.k] = 1; home[e.h]--; home[e.a]++; const h = e.h; e.h = e.a; e.a = h; };
+    // a little worse is allowed at first (the allowance falls to 0), so it does not get stuck; the best one seen is kept
+    let bt = tot, keep = games.map((e) => e.h); const N = 120 * games.length;
+    for (let it = 0; it < N && bt > 0; it++) {
+      const e = games[Math.floor(rng() * games.length)], f = e.tw >= 0 ? games[e.tw] : null, u = [e.h, e.a], ring = [];
+      turn(e); if (f) turn(f);
+      else if (rng() < 0.8) {        // a ring: the team that lost its home game gets one back from the next team, until the team that won one gives it (so everybody keeps his number of home games)
+        let w = u[0]; const end = u[1];
+        for (let s = 0; s < 6 && w !== end; s++) {
+          const l = of[w], o = Math.floor(rng() * l.length); let c = null;
+          for (let i = 0; i < l.length; i++) { const y = l[(o + i) % l.length]; if (y.tw >= 0 || y.a !== w || y === e || ring.includes(y)) continue; if (y.h === end) { c = y; break; } if (!c) c = y; }
+          if (!c) break;
+          turn(c); ring.push(c); w = c.a; u.push(w);
+        }
+      }
+      let x = 0, was = 0; const z = u.filter((t, i) => u.indexOf(t) === i); for (const t of z) { x += cost(t); was += cur[t]; }
+      const allow = it < N * 0.7 ? Math.floor(3 * (N * 0.7 - it) / (N * 0.7) * rng()) * 2 : 0;
+      if (x - was <= allow) { tot += x - was; for (const t of z) cur[t] = cost(t); if (tot < bt) { bt = tot; keep = games.map((y) => y.h); } }
+      else { for (const y of ring) turn(y); if (f) turn(f); turn(e); }
+    }
+    games.forEach((e, i) => { if (e.h !== keep[i]) { e.a = e.h; e.h = keep[i]; } });
+    const out = weeks.map(() => []); for (const e of games) out[e.k].push([e.h, e.a]);
+    for (const w of out) w.sort((p, q) => Math.min(p[0], p[1]) - Math.min(q[0], q[1]));
+    return out;
+  }
+  // the schedule of a league record (or of a shape): the 8-team round robin when there is no shape. rules (optional): with rules.sched the weeks get the good order (1.12)
+  const scheduleFor = (shape, rng, rules) => { const w = shape ? shapeSchedule(shape, rng) : makeSchedule(rng); return rules && rules.sched ? orderWeeks(shape, w, rng) : w; };
 
   const newCtx = () => ({ ever: new Set(), minted: 0, reused: 0 });
   const usedIds = (L) => { const s = new Set(); for (const t of L.teams) for (const p of t.ro) s.add(p.id); for (const [, id] of L.rtd) s.add(id); return s; };
@@ -1026,6 +1116,8 @@ const LGSTD = (function () {
     // The engine is handed a small stub in place of the league record (see GAME_STUB); the seed is passed as rs.
     // hfa: true = home advantage for h (the 8-team league always); null = neutral park (the later rounds of a shaped league)
     function scoreGame(L, rt, week, gi, h, a, playoff, hfa = true) {
+      // 1.13 THE BETTER TEAM COUNTS MORE (rules.sf, 2 = twice; absent or 1 = as before). Both sides are scaled alike, so the points a game stay. The hidden seasons (before 1) play as before: the same seed makes the same players.
+      const sf = L.ssn >= 1 && L.rules.sf > 0 ? L.rules.sf : 1, r0 = rt; if (sf !== 1) rt = (i) => { const x = r0(i); return { ...x, off: x.off * sf, def: x.def * sf }; };
       const sc = E.game(L.shape && L.shape.noTie ? GAME_STUB_NOTIE : GAME_STUB, L.rs, L.ssn, week, gi, rt, h, a, playoff, hfa);
       return sc[0] === sc[1] && !playoff ? overtime(L, rt, week, gi, h, a, sc, hfa) : sc;
     }
@@ -1268,12 +1360,17 @@ const LGSTD = (function () {
     // ---- AI TRAINING (round 6). Every team that is not human (opts.humans and team.ow, the same rule as the games) gets round(aiCr x aiPct) credits and spends
     // them at once at the same prices and ceiling as a player: again and again it takes the lowest of QB arm, QB acc, RB, each WR's speed and catching, TE speed
     // and catching, K accuracy and range, O-LINE (unit), DEFENSE (unit), ties in that order, and buys one +1.0 step if it can pay, else stops. Starters aged 30 or
-    // more (QB and K: 33) are not trained. No random numbers: the same league gives the same result. Leftover credits are dropped. Returns { teams, credits }.
+    // more (QB and K: 33) are not trained. No random numbers: the same league gives the same result. Leftover credits are dropped.
+    // 1.12: with AGING OFF everybody trains (nobody ever turns 30 or retires there, so a man of 31 stayed as he was for ever) and leftover credits buy a part of a step. Returns { teams, credits }.
     const AI_STARTERS = { QB: 1, RB: 1, WR: 3, TE: 1, K: 1, OL: 5, DL: 4, LB: 3, DB: 4 };
     function aiTrain(L, opts) {
       const rules = L.rules, up = rules.up;
       if (!up) return { teams: 0, credits: 0 };
-      const hu = humanSet(L, opts), credits = Math.round(up.aiCr * up.aiPct); let teams = 0;
+      const hu = humanSet(L, opts), noAge = rules.age === false; let teams = 0; const credits = Math.round(up.aiCr * up.aiPct);
+      // 1.13 CATCHING UP (rules.cu, 0 to 1; absent or 0 = everybody the same): the last team of the season trains (1 + cu) times as much, the first (1 - cu), evenly between; all together as much as before.
+      const base = up.aiCr * up.aiPct, st0 = (L.hist[L.hist.length - 1] || {}).st, cu = rules.cu > 0 && st0 && st0.length === L.teams.length ? Math.min(1, rules.cu) : 0, place = [];
+      if (cu) { const w = (i) => { const c = st0[i], g = c[0] + c[1] + c[2]; return g ? (c[0] + c[2] / 2) / g : 0; }; L.teams.map((t, i) => i).sort((a, b) => w(b) - w(a) || (st0[b][3] - st0[b][4]) - (st0[a][3] - st0[a][4]) || a - b).forEach((i, k) => { place[i] = k; }); }
+      const crOf = (i) => cu ? Math.round(base * (1 + cu * (2 * place[i] / (L.teams.length - 1) - 1))) : credits;
       L.teams.forEach((t, ti) => {
         if (hu.has(ti)) return;
         const st = (pos) => t.ro.filter((p) => p.ps === pos).sort((a, b) => a.sl - b.sl).slice(0, AI_STARTERS[pos]);
@@ -1285,18 +1382,22 @@ const LGSTD = (function () {
         one(te[0], 'spd'); one(te[0], 'cat'); one(kk[0], 'acc'); one(kk[0], 'rng');
         if (ol.length) cand.push({ ps: ol, key: 'blk', unit: true });
         if (df.length) cand.push({ ps: df, key: 'def', unit: true });
-        let left = credits;
+        let left = crOf(ti);
         for (;;) {
           let best = null, bestV = 0, bestEl = null;
           for (const c of cand) {
-            const el = c.ps.filter((p) => p.ag < ((p.ps === 'QB' || p.ps === 'K') ? 33 : 30) && p.rt[c.key] < upCap(rules, p) - 1e-9);
+            const el = c.ps.filter((p) => (noAge || p.ag < ((p.ps === 'QB' || p.ps === 'K') ? 33 : 30)) && p.rt[c.key] < upCap(rules, p) - 1e-9);
             if (!el.length) continue;
             const v = c.ps.reduce((a, p) => a + p.rt[c.key], 0) / c.ps.length;
             if (best === null || v < bestV - 1e-12) { best = c; bestV = v; bestEl = el; }
           }
           if (!best) break;
           const price = upPrice(rules, bestV, best.unit);
-          if (price > left) break;
+          if (price > left) {      // 1.12, AGING OFF: the rest of the credits buys a part of the step (0.1 or more), so a computer team isn't stuck for ever below a price it can never pay in one year
+            const d = noAge ? Math.floor(10 * left / price) / 10 : 0;
+            if (d > 0) for (const p of bestEl) p.rt[best.key] = Math.min(10, round1(Math.min(upCap(rules, p), p.rt[best.key] + d)));
+            break;
+          }
           left -= price;
           for (const p of bestEl) p.rt[best.key] = Math.min(10, round1(Math.min(upCap(rules, p), p.rt[best.key] + 1)));
         }
@@ -1305,6 +1406,8 @@ const LGSTD = (function () {
       return { teams, credits };
     }
 
+    // 1.13: an older league gets the two new rules from this offseason on; a league that has its own values (0 or 1 = off) keeps them
+    function newRules(rules) { if (rules.sf == null) rules.sf = 2; if (rules.cu == null) rules.cu = 0.5; }
     // ---- the offseason
     function offseason(L, ctx, opts) {
       const rules = L.rules, s = L.ssn, R = rules.retire, burn = !!(opts && opts.burn);
@@ -1354,7 +1457,8 @@ const LGSTD = (function () {
       // 6. next season
       L.ssn = s + 1; L.wk = 0; L.ph = 'reg'; L.po = null; L.res = [];
       L.teams.forEach((t) => { t.rc = [0, 0, 0, 0, 0]; });
-      L.sch = scheduleFor(L.shape, stream(L.rs, L.ssn, K.SCHED));
+      if (!burn) { rules.sched = 2; newRules(rules); }      // 1.12: an older league gets the good order of the weeks from this offseason on
+      L.sch = scheduleFor(L.shape, stream(L.rs, L.ssn, K.SCHED), burn ? null : rules);
       pollStart(L);
       return { retired, report, migrated };
     }
@@ -1389,6 +1493,7 @@ const LGSTD = (function () {
       for (let k = 0; k < rules.league.burnIn; k++) { playSeason(L); offseason(L, ctx, { burn: true }); }
       // hand back season 1: no history, no career lines from the hidden seasons
       L.ssn = 1; L.hist = []; L.res = [];
+      if (rules.sched) L.sch = scheduleFor(null, stream(rs, 1, K.SCHED), rules);      // 1.12 (the hidden seasons keep the old order: the same seed makes the same players)
       for (const t of L.teams) for (const p of t.ro) p.cr = [];
       return setInjuries(L, inj);
     }
@@ -1414,6 +1519,7 @@ const LGSTD = (function () {
       L.sch = shapeSchedule(S, stream(rs, L.ssn, K.SCHED));
       for (let k = 0; k < rules.league.burnIn; k++) { playSeason(L); offseason(L, ctx, { burn: true }); }
       L.ssn = 1; L.hist = []; L.res = [];
+      if (rules.sched) L.sch = scheduleFor(S, stream(rs, 1, K.SCHED), rules);      // 1.12
       for (const t of L.teams) for (const p of t.ro) p.cr = [];
       pollStart(L);
       return L;
@@ -1601,14 +1707,14 @@ const LGSTD = (function () {
       return { round: plan.round, games: rows(plan.week, games), xp: xpOfGames(L, games), done: isLast(plan), ch: L.po.ch, ru: L.po.ru };
     }
 
-    return { stream, makeLeague, setInjuries, setAging, injured, healAll, injuryStep, playWeek, gameAt, playPlayoffs, playSeason, offseason, aiTrain, upPrice, upCap, UP_DEFAULT, applyYear, rank, standings, seedBrackets, poll, pollStart, pollOrder, shapeOf, roundName, PRESETS,
+    return { stream, makeLeague, setInjuries, setAging, injured, healAll, injuryStep, playWeek, gameAt, playPlayoffs, playSeason, offseason, aiTrain, newRules, upPrice, upCap, UP_DEFAULT, applyYear, rank, standings, seedBrackets, poll, pollStart, pollOrder, shapeOf, roundName, PRESETS,
       playWeekWith, playoffRoundWith, applyWeek, applyPlayoffRound, nextGames, pendingGames, xpSoFar,
       derive, effective, overall, checkLeague, newCtx, engineLeague, INJ, STARTERS, engine: E, version: VERSION,
       game: (L, rt, week, gi, h, a, playoff, hfa = true) => scoreGame(L, rt, week, gi, h, a, playoff, hfa) };   // 1.9: the ONE score call (engine game + overtime); the game's stdGame should call this
   }
 
   // ROUND 5: the engine-free helpers the Full league (lg-full.js) reuses, handed out as they are (no code in them changed).
-  const parts = { K, migrateAging, AGING, checkInj, healAll, TEAM_DEFS, mintId, makeName, stochRound, drawPotential, rookieRatings, newRookie, makeSchedule, scheduleFor, shapeTeamDefs, shapeCol, colOk, cRat, jClose, teamOfId, checkShape, usedIds, tally };
+  const parts = { schedCost, K, migrateAging, AGING, checkInj, healAll, TEAM_DEFS, mintId, makeName, stochRound, drawPotential, rookieRatings, newRookie, makeSchedule, scheduleFor, shapeTeamDefs, shapeCol, colOk, cRat, jClose, teamOfId, checkShape, usedIds, tally };
   return { make, shapeOf, roundName, rounds: allRounds, confRounds, PRESETS, shapeSchedule, derive, effective, overall, checkLeague, injured, newCtx, engineLeague, parts, INJ, STARTERS, version: VERSION };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = LGSTD;
@@ -1647,7 +1753,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGSTD;
 //               FULL.STD.playSeason(L); FULL.offseasonFull(L);
 // =============================================================================
 const LGFULL = (function () {
-  const VERSION = 'lg-full 1.9 (no spare kicker in the draft)';
+  const VERSION = 'lg-full 1.10 (a good order of the weeks)';
   const KIND = { DRAFTCLASS: 1010, FAWALK: 1011, BENCH: 1012, AIPICK: 1013, DRAFTORDER: 1014, POOLFADE: 1015 };
   const RESERVED = { CONTRACT: 1020, RESIGN: 1021, TRADEAI: 1030, TRADEPICK: 1031 };       // not used in this round
   // the stage list, as names (a later round inserts 'resign' after 'retire' and a trade window anywhere)
@@ -1694,7 +1800,13 @@ const LGFULL = (function () {
 
     // ------------------------------------------------------------ roster pieces
     const count = (t, pos) => t.ro.filter((p) => p.ps === pos).length;
-    function addPlayer(t, p) { p.sl = count(t, p.ps); t.ro.push(p); }                          // at the back of his position
+    // 1.11: two teams may each have an E. ROSS; when one of them signs with the other's team he goes by two initials, E.B. ROSS (no draw is used)
+    function ownName(t, p) {
+      const has = (x) => t.ro.some((q) => q !== p && q.nm === x); if (!has(p.nm)) return;
+      const m = /^(.)\. (.+)$/.exec(p.nm); if (!m) return;
+      for (let k = 0; k < 26; k++) { const q = m[1] + '.' + String.fromCharCode(65 + (k + 1) % 26) + '. ' + m[2]; if (!has(q)) { p.nm = q; return; } }
+    }
+    function addPlayer(t, p) { ownName(t, p); p.sl = count(t, p.ps); t.ro.push(p); }                          // at the back of his position
     function removePlayer(t, p) {
       t.ro.splice(t.ro.indexOf(p), 1);
       for (const q of t.ro) if (q.ps === p.ps && q.sl > p.sl) q.sl--;                         // the others keep their order, no gap
@@ -1738,6 +1850,8 @@ const LGFULL = (function () {
       const snap = JSON.stringify(L);
       try { return fn(); } catch (e) { restore(L, JSON.parse(snap)); throw e; }
     }
+    // 1.10: p.tj = his first season with this team, on a man signed from the pool (his career lines from before were played for somebody else)
+    const joined = (L, p) => { if (p.cr.length) p.tj = L.dr.s + 1; return p; };
     const sum = (p) => ({ id: p.id, nm: p.nm, ps: p.ps, ag: p.ag, ov: round3(overall(p)), pt: p.pt });
 
 
@@ -1812,6 +1926,7 @@ const LGFULL = (function () {
       L.sch = P.scheduleFor(L.shape, STD.stream(rs, L.ssn, P.K.SCHED));
       for (let k = 0; k < burn; k++) { STD.playSeason(L); offseasonFull(L, { ctx, burn: true }); }
       L.ssn = 1; L.hist = []; L.res = [];
+      if (rules.sched) L.sch = P.scheduleFor(L.shape, STD.stream(rs, 1, P.K.SCHED), rules);      // 1.10
       for (const t of L.teams) for (const p of t.ro) p.cr = [];
       for (const p of L.fa) p.cr = [];
       STD.setInjuries(L, options.injuries);      // 1.2: after the hidden seasons, so the league is the same whatever the setting (OFF = no field)
@@ -1957,7 +2072,7 @@ const LGFULL = (function () {
               if (ids.length > h + F.signs) bad(`team ${ti}: at most ${h + F.signs} signings (${h} holes + ${F.signs}), got ${ids.length}`);
               for (const id of ids) {
                 const p = L.fa.find((x) => x.id === id); if (!p) bad(`team ${ti}: ${id} is not in the pool`);
-                L.fa.splice(L.fa.indexOf(p), 1); addPlayer(t, p); out.push({ t: ti, src: 'human', ...sum(p) });
+                L.fa.splice(L.fa.indexOf(p), 1); addPlayer(t, joined(L, p)); out.push({ t: ti, src: 'human', ...sum(p) });
               }
               dr.dn.push(ti); continue;
             }
@@ -1966,14 +2081,14 @@ const LGFULL = (function () {
               for (const id of wishBy.get(ti)) {
                 if (k >= h + F.signs) break; if (seen.has(id)) continue; seen.add(id);
                 const p = L.fa.find((x) => x.id === id); if (!p) continue;
-                L.fa.splice(L.fa.indexOf(p), 1); addPlayer(t, p); out.push({ t: ti, src: 'wish', ...sum(p) }); k++;
+                L.fa.splice(L.fa.indexOf(p), 1); addPlayer(t, joined(L, p)); out.push({ t: ti, src: 'wish', ...sum(p) }); k++;
               }
               dr.dn.push(ti); continue;
             }
             if (opts.hold) { pending = [{ t: ti, holes: h, max: h + F.signs }]; break; }
             src = 'auto';
           }
-          const mkRng = () => STD.stream(L.rs, dr.s, KIND.AIPICK, 100 + ti), sign = (p) => { L.fa.splice(L.fa.indexOf(p), 1); addPlayer(t, p); out.push({ t: ti, src, ...sum(p) }); };
+          const mkRng = () => STD.stream(L.rs, dr.s, KIND.AIPICK, 100 + ti), sign = (p) => { L.fa.splice(L.fa.indexOf(p), 1); addPlayer(t, joined(L, p)); out.push({ t: ti, src, ...sum(p) }); };
           for (const pos in m) while (count(t, pos) < m[pos]) {                              // 1. holes: the best value at the position
             const c = bestBy(L.fa.filter((p) => p.ps === pos), (p) => value(p, L.rules), mkRng); if (!c) break; sign(c);
           }
@@ -2040,7 +2155,7 @@ const LGFULL = (function () {
           for (const pos in m) while (count(t, pos) < m[pos]) {                              // holes: the pool first, then a walk-on
             const pool = L.fa.filter((p) => p.ps === pos).sort((a, b) => value(b, rules) - value(a, rules) || byId(a, b));
             let p, from;
-            if (pool.length) { p = pool[0]; L.fa.splice(L.fa.indexOf(p), 1); from = 'pool'; }
+            if (pool.length) { p = joined(L, pool[0]); L.fa.splice(L.fa.indexOf(p), 1); from = 'pool'; }
             else { wr = wr || STD.stream(L.rs, dr.s, KIND.FAWALK, ti); p = P.newRookie(wr, newRules(rules), pos, 99, usedAll(L), takenAll(L), opts.ctx); from = 'walkon'; }
             addPlayer(t, p); filled.push({ t: ti, from, id: p.id, nm: p.nm, ps: p.ps });
           }
@@ -2066,7 +2181,8 @@ const LGFULL = (function () {
       for (const t of L.teams) t.ed = round3(clamp(E_.keep * t.ed + E_.sd * rngE.gauss(), -E_.clamp, E_.clamp));
       L.ssn = s + 1; L.wk = 0; L.ph = 'reg'; L.po = null; L.res = []; L.dr = null;
       L.teams.forEach((t) => { t.rc = [0, 0, 0, 0, 0]; });
-      L.sch = P.scheduleFor(L.shape, STD.stream(L.rs, L.ssn, P.K.SCHED));
+      const burn = !!(opts && opts.burn); if (!burn) { rules.sched = 2; STD.newRules(rules); }      // 1.10 (lg-std 1.12): the good order of the weeks
+      L.sch = P.scheduleFor(L.shape, STD.stream(L.rs, L.ssn, P.K.SCHED), burn ? null : rules);
       STD.pollStart(L);      // a league with no ties starts the season with its preseason Top 25 (nothing for other leagues)
     }
 
@@ -2179,7 +2295,7 @@ const LGFULL = (function () {
 if (typeof module !== 'undefined' && module.exports) module.exports = LGFULL;
 </script>
 <!-- STD_RULES: the rules object the game embeds (compact JSON, same text as the game's STD_RULES) -->
-<script type="application/json" id="std-rules">{"version":"round3","aging":2,"positions":[["QB",1],["RB",1],["WR",3],["TE",1],["OL",5],["DL",4],["LB",3],["DB",4],["K",1]],"ratingKeys":{"QB":["arm","acc"],"RB":["run"],"WR":["spd","cat"],"TE":["spd","cat"],"OL":["blk"],"DL":["def"],"LB":["def"],"DB":["def"],"K":["acc","rng"]},"league":{"target":3.7,"burnIn":10,"playoffTeams":4},"potential":{"mean":4.8,"sd":0.75,"min":3,"max":7.2,"posSdMult":{"QB":0.35,"RB":0.35,"WR":1,"TE":1,"OL":1,"DL":1,"LB":1,"DB":1,"K":1},"posShift":{"QB":-0.523,"RB":-0.523,"WR":-0.523,"TE":-0.523,"OL":-0.523,"DL":-0.15,"LB":-0.15,"DB":-0.15,"K":0},"star":{"min":7.5,"max":9.4,"curve":0.9,"chance":{"QB":0.018,"RB":0.018,"WR":0.096,"TE":0.096,"OL":0.018,"DL":0.024,"LB":0.024,"DB":0.027,"K":0.012}}},"rookie":{"ageMin":21,"ageMax":23,"ratingMin":2,"ratingMax":4.6,"potentialPull":0.3,"jitter":0.3,"floor":1.5},"growth":{"peakAge":27,"startAge":21,"maxShare":0.35,"ptLift":0.35,"ptLiftFrom":5,"shareCap":0.95,"noiseSd":0.075,"lateShift":{"QB":3,"K":3}},"decline":{"perYearPastPeak":[0,0.02,0.03,0.05,0.08,0.1,0.2,0.25,0.3,0.4],"floor":1},"xp":{"perGame":2,"perWin":1,"boostPer100":0.5,"maxBoost":0.6},"up":{"mul":1.5,"unitMul":2,"over":2,"aiCr":30,"aiPct":0.8},"retire":{"chanceByAge":{"32":0.03,"33":0.06,"34":0.12,"35":0.25,"36":0.45,"37":0.65},"belowMedianMultiplier":1.8,"forceAge":38,"forceAgeLate":41,"lateShift":{"QB":4,"K":4}},"edge":{"scale":1,"keep":0.4,"sd":0.17,"clamp":0.5}}</script>
+<script type="application/json" id="std-rules">{"version":"round3","aging":2,"sched":2,"sf":2,"cu":0.5,"positions":[["QB",1],["RB",1],["WR",3],["TE",1],["OL",5],["DL",4],["LB",3],["DB",4],["K",1]],"ratingKeys":{"QB":["arm","acc"],"RB":["run"],"WR":["spd","cat"],"TE":["spd","cat"],"OL":["blk"],"DL":["def"],"LB":["def"],"DB":["def"],"K":["acc","rng"]},"league":{"target":3.7,"burnIn":10,"playoffTeams":4},"potential":{"mean":4.8,"sd":0.75,"min":3,"max":7.2,"posSdMult":{"QB":0.35,"RB":0.35,"WR":1,"TE":1,"OL":1,"DL":1,"LB":1,"DB":1,"K":1},"posShift":{"QB":-0.523,"RB":-0.523,"WR":-0.523,"TE":-0.523,"OL":-0.523,"DL":-0.15,"LB":-0.15,"DB":-0.15,"K":0},"star":{"min":7.5,"max":9.4,"curve":0.9,"chance":{"QB":0.018,"RB":0.018,"WR":0.096,"TE":0.096,"OL":0.018,"DL":0.024,"LB":0.024,"DB":0.027,"K":0.012}}},"rookie":{"ageMin":21,"ageMax":23,"ratingMin":2,"ratingMax":4.6,"potentialPull":0.3,"jitter":0.3,"floor":1.5},"growth":{"peakAge":27,"startAge":21,"maxShare":0.35,"ptLift":0.35,"ptLiftFrom":5,"shareCap":0.95,"noiseSd":0.075,"lateShift":{"QB":3,"K":3}},"decline":{"perYearPastPeak":[0,0.02,0.03,0.05,0.08,0.1,0.2,0.25,0.3,0.4],"floor":1},"xp":{"perGame":2,"perWin":1,"boostPer100":0.5,"maxBoost":0.6},"up":{"mul":1.5,"unitMul":2,"over":2,"aiCr":30,"aiPct":0.8},"retire":{"chanceByAge":{"32":0.03,"33":0.06,"34":0.12,"35":0.25,"36":0.45,"37":0.65},"belowMedianMultiplier":1.8,"forceAge":38,"forceAgeLate":41,"lateShift":{"QB":4,"K":4}},"edge":{"scale":1,"keep":0.4,"sd":0.17,"clamp":0.5}}</script>
 <script id="hq-main">
 'use strict';
 /* =====================================================================
@@ -2189,7 +2305,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LGFULL;
    page makes no network request of any kind. It opens PPSAVE1 backup codes and
    Standard league files as before (read only), and linked leagues from the cloud.
    ===================================================================== */
-var HQ_VERSION = '0.48';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
+var HQ_VERSION = '0.51';   /* filled in by build.mjs from package.json "version" (major.minor): the ONE place to bump it */
 
 /* ---------- small helpers (build page parts without innerHTML, so a
    strange name inside a save can never run as code) ---------- */
@@ -3749,7 +3865,7 @@ var FULL = LGFULL.make(LGSTD, LGE);
    Three parts: (1) a thin ADAPTER over Firestore, (2) PURE functions that turn a Standard league into cloud documents and back,
    (3) the CLOUD OPERATIONS (create, resume, read) written against the adapter only. */
 
-var LG_CLOUD_VERSION = 'lg-cloud 1.8 (A NEW 5-DIGIT CODE FOR AN OLD LEAGUE: renewCode, #616; 1.7: MOVE A PLAYED LEAGUE TO MY ACCOUNT: planPlayed + movePlayed write the league as it stands, its weeks and its history, all or nothing; THE SAVING VERSION: opts.av = ENV.av on every league-document write, and a newer opts.av refuses the write; 1.6 = v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
+var LG_CLOUD_VERSION = 'lg-cloud 1.9 (THE ORDER OF THE WEEKS: rules.sched and opts.sw; 1.8: A NEW 5-DIGIT CODE FOR AN OLD LEAGUE: renewCode, #616; 1.7: MOVE A PLAYED LEAGUE TO MY ACCOUNT: planPlayed + movePlayed write the league as it stands, its weeks and its history, all or nothing; THE SAVING VERSION: opts.av = ENV.av on every league-document write, and a newer opts.av refuses the write; 1.6 = v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var CLOUD_FORMAT = 1;                        /* meta.v of the OLD layout (one document per team, 8 teams) */
 var CLOUD_FORMAT_BIG = 2;                    /* meta.v of the NEW layout (meta.lay === 2): one league document + one document per HUMAN team */
@@ -3954,7 +4070,7 @@ function yourSet(snap, t, season){
     var d = Math.round((STD.overall(p) - o[3]) * 10) / 10;
     if (d >= 0.1) up.push([p.ps, p.nm, d]); else if (d <= -0.1) dn.push([p.ps, p.nm, d]);
   });
-  var rt = Object.keys(snap).filter(function(id){ return !ids[id]; }).map(function(id){ return [snap[id][0], snap[id][1], snap[id][2]]; });
+  var rt = Object.keys(snap).filter(function(id){ return !ids[id]; }).map(function(id){ return [snap[id][0], snap[id][1], snap[id][2] + 1]; });      /* 1.9: his age when he retired (the snapshot is from before his birthday) */
   up.sort(function(a, b){ return b[2] - a[2]; }); dn.sort(function(a, b){ return a[2] - b[2]; });
   return { pv: pv, yp: { s: season, up: up, dn: dn, rt: rt, rk: rk } };
 }
@@ -4058,6 +4174,16 @@ function histRowOf(season, d){
   return { s: season, ch: d.ch, ru: d.ru, st: d.st.map(function(x){ return [x.w, x.l, x.t, x.pf, x.pa]; }) };
 }
 
+/* 1.9: a league played on the phone may have two weeks of its season changed round (a new season never opens against last season's first opponent, ssn.js).
+   The schedule here is made again from the seed, so such a league could not be moved to an account (about 1 QUICK LEAGUE season in 6). opts.sw = [season, k]
+   says so (opts is the league's free map): week 1 and week k + 1 of that season are changed round. Any other season ignores it. */
+function swapWeeks(sch, sw, season){ if (Array.isArray(sw) && sw[0] === season && sw[1] > 0 && sw[1] < sch.length){ var t = sch[0]; sch[0] = sch[sw[1]]; sch[sw[1]] = t; } }
+function weekSwapOf(L){
+  var b = LGSTD.parts.scheduleFor(L.shape || null, STD.stream(L.rs, L.ssn, LGSTD.parts.K.SCHED), L.rules), w = L.sch.map(function(x){ return JSON.stringify(x); }), v = b.map(function(x){ return JSON.stringify(x); });
+  if (w[0] === v[0]) return null;
+  for (var k = 1; k < v.length; k++) if (w[0] === v[k] && w[k] === v[0]) return [L.ssn, k];
+  return null;
+}
 /* Rebuild the league record L (the shape of lg-std 1.3) from the cloud documents. Nothing is simulated: the stored weeks are applied.
    meta = the meta doc (layout 1) or the league document (layout 2); teamDocs = the n team chunks (array, index = team); weekDocs = { 'season-week': doc };
    histDocs = { 'season': doc } */
@@ -4075,9 +4201,10 @@ function buildLeague(meta, teamDocs, weekDocs, histDocs){
   rtdAll.sort(function(a, b){ return a.s - b.s || a.ti - b.ti || a.n - b.n; });
   var L = { v: 2, dp: 'std', fmt: 'p' + n, nm: meta.nm, id: 'L' + LGE.seedFor(meta.rs, 0, K.ID, 0).toString(36).slice(0, 5), cmr: null,
     ssn: season, wk: 0, ph: 'reg', burn: rules.league.burnIn,
-    sch: shape ? LGSTD.parts.scheduleFor(shape, STD.stream(meta.rs, season, K.SCHED)) : LGSTD.parts.makeSchedule(STD.stream(meta.rs, season, K.SCHED)),
+    sch: shape ? LGSTD.parts.scheduleFor(shape, STD.stream(meta.rs, season, K.SCHED), rules) : LGSTD.parts.scheduleFor(null, STD.stream(meta.rs, season, K.SCHED), rules),
     po: null, hist: [], res: [], rs: meta.rs, rules: rules,
     rtd: rtdAll.map(function(x){ return [x.s, x.id]; }), teams: teams };
+  swapWeeks(L.sch, meta.opts && meta.opts.sw, season);
   if (shape) L.shape = JSON.parse(JSON.stringify(shape));
   if (lay2 && meta.cx && typeof meta.cx === 'object') L.cx = jcopy(meta.cx);
   var savedPl = lay2 && meta.pl && typeof meta.pl === 'object' && Array.isArray(meta.pl.r) ? meta.pl : null;
@@ -4537,6 +4664,7 @@ function auditTeam(doc, rules, bl){
    STD.offseason(L, STD.newCtx()) on the rebuilt league, then write 8 chunks + the new meta + the season's hist document = 10 writes
    (9 rule lookups at commit, limit 20). The chunks are written whole, with a fresh baseline `bl` and without `up`.
    o = { uid, expect, cache } -> { kind: 'offseason', meta, report, retired, row, reads, writes } */
+var HUM_TRAIN = false;                                                /* true = as before 1.10: the offseason of a STANDARD league trains the teams of people too */
 async function runOffseason(ad, lg, o){
   var reads = 0, result = null;
   await ad.transaction(async function(tx){
@@ -4556,7 +4684,7 @@ async function runOffseason(ad, lg, o){
     if (hg.exists) throw CloudError('stale', STALE_TEXT);
     var snaps = {};
     if (layoutOf(m) === 2) L.teams.forEach(function(t, i){ if (parts.slots[String(i)]) snaps[i] = snapOf(t); });
-    var res = STD.offseason(L, STD.newCtx());
+    var res = STD.offseason(L, STD.newCtx(), HUM_TRAIN ? {} : { humans: humansOf(parts.slots) });      /* 1.10: a team with a person gets no free training: he buys his own upgrades, as in a league on one phone and in a Full league */
     var now = nextStamp(m.updatedAt), row = L.hist[L.hist.length - 1], writes, nm;
     if (layoutOf(m) === 2){
       /* the league document gets every computer team (and the orphans); each human team gets its own document rewritten */
@@ -4921,6 +5049,7 @@ function planPlayed(L, uid, lg, now, pick, o){
   var plan = planOf(L, uid, lg, now, 2);
   plan.kind = 'move'; plan.pick = pick;
   plan.meta.opts = Object.assign({}, plan.meta.opts, { mv: 1 });
+  var sw = weekSwapOf(L); if (sw) plan.meta.opts.sw = sw;      /* 1.9 */
   plan.weeks = playedWeeks(L).map(function(w){
     var bx = o.bx && typeof o.bx[w.key] === 'string' && o.bx[w.key].length <= BX_WEEK ? o.bx[w.key] : '';
     return { key: w.key, wkNo: w.wkNo, doc: weekDocOf(w.rows, uid, now, bx) };
@@ -5478,23 +5607,23 @@ const STYLES=[['solid','SOLID'],['matte','MATTE'],['metal','METALLIC'],['chrome'
 function blob(R,cx,cy,r){const n=8,p=[];for(let i=0;i<n;i++){const a=i/n*6.283,q=r*(.55+R()*.75);p.push([cx+Math.cos(a)*q*1.35,cy+Math.sin(a)*q])}
  const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],s=m(p[n-1],p[0]);return`M${f1(s[0])} ${f1(s[1])}`+p.map((q,i)=>{const e=m(q,p[(i+1)%n]);return`Q${f1(q[0])} ${f1(q[1])} ${f1(e[0])} ${f1(e[1])}`}).join('')+'Z'}
 /* the paint of one piece inside its box; dir 'h' = a helmet (fade runs front to back) */
-function ptPaint(st,c,d,B,seed,k,dir){const[x,y,w,h]=B,id='p'+(++uid),R=rnd(seed*7919+13);let defs='',base=c,o='';
+function ptPaint(st,c,d,B,seed,k,dir,two){d=two||d;const[x,y,w,h]=B,id='p'+(++uid),R=rnd(seed*7919+13);let defs='',base=c,o='';
  if(st==='chrome'){const m=y+h*.55,a=h*.07;defs=grad(id,0,y,0,m,[[0,lt(c,.72)],[.45,lt(c,.3)],[1,lt(c,.82)]])+grad(id+'b',0,m-a,0,y+h,[[0,dk(c,.6)],[.45,dk(c,.12)],[1,lt(c,.42)]]);base=`url(#${id})`;const D=`M${x-2} ${f1(m+a)} C${f1(x+w*.22)} ${f1(m-a*1.6)} ${f1(x+w*.42)} ${f1(m-a*1.2)} ${f1(x+w*.58)} ${f1(m+a*.4)} S${f1(x+w*.86)} ${f1(m+a*1.4)} ${x+w+2} ${f1(m-a)}`;
   o=`<path d="${D} V${y+h+2} H${x-2} Z" fill="url(#${id}b)"/><path d="${D}" stroke="#fff" stroke-width="${1.6*k}" fill="none" opacity=".9"/><path d="M${f1(x+w*.12)} ${f1(y+h*.93)} Q${f1(x+w*.45)} ${f1(y+h*.8)} ${f1(x+w*.8)} ${f1(y+h*.9)}" stroke="#fff" stroke-width="${2.4*k}" fill="none" opacity=".45" stroke-linecap="round"/><path d="M${f1(x+w*.62)} ${y} L${f1(x+w*.74)} ${y} L${f1(x+w*.58)} ${f1(m)} L${f1(x+w*.5)} ${f1(m)} Z" fill="#fff" opacity=".28"/>`}
  else if(st==='metal'){defs=grad(id,x,y,x+w*.5,y+h,[[0,lt(c,.18)],[.28,lt(c,.52)],[.46,c],[.7,lt(c,.22)],[1,dk(c,.38)]]);base=`url(#${id})`;let s='';const n=w*h/(26*k*k);for(let i=0;i<n;i++)s+=`<circle cx="${f1(x+R()*w)}" cy="${f1(y+R()*h)}" r="${f1(.35*k+R()*.4*k)}"/>`;o=`<g fill="#fff" opacity=".55">${s}</g>`}
- else if(st==='camo'){for(const[q,n,r]of[[dk(c,.42),.0052,8.5],[lt(c,.3),.0040,6.5],[dk(c,.78),.0030,5.5]]){let s='';const m=Math.ceil(w*h*n/(k*k));for(let i=0;i<m;i++)s+=blob(R,x+R()*w,y+R()*h,r*k);o+=`<path d="${s}" fill="${q}"/>`}}
+ else if(st==='camo'){for(const[q,n,r]of two?[[two,.0052,8.5],[mix(two,c,.5),.0040,6.5],[dk(two,.35),.0024,5.5]]:[[dk(c,.42),.0052,8.5],[lt(c,.3),.0040,6.5],[dk(c,.78),.0030,5.5]]){let s='';const m=Math.ceil(w*h*n/(k*k));for(let i=0;i<m;i++)s+=blob(R,x+R()*w,y+R()*h,r*k);o+=`<path d="${s}" fill="${q}"/>`}}
  else if(st==='pixel'){const g=4.4*k,W=Math.ceil(w/g)+1,H=Math.ceil(h/g)+1,n=[];for(let i=0;i<(W+3)*(H+3);i++)n.push(R());const at=(i,j)=>{let v=0;for(let a=0;a<3;a++)for(let b=0;b<2;b++)v+=n[(j+b)*(W+3)+i+a];return v/6};
-  const P={};for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=at(i,j),q=v<.38?dk(c,.75):v<.48?dk(c,.38):v>.61?lt(c,.36):null;if(q)P[q]=(P[q]||'')+`M${f1(x+i*g)} ${f1(y+j*g)}h${f1(g+.15)}v${f1(g+.15)}h-${f1(g+.15)}z`}for(const q in P)o+=`<path d="${P[q]}" fill="${q}"/>`}
- else if(st==='carbon'){const s=5.2*k,a=dk(c,.55),b=dk(c,.12);base=dk(c,.36);defs=`<pattern id="${id}" width="${s}" height="${s}" patternUnits="userSpaceOnUse"><rect width="${s/2}" height="${s/2}" fill="${a}"/><rect x="${s/2}" y="${s/2}" width="${s/2}" height="${s/2}" fill="${a}"/><rect x="${s/2}" width="${s/2}" height="${s/4}" fill="${b}"/><rect y="${s/2}" width="${s/2}" height="${s/4}" fill="${b}"/></pattern>`;o=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`}
+  const P={};for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=at(i,j),q=two?(v<.38?dk(two,.35):v<.48?two:v>.61?mix(two,c,.5):null):v<.38?dk(c,.75):v<.48?dk(c,.38):v>.61?lt(c,.36):null;if(q)P[q]=(P[q]||'')+`M${f1(x+i*g)} ${f1(y+j*g)}h${f1(g+.15)}v${f1(g+.15)}h-${f1(g+.15)}z`}for(const q in P)o+=`<path d="${P[q]}" fill="${q}"/>`}
+ else if(st==='carbon'){const s=5.2*k,a=two||dk(c,.55),b=two?mix(two,c,.6):dk(c,.12);base=two?c:dk(c,.36);defs=`<pattern id="${id}" width="${s}" height="${s}" patternUnits="userSpaceOnUse"><rect width="${s/2}" height="${s/2}" fill="${a}"/><rect x="${s/2}" y="${s/2}" width="${s/2}" height="${s/2}" fill="${a}"/><rect x="${s/2}" width="${s/2}" height="${s/4}" fill="${b}"/><rect y="${s/2}" width="${s/2}" height="${s/4}" fill="${b}"/></pattern>`;o=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`}
  else if(st==='fade'){defs=dir==='h'?grad(id,x+w,0,x,0,[[.12,c],[.85,d]]):grad(id,0,y,0,y+h,[[.22,c],[.98,d]]);base=`url(#${id})`}
  else if(st==='pin'){let s='';for(let i=x+3*k;i<x+w;i+=7.5*k)s+=`M${f1(i)} ${y}V${y+h}`;o=`<path d="${s}" stroke="${d}" stroke-width="${1.3*k}"/>`}
- else if(st==='tiger'){let s='';const step=9.5*k;let i=0;for(let q=y+2*k;q<y+h+step;q+=step,i++)for(const L of[1,0]){const l=w*(.30+R()*.22),t=(2.3+R()*1.5)*k,y0=q+(L?0:step/2),x0=L?x-1:x+w+1,e=L?1:-1;s+=`M${f1(x0)} ${f1(y0-t)}Q${f1(x0+e*l*.55)} ${f1(y0-t*.2)} ${f1(x0+e*l)} ${f1(y0+t*2.1)}Q${f1(x0+e*l*.45)} ${f1(y0+t*1.7)} ${f1(x0)} ${f1(y0+t)}Z`}o=`<path d="${s}" fill="${lum(c)<.22?d:dk(c,.86)}"/>`}
+ else if(st==='tiger'){let s='';const step=9.5*k;let i=0;for(let q=y+2*k;q<y+h+step;q+=step,i++)for(const L of[1,0]){const l=w*(.30+R()*.22),t=(2.3+R()*1.5)*k,y0=q+(L?0:step/2),x0=L?x-1:x+w+1,e=L?1:-1;s+=`M${f1(x0)} ${f1(y0-t)}Q${f1(x0+e*l*.55)} ${f1(y0-t*.2)} ${f1(x0+e*l)} ${f1(y0+t*2.1)}Q${f1(x0+e*l*.45)} ${f1(y0+t*1.7)} ${f1(x0)} ${f1(y0+t)}Z`}o=`<path d="${s}" fill="${two||(lum(c)<.22?d:dk(c,.86))}"/>`}
  else if(st==='ice'){const g=17*k,W=Math.ceil(w/g)+1,H=Math.ceil(h/g)+1,p=[];for(let j=0;j<=H;j++)for(let i=0;i<=W;i++)p.push([x+(i-.3+(R()-.5)*.8)*g,y+(j-.3+(R()-.5)*.8)*g]);const q=(i,j)=>p[j*(W+1)+i];let cr='';
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++)for(const T of[[q(i,j),q(i+1,j),q(i,j+1)],[q(i+1,j),q(i+1,j+1),q(i,j+1)]]){const v=R(),D='M'+T.map(z=>f1(z[0])+' '+f1(z[1])).join('L')+'Z';o+=`<path d="${D}" fill="${v<.5?lt(c,.15+v*1.1):dk(c,(v-.5)*.7)}"/>`;if(R()<.75)cr+=`M${f1(T[0][0])} ${f1(T[0][1])}L${f1(T[2][0])} ${f1(T[2][1])}`}o+=`<path d="${cr}" stroke="#eaf8ff" stroke-width="${1.1*k}" opacity=".8" fill="none"/>`}
- else if(st==='hex'){const r=5*k,a=r*1.732;defs=`<pattern id="${id}" width="${f1(a)}" height="${f1(3*r)}" patternUnits="userSpaceOnUse"><path d="M0 ${r*.5}L${a/2} 0L${a} ${r*.5}V${r*1.5}L${a/2} ${r*2}L0 ${r*1.5}ZM${a/2} ${r*2}V${r*3}" fill="none" stroke="${lum(c)<.5?lt(c,.38):dk(c,.42)}" stroke-width="${1.1*k}"/></pattern>`;o=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`}
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++)for(const T of[[q(i,j),q(i+1,j),q(i,j+1)],[q(i+1,j),q(i+1,j+1),q(i,j+1)]]){const v=R(),D='M'+T.map(z=>f1(z[0])+' '+f1(z[1])).join('L')+'Z';o+=`<path d="${D}" fill="${two?(v<.45?mix(two,'#ffffff',v*.5):v<.6?mix(two,c,.5):dk(c,(v-.6)*.6)):v<.5?lt(c,.15+v*1.1):dk(c,(v-.5)*.7)}"/>`;if(R()<.75)cr+=`M${f1(T[0][0])} ${f1(T[0][1])}L${f1(T[2][0])} ${f1(T[2][1])}`}o+=`<path d="${cr}" stroke="#eaf8ff" stroke-width="${1.1*k}" opacity=".8" fill="none"/>`}
+ else if(st==='hex'){const r=5*k,a=r*1.732;defs=`<pattern id="${id}" width="${f1(a)}" height="${f1(3*r)}" patternUnits="userSpaceOnUse"><path d="M0 ${r*.5}L${a/2} 0L${a} ${r*.5}V${r*1.5}L${a/2} ${r*2}L0 ${r*1.5}ZM${a/2} ${r*2}V${r*3}" fill="none" stroke="${two||(lum(c)<.5?lt(c,.38):dk(c,.42))}" stroke-width="${1.1*k}"/></pattern>`;o=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`}
  return{defs,base,o}}
 /* one piece: paint, light, ink line */
-function piece(D,c,d,st,B,seed,o){o=o||{};const p=ptPaint(st||'solid',c,d,B,seed,o.k||1,o.dir),cl='c'+(++uid),sh='s'+uid,[x,y,w,h]=B,m=st==='matte'?.55:1;
+function piece(D,c,d,st,B,seed,o){o=o||{};const p=ptPaint(st||'solid',c,d,B,seed,o.k||1,o.dir,o.two),cl='c'+(++uid),sh='s'+uid,[x,y,w,h]=B,m=st==='matte'?.55:1;
  return`<defs>${p.defs}<clipPath id="${cl}"><path d="${D}"/></clipPath>${grad(sh,x+w*.35,y,x+w*.6,y+h,[[0,'#fff',(st==='matte'?.05:.2)],[.4,'#fff',0],[.55,'#05060f',0],[1,'#05060f',.34*m]])}</defs><path d="${D}" fill="${o.ink===0?'none':INK}" stroke="${INK}" stroke-width="${o.ink===0?0:(o.ink||4)*2}" stroke-linejoin="round"/><g clip-path="url(#${cl})"><path d="${D}" fill="${p.base}"/>${p.o}${o.in||''}<path d="${D}" fill="url(#${sh})"/>${o.top||''}</g>`}
 /* STRIPES: bands across the crown: [from, to, which color], 0 = the middle, in units where a single stripe is 7 wide. n = how many colors */
 const STRIPES=[['none','NONE',()=>[]],['single','SINGLE',n=>[[0,3.5,0]].concat(n>1?[[3.5,5,1]]:[],n>2?[[5,6.5,2]]:[])],
@@ -5522,7 +5651,7 @@ function logoSide(L,c,P,A){return A?A:L===0?'':P?`<path d="${P}" transform="tran
 function helmSide(t,o){o=o||{};const h=t.helm,cs=(h.stripe&&h.stripe.cs)||[t.c[1],t.c[2],t.c[0]],sk=t.skin||'#f1c9a0',I=o.ink||3.5,M='<path d="M95 53 L118 56 C124 66 121 82 111 89 L85 84"/><path d="M84 71 L121 73"/><path d="M107 55 C112 66 110 79 103 88"/>';
  const gl=h.st==='matte'?'':`<ellipse cx="40" cy="27" rx="13" ry="6" fill="#fff" opacity="${h.st==='chrome'?.75:.3}" transform="rotate(-34 40 27)"/>`;
  return`<g><path d="M80 52 C92 50 99 53 101 58 L102 74 C102 84 96 90 86 90 L74 86 Z" fill="${sk}" stroke="${INK}" stroke-width="${I}"/><path d="M80 52 L101 55 L101 62 L82 62 Z" fill="${INK}" opacity=".5"/><ellipse cx="93" cy="66" rx="2.1" ry="3" fill="${INK}"/>`+
- piece(SHELL,h.c,t.c[1]===h.c?t.c[0]:t.c[1],h.st,[8,4,102,88],5,{ink:I,k:1.15,dir:'h',in:sideStripe(h.stripe,cs),top:gl})+
+ piece(SHELL,h.c,t.c[1]===h.c?t.c[0]:t.c[1],h.st,[8,4,102,88],5,{ink:I,k:1.15,dir:'h',two:h.two,in:sideStripe(h.stripe,cs),top:gl})+
  `<circle cx="67" cy="68" r="5" fill="${INK}"/>${(t.badge?`<g transform="translate(8 -3)">`:'')+logoSide(h.nologo?0:1,h.logo||t.c[1],h.path,h.art)+(t.badge?'</g>':'')}<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${INK}" stroke-width="${5+I*1.4}">${M}</g><g stroke="${h.mask||'#c9ced8'}" stroke-width="5">${M}</g></g></g>`}
 const FS='M9 50 C8 20 28 5 50 5 C72 5 92 20 91 50 C91 66 87 78 78 85 C73 88 70 86 70 81 L71 62 C71 55 66 52 50 52 C34 52 29 55 29 62 L30 81 C30 86 27 88 22 85 C13 78 9 66 9 50 Z';
 function frontStripe(s,cs){const[id,,F]=sGet(s),b=F(s&&s.n||1);let o='';const U=1.35,bar=(a,z,c)=>`<path d="M${f1(50+a*U*.72)} 3 L${f1(50+z*U*.72)} 3 Q${f1(50+z*U*1.02)} 26 ${f1(50+z*U)} 54 L${f1(50+a*U)} 54 Q${f1(50+a*U*1.02)} 26 ${f1(50+a*U*.72)} 3 Z" fill="${cs[c]}"/>`;
@@ -5532,7 +5661,7 @@ function frontStripe(s,cs){const[id,,F]=sGet(s),b=F(s&&s.n||1);let o='';const U=
 function helmFront(t,o){o=o||{};const h=t.helm,cs=(h.stripe&&h.stripe.cs)||[t.c[1],t.c[2],t.c[0]],sk=t.skin||'#f1c9a0',I=o.ink||3.5,M='<path d="M29 61 Q50 55 71 61"/><path d="M27 73 Q50 82 73 73"/><path d="M29 61 L27 73 Q28 90 50 95 Q72 90 73 73 L71 61"/><path d="M42 59 L42 92 M58 59 L58 92"/>';
  const lg=h.nologo?'':`<path d="M10 44 L20 36 L17 47 L22 52 L11 57 Z M90 44 L80 36 L83 47 L78 52 L89 57 Z" fill="${h.logo||t.c[1]}" stroke="${INK}" stroke-width="1.2"/>`;
  return`<g><path d="M28 54 C34 48 66 48 72 54 L72 78 C70 90 60 94 50 94 C40 94 30 90 28 78 Z" fill="${sk}" stroke="${INK}" stroke-width="${I}"/><path d="M28 50 H72 V62 Q50 56 28 62 Z" fill="${INK}" opacity=".5"/><ellipse cx="42" cy="67" rx="2.3" ry="3" fill="${INK}"/><ellipse cx="58" cy="67" rx="2.3" ry="3" fill="${INK}"/>`+
- piece(FS,h.c,t.c[1]===h.c?t.c[0]:t.c[1],h.st,[6,3,88,88],9,{ink:I,k:1.15,in:frontStripe(h.stripe,cs)+lg,top:h.st==='matte'?'':`<ellipse cx="28" cy="23" rx="10" ry="5" fill="#fff" opacity="${h.st==='chrome'?.75:.3}" transform="rotate(-40 28 23)"/>`})+
+ piece(FS,h.c,t.c[1]===h.c?t.c[0]:t.c[1],h.st,[6,3,88,88],9,{ink:I,k:1.15,two:h.two,in:frontStripe(h.stripe,cs)+lg,top:h.st==='matte'?'':`<ellipse cx="28" cy="23" rx="10" ry="5" fill="#fff" opacity="${h.st==='chrome'?.75:.3}" transform="rotate(-40 28 23)"/>`})+
  `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${INK}" stroke-width="${4+I*1.2}">${M}</g><g stroke="${h.mask||'#c9ced8'}" stroke-width="4">${M}</g></g></g>`}
 /* block numbers, 3 x 5 */
 const DG={0:'111101101101111',1:'110010010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001001001001',8:'111101111101111',9:'111101111001111'};
@@ -5542,25 +5671,28 @@ function football(x,y,r,s){return`<g transform="translate(${x} ${y}) rotate(${r}
 /* a gloved hand: the wrist at (x,y), fingers toward +y before it is turned; the thumb is on +x */
 function hand(x,y,rot,k,c,cuff,I){const F='M-8 -3 L8 -3 C10.5 2 10.5 7 10 12 L9.6 18.5 C9.4 23 5 23 4.8 19.5 C4.8 25.5 .1 25.5 -.1 21 C-.2 26 -4.9 26 -5 20.5 C-5.2 24 -9.8 23.6 -10 18.5 L-10.8 9 C-11 4 -9.4 0 -8 -3 Z',T='M6.5 -1 C12.5 .5 16 6 15.6 12.6 C15.3 16.8 10.8 16.6 10.6 12.8 C10.4 10 9.6 8.6 7.4 7.6 Z',q=`stroke="${INK}" stroke-linejoin="round"`;
  return`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot}) scale(${k})"><path d="${F}" fill="${c}" ${q} stroke-width="${I*2}"/><path d="${T}" fill="${c}" ${q} stroke-width="${I*2}"/><path d="${F}" fill="${c}"/><path d="${T}" fill="${lt(c,.12)}" ${q} stroke-width="1.4"/><path d="M4.8 20 V11.5 M-.1 21.5 V11 M-5 20.8 V11.5" stroke="${INK}" stroke-width="1.7" stroke-linecap="round" fill="none"/><path d="M-5 5.5 Q0 3.4 4.6 5.5" stroke="${lt(c,.4)}" stroke-width="2" stroke-linecap="round" fill="none"/><rect x="-9.6" y="-8.5" width="19.2" height="7" rx="2.6" fill="${cuff}" ${q} stroke-width="${I}"/></g>`}
+/* STRIPES of socks (from the knee down, in units) and sleeves (from the cuff up: how far, how wide) */
+const SOCKL={none:[],one:[[14,21]],two:[[11.2,14.8],[18.2,21.8]],three:[[10,13.6],[17,20.6],[24,27.6]],wide:[[12,26]],half:[[-4,23]]},SLVL={none:[],one:[[0,6]],two:[[0,5],[10,5]],three:[[0,4.4],[8.4,4.4],[16.8,4.4]],wide:[[4.5,15]],half:[[30,66]]};
+const slv=(id,x1,y1,x2,y2,c,s)=>{const l=Math.hypot(x2-x1,y2-y1),nx=(y2-y1)/l*s,ny=-(x2-x1)/l*s,e=.3;return(SLVL[id]||SLVL.one).map(([o,w])=>`<path d="M${f1(x1+nx*o-(x2-x1)*e)} ${f1(y1+ny*o-(y2-y1)*e)} L${f1(x2+nx*o+(x2-x1)*e)} ${f1(y2+ny*o+(y2-y1)*e)}" stroke="${c}" stroke-width="${w}"/>`).join('')};
 /* THE PLAYER, 200 x 300, feet at y 288. v: 'a' front, 'b' head turned to show the helmet's side, 'c' taller, holding the ball at his side, 'w' cheering, 'l' head down */
 function ptPlayer(t,v){const j=t.jer,p=t.pan,s=t.sock,sk=t.skin||'#f1c9a0',I=2.2,tall=v==='c',d2=c=>c===t.c[1]?t.c[0]:t.c[1],gl=t.glove||'#f4f4f8',sh=t.shoe||'#1b1d26';
  const Y=tall?{sh:84,wa:158,kn:222,an:266}:{sh:92,wa:166,kn:226,an:266};
  const wd=tall?.92:1,X=q=>f1(100+(q-100)*wd),y=(a,k)=>f1(Y[a]+k);
  const shoe=`<path d="M${X(66)} ${y('an',-2)} L${X(92)} ${y('an',-2)} L${X(94)} ${y('an',14)} C${X(94)} ${y('an',22)} ${X(54)} ${y('an',22)} ${X(53)} ${y('an',15)} C${X(53)} ${y('an',7)} ${X(63)} ${y('an',6)} ${X(66)} ${y('an',-2)} Z" fill="${sh}" stroke="${INK}" stroke-width="${I*2}" stroke-linejoin="round"/><path d="M${X(54)} ${y('an',16)} C${X(60)} ${y('an',19)} ${X(88)} ${y('an',19)} ${X(94)} ${y('an',15)}" stroke="#8f96a3" stroke-width="2.4" fill="none"/>`;
  const sock=`M${X(65)} ${y('kn',-2)} L${X(94)} ${y('kn',0)} L${X(91)} ${y('an',3)} L${X(68)} ${y('an',3)} Z`,sb=[X(60),Y.kn-4,40,Y.an-Y.kn+10].map(Number);
- const sockS=q=>piece(sock,s.c,d2(s.c),'solid',sb,3,{ink:I,in:`<path d="M${X(55)} ${y('kn',13)} H${X(100)} M${X(55)} ${y('kn',20)} H${X(100)}" stroke="${s.stripe}" stroke-width="3.6"/>`});
+ const sockS=q=>piece(sock,s.c,d2(s.c),'solid',sb,3,{ink:I,in:(SOCKL[s.lines]||SOCKL.two).map(([a,b])=>`<path d="M${X(55)} ${y('kn',(a+b)/2)} H${X(100)}" stroke="${s.stripe}" stroke-width="${f1(b-a)}"/>`).join('')});
  const pants=`M${X(65)} ${y('wa',-2)} L${X(135)} ${y('wa',-2)} C${X(141)} ${y('wa',20)} ${X(142)} ${y('kn',-22)} ${X(138)} ${y('kn',6)} L${X(106)} ${y('kn',8)} C${X(106)} ${y('kn',-14)} ${X(104)} ${y('wa',38)} ${X(100)} ${y('wa',29)} C${X(96)} ${y('wa',38)} ${X(94)} ${y('kn',-14)} ${X(94)} ${y('kn',8)} L${X(62)} ${y('kn',6)} C${X(58)} ${y('kn',-22)} ${X(59)} ${y('wa',20)} ${X(65)} ${y('wa',-2)} Z`;
  const side=(m)=>`<path d="M${X(m?133:67)} ${y('wa',-4)} C${X(m?138:62)} ${y('wa',22)} ${X(m?139:61)} ${y('kn',-20)} ${X(m?135:65)} ${y('kn',10)}" stroke="${p.stripe}" stroke-width="6.5" fill="none"/>`;
- const P=piece(pants,p.c,d2(p.c),p.st,[X(56),Y.wa-4,88*wd,Y.kn-Y.wa+14].map(Number),11,{ink:I,in:side(0)+side(1),top:`<path d="M${X(100)} ${y('wa',4)} V${y('wa',30)}" stroke="${INK}" stroke-width="1.8" opacity=".55"/><path d="M${X(68)} ${y('kn',-9)} Q${X(79)} ${y('kn',-15)} ${X(90)} ${y('kn',-8)} M${X(132)} ${y('kn',-9)} Q${X(121)} ${y('kn',-15)} ${X(110)} ${y('kn',-8)}" stroke="${INK}" stroke-width="2" fill="none" opacity=".35"/>`});
+ const P=piece(pants,p.c,d2(p.c),p.st,[X(56),Y.wa-4,88*wd,Y.kn-Y.wa+14].map(Number),11,{ink:I,two:p.two,in:side(0)+side(1),top:`<path d="M${X(100)} ${y('wa',4)} V${y('wa',30)}" stroke="${INK}" stroke-width="1.8" opacity=".55"/><path d="M${X(68)} ${y('kn',-9)} Q${X(79)} ${y('kn',-15)} ${X(90)} ${y('kn',-8)} M${X(132)} ${y('kn',-9)} Q${X(121)} ${y('kn',-15)} ${X(110)} ${y('kn',-8)}" stroke="${INK}" stroke-width="2" fill="none" opacity=".35"/>`});
  const torso=`M${X(70)} ${y('sh',-4)} C${X(84)} ${y('sh',-9)} ${X(116)} ${y('sh',-9)} ${X(130)} ${y('sh',-4)} L${X(141)} ${y('sh',24)} C${X(139)} ${y('sh',46)} ${X(135)} ${y('wa',-14)} ${X(135)} ${y('wa',3)} L${X(65)} ${y('wa',3)} C${X(65)} ${y('wa',-14)} ${X(61)} ${y('sh',46)} ${X(59)} ${y('sh',24)} Z`;
- const T=piece(torso,j.c,d2(j.c),j.st,[X(56),Y.sh-10,88*wd,Y.wa-Y.sh+14].map(Number),21,{ink:I,top:`<path d="M${X(84)} ${y('sh',-8)} L${X(100)} ${y('sh',9)} L${X(116)} ${y('sh',-8)}" stroke="${j.trim}" stroke-width="5" fill="none"/>`})+(t.flip?mir(num(t.num||12,100,Y.sh+19,tall?6.2:6.8,j.num,j.numol||INK),100):num(t.num||12,100,Y.sh+19,tall?6.2:6.8,j.num,j.numol||INK))+`<path d="M${X(65)} ${y('wa',1)} H${X(135)}" stroke="${INK}" stroke-width="9"/><path d="M${X(66)} ${y('wa',1)} H${X(134)}" stroke="${j.trim}" stroke-width="5"/><rect x="95" y="${y('wa',-3)}" width="10" height="8" rx="1.5" fill="#d5dae6" stroke="${INK}" stroke-width="1.5"/>`;
+ const T=piece(torso,j.c,d2(j.c),j.st,[X(56),Y.sh-10,88*wd,Y.wa-Y.sh+14].map(Number),21,{ink:I,two:j.two,top:`<path d="M${X(84)} ${y('sh',-8)} L${X(100)} ${y('sh',9)} L${X(116)} ${y('sh',-8)}" stroke="${j.trim}" stroke-width="5" fill="none"/>`})+(t.flip?mir(num(t.num||12,100,Y.sh+19,tall?6.2:6.8,j.num,j.numol||INK),100):num(t.num||12,100,Y.sh+19,tall?6.2:6.8,j.num,j.numol||INK))+`<path d="M${X(65)} ${y('wa',1)} H${X(135)}" stroke="${INK}" stroke-width="9"/><path d="M${X(66)} ${y('wa',1)} H${X(134)}" stroke="${j.trim}" stroke-width="5"/><rect x="95" y="${y('wa',-3)}" width="10" height="8" rx="1.5" fill="#d5dae6" stroke="${INK}" stroke-width="1.5"/>`;
  const armUp=seed=>{const sl='M73 88 C60 82 47 80 36 68 L18 86 C30 103 46 114 63 122 C69 110 73 100 73 88 Z',fo=(w,c)=>`<path d="M27 82 L23 74 L30 44" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" fill="none"/>`;
-  return[fo(19+I*2,INK)+fo(18,sk),hand(31,42,186,1,gl,t.cuff||j.trim,I),piece(sl,j.c,d2(j.c),j.st,[12,62,64,64],seed,{ink:I,in:`<path d="M42 62 L20 92" stroke="${j.trim}" stroke-width="6"/>`})]};
+  return[fo(19+I*2,INK)+fo(18,sk),hand(31,42,186,1,gl,t.cuff||j.trim,I),piece(sl,j.c,d2(j.c),j.st,[12,62,64,64],seed,{ink:I,two:j.two,in:slv(j.lines,42,62,20,92,j.band||j.trim,1)})]};
  const arm=(pose,seed)=>{if(pose==='up')return armUp(seed);const q=pose==='hip'?{e:[21,Y.sh+58],h:[57,Y.wa+9]}:pose==='ball'?{e:[28,Y.sh+52],h:[29,Y.sh+82]}:{e:[31,Y.sh+52],h:[34,Y.sh+90]},e=[X(q.e[0]),q.e[1]],h=[X(q.h[0]),q.h[1]];
   const sl=`M${X(72)} ${y('sh',-4)} C${X(52)} ${y('sh',-5)} ${X(38)} ${y('sh',4)} ${X(34)} ${y('sh',22)} L${f1(+e[0]-7)} ${f1(e[1]-14)} L${f1(+e[0]+19)} ${f1(e[1]-3)} L${X(63)} ${y('sh',30)} C${X(68)} ${y('sh',18)} ${X(72)} ${y('sh',8)} ${X(72)} ${y('sh',-4)} Z`;
   const fore=`<path d="M${+e[0]+4} ${e[1]-6} L${e[0]} ${e[1]+2} L${h[0]} ${h[1]}" stroke="${INK}" stroke-width="${19+I*2}" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M${+e[0]+4} ${e[1]-6} L${e[0]} ${e[1]+2} L${h[0]} ${h[1]}" stroke="${sk}" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" fill="none"/>`;
   const A=pose==='hip'?[-58,.92,3,-1]:pose==='ball'?[2,1,0,-5]:[4,1,0,-9],g=hand(+h[0]+A[2],h[1]+A[3],A[0],A[1],gl,t.cuff||j.trim,I);
-  const S=piece(sl,j.c,d2(j.c),j.st,[X(12),Y.sh-6,64,64].map(Number),seed,{ink:I,in:`<path d="M${f1(+e[0]-10)} ${f1(e[1]-23)} L${f1(+e[0]+24)} ${f1(e[1]-9)}" stroke="${j.trim}" stroke-width="6"/>`});
+  const S=piece(sl,j.c,d2(j.c),j.st,[X(12),Y.sh-6,64,64].map(Number),seed,{ink:I,two:j.two,in:slv(j.lines,+e[0]-10,e[1]-23,+e[0]+24,e[1]-9,j.band||j.trim,1)});
   /* the ball is in front of the whole arm; only the fingers go over it */
   return pose==='ball'?[fore,S,football(+h[0]-1,h[1]+23,-24,1.22)+g]:[fore,g,S]};
  const L=arm(v==='w'?'up':v==='a'?'':v==='b'||v==='l'?'hip':'ball',31),R=arm(v==='w'?'up':v==='a'||v==='b'?'':'hip',41),neck=`<path d="M${X(86)} ${y('sh',-16)} H${X(114)} V${y('sh',-2)} L100 ${y('sh',8)} L${X(86)} ${y('sh',-2)} Z" fill="${dk(sk,.28)}" stroke="${INK}" stroke-width="${I*2}"/>`;
@@ -5578,13 +5710,15 @@ if(typeof module!=='undefined')module.exports=PPTEAM;
 
 /* ---------- HQ 0.46 (board #593): MY TEAM on HQ, look only. The phone (v5.95, its mte.js) keeps a league team's new uniforms in ONE map of the wardrobe, wd.k:
    {u: the one worn, e: the third color, me: [season, rank] emblem at midfield, L: [uniform...], f: {lg logo (-1 = the wing), on: the field was picked, ez, mid, fl, em}}.
-   One uniform: n name; helmet hc hs sp sn sc hm hl he; jersey jc js jt jn je; pants pc ps pt; socks kc kt; gloves gc; shoes zc. Every value comes from a friend's phone, so each is checked here.
+   One uniform: n name; helmet hc hs sp sn sc hm hl he; jersey jc js jt jn je; pants pc ps pt; socks kc kt; gloves gc; shoes zc.
+   v6.29 on: h2 j2 p2 a pattern's own second color (helmet, jersey, pants), as and ks the stripes of sleeves and socks, ac the sleeve stripes' color. Every value comes from a friend's phone, so each is checked here.
    The art is src/teamart.js, a byte copy of the game's file (PPTEAM). A picture is always an <img> with an SVG in it: it runs no code. ---------- */
 var KIT = (function(){
   var HEX = /^#[0-9a-f]{6}$/i, MAXU = 6, INK = '#17191f', WHITE = '#f4f4f8';
   var LOGOS = [['M', 'LETTER'], ['star', 'STAR'], ['ball', 'BALL'], ['dia', 'DIAMOND'], ['plus', 'PLUS'], ['peak', 'PEAK'], ['bolt', 'BOLT'], ['spark', 'SPARK'], ['shield', 'SHIELD'], ['burst', 'BURST'], ['crown', 'CROWN'], ['crest', 'CREST']];
   var MID = ['NONE', 'PANTHER', 'MONOGRAM', 'STAR', 'SHIELD'], EZ = ['STRIPES', 'SOLID', 'SLASHES', 'CHEVRONS', 'CHECKER', 'DIAMONDS'];
   var RANKS = ['COPPER', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'ALL-PRO', 'LEGEND', 'HALL OF FAME'];
+  var LINES = [['none', 'NO STRIPE'], ['one', 'ONE STRIPE'], ['two', 'TWO STRIPES'], ['three', 'THREE STRIPES'], ['wide', 'WIDE STRIPE'], ['half', 'HALF AND HALF']];
   var P = {star:'M0 -10 L2.9 -3.1 L9.5 -3.1 L4.3 1.2 L5.9 8.1 L0 4.2 L-5.9 8.1 L-4.3 1.2 L-9.5 -3.1 L-2.9 -3.1 Z', dia:'M0 -10 L8 0 L0 10 L-8 0 Z', plus:'M-3 -10 H3 V-3 H10 V3 H3 V10 H-3 V3 H-10 V-3 H-3 Z', peak:'M-10 8 L0 -9 L10 8 Z',
     bolt:'M2 -10 L-7 2 H-1 L-3 10 L7 -3 H1 Z', spark:'M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z', shield:'M0 -10 L8 -7 V0 C8 5 4 8 0 10 C-4 8 -8 5 -8 0 V-7 Z',
     burst:'M0 -10 L2 -4 L7 -7 L4 -2 L10 0 L4 2 L7 7 L2 4 L0 10 L-2 4 L-7 7 L-4 2 L-10 0 L-4 -2 L-7 -7 L-2 -4 Z', crown:'M-9 6 L-10 -6 L-5 -1 L0 -9 L5 -1 L10 -6 L9 6 Z'};
@@ -5600,7 +5734,8 @@ var KIT = (function(){
     return {n:(typeof u.n === 'string' ? u.n : '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8) || 'ALT ' + (i + 1),
       hc:hx(u.hc), hs:pick(PPTEAM.STYLES, u.hs, 'solid'), sp:pick(PPTEAM.STRIPES, u.sp, 'none'), sn:whole(u.sn, 1, 3, 1), sc:[0, 1, 2].map(function(j){ return hx(sc[j], INK); }), hm:hx(u.hm, '#cfd3dc'), hl:hx(u.hl, WHITE), he:em(u.he),
       jc:hx(u.jc), js:pick(PPTEAM.STYLES, u.js, 'solid'), jt:hx(u.jt, WHITE), jn:hx(u.jn, WHITE), je:em(u.je),
-      pc:hx(u.pc), ps:pick(PPTEAM.STYLES, u.ps, 'solid'), pt:hx(u.pt, hx(u.jc)), kc:hx(u.kc, hx(u.jc)), kt:hx(u.kt, WHITE), gc:hx(u.gc, WHITE), zc:hx(u.zc, INK)};
+      pc:hx(u.pc), ps:pick(PPTEAM.STYLES, u.ps, 'solid'), pt:hx(u.pt, hx(u.jc)), kc:hx(u.kc, hx(u.jc)), kt:hx(u.kt, WHITE), gc:hx(u.gc, WHITE), zc:hx(u.zc, INK),
+      h2:hx(u.h2), j2:hx(u.j2), p2:hx(u.p2), ac:hx(u.ac), as:pick(LINES, u.as), ks:pick(LINES, u.ks)};
   }
   /* the checked look of a wardrobe, or null (no new look, or a broken one: the plain uniforms are shown as before) */
   function read(wd){
@@ -5657,12 +5792,12 @@ var KIT = (function(){
   /* what the art file wants to know about one uniform of a team t with the look k */
   function team(u, k, t){
     var b = crest(u.he), art = k.lg < 0 ? '' : logo(k.lg, 49, 46, b ? 14 : 16, u.sp === 'half' && gap(u.hl, u.sc[0]) < 40 ? k.e : u.hl, t.name);
-    return {c:[UF.full(t.col.c), UF.full(t.col.d), k.e], num:12, badge:b, patch:crest(u.je), skin:'#f1c9a0', helm:{c:u.hc, st:u.hs, stripe:{id:u.sp, n:u.sn, cs:u.sc}, mask:u.hm, logo:u.hl, art:art},
-      jer:{c:u.jc, st:u.js, trim:u.jt, num:u.jn}, pan:{c:u.pc, st:u.ps, stripe:u.pt}, sock:{c:u.kc, stripe:u.kt}, glove:u.gc, cuff:u.jt, shoe:u.zc};
+    return {c:[UF.full(t.col.c), UF.full(t.col.d), k.e], num:12, badge:b, patch:crest(u.je), skin:'#f1c9a0', helm:{c:u.hc, st:u.hs, two:u.h2, stripe:{id:u.sp, n:u.sn, cs:u.sc}, mask:u.hm, logo:u.hl, art:art},
+      jer:{c:u.jc, st:u.js, two:u.j2, lines:u.as, band:u.ac, trim:u.jt, num:u.jn}, pan:{c:u.pc, st:u.ps, two:u.p2, stripe:u.pt}, sock:{lines:u.ks, c:u.kc, stripe:u.kt}, glove:u.gc, cuff:u.jt, shoe:u.zc};
   }
   function src(u, k, t){ try { return 'data:image/svg+xml,' + encodeURIComponent(PPTEAM.player(team(u, k, t), 'b', 200).replace(' width="200"', ' width="400" height="600"')); } catch (e){ return ''; } }
   function emblems(k){ var o = k.me && k.field && !k.field.mid ? [k.me] : []; k.L.forEach(function(u){ if (u.he) o.push(u.he); if (u.je) o.push(u.je); }); return o; }
-  return {read:read, src:src, load:load, emblems:emblems, emName:emName, LOGOS:LOGOS, style:function(id){ return nameOf(PPTEAM.STYLES, id); }, stripe:function(id){ return nameOf(PPTEAM.STRIPES, id); }};
+  return {read:read, src:src, load:load, emblems:emblems, emName:emName, LOGOS:LOGOS, lines:function(id){ return id ? ' ' + nameOf(LINES, id) : ''; }, style:function(id){ return nameOf(PPTEAM.STYLES, id); }, stripe:function(id){ return nameOf(PPTEAM.STRIPES, id); }};
 })();
 
 /* the uniforms a person made on his phone's MY TEAM screen: big players, the worn one marked */
@@ -5670,15 +5805,16 @@ function kitBlock(t, k){
   var names = [];
   function emWord(m){ var s = el('span', null, KIT.emName(m)); names.push([s, m]); return s; }
   function dot(c, w){ return el('span', {class:'kdot', style:'background:' + c, title:w + ' ' + c}); }
-  function line(h, kids){ return el('div', null, [el('b', null, h + ' ')].concat(kids)); }
-  function sty(id){ return id === 'solid' ? '' : ' ' + KIT.style(id); }
+  function line(h, kids){ return el('div', null, [].concat.apply([el('b', null, h + ' ')], kids)); }
+  function sty(id, two){ return id === 'solid' ? '' : [' ' + KIT.style(id) + ' ', two ? dot(two, 'second color') : '']; }
   var imgs = [], grid = el('div', {class:'kitg', id:'kitGrid'}, k.L.map(function(u, i){
     var im = el('img', {class:'kitp', src:KIT.src(u, k, t), width:'200', height:'300', alt:u.n + ' uniform of ' + t.name}); imgs.push([im, u]);
     return el('div', {class:'kit' + (i === k.u ? ' on' : ''), 'data-kit':u.n}, [im, el('b', {class:'kitn'}, u.n + (i === k.u ? ' (WORN)' : '')), el('div', {class:'note unip'}, [
-      line('HELMET', [dot(u.hc, 'shell'), dot(u.hm, 'facemask'), sty(u.hs), u.sp === 'none' ? '' : ' ' + KIT.stripe(u.sp) + (u.sp === 'half' || u.sp === 'split' ? '' : ' STRIPE')]),
+      line('HELMET', [dot(u.hc, 'shell'), dot(u.hm, 'facemask'), sty(u.hs, u.h2), u.sp === 'none' ? '' : ' ' + KIT.stripe(u.sp) + (u.sp === 'half' || u.sp === 'split' ? '' : ' STRIPE')]),
+      u.sp === 'none' ? null : line('HELMET STRIPE', u.sc.slice(0, u.sn).map(function(c){ return dot(c, 'stripe'); })),
       u.he ? line('ON THE HELMET', [emWord(u.he)]) : null,
-      line('JERSEY', [dot(u.jc, 'main'), dot(u.jt, 'trim'), dot(u.jn, 'number'), sty(u.js)]), u.je ? line('ON THE SLEEVE', [emWord(u.je)]) : null,
-      line('PANTS', [dot(u.pc, 'main'), dot(u.pt, 'stripe'), sty(u.ps)]), line('SOCKS', [dot(u.kc, 'main'), dot(u.kt, 'stripe')]),
+      line('JERSEY', [dot(u.jc, 'main'), dot(u.jt, 'trim'), dot(u.jn, 'number'), sty(u.js, u.j2)]), u.as ? line('SLEEVES', [u.as === 'none' ? '' : dot(u.ac || u.jt, 'stripe'), KIT.lines(u.as)]) : null, u.je ? line('ON THE SLEEVE', [emWord(u.je)]) : null,
+      line('PANTS', [dot(u.pc, 'main'), dot(u.pt, 'stripe'), sty(u.ps, u.p2)]), line('SOCKS', [dot(u.kc, 'main'), dot(u.kt, 'stripe'), KIT.lines(u.ks)]),
       line('GLOVES, SHOES', [dot(u.gc, 'gloves'), dot(u.zc, 'shoes')])])]);
   }));
   var f = k.field, out = [grid, el('div', {class:'note', id:'kitTeam'}, [line('TEAM COLORS', [dot(UF.full(t.col.c), 'main'), dot(UF.full(t.col.d), 'second'), dot(k.e, 'third')]), line('LOGO', [k.lg < 0 ? 'WING' : KIT.LOGOS[k.lg][1]]),
@@ -6890,14 +7026,19 @@ var PB = (function(){
     var D = sp.d, o = (y < 20 ? -1 : 1) * (sp.f ? -1 : 1), pts = [], cont = true, px = x, py = y;
     function add(dx, dy){ px += dx; py = clamp(py + dy, 2, 38); pts.push({x:px, y:py}); }
     switch (sp.t){
-      case 'go': add(D, 0); break;
+      case 'go': if (sp.b != null){ add(4, 0); add(8, o * sp.b); add(Math.max(2, D - 12), 0); } else add(D, 0); break;      /* HQ 0.50, pd.js #855: b = he bends b yards on his way up */
       case 'sluggo': add(2, 0); add(2.5, -o * 1.6); add(D, o * 1.6); break;      /* v4.18: the double moves, and v4.09 OPTION: as pd.js */
       case 'stgo': add(5, 0); add(-.7, 0); add(D, 0); break;
       case 'outup': add(5, 0); add(.5, o * 3); add(D, 0); break;
       case 'opt': add(D, 0); cont = false; break;
-      case 'flat': add(1.5, 0); add(1.5, o * D); break;
+      case 'flat':      /* HQ 0.49, pd.js #761: 2 yards past the line, out toward the sideline, and there he settles; on a screen he turns up the field as before */
+        if (rn && rn.scr){ add(1.5, 0); add(1.5, o * D); break; }
+        var l0 = x - sp.x, fx = l0 + (l0 >= 93 ? Math.max(2, 101 - l0) : 2), fe = o < 0 ? 4 : 36;
+        add(1.5, 0); py = o < 0 ? Math.min(y, Math.max(4, py - D)) : Math.max(y, Math.min(36, py + D)); pts.push({x:fx, y:py});
+        if (Math.abs(fe - py) > .5) pts.push({x:fx, y:fe}); cont = false; break;
       case 'slant': add(2, 0); add(D * .8, -o * D * .5); break;
-      case 'hitch': add(D, 0); add(-1.5, 0); cont = false; break;
+      case 'hitch': add(D - Math.min(0, sp.x), 0);      /* HQ 0.50, pd.js #893: his depth counts from the line */
+        add(-1.5, 0); cont = false; break;
       case 'curl': add(D, 0); add(-3.5, -o * 1.5); cont = false; break;
       case 'comeback': add(D, 0); add(-4.5, o * 3); cont = false; break;
       case 'out': add(D, 0); add(0, o * 8); if (py <= 2 || py >= 38) cont = false; break;      /* v4.37: at the sideline he stops */
@@ -6909,11 +7050,12 @@ var PB = (function(){
     }
     return {pts:pts, cont:cont};
   }
+  function rnOf(p){ return p.run || (p.scr ? {scr:1} : null); }
   function mkSpec(t, x, y){ return {x:x, y:y, t:t, d:RTD[t].d, f:0}; }
   /* an entry of a play is a route type, or [type, depth, flip] */
   function mkPlay(name, a){ return {name:name, p:a.map(function(e, i){ var t = Array.isArray(e) ? e[0] : e, d = Array.isArray(e) ? e[1] : 0, f = Array.isArray(e) ? e[2] : 0, s = mkSpec(t, BASE[i][0], BASE[i][1]); if (d) s.d = d; if (f) s.f = 1; return s; }) }; }
   /* WR 1 (wide left), WR 2 (wide right), WR 3 (right slot), RB, TE (left, next to the tackle) */
-  /* the game's standard library (HQ 0.45: 81 plays): the literal NFLC of pd.js v5.90, copied unchanged, so a rebuild swaps this block and nothing else. Besides name and p a play may carry:
+  /* the game's standard library (HQ 0.49: 89 plays): the literal NFLC of pd.js v6.58, copied unchanged, so a rebuild swaps this block and nothing else. Besides name and p a play may carry:
      ds the card's line, scr:1 a screen, run:{k,c,h} a run (carrier c, -1 = the QB; hole h), pa:1 play action, qp:{k,s} the QB's rollout, nai:1 not in the computer's picks, sit when it is offered. */
   var NFLC=[
 {name:'CORNER POST',ds:'Corner + post deep: beats Cover 3.',p:[{x:-1,y:5,t:'corner',d:14,f:0},{x:-1,y:35,t:'post',d:14,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'in',d:8,f:0}]},
@@ -6955,7 +7097,7 @@ var PB = (function(){
 {name:'2TE POSTS',ds:'Four deep: beats Cover 0 and Cover 3.',p:[{x:-1,y:4,t:'post',d:16,f:0},{x:-1,y:37,t:'post',d:16,f:0},{x:-1,y:28.5,t:'go',d:20,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11.5,t:'go',d:20,f:0}]},
 {name:'2TE RB SCREEN',scr:1,ds:'RB screen: beats a blitz.',p:[{x:-1,y:4,t:'block',d:0,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-1,y:28.5,t:'block',d:0,f:0},{x:-5,y:15.5,t:'flat',d:3,f:0},{x:-1,y:11.5,t:'block',d:0,f:0}]},
 {name:'TIGHT CROSSERS',ds:'Crossers from a tight set: vs man.',p:[{x:-1,y:4,t:'go',d:22,f:0},{x:-1,y:32.5,t:'corner',d:14,f:0},{x:-2,y:30.5,t:'in',d:5,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-1,y:28.5,t:'in',d:12,f:0}]},
-{name:'TIGHT VERTS',ds:'Verticals from tight: deep vs Cover 3.',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:32.5,t:'go',d:24,f:0},{x:-2,y:30.5,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:28.5,t:'go',d:20,f:0}]},
+{name:'TIGHT VERTS',ds:'Verticals from tight: deep vs Cover 3.',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:32.5,t:'go',d:24,f:0,b:4},{x:-2,y:30.5,t:'go',d:22,f:0,b:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:28.5,t:'go',d:20,f:0,b:-4}]},
 {name:'TIGHT RUBS',ds:'Quick rubs: beats man and the blitz.',p:[{x:-1,y:4,t:'curl',d:10,f:0},{x:-1,y:32.5,t:'hitch',d:5,f:0},{x:-2,y:30.5,t:'slant',d:6,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:28.5,t:'flat',d:4,f:0}]},
 {name:'BUNCH L HILO',ds:'High-low in the middle: vs zone.',p:[{x:-1,y:9.5,t:'out',d:6,f:0},{x:-1,y:37,t:'post',d:14,f:0},{x:-3,y:7.5,t:'in',d:5,f:0},{x:-5,y:24.5,t:'flat',d:5,f:0},{x:-2.5,y:11.5,t:'in',d:12,f:0}]},
 {name:'BUNCH L SHOT',ds:'Deep shots from a bunch: vs Cover 3.',p:[{x:-1,y:9.5,t:'go',d:24,f:0},{x:-1,y:37,t:'in',d:10,f:0},{x:-3,y:7.5,t:'corner',d:16,f:0},{x:-5,y:24.5,t:'flat',d:5,f:0},{x:-2.5,y:11.5,t:'post',d:14,f:0}]},
@@ -6983,7 +7125,7 @@ var PB = (function(){
 {name:'DIVE',ds:'Inside run: short yardage.',run:{k:'dive',c:3,h:[1,-2.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'TOSS',ds:'Outside run: gets to the edge.',run:{k:'toss',c:3,h:[0,-11]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'DRAW',ds:'Delayed run: beats a hard pass rush.',run:{k:'draw',c:3,h:[1,0]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'curl',d:12,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'curl',d:10,f:0}]},
-{name:'JET SWEEP',ds:'Fast sweep to the edge: vs prevent.',run:{k:'jet',c:2,h:[5,-6]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'run',d:0,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'JET SWEEP',ds:'Fast sweep to the edge: vs prevent.',run:{k:'jet',c:2,h:[1,-9]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-3.5,y:24,t:'run',d:0,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'PA POST',ds:'Fake run, then deep: vs run defenses.',pa:1,p:[{x:-1,y:5,t:'post',d:18,f:0},{x:-1,y:35,t:'curl',d:14,f:0},{x:-1,y:28,t:'in',d:12,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'in',d:6,f:0}]},
 {name:'PA SEAMS',ds:'Fake run, seams deep: vs run defenses.',pa:1,p:[{x:-1,y:5,t:'out',d:12,f:0},{x:-1,y:35,t:'out',d:12,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'go',d:20,f:0}]},
 {name:'POWER',ds:'Guard pulls and leads: vs bear fronts.',run:{k:'power',c:3,h:[1,-4.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-6.5,y:20,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
@@ -6998,11 +7140,21 @@ var PB = (function(){
 {name:'STUTTER GO',ds:'Hitch fake, then deep: beats man and squatting corners.',nai:1,p:[{x:-1,y:5,t:'stgo',d:22,f:0},{x:-1,y:35,t:'stgo',d:22,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
 {name:'OUT AND UP',ds:'Out fake, then deep: beats corners who jump the out.',nai:1,p:[{x:-1,y:5,t:'outup',d:22,f:0},{x:-1,y:35,t:'outup',d:22,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
 {name:'INSIDE ZONE',ds:'Inside run: hit the other inside gap.',nai:1,run:{k:'dive',c:3,h:[1,1.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
-{name:'STRETCH',ds:'Outside run: gets outside a step sooner than TOSS.',nai:1,run:{k:'toss',c:3,h:[0,-7]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'STRETCH',ds:'Outside run: quick to the edge.',nai:1,run:{k:'toss',c:3,h:[0,-7]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'HAIL MARY',ds:'Everyone deep: the last play of a half.',nai:1,sit:'end',p:[{x:-1,y:5,t:'go',d:24,f:0},{x:-1,y:35,t:'go',d:24,f:0},{x:-1,y:28,t:'go',d:24,f:0},{x:-5,y:15.5,t:'go',d:22,f:0},{x:-1,y:11,t:'go',d:24,f:0}]},
 {name:'SPRINT OUT',ds:'QB sprints out, flat-out-corner: beats the blitz.',qp:{k:'roll',s:1},p:[{x:-1,y:5,t:'in',d:12,f:0},{x:-1,y:35,t:'corner',d:14,f:0},{x:-1,y:28,t:'out',d:10,f:0},{x:-5,y:15.5,t:'flat',d:8,f:1},{x:-1,y:11,t:'go',d:18,f:0}]},   /* v4.93 (#208): rollouts; qp = the QB's path (p2.js ROLL / BOOT) */
 {name:'ROLL SMASH',ds:'Roll out, hitch under a corner: beats the blitz and drop 8.',qp:{k:'roll',s:1},p:[{x:-1,y:5,t:'go',d:20,f:0},{x:-1,y:35,t:'hitch',d:6,f:0},{x:-1,y:28,t:'corner',d:12,f:0},{x:-5,y:15.5,t:'flat',d:8,f:1},{x:-1,y:11,t:'in',d:6,f:0}]},
-{name:'BOOTLEG',ds:'Fake the run, QB boots the other way.',pa:1,qp:{k:'boot',s:1},p:[{x:-1,y:5,t:'in',d:15,f:0},{x:-1,y:35,t:'comeback',d:14,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'in',d:3,f:0}]}];
+{name:'BOOTLEG',ds:'Fake the run, QB boots the other way.',pa:1,qp:{k:'boot',s:1},p:[{x:-1,y:5,t:'in',d:15,f:0},{x:-1,y:35,t:'comeback',d:14,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'in',d:3,f:0}]},
+/* #706 (owner, Dec 29: 'consider if we need just whole new plays for the red zone') THE RED ZONE SET, libv 17: drawn for the short field, offered inside the 10 only and first there (RZ_SET, pc.js); nai:1 = the computer does not call them.
+   Measured on both engines: claude/pixel-pigskin-red-zone-set.md */
+{name:'BACK LINE',ds:'TE along the back line, a man in front: vs zone.',nai:1,p:[{x:-1,y:4,t:'hitch',d:4,f:0},{x:-1,y:36,t:'corner',d:4,f:0},{x:-1,y:28,t:'in',d:4,f:0},{x:-5,y:24.5,t:'flat',d:8,f:0},{x:-1,y:11,t:'in',d:11,f:0}]},
+{name:'STACK SPLIT',ds:'Two pairs split in and out: beats man.',nai:1,p:[{x:-1,y:6,t:'slant',d:9,f:0},{x:-1,y:34,t:'slant',d:9,f:0},{x:-3,y:34,t:'corner',d:4,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-3,y:6,t:'corner',d:4,f:0}]},
+{name:'BACK SHOULDER',ds:'Go deep, stop, turn to the sideline: beats man.',nai:1,p:[{x:-1,y:4,t:'comeback',d:12,f:0},{x:-1,y:36,t:'comeback',d:12,f:0},{x:-1,y:28,t:'in',d:5,f:0},{x:-5,y:15.5,t:'flat',d:8,f:0},{x:-1,y:11,t:'in',d:10,f:0}]},
+{name:'TE POP',ds:'Fake run, TE pops up behind them: vs run defenses.',nai:1,pa:1,p:[{x:-1,y:4,t:'corner',d:4,f:0},{x:-1,y:36,t:'slant',d:9,f:0},{x:-2,y:29,t:'flat',d:8,f:0},{x:-7,y:20.5,t:'block',d:0,f:0},{x:-1,y:11.5,t:'post',d:3,f:0}]},
+{name:'SWITCH',ds:'Outside man in, inside man out: beats man.',nai:1,p:[{x:-1,y:4,t:'slant',d:9,f:0},{x:-1,y:36,t:'slant',d:9,f:0},{x:-2,y:32.5,t:'corner',d:4,f:0},{x:-5,y:15.5,t:'flat',d:8,f:0},{x:-1,y:11,t:'in',d:9,f:0}]},
+{name:'RUB SLANT',ds:'Slant behind a teammate: beats man.',nai:1,p:[{x:-1,y:4,t:'corner',d:4,f:0},{x:-1,y:36,t:'slant',d:9,f:0},{x:-2,y:33,t:'flat',d:8,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'post',d:3,f:0}]},
+{name:'BACK ANGLE',ds:'RB out, then up the middle: beats a slow linebacker.',nai:1,p:[{x:-1,y:5,t:'corner',d:4,f:0},{x:-1,y:35,t:'corner',d:4,f:0},{x:-1,y:28,t:'out',d:7,f:0},{x:-5,y:15.5,t:'slant',d:14,f:0},{x:-1,y:11,t:'out',d:7,f:0}]},
+{name:'DOUBLE CROSS',ds:'Two men cross at two depths: beats man.',nai:1,p:[{x:-1,y:4,t:'corner',d:4,f:0},{x:-1,y:36,t:'corner',d:4,f:0},{x:-1,y:28,t:'in',d:5,f:0},{x:-5,y:24.5,t:'flat',d:8,f:0},{x:-1,y:11,t:'in',d:8,f:0}]}];
   /* a play read from a game save: kept only when it can be drawn (five specs, known route types, numbers in range) */
   function cleanPlay(q){
     if (!q || typeof q.name !== 'string' || !Array.isArray(q.p) || !q.p.length) return null;
@@ -7011,7 +7163,7 @@ var PB = (function(){
       var s = q.p[i];
       if (!s && i === 4) s = mkSpec('curl', BASE[4][0], BASE[4][1]);           /* plays saved before the tight end was added get a TE curl, as on the phone */
       if (!s || !RTD[s.t] || !isNum(s.x) || !isNum(s.y) || !isNum(s.d)) return null;
-      out.push({x:clamp(s.x, -12, 30), y:clamp(s.y, 0, 40), t:s.t, d:clamp(s.d, 0, 40), f:s.f ? 1 : 0});
+      out.push({x:clamp(s.x, -12, 30), y:clamp(s.y, 0, 40), t:s.t, d:clamp(s.d, 0, 40), f:s.f ? 1 : 0}); if (isNum(s.b)) out[i].b = clamp(s.b, -12, 12);
     }
     var o = {name:q.name.slice(0, 14)}, r = q.run, w = q.qp;      /* the phone's own fields, in its order */
     if (q.scr) o.scr = 1;
@@ -7063,7 +7215,7 @@ var PB = (function(){
       svg.appendChild(gq);
     }
     play.p.forEach(function(s, i){
-      var r = routePath(s, s.x, s.y, play.run), col = s.t === 'run' ? '#ffd400' : RC[i], g = sv('g', {'data-rcv':i, stroke:col, fill:col});
+      var r = routePath(s, s.x, s.y, rnOf(play)), col = s.t === 'run' ? '#ffd400' : RC[i], g = sv('g', {'data-rcv':i, stroke:col, fill:col});
       if (r.pts.length){
         var d = 'M' + X(s.x).toFixed(1) + ' ' + Y(s.y).toFixed(1), px = X(s.x), py = Y(s.y), lx = px, ly = py;
         r.pts.forEach(function(p){ px = lx; py = ly; lx = X(p.x); ly = Y(p.y); d += ' L' + lx.toFixed(1) + ' ' + ly.toFixed(1); });
@@ -7078,9 +7230,11 @@ var PB = (function(){
     });
     return svg;
   }
+  /* HQ 0.50 (board #832): plays the game offers on GRIDIRON only, for now: the names in pd.js's PX_OUT (v6.60 on). They stay in every playbook. */
+  var GRID = ['SINGLE WING', 'READ OPTION', 'POWER', 'INSIDE ZONE', 'TOSS', 'JET SWEEP', 'BUBBLE SCREEN', 'BUNCH SCREEN', '2TE RB SCREEN', 'SPLIT SCREEN', 'STUTTER GO', 'TIGHT L OVER', 'DEEP CROSS', 'DAGGER', 'TRIPS SNAG', 'BUNCH CORNER', 'STACK SHOT', 'BUNCH L SHOT', 'TRIPS Y-CROSS', 'MESH', 'CURL COMEBACK', 'SAIL', 'HEAVY SHOT', 'STACKS MESH', 'TIGHT RUBS', 'STACK SWITCH', 'TWINS SWITCH', 'WHEEL', 'BUNCH MESH'];
   function carrier(p){ return p.run.c < 0 ? 'THE QB' : PL[p.run.c]; }
   return {RT:RT, RTD:RTD, PL:PL, carrier:carrier, RC:RC, BASE:BASE, routePath:routePath, mkPlay:mkPlay, lib:NFLC, seed:function(){ return [mkPlay('QUICK SLANTS', ['slant', 'slant', 'slant', 'flat', 'hitch']), mkPlay('FOUR GOS', ['go', 'go', 'go', 'flat', 'go']), mkPlay('CURL FLAT', ['curl', 'curl', 'out', 'flat', 'flat']), mkPlay('DEEP SHOTS', ['post', 'corner', 'go', 'hitch', 'curl'])]; },
-    savePlays:savePlays, kind:kind, deepest:deepest, reach:reach, diagram:diagram};
+    savePlays:savePlays, gridOnly:function(p){ return GRID.indexOf(p.name) >= 0; }, kind:kind, deepest:deepest, reach:reach, diagram:diagram};
 })();
 
 var PBKINDS = ['ALL', 'QUICK', 'MEDIUM', 'DEEP', 'SCREEN', 'RUN', 'PLAY ACTION'];
@@ -7136,11 +7290,13 @@ function vPlaybook(main){
   PBKINDS.forEach(function(k){ var n = k === 'ALL' ? plays.length : plays.filter(function(p){ return PB.kind(p) === k; }).length;
     kr.appendChild(el('button', {type:'button', class:'btn', 'aria-pressed':pb.kind === k ? 'true' : 'false', 'data-kind':k, onclick:function(){ pb.kind = k; render(); }}, k + ' (' + n + ')')); });
   add(main, kr);
+  if (cur.id === 'lib') add(main, el('p', {class:'note', id:'pbPixel'}, plays.filter(function(p){ return !PB.gridOnly(p); }).length + ' of these ' + plays.length + ' plays are offered on PIXEL; GRIDIRON has them all.'));
   if (pb.sel >= 0){
     var p = plays[pb.sel], at = shown.map(function(r){ return r.i; }).indexOf(pb.sel);
     var det = el('div', {class:'pbdet', id:'pbDetail'});
     add(det, el('h2', null, p.name + ' '));
     det.firstChild.appendChild(tag(PB.kind(p)));
+    if (cur.id === 'lib' && PB.gridOnly(p)){ det.firstChild.appendChild(document.createTextNode(' ')); det.firstChild.appendChild(tag('GRIDIRON ONLY')); }
     add(det, el('div', {class:'row'}, [
       el('button', {type:'button', class:'btn', id:'pbBack', onclick:function(){ pb.sel = -1; render(); }}, 'BACK TO ALL PLAYS'),
       el('button', {type:'button', class:'btn', id:'pbPrev', disabled:at <= 0, onclick:function(){ pb.sel = shown[at - 1].i; render(); }}, 'PREVIOUS'),
@@ -7165,7 +7321,7 @@ function vPlaybook(main){
   var grid = el('div', {class:'pbgrid', id:'pbGrid'});
   shown.forEach(function(r){
     grid.appendChild(el('button', {type:'button', class:'pbcard', 'data-play':r.i, 'aria-label':'Open ' + r.p.name, onclick:function(){ pb.sel = r.i; render(); window.scrollTo(0, 0); }},
-      [PB.diagram(r.p, 180, 130, false), el('span', {class:'pbname'}, r.p.name), el('span', {class:'pbkind'}, r.k)]));
+      [PB.diagram(r.p, 180, 130, false), el('span', {class:'pbname'}, r.p.name), el('span', {class:'pbkind'}, r.k + (cur.id === 'lib' && PB.gridOnly(r.p) ? ', GRIDIRON ONLY' : ''))]));
   });
   add(main, shown.length ? grid : el('p', {class:'note'}, 'No plays of that kind in this playbook.'));
 }
