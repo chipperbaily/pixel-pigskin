@@ -1,4 +1,4 @@
-// HQ 0.44 (board #309): hq.html built from the League home (lg-std 1.11, lg-full 1.8, lg-cloud 1.7); the LEAGUE page says AGING and GAME ENGINE. Sandbox only. Run: node tests/hq-v044-league.test.mjs
+// HQ 0.44 (board #309): hq.html built from the League home (lg-std 1.12, lg-full 1.8, lg-cloud 1.7); the LEAGUE page says AGING and GAME ENGINE. Sandbox only. Run: node tests/hq-v044-league.test.mjs
 process.env.TZ = 'America/New_York';
 import path from 'node:path';
 import { check, summary, html, rd, LEAGUE, loadCloud, openPage, newWorld, GOOGLE_A } from './lib.mjs';

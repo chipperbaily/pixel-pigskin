@@ -32,6 +32,9 @@ async function team(w0, ua) {
 }
 { const { p } = await team(wd([U()], 0)); check('a plain uniform picked for the game: none of the new ones says WORN', !!p.$('#kitGrid') && !p.$('#kitGrid .on')); }
 { const { p } = await team(wd([U()], 3, { f: { lg: -1, on: 1, ez: 0, mid: 3, x: { ez: 'none' } } })); check('end zones NONE (#661) reads NONE, not STRIPES', /END ZONES NONE, MIDFIELD STAR/.test(p.$('#kitTeam').textContent)); }
+{ const n = { js: 'camo', j2: '#12ab34', hs: 'tiger', h2: '#45cd67', ps: 'hex', p2: '#89ef01', ac: '#aa00bb', as: 'three', ks: 'wide' }, { p } = await team(wd([U(n), U({ j2: 'x', as: '__proto__', ks: 7, ac: 5 })], 3)); const im = p.$$ ? [...p.$('#kitGrid').querySelectorAll('img')] : [...p.$('#kitGrid').querySelectorAll('img')], s = im.map((x) => decodeURIComponent(x.getAttribute('src'))), t = p.$('#kitGrid').textContent;
+  check('second colors and the stripes of sleeves and socks (v6.29) are drawn', ['#12ab34', '#45cd67', '#89ef01', '#aa00bb'].every((c) => s[0].includes(c)) && !/undefined|NaN/.test(s.join('')), p.errors.join('|').slice(0, 200));
+  check('and named; damaged ones are left out', /SLEEVES\s+THREE STRIPES/.test(t) && /SOCKS\s+WIDE STRIPE/.test(t) && (t.match(/SLEEVES/g) || []).length === 1 && !p.errors.length, t.slice(0, 500)); }
 { const { p } = await team(null); check('a team without a new look: as before', !p.$('#kitGrid') && !p.$('#lookPlain') && !!p.$('#lookCard .pvrow') && !p.errors.length); }
 { const bad = '"><script>window.__x=1</script>'; const L = [U({ n: bad, hs: bad, sp: '__proto__', sn: 1e9, sc: 'x', hm: bad, he: [bad, 99], jn: bad }), 5, null, { hc: bad }];
   const { p, win } = await team(wd(L.map((u) => u && u.n ? u : { n: 'X' }), 3, { L, e: bad, me: [1e9, 1], f: { lg: 1e9, on: 1, ez: -4, mid: bad, em: true } })); const g = p.$('#kitGrid'), s = g ? decodeURIComponent(g.innerHTML) : '';

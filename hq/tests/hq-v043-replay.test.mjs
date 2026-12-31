@@ -78,6 +78,6 @@ await x.click('#recList [data-rec="gnoplay"]', false); await wait(() => x.$('#rp
 check('a replay with no plays says so', /NO PLAYS/.test(x.$('#rpNone').textContent) && /^0PLAYS/.test(x.$('#rpCards').textContent));
 await x.click('#btnRecBack', false); await x.click('#recList [data-rec="gjunk"]', false); await wait(() => x.$('#rpCards'));
 check('a replay with junk inside does not break the page', !!x.$('#rpPlays') && x.$$('#rpPlays tbody tr').length === 2 && !x.$('#recSumFail'), x.$$('#rpPlays tbody tr').length);
-check('footer and version are 0.48', /ADMIN v0\.48/.test(x.footer()), x.footer());
+check('footer and version are 0.51', /ADMIN v0\.51/.test(x.footer()), x.footer());
 
 summary();

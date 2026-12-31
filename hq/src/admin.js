@@ -1205,7 +1205,7 @@ function libUndo(){ if (!LIB.hist.length) return; LIB.plays = JSON.parse(LIB.his
 function libClean(n){ return String(n || '').toUpperCase().replace(/[^A-Z0-9 &-]/g, '').replace(/\s+/g, ' ').trim().slice(0, LIB_NAME); }
 /* v2.89 file layout: the library is written out as FULL plays, one per line: {name:'SMASH',p:[{x,y,t,d,f} x5]} (key order x, y, t, d, f); no mkPlay in the file.
    v3.20 layout (libv 7): a run play is {name:'DIVE',run:{k:'dive',c:3,h:[1,-2.5]},p:[...]} and a play-action play {name:'PA POST',pa:1,p:[...]}; the run carrier's route is t:'run', d:0. */
-function libEntry(sp){ return '{x:' + sp.x + ',y:' + sp.y + ",t:'" + sp.t + "',d:" + (sp.t === 'block' || sp.t === 'run' ? 0 : sp.d) + ',f:' + (sp.f ? 1 : 0) + '}'; }
+function libEntry(sp){ return '{x:' + sp.x + ',y:' + sp.y + ",t:'" + sp.t + "',d:" + (sp.t === 'block' || sp.t === 'run' ? 0 : sp.d) + ',f:' + (sp.f ? 1 : 0) + (isNum(sp.b) ? ',b:' + sp.b : '') + '}'; }
 function libStr(t){ return "'" + String(t).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\r\n]+/g, ' ') + "'"; }
 /* v5.90 layout: scr, ds, nai, sit, pa, run, qp between the name and the routes, in the phone's order */
 function libExtra(q){ return (q.scr ? 'scr:1,' : '') + (q.ds ? 'ds:' + libStr(q.ds) + ',' : '') + (q.nai ? 'nai:1,' : '') + (q.sit ? 'sit:' + libStr(q.sit) + ',' : '') + (q.pa ? 'pa:1,' : '') +

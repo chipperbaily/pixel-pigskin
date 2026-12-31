@@ -1,12 +1,14 @@
 /* ---------- HQ 0.46 (board #593): MY TEAM on HQ, look only. The phone (v5.95, its mte.js) keeps a league team's new uniforms in ONE map of the wardrobe, wd.k:
    {u: the one worn, e: the third color, me: [season, rank] emblem at midfield, L: [uniform...], f: {lg logo (-1 = the wing), on: the field was picked, ez, mid, fl, em}}.
-   One uniform: n name; helmet hc hs sp sn sc hm hl he; jersey jc js jt jn je; pants pc ps pt; socks kc kt; gloves gc; shoes zc. Every value comes from a friend's phone, so each is checked here.
+   One uniform: n name; helmet hc hs sp sn sc hm hl he; jersey jc js jt jn je; pants pc ps pt; socks kc kt; gloves gc; shoes zc.
+   v6.29 on: h2 j2 p2 a pattern's own second color (helmet, jersey, pants), as and ks the stripes of sleeves and socks, ac the sleeve stripes' color. Every value comes from a friend's phone, so each is checked here.
    The art is src/teamart.js, a byte copy of the game's file (PPTEAM). A picture is always an <img> with an SVG in it: it runs no code. ---------- */
 var KIT = (function(){
   var HEX = /^#[0-9a-f]{6}$/i, MAXU = 6, INK = '#17191f', WHITE = '#f4f4f8';
   var LOGOS = [['M', 'LETTER'], ['star', 'STAR'], ['ball', 'BALL'], ['dia', 'DIAMOND'], ['plus', 'PLUS'], ['peak', 'PEAK'], ['bolt', 'BOLT'], ['spark', 'SPARK'], ['shield', 'SHIELD'], ['burst', 'BURST'], ['crown', 'CROWN'], ['crest', 'CREST']];
   var MID = ['NONE', 'PANTHER', 'MONOGRAM', 'STAR', 'SHIELD'], EZ = ['STRIPES', 'SOLID', 'SLASHES', 'CHEVRONS', 'CHECKER', 'DIAMONDS'];
   var RANKS = ['COPPER', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'ALL-PRO', 'LEGEND', 'HALL OF FAME'];
+  var LINES = [['none', 'NO STRIPE'], ['one', 'ONE STRIPE'], ['two', 'TWO STRIPES'], ['three', 'THREE STRIPES'], ['wide', 'WIDE STRIPE'], ['half', 'HALF AND HALF']];
   var P = {star:'M0 -10 L2.9 -3.1 L9.5 -3.1 L4.3 1.2 L5.9 8.1 L0 4.2 L-5.9 8.1 L-4.3 1.2 L-9.5 -3.1 L-2.9 -3.1 Z', dia:'M0 -10 L8 0 L0 10 L-8 0 Z', plus:'M-3 -10 H3 V-3 H10 V3 H3 V10 H-3 V3 H-10 V-3 H-3 Z', peak:'M-10 8 L0 -9 L10 8 Z',
     bolt:'M2 -10 L-7 2 H-1 L-3 10 L7 -3 H1 Z', spark:'M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z', shield:'M0 -10 L8 -7 V0 C8 5 4 8 0 10 C-4 8 -8 5 -8 0 V-7 Z',
     burst:'M0 -10 L2 -4 L7 -7 L4 -2 L10 0 L4 2 L7 7 L2 4 L0 10 L-2 4 L-7 7 L-4 2 L-10 0 L-4 -2 L-7 -7 L-2 -4 Z', crown:'M-9 6 L-10 -6 L-5 -1 L0 -9 L5 -1 L10 -6 L9 6 Z'};
@@ -22,7 +24,8 @@ var KIT = (function(){
     return {n:(typeof u.n === 'string' ? u.n : '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8) || 'ALT ' + (i + 1),
       hc:hx(u.hc), hs:pick(PPTEAM.STYLES, u.hs, 'solid'), sp:pick(PPTEAM.STRIPES, u.sp, 'none'), sn:whole(u.sn, 1, 3, 1), sc:[0, 1, 2].map(function(j){ return hx(sc[j], INK); }), hm:hx(u.hm, '#cfd3dc'), hl:hx(u.hl, WHITE), he:em(u.he),
       jc:hx(u.jc), js:pick(PPTEAM.STYLES, u.js, 'solid'), jt:hx(u.jt, WHITE), jn:hx(u.jn, WHITE), je:em(u.je),
-      pc:hx(u.pc), ps:pick(PPTEAM.STYLES, u.ps, 'solid'), pt:hx(u.pt, hx(u.jc)), kc:hx(u.kc, hx(u.jc)), kt:hx(u.kt, WHITE), gc:hx(u.gc, WHITE), zc:hx(u.zc, INK)};
+      pc:hx(u.pc), ps:pick(PPTEAM.STYLES, u.ps, 'solid'), pt:hx(u.pt, hx(u.jc)), kc:hx(u.kc, hx(u.jc)), kt:hx(u.kt, WHITE), gc:hx(u.gc, WHITE), zc:hx(u.zc, INK),
+      h2:hx(u.h2), j2:hx(u.j2), p2:hx(u.p2), ac:hx(u.ac), as:pick(LINES, u.as), ks:pick(LINES, u.ks)};
   }
   /* the checked look of a wardrobe, or null (no new look, or a broken one: the plain uniforms are shown as before) */
   function read(wd){
@@ -79,12 +82,12 @@ var KIT = (function(){
   /* what the art file wants to know about one uniform of a team t with the look k */
   function team(u, k, t){
     var b = crest(u.he), art = k.lg < 0 ? '' : logo(k.lg, 49, 46, b ? 14 : 16, u.sp === 'half' && gap(u.hl, u.sc[0]) < 40 ? k.e : u.hl, t.name);
-    return {c:[UF.full(t.col.c), UF.full(t.col.d), k.e], num:12, badge:b, patch:crest(u.je), skin:'#f1c9a0', helm:{c:u.hc, st:u.hs, stripe:{id:u.sp, n:u.sn, cs:u.sc}, mask:u.hm, logo:u.hl, art:art},
-      jer:{c:u.jc, st:u.js, trim:u.jt, num:u.jn}, pan:{c:u.pc, st:u.ps, stripe:u.pt}, sock:{c:u.kc, stripe:u.kt}, glove:u.gc, cuff:u.jt, shoe:u.zc};
+    return {c:[UF.full(t.col.c), UF.full(t.col.d), k.e], num:12, badge:b, patch:crest(u.je), skin:'#f1c9a0', helm:{c:u.hc, st:u.hs, two:u.h2, stripe:{id:u.sp, n:u.sn, cs:u.sc}, mask:u.hm, logo:u.hl, art:art},
+      jer:{c:u.jc, st:u.js, two:u.j2, lines:u.as, band:u.ac, trim:u.jt, num:u.jn}, pan:{c:u.pc, st:u.ps, two:u.p2, stripe:u.pt}, sock:{lines:u.ks, c:u.kc, stripe:u.kt}, glove:u.gc, cuff:u.jt, shoe:u.zc};
   }
   function src(u, k, t){ try { return 'data:image/svg+xml,' + encodeURIComponent(PPTEAM.player(team(u, k, t), 'b', 200).replace(' width="200"', ' width="400" height="600"')); } catch (e){ return ''; } }
   function emblems(k){ var o = k.me && k.field && !k.field.mid ? [k.me] : []; k.L.forEach(function(u){ if (u.he) o.push(u.he); if (u.je) o.push(u.je); }); return o; }
-  return {read:read, src:src, load:load, emblems:emblems, emName:emName, LOGOS:LOGOS, style:function(id){ return nameOf(PPTEAM.STYLES, id); }, stripe:function(id){ return nameOf(PPTEAM.STRIPES, id); }};
+  return {read:read, src:src, load:load, emblems:emblems, emName:emName, LOGOS:LOGOS, lines:function(id){ return id ? ' ' + nameOf(LINES, id) : ''; }, style:function(id){ return nameOf(PPTEAM.STYLES, id); }, stripe:function(id){ return nameOf(PPTEAM.STRIPES, id); }};
 })();
 
 /* the uniforms a person made on his phone's MY TEAM screen: big players, the worn one marked */
@@ -92,15 +95,16 @@ function kitBlock(t, k){
   var names = [];
   function emWord(m){ var s = el('span', null, KIT.emName(m)); names.push([s, m]); return s; }
   function dot(c, w){ return el('span', {class:'kdot', style:'background:' + c, title:w + ' ' + c}); }
-  function line(h, kids){ return el('div', null, [el('b', null, h + ' ')].concat(kids)); }
-  function sty(id){ return id === 'solid' ? '' : ' ' + KIT.style(id); }
+  function line(h, kids){ return el('div', null, [].concat.apply([el('b', null, h + ' ')], kids)); }
+  function sty(id, two){ return id === 'solid' ? '' : [' ' + KIT.style(id) + ' ', two ? dot(two, 'second color') : '']; }
   var imgs = [], grid = el('div', {class:'kitg', id:'kitGrid'}, k.L.map(function(u, i){
     var im = el('img', {class:'kitp', src:KIT.src(u, k, t), width:'200', height:'300', alt:u.n + ' uniform of ' + t.name}); imgs.push([im, u]);
     return el('div', {class:'kit' + (i === k.u ? ' on' : ''), 'data-kit':u.n}, [im, el('b', {class:'kitn'}, u.n + (i === k.u ? ' (WORN)' : '')), el('div', {class:'note unip'}, [
-      line('HELMET', [dot(u.hc, 'shell'), dot(u.hm, 'facemask'), sty(u.hs), u.sp === 'none' ? '' : ' ' + KIT.stripe(u.sp) + (u.sp === 'half' || u.sp === 'split' ? '' : ' STRIPE')]),
+      line('HELMET', [dot(u.hc, 'shell'), dot(u.hm, 'facemask'), sty(u.hs, u.h2), u.sp === 'none' ? '' : ' ' + KIT.stripe(u.sp) + (u.sp === 'half' || u.sp === 'split' ? '' : ' STRIPE')]),
+      u.sp === 'none' ? null : line('HELMET STRIPE', u.sc.slice(0, u.sn).map(function(c){ return dot(c, 'stripe'); })),
       u.he ? line('ON THE HELMET', [emWord(u.he)]) : null,
-      line('JERSEY', [dot(u.jc, 'main'), dot(u.jt, 'trim'), dot(u.jn, 'number'), sty(u.js)]), u.je ? line('ON THE SLEEVE', [emWord(u.je)]) : null,
-      line('PANTS', [dot(u.pc, 'main'), dot(u.pt, 'stripe'), sty(u.ps)]), line('SOCKS', [dot(u.kc, 'main'), dot(u.kt, 'stripe')]),
+      line('JERSEY', [dot(u.jc, 'main'), dot(u.jt, 'trim'), dot(u.jn, 'number'), sty(u.js, u.j2)]), u.as ? line('SLEEVES', [u.as === 'none' ? '' : dot(u.ac || u.jt, 'stripe'), KIT.lines(u.as)]) : null, u.je ? line('ON THE SLEEVE', [emWord(u.je)]) : null,
+      line('PANTS', [dot(u.pc, 'main'), dot(u.pt, 'stripe'), sty(u.ps, u.p2)]), line('SOCKS', [dot(u.kc, 'main'), dot(u.kt, 'stripe'), KIT.lines(u.ks)]),
       line('GLOVES, SHOES', [dot(u.gc, 'gloves'), dot(u.zc, 'shoes')])])]);
   }));
   var f = k.field, out = [grid, el('div', {class:'note', id:'kitTeam'}, [line('TEAM COLORS', [dot(UF.full(t.col.c), 'main'), dot(UF.full(t.col.d), 'second'), dot(k.e, 'third')]), line('LOGO', [k.lg < 0 ? 'WING' : KIT.LOGOS[k.lg][1]]),

@@ -16,14 +16,19 @@ var PB = (function(){
     var D = sp.d, o = (y < 20 ? -1 : 1) * (sp.f ? -1 : 1), pts = [], cont = true, px = x, py = y;
     function add(dx, dy){ px += dx; py = clamp(py + dy, 2, 38); pts.push({x:px, y:py}); }
     switch (sp.t){
-      case 'go': add(D, 0); break;
+      case 'go': if (sp.b != null){ add(4, 0); add(8, o * sp.b); add(Math.max(2, D - 12), 0); } else add(D, 0); break;      /* HQ 0.50, pd.js #855: b = he bends b yards on his way up */
       case 'sluggo': add(2, 0); add(2.5, -o * 1.6); add(D, o * 1.6); break;      /* v4.18: the double moves, and v4.09 OPTION: as pd.js */
       case 'stgo': add(5, 0); add(-.7, 0); add(D, 0); break;
       case 'outup': add(5, 0); add(.5, o * 3); add(D, 0); break;
       case 'opt': add(D, 0); cont = false; break;
-      case 'flat': add(1.5, 0); add(1.5, o * D); break;
+      case 'flat':      /* HQ 0.49, pd.js #761: 2 yards past the line, out toward the sideline, and there he settles; on a screen he turns up the field as before */
+        if (rn && rn.scr){ add(1.5, 0); add(1.5, o * D); break; }
+        var l0 = x - sp.x, fx = l0 + (l0 >= 93 ? Math.max(2, 101 - l0) : 2), fe = o < 0 ? 4 : 36;
+        add(1.5, 0); py = o < 0 ? Math.min(y, Math.max(4, py - D)) : Math.max(y, Math.min(36, py + D)); pts.push({x:fx, y:py});
+        if (Math.abs(fe - py) > .5) pts.push({x:fx, y:fe}); cont = false; break;
       case 'slant': add(2, 0); add(D * .8, -o * D * .5); break;
-      case 'hitch': add(D, 0); add(-1.5, 0); cont = false; break;
+      case 'hitch': add(D - Math.min(0, sp.x), 0);      /* HQ 0.50, pd.js #893: his depth counts from the line */
+        add(-1.5, 0); cont = false; break;
       case 'curl': add(D, 0); add(-3.5, -o * 1.5); cont = false; break;
       case 'comeback': add(D, 0); add(-4.5, o * 3); cont = false; break;
       case 'out': add(D, 0); add(0, o * 8); if (py <= 2 || py >= 38) cont = false; break;      /* v4.37: at the sideline he stops */
@@ -35,11 +40,12 @@ var PB = (function(){
     }
     return {pts:pts, cont:cont};
   }
+  function rnOf(p){ return p.run || (p.scr ? {scr:1} : null); }
   function mkSpec(t, x, y){ return {x:x, y:y, t:t, d:RTD[t].d, f:0}; }
   /* an entry of a play is a route type, or [type, depth, flip] */
   function mkPlay(name, a){ return {name:name, p:a.map(function(e, i){ var t = Array.isArray(e) ? e[0] : e, d = Array.isArray(e) ? e[1] : 0, f = Array.isArray(e) ? e[2] : 0, s = mkSpec(t, BASE[i][0], BASE[i][1]); if (d) s.d = d; if (f) s.f = 1; return s; }) }; }
   /* WR 1 (wide left), WR 2 (wide right), WR 3 (right slot), RB, TE (left, next to the tackle) */
-  /* the game's standard library (HQ 0.45: 81 plays): the literal NFLC of pd.js v5.90, copied unchanged, so a rebuild swaps this block and nothing else. Besides name and p a play may carry:
+  /* the game's standard library (HQ 0.49: 89 plays): the literal NFLC of pd.js v6.58, copied unchanged, so a rebuild swaps this block and nothing else. Besides name and p a play may carry:
      ds the card's line, scr:1 a screen, run:{k,c,h} a run (carrier c, -1 = the QB; hole h), pa:1 play action, qp:{k,s} the QB's rollout, nai:1 not in the computer's picks, sit when it is offered. */
   var NFLC=[
 {name:'CORNER POST',ds:'Corner + post deep: beats Cover 3.',p:[{x:-1,y:5,t:'corner',d:14,f:0},{x:-1,y:35,t:'post',d:14,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:10,f:0},{x:-1,y:11,t:'in',d:8,f:0}]},
@@ -81,7 +87,7 @@ var PB = (function(){
 {name:'2TE POSTS',ds:'Four deep: beats Cover 0 and Cover 3.',p:[{x:-1,y:4,t:'post',d:16,f:0},{x:-1,y:37,t:'post',d:16,f:0},{x:-1,y:28.5,t:'go',d:20,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11.5,t:'go',d:20,f:0}]},
 {name:'2TE RB SCREEN',scr:1,ds:'RB screen: beats a blitz.',p:[{x:-1,y:4,t:'block',d:0,f:0},{x:-1,y:37,t:'hitch',d:6,f:0},{x:-1,y:28.5,t:'block',d:0,f:0},{x:-5,y:15.5,t:'flat',d:3,f:0},{x:-1,y:11.5,t:'block',d:0,f:0}]},
 {name:'TIGHT CROSSERS',ds:'Crossers from a tight set: vs man.',p:[{x:-1,y:4,t:'go',d:22,f:0},{x:-1,y:32.5,t:'corner',d:14,f:0},{x:-2,y:30.5,t:'in',d:5,f:0},{x:-5,y:15.5,t:'flat',d:6,f:0},{x:-1,y:28.5,t:'in',d:12,f:0}]},
-{name:'TIGHT VERTS',ds:'Verticals from tight: deep vs Cover 3.',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:32.5,t:'go',d:24,f:0},{x:-2,y:30.5,t:'go',d:22,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:28.5,t:'go',d:20,f:0}]},
+{name:'TIGHT VERTS',ds:'Verticals from tight: deep vs Cover 3.',p:[{x:-1,y:4,t:'post',d:14,f:0},{x:-1,y:32.5,t:'go',d:24,f:0,b:4},{x:-2,y:30.5,t:'go',d:22,f:0,b:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:28.5,t:'go',d:20,f:0,b:-4}]},
 {name:'TIGHT RUBS',ds:'Quick rubs: beats man and the blitz.',p:[{x:-1,y:4,t:'curl',d:10,f:0},{x:-1,y:32.5,t:'hitch',d:5,f:0},{x:-2,y:30.5,t:'slant',d:6,f:0},{x:-5,y:15.5,t:'flat',d:5,f:0},{x:-1,y:28.5,t:'flat',d:4,f:0}]},
 {name:'BUNCH L HILO',ds:'High-low in the middle: vs zone.',p:[{x:-1,y:9.5,t:'out',d:6,f:0},{x:-1,y:37,t:'post',d:14,f:0},{x:-3,y:7.5,t:'in',d:5,f:0},{x:-5,y:24.5,t:'flat',d:5,f:0},{x:-2.5,y:11.5,t:'in',d:12,f:0}]},
 {name:'BUNCH L SHOT',ds:'Deep shots from a bunch: vs Cover 3.',p:[{x:-1,y:9.5,t:'go',d:24,f:0},{x:-1,y:37,t:'in',d:10,f:0},{x:-3,y:7.5,t:'corner',d:16,f:0},{x:-5,y:24.5,t:'flat',d:5,f:0},{x:-2.5,y:11.5,t:'post',d:14,f:0}]},
@@ -109,7 +115,7 @@ var PB = (function(){
 {name:'DIVE',ds:'Inside run: short yardage.',run:{k:'dive',c:3,h:[1,-2.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'TOSS',ds:'Outside run: gets to the edge.',run:{k:'toss',c:3,h:[0,-11]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'DRAW',ds:'Delayed run: beats a hard pass rush.',run:{k:'draw',c:3,h:[1,0]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'curl',d:12,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'curl',d:10,f:0}]},
-{name:'JET SWEEP',ds:'Fast sweep to the edge: vs prevent.',run:{k:'jet',c:2,h:[5,-6]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'run',d:0,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'JET SWEEP',ds:'Fast sweep to the edge: vs prevent.',run:{k:'jet',c:2,h:[1,-9]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-3.5,y:24,t:'run',d:0,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'PA POST',ds:'Fake run, then deep: vs run defenses.',pa:1,p:[{x:-1,y:5,t:'post',d:18,f:0},{x:-1,y:35,t:'curl',d:14,f:0},{x:-1,y:28,t:'in',d:12,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'in',d:6,f:0}]},
 {name:'PA SEAMS',ds:'Fake run, seams deep: vs run defenses.',pa:1,p:[{x:-1,y:5,t:'out',d:12,f:0},{x:-1,y:35,t:'out',d:12,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'go',d:20,f:0}]},
 {name:'POWER',ds:'Guard pulls and leads: vs bear fronts.',run:{k:'power',c:3,h:[1,-4.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-6.5,y:20,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
@@ -124,11 +130,21 @@ var PB = (function(){
 {name:'STUTTER GO',ds:'Hitch fake, then deep: beats man and squatting corners.',nai:1,p:[{x:-1,y:5,t:'stgo',d:22,f:0},{x:-1,y:35,t:'stgo',d:22,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
 {name:'OUT AND UP',ds:'Out fake, then deep: beats corners who jump the out.',nai:1,p:[{x:-1,y:5,t:'outup',d:22,f:0},{x:-1,y:35,t:'outup',d:22,f:0},{x:-1,y:28,t:'hitch',d:6,f:0},{x:-5,y:15.5,t:'flat',d:4,f:0},{x:-1,y:11,t:'curl',d:8,f:0}]},
 {name:'INSIDE ZONE',ds:'Inside run: hit the other inside gap.',nai:1,run:{k:'dive',c:3,h:[1,1.5]},p:[{x:-1,y:5,t:'go',d:22,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'block',d:0,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
-{name:'STRETCH',ds:'Outside run: gets outside a step sooner than TOSS.',nai:1,run:{k:'toss',c:3,h:[0,-7]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
+{name:'STRETCH',ds:'Outside run: quick to the edge.',nai:1,run:{k:'toss',c:3,h:[0,-7]},p:[{x:-1,y:5,t:'block',d:0,f:0},{x:-1,y:35,t:'go',d:22,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'run',d:0,f:0},{x:-1,y:11,t:'block',d:0,f:0}]},
 {name:'HAIL MARY',ds:'Everyone deep: the last play of a half.',nai:1,sit:'end',p:[{x:-1,y:5,t:'go',d:24,f:0},{x:-1,y:35,t:'go',d:24,f:0},{x:-1,y:28,t:'go',d:24,f:0},{x:-5,y:15.5,t:'go',d:22,f:0},{x:-1,y:11,t:'go',d:24,f:0}]},
 {name:'SPRINT OUT',ds:'QB sprints out, flat-out-corner: beats the blitz.',qp:{k:'roll',s:1},p:[{x:-1,y:5,t:'in',d:12,f:0},{x:-1,y:35,t:'corner',d:14,f:0},{x:-1,y:28,t:'out',d:10,f:0},{x:-5,y:15.5,t:'flat',d:8,f:1},{x:-1,y:11,t:'go',d:18,f:0}]},   /* v4.93 (#208): rollouts; qp = the QB's path (p2.js ROLL / BOOT) */
 {name:'ROLL SMASH',ds:'Roll out, hitch under a corner: beats the blitz and drop 8.',qp:{k:'roll',s:1},p:[{x:-1,y:5,t:'go',d:20,f:0},{x:-1,y:35,t:'hitch',d:6,f:0},{x:-1,y:28,t:'corner',d:12,f:0},{x:-5,y:15.5,t:'flat',d:8,f:1},{x:-1,y:11,t:'in',d:6,f:0}]},
-{name:'BOOTLEG',ds:'Fake the run, QB boots the other way.',pa:1,qp:{k:'boot',s:1},p:[{x:-1,y:5,t:'in',d:15,f:0},{x:-1,y:35,t:'comeback',d:14,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'in',d:3,f:0}]}];
+{name:'BOOTLEG',ds:'Fake the run, QB boots the other way.',pa:1,qp:{k:'boot',s:1},p:[{x:-1,y:5,t:'in',d:15,f:0},{x:-1,y:35,t:'comeback',d:14,f:0},{x:-1,y:28,t:'go',d:20,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'in',d:3,f:0}]},
+/* #706 (owner, Dec 29: 'consider if we need just whole new plays for the red zone') THE RED ZONE SET, libv 17: drawn for the short field, offered inside the 10 only and first there (RZ_SET, pc.js); nai:1 = the computer does not call them.
+   Measured on both engines: claude/pixel-pigskin-red-zone-set.md */
+{name:'BACK LINE',ds:'TE along the back line, a man in front: vs zone.',nai:1,p:[{x:-1,y:4,t:'hitch',d:4,f:0},{x:-1,y:36,t:'corner',d:4,f:0},{x:-1,y:28,t:'in',d:4,f:0},{x:-5,y:24.5,t:'flat',d:8,f:0},{x:-1,y:11,t:'in',d:11,f:0}]},
+{name:'STACK SPLIT',ds:'Two pairs split in and out: beats man.',nai:1,p:[{x:-1,y:6,t:'slant',d:9,f:0},{x:-1,y:34,t:'slant',d:9,f:0},{x:-3,y:34,t:'corner',d:4,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-3,y:6,t:'corner',d:4,f:0}]},
+{name:'BACK SHOULDER',ds:'Go deep, stop, turn to the sideline: beats man.',nai:1,p:[{x:-1,y:4,t:'comeback',d:12,f:0},{x:-1,y:36,t:'comeback',d:12,f:0},{x:-1,y:28,t:'in',d:5,f:0},{x:-5,y:15.5,t:'flat',d:8,f:0},{x:-1,y:11,t:'in',d:10,f:0}]},
+{name:'TE POP',ds:'Fake run, TE pops up behind them: vs run defenses.',nai:1,pa:1,p:[{x:-1,y:4,t:'corner',d:4,f:0},{x:-1,y:36,t:'slant',d:9,f:0},{x:-2,y:29,t:'flat',d:8,f:0},{x:-7,y:20.5,t:'block',d:0,f:0},{x:-1,y:11.5,t:'post',d:3,f:0}]},
+{name:'SWITCH',ds:'Outside man in, inside man out: beats man.',nai:1,p:[{x:-1,y:4,t:'slant',d:9,f:0},{x:-1,y:36,t:'slant',d:9,f:0},{x:-2,y:32.5,t:'corner',d:4,f:0},{x:-5,y:15.5,t:'flat',d:8,f:0},{x:-1,y:11,t:'in',d:9,f:0}]},
+{name:'RUB SLANT',ds:'Slant behind a teammate: beats man.',nai:1,p:[{x:-1,y:4,t:'corner',d:4,f:0},{x:-1,y:36,t:'slant',d:9,f:0},{x:-2,y:33,t:'flat',d:8,f:0},{x:-5,y:15.5,t:'block',d:0,f:0},{x:-1,y:11,t:'post',d:3,f:0}]},
+{name:'BACK ANGLE',ds:'RB out, then up the middle: beats a slow linebacker.',nai:1,p:[{x:-1,y:5,t:'corner',d:4,f:0},{x:-1,y:35,t:'corner',d:4,f:0},{x:-1,y:28,t:'out',d:7,f:0},{x:-5,y:15.5,t:'slant',d:14,f:0},{x:-1,y:11,t:'out',d:7,f:0}]},
+{name:'DOUBLE CROSS',ds:'Two men cross at two depths: beats man.',nai:1,p:[{x:-1,y:4,t:'corner',d:4,f:0},{x:-1,y:36,t:'corner',d:4,f:0},{x:-1,y:28,t:'in',d:5,f:0},{x:-5,y:24.5,t:'flat',d:8,f:0},{x:-1,y:11,t:'in',d:8,f:0}]}];
   /* a play read from a game save: kept only when it can be drawn (five specs, known route types, numbers in range) */
   function cleanPlay(q){
     if (!q || typeof q.name !== 'string' || !Array.isArray(q.p) || !q.p.length) return null;
@@ -137,7 +153,7 @@ var PB = (function(){
       var s = q.p[i];
       if (!s && i === 4) s = mkSpec('curl', BASE[4][0], BASE[4][1]);           /* plays saved before the tight end was added get a TE curl, as on the phone */
       if (!s || !RTD[s.t] || !isNum(s.x) || !isNum(s.y) || !isNum(s.d)) return null;
-      out.push({x:clamp(s.x, -12, 30), y:clamp(s.y, 0, 40), t:s.t, d:clamp(s.d, 0, 40), f:s.f ? 1 : 0});
+      out.push({x:clamp(s.x, -12, 30), y:clamp(s.y, 0, 40), t:s.t, d:clamp(s.d, 0, 40), f:s.f ? 1 : 0}); if (isNum(s.b)) out[i].b = clamp(s.b, -12, 12);
     }
     var o = {name:q.name.slice(0, 14)}, r = q.run, w = q.qp;      /* the phone's own fields, in its order */
     if (q.scr) o.scr = 1;
@@ -189,7 +205,7 @@ var PB = (function(){
       svg.appendChild(gq);
     }
     play.p.forEach(function(s, i){
-      var r = routePath(s, s.x, s.y, play.run), col = s.t === 'run' ? '#ffd400' : RC[i], g = sv('g', {'data-rcv':i, stroke:col, fill:col});
+      var r = routePath(s, s.x, s.y, rnOf(play)), col = s.t === 'run' ? '#ffd400' : RC[i], g = sv('g', {'data-rcv':i, stroke:col, fill:col});
       if (r.pts.length){
         var d = 'M' + X(s.x).toFixed(1) + ' ' + Y(s.y).toFixed(1), px = X(s.x), py = Y(s.y), lx = px, ly = py;
         r.pts.forEach(function(p){ px = lx; py = ly; lx = X(p.x); ly = Y(p.y); d += ' L' + lx.toFixed(1) + ' ' + ly.toFixed(1); });
@@ -204,9 +220,11 @@ var PB = (function(){
     });
     return svg;
   }
+  /* HQ 0.50 (board #832): plays the game offers on GRIDIRON only, for now: the names in pd.js's PX_OUT (v6.60 on). They stay in every playbook. */
+  var GRID = ['SINGLE WING', 'READ OPTION', 'POWER', 'INSIDE ZONE', 'TOSS', 'JET SWEEP', 'BUBBLE SCREEN', 'BUNCH SCREEN', '2TE RB SCREEN', 'SPLIT SCREEN', 'STUTTER GO', 'TIGHT L OVER', 'DEEP CROSS', 'DAGGER', 'TRIPS SNAG', 'BUNCH CORNER', 'STACK SHOT', 'BUNCH L SHOT', 'TRIPS Y-CROSS', 'MESH', 'CURL COMEBACK', 'SAIL', 'HEAVY SHOT', 'STACKS MESH', 'TIGHT RUBS', 'STACK SWITCH', 'TWINS SWITCH', 'WHEEL', 'BUNCH MESH'];
   function carrier(p){ return p.run.c < 0 ? 'THE QB' : PL[p.run.c]; }
   return {RT:RT, RTD:RTD, PL:PL, carrier:carrier, RC:RC, BASE:BASE, routePath:routePath, mkPlay:mkPlay, lib:NFLC, seed:function(){ return [mkPlay('QUICK SLANTS', ['slant', 'slant', 'slant', 'flat', 'hitch']), mkPlay('FOUR GOS', ['go', 'go', 'go', 'flat', 'go']), mkPlay('CURL FLAT', ['curl', 'curl', 'out', 'flat', 'flat']), mkPlay('DEEP SHOTS', ['post', 'corner', 'go', 'hitch', 'curl'])]; },
-    savePlays:savePlays, kind:kind, deepest:deepest, reach:reach, diagram:diagram};
+    savePlays:savePlays, gridOnly:function(p){ return GRID.indexOf(p.name) >= 0; }, kind:kind, deepest:deepest, reach:reach, diagram:diagram};
 })();
 
 var PBKINDS = ['ALL', 'QUICK', 'MEDIUM', 'DEEP', 'SCREEN', 'RUN', 'PLAY ACTION'];
@@ -262,11 +280,13 @@ function vPlaybook(main){
   PBKINDS.forEach(function(k){ var n = k === 'ALL' ? plays.length : plays.filter(function(p){ return PB.kind(p) === k; }).length;
     kr.appendChild(el('button', {type:'button', class:'btn', 'aria-pressed':pb.kind === k ? 'true' : 'false', 'data-kind':k, onclick:function(){ pb.kind = k; render(); }}, k + ' (' + n + ')')); });
   add(main, kr);
+  if (cur.id === 'lib') add(main, el('p', {class:'note', id:'pbPixel'}, plays.filter(function(p){ return !PB.gridOnly(p); }).length + ' of these ' + plays.length + ' plays are offered on PIXEL; GRIDIRON has them all.'));
   if (pb.sel >= 0){
     var p = plays[pb.sel], at = shown.map(function(r){ return r.i; }).indexOf(pb.sel);
     var det = el('div', {class:'pbdet', id:'pbDetail'});
     add(det, el('h2', null, p.name + ' '));
     det.firstChild.appendChild(tag(PB.kind(p)));
+    if (cur.id === 'lib' && PB.gridOnly(p)){ det.firstChild.appendChild(document.createTextNode(' ')); det.firstChild.appendChild(tag('GRIDIRON ONLY')); }
     add(det, el('div', {class:'row'}, [
       el('button', {type:'button', class:'btn', id:'pbBack', onclick:function(){ pb.sel = -1; render(); }}, 'BACK TO ALL PLAYS'),
       el('button', {type:'button', class:'btn', id:'pbPrev', disabled:at <= 0, onclick:function(){ pb.sel = shown[at - 1].i; render(); }}, 'PREVIOUS'),
@@ -291,7 +311,7 @@ function vPlaybook(main){
   var grid = el('div', {class:'pbgrid', id:'pbGrid'});
   shown.forEach(function(r){
     grid.appendChild(el('button', {type:'button', class:'pbcard', 'data-play':r.i, 'aria-label':'Open ' + r.p.name, onclick:function(){ pb.sel = r.i; render(); window.scrollTo(0, 0); }},
-      [PB.diagram(r.p, 180, 130, false), el('span', {class:'pbname'}, r.p.name), el('span', {class:'pbkind'}, r.k)]));
+      [PB.diagram(r.p, 180, 130, false), el('span', {class:'pbname'}, r.p.name), el('span', {class:'pbkind'}, r.k + (cur.id === 'lib' && PB.gridOnly(r.p) ? ', GRIDIRON ONLY' : ''))]));
   });
   add(main, shown.length ? grid : el('p', {class:'note'}, 'No plays of that kind in this playbook.'));
 }
