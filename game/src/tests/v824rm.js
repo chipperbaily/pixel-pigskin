@@ -15,5 +15,5 @@ const boot=(sd,df)=>{const g={__fd:df};let s=sd%2147483646+1;const M=Object.crea
   else if(G.mode!=='live')E.bot(rn);
   E.step(1/60)}
  const av=a=>a.reduce((x,y)=>x+y,0)/a.length;ok(near.length>=60&&av(near)<1.4,'3 COVER 1, a GO route, 14 yd down: the man over him is '+av(near).toFixed(1)+' yd ahead of him')}
-ok(/p\.trks\.includes\(r\)\)\{steer\(r,p\.land\.x,p\.land\.y,r\.spd,45,dt\)/.test(T),'4 to the ball at his own speed');
+ok(/p\.trks\.includes\(r\)\)\{const tl=.{0,160}bs=Math\.min\(r\.spd,bd\/tl\)/.test(T),'4 to the ball at the speed that brings him there with it, never above his own (#874)');
 console.log(bad?bad+' FAILED':'ALL OK');process.exit(bad?1:0);

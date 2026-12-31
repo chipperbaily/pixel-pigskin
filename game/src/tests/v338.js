@@ -5,7 +5,7 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
 const IDX='/home/claude/pp/index.html',src=fs.readFileSync(IDX,'utf8');
 ok(PPV.ver('3.38').test(src)&&PPV.sw('108').test(fs.readFileSync('/home/claude/pwa/sw.js','utf8')),'0: version 3.38, sw.js pp-v108');
 ok(/QUICK_X=8,QUICK_PC=\.03,QUICK_R=4/.test(src)&&/-\(L\.x-G\.los<QUICK_X\?Math\.max\(0,QUICK_R-dd\)\*QUICK_PC:0\),\.1,\.98\)/.test(src),'1: the catch chance has the contested short-catch term after the bullet term');
-ok(/r\.inv=\(r\.x-G\.los>=12\|\|r\.x-G\.los<QUICK_X\|\|G\.def&&G\.def\.fam==='M'\?0:\.25\)/.test(src),'2: the untouchable moment is only for catches 8 to 12 yards out against zone');
+ok(/r\.inv=0;/.test(src)&&!/r\.inv=[^;]*\.25/.test(src),'2: no untouchable moment after a catch, at no depth (#893)');
 const lcg=s=>{let k=s>>>0;return()=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return k/4294967296}};
 function rate(depth,gap,N,zone){
  const E=make({index:IDX}),{pp,w}=E;w.Math.random=lcg(11);pp.newFranchise('AUTOC',0);pp.openExh();w.document.querySelector('[data-ex="go"]').click();
@@ -30,5 +30,5 @@ function rate(depth,gap,N,zone){
  ok(a.inv===0,'5: no untouchable moment after a short catch against zone ('+a.inv+')');
  const c0=rate(10,1.0,N,true),c1=rate(10,1.0,N,true);
  console.log('   8-12 yd zone',c0);
- ok(c0.c>0&&c0.inv>0,'6: a catch 10 yards out against zone still gets the untouchable moment ('+c0.inv+' of '+c0.c+')');
+ ok(c0.c>0&&c0.inv===0,'6: a catch 10 yards out against zone has no untouchable moment either, #893 ('+c0.inv+' of '+c0.c+')');
  console.log(fails?('FAILED '+fails+' of '+n):('ALL '+n+' CHECKS PASSED'));process.exit(fails?1:0)})();

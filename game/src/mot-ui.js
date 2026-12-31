@@ -10,6 +10,6 @@ function motOn(){try{return !!((styShows('motion')||TRN.on&&G&&G.trn)&&GMD&&G&&t
 function motBtn(){try{const b=document.getElementById('bMot');if(!b)return;const on=false;   /* v4.59 (#137): MOTION lives inside CHECK; the button by the field is gone (key M still works) */ctlWant('bMot',on)}catch(e){quiet('mot-ui:motBtn',e)}}
 function motPath(){try{const M=G&&G.mot;if(!M||M.done)return;const x=sx(M.x),a=sy(M.y0),b=sy(M.ty);cx.save();cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=2;cx.setLineDash([3,4]);
  cx.beginPath();cx.moveTo(x,a);cx.lineTo(x,b);cx.stroke();cx.setLineDash([]);cx.fillStyle='rgba(255,255,255,.85)';cx.fillRect(x-3,b-1,6,2);cx.restore()}catch(e){quiet('mot-ui:motPath',e)}}
-function motGo(){try{if(motOn()){INP.motion();motBtn();return true}}catch(e){quiet('mot-ui:motGo',e)}return false}
+function motGo(){try{if(GPB.canMotion()&&n3Pre()&&!gpLayer()){GPB.motion();return true}if(motOn()){INP.motion();motBtn();return true}}catch(e){quiet('mot-ui:motGo',e)}return false}
 try{document.addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&t.closest('#bMot')){e.preventDefault();motGo()}});
  document.addEventListener('pointerdown',e=>{const t=e.target;if(t&&t.closest&&t.closest('#bMot'))e.stopPropagation()},true)}catch(e){quiet('mot-ui:start',e)}

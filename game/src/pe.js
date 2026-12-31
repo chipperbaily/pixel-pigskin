@@ -49,18 +49,23 @@ function peMoves(gm,type,lv){if(!(gm>1)||type==='run'||G.pat||G.los>=88||G.mode=
    call.mo = {who, dy, out, all, bluff, calm, key}: how it looks (a pack that knows it, PPNEW.motion >= 2): who jogs dy yd (+ = down the screen's y) for out s and is back in his own spot at all s; the man who has him goes with him, in a zone
    the near ones only lean; bluff = the other way round, decided here; calm = the quiz: nobody is late because of it, the play is the one without motion. key = the same for this one run. */
 function peMot(){const M=G.mot;return{who:PE_SLOT[plSlot(G.recs[M.i])],dy:Math.round((M.ty-M.y0)*10)/10,out:M.out||MOT_OUT,all:M.T||MOT_T,bluff:M.bluff?1:0,calm:M.calm?1:0,key:M.n|0}}
+/* #862 (the owner, Dec 30: 'so everything doesn't seem the same') A LEAGUE GAME ON GRIDIRON: all 22 starters of both teams go out by name and rating, linemen too; a hurt man's place has the man who plays for him (stdFitTeam).
+   Only to a pack that reads both teams (PPNEW.ro): pack 75 reads the opponent's alone, that would be unfair. what the game adds to the opponent's two numbers (the team's edge) goes on each of his men, so he is as strong as before. Any other game: null, nothing is sent. */
+function peMen(){try{const P=penOn()&&penPack(),L=S&&S.lg&&S.std,o=G.opp;if(!P||!P.ro||!L||!L.teams||!o||G.exh||G.ko||G.daily||G.dfo)return null;const A=L.teams[S.stm|0],B=L.teams[o.id];if(!A||!B||A===B||!A.ro||!B.ro||o.name&&B.name&&o.name!==B.name)return null;
+ const men=(t,f)=>t.ro.filter(q=>q.sl<(STD.STARTERS[q.ps]||1)).map(q=>{const d=f?f(q.ps):0,rt={};for(const k in q.rt)rt[k]=d?clamp(Math.round((q.rt[k]+d)*10)/10,1,10):q.rt[k];return{id:q.id,nm:q.nm,ps:q.ps,sl:q.sl,st:0,rt}});
+ const b=stdFitTeam(B),e=STD.derive(b),dO=Number.isFinite(o.off)?o.off-e.off:0,dD=Number.isFinite(o.def)?o.def-e.def:0;return{me:men(stdFitTeam(A)),them:men(b,p=>p==='K'?0:/^(DL|LB|DB)$/.test(p)?dD:dO)}}catch(e){quiet('pe:peMen',e);return null}}
 function peSetup(type){
  const l=G.los,o=G.opp||{},q=G.qLen||1,cp=PE_CALL||(G.mode==='presnap'?callPlay():typeof REC_CP!=='undefined'?REC_CP:null)||G.cpt||null,rn=G.rn||null,sp=e=>e?{x:Math.round((e.x-l)*10)/10,y:Math.round(e.y*10)/10}:null;
- const them={name:o.name,id:o.id,off:o.off,def:o.def,ci:o.ci};if(o.ro)them.ro=pePlain(o.ro);
+ const them={name:o.name,id:o.id,off:o.off,def:o.def,ci:o.ci};if(o.ro)them.ro=pePlain(o.ro);const men=peMen();if(men)them.ro=men.them;
  const mt=G.mot||G.motUsed,rs=mt&&typeof mt.rs0==='number'?mt.rs0:typeof G.rs==='number'?G.rs:0;   /* v5.98 (#620): a tap on MOTION draws a number; the line-up keeps its own, so nobody shifts because of it */
  let h=Math.imul(rs^0x2545f491,0x9e3779b1);h^=h>>>15;
  const gm=peGamble(),mv=peMoves(gm,type,peLevel()),db=dbSend(type);
  return{v:1,engine:peNow().id,type,
-  teams:{me:pePlain(RRT()),them,roster:pePlain(RO()),names:pePlain(S&&S.names)},
+  teams:{me:men?Object.assign(pePlain(RRT()),{ro:men.me}):pePlain(RRT()),them,roster:pePlain(RO()),names:pePlain(S&&S.names)},
   call:{name:cp?cp.name:null,trick:cp&&cp.trick||null,...(type!=='run'&&isRz(cp)?{play:{name:cp.name,...(cp.pa?{pa:1}:{}),p:cp.p.map(s=>({x:s.x,y:s.y,t:s.t,d:s.d,f:s.f}))}}:{}),   /* #706: the red zone plays go out as data, the pack's own list doesn't have them */
-   run:type==='run',kind:PE_CALL?(cp.run&&cp.run.k)||null:rn?rn.k||null:null,pa:PE_CALL?!!cp.pa:!!(G.play&&G.play.pa),draw:PE_CALL?!!(cp.run&&cp.run.k==='draw'):!!(G.play&&G.play.dr),flip:!!G.flip,motion:G.mot?(G.mot.i===4?3:G.mot.i===3?4:G.mot.i):null,...(G.mot?{mo:peMot()}:{}),check:G.ckRun?'run':G.ckHot?'hot':G.ckFlip?'flip':null,swap:(G.ckSw|0)>=0,hot:peHot(),   /* v5.43: G.ckAlt is SWAP's list cache and G.ckOpen is never set, so neither is a check; a SWAP is simply the new call */
+   run:type==='run',kind:PE_CALL?(cp.run&&cp.run.k)||null:rn?rn.k||null:null,pa:PE_CALL?!!cp.pa:!!(G.play&&G.play.pa),draw:PE_CALL?!!(cp.run&&cp.run.k==='draw'):!!(G.play&&G.play.dr),flip:!!G.flip,motion:G.mot?(G.mot.i===4?3:G.mot.i===3?4:G.mot.i):null,...(G.mot?{mo:peMot()}:GPB.on()?{motion:GPB.who()===4?3:GPB.who(),mo:GPB.mo()}:{}),   /* #850: a real motion, all the way across (pack with PPNEW.motion 3): the pack does all of it */check:G.ckRun?'run':G.ckHot?'hot':G.ckFlip?'flip':null,swap:(G.ckSw|0)>=0,hot:peHot(),   /* v5.43: G.ckAlt is SWAP's list cache and G.ckOpen is never set, so neither is a check; a SWAP is simply the new call */
    spots:{qb:sp(G.qb),ol:(G.ol||[]).map(sp),recs:(G.recs||[]).map((r,i)=>Object.assign(sp(r),{slot:PE_SLOT[plSlot(r)],route:r.route||null}))}},
-  def:{id:G.def?G.def.id:null,name:G.def?G.def.name:null,look:G.look?G.look.id:null,slant:G.slant0|0,...(gm?{gamble:gm}:{}),...(mv?{move:mv}:{}),...(db?{dbl:db}:{})},   /* #694: dbl = two men on the favorite receiver (rob.js dbPick) */
+  def:{id:G.def?G.def.id:null,name:G.def?G.def.name:null,look:G.look?G.look.id:null,slant:G.slant0|0,...(gm?{gamble:gm}:{}),...(mv?{move:mv}:{}),...(db?{dbl:db}:{}),...penShift(type)},   /* #853: shift = he has done something on this down (penew.js) */   /* #694: dbl = two men on the favorite receiver (rob.js dbPick) */
   spot:{los:l,down:G.down,togo:G.fd-l,fd:G.fd,pat:!!G.pat,hash:HASH_Y?clamp((+G.bd||0)/HASH_Y,-1,1):0},
   moment:{clock:G.clock,toQ:G.ot?G.clock:G.clock-q*(Math.ceil(G.clock/q-1e-9)-1),me:G.me,op:G.op,home:G.home,level:G&&G.ez?peLevel():G&&G.ko?clamp(G.ko.lv+(G.ko.frac||0),1,10):G&&G.daily?G.daily.c.lv:(S&&S.diff)|0,ot:!!G.ot,half:!!G.half,seed:h>>>0}}}
 /* CLASSIC: what gameStep's live branch and the INP actions called before */

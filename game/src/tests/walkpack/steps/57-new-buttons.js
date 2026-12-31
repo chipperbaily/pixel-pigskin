@@ -1,0 +1,3 @@
+// GRIDIRON's BUTTONS BEFORE THE SNAP (#851, v6.65): the pictures and words that need no play pack: the KICKS tab only comes with the new buttons, PIXEL's 4th down keeps its small sheet; CONTROLS > ALL BUTTONS. (By finger and controller, with the pack: tests/v851bt.js.)
+const q=s=>document.querySelector(s);pp.xhQuick();await W(300);for(let i=0;i<300;i++){const G=pp.G();if(G&&G.mode==='presnap'&&G.poss!=='opp')break;if(G&&G.mode==='kickoff')pp.kickDeep();try{pp.update(.2)}catch(e){}await W(20)}
+const G=pp.G();ok(G&&G.mode==='presnap'&&!pp.PBT.on(),'PIXEL: the old buttons');G.down=4;G.los=72;G.fd=78;ok(!pp.PBT.kicks().length,'PIXEL: no KICKS tab');ok(pp.CTRP_PAD.new.length>8,'ALL BUTTONS: '+pp.CTRP_PAD.new.map(r=>r[0]).join(', '));

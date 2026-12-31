@@ -31,7 +31,7 @@ function rtFit(sp,x,y,E){const D=sp.d,rm=E-x-1,h=Math.max(1.6,rm*RTF.half),k=rm*
   case'stgo':add(Math.min(5,rm*.4),0);add(-.7,0);up();break;
   case'outup':add(Math.min(5,rm*.4),0);add(.5,o*3);up();break;
   case'post':case'corner':{add(b,0);const w=E-.4-px,c=sp.t==='corner';add(w,c?o*Math.max(5,w*9/8):-o*Math.max(5.5,w*1.3));if(!c)add(0,-o*3);break}
-  case'hitch':add(f(D),0);add(-1.5,0);break;
+  case'hitch':add(f(D-(pxNew()?0:Math.min(0,sp.x))),0);add(-1.5,0);break;
   case'curl':add(f(D),0);add(-Math.min(3.5,f(D)*.4),-o*1.5);break;
   case'comeback':add(f(D),0);add(-Math.min(4.5,f(D)*.45),o*3);break;
   case'out':add(f(D),0);add(0,o*8);cont=py>2&&py<38;break;
@@ -55,7 +55,7 @@ function routePath(sp,x,y,rn,E){
    if(rn&&rn.scr){add(1.5,0);add(1.5,o*D);break}
    {const l0=x-sp.x,fx=l0+(l0>=93?Math.max(2,101-l0):2);add(1.5,0);pts.push({x:fx,y:py=o<0?Math.min(y,Math.max(4,py-D)):Math.max(y,Math.min(40-4,py+D))});const e=o<0?4:40-4;if(Math.abs(e-py)>.5)pts.push({x:fx,y:e})}cont=false;break;
   case'slant':add(2,0);add(D*.8,-o*D*.5);break;
-  case'hitch':add(D,0);add(-1.5,0);cont=false;break;
+  case'hitch':add(D-(pxNew()?0:Math.min(0,sp.x)),0);add(-1.5,0);cont=false;break;   /* #893: a hitch's depth counts from the LINE, not from the man (a back 5 yd deep stopped 2.5 yd behind the line); on PIXEL only, GRIDIRON's pack runs its own */
   case'opt':if(typeof OPT_ON!=='undefined'&&!OPT_ON){add(D+1,0);add(-1.5,0)}else add(D,0);cont=false;break;   /* v4.09: an OPTION route: the stem; the read happens on the field (ors.js). Off: a hitch at d+1 */
   case'curl':add(D,0);add(-3.5,-o*1.5);cont=false;break;
   case'comeback':add(D,0);add(-4.5,o*3);cont=false;break;

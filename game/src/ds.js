@@ -52,7 +52,7 @@ const dsDis=()=>{const s=dsCur();return s?s.dis:1},dsCh=()=>{const s=dsCur();ret
 /* chPick: RUN-STOPPER's cheats are half LB CROWD */
 const dsSplit=()=>{const s=dsCur();return s&&s.lb?[.25,.5]:CHEAT_SPLIT};
 /* the plays in my book that beat a style (2-3), or [] */
-function dsBeats(key,book){const st=DS_STY[key];if(!st||!Array.isArray(book))return[];const o=[];book=book.filter(p=>!pxOut(p));
+function dsBeats(key,book){const st=DS_STY[key];if(!st||!Array.isArray(book))return[];const o=[];book=book.filter(p=>!pxOut(p)&&!sugVer(p));
  for(const w of st.plays){if(o.length>=3)break;const m=w==='screens'?book.filter(p=>p&&/SCREEN/i.test(p.name||'')):w==='play-action'?book.filter(p=>p&&p.pa):book.filter(p=>p&&p.name===w);
   for(const p of m){if(o.length>=3)break;if(!o.includes(p.name)){o.push(p.name);if(w==='screens'||w==='play-action')break}}}return o}
 /* the scouting card's line: {key, name, line, plays, text}. Before a hand-played game: dsScout(dsGame() or dsStyleOf(team), my book, their name) */

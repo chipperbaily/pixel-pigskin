@@ -21,7 +21,7 @@ function cdSync(){const i=G.cs==='SUG'?sugIdx():G.cs==='PICK'?G.ci:-1;
 /* called at every pre-snap (p2.js setPresnap), before formation() */
 function callInit(){
  if(!G||G.dfo||!S)return;pbUse();fixPlays();
- G.flip=false;G.sg=null;const m=cdMode();
+ G.flip=false;G.ckFlip=false;G.sg=null;const m=cdMode();   /* #850: ckFlip too, or ckReset right after this turned the new down's play round: a CHECK > FLIP lasted into the next down */
  if(m==='KEEP'||S.plays.length<3){const c=pxIdx(S.call);G.cs=c>=0?'PICK':'RND';G.ci=c;G.s0=S.call;PC.nxt=null;return}
  G.cs='SUG';G.ci=-1;
  if(PC.nxt){const j=pxIdx(S.plays.findIndex(p=>p.name===PC.nxt));PC.nxt=null;if(j>=0){G.cs='PICK';G.ci=j}}   /* CALL THIS PLAY in the designer: the next snap starts with it */
@@ -152,8 +152,10 @@ const RZ_ROOM=10,RZ_SUG=9,RZ_JIT=4,RZ_FAR={px:['BACK ANGLE','SWITCH'],nw:['RUB S
 const rzNow=()=>!!G&&!G.dfo&&G.poss!=='op'&&100-G.los<=RZ_ROOM,isRz=p=>!!p&&!p.run&&RZ_SET.has(p.name);
 const rzDeep=p=>!!p&&!p.run&&!isRz(p)&&NFLC.some(q=>q.name===p.name)&&!pbMine(p)&&sugFeat(p).R.filter(r=>r.end>RZ_ROOM+8).length>=2;
 const sitOk=p=>!p||!pxOut(p)&&(p.sit==='end'?sitEndNow():isRz(p)?rzNow():!(rzNow()&&rzDeep(p)));
+/* #859: on GRIDIRON these two are only a version of a better play (SLUGGO, 2TE MESH): the game never offers them by itself. He can call them (Y, the card's page), and a starred one is offered as every favorite is */
+const SUG_VER=new Set(['STUTTER GO','BUNCH MESH']),sugVer=p=>!!p&&SUG_VER.has(p.name)&&pxNew()&&!favHas(p.name);
 function sugTop3(book){book=book||S.plays;if(!G||!S||!book||book.length<3)return[];const s=sugSit();
- const qpOk=sugQpOk(),all=book.map((p,i)=>p.run||(p.pa&&!p.qp&&!isRz(p))||(p.qp&&!qpOk)/* v5.05 (#223): below level SUG_QP_LV a QB-path play (SPRINT OUT, ROLL SMASH, BOOTLEG) is never suggested; v5.08: from level 8 it ranks with the passes, at most one in SUG_QP_GAP calls */||!sitOk(p)?null:({p,i,...sugScore(p,s,sugJit(i))})).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i),out=[];   /* v3.20: the pass ranking never sees a run play or a play-action play (they come in below, by their own rules) */   /* v5.05 (#223): nor a play with a QB path (SPRINT OUT, ROLL SMASH, BOOTLEG): never suggested, so never the PLAY CALL default or a CHECK swap; still on the sheet (SUG_QP is gone) */
+ const qpOk=sugQpOk(),all=book.map((p,i)=>p.run||(p.pa&&!p.qp&&!isRz(p))||(p.qp&&!qpOk)/* v5.05 (#223): below level SUG_QP_LV a QB-path play (SPRINT OUT, ROLL SMASH, BOOTLEG) is never suggested; v5.08: from level 8 it ranks with the passes, at most one in SUG_QP_GAP calls */||!sitOk(p)||sugVer(p)?null:({p,i,...sugScore(p,s,sugJit(i))})).filter(c=>c&&c.f.R.length>=2).sort((a,b)=>b.sc-a.sc||a.i-b.i),out=[];   /* v3.20: the pass ranking never sees a run play or a play-action play (they come in below, by their own rules) */   /* v5.05 (#223): nor a play with a QB path (SPRINT OUT, ROLL SMASH, BOOTLEG): never suggested, so never the PLAY CALL default or a CHECK swap; still on the sheet (SUG_QP is gone) */
  for(const c of all){if(out.every(o=>sugSim(o.p,c.p)<3))out.push(c);if(out.length===3)break}
  out.forEach(c=>{const w=sugWhy(c,s);c.tag=w.tag;c.mk=w.mk});return sugExtra(book,s,out)}
 /* v3.20: THE RUNS AND PLAY ACTION IN THE SUGGESTIONS. Passing stays first: at most ONE run play, never in slot 1 (except DIVE at 1 yard or less to go). 2 or less to go, or goal to go inside the 5: DIVE or TOSS (they alternate with my run count G.nrun, so it is no tell). 2nd or 3rd and 7 or more: DRAW in slot 3. A play-action pass takes slot 2 on 1st and 10 or 2nd and 3 or less when I have run SUG_PA_RUNS times or more this game. Found by the play's run.k and pa field, never by name; a book without them just gets the passes. No random numbers. */

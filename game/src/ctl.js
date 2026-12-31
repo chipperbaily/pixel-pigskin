@@ -14,7 +14,7 @@ function ctrlClear(all){try{ctrl.dir=0;ctrl.sv=0;ctrl.ptr=false;ctrl.aim=null;ct
    ctlApply() is the only thing that shows or hides them: data-ctl-off on the element, one CSS rule (css-kit.css). It runs every frame (p4-loop.js)
    and at once when an overlay opens or closes (the wrappers below). It reads state (GMD, GPZ, HP, PC, GPL, UI.scr, CTL.win, the overlays' own
    on state), never whether some element exists. */
-const CTL_IDS=['gh','ghdd','bMenu','bPlay','bRun','bChk','ckm','bMot','hstrip','bTo','bFlag','cc','trnt','prcb','n3pad','n3stk','n3kh','tutx','n3bn','n3ln','n3tc','n3tv','fngo','mqtip','saveNote','bHl'];   /* v5.49 (#364): n3pad (the BUTTONS throws) is in no overlay row either: MENU, SETTINGS, sheets, HOW TO PLAY and REPLAY hide them */   /* v5.46 (#343): prcb = PRACTICE's row (prc.js, v6.21) (in no overlay row: sheets, MENU, HOW TO PLAY and REPLAY hide it) */
+const CTL_IDS=['gh','ghdd','bMenu','bPlay','bRun','bChk','ckm','bMot','hstrip','bTo','bFlag','cc','trnt','prcb','n3pad','n3stk','n3pre','n3kh','tutx','n3bn','n3ln','n3tc','n3tv','fngo','mqtip','saveNote','bHl'];   /* v5.49 (#364): n3pad (the BUTTONS throws) is in no overlay row either: MENU, SETTINGS, sheets, HOW TO PLAY and REPLAY hide them */   /* v5.46 (#343): prcb = PRACTICE's row (prc.js, v6.21) (in no overlay row: sheets, MENU, HOW TO PLAY and REPLAY hide it) */
 const CTL_TABLE={
  out:['saveNote','bHl'],                               /* not on the game screen (menus, post, halftime, the designer): only the bottom note and the post screen's HIGHLIGHTS */
  sheet:['gh','ghdd','bMenu','saveNote','bHl'],         /* CALL A PLAY (gpl / pcs), CALL YOUR DEFENSE (dcs), the play window (#dcip) */
@@ -38,6 +38,7 @@ function ctlOverlays(){const o=[];
  try{if(typeof GMD==='undefined'||!GMD)o.push('out')}catch(e){o.push('out')}
  try{if(GPL.on||(typeof PC!=='undefined'&&PC.on)||UI.scr==='dcs'||UI.scr==='pcs'||CTL.win)o.push('sheet')}catch(e){quiet('ctl:ctlOverlays',e)}
  try{if(GPZ.on)o.push(GPZ.v==='set'?'pauseSet':'pause')}catch(e){quiet('ctl:ctlOverlays',e)}
+ if(ctlOnOf('shwov'))o.push('rpl');   /* v6.62 (#819): SHOW ME is a replay */
  if(ctlOnOf('xpl'))o.push('why');   /* v6.59 (#838, 1): WHY?, opened from PRACTICE's row */
  try{if(HP.on)o.push('help')}catch(e){quiet('ctl:ctlOverlays',e)}
  try{if(RPL.el&&RPL.el.classList.contains('on'))o.push('rpl')}catch(e){quiet('ctl:ctlOverlays',e)}

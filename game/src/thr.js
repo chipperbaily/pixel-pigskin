@@ -20,7 +20,7 @@ function marks(m,st){if(!has(56)||!pull()||N3.pm)return;const b=st.ball&&st.ball
 /* a tap on the BULLET button; the pack puts it back when the play ends */
 function press(){try{if(bul()&&N3.T&&N3.T.bullet){N3.T.bullet();return true}}catch(e){quiet('thr:press',e)}return false}
 const isBul=()=>!!(N3.tp&&N3.tp.bullet);
-const words=k=>k==='snap'?(starts()?'st.c1pull':'st.c1'):k==='btn'?{PICK:'st.c2pick',HOLD:'st.c2buttons',SLIDE:'st.c2slide',HBUL:'st.c2hbul'}[way()]:k==='hsnap'?(starts()?'st.snappull':'st.snap'):{PICK:'st.btnpick',HOLD:'st.buttons',SLIDE:'st.btnslide',HBUL:'st.btnhbul'}[way()];
+const words=k=>k==='snap'?(starts()?'st.c1pull':has(76)?'st.c1x':'st.c1'):k==='btn'?{PICK:'st.c2pick',HOLD:'st.c2buttons',SLIDE:'st.c2slide',HBUL:'st.c2hbul'}[way()]:k==='hsnap'?(starts()?'st.snappull':'st.snap'):{PICK:'st.btnpick',HOLD:'st.buttons',SLIDE:'st.btnslide',HBUL:'st.btnhbul'}[way()];
 /* the small pictures: the same colours in every theme, they are the field's */
 const SK={a:'fill="none" stroke="#fff" stroke-width="4"',f:'fill="#fff"',h:'fill="none" stroke="#fff" stroke-width="3"',g:'fill="none" stroke="#ffd400" stroke-width="3"',d:'fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"',m:'fill="#fff" stroke="#0b0b12" stroke-width="2"',kX:'fill="#4ea3ff" stroke="#101828" stroke-width="2"',kY:'fill="#ffd400" stroke="#101828" stroke-width="2"',kA:'fill="#4ee08a" stroke="#101828" stroke-width="2"'};
 const pic=(w,h,l,s,x)=>`<svg${x?` class="${x}"`:''} viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}"><rect width="${w}" height="${h}" fill="#2f8a3a"/>${s.replace(/class="(\w+)"/g,(m,k)=>SK[k]||m).replace(/<text /g,'<text font-size="14" font-weight="800" fill="#111" ')}</svg>`;
@@ -33,3 +33,10 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
  try{CTRP.redraw(`[data-thr="${k}:${v}"]`)}catch(x){quiet('thr:click',x)}try{styRedraw()}catch(x){quiet('thr:click',x)}}catch(x){quiet('thr:click',x)}});
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{THR})}catch(e){quiet('thr:start',e)}});
 return{has,ctx,marks,starts,bul,okBul,press,isBul,way,wayN,words,wayHtml,pickB,pic,juke:()=>has(57)}})();
+
+/* v6.71 (#835): on a PC PLAY CALL lay on the circle where he will throw when he rolls to its side (N3.st.qbPath). Looked at before the snap only; the button's right edge stays where it is */
+{const cbNarrow=()=>{try{const b=$('bPlay');if(!b)return;let on=false;const st=N3.st,q=n3Game()&&G&&G.mode==='presnap'&&n3Pre()&&N3.v&&N3.v.project&&st&&st.qbPath&&st.qbPath.pts;
+  if(q&&q.length&&b.classList.contains('cp')&&!b.hidden){const e=q[q.length-1],r=N3.ov.getBoundingClientRect(),k=r.width/N3.ov.width,P=[N3.v.project(e.x,e.y-1.9,0),N3.v.project(e.x,e.y+3.8,0)],B=b.getBoundingClientRect(),X=P.map(p=>r.left+p.x*k),y=r.top+P[0].y*r.height/N3.ov.height,l=B.right-150*(B.width/(b.classList.contains('cpn')?80:150));
+   on=B.width>0&&Math.max(...X)>l&&Math.min(...X)<B.right&&y>B.top-30&&y<B.bottom+20}
+  if(b.classList.contains('cpn')!==on)b.classList.toggle('cpn',on)}catch(e){quiet('thr:cbNarrow',e)}};
+setInterval(cbNarrow,150)}

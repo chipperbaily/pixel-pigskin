@@ -7,7 +7,7 @@
       - the CLUE: on a real MAN blitz the middle deep defender walks down TELL_SDN yd with TELL_CLUE; on a bluff he stays deep with TELL_CLUE (walks down 1 - TELL_CLUE).
       Not on: bear / goal-line fronts, prevent, DEFENSE ONLY, online, the guided drive. TELL_ON=false: no draws, the old game.
    2. THE 2ND-HALF PLAN (htPlan, at halftime; levels 3+ where the read is on): from the 1st-half coach's log (cn.js G.cnL, e.h = 1):
-      - the shipped pass play with the most yards (HT_MIN+ calls, HT_YD+ yd): in the 2nd half its PLAY_COUNTER gets +HT_CAP on the read's cap when the play read fires on it (G.htP);
+      - the shipped pass play with the most yards (HT_MIN+ calls, HT_YD+ yd): in the 2nd half its answer gets +HT_CAP on the read's cap when the play read fires on it (G.htP);
       - if the area that gained the most was DEEP (20+ yd in the air, HT_DYD+ yd): two-high calls weigh HT_DEEP more in the 2nd half (G.htA = 'deep').
       The halftime line says it (tnl / tryl) and G.htFact is the recap's one fact. HT_ON=false: nothing. ----- */
 let TELL_ON=true,HT_ON=true;
@@ -32,9 +32,10 @@ function tlAlign(D,all,l,bd){const T=G.tl;G.tlD=null;if(!T||T.def!==G.def||tlOff
  else{let b=99;D.p.forEach((q,j)=>{const e=all[j];if(!e||q.r!=='LB'||e.x-l<2.5)return;const k=Math.abs(e.y-by);if(k<b){b=k;d=e}});
   if(d){x=l+TELL_LB;y=d.y}else{D.p.forEach((q,j)=>{const e=all[j];if(!e||q.r!=='DB'||e.x-l>=8||e.x-l<TELL_DB)return;const k=Math.abs(e.y-by);if(k<b){b=k;d=e}});if(d){x=l+TELL_DB;y=d.y}}}
  if(!d||!put(d,Math.min(d.x,x),y))return;G.tlD=d;
- if(T.clue){let s=null,b=99;for(const j of chDeep(D)){const e=all[j];if(!e||e===d)continue;const k=Math.abs(e.y-by);if(k<b){b=k;s=e}}if(s)put(s,Math.max(l+5,s.x-TELL_SDN),s.y)}
- tlTip()}
-function tlTip(){try{if(!styShows('firstTips')||lsGet('pixelPigskin.telltip')==='1')return;lsSet('pixelPigskin.telltip','1');G.tipTxt=TELL_TIP();G.hotMsg=performance.now()}catch(e){quiet('tl:tlTip',e)}}
+ if(T.clue){let s=null,b=99;for(const j of chDeep(D)){const e=all[j];if(!e||e===d)continue;const k=Math.abs(e.y-by);if(k<b){b=k;s=e}}if(s)put(s,Math.max(l+5,s.x-TELL_SDN),s.y)}}   /* #892: the tip (tlTip) comes when the line-up is ready, not here: here the new down's play isn't known yet */
+/* #892: the tip says what works against extra rushers, a quick throw or a screen; it waits (the key stays) until he has a play of that kind called. Over a DIVE or a CORNER POST it told a new player the opposite of his own call */
+function tlTipFits(){const p=callPlay()||G&&G.cpt;return !!p&&!p.run&&['QUICK','SCREEN'].includes(playType(p))}
+function tlTip(){try{if(!styShows('firstTips')||!tlTipFits()||lsGet('pixelPigskin.telltip')==='1')return;lsSet('pixelPigskin.telltip','1');G.tipTxt=TELL_TIP();G.hotMsg=performance.now()}catch(e){quiet('tl:tlTip',e)}}
 /* cn.js cnEnd: the coach's note flags (e.tl: 'o' = you read a real blitz and gained 8+, 'i' = a real tell you didn't answer ended in a sack or a pick,
    'b' = you checked against a bluff and lost yards), plus the area (e.ar) and the half (e.h) for the halftime plan */
 function tlNote(e,kind,x){try{const p=G.play;if(!p)return;e.h=G.half?2:1;const yd=kind==='td'?100-e.los:(+x||e.los)-e.los,pk=kind==='int'||kind==='pick6';
@@ -45,11 +46,11 @@ function tlNote(e,kind,x){try{const p=G.play;if(!p)return;e.h=G.half?2:1;const y
 /* p3.js showHalf: the plan, or null. {line, try} */
 function htPlan(){try{G.htP=null;G.htA=null;G.htFact=null;if(!HT_ON||!G||G.dfo||G.tut||G.online||(typeof OL!=='undefined'&&OL.on)||!tnLv())return null;
  const L=(G.cnL||[]).filter(e=>e.s==='o'&&e.h===1);if(!L.length)return null;
- const by={},ar={};for(const e of L){if(e.pn&&tnPC()[e.pn]){const q=by[e.pn]||(by[e.pn]={n:0,y:0});q.n++;q.y+=e.y|0}if(e.ar)ar[e.ar]=(ar[e.ar]||0)+(e.y|0)}
+ const by={},ar={};for(const e of L){if(e.pn&&tnHasC(e.pn)){const q=by[e.pn]||(by[e.pn]={n:0,y:0});q.n++;q.y+=e.y|0}if(e.ar)ar[e.ar]=(ar[e.ar]||0)+(e.y|0)}
  let P=null;for(const k in by){const q=by[k];if(q.n>=HT_MIN&&q.y>=HT_YD&&(!P||q.y>by[P].y))P=k}
  const top=Object.keys(ar).sort((a,b)=>ar[b]-ar[a])[0],deep=top==='deep'&&ar.deep>=HT_DYD;
  if(!P&&!deep)return null;const parts=[];let tr=null,fact=[];
- if(P){G.htP=P;const id=defId(tnPC()[P][0]),dn=cnDefName(id),alt=cnBeats(id,P);
+ if(P){G.htP=P;const id=defId(tnPlFirst(P)),dn=cnDefName(id),alt=cnBeats(id,P);
   parts.push(`THEY'LL SIT ON YOUR ${P} (${by[P].y} YD IN THE 1ST HALF) WITH ${dn}`);if(alt.length)tr=alt.join(' OR ');fact.push(`sitting on ${P} with ${dn}`)}
  if(deep){G.htA='deep';parts.push(P?'AND GIVE MORE SAFETY HELP DEEP':'MORE SAFETY HELP DEEP');if(!tr)tr='UNDERNEATH THROWS';fact.push('more safety help deep')}
  G.htFact='The defense adjusted at halftime: '+fact.join(' and ')+'.';

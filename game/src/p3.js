@@ -236,6 +236,7 @@ function odSample(type,ys,hot){          /* one play: {y, res} res = run | comp 
  const r=grn();if(r<(hot?.04:.06))return{y:-gri(3,9),res:'sack'};if(r<(hot?.30:.42))return{y:0,res:'inc'};
  const q=grn();let y=q<.45?gri(2,8):q<.85?gri(9,17):gri(18,40);return{y:Math.max(1,Math.round(y*ys)),res:'comp'}}
 function odPassP(down,tg,c){let p=.55+(c.style==='PASS'?.15:c.style==='RUN'?-.15:0);if(c.late&&c.trail)p+=.2;if(c.late&&c.lead)p-=.2;if(down>=3&&tg>=7)p+=.25;if(tg<=2)p-=.3;return clamp(p,.12,.92)}
+const puntSpot=n=>n>50?'THEIR '+(100-n):n<50?'YOUR '+n:'MIDFIELD';   /* #892: a punt out past the middle comes down at THEIR 49, not YOUR 51 */
 const odSpot=x=>x<=50?'OWN '+Math.round(x):'YOUR '+Math.round(100-x);
 function odTry(o){
  const{start,kind,sub,c}=o,E=kind==='td'?100:o.E,ys=clamp(1+c.edge*.035+.02*c.k,.75,1.35),pl=[];
@@ -311,7 +312,7 @@ function odApply(out,c){
  else if(sub==='fg')out.text=out.plays+' PLAYS · FIELD GOAL IS GOOD (+3)';
  else if(sub==='fgm')out.text=out.plays+' PLAYS · FIELD GOAL MISSED!';
  else if(out.kind==='to')out.text=out.plays+' PLAYS · TURNOVER! YOUR D DELIVERED';
- else out.text=out.plays+' PLAYS · PUNT TO YOUR '+out.next+'. YOUR D HELD';
+ else out.text=out.plays+' PLAYS · PUNT TO '+puntSpot(out.next)+'. YOUR D HELD';
  return out}
 /* v2.21 odCut(out): AN OPPONENT DRIVE ENDS WHEN THE HALF OR THE GAME RUNS OUT. Called by oppDrive right after simOpp, before the drive's stats, score or clock are touched, so the report screen and the banner both get it.
    timeLeft = the seconds to the next hard stop: first half = G.clock minus the halftime line (qLen*2), second half = G.clock (the end of the game); the quarter lines are not stops. Overtime is not limited (as before).
@@ -349,7 +350,7 @@ function teamPower(){if(S&&S.std&&!S.ro)ensureRo();return S&&S.std?stdPower():up
 function upShift(){const t=teamPower();return t>=0?Math.min(UPCAP,UPSHIFT*t/100):Math.max(RELIEF_CAP,RELIEF_SLOPE*t/100)}
 /* v1.59: the punt starts from where their drive stalled, so a short field for them means a long way back for you and the reverse (v3.27: a function, the field goal out of range punts too) */
 function oppPunt(plays,start){const yd=gri(0,22),line=Math.min(start+yd,92),land=line+gri(34,46),next=land>=100?20:clamp(100-land+gri(0,8),5,60);
- return{pts:0,next,kind:'pt',sub:'punt',yd,text:plays+' PLAYS · PUNT TO YOUR '+next+'. YOUR D HELD'}}
+ return{pts:0,next,kind:'pt',sub:'punt',yd,text:plays+' PLAYS · PUNT TO '+puntSpot(next)+'. YOUR D HELD'}}
 function simOpp(start,call){
  const o=G.opp,edge=o.off-S.r.def,fb=(start-25)*(start>25?.0100:.0075),fbF=(start-25)*(start>25?.0033:.0025); /* v1.59: where the drive starts matters about twice as much for scoring; v1.95: a good start (past their own 25) is worth about a third more (.0100 TD and .0033 FG per yard); a bad start is unchanged */
  const k=DKO()-EVEN; /* v5.18 (#265): DKO = DK less the ranked brains' trade (df.js); v1.53: difficulty also moves the opponent's scoring drives. v2.65: shifted by EVEN (df.js): level 5 is now even, not 'unchanged' */
@@ -428,7 +429,7 @@ function simOppDrv(start,call){
  else if(sub==='fg')out.text=out.plays+' PLAYS · FIELD GOAL IS GOOD (+3)';
  else if(sub==='fgm')out.text=out.plays+' PLAYS · FIELD GOAL MISSED!';
  else if(out.kind==='to')out.text=out.plays+' PLAYS · TURNOVER! YOUR D DELIVERED';
- else out.text=out.plays+' PLAYS · PUNT TO YOUR '+out.next+'. YOUR D HELD';
+ else out.text=out.plays+' PLAYS · PUNT TO '+puntSpot(out.next)+'. YOUR D HELD';
  if(out.tags&&!d.cut)out.text+=' '+out.tags.slice(0,3).join(', ')+'.'; /* v2.59: the drive's situation, in the banner and the result bar */
  return out}
 function oppPossession(start){

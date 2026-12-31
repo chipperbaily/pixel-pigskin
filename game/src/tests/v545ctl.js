@@ -34,7 +34,7 @@ const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]
  for(const how of['key','click','drag']){await toLive();const st0=await p.evaluate(()=>__pp.PEN.p.state.ball.state);
   if(how==='key')await p.keyboard.press('1');
   else{const box=await p.evaluate(()=>{const r=document.getElementById('n3gl').getBoundingClientRect(),st=__pp.PEN.p.state,N=__pp.N3,T=st.targets||[];const id=T[0]&&T[0].id||T[0],pl=st.players.find(q=>q.id===id),k=N.ov.width/r.width,s=N.v.project(pl.x,pl.y,2.2);return{x:r.left+s.x/k,y:r.top+s.y/k,cx:r.left+r.width/2,cy:r.top+r.height*0.7}});
-   if(how==='click')await p.mouse.click(box.x,box.y);else{await p.mouse.move(box.cx,box.cy);await p.mouse.down();await p.mouse.move(box.cx+40,box.cy-160,{steps:5});await p.mouse.up()}}
+   await p.evaluate(()=>{if(__pp.QBOX.on())document.querySelector('#qbox [data-qbx="1"]').click()});/* '3D runs slowly', only on a slow machine: KEEP 3D */if(how==='click')await p.mouse.click(box.x,box.y);else{await p.mouse.move(box.cx,box.cy);await p.mouse.down();await p.mouse.move(box.cx+40,box.cy-160,{steps:5});await p.mouse.up()}}
   await p.waitForTimeout(700);const r=await p.evaluate(()=>{const P=__pp.PEN.p;return P?{b:P.state.ball.state,t:P.state.t}:{done:1}});ok(r.done||r.b!=='held','throw by '+how+': ball '+st0+' -> '+(r.b||'play over'))}
  const c0=await p.evaluate(()=>__pp.N3.cam);await p.keyboard.press('v');await p.waitForTimeout(100);const c1=await p.evaluate(()=>__pp.N3.cam);ok(c0!==c1,'V turns the camera: '+c0+' -> '+c1);
  const c2=await p.evaluate(c0=>{for(let i=0;i<3&&__pp.N3.cam!==c0;i++)__pp.n3Cam();return __pp.N3.cam},c0);   /* three cameras since v5.62 */ok(c2===c0,'CAMERA (a tap in MENU) turns it back: '+c2);

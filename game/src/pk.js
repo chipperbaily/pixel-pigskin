@@ -14,6 +14,7 @@ function pkoCheck(a){const out=[],seen=new Set();if(!Array.isArray(a))return out
  for(const o of a){try{if(out.length>=PK_MAX||!o||typeof o!=='object'||typeof o.id!=='string'||!/^[A-Za-z][\w.-]{0,31}$/.test(o.id)||seen.has(o.id)||PK_HIDE.has(o.id)||typeof o.label!=='string'||!o.label.trim()){pkoNo(o,'a bad, repeated or hidden id, or no label');continue}
   const e={id:o.id,label:o.label.trim().slice(0,40),help:typeof o.help==='string'?o.help.trim().slice(0,240):'',kind:o.kind,group:typeof o.group==='string'?o.group.trim().slice(0,30):'',scope:/^(arcade|fun)$/.test(o.scope)?o.scope:'stadium',
    where:Array.isArray(o.where)&&o.where.length?o.where.filter(w=>w==='settings'||w==='more'):['settings'],showIf:o.showIf&&typeof o.showIf==='object'&&!Array.isArray(o.showIf)?Object.assign({},o.showIf):null};
+  if(o.sim!=null)e.sim=o.sim===true;   /* v6.68 (#890): this ARCADE row works in SIM too (n3f.js) */
   if(o.kind==='choice'){const c=(Array.isArray(o.choices)?o.choices:[]).map(x=>x&&typeof x==='object'&&!Array.isArray(x)?[x.v,x.t]:Array.isArray(x)?x:[x,x]).map(x=>[String(x[0]),String(x[1]==null?x[0]:x[1]).slice(0,20)]);if(c.length<2||c.length>10||new Set(c.map(x=>x[0])).size!==c.length){pkoNo(o,'2 to 10 different choices are needed');continue}e.choices=c;e.def=c.some(x=>x[0]===String(o.def))?String(o.def):c[0][0]}
   else if(o.kind==='switch')e.def=o.def===true;
   else if(o.kind==='slider'){const lo=+o.min,hi=+o.max;if(!isFinite(lo)||!isFinite(hi)||!(hi>lo)||o.min==null||o.max==null){pkoNo(o,'min and max');continue}e.min=lo;e.max=hi;e.step=+o.step>0?+o.step:(hi-lo)/20;e.def=pkoNum(e,o.def==null?lo:+o.def)}
@@ -31,17 +32,17 @@ function pkoDef(e){try{if(e.id==='style'&&e.choices&&e.choices.some(c=>c[0]==='a
  const v=e.defBy&&e.defBy[styCur()];if(v==null)return e.def;return e.kind==='switch'?v===true:e.kind==='slider'?pkoNum(e,+v):e.choices.some(c=>c[0]===String(v))?String(v):e.def}catch(x){return e.def}}
 /* the pack's CAMERA groups are drawn on SETTINGS > CAMERA, the rest under PLAY (stp.js) */
 const pkoCam=e=>/^CAMERA/i.test(e.group);
-function pkoReset(f){for(const e of pkoList().filter(f))try{localStorage.removeItem(PK_K+e.id)}catch(x){/*fine: storage*/}pkoTell()}
-function pkoGet(e){const w=SET_OV['pk.'+e.id];if(w!=null)return w;
+function pkoReset(f){for(const e of pkoList().filter(f)){if(e.id==='cam_preset')CSTY.reset();try{localStorage.removeItem(PK_K+e.id)}catch(x){/*fine: storage*/}}pkoTell()}
+function pkoGet(e){if(e.id==='cam_preset'&&!(devOn()&&setGet('camx')!=='OFF')){const v=CSTY.get();if(v)return v}const w=SET_OV['pk.'+e.id];if(w!=null)return w;
  if(e.id==='cam_tryout'&&!devOn())return false;if(e.id==='cam_preset'&&devOn()){const x={TV:'broadcast',OWN:'custom'}[setGet('camx')];if(x&&e.all.includes(x))return x}   /* v6.26 (#655): test tools, DEVELOPER only */
  let r=null;try{r=localStorage.getItem(PK_K+e.id)}catch(x){/*fine: storage*/}if(r==null)return pkoDef(e);if(e.kind==='switch')return r==='1'?true:r==='0'?false:pkoDef(e);if(e.kind==='slider')return r===''||!isFinite(+r)?pkoDef(e):pkoNum(e,+r);return e.choices.some(c=>c[0]===r)?r:pkoDef(e)}
 /* a change counts from the next snap (the play waiting at the line is made again), and at once in the view */
 function pkoTell(){try{if(G&&G.mode==='presnap')PEN.sig=''}catch(x){quiet('pk:pkoTell',x)}try{if(N3.v&&typeof N3.v.options==='function'){const o=pkoOpts();if(o)N3.v.options(o)}}catch(x){quiet('pk:pkoTell',x)}}
-function pkoSet(id,v){const e=pkoList().find(x=>x.id===id);if(!e)return;delete SET_OV['pk.'+id];try{localStorage.setItem(PK_K+id,e.kind==='switch'?(v===true||v==='1'?'1':'0'):e.kind==='slider'?String(pkoNum(e,+v)):String(v))}catch(x){quiet('pk:pkoSet',x)}
+function pkoSet(id,v){const e=pkoList().find(x=>x.id===id);if(!e)return;delete SET_OV['pk.'+id];if(id==='cam_preset'&&CSTY.put(v)){pkoTell();return}try{localStorage.setItem(PK_K+id,e.kind==='switch'?(v===true||v==='1'?'1':'0'):e.kind==='slider'?String(pkoNum(e,+v)):String(v))}catch(x){quiet('pk:pkoSet',x)}
  pkoTell()}
 function pkoOn(e,L,dep){if((dep|0)>6)return false;const val=id=>{const o=L.find(x=>x.id===id);return o?(pkoOn(o,L,(dep|0)+1)?pkoGet(o):o.def):undefined},is=(id,v)=>{const g=val(id);return g!==undefined&&String(g)===String(v)};
- if(e.scope!=='stadium'&&e.id!=='style'&&!is('style','arcade'))return false;if(e.scope==='fun'&&e.id!=='fun'&&!is('fun',true))return false;
- if(e.showIf)for(const k in e.showIf)if(!is(k,e.showIf[k]))return false;return true}
+ const sim=fnSim(e);if(e.scope!=='stadium'&&e.id!=='style'&&!sim&&!is('style','arcade'))return false;if(e.scope==='fun'&&e.id!=='fun'&&!is('fun',true))return false;
+ if(e.showIf)for(const k in e.showIf)if(!(sim&&k==='style')&&!is(k,e.showIf[k]))return false;return true}
 const pkoFair=()=>{try{return!!(G&&(G.online||rkOf()||G.daily))||!!(typeof OL!=='undefined'&&OL.on)||rkInGame()}catch(e){return true}};
 /* what the pack gets; null = nothing (no options, RANKED, online). v6.29 (#675): KNOCKOUT and DAILY are the same game for everybody: ARCADE, the rest as the pack has it; only the camera is the player's own.
    (Nothing at all, as KNOCKOUT had it until then, is the pack's SIM) */
@@ -50,7 +51,7 @@ function pkoOpts(){try{const L=pkoList();if(!L.length)return null;const o={};if(
 {const s0=peSetup;peSetup=function(){const r=s0.apply(this,arguments);try{const o=r&&pkoOpts();if(o){for(const k of PK_HOST)delete o[k];r.opts=o}}catch(e){quiet('pk:peSetup',e)}return r}}
 /* one option in the shared row look (stp.js makes the tile) */
 /* v6.54 (#766): in PIXEL VIEW only NORMAL, HIGH and WIDE change the picture (pack 73+); the others would do nothing there, so they aren't offered and play as NORMAL */
-const pkCamL=e=>e.id==='cam_preset'&&n3CamNow()==='classic'?e.choices.filter(c=>/^(today|high|coach)$/.test(c[0])):e.choices,pkCamV=(e,L)=>{const v=pkoGet(e);return e.id!=='cam_preset'||!L.length||L.some(c=>c[0]===v)?v:L[0][0]};
+const pkCamL=e=>e.id==='cam_preset'&&CSTY.list()||(e.id==='cam_preset'&&n3CamNow()==='classic'?e.choices.filter(c=>/^(today|high|coach)$/.test(c[0])):e.choices),pkCamV=(e,L)=>{const v=pkoGet(e);return e.id!=='cam_preset'||!L.length||L.some(c=>c[0]===v)?v:L[0][0]};
 function pkoRow(e){const E=e;if(e.kind==='choice')e=Object.assign({},e,{choices:pkCamL(E)});const v=e.kind==='choice'?pkCamV(E,e.choices):pkoGet(e),at=`data-pko="${hmEsc(e.id)}"`;
  const c=e.kind==='switch'?[['0','OFF'],['1','ON']].map(([k,t])=>`<button class="btn xs ${v===(k==='1')?'sel':'alt'}" ${at} data-pkv="${k}" aria-pressed="${v===(k==='1')}">${t}</button>`).join('')
   :e.kind==='choice'?e.choices.map(([k,t])=>`<button class="btn xs ${v===k?'sel':'alt'}" ${at} data-pkv="${hmEsc(k)}" aria-pressed="${v===k}">${hmEsc(t)}</button>`).join('')
@@ -64,4 +65,4 @@ document.addEventListener('input',e=>{try{const b=e.target;if(!b||!b.matches||!b
 document.addEventListener('change',e=>{try{const b=e.target;if(b&&b.matches&&b.matches('input[data-pko]'))pkoRedraw()}catch(x){quiet('pk:on change',x)}});   /* let go: rows that depend on it (showIf) */
 try{queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{pkoCheck,pkoList,pkoGet,pkoSet,pkoOpts,pkoRows,PKO,peSetup:function(t){return peSetup(t)}})}catch(e){quiet('pk:start',e)}})}catch(e){quiet('pk:start',e)}
 /* v6.56 (#808): SINGLE WING runs on a pack that says it has it (PPNEW.wing, pack 74+); an older pack leaves it to PIXEL (penew.js PEN_NO) */
-{const k0=penCallOk;penCallOk=function(pl){try{if(pl&&pl.run&&pl.run.k==='wing'&&penOn()&&penPack().wing)return true}catch(e){quiet('pk:penCallOk',e)}return k0.apply(this,arguments)}}
+{const k0=penCallOk;penCallOk=function(pl){try{if(pl&&pl.run&&pl.run.k==='wing'&&penOn()&&penPack().wing||pl&&pl.run&&pl.run.k==='read'&&RDO.ok())return true}catch(e){quiet('pk:penCallOk',e)}return k0.apply(this,arguments)}}

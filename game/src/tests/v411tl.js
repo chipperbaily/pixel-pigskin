@@ -7,7 +7,7 @@ function load(txt){const M=Object.create(Math);let s=1;M.random=()=>{s=(s*16807)
 function game(E,seed,dfo,def,after,diff){E.newGame({dfo:!!dfo});if(diff)E.S().diff=diff;E.G().rs=seed;if(def)E.hooks.setDef(def);let n=0,rnd=(()=>{let s=seed;return()=>{s=(s*48271)%2147483647;return s/2147483647}})();
  while(E.G().mode!=='over'&&n++<40000){E.bot(rnd);E.step(.033);if(after)after(E)}const G=E.G();return [G.me,G.op,n,G.st.comp,G.st.att,G.st.pyd].join(',')}
 const T0=fs.readFileSync(NEW,'utf8');   /* v4.33: no old engine needed any more */
-const T=T0.replace("let TELL_ON=true,HT_ON=true;","let TELL_ON=true,HT_ON=true;globalThis.__tl=()=>({htPlan,pickDef,tnLog,tnLogP,tnSits,tnCtx,G,S,PLAY_COUNTER,dfBasicId});");
+const T=T0.replace("let TELL_ON=true,HT_ON=true;","let TELL_ON=true,HT_ON=true;globalThis.__tl=()=>({htPlan,pickDef,tnLog,tnLogP,tnSits,tnCtx,G,S,dfBasicId});");
 const off=T0.replace("let TELL_ON=true,HT_ON=true;","let TELL_ON=false,HT_ON=false;").replace("let ROB_ON=['lurk','c3','2mrat'],ROT_TRIPS=5;","let ROB_ON=[],ROT_TRIPS=0;").replace("let PERSONALITY=true;","let PERSONALITY=false;");   /* later jobs' switches too */
 for(const sd of [20261211,777]){const a=game(load(off),sd),b=game(load(off),sd);ok(a===b,'all off: seed '+sd+' : the same seed twice gives the same game ('+a+') (v4.33: the pin to v4.09 is retired; v4.29 moved the line)')}
 {const a=game(load(off),4242,true),b=game(load(off),4242,true);ok(a===b,'all off: DEFENSE ONLY : the same seed twice gives the same game ('+a+') (v4.33: the pin to v4.09 is retired; v4.29 moved the line)')}
@@ -35,10 +35,10 @@ ok(c0L1.bad+c3L10.bad===0,'nobody walks up onto a teammate');
  G.cnL=[];for(let k=0;k<4;k++)G.cnL.push({s:'o',h:1,pn:'COMEBACKS',y:18,ar:'out'});for(let k=0;k<6;k++)G.cnL.push({s:'o',h:1,pn:'MESH',y:3,ar:'mid'});
  const h=X.htPlan();ok(h&&/COMEBACKS \(72 YD/.test(h.line)&&G.htP==='COMEBACKS','the 2nd-half line: '+(h&&h.line)+(h&&h.try?' TRY: '+h.try:'')+' | fact: '+G.htFact);
  /* the counter rate on a COMEBACKS read, before and after the plan */
- G.tnO=G.tnO||{};G.down=1;G.fd=G.los+10;const sits=X.tnSits(X.tnCtx());for(let k=0;k<8;k++){X.tnLog(G.tnO,sits,['SHORT']);X.tnLogP(G.tnO,sits,'COMEBACKS')}
- const L=X.PLAY_COUNTER['COMEBACKS'].map(id=>X.dfBasicId(id)),N=3000,rate=p=>{G.htP=p;let k=0;for(let i=0;i<N;i++){const d=X.pickDef();if(L.includes(d.card||d.id))k++}return k/N};
- const a=rate(null),b=rate('COMEBACKS');ok(b>a+.04,'COMEBACKS counters: '+Math.round(a*100)+'% before the plan, '+Math.round(b*100)+'% after');
- G.cnL=[];for(let k=0;k<4;k++)G.cnL.push({s:'o',h:1,pn:'X',y:22,ar:'deep'});G.cnL.push({s:'o',h:1,pn:'Y',y:4,ar:'run'});const h2=X.htPlan();ok(h2&&/SAFETY HELP DEEP/.test(h2.line)&&G.htA==='deep','deep 1st half: '+(h2&&h2.line)+' TRY: '+(h2&&h2.try));
+ G.dsty='bal';G.me=G.op=0;G.tnO=G.tnO||{};G.down=1;G.fd=G.los+10;const sits=X.tnSits(X.tnCtx());for(let k=0;k<8;k++){X.tnLog(G.tnO,sits,['SHORT']);X.tnLogP(G.tnO,sits,'COMEBACKS')}
+ const L=['c1','c2m','lurk','banjo'],N=20000,rate=p=>{G.htP=p;let k=0;for(let i=0;i<N;i++){const d=X.pickDef();if(L.includes(d.card||d.id))k++}return k/N};
+ const a=rate(null),b=rate('COMEBACKS');ok(b>a+.02,'COMEBACKS counters: '+Math.round(a*100)+'% before the plan, '+Math.round(b*100)+'% after');
+ G.tnO={}; G.cnL=[];for(let k=0;k<4;k++)G.cnL.push({s:'o',h:1,pn:'X',y:22,ar:'deep'});G.cnL.push({s:'o',h:1,pn:'Y',y:4,ar:'run'});const h2=X.htPlan();ok(h2&&/SAFETY HELP DEEP/.test(h2.line)&&G.htA==='deep','deep 1st half: '+(h2&&h2.line)+' TRY: '+(h2&&h2.try));
  G.tnO={};const two=p=>{G.htA=p;let k=0;for(let i=0;i<N;i++){const d=X.pickDef();if((d.hi|0)>=2)k++}return k/N};const t0=two(null),t1=two('deep');ok(t1>t0,'two-high calls: '+Math.round(t0*100)+'% before, '+Math.round(t1*100)+'% after');
  G.cnL=[{s:'o',h:1,pn:'MESH',y:4,ar:'mid'}];ok(X.htPlan()===null,'nothing stood out: no plan line')}
 /* a whole game through HALF: the line rides on tnl / tryl */

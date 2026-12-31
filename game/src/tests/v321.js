@@ -20,7 +20,7 @@ function trial(def,depth,seed){const PN=depth>=12?'DAGGER':'SMASH';const E=make(
  console.log(Object.keys(R).map(k=>k+': '+sh(k)).join('\n'));
  ok(R.c16.length&&R.c16.every(t=>t.inv===0&&t.fam==='M'),'1: a short catch against COVER 1 (man): no untouchable moment (inv 0)');
  ok(R.c2m6.length&&R.c2m6.every(t=>t.inv===0&&t.fam==='M'),'1: a short catch against COVER 2 MAN: inv 0');
- ok(R.c36.length&&R.c36.every(t=>t.inv===.25&&t.fam==='Z'),'2: a short catch against COVER 3 (zone): inv .25 as before');
- ok(R.c26.length&&R.c26.every(t=>t.inv===.25),'2: and against COVER 2 (zone): .25');
+ ok(R.c36.length&&R.c36.every(t=>t.inv===0&&t.fam==='Z'),'2: a short catch against COVER 3 (zone): inv 0 too (#893)');
+ ok(R.c26.length&&R.c26.every(t=>t.inv===0),'2: and against COVER 2 (zone): 0');
  ok(R.c116.length&&R.c116.every(t=>t.inv===0&&t.ex>=12)&&R.c316.length&&R.c316.every(t=>t.inv===0&&t.ex>=12),'3: a catch 12+ yards out: inv 0 against both (as before)');
  console.log(fails?'FAILED '+fails+' of '+n:'ALL PASS '+n+'/'+n);process.exit(fails?1:0)})();

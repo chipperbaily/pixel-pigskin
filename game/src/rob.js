@@ -58,7 +58,7 @@ const clGame=()=>!!G&&CL_ON&&!penOn()&&!G.dfo&&!G.tut&&!G.online&&!(typeof OL!==
 const clLv=()=>clamp(5+DK(),1,11);
 const clSit=()=>clGame()&&Array.isArray(G.sht)&&G.sht.filter(x=>x===1).length>=CL_SITN;
 /* #716: how far a man defender (and an off corner in a zone) keeps from a receiver who runs at him: CUSH yd, CUSH_O for a corner who stands off and in PREVENT. A tight corner keeps none (p2.js). */
-const CUSH=3,CUSH_O=7,cuOf=d=>d.cl==='O'||G.def&&G.def.fam==='V'?CUSH_O:CUSH;
+const CUSH=3,CUSH_O=7,cuOf=d=>G.def&&G.def.fam==='V'?CUSH_O:CUSH;
 /* every throw: 1 = short (under 9 yd past the line), 2 = 16+ yd, 0 = between; the last 6 */
 function clThrow(L){try{if(!clGame()||G.poss!=='me')return;const a=G.sht||(G.sht=[]),d=L.x-G.los;a.push(d<9?1:d>=16?2:0);while(a.length>6)a.shift()}catch(e){quiet('rob:clThrow',e)}}
 function clPick(){if(!G)return;G.cl=null;if(!clGame()||CHEAT_K===0||!G.recs||G.pat)return;const g=100-G.los,f=G.def&&(G.def.fam||DC_FAM[G.def.id]);if(!f||f==='B'&&g>10||f==='V')return;
@@ -85,7 +85,7 @@ function clStep(d,z,p,dt){const r=d.clr,l=G.los;if(!r||r.route==='block'||p.phas
  if(r.x>l+CL_CARRY||Math.abs(r.y-z.y)>z.w+5){d.clx=p;return false}
  if(z.dep<15&&r.vx>3&&r.x>l+4&&zPass(d,r)){d.clx=p;return false}   /* #738: a deep man has him: he stays with his short zone */
  if(p.t<d.delay)return true;
- if(d.cl==='O')steer(d,Math.min(DF_IN,z.dep<15?Math.max(d.x0,l+z.dep):DF_IN,Math.max(d.x,r.x+CUSH_O+Math.max(0,r.vx)/6)),r.y,d.spd,36,dt);else steer(d,r.x+(r.vx>3?-.3:.5),r.y,d.spd,36,dt);mv(d,dt);return true}
+ if(d.cl==='O')steer(d,Math.min(DF_IN,z.dep<15?Math.max(d.x0,l+z.dep):DF_IN,Math.max(d.x,r.x+CUSH_O+Math.max(0,r.vx)/6)),r.y,d.spd,36,dt);else steer(d,r.x+(r.vx>3?-.3+r.vx/6:.5),r.y,d.spd,36,dt);mv(d,dt);return true}   /* #874: r.vx/6: who follows a point lags a sixth of a second */
 /* ----- #694 (#588; owner, Dec 29: 'proceed with 588. can you add it to pixel also?') TWO MEN ON THE FAVORITE RECEIVER. Logic only.
    WHO AND WHEN, both engines: dbLog (p3.js applyPlay) keeps the last DB_N throws (receiver, yards downfield; G.tgl, saved with the game). dbPick (p2.js formation) rolls once a down: the more one of WR1 to TE gets, the more often they double him
       (DB_P), more at higher levels, on 3rd and long and with a late lead, never on a BLITZ or PREVENT call; G.dbt={who, i, how}: 'under' = hit short, a second man underneath; 'over' = hit deep, a safety over the top.

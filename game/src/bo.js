@@ -30,6 +30,6 @@ const boTap=e=>{const b=e.target.closest('button');if(!b){if(e.target.classList.
  else if(d.plv){BOK.pan=false;BOK.pg=0;BOK.grp=[];ofxSet(d.plv);boFoc('[data-bopan]')}
  else if(d.dfx){BOK.pan=false;BOK.pg=0}   /* hp.js changes the setting; dc.js dfxApply draws the page */
  else if(d.bods!=null){BOK.pan=false;DS.i=Math.max(0,S.call|0);DS.bk=true;openDesigner()}
- else if(d.kin!=null)pdwOpen(+d.kin,d.k||'',b,{L:PLC.items(BOK.tab.bo,false,BOK.grp).filter(x=>x.i>=0&&x.g==null)});
+ else if(d.kin!=null)pdwOpen(+d.kin,d.k||'',b,{d:d.kd,L:PLC.items(BOK.tab.bo,false,BOK.grp).filter(x=>x.i>=0&&x.g==null)});
  else if(d.dci)dciOpen(d.dci,b,{L:DCN.sorted().filter(x=>DCN.famOf(x.id)===+BOK.tab.bd).map(x=>x.id)})};
 $('book').addEventListener('click',boTap);

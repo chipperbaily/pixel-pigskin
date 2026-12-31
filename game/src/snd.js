@@ -99,6 +99,8 @@ function sndHit(k,x){if(!sndCan())return;SND.hitT=(AC&&AC.currentTime)||0;const 
  if(sndClip((big?'big':'thud')+i,big?HIT_BIG_VOL*(.75+.25*k):HIT_SM_VOL*(.6+.6*k),{pan}))return;
  SND.last=big?'big*':'thud*';if(big){sndNoise(.16,.14,'lowpass',2200,500,{pan});sndTone(150,60,.18,.14,'sine',{pan})}else{sndNoise(.09,.09,'lowpass',1000,300,{pan});sndTone(110,70,.08,.09,'sine',{pan})}}
 function sndSlap(x){if(!sndCan())return;sndClip('slap',SLAP_VOL,{pan:sndPan(x)})}
+/* v6.71 (#853, owner: 'maybe include a sound effect sometimes'): the defense shifts into another look: a linebacker claps twice, about every other time. Recorded claps (the slap, a little deeper, far off); no made-up voice, that one was off since v4.28 */
+function sndShift(){if(!sndCan()||sndRnd()>=.5)return;const o={rate:.8,echo:1,pan:(sndRnd()-.5)*.5};if(sndClip('slap',SLAP_VOL*1.5,{...o,at:.12}))sndClip('slap',SLAP_VOL*1.8,{...o,at:.42})}
 /* the crowd */
 const sndAway=()=>{try{return G&&G.home===false}catch(e){return false}};
 /* v4.28: the crowd plays in the TRAINING ROOM too (owner: muting EFFECTS there left no sound at all) */

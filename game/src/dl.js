@@ -1,7 +1,7 @@
-/* own names hidden (#556): 32 names stay in this file, 3 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let DL,dlLoad,dlToday,dlRun,dlOpen,dlHtml,dlDay;
+/* own names hidden (#556): 32 names stay in this file, 4 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
+let DL,dlLoad,dlToday,dlRun,dlOpen,dlHtml,dlDay,dlFgOk;
 {dlDay=dlDay$;dlRun=d=>d===dlDay()||d===dlPrev(dlDay());   /* a day streak with this last day still runs */
-dlOpen=dlOpen$;dlHtml=dlHtml$;dlLoad=dlLoad$;dlToday=dlToday$;
+dlOpen=dlOpen$;dlFgOk=dlFgOk$;dlHtml=dlHtml$;dlLoad=dlLoad$;dlToday=dlToday$;
 /* v5.24 (#264, RANKED v3 JOB B): THE DAILY CHALLENGE. A short situation, the same for everyone each day (made from the date, Eastern time), 0-3 stars.
    One counted try a day (leaving counts as 0 stars), then PRACTICE (not counted). Never touches the rating. Starts mid-game with the v3.74 situation start
    (st.js SIT_GO / sitApply) against the day's rival team (rkc.js RK_RIVALS). The challenge ends at the first of: my score, the ball going to the other team,
@@ -27,7 +27,8 @@ const dlHand=day=>DL_PK.days[day]||null;
    (claude/pixel-pigskin-ranked-daily-gridiron-numbers.md), and the same game for everybody: ARCADE, time to throw NORMAL, gambles 3 (pk.js, penew.js, pe.js), the level with its fraction. A day picked by hand keeps the
    numbers it was given. It draws no rain, so a rain day is PIXEL's. Stars of the two don't compare: the engine stands beside them */
 const dlCan=c=>c.tw!=='rain'&&n3CanOffer(),dlEng=c=>dlCan(c)&&(DL.e||n3Pick())==='new'?'new':'classic',dlEngN=e=>e==='new'?N3.label:N3.old;
-function dlFor(c,e){if(e!=='new')return c;const h=dlHand(c.day)||{},s=c.sit=Object.assign({},c.sit);c.e='new';
+/* v6.74 (#909): PIXEL's four long days four levels down: a normal team won a star in GAUNTLET, FIELD GOAL RANGE, TWO-MINUTE DRILL and LONG COMEBACK 8, 5, 6 and 1 times in 100; more time or a shorter field hardly helped. RED ZONE and KILL THE CLOCK stay */
+function dlFor(c,e){const h=dlHand(c.day)||{};if(e!=='new'){if(c.k!=='RZ'&&c.k!=='KILL'&&h.lv===undefined)c.lv=Math.max(1,Math.round((c.lv-4)*10)/10);return c}const s=c.sit=Object.assign({},c.sit);c.e='new';
  if(c.k==='GAUNT'&&h.at===undefined)s.at=15;const t={KILL:60,FGR:25,'2MIN':45}[c.k];if(t&&h.t===undefined)s.t=t;if(c.k==='KILL'&&h.lv===undefined)c.lv=Math.min(10,Math.round((c.lv+2)*10)/10);return c}
 function dlMake(day){const e=dlHand(day);if(!e)return dlGen(day);const c=dlGen(day,e.k),s=c.sit;c.hp=1;
  if(e.me!==undefined){s.me=e.me;s.op=e.op}if(e.t!==undefined)s.t=e.t;if(e.at!==undefined)s.at=e.at;if(e.plays)c.plays=e.plays;if(e.riv!==undefined){c.rv=e.riv;c.riv=RK_RIVALS[e.riv]}if(e.lv!==undefined)c.lv=Math.round(e.lv*10)/10;
@@ -96,6 +97,9 @@ function dlStarsOf(D,why){const c=D.c,st=G.st||{},gain=(G.me|0)-(D.me0|0),sk=st.
  else if(c.k==='KILL'){ok=(why==='time'||why==='score')&&!to;s2=ok&&fdn>=1;s3=ok&&fdn>=2}
  else{ok=why==='score'&&gain>=3;s2=ok&&gain>=6;s3=s2&&!sk}
  return ok?(s3?3:s2?2:1):0}
+/* #892 A KICK ON 4TH DOWN, IN THE DAY'S TRY: is it worth a star? Asked of the day's own rule (dlStarsOf): a field goal counts when 3 more points would give a star; a punt never does, the try ends when the ball goes over.
+   null = play as in any game (no DAILY, or LONG COMEBACK, which is played out). 4TH-DOWN HELP (sy.js fourthSug) and the late field goal (p4.js lateFgSug) ask it */
+function dlFgOk$(){if(!dlLive()||G.daily.c.full)return null;const me=G.me;try{G.me=(me|0)+3;return dlStarsOf(G.daily,'score')>0}finally{G.me=me}}
 function dlStat(D,n,why){try{if(typeof rkqAdd==='function'){const st=G.st||{};rkqAdd(JSON.stringify({dv:2,lg:{type:'daily'},g:{pts_for:G.me|0,pts_against:G.op|0,overtime:G.ot?1:0},
   dl:{day:D.c.day,type:D.c.k,twist:D.c.tw||'',eng:D.c.e?'new':'',stars:n,practice:D.pr?1:0,end:why,plays:D.n+(why==='score'?1:0)},st:{att:st.att|0,comp:st.comp|0,pyd:st.pyd|0,ryd:st.ryd|0,to:st.to|0,sacks:st.sacks|0}}));setTimeout(()=>{rkqRun().catch(()=>{})},50)}}catch(e){quiet('dl:dlStat',e)}}
 function dlEnd(why){const D=G.daily;if(!D||D.done)return;D.done=1;const n=dlStarsOf(D,why);D.stars=n;

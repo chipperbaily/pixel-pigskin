@@ -38,6 +38,7 @@ const kick=async p=>{await p.evaluate(()=>document.querySelector('[data-xh="go"]
  r=await p.evaluate(async()=>(await caches.keys()).filter(k=>/^pp3d-pack-/.test(k)));ok(r.length===1,'the pack sits in its own cache: '+r.join());
  /* 3: a whole NEW game */
  const t0=Date.now();const g=await p.evaluate(F=>__bot(F?(G=>G.mode==='over'):((G,o)=>o.snaps>=8||G.mode==='over'),F?1500000:300000),FULL);
+ if(FULL)await p.waitForFunction(()=>document.querySelector('#post.on'),null,{timeout:15000}).catch(()=>{});   /* v6.73: the final whistle's camera comes first (sbd.js) */
  r=await p.evaluate(()=>{const G=__pp.G(),q=G.qs||{me:[],op:[]},sum=a=>(a||[]).reduce((x,y)=>x+(+y||0),0);const post=document.getElementById('post');
   return{mode:G.mode,me:G.me,op:G.op,qme:sum(q.me||q[0]),qop:sum(q.op||q[1]),fb:__pp.PEN.fb,why:__pp.PEN.why,nd:__pp.PEN.nd,err:__pp.PEN.err||0,st:G.st,lbl:post&&post.textContent.slice(0,80),hl:!!document.getElementById('bHl'),rpl:__pp.rplHas?__pp.rplHas():false}});
  if(FULL)ok(r.mode==='over','a whole NEW game reached the final ('+Math.round((Date.now()-t0)/1000)+' s): '+r.me+'-'+r.op);else ok(g.snaps>=8,'short form: '+g.snaps+' NEW snaps by the bot ('+Math.round((Date.now()-t0)/1000)+' s), score '+r.me+'-'+r.op+' (--full plays the whole game)');

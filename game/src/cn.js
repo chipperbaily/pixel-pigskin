@@ -39,11 +39,11 @@ function coachNote(g,win,half){try{
  for(const k of ['3l','3s','2l','2s','1','rz','2m']){const at=L.filter(e=>e.sits&&e.sits.includes(k));if(at.length<4)continue;
   const c={};for(const e of at)c[e.t]=(c[e.t]||0)+1;const t=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(c[t]/at.length<TN.share)continue;
   const mine=at.filter(e=>e.t===t);
-  if(side==='o'){const test=TN_COUNTER.def[t];const hit=test?mine.filter(e=>e.sc&&test(e.sc[0],e.sc[1],e.sc[2],e.sc[3])):[];if(!hit.length||!worse(mine))continue;
-   const cf=TN_COUNTER.fam[t],beat=TN_COUNTER.off[cf];
+  if(side==='o'){const test=tnC().def[t];const hit=test?mine.filter(e=>e.sc&&test(e.sc[0],e.sc[1],e.sc[2],e.sc[3])):[];if(!hit.length||!worse(mine))continue;
+   const cf=tnC().fam[t],beat=tnC().off[cf];
    out.read={k:'read',key:t,text:`${cnOn(k)} you ${CN_TW[t]} ${mine.length} of ${at.length} times. They sat in ${TN_COUNTER.DW[cf]} and you got ${cnF1(cnAvg(mine))} yards a try. Mix in ${TN_COUNTER.OW[beat]} there.`,
     try:`MIX IN ${TN_COUNTER.OW[beat].toUpperCase()} ${cnOn(k).toUpperCase()}`};break}
-  else{if(!worse(mine))continue;const cc={};for(const e of mine)cc[e.f]=(cc[e.f]||0)+1;const top=Object.keys(cc).sort((a,b)=>cc[b]-cc[a])[0],fix=TN_COUNTER.fam[top];if(!fix||fix===t)continue;
+  else{if(!worse(mine))continue;const cc={};for(const e of mine)cc[e.f]=(cc[e.f]||0)+1;const top=Object.keys(cc).sort((a,b)=>cc[b]-cc[a])[0],fix=tnC().fam[top];if(!fix||fix===t)continue;
    out.read={k:'read',key:t,text:`${cnOn(k)} you ${CN_DW[t]} ${mine.length} of ${at.length} times; they hit ${TN_COUNTER.OW[top]} for ${cnF1(cnAvg(mine))} yards each. Try ${TN_COUNTER.DW[fix]} ${cnOn(k).toLowerCase()}.`,
     try:`TRY ${TN_COUNTER.DW[fix].toUpperCase()} ${cnOn(k).toUpperCase()}`};break}}
  /* 1b. v4.00: they read your favorite PLAY (the play read fired 3+ times): name the play and the defense I saw most against it; TRY: plays in my book that beat it */
@@ -51,9 +51,9 @@ function coachNote(g,win,half){try{
  /* 2. what hurt you: the group with the worst result for me (5+ snaps) */
  const groups=(fn)=>{const m={};for(const e of L){const g2=fn(e);if(g2)(m[g2]||(m[g2]=[])).push(e)}return m};
  if(side==='o'){const m=groups(e=>e.f);let bad=null;for(const f in m){const a=m[f];if(a.length>=5&&worse(a)&&(!bad||cnAvg(a)<cnAvg(bad.a)))bad={f,a}}
-  if(bad){const beat=TN_COUNTER.off[bad.f],low=cnAvg(bad.a)<cnAvg(L);out.hurt={k:'hurt',key:bad.f,beat,text:(low?`${cap1(TN_COUNTER.DW[bad.f])} held you to ${cnF1(cnAvg(bad.a))} yards a play.`:cnTo(bad.a)>=2?`${cap1(TN_COUNTER.DW[bad.f])} took the ball away from you ${cnTo(bad.a)} times.`:`Against ${TN_COUNTER.DW[bad.f]} you got ${cnF1(cnAvg(bad.a))} yards a play.`)+` ${cap1(TN_COUNTER.OW[beat])} beat ${TN_COUNTER.DW[bad.f]}.`,try:`${TN_COUNTER.OW[beat].toUpperCase()} AGAINST ${TN_COUNTER.DW[bad.f].toUpperCase()}`}}}
+  if(bad){const beat=tnC().off[bad.f],low=cnAvg(bad.a)<cnAvg(L);out.hurt={k:'hurt',key:bad.f,beat,text:(low?`${cap1(TN_COUNTER.DW[bad.f])} held you to ${cnF1(cnAvg(bad.a))} yards a play.`:cnTo(bad.a)>=2?`${cap1(TN_COUNTER.DW[bad.f])} took the ball away from you ${cnTo(bad.a)} times.`:`Against ${TN_COUNTER.DW[bad.f]} you got ${cnF1(cnAvg(bad.a))} yards a play.`)+` ${cap1(TN_COUNTER.OW[beat])} beat ${TN_COUNTER.DW[bad.f]}.`,try:`${TN_COUNTER.OW[beat].toUpperCase()} AGAINST ${TN_COUNTER.DW[bad.f].toUpperCase()}`}}}
  else{const m=groups(e=>e.f);let bad=null;for(const f in m){const a=m[f];if(a.length>=5&&worse(a)&&(!bad||cnAvg(a)>cnAvg(bad.a)))bad={f,a}}
-  if(bad){const fix=TN_COUNTER.fam[bad.f];out.hurt={k:'hurt',key:bad.f,text:`Their ${TN_COUNTER.OW[bad.f]||'plays'} went for ${cnF1(cnAvg(bad.a))} yards a play. ${cap1(TN_COUNTER.DW[fix])} beats them.`,try:`${TN_COUNTER.DW[fix].toUpperCase()} AGAINST THEIR ${(TN_COUNTER.OW[bad.f]||'PLAYS').toUpperCase()}`}}}
+  if(bad){const fix=tnC().fam[bad.f];out.hurt={k:'hurt',key:bad.f,text:`Their ${TN_COUNTER.OW[bad.f]||'plays'} went for ${cnF1(cnAvg(bad.a))} yards a play. ${cap1(TN_COUNTER.DW[fix])} beats them.`,try:`${TN_COUNTER.DW[fix].toUpperCase()} AGAINST THEIR ${(TN_COUNTER.OW[bad.f]||'PLAYS').toUpperCase()}`}}}
  /* 3. what worked: my call against a family, 5+ snaps, clearly better */
  {const m=groups(e=>e.t+'|'+e.f);let good=null;for(const k in m){const a=m[k];if(a.length>=5&&better(a)&&(!good||(side==='o'?cnAvg(a)>cnAvg(good.a):cnAvg(a)<cnAvg(good.a))))good={k,a}}
   if(good){const[t,f]=good.k.split('|');
@@ -93,7 +93,7 @@ function cnPlayRead(L){try{const c={};for(const e of L)if(e.pr)c[e.pn]=(c[e.pn]|
  return{k:'read',key:'P:'+P,text:`They sat on your ${P} with ${dn}.`+(alt.length?` ${alt.join(' or ')} ${alt.length>1?'beat':'beats'} ${dn}.`:''),try:alt.length?`${alt.join(' OR ')} ${alt.length>1?'BEAT':'BEATS'} ${dn}`:null}}catch(e){return null}}
 const cnDefName=id=>{try{const d=DEFD.find(x=>x.id===id);return d?String(d.name).toUpperCase():String(id).toUpperCase()}catch(e){return String(id)}};
 /* up to 2 plays in my book (not P) whose PLAY_HURTS has the defense */
-function cnBeats(id,P){const o=[];try{const book=(S&&Array.isArray(S.plays)?S.plays:null)||pbList()||[];for(const p of book){const n=p&&p.name;if(!n||n===P||o.includes(n)||p.qp||pxOut(p))continue;   /* v5.05 (#223): the TRY line never names a rollout / bootleg */const h=PLAY_HURTS[n];if(h&&(h.includes(id)||(!dfxAdv()&&h.some(q=>dfBasicId(q)===id))))o.push(n);if(o.length>=2)break}}catch(e){quiet('cn:cnBeats',e)}return o}
+function cnBeats(id,P){const o=[];try{const book=(S&&Array.isArray(S.plays)?S.plays:null)||pbList()||[];for(const p of book){const n=p&&p.name;if(!n||n===P||o.includes(n)||p.qp||pxOut(p)||sugVer(p))continue;   /* v5.05 (#223): the TRY line never names a rollout / bootleg */const h=PLAY_HURTS[n];if(h&&(h.includes(id)||(!dfxAdv()&&h.some(q=>dfBasicId(q)===id))))o.push(n);if(o.length>=2)break}}catch(e){quiet('cn:cnBeats',e)}return o}
 /* the halftime TRY: line, from the best finding with advice so far (or null) */
 function cnTryLine(g){const n=coachNote(g,null,true);if(!n)return null;const x=n.f.find(q=>q.try);return x?'TRY: '+x.try+'.':null}
 /* the AI's coach part, checked: under 300 characters and naming the finding's call type or family; else null (the template note stays) */

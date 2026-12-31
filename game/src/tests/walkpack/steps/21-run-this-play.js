@@ -1,5 +1,5 @@
 // RUN THIS PLAY (#343, v5.46): HOME > PLAYBOOK > a play > RUN THIS PLAY > the line with that play called > Formation in the row before any snap (new formation, same defense and spot,
-// not snapped) > snap (the row hides, then comes back) > the defense's name, pick another > BACK TO PLAYBOOK before the snap > the same info screen.
+// not snapped) > snap (the row hides, then comes back) > the defense's name, pick another > MENU > LEAVE PRACTICE before the snap > the same info screen.
 // Once from a BASIC concept card and once with a play of your own. Then a quick game: LEAVE GAME > START A NEW GAME kicks off a fresh one.
 const toPre=async()=>{for(let i=0;i<400;i++){const G=pp.G();if(G&&G.mode==='presnap')return true;try{pp.update(.2)}catch(e){}await W(10)}return false};
 const keys=()=>[...document.querySelectorAll('#prcb button')].filter(b=>b.offsetParent&&!b.disabled).map(b=>b.textContent);
@@ -23,8 +23,8 @@ for(const kind of ['concept','mine']){
  await toPre();document.querySelector('#prcb [data-prc="defpick"]').click();await W(150);
  const nd=kind==='concept'?'c1':'fz';{let b=null;const f=()=>b=document.querySelector('#trnp [data-dci="'+nd+'"]');for(let k=0;k<5&&!f();k++){document.querySelectorAll('#trnp [data-bot]')[k].click();await W(60);for(let g=0;g<4&&!f();g++){const n=[...document.querySelectorAll('#trnp .kpg button,#trnp [data-bopg]')].pop();if(!n)break;n.click();await W(60)}}if(b)b.click();else ok(false,'no card for '+nd)}await W(80);await toPre();
  ok(pp.TRN.cur===nd&&pp.getDEFF()[0]===nd&&!document.getElementById('trno'),kind+': a tap on the defense > another one lines up against '+nd);
- document.querySelector('#prcb .prx').click();await W(300);
- ok(pp.UI.scr==='book'&&!pp.G()&&(document.querySelector('#dcip h2')||{}).textContent===head,kind+': BACK TO PLAYBOOK before the snap: the same info screen ('+head+')');
+ document.getElementById('bMenu').click();document.querySelector('#gpz [data-pz=leave]').click();await W(300);
+ ok(pp.UI.scr==='book'&&!pp.G()&&(document.querySelector('#dcip h2')||{}).textContent===head,kind+': MENU > LEAVE PRACTICE before the snap: the same info screen ('+head+')');
  try{document.querySelector('#dcip [data-dcic]').click()}catch(e){}
  if(kind==='mine'){const S2=pp.S();const i=S2.plays.findIndex(q=>q.name===name);if(i>=0)S2.plays.splice(i,1)}}
 pp.xhQuick();await W(300);for(let i=0;i<300;i++){const G=pp.G();if(G&&G.mode==='presnap'&&G.poss!=='op')break;if(G&&G.mode==='kickoff')pp.kickDeep();await W(30)}

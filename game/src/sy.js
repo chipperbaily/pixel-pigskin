@@ -124,7 +124,8 @@ function starterIdx(){const want={QUICK:2,MIDDLE:3,DEEP:2,SIDELINE:1,SCREEN:1,RU
 /* ----- AUTO KICKS: a fair average pull: straight at the posts (the wind is not aimed for) with enough power to get there ----- */
 function autoKick(){const a=G&&G.ka;if(!a||G.mode!=='kickaim')return;const pw=clamp(a.dist/a.maxR*1.15+.05,.1,1);kickFire(0,pw*140)}
 /* ----- 4TH-DOWN HELP (always on): which choice the sheet marks SUGGESTED. Field position, distance, score and clock. ----- */
-function fourthSug(){if(!G||G.down!==4)return null;const tg=togo(),fg=fgInRange(),late=!!G.ot||G.clock<=G.qLen*.5,behind=G.me<G.op,lead=G.me-G.op;
+function fourthSug(){if(!G||G.down!==4)return null;const dk=typeof dlFgOk==='function'?dlFgOk():null;if(dk!==null)return dk&&fgInRange()?'fg':'go';   /* #892: DAILY, what the day's stars count */
+ const tg=togo(),fg=fgInRange(),late=!!G.ot||G.clock<=G.qLen*.5,behind=G.me<G.op,lead=G.me-G.op;
  if(late&&behind)return fg&&-lead<=3?'fg':'go';
  if(late&&fg)return'fg';
  if(tg<=1&&G.los>=50)return'go';

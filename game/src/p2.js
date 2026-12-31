@@ -317,6 +317,11 @@ function purAim(d,r,sp,dd,bh){
  if(a>-.01)return[r.x+r.vx*old,r.y+r.vy*old];   /* not faster than the runner: the old chase */
  const t=Math.min(PUR_TMAX,(-b-Math.sqrt(Math.max(0,b*b-4*a*c)))/(2*a));
  return[r.x+vx*t,r.y+vy*t]}
+/* v6.73 (#904): the ball is in the air: who can be at the spot in time runs there; who can't takes the angle on the man who catches it. Until then a late safety ran to the spot and ended up BESIDE the man, and the
+   underneath men went on with their zone while the ball was in the air (claude/pixel-pigskin-cause-pixel-ball-in-the-air.md) */
+function airAim(d,p,sp){const L=p.land,b=p.ball,tl=b?Math.max(0,b.dur-b.t):0,r=p.trks&&p.trks[0];if(!r||dst(d,L)<=sp*tl+1)return[L.x,L.y];
+ const v=r.spd*RUN_BOOST;let t=tl;for(;t<tl+2.5;t+=.05){const x=L.x+v*(t-tl);if(Math.hypot(x-d.x,L.y-d.y)<=sp*tl+(d.spdFull||sp)*(t-tl)+1)break}
+ return[Math.min(DF_IN,L.x+v*(t-tl)),L.y]}
 function pursue(d,r,dt){
  if(d.cool>0)d.cool-=dt;
  if(d.stun>0){d.stun-=dt;d.vx*=.9;d.vy*=.9;mv(d,dt);return}
@@ -434,7 +439,8 @@ function intercept(x,y){
  for(const d of G.defs){d.lock=0;d.free=false;d.stun=0;d.cool=0;d.wait=0;d.inv=0;d.spd=d.spdFull||d.spd}
  for(const o of G.ol)o.lock=0;
  const wr=G.wrS||8;
- for(const e of retChasers()){e.lock=0;e.stun=0;e.cool=0;e.inv=0;e.blk=0;e.wait=grnd(RET.w[0],RET.w[1]);
+ for(const e of retChasers()){e.lock=0;e.stun=0;e.cool=0;e.inv=0;e.blk=0;e.wait=grnd(RET.w[0],RET.w[1]);if(p.trks&&p.trks.includes(e))e.wait=0;   /* #874: the man the ball was meant for runs to it anyway: he sees the pick at once and goes for him */
+ 
   e.cspd=((e.k==='QB'?wr*RET.ch.qb:e.k==='OL'?wr*RET.ch.ol:(e.spd||wr))*RET.ch.rec)*DEF_BOOST} /* "offense acts as defenders so they get the speed boost" */
  car.pick=0;car.stumble=0;car.fall=null;car.dive=null;
  p.ret={car,x0:x,y0:clamp(y,.8,39.2),sx:car.x,sy:car.y,t:0,pk:RET.pk};
@@ -510,7 +516,7 @@ function updateLive(dt){
    if(r===p.runner&&p.phase==='run')continue;
    if(p.dr&&r===p.dr.rb){r.vx=r.vy=0;continue}   /* v3.20: the DRAW's RB stays in until the handoff */
    if(p.pa&&r===G.recs[3]&&r.route==='block'&&p.t<PA_T){r.x=r.x0+PA_STEP*Math.min(1,p.t/PA_T);r.bx=r.x;r.vx=r.vy=0;continue}   /* #772: his spot as a blocker goes with him; he jumped back to where he lined up when his rusher came */   /* PLAY ACTION: the RB steps up for the fake, then blocks where he is */
-   if(p.phase==='air'&&p.trks&&p.trks.includes(r)){steer(r,p.land.x,p.land.y,r.spd,45,dt);mv(r,dt)}else if(r.sbd){if(p.phase!=='run'){steer(r,Math.max(r.x0,r.sbd.x-1.2),r.sbd.y,r.spd*.5,30,dt);mv(r,dt)}}else routeStep(r,dt)}}
+   if(p.phase==='air'&&p.trks&&p.trks.includes(r)){const tl=Math.max(dt,p.ball?p.ball.dur-p.ball.t:dt),bx=p.land.x-r.x,by=p.land.y-r.y,bd=Math.hypot(bx,by)||1e-6,bs=Math.min(r.spd,bd/tl),ba=45*dt;r.vx+=clamp(bx/bd*bs-r.vx,-ba,ba);r.vy+=clamp(by/bd*bs-r.vy,-ba,ba);mv(r,dt)}   /* #874: he runs through the ball, there when it is, not slowing down as if he had to stop on the spot */else if(r.sbd){if(p.phase!=='run'){steer(r,Math.max(r.x0,r.sbd.x-1.2),r.sbd.y,r.spd*.5,30,dt);mv(r,dt)}}else routeStep(r,dt)}}
  else{if(p.blk)blockStep(p,dt);for(const r of G.recs)if(r!==G.recs[p.ci!=null?p.ci:3]&&!r.blk)routeStep(r,dt)}
  if(p.phase==='back'||p.phase==='air'||(p.dr&&p.dr.hand&&p.t<p.dr.hand+p.dr.rt)){   /* v3.20: a DRAW's rushers and coverage play the pass for DRAW_REACT more after the handoff */
   const q=G.qb;if(p.sc){if(p.phase==='back'){qsStep(p,q,dt);if(G.play!==p||p.phase!=='back')return}else{q.vx*=.85;q.vy*=.85;q.x+=q.vx*dt;q.y=clamp(q.y+q.vy*dt,.5,39.5)}}   /* v4.94 (#209): the scrambling QB (qs.js) */
@@ -523,7 +529,7 @@ function updateLive(dt){
   for(const[d,r]of G.cover){
    if(p.fz&&p.t<p.fzT*PA_MAN&&p.fz.has(d)){paStep(d,dt)}   /* v4.29 (tuning Dec 13): PA_MAN 0 = a man defender keeps his eyes on his man; zone defenders still freeze */
    else if(p.t<d.delay){d.vx=2.5;d.vy=0;mv(d,dt)}
-   else if(p.phase==='air'&&p.t-p.tt>=SEE_MAN*dReact()&&(p.dtrks&&p.dtrks.includes(d)||dst(d,p.land)<5)){steer(d,p.land.x,p.land.y,d.spd/COV_K,45,dt);mv(d,dt)}   /* #726: a man defender has his back to the QB: he sees the ball SEE_MAN s after it leaves, then runs to it at his own full speed */
+   else if(p.phase==='air'&&p.t-p.tt>=SEE_MAN*dReact()){const q=airAim(d,p,d.spd/COV_K);steer(d,q[0],q[1],d.spd/COV_K,45,dt);mv(d,dt)}   /* #726: a man defender has his back to the QB: he sees the ball SEE_MAN s after it leaves, then runs to it at his own full speed */
    else if(dmStep(d,r,p,dt)){}   /* v4.18: a man defender bites on a double move (dm.js) */
    else{let sp=d.spd;const li=d.chIn&&r.vy*Math.sign(d.chIn)>2?0:d.chIn||0;   /* #716: a corner who stands inside jumps the man who breaks in to him */
     /* v3.01: BAIL. While the receiver runs downfield (vx>3) and the DB is deeper than his aim point, he does not come forward: he runs with him (tx = the deeper of the aim point and his own spot plus half a second of the receiver's speed) at .8 of his man speed; the cushion closes by itself. A receiver who stops (vx<=3) is driven on as before. */
@@ -532,7 +538,7 @@ function updateLive(dt){
     const bail=d.cl!=='T'&&r.vx>3&&d.x>r.x+1.1;   /* #716: a tight corner plays him from underneath, so he can be beaten deep */
     if(bail){/* #836: his cushion closes: he holds his ground until the receiver is cuOf away, then gives ground CU_CL yd/s slower than the receiver runs, down to CU_MIN. Before it stayed as it was for good (only a corner who stands off closed, by cuL), so an early ball came down in front of him */const c0=cuOf(d);if(d.cu==null)d.cu=c0;if(d.x-r.x<=d.cu+r.vx/6+.3)d.cu=Math.max(CU_MIN,d.cu-CU_CL*dt);steer(d,Math.min(DF_IN,Math.max(r.x+1.1,Math.min(dfDeep(2),Math.max(d.x,r.x+d.cu+r.vx/6)))),r.y+li,sp,36,dt);mv(d,dt);continue}   /* #716: he holds his ground until the receiver is a cushion away (cuOf), then runs with him; r.vx/6 only makes up for steer's lag */
     /* #776: the catch-up at full speed in the first 1.2 s (v2.93, v3.13) is gone: he runs at his own speed, wherever he starts */
-    steer(d,Math.min(DF_IN,r.x+(d.cl==='T'?(r.vx>3?-.3:.5):1.1)),r.y+li,sp,36,dt);mv(d,dt)}} /* v1.74: man coverage matches the covered receiver's speed */ /* v1.62: a linebacker covering the TE is a little slower than a corner on a wideout */
+    steer(d,Math.min(DF_IN,r.x+(d.cl==='T'?(r.vx>3?-.3+r.vx/6:.5):1.1)),r.y+li,sp,36,dt);mv(d,dt)}} /* v1.74: man coverage matches the covered receiver's speed */ /* v1.62: a linebacker covering the TE is a little slower than a corner on a wideout */
   const ctn=p.phase==='back'&&containMan(p,q);
   for(const[d,z]of G.zone){if(d===ctn){const s=Math.sign(q.y-20-BD())||1;steer(d,Math.max(l+1,q.x+1),clamp(q.y+s*3,1,39),d.spd,36,dt);mv(d,dt)}else if(p.fz&&p.t<p.fzT&&p.fz.has(d))paStep(d,dt);else zoneStep(d,z,p,dt)}
   if(!p.rs&&p.phase==='back'&&p.k>=1){sackAnim(q);endPlay('sack',q.x-grnd(0,1.2));return}
@@ -552,8 +558,7 @@ function updateLive(dt){
  }
 }
 const SEE_MAN=.25,   /* #726 */
- CT={on:.53,free:.98,r:3.6,lv:.012,cl:.14},INT_OPEN=.80,INT_ON=.20,   /* #834 */ /* v1.86: receivers catch more (base .60 to .70); a defender with no receiver near the ball picks it about 75% of the time (was ~20%); a contested ball ends as an interception about 10% of the time (was ~7%) */
-QUICK_X=8,   /* v3.38: no free step after a catch shorter than this */
+ CT={on:.66,free:.98,r:3.6,lv:.012,cl:.14,first:.53},INT_OPEN=.80,INT_ON=.20,   /* #834; #893: on .53 -> .66 with the levels; first = how often the man who stood on the spot gets to the ball before the receiver (#885), .53 as it was */ /* v1.86: receivers catch more (base .60 to .70); a defender with no receiver near the ball picks it about 75% of the time (was ~20%); a contested ball ends as an interception about 10% of the time (was ~7%) */
 BUL={spd:1.71,rng:.7,rad:.88,pc:.06,sg:1.8,sg0:.35}, /* v1.47 bullet pass: much faster ball, shorter range, smaller ring and a lower catch chance */
 catchR=()=>clamp(1.02+.12*RO().qb.acc,.9,2.5)*(G&&G.bullet?BUL.rad:1); /* v1.46: the catch ring grows with the QB's accuracy (1.5 yards at 4) */
 const maxThrow=()=>(28+3*RO().qb.arm)*(G&&G.bullet?BUL.rng:1); /* v1.46: how far the QB can throw (40 yards at arm 4) */
@@ -613,6 +618,7 @@ function throwAt(lx,ly){
 function updateBall(dt){
  const p=G.play,b=p.ball,L=p.land;b.t+=dt;const u=clamp(b.t/b.dur,0,1);
  b.x=b.sx+(L.x-b.sx)*u;b.y=b.sy+(L.y-b.sy)*u;b.z=Math.sin(Math.PI*u)*(.1*b.d0+1)*(1+.9*(b.fl||0));
+ if(p.fd===undefined){if(p.it&&dst(p.it,L)<1)p.fd=null;else{const d=G.defs.find(d=>dst(d,L)<1);if(d){p.fd=d;p.ft=b.dur-b.t}}}   /* #885: who is at the spot first, the defender (fd, ft s before the ball) or the receiver (null) */
  if(u>=1)resolveCatch()}
 /* v4.00 UNDERCUT PICKS (bulletin #36, Bots measured): a defender who comes from behind or over the top (more than INT_BEHIND_X yards deeper than the catch spot)
    gets INT_BEHIND_F of the pick chance, so it mostly becomes a breakup. The one who sits in front of the throw keeps the full chance. INT_BEHIND_F = 1 is the old game. */
@@ -631,8 +637,9 @@ function resolveCatch(){
  if(dd2<rd-.5&&dd2<1.7&&grn()<(INT_ON+(o.def-5)*.03+(5-acc)*.01)*intBehind(n2,L)){intercept(L.x,L.y);return}
  /* #834: ONE line for the catch: from CT.on with the nearest defender on him to CT.free with nobody within CT.r yd; the level moves the lower end (CT.lv a level), and so does the look he can read before the snap (CT.cl): a corner who stands tight has the better place on a short ball, one who stands off on a long one (#782). Before, the same defender counted three times, and a fourth if he stood there first */
  const c0=CT.on-(clGame()?CT.lv*(clLv()-5):0)-(nd&&(nd.cl==='T'&&L.x-G.los<10||nd.cl==='O'&&L.x-G.los>=15)?CT.cl:0),pc=clamp(c0+(CT.free-c0)*Math.min(1,dd/CT.r)+(G.pat?.08:0)+.04*((r.cat!=null?r.cat:R.wr)-5)+.025*(acc-5)-Math.max(0,b.d0-22)*.01-(o.def-5)*.015-Math.max(0,rd-1.5)*.05-(G.bullet?BUL.pc:0),.1,.98);
+ if(p.fd&&p.ft>=SEE_MAN&&dst(p.fd,L)<1&&grn()<CT.first){if(grn()<INT_ON+(o.def-5)*.03+(5-acc)*.01)intercept(L.x,L.y);else inc('BROKEN UP',p.fd);return}   /* #885: a defender who has stood on the spot plays the ball first; if he doesn't get it, the receiver has his try */
  if(grn()<pc){
-  engEmit('CATCH',{x:r.x,y:r.y});G.st.comp++;if(p.deep)r2g().dc++;p.wc=dd;p.ct={x:r.x,y:r.y};for(const d of G.defs){d.spd=d.spdFull;d.lock=0}G.ol.forEach(o=>o.lock=0);p.ball=null;p.phase='run';p.runner=r;r.jk=0;r.rating=r.sr!=null?r.sr:R.wr;r.inv=(r.x-G.los>=12||r.x-G.los<QUICK_X||G.def&&G.def.fam==='M'?0:.25);   /* v3.38: no free step after a short catch */   /* v3.21: no untouchable moment against man coverage (the defender is on him) */   /* v3.13: no untouchable moment after a catch 12+ yards downfield */
+  engEmit('CATCH',{x:r.x,y:r.y});G.st.comp++;if(p.deep)r2g().dc++;p.wc=dd;p.ct={x:r.x,y:r.y};for(const d of G.defs){d.spd=d.spdFull;d.lock=0}G.ol.forEach(o=>o.lock=0);p.ball=null;p.phase='run';p.runner=r;r.jk=0;r.rating=r.sr!=null?r.sr:R.wr;r.inv=0;   /* #893: whoever stands on him when he catches it may tackle him, on every ball; before, 8 to 12 yd deep against a zone he couldn't be touched for .25 s */
   for(const d of G.defs)d.wait=0;
   G.recs.forEach(x=>{if(x!==r)x.cont=false});updCtl();return}
  if(dd<1.9&&grn()<(INT_ON+(o.def-5)*.03+(5-acc)*.01)*intBehind(nd,L)){intercept(L.x,L.y);return}   /* #834: one chance, deep or short */

@@ -16,5 +16,5 @@ const R={};for(const lk of['T','','O']){const S=R[lk]={S:[0,0],L:[0,0]};for(let 
  if(!th||!g.__k||g.__k==='sack')continue;const b=dd<8?'S':dd<17?null:'L';if(!b)continue;S[b][0]++;if(/tackle|td|oob/.test(g.__k))S[b][1]++}}
 const pc=(l,b)=>100*R[l][b][1]/R[l][b][0],w=b=>['T','','O'].map(l=>pc(l,b).toFixed(0)).join(' / ');
 ok(pc('O','L')<pc('','L')-4&&pc('O','L')<pc('T','L')-12,`1 LONG caught, tight / usual / off: ${w('L')}% (${R.O.L[0]} throws each)`);
-ok(pc('O','S')>pc('','S')+10&&pc('','S')>pc('T','S')+10,`2 SHORT caught, tight / usual / off: ${w('S')}% (${R.O.S[0]} each)`);
+ok(pc('O','S')>pc('','S')+1&&   /* 4 before #893: every short ball is caught more often now */   /* 10 before #874: a corner who stands off ran backwards from the snap and gave up every early ball */pc('','S')>pc('T','S')+10,`2 SHORT caught, tight / usual / off: ${w('S')}% (${R.O.S[0]} each)`);
 console.log(bad?bad+' FAILED':'ALL OK');process.exit(bad?1:0);

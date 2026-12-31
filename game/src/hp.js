@@ -136,6 +136,8 @@ const V240={to:{key:'pixelPigskin.timeouts',cls:'tow',label:'TIMEOUTS',cur:1,ld:
  cn:{key:'pixelPigskin.coach',cls:'cnw',label:"COACH'S NOTES",cur:1,ld:false,note:"What beat you and what to try, and a story of the game that AI writes when you are online. Off: nothing is sent."},
  /* v4.04: SHOW READ ORDER, default ON: the QB's read order (1, 2, 3, HOT, CK) on the play cards, the call sheet line, the designer and, in CASUAL, over the receivers (ro.js) */
  ro:{key:'pixelPigskin.readorder',cls:'rdw',label:'SHOW READ ORDER',cur:1,ld:false,note:'The play cards show where the QB looks: 1, 2, 3 in order, hot = the quick throw against a blitz, ck = the check-down. Also in the PLAYBOOK designer.'},
+ /* v6.71 (#869): the two red arrows on a run (view 2.12, pack 77+); X and B work the same without them */
+ ar:{key:'pixelPigskin.runarrows',cls:'arw',label:'RUN ARROWS',cur:1,ld:false,note:'On a run, two red arrows show where X and B would send your back. The buttons work without them too.'},
  cb:{key:'pixelPigskin.cbhelp',cls:'cbw',label:'COLOR HELP',cur:0,ld:false,note:'For red-green color blindness. When on, your players wear a thin white ring around the helmet, so you can tell your team without the colors. The jersey clash check always looks at the colors as a red-green color-blind player sees them too.'}};
 const v24Id=o=>o.key.replace('pixelPigskin.','');   /* v4.46: the registry id (set.js) is the key's last part */
 function v24Load(k){const o=V240[k];o.ld=true;o.cur=sgv(v24Id(o),o.cur)}
@@ -206,8 +208,8 @@ function hpNew(){const g=(()=>{try{return PPNEW.glyphs.slice()}catch(e){return['
    ['C','Choices',txh('st.choices')]]
   :[['K','Keyboard',txh('st.keys')],
    ['T','Mouse',txh('st.mouse')]])
- .concat([['P','Controller',txh('st.pad',{buttons:L})],
-  ...(()=>{try{return pkoList().some(o=>o.id==='funMoves')&&t?[['A','FUN moves',txh('st.fun')]]:[]}catch(e){return[]}})(),['F','Kicks',txh(n3KickAuto()?'st.kickauto':t?'st.kicktouch':'st.kickkeys')]])}
+ .concat([['P','Controller',txh(THR.has(76)?'st.pad2':'st.pad',{buttons:L})],
+  ...(()=>{try{return pkoList().some(o=>o.id==='funMoves')&&t?[['A','FUN moves',txh('st.fun')+(fnGrab()?' '+txh('st.fungrab'):'')]]:[]}catch(e){return[]}})(),['F','Kicks',txh(n3KickAuto()?'st.kickauto':t?'st.kicktouch':'st.kickkeys')]])}
 const hpNewHtml=()=>{try{return n3CanOffer()?`<h4>${N3.label}: THE CONTROLS</h4><div class="hpcs">${hpNew().map(c=>`<div class="hpc"><i class="hpi" aria-hidden="true">${c[0]}</i><h4>${c[1].toUpperCase()}</h4><p>${c[2]}</p></div>`).join('')}</div>`:''}catch(e){return''}};
 const HP_TAIL=()=>`<h4>ON A PHONE</h4><p>${sc(tx('how.phone'))}</p>
 <h4>LINKED LEAGUE</h4><p>${sc(tx('how.linked1'))}</p>

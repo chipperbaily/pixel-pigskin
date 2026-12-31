@@ -11,7 +11,7 @@ const PEN_NO=new Set(['read','wing']);
 function penCallOk(pl){if(!penOn())return!pxOut(pl);const k=pl&&pl.run&&pl.run.k;return !(k&&PEN_NO.has(k))}
 /* an unknown defense plays as its card (DEF_BMAP) */
 function penDef(d){try{const L=penDefs();if(!penOn()||!d||!L||L.has(d.id))return d;const c=DEF_BMAP[d.id];const o=c&&L.has(c)?(DFA().find(x=>x.id===c)||DEFD.find(x=>x.id===c)):null;if(o){PEN.nd++;return o}}catch(e){quiet('penew:penDef',e)}return d}
-function penSig(){const cp=typeof callPlay==='function'?callPlay():null;return[G.los,G.down,G.fd,G.bd,G.pat?1:0,cp?cp.name:'',G.flip?1:0,G.mot?G.mot.i+':'+(G.mot.done?1:0):'',G.ckRun?1:0,G.ckHot?1:0,G.ckSw,G.def&&G.def.id,G.look&&G.look.id,G.rn&&G.rn.hole?Math.round(G.rn.hole.y*2):''].join('|')}
+function penSig(){const cp=typeof callPlay==='function'?callPlay():null;return[G.los,G.down,G.fd,G.bd,G.pat?1:0,cp?cp.name:'',G.flip?1:0,G.mot?G.mot.i+':'+(G.mot.done?1:0):GPB.on()?'go'+(G.goN|0):'',G.ckRun?1:0,G.ckHot?1:0,G.ckSw,G.def&&G.def.id,G.look&&G.look.id,G.rn&&G.rn.hole?Math.round(G.rn.hole.y*2):''].join('|')}
 function penReady(){if(!penOn()||G.mode!=='presnap'||G.fake)return;const s=penSig();if(s===PEN.sig)return;PEN.sig=s;const e=peNow();if(e.ready)e.ready(peSetup(G.rn?'run':'pass'))}
 /* v5.95 (#611) THE DEFENSE WALKS BEFORE THE SNAP (pack 59+, setup.def.move: pe.js peMoves). Time must run in the pack while the men are lined up. Only on a play where somebody has
    something to do (play.moves), so every other play and every older pack is not touched; not under a sheet or MENU, not while the men still walk up. Without the page (bots) nothing runs here. */
@@ -69,7 +69,8 @@ peAdd({id:'new',
   PEN.el+=d;
   if(!G.pat){const q=G.qLen,fl=G.ot?0:q*(Math.ceil(PEN.c0/q-1e-9)-1);G.clock=Math.max(fl>0?fl:0,PEN.c0-Math.floor(PEN.el*PEN.clockK*100)/100)}
   if(!PEN.p.done())return;
-  penFilmKeep();let r=null;try{r=PEN.p.result();if(r&&r.kind==='fumble'&&!FUM_ON)r.kind='tackle'}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:PEN.p.setup||null,t:PEN.el}}PEN.p=null;if(!r){penFall('pack error');return}G.clock=PEN.c0;G.hold=PEN.h0;if(G.play)G.play.phase='done';pePlayEnd(r)},
+  penFilmKeep();let r=null;try{r=PEN.p.result();if(r&&r.kind==='fumble'&&!FUM_ON)r.kind='tackle'}catch(e){PEN.err=(PEN.err|0)+1;PEN.last={msg:String(e&&e.message||e),setup:PEN.p.setup||null,t:PEN.el}}PEN.p=null;if(!r){penFall('pack error');return}try{const q=r.eng&&r.eng.shift,d=q&&q.real&&DEFD.find(x=>x.id===q.to);if(d)G.def=d}catch(e){quiet('penew:shift',e)}   /* #853: they really changed the call: its name after the play, and the tips and habits count it */
+  G.clock=PEN.c0;G.hold=PEN.h0;if(G.play)G.play.phase='done';pePlayEnd(r)},
  act:{throw:(a,b)=>{if(PEN.cl)return PE.list.classic.act.throw(a,b);if(typeof a==='number')PEN.acts.push({t:'THROW_AT',x:a+10,y:penLy(b),kind:PEN.kind});else{const i=G.recs.indexOf(a);if(i>=0)PEN.acts.push({t:'THROW',target:penRi(i),kind:PEN.kind})}return true},
   juke:()=>{if(PEN.cl)return PE.list.classic.act.juke();PEN.acts.push({t:'JUKE'});return true},
   bullet:()=>{if(PEN.cl)return PE.list.classic.act.bullet();PEN.kind=PEN.kind==='bullet'?'lob':'bullet';G.bullet=PEN.kind==='bullet';return true},
@@ -225,9 +226,9 @@ onGameStart('fresh',{before(){penFresh()}});
    on STADIUM (the tips bar) = Build. PIXEL's other one-time tips (HOT, ROBBER, ROTATION) come from PIXEL's own play and defense, which STADIUM doesn't run. */
 const PEN_TELLKEY='pixelPigskin.telltipS';
 function penTellTip(){try{if(!penOn()||!G||G.poss!=='me'||G.pat)return;const T=G.tl;if(!T||T.k!=='T'||!T.real)return;
- if(!styShows('firstTips')||lsGet(PEN_TELLKEY)==='1')return;lsSet(PEN_TELLKEY,'1');G.tipTxt=typeof TELL_TIP==='function'?TELL_TIP():TELL_TIP;G.hotMsg=performance.now()}catch(e){quiet('penew:penTellTip',e)}}
+ if(!styShows('firstTips')||!tlTipFits()||lsGet(PEN_TELLKEY)==='1')return;lsSet(PEN_TELLKEY,'1');G.tipTxt=typeof TELL_TIP==='function'?TELL_TIP():TELL_TIP;G.hotMsg=performance.now()}catch(e){quiet('penew:penTellTip',e)}}
 {const t0=tlTip;tlTip=function(){if(penOn())return;return t0.apply(this,arguments)}}   /* STADIUM: no PIXEL walk-up tip (a bluff's would be untrue) */
-{const g0=gameStep;gameStep=function(){const r=g0.apply(this,arguments);try{const m=G&&G.mode;if(m==='presnap'&&PEN.tpm!=='presnap')penTellTip();PEN.tpm=m}catch(e){quiet('penew:gameStep',e)}return r}}   /* when the line-up is ready to snap: the defense on the field is the one read */
+{const g0=gameStep;gameStep=function(){const r=g0.apply(this,arguments);try{const m=G&&G.mode;if(m==='presnap'&&PEN.tpm!=='presnap'){penTellTip();if(G.tlD)tlTip()}PEN.tpm=m}catch(e){quiet('penew:gameStep',e)}return r}}   /* when the line-up is ready to snap: the defense on the field is the one read */
 
 
 /* v5.81 (#504) ONE BANNER FOR EVERY KICKOFF. PC engine timed the opening kick on v5.79 when I receive: COIN TOSS, then the toss's own YOUR BALL (0.9 s), then
@@ -286,3 +287,64 @@ function penQbLine(){const s=G&&G.st;if(!s)return null;const h=s.hb||{att:0,comp
  try{const n=S.names||{},h=s.hb||(s.hb={key:plKey({nm:n.rb,k:'RB'}),att:0,comp:0,yd:0,td:0,ints:0});
   if(r.kind!=='sack')h.att++;h.comp+=s.comp-b.comp;h.yd+=s.pyd-b.yd;h.td+=s.ptd-b.td;h.ints+=s.ints-b.ints;PEN.hbN=(PEN.hbN|0)+1}catch(e){quiet('penew:applyPlay',e)}
  return res}}
+
+/* #850 (owner, Dec 30: 'have an actual distinct option. eg better against man. could have 4 to cycle through'; plan: claude/pixel-pigskin-motion-buttons-plan.md) GRIDIRON'S BUTTONS BEFORE THE SNAP, the rules only; the screen, the words' look and the buttons are Build's (#851).
+     GPB.round()      -> [{ name, w, on }]: X's round, 4 plays at most, fixed on this down. w = 'Your call', 'Beats man', 'Beats zone', 'Run inside', 'Run outside'. [] = no round now
+     GPB.next()       -> the next one is called (true = done)          GPB.canNext()
+     GPB.lineup()     -> the same idea from its next formation (Y)      GPB.canLineup()   false: only one, the button is faint
+     GPB.flip()       -> the play mirrored, at once (Y held)            GPB.flipped()
+     GPB.motion()     -> motion on / off (LB)                           GPB.canMotion()   false: a run, nobody to send, or a pack without it     GPB.on()  it is on
+   A pass called: his call, beats man, beats zone, a run. A run called: his run, the other kind of run, beats man, beats zone. Only plays that can be called now; an empty place is left out.
+   MOTION: on by itself for GO_PLAYS; LB turns it off, or on for another play. Nothing here waits: the ball can be snapped while he runs. His bluff is as frequent as before (motBluffP). No game number (G.rs) is drawn.
+   PIXEL, RANKED, DEFENSE ONLY and online never get here (penOn). The two lists: CHECK ROUNDS, 128,000 throws, Dec 30; the first two after them are the spare ones. */
+const GPB=(()=>{
+ const MAN=['MAX LEVELS','SPRINT OUT','TIGHT VERTS','2TE POSTS','BUNCH L SHOT','TIGHT L OVER'],ZONE=['ROLL SMASH','HEAVY SHOT','STACK SWITCH','MESH','WHEEL','STACKS MESH'],MAN2=['MAX SHOT','SPLIT FLARE'],ZONE2=['SPLIT SLANTS','2TE RB SCREEN'],
+  IN=['DIVE','INSIDE ZONE','TRAP','POWER'],OUT=['STRETCH','TOSS','COUNTER','JET SWEEP'];
+ const GO_PLAYS=new Set();   /* v6.67 (#896, owner, Dec 30: 'forget about the ten. Take that out. It\'s not right.'): nobody goes in motion by himself; LB sends a man */
+ let step=false;   /* our own call, not the player's */
+ const pre=()=>penOn()&&G.mode==='presnap'&&G.poss==='me'&&!G.pat&&!G.fake;
+ const now=()=>PE_CALL||callPlay()||G.cpt||null,cur=()=>{const p=now();return p?p.name:''};   /* PE_CALL: the next down's line-up, made while the banner still shows (penNextSetup) */
+ const rnd=k=>dsHash(gameSeed()+':'+(G.goF|0)+':'+G.los+':'+G.down+':'+k);
+ /* what can be called now: a play of his book, or a run only GRIDIRON has */
+ const can=n=>{const i=S.plays.findIndex(p=>p&&p.name===n);if(i>=0)return sitOk(S.plays[i])&&penCallOk(S.plays[i])?{name:n,i}:null;const t=penRuns().find(t=>t.name===n);return t?{name:n,trk:t.id}:null};
+ const draw=(L,L2,k,not)=>{for(const A of[L,L2||[]]){const o=A.filter(n=>!not.includes(n)).map(can).filter(Boolean);if(o.length)return o[rnd(k)%o.length]}return null};
+ const kind=n=>IN.includes(n)?'in':OUT.includes(n)?'out':'';
+ const make=()=>{const p=now(),n=cur(),not=[n];if(!p)return null;
+  const you={name:n,w:'Your call',you:1,s:{cs:G.cs,ci:G.ci,s0:G.s0,call:S.call,callN:S.callN,trk:PEN.trk&&PEN.trk.id,flip:!!G.flip,cpt:G.cpt||null}},add=(x,w)=>{if(x){not.push(x.name);L.push(Object.assign(x,{w}))}},L=[you];
+  const man=()=>add(draw(MAN,MAN2,'m',not),'Beats man'),zone=()=>add(draw(ZONE,ZONE2,'z',not),'Beats zone'),run=q=>{const x=draw(q==='in'?IN:OUT,null,'r',not)||draw(q==='in'?OUT:IN,null,'r',not);add(x,x&&kind(x.name)==='in'?'Run inside':'Run outside')};
+  if(p.run){run(kind(n)==='out'||p.run.k==='draw'?'in':'out');man();zone()}
+  else{man();zone();const tg=Math.min(G.fd,100)-G.los;run(tg<=2?'in':rnd('k')%2?'in':'out')}
+  return{L,k:0}};
+ const get=()=>{if(!pre())return null;if(!G.gpr)G.gpr=make();return G.gpr};
+ const back=s=>{S.call=s.call;if(s.callN)S.callN=s.callN;else delete S.callN;G.cs=s.cs;G.ci=s.ci;G.s0=s.s0};   /* his own call as it was, a suggestion too */
+ const call=x=>{const R=G.gpr;step=true;try{G.goOff=null;G.ckFlip=G.ckRun=G.ckHot=false;const tk=x.trk||x.you&&!x.moved&&x.s.trk;if(tk){PEN.trk=penRuns().concat(penTricks()).find(t=>t.id===tk)||null;G.flip=false;applyCall()}   /* not penTrickCall: that lines everybody up anew and the defense would pick again */
+  else if(x.you&&!x.moved){PEN.trk=null;back(x.s);G.flip=x.s.flip;G.cpt=x.s.cpt;applyCall(1)}else{G.flip=false;cdSet(x.i);applyCall()}}finally{step=false;G.gpr=R}return true};
+ const vers=()=>{if(!pre()||typeof trnVers!=='function')return[];try{return trnVers(cur()).filter(n=>n===cur()||can(n))}catch(e){quiet('penew:vers',e);return[]}};
+ /* who runs: motWho's rule on the play itself (WR3 if somebody on his side is wider, else the tight end) */
+ const who=()=>{if(G.mode==='live'&&G.goS)return G.goS.w;const p=now(),R=p&&p.p;if(!R)return-1;for(const i of[2,4]){const r=R[i];if(!r||r.t==='block'||r.t==='run')continue;const s=Math.sign(r.y-20)||1;if(R.some((o,j)=>j!==i&&j!==3&&Math.sign(o.y-20)===s&&Math.abs(o.y-20)>Math.abs(r.y-20)+.5))return i}return-1};
+ const room=()=>{const P=penPack(),p=now();return(pre()||!!PE_CALL&&penOn()&&G.poss==='me'&&!G.pat&&!G.fake)&&!!P&&P.motion>=3&&!!p&&!p.run&&!PEN.trk&&!G.ckRun&&!G.mot&&who()>=0};
+ const o={
+  round(){const R=get();return R&&R.L.length>1?R.L.map((x,i)=>({name:x.name,w:x.w,on:i===R.k})):[]},
+  canNext(){const R=get();return!!R&&R.L.length>1},
+  next(){const R=get();if(!R||R.L.length<2)return false;penActed();R.k=(R.k+1)%R.L.length;return call(R.L[R.k])},
+  canLineup:()=>vers().length>1,
+  lineup(){const L=vers();if(L.length<2)return false;const n=L[(L.indexOf(cur())+1)%L.length],x=can(n),R=get();if(!x)return false;penActed();if(R){const y=R.L[R.k],own=y.you&&n===(y.own||(y.own=y.name));R.L[R.k]=Object.assign({},y,own?{name:n,moved:0}:{name:n,i:x.i,trk:x.trk,moved:1});return call(R.L[R.k])}return call(x)},
+  flip(){if(!pre()||!ckCan())return false;ckDo('flip');return true},flipped:()=>!!(G&&G.flip),
+  canMotion:()=>{try{return room()}catch(e){return false}},
+  on(){try{if(G.mode==='live')return!!G.goS;return room()&&(G.goOff==null?GO_PLAYS.has(cur()):!G.goOff)}catch(e){return false}},
+  motion(){if(!room())return false;penActed();G.goOff=o.on();G.goN=(G.goN|0)+1;return true},
+  who,mo:()=>G.mode==='live'&&G.goS?G.goS.mo:({who:who()===4?'TE':'WR3',go:1,bluff:rnd('b'+(G.goN|0))%1000<motBluffP()*1000?1:0,key:(G.goN|0)*1000+[...cur()].reduce((h,c)=>(h*31+c.charCodeAt(0))%1000,7)}),   /* #850: the play is in the key: another motion play called on the same down sends its man too */
+  /* KEEP (THE NEXT PLAY = the last call): what X or Y called was for this snap only */
+  over(){const R=G&&G.gpr;if(R&&(R.k||R.L[0].moved)&&R.L[0].s&&!R.L[0].s.trk)back(R.L[0].s)},clear(){if(!step&&G){G.gpr=null;G.goOff=null}},plays:GO_PLAYS};
+ return o})();
+/* #853 (the owner, Dec 30) THE DEFENSE SHIFTS, sometimes, and only after HE did something on this down: a motion (also the play's own), X, Y, FLIP, CHECK's RUN and SWAP. The page only says so, setup.def.shift = {key}, one key per down, and goes on saying
+   it on that down; the pack (PPNEW.shift 2; 1 = TEST 22, which can crash at the snap, #867: it gets nothing) decides if, when and whether it is real. Not in the quiz, not while PRACTICE's VARY is off, not on a try, a kick or a fake. */
+function penActed(){if(G&&G.mode==='presnap'&&penOn())G.sft=G.goF|0}
+function penShift(type){try{const P=penOn()&&penPack();if(!P||!(P.shift>=2)||!(G.goF>0)||G.poss!=='me'||G.pat||G.fake||G.mode==='kickaim'||dfQuiz()||!DEF_VAR.c2)return{};
+ if(type!=='run'&&GPB.on())G.sft=G.goF|0;return G.sft===(G.goF|0)?{shift:{key:gameSeed()+':'+G.goF+':'+G.los+':'+G.down}}:{}}catch(e){quiet('penew:penShift',e);return{}}}
+{const c0=ckDo;ckDo=function(k){if(ckCan()&&/^(flip|run|swap)$/.test(k))penActed();return c0.apply(this,arguments)}}
+{const f0=formation;formation=function(){GPB.clear();if(G){G.goS=null;G.goF=(G.goF|0)+1;G.goN=(G.goN|0)+1}return f0.apply(this,arguments)}}
+{const s0=snap;snap=function(){if(G&&G.mode==='presnap')G.goS=GPB.on()?{w:GPB.who(),mo:GPB.mo()}:null;return s0.apply(this,arguments)}}   /* the play the pack has lined up is the one that is snapped: the same setup */
+{const c0=cdSet;cdSet=function(){GPB.clear();return c0.apply(this,arguments)}}
+{const i0=callInit;callInit=function(){try{if(penOn()&&cdMode()==='KEEP')GPB.over()}catch(e){quiet('penew:callInit',e)}return i0.apply(this,arguments)}}
+{const m0=motTap;motTap=function(o){if(!o&&GPB.canMotion())return GPB.motion();return m0.apply(this,arguments)}}   /* CHECK's MOTION, key M and PRACTICE: the same switch. The old jog, which holds the snap, stays for PIXEL, an older pack and the quiz */

@@ -18,8 +18,8 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
   /* the version is named after the play */
   {const v=Object.create(D('t2'));v.name='COVER 2 (TAMPA 2)';v.card='c2';const ft=G.def;let ok1=false;pp.setDef&&0;
    G.mode='presnap';G.def=v;G.look=v;pp.alignDef();pp.snap('pass');let g=0;while(G.mode==='live'&&g++<400)pp.update(.03);o.rev=G.rev&&G.rev.n}
-  /* the play read: COMEBACKS' counters t2 / c2 / c0 all exist in BASIC as c2 / c2 / c0 */
-  o.pc=pp.PLAY_COUNTER['COMEBACKS'].map(pp.dfBasicId).join(',');o.pc2=pp.PLAY_COUNTER['BUNCH L SHOT'].map(pp.dfBasicId).join(',');
+  /* #893: no list of answers any more, on neither engine */
+  o.pc=String(pp.PLAY_COUNTER);o.pc2='';
   /* bear2 covers W#2 in a 2x2 set */
   {S.dfx='advanced';G.mode='presnap';G.play=null;const i=S.plays.findIndex(q=>q.name==='FOUR VERTS');pp.cdSet(i);pp.applyCall();G.def=D('bear2');G.look=G.def;pp.alignDef();pp.assignDef();o.bear2=G.recs.filter(r=>r.route!=='block').map(r=>G.cover.some(c=>c[1]===r)||G.zone.length>0?1:0).join('');o.b2cov=G.cover.length;S.dfx='basic'}
   return o});
@@ -29,7 +29,7 @@ const NEW='/home/claude/pp/index.html',OLD=process.env.OLD||'/mnt/user-data/outp
  ok(r.map==='t2>c2 sb>fz six>c0 tite>c3 mint6>c6 sixrb>c0 c2d8>c2 under>under gl62>gl62 creep>fz'&&r.mapAdv==='t2','4: old ids in BASIC: '+r.map+' (ADVANCED t2 stays '+r.mapAdv+')');
  ok(/c2:DEEP 2\/ZONE\/RUSH 4/.test(r.chips)&&/c0:DEEP 0\/MAN\/RUSH 6\+/.test(r.chips)&&/drop8:DEEP 1\/ZONE\/RUSH 3/.test(r.chips),'5: the tags: '+r.chips);
  ok(r.rev==='COVER 2 (TAMPA 2)','6: after the play the reveal names the version: '+r.rev);
- ok(r.pc==='c2,c2,c0','7: the play read in BASIC: COMEBACKS counters map to '+r.pc+' (BUNCH L SHOT: '+r.pc2+')');
+ ok(r.pc==='undefined','7: PLAY_COUNTER is gone (#893)');
  ok(/^1+$/.test(r.bear2)&&r.b2cov>=5,'8: bear2 in a 2x2 set: every receiver has a defender ('+r.bear2+', '+r.b2cov+' in man)');
  /* the call screen in DEFENSE ONLY (BASIC): 15 cards, tags, the flavor line in COVER 2's info */
  const u=await p.evaluate(async()=>{const pp=window.__pp,o={};try{pp.S().dfx='basic';pp.newFranchise('B15D',0);pp.EXHset({o:{name:'XX',id:9,off:5,ci:0,col:null},home:true,psty:null});pp.dfoStart(true);

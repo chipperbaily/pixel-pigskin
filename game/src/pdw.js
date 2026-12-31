@@ -1,7 +1,7 @@
 /* ----- THE INFO PAGE of a play (v4.35; v5.98, #608: Art's approved picture). One full page: the picture and what the play does at the left, the choices at the right.
    From PLAY CALL (call): FLIP (this one call), the star, FORMATION (BASIC, kept per concept) or NEXT PLAY (ADVANCED), CALL IT. From the PLAYBOOK: RUN THIS PLAY, the star, FORMATION / NEXT PLAY and, in ADVANCED,
    OPEN IN DESIGNER, RESTORE ORIGINAL (an edited library play), DELETE THIS PLAY (a play of your own, tap twice). The dialog shell (#dcip, dciClose, Escape) is the defense info's too, so one is ever open. ----- */
-const PDW={k:'',i:-1,del:false,msg:'',call:false,fl:false,L:[]};
+const PDW={k:'',d:'',i:-1,del:false,msg:'',call:false,fl:false,L:[]};
 /* the diagram drawn big: thumb() draws in its own 100 x 76 units, so a scaled context is handed to it */
 /* v4.47 (bulletin #114): a big play picture is FITTED to the play itself, never cropped. thumb() draws in a fixed 100 x 76 frame (yards -9.5..23.8 by 0..40), so a player, route
    end or read badge near a sideline or deep could fall outside it. thumbBox draws the play once off screen with room all round and finds every mark that is not grass or the
@@ -30,20 +30,20 @@ function pdwShell(label,html){try{dciClose()}catch(e){quiet('pdw:pdwShell',e)}
 /* the arrows row: at = the attribute both arrows carry (-1 / 1) */
 const pdwStep=(at,a,b)=>`<div class="kst"><button type="button" ${at}="-1" aria-label="Back one">${KC.L}</button><span>${a?`<small>${a}</small>`:''}${hmEsc(b)}</span><button type="button" ${at}="1" aria-label="Next one">${KC.R}</button></div>`;
 /* i = the play's place in S.plays, k = its concept when the card is a concept's; o = {call: from PLAY CALL, L: the cards the arrows go through [{i, k}]} */
-function pdwOpen(i,k,from,o){o=o||{};if(!S||!S.plays[i])return;Object.assign(PDW,{i,k:k||'',del:false,msg:'',call:!!o.call,L:o.L||[],fl:!!(o.call&&G&&G.flip&&cdIdx()===i)});pdwDraw(from)}
+function pdwOpen(i,k,from,o){o=o||{};if(!S||!S.plays[i])return;Object.assign(PDW,{i,k:k||'',d:o.d||'',del:false,msg:'',call:!!o.call,L:o.L||[],fl:!!(o.call&&G&&G.flip&&cdIdx()===i)});pdwDraw(from)}
 function pdwPlay(i,from){pdwOpen(i,'',from,{call:PC.on})}
 function pdwConcept(k,from){const c=OFF_CONCEPTS.find(x=>x.k===k),i=c?ofxIdx(ofxCur(c)):-1;if(i>=0)pdwOpen(i,k,from,{call:PC.on})}
 function pdwDraw(from){const p=S.plays[PDW.i];if(!p){try{dciClose()}catch(e){quiet('pdw:pdwDraw',e)}return}
- const cas=!!styShows('plainWords'),lv=ofxLv(),c=PDW.k?OFF_CONCEPTS.find(x=>x.k===PDW.k):null,st=c?ofxStrip(c):[],f=favHas(p.name),sf=dciFrom,nm=c?(c.sit?p.name:c.k):p.name;
+ const cas=!!styShows('plainWords'),lv=ofxLv(),c=PDW.k?OFF_CONCEPTS.find(x=>x.k===PDW.k):null,st=c?ofxStrip(c):[],f=favHas(p.name),sf=dciFrom,D=PDW.d?IDEA.cards('',PDW.call).find(x=>x.k===PDW.d):null,ID=D&&D.n>1?D:null,nm=ID?ID.k:c?(c.sit?p.name:c.k):p.name;   /* v6.69 (#860): ID = an idea's page: all its formations as pictures, one tap calls one */
  let r=null;try{r=roOn()&&!p.run?readOrder(p):null}catch(e){quiet('pdw:pdwDraw',e)}
  const c2=c||pdwConceptOf(p.name),what=cas?casInfo(p):c2?c2.what:pcDs(p),j=PDW.L.findIndex(x=>x.i===PDW.i&&(x.k||'')===PDW.k),adv=lv==='ADVANCED'&&!!styShows('designer')&&!PDW.call,lib=NFLC.find(q=>q.name===p.name);
- const step=st.length>1?pdwStep('data-pwf','FORMATION',(()=>{const g=ofxForm(p.name),same=st.filter(x=>ofxForm(x)===g);return ofxFull(g)+(same.length>1?' '+(same.indexOf(p.name)+1):'')})()):!c&&lv==='ADVANCED'&&j>=0&&PDW.L.length>1?pdwStep('data-pwn','NEXT PLAY',(j+1)+' of '+PDW.L.length):'';
+ const step=ID?'':st.length>1?pdwStep('data-pwf','FORMATION',(()=>{const g=ofxForm(p.name),same=st.filter(x=>ofxForm(x)===g);return ofxFull(g)+(same.length>1?' '+(same.indexOf(p.name)+1):'')})()):!c&&lv==='ADVANCED'&&j>=0&&PDW.L.length>1?pdwStep('data-pwn','NEXT PLAY',(j+1)+' of '+PDW.L.length):'';
  const sm=adv?`<div class="ksm"><button type="button" data-pw="ds">OPEN IN DESIGNER</button>${lib&&!pbLibSame(p,lib)?'<button type="button" data-pw="rone">RESTORE ORIGINAL</button>':''}${pbMine(p)?`<button type="button" class="${PDW.del?'on':''}" data-pw="del">${PDW.del?'TAP AGAIN TO DELETE':'DELETE THIS PLAY'}</button>`:''}</div>`:'';
  const go=PDW.call?'<button type="button" class="kgo" data-pw="call">CALL IT</button>':trnRunOk()?`<button type="button" class="kgo" data-pwrun="${hmEsc(p.name)}" data-pwk="${hmEsc(PDW.k)}">RUN THIS PLAY</button>`:'';
- const e=pdwShell(nm+' info',`<div class="kil"><canvas aria-hidden="true"></canvas><div class="kit"><p>${hmEsc(what)}</p>${r?`<p class="kir"><b class="y">Look at 1 first,</b> then the others in order.${/CK/.test(r.line)?' CK is the safe throw.':''}</p>${r.blitz?'<p class="kir"><b class="o">Orange:</b> throw it there fast if they blitz.</p>':''}`:''}</div></div>
+ const e=pdwShell(nm+' info',`<div class="kil${ID?' kid':''}">${ID?`<div class="kiv" style="--n:${ID.L.length<3?ID.L.length:ID.L.length<5?2:ID.L.length<7?3:4}" role="group" aria-label="Formations">${ID.L.map(x=>`<button type="button" class="${x.i===PDW.i?'on':''}" data-pwv="${x.i}" aria-label="${PDW.call?'Call ':''}${hmEsc(x.name)}"${x.i===PDW.i?' aria-current="true"':''}><canvas aria-hidden="true"></canvas><b>${hmEsc(x.name)}</b></button>`).join('')}</div>`:'<canvas aria-hidden="true"></canvas>'}<div class="kit"><p>${hmEsc(ID?PDW.call?'Tap a formation to call it.':'Tap a formation to pick it.':what)}</p>${r&&!ID?`<p class="kir"><b class="y">Look at 1 first,</b> then the others in order.${/CK/.test(r.line)?' CK is the safe throw.':''}</p>${r.blitz?'<p class="kir"><b class="o">Orange:</b> throw it there fast if they blitz.</p>':''}`:''}</div></div>
   <div class="kiq"><div class="kih">${PDW.call&&lv!=='SIMPLE'?`<button type="button" class="kbt${PDW.fl?' on':''}" data-pw="flip" aria-pressed="${PDW.fl}">FLIP</button>`:''}<i class="ksp"></i><button type="button" class="kx" data-pw="fav" aria-pressed="${f}" aria-label="${f?'A favorite. Take the star away':'Make it a favorite'}">${KC.STAR(f)}</button><button type="button" class="kx" data-dcic aria-label="Close">${KC.X}</button></div>
-  <h2>${hmEsc(nm)}</h2>${PLC.line(p)===what?'':`<p class="kiw">${hmEsc(PLC.line(p))}</p>`}${PDW.msg?`<p class="kim" role="status">${hmEsc(PDW.msg)}</p>`:''}<i class="ksp"></i>${sm}${step}${go}</div>`);
- dciFrom=from||sf;const v=e.querySelector('canvas');v.width=Math.round(v.clientWidth*2);v.height=Math.round(v.clientHeight*2);thumbBig(v,p,PDW.fl)}
+  <h2>${hmEsc(nm)}</h2>${ID?`<p class="kiw">${hmEsc(ID.w)}</p>${p.name===ID.k?'':`<p class="kis">${hmEsc(p.name)}</p>`}`:PLC.line(p)===what?'':`<p class="kiw">${hmEsc(PLC.line(p))}</p>`}${PDW.msg?`<p class="kim" role="status">${hmEsc(PDW.msg)}</p>`:''}<i class="ksp"></i>${sm}${step}${go}</div>`);
+ dciFrom=from||sf;if(ID){e.querySelectorAll('[data-pwv]').forEach(b=>{const v=b.firstChild,q=S.plays[+b.dataset.pwv];v.width=Math.round(v.clientWidth*2);v.height=Math.round(v.clientHeight*2);thumbBig(v,q,PDW.fl)});return}const v=e.querySelector('canvas');v.width=Math.round(v.clientWidth*2);v.height=Math.round(v.clientHeight*2);thumbBig(v,p,PDW.fl)}
 function pdwDelete(i){const pl=S.plays;if(!pl[i]||pl.length<=1)return false;
  if(S.call===i){S.call=-1;delete S.callN}else if(S.call>i)S.call--;
  const gone=pl[i].name;pl.splice(i,1);favDrop(gone);save();try{pbCallFix()}catch(e){quiet('pdw:pdwDelete',e)}return true}
@@ -51,17 +51,18 @@ function pdwAfter(){try{if(UI.scr==='book')boDraw()}catch(e){quiet('pdw:pdwAfter
 document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest||!t.closest('#dcip'))return;const b=t.closest('button');if(!b)return;const d=b.dataset,p=S&&S.plays[PDW.i];
  if(d.pwrun){trnFromBook({name:d.pwrun,k:d.pwk||''});return}if(!p)return;const again=q=>{const f=document.querySelector('#dcip '+q);if(f)f.focus({preventScroll:true})};
  if(d.pwf){const c=OFF_CONCEPTS.find(x=>x.k===PDW.k),st=ofxStrip(c),n=st[(st.indexOf(p.name)+ +d.pwf+st.length)%st.length];ofxPickSet(PDW.k,n);const j=PDW.L.find(x=>x.k===PDW.k);PDW.i=ofxIdx(n);if(j)j.i=PDW.i;pdwAfter();pdwDraw();again(`[data-pwf="${d.pwf}"]`);return}
- if(d.pwn){const L=PDW.L,j=L.findIndex(x=>x.i===PDW.i),x=L[(j+ +d.pwn+L.length)%L.length];Object.assign(PDW,{i:x.i,k:x.k||'',del:false,msg:'',fl:false});pdwDraw();again(`[data-pwn="${d.pwn}"]`);return}
+ if(d.pwv!=null){const i=+d.pwv,fl=PDW.fl;IDEA.use(S.plays[i].name);if(PDW.call){dciClose();pcCall(i,fl);return}PDW.i=i;pdwAfter();pdwDraw();again(`[data-pwv="${i}"]`);return}
+ if(d.pwn){const L=PDW.L,j=L.findIndex(x=>x.i===PDW.i),x=L[(j+ +d.pwn+L.length)%L.length];Object.assign(PDW,{i:x.i,k:x.k||'',d:x.d||'',del:false,msg:'',fl:false});pdwDraw();again(`[data-pwn="${d.pwn}"]`);return}
  const a=d.pw;if(!a)return;
  if(a==='call'){const i=PDW.i,fl=PDW.fl;dciClose();pcCall(i,fl)}
  else if(a==='flip'){PDW.fl=!PDW.fl;pdwDraw();again('[data-pw=flip]')}
  else if(a==='fav'){favToggle(p.name);pdwAfter();pdwDraw();again('[data-pw=fav]')}
- else if(a==='ds'){const o={i:PDW.i,k:PDW.k,L:PDW.L};dciClose();DS.i=o.i;DS.bk=UI.scr==='book';DS.info=o;openDesigner()}   /* v4.80 (#186 item 4): DS.info = BACK returns to this info page */
+ else if(a==='ds'){const o={i:PDW.i,k:PDW.k,d:PDW.d,L:PDW.L};dciClose();DS.i=o.i;DS.bk=UI.scr==='book';DS.info=o;openDesigner()}   /* v4.80 (#186 item 4): DS.info = BACK returns to this info page */
  else if(a==='rone'){const n=pbLibRestore(S.plays,p.name);if(n)save();PDW.msg=n?'Restored to the original.':'';pdwAfter();pdwDraw()}
  else if(a==='del'){if(!PDW.del){PDW.del=true;pdwDraw();again('[data-pw=del]');return}dciClose();pdwDelete(PDW.i);PDW.i=-1;pdwAfter()}}catch(x){quiet('pdw:on click',x)}});
 
 /* v4.80 (#186 item 4): the designer's BACK returns to the play's info screen when it was opened from there (it went to the playbook list) */
-{const c0=closeDesigner;closeDesigner=function(){const inf=DS.info;DS.info=null;const r=c0.apply(this,arguments);try{const pp=document.getElementById('pdp');if(pp)pp.innerHTML=''}catch(e){quiet('pdw:closeDesigner',e)}if(inf&&S&&S.plays[inf.i]){try{pdwOpen(inf.i,inf.k,null,{L:inf.L})}catch(e){quiet('pdw:closeDesigner',e)}}return r}}
+{const c0=closeDesigner;closeDesigner=function(){const inf=DS.info;DS.info=null;const r=c0.apply(this,arguments);try{const pp=document.getElementById('pdp');if(pp)pp.innerHTML=''}catch(e){quiet('pdw:closeDesigner',e)}if(inf&&S&&S.plays[inf.i]){try{pdwOpen(inf.i,inf.k,null,{L:inf.L,d:inf.d})}catch(e){quiet('pdw:closeDesigner',e)}}return r}}
 
 /* v4.83 (#190 1): the designer's panel (PREVIEW PLAY / CALL THIS PLAY) is emptied on close, above, so nothing of it is left in the page. (2): after a finished season G is null while the last game's uniforms (RUNU) are still kept; the designer's players then crashed every frame in uniOf (G.lvr). With no game, the designer's players wear the team's own uniform. */
 {const u0=uniOf;uniOf=function(side){if(!G||!G.opp)return S.uni||defaultUni(myC());return u0(side)}}

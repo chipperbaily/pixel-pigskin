@@ -47,7 +47,8 @@ function mqPump(){const now=mqNow();
 /* every frame of a game (p4.js update): the engine's tip line becomes a TIP; the queue moves */
 /* v5.81 (#498): the tip is a line of its own under the scoreboard, on a dark back, in both engines (it was small orange pixel text over the players, and STADIUM's 3D field covered it) */
 function mqTip(){try{const c=MQ.cur.top,on=!!(c&&c.kind==='TIP'&&!HL.rp&&!mqBanner()&&!sheetOpen()&&GMD&&!(TUT.on&&G.tut));let e=document.getElementById('mqtip');if(on&&!e){e=document.createElement('div');e.id='mqtip';e.setAttribute('role','status');document.getElementById('app').appendChild(e)}
- if(on&&e.textContent!==c.text)e.textContent=c.text;ctlWant('mqtip',on)}catch(e){quiet('mq:mqTip',e)}}
+ if(on){if(e.textContent!==c.text)e.textContent=c.text;e.className=n3Game()&&n3Bh(N3.cam)?'':driveL()?'tl':'tr'}   /* v6.73 (#892): on a low screen it stands on the open field, not over the top receiver (css) */
+ ctlWant('mqtip',on)}catch(e){quiet('mq:mqTip',e)}}
 function mqTick(){mqTip();try{if(G&&G.hotMsg){const t=G.tipTxt||(typeof HOT_TIP!=='undefined'?HOT_TIP():'');G.hotMsg=0;G.tipTxt=null;if(t)moment('TIP',t)}}catch(e){quiet('mq:mqTick',e)}mqPump()}
 /* v4.59 (#137): ONE place that says a sheet or dialog is open (the CSS rule in css-game.css is the same list) */
 function sheetOpen(){try{const o=ctlOverlays();return o.includes('sheet')||o.includes('pause')||o.includes('pauseSet')}catch(e){return false}}   /* v4.84 (#196): the same overlay list as the game controls (ctl.js) */

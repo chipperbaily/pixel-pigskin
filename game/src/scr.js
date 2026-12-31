@@ -28,7 +28,7 @@ function endGameShowCore(d){const{win,tie,gm,go}=d;try{if(win&&!(G&&G.trn))musFa
  cnPost(win);   /* v3.96: the COACH'S NOTE card under it (ai.js) */
  recPost();hlPost();pdaPost();show('post')}
 /* v6.04 (#614): HALFTIME is one page for every style (gst.js) */
-function showHalfShow(d){$('half').innerHTML=GST.half(d);show('half');try{musHype()}catch(e){quiet('scr:showHalfShow',e)}const b=$('bHalf');b.onclick=()=>{show('');d.cont()};try{b.focus({preventScroll:true})}catch(e){/*fine: focus*/}}   /* v4.20: B STADIUM STOMP once at halftime */
+function showHalfShow(d){if(!d.sb&&SBD.half(()=>showHalfShow(Object.assign({},d,{sb:1}))))return;$('half').innerHTML=GST.half(d);show('half');try{musHype()}catch(e){quiet('scr:showHalfShow',e)}const b=$('bHalf');b.onclick=()=>{show('');d.cont()};try{b.focus({preventScroll:true})}catch(e){/*fine: focus*/}}   /* v4.20: B STADIUM STOMP once at halftime */
 function toAskShow(d){const{start,n}=d;   /* v3.90: was the screen half of toAskDef (p3.js) */
  const e=scrOvMake('toask');   /* v4.89 (#205) */
  e.innerHTML=QBOX.html({t:'Their ball. Stop the clock?',x:`<p class="qbt">${'<i></i>'.repeat(n)}You have ${n} timeout${n===1?'':'s'}</p>`,b:[[n===1?'YES, USE IT':'YES, USE THEM','data-toq="1"'],[n===1?'NO, SAVE IT':'NO, SAVE THEM','data-toq="0"']]});
@@ -111,4 +111,4 @@ function pbpWatch(){ /* left the game, or something else took over: remove the s
  e.addEventListener('click',x=>{if(x.target.closest&&x.target.closest('#pbGo')){pbpBtn();return}if(PBP.dn){PBP.dn=0;return}if(PBP.on&&PBP.fin)pbpGo()});
  document.addEventListener('keydown',x=>{if(!PBP.on||GPZ.on)return;if(x.key==='Escape'){x.preventDefault();x.stopImmediatePropagation();pzOpen();return}   /* v5.92 (#575) */if(x.key==='Enter'||x.key===' '){x.preventDefault();x.stopImmediatePropagation();pbpBtn()}},true);
 })(); /* v2.21: no visibilitychange handler any more: a hidden page no longer goes on by itself, the report is still there when the player comes back */
-engOn('FINAL',d=>{try{cmFinal(d)}catch(e){endGameShow(d)}});   /* v4.16: the final whistle pull-out first (cm.js) */engOn('HALF',showHalfShow);engOn('ASK_DEFENSE',toAskShow);engOn('PLAY_RESULT',pbpOpen);engOn('RECAP',olRecapEv);   /* v5.36: my play's recap goes to the online room (ol.js); offline nobody takes it */
+engOn('FINAL',d=>{try{if(!SBD.final(d,()=>endGameShow(d)))cmFinal(d)}catch(e){endGameShow(d)}});   /* v4.16: the final whistle pull-out first (cm.js) */engOn('HALF',showHalfShow);engOn('ASK_DEFENSE',toAskShow);engOn('PLAY_RESULT',pbpOpen);engOn('RECAP',olRecapEv);   /* v5.36: my play's recap goes to the online room (ol.js); offline nobody takes it */

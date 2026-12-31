@@ -29,8 +29,8 @@ const OFF_CONCEPTS=[
 const OFX_FORMS=['DBL WING','SPLIT','TIGHT','EMPTY','TRIPS','BUNCH','2TE','STACKS','STACK','WIDE','MAX','TWINS','SPREAD','HEAVY','WING'];
 const OFX_K='pixelPigskin.ofxs',OFX_LV=['SIMPLE','BASIC','ADVANCED'];
 function ofxLv(){try{if(!styShows('bookLevels'))return'SIMPLE';   /* v4.57 (#135): CASUAL sees only SIMPLE, everywhere */
- if(S&&OFX_LV.includes(S.ofx))return S.ofx;const st=typeof styCur==='function'?styCur():'standard';return st==='casual'?'SIMPLE':st==='coach'?'ADVANCED':'BASIC'}catch(e){return'SIMPLE'}}
-function ofxSet(v){if(!S||!OFX_LV.includes(v))return;S.ofx=v;try{save()}catch(e){quiet('ofx:ofxSet',e)}ofxRedraw()}
+ if(S&&OFX_LV.includes(S.ofx))return S.ofx;const lv=ofxPick()._lv;if(OFX_LV.includes(lv))return lv;const st=typeof styCur==='function'?styCur():'standard';return st==='casual'?'SIMPLE':st==='coach'?'ADVANCED':'BASIC'}catch(e){return'SIMPLE'}}
+function ofxSet(v){if(!OFX_LV.includes(v))return;ofxPickSet('_lv',v);if(!S)return;S.ofx=v;   /* v6.67 (#892, 8): picked in the TRAINING ROOM's book it counted nowhere else: the last pick on this phone is what a new game or league starts with */try{save()}catch(e){quiet('ofx:ofxSet',e)}ofxRedraw()}
 const ofxForm=n=>{const s=String(n||'').toUpperCase();for(const f of OFX_FORMS)if(s.startsWith(f+' '))return f==='STACKS'?'STACK':f;return'BASE'};
 function ofxPick(){try{return JSON.parse(lsGet(OFX_K)||'{}')||{}}catch(e){return{}}}
 function ofxPickSet(k,n){const o=ofxPick();o[k]=n;lsSet(OFX_K,JSON.stringify(o))}

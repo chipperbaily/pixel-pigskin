@@ -12,9 +12,9 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  const r=await p.evaluate(()=>{const pp=window.__pp,G=pp.G(),S=pp.S(),o={};
   o.sits=[pp.tnSits({down:1,togo:10,los:30,hr:900}),pp.tnSits({down:3,togo:8,los:85,hr:50}),pp.tnSits({down:2,togo:3,los:50,hr:500}),pp.tnSits({down:4,togo:2,los:40,hr:500})].map(a=>a.join('+'));
   const seed=k=>{let s=k;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647};if(pp.G())pp.G().rs=k};   /* v3.96: the play rolls come from G.rs since v3.93: reset it too */const R0=Math.random;
-  const fam=d=>d.fam||pp.DC_FAM[d.id],isC=d=>{const{R,M}=pp.defRMZ(d);return pp.TN_COUNTER.def.SHORT(fam(d),d.hi|0,R,M)};   /* v3.99: the counter to SHORT from TN_COUNTER (drop-8 since v3.99; man before) */
+  const fam=d=>d.fam||pp.DC_FAM[d.id],isC=d=>{const{R,M}=pp.defRMZ(d);return fam(d)==='M'&&R<=0};   /* #874: man without a blitz (TN_MAN, tn.js) */   /* v3.99: the counter to SHORT from TN_COUNTER (drop-8 since v3.99; man before) */
   const share=(N)=>{let k=0;for(let i=0;i<N;i++){G.mode='presnap';const d=pp.pickDef();if(isC(d))k++}return k/N};
-  const sit3l=()=>{G.down=1;G.los=40;G.fd=50;G.clock=900;G.ot=false};   /* 1st & 10 at midfield: no situation rule leans the call */
+  const sit3l=()=>{G.down=1;G.los=40;G.fd=50;G.clock=900;G.ot=false;G.dsty='bal';G.me=G.op=0};   /* 1st & 10 at midfield: no situation rule leans the call */
   try{
    S.diff=6;S.dfx='advanced';sit3l();G.tnO={};seed(3);o.base=share(400);   /* v3.99: the SHORT counter (drop-8) lives in the ADVANCED defenses */
    for(let i=0;i<6;i++)pp.tnLog(G.tnO,['1'],['SHORT']);sit3l();o.read=pp.tnRead(G.tnO,['1'],false,['SHORT','MIDDLE','LONG','SCREEN','RUN']);seed(3);o.after=share(400);

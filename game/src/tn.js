@@ -25,33 +25,23 @@ function tnReadSit(e,strong,types){if(!e)return null;const W=e.tw||types.reduce(
 const TN_OFF=['SHORT','MIDDLE','LONG','SCREEN','RUN'];
 /* v4.00 PLAY-LEVEL COUNTERS (bulletin #34; claude/pixel-pigskin-prompt-play-counters.md). The tables come from the Bots chat's play matrix
    (claude/pixel-pigskin-play-matrix.md, people-calibrated bot, about 480 dropbacks a cell); Bots regenerates them when plays or defenses change.
-   PLAY_COUNTER = the 3 defenses that hold each shipped pass play best (best first); PLAY_HURTS = the 2 it gains the most against (for the coach's note). */
+   PLAY_HURTS = the 2 defenses each shipped pass play gains the most against (the coach's note and his TRY line only; no defense is called from it). PLAY_COUNTER is out (#893). */
 /* v4.71 (Bots #166): SMASH, SPREAD SPOT, TRIPS SNAG, EMPTY SPACING re-measured (16 defenses x 300 games; tite / six not in the 16, dropped for these four) */
 /* #706: the red zone plays, measured inside the 10 only (from the 8, 5 and 3, level 5: 300 snaps a defense on PIXEL, 150 on GRIDIRON) */
-const PLAY_COUNTER={"BACK LINE":["bear","drop8","c0"],"BACK SHOULDER":["bear","c1","c0"],"SWITCH":["c4","c6","c2m"],"BACK ANGLE":["sb","t2","c2"],"STACK SPLIT":["c1","bear","drop8"],"TE POP":["c1","c2","c2m"],"RUB SLANT":["t2","c1","c2"],"DOUBLE CROSS":["c2","t2","bear"],"2TE MESH":["drop8","2mrat","under"],"2TE POSTS":["c0","c1","2mrat"],"2TE RB SCREEN":["c3","tite","drop8"],"BUBBLE SCREEN":["2mrat","tite","drop8"],"BUNCH CORNER":["c3","c2","t2"],"BUNCH L HILO":["c3","c4","c2"],"BUNCH L SHOT":["c1","c0","2mrat"],"BUNCH MESH":["drop8","2mrat","c3"],"BUNCH SCREEN":["drop8","tite","t2"],"COMEBACKS":["t2","c2","c0"],"CORNER POST":["2mrat","c4","drop8"],"CURL COMEBACK":["t2","c2","tite"],"DAGGER":["c2","b1","t2"],"DBL WING DEEP":["b1","c1","2mrat"],"DBL WING MESH":["c3","c4","2mrat"],"DEEP CROSS":["t2","drop8","b1"],"DOUBLE POST":["b1","c2","c4"],"EMPTY DIG":["tite","c3","c2"],"EMPTY SPACING":["bear","pv","c2m"],"EMPTY TOSSER":["c4","tite","under"],"FLOOD":["c4","six","2mrat"],"FOUR VERTS":["c4","c2","b1"],"HEAVY SEAMS":["under","t2","c2"],"HEAVY SHOT":["c4","six","c1"],"LEVELS":["drop8","t2","c2"],"MAX LEVELS":["2mrat","drop8","c1"],"MAX POST DIG":["c1","2mrat","under"],"MAX SHOT":["tite","2mrat","drop8"],"MESH":["c2","t2","drop8"],"SAIL":["2mrat","c4","c1"],"SMASH":["under","fz","drop8"],"SPLIT FLARE":["tite","t2","c2"],"SPLIT SCREEN":["t2","c2","tite"],"SPLIT SEAMS":["2mrat","c1","b1"],"SPLIT SLANTS":["2mrat","c1","c4"],"SPREAD MILLS":["c1","c4","c3"],"SPREAD SPOT":["c2","t2","c4"],"STACK SHOT":["tite","2mrat","drop8"],"STACK SWITCH":["c4","drop8","b1"],"STACKS MESH":["c4","c3","tite"],"STACKS VERTS":["t2","c2","tite"],"STICK NOD":["2mrat","c0","c4"],"TE SEAM":["c2","t2","tite"],"TE SHALLOW":["t2","c2","tite"],"TIGHT CROSSERS":["2mrat","b1","c4"],"TIGHT L OVER":["2mrat","c2","t2"],"TIGHT L QUICKS":["c4","t2","c3"],"TIGHT RUBS":["under","c4","drop8"],"TIGHT VERTS":["2mrat","c0","c3"],"TRIPS FLOOD":["2mrat","c4","b1"],"TRIPS SNAG":["c2","b1","sb"],"TRIPS STICK":["c4","2mrat","t2"],"TRIPS WHEEL":["t2","tite","c2"],"TRIPS Y-CROSS":["drop8","2mrat","b1"],"TWINS MILLS":["c1","six","2mrat"],"TWINS SWITCH":["t2","c2","c3"],"WHEEL":["t2","tite","c2"],"WIDE CROSS":["c4","c3","b1"],"WIDE SWING":["2mrat","c1","b1"],"WING CROSS":["drop8","c4","2mrat"],"WING FLAT":["c4","drop8","c3"],"Y-OVER":["c4","c0","2mrat"]};
-/* v5.64 (#425, Gameplay): NEW's own counters. The play read above only reads plays that have a PLAY_COUNTER line, and eight pass plays had none
-   (ROLL SMASH, SPRINT OUT, SLUGGO, STUTTER GO, OUT AND UP, BOOTLEG, PA POST, PA SEAMS), so repeating one was never answered: the NEW GAME CHECK on pack 23
-   found ROLL SMASH to WR3 at 2.2 s +6.4 a dropback over the normal bot. In a NEW game (penOn) the read uses PLAY_COUNTER_NEW: the table above with those eight added
-   and TWINS SWITCH, SPREAD MILLS and MAX LEVELS re-measured, each the 3 defenses that held the play best in NEW on pack 23 (claude/pixel-pigskin-game-check-new-23.md,
-   about 100 dropbacks a play a defense, level 5); for ROLL SMASH and TWINS SWITCH (flagged), the defenses that held both the play and its repeated throw (80 snaps a defense).
-   SPREAD MILLS (drop8, c1, c4) and MAX LEVELS (under, drop8, c3), #429: their early in-cut throw holds against any callable defense (it matches the NFL's catch
-   rates, PC engine), but these hold the rest of the play better (pack 25, 1,200 snaps: SPREAD MILLS 3.62 -> 2.96 a dropback, MAX LEVELS 4.93 -> 3.88). CLASSIC keeps PLAY_COUNTER exactly. */
-/* v5.82 (#507, #509, Gameplay): measured on pack 37 (SIM, level 5, 80 snaps a defense, the repeated throw and the normal bot): ROLL SMASH to WR3 at 2.2 s is held
-   (both under 3 yd a dropback) only by bear (-6.5 / 0.5), c0 (-5.0 / 2.4) and fz (2.6 / 2.1); c3 and sb, its old answers, gave 7.4 and 10.8 to the repeat, so it was never
-   answered. TRIPS SNAG to WR2 at 1.6 s is held by no defense; the least bad are c2m (5.0), 2mrat (7.2) and bear (7.4); its old answers fz and c3 gave 8.1 and 10.8. Both
-   now answer with those. PIXEL's own table (PLAY_COUNTER) is unchanged. */
-const PLAY_COUNTER_NEW=Object.assign({},PLAY_COUNTER,{"BACK LINE":["six","2mrat","tite"],"BACK SHOULDER":["c4","2mrat","c6"],"SWITCH":["six","2mrat","b1"],"BACK ANGLE":["c0","b1","tite"],"STACK SPLIT":["tite","six","fz"],"TE POP":["2mrat","c0","six"],"RUB SLANT":["c0","2mrat","c2m"],"DOUBLE CROSS":["six","2mrat","c0"],"TRIPS SNAG":["c2m","2mrat","bear"],"ROLL SMASH":["bear","c0","fz"],"SPRINT OUT":["t2","c6","sb"],"SLUGGO":["c2m","c3","fz"],"STUTTER GO":["c2","drop8","c2m"],"OUT AND UP":["c2","c2m","drop8"],
- "BOOTLEG":["bear","t2","pv"],"PA POST":["pv","fz","c3"],"PA SEAMS":["c2m","drop8","c4"],"TWINS SWITCH":["c6","c4","pv"],"SPREAD MILLS":["drop8","c1","c4"],"MAX LEVELS":["under","drop8","c3"]});
-const tnPC=()=>{try{return typeof penOn==='function'&&penOn()?PLAY_COUNTER_NEW:PLAY_COUNTER}catch(e){return PLAY_COUNTER}};
+const tnGr=()=>{try{return typeof pxNew==='function'&&pxNew()}catch(e){return false}};
+/* #870, #893 (Dec 30): THERE IS NO LIST OF ANSWERS, on neither engine. A play called again and again is answered by its KIND (tnCounterDef: every call that is good against that kind), so a new or changed play needs no line and no measuring.
+   PLAY_COUNTER (78 plays, 3 defenses each) is out: whole games with it, by kind and with no play read at all came out the same, on PIXEL and on GRIDIRON (claude/pixel-pigskin-levels-893.md). */
+const tnHasC=nm=>!!tnPlType(nm);
+const tnPlType=nm=>{const p=(S&&S.plays||[]).find(q=>q&&q.name===nm)||NFLC.find(q=>q.name===nm);return p&&!p.run&&p.sit!=='end'?tnOffType(playType(p)):null};
+const tnPlTest=nm=>tnCounterDef(tnPlType(nm));   /* the test on a scheme, or null */
+const tnPlFirst=nm=>{const t=tnPlTest(nm),d=t&&DEF_BASIC.find(s=>{const{R,M}=defRMZ(s);return t(s.fam||DC_FAM[s.id],s.hi|0,R,M)});return d?d.id:'c2'};
 const PLAY_HURTS={"2TE MESH":["six","b1"],"2TE POSTS":["c2","t2"],"2TE RB SCREEN":["c0","b1"],"BUBBLE SCREEN":["c0","c1"],"BUNCH CORNER":["b1","six"],"BUNCH L HILO":["c0","six"],"BUNCH L SHOT":["c3","six"],"BUNCH MESH":["c1","six"],"BUNCH SCREEN":["b1","c1"],"COMEBACKS":["under","c3"],"CORNER POST":["c1","t2"],"CURL COMEBACK":["six","b1"],"DAGGER":["c0","six"],"DBL WING DEEP":["c4","c3"],"DBL WING MESH":["under","c0"],"DEEP CROSS":["six","c3"],"DOUBLE POST":["tite","under"],"EMPTY DIG":["six","c1"],"EMPTY SPACING":["c0","c1"],"EMPTY TOSSER":["six","c0"],"FLOOD":["under","t2"],"FOUR VERTS":["tite","c3"],"HEAVY SEAMS":["c1","b1"],"HEAVY SHOT":["under","tite"],"LEVELS":["c1","six"],"MAX LEVELS":["c0","b1"],"MAX POST DIG":["six","c0"],"MAX SHOT":["c2","t2"],"MESH":["under","c0"],"SAIL":["under","c0"],"SMASH":["c1","c2m"],"SPLIT FLARE":["c4","c3"],"SPLIT SCREEN":["b1","c0"],"SPLIT SEAMS":["t2","c2"],"SPLIT SLANTS":["c2","t2"],"SPREAD MILLS":["b1","c0"],"SPREAD SPOT":["b1","c1"],"STACK SHOT":["six","c1"],"STACK SWITCH":["under","tite"],"STACKS MESH":["b1","c1"],"STACKS VERTS":["c4","c0"],"STICK NOD":["c1","b1"],"TE SEAM":["c3","c0"],"TE SHALLOW":["c0","b1"],"TIGHT CROSSERS":["c0","six"],"TIGHT L OVER":["c0","six"],"TIGHT L QUICKS":["2mrat","c0"],"TIGHT RUBS":["c1","c0"],"TIGHT VERTS":["b1","c2"],"TRIPS FLOOD":["c0","t2"],"TRIPS SNAG":["fz","c3"],"TRIPS STICK":["six","c3"],"TRIPS WHEEL":["under","c3"],"TRIPS Y-CROSS":["under","t2"],"TWINS MILLS":["c0","drop8"],"TWINS SWITCH":["under","c0"],"WHEEL":["drop8","c0"],"WIDE CROSS":["drop8","c0"],"WIDE SWING":["c2","c4"],"WING CROSS":["t2","c2"],"WING FLAT":["c0","c2"],"Y-OVER":["t2","drop8"]};
-const TN_P={share:.35,min:4,w:[.6,.25,.15]};
+const TN_P={share:.35,min:4};
 /* log the play's name beside the type (e.p = calls by name in the situation, e.pn = the calls counted; saved with the book) */
 function tnLogP(book,sits,name){if(!name)return;for(const k of sits){const e=book[k];if(!e)continue;const p=e.p||(e.p={});p[name]=(p[name]||0)+1;e.pn=(e.pn||0)+1}}
 /* the play read for the coming snap: {play, share, n, sit} — a shipped pass play at 35%+ of my calls in a situation with 4+ calls — or null */
 function tnReadPlay(book,sits){let b=null;for(const k of sits){const e=book&&book[k];if(!e||!e.p||(e.pn|0)<TN_P.min)continue;
- for(const nm in e.p){if(!tnPC()[nm])continue;const sh=e.p[nm]/e.pn;if(sh>=TN_P.share&&(!b||sh>b.share))b={play:nm,share:sh,n:e.pn,sit:k}}}return b}
-/* which of the play's 3 counters (60 / 25 / 15) */
-function tnPlayDefIx(r){const w=TN_P.w;return r<w[0]?0:r<w[0]+w[1]?1:2}
+ for(const nm in e.p){if(!tnHasC(nm))continue;const sh=e.p[nm]/e.pn;if(sh>=TN_P.share&&(!b||sh>b.share))b={play:nm,share:sh,n:e.pn,sit:k}}}return b}
 /* the strongest read among the situations of the coming snap */
 function tnRead(book,sits,strong,types){let b=null;for(const k of sits){const r=tnReadSit(book&&book[k],strong,types||TN_OFF);if(r&&(!b||r.share>b.share))b=Object.assign({sit:k},r)}return b}
 /* how hard the computer reads, by level: 0 = not at all (levels 1 and 2: the old last-8 lean only), 1 = mild (3 to 8), 2 = strong (9 and 10) */
@@ -72,7 +62,15 @@ const TN_COUNTER={
  off:{MAN:'SHORT',ZONE:'LONG',TWO:'MIDDLE',BLITZ:'SCREEN',PREVENT:'SHORT'},
  DW:{BLITZ:'the blitz',TWO:'a two-deep shell',MAN:'man coverage',ZONE:'zone',PREVENT:'prevent'},
  OW:{SHORT:'quick throws',MIDDLE:'throws over the middle',LONG:'deep shots',SCREEN:'screens',RUN:'runs',MAX:'max-protect passes'}};
-function tnCounterDef(type){return TN_COUNTER.def[type]||null}
+/* #870, #874 (Dec 30) PIXEL'S OWN ANSWERS TO A HABIT, measured after the receivers run through the ball and man holds again (level 5, 1st and 2nd down, about 660 games, a throw's worth: yards, a pick -20):
+     quick throws     COVER 1 4.2, 2-MAN 3.3, drop-8 4.6, two deep in zone 4.5, one deep in zone 5.7   -> man, no extra rushers
+     over the middle  COVER 1 4.2, 2-MAN 3.6, drop-8 3.9, two deep in zone 4.7, one deep in zone 6.1   -> man, no extra rushers
+     deep             COVER 1 5.0, 2-MAN 4.1, drop-8 3.4, two deep in zone 4.7, one deep in zone 5.1   -> two deep in zone (2-MAN stays the answer to the other two; together they are 40% of all calls already, so a habit would change nothing)
+   SCREEN and RUN as in TN_COUNTER. off = what the coach's words name against a coverage (cn.js only). GRIDIRON keeps TN_COUNTER: measured there, 2-MAN is the best answer to deep plays. */
+const TN_MAN=(f,hi,R)=>f==='M'&&R<=0,TN_TWO=(f,hi,R)=>f==='Z'&&hi>=2&&R<=0;
+const TN_COUNTER_PX=Object.assign({},TN_COUNTER,{def:Object.assign({},TN_COUNTER.def,{SHORT:TN_MAN,MIDDLE:TN_MAN,LONG:TN_TWO}),fam:Object.assign({},TN_COUNTER.fam,{SHORT:'MAN',MIDDLE:'MAN',LONG:'TWO'}),off:Object.assign({},TN_COUNTER.off,{MAN:'LONG',ZONE:'MIDDLE',TWO:'MIDDLE'})});
+const tnC=()=>tnGr()?TN_COUNTER:TN_COUNTER_PX;
+function tnCounterDef(type){return tnC().def[type]||null}
 /* the chance to call the counter outright so that the counter family ends near the cap: base = its share without the read */
 const tnQ=(cap,base)=>base>=cap?0:clamp((cap-base)/(1-base),0,1);
 /* the defense features of a scheme for the book: f = family, hi = two-high, R = rushers past 4, M = man defenders */

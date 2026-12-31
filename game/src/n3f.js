@@ -9,10 +9,21 @@ const PK_HOST=new Set(['funGoals','funReplay','funParty']);
 const FN_ROWS=[{id:'funGoals',label:'CHALLENGES',help:'Small goals during a game, for stars.',kind:'switch',def:true,group:'FUN',scope:'fun'},
  {id:'funReplay',label:'AUTO REPLAY',help:'Your touchdowns and gains of 30 yards or more play again. Tap to skip.',kind:'switch',def:true,group:'FUN',scope:'fun'},
  {id:'funParty',label:'BIG CELEBRATIONS',help:'More confetti and a longer cheer for your touchdowns.',kind:'switch',def:true,group:'FUN',scope:'fun'}];
+/* v6.68 (#890): the words no longer say ARCADE only; MOVES names the dive and leap only where they happen */
+const FN_HELP={fun:()=>fnCan('funTrick')?'Trick plays, spins, stiff arms and more. Turn off any you do not like.':'Extras for ARCADE. Turn off any you do not like.',funTrick:()=>'Adds the flea flicker, the halfback pass and the hook and lateral to your play call.',
+ funMoves:()=>'Swipe on a run: forward is a stiff arm, back is a spin, sideways is a juke.'+(fnCan('funGrab')?' Tap while a pass is in the air to dive or leap for it.':fnCan('funMoves')?' In ARCADE, tap while a pass is in the air to dive or leap for it.':' Tap while a pass is in the air to dive or leap for it.')};
 /* the pack's list with the game's rows behind their own group */
-function fnRows(a){try{if(!Array.isArray(a)||!a.some(o=>o&&o.id==='style'))return a;const out=a.filter(o=>o&&!PK_HOST.has(o.id));for(const r of FN_ROWS){if(r.scope==='fun'&&!out.some(o=>o.id==='fun'))continue;let k=-1;out.forEach((o,i)=>{if(o.group===r.group)k=i});out.splice(k<0?out.length:k+1,0,r)}return out}catch(e){return a}}
-const fnArc=()=>{try{const o=n3Game()&&pkoOpts();return o&&o.style==='arcade'?o:null}catch(e){return null}};
-const fnOn=id=>{const o=fnArc();return!!(o&&o.fun===true&&o[id]===true)};
+function fnRows(a){try{if(!Array.isArray(a)||!a.some(o=>o&&o.id==='style'))return a;const out=a.filter(o=>o&&!PK_HOST.has(o.id));for(const r of FN_ROWS){if(r.scope==='fun'&&!out.some(o=>o.id==='fun'))continue;let k=-1;out.forEach((o,i)=>{if(o.group===r.group)k=i});out.splice(k<0?out.length:k+1,0,r)}return out.map(o=>o.id!=='fun'&&o.scope!=='fun'?o:Object.assign({},o,{sim:!fnPk()&&typeof o.sim==='boolean'?o.sim:fnCan(o.id)},FN_HELP[o.id]?{help:FN_HELP[o.id]()}:null))}catch(e){return a}}
+/* v6.68 (#890, owner): FUN works on GRIDIRON without ARCADE too. In SIM each extra shows and counts only if the pack can do it: its own flag. Before a pack is loaded the kept list knows (sim, saved with it, pk.js); no list yet: pack 76 has tricks and moves.
+   fnSim(e) = this row doesn't need ARCADE. The setup then asks for each by name (trickOk, movesOk, grabOk, hotOk, slowOk); ARCADE goes on reading setup.opts */
+const FN_SIM={funTrick:['trickAny',76],funMoves:['movesAny',76],funHot:['hotAny'],funSlow:['slowAny'],funGrab:['grabAny']};
+const fnPk=()=>typeof PPNEW!=='undefined'&&!!PPNEW&&typeof PPNEW.play==='function';
+const fnCan=id=>{try{const c=FN_SIM[id];if(!c)return(id==='fun'||PK_HOST.has(id))&&fnCan('funTrick');return fnPk()?!!PPNEW[c[0]]:!!c[1]&&THR.has(c[1])}catch(e){return false}};
+const fnSim=e=>!!e&&e.sim===true;
+const fnOn=id=>{try{const o=n3Game()&&pkoOpts();return!!(o&&o.fun===true&&o[id]===true&&(o.style==='arcade'||fnCan(id)))}catch(e){return false}};
+/* he can dive or leap for the ball: ARCADE's MOVES, in SIM from the pack that says grabAny on */
+const fnGrab=()=>{try{if(trnMvOk()&&!G.dfo&&fnCan('funGrab'))return true;const o=pkoOpts();return!!(o&&o.fun===true&&o.funMoves===true&&(o.style==='arcade'||fnCan('funGrab')))}catch(e){return false}};
+{const s0=peSetup;peSetup=function(){const r=s0.apply(this,arguments);try{if(r&&!r.kick&&G&&G.poss==='me'&&!G.dfo&&r.opts&&r.opts.style!=='arcade'){if(fnOn('funTrick')&&!G.pat)r.trickOk=true;if(fnOn('funMoves')){r.movesOk=true;if(fnCan('funGrab'))r.grabOk=true}if(fnOn('funHot'))r.hotOk=true;if(fnOn('funSlow'))r.slowOk=true}}catch(e){quiet('n3f:peSetup',e)}return r}}
 /* the TRICK plays (a tab of their own on the sheet, plc.js) */
 const fnTricks=()=>{try{return(fnOn('funTrick')||trnArc()||trnTkOk())&&typeof penTricks==='function'?penTricks():[]}catch(e){return[]}};
 const fnTrkOn=()=>{try{return!!(typeof PEN!=='undefined'&&PEN.trk&&n3Game()&&callPlay()===PEN.trk)}catch(e){return false}};
