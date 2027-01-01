@@ -468,7 +468,6 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
    Nothing is wider than the screen; the phone's top row of categories wraps (no hidden category); the light theme's selected category is white on navy. */
 
 /* v4.40 (#96 part 3): the INSTALL card stays light-on-dark in the light theme; a long THEIR DRIVE list scrolls under the score line instead of pushing it up under MENU */
-#pbp{justify-content:safe center;overflow-y:auto}
 /* v4.40 (bulletin #97, owner: "need to stop these overlaps with the orange text and menu button"): THEIR LAST CALL and the THEY'RE EXPECTING line sit in their own strip
    in the headroom rows right under the scoreboard (fit() keeps at least --hs px of headroom above the field), from MENU's right edge to the right side: regular font, nothing over the field. */
 .hstrip{position:absolute;z-index:6;top:var(--ct);left:calc(var(--pl) + max(60px,calc(64px*var(--k))) + 20px);right:calc(var(--pr) + 8px);height:var(--hsh,18px);display:flex;align-items:center;gap:10px;pointer-events:none;overflow:hidden}
@@ -477,7 +476,6 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 #app:not(.gm) .hstrip{display:none}
 /* v4.40 (#98): HOME's quiet music toggle */
 /* v4.40 (#98 2): the THEIR DRIVE result line wraps to a second line instead of being cut */
-#pbp .rb{height:auto;min-height:40px;white-space:normal;flex-wrap:wrap;row-gap:2px;padding-top:4px;padding-bottom:4px;line-height:1.25}
 /* v4.53 (#126 18): the REPLAY caption sits under the scoreboard, never on the game clock */
 
    /* v4.54 (#127 14): UPRIGHT PLAY TURNS shows only while UPRIGHT PLAY is ON */
@@ -522,7 +520,6 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 #app .btn.alt:not(.pc):not(.tb),#app .btn.xs,#app .btn.bks,#app .stk .btn,#app .abar .btn.alt,:is(#gpl,#gpz) .bt:not(.p),#ckm .btn{font-family:'Atk',sans-serif!important;font-weight:700!important;letter-spacing:0!important;text-shadow:none;font-size:max(14px,.9em)}
 #app #nav .s,#app #sub button{font-family:'Atk',sans-serif!important;font-weight:700;letter-spacing:0}
 #app :is(.dv,.sdt,.hbd) :is(td,th,span,b,small){font-family:'Atk',sans-serif!important;letter-spacing:0}
-#pbp .pr .dn,#pbp .tg{font-family:'Atk',sans-serif!important;font-weight:700!important;font-size:13px!important}
 #app .rcph,#app :is(#half,#post) h4{font-family:'Atk',sans-serif;font-weight:700;letter-spacing:0}
 
 /* v5.42 (#336 1): card descriptions wrap before they are cut off, where the card has room: the offense lines (PLAYBOOK, the call sheet, the play info) take 2 lines, and on an iPad (900+ px wide, 600+ high) 3, as do the defense card lines under CALL YOUR DEFENSE */
@@ -580,7 +577,7 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select{f
 @media (max-width:420px){#app #mbody .nlg .cc:has(>[data-lk]){flex-wrap:wrap}#app #mbody .nlg .cc>.btn[data-lk]{flex:1 1 45%!important}}
 #n3kh{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--pb,0px) + 14px);z-index:6;background:var(--c-n3bnb);color:var(--c-n3bnk);border-radius:6px;padding:8px 12px;font:700 12px/1.3 'Atk',sans-serif;pointer-events:none;max-width:70%;text-align:center}#n3kh[hidden]{display:none!important}   /* v5.78 (#460): what to do in a kick */
 /* v5.78 (#468): EXIT TUTORIAL, the corner across from PLAY CALL */
-#tutx{position:absolute;z-index:45;right:calc(var(--pr) + 8px);top:calc(var(--bh) + 6px);min-width:0;height:44px;min-height:44px;padding:0 12px;font:700 14px/1 'Atk',sans-serif;border:3px solid var(--c-pzh)}
+#tutx.kk{top:calc(var(--bh) + 40px)!important}#tutx{position:absolute;z-index:45;right:calc(var(--pr) + 8px);top:calc(var(--bh) + 6px);min-width:0;height:44px;min-height:44px;padding:0 12px;font:700 14px/1 'Atk',sans-serif;border:3px solid var(--c-pzh)}
 /* v5.78 (#470): the game's MENU and LEAVE panels: compact, one quiet frame, buttons of one width */
 #gpz .pzp{width:min(300px,100%);min-width:0;box-sizing:border-box;border:2px solid var(--c-line);border-radius:8px;padding:14px;gap:8px;background:var(--c-pzb)}
 @media (max-height:420px){#gpz .pzp{padding:10px 14px 12px;gap:6px}}
@@ -636,14 +633,21 @@ html.txl #ttl button small{white-space:normal!important;overflow:visible!importa
 /* v5.92 (#575): one ring for the picked button on every menu, by the keyboard or a controller (html.kb) */
 html.kb #app :is(button,select,input,textarea,summary,a,[role=button],[data-p]):focus{outline:4px solid #4ea3ff!important;outline-offset:-4px!important;box-shadow:inset 0 0 0 6px #000,0 0 0 3px #000!important}
 /* their drive is out of sight under MENU (it waits) */
-body.pzon :is(#pbp,#drvf){visibility:hidden}
+body.pzon #pbp{visibility:hidden}
 /* v5.92 (#575 8): CONTROLS */
 #ctrp .ctrpb{width:min(100%,1180px);margin:0 auto;text-align:left;display:flex;flex-direction:column;gap:12px}#ctrp .hph{width:min(100%,1180px);margin:0 auto}
 #app .stk:has(>[data-ctrp]){max-width:340px}
 #padw .padb{width:min(100%,720px);margin:0 auto;text-align:center;font:16px/1.4 'Atk',sans-serif;color:var(--c-text);display:flex;flex-direction:column;gap:10px}#app #padw .padq{font-size:20px;font-weight:700;margin:12px 0 0}#padw .row{justify-content:center}   /* v5.93 (#596): SET UP CONTROLLER */
-/* v5.93 (#603): EXPLAIN */
-#xpl :is(.hph,.xpll,.xplb){width:min(100%,820px);margin:0 auto}#app #xpl .hph{display:flex;align-items:center;justify-content:space-between;gap:12px}#xpl .ctn{color:var(--c-mut);font:14px/1.3 'Atk',sans-serif}
-#xpl .xpll{text-align:left;font:16px/1.35 'Atk',sans-serif;color:var(--c-text);padding:6px 0}#xpl .xpll>div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--c-line)}#xpl dt{flex:0 0 116px;color:var(--c-lab);font-weight:700}#xpl dd{margin:0}#xpl .xpn dd{color:var(--c-hd)}#app #xpl .xplb{justify-content:flex-end;padding-top:8px}#app #xpl .xplb .btn{margin:0;min-height:44px}
+/* v5.93 (#603), v6.78 (#940 part 3): WHY?, xpl.js: the play beside the words on a big screen (.wd), the words alone on a phone, .whf = the play over the whole screen */
+#app #xpl{padding:0;text-align:left;font-family:'Atk',sans-serif}#xpl .whin{box-sizing:border-box;width:min(100%,1320px);min-height:100%;margin:0 auto;padding:10px max(20px,var(--pr,0px)) 10px max(20px,var(--pl,0px));display:flex;flex-direction:column;gap:8px}#xpl .whin.wd{padding:22px 26px;gap:18px}
+#app #xpl .hph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}#xpl .ctn{color:var(--c-mut);font:16px/1.3 'Atk',sans-serif}#xpl .whg{flex:1 1 auto}
+#app #xpl .whbig{margin:0 0 4px;font:700 20px/1.25 'Atk',sans-serif!important;color:var(--c-text)}#app #xpl .wd .whbig{font-size:24px!important;margin-bottom:8px}#app #xpl .whn{margin:10px 0 0;font:16px/1.35 'Atk',sans-serif;color:var(--c-lab)}
+#xpl .xpll{margin:0;font:16px/1.35 'Atk',sans-serif;color:var(--c-text)}#xpl .xpll>div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--c-line)}#xpl .wd .xpll{font-size:17px}#xpl .wd .xpll>div{padding:10px 0}#xpl dt{flex:0 0 116px;color:var(--c-lab);font-weight:700}#xpl dd{margin:0;min-width:0}
+#app #xpl .row{display:flex;flex-wrap:wrap;gap:8px;margin:0;align-items:center;justify-content:flex-start}#app #xpl .row .btn{margin:0;min-height:44px}#xpl .xplb i{flex:1}
+#xpl .whb{display:flex;flex-direction:column;gap:10px;min-width:0}#xpl .whb.none{display:none}#xpl .whpic{position:relative;aspect-ratio:960/488;background:#17351d;border:2px solid var(--c-line);overflow:hidden}#xpl .whpic canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#app #xpl .whcap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:8px 12px;background:rgba(6,10,19,.9);color:#fff;font:700 18px/1.3 'Atk',sans-serif!important}#app #xpl .whcap[hidden]{display:none}
+@media (min-width:1000px){#xpl .wd:not(.nof) .whg{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:start}}@media (max-width:999px){#xpl .wd .whg{display:flex;flex-direction:column;gap:18px}}
+#xpl .whf{position:absolute;inset:0;background:#060a13;z-index:3}#xpl .whf .whb,#xpl .whf .whpic{position:absolute;inset:0;aspect-ratio:auto;border:0}#app #xpl .whf .whc{position:absolute;z-index:2;right:calc(12px + var(--pr,0px));top:calc(10px + var(--pt,0px));justify-content:flex-end;max-width:calc(100% - 24px)}#app #xpl .whf .whcap{padding:10px calc(20px + var(--pr,0px)) 10px calc(20px + var(--pl,0px))}
 /* v5.93 (#604): CONTROLS' cards */
 #app #ctrp .cthd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}#app #ctrp .cthd .mh{margin:0}#app #ctrp .cthd .btn{margin:0;min-height:44px}#ctrp .ctt{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}#ctrp .ctn{margin-left:auto;color:var(--c-mut);font:14px/1.3 'Atk',sans-serif}
 #ctrp .ctg{display:grid;gap:10px}#ctrp .ct2{grid-template-columns:repeat(2,minmax(0,1fr))}#app #ctrp h2{margin:0;font:700 18px/1.2 'Atk',sans-serif;color:var(--c-text)}

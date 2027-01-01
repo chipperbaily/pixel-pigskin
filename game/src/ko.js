@@ -16,8 +16,10 @@
 const KO=(()=>{
  const KEY='pixelPigskin.ko',NAMES=['ROUND OF 32','ROUND OF 16','QUARTERFINAL','SEMIFINAL','FINAL'],STEPS=[1,3,5,10],Q=[60,60,60,90,90];
  /* W: how far from your rating each round's team plays, at a rating of 200 / 500 / 800 (a straight line between, flat outside). EASIER since Dec 29 (owner: "make it easier"): an even player should win about 80 / 75 / 70 / 62 / 50 of 100, 1 title in 8 (it was 1 in 12 to 15).
-    LOW: on GRIDIRON a new player gains little from a lower rating (the pack's levels stop at 1), so there the team itself is weaker too, by this much of its 5; gone at 500 */
- const W={px:[[-290,-370,-560],[-230,-290,-450],[-180,-235,-360],[-75,-105,-160],[0,0,0]],gi:[[-300,-560,-530],[-250,-390,-440],[-250,-280,-350],[-110,-105,-170],[0,0,0]]},LOW=[1.5,1,.5,0,0];
+    LOW: on GRIDIRON a new player gains little from a lower rating (the pack's levels stop at 1), so there the team itself is weaker too, by this much of its 5; gone at 500.
+    GRIDIRON on SIM (#891, Dec 31, TEST 33, whose coverage follows the picked level): measured again, 300 games a round. The old gi rows won 90 / 88 / 83 at 500; LOW was 1.5 / 1 / .5.
+    PIXEL on the levels of #904: 200 and 500 fit as they were, at 800 the first three rounds were won 91 / 85 / 77, so nearer now (-560, -450, -360 before) */
+ const W={px:[[-290,-370,-410],[-230,-290,-330],[-180,-235,-260],[-75,-105,-150],[0,0,0]],gi:[[-300,-260,-340],[-250,-230,-280],[-250,-200,-215],[-110,-70,-90],[0,0,0]]},LOW=[.8,.8,.5,0,0];
  const lin=(r,a,b,c)=>r<=200?a:r<500?a+(b-a)*(r-200)/300:r<800?b+(c-b)*(r-500)/300:c;
  const off=(k,r,eng)=>Math.round(lin(r,...W[eng==='new'?'gi':'px'][k])),low=(k,r,eng)=>eng==='new'?lin(r,LOW[k],0,0):0;
  let M=null;const num=v=>Number.isInteger(v)&&v>=0,ten=a=>Array.isArray(a)&&a.length===10&&a.every(num);

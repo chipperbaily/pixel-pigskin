@@ -52,7 +52,7 @@ async function aiAsk(facts){
 function rcpRecOf(id,me){try{const L=S.lg;if(L&&L.rec){const r=L.rec[me?(S.std?S.stm:L.me):id];if(r)return r}if(me&&!S.lg)return{w:S.w|0,l:S.l|0,t:S.t|0}}catch(e){quiet('ai:rcpRecOf',e)}return null}
 function rcpGameIn(gm,go,title){
  const o=G.opp||{},mr=rcpRecOf(null,true),orr=o.id!=null?rcpRecOf(o.id,false):null;
- const n=S.names||{},po=S.phase==='playoff';
+ const n=glNames(),po=S.phase==='playoff';
  return{me:Object.assign({name:S.name},mr||{}),op:Object.assign({name:o.name},orr||{}),score:[gm,go],qs:G.qs,ot:!!G.ot,slog:G.slog||[],st:G.st,ost:G.ost,pl:G.pl,qb:n.qb||'',
   big:G.bigp||[],playoff:po,title:!!title,round:po?'PLAYOFFS':null,half:typeof G.htFact==='string'?G.htFact:null}}   /* v4.12: the 2nd-half plan sentence (tl.js) */
 /* rcBuild (p3.js) calls this after each of my snaps: the big plays (a touchdown, a turnover, a gain of 20 or more) */
@@ -82,14 +82,18 @@ function rcpSeason(){try{
  if(L){const me=S.std?S.stm:L.me,r=L.rec[me]||{},ch=L.teams[L.champ];x0={team:S.name,w:r.w,l:r.l,t:r.t,over:S.over==='champ'?'champ':S.over==='elim'?'lost':'missed',champ:ch&&L.champ!==me?ch.name:'',season:S.season}}
  else x0={team:S.name,w:S.w,l:S.l,t:S.t,over:S.over==='champ'?'champ':S.over==='elim'?'lost':'missed',season:S.season};
  const gl=Array.isArray(S.gl)?S.gl:[];x0.best=rcpBestWin(gl);
- const f=seasonFacts(x0);try{const pf=L&&typeof ssPoFinish==='function'?ssPoFinish(L):null;f.kind='a recap of the WHOLE season (regular season and playoffs), not of one game';if(pf)f.playoffs=pf.txt}catch(e){quiet('ai:rcpSeason',e)}   /* v4.73 (#155) */
+ const f=seasonFacts(x0);try{const pf=L&&typeof ssPoFinish==='function'?ssPoFinish(L):null;f.kind='a recap of the WHOLE season (regular season and playoffs), not of one game';if(pf)f.playoffs=pf.txt;if(pf&&f.over==='lost'&&/^won the/.test(pf.txt))f.over='conf'}catch(e){quiet('ai:rcpSeason',e)}   /* v4.73 (#155) */
  const sea=document.getElementById('season');if(!sea)return;
  const kept=S.rcs&&S.rcs.s===S.season&&S.rcs.x?S.rcs.x:null,x=kept||seasonRecap(f);   /* v4.73 (#155): written once per season and kept (S.rcs), not rewritten each time the screen opens */
  const d=document.createElement('div');d.innerHTML=rcpCard('rcps','SEASON RECAP',x);const p=sea.querySelector('.sovn')||sea;p.appendChild(d.firstChild);{const m=document.createElement('button');m.type='button';m.className='sova';m.dataset.sov='more';m.textContent='MORE';m.setAttribute('aria-expanded','false');document.getElementById('rcps').appendChild(m)}   /* v6.07: one line on the page, MORE opens it (sov.js) */
  if(!kept){S.rcs={s:S.season,x:{head:x.head,body:x.body}};try{save()}catch(e){quiet('ai:rcpSeason',e)}}
  if(!kept||!kept.ai)aiAsk(f).then(a=>{if(!a)return;a.ai=1;rcpPaint('rcps',a);try{S.rcs={s:S.season,x:{head:a.head,body:a.body,ai:1}};save()}catch(e){quiet('ai:rcpSeason',e)}})}catch(e){quiet('ai:rcpSeason',e)}}
 /* the best win of this season, from the game log, when its records say so (a record that doesn't fit is skipped) */
-function rcpBestWin(gl){try{let b=null;for(const r of gl){if(!Array.isArray(r)||r[0]!==(S.season|0)||!(r[4]>r[5]))continue;
+function rcpBestWin(gl){try{let b=null;
+ const T=S.std;if(T&&T.teams&&Array.isArray(T.res)&&T.ssn===(S.season|0)){const me=S.stm|0;   /* v6.76: a league keeps every result, so a win he skipped counts too (the game log has only the games he played) */
+  for(const r of T.res){const h=r.h===me;if(!h&&r.a!==me)continue;const p=r.sc[h?0:1],q=r.sc[h?1:0];if(p>q&&(!b||p-q>b.m))b={m:p-q,name:T.teams[h?r.a:r.h].nm,score:p+'-'+q}}
+  if(b)return{name:b.name,score:b.score}}
+ for(const r of gl){if(!Array.isArray(r)||r[0]!==(S.season|0)||!(r[4]>r[5]))continue;
   const nm=typeof r[2]==='string'?r[2]:S.lg&&S.lg.teams&&S.lg.teams[r[2]]?S.lg.teams[r[2]].name:'';if(!nm)continue;const m=r[4]-r[5];if(!b||m>b.m)b={m,name:nm,score:r[4]+'-'+r[5]}}
  return b?{name:b.name,score:b.score}:null}catch(e){return null}}
 /* ---------- the recaps kept on this phone ---------- */

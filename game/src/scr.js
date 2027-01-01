@@ -33,82 +33,34 @@ function toAskShow(d){const{start,n}=d;   /* v3.90: was the screen half of toAsk
  const e=scrOvMake('toask');   /* v4.89 (#205) */
  e.innerHTML=QBOX.html({t:'Their ball. Stop the clock?',x:`<p class="qbt">${'<i></i>'.repeat(n)}You have ${n} timeout${n===1?'':'s'}</p>`,b:[[n===1?'YES, USE IT':'YES, USE THEM','data-toq="1"'],[n===1?'NO, SAVE IT':'NO, SAVE THEM','data-toq="0"']]});
  scrOvShow('toask');try{e.querySelector('.y').focus({preventScroll:true})}catch(x){/*fine: focus*/}e.onclick=x=>{const b=x.target.closest&&x.target.closest('[data-toq]');if(!b)return;scrOvHide('toask',true);toAnswer(b.dataset.toq==='1',start)}}
-/* ---------- v2.15 PLAY-BY-PLAY: the opponent's drive as a quick list (a DOM overlay over the game screen; the numbers are simOpp's, it only shows them) ----------
-   Shown only with PLAY DETAIL ON (hp.js), never online (olHand does not come here), never with window.__PBPOFF. PBP_MS = the whole screen in ms.
-   Timing: n lines, one every step = clamp(PBP_MS*.75/n, 90, 300) ms, then the result stays until the player goes on. SKIP or a tap jumps to the end;
-   reduced motion shows the end at once. v2.21: NOTHING goes on by itself: the screen stays on the result bar with CONTINUE until the player taps CONTINUE (or anywhere), also on a hidden page. Leaving the game removes it and clears the timers. Nothing here is saved. */
-const PBP_MS=2000;
-const PBP={on:0,g:null,s:null,done:null,i:0,fin:0,tm:0,wd:0,cum:0,n:0,dn:0};
-const pbpWant=s=>!window.__PBPOFF&&!OL.on&&!!G&&!!GMD&&(dtIsOn()||styShows('driveField'))&&!!s&&Array.isArray(s.pl)&&s.pl.length>0;   /* v4.97 (#206 D): CASUAL shows its drive on the field (drv.js) */
-const pbpT=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
-const pbpPl=n=>n+(n===1?' play':' plays');
-function pbpClear(){clearTimeout(PBP.tm);clearInterval(PBP.wd);PBP.tm=0;PBP.wd=0;PBP.on=0;PBP.g=null;PBP.s=null;PBP.done=null;
- const e=document.getElementById('pbp');if(e){e.classList.remove('on','big');e.innerHTML=''}}
-function pbpOpen(d){const{s,done}=d;   /* v3.90: the PLAY_RESULT listener (was pbpShow, p3.js): their drive's list; d.begin() is the engine's mode change, at the same moment */
- if(!d.full&&styShows('driveField'))return drvOpen(d);   /* v4.97 (#206 D): CASUAL: the panel over the field; its 'See their drive' comes back here with full */
+/* ---------- v6.75 (#916, ART's picture; v2.15 before): THEIR DRIVE is ONE result page for every style ----------
+   It took the place of the list that came in line by line (STANDARD, COACH), the small box over the field (CASUAL) and the OPPONENT DRIVE banner (PLAY DETAIL off). Everything is there at once; drv.js draws it.
+   Never online (olHand does not come here), never with window.__PBPOFF. Here: when it opens, what goes on, and what takes it away. The engine's done() runs once.
+   STANDARD and COACH wait for a tap (anywhere, YOUR BALL, A, Enter, Space). CASUAL goes on after PBP_CAS ms, not while PLAYS is open, not under MENU, not on a hidden page. B, Esc: BACK from PLAYS, else MENU. */
+const PBP_CAS=3000,PBP_HOLD=400;
+const PBP={on:0,g:null,s:null,done:null,fin:0,list:0,wd:0,left:0,t0:0};
+const pbpWant=s=>!window.__PBPOFF&&!OL.on&&!!G&&!!GMD&&!!s&&Array.isArray(s.pl)&&s.pl.length>0;
+function pbpClear(){clearInterval(PBP.wd);PBP.wd=0;PBP.on=0;PBP.fin=0;PBP.list=0;PBP.g=null;PBP.s=null;PBP.done=null;
+ const e=document.getElementById('pbp');if(e){e.classList.remove('on');e.innerHTML=''}}
+function pbpDraw(){const e=$('pbp');if(!e||!PBP.on)return;e.innerHTML=PBP.list?TDR.list(PBP.s):TDR.page(PBP.s);const b=e.querySelector(PBP.list?'#pbPl':'#pbGo');if(b)try{b.focus({preventScroll:true})}catch(x){/*fine: focus*/}}
+function pbpOpen(d){const{s,done}=d;   /* the PLAY_RESULT listener (was pbpShow, p3.js); d.begin() is the engine's mode change, at the same moment */
  pbpClear();const e=$('pbp');if(!e)return false;
- PBP.on=1;PBP.g=G;PBP.s=s;PBP.done=done;PBP.i=0;PBP.fin=0;PBP.cum=0;PBP.n=s.pl.length;d.begin();
- const big=innerHeight>=640,me=S.name,op=G.opp.name,c1=myC().c,c2=G.oc.c,L=s.pl;
- e.classList.toggle('big',big);
- e.innerHTML=`<div class="ph" role="group" aria-label="Their drive"><span class="tm"><i style="background:${c1}"></i><b>${hmEsc(abPair(me,op)[0])}</b><em class="us" id="pbS1">${G.me}</em></span><span class="tm"><i style="background:${c2}"></i><b>${hmEsc(abPair(me,op)[1])}</b><em id="pbS2">${G.op}</em></span><span class="ptt">THEIR DRIVE</span><button type="button" class="pbtn" id="pbGo">SKIP</button></div>`+
-  `<div class="pls" id="pbL" aria-live="off"></div>`+
-  `<div class="ys" id="pbY"><span class="ez l" style="background:${c2}"><b>${hmEsc(abPair(me,op)[1])}</b></span><span class="ez r" style="background:${c1}"><b>${hmEsc(abPair(me,op)[0])}</b></span>${[...Array(11)].map((_,k)=>`<u style="left:${(10+k*10)/120*100}%"></u>`).join('')}<span class="yb" id="pbYB"></span><span class="dm" id="pbDM"></span></div>`+
-  `<div class="rb" id="pbR"></div>`;
- e.classList.add('on');
- const l=$('pbL');l.style.flex='1 1 0';l.style.height='';const rh=big?44:28,h=l.clientHeight,k=Math.max(1,Math.min(Math.floor((h+2)/(rh+2)),L.length));l.style.flex='none';l.style.height=(k*(rh+2)-2)+'px'; /* as many whole rows as fit; v3.51: but no more than the drive has (on a tall screen the block stays centered) */
- pbpBall(-1);pbpBar();
- try{$('pbGo').focus({preventScroll:true})}catch(x){quiet('scr:pbpOpen',x)}
- PBP.wd=setInterval(pbpWatch,100);
- const rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
- if(rm||DCN.seen())pbpAll(); /* v2.21: reduced motion shows the final state at once and waits for CONTINUE (no timer) */
- else{const n=L.length,step=clamp(PBP_MS*.75/n,90,300);PBP.step=step;PBP.tm=setTimeout(pbpLine,step)}
- return true}
-function pbpRow(p,i,last){
- const chip=p.dn+'&'+(100-p.sp<=p.tg?'GOAL':p.tg),spot=p.sp<=50?'Own '+Math.round(p.sp):'Your '+Math.round(100-p.sp);
- const tag=p.to?'<span class="tg a">TIMEOUT</span>':p.td?'<span class="tg t">TOUCHDOWN</span>':p.bad?'<span class="tg b">TURNOVER</span>':p.fd?'<span class="tg f">1ST DOWN</span>':'';
- return`<div class="pr${last?' new':''}"><span class="dn">${chip}</span><span class="sp">${sc(hmEsc(spot))}</span><span class="ds">${sc(hmEsc(p.desc))}</span>${tag}</div>`}
-function pbpBall(i){ /* i = the last line shown (-1 = none yet): the ball is where that play ended */
- const s=PBP.s,L=s.pl,st=L[0].sp;let x=st;if(i>=0)x=i+1<L.length?L[i+1].sp:(s.kind==='td'?100:s.spEnd);x=clamp(x,0,100);
- const yb=$('pbYB'),dm=$('pbDM');if(!yb||!dm)return;
- yb.style.left=(10+Math.min(st,x))/120*100+'%';yb.style.width=Math.abs(x-st)/120*100+'%';dm.style.left=(10+x)/120*100+'%'}
-function pbpBar(){
- const e=$('pbR');if(!e)return;const s=PBP.s;
- if(!PBP.fin){const n=Math.min(PBP.i,s.plays);e.innerHTML=`<span class="ln">${sc('Drive time '+pbpT(PBP.cum)+' · '+pbpPl(n))}</span>`;return}
- const k=s.sub,t=pbpT(s.time),n=pbpPl(s.plays);let tag,col,line;
- if(k==='td'){tag='TOUCHDOWN +'+s.pts;col='g';line=n+', '+s.yd+' yds, drive time '+t+(s.try==='two'?(s.tryGood?'. Try for two: good':'. Try for two: no good'):'')}   /* v2.37: the try for two is told on the result bar */
- else if(k==='fg'){tag='FIELD GOAL +'+s.pts;col='g';line=n+', '+s.yd+' yds, drive time '+t}
- else if(k==='cut'){const tied=s.endOf==='game'&&!G.ot&&G.me===G.op+(s.pts||0),tt=s.tags&&s.tags.length&&!s.kneels?s.tags.slice(0,3).join(', ')+' · ':'';tag=tied?'TIED · OVERTIME':s.kneels?'KNEEL':'TIME EXPIRES';col='a';line=tt+n+', drive time '+pbpT(Math.ceil(s.time-1e-6))+'. '+(s.endOf==='half'?'The half is over.':tied?'Overtime is next.':'The game is over.')} /* v2.21: the drive ran out of clock; nothing scored. v3.60: a tie says OVERTIME; the label first, one period; the drive time is the time that was left */
- else if(k==='fgm'){tag='NO GOOD';col='a';line=n+', kick missed, your ball at your '+s.next+', drive time '+t}
- else if(k==='punt'){tag='YOUR D HELD';col='a';line=n+', punt to your '+s.next+', drive time '+t}
- else{tag='TURNOVER';col='a';line=n+', ball to you at your '+s.next+', drive time '+t}
-if(s.tags&&s.tags.length&&k!=='cut')line+='. '+s.tags.slice(0,3).join(', '); /* v2.59 */
- e.innerHTML=`<span class="tg ${col}">${tag}</span><span class="ln">${hmEsc(line)}</span><span class="scl">${hmEsc(abPair(S.name,G.opp.name)[0])} ${G.me}, ${hmEsc(abPair(S.name,G.opp.name)[1])} ${G.op+s.pts}</span>`}
-function pbpLine(){
- if(!PBP.on||PBP.fin)return;if(gpFrozen()){PBP.tm=setTimeout(pbpLine,150);return}   /* v5.92 (#575): their drive waits under MENU */const s=PBP.s,L=s.pl,i=PBP.i,l=$('pbL');if(!l)return;
- const old=l.querySelector('.new');if(old)old.classList.remove('new');
- l.insertAdjacentHTML('beforeend',pbpRow(L[i],i,true));while(l.children.length>60)l.removeChild(l.firstChild);
- PBP.cum+=(s.plt&&s.plt[i])||0;PBP.i=i+1;pbpBall(i);
- if(PBP.i<L.length){pbpBar();PBP.tm=setTimeout(pbpLine,PBP.step)}
- else pbpFinal()} /* v2.21: the last line is in: stay, result bar and CONTINUE, until the player taps */
-function pbpFinal(){
- PBP.fin=1;const l=$('pbL');if(l){const o=l.querySelector('.new');if(o)o.classList.remove('new')}
- const b=$('pbGo');if(b)b.textContent='CONTINUE';
- const s=PBP.s;const e2=$('pbS2');if(e2)e2.textContent=''+(G.op+s.pts);pbpBar()}
-function pbpAll(){ /* every line, the strip and the result at once */
- clearTimeout(PBP.tm);const s=PBP.s,L=s.pl,l=$('pbL');if(!l)return;
- l.innerHTML=L.map((p,i)=>pbpRow(p,i,false)).join('');PBP.i=L.length;PBP.cum=s.time;pbpBall(L.length-1);pbpFinal()}
-function pbpSkip(){if(!PBP.on||PBP.fin)return;pbpAll()} /* v2.21: jumps to the final state and waits there */
+ PBP.on=1;PBP.g=G;PBP.s=s;PBP.done=done;PBP.fin=1;PBP.left=styShows('driveField')?PBP_CAS:0;PBP.t0=performance.now();d.begin();
+ pbpDraw();e.classList.add('on');mqPump();PBP.wd=setInterval(pbpWatch,100);return true}
+function pbpList(on){if(!PBP.on)return;PBP.list=on?1:0;if(PBP.left)PBP.left=PBP_CAS;pbpDraw()}
+function pbpSkip(){}   /* nothing comes in any more, so nothing to skip (tests and the PC pages still call it) */
 function pbpGo(){
  if(!PBP.on)return;const fn=PBP.done,g=PBP.g;pbpClear();
  if(g!==G||!G)return;try{fn&&fn()}catch(e){window.__pbperr=(window.__pbperr||[]).concat(String(e&&e.stack||e));if(G&&G.mode==='pbp')G.mode='banner'}}
-function pbpBtn(){if(!PBP.on)return;if(PBP.fin)pbpGo();else pbpSkip()}
-function pbpWatch(){ /* left the game, or something else took over: remove the screen and go no further */
+function pbpWatch(){ /* left the game, or something else took over: remove the page and go no further; CASUAL: count down */
  if(!PBP.on)return;const ap=document.getElementById('app');
- if(G!==PBP.g||!G||G.mode!=='pbp'||!ap||!ap.classList.contains('gm'))pbpClear()}
-(function(){const e=document.getElementById('pbp');if(!e)return;
- /* v2.21: a tap anywhere: while lines come it jumps to the end (on pointerdown); once the result shows, a tap (on click) goes on. The click that follows a skipping pointerdown is ignored, so one tap never does both. */
- e.addEventListener('pointerdown',x=>{PBP.dn=0;if(x.target.closest&&x.target.closest('button'))return;if(PBP.on&&!PBP.fin){PBP.dn=1;pbpSkip()}});
- e.addEventListener('click',x=>{if(x.target.closest&&x.target.closest('#pbGo')){pbpBtn();return}if(PBP.dn){PBP.dn=0;return}if(PBP.on&&PBP.fin)pbpGo()});
- document.addEventListener('keydown',x=>{if(!PBP.on||GPZ.on)return;if(x.key==='Escape'){x.preventDefault();x.stopImmediatePropagation();pzOpen();return}   /* v5.92 (#575) */if(x.key==='Enter'||x.key===' '){x.preventDefault();x.stopImmediatePropagation();pbpBtn()}},true);
-})(); /* v2.21: no visibilitychange handler any more: a hidden page no longer goes on by itself, the report is still there when the player comes back */
+ if(G!==PBP.g||!G||G.mode!=='pbp'||!ap||!ap.classList.contains('gm')){pbpClear();return}
+ if(PBP.left&&!PBP.list&&!gpFrozen()&&!document.hidden&&(PBP.left-=100)<=0)pbpGo()}
+(function(){const e=document.getElementById('pbp');if(!e)return;const early=()=>!window.__TAPHOLDOFF&&performance.now()-PBP.t0<PBP_HOLD;   /* a tap meant for the field, just as the page came */
+ e.addEventListener('click',x=>{if(!PBP.on||early())return;if(x.target.closest('#pbPl')){pbpList(!PBP.list);return}if(!PBP.list)pbpGo()});
+ document.addEventListener('keydown',x=>{if(!PBP.on||GPZ.on)return;const k=x.key,a=document.activeElement,stop=()=>{x.preventDefault();x.stopImmediatePropagation()};
+  if(k==='Escape'){stop();if(PBP.list)pbpList(false);else pzOpen();return}   /* v5.92 (#575) */
+  if(k==='Enter'||k===' '){stop();if(x.repeat||early())return;if(PBP.list||a&&a.id==='pbPl')pbpList(!PBP.list);else pbpGo();return}
+  if(/^Arrow/.test(k)){stop();if(PBP.list){const l=e.querySelector('.tdl');if(l)l.scrollBy(0,/Up|Left/.test(k)?-90:90)}else{const b=e.querySelector(a&&a.id==='pbPl'?'#pbGo':'#pbPl');if(b)b.focus({preventScroll:true})}}},true);
+})();
 engOn('FINAL',d=>{try{if(!SBD.final(d,()=>endGameShow(d)))cmFinal(d)}catch(e){endGameShow(d)}});   /* v4.16: the final whistle pull-out first (cm.js) */engOn('HALF',showHalfShow);engOn('ASK_DEFENSE',toAskShow);engOn('PLAY_RESULT',pbpOpen);engOn('RECAP',olRecapEv);   /* v5.36: my play's recap goes to the online room (ol.js); offline nobody takes it */

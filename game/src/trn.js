@@ -129,7 +129,7 @@ function trnCleanup(){if(!TRN.on||(G&&G.trn))return;PRC.own(false);TRN.on=false;
 /* the yellow RUN THIS PLAY on a play's (or a BASIC concept's) full info screen, from the PLAYBOOK only (pdw.js trnRunOk) */
 const trnRunOk=()=>{try{return !!(UI.scr==='book'&&!G&&!(typeof OL!=='undefined'&&OL.on))}catch(e){return false}};
 function trnFromBook(o){if(!trnRunOk())return;const name=o&&o.name;
- if(!name||!trnBook().some(p=>p.name===name)){PDW.msg='This play is not in your playbook, so it cannot be run.';try{pdwDraw()}catch(e){quiet('trn:trnFromBook',e)}return}
+ if(!name||!trnBook().some(p=>p.name===name)&&!PLC.runs().some(p=>p.name===name)){PDW.msg='This play is not in your playbook, so it cannot be run.';try{pdwDraw()}catch(e){quiet('trn:trnFromBook',e)}return}
  let y=0;try{const s=document.querySelector('#book .bkscroll');y=s?s.scrollTop:0}catch(e){quiet('trn:trnFromBook',e)}
  TRN.bk={name,k:o.k||'',y};TRN.from='bk';TRN.play=name;TRN.flip=false;
  {const L=trnDefList();if(TRN.def!=='RND'&&!L.some(d=>d.id===TRN.def))TRN.def='c3'}   /* the last defense, VARY and spot are kept */

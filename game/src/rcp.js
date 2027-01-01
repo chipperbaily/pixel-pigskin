@@ -77,9 +77,10 @@ function rcpUpset(f){const p=s=>{const m=/^(\d+)-(\d+)/.exec(s||'');return m?(+m
 /* the season: x = {team, w, l, t, rank, of, conf, over ('champ' | 'lost' | 'missed'), round, champ, best:{name,score}, leaders:{pass,rush,recv} (optional), season} */
 function seasonFacts(x){const o={team:x.team||'YOU',season:x.season|0,rec:(x.w|0)+'-'+(x.l|0)+((x.t|0)?'-'+(x.t|0):''),w:x.w|0,l:x.l|0,rank:x.rank|0,of:x.of|0,over:x.over||'',round:x.round||'',champ:x.champ||'',best:x.best||null,leaders:x.leaders||null};return o}
 function seasonRecap(f,r){const T=rcpTitle,t=T(f.team);
- const H=f.over==='champ'?[`CHAMPIONS! ${f.team} WIN IT ALL`,`${f.team} ARE THE CHAMPIONS`,`A TITLE FOR ${f.team}`]:f.over==='lost'?[`${f.team}' RUN ENDS IN THE PLAYOFFS`,`${f.team} FALL SHORT IN THE PLAYOFFS`,`A PLAYOFF SEASON FOR ${f.team}`]:[`${f.team} FINISH ${f.rec}`,`SEASON OVER FOR ${f.team}`,`${f.team} WRAP UP AT ${f.rec}`];
+ const H=f.over==='champ'?[`CHAMPIONS! ${f.team} WIN IT ALL`,`${f.team} ARE THE CHAMPIONS`,`A TITLE FOR ${f.team}`]:f.over==='conf'?[`${f.team} WIN THEIR CONFERENCE`,`CONFERENCE CHAMPIONS: ${f.team}`,`A CONFERENCE TITLE FOR ${f.team}`]:f.over==='lost'?[`${f.team}' RUN ENDS IN THE PLAYOFFS`,`${f.team} FALL SHORT IN THE PLAYOFFS`,`A PLAYOFF SEASON FOR ${f.team}`]:[`${f.team} FINISH ${f.rec}`,`SEASON OVER FOR ${f.team}`,`${f.team} WRAP UP AT ${f.rec}`];
  const o=[];o.push(rcpPick([`${t} finished the season ${f.rec}${f.rank?', '+rcpOrd(f.rank)+(f.of?' of '+f.of:''):''}.`,`The final record: ${f.rec}${f.rank?', good for '+rcpOrd(f.rank):''}.`,`${t} went ${f.rec} this season${f.rank?' and finished '+rcpOrd(f.rank):''}.`],r));
  if(f.over==='champ')o.push(rcpPick([`They won the title${f.round?' in the '+f.round.toLowerCase():''}.`,`They finished the job and took the championship.`,`Nobody could stop them in the playoffs.`],r));
+ else if(f.over==='conf')o.push(`They won their conference, but the ranking left them out of the national playoff${f.champ?'; '+T(f.champ)+' won the title':''}.`);
  else if(f.over==='lost')o.push(`Their playoff run ended${f.round?' in the '+f.round.toLowerCase():''}${f.champ?'; '+T(f.champ)+' won the title':''}.`);
  else o.push(`They missed the playoffs${f.champ?', and '+T(f.champ)+' won the title':''}.`);
  if(f.best)o.push(`The biggest win: ${f.best.score} over ${T(f.best.name)}.`);

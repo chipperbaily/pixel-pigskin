@@ -103,7 +103,7 @@ const PG={
  lg(){return setupPg()},
  dvp(g){const w=h=>`<div class="sgw">${h}</div>`,o={back:'',cls:'sgsc'};
   if(D.sub==='sit'&&!G)return['START A SITUATION',w(xhSitHtml(XH)),o];if(D.sub==='nums'&&g)return['DIFFICULTY NUMBERS',w(dfCard()),o];if(D.sub==='own')return['MY OWN CAMERA',rest(pkoCam),{back:''}];if(D.sub==='votes'&&tcRows())return['CAMERAS YOU TRIED',w(tcRows()),o];
-  return['DEVELOPER',`<div class="sg4 dv4">${devT(g)}</div>`]}};
+  return['DEVELOPER',`<div class="sg4 dv4">${devT(g)}</div>`,{right:g||G?'':sb('data-spt="go"','SPEED TEST',1)}]}};
 const pkoGet2=id=>{try{if(pkoFair())return null;const A=pkoList(),e=A.find(x=>x.id===id);return e&&pkoOn(e,A)?pkoGet(e):null}catch(e){return null}};
 /* ----- v6.12 (#623, clean-15 no. 62) SETUP: one league's settings, the fifth button of the league menu. GAMES and THE LEAGUE; ALL SETTINGS = the game's own pages, BACK returns here ----- */
 const why=t=>S.lnk?t+' Set when the league was made.':t,W_={
@@ -151,4 +151,7 @@ function back(){if(!D.sub||!root())return false;const b=root().querySelector('[d
 function open(t,s){D.sub=s||'';D.tip=D.txt='';RSD.ask='';if(GPZ&&GPZ.on||G&&GMD){if(!GPZ.on)pzOpen();GPZ.st=t;pzSet()}else{HS.set=t;openSet()}}
 const pg=t=>{D.sub='';D.tip=D.txt='';RSD.ask=''};
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{STP})}catch(e){quiet('stp:start',e)}});
+/* v6.76 (#913, 12) more settings below the edge: a word at the bottom says so, until he has scrolled there */
+function moreMark(){try{for(const g of document.querySelectorAll('.sggr')){const m=g.nextElementSibling,has=!!m&&m.classList.contains('sgmo'),more=g.clientHeight>0&&g.scrollHeight-g.scrollTop-g.clientHeight>12;if(has)m.hidden=!more;else if(more)g.insertAdjacentHTML('afterend','<i class="sgmo" aria-hidden="true"><b>More below</b></i>')}}catch(e){quiet('stp:more',e)}}
+addEventListener('scroll',moreMark,true);setInterval(moreMark,300);
 return{html:stpHtml,tabs,key,open,sync,R:(id,o)=>R(id,Object.assign({},o)),tile:(o,c)=>tile(Object.assign({},o,{off:o.off?' ':''}),c),line:id=>{D.tip=id;D.txt='';return lineTxt(id)},back,pg,AR,D,say:(id,t)=>{D.tip=id;D.txt=t;later()}}})();

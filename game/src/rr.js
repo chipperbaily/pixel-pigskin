@@ -15,25 +15,30 @@ const rrXp=()=>{try{return STD.xpSoFar(S.std)[S.stm|0]|0}catch(e){return 0}};
 /* the hub line: one sentence for each of MY starters who is out (the kicker is never hurt) */
 function rrInjLine(){const t=rrMine();if(!t)return'';const h=rrSorted(t).filter(p=>stdOut(p));if(!h.length)return'';
  const fl=S.std.dp==='full',one=p=>'YOUR '+p.ps+' IS OUT '+stdOut(p)+' MORE '+(stdOut(p)>1?'WEEKS':'WEEK')+(fl&&rrFill(t,p)?'. '+rrFill(t,p)+' PLAYS FOR HIM':'');
- return h.slice(0,2).map(one).join('. ')+(h.length>2?'. AND '+(h.length-2)+' MORE ARE OUT':'')+'.'}
+ return h.slice(0,2).map(one).join('. ')+(h.length>2?'. AND '+(h.length-2)+' MORE '+(h.length>3?'ARE':'IS')+' OUT':'')+'.'}
 /* YOUR PLAYERS: shown on the hub from the offseason until the first game of the new season */
-function rrDraftDay(){const y=S.yp;if(!S.std||S.std.dp!=='full'||!y||!(y.s<S.season)||S.week>0||S.phase!=='reg'||!(y.rk||[]).length)return'';   /* v3.56: FULL league, new season: who joined from the draft (stored data only) */
- return`<div class="card hbw hbd rrcard ddc"><h3>DRAFT DAY</h3><div class="sm">${sc('ROOKIES WHO JOINED YOUR TEAM')}</div>${y.rk.map(x=>`<div class="rry ddr"><b class="rryh">${hmEsc(x[0])}</b><span class="rryl"><b>${hmEsc(x[1])}</b> ${rrStars(+x[2]||0)}</span></div>`).join('')}</div>`}
+/* bundle 2: a man who joined and is no rookie any more was signed, not drafted (his age tells it, in a friends' league too) */
+const rrOldNew=x=>{const t=rrMine(),p=t&&t.ro.find(q=>q.ps===x[0]&&q.nm===x[1]),R=S.std&&S.std.rules&&S.std.rules.rookie;return!!p&&p.ag>(R&&R.ageMax||23)};
+function rrDraftDay(){const y=S.yp;if(!S.std||S.std.dp!=='full'||!y||!(y.s<S.season)||S.week>0||S.phase!=='reg'||!(y.rk||[]).filter(x=>!rrOldNew(x)).length)return'';   /* v3.56: FULL league, new season: who joined from the draft (stored data only) */
+ return`<div class="card hbw hbd rrcard ddc"><h3>DRAFT DAY</h3><div class="sm">${sc('ROOKIES WHO JOINED YOUR TEAM')}</div>${y.rk.filter(x=>!rrOldNew(x)).map(x=>`<div class="rry ddr"><b class="rryh">${hmEsc(x[0])}</b><span class="rryl"><b>${hmEsc(x[1])}</b> ${rrStars(+x[2]||0)}</span></div>`).join('')}</div>`}
 function rrYours(){const y=S.yp;if(!S.std||!y||!(y.s<S.season)||S.week>0||S.phase!=='reg')return'';if(S.std.rules&&S.std.rules.age===false)return'';   /* v3.46: aging off: the hub's one SEASON line says it all */
  const cap=(a,f)=>a.slice(0,6).map(f).join(', ')+(a.length>6?' AND '+(a.length-6)+' MORE':'');
  const row=(h,a,f)=>a.length?`<div class="rry"><b class="rryh">${h}</b><span class="rryl">${cap(a,f)}</span></div>`:'';
  const nm=x=>`${x[0]} <b>${hmEsc(x[1])}</b>`;
- let body=row('BETTER',y.up,x=>`${nm(x)} +${x[2].toFixed(1)}`)+row('WORSE',y.dn,x=>`${nm(x)} -${(-x[2]).toFixed(1)}`)+row('RETIRED',y.rt,x=>`${nm(x)} (${x[2]})`)+row('ROOKIES',y.rk,x=>`${nm(x)} ${x[2]}/5`);
+ let body=row('BETTER',y.up,x=>`${nm(x)} +${x[2].toFixed(1)}`)+row('WORSE',y.dn,x=>`${nm(x)} -${(-x[2]).toFixed(1)}`)+row('RETIRED',y.rt.filter(x=>!x[5]),x=>`${nm(x)} (${x[2]})`)+row('CUT',y.rt.filter(x=>x[5]),x=>nm(x))+row('ROOKIES',y.rk.filter(x=>!rrOldNew(x)),x=>`${nm(x)} ${x[2]}/5`)+row('SIGNED',y.rk.filter(rrOldNew),x=>nm(x));
  if(kpOn()){const k=kpRecap(y,row,nm);if(k)body=k.body+(k.other?`<details class="kpo"><summary class="sm">+ ${k.other} other change${k.other>1?'s':''} &#9656;</summary>${body}</details>`:'')}   /* v3.45 KEY PLAYERS: key changes, new stars and notable retirements first */
  return`<div class="card hbw hbd rrcard"><h3>YOUR PLAYERS</h3>${body||`<div class="sm">${sc('NOBODY CHANGED MUCH THIS OFFSEASON.')}</div>`}<div class="sm hbnt">${sc('SEASON '+(y.s+1)+'. THE ROSTER SCREEN HAS EVERYONE.')}</div></div>`}
 /* the hand-played numbers of one player for one season, from the game log (slot based, so only for a season he was on the team) */
 function rrHand(p,season){
- const sl={QB:0,RB:1,TE:5,K:6}[p.ps],slot=p.ps==='WR'?2+p.sl:sl;if(slot==null||p.sl>(p.ps==='WR'?2:0))return'';
- const L=glList().filter(r=>r&&r[0]===season);if(!L.length)return'';
+ if(season<(p.tj|0))return'';   /* v6.75: he played for another team then */
+ const I=S.gi&&S.gi[season],id=String(p.id),sl={QB:0,RB:1,TE:5,K:6}[p.ps];if(sl==null&&p.ps!=='WR')return'';
+ /* v6.76: his place in THAT game (S.gi, gl.js), so a backup who played for a hurt starter has his own numbers and a new depth chart changes nothing. A game from before that was kept: his place of today, but in a full league (sorted anew every year) no line for a receiver rather than another man's catches */
+ if(!I&&(p.sl>(p.ps==='WR'?2:0)||(p.ps==='WR'&&S.std&&S.std.dp==='full'&&season!==S.std.ssn)))return'';
+ const at=r=>I?((I.x&&I.x[r[1]])||I.b).indexOf(id):p.ps==='WR'?2+p.sl:sl,L=glList().filter(r=>r&&r[0]===season&&at(r)>=0);if(!L.length)return'';
  const sum=(i)=>L.reduce((a,r)=>a+(r[i]|0),0),g=k=>k+(k===1?' game':' games');
  if(p.ps==='QB')return'By hand, '+g(L.length)+': '+sum(13)+'/'+sum(14)+' passing, '+sum(15)+' yds, '+sum(16)+' TD, '+sum(17)+' INT';
  if(p.ps==='K')return'By hand, '+g(L.length)+': field goals '+sum(21)+'/'+sum(22);
- const rs=p.ps==='RB'?L.filter(r=>r[23]===1):L.filter(r=>r[27]===slot);if(!rs.length)return'';
+ const rs=p.ps==='RB'?L.filter(r=>r[23]===1):L.filter(r=>r[27]===at(r));if(!rs.length)return'';
  const a=i=>rs.reduce((t,r)=>t+r[i],0);
  return p.ps==='RB'?'By hand, led the rushing in '+g(rs.length)+': '+a(24)+' carries, '+a(25)+' yds, '+a(26)+' TD'
   :'By hand, top receiver in '+g(rs.length)+': '+a(28)+' catches, '+a(29)+' yds, '+a(30)+' TD'}
@@ -42,7 +47,7 @@ function rrCard(t,p){
  const rates=Object.keys(p.rt).map(k=>`<div class="up"><b>${RR_LB[k]||k.toUpperCase()}</b>${pips(p.rt[k])}<span class="sm" style="width:3em;text-align:right">${stdR1(p.rt[k])}/10</span></div>`).join('');
  const games=r=>L.res.filter(x=>x.h===me||x.a===me).length;
  const cr=(p.cr||[]).filter(c=>c[0]>=1).sort((a,b)=>a[0]-b[0]),early=(p.cr||[]).filter(c=>c[0]<1).reduce((a,c)=>a+(c[1]|0),0);
- const rec=s=>{const h=L.hist.find(x=>x.s===s),r=h&&h.st&&h.st[me];return r?r[0]+'-'+r[1]+(r[2]?'-'+r[2]:''):''};
+ const rec=s=>{if(s<(p.tj|0))return'other team';const h=L.hist.find(x=>x.s===s),r=h&&h.st&&h.st[me];return r?r[0]+'-'+r[1]+(r[2]?'-'+r[2]:''):''};
  const line=(s,g,r,h)=>`<div class="rrcr"><b>${s}</b><span>${g}</span><span>${r}</span>${h?`<small class="rrh">${h}</small>`:''}</div>`;
  const cur=games(),t0=L.teams[me].rc,tot=cr.reduce((a,c)=>a+(c[1]|0),0)+early+cur;
  const body=cr.map(c=>line('SEASON '+c[0],c[1],rec(c[0]),rrHand(p,c[0]))).join('')

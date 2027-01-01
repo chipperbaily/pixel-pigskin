@@ -15,11 +15,11 @@ function mapPlace(W,H){const a=document.getElementById('app').getBoundingClientR
  let l=k?Math.round(k.right-a.left+12):28;if(M&&M.y>a.bottom-H-40&&M.x-a.left>l-24&&M.x-a.left<l+W+24&&M.x-a.left+28+W+room<end)l=Math.round(M.x-a.left+28);   /* SIDE: past the wide receiver at the near sideline, not on him */
  const fit=l+W+room<end,top=Math.min(a.bottom-16,k?k.top:1e9,...B.map(b=>b.top));
  c.style.left=(fit?l:28)+'px';c.style.bottom=(fit?16:Math.round(a.bottom-top+10))+'px';R=fit?Math.round(a.left+l+W):0}
-const on=()=>{try{return TRN.on&&!!G&&!!G.trn&&!HL.rp&&fits()&&trnX('map')&&n3SetCam()!=='classic'&&!PC.on&&!GPZ.on&&!document.getElementById('trno')&&!document.querySelector('#prcb .prtune')}catch(e){return false}};
+const on=()=>{try{return TRN.on&&!!G&&!!G.trn&&!HL.rp&&fits()&&trnX('map')&&n3SetCam()!=='classic'&&!PC.on&&!GPZ.on&&!document.getElementById('trno')&&!PRC.panel()&&!scrOpenOv().length/* v6.78 (#940, 1): nor on the WHY? page */}catch(e){return false}};
 function pmDraw(st){try{if(!on()||!st||!st.players){off();return}const app=document.getElementById('app');
  if(!c){c=document.createElement('canvas');c.id='prmap';c.setAttribute('role','img');c.setAttribute('aria-label','Map view: the field from above');app.appendChild(c)}
  if(c.parentNode!==app)app.appendChild(c);
- const W=Math.round(Math.max(250,Math.min(380,innerWidth*.19))),H=Math.round(W*.72),k=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(W*k)){c.width=Math.round(W*k);c.height=Math.round(H*k);c.style.width=W+'px';c.style.height=H+'px'}
+ const W=innerWidth<1300?200:Math.round(Math.max(250,Math.min(380,innerWidth*.19)))/* v6.76 (#913, 7): smaller on an iPad, where it lay on the running back and pushed LB onto the QB */,H=Math.round(W*.72),k=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(W*k)){c.width=Math.round(W*k);c.height=Math.round(H*k);c.style.width=W+'px';c.style.height=H+'px'}
  if((n++<20||!(n%15))&&(st.phase==='pre'||n===1))mapPlace(W,H);
  const s=W/53.3,see=H/s,los=st.los,b=st.ball||{};let bx=b.state==='carried'||b.state==='air'?b.x:los;if(gd!==G.los+'|'+st.phase){if(st.phase==='pre')x0=null;gd=G.los+'|'+st.phase}
  const want=Math.max(los-9,Math.min(bx-see*.62,1e3));x0=x0==null?want:x0+(Math.max(x0,want)-x0)*.12;

@@ -34,6 +34,8 @@ function mqBusy(a){return a==='top'?mqBanner():mqBottomBusy()}
 function mqShow(a,m){m.at=mqNow();MQ.cur[a]=m;if(a==='bottom')mqDom(m)}
 function mqEnd(a){const c=MQ.cur[a];MQ.cur[a]=null;if(c&&a==='bottom')mqDomHide()}
 function mqPump(){const now=mqNow();
+ /* v6.75 (#916): THEIR DRIVE has the whole screen: a note that is up, and those that wait, come after it, with the time they had left */
+ if(PBP.on){for(const a of['top','bottom']){const c=MQ.cur[a];if(c&&c.kind!=='BANNER'){mqEnd(a);c.held=1;c.o=Object.assign({},c.o,{secs:Math.max(1.5,(c.o.secs||MQ_SECS[c.kind]||3)-(now-c.at))});MQ.q[a].unshift(c)}for(const m of MQ.q[a])m.t0=now}clearTimeout(MQ.tm);MQ.tm=setTimeout(mqPump,200);return}
  for(const a of ['top','bottom']){let c=MQ.cur[a];
   if(c){if(c.kind==='BANNER'){if(!mqBanner()){MQ.cur[a]=null;c=null}}
    else if(now-c.at>=(c.o.secs||MQ_SECS[c.kind]||3)||a==='bottom'&&mqBusy(a)){mqEnd(a);c=null}}

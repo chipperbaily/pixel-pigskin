@@ -52,8 +52,8 @@ $('coach').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b
   else if(S.credits>=c&&S.r[k]<10){try{usgUp(k,c,S.r[k],S.r[k]+1)}catch(e){quiet('hb:onclick',e)}S.credits-=c;S.r[k]++;save();sel='[data-up="'+k+'"]'}}
  else if(d.ru){const p=d.ru.split('.'),k=p.pop(),t=p.reduce((a,x)=>a[x],ensureRo()),c=upCost(t[k]);if(S.std){if(S.credits>=c&&t[k]<10&&stdBuy('ru',d.ru,c))sel='[data-ru="'+d.ru+'"]'}
   else if(S.credits>=c&&t[k]<10){try{usgUp(d.ru,c,t[k],t[k]+1)}catch(e){quiet('hb:onclick',e)}S.credits-=c;t[k]++;save();sel='[data-ru="'+d.ru+'"]'}}
- if(sel===null)return;const v=$('view'),st=v?v.scrollTop:0;openCoach(); /* the buttons are drawn again: keep the scroll place and the focus on the button that was used */
- if(v)v.scrollTop=st;const nb=$('coach').querySelector(sel);if(nb)try{(nb.disabled?$('coach').querySelector('.btn:not([disabled])')||$('sub').querySelector('.on'):nb).focus({preventScroll:true})}catch(x){quiet('hb:onclick',x)}};
+ if(sel===null)return;const v=$('view'),st=v?v.scrollTop:0,gp=document.querySelector('#coach .ugp'),gt=gp?gp.scrollTop:0;openCoach(); /* the buttons are drawn again: keep the scroll place and the focus on the button that was used */
+ if(v)v.scrollTop=st;const gq=$('coach').querySelector('.ugp');if(gq)gq.scrollTop=gt;const nb=$('coach').querySelector(sel);if(nb)try{(nb.disabled?$('coach').querySelector('.btn:not([disabled])')||$('sub').querySelector('.on'):nb).focus({preventScroll:true})}catch(x){quiet('hb:onclick',x)}};
 /* ----- SETTINGS: the game options that used to sit on the hub, with the device settings under them ----- */
 /* v2.53: openSet (SETTINGS, four tabs) lives in hs.js */
 $('gset').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;

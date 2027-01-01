@@ -61,7 +61,8 @@ function ssStand(){try{if(!S||!S.lg||S.lnk)return'';const L=LG(),me=S.std?S.stm:
 /* a new season never opens against last season's week-1 opponent (a week of the first half swaps in; both halves keep their games) */
 function ssFreshWeek1(prevOpp){try{if(prevOpp==null||prevOpp<0||S.lnk)return;const sch=S.std?S.std.sch:S.lg&&S.lg.sched,me=S.std?S.stm:S.lg&&S.lg.me;if(!Array.isArray(sch)||sch.length<2)return;
   const opp=w=>{for(const[a,b]of sch[w]){if(a===me)return b;if(b===me)return a}return -1};if(opp(0)!==prevOpp)return;
-  const half=S.std&&!S.std.shape?Math.floor(sch.length/2):sch.length;for(let k=1;k<half;k++)if(opp(k)!==prevOpp&&opp(k)>=0){const t=sch[0];sch[0]=sch[k];sch[k]=t;return}}catch(e){quiet('ssn:ssFreshWeek1',e)}}
+  const sw=k=>{const t=sch[0];sch[0]=sch[k];sch[k]=t},co=S.std&&LGSTD.parts.schedCost,half=S.std&&!S.std.shape&&!S.std.rules.sched?Math.floor(sch.length/2):sch.length;let b=0,bc=Infinity;for(let k=1;k<half;k++)if(opp(k)!==prevOpp&&opp(k)>=0){if(!co){sw(k);return}sw(k);const c=co(sch,S.std.teams.length);sw(k);if(c<bc){bc=c;b=k}}   /* v6.75: the week whose move keeps home and away and the rematches best */
+  if(b)sw(b)}catch(e){quiet('ssn:ssFreshWeek1',e)}}
 function ssWeek1Opp(){try{const sch=S.std?S.std.sch:S.lg&&S.lg.sched,me=S.std?S.stm:S.lg&&S.lg.me;if(!Array.isArray(sch)||!sch[0])return -1;for(const[a,b]of sch[0]){if(a===me)return b;if(b===me)return a}}catch(e){quiet('ssn:ssWeek1Opp',e)}return -1}
 {const n0=newSeason;newSeason=function(){const from=S?S.season|0:0;let w1=-1;try{if(S&&S.lg&&!S.lnk)w1=ssWeek1Opp()}catch(e){quiet('ssn:newSeason',e)}
   const r=n0.apply(this,arguments);try{if(w1>=0&&S&&S.season===from+1){ssFreshWeek1(w1);if(S.ssc)delete S.ssc;save();if(document.getElementById('hub')&&document.getElementById('hub').classList.contains('on'))renderHub()}}catch(e){quiet('ssn:newSeason',e)}

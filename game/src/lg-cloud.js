@@ -6,7 +6,7 @@
    Three parts: (1) a thin ADAPTER over Firestore, (2) PURE functions that turn a Standard league into cloud documents and back,
    (3) the CLOUD OPERATIONS (create, resume, read) written against the adapter only. */
 
-var LG_CLOUD_VERSION = 'lg-cloud 1.8 (A NEW 5-DIGIT CODE FOR AN OLD LEAGUE: renewCode, #616; 1.7: MOVE A PLAYED LEAGUE TO MY ACCOUNT: planPlayed + movePlayed write the league as it stands, its weeks and its history, all or nothing; THE SAVING VERSION: opts.av = ENV.av on every league-document write, and a newer opts.av refuses the write; 1.6 = v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
+var LG_CLOUD_VERSION = 'lg-cloud 1.9 (THE ORDER OF THE WEEKS: rules.sched and opts.sw; 1.8: A NEW 5-DIGIT CODE FOR AN OLD LEAGUE: renewCode, #616; 1.7: MOVE A PLAYED LEAGUE TO MY ACCOUNT: planPlayed + movePlayed write the league as it stands, its weeks and its history, all or nothing; THE SAVING VERSION: opts.av = ENV.av on every league-document write, and a newer opts.av refuses the write; 1.6 = v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var CLOUD_FORMAT = 1;                        /* meta.v of the OLD layout (one document per team, 8 teams) */
 var CLOUD_FORMAT_BIG = 2;                    /* meta.v of the NEW layout (meta.lay === 2): one league document + one document per HUMAN team */
@@ -211,7 +211,7 @@ function yourSet(snap, t, season){
     var d = Math.round((STD.overall(p) - o[3]) * 10) / 10;
     if (d >= 0.1) up.push([p.ps, p.nm, d]); else if (d <= -0.1) dn.push([p.ps, p.nm, d]);
   });
-  var rt = Object.keys(snap).filter(function(id){ return !ids[id]; }).map(function(id){ return [snap[id][0], snap[id][1], snap[id][2]]; });
+  var rt = Object.keys(snap).filter(function(id){ return !ids[id]; }).map(function(id){ return [snap[id][0], snap[id][1], snap[id][2] + 1]; });      /* 1.9: his age when he retired (the snapshot is from before his birthday) */
   up.sort(function(a, b){ return b[2] - a[2]; }); dn.sort(function(a, b){ return a[2] - b[2]; });
   return { pv: pv, yp: { s: season, up: up, dn: dn, rt: rt, rk: rk } };
 }
@@ -315,6 +315,16 @@ function histRowOf(season, d){
   return { s: season, ch: d.ch, ru: d.ru, st: d.st.map(function(x){ return [x.w, x.l, x.t, x.pf, x.pa]; }) };
 }
 
+/* 1.9: a league played on the phone may have two weeks of its season changed round (a new season never opens against last season's first opponent, ssn.js).
+   The schedule here is made again from the seed, so such a league could not be moved to an account (about 1 QUICK LEAGUE season in 6). opts.sw = [season, k]
+   says so (opts is the league's free map): week 1 and week k + 1 of that season are changed round. Any other season ignores it. */
+function swapWeeks(sch, sw, season){ if (Array.isArray(sw) && sw[0] === season && sw[1] > 0 && sw[1] < sch.length){ var t = sch[0]; sch[0] = sch[sw[1]]; sch[sw[1]] = t; } }
+function weekSwapOf(L){
+  var b = LGSTD.parts.scheduleFor(L.shape || null, STD.stream(L.rs, L.ssn, LGSTD.parts.K.SCHED), L.rules), w = L.sch.map(function(x){ return JSON.stringify(x); }), v = b.map(function(x){ return JSON.stringify(x); });
+  if (w[0] === v[0]) return null;
+  for (var k = 1; k < v.length; k++) if (w[0] === v[k] && w[k] === v[0]) return [L.ssn, k];
+  return null;
+}
 /* Rebuild the league record L (the shape of lg-std 1.3) from the cloud documents. Nothing is simulated: the stored weeks are applied.
    meta = the meta doc (layout 1) or the league document (layout 2); teamDocs = the n team chunks (array, index = team); weekDocs = { 'season-week': doc };
    histDocs = { 'season': doc } */
@@ -332,9 +342,10 @@ function buildLeague(meta, teamDocs, weekDocs, histDocs){
   rtdAll.sort(function(a, b){ return a.s - b.s || a.ti - b.ti || a.n - b.n; });
   var L = { v: 2, dp: 'std', fmt: 'p' + n, nm: meta.nm, id: 'L' + LGE.seedFor(meta.rs, 0, K.ID, 0).toString(36).slice(0, 5), cmr: null,
     ssn: season, wk: 0, ph: 'reg', burn: rules.league.burnIn,
-    sch: shape ? LGSTD.parts.scheduleFor(shape, STD.stream(meta.rs, season, K.SCHED)) : LGSTD.parts.makeSchedule(STD.stream(meta.rs, season, K.SCHED)),
+    sch: shape ? LGSTD.parts.scheduleFor(shape, STD.stream(meta.rs, season, K.SCHED), rules) : LGSTD.parts.scheduleFor(null, STD.stream(meta.rs, season, K.SCHED), rules),
     po: null, hist: [], res: [], rs: meta.rs, rules: rules,
     rtd: rtdAll.map(function(x){ return [x.s, x.id]; }), teams: teams };
+  swapWeeks(L.sch, meta.opts && meta.opts.sw, season);
   if (shape) L.shape = JSON.parse(JSON.stringify(shape));
   if (lay2 && meta.cx && typeof meta.cx === 'object') L.cx = jcopy(meta.cx);
   var savedPl = lay2 && meta.pl && typeof meta.pl === 'object' && Array.isArray(meta.pl.r) ? meta.pl : null;
@@ -794,6 +805,7 @@ function auditTeam(doc, rules, bl){
    STD.offseason(L, STD.newCtx()) on the rebuilt league, then write 8 chunks + the new meta + the season's hist document = 10 writes
    (9 rule lookups at commit, limit 20). The chunks are written whole, with a fresh baseline `bl` and without `up`.
    o = { uid, expect, cache } -> { kind: 'offseason', meta, report, retired, row, reads, writes } */
+var HUM_TRAIN = false;                                                /* true = as before 1.10: the offseason of a STANDARD league trains the teams of people too */
 async function runOffseason(ad, lg, o){
   var reads = 0, result = null;
   await ad.transaction(async function(tx){
@@ -813,7 +825,7 @@ async function runOffseason(ad, lg, o){
     if (hg.exists) throw CloudError('stale', STALE_TEXT);
     var snaps = {};
     if (layoutOf(m) === 2) L.teams.forEach(function(t, i){ if (parts.slots[String(i)]) snaps[i] = snapOf(t); });
-    var res = STD.offseason(L, STD.newCtx());
+    var res = STD.offseason(L, STD.newCtx(), HUM_TRAIN ? {} : { humans: humansOf(parts.slots) });      /* 1.10: a team with a person gets no free training: he buys his own upgrades, as in a league on one phone and in a Full league */
     var now = nextStamp(m.updatedAt), row = L.hist[L.hist.length - 1], writes, nm;
     if (layoutOf(m) === 2){
       /* the league document gets every computer team (and the orphans); each human team gets its own document rewritten */
@@ -1178,6 +1190,7 @@ function planPlayed(L, uid, lg, now, pick, o){
   var plan = planOf(L, uid, lg, now, 2);
   plan.kind = 'move'; plan.pick = pick;
   plan.meta.opts = Object.assign({}, plan.meta.opts, { mv: 1 });
+  var sw = weekSwapOf(L); if (sw) plan.meta.opts.sw = sw;      /* 1.9 */
   plan.weeks = playedWeeks(L).map(function(w){
     var bx = o.bx && typeof o.bx[w.key] === 'string' && o.bx[w.key].length <= BX_WEEK ? o.bx[w.key] : '';
     return { key: w.key, wkNo: w.wkNo, doc: weekDocOf(w.rows, uid, now, bx) };

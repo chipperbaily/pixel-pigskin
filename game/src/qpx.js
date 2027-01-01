@@ -32,10 +32,10 @@ const QPX=(()=>{
  /* v6.59 (#838, 2): on GRIDIRON the men carry X, Y, A, B, RB on a touch screen or with a controller: so do the answers and the words */
  const mk=i=>{try{return Q&&Q.eng?String(n3Glyphs()[n3KeyT(i)]||NUM[i]):NUM[i]}catch(e){return NUM[i]}};
  function quizGo(){TRN.from='hp';const k=Q?Q.keep:{play:TRN.play,def:TRN.def,vary:TRN.vary,spot:TRN.spot,flip:TRN.flip};
-  /* v5.93 (#589): on the ENGINE setting, as PRACTICE: STADIUM loads its pack first; its questions are its own (qz.js THS), measured on ARCADE at level 5 with VARY OFF */
+  /* v5.93 (#589): on the ENGINE setting, as PRACTICE: STADIUM loads its pack first; its questions are its own (qz.js THS), measured on SIM at level 5 with VARY OFF */
   const go=e=>{Q={step:1,run:0,r:null,ph:'',say:'',keep:k,eng:e==='new'?'new':null};deal();trnClose();trnRun(Q.eng);if(!G){quizOff();return}S.dfx='advanced';if(Q.eng)S.diff=5;lineUp()};
   if(n3Pick()==='new'&&n3CanOffer())n3Start(()=>go(n3Eng()));else go(null)}
- {const s0=peSetup;peSetup=function(){const r=s0.apply(this,arguments);if(r&&Q&&Q.eng){r.style='arcade';r.learn=null;r.opts=Object.assign({},r.opts,{style:'arcade'})}return r}}
+ {const s0=peSetup;peSetup=function(){const r=s0.apply(this,arguments);if(r&&Q&&Q.eng){r.style='sim';r.learn=null;r.opts=Object.assign({},r.opts,{style:'sim'})}return r}}
  function deal(){Q.r=Q.eng?QZ.next(Q.step,Q.eng):QZ.next(Q.step);Q.mine='';Q.ph='name';Q.say='';const t=Q.r.throw;Object.assign(TRN,{play:t?t.play:'SUG',def:Q.r.def.id,vary:false,spot:'25',flip:false})}
  function lineUp(){try{$('app').classList.add('qpqz')}catch(e){quiet('qpx:lineUp',e)}trnAgain();draw()}
  function quizOff(){if(!Q)return;Object.assign(TRN,Q.keep);trnSave();Q=null;try{$('app').classList.remove('qpqz');const e=$('qpqz');if(e)e.remove()}catch(e){quiet('qpx:quizOff',e)}}
@@ -63,8 +63,8 @@ const QPX=(()=>{
  function qzSnap(){if(!Q||Q.ph!=='play'||!G||G.mode!=='presnap')return;if(QZ.motion.busy()){setTimeout(qzSnap,60);return}snap('pass')}
  function moGrey(){const b=document.querySelector('#qpqz [data-qpz=mo]');if(b)b.disabled=!QZ.motion.can(Q.r)}
  {const m0=motGo;motGo=function(){if(Q){motion();return true}return m0.apply(this,arguments)}}   /* the game's own motion never runs in the quiz */
- /* the play runs with the throw the player picked, at the time the rounds were measured (1.6 s) */
- {const g0=gameStep;gameStep=function(dt){const r=g0.apply(this,arguments);try{if(Q&&Q.eng&&Q.ph==='play'&&!Q.thr&&G&&G.mode==='live'&&PEN.p&&PEN.p.state.t>=1.6){Q.thr=1;PEN.acts.push({t:'THROW',target:n3KeyT(Q.to)})}   /* STADIUM: the engine's own clock */
+ /* the play runs with the throw the player picked, at the time the rounds were measured (PIXEL 1.6 s, GRIDIRON 2.1 s) */
+ {const g0=gameStep;gameStep=function(dt){const r=g0.apply(this,arguments);try{if(Q&&Q.eng&&Q.ph==='play'&&!Q.thr&&G&&G.mode==='live'&&PEN.p&&PEN.p.state.t>=2.1){Q.thr=1;PEN.acts.push({t:'THROW',target:n3KeyT(Q.to)})}   /* STADIUM: the engine's own clock */
   if(Q&&!Q.eng&&Q.ph==='play'&&G&&G.mode==='live'&&G.play&&G.play.phase==='back'&&!Q.thr){Q.t=(Q.t||0)+(+dt||0);if(Q.t>=1.6){Q.thr=1;throwTo(G.recs[Q.to])}}}catch(e){quiet('qpx:gameStep',e)}return r}}
  /* v5.88 (#555 11): the words use the numbers on the buttons, and a right pick that still went wrong says so kindly */
  const num=t=>t.replace(/\b(WR1|WR2|WR3|RB|TE)'s/g,m=>{const t=mk(QZ.SLOT.indexOf(m.slice(0,-2)));return(/^\d$/.test(t)?'number ':'')+t+"'s"});

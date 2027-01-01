@@ -296,9 +296,10 @@ function penQbLine(){const s=G&&G.st;if(!s)return null;const h=s.hb||{att:0,comp
      GPB.motion()     -> motion on / off (LB)                           GPB.canMotion()   false: a run, nobody to send, or a pack without it     GPB.on()  it is on
    A pass called: his call, beats man, beats zone, a run. A run called: his run, the other kind of run, beats man, beats zone. Only plays that can be called now; an empty place is left out.
    MOTION: on by itself for GO_PLAYS; LB turns it off, or on for another play. Nothing here waits: the ball can be snapped while he runs. His bluff is as frequent as before (motBluffP). No game number (G.rs) is drawn.
-   PIXEL, RANKED, DEFENSE ONLY and online never get here (penOn). The two lists: CHECK ROUNDS, 128,000 throws, Dec 30; the first two after them are the spare ones. */
+   PIXEL, RANKED, DEFENSE ONLY and online never get here (penOn). The two lists, a LIST (#913, Dec 31): plays whose own card says the same (vs man / vs zone) AND that gain more than the average play there,
+   measured on pack 76 and on TEST 37, thrown at 1.6 and 2.1 s, 9 defenses, 10 to 12 line-ups a pair, all five men; the lists of Dec 30 were older than the new coverages and named MESH a zone beater. MAN2, ZONE2: the spare ones. */
 const GPB=(()=>{
- const MAN=['MAX LEVELS','SPRINT OUT','TIGHT VERTS','2TE POSTS','BUNCH L SHOT','TIGHT L OVER'],ZONE=['ROLL SMASH','HEAVY SHOT','STACK SWITCH','MESH','WHEEL','STACKS MESH'],MAN2=['MAX SHOT','SPLIT FLARE'],ZONE2=['SPLIT SLANTS','2TE RB SCREEN'],
+ const MAN=['WING CROSS','DBL WING MESH','STACK SWITCH','MESH','STACKS MESH'],ZONE=['Y-OVER','TIGHT L OVER','HEAVY SHOT','LEVELS','WIDE CROSS'],MAN2=['BUNCH CORNER','SMASH'],ZONE2=['ROLL SMASH','TRIPS SNAG'],
   IN=['DIVE','INSIDE ZONE','TRAP','POWER'],OUT=['STRETCH','TOSS','COUNTER','JET SWEEP'];
  const GO_PLAYS=new Set();   /* v6.67 (#896, owner, Dec 30: 'forget about the ten. Take that out. It\'s not right.'): nobody goes in motion by himself; LB sends a man */
  let step=false;   /* our own call, not the player's */

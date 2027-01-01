@@ -247,7 +247,8 @@ const lgLabel=()=>S.phase==='reg'?'WEEK '+(S.week+1)+' OF '+LGC().games:S.std&&s
    (`if(noTie&&pa===pb){if(rng()<.5)pa+=3;else pb+=3}`, the first team of the pair when the draw is under .5). lg-std refuses a tied human playoff result, and the old league counted it as a loss, so a hand-played tie is settled with that same
    rule and that same stream: the stream of this game (week key 100 + round, pair index), the coin being the 7th draw (the two score rolls take six). Pure: the same answer every time it is asked. Returns {me:true when the 3 points are mine}, or null when this is not a tied local playoff game. */
 function lgPoTie(mp,op){
- if(!S||!S.lg||S.lnk||mp!==op)return null;
+ if(!S||!S.lg||mp!==op)return null;
+ if(S.lnk){try{const x=lnCur(S),g=typeof LNK!=='undefined'&&LNK.game;return x&&x.po&&x.wkNo>=100&&!lnSimMarked(S,x)&&!(g&&(g.fun||g.s!==x.season||g.w!==x.wkNo||g.gi!==x.gi))?{me:lgPoCoin(S.std.rs,x.season,x.wkNo,x.gi,x.home),reg:false}:null}catch(e){quiet('lg:lgPoTie',e);return null}}   /* v6.84: a friends' or account league too: lnAfterGame sends the same coin's 3 points, but the end screen said TIE GAME */
  if(S.phase!=='playoff'&&!(S.phase==='reg'&&S.std&&S.std.shape&&S.std.shape.noTie))return null;   /* v2.42: a league shape with no ties settles a tied regular-season game the same way */
  let ls,season,wk,pairs,me;
  if(S.std&&S.phase==='reg'){const L=S.std;ls=L.rs;season=L.ssn;wk=S.week;pairs=L.sch[S.week];me=S.stm}
@@ -266,7 +267,7 @@ function lgAfterGame(win,tie,cr,mp,op,src){
   const cons=S.std&&stdConsGi()===1;   /* v2.83: this game is the CONSOLATION of a 4-team playoff: it never makes a champion */
   const final=L.po.round===LGC().rnd.length-1;lgPoRound(win,mp,op,src);   /* v2.23: the last round is the format's own (3 for NFL and college, 1 for Standard) */
   if(cons){S.over='elim';lgSimRestPo()}
-  else if(win){if(final){S.over='champ';S.champs++;cr+=CR_EARN.title}else S.round=LG().po.round}
+  else if(win){if(final){S.over='champ';S.champs++;cr+=CR_EARN.title}else{S.round=LG().po.round;stdOutNow(S)}}   /* bundle 2: a conference champion the ranking leaves out has no next game */
   else if(S.std&&stdConsGi()===1)S.round=LG().po.round;   /* v2.83: lost the semifinal: the consolation game is next */
   else{S.over='elim';lgSimRestPo()}}
  cr+=awPost(awp,win,tie,mp,op,src);

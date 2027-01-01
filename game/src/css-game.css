@@ -97,31 +97,36 @@
 #app .row:has(>.btn.xs){row-gap:9px}
 #app .card .up{margin:.75em 0}
 .czwr{margin:.5em 0 0;display:flex;gap:.6em;align-items:flex-start;text-align:left}.czwr .czwi{flex:none;min-width:1.7em;text-align:center;background:var(--c-y);color:#000;font-weight:700;padding:.1em .3em;border-radius:0}
-/* v2.15 PLAY-BY-PLAY (the opponent's drive as a quick list over the game screen; p3.js). Press Start for chips, tags and buttons, the readable font for the words; row 28 px (44 on a tall screen), header 44 (52), strip 28, result bar 40. */
-#pbp{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:8px;background:#0e1424;color:#eef2ff;padding:calc(var(--pt) + 8px) calc(var(--pr) + 8px) calc(var(--pb) + 8px) calc(var(--pl) + 8px);font-family:'Atk',sans-serif;font-weight:400;-webkit-user-select:none;user-select:none;--rh:28px;--bw:112px;--bn:44px}
-#pbp.on{display:flex}
-@media (min-width:800px) and (min-height:700px){#pbp{padding-top:calc(var(--pt) + 104px)}}   /* v3.80: on a tablet the MENU button has its own band above THEIR DRIVE (it sat over the score chips) */#pbp.big{--rh:44px;--bw:160px;--bn:52px}
-#pbp *{box-sizing:border-box;letter-spacing:0}
-#pbp .ph{flex:none;height:var(--bn);display:flex;align-items:center;gap:16px;font:700 13px 'Atk',sans-serif}
-#pbp .ph{padding-left:76px}   /* v4.53 (#126 3): the score starts right of MENU (a long drive pushes this row up beside it) */
-#pbp .tm{display:flex;align-items:center;gap:6px;font:700 13px 'Atk',sans-serif}#pbp .tm i{display:block;width:14px;height:14px;border:2px solid #fff;flex:none}#pbp .tm b,#pbp .tm em{font:700 13px 'Atk',sans-serif;font-style:normal;font-weight:400}#pbp .tm em.us{color:#ffd400}
-#pbp .ptt{flex:1;text-align:center;font:700 13px 'Atk',sans-serif;color:#eef2ff}
-#pbp .pbtn{flex:none;width:var(--bw);height:var(--bn);min-width:0;min-height:0;padding:0;background:#ffd400;color:#10131f;border:3px solid #fff;font:700 13px 'Atk',sans-serif;cursor:pointer}#pbp .pbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#pbp .pls{flex:none;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;overflow:hidden}
-#pbp .pr{flex:none;height:var(--rh);display:flex;align-items:center;gap:12px;padding:0 8px;background:#18213a;font-size:15.6px;line-height:1;white-space:nowrap;overflow:hidden}
-#pbp .pr.new{background:#33437a;font-weight:700}
-#pbp .pr .dn{flex:none;width:64px;font:700 12px 'Atk',sans-serif;color:#a9b9e6}#pbp .pr .sp{flex:none;width:72px;color:#a9b9e6}#pbp .pr .ds{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-#pbp .tg{flex:none;font:700 12px 'Atk',sans-serif;padding:4px 6px;font-weight:400}
-#pbp .tg.f{color:#4ee08a}#pbp .tg.t,#pbp .tg.g{background:#4ee08a;color:#10131f}#pbp .tg.b,#pbp .tg.a{background:#ffb020;color:#10131f}
-#pbp .ys{flex:none;position:relative;height:28px;background:#2e7d32;overflow:hidden}
-#pbp .ys .ez{position:absolute;top:0;bottom:0;width:8.3333%;display:flex;align-items:center;justify-content:center}#pbp .ys .ez.l{left:0}#pbp .ys .ez.r{right:0}
-#pbp .ys .ez b{font:700 12px 'Atk',sans-serif;font-weight:400;color:#fff;text-shadow:1px 1px 0 #0b0f1a,-1px -1px 0 #0b0f1a,1px -1px 0 #0b0f1a,-1px 1px 0 #0b0f1a}
-#pbp .ys u{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.75)}
-#pbp .ys .yb{position:absolute;top:11px;height:6px;background:#ffd400;transition:left .12s linear,width .12s linear}
-#pbp .ys .dm{position:absolute;top:8px;width:12px;height:12px;margin-left:-6px;background:#fff;border:2px solid #0b0f1a;transform:rotate(45deg);transition:left .12s linear}
-#pbp .rb{flex:none;height:40px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#222d4d;font-size:15.6px;font-weight:700;white-space:nowrap}
-#pbp .rb .ln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}#pbp .rb .scl{flex:none}
-@media (prefers-reduced-motion:reduce){#pbp .ys .yb,#pbp .ys .dm{transition:none}}
+/* v6.75 (#916): THEIR DRIVE, one result page over the game screen (drv.js, scr.js): HALFTIME's look */
+#pbp{position:absolute;inset:0;display:none;background:var(--c-dark);-webkit-user-select:none;user-select:none;touch-action:manipulation;cursor:pointer}
+#pbp.on{display:block}
+.tdp{position:relative;width:100%;height:100%;overflow:hidden;box-sizing:border-box;font-family:'Atk',sans-serif;color:var(--c-ttlbtn);display:flex;flex-direction:column;justify-content:center;padding:max(8px,var(--pt,0px)) max(2.6%,var(--pr,0px)) max(8px,var(--pb,0px)) 33%}
+.tdp *{box-sizing:border-box;letter-spacing:0}.tdp .mtbg{position:absolute;inset:0;width:100%;height:100%}
+.tdm{position:absolute;left:max(1%,var(--pl,0px));bottom:2%;width:30%;height:84%}.tdm svg{display:block;width:100%;height:100%}
+.tdx{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;max-height:100%}
+#app .tdp h1{margin:0;font:400 clamp(17px,2.6vw,36px)/1.3 'Press Start 2P',monospace!important;color:var(--c-ttlbtn);text-shadow:var(--c-hmsh);text-align:left}
+.tdr{flex:none;background:var(--c-dark);padding:9px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px}
+#app .tdr b{font:800 clamp(26px,4.2vw,56px)/1 'Atk',sans-serif!important;color:#4ee08a;white-space:nowrap}#app .tdr.y b{color:var(--c-y0)}
+#app .tdr em{grid-row:2;font:400 15px/19px 'Atk',sans-serif!important;color:var(--c-ttlbtn);margin-top:3px}
+.tdr span{grid-row:1/3;grid-column:2;display:flex;gap:18px}#app .tdr i{font:400 14px/17px 'Atk',sans-serif!important;color:var(--c-darkmut);text-align:center}#app .tdr i strong{display:block;font:800 22px/25px 'Atk',sans-serif!important;color:var(--c-ttlbtn)}
+.tdf{flex:none;display:block;width:100%;height:auto}#app .tdf text{fill:#fff;stroke:#0b1020;paint-order:stroke;stroke-linejoin:round}#app .tdf .n{font:700 17px 'Atk',sans-serif!important;stroke:#2f8f3c;stroke-width:5px}#app .tdf .z{font:800 25px 'Atk',sans-serif!important;stroke-width:4px}#app .tdf .g{font:800 24px 'Atk',sans-serif!important;fill:var(--c-y0);stroke-width:6px}
+.tdb{flex:none;display:flex;gap:8px;align-items:stretch}.tds{flex:1 1 0;min-width:0;background:var(--c-dark);display:flex;align-items:center;justify-content:space-around;gap:8px;padding:0 10px}
+#app .tds span{font:700 15px/1 'Atk',sans-serif!important;color:var(--c-ttlbtn);white-space:nowrap}#app .tds strong{font:800 27px/1 'Atk',sans-serif!important;color:var(--c-y0);margin-left:7px;vertical-align:-4px}
+#app :is(.tdg,.tdq){flex:none;border:0;border-radius:0;margin:0;min-width:0;min-height:54px;padding:0 24px;background:var(--c-y0);color:var(--c-ttlalt);font:800 20px/22px 'Atk',sans-serif!important;text-shadow:none;cursor:pointer}#app .tdq{padding:0 16px;background:var(--c-dark);color:var(--c-ttlbtn);font-size:16px!important}#app .tdg small{display:block;font:700 14px/16px 'Atk',sans-serif!important;color:inherit}
+#app :is(.tdg,.tdq):focus-visible{outline:3px solid var(--c-ttlbtn);outline-offset:2px}
+.tdo{padding-left:max(4%,var(--pl,0px));padding-right:max(4%,var(--pr,0px))}.tdh{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-left:76px}#app .tdh .tdq{min-height:46px}
+.tdl{flex:0 1 auto;min-height:0;margin:0;padding:0;list-style:none;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template:repeat(var(--tdn),auto) / 1fr 1fr;grid-auto-flow:column;gap:4px 8px}
+#app .tdl li{margin:0;min-height:36px;background:var(--c-dark);display:grid;grid-template-columns:62px 64px minmax(0,1fr) auto;align-items:center;gap:6px;padding:3px 10px;font:700 16px/18px 'Atk',sans-serif!important;color:var(--c-ttlbtn);text-align:left}
+#app .tdl small{font:700 14px/17px 'Atk',sans-serif!important;color:var(--c-darkmut);white-space:nowrap}#app .tdl em{font:700 13px/17px 'Atk',sans-serif!important;color:#4ee08a}#app .tdl em.t{background:var(--c-y0);color:var(--c-ttlalt);padding:1px 6px}
+@media (max-aspect-ratio:1/1){.tdp{padding:max(74px,calc(var(--pt,0px) + 66px)) max(4%,var(--pr,0px)) max(18px,var(--pb,0px)) max(4%,var(--pl,0px));justify-content:flex-end}.tdm{position:relative;left:auto;bottom:auto;order:1;flex:1 1 0;min-height:0;width:64%;margin:8px auto -6px;height:auto}.tdm svg{position:absolute;inset:0}
+ .tdx{display:contents}.tdx>*{position:relative;order:2;margin-top:10px}.tdx>h1{order:0;margin-top:0!important}#app .tdp h1{text-align:center;font-size:clamp(18px,5.4vw,36px)!important}
+ .tdr{grid-template-columns:minmax(0,1fr);justify-items:center;padding:14px 12px;gap:8px}#app .tdr em{margin:0}.tdr span{grid-row:3;grid-column:1;gap:34px}#app .tdr b{font-size:clamp(30px,9vw,64px)!important}
+ .tdb{flex-wrap:wrap}.tds{flex:1 0 100%;min-height:54px}#app .tdg{flex:1 1 auto;min-height:60px}
+ .tdo{justify-content:center}.tdo .tdx{display:flex}.tdo .tdx>*{order:0;margin-top:0}.tdh{padding-left:0}.tdl{grid-template:none / minmax(0,1fr);grid-auto-flow:row}#app .tdl li{min-height:42px}}
+@media (min-width:760px) and (min-height:600px) and (min-aspect-ratio:1/1){.tdm{bottom:6%;height:78%}}
+@media (min-width:760px) and (min-height:600px){.tdx{gap:16px}#app .tdr{padding:20px 26px}#app .tdr i{font-size:18px!important;line-height:22px!important}#app .tdr i strong{font-size:32px!important;line-height:36px!important}.tdr span{gap:28px}#app .tdr em{font-size:20px!important;line-height:25px!important}#app .tds span{font-size:21px!important}#app .tds strong{font-size:40px!important;vertical-align:-6px}#app .tdg{min-height:76px;font-size:26px!important;line-height:28px!important}#app .tdg small{font-size:18px!important;line-height:21px!important}#app .tdq{min-height:76px;font-size:20px!important}#app .tdh .tdq{min-height:56px}#app .tdl li{min-height:46px;font-size:19px!important;line-height:22px!important;grid-template-columns:80px 84px minmax(0,1fr) auto}#app .tdl small{font-size:17px!important}#app .tdl em{font-size:15px!important}}
+@media (orientation:landscape) and (max-width:760px){.tdr{padding:9px 10px;column-gap:8px}.tdr span{gap:10px}#app .tdr b{font-size:24px!important}.tds{padding:0 4px;gap:4px}#app .tds span{font-size:13px!important}#app .tds strong{font-size:22px!important;margin-left:4px}#app .tdg{padding:0 14px}#app .tdq{padding:0 10px}}
+@media (prefers-reduced-motion:no-preference){#pbp.on .tdp:not(.tdo){animation:tdin .28s ease-out}@keyframes tdin{from{transform:translateX(5%);opacity:.2}}}
 /* ===== v2.46 BOTTOM ACTION BAR (.abar): the screen's one yellow button and its partner stay at the bottom of the screen (hub, locker room, halftime, NEW LEAGUE). It is the LAST child of the scrolling screen, sticky at the bottom, so the content scrolls above it and the last row is never behind it. Inside the safe areas. ===== */
 .abar{position:sticky;bottom:calc(-1*var(--s4));z-index:0;flex:none;align-self:stretch;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--s3);box-sizing:border-box;margin:auto calc(-1*var(--s4)) calc(-1*var(--s4))!important;max-width:none!important;padding:var(--s3) calc(var(--s4) + var(--pr)) calc(var(--s3) + var(--pb)) calc(var(--s4) + var(--pl));background:var(--c-panel);border-top:2px solid var(--c-line)}
 #app.sh .abar{padding:var(--s3) var(--s4)}

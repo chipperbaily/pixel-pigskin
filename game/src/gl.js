@@ -1,5 +1,5 @@
 /* ----- GAME LOG and STATS (v1.84). Every game the player plays by hand adds ONE small record to S.gl (kept inside the league / classic save, so backup codes and
-   the cloud copy carry it; it is NOT in REPORT A PROBLEM and NOT in the mid-game snapshot). Records are flat arrays of numbers, newest last, at most GL_MAX.
+   the cloud copy carry it; it is NOT in REPORT A PROBLEM and NOT in the mid-game snapshot). Records are flat arrays of numbers, newest last, at most GL_MAX (v6.76: 120, was 60), only whole seasons.
    Not logged: SIM GAME (lgSimMine never reaches endGame), exhibitions, abandoned games (no endGame), a game left with SAVE AND EXIT (logged when finished after RESUME).
    Record fields (indexes):
     0 season  1 week (1.. regular season, -1.. playoff round 1..)  2 opponent (league: team id, classic: name)  3 home (1 home, 0 away, 2 neutral)
@@ -9,14 +9,16 @@
     23..26 top rusher: slot, attempts, yards, TDs   27..30 top receiver: slot, catches, yards, TDs
    Slots: 0 QB 1 RB 2 WR1 3 WR2 4 WR3 5 TE 6 K (so a renamed player keeps his stats; screens show the CURRENT names).
    Total yards = pass yards + rush yards, plays = attempts + sacks + rush attempts (both worked out when shown). ----- */
-const GL_MAX=60,GL_SLOT=['QB','RB','WR1','WR2','WR3','TE','K'],GL_NOLOG='Stats show up after your first game. Play or sim a game and come back.';
+const GL_MAX=120,GL_SLOT=['QB','RB','WR1','WR2','WR3','TE','K'],GL_NOLOG='Stats show up after your first game. Play or sim a game and come back.';
 const GL={on:false,tab:'season',sea:null,confirm:false,msg:'',mt:0};
 const glList=()=>S&&Array.isArray(S.gl)?S.gl:[];
-function glSlotOf(name,pos){const n=S.names||{};
+/* v6.84: the names of the men who played in the game in G. After the final whistle the injury list moves on and S.names with it (a hurt quarterback comes back, another goes out), so glAdd keeps the names of the game first */
+const glNames=()=>G&&G.mode==='over'&&G.nms||S.names||{};
+function glSlotOf(name,pos){const n=glNames();
  const k=/#([0-6])$/.exec(name);if(k)return +k[1]; /* v1.97: a player whose name is shared on the roster is keyed NAME#slot (see plKey in p3.js) */
  if(name===n.qb)return 0;if(name===n.rb)return 1;const w=n.wr||[];for(let i=0;i<3;i++)if(name===w[i])return 2+i;if(name===n.te)return 5;if(name===n.k)return 6;
  return pos==='RB'?1:pos==='TE'?5:pos==='K'?6:pos==='WR'?2:0}
-function glSlotName(s){const n=S.names||{};const v=s===0?n.qb:s===1?n.rb:s>=2&&s<=4?(n.wr||[])[s-2]:s===5?n.te:s===6?n.k:'';return v||GL_SLOT[s]||'?'}
+function glSlotName(s,nm){const n=nm||S.names||{};const v=s===0?n.qb:s===1?n.rb:s>=2&&s<=4?(n.wr||[])[s-2]:s===5?n.te:s===6?n.k:'';return v||GL_SLOT[s]||'?'}
 /* the record for the game in G, worked out from the same numbers as the end screen and the box score; null when it must not be logged */
 function glBuild(){
  if(!S||!G||G.exh)return null;
@@ -26,20 +28,24 @@ function glBuild(){
  let wk;if(S.phase==='reg')wk=(S.week|0)+1;else wk=-(((S.lg?S.lg.po&&S.lg.po.round:S.round)|0)+1);
  const opp=S.lg?(G.opp&&G.opp.id!=null?G.opp.id:-1):String(G.opp&&G.opp.name||'');
  if(!spdLoaded)spdLoad();
+ const pt=G.me===G.op?lgPoTie(G.me,G.op):null;   /* v6.84: a level playoff game: the 3 points of the league's coin belong in the log too, STATS counted a tie the league never had */
  const sp=SPD_STEP[Math.round(spdN)-1]|0;
- return[S.season|0,wk,opp,G.home===true?1:G.home===false?0:2,n(G.me),n(G.op),G.ot?1:0,DIFF(),sp,dcIsOn()?1:0,
+ return[S.season|0,wk,opp,G.home===true?1:G.home===false?0:2,n(G.me)+(pt&&pt.me?3:0),n(G.op)+(pt&&!pt.me?3:0),G.ot?1:0,DIFF(),sp,dcIsOn()?1:0,
   n(st.fdn),n(st.to),n(st.sacks),n(st.comp),n(st.att),n(st.pyd),n(st.ptd),n(st.ints),
   ratt,n(st.ryd),n(st.rtd),n(st.fg&&st.fg[0]),n(st.fg&&st.fg[1]),
   R?glSlotOf(R[0],R[1].pos):-1,R?n(R[1].att):0,R?n(R[1].ruy):0,R?n(R[1].rtd):0,
   C?glSlotOf(C[0],C[1].pos):-1,C?n(C[1].rec):0,C?n(C[1].recy):0,C?n(C[1].td):0]}
 /* called by endGame() right before the result is recorded, so the same save call writes both. Exactly once per game: G.glDone, plus one record per season+week. */
-function glAdd(){try{
+function glAdd(){try{if(S&&S.names&&G&&!G.nms)G.nms=Object.assign({},S.names,{wr:(S.names.wr||[]).slice()});
  if(!S||!G||G.exh||G.glDone)return;
  const r=glBuild();if(!r)return;
  if(!Array.isArray(S.gl))S.gl=[];
  G.glDone=1;
  if(S.gl.some(x=>x&&x[0]===r[0]&&x[1]===r[1]))return;
- S.gl.push(r);while(S.gl.length>GL_MAX)S.gl.shift()}catch(e){quiet('gl:glAdd',e)}}
+ try{if(S.std){const m=sqMen().map(p=>p?String(p.id):''),I=S.gi||(S.gi={}),q=I[r[0]]||(I[r[0]]={b:m});if(q.b.join()!==m.join())(q.x||(q.x={}))[r[1]]=m}}catch(e){quiet('gl:glAdd',e)}   /* v6.76: who played where: b = the season's first game, x = a game with other men (rr.js reads it) */
+ S.gl.push(r);while(S.gl.length>GL_MAX){const o=S.gl[0][0];if(S.gl[S.gl.length-1][0]===o)S.gl.shift();else S.gl=S.gl.filter(x=>x[0]!==o)}   /* v6.76: the oldest season goes whole; game by game, STATS and the player cards counted an old season down week by week */
+ if(S.gi)for(const k in S.gi)if(!S.gl.some(x=>x[0]===+k))delete S.gi[k]}
+ catch(e){quiet('gl:glAdd',e)}}
 /* ---------- numbers shown ---------- */
 const glDiv=(a,b)=>b>0?a/b:0,glF=(v,d)=>(Math.round((+v||0)*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);
 function glRating(c,a,y,td,i){if(!(a>0))return 0;const k=v=>Math.max(0,Math.min(2.375,v));

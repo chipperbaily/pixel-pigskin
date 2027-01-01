@@ -37,7 +37,7 @@ function nxtHtml(){if(GSP.at('lg'))return GSP.html();
 const fit=s=>s.replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" '),man=(t,f)=>fit(MTE.man(t,'b',220,f));
 /* a linked league whose season is over for him while the commissioner has not moved on */
 const nxtWait=(title,text,more)=>{const a=MTE.mine();return`<div class="nx"><div class="nxs nxwt"><div class="nxl">${MTE.stand(a.c)}</div><div class="nxm a" aria-hidden="true">${man(a)}</div>${home}<div class="nxwx"><h2>${title}</h2><p>${text}</p><small>${hmEsc(S.name)} ${hbRec(S)}</small></div></div><div class="nxu">${more}</div></div>`};
-function nxtPaint(){if(UI.scr!=='hub')return;const h=$('hub'),t=h.scrollTop,q=$('bknag');h.innerHTML=hbHub();const n=h.querySelector('.nxs');if(q&&n)n.appendChild(q);h.scrollTop=t}
+function nxtPaint(){if(UI.scr!=='hub')return;const h=$('hub'),t=h.scrollTop,q=$('bknag');h.innerHTML=hbHub();const n=h.querySelector('.nx');if(q&&n)n.appendChild(q);h.scrollTop=t}
 /* a tap on a name: that team's next uniform, HOME, AWAY, ... its own ones (the rival's too, for this game only: gsp.js, v6.26) */
 function uni(k){const T=FO.reg.next&&FO.reg.next[k];if(!T)return;if(k==='b'){const L=LG(),me=L.teams[L.me],f=GSP.foe('lg',GSP.lgKey(),T.t,lgUni(me)||defaultUni(me.col),foTU(T),L);GSP.nextFoe('lg',GSP.lgKey(),T.t,f.u);nxtPaint();const q=$('hub').querySelector('.nxn.b');if(q)q.focus({preventScroll:true});return}if(T.kind==='lg')foDressT(T.t,T.away);const wd=foWd(T.t),us=czUnis(wd),s=foSel(T),i=us.findIndex(u=>CZ_C.every(([k])=>s[k]===Math.min(u.i,wd[k].length-1)));
  const n=us[(i+1)%us.length];foSetSel(T,sel=>{for(const[k]of CZ_C)sel[k]=Math.min(n.i,wd[k].length-1)});nxtPaint();const f=$('hub').querySelector(`.nxn.${k}`);if(f)f.focus({preventScroll:true})}

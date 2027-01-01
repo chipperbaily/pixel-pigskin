@@ -44,11 +44,17 @@ function pdwDraw(from){const p=S.plays[PDW.i];if(!p){try{dciClose()}catch(e){qui
   <div class="kiq"><div class="kih">${PDW.call&&lv!=='SIMPLE'?`<button type="button" class="kbt${PDW.fl?' on':''}" data-pw="flip" aria-pressed="${PDW.fl}">FLIP</button>`:''}<i class="ksp"></i><button type="button" class="kx" data-pw="fav" aria-pressed="${f}" aria-label="${f?'A favorite. Take the star away':'Make it a favorite'}">${KC.STAR(f)}</button><button type="button" class="kx" data-dcic aria-label="Close">${KC.X}</button></div>
   <h2>${hmEsc(nm)}</h2>${ID?`<p class="kiw">${hmEsc(ID.w)}</p>${p.name===ID.k?'':`<p class="kis">${hmEsc(p.name)}</p>`}`:PLC.line(p)===what?'':`<p class="kiw">${hmEsc(PLC.line(p))}</p>`}${PDW.msg?`<p class="kim" role="status">${hmEsc(PDW.msg)}</p>`:''}<i class="ksp"></i>${sm}${step}${go}</div>`);
  dciFrom=from||sf;if(ID){e.querySelectorAll('[data-pwv]').forEach(b=>{const v=b.firstChild,q=S.plays[+b.dataset.pwv];v.width=Math.round(v.clientWidth*2);v.height=Math.round(v.clientHeight*2);thumbBig(v,q,PDW.fl)});return}const v=e.querySelector('canvas');v.width=Math.round(v.clientWidth*2);v.height=Math.round(v.clientHeight*2);thumbBig(v,p,PDW.fl)}
+/* v6.76 (#913, 3) the info page of a run only GRIDIRON can block (penew.js PEN_RUNS): it is not in S.plays, so no star, no formations, no designer. call = 1: from PLAY CALL */
+function pdwRun(id,from,call){const t=PLC.runs().find(x=>x.id===id);if(!t)return;Object.assign(PDW,{i:-1,k:'',d:'',L:[],msg:'',call:!!call});
+ const go=call?`<button type="button" class="kgo" data-pwc="${id}">CALL IT</button>`:trnRunOk()?`<button type="button" class="kgo" data-pwrun="${hmEsc(t.name)}">RUN THIS PLAY</button>`:'';
+ const e=pdwShell(t.name+' info',`<div class="kil"><canvas aria-hidden="true"></canvas><div class="kit"><p>${hmEsc(t.how||t.ds)}</p></div></div><div class="kiq"><div class="kih"><i class="ksp"></i><button type="button" class="kx" data-dcic aria-label="Close">${KC.X}</button></div><h2>${hmEsc(t.name)}</h2><p class="kiw">Only on GRIDIRON.</p><i class="ksp"></i>${go}</div>`);
+ dciFrom=from||dciFrom;const v=e.querySelector('canvas');v.width=Math.round(v.clientWidth*2);v.height=Math.round(v.clientHeight*2);thumbBig(v,t,false)}
 function pdwDelete(i){const pl=S.plays;if(!pl[i]||pl.length<=1)return false;
  if(S.call===i){S.call=-1;delete S.callN}else if(S.call>i)S.call--;
  const gone=pl[i].name;pl.splice(i,1);favDrop(gone);save();try{pbCallFix()}catch(e){quiet('pdw:pdwDelete',e)}return true}
 function pdwAfter(){try{if(UI.scr==='book')boDraw()}catch(e){quiet('pdw:pdwAfter',e)}try{if(PC.on)PLC.paint()}catch(e){quiet('pdw:pdwAfter',e)}}
 document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest||!t.closest('#dcip'))return;const b=t.closest('button');if(!b)return;const d=b.dataset,p=S&&S.plays[PDW.i];
+ if(d.pwc){dciClose();penTrickCall(d.pwc);closeCalls();updCtl();return}
  if(d.pwrun){trnFromBook({name:d.pwrun,k:d.pwk||''});return}if(!p)return;const again=q=>{const f=document.querySelector('#dcip '+q);if(f)f.focus({preventScroll:true})};
  if(d.pwf){const c=OFF_CONCEPTS.find(x=>x.k===PDW.k),st=ofxStrip(c),n=st[(st.indexOf(p.name)+ +d.pwf+st.length)%st.length];ofxPickSet(PDW.k,n);const j=PDW.L.find(x=>x.k===PDW.k);PDW.i=ofxIdx(n);if(j)j.i=PDW.i;pdwAfter();pdwDraw();again(`[data-pwf="${d.pwf}"]`);return}
  if(d.pwv!=null){const i=+d.pwv,fl=PDW.fl;IDEA.use(S.plays[i].name);if(PDW.call){dciClose();pcCall(i,fl);return}PDW.i=i;pdwAfter();pdwDraw();again(`[data-pwv="${i}"]`);return}

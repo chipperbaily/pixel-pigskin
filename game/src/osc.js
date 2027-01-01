@@ -12,7 +12,7 @@ const WHO=['WR1','WR2','WR3','TE','RB'],S={rt:false,key:'',ph:'',t:0,p:null,cl:0
 /* a computer: which one he used last (use) and whether the cluster stands there (pc). A play that runs changes nothing; a line-up only brings the cluster, it never takes it away */
 const BTN=[2,3,1,0,5],press=(q,i)=>!!(q&&q.buttons[i]&&(q.buttons[i].pressed||q.buttons[i].value>.5));
 function pcHand(){if(n3Touch()||!G){S.pc=false;return null}const q=gpOk()?gpPad():null;if(!q)S.use=S.use===null?null:false;else if(S.use===null||q.buttons.some((b,i)=>press(q,i))&&(n3LineUp(),true)||[...q.axes].slice(0,2).some(v=>Math.abs(v||0)>.5))S.use=true;
- const want=!!S.use,m=G.mode;if(want!==S.pc&&(S.g!==G||m!=='live'&&(want||m!=='presnap')))S.pc=want;S.g=G;
+ const want=!!S.use,m=G.mode;if(want!==S.pc&&(want||S.g!==G||m!=='live'&&m!=='presnap'))S.pc=want;S.g=G;   /* v6.78 (#938, 8): the controller brings the cluster at once, in a running play too (owner, Dec 31: 'if push controller button, it activated it immediatly for that play'); the mouse or a key takes it away only between plays */
  S.rb=S.pc&&press(q,5)?S.rb||performance.now():0;return q}
 addEventListener('keydown',e=>{if(e.isTrusted!==false&&!/^(Shift|Control|Alt|Meta)$/.test(e.key))S.use=false},true);
 const pcOn=()=>!n3Touch()&&S.pc,held=()=>S.rb>0&&performance.now()-S.rb>180;   /* a short RB turns the camera */
@@ -59,5 +59,5 @@ addEventListener('pointerup',up,true);addEventListener('pointercancel',e=>{if(S.
 /* a finger on the field: in the play the stick shows its drag; with ROUTE on, a tap on a man (or his tag) changes his route */
 function oscField(e){try{const t=e.target;if(t!==N3.cv&&t!==N3.ov)return;const ph=phase();if(ph==='rt'){e.preventDefault();e.stopPropagation();const i=oscMan(e.clientX,e.clientY);S.rt=false;if(i>=0)n3Hot(i);return}if((ph==='thr'||ph==='run'||ph==='grab')&&!S.p)S.p={id:e.pointerId,x:e.clientX,y:e.clientY}}catch(x){quiet('osc:back',x)}}
 function oscMan(x,y){const st=N3.dr||N3.st,r=N3.ov.getBoundingClientRect();let m=-1,d=48;WHO.forEach((w,i)=>{const p=st.players.find(q=>q.side==='off'&&(q.slot===w||q.pos===w||q.id===w));if(!p)return;for(const z of[1,3]){const s=N3.v.project(p.x,p.y,z);if(!s||s.hide)continue;const q=Math.hypot(r.left+s.x*r.width/N3.ov.width-x,r.top+s.y*r.height/N3.ov.height-y);if(q<d){d=q;m=i}}});return m}
-{const a0=ctlApply;ctlApply=function(){try{const card=!!(document.getElementById('n3card')||document.querySelector('#n3ld:not([hidden])')),v=!card&&!!phase();ctlWant('n3pad',v);ctlWant('n3stk',v);ctlWant('n3pre',v&&phase()==='pre'&&PBT.on())}catch(e){quiet('osc:ctlApply',e)}return a0.apply(this,arguments)}}
-return{els,draw:oscDraw,check,has:()=>!!phase()||on()&&!!G&&G.mode==='live',clear:()=>on()?S.cl:0,phase,_s:S}})();
+{const a0=ctlApply;ctlApply=function(){try{const card=!!(document.getElementById('n3card')||document.querySelector('#n3ld:not([hidden])')||PRC.panel()),v=!card&&!!phase();ctlWant('n3pad',v);ctlWant('n3stk',v);ctlWant('n3pre',v&&phase()==='pre'&&PBT.on())}catch(e){quiet('osc:ctlApply',e)}return a0.apply(this,arguments)}}
+return{els,draw:oscDraw,check,has:()=>!!phase()||on()&&!!G&&G.mode==='live',clear:()=>on()?S.cl:0,phase,hand:()=>S.use===true,took(){S.use=true},_s:S}})();

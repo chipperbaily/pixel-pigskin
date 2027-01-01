@@ -43,7 +43,7 @@ function lnDerive(s){
  else{
   const sh=!!L.shape,sd=n.kind==='po'?n.seeds:L.po.seeds,seeds=sh?[].concat(...sd):sd;s.week=nG;   /* v2.43: a shaped league has one seed list per bracket */
   /* v2.64 (lg-std 1.6): with conference playoffs the plan's seeds are [] until the conference rounds are done; who is in what comes from the same replay the league screens use */
-  const V=sh?stdPoReplay(L,L.po||{seeds:n.seeds,cs:n.cs,ch:null}):null,inF=V?[].concat(...V.seeds,...(V.cs||[])):seeds,alive=V?new Set([].concat(...V.alive,...(V.aliveC||[]))):null;
+  const V=sh?stdPoReplay(L,L.po||{seeds:n.seeds,cs:n.cs,ch:null}):null,inF=V?[].concat(...V.seeds,...(V.cs||[])):seeds,alive=V?new Set([].concat(...V.alive,...(V.stage==='nat'?[]:V.aliveC||[]))):null;   /* v6.75: once the national field stands, a conference champion who isn't in it is out, he has no bye */
   if(n.kind==='done')s.over=L.po.ch===me?'champ':inF.includes(me)?'elim':'missed';
   else if(V&&V.stage==='conf'&&!inF.includes(me)){s.phase='playoff';s.round=n.round;s.over='bye'}   /* not in a conference bracket: waits for the national field */
   else if(!inF.includes(me)){s.phase='reg';s.round=0;s.over='missed'}
@@ -193,7 +193,8 @@ function lnTake(s,nL,meta,old,seasonMoved,chunk){
  const k=s.lnk,ch0=s.champs|0,snap=seasonMoved&&s.std&&s.std.teams&&s.std.teams[s.stm|0]?stdSnap(s.std.teams[s.stm|0]):null,ps=s.std&&s.std.ssn;   /* v2.45: my roster before the commissioner's offseason, for YOUR PLAYERS */
  k.note='';
  let cs0=null;try{if(seasonMoved)bxFold(s);cs0=bxCsOf(s)}catch(e){quiet('lk:lnTake',e)}   /* v2.86: my players' by-hand career (cs) is not in the cloud: it is carried over to the rebuilt roster */
- if(seasonMoved){s.credits+=CR_EARN.season;lnSeasonMoved(s)}          /* the 3 credits the local offseason would have given; unsent results and upgrades of the old season are dropped here */
+ if(seasonMoved){const ny=ps?Math.max(1,nL.ssn-ps):1;s.credits+=CR_EARN.season*ny;lnSeasonMoved(s);          /* the 3 credits the local offseason would have given, for every season that began while I was away; unsent results and upgrades of the old season are dropped here */
+  if(ps)for(const h of nL.hist||[])if(h.s>=ps&&h.s<nL.ssn&&h.s!==k.cs&&h.ch===(s.stm|0)){k.cs=h.s;s.champs=(s.champs|0)+1}}   /* v6.76: a title won while this phone wasn't looking (the final and the offseason came before I opened the game) counts too */
  const myLk=k.xl&&s.std&&s.std.teams&&s.std.teams[s.stm|0]?(x=>({nm:x.nm,lk:x.lk,lo:x.lo}))(s.std.teams[s.stm|0]):null;   /* v2.98: a look I changed that is not in my team document yet */
  s.std=nL;bxCsPut(s,cs0);
  if(myLk&&nL.teams&&nL.teams[s.stm|0]){const x=nL.teams[s.stm|0];if(myLk.nm)x.nm=myLk.nm;if(myLk.lk)x.lk=myLk.lk;if(myLk.lo)x.lo=myLk.lo;else delete x.lo}   /* the pull must not wipe it: it goes up first (lnFlush), and this keeps it if a pull comes before */
@@ -296,7 +297,7 @@ function lnLine(){const s=S,k=s.lnk,c=lnCur(s),q=lnSubItem(s),t=k.st?'This leagu
 /* the hub of a season that is over for my team (or for the whole league) while the commissioner has not moved on */
 function lnWaitHub(){
  const s=S,L=s.std,k=s.lnk,n=STD.nextGames(L),ch=L.po&&L.po.ch!=null?L.teams[L.po.ch].nm:null,
-  txt=s.over==='champ'?'You won the Pigskin Bowl!':s.over==='missed'?'YOUR TEAM MISSED THE PLAYOFFS':s.over==='bye'?'YOU HAVE A BYE THIS ROUND':'YOUR PLAYOFF RUN IS OVER',
+  txt=s.over==='champ'?({COLLEGE:'You won the national title!',CUSTOM:'You won the league!'})[L.shape&&L.shape.k]||'You won the Pigskin Bowl!':s.over==='missed'?'YOUR TEAM MISSED THE PLAYOFFS':s.over==='bye'?'YOU HAVE A BYE THIS ROUND':'YOUR PLAYOFF RUN IS OVER',
   sub2=s.over==='bye'?'Your team sits this round out. Waiting for the commissioner to play the round.':n.kind==='done'?'The season is over. The champion: '+hmEsc(ch||'')+'. Waiting for the commissioner to '+(L.dp==='full'?'OPEN THE OFFSEASON (the draft, FREE AGENCY and the ROSTER CHECK).':'Start the NEXT SEASON.'):'The playoffs are still on. Watch them in the standings.';
  return NXT.wait(txt,sub2,`${s.last?`<div class="card hbw nxnw"><p>${sc(`LAST: ${hmEsc(s.last)}`)}</p></div>`:''}<div class="row"><button type="button" class="btn" data-mlg="friends">SEE THE LEAGUE</button></div>`)}
 /* clicks on the hub card */

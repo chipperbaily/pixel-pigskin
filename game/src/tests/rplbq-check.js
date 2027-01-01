@@ -10,14 +10,14 @@ const {chromium}=require('playwright');const URL='file:///home/claude/pp/index.h
   await p.waitForTimeout(900);await p.evaluate(()=>{const pp=window.__pp,G=pp.G();if(G.play&&G.play.phase==='back')pp.INP.throw(G.recs[0])});
   await p.evaluate(async()=>{const pp=window.__pp;for(let i=0;i<200;i++){const G=pp.G();if(G.mode!=='live')return;await new Promise(r=>setTimeout(r,50))}});
   const has=await p.evaluate(()=>window.__pp.rplHas());ok(has,W+' a play to replay');
-  for(let k=0;k<3;k++){await p.evaluate(()=>{const pp=window.__pp;if(!document.querySelector('#rplov.on'))pp.rplOpen()});await p.waitForTimeout(400);if(await p.evaluate(()=>!!document.querySelector('#rplov.on [data-rpl="view"]')))break}   /* a banner can still be closing: try again */
-  const v=await p.evaluate(()=>{const b=document.querySelector('#rplov [data-rpl="view"]');return b&&b.textContent});ok(v==='BEHIND QB',W+' 1: REPLAY has a BEHIND QB switch ('+v+')');
-  const d0=await p.evaluate(()=>window.__pp.BQ.draws);await p.click('#rplov [data-rpl="view"]');await p.waitForTimeout(700);
-  const r=await p.evaluate(()=>({draws:window.__pp.BQ.draws,on:window.__pp.bqOn(),lab:document.querySelector('#rplov [data-rpl="view"]').textContent}));
-  ok(r.on&&r.draws>d0&&r.lab==='SIDE',W+' 2: BEHIND QB draws the saved play with the behind camera ('+JSON.stringify(r)+')');
+  for(let k=0;k<3;k++){await p.evaluate(()=>{const pp=window.__pp;if(!document.querySelector('#rplov.on'))pp.rplOpen()});await p.waitForTimeout(400);if(await p.evaluate(()=>!!document.querySelector('#rplov.on [data-rpl="cam:bq"]')))break}   /* a banner can still be closing: try again */
+  const v=await p.evaluate(()=>{const b=document.querySelector('#rplov [data-rpl="cam:bq"]');return b&&b.textContent});ok(v==='BEHIND QB',W+' 1: REPLAY has a BEHIND QB switch ('+v+')');
+  const d0=await p.evaluate(()=>window.__pp.BQ.draws);await p.click('#rplov [data-rpl="cam:bq"]');await p.waitForTimeout(700);
+  const r=await p.evaluate(()=>({draws:window.__pp.BQ.draws,on:window.__pp.bqOn(),lab:document.querySelector('.rplvw .sel').textContent}));
+  ok(r.on&&r.draws>d0&&r.lab==='BEHIND QB',W+' 2: BEHIND QB draws the saved play with the behind camera ('+JSON.stringify(r)+')');
   if(SH)await p.screenshot({path:'/tmp/sh/rplbq-'+vp.width+'.png'});
-  await p.click('#rplov [data-rpl="view"]');await p.waitForTimeout(200);ok(!(await p.evaluate(()=>window.__pp.bqOn())),W+' 3: SIDE goes back to the side view');
-  await p.click('#rplov [data-rpl="view"]');await p.evaluate(()=>window.__pp.rplClose());await p.waitForTimeout(200);
+  await p.click('#rplov [data-rpl="cam:side"]');await p.waitForTimeout(200);ok(!(await p.evaluate(()=>window.__pp.bqOn())),W+' 3: SIDE goes back to the side view');
+  await p.click('#rplov [data-rpl="cam:bq"]');await p.evaluate(()=>window.__pp.rplClose());await p.waitForTimeout(200);
   const after=await p.evaluate(()=>({on:window.__pp.bqOn(),pref:window.__pp.bqPref()}));ok(after.on===after.pref||!after.pref,W+' 4: closing the replay leaves the game camera as set ('+JSON.stringify(after)+')');
   await c.close()}
  ok(errs.length===0,'no page errors '+errs.slice(0,2).join(' | '));

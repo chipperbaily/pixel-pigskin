@@ -19,8 +19,8 @@ function rows(L,name,tp){const o=[],x=(l,i)=>l[i]|0,add=(k,f,s,r)=>L.filter(f).s
  if(tp&&tp[1])o.push(['2-point try','',`${tp[0]} of ${tp[1]}`,'']);return o}
 function now(){const st=G.st,o=G.ost||{},on=!!G.online,c=myC(),P=Object.entries(G.pl||{}),L=[],qb=st.hb&&typeof penQbLine==='function'?penQbLine():{comp:st.comp,att:st.att,yd:st.pyd,td:st.ptd,ints:st.ints};
  const ln=(nm,v)=>{let l=L.find(q=>q[0]===nm);if(!l){l=[nm].concat(Array(16).fill(0));L.push(l)}for(const i in v)l[i]+=n(v[i])};
- ln(S.names.qb||'QB',{1:qb.att,2:qb.comp,3:qb.yd,4:qb.td,5:qb.ints});if(st.hb&&st.hb.att)ln(plShow(st.hb.key),{1:st.hb.att,2:st.hb.comp,3:st.hb.yd,4:st.hb.td,5:st.hb.ints});
- for(const[k,v]of P)ln(plShow(k),{7:v.att,8:v.ruy,9:v.rtd,10:v.rec,11:v.recy,12:v.td});ln(S.names.k||'K',{13:st.fg[0],14:st.fg[1],15:st.xp[0],16:st.xp[1]});
+ ln(glNames().qb||'QB',{1:qb.att,2:qb.comp,3:qb.yd,4:qb.td,5:qb.ints});if(st.hb&&st.hb.att)ln(plShow(st.hb.key),{1:st.hb.att,2:st.hb.comp,3:st.hb.yd,4:st.hb.td,5:st.hb.ints});
+ for(const[k,v]of P)ln(plShow(k),{7:v.att,8:v.ruy,9:v.rtd,10:v.rec,11:v.recy,12:v.td});ln(glNames().k||'K',{13:st.fg[0],14:st.fg[1],15:st.xp[0],16:st.xp[1]});
  return{a:S.name,b:G.opp.name,ca:c,cb:G.oc,sa:G.me,sb:G.op,ot:!!G.ot,mine:1,q:[G.qs.me,G.qs.op],nq:G.ot?5:4,
   bars:on?[]:[['Total yards',n(st.pyd)+n(st.ryd),n(o.yd)],['Touchdowns',n(st.ptd)+n(st.rtd),n(o.td)],['Field goals',n(st.fg[0]),n(o.fg),`${n(st.fg[0])}/${n(st.fg[1])}`],['Turnovers',n(st.to),n(o.to)]],
   tiles:[[n(st.fdn),'First downs'],[n(st.pyd),'Passing yards'],[n(st.ryd),'Rushing yards'],[n(st.sacks),'Sacks taken']],rows:rows(L,l=>l[0],st.tp)}}
@@ -57,4 +57,4 @@ function half(d){const[a,b]=halfTeams(),q=s=>`1st: ${n(G.qs[s][0])}, 2nd: ${n(G.
  <div class="hfx"><h1>HALFTIME</h1><section class="hfs">${t(S.name,G.me,'me',G.me>=G.op)}${t(G.opp.name,G.op,'op',G.op>=G.me)}</section><section class="hft1" role="status">${x?`<h2>${x[0]}</h2>${x[1]?`<p>${x[1]}</p>`:''}`:''}<p>${ball}</p></section>
  <div class="hfb"><button type="button" class="stgo" id="bHalf">START 2ND HALF</button><button type="button" class="stb" data-gst="now">STATS</button></div></div></div>`}
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{GST})}catch(e){quiet('gst:start',e)}});
-return{open:gstOpen,now,rows,rec:gstRec,half,html:m=>{M=m;return gstHtml()}}})();
+return{teams:halfTeams,open:gstOpen,now,rows,rec:gstRec,half,html:m=>{M=m;return gstHtml()}}})();

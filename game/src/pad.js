@@ -9,7 +9,7 @@ const PN={sig:null,nav:0,dir:'',scr:'',prev:''};
 const PN_Q='button,[role=button],a[href],input:not([type=hidden]),select,textarea,summary,[data-p]';
 const PN_SKIP='.dci,.stI';   /* the ⓘ buttons: Y opens them (Tab still reaches them) */
 /* true while a menu, a sheet or a panel has the screen (false on the field); #trno = PRACTICE's PICK A PLAY and PICK A DEFENSE (v6.56, #808: Escape there is BACK) */
-function pnMenu(){try{return !DS.on&&(ctlOverlays().length>0||scrOvOn('ctrp')||scrOvOn('padw')||!!document.getElementById('n3card')||!!document.getElementById('trno')||!!document.querySelector('#tut .tur'))}catch(e){return false}}
+function pnMenu(){try{return !DS.on&&(ctlOverlays().length>0||scrOvOn('ctrp')||scrOvOn('padw')||!!document.getElementById('n3card')||!!document.getElementById('trno')||!!PRC.panel()||!!document.querySelector('#tut .tur'))}catch(e){return false}}
 function pnScr(e){for(e=e.parentElement;e&&e!==document.body;e=e.parentElement){const y=e.scrollHeight>e.clientHeight+2,x=e.scrollWidth>e.clientWidth+2;if(x||y){const o=getComputedStyle(e);if(y&&/auto|scroll/.test(o.overflowY)||x&&/auto|scroll/.test(o.overflowX))return e}}return null}
 const pnHit=(e,x,y)=>{const h=document.elementFromPoint(x,y);return !!h&&(e===h||e.contains(h)||!!h.closest('label')&&h.closest('label').contains(e))};
 function pnSees(e,r){r=r||e.getBoundingClientRect();if(r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight)return false;
@@ -28,7 +28,7 @@ const pnMark=e=>{PN.sig=pnSig(e)};
 function pnPut(e){if(!e)return false;document.documentElement.classList.add('kb');try{e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'})}catch(x){quiet('pad:pnPut',x)}pnMark(e);return true}
 /* where to start on a screen: the call or the tab that is on, else the yellow button, else the first one */
 function pnFirst(L){L=L||pnAll();if(!L.length)return null;const f=q=>{const o=L.find(o=>o.e.matches(q));return o&&o.e};
- return f('.kpr.on')||f('.kpr')||f('.kgo')||f('.stpc.sug')||f('.stgo')||f('.screen.on .kcb.on')||f('#dcs .ring .kcb')||f('.screen.on .kcb')||f('[data-pz=resume]')||f('.btn:not(.alt):not(.xs)')||f('.bt.p')||(L.find(o=>!o.e.closest('#top,#nav,#sub'))||L[0]).e}
+ return f('#hlov [data-hl=skip]')||f('.kpr.on')||f('.kpr')||f('.kgo')||f('.stpc.sug')||f('.stgo')||f('.screen.on .kcb.on')||f('#dcs .ring .kcb')||f('.screen.on .kcb')||f('[data-pz=resume]')||f('.btn:not(.alt):not(.xs)')||f('.bt.p')||(L.find(o=>!o.e.closest('#top,#nav,#sub'))||L[0]).e}
 const pnCur=()=>{const a=document.activeElement;return a&&a!==document.body&&a.matches&&a.matches(PN_Q)?a:null};
 function pnMove(d){const L=pnAll(),c=pnCur(),me=c&&L.find(o=>o.e===c);
  if(!me){if(!L.length)return pnRoll(null,d);const old=PN.sig&&L.find(o=>pnSig(o.e)===PN.sig);return pnPut(old?old.e:pnFirst(L))}

@@ -44,9 +44,9 @@ function pkoOn(e,L,dep){if((dep|0)>6)return false;const val=id=>{const o=L.find(
  const sim=fnSim(e);if(e.scope!=='stadium'&&e.id!=='style'&&!sim&&!is('style','arcade'))return false;if(e.scope==='fun'&&e.id!=='fun'&&!is('fun',true))return false;
  if(e.showIf)for(const k in e.showIf)if(!(sim&&k==='style')&&!is(k,e.showIf[k]))return false;return true}
 const pkoFair=()=>{try{return!!(G&&(G.online||rkOf()||G.daily))||!!(typeof OL!=='undefined'&&OL.on)||rkInGame()}catch(e){return true}};
-/* what the pack gets; null = nothing (no options, RANKED, online). v6.29 (#675): KNOCKOUT and DAILY are the same game for everybody: ARCADE, the rest as the pack has it; only the camera is the player's own.
+/* what the pack gets; null = nothing (no options, RANKED, online). v6.29 (#675): KNOCKOUT and DAILY are the same game for everybody: SIM (#891), the rest as the pack has it; only the camera is the player's own.
    (Nothing at all, as KNOCKOUT had it until then, is the pack's SIM) */
-function pkoOpts(){try{const L=pkoList();if(!L.length)return null;const o={};if(G&&(G.ko||G.daily)){for(const e of L)o[e.id]=e.id==='style'?'arcade':pkoCam(e)&&pkoOn(e,L)?pkoGet(e):e.def;return o}if(pkoFair())return null;for(const e of L)o[e.id]=pkoOn(e,L)?pkoGet(e):e.def;return o}catch(e){return null}}
+function pkoOpts(){try{const L=pkoList();if(!L.length)return null;const o={};if(G&&(G.ko||G.daily)){for(const e of L)o[e.id]=e.id==='style'?'sim':pkoCam(e)&&pkoOn(e,L)?pkoGet(e):e.def;return o}if(pkoFair())return null;for(const e of L)o[e.id]=pkoOn(e,L)?pkoGet(e):e.def;return o}catch(e){return null}}
 /* host = what the game can do for an option that needs it: {trick:1} (n3f.js). Not quarter: the length is QUICK PLAY > MORE's own row (v5.83). The game's own rows (PK_HOST) stay out of the setup */
 {const s0=peSetup;peSetup=function(){const r=s0.apply(this,arguments);try{const o=r&&pkoOpts();if(o){for(const k of PK_HOST)delete o[k];r.opts=o}}catch(e){quiet('pk:peSetup',e)}return r}}
 /* one option in the shared row look (stp.js makes the tile) */

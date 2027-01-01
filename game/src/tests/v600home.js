@@ -13,7 +13,7 @@ const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log(
   /* the first time */
   await E(()=>localStorage.removeItem('pixelPigskin.tut'));await home();let x=await fit('#ttl');ok(!x&&/^START HERE/.test(await say('#ttl .homb.y'))&&/Tap to make it yours/.test(await say('.homnm')),N+'the first time '+x);ok(await E(()=>document.querySelectorAll('#ttl .homb').length)===1&&!/PLAYBOOK|QUICK PLAY|PLAY NOW/.test(await say('#ttl')),N+'one big button');
   /* done */
-  await E(()=>{localStorage.setItem('pixelPigskin.tut','1')});await home();x=await fit('#ttl');ok(!x&&/^RANKED/.test(await say('#ttl .homb.y'))&&/Play a season/.test(await say('[data-tt=lg]'))&&/New today/.test(await say('[data-dly=open]')),N+'RANKED is yellow '+x);
+  await E(()=>{localStorage.setItem('pixelPigskin.tut','1')});await home();x=await fit('#ttl');ok(!x&&/^LEAGUES?/.test(await say('#ttl .homb.y'))&&/RANKED/.test(await say('#ttl'))&&/Play a season/.test(await say('[data-tt=lg]'))&&/New today/.test(await say('[data-dly=open]')),N+'LEAGUES is yellow (#914) '+x);
   /* a league */
   const mk=n=>E(async n=>{const pp=window.__pp;pp.openMenu();pp.HOME.tab='new';pp.renderHome();document.querySelector('[data-act2=start]').click();for(let i=0;i<60&&pp.UI.scr!=='hub';i++)await new Promise(r=>setTimeout(r,50));localStorage.setItem('pixelPigskin.homeTeam',pp.S().id);return pp.S().id},n),id=await mk();await home();x=await fit('#ttl');
   ok(!x&&/LEAGUESWeek 1 of \d+/.test(await say('#ttl .homb.y')),N+'the league played last is yellow: '+await say('#ttl .homb.y')+' '+x);await Q('[data-tt=lg]');ok(await E(()=>window.__pp.UI.scr)==='hub'&&!await E(()=>window.__pp.UI.hm),N+'one league: its next game');

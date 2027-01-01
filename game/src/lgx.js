@@ -16,8 +16,9 @@ function games(L,w){const sl=std(),g=L.sched[w]||[];if(sl){const m={};for(const 
 /* RANKINGS: the league's own poll when it has one, else by record, then points; before = the same a week earlier */
 function ranks(L){const Q=L.t25;if(Q&&Q.r&&Q.r.length)return{w:Q.w,r:Q.r,p:Q.p||[]};
  if(!L.rec.some(r=>r.w+r.l+r.t>0))return null;const ord=R=>L.teams.map((_,i)=>i).sort((a,b)=>{const p=x=>{const r=R[x],n=r.w+r.l+r.t;return n?(r.w+r.t/2)/n:0};return p(b)-p(a)||(R[b].pf-R[b].pa)-(R[a].pf-R[a].pa)||R[b].pf-R[a].pf||a-b}),now=L.rec.map(r=>({w:r.w|0,l:r.l|0,t:r.t|0,pf:r.pf|0,pa:r.pa|0}));
- const n=lgCfg(L).games,w=Math.min(S.phase==='reg'?S.week:n,n);let p=[];if(w>1){const q=now.map(r=>Object.assign({},r)),g=games(L,w-1);if(g.length&&g.every(x=>x[2]!=null)){for(const[a,b,x,y]of g){q[a].pf-=x;q[a].pa-=y;q[b].pf-=y;q[b].pa-=x;if(x>y){q[a].w--;q[b].l--}else if(x<y){q[b].w--;q[a].l--}else{q[a].t--;q[b].t--}}p=ord(q)}}
- return{w,r:ord(now),p}}
+ const n=lgCfg(L).games,w=Math.min(S.phase==='reg'?S.week:n,n);let p=[];if(w>1){const q=now.map(r=>Object.assign({},r)),g=games(L,w-1);if(g.length&&g.every(x=>x[2]!=null)){for(const[a,b,x,y]of g){q[a].pf-=x;q[a].pa-=y;q[b].pf-=y;q[b].pa-=x;if(x>y){q[a].w--;q[b].l--}else if(x<y){q[b].w--;q[a].l--}else{q[a].t--;q[b].t--}}const X=std();p=X?STD.rank(Object.assign({},X,{res:X.res.filter(r=>r.wk!==w-1),teams:X.teams.map((t,i)=>Object.assign({},t,{rc:[q[i].w,q[i].l,q[i].t,q[i].pf,q[i].pa]}))}),0):ord(q)}}
+ /* teams level on record and points: the league's own draw decides, as in the standings and the playoffs (before: more points, then the team number) */
+ const SL=std(),r=SL?STD.rank(SL,0):ord(now);return{w,r,p}}
 const rank=id=>{try{const q=ranks(LG());return q?q.r.indexOf(id)+1:0}catch(e){quiet('lgx:rank',e);return 0}};
 /* the teams in the playoffs now, or if the season ended today; null = nothing to say yet */
 function inPo(L){const P=L.po||L.pv;if(!P||!L.po&&!P.wk&&!(S.week>0))return null;const s=new Set([].concat(...(P.stage==='conf'?P.cs:P.seeds&&P.seeds.length?P.seeds:P.cs)||[]));return s.size?s:null}

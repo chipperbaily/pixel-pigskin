@@ -43,12 +43,12 @@ let fails=0,n=0;const ok=(c,m)=>{n++;if(!c){fails++;console.log('FAIL '+m)}else 
  {const src2=fs.readFileSync('/home/claude/pp/vr.js','utf8');ok(/setInterval\(\(\)=>\{if\(!nvBusyScreen\(\)\)nvCheck\(\)\},60000\)/.test(src2)&&/NV_GAP=20\*60\*1000/.test(src2),'9: a 60 s timer runs the 20-minute check only off the game screens')}
  /* after an update */
  {const{p,c,errs}=await page(`localStorage.setItem('pixelPigskin.lastv','3.79');`);
-  const r=await p.evaluate(async()=>{const pp=window.__pp,o={};pp.show('menu');pp.hmTab('lg');const u=document.getElementById('nvupd');o.note=u?u.textContent:'';o.seen=localStorage.getItem('pixelPigskin.lastv');
-   if(u)u.querySelector('[data-nv="new"]').click();const w=document.getElementById('nvnew');o.wn=w?w.textContent:'';o.list=pp.nvNotesSince('3.79').map(x=>x[0]);return o});
-  ok(/UPDATED TO V\d\.\d\d · WHAT'S NEW/.test(r.note)&&/^\d\.\d\d$/.test(r.seen),'10: first start of a new version: "Updated to V..." on HOME ('+r.note+')');
-  ok(/READ OPTION/.test(r.wn)&&r.list.includes('3.80')&&!r.list.includes('3.79')&&!r.list.includes('3.77'),"11: What's new lists the notes since 3.79 ("+r.list.join(', ')+')');
+  const r=await p.evaluate(async()=>{const pp=window.__pp,o={};pp.ttlShow(true);const u=document.querySelector('#ttl [data-nv=new]');o.note=u?u.textContent:'';o.seen=localStorage.getItem('pixelPigskin.lastv');
+   if(u)u.click();const w=document.getElementById('nvpg');o.wn=w?w.textContent:'';o.list=pp.nvNotesSince('3.79').map(x=>x[0]);return o});
+  ok(/What's new/.test(r.note)&&/^\d\.\d\d$/.test(r.seen),'10: first start of a new version: "Updated to V..." on HOME ('+r.note+')');
+  ok(/NEW SINCE|VERSION/.test(r.wn)&&r.list.includes('3.80')&&!r.list.includes('3.79')&&!r.list.includes('3.77'),"11: What's new lists the notes since 3.79 ("+r.list.join(', ')+')');
   ok(!errs.length,'12: no page errors '+errs.slice(0,2));await c.close()}
- {const{p,c}=await page(`localStorage.setItem('pixelPigskin.lastv','99.0');`);const r=await p.evaluate(()=>{const pp=window.__pp;pp.show('menu');pp.hmTab('lg');return!document.getElementById('nvupd')});ok(r,'13: no note when the stored version is not older');await c.close()}
- {const{p,c}=await page();const r=await p.evaluate(()=>{const pp=window.__pp;pp.show('menu');pp.hmTab('lg');return!document.getElementById('nvupd')});ok(r,'14: no note on the very first start');await c.close()}
+ {const{p,c}=await page(`localStorage.setItem('pixelPigskin.lastv','99.0');`);const r=await p.evaluate(()=>{const pp=window.__pp;pp.ttlShow(true);return!document.querySelector('#ttl [data-nv=new]')});ok(r,'13: no note when the stored version is not older');await c.close()}
+ {const{p,c}=await page();const r=await p.evaluate(()=>{const pp=window.__pp;pp.ttlShow(true);return!document.querySelector('#ttl [data-nv=new]')});ok(r,'14: no note on the very first start');await c.close()}
  ok(/fetch\('\.\/index\.html'/.test(fs.readFileSync('/home/claude/pp/vr.js','utf8')),'15: each channel reads its own folder\'s index.html (beta/ reads beta/index.html)');
  await b.close();console.log(fails?`${fails} of ${n} FAILED`:`all ${n} passed`);process.exit(fails?1:0)})();

@@ -126,7 +126,10 @@ function autoKick(){const a=G&&G.ka;if(!a||G.mode!=='kickaim')return;const pw=cl
 /* ----- 4TH-DOWN HELP (always on): which choice the sheet marks SUGGESTED. Field position, distance, score and clock. ----- */
 function fourthSug(){if(!G||G.down!==4)return null;const dk=typeof dlFgOk==='function'?dlFgOk():null;if(dk!==null)return dk&&fgInRange()?'fg':'go';   /* #892: DAILY, what the day's stars count */
  const tg=togo(),fg=fgInRange(),late=!!G.ot||G.clock<=G.qLen*.5,behind=G.me<G.op,lead=G.me-G.op;
- if(late&&behind)return fg&&-lead<=3?'fg':'go';
+ /* #913: behind, a punt has to leave time for every score he still needs. Their drive takes about .45 of a quarter, his own not much less: 1.2 quarters for one score, .6 more for each further one (it was half a quarter, whatever the score).
+    Measured at level 5: from there down going for it wins more often, at the own 12 on 4th and 12 too. The field goal when it ties, wins or saves him a whole score (down 10) */
+ const need=n=>Math.ceil(n/8);
+ if(behind&&(G.ot||G.clock<=G.qLen*.6*(need(-lead)+1)))return fg&&need(-lead-3)<need(-lead)?'fg':'go';
  if(late&&fg)return'fg';
  if(tg<=1&&G.los>=50)return'go';
  if(fg)return'fg';

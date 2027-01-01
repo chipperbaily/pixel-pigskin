@@ -29,7 +29,7 @@ function parts(t,sub){const r=G.dfo?null:G.recap,o=[],T=String(t),S1=String(sub|
  return o}
 /* the quick word on the field; the pack says a sack, a pick and a fumble by itself */
 function word(t,col){try{if(typeof N3.v.say!=='function')return;const T=String(t),w=/^FIRST DOWN!/.test(T)?'FIRST DOWN!':REP.test(T)&&!/^(INTERCEPTED|FUMBLE|PICK SIX)/.test(T)?T.replace(/^TOUCHDOWN ·.*/,'TOUCHDOWN!').replace(/ · /g,', ').replace(/^PUNT.*/,'').replace(/^TWO-POINT TRY$/,'').replace(/^TWO-POINT CONVERSION GOOD!/,'TWO POINTS!').replace(/^TWO-POINT TRY FAILED/,'NO GOOD!').replace(/^ONSIDE KICK, /,''):'';
- if(w)N3.v.say(w.slice(0,26),{bad:/^#(ff6b6b|ffb020)$/i.test(col||'')})}catch(e){quiet('rln:word',e)}}
+ if(w)N3.sayTil=performance.now()+(N3.v.say(w.slice(0,26),{bad:/^#(ff6b6b|ffb020)$/i.test(col||'')})||0)}catch(e){quiet('rln:word',e)}}
 {const s0=showBanner;showBanner=function(t,sub,secs,fn,col){const v=s0.apply(this,arguments);try{L=null;if(G&&G.bn&&(fn===continueDrive||fn===dfoUp&&!/^POSSESSION/.test(t)||REP.test(t))&&game()){const b=G.bn;b.ln=1;b.dl=null;if(!b.n3h)b.left=secs;L={g:G,b,p:parts(t,sub),h:!!b.n3h,w:[t,col]}}}catch(e){L=null;quiet('rln:showBanner',e)}return v}}
 const STAY=new Set(['presnap','patchoice','kickoff']);
 const on=()=>!!L&&L.g===G&&(G.mode==='banner'?G.bn===L.b&&!(L.b.pre>0):STAY.has(G.mode)&&!G.kick)&&game();

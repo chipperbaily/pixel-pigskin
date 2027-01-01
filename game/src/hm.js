@@ -1,6 +1,6 @@
 /* own names hidden (#556): 84 names stay in this file, 56 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let HOME,czSave,hmEsc,hmShape,hmNoDupCity,hmDraft,hmName,openMenu,openLook,openHelp,hmTab,renderHome,mrotUI,hmBks,hmInj,hmAiT,hmBootEnd,hmNew,hmTsRow,hmTeamOv,hmQuickApply,CZ_C,CZ_F,CZ_MAXU,CZ_PAL,czMk,czSet,czJs,czUniK,czUnis,czOwnOf,czWd,czMark,czEditsOf,czApplyEd,czRebuild,czColWarn,czDraw,czWarn,czRedraw,czSetColor,czSleeveSame,czShHost,czShOpen,czShClose,hmCtTeams,hmCtInner,hmCtCopy,hmCpFill,hmMake,hmCopyLeague,hmStart,hmRename,hmPlay,ttlEl,ttlHide;
-{czSave=czSave$;hmNoDupCity=hmNoDupCity$;hmDraft=hmDraft$;hmName=hmName$;openMenu=openMenu$;openLook=openLook$;openHelp=openHelp$;hmTab=hmTab$;renderHome=renderHome$;mrotUI=mrotUI$;hmBks=hmBks$;hmBootEnd=hmBootEnd$;hmNew=hmNew$;hmTsRow=hmTsRow$;hmTeamOv=hmTeamOv$;hmQuickApply=hmQuickApply$;czMk=czMk$;czSet=czSet$;czUnis=czUnis$;czOwnOf=czOwnOf$;czWd=czWd$;czEditsOf=czEditsOf$;czApplyEd=czApplyEd$;czRebuild=czRebuild$;czColWarn=czColWarn$;czDraw=czDraw$;czWarn=czWarn$;czRedraw=czRedraw$;czSetColor=czSetColor$;czSleeveSame=czSleeveSame$;czShHost=czShHost$;czShOpen=czShOpen$;czShClose=czShClose$;hmCtTeams=hmCtTeams$;hmCtInner=hmCtInner$;hmCtCopy=hmCtCopy$;hmCpFill=hmCpFill$;hmMake=hmMake$;hmCopyLeague=hmCopyLeague$;hmStart=hmStart$;hmRename=hmRename$;hmPlay=hmPlay$;ttlEl=ttlEl$;ttlHide=ttlHide$;
+let HOME,czSave,hmEsc,hmShape,hmNoDupCity,hmDraft,hmName,openMenu,openLook,openHelp,hmTab,renderHome,mrotUI,hmBks,hmInj,hmAiT,hmBootEnd,hmShown,hmHold,hmNew,hmTsRow,hmTeamOv,hmQuickApply,CZ_C,CZ_F,CZ_MAXU,CZ_PAL,czMk,czSet,czJs,czUniK,czUnis,czOwnOf,czWd,czMark,czEditsOf,czApplyEd,czRebuild,czColWarn,czDraw,czWarn,czRedraw,czSetColor,czSleeveSame,czShHost,czShOpen,czShClose,hmCtTeams,hmCtInner,hmCtCopy,hmCpFill,hmMake,hmCopyLeague,hmStart,hmRename,hmPlay,ttlEl,ttlHide;
+{czSave=czSave$;hmNoDupCity=hmNoDupCity$;hmDraft=hmDraft$;hmName=hmName$;openMenu=openMenu$;openLook=openLook$;openHelp=openHelp$;hmTab=hmTab$;renderHome=renderHome$;mrotUI=mrotUI$;hmBks=hmBks$;hmBootEnd=hmBootEnd$;hmShown=hmShown$;hmHold=hmHold$;hmNew=hmNew$;hmTsRow=hmTsRow$;hmTeamOv=hmTeamOv$;hmQuickApply=hmQuickApply$;czMk=czMk$;czSet=czSet$;czUnis=czUnis$;czOwnOf=czOwnOf$;czWd=czWd$;czEditsOf=czEditsOf$;czApplyEd=czApplyEd$;czRebuild=czRebuild$;czColWarn=czColWarn$;czDraw=czDraw$;czWarn=czWarn$;czRedraw=czRedraw$;czSetColor=czSetColor$;czSleeveSame=czSleeveSame$;czShHost=czShHost$;czShOpen=czShOpen$;czShClose=czShClose$;hmCtTeams=hmCtTeams$;hmCtInner=hmCtInner$;hmCtCopy=hmCtCopy$;hmCpFill=hmCpFill$;hmMake=hmMake$;hmCopyLeague=hmCopyLeague$;hmStart=hmStart$;hmRename=hmRename$;hmPlay=hmPlay$;ttlEl=ttlEl$;ttlHide=ttlHide$;
 
 /* ---------- home page (v1.40): saved leagues, new league, customize, how to play ---------- */
 HOME={inj:'OFF',tab:'lg',fmt:'STD|NFL',lk:'NFL',pl:'STD',cs:{teams:16,conferences:2,divisions:2,games:12,playoff:8},nm:'',drafts:{},pick:0,cz:{src:'draft',team:0},del:null,ren:null};   /* v2.42: lk = LEAGUE (NFL, COL, 8, CUSTOM), pl = PLAYERS (STD or CLS); fmt is the key of the open draft */
@@ -47,6 +47,7 @@ function openLook$(){if(!S||!S.lg||(S.lnk&&!S.lnk.l2))return;save();MTE.open('lg
 function openHelp$(){HTP.open();UI.hm=true;HOME.tab='help';HOME.ret=null;HOME.del=null;show('help');renderHome()}   /* htp.js */
 function hmTab$(k){HOME.tab=k;HOME.del=null;HOME.join=null;HOME.ret=null;renderHome()} /* v2.01: the five home tabs are drawn by the nav (sh.js) */
 function renderHome$(){
+ if(HOME.tab==='lg'&&MLG.none())HOME.tab='new';   /* v6.75 (#914): never the empty MY LEAGUES */
  const f={lg:MLG.html,new:hmNew,ex:hmExh,cz:hmCustom,help:HTP.html}[HOME.tab],cz=HOME.tab==='cz',m=$('menu'),st=cz?m.scrollTop:0,fk=cz?czFocusKey():null;
  if(!cz)czShClose(true);
  $('mbody').innerHTML=f();
@@ -82,12 +83,19 @@ function hmPoOpts(){
    shaped schedule) was the biggest cost before HOME showed (about 300 ms of 1,400 at CPU 4x). While the game starts (HM_BOOT) the tab is drawn empty;
    hmBootEnd() (p4.js, right after the start-up screen goes) draws it for real on the next frame. Nothing the player sees changes: HOME covers it. */
 let HM_BOOT=true;
-function hmBootEnd$(){HM_BOOT=false;try{if(HOME.tab==='new'&&HM_BOOT_SKIP)requestAnimationFrame(()=>{try{if(HOME.tab==='new')renderHome()}catch(e){quiet('hm:hmBootEnd$',e)}})}catch(e){quiet('hm:hmBootEnd$',e)}}
-let HM_BOOT_SKIP=false;
+/* SPEED LOOP: under HOME (or any other covering screen) the NEW LEAGUE page stays undrawn, not only while the game starts: drawing it made a whole league
+   behind HOME. scrSync() (scrm.js) draws it in the same step in which it comes into view. HM_LAZY=false: as before. */
+let HM_LAZY=true,HM_BOOT_SKIP=false;
+function hmBootEnd$(){HM_BOOT=false;try{if(HM_LAZY){hmShown(scrCovered());setTimeout(hmAhead,1500)}else if(HOME.tab==='new'&&HM_BOOT_SKIP)requestAnimationFrame(()=>{try{if(HOME.tab==='new')renderHome()}catch(e){quiet('hm:hmBootEnd$',e)}})}catch(e){quiet('hm:hmBootEnd$',e)}}
+/* only the preview league itself, not the page, a while after HOME came up and once no finger was down for a second: then a first tap on LEAGUES doesn't wait for it */
+function hmAhead(){try{if(!HM_BOOT_SKIP||HM_BOOT||GMD||rdVis().length)return;if(performance.now()-FPS.touch<1000){setTimeout(hmAhead,700);return}hmFirstQk();if(hmShape().ok)hmDraft()}catch(e){quiet('hm:hmAhead',e)}}
+function hmFirstQk(){if(HOME.qk==null){HOME.qk=rdVis().length===0||!styShows('credits');if(HOME.qk)hmQuickApply(true)}}
+function hmShown$(cover){if(!HM_BOOT_SKIP||HM_BOOT||cover)return;HM_BOOT_SKIP=false;if(HOME.tab==='new')renderHome()}
+function hmHold$(f){const b=HM_BOOT;HM_BOOT=HM_LAZY||b;try{return f()}finally{HM_BOOT=b}}   /* HOME is about to cover the page: f() draws and shows both */
 function hmNew$(){
- if(HM_BOOT){HM_BOOT_SKIP=true;return''}
- if(HOME.qk==null){HOME.qk=rdVis().length===0||!styShows('credits');if(HOME.qk)hmQuickApply(true)}   /* v3.40: QUICK LEAGUE is picked for a player with no leagues */   /* v3.46: before the draft is made, so the first QUICK LEAGUE screen shows its 8 teams */
- const sh=hmShape(),L=sh.ok?hmDraft():null,cf=L?lgCfg(L):null,cls=HOME.pl==='CLS',cs=HOME.cs;
+ if(HM_BOOT||HM_LAZY&&scrCovered()){HM_BOOT_SKIP=true;return''}HM_BOOT_SKIP=false;
+ hmFirstQk();   /* v3.40: QUICK LEAGUE is picked for a player with no leagues */   /* v3.46: before the draft is made, so the first QUICK LEAGUE screen shows its 8 teams */
+ const sh=hmShape(),L=sh.ok?hmDraft():null;if(L)NLG.first(L);const cf=L?lgCfg(L):null,cls=HOME.pl==='CLS',cs=HOME.cs;
  const lkb=(k,l)=>`<button class="btn xs ${HOME.lk===k?'on':'alt'}" data-lk="${k}" aria-pressed="${HOME.lk===k}"${cls&&(k==='8'||k==='CUSTOM')?' disabled':''}>${l}</button>`;
  const stp=(k,l,v)=>crow(l,`<button class="btn xs alt" data-cs="${k}:-1" aria-label="LESS ${l}">-</button><b style="min-width:3em;color:var(--c-acc)">${v}</b><button class="btn xs alt" data-cs="${k}:1" aria-label="MORE ${l}">+</button>`);
  const sizeH=`${crow('LEAGUE',lkb('NFL','PRO 32')+lkb('COL','COLLEGE 60')+lkb('8','8 TEAMS')+lkb('CUSTOM','CUSTOM'),'g2')}
@@ -363,7 +371,7 @@ function hmCpFill$(L){const c=HOME.cpy;if(!c||!L||!L.teams)return;const src=hmCt
 function hmCtPlayers(id){try{const o=S&&S.id===id?S:loadSlot(id),sd=o&&!o.lnk&&o.std;return sd&&Array.isArray(sd.teams)&&(sd.ph==='reg'||sd.ph==='done')?sd:null}catch(e){return null}}
 const hmCpCan=c=>{const sd=c&&hmCtPlayers(c.id);return !!sd&&HOME.pl!=='CLS'&&(sd.dp==='full')===(HOME.pl==='FULL')};
 function hmCpPlayers(nd){const c=HOME.cpy;if(!c||c.pl===false||!hmCpCan(c))return;const sd=hmCtPlayers(c.id),n=Math.min(sd.teams.length,nd.teams.length),keep=new Set(),ros=[];
- for(let i=0;i<n;i++){const ro=JSON.parse(JSON.stringify(sd.teams[i].ro||[]));ro.forEach(p=>{delete p.ou;delete p.cs;delete p.bx;p.cr=[];keep.add(p.id)});ros.push(ro)}
+ for(let i=0;i<n;i++){const ro=JSON.parse(JSON.stringify(sd.teams[i].ro||[]));ro.forEach(p=>{delete p.ou;delete p.cs;delete p.bx;delete p.tj;p.cr=[];keep.add(p.id)});ros.push(ro)}
  const used=new Set(keep),fresh=p=>{if(keep.has(p.id)){let id;do{id=Math.random().toString(36).slice(2,10).padEnd(8,'0')}while(used.has(id)||keep.has(id));p.id=id}used.add(p.id)};
  for(let i=n;i<nd.teams.length;i++)(nd.teams[i].ro||[]).forEach(fresh);(nd.fa||[]).forEach(fresh);
  for(let i=0;i<n;i++)nd.teams[i].ro=ros[i]}

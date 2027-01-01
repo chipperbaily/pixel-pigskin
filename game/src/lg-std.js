@@ -1,5 +1,5 @@
 // =============================================================================
-// lg-std.js  -  the rules of the STANDARD league, in one file.   (1.11: PLAYOFFS BY RANK = the top N of the final ranking, no automatic spots for conference champions; 1.10: AGING ON / OFF, L.rules.age false = no aging, setAging(L, on); 1.9: overtime, gentler aging; 1.5: TEAM COLORS far apart; 1.4: INJURIES, a setting OFF / LOW / NORMAL, default OFF = byte for byte as before; 1.3: any league shape)
+// lg-std.js  -  the rules of the STANDARD league, in one file.   (1.12: A GOOD ORDER OF THE WEEKS, rules.sched: no long home or away runs, no opponent two weeks running; 1.11: PLAYOFFS BY RANK = the top N of the final ranking, no automatic spots for conference champions; 1.10: AGING ON / OFF, L.rules.age false = no aging, setAging(L, on); 1.9: overtime, gentler aging; 1.5: TEAM COLORS far apart; 1.4: INJURIES, a setting OFF / LOW / NORMAL, default OFF = byte for byte as before; 1.3: any league shape)
 //
 // What is in here: the league maker (with its 10 hidden burn-in seasons), a
 // team's strength worked out from its starters (the game's lgRt formula) plus
@@ -23,7 +23,7 @@
 //               STD.playSeason(L); STD.offseason(L, STD.newCtx());
 // =============================================================================
 const LGSTD = (function () {
-  const VERSION = 'lg-std 1.11 (playoffs by rank: top N of the final ranking, no automatic spots)';
+  const VERSION = 'lg-std 1.12 (a good order of the weeks)';
 
   // ------------------------------------------------------------ small helpers
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -403,6 +403,9 @@ const LGSTD = (function () {
       const s = stageOf[r], rIn = r - (s === 0 ? 0 : s === 1 ? plan.D : plan.D + plan.C), dm = S.per > 1 ? Math.floor(rIn / Math.max(1, S.per - 1)) : 0;
       const cost = (a, b) => { const c = cat(a, b), m = meet[a * n + b], allowed = s === 0 && c === 0 ? dm : 0;
         return (c === s ? 0 : c > s ? 3 * (c - s) : 8) + 50 * Math.max(0, m - allowed); };
+      // SPEED LOOP: what each pair would cost is worked out once a round (meet does not change inside a round); same draws, same schedule
+      const search = !(s === 0 && divCircle) && !(s === 1 && confCircle), CM = search ? new Int32Array(n * n) : null;
+      if (CM) for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) CM[a * n + b] = CM[b * n + a] = cost(a, b);
       let best = null, bestCost = Infinity;
       if (s === 0 && divCircle) { best = circleRound(divCircle, rIn); bestCost = 0; }
       else if (s === 1 && confCircle) { best = circleRound(confCircle, rIn); bestCost = 0; }
@@ -411,16 +414,17 @@ const LGSTD = (function () {
         for (const t of order) {
           if (used[t]) continue;
           let bc = Infinity, cand = [];
-          for (let u = 0; u < n; u++) { if (u === t || used[u]) continue; const c = cost(t, u); if (c < bc) { bc = c; cand = [u]; } else if (c === bc) cand.push(u); }
+          for (let u = 0; u < n; u++) { if (u === t || used[u]) continue; const c = CM[t * n + u]; if (c < bc) { bc = c; cand = [u]; } else if (c === bc) cand.push(u); }
           const u = cand[Math.floor(rng() * cand.length)]; used[t] = used[u] = 1; pairs.push([t, u]);
         }
-        const K = 60 * n;
+        const K = 60 * n; let sum = 0; for (const p of pairs) sum += CM[p[0] * n + p[1]];
         for (let it = 0; it < K; it++) {
+          if (sum === 0) { for (; it < K; it++) { rng(); rng(); } break; }   // nothing left to better: only the draws of the rest, so the stream stays where it was
           const i = Math.floor(rng() * pairs.length), j = Math.floor(rng() * pairs.length); if (i === j) continue;
-          const [a, b] = pairs[i], [c, d] = pairs[j], cur = cost(a, b) + cost(c, d), x1 = cost(a, c) + cost(b, d), x2 = cost(a, d) + cost(b, c);
-          if (x1 < cur && x1 <= x2) { pairs[i] = [a, c]; pairs[j] = [b, d]; } else if (x2 < cur) { pairs[i] = [a, d]; pairs[j] = [b, c]; }
+          const P = pairs[i], Q = pairs[j], a = P[0], b = P[1], c = Q[0], d = Q[1], cur = CM[a * n + b] + CM[c * n + d], x1 = CM[a * n + c] + CM[b * n + d], x2 = CM[a * n + d] + CM[b * n + c];
+          if (x1 < cur && x1 <= x2) { pairs[i] = [a, c]; pairs[j] = [b, d]; sum += x1 - cur; } else if (x2 < cur) { pairs[i] = [a, d]; pairs[j] = [b, c]; sum += x2 - cur; }
         }
-        const tot = pairs.reduce((s2, [a, b]) => s2 + cost(a, b), 0);
+        const tot = sum;
         if (tot < bestCost) { bestCost = tot; best = pairs; }
         if (tot === 0) break;
       }
@@ -468,8 +472,94 @@ const LGSTD = (function () {
     for (const w of weeks) w.sort((p, q) => Math.min(p[0], p[1]) - Math.min(q[0], q[1]));
     return rng.shuffle(weeks);
   }
-  // the schedule of a league record (or of a shape): the 8-team round robin when there is no shape
-  const scheduleFor = (shape, rng) => (shape ? shapeSchedule(shape, rng) : makeSchedule(rng));
+  // 1.12 A GOOD ORDER OF THE WEEKS (rules.sched = 2). The makers above decide who plays whom; this decides WHEN and WHERE, whole numbers and the given
+  // stream only, so every device gets the same schedule. Before, 7 of the 8 teams of the 8-team league had 7 home games in a row and 7 away games in a row,
+  // and an NFL league had about 4 pairs a season that met in two weeks running.
+  //  * a pair never meets again within 3 weeks when the games allow it (4 teams or a very small league: as far apart as possible)
+  //  * a pair that meets twice has one game at each park; every team gets floor or ceil of half its games at home
+  //  * no more than 3 home or 3 away games in a row (2 or fewer where possible)
+  // A league keeps the old order until its next offseason (rules.sched is set there); a league in the cloud has it from its first season or never.
+  const RUN = [0, 0, 0, 2, 30, 80, 200];      // the cost of a run of home (or away) games by its length
+  function runCost(line) { let c = 0, r = 0, p = -1; for (const x of line) { if (x === p) r++; else { if (r) c += RUN[Math.min(r, 6)]; r = 1; p = x; } } return c + RUN[Math.min(r, 6)]; }
+  function gapCost(d) { return d === 1 ? 60 : d === 2 ? 20 : d === 3 ? 6 : 0; }
+  // the whole cost of a schedule (0 = perfect), for the checks and for whoever moves a week (n = teams)
+  function schedCost(weeks, n) {
+    let c = 0; const at = new Map(), line = Array.from({ length: n }, () => []);
+    weeks.forEach((w, k) => w.forEach(([h, a]) => { line[h].push(1); line[a].push(0); const q = Math.min(h, a) * n + Math.max(h, a); if (at.has(q)) c += gapCost(k - at.get(q)); at.set(q, k); }));
+    for (const l of line) c += runCost(l);
+    return c;
+  }
+  // who plays whom, for groups with an odd number of teams (a division or a conference of 3, 5 ...): rivals met 0 or 3 times there. Swaps two games of one week at a time.
+  function evenMeet(S, weeks, rng) {
+    const n = S.n, pc = perConf(S), g = S.games, plan = shapePlan(S), T = S.dv ? Math.max(1, Math.round(plan.D / (S.per - 1))) : 0, meet = new Uint8Array(n * n);
+    const cat = (a, b) => (Math.floor(a / pc) !== Math.floor(b / pc) ? 2 : S.dv && Math.floor((a % pc) / S.per) === Math.floor((b % pc) / S.per) ? 0 : 1);
+    const f = (a, b, m) => (cat(a, b) === 0 ? 10 * (m - T) * (m - T) : 4 * m * (m - 1) + (cat(a, b) === 1 && m === 0 ? 1 : 0));
+    const add = (a, b, d) => { meet[a * n + b] += d; meet[b * n + a] += d; }, step = (a, b, d) => { const m = meet[a * n + b]; const x = f(a, b, m + d) - f(a, b, m); add(a, b, d); return x; };
+    for (const w of weeks) for (const [a, b] of w) add(a, b, 1);
+    for (let it = 0; it < 400 * n * g / 10; it++) {
+      const w = weeks[Math.floor(rng() * g)], i = Math.floor(rng() * w.length), j = Math.floor(rng() * w.length), flip = rng() < 0.5; if (i === j) continue;
+      const [a, b] = w[i], [c, d] = w[j], x = flip ? d : c, y = flip ? c : d;
+      const dl = step(a, b, -1) + step(c, d, -1) + step(a, x, 1) + step(b, y, 1);
+      if (dl <= 0) { w[i] = [a, x]; w[j] = [b, y]; } else { step(a, x, -1); step(b, y, -1); step(a, b, 1); step(c, d, 1); }
+    }
+  }
+  function orderWeeks(shape, weeks, rng) {
+    const g = weeks.length, n = shape ? shape.n : 8;
+    weeks = weeks.map((w) => w.map((p) => p.slice()));
+    if (shape && n > 2 && ((shape.dv && shape.per % 2) || (!shape.dv && shape.nc > 1 && perConf(shape) % 2))) evenMeet(shape, weeks, rng);
+    // 1. the order of the weeks: rematches far apart
+    const pairs = new Map(); weeks.forEach((w, k) => w.forEach(([h, a]) => { const q = Math.min(h, a) * n + Math.max(h, a); if (!pairs.has(q)) pairs.set(q, []); pairs.get(q).push(k); }));
+    const same = Array.from({ length: g }, () => new Int32Array(g));       // same[i][j]: how many pairs meet in both week i and week j
+    for (const v of pairs.values()) for (const i of v) for (const j of v) if (i !== j) same[i][j]++;
+    let ord = rng.shuffle([...Array(g).keys()]);
+    const near = (o) => { let c = 0; for (let d = 1; d <= 3; d++) for (let i = 0; i + d < g; i++) c += same[o[i]][o[i + d]] * gapCost(d); return c; };
+    let best = ord.slice(), bc = near(ord);
+    for (let t = 0; t < 12 && bc > 0; t++) {
+      let c = near(ord);
+      for (let it = 0; it < 60 * g && c > 0; it++) {
+        const i = Math.floor(rng() * g), j = Math.floor(rng() * g); if (i === j) continue;
+        const o = ord.slice(); if (it % 2) [o[i], o[j]] = [o[j], o[i]]; else o.splice(j, 0, o.splice(i, 1)[0]);
+        const x = near(o); if (x <= c) { ord = o; c = x; }
+      }
+      if (c < bc) { bc = c; best = ord.slice(); }
+      ord = rng.shuffle(ord);
+    }
+    weeks = best.map((k) => weeks[k]);
+    // 2. home and away: H[t][w] = 1 at home. A move turns one game round, or both games of a pair that meets twice
+    const H = Array.from({ length: n }, () => new Uint8Array(g)), games = [], twin = new Map(), home = new Int32Array(n), lo = Math.floor(g / 2), hi = Math.ceil(g / 2);
+    weeks.forEach((w, k) => w.forEach(([h, a]) => { const q = Math.min(h, a) * n + Math.max(h, a), id = games.length, e = { k, h, a, tw: -1 };
+      if (twin.has(q)) { const o = twin.get(q); e.tw = o; games[o].tw = id; twin.delete(q); if (games[o].h === h) { e.h = a; e.a = h; } } else twin.set(q, id);      // the second game is at the other park
+      games.push(e); H[e.h][k] = 1; home[e.h]++; }));
+    const of = Array.from({ length: n }, () => []); for (const e of games) { of[e.h].push(e); of[e.a].push(e); }
+    const cost = (t) => { const d = home[t] < lo ? lo - home[t] : home[t] > hi ? home[t] - hi : 0; return runCost(H[t]) + 300 * d * d; }, cur = new Int32Array(n);
+    let tot = 0; for (let t = 0; t < n; t++) tot += (cur[t] = cost(t));
+    const turn = (e) => { H[e.h][e.k] = 0; H[e.a][e.k] = 1; home[e.h]--; home[e.a]++; const h = e.h; e.h = e.a; e.a = h; };
+    // a little worse is allowed at first (the allowance falls to 0), so it does not get stuck; the best one seen is kept
+    let bt = tot, keep = games.map((e) => e.h); const N = 120 * games.length;
+    for (let it = 0; it < N && bt > 0; it++) {
+      const e = games[Math.floor(rng() * games.length)], f = e.tw >= 0 ? games[e.tw] : null, u = [e.h, e.a], ring = [];
+      turn(e); if (f) turn(f);
+      else if (rng() < 0.8) {        // a ring: the team that lost its home game gets one back from the next team, until the team that won one gives it (so everybody keeps his number of home games)
+        let w = u[0]; const end = u[1];
+        for (let s = 0; s < 6 && w !== end; s++) {
+          const l = of[w], o = Math.floor(rng() * l.length); let c = null;
+          for (let i = 0; i < l.length; i++) { const y = l[(o + i) % l.length]; if (y.tw >= 0 || y.a !== w || y === e || ring.includes(y)) continue; if (y.h === end) { c = y; break; } if (!c) c = y; }
+          if (!c) break;
+          turn(c); ring.push(c); w = c.a; u.push(w);
+        }
+      }
+      let x = 0, was = 0; const z = u.filter((t, i) => u.indexOf(t) === i); for (const t of z) { x += cost(t); was += cur[t]; }
+      const allow = it < N * 0.7 ? Math.floor(3 * (N * 0.7 - it) / (N * 0.7) * rng()) * 2 : 0;
+      if (x - was <= allow) { tot += x - was; for (const t of z) cur[t] = cost(t); if (tot < bt) { bt = tot; keep = games.map((y) => y.h); } }
+      else { for (const y of ring) turn(y); if (f) turn(f); turn(e); }
+    }
+    games.forEach((e, i) => { if (e.h !== keep[i]) { e.a = e.h; e.h = keep[i]; } });
+    const out = weeks.map(() => []); for (const e of games) out[e.k].push([e.h, e.a]);
+    for (const w of out) w.sort((p, q) => Math.min(p[0], p[1]) - Math.min(q[0], q[1]));
+    return out;
+  }
+  // the schedule of a league record (or of a shape): the 8-team round robin when there is no shape. rules (optional): with rules.sched the weeks get the good order (1.12)
+  const scheduleFor = (shape, rng, rules) => { const w = shape ? shapeSchedule(shape, rng) : makeSchedule(rng); return rules && rules.sched ? orderWeeks(shape, w, rng) : w; };
 
   const newCtx = () => ({ ever: new Set(), minted: 0, reused: 0 });
   const usedIds = (L) => { const s = new Set(); for (const t of L.teams) for (const p of t.ro) s.add(p.id); for (const [, id] of L.rtd) s.add(id); return s; };
@@ -559,6 +649,8 @@ const LGSTD = (function () {
     // The engine is handed a small stub in place of the league record (see GAME_STUB); the seed is passed as rs.
     // hfa: true = home advantage for h (the 8-team league always); null = neutral park (the later rounds of a shaped league)
     function scoreGame(L, rt, week, gi, h, a, playoff, hfa = true) {
+      // 1.13 THE BETTER TEAM COUNTS MORE (rules.sf, 2 = twice; absent or 1 = as before). Both sides are scaled alike, so the points a game stay. The hidden seasons (before 1) play as before: the same seed makes the same players.
+      const sf = L.ssn >= 1 && L.rules.sf > 0 ? L.rules.sf : 1, r0 = rt; if (sf !== 1) rt = (i) => { const x = r0(i); return { ...x, off: x.off * sf, def: x.def * sf }; };
       const sc = E.game(L.shape && L.shape.noTie ? GAME_STUB_NOTIE : GAME_STUB, L.rs, L.ssn, week, gi, rt, h, a, playoff, hfa);
       return sc[0] === sc[1] && !playoff ? overtime(L, rt, week, gi, h, a, sc, hfa) : sc;
     }
@@ -801,12 +893,17 @@ const LGSTD = (function () {
     // ---- AI TRAINING (round 6). Every team that is not human (opts.humans and team.ow, the same rule as the games) gets round(aiCr x aiPct) credits and spends
     // them at once at the same prices and ceiling as a player: again and again it takes the lowest of QB arm, QB acc, RB, each WR's speed and catching, TE speed
     // and catching, K accuracy and range, O-LINE (unit), DEFENSE (unit), ties in that order, and buys one +1.0 step if it can pay, else stops. Starters aged 30 or
-    // more (QB and K: 33) are not trained. No random numbers: the same league gives the same result. Leftover credits are dropped. Returns { teams, credits }.
+    // more (QB and K: 33) are not trained. No random numbers: the same league gives the same result. Leftover credits are dropped.
+    // 1.12: with AGING OFF everybody trains (nobody ever turns 30 or retires there, so a man of 31 stayed as he was for ever) and leftover credits buy a part of a step. Returns { teams, credits }.
     const AI_STARTERS = { QB: 1, RB: 1, WR: 3, TE: 1, K: 1, OL: 5, DL: 4, LB: 3, DB: 4 };
     function aiTrain(L, opts) {
       const rules = L.rules, up = rules.up;
       if (!up) return { teams: 0, credits: 0 };
-      const hu = humanSet(L, opts), credits = Math.round(up.aiCr * up.aiPct); let teams = 0;
+      const hu = humanSet(L, opts), noAge = rules.age === false; let teams = 0; const credits = Math.round(up.aiCr * up.aiPct);
+      // 1.13 CATCHING UP (rules.cu, 0 to 1; absent or 0 = everybody the same): the last team of the season trains (1 + cu) times as much, the first (1 - cu), evenly between; all together as much as before.
+      const base = up.aiCr * up.aiPct, st0 = (L.hist[L.hist.length - 1] || {}).st, cu = rules.cu > 0 && st0 && st0.length === L.teams.length ? Math.min(1, rules.cu) : 0, place = [];
+      if (cu) { const w = (i) => { const c = st0[i], g = c[0] + c[1] + c[2]; return g ? (c[0] + c[2] / 2) / g : 0; }; L.teams.map((t, i) => i).sort((a, b) => w(b) - w(a) || (st0[b][3] - st0[b][4]) - (st0[a][3] - st0[a][4]) || a - b).forEach((i, k) => { place[i] = k; }); }
+      const crOf = (i) => cu ? Math.round(base * (1 + cu * (2 * place[i] / (L.teams.length - 1) - 1))) : credits;
       L.teams.forEach((t, ti) => {
         if (hu.has(ti)) return;
         const st = (pos) => t.ro.filter((p) => p.ps === pos).sort((a, b) => a.sl - b.sl).slice(0, AI_STARTERS[pos]);
@@ -818,18 +915,22 @@ const LGSTD = (function () {
         one(te[0], 'spd'); one(te[0], 'cat'); one(kk[0], 'acc'); one(kk[0], 'rng');
         if (ol.length) cand.push({ ps: ol, key: 'blk', unit: true });
         if (df.length) cand.push({ ps: df, key: 'def', unit: true });
-        let left = credits;
+        let left = crOf(ti);
         for (;;) {
           let best = null, bestV = 0, bestEl = null;
           for (const c of cand) {
-            const el = c.ps.filter((p) => p.ag < ((p.ps === 'QB' || p.ps === 'K') ? 33 : 30) && p.rt[c.key] < upCap(rules, p) - 1e-9);
+            const el = c.ps.filter((p) => (noAge || p.ag < ((p.ps === 'QB' || p.ps === 'K') ? 33 : 30)) && p.rt[c.key] < upCap(rules, p) - 1e-9);
             if (!el.length) continue;
             const v = c.ps.reduce((a, p) => a + p.rt[c.key], 0) / c.ps.length;
             if (best === null || v < bestV - 1e-12) { best = c; bestV = v; bestEl = el; }
           }
           if (!best) break;
           const price = upPrice(rules, bestV, best.unit);
-          if (price > left) break;
+          if (price > left) {      // 1.12, AGING OFF: the rest of the credits buys a part of the step (0.1 or more), so a computer team isn't stuck for ever below a price it can never pay in one year
+            const d = noAge ? Math.floor(10 * left / price) / 10 : 0;
+            if (d > 0) for (const p of bestEl) p.rt[best.key] = Math.min(10, round1(Math.min(upCap(rules, p), p.rt[best.key] + d)));
+            break;
+          }
           left -= price;
           for (const p of bestEl) p.rt[best.key] = Math.min(10, round1(Math.min(upCap(rules, p), p.rt[best.key] + 1)));
         }
@@ -838,6 +939,8 @@ const LGSTD = (function () {
       return { teams, credits };
     }
 
+    // 1.13: an older league gets the two new rules from this offseason on; a league that has its own values (0 or 1 = off) keeps them
+    function newRules(rules) { if (rules.sf == null) rules.sf = 2; if (rules.cu == null) rules.cu = 0.5; }
     // ---- the offseason
     function offseason(L, ctx, opts) {
       const rules = L.rules, s = L.ssn, R = rules.retire, burn = !!(opts && opts.burn);
@@ -887,7 +990,8 @@ const LGSTD = (function () {
       // 6. next season
       L.ssn = s + 1; L.wk = 0; L.ph = 'reg'; L.po = null; L.res = [];
       L.teams.forEach((t) => { t.rc = [0, 0, 0, 0, 0]; });
-      L.sch = scheduleFor(L.shape, stream(L.rs, L.ssn, K.SCHED));
+      if (!burn) { rules.sched = 2; newRules(rules); }      // 1.12: an older league gets the good order of the weeks from this offseason on
+      L.sch = scheduleFor(L.shape, stream(L.rs, L.ssn, K.SCHED), burn ? null : rules);
       pollStart(L);
       return { retired, report, migrated };
     }
@@ -922,6 +1026,7 @@ const LGSTD = (function () {
       for (let k = 0; k < rules.league.burnIn; k++) { playSeason(L); offseason(L, ctx, { burn: true }); }
       // hand back season 1: no history, no career lines from the hidden seasons
       L.ssn = 1; L.hist = []; L.res = [];
+      if (rules.sched) L.sch = scheduleFor(null, stream(rs, 1, K.SCHED), rules);      // 1.12 (the hidden seasons keep the old order: the same seed makes the same players)
       for (const t of L.teams) for (const p of t.ro) p.cr = [];
       return setInjuries(L, inj);
     }
@@ -947,6 +1052,7 @@ const LGSTD = (function () {
       L.sch = shapeSchedule(S, stream(rs, L.ssn, K.SCHED));
       for (let k = 0; k < rules.league.burnIn; k++) { playSeason(L); offseason(L, ctx, { burn: true }); }
       L.ssn = 1; L.hist = []; L.res = [];
+      if (rules.sched) L.sch = scheduleFor(S, stream(rs, 1, K.SCHED), rules);      // 1.12
       for (const t of L.teams) for (const p of t.ro) p.cr = [];
       pollStart(L);
       return L;
@@ -1134,14 +1240,14 @@ const LGSTD = (function () {
       return { round: plan.round, games: rows(plan.week, games), xp: xpOfGames(L, games), done: isLast(plan), ch: L.po.ch, ru: L.po.ru };
     }
 
-    return { stream, makeLeague, setInjuries, setAging, injured, healAll, injuryStep, playWeek, gameAt, playPlayoffs, playSeason, offseason, aiTrain, upPrice, upCap, UP_DEFAULT, applyYear, rank, standings, seedBrackets, poll, pollStart, pollOrder, shapeOf, roundName, PRESETS,
+    return { stream, makeLeague, setInjuries, setAging, injured, healAll, injuryStep, playWeek, gameAt, playPlayoffs, playSeason, offseason, aiTrain, newRules, upPrice, upCap, UP_DEFAULT, applyYear, rank, standings, seedBrackets, poll, pollStart, pollOrder, shapeOf, roundName, PRESETS,
       playWeekWith, playoffRoundWith, applyWeek, applyPlayoffRound, nextGames, pendingGames, xpSoFar,
       derive, effective, overall, checkLeague, newCtx, engineLeague, INJ, STARTERS, engine: E, version: VERSION,
       game: (L, rt, week, gi, h, a, playoff, hfa = true) => scoreGame(L, rt, week, gi, h, a, playoff, hfa) };   // 1.9: the ONE score call (engine game + overtime); the game's stdGame should call this
   }
 
   // ROUND 5: the engine-free helpers the Full league (lg-full.js) reuses, handed out as they are (no code in them changed).
-  const parts = { K, migrateAging, AGING, checkInj, healAll, TEAM_DEFS, mintId, makeName, stochRound, drawPotential, rookieRatings, newRookie, makeSchedule, scheduleFor, shapeTeamDefs, shapeCol, colOk, cRat, jClose, teamOfId, checkShape, usedIds, tally };
+  const parts = { schedCost, K, migrateAging, AGING, checkInj, healAll, TEAM_DEFS, mintId, makeName, stochRound, drawPotential, rookieRatings, newRookie, makeSchedule, scheduleFor, shapeTeamDefs, shapeCol, colOk, cRat, jClose, teamOfId, checkShape, usedIds, tally };
   return { make, shapeOf, roundName, rounds: allRounds, confRounds, PRESETS, shapeSchedule, derive, effective, overall, checkLeague, injured, newCtx, engineLeague, parts, INJ, STARTERS, version: VERSION };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = LGSTD;

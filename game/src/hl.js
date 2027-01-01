@@ -32,7 +32,7 @@ function hlFrames(c){const P=c.rp,v=P&&P.vis;if(!v)return[];const f=P.f||[];if(c
  Object.defineProperty(c,'_fr',{value:{n:f.length,a},enumerable:false,configurable:true,writable:true});return a}
 /* recs order WR1 WR2 WR3 RB TE -> the box-score slots */
 const HL_SLOT=[2,3,4,1,5];
-function hlName(r){try{const i=G.recs.indexOf(r);if(i>=0)return String(glSlotName(HL_SLOT[i])).toUpperCase();if(r===G.qb)return String(glSlotName(0)).toUpperCase()}catch(e){quiet('hl:hlName',e)}return''}
+function hlName(r){try{const i=G.recs.indexOf(r);if(i>=0)return String(glSlotName(HL_SLOT[i],glNames())).toUpperCase();if(r===G.qb)return String(glSlotName(0,glNames())).toUpperCase()}catch(e){quiet('hl:hlName',e)}return''}
 function hlEnd(kind,x){if(n3Game()){HL.last=null;return}   /* v5.70 (#413): NEW keeps its own film (n3.js n3Last); this is a snap CLASSIC played for it */
  const R=typeof RPF!=='undefined'?RPF.p:null;if(!R||!G||R.ref!==G.play||!R.play.vis)return;const t0=performance.now();
  try{const v=R.play.vis,c=Object.assign({},v,{rp:R.play});Object.defineProperty(c,'fr',{get(){return hlFrames(this)},enumerable:false,configurable:true});
@@ -72,7 +72,8 @@ function hlStep(now){const r=HL.rp;if(!r)return;const dt=Math.min(.1,Math.max(0,
  if(r.t>=(r.nw?n3RplLen()+.6:HL_SEC))return hlSkip(1)
  requestAnimationFrame(hlStep)}
 function hlSkip(on){const r=HL.rp;if(!r)return;r.i++;r.t=0;r.cam=null;if(r.i>=r.L.length)return hlClose();if(r.nw)n3RplStart(r.L[r.i]);hlCap();if(on)requestAnimationFrame(hlStep)}
-function hlClose(keep){if(HL.rp&&HL.rp.mode==='last')return rplClose();if(HL.rp&&HL.rp.nw)n3RplEnd();HL.rp=null;const e=$('hlov');if(e){e.classList.remove('on');e.innerHTML=''}if(!keep&&G&&G.mode==='over')show('post')}
+function hlClose(keep){if(HL.rp&&HL.rp.mode==='last')return RPL.box&&!RPL.rec?rplPanel(false):rplClose();   /* v6.77: B and Escape: out of the SAVE box first */
+ if(HL.rp&&HL.rp.nw)n3RplEnd();HL.rp=null;const e=$('hlov');if(e){e.classList.remove('on');e.innerHTML=''}if(!keep&&G&&G.mode==='over')show('post')}
 /* the copy of G for one frame of the replay */
 /* v5.79 (#479, owner on the first clip: 'low frame rate'): the recording holds a frame every 0.1 s; a replay draws the men and the ball BETWEEN two of them, so it moves on every screen frame.
    A man (or the ball) who is more than 3 yards away in the next frame (6 for the ball) is not slid: that is a cut, not a run */

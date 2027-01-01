@@ -24,12 +24,12 @@ const DL_PK={days:{}};
 const dlUse=o=>{const c=dlCheck(o);if(!c.ok)return false;DL_PK.days=c.days;return true};
 const dlHand=day=>DL_PK.days[day]||null;
 /* v6.29 (#675): PIXEL OR GRIDIRON. The player picks before the day's try (it starts on the engine of SETTINGS), and the try keeps it. GRIDIRON has its own numbers where the same ones were harder or easier
-   (claude/pixel-pigskin-ranked-daily-gridiron-numbers.md), and the same game for everybody: ARCADE, time to throw NORMAL, gambles 3 (pk.js, penew.js, pe.js), the level with its fraction. A day picked by hand keeps the
+   (claude/pixel-pigskin-ranked-daily-gridiron-numbers.md), and the same game for everybody: SIM (#708, #891), time to throw NORMAL, gambles 3 (pk.js, penew.js, pe.js), the level with its fraction. A day picked by hand keeps the
    numbers it was given. It draws no rain, so a rain day is PIXEL's. Stars of the two don't compare: the engine stands beside them */
 const dlCan=c=>c.tw!=='rain'&&n3CanOffer(),dlEng=c=>dlCan(c)&&(DL.e||n3Pick())==='new'?'new':'classic',dlEngN=e=>e==='new'?N3.label:N3.old;
 /* v6.74 (#909): PIXEL's four long days four levels down: a normal team won a star in GAUNTLET, FIELD GOAL RANGE, TWO-MINUTE DRILL and LONG COMEBACK 8, 5, 6 and 1 times in 100; more time or a shorter field hardly helped. RED ZONE and KILL THE CLOCK stay */
 function dlFor(c,e){const h=dlHand(c.day)||{};if(e!=='new'){if(c.k!=='RZ'&&c.k!=='KILL'&&h.lv===undefined)c.lv=Math.max(1,Math.round((c.lv-4)*10)/10);return c}const s=c.sit=Object.assign({},c.sit);c.e='new';
- if(c.k==='GAUNT'&&h.at===undefined)s.at=15;const t={KILL:60,FGR:25,'2MIN':45}[c.k];if(t&&h.t===undefined)s.t=t;if(c.k==='KILL'&&h.lv===undefined)c.lv=Math.min(10,Math.round((c.lv+2)*10)/10);return c}
+ if(c.k==='GAUNT'&&h.at===undefined)s.at=15;if(c.k==='KILL'&&h.t===undefined)s.t=60;if((c.k==='KILL'||c.k==='GAUNT')&&h.lv===undefined)c.lv=Math.min(10,Math.round((c.lv+2)*10)/10);return c}
 function dlMake(day){const e=dlHand(day);if(!e)return dlGen(day);const c=dlGen(day,e.k),s=c.sit;c.hp=1;
  if(e.me!==undefined){s.me=e.me;s.op=e.op}if(e.t!==undefined)s.t=e.t;if(e.at!==undefined)s.at=e.at;if(e.plays)c.plays=e.plays;if(e.riv!==undefined){c.rv=e.riv;c.riv=RK_RIVALS[e.riv]}if(e.lv!==undefined)c.lv=Math.round(e.lv*10)/10;
  if(e.tw!==undefined){if(c.tw==='noto')s.to.me=dlGen(day,e.k,1).sit.to.me;c.tw=e.tw}if(e.to!==undefined)s.to.me=e.to;if(c.tw==='noto')s.to.me=0;
@@ -105,6 +105,9 @@ function dlStat(D,n,why){try{if(typeof rkqAdd==='function'){const st=G.st||{};rk
 function dlEnd(why){const D=G.daily;if(!D||D.done)return;D.done=1;const n=dlStarsOf(D,why);D.stars=n;
  if(!D.pr){const o=dlLoad();if(o.d===D.c.day){o.s=n;dlSave(o);dlCloudSoon()}}else{const o=dlLoad();if(o.d===D.c.day){o.pb=Math.max(o.pb==null?0:o.pb,n);dlSave(o)}}
 dlStat(D,n,why);
+ /* v6.76 (#913, 10): the view's big TURNOVER ON DOWNS stays longer than its banner: this box waits until it is gone */
+ const ms=n3Game()?Math.min(3000,(N3.sayTil||0)-performance.now()):0;if(ms>60){const g=G;setTimeout(()=>{if(G===g&&G.daily===D)dlOver(D,n,why)},ms);return}dlOver(D,n,why)}
+function dlOver(D,n,why){
  const msg=(D.pr?'PRACTICE: ':'')+(n?n+' STAR'+(n===1?'':'S'):'NO STARS')+(n3CanOffer()?' ON '+dlEngN(D.c.e||'classic'):'')+(why==='lost'?' · THE BALL WENT OVER':why==='plays'?' · OUT OF PLAYS':'');
  showBanner(n?'CHALLENGE DONE':'CHALLENGE OVER',msg,1.6,()=>dlLand(n,D.pr),n?'#ffd400':null)}
 function dlLand(n,pr){try{gameReset()}catch(e){quiet('dl:dlLand',e)}try{lsDel(GSK+DL_ID)}catch(e){/*fine: storage*/}if(S&&S.sbx){S=XH.prev;XH.prev=null}XH.cache={};show('menu');

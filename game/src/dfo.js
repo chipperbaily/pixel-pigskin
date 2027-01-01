@@ -80,13 +80,18 @@ function dfoObsLive(){const p=G.play,D=G.dfo,q=p.runner;
   receivers:G.recs.map((r,i)=>{const pa=r.path||[],a=pa[pa.length-1],b=pa[pa.length-2]||{x:r.x0,y:r.y0};return{id:i,x:r.x,y:r.y,spd:r.spd,route:r.route,path:pa.slice(r.pi||0),cont:!!r.cont,lastLeg:[b,a]}}),
   runner:q?{x:q.x,y:q.y,vx:q.vx,vy:q.vy,spd:q.spd,jcd:q.jcd}:null,qp:p.qp?{k:p.qp.k,s:p.qp.s,set:p.t>=p.qp.t1,ids:p.qp.ids.slice()}:null,scrOk:SCR_BOT}}   /* v4.93 (#208): a ROLL / BOOT play: the side, whether the QB is set, the roll-side receivers (brain.js reads only those) */
 /* ---------- the live play: before updateLive the brain throws / steers / jukes and your defender moves; after it your defender's own step is undone and the tackle, sack and AUTO SWITCH are checked ---------- */
+/* v6.81 (#938, 16) the stick, the D-pad and the arrows (or WASD) move your man, as a finger held on the field does; let go and he goes for the QB. Only a mouse or a finger could steer him */
+const DFK=new Set(),DFKY={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]};
+addEventListener('keydown',e=>{const k=String(e.key).toLowerCase();if(DFKY[k]&&G&&G.dfo&&!e.ctrlKey&&!e.metaKey&&!e.altKey)DFK.add(k)});addEventListener('keyup',e=>DFK.delete(String(e.key).toLowerCase()));addEventListener('blur',()=>DFK.clear());
+function dfoHand(D,m){try{let x=0,y=0;const p=gpPad();if(p){const on=i=>!!(p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>.5));x=on(14)?-1:on(15)?1:gpAx(p.axes[0]);y=on(12)?-1:on(13)?1:gpAx(p.axes[1])}for(const k of DFK){x+=DFKY[k][0];y+=DFKY[k][1]}
+ x=clamp(x,-1,1);y=clamp(y,-1,1);if(!x&&!y){if(D.byHand){D.byHand=false;D.tch=null}return}D.byHand=true;D.tch=dfoField({x:sx(m.x)+x*90,y:sy(m.y)-6+y*90})}catch(e){quiet('dfo:hand',e)}}
 function dfoBefore(dt){
  const D=G.dfo,p=G.play;if(!p||p.phase==='done')return;
  const b=D.brain;
  if(p.type==='pass'&&p.phase==='back'){const a=b.tick(dfoObsLive());if(a&&a.throw)throwAt(a.throw.x,a.throw.y);else if(a&&a.scr&&SCR_BOT)qsMove(a.scr.x,a.scr.y,false)}
  else if(p.phase==='run'&&p.runner){const a=b.tick(dfoObsLive());if(a){ctrl.ptr=true;ctrl.sv=clamp(+a.steer||0,-1,1);if(a.juke)juke()}}
  D.m0=null;D.hold=null;
- const m=D.sel;
+ const m=D.sel;if(m&&(p.phase==='back'||p.phase==='air'||p.phase==='run'))dfoHand(D,m);
  if(m&&D.tch&&(p.phase==='back'||p.phase==='air'||p.phase==='run')){
   dfoFree(m,p);m.wait=0;m.delay=0;D.hold=m;
   if(m.stun>0){m.stun-=dt;m.vx*=.9;m.vy*=.9;mv(m,dt)}

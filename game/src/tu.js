@@ -46,6 +46,7 @@ function tutEnd(){const first=TUE.wants();TUT.on=false;TUT.soft=false;TUT.done=!
    (or HOW TO PLAY, when it was started there), as LEAVE GAME does (ex.js xpLeave). Shown and hidden by ctl.js like the other game buttons */
 function tutXBtn(){try{const on=!!(TUT.on&&G&&G.tut);let b=document.getElementById('tutx');if(!b){if(!on)return;b=document.createElement('button');b.type='button';b.id='tutx';b.className='bt';b.textContent='EXIT TUTORIAL';
   b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();if(TUT.on)xpLeave()});document.getElementById('app').appendChild(b)}
+ if(b)b.classList.toggle('kk',!!on&&/^kick/.test(G.mode)&&G.mode!=='kickoff');   /* v6.76 (#913, 17): under the line about the wind */
  ctlWant('tutx',on)}catch(e){quiet('tu:tutXBtn',e)}}
 /* "if any other kind of game has been played, clear quick game as if tutorial had been finished": any game that is not the tutorial counts, from its kickoff; and once at start-up for a phone that has played before (tutOld) */
 function tutOther(){try{if(!G||G.tut||TUT.on||TUT.og===G)return;TUT.og=G;if(!tutDone())tuSet(TUT_KEY);if(!tuGet(FG_KEY))tuSet(FG_KEY);lsSet(QS_KEY,'1')}catch(e){quiet('tu:tutOther',e)}}

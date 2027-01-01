@@ -1,0 +1,8 @@
+/* LEAGUE LOOP, bundle 3: the number before a team on the hub is its place in the league's own order; DL and DB keep their capitals; "1 more is out". node v684hb.js. covers 'lgx.js p1.js rr.js' */
+const path=require('path'),make=require('./glenv.js');let n=0,bad=0;const ok=(t,c,d)=>{n++;if(!c)bad++;console.log((c?'  ok   ':'  FAIL ')+t+(c?'':'  '+d))};
+(async()=>{const E=make({index:path.join(__dirname,'..','index.html')}),{w,pp,$,errs}=E;let a=4;w.Math.random=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};await new Promise(r=>setTimeout(r,50));
+ const H=pp.HOME,S=()=>pp.S();let seen=0,wrong=[],low=0,more=0,one=0;for(const lk of['NFL','8']){H.lk=lk;H.pl='STD';H.inj='NORMAL';pp.hmTab('new');pp.hmDraft();H.pick=2;pp.hmStart();
+ for(let y=1;y<=4;y++){let g=0;while(!S().over&&g++<40){pp.renderHub();const h=$('hub').textContent.replace(/\s+/g,' '),L=S().std,R=pp.STD.rank(L,0);for(const id of[S().stm,pp.lgNextOpp().id]){const m=h.match(new RegExp('#(\\d+) '+L.teams[id].nm));if(m){seen++;if(+m[1]!==R.indexOf(id)+1)wrong.push(m[0]+' is '+(R.indexOf(id)+1))}}
+  if(/Your (dl|db) is out/.test(h))low++;if(/Your (DL|DB) is out/.test(h))one++;if(/And 1 more are out/i.test(h))more++;pp.lgSimMine()}pp.newSeason()}}
+ ok('the numbers on the hub are the places in the league ('+seen+' looked at)',seen>100&&!wrong.length,wrong.length+' wrong, '+wrong[0]);ok('DL and DB in capitals',one>0&&!low,low+' small');ok('one more IS out',!more,more);ok('no errors',!errs.length,errs[0]);
+ console.log('v684hb: '+(n-bad)+' passed, '+bad+' failed');process.exit(bad?1:0)})();

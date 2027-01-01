@@ -470,8 +470,8 @@ function zoneStep(d,z,p,dt){
  if(p.t>d.delay+.3){
   if(deep){
    const lk=d.zl&&d.zl.r;
-   /* v3.32: he looks 3 yards wider than his box for receivers past 10 yards and takes the most dangerous one: depth plus 1.5 x the yards from the nearest other defender (capped at 8) */
-   {let bs=-99;for(const r of G.recs){if(r.route==='block'||!(Math.abs(r.y-z.y)<z.w+(r.x>=l+10?3:0)&&r.x>=xa))continue;let o=99;for(const e of G.defs)if(e!==d)o=Math.min(o,dst(e,r));const sc=(r.x-l)+1.5*Math.min(o,8);if(sc>bs){bs=sc;tgt=r}}}
+   /* v3.32: he looks 3 yards wider than his box for receivers past 10 yards. #912: he stays with the deepest one, and between two as deep takes the one nearest to him; until then the man who looked most open counted too, so a corner left the go man for the dig 7 yd inside */
+   {let bs=-99;for(const r of G.recs){if(r.route==='block'||!(Math.abs(r.y-z.y)<z.w+(r.x>=l+10?3:0)&&r.x>=xa))continue;const sc=(r.x-l)-.05*Math.abs(r.y-d.y);if(sc>bs){bs=sc;tgt=r}}}
    if(lk&&lk.x>=xa&&Math.abs(lk.y-z.y)<z.w+4&&(!tgt||tgt.x<=lk.x))tgt=lk;
    d.zl=tgt?{p,r:tgt}:null}
   else for(const r of G.recs){const dy=Math.abs(r.y-z.y);if(r.route==='block'||r.x<xa||r.vx>3&&zPass(d,r)||!(dy<z.w||dy<z.w+3&&!zoneOther(d,r))||!(r.x<=xb||r.x<=l+z.dep+11&&!zoneOther(d,r)&&!zPass(d,r)))continue;const q=dst(d,r);if(q<bd){bd=q;tgt=r}}}

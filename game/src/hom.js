@@ -1,6 +1,6 @@
 /* ---------- v5.95, v6.00 (#608, #613) HOME ----------
    By Art's approved pictures (ready\clean-6): the player of the LAST TEAM HE PLAYED WITH, ranked or league, stands at the left in its uniform, his name strip opens MY TEAM on that team (never played: the ranked
-   team's starter look). At the right RANKED and LEAGUES (yellow = the one played last), SCRIMMAGE, FRIENDS, DAILY, HOW TO PLAY and the gear; the first time START HERE (the tutorial) is the one big button until
+   team's starter look). At the right LEAGUES and RANKED (yellow = LEAGUES until he played a ranked game last, v6.75 #914), SCRIMMAGE, FRIENDS, DAILY, HOW TO PLAY and the gear; the first time START HERE (the tutorial) is the one big button until
    it was done or skipped, or another game was played (tu.js tutPlayNow). The bottom line: who is signed in, the version, SHARE. One line of news (a game online, a failed sign-in, INSTALL, two playbooks) stands
    where the title is, one at a time. Kept on the phone: pixelPigskin.homeTeam = 'rk' or the league's id. One name: HOM.
      HOM.page()  the whole screen, for hs.js ttlShow     HOM.id()  whose player he is     HOM.acct()  the sign-in words (ac.js acPaint)     HOM.leagues()  a tap on LEAGUES ---------- */
@@ -20,7 +20,7 @@ function lgLine(){try{const ix=rdVis(),i=id(),e=ix.find(x=>x.id===i)||hsLastIdx(
 const DOT='<i class="homd" aria-hidden="true"></i>';
 function frLine(){try{if(!acEmail())return'Play a friend';const i=fdInvList().length,q=FD.dot||fdCache().rq|0,n=i+q;return n?DOT+(i&&q?n+' waiting':i?i+' invite'+(i>1?'s':''):q+' request'+(q>1?'s':'')):'Play a friend'}catch(e){return'Play a friend'}}
 const dlLine=()=>{try{const a=!dlToday().played,k=KOP.dot();return a||k?DOT+(a?'New today':'KNOCKOUT'):'Done today'}catch(e){return'New today'}};
-/* one league (and none waiting in the account): its next game; else MY LEAGUES */
+/* one league (and none waiting in the account): its next game; no league anywhere: PICK YOUR TEAM at once (renderHome, #914); else MY LEAGUES */
 function leagues(){const ix=rdVis();if(ix.length===1&&!acRows(ix).rows){UI.hm=false;hmPlay(ix[0].id)}else hmOpen('lg')}
 /* ----- the news line, the most important one ----- */
 const HINST_K='pixelPigskin.insthint';
@@ -41,9 +41,9 @@ const SHIELD=ic('<path d="M17 3C21 6 25 7 29 7V16C29 24 24 28 17 31C10 28 5 24 5
 const GEAR='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.500 7.500 0 0 0 0-2l2.100-1.600-2-3.500-2.500 1a7.600 7.600 0 0 0-1.700-1L15 3h-4l-.4 2.700a7.600 7.600 0 0 0-1.700 1l-2.500-1-2 3.500L6.600 11a7.500 7.500 0 0 0 0 2l-2.100 1.600 2 3.500 2.500-1a7.600 7.600 0 0 0 1.700 1L11 21h4l.4-2.700a7.600 7.600 0 0 0 1.700-1l2.500 1 2-3.500zM13 15.500a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7z"/></svg>';
 const b=(c,at,t,s,i)=>`<button type="button" class="${c}" ${at}>${i||''}${t}${s?`<small>${s}</small>`:''}</button>`;
 function buttons(){const RK='data-tt="rk"',LG='data-tt="lg"',SC='data-tt="qp"',FR='data-tt="fr"',DL='data-dly="open"',row=(h,c)=>`<div class="homr${c||''}">${h}</div>`,end=b('homh hmt'+(tutPlayNow()?' nw':''),'data-tt="help"','TRAINING ROOM',tutPlayNow()?'How to play, practice':'How to play, practice, playbook')+b('homgr','data-tt="set" aria-label="Settings"',GEAR);
- if(tutPlayNow())return row(b('homb y st','data-tt="now"','START HERE','Learn it by playing a few easy downs'))+row(b('homs',RK,'RANKED',rkLine())+b('homs',LG,'LEAGUES','Play a season')+b('homs',SC,'SCRIMMAGE','Just for fun'))+row(b('homh',FR,'FRIENDS')+b('homh',DL,'DAILY')+end,' h');
- const y=id()==='rk';return row(b('homb'+(y?' y':''),RK,'RANKED',rkLine(),SHIELD)+b('homb'+(y?'':' y'),LG,'LEAGUES',lgLine(),CUP))+row(b('homs',SC,'SCRIMMAGE','Just for fun')+b('homs',FR,'FRIENDS',frLine())+b('homs',DL,'DAILY',dlLine()))+row(end,' h')}
-function page(){return`${homMan()}<div class="ttw">${homNews()||'<h1 class="ttn">PIXEL PIGSKIN</h1>'}${buttons()}<div class="hsf"><span class="hsa">${acct()}</span><span class="hsv">v${APP_VERSION}${IS_BETA?' <b class="betat">BETA</b>':''}${devOn()?' <b class="devm">DEV</b>':''}</span>${lk('data-shr="go"','<u>Share the game</u>')}</div></div>`}
+ if(tutPlayNow())return row(b('homb y st','data-tt="now"','START HERE','Learn it by playing a few easy downs'))+row(b('homs',LG,'LEAGUES','Play a season')+b('homs',RK,'RANKED',rkLine())+b('homs',SC,'SCRIMMAGE','Just for fun'))+row(b('homh',FR,'FRIENDS')+b('homh',DL,'DAILY')+end,' h');
+ const y=lsGet(KEY)==='rk';return row(b('homb'+(y?'':' y'),LG,'LEAGUES',lgLine(),CUP)+b('homb'+(y?' y':''),RK,'RANKED',rkLine(),SHIELD))+row(b('homs',SC,'SCRIMMAGE','Just for fun')+b('homs',FR,'FRIENDS',frLine())+b('homs',DL,'DAILY',dlLine()))+row(end,' h')}
+function page(){return`${homMan()}<div class="ttw">${homNews()||'<h1 class="ttn">PIXEL PIGSKIN</h1>'}${buttons()}<div class="hsf"><span class="hsa">${acct()}</span><span class="hsv">${NV_UPD&&nvNotesSince(NV_UPD.from).length?lk('data-nv="new"',"<u>What's new</u>"):''}<i${NV_UPD&&nvNotesSince(NV_UPD.from).length?' class="nvo"':''}>v${APP_VERSION}</i>${IS_BETA?' <b class="betat">BETA</b>':''}${devOn()?' <b class="devm">DEV</b>':''}</span>${lk('data-shr="go"','<u>Share the game</u>')}</div></div>`}
 document.addEventListener('click',e=>{try{const c=e.target.closest;if(!c)return;const h=e.target.closest('[data-hom]'),a=e.target.closest('[data-homa]');if(h)MTE.open('home',h.dataset.hom);else if(a){const k=a.dataset.homa;if(k==='acct'){ttlHide();UI.hm=HS.home=true;STP.open('acct')}else{sin=k==='sin';ttlShow(true)}}}catch(x){quiet('hom:click',x)}});
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{HOM})}catch(e){quiet('hom:start',e)}});
 return{page,id,acct,leagues}})();

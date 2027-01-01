@@ -46,13 +46,26 @@ function nvBar(){
  }catch(e){quiet('vr:nvBar',e)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nv]');if(!b)return;
  if(b.dataset.nv==='x'){NV.dismissed=NV.latest;try{localStorage.setItem(NV_X,NV.latest)}catch(x){/*fine: storage*/}nvBar()}
- else if(b.dataset.nv==='new'){nvWhatsNew()}
- else if(b.dataset.nv==='newx')scrOvHide('nvpg');else if(b.dataset.nv==='home'){scrOvHide('nvpg');openHome()}
+ else if(b.dataset.nv==='new'){NVP.hm=!!b.closest('#ttl');if(NVP.hm)ttlHide();nvWhatsNew()}
+ else if(b.dataset.nv==='newx')nvClose();else if(b.dataset.nv==='home'){scrOvHide('nvpg');openHome()}
  else if(b.dataset.nv==='old'||b.dataset.nv==='newer'){NVP.i+=b.dataset.nv==='old'?1:-1;NVP.open=-1;nvPage(`[data-nv=${b.dataset.nv}]`)}
  else if(/^o\d/.test(b.dataset.nv)){const i=+b.dataset.nv.slice(1);NVP.open=NVP.open===i?-1:i;nvPage(`[data-nv=${b.dataset.nv}]`)}
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){quiet('vr:on click',x)}try{(window.__nvReload||(()=>location.reload()))()}catch(x){quiet('vr:on click',x)}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+['6.88',[['LEAGUES','In SAVES the arrow keys move from button to button, and Escape or B on a controller goes back.'],['COVERAGE QUIZ','One answer fits the newest defense again.']]],
+['6.87',[['PLAYBOOK','On a phone held upright it is one page you scroll. SHORT, DEEP and RUNS jump to their part.']]],
+['6.86',[['LEAGUES','After a game the recap and GAME STATS name the men who really played, also after an injury. A playoff game level after overtime has a winner everywhere.']]],
+['6.84',[['LEAGUES','The better team wins more often, and weak teams catch up between seasons. With friends, your team no longer trains for free between seasons.'],['PHONE HELD UPRIGHT','ALL 32 TEAMS and TEAM are one list you scroll. HOME is always at the upper right.']]],
+['6.83',[['ON A PHONE','The question about saving a league no longer covers PLAY GAME. MY LEAGUES shows more leagues at once.']]],
+['6.82',[['WITH A CONTROLLER','In PRACTICE, X right after a play runs it again.']]],
+['6.81',[['KNOCKOUT, DAILY, QB IQ','On GRIDIRON they play the same SIM football as your other games.'],['WITH A CONTROLLER','On PIXEL B opens the play call. On defense the left stick moves your man, the arrow keys too.']]],
+['6.80',[['ON A COMPUTER','A click on the QB snaps on GRIDIRON. Buttons and score are larger on a big screen. A controller that goes off stops the game.'],['4TH DOWN and TRY IT','4TH-DOWN HELP leaves you time to score. No deep defense is suggested close to the goal.']]],
+['6.79',[['LEAGUES','Schedules without long runs at home or away, and no rival two weeks running, from your next season on. A college league can no longer get stuck after a conference title.'],['HOME','It answers your first tap at once.']]],
+['6.78',[['WHY?','The play runs on the page, as a map or a replay, and stops at the moment that decided it. Reads are counted.'],['PRACTICE','TUNE is in the MENU. A controller shows its buttons from the first press, on defense too.']]],
+['6.77',[['REPLAY','One list of cameras, with the QB\'s eyes on GRIDIRON. SAVE keeps or sends the video, tall or wide.'],['PIXEL with a controller','On 4th down VIEW or Y opens the kicks. Hold A for power.'],['PRACTICE on a computer','TUNE and WHY? work with the controller and the keys.']]],
+['6.76',[['PLAYBOOK: all the runs','COUNTER, TRAP and SPLIT ZONE stand in the TRAINING ROOM too, on GRIDIRON.'],['PIXEL: deep defenders','They stay with the deepest receiver.']]],
+['6.75',[['HOME: LEAGUES first','It is the big yellow button now. Your first league opens on PICK YOUR TEAM.'],['THEIR DRIVE on one page','What they did, on a field, at once. Tap to go on. PLAYS shows every play.']]],
 ['6.74',[['DAILY on PIXEL','Four of the six days are easier, so a star is in reach for a new team too.']]],
 ['6.73',[['PIXEL: the ten levels','Set anew. Low levels are easier, and each level up is a clear step harder.']]],
 ['6.72',[['GRIDIRON: the final whistle','The camera goes up over the whole field with the final score. A tap goes on.']]],
@@ -62,7 +75,7 @@ const NV_NOTES=[
    ['6.68',[['GRIDIRON: FUN','It no longer needs ARCADE. SETTINGS, PLAY, MORE, Fun extras: trick plays in PLAY CALL, spins and stiff arms. It is off until you turn it on.']]],
    ['6.67',[['PIXEL: throw where he is free','A defender who waits where the ball comes down plays it first. Look before you throw deep.'],['DAILY, RED ZONE','Only a touchdown counts, so no kicks are offered.'],['GRIDIRON: motion','Nobody goes in motion by himself any more. LB sends a man.'],['3D replays','The buttons go faint while the play runs. Touch the screen and they are back.'],['PLAYBOOK','The level you pick in the TRAINING ROOM is the one your next game starts with.']]],
    ['6.66',[['PIXEL: the defense learns better','Call the same kind of pass again and again and it answers with the coverage that fits.'],['PIXEL: receivers and corners','A receiver runs through the ball. A tight corner is really tight, and the deep safety goes to every ball in the air.'],['PIXEL: interceptions','They are run back for a touchdown much less often.'],['GRIDIRON: two thumbs','The buttons work while your left thumb is on the stick.'],['PRACTICE: MAP VIEW','It is at the bottom now, in the colors of the routes on the field.']]],
-   ['6.65',[['GRIDIRON: new buttons','With a controller, or BUTTONS on a phone. X is CHECK: one play beats man, one beats zone, one is a run. Y changes the FORMATION, hold it to flip.'],['GRIDIRON: motion','LB sends a man all the way across. Snap any time. If somebody goes with him, it looks like man.'],['GRIDIRON: pick the hole','On many runs X and B send your back to another hole until he is at the line.'],['4th down','The kicks are a page of PLAY CALL now.'],['PRACTICE: MAP VIEW','Off at the start. TUNE turns it on.']]],
+   ['6.65',[['GRIDIRON: new buttons','With a controller, or BUTTONS on a phone. X is CHECK: one play beats man, one beats zone, one is a run. Y changes the FORMATION, hold it to flip.'],['GRIDIRON: motion','LB sends a man all the way across. Snap any time. If somebody goes with him, it looks like man.'],['GRIDIRON: pick the hole','On many runs X and B send your back to another hole until he is at the line.'],['4th down','The kicks are a page of PLAY CALL now.'],['PRACTICE: MAP VIEW','Off at the start. On an iPad or a computer TUNE turns it on.']]],
    ['6.64',[['GRIDIRON: COVER 4 and COVER 3','COVER 4 has its own answer to three receivers on one side, and COVER 3 has a second look. The name says which one it was.'],['GRIDIRON, ADVANCED: formations','In PRACTICE, Formation goes through every version of the same idea.'],['CHECK: FLIP','A flipped play is no longer still flipped on the next down.']]],
    ['6.63',[['PRACTICE: LEAVE PRACTICE','A big button in MENU takes you out at once. DONE is gone.']]],
    ['6.62',[['GRIDIRON: no more boxes','What a play came to stands in a thin line under the scoreboard.'],['GRIDIRON: a real scoreboard','The stadium shows the score and the clock. In a final, the prize stands by the wall.'],['GRIDIRON: QB camera','New: from over his shoulder. Each camera keeps its own style now.'],['READ OPTION','On GRIDIRON now. Press A before the handoff and your QB keeps it.'],['PRACTICE: SHOW ME','Under WHY?, after a bad throw: who was open.']]],
@@ -349,14 +362,8 @@ function nvSeen(){try{const last=localStorage.getItem(NV_SEEN);localStorage.setI
 /* v5.78 (#448): a TEXT PACK's lines for a version stand in for the game's own, or add a version up to this one */
 const nvNotesAll=()=>{const P=TXP.news,L=NV_NOTES.map(n=>P[n[0]]?[n[0],P[n[0]]]:n);for(const v in P)if(!L.some(n=>n[0]===v))L.push([v,P[v]]);return L.sort((a,b)=>nvCmp(b[0],a[0]))};
 function nvNotesSince(v){return nvNotesAll().filter(n=>nvCmp(n[0],v)>0&&nvCmp(n[0],APP_VERSION)<=0&&!/^Behind the scenes/i.test(n[1]))}   /* v3.97: lines that start 'Behind the scenes' stay in the notes, not in What's new */
-function nvUpdNote(){
- try{document.querySelectorAll('#nvupd').forEach(e=>e.remove());if(!NV_UPD||Date.now()-NV_UPD.t>12000||UI.scr!=='menu')return;
-  const m=$('menu');if(!m||!m.classList.contains('on'))return;
-  if(!nvNotesSince(NV_UPD.from).length)return;   /* v3.97: nothing a player would notice: no What's new */
-  const d=document.createElement('div');d.id='nvupd';d.setAttribute('role','status');
-  d.innerHTML=`<button class="btn xs alt" data-nv="new">UPDATED TO V${hmEsc(APP_VERSION)} · WHAT'S NEW</button>`;
-  const h=m.querySelector(':scope>h1');m.insertBefore(d,h?h.nextSibling:m.firstChild);
-  clearTimeout(NV.ut);NV.ut=setTimeout(()=>{const e=$('nvupd');if(e)e.remove()},Math.max(0,12000-(Date.now()-NV_UPD.t)))}catch(e){quiet('vr:nvUpdNote',e)}}
+/* v6.76 (#913, 11): the note stood on a page behind HOME, where nobody saw it. HOME's foot (hom.js) says What's new in the version's place until it is opened */
+function nvUpdNote(){}
 partIn('notes',d=>NV_NOTES.push(...d));   /* v5.71 (#350): the older notes are their own file in the release copy (parts.js) */
 /* v6.13 (#624, clean-16 no. 73): its own page, one version at a time, the newest first; his player cheers. FROM NOW ON a version's notes are [version, [[title, one short line], ...]], the most important first; an old note is a plain sentence: two lines, a tap shows the rest */
 const NVP={i:0,open:-1};
@@ -365,12 +372,14 @@ const NV_SUM=['6.74','6.42',[['GRIDIRON: new buttons','X checks to another play,
 const nvFirst=()=>NVP.from&&nvCmp(NVP.from,NV_SUM[1])<0?[[APP_VERSION,NV_SUM[2],'NEW SINCE V'+NVP.from]]:[];
 const nvList=()=>nvFirst().concat(nvNow());
 const nvNow=()=>nvNotesAll().filter(n=>nvCmp(n[0],APP_VERSION)<=0&&!/^Behind the scenes/i.test(n[1]));
-function nvWhatsNew(){try{NVP.i=0;NVP.open=-1;NVP.from=NV_UPD?NV_UPD.from:NVP.from||'';NV_UPD=null;const u=$('nvupd');if(u)u.remove();nvPage();if(partFile('notes'))partGet('notes').then(()=>{if(scrOvOn('nvpg'))nvPage()},()=>{})}catch(e){quiet('vr:nvWhatsNew',e)}}
+/* BACK: to HOME when he came from there (#913, 11) */
+function nvClose(){scrOvHide('nvpg');if(NVP.hm){NVP.hm=false;openHome()}}
+function nvWhatsNew(){try{NVP.i=0;NVP.open=-1;NVP.from=NV_UPD?NV_UPD.from:NVP.from||'';NV_UPD=null;document.querySelectorAll('#ttl .hsv [data-nv]').forEach(e=>e.remove());document.querySelectorAll('#ttl .nvo').forEach(e=>e.classList.remove('nvo'));nvPage();if(partFile('notes'))partGet('notes').then(()=>{if(scrOvOn('nvpg'))nvPage()},()=>{})}catch(e){quiet('vr:nvWhatsNew',e)}}
 function nvPage(sel){const L=nvList(),n=L[NVP.i=Math.max(0,Math.min(L.length-1,NVP.i))]||[APP_VERSION,['Small fixes.']],e=scrOvMake('nvpg'),t=MTE.mine(),A=d=>STP.AR(d);
  e.innerHTML=`<div class="nvp"><div class="nvl">${MTE.stand(t.c)}<div aria-hidden="true">${MTE.man(t,'w',300).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</div><h1>WHAT'S<br>NEW</h1></div><div class="nvr"><header><div class="nvv"><button type="button" data-nv="old" aria-label="An older version"${NVP.i>=L.length-1?' disabled':''}>${A(-1)}</button><b role="status">${hmEsc(n[2]||'VERSION '+n[0])}</b><button type="button" data-nv="newer" aria-label="A newer version"${NVP.i?'':' disabled'}>${A(1)}</button></div><span></span><button type="button" class="kbt" data-nv="newx">BACK</button><button type="button" class="kbt y" data-nv="home">HOME</button></header>
  <div class="nvs" tabindex="-1">${[].concat(n[1]).map((x,i)=>Array.isArray(x)?`<div><b>${hmEsc(x[0])}</b>${x[1]?`<small>${hmEsc(x[1])}</small>`:''}</div>`:`<button type="button" class="o${NVP.open===i?' open':''}" data-nv="o${i}" aria-expanded="${NVP.open===i}"><b>${hmEsc(x)}</b></button>`).join('')}</div></div></div>`;
  if(!scrOvOn('nvpg'))scrOvShow('nvpg');const b=e.querySelector(sel&&!e.querySelector(sel+':disabled')?sel:'[data-nv=newx]');if(b)try{b.focus({preventScroll:true})}catch(x){/*fine: focus*/}}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&scrOvOn('nvpg')){e.preventDefault();e.stopImmediatePropagation();scrOvHide('nvpg')}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&scrOvOn('nvpg')){e.preventDefault();e.stopImmediatePropagation();nvClose()}},true);
 nvSeen();
 {const mv=$('mver');if(mv)mv.textContent='V'+APP_VERSION}
 if(NV_ON){setTimeout(nvCheck,10000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')nvCheck()});

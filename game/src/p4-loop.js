@@ -111,6 +111,7 @@ const a=ctrl.aim;ctrl.aim=null;
 addEventListener('pointerup',rel);addEventListener('pointercancel',()=>{if(G&&G.dfo)dfoPtr(null,2);ctrl.ptr=false;ctrl.swp=0;ctrl.down=false;ctrl.sv=0;ctrl.aim=null;ctrl.kaim=null});
 addEventListener('keydown',e=>{
  KEYUSED=true; /* v2.46 */
+ if(e.key===' '&&e.target&&e.target.tagName==='BUTTON'&&PNAV.menu()){e.stopImmediatePropagation();return}   /* Space presses the button the ring is on: the pack's own key listener, added later, called it off */
  if(DS.on){dsKey(e);return}
  if(DC.on&&UI.scr==='dcs'){if(e.key==='Escape'){e.preventDefault();if(!DCN.esc())pzOpen()}return}   /* v5.92 (#575): Escape opens MENU here too (it used to call AUTO) */
  if(HP.on){if(e.key==='Escape'){e.preventDefault();hpClose()}return}
@@ -126,7 +127,7 @@ addEventListener('keydown',e=>{
  else if(k==='arrowdown'||k==='s'){ctrl.dir=1;e.preventDefault()}
  else if(k===' '||k==='shift'){INP.juke();e.preventDefault()}
  else if(k==='m'&&typeof motGo==='function'&&motGo()){}   /* v4.49: M = MOTION while its button shows; otherwise it mutes, as before */
- else if(k==='m'){sndSet(muted);try{sndSync();crowdSync();musSync();if(muted)musStop(.15)}catch(e){quiet('p4-loop:on keydown',e)}}
+ else if(k==='m'){if(n3Game())return;   /* on GRIDIRON M is MOTION only: it turned all the sound off on a run and in a play */sndSet(muted);moment('TOAST',muted?'SOUND OFF':'SOUND ON',{secs:1.2});try{sndSync();crowdSync();musSync();if(muted)musStop(.15)}catch(e){quiet('p4-loop:on keydown',e)}}
  else if(k==='b')INP.bullet();
  else if(G&&G.mode==='patchoice'){if(k==='1')INP.call('xp');else if(k==='2')INP.call('two')}
  else if(G&&G.mode==='kickoff'){if(k==='1')INP.call('deep');else if(k==='2')INP.call('onside')}

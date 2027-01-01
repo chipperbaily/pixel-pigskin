@@ -1,6 +1,6 @@
 /* own names hidden (#556): 49 names stay in this file, 34 are for the others. A new name another file needs: add it to the let line, and a function also to the f=f$ line. */
-let CG,cgHostOK,cgFoot,cgNoNet,cgMake,cgRead,cgWrite,cgGet,cgPut,cgMovedMark,cgDrop,cgP2,cgReportLine,cgT,cgLoad,cgUid,cgWith,cgKind,cgUpload,cgShow,cgClose,cgOpen,sqRead,sqLines,sqNote,sqKick,sqSet,sqDrop,sqReportLine,cgLiveGame,cgDirty,cgStatus,cgCheckNewer,cgNewerOnline;
-{cgHostOK=cgHostOK$;cgFoot=cgFoot$;cgMake=cgMake$;cgRead=cgRead$;cgPut=cgPut$;cgMovedMark=cgMovedMark$;cgDrop=cgDrop$;cgReportLine=cgReportLine$;cgLoad=cgLoad$;cgUid=cgUid$;cgWith=cgWith$;cgKind=cgKind$;cgUpload=cgUpload$;cgShow=cgShow$;cgClose=cgClose$;cgOpen=cgOpen$;sqRead=sqRead$;sqLines=sqLines$;sqNote=sqNote$;sqSet=sqSet$;sqDrop=sqDrop$;sqReportLine=sqReportLine$;cgLiveGame=cgLiveGame$;cgDirty=cgDirty$;cgStatus=cgStatus$;cgCheckNewer=cgCheckNewer$;cgNewerOnline=cgNewerOnline$;
+let CG,cgHostOK,cgFoot,cgNoNet,cgMake,cgRead,cgWrite,cgGet,cgPut,cgMovedMark,cgDrop,cgP2,cgReportLine,cgT,cgLoad,cgUid,cgWith,cgKind,cgUpload,cgShow,cgClose,cgOpen,sqRead,sqLines,sqMen,sqNote,sqKick,sqSet,sqDrop,sqReportLine,cgLiveGame,cgDirty,cgStatus,cgCheckNewer,cgNewerOnline;
+{cgHostOK=cgHostOK$;cgFoot=cgFoot$;cgMake=cgMake$;cgRead=cgRead$;cgPut=cgPut$;cgMovedMark=cgMovedMark$;cgDrop=cgDrop$;cgReportLine=cgReportLine$;cgLoad=cgLoad$;cgUid=cgUid$;cgWith=cgWith$;cgKind=cgKind$;cgUpload=cgUpload$;cgShow=cgShow$;cgClose=cgClose$;cgOpen=cgOpen$;sqRead=sqRead$;sqLines=sqLines$;sqMen=sqMen$;sqNote=sqNote$;sqSet=sqSet$;sqDrop=sqDrop$;sqReportLine=sqReportLine$;cgLiveGame=cgLiveGame$;cgDirty=cgDirty$;cgStatus=cgStatus$;cgCheckNewer=cgCheckNewer$;cgNewerOnline=cgNewerOnline$;
 /* ----- CLOUD SAVE (v1.78). Manual only: nothing here runs at startup, the Firebase SDK is loaded when the player taps a cloud button.
    One Firestore document per league: leagues/{recovery code} = {data: the PPSAVE1 export string, flag, updatedAt (ms), owner (anonymous uid), schema:1}.
    The slot -> code map lives ONLY in localStorage 'pixelPigskin.cloud' (never in a league save, an export code or a report).
@@ -103,7 +103,7 @@ async function cgFetch(code){
 function cgMovedRows(){try{const m=cgRead().m;return Object.keys(m).filter(id=>m[id]&&m[id].moved).map(id=>`<div class="svr"><span class="svn"><b>${hmEsc(tn(m[id].mnm||'LEAGUE'))}</b><small class="g">Moved to your account, code ${hmEsc(m[id].moved)}</small></span>${SV_OK}</div>`).join('')}catch(e){return''}}
 function cgPanel(){let e=$('cg');
  if(!e){e=scrOvMake('cg');   /* v4.89 (#205) */
-  for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{x.stopPropagation();if(ev==='keydown'&&x.key==='Enter'&&x.target&&x.target.id==='cgin'){x.preventDefault();cgFind()}}); /* typing never reaches the game keys */
+  for(const ev of['keydown','keyup'])e.addEventListener(ev,x=>{if(ev==='keydown'&&x.key==='Escape'){const c=e.querySelector('.tmx[data-cg]')||e.querySelector('[data-cg=close]');if(c){x.preventDefault();c.click()}}if(!(/^Arrow/.test(x.key)&&x.target&&x.target.tagName==='BUTTON'))x.stopPropagation();if(ev==='keydown'&&x.key==='Enter'&&x.target&&x.target.id==='cgin'){x.preventDefault();cgFind()}}); /* typing never reaches the game keys */
   e.addEventListener('input',x=>{if(x.target&&x.target.id==='cgin')cgMsg('')})}
  return e}
 const cgMsg=(t,bad)=>{const m=$('cgmsg');if(m){m.textContent=sc(t||'');m.className='sm '+(bad?'bad':'good')}};
@@ -225,8 +225,13 @@ const sqN=(v,d)=>{v=+v;if(!isFinite(v))return 0;const m=Math.pow(10,d==null?3:d)
 const sqName=v=>String(v==null?'':v).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,'').slice(0,24);
 /* v2.27: a Standard starter's career so far, from the player record (p.cr = [season, games] for each finished season; the game never fills p.xp, it is always 0, so it is not sent). Nothing for a first-season player. */
 function sqCr(l,p){try{const c=Array.isArray(p.cr)?p.cr:[];if(c.length){l.seasons=c.length;l.games_started=c.reduce((a,x)=>a+((x&&+x[1])||0),0)}}catch(e){quiet('cg:sqCr',e)}}
+/* v6.76: who really played in the game in G, in slot order (QB RB WR1 WR2 WR3 TE K): a hurt starter's place is his backup's; null = a stand-in without a name, his numbers are nobody's. Kept with the game: after it the injury list has moved on already. */
+const SQ_M=new WeakMap();
+function sqMen$(){const h=G&&SQ_M.get(G);if(h)return h;const t=S.std&&S.std.teams&&S.std.teams[S.stm|0];if(!t||!Array.isArray(t.ro))return[];
+ const f=stdFitTeam(t),by=(ps,n)=>[...Array(n)].map((_,i)=>stdBy(f,ps)[i]),m=[...by('QB',1),...by('RB',1),...by('WR',3),...by('TE',1),...by('K',1)].map(q=>{const p=q&&t.ro.find(x=>x.id===q.id);return p&&!p.ou?p:null});
+ if(G)SQ_M.set(G,m);return m}
 function sqLines$(){
- const st=G.st,nm=S.names||{},ro=S.ro||null,r=S.r||{},L={},line=s=>L[s]||(L[s]={slot:s,pos:GL_SLOT[s],name:sqName(glSlotName(s))});
+ const st=G.st,nm=S.names||{},ro=S.ro||null,r=S.r||{},L={},line=s=>L[s]||(L[s]={slot:s,pos:GL_SLOT[s],name:sqName(glSlotName(s,glNames()))});
  const rt=s=>{const q=s===0?ro&&ro.qb:s===1?{run:r.rb}:s>=2&&s<=4?ro&&ro.wr&&ro.wr[s-2]:s===5?ro&&ro.te:ro&&ro.k;if(!q)return null;const o={};for(const k of Object.keys(q))o[k]=sqN(q[k],2);return o};
  const add=(s,k,v)=>{v=Math.round(+v)||0;if(v){const l=line(s);l[k]=(l[k]||0)+v}};
  line(0);const hb=st.hb||null,ps=(s,q)=>{add(s,'pass_att',q.att);add(s,'pass_comp',q.comp);add(s,'pass_yds',q.yd);add(s,'pass_td',q.td);add(s,'pass_int',q.ints)};ps(0,hb?penQbLine():{att:st.att,comp:st.comp,yd:st.pyd,td:st.ptd,ints:st.ints});if(hb)ps(1,hb);   /* v5.85 (#542): the halfback pass is the back's */
@@ -238,7 +243,7 @@ function sqLines$(){
  if(S.std&&S.std.teams){ /* Standard: my starters carry their stable id, age, potential, XP and the star mark; the 16 linemen and defenders are listed with their ratings only */
   const t=S.std.teams[S.stm|0];
   if(t&&Array.isArray(t.ro)){
-   const by=(ps,n)=>stdBy(t,ps).slice(0,n),sk=[by('QB',1)[0],by('RB',1)[0],...by('WR',3),by('TE',1)[0],by('K',1)[0]];
+   const by=(ps,n)=>stdBy(t,ps).slice(0,n),sk=sqMen();
    sk.forEach((p,i)=>{const l=out[i];if(p&&l){l.id=String(p.id);l.age=p.ag;l.pot=sqN(p.pt,1);l.star=p.st?1:0;sqCr(l,p)}});
    for(const[ps,n]of[['OL',5],['DL',4],['LB',3],['DB',4]])by(ps,n).forEach((p,i)=>{const l={pos:ps+(i+1),name:sqName(p.nm),id:String(p.id),age:p.ag,pot:sqN(p.pt,1),star:p.st?1:0,rt:Object.fromEntries(Object.keys(p.rt).map(k=>[k,sqN(p.rt[k],2)]))};sqCr(l,p);out.push(l)})}}
  return out}

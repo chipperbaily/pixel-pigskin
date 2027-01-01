@@ -75,7 +75,7 @@ function bxSeason(id,me){
 const bxMe=()=>S&&S.std?S.stm|0:S&&S.lg&&typeof S.lg.me==='number'?S.lg.me:-1;
 function bxPName(id){
  try{if(S&&S.std){const t=S.std.teams[S.stm|0],p=t&&t.ro.find(x=>String(x.id)===String(id));if(p)return p.nm}}catch(e){quiet('bx:bxPName',e)}
- const m=/^s([0-6])$/.exec(id);return m?glSlotName(+m[1]):String(id)}
+ const m=/^s([0-6])$/.exec(id);return m?(S&&S.std?'STAND-IN '+GL_SLOT[+m[1]].replace(/\d/,''):glSlotName(+m[1])):String(id)}   /* v6.76: a STANDARD league's stand-in has no name of his own */
 function bxTName(i,rec){
  try{const tl=S&&S.std?S.std.teams:S&&S.lg?S.lg.teams:null,t=tl&&i>=0?tl[i]:null;if(t)return t.nm||t.name||'?'}catch(e){quiet('bx:bxTName',e)}
  if(i===rec[2]||i===bxMe())return S.name||'YOU';

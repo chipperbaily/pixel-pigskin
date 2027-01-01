@@ -83,7 +83,7 @@ function awToast(t){try{let e=document.getElementById('awt');if(!e){e=document.c
 function awFinishTxt(){const L=LG();if(S.over==='champ')return'champion';if(S.over==='missed')return'missed the playoffs';
  try{const R=L.poRes||[],tot=S.std&&S.std.shape?stdRoundsOf(S.std.shape):lgCfg(L).rnd.length;let lr=-1;
   for(const g of R)for(const [a,b,pa,pb] of g.games){if(g.r===tot-1&&g.games.length>1&&a!==L.champ&&b!==L.champ)continue;if((a===L.me&&pa<pb)||(b===L.me&&pb<pa))lr=Math.max(lr,g.r)}
-  if(lr<0)return'eliminated';return lr===tot-1?'lost final':lr===tot-2?'lost semifinal':'lost '+String(lgCfg(L).rnd[lr]||'round '+(lr+1)).toLowerCase()}catch(e){return'eliminated'}}
+  if(lr<0)return R.some(g=>g.games.some(([a,b])=>a===L.me||b===L.me))?'won the conference':'eliminated';return lr===tot-1?'lost final':lr===tot-2?'lost semifinal':'lost '+String(lgCfg(L).rnd[lr]||'round '+(lr+1)).toLowerCase()}catch(e){return'eliminated'}}
 function awSeason(){if(!awOn())return null;const A=awS(),L=LG(),s=S.season;let row=A.sea.find(x=>x.s===s);if(row)return row;
  const r=L.rec[L.me]||{},rec=(r.w|0)+'-'+(r.l|0)+(r.t?'-'+r.t:'');row={s,rec,res:awFinishTxt()};
  try{const se=bxSeason(S.id,bxMe()),P=se.P,ids=Object.keys(P);
@@ -98,9 +98,9 @@ function awSeason(){if(!awOn())return null;const A=awS(),L=LG(),s=S.season;let r
  try{const ids=L.teams.map((_,i)=>i),R=id=>L.rec[id]||{},W=id=>(R(id).w|0)+(R(id).t|0)*.5,nm=id=>L.teams[id].name;
   const top=(f,lo)=>ids.slice().sort((a,b)=>lo?f(a)-f(b):f(b)-f(a))[0];
   const pf=id=>R(id).pf|0,pa=id=>R(id).pa|0;
-  const b=top(W),o=top(pf),d=top(pa,true);
+  const b=S.std?STD.rank(S.std,0)[0]:ids.slice().sort((x,y)=>W(y)-W(x)||(pf(y)-pa(y))-(pf(x)-pa(x)))[0],o=top(pf),d=top(pa,true);
   row.lg={best:nm(b)+' · '+(R(b).w|0)+'-'+(R(b).l|0)+(R(b).t?'-'+R(b).t:''),off:nm(o)+' · '+pf(o)+' pts',def:nm(d)+' · '+pa(d)+' allowed'};
-  if(A.lw){let bi=null,bd=0;for(const id of ids){const d0=(R(id).w|0)-(A.lw[id]|0);if(d0>bd){bd=d0;bi=id}}if(bi!=null)row.lg.imp=nm(bi)+' · +'+bd+' wins'}
+  if(A.lw){let bi=null,bd=0;for(const id of ids){const d0=(R(id).w|0)-(A.lw[id]|0);if(d0>bd||d0===bd&&bi!=null&&(W(id)-W(bi)||pf(id)-pa(id)-pf(bi)+pa(bi))>0){bd=d0;bi=id}}if(bi!=null)row.lg.imp=nm(bi)+' · +'+bd+' wins'}
   const lw={};ids.forEach(id=>lw[id]=R(id).w|0);A.lw=lw}catch(e){quiet('aw:awSeason',e)}
  A.sea.push(row);try{save()}catch(e){quiet('aw:awSeason',e)}return row}
 /* ----- the SHARE card: a 1080 x 1080 picture made on the phone each time, never stored ----- */

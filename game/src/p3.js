@@ -157,7 +157,7 @@ function applyPlay(r){
  BN_PRE=(kind==='tackle'||kind==='sack'||kind==='fumble'||(kind==='int'&&r.ret))?.8:kind==='pick6'?.5:0;
  if(kind==='td'||kind==='pick6'){try{BN_PRE=Math.max(BN_PRE,cmTdHold(r.td))}catch(e){quiet('p3:applyPlay',e)}}   /* v4.16: the touchdown push-in holds the banner (cm.js; page only, drawing only) */
  if(kind==='int'||kind==='pick6')G.st.ints++;if(kind==='sack')G.st.sacks++;
- if(G.def&&r.type)G.rev={n:(()=>{try{const a=!G.def.card&&!dfxAdv()&&typeof DC_ALSO!=='undefined'&&DC_ALSO[G.def.id];if(a&&((Math.round(G.los)+(G.down|0)*2+Math.round(G.clock/7))%3===0))return G.def.name+' · "'+a.split(',')[0].trim()+'"'}catch(e){quiet('p3:applyPlay',e)}return G.def.name})(),   /* v4.06: a card with no variant uses one of its coach names about a third of the time (from the spot and clock, not G.rs) */l:G.look&&G.look!==G.def?G.look.name:null,d:1};   /* v3.57: d = it was THEIR defense call (on my snap) */
+ if(G.def&&r.type)G.rev={n:(()=>{try{const a=!G.def.card&&!dfxAdv()&&typeof DC_ALSO!=='undefined'&&DC_ALSO[G.def.id];if(a&&((Math.round(G.los)+(G.down|0)*2+Math.round(G.clock/7))%3===0)){const b=a.split(',')[0].trim();if(b.toUpperCase()!==String(G.def.name).toUpperCase())return G.def.name+' · "'+b+'"'}}catch(e){quiet('p3:applyPlay',e)}return G.def.name})(),   /* v4.06: a card with no variant uses one of its coach names about a third of the time (from the spot and clock, not G.rs) */l:G.look&&G.look!==G.def?G.look.name:null,d:1};   /* v3.57: d = it was THEIR defense call (on my snap) */
  rcFrom(kind,x,r.rc);rcpNote(kind,G.recap,w&&w.nm);   /* v3.89: the big plays of the recap (ai.js) */
  const wasPass=r.type==='pass'&&kind!=='sack'&&kind!=='incomplete'&&kind!=='int'&&kind!=='pick6';
  if(!r.clockDone&&wasPass&&w&&w.pos!=='QB')G.st.comp++;   /* v5.43: CLASSIC counts a completion at the catch (live); another engine's is counted here, from its result */
@@ -514,8 +514,9 @@ function ddTimeouts(s){const T=G.dd.tos;if(!T||!T.at.length)return;
  if(T.op&&typeof s.text==='string')s.text+=' TIMEOUT'+(T.op>1?' X'+T.op:'')+'.'}
 /* the game's suggestion: a sound call for the down, not always the best one, so thinking for yourself pays more. No random number is drawn: it hangs on the game's seed, the drive and the play. */
 function ddSuggest(a){const r=(LGD.dcHash((G.dseed|0)+':'+G.dd.dr+':'+a.n)%1000)/1000,h=G.qLen*2,left=a.clock-(a.clock>h?h:0),pick=L=>L[Math.min(L.length-1,Math.floor(r*L.length))];
- if(!G.ot&&G.me>G.op&&a.clock<=G.qLen*.25)return'pv';
- if(a.togo<=2)return a.sp>=97?pick(['gl62','bear','c1']):pick(['bear','c1','b1','c3']);
+ if(!G.ot&&G.me>G.op&&a.clock<=G.qLen*.25&&a.sp<80)return'pv';   /* #716, #913: no PREVENT inside the 20, there is no field behind it */
+ if(a.togo<=2)return a.sp>=97?pick(['gl62','bear','c1']):pick(['bear','c1','b1',a.sp>=90?'c2m':'c3']);
+ if(a.sp>=90)return pick(['c1','c2m','bear','b1','c2','c1']);   /* #913: inside the 10 nothing is deep any more: mostly man, no COVER 3 or COVER 4 (NFL: half man from the 6 to the 10) */
  if(a.down>=3&&a.togo>=7||a.down===2&&a.togo>=9||left<=G.qLen*.15)return pick(['c4','fz','c2','c1','b1','c2m']);
  if(a.down===3)return pick(['c1','b1','2mrat','c3']);
  return pick(['c3','c1','under','c2','bear','fz','c1'])}

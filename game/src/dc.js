@@ -165,8 +165,8 @@ function dcSelect(id){if(!DC.on||id!=='auto'&&!DFA().some(d=>d.id===id))return;D
 function dcAutoCall(start,g){
  g=g||G;const q=g.qLen,c=g.clock,los=Math.max(1,Math.min(99,Math.round(start)));
  const halfClock=g.ot?c:(g.half||c<=2*q?c:c-2*q),late=!g.ot&&c<=1.2*q,diff=g.op-g.me,oppTrail=diff<0,oppLead=diff>0,twoMin=halfClock<=.5*q&&!oppLead,yardsToGoal=100-los;
- if(late&&oppTrail)return'pv';
- if(twoMin)return'c4';
+ if(late&&oppTrail&&yardsToGoal>20)return'pv';   /* #913: close to the goal nothing deep is left to guard */
+ if(twoMin&&yardsToGoal>20)return'c4';
  if(yardsToGoal<=25)return'six';
  if(yardsToGoal<=40)return'bear';
  if(los<=20)return'c3';

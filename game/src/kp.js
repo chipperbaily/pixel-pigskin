@@ -25,7 +25,7 @@ function kpRecap(y,row,nm){
  for(const x of y.dn){if(x[3]!=null&&kNow.has(x[3]))dn.push(x);else other++}
  for(const x of y.rt){if(x[3]!=null&&kWas.has(x[3])||(x[4]||0)>=6)rt.push(x);else other++}
  other+=y.rk.length;
- const body=row('BETTER',up,x=>`${nm(x)} +${x[2].toFixed(1)}`)+row('WORSE',dn,x=>`${nm(x)} -${(-x[2]).toFixed(1)}`)+row('RETIRED',rt,x=>`${nm(x)} (${x[2]})`)+row('NEW STAR',star,x=>`${nm(x)} ${x[4].toFixed(1)}`);
+ const body=row('BETTER',up,x=>`${nm(x)} +${x[2].toFixed(1)}`)+row('WORSE',dn,x=>`${nm(x)} -${(-x[2]).toFixed(1)}`)+row('RETIRED',rt.filter(x=>!x[5]),x=>`${nm(x)} (${x[2]})`)+row('CUT',rt.filter(x=>x[5]),x=>nm(x))+row('NEW STAR',star,x=>`${nm(x)} ${x[4].toFixed(1)}`);
  return{body,other}}
 /* ----- Full offseason in KEY PLAYERS mode ----- */
 /* the free agents worth asking about: they beat my key player at the same spot (for WR: the weakest of the three) */

@@ -13,7 +13,8 @@ function sovText(){const s='Season '+S.season,L=S.lg?LG():null;
  if(!L)return S.over==='champ'?[s+(S.champs>1?', title number '+S.champs:', your first title'),'You won the last game of the playoffs.']:S.over==='missed'?[s+', no playoffs','Five wins make the playoffs.']:[s+', out in the playoffs','You lost a playoff game.'];
  const g=sovLast(L),ch=L.champ!=null&&L.champ!==L.me?`The ${sovNick(L,L.champ)} won the title.`:'';
  if(S.over==='champ')return[s+(S.champs>1?', title number '+S.champs:', your first title'),g?`You beat the ${sovNick(L,g.id)} ${g.a}-${g.b} in the ${g.rn}.`:'You won the title.'];
- if(S.over==='missed'){const sd=L.po&&L.po.seeds,n=S.std&&S.std.shape?S.std.shape.playoff||0:sd?sd.reduce((a,x)=>a+x.length,0):0;return[s+', no playoffs',(ch+(n?` ${n} of ${L.teams.length} teams make the playoffs.`:'')).trim()]}
+ if(S.over==='missed'){const sd=L.po&&L.po.seeds,n=S.std&&S.std.shape?S.std.shape.po||0:sd?sd.reduce((a,x)=>a+x.length,0):0;return[s+', no playoffs',(ch+(n?` ${n} of ${L.teams.length} teams make the playoffs.`:'')).trim()]}
+ if(g&&g.a>g.b){const n=S.std&&S.std.shape&&S.std.shape.po;return[s+', conference champions',(`You beat the ${sovNick(L,g.id)} ${g.a}-${g.b}, but only the top ${n||'teams'} of the ranking go on. `+ch).trim()]}   /* bundle 2 */
  return[s+', out in the '+(g?g.rn:'playoffs'),g&&g.id===L.champ&&g.rn==='final'?`You lost the title to the ${sovNick(L,g.id)} ${g.a}-${g.b}.`:((g?`You lost to the ${sovNick(L,g.id)} ${g.a}-${g.b}. `:'')+ch).trim()]}
 const conf=t=>{const P=[t.c,t.d,'#ffffff'];let s='';for(let i=0;i<24;i++)s+=`<i style="left:${(i*37)%100}%;background:${P[i%3]};animation-delay:${(i*.17%2.2).toFixed(2)}s;animation-duration:${(2.6+i%5*.4).toFixed(2)}s"></i>`;return`<div class="sovc" aria-hidden="true">${s}</div>`};
 const mvp=()=>{const r=S.lg?awSeason():null;return r&&r.mvp?r:null};

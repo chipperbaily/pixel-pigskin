@@ -31,7 +31,7 @@
 //               FULL.STD.playSeason(L); FULL.offseasonFull(L);
 // =============================================================================
 const LGFULL = (function () {
-  const VERSION = 'lg-full 1.9 (no spare kicker in the draft)';
+  const VERSION = 'lg-full 1.10 (a good order of the weeks)';
   const KIND = { DRAFTCLASS: 1010, FAWALK: 1011, BENCH: 1012, AIPICK: 1013, DRAFTORDER: 1014, POOLFADE: 1015 };
   const RESERVED = { CONTRACT: 1020, RESIGN: 1021, TRADEAI: 1030, TRADEPICK: 1031 };       // not used in this round
   // the stage list, as names (a later round inserts 'resign' after 'retire' and a trade window anywhere)
@@ -78,7 +78,13 @@ const LGFULL = (function () {
 
     // ------------------------------------------------------------ roster pieces
     const count = (t, pos) => t.ro.filter((p) => p.ps === pos).length;
-    function addPlayer(t, p) { p.sl = count(t, p.ps); t.ro.push(p); }                          // at the back of his position
+    // 1.11: two teams may each have an E. ROSS; when one of them signs with the other's team he goes by two initials, E.B. ROSS (no draw is used)
+    function ownName(t, p) {
+      const has = (x) => t.ro.some((q) => q !== p && q.nm === x); if (!has(p.nm)) return;
+      const m = /^(.)\. (.+)$/.exec(p.nm); if (!m) return;
+      for (let k = 0; k < 26; k++) { const q = m[1] + '.' + String.fromCharCode(65 + (k + 1) % 26) + '. ' + m[2]; if (!has(q)) { p.nm = q; return; } }
+    }
+    function addPlayer(t, p) { ownName(t, p); p.sl = count(t, p.ps); t.ro.push(p); }                          // at the back of his position
     function removePlayer(t, p) {
       t.ro.splice(t.ro.indexOf(p), 1);
       for (const q of t.ro) if (q.ps === p.ps && q.sl > p.sl) q.sl--;                         // the others keep their order, no gap
@@ -122,6 +128,8 @@ const LGFULL = (function () {
       const snap = JSON.stringify(L);
       try { return fn(); } catch (e) { restore(L, JSON.parse(snap)); throw e; }
     }
+    // 1.10: p.tj = his first season with this team, on a man signed from the pool (his career lines from before were played for somebody else)
+    const joined = (L, p) => { if (p.cr.length) p.tj = L.dr.s + 1; return p; };
     const sum = (p) => ({ id: p.id, nm: p.nm, ps: p.ps, ag: p.ag, ov: round3(overall(p)), pt: p.pt });
 
 
@@ -196,6 +204,7 @@ const LGFULL = (function () {
       L.sch = P.scheduleFor(L.shape, STD.stream(rs, L.ssn, P.K.SCHED));
       for (let k = 0; k < burn; k++) { STD.playSeason(L); offseasonFull(L, { ctx, burn: true }); }
       L.ssn = 1; L.hist = []; L.res = [];
+      if (rules.sched) L.sch = P.scheduleFor(L.shape, STD.stream(rs, 1, P.K.SCHED), rules);      // 1.10
       for (const t of L.teams) for (const p of t.ro) p.cr = [];
       for (const p of L.fa) p.cr = [];
       STD.setInjuries(L, options.injuries);      // 1.2: after the hidden seasons, so the league is the same whatever the setting (OFF = no field)
@@ -341,7 +350,7 @@ const LGFULL = (function () {
               if (ids.length > h + F.signs) bad(`team ${ti}: at most ${h + F.signs} signings (${h} holes + ${F.signs}), got ${ids.length}`);
               for (const id of ids) {
                 const p = L.fa.find((x) => x.id === id); if (!p) bad(`team ${ti}: ${id} is not in the pool`);
-                L.fa.splice(L.fa.indexOf(p), 1); addPlayer(t, p); out.push({ t: ti, src: 'human', ...sum(p) });
+                L.fa.splice(L.fa.indexOf(p), 1); addPlayer(t, joined(L, p)); out.push({ t: ti, src: 'human', ...sum(p) });
               }
               dr.dn.push(ti); continue;
             }
@@ -350,14 +359,14 @@ const LGFULL = (function () {
               for (const id of wishBy.get(ti)) {
                 if (k >= h + F.signs) break; if (seen.has(id)) continue; seen.add(id);
                 const p = L.fa.find((x) => x.id === id); if (!p) continue;
-                L.fa.splice(L.fa.indexOf(p), 1); addPlayer(t, p); out.push({ t: ti, src: 'wish', ...sum(p) }); k++;
+                L.fa.splice(L.fa.indexOf(p), 1); addPlayer(t, joined(L, p)); out.push({ t: ti, src: 'wish', ...sum(p) }); k++;
               }
               dr.dn.push(ti); continue;
             }
             if (opts.hold) { pending = [{ t: ti, holes: h, max: h + F.signs }]; break; }
             src = 'auto';
           }
-          const mkRng = () => STD.stream(L.rs, dr.s, KIND.AIPICK, 100 + ti), sign = (p) => { L.fa.splice(L.fa.indexOf(p), 1); addPlayer(t, p); out.push({ t: ti, src, ...sum(p) }); };
+          const mkRng = () => STD.stream(L.rs, dr.s, KIND.AIPICK, 100 + ti), sign = (p) => { L.fa.splice(L.fa.indexOf(p), 1); addPlayer(t, joined(L, p)); out.push({ t: ti, src, ...sum(p) }); };
           for (const pos in m) while (count(t, pos) < m[pos]) {                              // 1. holes: the best value at the position
             const c = bestBy(L.fa.filter((p) => p.ps === pos), (p) => value(p, L.rules), mkRng); if (!c) break; sign(c);
           }
@@ -424,7 +433,7 @@ const LGFULL = (function () {
           for (const pos in m) while (count(t, pos) < m[pos]) {                              // holes: the pool first, then a walk-on
             const pool = L.fa.filter((p) => p.ps === pos).sort((a, b) => value(b, rules) - value(a, rules) || byId(a, b));
             let p, from;
-            if (pool.length) { p = pool[0]; L.fa.splice(L.fa.indexOf(p), 1); from = 'pool'; }
+            if (pool.length) { p = joined(L, pool[0]); L.fa.splice(L.fa.indexOf(p), 1); from = 'pool'; }
             else { wr = wr || STD.stream(L.rs, dr.s, KIND.FAWALK, ti); p = P.newRookie(wr, newRules(rules), pos, 99, usedAll(L), takenAll(L), opts.ctx); from = 'walkon'; }
             addPlayer(t, p); filled.push({ t: ti, from, id: p.id, nm: p.nm, ps: p.ps });
           }
@@ -450,7 +459,8 @@ const LGFULL = (function () {
       for (const t of L.teams) t.ed = round3(clamp(E_.keep * t.ed + E_.sd * rngE.gauss(), -E_.clamp, E_.clamp));
       L.ssn = s + 1; L.wk = 0; L.ph = 'reg'; L.po = null; L.res = []; L.dr = null;
       L.teams.forEach((t) => { t.rc = [0, 0, 0, 0, 0]; });
-      L.sch = P.scheduleFor(L.shape, STD.stream(L.rs, L.ssn, P.K.SCHED));
+      const burn = !!(opts && opts.burn); if (!burn) { rules.sched = 2; STD.newRules(rules); }      // 1.10 (lg-std 1.12): the good order of the weeks
+      L.sch = P.scheduleFor(L.shape, STD.stream(L.rs, L.ssn, P.K.SCHED), burn ? null : rules);
       STD.pollStart(L);      // a league with no ties starts the season with its preseason Top 25 (nothing for other leagues)
     }
 
