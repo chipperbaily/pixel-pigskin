@@ -1,5 +1,5 @@
 // SETTINGS, PIXEL | GRIDIRON FIRST (#660, v6.26): the two buttons, each its own mode; MORE and BACK; COMPARE; DRIVE TO THE. (All sizes, the merged switches, DEVELOPER: tests/v660st.js.)
 const q=x=>document.querySelector('#gset '+x),t=async x=>{const e=q(x);ok(!!e,'there: '+x);if(e)e.click();await W(80)},m=()=>(q('.sgk.on b')||{}).textContent;pp.HS.home=true;pp.hmOpen('set');await W(120);const e0=pp.setGet('engine');
 if(pp.n3CanOffer()){await t('[data-eg=classic]');await t('[data-sty=casual]');await t('[data-eg=new]');await t('[data-sty=coach]');ok(m()==='COACH','GRIDIRON: COACH');await t('[data-eg=classic]');ok(m()==='CASUAL','PIXEL is still CASUAL')}
-await t('[data-sty=coach]');await t('[data-stp="s:more"]');ok(/Read order/.test(q('.sggr').textContent),'MORE');await t('.bk');await t('[data-stp="s:cmp"]');ok(/CHECK and MOTION/.test(q('.cmp').textContent),'COMPARE');await t('.bk');
+await t('[data-sty=coach]');ok(/Read order/.test(q('.sgmr').textContent),'MORE OPTIONS under the first ones');await t('[data-stp="s:cmp"]');ok(/CHECK and MOTION/.test(q('.cmp').textContent),'COMPARE');await t('.bk');
 await t('[data-setc=cam]');await t('[data-drv=RIGHT]');ok(pp.setGet('drive')==='RIGHT','DRIVE TO THE RIGHT');await t('[data-drv=LEFT]');pp.setSet('engine',e0);

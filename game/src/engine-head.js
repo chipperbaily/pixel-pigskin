@@ -26,3 +26,5 @@ let recPost=STUB;
 let pdaPost=STUB;
 const quiet=()=>{};   /* v5.90 (#528): the counted catches (crumb.js): nothing to count without the page */
 const DCN={ask:()=>false,paint:()=>{},first:()=>null,picked:()=>{}};   /* v5.92 (#578): the CALL YOUR DEFENSE screen (dcn.js) */
+/* #983 (Coach IQ Loop, Dec 31): the team styles live in lg.js (the leagues): no style without the page. They, and lg-engine.js, were missing, drvCtx threw, and every drive of the computer was the OLD simOpp */
+const styOpp=()=>null,styMine=()=>null;

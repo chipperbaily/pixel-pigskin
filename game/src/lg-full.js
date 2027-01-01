@@ -31,7 +31,7 @@
 //               FULL.STD.playSeason(L); FULL.offseasonFull(L);
 // =============================================================================
 const LGFULL = (function () {
-  const VERSION = 'lg-full 1.10 (a good order of the weeks)';
+  const VERSION = 'lg-full 1.11 (no two men of one name in a team; 1.10: a good order of the weeks)';
   const KIND = { DRAFTCLASS: 1010, FAWALK: 1011, BENCH: 1012, AIPICK: 1013, DRAFTORDER: 1014, POOLFADE: 1015 };
   const RESERVED = { CONTRACT: 1020, RESIGN: 1021, TRADEAI: 1030, TRADEPICK: 1031 };       // not used in this round
   // the stage list, as names (a later round inserts 'resign' after 'retire' and a trade window anywhere)

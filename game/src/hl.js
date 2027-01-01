@@ -69,7 +69,7 @@ function hlGo(){if(!HL.top.length||HL.rp)return;const nw=n3Game(),L=HL.top.filte
 function hlCap(){const r=HL.rp,e=$('hlcap');if(r&&e)e.textContent=r.L[r.i].cap+'   ('+(r.i+1)+' of '+r.L.length+')'}
 const HL_SEC=5;
 function hlStep(now){const r=HL.rp;if(!r)return;const dt=Math.min(.1,Math.max(0,(now-r.last)/1000));r.last=now;r.t+=dt;if(r.nw&&!n3RplFrame(r.t))r.t=0;   /* STADIUM: the pack's film at its own speed (n3.js) */
- if(r.t>=(r.nw?n3RplLen()+.6:HL_SEC))return hlSkip(1)
+ if(r.t>=(r.nw?n3RplLen()+.6:HL_SEC+PXL.tail(r.L[r.i])))return hlSkip(1)
  requestAnimationFrame(hlStep)}
 function hlSkip(on){const r=HL.rp;if(!r)return;r.i++;r.t=0;r.cam=null;if(r.i>=r.L.length)return hlClose();if(r.nw)n3RplStart(r.L[r.i]);hlCap();if(on)requestAnimationFrame(hlStep)}
 function hlClose(keep){if(HL.rp&&HL.rp.mode==='last')return RPL.box&&!RPL.rec?rplPanel(false):rplClose();   /* v6.77: B and Escape: out of the SAVE box first */
@@ -89,7 +89,7 @@ function hlG(){const r=HL.rp,c=r.L[r.i],fr=c.fr,last=fr[fr.length-1],T=last[0]||
  if(ph!=='air'&&ph!=='back'){let b=qb,bd=1e9;for(const a of [qb,...recs,...defs]){const d=Math.hypot(a.x-ball.x,a.y-ball.y);if(d<bd){bd=d;b=a}}play.runner=b}
  const g=Object.assign({},HL.g,{qb,recs,defs,ol,play,mode:'live',los:c.los,fd:c.fd,down:c.down,me:c.me,op:c.op,lv:null,lvPre:null,dfOv:null,rn:null,bn:null,ka:null,hotMsg:0,tipTxt:null});
  const tgt=clamp((ph==='air'?ball.x+6:ph==='back'?qb.x+16:ball.x+9)-9-camBehind(),Math.min(-10,c.los-camBehind()),Math.max(110-VW,c.los-camBehind()));
- r.cam=r.cam==null?tgt:r.cam+(tgt-r.cam)*.12;return g}
+ r.cam=r.cam==null?tgt:r.cam+(tgt-r.cam)*.12;return PXL.tape(g,r,c,T)}   /* PXL: who falls, dives, misses and blocks (pxl.js) */
 document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-hl]');if(!b)return;const a=b.dataset.hl;
  if(a==='go')hlGo();else if(a==='skip')hlSkip();else if(a==='close')hlClose()}catch(x){quiet('hl:on click',x)}});
 /* leaving the final screen: the highlights go */

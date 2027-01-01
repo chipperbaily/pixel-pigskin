@@ -8,13 +8,13 @@ const tab=t=>{pp.openMenu();if(t==='ex'){pp.hmOpen('ex');const m=D.querySelector
 pp.lgNew(pp.lgMake('REAL','NFL'),3);const id=pp.S().id;pp.S().credits=7;pp.S().r.rb=6;pp.saveNow();
 const real=pp.S();
 tab('ex');pp.saveNow();const before=snap();const body=$('mbody');
-pp.GSP.open('xh');ok(D.querySelectorAll('#mbody .gsr .sgt').length===6,'GAME SETTINGS has its six tiles');D.querySelector('#mbody [data-gsp=more]').click();
-ok(!!body.querySelector('#qproot h1')&&/MORE SETTINGS/.test(body.querySelector('#qproot h1').textContent),'MORE SETTINGS is up');
+pp.GSP.open('xh');ok(D.querySelectorAll('#mbody .gsr .sgt').length===6,'GAME SETTINGS has its six tiles');
+ok(!D.querySelector('#mbody [data-gsp=more]')&&/MORE SETTINGS/.test(D.querySelector('#mbody .gsmore h2').textContent),'MORE SETTINGS sits under the first ones');
 // the TEAMS tile goes round: PRO TEAMS, COLLEGE TEAMS, the saved leagues
 const src=()=>D.querySelector('#mbody [data-tid=gs_src] b').textContent,opts=[];for(let i=0;i<8;i++){opts.push(src());D.querySelector('#mbody [data-xh=src1]').click()}
 console.log(opts.join(' | '));ok(opts.some(o=>/REAL/.test(o))&&opts.some(o=>/COLLEGE TEAMS/.test(o))&&opts.some(o=>/PRO TEAMS/.test(o)),'the saved league and the two made-up sets');
 ok(pp.XH.me==='my','your team defaults to MY TEAM (v6.01)');
-const pickSrc=v=>{if(!D.querySelector('#mbody [data-xh=src1]')){if(!pp.GSP.at('xh'))pp.GSP.open('xh');if(!D.querySelector('#mbody [data-xh=src1]'))D.querySelector('#mbody [data-gsp=more]').click()}for(let i=0;i<12&&pp.XH.src!==v;i++)D.querySelector('#mbody [data-xh=src1]').click();if(pp.XH.src!==v)throw new Error('no source '+v)},team=n=>{pp.XH.me=n;if(pp.XH.opp===n)pp.XH.opp=null;pp.renderHome()};
+const pickSrc=v=>{if(!D.querySelector('#mbody [data-xh=src1]')){if(!pp.GSP.at('xh'))pp.GSP.open('xh');}for(let i=0;i<12&&pp.XH.src!==v;i++)D.querySelector('#mbody [data-xh=src1]').click();if(pp.XH.src!==v)throw new Error('no source '+v)},team=n=>{pp.XH.me=n;if(pp.XH.opp===n)pp.XH.opp=null;pp.renderHome()};
 pickSrc('COL');ok(pp.xhLeague().L.teams.length===60,'college set: 60 teams');
 team(5);pp.XH.opp=17;pp.GSP.close();const nm=[...D.querySelectorAll('#mbody .rmm b')].map(e=>e.textContent);ok(nm[0]===pp.xhLeague().L.teams[5].name.toUpperCase()&&nm[1]===pp.xhLeague().L.teams[17].name.toUpperCase(),'the two teams on the page: '+nm);
 const act=v=>{const b=D.createElement('button');b.dataset.xh=v;D.body.appendChild(b);b.click();b.remove()};pp.GSP.open('xh');D.querySelector('#mbody [data-gsp="q:60"]').click();pp.GSP.close();act('sfalse');act('dl1');   /* v5.93 (#592): SITE and the direction are in SETTINGS > PLAY; DONE leaves GAME OPTIONS */

@@ -79,7 +79,7 @@ function bqRoutes(c,alpha,live){G.recs.forEach((r,i)=>{const pts=[{x:r.x,y:r.y}]
  for(const q of pts){const s=bqP(q.x,bqLat(q.y),0);if(!s)continue;st?c.lineTo(s.x,s.y):c.moveTo(s.x,s.y);st=true;prev=last;last=s}c.stroke();c.setLineDash([]);
  if(last&&prev){const a=Math.atan2(last.y-prev.y,last.x-prev.x);c.fillStyle=col;c.translate(last.x,last.y);c.rotate(a);c.beginPath();c.moveTo(2,0);c.lineTo(-6,-4);c.lineTo(-6,4);c.closePath();c.fill()}c.restore()})}
 /* ---- the figures: front / back bitmaps from the uniform palette (32 x 56 units, built at the size they are drawn) ---- */
-function bqFig(side,face,num,tone,fr,crouch,hu){const dp=(FIG&&FIG.R)||1,hd=Math.max(BQ_SZ*4,Math.round((hu||BQ_FH*20)*dp/BQ_SZ)*BQ_SZ),R=hd/56,key=side+face+num+'|'+tone+'|'+fr+'|'+crouch+'|'+hd;let b=BQ.fig[key];if(b)return b;   /* v5.00 (#207): built at the device-pixel size it is drawn at (BQ_SZ steps), drawn 1:1 with smoothing off */
+function bqFig(side,face,num,tone,fr,crouch,hu,up){const dp=(FIG&&FIG.R)||1,hd=Math.max(BQ_SZ*4,Math.round((hu||BQ_FH*20)*dp/BQ_SZ)*BQ_SZ),R=hd/56,key=side+face+num+'|'+tone+'|'+fr+'|'+crouch+'|'+hd+(up?'|u'+up:'');let b=BQ.fig[key];if(b)return b;   /* v5.00 (#207): built at the device-pixel size it is drawn at (BQ_SZ steps), drawn 1:1 with smoothing off */
  if(BQ.nfig>=600){BQ.fig={};BQ.nfig=0}
  const u=uniOf(side),pl=fgPal(u,SK[(tone||0)%3][0]),cv0=document.createElement('canvas');cv0.width=Math.round(32*R);cv0.height=hd;const c=cv0.getContext('2d');c.scale(R,R);
  const ol='rgba(10,10,18,.55)',box=(x,y,w,h,col)=>{c.fillStyle=ol;c.fillRect(x-.6,y-.6,w+1.2,h+1.2);c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -89,7 +89,10 @@ function bqFig(side,face,num,tone,fr,crouch,hu){const dp=(FIG&&FIG.R)||1,hd=Math
  c.fillStyle=pl.q;c.fillRect(10.6,30+lift*.5,1,10);c.fillRect(20.4,30+lift*.5,1,10);
  /* torso and arms */
  const ty=14+lift;box(8,ty,16,17-lift*.4,pl.J);c.fillStyle=pl.jk;c.fillRect(8,ty+14-lift*.4,16,3);box(5,ty+1,5,6,pl.J);box(22,ty+1,5,6,pl.J);
- box(5.5,ty+7+arm,4,7,pl.sl);box(22.5,ty+7-arm,4,7,pl.sl);box(5.5,ty+13+arm,4,3,pl.g);box(22.5,ty+13-arm,4,3,pl.g);
+ const carry=up===3,ball=(x,y,a)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle=ol;c.beginPath();c.ellipse(0,0,5,3.4,0,0,7);c.fill();c.fillStyle='#8a4b1f';c.beginPath();c.ellipse(0,0,4.4,2.8,0,0,7);c.fill();c.fillStyle='#fff';c.fillRect(-1.5,-1.6,3,.8);c.restore()};
+ /* up: 3 = the ball is tucked under his right arm, the forearm round it; 1 = the throwing arm is up (his right), 2 = both arms are up (PXL.pose: a throw, a catch, a touchdown) */
+ const rt=face==='b';if(carry){if(rt){box(23,ty+6,4,5,pl.sl);ball(25.4,ty+12.6,-1.2);box(22.6,ty+15.4,4.6,3,pl.g);box(5.5,ty+7+arm,4,7,pl.sl);box(5.5,ty+13+arm,4,3,pl.g)}else{box(5,ty+6,4,6,pl.sl);ball(8.6,ty+11,-1.1);box(5.4,ty+13.4,5,3,pl.sl);box(9.6,ty+13,3.2,3.2,pl.g);box(22.5,ty+7-arm,4,7,pl.sl);box(22.5,ty+13-arm,4,3,pl.g)}}else{if(up===2||up===1&&!rt){box(5.5,ty-7,4,9,pl.sl);box(5.5,ty-10,4,3,pl.g)}else{box(5.5,ty+7+arm,4,7,pl.sl);box(5.5,ty+13+arm,4,3,pl.g)}
+ if(up===2||up===1&&rt){box(22.5,ty-7,4,9,pl.sl);box(22.5,ty-10,4,3,pl.g)}else{box(22.5,ty+7-arm,4,7,pl.sl);box(22.5,ty+13-arm,4,3,pl.g)}}
  if(num!=null&&num!==''){c.fillStyle=pl.n;c.font='bold 9px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(String(num),16,ty+(face==='b'?8:9))}
  if(face==='f'){c.fillStyle=pl.t;c.fillRect(13,ty,6,2)}
  /* helmet: shell, stripe on the back, face and mask on the front */
@@ -97,19 +100,24 @@ function bqFig(side,face,num,tone,fr,crouch,hu){const dp=(FIG&&FIG.R)||1,hd=Math
  if(face==='b'){c.fillStyle=pl.hs;c.fillRect(15,hy-1,2,11)}else{c.fillStyle=pl.skin;c.fillRect(12.5,hy+4,7,5);c.strokeStyle=pl.m;c.lineWidth=.9;c.beginPath();c.moveTo(12,hy+6);c.lineTo(20,hy+6);c.moveTo(12,hy+8.5);c.lineTo(20,hy+8.5);c.moveTo(16,hy+4);c.lineTo(16,hy+10);c.stroke()}
  BQ.fig[key]=cv0;BQ.nfig++;return cv0}
 function bqFigs(){if(!FX)return;const R=FIG.R||1;FX.setTransform(R,0,0,R,0,0);const p=G.play,live=G.mode==='live'&&p&&p.phase!=='done';FX.imageSmoothingEnabled=false;const qL=bqP(G.los,BQ.lat,0),kL=qL?qL.k:1;
- const all=[];const add=(e,side,isO)=>{const q=bqP(e.x,bqLat(e.y),0);if(q)all.push([e,side,isO,q])};
+ PXL.start();const all=[],pw=PXL.on.legs,hb=PXL.on.hand?PXL.b():{};let held=null;hb.go=null;/* v6.97: the ball is in his hands here; kept, the way from the center to him was played after the whistle, when the side view comes back */const add=(e,side,isO)=>{const mv=pw?PXL.legs(e,live):null,q=bqP(e.x+(mv?mv.ox:0),bqLat(e.y+(mv?mv.oy:0))+(mv?(mv.ap||0)*1.5:0),0);if(q)all.push([e,side,isO,q])};
  for(const e of G.ol)add(e,'me',1);add(G.qb,'me',1);G.recs.forEach(r=>add(r,'me',1));for(const d of G.defs)add(d,'op',0);
  all.sort((a,b)=>b[3].z-a[3].z);
- for(const[e,side,isO,q]of all){const sp=Math.abs(e.vx||0)+Math.abs(e.vy||0);let fr=0;if(live&&sp>1&&e.fall==null){e.bqr=(e.bqr||0)+ANIM_DT*sp*1.1;fr=1+Math.floor(e.bqr*2)%3}
+ const fd=PXL.on.down&&all.find(a=>a[0].fall!=null),td=fd&&all.find(a=>a[0].dive!=null);   /* who is tackled, and by whom */
+ for(const[e,side,isO,q]of all){if(PXL.on.down){if(e.fall!=null)e.fall+=ANIM_DT;if(e.dive!=null)e.dive+=ANIM_DT;if(e.miss!=null){e.miss+=ANIM_DT;if(e.miss>.5)e.miss=null}}   /* the clock of a fall runs where it is drawn (drawP): with this camera it stood still and nobody ever went down */
+  const sp=Math.abs(e.vx||0)+Math.abs(e.vy||0);let fr=0;const mv=pw?PXL.legs(e,live,1):null;if(pw){if(mv.run&&e.fall==null)fr=1+((Math.floor(mv.st*2)%3)+3)%3}else if(live&&sp>1&&e.fall==null){e.bqr=(e.bqr||0)+ANIM_DT*sp*1.1;fr=1+Math.floor(e.bqr*2)%3}
   let face=isO?'b':'f';if((e.vx||0)<-1)face='f';else if((e.vx||0)>1)face='b';
   const crouch=G.mode==='presnap'&&(e.k==='OL'||e.k==='DL')?1:0;
   const kk=Math.max(q.k,kL*BQ_FLOOR);let h=BQ_FH*kk,w=h*32/56;const down=e.fall!=null&&e.fall>.15;
   /* sideways: mostly across the field (with hysteresis) -> the side figure, facing the way he goes */
-  const ax=Math.abs(e.vx||0),ay=Math.abs(e.vy||0);if(live&&e.fall==null){if(!e.bqS&&ay>2.2&&ay>ax*1.6)e.bqS=1;else if(e.bqS&&(ay<1.2||ax>ay*1.1))e.bqS=0}else e.bqS=0;
+  const ax=Math.abs(e.vx||0),ay=Math.abs(e.vy||0);if(live&&e.fall==null){if(!e.bqS&&ay>2.2&&ay>ax*1.6)e.bqS=1;else if(e.bqS&&(ay<1.2||ax>ay*1.1))e.bqS=0}else if(live||!mv||!mv.run||e.fall!=null||!p||p.phase!=='done')e.bqS=0;
   FX.fillStyle='rgba(0,0,0,.28)';FX.beginPath();FX.ellipse(q.x,q.y,w*.38,Math.max(1,w*.12),0,0,7);FX.fill();
-  if(e.bqS&&!down){try{const sc=Math.max(.25,Math.round(h/21*8)/8),fb=figSide(uniOf(side),e.tone||0,'run',(fr%4)/4,(e.vy||0)>=0?1:-1,FIG.R||1,sc);FX.drawImage(fb.c,Math.round((q.x-fb.ax/(FIG.R||1))*(FIG.R||1))/(FIG.R||1),Math.round((q.y-fb.ay/(FIG.R||1))*(FIG.R||1))/(FIG.R||1),fb.c.width/(FIG.R||1),fb.c.height/(FIG.R||1));continue}catch(x){quiet('bq:bqFigs',x)}}
-  const b=bqFig(side,face,face==='b'||isO===0?e.num:'',e.tone,fr,crouch,h);const bw=b.width/(FIG.R||1),bh=b.height/(FIG.R||1);
-  if(down){FX.save();FX.translate(q.x,q.y);FX.rotate((e.fdir||1)*1.3);FX.drawImage(b,-bw/2,-bh*.55,bw,bh*.55);FX.restore()}else FX.drawImage(b,Math.round((q.x-bw/2)*(FIG.R||1))/(FIG.R||1),Math.round((q.y-bh)*(FIG.R||1))/(FIG.R||1),bw,bh)}
+  if(PXL.on.ring&&e===hb.h&&p&&p.phase!=='done'&&G.mode==='live'){FX.strokeStyle='rgba(10,10,18,.6)';FX.lineWidth=Math.max(3,w*.13);for(let k=0;k<2;k++){FX.beginPath();FX.ellipse(q.x,q.y,w*.78,Math.max(2.5,w*.27),0,0,7);FX.stroke();FX.strokeStyle='#ffd400';FX.lineWidth=Math.max(1.6,w*.075)}}   /* his words, Dec 31, 2:42 PM ET: show who has the ball, a yellow circle */
+  if(e.bqS&&!down){if(e===hb.h&&PXL.on.hand)held={x:q.x+((e.vy||0)>=0?1:-1)*w*.12,y:q.y-h*.45,k:kk};try{const sc=Math.max(.25,Math.round(h/21*8)/8),fb=figSide(uniOf(side),e.tone||0,'run',(fr%4)/4,(e.vy||0)>=0?1:-1,FIG.R||1,sc);FX.drawImage(fb.c,Math.round((q.x-fb.ax/(FIG.R||1))*(FIG.R||1))/(FIG.R||1),Math.round((q.y-fb.ay/(FIG.R||1))*(FIG.R||1))/(FIG.R||1),fb.c.width/(FIG.R||1),fb.c.height/(FIG.R||1));continue}catch(x){quiet('bq:bqFigs',x)}}
+  const ps=PXL.on.arms&&pw&&!down?PXL.pose(e,live,fr):null,up=!ps?0:ps==='thr0'||ps==='thr1'?1:ps[0]==='c'||ps[0]==='w'?2:0,tk=PXL.on.hand&&e===hb.h&&!up,b=bqFig(side,face,face==='b'||isO===0?e.num:'',e.tone,fr,crouch,h,tk?3:up);const bw=b.width/(FIG.R||1),bh=b.height/(FIG.R||1);
+  if(tk)held={x:q.x,y:q.y,hid:1};else if(e===hb.h&&!down&&e.fall==null)held={x:q.x+w*(up===2?0:up?.27:.3)*(face==='b'?1:-1),y:q.y-h*(up===2?.98:up?.95:.42),k:kk};
+  const ft=PXL.on.down&&!e.bqS?e.fall!=null?e.fall:e.dive!=null&&fd?e.dive:null:null;
+  if(ft!=null){const u=Math.min(1,ft/.35),k=u*u*(3-2*u),d=e.fall!=null?(td?Math.sign(q.x-td[3].x):0)||1:(Math.sign(fd[3].x-q.x)||-1);FX.save();FX.translate(q.x,q.y-h*.1*k);FX.rotate(d*k*(e.fall!=null?1.45:1.15));FX.drawImage(b,-bw/2,-bh,bw,bh);FX.restore()}else if(down){FX.save();FX.translate(q.x,q.y);FX.rotate((e.fdir||1)*1.3);FX.drawImage(b,-bw/2,-bh*.55,bw,bh*.55);FX.restore()}else FX.drawImage(b,Math.round((q.x-bw/2)*(FIG.R||1))/(FIG.R||1),Math.round((q.y-bh)*(FIG.R||1))/(FIG.R||1),bw,bh)}
  /* receiver markers: a small colored tag over each eligible receiver */
  const showN=G.mode==='presnap'||(p&&(p.phase==='back'||p.phase==='air'));
  BQ.nt=[];   /* v5.02: the number tags drawn this frame (for the checks) */
@@ -125,7 +133,7 @@ function bqFigs(){if(!FX)return;const R=FIG.R||1;FX.setTransform(R,0,0,R,0,0);co
   if(G.rn){const c=G.rn.c<0?G.qb:G.recs[G.rn.c];tag(c,'RUN','#ffd400')}else if(styShows('oneTarget')){}   /* v4.93 (#206 C): CASUAL: no PASS / RUN words */else{tag(G.qb,'PASS','#fff');if(typeof rbBack==='function'&&rbBack())tag(G.recs[3],'RUN','#ffd400')}}
  /* the ball at its height, with its shadow */
  TRL.draw(FX,b=>{const q=bqP(b.x,bqLat(b.y),.9+b.z*1.4);return q&&{x:q.x,y:q.y,w:Math.max(1.5,Math.max(q.k,kL*BQ_FLOOR)*.22)*1.1}});   /* v6.51 (#779) */
- const bl=curBall();if(bl){const l=bqLat(bl.y),g=bqP(bl.x,l,0),zy=.9+(bl.z||0)*1.4,q=bqP(bl.x,l,zy);if(g&&q){const r=Math.max(1.5,Math.max(q.k,kL*BQ_FLOOR)*.22);FX.fillStyle='rgba(0,0,0,.35)';FX.beginPath();FX.ellipse(g.x,g.y,r*1.1,r*.4,0,0,7);FX.fill();
+ const bl=curBall();if(bl){const l=bqLat(bl.y),g=bqP(bl.x,l,0),zy=(p&&p.phase==='done'&&hb.k&&!hb.h?.15:.9)+(bl.z||0)*1.4,q=held||bqP(bl.x,l,zy);if(g&&q&&!q.hid){const r=Math.max(1.5,Math.max(q.k,kL*BQ_FLOOR)*.22);FX.fillStyle='rgba(0,0,0,.35)';FX.beginPath();FX.ellipse(g.x,g.y,r*1.1,r*.4,0,0,7);FX.fill();
   FX.fillStyle='#8a4b1f';FX.beginPath();FX.ellipse(q.x,q.y,r,r*.7,-.3,0,7);FX.fill();FX.strokeStyle='#fff';FX.lineWidth=Math.max(.5,r*.15);FX.beginPath();FX.moveTo(q.x-r*.35,q.y);FX.lineTo(q.x+r*.35,q.y);FX.stroke()}}
  bqAim();FX.setTransform(1,0,0,1,0,0)}
 /* the aim: the dotted arc, the landing ring and the receiver it reaches; in the air, the pulsing ring */

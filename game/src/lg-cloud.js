@@ -6,7 +6,7 @@
    Three parts: (1) a thin ADAPTER over Firestore, (2) PURE functions that turn a Standard league into cloud documents and back,
    (3) the CLOUD OPERATIONS (create, resume, read) written against the adapter only. */
 
-var LG_CLOUD_VERSION = 'lg-cloud 1.9 (THE ORDER OF THE WEEKS: rules.sched and opts.sw; 1.8: A NEW 5-DIGIT CODE FOR AN OLD LEAGUE: renewCode, #616; 1.7: MOVE A PLAYED LEAGUE TO MY ACCOUNT: planPlayed + movePlayed write the league as it stands, its weeks and its history, all or nothing; THE SAVING VERSION: opts.av = ENV.av on every league-document write, and a newer opts.av refuses the write; 1.6 = v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
+var LG_CLOUD_VERSION = 'lg-cloud 1.12 (A LEAGUE MOVES TO THE ACCOUNT also before its first playoff game, and a Full one again; 1.11: THE STORED TOP 25 STANDS when a league is opened; 1.10: NO FREE TRAINING for teams of people; 1.9: THE ORDER OF THE WEEKS: rules.sched and opts.sw; 1.8: A NEW 5-DIGIT CODE FOR AN OLD LEAGUE: renewCode, #616; 1.7: MOVE A PLAYED LEAGUE TO MY ACCOUNT: planPlayed + movePlayed write the league as it stands, its weeks and its history, all or nothing; THE SAVING VERSION: opts.av = ENV.av on every league-document write, and a newer opts.av refuses the write; 1.6 = v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var CLOUD_FORMAT = 1;                        /* meta.v of the OLD layout (one document per team, 8 teams) */
 var CLOUD_FORMAT_BIG = 2;                    /* meta.v of the NEW layout (meta.lay === 2): one league document + one document per HUMAN team */
@@ -353,6 +353,7 @@ function buildLeague(meta, teamDocs, weekDocs, histDocs){
   var full = lay2 && meta.dp === 'full';
   if (full){ L.dp = 'full'; L.fa = (meta.fa || []).map(function(q){ return decPlayer(q, rules); }); L.dr = null; }
   Object.keys(histDocs).map(Number).sort(function(a, b){ return a - b; }).forEach(function(s){ L.hist.push(histRowOf(s, histDocs[s])); });
+  if (savedPl && shape) L.plx = jcopy(savedPl);                /* 1.11: the stored Top 25 is there BEFORE the weeks are played again: worked out from today's rosters it broke a Full college league in its offseason (a team without a quarterback) and could change the field of a league with playoffs by rank */
   var nG = L.sch.length, w, applied = 0;
   for (w = 0; w < nG; w++){ var wd = weekDocs[weekKey(season, w)]; if (!wd) break; STD.applyWeek(L, gamesOfDoc(wd)); applied++; }
   for (w = applied; w < nG; w++) if (weekDocs[weekKey(season, w)]) throw bad('week ' + (applied + 1) + ' of season ' + season + ' is missing but a later week is stored');
@@ -364,6 +365,7 @@ function buildLeague(meta, teamDocs, weekDocs, histDocs){
   }
   for (var q = r + 1; q < r + 8; q++) if (weekDocs[weekKey(season, 100 + q)]) throw bad(q === 1 ? 'the final is stored without the semifinals' : 'a playoff round is stored without the one before it');
   if (L.inj && meta.hurt && typeof meta.hurt === 'object') applyHurt(L, meta.hurt);      /* what the commissioner stored is the truth (it also covers a setting changed mid-season) */
+  delete L.plx;
   if (savedPl) L.pl = jcopy(savedPl);                          /* 1.4: the Top 25 as the commissioner stored it is the truth too (the replay worked it out from today's rosters; a league saved before lg-std 1.6 has none and keeps the worked-out one) */
   if (full && isOffPhase(meta.ph)){                                  /* 1.2: the offseason: the season's weeks are replayed (the season is over), then the stage and the draft record are set */
     if (L.ph !== 'done' || L.wk !== meta.wk) throw bad('the league says offseason ' + meta.ph + ' but the stored weeks give week ' + L.wk + ' (' + L.ph + ')');
@@ -1213,11 +1215,14 @@ function rebuildPlan(plan){
 }
 /* the parts of a league record a screen shows (and the next week needs); the rest (cmr, a phone's own labels) is not the cloud's */
 function moveView(L){
-  var v = { nm: L.nm, rs: L.rs, ssn: L.ssn, wk: L.wk, ph: L.ph, sch: L.sch, po: L.po || null, hist: L.hist.filter(function(h){ return h.s >= 1; }), res: L.res, rtd: L.rtd,
-    inj: L.inj || null, pl: L.pl || null, cx: L.cx || null, shape: L.shape || null, dp: L.dp, fa: L.dp === 'full' ? L.fa : null,
+  /* 1.12: before its first game the playoff field is only worked out (the phone writes it down at once, the cloud with the first round): compare the games it gives, not the note. A man of the pool is compared like a man of a team: his mark tj (other team, the phone's own) is not the cloud's */
+  var open = !(L.res || []).some(function(r){ return r.wk >= L.sch.length; }), nx = open && L.ph === 'reg' && L.wk >= L.sch.length ? STD.nextGames(L) : null;
+  var man = function(p){ return { id: p.id, nm: p.nm, ps: p.ps, sl: p.sl, rt: p.rt, ag: p.ag, pt: p.pt, xp: p.xp, st: p.st, cr: p.cr, ou: p.ou || 0 }; };
+  var v = { nm: L.nm, rs: L.rs, ssn: L.ssn, wk: L.wk, ph: L.ph, sch: L.sch, po: open ? null : L.po || null, nx: nx ? [nx.seeds || null, nx.pairs] : null, hist: L.hist.filter(function(h){ return h.s >= 1; }), res: L.res, rtd: L.rtd,
+    inj: L.inj || null, pl: L.pl || null, cx: L.cx || null, shape: L.shape || null, dp: L.dp, fa: L.dp === 'full' ? L.fa.map(man) : null,
     rules: L.rules, teams: L.teams.map(function(t){
       return { id: t.id, nm: t.nm, cf: t.cf, dv: t.dv, ow: t.ow, lk: t.lk, cr: t.cr, ed: t.ed, rc: t.rc, sty: t.sty || null, lo: t.lo || null,
-        ro: t.ro.map(function(p){ return { id: p.id, nm: p.nm, ps: p.ps, sl: p.sl, rt: p.rt, ag: p.ag, pt: p.pt, xp: p.xp, st: p.st, cr: p.cr, ou: p.ou || 0 }; }) };
+        ro: t.ro.map(man) };
     }) };
   return JSON.parse(JSON.stringify(v));
 }

@@ -9,7 +9,7 @@ const PN={sig:null,nav:0,dir:'',scr:'',prev:''};
 const PN_Q='button,[role=button],a[href],input:not([type=hidden]),select,textarea,summary,[data-p]';
 const PN_SKIP='.dci,.stI';   /* the ⓘ buttons: Y opens them (Tab still reaches them) */
 /* true while a menu, a sheet or a panel has the screen (false on the field); #trno = PRACTICE's PICK A PLAY and PICK A DEFENSE (v6.56, #808: Escape there is BACK) */
-function pnMenu(){try{return !DS.on&&(ctlOverlays().length>0||scrOvOn('ctrp')||scrOvOn('padw')||!!document.getElementById('n3card')||!!document.getElementById('trno')||!!PRC.panel()||!!document.querySelector('#tut .tur'))}catch(e){return false}}
+function pnMenu(){try{return !DS.on&&(ctlOverlays().length>0||scrOvOn('ctrp')||scrOvOn('padw')||!!document.getElementById('n3card')||!!document.getElementById('trno')||!!PRC.panel()||!!QPX.panel()||!!document.querySelector('#tut .tur'))}catch(e){return false}}
 function pnScr(e){for(e=e.parentElement;e&&e!==document.body;e=e.parentElement){const y=e.scrollHeight>e.clientHeight+2,x=e.scrollWidth>e.clientWidth+2;if(x||y){const o=getComputedStyle(e);if(y&&/auto|scroll/.test(o.overflowY)||x&&/auto|scroll/.test(o.overflowX))return e}}return null}
 const pnHit=(e,x,y)=>{const h=document.elementFromPoint(x,y);return !!h&&(e===h||e.contains(h)||!!h.closest('label')&&h.closest('label').contains(e))};
 function pnSees(e,r){r=r||e.getBoundingClientRect();if(r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight)return false;
@@ -28,7 +28,7 @@ const pnMark=e=>{PN.sig=pnSig(e)};
 function pnPut(e){if(!e)return false;document.documentElement.classList.add('kb');try{e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'})}catch(x){quiet('pad:pnPut',x)}pnMark(e);return true}
 /* where to start on a screen: the call or the tab that is on, else the yellow button, else the first one */
 function pnFirst(L){L=L||pnAll();if(!L.length)return null;const f=q=>{const o=L.find(o=>o.e.matches(q));return o&&o.e};
- return f('#hlov [data-hl=skip]')||f('.kpr.on')||f('.kpr')||f('.kgo')||f('.stpc.sug')||f('.stgo')||f('.screen.on .kcb.on')||f('#dcs .ring .kcb')||f('.screen.on .kcb')||f('[data-pz=resume]')||f('.btn:not(.alt):not(.xs)')||f('.bt.p')||(L.find(o=>!o.e.closest('#top,#nav,#sub'))||L[0]).e}
+ return f('#hlov [data-hl=skip]')||f('.sgs .sgrl [data-setc][aria-current=page]')||f('#qpqz .qpe3 .btn:not(.alt)')||f('#qpqz [data-qpz=nm]')||f('#qpqz [data-qpz=th]')||f('.kpr.on')||f('.kpr')||f('.kgo')||f('.stpc.sug')||f('.stgo')||f('.screen.on .kcb.on')||f('#dcs .ring .kcb')||f('.screen.on .kcb')||f('[data-pz=resume]')||f('.btn:not(.alt):not(.xs)')||f('.bt.p')||(L.find(o=>!o.e.closest('#top,#nav,#sub'))||L[0]).e}
 const pnCur=()=>{const a=document.activeElement;return a&&a!==document.body&&a.matches&&a.matches(PN_Q)?a:null};
 function pnMove(d){const L=pnAll(),c=pnCur(),me=c&&L.find(o=>o.e===c);
  if(!me){if(!L.length)return pnRoll(null,d);const old=PN.sig&&L.find(o=>pnSig(o.e)===PN.sig);return pnPut(old?old.e:pnFirst(L))}
@@ -42,6 +42,7 @@ function pnMove(d){const L=pnAll(),c=pnCur(),me=c&&L.find(o=>o.e===c);
  if(v&&me.s){   /* a list first goes through its own rows, and shows the text between them, before the focus leaves it */
   if(bestIn){const g=f>0?bestIn.r.top-innerHeight:-bestIn.r.bottom;if(g>me.s.clientHeight*.5&&pnRoll(me.s,d))return true;best=bestIn}
   else if(pnRoll(me.s,d))return true}
+ if(!best&&d==='u'){const b=pnBackBtn();if(b&&b!==c)return pnPut(b)}   /* v6.98 (#926 part 31): nothing above: BACK, which can stand off to the side (MY TEAM after a pick) */
  return best?pnPut(best.e):false}
 /* scroll the list a good step; false at its end */
 function pnRoll(s,d){if(d!=='u'&&d!=='d')return false;if(!s){const h=document.elementFromPoint(innerWidth/2,innerHeight/2);s=h&&(h.scrollHeight>h.clientHeight+2&&/auto|scroll/.test(getComputedStyle(h).overflowY)?h:pnScr(h))}if(!s)return false;
@@ -64,7 +65,7 @@ const pnTw=e=>e.closest('#nav')?0:e.dataset.setc?2:1;
 const pnTabOn=e=>e.getAttribute('aria-selected')==='true'||/^(page|true)$/.test(e.getAttribute('aria-current')||'')||/\b(on|sel)\b/.test(e.className);
 function pnTab(f,up){const T=pnTabs(),l=T[T.length-1-(up&&T.length>1?1:0)];if(!l)return false;const i=l.findIndex(pnTabOn),e=l[((i<0?0:i+f)+l.length)%l.length];pnPut(e);e.click();return true}
 /* one screen back: the sheet's or the panel's own Escape first; a page without one: its CLOSE, BACK or HOME button */
-const PN_BACK=[/^(✕|×|x|close)\b|^(✕|×)/i,/^(‹|←|◀)?\s*(back|cancel|keep playing|not now|done)\b/i,/^(my leagues|home)$/i];
+const PN_BACK=[/^(✕|×)|^(x|close)(?![\w.])/i,/^(‹|←|◀)?\s*(back|cancel|keep playing|not now|done)\b/i,/^(my leagues|home)$/i];
 function pnBackBtn(){const L=pnAll().filter(o=>!o.e.matches('input,select,textarea')),n=e=>(e.getAttribute('aria-label')||e.textContent||'').replace(/\s+/g,' ').trim();
  for(const re of PN_BACK){const o=L.find(o=>re.test(n(o.e))||re.test((o.e.textContent||'').trim()));if(o)return o.e}return null}
 function pnBack(){if(QBOX.back())return true;if(UI.scr==='ros'&&!scrOpenOv().length&&TMS.back())return true;
@@ -78,7 +79,7 @@ function pnStart(){try{if(!G)return;if(GPZ.on){if(XP.on||HP.on||scrOvOn('ctrp'))
 /* a press of the controller in a menu */
 function pnPad(b){document.documentElement.classList.add('kb');   /* v6.39 (#697): a first press of A turned no ring on, so the next page had none */
  const D={12:'u',13:'d',14:'l',15:'r'}[b];if(D)return pnDir(D);
- if(b===0)pnPick();else if(b===1)pnEsc();else if(b===2&&DC.on&&UI.scr==='dcs')DCN.auto();else if(b===3||b===2)pnInfo();else if(b===4||b===5)pnTab(b===5?1:-1);else if(b===6||b===7)pnTab(b===7?1:-1,true)}
+ if(QPX.panel()&&(b===1||b===5)){if(b===5)motGo();return}if(b===0)pnPick();else if(b===1)pnEsc();else if(b===2&&DC.on&&UI.scr==='dcs')DCN.auto();else if(b===3||b===2)pnInfo();else if(b===4||b===5)pnTab(b===5?1:-1);else if(b===6||b===7)pnTab(b===7?1:-1,true)}
 function pnDir(d){const c=pnCur();if(c&&(d==='l'||d==='r')&&c.matches('input[type=range],select')){pnStep(c,d==='r'?1:-1);return}pnMove(d)}
 /* held down: the D-pad or the left stick goes on by itself */
 function pnHold(d){const t=performance.now();if(!d){PN.dir='';return}if(d!==PN.dir){PN.dir=d;PN.nav=t+380;return true}if(t>PN.nav){PN.nav=t+110;return true}return false}

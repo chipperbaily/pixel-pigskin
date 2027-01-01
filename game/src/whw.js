@@ -6,9 +6,10 @@
          read  WHW.read(state) on a play where he reads a defender, else null        seen  WHW.openIn(frames), or null: who came open earlier in the play
          name  (slot) -> what stands on that man on the field: 'X', '5'        def / look  the names of their defense, and of what it looked like (or null)
      WHW.read(state, F) READ OPTION, RUN OR THROW, JET READ, SPEED OPTION, TRIPLE OPTION and, with F, PA POST (kept = he threw behind the man he read): {play, came, kept, right, bodyAt, at, x} or null (no read play, the QB read for himself, or it ended before the choice)
+                    and LOOK (state.eyes, TEST 51) with F, on MAX SHOT, SPLIT SEAMS, WIDE CROSS and DBL WING DEEP: kept = he threw behind the man he looked off
      WHW.openIn([{t, men: [{slot, x, y}], defs: [{x, y}], qb: {x, y}, los}])    the man with the most room up to .5 s before the end: {slot, t, room} or null
      WHW.watch(set, play, key, name) the ONE line before the snap; set = 'read' 'motion' 'man' 'zone'
-     WHW.setup(n)   the single wing FAKE: the line before the snap after n POWERs in a row
+     WHW.setup(n)   the single wing FAKE: the line before the snap after n SINGLE WINGs in a row
      WHW.motion(followed, name)   after a man was sent, before the snap        WHW.score(right, reps)  'Reads: 7 of 10'
    .good is what the count adds up (true and false; null isn't counted): the choice, not the result. A dropped ball to an open man is right, a lucky catch in a crowd is not. */
 const WHW=(()=>{
@@ -19,12 +20,18 @@ const PLAY={'READ OPTION':{man:'the end',keep:'keep it',see:.15,show:.25,gave:'Y
  'JET READ':{man:'the end',w1:'runs out',w0:'stays inside',keep:'keep it',see:.3,show:.4,gave:'You handed it off',go:'Keep it and run up the middle.',stay:'Hand it off.',up:'ran out after your jet man',down:'stayed inside, at you',right1:'You kept it. He had left the middle open.',right0:'You handed it off. He was too far inside to catch your man.',say1:'He runs out. Keep it!',say0:'He stays inside. Hand it off!'},
  'SPEED OPTION':{man:'the end',giveW:'pitch it',w1:'comes at you',w0:'runs out',see:.4,show:.55,gave:'You pitched it',go:'Pitch it to your back.',stay:'Keep it and run inside.',up:'came at you',down:'ran out with your back',right1:'You pitched it. He could not get both of you.',right0:'You kept it. He had left you the inside.',say1:'He comes at you. Pitch it!',say0:'He runs out. Keep it!'},
  'TRIPLE OPTION':{man:'the end',see:.15,show:.25,gave:'You handed it off',go:'Keep it and run outside.',stay:'Hand it off.',up:'turned and ran at your back',down:'stopped and waited for you',right1:'You kept it. He was too far inside to get you.',right0:'You handed it off. That left him out of the run.',say1:'He comes. Keep it!',say0:'He stays. Hand it off!'},
+ 'LOOK':{man:'the deep man',see:.5,show:.8,up:'went with your eyes',down:'was not fooled',pass:true},
  'PA POST':{man:'the linebacker',see:.55,show:.6,up:'came up for the fake',down:'dropped back and did not believe it',pass:true}};
-/* WORTH: yards a play, measured by GAMEPLAY on TEST 46, SPEED OPTION on TEST 47 (Dec 31 2026), equal teams, ten defenses, 1,600 plays a level, each run both ways: [he comes: keep, give], [he stays: keep, give]. A new engine that changes these plays: measure again (worth46.js, real47.js) or empty the table, then the line is gone. SPEED: give = pitch. RUN OR THROW has none: there it hangs on their defense more than on the read. TRIPLE has none: two choices */
-const WORTH={'READ OPTION':{1:[[4.4,2.1],[0.3,5.9]],3:[[3.6,1.7],[0.4,4.9]],5:[[3.1,1.2],[0.1,3.4]],8:[[2.1,1.1],[0.1,2.8]],10:[[1.6,1],[-0.1,2.4]]},'JET READ':{1:[[3.1,1.9],[1,4.3]],3:[[2.8,1.4],[0.9,3.9]],5:[[2.5,1.1],[0.7,3.3]],8:[[2.1,0.7],[0.6,2.4]],10:[[2,0.6],[0.6,1.8]]},'SPEED OPTION':{1:[[1.7,8.4],[6.8,3.6]],3:[[1.2,7.5],[6.2,3.3]],5:[[1.3,6.9],[5.7,3.3]],8:[[1.1,6.4],[4.9,3.2]],10:[[0.9,5.8],[4.6,3]]}};
+/* WORTH: yards a play, measured by GAMEPLAY on TEST 46, SPEED OPTION on TEST 47 (Dec 31 2026), equal teams, ten defenses, 1,600 plays a level, each run both ways: [he comes: keep, give], [he stays: keep, give]. A new engine that changes these plays: measure again (worth46.js, real47.js) or empty the table, then the line is gone. SPEED: give = pitch. LOOK: TEST 51 (look51.js), its four plays, six zone defenses, thrown at 2.1 s, a pick counts 0: [he goes: behind him, to the man looked at], [he doesn't: the same]. RUN OR THROW has none: there it hangs on their defense more than on the read. TRIPLE has none: two choices */
+const WORTH={'READ OPTION':{1:[[4.4,2.1],[0.3,5.9]],3:[[3.6,1.7],[0.4,4.9]],5:[[3.1,1.2],[0.1,3.4]],8:[[2.1,1.1],[0.1,2.8]],10:[[1.6,1],[-0.1,2.4]]},'JET READ':{1:[[3.1,1.9],[1,4.3]],3:[[2.8,1.4],[0.9,3.9]],5:[[2.5,1.1],[0.7,3.3]],8:[[2.1,0.7],[0.6,2.4]],10:[[2,0.6],[0.6,1.8]]},'SPEED OPTION':{1:[[1.7,8.4],[6.8,3.6]],3:[[1.2,7.5],[6.2,3.3]],5:[[1.3,6.9],[5.7,3.3]],8:[[1.1,6.4],[4.9,3.2]],10:[[0.9,5.8],[4.6,3]]},'LOOK':{1:[[13,9.6],[7.9,10.4]],3:[[12.1,7.9],[9.1,9.7]],5:[[10.5,6.1],[7.6,9.8]],8:[[9.5,3.9],[6,8.4]],10:[[8.6,3.5],[4.9,7.7]]}};
+/* LOOK HIM OFF (#960, his yes Dec 31, 5:04 PM ET, TEST 51): the four plays where reading him was measured: [the man to look at, the man behind the defender]. Any other play or look: no read, the pass has its plain words */
+const LOOKS={'MAX SHOT':['WR2','TE'],'SPLIT SEAMS':['WR2','TE'],'WIDE CROSS':['WR1','TE'],'DBL WING DEEP':['WR3','WR2']},SLOT=['WR1','WR2','WR3','TE','RB'];
 const worth=(play,came,level)=>{const T=WORTH[play];if(!T||!(level>0))return null;let b=null;for(const k in T)if(b===null||Math.abs(k-level)<Math.abs(b-level))b=k;return T[b]?T[b][came?0:1]:null};
 
 function read(st,F){if(!st)return null;const A=st.pa&&st.pa.body&&st.pa.key?st.pa:null;if(A){const to=F&&F.kind==='pass'&&F.thr&&F.thr.to;if(!to||F.out==='THROWN_AWAY'||F.call.name!=='PA POST')return null;const came=A.body==='flip',deep=to==='WR3'||came&&to==='WR1';return{play:'PA POST',came,kept:deep,right:came===deep,bodyAt:A.bodyAt>0?A.bodyAt:.42,at:null,id:A.key,to}}
+ const E=st.eyes&&st.eyes.body&&F&&F.call?st.eyes:null;if(E){const p=LOOKS[F.call.name],t=F.kind==='pass'&&F.thr,to=t&&t.to;
+  if(!p||SLOT[E.tg]!==p[0]||!to||F.out==='THROWN_AWAY'||t.end==='THROWN_AWAY'||t.t!=null&&t.t<E.at||!p.includes(to))return null;   /* another man looked at, a third man thrown to, or thrown before he chose: nothing to say */
+  const came=!!E.up;return{play:'LOOK',came,kept:to===p[1],right:came===(to===p[1]),bodyAt:E.at,at:null,id:E.key,to,look:p[0],deep:p[1]}}
  const R=st.read,T=st.trick&&st.trick.id==='rpo'?st.trick:null;
  if(R&&R.speed){const p=R.pitched>0;if(R.auto||R.crash==null||!p&&(!R.kept||R.pit&&R.pit.hold===false))return null;   /* neither pitched nor A: he was tackled before the choice */
   return{play:'SPEED OPTION',came:!!R.crash,kept:!p,right:!!R.crash===p,bodyAt:R.bodyAt>0?R.bodyAt:null,at:p?R.pitched:null,id:R.end}}
@@ -46,21 +53,22 @@ const FELL={DROPPED:'Dropped',NO_RECEIVER:'It landed where nobody was',OOB:'Out 
 const TIP={HIT_AS_HE_THREW:'Throw a little sooner.',ON_THE_RUN:'Stop your feet, then throw.',FREE_BLITZER:'When a blitzer comes, throw short and fast.',BLITZ_GOT_HIM:'When a blitzer comes, throw short and fast.',HELD_IT_TOO_LONG:'Throw sooner. The short routes open first.',
  SAFETY_HELP:'Look where the deep man stands, and throw away from him.',INTO_COVERAGE:'Wait for more room, or throw it away.',SEEN_IT:'Call something else. They have seen this one too often.',BATTED:'Step to the side before you throw.'};
 
-function readWords(o){const{r,F,read:R}=o,P=PLAY[R.play],g=r.gain|0,k=r.kind,rows=[],man=cap(P.man),thrown=P.pass||R.kept&&R.play==='RUN OR THROW',to=P.pass?o.name(R.to):'',deep=P.pass?o.name('WR3'):'';
+function readWords(o){const{r,F,read:R}=o,P=PLAY[R.play],g=r.gain|0,k=r.kind,rows=[],man=cap(P.man),thrown=P.pass||R.kept&&R.play==='RUN OR THROW',to=P.pass?o.name(R.to):'',deep=P.pass?o.name(R.deep||'WR3'):'',eye=R.look?o.name(R.look):'';
  const res=k==='td'?'Touchdown!':k==='int'||k==='pick6'?'but it was picked off.':k==='incomplete'?'but the pass fell.':k==='fumble'?'but the ball came loose.':k==='sack'?'but you were sacked.':'';   /* PA POST: never a sack here, without a throw there is no read */
  const did=P.pass?`You threw to ${to}`:R.two&&R.two.pitched?'You kept it, then pitched it':R.kept?'You kept it':P.gave;let big;
  if(R.right)big='Right read. '+(res==='Touchdown!'?res:res?did+', '+res:g>0?did+' for '+yd(g)+'.':g<0?`It lost ${Math.abs(g)} anyway.`:'This time it gained nothing.');
  else big='Wrong read. '+(res==='Touchdown!'?'Touchdown anyway!':res?did+(res[0]==='b'?' and '+res.slice(4):''):g>0?did+' and still got '+yd(g)+'.':g<0?did+' and lost '+Math.abs(g)+'.':did+' for no gain.');
  rows.push(['THE READ',`${man} ${R.came?P.up:P.down}.`]);
- if(P.pass)rows.push(R.right?['RIGHT',R.came?`You threw to ${to}, behind him.`:`You threw to ${to}. He was too deep to get there.`]:['BETTER',R.came?`Throw to ${deep}, behind him.`:`Not ${deep}, he is right there. Throw shorter.`]);
+ if(eye)rows.push(R.right?['RIGHT',R.came?`You threw to ${to}, behind him.`:`You threw to ${to}. The deep man had gone the other way.`]:['BETTER',R.came?`Throw to ${deep}, behind him.`:`Throw to ${eye}, the man you looked at. The deep man leaves him alone.`]);
+ else if(P.pass)rows.push(R.right?['RIGHT',R.came?`You threw to ${to}, behind him.`:`You threw to ${to}. He was too deep to get there.`]:['BETTER',R.came?`Throw to ${deep}, behind him.`:`Not ${deep}, he is right there. Throw shorter.`]);
  else if(R.right)rows.push(['RIGHT',P.right1?R.came?P.right1:P.right0:R.came?R.play==='READ OPTION'?'You kept it. He was too far inside to get you.':'You kept it. He left your tight end alone.':'You handed it off. That left him out of the run.']);
  else if(R.first)rows.push(['RIGHT','The first choice was right: you kept it.']);
  else rows.push(['BETTER',R.came?P.go:P.stay]);
  if(R.two)rows.push(['SECOND MAN',R.two.came?R.two.pitched?'He came at you, and you pitched it. Right.':'He came at you. Pitch it to your outside man.':`He ran out with your outside man. You ${R.two.pitched?'pitched it':'kept it'}, and both are fine.`]);
  if(R.bodyAt!=null){const c=R.bodyAt+P.see+1e-6,w=R.at!=null&&(!R.kept||R.play!=='RUN OR THROW')?R.at-c:null;rows.push(['WHEN',`You can tell after about ${sec(c)}.${w>.15?` Then you have ${sec(w)}.`:''}`])}
- const W=worth(R.play,R.came,o.level);if(W)rows.push(['WORTH',`When he ${R.came?P.w1||'comes':P.w0||'stays'}: keep it ${W[0].toFixed(1)} yards, ${P.giveW||'hand it off'} ${W[1].toFixed(1)}, on average.`]);
- if(thrown&&F&&F.thr)rows.push(['THE THROW',thrLine(o)]);else if(!W&&F&&F.run&&F.run.first&&k!=='td')rows.push(['THE RUN',runLine(F.run)]);
- return{big,rows,stop:R.bodyAt!=null?{t:Math.round((R.bodyAt+P.show)*100)/100,say:P.pass?R.came?`He bites. Throw behind him, to ${deep}!`:'He drops back. Throw shorter!':P.say1?R.came?P.say1:P.say0:R.came?`He comes. ${P.keep==='keep it'?'Keep it!':'Keep it and throw!'}`:'He stays. Hand it off!'}:null,good:R.right}}
+ const W=worth(R.play,R.came,o.level);if(W)rows.push(['WORTH',eye?`When he ${R.came?'goes':'is not fooled'}: ${deep} gains ${W[0].toFixed(1)} yards, ${eye} ${W[1].toFixed(1)}, on average.`:`When he ${R.came?P.w1||'comes':P.w0||'stays'}: keep it ${W[0].toFixed(1)} yards, ${P.giveW||'hand it off'} ${W[1].toFixed(1)}, on average.`]);
+ if(thrown&&F&&F.thr&&!(eye&&W&&(!res||k==='td')))rows.push(['THE THROW',thrLine(o)]);else if(!W&&F&&F.run&&F.run.first&&k!=='td')rows.push(['THE RUN',runLine(F.run)]);
+ return{big,rows,stop:R.bodyAt!=null?{t:Math.round((R.bodyAt+P.show)*100)/100,say:eye?R.came?`He goes with your eyes. Throw behind him, to ${deep}!`:`He is not fooled. Throw to ${eye}!`:P.pass?R.came?`He bites. Throw behind him, to ${deep}!`:'He drops back. Throw shorter!':P.say1?R.came?P.say1:P.say0:R.came?`He comes. ${P.keep==='keep it'?'Keep it!':'Keep it and throw!'}`:'He stays. Hand it off!'}:null,good:R.right}}
 
 const roomW={open:'open',step:'a step open',covered:'covered'};
 function runLine(u){const f=u.first,w={hole:'Through the hole.',outside:'Outside.',cutback:'You cut back.'}[u.where]||'';if(!f)return(w+' Nobody touched you.').trim();const x=Math.round(f.x);
@@ -118,13 +126,15 @@ function words(o){o=Object.assign({name:s=>s},o);const F=o.F||null,r=o.r,run=F?F
  const top=w.rows.slice().sort((a,b)=>rk(a[0])-rk(b[0])).slice(0,3);w.phone=w.rows.filter(x=>top.includes(x));return w}
 
 /* ---------- the coaching ---------- */
+const lookLine=p=>(k,n)=>`Look at ${n(p[0])} and watch the deep man. If he goes that way too, throw to ${n(p[1])} behind him. If not, throw to ${n(p[0])}.`;
 const WATCH={read:{'READ OPTION':k=>`Watch the end nobody blocks. If he runs at your back, press ${k} and keep it.`,'RUN OR THROW':k=>`Watch the marked linebacker. If he comes up, press ${k} and throw over him.`,
   'SPEED OPTION':k=>`Watch the end nobody blocks. If he runs out with your back, press ${k} and keep it. If he comes at you, do nothing: it is pitched.`,'TRIPLE OPTION':k=>`First the end: if he runs at your back, press ${k} and keep it. Then the outside man: if he comes at you, do nothing: it is pitched.`,
   'JET READ':k=>`Watch the end your jet man runs at. If he runs out with him, press ${k} and keep it.`,'PA POST':(k,n)=>`Watch the marked linebacker. If he comes up, throw to ${n('WR3')} behind him. If he drops, throw shorter.`},
  motion:'Send your man and watch the defense. Does somebody run with him?',man:'They play man: each has his own receiver. Throw to the one who gets away from his.',zone:'They play zone: each guards a spot. Throw to the gap between two of them.'};
+for(const p in LOOKS)WATCH.read[p]=lookLine(LOOKS[p]);
 const watch=(set,play,key,name)=>{const w=WATCH[set];if(!w)return'';if(typeof w==='string')return w;const f=w[play];return f?f(key||'A',name||(s=>s)):''};
-/* the single wing FAKE is no read, POWER sets it up: n = how many POWERs in a row came before it, in this game */
-const setup=n=>n>=3?'They have seen POWER often enough. Now the FAKE!':n>0?`${n} POWER${n>1?'s':''} so far. ${n>1?'One more makes':'One or two more make'} the FAKE better.`:'Call POWER first. The more they chase it, the better the FAKE.';
+/* the single wing FAKE is no read, SINGLE WING sets it up: n = how many of them in a row came before it, in this game */
+const setup=n=>n>=3?'They have seen SINGLE WING often enough. Now the FAKE!':n>0?`${n} SINGLE WING${n>1?'s':''} so far. ${n>1?'One more makes':'One or two more make'} the FAKE better.`:'Call SINGLE WING first. The more they chase it, the better the FAKE.';
 const motion=(f,n)=>f==null?'':f?`Somebody ran with ${n||'him'}: that looks like man.`:`Nobody ran with ${n||'him'}: that looks like zone.`;
 const score=(a,n,w)=>n>0?`${w||'Reads'}: ${a} of ${n}`:'';
 return{words,read,openIn,choice,watch,setup,motion,score,WORTH}})();

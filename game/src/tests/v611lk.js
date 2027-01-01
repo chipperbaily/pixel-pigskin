@@ -29,7 +29,8 @@ const rd=f=>fs.readFileSync(f,'utf8');
  /* ---- the commissioner makes a FULL 8-team league in his account ---- */
  const P1=await phone(world,{google:GOOGLE_1,label:'p1'}),pp=P1.pp;
  pp.HOME.tab='new';pp.HOME.pl='FULL';pp.HOME.lk='8';pp.HOME.fmt=null;pp.renderHome();
- const L0=pp.hmDraft();pp.HOME.pick=3;pp.renderHome();
+ const L0=pp.hmDraft();pp.renderHome();pp.NLG.pick(3);   /* v6.91: a tap on the team; HOME.pick alone was put back to the easiest team, red by chance */
+ 
  const mt=P1.d.getElementById('menu').textContent.toUpperCase();
  check('NEW LEAGUE (FULL, signed in): SAVE TO MY ACCOUNT is on, no "phone only" line',/SAVE TO MY ACCOUNT/.test(mt)&&!!P1.d.querySelector('#menu [data-ac="svt"]')&&!/STAY ON THIS PHONE FOR NOW|CANNOT BE LINKED/.test(mt)&&/LINKED TO FRIENDS/.test(mt));
  P1.d.getElementById('lgn').value='Full Eight';pp.hmStart();

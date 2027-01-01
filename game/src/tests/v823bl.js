@@ -1,5 +1,5 @@
-/* v6.59 (#823, PIXEL CAUSES' cause, Gameplay's draft) A BLITZ GETS THERE IN TIME ON PIXEL. Node only, about 15 s. node v823bl.js [engine.js]
-   Nobody throws; the sack is timed on the game's own clock (1.6 = 2.3 s at level 5), plain passes without extra blockers, 200 sacks a call.
+/* v6.59 (#823, PIXEL CAUSES' cause, Gameplay's draft) A BLITZ GETS THERE IN TIME ON PIXEL. Node only, about 45 s. node v823bl.js [engine.js]
+   Nobody throws; the sack is timed on the game's own clock (1.6 = 2.3 s at level 5), plain passes without extra blockers, 600 sacks a call (200 were too few: red by chance, #983).
    1 level 5: six men (0 BLITZ) come clearly sooner than five (FIRE ZONE, COVER 1 BLITZ), five sooner than four (COVER 2, COVER 3); until v6.58 six took nearly as long as five;
    2 a quick throw is the answer: nobody is sacked by 1.2 s, at level 5 and 10; 3 every call is harder at level 10 than at level 1. */
 const fs=require('fs'),path=require('path');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
@@ -12,7 +12,7 @@ function held(df,lv,N){const g={__fd:df};let s=77+lv;const M=Object.create(Math)
   if(G.mode==='live'&&on){if(G.play&&G.play.phase==='back')last=G.play.t;else on=0}
   if(G.mode!=='live')E.bot(M.random);E.step(1/60)}
  ts.sort((a,b)=>a-b);return{m:ts[ts.length>>1],q:ts.filter(t=>t<=1.2).length/ts.length,t16:ts.filter(t=>t<=1.6).length/ts.length}}
-const N=200,R={};for(const lv of[1,5,10])for(const d of['c2','c3','fz','b1','c0'])R[d+lv]=held(d,lv,N);const a=(L,lv)=>L.reduce((x,d)=>x+R[d+lv].m,0)/L.length,f=x=>x.toFixed(2);
+const N=600,R={};for(const lv of[1,5,10])for(const d of['c2','c3','fz','b1','c0'])R[d+lv]=held(d,lv,N);const a=(L,lv)=>L.reduce((x,d)=>x+R[d+lv].m,0)/L.length,f=x=>x.toFixed(2);
 {const x=[a(['c2','c3'],5),a(['fz','b1'],5),a(['c0'],5)];ok(x[1]<=x[0]-.25&&x[2]<=x[1]-.08&&x[2]<=x[0]-.4,'1 held, level 5: four men '+f(x[0])+' s, five '+f(x[1])+', six '+f(x[2]))}
 ok(['c2','c3','fz','b1','c0'].every(d=>R[d+5].q<=.01&&R[d+10].q<=.02),'2 nobody is sacked by 1.2 s');
 ok(['c2','c3','fz','b1','c0'].every(d=>R[d+10].m<R[d+1].m-.2),'3 sooner at level 10 than at level 1: '+['c2','c3','fz','b1','c0'].map(d=>d+' '+[1,5,10].map(l=>f(R[d+l].m)).join(' / ')).join(', '));

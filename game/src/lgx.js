@@ -46,7 +46,7 @@ function top25(L){const q=ranks(L),R=q.r,rows=Math.ceil((R.length+(R.includes(L.
 function rankings(L){if(poll(L))return top25(L);const q=ranks(L);if(!q)return'<p class="lgno">The rankings start after week 1.</p>';const h=Math.ceil(q.r.length/2),n=lgCfg(L).games;
  const mv=id=>{if(!q.p.length)return'';const k=q.p.indexOf(id),d=k-q.r.indexOf(id);return k<0?'<em class="u">NEW</em>':d>0?`<em class="u" aria-label="Up ${d}">&#9650; ${d}</em>`:d<0?`<em class="d" aria-label="Down ${-d}">&#9660; ${-d}</em>`:'<em>SAME</em>'};
  const row=(id,i)=>`<div class="lgk${id===L.me?' me':''}${i===0?' one':''}"><i>${i+1}</i>${MTE.hat(L.teams[id],54)}<p><b>${hmEsc(L.teams[id].name)}</b><small>${wlt(L.rec[id])}</small></p>${mv(id)}</div>`;
- return`<h3 class="lgh">${q.w?q.w>n?'AFTER CONFERENCE ROUND '+(q.w-n):'AFTER WEEK '+q.w:'PRESEASON'}</h3><div class="lgks">${[q.r.slice(0,h),q.r.slice(h)].map((a,j)=>`<div>${a.map((id,i)=>row(id,i+j*h)).join('')}</div>`).join('')}</div>${q.r.includes(L.me)?'':`<p class="lgno">Your team is not in it.</p>`}`}
+ return`<h3 class="lgh">${q.w?L.champ!=null?'FINAL RANKING':q.w>n?'AFTER CONFERENCE ROUND '+(q.w-n):'AFTER WEEK '+q.w:'PRESEASON'}</h3><div class="lgks">${[q.r.slice(0,h),q.r.slice(h)].map((a,j)=>`<div>${a.map((id,i)=>row(id,i+j*h)).join('')}</div>`).join('')}</div>${q.r.includes(L.me)?'':`<p class="lgno">Your team is not in it.</p>`}`}
 /* ----- SCHEDULE ----- */
 const side=(L,id,f)=>`<span class="${f?'r':''}">${MTE.hat(L.teams[id],42,f)}<b>${hmEsc(short(L,id))}</b></span>`;
 const scores=L=>`<div class="lgg">${games(L,D.wk).map(([a,b,x,y])=>`<div class="${a===L.me||b===L.me?'me':''}">${side(L,a)}<strong>${x==null?'vs':x+' - '+y}</strong>${side(L,b,1)}</div>`).join('')}</div>`;

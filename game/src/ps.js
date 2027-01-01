@@ -115,6 +115,9 @@ function figAhead(){if(!FX||!G||!(G.mode==='presnap'||G.mode==='banner')||n3Game
  const want=(e,pose,ph,face)=>{if(FIG.bmp[figKey(e,pose,ph,face)])return false;figBmp(e,pose,ph,face);return performance.now()-t>FIG_MS};
  for(const face of[1,-1])for(let k=0;k<8;k++)for(const e of L)if(want(e,'run',k/8,(e.side==='me')!==FLIP?face:-face))return;
  for(const e of L)for(const face of[1,-1])for(const q of['ready','stand','p3'])if(want(e,q,0,face))return;
+ if(G.qb&&PXL.on.legs)for(let k=0;k<8;k++)if(want(G.qb,'drop'+k,0,FLIP?-1:1))return;   /* PXL: the QB's drop */
+ for(const[e,q]of PXL.ahead())for(const face of[1,-1])if(want(e,q,0,face))return;
+ for(const e of L)while(PXL.aheadR(e))if(performance.now()-t>FIG_MS)return;
  FIG.ready=FIG.bmp;FIG.rk=Object.keys(seen).join()+FIG.R+cbHelp()}
 function cbHelp(){try{return v24On('cb')}catch(e){return false}}
 /* v2.30: the preview bitmaps. Cached by the drawn colours (the whole palette fgPal makes, so a change in any drawn swatch is a new key) + skin + pose + face + R; cleared by resetSprites and bounded, so redraws never grow it. */
@@ -199,5 +202,5 @@ function unisSet(){
   RUNU={g:G,me:Object.assign({},me,{outline:ol.a}),opp:Object.assign({},fx.u,{outline:ol.b}),sw:fx.sw,dE:fx.dE}}catch(e){RUNU=null}
  resetSprites()}
 function uniOf(side){
- if(RUNU&&RUNU.g===(G.lvr||G)&&!(typeof DS!=='undefined'&&DS.on))return side==='me'?RUNU.me:RUNU.opp;
+ if(RUNU&&(RUNU.g===(G.lvr||G)||RUNU.g&&G.opp&&G.opp===RUNU.g.opp)&&!(typeof DS!=='undefined'&&DS.on))return side==='me'?RUNU.me:RUNU.opp;
  return side==='me'?S.uni:G.opp.uni}

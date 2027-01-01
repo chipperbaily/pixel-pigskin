@@ -48,11 +48,22 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(b.dataset.nv==='x'){NV.dismissed=NV.latest;try{localStorage.setItem(NV_X,NV.latest)}catch(x){/*fine: storage*/}nvBar()}
  else if(b.dataset.nv==='new'){NVP.hm=!!b.closest('#ttl');if(NVP.hm)ttlHide();nvWhatsNew()}
  else if(b.dataset.nv==='newx')nvClose();else if(b.dataset.nv==='home'){scrOvHide('nvpg');openHome()}
- else if(b.dataset.nv==='old'||b.dataset.nv==='newer'){NVP.i+=b.dataset.nv==='old'?1:-1;NVP.open=-1;nvPage(`[data-nv=${b.dataset.nv}]`)}
- else if(/^o\d/.test(b.dataset.nv)){const i=+b.dataset.nv.slice(1);NVP.open=NVP.open===i?-1:i;nvPage(`[data-nv=${b.dataset.nv}]`)}
+ else if(/^o\d/.test(b.dataset.nv)){const i=b.dataset.nv.slice(1);NVP.open=NVP.open===i?-1:i;nvPage(`[data-nv=${b.dataset.nv}]`)}
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){quiet('vr:on click',x)}try{(window.__nvReload||(()=>location.reload()))()}catch(x){quiet('vr:on click',x)}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+['7.00',[['SETTINGS','Held upright it is one page you scroll, with one row of buttons on top. No MORE button any more, the options stand under the first ones.'],["WHAT'S NEW",'One list you scroll, no arrows.'],['FRIENDS','HOME stands upper right.']]],
+['6.99',[['CONTROLLER','No more keyboard letters on the buttons while you play with a controller.']]],
+['6.98',[['CONTROLLER','UP on the top row goes to BACK, so you get out of MY TEAM after a pick.'],['PIXEL','Replays and the kickoff always show the right uniforms.']]],
+['6.97',[['PIXEL','The men move like players: the ball is in their hands, they fall, miss, juke and block, the QB throws over the top.'],['PIXEL','After a touchdown they celebrate. You see a kickoff, a punter and a kicker.'],['CAMERA BEHIND QB','A yellow ring shows who has the ball.'],['REPLAYS','Replays show the tackle too.']]],
+['6.96',[['LEAGUES','A FULL league with college rules opens in its offseason again, also one that was stuck.'],['LEAGUES','A league on the phone moves to the account again, in any week and before the playoffs.'],['COLLEGE','The champion ends the season as number 1 in the TOP 25.']]],
+['6.95',[['CONTROLLER','SETTINGS opens on the lit page, so pressing A again no longer changes the game.']]],
+['6.94',[['PRACTICE','TUNE has BALL ON too: a controller can change where the ball starts.'],['HOW TO PLAY','On PIXEL it names the controller button for the kicks on 4th down.']]],
+['6.93',[['COMPUTER','After a mouse click on CHECK or PLAY CALL the Space bar snaps the ball.'],['HOW TO PLAY','On a computer it names the keys.']]],
+['6.92',[['GAME STATS','A long team name shows whole, also at halftime.']]],
+['6.91',[['GAME','On a small phone held sideways the other team\'s score no longer hides behind the clock.'],['QUIZ','You can answer it with a controller, or the arrow keys and Enter.'],['GRIDIRON','X before the snap: the plays that beat man or zone are measured again.']]],
+['6.90',[['IPAD','Held upright, GAME SETTINGS, a league\'s standings and a new league\'s options have room again.']]],
+['6.89',[['LEAGUES','On the TEAM page Escape and B on a controller always go back.'],['MY TEAM','In FIELD the logo in the middle shows whole on a phone held sideways.']]],
 ['6.88',[['LEAGUES','In SAVES the arrow keys move from button to button, and Escape or B on a controller goes back.'],['COVERAGE QUIZ','One answer fits the newest defense again.']]],
 ['6.87',[['PLAYBOOK','On a phone held upright it is one page you scroll. SHORT, DEEP and RUNS jump to their part.']]],
 ['6.86',[['LEAGUES','After a game the recap and GAME STATS name the men who really played, also after an injury. A playoff game level after overtime has a winner everywhere.']]],
@@ -375,10 +386,13 @@ const nvNow=()=>nvNotesAll().filter(n=>nvCmp(n[0],APP_VERSION)<=0&&!/^Behind the
 /* BACK: to HOME when he came from there (#913, 11) */
 function nvClose(){scrOvHide('nvpg');if(NVP.hm){NVP.hm=false;openHome()}}
 function nvWhatsNew(){try{NVP.i=0;NVP.open=-1;NVP.from=NV_UPD?NV_UPD.from:NVP.from||'';NV_UPD=null;document.querySelectorAll('#ttl .hsv [data-nv]').forEach(e=>e.remove());document.querySelectorAll('#ttl .nvo').forEach(e=>e.classList.remove('nvo'));nvPage();if(partFile('notes'))partGet('notes').then(()=>{if(scrOvOn('nvpg'))nvPage()},()=>{})}catch(e){quiet('vr:nvWhatsNew',e)}}
-function nvPage(sel){const L=nvList(),n=L[NVP.i=Math.max(0,Math.min(L.length-1,NVP.i))]||[APP_VERSION,['Small fixes.']],e=scrOvMake('nvpg'),t=MTE.mine(),A=d=>STP.AR(d);
- e.innerHTML=`<div class="nvp"><div class="nvl">${MTE.stand(t.c)}<div aria-hidden="true">${MTE.man(t,'w',300).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</div><h1>WHAT'S<br>NEW</h1></div><div class="nvr"><header><div class="nvv"><button type="button" data-nv="old" aria-label="An older version"${NVP.i>=L.length-1?' disabled':''}>${A(-1)}</button><b role="status">${hmEsc(n[2]||'VERSION '+n[0])}</b><button type="button" data-nv="newer" aria-label="A newer version"${NVP.i?'':' disabled'}>${A(1)}</button></div><span></span><button type="button" class="kbt" data-nv="newx">BACK</button><button type="button" class="kbt y" data-nv="home">HOME</button></header>
- <div class="nvs" tabindex="-1">${[].concat(n[1]).map((x,i)=>Array.isArray(x)?`<div><b>${hmEsc(x[0])}</b>${x[1]?`<small>${hmEsc(x[1])}</small>`:''}</div>`:`<button type="button" class="o${NVP.open===i?' open':''}" data-nv="o${i}" aria-expanded="${NVP.open===i}"><b>${hmEsc(x)}</b></button>`).join('')}</div></div></div>`;
- if(!scrOvOn('nvpg'))scrOvShow('nvpg');const b=e.querySelector(sel&&!e.querySelector(sel+':disabled')?sel:'[data-nv=newx]');if(b)try{b.focus({preventScroll:true})}catch(x){/*fine: focus*/}}
+/* v6.88 screens 19b (owner, Jan 1): one list you scroll, every version under its own heading, no arrows */
+function nvPage(sel){const L=nvList(),e=scrOvMake('nvpg'),t=MTE.mine(),was=e.querySelector('.nvs'),y=was&&scrOvOn('nvpg')?was.scrollTop:0;
+ const row=(x,v,i)=>Array.isArray(x)?`<div><b>${hmEsc(x[0])}</b>${x[1]?`<small>${hmEsc(x[1])}</small>`:''}</div>`:`<button type="button" class="o${NVP.open===v+'_'+i?' open':''}" data-nv="o${v}_${i}" aria-expanded="${NVP.open===v+'_'+i}"><b>${hmEsc(x)}</b></button>`;
+ const all=(L.length?L:[[APP_VERSION,['Small fixes.']]]).map((n,v)=>`<h2>${hmEsc(n[2]?n[2].replace(/^NEW /,''):'VERSION '+n[0])}</h2>${[].concat(n[1]).map((x,i)=>row(x,v,i)).join('')}`).join('');
+ e.innerHTML=`<div class="nvp"><div class="nvl">${MTE.stand(t.c)}<div aria-hidden="true">${MTE.man(t,'w',300).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}</div><h1>WHAT'S<br>NEW</h1></div><div class="nvr"><header><button type="button" class="kbt" data-nv="newx">BACK</button><span></span><h1 class="nvt">WHAT'S NEW</h1><span></span><button type="button" class="kbt y" data-nv="home">HOME</button></header>
+ <div class="nvs" tabindex="-1">${all}</div></div></div>`;
+ if(!scrOvOn('nvpg'))scrOvShow('nvpg');e.querySelector('.nvs').scrollTop=y;const b=e.querySelector(sel||'[data-nv=newx]');if(b)try{b.focus({preventScroll:true})}catch(x){/*fine: focus*/}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&scrOvOn('nvpg')){e.preventDefault();e.stopImmediatePropagation();nvClose()}},true);
 nvSeen();
 {const mv=$('mver');if(mv)mv.textContent='V'+APP_VERSION}

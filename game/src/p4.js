@@ -27,8 +27,8 @@ function hsStrip(){const e=document.getElementById('hstrip');if(!e)return;let r=
  const k=r+'|'+l;if(e.dataset.k===k)return;e.dataset.k=k;ctlWant('hstrip',!!(r||l));const a=e.querySelector('.hsr'),b=e.querySelector('.hsl');a.textContent=r;a.classList.toggle('sh',sh);b.textContent=l}
 function ghH(id,v){if(GHC['h'+id]!==v){GHC['h'+id]=v;$(id).innerHTML=v}}
 /* a narrow window (half a screen): the scoreboard's letters get smaller until both teams and their points stand clear of the clock; measured only when a text or the width changes. Where everything fits nothing changes */
-function ghFit(){const e=$('gh'),L=e.querySelector('.bsc'),R=e.querySelector('.bdn'),k=[innerWidth,innerHeight,$('ghs1').textContent.length,$('ghs2').textContent.length,$('gha1').textContent,$('gha2').textContent,$('ghdd').textContent].join('|');if(GHC.fit===k||!L.clientWidth)return;GHC.fit=k;e.style.removeProperty('--k');
- const k0=parseFloat(getComputedStyle(e).getPropertyValue('--k'))||1;for(let q=1;q>.55;q-=.05){if(q<1)e.style.setProperty('--k',(k0*q).toFixed(3));if(L.scrollWidth<=L.clientWidth+1&&R.scrollWidth<=R.clientWidth+1)break}}
+function ghFit(){const e=$('gh'),L=e.querySelector('.bsc'),R=e.querySelector('.bdn'),k=[innerWidth,innerHeight,$('ghs1').textContent.length,$('ghs2').textContent.length,$('gha1').textContent,$('gha2').textContent,$('ghdd').textContent,!!$('bTo').offsetParent].join('|');if(GHC.fit===k||!L.clientWidth)return;GHC.fit=k;e.style.removeProperty('--k');
+ const k0=parseFloat(getComputedStyle(e).getPropertyValue('--k'))||1;for(let q=1;q>.55;q-=.05){if(q<1)e.style.setProperty('--k',(k0*q).toFixed(3));if(L.scrollWidth<=L.clientWidth+1&&R.scrollWidth<=R.clientWidth+1&&$('ghdd').getBoundingClientRect().left>=Math.max($('ghck').getBoundingClientRect().right,$('bTo').getBoundingClientRect().right)-1)break}}   /* v6.91: the down box sits at the right end, so what sticks out of it lies over the clock and scrollWidth doesn't tell */
 function ghUpdate(){
  const G=hlBoardG();   /* v4.53 (#126 8): a highlight shows its own clock, score and down */
  if(!GMD||!G||!S)return;
@@ -68,7 +68,7 @@ function ghUpdate(){
  ccUpdate();try{recFlagUi()}catch(e){quiet('p4:ghUpdate',e)}try{ckDraw()}catch(e){quiet('p4:ghUpdate',e)}try{motBtn()}catch(e){quiet('p4:ghUpdate',e)}try{rplDraw()}catch(e){quiet('p4:ghUpdate',e)}}   /* v4.49: MOTION (mot-ui.js) */   /* v4.14: the REPLAY chip */   /* v4.09: CHECK */
 /* PLAYS sheet */
 /* v2.46: the [x] key hints show on a keyboard device, and on a touch screen only after a key has been pressed in this session */
-let KEYUSED=false;const keyOn=()=>KEYUSED;   /* v3.60: key hints only after a key press, never on touch (a touch or a mouse click hides them again) */
+let KEYUSED=false;const keyOn=()=>{try{if(GP.last)return false}catch(e){}return KEYUSED};   /* v6.99 (#926 part 33): no key letters while the controller is in use */   /* v3.60: key hints only after a key press, never on touch (a touch or a mouse click hides them again) */
 try{addEventListener('pointerdown',e=>{if(e.pointerType==='touch')KEYUSED=false},true)}catch(e){quiet('p4:start',e)}const kh=k=>keyOn()?' ['+k+']':'';
 /* v4.54 (#127 idea): before 4th down, the last seconds of a half mark FIELD GOAL as SUGGESTED too (like 4th down in Q4).
    End of the 1st half: 10 s or less and in range. End of the game: 10 s or less, in range, tied or down by 1 to 3. */
@@ -83,7 +83,7 @@ function gpItems(){const a=[];if(!G)return a;
   const kOK=!d4&&typeof kneelOK==='function'&&kneelOK(),kSug=kOK&&kneelSug();   /* v4.55 (#127 / #130): KNEEL when leading late (kn.js) */
   if(kOK)a.push(['KNEEL'+(kSug?SG:''),()=>INP.call('kneel'),kSug?1:0,1]);
   const gr=fs==='go'&&(togo()<=1||!!G.rn),gp=fs==='go'&&!gr,nf=fs!=='fg'&&!kSug;if(G.rn||rbBack())a.push([(d4?'GO FOR IT: RUN':'RUN')+(gr?SG:'')+kh('R'),()=>INP.snap('run'),(!d4&&nf)||gr,1]);   /* v3.62: no plain run with a wide RB */if(!G.rn)a.push([(d4?'GO FOR IT: PASS':'PASS')+(gp?SG:'')+kh('P'),()=>INP.snap('pass'),(!d4&&nf)||gp,1]);
-  a.push(['PLAY CALL'+(keyOn()?': '+callName()+' [C]':''),openCalls,0,0]);
+  a.push(['PLAY CALL'+(keyOn()?': '+callName()+' [C]':(()=>{try{return GP.last}catch(e){return 0}})()?': '+callName():''),openCalls,0,0]);
   if(d4&&!OL.on&&!G.dfo&&styShows('simpleFourth')){   /* v4.73 (#155): CASUAL 4th down = two choices, GO FOR IT and the suggested kick (FIELD GOAL, else PUNT); the rest from STANDARD up */
    const fg=a.find(x=>/^FIELD GOAL/.test(x[0])),pu=a.find(x=>/^PUNT( DEEP)?(\b| -|\s\[|$)/.test(x[0])&&!/SHORT/.test(x[0])),kk=fs==='punt'?(pu||fg):(fg||pu);
    const go=['GO FOR IT'+(fs==='go'?SG:'')+kh(G.rn?'R':'P'),()=>INP.snap(G.rn?'run':'pass'),fs==='go'?1:0,1];
@@ -146,6 +146,8 @@ function doTimeout(){if(!toCan(true))return false;   /* v3.90 stage 3: the scree
  try{moment('TOAST','Timeout: '+G.to.me+' left this half')}catch(e){quiet('p4:doTimeout',e)}   /* v4.53 (#126 10): a clear note too (the field word was easy to miss) */
  gsWrite();return true}
 $('bTo').addEventListener('click',()=>{$('bTo').blur();doTimeout()});
+/* v6.93: a mouse click on CHECK or PLAY CALL leaves no ring on the button: Space pressed CHECK again and never snapped. A press by keys (detail 0) keeps its ring */
+document.addEventListener('click',e=>{const b=e.detail&&e.target.closest&&e.target.closest('#bChk,#bPlay,#ckm button');if(b)b.blur()});
 /* v2.40 HIT EFFECTS. A tackled player (runner, sacked QB, returner) flashes white for 3 drawn frames and the field shakes 2 px for about 120 ms. Off with the setting or when the system asks for reduced motion. Art and game state are untouched. */
 const HIT={sh:0,last:''};
 const hitOn=()=>{try{return hxIsOn()&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}};

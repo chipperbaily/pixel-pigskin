@@ -23,4 +23,4 @@ function hndTip(){const w=who();if(!w||!G||n3Game()||G.dfo)return null;const p=w
  const m=p?'the letter over your man':'your man\'s number';return rbBack()?p?['A passes: then press '+m+'. X runs.','A = pass. X = run.']:['P passes: then press '+m+'. R runs.','P = pass. R = run.']:[(p?'A':'P')+' snaps: then press '+m+'.',(p?'A':'P')+' = snap.']}
 const kick=()=>{const w=who();return w?w==='pad'?['Hold A for power. Let go to kick.','The left stick aims. Wind pushes the ball.','Green line = minimum.']:['Hold SPACE for power. Let go to kick.','Left and Right aim. Wind pushes the ball.','Green line = minimum.']:null};
 queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{HND})}catch(e){quiet('hnd:start',e)}});
-return{who,tip:hndTip,kick,down:hndDown,up:hndUp}})();
+return{who,tip:()=>{const h=hndTip();return h&&h.length<2?[h[0],h[0]]:h},kick,down:hndDown,up:hndUp}})();

@@ -119,30 +119,31 @@ function figClear(){
 /* the figure layer in game units (the same camera transform as the field, scaled by FIG.R): used by the ball and the aim marks */
 function figUnits(){FX.setTransform(FIG.R,0,0,FIG.R,0,-(FT-HR)*FIG.R)}
 function drawP(e,col,dark,opt){
- const X=sx(e.x),Y=sy(e.y),x=Math.round(X),y=Math.round(Y);if(x<-30||x>W+30)return;
- const fs=FLIP?-1:1,live=G.mode==='live'&&G.play&&G.play.phase!=='done';
+ const fs=FLIP?-1:1,live=G.mode==='live'&&G.play&&G.play.phase!=='done',mv=PXL.legs(e,live),X=sx(e.x),Y=sy(e.y),x=Math.round(X),y=Math.round(Y);if(x+fs*mv.ox*PPY<-30||x+fs*mv.ox*PPY>W+30)return;   /* PXL: on or off the screen where he is drawn */
  /* v1.60: the pose clocks run on drawing time so a tackle plays out during the banner too */
  if(e.fall!=null)e.fall+=ANIM_DT;if(e.dive!=null)e.dive+=ANIM_DT;if(e.miss!=null){e.miss+=ANIM_DT;if(e.miss>.5)e.miss=null}
  const down=e.fall!=null||e.dive!=null;
  const sp=Math.abs(e.vx)+Math.abs(e.vy);let fr=0; /* v1.59: the stride rate follows the player's speed. v1.60: only while the play is live, so everyone stands when it ends. v2.18: the cycle has 8 frames (it had 4) over the same stride time, so fr is 1 to 8 */
- if(sp>1&&live&&!down&&e.miss==null){e.rp=(e.rp==null?(e.ph||0)*4:e.rp)+ANIM_DT*sp*1.1;fr=1+Math.floor(e.rp*2)%8}
+ const lg=PXL.on.legs,ms=PXL.miss(e);let dr=false;
+ if(lg){if(mv.run&&!down&&ms==null){dr=PXL.drop(e,live,mv);fr=1+((Math.floor((dr?-mv.st*1.6:mv.st)*2)%8)+8)%8}}   /* PXL: his legs go by how he really moves */
+ else if(sp>1&&live&&!down&&e.miss==null){e.rp=(e.rp==null?(e.ph||0)*4:e.rp)+ANIM_DT*sp*1.1;fr=1+Math.floor(e.rp*2)%8}
  let jump=0;if(e.pick!=null){e.pick+=ANIM_DT;if(e.pick>.55)e.pick=null;else jump=PPSPR.jump(e.pick)} /* v1.88: the interceptor jumps for the ball */
  if(e.lock&&live&&!down){e.rp=(e.rp==null?(e.ph||0)*4:e.rp)+ANIM_DT*9;fr=1+Math.floor(e.rp*2)%8} /* v1.87: a locked lineman and rusher drive their legs */
  let f=e.fc||(e.side==='me'?1:-1);if(Math.abs(e.vx)>.8)f=e.vx>0?1:-1;
  /* v1.60: tackled runner falls away from the tackler, tacklers dive at him, a missed tackle is a short lunge */
  /* v5.59 (#393): the lean numbers live in sprites.js (PPSPR.lean), shared with the SPRITES view */
- const L=e.fall!=null?PPSPR.lean('fall',e.fall,e.fdir,fs):e.dive!=null?(f=e.ddir,PPSPR.lean('dive',e.dive,e.ddir,fs)):e.miss!=null?(f=e.mdir,PPSPR.lean('miss',e.miss,e.mdir,fs)):e.lock&&live?(f=e.ldir,PPSPR.lean('lock',G.t*11+(e.ph||0),e.ldir,fs)):null,ang=L?L.ang:0,ox=L?L.ox:0;
- const face=FLIP?-f:f;
+ const L=e.fall!=null?PPSPR.lean('fall',PXL.fall(e),e.fdir,fs):e.dive!=null?(f=e.ddir,PPSPR.lean('dive',e.dive,e.ddir,fs)):ms!=null?(f=e.mdir,PPSPR.lean('miss',ms,e.mdir,fs)):e.lock&&live?(f=e.ldir,PPSPR.lean('lock',G.t*11+(e.ph||0),e.ldir,fs)):null,ang=L?L.ang:0,ox=L?L.ox:0;
+ let face=FLIP?-f:f;
  if(FX){ /* v2.18: the figure: a pre-drawn bitmap at the screen's own resolution (see ps.js), put on the figure layer at a device-pixel position */
-  const R=FIG.R,oy=FT-HR,run=fr>0,pose=run?'run':e.fall!=null?'stand':(e.dive!=null||e.miss!=null)?'ready':figStance(e),b=figBmp(e,pose,run?(fr-1)/8:0,face);
-  let src=null;if(e.hit>0){src=hitTint(b);if(ANIM_DT>0)e.hit--} /* v2.40: the white flash */
-  PPSPR.player(FX,X/PXM,(Y-oy)/PXM,R*PXM,{b,ang,ox,jump:jump/PXM,alpha:e.stun>0?.55:null,src})}   /* v5.59 (#393): shadow + figure drawn by sprites.js */
+  const R=FIG.R,oy=FT-HR,run0=fr>0&&!dr,px=PXL.pose(e,live,fr),pose=px?px:dr?'drop'+(fr-1):run0?'run':e.fall!=null?'stand':(e.dive!=null||ms!=null)?'ready':figStance(e),run=pose==='run';face=PXL.turn(e,px,face);const fb=PXL.round(e,pose,(fr-1)/8),b=fb||figBmp(e,pose,run?(fr-1)/8:0,face);
+  let src=null;const cox=(FLIP?-1:1)*(mv.ox+(mv.ap||0))*PPY,coy=mv.oy*UNIT;if(e.hit>0){src=hitTint(b);if(ANIM_DT>0)e.hit--} /* v2.40: the white flash */
+  PPSPR.player(FX,(X+cox)/PXM,(Y+coy-oy)/PXM,R*PXM,{b,ang,ox,jump:(jump+(mv.hop||0))/PXM,alpha:e.stun>0&&!PXL.on.miss?.55:null,src});PXL.drawn(e,{fb,x:X+cox,y:Y+coy,pose,ph:run?(fr-1)/8:0,face,ang,ox,jump:jump+(mv.hop||0)})}   /* v5.59 (#393): shadow + figure drawn by sprites.js */
  if(opt&&opt.ring&&!down){cx.strokeStyle=opt.ring;cx.lineWidth=1.5;cx.strokeRect(x-10,y-26,21,29)} /* v2.18: the ring and the number sit on the top layer, a little larger for the 115% figures */
  if(opt&&opt.n&&!down){const z=rsz(7,10);rstrip(''+opt.n,x,y-28,z,'center');txt(''+opt.n,x,y-28,z,opt.nc||'#fff','center',false)}}
 /* v2.18: the ball is drawn smooth on the figure layer (over the players), in game units */
 function drawBall(b){
  const x=sx(b.x),y=sy(b.y);
- if(!FX)return;
+ if(!FX)return;if(PXL.ball())return;
  figUnits();TRL.draw(FX,q=>({x:sx(q.x),y:sy(q.y)-3-q.z*5,w:2.4}));PPSPR.ball(FX,x,y,b.z||0);   /* v5.59 (#393): sprites.js */
  FX.setTransform(1,0,0,1,0,0)}
 function curBall(){
@@ -255,6 +256,7 @@ function drawScene(){
   if(air&&!G.dfo){let dd=99;for(const d of G.defs)dd=Math.min(dd,dst(d,r));o.ring=dd>3?'#4ee08a':dd>1.8?'#ffd400':'#ff6b6b'}
   if(p&&p.runner===r&&p.phase==='run')o.ring='#fff';all.push([r,mc.c,mc.d,o])});
  for(const d of G.defs)all.push([d,oc.c,oc.d,p&&p.ret&&p.ret.car===d&&p.phase==='ret'?{ring:'#ff6b6b'}:undefined]);
+ for(const e of PXL.extra())all.push([e,oc.c,oc.d]);
  all.sort((a,b)=>(a[0].y+(a[0].fall!=null?.6:0))-(b[0].y+(b[0].fall!=null?.6:0))); /* v1.60: the tackled player is drawn on top of his tacklers */
  if(G.lvPre&&G.dfOv)drawDefOv(); /* t3: the defense phone's own call, pre-snap */
  if(G.dfo){}else if(G.mode==='presnap'){if(cdSrc()!=='RND')EST.clip(()=>drawRoutes(.85,false,true))}else if(p&&p.phase==='back')EST.clip(()=>drawRoutes(.85,true));else if(p&&p.phase==='air')EST.clip(()=>drawRoutes(.35,true));   /* v4.28: .5/.6/.25 -> .85/.85/.35 (owner: a little brighter) */ /* v2.58: a defense does not see the offense's routes */
@@ -262,7 +264,7 @@ function drawScene(){
  const low=cx,lay=figBegin();
  if(lay)cx=TX;
  try{
-  for(const a of all)drawP(a[0],a[1],a[2],a[3]);
+  PXL.start();for(const a of all)drawP(a[0],a[1],a[2],a[3]);
   if(p&&p.phase==='back'){const q=G.qb,x=sx(q.x),y=sy(q.y)-33;cx.fillStyle='#000';cx.fillRect(x-12,y,24,4);cx.fillStyle=p.k>.7?'#ff4040':'#ffd400';cx.fillRect(x-11,y+1,22*p.k,2)}
   if(lay){drawBall(curBall());cx=FX;figUnits();try{drawAim()}finally{cx=TX;FX.setTransform(1,0,0,1,0,0)}}else{cx=low;drawAim();cx=low}
   if(G.mode==='live'&&p&&p.opt&&!p.opt.done){try{optDrawMesh()}catch(e){quiet('p4-play:drawScene',e)}}
@@ -295,7 +297,7 @@ function drawOverlay(){
  bnBox();   /* v5.70 (#413): a play's result: the one box for both engines (p4-bnr.js) */
  if(G.mode==='banner'&&G.bn&&G.bn.tc&&!(G.bn.pre>0)){const b=G.bn,z1=rsz(8,11),z0=Math.min(rsz(12,15),Math.floor((W-16)/Math.max(1,b.t.length))),bh=z0+z1+16,y0=FT+4,off=RM()?0:-Math.round((1-Math.min(1,b.a/.15))*(bh+y0)); /* v2.49: a title card is a short band in the top third of the field (never over the line of scrimmage), its second line at least 11 CSS px, and it slides in from the top in about 150 ms (none with reduced motion) */
   cx.fillStyle='rgba(6,10,20,.82)';cx.fillRect(0,y0+off,W,bh);try{MQ.bnY=y0+off+bh+10}catch(e){quiet('p4-play:drawOverlay',e)}txt(b.t,W/2,y0+off+z0+6,z0,bnInk(b.col),'center');if(b.sub)txt(String(b.sub).split('\n')[0],W/2,y0+off+z0+z1+11,z1,'#b8c4dc','center',false)}
- for(const f of fx){const fy=sy(f.y)-f.life*14+(f.dy||0);if(typeof mqCovered==='function'&&mqCovered(fy))continue;txt(f.t,sx(f.x),fy,8,f.c,'center')}   /* v4.45: CALLOUTs keep their row and are never drawn under a banner (mq.js) */
+ for(const f of fx){const fy=sy(f.y)-f.life*14+(f.dy||0)-(PXL.on.pick&&f.t==='INTERCEPTED!'?16:0);if(typeof mqCovered==='function'&&mqCovered(fy))continue;txt(f.t,sx(f.x),fy,8,f.c,'center')}   /* v4.45: CALLOUTs keep their row and are never drawn under a banner (mq.js) */
  if(G.dfo)dfoDraw()}
 queueMicrotask(()=>{try{if(window.__pp)window.__pp.chooseHint=chooseHint;if(window.__pp)Object.assign(window.__pp,{showPatChoice,showKickoffChoice,setSet})}catch(e){quiet('p4-play:start',e)}});
 /* v5.92 (#582): the choice's own buttons with a controller or a keyboard */

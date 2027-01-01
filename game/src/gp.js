@@ -6,7 +6,7 @@ const GP={prev:[],ready:false,last:false,axY:0,nav:0,idx:0};
 const gpOk=()=>{try{return !!(G&&!G.dfo&&!G.online&&!(typeof OL!=='undefined'&&OL.on))}catch(e){return false}};   /* v6.39 (#697): the tutorial too */
 function gpKey(k,up){try{dispatchEvent(new KeyboardEvent(up?'keyup':'keydown',{key:k,bubbles:true}))}catch(e){quiet('gp:gpKey',e)}}
 /* the open sheet or screen whose buttons the D-pad walks (null = the field) */
-function gpLayer(){try{const n=document.getElementById('n3card');if(n)return n;   /* v5.92: the first STADIUM game's card: no press goes past it */{const t=PRC.panel();if(t)return t}{const c=document.getElementById('ckm');if(c&&c.offsetWidth&&G&&G.ckOpen)return c}   /* v5.68 (#412): the open CHECK row */
+function gpLayer(){try{const n=document.getElementById('n3card');if(n)return n;   /* v5.92: the first STADIUM game's card: no press goes past it */{const t=PRC.panel();if(t)return t}{const t=QPX.panel();if(t)return t}{const c=document.getElementById('ckm');if(c&&c.offsetWidth&&G&&G.ckOpen)return c}   /* v5.68 (#412): the open CHECK row */
   for(const id of['xp','gpz','gpl','pcs','dcs','hp']){const e=document.getElementById(id);if(e&&e.classList.contains('on')&&getComputedStyle(e).display!=='none')return e}
   return document.querySelector('#app .screen.on')||null}catch(e){return null}}
 function gpBtns(L){return[...L.querySelectorAll('button:not([disabled]),[data-p],summary')].filter(b=>b.offsetParent!==null&&b.getBoundingClientRect().width>4)}

@@ -110,7 +110,7 @@ const a=ctrl.aim;ctrl.aim=null;
  else if(G.fake)INP.fake()}}; /* v3.28: a tap on the holder in a fake field goal runs with him */
 addEventListener('pointerup',rel);addEventListener('pointercancel',()=>{if(G&&G.dfo)dfoPtr(null,2);ctrl.ptr=false;ctrl.swp=0;ctrl.down=false;ctrl.sv=0;ctrl.aim=null;ctrl.kaim=null});
 addEventListener('keydown',e=>{
- KEYUSED=true; /* v2.46 */
+ if(e.isTrusted)KEYUSED=true; /* v2.46; v6.99: the controller's own keys (gpKey, pnKey) don't count */
  if(e.key===' '&&e.target&&e.target.tagName==='BUTTON'&&PNAV.menu()){e.stopImmediatePropagation();return}   /* Space presses the button the ring is on: the pack's own key listener, added later, called it off */
  if(DS.on){dsKey(e);return}
  if(DC.on&&UI.scr==='dcs'){if(e.key==='Escape'){e.preventDefault();if(!DCN.esc())pzOpen()}return}   /* v5.92 (#575): Escape opens MENU here too (it used to call AUTO) */
@@ -119,7 +119,7 @@ addEventListener('keydown',e=>{
  if(PC.on){if(e.key==='Escape'&&!PLC.esc())closeCalls();return}
  if(GPZ.on){if(e.key==='Escape'){e.preventDefault();pzEsc()}return}
  if(GPL.on){if(e.key==='Escape'){e.preventDefault();gpClose()}return}
- if(e.key==='Escape'){e.preventDefault();if(PNAV.menu()){PNAV.back();return}pzOpen();return}
+ if(e.key==='Escape'){e.preventDefault();if(PNAV.menu()&&!QPX.panel()){PNAV.back();return}pzOpen();return}
  if(G&&G.dfo)return; /* v2.58: no offense keys in DEFENSE ONLY */ /* v2.06: Escape opens the PAUSE sheet (v1.81: it used to open LEAVE THIS GAME? at a pre-snap) */
  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return; /* v2.04: typing in a text field is never a game key (S and W were swallowed in team and league names; M and B flipped sound and bullet mode) */
  const k=e.key.toLowerCase();

@@ -23,7 +23,8 @@
 //               STD.playSeason(L); STD.offseason(L, STD.newCtx());
 // =============================================================================
 const LGSTD = (function () {
-  const VERSION = 'lg-std 1.12 (a good order of the weeks)';
+  // 1.14: the stored Top 25 (L.pl) decides the field of a league with playoffs by rank, and a replay from the cloud takes it as it was (L.plx): today's rosters may be other men, in a Full league's offseason even without a quarterback
+  const VERSION = 'lg-std 1.14 (1.13: the better team counts more, catching up; 1.14: the stored Top 25 sets the field, the champion ends the season as number 1)';
 
   // ------------------------------------------------------------ small helpers
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -746,9 +747,10 @@ const LGSTD = (function () {
     const POLL = { win: 6, mult: 0.6, cap: 24, prior: 1, perUnit: 2.7, sweeps: 80, size: 25 };
     // preseason strength in points a game: the team's offense + defense (the injury list does not matter: the same all season)
     function pollPrior(L) {
-      const raw = L.teams.map((t) => { const e = effective({ ...t, ro: t.ro.some((p) => p.ou) ? t.ro.map((p) => (p.ou ? { ...p, ou: undefined } : p)) : t.ro }, L.rules); return e.off + e.def; });
-      const m = raw.reduce((a, b) => a + b, 0) / raw.length;
-      return raw.map((x) => POLL.perUnit * (x - m));
+      const full = (t) => Object.keys(STARTERS).every((k) => t.ro.some((p) => p.ps === k));      // 1.14: a team in the middle of its offseason may have nobody at a position: it counts as average
+      const raw = L.teams.map((t) => { if (!full(t)) return null; const e = effective({ ...t, ro: t.ro.some((p) => p.ou) ? t.ro.map((p) => (p.ou ? { ...p, ou: undefined } : p)) : t.ro }, L.rules); return e.off + e.def; });
+      const ok = raw.filter((x) => x !== null), m = ok.length ? ok.reduce((a, b) => a + b, 0) / ok.length : 0;
+      return raw.map((x) => (x === null ? 0 : POLL.perUnit * (x - m)));
     }
     // the whole ranking, best first (all teams), from the games of the weeks before `lim` (a week number: regular season + conference rounds)
     function pollOrder(L, lim) {
@@ -767,9 +769,14 @@ const LGSTD = (function () {
     const pollLimit = (L) => L.sch.length + confRounds(L.shape);
     // the league record's poll: L.pl = { w: weeks counted (0 = preseason), r: [team ids, best first, 25 or fewer], p: [the list a week ago, or []] }
     const hasPoll = (L) => !!(L.shape && L.shape.noTie);
+    // 1.14 THE CHAMPION IS NUMBER 1 WHEN THE SEASON IS OVER (owner, Dec 31, 2026), as in real college: after the national final he goes to the front, the others keep their order.
+    // w = pollLimit + 1 says so, and p is the final ranking before the playoffs (the field of a league with playoffs by rank is read from it). CHAMP1 = false: as before.
+    const CHAMP1 = true;
+    function pollChamp(L) { if (!CHAMP1 || !hasPoll(L) || !L.pl || !L.po || L.po.ch == null) return; const w = pollLimit(L); if (L.pl.w !== w) return; const q = L.pl.r; L.pl = { w: w + 1, r: [L.po.ch, ...q.filter((i) => i !== L.po.ch)].slice(0, q.length), p: q }; }
     function pollTop(L) { return pollOrder(L, pollLimit(L)).slice(0, Math.min(POLL.size, L.teams.length)); }
     // after one regular-season week or conference round (w = the weeks counted)
-    function pollStep(L, w) { if (!hasPoll(L)) return; const prev = L.pl ? L.pl.r : []; L.pl = { w, r: pollTop(L), p: prev }; }
+    // 1.14: L.plx = the poll as it was stored, while a league is played again from its stored weeks (lg-cloud): nothing is worked out anew up to its week
+    function pollStep(L, w) { if (!hasPoll(L)) return; if (L.plx && w <= L.plx.w) { L.pl = { ...clone(L.plx), w }; return; } const prev = L.pl ? L.pl.r : []; L.pl = { w, r: pollTop(L), p: prev }; }
     // a new season: the preseason list from strength alone
     function pollStart(L) { if (!hasPoll(L)) return; L.pl = { w: 0, r: pollTop(L), p: [] }; }
     // what to show: the saved poll, or (a league saved before 1.6) one worked out now
@@ -789,6 +796,8 @@ const LGSTD = (function () {
         // 1.11 (owner, Dec 11): NO AUTOMATIC SPOTS. The field is the top S.po of the FINAL ranking (after the conference rounds, which count in it like any
         // game; there is no title bonus), seeded by that ranking, with or without conference playoffs. A champion outside the top S.po is not in. A field
         // already set (L.po.seeds) is never redone. The 1.7 rule (champions first) gave a #8 champion a place over the #4 team.
+        // 1.14: the final ranking is the one that was kept after the last week, not one worked out again from today's rosters (an upgrade before the first playoff game changed the field)
+        const q = L.plx || L.pl, lim = pollLimit(L), fin = q && (q.w === lim ? q.r : q.w === lim + 1 ? q.p : null); if (fin && fin.length >= S.po) return [fin.slice(0, S.po)];
         return [pollOrder(L, pollLimit(L)).slice(0, S.po)];
       }
       return seedBrackets(L, 0, champs);
@@ -1146,7 +1155,7 @@ const LGSTD = (function () {
       const nG = L.sch.length;
       if (isLast(plan)) {
         const f = games[0], ch = f.sc[0] > f.sc[1] ? f.h : f.a;
-        L.po.ch = ch; L.po.ru = ch === f.h ? f.a : f.h; L.ph = 'done'; L.wk = nG + (plan.total || 2);
+        L.po.ch = ch; L.po.ru = ch === f.h ? f.a : f.h; L.ph = 'done'; L.wk = nG + (plan.total || 2); pollChamp(L);
       } else {
         L.ph = 'reg'; L.wk = nG;
         if (plan.stage === 'conf') {      // a conference round: the poll moves; after the last one the conference champions are known and the national field is set
