@@ -69,7 +69,7 @@ function clPick(){if(!G)return;G.cl=null;if(!clGame()||CHEAT_K===0||!G.recs||G.p
  if(c.late>0){t-=.15;o+=.25}
  if(g<=10){t=g<=5?CL_GT[1]:CL_GT[0];o=CL_GO}   /* #698: near the goal there is nothing behind them to protect */
  t=clamp(t*clamp(.4+.2*(clLv()-1),.4,1),.04,.75);o=clamp(o,.04,.6);if(t+o>.95)o=.95-t;
- const roll=k=>{const u=(dsHash((G.rs|0)+':cl:'+k)>>>4)%10000/10000;return u<t?'T':u<t+o?'O':null};
+ const roll=k=>{const u=(dsHash((G.rs|0)+':cl:'+k)>>>4)%10000/10000;const f=g>10&&!clSit()?PIQ.stand(u):undefined;return f!==undefined?f:u<t?'T':u<t+o?'O':null};
  G.cl=[roll('a'),roll('b'),roll('s')]}
 /* no draws: the same every time the men line up for this down. Looks by receiver: the outside one on each side (G.cl[0], [1]), then the slot (G.cl[2]); no look = CL_NX yd at most, closer at higher levels */
 /* the room a corner gives when he has no special look: closer at higher levels in the open field, and near the goal the NFL's 5 yd (6 to 10 to go) and 3.5 (1 to 5) */
@@ -99,7 +99,7 @@ const dbZ=a=>a&&(a.z||a.zr||a.dp)||null;
 /* the favorite: {who, share, dep} or null; a newer throw counts a little more */
 function dbFav(){const a=G&&G.tgl;if(!Array.isArray(a)||a.length<DB_MIN)return null;const w={};let sum=0;a.forEach((e,i)=>{const k=Math.pow(.92,a.length-1-i);sum+=k;const q=w[e[0]]||(w[e[0]]={k:0,n:0,d:0});q.k+=k;q.n++;q.d+=k*e[1]});
  let b=null;for(const s in w)if(s!=='RB'&&w[s].n>=3&&(!b||w[s].k>w[b].k))b=s;return b&&w[b].k/sum>=DB_P[2]?{who:b,share:w[b].k/sum,dep:w[b].d/w[b].k}:null}
-function dbPick(){if(!G)return;G.dbt=null;if(!dbGame()||!G.recs||G.pat||G.los>=88)return;const f=G.def&&(G.def.fam||DC_FAM[G.def.id]);if(!f||f==='B'||f==='V')return;const v=dbFav();if(!v)return;
+function dbPick(){if(!G)return;G.dbt=null;if(PIQ.on&&PIQ.learn&&!penOn()||!dbGame()||!G.recs||G.pat||G.los>=88)return;const f=G.def&&(G.def.fam||DC_FAM[G.def.id]);if(!f||f==='B'||f==='V')return;const v=dbFav();if(!v)return;
  let k=1;if(penOn()){const g=typeof peGamble==='function'?peGamble():3;if(!(g>1))return;k=Math.min(1.6,Math.sqrt((g-1)/2))}
  const lv=clLv(),tg=Math.max(0,G.fd-G.los);let p=(DB_P[0]+DB_P[1]*(v.share-DB_P[2]))*clamp(.3+.14*(lv-1),.3,1.15)*k;if(G.down>=3&&tg>=5)p+=.1*k;if(dfCtx(false).late>0)p+=.1*k;
  const h=dsHash((G.rs|0)+':db:'+G.los+':'+G.down);if((h>>>4)%10000/10000>=Math.min(DB_P[3],p))return;

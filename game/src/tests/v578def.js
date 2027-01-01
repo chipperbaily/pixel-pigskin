@@ -14,7 +14,7 @@ const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log(
    for(const x of e.querySelectorAll('.kcn>b,.kcn>span,.kbt,.ktabs button,.kps span'))if(x.scrollWidth>x.clientWidth+1&&getComputedStyle(x).display!=='inline')bad.push('cut '+x.textContent);
    for(const x of e.querySelectorAll('.kc')){const p=x.querySelector('.kcd').getBoundingClientRect(),q=x.getBoundingClientRect(),w=x.querySelector('.kcn').getBoundingClientRect();if(p.height<q.height*.4||w.bottom>q.bottom+1)bad.push('tall '+x.innerText)}
    return{n:L.length,all:L.every(x=>{const r=x.getBoundingClientRect();return r.bottom<=innerHeight+1}),sc:e.scrollHeight-e.clientHeight,sx:e.scrollWidth-e.clientWidth,bad,on:(document.activeElement.dataset||{}).dc,tabs:e.querySelectorAll('[data-dct]').length}});
-  const nw=W>=1000&&H>=600?15:6;ok(g.n===nw&&g.all&&g.sc<=1&&g.tabs===5,N+nw+' cards on one screen, no scrolling, five tabs '+JSON.stringify({n:g.n,sc:g.sc,t:g.tabs}));
+  const nw=W>=1000&&H>=600?7:6;ok(g.n===nw&&g.all&&g.sc<=1&&g.tabs===4,N+nw+' cards on one screen, no scrolling, four tabs (v7.02: PIXEL has seven defenses, none of the RUN kind) '+JSON.stringify({n:g.n,sc:g.sc,t:g.tabs}));
   ok(!g.bad.length&&g.sx<=0,N+'nothing cut off or too small '+g.bad.slice(0,4).join(' | '));ok(g.on==='c4',N+'the ring starts on the last call ('+g.on+')');
   await p.keyboard.press('Enter');ok(await ans()==='c4',N+'Enter calls it again');
   await ask({first:true});await p.waitForTimeout(60);ok(await p.evaluate(()=>document.activeElement.dataset.dc)==='c3',N+'a drive\'s first down starts on the suggestion');

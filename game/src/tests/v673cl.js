@@ -3,7 +3,7 @@
    3 a tight corner stands 2 yd off, an off corner 9.5, nobody within 1.4 yd of a teammate; 4 the same when the men line up again (CHECK); 5 off on GRIDIRON, DEFENSE ONLY, the guided drive, online and PRACTICE without changes;
    6 a short catch with a man on him is harder at level 10 than at 5 and 1, an open one never; the deep ball's number doesn't change. */
 const fs=require('fs'),path=require('path'),F=process.argv[2]||path.join(__dirname,'..','engine.js');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
-const T=fs.readFileSync(F,'utf8').replace('root.PPENGINE={',()=>'root.__ev=c=>eval(c);root.PPENGINE={');
+const T=fs.readFileSync(F,'utf8').replace('const o={on:1,','const o={on:0,')/* #984: this suite tells of the brain before; PIQ.on=0 */.replace('root.PPENGINE={',()=>'root.__ev=c=>eval(c);root.PPENGINE={');
 const boot=seed=>{let s=seed;const M=Object.create(Math);for(const k of Object.getOwnPropertyNames(Math))M[k]=Math[k];M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};const g={};new Function('Math','console','globalThis',T)(M,{log(){},warn(){},error(){}},g);g.PPENGINE.newGame({});g.PPENGINE.S().dfx='advanced';return g};
 const g=boot(4321),E=v=>g.__ev(v);E('G.eng=null;G.tut=null;G.pat=null');
 const set=(lv,down,tg)=>E(`S.diff=${lv};G.los=40;G.down=${down};G.fd=40+${tg};G.sht=[]`);

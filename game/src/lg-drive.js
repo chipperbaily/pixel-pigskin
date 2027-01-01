@@ -59,7 +59,7 @@
    Result members added in 1.3: on a touchdown `try` ('xp' or 'two') and `tryGood` (true when the try scored); pts is 6 + the try's points (7, 6, 8). */
 const LGD=(function(){
 'use strict';
-const VERSION='lg-drive 1.7 (a call for each down)';
+const VERSION='lg-drive 1.8 (coach)';
 
 /* ===================== PARAMETERS: every number the simulator uses is here ===================== */
 const P={
@@ -135,6 +135,7 @@ const P={
  blitzBal:0.05, /* blitz: added to the touchdown factor per unit of blitz (more big plays allowed when it rises). The family averages alone make blitz +1 a 5 percent better defense and -1 a 5 percent worse one (the pressure cards win turnovers and give the touchdown back only against the pass); .06 makes both sides score the same as neutral on average, so a blitz-heavy defense is a different defense, not a better one. 0 = the pure family recipe. */
  blitzPW:0.55,  /* blitz: with no drive style, the pass rows get this weight and the run rows 1 - blitzPW when the family averages are taken (the neutral pass chance) */
  /* --- ROUND 6 (1.5): the late game and stronger personalities. SET by hand, checked by the quick run of claude/pixel-pigskin-lg-drive-15-note.md. Windows are in quarters (x qLen seconds): the game's quarter is 90 s of game time, so the real 2:00 of a half is about 0.5 quarter here. --- */
+ cHurryQ:.45, cHurrySpot:30, cKneelQ:.14, cOneQ:.5, cThrowQ:.17, /* 1.8 COACH. cHurryQ, cHurrySpot: tied late (or before the half) he plays fast from this spot on. cKneelQ: deep in his own half with this little left in the half he takes a knee. cOneQ: more than this left in the game and one score behind, he still trusts his defense */
  styleAmp:1.5, /* pass, depth and the tempo deviation are read this many times as far from neutral (a default style stays exactly neutral) */
  drHalfQ:0.5, drGameQ:1.0, drBig:9, /* the two-minute drill: trailing in the last drHalfQ quarters of a half, or down by drBig or more in the last drGameQ quarters of the game */
  drPass:0.12, drTime:0.88, drSide:0.25, drSideT:2.0, drDepth:0.2, drInt:1.25, drHurryShare:0.6, /* more passes, clock per play x drTime, a sideline catch (chance drSide) takes only drSideT seconds, deeper throws, interceptions x drInt */
@@ -224,6 +225,10 @@ function downLean(fams){const n=fams.length;return n>=3&&fams[n-1]===fams[n-2]&&
 const dnMix=(w,k)=>{const a=w[0][0],b=w[1][0]*(1+(k-1)*.35),c=w[2][0]*k,q=a+b+c;return[[a/q,w[0][1],w[0][2]],[b/q,w[1][1],w[1][2]],[c/q,w[2][1],w[2][2]]]};
 const pickMix=(mix,rng)=>{let r=rng(),i=0;for(;i<mix.length-1;i++){if(r<mix[i][0])break;r-=mix[i][0]}const b=mix[i];return b[1]+Math.floor(rng()*(b[2]-b[1]+1))};
 
+/* 1.8: GOING FOR TWO. d = his lead after the touchdown, before the try. Late (the last 1.2 quarters) only where two points change what the next score is worth:
+   down 2 ties; down 5 makes it a field goal; down 10 makes it one score; up 1 makes it a field goal to tie; up 5 makes it a touchdown to tie; up 12 makes it two touchdowns. With no time left only down 2 matters. */
+function twoWant(d,clock,qLen){if(clock>P.lateQ*qLen)return false;return d===-2||(clock>0&&(d===-10||d===-5||d===1||d===5||d===12))}
+
 /* ===================== one drive ===================== */
 function simDrive(ctx,rng){
  ctx=ctx&&typeof ctx==='object'?ctx:{};
@@ -232,7 +237,7 @@ function simDrive(ctx,rng){
  const ot=!!ctx.ot,start=clamp(Math.round(num(ctx.start,25)),1,99);
  const clockGame=Math.max(0,num(ctx.clockGame,4*qLen));
  let left=Infinity;if(!ot){const ch=num(ctx.clockHalf,NaN);left=Math.max(0,ch===ch?ch:(clockGame>2*qLen?clockGame-2*qLen:clockGame))}
- const diff=num(ctx.diff,0),home=sgn(ctx.home);
+ const diff=num(ctx.diff,0),home=sgn(ctx.home),CO=ctx.coach&&typeof ctx.coach==='object'?ctx.coach:{}; /* 1.8: the COACH rules, each with its own switch (fourth, two, hurry); absent = 1.7 exactly */
  const sty=ampStyle(normStyle(of.style)),bl=df.style&&typeof df.style==='object'?clamp(num(df.style.blitz,0),-1,1):0; /* bl: the defense's blitz habit (read only when there is no call) */
  const k=num(tl.k,0),sh=num(tl.sh!=null?tl.sh:tl.shift,0);
  const late=!ot&&clockGame<=P.lateQ*qLen,trail=diff<0,lead=diff>0;
@@ -255,7 +260,7 @@ function simDrive(ctx,rng){
  const keep=ctx.keepPlays!==false,plays=keep?[]:null;
  const tos=ctx.timeouts&&typeof ctx.timeouts==='object'?num(ctx.timeouts.off,0):0;let toLeft=tos>0?Math.floor(tos):0;
  let spot=start,down=clamp(Math.round(num(ctx.down,1)),1,4),tg=clamp(Math.round(num(ctx.toGo,Math.min(10,100-spot))),1,Math.max(1,100-spot)),t=0,np=0,yd0=start;
- let sub=null,pts=0,next=P.kickSpot,tryK=null,tryG=null,justFD=false,kneels=0,nDrill=0,nMilk=0,wentFor=0,fgWhy=null;
+ let sub=null,pts=0,next=P.kickSpot,tryK=null,tryG=null,justFD=false,stood=false,kneels=0,nDrill=0,nMilk=0,wentFor=0,fgWhy=null;
  const jit=()=>1+P.tJit*(2*rng()-1);
  if(left<=0){return finish('cut',0)}
  function secs(base,m){m=m||1; /* the time a play takes: base x qLen/90 x tempo x jitter; the clock holds on the quarter lines (not the half line, which is the stop) */
@@ -283,7 +288,7 @@ function simDrive(ctx,rng){
    const dt=secs(P.tKick);t+=dt;const land=spot+puntLen();next=land>=100?P.tbNext:clamp(100-land+Math.floor(rng()*(P.puntRet+1)),5,P.puntNextMax);rec(down,tg,spot,'punt','punt',0,dt,0,0);return finish('punt')}
   /* 1.5: what the clock says at the start of this play (none of it exists in overtime) */
   const gRem=ot?Infinity:clockGame-t,hRem=ot?Infinity:left-t;
-  const dr=!ot&&trail&&(hRem<=P.drHalfQ*qLen||(diff<=-P.drBig&&gRem<=P.drGameQ*qLen)),mk=!ot&&lead&&gRem<=P.milkQ*qLen;
+  const hEnd=!!CO.hurry&&!ot&&gRem-hRem>.01,dr=!ot&&((trail&&(hRem<=P.drHalfQ*qLen||(diff<=-P.drBig&&gRem<=P.drGameQ*qLen)))||(!!CO.hurry&&!trail&&hRem<=P.cHurryQ*qLen&&spot>=P.cHurrySpot&&(hEnd||diff===0))),mk=!ot&&lead&&gRem<=P.milkQ*qLen; /* 1.8: tied at the end, or any score before the half, he hurries too, unless he is deep in his own half */
   const toGo=Math.min(10,100-spot);
   const eog=!ot&&gRem-hRem<.01,lastCh=eog&&trail&&gRem<=P.lastQ*qLen;
   if(down<4&&!ot&&hRem<=P.fgLastQ*qLen&&(!eog||(diff<=0&&diff>=-3))&&100-spot+17<=fgMax){   /* #781: the last play is the kick */
@@ -301,6 +306,7 @@ function simDrive(ctx,rng){
      else if(!goFor&&tg<=clamp(P.goLateTg+P.goLateAggr*(sty.aggr-.5)*2,2,14))goFor=true}
     else if(canFG&&(hRem<=P.eohQ*qLen||(lead&&gRem<=P.milkQ*qLen)))goFor=false; /* take the points at the end of a half, or when leading late */
     else if(goFor&&canFG&&tg>1&&dist<=P.earlyKickDist&&gRem>P.lateQ*qLen&&sty.aggr<P.earlyKickAggr)goFor=false; /* take the points early in a game: a short field goal is nearly sure */}
+   if(CO.fourth){const c=coach4(goFor,rem,canFG,dist,gRem,lastCh,hRem);if(c!==goFor){goFor=c}fgWhy=!goFor&&canFG&&trail&&diff>=-3&&gRem<=P.goLateQ*qLen?(diff===-3?'FIELD GOAL TO TIE':'FIELD GOAL TO TAKE THE LEAD'):null}
    if(goFor)wentFor++;
    if(!goFor&&!desp){
     if(canFG)return kickFG(dist); /* field goal */
@@ -312,11 +318,14 @@ function simDrive(ctx,rng){
    if(P.tKneel>0&&gRem<=(4-down)*tKn-dTO*P.kneelTO*qs){
     t+=tKn;np++;kneels++;const yk=spot>1?-1:0;rec(down,tg,spot,'kneel','kneel',yk,tKn,0,0);spot+=yk;down++;tg-=yk;
     if(t>=left)return finish('cut');continue}}
-  if(dr&&justFD&&down===1&&hRem<=P.spikeQ*qLen&&rng()<P.spikeP){ /* SPIKE: stop the clock after a first down */
+  if(CO.hurry&&hEnd&&down<=3&&spot<P.cHurrySpot&&hRem<=P.cKneelQ*qLen){ /* 1.8: nothing to win before the half this deep: a knee */
+   const tKn=Math.min(hRem,P.tKneel*qs);t+=tKn;np++;kneels++;const yk=spot>1?-1:0;rec(down,tg,spot,'kneel','kneel',yk,tKn,0,0);spot+=yk;down++;tg-=yk;
+   if(t>=left)return finish('cut');continue}
+  if(dr&&justFD&&!(CO.hurry&&stood)&&down===1&&hRem<=P.spikeQ*qLen&&rng()<P.spikeP){ /* SPIKE: stop the clock after a first down */
    const dt=secs(P.tSpike);t+=dt;np++;nDrill++;rec(1,tg,spot,'spike','spike',0,dt,0,0);down=2;justFD=false;
    if(!ot&&t>=left)return finish('cut');continue}
   /* a scrimmage play */
-  let pp=passOff+(down>=3&&tg>=7?P.pass3rdLong:0)+(tg<=2?P.passShortYd:0);if(dr)pp+=P.drPass*lam;if(mk)pp-=P.milkPass;pp=clamp(pp,P.passMin,P.passMax);
+  let pp=passOff+(down>=3&&tg>=7?P.pass3rdLong:0)+(tg<=2?P.passShortYd:0);if(dr)pp+=P.drPass*lam;if(mk)pp-=P.milkPass;if(CO.hurry&&mk&&gRem<=P.cOneQ*qLen)pp=down>=3&&tg>=5?Math.min(pp,.4):tg>=3&&down===3?Math.min(pp,.25):0;else{pp=clamp(pp,P.passMin,P.passMax);if(CO.hurry&&dr&&hRem<=P.cThrowQ*qLen&&!(diff>=-3&&spot>=72))pp=Math.max(pp,diff<-3||hRem<=P.fgLastQ*qLen?.98:.85)} /* 1.8: the last seconds are for throwing, unless a kick already does it. Ahead in the last half quarter he runs; an incomplete pass would stop the clock for the other side */
   const mS=Math.pow(Math.max(0,1-P.toFarK*Math.max(0,start-P.toFarS)),P.toFarP)*(1+P.toLoK*Math.max(0,25-start)/25),mY=mS*(P.toDeep>0?Math.exp(-P.toDeep*Math.max(0,spot-start)/30):1)*rampM(np),pint_=(dr?pintD:pint)*mY,pfum_=pfum*mY,sk=dr?sackD:sack,ic=dr?incD:inc,mixX=dr?dMixD:dMix,dYX=dr?dYmD:dYm,tm=dr?tmD:mk?P.milkT:1;
   if(dr)nDrill++;else if(mk)nMilk++;
   let E=null;
@@ -324,7 +333,7 @@ function simDrive(ctx,rng){
    const c=ctx.snap({down,tg,spot,t,n:np,plays:plays||[]});
    if(c==='stop')return{stopped:true,plays:plays||[],at:{down,tg,spot:Math.round(spot),t,n:np,clock:clockGame-t}};
    if(c){E=c.run!=null?c:downEffect(c.id,c.family);if(E&&c.lean)pp=clamp(pp+c.lean,P.passMin,P.passMax)}}
-  const isPass=rng()<pp,dn=down,tg0=tg,sp0=spot;let y=0,res,ty=isPass?'pass':'run',dt,turn=0;
+  stood=false;const isPass=rng()<pp,dn=down,tg0=tg,sp0=spot;let y=0,res,ty=isPass?'pass':'run',dt,turn=0;
   if(isPass){
    const r=rng(),sk1=E?clamp(sk+E.sack,.01,.3):sk,pi1=E?pint_*E.int:pint_,ic1=E?clamp(ic+E.inc,.05,.7):ic;
    if(r<sk1){y=-(3+Math.floor(rng()*7));res='sack';dt=secs(P.tSack,tm);if(rng()<pfum_&&P.fumOn){turn=2}}
@@ -337,7 +346,7 @@ function simDrive(ctx,rng){
   if(P.stallS>0&&!turn&&np===5&&down===3&&y>=tg&&y<100-spot&&rng()<P.stallS){y=Math.max(0,tg-1)}
   if(dr&&!turn&&res==='comp'&&rng()<P.drSide*lam)dt=secs(P.drSideT); /* a sideline catch stops the clock */
   if(spot+y<1)y=1-spot;
-  if(ctx.tick&&!turn&&res!=='inc'&&spot+y<100)dt=ctx.tick(dt,{t,n:np,res}); /* 1.7: a timeout right after this play gives some of its time back */
+  if(ctx.tick&&!turn&&res!=='inc'&&spot+y<100){const d0=dt;dt=ctx.tick(dt,{t,n:np,res,spot:spot+y,over:down===4&&y<tg,first:y>=tg,diff});stood=dt<d0} /* 1.7: a timeout right after this play gives some of its time back */
   t+=dt;np++;
   if(turn){ /* an interception or a lost fumble: the ball changes hands where the play ended (an interception: downfield) */
    rec(dn,tg0,sp0,ty,turn===1?'int':'fum',turn===1?0:Math.max(0,y),dt,0,0);
@@ -351,9 +360,29 @@ function simDrive(ctx,rng){
   if(toLeft>0&&trail&&late&&res!=='inc'&&rng()<P.toUse){toLeft--;t-=P.timeoutSave*tScale}
   if(!ot&&t>=left)return finish('cut')
  }
+/* 1.8 COACH, 4th DOWN by the score, the clock and the spot. Overtime: the first score wins, so a kick in good range wins it; behind in overtime (a league's second possession) a punt loses it.
+    Behind late: three points that tie or lead are taken; deep in his own half he punts as long as he will see the ball again; the less time and the more points, the farther back he goes for it. */
+ function coach4(go,rem,canFG,dist,gRem,lastCh,hRem){
+  const q=gRem/qLen,bold=Math.round((sty.aggr-.5)*6);
+  if(ot){if(trail)return!(canFG&&diff>=-3);return canFG&&dist<=50?false:go}
+  if(gRem>P.lateQ*qLen&&hRem>P.eohQ*qLen){ /* the ordinary part of the game: 4th and goal at the 1 he goes, and on the edge of kick range a punt wins only 20 yards */
+   if(rem<=2&&tg<=1&&sty.aggr>=.3)return true;
+   if(!canFG&&spot>=57&&tg<=4+bold)return true}
+  if(!trail)return go;
+  const one=diff>=-8,two=diff>=-16;
+  if(lastCh)return!(canFG&&(diff>=-3||(!one&&diff>=-11&&tg>2)));
+  if(q<=P.goLateQ){
+   if(diff>=-3&&canFG)return false;
+   if(one){if(canFG&&q>P.cOneQ&&tg>3+bold)return false;
+    if(q>P.cOneQ)return spot>=58?tg<=8+bold:spot>=50?tg<=4+bold:spot>=42?tg<=1:false;
+    return spot>=50?tg<=10+bold:spot>=35?tg<=5+bold:false}
+   if(two){if(canFG&&diff>=-11&&tg>3)return false;return spot>=45?tg<=12:spot>=25?tg<=7+bold:tg<=1}
+   return spot>=25?true:tg<=5}
+  if(!two&&q<=1.5)return spot>=40?tg<=6+bold:go;
+  return go}
  function puntLen(){return P.puntLo+Math.floor(rng()*(P.puntHi-P.puntLo+1))}
  /* the chance of a try for two after a touchdown: two x the situation chart (0 leading big, twoLate trailing late, 1 otherwise), capped at 1. 0 draws nothing. */
- function twoChance(two,dAfter,clockNow){if(dAfter===-2&&!ot&&clockNow<=P.lateQ*qLen)return Math.max(Math.min(1,two*P.twoLate),P.twoSmart); /* 1.5: down 2 late, the extra point leaves it behind, two ties */
+ function twoChance(two,dAfter,clockNow){if(CO.two&&!ot){const w=twoWant(dAfter,clockNow,qLen);if(w)return 1}if(dAfter===-2&&!ot&&clockNow<=P.lateQ*qLen)return Math.max(Math.min(1,two*P.twoLate),P.twoSmart); /* 1.5: down 2 late, the extra point leaves it behind, two ties */
  if(!(two>0)||dAfter>=P.twoBig)return 0;const c=!ot&&dAfter<0&&clockNow<=P.lateQ*qLen?P.twoLate:1;return Math.min(1,two*c)}
  /* the pass completion bands moved by depth (weights x exp(depthB x depth), put back to a sum of 1) */
  function depthMix(d){const m=P.passMix,w=[0,0,0];let sm=0;for(let i=0;i<3;i++){w[i]=m[i][0]*Math.exp(P.depthB[i]*d);sm+=w[i]}return[[w[0]/sm,m[0][1],m[0][2]],[w[1]/sm,m[1][1],m[1][2]],[w[2]/sm,m[2][1],m[2][2]]]}
@@ -389,5 +418,5 @@ function simGame(A,B,ctx,rng){
   if(score[0]===score[1]){if(rng()<.5)score[0]+=3;else score[1]+=3}}
  return{drives:drives||[],score:[score[0],score[1]],ot,stats:{A:st[0],B:st[1],first}}}
 
-return{version:VERSION,P,fitted:P_FITTED,simDrive,simGame,styleFor,dcHash,dcTend,neutralStyle:NEUTRAL,callFactors,downEffect,downLean,downTable:()=>({F:DN_F,T:DN_T}),tiltV2:on=>{DC_TILT_V2=!!on},tiltTable:()=>DC_T,styleDefault,styleNormalize}})();
+return{version:VERSION,twoWant,P,fitted:P_FITTED,simDrive,simGame,styleFor,dcHash,dcTend,neutralStyle:NEUTRAL,callFactors,downEffect,downLean,downTable:()=>({F:DN_F,T:DN_T}),tiltV2:on=>{DC_TILT_V2=!!on},tiltTable:()=>DC_T,styleDefault,styleNormalize}})();
 if(typeof module!=='undefined'&&module.exports)module.exports=LGD;   /* Node, the league tool and HQ load this same text; inside the game's IIFE `module` does not exist and this line does nothing */

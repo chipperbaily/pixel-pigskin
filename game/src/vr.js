@@ -52,6 +52,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else{if(NV.reloading)return;NV.reloading=1;try{saveNow()}catch(x){quiet('vr:on click',x)}try{(window.__nvReload||(()=>location.reload()))()}catch(x){quiet('vr:on click',x)}}});
 /* ----- after an update: "Updated to V..." once, and What's new (the player notes of the versions since the last one seen) ----- */
 const NV_NOTES=[
+['7.03',[['LEAGUES: real scores','Games you skip end on scores like 21-24, not 22-25.'],['LEAGUES: two phones','Credits, titles and stats of an account league are the same on both. An older phone no longer writes over the newer one without asking.'],['LEAGUES with friends','When two scores differ, the one who runs the league picks the one that counts.'],['MOVE TO MY ACCOUNT','Keeps the numbers of this season.']]],
+['7.02',[['PIXEL: a new defense','Somebody is nearly always open. They hide what they play and learn what you like to throw.'],['PIXEL: seven defenses','Seven clear ones in place of fifteen. The others are versions of them.'],['BLITZ WARNING','In SETTINGS: OFF, FLASH or SHOW ME. You start with FLASH.'],['The other coach','He kicks, goes for it and uses his timeouts like a real one.']]],
+['7.01',[['CONTROLLER','A goes past the recap, THEIR DRIVE, the coin toss and the automatic replay. On a keyboard Space and Enter do.'],['PIXEL','A man pushed out at the top sideline stays in the picture.']]],
 ['7.00',[['SETTINGS','Held upright it is one page you scroll, with one row of buttons on top. No MORE button any more, the options stand under the first ones.'],["WHAT'S NEW",'One list you scroll, no arrows.'],['FRIENDS','HOME stands upper right.']]],
 ['6.99',[['CONTROLLER','No more keyboard letters on the buttons while you play with a controller.']]],
 ['6.98',[['CONTROLLER','UP on the top row goes to BACK, so you get out of MY TEAM after a pick.'],['PIXEL','Replays and the kickoff always show the right uniforms.']]],

@@ -4,7 +4,7 @@
    4 GRIDIRON: setup.def.dbl = {who, how}, none on a run or at DEFENSE GAMBLES 1; 5 off in DEFENSE ONLY, the guided drive, online, PRACTICE, and with DB_ON false; 6 throws are logged from the result of either engine, the last 8;
    7 the coach's note has its two lines and calls them right. */
 const fs=require('fs'),path=require('path'),F=process.argv[2]||path.join(__dirname,'..','engine.js');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
-const T=fs.readFileSync(F,'utf8').replace('root.PPENGINE={',()=>'root.__ev=c=>eval(c);root.PPENGINE={');
+const T=fs.readFileSync(F,'utf8').replace('const o={on:1,','const o={on:0,')/* #984: this suite tells of the brain before; PIQ.on=0 */.replace('root.PPENGINE={',()=>'root.__ev=c=>eval(c);root.PPENGINE={');
 const boot=seed=>{let s=seed;const M=Object.create(Math);for(const k of Object.getOwnPropertyNames(Math))M[k]=Math[k];M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};const g={};new Function('Math','console','globalThis',T)(M,{log(){},warn(){},error(){}},g);g.PPENGINE.newGame({});g.PPENGINE.S().dfx='advanced';return g};
 const g=boot(4321),E=v=>g.__ev(v);E('G.eng=null;G.tut=null;G.pat=null');
 const L=(n,w,d,m='WR2')=>JSON.stringify(Array.from({length:8},(_,i)=>[i<n?w:i%2?m:'TE',d])),set=(lv,t)=>E(`S.diff=${lv};G.los=40;G.down=1;G.fd=50;G.tgl=${t}`);

@@ -27,8 +27,9 @@ cgGet=id=>{const e=cgRead().m[id];return e&&typeof e.c==='string'&&cgNorm(e.c)?e
 function cgPut$(id,code,up,extra){const o=cgRead();o.m[id]=Object.assign({c:code,u:up},extra||{});return cgWrite(o)}
 function cgSet(id,p){const o=cgRead();if(!o.m[id])return false;Object.assign(o.m[id],p);for(const k in p)if(p[k]==null)delete o.m[id][k];return cgWrite(o)}
 /* v3.82: a league moved to the account. Its old online copy stops (no more uploads) and the entry keeps {moved: the account code, mnm: the team} so SAVES says where it went.
-   The old cloud copy itself is not marked (the online-copy document has a fixed shape), so another device that opens the old code gets the copy as it was before the move. */
-function cgMovedMark$(id,code){const e=cgGet(id);if(!e)return false;let nm='';try{const ix=rdIdx().find(x=>x.id===id);nm=ix?String(ix.team||ix.name||''):''}catch(x){quiet('cg:cgMovedMark$',x)}return cgSet(id,{moved:String(code||''),mnm:nm.slice(0,24),w:null})}
+   #925: the old online copy gets flag 'moved' (cgFlagMoved), so another phone that still plays it is told and sends nothing more. Once, no retry: offline it stays unmarked. */
+function cgFlagMoved(code){return cgWith(s=>s.X.runTransaction(s.db,async tx=>{const ref=s.X.doc(s.db,'leagues',code),sn=await tx.get(ref);if(!sn.exists()||sn.data().flag==='moved')return;tx.update(ref,{flag:'moved',updatedAt:Math.max(Date.now(),+sn.data().updatedAt||0)})})).catch(x=>quiet('cg:cgFlagMoved',x))}
+function cgMovedMark$(id,code){const e=cgGet(id);if(!e)return false;let nm='';try{const ix=rdIdx().find(x=>x.id===id);nm=ix?String(ix.team||ix.name||''):''}catch(x){quiet('cg:cgMovedMark$',x)}cgFlagMoved(e.c);return cgSet(id,{moved:String(code||''),mnm:nm.slice(0,24),w:null})}
 function cgDrop$(id){const o=cgRead();if(o.m[id]){delete o.m[id];cgWrite(o)}}
 const cgWhen=ms=>{const d=new Date(+ms);if(!isFinite(d))return'';return d.toLocaleString([],{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}).toUpperCase()};
 cgP2=n=>String(n).padStart(2,'0');
@@ -69,7 +70,7 @@ async function cgUid$(s){
 /* load + anonymous sign-in + one operation; each step has its own 10 s limit */
 async function cgWith$(fn){const s=await cgT(cgLoad());const uid=await cgT(cgUid(s));return cgT(fn(s,uid))}
 function cgKind$(e){return e&&e.cgKind?e.cgKind:CQ.is(e)?'quota':(e&&e.code==='permission-denied'?'denied':'net')}
-const cgMsgFor=k=>k==='quota'?CQ.TXT:k==='newer'?'This league was saved by a newer version (BETA). Open it in BETA. Nothing was uploaded.':k==='denied'?'The cloud refused this. Check the date and time on your device, then try again.':k==='big'?'This league is too big for a cloud copy. Use EXPORT or BACK UP ALL LEAGUES instead.':navigator.onLine===false?cgNoNet:'The cloud did not answer. Try again in a minute.';
+const cgMsgFor=k=>k==='quota'?CQ.TXT:k==='moved'?'You moved this league to your account. Sign in to play it there.':k==='other'?'Another phone has saved this league since. Open it to choose which one to keep.':k==='newer'?'This league was saved by a newer version (BETA). Open it in BETA. Nothing was uploaded.':k==='denied'?'The cloud refused this. Check the date and time on your device, then try again.':k==='big'?'This league is too big for a cloud copy. Use EXPORT or BACK UP ALL LEAGUES instead.':navigator.onLine===false?cgNoNet:'The cloud did not answer. Try again in a minute.';
 
 /* ---- operations ---- */
 async function cgExport(id){
@@ -89,7 +90,10 @@ async function cgUpload$(id,code,data0){
  return cgWith(s=>s.X.runTransaction(s.db,async tx=>{
   const ref=s.X.doc(s.db,'leagues',code),sn=await tx.get(ref);if(!sn.exists())throw{cgKind:'gone'};
   if(await cgNewerOnline(sn.data()))throw{cgKind:'newer'};   /* v3.75: a copy saved by a newer version (beta) is never written over */
-  const ts=Math.max(Date.now(),+sn.data().updatedAt||0); /* updatedAt only ever moves forward (the rules refuse it going back) */
+  if(sn.data().flag==='moved')throw{cgKind:'moved'};
+  const was=+sn.data().updatedAt||0,e=cgGet(id);
+  if(!window.__CGOVER&&e&&was>Math.max(+e.u||0,+e.k||0,+e.t||0)+1000)throw{cgKind:'other'};   /* #925: another phone with this code has saved since: never written over without asking (cgCheckNewer asks) */
+  const ts=Math.max(Date.now(),was);cgSet(id,{t:ts}); /* t: the time of my own last try, so an upload whose answer got lost isn't taken for another phone's */ /* updatedAt only ever moves forward (the rules refuse it going back) */
   tx.update(ref,{data,updatedAt:ts});return ts}))}
 async function cgFetch(code){
  const d=await cgWith(s=>s.X.getDocFromServer(s.X.doc(s.db,'leagues',code)).then(sn=>sn.exists()?sn.data():null));
@@ -97,7 +101,7 @@ async function cgFetch(code){
  if(!d||typeof d.data!=='string'||d.schema!==1)throw{cgKind:'damaged'};
  const r=await bkUnpack(d.data); /* the existing checksum + decode + shape checks */
  if(!r.ok||r.items.length!==1)throw{cgKind:/NEWER VERSION/i.test(r.msg||'')?'newer':'damaged'};
- return{item:r.items[0],up:+d.updatedAt}}
+ return{item:r.items[0],up:+d.updatedAt,mv:d.flag==='moved'}}
 
 /* ---- panel ---- */
 function cgMovedRows(){try{const m=cgRead().m;return Object.keys(m).filter(id=>m[id]&&m[id].moved).map(id=>`<div class="svr"><span class="svn"><b>${hmEsc(tn(m[id].mnm||'LEAGUE'))}</b><small class="g">Moved to your account, code ${hmEsc(m[id].moved)}</small></span>${SV_OK}</div>`).join('')}catch(e){return''}}
@@ -119,7 +123,7 @@ function cgShow$(view,arg){
  if(view==='list'||!cgHostOK()){   /* v6.12 (#623, clean-15 no. 63) SAVES: every league and where it is; a code, a file, the account at the right */
   const ix=rdVis(),host=cgHostOK();
   const row=x=>{const c=cgGet(x.id),acct=typeof bkSafe==='function'&&bkSafe(x.id)==='acct',out=acct&&!cgSignedIn(),mine=!x.lk||x.acct||acIsMine(x);
-   const[w,k]=acct?[(mine?'In your account':'With friends, always online')+(out?', sign in to update it':''),'g']:c?c.f>=3?['Not saved online','r']:c.w?['Saving online...','y']:['Online, saved '+cgAgo(+c.u||0),'g']:['Only on this phone','y'];
+   const[w,k]=acct?[(mine?'In your account':'With friends, always online')+(out?', sign in to update it':''),'g']:c?c.mv?['Moved to your account, this old copy stays on this phone','g']:c.o?['Newer copy online, open to choose','y']:c.f>=3?['Not saved online','r']:c.w?['Saving online...','y']:['Online, saved '+cgAgo(+c.u||0),'g']:['Only on this phone','y'];
    return`<div class="svr"><span class="svh" data-hat="${hmEsc(x.id)}">${MLG.hat(x)}</span><span class="svn"><b>${hmEsc(x.team)}</b><small class="${k}">${hmEsc(w)}</small></span>${acct?SV_OK:c?`${c.f>=3?`<button type="button" class="btn" data-cg="up" data-id="${x.id}">TRY AGAIN</button>`:''}<button type="button" class="btn alt" data-cg="show" data-id="${x.id}">SHOW CODE</button>`:host?`<button type="button" class="btn w" data-cg="create" data-id="${x.id}">KEEP IT SAFE</button>`:''}</div>`};
   h=`<div class="rkpg svpg"><header class="rkh"><button type="button" class="kbt rkbk" data-cg="close"><i aria-hidden="true"></i>BACK</button><h1>SAVES</h1><span></span><button type="button" class="kbt y" data-cg="home">HOME</button></header>
   <div class="svg2"><section class="svl">${ix.map(row).join('')||'<p class="sv0">No leagues on this phone yet.</p>'}${cgMovedRows()}</section>
@@ -129,12 +133,13 @@ function cgShow$(view,arg){
  else if(view==='offer')h=cgBox('KEEP IT SAFE','<p>Keep this league safe online? You\'ll get a code to open it on any phone.</p>',`<button type="button" class="stgo" data-cg="create" data-id="${hmEsc(arg)}">YES</button><button type="button" class="stb" data-cg="notnow" data-id="${hmEsc(arg)}">NOT NOW</button>`);
  else if(view==='newer'){const it=CG.newer.item,o=it.obj,ph=o.phase==='reg'?'week '+((+o.week||0)+1):o.phase==='playoff'?'the playoffs':'the offseason';
   h=cgBox('A NEWER COPY',`<p>A newer copy of this league is online (season ${it.info.season}, ${ph}, saved ${hmEsc(cgWhen(CG.newer.up))}). Use it?</p>`,`<button type="button" class="stgo" data-cg="newer">USE NEWER</button><button type="button" class="stb" data-cg="keep">KEEP THIS ONE</button>`)}
+ else if(view==='moved')h=cgBox('IT MOVED TO YOUR ACCOUNT',`<p>You moved this league to your account on another phone. ${cgSignedIn()?'Open it from MY LEAGUES.':'Sign in to play it there.'} This is the old copy: you can play on, but it stays on this phone.</p>`,`<button type="button" class="stgo" data-cg="close">OK</button>`,'close');
  else if(view==='mine'){const e=rdIdx().find(x=>x.id===arg)||{};
   h=cgBox('ALREADY ON THIS PHONE',`<p>You already have this league on this phone${e.team?' ('+hmEsc(tn(e.team))+', season '+(e.season|0)+')':''}.${CG.newer?' The online copy is newer (saved '+hmEsc(cgWhen(CG.newer.up))+').':''}</p>`,`<button type="button" class="stgo" data-cg="openmine" data-id="${hmEsc(arg)}">OPEN</button>${CG.newer?'<button type="button" class="stb" data-cg="newer">UPDATE FROM ONLINE</button>':''}`,'list')}
  else if(view==='restore')h=cgBox('OPEN WITH A CODE',`<p>Type the league's backup code. It comes in as a new league; nothing you have changes.</p><input id="cgin" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="League code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">`,`<button type="button" class="stgo" data-cg="find">OPEN</button>`,arg==='home'?'close':'list');
  else if(view==='confirm'){
   const it=CG.pend.item,o=it.obj,i=it.info,ph=o.phase==='reg'?'WEEK '+((+o.week||0)+1):o.phase==='playoff'?'PLAYOFFS':'OFFSEASON';
-  h=cgBox('FOUND A LEAGUE',`<p><b>${hmEsc(tn(i.team))}</b><br>${hmEsc(i.name)}, season ${i.season}, ${hmEsc(ph.toLowerCase())}, ${hmEsc(i.rec)}${CG.pend.up?'<br>Saved '+hmEsc(cgWhen(CG.pend.up)):''}</p><p>It comes in as a new league. Nothing you have changes.</p>`,`<button type="button" class="stgo" data-cg="doit">BRING IT IN</button>`,CG.pend.from==='home'?'close':'list')}
+  h=cgBox('FOUND A LEAGUE',`<p><b>${hmEsc(tn(i.team))}</b><br>${hmEsc(i.name)}, season ${i.season}, ${hmEsc(ph.toLowerCase())}, ${hmEsc(i.rec)}${CG.pend.up?'<br>Saved '+hmEsc(cgWhen(CG.pend.up)):''}</p><p>${CG.pend.mv?'This is the old copy: the league was moved to your account. Sign in to play it there.':'It comes in as a new league. Nothing you have changes.'}</p>`,`<button type="button" class="stgo" data-cg="doit">BRING IT IN</button>`,CG.pend.from==='home'?'close':'list')}
  if(h.startsWith('<div class="rkpg'))CG.bg=h.replace(' id="cgmsg"','');else h=(CG.bg?`<div class="svbg" inert>${CG.bg}</div>`:'')+`<div class="svv">${h}</div>`;   /* a box stands over SAVES when it was opened there */
  e.innerHTML=h;scrOvShow('cg');CG.busy=false;
  if(view==='code'&&arg)$('cgcode').textContent=arg;
@@ -166,7 +171,7 @@ async function cgFind(){
   const r=await cgFetch(code);if(!live())return;
   if(!window.__CGDUPOK){const m=cgRead().m,have=rdIdx().map(x=>x.id).find(id=>m[id]&&!m[id].moved&&cgNorm(m[id].c)===code);   /* v4.74 (#156): this league is already on this phone: OPEN it (and UPDATE FROM ONLINE only when the online copy is newer), never a second copy. window.__CGDUPOK (tests only) restores the old add-as-new path */
    if(have){i.value='';const e=m[have];CG.pend=null;CG.newer=r.up>(+e.u||0)+1000?{id:have,code,item:r.item,up:r.up}:null;cgShow('mine',have);return}}
-  CG.pend={item:r.item,up:r.up,from:CG.from,code};i.value='';cgShow('confirm')
+  CG.pend={item:r.item,up:r.up,mv:r.mv,from:CG.from,code};i.value='';cgShow('confirm')
  }catch(x){
   if(!live())return;cgBusy(false);const k=cgKind(x);
   cgMsg(k==='wrong'?'No league was found for that code. Check every character and try again.':k==='damaged'?'The cloud copy is damaged, so it was not restored. Nothing was changed.':k==='newer'?'This league was saved by a newer version (BETA). Open it in BETA.':cgMsgFor(k),true)}}
@@ -338,37 +343,38 @@ function cgDirty$(id){try{if(window.__CGAOFF||!id)return;const e=cgGet(id);if(!e
 function cgAutoSoon(ms){try{if(window.__CGAOFF)return;clearTimeout(CGA.t);CGA.t=setTimeout(cgAutoRun,ms==null?2000:ms)}catch(e){quiet('cg:cgAutoSoon',e)}}
 async function cgAutoRun(force){
  try{if(window.__CGAOFF||!cgHostOK())return;const m=cgRead().m;let again=0;
-  for(const id of Object.keys(m)){const e=m[id];if(!e||!e.w||e.moved)continue;if(CGA.busy[id]){again=Math.max(again,3000);continue}   /* v4.74 (#156): busy now = look again soon */
+  for(const id of Object.keys(m)){const e=m[id];if(!e||!e.w||e.moved||e.o||e.mv)continue;if(CGA.busy[id]){again=Math.max(again,3000);continue}   /* v4.74 (#156): busy now = look again soon */
    if(!force&&cgLiveGame()){again=Math.max(again,10000);continue}
    const wait=(CGA.last[id]||0)+CGA_GAP-Date.now();if(!force&&wait>0){again=Math.max(again,wait+50);continue}
    if(navigator.onLine===false)continue;
    await cgAutoUp(id)}
   if(again)cgAutoSoon(again)}catch(e){quiet('cg:cgAutoRun',e)}}
 async function cgAutoUp(id,manual){
- const e=cgGet(id);if(!e||CGA.busy[id]||e.moved)return false;CGA.busy[id]=1;CGA.last[id]=Date.now();
+ const e=cgGet(id);if(!e||CGA.busy[id]||e.moved||e.mv)return false;CGA.busy[id]=1;CGA.last[id]=Date.now();
  try{if(!rdIdx().some(x=>x.id===id)){cgDrop(id);return false}
   const data=await cgExport(id),g0=CGA.gen[id]||0;
   const ts=await cgUpload(id,e.c,data);
   const now=cgGet(id);if(now&&now.c===e.c){const p={u:ts,f:0,ef:null};if((CGA.gen[id]||0)===g0)p.w=null;else cgAutoSoon(CGA_GAP+100);cgSet(id,p)}   /* v4.74 (#156): saved again during the upload: one more upload is booked (it was left waiting until the next save) */
   return true}
- catch(x){const k=cgKind(x),now=cgGet(id);if(now){if(k==='gone')cgSet(id,{f:9,gone:1});else cgSet(id,{f:(now.f||0)+(navigator.onLine===false||k==='quota'?0:1),w:1,ef:Date.now()})}
+ catch(x){const k=cgKind(x),now=cgGet(id);if(now){if(k==='gone')cgSet(id,{f:9,gone:1});else if(k==='moved')cgTellMoved(id);else if(k==='other'){cgSet(id,{o:1,f:0,w:1});CGA.chk[id]=0;cgCheckNewer(id)}else cgSet(id,{f:(now.f||0)+(navigator.onLine===false||k==='quota'?0:1),w:1,ef:Date.now()})}
   return manual?{k}:false}
  finally{CGA.busy[id]=0}}
+function cgTellMoved(id){cgSet(id,{mv:1,w:null,f:0,o:null});if(S&&S.id===id&&!cgLiveGame()){CG.from='newer';cgShow('moved')}}
 function cgAgo(t){const m=Math.round((Date.now()-t)/60000);return!t?'':m<1?'just now':m<60?m+' minute'+(m>1?'s':'')+' ago':m<1440?(h=>h+' hour'+(h>1?'s':'')+' ago')(Math.round(m/60)):m<10080?(d=>d+' day'+(d>1?'s':'')+' ago')(Math.round(m/1440)):cgWhen(t).split(',')[0].toLowerCase().replace(/^./,x=>x.toUpperCase())};
-function cgStatus$(id){const e=cgGet(id);if(!e)return null;if(e.gone)return{k:'bad',t:"Couldn't upload: the cloud copy is gone"};if(e.f>=3)return{k:'bad',t:"Couldn't upload"};if(e.w&&CQ.shut('w'))return{k:'wait',t:'The cloud is full for today. Will sync tomorrow'};
+function cgStatus$(id){const e=cgGet(id);if(!e)return null;if(e.mv)return{k:'ok',t:'Moved to your account'};if(e.o)return{k:'bad',t:'Another phone has a newer copy. Open the league to choose'};if(e.gone)return{k:'bad',t:"Couldn't upload: the cloud copy is gone"};if(e.f>=3)return{k:'bad',t:"Couldn't upload"};if(e.w&&CQ.shut('w'))return{k:'wait',t:'The cloud is full for today. Will sync tomorrow'};
  if(e.w)return navigator.onLine===false||e.f||(typeof NET!=='undefined'&&NET.fail)?{k:'wait',t:"Will sync when you're back online"}:{k:'wait',t:'Uploading soon'};return{k:'ok',t:'Up to date online · '+cgAgo(e.u)}}
 /* after START LEAGUE (not signed in, on the game's own address): offer the cloud copy once */
 function cgOffer(id){try{if(window.__CGAOFF||!cgHostOK()||!id||cgGet(id))return;if(acEmail())return;if(typeof TUT!=='undefined'&&TUT.on)return;CG.from='offer';CG.pend=null;cgShow('offer',id)}catch(e){quiet('cg:cgOffer',e)}}
 /* opening a league with a code: is a newer copy online (another device uploaded later)? asked once per opening */
 async function cgCheckNewer$(id){
- try{if(window.__CGAOFF||!cgHostOK()||navigator.onLine===false)return;const e=cgGet(id);if(!e||CGA.chk[id]&&Date.now()-CGA.chk[id]<60000)return;CGA.chk[id]=Date.now();
-  const r=await cgFetch(e.c);const e2=cgGet(id);if(!e2||!(r.up>(+e2.u||0)+1000)||r.up<=(+e2.k||0))return;
+ try{if(window.__CGAOFF||!cgHostOK()||navigator.onLine===false)return;const e=cgGet(id);if(!e||e.mv||CGA.chk[id]&&Date.now()-CGA.chk[id]<60000)return;CGA.chk[id]=Date.now();
+  const r=await cgFetch(e.c);const e2=cgGet(id);if(!e2)return;if(r.mv){cgTellMoved(id);return}if(!(r.up>Math.max(+e2.u||0,+e2.t||0)+1000)||r.up<=(+e2.k||0)){if(e2.o){cgSet(id,{o:null});cgAutoSoon(500)}return}
   if(!S||S.id!==id||cgLiveGame())return;CG.newer={id,code:e.c,item:r.item,up:r.up};CG.from='newer';cgShow('newer')}catch(x){quiet('cg:cgCheckNewer$',x)}}
 function cgUseNewer(){const n=CG.newer;if(!n)return;const c=bkCommit([n.item]);if(!c.ok){cgMsg(c.msg||"Couldn't save the league. Nothing was changed.",true);return}
  const nid=c.ids[0];cgPut(nid,n.code,n.up);cgDrop(n.id);try{delSlot(n.id)}catch(e){quiet('cg:cgUseNewer',e)}CG.newer=null;cgClose();try{hmPlay(nid)}catch(e){quiet('cg:cgUseNewer',e)}notice('USING THE NEWER COPY')}
-function cgKeepMine(){const n=CG.newer;if(n){cgSet(n.id,{k:n.up,w:1});cgAutoSoon(500)}CG.newer=null;cgClose()}
+function cgKeepMine(){const n=CG.newer;if(n){cgSet(n.id,{k:n.up,w:1,o:null});cgAutoSoon(500)}CG.newer=null;cgClose()}
 try{addEventListener('online',()=>cgAutoSoon(500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{saveNow()}catch(e){quiet('cg:on visibilitychange',e)}cgAutoRun(true)}else cgAutoSoon(1000)});addEventListener('pagehide',()=>{try{cgAutoRun(true)}catch(e){quiet('cg:on pagehide',e)}})}catch(e){quiet('cg:start',e)}
-queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{cgUpNow:id=>cgDo('up',id),cgRead,cgGet,cgPut,cgDirty,cgAutoRun,cgStatus,cgOffer,cgCheckNewer,CGA,cgShow})}catch(e){quiet('cg:start',e)}});
+queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{cgUpNow:id=>cgDo('up',id),cgRead,cgGet,cgPut,cgDirty,cgAutoRun,cgStatus,cgOffer,cgCheckNewer,CGA,cgShow,cgMovedMark})}catch(e){quiet('cg:start',e)}});
 
 /* v3.75: is the online copy from a newer save version (a beta)? The packed copy's own check (bkUnpack) says so; anything else counts as not newer. */
 async function cgNewerOnline$(d){try{if(!d||typeof d.data!=='string')return false;const r=await bkUnpack(d.data);return!r.ok&&/NEWER VERSION/i.test(r.msg||'')}catch(e){return false}}

@@ -2,7 +2,7 @@
    (Dec 31, #904: part 1 asks for 6 points more, not 15: since #874 a man defender holds his man, and that man is on his way to the spot himself, so both often run the same way; v6.68 had 58 and 48)
    1 after a throw a man defender goes on with his man for SEE_MAN s, a zone man turns to the ball at once; 2 nobody runs to it faster than his own full speed; 3 on 3rd and 11 the men underneath stand near the sticks, on 1st and 10 where they always stood; 4 so too in front of the goal line. */
 const fs=require('fs'),path=require('path'),F=process.argv[2]||path.join(__dirname,'..','engine.js');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
-const T=fs.readFileSync(F,'utf8').replace('root.PPENGINE={',()=>'root.__ev=c=>eval(c);root.PPENGINE={');
+const T=fs.readFileSync(F,'utf8').replace('const o={on:1,','const o={on:0,')/* #984: this suite tells of the brain before; PIQ.on=0 */.replace('root.PPENGINE={',()=>'root.__ev=c=>eval(c);root.PPENGINE={');
 let s=4321;const M=Object.create(Math);for(const k of Object.getOwnPropertyNames(Math))M[k]=Math[k];M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};const g={};new Function('Math','console','globalThis',T)(M,{log(){},warn(){},error(){}},g);
 const P=g.PPENGINE,E=v=>g.__ev(v);P.newGame({});P.S().dfx='advanced';E('G.eng=null;G.tut=null;G.pat=null;G.home=null;PERSONALITY=false;DB_ON=false;S.ro=S.ro||ensureRo()');
 const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],L=E("S.plays.map((p,i)=>[p,i]).filter(([p])=>!p.run&&!p.qp&&!p.pa&&!p.trick&&!/HAIL|SCREEN/.test(p.name)).map(x=>x[1])");

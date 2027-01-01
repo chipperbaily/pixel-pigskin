@@ -9,7 +9,15 @@
    A linked (cloud) league keeps its history in the league's cloud documents, which this code does not write: in a linked league none of this runs. ----- */
 const AW={nw:[],pog:'',rv:null,card:null};   /* nw = milestones reached by the game just finished (for its final screen), rv = the rivalry note of that game */
 const awOn=()=>!!(S&&S.lg&&!S.lnk&&!S.sbx);
-function awS(){if(!S.aw||S.aw.v!==1){S.aw={v:1,sea:[],ms:[],st:0,lw:null,ser:{},rvS:-1,tl:-1,ll:-1};awSeedSer()}return S.aw}
+function awS(){if(!S.aw||S.aw.v!==1){S.aw={v:1,sea:[],ms:[],st:0,lw:null,ser:{},rvS:-1,tl:-1,ll:-1};awSeedSer();awKnow(S)}return S.aw}
+/* v6.98: a league whose awards begin in the middle (left a friends' league, an account league kept on this phone): what my team did before isn't a 'first' any more ('first win' came in season 2 after a 12-2 season).
+   kn = the milestones that are over or that nobody can know: they aren't told. The league's book has every season's records and champions; the games only of this season */
+function awKnow(s){try{const A=s&&s.aw,L=s&&s.std;if(!A||A.v!==1||!L)return;const me=s.stm|0,H=(L.hist||[]).filter(h=>h.s>=1),R=(L.res||[]).filter(r=>r.h===me||r.a===me).map(r=>r.h===me?r.sc:[r.sc[1],r.sc[0]]);if(!H.length&&!R.length)return;
+ const K=new Set(A.kn||[]),add=(k,c)=>{if(c)K.add(k)},rec=h=>h.st&&h.st[me]||[0,0,0],won=H.filter(h=>h.ch===me).map(h=>h.s);if(L.po&&L.po.ch===me&&!won.includes(L.ssn))won.push(L.ssn);
+ let st=0,mx=0;for(const g of R){st=g[0]>g[1]?st+1:0;mx=Math.max(mx,st)}A.st=st;
+ const any=H.some(h=>rec(h)[0]>0)||R.some(g=>g[0]>g[1]);add('win1',any);add('upset',any);add('shut',H.length||R.some(g=>!g[1]&&g[0]));add('str4',H.length||mx>=4);add('berth',H.length||L.po);add('pow',H.length||L.po);
+ add('title',won.length);add('b2b',won.some(y=>won.includes(y-1)));add('unb',H.some(h=>rec(h)[0]>0&&!rec(h)[1]));if(won.length)A.tl=Math.max(A.tl,...won);
+ const l=H.find(h=>h.s===L.ssn-1);if(l&&l.st){A.lw={};l.st.forEach((r,i)=>{A.lw[i]=r[0]|0})}A.kn=[...K]}catch(e){quiet('aw:awKnow',e)}}
 /* the series so far: this season's results (the stored ones) when the record starts */
 function awSeedSer(){try{const L=LG(),A=S.aw;(L.res||[]).forEach((r,w)=>{if(!r)return;const o=lgOpp(w,L.me);if(o<0)return;const s=A.ser[o]||(A.ser[o]=[0,0,0]);s[r[0]==='W'?0:r[0]==='L'?1:2]++})}catch(e){quiet('aw:awSeedSer',e)}}
 const awSerTxt=id=>{const s=(awS().ser[id]||[0,0,0]);return s[0]+'-'+s[1]+(s[2]?'-'+s[2]:'')};
@@ -56,7 +64,7 @@ function awPost(pre,win,tie,mp,op,src){AW.nw=[];AW.rv=null;AW.tst=0;AW.wk='';if(
  const rec=L.rec[L.me]||{},regEnd=!pre.po&&(S.phase==='playoff'||S.over==='missed'||S.over==='champ'||S.over==='elim');
  let pyd=0,ptd=0,ry1=0;if(hand){const st=G.st||{};pyd=st.pyd|0;ptd=st.ptd|0;try{for(const l of bxPlayers())ry1=Math.max(ry1,l[8]|0)}catch(e){quiet('aw:awPost',e)}}
  const c={win:!!win,mp,op,oR:awRat(pre.oid),mR:awRat(L.me),str:A.st,po:pre.po,berth:regEnd&&S.phase==='playoff',title:S.over==='champ',tl:A.tl,s:pre.s,unb:regEnd&&!(rec.l|0)&&(rec.w|0)>0,hand,pyd,ptd,ry1};
- for(const m of AW_MS)if(!A.ms.some(x=>x.k===m.k)&&m.f(c)){A.ms.push({k:m.k,s:pre.s,w:pre.lbl0});AW.nw.push(m.t)}
+ for(const m of AW_MS)if(!A.ms.some(x=>x.k===m.k)&&!(A.kn||[]).includes(m.k)&&m.f(c)){A.ms.push({k:m.k,s:pre.s,w:pre.lbl0});AW.nw.push(m.t)}
  if(c.title)A.tl=pre.s}catch(e){quiet('aw:awPost',e)}
  return extra}
 /* ----- rivalry week ----- */

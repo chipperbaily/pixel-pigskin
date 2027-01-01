@@ -40,12 +40,12 @@ const TRN_SOFT={c2:'Cover 2: the seam between the safeties, and the sideline beh
  gl62:'Goal line 6-2: everyone in the box. Play-action and fades.',pv:'Prevent: soft underneath. Run it and throw short.'};
 const trnBook=()=>{try{return(pbList()||[]).filter(p=>p&&p.name&&!pxOut(p))}catch(e){return[]}};
 const trnDefList=()=>{const adv=styShows('allDefenses');const b=DEF_BASIC_IDS.map(id=>DEFD.find(d=>d.id===id)).filter(Boolean);
- return adv?b.concat(dfAll().filter(d=>!DEF_BASIC_IDS.includes(d.id)&&!d.dfoOnly)):b};
+ return IQS.list(adv?b.concat(dfAll().filter(d=>!DEF_BASIC_IDS.includes(d.id)&&!d.dfoOnly)):b,adv)};
 const trnDefName=id=>{if(id==='RND')return'RANDOM';const d=DEFD.find(x=>x.id===id);return d?d.name:String(id).toUpperCase()};
 const trnCard=d=>{try{return d?(d.card||(typeof dfBasicId==='function'?dfBasicId(d.id):d.id)):null}catch(e){return d&&d.id}};
 
 /* ----- the door, and the PLAYBOOK to pick from ----- */
-function trnOpen(from){if(OL.on)return;TRN.from=from||'hp';trnClose();TRN.def=TRN.def==='RND'?'RND':pxDef(TRN.def);const defs=trnDefList();if(TRN.def!=='RND'&&!defs.some(d=>d.id===TRN.def))TRN.def='c3';TRN.play=pxTwin(TRN.play)||TRN.play;if(TRN.play!=='SUG'&&!trnBook().some(p=>p.name===TRN.play)&&!TRN_TK.test(TRN.play))TRN.play='SUG';trnGo()}
+function trnOpen(from){if(OL.on)return;TRN.from=from||'hp';trnClose();TRN.def=TRN.def==='RND'?'RND':pxDef(TRN.def);const defs=trnDefList();if(TRN.def!=='RND'&&!defs.some(d=>d.id===TRN.def)){const f=IQS.fold(TRN.def);TRN.def=defs.some(d=>d.id===f)?f:'c3'}TRN.play=pxTwin(TRN.play)||TRN.play;if(TRN.play!=='SUG'&&!trnBook().some(p=>p.name===TRN.play)&&!TRN_TK.test(TRN.play))TRN.play='SUG';trnGo()}
 function trnPick(def){trnClose();const el=document.createElement('div');el.id='trno';el.className='screen ovp on';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',def?'Pick a defense':'Pick a play');$('app').appendChild(el);
  BOK.pick=BOK.sub=def?'bd':'bo';BOK.pg=0;BOK.grp=[];pbUse();el.innerHTML='<div id="trnp" class="rkpg"></div>';el.firstChild.addEventListener('click',boTap);boDraw()}
 /* the PLAYBOOK answers: a play's name, a defense's id, 'any', or nothing (BACK) */

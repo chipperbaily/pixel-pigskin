@@ -1,0 +1,6 @@
+/* LEAGUE LOOP, bundle 5: LEAGUE > FRIENDS without internet asks once and then waits; it asked again and again without an end (the page stood still or used the battery and the cloud's reads). node v701of.js. covers 'mlg.js' */
+const H=require('./lk/lkh.js');const{check,summary,sleep}=H;
+(async()=>{const w=await H.newWorld(),cm=await H.commissioner(w,'OFF',818,{newLayout:true}),f=await H.friend(w,'p1');await f.join(cm.code,3,'ANN');const pp=f.pp,T=()=>f.env.w.document.getElementById('stand').textContent.replace(/\s+/g,' ');let n=0,mode='net';const a=pp.LN.test.ad,g0=a.get;a.get=(...x)=>{if(mode==='ok')return g0(...x);n++;return new Promise((_,r)=>setTimeout(()=>r(mode==='quota'?{code:'resource-exhausted'}:{cgKind:'net'}),3))};
+ for(const m of['net','quota']){mode=m;n=0;pp.MLG._f.k='';pp.MLG._f.tk='';pp.MLG._f.rows=null;pp.MLG._f.at=0;pp.MLG.toFriends();await sleep(600);check((m==='net'?'no internet':'the cloud is full')+': it asks once in .6 seconds',n>0&&n<=3,n+' times')}
+ check('the page says so',/No internet|could not be read/.test(T()),T().slice(0,300));mode='ok';await pp.MLG.look(true);check('UPDATE with internet shows the people',/ANN|YOU/.test(T())&&!/No internet|could not be read/.test(T()),T().slice(0,300));
+ const ok=summary('v701of');process.exit(ok?0:1)})().catch(e=>{console.log('CRASH',e.stack);process.exit(2)});

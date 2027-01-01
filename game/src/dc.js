@@ -48,7 +48,7 @@ function dcTags(id){
  const f=DC_FAM[id];if(f==='V')return['ANY CALL, WHEN YOU LEAD LATE','ANY CALL, EARLY IN THE GAME'];
  const a=dcFactors(id,'PASS')[0],b=dcFactors(id,'RUN')[0];
  return a<=b?['PASS','RUN']:['RUN','PASS']}
-const dcName=id=>{const d=DEFD.find(x=>x.id===defId(id));return d?d.name:'AUTO'};
+const dcName=id=>{const d=DEFD.find(x=>x.id===IQS.fold(defId(id)));return d?d.name:'AUTO'};
 /* ----- v3.07: defense cards, new pictures. One inline SVG per scheme (smooth vector drawing on a light background, the canvas style in claude/pixel-pigskin-defense-card-style.md), drawn from the game's own alignment code: the default offense (FM), the ball in the middle, every spot from the scheme's al() and as. The old pixel card art (drawDefCard and the dd* helpers) is gone. ----- */
 const DCS={S:9},dcPX=y=>+(y*DCS.S).toFixed(1),dcPY=x=>+((28-x)*DCS.S).toFixed(1);
 const DCC={red:'#C73A3A',cor:'#C4511F',teal:'#12805F',pur:'#6B5FD0',blu:'#2A6FBF',ink:'#2B2A27',gr:'#8A8678'};

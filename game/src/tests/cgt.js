@@ -90,7 +90,7 @@ async function mkEnv(o){o=o||{};
  const mods=makeFake(env);
  const dom=new JSDOM(HTML,{runScripts:'outside-only',pretendToBeVisual:true,url:o.url||'https://chipperbaily.github.io/',virtualConsole:vc,
   beforeParse(w){w.__PBPOFF=true;if(o.nowarm)w.__NOWARM=true;   /* v3.54: no sign-in warm-up (it would load the SDK before the import-failure case) */
-   w.__PARKOFF=true;w.__SQOFF=true;w.__CGAOFF=true;w.__SVUOFF=true;w.__CGDUPOK=true;   /* v4.74 (#156): the restore-as-new checks below use a code that is on this phone; section 8 turns the same-phone answer back on */   /* v3.60: the automatic upload is tested in v360.js */
+   w.__PARKOFF=true;w.__SQOFF=true;w.__CGAOFF=true;w.__SVUOFF=true;w.__CGDUPOK=true;w.__CGOVER=true;   /* v4.74 (#156): the restore-as-new checks below use a code that is on this phone; section 8 turns the same-phone answer back on */   /* v3.60: the automatic upload is tested in v360.js */
    const ctx=new Proxy({},{get:(t,k)=>k==='measureText'?(()=>({width:0})):(k in t?t[k]:(()=>{})),set:(t,k,v)=>{t[k]=v;return true}});
    w.HTMLCanvasElement.prototype.getContext=()=>ctx;
    let sd=(o.seed||20261119)|0; /* seeded Math.random: league generation is the same on every run, so the size search below is repeatable */
@@ -112,7 +112,7 @@ async function mkEnv(o){o=o||{};
  await sleep(5);
  env.pp=w.__pp;env.$=s=>w.document.querySelector(s);env.txt=s=>{const e=w.document.querySelector(s);return e?e.textContent.toUpperCase():''}; /* v2.11: menu text is sentence case since v2.08 ("No connection. Try again later"); these checks compare the words, so the text is read in caps. The case itself is checked by the sc() lines near the end of section 1 */
  env.tap=s=>{const b=w.document.querySelector(s);if(!b)throw new Error('no element '+s);b.click()};
- env.ls=()=>{const r=[];for(let i=0;i<w.localStorage.length;i++){const k=w.localStorage.key(i);let v=w.localStorage.getItem(k);if(k==='pixelPigskin.cloud'){try{const o=JSON.parse(v);for(const id in o.m){for(const f of ['w','f','ef'])delete o.m[id][f]}v=JSON.stringify(o)}catch(e){}}r.push([k,v])}return JSON.stringify(r.sort((a,b)=>a[0]<b[0]?-1:1))};   /* v3.60: the upload status fields (w, f, ef) of the cloud map may change on a failed upload */
+ env.ls=()=>{const r=[];for(let i=0;i<w.localStorage.length;i++){const k=w.localStorage.key(i);let v=w.localStorage.getItem(k);if(k==='pixelPigskin.cloud'){try{const o=JSON.parse(v);for(const id in o.m){for(const f of ['w','f','ef','t'])delete o.m[id][f]}v=JSON.stringify(o)}catch(e){}}r.push([k,v])}return JSON.stringify(r.sort((a,b)=>a[0]<b[0]?-1:1))};   /* v3.60: the upload status fields (w, f, ef) of the cloud map may change on a failed upload */
  env.map=()=>JSON.parse(w.localStorage.getItem('pixelPigskin.cloud')||'null');
  env.idx=()=>JSON.parse(w.localStorage.getItem('pixelPigskin.idx')||'[]');
  env.slot=id=>w.localStorage.getItem('pixelPigskin.s.'+id);
@@ -364,7 +364,7 @@ await R('restore, 10 s timeout (sign-in hangs)',{prep:()=>{A.auth.currentUser=nu
  ok(after.filter(e=>!JSON.parse(exp1).some(x=>x[0]===e.id)).every(e=>e.exp==null),'7 a league restored from the cloud has no backup timestamp set');
  const m=A.map();
  ok(m&&JSON.stringify(Object.keys(m).sort())==='["m","v"]'&&m.v===1,'7 pixelPigskin.cloud is {v:1, m:{...}} and nothing else');
- ok(Object.values(m.m).length>=2&&Object.values(m.m).every(e=>Object.keys(e).every(k=>['c','u','w','f','ef','k','gone'].includes(k))&&OWN_RE.test(e.c)&&Number.isInteger(e.u)),'7 every slot entry holds only the code (c), the upload time (u) and the v3.60 upload status (w, f, ef, k)');
+ ok(Object.values(m.m).length>=2&&Object.values(m.m).every(e=>Object.keys(e).every(k=>['c','u','w','f','ef','k','gone','t','o','mv'].includes(k))&&OWN_RE.test(e.c)&&Number.isInteger(e.u)),'7 every slot entry holds only the code (c), the upload time (u) and the v3.60 upload status (w, f, ef, k)');
  ok(Object.keys(m.m).every(id=>A.idx().some(e=>e.id===id)),'7 map keys are slot ids of existing leagues')}
 
 /* ================= 5. PRIVACY ================= */

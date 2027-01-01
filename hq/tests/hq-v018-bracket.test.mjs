@@ -73,6 +73,7 @@ for (const K of CASES) {
   await ph.finish();
   await refresh(p, 'league'); m = p.state().m; await p.click('#pvTabs [data-pv="b"]');
   const P2 = m.po;
+  if (K.ranking) check(K.label + ': after the final the list says FINAL RANKING and the champion is number 1 (0.52, #987)', /FINAL RANKING\. The champion is number 1\./.test(p.text()) && m.poll.r[0] === P2.ch && !/picks the national playoff field/.test(p.text()), m.poll.w + ' ' + m.poll.r[0] + ' ' + P2.ch);
   check(K.label + ': the season is done: champion known', P2.done && P2.ch != null);
   const winners = [...p.$$('.bkt.w')];
   const final = P2.rounds[P2.total - 1];

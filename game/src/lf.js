@@ -66,8 +66,8 @@ async function lfStep(act,auto){
   if(S!==s)return;
   await lnPull({force:true,meta:r.meta});if(S!==s)return;
   const nm=i=>{const t=s.std.teams[i],p=k.es&&k.es.rows?k.es.rows.find(x=>x.t===i):null;return String((p&&p.pn)||(t&&t.nm)||'A TEAM').toUpperCase()},w=r.res&&r.res.pending&&r.res.pending[0];
-  const W={open:'THE DRAFT',dr:'THE DRAFT',fa:'FREE AGENCY',cut:'THE ROSTER CHECK'},nx={open:'The draft is next.',dr:'FREE AGENCY is next.',fa:'The ROSTER CHECK is next.',cut:'SEASON '+s.std.ssn+' STARTS.'};
-  let label=r.stage==='open'?'The offseason is open. '+nx.open:r.held?W[r.stage]+' stopped at '+(w?nm(w.t):'a team')+': no '+(r.stage==='cut'?'cut list':'wish list')+' yet.'+(r.stage==='dr'&&r.res.picks?' '+r.res.picks.length+' picks were made.':''):W[r.stage]+' is done. '+nx[r.stage];
+  const W={open:'THE DRAFT',dr:'THE DRAFT',fa:'FREE AGENCY',cut:'THE CUTS'},nx={open:'The draft is next.',dr:'FREE AGENCY is next.',fa:'THE CUTS are next.',cut:'SEASON '+s.std.ssn+' STARTS.'};
+  let label=r.stage==='open'?'The offseason is open. '+nx.open:r.held?W[r.stage]+' stopped at '+(w?nm(w.t):'a team')+': no '+(r.stage==='cut'?'cut list':'wish list')+' yet.'+(r.stage==='dr'&&r.res.picks?' '+r.res.picks.length+' picks were made.':''):W[r.stage]+(r.stage==='cut'?' are':' is')+' done. '+nx[r.stage];
   if(r.held&&k.es&&k.es.waiting>1)label+=' '+k.es.waiting+' TEAMS ARE WAITING.';
   (r.ignored||[]).forEach(g=>{label+=' '+nm(g.t)+': the cut list did not fit, so it was not used.'});
   LNA.msg=label;LF.com=label;note=label}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Pigskin ADMIN v0.51</title>
+<title>Pixel Pigskin ADMIN v0.53</title>
 <style>
 /* Pixel Pigskin HQ: bright theme since 0.20 (a palette of variables; the old dark one is in backups\hq.html.pre_0.20), system fonts only. */
 :root{
@@ -371,7 +371,7 @@ var SDK_BASE = 'https://www.gstatic.com/firebasejs/';
 function openDb(X, app){ var u = navigator.userAgent || ''; return /AppleWebKit/.test(u) && !/Chrome|Chromium|Edg\/|OPR|Android/.test(u) ? X.initializeFirestore(app, {experimentalForceLongPolling:true}) : X.getFirestore(app); }
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var APP_NAME = 'hq-admin';
-var ADMIN_VERSION = '0.51';
+var ADMIN_VERSION = '0.53';
 var FREE = {reads:50000, writes:20000, deletes:20000, gib:1};       /* the Spark (free) plan, as assumed: the Firebase console Usage page has the real numbers */
 var HV_DAYS = 7, REP_LIMIT = 50, BAL_CAP = 10000, PAGE = 500, QUIET_DAYS = 14, WEEK_BX_MAX = 39000, DOC_MAX = 1048576;
 var LINKS = {

@@ -2,7 +2,7 @@
    1 13 yd or less from the goal line, two deep: the linebackers line up back, one deep: they crowd the ball; 2 the men underneath play on the line, or in front of it; 3 from the 2 a run scores clearly more often when two deep are SHOWN; 4 a disguise: they line up as the look, they play the real call;
    5 at midfield nothing of it; 6 nobody on a teammate's spot, nobody behind the end line. */
 const fs=require('fs'),path=require('path'),F=process.argv[2]||path.join(__dirname,'..','engine.js');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
-const src=fs.readFileSync(F,'utf8'),T=src.replace('root.PPENGINE={',()=>'root.__ev=c=>eval(c);root.PPENGINE={');
+const src=fs.readFileSync(F,'utf8').replace('const o={on:1,','const o={on:0,')/* #984: this suite tells of the brain before; PIQ.on=0 */,T=src.replace('root.PPENGINE={',()=>'root.__ev=c=>eval(c);root.PPENGINE={');
 let s=4321;const M=Object.create(Math);for(const k of Object.getOwnPropertyNames(Math))M[k]=Math[k];M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};const g={};new Function('Math','console','globalThis',T)(M,{log(){},warn(){},error(){}},g);
 const P=g.PPENGINE,E=v=>g.__ev(v);P.newGame({});P.S().dfx='advanced';E('G.eng=null;G.tut=null;G.pat=null;G.home=null;PERSONALITY=false;DB_ON=false;S.ro=S.ro||ensureRo()');
 const IX=n=>E(`S.plays.findIndex(p=>p.name==='${n}')`),med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];

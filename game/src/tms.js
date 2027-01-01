@@ -49,7 +49,9 @@ function gamesHtml(){const kept=bxSeason(S.id,null).list,L=glList().slice().reve
  return rows(h)}
 function historyHtml(){const A=S.aw&&S.aw.v===1?S.aw:{sea:[],ms:[]},L=(()=>{try{return LG()}catch(e){return null}})(),done=A.sea.find(x=>x.s===S.season),cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);let h='';
  if(!done){const r=L&&L.rec&&L.rec[L.me]||S,bw=rcpBestWin(glList());h+=row('Season '+S.season,(r.w|0)+'-'+(r.l|0)+(r.t?'-'+r.t:''),S.over?'Season over':'Playing now',bw?`Best: ${bw.score} over the ${up(String(bw.name).split(' ').pop())}`:'')}
- h+=A.sea.slice().reverse().map(r=>row('Season '+r.s,hmEsc(r.rec),r.res==='champion'?'CHAMPIONS':r.res==='missed the playoffs'?'No playoffs':hmEsc(cap(r.res)),r.mvp?'MVP '+hmEsc(r.mvp):'')).join('');
+ /* v6.97: a league of the account keeps no awards, so its old seasons were missing here: the team's record of every season from the league's own book */
+ const own=new Set(A.sea.map(r=>r.s)),me=S.stm|0,old=S.std?(S.std.hist||[]).filter(x=>x.s>=1&&x.s<S.season&&!own.has(x.s)&&x.st&&x.st[me]).map(x=>{const r=x.st[me];return{s:x.s,rec:r[0]+'-'+r[1]+(r[2]?'-'+r[2]:''),res:x.ch===me?'champion':x.ru===me?'lost final':''}}):[];
+ h+=A.sea.concat(old).sort((x,y)=>y.s-x.s).map(r=>row('Season '+r.s,hmEsc(r.rec),r.res==='champion'?'CHAMPIONS':r.res==='missed the playoffs'?'No playoffs':hmEsc(cap(r.res)),r.mvp?'MVP '+hmEsc(r.mvp):'')).join('');
  h+=A.ms.slice().reverse().map(m=>row('Milestone',hmEsc(cap(awMsT(m.k))),'Season '+m.s,hmEsc(sc(String(m.w)))).replace('<div>','<div class="ms">')).join('');return rows(h)}
 const TABS=[['season','SEASON',seasonHtml],['players','PLAYERS',playersHtml],['games','GAMES',gamesHtml],['history','HISTORY',historyHtml]];
 const statsHtml=()=>`<div class="tmss"><nav role="tablist" aria-label="Stats">${TABS.map(t=>`<button type="button" role="tab" class="${t[0]===D.tab?'on':''}" aria-selected="${t[0]===D.tab}" data-tm="t" data-t="${t[0]}">${t[1]}</button>`).join('')}</nav><div class="tmsb t-${D.tab}">${TABS.find(t=>t[0]===D.tab)[2]()}</div></div>`;

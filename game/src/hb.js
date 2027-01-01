@@ -63,7 +63,7 @@ $('gset').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
   else if(a==='rencancel'){HS.ren=false;openSet()}
   else if(a==='rensave'){const n=$('rnn');if(n&&S&&S.id&&hmRename(S.id,n.value)){HS.ren=false;openSet()}}
   else if(a==='acsv')acMoveAsk();
-  else if(a==='del'){const s=S,cc=s&&s.lnk&&s.lnk.code&&lnIsCommish(s)?s.lnk.code:null;if(!s||!s.id)return;QBOX.ask({t:'Delete '+lgNameOf(s)+'?',p:cc?'It is gone for good. Its code stops working too.':"It is gone for good. This can't be undone.",b:[['KEEP IT',()=>{}],['DELETE IT',()=>{S=null;delSlot(s.id);openMenu();if(cc)acDropCloud(cc)},'red']],safe:0})}   /* v2.75: deleting a league that is mine in the account also takes it out of the account list */
+  else if(a==='del'){const s=S,cc=s&&s.lnk&&s.lnk.code&&lnIsCommish(s)?s.lnk.code:null;if(!s||!s.id)return;QBOX.ask({t:'Delete '+lgNameOf(s)+'?',p:cc?'It is gone for good. Its code stops working too, and friends who play in it can\'t go on without you.':"It is gone for good. This can't be undone.",b:[['KEEP IT',()=>{}],['DELETE IT',()=>{S=null;delSlot(s.id);openMenu();if(cc)acDropCloud(cc)},'red']],safe:0})}   /* v2.75: deleting a league that is mine in the account also takes it out of the account list */
   else if(a==='help')openHelp();
   else if(a==='svup'){saveUpdate()}
   else if(a==='upg')QBOX.ask({t:'Make it a full league?',p:"Every team gets 40 players, with a draft and free agents after each season. It can't be undone.",b:[['MAKE IT FULL',xoUpTap],['NOT NOW',()=>{}]],safe:1});

@@ -112,7 +112,7 @@ const dfNew=()=>pxNew()&&!dfQuiz();
 function dfVarOf(d,id){const b=dfScheme(id),c=d.card?DEFD.find(x=>x.id===d.card)||d:d;if(!b)return d;const v=Object.create(b);v.name=c.name+' ('+(DEF_VNAME[id]||b.name)+')';v.card=c.id;return v}
 function dfTrips(){if(!G||!G.def||!G.recs||(G.def.card||G.def.id)!=='c4'||!dfNew())return false;const o=G.def,X=defCtx(G.recs,G.los,BD(),null),want=X.S.length>=3?'c4solo':'c4';if(o.id===want)return false;
  G.def=want==='c4'?DEFD.find(x=>x.id==='c4'):dfVarOf(o,want);if(!G.look||G.look===o||G.look.id===o.id)G.look=G.def;return true}
-function dfVar(d){try{const L=d&&(!dfxAdv()&&DEF_VAR[d.id]||DEF_VAR.c2&&DEF_VARN[d.id]&&dfNew()&&DEF_VARN[d.id]);   /* DEF_VAR is empty while PRACTICE's VARY is off (trnVaryOff) */
+function dfVar(d){try{const w=PIQ.version(d);if(w)return w;const L=d&&(!dfxAdv()&&DEF_VAR[d.id]||DEF_VAR.c2&&DEF_VARN[d.id]&&dfNew()&&DEF_VARN[d.id]);   /* DEF_VAR is empty while PRACTICE's VARY is off (trnVaryOff) */
  if(!L)return d;let t=0;for(const e of L)t+=e[1];let r=grn()*t,id=L[0][0];for(const e of L){r-=e[1];if(r<0){id=e[0];break}}
  if(id===d.id)return d;const b=dfScheme(id);if(!b)return d;const v=Object.create(b);v.name=d.name+' ('+(DEF_VNAME[id]||b.name)+')';v.card=d.id;return v}catch(e){return d}}
 /* the active set: BASIC (DEF_BASIC, 15 since v4.05; the 14 originals before) or ADVANCED (all 41). Online games always use BASIC. */
@@ -206,10 +206,13 @@ function memLean(){
   return w};
  return{mult,hint}}
 /* the schemes the computer may pick right now: the active set, and the goal-line fronts only on 3rd or 4th and 2 or less, or inside their 5 */
-const dfSy=()=>!!G&&(G.down>=3&&Math.max(0,G.fd-G.los)<=2||G.los>=95),dfAI=()=>{const sy=dfSy(),rz=!!G&&!G.dfo&&G.los>=80;return DFA().filter(d=>(!d.sy||sy)&&!(rz&&(d.fam||DC_FAM[d.id])==='V'))};   /* #698, #716: PREVENT guards the field behind it; inside the 20 there is none, whoever picks (level 5 picks by weights and still called it) */
+const dfSy=()=>!!G&&(G.down>=3&&Math.max(0,G.fd-G.los)<=2||G.los>=95),dfAI=c=>{const sy=dfSy(),rz=!!G&&!G.dfo&&(G.los>=80||COACH.pv&&!!G.recs&&!pvOK(c||dfCtx(false)));return DFA().filter(d=>(!d.sy||sy)&&!(rz&&(d.fam||DC_FAM[d.id])==='V'))};   /* #698, #716: PREVENT guards the field behind it; inside the 20 there is none, whoever picks (level 5 picks by weights and still called it) */
 /* v3.13: every pick, at every level, also leans by the SITUATION (defSit: down and distance, the clock and score, what you have called lately): weight x e^(SIT_K x score), the score held to -3..4, so a good call for the spot is a few times likelier and a bad one rarer; nothing is forced. */
 const SIT_K=.5;
-function pickWeighted(mine,only){const b=defBlitz(),L=tnLv()?null:memLean(),c=G&&G.recs&&!G.dfo?dfCtx(!!mine):null;if(G&&L)G.lh=L.hint;let t=0;const A=only?dfAI().filter(only):dfAI(),W=s=>(mine&&c&&!dfSpecialOK(s,c)?0:1)*(G&&G.htA==='deep'&&(s.hi|0)>=2?HT_DEEP:1)*(s.w||1)*defLean(s,b)*(L?L.mult(s):1)*(c?Math.exp((SIT_K+RKB.sit*rkB())*clamp(defSit(s,c),-3,4)):1);if(!A.length)return pickWeighted(mine);for(const s of A)t+=W(s);let r=grn()*t;for(const s of A){r-=W(s);if(r<=0)return s}return A[0]}
+/* COACH IQ: PREVENT belongs to a lead late in a half with field behind it. Ahead by 3 or less at the end of the game a field goal is enough for the other side, so from the 45 on he plays ordinary defense */
+const fgBeats=c=>c.ld>0&&c.ld<=3&&c.los>=45&&(G.half||G.clock<=G.qLen*2);
+const pvOK=c=>c.ld>0&&c.hr<=G.qLen*(c.ld>=9?2/3:1/3)&&!fgBeats(c);
+function pickWeighted(mine,only){const b=defBlitz(),L=tnLv()?null:memLean(),c=G&&G.recs&&!G.dfo?dfCtx(!!mine):null;if(G&&L)G.lh=L.hint;let t=0;const A=only?dfAI(c).filter(only):dfAI(c),W=s=>(mine&&c&&!dfSpecialOK(s,c)?0:1)*(G&&G.htA==='deep'&&(s.hi|0)>=2?HT_DEEP:1)*(s.w||1)*defLean(s,b)*(L?L.mult(s):1)*(c?Math.exp((SIT_K+RKB.sit*rkB())*clamp(defSit(s,c),-3,4)):1);if(!A.length)return pickWeighted(mine);for(const s of A)t+=W(s);let r=grn()*t;for(const s of A){r-=W(s);if(r<=0)return s}return A[0]}
 /* v3.88: the share of the pick weights a test gets (the counter family's base share, without the read) */
 function pwShare(test){const b=defBlitz(),c=G&&G.recs&&!G.dfo?dfCtx(false):null,A=dfAI(),W=s=>(s.w||1)*defLean(s,b)*(c?Math.exp(SIT_K*clamp(defSit(s,c),-3,4)):1);let t=0,k=0;for(const s of A){const w=W(s);t+=w;if(test(s))k+=w}return t?k/t:0}
 /* ---------- difficulty (v1.51): 1-10, 5 is the normal game. It only changes the defense ---------- */
@@ -262,7 +265,7 @@ function defSit(d,c){
  if(c.down>=3&&c.togo>=7)s+=.6*two+.6*dr8+.5*pr;   /* 3rd or 4th and 7+: drop-8, two-high and pressure all up (the defense mixes) */
  if((c.down>=3&&c.togo<=2)||c.los>=95)s+=.8*(d.sy?1:0)+.4*M;   /* short yardage or inside the 5: the goal-line fronts and man */
  if(c.los>=90)s-=(c.los>=95?GL_Z[1]:GL_Z[0])*Z;   /* #698: few soft zones near the goal (NFL man cover: 88% inside the 5, 50% from the 6 to the 10, 25% in the open field) */
- if((c.ld>=1&&c.ld<=8&&c.hr<=G.qLen/3)||(c.ld>=9&&c.hr<=G.qLen*2/3))s+=2.6*(fam==='V'?1:0)+1.2*dr8-1.5*pr;   /* a lead late: prevent and drop-8 strongly up, pressure strongly down */
+ if(COACH.pv&&fgBeats(c));else if((c.ld>=1&&c.ld<=8&&c.hr<=G.qLen/3)||(c.ld>=9&&c.hr<=G.qLen*2/3))s+=2.6*(fam==='V'?1:0)+1.2*dr8-1.5*pr;   /* a lead late: prevent and drop-8 strongly up, pressure strongly down */
  else if(c.ld<0&&c.hr<=G.qLen*2/3)s+=.6*pr; /* v4.42 (#101): late in a half = the last 2/3 of a quarter (was 120 s) */   /* trailing late: pressure up */
  if(c.lg>=5)s+=.5*two+.5*dr8;else if(c.sh>=5)s+=.4*M+.4*pr;   /* 5 of my last 8 were long: two-high and drop-8; 5 of 8 short or screens: man and pressure */
  return s}
@@ -276,12 +279,21 @@ function defScore(d,c){
  return s+defSit(d,c)}
 /* v3.07: the smart pickers see the active set; the goal-line fronts (gap8, gl62) are candidates only on 3rd or 4th and 2 or less, or inside the 5 */
 /* #698: PREVENT guards the field behind it; inside the 20 there is none (an easy defense's bad call was PREVENT on 1 play in 4 inside the 5) */
-function dfCand(c){return dfAI().map(d=>({d,s:defScore(d,c)+grn()*.3})).sort((a,b)=>b.s-a.s)}
+function dfCand(c){return dfAI(c).map(d=>({d,s:defScore(d,c)+grn()*.3})).sort((a,b)=>b.s-a.s)}
 function pickDef(){return dfVar(pickDef0())}   /* v4.05: the card, then the version it plays */
+/* COACH IQ: two moments where the clock decides the call, on every level, before habits, style and score.
+   LAST: one play is left before the half or the end, and a field goal is out of reach (or doesn't help): nobody gets behind them.
+   RUN: he is behind by two scores at most in the last half quarter and I only want the clock to run: he crowds the line, 4 times in 5. Before, a top level sent eight men into coverage there: 1st and 10 rewards fewer rushers. A pass beats it, and that is the choice I have. */
+const CO_DEF={last:{pv:5,drop8:3,c4:2},run:{bear:3,under:3,c3:1.5,b1:1,c0:1}},CO_RUNP=.8;
+function coachDef(){if(!COACH.dc||!G||!G.recs||G.dfo||G.tut||G.trn||G.online||OL.on||G.pat||G.ot)return null;const c=dfCtx(false),h2=G.half||G.clock<=G.qLen*2;
+ const last=c.hr<=5&&!(h2&&c.ld<0)&&(c.los<57||c.los<80&&h2&&c.ld>=4),run=!last&&h2&&c.ld<0&&c.ld>=-16&&G.clock<=G.qLen*.5&&!(c.down>=3&&c.togo>=7)&&!dfSy();
+ if(!last&&!(run&&grn()<CO_RUNP))return null;const W=CO_DEF[last?'last':'run'],L=DFA().map(d=>[d,W[dfxAdv()?dfBasicId(d.id):d.id]||0]).filter(x=>x[1]);let t=0;for(const x of L)t+=x[1];if(!t)return null;
+ let u=grn()*t;for(const x of L){u-=x[1];if(u<0)return x[0]}return L[L.length-1][0]}
 function pickDef0(){
  if(G){G.lh=null;G.tnPP=null}   /* v4.00: tnPP = the play read fired this snap; v2.56: the lean hint (see pickWeighted) */
  if(G&&G.tut&&TUT.on&&TUT.soft)return DEFD.find(d=>d.id==='c3');   /* v3.46: the guided drive: a 4-man rush and soft zone (COVER 3), no blitz, no disguise, until the first score */
  if(DEFFORCE)return DFA().find(d=>d.id===defId(DEFFORCE))||pickWeighted();
+ try{const r=coachDef();if(r)return r}catch(e){quiet('df:coachDef',e)}
  try{const r=tnPick();if(r)return r}catch(e){quiet('df:pickDef0',e)}   /* v3.88: the tendency read (tn.js) */
  try{const r=dsPick();if(r)return r}catch(e){quiet('df:pickDef0',e)}   /* v4.12: the opponent's defensive style (ds.js) */
  return pickDefBase()}
@@ -386,7 +398,7 @@ function alignDef(){
  try{tlAlign(D,all,l,bd)}catch(e){quiet('df:alignDef',e)}
  try{clAlign(D,all,l,bd)}catch(e){quiet('df:alignDef',e)}try{dbAlign(D,all,l)}catch(e){quiet('df:alignDef',e)}   /* #673: PIXEL's corners tight or off (rob.js) */
  try{motReapply()}catch(e){quiet('df:alignDef',e)}
- stkSep(all)}   /* v4.48: after a CHECK > SWAP the motion man and the defenders who moved stay on their motion spots (mo.js) */   /* v4.11: the blitz tell / bluff walk-up and the safety clue (tl.js), after the spacing */
+ stkSep(all);try{PIQ.line()}catch(e){quiet('df:iq',e)}}   /* v4.48: after a CHECK > SWAP the motion man and the defenders who moved stay on their motion spots (mo.js) */   /* v4.11: the blitz tell / bluff walk-up and the safety clue (tl.js), after the spacing */
 /* hand out the assignments at the snap of a pass */
 function assignDef(){
  const D=G.def;fitRoster(D);G.cover=[];G.zone=[];G.rush=[];G.bjs=null;
@@ -435,7 +447,8 @@ function assignDef(){
   const on=r=>G.cover.some(c=>c[1]===r)||G.zone.some(zz=>{const z=zz[1],dp=z.dep>=15,xa=dp?l+z.dep-9:l+1,xb=dp?1e9:l+z.dep+4;return pts(r).some(p=>Math.abs(p.y-z.y)<z.w&&p.x>=xa&&p.x<=xb)});
   for(let pass=0;pass<2;pass++)for(const r of G.recs){if(r.route==='block'||on(r))continue;
    let best=null,bd=99;for(const z of G.zone){if(z[1].dep>=15)continue;const q=Math.abs(z[0].y-r.y);if(q<bd){bd=q;best=z}}
-   if(best){G.zone.splice(G.zone.indexOf(best),1);G.cover.push([best[0],r])}}}}
+   if(best){G.zone.splice(G.zone.indexOf(best),1);G.cover.push([best[0],r])}}}
+ try{PIQ.vary()}catch(e){quiet('df:vary',e)}}
 /* v3.07 BANJO: 0.5 s after the snap the defenders of one group re-match by where the receivers went: the one who broke farthest OUT of the group goes to the outside defender, the one who broke farthest IN to the inside defender, the third to the deep defender. Called every frame of a pass from p2.js. */
 function banjoStep(p){
  const B=G.bjs;if(!B||B.done||p.t<.5)return;B.done=1;

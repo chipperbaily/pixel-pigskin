@@ -33,7 +33,8 @@ function bxBuild(gm,go){
  if(!S||!G||G.exh||!S.id)return null;
  const n=x=>Math.round(+x)||0,st=G.st,o=G.ost||{},sum=a=>(a||[]).reduce((t,v)=>t+(v|0),0);
  let season=bxSea(),wk,a=-1,b=-1;
- if(S.lnk){const g=LNK.game;if(!g||g.fun)return null;season=g.s|0;wk=g.w|0;a=S.stm|0;b=g.opp|0}
+ if(S.lnk){const g=LNK.game||(c=>c?{s:c.season,w:c.wkNo,opp:c.opp,fun:lnSimMarked(S,c)}:null)(lnCur(S));if(!g||g.fun)return null;   /* v6.98: RESUME GAME after the app was closed: LNK.game is gone, the week's game is meant (as in lnAfterGame); such a game had no box score at all */
+  season=g.s|0;wk=g.w|0;a=S.stm|0;b=g.opp|0}
  else{wk=S.phase==='reg'?(S.week|0):100+((S.lg?S.lg.po&&S.lg.po.round:S.round)|0);
   if(S.lg){a=S.std?S.stm|0:(typeof S.lg.me==='number'?S.lg.me:-1);b=G.opp&&G.opp.id!=null?G.opp.id|0:-1}}
  if(sum(G.qs&&G.qs.me)!==n(G.me)||sum(G.qs&&G.qs.op)!==n(G.op)){BXS.bad++;BXS.last='quarter scores do not add up to the final score';return null}   /* the check: the box's points are the final score */
@@ -56,8 +57,22 @@ function bxPull(s,weeks){try{
   let l;try{l=JSON.parse(d.bx)}catch(e){continue}if(!Array.isArray(l))continue;
   for(const r of l){if(!bxOk(r)||(r[2]!==me&&r[3]!==me))continue;
    const have=bxRead(s.id,r[0]).some(x=>x[1]===r[1]&&((x[2]===r[2]&&x[3]===r[3])||(x[2]===r[3]&&x[3]===r[2])));
-   if(!have&&bxPut(s.id,r))n++}}
+   if(!have&&bxPut(s.id,r))n++;
+   if(s.lnk&&r[2]===me&&(!(s.lnk.si>(d.t||0))||d.by===s.lnk.uid&&s.lnk.si-d.t<120000))bxLog(s,r)}}
  return n}catch(e){return 0}}
+/* v6.98: a league that moves to the account takes the box scores of this season along (ac.js asked for this since v3.82, it was never there): PLAYERS, the STATS buttons and THIS SEASON on the cards were empty after the move. {'season-week': the week's boxes} */
+function bxWeeksOf(s){const o={};for(const r of bxRead(s.id,s.std.ssn)){if(r[2]!==(s.stm|0))continue;const k=LNC.weekKey(r[0],r[1]);(o[k]=o[k]||[]).push(r)}for(const k in o)o[k]=JSON.stringify(o[k]);return o}
+/* v6.97: a game of mine that I played on my OTHER phone goes into this phone's game log too (S.gl, gl.js), made from its box: TEAM > STATS, the GAMES list and the player cards counted only the games of this phone.
+   The box doesn't say overtime, level or speed: 0, this phone's level, the middle. Top rusher and receiver by their places of today; a man who isn't in one of the seven places: none.
+   Not the games of the team's last owner: the week is older than my place in the league, unless I moved the league here myself (its weeks are written a moment before my place). */
+function bxLog(s,r){try{
+ const T=r[6][0],po=r[1]>=100,wk=po?-(r[1]-99):r[1]+1,nG=s.std.sch.length,L=Array.isArray(s.gl)?s.gl:(s.gl=[]);if(r[0]!==s.std.ssn||L.some(x=>x&&x[0]===r[0]&&x[1]===wk))return;
+ const g=s.std.res.find(x=>x.wk===(po?nG+r[1]-100:r[1])&&(x.h===r[2]&&x.a===r[3]||x.h===r[3]&&x.a===r[2]));if(!g||(g.h===r[2]?g.sc[0]!==r[4]||g.sc[1]!==r[5]:g.sc[1]!==r[4]||g.sc[0]!==r[5]))return;   /* only the result that counts */
+ const ro=s.std.teams[r[2]].ro,men=[['QB',0],['RB',0],['WR',0],['WR',1],['WR',2],['TE',0],['K',0]].map(([ps,sl])=>{const p=ro.find(q=>q.ps===ps&&q.sl===sl);return p?String(p.id):''}),n=v=>Math.max(0,v|0),best=(a,y)=>r[7][0].filter(l=>n(l[a+1])).sort((u,v)=>(v[y+1]|0)-(u[y+1]|0))[0],R=best(6,7),C=best(9,10);
+ L.push([r[0],wk,r[3],g.h===r[2]?1:0,r[4],r[5],0,Math.round(s.diff)||5,2,0,n(T[0]),n(T[16]),n(T[9]),n(T[2]),n(T[1]),n(T[3]),n(T[4]),n(T[5]),n(T[6]),n(T[7]),n(T[8]),n(T[11]),n(T[12]),
+  R?men.indexOf(String(R[0])):-1,R?n(R[7]):0,R?R[8]|0:0,R?n(R[9]):0,C?men.indexOf(String(C[0])):-1,C?n(C[10]):0,C?C[11]|0:0,C?n(C[12]):0]);
+ const I=s.gi||(s.gi={}),q=I[r[0]]||(I[r[0]]={b:men});if(q.b.join()!==men.join())(q.x||(q.x={}))[wk]=men;
+ const o=x=>x[0]*1000+(x[1]>0?x[1]:500-x[1]);L.sort((a,b)=>o(a)-o(b))}catch(e){quiet('bx:bxLog',e)}}
 /* ----- numbers of a season ----- */
 const bxAddV=(t,v)=>{for(let i=0;i<16;i++)t[i]=(t[i]|0)+(v[i]|0);return t};
 /* my season: per player id the 16 totals and the number of games, and the team line totals of the games I played by hand */

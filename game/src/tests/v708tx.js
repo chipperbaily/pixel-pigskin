@@ -1,0 +1,6 @@
+/* LEAGUE LOOP, bundle 6: SETUP of an account league doesn't say that the coach spends the credits there (he doesn't), and deleting it says what it means for friends. node v708tx.js. covers 'stp.js','hb.js','mlg.js' */
+const H=require('./lk/lkh.js');const{check,summary,sleep}=H;
+(async()=>{const w=await H.newWorld(),cm=await H.commissioner(w,'TX',959,{newLayout:true}),f=await H.friend(w,'p1');f.pp.LN.test={ad:cm.ad,uid:cm.uid,email:'b@example.com'};await f.join(cm.code,0,'BOSS');const pp=f.pp,D=f.env.w.document,g=()=>D.getElementById('gset'),click=e=>e.dispatchEvent(new f.env.w.MouseEvent('click',{bubbles:true}));pp.LN.test={ad:cm.ad,uid:cm.uid,email:'b@example.com'};await pp.lnPull({force:true});
+ pp.MLG.setup(pp.S().id);const a=pp.STP.line('autoup');check('the account league: he spends them himself',/account you spend your credits yourself/.test(a)&&!/The coach spends/.test(a),a);
+ const b=D.createElement('button');b.dataset.hs='del';g().appendChild(b);click(b);if(b.onclick)b.onclick();await sleep(20);const q=(D.getElementById('qbox')||{textContent:''}).textContent;check('deleting it: what it means for friends',/friends who play in it can't go on without you/.test(q),q);
+ const ok=summary('v708tx');process.exit(ok?0:1)})().catch(e=>{console.log('CRASH',e.stack);process.exit(2)});

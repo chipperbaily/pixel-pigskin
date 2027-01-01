@@ -10,11 +10,13 @@ const online=()=>OL.on&&!!G&&!G.dfo;
 const wide=()=>innerWidth>=1000&&innerHeight>=600&&innerWidth>innerHeight,per=()=>wide()?15:KC.PER;
 const famOf=id=>{const f=DC_FAM[id]||'Z';return FAM.findIndex(g=>g[1].includes(f))};
 /* the calls that are most alike stand side by side */
-const ORDER=['c2','c4','c6','c3','under','drop8','c1','c2m','2mrat','fz','b1','c0','bear','gl62','pv'],rank=id=>{const i=ORDER.indexOf(id);return i<0?99:i},sorted=()=>DFA().slice().sort((a,b)=>famOf(a.id)-famOf(b.id)||rank(a.id)-rank(b.id));
+const ORDER=['c2','c4','c6','c3','under','drop8','c1','c2m','2mrat','fz','b1','c0','bear','gl62','pv'],rank=id=>{const i=ORDER.indexOf(id);return i<0?99:i},sorted=()=>IQS.list(DFA()).slice().sort((a,b)=>famOf(a.id)-famOf(b.id)||rank(a.id)-rank(b.id));
+/* the kinds that have a defense (v7.02: PIXEL's seven have none of the RUN kind) */
+const kinds=()=>{const L=sorted();return FAM.map((g,k)=>[k,g[0]]).filter(x=>L.some(d=>famOf(d.id)===x[0]))};
 const PICKS={basic:['c1','fz','c4','bear','c6','b1','c2'],adv:['lurk','creep','c4solo','bear2','c6','mug','c2']};
-const last=()=>{const p=DC.D&&DC.D.prev||G.dcLast||T.o&&T.o.call;return p?defId(p):''};
+const last=()=>{const p=DC.D&&DC.D.prev||G.dcLast||T.o&&T.o.call;return p?IQS.fold(defId(p)):''};
 /* the ids a tab holds */
-function list(k){if(k!=='TOP')return sorted().filter(d=>famOf(d.id)===+k).map(d=>d.id);const all=new Set(DFA().map(d=>d.id)),L=[...new Set([dcSug,last(),...PICKS[dfxAdv()?'adv':'basic'].map(defId),...sorted().map(d=>d.id)])].filter(i=>all.has(i));return L.slice(0,per())}
+function list(k){if(k!=='TOP')return sorted().filter(d=>famOf(d.id)===+k).map(d=>d.id);const all=new Set(sorted().map(d=>d.id)),L=[...new Set([dcSug,last(),...PICKS[dfxAdv()?'adv':'basic'].map(i=>IQS.fold(defId(i))),...sorted().map(d=>d.id)])].filter(i=>all.has(i));return L.slice(0,per())}
 const card=id=>{const d=DEFD.find(x=>x.id===id),sug=dcSug===id,lc=!sug&&id===last();return KC.card({at:`data-dc="${id}"`,n:d.name,w:dcCard(d),pic:KC.def(d),tag:sug?'TRY IT':lc?'LAST CALL':T.tab==='TOP'?FAM[famOf(id)][0]:'',tc:sug?'y':'',ring:sug,info:`data-dci="${id}"`,aria:'Call '+d.name+'. '+dcCard(d)+(sug?' The game suggests it.':lc?' Your last call.':'')})};
 /* the quarter and its clock at this down (G.clock stands still until their drive is over) */
 function when(c){const g=Object.create(G);g.clock=c;const q=qLbl(g),n=/^Q[1-4]$/.test(q)?+q[1]:0,s=n?Math.ceil(Math.max(0,c-(4-n)*G.qLen)):Math.ceil(c);return q+' '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -39,13 +41,13 @@ const note=()=>online()&&DC.on?'<p class="dnpz" role="status">The clock keeps ru
 function clock(){try{const c=$('olcd');if(!c)return;const n=+(/\d+/.exec(c.textContent)||[99])[0];c.classList.toggle('hot',n<=10);const m=document.querySelector('[data-dncd]');if(m){m.textContent=c.textContent;if(!DC.on)m.parentNode.remove()}}catch(e){quiet('dcn:clock',e)}}
 const KEYS=[['D-PAD','Move',''],['A','Call it','a'],['Y','Info','y'],['X','Auto','x'],['START','Menu','']];
 const row=(at,n,w)=>[at,n,w,''];
-function paint(e){dcSug=defId(dcAutoPick());if(DC.sel!=='auto'&&!DFA().some(d=>d.id===DC.sel))DC.sel='auto';if(T.g!==DC.n){T.g=DC.n;T.tab='TOP';T.pg=0;T.pan=''}
+function paint(e){dcSug=IQS.fold(defId(dcAutoPick()));if(DC.sel!=='auto'&&!DFA().some(d=>d.id===DC.sel))DC.sel='auto';if(T.g!==DC.n){T.g=DC.n;T.tab='TOP';T.pg=0;T.pan=''}
  const L=list(T.tab),n=Math.max(1,Math.ceil(L.length/per())),rest=!!DC.D||online(),alw=!OL.on&&!G.dfo;T.pg=(T.pg%n+n)%n;
- const head=`${n3Touch()?`<button type="button" class="kx kmn" data-dcmn aria-label="Menu">${KC.MENU}</button>`:''}${where()}${KC.tabs([['TOP','TOP PICKS'],...FAM.map((g,k)=>[k,g[0]])],T.tab,'data-dct','Kinds of defense')}${KC.pager(T.pg,n)}<i class="ksp"></i>${rest||alw?KC.btn('data-dcpan="auto" aria-haspopup="dialog"','AUTO','',1):''}${OL.on||!styShows('bookOptions')?'':KC.btn('data-dcpan="book" aria-haspopup="dialog"','PLAYBOOK',dfxAdv()?'ADVANCED':'BASIC')}`;
+ const head=`${n3Touch()?`<button type="button" class="kx kmn" data-dcmn aria-label="Menu">${KC.MENU}</button>`:''}${where()}${KC.tabs([['TOP','TOP PICKS'],...kinds()],T.tab,'data-dct','Kinds of defense')}${KC.pager(T.pg,n)}<i class="ksp"></i>${rest||alw?KC.btn('data-dcpan="auto" aria-haspopup="dialog"','AUTO','',1):''}${OL.on||!styShows('bookOptions')?'':KC.btn('data-dcpan="book" aria-haspopup="dialog"','PLAYBOOK',dfxAdv()?'ADVANCED':'BASIC')}`;
  e.innerHTML=KC.page(head,under(),L.slice(T.pg*per(),(T.pg+1)*per()).map(card).join(''),wide()?'w':'')+`<footer class="dnf" aria-hidden="true">${KEYS.map(k=>`<span><kbd class="dnk ${k[2]}">${k[0]}</kbd>${k[1]}</span>`).join('')}</footer>`+
   (T.pan==='auto'?KC.panel('LET THE GAME CALL IT',[...(rest?[row('data-dcr="rest"','THE REST OF THIS DRIVE','It asks you again on their next drive.')]:[]),...(alw?[row('data-dcr="always"','ALWAYS','It stops asking. Turn it back on in SETTINGS.')]:[])]):T.pan==='book'?levels(''):'');
  KC.after(e);pad();try{if(OL.on)olBarSync()}catch(x){quiet('dcn:paint',x)}}
-const levels=foot=>{const a=dfxAdv();return KC.panel('PLAYBOOK',[['data-dfx="basic"','BASIC','The main defenses',DEF_BASIC.length,!a],['data-dfx="advanced"','ADVANCED','Every defense',dfAll().length,a]],foot)};
+const levels=foot=>{const a=dfxAdv();return KC.panel('PLAYBOOK',[['data-dfx="basic"','BASIC','The main defenses',IQS.list(DEF_BASIC,0).length,!a],['data-dfx="advanced"','ADVANCED','Every defense',IQS.list(dfAll(),1).length,a]],foot)};
 /* the game's own call for this down (X on the keyboard and the controller) */
 function auto(){if(!DC.on)return;DC.sel='auto';dcGo()}
 /* the button line and the X show only while a controller is in use */
@@ -68,4 +70,4 @@ queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{DCN})}catch(e)
 engOn('DEF_CALL',D=>dcAsk(D.start,D));   /* their drive, before each down (p3.js ddStep) */
 /* the drive was called down by down: its report opens at the end, you have seen the plays */
 const seen=()=>!!(G&&G.dd&&G.dd.calls&&G.dd.calls.length);
-return{paint,first,ask,picked,note,seen,auto,esc:dnEsc,levels,sorted,famOf,FAM,_t:T}})();
+return{paint,first,ask,picked,note,seen,auto,esc:dnEsc,levels,sorted,famOf,kinds,FAM,_t:T}})();

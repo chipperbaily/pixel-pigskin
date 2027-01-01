@@ -6,7 +6,7 @@ const fs=require('fs');const NEW=process.argv[2]||'/home/claude/pp/engine.js',OL
 function load(txt){const M=Object.create(Math);let s=1;M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};const g={};new Function('Math','console','globalThis',txt)(M,{log(){},warn(){},error(){}},g);const E=g.PPENGINE;E.g=g;return E}
 function game(E,seed,dfo){E.newGame({dfo:!!dfo});E.G().rs=seed;let n=0,rnd=(()=>{let s=seed;return()=>{s=(s*48271)%2147483647;return s/2147483647}})();
  while(E.G().mode!=='over'&&n++<40000){E.bot(rnd);E.step(.033)}const G=E.G();return [G.me,G.op,n,G.st.comp,G.st.att,G.st.pyd].join(',')}
-const T0=fs.readFileSync(NEW,'utf8');   /* v4.33: no old engine needed any more */
+const T0=fs.readFileSync(NEW,'utf8').replace('const o={on:1,','const o={on:0,')/* #984: this suite tells of the brain before; PIQ.on=0 */;   /* v4.33: no old engine needed any more */
 const T=T0.replace("let PERSONALITY=true;","let PERSONALITY=true;globalThis.__ds=()=>({dsStyleOf,dsGame,dsScout,dsBeats,coachNote,pickDef,dDisg,DS_STY,DS_KEYS,setP:v=>{PERSONALITY=v},G,S,chPick,CHEAT_P});");
 const off=T0.replace("let PERSONALITY=true;","let PERSONALITY=false;").replace("let TELL_ON=true,HT_ON=true;","let TELL_ON=false,HT_ON=false;").replace("let ROB_ON=['lurk','c3','2mrat'],ROT_TRIPS=5;","let ROB_ON=[],ROT_TRIPS=0;");
 for(const sd of [20261211,777]){const a=game(load(off),sd),b=game(load(off),sd);ok(a===b,'all off: seed '+sd+' : the same seed twice gives the same game ('+a+') (v4.33: the pin to v4.09 is retired; v4.29 moved the line)')}

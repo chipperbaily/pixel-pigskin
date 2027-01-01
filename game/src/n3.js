@@ -273,7 +273,7 @@ function n3BtwState(md){const B=N3.B;if(!B)return null;
  const C=N3.B;try{C.b.step(ANIM_DT||1/60)}catch(e){N3.B=null;N3.berr=String(e&&e.message||e);return null}
  if(C.b.set())C.seen=1;
  const S=C.b.state;if(!S.targets)S.targets=[];return S}   /* v6.81: the walk has no targets; the view draws it as it is when the last thing it drew was a film stopped in mid-play (the WHY? page, a replay), and broke on that */
-const n3Held=()=>{try{return!!(G&&n3Game()&&N3.dr&&N3.cv&&!N3.cv.hidden&&G.mode==='banner'&&G.bn&&!G.bn.tdc&&!(G.bn.pre>0))}catch(e){return false}};
+const n3Held=()=>{try{return!!(G&&!FUNG.rp&&n3Game()&&N3.dr&&N3.cv&&!N3.cv.hidden&&G.mode==='banner'&&G.bn&&!G.bn.tdc&&!(G.bn.pre>0))}catch(e){return false}};
 function n3Next(){try{if(!n3Held())return false;G.bn.left=0;N3.nxh=performance.now()+800;return true}catch(e){return false}}
 addEventListener('pointerdown',e=>{try{if(!n3Held())return;const t=e.target;if(!t||!t.closest||!t.closest('#n3gl,#n3ov,#n3bn,#cv,#cfg,#ctp'))return;e.preventDefault();e.stopPropagation();SWQ.hold(e);n3Next()}catch(x){quiet('n3:on pointerdown',x)}},true);
 addEventListener('keydown',e=>{try{if(!n3Held()||e.repeat||!(e.key===' '||e.key==='Enter'))return;const a=document.activeElement;if(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(a.tagName))return;e.preventDefault();e.stopImmediatePropagation();n3Next()}catch(x){quiet('n3:on keydown',x)}},true);

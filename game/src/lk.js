@@ -115,13 +115,40 @@ async function lnEnter(lg,code,idx,nm,uid,ad){
  const meta=mg.data,parts=await LNC.readParts(ad,info.lg,meta,null),L=LNC.buildLeague(meta,parts.teamDocs,parts.weeks,parts.hist),ch=parts.teamDocs[idx];
  const cr0=typeof ch.cr==='number'&&ch.cr>0?ch.cr:(Array.isArray(ch.up)&&ch.up.length?0:3);       /* a fresh team starts with 3 credits like a new local league; a team that already spent is not given them again */
  const s={name:L.teams[idx].nm,ci:0,season:L.ssn,week:0,w:0,l:0,t:0,credits:cr0,phase:'reg',round:0,over:null,champs:0,qLen:90,last:'',std:L,stm:idx,stx:{relief:1,drv:1},
-  lnk:{lg:info.lg,code:info.code,idx:idx,uid:uid,nm:nm,lastMeta:lnMetaOf(meta),lastSync:Date.now(),st:null,queue:[],cs:0,cw:'',note:'',un:Array.isArray(ch.up)?ch.up.length:0,l2:LNC.layoutOf(meta)===2?1:0}};
+  lnk:{lg:info.lg,code:info.code,idx:idx,uid:uid,nm:nm,lastMeta:lnMetaOf(meta),lastSync:Date.now(),st:null,queue:[],cs:0,cw:'',note:'',un:Array.isArray(ch.up)?ch.up.length:0,l2:LNC.layoutOf(meta)===2?1:0,si:((parts.slots||{})[String(idx)]||{}).since||0}};
  const ex=LNC.humanExtras(ch);if(ex.yp){s.yp=ex.yp;s.pv=ex.pv||{}}   /* v2.54: YOUR PLAYERS comes from my team document */
  stdSync(s);lnDerive(s);s.last=lnLast(s);
  if(s.lnk.l2)lnXApply(s,ch);
+ lnCrPull(s,ch);if(s.lnk.cb==null)s.lnk.cb=s.credits;   /* a new phone has nothing of its own to add */
  lfEntries(s,meta,L,parts);
- S=s;saveNow();bxPull(s,parts.weeks);   /* v2.86: boxes of this team's games that are already in the week documents */
+ S=s;saveNow();if(bxPull(s,parts.weeks))saveNow();   /* v2.86: boxes of this team's games that are already in the week documents */
  if(s.lnk.xd)lnXSoon();return s}
+
+/* ---------- v6.97: ONE PERSON, TWO PHONES. The credits and the titles were each phone's own: the same team had 42 on the phone and 38 on the tablet, and 3 (and no titles) on a new one.
+   Now my team document holds them: cr = the credits, stx.cs = {i: since when the team is mine, b: the last season whose start credits are in cr, l: the last season whose title is, n: titles, w: the last game that is paid, k: 1 = he manages everybody (KEY PLAYERS off)}.
+   k.cb = the cloud's cr this phone last saw; what it earned or spent since goes up as a difference, so two phones add up. k.pb = the bonuses in that difference, [kind, season or game, credits]: one the other phone has brought already is dropped. ---------- */
+const lnWkV=w=>{const a=String(w||'').split('-');return a.length===2?a[0]*1000+ +a[1]:-1};
+function lnCrEv(s,t,v,c){const k=s.lnk;if(!k.l2)return;(k.pb=k.pb||[]).push([t,v,c]);if(k.pb.length>60)k.pb.shift();k.xd=1}
+const lnCrOf=(k,d)=>{const g=d&&d.stx&&d.stx.cs;return g&&typeof g==='object'&&g.i===k.si&&Number.isInteger(g.b)&&Number.isInteger(g.n)?g:null};
+const lnCrIn=(g,e)=>e[0]==='s'?e[1]<=g.b:e[0]==='t'?e[1]<=(g.l|0):e[1]===g.w;
+/* my credits and titles put together with what my team document holds. q = the mark of one write: found in the document although no answer came, that write did land and isn't counted twice */
+function lnCrMix(s,d){
+ const k=s.lnk,g=lnCrOf(k,d);if(k.sq&&g&&g.q===k.sq.q)lnCrSent(s,k.sq.m,k.sq.b);
+ const me={i:k.si,b:s.std.ssn,l:k.cs|0,n:s.champs|0,w:k.cw||'',k:s.kp==='all'?1:0};
+ if(!g)return{cr:Math.max(0,s.credits|0),cs:me};            /* nobody wrote it yet: what this phone has */
+ const c=Math.max(0,d.cr|0);let cr,n=g.n;
+ if(k.cb==null){cr=Math.max(c,s.credits|0);n=Math.max(n,me.n)}   /* a phone from before the update meets the other one: nobody loses */
+ else{let df=(s.credits|0)-k.cb;for(const e of k.pb||[]){if(lnCrIn(g,e))df-=e[2];else if(e[0]==='t')n++}cr=Math.max(0,c+df)}
+ return{cr,cs:{i:k.si,b:Math.max(g.b,me.b),l:Math.max(g.l|0,me.l),n,w:lnWkV(me.w)>lnWkV(g.w)?me.w:g.w||'',k:k.kx||g.k===undefined?me.k:k.cb==null?Math.max(me.k,g.k):g.k}}}
+function lnCrPut(s,m,base,keep){const k=s.lnk;s.credits=m.cr;s.champs=m.cs.n;k.cs=Math.max(k.cs|0,m.cs.l);if(lnWkV(m.cs.w)>lnWkV(k.cw))k.cw=m.cs.w;k.cb=base;k.pb=keep;if(m.cs.k&&!k.kx)s.kp='all';else if(!k.kx)delete s.kp}
+/* after a pull: the other phone's credits come in; what only this phone has goes up with the next send */
+function lnCrPull(s,d){const k=s.lnk;if(!k||!k.l2||!d||!k.si)return;const g=lnCrOf(k,d);if(!g){k.xd=1;return}
+ const m=lnCrMix(s,d),c=Math.max(0,d.cr|0),keep=(k.pb||[]).filter(e=>!lnCrIn(g,e));lnCrPut(s,m,c,k.cb==null?[]:keep);if(m.cr!==c||keep.length||m.cs.n!==g.n||k.kx)k.xd=1}
+/* written: what was earned or bought while it was on its way stays a difference */
+function lnCrSent(s,m,b){const k=s.lnk;if(!m||k.sq&&k.sq.m!==m)return;k.sq=null;if(k.kx===m.cs.k+1)k.kx=0;const c=(s.credits|0)-b.c,t=(s.champs|0)-b.t;lnCrPut(s,m,m.cr,(k.pb||[]).slice(b.n));s.credits+=c;s.champs+=t}
+/* into the document nd (from d): the sum, or nothing when it holds it already */
+function lnCrDoc(s,d,nd){const k=s.lnk,m=lnCrMix(s,d),g=lnCrOf(k,d),b={c:s.credits|0,t:s.champs|0,n:(k.pb||[]).length};
+ const q=g&&['b','l','n','w','k'].every(x=>g[x]===m.cs[x])&&m.cr===(d.cr|0)?g.q:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);if(q!==undefined)m.cs.q=q;k.sq={q,m,b};nd.cr=m.cr;const sort=o=>Object.fromEntries(Object.keys(o).sort().map(x=>[x,o[x]]));nd.stx=sort(Object.assign({},nd.stx,{cs:sort(m.cs)}))}   /* sorted, as the cloud gives it back: the same again isn't written again */
 
 /* ---------- PULL ---------- */
 /* the weeks and rounds the local record already has, as the week documents readParts keeps in its cache (same keys, same rows) */
@@ -151,12 +178,13 @@ function lnPull(o){
     sgd=await lnTakeover(ad,k,uid,c.email,meta,sgd);
     if(!sgd){k.st='claimed';save();return{kind:'claimed'}}}
    else if(c.email&&!sgd.g){try{await ad.update(lnPath.slot(k.lg,k.idx),{g:c.email})}catch(e){quiet('lk:lnPull',e)}}   /* v2.43: my verified email goes on my slot once, so another phone can take the team over after a Google sign-in */
-   k.st=null;k.err='';
+   k.st=null;k.err='';if(sgd.since)k.si=sgd.since;
    const L=s.std;let same=meta.season===L.ssn&&meta.wk===L.wk&&meta.ph===L.ph;
    if(same&&L.wk>=lnNG(L)&&meta.updatedAt!==(k.lastMeta||{}).u){   /* the playoffs: the meta's week number does not change between the semifinals and the final, so look for the round's document itself (one read) */
     const n=STD.nextGames(L);
     if(n.kind==='po'){const g=await ad.get(lnPath.week(k.lg,L.ssn,lnWkNo(L,n)));if(g.exists)same=false}}
    if(same&&LNC.inOffseason(meta)&&meta.updatedAt!==(k.lastMeta||{}).u)same=false;   /* v2.61: a held step of the Full offseason changes the league without changing the phase */
+   if(same&&o.mine&&k.l2&&!o.force){const g=await ad.get(lnPath.team(k.lg,k.idx));if(g.exists&&((g.data.cr|0)!==(k.cb|0)||(Array.isArray(g.data.up)?g.data.up.length:0)!==(k.un|0)))same=false}   /* v6.97: my other phone bought or earned something this week */
    if(same&&!o.force){
     const q=lnSubItem(s);   /* my result of this week is in the cloud: look at it once, so a result the commissioner voided is seen */
     if(q&&q.st==='sent'){const sd=await ad.get(lnPath.sub(k.lg,q.s,q.w,k.idx));if(!sd.exists){q.st='void';q.e='The commissioner removed your result. PLAY AGAIN to send a new one.'}}
@@ -193,8 +221,8 @@ function lnTake(s,nL,meta,old,seasonMoved,chunk){
  const k=s.lnk,ch0=s.champs|0,snap=seasonMoved&&s.std&&s.std.teams&&s.std.teams[s.stm|0]?stdSnap(s.std.teams[s.stm|0]):null,ps=s.std&&s.std.ssn;   /* v2.45: my roster before the commissioner's offseason, for YOUR PLAYERS */
  k.note='';
  let cs0=null;try{if(seasonMoved)bxFold(s);cs0=bxCsOf(s)}catch(e){quiet('lk:lnTake',e)}   /* v2.86: my players' by-hand career (cs) is not in the cloud: it is carried over to the rebuilt roster */
- if(seasonMoved){const ny=ps?Math.max(1,nL.ssn-ps):1;s.credits+=CR_EARN.season*ny;lnSeasonMoved(s);          /* the 3 credits the local offseason would have given, for every season that began while I was away; unsent results and upgrades of the old season are dropped here */
-  if(ps)for(const h of nL.hist||[])if(h.s>=ps&&h.s<nL.ssn&&h.s!==k.cs&&h.ch===(s.stm|0)){k.cs=h.s;s.champs=(s.champs|0)+1}}   /* v6.76: a title won while this phone wasn't looking (the final and the offseason came before I opened the game) counts too */
+ if(seasonMoved){const ny=ps?Math.max(1,nL.ssn-ps):1;s.credits+=CR_EARN.season*ny;for(let y=nL.ssn-ny+1;y<=nL.ssn;y++)lnCrEv(s,'s',y,CR_EARN.season);lnSeasonMoved(s);          /* the 3 credits the local offseason would have given, for every season that began while I was away; unsent results and upgrades of the old season are dropped here */
+  if(ps)for(const h of nL.hist||[])if(h.s>=ps&&h.s<nL.ssn&&h.s!==k.cs&&h.ch===(s.stm|0)){k.cs=h.s;s.champs=(s.champs|0)+1;lnCrEv(s,'t',h.s,CR_EARN.title)}}   /* v6.76: a title won while this phone wasn't looking (the final and the offseason came before I opened the game) counts too */
  const myLk=k.xl&&s.std&&s.std.teams&&s.std.teams[s.stm|0]?(x=>({nm:x.nm,lk:x.lk,lo:x.lo}))(s.std.teams[s.stm|0]):null;   /* v2.98: a look I changed that is not in my team document yet */
  s.std=nL;bxCsPut(s,cs0);
  if(myLk&&nL.teams&&nL.teams[s.stm|0]){const x=nL.teams[s.stm|0];if(myLk.nm)x.nm=myLk.nm;if(myLk.lk)x.lk=myLk.lk;if(myLk.lo)x.lo=myLk.lo;else delete x.lo}   /* the pull must not wipe it: it goes up first (lnFlush), and this keeps it if a pull comes before */
@@ -202,8 +230,10 @@ function lnTake(s,nL,meta,old,seasonMoved,chunk){
  lnReapply(s,chunk);                                       /* my upgrades that are not in the cloud yet go back onto the pulled roster */
  {const ex=seasonMoved?LNC.humanExtras(chunk):null;if(ex&&ex.yp){s.yp=ex.yp;s.pv=ex.pv||{}}else if(snap)try{stdYourSet(s,snap,ps)}catch(e){quiet('lk:lnTake',e)}}   /* v2.54: YOUR PLAYERS is read from my team document (the commissioner's offseason wrote it); a league made before lg-cloud 1.1 works it out here as before */
  if(k.l2)lnXApply(s,chunk);
- stdSync(s);lnDerive(s);s.last=lnLast(s)||s.last;
+ const ch1=s.champs|0;stdSync(s);lnDerive(s);if((s.champs|0)>ch1)lnCrEv(s,'t',nL.ssn,CR_EARN.title);s.last=lnLast(s)||s.last;
  if((s.champs|0)>ch0)s.credits+=CR_EARN.title*((s.champs|0)-ch0);      /* the title bonus of a local league, given when the pulled season shows my team as the champion */
+ lnCrPull(s,chunk);
+ try{const o=S===s&&gsPeek();if(o&&!o.exh&&!gsMatch(o)){gsClear();lnNote(k,'The league moved on. Your half played game against '+o.g.opp.name+' ('+o.g.me+'-'+o.g.op+') is gone.')}}catch(e){quiet('lk:lnTake',e)}   /* v6.98: it was gone without a word */
  lnReconcile(s,seasonMoved);
  if(seasonMoved)s.last='OFFSEASON - THE COMMISSIONER STARTED SEASON '+nL.ssn;
  return s}
@@ -271,7 +301,7 @@ function lnRefresh(){
   else if(UI.scr==='menu'&&HOME.tab==='lg'&&$('mbody'))renderHome()}catch(e){quiet('lk:lnRefresh',e)}}
 function lnShown(el){if(S&&S.lnk&&(el==='hub'||el==='stand'||el==='ofs'))lnWatch();else if(LNK.w)lnUnwatch()}
 /* opening a linked league from MY LEAGUES: pull now (the screen is drawn first, then updated) */
-function lnOpen(){if(!S||!S.lnk)return;if(lnHostOK())lnPull().then(()=>{lnRefresh();const k=S&&S.lnk;if(k&&k.note)notice(k.note);if(lnPending(S))lnFlush()},()=>{})}
+function lnOpen(){if(!S||!S.lnk)return;if(lnHostOK())lnPull({mine:true}).then(()=>{lnRefresh();const k=S&&S.lnk;if(k&&k.note)notice(k.note);if(lnPending(S))lnFlush()},()=>{})}
 
 /* ---------- leaving the link: the league stays on the device as a NORMAL local Standard league ---------- */
 function lnLocalize(s){
@@ -281,6 +311,7 @@ function lnLocalize(s){
  stdSync(s);lnDerive(s);
  if(L.po&&L.po.ch==null&&(s.over==='missed'||s.over==='elim')){stdSimRestPo2(s);stdSync(s);lnDerive(s)}
  else if(L.shape&&L.po&&L.po.ch==null&&s.over==='bye'){const keep=S;S=s;try{let g=0;while(L.po.ch==null&&g++<8){const n=STD.nextGames(L);if(n.kind!=='po'||n.pairs.some(p=>p.includes(s.stm)))break;stdPoRound(null)}stdSync(s)}finally{S=keep}lnDerive(s)}   /* v2.43: a bye seed: the round it sits out is played at once, as the local flow does */   /* a team that is out plays no more: the local flow plays the rest at once */
+ awKnow(s);   /* v6.98 */
  return s}
 function stdSimRestPo2(s){const keep=S;S=s;try{stdSimRestPo()}finally{S=keep}}
 function lnKeepLocal(){
@@ -296,9 +327,9 @@ function lnSubItem(s){const c=lnCur(s);return c?(s.lnk.queue||[]).find(q=>q.k===
 function lnLine(){const s=S,k=s.lnk,c=lnCur(s),q=lnSubItem(s),t=k.st?'This league needs you.':c&&lnSimMarked(s,c)?'The computer plays this game. You can still play it for fun.':q&&q.st==='fail'?'Your result was not sent.':'';return t?`<div class="card hbw"><p>${t}</p><div class="row"><button type="button" class="btn" data-mlg="friends">SEE THE LEAGUE</button></div></div>`:''}
 /* the hub of a season that is over for my team (or for the whole league) while the commissioner has not moved on */
 function lnWaitHub(){
- const s=S,L=s.std,k=s.lnk,n=STD.nextGames(L),ch=L.po&&L.po.ch!=null?L.teams[L.po.ch].nm:null,
+ const s=S,L=s.std,k=s.lnk,com=lnIsCommish(s),n=STD.nextGames(L),ch=L.po&&L.po.ch!=null?L.teams[L.po.ch].nm:null,
   txt=s.over==='champ'?({COLLEGE:'You won the national title!',CUSTOM:'You won the league!'})[L.shape&&L.shape.k]||'You won the Pigskin Bowl!':s.over==='missed'?'YOUR TEAM MISSED THE PLAYOFFS':s.over==='bye'?'YOU HAVE A BYE THIS ROUND':'YOUR PLAYOFF RUN IS OVER',
-  sub2=s.over==='bye'?'Your team sits this round out. Waiting for the commissioner to play the round.':n.kind==='done'?'The season is over. The champion: '+hmEsc(ch||'')+'. Waiting for the commissioner to '+(L.dp==='full'?'OPEN THE OFFSEASON (the draft, FREE AGENCY and the ROSTER CHECK).':'Start the NEXT SEASON.'):'The playoffs are still on. Watch them in the standings.';
+  sub2=s.over==='bye'?'Your team sits this round out. '+(com?'You run this league: start the next round with SEE THE LEAGUE.':'The one who runs the league starts the next round.'):n.kind==='done'?'The season is over. The champion: '+hmEsc(ch||'')+'. '+(com?'You run this league: '+(L.dp==='full'?'open the draft':'start the next season')+' with SEE THE LEAGUE.':'The one who runs the league '+(L.dp==='full'?'opens the draft next.':'starts the next season.')):com?'The playoffs are still on. You run this league: start the next round with SEE THE LEAGUE.':'The playoffs are still on. Watch them in the standings.';
  return NXT.wait(txt,sub2,`${s.last?`<div class="card hbw nxnw"><p>${sc(`LAST: ${hmEsc(s.last)}`)}</p></div>`:''}<div class="row"><button type="button" class="btn" data-mlg="friends">SEE THE LEAGUE</button></div>`)}
 /* clicks on the hub card */
 async function lnHubClick(act){
@@ -334,15 +365,19 @@ const lnExpect=m=>({season:m.season,wk:m.wk,ph:m.ph,updatedAt:m.u});
 async function lnWho(s,c){
  const k=s.lnk,mg=await c.ad.get(lnPath.meta(k.lg));if(!mg.exists)return null;
  const meta=mg.data,L0=s.std,parts=await LNC.readForAdvance(c.ad,k.lg,meta,{weeks:lnWeeksOf(L0),hist:lnHistOf(L0)}),L=LNC.buildLeague(meta,parts.teamDocs,parts.weeks,parts.hist),plan=STD.nextGames(L);
- if(plan.kind==='done')return null;
- const wkNo=LNC.planWeekNo(plan),humans=LNC.humansOf(parts.slots),subs=await LNC.readSubs(c.ad,k.lg,meta.season,wkNo,plan,LNC.layoutOf(meta)===2?humans:null),sit=LNC.weekSituation(L,plan,subs,humans,meta.ovr,meta.season,wkNo,LNC.picksFromMeta(meta,meta.season,wkNo));
+ const humans=LNC.humansOf(parts.slots);
+ /* v6.97: the season is over: nobody has a game, but the same people are in the league (LEAGUE > FRIENDS showed nobody and called every team free) */
+ if(plan.kind==='done')return{names:[],conflicts:[],ties:0,cf:[],rows:humans.map(i=>({i,pn:String((parts.slots[String(i)]||{}).nm||L.teams[i].nm),com:(parts.slots[String(i)]||{}).uid===meta.commish,st:'off',sc:null}))};
+ const wkNo=LNC.planWeekNo(plan),subs=await LNC.readSubs(c.ad,k.lg,meta.season,wkNo,plan,LNC.layoutOf(meta)===2?humans:null),sit=LNC.weekSituation(L,plan,subs,humans,meta.ovr,meta.season,wkNo,LNC.picksFromMeta(meta,meta.season,wkNo));
  const who=i=>i===(s.stm|0)?'YOU':String((parts.slots[String(i)]&&parts.slots[String(i)].nm)||L.teams[i].nm).toUpperCase()+' ('+String(L.teams[i].nm).toUpperCase()+')';
  const names=[];sit.missing.forEach(gi=>{const g=sit.games[gi];[g.h,g.a].forEach(i=>{if(parts.slots[String(i)])names.push(who(i))})});
  const cf=sit.conflicts.map(gi=>{const g=sit.games[gi];return L.teams[g.h].nm+' VS '+L.teams[g.a].nm});
- const rows=humans.map(i=>{const g=sit.games.find(x=>x.h===i||x.a===i),u=g&&g.use;return{i,pn:String((parts.slots[String(i)]||{}).nm||L.teams[i].nm),com:(parts.slots[String(i)]||{}).uid===meta.commish,st:!g?'off':g.status,sc:u?(g.h===i?u.sc.slice():u.sc.slice().reverse()):null}});   /* v6.12: LEAGUE > FRIENDS (mlg.js) */
- return{names:names,conflicts:cf,ties:sit.ties.length,rows,cf}}
+ /* v6.97: two friends met and sent different scores: each row shows what he sent, and the one who runs the league chooses on his phone (pk, mlg.js which); before, only HQ could, and the league stood still */
+ const own=(g,x)=>x.team===g.h?x.sc.slice():x.sc.slice().reverse(),pk=sit.conflicts.map(gi=>{const g=sit.games[gi];return{gi,nm:L.teams[g.h].nm+' VS '+L.teams[g.a].nm,v:g.valid.map(x=>({t:x.team,pn:String((parts.slots[String(x.team)]||{}).nm||L.teams[x.team].nm),sc:own(g,x)}))}});
+ const rows=humans.map(i=>{const g=sit.games.find(x=>x.h===i||x.a===i),z=g&&g.status==='conflict'?g.valid.find(x=>x.team===i):null,u=g&&g.use;if(z)return{i,pn:String((parts.slots[String(i)]||{}).nm||L.teams[i].nm),com:(parts.slots[String(i)]||{}).uid===meta.commish,st:'conflict',sc:own(g,z)};return{i,pn:String((parts.slots[String(i)]||{}).nm||L.teams[i].nm),com:(parts.slots[String(i)]||{}).uid===meta.commish,st:!g?'off':g.status,sc:u?(g.h===i?u.sc.slice():u.sc.slice().reverse()):null}});   /* v6.12: LEAGUE > FRIENDS (mlg.js) */
+ return{names:names,conflicts:cf,ties:sit.ties.length,rows,cf,pk}}
 /* ADVANCE WEEK / ADVANCE PLAYOFFS / OFFSEASON and the buttons around them */
-async function lnAdv(act){
+async function lnAdv(act,picks){
  const s=S;if(!s||!s.lnk||LNA.busy||!lnIsCommish(s))return;
   LNA.busy=true;LNA.msg='';if(act==='adv'||act==='advsim')LNA.sit=null;lnRefresh();
  const k=s.lnk;let note='';
@@ -356,14 +391,14 @@ async function lnAdv(act){
    else if(n.kind==='done'){
     if(act!=='adv')return;
     res=await lnT(LNC.runOffseason(c.ad,k.lg,{uid:c.uid,expect:exp,cache:{weeks:lnWeeksOf(s.std),hist:lnHistOf(s.std)}}),45000)}
-   else res=await lnT(LNC.advanceWeek(c.ad,k.lg,{uid:c.uid,expect:exp,mode:act==='advsim'?'sim':undefined,cache:{weeks:lnWeeksOf(s.std),hist:lnHistOf(s.std)}}),45000)}
+   else res=await lnT(LNC.advanceWeek(c.ad,k.lg,{uid:c.uid,expect:exp,mode:act==='advsim'?'sim':undefined,picks:picks||undefined,cache:{weeks:lnWeeksOf(s.std),hist:lnHistOf(s.std)}}),45000)}
   catch(e){
    if(S!==s)return;
    const kd=lnKind(e);
    if(kd==='stale'||(e&&e.cloud&&e.kind==='stale')){await lnPull({force:true});LNA.msg='The league already moved on: HQ or another device advanced it first. Nothing was changed. This phone has been updated.';return}
    if(e&&e.cloud&&e.kind==='bad'&&n.kind!=='done'){
     let w=null;try{w=await lnWho(s,c)}catch(e2){quiet('lk:lnAdv',e2)}
-    if(w&&w.conflicts.length){LNA.msg='Two players sent different scores for '+w.conflicts[0].toUpperCase()+'. Choose which one counts in HQ, or ask one of them to PLAY AGAIN.';return}
+    if(w&&w.conflicts.length){setTimeout(()=>MLG.which(w.pk,act),0);return}
     if(w&&w.ties){LNA.msg=lnMsg(e);return}
     if(w&&w.names.length){LNA.msg='Some games with a person in them have not been played.';setTimeout(()=>MLG.again(),0);return}}
    if(kd==='net'){   /* the answer was lost: look whether it went through */
@@ -448,7 +483,7 @@ function lnAfterGame(win,tie,cr,mp,op,src){
  q.push({k:'sub',s:c.s,w:c.w,gi:c.gi,a:me,b:c.opp,pa:pa,pb:pb,t:Date.now(),st:'wait',n:0,e:''});
  k.queue=q;k.note=tieNote;
  const key=c.s+'-'+c.w;
- if(k.cw!==key){k.cw=key;s.credits+=cr}else cr=0;           /* the credits of a week are given once, however often the game is played again */
+ if(k.cw!==key){k.cw=key;s.credits+=cr;lnCrEv(s,'w',key,cr)}else cr=0;           /* the credits of a week are given once, however often the game is played again */
  save();Promise.resolve().then(()=>lnFlush());return cr}
 /* UPGRADES: the same rise as in a local league, written down as `up` lines; the chunk goes to the cloud when it can */
 function lnBuy(kind,key,cost){
@@ -480,8 +515,10 @@ async function lnPushMine(s,c){
   if(lo)nd.lo=lo;else delete nd.lo;
   delete nd.pb;   /* v2.87: the playbook goes with the account (users/{uid}/playbook/book), not into the league: no pb is sent, and a pb written by an older version is dropped from MY team document (one update of my own document; the rules already allow pb among the owner's keys) */
   if(Object.keys(stx).length)nd.stx=stx;
+  if(k.l2&&k.si)lnCrDoc(s,cg.data,nd);
   if(JSON.stringify(nd)===JSON.stringify(cg.data)){out='same';return}
   tx.set(pt,nd)});
+ if(k.sq&&(out==='ok'||out==='same')&&s.lnk===k)lnCrSent(s,k.sq.m,k.sq.b);
  if(out==='ok'||out==='same'){k.pbd=1;k.xl=0}   /* v2.98: my look is in the cloud now */
    /* v2.87: the old pb is cleared once per phone and league (two phones of one owner never trade it back and forth) */
  return out}
@@ -514,8 +551,10 @@ async function lnPushUps(s,c){
    else{out={kind:'stale'};return}}
   if(!add.length){out={kind:'ok',n:cu.length,cr:d.cr};return}
   const up=cu.concat(add);if(up.length>200){out={kind:'full'};return}
-  tx.set(pt,Object.assign({},d,{ro:ro,cr:s.credits,up:up}));
-  out={kind:'ok',n:up.length,cr:s.credits}});
+  const nd=Object.assign({},d,{ro:ro,cr:s.credits,up:up});if(k.l2&&k.si)lnCrDoc(s,d,nd);
+  tx.set(pt,nd);
+  out={kind:'ok',n:up.length,cr:nd.cr}});
+ if(k.sq&&out&&out.kind==='ok'&&s.lnk===k)lnCrSent(s,k.sq.m,k.sq.b);
  return out}
 /* one send: pull first (the league moves, stale things are dropped), then my queued results, then my queued upgrades. Never throws. o.retry also tries the results that were refused before. */
 function lnFlush(o){
@@ -596,4 +635,4 @@ function lnShape(d){
  for(const f of['cw','note','err'])if(k[f]!==undefined&&!str(k[f],0,300))return false;
  if(k.cs!==undefined&&!Number.isInteger(k.cs))return false;
  return true}
-function lnSimGo(){const c=lnCur(S);if(lnIsCommish(S)&&c&&!lnSimMarked(S,c)&&!S.lnk.st)return lnSimMine(c);notice(c&&lnSimMarked(S,c)?'The commissioner simmed this game. No need to play.':'The commissioner sims games in a LINKED LEAGUE. Play your game to send a result.')}
+function lnSimGo(){const c=lnCur(S);if(lnIsCommish(S)&&c&&!lnSimMarked(S,c)&&!S.lnk.st)return lnSimMine(c);notice(c&&lnSimMarked(S,c)?'The computer plays this game. You don\'t have to play.':'You don\'t have to play: the computer plays your game when the one who runs the league starts the next week.')}

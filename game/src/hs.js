@@ -44,7 +44,7 @@ function hsInfo$(e){
  let d=S&&S.id===e.id?S:null;if(!d){try{d=parseSave(lsGet(SLOT+e.id))}catch(x){d=null}}
  let col=COLORS[0],wk='SEASON '+e.season,of=0;
  if(d){try{const L=d.lg||(d.std?stdView(d):null);col=L&&L.teams&&L.teams[L.me|0]?L.teams[L.me|0].col:(d.col||COLORS[d.ci|0]);if(L&&L.sched)of=L.sched.length;if(L)wk=(L.champ!=null||d.over)?(L.champ!=null&&L.champ===(L.me|0)?'CHAMPIONS':'SEASON COMPLETE'):d.phase==='reg'||d.phase==null?'WEEK '+(((d.week|0)||0)+1):'PLAYOFFS'   /* v4.80 (#183 item 8): after the final the card says CHAMPIONS or SEASON COMPLETE until NEXT SEASON */}catch(x){quiet('hs:hsInfo$',x)}}
- let rec=e.w+'-'+e.l+(e.t?'-'+e.t:'');try{const L=d&&(d.lg||(d.std?stdView(d):null)),me=L?L.me|0:0,R=L&&L.rec&&L.rec[me];if(R){if(poRecOn())rec=hbRecP(L,me,R);else if(poMine(d)&&!d.over&&wk==='PLAYOFFS'){const p=poRecOf(L,me);wk='PLAYOFFS '+hbRec(p||{w:0,l:0,t:0})}}}catch(x){quiet('hs:hsInfo$',x)}   /* v5.13 (#232): ON = one record; OFF, during the playoffs, the week label carries the playoff record (the card is one line on a sideways phone) */
+ const z=S&&S.id===e.id?S:e;let rec=(z.w|0)+'-'+(z.l|0)+(z.t?'-'+z.t:'');   /* v6.97: the open league's own record, the list on the phone is up to a second behind */try{const L=d&&(d.lg||(d.std?stdView(d):null)),me=L?L.me|0:0,R=L&&L.rec&&L.rec[me];if(R){if(poRecOn())rec=hbRecP(L,me,R);else if(poMine(d)&&!d.over&&wk==='PLAYOFFS'){const p=poRecOf(L,me);wk='PLAYOFFS '+hbRec(p||{w:0,l:0,t:0})}}}catch(x){quiet('hs:hsInfo$',x)}   /* v5.13 (#232): ON = one record; OFF, during the playoffs, the week label carries the playoff record (the card is one line on a sideways phone) */
  const r={team:e.team,league:e.name,wk,of,rec,tag:e.lk?'LINKED':/CLASSIC/.test(e.fmt||'')?'SIMPLE':e.dp==='full'?'FULL':hsKind(d),col,id:e.id};
  if(!(S&&S.id===e.id))HS_C[k]=r;return r}
 /* v4.74 (#156): a Standard league's tag is its own type (8 TEAMS, 32 TEAMS, COLLEGE), not STANDARD (that word is a play style) */
@@ -65,6 +65,8 @@ function hsMore$(e){
    const multi=L.div&&L.div.length>1&&t.div!=null,same=L.teams.map((x,i)=>i).filter(i=>L.teams[i].conf===t.conf&&(!multi||L.teams[i].div===t.div));
    const pct=i=>{const r=R[i]||{};return g(r)?((r.w||0)+.5*(r.t||0))/g(r):0},df=i=>((R[i]||{}).pf||0)-((R[i]||{}).pa||0);
    same.sort((a,b)=>pct(b)-pct(a)||df(b)-df(a)||a-b);
+   /* v6.97: a league with real teams has its own order (COLLEGE: the conference games first; level teams: its draw), the one of STANDINGS: the card could say 7th where the table says 8th */
+   if(d.std)try{const q=d.std,m=q.teams[me],G=q.shape?(multi?STD.standings(q).div[m.cf][m.dv]:STD.standings(q).conf[m.cf]):STD.rank(q,0).filter(i=>same.includes(i));if(G&&G.includes(me)&&G.length===same.length)same.splice(0,same.length,...G)}catch(x){quiet('hs:hsMore$',x)}
    const nm=multi?L.div[t.div]:(L.conf&&L.conf[t.conf])||'';
    place=hsOrd(same.indexOf(me)+1)+(nm?' in '+String(nm).toLowerCase().replace(/(^|[ -])([a-z])/g,(m,a,b)=>a+b.toUpperCase()):'')}
   let next='';

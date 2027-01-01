@@ -48,7 +48,7 @@ function callSnap(type){if(!G||G.dfo||!cdOn())return;const p=callPlay();if(p&&(t
 const callName=()=>{const p=callPlay();return p?p.name:'RANDOM'+(G&&G.cpt?': '+G.cpt.name:'')};
 function setRoutes(keep){
  const cp=G&&G.ckRun?(NFLC.find(q=>q.name==='DIVE')||callPlay()):callPlay();let pl=cp||(keep&&G.cpt?G.cpt:(G.cpt=pick(rzNow()?NFLC.filter(q=>isRz(q)||NFLR.includes(q)&&sitOk(q)):NFLR.filter(q=>q.name!=='HAIL MARY'&&!pxOut(q)))));if(cp)G.cpt=null;   /* v4.09: a CHECK to RUN plays DIVE this down */
- const l=G.los;if(G.flip&&pl)pl=flipPlay(pl);   /* v3.18: FLIP mirrors y before anything else (hashDy, playToRoute, r.yb) reads it */
+ const l=G.los;if(G.flip&&pl)pl=flipPlay(pl);pl=PIQ.fitPlay(pl);   /* v3.18: FLIP mirrors y before anything else (hashDy, playToRoute, r.yb) reads it */
  const bd=BD(),dy=pl&&bd?hashDy(pl,bd):null;   /* v3.06: hash start: the set moves with the ball (pd.js hashDy); bd 0 is exactly the old path */
  G.recs.forEach((r,i)=>{
   r.hot=0;r.sitHot=0;r.sit=null;r.dn=null;r.optBr=null;r.optT=0;r.chkd=0;r.chkBr=null;r.cky0=null;r.sfd=0;r.sfBr=null;   /* v4.09 (ors.js) */

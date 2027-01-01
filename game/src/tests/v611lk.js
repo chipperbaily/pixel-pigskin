@@ -40,7 +40,7 @@ const rd=f=>fs.readFileSync(f,'utf8');
  check('cloud: layout 2, dp full, a free-agent pool, 8 teams, 40 players on my team',meta.lay===2&&meta.dp==='full'&&Array.isArray(meta.fa)&&meta.n===8&&S1.std.dp==='full'&&S1.std.teams[3].ro.length===40&&(await P1.ad.get('lgs/'+lg+'/teams/3')).data.ro.length===40,JSON.stringify([meta.dp,meta.n]));
  /* ---- a friend joins on his own phone ---- */
  const P2=await phone(world,{label:'p2'}),info=await P2.pp.lnFind(code);await P2.pp.lnJoin(info,5,'MIKE');
- check('the friend joined team 5; his record equals the commissioner\'s and HQ\'s',P2.S().stm===5&&P2.S().std.dp==='full'&&JSON.stringify(P2.S().std)===JSON.stringify(P1.S().std));
+ check('the friend joined team 5; his record equals the commissioner\'s and HQ\'s',P2.S().stm===5&&P2.S().std.dp==='full'&&(x=>{const a=JSON.parse(JSON.stringify(P1.S().std));a.teams[3].cr=x.teams[3].cr;return JSON.stringify(x)===JSON.stringify(a)})(P2.S().std));   /* v7.03: my credits stand in my team document since #992, my own phone's copy of that one number is behind */
  const hq=await hqFor(world,GOOGLE_1,lg);
  /* ---- the season: HQ's tool advances (unchanged) ---- */
  let g=0;while(true){const m=await hq.meta();if(m.ph==='done'||g++>40)break;await hq.adv('sim')}

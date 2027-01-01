@@ -4,6 +4,8 @@
    event in the engine and lists it in claude/pixel-pigskin-engine-guide.md, Events). engOn keeps one listener per event: add to the function below, don't replace it. ---------- */
 /* pop: the floating word on the field (was p2.js); the watching phone gets the same word (lkFxSend, online) */
 const pop=(t,x,y,c)=>{moment('CALLOUT',t,{x,y,c});try{if(OL.on)lkFxSend(t,x,y,c)}catch(e){quiet('fx-listen:pop',e)}};   /* v4.45: through the moments queue (mq.js) */
+/* PIXEL IQ: the quick word for why (iq.js PIQ.word) stands over the man who did it, still, a little longer, with a ring round him */
+const iqSay=(k,c)=>{try{if(OL.on||penOn())return;for(const w of[].concat(PIQ.word(k,c)||[]))fx.push({t:w.t,x:w.x,y:w.y,c:'#ffe27a',life:2.4,dy:0,h:1,d:w.d?{x:w.d.x,y:w.d.y}:null})}catch(e){quiet('fx-listen:iqSay',e)}};
 const FXL={
  BANNER:d=>{moment('BANNER',d.t)},   /* v4.45: a banner holds the top area (mq.js) */
  /* v4.47 (#110): a play-smarts tip (Gameplay emits TIP {k:'hot'|'rob'|'rot'|'tell', text} each time it happens). CASUAL only, once per device per kind
@@ -15,15 +17,15 @@ const FXL={
  BROKEN_TACKLE:d=>{pop('BROKEN!',d.x,d.y-2,d.mine?'#4ee08a':'#ff6b6b')},
  JUKE_TRY:()=>{sfx('juke')},
  JUKE:d=>{pop('JUKE!',d.x,d.y-2,'#ffd400')},
- INT:d=>{pop('INTERCEPTED!',d.x,d.y-2,'#ff6b6b');sfx('bad');try{sndHitStop()}catch(e){quiet('fx-listen:INT',e)}},
+ INT:d=>{pop('INTERCEPTED!',d.x,d.y-2,'#ff6b6b');iqSay('int');sfx('bad');try{sndHitStop()}catch(e){quiet('fx-listen:INT',e)}},
  TACKLE:()=>{sfx('tackle');buzz(20)},
  THROW:()=>{sfx('throw')},
- INCOMPLETE:d=>{pop(d&&d.away?'THROWN AWAY':'INCOMPLETE',d.x,Math.max(1,Math.min(39,d.y))-2,'#ff6b6b')},   /* v5.11 (#229): a throw-away says so, on the field */
- CATCH:d=>{sfx('catch');try{sndSlap(d.x)}catch(e){quiet('fx-listen:CATCH',e)}},
+ INCOMPLETE:d=>{pop(d&&d.away?'THROWN AWAY':'INCOMPLETE',d.x,Math.max(1,Math.min(39,d.y))-2,'#ff6b6b');iqSay('incomplete')},   /* v5.11 (#229): a throw-away says so, on the field */
+ CATCH:d=>{iqSay('catch',G.play&&G.play.wc);sfx('catch');try{sndSlap(d.x)}catch(e){quiet('fx-listen:CATCH',e)}},
  WHISTLE:d=>{try{sndWhistle();if(d.kind==='fumble')sndHitStop()}catch(e){quiet('fx-listen:WHISTLE',e)}},
  TURNOVER:d=>{if(!d.pick6)sfx('bad');buzz(60);try{sndFan(false)}catch(e){quiet('fx-listen:TURNOVER',e)}},
  SACK:()=>{buzz(60)},
- PLAY_END:d=>{try{if(d.kind==='sack'){pop('SACK!',d.qx,d.qy-2,'#ff6b6b');sndFan(false)}else if(d.kind!=='incomplete'&&d.gain>=20)pop('BIG GAIN!',d.x,d.ry-2,'#ffd400');else if(d.run&&d.kind!=='incomplete'&&d.gain<0)pop('STUFFED!',d.x,d.ry-2,'#ff6b6b')}catch(e){quiet('fx-listen:PLAY_END',e)}},
+ PLAY_END:d=>{try{if(d.kind==='sack'){pop('SACK!',d.qx,d.qy-2,'#ff6b6b');iqSay('sack');sndFan(false)}else if(d.kind!=='incomplete'&&d.gain>=20)pop('BIG GAIN!',d.x,d.ry-2,'#ffd400');else if(d.run&&d.kind!=='incomplete'&&d.gain<0)pop('STUFFED!',d.x,d.ry-2,'#ff6b6b')}catch(e){quiet('fx-listen:PLAY_END',e)}},
  BIG_PLAY:()=>{roar()},
  FIRST_DOWN:d=>{sfx('catch');try{sndFan(true,d.yds>=20)}catch(e){quiet('fx-listen:FIRST_DOWN',e)}},
  DOWNS:()=>{sfx('bad')},

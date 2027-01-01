@@ -4,6 +4,7 @@
 function gameStep(dt){
  if(!G)return;G.t+=dt;
  if(G.eng&&G.mode==='presnap'){penReady();penWait(dt)}   /* v5.43 (#344): a NEW game lines the play up before the snap (penew.js) */
+ if(G.mode==='presnap'&&G.iqp)PIQ.pre(dt);
  if(G.roP>0){if(G.mode==='presnap'){const d=Math.min(G.roP,dt);G.roP-=d;G.clock=Math.max(0,G.clock-d)}else if(G.mode!=='banner'&&G.mode!=='toask'){G.clock=Math.max(0,G.clock-G.roP);G.roP=0}}   /* v3.60: the late-game run-off ticks during the pre-snap */
  if(G.mode==='live'&&G.play&&G.play.kneel)kneelStep(dt*gameSpeed());   /* v4.55: KNEEL (kn.js) */
  else if(G.mode==='live')peStep(dt);   /* v5.41 (#331): the live play goes through the play engine (pe.js); CLASSIC's step is the old code, DEFENSE ONLY's brain included */

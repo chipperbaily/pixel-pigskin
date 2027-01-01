@@ -45,7 +45,7 @@ function dsNow(){const k=dsGame();if(!k||dsHold())return k;const dr=(G.ost&&G.os
 function gameSeed(){if(typeof G.gsd!=='number')G.gsd=dsHash((typeof G.dseed==='number'?G.dseed:G.rs|0)+':'+((G.opp&&G.opp.name)||''));return G.gsd}
 const dsCur=()=>{const k=dsNow();return k?DS_STY[k]:null};
 /* df.js pickDef0: the style's call, or null for the normal pick */
-function dsPick(){const st=dsCur();if(!st||!G.recs)return null;if(dfSy())return null;const c=dfCtx(false);if(c.late)return null;   /* v4.17 (#61): late in a half, leading or trailing, the normal pick decides (prevent / pressure leans) */
+function dsPick(){const st=dsCur();if(!st||!G.recs)return null;if(dfSy())return null;const c=dfCtx(false);if(c.late&&!(COACH.pv&&fgBeats(c)))return null;   /* v4.17 (#61): late in a half, leading or trailing, the normal pick decides (prevent / pressure leans) */
  if(grn()>=DS_MIX)return null;const A=dfAI();let t=0;const L=[];for(const id in st.w){const ms=A.filter(d=>(dfxAdv()?dfBasicId(d.id):d.id)===id);if(!ms.length)continue;L.push([ms,st.w[id]]);t+=st.w[id]}
  if(!t)return null;let r=grn()*t;for(const[ms,w]of L){r-=w;if(r<0)return ms.length>1?ms[Math.min(ms.length-1,Math.floor(grn()*ms.length))]:ms[0]}return L[L.length-1][0][0]}
 const dsDis=()=>{const s=dsCur();return s?s.dis:1},dsCh=()=>{const s=dsCur();return s?s.ch:1};

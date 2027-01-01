@@ -1,7 +1,7 @@
 /* #782 (Gameplay, Dec 29) A CORNER WHO STANDS OFF TAKES THE LONG BALL AWAY: a defender who waits at the spot before the receiver gets there makes the catch harder. Node only, about 30 s.  node v782off.js [engine.js]
    Every look put on by force, the same line-ups, man coverage, level 5, throws to WR1 and WR2: 1 LONG (17+ yd) is clearly harder against OFF than against the usual look and TIGHT; 2 SHORT stays easy against OFF and hard against TIGHT. */
 const fs=require('fs'),path=require('path'),F=process.argv[2]||path.join(__dirname,'..','engine.js');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
-const src=fs.readFileSync(F,'utf8'),T=src.replace('root.PPENGINE={',()=>'root.__ev=c=>eval(c);root.PPENGINE={');
+const src=fs.readFileSync(F,'utf8').replace('const o={on:1,','const o={on:0,')/* #984: this suite tells of the brain before; PIQ.on=0 */,T=src.replace('root.PPENGINE={',()=>'root.__ev=c=>eval(c);root.PPENGINE={');
 let s=4321;const M=Object.create(Math);for(const k of Object.getOwnPropertyNames(Math))M[k]=Math[k];M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};const g={};new Function('Math','console','globalThis',T)(M,{log(){},warn(){},error(){}},g);
 const P=g.PPENGINE,E=v=>g.__ev(v);P.newGame({});P.S().dfx='advanced';E('G.eng=null;G.tut=null;G.pat=null;G.home=null;PERSONALITY=false;DB_ON=false;S.ro=S.ro||ensureRo()');
 const IX=n=>E(`S.plays.findIndex(p=>p.name==='${n}')`),med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];

@@ -3,7 +3,7 @@
    the deep three don't move; man bluff: his man stays, another defender covers him after the snap; zone bluff: one underneath defender follows, keeps his zone;
    the route shifts with him; the snap waits until he is set; bluff rate at L10 ~ .25 and L1 ~ .05 over 400 seeds; no tap = the engine before (seeded). */
 const fs=require('fs');const NEW=process.argv[2]||'/home/claude/pp/engine.js',OLD=process.argv[3]||'/tmp/eng447sf.js';let fails=0;const ok=(c,m)=>{if(!c)fails++;console.log((c?'ok   ':'FAIL ')+m)};
-const T=fs.readFileSync(NEW,'utf8');
+const T=fs.readFileSync(NEW,'utf8').replace('const o={on:1,','const o={on:0,')/* #984: this suite tells of the brain before; PIQ.on=0 */;
 function load(t,seed){const M=Object.create(Math);let s=seed||3;M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};const g={};new Function('Math','console','globalThis',t)(M,{log(){},warn(){},error(){}},g);return g.PPENGINE}
 const bl=p=>T.replace('MOT_BLUFF0=.05,MOT_BLUFF1=.25','MOT_BLUFF0='+p+',MOT_BLUFF1='+p);
 function setup(t,def,play,seed,diff){const E=load(t,seed),H=E.hooks;E.newGame({});const G=E.G(),S=E.S();if(diff)S.diff=diff;if(seed)G.rs=seed;H.setDef(H.DEFD.find(d=>d.name===def).id);

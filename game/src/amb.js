@@ -90,7 +90,7 @@ function pgsRun$(next,info){if(PGS.on||!G)return next&&next();info=info||{};cons
  PGS.on=true;PGS.t0=performance.now();PGS.run=!PGS.ran&&!RM();PGS.ran=true;PGS.cap=info.cap||'';PGS.res=info.res||'';PGS.cx=50;pgsMake(PGS.run);
  try{MU.show=1;musTick()}catch(e){quiet('amb:pgsRun$',e)}try{if(PGS.run)sndFan(true,true)}catch(e){quiet('amb:pgsRun$',e)}
  const el=document.createElement('div');el.id='pgs';el.className='pgsl';el.setAttribute('role','img');el.setAttribute('aria-label',(PGS.run?'The teams run out, then the coin toss. ':'The coin toss. ')+(PGS.res||''));
- const sk=document.createElement('div');sk.className='pgsk';sk.textContent='TAP TO SKIP';el.appendChild(sk);(document.getElementById('app')||document.body).appendChild(el);AMB.pg=el;
+ const sk=document.createElement('div');sk.className='pgsk';sk.textContent=goW()+' TO SKIP';el.appendChild(sk);(document.getElementById('app')||document.body).appendChild(el);AMB.pg=el;
  let done=false;const fin=go=>{if(done)return;done=true;PGS.on=false;PGS.fin=null;try{el.remove()}catch(e){quiet('amb:fin',e)}AMB.pg=null;try{MU.show=0}catch(e){quiet('amb:fin',e)}if(go&&G===g0&&GMD)(info.go||next)()};PGS.fin=fin;
  el.addEventListener('pointerdown',e=>{e.preventDefault();fin(true)});const kd=e=>{if(done){document.removeEventListener('keydown',kd);return}if(/^(Escape|Enter| )$/.test(e.key)){fin(true);document.removeEventListener('keydown',kd)}};document.addEventListener('keydown',kd);
  const TT=(PGS.run?PGS_RUN:0)+PGS_TOSS+PGS_RES;

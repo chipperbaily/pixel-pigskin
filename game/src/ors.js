@@ -25,6 +25,7 @@ function orsStep(r,dt){try{const p=G.play;if(!p||p.type!=='pass'||r.route==='blo
  if(SF_ON&&!r.sfd)sfStep(r);   /* E: SMASH + FLOOD reads */
  /* B: the option route's read */
  if(r.route==='opt'&&OPT_ON&&!r.optBr&&r.pi>=r.path.length){r.optT=(r.optT||0)+dt;if(r.optT<OPT_PLANT)return;orsOptRead(r);return}
+ if(PIQ.recv(r,dt))return;
  /* A: sit in the hole */
  if(r.sit){r.sit.t+=dt;if(r.sit.t>=SIT_RE&&r.pi>=r.path.length-1){r.sit.t=0;const s=holeSpot(r.sit.ax,r.sit.ay,r.sit.dr,-r.sit.dr,0),cur=r.path[r.path.length-1];if(s.s>holeScore(cur.x,cur.y)+.25){cur.x=s.x;cur.y=s.y}}return}
  if(!SIT_ON||orsMan(r))return;

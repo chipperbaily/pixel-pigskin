@@ -101,9 +101,16 @@ async function bkCheck(){
  bkPrev(n===1?'FOUND: '+line(r.items[0].info):'FOUND '+n+' LEAGUES: '+r.items.slice(0,4).map(x=>tn(x.info.name)+' S'+x.info.season).join(', ')+(n>4?' AND '+(n-4)+' MORE':''),true);
  const g=$('bkgo');if(g)g.textContent=n===1?'IMPORT':'IMPORT '+n+' LEAGUES'}
 function bkDup(items){try{const ix=rdIdx(),U=v=>String(v||'').toUpperCase();return items.some(it=>{const i=it.info||{};return ix.some(e=>U(e.team)===U(i.team)&&U(e.name)===U(i.name)&&+e.season===+i.season)})}catch(e){return false}}
+/* #925: a file of several leagues brings in only those this phone doesn't have (the same league, no further on in the file); a league of the account or with friends is never there twice */
+function bkHave(it){try{const U=v=>String(v||'').toUpperCase(),i=it.info||{},c=it.obj.lnk&&it.obj.lnk.code,g=String(i.rec).split('-').reduce((a,x)=>a+(+x||0),0);
+ return rdIdx().some(e=>c?U(e.lk)===U(c):U(e.team)===U(i.team)&&U(e.name)===U(i.name)&&(+e.season>+i.season||+e.season===+i.season&&(e.w|0)+(e.l|0)+(e.t|0)>=g))}catch(e){return false}}
 function bkDoImport(){
  if(!BK.items)return;
- if(!BK.dupOk&&bkDup(BK.items)){BK.dupOk=1;bkPrev('You already have this league. IMPORT a second copy?',true);const g=$('bkgo');if(g)g.textContent='IMPORT A SECOND COPY';return}   /* v3.60 */
+ const all=BK.items.length,link=BK.items.filter(i=>!(i.obj.lnk&&bkHave(i))),rest=link.filter(i=>!bkHave(i)),n=rest.length;
+ if(!link.length){BK.items=null;bkPrev('You already have '+(all===1?'this league':'these leagues')+'.',false);return}
+ if(!BK.dupOk&&n&&n<all){BK.items=rest;BK.dupOk=1;bkPrev('You already have '+(all-n)+' of these '+all+' leagues. Only the other'+(n===1?' one comes':' '+n+' come')+' in.',true);const g=$('bkgo');if(g)g.textContent=n===1?'IMPORT':'IMPORT '+n+' LEAGUES';return}
+ BK.items=link;
+ if(!BK.dupOk&&bkDup(BK.items)){BK.dupOk=1;bkPrev(BK.items.length===1?'You already have this league. IMPORT a second copy?':'You already have these leagues. IMPORT them a second time?',true);const g=$('bkgo');if(g)g.textContent=BK.items.length===1?'IMPORT A SECOND COPY':'IMPORT SECOND COPIES';return}   /* v3.60 */
  BK.dupOk=0;const c=bkCommit(BK.items);
  if(!c.ok){bkPrev(c.msg,false);return}
  BK.items=null;notice('IMPORTED '+c.names.join(', ').slice(0,40));bkClose()}

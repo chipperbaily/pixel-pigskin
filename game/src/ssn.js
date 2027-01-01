@@ -89,11 +89,14 @@ function tdBest(s){try{let b=null;for(const p of s.pl||[]){const m=/^(?:Go for i
 function tdLines(s){const n=s.plays|0,yd=Math.max(0,Math.round(s.yd||0)),k=s.sub||s.kind;
  const res=k==='td'?'Touchdown, +'+s.pts:k==='fg'?'Field goal, +3':k==='fgm'?'Missed field goal':k==='punt'?'They punted':k==='to'?'Your defense took it away':k==='cut'?'Time ran out':(s.pts|0)>0?'+'+s.pts:'';
  return[n+(n===1?' play':' plays')+', '+yd+' yards'+(res?' · '+res:''),tdBest(s)].filter(Boolean)}
+function goW(){try{if(GP.last)return'A'}catch(e){}return keyOn()?'SPACE':'TAP'}   /* the words of what is in his hands */
+addEventListener('keydown',e=>{try{if(e.repeat||!(e.key===' '||e.key==='Enter')||!G||gpFrozen())return;const a=document.activeElement;if(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(a.tagName))return;
+  const b=G.bn;if(G.mode!=='banner'||!b)return;if(b.pre>0){if(G.tdP){e.preventDefault();INP.skipPush()}return}if(!(b.dl||b.tdc))return;e.preventDefault();e.stopImmediatePropagation();INP.skip();tdClear()}catch(x){quiet('pad:skip',x)}});
 function tdClear(){try{if(TD.el)TD.el.remove()}catch(e){quiet('ssn:tdClear',e)}TD.el=null;TD.bn=null}
 {const s0=showBanner;showBanner=function(t,sub,secs,fn,col,tc){if(t==='TOUCHDOWN!'&&sub==='EXTRA POINT OR TWO?'&&kkAutoNow())sub='';   /* v4.76 (#170): CASUAL kicks the extra point itself, so no question */const s=TD.s;let want=false;try{want=t==='OPPONENT DRIVE'&&tdWant(s)}catch(e){quiet('ssn:showBanner',e)}
   if(want)secs=Math.max(secs,4);const r=s0.call(this,t,sub,secs,fn,col,tc);
   if(want){try{tdClear();const e=document.createElement('div');e.className='tdc';e.setAttribute('role','status');
-    e.innerHTML=`<div class="tdct">THEIR DRIVE</div>${tdLines(s).map(x=>`<p>${hmEsc(x)}</p>`).join('')}<div class="tdcs">TAP TO GO ON</div>`;
+    e.innerHTML=`<div class="tdct">THEIR DRIVE</div>${tdLines(s).map(x=>`<p>${hmEsc(x)}</p>`).join('')}<div class="tdcs">${goW()} TO GO ON</div>`;
     e.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();try{INP.skip()}catch(x){quiet('ssn:on pointerdown',x)}tdClear()});
     (document.getElementById('app')||document.body).appendChild(e);TD.el=e;TD.bn=G.bn;G.bn.tdc=1}catch(x){quiet('ssn:showBanner',x)}}
   TD.s=null;return r}}

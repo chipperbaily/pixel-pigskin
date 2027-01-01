@@ -153,6 +153,7 @@ async function acCreate(L,pick){
  try{await LNC.takeSlot(c.ad,plan.lg,pick,c.uid,nm)}catch(e){const x=LNC.CloudError(LNC.classify(e)==='other'?'other':LNC.classify(e),LNC.cloudMsg(e),e);x.half=true;throw x}
  step('Saving to your account: 3 of 3, opening it...');
  const s=await lnEnter(plan.lg,plan.code,pick,nm,c.uid,c.ad);
+ s.diff=XH.diff;if(HOME.kp==='all')s.kp='all';s.lnk.xd=1;   /* v6.97: as in a league on this phone: the level of SETTINGS > PLAY and MANAGE: EVERYONE (an account league began at level 5 with KEY PLAYERS, whatever he chose) */
  /* v2.54: my wardrobe, playbook and options go into my team document at once. v2.75: sent directly. The old call pulled the whole league a second time first (the league had been read a moment before), which doubled the wait on a slow connection. */
  try{if(s.lnk&&s.lnk.xd){await lnPushMine(s,c);s.lnk.xd=0;save()}}catch(e){quiet('ac:acCreate',e)}
  return s}
@@ -180,7 +181,8 @@ async function acMoveToAccount(){if(!acCanMove(S)||ACC.mv)return;ACC.mv=1;HS.acM
   await LNC.movePlayed(c.ad,plan,acNm());
   s=await lnEnter(plan.lg,plan.code,S.stm|0,acNm(),c.uid,c.ad);
   for(const k of Object.keys(old))if(!(k in s))s[k]=JSON.parse(JSON.stringify(old[k]));   /* every top-level key the account copy lacks (stats, game log, uniforms, options, ...) */
-  for(const k of['qLen','stx','champs','credits','yp','pv'])if(k in old)s[k]=JSON.parse(JSON.stringify(old[k]));
+  for(const k of['qLen','stx','champs','credits','yp','pv','gl','gi'])if(k in old)s[k]=JSON.parse(JSON.stringify(old[k]));
+  bxCsPut(s,bxCsOf(old));   /* v6.98: the by hand numbers of earlier seasons stay on the cards */
   try{s.lnk.xd=1;await lnPushMine(s,c);s.lnk.xd=0}catch(e){quiet('ac:acMoveToAccount',e)}
   try{s.lnk.acct=1}catch(x){quiet('ac:acMoveToAccount',x)}
   try{cgMovedMark(oldId,plan.code)}catch(e){quiet('ac:acMoveToAccount',e)}   /* the old online copy: stop it, and its code screen says where the league went */
@@ -196,13 +198,13 @@ async function hmStartCloud(L){
  if(HOME.saving)return;const pick=HOME.pick;HOME.saving=true;HOME.svMsg='Saving to your account...';renderHome();let s=null,err=null;
  try{s=await acCreate(L,pick)}catch(e){err=e}
  HOME.saving=false;HOME.svMsg='';
- if(s){HOME.eng=null;ACC.list=null;ACC.listAt=0;HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();
+ if(s){HOME.eng=null;HOME.kp=undefined;HOME.age=undefined;HOME.qk=null;HOME.cpy=null;ACC.list=null;ACC.listAt=0;HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();
   const kept=!!(s.id&&loadSlot(s.id));   /* v2.75: when this phone could not keep its own copy (storage full), the league is still opened from memory instead of the screen staying on SAVING... */
   try{s.lnk.acct=1}catch(x){quiet('ac:hmStartCloud',x)}   /* v3.55: a league in MY account (not one joined with friends) */
   if(kept)hmPlay(s.id);else{S=s;try{stdAttach(S)}catch(e){quiet('ac:hmStartCloud',e)}resetSprites();renderHub();try{sqKick()}catch(e){quiet('ac:hmStartCloud',e)}}
   notice(kept?'Saved to your account. Code '+s.lnk.code:'Saved to your account. Code '+s.lnk.code+'. This phone has no room for a copy. Open it from MY LEAGUES after freeing space.');return s}
  /* never lose a league: the same league, made on this phone only */
- stdNew(L,pick);lgEngNew(L._eng);HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();renderHub();
+ stdNew(L,pick);lgEngNew(L._eng);if(S){S.diff=XH.diff;if(HOME.kp==='all')S.kp='all'}HOME.kp=undefined;HOME.age=undefined;HOME.qk=null;HOME.cpy=null;HOME.inj='OFF';HOME.ait='NORMAL';HOME.drafts[HOME.fmt]=null;HOME.ct=null;HOME.ctU=null;HOME.nm='';HOME.pick=0;HOME.cz={src:'draft',team:0};resetSprites();renderHub();
  notice('Could not save to your account ('+String(lnMsg(err)).slice(0,90)+'). The league is on this phone only.');return null}
 /* ----- MY LEAGUES: the account's leagues ----- */
 const acAccountOn=()=>!!(acEmail()&&acOk());

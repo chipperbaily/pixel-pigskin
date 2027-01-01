@@ -154,7 +154,7 @@ function legs(e,live,again){const m=noteOf(e),dt=ANIM_DT;if(again)return m;if(KO
   else if(live){const k=Math.min(1,dt*30);m.ux+=(dx/dt-m.ux)*k;m.uy+=(dy/dt-m.uy)*k;m.v=Math.hypot(m.ux,m.uy);m.idle=d/dt<.45?(m.idle||0)+dt:0;if(m.idle>.04)m.v=0;m.st+=d*CYC;m.co=0;m.ox=m.oy=0;if(m.jo){m.jt+=dt;const u=m.jt/JT;if(u<1)m.oy=m.jo*(1-u*u*(3-2*u));else m.jo=0}}
   else if(on.coast&&on.legs&&G.play&&G.play.phase==='done'&&e.fall==null&&e.dive==null){   /* the whistle: he runs out his last steps */
    if(!m.co){m.co=1;m.k=TAU;m.ux=clamp(m.ux,-7,7);m.uy=clamp(m.uy,-7,7);for(const q of[G.qb,...G.recs,...G.defs])if(q!==e){const a=q.x-e.x,b=q.y-e.y,n=Math.hypot(a,b)||1;if(n>4)continue;if(q.fall!=null){if((a*m.ux+b*m.uy)>0)m.k=Math.min(m.k,Math.max(.05,(n-1.2)*.09));continue}const o=noteOf(q),c=(a*(m.ux-(o.ux||0))+b*(m.uy-(o.uy||0)))/n;if(c>.5&&a*m.ux+b*m.uy>0)m.k=Math.min(m.k,Math.max(.03,(n-1)/c))}}   /* and not into another man */
-   const f=Math.exp(-dt/m.k),g=m.k*(1-f);m.ox+=m.ux*g;m.oy+=m.uy*g;m.st+=Math.hypot(m.ux,m.uy)*g*CYC;m.ux*=f;m.uy*=f;m.v=Math.hypot(m.ux,m.uy)}
+   const f=Math.exp(-dt/m.k),g=m.k*(1-f);m.ox+=m.ux*g;m.oy+=m.uy*g;if(m.uy<0&&e.y+m.oy<Math.min(e.y,.35)&&!bqOn()){m.oy=Math.min(e.y,.35)-e.y;m.uy=0}m.st+=Math.hypot(m.ux,m.uy)*g*CYC;m.ux*=f;m.uy*=f;m.v=Math.hypot(m.ux,m.uy)}
   else if(on.push&&G.play&&G.play.phase==='done'&&(e.fall!=null||e.dive!=null)&&push()){const k=1-Math.pow(1-Math.min(1,PU.t/.4),2);m.ox=PU.x*k;m.oy=PU.y*k;m.v=0}
   else{m.v=m.ux=m.uy=0;if(!G.play)m.ox=m.oy=0}}
  m.jk=e.jk;m.x=e.x;m.y=e.y;if(m.v>GO)m.run=true;else if(m.v<STOP)m.run=false;

@@ -6,7 +6,7 @@
    Three parts: (1) a thin ADAPTER over Firestore, (2) PURE functions that turn a Standard league into cloud documents and back,
    (3) the CLOUD OPERATIONS (create, resume, read) written against the adapter only. */
 
-var LG_CLOUD_VERSION = 'lg-cloud 1.12 (A LEAGUE MOVES TO THE ACCOUNT also before its first playoff game, and a Full one again; 1.11: THE STORED TOP 25 STANDS when a league is opened; 1.10: NO FREE TRAINING for teams of people; 1.9: THE ORDER OF THE WEEKS: rules.sched and opts.sw; 1.8: A NEW 5-DIGIT CODE FOR AN OLD LEAGUE: renewCode, #616; 1.7: MOVE A PLAYED LEAGUE TO MY ACCOUNT: planPlayed + movePlayed write the league as it stands, its weeks and its history, all or nothing; THE SAVING VERSION: opts.av = ENV.av on every league-document write, and a newer opts.av refuses the write; 1.6 = v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
+var LG_CLOUD_VERSION = 'lg-cloud 1.14 (a team somebody joined and left at once no longer comes back with its men of then; 1.13: other team on a player card in the account too; 1.12: A LEAGUE MOVES TO THE ACCOUNT also before its first playoff game, and a Full one again; 1.11: THE STORED TOP 25 STANDS when a league is opened; 1.10: NO FREE TRAINING for teams of people; 1.9: THE ORDER OF THE WEEKS: rules.sched and opts.sw; 1.8: A NEW 5-DIGIT CODE FOR AN OLD LEAGUE: renewCode, #616; 1.7: MOVE A PLAYED LEAGUE TO MY ACCOUNT: planPlayed + movePlayed write the league as it stands, its weeks and its history, all or nothing; THE SAVING VERSION: opts.av = ENV.av on every league-document write, and a newer opts.av refuses the write; 1.6 = v2.88 NO PLAYBOOK IN THE LEAGUE: the playbook encode/decode code and its limit are gone, humanExtras no longer returns plays/libv, an old pb in a team document is ignored and not carried over; v2.86 BOX SCORES: a sub document may carry bx = the box of the game as ONE JSON string, and the week document bx = a JSON string of the list of that week\'s boxes; old readers ignore it; 1.4 = HQ 0.17: college options: the Top 25 (pl) travels in the league document, conference playoffs add rounds; 1.3 = 5-digit league codes; 1.2 = linked FULL leagues; 1.1 = every field of a phone Standard league)';
 var CLOUD_SDK_VERSION = '10.14.1';           /* the same Firebase web SDK version the game loads */
 var CLOUD_FORMAT = 1;                        /* meta.v of the OLD layout (one document per team, 8 teams) */
 var CLOUD_FORMAT_BIG = 2;                    /* meta.v of the NEW layout (meta.lay === 2): one league document + one document per HUMAN team */
@@ -102,7 +102,9 @@ function cleanName(s){
    (Firestore does not allow a list inside a list) */
 function encPlayer(p){
   var cr = []; p.cr.forEach(function(x){ cr.push(x[0], x[1]); });
-  return { id: p.id, nm: p.nm, ps: p.ps, sl: p.sl, rt: Object.assign({}, p.rt), ag: p.ag, pt: p.pt, xp: p.xp, st: p.st, cr: cr };
+  var o = { id: p.id, nm: p.nm, ps: p.ps, sl: p.sl, rt: Object.assign({}, p.rt), ag: p.ag, pt: p.pt, xp: p.xp, st: p.st, cr: cr };
+  if (p.tj > 0) o.tj = p.tj;      /* 1.13: his first season with this team (lg-full 1.10): without it his card showed MY records for the years he played elsewhere */
+  return o;
 }
 function decPlayer(q, rules){
   var keys = rules.ratingKeys[q.ps];
@@ -110,7 +112,9 @@ function decPlayer(q, rules){
   var rt = {};
   keys.forEach(function(k){ if (typeof q.rt[k] !== 'number') throw bad('a rating is missing (' + q.id + ' ' + k + ')'); rt[k] = q.rt[k]; });
   var cr = []; for (var i = 0; i + 1 < q.cr.length; i += 2) cr.push([q.cr[i], q.cr[i + 1]]);
-  return { id: q.id, nm: q.nm, ps: q.ps, sl: q.sl, rt: rt, ag: q.ag, pt: q.pt, xp: q.xp, st: q.st, cr: cr };
+  var o = { id: q.id, nm: q.nm, ps: q.ps, sl: q.sl, rt: rt, ag: q.ag, pt: q.pt, xp: q.xp, st: q.st, cr: cr };
+  if (Number.isInteger(q.tj) && q.tj > 0) o.tj = q.tj;
+  return o;
 }
 /* a team chunk. id is a STRING in the cloud (the candidate rules need it); rc is always the season-start zeros (the season's
    results come from the week documents); rtd = ["season:playerId", ...] the retired ids this chunk keeps for the league */
@@ -182,13 +186,13 @@ function encYp(y){
   if (!y || typeof y !== 'object') return null;
   var f = function(a, g){ return (a || []).map(g); };
   return { s: y.s | 0, up: f(y.up, function(x){ return { p: x[0], n: x[1], d: x[2] }; }), dn: f(y.dn, function(x){ return { p: x[0], n: x[1], d: x[2] }; }),
-    rt: f(y.rt, function(x){ return { p: x[0], n: x[1], a: x[2] }; }), rk: f(y.rk, function(x){ return { p: x[0], n: x[1], g: x[2] }; }) };
+    rt: f(y.rt, function(x){ return x[5] ? { p: x[0], n: x[1], a: x[2], c: 1 } : { p: x[0], n: x[1], a: x[2] }; }), rk: f(y.rk, function(x){ return { p: x[0], n: x[1], g: x[2] }; }) };
 }
 function decYp(d){
   if (!d || typeof d !== 'object' || !Array.isArray(d.up)) return null;
   var f = function(a, g){ return (a || []).map(g); };
   return { s: d.s | 0, up: f(d.up, function(x){ return [x.p, x.n, x.d]; }), dn: f(d.dn, function(x){ return [x.p, x.n, x.d]; }),
-    rt: f(d.rt, function(x){ return [x.p, x.n, x.a]; }), rk: f(d.rk, function(x){ return [x.p, x.n, x.g]; }) };
+    rt: f(d.rt, function(x){ return x.c ? [x.p, x.n, x.a, null, null, 1] : [x.p, x.n, x.a]; }), rk: f(d.rk, function(x){ return [x.p, x.n, x.g]; }) };
 }
 /* a human team document -> the extras the phone keeps next to the league (S.yp, S.pv, S.stx); every one may be null/absent */
 function humanExtras(d){
@@ -633,9 +637,16 @@ function weekSituation(L, plan, subs, humans, ovr, season, wkNo, picks){
   subs.forEach(function(s){ if (!out.games.some(function(g){ return g.subs.some(function(x){ return x.team === s.team; }); })) out.strays.push(s.team); });
   return out;
 }
+/* 1.14: the teams that have a document of their own now. Somebody who joined and left before the next week left his document behind while the league document (ts) still had the
+   team: nobody looked at it again, and whoever took the team seasons later got the men of back then. Every advance and offseason reads these too, so tidyTs deletes the forgotten ones. */
+async function docIds(ad, lg){
+  var o = {};
+  try { (await ad.list(PATH.teams(lg))).forEach(function(d){ o[d.id] = 1; }); } catch (e){ return null; }      /* no list: as before */
+  return o;
+}
 /* every document the advance needs, read through g.get (a transaction or the adapter); past weeks and history come from the cache.
    Layout 2 also returns tidy = what the next write must do with ts (see tidyTs) */
-async function readForAdvance(g, lg, m, cache, noSlots){
+async function readForAdvance(g, lg, m, cache, noSlots, ids){
   cache = cache || { weeks: {}, hist: {} };
   var lay2 = layoutOf(m) === 2, n = teamCount(m), nG = weeksOf(m), season = m.season, i, tp = [], sp = [];
   if (!lay2) for (i = 0; i < n; i++){ tp.push(g.get(PATH.team(lg, i))); if (!noSlots) sp.push(g.get(PATH.slot(lg, i))); }
@@ -653,7 +664,7 @@ async function readForAdvance(g, lg, m, cache, noSlots){
   var slots = {}; ss.forEach(function(x, k){ if (x.exists) slots[String(k)] = x.data; });
   if (lay2){
     var need = [], tsm = m.ts || {};
-    for (i = 0; i < n; i++) if (slots[String(i)] || !tsm[String(i)]) need.push(i);
+    for (i = 0; i < n; i++) if (slots[String(i)] || !tsm[String(i)] || (ids && ids[String(i)])) need.push(i);
     var hs = await Promise.all(need.map(function(k){ return g.get(PATH.team(lg, k)); })), hd = {};
     hs.forEach(function(x, k){ if (x.exists) hd[String(need[k])] = x.data; });
     await Promise.all(wp);
@@ -676,7 +687,7 @@ async function advanceWeek(ad, lg, o){
   catch (e) { if (used.bx && classify(e) === 'denied') return advanceWeek0(ad, lg, Object.assign({}, o, { nobx: true })); throw e; }   /* rules without bx yet: the week goes on without the boxes */
 }
 async function advanceWeek0(ad, lg, o){
-  var reads = 0, result = null;
+  var reads = 0, result = null, ids = await docIds(ad, lg);
   await ad.transaction(async function(tx){
     reads = 0; result = null;
     var g = { get: function(p){ reads++; return tx.get(p); } };
@@ -688,7 +699,7 @@ async function advanceWeek0(ad, lg, o){
     if (staleMeta(m, o.expect)) throw CloudError('stale', STALE_TEXT);
     if (o.mode === 'unhold'){ var u = Object.assign({}, m, { hold: false, updatedAt: nextStamp(m.updatedAt) }); tx.set(PATH.meta(lg), u = stampAv(u)); result = { kind: 'unheld', meta: u, reads: reads }; return; }
     if (inOffseason(m)) throw CloudError('bad', 'The offseason is open. Use the offseason steps (DRAFT, FREE AGENCY, ROSTER CHECK).');
-    var parts = await readForAdvance(g, lg, m, o.cache);
+    var parts = await readForAdvance(g, lg, m, o.cache, false, ids);
     var L = buildLeague(m, parts.teamDocs, parts.weeks, parts.hist);
     var plan = STD.nextGames(L);
     if (plan.kind === 'done') throw CloudError('bad', 'The season is over. The next step is the OFFSEASON.');
@@ -809,7 +820,7 @@ function auditTeam(doc, rules, bl){
    o = { uid, expect, cache } -> { kind: 'offseason', meta, report, retired, row, reads, writes } */
 var HUM_TRAIN = false;                                                /* true = as before 1.10: the offseason of a STANDARD league trains the teams of people too */
 async function runOffseason(ad, lg, o){
-  var reads = 0, result = null;
+  var reads = 0, result = null, ids = await docIds(ad, lg);
   await ad.transaction(async function(tx){
     reads = 0; result = null;
     var g = { get: function(p){ reads++; return tx.get(p); } };
@@ -820,7 +831,7 @@ async function runOffseason(ad, lg, o){
     checkNewer(m);
     if (staleMeta(m, o.expect)) throw CloudError('stale', STALE_TEXT);
     if (m.dp === 'full') throw CloudError('bad', 'This is a Full league: its offseason runs in steps (OPEN, DRAFT, FREE AGENCY, ROSTER CHECK).');
-    var parts = await readForAdvance(g, lg, m, o.cache, true);
+    var parts = await readForAdvance(g, lg, m, o.cache, true, ids);
     var L = buildLeague(m, parts.teamDocs, parts.weeks, parts.hist);
     if (STD.nextGames(L).kind !== 'done') throw CloudError('bad', 'The season is not over yet: the playoffs must finish before the offseason.');
     var season = m.season, hg = await g.get(PATH.hist(lg, season));
@@ -932,7 +943,7 @@ async function saveEntries(ad, lg, o, patch){
    -> { kind: 'fullstep', stage: 'open' | 'dr' | 'fa' | 'cut', meta, held, done, res (what the engine returned), ignored: [{t, why}], entries (entryStatus of the stage that ran), reads, writes } */
 async function runFullStep(ad, lg, o){
   if (typeof FULL === 'undefined') throw CloudError('bad', 'This page cannot run a Full league step (lg-full is missing).');
-  var reads = 0, result = null;
+  var reads = 0, result = null, ids = await docIds(ad, lg);
   await ad.transaction(async function(tx){
     reads = 0; result = null;
     var g = { get: function(p){ reads++; return tx.get(p); } };
@@ -945,7 +956,7 @@ async function runFullStep(ad, lg, o){
     if (layoutOf(m) !== 2 || m.dp !== 'full') throw CloudError('bad', 'This is not a Full league.');
     var stage = m.ph === 'done' ? 'open' : (isOffPhase(m.ph) ? m.ph : null);
     if (!stage) throw CloudError('bad', 'The season is not over yet: the playoffs must finish before the offseason.');
-    var parts = await readForAdvance(g, lg, m, o.cache, true);
+    var parts = await readForAdvance(g, lg, m, o.cache, true, ids);
     var L = buildLeague(m, parts.teamDocs, parts.weeks, parts.hist);
     var season = m.season, humans = humansOf(parts.slots), isH = {}, ctx = STD.newCtx(), ignored = [], res, snaps = {};
     humans.forEach(function(i){ isH[i] = true; });
@@ -984,6 +995,12 @@ async function runFullStep(ad, lg, o){
         nd = encTeam(t, [], null, L.rules);
         ['stx', 'yp', 'pv'].forEach(function(f){ if (od[f] != null) nd[f] = jcopy(od[f]); });
         if (stage === 'open'){ var ys = yourSet(snaps[i], t, season); nd.yp = encYp(ys.yp); nd.pv = ys.pv; }
+        if (stage === 'cut' && nd.yp && nd.pv && res && res.cut){      /* 1.13: a man who was here last season and is cut now: under CUT, as on one phone (he was missing); he is not BETTER or WORSE any more */
+          var yc = decYp(nd.yp), gone = res.cut.filter(function(c){ return c.t === i && c.id in nd.pv; });
+          yc.rt = yc.rt.concat(gone.map(function(c){ return [c.ps, c.nm, 0, null, null, 1]; }));
+          var here = function(x){ return t.ro.some(function(p){ return p.nm === x[1] && p.ps === x[0]; }); };
+          yc.up = yc.up.filter(here); yc.dn = yc.dn.filter(here); nd.yp = encYp(yc);
+        }
         if (closed && nd.yp && nd.pv){                         /* the new season: YOUR PLAYERS also lists the rookies and signings of this offseason */
           var yy = decYp(nd.yp); yy.rk = t.ro.filter(function(p){ return !(p.id in nd.pv); }).map(function(p){ return [p.ps, p.nm, stdStarsOf(p.pt)]; });
           nd.yp = encYp(yy);
@@ -1215,9 +1232,9 @@ function rebuildPlan(plan){
 }
 /* the parts of a league record a screen shows (and the next week needs); the rest (cmr, a phone's own labels) is not the cloud's */
 function moveView(L){
-  /* 1.12: before its first game the playoff field is only worked out (the phone writes it down at once, the cloud with the first round): compare the games it gives, not the note. A man of the pool is compared like a man of a team: his mark tj (other team, the phone's own) is not the cloud's */
+  /* 1.12: before its first game the playoff field is only worked out (the phone writes it down at once, the cloud with the first round): compare the games it gives, not the note. A man of the pool is compared like a man of a team */
   var open = !(L.res || []).some(function(r){ return r.wk >= L.sch.length; }), nx = open && L.ph === 'reg' && L.wk >= L.sch.length ? STD.nextGames(L) : null;
-  var man = function(p){ return { id: p.id, nm: p.nm, ps: p.ps, sl: p.sl, rt: p.rt, ag: p.ag, pt: p.pt, xp: p.xp, st: p.st, cr: p.cr, ou: p.ou || 0 }; };
+  var man = function(p){ return { id: p.id, nm: p.nm, ps: p.ps, sl: p.sl, rt: p.rt, ag: p.ag, pt: p.pt, xp: p.xp, st: p.st, cr: p.cr, ou: p.ou || 0, tj: p.tj > 0 ? p.tj : 0 }; };
   var v = { nm: L.nm, rs: L.rs, ssn: L.ssn, wk: L.wk, ph: L.ph, sch: L.sch, po: open ? null : L.po || null, nx: nx ? [nx.seeds || null, nx.pairs] : null, hist: L.hist.filter(function(h){ return h.s >= 1; }), res: L.res, rtd: L.rtd,
     inj: L.inj || null, pl: L.pl || null, cx: L.cx || null, shape: L.shape || null, dp: L.dp, fa: L.dp === 'full' ? L.fa.map(man) : null,
     rules: L.rules, teams: L.teams.map(function(t){

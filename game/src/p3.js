@@ -187,7 +187,8 @@ function applyPlay(r){
  else{G.los=nl;G.down++;
   if(G.down>4){showBanner('TURNOVER ON DOWNS','',1.4,()=>oppPossession(100-nl),'#ff6b6b');engEmit('DOWNS');return}
   sub=ORD[G.down-1]+' & '+togo()+' · '+spotTxt(nl)}
- G.ro=0;G.roP=0;if(!stop&&!G.hold){const c0=G.clock,h=G.qLen*2,line=G.ot?0:(G.half||c0<=h?0:h);if(!G.online&&!OL.on&&c0-line<=G.qLen*2/3&&c0-5>line)G.roP=5;else{G.clock=Math.max(0,c0-5);G.ro=c0-G.clock}}   /* v3.60: in the last 2 minutes the 5 s run-off ticks on screen during the pre-snap (update in p4.js) and stops at the snap; a TIMEOUT stops it where it is, so the clock never goes up */ /* v2.62: a play that ends in bounds runs 5 seconds off the clock (was 3). v2.40: remember the run-off, a timeout before the next snap gives it back */
+ G.ro=0;G.roP=0;if(!stop&&!G.hold){const c0=G.clock,h=G.qLen*2,line=G.ot?0:(G.half||c0<=h?0:h);if(oppToDef(c0-line)){G.to.op--;G.toUsed=1;sub+='\nTHEIR TIMEOUT, '+(G.to.op||'NONE')+' LEFT';engEmit('TIMEOUT',{team:'op',left:G.to.op})}   /* COACH IQ: he stops the clock */
+ else if(!G.online&&!OL.on&&c0-line<=G.qLen*2/3&&c0-5>line)G.roP=5;else{G.clock=Math.max(0,c0-5);G.ro=c0-G.clock}}   /* v3.60: in the last 2 minutes the 5 s run-off ticks on screen during the pre-snap (update in p4.js) and stops at the snap; a TIMEOUT stops it where it is, so the clock never goes up */ /* v2.62: a play that ends in bounds runs 5 seconds off the clock (was 3). v2.40: remember the run-off, a timeout before the next snap gives it back */
  showBanner(title,sub,1.0,continueDrive)}
 function continueDrive(){if(G.clock<=0)timeUp();else setPresnap()}
 function scoreTD(){
@@ -218,11 +219,11 @@ function safety(){addSc('op',2);engEmit('SAFETY');showBanner('SAFETY!','OPPONENT
 function turnover(x,label,ry){const st=x>=100?20:clamp(100-x,2,98);showBanner(label,(ry>0?'RETURNED '+ry+' YDS\n':'')+oppBall(Math.round(st)),1.8,()=>oppPossession(st),'#ff6b6b')}
 /* v1.88: the interceptor got all the way to your end zone: six points for them, the extra point is simulated (93%), none in overtime where it ends the game */
 function pickSix(from){
- const xp=!G.ot&&grn()<oppXp(),pts=G.ot?6:xp?7:6;addSc('op',pts);engEmit('THEY_SCORE',{pts,how:'pick6'});if(!G.ot&&G.clock>0)gsWrite({k:'me',x:25});
- showBanner('PICK SIX!','RETURNED '+Math.round(from)+' YDS FOR A TOUCHDOWN\n'+(G.ot?'':xp?'EXTRA POINT IS GOOD':'EXTRA POINT MISSED'),2.4,()=>{
+ const two=!G.ot&&COACH.two&&LGD.twoWant(G.op+6-G.me,G.clock,G.qLen),xp=!G.ot&&grn()<(two?LGD.P.twoP:oppXp()),pts=G.ot?6:xp?(two?8:7):6;addSc('op',pts);engEmit('THEY_SCORE',{pts,how:'pick6'});if(!G.ot&&G.clock>0)gsWrite({k:'me',x:25});
+ showBanner('PICK SIX!','RETURNED '+Math.round(from)+' YDS FOR A TOUCHDOWN\n'+(G.ot?'':two?(xp?'THEY GO FOR TWO: GOOD':'THEY GO FOR TWO: NO GOOD'):xp?'EXTRA POINT IS GOOD':'EXTRA POINT MISSED'),2.4,()=>{
   if(G.ot){endGame();return}
   if(G.clock<=0){timeUp();return}
-  startMyDrive(25)},'#ff6b6b')}
+  oppKickoff(()=>startMyDrive(25))},'#ff6b6b')}
 
 /* ---------- OPPONENT DRIVE REPORT (v2.13): the plays of a simulated opponent drive, and a clock that follows them ----------
    The OUTCOME of a drive is still rolled by simOpp exactly as before (pTD, pFG, pTO and the punt chance are untouched, so difficulty, ratings,
@@ -399,7 +400,7 @@ function drvCtx(start,call){
   home:G.home===true?-1:G.home===false?1:0,                       /* home flag from the OPPONENT's side: simOpp's +.025 when G.home === false */
   timeouts:{off:0,def:(G.to&&toIsOn()&&!OL.on&&!G.online)?Math.max(0,G.to.me|0):0}, /* v2.59: lg-drive 1.5 reads MY timeouts (def) to decide whether the other side can kneel the game out */
   tilt:{k:DKO()-EVEN,sh:upShift(),call:call?{id:DC_NUMS[defId(call.sch)]||defId(call.sch),family:DC_FAM[defId(call.sch)],style:call.style}:null},
-  driveStyle:so&&call?call.style:null,keepPlays:true,...ddHooks()}}
+  driveStyle:so&&call?call.style:null,keepPlays:true,coach:coachCtx(),...(ddHooks()||toHooks())}}
 function simOppDrv(start,call){
  const ctx=drvCtx(start,call),d=LGD.simDrive(ctx,drvRng()),L=d.plays||[],sub=d.sub,n0=L.length;
  const out={pts:d.pts,next:d.next,kind:d.kind,sub:sub,time:d.time,drv:1};
@@ -460,6 +461,43 @@ function toAnswer(yes,start){G.useTo=yes?G.to.me:0;if(ddWant()){ddBegin(start);r
    Each timeout it still has takes 35 s off the drive's clock cost (the drive keeps at least 10 s), so it needs fewer ticks to do the same plays. The plays, the score and the result are the simulator's, unchanged; the engine's own timeouts are not used (it saves only 2.5 s each).
    The drive screen gets a "TIMEOUT" line (amber tag) between plays, spread over the drive; the banner text gets "TIMEOUT x n". */
 const TO_SAVE=35;
+/* ---------- COACH IQ (#982, Dec 31, 2026): the computer coach's late-game rules, each with its own switch ----------
+   to      he calls timeouts while I run out the clock, and on his own drives right after a play (five seconds each, as mine before a snap)
+   onside  after a score, still behind and short of time, he kicks onside
+   fourth, two, hurry  4th downs, two-point tries, tied or before the half (lg-drive 1.8, ctx.coach)
+   pv      no PREVENT when a field goal beats him, and none outside a late lead (df.js) */
+const COACH={to:true,onside:true,fourth:true,two:true,hurry:true,pv:true,dc:true};   /* dc: his defense when the clock decides (df.js coachDef) */
+queueMicrotask(()=>{try{if(window.__pp)Object.assign(window.__pp,{COACH,oppOnside})}catch(e){quiet('p3:coach',e)}});   /* the tests' switch */
+const CO_RUN=5;   /* the run-off after a play that ends in bounds (applyPlay) */
+/* he trails by two scores at most, it is the last .5 quarter (one score) or .65 (two), and I could not run it all out even against the timeouts he has left. After = the down I have next.
+   Before the half: only when I have to punt next and he gets enough time to do something with it. */
+function oppToDef(left){if(!COACH.to||!G||G.ot||G.online||OL.on||G.dfo||G.pat||G.trn||G.tut||!G.to||!toIsOn()||!(G.to.op>0))return false;const q=G.qLen,d=G.me-G.op,h2=G.half||G.clock<=q*2;
+ if(!h2)return G.down===4&&G.los<55&&left>=CO_RUN+5&&left<=q/3;
+ if(d<1||d>16||left>q*(d>8?.65:.5))return false;
+ return left-CO_RUN*Math.max(0,(4-G.down)-(G.to.op-1))>3}
+/* how many of my kneels' run-offs he can still stop (kn.js) */
+function oppToKneel(){return COACH.to&&G&&G.to&&toIsOn()&&!G.trn&&!G.tut&&(G.half||G.clock<=G.qLen*2)&&G.me-G.op<=16?G.to.op|0:0}
+/* his own drive: a timeout right after this play? left = seconds left in the half when the ball is down, before the run-off */
+function oppToOwn(left,st){if(!COACH.to||st.over||!(left>0))return false;const q=G.qLen,d=G.op-G.me,h2=G.half||G.clock<=q*2,close=st.spot>=72;
+ if(!h2)return left<=q*.25&&st.spot>=35;
+ if(d>0)return false;
+ if(d>=-2&&close)return left<=q*.1;   /* he wins with a kick from here: let it run down */
+ if(d===0)return left<=q*.25&&st.spot>=45;
+ return left<=q*(d<-8?.5:.33)}
+/* the timeouts of a drive that isn't called down by down */
+function toHooks(){const on=!!G.to&&toIsOn()&&!G.online&&!OL.on&&!G.ot;G.dT=null;if(!COACH.to||!on)return null;
+ const h=G.qLen*2,line=G.half||G.clock<=h?0:h,T=G.dT={me:0,op:0,at:[]};
+ return{tick:(dt,st)=>{const left=G.clock-line-st.t-dt*.2;if(G.to.op>T.op&&oppToOwn(left,st)){T.op++;T.at.push([st.n,0]);return dt*.2}return dt}}}
+const coachCtx=()=>({fourth:COACH.fourth?1:0,two:COACH.two?1:0,hurry:COACH.hurry?1:0});
+/* ONSIDE: still behind after his score. s seconds are left: he needs the ball back with time to use it, and my three downs take 15 s less what his timeouts stop. Two scores behind he needs it sooner. Under ONSIDE_T there is nothing to win. */
+function oppOnside(){if(!COACH.onside||!G||G.ot||G.online||OL.on||G.dfo||!(G.half||G.clock<=G.qLen*2))return false;const d=G.me-G.op,s=G.clock;if(d<1||d>16||s<=ONSIDE_T+1)return false;
+ const to=COACH.to&&G.to&&toIsOn()?G.to.op|0:0;return s<=G.qLen*(d>8?.55:.3)-CO_RUN*Math.min(3,to)}
+function oppOnsideP(){return clamp(.12+.01*(oppK().acc-5),.05,.4)}
+/* his kickoff after a score: then() is the ordinary one */
+function oppKickoff(then){if(!oppOnside())return then();const ok=grn()<oppOnsideP();G.clock=Math.max(0,G.clock-ONSIDE_T);if(G.clock>0)gsWrite(ok?{k:'opp',x:ONSIDE_X}:{k:'me',x:100-ONSIDE_X});
+ const after=()=>{if(G.clock<=0){timeUp();return}if(ok)oppPossession(ONSIDE_X);else startMyDrive(100-ONSIDE_X)};
+ if(ok){engEmit('ONSIDE',{ok:false,team:'op'});showBanner('THEY KICK IT ONSIDE',oppBall(ONSIDE_X)+'\nTHEY GOT IT BACK',2.2,after,'#ff6b6b')}
+ else{engEmit('ONSIDE',{ok:true,team:'op'});showBanner('THEY KICK IT ONSIDE','YOU RECOVER IT, AT THEIR '+ONSIDE_X,2.2,after,'#3ddc84')}}
 function myTimeouts(s){const n0=G.useTo|0;G.useTo=0;if(!n0||!s)return;   /* v3.60: the drive is the simulator's; each timeout used stops the clock once (35 s back, the drive keeps 6 s a play) */
  const h=G.qLen*2,line=G.ot?0:(G.half||G.clock<=h?0:h),left=G.clock-line,floor=Math.min(s.time,6*Math.max(1,s.plays||1));
  const used=Math.min(n0,Math.max(1,Math.ceil((s.time-floor)/TO_SAVE)));if(!(s.time>floor))return;
@@ -503,9 +541,9 @@ function ddHooks(peek){const d=G.dd,C=ddCalls();if(!d||(!C&&!peek))return null;
  return{snap:()=>{const i=k++,id=C&&C[i];if(id)return{id:LGD.downTable().T[id]?id:DC_NUMS[id]||id,family:ddFam(id),lean:lean(i)};return peek&&!d.rest?'stop':null},
   tick:(dt,st)=>{if(!on)return dt;const left=G.clock-line-st.t-dt;
    if(d.use>T.me&&G.to.me>T.me){T.me++;T.at.push([st.n,1]);return dt*.2}
-   if(!G.ot&&G.op<G.me&&left>0&&left<=G.qLen*2/3&&G.to.op>T.op){T.op++;T.at.push([st.n,0]);return dt*.2}
+   if(!G.ot&&G.to.op>T.op&&(COACH.to?oppToOwn(G.clock-line-st.t-dt*.2,st):G.op<G.me&&left>0&&left<=G.qLen*2/3)){T.op++;T.at.push([st.n,0]);return dt*.2}
    return dt}}}
-function ddTimeouts(s){const T=G.dd.tos;if(!T||!T.at.length)return;
+function ddTimeouts(s,T){if(!T||!T.at.length)return;
  G.to.me=Math.max(0,G.to.me-T.me);G.to.op=Math.max(0,G.to.op-T.op);if(T.op)s.tos=T.op;
  if(Array.isArray(s.pl)){const pl=s.pl.slice(),pt=Array.isArray(s.plt)&&s.plt.length===pl.length?s.plt.slice():null;
   for(const[n]of T.at.slice().reverse()){const nx=pl[n+1];if(!nx)continue;pl.splice(n+1,0,{dn:nx.dn,tg:nx.tg,sp:nx.sp,desc:'Clock stopped',fd:false,td:false,bad:false,to:1});if(pt)pt.splice(n+1,0,0)}
@@ -514,7 +552,7 @@ function ddTimeouts(s){const T=G.dd.tos;if(!T||!T.at.length)return;
  if(T.op&&typeof s.text==='string')s.text+=' TIMEOUT'+(T.op>1?' X'+T.op:'')+'.'}
 /* the game's suggestion: a sound call for the down, not always the best one, so thinking for yourself pays more. No random number is drawn: it hangs on the game's seed, the drive and the play. */
 function ddSuggest(a){const r=(LGD.dcHash((G.dseed|0)+':'+G.dd.dr+':'+a.n)%1000)/1000,h=G.qLen*2,left=a.clock-(a.clock>h?h:0),pick=L=>L[Math.min(L.length-1,Math.floor(r*L.length))];
- if(!G.ot&&G.me>G.op&&a.clock<=G.qLen*.25&&a.sp<80)return'pv';   /* #716, #913: no PREVENT inside the 20, there is no field behind it */
+ if(!G.ot&&G.me>G.op&&a.clock<=G.qLen*.25&&a.sp<80&&!(COACH.pv&&G.me-G.op<=3&&a.sp>=45))return'pv';   /* #716, #913: no PREVENT inside the 20, there is no field behind it */
  if(a.togo<=2)return a.sp>=97?pick(['gl62','bear','c1']):pick(['bear','c1','b1',a.sp>=90?'c2m':'c3']);
  if(a.sp>=90)return pick(['c1','c2m','bear','b1','c2','c1']);   /* #913: inside the 10 nothing is deep any more: mostly man, no COVER 3 or COVER 4 (NFL: half man from the 6 to the 10) */
  if(a.down>=3&&a.togo>=7||a.down===2&&a.togo>=9||left<=G.qLen*.15)return pick(['c4','fz','c2','c1','b1','c2m']);
@@ -540,16 +578,16 @@ function oppDrive(start,call){
  G.poss='opp';const pk0=PS.openG===G;PS.openG=null;let s=null;
  const dd=ddCalls();   /* #578: they were called down by down: always the drive simulator, and the timeouts are already in it */
  if(drvOn()||dd){try{s=simOppDrv(start,call)}catch(e){s=null;window.__drverr=(window.__drverr||[]).concat(String(e&&e.stack||e))}} /* v2.29: the new drive simulator, only with the switch on; if it ever throws the old simOpp plays this drive */
- if(!s)s=simOpp(start,call);if(dd&&s.drv)try{ddTimeouts(s)}catch(e){quiet('p3:oppDrive',e)}else try{myTimeouts(s)}catch(e){quiet('p3:oppDrive',e)}if(!s.drv)try{odCut(s)}catch(e){window.__oderr=(window.__oderr||[]).concat(String(e&&e.stack||e))} /* v2.21: the drive ends when the half or the game runs out (the new simulator cuts its own drives) */
- if(!(dd&&s.drv))try{oppTimeouts(s)}catch(e){window.__toerr=(window.__toerr||[]).concat(String(e&&e.stack||e))}
+ if(!s)s=simOpp(start,call);if(dd&&s.drv)try{ddTimeouts(s,G.dd.tos)}catch(e){quiet('p3:oppDrive',e)}else try{myTimeouts(s)}catch(e){quiet('p3:oppDrive',e)}if(!s.drv)try{odCut(s)}catch(e){window.__oderr=(window.__oderr||[]).concat(String(e&&e.stack||e))} /* v2.21: the drive ends when the half or the game runs out (the new simulator cuts its own drives) */
+ if(!dd&&s.drv&&COACH.to){try{ddTimeouts(s,G.dT)}catch(e){quiet('p3:oppDrive',e)}G.dT=null}else if(!(dd&&s.drv))try{oppTimeouts(s)}catch(e){window.__toerr=(window.__toerr||[]).concat(String(e&&e.stack||e))}
  {const o2=G.ost;o2.dr++;o2.pl+=s.plays;o2.yd+=s.yd;if(s.kind==='td')o2.td++;else if(s.kind==='fg')o2.fg++;else if(s.kind==='to')o2.to++;else if(s.kind==='pt')o2.pt++}
  const after=()=>{delete G.dd;
   G.clock=s.stop!=null?s.stop:Math.max(0,G.clock-s.time);if(s.pts)addSc('op',s.pts);engEmit('OPP_DRIVE',{pts:s.pts||0,kind:s.kind}) /* v2.49: a takeaway */ /* v2.21: s.stop = the halftime line or 0 when the drive ran into it (set by odCut) */
   if(G.ot&&s.pts>0){endGame();return}
   if(G.clock<=0){timeUp();return}
   if(halfDue())return showHalf(secondHalf); /* v2.21: the same call oppPossession and setPresnap make when the clock is on the halftime line */
-  gsWrite({k:'me',x:s.next}); /* v2.46: the drive is decided and saved */
-  startMyDrive(s.next)};
+  const mine=()=>{gsWrite({k:'me',x:s.next}); /* v2.46: the drive is decided and saved */
+  startMyDrive(s.next)};if(s.pts>0)oppKickoff(mine);else mine()};
  /* v2.15: with PLAY DETAIL ON the drive is shown as a quick play-by-play (about 2 s); otherwise, and if anything goes wrong, the 2.7 s banner as before. Either way `after` does exactly what it did. */
  let shown=false;if(pbpWant(s)){try{shown=pbpShow(s,after)}catch(e){try{pbpClear()}catch(x){quiet('p3:oppDrive',x)}}}
  if(s.kind==='cut'&&s.endOf==='game'&&!G.ot&&G.me===G.op+(s.pts||0))s.text=String(s.text).replace('THE GAME IS OVER.','TIED: OVERTIME IS NEXT.');   /* v3.60 */

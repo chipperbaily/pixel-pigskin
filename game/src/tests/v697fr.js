@@ -1,0 +1,9 @@
+/* LEAGUE LOOP, bundle 6: LEAGUE > FRIENDS keeps its people when the season is over (it showed nobody and every team free), and a man signed from the pool keeps his mark "other team" in a league of the account. node v697fr.js. covers 'lk.js', 'lg-cloud.js' */
+const H=require('./lk/lkh.js');const{check,summary,sleep}=H;
+(async()=>{const w=await H.newWorld(),cm=await H.commissioner(w,'OVER',515,{newLayout:true,spec:{k:'CUSTOM',teams:8,conferences:1,divisions:1,games:6,playoff:4}}),F=[];for(const[i,t]of[[2,'ANN'],[5,'BEN']]){const f=await H.friend(w,'p'+i);await f.join(cm.code,i,t);F.push(f)}
+ const page=async f=>{await f.pp.lnPull({force:true});f.pp.MLG.toFriends();for(let z=0;z<100&&f.pp.MLG._f.busy;z++)await sleep(5);await f.pp.MLG.look(true);f.pp.MLG.toFriends();const e=f.env.w.document.getElementById('stand');return{n:e.querySelectorAll('.mlfr').length,t:e.textContent.replace(/\s+/g,' ')}};
+ const a=await page(F[0]);check('in the season: both friends are there, 6 teams are free',a.n===2&&/6 teams are free/.test(a.t),a.n+' '+a.t.slice(0,200));
+ for(let g=0;g<30;g++){const L=await cm.build();if(cm.C.STD.nextGames(L).kind==='done')break;await cm.adv('sim')}
+ const b=await page(F[1]);check('the season is over: both friends are still there',b.n===2&&/ANN/.test(b.t),b.n+' '+b.t.slice(0,200));check('...and 6 teams are free, not 8',/6 teams are free/.test(b.t),b.t.slice(-200));check('...nobody has a game',(b.t.match(/No game now/g)||[]).length===2,b.t.slice(0,200));
+ const C=cm.C,p={id:'x',nm:'A. B',ps:'K',sl:0,rt:{acc:5,rng:5},ag:30,pt:5,xp:0,st:0,cr:[[1,14]],tj:3},m=C.encPlayer?C.decPlayer(C.encPlayer(p),{ratingKeys:{K:['acc','rng']}}):null;if(m)check('a signed man keeps his first season here',m.tj===3,JSON.stringify(m));
+ const ok=summary('v697fr');process.exit(ok?0:1)})().catch(e=>{console.log('CRASH',e.stack);process.exit(2)});

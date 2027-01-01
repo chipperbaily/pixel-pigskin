@@ -1,0 +1,14 @@
+/* LEAGUE LOOP, bundle 5: two friends meet, both play the game and send different scores: the one who runs the league chooses on his phone (before only in HQ: the league stood still), season and playoffs. node v699h2.js. covers 'lk.js','mlg.js' */
+const H=require('./lk/lkh.js');const{check,summary,sleep}=H;
+(async()=>{const w=await H.newWorld(),cm=await H.commissioner(w,'MEET',515,{newLayout:true,spec:{teams:4,conferences:1,divisions:0,games:6,playoff:2}}),F=[];for(const[i,t]of[[0,'ANN'],[1,'BEN'],[2,'CAT'],[3,'DAN']]){const f=await H.friend(w,'p'+i);if(!i)f.pp.LN.test={ad:cm.ad,uid:cm.uid,email:'b@example.com'};await f.join(cm.code,i,t);F.push(f)}
+ const boss=F[0];
+ const play=async(i,x,y)=>{const pp=F[i].pp;await pp.lnPull({force:true});pp.S().qLen=60;await pp.lnPlayGo();pp.startGame();const q=pp.G();q.me=x;q.op=y;pp.endGame();await sleep(8);await pp.lnFlush({force:true})};
+ const page=async f=>{await f.pp.lnPull({force:true});f.pp.MLG.toFriends();for(let z=0;z<100&&f.pp.MLG._f.busy;z++)await sleep(5);await f.pp.MLG.look(true);f.pp.MLG.toFriends();return f.env.w.document.getElementById('stand').textContent.replace(/\s+/g,' ')};
+ const click=(f,e)=>e.dispatchEvent(new f.env.w.MouseEvent('click',{bubbles:true}));const box=()=>[...boss.env.w.document.querySelectorAll('[data-qbx]')];
+ const round=async(name)=>{const L=await cm.build(),n=cm.C.STD.nextGames(L),P=n.pairs;const wk=(await cm.meta()).wk;let k=0;for(const[h,a]of P){await play(h,24+k,10);await play(a,28+k,7);k+=3}
+  const t=await page(F[1]);check(name+': every row shows what he sent, nobody "not played yet"',(t.match(/Sent \d+-\d+/g)||[]).length===P.length*2&&!/Not played yet/.test(t)&&/chooses which one counts/.test(t)&&!/plays it again/.test(t),t.slice(0,400));
+  await page(boss);click(boss,boss.env.w.document.querySelector('#stand .go'));for(let z=0;z<100&&!box().length;z++)await sleep(10);const txt=boss.env.w.document.getElementById('qbox');check(name+': he is asked which score counts',!!txt&&/Which score counts/.test(txt.textContent)&&box().length===3,txt&&txt.textContent);if(!box().length)return false;
+  for(let j=0;j<P.length;j++){click(boss,box()[1]);await sleep(20)}for(let z=0;z<200;z++){if((await cm.meta()).wk!==wk||(await cm.meta()).ph==='done')break;await sleep(10)}
+  const R=(await cm.build()).res.slice(-P.length);check(name+': the week is over, the chosen scores stand',P.every(([h,a],j)=>{const r=R.find(r=>r.h===h&&r.a===a);return r&&r.sc[0]===7&&r.sc[1]===28+3*j}),JSON.stringify(R));const u=await page(F[P[0][0]]);check(name+': the other friend is told',/result stands/.test(u)||n.kind==='po',u.slice(0,400));return true};
+ if(await round('week 1')){for(let g=0;g<9&&cm.C.STD.nextGames(await cm.build()).kind==='reg';g++)await cm.adv('sim');await round('playoffs')}
+ const ok=summary('v699h2');process.exit(ok?0:1)})().catch(e=>{console.log('CRASH',e.stack);process.exit(2)});

@@ -17,6 +17,7 @@ function gpLabel(i){return GP.last&&gpOk()?[['A','#4ee08a'],['B','#ff6b6b'],['X'
 function gpPress(b,pad){const g=G,L=gpLayer();GP.last=true;OSC.took();try{USG.ctl='gamepad'}catch(e){quiet('gp:gpPress',e)}
  if(!GP.ready){GP.ready=true;try{moment('TOAST','CONTROLLER READY')}catch(e){quiet('gp:gpPress',e)}}
  if(b===9){PNAV.start();return}   /* START: MENU, wherever the game is */
+ if(FUNG.rp&&!GPZ.on){if(b===0)gpKey('Enter');return}   /* the automatic replay: A skips it, also on GRIDIRON, where the pack owns the field */
  if(typeof n3PadMine==='function'&&n3PadMine()&&!L&&!GPZ.on)return;   /* v5.68 (#412): on NEW's field the presses are the pack's (they used to throw twice: once here, to CLASSIC's order of receivers) */
  if(PNAV.menu())return PNAV.pad(b);   /* v5.92 (#575): every menu, sheet and panel: pad.js */
  if(L){   /* the open CHECK row on the field: the D-pad walks it, A presses, B closes it */
@@ -28,7 +29,9 @@ function gpPress(b,pad){const g=G,L=gpLayer();GP.last=true;OSC.took();try{USG.ct
  if(g.mode==='kickoff'){if(b===0)gpKey('1');else if(b===1)gpKey('2');return}
  if(g.mode==='patchoice'){if(b===0)gpKey('1');else if(b===1)gpKey('2');return}
  if(g.mode==='kickaim'){if(typeof n3Kick==='function'&&n3Kick())return;if(b===0)HND.down('pad');return}
- if(g.bn&&g.mode!=='live'&&g.mode!=='presnap'){if(b===0)gpKey('Enter');return}   /* a banner or recap: A skips */
+ if(PGS.on&&PGS.fin){if(b===0)PGS.fin(true);return}   /* the coin toss */
+  if(PS.on){if(b===0)parkSkip();return}   /* the park look: the controller's A does not reach the listener on the document */
+  if(g.bn&&g.mode!=='live'&&g.mode!=='presnap'){if(b===0)gpKey('Enter');return}   /* a banner or recap: A skips */
  if(g.mode==='trnw'){if(b===0)PRC.skip();else if(b===2)gpRedo();return}
  if(g.mode==='presnap'){if(PRC.ready()&&b>=12){PRC.step(b<14?'def':'play',b===12||b===14?-1:1);return}if(b===0)gpKey(g.rn?'r':'p');else if(b===2)gpKey('r');else if(b===14)gpKey('ArrowLeft');else if(b===15)gpKey('ArrowRight');
   else if(b===8||b===1&&!n3Game())gpKick()?gpOpen():gpKey('c');else if(b===3)G.down===4&&gpKick()?gpOpen():gpKey('a');else if(b===5){try{if(typeof motGo==='function')motGo()}catch(e){quiet('gp:gpPress',e)}}return}

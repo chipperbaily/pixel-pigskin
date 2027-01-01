@@ -24,7 +24,7 @@
 // =============================================================================
 const LGSTD = (function () {
   // 1.14: the stored Top 25 (L.pl) decides the field of a league with playoffs by rank, and a replay from the cloud takes it as it was (L.plx): today's rosters may be other men, in a Full league's offseason even without a quarterback
-  const VERSION = 'lg-std 1.14 (1.13: the better team counts more, catching up; 1.14: the stored Top 25 sets the field, the champion ends the season as number 1)';
+  const VERSION = 'lg-std 1.15 (scores like real football; 1.13: the better team counts more, catching up; 1.14: the stored Top 25 sets the field, the champion ends the season as number 1)';
 
   // ------------------------------------------------------------ small helpers
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -653,7 +653,9 @@ const LGSTD = (function () {
       // 1.13 THE BETTER TEAM COUNTS MORE (rules.sf, 2 = twice; absent or 1 = as before). Both sides are scaled alike, so the points a game stay. The hidden seasons (before 1) play as before: the same seed makes the same players.
       const sf = L.ssn >= 1 && L.rules.sf > 0 ? L.rules.sf : 1, r0 = rt; if (sf !== 1) rt = (i) => { const x = r0(i); return { ...x, off: x.off * sf, def: x.def * sf }; };
       const sc = E.game(L.shape && L.shape.noTie ? GAME_STUB_NOTIE : GAME_STUB, L.rs, L.ssn, week, gi, rt, h, a, playoff, hfa);
-      return sc[0] === sc[1] && !playoff ? overtime(L, rt, week, gi, h, a, sc, hfa) : sc;
+      // 1.15 SCORES LIKE REAL FOOTBALL (rules.sn = 1; absent or 0 = as before; the owner's yes, Jan 1, 2027): see realScore. A level game is made usual first, then overtime adds its 3 or 7.
+      const sn = L.ssn >= 1 && L.rules.sn > 0, q = sn ? realScore(sc) : sc;
+      return q[0] === q[1] && !playoff ? overtime(L, rt, week, gi, h, a, q, hfa) : q;
     }
     // 1.9 OVERTIME for a level regular-season score (ties-allowed leagues; playoffs and no-tie shapes never reach here level).
     // NFL style: a coin toss, BOTH teams get one possession, then sudden death, at most OT_POSS possessions (about a 10-minute period).
@@ -661,6 +663,14 @@ const LGSTD = (function () {
     // (expected points = mu / OT_PER_GAME, split TD : FG = 1 : OT_FG). Its own seeded stream, so no other game moves;
     // a game that was not level draws nothing new. Level after OT_POSS possessions = a tie (about 10% of overtimes).
     const OT_POSS = 5, OT_PER_GAME = 11, OT_FG = 0.75;
+    // 1.15 each side gets the nearest score football teams really end on (3 and 7 at a time). The same side wins and a level game stays level: no draw, so nothing else in the league moves but points.
+    const USUAL = [0, 3, 6, 7, 9, 10, 13, 14, 16, 17, 19, 20, 21, 23, 24, 26, 27, 28, 30, 31, 33, 34, 35, 37, 38, 40, 41, 42, 44, 45, 48, 49, 51, 52, 55, 56, 59];
+    function realScore(sc) {
+      const ix = (x) => { let b = 0; for (let i = 1; i < USUAL.length; i++) if (Math.abs(USUAL[i] - x) < Math.abs(USUAL[b] - x)) b = i; return b; };
+      let p = ix(sc[0]), q = ix(sc[1]);
+      if (p === q && sc[0] !== sc[1]) { if (sc[0] > sc[1]) { if (p < USUAL.length - 1) p++; else q--; } else if (q < USUAL.length - 1) q++; else p--; }
+      return [USUAL[p], USUAL[q]];
+    }
     function overtime(L, rt, week, gi, h, a, sc, hfa) {
       const r = E.mulberry32(E.seedFor(L.rs, L.ssn, K.OT, week * 1000 + gi)), t = [rt(h), rt(a)], hv = hfa === true ? 1.2 : hfa === false ? -1.2 : 0;
       const mu = (o, d, x) => Math.max(6, Math.min(40, 22 + (o - d) * 2.4 + x));
@@ -949,7 +959,7 @@ const LGSTD = (function () {
     }
 
     // 1.13: an older league gets the two new rules from this offseason on; a league that has its own values (0 or 1 = off) keeps them
-    function newRules(rules) { if (rules.sf == null) rules.sf = 2; if (rules.cu == null) rules.cu = 0.5; }
+    function newRules(rules) { if (rules.sf == null) rules.sf = 2; if (rules.cu == null) rules.cu = 0.5; if (rules.sn == null) rules.sn = 1; }
     // ---- the offseason
     function offseason(L, ctx, opts) {
       const rules = L.rules, s = L.ssn, R = rules.retire, burn = !!(opts && opts.burn);

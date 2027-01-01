@@ -119,7 +119,7 @@ function figClear(){
 /* the figure layer in game units (the same camera transform as the field, scaled by FIG.R): used by the ball and the aim marks */
 function figUnits(){FX.setTransform(FIG.R,0,0,FIG.R,0,-(FT-HR)*FIG.R)}
 function drawP(e,col,dark,opt){
- const fs=FLIP?-1:1,live=G.mode==='live'&&G.play&&G.play.phase!=='done',mv=PXL.legs(e,live),X=sx(e.x),Y=sy(e.y),x=Math.round(X),y=Math.round(Y);if(x+fs*mv.ox*PPY<-30||x+fs*mv.ox*PPY>W+30)return;   /* PXL: on or off the screen where he is drawn */
+ const fs=FLIP?-1:1,live=G.mode==='live'&&G.play&&G.play.phase!=='done'||G.mode==='presnap'&&!!e.pmv,mv=PXL.legs(e,live),X=sx(e.x),Y=sy(e.y),x=Math.round(X),y=Math.round(Y);if(x+fs*mv.ox*PPY<-30||x+fs*mv.ox*PPY>W+30)return;   /* PXL: on or off the screen where he is drawn */
  /* v1.60: the pose clocks run on drawing time so a tackle plays out during the banner too */
  if(e.fall!=null)e.fall+=ANIM_DT;if(e.dive!=null)e.dive+=ANIM_DT;if(e.miss!=null){e.miss+=ANIM_DT;if(e.miss>.5)e.miss=null}
  const down=e.fall!=null||e.dive!=null;
@@ -265,12 +265,26 @@ function drawScene(){
  if(lay)cx=TX;
  try{
   PXL.start();for(const a of all)drawP(a[0],a[1],a[2],a[3]);
-  if(p&&p.phase==='back'){const q=G.qb,x=sx(q.x),y=sy(q.y)-33;cx.fillStyle='#000';cx.fillRect(x-12,y,24,4);cx.fillStyle=p.k>.7?'#ff4040':'#ffd400';cx.fillRect(x-11,y+1,22*p.k,2)}
+  if(p&&p.phase==='back'){const q=G.qb,x=sx(q.x),y=sy(q.y)-33;cx.fillStyle='#000';cx.fillRect(x-12,y,24,4);const kb=PIQ.bar(p);cx.fillStyle=kb>.7?'#ff4040':'#ffd400';cx.fillRect(x-11,y+1,22*kb,2)}
   if(lay){drawBall(curBall());cx=FX;figUnits();try{drawAim()}finally{cx=TX;FX.setTransform(1,0,0,1,0,0)}}else{cx=low;drawAim();cx=low}
   if(G.mode==='live'&&p&&p.opt&&!p.opt.done){try{optDrawMesh()}catch(e){quiet('p4-play:drawScene',e)}}
   if(G.mode==='presnap'&&!G.dfo)drawSnapHints()
  }catch(err){cx=low;if(lay)TX.restore();throw err}}
 let OVR=0;
+/* PIXEL IQ: the quick word, on a dark strip under the man (the big word INCOMPLETE stands above), and a ring round the man it is about */
+/* v7.02: where a man stands on the screen, also with CAMERA BEHIND QB (bq.js); k = how big he is beside the side view's men */
+function iqAt(e){if(!bqOn())return{x:sx(e.x),y:sy(e.y),k:1};const a=bqP(e.x,bqLat(e.y),1);return a?{x:a.x,y:a.y+FT-HR+8,k:clamp(a.k*2/30,.7,2.2)}:null}
+function iqWord(f){const e=f.d||f,A=iqAt(e);if(!A)return;const x=A.x,y=A.y,z=rsz(7,11),w=txw(f.t,z)+8,X=Math.max(w/2+2,Math.min(W-w/2-2,x)),Y=y+z+8;if(f.d){cx.strokeStyle='#ffe27a';cx.lineWidth=1.5;cx.beginPath();cx.ellipse(x,y-8,12,15,0,0,7);cx.stroke()}
+ cx.fillStyle='rgba(8,12,24,.86)';cx.fillRect(X-w/2,Y-z-2,w,z+6);txt(f.t,X,Y,z,f.c,'center')}
+/* PIXEL IQ: the blitz, so that a sack is never a surprise (iq.js, PIQ.warn: 0 nothing; 1 FLASH, only that something looks like it is coming: a ! blinks over the QB before the snap, and he flashes red for a moment when a blitz is on, not who and not what to do (the owner, Dec 31, 4:25 PM: 'a lighter hint ... just a warning flash'); 2 SHOW ME: a ! over each man at the line who may come, then a red ring round the one who comes and a green one round the man to throw to) */
+function iqWarn(){const p=G.play,z=rsz(7,11),ring=(e,c,t,up)=>{const A=iqAt(e);if(!A)return;const x=A.x,y=A.y,k=1+Math.sin((p?p.t:0)*14)*.12;cx.strokeStyle=c;cx.lineWidth=2;cx.beginPath();cx.ellipse(x,y-8,13*k,16*k,0,0,7);cx.stroke();const w=txw(t,z)+8,X=Math.max(w/2+2,Math.min(W-w/2-2,x)),Y=up?y-28:y+z+8;cx.fillStyle='rgba(8,12,24,.86)';cx.fillRect(X-w/2,Y-z-2,w,z+6);txt(t,X,Y,z,c,'center')};
+ const mark=(x,y)=>{const n=Math.max(12,z+4);cx.fillStyle='#ff8a3d';cx.fillRect(x-n/2,y-n/2-1,n,n+2);txt('!',x,y+n/2-1,n-1,'#101418','center')};
+ if(!PIQ.on||!PIQ.rush||!PIQ.warn||G.dfo||G.poss==='opp')return;
+ if(PIQ.warn===1){const q=G.qb;if(!q)return;if(G.mode==='presnap'){if(PIQ.shows().length&&(performance.now()%900)<520){const A=iqAt(q);if(A)mark(A.x+(bqOn()?-34*A.k:FLIP?24:-24),A.y-4)}}else if(G.mode==='live'&&p&&p.phase==='back'&&p.hot&&p.t<.75&&(p.t%.25)<.16){cx.strokeStyle='#ff5a4f';cx.lineWidth=3;cx.beginPath();const A=iqAt(q);if(A){cx.ellipse(A.x,A.y-8,17*A.k,20*A.k,0,0,7);cx.stroke()}}return}
+ if(G.mode==='presnap'){for(const d of PIQ.shows()){const A=iqAt(d);if(A)bqOn()?mark(A.x,A.y-30*A.k):mark(A.x+(FLIP?-17:17),A.y-7)}return}
+ /* he showed it and doesn't come: SHOW ME says so for a second (the owner, Dec 31, 4:58 PM: 'will you still hint in the fake case?'); FLASH says nothing, no red flash is the answer */
+ if(G.mode==='live'&&p&&p.phase==='back'&&p.t>.25&&p.t<1.3&&p.shw)for(const d of p.shw)ring(d,'#c9d3dc','FAKE',0);
+ if(G.mode!=='live'||!p||p.phase!=='back'||!p.hot||p.t<.15)return;ring(p.hot.d,'#ff6b6b','BLITZ',0);if(p.ctr)ring(p.ctr,'#4ee08a','THROW',1)}
 function drawOverlay(){
  HNX=[];OVR=0;
  if(G.mode==='kickoff'){cx.fillStyle='rgba(6,10,20,.85)';cx.fillRect(0,110,W,100);txt('KICKOFF',W/2,150,16,'#ffd400','center');txt('Kick deep = their ball at the 25   -   onside = one chance at your 46',W/2,180,7,'#b8c4dc','center');txt(chooseHint('DEEP','ONSIDE'),W/2,200,10,'#ffd400','center')}   /* v4.73 (#155): a tap anywhere opens the choice */
@@ -284,6 +298,7 @@ function drawOverlay(){
  try{if(G.mode==='presnap'&&!G.dfo&&G.chD&&styShows('firstTips')){const K=G.chk==='S'?'pixelPigskin.chtip':G.chk==='L'?'pixelPigskin.chtipl':'pixelPigskin.chtipc';for(const d of G.chLB||[G.chD])txt('!',sx(d.x),sy(d.y)-16,12,'#ffd400','center');
     if(G.chTp||lsGet(K)!=='1'){if(!G.chTp){INP.chTold();lsSet(K,'1')}h=G.chk==='S'?'Safety cheating up: take a shot deep.':G.chk==='L'?'Linebackers crowding the line: try play-action.':'Corner cheating inside: throw outside or go deep on him.'}}}catch(e){quiet('p4-play:drawOverlay',e)}   /* v4.02: CASUAL only: a ! over the cheater and a one-time tip for each kind */
  if(typeof roField==='function')roField();
+ try{iqWarn()}catch(e){quiet('p4-play:iqWarn',e)}
  if(typeof orsDraw==='function')orsDraw();if(typeof motPath==='function')motPath();   /* v4.49: the motion man's dotted path (mot-ui.js) */   /* v4.45: the TIP line (mq.js) */   /* v4.09: the one-time HOT tip */   /* v4.04: CASUAL: the read order over the receivers, fading after a second */
  if(h&&Array.isArray(h)&&G.mode==='presnap')h=HND.tip()||h;
  if(h&&typeof bqOn==='function'&&bqOn()&&Array.isArray(h))h=h.map(t=>String(t).replace('Drag the QB back to pass','Drag down from the QB to throw').replace('Drag QB = pass','Drag down from QB = throw').replace('Tap the RB to run.','Tap the RB, swipe left/right to steer.').replace('Tap RB = run.','Tap RB, swipe to steer.'));   /* v5.00 (#207): BEHIND QB: the tips name this view's directions */
@@ -297,7 +312,7 @@ function drawOverlay(){
  bnBox();   /* v5.70 (#413): a play's result: the one box for both engines (p4-bnr.js) */
  if(G.mode==='banner'&&G.bn&&G.bn.tc&&!(G.bn.pre>0)){const b=G.bn,z1=rsz(8,11),z0=Math.min(rsz(12,15),Math.floor((W-16)/Math.max(1,b.t.length))),bh=z0+z1+16,y0=FT+4,off=RM()?0:-Math.round((1-Math.min(1,b.a/.15))*(bh+y0)); /* v2.49: a title card is a short band in the top third of the field (never over the line of scrimmage), its second line at least 11 CSS px, and it slides in from the top in about 150 ms (none with reduced motion) */
   cx.fillStyle='rgba(6,10,20,.82)';cx.fillRect(0,y0+off,W,bh);try{MQ.bnY=y0+off+bh+10}catch(e){quiet('p4-play:drawOverlay',e)}txt(b.t,W/2,y0+off+z0+6,z0,bnInk(b.col),'center');if(b.sub)txt(String(b.sub).split('\n')[0],W/2,y0+off+z0+z1+11,z1,'#b8c4dc','center',false)}
- for(const f of fx){const fy=sy(f.y)-f.life*14+(f.dy||0)-(PXL.on.pick&&f.t==='INTERCEPTED!'?16:0);if(typeof mqCovered==='function'&&mqCovered(fy))continue;txt(f.t,sx(f.x),fy,8,f.c,'center')}   /* v4.45: CALLOUTs keep their row and are never drawn under a banner (mq.js) */
+ for(const f of fx){if(f.h){iqWord(f);continue}const fy=sy(f.y)-f.life*14+(f.dy||0)-(PXL.on.pick&&f.t==='INTERCEPTED!'?16:0);if(typeof mqCovered==='function'&&mqCovered(fy))continue;txt(f.t,sx(f.x),fy,8,f.c,'center')}   /* v4.45: CALLOUTs keep their row and are never drawn under a banner (mq.js) */
  if(G.dfo)dfoDraw()}
 queueMicrotask(()=>{try{if(window.__pp)window.__pp.chooseHint=chooseHint;if(window.__pp)Object.assign(window.__pp,{showPatChoice,showKickoffChoice,setSet})}catch(e){quiet('p4-play:start',e)}});
 /* v5.92 (#582): the choice's own buttons with a controller or a keyboard */

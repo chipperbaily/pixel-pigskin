@@ -3,7 +3,7 @@
    1 level 5: six men (0 BLITZ) come clearly sooner than five (FIRE ZONE, COVER 1 BLITZ), five sooner than four (COVER 2, COVER 3); until v6.58 six took nearly as long as five;
    2 a quick throw is the answer: nobody is sacked by 1.2 s, at level 5 and 10; 3 every call is harder at level 10 than at level 1. */
 const fs=require('fs'),path=require('path');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
-const T=fs.readFileSync(path.resolve(process.argv[2]||path.join(__dirname,'../engine.js')),'utf8').replace('function pickDef0(){','function pickDef0(){if(root.__fd){const d=DFA().find(x=>x.id===root.__fd);if(d)return d}').replace('root.PPENGINE={','root.__q={S:()=>S,ev:x=>eval(x)};root.PPENGINE={');
+const T=fs.readFileSync(path.resolve(process.argv[2]||path.join(__dirname,'../engine.js')),'utf8').replace('const o={on:1,','const o={on:0,')/* #984: this suite tells of the brain before; PIQ.on=0 */.replace('function pickDef0(){','function pickDef0(){if(root.__fd){const d=DFA().find(x=>x.id===root.__fd);if(d)return d}').replace('root.PPENGINE={','root.__q={S:()=>S,ev:x=>eval(x)};root.PPENGINE={');
 function held(df,lv,N){const g={__fd:df};let s=77+lv;const M=Object.create(Math);M.random=()=>{s=(s*48271)%2147483647;return(s-1)/2147483646};new Function('Math','console','globalThis',T)(M,{log(){},warn(){},error(){}},g);const E=g.PPENGINE,Q=g.__q,set=()=>{Q.S().diff=lv;Q.S().dfx='advanced'};E.newGame({eng:null});set();
  const P=Q.S().plays.map((p,i)=>[p,i]).filter(([p])=>!p.run&&!p.pa&&!p.qp&&!/SCREEN|HAIL|^MAX|SLUGGO|STUTTER|OUT AND/.test(p.name)).map(x=>x[1]),ts=[];let k=0,n=0,on=0,last=0;
  E.on('PLAY_END',d=>{if(on&&d.kind==='sack')ts.push(last);on=0});

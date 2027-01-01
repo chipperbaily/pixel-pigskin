@@ -27,7 +27,7 @@ function setup(o){const g=load(o.seed),E=g.PPENGINE,X=g.__x;E.newGame({});const 
   const a=run(cl);if(a.s){sug++;if(!a.ok){bad++;if(bad<=3)console.log('     bad: down '+down+' to '+to+' clock '+cl+' -> clock '+a.clock+' poss '+a.poss)}}}
  ok(sug>20&&bad===0,'every suggested kneel ends the half with my ball, their timeouts 0-3 in hand ('+sug+' states tried over downs 1-4, their timeouts 0-3, 1-30 s left; '+bad+' bad)')}
 {const{X}=setup({clock:16,me:14,op:7,down:1,to:0});const a=X.kneelSug();const b=setup({clock:15,me:14,op:7,down:1,to:0}).X.kneelSug();ok(b&&!a,'1st down, no timeouts: suggested at 0:15 (3 x 5 s), not at 0:16')}
-{const{X}=setup({clock:15,me:14,op:7,down:1,to:3});ok(X.kneelSug(),'v4.56: their timeouts no longer count (3 left, 1st down, 0:15: suggested)')}
+{const{X}=setup({clock:15,me:14,op:7,down:1,to:3});ok(!X.kneelSug(),'#982: he calls his timeouts now, so they count (3 left, 1st down, 0:15: not suggested)')}
 {const{X}=setup({clock:10,me:14,op:7,down:4,to:0});ok(!X.kneelOK()&&!X.kneelSug(),'v4.56: never on 4th down')}
 {const a=setup({clock:180+10,me:14,op:7,down:1,half:false});a.G.los=50;const b=setup({clock:180+10,me:14,op:7,down:1,half:false});b.G.los=30;
  ok(!a.X.kneelSug()&&b.X.kneelSug(),'v4.56: 1st half, 0:10 left: not suggested at midfield (a field goal try is likely), suggested inside my own 40')}

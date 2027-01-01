@@ -40,4 +40,5 @@ function kpFaWish(t,L){const m=FULL.minOf(L.rules),F=L.rules.full.fa,pool=L.fa.s
 function kpAutoCut(t){const L=S.std,m=FULL.minOf(L.rules),k=kpOf(t),left={},out=[];for(const ps in m)left[ps]=t.ro.filter(p=>p.ps===ps).length;
  for(let n=xoSurplus(t);n>0;n--){const c=t.ro.filter(p=>!k.has(p.id)&&left[p.ps]>m[p.ps]&&!out.includes(p)).sort((a,b)=>xoV(a)-xoV(b)||(a.id<b.id?-1:1))[0];if(!c)break;out.push(c);left[c.ps]--}
  return out.map(p=>p.id)}
-document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-kp]');if(!b||!S||!S.std)return;if(b.dataset.kp==='all')S.kp='all';else delete S.kp;save();openSet()}catch(x){quiet('kp:on click',x)}});
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('[data-kp]');if(!b||!S||!S.std)return;if(b.dataset.kp==='all')S.kp='all';else delete S.kp;if(S.lnk){S.lnk.kx=S.kp==='all'?2:1;lnXMark(S)}   /* v6.97: my other phone manages the same way: it cut and signed by itself for somebody who manages everybody */
+save();openSet()}catch(x){quiet('kp:on click',x)}});

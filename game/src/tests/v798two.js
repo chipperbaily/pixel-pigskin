@@ -1,7 +1,7 @@
 /* #798, #799 (Gameplay, Dec 30) COVER 2 MAN HAS FIVE MEN ON FIVE RECEIVERS, and NO TWO DEFENDERS ON ONE SPOT. Node only, about 20 s.  node v798two.js [engine.js]
    1 in COVER 2 MAN each of the five receivers has his man, on every pass play, both directions; 2 WR3 is seldom alone at 2 s; 3 every play against every call, levels 1 and 10, middle and hash, own 25 and their 6: nobody within .95 yd of another (linemen apart from each other not counted), all inside the field, nobody past the line; 4 the same after a man in motion. */
 const fs=require('fs'),path=require('path'),F=process.argv[2]||path.join(__dirname,'..','engine.js');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
-const src=fs.readFileSync(F,'utf8'),T=src.replace('root.PPENGINE={',()=>'root.__ev=c=>eval(c);root.PPENGINE={');
+const src=fs.readFileSync(F,'utf8').replace('const o={on:1,','const o={on:0,')/* #984: this suite tells of the brain before; PIQ.on=0 */,T=src.replace('root.PPENGINE={',()=>'root.__ev=c=>eval(c);root.PPENGINE={');
 let s=4321;const M=Object.create(Math);for(const k of Object.getOwnPropertyNames(Math))M[k]=Math[k];M.random=()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};const g={};new Function('Math','console','globalThis',T)(M,{log(){},warn(){},error(){}},g);
 const P=g.PPENGINE,E=v=>g.__ev(v);P.newGame({});P.S().dfx='advanced';E('G.eng=null;G.tut=null;G.pat=null;G.home=null;PERSONALITY=false;DB_ON=false;S.ro=S.ro||ensureRo()');
 const IX=n=>E(`S.plays.findIndex(p=>p.name==='${n}')`),med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];

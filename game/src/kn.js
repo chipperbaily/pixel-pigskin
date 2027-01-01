@@ -11,7 +11,7 @@
 const KNEEL_ON=true,KNEEL_T=5,KNEEL_DUR=.8,KNEEL_YD=1;
 function kneelHalfLeft(){const h=G.qLen*2,line=G.ot?0:(G.half||G.clock<=h?0:h);return G.clock-line-(G.roP>0?G.roP:0)}
 function kneelBase(){try{return !!(KNEEL_ON&&G&&G.mode==='presnap'&&G.poss==='me'&&!G.dfo&&!G.online&&!OL.on&&!G.pat&&!G.fake&&!G.ot&&!G.trn&&G.me>G.op&&G.clock>0)}catch(e){return false}}
-function kneelSug(){if(!kneelBase())return false;const need=KNEEL_T*Math.max(0,4-G.down);   /* v4.56 (Bots #133): their timeouts dropped: the computer never calls one while I have the ball, so they never stop a run-off */
+function kneelSug(){if(!kneelBase())return false;const need=KNEEL_T*Math.max(0,4-G.down-oppToKneel());   /* COACH IQ: he calls his timeouts now, each stops one run-off */   /* v4.56 (Bots #133): their timeouts dropped: the computer never calls one while I have the ball, so they never stop a run-off */
  const h2=G.half||G.clock<=G.qLen*2;return (h2||G.los<40)&&kneelHalfLeft()<=need}   /* v4.56: 2nd half, or the 1st half inside my own 40 (don't kneel away a likely field goal before halftime) */
 function kneelOK(){return kneelBase()&&G.down<4&&((kneelH2()&&kneelHalfLeft()<=G.qLen/3)||kneelSug())}   /* v4.58 (Bots #152): in the 1st half only when suggested (a kneel whenever shown gave away field goals before the half) */
 const kneelH2=()=>G.half||G.clock<=G.qLen*2;   /* v4.56 (#133): never on 4th down (a kneel there is a turnover on downs) */

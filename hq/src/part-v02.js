@@ -506,10 +506,13 @@ function pollOf(m){
   if (!pl || !Array.isArray(pl.r)) return null;
   return {w:num(pl.w), r:pl.r.filter(function(i){ return isNum(i) && i >= 0 && i < n; }), p:Array.isArray(pl.p) ? pl.p : [], saved:saved};
 }
+/* 0.52 (#987): after the national final the list is the final ranking, the champion first (w = one more than the last ranking week) */
+function pollFinal(m, w){ var S = m.shape || {}; return !!(isObj(m.L.po) && m.L.po.ch != null && w > m.sched.length + (S.cp ? log2i(pow2up(S.cp)) : 0)); }
 function pollWhen(m, w){
   var nG = m.sched.length;
   if (!w) return 'PRESEASON';
   if (w <= nG) return 'AFTER WEEK ' + w + ' OF ' + nG;
+  if (pollFinal(m, w)) return 'FINAL RANKING';
   return 'AFTER ' + roundTitle(m, w - nG - 1);
 }
 /* the move since the list a week earlier: +3, -2, NEW (not in it), or blank (no list to compare with) */
@@ -521,7 +524,7 @@ function pollMove(po, id, i){
 function pollPanel(main, m){
   var po = m.poll; if (!po || !po.r.length) return;
   main.appendChild(el('h2', null, rankName(m).toUpperCase()));
-  main.appendChild(el('p', {class:'note'}, pollWhen(m, po.w) + (m.shape.pr ? '. This ranking picks the national playoff field.' : '.') + (po.saved ? '' : ' (worked out here from the games played; this league file has no saved list.)')));
+  main.appendChild(el('p', {class:'note'}, pollWhen(m, po.w) + (pollFinal(m, po.w) ? '. The champion is number 1.' : m.shape.pr ? '. This ranking picks the national playoff field.' : '.') + (po.saved ? '' : ' (worked out here from the games played; this league file has no saved list.)')));
   main.appendChild(table([
     {h:'#', w:'44px', v:function(id, i){ return String(i + 1); }, n:true},
     {h:'TEAM', v:function(id){ var t = teamById(m, id); return [t ? t.name : '?', (t && t.mine) ? tag('MY TEAM', 'me') : null]; }},

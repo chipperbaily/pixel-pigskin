@@ -1,0 +1,8 @@
+// #982 COACH IQ 2: his defense when the clock decides. node v982dc.js [engine.js]
+const fs=require('fs'),path=require('path');const F=process.argv[2]||[path.join(__dirname,'../../engine.js'),'/home/claude/pp/engine.js'].find(f=>fs.existsSync(f));let t=fs.readFileSync(F,'utf8'),bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?'ok   ':'FAIL ')+m)};
+t=t.replace('const ENG_HOOKS={','const ENG_HOOKS={COACH,pickDef0,newSeries,');let s=1;const M=Object.create(Math);Object.getOwnPropertyNames(Math).forEach(k=>M[k]=Math[k]);M.random=()=>(s=(s*48271)%2147483647)/2147483647;const g={};new Function('Math','console','globalThis',t)(M,console,g);const E=g.PPENGINE,H=E.hooks;
+function calls(q,tm,lead,los,down,togo,lv){s=77;const G=E.newGame({opp:{name:'OPP',id:9,off:4,def:4,ci:1,col:null,dsty:'bal'}});E.S().diff=lv;G.qLen=90;G.clock=(4-q)*90+tm;G.half=q>2;G.me=20;G.op=20+lead;G.bn=null;G.poss='me';H.newSeries(los);H.formation();const c={};for(let i=0;i<600;i++){G.down=down;G.fd=Math.min(100,los+togo);G.rs=(i*2654435761)|0;const d=H.pickDef0();c[d.id]=(c[d.id]||0)+1}return c}
+const sh=(c,L)=>L.reduce((a,k)=>a+(c[k]||0),0)/600,deep=['pv','drop8','c4'],box=['bear','under','c3','b1','c0'];
+for(const lv of[1,5,9]){ok(sh(calls(4,3,4,50,1,10,lv),deep)===1,'level '+lv+': ahead by 4, my last play from midfield: everybody deep');ok(sh(calls(2,3,0,40,1,10,lv),deep)===1,'level '+lv+': the last play before the half: everybody deep');
+ const r=calls(4,25,-4,45,1,10,lv);ok(sh(r,box)>.75&&sh(r,['drop8','pv'])<.08,'level '+lv+': behind by 4, I run out the clock: he crowds the line ('+Math.round(sh(r,box)*100)+'%)')}
+H.COACH.dc=false;ok(sh(calls(4,25,-4,45,1,10,9),['drop8'])>.2,'switch off: the old calls');console.log(bad?'FAILURES '+bad:'ALL OK');process.exit(bad?1:0);
